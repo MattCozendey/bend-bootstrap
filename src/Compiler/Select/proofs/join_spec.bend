@@ -16,7 +16,7 @@ import ../impl.bend as Sl
 def Parts.mid(ps: List<&2, Fs.Part>) -> List<&2, Fs.Part>:
   match ps:
     case Nil{}:
-      Nil{}
+      ps
     case Con{Fs.Part{h, +bs}, rest}:
       Con{Fs.Part{h, Sl.Home.joined(bs)}, Parts.mid(rest)}
 
@@ -29,7 +29,7 @@ def Prog.mid(p: Fs.Prog) -> Fs.Prog:
 def Parts.recode(ps: List<&2, Fs.Part>) -> List<&2, Fs.Part>:
   match ps:
     case Nil{}:
-      Nil{}
+      ps
     case Con{Fs.Part{h, +bs}, rest}:
       Con{Fs.Part{h, Sl.Home.recode(bs)}, Parts.recode(rest)}
 

@@ -102,158 +102,158 @@ def waits(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +t: Bk.Term, +e: 
   match t xs:
     case Bk.Term.Lam{+l, +f} Con{Ev.Arg{+q, +x}, +rest}:
       waits(ds, book, f, Con{x, e}, rest, T, up_lam(ds, book, l, f, q, x, e, rest, T, p), waits_if(Ev.Quan.binds(l, q, x), Ev.Eval.walk(f, Con{x, e}, rest), w))
-    case Bk.Term.Prj{+h} Con{Ev.Arg{+q, Bk.Term.Var{+z0}}, +rest}:
+    case Bk.Term.Prj{_} Con{Ev.Arg{_, Bk.Term.Var{_}}, _}:
       none_waits(Taker<ds, T>, w)
-    case Bk.Term.Prj{+h} Con{Ev.Arg{+q, Bk.Term.Ref{+z0}}, +rest}:
+    case Bk.Term.Prj{_} Con{Ev.Arg{_, Bk.Term.Ref{_}}, _}:
       none_waits(Taker<ds, T>, w)
-    case Bk.Term.Prj{+h} Con{Ev.Arg{+q, Bk.Term.Ann{+z0, +z1}}, +rest}:
+    case Bk.Term.Prj{_} Con{Ev.Arg{_, Bk.Term.Ann{_, _}}, _}:
       none_waits(Taker<ds, T>, w)
-    case Bk.Term.Prj{+h} Con{Ev.Arg{+q, Bk.Term.Let{+z0, +z1, +z2}}, +rest}:
+    case Bk.Term.Prj{_} Con{Ev.Arg{_, Bk.Term.Let{_, _, _}}, _}:
       none_waits(Taker<ds, T>, w)
-    case Bk.Term.Prj{+h} Con{Ev.Arg{+q, Bk.Term.Typ{+z0}}, +rest}:
+    case Bk.Term.Prj{_} Con{Ev.Arg{_, Bk.Term.Typ{_}}, _}:
       none_waits(Taker<ds, T>, w)
-    case Bk.Term.Prj{+h} Con{Ev.Arg{+q, Bk.Term.Min{+z0, +z1}}, +rest}:
+    case Bk.Term.Prj{_} Con{Ev.Arg{_, Bk.Term.Min{_, _}}, _}:
       none_waits(Taker<ds, T>, w)
-    case Bk.Term.Prj{+h} Con{Ev.Arg{+q, Bk.Term.All{+z0, +z1, +z2}}, +rest}:
+    case Bk.Term.Prj{_} Con{Ev.Arg{_, Bk.Term.All{_, _, _}}, _}:
       none_waits(Taker<ds, T>, w)
-    case Bk.Term.Prj{+h} Con{Ev.Arg{+q, Bk.Term.Lam{+z0, +z1}}, +rest}:
+    case Bk.Term.Prj{_} Con{Ev.Arg{_, Bk.Term.Lam{_, _}}, _}:
       none_waits(Taker<ds, T>, w)
-    case Bk.Term.Prj{+h} Con{Ev.Arg{+q, Bk.Term.App{+z0, +z1, +z2}}, +rest}:
+    case Bk.Term.Prj{_} Con{Ev.Arg{_, Bk.Term.App{_, _, _}}, _}:
       none_waits(Taker<ds, T>, w)
-    case Bk.Term.Prj{+h} Con{Ev.Arg{+q, Bk.Term.Sig{+z0, +z1, +z2}}, +rest}:
+    case Bk.Term.Prj{_} Con{Ev.Arg{_, Bk.Term.Sig{_, _, _}}, _}:
       none_waits(Taker<ds, T>, w)
     case Bk.Term.Prj{+h} Con{Ev.Arg{+q, Bk.Term.Tup{+r, +a, +b}}, +rest}:
       waits(ds, book, h, e, Con{Ev.Arg{Ev.Quan.fld(r, q), a}, Con{Ev.Arg{q, b}, rest}}, T, up_prj(ds, book, h, q, r, a, b, e, rest, T, p), waits_if(Ev.Quan.live(q), Ev.Eval.walk(h, e, Con{Ev.Arg{Ev.Quan.fld(r, q), a}, Con{Ev.Arg{q, b}, rest}}), w))
-    case Bk.Term.Prj{+h} Con{Ev.Arg{+q, Bk.Term.Prj{+z0}}, +rest}:
+    case Bk.Term.Prj{_} Con{Ev.Arg{_, Bk.Term.Prj{_}}, _}:
       none_waits(Taker<ds, T>, w)
-    case Bk.Term.Prj{+h} Con{Ev.Arg{+q, Bk.Term.Enu{+z0}}, +rest}:
+    case Bk.Term.Prj{_} Con{Ev.Arg{_, Bk.Term.Enu{_}}, _}:
       none_waits(Taker<ds, T>, w)
-    case Bk.Term.Prj{+h} Con{Ev.Arg{+q, Bk.Term.Lab{+z0}}, +rest}:
+    case Bk.Term.Prj{_} Con{Ev.Arg{_, Bk.Term.Lab{_}}, _}:
       none_waits(Taker<ds, T>, w)
-    case Bk.Term.Prj{+h} Con{Ev.Arg{+q, Bk.Term.Mat{+z0, +z1, +z2}}, +rest}:
+    case Bk.Term.Prj{_} Con{Ev.Arg{_, Bk.Term.Mat{_, _, _}}, _}:
       none_waits(Taker<ds, T>, w)
-    case Bk.Term.Prj{+h} Con{Ev.Arg{+q, Bk.Term.Efq{}}, +rest}:
+    case Bk.Term.Prj{_} Con{Ev.Arg{_, Bk.Term.Efq{}}, _}:
       none_waits(Taker<ds, T>, w)
-    case Bk.Term.Prj{+h} Con{Ev.Arg{+q, Bk.Term.Eql{+z0, +z1, +z2}}, +rest}:
+    case Bk.Term.Prj{_} Con{Ev.Arg{_, Bk.Term.Eql{_, _, _}}, _}:
       none_waits(Taker<ds, T>, w)
-    case Bk.Term.Prj{+h} Con{Ev.Arg{+q, Bk.Term.Rfl{}}, +rest}:
+    case Bk.Term.Prj{_} Con{Ev.Arg{_, Bk.Term.Rfl{}}, _}:
       none_waits(Taker<ds, T>, w)
-    case Bk.Term.Prj{+h} Con{Ev.Arg{+q, Bk.Term.Rwt{+z0, +z1, +z2}}, +rest}:
+    case Bk.Term.Prj{_} Con{Ev.Arg{_, Bk.Term.Rwt{_, _, _}}, _}:
       none_waits(Taker<ds, T>, w)
-    case Bk.Term.Mat{+k, +h, +m} Con{Ev.Arg{+q, Bk.Term.Var{+z0}}, +rest}:
+    case Bk.Term.Mat{_, _, _} Con{Ev.Arg{_, Bk.Term.Var{_}}, _}:
       none_waits(Taker<ds, T>, w)
-    case Bk.Term.Mat{+k, +h, +m} Con{Ev.Arg{+q, Bk.Term.Ref{+z0}}, +rest}:
+    case Bk.Term.Mat{_, _, _} Con{Ev.Arg{_, Bk.Term.Ref{_}}, _}:
       none_waits(Taker<ds, T>, w)
-    case Bk.Term.Mat{+k, +h, +m} Con{Ev.Arg{+q, Bk.Term.Ann{+z0, +z1}}, +rest}:
+    case Bk.Term.Mat{_, _, _} Con{Ev.Arg{_, Bk.Term.Ann{_, _}}, _}:
       none_waits(Taker<ds, T>, w)
-    case Bk.Term.Mat{+k, +h, +m} Con{Ev.Arg{+q, Bk.Term.Let{+z0, +z1, +z2}}, +rest}:
+    case Bk.Term.Mat{_, _, _} Con{Ev.Arg{_, Bk.Term.Let{_, _, _}}, _}:
       none_waits(Taker<ds, T>, w)
-    case Bk.Term.Mat{+k, +h, +m} Con{Ev.Arg{+q, Bk.Term.Typ{+z0}}, +rest}:
+    case Bk.Term.Mat{_, _, _} Con{Ev.Arg{_, Bk.Term.Typ{_}}, _}:
       none_waits(Taker<ds, T>, w)
-    case Bk.Term.Mat{+k, +h, +m} Con{Ev.Arg{+q, Bk.Term.Min{+z0, +z1}}, +rest}:
+    case Bk.Term.Mat{_, _, _} Con{Ev.Arg{_, Bk.Term.Min{_, _}}, _}:
       none_waits(Taker<ds, T>, w)
-    case Bk.Term.Mat{+k, +h, +m} Con{Ev.Arg{+q, Bk.Term.All{+z0, +z1, +z2}}, +rest}:
+    case Bk.Term.Mat{_, _, _} Con{Ev.Arg{_, Bk.Term.All{_, _, _}}, _}:
       none_waits(Taker<ds, T>, w)
-    case Bk.Term.Mat{+k, +h, +m} Con{Ev.Arg{+q, Bk.Term.Lam{+z0, +z1}}, +rest}:
+    case Bk.Term.Mat{_, _, _} Con{Ev.Arg{_, Bk.Term.Lam{_, _}}, _}:
       none_waits(Taker<ds, T>, w)
-    case Bk.Term.Mat{+k, +h, +m} Con{Ev.Arg{+q, Bk.Term.App{+z0, +z1, +z2}}, +rest}:
+    case Bk.Term.Mat{_, _, _} Con{Ev.Arg{_, Bk.Term.App{_, _, _}}, _}:
       none_waits(Taker<ds, T>, w)
-    case Bk.Term.Mat{+k, +h, +m} Con{Ev.Arg{+q, Bk.Term.Sig{+z0, +z1, +z2}}, +rest}:
+    case Bk.Term.Mat{_, _, _} Con{Ev.Arg{_, Bk.Term.Sig{_, _, _}}, _}:
       none_waits(Taker<ds, T>, w)
-    case Bk.Term.Mat{+k, +h, +m} Con{Ev.Arg{+q, Bk.Term.Tup{+z0, +z1, +z2}}, +rest}:
+    case Bk.Term.Mat{_, _, _} Con{Ev.Arg{_, Bk.Term.Tup{_, _, _}}, _}:
       none_waits(Taker<ds, T>, w)
-    case Bk.Term.Mat{+k, +h, +m} Con{Ev.Arg{+q, Bk.Term.Prj{+z0}}, +rest}:
+    case Bk.Term.Mat{_, _, _} Con{Ev.Arg{_, Bk.Term.Prj{_}}, _}:
       none_waits(Taker<ds, T>, w)
-    case Bk.Term.Mat{+k, +h, +m} Con{Ev.Arg{+q, Bk.Term.Enu{+z0}}, +rest}:
+    case Bk.Term.Mat{_, _, _} Con{Ev.Arg{_, Bk.Term.Enu{_}}, _}:
       none_waits(Taker<ds, T>, w)
     case Bk.Term.Mat{+k, +h, +m} Con{Ev.Arg{+q, Bk.Term.Lab{+j}}, +rest}:
-      waits.pick(Sd.Name.is_eq(j, k), ds, book, k, h, m, q, j, {==}, e, rest, T, p, waits_if(Ev.Quan.live(q), Ev.Eval.walk.pick(Sd.Name.is_eq(j, k), Ev.Eval.walk(h, e, rest), Ev.Eval.walk(m, e, Con{Ev.Arg{q, Bk.Term.Lab{j}}, rest})), w), y => z => waits(ds, book, h, e, rest, T, y, z), y => z => waits(ds, book, m, e, Con{Ev.Arg{q, Bk.Term.Lab{j}}, rest}, T, y, z))
-    case Bk.Term.Mat{+k, +h, +m} Con{Ev.Arg{+q, Bk.Term.Mat{+z0, +z1, +z2}}, +rest}:
+      waits.pick(Sd.Name.is_eq(j, k), ds, book, k, h, m, q, j, {==}, e, rest, T, p, waits_if(Ev.Quan.live(q), Ev.Eval.walk.pick(Sd.Name.is_eq(j, k), Ev.Eval.walk(h, e, rest), Ev.Eval.walk(m, e, xs)), w), y => z => waits(ds, book, h, e, rest, T, y, z), y => z => waits(ds, book, m, e, xs, T, y, z))
+    case Bk.Term.Mat{_, _, _} Con{Ev.Arg{_, Bk.Term.Mat{_, _, _}}, _}:
       none_waits(Taker<ds, T>, w)
-    case Bk.Term.Mat{+k, +h, +m} Con{Ev.Arg{+q, Bk.Term.Efq{}}, +rest}:
+    case Bk.Term.Mat{_, _, _} Con{Ev.Arg{_, Bk.Term.Efq{}}, _}:
       none_waits(Taker<ds, T>, w)
-    case Bk.Term.Mat{+k, +h, +m} Con{Ev.Arg{+q, Bk.Term.Eql{+z0, +z1, +z2}}, +rest}:
+    case Bk.Term.Mat{_, _, _} Con{Ev.Arg{_, Bk.Term.Eql{_, _, _}}, _}:
       none_waits(Taker<ds, T>, w)
-    case Bk.Term.Mat{+k, +h, +m} Con{Ev.Arg{+q, Bk.Term.Rfl{}}, +rest}:
+    case Bk.Term.Mat{_, _, _} Con{Ev.Arg{_, Bk.Term.Rfl{}}, _}:
       none_waits(Taker<ds, T>, w)
-    case Bk.Term.Mat{+k, +h, +m} Con{Ev.Arg{+q, Bk.Term.Rwt{+z0, +z1, +z2}}, +rest}:
+    case Bk.Term.Mat{_, _, _} Con{Ev.Arg{_, Bk.Term.Rwt{_, _, _}}, _}:
       none_waits(Taker<ds, T>, w)
-    case Bk.Term.Efq{} Con{+y, +rest}:
+    case Bk.Term.Efq{} Con{_, _}:
       none_waits(Taker<ds, T>, w)
     case Bk.Term.Lam{+z0, +z1} Nil{}:
-      Taker{Ev.Term.subst(Bk.Term.Lam{z0, z1}, e, 0n), {==}, p}
+      Taker{Ev.Term.subst(t, e, 0n), {==}, p}
     case Bk.Term.Prj{+z0} Nil{}:
-      Taker{Ev.Term.subst(Bk.Term.Prj{z0}, e, 0n), {==}, p}
+      Taker{Ev.Term.subst(t, e, 0n), {==}, p}
     case Bk.Term.Mat{+z0, +z1, +z2} Nil{}:
-      Taker{Ev.Term.subst(Bk.Term.Mat{z0, z1, z2}, e, 0n), {==}, p}
+      Taker{Ev.Term.subst(t, e, 0n), {==}, p}
     case Bk.Term.Efq{} Nil{}:
-      Taker{Ev.Term.subst(Bk.Term.Efq{}, e, 0n), {==}, p}
+      Taker{Ev.Term.subst(t, e, 0n), {==}, p}
     case Bk.Term.App{+q, +f, Bk.Term.Var{+v}} +ys:
-      waits.app(Ev.Term.takes(Ev.Term.head(f)), ds, Ev.Term.spine(ys, Ev.Term.subst(Bk.Term.App{q, f, Bk.Term.Var{v}}, e, 0n)), Ev.Eval.walk(f, e, Con{Ev.Arg{q, Ev.Env.sub(e, v)}, ys}), T, w, z => waits(ds, book, f, e, Con{Ev.Arg{q, Ev.Env.sub(e, v)}, ys}, T, p, z))
+      waits.app(Ev.Term.takes(Ev.Term.head(f)), ds, Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), Ev.Eval.walk(f, e, Con{Ev.Arg{q, Ev.Env.sub(e, v)}, ys}), T, w, z => waits(ds, book, f, e, Con{Ev.Arg{q, Ev.Env.sub(e, v)}, ys}, T, p, z))
     case Bk.Term.App{+q, +f, Bk.Term.Ref{+z0}} +ys:
-      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(Bk.Term.App{q, f, Bk.Term.Ref{z0}}, e, 0n)), w)
+      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), w)
     case Bk.Term.App{+q, +f, Bk.Term.Ann{+z0, +z1}} +ys:
-      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(Bk.Term.App{q, f, Bk.Term.Ann{z0, z1}}, e, 0n)), w)
+      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), w)
     case Bk.Term.App{+q, +f, Bk.Term.Let{+z0, +z1, +z2}} +ys:
-      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(Bk.Term.App{q, f, Bk.Term.Let{z0, z1, z2}}, e, 0n)), w)
+      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), w)
     case Bk.Term.App{+q, +f, Bk.Term.Typ{+z0}} +ys:
-      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(Bk.Term.App{q, f, Bk.Term.Typ{z0}}, e, 0n)), w)
+      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), w)
     case Bk.Term.App{+q, +f, Bk.Term.Min{+z0, +z1}} +ys:
-      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(Bk.Term.App{q, f, Bk.Term.Min{z0, z1}}, e, 0n)), w)
+      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), w)
     case Bk.Term.App{+q, +f, Bk.Term.All{+z0, +z1, +z2}} +ys:
-      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(Bk.Term.App{q, f, Bk.Term.All{z0, z1, z2}}, e, 0n)), w)
+      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), w)
     case Bk.Term.App{+q, +f, Bk.Term.Lam{+z0, +z1}} +ys:
-      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(Bk.Term.App{q, f, Bk.Term.Lam{z0, z1}}, e, 0n)), w)
+      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), w)
     case Bk.Term.App{+q, +f, Bk.Term.App{+z0, +z1, +z2}} +ys:
-      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(Bk.Term.App{q, f, Bk.Term.App{z0, z1, z2}}, e, 0n)), w)
+      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), w)
     case Bk.Term.App{+q, +f, Bk.Term.Sig{+z0, +z1, +z2}} +ys:
-      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(Bk.Term.App{q, f, Bk.Term.Sig{z0, z1, z2}}, e, 0n)), w)
+      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), w)
     case Bk.Term.App{+q, +f, Bk.Term.Tup{+z0, +z1, +z2}} +ys:
-      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(Bk.Term.App{q, f, Bk.Term.Tup{z0, z1, z2}}, e, 0n)), w)
+      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), w)
     case Bk.Term.App{+q, +f, Bk.Term.Prj{+z0}} +ys:
-      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(Bk.Term.App{q, f, Bk.Term.Prj{z0}}, e, 0n)), w)
+      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), w)
     case Bk.Term.App{+q, +f, Bk.Term.Enu{+z0}} +ys:
-      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(Bk.Term.App{q, f, Bk.Term.Enu{z0}}, e, 0n)), w)
+      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), w)
     case Bk.Term.App{+q, +f, Bk.Term.Lab{+z0}} +ys:
-      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(Bk.Term.App{q, f, Bk.Term.Lab{z0}}, e, 0n)), w)
+      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), w)
     case Bk.Term.App{+q, +f, Bk.Term.Mat{+z0, +z1, +z2}} +ys:
-      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(Bk.Term.App{q, f, Bk.Term.Mat{z0, z1, z2}}, e, 0n)), w)
+      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), w)
     case Bk.Term.App{+q, +f, Bk.Term.Efq{}} +ys:
-      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(Bk.Term.App{q, f, Bk.Term.Efq{}}, e, 0n)), w)
+      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), w)
     case Bk.Term.App{+q, +f, Bk.Term.Eql{+z0, +z1, +z2}} +ys:
-      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(Bk.Term.App{q, f, Bk.Term.Eql{z0, z1, z2}}, e, 0n)), w)
+      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), w)
     case Bk.Term.App{+q, +f, Bk.Term.Rfl{}} +ys:
-      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(Bk.Term.App{q, f, Bk.Term.Rfl{}}, e, 0n)), w)
+      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), w)
     case Bk.Term.App{+q, +f, Bk.Term.Rwt{+z0, +z1, +z2}} +ys:
-      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(Bk.Term.App{q, f, Bk.Term.Rwt{z0, z1, z2}}, e, 0n)), w)
+      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), w)
     case Bk.Term.Var{+z0} +ys:
-      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(Bk.Term.Var{z0}, e, 0n)), w)
+      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), w)
     case Bk.Term.Ref{+z0} +ys:
-      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(Bk.Term.Ref{z0}, e, 0n)), w)
+      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), w)
     case Bk.Term.Ann{+z0, +z1} +ys:
-      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(Bk.Term.Ann{z0, z1}, e, 0n)), w)
+      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), w)
     case Bk.Term.Let{+z0, +z1, +z2} +ys:
-      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(Bk.Term.Let{z0, z1, z2}, e, 0n)), w)
+      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), w)
     case Bk.Term.Typ{+z0} +ys:
-      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(Bk.Term.Typ{z0}, e, 0n)), w)
+      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), w)
     case Bk.Term.Min{+z0, +z1} +ys:
-      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(Bk.Term.Min{z0, z1}, e, 0n)), w)
+      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), w)
     case Bk.Term.All{+z0, +z1, +z2} +ys:
-      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(Bk.Term.All{z0, z1, z2}, e, 0n)), w)
+      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), w)
     case Bk.Term.Sig{+z0, +z1, +z2} +ys:
-      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(Bk.Term.Sig{z0, z1, z2}, e, 0n)), w)
+      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), w)
     case Bk.Term.Tup{+z0, +z1, +z2} +ys:
-      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(Bk.Term.Tup{z0, z1, z2}, e, 0n)), w)
+      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), w)
     case Bk.Term.Enu{+z0} +ys:
-      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(Bk.Term.Enu{z0}, e, 0n)), w)
+      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), w)
     case Bk.Term.Lab{+z0} +ys:
-      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(Bk.Term.Lab{z0}, e, 0n)), w)
+      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), w)
     case Bk.Term.Eql{+z0, +z1, +z2} +ys:
-      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(Bk.Term.Eql{z0, z1, z2}, e, 0n)), w)
+      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), w)
     case Bk.Term.Rfl{} +ys:
-      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(Bk.Term.Rfl{}, e, 0n)), w)
+      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), w)
     case Bk.Term.Rwt{+z0, +z1, +z2} +ys:
-      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(Bk.Term.Rwt{z0, z1, z2}, e, 0n)), w)
+      leaf_waits(Taker<ds, T>, Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), w)
 
 # a call with the body of its def in place of its name
 def body(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +k: List<&2, Word(8n)>, +n: List<&2, Word(8n)>, +D: Bk.Term, +v: Bk.Term, +o: Bool, +eg: {Ev.Book.get(ds, k) == Some{Bk.Def{n, D, v, o}} : Maybe<Bk.Def>}, +xs: List<&2, Ev.Arg>, +T: Bk.Term, p: TD.TypedD<ds, Nil{}, Ev.Term.spine(xs, Bk.Term.Ref{k}), T>) -> TD.TypedD<ds, Nil{}, Ev.Term.spine(xs, Ev.Term.subst(v, Nil{}, 0n)), T>:
@@ -271,41 +271,41 @@ def call_waits.head(+hd: Bk.Term, +ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds
   match hd:
     case Bk.Term.Ref{+k}:
       call_waits.def(Ev.Book.get(ds, k), ds, book, live, k, {==}, xs, T, p, w)
-    case Bk.Term.Var{+z0}:
+    case Bk.Term.Var{_}:
       none_waits(Taker<ds, T>, w)
-    case Bk.Term.Ann{+z0, +z1}:
+    case Bk.Term.Ann{_, _}:
       none_waits(Taker<ds, T>, w)
-    case Bk.Term.Let{+z0, +z1, +z2}:
+    case Bk.Term.Let{_, _, _}:
       none_waits(Taker<ds, T>, w)
-    case Bk.Term.Typ{+z0}:
+    case Bk.Term.Typ{_}:
       none_waits(Taker<ds, T>, w)
-    case Bk.Term.Min{+z0, +z1}:
+    case Bk.Term.Min{_, _}:
       none_waits(Taker<ds, T>, w)
-    case Bk.Term.All{+z0, +z1, +z2}:
+    case Bk.Term.All{_, _, _}:
       none_waits(Taker<ds, T>, w)
-    case Bk.Term.Lam{+z0, +z1}:
+    case Bk.Term.Lam{_, _}:
       none_waits(Taker<ds, T>, w)
-    case Bk.Term.App{+z0, +z1, +z2}:
+    case Bk.Term.App{_, _, _}:
       none_waits(Taker<ds, T>, w)
-    case Bk.Term.Sig{+z0, +z1, +z2}:
+    case Bk.Term.Sig{_, _, _}:
       none_waits(Taker<ds, T>, w)
-    case Bk.Term.Tup{+z0, +z1, +z2}:
+    case Bk.Term.Tup{_, _, _}:
       none_waits(Taker<ds, T>, w)
-    case Bk.Term.Prj{+z0}:
+    case Bk.Term.Prj{_}:
       none_waits(Taker<ds, T>, w)
-    case Bk.Term.Enu{+z0}:
+    case Bk.Term.Enu{_}:
       none_waits(Taker<ds, T>, w)
-    case Bk.Term.Lab{+z0}:
+    case Bk.Term.Lab{_}:
       none_waits(Taker<ds, T>, w)
-    case Bk.Term.Mat{+z0, +z1, +z2}:
+    case Bk.Term.Mat{_, _, _}:
       none_waits(Taker<ds, T>, w)
     case Bk.Term.Efq{}:
       none_waits(Taker<ds, T>, w)
-    case Bk.Term.Eql{+z0, +z1, +z2}:
+    case Bk.Term.Eql{_, _, _}:
       none_waits(Taker<ds, T>, w)
     case Bk.Term.Rfl{}:
       none_waits(Taker<ds, T>, w)
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
+    case Bk.Term.Rwt{_, _, _}:
       none_waits(Taker<ds, T>, w)
 
 # a typed term is its head on its arguments
@@ -372,72 +372,72 @@ def form_of(-ds: List<&2, Bk.Def>, -T: Bk.Term, -n: Nat, +U: Bk.Term, +F: Bk.Ter
 def form_gen(+t: Bk.Term, -ds: List<&2, Bk.Def>, -T: Bk.Term, f: {Ev.Term.is_former(t) == True{} : Bool}, g: RG.Typed<ds, Nil{}, t, T>) -> Form<ds, T, Term.form(t)>:
   match t:
     case Bk.Term.Var{+z0}:
-      K.ff(Form<ds, T, Term.form(Bk.Term.Var{z0})>, f)
+      K.ff(Form<ds, T, Term.form(t)>, f)
     case Bk.Term.Ref{+z0}:
-      K.ff(Form<ds, T, Term.form(Bk.Term.Ref{z0})>, f)
+      K.ff(Form<ds, T, Term.form(t)>, f)
     case Bk.Term.Ann{+z0, +z1}:
-      K.ff(Form<ds, T, Term.form(Bk.Term.Ann{z0, z1})>, f)
+      K.ff(Form<ds, T, Term.form(t)>, f)
     case Bk.Term.Let{+z0, +z1, +z2}:
-      K.ff(Form<ds, T, Term.form(Bk.Term.Let{z0, z1, z2})>, f)
-    case Bk.Term.Typ{+z0}:
+      K.ff(Form<ds, T, Term.form(t)>, f)
+    case Bk.Term.Typ{_}:
       match g:
         case RG.Typed{+U, h, fit}:
           form_of(ds, T, 1n, U, Th.Term.T1(), 0n, h, {==}, {==}, fit)
     case Bk.Term.Min{+z0, +z1}:
-      K.ff(Form<ds, T, Term.form(Bk.Term.Min{z0, z1})>, f)
-    case Bk.Term.All{+z0, +z1, +z2}:
+      K.ff(Form<ds, T, Term.form(t)>, f)
+    case Bk.Term.All{_, _, _}:
       match g:
         case RG.Typed{+U, h, fit}:
           form_of(ds, T, 1n, U, Th.Term.T1(), 0n, h, {==}, {==}, fit)
-    case Bk.Term.Lam{+z0, +z1}:
+    case Bk.Term.Lam{_, _}:
       match g:
         case RG.Typed{+U, h, fit}:
           match h:
-            case RG.GenLam{+p, +A, +B, el, pd, pf, eU}:
+            case RG.GenLam{+p, +A, +B, _, _, _, eU}:
               form_of(ds, T, 2n, U, Bk.Term.All{p, A, B}, 1n, eU, {==}, {==}, fit)
     case Bk.Term.App{+z0, +z1, +z2}:
-      K.ff(Form<ds, T, Term.form(Bk.Term.App{z0, z1, z2})>, f)
-    case Bk.Term.Sig{+z0, +z1, +z2}:
+      K.ff(Form<ds, T, Term.form(t)>, f)
+    case Bk.Term.Sig{_, _, _}:
       match g:
         case RG.Typed{+U, h, fit}:
           match h:
-            case RG.GenSig{+g, pA, pB, eU}:
+            case RG.GenSig{+g, _, _, eU}:
               form_of(ds, T, 1n, U, Bk.Term.Typ{g}, 0n, eU, {==}, {==}, fit)
-    case Bk.Term.Tup{+z0, +z1, +z2}:
+    case Bk.Term.Tup{+z0, _, _}:
       match g:
         case RG.Typed{+U, h, fit}:
           match h:
-            case RG.GenTup{+A, +B, pa, pb, eU}:
+            case RG.GenTup{+A, +B, _, _, eU}:
               form_of(ds, T, 3n, U, Bk.Term.Sig{z0, A, B}, 2n, eU, {==}, {==}, fit)
-    case Bk.Term.Prj{+z0}:
+    case Bk.Term.Prj{_}:
       match g:
         case RG.Typed{+U, h, fit}:
           match h:
-            case RG.GenPrj{+p, +r, +A, +B, +P0, el, ph, eU}:
+            case RG.GenPrj{+p, +r, +A, +B, +P0, _, _, eU}:
               form_of(ds, T, 2n, U, Bk.Term.All{p, Bk.Term.Sig{r, A, B}, P0}, 1n, eU, {==}, {==}, fit)
-    case Bk.Term.Enu{+z0}:
+    case Bk.Term.Enu{_}:
       match g:
         case RG.Typed{+U, h, fit}:
           form_of(ds, T, 1n, U, Th.Term.T2(), 0n, h, {==}, {==}, fit)
-    case Bk.Term.Lab{+z0}:
+    case Bk.Term.Lab{_}:
       match g:
         case RG.Typed{+U, h, fit}:
           match h:
-            case RG.GenLab{+ks, ek, eU}:
+            case RG.GenLab{+ks, _, eU}:
               form_of(ds, T, 4n, U, Bk.Term.Enu{ks}, 3n, eU, {==}, {==}, fit)
-    case Bk.Term.Mat{+z0, +z1, +z2}:
+    case Bk.Term.Mat{_, _, _}:
       match g:
         case RG.Typed{+U, h, fit}:
           match h:
-            case RG.GenMat{+p, +ks, +P0, el, ek, ph, pm, eU}:
+            case RG.GenMat{+p, +ks, +P0, _, _, _, _, eU}:
               form_of(ds, T, 2n, U, Bk.Term.All{p, Bk.Term.Enu{ks}, P0}, 1n, eU, {==}, {==}, fit)
     case Bk.Term.Efq{}:
       match g:
         case RG.Typed{+U, h, fit}:
           match h:
-            case RG.GenEfq{+p, +P0, el, eU}:
+            case RG.GenEfq{+p, +P0, _, eU}:
               form_of(ds, T, 2n, U, Bk.Term.All{p, Bk.Term.Enu{Nil{}}, P0}, 1n, eU, {==}, {==}, fit)
-    case Bk.Term.Eql{+z0, +z1, +z2}:
+    case Bk.Term.Eql{_, _, _}:
       match g:
         case RG.Typed{+U, h, fit}:
           form_of(ds, T, 1n, U, Th.Term.T2(), 0n, h, {==}, {==}, fit)
@@ -445,50 +445,50 @@ def form_gen(+t: Bk.Term, -ds: List<&2, Bk.Def>, -T: Bk.Term, f: {Ev.Term.is_for
       match g:
         case RG.Typed{+U, h, fit}:
           match h:
-            case RG.GenRfl{+a, +b, +A, c, eU}:
+            case RG.GenRfl{+a, +b, +A, _, eU}:
               form_of(ds, T, 5n, U, Bk.Term.Eql{a, b, A}, 4n, eU, {==}, {==}, fit)
     case Bk.Term.Rwt{+z0, +z1, +z2}:
-      K.ff(Form<ds, T, Term.form(Bk.Term.Rwt{z0, z1, z2})>, f)
+      K.ff(Form<ds, T, Term.form(t)>, f)
 
 def form_taker.at(+u: Bk.Term, -ds: List<&2, Bk.Def>, +T: Bk.Term, tk: {Ev.Term.takes(u) == True{} : Bool}, p: TD.TypedD<ds, Nil{}, u, T>) -> Form<ds, T, 2n>:
   match u:
-    case Bk.Term.Var{+z0}:
+    case Bk.Term.Var{_}:
       K.ff(Form<ds, T, 2n>, tk)
-    case Bk.Term.Ref{+z0}:
+    case Bk.Term.Ref{_}:
       K.ff(Form<ds, T, 2n>, tk)
-    case Bk.Term.Ann{+z0, +z1}:
+    case Bk.Term.Ann{_, _}:
       K.ff(Form<ds, T, 2n>, tk)
-    case Bk.Term.Let{+z0, +z1, +z2}:
+    case Bk.Term.Let{_, _, _}:
       K.ff(Form<ds, T, 2n>, tk)
-    case Bk.Term.Typ{+z0}:
+    case Bk.Term.Typ{_}:
       K.ff(Form<ds, T, 2n>, tk)
-    case Bk.Term.Min{+z0, +z1}:
+    case Bk.Term.Min{_, _}:
       K.ff(Form<ds, T, 2n>, tk)
-    case Bk.Term.All{+z0, +z1, +z2}:
+    case Bk.Term.All{_, _, _}:
       K.ff(Form<ds, T, 2n>, tk)
     case Bk.Term.Lam{+z0, +z1}:
-      form_gen(Bk.Term.Lam{z0, z1}, ds, T, {==}, RG.gen(ds, Nil{}, Bk.Term.Lam{z0, z1}, T, p, T, {==}))
-    case Bk.Term.App{+z0, +z1, +z2}:
+      form_gen(u, ds, T, {==}, RG.gen(ds, Nil{}, u, T, p, T, {==}))
+    case Bk.Term.App{_, _, _}:
       K.ff(Form<ds, T, 2n>, tk)
-    case Bk.Term.Sig{+z0, +z1, +z2}:
+    case Bk.Term.Sig{_, _, _}:
       K.ff(Form<ds, T, 2n>, tk)
-    case Bk.Term.Tup{+z0, +z1, +z2}:
+    case Bk.Term.Tup{_, _, _}:
       K.ff(Form<ds, T, 2n>, tk)
     case Bk.Term.Prj{+z0}:
-      form_gen(Bk.Term.Prj{z0}, ds, T, {==}, RG.gen(ds, Nil{}, Bk.Term.Prj{z0}, T, p, T, {==}))
-    case Bk.Term.Enu{+z0}:
+      form_gen(u, ds, T, {==}, RG.gen(ds, Nil{}, u, T, p, T, {==}))
+    case Bk.Term.Enu{_}:
       K.ff(Form<ds, T, 2n>, tk)
-    case Bk.Term.Lab{+z0}:
+    case Bk.Term.Lab{_}:
       K.ff(Form<ds, T, 2n>, tk)
     case Bk.Term.Mat{+z0, +z1, +z2}:
-      form_gen(Bk.Term.Mat{z0, z1, z2}, ds, T, {==}, RG.gen(ds, Nil{}, Bk.Term.Mat{z0, z1, z2}, T, p, T, {==}))
+      form_gen(u, ds, T, {==}, RG.gen(ds, Nil{}, u, T, p, T, {==}))
     case Bk.Term.Efq{}:
-      form_gen(Bk.Term.Efq{}, ds, T, {==}, RG.gen(ds, Nil{}, Bk.Term.Efq{}, T, p, T, {==}))
-    case Bk.Term.Eql{+z0, +z1, +z2}:
+      form_gen(u, ds, T, {==}, RG.gen(ds, Nil{}, u, T, p, T, {==}))
+    case Bk.Term.Eql{_, _, _}:
       K.ff(Form<ds, T, 2n>, tk)
     case Bk.Term.Rfl{}:
       K.ff(Form<ds, T, 2n>, tk)
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
+    case Bk.Term.Rwt{_, _, _}:
       K.ff(Form<ds, T, 2n>, tk)
 
 def form_taker(-ds: List<&2, Bk.Def>, +T: Bk.Term, x: Taker<ds, T>) -> Form<ds, T, 2n>:
@@ -499,53 +499,53 @@ def form_taker(-ds: List<&2, Bk.Def>, +T: Bk.Term, x: Taker<ds, T>) -> Form<ds, 
 def waits_true(m: Maybe<Maybe<Bk.Term>>, h: {Ev.Eval.waits(m) == True{} : Bool}) -> {m == Some{None{}} : Maybe<Maybe<Bk.Term>>}:
   match m:
     case None{}:
-      K.ff({None{} == Some{None{}} : Maybe<Maybe<Bk.Term>>}, h)
+      K.ff({m == Some{m} : Maybe<Maybe<Bk.Term>>}, h)
     case Some{None{}}:
       {==}
-    case Some{Some{+u}}:
-      K.ff({Some{Some{u}} == Some{None{}} : Maybe<Maybe<Bk.Term>>}, h)
+    case Some{Some{_}}:
+      K.ff({m == Some{None{}} : Maybe<Maybe<Bk.Term>>}, h)
 
 # (Lean: value_fits)
 def form(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +t: Bk.Term, +T: Bk.Term, p: TD.TypedD<ds, Nil{}, t, T>, v: {Ev.Eval.vals(ds, t, False{}) == True{} : Bool}) -> Form<ds, T, Term.form(t)>:
   match t:
     case Bk.Term.Var{+z0}:
-      K.ff(Form<ds, T, Term.form(Bk.Term.Var{z0})>, v)
+      K.ff(Form<ds, T, Term.form(t)>, v)
     case Bk.Term.Ref{+z0}:
-      form_taker(ds, T, call_waits(ds, book, live, Bk.Term.Ref{z0}, T, p, waits_true(Ev.Eval.callWalk(ds, Bk.Term.Ref{z0}), v)))
+      form_taker(ds, T, call_waits(ds, book, live, t, T, p, waits_true(Ev.Eval.callWalk(ds, t), v)))
     case Bk.Term.Ann{+z0, +z1}:
-      K.ff(Form<ds, T, Term.form(Bk.Term.Ann{z0, z1})>, v)
+      K.ff(Form<ds, T, Term.form(t)>, v)
     case Bk.Term.Let{+z0, +z1, +z2}:
-      K.ff(Form<ds, T, Term.form(Bk.Term.Let{z0, z1, z2})>, v)
+      K.ff(Form<ds, T, Term.form(t)>, v)
     case Bk.Term.Typ{+z0}:
-      form_gen(Bk.Term.Typ{z0}, ds, T, {==}, RG.gen(ds, Nil{}, Bk.Term.Typ{z0}, T, p, T, {==}))
+      form_gen(t, ds, T, {==}, RG.gen(ds, Nil{}, t, T, p, T, {==}))
     case Bk.Term.Min{+z0, +z1}:
-      K.ff(Form<ds, T, Term.form(Bk.Term.Min{z0, z1})>, v)
+      K.ff(Form<ds, T, Term.form(t)>, v)
     case Bk.Term.All{+z0, +z1, +z2}:
-      form_gen(Bk.Term.All{z0, z1, z2}, ds, T, {==}, RG.gen(ds, Nil{}, Bk.Term.All{z0, z1, z2}, T, p, T, {==}))
+      form_gen(t, ds, T, {==}, RG.gen(ds, Nil{}, t, T, p, T, {==}))
     case Bk.Term.Lam{+z0, +z1}:
-      form_gen(Bk.Term.Lam{z0, z1}, ds, T, {==}, RG.gen(ds, Nil{}, Bk.Term.Lam{z0, z1}, T, p, T, {==}))
+      form_gen(t, ds, T, {==}, RG.gen(ds, Nil{}, t, T, p, T, {==}))
     case Bk.Term.App{+z0, +z1, +z2}:
-      form_taker(ds, T, call_waits(ds, book, live, Bk.Term.App{z0, z1, z2}, T, p, waits_true(Ev.Eval.callWalk(ds, Bk.Term.App{z0, z1, z2}), K.and.r(Ev.Eval.vals(ds, Bk.Term.App{z0, z1, z2}, True{}), Ev.Eval.waits(Ev.Eval.callWalk(ds, Bk.Term.App{z0, z1, z2})), v))))
+      form_taker(ds, T, call_waits(ds, book, live, t, T, p, waits_true(Ev.Eval.callWalk(ds, t), K.and.r(Ev.Eval.vals(ds, t, True{}), Ev.Eval.waits(Ev.Eval.callWalk(ds, t)), v))))
     case Bk.Term.Sig{+z0, +z1, +z2}:
-      form_gen(Bk.Term.Sig{z0, z1, z2}, ds, T, {==}, RG.gen(ds, Nil{}, Bk.Term.Sig{z0, z1, z2}, T, p, T, {==}))
+      form_gen(t, ds, T, {==}, RG.gen(ds, Nil{}, t, T, p, T, {==}))
     case Bk.Term.Tup{+z0, +z1, +z2}:
-      form_gen(Bk.Term.Tup{z0, z1, z2}, ds, T, {==}, RG.gen(ds, Nil{}, Bk.Term.Tup{z0, z1, z2}, T, p, T, {==}))
+      form_gen(t, ds, T, {==}, RG.gen(ds, Nil{}, t, T, p, T, {==}))
     case Bk.Term.Prj{+z0}:
-      form_gen(Bk.Term.Prj{z0}, ds, T, {==}, RG.gen(ds, Nil{}, Bk.Term.Prj{z0}, T, p, T, {==}))
+      form_gen(t, ds, T, {==}, RG.gen(ds, Nil{}, t, T, p, T, {==}))
     case Bk.Term.Enu{+z0}:
-      form_gen(Bk.Term.Enu{z0}, ds, T, {==}, RG.gen(ds, Nil{}, Bk.Term.Enu{z0}, T, p, T, {==}))
+      form_gen(t, ds, T, {==}, RG.gen(ds, Nil{}, t, T, p, T, {==}))
     case Bk.Term.Lab{+z0}:
-      form_gen(Bk.Term.Lab{z0}, ds, T, {==}, RG.gen(ds, Nil{}, Bk.Term.Lab{z0}, T, p, T, {==}))
+      form_gen(t, ds, T, {==}, RG.gen(ds, Nil{}, t, T, p, T, {==}))
     case Bk.Term.Mat{+z0, +z1, +z2}:
-      form_gen(Bk.Term.Mat{z0, z1, z2}, ds, T, {==}, RG.gen(ds, Nil{}, Bk.Term.Mat{z0, z1, z2}, T, p, T, {==}))
+      form_gen(t, ds, T, {==}, RG.gen(ds, Nil{}, t, T, p, T, {==}))
     case Bk.Term.Efq{}:
-      form_gen(Bk.Term.Efq{}, ds, T, {==}, RG.gen(ds, Nil{}, Bk.Term.Efq{}, T, p, T, {==}))
+      form_gen(t, ds, T, {==}, RG.gen(ds, Nil{}, t, T, p, T, {==}))
     case Bk.Term.Eql{+z0, +z1, +z2}:
-      form_gen(Bk.Term.Eql{z0, z1, z2}, ds, T, {==}, RG.gen(ds, Nil{}, Bk.Term.Eql{z0, z1, z2}, T, p, T, {==}))
+      form_gen(t, ds, T, {==}, RG.gen(ds, Nil{}, t, T, p, T, {==}))
     case Bk.Term.Rfl{}:
-      form_gen(Bk.Term.Rfl{}, ds, T, {==}, RG.gen(ds, Nil{}, Bk.Term.Rfl{}, T, p, T, {==}))
+      form_gen(t, ds, T, {==}, RG.gen(ds, Nil{}, t, T, p, T, {==}))
     case Bk.Term.Rwt{+z0, +z1, +z2}:
-      K.ff(Form<ds, T, Term.form(Bk.Term.Rwt{z0, z1, z2})>, v)
+      K.ff(Form<ds, T, Term.form(t)>, v)
 
 def form_kind.at(+ds: List<&2, Bk.Def>, +T: Bk.Term, -n: Nat, +j: Nat, +k: Nat, eT: {RC.kind(T) == 1n+j : Nat}, en: {n == 1n+k : Nat}, x: RF.Kinded<ds, T, k>) -> {n == 1n+j : Nat}:
   match x:
@@ -571,125 +571,125 @@ type IsTup<-t: Bk.Term> is Data:
 def is_lab.at(+t: Bk.Term, +ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>, p: TD.TypedD<ds, Nil{}, t, Bk.Term.Enu{ks}>, e: {Term.form(t) == 4n : Nat}) -> IsLab<t, ks>:
   match t:
     case Bk.Term.Var{+z0}:
-      apart(IsLab<Bk.Term.Var{z0}, ks>, 0n, 4n, {==}, e, {==})
+      apart(IsLab<t, ks>, 0n, 4n, {==}, e, {==})
     case Bk.Term.Ref{+z0}:
-      apart(IsLab<Bk.Term.Ref{z0}, ks>, 2n, 4n, {==}, e, {==})
+      apart(IsLab<t, ks>, 2n, 4n, {==}, e, {==})
     case Bk.Term.Ann{+z0, +z1}:
-      apart(IsLab<Bk.Term.Ann{z0, z1}, ks>, 0n, 4n, {==}, e, {==})
+      apart(IsLab<t, ks>, 0n, 4n, {==}, e, {==})
     case Bk.Term.Let{+z0, +z1, +z2}:
-      apart(IsLab<Bk.Term.Let{z0, z1, z2}, ks>, 0n, 4n, {==}, e, {==})
+      apart(IsLab<t, ks>, 0n, 4n, {==}, e, {==})
     case Bk.Term.Typ{+z0}:
-      apart(IsLab<Bk.Term.Typ{z0}, ks>, 1n, 4n, {==}, e, {==})
+      apart(IsLab<t, ks>, 1n, 4n, {==}, e, {==})
     case Bk.Term.Min{+z0, +z1}:
-      apart(IsLab<Bk.Term.Min{z0, z1}, ks>, 0n, 4n, {==}, e, {==})
+      apart(IsLab<t, ks>, 0n, 4n, {==}, e, {==})
     case Bk.Term.All{+z0, +z1, +z2}:
-      apart(IsLab<Bk.Term.All{z0, z1, z2}, ks>, 1n, 4n, {==}, e, {==})
+      apart(IsLab<t, ks>, 1n, 4n, {==}, e, {==})
     case Bk.Term.Lam{+z0, +z1}:
-      apart(IsLab<Bk.Term.Lam{z0, z1}, ks>, 2n, 4n, {==}, e, {==})
+      apart(IsLab<t, ks>, 2n, 4n, {==}, e, {==})
     case Bk.Term.App{+z0, +z1, +z2}:
-      apart(IsLab<Bk.Term.App{z0, z1, z2}, ks>, 2n, 4n, {==}, e, {==})
+      apart(IsLab<t, ks>, 2n, 4n, {==}, e, {==})
     case Bk.Term.Sig{+z0, +z1, +z2}:
-      apart(IsLab<Bk.Term.Sig{z0, z1, z2}, ks>, 1n, 4n, {==}, e, {==})
+      apart(IsLab<t, ks>, 1n, 4n, {==}, e, {==})
     case Bk.Term.Tup{+z0, +z1, +z2}:
-      apart(IsLab<Bk.Term.Tup{z0, z1, z2}, ks>, 3n, 4n, {==}, e, {==})
+      apart(IsLab<t, ks>, 3n, 4n, {==}, e, {==})
     case Bk.Term.Prj{+z0}:
-      apart(IsLab<Bk.Term.Prj{z0}, ks>, 2n, 4n, {==}, e, {==})
+      apart(IsLab<t, ks>, 2n, 4n, {==}, e, {==})
     case Bk.Term.Enu{+z0}:
-      apart(IsLab<Bk.Term.Enu{z0}, ks>, 1n, 4n, {==}, e, {==})
+      apart(IsLab<t, ks>, 1n, 4n, {==}, e, {==})
     case Bk.Term.Lab{+z0}:
       IsLab{z0, RT.lab_in(ds, Nil{}, z0, ks, p), {==}}
     case Bk.Term.Mat{+z0, +z1, +z2}:
-      apart(IsLab<Bk.Term.Mat{z0, z1, z2}, ks>, 2n, 4n, {==}, e, {==})
+      apart(IsLab<t, ks>, 2n, 4n, {==}, e, {==})
     case Bk.Term.Efq{}:
-      apart(IsLab<Bk.Term.Efq{}, ks>, 2n, 4n, {==}, e, {==})
+      apart(IsLab<t, ks>, 2n, 4n, {==}, e, {==})
     case Bk.Term.Eql{+z0, +z1, +z2}:
-      apart(IsLab<Bk.Term.Eql{z0, z1, z2}, ks>, 1n, 4n, {==}, e, {==})
+      apart(IsLab<t, ks>, 1n, 4n, {==}, e, {==})
     case Bk.Term.Rfl{}:
-      apart(IsLab<Bk.Term.Rfl{}, ks>, 5n, 4n, {==}, e, {==})
+      apart(IsLab<t, ks>, 5n, 4n, {==}, e, {==})
     case Bk.Term.Rwt{+z0, +z1, +z2}:
-      apart(IsLab<Bk.Term.Rwt{z0, z1, z2}, ks>, 0n, 4n, {==}, e, {==})
+      apart(IsLab<t, ks>, 0n, 4n, {==}, e, {==})
 
 def is_rfl.at(+t: Bk.Term, e: {Term.form(t) == 5n : Nat}) -> {t == Bk.Term.Rfl{} : Bk.Term}:
   match t:
     case Bk.Term.Var{+z0}:
-      apart({Bk.Term.Var{z0} == Bk.Term.Rfl{} : Bk.Term}, 0n, 5n, {==}, e, {==})
+      apart({t == Bk.Term.Rfl{} : Bk.Term}, 0n, 5n, {==}, e, {==})
     case Bk.Term.Ref{+z0}:
-      apart({Bk.Term.Ref{z0} == Bk.Term.Rfl{} : Bk.Term}, 2n, 5n, {==}, e, {==})
+      apart({t == Bk.Term.Rfl{} : Bk.Term}, 2n, 5n, {==}, e, {==})
     case Bk.Term.Ann{+z0, +z1}:
-      apart({Bk.Term.Ann{z0, z1} == Bk.Term.Rfl{} : Bk.Term}, 0n, 5n, {==}, e, {==})
+      apart({t == Bk.Term.Rfl{} : Bk.Term}, 0n, 5n, {==}, e, {==})
     case Bk.Term.Let{+z0, +z1, +z2}:
-      apart({Bk.Term.Let{z0, z1, z2} == Bk.Term.Rfl{} : Bk.Term}, 0n, 5n, {==}, e, {==})
+      apart({t == Bk.Term.Rfl{} : Bk.Term}, 0n, 5n, {==}, e, {==})
     case Bk.Term.Typ{+z0}:
-      apart({Bk.Term.Typ{z0} == Bk.Term.Rfl{} : Bk.Term}, 1n, 5n, {==}, e, {==})
+      apart({t == Bk.Term.Rfl{} : Bk.Term}, 1n, 5n, {==}, e, {==})
     case Bk.Term.Min{+z0, +z1}:
-      apart({Bk.Term.Min{z0, z1} == Bk.Term.Rfl{} : Bk.Term}, 0n, 5n, {==}, e, {==})
+      apart({t == Bk.Term.Rfl{} : Bk.Term}, 0n, 5n, {==}, e, {==})
     case Bk.Term.All{+z0, +z1, +z2}:
-      apart({Bk.Term.All{z0, z1, z2} == Bk.Term.Rfl{} : Bk.Term}, 1n, 5n, {==}, e, {==})
+      apart({t == Bk.Term.Rfl{} : Bk.Term}, 1n, 5n, {==}, e, {==})
     case Bk.Term.Lam{+z0, +z1}:
-      apart({Bk.Term.Lam{z0, z1} == Bk.Term.Rfl{} : Bk.Term}, 2n, 5n, {==}, e, {==})
+      apart({t == Bk.Term.Rfl{} : Bk.Term}, 2n, 5n, {==}, e, {==})
     case Bk.Term.App{+z0, +z1, +z2}:
-      apart({Bk.Term.App{z0, z1, z2} == Bk.Term.Rfl{} : Bk.Term}, 2n, 5n, {==}, e, {==})
+      apart({t == Bk.Term.Rfl{} : Bk.Term}, 2n, 5n, {==}, e, {==})
     case Bk.Term.Sig{+z0, +z1, +z2}:
-      apart({Bk.Term.Sig{z0, z1, z2} == Bk.Term.Rfl{} : Bk.Term}, 1n, 5n, {==}, e, {==})
+      apart({t == Bk.Term.Rfl{} : Bk.Term}, 1n, 5n, {==}, e, {==})
     case Bk.Term.Tup{+z0, +z1, +z2}:
-      apart({Bk.Term.Tup{z0, z1, z2} == Bk.Term.Rfl{} : Bk.Term}, 3n, 5n, {==}, e, {==})
+      apart({t == Bk.Term.Rfl{} : Bk.Term}, 3n, 5n, {==}, e, {==})
     case Bk.Term.Prj{+z0}:
-      apart({Bk.Term.Prj{z0} == Bk.Term.Rfl{} : Bk.Term}, 2n, 5n, {==}, e, {==})
+      apart({t == Bk.Term.Rfl{} : Bk.Term}, 2n, 5n, {==}, e, {==})
     case Bk.Term.Enu{+z0}:
-      apart({Bk.Term.Enu{z0} == Bk.Term.Rfl{} : Bk.Term}, 1n, 5n, {==}, e, {==})
+      apart({t == Bk.Term.Rfl{} : Bk.Term}, 1n, 5n, {==}, e, {==})
     case Bk.Term.Lab{+z0}:
-      apart({Bk.Term.Lab{z0} == Bk.Term.Rfl{} : Bk.Term}, 4n, 5n, {==}, e, {==})
+      apart({t == Bk.Term.Rfl{} : Bk.Term}, 4n, 5n, {==}, e, {==})
     case Bk.Term.Mat{+z0, +z1, +z2}:
-      apart({Bk.Term.Mat{z0, z1, z2} == Bk.Term.Rfl{} : Bk.Term}, 2n, 5n, {==}, e, {==})
+      apart({t == Bk.Term.Rfl{} : Bk.Term}, 2n, 5n, {==}, e, {==})
     case Bk.Term.Efq{}:
-      apart({Bk.Term.Efq{} == Bk.Term.Rfl{} : Bk.Term}, 2n, 5n, {==}, e, {==})
+      apart({t == Bk.Term.Rfl{} : Bk.Term}, 2n, 5n, {==}, e, {==})
     case Bk.Term.Eql{+z0, +z1, +z2}:
-      apart({Bk.Term.Eql{z0, z1, z2} == Bk.Term.Rfl{} : Bk.Term}, 1n, 5n, {==}, e, {==})
+      apart({t == Bk.Term.Rfl{} : Bk.Term}, 1n, 5n, {==}, e, {==})
     case Bk.Term.Rfl{}:
       {==}
     case Bk.Term.Rwt{+z0, +z1, +z2}:
-      apart({Bk.Term.Rwt{z0, z1, z2} == Bk.Term.Rfl{} : Bk.Term}, 0n, 5n, {==}, e, {==})
+      apart({t == Bk.Term.Rfl{} : Bk.Term}, 0n, 5n, {==}, e, {==})
 
 def is_tup.at(+t: Bk.Term, e: {Term.form(t) == 3n : Nat}) -> IsTup<t>:
   match t:
     case Bk.Term.Var{+z0}:
-      apart(IsTup<Bk.Term.Var{z0}>, 0n, 3n, {==}, e, {==})
+      apart(IsTup<t>, 0n, 3n, {==}, e, {==})
     case Bk.Term.Ref{+z0}:
-      apart(IsTup<Bk.Term.Ref{z0}>, 2n, 3n, {==}, e, {==})
+      apart(IsTup<t>, 2n, 3n, {==}, e, {==})
     case Bk.Term.Ann{+z0, +z1}:
-      apart(IsTup<Bk.Term.Ann{z0, z1}>, 0n, 3n, {==}, e, {==})
+      apart(IsTup<t>, 0n, 3n, {==}, e, {==})
     case Bk.Term.Let{+z0, +z1, +z2}:
-      apart(IsTup<Bk.Term.Let{z0, z1, z2}>, 0n, 3n, {==}, e, {==})
+      apart(IsTup<t>, 0n, 3n, {==}, e, {==})
     case Bk.Term.Typ{+z0}:
-      apart(IsTup<Bk.Term.Typ{z0}>, 1n, 3n, {==}, e, {==})
+      apart(IsTup<t>, 1n, 3n, {==}, e, {==})
     case Bk.Term.Min{+z0, +z1}:
-      apart(IsTup<Bk.Term.Min{z0, z1}>, 0n, 3n, {==}, e, {==})
+      apart(IsTup<t>, 0n, 3n, {==}, e, {==})
     case Bk.Term.All{+z0, +z1, +z2}:
-      apart(IsTup<Bk.Term.All{z0, z1, z2}>, 1n, 3n, {==}, e, {==})
+      apart(IsTup<t>, 1n, 3n, {==}, e, {==})
     case Bk.Term.Lam{+z0, +z1}:
-      apart(IsTup<Bk.Term.Lam{z0, z1}>, 2n, 3n, {==}, e, {==})
+      apart(IsTup<t>, 2n, 3n, {==}, e, {==})
     case Bk.Term.App{+z0, +z1, +z2}:
-      apart(IsTup<Bk.Term.App{z0, z1, z2}>, 2n, 3n, {==}, e, {==})
+      apart(IsTup<t>, 2n, 3n, {==}, e, {==})
     case Bk.Term.Sig{+z0, +z1, +z2}:
-      apart(IsTup<Bk.Term.Sig{z0, z1, z2}>, 1n, 3n, {==}, e, {==})
+      apart(IsTup<t>, 1n, 3n, {==}, e, {==})
     case Bk.Term.Tup{+z0, +z1, +z2}:
       IsTup{z0, z1, z2, {==}}
     case Bk.Term.Prj{+z0}:
-      apart(IsTup<Bk.Term.Prj{z0}>, 2n, 3n, {==}, e, {==})
+      apart(IsTup<t>, 2n, 3n, {==}, e, {==})
     case Bk.Term.Enu{+z0}:
-      apart(IsTup<Bk.Term.Enu{z0}>, 1n, 3n, {==}, e, {==})
+      apart(IsTup<t>, 1n, 3n, {==}, e, {==})
     case Bk.Term.Lab{+z0}:
-      apart(IsTup<Bk.Term.Lab{z0}>, 4n, 3n, {==}, e, {==})
+      apart(IsTup<t>, 4n, 3n, {==}, e, {==})
     case Bk.Term.Mat{+z0, +z1, +z2}:
-      apart(IsTup<Bk.Term.Mat{z0, z1, z2}>, 2n, 3n, {==}, e, {==})
+      apart(IsTup<t>, 2n, 3n, {==}, e, {==})
     case Bk.Term.Efq{}:
-      apart(IsTup<Bk.Term.Efq{}>, 2n, 3n, {==}, e, {==})
+      apart(IsTup<t>, 2n, 3n, {==}, e, {==})
     case Bk.Term.Eql{+z0, +z1, +z2}:
-      apart(IsTup<Bk.Term.Eql{z0, z1, z2}>, 1n, 3n, {==}, e, {==})
+      apart(IsTup<t>, 1n, 3n, {==}, e, {==})
     case Bk.Term.Rfl{}:
-      apart(IsTup<Bk.Term.Rfl{}>, 5n, 3n, {==}, e, {==})
+      apart(IsTup<t>, 5n, 3n, {==}, e, {==})
     case Bk.Term.Rwt{+z0, +z1, +z2}:
-      apart(IsTup<Bk.Term.Rwt{z0, z1, z2}>, 0n, 3n, {==}, e, {==})
+      apart(IsTup<t>, 0n, 3n, {==}, e, {==})
 
 # (Lean: canon_enu)
 def is_lab(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +t: Bk.Term, +ks: List<&2, List<&2, Word(8n)>>, +p: TD.TypedD<ds, Nil{}, t, Bk.Term.Enu{ks}>, v: {Ev.Eval.vals(ds, t, False{}) == True{} : Bool}) -> IsLab<t, ks>:

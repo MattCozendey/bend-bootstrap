@@ -33,7 +33,7 @@ def exp(e: Sh.Exp, +f: F.Fix, +n: U32, t: Tt.Tail, +ks: List<&2, U32>, +xs: List
   h: {Me.Exp.eval(e, F.Fix.lane(f), vs, m) == Some{x} : Maybe<&2, U32>}, next: From(f, t, Con{Tt.Exp.id(e, F.Fix.ids(f), n), ks}, Con{Sp.Lit(x), xs}, vs, m, r)) ->
   From(f, Tt.Tail.exp(e, F.Fix.ids(f), n, t), ks, xs, vs, m, X.Exp.cost(e, r)):
   match t:
-    case Tt.Tail{+code, +g, +end}:
+    case Tt.Tail{+code, _, +end}:
       vt => b => X.exp(e, X.Here{f, b, end, vs, vt, m}, code, n, ks, xs, r, x, ok, h, next(vt)(b))
 
 # A new value for a variable
@@ -80,7 +80,7 @@ def set.put(left: Nat, +f: F.Fix, +i: U32, +j: U32, +code: List<&2, Sx.Ins>, +en
 def set(t: Tt.Tail, +f: F.Fix, +i: U32, +j: U32, +vs: List<&2, U32>, +m: Mm.Buffers, +r: Nat, +x: U32, +ok: Yes(Vars.ok(f)), +o: Yes(S.Var.ok(F.Fix.ss(f), 0, j)),
   next: J.Then(f, t, Me.With(U32, vs, j, 0, x), m, r)) -> From(f, Tt.Tail.con(Sx.Ins.store{Sh.Ids.var(F.Fix.ids(f), j), i, False{}}, t), [i], [Sp.Lit(x)], vs, m, 1n+r):
   match t:
-    case Tt.Tail{+code, +g, +end}:
+    case Tt.Tail{+code, _, +end}:
       vt => b => vals => bs => left => env => le => set.put(left, f, i, j, code, end, vs, Me.With(U32, vs, j, 0, x), m, r, x, vt, b, vals, bs, env, le, ok,
         S.put(f, vals, vs, vt, j, x, X.env.globals(X.Here{f, b, end, vs, vt, m}, [i], [Sp.Lit(x)], vals, bs, env),
           X.seen.slots(f, vs, vt, X.env.seen(X.Here{f, b, end, vs, vt, m}, [i], [Sp.Lit(x)], vals, bs, env)), o, Al.and.l(S.Distinct(F.Fix.ss(f)), S.Apart(12, F.Fix.ss(f)), ok)), next)
@@ -138,7 +138,7 @@ def put(t: Tt.Tail, +f: F.Fix, +p: U32, +i: U32, +i2: U32, +b: U32, +j: U32, +x:
   +okb: Yes(E.Buf.ok(4n, 0, b)), +okz: Yes(E.Const.ok(f, 0)), +h: {Me.Write(m, b, j, x) == Some{m2} : Maybe<&2, Mm.Buffers>}, next: J.Then(f, t, vs, m2, r)) ->
   From(f, Tt.Tail.con(Tt.Place.ins(b, i, F.Fix.ids(f), p), Tt.Tail.con(Sx.Ins.store{p, i2, True{}}, t)), [i2, i], [Sp.Lit(x), Sp.Lit(j)], vs, m, 2n+r):
   match t:
-    case Tt.Tail{+code, +g, +end}:
+    case Tt.Tail{+code, _, +end}:
       vt => q => vals => bs => left => env => le => put.go(left, f, p, i, i2, b, j, x, code, end, vs, m, m2, r, vt, q, vals, bs, env, le, ok, okb, okz,
         E.writes(F.Fix.a(f), bs, m, b, j, x, m2, X.env.mem(X.Here{f, q, end, vs, vt, m}, [i2, i], [Sp.Lit(x), Sp.Lit(j)], vals, bs, env), h), next)
 
@@ -160,7 +160,7 @@ def Placed(bs: List<&2, Sx.Block>, +f: F.Fix) -> Data:
 
 def placed.at(-f: F.Fix, -l: U32, t: Tt.Tail, h: {Ln.Code.block(F.Fix.c(f), Label(Tt.Tail.block(l, t))) == Some{Tt.Tail.block(l, t)} : Maybe<&2, Sx.Block>}) -> J.Block.at(f, l, t):
   match t:
-    case Tt.Tail{code, g, end}:
+    case Tt.Tail{_, _, _}:
       h
 
 def placed.head(-f: F.Fix, -l: U32, t: Tt.Tail, -rest: List<&2, Sx.Block>, h: Placed(Con{Tt.Tail.block(l, t), rest}, f)) -> J.Block.at(f, l, t):
@@ -325,8 +325,8 @@ def either(b: Bool, -N: Type, +f: F.Fix, +yes: U32, +no: U32, +vs: List<&2, U32>
 def to.case(-a: Sh.Code, +cs: Sh.Code, i: U32, +k: U32, +g: U32, +j: U32) -> {To(Sh.Code.case{a, cs}, i, k, g, j) == Bool.pick(U32, U32.is_eq(i, k), U32.inc(j), To(cs, U32.inc(i), k, g, U32.inc(j))) : U32}:
   match i:
     case U32{+w}:
-      Equal.cong(Bool, U32, b => Bool.pick(U32, b, U32.inc(j), To(cs, U32.inc(U32{w}), k, g, U32.inc(j))),
-        I.Int.is_eq(64n, Sd.Word.pad(32n, 32n, w), Sd.Word.pad(32n, 32n, Me.Word.of(k))), U32.is_eq(U32{w}, k), S.case.is(U32{w}, k))
+      Equal.cong(Bool, U32, b => Bool.pick(U32, b, U32.inc(j), To(cs, U32.inc(i), k, g, U32.inc(j))),
+        I.Int.is_eq(64n, Sd.Word.pad(32n, 32n, w), Sd.Word.pad(32n, 32n, Me.Word.of(k))), U32.is_eq(i, k), S.case.is(i, k))
 
 def St.is(-f: F.Fix, -t: Tt.Tail, -r: Nat, +vs: List<&2, U32>, +m: Mm.Buffers, +s: Me.St, h: {Some{Me.St{vs, m}} == Some{s} : Maybe<&2, Me.St>}, next: J.Then(f, t, St.vs(s), St.bs(s), r)) -> J.Then(f, t, vs, m, r):
   %Equal.sym(Me.St, Me.St{vs, m}, s, T.some.inj(Me.St, Me.St{vs, m}, s, h)) : J.Then(f, t, St.vs(_), St.bs(_), r)

@@ -41,7 +41,7 @@ def out.above(ps: List<&2, Am.Put>, +lo: Nat, +hi: Nat, +a: Nat, +b: Nat, +le: S
 def Row.puts(v: List<&2, Nt.Wd>, +x: Nat) -> List<&2, Am.Put>:
   match v:
     case Nil{}:
-      Nil{}
+      v
     case Con{w, rest}:
       Con{Am.Put{x, w}, Row.puts(rest, 1n+x)}
 

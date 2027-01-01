@@ -108,7 +108,7 @@ def start(r: Nat, ts: Tn.Turns(), +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.De
     case 0n +us:
       Co.fresh(n, h, h, ds, same, us, rt, er, {==}, (Nil{}, {==}))
     case 1n++p Nil{}:
-      none.rank(En.Last.rank(En.Engine.last(Op.run(h, n))), p, La.Ends(En.Compiled.start(1n+p, Op.run(h, n), rt, Ob.Obj.homes(rt, Nil{})), n, h, ds, Nil{}), kept, e)
+      none.rank(En.Last.rank(En.Engine.last(Op.run(h, n))), p, La.Ends(En.Compiled.start(1n+p, Op.run(h, n), rt, Ob.Obj.homes(rt, ts)), n, h, ds, ts), kept, e)
     case 1n+_ Con{+t, +us}:
       reach.of(En.Engine.reach(Op.run(h, n), Ob.Obj.homes(rt, Nil{})), n, h, ds, same, t, us, rt, er, kept, La.the_search_only_asks(n, h, Ob.Obj.homes(rt, Nil{})))
 

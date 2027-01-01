@@ -75,10 +75,10 @@ def T.both(a: Bk.Term, b: Bk.Term) -> Bk.Term:
 
 def Defs.first(d: Maybe<&2, Bk.Def>) -> Maybe<Bk.Def>:
   match d:
-    case Some{d0}:
-      Some{d0}
+    case Some{_}:
+      d
     case None{}:
-      None{}
+      d
 
 # for each name of ks, the trie t has the first def of this name in the book ds
 def Holds.at(-t: Nm.Trie<Bk.Def>, -ds: List<&2, Bk.Def>, ks: List<&2, List<&2, Word(8n)>>) -> Data:

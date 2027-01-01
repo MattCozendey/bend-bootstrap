@@ -27,8 +27,8 @@ def Fam.ok(a: Maybe<&2, F.Fam>, b: Maybe<&2, F.Fam>) -> Bool:
   match b:
     case None{}:
       True{}
-    case Some{f}:
-      F.Fam.le(a, Some{f})
+    case Some{_}:
+      F.Fam.le(a, b)
 
 # the table says of each def of ds no less than its body
 def Defs.sound(ds: List<&2, Bk.Def>, +tab: Nm.Trie<F.Fam>) -> Bool:
@@ -66,8 +66,8 @@ def sound.at(b: Bool, +n: List<&2, Word(8n)>, +T0: Bk.Term, +v: Bk.Term, +o: Boo
   {Fam.ok(F.Def.fam(d, tab), Nm.Trie.get(F.Fam, k, tab)) == True{} : Bool}:
   match b:
     case True{}:
-      %Equal.cong(Maybe<Bk.Def>, Bk.Def, m => Mb.or(m, Bk.Def{n, T0, v, o}), Some{Bk.Def{n, T0, v, o}}, Some{d}, eg) : {Fam.ok(F.Def.fam(_, tab), Nm.Trie.get(F.Fam, k, tab)) == True{} : Bool}
-      %Np.name.eq(n, k, eb) : {Fam.ok(F.Def.fam(Bk.Def{n, T0, v, o}, tab), Nm.Trie.get(F.Fam, _, tab)) == True{} : Bool}
+      %Equal.cong(Maybe<Bk.Def>, Bk.Def, m => Mb.or(m, Bk.Def{n, T0, v, o}), Some{Bk.Def{n, T0, v, o}}, Some{d}, eg) : {Fam.ok(F.Def.fam(_, tab), Nm.Trie.get(F.Fam, k, tab)) == b : Bool}
+      %Np.name.eq(n, k, eb) : {Fam.ok(F.Def.fam(Bk.Def{n, T0, v, o}, tab), Nm.Trie.get(F.Fam, _, tab)) == b : Bool}
       K.and.l(Fam.ok(F.Def.fam(Bk.Def{n, T0, v, o}, tab), Nm.Trie.get(F.Fam, n, tab)), Defs.sound(rest, tab), hs)
     case False{}:
       rec(eg, K.and.r(Fam.ok(F.Def.fam(Bk.Def{n, T0, v, o}, tab), Nm.Trie.get(F.Fam, n, tab)), Defs.sound(rest, tab), hs))
@@ -86,19 +86,19 @@ def bools.eq(a: List<&2, Bool>, b: List<&2, Bool>, h: {F.Bools.is_eq(a, b) == Tr
     case Nil{} Nil{}:
       {==}
     case Con{True{}, +x} Con{True{}, +y}:
-      %bools.eq(x, y, h) : {Con{True{}, x} == Con{True{}, _} : List<&2, Bool>}
+      %bools.eq(x, y, h) : {a == Con{True{}, _} : List<&2, Bool>}
       {==}
     case Con{False{}, +x} Con{False{}, +y}:
-      %bools.eq(x, y, h) : {Con{False{}, x} == Con{False{}, _} : List<&2, Bool>}
+      %bools.eq(x, y, h) : {a == Con{False{}, _} : List<&2, Bool>}
       {==}
-    case Nil{} Con{+y, +ys}:
-      K.ff({Nil{} == Con{y, ys} : List<&2, Bool>}, h)
-    case Con{+x, +xs} Nil{}:
-      K.ff({Con{x, xs} == Nil{} : List<&2, Bool>}, h)
-    case Con{True{}, +x} Con{False{}, +y}:
-      K.ff({Con{True{}, x} == Con{False{}, y} : List<&2, Bool>}, h)
-    case Con{False{}, +x} Con{True{}, +y}:
-      K.ff({Con{False{}, x} == Con{True{}, y} : List<&2, Bool>}, h)
+    case Nil{} Con{_, _}:
+      K.ff({a == b : List<&2, Bool>}, h)
+    case Con{_, _} Nil{}:
+      K.ff({a == b : List<&2, Bool>}, h)
+    case Con{True{}, _} Con{False{}, _}:
+      K.ff({a == b : List<&2, Bool>}, h)
+    case Con{False{}, _} Con{True{}, _}:
+      K.ff({a == b : List<&2, Bool>}, h)
 
 # Trees
 # -----
@@ -107,13 +107,13 @@ def bools.eq(a: List<&2, Bool>, b: List<&2, Bool>, h: {F.Bools.is_eq(a, b) == Tr
 def Sym(ys: List<&2, F.Arg>, ts: List<&2, Bool>) -> List<&2, F.Arg>:
   match ys ts:
     case Nil{} _:
-      Nil{}
+      ys
     case Con{a, r} Con{True{}, rt}:
       Con{F.Arg.any{F.Arg.hold(a)}, Sym(r, rt)}
     case Con{_, r} Con{False{}, rt}:
       Con{F.Arg.top(), Sym(r, rt)}
     case Con{_, r} Nil{}:
-      Con{F.Arg.top(), Sym(r, Nil{})}
+      Con{F.Arg.top(), Sym(r, ts)}
 
 def sym.le(ys: List<&2, F.Arg>, ts: List<&2, Bool>, xs: List<&2, F.Arg>, +hx: {O.Args.le(xs, ys) == True{} : Bool}) -> {O.Args.le(xs, Sym(ys, ts)) == True{} : Bool}:
   match ys ts xs:
@@ -124,40 +124,40 @@ def sym.le(ys: List<&2, F.Arg>, ts: List<&2, Bool>, xs: List<&2, F.Arg>, +hx: {O
     case Con{+a, +r} Con{False{}, +rt} Con{+x, +xr}:
       O.args.con(x, F.Arg.top(), xr, Sym(r, rt), O.le.top(x), sym.le(r, rt, xr, K.and.r(O.Arg.le(x, a), O.Args.le(xr, r), hx)))
     case Con{+a, +r} Nil{} Con{+x, +xr}:
-      O.args.con(x, F.Arg.top(), xr, Sym(r, Nil{}), O.le.top(x), sym.le(r, Nil{}, xr, K.and.r(O.Arg.le(x, a), O.Args.le(xr, r), hx)))
-    case Nil{} +ts0 Con{+x, +xr}:
-      K.ff({O.Args.le(Con{x, xr}, Sym(Nil{}, ts0)) == True{} : Bool}, hx)
-    case Con{+a, +r} +ts0 Nil{}:
-      K.ff({O.Args.le(Nil{}, Sym(Con{a, r}, ts0)) == True{} : Bool}, hx)
+      O.args.con(x, F.Arg.top(), xr, Sym(r, ts), O.le.top(x), sym.le(r, ts, xr, K.and.r(O.Arg.le(x, a), O.Args.le(xr, r), hx)))
+    case Nil{} +ts0 Con{_, _}:
+      K.ff({O.Args.le(xs, Sym(ys, ts0)) == True{} : Bool}, hx)
+    case Con{_, _} +ts0 Nil{}:
+      K.ff({O.Args.le(xs, Sym(ys, ts0)) == True{} : Bool}, hx)
 
 def tree.of.at(b: Bool, +u: Bk.Term, +pre: List<&2, F.Arg>, +S0: List<&2, F.Arg>, +tab: Nm.Trie<F.Fam>, +l0: Bool, +l1: Bool, +h0: {O.Hold.le(F.Arg.hold(F.Arg.of(u, F.Args.back(Con{F.Arg.any{False{}}, pre}, S0), Nil{}, tab)), l0) == True{} : Bool}, +h1: {O.Hold.le(F.Arg.hold(F.Arg.of(u, F.Args.back(Con{F.Arg.any{True{}}, pre}, S0), Nil{}, tab)), l1) == True{} : Bool}) ->
   {O.Hold.le(F.Arg.hold(F.Arg.of(u, F.Args.back(Con{F.Arg.any{b}, pre}, S0), Nil{}, tab)), Bool.or(l0, Bool.and(b, l1))) == True{} : Bool}:
   match b:
     case False{}:
-      O.hle.trans(F.Arg.hold(F.Arg.of(u, F.Args.back(Con{F.Arg.any{False{}}, pre}, S0), Nil{}, tab)), l0, Bool.or(l0, False{}), h0, O.hle.or_l(l0, False{}))
+      O.hle.trans(F.Arg.hold(F.Arg.of(u, F.Args.back(Con{F.Arg.any{b}, pre}, S0), Nil{}, tab)), l0, Bool.or(l0, b), h0, O.hle.or_l(l0, b))
     case True{}:
-      O.hle.trans(F.Arg.hold(F.Arg.of(u, F.Args.back(Con{F.Arg.any{True{}}, pre}, S0), Nil{}, tab)), l1, Bool.or(l0, l1), h1, O.hle.or_r(l0, l1))
+      O.hle.trans(F.Arg.hold(F.Arg.of(u, F.Args.back(Con{F.Arg.any{b}, pre}, S0), Nil{}, tab)), l1, Bool.or(l0, l1), h1, O.hle.or_r(l0, l1))
 
 def tree.of(ts: List<&2, Bool>, +u: Bk.Term, +pre: List<&2, F.Arg>, +ys: List<&2, F.Arg>, +tab: Nm.Trie<F.Fam>) ->
   {O.Hold.le(F.Arg.hold(F.Arg.of(u, F.Args.back(pre, Sym(ys, ts)), Nil{}, tab)), F.Tree.look(ts, F.Tree.of(ts, u, pre, tab), ys)) == True{} : Bool}:
   match ts ys:
     case Nil{} Nil{}:
-      O.hle.refl(F.Arg.hold(F.Arg.of(u, F.Args.back(pre, Nil{}), Nil{}, tab)))
+      O.hle.refl(F.Arg.hold(F.Arg.of(u, F.Args.back(pre, ts), ts, tab)))
     case Nil{} Con{+a, +r}:
-      O.hle.top(F.Arg.hold(F.Arg.of(u, F.Args.back(pre, Sym(Con{a, r}, Nil{})), Nil{}, tab)))
+      O.hle.top(F.Arg.hold(F.Arg.of(u, F.Args.back(pre, Sym(ys, ts)), ts, tab)))
     case Con{True{}, +rt} Con{+a, +r}:
       tree.of.at(F.Arg.hold(a), u, pre, Sym(r, rt), tab, F.Tree.look(rt, F.Tree.of(rt, u, Con{F.Arg.any{False{}}, pre}, tab), r), F.Tree.look(rt, F.Tree.of(rt, u, Con{F.Arg.any{True{}}, pre}, tab), r), tree.of(rt, u, Con{F.Arg.any{False{}}, pre}, r, tab), tree.of(rt, u, Con{F.Arg.any{True{}}, pre}, r, tab))
     case Con{False{}, +rt} Con{_, +r}:
       tree.of(rt, u, Con{F.Arg.top(), pre}, r, tab)
-    case Con{+b, +rt} Nil{}:
-      O.hle.top(F.Arg.hold(F.Arg.of(u, F.Args.back(pre, Nil{}), Nil{}, tab)))
+    case Con{_, _} Nil{}:
+      O.hle.top(F.Arg.hold(F.Arg.of(u, F.Args.back(pre, ys), ys, tab)))
 
 def leaf.le(x: Bool, y: Bool, h: {Bool.or(Bool.not(x), y) == True{} : Bool}) -> {O.Hold.le(x, y) == True{} : Bool}:
   match x y:
     case True{} True{}:
       {==}
     case True{} False{}:
-      K.ff({O.Hold.le(True{}, False{}) == True{} : Bool}, h)
+      K.ff({O.Hold.le(x, y) == x : Bool}, h)
     case False{} True{}:
       {==}
     case False{} False{}:
@@ -181,17 +181,17 @@ def tree.le(ts: List<&2, Bool>, +t1: F.Tree, +t2: F.Tree, +ys: List<&2, F.Arg>, 
       tree.le(rt, u1, u2, m, h)
     case Con{_, _} _ _ Nil{}:
       {==}
-    case +ts0 F.Tree.leaf{+x} F.Tree.node{+p, +q} +ys0:
-      K.ff({O.Hold.le(F.Tree.look(ts0, F.Tree.leaf{x}, ys0), F.Tree.look(ts0, F.Tree.node{p, q}, ys0)) == True{} : Bool}, h)
-    case +ts0 F.Tree.node{+p, +q} F.Tree.leaf{+x} +ys0:
-      K.ff({O.Hold.le(F.Tree.look(ts0, F.Tree.node{p, q}, ys0), F.Tree.look(ts0, F.Tree.leaf{x}, ys0)) == True{} : Bool}, h)
+    case +ts0 F.Tree.leaf{_} F.Tree.node{_, _} +ys0:
+      K.ff({O.Hold.le(F.Tree.look(ts0, t1, ys0), F.Tree.look(ts0, t2, ys0)) == True{} : Bool}, h)
+    case +ts0 F.Tree.node{_, _} F.Tree.leaf{_} +ys0:
+      K.ff({O.Hold.le(F.Tree.look(ts0, t1, ys0), F.Tree.look(ts0, t2, ys0)) == True{} : Bool}, h)
 
 def look.none(m: Maybe<&2, F.Fam>, +ys: List<&2, F.Arg>, h: {Fam.ok(None{}, m) == True{} : Bool}) -> {F.Fam.look(m, ys) == True{} : Bool}:
   match m:
     case None{}:
       {==}
-    case Some{+f}:
-      K.ff({F.Fam.look(Some{f}, ys) == True{} : Bool}, h)
+    case Some{_}:
+      K.ff({F.Fam.look(m, ys) == True{} : Bool}, h)
 
 # Unfolding a def
 # ---------------
@@ -223,7 +223,7 @@ def delta.opaque(o: Bool, +n: List<&2, Word(8n)>, +T0: Bk.Term, +u: Bk.Term, +xs
     case False{}:
       delta.gives(F.Type.gives(T0), T0, u, xs, ys, e1, tab, m, hx, h)
     case True{}:
-      %Equal.sym(Bool, F.Fam.look(m, ys), True{}, look.none(m, ys, h)) : {O.Arg.le(F.Arg.of(u, xs, e1, tab), F.Arg.any{_}) == True{} : Bool}
+      %Equal.sym(Bool, F.Fam.look(m, ys), o, look.none(m, ys, h)) : {O.Arg.le(F.Arg.of(u, xs, e1, tab), F.Arg.any{_}) == o : Bool}
       O.le.top(F.Arg.of(u, xs, e1, tab))
 
 # a def's body on the arguments is within what the table says of the def
@@ -241,35 +241,35 @@ def step.lam(-f: Bk.Term, -f2: Bk.Term, -q: Bk.Quan, -p0: Bk.Quan, +xs: List<&2,
       {==}
     case Con{+a, +r} Con{+b, +q1}:
       rec(a, b, r, q1, K.and.l(O.Arg.le(a, b), O.Args.le(r, q1), hx), K.and.r(O.Arg.le(a, b), O.Args.le(r, q1), hx))
-    case Nil{} Con{+b, +q1}:
-      K.ff({O.Arg.le(F.Arg.of(Bk.Term.Lam{p0, f2}, Nil{}, e1, tab), F.Arg.of(Bk.Term.Lam{q, f}, Con{b, q1}, e2, tab)) == True{} : Bool}, hx)
-    case Con{+a, +r} Nil{}:
-      K.ff({O.Arg.le(F.Arg.of(Bk.Term.Lam{p0, f2}, Con{a, r}, e1, tab), F.Arg.of(Bk.Term.Lam{q, f}, Nil{}, e2, tab)) == True{} : Bool}, hx)
+    case Nil{} Con{_, _}:
+      K.ff({O.Arg.le(F.Arg.of(Bk.Term.Lam{p0, f2}, xs, e1, tab), F.Arg.of(Bk.Term.Lam{q, f}, ys, e2, tab)) == True{} : Bool}, hx)
+    case Con{_, _} Nil{}:
+      K.ff({O.Arg.le(F.Arg.of(Bk.Term.Lam{p0, f2}, xs, e1, tab), F.Arg.of(Bk.Term.Lam{q, f}, ys, e2, tab)) == True{} : Bool}, hx)
 
 def step.sig(+A0: Bk.Term, +A2: Bk.Term, +B0: Bk.Term, +B2: Bk.Term, +q: Bk.Quan, +xs: List<&2, F.Arg>, +ys: List<&2, F.Arg>, +e1: List<&2, F.Arg>, +e2: List<&2, F.Arg>, +tab: Nm.Trie<F.Fam>, +hx: {O.Args.le(xs, ys) == True{} : Bool},
   +hA: {O.Arg.le(F.Arg.of(A2, Nil{}, e1, tab), F.Arg.of(A0, Nil{}, e2, tab)) == True{} : Bool}, +hB: {O.Arg.le(F.Arg.of(B2, Nil{}, Con{F.Arg.top(), e1}, tab), F.Arg.of(B0, Nil{}, Con{F.Arg.top(), e2}, tab)) == True{} : Bool}) -> {O.Arg.le(F.Arg.of(Bk.Term.Sig{q, A2, B2}, xs, e1, tab), F.Arg.of(Bk.Term.Sig{q, A0, B0}, ys, e2, tab)) == True{} : Bool}:
   match xs ys:
     case Nil{} Nil{}:
-      O.hle.or(F.Arg.hold(F.Arg.of(A2, Nil{}, e1, tab)), F.Arg.hold(F.Arg.of(B2, Nil{}, Con{F.Arg.top(), e1}, tab)), F.Arg.hold(F.Arg.of(A0, Nil{}, e2, tab)), F.Arg.hold(F.Arg.of(B0, Nil{}, Con{F.Arg.top(), e2}, tab)), O.le.hold(F.Arg.of(A2, Nil{}, e1, tab), F.Arg.of(A0, Nil{}, e2, tab), hA), O.le.hold(F.Arg.of(B2, Nil{}, Con{F.Arg.top(), e1}, tab), F.Arg.of(B0, Nil{}, Con{F.Arg.top(), e2}, tab), hB))
+      O.hle.or(F.Arg.hold(F.Arg.of(A2, xs, e1, tab)), F.Arg.hold(F.Arg.of(B2, xs, Con{F.Arg.top(), e1}, tab)), F.Arg.hold(F.Arg.of(A0, xs, e2, tab)), F.Arg.hold(F.Arg.of(B0, xs, Con{F.Arg.top(), e2}, tab)), O.le.hold(F.Arg.of(A2, xs, e1, tab), F.Arg.of(A0, xs, e2, tab), hA), O.le.hold(F.Arg.of(B2, xs, Con{F.Arg.top(), e1}, tab), F.Arg.of(B0, xs, Con{F.Arg.top(), e2}, tab), hB))
     case Con{_, _} Con{_, _}:
       O.le.top(F.Arg.of(Bk.Term.Sig{q, A2, B2}, xs, e1, tab))
-    case Nil{} Con{+b, +q1}:
-      K.ff({O.Arg.le(F.Arg.of(Bk.Term.Sig{q, A2, B2}, Nil{}, e1, tab), F.Arg.of(Bk.Term.Sig{q, A0, B0}, Con{b, q1}, e2, tab)) == True{} : Bool}, hx)
-    case Con{+a, +r} Nil{}:
-      K.ff({O.Arg.le(F.Arg.of(Bk.Term.Sig{q, A2, B2}, Con{a, r}, e1, tab), F.Arg.of(Bk.Term.Sig{q, A0, B0}, Nil{}, e2, tab)) == True{} : Bool}, hx)
+    case Nil{} Con{_, _}:
+      K.ff({O.Arg.le(F.Arg.of(Bk.Term.Sig{q, A2, B2}, xs, e1, tab), F.Arg.of(Bk.Term.Sig{q, A0, B0}, ys, e2, tab)) == True{} : Bool}, hx)
+    case Con{_, _} Nil{}:
+      K.ff({O.Arg.le(F.Arg.of(Bk.Term.Sig{q, A2, B2}, xs, e1, tab), F.Arg.of(Bk.Term.Sig{q, A0, B0}, ys, e2, tab)) == True{} : Bool}, hx)
 
 def step.tup(-a: Bk.Term, -a2: Bk.Term, -b: Bk.Term, -b2: Bk.Term, -q: Bk.Quan, +xs: List<&2, F.Arg>, +ys: List<&2, F.Arg>, +e1: List<&2, F.Arg>, +e2: List<&2, F.Arg>, +tab: Nm.Trie<F.Fam>, +hx: {O.Args.le(xs, ys) == True{} : Bool},
   +ha: {O.Arg.le(F.Arg.of(a2, Nil{}, e1, tab), F.Arg.of(a, Nil{}, e2, tab)) == True{} : Bool}, +hb: {O.Arg.le(F.Arg.of(b2, Nil{}, e1, tab), F.Arg.of(b, Nil{}, e2, tab)) == True{} : Bool}) -> {O.Arg.le(F.Arg.of(Bk.Term.Tup{q, a2, b2}, xs, e1, tab), F.Arg.of(Bk.Term.Tup{q, a, b}, ys, e2, tab)) == True{} : Bool}:
   match xs ys:
     case Nil{} Nil{}:
-      %Equal.sym(Bool, O.Arg.le(F.Arg.of(a2, Nil{}, e1, tab), F.Arg.of(a, Nil{}, e2, tab)), True{}, ha) : {Bool.and(_, O.Arg.le(F.Arg.of(b2, Nil{}, e1, tab), F.Arg.of(b, Nil{}, e2, tab))) == True{} : Bool}
+      %Equal.sym(Bool, O.Arg.le(F.Arg.of(a2, xs, e1, tab), F.Arg.of(a, xs, e2, tab)), True{}, ha) : {Bool.and(_, O.Arg.le(F.Arg.of(b2, xs, e1, tab), F.Arg.of(b, xs, e2, tab))) == True{} : Bool}
       hb
     case Con{_, _} Con{_, _}:
       O.le.top(F.Arg.of(Bk.Term.Tup{q, a2, b2}, xs, e1, tab))
-    case Nil{} Con{+b0, +q1}:
-      K.ff({O.Arg.le(F.Arg.of(Bk.Term.Tup{q, a2, b2}, Nil{}, e1, tab), F.Arg.of(Bk.Term.Tup{q, a, b}, Con{b0, q1}, e2, tab)) == True{} : Bool}, hx)
-    case Con{+a0, +r} Nil{}:
-      K.ff({O.Arg.le(F.Arg.of(Bk.Term.Tup{q, a2, b2}, Con{a0, r}, e1, tab), F.Arg.of(Bk.Term.Tup{q, a, b}, Nil{}, e2, tab)) == True{} : Bool}, hx)
+    case Nil{} Con{_, _}:
+      K.ff({O.Arg.le(F.Arg.of(Bk.Term.Tup{q, a2, b2}, xs, e1, tab), F.Arg.of(Bk.Term.Tup{q, a, b}, ys, e2, tab)) == True{} : Bool}, hx)
+    case Con{_, _} Nil{}:
+      K.ff({O.Arg.le(F.Arg.of(Bk.Term.Tup{q, a2, b2}, xs, e1, tab), F.Arg.of(Bk.Term.Tup{q, a, b}, ys, e2, tab)) == True{} : Bool}, hx)
 
 def step.prj(+h: Bk.Term, +h2: Bk.Term, +xs: List<&2, F.Arg>, +ys: List<&2, F.Arg>, +e1: List<&2, F.Arg>, +e2: List<&2, F.Arg>, +tab: Nm.Trie<F.Fam>, +hx: {O.Args.le(xs, ys) == True{} : Bool},
   rec: @+r1: List<&2, F.Arg> -> @+q1: List<&2, F.Arg> -> {O.Args.le(r1, q1) == True{} : Bool} -> {O.Arg.le(F.Arg.of(h2, r1, e1, tab), F.Arg.of(h, q1, e2, tab)) == True{} : Bool}) -> {O.Arg.le(F.Arg.of(Bk.Term.Prj{h2}, xs, e1, tab), F.Arg.of(Bk.Term.Prj{h}, ys, e2, tab)) == True{} : Bool}:
@@ -278,10 +278,10 @@ def step.prj(+h: Bk.Term, +h2: Bk.Term, +xs: List<&2, F.Arg>, +ys: List<&2, F.Ar
       {==}
     case Con{+a, +r} Con{+b, +q1}:
       M.cong.prj(a, b, h2, h, r, q1, e1, e2, tab, hx, rec)
-    case Nil{} Con{+b, +q1}:
-      K.ff({O.Arg.le(F.Arg.of(Bk.Term.Prj{h2}, Nil{}, e1, tab), F.Arg.of(Bk.Term.Prj{h}, Con{b, q1}, e2, tab)) == True{} : Bool}, hx)
-    case Con{+a, +r} Nil{}:
-      K.ff({O.Arg.le(F.Arg.of(Bk.Term.Prj{h2}, Con{a, r}, e1, tab), F.Arg.of(Bk.Term.Prj{h}, Nil{}, e2, tab)) == True{} : Bool}, hx)
+    case Nil{} Con{_, _}:
+      K.ff({O.Arg.le(F.Arg.of(Bk.Term.Prj{h2}, xs, e1, tab), F.Arg.of(Bk.Term.Prj{h}, ys, e2, tab)) == True{} : Bool}, hx)
+    case Con{_, _} Nil{}:
+      K.ff({O.Arg.le(F.Arg.of(Bk.Term.Prj{h2}, xs, e1, tab), F.Arg.of(Bk.Term.Prj{h}, ys, e2, tab)) == True{} : Bool}, hx)
 
 def step.mat(+k: List<&2, Word(8n)>, +h: Bk.Term, +h2: Bk.Term, +m: Bk.Term, +m2: Bk.Term, +xs: List<&2, F.Arg>, +ys: List<&2, F.Arg>, +e1: List<&2, F.Arg>, +e2: List<&2, F.Arg>, +tab: Nm.Trie<F.Fam>, +hx: {O.Args.le(xs, ys) == True{} : Bool},
   rh: @+r1: List<&2, F.Arg> -> @+q1: List<&2, F.Arg> -> {O.Args.le(r1, q1) == True{} : Bool} -> {O.Arg.le(F.Arg.of(h2, r1, e1, tab), F.Arg.of(h, q1, e2, tab)) == True{} : Bool},
@@ -291,10 +291,10 @@ def step.mat(+k: List<&2, Word(8n)>, +h: Bk.Term, +h2: Bk.Term, +m: Bk.Term, +m2
       {==}
     case Con{+a, +r} Con{+b, +q1}:
       M.cong.mat(a, b, k, h2, m2, h, m, r, q1, e1, e2, tab, hx, rh, rm)
-    case Nil{} Con{+b, +q1}:
-      K.ff({O.Arg.le(F.Arg.of(Bk.Term.Mat{k, h2, m2}, Nil{}, e1, tab), F.Arg.of(Bk.Term.Mat{k, h, m}, Con{b, q1}, e2, tab)) == True{} : Bool}, hx)
-    case Con{+a, +r} Nil{}:
-      K.ff({O.Arg.le(F.Arg.of(Bk.Term.Mat{k, h2, m2}, Con{a, r}, e1, tab), F.Arg.of(Bk.Term.Mat{k, h, m}, Nil{}, e2, tab)) == True{} : Bool}, hx)
+    case Nil{} Con{_, _}:
+      K.ff({O.Arg.le(F.Arg.of(Bk.Term.Mat{k, h2, m2}, xs, e1, tab), F.Arg.of(Bk.Term.Mat{k, h, m}, ys, e2, tab)) == True{} : Bool}, hx)
+    case Con{_, _} Nil{}:
+      K.ff({O.Arg.le(F.Arg.of(Bk.Term.Mat{k, h2, m2}, xs, e1, tab), F.Arg.of(Bk.Term.Mat{k, h, m}, ys, e2, tab)) == True{} : Bool}, hx)
 
 def step.eql(-a: Bk.Term, -a2: Bk.Term, -b: Bk.Term, -b2: Bk.Term, -T0: Bk.Term, -T2: Bk.Term, +xs: List<&2, F.Arg>, +ys: List<&2, F.Arg>, +e1: List<&2, F.Arg>, +e2: List<&2, F.Arg>, +tab: Nm.Trie<F.Fam>, +hx: {O.Args.le(xs, ys) == True{} : Bool}) -> {O.Arg.le(F.Arg.of(Bk.Term.Eql{a2, b2, T2}, xs, e1, tab), F.Arg.of(Bk.Term.Eql{a, b, T0}, ys, e2, tab)) == True{} : Bool}:
   match xs ys:
@@ -302,10 +302,10 @@ def step.eql(-a: Bk.Term, -a2: Bk.Term, -b: Bk.Term, -b2: Bk.Term, -T0: Bk.Term,
       {==}
     case Con{_, _} Con{_, _}:
       {==}
-    case Nil{} Con{+b0, +q1}:
-      K.ff({O.Arg.le(F.Arg.of(Bk.Term.Eql{a2, b2, T2}, Nil{}, e1, tab), F.Arg.of(Bk.Term.Eql{a, b, T0}, Con{b0, q1}, e2, tab)) == True{} : Bool}, hx)
-    case Con{+a0, +r} Nil{}:
-      K.ff({O.Arg.le(F.Arg.of(Bk.Term.Eql{a2, b2, T2}, Con{a0, r}, e1, tab), F.Arg.of(Bk.Term.Eql{a, b, T0}, Nil{}, e2, tab)) == True{} : Bool}, hx)
+    case Nil{} Con{_, _}:
+      K.ff({O.Arg.le(F.Arg.of(Bk.Term.Eql{a2, b2, T2}, xs, e1, tab), F.Arg.of(Bk.Term.Eql{a, b, T0}, ys, e2, tab)) == True{} : Bool}, hx)
+    case Con{_, _} Nil{}:
+      K.ff({O.Arg.le(F.Arg.of(Bk.Term.Eql{a2, b2, T2}, xs, e1, tab), F.Arg.of(Bk.Term.Eql{a, b, T0}, ys, e2, tab)) == True{} : Bool}, hx)
 
 def step(+ds: List<&2, Bk.Def>, -t: Bk.Term, -u: Bk.Term, p: MP.Step<ds, t, u>, +xs: List<&2, F.Arg>, +ys: List<&2, F.Arg>, +e1: List<&2, F.Arg>, +e2: List<&2, F.Arg>, +tab: Nm.Trie<F.Fam>,
   +hs: {Defs.sound(ds, tab) == True{} : Bool}, +hx: {O.Args.le(xs, ys) == True{} : Bool}, +he: {O.Env.le(e1, e2) == True{} : Bool}) -> {O.Arg.le(F.Arg.of(u, xs, e1, tab), F.Arg.of(t, ys, e2, tab)) == True{} : Bool}:

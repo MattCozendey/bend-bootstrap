@@ -47,7 +47,7 @@ def Rename.at(m: T.Tab<U32>, +x: U32) -> U32:
 def U32s.map(+f: T.Tab<U32>, xs: List<&2, U32>) -> List<&2, U32>:
   match xs:
     case Nil{}:
-      Nil{}
+      xs
     case Con{x, r}:
       Con{Rename.at(f, x), U32s.map(f, r)}
 
@@ -101,7 +101,7 @@ def Con.map_names(+f: T.Tab<U32>, c: T.Con) -> T.Con:
 def Cons.map_names(+f: T.Tab<U32>, cs: List<&2, T.Con>) -> List<&2, T.Con>:
   match cs:
     case Nil{}:
-      Nil{}
+      cs
     case Con{c, r}:
       Con{Con.map_names(f, c), Cons.map_names(f, r)}
 

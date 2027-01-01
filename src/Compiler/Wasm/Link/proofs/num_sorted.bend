@@ -31,7 +31,7 @@ def set.lt(-A: Data, d: Cmp, -e: Cmp, +x: A, +y: A, -r: Maybe<&2, A>, h: {d == L
   {Lk.Sorted.find.if(A, d, x, u => Lk.Sorted.find.if(A, e, y, v => r)) == At(A, d, Some{x}, Lk.Sorted.find.if(A, e, y, v => r)) : Maybe<&2, A>}:
   match d:
     case LT{}:
-      %Equal.sym(Cmp, e, LT{}, h({==})) : {None{} == Lk.Sorted.find.if(A, _, y, v => r) : Maybe<&2, A>}
+      %Equal.sym(Cmp, e, d, h({==})) : {None{} == Lk.Sorted.find.if(A, _, y, v => r) : Maybe<&2, A>}
       {==}
     case EQ{}:
       {==}
@@ -43,12 +43,12 @@ def set.eq(-A: Data, d: Cmp, -e: Cmp, +x: A, +y: A, -r: Maybe<&2, A>, h: {e == d
   {Lk.Sorted.find.if(A, d, x, u => r) == At(A, d, Some{x}, Lk.Sorted.find.if(A, e, y, v => r)) : Maybe<&2, A>}:
   match d:
     case LT{}:
-      %Equal.sym(Cmp, e, LT{}, h) : {None{} == Lk.Sorted.find.if(A, _, y, v => r) : Maybe<&2, A>}
+      %Equal.sym(Cmp, e, d, h) : {None{} == Lk.Sorted.find.if(A, _, y, v => r) : Maybe<&2, A>}
       {==}
     case EQ{}:
       {==}
     case GT{}:
-      %Equal.sym(Cmp, e, GT{}, h) : {r == Lk.Sorted.find.if(A, _, y, v => r) : Maybe<&2, A>}
+      %Equal.sym(Cmp, e, d, h) : {r == Lk.Sorted.find.if(A, _, y, v => r) : Maybe<&2, A>}
       {==}
 
 # x comes after y
@@ -90,7 +90,7 @@ def set.if(~A: Data, ~cmp: A -> A -> Cmp,
     case EQ{}:
       set.eq(A, cmp(z, x), cmp(z, y), x, y, Lk.Sorted.find(~A, ~cmp, rest, z), Equal.sym(Cmp, cmp(z, x), cmp(z, y), same(x, y, z, ec)))
     case GT{}:
-      +yx = Equal.trans(Cmp, cmp(y, x), Ord.flip(cmp(x, y)), LT{}, flip(x, y), Equal.cong(Cmp, Cmp, k => Ord.flip(k), cmp(x, y), GT{}, ec))
+      +yx = Equal.trans(Cmp, cmp(y, x), Ord.flip(cmp(x, y)), LT{}, flip(x, y), Equal.cong(Cmp, Cmp, k => Ord.flip(k), cmp(x, y), c, ec))
       set.gt(A, cmp(z, x), cmp(z, y), Some{x}, y, Lk.Sorted.find(~A, ~cmp, rest, z), Lk.Sorted.find(~A, ~cmp, Lk.Sorted.set(~A, ~cmp, rest, x), z), ih,
         h => under(~A, ~cmp, ~flip, ~same, x, y, z, ec, h),
         h => trans(z, y, x, h, yx))
@@ -174,12 +174,12 @@ def cut.eq(-A: Data, d: Cmp, -e: Cmp, +y: A, +r: Maybe<&2, A>, ed: {e == d : Cmp
   {r == At(A, d, None{}, Lk.Sorted.find.if(A, e, y, u => r)) : Maybe<&2, A>}:
   match d:
     case LT{}:
-      %Equal.sym(Cmp, e, LT{}, ed) : {r == Lk.Sorted.find.if(A, _, y, u => r) : Maybe<&2, A>}
+      %Equal.sym(Cmp, e, d, ed) : {r == Lk.Sorted.find.if(A, _, y, u => r) : Maybe<&2, A>}
       g({==})
     case EQ{}:
       h({==})
     case GT{}:
-      %Equal.sym(Cmp, e, GT{}, ed) : {r == Lk.Sorted.find.if(A, _, y, u => r) : Maybe<&2, A>}
+      %Equal.sym(Cmp, e, d, ed) : {r == Lk.Sorted.find.if(A, _, y, u => r) : Maybe<&2, A>}
       {==}
 
 def cut.if(~A: Data, ~cmp: A -> A -> Cmp,
@@ -195,10 +195,10 @@ def cut.if(~A: Data, ~cmp: A -> A -> Cmp,
     case EQ{}:
       +zy = Equal.sym(Cmp, cmp(z, x), cmp(z, y), same(x, y, z, ec))
       cut.eq(A, cmp(z, x), cmp(z, y), y, Lk.Sorted.find(~A, ~cmp, rest, z), zy,
-        h => low.find(~A, ~cmp, rest, z, low.eq(~A, ~cmp, ~flip, ~same, rest, y, z, lo, Equal.trans(Cmp, cmp(z, y), cmp(z, x), EQ{}, zy, h))),
+        h => low.find(~A, ~cmp, rest, z, low.eq(~A, ~cmp, ~flip, ~same, rest, y, z, lo, Equal.trans(Cmp, cmp(z, y), cmp(z, x), c, zy, h))),
         h => low.find(~A, ~cmp, rest, z, low.trans(~A, ~cmp, ~trans, rest, y, z, lo, Equal.trans(Cmp, cmp(z, y), cmp(z, x), LT{}, zy, h))))
     case GT{}:
-      +yx = Equal.trans(Cmp, cmp(y, x), Ord.flip(cmp(x, y)), LT{}, flip(x, y), Equal.cong(Cmp, Cmp, k => Ord.flip(k), cmp(x, y), GT{}, ec))
+      +yx = Equal.trans(Cmp, cmp(y, x), Ord.flip(cmp(x, y)), LT{}, flip(x, y), Equal.cong(Cmp, Cmp, k => Ord.flip(k), cmp(x, y), c, ec))
       set.gt(A, cmp(z, x), cmp(z, y), None{}, y, Lk.Sorted.find(~A, ~cmp, rest, z), Lk.Sorted.find(~A, ~cmp, Lk.Sorted.cut(~A, ~cmp, rest, x), z), ih,
         h => under(~A, ~cmp, ~flip, ~same, x, y, z, ec, h),
         h => trans(z, y, x, h, yx))
@@ -256,7 +256,7 @@ def set.is.if(~A: Data, ~cmp: A -> A -> Cmp,
     case EQ{}:
       (low.eq(~A, ~cmp, ~flip, ~same, rest, y, x, lo, ec), ir)
     case GT{}:
-      (low.set(~A, ~cmp, rest, x, y, Equal.trans(Cmp, cmp(y, x), Ord.flip(cmp(x, y)), LT{}, flip(x, y), Equal.cong(Cmp, Cmp, k => Ord.flip(k), cmp(x, y), GT{}, ec)), lo), ih)
+      (low.set(~A, ~cmp, rest, x, y, Equal.trans(Cmp, cmp(y, x), Ord.flip(cmp(x, y)), LT{}, flip(x, y), Equal.cong(Cmp, Cmp, k => Ord.flip(k), cmp(x, y), c, ec)), lo), ih)
 
 # FACT: a list in order with x is in order
 def set.is(~A: Data, ~cmp: A -> A -> Cmp,
@@ -404,7 +404,7 @@ def head.eq(~A: Data, ~cmp: A -> A -> Cmp,
     case EQ{}:
       K.some.inj(A, y, x, (%e : {Lk.Sorted.find.if(A, _, y, u => Lk.Sorted.find(~A, ~cmp, ys, x)) == Some{x} : Maybe<&2, A>}; hx))
     case GT{}:
-      +yx = Equal.trans(Cmp, cmp(y, x), Ord.flip(cmp(x, y)), LT{}, flip(x, y), Equal.cong(Cmp, Cmp, k => Ord.flip(k), cmp(x, y), GT{}, e))
+      +yx = Equal.trans(Cmp, cmp(y, x), Ord.flip(cmp(x, y)), LT{}, flip(x, y), Equal.cong(Cmp, Cmp, k => Ord.flip(k), cmp(x, y), c, e))
       K.none.some(A, {y == x : A}, y, (%yx : {Lk.Sorted.find.if(A, _, x, u => Lk.Sorted.find(~A, ~cmp, xs, y)) == Some{y} : Maybe<&2, A>}; hy))
 
 # FACT: two lists in order in which one finds the same things are one list
@@ -417,17 +417,17 @@ def ext(~A: Data, ~cmp: A -> A -> Cmp,
       {==}
     case Nil{} Con{+y, +ys2}:
       (h, _) = hy
-      K.none.some(A, {Nil{} == Con{y, ys2} : List<&2, A>}, y, h)
+      K.none.some(A, {xs == ys : List<&2, A>}, y, h)
     case Con{+x, +xs2} Nil{}:
       (h, _) = hx
-      K.none.some(A, {Con{x, xs2} == Nil{} : List<&2, A>}, x, h)
+      K.none.some(A, {xs == ys : List<&2, A>}, x, h)
     case Con{+x, +xs2} Con{+y, +ys2}:
       (+lx, +ix2) = ix
       (+ly, +iy2) = iy
       (hx1, hx2) = hx
       (hy1, hy2) = hy
       +e = head.eq(~A, ~cmp, ~flip, cmp(x, y), x, y, xs2, ys2, {==}, hx1, hy1)
-      %Equal.sym(A, y, x, e) : {Con{x, xs2} == Con{_, ys2} : List<&2, A>}
+      %Equal.sym(A, y, x, e) : {xs == Con{_, ys2} : List<&2, A>}
       Equal.cong(List<&2, A>, List<&2, A>, l => Con{x, l}, xs2, ys2, ext(~A, ~cmp, ~flip, ~trans, xs2, ys2, ix2, iy2,
         tails(~A, ~cmp, ~flip, xs2, x, ys2, lows(~A, ~cmp, ~trans, xs2, x, lx, ix2), (%e : All(A, xs2, z => Has(~A, ~cmp, Con{_, ys2}, z)); hx2)),
         tails(~A, ~cmp, ~flip, ys2, x, xs2, lows(~A, ~cmp, ~trans, ys2, x, (%e : Low(~A, ~cmp, _, ys2); ly), iy2), hy2)))

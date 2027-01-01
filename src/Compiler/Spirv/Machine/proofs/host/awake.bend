@@ -83,9 +83,9 @@ def going.if(on: Bool, -c: Md.Cfg, +left: U32, +two: U32, +pc2: U32, +fp2: U32, 
   l: Li.Live(c, T.Kept{Bool.pick(U32, on, 1, 0), Bool.pick(U32, on, U32.sub(left, 1), left), pc2, fp2, alt2, sp2, two, acc2, m2}, b, Md.Rest{ts, gs, xs, qs})) -> At(c, m2, pc2, fp2, alt2, sp2, two, acc2, gs, xs, qs):
   match on:
     case True{}:
-      (True{}, (U32.sub(left, 1), (b, (ts, (l, fewer(U32.to_nat(left), left, b, {==}, h, e))))))
+      (on, (U32.sub(left, 1), (b, (ts, (l, fewer(U32.to_nat(left), left, b, {==}, h, e))))))
     case False{}:
-      (False{}, (left, (b, (ts, (l, Unit{})))))
+      (on, (left, (b, (ts, (l, Unit{})))))
 
 def going.of(b: Nat, +c: Md.Cfg, +left: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +m: Mm.Buffers, +pc2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32, +m2: Mm.Buffers, +ts: List<&2, Nat>, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, u: Up(c, m, left, pc, fp, alt, sp, two, acc, b, Md.Rest{ts, gs, xs, qs}), t: S.Turns(two, pc, fp, alt, sp, acc, m, False{}, pc2, fp2, alt2, sp2, acc2, m2)) -> At(Md.Step(c, most), m2, pc2, fp2, alt2, sp2, two, acc2, gs, xs, qs):
   match b u:
@@ -117,7 +117,7 @@ def ending.of(b: Nat, +c: Md.Cfg, +left: U32, +two: U32, +pc: U32, +fp: U32, +al
   match b u:
     case 0n Tuple{_, h}:
       K.ff(Stopped(Md.Step(c, most), m2, pc2, fp2, alt2, sp2, two, acc2, gs, xs, qs), h)
-    case 1n++p Tuple{l, h}:
+    case 1n++p Tuple{l, _}:
       (T.Go.left(left), (p, (ts, (%pick.same(U32.is_ne(left, 0), 0) : Li.Live(Md.Step(c, most), T.Kept{_, T.Go.left(left), pc2, fp2, alt2, sp2, two, acc2, m2}, p, Md.Rest{ts, gs, xs, qs});
         Ac.act(c, left, two, pc, fp, alt, sp, acc, m, True{}, pc2, fp2, alt2, sp2, acc2, m2, p, Md.Rest{ts, gs, xs, qs}, most, l, t)))))
 

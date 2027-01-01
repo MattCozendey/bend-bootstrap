@@ -25,8 +25,8 @@ def run.end(n: Nat, -bs: List<&2, Fl.Block>, t: Fl.Step, h: {is_next(t) == False
   match n t:
     case 0n Fl.Step.next{_}:
       {==}
-    case 1n+(+m) Fl.Step.next{+s}:
-      K.ft({Fl.State.run(1n+m, bs, Fl.Step.next{s}) == Fl.Step.next{s} : Fl.Step}, h)
+    case 1n+(+m) Fl.Step.next{_}:
+      K.ft({Fl.State.run(1n+m, bs, t) == t : Fl.Step}, h)
     case 0n Fl.Step.done{_}:
       {==}
     case 1n+_ Fl.Step.done{_}:
@@ -53,11 +53,11 @@ def run.add(i: Nat, +m: Nat, +bs: List<&2, Fl.Block>, t: Fl.Step) -> {Fl.State.r
     case 1n+j Fl.Step.next{s}:
       run.add(j, m, bs, Fl.State.step(bs, s))
     case 1n+_ Fl.Step.done{+v}:
-      Equal.sym(Fl.Step, Fl.State.run(m, bs, Fl.Step.done{v}), Fl.Step.done{v}, run.end(m, bs, Fl.Step.done{v}, {==}))
+      Equal.sym(Fl.Step, Fl.State.run(m, bs, t), t, run.end(m, bs, t, {==}))
     case 1n+_ Fl.Step.stuck{}:
-      Equal.sym(Fl.Step, Fl.State.run(m, bs, Fl.Step.stuck{}), Fl.Step.stuck{}, run.end(m, bs, Fl.Step.stuck{}, {==}))
+      Equal.sym(Fl.Step, Fl.State.run(m, bs, t), t, run.end(m, bs, t, {==}))
     case 1n+_ Fl.Step.wrong{}:
-      Equal.sym(Fl.Step, Fl.State.run(m, bs, Fl.Step.wrong{}), Fl.Step.wrong{}, run.end(m, bs, Fl.Step.wrong{}, {==}))
+      Equal.sym(Fl.Step, Fl.State.run(m, bs, t), t, run.end(m, bs, t, {==}))
 
 # a run that ended after m steps ends so after more
 def run.stays(+m: Nat, +k: Nat, +bs: List<&2, Fl.Block>, +t: Fl.Step, h: {is_next(Fl.State.run(m, bs, t)) == False{} : Bool}) -> {Fl.State.run(Nat.add(m, k), bs, t) == Fl.State.run(m, bs, t) : Fl.Step}:
@@ -112,7 +112,7 @@ def max.r(a: Nat, b: Nat) -> Gc.Le(b, Nat.max(a, b)):
   match a b:
     case 0n +b0:
       K.le.refl(b0)
-    case 1n+(+p) 0n:
+    case 1n+(_) 0n:
       {==}
     case 1n+p 1n+q:
       max.r(p, q)
@@ -132,12 +132,12 @@ def within(i: Nat, +j: Nat, +bs: List<&2, Fl.Block>, t: Fl.Step, +s: Fl.State, e
       (max.l(Fs.State.words(s), Fs.Run.words(j, bs, Fl.State.step(bs, s))), max.r(Fs.State.words(s), Fs.Run.words(j, bs, Fl.State.step(bs, s))))
     case 1n+(+p) Fl.Step.next{+t0}:
       within.up(j, bs, s, Fs.State.words(t0), Fs.Run.words(Nat.add(p, 1n+j), bs, Fl.State.step(bs, t0)), within(p, j, bs, Fl.State.step(bs, t0), s, e))
-    case 1n+(+p) Fl.Step.done{+v}:
-      no.next(Within(0n, j, bs, s), Fl.Step.done{v}, s, {==}, e)
-    case 1n+(+p) Fl.Step.stuck{}:
-      no.next(Within(0n, j, bs, s), Fl.Step.stuck{}, s, {==}, e)
-    case 1n+(+p) Fl.Step.wrong{}:
-      no.next(Within(0n, j, bs, s), Fl.Step.wrong{}, s, {==}, e)
+    case 1n+(_) Fl.Step.done{+v}:
+      no.next(Within(0n, j, bs, s), t, s, {==}, e)
+    case 1n+(_) Fl.Step.stuck{}:
+      no.next(Within(0n, j, bs, s), t, s, {==}, e)
+    case 1n+(_) Fl.Step.wrong{}:
+      no.next(Within(0n, j, bs, s), t, s, {==}, e)
 
 # Turns
 # -----
@@ -159,8 +159,8 @@ def End.is_more(e: Nt.End) -> Bool:
 # a turn that ended after n steps ends so after more
 def step.next(t: Fl.Step, h: {Turn.is_more(Fs.Step.turn(t)) == False{} : Bool}) -> {is_next(t) == False{} : Bool}:
   match t:
-    case Fl.Step.next{+s}:
-      K.ft({is_next(Fl.Step.next{s}) == False{} : Bool}, h)
+    case Fl.Step.next{_}:
+      K.ft({is_next(t) == False{} : Bool}, h)
     case Fl.Step.done{_}:
       {==}
     case Fl.Step.stuck{}:

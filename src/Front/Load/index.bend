@@ -35,7 +35,7 @@ def Line.next.if(end: Bool, r: X.Bytes, +n: U32, +lim: U32, rest: Unit -> LineEn
 def Line.next(bs: X.Bytes, +n: U32, +lim: U32) -> LineEnd:
   match bs:
     case Nil{}:
-      LineEnd{U32.is_gt(n, lim), U32.is_ge(n, lim), Nil{}, n}
+      LineEnd{U32.is_gt(n, lim), U32.is_ge(n, lim), bs, n}
     case Con{b, +r}:
       Line.next.if(U32.is_eq(Sd.Byte.to_u32(b), 10), r, n, lim, u => Line.next(r, U32.add(n, 1), lim))
 
@@ -105,7 +105,7 @@ def Decls.with(+name: X.Bytes, +ctr: Bool, ds: List<&2, Decl>) -> List<&2, Decl>
 def Ctr.if(head: Bool, +r: X.Bytes, ds: List<&2, Decl>) -> List<&2, Decl>:
   match head:
     case True{}:
-      Decls.with(Name.at(r), True{}, ds)
+      Decls.with(Name.at(r), head, ds)
     case False{}:
       ds
 

@@ -1036,13 +1036,13 @@ type Known is Data:
 def Known.and(a: Known, b: Known) -> Known:
   match a b:
     case Known.no{} _:
-      Known.no{}
+      a
     case _ Known.no{}:
-      Known.no{}
+      b
     case Known.yes{} b0:
       b0
     case Known.part{} _:
-      Known.part{}
+      a
 
 def Known.if(b: Bool) -> Known:
   match b:
@@ -1139,7 +1139,7 @@ def Cell.put(t: Nt.Cell, es: List<&2, Nt.Exp>, +at: At, ps: List<&2, Instr>) -> 
 def Hp.past(hp: Hp, n: Nat) -> Hp:
   match hp:
     case Hp.global{}:
-      Hp.global{}
+      hp
     case Hp.local{h, i}:
       Hp.local{h, U32.add(i, Eight(n))}
 
@@ -1152,7 +1152,7 @@ def At.past(at: At, n: Nat) -> At:
 def Hp.whole(hp: Hp) -> Hp:
   match hp:
     case Hp.global{}:
-      Hp.global{}
+      hp
     case Hp.local{h, _}:
       Hp.local{h, 0}
 
@@ -1242,7 +1242,7 @@ def Self.if(is_near: Bool, f: Nt.Fn, k: Nat, d: Nat) -> Self:
 def Self.in(me: Self) -> Self:
   match me:
     case Self.none{}:
-      Self.none{}
+      me
     case Self.loop{f, k, +d}:
       Self.if(Nat.is_lt(d, 100n), f, k, 1n+d)
 

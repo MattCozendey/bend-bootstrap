@@ -33,23 +33,23 @@ def enter.if(ok: Bool, +w: Fl.Way, +n: Nat, +vs: Fl.Val, +fs: List<&2, Fl.Frame>
     case True{}:
       goes(w, Some{Fl.Block{f0, w, n, c}}, vs, fs, f0, c, Equal.cong(Nat, Maybe<&2, Fl.Block>, n1 => Some{Fl.Block{f0, w, n1, c}}, n, Fl.Val.length(vs), K.eq.nat(n, Fl.Val.length(vs), e)),
         Equal.trans(Fl.Step, Ss.Block.step(w, Some{Fl.Block{f0, w, n, c}}, vs, fs), Fl.Step.start(Bool.and(Fl.Way.is_eq(w, w), Nat.is_eq(n, Fl.Val.length(vs))), c, vs, fs), Fl.Step.next{Fl.State{c, vs, fs}}, s,
-          (%Equal.sym(Bool, Fl.Way.is_eq(w, w), True{}, same) : {Fl.Step.start(Bool.and(_, Nat.is_eq(n, Fl.Val.length(vs))), c, vs, fs) == Fl.Step.next{Fl.State{c, vs, fs}} : Fl.Step};
-            %Equal.sym(Bool, Nat.is_eq(n, Fl.Val.length(vs)), True{}, e) : {Fl.Step.start(_, c, vs, fs) == Fl.Step.next{Fl.State{c, vs, fs}} : Fl.Step}; {==})))
+          (%Equal.sym(Bool, Fl.Way.is_eq(w, w), ok, same) : {Fl.Step.start(Bool.and(_, Nat.is_eq(n, Fl.Val.length(vs))), c, vs, fs) == Fl.Step.next{Fl.State{c, vs, fs}} : Fl.Step};
+            %Equal.sym(Bool, Nat.is_eq(n, Fl.Val.length(vs)), ok, e) : {Fl.Step.start(_, c, vs, fs) == Fl.Step.next{Fl.State{c, vs, fs}} : Fl.Step}; {==})))
     case False{}:
       Inl{Equal.trans(Fl.Step, Ss.Block.step(w, Some{Fl.Block{f0, w, n, c}}, vs, fs), Fl.Step.start(Bool.and(Fl.Way.is_eq(w, w), Nat.is_eq(n, Fl.Val.length(vs))), c, vs, fs), Fl.Step.wrong{}, s,
         (%Equal.sym(Bool, Fl.Way.is_eq(w, w), True{}, same) : {Fl.Step.start(Bool.and(_, Nat.is_eq(n, Fl.Val.length(vs))), c, vs, fs) == Fl.Step.wrong{} : Fl.Step};
-          %Equal.sym(Bool, Nat.is_eq(n, Fl.Val.length(vs)), False{}, e) : {Fl.Step.start(_, c, vs, fs) == Fl.Step.wrong{} : Fl.Step}; {==}))}
+          %Equal.sym(Bool, Nat.is_eq(n, Fl.Val.length(vs)), ok, e) : {Fl.Step.start(_, c, vs, fs) == Fl.Step.wrong{} : Fl.Step}; {==}))}
 
 # a function, whose argument is as the call says (d2 is d)
 def fun.if(ok: Bool, +d: Bool, +n: Nat, +vs: Fl.Val, +fs: List<&2, Fl.Frame>, +f0: Nt.Fn, +c: Fl.Code, +e: {Nat.is_eq(n, Fl.Val.length(vs)) == ok : Bool}, +same: {Nt.Bool.is_eq(d, d) == True{} : Bool}) -> View(Fl.Way.fun{d}, Some{Fl.Block{f0, Fl.Way.fun{d}, n, c}}, vs, fs):
   match ok:
     case True{}:
       goes(Fl.Way.fun{d}, Some{Fl.Block{f0, Fl.Way.fun{d}, n, c}}, vs, fs, f0, c, Equal.cong(Nat, Maybe<&2, Fl.Block>, n1 => Some{Fl.Block{f0, Fl.Way.fun{d}, n1, c}}, n, Fl.Val.length(vs), K.eq.nat(n, Fl.Val.length(vs), e)),
-        (%Equal.sym(Bool, Nt.Bool.is_eq(d, d), True{}, same) : {Fl.Step.app.if(_, Nat.is_eq(n, Fl.Val.length(vs)), c, vs, fs) == Fl.Step.next{Fl.State{c, vs, fs}} : Fl.Step};
-          %Equal.sym(Bool, Nat.is_eq(n, Fl.Val.length(vs)), True{}, e) : {Fl.Step.start(_, c, vs, fs) == Fl.Step.next{Fl.State{c, vs, fs}} : Fl.Step}; {==}))
+        (%Equal.sym(Bool, Nt.Bool.is_eq(d, d), ok, same) : {Fl.Step.app.if(_, Nat.is_eq(n, Fl.Val.length(vs)), c, vs, fs) == Fl.Step.next{Fl.State{c, vs, fs}} : Fl.Step};
+          %Equal.sym(Bool, Nat.is_eq(n, Fl.Val.length(vs)), ok, e) : {Fl.Step.start(_, c, vs, fs) == Fl.Step.next{Fl.State{c, vs, fs}} : Fl.Step}; {==}))
     case False{}:
       Inl{(%Equal.sym(Bool, Nt.Bool.is_eq(d, d), True{}, same) : {Fl.Step.app.if(_, Nat.is_eq(n, Fl.Val.length(vs)), c, vs, fs) == Fl.Step.wrong{} : Fl.Step};
-        %Equal.sym(Bool, Nat.is_eq(n, Fl.Val.length(vs)), False{}, e) : {Fl.Step.start(_, c, vs, fs) == Fl.Step.wrong{} : Fl.Step}; {==})}
+        %Equal.sym(Bool, Nat.is_eq(n, Fl.Val.length(vs)), ok, e) : {Fl.Step.start(_, c, vs, fs) == Fl.Step.wrong{} : Fl.Step}; {==})}
 
 def other(+d: Bool, +d2: Bool, +n: Nat, +vs: Fl.Val, +fs: List<&2, Fl.Frame>, +f0: Nt.Fn, +c: Fl.Code, +no: {Nt.Bool.is_eq(d, d2) == False{} : Bool}) -> View(Fl.Way.fun{d}, Some{Fl.Block{f0, Fl.Way.fun{d2}, n, c}}, vs, fs):
   Inr{Inl{(d, (d2, (f0, (n, (c, ({==}, ({==}, (no, (%Equal.sym(Bool, Nt.Bool.is_eq(d, d2), False{}, no) : {Fl.Step.app.if(_, Nat.is_eq(n, Fl.Val.length(vs)), c, vs, fs) == Fl.Step.stuck{} : Fl.Step}; {==})))))))))}}
@@ -57,56 +57,56 @@ def other(+d: Bool, +d2: Bool, +n: Nat, +vs: Fl.Val, +fs: List<&2, Fl.Frame>, +f
 def view.fun(d: Bool, d2: Bool, +n: Nat, +vs: Fl.Val, +fs: List<&2, Fl.Frame>, +f0: Nt.Fn, +c: Fl.Code) -> View(Fl.Way.fun{d}, Some{Fl.Block{f0, Fl.Way.fun{d2}, n, c}}, vs, fs):
   match d d2:
     case True{} True{}:
-      fun.if(Nat.is_eq(n, Fl.Val.length(vs)), True{}, n, vs, fs, f0, c, {==}, {==})
+      fun.if(Nat.is_eq(n, Fl.Val.length(vs)), d, n, vs, fs, f0, c, {==}, {==})
     case False{} False{}:
-      fun.if(Nat.is_eq(n, Fl.Val.length(vs)), False{}, n, vs, fs, f0, c, {==}, {==})
+      fun.if(Nat.is_eq(n, Fl.Val.length(vs)), d, n, vs, fs, f0, c, {==}, {==})
     case True{} False{}:
-      other(True{}, False{}, n, vs, fs, f0, c, {==})
+      other(d, d2, n, vs, fs, f0, c, {==})
     case False{} True{}:
-      other(False{}, True{}, n, vs, fs, f0, c, {==})
+      other(d, d2, n, vs, fs, f0, c, {==})
 
 def view(w: Fl.Way, b: Maybe<&2, Fl.Block>, +vs: Fl.Val, +fs: List<&2, Fl.Frame>) -> View(w, b, vs, fs):
   match w b:
     case Fl.Way.run{} None{}:
       Inl{{==}}
     case Fl.Way.run{} Some{Fl.Block{+f0, Fl.Way.run{}, +n, +c}}:
-      enter.if(Nat.is_eq(n, Fl.Val.length(vs)), Fl.Way.run{}, n, vs, fs, f0, c, {==}, {==}, {==})
-    case Fl.Way.run{} Some{Fl.Block{+f0, Fl.Way.fun{_}, +n, +c}}:
+      enter.if(Nat.is_eq(n, Fl.Val.length(vs)), w, n, vs, fs, f0, c, {==}, {==}, {==})
+    case Fl.Way.run{} Some{Fl.Block{_, Fl.Way.fun{_}, _, _}}:
       Inl{{==}}
-    case Fl.Way.run{} Some{Fl.Block{+f0, Fl.Way.exp{}, +n, +c}}:
+    case Fl.Way.run{} Some{Fl.Block{_, Fl.Way.exp{}, _, _}}:
       Inl{{==}}
-    case Fl.Way.run{} Some{Fl.Block{+f0, Fl.Way.frame{}, +n, +c}}:
+    case Fl.Way.run{} Some{Fl.Block{_, Fl.Way.frame{}, _, _}}:
       Inl{{==}}
     case Fl.Way.fun{_} None{}:
       Inl{{==}}
-    case Fl.Way.fun{_} Some{Fl.Block{+f0, Fl.Way.run{}, +n, +c}}:
+    case Fl.Way.fun{_} Some{Fl.Block{_, Fl.Way.run{}, _, _}}:
       Inl{{==}}
     case Fl.Way.fun{+d} Some{Fl.Block{+f0, Fl.Way.fun{+d2}, +n, +c}}:
       view.fun(d, d2, n, vs, fs, f0, c)
-    case Fl.Way.fun{_} Some{Fl.Block{+f0, Fl.Way.exp{}, +n, +c}}:
+    case Fl.Way.fun{_} Some{Fl.Block{_, Fl.Way.exp{}, _, _}}:
       Inl{{==}}
-    case Fl.Way.fun{_} Some{Fl.Block{+f0, Fl.Way.frame{}, +n, +c}}:
+    case Fl.Way.fun{_} Some{Fl.Block{_, Fl.Way.frame{}, _, _}}:
       Inl{{==}}
     case Fl.Way.exp{} None{}:
       Inl{{==}}
-    case Fl.Way.exp{} Some{Fl.Block{+f0, Fl.Way.run{}, +n, +c}}:
+    case Fl.Way.exp{} Some{Fl.Block{_, Fl.Way.run{}, _, _}}:
       Inl{{==}}
-    case Fl.Way.exp{} Some{Fl.Block{+f0, Fl.Way.fun{_}, +n, +c}}:
+    case Fl.Way.exp{} Some{Fl.Block{_, Fl.Way.fun{_}, _, _}}:
       Inl{{==}}
     case Fl.Way.exp{} Some{Fl.Block{+f0, Fl.Way.exp{}, +n, +c}}:
-      enter.if(Nat.is_eq(n, Fl.Val.length(vs)), Fl.Way.exp{}, n, vs, fs, f0, c, {==}, {==}, {==})
-    case Fl.Way.exp{} Some{Fl.Block{+f0, Fl.Way.frame{}, +n, +c}}:
+      enter.if(Nat.is_eq(n, Fl.Val.length(vs)), w, n, vs, fs, f0, c, {==}, {==}, {==})
+    case Fl.Way.exp{} Some{Fl.Block{_, Fl.Way.frame{}, _, _}}:
       Inl{{==}}
     case Fl.Way.frame{} None{}:
       Inl{{==}}
-    case Fl.Way.frame{} Some{Fl.Block{+f0, Fl.Way.run{}, +n, +c}}:
+    case Fl.Way.frame{} Some{Fl.Block{_, Fl.Way.run{}, _, _}}:
       Inl{{==}}
-    case Fl.Way.frame{} Some{Fl.Block{+f0, Fl.Way.fun{_}, +n, +c}}:
+    case Fl.Way.frame{} Some{Fl.Block{_, Fl.Way.fun{_}, _, _}}:
       Inl{{==}}
-    case Fl.Way.frame{} Some{Fl.Block{+f0, Fl.Way.exp{}, +n, +c}}:
+    case Fl.Way.frame{} Some{Fl.Block{_, Fl.Way.exp{}, _, _}}:
       Inl{{==}}
     case Fl.Way.frame{} Some{Fl.Block{+f0, Fl.Way.frame{}, +n, +c}}:
-      enter.if(Nat.is_eq(n, Fl.Val.length(vs)), Fl.Way.frame{}, n, vs, fs, f0, c, {==}, {==}, {==})
+      enter.if(Nat.is_eq(n, Fl.Val.length(vs)), w, n, vs, fs, f0, c, {==}, {==}, {==})
 
 # What is known of the block
 # --------------------------

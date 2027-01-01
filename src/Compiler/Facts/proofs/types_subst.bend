@@ -21,7 +21,7 @@ import ./types_mono.bend as M
 def get.lo(C: List<&2, F.Arg>, +l: List<&2, F.Arg>, i: Nat, h: {True{} == Nat.is_lt(i, K.len(F.Arg, C)) : Bool}) -> {F.Env.get(K.app(F.Arg, C, l), i) == F.Env.get(C, i) : F.Arg}:
   match C i:
     case Nil{} +i0:
-      K.ft({F.Env.get(K.app(F.Arg, Nil{}, l), i0) == F.Env.get(Nil{}, i0) : F.Arg}, Equal.trans(Bool, True{}, Nat.is_lt(i0, 0n), False{}, h, Equal.sym(Bool, False{}, Nat.is_lt(i0, 0n), Sb.not_lt_zero(i0))))
+      K.ft({F.Env.get(K.app(F.Arg, C, l), i0) == F.Env.get(C, i0) : F.Arg}, Equal.trans(Bool, True{}, Nat.is_lt(i0, 0n), False{}, h, Equal.sym(Bool, False{}, Nat.is_lt(i0, 0n), Sb.not_lt_zero(i0))))
     case Con{_, _} 0n:
       {==}
     case Con{_, +r} 1n+j:
@@ -69,10 +69,10 @@ def args.get(C1: List<&2, F.Arg>, C2: List<&2, F.Arg>, i: Nat, +h: {O.Args.le(C1
       K.and.l(O.Arg.le(a, b), O.Args.le(r, q), h)
     case Con{+a, +r} Con{+b, +q} 1n+j:
       args.get(r, q, j, K.and.r(O.Arg.le(a, b), O.Args.le(r, q), h))
-    case Nil{} Con{+b, +q} +i0:
-      K.ff({O.Arg.le(F.Env.get(Nil{}, i0), F.Env.get(Con{b, q}, i0)) == True{} : Bool}, h)
-    case Con{+a, +r} Nil{} +i0:
-      K.ff({O.Arg.le(F.Env.get(Con{a, r}, i0), F.Env.get(Nil{}, i0)) == True{} : Bool}, h)
+    case Nil{} Con{_, _} +i0:
+      K.ff({O.Arg.le(F.Env.get(C1, i0), F.Env.get(C2, i0)) == True{} : Bool}, h)
+    case Con{_, _} Nil{} +i0:
+      K.ff({O.Arg.le(F.Env.get(C1, i0), F.Env.get(C2, i0)) == True{} : Bool}, h)
 
 def args.len(C1: List<&2, F.Arg>, C2: List<&2, F.Arg>, +h: {O.Args.le(C1, C2) == True{} : Bool}) -> {K.len(F.Arg, C1) == K.len(F.Arg, C2) : Nat}:
   match C1 C2:
@@ -81,10 +81,10 @@ def args.len(C1: List<&2, F.Arg>, C2: List<&2, F.Arg>, +h: {O.Args.le(C1, C2) ==
     case Con{+a, +r} Con{+b, +q}:
       %args.len(r, q, K.and.r(O.Arg.le(a, b), O.Args.le(r, q), h)) : {1n+K.len(F.Arg, r) == 1n+_ : Nat}
       {==}
-    case Nil{} Con{+b, +q}:
-      K.ff({K.len(F.Arg, Nil{}) == K.len(F.Arg, Con{b, q}) : Nat}, h)
-    case Con{+a, +r} Nil{}:
-      K.ff({K.len(F.Arg, Con{a, r}) == K.len(F.Arg, Nil{}) : Nat}, h)
+    case Nil{} Con{_, _}:
+      K.ff({K.len(F.Arg, C1) == K.len(F.Arg, C2) : Nat}, h)
+    case Con{_, _} Nil{}:
+      K.ff({K.len(F.Arg, C1) == K.len(F.Arg, C2) : Nat}, h)
 
 def env.app(C1: List<&2, F.Arg>, C2: List<&2, F.Arg>, +e1: List<&2, F.Arg>, +e2: List<&2, F.Arg>, +hc: {O.Args.le(C1, C2) == True{} : Bool}, +he: {O.Env.le(e1, e2) == True{} : Bool}) -> {O.Env.le(K.app(F.Arg, C1, e1), K.app(F.Arg, C2, e2)) == True{} : Bool}:
   match C1 C2:
@@ -92,10 +92,10 @@ def env.app(C1: List<&2, F.Arg>, C2: List<&2, F.Arg>, +e1: List<&2, F.Arg>, +e2:
       he
     case Con{+a, +r} Con{+b, +q}:
       O.env.con(a, b, K.app(F.Arg, r, e1), K.app(F.Arg, q, e2), K.and.l(O.Arg.le(a, b), O.Args.le(r, q), hc), env.app(r, q, e1, e2, K.and.r(O.Arg.le(a, b), O.Args.le(r, q), hc), he))
-    case Nil{} Con{+b, +q}:
-      K.ff({O.Env.le(K.app(F.Arg, Nil{}, e1), K.app(F.Arg, Con{b, q}, e2)) == True{} : Bool}, hc)
-    case Con{+a, +r} Nil{}:
-      K.ff({O.Env.le(K.app(F.Arg, Con{a, r}, e1), K.app(F.Arg, Nil{}, e2)) == True{} : Bool}, hc)
+    case Nil{} Con{_, _}:
+      K.ff({O.Env.le(K.app(F.Arg, C1, e1), K.app(F.Arg, C2, e2)) == True{} : Bool}, hc)
+    case Con{_, _} Nil{}:
+      K.ff({O.Env.le(K.app(F.Arg, C1, e1), K.app(F.Arg, C2, e2)) == True{} : Bool}, hc)
 
 # Numbers
 # -------
@@ -108,8 +108,8 @@ type Tri<-i: Nat, -d: Nat> is Data:
 
 def tri.up(-i: Nat, -d: Nat, w: Tri<i, d>) -> Tri<1n+i, 1n+d>:
   match w:
-    case Tri.lo{h}:
-      Tri.lo{h}
+    case Tri.lo{_}:
+      w
     case Tri.at{h}:
       Tri.at{(%h : {1n+i == 1n+_ : Nat}; {==})}
     case Tri.hi{+j, ei, h}:
@@ -150,8 +150,8 @@ def var.shift(b: Bool, +i: Nat, +C1: List<&2, F.Arg>, +C2: List<&2, F.Arg>, +X: 
   {O.Arg.le(F.Env.get(K.app(F.Arg, C1, K.app(F.Arg, X, e1)), Ev.Term.shift.at(b, i, K.len(F.Arg, X))), F.Env.get(K.app(F.Arg, C2, e2), i)) == True{} : Bool}:
   match b:
     case True{}:
-      %Equal.sym(F.Arg, F.Env.get(K.app(F.Arg, C1, K.app(F.Arg, X, e1)), i), F.Env.get(C1, i), get.lo(C1, K.app(F.Arg, X, e1), i, eb)) : {O.Arg.le(_, F.Env.get(K.app(F.Arg, C2, e2), i)) == True{} : Bool}
-      %Equal.sym(F.Arg, F.Env.get(K.app(F.Arg, C2, e2), i), F.Env.get(C2, i), get.lo(C2, e2, i, (%args.len(C1, C2, hc) : {True{} == Nat.is_lt(i, _) : Bool}; eb))) : {O.Arg.le(F.Env.get(C1, i), _) == True{} : Bool}
+      %Equal.sym(F.Arg, F.Env.get(K.app(F.Arg, C1, K.app(F.Arg, X, e1)), i), F.Env.get(C1, i), get.lo(C1, K.app(F.Arg, X, e1), i, eb)) : {O.Arg.le(_, F.Env.get(K.app(F.Arg, C2, e2), i)) == b : Bool}
+      %Equal.sym(F.Arg, F.Env.get(K.app(F.Arg, C2, e2), i), F.Env.get(C2, i), get.lo(C2, e2, i, (%args.len(C1, C2, hc) : {b == Nat.is_lt(i, _) : Bool}; eb))) : {O.Arg.le(F.Env.get(C1, i), _) == b : Bool}
       args.get(C1, C2, i, hc)
     case False{}:
       %Equal.sym(F.Arg, F.Env.get(K.app(F.Arg, C1, K.app(F.Arg, X, e1)), Nat.add(i, K.len(F.Arg, X))), F.Env.get(K.app(F.Arg, C1, e1), i), get.shift(C1, X, e1, i, eb)) : {O.Arg.le(_, F.Env.get(K.app(F.Arg, C2, e2), i)) == True{} : Bool}
@@ -171,8 +171,8 @@ def shift(t: Bk.Term, +X: List<&2, F.Arg>, +C1: List<&2, F.Arg>, +C2: List<&2, F
     case Bk.Term.Lab{+k} Nil{} Nil{}:
       Np.name.refl(k)
     case Bk.Term.Tup{_, +a, +b} Nil{} Nil{}:
-      %Equal.sym(Bool, O.Arg.le(F.Arg.of(Ev.Term.shift(a, K.len(F.Arg, X), K.len(F.Arg, C1)), Nil{}, K.app(F.Arg, C1, K.app(F.Arg, X, e1)), tab), F.Arg.of(a, Nil{}, K.app(F.Arg, C2, e2), tab)), True{}, shift(a, X, C1, C2, e1, e2, Nil{}, Nil{}, tab, hc, he, {==})) : {Bool.and(_, O.Arg.le(F.Arg.of(Ev.Term.shift(b, K.len(F.Arg, X), K.len(F.Arg, C1)), Nil{}, K.app(F.Arg, C1, K.app(F.Arg, X, e1)), tab), F.Arg.of(b, Nil{}, K.app(F.Arg, C2, e2), tab))) == True{} : Bool}
-      shift(b, X, C1, C2, e1, e2, Nil{}, Nil{}, tab, hc, he, {==})
+      %Equal.sym(Bool, O.Arg.le(F.Arg.of(Ev.Term.shift(a, K.len(F.Arg, X), K.len(F.Arg, C1)), xs, K.app(F.Arg, C1, K.app(F.Arg, X, e1)), tab), F.Arg.of(a, xs, K.app(F.Arg, C2, e2), tab)), True{}, shift(a, X, C1, C2, e1, e2, xs, xs, tab, hc, he, {==})) : {Bool.and(_, O.Arg.le(F.Arg.of(Ev.Term.shift(b, K.len(F.Arg, X), K.len(F.Arg, C1)), xs, K.app(F.Arg, C1, K.app(F.Arg, X, e1)), tab), F.Arg.of(b, xs, K.app(F.Arg, C2, e2), tab))) == True{} : Bool}
+      shift(b, X, C1, C2, e1, e2, xs, xs, tab, hc, he, {==})
     case Bk.Term.App{_, +f, +y} +xs0 +ys0:
       shift(f, X, C1, C2, e1, e2, Con{F.Arg.of(Ev.Term.shift(y, K.len(F.Arg, X), K.len(F.Arg, C1)), Nil{}, K.app(F.Arg, C1, K.app(F.Arg, X, e1)), tab), xs0}, Con{F.Arg.of(y, Nil{}, K.app(F.Arg, C2, e2), tab), ys0}, tab, hc, he, O.args.con(F.Arg.of(Ev.Term.shift(y, K.len(F.Arg, X), K.len(F.Arg, C1)), Nil{}, K.app(F.Arg, C1, K.app(F.Arg, X, e1)), tab), F.Arg.of(y, Nil{}, K.app(F.Arg, C2, e2), tab), xs0, ys0, shift(y, X, C1, C2, e1, e2, Nil{}, Nil{}, tab, hc, he, {==}), hx))
     case Bk.Term.Lam{_, +f} Con{+a, +r} Con{+b, +q}:
@@ -184,7 +184,7 @@ def shift(t: Bk.Term, +X: List<&2, F.Arg>, +C1: List<&2, F.Arg>, +C2: List<&2, F
     case Bk.Term.Ref{+k} +xs0 +ys0:
       M.look.mono(Nm.Trie.get(F.Fam, k, tab), xs0, ys0, hx)
     case Bk.Term.Sig{_, +A, +B} Nil{} Nil{}:
-      O.hle.or(F.Arg.hold(F.Arg.of(Ev.Term.shift(A, K.len(F.Arg, X), K.len(F.Arg, C1)), Nil{}, K.app(F.Arg, C1, K.app(F.Arg, X, e1)), tab)), F.Arg.hold(F.Arg.of(Ev.Term.shift(B, K.len(F.Arg, X), K.len(F.Arg, Con{F.Arg.top(), C1})), Nil{}, Con{F.Arg.top(), K.app(F.Arg, C1, K.app(F.Arg, X, e1))}, tab)), F.Arg.hold(F.Arg.of(A, Nil{}, K.app(F.Arg, C2, e2), tab)), F.Arg.hold(F.Arg.of(B, Nil{}, Con{F.Arg.top(), K.app(F.Arg, C2, e2)}, tab)), O.le.hold(F.Arg.of(Ev.Term.shift(A, K.len(F.Arg, X), K.len(F.Arg, C1)), Nil{}, K.app(F.Arg, C1, K.app(F.Arg, X, e1)), tab), F.Arg.of(A, Nil{}, K.app(F.Arg, C2, e2), tab), shift(A, X, C1, C2, e1, e2, Nil{}, Nil{}, tab, hc, he, {==})), O.le.hold(F.Arg.of(Ev.Term.shift(B, K.len(F.Arg, X), K.len(F.Arg, Con{F.Arg.top(), C1})), Nil{}, Con{F.Arg.top(), K.app(F.Arg, C1, K.app(F.Arg, X, e1))}, tab), F.Arg.of(B, Nil{}, Con{F.Arg.top(), K.app(F.Arg, C2, e2)}, tab), shift(B, X, Con{F.Arg.top(), C1}, Con{F.Arg.top(), C2}, e1, e2, Nil{}, Nil{}, tab, O.args.con(F.Arg.top(), F.Arg.top(), C1, C2, {==}, hc), he, {==})))
+      O.hle.or(F.Arg.hold(F.Arg.of(Ev.Term.shift(A, K.len(F.Arg, X), K.len(F.Arg, C1)), xs, K.app(F.Arg, C1, K.app(F.Arg, X, e1)), tab)), F.Arg.hold(F.Arg.of(Ev.Term.shift(B, K.len(F.Arg, X), K.len(F.Arg, Con{F.Arg.top(), C1})), xs, Con{F.Arg.top(), K.app(F.Arg, C1, K.app(F.Arg, X, e1))}, tab)), F.Arg.hold(F.Arg.of(A, xs, K.app(F.Arg, C2, e2), tab)), F.Arg.hold(F.Arg.of(B, xs, Con{F.Arg.top(), K.app(F.Arg, C2, e2)}, tab)), O.le.hold(F.Arg.of(Ev.Term.shift(A, K.len(F.Arg, X), K.len(F.Arg, C1)), xs, K.app(F.Arg, C1, K.app(F.Arg, X, e1)), tab), F.Arg.of(A, xs, K.app(F.Arg, C2, e2), tab), shift(A, X, C1, C2, e1, e2, xs, xs, tab, hc, he, {==})), O.le.hold(F.Arg.of(Ev.Term.shift(B, K.len(F.Arg, X), K.len(F.Arg, Con{F.Arg.top(), C1})), xs, Con{F.Arg.top(), K.app(F.Arg, C1, K.app(F.Arg, X, e1))}, tab), F.Arg.of(B, xs, Con{F.Arg.top(), K.app(F.Arg, C2, e2)}, tab), shift(B, X, Con{F.Arg.top(), C1}, Con{F.Arg.top(), C2}, e1, e2, xs, xs, tab, O.args.con(F.Arg.top(), F.Arg.top(), C1, C2, {==}, hc), he, {==})))
     case Bk.Term.Enu{+ks} Nil{} Nil{}:
       O.hle.refl(F.Labels.hold(ks))
     case Bk.Term.Ann{_, _} Nil{} Nil{}:
@@ -237,10 +237,10 @@ def shift(t: Bk.Term, +X: List<&2, F.Arg>, +C1: List<&2, F.Arg>, +C2: List<&2, F
       {==}
     case Bk.Term.Enu{_} Con{_, _} Con{_, _}:
       {==}
-    case +t0 Nil{} Con{+b, +q}:
-      K.ff({O.Arg.le(F.Arg.of(Ev.Term.shift(t0, K.len(F.Arg, X), K.len(F.Arg, C1)), Nil{}, K.app(F.Arg, C1, K.app(F.Arg, X, e1)), tab), F.Arg.of(t0, Con{b, q}, K.app(F.Arg, C2, e2), tab)) == True{} : Bool}, hx)
-    case +t0 Con{+a, +r} Nil{}:
-      K.ff({O.Arg.le(F.Arg.of(Ev.Term.shift(t0, K.len(F.Arg, X), K.len(F.Arg, C1)), Con{a, r}, K.app(F.Arg, C1, K.app(F.Arg, X, e1)), tab), F.Arg.of(t0, Nil{}, K.app(F.Arg, C2, e2), tab)) == True{} : Bool}, hx)
+    case +t0 Nil{} Con{_, _}:
+      K.ff({O.Arg.le(F.Arg.of(Ev.Term.shift(t0, K.len(F.Arg, X), K.len(F.Arg, C1)), xs, K.app(F.Arg, C1, K.app(F.Arg, X, e1)), tab), F.Arg.of(t0, ys, K.app(F.Arg, C2, e2), tab)) == True{} : Bool}, hx)
+    case +t0 Con{_, _} Nil{}:
+      K.ff({O.Arg.le(F.Arg.of(Ev.Term.shift(t0, K.len(F.Arg, X), K.len(F.Arg, C1)), xs, K.app(F.Arg, C1, K.app(F.Arg, X, e1)), tab), F.Arg.of(t0, ys, K.app(F.Arg, C2, e2), tab)) == True{} : Bool}, hx)
 
 # Substitutions
 # -------------
@@ -271,13 +271,13 @@ def subst(t: Bk.Term, +x: Bk.Term, +D1: List<&2, F.Arg>, +D2: List<&2, F.Arg>, +
   match t xs ys:
     case Bk.Term.Var{+i} Nil{} Nil{}:
       var.subst(i, x, D1, D2, e1, e2, tab, tri(i, K.len(F.Arg, D1)), hc, he)
-    case Bk.Term.Var{+i} Con{+a, +r} Con{+b, +q}:
-      O.le.top(F.Arg.of(Ev.Term.subst(Bk.Term.Var{i}, [x], K.len(F.Arg, D1)), Con{a, r}, K.app(F.Arg, D1, e1), tab))
+    case Bk.Term.Var{+i} Con{+a, +r} Con{_, _}:
+      O.le.top(F.Arg.of(Ev.Term.subst(t, [x], K.len(F.Arg, D1)), xs, K.app(F.Arg, D1, e1), tab))
     case Bk.Term.Lab{+k} Nil{} Nil{}:
       Np.name.refl(k)
     case Bk.Term.Tup{_, +a, +b} Nil{} Nil{}:
-      %Equal.sym(Bool, O.Arg.le(F.Arg.of(Ev.Term.subst(a, [x], K.len(F.Arg, D1)), Nil{}, K.app(F.Arg, D1, e1), tab), F.Arg.of(a, Nil{}, K.app(F.Arg, D2, Con{F.Arg.of(x, Nil{}, e1, tab), e2}), tab)), True{}, subst(a, x, D1, D2, e1, e2, Nil{}, Nil{}, tab, hc, he, {==})) : {Bool.and(_, O.Arg.le(F.Arg.of(Ev.Term.subst(b, [x], K.len(F.Arg, D1)), Nil{}, K.app(F.Arg, D1, e1), tab), F.Arg.of(b, Nil{}, K.app(F.Arg, D2, Con{F.Arg.of(x, Nil{}, e1, tab), e2}), tab))) == True{} : Bool}
-      subst(b, x, D1, D2, e1, e2, Nil{}, Nil{}, tab, hc, he, {==})
+      %Equal.sym(Bool, O.Arg.le(F.Arg.of(Ev.Term.subst(a, [x], K.len(F.Arg, D1)), xs, K.app(F.Arg, D1, e1), tab), F.Arg.of(a, xs, K.app(F.Arg, D2, Con{F.Arg.of(x, xs, e1, tab), e2}), tab)), True{}, subst(a, x, D1, D2, e1, e2, xs, xs, tab, hc, he, {==})) : {Bool.and(_, O.Arg.le(F.Arg.of(Ev.Term.subst(b, [x], K.len(F.Arg, D1)), xs, K.app(F.Arg, D1, e1), tab), F.Arg.of(b, xs, K.app(F.Arg, D2, Con{F.Arg.of(x, xs, e1, tab), e2}), tab))) == True{} : Bool}
+      subst(b, x, D1, D2, e1, e2, xs, xs, tab, hc, he, {==})
     case Bk.Term.App{_, +f, +y} +xs0 +ys0:
       subst(f, x, D1, D2, e1, e2, Con{F.Arg.of(Ev.Term.subst(y, [x], K.len(F.Arg, D1)), Nil{}, K.app(F.Arg, D1, e1), tab), xs0}, Con{F.Arg.of(y, Nil{}, K.app(F.Arg, D2, Con{F.Arg.of(x, Nil{}, e1, tab), e2}), tab), ys0}, tab, hc, he, O.args.con(F.Arg.of(Ev.Term.subst(y, [x], K.len(F.Arg, D1)), Nil{}, K.app(F.Arg, D1, e1), tab), F.Arg.of(y, Nil{}, K.app(F.Arg, D2, Con{F.Arg.of(x, Nil{}, e1, tab), e2}), tab), xs0, ys0, subst(y, x, D1, D2, e1, e2, Nil{}, Nil{}, tab, hc, he, {==}), hx))
     case Bk.Term.Lam{_, +f} Con{+a, +r} Con{+b, +q}:
@@ -289,7 +289,7 @@ def subst(t: Bk.Term, +x: Bk.Term, +D1: List<&2, F.Arg>, +D2: List<&2, F.Arg>, +
     case Bk.Term.Ref{+k} +xs0 +ys0:
       M.look.mono(Nm.Trie.get(F.Fam, k, tab), xs0, ys0, hx)
     case Bk.Term.Sig{_, +A, +B} Nil{} Nil{}:
-      O.hle.or(F.Arg.hold(F.Arg.of(Ev.Term.subst(A, [x], K.len(F.Arg, D1)), Nil{}, K.app(F.Arg, D1, e1), tab)), F.Arg.hold(F.Arg.of(Ev.Term.subst(B, [x], K.len(F.Arg, Con{F.Arg.top(), D1})), Nil{}, Con{F.Arg.top(), K.app(F.Arg, D1, e1)}, tab)), F.Arg.hold(F.Arg.of(A, Nil{}, K.app(F.Arg, D2, Con{F.Arg.of(x, Nil{}, e1, tab), e2}), tab)), F.Arg.hold(F.Arg.of(B, Nil{}, Con{F.Arg.top(), K.app(F.Arg, D2, Con{F.Arg.of(x, Nil{}, e1, tab), e2})}, tab)), O.le.hold(F.Arg.of(Ev.Term.subst(A, [x], K.len(F.Arg, D1)), Nil{}, K.app(F.Arg, D1, e1), tab), F.Arg.of(A, Nil{}, K.app(F.Arg, D2, Con{F.Arg.of(x, Nil{}, e1, tab), e2}), tab), subst(A, x, D1, D2, e1, e2, Nil{}, Nil{}, tab, hc, he, {==})), O.le.hold(F.Arg.of(Ev.Term.subst(B, [x], K.len(F.Arg, Con{F.Arg.top(), D1})), Nil{}, Con{F.Arg.top(), K.app(F.Arg, D1, e1)}, tab), F.Arg.of(B, Nil{}, Con{F.Arg.top(), K.app(F.Arg, D2, Con{F.Arg.of(x, Nil{}, e1, tab), e2})}, tab), subst(B, x, Con{F.Arg.top(), D1}, Con{F.Arg.top(), D2}, e1, e2, Nil{}, Nil{}, tab, O.args.con(F.Arg.top(), F.Arg.top(), D1, D2, {==}, hc), he, {==})))
+      O.hle.or(F.Arg.hold(F.Arg.of(Ev.Term.subst(A, [x], K.len(F.Arg, D1)), xs, K.app(F.Arg, D1, e1), tab)), F.Arg.hold(F.Arg.of(Ev.Term.subst(B, [x], K.len(F.Arg, Con{F.Arg.top(), D1})), xs, Con{F.Arg.top(), K.app(F.Arg, D1, e1)}, tab)), F.Arg.hold(F.Arg.of(A, xs, K.app(F.Arg, D2, Con{F.Arg.of(x, xs, e1, tab), e2}), tab)), F.Arg.hold(F.Arg.of(B, xs, Con{F.Arg.top(), K.app(F.Arg, D2, Con{F.Arg.of(x, xs, e1, tab), e2})}, tab)), O.le.hold(F.Arg.of(Ev.Term.subst(A, [x], K.len(F.Arg, D1)), xs, K.app(F.Arg, D1, e1), tab), F.Arg.of(A, xs, K.app(F.Arg, D2, Con{F.Arg.of(x, xs, e1, tab), e2}), tab), subst(A, x, D1, D2, e1, e2, xs, xs, tab, hc, he, {==})), O.le.hold(F.Arg.of(Ev.Term.subst(B, [x], K.len(F.Arg, Con{F.Arg.top(), D1})), xs, Con{F.Arg.top(), K.app(F.Arg, D1, e1)}, tab), F.Arg.of(B, xs, Con{F.Arg.top(), K.app(F.Arg, D2, Con{F.Arg.of(x, xs, e1, tab), e2})}, tab), subst(B, x, Con{F.Arg.top(), D1}, Con{F.Arg.top(), D2}, e1, e2, xs, xs, tab, O.args.con(F.Arg.top(), F.Arg.top(), D1, D2, {==}, hc), he, {==})))
     case Bk.Term.Enu{+ks} Nil{} Nil{}:
       O.hle.refl(F.Labels.hold(ks))
     case Bk.Term.Ann{_, _} Nil{} Nil{}:
@@ -342,7 +342,7 @@ def subst(t: Bk.Term, +x: Bk.Term, +D1: List<&2, F.Arg>, +D2: List<&2, F.Arg>, +
       {==}
     case Bk.Term.Enu{_} Con{_, _} Con{_, _}:
       {==}
-    case +t0 Nil{} Con{+b, +q}:
-      K.ff({O.Arg.le(F.Arg.of(Ev.Term.subst(t0, [x], K.len(F.Arg, D1)), Nil{}, K.app(F.Arg, D1, e1), tab), F.Arg.of(t0, Con{b, q}, K.app(F.Arg, D2, Con{F.Arg.of(x, Nil{}, e1, tab), e2}), tab)) == True{} : Bool}, hx)
-    case +t0 Con{+a, +r} Nil{}:
-      K.ff({O.Arg.le(F.Arg.of(Ev.Term.subst(t0, [x], K.len(F.Arg, D1)), Con{a, r}, K.app(F.Arg, D1, e1), tab), F.Arg.of(t0, Nil{}, K.app(F.Arg, D2, Con{F.Arg.of(x, Nil{}, e1, tab), e2}), tab)) == True{} : Bool}, hx)
+    case +t0 Nil{} Con{_, _}:
+      K.ff({O.Arg.le(F.Arg.of(Ev.Term.subst(t0, [x], K.len(F.Arg, D1)), xs, K.app(F.Arg, D1, e1), tab), F.Arg.of(t0, ys, K.app(F.Arg, D2, Con{F.Arg.of(x, xs, e1, tab), e2}), tab)) == True{} : Bool}, hx)
+    case +t0 Con{_, _} Nil{}:
+      K.ff({O.Arg.le(F.Arg.of(Ev.Term.subst(t0, [x], K.len(F.Arg, D1)), xs, K.app(F.Arg, D1, e1), tab), F.Arg.of(t0, ys, K.app(F.Arg, D2, Con{F.Arg.of(x, ys, e1, tab), e2}), tab)) == True{} : Bool}, hx)

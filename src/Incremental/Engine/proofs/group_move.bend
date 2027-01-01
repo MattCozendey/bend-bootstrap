@@ -94,7 +94,7 @@ def if.other(b: Bool, +j: List<&2, Word(8n)>, +i: Maybe<&2, Bd.Iface>, r: Eg.Ifa
     case True{} Eg.Ifaces{_, _}:
       o
     case False{} Eg.Ifaces{_, +cs}:
-      %Equal.sym(Bool, Sd.Name.is_eq(j, k), False{}, n) : {Bool.or(_, Eg.Names.has(cs, k)) == False{} : Bool}
+      %Equal.sym(Bool, Sd.Name.is_eq(j, k), b, n) : {Bool.or(_, Eg.Names.has(cs, k)) == b : Bool}
       o
 
 # a name that is not done again does not change
@@ -133,10 +133,10 @@ def known.all(js: Names(), +ks: Names(), +h: Op.Ops(), +n: Op.Seed, c: Gr.Closed
 def made.sub(d: Maybe<&2, Bk.Def>, +kn: Bd.Known, +s: Nt.Side, +o: Bui.Out, +ks: Names(), +c: Gr.Known(ks, ks, Bd.Known.ifaces(kn)), u: St.Sub(Eg.Def.names(d), ks), e: {Some{o} == Bui.Known.made(d, kn, s) : Maybe<&2, Bui.Out>}) -> St.Sub(Bui.Out.names(o), ks):
   match d:
     case Some{+d0}:
-      %Equal.sym(Names(), Bui.Out.names(o), Na.Scoped(d0, kn), Na.made.names(d0, kn, s, o, Equal.sym(Maybe<&2, Bui.Out>, Some{o}, Bui.Known.made(Some{d0}, kn, s), e))) : St.Sub(_, ks)
+      %Equal.sym(Names(), Bui.Out.names(o), Na.Scoped(d0, kn), Na.made.names(d0, kn, s, o, Equal.sym(Maybe<&2, Bui.Out>, Some{o}, Bui.Known.made(d, kn, s), e))) : St.Sub(_, ks)
       Gr.scoped.sub(Bd.Def.names(d0), Bd.Known.ifaces(kn), ks, c, u)
     case None{}:
-      Kt.none.some(Bui.Out, St.Sub(Bui.Out.names(o), ks), o, Equal.sym(Maybe<&2, Bui.Out>, Some{o}, None{}, e))
+      Kt.none.some(Bui.Out, St.Sub(Bui.Out.names(o), ks), o, Equal.sym(Maybe<&2, Bui.Out>, Some{o}, d, e))
 
 def right.sub(x: Maybe<&2, Bui.Out>, +h: Op.Ops(), +n: Op.Seed, +ks: Names(), +c: Gr.Closed(ks, ks, Eg.Engine.defs(Op.run(h, n))), +k: List<&2, Word(8n)>, +i: St.In(ks, k), +s: Nt.Side, +o: Bui.Out, e: {x == Some{o} : Maybe<&2, Bui.Out>}, r: Oj.Right(x, Hi.Made(Op.run(h, n), s, k), Eg.Entry.names(Ag.Entry.at(Op.run(h, n), k)))) -> St.Sub(Bui.Out.names(o), ks):
   match x:
@@ -205,7 +205,7 @@ def comes.sub(e: Maybe<&2, Eg.Entry>, +h: Op.Ops(), +n: Op.Seed, +ks: Names(), +
     case None{}:
       K.ff(St.In(ks, x), y)
     case Some{Eg.Entry{+js, +c, +v, +t}}:
-      +en = {Some{Eg.Entry{js, c, v, t}} : Maybe<&2, Eg.Entry>}
+      +en = {e : Maybe<&2, Eg.Entry>}
       or3.if(Gu.Has(c, x), Gu.Has(v, x), Gu.Has(t, x), St.In(ks, x), y,
         a => has.sub(c, h, n, ks, cl, k, i, Nt.Side.call{}, x, (%Equal.sym(Maybe<&2, Eg.Entry>, Ag.Entry.at(Op.run(h, n), k), en, ee) : {Eg.Entry.out(_, Nt.Side.call{}) == c : Maybe<&2, Bui.Out>}; {==}), a),
         a => has.sub(v, h, n, ks, cl, k, i, Nt.Side.value{}, x, (%Equal.sym(Maybe<&2, Eg.Entry>, Ag.Entry.at(Op.run(h, n), k), en, ee) : {Eg.Entry.out(_, Nt.Side.value{}) == v : Maybe<&2, Bui.Out>}; {==}), a),
@@ -232,7 +232,7 @@ def entry.miss(e: Maybe<&2, Eg.Entry>, +h: Op.Ops(), +n: Op.Seed, +ks: Names(), 
     case None{}:
       {==}
     case Some{Eg.Entry{+js, +c, +v, +t}}:
-      +en = {Some{Eg.Entry{js, c, v, t}} : Maybe<&2, Eg.Entry>}
+      +en = {e : Maybe<&2, Eg.Entry>}
       or.no(Bool.or(Eg.Out.hit(c, cs), Eg.Out.hit(v, cs)), Eg.Out.hit(t, cs),
         or.no(Eg.Out.hit(c, cs), Eg.Out.hit(v, cs),
           out.miss(c, h, n, ks, cl, k, i, Nt.Side.call{}, cs, g, f, (%Equal.sym(Maybe<&2, Eg.Entry>, Ag.Entry.at(Op.run(h, n), k), en, ee) : {Eg.Entry.out(_, Nt.Side.call{}) == c : Maybe<&2, Bui.Out>}; {==})),
@@ -275,7 +275,7 @@ def marked.no(b: Bool, +h: Op.Ops(), +n: Op.Seed, +ks: Names(), +cl: Gr.Closed(k
     case False{}:
       {==}
     case True{}:
-      user.no({True{} == False{} : Bool}, h, n, ks, cl, cs, f, k, i, s, o, eo, w, all.inv(cs, Eg.Engine.users(Op.run(h, n)), Eg.Picked.empty(), k, e))
+      user.no({b == False{} : Bool}, h, n, ks, cl, cs, f, k, i, s, o, eo, w, all.inv(cs, Eg.Engine.users(Op.run(h, n)), Eg.Picked.empty(), k, e))
 
 def dropped.if(wide: Bool, +h: Op.Ops(), +n: Op.Seed, +ks: Names(), +cl: Gr.Closed(ks, ks, Eg.Engine.defs(Op.run(h, n))), +cs: Names(), +f: Gr.Far(ks, cs), +k: List<&2, Word(8n)>, +i: St.In(ks, k), +s: Nt.Side, +o: Bui.Out, +eo: {Eg.Entry.out(Ag.Entry.at(Op.run(h, n), k), s) == Some{o} : Maybe<&2, Bui.Out>}, w: {Eg.Engine.is_wide(Op.run(h, n)) == wide : Bool}) ->
   St.Out(Eg.Names.dropped(wide, Eg.Picked.names(Eg.Users.all(cs, Eg.Engine.users(Op.run(h, n)), Eg.Picked.empty())), cs, Eg.Engine.entries(Op.run(h, n))), k):

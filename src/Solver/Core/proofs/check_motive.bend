@@ -93,7 +93,7 @@ def mot_is(
   z: Known(c, cs, xs, R0, P0, F, Y, A, D, V, H), e: {R1 == J.At(R0, xs) : Bk.Term}, t: TD.FitsD<St.Ctx.ds(c), J.At(P0, Con{R1, Con{D, xs}}), Y>, pf: J.Holds(c, cs, J.At(F, xs), J.At(P0, Con{Bk.Term.Rfl{}, Con{A, xs}}))
 ) -> J.Holds(c, cs, J.At(Bk.Term.Rwt{R0, P0, F}, xs), Y):
   match z:
-    case Su.Both{J.Motived{J.Soft{_, +x, _}, ba, bd, bt, eh, pr}, pp}:
+    case Su.Both{J.Motived{J.Soft{_, +x, _}, ba, _, bt, eh, pr}, pp}:
       R.rwt(c, so, cs, xs, R0, P0, F, A, D, V, Y, pr, ba, bt, low_p(J.At(R0, xs), Ev.Term.subst(P0, xs, 2n), J.At(F, xs), FT.Cells.len(cs), x),
         (%eh : MotHolds(c, cs, xs, P0, _, V); pp), (%e : TD.FitsD<St.Ctx.ds(c), J.At(P0, Con{_, Con{D, xs}}), Y>; t), pf)
 
@@ -117,7 +117,7 @@ def mot_last(
   match b0 u:
     case False{} _:
       J.no(c, w, m, ok, Q)
-    case True{} MotIs{+px, pr, pp, pf, +cv, py, pa, ta, pb, tb, +so, back}:
+    case True{} MotIs{+px, _, pp, pf, +cv, _, pa, ta, _, _, +so, back}:
       J.step(c, w, m, ok, Ch.Job.check{St.st(m), cx, f, Ch.Ex.ty{p, Con{S.RFL(), Con{a, Ch.Cx.e(cx)}}}}, Q,
         J.JobIs.check{cx, f, Ch.Ex.ty{p, Con{S.RFL(), Con{a, Ch.Cx.e(cx)}}}, cs, xs, F, J.At(P0, Con{Bk.Term.Rfl{}, Con{A, xs}}), {==},
           J.Asks{px, pf, rwt_f(R0, P0, F, P.len(xs), cv),
@@ -143,7 +143,7 @@ def mot_fits(
   -g: S.St & U32, z: St.Ran<c, w, m, g, R1 => Sl.Tight(R1), R1 => {R1 == J.At(R0, xs) : Bk.Term}>, u: MotIs<c, w, m, cx, r, p, f, a, b, y, cs, xs, R0, P0, F, Y, A, D, V, Known(c, cs, xs, R0, P0, F, Y, A, D, V, H), Q>
 ) -> J.Stepped<c, w, m, Ch.Motive.fits(g, cx, p, f, a, b, y), Q>:
   match z u:
-    case St.Ran{w2, +m2, +r1, +R1, eg, +ok, +la, p1, _, t1, +e1} MotIs{+px, pr, +pp, pf, +cv, +py, pa, ta, +pb, +tb, +so, back}:
+    case St.Ran{w2, +m2, +r1, +R1, eg, +ok, +la, p1, _, t1, +e1} MotIs{+px, _, +pp, _, +cv, +py, _, _, +pb, +tb, +so, _}:
       %Equal.sym(S.St & U32, g, (St.st(m2), r1), eg) : J.Stepped<c, w, m, Ch.Motive.fits(_, cx, p, f, a, b, y), Q>
       J.step_from(c, w, m, w2, m2, la, Ch.Rwt.last(Ch.Fits.ty(St.st(m2), Ch.Cx.l(cx), p, Con{r1, Con{b, Ch.Cx.e(cx)}}, y), cx, p, f, a), Q,
         mot_said(c, ba, w2, m2, cx, r, p, f, a, b, y, cs, xs, R0, P0, F, Y, A, D, V, H, Q, R1, e1, Ch.Fits.ty(St.st(m2), Ch.Cx.l(cx), p, Con{r1, Con{b, Ch.Cx.e(cx)}}, y),
@@ -152,7 +152,7 @@ def mot_fits(
             y, Y, B.ex_later(c, w, m, w2, m2, la, y, Y, py),
             B.may_two(m2, Known(c, cs, xs, R0, P0, F, Y, A, D, V, H), {R1 == J.At(R0, xs) : Bk.Term}, FT.Below(U32.to_nat(Ch.Cx.l(cx)), J.At(P0, Con{R1, Con{D, xs}})), z => e => Rw.at_level(c, w, cx, cs, xs, px, J.At(P0, Con{R1, Con{D, xs}}), low_fits(c, cs, xs, R0, P0, F, Y, A, D, V, H, R1, z, e)), Sl.may_later(w, m, w2, m2, Known(c, cs, xs, R0, P0, F, Y, A, D, V, H), la, so), e1),
             B.may_map(m2, Known(c, cs, xs, R0, P0, F, Y, A, D, V, H), FT.Below(U32.to_nat(Ch.Cx.l(cx)), Y), z => Rw.at_level(c, w, cx, cs, xs, px, Y, low_goal(c, cs, xs, R0, P0, F, Y, A, D, V, H, z)), Sl.may_later(w, m, w2, m2, Known(c, cs, xs, R0, P0, F, Y, A, D, V, H), la, so))),
-          mot_later(c, w, m, w2, m2, la, cx, r, p, f, a, b, y, cs, xs, R0, P0, F, Y, A, D, V, Known(c, cs, xs, R0, P0, F, Y, A, D, V, H), Q, MotIs{px, pr, pp, pf, cv, py, pa, ta, pb, tb, so, back})))
+          mot_later(c, w, m, w2, m2, la, cx, r, p, f, a, b, y, cs, xs, R0, P0, F, Y, A, D, V, Known(c, cs, xs, R0, P0, F, Y, A, D, V, H), Q, u)))
 
 def mot_some(
   b0: Bool, +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +r: U32, +p: U32, +f: U32, +a: U32, +b: U32, +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +R0: Bk.Term, +P0: Bk.Term, +F: Bk.Term, +Y: Bk.Term, +A: Bk.Term, +D: Bk.Term, +V: Bk.Term, +H: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,

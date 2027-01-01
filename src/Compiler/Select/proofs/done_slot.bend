@@ -95,7 +95,7 @@ def nil.run(+x: Ss.Fix, +p0: Nat, +ls: List<&2, Nt.Wd>, h: Ss.Here, k: Ss.Here, 
     case Ss.Here{+m, +r, +g, _, _} Ss.Here{+m2, +r2, +g2, +new2, +old2}:
       Equal.trans(Nt.Res, Nt.Ins.run(p0, Nil.code(), ls, Hp.State.of(m, r, g), Ss.Fix.fs(x)), Nt.Ins.run(p0, Nt.Ins.ret{Rt.L(3n)}, ls, Hp.State.of(m2, r2, g2), Ss.Fix.fs(x)), Nt.Res.ret{st1, Hp.State.of(m2, r2, g2)},
         Rk.run.store(p0, Rt.A(0n), 0n, Slot.exp(), Nt.Ins.ret{Rt.L(3n)}, ls, Hp.State.of(m, r, g), Ss.Fix.fs(x), 0n, v, Hp.State.of(m2, r2, g2), {==}, he, hs),
-        Sr.run.ret(p0, Rt.L(3n), ls, Hp.State.of(m2, r2, g2), Ss.Fix.fs(x), st1, Rk.exp.loc(Ss.Here{m2, r2, g2, new2, old2}, 3n, ls, st1, l3)))
+        Sr.run.ret(p0, Rt.L(3n), ls, Hp.State.of(m2, r2, g2), Ss.Fix.fs(x), st1, Rk.exp.loc(k, 3n, ls, st1, l3)))
 
 # The address 0
 # -------------
@@ -122,7 +122,7 @@ def at.words(bs: List<&2, Word(8n)>, +m: List<&2, Nt.Wd>, +v: Nt.Wd, +a: Nat, +l
       {==}
     case Con{+x, +rest}:
       +k = Nt.Byte.words(1n+By.len(rest))
-      Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(k, Nt.Wds.set(m, 0n, v), a), Hp.Mem.words(k, m, a), Nt.Bytes.words(Con{x, rest}), M.words.high(k, m, 0n, v, a, low), ws)
+      Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(k, Nt.Wds.set(m, 0n, v), a), Hp.Mem.words(k, m, a), Nt.Bytes.words(bs), M.words.high(k, m, 0n, v, a, low), ws)
 
 def at.bound(bs: List<&2, Word(8n)>, +a: Nat, +end: Nat, bound: Dl.Bound(bs, a, end)) -> Gc.Le(Nat.add(Nt.Byte.words(By.len(bs)), At(bs, a)), end):
   match bs:

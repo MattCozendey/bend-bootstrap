@@ -38,7 +38,7 @@ def vof(v: Nat, t: Maybe<&2, Bool>) -> Maybe<&2, Nat>:
     case Some{_}:
       Some{v}
     case None{}:
-      None{}
+      t
 
 def cva.eq(-v: Nat, t: Maybe<&2, Bool>) -> {Mk.cva(v, t) == Nv.Call.arg{vof(v, t), tof(t)} : Nv.Call}:
   match t:
@@ -150,8 +150,8 @@ def nok(p: Pd.Pn, Y: List<&2, Pd.FI>, me: Maybe<&2, List<&2, Word(8n)>>, -Z: Cd.
   match p Y me:
     case Pd.Pn.args{Nil{}} Nil{} None{}:
       ({==}, hz)
-    case Pd.Pn.args{Nil{}} Con{+y, +r} None{}:
-      K.ff(K.P2({Pd.pl(sg, Pd.Pn.args{Nil{}}, Con{y, r}) == Cd.Val.nil{} : Cd.Val}, {Z == Cd.Val.nil{} : Cd.Val}), hl)
+    case Pd.Pn.args{Nil{}} Con{_, _} None{}:
+      K.ff(K.P2({Pd.pl(sg, p, Y) == Cd.Val.nil{} : Cd.Val}, {Z == Cd.Val.nil{} : Cd.Val}), hl)
     case Pd.Pn.args{Nil{}} _ Some{_}:
       {==}
     case Pd.Pn.args{Con{Pd.AI{_, _, _}, _}} _ _:
@@ -181,11 +181,11 @@ def arg.k(o: Nv.Out, X: Nv.Out, dl: List<&2, Nv.Pend>, me: Maybe<&2, List<&2, Wo
     case Nv.Out{+s, +c, _, _, _} _ Nil{} None{}:
       arg.k.nil(Z, s, c, v, t, dead, kd, vs, p, w, fs, ha, hp)
     case Nv.Out{+s, +c, _, _, _} _ Nil{} Some{+k}:
-      K.kr.of1(kd, Ka.SO(Some{k}, Z, Nv.Out.value(Nv.Call.arg.needs(v, s), Nv.Call.arg.code(Some{k}, v, dead, s, t, Nil{}, c)), Nil{}, vs, p, fs), N.St(c, N.en2(Z, P.pick(s, vs), N.ar(dead, L.argv(v, vs), w)), fs),
-        L.arg.run(Some{k}, Z, v, dead, s, t, Nil{}, c, kd, vs, p, w, fs, ha))
+      K.kr.of1(kd, Ka.SO(me, Z, Nv.Out.value(Nv.Call.arg.needs(v, s), Nv.Call.arg.code(me, v, dead, s, t, dl, c)), dl, vs, p, fs), N.St(c, N.en2(Z, P.pick(s, vs), N.ar(dead, L.argv(v, vs), w)), fs),
+        L.arg.run(me, Z, v, dead, s, t, dl, c, kd, vs, p, w, fs, ha))
     case Nv.Out{+s, +c, _, _, _} _ Con{+d, +rest} +me0:
-      K.kr.of1(kd, Ka.SO(me0, Z, Nv.Out.value(Nv.Call.arg.needs(v, s), Nv.Call.arg.code(me0, v, dead, s, t, Con{d, rest}, c)), Con{d, rest}, vs, p, fs), N.St(c, N.en2(Z, P.pick(s, vs), N.ar(dead, L.argv(v, vs), w)), fs),
-        L.arg.run(me0, Z, v, dead, s, t, Con{d, rest}, c, kd, vs, p, w, fs, ha))
+      K.kr.of1(kd, Ka.SO(me0, Z, Nv.Out.value(Nv.Call.arg.needs(v, s), Nv.Call.arg.code(me0, v, dead, s, t, dl, c)), dl, vs, p, fs), N.St(c, N.en2(Z, P.pick(s, vs), N.ar(dead, L.argv(v, vs), w)), fs),
+        L.arg.run(me0, Z, v, dead, s, t, dl, c, kd, vs, p, w, fs, ha))
 
 def mv.app(+ds: List<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +kd: List<&2, Cd.Def>, +me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +Y: List<&2, Pd.FI>, +kf: List<&2, Cd.Frame>, +es: Gh.G, +q: Bk.Quan, +f: Bk.Term, +v: Nat, +t: Maybe<&2, Bool>, +p: Pd.Pn,
   +hp: Pd.POk(p, Y, Nv.Me.tree(me), ds), +hn: {Pd.not.fl(p) == True{} : Bool}, eg: {List.get(&2, Bool, Gh.tns(es), v) == t : Maybe<&2, Bool>},
@@ -310,33 +310,33 @@ def kw(u: Bk.Term, +ds: List<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +kd: List<&2, Cd
     case Bk.Term.Efq{}:
       Ka.k.efq(p, ds, sg, kd, me, Z, Y, kf, F, w, es, hs, hp, hf, hw, hl)
     case Bk.Term.App{+q, +f, +x}:
-      k.app(ds, sg, kd, me, Z, Y, kf, F, w, es, q, f, x, p, Mk.cv(El.Term.takes(El.Term.head(f)), Bool.or(Nv.Me.tree(me), Cd.Quan.is_dead(q)), x, Gh.tns(es)), hs, hp, Pd.fit.no(p, Bk.Term.App{q, f, x}, hf, {==}, {==}), hw, hz, hl,
+      k.app(ds, sg, kd, me, Z, Y, kf, F, w, es, q, f, x, p, Mk.cv(El.Term.takes(El.Term.head(f)), Bool.or(Nv.Me.tree(me), Cd.Quan.is_dead(q)), x, Gh.tns(es)), hs, hp, Pd.fit.no(p, u, hf, {==}, {==}), hw, hz, hl,
         Y2 => es2 => p2 => hs2 => hp2 => hf2 => hl2 => kw(f, ds, sg, kd, me, Z, Y2, kf, F, Kt.uwP(f, es2, p2, Y2, F), es2, p2, hs2, hp2, hf2, mw.is(f, es2, p2, Y2, F), hz, hl2))
     case Bk.Term.Var{+z0}:
-      Ka.k.leaf(ds, sg, kd, me, Z, Y, kf, F, w, es, Bk.Term.Var{z0}, p, hs, hp, Pd.fit.no(p, Bk.Term.Var{z0}, hf, {==}, {==}), {==}, imp.is(Nv.Me.tree(me), {W.WP(Bk.Term.Var{z0}, Gh.te(es), Pd.ag(p, Y)) == W.WR.leaf{Bk.Term.Var{z0}, Gh.te(es), Pd.ag(p, Y)} : W.WR}, {==}), hw, Ka.leaf.all(p, Y, me, Bk.Term.Var{z0}, es, hl, ys => imp.is(Nv.Me.tree(me), {W.WP(Bk.Term.Var{z0}, Gh.te(es), ys) == W.WR.leaf{Bk.Term.Var{z0}, Gh.te(es), ys} : W.WR}, {==})))
+      Ka.k.leaf(ds, sg, kd, me, Z, Y, kf, F, w, es, u, p, hs, hp, Pd.fit.no(p, u, hf, {==}, {==}), {==}, imp.is(Nv.Me.tree(me), {W.WP(u, Gh.te(es), Pd.ag(p, Y)) == W.WR.leaf{u, Gh.te(es), Pd.ag(p, Y)} : W.WR}, {==}), hw, Ka.leaf.all(p, Y, me, u, es, hl, ys => imp.is(Nv.Me.tree(me), {W.WP(u, Gh.te(es), ys) == W.WR.leaf{u, Gh.te(es), ys} : W.WR}, {==})))
     case Bk.Term.Ref{+z0}:
-      Ka.k.leaf(ds, sg, kd, me, Z, Y, kf, F, w, es, Bk.Term.Ref{z0}, p, hs, hp, Pd.fit.no(p, Bk.Term.Ref{z0}, hf, {==}, {==}), {==}, imp.is(Nv.Me.tree(me), {W.WP(Bk.Term.Ref{z0}, Gh.te(es), Pd.ag(p, Y)) == W.WR.leaf{Bk.Term.Ref{z0}, Gh.te(es), Pd.ag(p, Y)} : W.WR}, {==}), hw, Ka.leaf.all(p, Y, me, Bk.Term.Ref{z0}, es, hl, ys => imp.is(Nv.Me.tree(me), {W.WP(Bk.Term.Ref{z0}, Gh.te(es), ys) == W.WR.leaf{Bk.Term.Ref{z0}, Gh.te(es), ys} : W.WR}, {==})))
+      Ka.k.leaf(ds, sg, kd, me, Z, Y, kf, F, w, es, u, p, hs, hp, Pd.fit.no(p, u, hf, {==}, {==}), {==}, imp.is(Nv.Me.tree(me), {W.WP(u, Gh.te(es), Pd.ag(p, Y)) == W.WR.leaf{u, Gh.te(es), Pd.ag(p, Y)} : W.WR}, {==}), hw, Ka.leaf.all(p, Y, me, u, es, hl, ys => imp.is(Nv.Me.tree(me), {W.WP(u, Gh.te(es), ys) == W.WR.leaf{u, Gh.te(es), ys} : W.WR}, {==})))
     case Bk.Term.Ann{+z0, +z1}:
-      Ka.k.leaf(ds, sg, kd, me, Z, Y, kf, F, w, es, Bk.Term.Ann{z0, z1}, p, hs, hp, Pd.fit.no(p, Bk.Term.Ann{z0, z1}, hf, {==}, {==}), {==}, imp.is(Nv.Me.tree(me), {W.WP(Bk.Term.Ann{z0, z1}, Gh.te(es), Pd.ag(p, Y)) == W.WR.leaf{Bk.Term.Ann{z0, z1}, Gh.te(es), Pd.ag(p, Y)} : W.WR}, {==}), hw, Ka.leaf.all(p, Y, me, Bk.Term.Ann{z0, z1}, es, hl, ys => imp.is(Nv.Me.tree(me), {W.WP(Bk.Term.Ann{z0, z1}, Gh.te(es), ys) == W.WR.leaf{Bk.Term.Ann{z0, z1}, Gh.te(es), ys} : W.WR}, {==})))
+      Ka.k.leaf(ds, sg, kd, me, Z, Y, kf, F, w, es, u, p, hs, hp, Pd.fit.no(p, u, hf, {==}, {==}), {==}, imp.is(Nv.Me.tree(me), {W.WP(u, Gh.te(es), Pd.ag(p, Y)) == W.WR.leaf{u, Gh.te(es), Pd.ag(p, Y)} : W.WR}, {==}), hw, Ka.leaf.all(p, Y, me, u, es, hl, ys => imp.is(Nv.Me.tree(me), {W.WP(u, Gh.te(es), ys) == W.WR.leaf{u, Gh.te(es), ys} : W.WR}, {==})))
     case Bk.Term.Let{+z0, +z1, +z2}:
-      Ka.k.leaf(ds, sg, kd, me, Z, Y, kf, F, w, es, Bk.Term.Let{z0, z1, z2}, p, hs, hp, Pd.fit.no(p, Bk.Term.Let{z0, z1, z2}, hf, {==}, {==}), {==}, imp.is(Nv.Me.tree(me), {W.WP(Bk.Term.Let{z0, z1, z2}, Gh.te(es), Pd.ag(p, Y)) == W.WR.leaf{Bk.Term.Let{z0, z1, z2}, Gh.te(es), Pd.ag(p, Y)} : W.WR}, {==}), hw, Ka.leaf.all(p, Y, me, Bk.Term.Let{z0, z1, z2}, es, hl, ys => imp.is(Nv.Me.tree(me), {W.WP(Bk.Term.Let{z0, z1, z2}, Gh.te(es), ys) == W.WR.leaf{Bk.Term.Let{z0, z1, z2}, Gh.te(es), ys} : W.WR}, {==})))
+      Ka.k.leaf(ds, sg, kd, me, Z, Y, kf, F, w, es, u, p, hs, hp, Pd.fit.no(p, u, hf, {==}, {==}), {==}, imp.is(Nv.Me.tree(me), {W.WP(u, Gh.te(es), Pd.ag(p, Y)) == W.WR.leaf{u, Gh.te(es), Pd.ag(p, Y)} : W.WR}, {==}), hw, Ka.leaf.all(p, Y, me, u, es, hl, ys => imp.is(Nv.Me.tree(me), {W.WP(u, Gh.te(es), ys) == W.WR.leaf{u, Gh.te(es), ys} : W.WR}, {==})))
     case Bk.Term.Typ{+z0}:
-      Ka.k.leaf(ds, sg, kd, me, Z, Y, kf, F, w, es, Bk.Term.Typ{z0}, p, hs, hp, Pd.fit.no(p, Bk.Term.Typ{z0}, hf, {==}, {==}), {==}, imp.is(Nv.Me.tree(me), {W.WP(Bk.Term.Typ{z0}, Gh.te(es), Pd.ag(p, Y)) == W.WR.leaf{Bk.Term.Typ{z0}, Gh.te(es), Pd.ag(p, Y)} : W.WR}, {==}), hw, Ka.leaf.all(p, Y, me, Bk.Term.Typ{z0}, es, hl, ys => imp.is(Nv.Me.tree(me), {W.WP(Bk.Term.Typ{z0}, Gh.te(es), ys) == W.WR.leaf{Bk.Term.Typ{z0}, Gh.te(es), ys} : W.WR}, {==})))
+      Ka.k.leaf(ds, sg, kd, me, Z, Y, kf, F, w, es, u, p, hs, hp, Pd.fit.no(p, u, hf, {==}, {==}), {==}, imp.is(Nv.Me.tree(me), {W.WP(u, Gh.te(es), Pd.ag(p, Y)) == W.WR.leaf{u, Gh.te(es), Pd.ag(p, Y)} : W.WR}, {==}), hw, Ka.leaf.all(p, Y, me, u, es, hl, ys => imp.is(Nv.Me.tree(me), {W.WP(u, Gh.te(es), ys) == W.WR.leaf{u, Gh.te(es), ys} : W.WR}, {==})))
     case Bk.Term.Min{+z0, +z1}:
-      Ka.k.leaf(ds, sg, kd, me, Z, Y, kf, F, w, es, Bk.Term.Min{z0, z1}, p, hs, hp, Pd.fit.no(p, Bk.Term.Min{z0, z1}, hf, {==}, {==}), {==}, imp.is(Nv.Me.tree(me), {W.WP(Bk.Term.Min{z0, z1}, Gh.te(es), Pd.ag(p, Y)) == W.WR.leaf{Bk.Term.Min{z0, z1}, Gh.te(es), Pd.ag(p, Y)} : W.WR}, {==}), hw, Ka.leaf.all(p, Y, me, Bk.Term.Min{z0, z1}, es, hl, ys => imp.is(Nv.Me.tree(me), {W.WP(Bk.Term.Min{z0, z1}, Gh.te(es), ys) == W.WR.leaf{Bk.Term.Min{z0, z1}, Gh.te(es), ys} : W.WR}, {==})))
+      Ka.k.leaf(ds, sg, kd, me, Z, Y, kf, F, w, es, u, p, hs, hp, Pd.fit.no(p, u, hf, {==}, {==}), {==}, imp.is(Nv.Me.tree(me), {W.WP(u, Gh.te(es), Pd.ag(p, Y)) == W.WR.leaf{u, Gh.te(es), Pd.ag(p, Y)} : W.WR}, {==}), hw, Ka.leaf.all(p, Y, me, u, es, hl, ys => imp.is(Nv.Me.tree(me), {W.WP(u, Gh.te(es), ys) == W.WR.leaf{u, Gh.te(es), ys} : W.WR}, {==})))
     case Bk.Term.All{+z0, +z1, +z2}:
-      Ka.k.leaf(ds, sg, kd, me, Z, Y, kf, F, w, es, Bk.Term.All{z0, z1, z2}, p, hs, hp, Pd.fit.no(p, Bk.Term.All{z0, z1, z2}, hf, {==}, {==}), {==}, imp.is(Nv.Me.tree(me), {W.WP(Bk.Term.All{z0, z1, z2}, Gh.te(es), Pd.ag(p, Y)) == W.WR.leaf{Bk.Term.All{z0, z1, z2}, Gh.te(es), Pd.ag(p, Y)} : W.WR}, {==}), hw, Ka.leaf.all(p, Y, me, Bk.Term.All{z0, z1, z2}, es, hl, ys => imp.is(Nv.Me.tree(me), {W.WP(Bk.Term.All{z0, z1, z2}, Gh.te(es), ys) == W.WR.leaf{Bk.Term.All{z0, z1, z2}, Gh.te(es), ys} : W.WR}, {==})))
+      Ka.k.leaf(ds, sg, kd, me, Z, Y, kf, F, w, es, u, p, hs, hp, Pd.fit.no(p, u, hf, {==}, {==}), {==}, imp.is(Nv.Me.tree(me), {W.WP(u, Gh.te(es), Pd.ag(p, Y)) == W.WR.leaf{u, Gh.te(es), Pd.ag(p, Y)} : W.WR}, {==}), hw, Ka.leaf.all(p, Y, me, u, es, hl, ys => imp.is(Nv.Me.tree(me), {W.WP(u, Gh.te(es), ys) == W.WR.leaf{u, Gh.te(es), ys} : W.WR}, {==})))
     case Bk.Term.Sig{+z0, +z1, +z2}:
-      Ka.k.leaf(ds, sg, kd, me, Z, Y, kf, F, w, es, Bk.Term.Sig{z0, z1, z2}, p, hs, hp, Pd.fit.no(p, Bk.Term.Sig{z0, z1, z2}, hf, {==}, {==}), {==}, imp.is(Nv.Me.tree(me), {W.WP(Bk.Term.Sig{z0, z1, z2}, Gh.te(es), Pd.ag(p, Y)) == W.WR.leaf{Bk.Term.Sig{z0, z1, z2}, Gh.te(es), Pd.ag(p, Y)} : W.WR}, {==}), hw, Ka.leaf.all(p, Y, me, Bk.Term.Sig{z0, z1, z2}, es, hl, ys => imp.is(Nv.Me.tree(me), {W.WP(Bk.Term.Sig{z0, z1, z2}, Gh.te(es), ys) == W.WR.leaf{Bk.Term.Sig{z0, z1, z2}, Gh.te(es), ys} : W.WR}, {==})))
+      Ka.k.leaf(ds, sg, kd, me, Z, Y, kf, F, w, es, u, p, hs, hp, Pd.fit.no(p, u, hf, {==}, {==}), {==}, imp.is(Nv.Me.tree(me), {W.WP(u, Gh.te(es), Pd.ag(p, Y)) == W.WR.leaf{u, Gh.te(es), Pd.ag(p, Y)} : W.WR}, {==}), hw, Ka.leaf.all(p, Y, me, u, es, hl, ys => imp.is(Nv.Me.tree(me), {W.WP(u, Gh.te(es), ys) == W.WR.leaf{u, Gh.te(es), ys} : W.WR}, {==})))
     case Bk.Term.Tup{+z0, +z1, +z2}:
-      Ka.k.leaf(ds, sg, kd, me, Z, Y, kf, F, w, es, Bk.Term.Tup{z0, z1, z2}, p, hs, hp, Pd.fit.no(p, Bk.Term.Tup{z0, z1, z2}, hf, {==}, {==}), {==}, imp.is(Nv.Me.tree(me), {W.WP(Bk.Term.Tup{z0, z1, z2}, Gh.te(es), Pd.ag(p, Y)) == W.WR.leaf{Bk.Term.Tup{z0, z1, z2}, Gh.te(es), Pd.ag(p, Y)} : W.WR}, {==}), hw, Ka.leaf.all(p, Y, me, Bk.Term.Tup{z0, z1, z2}, es, hl, ys => imp.is(Nv.Me.tree(me), {W.WP(Bk.Term.Tup{z0, z1, z2}, Gh.te(es), ys) == W.WR.leaf{Bk.Term.Tup{z0, z1, z2}, Gh.te(es), ys} : W.WR}, {==})))
+      Ka.k.leaf(ds, sg, kd, me, Z, Y, kf, F, w, es, u, p, hs, hp, Pd.fit.no(p, u, hf, {==}, {==}), {==}, imp.is(Nv.Me.tree(me), {W.WP(u, Gh.te(es), Pd.ag(p, Y)) == W.WR.leaf{u, Gh.te(es), Pd.ag(p, Y)} : W.WR}, {==}), hw, Ka.leaf.all(p, Y, me, u, es, hl, ys => imp.is(Nv.Me.tree(me), {W.WP(u, Gh.te(es), ys) == W.WR.leaf{u, Gh.te(es), ys} : W.WR}, {==})))
     case Bk.Term.Enu{+z0}:
-      Ka.k.leaf(ds, sg, kd, me, Z, Y, kf, F, w, es, Bk.Term.Enu{z0}, p, hs, hp, Pd.fit.no(p, Bk.Term.Enu{z0}, hf, {==}, {==}), {==}, imp.is(Nv.Me.tree(me), {W.WP(Bk.Term.Enu{z0}, Gh.te(es), Pd.ag(p, Y)) == W.WR.leaf{Bk.Term.Enu{z0}, Gh.te(es), Pd.ag(p, Y)} : W.WR}, {==}), hw, Ka.leaf.all(p, Y, me, Bk.Term.Enu{z0}, es, hl, ys => imp.is(Nv.Me.tree(me), {W.WP(Bk.Term.Enu{z0}, Gh.te(es), ys) == W.WR.leaf{Bk.Term.Enu{z0}, Gh.te(es), ys} : W.WR}, {==})))
+      Ka.k.leaf(ds, sg, kd, me, Z, Y, kf, F, w, es, u, p, hs, hp, Pd.fit.no(p, u, hf, {==}, {==}), {==}, imp.is(Nv.Me.tree(me), {W.WP(u, Gh.te(es), Pd.ag(p, Y)) == W.WR.leaf{u, Gh.te(es), Pd.ag(p, Y)} : W.WR}, {==}), hw, Ka.leaf.all(p, Y, me, u, es, hl, ys => imp.is(Nv.Me.tree(me), {W.WP(u, Gh.te(es), ys) == W.WR.leaf{u, Gh.te(es), ys} : W.WR}, {==})))
     case Bk.Term.Lab{+z0}:
-      Ka.k.leaf(ds, sg, kd, me, Z, Y, kf, F, w, es, Bk.Term.Lab{z0}, p, hs, hp, Pd.fit.no(p, Bk.Term.Lab{z0}, hf, {==}, {==}), {==}, imp.is(Nv.Me.tree(me), {W.WP(Bk.Term.Lab{z0}, Gh.te(es), Pd.ag(p, Y)) == W.WR.leaf{Bk.Term.Lab{z0}, Gh.te(es), Pd.ag(p, Y)} : W.WR}, {==}), hw, Ka.leaf.all(p, Y, me, Bk.Term.Lab{z0}, es, hl, ys => imp.is(Nv.Me.tree(me), {W.WP(Bk.Term.Lab{z0}, Gh.te(es), ys) == W.WR.leaf{Bk.Term.Lab{z0}, Gh.te(es), ys} : W.WR}, {==})))
+      Ka.k.leaf(ds, sg, kd, me, Z, Y, kf, F, w, es, u, p, hs, hp, Pd.fit.no(p, u, hf, {==}, {==}), {==}, imp.is(Nv.Me.tree(me), {W.WP(u, Gh.te(es), Pd.ag(p, Y)) == W.WR.leaf{u, Gh.te(es), Pd.ag(p, Y)} : W.WR}, {==}), hw, Ka.leaf.all(p, Y, me, u, es, hl, ys => imp.is(Nv.Me.tree(me), {W.WP(u, Gh.te(es), ys) == W.WR.leaf{u, Gh.te(es), ys} : W.WR}, {==})))
     case Bk.Term.Eql{+z0, +z1, +z2}:
-      Ka.k.leaf(ds, sg, kd, me, Z, Y, kf, F, w, es, Bk.Term.Eql{z0, z1, z2}, p, hs, hp, Pd.fit.no(p, Bk.Term.Eql{z0, z1, z2}, hf, {==}, {==}), {==}, imp.is(Nv.Me.tree(me), {W.WP(Bk.Term.Eql{z0, z1, z2}, Gh.te(es), Pd.ag(p, Y)) == W.WR.leaf{Bk.Term.Eql{z0, z1, z2}, Gh.te(es), Pd.ag(p, Y)} : W.WR}, {==}), hw, Ka.leaf.all(p, Y, me, Bk.Term.Eql{z0, z1, z2}, es, hl, ys => imp.is(Nv.Me.tree(me), {W.WP(Bk.Term.Eql{z0, z1, z2}, Gh.te(es), ys) == W.WR.leaf{Bk.Term.Eql{z0, z1, z2}, Gh.te(es), ys} : W.WR}, {==})))
+      Ka.k.leaf(ds, sg, kd, me, Z, Y, kf, F, w, es, u, p, hs, hp, Pd.fit.no(p, u, hf, {==}, {==}), {==}, imp.is(Nv.Me.tree(me), {W.WP(u, Gh.te(es), Pd.ag(p, Y)) == W.WR.leaf{u, Gh.te(es), Pd.ag(p, Y)} : W.WR}, {==}), hw, Ka.leaf.all(p, Y, me, u, es, hl, ys => imp.is(Nv.Me.tree(me), {W.WP(u, Gh.te(es), ys) == W.WR.leaf{u, Gh.te(es), ys} : W.WR}, {==})))
     case Bk.Term.Rfl{}:
-      Ka.k.leaf(ds, sg, kd, me, Z, Y, kf, F, w, es, Bk.Term.Rfl{}, p, hs, hp, Pd.fit.no(p, Bk.Term.Rfl{}, hf, {==}, {==}), {==}, imp.is(Nv.Me.tree(me), {W.WP(Bk.Term.Rfl{}, Gh.te(es), Pd.ag(p, Y)) == W.WR.leaf{Bk.Term.Rfl{}, Gh.te(es), Pd.ag(p, Y)} : W.WR}, {==}), hw, Ka.leaf.all(p, Y, me, Bk.Term.Rfl{}, es, hl, ys => imp.is(Nv.Me.tree(me), {W.WP(Bk.Term.Rfl{}, Gh.te(es), ys) == W.WR.leaf{Bk.Term.Rfl{}, Gh.te(es), ys} : W.WR}, {==})))
+      Ka.k.leaf(ds, sg, kd, me, Z, Y, kf, F, w, es, u, p, hs, hp, Pd.fit.no(p, u, hf, {==}, {==}), {==}, imp.is(Nv.Me.tree(me), {W.WP(u, Gh.te(es), Pd.ag(p, Y)) == W.WR.leaf{u, Gh.te(es), Pd.ag(p, Y)} : W.WR}, {==}), hw, Ka.leaf.all(p, Y, me, u, es, hl, ys => imp.is(Nv.Me.tree(me), {W.WP(u, Gh.te(es), ys) == W.WR.leaf{u, Gh.te(es), ys} : W.WR}, {==})))
     case Bk.Term.Rwt{+z0, +z1, +z2}:
-      Ka.k.leaf(ds, sg, kd, me, Z, Y, kf, F, w, es, Bk.Term.Rwt{z0, z1, z2}, p, hs, hp, Pd.fit.no(p, Bk.Term.Rwt{z0, z1, z2}, hf, {==}, {==}), {==}, imp.is(Nv.Me.tree(me), {W.WP(Bk.Term.Rwt{z0, z1, z2}, Gh.te(es), Pd.ag(p, Y)) == W.WR.leaf{Bk.Term.Rwt{z0, z1, z2}, Gh.te(es), Pd.ag(p, Y)} : W.WR}, {==}), hw, Ka.leaf.all(p, Y, me, Bk.Term.Rwt{z0, z1, z2}, es, hl, ys => imp.is(Nv.Me.tree(me), {W.WP(Bk.Term.Rwt{z0, z1, z2}, Gh.te(es), ys) == W.WR.leaf{Bk.Term.Rwt{z0, z1, z2}, Gh.te(es), ys} : W.WR}, {==})))
+      Ka.k.leaf(ds, sg, kd, me, Z, Y, kf, F, w, es, u, p, hs, hp, Pd.fit.no(p, u, hf, {==}, {==}), {==}, imp.is(Nv.Me.tree(me), {W.WP(u, Gh.te(es), Pd.ag(p, Y)) == W.WR.leaf{u, Gh.te(es), Pd.ag(p, Y)} : W.WR}, {==}), hw, Ka.leaf.all(p, Y, me, u, es, hl, ys => imp.is(Nv.Me.tree(me), {W.WP(u, Gh.te(es), ys) == W.WR.leaf{u, Gh.te(es), ys} : W.WR}, {==})))

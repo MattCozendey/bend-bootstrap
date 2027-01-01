@@ -121,7 +121,7 @@ def Server.load(ds: Maybe<List<&2, Bk.Def>>, st: En.Engine, rev: U32, ps: List<&
 def Defs.upserts(ds: List<&2, Bk.Def>) -> List<&2, Inc.DefDelta>:
   match ds:
     case Nil{}:
-      Nil{}
+      ds
     case Con{d, rest}:
       Con{Inc.DefDelta.upsert{d}, Defs.upserts(rest)}
 
@@ -183,10 +183,10 @@ def Server.step(sv: Server, c: Cmd) -> Turn:
       Server.compiled(En.Engine.compile(st), ps, rev)
     case Server{st, rev, ps} Cmd.next{}:
       Server.cut(Patches.cut(ps, Reply.room(), Nil{}), st, rev)
-    case Server{+st, rev, ps} Cmd.log{s, k}:
-      Turn.do{Reply.of(En.Engine.log(st, s, k)), Server{st, rev, ps}}
-    case Server{+st, rev, ps} Cmd.work{}:
-      Turn.do{Reply.made{Engine.made(st)}, Server{st, rev, ps}}
+    case Server{+st, _, _} Cmd.log{s, k}:
+      Turn.do{Reply.of(En.Engine.log(st, s, k)), sv}
+    case Server{+st, _, _} Cmd.work{}:
+      Turn.do{Reply.made{Engine.made(st)}, sv}
     case Server{_, rev, _} Cmd.halt{}:
       Turn.halt{Reply.ack{rev}}
     case sv0 Cmd.bad{}:
@@ -258,7 +258,7 @@ def Bool.byte(b: Bool) -> U32:
 def Choices.put(cs: List<&2, Dr.Choice>) -> List<&2, Word(8n)>:
   match cs:
     case Nil{}:
-      Nil{}
+      cs
     case Con{Dr.Choice{+k, u}, rest}:
       Put(Bool.byte(u), Put.number(U32.from_nat(List.length(&2, Word(8n), k)), List.append(&2, Word(8n), k, Choices.put(rest))))
 
@@ -276,7 +276,7 @@ def Side.byte(s: Nt.Side) -> U32:
 def Mades.put(ms: List<&2, Made>) -> List<&2, Word(8n)>:
   match ms:
     case Nil{}:
-      Nil{}
+      ms
     case Con{Made{s, +k, n, size, cs}, rest}:
       Put(Side.byte(s), Put.number(U32.from_nat(n), Put.number(U32.from_nat(size), Put.number(U32.from_nat(cs),
         Put.number(U32.from_nat(List.length(&2, Word(8n), k)), List.append(&2, Word(8n), k, Mades.put(rest)))))))

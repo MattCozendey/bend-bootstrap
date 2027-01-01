@@ -95,26 +95,26 @@ def fun.body(b: Dr.Body, +kd: List<&2, Cd.Def>, +r: D.Rho(), -d: Bool, -u: Cd.Va
       S.map.use(D.Syms.den(kd, r, vs), z => Cd.Val.fun{d, f, z}, z => Of(z, Form.fun{}), u, h, xs => i => {==})
     case Dr.Body.pap{k, e, p}:
       S.map.use(D.Sym.den(kd, r, p), z => Cd.Val.pap{k, e, z}, z => Of(z, Form.fun{}), u, h, xs => i => {==})
-    case Dr.Body.args{k, p}:
+    case Dr.Body.args{_, _}:
       K.no(Of(u, Form.fun{}), u, h)
-    case Dr.Body.frs{fs}:
+    case Dr.Body.frs{_}:
       K.no(Of(u, Form.fun{}), u, h)
-    case Dr.Body.go{c, e, fs, n}:
+    case Dr.Body.go{_, _, _, _}:
       K.no(Of(u, Form.fun{}), u, h)
 
 def exp.body(b: Dr.Body, +kd: List<&2, Cd.Def>, +r: D.Rho(), -u: Cd.Val, h: R.Is(D.Exp.den.body(b, kd, r), u)) -> Of(u, Form.exp{}):
   match b:
     case Dr.Body.go{f, vs, Nil{}, _}:
       S.map.use(D.Syms.den(kd, r, vs), z => Cd.Val.exp{f, z}, z => Of(z, Form.exp{}), u, h, xs => i => {==})
-    case Dr.Body.go{f, vs, Con{_, _}, _}:
+    case Dr.Body.go{_, _, Con{_, _}, _}:
       K.no(Of(u, Form.exp{}), u, h)
-    case Dr.Body.fun{f, vs}:
+    case Dr.Body.fun{_, _}:
       K.no(Of(u, Form.exp{}), u, h)
-    case Dr.Body.pap{k, e, p}:
+    case Dr.Body.pap{_, _, _}:
       K.no(Of(u, Form.exp{}), u, h)
-    case Dr.Body.args{k, p}:
+    case Dr.Body.args{_, _}:
       K.no(Of(u, Form.exp{}), u, h)
-    case Dr.Body.frs{fs}:
+    case Dr.Body.frs{_}:
       K.no(Of(u, Form.exp{}), u, h)
 
 def fun.kind(t: Maybe<&2, Dr.Tpl>, m: Maybe<&2, Cd.Val>, +kd: List<&2, Cd.Def>, +l: D.Fit, +vs: Fl.Val, -u: Cd.Val, h: R.Is(D.Fun.den(t, kd, l, vs, m), u)) -> Of(u, Form.fun{}):
@@ -199,10 +199,10 @@ def is_exp(k: Form) -> Bool:
 # a call of a value that is no function
 def no.app(u: Cd.Val, -k: Form, -kd: List<&2, Cd.Def>, -d: Bool, -v: Cd.Val, -kf: List<&2, Cd.Frame>, h: Of(u, k), e: {is_fun(k) == False{} : Bool}) -> {Cd.Step.app(kd, d, u, v, kf) == Cd.Step.stuck{} : Cd.Step}:
   match u:
-    case Cd.Val.fun{+d2, +f, +xs}:
-      K.ft({Cd.Step.app(kd, d, Cd.Val.fun{d2, f, xs}, v, kf) == Cd.Step.stuck{} : Cd.Step}, (%Equal.sym(Form, Form.fun{}, k, h) : {is_fun(_) == False{} : Bool}; e))
-    case Cd.Val.pap{+j, +d2, +xs}:
-      K.ft({Cd.Step.app(kd, d, Cd.Val.pap{j, d2, xs}, v, kf) == Cd.Step.stuck{} : Cd.Step}, (%Equal.sym(Form, Form.fun{}, k, h) : {is_fun(_) == False{} : Bool}; e))
+    case Cd.Val.fun{_, _, _}:
+      K.ft({Cd.Step.app(kd, d, u, v, kf) == Cd.Step.stuck{} : Cd.Step}, (%Equal.sym(Form, Form.fun{}, k, h) : {is_fun(_) == False{} : Bool}; e))
+    case Cd.Val.pap{_, _, _}:
+      K.ft({Cd.Step.app(kd, d, u, v, kf) == Cd.Step.stuck{} : Cd.Step}, (%Equal.sym(Form, Form.fun{}, k, h) : {is_fun(_) == False{} : Bool}; e))
     case Cd.Val.exp{_, _}:
       {==}
     case Cd.Val.lab{_}:
@@ -221,10 +221,10 @@ def no.app(u: Cd.Val, -k: Form, -kd: List<&2, Cd.Def>, -d: Bool, -v: Cd.Val, -kf
 # a value that is no thunk and no pair is its own value
 def no.eval(u: Cd.Val, -k: Form, -kf: List<&2, Cd.Frame>, h: Of(u, k), e: {is_exp(k) == False{} : Bool}, p: {R.K.is_pair(u) == False{} : Bool}) -> {Cd.Step.eval(u, kf) == Cd.Step.ret(u, kf) : Cd.Step}:
   match u:
-    case Cd.Val.exp{+f, +xs}:
-      K.ft({Cd.Step.eval(Cd.Val.exp{f, xs}, kf) == Cd.Step.ret(Cd.Val.exp{f, xs}, kf) : Cd.Step}, (%Equal.sym(Form, Form.exp{}, k, h) : {is_exp(_) == False{} : Bool}; e))
-    case Cd.Val.tup{+q, +a, +b}:
-      K.ft({Cd.Step.eval(Cd.Val.tup{q, a, b}, kf) == Cd.Step.ret(Cd.Val.tup{q, a, b}, kf) : Cd.Step}, p)
+    case Cd.Val.exp{_, _}:
+      K.ft({Cd.Step.eval(u, kf) == Cd.Step.ret(u, kf) : Cd.Step}, (%Equal.sym(Form, Form.exp{}, k, h) : {is_exp(_) == False{} : Bool}; e))
+    case Cd.Val.tup{_, _, _}:
+      K.ft({Cd.Step.eval(u, kf) == Cd.Step.ret(u, kf) : Cd.Step}, p)
     case Cd.Val.fun{_, _, _}:
       {==}
     case Cd.Val.pap{_, _, _}:

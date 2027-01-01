@@ -168,8 +168,8 @@ def at.max.at(w: Nat, -s: Cd.Step, +v: Nat) -> {At.max(w, At{s, v}) == At{s, Nat
 def at.add.max(+n: Nat, +v: Nat, p: At) -> {At.add(Some{n}, At.max(v, p)) == At.max(Nat.max(v, n), p) : At}:
   match p:
     case At{+x, +y}:
-      %Equal.sym(At, At.max(v, At{x, y}), At{x, Nat.max(y, v)}, at.max.at(v, x, y)) : {At.add(Some{n}, _) == At.max(Nat.max(v, n), At{x, y}) : At}
-      %Equal.sym(At, At.max(Nat.max(v, n), At{x, y}), At{x, Nat.max(y, Nat.max(v, n))}, at.max.at(Nat.max(v, n), x, y)) : {At{x, Nat.max(Nat.max(y, v), n)} == _ : At}
+      %Equal.sym(At, At.max(v, p), At{x, Nat.max(y, v)}, at.max.at(v, x, y)) : {At.add(Some{n}, _) == At.max(Nat.max(v, n), p) : At}
+      %Equal.sym(At, At.max(Nat.max(v, n), p), At{x, Nat.max(y, Nat.max(v, n))}, at.max.at(Nat.max(v, n), x, y)) : {At{x, Nat.max(Nat.max(y, v), n)} == _ : At}
       Equal.cong(Nat, At, k => At{x, k}, Nat.max(Nat.max(y, v), n), Nat.max(y, Nat.max(v, n)), max.assoc(y, v, n))
 
 def at.add.on(w: Maybe<&2, Nat>, p: At, +b: Nat, +kd: List<&2, Cd.Def>) -> {At.add(w, path.on(p, b, kd)) == path.on(At.add(w, p), b, kd) : At}:
@@ -353,8 +353,8 @@ def run_add(a: Nat, +b: Nat, +kd: List<&2, Cd.Def>, s: Cd.Step) -> {Cd.State.run
     case 1n+p Cd.Step.next{+t}:
       run_add(p, b, kd, Cd.State.step(kd, t))
     case 1n+p Cd.Step.done{+v}:
-      Equal.sym(Cd.Step, Cd.State.run(b, kd, Cd.Step.done{v}), Cd.Step.done{v}, run_done(b, kd, v))
+      Equal.sym(Cd.Step, Cd.State.run(b, kd, s), s, run_done(b, kd, v))
     case 1n+p Cd.Step.stuck{}:
-      Equal.sym(Cd.Step, Cd.State.run(b, kd, Cd.Step.stuck{}), Cd.Step.stuck{}, run_stuck(b, kd))
+      Equal.sym(Cd.Step, Cd.State.run(b, kd, s), s, run_stuck(b, kd))
     case 1n+p Cd.Step.wrong{}:
-      Equal.sym(Cd.Step, Cd.State.run(b, kd, Cd.Step.wrong{}), Cd.Step.wrong{}, run_wrong(b, kd))
+      Equal.sym(Cd.Step, Cd.State.run(b, kd, s), s, run_wrong(b, kd))

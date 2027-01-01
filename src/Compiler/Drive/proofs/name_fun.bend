@@ -111,9 +111,9 @@ def zip.den(ds: List<&2, Bool>, u: Nat, +ys: Cd.Val, lo: Long(u, ys), +kd: List<
     case Nil{} _:
       {==}
     case Con{+d, +rest} 0n:
-      nil.long(ys, lo, z => R.Is(Some{Cd.Val.nil{}}, Ta.zip(Con{d, rest}, z)), {==})
+      nil.long(ys, lo, z => R.Is(Some{Cd.Val.nil{}}, Ta.zip(ds, z)), {==})
     case Con{+d, +rest} 1n+(+p):
-      con.long(p, ys, lo, z => @e: {Go.past(gs, i) == D.Rho.of(z) : D.Rho()} -> R.Is(D.Sym.den(kd, gs, Dr.Args.zip(Con{d, rest}, Dr.Sym.nams(1n+p, i))), Ta.zip(Con{d, rest}, z)),
+      con.long(p, ys, lo, z => @e: {Go.past(gs, i) == D.Rho.of(z) : D.Rho()} -> R.Is(D.Sym.den(kd, gs, Dr.Args.zip(ds, Dr.Sym.nams(1n+p, i))), Ta.zip(ds, z)),
         +y => +b => l => +e2 => zip.con(d, rest, p, y, b, kd, gs, i, Go.past.at(gs, i, Some{y}, D.Rho.of(b), e2), e3 => zip.den(rest, p, b, l, kd, gs, 1n+i, e3)))(e)
 
 # a cell for the value of the words a, then the list z
@@ -122,31 +122,31 @@ def cell.le(z: Cd.Val, +a: Nat) -> W.Le(Nat.add(a, W.own(z)), Sp.List.words(z, a
     case Cd.Val.nil{}:
       W.le.eq(Nat.add(a, 0n), a, W.add.zero(a))
     case Cd.Val.lab{+a0}:
-      W.le.more(2n, Nat.add(a, W.own(Cd.Val.lab{a0})))
+      W.le.more(2n, Nat.add(a, W.own(z)))
     case Cd.Val.rfl{}:
-      W.le.more(2n, Nat.add(a, W.own(Cd.Val.rfl{})))
+      W.le.more(2n, Nat.add(a, W.own(z)))
     case Cd.Val.opq{}:
-      W.le.more(2n, Nat.add(a, W.own(Cd.Val.opq{})))
+      W.le.more(2n, Nat.add(a, W.own(z)))
     case Cd.Val.tup{+a0, +a1, +a2}:
-      W.le.more(2n, Nat.add(a, W.own(Cd.Val.tup{a0, a1, a2})))
+      W.le.more(2n, Nat.add(a, W.own(z)))
     case Cd.Val.fun{+a0, +a1, +a2}:
-      W.le.more(2n, Nat.add(a, W.own(Cd.Val.fun{a0, a1, a2})))
+      W.le.more(2n, Nat.add(a, W.own(z)))
     case Cd.Val.exp{+a0, +a1}:
-      W.le.more(2n, Nat.add(a, W.own(Cd.Val.exp{a0, a1})))
+      W.le.more(2n, Nat.add(a, W.own(z)))
     case Cd.Val.pap{+a0, +a1, +a2}:
-      W.le.more(2n, Nat.add(a, W.own(Cd.Val.pap{a0, a1, a2})))
+      W.le.more(2n, Nat.add(a, W.own(z)))
     case Cd.Val.con{+a0, +a1}:
-      W.le.more(2n, Nat.add(a, W.own(Cd.Val.con{a0, a1})))
+      W.le.more(2n, Nat.add(a, W.own(z)))
 
 # the list of the arguments has the words of the values, and more
 def zip.size(ds: List<&2, Bool>, u: Nat, +ys: Cd.Val, lo: Long(u, ys), -d: Bool, +g: {List.get(&2, Bool, ds, u) == Some{d} : Maybe<&2, Bool>}) -> W.Le(D.Held.size(ys), W.own(Ta.zip(ds, ys))):
   match ds u:
     case Nil{} _:
-      K.none.some(Bool, W.Le(D.Held.size(ys), W.own(Ta.zip(Nil{}, ys))), d, g)
+      K.none.some(Bool, W.Le(D.Held.size(ys), W.own(Ta.zip(ds, ys))), d, g)
     case Con{+e, +rest} 0n:
-      nil.long(ys, lo, z => W.Le(D.Held.size(z), W.own(Ta.zip(Con{e, rest}, z))), {==})
+      nil.long(ys, lo, z => W.Le(D.Held.size(z), W.own(Ta.zip(ds, z))), {==})
     case Con{+e, +rest} 1n+(+p):
-      con.long(p, ys, lo, z => W.Le(D.Held.size(z), W.own(Ta.zip(Con{e, rest}, z))),
+      con.long(p, ys, lo, z => W.Le(D.Held.size(z), W.own(Ta.zip(ds, z))),
         +y => +b => l => +z = Ta.zip(rest, b)
           W.le.trans(1n+Nat.add(W.own(y), D.Held.size(b)), 1n+Sp.List.words(z, W.own(y), W.own(z)), 2n+Sp.List.words(z, W.own(y), W.own(z)),
             W.le.trans(Nat.add(W.own(y), D.Held.size(b)), Nat.add(W.own(y), W.own(z)), Sp.List.words(z, W.own(y), W.own(z)), W.le.add(W.own(y), W.own(y), D.Held.size(b), W.own(z), W.le.refl(W.own(y)), zip.size(rest, p, b, l, d, g)), cell.le(z, W.own(y))),
@@ -191,21 +191,21 @@ def one.own(z: Cd.Val) -> W.Le(W.own(z), W.one(z)):
     case Cd.Val.nil{}:
       {==}
     case Cd.Val.lab{+a0}:
-      own.next(W.own(Cd.Val.lab{a0}))
+      own.next(W.own(z))
     case Cd.Val.rfl{}:
-      own.next(W.own(Cd.Val.rfl{}))
+      own.next(W.own(z))
     case Cd.Val.opq{}:
-      own.next(W.own(Cd.Val.opq{}))
+      own.next(W.own(z))
     case Cd.Val.tup{+a0, +a1, +a2}:
-      own.next(W.own(Cd.Val.tup{a0, a1, a2}))
+      own.next(W.own(z))
     case Cd.Val.fun{+a0, +a1, +a2}:
-      own.next(W.own(Cd.Val.fun{a0, a1, a2}))
+      own.next(W.own(z))
     case Cd.Val.exp{+a0, +a1}:
-      own.next(W.own(Cd.Val.exp{a0, a1}))
+      own.next(W.own(z))
     case Cd.Val.pap{+a0, +a1, +a2}:
-      own.next(W.own(Cd.Val.pap{a0, a1, a2}))
+      own.next(W.own(z))
     case Cd.Val.con{+a0, +a1}:
-      own.next(W.own(Cd.Val.con{a0, a1}))
+      own.next(W.own(z))
 
 def size.one(+ds: List<&2, Bool>, u: Nat, +ys: Cd.Val, +lo: Long(u, ys), -d: Bool, +g: {List.get(&2, Bool, ds, u) == Some{d} : Maybe<&2, Bool>}) -> W.Le(D.Held.size(ys), W.one(Ta.zip(ds, ys))):
   match u:
@@ -232,7 +232,7 @@ def value.den(E: D.Env, +k: List<&2, Word(8n)>, +u: Nat, +ds: List<&2, Bool>, +y
   t: R.True(Ks.Val.are_terms(ys)), +dv: R.Is(D.Val.den(E, vs), ys)) -> R.Is(D.Val.den(E, Fl.Val.fun{Nt.Fn.value(k, u), vs}), Cd.Val.pap{k, d, Ta.zip(ds, ys)}):
   match E:
     case D.Env{+bk, +ts}:
-      +E0 = {D.Env{bk, ts} : D.Env}
+      +E0 = {E : D.Env}
       +f = {Nt.Fn.def{Nt.Side.value{}, k, u} : Nt.Fn}
       +v = {Cd.Val.pap{k, d, Ta.zip(ds, ys)} : Cd.Val}
       %Equal.sym(Maybe<&2, Cd.Val>, D.Val.den(E0, vs), Some{ys}, dv) : R.Is(D.Fun.den(D.Spec.at(E0, f), D.Env.defs(E0), D.Fn.gets(E0, f), vs, _), v)
@@ -255,9 +255,9 @@ def bool.eq(a: Bool, b: Bool, h: R.True(Nt.Bool.is_eq(a, b))) -> {a == b : Bool}
     case False{} False{}:
       {==}
     case True{} False{}:
-      K.ff({True{} == False{} : Bool}, h)
+      K.ff({a == b : Bool}, h)
     case False{} True{}:
-      K.ff({False{} == True{} : Bool}, h)
+      K.ff({a == b : Bool}, h)
 
 def prefix.end(ok: Bool, +e: Bool, +rest: List<&2, Bool>, +xs: List<&2, Dr.Sym>, +d: Bool, +kd: List<&2, Cd.Def>, +r: D.Rho(), eq: {Nt.Bool.is_eq(e, d) == ok : Bool}, h: {Dr.Args.prefix.end(ok) == Some{xs} : Maybe<&2, List<&2, Dr.Sym>>}) -> Prefix(Con{e, rest}, xs, d, Cd.Val.nil{}, kd, r):
   match ok:
@@ -300,12 +300,12 @@ def prefix.if(ok: Bool, +q: List<&2, Word(8n)>, +e: Bool, +rest: List<&2, Bool>,
 def prefix.ok(ds: List<&2, Bool>, p: Dr.Sym, +d: Bool, +kd: List<&2, Cd.Def>, +r: D.Rho(), +xs: List<&2, Dr.Sym>, +P: Cd.Val, h: {Dr.Args.prefix(ds, d, p) == Some{xs} : Maybe<&2, List<&2, Dr.Sym>>}, k: R.Is(D.Sym.den(kd, r, p), P)) -> Prefix(ds, xs, d, P, kd, r):
   match ds p:
     case Con{+e, +rest} Dr.Sym.con{Dr.Sym.imm{Fl.Val.lab{+q}}, Dr.Sym.con{+x, +p2}}:
-      K.con.use(Some{Cd.Val.lab{q}}, D.Sym.den(kd, r, Dr.Sym.con{x, p2}), z => Prefix(Con{e, rest}, xs, d, z, kd, r), P, k,
-        +l => +w => a => b => (%K.some.inj(Cd.Val, Cd.Val.lab{q}, l, a) : Prefix(Con{e, rest}, xs, d, Cd.Val.con{_, w}, kd, r);
-          K.con.use(D.Sym.den(kd, r, x), D.Sym.den(kd, r, p2), z => Prefix(Con{e, rest}, xs, d, Cd.Val.con{Cd.Val.lab{q}, z}, kd, r), w, b,
+      K.con.use(Some{Cd.Val.lab{q}}, D.Sym.den(kd, r, Dr.Sym.con{x, p2}), z => Prefix(ds, xs, d, z, kd, r), P, k,
+        +l => +w => a => b => (%K.some.inj(Cd.Val, Cd.Val.lab{q}, l, a) : Prefix(ds, xs, d, Cd.Val.con{_, w}, kd, r);
+          K.con.use(D.Sym.den(kd, r, x), D.Sym.den(kd, r, p2), z => Prefix(ds, xs, d, Cd.Val.con{Cd.Val.lab{q}, z}, kd, r), w, b,
             +y => +P2 => hx => +hp => prefix.if(Sd.Name.is_eq(q, Cd.Name.quan(e)), q, e, rest, x, p2, xs, d, kd, r, y, P2, hx, {==}, h, zs => g => prefix.ok(rest, p2, d, kd, r, zs, P2, g, hp)))))
     case Con{+e, +rest} Dr.Sym.imm{Fl.Val.nil{}}:
-      %K.some.inj(Cd.Val, Cd.Val.nil{}, P, k) : Prefix(Con{e, rest}, xs, d, _, kd, r)
+      %K.some.inj(Cd.Val, Cd.Val.nil{}, P, k) : Prefix(ds, xs, d, _, kd, r)
       prefix.end(Nt.Bool.is_eq(e, d), e, rest, xs, d, kd, r, {==}, h)
     case Nil{} _:
       K.none.some(List<&2, Dr.Sym>, Prefix(ds, xs, d, P, kd, r), xs, h)

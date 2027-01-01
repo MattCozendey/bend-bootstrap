@@ -119,7 +119,7 @@ def no.trap(-X: Type, tr: Sn.Session.Trace, h: {Nt.End.none{} == Nu.Trace.end(tr
 def said.inv(e: Nt.End, +tr: Sn.Session.Trace, h: {Ss.End.said(e) == Nu.Trace.end(tr) : Nt.End}) -> {e == Nu.Trace.end(tr) : Nt.End}:
   match e:
     case Nt.End.trap{}:
-      no.trap({Nt.End.trap{} == Nu.Trace.end(tr) : Nt.End}, tr, h)
+      no.trap({e == Nu.Trace.end(tr) : Nt.End}, tr, h)
     case Nt.End.halt{_, _}:
       h
     case Nt.End.yield{_}:
@@ -156,8 +156,8 @@ def says.of(+e: Nt.End, +tr: Sn.Session.Trace, h: {Ss.End.said(e) == Nu.Trace.en
   match h:
     case Inl{a}:
       Inl{said.inv(e, tr, a)}
-    case Inr{b}:
-      Inr{b}
+    case Inr{_}:
+      h
 
 # what flow_says_what_a_run_says gives, for a run that ends with F
 def Each(+p: Fs.Prog, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, -F: Nt.End) -> Type:

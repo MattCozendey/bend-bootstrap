@@ -94,7 +94,7 @@ def pick.low(c: Bool, +a: U32, +b: U32, +n: U32, h: {U32.is_lt(a, n) == True{} :
 def max.low(a: U32, b: U32, +n: U32, h: {U32.is_lt(a, n) == True{} : Bool}, g: {U32.is_lt(b, n) == True{} : Bool}) -> {U32.is_lt(U32.max(a, b), n) == True{} : Bool}:
   match a b:
     case U32{+x} U32{+y}:
-      pick.low(U32.is_lt(U32{x}, U32{y}), U32{x}, U32{y}, n, h, g)
+      pick.low(U32.is_lt(a, b), a, b, n, h, g)
 
 def free.low(k: Nat, +n: U32, z: {U32.is_lt(0, n) == True{} : Bool}) -> {U32.is_lt(Lk.Slots.top(Lk.Slots.free(k, Nil{})), n) == True{} : Bool}:
   match k:
@@ -107,7 +107,7 @@ def fns.low(bs: List<&2, Ob.Body>, +h: Nt.Home, +u: Nat, +k: Nat, +n: U32, +e: {
   match bs:
     case Nil{}:
       free.low(k, n, z)
-    case Con{Ob.Body{+t, +m, +ps}, +rest}:
+    case Con{Ob.Body{+t, _, _}, +rest}:
       max.low(t, Lk.Slots.top(Lk.Funcs.slots(Nf.Fns.of(rest, h, 1n+u, Nil{}), Lk.Slots.free(k, Nil{}))), n, Kt.and.l(U32.is_lt(t, n), So.Bodies.low(rest, n), e), fns.low(rest, h, 1n+u, k, n, Kt.and.r(U32.is_lt(t, n), So.Bodies.low(rest, n), e), z))
 
 # Names
@@ -169,6 +169,6 @@ def fns.names(bs: List<&2, Ob.Body>, +u: Nat, +i: U32, +k: Nat, +ms: Lk.Homes<Lk
   match bs:
     case Nil{}:
       free.names(k, i, ms)
-    case Con{+b, +rest}:
+    case Con{_, +rest}:
       Sm.le.two(Nat.add(Lk.Uleb.room(i), Lk.Sized.room(Nat.add(List.length(&2, U32, Nu.Digits.of(u)), 4n))), 15n+u, Lk.Slots.short.size(Lk.Funcs.slots(Nf.Fns.of(rest, Nt.Home.rt{}, 1n+u, Nil{}), Lk.Slots.free(k, Nil{})), U32.inc(i), ms), Names.most(List.length(&2, Ob.Body, rest), 1n+u),
         name.le(u, i), fns.names(rest, 1n+u, U32.inc(i), k, ms))

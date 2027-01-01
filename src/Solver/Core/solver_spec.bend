@@ -146,7 +146,7 @@ def Small.put(b: Maybe<&2, Bool>, +k: List<&2, Word(8n)>, T: Bk.Term, v: Bk.Term
 def Small.defs(ds: List<&2, Bk.Def>, +s: Nm.Trie<Bool>) -> List<&2, Bk.Def>:
   match ds:
     case Nil{}:
-      Nil{}
+      ds
     case Con{Bk.Def{+k, T, v, o}, rest}:
       Small.put(Nm.Trie.get(Bool, k, s), k, T, v, o, Small.defs(rest, s))
 
@@ -290,9 +290,9 @@ def Job.over(+asked: List<&2, List<&2, Word(8n)>>, old: V.Part, step: Nat, i: D.
 # known when the job was made. A run with larger sizes asks for all
 def Job.Ok(+i: D.Instance, +world: List<&2, Bk.Term>, +x: Sh.Shelf, j: V.Job) -> Data:
   match j:
-    case V.Job{+asked, +p, +old, +step, choices, fit}:
+    case V.Job{+asked, +p, +old, +step, _, _}:
       And<
-        {V.Job{asked, p, old, step, choices, fit} == Job.over(asked, old, step, i, x) : V.Job},
+        {j == Job.over(asked, old, step, i, x) : V.Job},
         And<And<Part.Marked(old), {Bool.or(Nat.is_eq(step, 0n), V.Part.is_empty(old)) == True{} : Bool}>, And<{Th.Names.within(Part.ks(old), Part.ks(p)) == True{} : Bool}, KnownsIn(D.Instance.fill(i, world), Part.ks(old), 0n, D.Instance.fill(i, world))>>>
 
 # the instance has no hole, no def names one that is not there or is there twice, no name is there twice, and a U32 is the
@@ -403,7 +403,7 @@ def Goals.Typed(-ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, new: List<&2, Sh.
 def News.defs(new: List<&2, Sh.New>) -> List<&2, Bk.Def>:
   match new:
     case Nil{}:
-      Nil{}
+      new
     case Con{Sh.New{d, _}, rest}:
       Con{d, News.defs(rest)}
 

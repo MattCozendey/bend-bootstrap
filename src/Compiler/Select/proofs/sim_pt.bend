@@ -65,7 +65,7 @@ def tree.value(v: Fl.Val) -> Ss.T(Sh.Is.value(Re.Tree.of(v))):
     case Fl.Val.con{+a, +b}:
       list.value(b, Re.Tree.of(a), Re.Tree.of(b), tree.value(a))
     case Fl.Val.ctor{+k, +vs}:
-      ctor.value(Fl.Val.length(vs), k, Fl.Val.is_data(Fl.Val.ctor{k, vs}), Re.Val.tree(vs, True{}))
+      ctor.value(Fl.Val.length(vs), k, Fl.Val.is_data(v), Re.Val.tree(vs, True{}))
     case Fl.Val.fun{+f, +vs}:
       held.value(Fl.Val.length(vs), Nt.Wd.fun{f}, Nt.Cell.fun{}, f, Re.Val.tree(vs, True{}), {==})
     case Fl.Val.exp{+f, +vs}:
@@ -108,103 +108,103 @@ def leaf.here(h: Ss.Here, +w: Nt.Wd, plain: Ss.T(Gc.Wd.is_plain(w))) -> Ss.Here.
 def flat.holds(v: Fl.Val, +h: Ss.Here, flat: Ss.T(Fl.Val.is_flat(v))) -> Ss.Here.holds(h, Re.Tree.of(v), Sl.Wd.of(v)):
   match v:
     case Fl.Val.nil{}:
-      leaf.here(h, Sl.Wd.of(Fl.Val.nil{}), {==})
+      leaf.here(h, Sl.Wd.of(v), {==})
     case Fl.Val.lab{+k1}:
-      leaf.here(h, Sl.Wd.of(Fl.Val.lab{k1}), {==})
+      leaf.here(h, Sl.Wd.of(v), {==})
     case Fl.Val.rfl{}:
-      leaf.here(h, Sl.Wd.of(Fl.Val.rfl{}), {==})
+      leaf.here(h, Sl.Wd.of(v), {==})
     case Fl.Val.opq{}:
-      leaf.here(h, Sl.Wd.of(Fl.Val.opq{}), {==})
-    case Fl.Val.tup{+q1, +a1, +b1}:
-      K.ff(Ss.Here.holds(h, Re.Tree.of(Fl.Val.tup{q1, a1, b1}), Sl.Wd.of(Fl.Val.tup{q1, a1, b1})), flat)
+      leaf.here(h, Sl.Wd.of(v), {==})
+    case Fl.Val.tup{_, _, _}:
+      K.ff(Ss.Here.holds(h, Re.Tree.of(v), Sl.Wd.of(v)), flat)
     case Fl.Val.ctor{+k1, Fl.Val.nil{}}:
       leaf.here(h, Nt.Wd.ctor{k1}, {==})
-    case Fl.Val.ctor{+k1, Fl.Val.con{+x1, +y1}}:
-      K.ff(Ss.Here.holds(h, Re.Tree.of(Fl.Val.ctor{k1, Fl.Val.con{x1, y1}}), Sl.Wd.of(Fl.Val.ctor{k1, Fl.Val.con{x1, y1}})), flat)
-    case Fl.Val.ctor{+k1, Fl.Val.lab{+k2}}:
-      K.ff(Ss.Here.holds(h, Re.Tree.of(Fl.Val.ctor{k1, Fl.Val.lab{k2}}), Sl.Wd.of(Fl.Val.ctor{k1, Fl.Val.lab{k2}})), flat)
-    case Fl.Val.ctor{+k1, Fl.Val.rfl{}}:
-      K.ff(Ss.Here.holds(h, Re.Tree.of(Fl.Val.ctor{k1, Fl.Val.rfl{}}), Sl.Wd.of(Fl.Val.ctor{k1, Fl.Val.rfl{}})), flat)
-    case Fl.Val.ctor{+k1, Fl.Val.opq{}}:
-      K.ff(Ss.Here.holds(h, Re.Tree.of(Fl.Val.ctor{k1, Fl.Val.opq{}}), Sl.Wd.of(Fl.Val.ctor{k1, Fl.Val.opq{}})), flat)
-    case Fl.Val.ctor{+k1, Fl.Val.tup{+q2, +a2, +b2}}:
-      K.ff(Ss.Here.holds(h, Re.Tree.of(Fl.Val.ctor{k1, Fl.Val.tup{q2, a2, b2}}), Sl.Wd.of(Fl.Val.ctor{k1, Fl.Val.tup{q2, a2, b2}})), flat)
-    case Fl.Val.ctor{+k1, Fl.Val.ctor{+k2, +vs2}}:
-      K.ff(Ss.Here.holds(h, Re.Tree.of(Fl.Val.ctor{k1, Fl.Val.ctor{k2, vs2}}), Sl.Wd.of(Fl.Val.ctor{k1, Fl.Val.ctor{k2, vs2}})), flat)
-    case Fl.Val.ctor{+k1, Fl.Val.nat{+n2}}:
-      K.ff(Ss.Here.holds(h, Re.Tree.of(Fl.Val.ctor{k1, Fl.Val.nat{n2}}), Sl.Wd.of(Fl.Val.ctor{k1, Fl.Val.nat{n2}})), flat)
-    case Fl.Val.ctor{+k1, Fl.Val.u32{+u2}}:
-      K.ff(Ss.Here.holds(h, Re.Tree.of(Fl.Val.ctor{k1, Fl.Val.u32{u2}}), Sl.Wd.of(Fl.Val.ctor{k1, Fl.Val.u32{u2}})), flat)
-    case Fl.Val.ctor{+k1, Fl.Val.word{+n2, +w2}}:
-      K.ff(Ss.Here.holds(h, Re.Tree.of(Fl.Val.ctor{k1, Fl.Val.word{n2, w2}}), Sl.Wd.of(Fl.Val.ctor{k1, Fl.Val.word{n2, w2}})), flat)
-    case Fl.Val.ctor{+k1, Fl.Val.odd{+k2}}:
-      K.ff(Ss.Here.holds(h, Re.Tree.of(Fl.Val.ctor{k1, Fl.Val.odd{k2}}), Sl.Wd.of(Fl.Val.ctor{k1, Fl.Val.odd{k2}})), flat)
-    case Fl.Val.ctor{+k1, Fl.Val.fun{+f2, +vs2}}:
-      K.ff(Ss.Here.holds(h, Re.Tree.of(Fl.Val.ctor{k1, Fl.Val.fun{f2, vs2}}), Sl.Wd.of(Fl.Val.ctor{k1, Fl.Val.fun{f2, vs2}})), flat)
-    case Fl.Val.ctor{+k1, Fl.Val.exp{+f2, +vs2}}:
-      K.ff(Ss.Here.holds(h, Re.Tree.of(Fl.Val.ctor{k1, Fl.Val.exp{f2, vs2}}), Sl.Wd.of(Fl.Val.ctor{k1, Fl.Val.exp{f2, vs2}})), flat)
+    case Fl.Val.ctor{_, Fl.Val.con{_, _}}:
+      K.ff(Ss.Here.holds(h, Re.Tree.of(v), Sl.Wd.of(v)), flat)
+    case Fl.Val.ctor{_, Fl.Val.lab{_}}:
+      K.ff(Ss.Here.holds(h, Re.Tree.of(v), Sl.Wd.of(v)), flat)
+    case Fl.Val.ctor{_, Fl.Val.rfl{}}:
+      K.ff(Ss.Here.holds(h, Re.Tree.of(v), Sl.Wd.of(v)), flat)
+    case Fl.Val.ctor{_, Fl.Val.opq{}}:
+      K.ff(Ss.Here.holds(h, Re.Tree.of(v), Sl.Wd.of(v)), flat)
+    case Fl.Val.ctor{_, Fl.Val.tup{_, _, _}}:
+      K.ff(Ss.Here.holds(h, Re.Tree.of(v), Sl.Wd.of(v)), flat)
+    case Fl.Val.ctor{_, Fl.Val.ctor{_, _}}:
+      K.ff(Ss.Here.holds(h, Re.Tree.of(v), Sl.Wd.of(v)), flat)
+    case Fl.Val.ctor{_, Fl.Val.nat{_}}:
+      K.ff(Ss.Here.holds(h, Re.Tree.of(v), Sl.Wd.of(v)), flat)
+    case Fl.Val.ctor{_, Fl.Val.u32{_}}:
+      K.ff(Ss.Here.holds(h, Re.Tree.of(v), Sl.Wd.of(v)), flat)
+    case Fl.Val.ctor{_, Fl.Val.word{_, _}}:
+      K.ff(Ss.Here.holds(h, Re.Tree.of(v), Sl.Wd.of(v)), flat)
+    case Fl.Val.ctor{_, Fl.Val.odd{_}}:
+      K.ff(Ss.Here.holds(h, Re.Tree.of(v), Sl.Wd.of(v)), flat)
+    case Fl.Val.ctor{_, Fl.Val.fun{_, _}}:
+      K.ff(Ss.Here.holds(h, Re.Tree.of(v), Sl.Wd.of(v)), flat)
+    case Fl.Val.ctor{_, Fl.Val.exp{_, _}}:
+      K.ff(Ss.Here.holds(h, Re.Tree.of(v), Sl.Wd.of(v)), flat)
     case Fl.Val.nat{+n1}:
-      leaf.here(h, Sl.Wd.of(Fl.Val.nat{n1}), {==})
+      leaf.here(h, Sl.Wd.of(v), {==})
     case Fl.Val.u32{U32{+w1}}:
       leaf.here(h, Nt.Wd.u32{w1}, {==})
     case Fl.Val.word{+n1, +w1}:
-      leaf.here(h, Sl.Wd.of(Fl.Val.word{n1, w1}), {==})
+      leaf.here(h, Sl.Wd.of(v), {==})
     case Fl.Val.odd{+k1}:
-      leaf.here(h, Sl.Wd.of(Fl.Val.odd{k1}), {==})
+      leaf.here(h, Sl.Wd.of(v), {==})
     case Fl.Val.fun{+f1, Fl.Val.nil{}}:
       leaf.here(h, Nt.Wd.fun{f1}, {==})
-    case Fl.Val.fun{+f1, Fl.Val.con{+x1, +y1}}:
-      K.ff(Ss.Here.holds(h, Re.Tree.of(Fl.Val.fun{f1, Fl.Val.con{x1, y1}}), Sl.Wd.of(Fl.Val.fun{f1, Fl.Val.con{x1, y1}})), flat)
-    case Fl.Val.fun{+f1, Fl.Val.lab{+k2}}:
-      K.ff(Ss.Here.holds(h, Re.Tree.of(Fl.Val.fun{f1, Fl.Val.lab{k2}}), Sl.Wd.of(Fl.Val.fun{f1, Fl.Val.lab{k2}})), flat)
-    case Fl.Val.fun{+f1, Fl.Val.rfl{}}:
-      K.ff(Ss.Here.holds(h, Re.Tree.of(Fl.Val.fun{f1, Fl.Val.rfl{}}), Sl.Wd.of(Fl.Val.fun{f1, Fl.Val.rfl{}})), flat)
-    case Fl.Val.fun{+f1, Fl.Val.opq{}}:
-      K.ff(Ss.Here.holds(h, Re.Tree.of(Fl.Val.fun{f1, Fl.Val.opq{}}), Sl.Wd.of(Fl.Val.fun{f1, Fl.Val.opq{}})), flat)
-    case Fl.Val.fun{+f1, Fl.Val.tup{+q2, +a2, +b2}}:
-      K.ff(Ss.Here.holds(h, Re.Tree.of(Fl.Val.fun{f1, Fl.Val.tup{q2, a2, b2}}), Sl.Wd.of(Fl.Val.fun{f1, Fl.Val.tup{q2, a2, b2}})), flat)
-    case Fl.Val.fun{+f1, Fl.Val.ctor{+k2, +vs2}}:
-      K.ff(Ss.Here.holds(h, Re.Tree.of(Fl.Val.fun{f1, Fl.Val.ctor{k2, vs2}}), Sl.Wd.of(Fl.Val.fun{f1, Fl.Val.ctor{k2, vs2}})), flat)
-    case Fl.Val.fun{+f1, Fl.Val.nat{+n2}}:
-      K.ff(Ss.Here.holds(h, Re.Tree.of(Fl.Val.fun{f1, Fl.Val.nat{n2}}), Sl.Wd.of(Fl.Val.fun{f1, Fl.Val.nat{n2}})), flat)
-    case Fl.Val.fun{+f1, Fl.Val.u32{+u2}}:
-      K.ff(Ss.Here.holds(h, Re.Tree.of(Fl.Val.fun{f1, Fl.Val.u32{u2}}), Sl.Wd.of(Fl.Val.fun{f1, Fl.Val.u32{u2}})), flat)
-    case Fl.Val.fun{+f1, Fl.Val.word{+n2, +w2}}:
-      K.ff(Ss.Here.holds(h, Re.Tree.of(Fl.Val.fun{f1, Fl.Val.word{n2, w2}}), Sl.Wd.of(Fl.Val.fun{f1, Fl.Val.word{n2, w2}})), flat)
-    case Fl.Val.fun{+f1, Fl.Val.odd{+k2}}:
-      K.ff(Ss.Here.holds(h, Re.Tree.of(Fl.Val.fun{f1, Fl.Val.odd{k2}}), Sl.Wd.of(Fl.Val.fun{f1, Fl.Val.odd{k2}})), flat)
-    case Fl.Val.fun{+f1, Fl.Val.fun{+f2, +vs2}}:
-      K.ff(Ss.Here.holds(h, Re.Tree.of(Fl.Val.fun{f1, Fl.Val.fun{f2, vs2}}), Sl.Wd.of(Fl.Val.fun{f1, Fl.Val.fun{f2, vs2}})), flat)
-    case Fl.Val.fun{+f1, Fl.Val.exp{+f2, +vs2}}:
-      K.ff(Ss.Here.holds(h, Re.Tree.of(Fl.Val.fun{f1, Fl.Val.exp{f2, vs2}}), Sl.Wd.of(Fl.Val.fun{f1, Fl.Val.exp{f2, vs2}})), flat)
+    case Fl.Val.fun{_, Fl.Val.con{_, _}}:
+      K.ff(Ss.Here.holds(h, Re.Tree.of(v), Sl.Wd.of(v)), flat)
+    case Fl.Val.fun{_, Fl.Val.lab{_}}:
+      K.ff(Ss.Here.holds(h, Re.Tree.of(v), Sl.Wd.of(v)), flat)
+    case Fl.Val.fun{_, Fl.Val.rfl{}}:
+      K.ff(Ss.Here.holds(h, Re.Tree.of(v), Sl.Wd.of(v)), flat)
+    case Fl.Val.fun{_, Fl.Val.opq{}}:
+      K.ff(Ss.Here.holds(h, Re.Tree.of(v), Sl.Wd.of(v)), flat)
+    case Fl.Val.fun{_, Fl.Val.tup{_, _, _}}:
+      K.ff(Ss.Here.holds(h, Re.Tree.of(v), Sl.Wd.of(v)), flat)
+    case Fl.Val.fun{_, Fl.Val.ctor{_, _}}:
+      K.ff(Ss.Here.holds(h, Re.Tree.of(v), Sl.Wd.of(v)), flat)
+    case Fl.Val.fun{_, Fl.Val.nat{_}}:
+      K.ff(Ss.Here.holds(h, Re.Tree.of(v), Sl.Wd.of(v)), flat)
+    case Fl.Val.fun{_, Fl.Val.u32{_}}:
+      K.ff(Ss.Here.holds(h, Re.Tree.of(v), Sl.Wd.of(v)), flat)
+    case Fl.Val.fun{_, Fl.Val.word{_, _}}:
+      K.ff(Ss.Here.holds(h, Re.Tree.of(v), Sl.Wd.of(v)), flat)
+    case Fl.Val.fun{_, Fl.Val.odd{_}}:
+      K.ff(Ss.Here.holds(h, Re.Tree.of(v), Sl.Wd.of(v)), flat)
+    case Fl.Val.fun{_, Fl.Val.fun{_, _}}:
+      K.ff(Ss.Here.holds(h, Re.Tree.of(v), Sl.Wd.of(v)), flat)
+    case Fl.Val.fun{_, Fl.Val.exp{_, _}}:
+      K.ff(Ss.Here.holds(h, Re.Tree.of(v), Sl.Wd.of(v)), flat)
     case Fl.Val.exp{+f1, Fl.Val.nil{}}:
       leaf.here(h, Nt.Wd.exp{f1}, {==})
-    case Fl.Val.exp{+f1, Fl.Val.con{+x1, +y1}}:
-      K.ff(Ss.Here.holds(h, Re.Tree.of(Fl.Val.exp{f1, Fl.Val.con{x1, y1}}), Sl.Wd.of(Fl.Val.exp{f1, Fl.Val.con{x1, y1}})), flat)
-    case Fl.Val.exp{+f1, Fl.Val.lab{+k2}}:
-      K.ff(Ss.Here.holds(h, Re.Tree.of(Fl.Val.exp{f1, Fl.Val.lab{k2}}), Sl.Wd.of(Fl.Val.exp{f1, Fl.Val.lab{k2}})), flat)
-    case Fl.Val.exp{+f1, Fl.Val.rfl{}}:
-      K.ff(Ss.Here.holds(h, Re.Tree.of(Fl.Val.exp{f1, Fl.Val.rfl{}}), Sl.Wd.of(Fl.Val.exp{f1, Fl.Val.rfl{}})), flat)
-    case Fl.Val.exp{+f1, Fl.Val.opq{}}:
-      K.ff(Ss.Here.holds(h, Re.Tree.of(Fl.Val.exp{f1, Fl.Val.opq{}}), Sl.Wd.of(Fl.Val.exp{f1, Fl.Val.opq{}})), flat)
-    case Fl.Val.exp{+f1, Fl.Val.tup{+q2, +a2, +b2}}:
-      K.ff(Ss.Here.holds(h, Re.Tree.of(Fl.Val.exp{f1, Fl.Val.tup{q2, a2, b2}}), Sl.Wd.of(Fl.Val.exp{f1, Fl.Val.tup{q2, a2, b2}})), flat)
-    case Fl.Val.exp{+f1, Fl.Val.ctor{+k2, +vs2}}:
-      K.ff(Ss.Here.holds(h, Re.Tree.of(Fl.Val.exp{f1, Fl.Val.ctor{k2, vs2}}), Sl.Wd.of(Fl.Val.exp{f1, Fl.Val.ctor{k2, vs2}})), flat)
-    case Fl.Val.exp{+f1, Fl.Val.nat{+n2}}:
-      K.ff(Ss.Here.holds(h, Re.Tree.of(Fl.Val.exp{f1, Fl.Val.nat{n2}}), Sl.Wd.of(Fl.Val.exp{f1, Fl.Val.nat{n2}})), flat)
-    case Fl.Val.exp{+f1, Fl.Val.u32{+u2}}:
-      K.ff(Ss.Here.holds(h, Re.Tree.of(Fl.Val.exp{f1, Fl.Val.u32{u2}}), Sl.Wd.of(Fl.Val.exp{f1, Fl.Val.u32{u2}})), flat)
-    case Fl.Val.exp{+f1, Fl.Val.word{+n2, +w2}}:
-      K.ff(Ss.Here.holds(h, Re.Tree.of(Fl.Val.exp{f1, Fl.Val.word{n2, w2}}), Sl.Wd.of(Fl.Val.exp{f1, Fl.Val.word{n2, w2}})), flat)
-    case Fl.Val.exp{+f1, Fl.Val.odd{+k2}}:
-      K.ff(Ss.Here.holds(h, Re.Tree.of(Fl.Val.exp{f1, Fl.Val.odd{k2}}), Sl.Wd.of(Fl.Val.exp{f1, Fl.Val.odd{k2}})), flat)
-    case Fl.Val.exp{+f1, Fl.Val.fun{+f2, +vs2}}:
-      K.ff(Ss.Here.holds(h, Re.Tree.of(Fl.Val.exp{f1, Fl.Val.fun{f2, vs2}}), Sl.Wd.of(Fl.Val.exp{f1, Fl.Val.fun{f2, vs2}})), flat)
-    case Fl.Val.exp{+f1, Fl.Val.exp{+f2, +vs2}}:
-      K.ff(Ss.Here.holds(h, Re.Tree.of(Fl.Val.exp{f1, Fl.Val.exp{f2, vs2}}), Sl.Wd.of(Fl.Val.exp{f1, Fl.Val.exp{f2, vs2}})), flat)
-    case Fl.Val.con{+x1, +y1}:
-      K.ff(Ss.Here.holds(h, Re.Tree.of(Fl.Val.con{x1, y1}), Sl.Wd.of(Fl.Val.con{x1, y1})), flat)
+    case Fl.Val.exp{_, Fl.Val.con{_, _}}:
+      K.ff(Ss.Here.holds(h, Re.Tree.of(v), Sl.Wd.of(v)), flat)
+    case Fl.Val.exp{_, Fl.Val.lab{_}}:
+      K.ff(Ss.Here.holds(h, Re.Tree.of(v), Sl.Wd.of(v)), flat)
+    case Fl.Val.exp{_, Fl.Val.rfl{}}:
+      K.ff(Ss.Here.holds(h, Re.Tree.of(v), Sl.Wd.of(v)), flat)
+    case Fl.Val.exp{_, Fl.Val.opq{}}:
+      K.ff(Ss.Here.holds(h, Re.Tree.of(v), Sl.Wd.of(v)), flat)
+    case Fl.Val.exp{_, Fl.Val.tup{_, _, _}}:
+      K.ff(Ss.Here.holds(h, Re.Tree.of(v), Sl.Wd.of(v)), flat)
+    case Fl.Val.exp{_, Fl.Val.ctor{_, _}}:
+      K.ff(Ss.Here.holds(h, Re.Tree.of(v), Sl.Wd.of(v)), flat)
+    case Fl.Val.exp{_, Fl.Val.nat{_}}:
+      K.ff(Ss.Here.holds(h, Re.Tree.of(v), Sl.Wd.of(v)), flat)
+    case Fl.Val.exp{_, Fl.Val.u32{_}}:
+      K.ff(Ss.Here.holds(h, Re.Tree.of(v), Sl.Wd.of(v)), flat)
+    case Fl.Val.exp{_, Fl.Val.word{_, _}}:
+      K.ff(Ss.Here.holds(h, Re.Tree.of(v), Sl.Wd.of(v)), flat)
+    case Fl.Val.exp{_, Fl.Val.odd{_}}:
+      K.ff(Ss.Here.holds(h, Re.Tree.of(v), Sl.Wd.of(v)), flat)
+    case Fl.Val.exp{_, Fl.Val.fun{_, _}}:
+      K.ff(Ss.Here.holds(h, Re.Tree.of(v), Sl.Wd.of(v)), flat)
+    case Fl.Val.exp{_, Fl.Val.exp{_, _}}:
+      K.ff(Ss.Here.holds(h, Re.Tree.of(v), Sl.Wd.of(v)), flat)
+    case Fl.Val.con{_, _}:
+      K.ff(Ss.Here.holds(h, Re.Tree.of(v), Sl.Wd.of(v)), flat)
 
 def flat.good(v: Fl.Val, flat: Ss.T(Fl.Val.is_flat(v))) -> Ss.T(Re.Val.is_good(v, Re.Place.value{})):
   match v:
@@ -216,34 +216,34 @@ def flat.good(v: Fl.Val, flat: Ss.T(Fl.Val.is_flat(v))) -> Ss.T(Re.Val.is_good(v
       {==}
     case Fl.Val.opq{}:
       {==}
-    case Fl.Val.tup{+q1, +a1, +b1}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.tup{q1, a1, b1}, Re.Place.value{})), flat)
+    case Fl.Val.tup{_, _, _}:
+      K.ff(Ss.T(Re.Val.is_good(v, Re.Place.value{})), flat)
     case Fl.Val.ctor{_, Fl.Val.nil{}}:
       {==}
-    case Fl.Val.ctor{+k1, Fl.Val.con{+x1, +y1}}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.ctor{k1, Fl.Val.con{x1, y1}}, Re.Place.value{})), flat)
-    case Fl.Val.ctor{+k1, Fl.Val.lab{+k2}}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.ctor{k1, Fl.Val.lab{k2}}, Re.Place.value{})), flat)
-    case Fl.Val.ctor{+k1, Fl.Val.rfl{}}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.ctor{k1, Fl.Val.rfl{}}, Re.Place.value{})), flat)
-    case Fl.Val.ctor{+k1, Fl.Val.opq{}}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.ctor{k1, Fl.Val.opq{}}, Re.Place.value{})), flat)
-    case Fl.Val.ctor{+k1, Fl.Val.tup{+q2, +a2, +b2}}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.ctor{k1, Fl.Val.tup{q2, a2, b2}}, Re.Place.value{})), flat)
-    case Fl.Val.ctor{+k1, Fl.Val.ctor{+k2, +vs2}}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.ctor{k1, Fl.Val.ctor{k2, vs2}}, Re.Place.value{})), flat)
-    case Fl.Val.ctor{+k1, Fl.Val.nat{+n2}}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.ctor{k1, Fl.Val.nat{n2}}, Re.Place.value{})), flat)
-    case Fl.Val.ctor{+k1, Fl.Val.u32{+u2}}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.ctor{k1, Fl.Val.u32{u2}}, Re.Place.value{})), flat)
-    case Fl.Val.ctor{+k1, Fl.Val.word{+n2, +w2}}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.ctor{k1, Fl.Val.word{n2, w2}}, Re.Place.value{})), flat)
-    case Fl.Val.ctor{+k1, Fl.Val.odd{+k2}}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.ctor{k1, Fl.Val.odd{k2}}, Re.Place.value{})), flat)
-    case Fl.Val.ctor{+k1, Fl.Val.fun{+f2, +vs2}}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.ctor{k1, Fl.Val.fun{f2, vs2}}, Re.Place.value{})), flat)
-    case Fl.Val.ctor{+k1, Fl.Val.exp{+f2, +vs2}}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.ctor{k1, Fl.Val.exp{f2, vs2}}, Re.Place.value{})), flat)
+    case Fl.Val.ctor{_, Fl.Val.con{_, _}}:
+      K.ff(Ss.T(Re.Val.is_good(v, Re.Place.value{})), flat)
+    case Fl.Val.ctor{_, Fl.Val.lab{_}}:
+      K.ff(Ss.T(Re.Val.is_good(v, Re.Place.value{})), flat)
+    case Fl.Val.ctor{_, Fl.Val.rfl{}}:
+      K.ff(Ss.T(Re.Val.is_good(v, Re.Place.value{})), flat)
+    case Fl.Val.ctor{_, Fl.Val.opq{}}:
+      K.ff(Ss.T(Re.Val.is_good(v, Re.Place.value{})), flat)
+    case Fl.Val.ctor{_, Fl.Val.tup{_, _, _}}:
+      K.ff(Ss.T(Re.Val.is_good(v, Re.Place.value{})), flat)
+    case Fl.Val.ctor{_, Fl.Val.ctor{_, _}}:
+      K.ff(Ss.T(Re.Val.is_good(v, Re.Place.value{})), flat)
+    case Fl.Val.ctor{_, Fl.Val.nat{_}}:
+      K.ff(Ss.T(Re.Val.is_good(v, Re.Place.value{})), flat)
+    case Fl.Val.ctor{_, Fl.Val.u32{_}}:
+      K.ff(Ss.T(Re.Val.is_good(v, Re.Place.value{})), flat)
+    case Fl.Val.ctor{_, Fl.Val.word{_, _}}:
+      K.ff(Ss.T(Re.Val.is_good(v, Re.Place.value{})), flat)
+    case Fl.Val.ctor{_, Fl.Val.odd{_}}:
+      K.ff(Ss.T(Re.Val.is_good(v, Re.Place.value{})), flat)
+    case Fl.Val.ctor{_, Fl.Val.fun{_, _}}:
+      K.ff(Ss.T(Re.Val.is_good(v, Re.Place.value{})), flat)
+    case Fl.Val.ctor{_, Fl.Val.exp{_, _}}:
+      K.ff(Ss.T(Re.Val.is_good(v, Re.Place.value{})), flat)
     case Fl.Val.nat{_}:
       flat
     case Fl.Val.u32{_}:
@@ -254,58 +254,58 @@ def flat.good(v: Fl.Val, flat: Ss.T(Fl.Val.is_flat(v))) -> Ss.T(Re.Val.is_good(v
       {==}
     case Fl.Val.fun{_, Fl.Val.nil{}}:
       {==}
-    case Fl.Val.fun{+f1, Fl.Val.con{+x1, +y1}}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.fun{f1, Fl.Val.con{x1, y1}}, Re.Place.value{})), flat)
-    case Fl.Val.fun{+f1, Fl.Val.lab{+k2}}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.fun{f1, Fl.Val.lab{k2}}, Re.Place.value{})), flat)
-    case Fl.Val.fun{+f1, Fl.Val.rfl{}}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.fun{f1, Fl.Val.rfl{}}, Re.Place.value{})), flat)
-    case Fl.Val.fun{+f1, Fl.Val.opq{}}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.fun{f1, Fl.Val.opq{}}, Re.Place.value{})), flat)
-    case Fl.Val.fun{+f1, Fl.Val.tup{+q2, +a2, +b2}}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.fun{f1, Fl.Val.tup{q2, a2, b2}}, Re.Place.value{})), flat)
-    case Fl.Val.fun{+f1, Fl.Val.ctor{+k2, +vs2}}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.fun{f1, Fl.Val.ctor{k2, vs2}}, Re.Place.value{})), flat)
-    case Fl.Val.fun{+f1, Fl.Val.nat{+n2}}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.fun{f1, Fl.Val.nat{n2}}, Re.Place.value{})), flat)
-    case Fl.Val.fun{+f1, Fl.Val.u32{+u2}}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.fun{f1, Fl.Val.u32{u2}}, Re.Place.value{})), flat)
-    case Fl.Val.fun{+f1, Fl.Val.word{+n2, +w2}}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.fun{f1, Fl.Val.word{n2, w2}}, Re.Place.value{})), flat)
-    case Fl.Val.fun{+f1, Fl.Val.odd{+k2}}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.fun{f1, Fl.Val.odd{k2}}, Re.Place.value{})), flat)
-    case Fl.Val.fun{+f1, Fl.Val.fun{+f2, +vs2}}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.fun{f1, Fl.Val.fun{f2, vs2}}, Re.Place.value{})), flat)
-    case Fl.Val.fun{+f1, Fl.Val.exp{+f2, +vs2}}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.fun{f1, Fl.Val.exp{f2, vs2}}, Re.Place.value{})), flat)
+    case Fl.Val.fun{_, Fl.Val.con{_, _}}:
+      K.ff(Ss.T(Re.Val.is_good(v, Re.Place.value{})), flat)
+    case Fl.Val.fun{_, Fl.Val.lab{_}}:
+      K.ff(Ss.T(Re.Val.is_good(v, Re.Place.value{})), flat)
+    case Fl.Val.fun{_, Fl.Val.rfl{}}:
+      K.ff(Ss.T(Re.Val.is_good(v, Re.Place.value{})), flat)
+    case Fl.Val.fun{_, Fl.Val.opq{}}:
+      K.ff(Ss.T(Re.Val.is_good(v, Re.Place.value{})), flat)
+    case Fl.Val.fun{_, Fl.Val.tup{_, _, _}}:
+      K.ff(Ss.T(Re.Val.is_good(v, Re.Place.value{})), flat)
+    case Fl.Val.fun{_, Fl.Val.ctor{_, _}}:
+      K.ff(Ss.T(Re.Val.is_good(v, Re.Place.value{})), flat)
+    case Fl.Val.fun{_, Fl.Val.nat{_}}:
+      K.ff(Ss.T(Re.Val.is_good(v, Re.Place.value{})), flat)
+    case Fl.Val.fun{_, Fl.Val.u32{_}}:
+      K.ff(Ss.T(Re.Val.is_good(v, Re.Place.value{})), flat)
+    case Fl.Val.fun{_, Fl.Val.word{_, _}}:
+      K.ff(Ss.T(Re.Val.is_good(v, Re.Place.value{})), flat)
+    case Fl.Val.fun{_, Fl.Val.odd{_}}:
+      K.ff(Ss.T(Re.Val.is_good(v, Re.Place.value{})), flat)
+    case Fl.Val.fun{_, Fl.Val.fun{_, _}}:
+      K.ff(Ss.T(Re.Val.is_good(v, Re.Place.value{})), flat)
+    case Fl.Val.fun{_, Fl.Val.exp{_, _}}:
+      K.ff(Ss.T(Re.Val.is_good(v, Re.Place.value{})), flat)
     case Fl.Val.exp{_, Fl.Val.nil{}}:
       {==}
-    case Fl.Val.exp{+f1, Fl.Val.con{+x1, +y1}}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.exp{f1, Fl.Val.con{x1, y1}}, Re.Place.value{})), flat)
-    case Fl.Val.exp{+f1, Fl.Val.lab{+k2}}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.exp{f1, Fl.Val.lab{k2}}, Re.Place.value{})), flat)
-    case Fl.Val.exp{+f1, Fl.Val.rfl{}}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.exp{f1, Fl.Val.rfl{}}, Re.Place.value{})), flat)
-    case Fl.Val.exp{+f1, Fl.Val.opq{}}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.exp{f1, Fl.Val.opq{}}, Re.Place.value{})), flat)
-    case Fl.Val.exp{+f1, Fl.Val.tup{+q2, +a2, +b2}}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.exp{f1, Fl.Val.tup{q2, a2, b2}}, Re.Place.value{})), flat)
-    case Fl.Val.exp{+f1, Fl.Val.ctor{+k2, +vs2}}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.exp{f1, Fl.Val.ctor{k2, vs2}}, Re.Place.value{})), flat)
-    case Fl.Val.exp{+f1, Fl.Val.nat{+n2}}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.exp{f1, Fl.Val.nat{n2}}, Re.Place.value{})), flat)
-    case Fl.Val.exp{+f1, Fl.Val.u32{+u2}}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.exp{f1, Fl.Val.u32{u2}}, Re.Place.value{})), flat)
-    case Fl.Val.exp{+f1, Fl.Val.word{+n2, +w2}}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.exp{f1, Fl.Val.word{n2, w2}}, Re.Place.value{})), flat)
-    case Fl.Val.exp{+f1, Fl.Val.odd{+k2}}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.exp{f1, Fl.Val.odd{k2}}, Re.Place.value{})), flat)
-    case Fl.Val.exp{+f1, Fl.Val.fun{+f2, +vs2}}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.exp{f1, Fl.Val.fun{f2, vs2}}, Re.Place.value{})), flat)
-    case Fl.Val.exp{+f1, Fl.Val.exp{+f2, +vs2}}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.exp{f1, Fl.Val.exp{f2, vs2}}, Re.Place.value{})), flat)
-    case Fl.Val.con{+x1, +y1}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.con{x1, y1}, Re.Place.value{})), flat)
+    case Fl.Val.exp{_, Fl.Val.con{_, _}}:
+      K.ff(Ss.T(Re.Val.is_good(v, Re.Place.value{})), flat)
+    case Fl.Val.exp{_, Fl.Val.lab{_}}:
+      K.ff(Ss.T(Re.Val.is_good(v, Re.Place.value{})), flat)
+    case Fl.Val.exp{_, Fl.Val.rfl{}}:
+      K.ff(Ss.T(Re.Val.is_good(v, Re.Place.value{})), flat)
+    case Fl.Val.exp{_, Fl.Val.opq{}}:
+      K.ff(Ss.T(Re.Val.is_good(v, Re.Place.value{})), flat)
+    case Fl.Val.exp{_, Fl.Val.tup{_, _, _}}:
+      K.ff(Ss.T(Re.Val.is_good(v, Re.Place.value{})), flat)
+    case Fl.Val.exp{_, Fl.Val.ctor{_, _}}:
+      K.ff(Ss.T(Re.Val.is_good(v, Re.Place.value{})), flat)
+    case Fl.Val.exp{_, Fl.Val.nat{_}}:
+      K.ff(Ss.T(Re.Val.is_good(v, Re.Place.value{})), flat)
+    case Fl.Val.exp{_, Fl.Val.u32{_}}:
+      K.ff(Ss.T(Re.Val.is_good(v, Re.Place.value{})), flat)
+    case Fl.Val.exp{_, Fl.Val.word{_, _}}:
+      K.ff(Ss.T(Re.Val.is_good(v, Re.Place.value{})), flat)
+    case Fl.Val.exp{_, Fl.Val.odd{_}}:
+      K.ff(Ss.T(Re.Val.is_good(v, Re.Place.value{})), flat)
+    case Fl.Val.exp{_, Fl.Val.fun{_, _}}:
+      K.ff(Ss.T(Re.Val.is_good(v, Re.Place.value{})), flat)
+    case Fl.Val.exp{_, Fl.Val.exp{_, _}}:
+      K.ff(Ss.T(Re.Val.is_good(v, Re.Place.value{})), flat)
+    case Fl.Val.con{_, _}:
+      K.ff(Ss.T(Re.Val.is_good(v, Re.Place.value{})), flat)
 
 # Points
 # ------
@@ -382,28 +382,28 @@ def good.snoc(e: Fl.Val, +v: Fl.Val, +h: Ss.T(Re.Val.is_good(e, Re.Place.held{})
     case Fl.Val.con{+a, +b}:
       K.and.i(Re.Val.is_good(a, Re.Place.value{}), Re.Val.is_good(Fl.Val.snoc(b, v), Re.Place.held{}), K.and.l(Re.Val.is_good(a, Re.Place.value{}), Re.Val.is_good(b, Re.Place.held{}), h),
         good.snoc(b, v, K.and.r(Re.Val.is_good(a, Re.Place.value{}), Re.Val.is_good(b, Re.Place.held{}), h), g))
-    case Fl.Val.lab{+k1}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.snoc(Fl.Val.lab{k1}, v), Re.Place.held{})), h)
+    case Fl.Val.lab{_}:
+      K.ff(Ss.T(Re.Val.is_good(Fl.Val.snoc(e, v), Re.Place.held{})), h)
     case Fl.Val.rfl{}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.snoc(Fl.Val.rfl{}, v), Re.Place.held{})), h)
+      K.ff(Ss.T(Re.Val.is_good(Fl.Val.snoc(e, v), Re.Place.held{})), h)
     case Fl.Val.opq{}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.snoc(Fl.Val.opq{}, v), Re.Place.held{})), h)
-    case Fl.Val.tup{+q1, +a1, +b1}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.snoc(Fl.Val.tup{q1, a1, b1}, v), Re.Place.held{})), h)
-    case Fl.Val.ctor{+k1, +vs1}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.snoc(Fl.Val.ctor{k1, vs1}, v), Re.Place.held{})), h)
-    case Fl.Val.nat{+n1}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.snoc(Fl.Val.nat{n1}, v), Re.Place.held{})), h)
-    case Fl.Val.u32{+u1}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.snoc(Fl.Val.u32{u1}, v), Re.Place.held{})), h)
-    case Fl.Val.word{+n1, +w1}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.snoc(Fl.Val.word{n1, w1}, v), Re.Place.held{})), h)
-    case Fl.Val.odd{+k1}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.snoc(Fl.Val.odd{k1}, v), Re.Place.held{})), h)
-    case Fl.Val.fun{+f1, +vs1}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.snoc(Fl.Val.fun{f1, vs1}, v), Re.Place.held{})), h)
-    case Fl.Val.exp{+f1, +vs1}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.snoc(Fl.Val.exp{f1, vs1}, v), Re.Place.held{})), h)
+      K.ff(Ss.T(Re.Val.is_good(Fl.Val.snoc(e, v), Re.Place.held{})), h)
+    case Fl.Val.tup{_, _, _}:
+      K.ff(Ss.T(Re.Val.is_good(Fl.Val.snoc(e, v), Re.Place.held{})), h)
+    case Fl.Val.ctor{_, _}:
+      K.ff(Ss.T(Re.Val.is_good(Fl.Val.snoc(e, v), Re.Place.held{})), h)
+    case Fl.Val.nat{_}:
+      K.ff(Ss.T(Re.Val.is_good(Fl.Val.snoc(e, v), Re.Place.held{})), h)
+    case Fl.Val.u32{_}:
+      K.ff(Ss.T(Re.Val.is_good(Fl.Val.snoc(e, v), Re.Place.held{})), h)
+    case Fl.Val.word{_, _}:
+      K.ff(Ss.T(Re.Val.is_good(Fl.Val.snoc(e, v), Re.Place.held{})), h)
+    case Fl.Val.odd{_}:
+      K.ff(Ss.T(Re.Val.is_good(Fl.Val.snoc(e, v), Re.Place.held{})), h)
+    case Fl.Val.fun{_, _}:
+      K.ff(Ss.T(Re.Val.is_good(Fl.Val.snoc(e, v), Re.Place.held{})), h)
+    case Fl.Val.exp{_, _}:
+      K.ff(Ss.T(Re.Val.is_good(Fl.Val.snoc(e, v), Re.Place.held{})), h)
 
 def good.at(e: Fl.Val, i: Nat, +v: Fl.Val, +h: Ss.T(Re.Val.is_good(e, Re.Place.held{})), at: {Fl.Val.at(e, i) == Some{v} : Maybe<&2, Fl.Val>}) -> Ss.T(Re.Val.is_good(v, Re.Place.value{})):
   match e i:
@@ -439,23 +439,23 @@ def good.at(e: Fl.Val, i: Nat, +v: Fl.Val, +h: Ss.T(Re.Val.is_good(e, Re.Place.h
 
 def at.local(+x: Ss.Fix, +a: Nat, +b: Nat, p: Pt, at: At(x, p, Nat.add(a, b)), +w: Nt.Wd, +i: Ss.Here, live: Ss.Here.live(x, i), +after: Ss.Here.after(a, Pt.h(p), i)) -> At(x, Pt.local(p, w, i), b):
   match p at:
-    case Pt{+env, +k, +n, +ls, +h, +e, +fs} Tuple{_, Tuple{room, Tuple{len, Tuple{rel, Tuple{top, Tuple{ge, gf}}}}}}:
+    case Pt{+env, +k, _, +ls, +h, +e, +fs} Tuple{_, Tuple{room, Tuple{len, Tuple{rel, Tuple{top, Tuple{ge, gf}}}}}}:
       (live, (Sh.room.after(a, h, i, after, b, room), ((%len : {List.length(&2, Nt.Wd, Nt.Wds.snoc(ls, w)) == 1n+_ : Nat}; Se.length.snoc(ls, w)),
         (Se.rel.next(e, env, 0n, ls, h, i, a, after, w, rel), (Se.exp.next(k, Re.Frames.tree(fs), ls, h, i, a, after, w, top), (ge, gf))))))
 
 def at.value(+x: Ss.Fix, +a: Nat, p: Pt, at: At(x, p, a), +z: Nt.Exp, +v: Fl.Val, holds: Se.Exp.holds(z, Re.Tree.of(v), Pt.ls(p), Pt.h(p)), good: Ss.T(Re.Val.is_good(v, Re.Place.value{}))) -> At(x, Pt.value(p, z, v), a):
   match p at:
-    case Pt{+env, +k, +n, +ls, +h, +e, +fs} Tuple{live, Tuple{room, Tuple{len, Tuple{rel, Tuple{top, Tuple{ge, gf}}}}}}:
+    case Pt{+env, _, _, +ls, +h, +e, _} Tuple{live, Tuple{room, Tuple{len, Tuple{rel, Tuple{top, Tuple{ge, gf}}}}}}:
       (live, (room, (len, (Se.rel.more(e, env, z, v, 0n, ls, h, rel, holds), (top, (good.snoc(e, v, ge, good), gf))))))
 
 def at.frame(+x: Ss.Fix, +a: Nat, p: Pt, at: At(x, p, a), +z: Nt.Exp, +f: Nt.Fn, +vs: Fl.Val, holds: Se.Exp.holds(z, Re.Frames.tree(Con{Fl.Frame{f, vs}, Pt.fs(p)}), Pt.ls(p), Pt.h(p)),
   good: Ss.T(Re.Val.is_good(vs, Re.Place.held{}))) -> At(x, Pt.frame(p, z, Fl.Frame{f, vs}), a):
   match p at:
-    case Pt{+env, +k, +n, +ls, +h, +e, +fs} Tuple{live, Tuple{room, Tuple{len, Tuple{rel, Tuple{_, Tuple{ge, gf}}}}}}:
+    case Pt{_, _, _, _, _, _, +fs} Tuple{live, Tuple{room, Tuple{len, Tuple{rel, Tuple{_, Tuple{ge, gf}}}}}}:
       (live, (room, (len, (rel, (holds, (ge, K.and.i(Re.Val.is_good(vs, Re.Place.held{}), Re.Frames.are_good(fs), good, gf)))))))
 
 # the word in the newest local
 def at.last(+x: Ss.Fix, +a: Nat, p: Pt, at: At(x, p, a), +w: Nt.Wd, +i: Ss.Here, +z: Gc.Tree, holds: Ss.Here.holds(i, z, w)) -> Se.Exp.holds(Nt.Exp.loc{Pt.n(p)}, z, Pt.ls(Pt.local(p, w, i)), i):
   match p at:
-    case Pt{+env, +k, +n, +ls, +h, +e, +fs} Tuple{_, Tuple{_, Tuple{len, _}}}:
+    case Pt{_, _, _, +ls, _, _, _} Tuple{_, Tuple{_, Tuple{len, _}}}:
       (w, ((%len : {Nt.Wds.get(Nt.Wds.snoc(ls, w), _) == Some{w} : Maybe<&2, Nt.Wd>}; Se.get.last(ls, w)), holds))

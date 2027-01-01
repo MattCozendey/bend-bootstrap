@@ -31,7 +31,7 @@ def same.l(a: Bool, -r: Unit -> Bool, h: {Lk.Same.if(a, r) == True{} : Bool}) ->
     case True{}:
       {==}
     case False{}:
-      K.ff({False{} == True{} : Bool}, h)
+      K.ff({a == True{} : Bool}, h)
 
 def same.r(a: Bool, -r: Unit -> Bool, h: {Lk.Same.if(a, r) == True{} : Bool}) -> {r(Unit{}) == True{} : Bool}:
   match a:
@@ -44,278 +44,278 @@ def parts.same(ps: List<&2, Ob.Part>, qs: List<&2, Ob.Part>, +t: Ob.Rows, +u: Ob
   match ps qs:
     case Nil{} Nil{}:
       {==}
-    case Nil{} Con{Ob.Part.byte{+b0}, +qs2}:
-      K.ff({r == Ob.Parts.bytes(Con{Ob.Part.byte{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Nil{} Con{Ob.Part.four{+b0}, +qs2}:
-      K.ff({r == Ob.Parts.bytes(Con{Ob.Part.four{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Nil{} Con{Ob.Part.two{+b0}, +qs2}:
-      K.ff({r == Ob.Parts.bytes(Con{Ob.Part.two{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Nil{} Con{Ob.Part.three{+b0}, +qs2}:
-      K.ff({r == Ob.Parts.bytes(Con{Ob.Part.three{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Nil{} Con{Ob.Part.fn{+b0, +b1, +b2}, +qs2}:
-      K.ff({r == Ob.Parts.bytes(Con{Ob.Part.fn{b0, b1, b2}, qs2}, u, r) : A.Bs()}, h)
-    case Nil{} Con{Ob.Part.kind{+b0}, +qs2}:
-      K.ff({r == Ob.Parts.bytes(Con{Ob.Part.kind{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Nil{} Con{Ob.Part.fn_low{+b0, +b1, +b2}, +qs2}:
-      K.ff({r == Ob.Parts.bytes(Con{Ob.Part.fn_low{b0, b1, b2}, qs2}, u, r) : A.Bs()}, h)
-    case Nil{} Con{Ob.Part.kind_low{+b0}, +qs2}:
-      K.ff({r == Ob.Parts.bytes(Con{Ob.Part.kind_low{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Nil{} Con{Ob.Part.ctor{+b0, +b1, +b2}, +qs2}:
-      K.ff({r == Ob.Parts.bytes(Con{Ob.Part.ctor{b0, b1, b2}, qs2}, u, r) : A.Bs()}, h)
-    case Nil{} Con{Ob.Part.eight{+b0, +b1, +b2, +b3, +b4, +b5, +b6, +b7}, +qs2}:
-      K.ff({r == Ob.Parts.bytes(Con{Ob.Part.eight{b0, b1, b2, b3, b4, b5, b6, b7}, qs2}, u, r) : A.Bs()}, h)
-    case Nil{} Con{Ob.Part.half{+b0, +b1, +b2, +b3}, +qs2}:
-      K.ff({r == Ob.Parts.bytes(Con{Ob.Part.half{b0, b1, b2, b3}, qs2}, u, r) : A.Bs()}, h)
-    case Nil{} Con{Ob.Part.pair{+b0, +b1}, +qs2}:
-      K.ff({r == Ob.Parts.bytes(Con{Ob.Part.pair{b0, b1}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.byte{+a0}, +ps2} Nil{}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.byte{a0}, ps2}, t, r) == r : A.Bs()}, h)
-    case Con{Ob.Part.four{+a0}, +ps2} Nil{}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.four{a0}, ps2}, t, r) == r : A.Bs()}, h)
-    case Con{Ob.Part.two{+a0}, +ps2} Nil{}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.two{a0}, ps2}, t, r) == r : A.Bs()}, h)
-    case Con{Ob.Part.three{+a0}, +ps2} Nil{}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.three{a0}, ps2}, t, r) == r : A.Bs()}, h)
-    case Con{Ob.Part.fn{+a0, +a1, +a2}, +ps2} Nil{}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.fn{a0, a1, a2}, ps2}, t, r) == r : A.Bs()}, h)
-    case Con{Ob.Part.kind{+a0}, +ps2} Nil{}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.kind{a0}, ps2}, t, r) == r : A.Bs()}, h)
-    case Con{Ob.Part.fn_low{+a0, +a1, +a2}, +ps2} Nil{}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.fn_low{a0, a1, a2}, ps2}, t, r) == r : A.Bs()}, h)
-    case Con{Ob.Part.kind_low{+a0}, +ps2} Nil{}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.kind_low{a0}, ps2}, t, r) == r : A.Bs()}, h)
-    case Con{Ob.Part.ctor{+a0, +a1, +a2}, +ps2} Nil{}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.ctor{a0, a1, a2}, ps2}, t, r) == r : A.Bs()}, h)
-    case Con{Ob.Part.eight{+a0, +a1, +a2, +a3, +a4, +a5, +a6, +a7}, +ps2} Nil{}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.eight{a0, a1, a2, a3, a4, a5, a6, a7}, ps2}, t, r) == r : A.Bs()}, h)
-    case Con{Ob.Part.half{+a0, +a1, +a2, +a3}, +ps2} Nil{}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.half{a0, a1, a2, a3}, ps2}, t, r) == r : A.Bs()}, h)
-    case Con{Ob.Part.pair{+a0, +a1}, +ps2} Nil{}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.pair{a0, a1}, ps2}, t, r) == r : A.Bs()}, h)
+    case Nil{} Con{Ob.Part.byte{_}, _}:
+      K.ff({r == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Nil{} Con{Ob.Part.four{_}, _}:
+      K.ff({r == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Nil{} Con{Ob.Part.two{_}, _}:
+      K.ff({r == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Nil{} Con{Ob.Part.three{_}, _}:
+      K.ff({r == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Nil{} Con{Ob.Part.fn{_, _, _}, _}:
+      K.ff({r == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Nil{} Con{Ob.Part.kind{_}, _}:
+      K.ff({r == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Nil{} Con{Ob.Part.fn_low{_, _, _}, _}:
+      K.ff({r == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Nil{} Con{Ob.Part.kind_low{_}, _}:
+      K.ff({r == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Nil{} Con{Ob.Part.ctor{_, _, _}, _}:
+      K.ff({r == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Nil{} Con{Ob.Part.eight{_, _, _, _, _, _, _, _}, _}:
+      K.ff({r == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Nil{} Con{Ob.Part.half{_, _, _, _}, _}:
+      K.ff({r == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Nil{} Con{Ob.Part.pair{_, _}, _}:
+      K.ff({r == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.byte{_}, _} Nil{}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == r : A.Bs()}, h)
+    case Con{Ob.Part.four{_}, _} Nil{}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == r : A.Bs()}, h)
+    case Con{Ob.Part.two{_}, _} Nil{}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == r : A.Bs()}, h)
+    case Con{Ob.Part.three{_}, _} Nil{}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == r : A.Bs()}, h)
+    case Con{Ob.Part.fn{_, _, _}, _} Nil{}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == r : A.Bs()}, h)
+    case Con{Ob.Part.kind{_}, _} Nil{}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == r : A.Bs()}, h)
+    case Con{Ob.Part.fn_low{_, _, _}, _} Nil{}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == r : A.Bs()}, h)
+    case Con{Ob.Part.kind_low{_}, _} Nil{}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == r : A.Bs()}, h)
+    case Con{Ob.Part.ctor{_, _, _}, _} Nil{}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == r : A.Bs()}, h)
+    case Con{Ob.Part.eight{_, _, _, _, _, _, _, _}, _} Nil{}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == r : A.Bs()}, h)
+    case Con{Ob.Part.half{_, _, _, _}, _} Nil{}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == r : A.Bs()}, h)
+    case Con{Ob.Part.pair{_, _}, _} Nil{}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == r : A.Bs()}, h)
     case Con{Ob.Part.byte{+a0}, +ps2} Con{Ob.Part.byte{+b0}, +qs2}:
       +h0 = h
       %u32.is(a0, b0, same.l(U32.is_eq(a0, b0), z => Lk.Parts.same(ps2, qs2, t, u), h0)) : {Ob.Parts.bytes(ps2, t, By.Put(a0, r)) == Ob.Parts.bytes(qs2, u, By.Put(_, r)) : A.Bs()}
       parts.same(ps2, qs2, t, u, By.Put(a0, r), same.r(U32.is_eq(a0, b0), z => Lk.Parts.same(ps2, qs2, t, u), h0))
-    case Con{Ob.Part.byte{+a0}, +ps2} Con{Ob.Part.four{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.byte{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.four{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.byte{+a0}, +ps2} Con{Ob.Part.two{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.byte{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.two{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.byte{+a0}, +ps2} Con{Ob.Part.three{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.byte{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.three{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.byte{+a0}, +ps2} Con{Ob.Part.fn{+b0, +b1, +b2}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.byte{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.fn{b0, b1, b2}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.byte{+a0}, +ps2} Con{Ob.Part.kind{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.byte{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.kind{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.byte{+a0}, +ps2} Con{Ob.Part.fn_low{+b0, +b1, +b2}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.byte{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.fn_low{b0, b1, b2}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.byte{+a0}, +ps2} Con{Ob.Part.kind_low{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.byte{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.kind_low{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.byte{+a0}, +ps2} Con{Ob.Part.ctor{+b0, +b1, +b2}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.byte{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.ctor{b0, b1, b2}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.byte{+a0}, +ps2} Con{Ob.Part.eight{+b0, +b1, +b2, +b3, +b4, +b5, +b6, +b7}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.byte{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.eight{b0, b1, b2, b3, b4, b5, b6, b7}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.byte{+a0}, +ps2} Con{Ob.Part.half{+b0, +b1, +b2, +b3}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.byte{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.half{b0, b1, b2, b3}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.byte{+a0}, +ps2} Con{Ob.Part.pair{+b0, +b1}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.byte{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.pair{b0, b1}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.four{+a0}, +ps2} Con{Ob.Part.byte{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.four{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.byte{b0}, qs2}, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.byte{_}, _} Con{Ob.Part.four{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.byte{_}, _} Con{Ob.Part.two{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.byte{_}, _} Con{Ob.Part.three{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.byte{_}, _} Con{Ob.Part.fn{_, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.byte{_}, _} Con{Ob.Part.kind{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.byte{_}, _} Con{Ob.Part.fn_low{_, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.byte{_}, _} Con{Ob.Part.kind_low{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.byte{_}, _} Con{Ob.Part.ctor{_, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.byte{_}, _} Con{Ob.Part.eight{_, _, _, _, _, _, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.byte{_}, _} Con{Ob.Part.half{_, _, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.byte{_}, _} Con{Ob.Part.pair{_, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.four{_}, _} Con{Ob.Part.byte{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
     case Con{Ob.Part.four{+a0}, +ps2} Con{Ob.Part.four{+b0}, +qs2}:
       +h0 = h
       %u32.is(a0, b0, same.l(U32.is_eq(a0, b0), z => Lk.Parts.same(ps2, qs2, t, u), h0)) : {Ob.Parts.bytes(ps2, t, Ob.Four(a0, r)) == Ob.Parts.bytes(qs2, u, Ob.Four(_, r)) : A.Bs()}
       parts.same(ps2, qs2, t, u, Ob.Four(a0, r), same.r(U32.is_eq(a0, b0), z => Lk.Parts.same(ps2, qs2, t, u), h0))
-    case Con{Ob.Part.four{+a0}, +ps2} Con{Ob.Part.two{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.four{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.two{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.four{+a0}, +ps2} Con{Ob.Part.three{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.four{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.three{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.four{+a0}, +ps2} Con{Ob.Part.fn{+b0, +b1, +b2}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.four{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.fn{b0, b1, b2}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.four{+a0}, +ps2} Con{Ob.Part.kind{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.four{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.kind{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.four{+a0}, +ps2} Con{Ob.Part.fn_low{+b0, +b1, +b2}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.four{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.fn_low{b0, b1, b2}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.four{+a0}, +ps2} Con{Ob.Part.kind_low{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.four{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.kind_low{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.four{+a0}, +ps2} Con{Ob.Part.ctor{+b0, +b1, +b2}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.four{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.ctor{b0, b1, b2}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.four{+a0}, +ps2} Con{Ob.Part.eight{+b0, +b1, +b2, +b3, +b4, +b5, +b6, +b7}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.four{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.eight{b0, b1, b2, b3, b4, b5, b6, b7}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.four{+a0}, +ps2} Con{Ob.Part.half{+b0, +b1, +b2, +b3}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.four{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.half{b0, b1, b2, b3}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.four{+a0}, +ps2} Con{Ob.Part.pair{+b0, +b1}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.four{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.pair{b0, b1}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.two{+a0}, +ps2} Con{Ob.Part.byte{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.two{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.byte{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.two{+a0}, +ps2} Con{Ob.Part.four{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.two{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.four{b0}, qs2}, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.four{_}, _} Con{Ob.Part.two{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.four{_}, _} Con{Ob.Part.three{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.four{_}, _} Con{Ob.Part.fn{_, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.four{_}, _} Con{Ob.Part.kind{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.four{_}, _} Con{Ob.Part.fn_low{_, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.four{_}, _} Con{Ob.Part.kind_low{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.four{_}, _} Con{Ob.Part.ctor{_, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.four{_}, _} Con{Ob.Part.eight{_, _, _, _, _, _, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.four{_}, _} Con{Ob.Part.half{_, _, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.four{_}, _} Con{Ob.Part.pair{_, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.two{_}, _} Con{Ob.Part.byte{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.two{_}, _} Con{Ob.Part.four{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
     case Con{Ob.Part.two{+a0}, +ps2} Con{Ob.Part.two{+b0}, +qs2}:
       +h0 = h
       %u32.is(a0, b0, same.l(U32.is_eq(a0, b0), z => Lk.Parts.same(ps2, qs2, t, u), h0)) : {Ob.Parts.bytes(ps2, t, By.Put(a0, By.Put(U32.shrn(a0, 8n), r))) == Ob.Parts.bytes(qs2, u, By.Put(_, By.Put(U32.shrn(_, 8n), r))) : A.Bs()}
       parts.same(ps2, qs2, t, u, By.Put(a0, By.Put(U32.shrn(a0, 8n), r)), same.r(U32.is_eq(a0, b0), z => Lk.Parts.same(ps2, qs2, t, u), h0))
-    case Con{Ob.Part.two{+a0}, +ps2} Con{Ob.Part.three{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.two{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.three{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.two{+a0}, +ps2} Con{Ob.Part.fn{+b0, +b1, +b2}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.two{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.fn{b0, b1, b2}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.two{+a0}, +ps2} Con{Ob.Part.kind{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.two{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.kind{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.two{+a0}, +ps2} Con{Ob.Part.fn_low{+b0, +b1, +b2}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.two{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.fn_low{b0, b1, b2}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.two{+a0}, +ps2} Con{Ob.Part.kind_low{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.two{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.kind_low{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.two{+a0}, +ps2} Con{Ob.Part.ctor{+b0, +b1, +b2}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.two{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.ctor{b0, b1, b2}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.two{+a0}, +ps2} Con{Ob.Part.eight{+b0, +b1, +b2, +b3, +b4, +b5, +b6, +b7}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.two{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.eight{b0, b1, b2, b3, b4, b5, b6, b7}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.two{+a0}, +ps2} Con{Ob.Part.half{+b0, +b1, +b2, +b3}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.two{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.half{b0, b1, b2, b3}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.two{+a0}, +ps2} Con{Ob.Part.pair{+b0, +b1}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.two{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.pair{b0, b1}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.three{+a0}, +ps2} Con{Ob.Part.byte{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.three{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.byte{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.three{+a0}, +ps2} Con{Ob.Part.four{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.three{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.four{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.three{+a0}, +ps2} Con{Ob.Part.two{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.three{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.two{b0}, qs2}, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.two{_}, _} Con{Ob.Part.three{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.two{_}, _} Con{Ob.Part.fn{_, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.two{_}, _} Con{Ob.Part.kind{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.two{_}, _} Con{Ob.Part.fn_low{_, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.two{_}, _} Con{Ob.Part.kind_low{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.two{_}, _} Con{Ob.Part.ctor{_, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.two{_}, _} Con{Ob.Part.eight{_, _, _, _, _, _, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.two{_}, _} Con{Ob.Part.half{_, _, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.two{_}, _} Con{Ob.Part.pair{_, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.three{_}, _} Con{Ob.Part.byte{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.three{_}, _} Con{Ob.Part.four{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.three{_}, _} Con{Ob.Part.two{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
     case Con{Ob.Part.three{+a0}, +ps2} Con{Ob.Part.three{+b0}, +qs2}:
       +h0 = h
       %u32.is(a0, b0, same.l(U32.is_eq(a0, b0), z => Lk.Parts.same(ps2, qs2, t, u), h0)) : {Ob.Parts.bytes(ps2, t, By.Put(a0, By.Put(U32.shrn(a0, 8n), By.Put(U32.shrn(a0, 16n), r)))) == Ob.Parts.bytes(qs2, u, By.Put(_, By.Put(U32.shrn(_, 8n), By.Put(U32.shrn(_, 16n), r)))) : A.Bs()}
       parts.same(ps2, qs2, t, u, By.Put(a0, By.Put(U32.shrn(a0, 8n), By.Put(U32.shrn(a0, 16n), r))), same.r(U32.is_eq(a0, b0), z => Lk.Parts.same(ps2, qs2, t, u), h0))
-    case Con{Ob.Part.three{+a0}, +ps2} Con{Ob.Part.fn{+b0, +b1, +b2}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.three{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.fn{b0, b1, b2}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.three{+a0}, +ps2} Con{Ob.Part.kind{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.three{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.kind{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.three{+a0}, +ps2} Con{Ob.Part.fn_low{+b0, +b1, +b2}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.three{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.fn_low{b0, b1, b2}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.three{+a0}, +ps2} Con{Ob.Part.kind_low{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.three{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.kind_low{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.three{+a0}, +ps2} Con{Ob.Part.ctor{+b0, +b1, +b2}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.three{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.ctor{b0, b1, b2}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.three{+a0}, +ps2} Con{Ob.Part.eight{+b0, +b1, +b2, +b3, +b4, +b5, +b6, +b7}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.three{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.eight{b0, b1, b2, b3, b4, b5, b6, b7}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.three{+a0}, +ps2} Con{Ob.Part.half{+b0, +b1, +b2, +b3}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.three{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.half{b0, b1, b2, b3}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.three{+a0}, +ps2} Con{Ob.Part.pair{+b0, +b1}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.three{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.pair{b0, b1}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.fn{+a0, +a1, +a2}, +ps2} Con{Ob.Part.byte{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.fn{a0, a1, a2}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.byte{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.fn{+a0, +a1, +a2}, +ps2} Con{Ob.Part.four{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.fn{a0, a1, a2}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.four{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.fn{+a0, +a1, +a2}, +ps2} Con{Ob.Part.two{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.fn{a0, a1, a2}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.two{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.fn{+a0, +a1, +a2}, +ps2} Con{Ob.Part.three{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.fn{a0, a1, a2}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.three{b0}, qs2}, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.three{_}, _} Con{Ob.Part.fn{_, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.three{_}, _} Con{Ob.Part.kind{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.three{_}, _} Con{Ob.Part.fn_low{_, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.three{_}, _} Con{Ob.Part.kind_low{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.three{_}, _} Con{Ob.Part.ctor{_, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.three{_}, _} Con{Ob.Part.eight{_, _, _, _, _, _, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.three{_}, _} Con{Ob.Part.half{_, _, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.three{_}, _} Con{Ob.Part.pair{_, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.fn{_, _, _}, _} Con{Ob.Part.byte{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.fn{_, _, _}, _} Con{Ob.Part.four{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.fn{_, _, _}, _} Con{Ob.Part.two{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.fn{_, _, _}, _} Con{Ob.Part.three{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
     case Con{Ob.Part.fn{+a0, +a1, +a2}, +ps2} Con{Ob.Part.fn{+b0, +b1, +b2}, +qs2}:
       +h0 = h
       %u32.is(Ob.Rows.fn(a0, a1, a2, t), Ob.Rows.fn(b0, b1, b2, u), same.l(U32.is_eq(Ob.Rows.fn(a0, a1, a2, t), Ob.Rows.fn(b0, b1, b2, u)), z => Lk.Parts.same(ps2, qs2, t, u), h0)) : {Ob.Parts.bytes(ps2, t, Ob.Leb4(Ob.Rows.fn(a0, a1, a2, t), r)) == Ob.Parts.bytes(qs2, u, Ob.Leb4(_, r)) : A.Bs()}
       parts.same(ps2, qs2, t, u, Ob.Leb4(Ob.Rows.fn(a0, a1, a2, t), r), same.r(U32.is_eq(Ob.Rows.fn(a0, a1, a2, t), Ob.Rows.fn(b0, b1, b2, u)), z => Lk.Parts.same(ps2, qs2, t, u), h0))
-    case Con{Ob.Part.fn{+a0, +a1, +a2}, +ps2} Con{Ob.Part.kind{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.fn{a0, a1, a2}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.kind{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.fn{+a0, +a1, +a2}, +ps2} Con{Ob.Part.fn_low{+b0, +b1, +b2}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.fn{a0, a1, a2}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.fn_low{b0, b1, b2}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.fn{+a0, +a1, +a2}, +ps2} Con{Ob.Part.kind_low{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.fn{a0, a1, a2}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.kind_low{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.fn{+a0, +a1, +a2}, +ps2} Con{Ob.Part.ctor{+b0, +b1, +b2}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.fn{a0, a1, a2}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.ctor{b0, b1, b2}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.fn{+a0, +a1, +a2}, +ps2} Con{Ob.Part.eight{+b0, +b1, +b2, +b3, +b4, +b5, +b6, +b7}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.fn{a0, a1, a2}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.eight{b0, b1, b2, b3, b4, b5, b6, b7}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.fn{+a0, +a1, +a2}, +ps2} Con{Ob.Part.half{+b0, +b1, +b2, +b3}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.fn{a0, a1, a2}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.half{b0, b1, b2, b3}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.fn{+a0, +a1, +a2}, +ps2} Con{Ob.Part.pair{+b0, +b1}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.fn{a0, a1, a2}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.pair{b0, b1}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.kind{+a0}, +ps2} Con{Ob.Part.byte{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.kind{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.byte{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.kind{+a0}, +ps2} Con{Ob.Part.four{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.kind{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.four{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.kind{+a0}, +ps2} Con{Ob.Part.two{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.kind{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.two{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.kind{+a0}, +ps2} Con{Ob.Part.three{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.kind{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.three{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.kind{+a0}, +ps2} Con{Ob.Part.fn{+b0, +b1, +b2}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.kind{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.fn{b0, b1, b2}, qs2}, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.fn{_, _, _}, _} Con{Ob.Part.kind{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.fn{_, _, _}, _} Con{Ob.Part.fn_low{_, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.fn{_, _, _}, _} Con{Ob.Part.kind_low{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.fn{_, _, _}, _} Con{Ob.Part.ctor{_, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.fn{_, _, _}, _} Con{Ob.Part.eight{_, _, _, _, _, _, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.fn{_, _, _}, _} Con{Ob.Part.half{_, _, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.fn{_, _, _}, _} Con{Ob.Part.pair{_, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.kind{_}, _} Con{Ob.Part.byte{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.kind{_}, _} Con{Ob.Part.four{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.kind{_}, _} Con{Ob.Part.two{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.kind{_}, _} Con{Ob.Part.three{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.kind{_}, _} Con{Ob.Part.fn{_, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
     case Con{Ob.Part.kind{+a0}, +ps2} Con{Ob.Part.kind{+b0}, +qs2}:
       +h0 = h
       %u32.is(Ob.Rows.kind(a0, t), Ob.Rows.kind(b0, u), same.l(U32.is_eq(Ob.Rows.kind(a0, t), Ob.Rows.kind(b0, u)), z => Lk.Parts.same(ps2, qs2, t, u), h0)) : {Ob.Parts.bytes(ps2, t, Ob.Leb4(Ob.Rows.kind(a0, t), r)) == Ob.Parts.bytes(qs2, u, Ob.Leb4(_, r)) : A.Bs()}
       parts.same(ps2, qs2, t, u, Ob.Leb4(Ob.Rows.kind(a0, t), r), same.r(U32.is_eq(Ob.Rows.kind(a0, t), Ob.Rows.kind(b0, u)), z => Lk.Parts.same(ps2, qs2, t, u), h0))
-    case Con{Ob.Part.kind{+a0}, +ps2} Con{Ob.Part.fn_low{+b0, +b1, +b2}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.kind{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.fn_low{b0, b1, b2}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.kind{+a0}, +ps2} Con{Ob.Part.kind_low{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.kind{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.kind_low{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.kind{+a0}, +ps2} Con{Ob.Part.ctor{+b0, +b1, +b2}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.kind{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.ctor{b0, b1, b2}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.kind{+a0}, +ps2} Con{Ob.Part.eight{+b0, +b1, +b2, +b3, +b4, +b5, +b6, +b7}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.kind{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.eight{b0, b1, b2, b3, b4, b5, b6, b7}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.kind{+a0}, +ps2} Con{Ob.Part.half{+b0, +b1, +b2, +b3}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.kind{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.half{b0, b1, b2, b3}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.kind{+a0}, +ps2} Con{Ob.Part.pair{+b0, +b1}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.kind{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.pair{b0, b1}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.fn_low{+a0, +a1, +a2}, +ps2} Con{Ob.Part.byte{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.fn_low{a0, a1, a2}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.byte{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.fn_low{+a0, +a1, +a2}, +ps2} Con{Ob.Part.four{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.fn_low{a0, a1, a2}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.four{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.fn_low{+a0, +a1, +a2}, +ps2} Con{Ob.Part.two{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.fn_low{a0, a1, a2}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.two{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.fn_low{+a0, +a1, +a2}, +ps2} Con{Ob.Part.three{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.fn_low{a0, a1, a2}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.three{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.fn_low{+a0, +a1, +a2}, +ps2} Con{Ob.Part.fn{+b0, +b1, +b2}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.fn_low{a0, a1, a2}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.fn{b0, b1, b2}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.fn_low{+a0, +a1, +a2}, +ps2} Con{Ob.Part.kind{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.fn_low{a0, a1, a2}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.kind{b0}, qs2}, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.kind{_}, _} Con{Ob.Part.fn_low{_, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.kind{_}, _} Con{Ob.Part.kind_low{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.kind{_}, _} Con{Ob.Part.ctor{_, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.kind{_}, _} Con{Ob.Part.eight{_, _, _, _, _, _, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.kind{_}, _} Con{Ob.Part.half{_, _, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.kind{_}, _} Con{Ob.Part.pair{_, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.fn_low{_, _, _}, _} Con{Ob.Part.byte{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.fn_low{_, _, _}, _} Con{Ob.Part.four{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.fn_low{_, _, _}, _} Con{Ob.Part.two{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.fn_low{_, _, _}, _} Con{Ob.Part.three{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.fn_low{_, _, _}, _} Con{Ob.Part.fn{_, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.fn_low{_, _, _}, _} Con{Ob.Part.kind{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
     case Con{Ob.Part.fn_low{+a0, +a1, +a2}, +ps2} Con{Ob.Part.fn_low{+b0, +b1, +b2}, +qs2}:
       +h0 = h
       %u32.is(Ob.Rows.fn(a0, a1, a2, t), Ob.Rows.fn(b0, b1, b2, u), same.l(U32.is_eq(Ob.Rows.fn(a0, a1, a2, t), Ob.Rows.fn(b0, b1, b2, u)), z => Lk.Parts.same(ps2, qs2, t, u), h0)) : {Ob.Parts.bytes(ps2, t, Ob.Low4(Ob.Rows.fn(a0, a1, a2, t), r)) == Ob.Parts.bytes(qs2, u, Ob.Low4(_, r)) : A.Bs()}
       parts.same(ps2, qs2, t, u, Ob.Low4(Ob.Rows.fn(a0, a1, a2, t), r), same.r(U32.is_eq(Ob.Rows.fn(a0, a1, a2, t), Ob.Rows.fn(b0, b1, b2, u)), z => Lk.Parts.same(ps2, qs2, t, u), h0))
-    case Con{Ob.Part.fn_low{+a0, +a1, +a2}, +ps2} Con{Ob.Part.kind_low{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.fn_low{a0, a1, a2}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.kind_low{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.fn_low{+a0, +a1, +a2}, +ps2} Con{Ob.Part.ctor{+b0, +b1, +b2}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.fn_low{a0, a1, a2}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.ctor{b0, b1, b2}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.fn_low{+a0, +a1, +a2}, +ps2} Con{Ob.Part.eight{+b0, +b1, +b2, +b3, +b4, +b5, +b6, +b7}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.fn_low{a0, a1, a2}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.eight{b0, b1, b2, b3, b4, b5, b6, b7}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.fn_low{+a0, +a1, +a2}, +ps2} Con{Ob.Part.half{+b0, +b1, +b2, +b3}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.fn_low{a0, a1, a2}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.half{b0, b1, b2, b3}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.fn_low{+a0, +a1, +a2}, +ps2} Con{Ob.Part.pair{+b0, +b1}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.fn_low{a0, a1, a2}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.pair{b0, b1}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.kind_low{+a0}, +ps2} Con{Ob.Part.byte{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.kind_low{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.byte{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.kind_low{+a0}, +ps2} Con{Ob.Part.four{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.kind_low{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.four{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.kind_low{+a0}, +ps2} Con{Ob.Part.two{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.kind_low{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.two{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.kind_low{+a0}, +ps2} Con{Ob.Part.three{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.kind_low{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.three{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.kind_low{+a0}, +ps2} Con{Ob.Part.fn{+b0, +b1, +b2}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.kind_low{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.fn{b0, b1, b2}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.kind_low{+a0}, +ps2} Con{Ob.Part.kind{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.kind_low{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.kind{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.kind_low{+a0}, +ps2} Con{Ob.Part.fn_low{+b0, +b1, +b2}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.kind_low{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.fn_low{b0, b1, b2}, qs2}, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.fn_low{_, _, _}, _} Con{Ob.Part.kind_low{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.fn_low{_, _, _}, _} Con{Ob.Part.ctor{_, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.fn_low{_, _, _}, _} Con{Ob.Part.eight{_, _, _, _, _, _, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.fn_low{_, _, _}, _} Con{Ob.Part.half{_, _, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.fn_low{_, _, _}, _} Con{Ob.Part.pair{_, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.kind_low{_}, _} Con{Ob.Part.byte{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.kind_low{_}, _} Con{Ob.Part.four{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.kind_low{_}, _} Con{Ob.Part.two{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.kind_low{_}, _} Con{Ob.Part.three{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.kind_low{_}, _} Con{Ob.Part.fn{_, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.kind_low{_}, _} Con{Ob.Part.kind{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.kind_low{_}, _} Con{Ob.Part.fn_low{_, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
     case Con{Ob.Part.kind_low{+a0}, +ps2} Con{Ob.Part.kind_low{+b0}, +qs2}:
       +h0 = h
       %u32.is(Ob.Rows.kind(a0, t), Ob.Rows.kind(b0, u), same.l(U32.is_eq(Ob.Rows.kind(a0, t), Ob.Rows.kind(b0, u)), z => Lk.Parts.same(ps2, qs2, t, u), h0)) : {Ob.Parts.bytes(ps2, t, Ob.Low4(Ob.Rows.kind(a0, t), r)) == Ob.Parts.bytes(qs2, u, Ob.Low4(_, r)) : A.Bs()}
       parts.same(ps2, qs2, t, u, Ob.Low4(Ob.Rows.kind(a0, t), r), same.r(U32.is_eq(Ob.Rows.kind(a0, t), Ob.Rows.kind(b0, u)), z => Lk.Parts.same(ps2, qs2, t, u), h0))
-    case Con{Ob.Part.kind_low{+a0}, +ps2} Con{Ob.Part.ctor{+b0, +b1, +b2}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.kind_low{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.ctor{b0, b1, b2}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.kind_low{+a0}, +ps2} Con{Ob.Part.eight{+b0, +b1, +b2, +b3, +b4, +b5, +b6, +b7}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.kind_low{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.eight{b0, b1, b2, b3, b4, b5, b6, b7}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.kind_low{+a0}, +ps2} Con{Ob.Part.half{+b0, +b1, +b2, +b3}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.kind_low{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.half{b0, b1, b2, b3}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.kind_low{+a0}, +ps2} Con{Ob.Part.pair{+b0, +b1}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.kind_low{a0}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.pair{b0, b1}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.ctor{+a0, +a1, +a2}, +ps2} Con{Ob.Part.byte{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.ctor{a0, a1, a2}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.byte{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.ctor{+a0, +a1, +a2}, +ps2} Con{Ob.Part.four{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.ctor{a0, a1, a2}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.four{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.ctor{+a0, +a1, +a2}, +ps2} Con{Ob.Part.two{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.ctor{a0, a1, a2}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.two{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.ctor{+a0, +a1, +a2}, +ps2} Con{Ob.Part.three{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.ctor{a0, a1, a2}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.three{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.ctor{+a0, +a1, +a2}, +ps2} Con{Ob.Part.fn{+b0, +b1, +b2}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.ctor{a0, a1, a2}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.fn{b0, b1, b2}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.ctor{+a0, +a1, +a2}, +ps2} Con{Ob.Part.kind{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.ctor{a0, a1, a2}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.kind{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.ctor{+a0, +a1, +a2}, +ps2} Con{Ob.Part.fn_low{+b0, +b1, +b2}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.ctor{a0, a1, a2}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.fn_low{b0, b1, b2}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.ctor{+a0, +a1, +a2}, +ps2} Con{Ob.Part.kind_low{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.ctor{a0, a1, a2}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.kind_low{b0}, qs2}, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.kind_low{_}, _} Con{Ob.Part.ctor{_, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.kind_low{_}, _} Con{Ob.Part.eight{_, _, _, _, _, _, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.kind_low{_}, _} Con{Ob.Part.half{_, _, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.kind_low{_}, _} Con{Ob.Part.pair{_, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.ctor{_, _, _}, _} Con{Ob.Part.byte{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.ctor{_, _, _}, _} Con{Ob.Part.four{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.ctor{_, _, _}, _} Con{Ob.Part.two{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.ctor{_, _, _}, _} Con{Ob.Part.three{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.ctor{_, _, _}, _} Con{Ob.Part.fn{_, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.ctor{_, _, _}, _} Con{Ob.Part.kind{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.ctor{_, _, _}, _} Con{Ob.Part.fn_low{_, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.ctor{_, _, _}, _} Con{Ob.Part.kind_low{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
     case Con{Ob.Part.ctor{+a0, +a1, +a2}, +ps2} Con{Ob.Part.ctor{+b0, +b1, +b2}, +qs2}:
       +h0 = h
       +x = U32.is_eq(Ob.Rows.kind(a0, t), Ob.Rows.kind(b0, u))
@@ -327,30 +327,30 @@ def parts.same(ps: List<&2, Ob.Part>, qs: List<&2, Ob.Part>, +t: Ob.Rows, +u: Ob
       %u32.is(a1, b1, K.and.l(y, z, f)) : {Ob.Parts.bytes(ps2, t, Ob.Ctor.bytes(Em.Hi(Ob.Rows.kind(a0, t), a1), a2, r)) == Ob.Parts.bytes(qs2, u, Ob.Ctor.bytes(Em.Hi(Ob.Rows.kind(a0, t), _), b2, r)) : A.Bs()}
       %u32.is(a2, b2, K.and.r(y, z, f)) : {Ob.Parts.bytes(ps2, t, Ob.Ctor.bytes(Em.Hi(Ob.Rows.kind(a0, t), a1), a2, r)) == Ob.Parts.bytes(qs2, u, Ob.Ctor.bytes(Em.Hi(Ob.Rows.kind(a0, t), a1), _, r)) : A.Bs()}
       parts.same(ps2, qs2, t, u, Ob.Ctor.bytes(Em.Hi(Ob.Rows.kind(a0, t), a1), a2, r), same.r(Bool.and(x, Bool.and(y, z)), v => Lk.Parts.same(ps2, qs2, t, u), h0))
-    case Con{Ob.Part.ctor{+a0, +a1, +a2}, +ps2} Con{Ob.Part.eight{+b0, +b1, +b2, +b3, +b4, +b5, +b6, +b7}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.ctor{a0, a1, a2}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.eight{b0, b1, b2, b3, b4, b5, b6, b7}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.ctor{+a0, +a1, +a2}, +ps2} Con{Ob.Part.half{+b0, +b1, +b2, +b3}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.ctor{a0, a1, a2}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.half{b0, b1, b2, b3}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.ctor{+a0, +a1, +a2}, +ps2} Con{Ob.Part.pair{+b0, +b1}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.ctor{a0, a1, a2}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.pair{b0, b1}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.eight{+a0, +a1, +a2, +a3, +a4, +a5, +a6, +a7}, +ps2} Con{Ob.Part.byte{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.eight{a0, a1, a2, a3, a4, a5, a6, a7}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.byte{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.eight{+a0, +a1, +a2, +a3, +a4, +a5, +a6, +a7}, +ps2} Con{Ob.Part.four{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.eight{a0, a1, a2, a3, a4, a5, a6, a7}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.four{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.eight{+a0, +a1, +a2, +a3, +a4, +a5, +a6, +a7}, +ps2} Con{Ob.Part.two{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.eight{a0, a1, a2, a3, a4, a5, a6, a7}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.two{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.eight{+a0, +a1, +a2, +a3, +a4, +a5, +a6, +a7}, +ps2} Con{Ob.Part.three{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.eight{a0, a1, a2, a3, a4, a5, a6, a7}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.three{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.eight{+a0, +a1, +a2, +a3, +a4, +a5, +a6, +a7}, +ps2} Con{Ob.Part.fn{+b0, +b1, +b2}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.eight{a0, a1, a2, a3, a4, a5, a6, a7}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.fn{b0, b1, b2}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.eight{+a0, +a1, +a2, +a3, +a4, +a5, +a6, +a7}, +ps2} Con{Ob.Part.kind{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.eight{a0, a1, a2, a3, a4, a5, a6, a7}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.kind{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.eight{+a0, +a1, +a2, +a3, +a4, +a5, +a6, +a7}, +ps2} Con{Ob.Part.fn_low{+b0, +b1, +b2}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.eight{a0, a1, a2, a3, a4, a5, a6, a7}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.fn_low{b0, b1, b2}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.eight{+a0, +a1, +a2, +a3, +a4, +a5, +a6, +a7}, +ps2} Con{Ob.Part.kind_low{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.eight{a0, a1, a2, a3, a4, a5, a6, a7}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.kind_low{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.eight{+a0, +a1, +a2, +a3, +a4, +a5, +a6, +a7}, +ps2} Con{Ob.Part.ctor{+b0, +b1, +b2}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.eight{a0, a1, a2, a3, a4, a5, a6, a7}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.ctor{b0, b1, b2}, qs2}, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.ctor{_, _, _}, _} Con{Ob.Part.eight{_, _, _, _, _, _, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.ctor{_, _, _}, _} Con{Ob.Part.half{_, _, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.ctor{_, _, _}, _} Con{Ob.Part.pair{_, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.eight{_, _, _, _, _, _, _, _}, _} Con{Ob.Part.byte{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.eight{_, _, _, _, _, _, _, _}, _} Con{Ob.Part.four{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.eight{_, _, _, _, _, _, _, _}, _} Con{Ob.Part.two{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.eight{_, _, _, _, _, _, _, _}, _} Con{Ob.Part.three{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.eight{_, _, _, _, _, _, _, _}, _} Con{Ob.Part.fn{_, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.eight{_, _, _, _, _, _, _, _}, _} Con{Ob.Part.kind{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.eight{_, _, _, _, _, _, _, _}, _} Con{Ob.Part.fn_low{_, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.eight{_, _, _, _, _, _, _, _}, _} Con{Ob.Part.kind_low{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.eight{_, _, _, _, _, _, _, _}, _} Con{Ob.Part.ctor{_, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
     case Con{Ob.Part.eight{+a0, +a1, +a2, +a3, +a4, +a5, +a6, +a7}, +ps2} Con{Ob.Part.eight{+b0, +b1, +b2, +b3, +b4, +b5, +b6, +b7}, +qs2}:
       +h0 = h
       +he = same.l(Lk.Eight.is_eq(a0, a1, a2, a3, a4, a5, a6, a7, b0, b1, b2, b3, b4, b5, b6, b7), z => Lk.Parts.same(ps2, qs2, t, u), h0)
@@ -377,30 +377,30 @@ def parts.same(ps: List<&2, Ob.Part>, qs: List<&2, Ob.Part>, +t: Ob.Rows, +u: Ob
       %q6 : {Ob.Parts.bytes(ps2, t, Ob.Four(a7, Ob.Four(a6, Ob.Four(a5, Ob.Four(a4, Ob.Four(a3, Ob.Four(a2, Ob.Four(a1, Ob.Four(a0, r))))))))) == Ob.Parts.bytes(qs2, u, Ob.Four(b7, Ob.Four(_, Ob.Four(a5, Ob.Four(a4, Ob.Four(a3, Ob.Four(a2, Ob.Four(a1, Ob.Four(a0, r))))))))) : A.Bs()}
       %q7 : {Ob.Parts.bytes(ps2, t, Ob.Four(a7, Ob.Four(a6, Ob.Four(a5, Ob.Four(a4, Ob.Four(a3, Ob.Four(a2, Ob.Four(a1, Ob.Four(a0, r))))))))) == Ob.Parts.bytes(qs2, u, Ob.Four(_, Ob.Four(a6, Ob.Four(a5, Ob.Four(a4, Ob.Four(a3, Ob.Four(a2, Ob.Four(a1, Ob.Four(a0, r))))))))) : A.Bs()}
       parts.same(ps2, qs2, t, u, Ob.Four(a7, Ob.Four(a6, Ob.Four(a5, Ob.Four(a4, Ob.Four(a3, Ob.Four(a2, Ob.Four(a1, Ob.Four(a0, r)))))))), same.r(Lk.Eight.is_eq(a0, a1, a2, a3, a4, a5, a6, a7, b0, b1, b2, b3, b4, b5, b6, b7), z => Lk.Parts.same(ps2, qs2, t, u), h0))
-    case Con{Ob.Part.eight{+a0, +a1, +a2, +a3, +a4, +a5, +a6, +a7}, +ps2} Con{Ob.Part.half{+b0, +b1, +b2, +b3}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.eight{a0, a1, a2, a3, a4, a5, a6, a7}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.half{b0, b1, b2, b3}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.eight{+a0, +a1, +a2, +a3, +a4, +a5, +a6, +a7}, +ps2} Con{Ob.Part.pair{+b0, +b1}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.eight{a0, a1, a2, a3, a4, a5, a6, a7}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.pair{b0, b1}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.half{+a0, +a1, +a2, +a3}, +ps2} Con{Ob.Part.byte{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.half{a0, a1, a2, a3}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.byte{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.half{+a0, +a1, +a2, +a3}, +ps2} Con{Ob.Part.four{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.half{a0, a1, a2, a3}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.four{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.half{+a0, +a1, +a2, +a3}, +ps2} Con{Ob.Part.two{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.half{a0, a1, a2, a3}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.two{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.half{+a0, +a1, +a2, +a3}, +ps2} Con{Ob.Part.three{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.half{a0, a1, a2, a3}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.three{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.half{+a0, +a1, +a2, +a3}, +ps2} Con{Ob.Part.fn{+b0, +b1, +b2}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.half{a0, a1, a2, a3}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.fn{b0, b1, b2}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.half{+a0, +a1, +a2, +a3}, +ps2} Con{Ob.Part.kind{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.half{a0, a1, a2, a3}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.kind{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.half{+a0, +a1, +a2, +a3}, +ps2} Con{Ob.Part.fn_low{+b0, +b1, +b2}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.half{a0, a1, a2, a3}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.fn_low{b0, b1, b2}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.half{+a0, +a1, +a2, +a3}, +ps2} Con{Ob.Part.kind_low{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.half{a0, a1, a2, a3}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.kind_low{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.half{+a0, +a1, +a2, +a3}, +ps2} Con{Ob.Part.ctor{+b0, +b1, +b2}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.half{a0, a1, a2, a3}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.ctor{b0, b1, b2}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.half{+a0, +a1, +a2, +a3}, +ps2} Con{Ob.Part.eight{+b0, +b1, +b2, +b3, +b4, +b5, +b6, +b7}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.half{a0, a1, a2, a3}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.eight{b0, b1, b2, b3, b4, b5, b6, b7}, qs2}, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.eight{_, _, _, _, _, _, _, _}, _} Con{Ob.Part.half{_, _, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.eight{_, _, _, _, _, _, _, _}, _} Con{Ob.Part.pair{_, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.half{_, _, _, _}, _} Con{Ob.Part.byte{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.half{_, _, _, _}, _} Con{Ob.Part.four{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.half{_, _, _, _}, _} Con{Ob.Part.two{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.half{_, _, _, _}, _} Con{Ob.Part.three{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.half{_, _, _, _}, _} Con{Ob.Part.fn{_, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.half{_, _, _, _}, _} Con{Ob.Part.kind{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.half{_, _, _, _}, _} Con{Ob.Part.fn_low{_, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.half{_, _, _, _}, _} Con{Ob.Part.kind_low{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.half{_, _, _, _}, _} Con{Ob.Part.ctor{_, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.half{_, _, _, _}, _} Con{Ob.Part.eight{_, _, _, _, _, _, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
     case Con{Ob.Part.half{+a0, +a1, +a2, +a3}, +ps2} Con{Ob.Part.half{+b0, +b1, +b2, +b3}, +qs2}:
       +h0 = h
       +he = same.l(Lk.Half.is_eq(a0, a1, a2, a3, b0, b1, b2, b3), z => Lk.Parts.same(ps2, qs2, t, u), h0)
@@ -415,30 +415,30 @@ def parts.same(ps: List<&2, Ob.Part>, qs: List<&2, Ob.Part>, +t: Ob.Rows, +u: Ob
       %q2 : {Ob.Parts.bytes(ps2, t, Ob.Four(a3, Ob.Four(a2, Ob.Four(a1, Ob.Four(a0, r))))) == Ob.Parts.bytes(qs2, u, Ob.Four(b3, Ob.Four(_, Ob.Four(a1, Ob.Four(a0, r))))) : A.Bs()}
       %q3 : {Ob.Parts.bytes(ps2, t, Ob.Four(a3, Ob.Four(a2, Ob.Four(a1, Ob.Four(a0, r))))) == Ob.Parts.bytes(qs2, u, Ob.Four(_, Ob.Four(a2, Ob.Four(a1, Ob.Four(a0, r))))) : A.Bs()}
       parts.same(ps2, qs2, t, u, Ob.Four(a3, Ob.Four(a2, Ob.Four(a1, Ob.Four(a0, r)))), same.r(Lk.Half.is_eq(a0, a1, a2, a3, b0, b1, b2, b3), z => Lk.Parts.same(ps2, qs2, t, u), h0))
-    case Con{Ob.Part.half{+a0, +a1, +a2, +a3}, +ps2} Con{Ob.Part.pair{+b0, +b1}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.half{a0, a1, a2, a3}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.pair{b0, b1}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.pair{+a0, +a1}, +ps2} Con{Ob.Part.byte{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.pair{a0, a1}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.byte{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.pair{+a0, +a1}, +ps2} Con{Ob.Part.four{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.pair{a0, a1}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.four{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.pair{+a0, +a1}, +ps2} Con{Ob.Part.two{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.pair{a0, a1}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.two{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.pair{+a0, +a1}, +ps2} Con{Ob.Part.three{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.pair{a0, a1}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.three{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.pair{+a0, +a1}, +ps2} Con{Ob.Part.fn{+b0, +b1, +b2}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.pair{a0, a1}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.fn{b0, b1, b2}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.pair{+a0, +a1}, +ps2} Con{Ob.Part.kind{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.pair{a0, a1}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.kind{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.pair{+a0, +a1}, +ps2} Con{Ob.Part.fn_low{+b0, +b1, +b2}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.pair{a0, a1}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.fn_low{b0, b1, b2}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.pair{+a0, +a1}, +ps2} Con{Ob.Part.kind_low{+b0}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.pair{a0, a1}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.kind_low{b0}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.pair{+a0, +a1}, +ps2} Con{Ob.Part.ctor{+b0, +b1, +b2}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.pair{a0, a1}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.ctor{b0, b1, b2}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.pair{+a0, +a1}, +ps2} Con{Ob.Part.eight{+b0, +b1, +b2, +b3, +b4, +b5, +b6, +b7}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.pair{a0, a1}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.eight{b0, b1, b2, b3, b4, b5, b6, b7}, qs2}, u, r) : A.Bs()}, h)
-    case Con{Ob.Part.pair{+a0, +a1}, +ps2} Con{Ob.Part.half{+b0, +b1, +b2, +b3}, +qs2}:
-      K.ff({Ob.Parts.bytes(Con{Ob.Part.pair{a0, a1}, ps2}, t, r) == Ob.Parts.bytes(Con{Ob.Part.half{b0, b1, b2, b3}, qs2}, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.half{_, _, _, _}, _} Con{Ob.Part.pair{_, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.pair{_, _}, _} Con{Ob.Part.byte{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.pair{_, _}, _} Con{Ob.Part.four{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.pair{_, _}, _} Con{Ob.Part.two{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.pair{_, _}, _} Con{Ob.Part.three{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.pair{_, _}, _} Con{Ob.Part.fn{_, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.pair{_, _}, _} Con{Ob.Part.kind{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.pair{_, _}, _} Con{Ob.Part.fn_low{_, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.pair{_, _}, _} Con{Ob.Part.kind_low{_}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.pair{_, _}, _} Con{Ob.Part.ctor{_, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.pair{_, _}, _} Con{Ob.Part.eight{_, _, _, _, _, _, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
+    case Con{Ob.Part.pair{_, _}, _} Con{Ob.Part.half{_, _, _, _}, _}:
+      K.ff({Ob.Parts.bytes(ps, t, r) == Ob.Parts.bytes(qs, u, r) : A.Bs()}, h)
     case Con{Ob.Part.pair{+a0, +a1}, +ps2} Con{Ob.Part.pair{+b0, +b1}, +qs2}:
       +h0 = h
       +he = same.l(Bool.and(U32.is_eq(a0, b0), U32.is_eq(a1, b1)), z => Lk.Parts.same(ps2, qs2, t, u), h0)
@@ -502,8 +502,8 @@ def bodies.makes(bs: Bodies(), cs: Bodies(), +u: Nat, +ns: Lk.Numbers, +ms: Lk.N
       h
     case Nil{} Con{_, _}:
       h
-    case Con{+b, +rest} Nil{}:
-      S.or.r(U32.is_eq(x, Lk.Numbers.at(ns, u)), A.Makes(Lk.Bodies.patches(rest, Nil{}, 1n+u, ns, ms, t, s, r), x), bodies.makes(rest, Nil{}, 1n+u, ns, ms, t, s, r, x, h))
+    case Con{_, +rest} Nil{}:
+      S.or.r(U32.is_eq(x, Lk.Numbers.at(ns, u)), A.Makes(Lk.Bodies.patches(rest, cs, 1n+u, ns, ms, t, s, r), x), bodies.makes(rest, cs, 1n+u, ns, ms, t, s, r, x, h))
     case Con{+b, +rest} Con{+c, +more}:
       +i = Lk.Numbers.at(ns, u)
       patch.makes(Lk.Same.if(U32.is_eq(i, Lk.Numbers.at(ms, u)), y => Lk.Body.same(b, c, t, s)), i, b, t, Lk.Bodies.patches(rest, more, 1n+u, ns, ms, t, s, r), x, bodies.makes(rest, more, 1n+u, ns, ms, t, s, r, x, h))
@@ -521,8 +521,8 @@ def sent.up(+same: Bool, +i: U32, +c: Ob.Body, +t0: Ob.Rows, +r: A.Patches(), +o
   match h:
     case Inl{e}:
       Inl{patch.makes(same, i, c, t0, r, x, e)}
-    case Inr{w}:
-      Inr{w}
+    case Inr{_}:
+      h
 
 def at.nil(k: Nat) -> {At(Nil{}, k) == None{} : Maybe<&2, Ob.Body>}:
   match k:
@@ -551,19 +551,19 @@ def bodies.sent(bs: Bodies(), cs: Bodies(), k: Nat, +u: Nat, +ns: Lk.Numbers, +m
       K.none.some(Ob.Body, Sent(r, ds, j, Lk.Numbers.at(ns, Nat.add(j, u)), Lk.Numbers.at(ms, Nat.add(j, u)), b, t, s), b, e)
     case Con{+c, +rest} Nil{} 0n:
       +i = Lk.Numbers.at(ns, u)
-      %K.some.inj(Ob.Body, c, b, e) : Sent(Con{Lk.Patch.fn{i, c, t}, Lk.Bodies.patches(rest, Nil{}, 1n+u, ns, ms, t, s, r)}, Nil{}, 0n, i, Lk.Numbers.at(ms, u), _, t, s)
-      Inl{(%Equal.sym(Bool, U32.is_eq(i, i), True{}, S.u32.refl(i)) : {Bool.or(_, A.Makes(Lk.Bodies.patches(rest, Nil{}, 1n+u, ns, ms, t, s, r), i)) == True{} : Bool}; {==})}
+      %K.some.inj(Ob.Body, c, b, e) : Sent(Con{Lk.Patch.fn{i, c, t}, Lk.Bodies.patches(rest, cs, 1n+u, ns, ms, t, s, r)}, cs, 0n, i, Lk.Numbers.at(ms, u), _, t, s)
+      Inl{(%Equal.sym(Bool, U32.is_eq(i, i), True{}, S.u32.refl(i)) : {Bool.or(_, A.Makes(Lk.Bodies.patches(rest, cs, 1n+u, ns, ms, t, s, r), i)) == True{} : Bool}; {==})}
     case Con{+c, +rest} Nil{} 1n++j:
-      %K.add.succ(j, u) : Sent(Con{Lk.Patch.fn{Lk.Numbers.at(ns, u), c, t}, Lk.Bodies.patches(rest, Nil{}, 1n+u, ns, ms, t, s, r)}, Nil{}, 1n+j, Lk.Numbers.at(ns, _), Lk.Numbers.at(ms, _), b, t, s)
-      sent.new(Lk.Numbers.at(ns, u), c, t, Lk.Bodies.patches(rest, Nil{}, 1n+u, ns, ms, t, s, r), j, Lk.Numbers.at(ns, Nat.add(j, 1n+u)), Lk.Numbers.at(ms, Nat.add(j, 1n+u)), b, t, s, bodies.sent(rest, Nil{}, j, 1n+u, ns, ms, t, s, r, b, e))
+      %K.add.succ(j, u) : Sent(Con{Lk.Patch.fn{Lk.Numbers.at(ns, u), c, t}, Lk.Bodies.patches(rest, cs, 1n+u, ns, ms, t, s, r)}, cs, 1n+j, Lk.Numbers.at(ns, _), Lk.Numbers.at(ms, _), b, t, s)
+      sent.new(Lk.Numbers.at(ns, u), c, t, Lk.Bodies.patches(rest, cs, 1n+u, ns, ms, t, s, r), j, Lk.Numbers.at(ns, Nat.add(j, 1n+u)), Lk.Numbers.at(ms, Nat.add(j, 1n+u)), b, t, s, bodies.sent(rest, cs, j, 1n+u, ns, ms, t, s, r, b, e))
     case Con{+c, +rest} Con{+d, +more} 0n:
       +i = Lk.Numbers.at(ns, u)
       +j = Lk.Numbers.at(ms, u)
-      %K.some.inj(Ob.Body, c, b, e) : Sent(Lk.Body.patch(Lk.Same.if(U32.is_eq(i, j), y => Lk.Body.same(c, d, t, s)), i, c, t, Lk.Bodies.patches(rest, more, 1n+u, ns, ms, t, s, r)), Con{d, more}, 0n, i, j, _, t, s)
+      %K.some.inj(Ob.Body, c, b, e) : Sent(Lk.Body.patch(Lk.Same.if(U32.is_eq(i, j), y => Lk.Body.same(c, d, t, s)), i, c, t, Lk.Bodies.patches(rest, more, 1n+u, ns, ms, t, s, r)), cs, 0n, i, j, _, t, s)
       here.if(Lk.Same.if(U32.is_eq(i, j), y => Lk.Body.same(c, d, t, s)), c, d, more, i, j, t, s, Lk.Bodies.patches(rest, more, 1n+u, ns, ms, t, s, r), {==})
     case Con{+c, +rest} Con{+d, +more} 1n++j:
       +i = Lk.Numbers.at(ns, u)
-      %K.add.succ(j, u) : Sent(Lk.Body.patch(Lk.Same.if(U32.is_eq(i, Lk.Numbers.at(ms, u)), y => Lk.Body.same(c, d, t, s)), i, c, t, Lk.Bodies.patches(rest, more, 1n+u, ns, ms, t, s, r)), Con{d, more}, 1n+j, Lk.Numbers.at(ns, _), Lk.Numbers.at(ms, _), b, t, s)
+      %K.add.succ(j, u) : Sent(Lk.Body.patch(Lk.Same.if(U32.is_eq(i, Lk.Numbers.at(ms, u)), y => Lk.Body.same(c, d, t, s)), i, c, t, Lk.Bodies.patches(rest, more, 1n+u, ns, ms, t, s, r)), cs, 1n+j, Lk.Numbers.at(ns, _), Lk.Numbers.at(ms, _), b, t, s)
       sent.up(Lk.Same.if(U32.is_eq(i, Lk.Numbers.at(ms, u)), y => Lk.Body.same(c, d, t, s)), i, c, t, Lk.Bodies.patches(rest, more, 1n+u, ns, ms, t, s, r), d, more, j, Lk.Numbers.at(ns, Nat.add(j, 1n+u)), Lk.Numbers.at(ms, Nat.add(j, 1n+u)), b, t, s, bodies.sent(rest, more, j, 1n+u, ns, ms, t, s, r, b, e))
 
 def code.sent(c: Lk.Code, d: Lk.Code, +k: Nat, +r: A.Patches(), +b: Ob.Body, e: {At(Code.bodies(c), k) == Some{b} : Maybe<&2, Ob.Body>}) ->
@@ -611,8 +611,8 @@ def goes.up(+c: Lk.Code, +d: Lk.Code, +r: A.Patches(), -cs: Bodies(), -k: Nat, +
   match h:
     case Inl{e}:
       Inl{code.makes(c, d, r, x, e)}
-    case Inr{w}:
-      Inr{w}
+    case Inr{_}:
+      h
 
 # FACT: each function of the homes that go out is among the patches, or it was there
 def homes.sent(hs: Homes(), +o: Lk.Linked, +l: Lk.Linked, +r: A.Patches(), +h: Nt.Home, +u: Nat, +b: Ob.Body, +e: Is(l, h, u, b), m: Mem(hs, h)) -> Goes(Lk.Homes.patches(hs, o, l, r), o, l, h, u, b):
@@ -662,9 +662,9 @@ def bodies.gives(bs: Bodies(), cs: Bodies(), +u: Nat, +ns: Lk.Numbers, +ms: Lk.N
       o
     case Nil{} Con{_, _}:
       o
-    case Con{+b, +rest} Nil{}:
+    case Con{_, +rest} Nil{}:
       (g1, g2) = g
-      (g1, bodies.gives(rest, Nil{}, 1n+u, ns, ms, t, s, r, x, w, g2, o))
+      (g1, bodies.gives(rest, cs, 1n+u, ns, ms, t, s, r, x, w, g2, o))
     case Con{+b, +rest} Con{+c, +more}:
       (g1, g2) = g
       +i = Lk.Numbers.at(ns, u)
@@ -714,8 +714,8 @@ def bodies.fns(bs: Bodies(), cs: Bodies(), +u: Nat, +ns: Lk.Numbers, +ms: Lk.Num
       f
     case Nil{} Con{_, _}:
       f
-    case Con{+b, +rest} Nil{}:
-      ({==}, bodies.fns(rest, Nil{}, 1n+u, ns, ms, t, s, r, f))
+    case Con{_, +rest} Nil{}:
+      ({==}, bodies.fns(rest, cs, 1n+u, ns, ms, t, s, r, f))
     case Con{+b, +rest} Con{+c, +more}:
       +i = Lk.Numbers.at(ns, u)
       patch.fns(Lk.Same.if(U32.is_eq(i, Lk.Numbers.at(ms, u)), y => Lk.Body.same(b, c, t, s)), i, b, t, Lk.Bodies.patches(rest, more, 1n+u, ns, ms, t, s, r), bodies.fns(rest, more, 1n+u, ns, ms, t, s, r, f))
@@ -745,8 +745,8 @@ def fn.only(p: Lk.Patch, -q: Lk.Part, -n: Lk.Naming, f: {Patch.is_fn(p) == True{
       Unit{}
     case Lk.Patch.names{_, _}:
       Unit{}
-    case Lk.Patch.part{+p0, +m}:
-      K.ff(A.Patch.only(Lk.Patch.part{p0, m}, q, n), f)
+    case Lk.Patch.part{_, _}:
+      K.ff(A.Patch.only(p, q, n), f)
     case Lk.Patch.fn{_, _, _}:
       Unit{}
 

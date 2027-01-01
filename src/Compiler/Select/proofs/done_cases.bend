@@ -32,77 +32,77 @@ def shape.fst(-vs: Fl.Val, h: Gc.And(Ss.T(Re.Val.is_good(vs, Re.Place.fields{}))
 
 def shape.good(u: Fl.Val, h: Co.Shape(u)) -> Ss.T(Sg.Fields.good(Fl.Val.view(u))):
   match u:
-    case Fl.Val.lab{+c0}:
-      Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(Fl.Val.lab{c0}))), h)
+    case Fl.Val.lab{_}:
+      Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(u))), h)
     case Fl.Val.rfl{}:
-      Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(Fl.Val.rfl{}))), h)
+      Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(u))), h)
     case Fl.Val.opq{}:
-      Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(Fl.Val.opq{}))), h)
-    case Fl.Val.tup{Bk.Quan.Q0{}, +c0, +c1}:
-      Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(Fl.Val.tup{Bk.Quan.Q0{}, c0, c1}))), h)
-    case Fl.Val.tup{Bk.Quan.Q1{}, +c0, +c1}:
-      Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(Fl.Val.tup{Bk.Quan.Q1{}, c0, c1}))), h)
-    case Fl.Val.tup{Bk.Quan.Q2{}, +c0, +c1}:
-      Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(Fl.Val.tup{Bk.Quan.Q2{}, c0, c1}))), h)
-    case Fl.Val.ctor{+c0, +c1}:
+      Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(u))), h)
+    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
+      Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(u))), h)
+    case Fl.Val.tup{Bk.Quan.Q1{}, _, _}:
+      Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(u))), h)
+    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
+      Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(u))), h)
+    case Fl.Val.ctor{_, +c1}:
       shape.fst(c1, h)
     case Fl.Val.nat{0n}:
-      Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(Fl.Val.nat{0n}))), h)
+      Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(u))), h)
     case Fl.Val.nat{1n+(+c0)}:
       Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(Fl.Val.nat{1n+c0}))), h)
-    case Fl.Val.u32{U32{+c0}}:
-      Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(Fl.Val.u32{U32{c0}}))), h)
-    case Fl.Val.word{0n, +c0}:
-      Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(Fl.Val.word{0n, c0}))), h)
+    case Fl.Val.u32{U32{_}}:
+      Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(u))), h)
+    case Fl.Val.word{0n, _}:
+      Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(u))), h)
     case Fl.Val.word{1n+(+c0), WCon{+c1, +c2}}:
       Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(Fl.Val.word{1n+c0, WCon{c1, c2}}))), h)
-    case Fl.Val.odd{+c0}:
+    case Fl.Val.odd{_}:
       {==}
-    case Fl.Val.fun{+c0, +c1}:
-      Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(Fl.Val.fun{c0, c1}))), h)
-    case Fl.Val.exp{+c0, +c1}:
-      Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(Fl.Val.exp{c0, c1}))), h)
+    case Fl.Val.fun{_, _}:
+      Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(u))), h)
+    case Fl.Val.exp{_, _}:
+      Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(u))), h)
     case Fl.Val.nil{}:
-      Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(Fl.Val.nil{}))), h)
-    case Fl.Val.con{+c0, +c1}:
-      Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(Fl.Val.con{c0, c1}))), h)
+      Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(u))), h)
+    case Fl.Val.con{_, _}:
+      Empty.absurd(Ss.T(Sg.Fields.good(Fl.Val.view(u))), h)
 
 # LEMMA: so are those of the constructor that v is read as
 def read.good(v: Fl.Val, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{}))) -> Ss.T(Sg.Fields.good(Dr.Read(v))):
   match v:
-    case Fl.Val.lab{+c0}:
+    case Fl.Val.lab{_}:
       {==}
     case Fl.Val.rfl{}:
       {==}
     case Fl.Val.opq{}:
       {==}
     case Fl.Val.tup{Bk.Quan.Q0{}, +c0, +c1}:
-      shape.good(Ds.Val.strict(Fl.Val.tup{Bk.Quan.Q0{}, c0, c1}), Co.strict.shape(Fl.Val.tup{Bk.Quan.Q0{}, c0, c1}, good))
+      shape.good(Ds.Val.strict(v), Co.strict.shape(v, good))
     case Fl.Val.tup{Bk.Quan.Q1{}, +c0, +c1}:
-      shape.good(Ds.Val.strict(Fl.Val.tup{Bk.Quan.Q1{}, c0, c1}), Co.strict.shape(Fl.Val.tup{Bk.Quan.Q1{}, c0, c1}, good))
+      shape.good(Ds.Val.strict(v), Co.strict.shape(v, good))
     case Fl.Val.tup{Bk.Quan.Q2{}, +c0, +c1}:
-      shape.good(Ds.Val.strict(Fl.Val.tup{Bk.Quan.Q2{}, c0, c1}), Co.strict.shape(Fl.Val.tup{Bk.Quan.Q2{}, c0, c1}, good))
+      shape.good(Ds.Val.strict(v), Co.strict.shape(v, good))
     case Fl.Val.ctor{+c0, +c1}:
-      Sg.view.good(Fl.Val.ctor{c0, c1}, good)
+      Sg.view.good(v, good)
     case Fl.Val.nat{0n}:
-      Sg.view.good(Fl.Val.nat{0n}, good)
+      Sg.view.good(v, good)
     case Fl.Val.nat{1n+(+c0)}:
       Sg.view.good(Fl.Val.nat{1n+c0}, good)
     case Fl.Val.u32{U32{+c0}}:
-      Sg.view.good(Fl.Val.u32{U32{c0}}, good)
+      Sg.view.good(v, good)
     case Fl.Val.word{0n, +c0}:
-      Sg.view.good(Fl.Val.word{0n, c0}, good)
+      Sg.view.good(v, good)
     case Fl.Val.word{1n+(+c0), WCon{+c1, +c2}}:
       Sg.view.good(Fl.Val.word{1n+c0, WCon{c1, c2}}, good)
-    case Fl.Val.odd{+c0}:
+    case Fl.Val.odd{_}:
       {==}
-    case Fl.Val.fun{+c0, +c1}:
+    case Fl.Val.fun{_, _}:
       {==}
-    case Fl.Val.exp{+c0, +c1}:
+    case Fl.Val.exp{_, _}:
       {==}
     case Fl.Val.nil{}:
       {==}
-    case Fl.Val.con{+c0, +c1}:
+    case Fl.Val.con{_, _}:
       {==}
 
 # Lists
@@ -138,19 +138,19 @@ def at.no(z: Bool, +a: Fl.Val, +b: Fl.Val) -> {Dr.List.at(False{}, z, Fl.Val.con
 def at.nil(c: Bool, z: Bool, +k: List<&2, Word(8n)>, +e: {Sd.Name.is_eq(k, Pg.Program.name.con()) == c : Bool}, +f: {Sd.Name.is_eq(k, Pg.Program.name.nil()) == z : Bool}) -> List.case(Some{Fl.View{k, Fl.Val.nil{}}}):
   match z:
     case True{}:
-      Inr{(K.and.f(Sd.Name.is_eq(k, Pg.Program.name.con())), Inl{(K.and.i(Sd.Name.is_eq(k, Pg.Program.name.nil()), True{}, f, {==}),
-        (%Equal.sym(Bool, Sd.Name.is_eq(k, Pg.Program.name.nil()), True{}, f) : {Dr.List.at(Sd.Name.is_eq(k, Pg.Program.name.con()), _, Fl.Val.nil{}) == Some{Nil{}} : Maybe<&2, List<&2, Word(8n)>>}; nil.yes(Sd.Name.is_eq(k, Pg.Program.name.con()))))})}
+      Inr{(K.and.f(Sd.Name.is_eq(k, Pg.Program.name.con())), Inl{(K.and.i(Sd.Name.is_eq(k, Pg.Program.name.nil()), z, f, {==}),
+        (%Equal.sym(Bool, Sd.Name.is_eq(k, Pg.Program.name.nil()), z, f) : {Dr.List.at(Sd.Name.is_eq(k, Pg.Program.name.con()), _, Fl.Val.nil{}) == Some{Nil{}} : Maybe<&2, List<&2, Word(8n)>>}; nil.yes(Sd.Name.is_eq(k, Pg.Program.name.con()))))})}
     case False{}:
-      Inr{(K.and.f(Sd.Name.is_eq(k, Pg.Program.name.con())), Inr{((%Equal.sym(Bool, Sd.Name.is_eq(k, Pg.Program.name.nil()), False{}, f) : {Bool.and(_, True{}) == False{} : Bool}; {==}),
-        (%Equal.sym(Bool, Sd.Name.is_eq(k, Pg.Program.name.nil()), False{}, f) : {Dr.List.at(Sd.Name.is_eq(k, Pg.Program.name.con()), _, Fl.Val.nil{}) == None{} : Maybe<&2, List<&2, Word(8n)>>}; nil.no(Sd.Name.is_eq(k, Pg.Program.name.con()))))})}
+      Inr{(K.and.f(Sd.Name.is_eq(k, Pg.Program.name.con())), Inr{((%Equal.sym(Bool, Sd.Name.is_eq(k, Pg.Program.name.nil()), z, f) : {Bool.and(_, True{}) == z : Bool}; {==}),
+        (%Equal.sym(Bool, Sd.Name.is_eq(k, Pg.Program.name.nil()), z, f) : {Dr.List.at(Sd.Name.is_eq(k, Pg.Program.name.con()), _, Fl.Val.nil{}) == None{} : Maybe<&2, List<&2, Word(8n)>>}; nil.no(Sd.Name.is_eq(k, Pg.Program.name.con()))))})}
 
 def at.two(c: Bool, +k: List<&2, Word(8n)>, +a: Fl.Val, +b: Fl.Val, +e: {Sd.Name.is_eq(k, Pg.Program.name.con()) == c : Bool}) -> List.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, Fl.Val.nil{}}}}}):
   match c:
     case True{}:
       Inl{(k, (a, (b, ({==}, e))))}
     case False{}:
-      Inr{((%Equal.sym(Bool, Sd.Name.is_eq(k, Pg.Program.name.con()), False{}, e) : {Bool.and(_, True{}) == False{} : Bool}; {==}), Inr{(K.and.f(Sd.Name.is_eq(k, Pg.Program.name.nil())),
-        (%Equal.sym(Bool, Sd.Name.is_eq(k, Pg.Program.name.con()), False{}, e) : {Dr.List.at(_, Sd.Name.is_eq(k, Pg.Program.name.nil()), Fl.Val.con{a, Fl.Val.con{b, Fl.Val.nil{}}}) == None{} : Maybe<&2, List<&2, Word(8n)>>}; at.no(Sd.Name.is_eq(k, Pg.Program.name.nil()), a, b)))})}
+      Inr{((%Equal.sym(Bool, Sd.Name.is_eq(k, Pg.Program.name.con()), c, e) : {Bool.and(_, True{}) == c : Bool}; {==}), Inr{(K.and.f(Sd.Name.is_eq(k, Pg.Program.name.nil())),
+        (%Equal.sym(Bool, Sd.Name.is_eq(k, Pg.Program.name.con()), c, e) : {Dr.List.at(_, Sd.Name.is_eq(k, Pg.Program.name.nil()), Fl.Val.con{a, Fl.Val.con{b, Fl.Val.nil{}}}) == None{} : Maybe<&2, List<&2, Word(8n)>>}; at.no(Sd.Name.is_eq(k, Pg.Program.name.nil()), a, b)))})}
 
 # other fields
 def at.other(+k: List<&2, Word(8n)>, +vs: Fl.Val, +h: {Dr.Is.other(vs) == True{} : Bool}, +two: {Nat.is_eq(2n, Fl.Val.length(vs)) == False{} : Bool}, +zero: {Nat.is_eq(0n, Fl.Val.length(vs)) == False{} : Bool}) -> List.case(Some{Fl.View{k, vs}}):
@@ -160,110 +160,110 @@ def at.other(+k: List<&2, Word(8n)>, +vs: Fl.Val, +h: {Dr.Is.other(vs) == True{}
 
 def list.two(ws: Fl.Val, +k: List<&2, Word(8n)>, +a: Fl.Val, +b: Fl.Val, +good: Ss.T(Re.Val.is_good(ws, Re.Place.fields{}))) -> List.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, ws}}}}):
   match ws:
-    case Fl.Val.lab{+c0}:
-      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, Fl.Val.lab{c0}}}}}), good)
+    case Fl.Val.lab{_}:
+      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, ws}}}}), good)
     case Fl.Val.rfl{}:
-      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, Fl.Val.rfl{}}}}}), good)
+      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, ws}}}}), good)
     case Fl.Val.opq{}:
-      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, Fl.Val.opq{}}}}}), good)
-    case Fl.Val.tup{Bk.Quan.Q0{}, +c0, +c1}:
-      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, Fl.Val.tup{Bk.Quan.Q0{}, c0, c1}}}}}), good)
-    case Fl.Val.tup{Bk.Quan.Q1{}, +c0, +c1}:
-      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, Fl.Val.tup{Bk.Quan.Q1{}, c0, c1}}}}}), good)
-    case Fl.Val.tup{Bk.Quan.Q2{}, +c0, +c1}:
-      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, Fl.Val.tup{Bk.Quan.Q2{}, c0, c1}}}}}), good)
-    case Fl.Val.ctor{+c0, +c1}:
-      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, Fl.Val.ctor{c0, c1}}}}}), good)
+      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, ws}}}}), good)
+    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
+      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, ws}}}}), good)
+    case Fl.Val.tup{Bk.Quan.Q1{}, _, _}:
+      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, ws}}}}), good)
+    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
+      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, ws}}}}), good)
+    case Fl.Val.ctor{_, _}:
+      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, ws}}}}), good)
     case Fl.Val.nat{0n}:
-      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, Fl.Val.nat{0n}}}}}), good)
+      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, ws}}}}), good)
     case Fl.Val.nat{1n+(+c0)}:
       K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, Fl.Val.nat{1n+c0}}}}}), good)
-    case Fl.Val.u32{U32{+c0}}:
-      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, Fl.Val.u32{U32{c0}}}}}}), good)
-    case Fl.Val.word{0n, +c0}:
-      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, Fl.Val.word{0n, c0}}}}}), good)
+    case Fl.Val.u32{U32{_}}:
+      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, ws}}}}), good)
+    case Fl.Val.word{0n, _}:
+      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, ws}}}}), good)
     case Fl.Val.word{1n+(+c0), WCon{+c1, +c2}}:
       K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, Fl.Val.word{1n+c0, WCon{c1, c2}}}}}}), good)
-    case Fl.Val.odd{+c0}:
-      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, Fl.Val.odd{c0}}}}}), good)
-    case Fl.Val.fun{+c0, +c1}:
-      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, Fl.Val.fun{c0, c1}}}}}), good)
-    case Fl.Val.exp{+c0, +c1}:
-      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, Fl.Val.exp{c0, c1}}}}}), good)
+    case Fl.Val.odd{_}:
+      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, ws}}}}), good)
+    case Fl.Val.fun{_, _}:
+      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, ws}}}}), good)
+    case Fl.Val.exp{_, _}:
+      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, ws}}}}), good)
     case Fl.Val.nil{}:
       at.two(Sd.Name.is_eq(k, Pg.Program.name.con()), k, a, b, {==})
     case Fl.Val.con{+c0, +c1}:
-      at.other(k, Fl.Val.con{a, Fl.Val.con{b, Fl.Val.con{c0, c1}}}, {==}, {==}, {==})
+      at.other(k, Fl.Val.con{a, Fl.Val.con{b, ws}}, {==}, {==}, {==})
 
 def list.one(ws: Fl.Val, +k: List<&2, Word(8n)>, +a: Fl.Val, +good: Ss.T(Re.Val.is_good(ws, Re.Place.fields{}))) -> List.case(Some{Fl.View{k, Fl.Val.con{a, ws}}}):
   match ws:
-    case Fl.Val.lab{+c0}:
-      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.lab{c0}}}}), good)
+    case Fl.Val.lab{_}:
+      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, ws}}}), good)
     case Fl.Val.rfl{}:
-      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.rfl{}}}}), good)
+      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, ws}}}), good)
     case Fl.Val.opq{}:
-      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.opq{}}}}), good)
-    case Fl.Val.tup{Bk.Quan.Q0{}, +c0, +c1}:
-      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.tup{Bk.Quan.Q0{}, c0, c1}}}}), good)
-    case Fl.Val.tup{Bk.Quan.Q1{}, +c0, +c1}:
-      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.tup{Bk.Quan.Q1{}, c0, c1}}}}), good)
-    case Fl.Val.tup{Bk.Quan.Q2{}, +c0, +c1}:
-      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.tup{Bk.Quan.Q2{}, c0, c1}}}}), good)
-    case Fl.Val.ctor{+c0, +c1}:
-      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.ctor{c0, c1}}}}), good)
+      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, ws}}}), good)
+    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
+      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, ws}}}), good)
+    case Fl.Val.tup{Bk.Quan.Q1{}, _, _}:
+      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, ws}}}), good)
+    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
+      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, ws}}}), good)
+    case Fl.Val.ctor{_, _}:
+      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, ws}}}), good)
     case Fl.Val.nat{0n}:
-      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.nat{0n}}}}), good)
+      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, ws}}}), good)
     case Fl.Val.nat{1n+(+c0)}:
       K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.nat{1n+c0}}}}), good)
-    case Fl.Val.u32{U32{+c0}}:
-      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.u32{U32{c0}}}}}), good)
-    case Fl.Val.word{0n, +c0}:
-      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.word{0n, c0}}}}), good)
+    case Fl.Val.u32{U32{_}}:
+      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, ws}}}), good)
+    case Fl.Val.word{0n, _}:
+      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, ws}}}), good)
     case Fl.Val.word{1n+(+c0), WCon{+c1, +c2}}:
       K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.word{1n+c0, WCon{c1, c2}}}}}), good)
-    case Fl.Val.odd{+c0}:
-      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.odd{c0}}}}), good)
-    case Fl.Val.fun{+c0, +c1}:
-      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.fun{c0, c1}}}}), good)
-    case Fl.Val.exp{+c0, +c1}:
-      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.exp{c0, c1}}}}), good)
+    case Fl.Val.odd{_}:
+      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, ws}}}), good)
+    case Fl.Val.fun{_, _}:
+      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, ws}}}), good)
+    case Fl.Val.exp{_, _}:
+      K.ff(List.case(Some{Fl.View{k, Fl.Val.con{a, ws}}}), good)
     case Fl.Val.nil{}:
-      at.other(k, Fl.Val.con{a, Fl.Val.nil{}}, {==}, {==}, {==})
+      at.other(k, Fl.Val.con{a, ws}, {==}, {==}, {==})
     case Fl.Val.con{+c0, +c1}:
       list.two(c1, k, a, c0, Rk.field.rest(c0, c1, good))
 
 def list.fields(vs: Fl.Val, +k: List<&2, Word(8n)>, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{}))) -> List.case(Some{Fl.View{k, vs}}):
   match vs:
-    case Fl.Val.lab{+c0}:
-      K.ff(List.case(Some{Fl.View{k, Fl.Val.lab{c0}}}), good)
+    case Fl.Val.lab{_}:
+      K.ff(List.case(Some{Fl.View{k, vs}}), good)
     case Fl.Val.rfl{}:
-      K.ff(List.case(Some{Fl.View{k, Fl.Val.rfl{}}}), good)
+      K.ff(List.case(Some{Fl.View{k, vs}}), good)
     case Fl.Val.opq{}:
-      K.ff(List.case(Some{Fl.View{k, Fl.Val.opq{}}}), good)
-    case Fl.Val.tup{Bk.Quan.Q0{}, +c0, +c1}:
-      K.ff(List.case(Some{Fl.View{k, Fl.Val.tup{Bk.Quan.Q0{}, c0, c1}}}), good)
-    case Fl.Val.tup{Bk.Quan.Q1{}, +c0, +c1}:
-      K.ff(List.case(Some{Fl.View{k, Fl.Val.tup{Bk.Quan.Q1{}, c0, c1}}}), good)
-    case Fl.Val.tup{Bk.Quan.Q2{}, +c0, +c1}:
-      K.ff(List.case(Some{Fl.View{k, Fl.Val.tup{Bk.Quan.Q2{}, c0, c1}}}), good)
-    case Fl.Val.ctor{+c0, +c1}:
-      K.ff(List.case(Some{Fl.View{k, Fl.Val.ctor{c0, c1}}}), good)
+      K.ff(List.case(Some{Fl.View{k, vs}}), good)
+    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
+      K.ff(List.case(Some{Fl.View{k, vs}}), good)
+    case Fl.Val.tup{Bk.Quan.Q1{}, _, _}:
+      K.ff(List.case(Some{Fl.View{k, vs}}), good)
+    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
+      K.ff(List.case(Some{Fl.View{k, vs}}), good)
+    case Fl.Val.ctor{_, _}:
+      K.ff(List.case(Some{Fl.View{k, vs}}), good)
     case Fl.Val.nat{0n}:
-      K.ff(List.case(Some{Fl.View{k, Fl.Val.nat{0n}}}), good)
+      K.ff(List.case(Some{Fl.View{k, vs}}), good)
     case Fl.Val.nat{1n+(+c0)}:
       K.ff(List.case(Some{Fl.View{k, Fl.Val.nat{1n+c0}}}), good)
-    case Fl.Val.u32{U32{+c0}}:
-      K.ff(List.case(Some{Fl.View{k, Fl.Val.u32{U32{c0}}}}), good)
-    case Fl.Val.word{0n, +c0}:
-      K.ff(List.case(Some{Fl.View{k, Fl.Val.word{0n, c0}}}), good)
+    case Fl.Val.u32{U32{_}}:
+      K.ff(List.case(Some{Fl.View{k, vs}}), good)
+    case Fl.Val.word{0n, _}:
+      K.ff(List.case(Some{Fl.View{k, vs}}), good)
     case Fl.Val.word{1n+(+c0), WCon{+c1, +c2}}:
       K.ff(List.case(Some{Fl.View{k, Fl.Val.word{1n+c0, WCon{c1, c2}}}}), good)
-    case Fl.Val.odd{+c0}:
-      K.ff(List.case(Some{Fl.View{k, Fl.Val.odd{c0}}}), good)
-    case Fl.Val.fun{+c0, +c1}:
-      K.ff(List.case(Some{Fl.View{k, Fl.Val.fun{c0, c1}}}), good)
-    case Fl.Val.exp{+c0, +c1}:
-      K.ff(List.case(Some{Fl.View{k, Fl.Val.exp{c0, c1}}}), good)
+    case Fl.Val.odd{_}:
+      K.ff(List.case(Some{Fl.View{k, vs}}), good)
+    case Fl.Val.fun{_, _}:
+      K.ff(List.case(Some{Fl.View{k, vs}}), good)
+    case Fl.Val.exp{_, _}:
+      K.ff(List.case(Some{Fl.View{k, vs}}), good)
     case Fl.Val.nil{}:
       at.nil(Sd.Name.is_eq(k, Pg.Program.name.con()), Sd.Name.is_eq(k, Pg.Program.name.nil()), k, {==}, {==})
     case Fl.Val.con{+c0, +c1}:
@@ -303,8 +303,8 @@ def ask.at(d: Bool, +k: List<&2, Word(8n)>, +a: Fl.Val, +b: Fl.Val, +e: {Sd.Name
     case True{}:
       Inl{(k, (a, (b, ({==}, e))))}
     case False{}:
-      Inr{((%Equal.sym(Bool, Sd.Name.is_eq(k, Sn.Session.name.do()), False{}, e) : {Bool.and(_, True{}) == False{} : Bool}; {==}),
-        (%Equal.sym(Bool, Sd.Name.is_eq(k, Sn.Session.name.do()), False{}, e) : {Fs.Ask.if(_, Fs.Val.bytes(a), b) == Fs.Turn.none{} : Fs.Turn}; if.not(Fs.Val.bytes(a), b)))}
+      Inr{((%Equal.sym(Bool, Sd.Name.is_eq(k, Sn.Session.name.do()), d, e) : {Bool.and(_, True{}) == d : Bool}; {==}),
+        (%Equal.sym(Bool, Sd.Name.is_eq(k, Sn.Session.name.do()), d, e) : {Fs.Ask.if(_, Fs.Val.bytes(a), b) == Fs.Turn.none{} : Fs.Turn}; if.not(Fs.Val.bytes(a), b)))}
 
 def ask.other(+k: List<&2, Word(8n)>, +vs: Fl.Val, +h: {Dr.Is.other(vs) == True{} : Bool}, +two: {Nat.is_eq(2n, Fl.Val.length(vs)) == False{} : Bool}) -> Ask.case(Some{Fl.View{k, vs}}):
   Inr{((%Equal.sym(Bool, Nat.is_eq(2n, Fl.Val.length(vs)), False{}, two) : {Bool.and(Sd.Name.is_eq(k, Sn.Session.name.do()), _) == False{} : Bool}; K.and.f(Sd.Name.is_eq(k, Sn.Session.name.do()))),
@@ -312,110 +312,110 @@ def ask.other(+k: List<&2, Word(8n)>, +vs: Fl.Val, +h: {Dr.Is.other(vs) == True{
 
 def ask.two(ws: Fl.Val, +k: List<&2, Word(8n)>, +a: Fl.Val, +b: Fl.Val, +good: Ss.T(Re.Val.is_good(ws, Re.Place.fields{}))) -> Ask.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, ws}}}}):
   match ws:
-    case Fl.Val.lab{+c0}:
-      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, Fl.Val.lab{c0}}}}}), good)
+    case Fl.Val.lab{_}:
+      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, ws}}}}), good)
     case Fl.Val.rfl{}:
-      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, Fl.Val.rfl{}}}}}), good)
+      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, ws}}}}), good)
     case Fl.Val.opq{}:
-      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, Fl.Val.opq{}}}}}), good)
-    case Fl.Val.tup{Bk.Quan.Q0{}, +c0, +c1}:
-      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, Fl.Val.tup{Bk.Quan.Q0{}, c0, c1}}}}}), good)
-    case Fl.Val.tup{Bk.Quan.Q1{}, +c0, +c1}:
-      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, Fl.Val.tup{Bk.Quan.Q1{}, c0, c1}}}}}), good)
-    case Fl.Val.tup{Bk.Quan.Q2{}, +c0, +c1}:
-      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, Fl.Val.tup{Bk.Quan.Q2{}, c0, c1}}}}}), good)
-    case Fl.Val.ctor{+c0, +c1}:
-      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, Fl.Val.ctor{c0, c1}}}}}), good)
+      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, ws}}}}), good)
+    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
+      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, ws}}}}), good)
+    case Fl.Val.tup{Bk.Quan.Q1{}, _, _}:
+      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, ws}}}}), good)
+    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
+      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, ws}}}}), good)
+    case Fl.Val.ctor{_, _}:
+      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, ws}}}}), good)
     case Fl.Val.nat{0n}:
-      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, Fl.Val.nat{0n}}}}}), good)
+      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, ws}}}}), good)
     case Fl.Val.nat{1n+(+c0)}:
       K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, Fl.Val.nat{1n+c0}}}}}), good)
-    case Fl.Val.u32{U32{+c0}}:
-      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, Fl.Val.u32{U32{c0}}}}}}), good)
-    case Fl.Val.word{0n, +c0}:
-      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, Fl.Val.word{0n, c0}}}}}), good)
+    case Fl.Val.u32{U32{_}}:
+      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, ws}}}}), good)
+    case Fl.Val.word{0n, _}:
+      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, ws}}}}), good)
     case Fl.Val.word{1n+(+c0), WCon{+c1, +c2}}:
       K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, Fl.Val.word{1n+c0, WCon{c1, c2}}}}}}), good)
-    case Fl.Val.odd{+c0}:
-      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, Fl.Val.odd{c0}}}}}), good)
-    case Fl.Val.fun{+c0, +c1}:
-      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, Fl.Val.fun{c0, c1}}}}}), good)
-    case Fl.Val.exp{+c0, +c1}:
-      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, Fl.Val.exp{c0, c1}}}}}), good)
+    case Fl.Val.odd{_}:
+      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, ws}}}}), good)
+    case Fl.Val.fun{_, _}:
+      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, ws}}}}), good)
+    case Fl.Val.exp{_, _}:
+      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.con{b, ws}}}}), good)
     case Fl.Val.nil{}:
       ask.at(Sd.Name.is_eq(k, Sn.Session.name.do()), k, a, b, {==})
     case Fl.Val.con{+c0, +c1}:
-      ask.other(k, Fl.Val.con{a, Fl.Val.con{b, Fl.Val.con{c0, c1}}}, {==}, {==})
+      ask.other(k, Fl.Val.con{a, Fl.Val.con{b, ws}}, {==}, {==})
 
 def ask.one(ws: Fl.Val, +k: List<&2, Word(8n)>, +a: Fl.Val, +good: Ss.T(Re.Val.is_good(ws, Re.Place.fields{}))) -> Ask.case(Some{Fl.View{k, Fl.Val.con{a, ws}}}):
   match ws:
-    case Fl.Val.lab{+c0}:
-      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.lab{c0}}}}), good)
+    case Fl.Val.lab{_}:
+      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, ws}}}), good)
     case Fl.Val.rfl{}:
-      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.rfl{}}}}), good)
+      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, ws}}}), good)
     case Fl.Val.opq{}:
-      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.opq{}}}}), good)
-    case Fl.Val.tup{Bk.Quan.Q0{}, +c0, +c1}:
-      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.tup{Bk.Quan.Q0{}, c0, c1}}}}), good)
-    case Fl.Val.tup{Bk.Quan.Q1{}, +c0, +c1}:
-      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.tup{Bk.Quan.Q1{}, c0, c1}}}}), good)
-    case Fl.Val.tup{Bk.Quan.Q2{}, +c0, +c1}:
-      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.tup{Bk.Quan.Q2{}, c0, c1}}}}), good)
-    case Fl.Val.ctor{+c0, +c1}:
-      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.ctor{c0, c1}}}}), good)
+      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, ws}}}), good)
+    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
+      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, ws}}}), good)
+    case Fl.Val.tup{Bk.Quan.Q1{}, _, _}:
+      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, ws}}}), good)
+    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
+      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, ws}}}), good)
+    case Fl.Val.ctor{_, _}:
+      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, ws}}}), good)
     case Fl.Val.nat{0n}:
-      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.nat{0n}}}}), good)
+      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, ws}}}), good)
     case Fl.Val.nat{1n+(+c0)}:
       K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.nat{1n+c0}}}}), good)
-    case Fl.Val.u32{U32{+c0}}:
-      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.u32{U32{c0}}}}}), good)
-    case Fl.Val.word{0n, +c0}:
-      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.word{0n, c0}}}}), good)
+    case Fl.Val.u32{U32{_}}:
+      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, ws}}}), good)
+    case Fl.Val.word{0n, _}:
+      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, ws}}}), good)
     case Fl.Val.word{1n+(+c0), WCon{+c1, +c2}}:
       K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.word{1n+c0, WCon{c1, c2}}}}}), good)
-    case Fl.Val.odd{+c0}:
-      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.odd{c0}}}}), good)
-    case Fl.Val.fun{+c0, +c1}:
-      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.fun{c0, c1}}}}), good)
-    case Fl.Val.exp{+c0, +c1}:
-      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, Fl.Val.exp{c0, c1}}}}), good)
+    case Fl.Val.odd{_}:
+      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, ws}}}), good)
+    case Fl.Val.fun{_, _}:
+      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, ws}}}), good)
+    case Fl.Val.exp{_, _}:
+      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.con{a, ws}}}), good)
     case Fl.Val.nil{}:
-      ask.other(k, Fl.Val.con{a, Fl.Val.nil{}}, {==}, {==})
+      ask.other(k, Fl.Val.con{a, ws}, {==}, {==})
     case Fl.Val.con{+c0, +c1}:
       ask.two(c1, k, a, c0, Rk.field.rest(c0, c1, good))
 
 def ask.fields(vs: Fl.Val, +k: List<&2, Word(8n)>, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{}))) -> Ask.case(Some{Fl.View{k, vs}}):
   match vs:
-    case Fl.Val.lab{+c0}:
-      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.lab{c0}}}), good)
+    case Fl.Val.lab{_}:
+      K.ff(Ask.case(Some{Fl.View{k, vs}}), good)
     case Fl.Val.rfl{}:
-      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.rfl{}}}), good)
+      K.ff(Ask.case(Some{Fl.View{k, vs}}), good)
     case Fl.Val.opq{}:
-      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.opq{}}}), good)
-    case Fl.Val.tup{Bk.Quan.Q0{}, +c0, +c1}:
-      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.tup{Bk.Quan.Q0{}, c0, c1}}}), good)
-    case Fl.Val.tup{Bk.Quan.Q1{}, +c0, +c1}:
-      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.tup{Bk.Quan.Q1{}, c0, c1}}}), good)
-    case Fl.Val.tup{Bk.Quan.Q2{}, +c0, +c1}:
-      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.tup{Bk.Quan.Q2{}, c0, c1}}}), good)
-    case Fl.Val.ctor{+c0, +c1}:
-      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.ctor{c0, c1}}}), good)
+      K.ff(Ask.case(Some{Fl.View{k, vs}}), good)
+    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
+      K.ff(Ask.case(Some{Fl.View{k, vs}}), good)
+    case Fl.Val.tup{Bk.Quan.Q1{}, _, _}:
+      K.ff(Ask.case(Some{Fl.View{k, vs}}), good)
+    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
+      K.ff(Ask.case(Some{Fl.View{k, vs}}), good)
+    case Fl.Val.ctor{_, _}:
+      K.ff(Ask.case(Some{Fl.View{k, vs}}), good)
     case Fl.Val.nat{0n}:
-      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.nat{0n}}}), good)
+      K.ff(Ask.case(Some{Fl.View{k, vs}}), good)
     case Fl.Val.nat{1n+(+c0)}:
       K.ff(Ask.case(Some{Fl.View{k, Fl.Val.nat{1n+c0}}}), good)
-    case Fl.Val.u32{U32{+c0}}:
-      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.u32{U32{c0}}}}), good)
-    case Fl.Val.word{0n, +c0}:
-      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.word{0n, c0}}}), good)
+    case Fl.Val.u32{U32{_}}:
+      K.ff(Ask.case(Some{Fl.View{k, vs}}), good)
+    case Fl.Val.word{0n, _}:
+      K.ff(Ask.case(Some{Fl.View{k, vs}}), good)
     case Fl.Val.word{1n+(+c0), WCon{+c1, +c2}}:
       K.ff(Ask.case(Some{Fl.View{k, Fl.Val.word{1n+c0, WCon{c1, c2}}}}), good)
-    case Fl.Val.odd{+c0}:
-      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.odd{c0}}}), good)
-    case Fl.Val.fun{+c0, +c1}:
-      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.fun{c0, c1}}}), good)
-    case Fl.Val.exp{+c0, +c1}:
-      K.ff(Ask.case(Some{Fl.View{k, Fl.Val.exp{c0, c1}}}), good)
+    case Fl.Val.odd{_}:
+      K.ff(Ask.case(Some{Fl.View{k, vs}}), good)
+    case Fl.Val.fun{_, _}:
+      K.ff(Ask.case(Some{Fl.View{k, vs}}), good)
+    case Fl.Val.exp{_, _}:
+      K.ff(Ask.case(Some{Fl.View{k, vs}}), good)
     case Fl.Val.nil{}:
       Inr{(K.and.f(Sd.Name.is_eq(k, Sn.Session.name.do())), {==})}
     case Fl.Val.con{+c0, +c1}:

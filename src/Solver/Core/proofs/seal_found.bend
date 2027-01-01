@@ -46,22 +46,22 @@ def sealed_kept(ds: Defs(), i: Nat, +js: Names()) -> {Pb.kept(Se.Sealed(ds), i, 
   match ds i:
     case Nil{} _:
       {==}
-    case Con{Bk.Def{+k, _, _, True{}}, _} 0n:
+    case Con{Bk.Def{_, _, _, True{}}, _} 0n:
       {==}
-    case Con{Bk.Def{+k, _, _, False{}}, _} 0n:
+    case Con{Bk.Def{_, _, _, False{}}, _} 0n:
       {==}
-    case Con{Bk.Def{+k, _, _, True{}}, r} 1n+j:
+    case Con{Bk.Def{_, _, _, True{}}, r} 1n+j:
       sealed_kept(r, j, js)
-    case Con{Bk.Def{+k, _, _, False{}}, r} 1n+j:
+    case Con{Bk.Def{_, _, _, False{}}, r} 1n+j:
       sealed_kept(r, j, js)
 
 def sealed_rank(ds: Defs(), i: Nat, +js: Names()) -> {Pb.rank(Se.Sealed(ds), i, js) == Pb.rank(ds, i, js) : Nat}:
   match ds i:
     case Nil{} _:
       {==}
-    case Con{Bk.Def{+k, _, _, True{}}, _} 0n:
+    case Con{Bk.Def{_, _, _, True{}}, _} 0n:
       {==}
-    case Con{Bk.Def{+k, _, _, False{}}, _} 0n:
+    case Con{Bk.Def{_, _, _, False{}}, _} 0n:
       {==}
     case Con{Bk.Def{+k, _, _, True{}}, +r} 1n++j:
       Equal.cong(Nat, Nat, x => Pb.rank.if(Th.Names.has(js, k), x), Pb.rank(Se.Sealed(r), j, js), Pb.rank(r, j, js), sealed_rank(r, j, js))
@@ -98,7 +98,7 @@ def both(+bs: Defs(), +j: Nat, +ks: Names(), +kb: {Pb.kept(bs, j, ks) == True{} 
 
 def good_sealed(+ds: Defs(), +i: Nat, ef: {Se.Def.flag(ds, i) == False{} : Bool}, x: Sp.Known<ds, i>) -> I.Good<Se.Sealed(ds), i>:
   match x:
-    case Sp.Known{+bs, +j, +ks, +js, +f, +kb, +kd, +er, _, +closed, Se.Seal.opaque{e}}:
+    case Sp.Known{_, _, _, _, _, _, _, _, _, _, Se.Seal.opaque{e}}:
       K.ft(I.Good<Se.Sealed(ds), i>, (%e : {_ == False{} : Bool}; ef))
     case Sp.Known{+bs, +j, +ks, +js, +f, +kb, +kd, +er, _, +closed, Se.Seal.both{+e, +h}}:
       up(ds, i, js, kd, Pb.rank(bs, j, ks), er, He.fact(Se.Sealed(D.Defs.keep(bs, ks)), Se.Sealed(D.Defs.keep(ds, js)), h, Pb.rank(bs, j, ks), both(bs, j, ks, kb, closed, e, f, La.found_fact(bs, j, f))))
@@ -119,7 +119,7 @@ def Opaque.put(o: Bool, k: Name(), ks: Names()) -> Names():
 def Opaques(ds: Defs()) -> Names():
   match ds:
     case Nil{}:
-      Nil{}
+      ds
     case Con{Bk.Def{k, _, _, o}, rest}:
       Opaque.put(o, k, Opaques(rest))
 

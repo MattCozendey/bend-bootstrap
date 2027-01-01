@@ -63,7 +63,7 @@ def blocks.len(+then: C.Bks(), +bs: C.Bks(), +j: Nat, +m: Nat, g: {Nat.is_le(C.L
 # the first block of a code, those of then, and those of the code
 def blocks(r: Fa.Flat, +f: Nt.Fn, +n: Nat, +then: C.Bks(), -xs: N.Keys(), +m: Nat, +j: Nat, h: C.Flat.only(r, xs, m), g: C.Few(then, xs, j)) -> C.Few(Fa.Flat.blocks(r, f, n, then), xs, 1n+Nat.add(j, m)):
   match r:
-    case Fa.Flat{+c, +bs, _}:
+    case Fa.Flat{_, +bs, _}:
       (hc, i) = h
       (ib, il) = i
       (gt, gl) = g
@@ -84,11 +84,11 @@ def quan(d: Bool, -xs: N.Keys(), h: S.Quans(xs)) -> N.In(xs, Cd.Name.quan(d)):
   match d:
     case False{}:
       match h:
-        case Tuple{fst, snd}:
+        case Tuple{_, snd}:
           snd
     case True{}:
       match h:
-        case Tuple{fst, snd}:
+        case Tuple{fst, _}:
           fst
 
 def quans(ds: List<&2, Bool>, -xs: N.Keys(), +h: S.Quans(xs)) -> Quans(ds, xs):
@@ -98,9 +98,9 @@ def quans(ds: List<&2, Bool>, -xs: N.Keys(), +h: S.Quans(xs)) -> Quans(ds, xs):
     case Con{head, tail}:
       match head:
         case False{}:
-          {\{Tuple: h1 => h2 => Tuple{h2, quans(tail, xs, h)}} : S.Quans(xs) -> Quans(False{} <> tail, xs)}(h)
+          {\{Tuple: h1 => h2 => Tuple{h2, quans(tail, xs, h)}} : S.Quans(xs) -> Quans(head <> tail, xs)}(h)
         case True{}:
-          {\{Tuple: h1 => h2 => Tuple{h1, quans(tail, xs, h)}} : S.Quans(xs) -> Quans(True{} <> tail, xs)}(h)
+          {\{Tuple: h1 => h2 => Tuple{h1, quans(tail, xs, h)}} : S.Quans(xs) -> Quans(head <> tail, xs)}(h)
 
 def levels(n: Nat, +i: Nat, -xs: N.Keys()) -> S.Atoms.only(Fa.Atoms.levels(n, i), xs):
   match n:
@@ -113,7 +113,7 @@ def atoms.app(as: List<&2, Fl.Atom>, -bs: List<&2, Fl.Atom>, -xs: N.Keys(), h: S
   match as:
     case Nil{}:
       g
-    case Con{head, tail}:
+    case Con{_, tail}:
       match h:
         case Tuple{fst, snd}:
           Tuple{fst, atoms.app(tail, bs, xs, snd, g)}
@@ -149,7 +149,7 @@ def value.only(ds: List<&2, Bool>, +k: N.Key(), +i: Nat, +all: List<&2, Bool>, -
   match ds:
     case Nil{}:
       Unit{}
-    case Con{+d, +rest}:
+    case Con{_, +rest}:
       (val.code(Fa.Bools.is_nil(rest), k, i, all, xs, h), value.only(rest, k, 1n+i, all, xs, h))
 
 def value.len(ds: List<&2, Bool>, +k: N.Key(), +i: Nat, +all: List<&2, Bool>) -> {C.Len(Fa.Vals.blocks(ds, k, i, all)) == List.length(&2, Bool, ds) : Nat}:

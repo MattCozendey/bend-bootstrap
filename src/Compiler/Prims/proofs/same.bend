@@ -37,19 +37,19 @@ def quan.eq(a: Bk.Quan, b: Bk.Quan, h: {Pm.Quan.is_eq(a, b) == True{} : Bool}) -
     case Bk.Quan.Q0{} Bk.Quan.Q0{}:
       {==}
     case Bk.Quan.Q0{} Bk.Quan.Q1{}:
-      K.ff({Bk.Quan.Q0{} == Bk.Quan.Q1{} : Bk.Quan}, h)
+      K.ff({a == b : Bk.Quan}, h)
     case Bk.Quan.Q0{} Bk.Quan.Q2{}:
-      K.ff({Bk.Quan.Q0{} == Bk.Quan.Q2{} : Bk.Quan}, h)
+      K.ff({a == b : Bk.Quan}, h)
     case Bk.Quan.Q1{} Bk.Quan.Q0{}:
-      K.ff({Bk.Quan.Q1{} == Bk.Quan.Q0{} : Bk.Quan}, h)
+      K.ff({a == b : Bk.Quan}, h)
     case Bk.Quan.Q1{} Bk.Quan.Q1{}:
       {==}
     case Bk.Quan.Q1{} Bk.Quan.Q2{}:
-      K.ff({Bk.Quan.Q1{} == Bk.Quan.Q2{} : Bk.Quan}, h)
+      K.ff({a == b : Bk.Quan}, h)
     case Bk.Quan.Q2{} Bk.Quan.Q0{}:
-      K.ff({Bk.Quan.Q2{} == Bk.Quan.Q0{} : Bk.Quan}, h)
+      K.ff({a == b : Bk.Quan}, h)
     case Bk.Quan.Q2{} Bk.Quan.Q1{}:
-      K.ff({Bk.Quan.Q2{} == Bk.Quan.Q1{} : Bk.Quan}, h)
+      K.ff({a == b : Bk.Quan}, h)
     case Bk.Quan.Q2{} Bk.Quan.Q2{}:
       {==}
 

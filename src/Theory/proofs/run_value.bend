@@ -47,45 +47,45 @@ def nil_get(-G: Type, i: Nat, -A: Bk.Term, h: {Th.Ctx.get(Nil{}, i) == Some{A} :
 # a variable has no type with no context
 def no_var(-ds: List<&2, Bk.Def>, -G: Type, -t: Bk.Term, -T: Bk.Term, p: TD.TypedD<ds, Nil{}, t, T>, -i: Nat, ev: {t == Bk.Term.Var{i} : Bk.Term}) -> G:
   match p:
-    case TD.TypedD.var{+j, +A, +eg, +et, +eT}:
+    case TD.TypedD.var{+j, +A, +eg, _, _}:
       nil_get(G, j, A, eg)
-    case TD.TypedD.conv{+U, +q, +c}:
+    case TD.TypedD.conv{+U, +q, _}:
       no_var(ds, G, t, U, q, i, ev)
-    case TD.TypedD.ref{+k, +n, +D, +v, +o, +eg, +ec, +et, +eT}:
+    case TD.TypedD.ref{+k, _, +D, _, _, _, _, +et, _}:
       not_var(G, t, Bk.Term.Ref{k}, i, et, ev, {==})
-    case TD.TypedD.ann{+x, +pT, +px, +et}:
+    case TD.TypedD.ann{+x, _, _, +et}:
       not_var(G, t, Bk.Term.Ann{x, T}, i, et, ev, {==})
-    case TD.TypedD.lett{+q, +v, +V, +f, +pv, +pd, +pf, +et}:
+    case TD.TypedD.lett{+q, +v, +V, +f, _, _, _, +et}:
       not_var(G, t, Bk.Term.Let{q, v, f}, i, et, ev, {==})
-    case TD.TypedD.typ{+g, +pg, +et, +eT}:
+    case TD.TypedD.typ{+g, _, +et, _}:
       not_var(G, t, Bk.Term.Typ{g}, i, et, ev, {==})
-    case TD.TypedD.min{+a, +b, +pa, +pb, +et, +eT}:
+    case TD.TypedD.min{+a, +b, _, _, +et, _}:
       not_var(G, t, Bk.Term.Min{a, b}, i, et, ev, {==})
-    case TD.TypedD.all{+q, +A, +B, +pA, +pB, +et, +eT}:
+    case TD.TypedD.all{+q, +A, +B, _, _, +et, _}:
       not_var(G, t, Bk.Term.All{q, A, B}, i, et, ev, {==})
-    case TD.TypedD.lam{+q, +r, +A, +B, +f, +el, +pd, +pf, +et, +eT}:
+    case TD.TypedD.lam{+q, _, +A, +B, +f, _, _, _, +et, _}:
       not_var(G, t, Bk.Term.Lam{q, f}, i, et, ev, {==})
-    case TD.TypedD.app{+q, +f, +x, +A, +B, +pf, +px, +et, +eT}:
+    case TD.TypedD.app{+q, +f, +x, +A, +B, _, _, +et, _}:
       not_var(G, t, Bk.Term.App{q, f, x}, i, et, ev, {==})
-    case TD.TypedD.sig{+q, +A, +B, +g, +pA, +pB, +et, +eT}:
+    case TD.TypedD.sig{+q, +A, +B, _, _, _, +et, _}:
       not_var(G, t, Bk.Term.Sig{q, A, B}, i, et, ev, {==})
-    case TD.TypedD.tup{+q, +a, +b, +A, +B, +pa, +pb, +et, +eT}:
+    case TD.TypedD.tup{+q, +a, +b, +A, +B, _, _, +et, _}:
       not_var(G, t, Bk.Term.Tup{q, a, b}, i, et, ev, {==})
-    case TD.TypedD.prj{+q, +r, +h, +A, +B, +Q, +el, +ph, +et, +eT}:
+    case TD.TypedD.prj{_, _, +h, +A, +B, +Q, _, _, +et, _}:
       not_var(G, t, Bk.Term.Prj{h}, i, et, ev, {==})
-    case TD.TypedD.enu{+ks, +et, +eT}:
+    case TD.TypedD.enu{+ks, +et, _}:
       not_var(G, t, Bk.Term.Enu{ks}, i, et, ev, {==})
-    case TD.TypedD.lab{+k, +ks, +ek, +et, +eT}:
+    case TD.TypedD.lab{+k, _, _, +et, _}:
       not_var(G, t, Bk.Term.Lab{k}, i, et, ev, {==})
-    case TD.TypedD.mat{+q, +k, +ks, +h, +m, +Q, +el, +ek, +ph, +pm, +et, +eT}:
+    case TD.TypedD.mat{_, +k, _, +h, +m, +Q, _, _, _, _, +et, _}:
       not_var(G, t, Bk.Term.Mat{k, h, m}, i, et, ev, {==})
-    case TD.TypedD.efq{+q, +Q, +el, +et, +eT}:
+    case TD.TypedD.efq{_, +Q, _, +et, _}:
       not_var(G, t, Bk.Term.Efq{}, i, et, ev, {==})
-    case TD.TypedD.eql{+a, +b, +A, +pA, +pa, +pb, +et, +eT}:
+    case TD.TypedD.eql{+a, +b, +A, _, _, _, +et, _}:
       not_var(G, t, Bk.Term.Eql{a, b, A}, i, et, ev, {==})
-    case TD.TypedD.rfl{+a, +b, +A, +c, +et, +eT}:
+    case TD.TypedD.rfl{_, _, +A, _, +et, _}:
       not_var(G, t, Bk.Term.Rfl{}, i, et, ev, {==})
-    case TD.TypedD.rwt{+e, +Q, +f, +a, +b, +A, +pe, +pQ, +pt, +pf, +et}:
+    case TD.TypedD.rwt{+e, +Q, +f, +a, _, +A, _, _, _, _, +et}:
       not_var(G, t, Bk.Term.Rwt{e, Q, f}, i, et, ev, {==})
 
 # a def that the book has
@@ -111,46 +111,46 @@ def not_ref(-G: Type, -t: Bk.Term, -X: Bk.Term, -k: List<&2, Word(8n)>, et: {t =
 
 def has_def(-ds: List<&2, Bk.Def>, -t: Bk.Term, -T: Bk.Term, p: TD.TypedD<ds, Nil{}, t, T>, -kk: List<&2, Word(8n)>, ev: {t == Bk.Term.Ref{kk} : Bk.Term}) -> HasDef<ds, kk>:
   match p:
-    case TD.TypedD.var{+j, +A, +eg, +et, +eT}:
+    case TD.TypedD.var{+j, +A, +eg, _, _}:
       nil_get(HasDef<ds, kk>, j, A, eg)
-    case TD.TypedD.conv{+U, +q, +c}:
+    case TD.TypedD.conv{+U, +q, _}:
       has_def(ds, t, U, q, kk, ev)
-    case TD.TypedD.ref{+j, +n, +D, +v, +o, +eg, +ec, +et, +eT}:
+    case TD.TypedD.ref{+j, +n, +D, +v, +o, +eg, _, +et, _}:
       %Equal.cong(Bk.Term, List<&2, Word(8n)>, z => Term.name(z, j), Bk.Term.Ref{j}, Bk.Term.Ref{kk}, Equal.trans(Bk.Term, Bk.Term.Ref{j}, t, Bk.Term.Ref{kk}, Equal.sym(Bk.Term, t, Bk.Term.Ref{j}, et), ev)) : HasDef<ds, _>
       HasDef{n, D, v, o, eg}
-    case TD.TypedD.ann{+x, +pT, +px, +et}:
+    case TD.TypedD.ann{+x, _, _, +et}:
       not_ref(HasDef<ds, kk>, t, Bk.Term.Ann{x, T}, kk, et, ev, {==})
-    case TD.TypedD.lett{+q, +v, +V, +f, +pv, +pd, +pf, +et}:
+    case TD.TypedD.lett{+q, +v, +V, +f, _, _, _, +et}:
       not_ref(HasDef<ds, kk>, t, Bk.Term.Let{q, v, f}, kk, et, ev, {==})
-    case TD.TypedD.typ{+g, +pg, +et, +eT}:
+    case TD.TypedD.typ{+g, _, +et, _}:
       not_ref(HasDef<ds, kk>, t, Bk.Term.Typ{g}, kk, et, ev, {==})
-    case TD.TypedD.min{+a, +b, +pa, +pb, +et, +eT}:
+    case TD.TypedD.min{+a, +b, _, _, +et, _}:
       not_ref(HasDef<ds, kk>, t, Bk.Term.Min{a, b}, kk, et, ev, {==})
-    case TD.TypedD.all{+q, +A, +B, +pA, +pB, +et, +eT}:
+    case TD.TypedD.all{+q, +A, +B, _, _, +et, _}:
       not_ref(HasDef<ds, kk>, t, Bk.Term.All{q, A, B}, kk, et, ev, {==})
-    case TD.TypedD.lam{+q, +r, +A, +B, +f, +el, +pd, +pf, +et, +eT}:
+    case TD.TypedD.lam{+q, _, +A, +B, +f, _, _, _, +et, _}:
       not_ref(HasDef<ds, kk>, t, Bk.Term.Lam{q, f}, kk, et, ev, {==})
-    case TD.TypedD.app{+q, +f, +x, +A, +B, +pf, +px, +et, +eT}:
+    case TD.TypedD.app{+q, +f, +x, +A, +B, _, _, +et, _}:
       not_ref(HasDef<ds, kk>, t, Bk.Term.App{q, f, x}, kk, et, ev, {==})
-    case TD.TypedD.sig{+q, +A, +B, +g, +pA, +pB, +et, +eT}:
+    case TD.TypedD.sig{+q, +A, +B, _, _, _, +et, _}:
       not_ref(HasDef<ds, kk>, t, Bk.Term.Sig{q, A, B}, kk, et, ev, {==})
-    case TD.TypedD.tup{+q, +a, +b, +A, +B, +pa, +pb, +et, +eT}:
+    case TD.TypedD.tup{+q, +a, +b, +A, +B, _, _, +et, _}:
       not_ref(HasDef<ds, kk>, t, Bk.Term.Tup{q, a, b}, kk, et, ev, {==})
-    case TD.TypedD.prj{+q, +r, +h, +A, +B, +Q, +el, +ph, +et, +eT}:
+    case TD.TypedD.prj{_, _, +h, +A, +B, +Q, _, _, +et, _}:
       not_ref(HasDef<ds, kk>, t, Bk.Term.Prj{h}, kk, et, ev, {==})
-    case TD.TypedD.enu{+ks, +et, +eT}:
+    case TD.TypedD.enu{+ks, +et, _}:
       not_ref(HasDef<ds, kk>, t, Bk.Term.Enu{ks}, kk, et, ev, {==})
-    case TD.TypedD.lab{+k, +ks, +ek, +et, +eT}:
+    case TD.TypedD.lab{+k, _, _, +et, _}:
       not_ref(HasDef<ds, kk>, t, Bk.Term.Lab{k}, kk, et, ev, {==})
-    case TD.TypedD.mat{+q, +k, +ks, +h, +m, +Q, +el, +ek, +ph, +pm, +et, +eT}:
+    case TD.TypedD.mat{_, +k, _, +h, +m, +Q, _, _, _, _, +et, _}:
       not_ref(HasDef<ds, kk>, t, Bk.Term.Mat{k, h, m}, kk, et, ev, {==})
-    case TD.TypedD.efq{+q, +Q, +el, +et, +eT}:
+    case TD.TypedD.efq{_, +Q, _, +et, _}:
       not_ref(HasDef<ds, kk>, t, Bk.Term.Efq{}, kk, et, ev, {==})
-    case TD.TypedD.eql{+a, +b, +A, +pA, +pa, +pb, +et, +eT}:
+    case TD.TypedD.eql{+a, +b, +A, _, _, _, +et, _}:
       not_ref(HasDef<ds, kk>, t, Bk.Term.Eql{a, b, A}, kk, et, ev, {==})
-    case TD.TypedD.rfl{+a, +b, +A, +c, +et, +eT}:
+    case TD.TypedD.rfl{_, _, +A, _, +et, _}:
       not_ref(HasDef<ds, kk>, t, Bk.Term.Rfl{}, kk, et, ev, {==})
-    case TD.TypedD.rwt{+e, +Q, +f, +a, +b, +A, +pe, +pQ, +pt, +pf, +et}:
+    case TD.TypedD.rwt{+e, +Q, +f, +a, _, +A, _, _, _, +pf, +et}:
       not_ref(HasDef<ds, kk>, t, Bk.Term.Rwt{e, Q, f}, kk, et, ev, {==})
 
 # Spines
@@ -162,26 +162,26 @@ type Fires<-ds: List<&2, Bk.Def>, -q: Bk.Quan, -f: Bk.Term, -x: Bk.Term> is Data
 
 def fires.gen(-ds: List<&2, Bk.Def>, -q: Bk.Quan, -f: Bk.Term, -x: Bk.Term, -T: Bk.Term, y: RG.Typed<ds, Nil{}, Bk.Term.App{q, f, x}, T>) -> Fires<ds, q, f, x>:
   match y:
-    case RG.Typed{U, h, fit}:
+    case RG.Typed{U, h, _}:
       match h:
-        case RG.GenApp{+A, +B, pf, px, eU}:
+        case RG.GenApp{+A, +B, pf, px, _}:
           Fires{A, B, pf, px}
 
 def fires.at(-ds: List<&2, Bk.Def>, -q: Bk.Quan, -f: Bk.Term, -x: Bk.Term, +r: Bk.Quan, -y: Bk.Term, z: Fires<ds, r, Bk.Term.App{q, f, x}, y>) -> Fires<ds, q, f, x>:
   match z:
-    case Fires{+A, +B, pf, px}:
+    case Fires{+A, +B, pf, _}:
       fires.gen(ds, q, f, x, Bk.Term.All{r, A, B}, RG.gen(ds, Nil{}, Bk.Term.App{q, f, x}, Bk.Term.All{r, A, B}, pf, Bk.Term.All{r, A, B}, {==}))
 
 def fires(-ds: List<&2, Bk.Def>, xs: List<&2, Ev.Arg>, -q: Bk.Quan, -f: Bk.Term, -x: Bk.Term, +T: Bk.Term, p: TD.TypedD<ds, Nil{}, Ev.Term.spine(xs, Bk.Term.App{q, f, x}), T>) -> Fires<ds, q, f, x>:
   match xs:
     case Nil{}:
-      fires.gen(ds, q, f, x, T, RG.gen(ds, Nil{}, Bk.Term.App{q, f, x}, T, p, T, {==}))
+      fires.gen(ds, q, f, x, T, RG.gen(ds, xs, Bk.Term.App{q, f, x}, T, p, T, {==}))
     case Con{Ev.Arg{+r, +y}, rest}:
       fires.at(ds, q, f, x, r, y, fires(ds, rest, r, Bk.Term.App{q, f, x}, y, T, p))
 
 def Fires.head(-ds: List<&2, Bk.Def>, -q: Bk.Quan, -f: Bk.Term, -x: Bk.Term, k: List<&2, Word(8n)>, e: {f == Bk.Term.Ref{k} : Bk.Term}, z: Fires<ds, q, f, x>) -> HasDef<ds, k>:
   match z:
-    case Fires{+A, +B, pf, px}:
+    case Fires{+A, +B, pf, _}:
       has_def(ds, f, Bk.Term.All{q, A, B}, pf, k, e)
 
 def head_def(-ds: List<&2, Bk.Def>, xs: List<&2, Ev.Arg>, +k: List<&2, Word(8n)>, +T: Bk.Term, p: TD.TypedD<ds, Nil{}, Ev.Term.spine(xs, Bk.Term.Ref{k}), T>) -> HasDef<ds, k>:
@@ -244,13 +244,13 @@ def like(p: Bk.Quan, q: Bk.Quan, -v: Bool, e: {Ev.Quan.lives_as(p, q) == True{} 
     case Bk.Quan.Q0{} Bk.Quan.Q2{}:
       {==}
     case Bk.Quan.Q1{} Bk.Quan.Q0{}:
-      K.ff({Bool.or(Bool.not(Ev.Quan.live(Bk.Quan.Q1{})), v) == True{} : Bool}, e)
+      K.ff({Bool.or(Bool.not(Ev.Quan.live(p)), v) == True{} : Bool}, e)
     case Bk.Quan.Q1{} Bk.Quan.Q1{}:
       h
     case Bk.Quan.Q1{} Bk.Quan.Q2{}:
       h
     case Bk.Quan.Q2{} Bk.Quan.Q0{}:
-      K.ff({Bool.or(Bool.not(Ev.Quan.live(Bk.Quan.Q2{})), v) == True{} : Bool}, e)
+      K.ff({Bool.or(Bool.not(Ev.Quan.live(p)), v) == True{} : Bool}, e)
     case Bk.Quan.Q2{} Bk.Quan.Q1{}:
       h
     case Bk.Quan.Q2{} Bk.Quan.Q2{}:
@@ -258,7 +258,7 @@ def like(p: Bk.Quan, q: Bk.Quan, -v: Bool, e: {Ev.Quan.lives_as(p, q) == True{} 
 
 def binds.fits(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +p: Bk.Quan, +q: Bk.Quan, +x: Bk.Term, +A: Bk.Term, +B: Bk.Term, +r: Bk.Quan, +A0: Bk.Term, -B0: Bk.Term, el: {Ev.Quan.lives_as(r, p) == True{} : Bool}, pd: TD.TypedD.data(ds, Nil{}, p, A0), px: TD.TypedD<ds, Nil{}, x, A>, vx: {Bool.or(Bool.not(Ev.Quan.live(q)), Ev.Eval.vals(ds, x, False{})) == True{} : Bool}, y: RF.AllFits<ds, r, A0, B0, q, A, B>) -> {Ev.Quan.binds(p, q, x) == True{} : Bool}:
   match y:
-    case RF.AllFits{e, pA, pB}:
+    case RF.AllFits{e, pA, _}:
       +l = live_same(p, q, (%e : {Ev.Quan.lives_as(_, p) == True{} : Bool}; el))
       K.and.i(Ev.Quan.lives_as(p, q), Ev.Quan.fits(p, x), l, fits(ds, book, live, p, x, A0, pd, TD.TypedD.conv{A, px, pA}, like(p, q, Ev.Eval.vals(ds, x, False{}), l, vx)))
 
@@ -266,7 +266,7 @@ def binds(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.i
   match y:
     case RG.Typed{+U, h, fit}:
       match h:
-        case RG.GenLam{+r, +A0, +B0, el, pd, pf, eU}:
+        case RG.GenLam{+r, +A0, +B0, el, pd, _, eU}:
           binds.fits(ds, book, live, p, q, x, A, B, r, A0, B0, el, pd, px, vx, RF.fits_all(ds, r, A0, B0, q, A, B, (%eU : TD.FitsD<ds, _, Bk.Term.All{q, A, B}>; fit)))
 
 # the argument of a λ-match: live, and a value of the type C
@@ -275,7 +275,7 @@ type LiveArg<-ds: List<&2, Bk.Def>, -q: Bk.Quan, -x: Bk.Term, -C: Bk.Term> is Da
 
 def live_at(-ds: List<&2, Bk.Def>, -q: Bk.Quan, -x: Bk.Term, +A: Bk.Term, -B: Bk.Term, -r: Bk.Quan, -C: Bk.Term, -D: Bk.Term, el: {Ev.Quan.live(r) == True{} : Bool}, px: TD.TypedD<ds, Nil{}, x, A>, y: RF.AllFits<ds, r, C, D, q, A, B>) -> LiveArg<ds, q, x, C>:
   match y:
-    case RF.AllFits{e, pA, pB}:
+    case RF.AllFits{e, pA, _}:
       LiveArg{(%e : {Ev.Quan.live(_) == True{} : Bool}; el), TD.TypedD.conv{A, px, pA}}
 
 type PairArg<-q: Bk.Quan, -x: Bk.Term> is Data:
@@ -293,12 +293,12 @@ def pair(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is
   match y:
     case RG.Typed{+U, g, fit}:
       match g:
-        case RG.GenPrj{+p, +r, +A0, +B0, +Q0, el, ph, eU}:
+        case RG.GenPrj{+p, +r, +A0, +B0, +Q0, el, _, eU}:
           pair.of(ds, book, live, q, x, r, A0, B0, vx, live_at(ds, q, x, A, B, p, Bk.Term.Sig{r, A0, B0}, Q0, el, px, RF.fits_all(ds, p, Bk.Term.Sig{r, A0, B0}, Q0, q, A, B, (%eU : TD.FitsD<ds, _, Bk.Term.All{q, A, B}>; fit))))
 
 def label.at(-q: Bk.Quan, -x: Bk.Term, -ks: List<&2, List<&2, Word(8n)>>, l: {Ev.Quan.live(q) == True{} : Bool}, y: VF.IsLab<x, ks>) -> LabelArg<q, x>:
   match y:
-    case VF.IsLab{k, h, e}:
+    case VF.IsLab{k, _, e}:
       LabelArg{l, k, e}
 
 def label.of(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +q: Bk.Quan, +x: Bk.Term, +ks: List<&2, List<&2, Word(8n)>>, vx: {Bool.or(Bool.not(Ev.Quan.live(q)), Ev.Eval.vals(ds, x, False{})) == True{} : Bool}, y: LiveArg<ds, q, x, Bk.Term.Enu{ks}>) -> LabelArg<q, x>:
@@ -310,12 +310,12 @@ def label(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.i
   match y:
     case RG.Typed{+U, g, fit}:
       match g:
-        case RG.GenMat{+p, +ks, +Q0, el, ek, ph, pm, eU}:
+        case RG.GenMat{+p, +ks, +Q0, el, _, _, _, eU}:
           label.of(ds, book, live, q, x, ks, vx, live_at(ds, q, x, A, B, p, Bk.Term.Enu{ks}, Q0, el, px, RF.fits_all(ds, p, Bk.Term.Enu{ks}, Q0, q, A, B, (%eU : TD.FitsD<ds, _, Bk.Term.All{q, A, B}>; fit))))
 
 def no_label.at(-G: Type, -x: Bk.Term, y: VF.IsLab<x, Nil{}>) -> G:
   match y:
-    case VF.IsLab{k, h, e}:
+    case VF.IsLab{_, h, _}:
       K.ff(G, h)
 
 def no_label.of(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, -G: Type, +q: Bk.Quan, +x: Bk.Term, vx: {Bool.or(Bool.not(Ev.Quan.live(q)), Ev.Eval.vals(ds, x, False{})) == True{} : Bool}, y: LiveArg<ds, q, x, Bk.Term.Enu{Nil{}}>) -> G:
@@ -370,9 +370,9 @@ def flag_on(b: Bool, -v: Bool, f: {b == True{} : Bool}, h: {Bool.or(Bool.not(b),
 def env_at(e: List<&2, Bk.Term>, +ds: List<&2, Bk.Def>, G: List<&2, Bool>, i: Nat, -A: Bk.Term, he: {Env.vals(e, ds, G) == True{} : Bool}, hf: {Al.Flags.at(G, i) == True{} : Bool}, p: TD.TypedD<ds, Nil{}, Ev.Env.sub(e, i), A>) -> {Ev.Eval.vals(ds, Ev.Env.sub(e, i), False{}) == True{} : Bool}:
   match e G i:
     case Nil{} _ j:
-      no_var(ds, {Ev.Eval.vals(ds, Ev.Env.sub(Nil{}, j), False{}) == True{} : Bool}, Bk.Term.Var{j}, A, p, j, {==})
-    case Con{+x, +rest} Nil{} j:
-      K.ff({Ev.Eval.vals(ds, Ev.Env.sub(Con{x, rest}, j), False{}) == True{} : Bool}, he)
+      no_var(ds, {Ev.Eval.vals(ds, Ev.Env.sub(e, j), False{}) == True{} : Bool}, Bk.Term.Var{j}, A, p, j, {==})
+    case Con{_, _} Nil{} j:
+      K.ff({Ev.Eval.vals(ds, Ev.Env.sub(e, j), False{}) == True{} : Bool}, he)
     case Con{+x, +rest} Con{+b, +more} 0n:
       +v = Ev.Eval.vals(ds, x, False{})
       flag_on(b, v, hf, K.and.l(Bool.or(Bool.not(b), v), Env.vals(rest, ds, more), he))
@@ -429,7 +429,7 @@ def walk_if(b: Bool, -r: Maybe<Maybe<Bk.Term>>, hb: {b == True{} : Bool}, h: {Wa
     case True{}:
       h
     case False{}:
-      K.ff({False{} == True{} : Bool}, hb)
+      K.ff({b == True{} : Bool}, hb)
 
 def part_val(r: Bk.Quan, +q: Bk.Quan, -v: Bool, h: {Bool.or(Bool.not(Ev.Quan.live(r)), v) == True{} : Bool}) -> {Bool.or(Bool.not(Ev.Quan.live(Ev.Quan.fld(r, q))), v) == True{} : Bool}:
   match r:
@@ -451,13 +451,13 @@ def flag_val(p: Bk.Quan, q: Bk.Quan, -v: Bool, -d: Bool, h: {Bool.and(Ev.Quan.li
     case Bk.Quan.Q0{} Bk.Quan.Q2{}:
       {==}
     case Bk.Quan.Q1{} Bk.Quan.Q0{}:
-      K.ff({Bool.or(Bool.not(Ev.Quan.live(Bk.Quan.Q1{})), v) == True{} : Bool}, h)
+      K.ff({Bool.or(Bool.not(Ev.Quan.live(p)), v) == True{} : Bool}, h)
     case Bk.Quan.Q1{} Bk.Quan.Q1{}:
       hv
     case Bk.Quan.Q1{} Bk.Quan.Q2{}:
       hv
     case Bk.Quan.Q2{} Bk.Quan.Q0{}:
-      K.ff({Bool.or(Bool.not(Ev.Quan.live(Bk.Quan.Q2{})), v) == True{} : Bool}, h)
+      K.ff({Bool.or(Bool.not(Ev.Quan.live(p)), v) == True{} : Bool}, h)
     case Bk.Quan.Q2{} Bk.Quan.Q1{}:
       hv
     case Bk.Quan.Q2{} Bk.Quan.Q2{}:
@@ -526,7 +526,7 @@ def go_app(b: Bool, -r: Maybe<Maybe<Bk.Term>>, -u: Bk.Term, h: {Walk.is(r) == Tr
 
 def go_var(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +q: Bk.Quan, -f: Bk.Term, +e: List<&2, Bk.Term>, +v: Nat, +G: List<&2, Bool>, he: {Env.vals(e, ds, G) == True{} : Bool}, hf: {Al.Quan.when(q, Al.Flags.at(G, v)) == True{} : Bool}, y: Fires<ds, q, f, Ev.Env.sub(e, v)>) -> {Bool.or(Bool.not(Ev.Quan.live(q)), Ev.Eval.vals(ds, Ev.Env.sub(e, v), False{})) == True{} : Bool}:
   match y:
-    case Fires{+A, +B, pf, px}:
+    case Fires{+A, +B, _, px}:
       var_val(q, e, ds, G, v, A, he, hf, px)
 
 def go_binds(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +p: Bk.Quan, -f: Bk.Term, +q: Bk.Quan, +x: Bk.Term, vx: {Bool.or(Bool.not(Ev.Quan.live(q)), Ev.Eval.vals(ds, x, False{})) == True{} : Bool}, y: Fires<ds, q, Bk.Term.Lam{p, f}, x>) -> {Ev.Quan.binds(p, q, x) == True{} : Bool}:
@@ -570,82 +570,82 @@ def walk_go(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book
       +a2 = Al.Term.alive(m, ds, G)
       go_mat(ds, book, k, h, m, q, x, e, rest, T, p, K.and.r(a, Args.vals(rest, ds), hv), go_label(ds, book, live, k, Ev.Term.subst(h, e, 0n), Ev.Term.subst(m, e, 0n), q, x, vx, fires(ds, rest, q, Bk.Term.Mat{k, Ev.Term.subst(h, e, 0n), Ev.Term.subst(m, e, 0n)}, x, T, p)), p2 => v2 => walk_go(ds, book, live, h, e, rest, G, T, K.and.l(a1, a2, ha), he, p2, v2), j => p2 => v2 => walk_go(ds, book, live, m, e, Con{Ev.Arg{q, Bk.Term.Lab{j}}, rest}, G, T, K.and.r(a1, a2, ha), he, p2, v2))
     case Bk.Term.Efq{} Con{Ev.Arg{+q, +x}, +rest}:
-      go_none(ds, book, live, {Walk.is(Ev.Eval.walk(Bk.Term.Efq{}, e, Con{Ev.Arg{q, x}, rest})) == True{} : Bool}, q, x, K.and.l(Bool.or(Bool.not(Ev.Quan.live(q)), Ev.Eval.vals(ds, x, False{})), Args.vals(rest, ds), hv), fires(ds, rest, q, Bk.Term.Efq{}, x, T, p))
+      go_none(ds, book, live, {Walk.is(Ev.Eval.walk(t, e, xs)) == True{} : Bool}, q, x, K.and.l(Bool.or(Bool.not(Ev.Quan.live(q)), Ev.Eval.vals(ds, x, False{})), Args.vals(rest, ds), hv), fires(ds, rest, q, t, x, T, p))
     case Bk.Term.App{+q, +f, Bk.Term.Var{+v}} +ys:
       +a1 = Al.Term.alive(f, ds, G)
       +a2 = Al.Quan.when(q, Al.Flags.at(G, v))
-      go_app(Ev.Term.takes(Ev.Term.head(f)), Ev.Eval.walk(f, e, Con{Ev.Arg{q, Ev.Env.sub(e, v)}, ys}), Ev.Term.spine(ys, Ev.Term.subst(Bk.Term.App{q, f, Bk.Term.Var{v}}, e, 0n)), walk_go(ds, book, live, f, e, Con{Ev.Arg{q, Ev.Env.sub(e, v)}, ys}, G, T, K.and.l(a1, a2, ha), he, p, K.and.i(Bool.or(Bool.not(Ev.Quan.live(q)), Ev.Eval.vals(ds, Ev.Env.sub(e, v), False{})), Args.vals(ys, ds), go_var(ds, book, live, q, Ev.Term.subst(f, e, 0n), e, v, G, he, K.and.r(a1, a2, ha), fires(ds, ys, q, Ev.Term.subst(f, e, 0n), Ev.Env.sub(e, v), T, p)), hv)))
-    case Bk.Term.Lam{+z0, +z1} Nil{}:
+      go_app(Ev.Term.takes(Ev.Term.head(f)), Ev.Eval.walk(f, e, Con{Ev.Arg{q, Ev.Env.sub(e, v)}, ys}), Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), walk_go(ds, book, live, f, e, Con{Ev.Arg{q, Ev.Env.sub(e, v)}, ys}, G, T, K.and.l(a1, a2, ha), he, p, K.and.i(Bool.or(Bool.not(Ev.Quan.live(q)), Ev.Eval.vals(ds, Ev.Env.sub(e, v), False{})), Args.vals(ys, ds), go_var(ds, book, live, q, Ev.Term.subst(f, e, 0n), e, v, G, he, K.and.r(a1, a2, ha), fires(ds, ys, q, Ev.Term.subst(f, e, 0n), Ev.Env.sub(e, v), T, p)), hv)))
+    case Bk.Term.Lam{_, _} Nil{}:
       {==}
-    case Bk.Term.Prj{+z0} Nil{}:
+    case Bk.Term.Prj{_} Nil{}:
       {==}
-    case Bk.Term.Mat{+z0, +z1, +z2} Nil{}:
+    case Bk.Term.Mat{_, _, _} Nil{}:
       {==}
     case Bk.Term.Efq{} Nil{}:
       {==}
-    case Bk.Term.App{+q, +f, Bk.Term.Ref{+z0}} +ys:
+    case Bk.Term.App{_, _, Bk.Term.Ref{_}} +ys:
       {==}
-    case Bk.Term.App{+q, +f, Bk.Term.Ann{+z0, +z1}} +ys:
+    case Bk.Term.App{_, _, Bk.Term.Ann{_, _}} +ys:
       {==}
-    case Bk.Term.App{+q, +f, Bk.Term.Let{+z0, +z1, +z2}} +ys:
+    case Bk.Term.App{_, _, Bk.Term.Let{_, _, _}} +ys:
       {==}
-    case Bk.Term.App{+q, +f, Bk.Term.Typ{+z0}} +ys:
+    case Bk.Term.App{_, _, Bk.Term.Typ{_}} +ys:
       {==}
-    case Bk.Term.App{+q, +f, Bk.Term.Min{+z0, +z1}} +ys:
+    case Bk.Term.App{_, _, Bk.Term.Min{_, _}} +ys:
       {==}
-    case Bk.Term.App{+q, +f, Bk.Term.All{+z0, +z1, +z2}} +ys:
+    case Bk.Term.App{_, _, Bk.Term.All{_, _, _}} +ys:
       {==}
-    case Bk.Term.App{+q, +f, Bk.Term.Lam{+z0, +z1}} +ys:
+    case Bk.Term.App{_, _, Bk.Term.Lam{_, _}} +ys:
       {==}
-    case Bk.Term.App{+q, +f, Bk.Term.App{+z0, +z1, +z2}} +ys:
+    case Bk.Term.App{_, _, Bk.Term.App{_, _, _}} +ys:
       {==}
-    case Bk.Term.App{+q, +f, Bk.Term.Sig{+z0, +z1, +z2}} +ys:
+    case Bk.Term.App{_, _, Bk.Term.Sig{_, _, _}} +ys:
       {==}
-    case Bk.Term.App{+q, +f, Bk.Term.Tup{+z0, +z1, +z2}} +ys:
+    case Bk.Term.App{_, _, Bk.Term.Tup{_, _, _}} +ys:
       {==}
-    case Bk.Term.App{+q, +f, Bk.Term.Prj{+z0}} +ys:
+    case Bk.Term.App{_, _, Bk.Term.Prj{_}} +ys:
       {==}
-    case Bk.Term.App{+q, +f, Bk.Term.Enu{+z0}} +ys:
+    case Bk.Term.App{_, _, Bk.Term.Enu{_}} +ys:
       {==}
-    case Bk.Term.App{+q, +f, Bk.Term.Lab{+z0}} +ys:
+    case Bk.Term.App{_, _, Bk.Term.Lab{_}} +ys:
       {==}
-    case Bk.Term.App{+q, +f, Bk.Term.Mat{+z0, +z1, +z2}} +ys:
+    case Bk.Term.App{_, _, Bk.Term.Mat{_, _, _}} +ys:
       {==}
-    case Bk.Term.App{+q, +f, Bk.Term.Efq{}} +ys:
+    case Bk.Term.App{_, _, Bk.Term.Efq{}} +ys:
       {==}
-    case Bk.Term.App{+q, +f, Bk.Term.Eql{+z0, +z1, +z2}} +ys:
+    case Bk.Term.App{_, _, Bk.Term.Eql{_, _, _}} +ys:
       {==}
-    case Bk.Term.App{+q, +f, Bk.Term.Rfl{}} +ys:
+    case Bk.Term.App{_, _, Bk.Term.Rfl{}} +ys:
       {==}
-    case Bk.Term.App{+q, +f, Bk.Term.Rwt{+z0, +z1, +z2}} +ys:
+    case Bk.Term.App{_, _, Bk.Term.Rwt{_, _, _}} +ys:
       {==}
-    case Bk.Term.Var{+z0} +ys:
+    case Bk.Term.Var{_} +ys:
       {==}
-    case Bk.Term.Ref{+z0} +ys:
+    case Bk.Term.Ref{_} +ys:
       {==}
-    case Bk.Term.Ann{+z0, +z1} +ys:
+    case Bk.Term.Ann{_, _} +ys:
       {==}
-    case Bk.Term.Let{+z0, +z1, +z2} +ys:
+    case Bk.Term.Let{_, _, _} +ys:
       {==}
-    case Bk.Term.Typ{+z0} +ys:
+    case Bk.Term.Typ{_} +ys:
       {==}
-    case Bk.Term.Min{+z0, +z1} +ys:
+    case Bk.Term.Min{_, _} +ys:
       {==}
-    case Bk.Term.All{+z0, +z1, +z2} +ys:
+    case Bk.Term.All{_, _, _} +ys:
       {==}
-    case Bk.Term.Sig{+z0, +z1, +z2} +ys:
+    case Bk.Term.Sig{_, _, _} +ys:
       {==}
-    case Bk.Term.Tup{+z0, +z1, +z2} +ys:
+    case Bk.Term.Tup{_, _, _} +ys:
       {==}
-    case Bk.Term.Enu{+z0} +ys:
+    case Bk.Term.Enu{_} +ys:
       {==}
-    case Bk.Term.Lab{+z0} +ys:
+    case Bk.Term.Lab{_} +ys:
       {==}
-    case Bk.Term.Eql{+z0, +z1, +z2} +ys:
+    case Bk.Term.Eql{_, _, _} +ys:
       {==}
     case Bk.Term.Rfl{} +ys:
       {==}
-    case Bk.Term.Rwt{+z0, +z1, +z2} +ys:
+    case Bk.Term.Rwt{_, _, _} +ys:
       {==}
 
 # Calls
@@ -686,41 +686,41 @@ def call_runs.head(+hd: Bk.Term, +ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds,
   match hd:
     case Bk.Term.Ref{+k}:
       call_runs.def(ds, book, live, k, xs, T, p, hv, head_def(ds, xs, k, T, p))
-    case Bk.Term.Var{+z0}:
+    case Bk.Term.Var{_}:
       K.ff({False{} == True{} : Bool}, hr)
-    case Bk.Term.Ann{+z0, +z1}:
+    case Bk.Term.Ann{_, _}:
       K.ff({False{} == True{} : Bool}, hr)
-    case Bk.Term.Let{+z0, +z1, +z2}:
+    case Bk.Term.Let{_, _, _}:
       K.ff({False{} == True{} : Bool}, hr)
-    case Bk.Term.Typ{+z0}:
+    case Bk.Term.Typ{_}:
       K.ff({False{} == True{} : Bool}, hr)
-    case Bk.Term.Min{+z0, +z1}:
+    case Bk.Term.Min{_, _}:
       K.ff({False{} == True{} : Bool}, hr)
-    case Bk.Term.All{+z0, +z1, +z2}:
+    case Bk.Term.All{_, _, _}:
       K.ff({False{} == True{} : Bool}, hr)
-    case Bk.Term.Lam{+z0, +z1}:
+    case Bk.Term.Lam{_, _}:
       K.ff({False{} == True{} : Bool}, hr)
-    case Bk.Term.App{+z0, +z1, +z2}:
+    case Bk.Term.App{_, _, _}:
       K.ff({False{} == True{} : Bool}, hr)
-    case Bk.Term.Sig{+z0, +z1, +z2}:
+    case Bk.Term.Sig{_, _, _}:
       K.ff({False{} == True{} : Bool}, hr)
-    case Bk.Term.Tup{+z0, +z1, +z2}:
+    case Bk.Term.Tup{_, _, _}:
       K.ff({False{} == True{} : Bool}, hr)
-    case Bk.Term.Prj{+z0}:
+    case Bk.Term.Prj{_}:
       K.ff({False{} == True{} : Bool}, hr)
-    case Bk.Term.Enu{+z0}:
+    case Bk.Term.Enu{_}:
       K.ff({False{} == True{} : Bool}, hr)
-    case Bk.Term.Lab{+z0}:
+    case Bk.Term.Lab{_}:
       K.ff({False{} == True{} : Bool}, hr)
-    case Bk.Term.Mat{+z0, +z1, +z2}:
+    case Bk.Term.Mat{_, _, _}:
       K.ff({False{} == True{} : Bool}, hr)
     case Bk.Term.Efq{}:
       K.ff({False{} == True{} : Bool}, hr)
-    case Bk.Term.Eql{+z0, +z1, +z2}:
+    case Bk.Term.Eql{_, _, _}:
       K.ff({False{} == True{} : Bool}, hr)
     case Bk.Term.Rfl{}:
       K.ff({False{} == True{} : Bool}, hr)
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
+    case Bk.Term.Rwt{_, _, _}:
       K.ff({False{} == True{} : Bool}, hr)
 
 # a spine whose arguments are values is on a def
@@ -777,7 +777,7 @@ def call_waits.at(b: Bool, r: Maybe<Maybe<Bk.Term>>, hb: {b == True{} : Bool}, h
     case True{} Some{None{}}:
       {==}
     case True{} Some{Some{+u}}:
-      some_none({False{} == True{} : Bool}, u, ends)
+      some_none({False{} == b : Bool}, u, ends)
 
 # a typed call on values with no step waits for more arguments (Lean: call_ok)
 def call_waits(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +t: Bk.Term, +T: Bk.Term, +p: TD.TypedD<ds, Nil{}, t, T>, +va: {Ev.Eval.vals(ds, t, True{}) == True{} : Bool}, ends: {Ev.Eval.call(ds, t) == None{} : Maybe<Bk.Term>}) -> {Ev.Eval.waits(Ev.Eval.callWalk(ds, t)) == True{} : Bool}:
@@ -792,20 +792,20 @@ type AppEnds<-vf: Bool, -q: Bk.Quan, -vx: Bool, -r: Maybe<Bk.Term>> is Data:
 def app_ends.x(lv: Bool, sx: Maybe<Bk.Term>, vx: Bool, +q: Bk.Quan, -f: Bk.Term, -x: Bk.Term, -r: Maybe<Bk.Term>, el: {Ev.Quan.live(q) == lv : Bool}, ends: {Ev.Eval.step.app(q, f, x, None{}, True{}, lv, sx, vx, r) == None{} : Maybe<Bk.Term>}, ih: @e: {sx == None{} : Maybe<Bk.Term>} -> {vx == True{} : Bool}) -> AppEnds<True{}, q, vx, r>:
   match lv sx vx:
     case False{} _ _:
-      AppEnds{{==}, (%Equal.sym(Bool, Ev.Quan.live(q), False{}, el) : {Bool.or(Bool.not(_), vx) == True{} : Bool}; {==}), ends}
+      AppEnds{{==}, (%Equal.sym(Bool, Ev.Quan.live(q), lv, el) : {Bool.or(Bool.not(_), vx) == True{} : Bool}; {==}), ends}
     case True{} Some{+u} _:
-      some_none(AppEnds<True{}, q, vx, r>, Bk.Term.App{q, f, u}, ends)
+      some_none(AppEnds<lv, q, vx, r>, Bk.Term.App{q, f, u}, ends)
     case True{} None{} True{}:
       AppEnds{{==}, K.or.t(Bool.not(Ev.Quan.live(q))), ends}
     case True{} None{} False{}:
-      K.ff(AppEnds<True{}, q, False{}, r>, ih({==}))
+      K.ff(AppEnds<lv, q, vx, r>, ih({==}))
 
 def app_ends(sf: Maybe<Bk.Term>, vf: Bool, +lv: Bool, sx: Maybe<Bk.Term>, +vx: Bool, +q: Bk.Quan, -f: Bk.Term, -x: Bk.Term, -r: Maybe<Bk.Term>, el: {Ev.Quan.live(q) == lv : Bool}, ends: {Ev.Eval.step.app(q, f, x, sf, vf, lv, sx, vx, r) == None{} : Maybe<Bk.Term>}, ihf: @e: {sf == None{} : Maybe<Bk.Term>} -> {vf == True{} : Bool}, ih: @e: {sx == None{} : Maybe<Bk.Term>} -> {vx == True{} : Bool}) -> AppEnds<vf, q, vx, r>:
   match sf vf:
     case Some{+u} _:
       some_none(AppEnds<vf, q, vx, r>, Bk.Term.App{q, u, x}, ends)
     case None{} False{}:
-      K.ff(AppEnds<False{}, q, vx, r>, ihf({==}))
+      K.ff(AppEnds<vf, q, vx, r>, ihf({==}))
     case None{} True{}:
       app_ends.x(lv, sx, vx, q, f, x, r, el, ends, ih)
 
@@ -831,45 +831,45 @@ def redex_mat(-G: Type, -ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, -h: Bk.Te
 def val_app.at(+f: Bk.Term, +ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +q: Bk.Quan, +x: Bk.Term, +A: Bk.Term, +B: Bk.Term, +pf: TD.TypedD<ds, Nil{}, f, Bk.Term.All{q, A, B}>, +px: TD.TypedD<ds, Nil{}, x, A>, +vf: {Ev.Eval.vals(ds, f, False{}) == True{} : Bool}, +vx: {Bool.or(Bool.not(Ev.Quan.live(q)), Ev.Eval.vals(ds, x, False{})) == True{} : Bool}, r: {Ev.Eval.redex(ds, q, f, x) == None{} : Maybe<Bk.Term>}, e: {VF.Term.form(f) == 2n : Nat}) -> {Ev.Eval.vals(ds, Bk.Term.App{q, f, x}, False{}) == True{} : Bool}:
   match f:
     case Bk.Term.Var{+z0}:
-      VF.apart({Ev.Eval.vals(ds, Bk.Term.App{q, Bk.Term.Var{z0}, x}, False{}) == True{} : Bool}, 0n, 2n, {==}, e, {==})
+      VF.apart({Ev.Eval.vals(ds, Bk.Term.App{q, f, x}, False{}) == True{} : Bool}, 0n, 2n, {==}, e, {==})
     case Bk.Term.Ref{+z0}:
-      +va = {K.and.i(Ev.Eval.vals(ds, Bk.Term.Ref{z0}, True{}), Bool.or(Bool.not(Ev.Quan.live(q)), Ev.Eval.vals(ds, x, False{})), {==}, vx) : {Ev.Eval.vals(ds, Bk.Term.App{q, Bk.Term.Ref{z0}, x}, True{}) == True{} : Bool}}
-      K.and.i(Ev.Eval.vals(ds, Bk.Term.App{q, Bk.Term.Ref{z0}, x}, True{}), Ev.Eval.waits(Ev.Eval.callWalk(ds, Bk.Term.App{q, Bk.Term.Ref{z0}, x})), va, call_waits(ds, book, live, Bk.Term.App{q, Bk.Term.Ref{z0}, x}, Ev.Term.inst(B, x), TD.TypedD.app{q, Bk.Term.Ref{z0}, x, A, B, pf, px, {==}, {==}}, va, r))
+      +va = {K.and.i(Ev.Eval.vals(ds, f, True{}), Bool.or(Bool.not(Ev.Quan.live(q)), Ev.Eval.vals(ds, x, False{})), {==}, vx) : {Ev.Eval.vals(ds, Bk.Term.App{q, f, x}, True{}) == True{} : Bool}}
+      K.and.i(Ev.Eval.vals(ds, Bk.Term.App{q, f, x}, True{}), Ev.Eval.waits(Ev.Eval.callWalk(ds, Bk.Term.App{q, f, x})), va, call_waits(ds, book, live, Bk.Term.App{q, f, x}, Ev.Term.inst(B, x), TD.TypedD.app{q, f, x, A, B, pf, px, {==}, {==}}, va, r))
     case Bk.Term.Ann{+z0, +z1}:
-      VF.apart({Ev.Eval.vals(ds, Bk.Term.App{q, Bk.Term.Ann{z0, z1}, x}, False{}) == True{} : Bool}, 0n, 2n, {==}, e, {==})
+      VF.apart({Ev.Eval.vals(ds, Bk.Term.App{q, f, x}, False{}) == True{} : Bool}, 0n, 2n, {==}, e, {==})
     case Bk.Term.Let{+z0, +z1, +z2}:
-      VF.apart({Ev.Eval.vals(ds, Bk.Term.App{q, Bk.Term.Let{z0, z1, z2}, x}, False{}) == True{} : Bool}, 0n, 2n, {==}, e, {==})
+      VF.apart({Ev.Eval.vals(ds, Bk.Term.App{q, f, x}, False{}) == True{} : Bool}, 0n, 2n, {==}, e, {==})
     case Bk.Term.Typ{+z0}:
-      VF.apart({Ev.Eval.vals(ds, Bk.Term.App{q, Bk.Term.Typ{z0}, x}, False{}) == True{} : Bool}, 1n, 2n, {==}, e, {==})
+      VF.apart({Ev.Eval.vals(ds, Bk.Term.App{q, f, x}, False{}) == True{} : Bool}, 1n, 2n, {==}, e, {==})
     case Bk.Term.Min{+z0, +z1}:
-      VF.apart({Ev.Eval.vals(ds, Bk.Term.App{q, Bk.Term.Min{z0, z1}, x}, False{}) == True{} : Bool}, 0n, 2n, {==}, e, {==})
+      VF.apart({Ev.Eval.vals(ds, Bk.Term.App{q, f, x}, False{}) == True{} : Bool}, 0n, 2n, {==}, e, {==})
     case Bk.Term.All{+z0, +z1, +z2}:
-      VF.apart({Ev.Eval.vals(ds, Bk.Term.App{q, Bk.Term.All{z0, z1, z2}, x}, False{}) == True{} : Bool}, 1n, 2n, {==}, e, {==})
+      VF.apart({Ev.Eval.vals(ds, Bk.Term.App{q, f, x}, False{}) == True{} : Bool}, 1n, 2n, {==}, e, {==})
     case Bk.Term.Lam{+z0, +z1}:
-      redex_if({Ev.Eval.vals(ds, Bk.Term.App{q, Bk.Term.Lam{z0, z1}, x}, False{}) == True{} : Bool}, Ev.Quan.binds(z0, q, x), Ev.Term.inst(z1, x), binds(ds, book, live, z0, z1, q, x, A, B, px, vx, RG.gen(ds, Nil{}, Bk.Term.Lam{z0, z1}, Bk.Term.All{q, A, B}, pf, Bk.Term.All{q, A, B}, {==})), r)
+      redex_if({Ev.Eval.vals(ds, Bk.Term.App{q, f, x}, False{}) == True{} : Bool}, Ev.Quan.binds(z0, q, x), Ev.Term.inst(z1, x), binds(ds, book, live, z0, z1, q, x, A, B, px, vx, RG.gen(ds, Nil{}, f, Bk.Term.All{q, A, B}, pf, Bk.Term.All{q, A, B}, {==})), r)
     case Bk.Term.App{+z0, +z1, +z2}:
-      +va = {K.and.i(Ev.Eval.vals(ds, Bk.Term.App{z0, z1, z2}, True{}), Bool.or(Bool.not(Ev.Quan.live(q)), Ev.Eval.vals(ds, x, False{})), K.and.l(Ev.Eval.vals(ds, Bk.Term.App{z0, z1, z2}, True{}), Ev.Eval.waits(Ev.Eval.callWalk(ds, Bk.Term.App{z0, z1, z2})), vf), vx) : {Ev.Eval.vals(ds, Bk.Term.App{q, Bk.Term.App{z0, z1, z2}, x}, True{}) == True{} : Bool}}
-      K.and.i(Ev.Eval.vals(ds, Bk.Term.App{q, Bk.Term.App{z0, z1, z2}, x}, True{}), Ev.Eval.waits(Ev.Eval.callWalk(ds, Bk.Term.App{q, Bk.Term.App{z0, z1, z2}, x})), va, call_waits(ds, book, live, Bk.Term.App{q, Bk.Term.App{z0, z1, z2}, x}, Ev.Term.inst(B, x), TD.TypedD.app{q, Bk.Term.App{z0, z1, z2}, x, A, B, pf, px, {==}, {==}}, va, r))
+      +va = {K.and.i(Ev.Eval.vals(ds, f, True{}), Bool.or(Bool.not(Ev.Quan.live(q)), Ev.Eval.vals(ds, x, False{})), K.and.l(Ev.Eval.vals(ds, f, True{}), Ev.Eval.waits(Ev.Eval.callWalk(ds, f)), vf), vx) : {Ev.Eval.vals(ds, Bk.Term.App{q, f, x}, True{}) == True{} : Bool}}
+      K.and.i(Ev.Eval.vals(ds, Bk.Term.App{q, f, x}, True{}), Ev.Eval.waits(Ev.Eval.callWalk(ds, Bk.Term.App{q, f, x})), va, call_waits(ds, book, live, Bk.Term.App{q, f, x}, Ev.Term.inst(B, x), TD.TypedD.app{q, f, x, A, B, pf, px, {==}, {==}}, va, r))
     case Bk.Term.Sig{+z0, +z1, +z2}:
-      VF.apart({Ev.Eval.vals(ds, Bk.Term.App{q, Bk.Term.Sig{z0, z1, z2}, x}, False{}) == True{} : Bool}, 1n, 2n, {==}, e, {==})
+      VF.apart({Ev.Eval.vals(ds, Bk.Term.App{q, f, x}, False{}) == True{} : Bool}, 1n, 2n, {==}, e, {==})
     case Bk.Term.Tup{+z0, +z1, +z2}:
-      VF.apart({Ev.Eval.vals(ds, Bk.Term.App{q, Bk.Term.Tup{z0, z1, z2}, x}, False{}) == True{} : Bool}, 3n, 2n, {==}, e, {==})
+      VF.apart({Ev.Eval.vals(ds, Bk.Term.App{q, f, x}, False{}) == True{} : Bool}, 3n, 2n, {==}, e, {==})
     case Bk.Term.Prj{+z0}:
-      redex_prj({Ev.Eval.vals(ds, Bk.Term.App{q, Bk.Term.Prj{z0}, x}, False{}) == True{} : Bool}, ds, z0, q, x, r, pair(ds, book, live, z0, q, x, A, B, px, vx, RG.gen(ds, Nil{}, Bk.Term.Prj{z0}, Bk.Term.All{q, A, B}, pf, Bk.Term.All{q, A, B}, {==})))
+      redex_prj({Ev.Eval.vals(ds, Bk.Term.App{q, f, x}, False{}) == True{} : Bool}, ds, z0, q, x, r, pair(ds, book, live, z0, q, x, A, B, px, vx, RG.gen(ds, Nil{}, f, Bk.Term.All{q, A, B}, pf, Bk.Term.All{q, A, B}, {==})))
     case Bk.Term.Enu{+z0}:
-      VF.apart({Ev.Eval.vals(ds, Bk.Term.App{q, Bk.Term.Enu{z0}, x}, False{}) == True{} : Bool}, 1n, 2n, {==}, e, {==})
+      VF.apart({Ev.Eval.vals(ds, Bk.Term.App{q, f, x}, False{}) == True{} : Bool}, 1n, 2n, {==}, e, {==})
     case Bk.Term.Lab{+z0}:
-      VF.apart({Ev.Eval.vals(ds, Bk.Term.App{q, Bk.Term.Lab{z0}, x}, False{}) == True{} : Bool}, 4n, 2n, {==}, e, {==})
+      VF.apart({Ev.Eval.vals(ds, Bk.Term.App{q, f, x}, False{}) == True{} : Bool}, 4n, 2n, {==}, e, {==})
     case Bk.Term.Mat{+z0, +z1, +z2}:
-      redex_mat({Ev.Eval.vals(ds, Bk.Term.App{q, Bk.Term.Mat{z0, z1, z2}, x}, False{}) == True{} : Bool}, ds, z0, z1, z2, q, x, r, label(ds, book, live, z0, z1, z2, q, x, A, B, px, vx, RG.gen(ds, Nil{}, Bk.Term.Mat{z0, z1, z2}, Bk.Term.All{q, A, B}, pf, Bk.Term.All{q, A, B}, {==})))
+      redex_mat({Ev.Eval.vals(ds, Bk.Term.App{q, f, x}, False{}) == True{} : Bool}, ds, z0, z1, z2, q, x, r, label(ds, book, live, z0, z1, z2, q, x, A, B, px, vx, RG.gen(ds, Nil{}, f, Bk.Term.All{q, A, B}, pf, Bk.Term.All{q, A, B}, {==})))
     case Bk.Term.Efq{}:
-      no_label(ds, book, live, {Ev.Eval.vals(ds, Bk.Term.App{q, Bk.Term.Efq{}, x}, False{}) == True{} : Bool}, q, x, A, B, px, vx, RG.gen(ds, Nil{}, Bk.Term.Efq{}, Bk.Term.All{q, A, B}, pf, Bk.Term.All{q, A, B}, {==}))
+      no_label(ds, book, live, {Ev.Eval.vals(ds, Bk.Term.App{q, f, x}, False{}) == True{} : Bool}, q, x, A, B, px, vx, RG.gen(ds, Nil{}, f, Bk.Term.All{q, A, B}, pf, Bk.Term.All{q, A, B}, {==}))
     case Bk.Term.Eql{+z0, +z1, +z2}:
-      VF.apart({Ev.Eval.vals(ds, Bk.Term.App{q, Bk.Term.Eql{z0, z1, z2}, x}, False{}) == True{} : Bool}, 1n, 2n, {==}, e, {==})
+      VF.apart({Ev.Eval.vals(ds, Bk.Term.App{q, f, x}, False{}) == True{} : Bool}, 1n, 2n, {==}, e, {==})
     case Bk.Term.Rfl{}:
-      VF.apart({Ev.Eval.vals(ds, Bk.Term.App{q, Bk.Term.Rfl{}, x}, False{}) == True{} : Bool}, 5n, 2n, {==}, e, {==})
+      VF.apart({Ev.Eval.vals(ds, Bk.Term.App{q, f, x}, False{}) == True{} : Bool}, 5n, 2n, {==}, e, {==})
     case Bk.Term.Rwt{+z0, +z1, +z2}:
-      VF.apart({Ev.Eval.vals(ds, Bk.Term.App{q, Bk.Term.Rwt{z0, z1, z2}, x}, False{}) == True{} : Bool}, 0n, 2n, {==}, e, {==})
+      VF.apart({Ev.Eval.vals(ds, Bk.Term.App{q, f, x}, False{}) == True{} : Bool}, 0n, 2n, {==}, e, {==})
 
 def val_app.of(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +q: Bk.Quan, +f: Bk.Term, +x: Bk.Term, +A: Bk.Term, +B: Bk.Term, +pf: TD.TypedD<ds, Nil{}, f, Bk.Term.All{q, A, B}>, +px: TD.TypedD<ds, Nil{}, x, A>, y: AppEnds<Ev.Eval.vals(ds, f, False{}), q, Ev.Eval.vals(ds, x, False{}), Ev.Eval.redex(ds, q, f, x)>) -> {Ev.Eval.vals(ds, Bk.Term.App{q, f, x}, False{}) == True{} : Bool}:
   match y:
@@ -894,7 +894,7 @@ def unlet_ends(-G: Type, b: Bool, -f: Bk.Term, -v: Bk.Term, hb: {b == True{} : B
 def let_ends(-G: Type, lv: Bool, sv: Maybe<Bk.Term>, vv: Bool, +fv: Bool, +q: Bk.Quan, -v: Bk.Term, -f: Bk.Term, el: {Ev.Quan.live(q) == lv : Bool}, ends: {Ev.Eval.step.let(q, v, f, lv, sv, vv, fv) == None{} : Maybe<Bk.Term>}, ih: @e: {sv == None{} : Maybe<Bk.Term>} -> {vv == True{} : Bool}, hf: @x: {Bool.or(Bool.not(Ev.Quan.live(q)), vv) == True{} : Bool} -> {fv == True{} : Bool}) -> G:
   match lv sv vv:
     case False{} _ _:
-      unlet_ends(G, fv, f, v, hf((%Equal.sym(Bool, Ev.Quan.live(q), False{}, el) : {Bool.or(Bool.not(_), vv) == True{} : Bool}; {==})), ends)
+      unlet_ends(G, fv, f, v, hf((%Equal.sym(Bool, Ev.Quan.live(q), lv, el) : {Bool.or(Bool.not(_), vv) == True{} : Bool}; {==})), ends)
     case True{} Some{+u} _:
       some_none(G, Bk.Term.Let{q, u, f}, ends)
     case True{} None{} True{}:
@@ -909,7 +909,7 @@ def cast_ends(-G: Type, se: Maybe<Bk.Term>, ve: Bool, -e: Bk.Term, -Q: Bk.Term, 
     case None{} False{}:
       K.ff(G, ih({==}))
     case None{} True{}:
-      some_none(G, f, (%hr({==}) : {Ev.Eval.step.cast(_, f) == None{} : Maybe<Bk.Term>}; ends))
+      some_none(G, f, (%hr({==}) : {Ev.Eval.step.cast(_, f) == se : Maybe<Bk.Term>}; ends))
 
 # the tuple's parts are values
 def tup_b_ends(sb: Maybe<Bk.Term>, -vb: Bool, -q: Bk.Quan, -a: Bk.Term, h: {Ev.Eval.step.tup_b(q, a, sb) == None{} : Maybe<Bk.Term>}, ih: @x: {sb == None{} : Maybe<Bk.Term>} -> {vb == True{} : Bool}) -> {vb == True{} : Bool}:
@@ -924,11 +924,11 @@ def tup_ends(lv: Bool, sa: Maybe<Bk.Term>, va: Bool, sb: Maybe<Bk.Term>, -vb: Bo
     case False{} _ _:
       tup_b_ends(sb, vb, q, a, ends, ihb)
     case True{} Some{+u} _:
-      some_none({Bool.and(Bool.or(False{}, va), vb) == True{} : Bool}, Bk.Term.Tup{q, u, b}, ends)
+      some_none({Bool.and(Bool.or(False{}, va), vb) == lv : Bool}, Bk.Term.Tup{q, u, b}, ends)
     case True{} None{} True{}:
       tup_b_ends(sb, vb, q, a, ends, ihb)
     case True{} None{} False{}:
-      K.ff({False{} == True{} : Bool}, iha({==}))
+      K.ff({va == lv : Bool}, iha({==}))
 
 # a label of a quantity
 type Quan<-a: Bk.Term> is Data:
@@ -957,23 +957,23 @@ def quan_of(-a: Bk.Term, y: VF.IsLab<a, Th.Names.quans()>) -> Quan<a>:
 def meet_some(-G: Type, p: Bk.Quan, q: Bk.Quan, h: {Ev.Eval.meet(Th.Term.quan(p), Th.Term.quan(q)) == None{} : Maybe<Bk.Term>}) -> G:
   match p q:
     case Bk.Quan.Q0{} Bk.Quan.Q0{}:
-      some_none(G, Th.Term.quan(Ev.Quan.min(Bk.Quan.Q0{}, Bk.Quan.Q0{})), h)
+      some_none(G, Th.Term.quan(Ev.Quan.min(p, p)), h)
     case Bk.Quan.Q0{} Bk.Quan.Q1{}:
-      some_none(G, Th.Term.quan(Ev.Quan.min(Bk.Quan.Q0{}, Bk.Quan.Q1{})), h)
+      some_none(G, Th.Term.quan(Ev.Quan.min(p, q)), h)
     case Bk.Quan.Q0{} Bk.Quan.Q2{}:
-      some_none(G, Th.Term.quan(Ev.Quan.min(Bk.Quan.Q0{}, Bk.Quan.Q2{})), h)
+      some_none(G, Th.Term.quan(Ev.Quan.min(p, q)), h)
     case Bk.Quan.Q1{} Bk.Quan.Q0{}:
-      some_none(G, Th.Term.quan(Ev.Quan.min(Bk.Quan.Q1{}, Bk.Quan.Q0{})), h)
+      some_none(G, Th.Term.quan(Ev.Quan.min(p, q)), h)
     case Bk.Quan.Q1{} Bk.Quan.Q1{}:
-      some_none(G, Th.Term.quan(Ev.Quan.min(Bk.Quan.Q1{}, Bk.Quan.Q1{})), h)
+      some_none(G, Th.Term.quan(Ev.Quan.min(p, p)), h)
     case Bk.Quan.Q1{} Bk.Quan.Q2{}:
-      some_none(G, Th.Term.quan(Ev.Quan.min(Bk.Quan.Q1{}, Bk.Quan.Q2{})), h)
+      some_none(G, Th.Term.quan(Ev.Quan.min(p, q)), h)
     case Bk.Quan.Q2{} Bk.Quan.Q0{}:
-      some_none(G, Th.Term.quan(Ev.Quan.min(Bk.Quan.Q2{}, Bk.Quan.Q0{})), h)
+      some_none(G, Th.Term.quan(Ev.Quan.min(p, q)), h)
     case Bk.Quan.Q2{} Bk.Quan.Q1{}:
-      some_none(G, Th.Term.quan(Ev.Quan.min(Bk.Quan.Q2{}, Bk.Quan.Q1{})), h)
+      some_none(G, Th.Term.quan(Ev.Quan.min(p, q)), h)
     case Bk.Quan.Q2{} Bk.Quan.Q2{}:
-      some_none(G, Th.Term.quan(Ev.Quan.min(Bk.Quan.Q2{}, Bk.Quan.Q2{})), h)
+      some_none(G, Th.Term.quan(Ev.Quan.min(p, p)), h)
 
 def meet_ends(-G: Type, -a: Bk.Term, -b: Bk.Term, h: {Ev.Eval.meet(a, b) == None{} : Maybe<Bk.Term>}, x: Quan<a>, y: Quan<b>) -> G:
   match x y:
@@ -998,62 +998,62 @@ def min_ends(-G: Type, sa: Maybe<Bk.Term>, va: Bool, sb: Maybe<Bk.Term>, vb: Boo
 
 def val(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, -t: Bk.Term, -T: Bk.Term, p: TD.TypedD<ds, Nil{}, t, T>, +t1: Bk.Term, +e1: {t == t1 : Bk.Term}, ends: {Ev.Eval.step(ds, t1) == None{} : Maybe<Bk.Term>}) -> {Ev.Eval.vals(ds, t1, False{}) == True{} : Bool}:
   match p:
-    case TD.TypedD.var{+j, +A, +eg, +et, +eT}:
+    case TD.TypedD.var{+j, +A, +eg, _, _}:
       nil_get({Ev.Eval.vals(ds, t1, False{}) == True{} : Bool}, j, A, eg)
-    case TD.TypedD.conv{+U, +q, +c}:
+    case TD.TypedD.conv{+U, +q, _}:
       val(ds, book, live, t, U, q, t1, e1, ends)
-    case TD.TypedD.ref{+k, +n, +D, +v, +o, +eg, +ec, +et, +eT}:
+    case TD.TypedD.ref{+k, +n, +D, +v, +o, +eg, +ec, +et, _}:
       %Equal.sym(Bk.Term, t1, Bk.Term.Ref{k}, Equal.trans(Bk.Term, t1, t, Bk.Term.Ref{k}, Equal.sym(Bk.Term, t, t1, e1), et)) : {Ev.Eval.vals(ds, _, False{}) == True{} : Bool}
       call_waits(ds, book, live, Bk.Term.Ref{k}, D, TD.TypedD.ref{k, n, D, v, o, eg, ec, {==}, {==}}, {==}, (%Equal.trans(Bk.Term, t1, t, Bk.Term.Ref{k}, Equal.sym(Bk.Term, t, t1, e1), et) : {Ev.Eval.step(ds, _) == None{} : Maybe<Bk.Term>}; ends))
-    case TD.TypedD.ann{+x, +pT, +px, +et}:
+    case TD.TypedD.ann{+x, _, _, +et}:
       %Equal.sym(Bk.Term, t1, Bk.Term.Ann{x, T}, Equal.trans(Bk.Term, t1, t, Bk.Term.Ann{x, T}, Equal.sym(Bk.Term, t, t1, e1), et)) : {Ev.Eval.vals(ds, _, False{}) == True{} : Bool}
       some_none({Ev.Eval.vals(ds, Bk.Term.Ann{x, T}, False{}) == True{} : Bool}, x, (%Equal.trans(Bk.Term, t1, t, Bk.Term.Ann{x, T}, Equal.sym(Bk.Term, t, t1, e1), et) : {Ev.Eval.step(ds, _) == None{} : Maybe<Bk.Term>}; ends))
-    case TD.TypedD.lett{+q, +v, +V, +f, +pv, +pd, +pf, +et}:
+    case TD.TypedD.lett{+q, +v, +V, +f, +pv, +pd, _, +et}:
       %Equal.sym(Bk.Term, t1, Bk.Term.Let{q, v, f}, Equal.trans(Bk.Term, t1, t, Bk.Term.Let{q, v, f}, Equal.sym(Bk.Term, t, t1, e1), et)) : {Ev.Eval.vals(ds, _, False{}) == True{} : Bool}
       let_ends({Ev.Eval.vals(ds, Bk.Term.Let{q, v, f}, False{}) == True{} : Bool}, Ev.Quan.live(q), Ev.Eval.step(ds, v), Ev.Eval.vals(ds, v, False{}), Ev.Quan.fits(q, v), q, v, f, {==}, (%Equal.trans(Bk.Term, t1, t, Bk.Term.Let{q, v, f}, Equal.sym(Bk.Term, t, t1, e1), et) : {Ev.Eval.step(ds, _) == None{} : Maybe<Bk.Term>}; ends), (z => val(ds, book, live, v, V, pv, v, {==}, z)), z => fits(ds, book, live, q, v, V, pd, pv, z))
-    case TD.TypedD.typ{+g, +pg, +et, +eT}:
+    case TD.TypedD.typ{+g, _, +et, _}:
       %Equal.sym(Bk.Term, t1, Bk.Term.Typ{g}, Equal.trans(Bk.Term, t1, t, Bk.Term.Typ{g}, Equal.sym(Bk.Term, t, t1, e1), et)) : {Ev.Eval.vals(ds, _, False{}) == True{} : Bool}
       {==}
-    case TD.TypedD.min{+a, +b, +pa, +pb, +et, +eT}:
+    case TD.TypedD.min{+a, +b, +pa, +pb, +et, _}:
       %Equal.sym(Bk.Term, t1, Bk.Term.Min{a, b}, Equal.trans(Bk.Term, t1, t, Bk.Term.Min{a, b}, Equal.sym(Bk.Term, t, t1, e1), et)) : {Ev.Eval.vals(ds, _, False{}) == True{} : Bool}
       min_ends({Ev.Eval.vals(ds, Bk.Term.Min{a, b}, False{}) == True{} : Bool}, Ev.Eval.step(ds, a), Ev.Eval.vals(ds, a, False{}), Ev.Eval.step(ds, b), Ev.Eval.vals(ds, b, False{}), a, b, (%Equal.trans(Bk.Term, t1, t, Bk.Term.Min{a, b}, Equal.sym(Bk.Term, t, t1, e1), et) : {Ev.Eval.step(ds, _) == None{} : Maybe<Bk.Term>}; ends), (z => val(ds, book, live, a, Bk.Term.Enu{Th.Names.quans()}, pa, a, {==}, z)), (z => val(ds, book, live, b, Bk.Term.Enu{Th.Names.quans()}, pb, b, {==}, z)), z => quan_of(a, VF.is_lab(ds, book, live, a, Th.Names.quans(), pa, z)), z => quan_of(b, VF.is_lab(ds, book, live, b, Th.Names.quans(), pb, z)))
-    case TD.TypedD.all{+q, +A, +B, +pA, +pB, +et, +eT}:
+    case TD.TypedD.all{+q, +A, +B, _, _, +et, _}:
       %Equal.sym(Bk.Term, t1, Bk.Term.All{q, A, B}, Equal.trans(Bk.Term, t1, t, Bk.Term.All{q, A, B}, Equal.sym(Bk.Term, t, t1, e1), et)) : {Ev.Eval.vals(ds, _, False{}) == True{} : Bool}
       {==}
-    case TD.TypedD.lam{+q, +r, +A, +B, +f, +el, +pd, +pf, +et, +eT}:
+    case TD.TypedD.lam{+q, _, +A, +B, +f, _, _, _, +et, _}:
       %Equal.sym(Bk.Term, t1, Bk.Term.Lam{q, f}, Equal.trans(Bk.Term, t1, t, Bk.Term.Lam{q, f}, Equal.sym(Bk.Term, t, t1, e1), et)) : {Ev.Eval.vals(ds, _, False{}) == True{} : Bool}
       {==}
-    case TD.TypedD.app{+q, +f, +x, +A, +B, +pf, +px, +et, +eT}:
+    case TD.TypedD.app{+q, +f, +x, +A, +B, +pf, +px, +et, _}:
       %Equal.sym(Bk.Term, t1, Bk.Term.App{q, f, x}, Equal.trans(Bk.Term, t1, t, Bk.Term.App{q, f, x}, Equal.sym(Bk.Term, t, t1, e1), et)) : {Ev.Eval.vals(ds, _, False{}) == True{} : Bool}
       val_app(ds, book, live, q, f, x, A, B, pf, px, (z => val(ds, book, live, f, Bk.Term.All{q, A, B}, pf, f, {==}, z)), (z => val(ds, book, live, x, A, px, x, {==}, z)), (%Equal.trans(Bk.Term, t1, t, Bk.Term.App{q, f, x}, Equal.sym(Bk.Term, t, t1, e1), et) : {Ev.Eval.step(ds, _) == None{} : Maybe<Bk.Term>}; ends))
-    case TD.TypedD.sig{+q, +A, +B, +g, +pA, +pB, +et, +eT}:
+    case TD.TypedD.sig{+q, +A, +B, _, _, _, +et, _}:
       %Equal.sym(Bk.Term, t1, Bk.Term.Sig{q, A, B}, Equal.trans(Bk.Term, t1, t, Bk.Term.Sig{q, A, B}, Equal.sym(Bk.Term, t, t1, e1), et)) : {Ev.Eval.vals(ds, _, False{}) == True{} : Bool}
       {==}
-    case TD.TypedD.tup{+q, +a, +b, +A, +B, +pa, +pb, +et, +eT}:
+    case TD.TypedD.tup{+q, +a, +b, +A, +B, +pa, +pb, +et, _}:
       %Equal.sym(Bk.Term, t1, Bk.Term.Tup{q, a, b}, Equal.trans(Bk.Term, t1, t, Bk.Term.Tup{q, a, b}, Equal.sym(Bk.Term, t, t1, e1), et)) : {Ev.Eval.vals(ds, _, False{}) == True{} : Bool}
       tup_ends(Ev.Quan.live(q), Ev.Eval.step(ds, a), Ev.Eval.vals(ds, a, False{}), Ev.Eval.step(ds, b), Ev.Eval.vals(ds, b, False{}), q, a, b, (%Equal.trans(Bk.Term, t1, t, Bk.Term.Tup{q, a, b}, Equal.sym(Bk.Term, t, t1, e1), et) : {Ev.Eval.step(ds, _) == None{} : Maybe<Bk.Term>}; ends), (z => val(ds, book, live, a, A, pa, a, {==}, z)), (z => val(ds, book, live, b, Ev.Term.inst(B, a), pb, b, {==}, z)))
-    case TD.TypedD.prj{+q, +r, +h, +A, +B, +Q, +el, +ph, +et, +eT}:
+    case TD.TypedD.prj{_, _, +h, +A, +B, +Q, _, _, +et, _}:
       %Equal.sym(Bk.Term, t1, Bk.Term.Prj{h}, Equal.trans(Bk.Term, t1, t, Bk.Term.Prj{h}, Equal.sym(Bk.Term, t, t1, e1), et)) : {Ev.Eval.vals(ds, _, False{}) == True{} : Bool}
       {==}
-    case TD.TypedD.enu{+ks, +et, +eT}:
+    case TD.TypedD.enu{+ks, +et, _}:
       %Equal.sym(Bk.Term, t1, Bk.Term.Enu{ks}, Equal.trans(Bk.Term, t1, t, Bk.Term.Enu{ks}, Equal.sym(Bk.Term, t, t1, e1), et)) : {Ev.Eval.vals(ds, _, False{}) == True{} : Bool}
       {==}
-    case TD.TypedD.lab{+k, +ks, +ek, +et, +eT}:
+    case TD.TypedD.lab{+k, _, _, +et, _}:
       %Equal.sym(Bk.Term, t1, Bk.Term.Lab{k}, Equal.trans(Bk.Term, t1, t, Bk.Term.Lab{k}, Equal.sym(Bk.Term, t, t1, e1), et)) : {Ev.Eval.vals(ds, _, False{}) == True{} : Bool}
       {==}
-    case TD.TypedD.mat{+q, +k, +ks, +h, +m, +Q, +el, +ek, +ph, +pm, +et, +eT}:
+    case TD.TypedD.mat{_, +k, _, +h, +m, +Q, _, _, _, _, +et, _}:
       %Equal.sym(Bk.Term, t1, Bk.Term.Mat{k, h, m}, Equal.trans(Bk.Term, t1, t, Bk.Term.Mat{k, h, m}, Equal.sym(Bk.Term, t, t1, e1), et)) : {Ev.Eval.vals(ds, _, False{}) == True{} : Bool}
       {==}
-    case TD.TypedD.efq{+q, +Q, +el, +et, +eT}:
+    case TD.TypedD.efq{_, +Q, _, +et, _}:
       %Equal.sym(Bk.Term, t1, Bk.Term.Efq{}, Equal.trans(Bk.Term, t1, t, Bk.Term.Efq{}, Equal.sym(Bk.Term, t, t1, e1), et)) : {Ev.Eval.vals(ds, _, False{}) == True{} : Bool}
       {==}
-    case TD.TypedD.eql{+a, +b, +A, +pA, +pa, +pb, +et, +eT}:
+    case TD.TypedD.eql{+a, +b, +A, _, _, _, +et, _}:
       %Equal.sym(Bk.Term, t1, Bk.Term.Eql{a, b, A}, Equal.trans(Bk.Term, t1, t, Bk.Term.Eql{a, b, A}, Equal.sym(Bk.Term, t, t1, e1), et)) : {Ev.Eval.vals(ds, _, False{}) == True{} : Bool}
       {==}
-    case TD.TypedD.rfl{+a, +b, +A, +c, +et, +eT}:
+    case TD.TypedD.rfl{_, _, +A, _, +et, _}:
       %Equal.sym(Bk.Term, t1, Bk.Term.Rfl{}, Equal.trans(Bk.Term, t1, t, Bk.Term.Rfl{}, Equal.sym(Bk.Term, t, t1, e1), et)) : {Ev.Eval.vals(ds, _, False{}) == True{} : Bool}
       {==}
-    case TD.TypedD.rwt{+e, +Q, +f, +a, +b, +A, +pe, +pQ, +pt, +pf, +et}:
+    case TD.TypedD.rwt{+e, +Q, +f, +a, +b, +A, +pe, _, _, _, +et}:
       %Equal.sym(Bk.Term, t1, Bk.Term.Rwt{e, Q, f}, Equal.trans(Bk.Term, t1, t, Bk.Term.Rwt{e, Q, f}, Equal.sym(Bk.Term, t, t1, e1), et)) : {Ev.Eval.vals(ds, _, False{}) == True{} : Bool}
       cast_ends({Ev.Eval.vals(ds, Bk.Term.Rwt{e, Q, f}, False{}) == True{} : Bool}, Ev.Eval.step(ds, e), Ev.Eval.vals(ds, e, False{}), e, Q, f, (%Equal.trans(Bk.Term, t1, t, Bk.Term.Rwt{e, Q, f}, Equal.sym(Bk.Term, t, t1, e1), et) : {Ev.Eval.step(ds, _) == None{} : Maybe<Bk.Term>}; ends), (z => val(ds, book, live, e, Bk.Term.Eql{a, b, A}, pe, e, {==}, z)), z => VF.is_rfl(ds, book, live, e, a, b, A, pe, z))
 

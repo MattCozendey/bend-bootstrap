@@ -25,7 +25,7 @@ import ./gc_young.bend as Yo
 def Shift.spots(+x: Nat, ps: List<&2, Sp.Spot>) -> List<&2, Sp.Spot>:
   match ps:
     case Nil{}:
-      Nil{}
+      ps
     case Con{Sp.Spot{a, k}, rest}:
       Con{Sp.Spot{Nat.sub(a, x), k}, Shift.spots(x, rest)}
 
@@ -47,7 +47,7 @@ def fit.down(ps: List<&2, Sp.Spot>, +lo0: Nat, +lo: Nat, +hi: Nat, +le: Sp.Le(lo
   match ps h:
     case Nil{} e:
       K.le.trans(lo0, lo, hi, le, e)
-    case Con{Sp.Spot{+a, +k}, +rest} Tuple{some, Tuple{e, f}}:
+    case Con{Sp.Spot{+a, _}, +rest} Tuple{some, Tuple{e, f}}:
       (some, (e, fit.down(rest, lo0, lo, a, le, f)))
 
 # at goes down to lo, and what is past at goes down to lo or past it

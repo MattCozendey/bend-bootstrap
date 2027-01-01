@@ -47,7 +47,7 @@ def found.if(has: Bool, zero: Bool, +i: U32, +j: List<&2, Word(8n)>, +u: Maybe<&
   match has zero:
     case True{} _:
       +jk = has.eq(i, j, h, k, eh)
-      +vj = Np.name.eq(v, j, (%e : {Val.is(_, j) == True{} : Bool}; Np.and.l(Val.is(u, j), Bool.and(Trie.is(lo), Trie.is(hi)), ok)))
+      +vj = Np.name.eq(v, j, (%e : {Val.is(_, j) == has : Bool}; Np.and.l(Val.is(u, j), Bool.and(Trie.is(lo), Trie.is(hi)), ok)))
       Equal.trans(List<&2, Word(8n)>, v, j, k, vj, jk)
     case False{} True{}:
       rl(Np.and.l(Trie.is(lo), Trie.is(hi), Np.and.r(Val.is(u, j), Bool.and(Trie.is(lo), Trie.is(hi)), ok)), e)
@@ -73,7 +73,7 @@ def put.if(has: Bool, zero: Bool, +i: U32, +j: List<&2, Word(8n)>, +u: Maybe<&2,
   match has zero:
     case True{} _:
       +kj = Equal.sym(List<&2, Word(8n)>, j, k, has.eq(i, j, h, k, eh))
-      and.i(Sd.Name.is_eq(k, j), Bool.and(Trie.is(lo), Trie.is(hi)), (%kj : {Sd.Name.is_eq(k, _) == True{} : Bool}; Np.name.refl(k)),
+      and.i(Sd.Name.is_eq(k, j), Bool.and(Trie.is(lo), Trie.is(hi)), (%kj : {Sd.Name.is_eq(k, _) == has : Bool}; Np.name.refl(k)),
         Np.and.r(Val.is(u, j), Bool.and(Trie.is(lo), Trie.is(hi)), ok))
     case False{} True{}:
       +r = Np.and.r(Val.is(u, j), Bool.and(Trie.is(lo), Trie.is(hi)), ok)
@@ -115,27 +115,27 @@ def names.add(ks: List<&2, List<&2, Word(8n)>>, +s: Sh.Names(), o: Ok(s)) -> Ok(
 
 def term.add(t: Bk.Term, +s: Sh.Names(), o: Ok(s)) -> Ok(Sh.Term.add(t, s)):
   match t:
-    case Bk.Term.Var{+i}:
+    case Bk.Term.Var{_}:
       o
     case Bk.Term.Ref{+k}:
       name.add(k, s, o)
     case Bk.Term.Ann{+x, +T}:
       term.add(x, Sh.Term.add(T, s), term.add(T, s, o))
-    case Bk.Term.Let{+q, +v, +f}:
+    case Bk.Term.Let{_, +v, +f}:
       term.add(v, Sh.Term.add(f, s), term.add(f, s, o))
     case Bk.Term.Typ{+q}:
       term.add(q, s, o)
     case Bk.Term.Min{+a, +b}:
       term.add(a, Sh.Term.add(b, s), term.add(b, s, o))
-    case Bk.Term.All{+q, +A, +B}:
+    case Bk.Term.All{_, +A, +B}:
       term.add(A, Sh.Term.add(B, s), term.add(B, s, o))
-    case Bk.Term.Lam{+q, +f}:
+    case Bk.Term.Lam{_, +f}:
       term.add(f, s, o)
-    case Bk.Term.App{+q, +f, +x}:
+    case Bk.Term.App{_, +f, +x}:
       term.add(f, Sh.Term.add(x, s), term.add(x, s, o))
-    case Bk.Term.Sig{+q, +A, +B}:
+    case Bk.Term.Sig{_, +A, +B}:
       term.add(A, Sh.Term.add(B, s), term.add(B, s, o))
-    case Bk.Term.Tup{+q, +a, +b}:
+    case Bk.Term.Tup{_, +a, +b}:
       term.add(a, Sh.Term.add(b, s), term.add(b, s, o))
     case Bk.Term.Prj{+h}:
       term.add(h, s, o)
@@ -167,7 +167,7 @@ def defs.add(ds: List<&2, Bk.Def>, +s: Sh.Names(), o: Ok(s)) -> Ok(Sh.Defs.add(d
 def of.if(m: Maybe<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>, +s: Sh.Names(), +o: Ok(s), e: {Nm.Trie.get(List<&2, Word(8n)>, k, s) == m : Maybe<&2, List<&2, Word(8n)>>}) -> {Maybe.default(&2, List<&2, Word(8n)>, m, k) == k : List<&2, Word(8n)>}:
   match m:
     case Some{+v}:
-      found(s, Nm.Name.hash(k), Nm.Name.hash(k), k, v, o, Equal.trans(Maybe<&2, List<&2, Word(8n)>>, Nm.Trie.find(List<&2, Word(8n)>, s, Nm.Name.hash(k), Nm.Name.hash(k), k), Nm.Trie.get(List<&2, Word(8n)>, k, s), Some{v}, Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Nm.Trie.get(List<&2, Word(8n)>, k, s), Nm.Trie.find(List<&2, Word(8n)>, s, Nm.Name.hash(k), Nm.Name.hash(k), k), Np.get.find(List<&2, Word(8n)>, k, s)), e))
+      found(s, Nm.Name.hash(k), Nm.Name.hash(k), k, v, o, Equal.trans(Maybe<&2, List<&2, Word(8n)>>, Nm.Trie.find(List<&2, Word(8n)>, s, Nm.Name.hash(k), Nm.Name.hash(k), k), Nm.Trie.get(List<&2, Word(8n)>, k, s), m, Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Nm.Trie.get(List<&2, Word(8n)>, k, s), Nm.Trie.find(List<&2, Word(8n)>, s, Nm.Name.hash(k), Nm.Name.hash(k), k), Np.get.find(List<&2, Word(8n)>, k, s)), e))
     case None{}:
       {==}
 
@@ -179,78 +179,78 @@ def names.of(ks: List<&2, List<&2, Word(8n)>>, +s: Sh.Names(), +o: Ok(s)) -> {Sh
     case Nil{}:
       {==}
     case Con{+k, +rest}:
-      %Equal.sym(List<&2, Word(8n)>, Sh.Name.of(k, s), k, name.of(k, s, o)) : {Con{_, Sh.Names.of(rest, s)} == Con{k, rest} : List<&2, List<&2, Word(8n)>>}
-      %Equal.sym(List<&2, List<&2, Word(8n)>>, Sh.Names.of(rest, s), rest, names.of(rest, s, o)) : {Con{k, _} == Con{k, rest} : List<&2, List<&2, Word(8n)>>}
+      %Equal.sym(List<&2, Word(8n)>, Sh.Name.of(k, s), k, name.of(k, s, o)) : {Con{_, Sh.Names.of(rest, s)} == ks : List<&2, List<&2, Word(8n)>>}
+      %Equal.sym(List<&2, List<&2, Word(8n)>>, Sh.Names.of(rest, s), rest, names.of(rest, s, o)) : {Con{k, _} == ks : List<&2, List<&2, Word(8n)>>}
       {==}
 
 def term.same(t: Bk.Term, +s: Sh.Names(), +o: Ok(s)) -> {Sh.Term.share(t, s) == t : Bk.Term}:
   match t:
-    case Bk.Term.Var{+i}:
+    case Bk.Term.Var{_}:
       {==}
     case Bk.Term.Ref{+k}:
-      %Equal.sym(List<&2, Word(8n)>, Sh.Name.of(k, s), k, name.of(k, s, o)) : {Bk.Term.Ref{_} == Bk.Term.Ref{k} : Bk.Term}
+      %Equal.sym(List<&2, Word(8n)>, Sh.Name.of(k, s), k, name.of(k, s, o)) : {Bk.Term.Ref{_} == t : Bk.Term}
       {==}
     case Bk.Term.Ann{+x, +T}:
-      %Equal.sym(Bk.Term, Sh.Term.share(x, s), x, term.same(x, s, o)) : {Bk.Term.Ann{_, Sh.Term.share(T, s)} == Bk.Term.Ann{x, T} : Bk.Term}
-      %Equal.sym(Bk.Term, Sh.Term.share(T, s), T, term.same(T, s, o)) : {Bk.Term.Ann{x, _} == Bk.Term.Ann{x, T} : Bk.Term}
+      %Equal.sym(Bk.Term, Sh.Term.share(x, s), x, term.same(x, s, o)) : {Bk.Term.Ann{_, Sh.Term.share(T, s)} == t : Bk.Term}
+      %Equal.sym(Bk.Term, Sh.Term.share(T, s), T, term.same(T, s, o)) : {Bk.Term.Ann{x, _} == t : Bk.Term}
       {==}
     case Bk.Term.Let{+q, +v, +f}:
-      %Equal.sym(Bk.Term, Sh.Term.share(v, s), v, term.same(v, s, o)) : {Bk.Term.Let{q, _, Sh.Term.share(f, s)} == Bk.Term.Let{q, v, f} : Bk.Term}
-      %Equal.sym(Bk.Term, Sh.Term.share(f, s), f, term.same(f, s, o)) : {Bk.Term.Let{q, v, _} == Bk.Term.Let{q, v, f} : Bk.Term}
+      %Equal.sym(Bk.Term, Sh.Term.share(v, s), v, term.same(v, s, o)) : {Bk.Term.Let{q, _, Sh.Term.share(f, s)} == t : Bk.Term}
+      %Equal.sym(Bk.Term, Sh.Term.share(f, s), f, term.same(f, s, o)) : {Bk.Term.Let{q, v, _} == t : Bk.Term}
       {==}
     case Bk.Term.Typ{+q}:
-      %Equal.sym(Bk.Term, Sh.Term.share(q, s), q, term.same(q, s, o)) : {Bk.Term.Typ{_} == Bk.Term.Typ{q} : Bk.Term}
+      %Equal.sym(Bk.Term, Sh.Term.share(q, s), q, term.same(q, s, o)) : {Bk.Term.Typ{_} == t : Bk.Term}
       {==}
     case Bk.Term.Min{+a, +b}:
-      %Equal.sym(Bk.Term, Sh.Term.share(a, s), a, term.same(a, s, o)) : {Bk.Term.Min{_, Sh.Term.share(b, s)} == Bk.Term.Min{a, b} : Bk.Term}
-      %Equal.sym(Bk.Term, Sh.Term.share(b, s), b, term.same(b, s, o)) : {Bk.Term.Min{a, _} == Bk.Term.Min{a, b} : Bk.Term}
+      %Equal.sym(Bk.Term, Sh.Term.share(a, s), a, term.same(a, s, o)) : {Bk.Term.Min{_, Sh.Term.share(b, s)} == t : Bk.Term}
+      %Equal.sym(Bk.Term, Sh.Term.share(b, s), b, term.same(b, s, o)) : {Bk.Term.Min{a, _} == t : Bk.Term}
       {==}
     case Bk.Term.All{+q, +A, +B}:
-      %Equal.sym(Bk.Term, Sh.Term.share(A, s), A, term.same(A, s, o)) : {Bk.Term.All{q, _, Sh.Term.share(B, s)} == Bk.Term.All{q, A, B} : Bk.Term}
-      %Equal.sym(Bk.Term, Sh.Term.share(B, s), B, term.same(B, s, o)) : {Bk.Term.All{q, A, _} == Bk.Term.All{q, A, B} : Bk.Term}
+      %Equal.sym(Bk.Term, Sh.Term.share(A, s), A, term.same(A, s, o)) : {Bk.Term.All{q, _, Sh.Term.share(B, s)} == t : Bk.Term}
+      %Equal.sym(Bk.Term, Sh.Term.share(B, s), B, term.same(B, s, o)) : {Bk.Term.All{q, A, _} == t : Bk.Term}
       {==}
     case Bk.Term.Lam{+q, +f}:
-      %Equal.sym(Bk.Term, Sh.Term.share(f, s), f, term.same(f, s, o)) : {Bk.Term.Lam{q, _} == Bk.Term.Lam{q, f} : Bk.Term}
+      %Equal.sym(Bk.Term, Sh.Term.share(f, s), f, term.same(f, s, o)) : {Bk.Term.Lam{q, _} == t : Bk.Term}
       {==}
     case Bk.Term.App{+q, +f, +x}:
-      %Equal.sym(Bk.Term, Sh.Term.share(f, s), f, term.same(f, s, o)) : {Bk.Term.App{q, _, Sh.Term.share(x, s)} == Bk.Term.App{q, f, x} : Bk.Term}
-      %Equal.sym(Bk.Term, Sh.Term.share(x, s), x, term.same(x, s, o)) : {Bk.Term.App{q, f, _} == Bk.Term.App{q, f, x} : Bk.Term}
+      %Equal.sym(Bk.Term, Sh.Term.share(f, s), f, term.same(f, s, o)) : {Bk.Term.App{q, _, Sh.Term.share(x, s)} == t : Bk.Term}
+      %Equal.sym(Bk.Term, Sh.Term.share(x, s), x, term.same(x, s, o)) : {Bk.Term.App{q, f, _} == t : Bk.Term}
       {==}
     case Bk.Term.Sig{+q, +A, +B}:
-      %Equal.sym(Bk.Term, Sh.Term.share(A, s), A, term.same(A, s, o)) : {Bk.Term.Sig{q, _, Sh.Term.share(B, s)} == Bk.Term.Sig{q, A, B} : Bk.Term}
-      %Equal.sym(Bk.Term, Sh.Term.share(B, s), B, term.same(B, s, o)) : {Bk.Term.Sig{q, A, _} == Bk.Term.Sig{q, A, B} : Bk.Term}
+      %Equal.sym(Bk.Term, Sh.Term.share(A, s), A, term.same(A, s, o)) : {Bk.Term.Sig{q, _, Sh.Term.share(B, s)} == t : Bk.Term}
+      %Equal.sym(Bk.Term, Sh.Term.share(B, s), B, term.same(B, s, o)) : {Bk.Term.Sig{q, A, _} == t : Bk.Term}
       {==}
     case Bk.Term.Tup{+q, +a, +b}:
-      %Equal.sym(Bk.Term, Sh.Term.share(a, s), a, term.same(a, s, o)) : {Bk.Term.Tup{q, _, Sh.Term.share(b, s)} == Bk.Term.Tup{q, a, b} : Bk.Term}
-      %Equal.sym(Bk.Term, Sh.Term.share(b, s), b, term.same(b, s, o)) : {Bk.Term.Tup{q, a, _} == Bk.Term.Tup{q, a, b} : Bk.Term}
+      %Equal.sym(Bk.Term, Sh.Term.share(a, s), a, term.same(a, s, o)) : {Bk.Term.Tup{q, _, Sh.Term.share(b, s)} == t : Bk.Term}
+      %Equal.sym(Bk.Term, Sh.Term.share(b, s), b, term.same(b, s, o)) : {Bk.Term.Tup{q, a, _} == t : Bk.Term}
       {==}
     case Bk.Term.Prj{+h}:
-      %Equal.sym(Bk.Term, Sh.Term.share(h, s), h, term.same(h, s, o)) : {Bk.Term.Prj{_} == Bk.Term.Prj{h} : Bk.Term}
+      %Equal.sym(Bk.Term, Sh.Term.share(h, s), h, term.same(h, s, o)) : {Bk.Term.Prj{_} == t : Bk.Term}
       {==}
     case Bk.Term.Enu{+ks}:
-      %Equal.sym(List<&2, List<&2, Word(8n)>>, Sh.Names.of(ks, s), ks, names.of(ks, s, o)) : {Bk.Term.Enu{_} == Bk.Term.Enu{ks} : Bk.Term}
+      %Equal.sym(List<&2, List<&2, Word(8n)>>, Sh.Names.of(ks, s), ks, names.of(ks, s, o)) : {Bk.Term.Enu{_} == t : Bk.Term}
       {==}
     case Bk.Term.Lab{+k}:
-      %Equal.sym(List<&2, Word(8n)>, Sh.Name.of(k, s), k, name.of(k, s, o)) : {Bk.Term.Lab{_} == Bk.Term.Lab{k} : Bk.Term}
+      %Equal.sym(List<&2, Word(8n)>, Sh.Name.of(k, s), k, name.of(k, s, o)) : {Bk.Term.Lab{_} == t : Bk.Term}
       {==}
     case Bk.Term.Mat{+k, +h, +m}:
-      %Equal.sym(List<&2, Word(8n)>, Sh.Name.of(k, s), k, name.of(k, s, o)) : {Bk.Term.Mat{_, Sh.Term.share(h, s), Sh.Term.share(m, s)} == Bk.Term.Mat{k, h, m} : Bk.Term}
-      %Equal.sym(Bk.Term, Sh.Term.share(h, s), h, term.same(h, s, o)) : {Bk.Term.Mat{k, _, Sh.Term.share(m, s)} == Bk.Term.Mat{k, h, m} : Bk.Term}
-      %Equal.sym(Bk.Term, Sh.Term.share(m, s), m, term.same(m, s, o)) : {Bk.Term.Mat{k, h, _} == Bk.Term.Mat{k, h, m} : Bk.Term}
+      %Equal.sym(List<&2, Word(8n)>, Sh.Name.of(k, s), k, name.of(k, s, o)) : {Bk.Term.Mat{_, Sh.Term.share(h, s), Sh.Term.share(m, s)} == t : Bk.Term}
+      %Equal.sym(Bk.Term, Sh.Term.share(h, s), h, term.same(h, s, o)) : {Bk.Term.Mat{k, _, Sh.Term.share(m, s)} == t : Bk.Term}
+      %Equal.sym(Bk.Term, Sh.Term.share(m, s), m, term.same(m, s, o)) : {Bk.Term.Mat{k, h, _} == t : Bk.Term}
       {==}
     case Bk.Term.Efq{}:
       {==}
     case Bk.Term.Eql{+a, +b, +T}:
-      %Equal.sym(Bk.Term, Sh.Term.share(a, s), a, term.same(a, s, o)) : {Bk.Term.Eql{_, Sh.Term.share(b, s), Sh.Term.share(T, s)} == Bk.Term.Eql{a, b, T} : Bk.Term}
-      %Equal.sym(Bk.Term, Sh.Term.share(b, s), b, term.same(b, s, o)) : {Bk.Term.Eql{a, _, Sh.Term.share(T, s)} == Bk.Term.Eql{a, b, T} : Bk.Term}
-      %Equal.sym(Bk.Term, Sh.Term.share(T, s), T, term.same(T, s, o)) : {Bk.Term.Eql{a, b, _} == Bk.Term.Eql{a, b, T} : Bk.Term}
+      %Equal.sym(Bk.Term, Sh.Term.share(a, s), a, term.same(a, s, o)) : {Bk.Term.Eql{_, Sh.Term.share(b, s), Sh.Term.share(T, s)} == t : Bk.Term}
+      %Equal.sym(Bk.Term, Sh.Term.share(b, s), b, term.same(b, s, o)) : {Bk.Term.Eql{a, _, Sh.Term.share(T, s)} == t : Bk.Term}
+      %Equal.sym(Bk.Term, Sh.Term.share(T, s), T, term.same(T, s, o)) : {Bk.Term.Eql{a, b, _} == t : Bk.Term}
       {==}
     case Bk.Term.Rfl{}:
       {==}
     case Bk.Term.Rwt{+e, +P, +f}:
-      %Equal.sym(Bk.Term, Sh.Term.share(e, s), e, term.same(e, s, o)) : {Bk.Term.Rwt{_, Sh.Term.share(P, s), Sh.Term.share(f, s)} == Bk.Term.Rwt{e, P, f} : Bk.Term}
-      %Equal.sym(Bk.Term, Sh.Term.share(P, s), P, term.same(P, s, o)) : {Bk.Term.Rwt{e, _, Sh.Term.share(f, s)} == Bk.Term.Rwt{e, P, f} : Bk.Term}
-      %Equal.sym(Bk.Term, Sh.Term.share(f, s), f, term.same(f, s, o)) : {Bk.Term.Rwt{e, P, _} == Bk.Term.Rwt{e, P, f} : Bk.Term}
+      %Equal.sym(Bk.Term, Sh.Term.share(e, s), e, term.same(e, s, o)) : {Bk.Term.Rwt{_, Sh.Term.share(P, s), Sh.Term.share(f, s)} == t : Bk.Term}
+      %Equal.sym(Bk.Term, Sh.Term.share(P, s), P, term.same(P, s, o)) : {Bk.Term.Rwt{e, _, Sh.Term.share(f, s)} == t : Bk.Term}
+      %Equal.sym(Bk.Term, Sh.Term.share(f, s), f, term.same(f, s, o)) : {Bk.Term.Rwt{e, P, _} == t : Bk.Term}
       {==}
 
 def defs.same(ds: List<&2, Bk.Def>, +s: Sh.Names(), +o: Ok(s)) -> {Sh.Defs.share(ds, s) == ds : List<&2, Bk.Def>}:
@@ -258,10 +258,10 @@ def defs.same(ds: List<&2, Bk.Def>, +s: Sh.Names(), +o: Ok(s)) -> {Sh.Defs.share
     case Nil{}:
       {==}
     case Con{Bk.Def{+k, +T, +v, +b}, +rest}:
-      %Equal.sym(List<&2, Word(8n)>, Sh.Name.of(k, s), k, name.of(k, s, o)) : {Con{Bk.Def{_, Sh.Term.share(T, s), Sh.Term.share(v, s), b}, Sh.Defs.share(rest, s)} == Con{Bk.Def{k, T, v, b}, rest} : List<&2, Bk.Def>}
-      %Equal.sym(Bk.Term, Sh.Term.share(T, s), T, term.same(T, s, o)) : {Con{Bk.Def{k, _, Sh.Term.share(v, s), b}, Sh.Defs.share(rest, s)} == Con{Bk.Def{k, T, v, b}, rest} : List<&2, Bk.Def>}
-      %Equal.sym(Bk.Term, Sh.Term.share(v, s), v, term.same(v, s, o)) : {Con{Bk.Def{k, T, _, b}, Sh.Defs.share(rest, s)} == Con{Bk.Def{k, T, v, b}, rest} : List<&2, Bk.Def>}
-      %Equal.sym(List<&2, Bk.Def>, Sh.Defs.share(rest, s), rest, defs.same(rest, s, o)) : {Con{Bk.Def{k, T, v, b}, _} == Con{Bk.Def{k, T, v, b}, rest} : List<&2, Bk.Def>}
+      %Equal.sym(List<&2, Word(8n)>, Sh.Name.of(k, s), k, name.of(k, s, o)) : {Con{Bk.Def{_, Sh.Term.share(T, s), Sh.Term.share(v, s), b}, Sh.Defs.share(rest, s)} == ds : List<&2, Bk.Def>}
+      %Equal.sym(Bk.Term, Sh.Term.share(T, s), T, term.same(T, s, o)) : {Con{Bk.Def{k, _, Sh.Term.share(v, s), b}, Sh.Defs.share(rest, s)} == ds : List<&2, Bk.Def>}
+      %Equal.sym(Bk.Term, Sh.Term.share(v, s), v, term.same(v, s, o)) : {Con{Bk.Def{k, T, _, b}, Sh.Defs.share(rest, s)} == ds : List<&2, Bk.Def>}
+      %Equal.sym(List<&2, Bk.Def>, Sh.Defs.share(rest, s), rest, defs.same(rest, s, o)) : {Con{Bk.Def{k, T, v, b}, _} == ds : List<&2, Bk.Def>}
       {==}
 
 # LAW: the book with one list for each name is the book
@@ -271,7 +271,7 @@ def book.same(+ds: List<&2, Bk.Def>) -> {Sh.Book.share(ds) == ds : List<&2, Bk.D
 def share.same(r: Maybe<List<&2, Bk.Def>>) -> {Sh.Read.share(r) == r : Maybe<List<&2, Bk.Def>>}:
   match r:
     case Some{+ds}:
-      %Equal.sym(List<&2, Bk.Def>, Sh.Book.share(ds), ds, book.same(ds)) : {Some{_} == Some{ds} : Maybe<List<&2, Bk.Def>>}
+      %Equal.sym(List<&2, Bk.Def>, Sh.Book.share(ds), ds, book.same(ds)) : {Some{_} == r : Maybe<List<&2, Bk.Def>>}
       {==}
     case None{}:
       {==}

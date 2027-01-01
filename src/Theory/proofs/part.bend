@@ -25,7 +25,7 @@ def Lives(ds: List<&2, Bk.Def>, i: Nat, rest: List<&2, Bk.Def>) -> Data:
 def Live.if(b: Bool, ds: List<&2, Bk.Def>, i: Nat, v: Bk.Term) -> Data:
   match b:
     case True{}:
-      {Lv.Def.is_live(ds, i, v) == True{} : Bool}
+      {Lv.Def.is_live(ds, i, v) == b : Bool}
     case False{}:
       Unit
 
@@ -49,7 +49,7 @@ def good_of(-ds: List<&2, Bk.Def>, rest: List<&2, Bk.Def>, -i: Nat, ts: Typeds(d
   match rest ts lv:
     case Nil{} _ _:
       Unit{}
-    case Con{Bk.Def{k, T, v, o}, tail} Tuple{ty, ts} Tuple{l, lv}:
+    case Con{Bk.Def{_, T, _, _}, tail} Tuple{ty, ts} Tuple{l, lv}:
       ((ty, l), good_of(ds, tail, 1n+i, ts, lv))
 
 # The defs from an index on
@@ -60,7 +60,7 @@ def drop(ds: List<&2, Bk.Def>, i: Nat) -> List<&2, Bk.Def>:
     case ds 0n:
       ds
     case Nil{} 1n+_:
-      Nil{}
+      ds
     case Con{_, rest} 1n+j:
       drop(rest, j)
 
@@ -88,7 +88,7 @@ def head_name(ds: List<&2, Bk.Def>, k: Pb.Name()) -> Pb.Name():
 def tail(ds: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
   match ds:
     case Nil{}:
-      Nil{}
+      ds
     case Con{_, rest}:
       rest
 
@@ -105,11 +105,11 @@ def no_con(-P: Type, -d: Bk.Def, -r: List<&2, Bk.Def>, e: {Nil{} == Con{d, r} : 
 def drop_next(ds: List<&2, Bk.Def>, i: Nat, -d: Bk.Def, -r: List<&2, Bk.Def>, e: {drop(ds, i) == Con{d, r} : List<&2, Bk.Def>}) -> {drop(ds, 1n+i) == r : List<&2, Bk.Def>}:
   match ds i:
     case Nil{} 0n:
-      no_con({Nil{} == r : List<&2, Bk.Def>}, d, r, e)
+      no_con({ds == r : List<&2, Bk.Def>}, d, r, e)
     case Nil{} 1n+_:
-      no_con({Nil{} == r : List<&2, Bk.Def>}, d, r, e)
+      no_con({ds == r : List<&2, Bk.Def>}, d, r, e)
     case Con{+d1, +rest} 0n:
-      Equal.trans(List<&2, Bk.Def>, drop(rest, 0n), rest, r, drop_zero(rest), Equal.cong(List<&2, Bk.Def>, List<&2, Bk.Def>, x => tail(x), Con{d1, rest}, Con{d, r}, e))
+      Equal.trans(List<&2, Bk.Def>, drop(rest, 0n), rest, r, drop_zero(rest), Equal.cong(List<&2, Bk.Def>, List<&2, Bk.Def>, x => tail(x), ds, Con{d, r}, e))
     case Con{_, rest} 1n+j:
       drop_next(rest, j, d, r, e)
 
@@ -120,7 +120,7 @@ def kept_drop(ds: List<&2, Bk.Def>, i: Nat, +ks: List<&2, Pb.Name()>, +n: Pb.Nam
     case Nil{} 1n+_:
       no_con({False{} == Th.Names.has(ks, n) : Bool}, Bk.Def{n, T, v, o}, r, e)
     case Con{Bk.Def{+n1, +T1, +v1, +o1}, +rest} 0n:
-      Equal.cong(List<&2, Bk.Def>, Bool, x => Th.Names.has(ks, head_name(x, n)), Con{Bk.Def{n1, T1, v1, o1}, rest}, Con{Bk.Def{n, T, v, o}, r}, e)
+      Equal.cong(List<&2, Bk.Def>, Bool, x => Th.Names.has(ks, head_name(x, n)), ds, Con{Bk.Def{n, T, v, o}, r}, e)
     case Con{Bk.Def{_, _, _, _}, rest} 1n+j:
       kept_drop(rest, j, ks, n, T, v, o, r, e)
 
@@ -144,7 +144,7 @@ def rank_drop(ds: List<&2, Bk.Def>, i: Nat, +ks: List<&2, Pb.Name()>, +n: Pb.Nam
       no_con({0n == Pb.rank.if(Th.Names.has(ks, n), 0n) : Nat}, Bk.Def{n, T, v, o}, r, e)
     case Con{Bk.Def{+n1, +T1, +v1, +o1}, +rest} 0n:
       %Equal.sym(Nat, Pb.rank(rest, 0n, ks), 0n, rank_zero(rest, ks)) : {Pb.rank.if(Th.Names.has(ks, n1), _) == Pb.rank.if(Th.Names.has(ks, n), 0n) : Nat}
-      Equal.cong(List<&2, Bk.Def>, Nat, x => Pb.rank.if(Th.Names.has(ks, head_name(x, n)), 0n), Con{Bk.Def{n1, T1, v1, o1}, rest}, Con{Bk.Def{n, T, v, o}, r}, e)
+      Equal.cong(List<&2, Bk.Def>, Nat, x => Pb.rank.if(Th.Names.has(ks, head_name(x, n)), 0n), ds, Con{Bk.Def{n, T, v, o}, r}, e)
     case Con{Bk.Def{+n1, _, _, _}, +rest} 1n++j:
       rank_if(Th.Names.has(ks, n1), Pb.rank(rest, 1n+j, ks), Pb.rank(rest, j, ks), Th.Names.has(ks, n), rank_drop(rest, j, ks, n, T, v, o, r, e))
 
@@ -157,7 +157,7 @@ def lives_step(h: Bool, +ds: List<&2, Bk.Def>, +i: Nat, +ks: List<&2, Pb.Name()>
   match h:
     case True{}:
       +wab = K.and.l(Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)), Sl.Defs.within(r, ks), hw)
-      ((%Pl.is_live(ds, i, ks, eh, v, K.and.r(Sl.Term.within(T, ks), Sl.Term.within(v, ks), wab)) : {_ == True{} : Bool}; l),
+      ((%Pl.is_live(ds, i, ks, eh, v, K.and.r(Sl.Term.within(T, ks), Sl.Term.within(v, ks), wab)) : {_ == h : Bool}; l),
         later(K.and.r(Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)), Sl.Defs.within(r, ks), hw)))
     case False{}:
       later(hw)

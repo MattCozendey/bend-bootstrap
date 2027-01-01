@@ -37,7 +37,7 @@ def vals.con(m: Maybe<&2, Fl.Val>, +v: Fl.Val, -vs: Fl.Val, h: {Dr.Syms.vals.con
     case Some{+us}:
       (us, ({==}, K.some.inj(Fl.Val, Fl.Val.con{v, us}, vs, h)))
     case None{}:
-      K.none.some(Fl.Val, Sigma<&2, &2, Fl.Val, us => R.P2({None{} == Some{us} : Maybe<&2, Fl.Val>}, {Fl.Val.con{v, us} == vs : Fl.Val})>, vs, h)
+      K.none.some(Fl.Val, Sigma<&2, &2, Fl.Val, us => R.P2({m == Some{us} : Maybe<&2, Fl.Val>}, {Fl.Val.con{v, us} == vs : Fl.Val})>, vs, h)
 
 def syms.con(-rest: List<&2, Dr.Sym>, -kd: List<&2, Cd.Def>, -r: D.Rho(), -v: Fl.Val, -vs: Fl.Val, h: Sigma<&2, &2, Fl.Val, us => R.P2({Dr.Syms.vals(rest) == Some{us} : Maybe<&2, Fl.Val>}, {Fl.Val.con{v, us} == vs : Fl.Val})>,
   f: @+us: Fl.Val -> {Dr.Syms.vals(rest) == Some{us} : Maybe<&2, Fl.Val>} -> {D.Syms.den(kd, r, rest) == Imms.den(kd, us) : Maybe<&2, Cd.Val>}) ->
@@ -52,14 +52,14 @@ def syms.vals(ss: List<&2, Dr.Sym>, +kd: List<&2, Cd.Def>, +r: D.Rho(), +vs: Fl.
   {D.Syms.den(kd, r, ss) == Imms.den(kd, vs) : Maybe<&2, Cd.Val>}:
   match ss:
     case Nil{}:
-      %K.some.inj(Fl.Val, Fl.Val.nil{}, vs, h) : {D.Syms.den(kd, r, Nil{}) == Imms.den(kd, _) : Maybe<&2, Cd.Val>}
+      %K.some.inj(Fl.Val, Fl.Val.nil{}, vs, h) : {D.Syms.den(kd, r, ss) == Imms.den(kd, _) : Maybe<&2, Cd.Val>}
       {==}
     case Con{Dr.Sym.imm{+v}, +rest}:
       syms.con(rest, kd, r, v, vs, vals.con(Dr.Syms.vals(rest), v, vs, h), us => e => syms.vals(rest, kd, r, us, e))
     case Con{Dr.Sym.nam{+i}, +rest}:
-      K.none.some(Fl.Val, {D.Syms.den(kd, r, Con{Dr.Sym.nam{i}, rest}) == Imms.den(kd, vs) : Maybe<&2, Cd.Val>}, vs, h)
+      K.none.some(Fl.Val, {D.Syms.den(kd, r, ss) == Imms.den(kd, vs) : Maybe<&2, Cd.Val>}, vs, h)
     case Con{Dr.Sym.con{+a, +b}, +rest}:
-      K.none.some(Fl.Val, {D.Syms.den(kd, r, Con{Dr.Sym.con{a, b}, rest}) == Imms.den(kd, vs) : Maybe<&2, Cd.Val>}, vs, h)
+      K.none.some(Fl.Val, {D.Syms.den(kd, r, ss) == Imms.den(kd, vs) : Maybe<&2, Cd.Val>}, vs, h)
 
 # Constructors
 # ------------
@@ -85,75 +85,75 @@ def word.shown(n: Nat, w: Word(n), -kd: List<&2, Cd.Def>) -> Shown(Fl.Val.view(F
       {==}
     case 1n+np:
       match w:
-        case WCon{head, tail}:
+        case WCon{_, _}:
           {==}
 
 def u32.shown(x: U32, -kd: List<&2, Cd.Def>) -> Shown(Fl.Val.view(Fl.Val.u32{x}), kd, Fl.Val.u32{x}):
   match x:
-    case U32{data}:
+    case U32{_}:
       {==}
 
 def ctor.shown(+k: List<&2, Word(8n)>, vs: Fl.Val, -kd: List<&2, Cd.Def>, -v: Fl.Val, h: {Fc.Val.flat(Fl.Val.ctor{k, vs}) == Some{v} : Maybe<&2, Fl.Val>}) -> Shown(Fl.Val.view(Fl.Val.ctor{k, vs}), kd, v):
   match vs:
     case Fl.Val.nil{}:
-      %K.some.inj(Fl.Val, Fl.Val.ctor{k, Fl.Val.nil{}}, v, h) : Shown(Some{Fl.View{k, Fl.Val.nil{}}}, kd, _)
+      %K.some.inj(Fl.Val, Fl.Val.ctor{k, vs}, v, h) : Shown(Some{Fl.View{k, vs}}, kd, _)
       {==}
     case Fl.Val.lab{+r0}:
-      K.none.some(Fl.Val, Shown(Some{Fl.View{k, Fl.Val.lab{r0}}}, kd, v), v, h)
+      K.none.some(Fl.Val, Shown(Some{Fl.View{k, vs}}, kd, v), v, h)
     case Fl.Val.rfl{}:
-      K.none.some(Fl.Val, Shown(Some{Fl.View{k, Fl.Val.rfl{}}}, kd, v), v, h)
+      K.none.some(Fl.Val, Shown(Some{Fl.View{k, vs}}, kd, v), v, h)
     case Fl.Val.opq{}:
-      K.none.some(Fl.Val, Shown(Some{Fl.View{k, Fl.Val.opq{}}}, kd, v), v, h)
+      K.none.some(Fl.Val, Shown(Some{Fl.View{k, vs}}, kd, v), v, h)
     case Fl.Val.tup{+r0, +r1, +r2}:
-      K.none.some(Fl.Val, Shown(Some{Fl.View{k, Fl.Val.tup{r0, r1, r2}}}, kd, v), v, h)
+      K.none.some(Fl.Val, Shown(Some{Fl.View{k, vs}}, kd, v), v, h)
     case Fl.Val.ctor{+r0, +r1}:
-      K.none.some(Fl.Val, Shown(Some{Fl.View{k, Fl.Val.ctor{r0, r1}}}, kd, v), v, h)
+      K.none.some(Fl.Val, Shown(Some{Fl.View{k, vs}}, kd, v), v, h)
     case Fl.Val.nat{+r0}:
-      K.none.some(Fl.Val, Shown(Some{Fl.View{k, Fl.Val.nat{r0}}}, kd, v), v, h)
+      K.none.some(Fl.Val, Shown(Some{Fl.View{k, vs}}, kd, v), v, h)
     case Fl.Val.u32{+r0}:
-      K.none.some(Fl.Val, Shown(Some{Fl.View{k, Fl.Val.u32{r0}}}, kd, v), v, h)
+      K.none.some(Fl.Val, Shown(Some{Fl.View{k, vs}}, kd, v), v, h)
     case Fl.Val.word{+r0, +r1}:
-      K.none.some(Fl.Val, Shown(Some{Fl.View{k, Fl.Val.word{r0, r1}}}, kd, v), v, h)
+      K.none.some(Fl.Val, Shown(Some{Fl.View{k, vs}}, kd, v), v, h)
     case Fl.Val.odd{+r0}:
-      K.none.some(Fl.Val, Shown(Some{Fl.View{k, Fl.Val.odd{r0}}}, kd, v), v, h)
+      K.none.some(Fl.Val, Shown(Some{Fl.View{k, vs}}, kd, v), v, h)
     case Fl.Val.fun{+r0, +r1}:
-      K.none.some(Fl.Val, Shown(Some{Fl.View{k, Fl.Val.fun{r0, r1}}}, kd, v), v, h)
+      K.none.some(Fl.Val, Shown(Some{Fl.View{k, vs}}, kd, v), v, h)
     case Fl.Val.exp{+r0, +r1}:
-      K.none.some(Fl.Val, Shown(Some{Fl.View{k, Fl.Val.exp{r0, r1}}}, kd, v), v, h)
+      K.none.some(Fl.Val, Shown(Some{Fl.View{k, vs}}, kd, v), v, h)
     case Fl.Val.con{+r0, +r1}:
-      K.none.some(Fl.Val, Shown(Some{Fl.View{k, Fl.Val.con{r0, r1}}}, kd, v), v, h)
+      K.none.some(Fl.Val, Shown(Some{Fl.View{k, vs}}, kd, v), v, h)
 
 # a value that is flat is the constructor that it shows
 def flat.shown(p: Fl.Val, -kd: List<&2, Cd.Def>, -v: Fl.Val, h: {Fc.Val.flat(p) == Some{v} : Maybe<&2, Fl.Val>}) -> Shown(Fl.Val.view(p), kd, v):
   match p:
     case Fl.Val.nat{+n}:
-      %K.some.inj(Fl.Val, Fl.Val.nat{n}, v, h) : Shown(Fl.Val.view(Fl.Val.nat{n}), kd, _)
+      %K.some.inj(Fl.Val, p, v, h) : Shown(Fl.Val.view(p), kd, _)
       nat.shown(n, kd)
     case Fl.Val.u32{+x}:
-      %K.some.inj(Fl.Val, Fl.Val.u32{x}, v, h) : Shown(Fl.Val.view(Fl.Val.u32{x}), kd, _)
+      %K.some.inj(Fl.Val, p, v, h) : Shown(Fl.Val.view(p), kd, _)
       u32.shown(x, kd)
     case Fl.Val.word{+n, +w}:
-      %K.some.inj(Fl.Val, Fl.Val.word{n, w}, v, h) : Shown(Fl.Val.view(Fl.Val.word{n, w}), kd, _)
+      %K.some.inj(Fl.Val, p, v, h) : Shown(Fl.Val.view(p), kd, _)
       word.shown(n, w, kd)
     case Fl.Val.ctor{+k, +vs}:
       ctor.shown(k, vs, kd, v, h)
-    case Fl.Val.lab{+r0}:
+    case Fl.Val.lab{_}:
       Unit{}
     case Fl.Val.rfl{}:
       Unit{}
     case Fl.Val.opq{}:
       Unit{}
-    case Fl.Val.tup{+r0, +r1, +r2}:
+    case Fl.Val.tup{_, _, _}:
       Unit{}
-    case Fl.Val.odd{+r0}:
+    case Fl.Val.odd{_}:
       Unit{}
-    case Fl.Val.fun{+r0, +r1}:
+    case Fl.Val.fun{_, _}:
       Unit{}
-    case Fl.Val.exp{+r0, +r1}:
+    case Fl.Val.exp{_, _}:
       Unit{}
     case Fl.Val.nil{}:
       Unit{}
-    case Fl.Val.con{+r0, +r1}:
+    case Fl.Val.con{_, _}:
       Unit{}
 
 def shown.move(-w: Maybe<&2, Fl.View>, -u: Maybe<&2, Fl.View>, -kd: List<&2, Cd.Def>, -v: Fl.Val, e: {w == u : Maybe<&2, Fl.View>}, h: Shown(w, kd, v)) -> Shown(u, kd, v):

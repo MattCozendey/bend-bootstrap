@@ -73,7 +73,7 @@ def longer.if(z: Bool, -b: Bool, h: {b == False{} : Bool}) -> {Dr.Bool.all(z, u 
 def longer.no(a: Syms(), b: Syms(), h: R.True(Nat.is_lt(E.Len(b), E.Len(a)))) -> {Dr.Syms.is_eq(a, b) == False{} : Bool}:
   match a b:
     case Nil{} +b0:
-      E.lt.zero({Dr.Syms.is_eq(Nil{}, b0) == False{} : Bool}, E.Len(b0), h)
+      E.lt.zero({Dr.Syms.is_eq(a, b0) == False{} : Bool}, E.Len(b0), h)
     case Con{_, _} Nil{}:
       {==}
     case Con{x, +r} Con{y, +s}:
@@ -100,35 +100,35 @@ def act.at(s: Dr.St, +cx: Dr.Ctx, +c: Cd.Code, +e: Syms(), h: R.True(Dr.St.walks
           g => leave.no(ev, c, e, fs, t, sh, no, sl, pl, g), h)) :
         {Dr.St.act.if(_, cx, Dr.St{Dr.Run.code{c, e}, fs, t, Dr.Mode{Nil{}, sh, no, sl, pl, True{}, ev}}) == Dr.St.code(c, cx, Dr.St{Dr.Run.code{c, e}, fs, t, Dr.Mode{Nil{}, sh, no, sl, pl, True{}, ev}}, e) : Dr.Act}
       {==}
-    case Dr.St{r, fs, t, Dr.Mode{Nil{}, sh, no, sl, pl, False{}, ev}}:
+    case Dr.St{_, _, _, Dr.Mode{Nil{}, _, _, _, _, False{}, _}}:
       K.ff({Dr.St.act(cx, At(s, c, e)) == Dr.St.code(c, cx, At(s, c, e), e) : Dr.Act}, h)
-    case Dr.St{r, fs, t, Dr.Mode{Con{_, _}, sh, no, sl, pl, go, ev}}:
+    case Dr.St{_, _, _, Dr.Mode{Con{_, _}, _, _, _, _, _, _}}:
       K.ff({Dr.St.act(cx, At(s, c, e)) == Dr.St.code(c, cx, At(s, c, e), e) : Dr.Act}, h)
 
 # a step of a run keeps all but the code and the environment
 def go.at(s: Dr.St, -e: Syms(), -c: Cd.Code, -d: Cd.Code, -e2: Syms(), h: R.True(Dr.St.walks(s, e))) -> {Dr.St.go(At(s, c, e), d, e2, Dr.St.tab(At(s, c, e))) == At(s, d, e2) : Dr.St}:
   match s:
-    case Dr.St{_, fs, t, Dr.Mode{Nil{}, sh, no, sl, pl, True{}, ev}}:
+    case Dr.St{_, _, _, Dr.Mode{Nil{}, _, _, _, _, True{}, _}}:
       {==}
-    case Dr.St{r, fs, t, Dr.Mode{Nil{}, sh, no, sl, pl, False{}, ev}}:
+    case Dr.St{_, _, _, Dr.Mode{Nil{}, _, _, _, _, False{}, _}}:
       K.ff({Dr.St.go(At(s, c, e), d, e2, Dr.St.tab(At(s, c, e))) == At(s, d, e2) : Dr.St}, h)
-    case Dr.St{r, fs, t, Dr.Mode{Con{_, _}, sh, no, sl, pl, go, ev}}:
+    case Dr.St{_, _, _, Dr.Mode{Con{_, _}, _, _, _, _, _, _}}:
       K.ff({Dr.St.go(At(s, c, e), d, e2, Dr.St.tab(At(s, c, e))) == At(s, d, e2) : Dr.St}, h)
 
 def walks.snoc(s: Dr.St, +e: Syms(), -x: Dr.Sym, h: R.True(Dr.St.walks(s, e))) -> R.True(Dr.St.walks(s, Dr.Syms.snoc(e, x))):
   match s:
-    case Dr.St{_, fs, +t, Dr.Mode{Nil{}, sh, no, sl, pl, True{}, +ev}}:
+    case Dr.St{_, _, +t, Dr.Mode{Nil{}, _, _, _, _, True{}, +ev}}:
       any.map(Nat.is_lt(Dr.Tab.vals(t), Dr.Block.limit()), Nat.is_lt(E.Len(Start(ev)), E.Len(e)), Nat.is_lt(E.Len(Start(ev)), E.Len(Dr.Syms.snoc(e, x))),
         g => (%Equal.sym(Nat, E.Len(Dr.Syms.snoc(e, x)), 1n+E.Len(e), E.snoc.length(e, x)) : R.True(Nat.is_lt(E.Len(Start(ev)), _)); E.lt.s(E.Len(Start(ev)), E.Len(e), g)), h)
-    case Dr.St{r, fs, t, Dr.Mode{Nil{}, sh, no, sl, pl, False{}, ev}}:
+    case Dr.St{_, _, _, Dr.Mode{Nil{}, _, _, _, _, False{}, _}}:
       K.ff(R.True(Dr.St.walks(s, Dr.Syms.snoc(e, x))), h)
-    case Dr.St{r, fs, t, Dr.Mode{Con{_, _}, sh, no, sl, pl, go, ev}}:
+    case Dr.St{_, _, _, Dr.Mode{Con{_, _}, _, _, _, _, _, _}}:
       K.ff(R.True(Dr.St.walks(s, Dr.Syms.snoc(e, x))), h)
 
 def walks.append(xs: Syms(), +s: Dr.St, +e: Syms(), h: R.True(Dr.St.walks(s, e))) -> R.True(Dr.St.walks(s, Dr.Syms.append(e, xs))):
   match xs:
     case Nil{}:
-      %Equal.sym(Syms(), Dr.Syms.append(e, Nil{}), e, E.append.nil(e)) : R.True(Dr.St.walks(s, _))
+      %Equal.sym(Syms(), Dr.Syms.append(e, xs), e, E.append.nil(e)) : R.True(Dr.St.walks(s, _))
       h
     case Con{+x, +rest}:
       %E.append.snoc(e, x, rest) : R.True(Dr.St.walks(s, _))
@@ -225,12 +225,12 @@ def step.code(c: Cd.Code, +n: Nat, +cx: Dr.Ctx, +t: Dr.Tpl, +w: Dr.World, +h: Dr
   Stepped(Dr.St.code(c, cx, At(s, c, E0), E0), Dr.Pace.step(n, c, e, cx, s, w), n, cx, t, w, h):
   match c:
     case Cd.Code.open{+a, +d}:
-      %Equal.sym(Dr.Sym, Dr.Env.sym(e, a), Dr.Atom.sym(E0, a), E.env.sym(e, E0, a, i)) : Stepped(Dr.St.open(Dr.Atom.sym(E0, a), At(s, Cd.Code.open{a, d}, E0), d, E0), Dr.Pace.open(n, _, d, e, cx, s, w), n, cx, t, w, h)
-      step.open(Dr.Atom.sym(E0, a), n, cx, t, w, h, Cd.Code.open{a, d}, d, e, E0, s, i, k)
+      %Equal.sym(Dr.Sym, Dr.Env.sym(e, a), Dr.Atom.sym(E0, a), E.env.sym(e, E0, a, i)) : Stepped(Dr.St.open(Dr.Atom.sym(E0, a), At(s, c, E0), d, E0), Dr.Pace.open(n, _, d, e, cx, s, w), n, cx, t, w, h)
+      step.open(Dr.Atom.sym(E0, a), n, cx, t, w, h, c, d, e, E0, s, i, k)
     case Cd.Code.con{+a, +b, +d}:
-      %Equal.sym(Dr.Sym, Dr.Env.sym(e, a), Dr.Atom.sym(E0, a), E.env.sym(e, E0, a, i)) : Stepped(Dr.St.code(Cd.Code.con{a, b, d}, cx, At(s, Cd.Code.con{a, b, d}, E0), E0), Dr.Pace.go(n, d, Dr.Env.add(e, Dr.Sym.con{_, Dr.Env.sym(e, b)}), cx, s, w), n, cx, t, w, h)
-      %Equal.sym(Dr.Sym, Dr.Env.sym(e, b), Dr.Atom.sym(E0, b), E.env.sym(e, E0, b, i)) : Stepped(Dr.St.code(Cd.Code.con{a, b, d}, cx, At(s, Cd.Code.con{a, b, d}, E0), E0), Dr.Pace.go(n, d, Dr.Env.add(e, Dr.Sym.con{Dr.Atom.sym(E0, a), _}), cx, s, w), n, cx, t, w, h)
-      step.go(n, cx, t, w, h, Cd.Code.con{a, b, d}, d, Dr.Env.add(e, Dr.Sym.con{Dr.Atom.sym(E0, a), Dr.Atom.sym(E0, b)}), E0, Dr.Syms.snoc(E0, Dr.Sym.con{Dr.Atom.sym(E0, a), Dr.Atom.sym(E0, b)}), s,
+      %Equal.sym(Dr.Sym, Dr.Env.sym(e, a), Dr.Atom.sym(E0, a), E.env.sym(e, E0, a, i)) : Stepped(Dr.St.code(c, cx, At(s, c, E0), E0), Dr.Pace.go(n, d, Dr.Env.add(e, Dr.Sym.con{_, Dr.Env.sym(e, b)}), cx, s, w), n, cx, t, w, h)
+      %Equal.sym(Dr.Sym, Dr.Env.sym(e, b), Dr.Atom.sym(E0, b), E.env.sym(e, E0, b, i)) : Stepped(Dr.St.code(c, cx, At(s, c, E0), E0), Dr.Pace.go(n, d, Dr.Env.add(e, Dr.Sym.con{Dr.Atom.sym(E0, a), _}), cx, s, w), n, cx, t, w, h)
+      step.go(n, cx, t, w, h, c, d, Dr.Env.add(e, Dr.Sym.con{Dr.Atom.sym(E0, a), Dr.Atom.sym(E0, b)}), E0, Dr.Syms.snoc(E0, Dr.Sym.con{Dr.Atom.sym(E0, a), Dr.Atom.sym(E0, b)}), s,
         E.env.add(e, E0, Dr.Sym.con{Dr.Atom.sym(E0, a), Dr.Atom.sym(E0, b)}, i), k, walks.snoc(s, E0, Dr.Sym.con{Dr.Atom.sym(E0, a), Dr.Atom.sym(E0, b)}, k))
     case Cd.Code.ret{_}:
       K.ff(Stepped(Dr.St.code(c, cx, At(s, c, E0), E0), Dr.Pace.step(n, c, e, cx, s, w), n, cx, t, w, h), l)
@@ -300,8 +300,8 @@ def Next(s: Dr.St) -> Dr.Run:
 
 def as.same(s: Dr.St, -r: Dr.Run, e: {Next(s) == r : Dr.Run}) -> {Dr.St.as(s, r) == s : Dr.St}:
   match s:
-    case Dr.St{+q, +fs, +t, +o}:
-      %e : {Dr.St{_, fs, t, o} == Dr.St{q, fs, t, o} : Dr.St}
+    case Dr.St{_, +fs, +t, +o}:
+      %e : {Dr.St{_, fs, t, o} == s : Dr.St}
       {==}
 
 def start.same(ok: Bool, +n: Nat, +c: Cd.Code, +e: Syms(), +cx: Dr.Ctx, +s: Dr.St, +w: Dr.World, q: {Next(s) == Dr.Run.code{c, e} : Dr.Run}) ->
@@ -435,7 +435,7 @@ def act.code(o: Dr.Mode, +c: Cd.Code, +e: Syms(), +fs: List<&2, Dr.Fr>, +tb: Dr.
   {Dr.St.act(cx, Here(c, e, fs, tb, o)) == Dr.St.code(c, cx, Here(c, e, fs, tb, o), e) : Dr.Act}:
   match o:
     case Dr.Mode{Nil{}, +sh, +no, +sl, +pl, True{}, +ev}:
-      +s = Here(c, e, fs, tb, Dr.Mode{Nil{}, sh, no, sl, pl, True{}, ev})
+      +s = Here(c, e, fs, tb, o)
       %Equal.sym(Bool, Nat.is_lt(Dr.Tab.vals(tb), Dr.Block.limit()), True{}, k) : {Dr.St.act.if(Dr.Bool.any(_, u => Bool.not(Dr.St.can_leave(s))), cx, s) == Dr.St.code(c, cx, s, e) : Dr.Act}
       {==}
     case Dr.Mode{Nil{}, _, _, _, _, False{}, _}:
@@ -479,7 +479,7 @@ def cut.goes(sh: Bool, +as: List<&2, Cd.Atom>, +d: Cd.Code, +p: Nat, +q: Nat, +c
     case True{}:
       stop.goes(1n+p, 1n+q, Cd.Code.cut{as, d}, cx, e, fs, tb, o, w, t, h)
     case False{}:
-      %Equal.sym(Bool, Dr.Mode.is_shared(o), False{}, es) : Goes(Dr.Pace.loop(p, q, d, cx, Dr.Atom.syms(e, as), fs, tb, o, w), 1n+p, Dr.Acted{Dr.St.cut(_, Dr.St.go(Here(Cd.Code.cut{as, d}, e, fs, tb, o), d, Dr.Atom.syms(e, as), tb)), Dr.World.at(w, 1n+q)}, cx, t, h)
+      %Equal.sym(Bool, Dr.Mode.is_shared(o), sh, es) : Goes(Dr.Pace.loop(p, q, d, cx, Dr.Atom.syms(e, as), fs, tb, o, w), 1n+p, Dr.Acted{Dr.St.cut(_, Dr.St.go(Here(Cd.Code.cut{as, d}, e, fs, tb, o), d, Dr.Atom.syms(e, as), tb)), Dr.World.at(w, 1n+q)}, cx, t, h)
       %Equal.sym(Dr.Mode, Dr.Mode.moved(o), o, moved.same(o, hr)) : Goes(Dr.Pace.loop(p, q, d, cx, Dr.Atom.syms(e, as), fs, tb, o, w), 1n+p, Dr.Acted{Dr.Act.step{Here(d, Dr.Atom.syms(e, as), fs, tb, _)}, Dr.World.at(w, 1n+q)}, cx, t, h)
       moves(Dr.Pace.loop(p, q, d, cx, Dr.Atom.syms(e, as), fs, tb, o, w), d, p, q, cx, Dr.Atom.syms(e, as), fs, tb, o, w, t, h, hr, hs, ih)
 
@@ -489,10 +489,10 @@ def open.sym(v: Dr.Sym, +a: Cd.Atom, +d: Cd.Code, +p: Nat, +q: Nat, +cx: Dr.Ctx,
     case Dr.Sym.con{+x, +y}:
       %Equal.sym(Dr.Mode, Dr.Mode.moved(o), o, moved.same(o, hr)) : Goes(Dr.Pace.loop(p, q, d, cx, Dr.Syms.append(e, Con{x, Con{y, Nil{}}}), fs, tb, o, w), 1n+p, Dr.Acted{Dr.Act.step{Here(d, Dr.Syms.append(e, Con{x, Con{y, Nil{}}}), fs, tb, _)}, Dr.World.at(w, 1n+q)}, cx, t, h)
       moves(Dr.Pace.loop(p, q, d, cx, Dr.Syms.append(e, Con{x, Con{y, Nil{}}}), fs, tb, o, w), d, p, q, cx, Dr.Syms.append(e, Con{x, Con{y, Nil{}}}), fs, tb, o, w, t, h, hr, hs, ih(x, y))
-    case Dr.Sym.nam{+i}:
+    case Dr.Sym.nam{_}:
       %ev : Goes(Dr.Pace.stop(1n+p, 1n+q, Cd.Code.open{a, d}, cx, e, fs, tb, o, w), 1n+p, Dr.Acted{Dr.St.open(_, Here(Cd.Code.open{a, d}, e, fs, tb, o), d, e), Dr.World.at(w, 1n+q)}, cx, t, h)
       stop.goes(1n+p, 1n+q, Cd.Code.open{a, d}, cx, e, fs, tb, o, w, t, h)
-    case Dr.Sym.imm{+i}:
+    case Dr.Sym.imm{_}:
       %ev : Goes(Dr.Pace.stop(1n+p, 1n+q, Cd.Code.open{a, d}, cx, e, fs, tb, o, w), 1n+p, Dr.Acted{Dr.St.open(_, Here(Cd.Code.open{a, d}, e, fs, tb, o), d, e), Dr.World.at(w, 1n+q)}, cx, t, h)
       stop.goes(1n+p, 1n+q, Cd.Code.open{a, d}, cx, e, fs, tb, o, w, t, h)
 
@@ -526,11 +526,11 @@ def ret.goes(fs: List<&2, Dr.Fr>, +a: Cd.Atom, +p: Nat, +q: Nat, +cx: Dr.Ctx, +e
       %Equal.sym(Dr.Mode, Dr.Mode.moved(o), o, moved.same(o, hr)) : Goes(Dr.Pace.loop(p, q, f, cx, Dr.Syms.snoc(vs, Dr.Atom.sym(e, a)), rest, tb, Dr.Mode.enter(o, Dr.Mode.is_shared(o), Dr.Syms.snoc(vs, Dr.Atom.sym(e, a))), w), 1n+p, Dr.Acted{Dr.Act.step{Here(f, Dr.Syms.snoc(vs, Dr.Atom.sym(e, a)), rest, tb, Dr.Mode.enter(_, Dr.Mode.is_shared(_), Dr.Syms.snoc(vs, Dr.Atom.sym(e, a))))}, Dr.World.at(w, 1n+q)}, cx, t, h)
       moves(Dr.Pace.loop(p, q, f, cx, Dr.Syms.snoc(vs, Dr.Atom.sym(e, a)), rest, tb, Dr.Mode.enter(o, Dr.Mode.is_shared(o), Dr.Syms.snoc(vs, Dr.Atom.sym(e, a))), w), f, p, q, cx, Dr.Syms.snoc(vs, Dr.Atom.sym(e, a)), rest, tb, Dr.Mode.enter(o, Dr.Mode.is_shared(o), Dr.Syms.snoc(vs, Dr.Atom.sym(e, a))), w, t, h, runs.enter(o, Dr.Mode.is_shared(o), Dr.Syms.snoc(vs, Dr.Atom.sym(e, a)), hr), hs, ih(f, vs, rest))
     case Con{Dr.Fr{+f, +vs, Dr.Mark.some{}}, +rest}:
-      stop.goes(1n+p, 1n+q, Cd.Code.ret{a}, cx, e, Con{Dr.Fr{f, vs, Dr.Mark.some{}}, rest}, tb, o, w, t, h)
+      stop.goes(1n+p, 1n+q, Cd.Code.ret{a}, cx, e, fs, tb, o, w, t, h)
     case Con{Dr.Fr{+f, +vs, Dr.Mark.two{}}, +rest}:
-      stop.goes(1n+p, 1n+q, Cd.Code.ret{a}, cx, e, Con{Dr.Fr{f, vs, Dr.Mark.two{}}, rest}, tb, o, w, t, h)
+      stop.goes(1n+p, 1n+q, Cd.Code.ret{a}, cx, e, fs, tb, o, w, t, h)
     case Nil{}:
-      stop.goes(1n+p, 1n+q, Cd.Code.ret{a}, cx, e, Nil{}, tb, o, w, t, h)
+      stop.goes(1n+p, 1n+q, Cd.Code.ret{a}, cx, e, fs, tb, o, w, t, h)
 
 def loop.goes(n: Nat, z: Nat, c: Cd.Code, +cx: Dr.Ctx, +e: Syms(), +fs: List<&2, Dr.Fr>, +tb: Dr.Tab, +o: Dr.Mode, +w: Dr.World, +t: Dr.Tpl, +h: Dr.Chooser, +hr: R.True(Dr.Mode.runs(o)), +hs: R.True(Nat.is_lt(Dr.Tab.vals(tb), Dr.Block.limit()))) ->
   Goes(Dr.Pace.loop(n, z, c, cx, e, fs, tb, o, w), n, Dr.Acted{Dr.St.code(c, cx, Here(c, e, fs, tb, o), e), Dr.World.at(w, z)}, cx, t, h):
@@ -550,43 +550,43 @@ def loop.goes(n: Nat, z: Nat, c: Cd.Code, +cx: Dr.Ctx, +e: Syms(), +fs: List<&2,
     case 1n+(+p) 1n+(+q) Cd.Code.ret{+a}:
       ret.goes(fs, a, p, q, cx, e, tb, o, w, t, h, hr, hs, +f => +vs => +rest => loop.goes(p, q, f, cx, Dr.Syms.snoc(vs, Dr.Atom.sym(e, a)), rest, tb, Dr.Mode.enter(o, Dr.Mode.is_shared(o), Dr.Syms.snoc(vs, Dr.Atom.sym(e, a))), w, t, h, runs.enter(o, Dr.Mode.is_shared(o), Dr.Syms.snoc(vs, Dr.Atom.sym(e, a)), hr), hs))
     case 1n+(+p) 1n+(+q) Cd.Code.lit{+x0}:
-      stop.goes(1n+p, 1n+q, Cd.Code.lit{x0}, cx, e, fs, tb, o, w, t, h)
+      stop.goes(1n+p, 1n+q, c, cx, e, fs, tb, o, w, t, h)
     case 1n+(+p) 1n+(+q) Cd.Code.eval{+x0}:
-      stop.goes(1n+p, 1n+q, Cd.Code.eval{x0}, cx, e, fs, tb, o, w, t, h)
+      stop.goes(1n+p, 1n+q, c, cx, e, fs, tb, o, w, t, h)
     case 1n+(+p) 1n+(+q) Cd.Code.app{+x0, +x1, +x2}:
-      stop.goes(1n+p, 1n+q, Cd.Code.app{x0, x1, x2}, cx, e, fs, tb, o, w, t, h)
+      stop.goes(1n+p, 1n+q, c, cx, e, fs, tb, o, w, t, h)
     case 1n+(+p) 1n+(+q) Cd.Code.apply{+x0, +x1, +x2}:
-      stop.goes(1n+p, 1n+q, Cd.Code.apply{x0, x1, x2}, cx, e, fs, tb, o, w, t, h)
+      stop.goes(1n+p, 1n+q, c, cx, e, fs, tb, o, w, t, h)
     case 1n+(+p) 1n+(+q) Cd.Code.call{+x0, +x1}:
-      stop.goes(1n+p, 1n+q, Cd.Code.call{x0, x1}, cx, e, fs, tb, o, w, t, h)
+      stop.goes(1n+p, 1n+q, c, cx, e, fs, tb, o, w, t, h)
     case 1n+(+p) 1n+(+q) Cd.Code.jump{+x0}:
-      stop.goes(1n+p, 1n+q, Cd.Code.jump{x0}, cx, e, fs, tb, o, w, t, h)
+      stop.goes(1n+p, 1n+q, c, cx, e, fs, tb, o, w, t, h)
     case 1n+(+p) 1n+(+q) Cd.Code.tup{+x0, +x1, +x2, +x3}:
-      stop.goes(1n+p, 1n+q, Cd.Code.tup{x0, x1, x2, x3}, cx, e, fs, tb, o, w, t, h)
+      stop.goes(1n+p, 1n+q, c, cx, e, fs, tb, o, w, t, h)
     case 1n+(+p) 1n+(+q) Cd.Code.clo{+x0, +x1, +x2, +x3}:
-      stop.goes(1n+p, 1n+q, Cd.Code.clo{x0, x1, x2, x3}, cx, e, fs, tb, o, w, t, h)
+      stop.goes(1n+p, 1n+q, c, cx, e, fs, tb, o, w, t, h)
     case 1n+(+p) 1n+(+q) Cd.Code.exp{+x0, +x1, +x2}:
-      stop.goes(1n+p, 1n+q, Cd.Code.exp{x0, x1, x2}, cx, e, fs, tb, o, w, t, h)
+      stop.goes(1n+p, 1n+q, c, cx, e, fs, tb, o, w, t, h)
     case 1n+(+p) 1n+(+q) Cd.Code.pap{+x0, +x1, +x2, +x3}:
-      stop.goes(1n+p, 1n+q, Cd.Code.pap{x0, x1, x2, x3}, cx, e, fs, tb, o, w, t, h)
+      stop.goes(1n+p, 1n+q, c, cx, e, fs, tb, o, w, t, h)
     case 1n+(+p) 1n+(+q) Cd.Code.split{+x0, +x1, +x2}:
-      stop.goes(1n+p, 1n+q, Cd.Code.split{x0, x1, x2}, cx, e, fs, tb, o, w, t, h)
+      stop.goes(1n+p, 1n+q, c, cx, e, fs, tb, o, w, t, h)
     case 1n+(+p) 1n+(+q) Cd.Code.unpair{+x0, +x1}:
-      stop.goes(1n+p, 1n+q, Cd.Code.unpair{x0, x1}, cx, e, fs, tb, o, w, t, h)
+      stop.goes(1n+p, 1n+q, c, cx, e, fs, tb, o, w, t, h)
     case 1n+(+p) 1n+(+q) Cd.Code.data{+x0, +x1}:
-      stop.goes(1n+p, 1n+q, Cd.Code.data{x0, x1}, cx, e, fs, tb, o, w, t, h)
+      stop.goes(1n+p, 1n+q, c, cx, e, fs, tb, o, w, t, h)
     case 1n+(+p) 1n+(+q) Cd.Code.mat{+x0, +x1, +x2, +x3}:
-      stop.goes(1n+p, 1n+q, Cd.Code.mat{x0, x1, x2, x3}, cx, e, fs, tb, o, w, t, h)
+      stop.goes(1n+p, 1n+q, c, cx, e, fs, tb, o, w, t, h)
     case 1n+(+p) 1n+(+q) Cd.Code.case{+x0, +x1, +x2, +x3, +x4}:
-      stop.goes(1n+p, 1n+q, Cd.Code.case{x0, x1, x2, x3, x4}, cx, e, fs, tb, o, w, t, h)
+      stop.goes(1n+p, 1n+q, c, cx, e, fs, tb, o, w, t, h)
     case 1n+(+p) 1n+(+q) Cd.Code.rfl{+x0, +x1}:
-      stop.goes(1n+p, 1n+q, Cd.Code.rfl{x0, x1}, cx, e, fs, tb, o, w, t, h)
+      stop.goes(1n+p, 1n+q, c, cx, e, fs, tb, o, w, t, h)
     case 1n+(+p) 1n+(+q) Cd.Code.min{+x0, +x1}:
-      stop.goes(1n+p, 1n+q, Cd.Code.min{x0, x1}, cx, e, fs, tb, o, w, t, h)
+      stop.goes(1n+p, 1n+q, c, cx, e, fs, tb, o, w, t, h)
     case 1n+(+p) 1n+(+q) Cd.Code.more{+x0, +x1, +x2}:
-      stop.goes(1n+p, 1n+q, Cd.Code.more{x0, x1, x2}, cx, e, fs, tb, o, w, t, h)
+      stop.goes(1n+p, 1n+q, c, cx, e, fs, tb, o, w, t, h)
     case 1n+(+p) 1n+(+q) Cd.Code.stuck{}:
-      stop.goes(1n+p, 1n+q, Cd.Code.stuck{}, cx, e, fs, tb, o, w, t, h)
+      stop.goes(1n+p, 1n+q, c, cx, e, fs, tb, o, w, t, h)
 
 def all.l(a: Bool, -b: Bool, h: R.True(Dr.Bool.all(a, u => b))) -> R.True(a):
   match a:
@@ -627,7 +627,7 @@ def next.goes(+n: Nat, +cx: Dr.Ctx, +s: Dr.St, w: Dr.World, +t: Dr.Tpl, +h: Dr.C
 
 def of.same(-n: Nat, +cx: Dr.Ctx, r: Dr.Acted) -> Ran(Dr.Pace.of(n, r), n, r, cx):
   match r:
-    case Dr.Acted{a, w}:
+    case Dr.Acted{_, _}:
       ({==}, ({==}, Unit{}))
 
 # What follows an act
@@ -651,9 +651,9 @@ def jump.same(w: Dr.World, +cx: Dr.Ctx, +t: Dr.Tpl, -f: Fl.Code -> Dr.World -> D
   {Dr.Plain.jump(w, cx, t, f) == Dr.Plain.jump(w, cx, t, g) : Dr.Driven}:
   match w:
     case Dr.World{+u, +ms, +td, +z, Some{+q}}:
-      k(Dr.Plain.code(cx, q, t), Dr.World{u, ms, td, z, Some{q}})
+      k(Dr.Plain.code(cx, q, t), w)
     case Dr.World{+u, +ms, +td, +z, None{}}:
-      new.same(Dr.World.place(Dr.World{u, ms, td, z, None{}}, Dr.Tpl.plain(t)), cx, t, f, g, k)
+      new.same(Dr.World.place(w, Dr.Tpl.plain(t)), cx, t, f, g, k)
 
 def chosen.same(r: Dr.Chosen, +yes: Dr.St, +no: Dr.St, -f: Dr.St -> Dr.Chooser -> Dr.Driven, -g: Dr.St -> Dr.Chooser -> Dr.Driven, k: @+s: Dr.St -> @+h: Dr.Chooser -> {f(s, h) == g(s, h) : Dr.Driven}) ->
   {Dr.Chosen.go(r, yes, no, f) == Dr.Chosen.go(r, yes, no, g) : Dr.Driven}:

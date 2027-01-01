@@ -121,75 +121,75 @@ def rep.after(+ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, x: Sp.Tree, y: Sp.Tree
   match x y h:
     case Sp.Tree.nil{} Sp.Tree.nil{} _:
       Unit{}
-    case Sp.Tree.nil{} Sp.Tree.con{+y1, +ys} e0:
-      Empty.absurd(A.Rep(es, Sp.Tree.nil{}, Sp.Tree.con{y1, ys}), e0)
-    case Sp.Tree.nil{} Sp.Tree.leaf{+w} e0:
-      Empty.absurd(A.Rep(es, Sp.Tree.nil{}, Sp.Tree.leaf{w}), e0)
-    case Sp.Tree.nil{} Sp.Tree.cell{+u, +e, +ys} e0:
-      Empty.absurd(A.Rep(es, Sp.Tree.nil{}, Sp.Tree.cell{u, e, ys}), e0)
-    case Sp.Tree.con{+x1, +xs} Sp.Tree.nil{} e0:
-      Empty.absurd(A.Rep(es, Sp.Tree.con{x1, xs}, Sp.Tree.nil{}), e0)
+    case Sp.Tree.nil{} Sp.Tree.con{_, _} e0:
+      Empty.absurd(A.Rep(es, x, y), e0)
+    case Sp.Tree.nil{} Sp.Tree.leaf{_} e0:
+      Empty.absurd(A.Rep(es, x, y), e0)
+    case Sp.Tree.nil{} Sp.Tree.cell{_, _, _} e0:
+      Empty.absurd(A.Rep(es, x, y), e0)
+    case Sp.Tree.con{_, _} Sp.Tree.nil{} e0:
+      Empty.absurd(A.Rep(es, x, y), e0)
     case Sp.Tree.con{+x1, +xs} Sp.Tree.con{+y1, +ys} Tuple{a, b}:
       (rep.after(ds, es, x1, y1, after, a), rep.after(ds, es, xs, ys, after, b))
-    case Sp.Tree.con{+x1, +xs} Sp.Tree.leaf{+w} e0:
-      Empty.absurd(A.Rep(es, Sp.Tree.con{x1, xs}, Sp.Tree.leaf{w}), e0)
-    case Sp.Tree.con{+x1, +xs} Sp.Tree.cell{+u, +e, +ys} e0:
-      Empty.absurd(A.Rep(es, Sp.Tree.con{x1, xs}, Sp.Tree.cell{u, e, ys}), e0)
-    case Sp.Tree.leaf{+v} Sp.Tree.nil{} e0:
-      Empty.absurd(A.Rep(es, Sp.Tree.leaf{v}, Sp.Tree.nil{}), e0)
-    case Sp.Tree.leaf{+v} Sp.Tree.con{+y1, +ys} e0:
-      Empty.absurd(A.Rep(es, Sp.Tree.leaf{v}, Sp.Tree.con{y1, ys}), e0)
-    case Sp.Tree.leaf{+v} Sp.Tree.leaf{+w} h0:
+    case Sp.Tree.con{_, _} Sp.Tree.leaf{_} e0:
+      Empty.absurd(A.Rep(es, x, y), e0)
+    case Sp.Tree.con{_, _} Sp.Tree.cell{_, _, _} e0:
+      Empty.absurd(A.Rep(es, x, y), e0)
+    case Sp.Tree.leaf{_} Sp.Tree.nil{} e0:
+      Empty.absurd(A.Rep(es, x, y), e0)
+    case Sp.Tree.leaf{_} Sp.Tree.con{_, _} e0:
+      Empty.absurd(A.Rep(es, x, y), e0)
+    case Sp.Tree.leaf{_} Sp.Tree.leaf{_} h0:
       h0
-    case Sp.Tree.leaf{+v} Sp.Tree.cell{+u, +e, +ys} e0:
-      Empty.absurd(A.Rep(es, Sp.Tree.leaf{v}, Sp.Tree.cell{u, e, ys}), e0)
-    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.nil{} e0:
-      Empty.absurd(A.Rep(es, Sp.Tree.cell{t, d, xs}, Sp.Tree.nil{}), e0)
-    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.con{+y1, +ys} e0:
-      Empty.absurd(A.Rep(es, Sp.Tree.cell{t, d, xs}, Sp.Tree.con{y1, ys}), e0)
-    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.arr{+a, +s, +k, +uw1699}} h0:
-      arr.after(ds, es, a, s, k, Sp.Tree.cell{t, d, xs}, after, h0)
-    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.ptr{+w0, +w1, +w2, +uw1700}} e0:
-      Empty.absurd(A.Rep(es, Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{Nt.Wd.ptr{w0, w1, w2, uw1700}}), e0)
-    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.ctor{+w0}} e0:
-      Empty.absurd(A.Rep(es, Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{Nt.Wd.ctor{w0}}), e0)
-    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.odd{+w0}} e0:
-      Empty.absurd(A.Rep(es, Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{Nt.Wd.odd{w0}}), e0)
-    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.lab{+w0}} e0:
-      Empty.absurd(A.Rep(es, Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{Nt.Wd.lab{w0}}), e0)
-    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.rfl{}} e0:
-      Empty.absurd(A.Rep(es, Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{Nt.Wd.rfl{}}), e0)
-    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.opq{}} e0:
-      Empty.absurd(A.Rep(es, Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{Nt.Wd.opq{}}), e0)
-    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.nil{}} e0:
-      Empty.absurd(A.Rep(es, Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{Nt.Wd.nil{}}), e0)
-    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.nat{+w0}} e0:
-      Empty.absurd(A.Rep(es, Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{Nt.Wd.nat{w0}}), e0)
-    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.word{+w0, +w1}} e0:
-      Empty.absurd(A.Rep(es, Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{Nt.Wd.word{w0, w1}}), e0)
-    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.u32{+w0}} e0:
-      Empty.absurd(A.Rep(es, Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{Nt.Wd.u32{w0}}), e0)
-    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.fun{+w0}} e0:
-      Empty.absurd(A.Rep(es, Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{Nt.Wd.fun{w0}}), e0)
-    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.exp{+w0}} e0:
-      Empty.absurd(A.Rep(es, Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{Nt.Wd.exp{w0}}), e0)
-    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.none{}} e0:
-      Empty.absurd(A.Rep(es, Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{Nt.Wd.none{}}), e0)
-    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.hdr{+w0, +w1}} e0:
-      Empty.absurd(A.Rep(es, Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{Nt.Wd.hdr{w0, w1}}), e0)
-    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.fwd{+w0}} e0:
-      Empty.absurd(A.Rep(es, Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{Nt.Wd.fwd{w0}}), e0)
-    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.adr{+w0}} e0:
-      Empty.absurd(A.Rep(es, Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{Nt.Wd.adr{w0}}), e0)
-    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.num{+w0}} e0:
-      Empty.absurd(A.Rep(es, Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{Nt.Wd.num{w0}}), e0)
-    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.flat{+w0, +w1}} e0:
-      Empty.absurd(A.Rep(es, Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{Nt.Wd.flat{w0, w1}}), e0)
-    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.slot{+w0, +w1}} e0:
-      Empty.absurd(A.Rep(es, Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{Nt.Wd.slot{w0, w1}}), e0)
-    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.raw{+w0}} e0:
-      Empty.absurd(A.Rep(es, Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{Nt.Wd.raw{w0}}), e0)
-    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.cell{+u, +e, +ys} Tuple{a, Tuple{b, c}}:
+    case Sp.Tree.leaf{_} Sp.Tree.cell{_, _, _} e0:
+      Empty.absurd(A.Rep(es, x, y), e0)
+    case Sp.Tree.cell{_, _, _} Sp.Tree.nil{} e0:
+      Empty.absurd(A.Rep(es, x, y), e0)
+    case Sp.Tree.cell{_, _, _} Sp.Tree.con{_, _} e0:
+      Empty.absurd(A.Rep(es, x, y), e0)
+    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.arr{+a, +s, +k, _}} h0:
+      arr.after(ds, es, a, s, k, x, after, h0)
+    case Sp.Tree.cell{_, _, _} Sp.Tree.leaf{Nt.Wd.ptr{_, _, _, _}} e0:
+      Empty.absurd(A.Rep(es, x, y), e0)
+    case Sp.Tree.cell{_, _, _} Sp.Tree.leaf{Nt.Wd.ctor{_}} e0:
+      Empty.absurd(A.Rep(es, x, y), e0)
+    case Sp.Tree.cell{_, _, _} Sp.Tree.leaf{Nt.Wd.odd{_}} e0:
+      Empty.absurd(A.Rep(es, x, y), e0)
+    case Sp.Tree.cell{_, _, _} Sp.Tree.leaf{Nt.Wd.lab{_}} e0:
+      Empty.absurd(A.Rep(es, x, y), e0)
+    case Sp.Tree.cell{_, _, _} Sp.Tree.leaf{Nt.Wd.rfl{}} e0:
+      Empty.absurd(A.Rep(es, x, y), e0)
+    case Sp.Tree.cell{_, _, _} Sp.Tree.leaf{Nt.Wd.opq{}} e0:
+      Empty.absurd(A.Rep(es, x, y), e0)
+    case Sp.Tree.cell{_, _, _} Sp.Tree.leaf{Nt.Wd.nil{}} e0:
+      Empty.absurd(A.Rep(es, x, y), e0)
+    case Sp.Tree.cell{_, _, _} Sp.Tree.leaf{Nt.Wd.nat{_}} e0:
+      Empty.absurd(A.Rep(es, x, y), e0)
+    case Sp.Tree.cell{_, _, _} Sp.Tree.leaf{Nt.Wd.word{_, _}} e0:
+      Empty.absurd(A.Rep(es, x, y), e0)
+    case Sp.Tree.cell{_, _, _} Sp.Tree.leaf{Nt.Wd.u32{_}} e0:
+      Empty.absurd(A.Rep(es, x, y), e0)
+    case Sp.Tree.cell{_, _, _} Sp.Tree.leaf{Nt.Wd.fun{_}} e0:
+      Empty.absurd(A.Rep(es, x, y), e0)
+    case Sp.Tree.cell{_, _, _} Sp.Tree.leaf{Nt.Wd.exp{_}} e0:
+      Empty.absurd(A.Rep(es, x, y), e0)
+    case Sp.Tree.cell{_, _, _} Sp.Tree.leaf{Nt.Wd.none{}} e0:
+      Empty.absurd(A.Rep(es, x, y), e0)
+    case Sp.Tree.cell{_, _, _} Sp.Tree.leaf{Nt.Wd.hdr{_, _}} e0:
+      Empty.absurd(A.Rep(es, x, y), e0)
+    case Sp.Tree.cell{_, _, _} Sp.Tree.leaf{Nt.Wd.fwd{_}} e0:
+      Empty.absurd(A.Rep(es, x, y), e0)
+    case Sp.Tree.cell{_, _, _} Sp.Tree.leaf{Nt.Wd.adr{_}} e0:
+      Empty.absurd(A.Rep(es, x, y), e0)
+    case Sp.Tree.cell{_, _, _} Sp.Tree.leaf{Nt.Wd.num{_}} e0:
+      Empty.absurd(A.Rep(es, x, y), e0)
+    case Sp.Tree.cell{_, _, _} Sp.Tree.leaf{Nt.Wd.flat{_, _}} e0:
+      Empty.absurd(A.Rep(es, x, y), e0)
+    case Sp.Tree.cell{_, _, _} Sp.Tree.leaf{Nt.Wd.slot{_, _}} e0:
+      Empty.absurd(A.Rep(es, x, y), e0)
+    case Sp.Tree.cell{_, _, _} Sp.Tree.leaf{Nt.Wd.raw{_}} e0:
+      Empty.absurd(A.Rep(es, x, y), e0)
+    case Sp.Tree.cell{_, _, +xs} Sp.Tree.cell{_, _, +ys} Tuple{a, Tuple{b, c}}:
       (a, (b, rep.after(ds, es, xs, ys, after, c)))
 
 # the lists have as many trees, and what a collection copies does not grow
@@ -211,75 +211,75 @@ def rep.less(+ds: List<&2, A.Blk>, x: Sp.Tree, y: Sp.Tree, h: A.Rep(ds, x, y)) -
   match x y h:
     case Sp.Tree.nil{} Sp.Tree.nil{} _:
       ({==}, {==})
-    case Sp.Tree.nil{} Sp.Tree.con{+y1, +ys} e0:
-      Empty.absurd(Less(Sp.Tree.nil{}, Sp.Tree.con{y1, ys}), e0)
-    case Sp.Tree.nil{} Sp.Tree.leaf{+w} e0:
-      Empty.absurd(Less(Sp.Tree.nil{}, Sp.Tree.leaf{w}), e0)
-    case Sp.Tree.nil{} Sp.Tree.cell{+u, +e, +ys} e0:
-      Empty.absurd(Less(Sp.Tree.nil{}, Sp.Tree.cell{u, e, ys}), e0)
-    case Sp.Tree.con{+x1, +xs} Sp.Tree.nil{} e0:
-      Empty.absurd(Less(Sp.Tree.con{x1, xs}, Sp.Tree.nil{}), e0)
+    case Sp.Tree.nil{} Sp.Tree.con{_, _} e0:
+      Empty.absurd(Less(x, y), e0)
+    case Sp.Tree.nil{} Sp.Tree.leaf{_} e0:
+      Empty.absurd(Less(x, y), e0)
+    case Sp.Tree.nil{} Sp.Tree.cell{_, _, _} e0:
+      Empty.absurd(Less(x, y), e0)
+    case Sp.Tree.con{_, _} Sp.Tree.nil{} e0:
+      Empty.absurd(Less(x, y), e0)
     case Sp.Tree.con{+x1, +xs} Sp.Tree.con{+y1, +ys} Tuple{a, b}:
       less.con(x1, xs, y1, ys, rep.less(ds, x1, y1, a), rep.less(ds, xs, ys, b))
-    case Sp.Tree.con{+x1, +xs} Sp.Tree.leaf{+w} e0:
-      Empty.absurd(Less(Sp.Tree.con{x1, xs}, Sp.Tree.leaf{w}), e0)
-    case Sp.Tree.con{+x1, +xs} Sp.Tree.cell{+u, +e, +ys} e0:
-      Empty.absurd(Less(Sp.Tree.con{x1, xs}, Sp.Tree.cell{u, e, ys}), e0)
-    case Sp.Tree.leaf{+v} Sp.Tree.nil{} e0:
-      Empty.absurd(Less(Sp.Tree.leaf{v}, Sp.Tree.nil{}), e0)
-    case Sp.Tree.leaf{+v} Sp.Tree.con{+y1, +ys} e0:
-      Empty.absurd(Less(Sp.Tree.leaf{v}, Sp.Tree.con{y1, ys}), e0)
-    case Sp.Tree.leaf{+v} Sp.Tree.leaf{+w} h0:
+    case Sp.Tree.con{_, _} Sp.Tree.leaf{_} e0:
+      Empty.absurd(Less(x, y), e0)
+    case Sp.Tree.con{_, _} Sp.Tree.cell{_, _, _} e0:
+      Empty.absurd(Less(x, y), e0)
+    case Sp.Tree.leaf{_} Sp.Tree.nil{} e0:
+      Empty.absurd(Less(x, y), e0)
+    case Sp.Tree.leaf{_} Sp.Tree.con{_, _} e0:
+      Empty.absurd(Less(x, y), e0)
+    case Sp.Tree.leaf{_} Sp.Tree.leaf{_} h0:
       ({==}, {==})
-    case Sp.Tree.leaf{+v} Sp.Tree.cell{+u, +e, +ys} e0:
-      Empty.absurd(Less(Sp.Tree.leaf{v}, Sp.Tree.cell{u, e, ys}), e0)
-    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.nil{} e0:
-      Empty.absurd(Less(Sp.Tree.cell{t, d, xs}, Sp.Tree.nil{}), e0)
-    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.con{+y1, +ys} e0:
-      Empty.absurd(Less(Sp.Tree.cell{t, d, xs}, Sp.Tree.con{y1, ys}), e0)
-    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.arr{+a, +s, +k, +uw1701}} h0:
-      ({==}, L.le([Sp.Tree.words(Sp.Tree.cell{t, d, xs})], [], L.C{0n}, L.V{0n}, {==}))
-    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.ptr{+w0, +w1, +w2, +uw1702}} e0:
-      Empty.absurd(Less(Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{Nt.Wd.ptr{w0, w1, w2, uw1702}}), e0)
-    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.ctor{+w0}} e0:
-      Empty.absurd(Less(Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{Nt.Wd.ctor{w0}}), e0)
-    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.odd{+w0}} e0:
-      Empty.absurd(Less(Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{Nt.Wd.odd{w0}}), e0)
-    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.lab{+w0}} e0:
-      Empty.absurd(Less(Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{Nt.Wd.lab{w0}}), e0)
-    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.rfl{}} e0:
-      Empty.absurd(Less(Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{Nt.Wd.rfl{}}), e0)
-    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.opq{}} e0:
-      Empty.absurd(Less(Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{Nt.Wd.opq{}}), e0)
-    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.nil{}} e0:
-      Empty.absurd(Less(Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{Nt.Wd.nil{}}), e0)
-    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.nat{+w0}} e0:
-      Empty.absurd(Less(Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{Nt.Wd.nat{w0}}), e0)
-    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.word{+w0, +w1}} e0:
-      Empty.absurd(Less(Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{Nt.Wd.word{w0, w1}}), e0)
-    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.u32{+w0}} e0:
-      Empty.absurd(Less(Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{Nt.Wd.u32{w0}}), e0)
-    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.fun{+w0}} e0:
-      Empty.absurd(Less(Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{Nt.Wd.fun{w0}}), e0)
-    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.exp{+w0}} e0:
-      Empty.absurd(Less(Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{Nt.Wd.exp{w0}}), e0)
-    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.none{}} e0:
-      Empty.absurd(Less(Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{Nt.Wd.none{}}), e0)
-    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.hdr{+w0, +w1}} e0:
-      Empty.absurd(Less(Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{Nt.Wd.hdr{w0, w1}}), e0)
-    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.fwd{+w0}} e0:
-      Empty.absurd(Less(Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{Nt.Wd.fwd{w0}}), e0)
-    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.adr{+w0}} e0:
-      Empty.absurd(Less(Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{Nt.Wd.adr{w0}}), e0)
-    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.num{+w0}} e0:
-      Empty.absurd(Less(Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{Nt.Wd.num{w0}}), e0)
-    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.flat{+w0, +w1}} e0:
-      Empty.absurd(Less(Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{Nt.Wd.flat{w0, w1}}), e0)
-    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.slot{+w0, +w1}} e0:
-      Empty.absurd(Less(Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{Nt.Wd.slot{w0, w1}}), e0)
-    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.raw{+w0}} e0:
-      Empty.absurd(Less(Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{Nt.Wd.raw{w0}}), e0)
-    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.cell{+u, +e, +ys} Tuple{a, Tuple{b, c}}:
+    case Sp.Tree.leaf{_} Sp.Tree.cell{_, _, _} e0:
+      Empty.absurd(Less(x, y), e0)
+    case Sp.Tree.cell{_, _, _} Sp.Tree.nil{} e0:
+      Empty.absurd(Less(x, y), e0)
+    case Sp.Tree.cell{_, _, _} Sp.Tree.con{_, _} e0:
+      Empty.absurd(Less(x, y), e0)
+    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.arr{_, _, _, _}} h0:
+      ({==}, L.le([Sp.Tree.words(x)], [], L.C{0n}, L.V{0n}, {==}))
+    case Sp.Tree.cell{_, _, _} Sp.Tree.leaf{Nt.Wd.ptr{_, _, _, _}} e0:
+      Empty.absurd(Less(x, y), e0)
+    case Sp.Tree.cell{_, _, _} Sp.Tree.leaf{Nt.Wd.ctor{_}} e0:
+      Empty.absurd(Less(x, y), e0)
+    case Sp.Tree.cell{_, _, _} Sp.Tree.leaf{Nt.Wd.odd{_}} e0:
+      Empty.absurd(Less(x, y), e0)
+    case Sp.Tree.cell{_, _, _} Sp.Tree.leaf{Nt.Wd.lab{_}} e0:
+      Empty.absurd(Less(x, y), e0)
+    case Sp.Tree.cell{_, _, _} Sp.Tree.leaf{Nt.Wd.rfl{}} e0:
+      Empty.absurd(Less(x, y), e0)
+    case Sp.Tree.cell{_, _, _} Sp.Tree.leaf{Nt.Wd.opq{}} e0:
+      Empty.absurd(Less(x, y), e0)
+    case Sp.Tree.cell{_, _, _} Sp.Tree.leaf{Nt.Wd.nil{}} e0:
+      Empty.absurd(Less(x, y), e0)
+    case Sp.Tree.cell{_, _, _} Sp.Tree.leaf{Nt.Wd.nat{_}} e0:
+      Empty.absurd(Less(x, y), e0)
+    case Sp.Tree.cell{_, _, _} Sp.Tree.leaf{Nt.Wd.word{_, _}} e0:
+      Empty.absurd(Less(x, y), e0)
+    case Sp.Tree.cell{_, _, _} Sp.Tree.leaf{Nt.Wd.u32{_}} e0:
+      Empty.absurd(Less(x, y), e0)
+    case Sp.Tree.cell{_, _, _} Sp.Tree.leaf{Nt.Wd.fun{_}} e0:
+      Empty.absurd(Less(x, y), e0)
+    case Sp.Tree.cell{_, _, _} Sp.Tree.leaf{Nt.Wd.exp{_}} e0:
+      Empty.absurd(Less(x, y), e0)
+    case Sp.Tree.cell{_, _, _} Sp.Tree.leaf{Nt.Wd.none{}} e0:
+      Empty.absurd(Less(x, y), e0)
+    case Sp.Tree.cell{_, _, _} Sp.Tree.leaf{Nt.Wd.hdr{_, _}} e0:
+      Empty.absurd(Less(x, y), e0)
+    case Sp.Tree.cell{_, _, _} Sp.Tree.leaf{Nt.Wd.fwd{_}} e0:
+      Empty.absurd(Less(x, y), e0)
+    case Sp.Tree.cell{_, _, _} Sp.Tree.leaf{Nt.Wd.adr{_}} e0:
+      Empty.absurd(Less(x, y), e0)
+    case Sp.Tree.cell{_, _, _} Sp.Tree.leaf{Nt.Wd.num{_}} e0:
+      Empty.absurd(Less(x, y), e0)
+    case Sp.Tree.cell{_, _, _} Sp.Tree.leaf{Nt.Wd.flat{_, _}} e0:
+      Empty.absurd(Less(x, y), e0)
+    case Sp.Tree.cell{_, _, _} Sp.Tree.leaf{Nt.Wd.slot{_, _}} e0:
+      Empty.absurd(Less(x, y), e0)
+    case Sp.Tree.cell{_, _, _} Sp.Tree.leaf{Nt.Wd.raw{_}} e0:
+      Empty.absurd(Less(x, y), e0)
+    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.cell{+u, +e, +ys} Tuple{a, Tuple{_, c}}:
       less.cell(t, d, xs, u, e, ys, rep.less(ds, xs, ys, c))
 
 # Words
@@ -348,68 +348,68 @@ def all.each(zs: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: Li
       Inl{Unit{}}
     case Sp.Tree.con{+x, +rest} Con{+w, +more} Tuple{a, b}:
       each.con(m, new, old, x, rest, w, more, a, all.each(rest, m, new, old, more, b))
-    case Sp.Tree.nil{} Con{+w, +more} e:
-      Empty.absurd(Holds.each(Sp.Tree.nil{}, m, new, old, Con{w, more}), e)
-    case Sp.Tree.con{+x, +rest} Nil{} e:
-      Empty.absurd(Holds.each(Sp.Tree.con{x, rest}, m, new, old, Nil{}), e)
-    case Sp.Tree.leaf{+x} +ws0 e:
-      Empty.absurd(Holds.each(Sp.Tree.leaf{x}, m, new, old, ws0), e)
-    case Sp.Tree.cell{+t, +d, +xs} +ws0 e:
-      Empty.absurd(Holds.each(Sp.Tree.cell{t, d, xs}, m, new, old, ws0), e)
+    case Sp.Tree.nil{} Con{_, _} e:
+      Empty.absurd(Holds.each(zs, m, new, old, ws), e)
+    case Sp.Tree.con{_, _} Nil{} e:
+      Empty.absurd(Holds.each(zs, m, new, old, ws), e)
+    case Sp.Tree.leaf{_} +ws0 e:
+      Empty.absurd(Holds.each(zs, m, new, old, ws0), e)
+    case Sp.Tree.cell{_, _, _} +ws0 e:
+      Empty.absurd(Holds.each(zs, m, new, old, ws0), e)
 
 def all.of(zs: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, ws: List<&2, Nt.Wd>, h: Sp.Holds.all(zs, m, new, old, ws)) -> Holds.all(zs, m, new, old, ws):
   match zs ws h:
     case Sp.Tree.nil{} Nil{} _:
       Unit{}
-    case Sp.Tree.con{+x, +rest} Con{+w, +more} Tuple{a, b}:
+    case Sp.Tree.con{_, +rest} Con{_, +more} Tuple{a, b}:
       (Inl{a}, all.of(rest, m, new, old, more, b))
-    case Sp.Tree.nil{} Con{+w, +more} e:
-      Empty.absurd(Holds.all(Sp.Tree.nil{}, m, new, old, Con{w, more}), e)
-    case Sp.Tree.con{+x, +rest} Nil{} e:
-      Empty.absurd(Holds.all(Sp.Tree.con{x, rest}, m, new, old, Nil{}), e)
-    case Sp.Tree.leaf{+x} +ws0 e:
-      Empty.absurd(Holds.all(Sp.Tree.leaf{x}, m, new, old, ws0), e)
-    case Sp.Tree.cell{+t, +d, +xs} +ws0 e:
-      Empty.absurd(Holds.all(Sp.Tree.cell{t, d, xs}, m, new, old, ws0), e)
+    case Sp.Tree.nil{} Con{_, _} e:
+      Empty.absurd(Holds.all(zs, m, new, old, ws), e)
+    case Sp.Tree.con{_, _} Nil{} e:
+      Empty.absurd(Holds.all(zs, m, new, old, ws), e)
+    case Sp.Tree.leaf{_} +ws0 e:
+      Empty.absurd(Holds.all(zs, m, new, old, ws0), e)
+    case Sp.Tree.cell{_, _, _} +ws0 e:
+      Empty.absurd(Holds.all(zs, m, new, old, ws0), e)
 
 def rep.all(zs: Sp.Tree, ys: Sp.Tree, +ds: List<&2, A.Blk>, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, ws: List<&2, Nt.Wd>, +d: Dir.of(m, ds), r: A.Rep(ds, zs, ys), h: Sp.Holds.all(ys, m, new, old, ws)) -> Holds.all(zs, m, new, old, ws):
   match zs ys ws r h:
     case Sp.Tree.nil{} Sp.Tree.nil{} Nil{} _ _:
       Unit{}
-    case Sp.Tree.con{+x, +xs} Sp.Tree.con{+y, +more} Con{+w, +ws1} Tuple{r1, r2} Tuple{a, b}:
+    case Sp.Tree.con{_, +xs} Sp.Tree.con{+y, +more} Con{_, +ws1} Tuple{r1, r2} Tuple{a, b}:
       (Inr{(ds, (d, (y, (r1, a))))}, rep.all(xs, more, ds, m, new, old, ws1, d, r2, b))
-    case Sp.Tree.nil{} Sp.Tree.nil{} Con{+w, +ws1} _ e:
-      Empty.absurd(Holds.all(Sp.Tree.nil{}, m, new, old, Con{w, ws1}), e)
-    case Sp.Tree.nil{} Sp.Tree.con{+y, +more} +ws0 e _:
-      Empty.absurd(Holds.all(Sp.Tree.nil{}, m, new, old, ws0), e)
-    case Sp.Tree.nil{} Sp.Tree.leaf{+v1} +ws0 e _:
-      Empty.absurd(Holds.all(Sp.Tree.nil{}, m, new, old, ws0), e)
-    case Sp.Tree.nil{} Sp.Tree.cell{+t1, +d2, +ys1} +ws0 e _:
-      Empty.absurd(Holds.all(Sp.Tree.nil{}, m, new, old, ws0), e)
-    case Sp.Tree.con{+x, +xs} Sp.Tree.nil{} +ws0 e _:
-      Empty.absurd(Holds.all(Sp.Tree.con{x, xs}, m, new, old, ws0), e)
-    case Sp.Tree.con{+x, +xs} Sp.Tree.con{+y, +more} Nil{} _ e:
-      Empty.absurd(Holds.all(Sp.Tree.con{x, xs}, m, new, old, Nil{}), e)
-    case Sp.Tree.con{+x, +xs} Sp.Tree.leaf{+v1} +ws0 e _:
-      Empty.absurd(Holds.all(Sp.Tree.con{x, xs}, m, new, old, ws0), e)
-    case Sp.Tree.con{+x, +xs} Sp.Tree.cell{+t1, +d2, +ys1} +ws0 e _:
-      Empty.absurd(Holds.all(Sp.Tree.con{x, xs}, m, new, old, ws0), e)
-    case Sp.Tree.leaf{+v} Sp.Tree.nil{} +ws0 e _:
-      Empty.absurd(Holds.all(Sp.Tree.leaf{v}, m, new, old, ws0), e)
-    case Sp.Tree.leaf{+v} Sp.Tree.con{+y, +more} +ws0 e _:
-      Empty.absurd(Holds.all(Sp.Tree.leaf{v}, m, new, old, ws0), e)
-    case Sp.Tree.leaf{+v} Sp.Tree.leaf{+v1} +ws0 _ e:
-      Empty.absurd(Holds.all(Sp.Tree.leaf{v}, m, new, old, ws0), e)
-    case Sp.Tree.leaf{+v} Sp.Tree.cell{+t1, +d2, +ys1} +ws0 e _:
-      Empty.absurd(Holds.all(Sp.Tree.leaf{v}, m, new, old, ws0), e)
-    case Sp.Tree.cell{+t, +d1, +xs} Sp.Tree.nil{} +ws0 e _:
-      Empty.absurd(Holds.all(Sp.Tree.cell{t, d1, xs}, m, new, old, ws0), e)
-    case Sp.Tree.cell{+t, +d1, +xs} Sp.Tree.con{+y, +more} +ws0 e _:
-      Empty.absurd(Holds.all(Sp.Tree.cell{t, d1, xs}, m, new, old, ws0), e)
-    case Sp.Tree.cell{+t, +d1, +xs} Sp.Tree.leaf{+v1} +ws0 _ e:
-      Empty.absurd(Holds.all(Sp.Tree.cell{t, d1, xs}, m, new, old, ws0), e)
-    case Sp.Tree.cell{+t, +d1, +xs} Sp.Tree.cell{+t1, +d2, +ys1} +ws0 _ e:
-      Empty.absurd(Holds.all(Sp.Tree.cell{t, d1, xs}, m, new, old, ws0), e)
+    case Sp.Tree.nil{} Sp.Tree.nil{} Con{_, _} _ e:
+      Empty.absurd(Holds.all(zs, m, new, old, ws), e)
+    case Sp.Tree.nil{} Sp.Tree.con{_, _} +ws0 e _:
+      Empty.absurd(Holds.all(zs, m, new, old, ws0), e)
+    case Sp.Tree.nil{} Sp.Tree.leaf{_} +ws0 e _:
+      Empty.absurd(Holds.all(zs, m, new, old, ws0), e)
+    case Sp.Tree.nil{} Sp.Tree.cell{_, _, _} +ws0 e _:
+      Empty.absurd(Holds.all(zs, m, new, old, ws0), e)
+    case Sp.Tree.con{_, _} Sp.Tree.nil{} +ws0 e _:
+      Empty.absurd(Holds.all(zs, m, new, old, ws0), e)
+    case Sp.Tree.con{_, _} Sp.Tree.con{_, _} Nil{} _ e:
+      Empty.absurd(Holds.all(zs, m, new, old, ws), e)
+    case Sp.Tree.con{_, _} Sp.Tree.leaf{_} +ws0 e _:
+      Empty.absurd(Holds.all(zs, m, new, old, ws0), e)
+    case Sp.Tree.con{_, _} Sp.Tree.cell{_, _, _} +ws0 e _:
+      Empty.absurd(Holds.all(zs, m, new, old, ws0), e)
+    case Sp.Tree.leaf{_} Sp.Tree.nil{} +ws0 e _:
+      Empty.absurd(Holds.all(zs, m, new, old, ws0), e)
+    case Sp.Tree.leaf{_} Sp.Tree.con{_, _} +ws0 e _:
+      Empty.absurd(Holds.all(zs, m, new, old, ws0), e)
+    case Sp.Tree.leaf{_} Sp.Tree.leaf{_} +ws0 _ e:
+      Empty.absurd(Holds.all(zs, m, new, old, ws0), e)
+    case Sp.Tree.leaf{_} Sp.Tree.cell{_, _, _} +ws0 e _:
+      Empty.absurd(Holds.all(zs, m, new, old, ws0), e)
+    case Sp.Tree.cell{_, _, _} Sp.Tree.nil{} +ws0 e _:
+      Empty.absurd(Holds.all(zs, m, new, old, ws0), e)
+    case Sp.Tree.cell{_, _, _} Sp.Tree.con{_, _} +ws0 e _:
+      Empty.absurd(Holds.all(zs, m, new, old, ws0), e)
+    case Sp.Tree.cell{_, _, _} Sp.Tree.leaf{_} +ws0 _ e:
+      Empty.absurd(Holds.all(zs, m, new, old, ws0), e)
+    case Sp.Tree.cell{_, _, _} Sp.Tree.cell{_, _, _} +ws0 _ e:
+      Empty.absurd(Holds.all(zs, m, new, old, ws0), e)
 
 def each.all(+zs: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +ws: List<&2, Nt.Wd>, h: Holds.each(zs, m, new, old, ws)) -> Holds.all(zs, m, new, old, ws):
   match h:
@@ -513,15 +513,15 @@ def solid.no(-G: Data, +t: Nt.Cell, +k: Nat, +solid: {Cell.is_solid(t) == True{}
 
 def rep.leaf(+ds: List<&2, A.Blk>, +v: Nt.Wd, y: Sp.Tree, h: A.Rep(ds, Sp.Tree.leaf{v}, y)) -> {y == Sp.Tree.leaf{v} : Sp.Tree}:
   match y h:
-    case Sp.Tree.leaf{+w} e:
+    case Sp.Tree.leaf{_} e:
       %e : {Sp.Tree.leaf{_} == Sp.Tree.leaf{v} : Sp.Tree}
       {==}
     case Sp.Tree.nil{} e0:
-      Empty.absurd({Sp.Tree.nil{} == Sp.Tree.leaf{v} : Sp.Tree}, e0)
-    case Sp.Tree.con{+y1, +ys} e0:
-      Empty.absurd({Sp.Tree.con{y1, ys} == Sp.Tree.leaf{v} : Sp.Tree}, e0)
-    case Sp.Tree.cell{+t, +d, +ys} e0:
-      Empty.absurd({Sp.Tree.cell{t, d, ys} == Sp.Tree.leaf{v} : Sp.Tree}, e0)
+      Empty.absurd({y == Sp.Tree.leaf{v} : Sp.Tree}, e0)
+    case Sp.Tree.con{_, _} e0:
+      Empty.absurd({y == Sp.Tree.leaf{v} : Sp.Tree}, e0)
+    case Sp.Tree.cell{_, _, _} e0:
+      Empty.absurd({y == Sp.Tree.leaf{v} : Sp.Tree}, e0)
 
 # LAW: the word of a leaf is this word
 def leaf(+v: Nt.Wd, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +w: Nt.Wd, h: Holds(Sp.Tree.leaf{v}, m, new, old, w)) -> Sp.Holds(Sp.Tree.leaf{v}, m, new, old, w):
@@ -544,27 +544,27 @@ def item.not(-G: Data, +x: Sp.Tree, e: {None{} == Some{x} : Maybe<&2, Sp.Tree>})
 
 def rep.item(+ds: List<&2, A.Blk>, xs: Sp.Tree, ys: Sp.Tree, i: Nat, +x: Sp.Tree, e: {Hp.Tree.at(xs, i) == Some{x} : Maybe<&2, Sp.Tree>}, r: A.Rep(ds, xs, ys)) -> Item(ds, ys, i, x):
   match xs ys i e r:
-    case Sp.Tree.con{+x1, +xs1} Sp.Tree.con{+y1, +ys1} 0n e0 Tuple{r1, _}:
+    case Sp.Tree.con{+x1, _} Sp.Tree.con{+y1, +ys1} 0n e0 Tuple{r1, _}:
       item.here(ds, y1, ys1, x1, x, e0, r1)
-    case Sp.Tree.con{+x1, +xs1} Sp.Tree.con{+y1, +ys1} 1n+(+p) e0 Tuple{_, r2}:
+    case Sp.Tree.con{_, +xs1} Sp.Tree.con{_, +ys1} 1n+(+p) e0 Tuple{_, r2}:
       rep.item(ds, xs1, ys1, p, x, e0, r2)
-    case Sp.Tree.con{+x1, +xs1} Sp.Tree.nil{} 0n _ r0:
-      Empty.absurd(Item(ds, Sp.Tree.nil{}, 0n, x), r0)
-    case Sp.Tree.con{+x1, +xs1} Sp.Tree.nil{} 1n+(+p) _ r0:
-      Empty.absurd(Item(ds, Sp.Tree.nil{}, 1n+p, x), r0)
-    case Sp.Tree.con{+x1, +xs1} Sp.Tree.leaf{+v1} 0n _ r0:
-      Empty.absurd(Item(ds, Sp.Tree.leaf{v1}, 0n, x), r0)
-    case Sp.Tree.con{+x1, +xs1} Sp.Tree.leaf{+v1} 1n+(+p) _ r0:
-      Empty.absurd(Item(ds, Sp.Tree.leaf{v1}, 1n+p, x), r0)
-    case Sp.Tree.con{+x1, +xs1} Sp.Tree.cell{+t1, +d2, +ys1} 0n _ r0:
-      Empty.absurd(Item(ds, Sp.Tree.cell{t1, d2, ys1}, 0n, x), r0)
-    case Sp.Tree.con{+x1, +xs1} Sp.Tree.cell{+t1, +d2, +ys1} 1n+(+p) _ r0:
-      Empty.absurd(Item(ds, Sp.Tree.cell{t1, d2, ys1}, 1n+p, x), r0)
+    case Sp.Tree.con{_, _} Sp.Tree.nil{} 0n _ r0:
+      Empty.absurd(Item(ds, ys, 0n, x), r0)
+    case Sp.Tree.con{_, _} Sp.Tree.nil{} 1n+(+p) _ r0:
+      Empty.absurd(Item(ds, ys, 1n+p, x), r0)
+    case Sp.Tree.con{_, _} Sp.Tree.leaf{_} 0n _ r0:
+      Empty.absurd(Item(ds, ys, 0n, x), r0)
+    case Sp.Tree.con{_, _} Sp.Tree.leaf{_} 1n+(+p) _ r0:
+      Empty.absurd(Item(ds, ys, 1n+p, x), r0)
+    case Sp.Tree.con{_, _} Sp.Tree.cell{_, _, _} 0n _ r0:
+      Empty.absurd(Item(ds, ys, 0n, x), r0)
+    case Sp.Tree.con{_, _} Sp.Tree.cell{_, _, _} 1n+(+p) _ r0:
+      Empty.absurd(Item(ds, ys, 1n+p, x), r0)
     case Sp.Tree.nil{} +y0 +i0 e0 _:
       item.not(Item(ds, y0, i0, x), x, e0)
-    case Sp.Tree.leaf{+v} +y0 +i0 e0 _:
+    case Sp.Tree.leaf{_} +y0 +i0 e0 _:
       item.not(Item(ds, y0, i0, x), x, e0)
-    case Sp.Tree.cell{+t, +d1, +xs1} +y0 +i0 e0 _:
+    case Sp.Tree.cell{_, _, _} +y0 +i0 e0 _:
       item.not(Item(ds, y0, i0, x), x, e0)
 
 # Cells
@@ -590,15 +590,15 @@ def open.of(+t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List
       Inl{(ds, (a, (s, (k, (uw1705, (holds.arr(m, new, old, Nt.Wd.arr{a, s, k, uw1705}, w, q), (dir, r0)))))))}
     case Sp.Tree.nil{} r0 _:
       Empty.absurd(Sp.Alt(Flat(Sp.Tree.cell{t, d, xs}, m, w), Cell(t, d, xs, m, new, old, w)), r0)
-    case Sp.Tree.con{+y1, +ys} r0 _:
+    case Sp.Tree.con{_, _} r0 _:
       Empty.absurd(Sp.Alt(Flat(Sp.Tree.cell{t, d, xs}, m, w), Cell(t, d, xs, m, new, old, w)), r0)
-    case Sp.Tree.leaf{Nt.Wd.ptr{+w0, +w1, +w2, +uw1706}} r0 _:
+    case Sp.Tree.leaf{Nt.Wd.ptr{_, _, _, _}} r0 _:
       Empty.absurd(Sp.Alt(Flat(Sp.Tree.cell{t, d, xs}, m, w), Cell(t, d, xs, m, new, old, w)), r0)
-    case Sp.Tree.leaf{Nt.Wd.ctor{+w0}} r0 _:
+    case Sp.Tree.leaf{Nt.Wd.ctor{_}} r0 _:
       Empty.absurd(Sp.Alt(Flat(Sp.Tree.cell{t, d, xs}, m, w), Cell(t, d, xs, m, new, old, w)), r0)
-    case Sp.Tree.leaf{Nt.Wd.odd{+w0}} r0 _:
+    case Sp.Tree.leaf{Nt.Wd.odd{_}} r0 _:
       Empty.absurd(Sp.Alt(Flat(Sp.Tree.cell{t, d, xs}, m, w), Cell(t, d, xs, m, new, old, w)), r0)
-    case Sp.Tree.leaf{Nt.Wd.lab{+w0}} r0 _:
+    case Sp.Tree.leaf{Nt.Wd.lab{_}} r0 _:
       Empty.absurd(Sp.Alt(Flat(Sp.Tree.cell{t, d, xs}, m, w), Cell(t, d, xs, m, new, old, w)), r0)
     case Sp.Tree.leaf{Nt.Wd.rfl{}} r0 _:
       Empty.absurd(Sp.Alt(Flat(Sp.Tree.cell{t, d, xs}, m, w), Cell(t, d, xs, m, new, old, w)), r0)
@@ -606,38 +606,38 @@ def open.of(+t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List
       Empty.absurd(Sp.Alt(Flat(Sp.Tree.cell{t, d, xs}, m, w), Cell(t, d, xs, m, new, old, w)), r0)
     case Sp.Tree.leaf{Nt.Wd.nil{}} r0 _:
       Empty.absurd(Sp.Alt(Flat(Sp.Tree.cell{t, d, xs}, m, w), Cell(t, d, xs, m, new, old, w)), r0)
-    case Sp.Tree.leaf{Nt.Wd.nat{+w0}} r0 _:
+    case Sp.Tree.leaf{Nt.Wd.nat{_}} r0 _:
       Empty.absurd(Sp.Alt(Flat(Sp.Tree.cell{t, d, xs}, m, w), Cell(t, d, xs, m, new, old, w)), r0)
-    case Sp.Tree.leaf{Nt.Wd.word{+w0, +w1}} r0 _:
+    case Sp.Tree.leaf{Nt.Wd.word{_, _}} r0 _:
       Empty.absurd(Sp.Alt(Flat(Sp.Tree.cell{t, d, xs}, m, w), Cell(t, d, xs, m, new, old, w)), r0)
-    case Sp.Tree.leaf{Nt.Wd.u32{+w0}} r0 _:
+    case Sp.Tree.leaf{Nt.Wd.u32{_}} r0 _:
       Empty.absurd(Sp.Alt(Flat(Sp.Tree.cell{t, d, xs}, m, w), Cell(t, d, xs, m, new, old, w)), r0)
-    case Sp.Tree.leaf{Nt.Wd.fun{+w0}} r0 _:
+    case Sp.Tree.leaf{Nt.Wd.fun{_}} r0 _:
       Empty.absurd(Sp.Alt(Flat(Sp.Tree.cell{t, d, xs}, m, w), Cell(t, d, xs, m, new, old, w)), r0)
-    case Sp.Tree.leaf{Nt.Wd.exp{+w0}} r0 _:
+    case Sp.Tree.leaf{Nt.Wd.exp{_}} r0 _:
       Empty.absurd(Sp.Alt(Flat(Sp.Tree.cell{t, d, xs}, m, w), Cell(t, d, xs, m, new, old, w)), r0)
     case Sp.Tree.leaf{Nt.Wd.none{}} r0 _:
       Empty.absurd(Sp.Alt(Flat(Sp.Tree.cell{t, d, xs}, m, w), Cell(t, d, xs, m, new, old, w)), r0)
-    case Sp.Tree.leaf{Nt.Wd.hdr{+w0, +w1}} r0 _:
+    case Sp.Tree.leaf{Nt.Wd.hdr{_, _}} r0 _:
       Empty.absurd(Sp.Alt(Flat(Sp.Tree.cell{t, d, xs}, m, w), Cell(t, d, xs, m, new, old, w)), r0)
-    case Sp.Tree.leaf{Nt.Wd.fwd{+w0}} r0 _:
+    case Sp.Tree.leaf{Nt.Wd.fwd{_}} r0 _:
       Empty.absurd(Sp.Alt(Flat(Sp.Tree.cell{t, d, xs}, m, w), Cell(t, d, xs, m, new, old, w)), r0)
-    case Sp.Tree.leaf{Nt.Wd.adr{+w0}} r0 _:
+    case Sp.Tree.leaf{Nt.Wd.adr{_}} r0 _:
       Empty.absurd(Sp.Alt(Flat(Sp.Tree.cell{t, d, xs}, m, w), Cell(t, d, xs, m, new, old, w)), r0)
-    case Sp.Tree.leaf{Nt.Wd.num{+w0}} r0 _:
+    case Sp.Tree.leaf{Nt.Wd.num{_}} r0 _:
       Empty.absurd(Sp.Alt(Flat(Sp.Tree.cell{t, d, xs}, m, w), Cell(t, d, xs, m, new, old, w)), r0)
-    case Sp.Tree.leaf{Nt.Wd.flat{+w0, +w1}} r0 _:
+    case Sp.Tree.leaf{Nt.Wd.flat{_, _}} r0 _:
       Empty.absurd(Sp.Alt(Flat(Sp.Tree.cell{t, d, xs}, m, w), Cell(t, d, xs, m, new, old, w)), r0)
-    case Sp.Tree.leaf{Nt.Wd.slot{+w0, +w1}} r0 _:
+    case Sp.Tree.leaf{Nt.Wd.slot{_, _}} r0 _:
       Empty.absurd(Sp.Alt(Flat(Sp.Tree.cell{t, d, xs}, m, w), Cell(t, d, xs, m, new, old, w)), r0)
-    case Sp.Tree.leaf{Nt.Wd.raw{+w0}} r0 _:
+    case Sp.Tree.leaf{Nt.Wd.raw{_}} r0 _:
       Empty.absurd(Sp.Alt(Flat(Sp.Tree.cell{t, d, xs}, m, w), Cell(t, d, xs, m, new, old, w)), r0)
 
 # LAW: the word of a cell is a flat array or a cell
 def open(+t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +w: Nt.Wd, h: Holds(Sp.Tree.cell{t, d, xs}, m, new, old, w)) -> Sp.Alt(Flat(Sp.Tree.cell{t, d, xs}, m, w), Cell(t, d, xs, m, new, old, w)):
   match h:
-    case Inl{p}:
-      Inr{Inl{p}}
+    case Inl{_}:
+      Inr{h}
     case Inr{Tuple{+ds, Tuple{dir, Tuple{+y, Tuple{r, p}}}}}:
       open.of(t, d, xs, m, new, old, w, ds, y, dir, r, p)
 
@@ -687,7 +687,7 @@ def fit.eight(b: Bool, -c: Bool, -w: Nt.Wd, h: {Nt.Op.fit(b && c, w) == Some{w} 
     case True{}:
       {==}
     case False{}:
-      K.none.some(Nt.Wd, {False{} == True{} : Bool}, w, h)
+      K.none.some(Nt.Wd, {b == True{} : Bool}, w, h)
 
 # a flat array is at an address of the memory of arrays
 def arr.fits(+m: List<&2, Nt.Wd>, +ds: List<&2, A.Blk>, +a: Nat, +s: Nat, +k: Nat, +z: Sp.Tree, dir: Dir.of(m, ds), h: A.Arr(ds, a, s, k, z)) -> {Nt.Nat.fits8(a) == True{} : Bool}:
@@ -702,51 +702,51 @@ def frame.of(+t: Nt.Cell, +ds: List<&2, A.Blk>, x: Sp.Tree, +m: List<&2, Nt.Wd>,
     case Sp.Tree.leaf{+u} +w e:
       Inr{(f, (%Equal.sym(Nt.Wd, u, w, e) : {Sp.Tree.leaf{_} == Sp.Tree.leaf{w} : Sp.Tree}; {==}))}
     case Sp.Tree.cell{+t1, +d, +xs} Nt.Wd.arr{+a, +s, +k, +uw1707} +r0:
-      Inl{Inr{(ds, (dir, (Sp.Tree.leaf{Nt.Wd.arr{a, s, k, uw1707}}, (r0, ({==}, arr.fits(m, ds, a, s, k, Sp.Tree.cell{t1, d, xs}, dir, r0))))))}}
+      Inl{Inr{(ds, (dir, (Sp.Tree.leaf{v}, (r0, ({==}, arr.fits(m, ds, a, s, k, x, dir, r0))))))}}
     case Sp.Tree.nil{} +w e0:
-      Empty.absurd(Part(t, Sp.Tree.nil{}, m, new, old, w), e0)
-    case Sp.Tree.con{+x1, +xs} +w e0:
-      Empty.absurd(Part(t, Sp.Tree.con{x1, xs}, m, new, old, w), e0)
-    case Sp.Tree.cell{+t1, +d, +xs} Nt.Wd.ptr{+w0, +w1, +w2, +uw1708} e0:
-      Empty.absurd(Part(t, Sp.Tree.cell{t1, d, xs}, m, new, old, Nt.Wd.ptr{w0, w1, w2, uw1708}), e0)
-    case Sp.Tree.cell{+t1, +d, +xs} Nt.Wd.ctor{+w0} e0:
-      Empty.absurd(Part(t, Sp.Tree.cell{t1, d, xs}, m, new, old, Nt.Wd.ctor{w0}), e0)
-    case Sp.Tree.cell{+t1, +d, +xs} Nt.Wd.odd{+w0} e0:
-      Empty.absurd(Part(t, Sp.Tree.cell{t1, d, xs}, m, new, old, Nt.Wd.odd{w0}), e0)
-    case Sp.Tree.cell{+t1, +d, +xs} Nt.Wd.lab{+w0} e0:
-      Empty.absurd(Part(t, Sp.Tree.cell{t1, d, xs}, m, new, old, Nt.Wd.lab{w0}), e0)
-    case Sp.Tree.cell{+t1, +d, +xs} Nt.Wd.rfl{} e0:
-      Empty.absurd(Part(t, Sp.Tree.cell{t1, d, xs}, m, new, old, Nt.Wd.rfl{}), e0)
-    case Sp.Tree.cell{+t1, +d, +xs} Nt.Wd.opq{} e0:
-      Empty.absurd(Part(t, Sp.Tree.cell{t1, d, xs}, m, new, old, Nt.Wd.opq{}), e0)
-    case Sp.Tree.cell{+t1, +d, +xs} Nt.Wd.nil{} e0:
-      Empty.absurd(Part(t, Sp.Tree.cell{t1, d, xs}, m, new, old, Nt.Wd.nil{}), e0)
-    case Sp.Tree.cell{+t1, +d, +xs} Nt.Wd.nat{+w0} e0:
-      Empty.absurd(Part(t, Sp.Tree.cell{t1, d, xs}, m, new, old, Nt.Wd.nat{w0}), e0)
-    case Sp.Tree.cell{+t1, +d, +xs} Nt.Wd.word{+w0, +w1} e0:
-      Empty.absurd(Part(t, Sp.Tree.cell{t1, d, xs}, m, new, old, Nt.Wd.word{w0, w1}), e0)
-    case Sp.Tree.cell{+t1, +d, +xs} Nt.Wd.u32{+w0} e0:
-      Empty.absurd(Part(t, Sp.Tree.cell{t1, d, xs}, m, new, old, Nt.Wd.u32{w0}), e0)
-    case Sp.Tree.cell{+t1, +d, +xs} Nt.Wd.fun{+w0} e0:
-      Empty.absurd(Part(t, Sp.Tree.cell{t1, d, xs}, m, new, old, Nt.Wd.fun{w0}), e0)
-    case Sp.Tree.cell{+t1, +d, +xs} Nt.Wd.exp{+w0} e0:
-      Empty.absurd(Part(t, Sp.Tree.cell{t1, d, xs}, m, new, old, Nt.Wd.exp{w0}), e0)
-    case Sp.Tree.cell{+t1, +d, +xs} Nt.Wd.none{} e0:
-      Empty.absurd(Part(t, Sp.Tree.cell{t1, d, xs}, m, new, old, Nt.Wd.none{}), e0)
-    case Sp.Tree.cell{+t1, +d, +xs} Nt.Wd.hdr{+w0, +w1} e0:
-      Empty.absurd(Part(t, Sp.Tree.cell{t1, d, xs}, m, new, old, Nt.Wd.hdr{w0, w1}), e0)
-    case Sp.Tree.cell{+t1, +d, +xs} Nt.Wd.fwd{+w0} e0:
-      Empty.absurd(Part(t, Sp.Tree.cell{t1, d, xs}, m, new, old, Nt.Wd.fwd{w0}), e0)
-    case Sp.Tree.cell{+t1, +d, +xs} Nt.Wd.adr{+w0} e0:
-      Empty.absurd(Part(t, Sp.Tree.cell{t1, d, xs}, m, new, old, Nt.Wd.adr{w0}), e0)
-    case Sp.Tree.cell{+t1, +d, +xs} Nt.Wd.num{+w0} e0:
-      Empty.absurd(Part(t, Sp.Tree.cell{t1, d, xs}, m, new, old, Nt.Wd.num{w0}), e0)
-    case Sp.Tree.cell{+t1, +d, +xs} Nt.Wd.flat{+w0, +w1} e0:
-      Empty.absurd(Part(t, Sp.Tree.cell{t1, d, xs}, m, new, old, Nt.Wd.flat{w0, w1}), e0)
-    case Sp.Tree.cell{+t1, +d, +xs} Nt.Wd.slot{+w0, +w1} e0:
-      Empty.absurd(Part(t, Sp.Tree.cell{t1, d, xs}, m, new, old, Nt.Wd.slot{w0, w1}), e0)
-    case Sp.Tree.cell{+t1, +d, +xs} Nt.Wd.raw{+w0} e0:
-      Empty.absurd(Part(t, Sp.Tree.cell{t1, d, xs}, m, new, old, Nt.Wd.raw{w0}), e0)
+      Empty.absurd(Part(t, x, m, new, old, w), e0)
+    case Sp.Tree.con{_, _} +w e0:
+      Empty.absurd(Part(t, x, m, new, old, w), e0)
+    case Sp.Tree.cell{_, _, _} Nt.Wd.ptr{_, _, _, _} e0:
+      Empty.absurd(Part(t, x, m, new, old, v), e0)
+    case Sp.Tree.cell{_, _, _} Nt.Wd.ctor{_} e0:
+      Empty.absurd(Part(t, x, m, new, old, v), e0)
+    case Sp.Tree.cell{_, _, _} Nt.Wd.odd{_} e0:
+      Empty.absurd(Part(t, x, m, new, old, v), e0)
+    case Sp.Tree.cell{_, _, _} Nt.Wd.lab{_} e0:
+      Empty.absurd(Part(t, x, m, new, old, v), e0)
+    case Sp.Tree.cell{_, _, _} Nt.Wd.rfl{} e0:
+      Empty.absurd(Part(t, x, m, new, old, v), e0)
+    case Sp.Tree.cell{_, _, _} Nt.Wd.opq{} e0:
+      Empty.absurd(Part(t, x, m, new, old, v), e0)
+    case Sp.Tree.cell{_, _, _} Nt.Wd.nil{} e0:
+      Empty.absurd(Part(t, x, m, new, old, v), e0)
+    case Sp.Tree.cell{_, _, _} Nt.Wd.nat{_} e0:
+      Empty.absurd(Part(t, x, m, new, old, v), e0)
+    case Sp.Tree.cell{_, _, _} Nt.Wd.word{_, _} e0:
+      Empty.absurd(Part(t, x, m, new, old, v), e0)
+    case Sp.Tree.cell{_, _, _} Nt.Wd.u32{_} e0:
+      Empty.absurd(Part(t, x, m, new, old, v), e0)
+    case Sp.Tree.cell{_, _, _} Nt.Wd.fun{_} e0:
+      Empty.absurd(Part(t, x, m, new, old, v), e0)
+    case Sp.Tree.cell{_, _, _} Nt.Wd.exp{_} e0:
+      Empty.absurd(Part(t, x, m, new, old, v), e0)
+    case Sp.Tree.cell{_, _, _} Nt.Wd.none{} e0:
+      Empty.absurd(Part(t, x, m, new, old, v), e0)
+    case Sp.Tree.cell{_, _, _} Nt.Wd.hdr{_, _} e0:
+      Empty.absurd(Part(t, x, m, new, old, v), e0)
+    case Sp.Tree.cell{_, _, _} Nt.Wd.fwd{_} e0:
+      Empty.absurd(Part(t, x, m, new, old, v), e0)
+    case Sp.Tree.cell{_, _, _} Nt.Wd.adr{_} e0:
+      Empty.absurd(Part(t, x, m, new, old, v), e0)
+    case Sp.Tree.cell{_, _, _} Nt.Wd.num{_} e0:
+      Empty.absurd(Part(t, x, m, new, old, v), e0)
+    case Sp.Tree.cell{_, _, _} Nt.Wd.flat{_, _} e0:
+      Empty.absurd(Part(t, x, m, new, old, v), e0)
+    case Sp.Tree.cell{_, _, _} Nt.Wd.slot{_, _} e0:
+      Empty.absurd(Part(t, x, m, new, old, v), e0)
+    case Sp.Tree.cell{_, _, _} Nt.Wd.raw{_} e0:
+      Empty.absurd(Part(t, x, m, new, old, v), e0)
 
 def word.of(+t: Nt.Cell, +ds: List<&2, A.Blk>, +x: Sp.Tree, +y: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +v: Nt.Wd, dir: Dir.of(m, ds), r: A.Rep(ds, x, y), h: Sp.Alt(Sp.Holds(y, m, new, old, v), Sp.And({t == Nt.Cell.frame{} : Nt.Cell}, {y == Sp.Tree.leaf{v} : Sp.Tree}))) -> Part(t, x, m, new, old, v):
   match h:
@@ -761,10 +761,10 @@ def loaded.of(+l: Maybe<&2, Nt.Wd>, +t: Nt.Cell, +ds: List<&2, A.Blk>, +x: Sp.Tr
 
 def word.raw(+t: Nt.Cell, +x: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +v: Nt.Wd, h: Sp.Alt(Sp.Holds(x, m, new, old, v), Sp.And({t == Nt.Cell.frame{} : Nt.Cell}, {x == Sp.Tree.leaf{v} : Sp.Tree}))) -> Part(t, x, m, new, old, v):
   match h:
-    case Inl{p}:
-      Inl{Inl{p}}
-    case Inr{e}:
-      Inr{e}
+    case Inl{_}:
+      Inl{h}
+    case Inr{_}:
+      h
 
 def loaded.raw(+l: Maybe<&2, Nt.Wd>, +t: Nt.Cell, +x: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, h: Raw(l, t, x, m, new, old)) -> Loaded(l, t, x, m, new, old):
   (+v, (e, p)) = h
@@ -800,10 +800,10 @@ def words.hold(xs: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: 
   match xs a h:
     case Sp.Tree.nil{} _ _:
       Unit{}
-    case Sp.Tree.con{+x, +rest} +a0 Tuple{p, q}:
+    case Sp.Tree.con{_, +rest} +a0 Tuple{p, q}:
       (p, words.hold(rest, m, new, old, 1n+a0, q))
-    case Sp.Tree.leaf{+v} +a0 e:
-      Empty.absurd(Holds.all(Sp.Tree.leaf{v}, m, new, old, Nil{}), e)
+    case Sp.Tree.leaf{_} +a0 e:
+      Empty.absurd(Holds.all(xs, m, new, old, Nil{}), e)
     case Sp.Tree.cell{+t, +d, +xs} +a0 e:
       Empty.absurd(Holds.all(Sp.Tree.cell{t, d, xs}, m, new, old, Nil{}), e)
 
@@ -811,10 +811,10 @@ def holds.words(xs: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old:
   match xs a h:
     case Sp.Tree.nil{} _ _:
       Unit{}
-    case Sp.Tree.con{+x, +rest} +a0 Tuple{p, q}:
+    case Sp.Tree.con{_, +rest} +a0 Tuple{p, q}:
       (p, holds.words(rest, m, new, old, 1n+a0, q))
-    case Sp.Tree.leaf{+v} +a0 e:
-      Empty.absurd(Holds.list(Sp.Tree.leaf{v}, m, new, old, a0), e)
+    case Sp.Tree.leaf{_} +a0 e:
+      Empty.absurd(Holds.list(xs, m, new, old, a0), e)
     case Sp.Tree.cell{+t, +d, +xs} +a0 e:
       Empty.absurd(Holds.list(Sp.Tree.cell{t, d, xs}, m, new, old, a0), e)
 
@@ -842,10 +842,10 @@ def list.in(+xs: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: Li
 # LAW: gc_heap.bend, load.at
 def load.at(xs: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +a: Nat, h: Holds.list(xs, m, new, old, a), i: Nat, +x: Sp.Tree, at: {Hp.Tree.at(xs, i) == Some{x} : Maybe<&2, Sp.Tree>}) -> Holds(x, m, new, old, Nt.Mem.get(m, Nat.add(i, a))):
   match xs h i at:
-    case Sp.Tree.con{+x1, +rest} Tuple{p, _} 0n e:
+    case Sp.Tree.con{+x1, _} Tuple{p, _} 0n e:
       %K.some.inj(Sp.Tree, x1, x, e) : Holds(_, m, new, old, Nt.Mem.get(m, a))
       p
-    case Sp.Tree.con{+x1, +rest} Tuple{_, q} 1n+(+p) e:
+    case Sp.Tree.con{_, +rest} Tuple{_, q} 1n+(+p) e:
       %K.add.succ(p, a) : Holds(x, m, new, old, Nt.Mem.get(m, _))
       load.at(rest, m, new, old, 1n+a, q, p, x, e)
     case Sp.Tree.nil{} _ +i0 e:
@@ -951,7 +951,7 @@ def asks.less(q: Sp.Lim, +xs: Sp.Tree, +ys: Sp.Tree, +a: Nat, less: Less(xs, ys)
   match q less h:
     case Sp.Lim.none{} _ _:
       Unit{}
-    case Sp.Lim.most{+l, +k} Tuple{_, le} Tuple{l1, l2}:
+    case Sp.Lim.most{+l, _} Tuple{_, le} Tuple{l1, l2}:
       (K.le.trans(Sp.Tree.words(ys), Sp.Tree.words(xs), l, le, l1), l2)
 
 # m has flat arrays, in at most max pages
@@ -978,7 +978,7 @@ def kept.rep(+max: Nat, +most: Sp.Le(max, U32.to_nat(Sp.Pages.most())), +f: Nt.W
 def turned.rep(+y: Rt.Layout, q: Sp.Lim, +max: Nat, +most: Sp.Le(max, U32.to_nat(Sp.Pages.most())), +f0: Nt.Wd, +xs: Sp.Tree, +ys: Sp.Tree, +n: Nat, +a: Nat, +ds: List<&2, A.Blk>, +pure: Ak.Pure(xs), +flat0: A.Flat.is(f0, ds, max), r: A.Rep(ds, xs, ys), e: Hp.Turned, h: Ke.Turned.is(y, q, max, ds, ys, n, a, e)) ->
   Turned.is(y, q, max, xs, n, a, e):
   match e h:
-    case Hp.Turned.goes{+ws, +m, +r1, +g, +new, +old} Tuple{+zs, Tuple{live, Tuple{p, Tuple{len, Tuple{Tuple{+es, Tuple{+flat, sims}}, room}}}}}:
+    case Hp.Turned.goes{+ws, +m, _, _, +new, +old} Tuple{+zs, Tuple{live, Tuple{p, Tuple{len, Tuple{Tuple{+es, Tuple{+flat, sims}}, room}}}}}:
       (live, (rep.all(xs, zs, es, m, new, old, ws, dir.in(m, es, max, most, flat), kept.rep(max, most, f0, ds, es, xs, ys, zs, pure, flat0, r, sims), p), (len, ((es, flat), room))))
     case Hp.Turned.full{_} h0:
       h0
@@ -996,7 +996,7 @@ def Input.is(+y: Rt.Layout, +q: Sp.Lim, +max: Nat, +x: Sp.Tree, +bs: List<&2, Wo
 def input.rep(+y: Rt.Layout, +q: Sp.Lim, +max: Nat, +most: Sp.Le(max, U32.to_nat(Sp.Pages.most())), +f0: Nt.Wd, +x: Sp.Tree, +x2: Sp.Tree, +bs: List<&2, Word(8n)>, +a: Nat, +ds: List<&2, A.Blk>, +pure: Ak.Pure(x), +flat0: A.Flat.is(f0, ds, max), r: A.Rep(ds, x, x2), e: Hp.Turned, h: Ke.Input.is(y, q, max, ds, x2, bs, a, e)) ->
   Input.is(y, q, max, x, bs, a, e):
   match e h:
-    case Hp.Turned.goes{+ws, +m, +r1, +g, +new, +old} Tuple{+z, Tuple{live, Tuple{p, Tuple{one, Tuple{b, Tuple{room, Tuple{l, Tuple{Tuple{+es, Tuple{+flat, sims}}, low}}}}}}}}:
+    case Hp.Turned.goes{_, +m, _, _, _, _} Tuple{+z, Tuple{live, Tuple{p, Tuple{one, Tuple{b, Tuple{room, Tuple{l, Tuple{Tuple{+es, Tuple{+flat, sims}}, low}}}}}}}}:
       (live, (Inr{(es, (dir.in(m, es, max, most, flat), (z, (kept.rep(max, most, f0, ds, es, x, x2, z, pure, flat0, r, sims), p))))}, (one, (b, (room, (l, ((es, flat), low)))))))
     case Hp.Turned.full{_} h0:
       h0
@@ -1125,10 +1125,10 @@ def arr.cell(+ds: List<&2, A.Blk>, +a: Nat, +s: Nat, +k: Nat, +z: Sp.Tree, h: A.
 def arr.in(z: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +ds: List<&2, A.Blk>, +a: Nat, +s: Nat, +k: Nat, +u: Bool, +dir: Dir.of(m, ds), +h: A.Arr(ds, a, s, k, z)) -> Holds(z, m, new, old, Nt.Wd.arr{a, s, k, u}):
   match z:
     case Sp.Tree.cell{+t, +d, +xs}:
-      Inr{(ds, (dir, (Sp.Tree.leaf{Nt.Wd.arr{a, s, k, u}}, (h, ({==}, arr.fits(m, ds, a, s, k, Sp.Tree.cell{t, d, xs}, dir, h))))))}
+      Inr{(ds, (dir, (Sp.Tree.leaf{Nt.Wd.arr{a, s, k, u}}, (h, ({==}, arr.fits(m, ds, a, s, k, z, dir, h))))))}
     case Sp.Tree.leaf{+w}:
-      K.ff(Holds(Sp.Tree.leaf{w}, m, new, old, Nt.Wd.arr{a, s, k, u}), arr.cell(ds, a, s, k, Sp.Tree.leaf{w}, h))
+      K.ff(Holds(z, m, new, old, Nt.Wd.arr{a, s, k, u}), arr.cell(ds, a, s, k, z, h))
     case Sp.Tree.nil{}:
-      K.ff(Holds(Sp.Tree.nil{}, m, new, old, Nt.Wd.arr{a, s, k, u}), arr.cell(ds, a, s, k, Sp.Tree.nil{}, h))
+      K.ff(Holds(z, m, new, old, Nt.Wd.arr{a, s, k, u}), arr.cell(ds, a, s, k, z, h))
     case Sp.Tree.con{+x, +y}:
-      K.ff(Holds(Sp.Tree.con{x, y}, m, new, old, Nt.Wd.arr{a, s, k, u}), arr.cell(ds, a, s, k, Sp.Tree.con{x, y}, h))
+      K.ff(Holds(z, m, new, old, Nt.Wd.arr{a, s, k, u}), arr.cell(ds, a, s, k, z, h))

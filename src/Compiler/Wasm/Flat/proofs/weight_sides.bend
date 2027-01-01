@@ -58,10 +58,10 @@ def zip.cut(ds: Bools(), +d: Bool, +es: Bools(), xs: List<&2, Fl.Atom>, e: {List
     case Nil{} Nil{}:
       {==}
     case Nil{} Con{+x, Nil{}}:
-      %Equal.sym(List<&2, Fl.Atom>, Fa.Args.zip(es, Nil{}), Nil{}, zip.nil(es)) : {Fa.Args.zip([d], [x]) == Con{Fl.Atom.imm{Fl.Val.lab{Cd.Name.quan(d)}}, Con{x, _}} : List<&2, Fl.Atom>}
+      %Equal.sym(List<&2, Fl.Atom>, Fa.Args.zip(es, ds), ds, zip.nil(es)) : {Fa.Args.zip([d], [x]) == Con{Fl.Atom.imm{Fl.Val.lab{Cd.Name.quan(d)}}, Con{x, _}} : List<&2, Fl.Atom>}
       {==}
-    case Nil{} Con{+x, Con{+y, +r}}:
-      Kt.ff({Fa.Args.zip([d], Con{x, Con{y, r}}) == Fa.Args.zip(Con{d, es}, Con{x, Con{y, r}}) : List<&2, Fl.Atom>}, (%Equal.sym(Nat, 2n+List.length(&2, Fl.Atom, r), 1n, e) : {Nat.is_le(_, 1n) == True{} : Bool}; {==} : {False{} == True{} : Bool}))
+    case Nil{} Con{_, Con{_, +r}}:
+      Kt.ff({Fa.Args.zip([d], xs) == Fa.Args.zip(Con{d, es}, xs) : List<&2, Fl.Atom>}, (%Equal.sym(Nat, 2n+List.length(&2, Fl.Atom, r), 1n, e) : {Nat.is_le(_, 1n) == True{} : Bool}; {==} : {False{} == True{} : Bool}))
     case Con{_, _} Nil{}:
       {==}
     case Con{+c, +ds2} Con{+x, +r}:
@@ -121,128 +121,128 @@ def call.quick(+ds: Bools(), +k: List<&2, Word(8n)>, h: {Nat.is_le(7n+Lo.Body.qu
 def step0(+k: List<&2, Word(8n)>, +d: Bool) -> Step(Nil{}, k, d):
   match d:
     case True{}:
-      step.quick(Nil{}, k, True{}, {==})
+      step.quick(Nil{}, k, d, {==})
     case False{}:
-      step.quick(Nil{}, k, False{}, {==})
+      step.quick(Nil{}, k, d, {==})
 
 def step1(+k: List<&2, Word(8n)>, +q0: Bool, +d: Bool) -> Step([q0], k, d):
   match d:
     case True{}:
-      step.quick([q0], k, True{}, {==})
+      step.quick([q0], k, d, {==})
     case False{}:
-      step.quick([q0], k, False{}, {==})
+      step.quick([q0], k, d, {==})
 
 def step2(+k: List<&2, Word(8n)>, +q0: Bool, +q1: Bool, +d: Bool) -> Step([q0, q1], k, d):
   match d:
     case True{}:
-      step.quick([q0, q1], k, True{}, {==})
+      step.quick([q0, q1], k, d, {==})
     case False{}:
-      step.quick([q0, q1], k, False{}, {==})
+      step.quick([q0, q1], k, d, {==})
 
 def step3(+k: List<&2, Word(8n)>, +q0: Bool, +q1: Bool, +q2: Bool, +d: Bool) -> Step([q0, q1, q2], k, d):
   match d:
     case True{}:
-      step.quick([q0, q1, q2], k, True{}, {==})
+      step.quick([q0, q1, q2], k, d, {==})
     case False{}:
-      step.quick([q0, q1, q2], k, False{}, {==})
+      step.quick([q0, q1, q2], k, d, {==})
 
 def step4(+k: List<&2, Word(8n)>, +q0: Bool, +q1: Bool, +q2: Bool, +q3: Bool, +d: Bool) -> Step([q0, q1, q2, q3], k, d):
   match d:
     case True{}:
-      step.quick([q0, q1, q2, q3], k, True{}, {==})
+      step.quick([q0, q1, q2, q3], k, d, {==})
     case False{}:
-      step.quick([q0, q1, q2, q3], k, False{}, {==})
+      step.quick([q0, q1, q2, q3], k, d, {==})
 
 def step5(+k: List<&2, Word(8n)>, +q0: Bool, +q1: Bool, +q2: Bool, +q3: Bool, +q4: Bool, +d: Bool) -> Step([q0, q1, q2, q3, q4], k, d):
   match d:
     case True{}:
-      step.quick([q0, q1, q2, q3, q4], k, True{}, {==})
+      step.quick([q0, q1, q2, q3, q4], k, d, {==})
     case False{}:
-      step.quick([q0, q1, q2, q3, q4], k, False{}, {==})
+      step.quick([q0, q1, q2, q3, q4], k, d, {==})
 
 def step6(+k: List<&2, Word(8n)>, +q0: Bool, +q1: Bool, +q2: Bool, +q3: Bool, +q4: Bool, +q5: Bool, +d: Bool) -> Step([q0, q1, q2, q3, q4, q5], k, d):
   match d:
     case True{}:
-      step.quick([q0, q1, q2, q3, q4, q5], k, True{}, {==})
+      step.quick([q0, q1, q2, q3, q4, q5], k, d, {==})
     case False{}:
-      step.quick([q0, q1, q2, q3, q4, q5], k, False{}, {==})
+      step.quick([q0, q1, q2, q3, q4, q5], k, d, {==})
 
 def step7(+k: List<&2, Word(8n)>, +q0: Bool, +q1: Bool, +q2: Bool, +q3: Bool, +q4: Bool, +q5: Bool, +q6: Bool, +d: Bool) -> Step([q0, q1, q2, q3, q4, q5, q6], k, d):
   match d:
     case True{}:
-      step.quick([q0, q1, q2, q3, q4, q5, q6], k, True{}, {==})
+      step.quick([q0, q1, q2, q3, q4, q5, q6], k, d, {==})
     case False{}:
-      step.quick([q0, q1, q2, q3, q4, q5, q6], k, False{}, {==})
+      step.quick([q0, q1, q2, q3, q4, q5, q6], k, d, {==})
 
 def step8(+k: List<&2, Word(8n)>, +q0: Bool, +q1: Bool, +q2: Bool, +q3: Bool, +q4: Bool, +q5: Bool, +q6: Bool, +q7: Bool, +d: Bool) -> Step([q0, q1, q2, q3, q4, q5, q6, q7], k, d):
   match d:
     case True{}:
-      step.quick([q0, q1, q2, q3, q4, q5, q6, q7], k, True{}, {==})
+      step.quick([q0, q1, q2, q3, q4, q5, q6, q7], k, d, {==})
     case False{}:
-      step.quick([q0, q1, q2, q3, q4, q5, q6, q7], k, False{}, {==})
+      step.quick([q0, q1, q2, q3, q4, q5, q6, q7], k, d, {==})
 
 def step9(+k: List<&2, Word(8n)>, +q0: Bool, +q1: Bool, +q2: Bool, +q3: Bool, +q4: Bool, +q5: Bool, +q6: Bool, +q7: Bool, +q8: Bool, +d: Bool) -> Step([q0, q1, q2, q3, q4, q5, q6, q7, q8], k, d):
   match d:
     case True{}:
-      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8], k, True{}, {==})
+      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8], k, d, {==})
     case False{}:
-      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8], k, False{}, {==})
+      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8], k, d, {==})
 
 def step10(+k: List<&2, Word(8n)>, +q0: Bool, +q1: Bool, +q2: Bool, +q3: Bool, +q4: Bool, +q5: Bool, +q6: Bool, +q7: Bool, +q8: Bool, +q9: Bool, +d: Bool) -> Step([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9], k, d):
   match d:
     case True{}:
-      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9], k, True{}, {==})
+      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9], k, d, {==})
     case False{}:
-      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9], k, False{}, {==})
+      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9], k, d, {==})
 
 def step11(+k: List<&2, Word(8n)>, +q0: Bool, +q1: Bool, +q2: Bool, +q3: Bool, +q4: Bool, +q5: Bool, +q6: Bool, +q7: Bool, +q8: Bool, +q9: Bool, +q10: Bool, +d: Bool) -> Step([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10], k, d):
   match d:
     case True{}:
-      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10], k, True{}, {==})
+      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10], k, d, {==})
     case False{}:
-      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10], k, False{}, {==})
+      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10], k, d, {==})
 
 def step12(+k: List<&2, Word(8n)>, +q0: Bool, +q1: Bool, +q2: Bool, +q3: Bool, +q4: Bool, +q5: Bool, +q6: Bool, +q7: Bool, +q8: Bool, +q9: Bool, +q10: Bool, +q11: Bool, +d: Bool) -> Step([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11], k, d):
   match d:
     case True{}:
-      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11], k, True{}, {==})
+      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11], k, d, {==})
     case False{}:
-      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11], k, False{}, {==})
+      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11], k, d, {==})
 
 def step13(+k: List<&2, Word(8n)>, +q0: Bool, +q1: Bool, +q2: Bool, +q3: Bool, +q4: Bool, +q5: Bool, +q6: Bool, +q7: Bool, +q8: Bool, +q9: Bool, +q10: Bool, +q11: Bool, +q12: Bool, +d: Bool) -> Step([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12], k, d):
   match d:
     case True{}:
-      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12], k, True{}, {==})
+      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12], k, d, {==})
     case False{}:
-      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12], k, False{}, {==})
+      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12], k, d, {==})
 
 def step14(+k: List<&2, Word(8n)>, +q0: Bool, +q1: Bool, +q2: Bool, +q3: Bool, +q4: Bool, +q5: Bool, +q6: Bool, +q7: Bool, +q8: Bool, +q9: Bool, +q10: Bool, +q11: Bool, +q12: Bool, +q13: Bool, +d: Bool) -> Step([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13], k, d):
   match d:
     case True{}:
-      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13], k, True{}, {==})
+      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13], k, d, {==})
     case False{}:
-      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13], k, False{}, {==})
+      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13], k, d, {==})
 
 def step15(+k: List<&2, Word(8n)>, +q0: Bool, +q1: Bool, +q2: Bool, +q3: Bool, +q4: Bool, +q5: Bool, +q6: Bool, +q7: Bool, +q8: Bool, +q9: Bool, +q10: Bool, +q11: Bool, +q12: Bool, +q13: Bool, +q14: Bool, +d: Bool) -> Step([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14], k, d):
   match d:
     case True{}:
-      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14], k, True{}, {==})
+      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14], k, d, {==})
     case False{}:
-      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14], k, False{}, {==})
+      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14], k, d, {==})
 
 def step16(+k: List<&2, Word(8n)>, +q0: Bool, +q1: Bool, +q2: Bool, +q3: Bool, +q4: Bool, +q5: Bool, +q6: Bool, +q7: Bool, +q8: Bool, +q9: Bool, +q10: Bool, +q11: Bool, +q12: Bool, +q13: Bool, +q14: Bool, +q15: Bool, +d: Bool) -> Step([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15], k, d):
   match d:
     case True{}:
-      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15], k, True{}, {==})
+      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15], k, d, {==})
     case False{}:
-      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15], k, False{}, {==})
+      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15], k, d, {==})
 
 def step17(+k: List<&2, Word(8n)>, +q0: Bool, +q1: Bool, +q2: Bool, +q3: Bool, +q4: Bool, +q5: Bool, +q6: Bool, +q7: Bool, +q8: Bool, +q9: Bool, +q10: Bool, +q11: Bool, +q12: Bool, +q13: Bool, +q14: Bool, +q15: Bool, +q16: Bool, +d: Bool) -> Step([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15, q16], k, d):
   match d:
     case True{}:
-      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15, q16], k, True{}, {==})
+      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15, q16], k, d, {==})
     case False{}:
-      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15, q16], k, False{}, {==})
+      step.quick([q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15, q16], k, d, {==})
 
 def step(ds: Bools(), +k: List<&2, Word(8n)>, +d: Bool, few: {Nat.is_le(2n+List.length(&2, Bool, ds), 19n) == True{} : Bool}) -> Step(ds, k, d):
   match ds:
@@ -316,8 +316,8 @@ def step(ds: Bools(), +k: List<&2, Word(8n)>, +d: Bool, few: {Nat.is_le(2n+List.
                                                                       match r16:
                                                                         case Nil{}:
                                                                           step17(k, q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15, q16, d)
-                                                                        case Con{+q17, +r17}:
-                                                                          Kt.ff(Step(Con{q0, Con{q1, Con{q2, Con{q3, Con{q4, Con{q5, Con{q6, Con{q7, Con{q8, Con{q9, Con{q10, Con{q11, Con{q12, Con{q13, Con{q14, Con{q15, Con{q16, Con{q17, r17}}}}}}}}}}}}}}}}}}, k, d), few)
+                                                                        case Con{_, _}:
+                                                                          Kt.ff(Step(ds, k, d), few)
 
 def last0(+k: List<&2, Word(8n)>, +d: Bool) -> Last(0n, k, d):
   match d:
@@ -664,8 +664,8 @@ def call(ds: Bools(), +q0: Bool, +k: List<&2, Word(8n)>, few: {Nat.is_le(List.le
                                                                           match r17:
                                                                             case Nil{}:
                                                                               call19(k, q0, q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15, q16, q17, q18)
-                                                                            case Con{+q19, +r18}:
-                                                                              Kt.ff(Call(Con{q0, Con{q1, Con{q2, Con{q3, Con{q4, Con{q5, Con{q6, Con{q7, Con{q8, Con{q9, Con{q10, Con{q11, Con{q12, Con{q13, Con{q14, Con{q15, Con{q16, Con{q17, Con{q18, Con{q19, r18}}}}}}}}}}}}}}}}}}}}, k), few)
+                                                                            case Con{_, _}:
+                                                                              Kt.ff(Call(Con{q0, ds}, k), few)
 
 # The sides
 # ---------
@@ -693,7 +693,7 @@ def val(rest: Bools(), +ds: Bools(), +d: Bool, +i: Nat, +all: Bools(), +k: List<
       last(i, k, d, few)
     case Con{+e, +es}:
       %ea : Light(Fl.Block{Nt.Fn.value(k, i), Fl.Way.fun{d}, 1n+i, Fa.Args.code(k, _, Fa.Vals.atoms(i), 1n+i)}, Most.step(i))
-      %code.cut(k, ds, d, Con{e, es}, Fa.Vals.atoms(i), 1n+i, (%Equal.sym(Nat, List.length(&2, Bool, ds), i, ei) : {List.length(&2, Fl.Atom, Fa.Vals.atoms(i)) == 1n+_ : Nat}; levels.len(i, 1n) : {List.length(&2, Fl.Atom, Fa.Vals.atoms(i)) == 1n+List.length(&2, Bool, ds) : Nat})) :
+      %code.cut(k, ds, d, rest, Fa.Vals.atoms(i), 1n+i, (%Equal.sym(Nat, List.length(&2, Bool, ds), i, ei) : {List.length(&2, Fl.Atom, Fa.Vals.atoms(i)) == 1n+_ : Nat}; levels.len(i, 1n) : {List.length(&2, Fl.Atom, Fa.Vals.atoms(i)) == 1n+List.length(&2, Bool, ds) : Nat})) :
         Light(Fl.Block{Nt.Fn.value(k, i), Fl.Way.fun{d}, 1n+i, _}, Most.step(i))
       %ei : Light(Fl.Block{Nt.Fn.value(k, _), Fl.Way.fun{d}, 1n+_, Fa.Args.code(k, List.append(&2, Bool, ds, [d]), Fa.Vals.atoms(_), 1n+_)}, Most.step(_))
       step(ds, k, d, (%Equal.sym(Nat, List.length(&2, Bool, ds), i, ei) : {Nat.is_le(2n+_, 19n) == True{} : Bool}; Kt.le.trans(2n+i, 2n+Nat.add(List.length(&2, Bool, es), i), 19n, (%Kt.add.comm(i, List.length(&2, Bool, es)) : {Nat.is_le(2n+i, 2n+_) == True{} : Bool}; Kt.le.add(i, List.length(&2, Bool, es)) : {Nat.is_le(2n+i, 2n+Nat.add(List.length(&2, Bool, es), i)) == True{} : Bool}), few) :
@@ -708,7 +708,7 @@ def vals(rest: Bools(), +ds: Bools(), +i: Nat, +all: Bools(), +k: List<&2, Word(
       le.both(Lo.Fun.load(Sl.Block.fun(Fl.Block{Nt.Fn.value(k, i), Fl.Way.fun{d}, 1n+i, Fa.Val.code(Fa.Bools.is_nil(es), k, i, all)})), One.most(List.length(&2, Bool, es), i), Lo.Sum(Fa.Vals.blocks(es, k, 1n+i, all)), Vals.most(List.length(&2, Bool, es), 1n+i),
         val(es, ds, d, i, all, k, ei, ea, few),
         vals(es, List.append(&2, Bool, ds, [d]), 1n+i, all, k, Equal.trans(Nat, List.length(&2, Bool, List.append(&2, Bool, ds, [d])), 1n+List.length(&2, Bool, ds), 1n+i, length.more(ds, d), Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, Bool, ds), i, ei)),
-          Equal.trans(Bools(), List.append(&2, Bool, List.append(&2, Bool, ds, [d]), es), List.append(&2, Bool, ds, Con{d, es}), all, append.more(ds, d, es), ea),
+          Equal.trans(Bools(), List.append(&2, Bool, List.append(&2, Bool, ds, [d]), es), List.append(&2, Bool, ds, rest), all, append.more(ds, d, es), ea),
           (%Equal.sym(Nat, Nat.add(List.length(&2, Bool, es), 1n+i), 1n+Nat.add(List.length(&2, Bool, es), i), Kt.add.succ(List.length(&2, Bool, es), i)) : {Nat.is_le(_, 19n) == True{} : Bool}; few)))
 
 # both sides with 1 + l arguments stay below the bound of the law

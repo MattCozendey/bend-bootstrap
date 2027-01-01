@@ -44,7 +44,7 @@ def Less.if(b: Bool, y: La.Name(), rest: La.Names(), more: Unit -> La.Names()) -
 def Less(ys: La.Names(), +k: La.Name()) -> La.Names():
   match ys:
     case Nil{}:
-      Nil{}
+      ys
     case Con{+y, +rest}:
       Less.if(Cmp.is_eq(Lk.Name.cmp(k, y)), y, rest, u => Less(rest, k))
 
@@ -78,8 +78,8 @@ def less.here.if(b: Bool, +y: La.Name(), +rest: La.Names(), +more: La.Names(), +
   ih: {La.Mem(rest, j) == True{} : Bool} -> {La.Mem(more, j) == True{} : Bool}) -> {La.Mem(Less.if(b, y, rest, u => more), j) == True{} : Bool}:
   match b:
     case True{}:
-      (%ne : {Bool.or(_, La.Mem(rest, j)) == True{} : Bool};
-        (%Equal.sym(Cmp, Lk.Name.cmp(j, k), Lk.Name.cmp(j, y), La.name.same(k, y, j, E.is.eq(Lk.Name.cmp(k, y), eb))) : {Bool.or(Cmp.is_eq(_), La.Mem(rest, j)) == True{} : Bool}; h))
+      (%ne : {Bool.or(_, La.Mem(rest, j)) == b : Bool};
+        (%Equal.sym(Cmp, Lk.Name.cmp(j, k), Lk.Name.cmp(j, y), La.name.same(k, y, j, E.is.eq(Lk.Name.cmp(k, y), eb))) : {Bool.or(Cmp.is_eq(_), La.Mem(rest, j)) == b : Bool}; h))
     case False{}:
       or.map(Cmp.is_eq(Lk.Name.cmp(j, y)), La.Mem(rest, j), La.Mem(more, j), h, ih)
 
@@ -143,9 +143,9 @@ def look.if(b: Bool, +us: La.Uses(), +k: La.Name(), +j: La.Name(), +n: Nat, eb: 
   {Maybe.is_some(&2, Lk.Use, La.Look(us, k)) == True{} : Bool}:
   match b:
     case True{}:
-      %Equal.sym(La.Name(), k, j, O.name.eq(k, j, E.is.eq(Lk.Name.cmp(k, j), eb))) : {Maybe.is_some(&2, Lk.Use, La.Look(us, _)) == True{} : Bool}
-      %La.look.any(us, j, n) : {Maybe.is_some(&2, Lk.Use, _) == True{} : Bool}
-      %Equal.sym(Maybe<&2, Lk.Use>, Lk.Sorted.find(~Lk.Use, ~Lk.Use.cmp, us, Lk.Use{j, n}), Some{Lk.Use{j, n}}, a) : {Maybe.is_some(&2, Lk.Use, _) == True{} : Bool}
+      %Equal.sym(La.Name(), k, j, O.name.eq(k, j, E.is.eq(Lk.Name.cmp(k, j), eb))) : {Maybe.is_some(&2, Lk.Use, La.Look(us, _)) == b : Bool}
+      %La.look.any(us, j, n) : {Maybe.is_some(&2, Lk.Use, _) == b : Bool}
+      %Equal.sym(Maybe<&2, Lk.Use>, Lk.Sorted.find(~Lk.Use, ~Lk.Use.cmp, us, Lk.Use{j, n}), Some{Lk.Use{j, n}}, a) : {Maybe.is_some(&2, Lk.Use, _) == b : Bool}
       {==}
     case False{}:
       ih(h)
@@ -179,7 +179,7 @@ def late.here(+os: La.Ops(), +k: La.Name(), h: {La.Late(La.Run(os), k) == True{}
 def also.true(b: Bool, -k: La.Name(), e: {La.Also(b, k, None{}) == Some{k} : Maybe<&2, La.Name()>}) -> {b == True{} : Bool}:
   match b:
     case False{}:
-      Empty.absurd({False{} == True{} : Bool}, {(%e : {\{None: Unit; \{Some: f0 => Empty; \{}}} : Maybe<&2, La.Name()> -> Type}(_); Unit{}) : Empty})
+      Empty.absurd({b == True{} : Bool}, {(%e : {\{None: Unit; \{Some: f0 => Empty; \{}}} : Maybe<&2, La.Name()> -> Type}(_); Unit{}) : Empty})
     case True{}:
       {==}
 

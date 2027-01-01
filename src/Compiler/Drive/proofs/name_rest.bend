@@ -34,27 +34,27 @@ def live.of(+q: Bk.Quan, +y: Cd.Val, +b: Cd.Val, -w: Cd.Val, d: {Cd.Quan.is_dead
 def live.use(v: Cd.Val, -w: Cd.Val, h: R.Is(R.K.live(v), w)) -> Live(v, w):
   match v:
     case Cd.Val.tup{Bk.Quan.Q0{}, +y, +b}:
-      K.no.use(Live(Cd.Val.tup{Bk.Quan.Q0{}, y, b}, w), w, h)
+      K.no.use(Live(v, w), w, h)
     case Cd.Val.tup{Bk.Quan.Q1{}, +y, +b}:
       live.of(Bk.Quan.Q1{}, y, b, w, {==}, h)
     case Cd.Val.tup{Bk.Quan.Q2{}, +y, +b}:
       live.of(Bk.Quan.Q2{}, y, b, w, {==}, h)
     case Cd.Val.lab{+a0}:
-      K.no.use(Live(Cd.Val.lab{a0}, w), w, h)
+      K.no.use(Live(v, w), w, h)
     case Cd.Val.rfl{}:
-      K.no.use(Live(Cd.Val.rfl{}, w), w, h)
+      K.no.use(Live(v, w), w, h)
     case Cd.Val.opq{}:
-      K.no.use(Live(Cd.Val.opq{}, w), w, h)
+      K.no.use(Live(v, w), w, h)
     case Cd.Val.fun{+a0, +a1, +a2}:
-      K.no.use(Live(Cd.Val.fun{a0, a1, a2}, w), w, h)
+      K.no.use(Live(v, w), w, h)
     case Cd.Val.exp{+a0, +a1}:
-      K.no.use(Live(Cd.Val.exp{a0, a1}, w), w, h)
+      K.no.use(Live(v, w), w, h)
     case Cd.Val.pap{+a0, +a1, +a2}:
-      K.no.use(Live(Cd.Val.pap{a0, a1, a2}, w), w, h)
+      K.no.use(Live(v, w), w, h)
     case Cd.Val.nil{}:
-      K.no.use(Live(Cd.Val.nil{}, w), w, h)
+      K.no.use(Live(v, w), w, h)
     case Cd.Val.con{+a0, +a1}:
-      K.no.use(Live(Cd.Val.con{a0, a1}, w), w, h)
+      K.no.use(Live(v, w), w, h)
 
 # w follows the first component of the value of m
 def Ends(-m: Maybe<&2, Cd.Val>, -w: Cd.Val) -> Data:
@@ -65,7 +65,7 @@ def ends.of(m: Maybe<&2, Cd.Val>, -w: Cd.Val, h: R.Is(R.K.rest(0n, m), w)) -> En
     case Some{+u}:
       (u, ({==}, h))
     case None{}:
-      K.no.use(Ends(None{}, w), w, h)
+      K.no.use(Ends(m, w), w, h)
 
 # what follows 1 + p fields ends what follows p fields
 def rest.last(p: Nat, m: Maybe<&2, Cd.Val>, -w: Cd.Val, h: R.Is(R.K.rest(1n+p, m), w)) -> Ends(R.K.rest(p, m), w):
@@ -75,9 +75,9 @@ def rest.last(p: Nat, m: Maybe<&2, Cd.Val>, -w: Cd.Val, h: R.Is(R.K.rest(1n+p, m
     case 1n+q Some{+x}:
       rest.last(q, R.K.live(x), w, h)
     case 0n None{}:
-      K.no.use(Ends(R.K.rest(0n, None{}), w), w, h)
+      K.no.use(Ends(R.K.rest(0n, m), w), w, h)
     case 1n+q None{}:
-      K.no.use(Ends(R.K.rest(1n+q, None{}), w), w, h)
+      K.no.use(Ends(R.K.rest(1n+q, m), w), w, h)
 
 # Clean values
 # ------------
@@ -144,9 +144,9 @@ def list.none(i: Nat, -x: Cd.Val, -w: Cd.Val, -G: Type, e: {R.K.live(x) == None{
 def rest.term(+i: Nat, x: Cd.Val, -w: Cd.Val, h: R.Is(R.K.rest(i, Some{x}), w)) -> R.True(Ks.Val.is_term(x)):
   match x:
     case Cd.Val.nil{}:
-      list.none(i, Cd.Val.nil{}, w, R.True(Ks.Val.is_term(Cd.Val.nil{})), {==}, h)
+      list.none(i, x, w, R.True(Ks.Val.is_term(x)), {==}, h)
     case Cd.Val.con{+a, +b}:
-      list.none(i, Cd.Val.con{a, b}, w, R.True(Ks.Val.is_term(Cd.Val.con{a, b})), {==}, h)
+      list.none(i, x, w, R.True(Ks.Val.is_term(x)), {==}, h)
     case Cd.Val.lab{_}:
       {==}
     case Cd.Val.rfl{}:
@@ -166,9 +166,9 @@ def rest.term(+i: Nat, x: Cd.Val, -w: Cd.Val, h: R.Is(R.K.rest(i, Some{x}), w)) 
 def sym.rest(m: Maybe<&2, Cd.Val>, +t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), ht: R.TabOk(t, x, env, r), +s: Dr.Sym, +i: Nat, -w: Cd.Val, e: {D.Sym.den(R.Cx.defs(x), r, s) == m : Maybe<&2, Cd.Val>}, +h: R.Is(R.K.rest(i, m), w)) -> R.True(Ks.Val.is_clean(w)):
   match m:
     case Some{+v}:
-      rest.clean(i, Some{v}, w, N.sym.clean(t, x, env, r, ht, s, v, e, rest.term(i, v, w, h)), h)
+      rest.clean(i, m, w, N.sym.clean(t, x, env, r, ht, s, v, e, rest.term(i, v, w, h)), h)
     case None{}:
-      rest.clean(i, None{}, w, Unit{}, h)
+      rest.clean(i, m, w, Unit{}, h)
 
 # A name that ends a pair
 # -----------------------
@@ -267,9 +267,9 @@ def row.con(as: List<&2, Dr.Sym>, +t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(
       +w = D.K.row(zs)
       +r2 = D.Rho.snoc(r, Some{w})
       +gr = N.grown.snoc(r, Some{w})
-      (r2, (gr, pair.set(Dr.Tab.add(t, Dr.Ent{None{}, Dr.Node.row{Con{b, rest}}, Dr.Sort.any{}, None{}}), x, env, r2,
-        T.tab.add(t, x, env, r, ht, Dr.Ent{None{}, Dr.Node.row{Con{b, rest}}, Dr.Sort.any{}, None{}}, w,
-          (K.and.r(Ks.Val.is_clean(y), Ks.Val.is_clean(w), c), (Unit{}, (N.row.mk(D.Syms.den(kd, r2, Con{b, rest}), zs, T.syms.grow(kd, r, r2, gr, Con{b, rest}, zs, hs), tz), (Unit{}, (Unit{}, Unit{})))))),
+      (r2, (gr, pair.set(Dr.Tab.add(t, Dr.Ent{None{}, Dr.Node.row{as}, Dr.Sort.any{}, None{}}), x, env, r2,
+        T.tab.add(t, x, env, r, ht, Dr.Ent{None{}, Dr.Node.row{as}, Dr.Sort.any{}, None{}}, w,
+          (K.and.r(Ks.Val.is_clean(y), Ks.Val.is_clean(w), c), (Unit{}, (N.row.mk(D.Syms.den(kd, r2, as), zs, T.syms.grow(kd, r, r2, gr, as, zs, hs), tz), (Unit{}, (Unit{}, Unit{})))))),
         i, a, Dr.Tab.next(t), y, w, T.sym.grow(kd, r, r2, gr, a, y, ha), new.last(t, x, env, r, ht, w), ty, row.term(zs), T.sym.grow(kd, r, r2, gr, Dr.Sym.nam{i}, Cd.Val.tup{Bk.Quan.Q1{}, y, w}, hi), c)))
 
 # the name i stands for the pairs of a and as

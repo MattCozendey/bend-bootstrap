@@ -29,10 +29,10 @@ def nz_if(b: Bool, +t: U32, +p: Nat, +fp: {N.fits(32n, 1n+p) == True{} : Bool}, 
     case False{}:
       {==}
     case True{}:
-      Ar.no({True{} == False{} : Bool},
-        Equal.trans(Bool, False{}, U32.is_zero(U.U(1n+p)), True{}, Equal.sym(Bool, U32.is_zero(U.U(1n+p)), False{}, U321.succ.zero(p, fp)),
-          (%e : {U32.is_zero(_) == True{} : Bool};
-           %Equal.sym(U32, t, 0, U.zero.eq(t, z)) : {U32.is_zero(S.Ref.at(_)) == True{} : Bool};
+      Ar.no({b == False{} : Bool},
+        Equal.trans(Bool, False{}, U32.is_zero(U.U(1n+p)), b, Equal.sym(Bool, U32.is_zero(U.U(1n+p)), False{}, U321.succ.zero(p, fp)),
+          (%e : {U32.is_zero(_) == b : Bool};
+           %Equal.sym(U32, t, 0, U.zero.eq(t, z)) : {U32.is_zero(S.Ref.at(_)) == b : Bool};
            {==})))
 
 # a number at a place is not 0
@@ -49,7 +49,7 @@ def min_if(b: Bool, +l: U32, h: {U32.is_lt(l, 3) == b : Bool}) -> {Nat.is_lt(U32
 def min_lt(l: U32) -> {Nat.is_lt(U32.to_nat(U32.min(l, 3)), 4n) == True{} : Bool}:
   match l:
     case U32{+x}:
-      min_if(U32.is_lt(U32{x}, 3), U32{x}, {==})
+      min_if(U32.is_lt(l, 3), l, {==})
 
 def min_shape(+l: U32) -> B.Shape2<U32.min(l, 3)>:
   B.shape2(U32.min(l, 3), B.fits_nat(2n, U32.min(l, 3), min_lt(l)), B.bits(U32.min(l, 3)))
@@ -60,7 +60,7 @@ def new_if(z: Bool, +t: U32, ez: {U32.is_zero(t) == z : Bool}, h: {Mg.Ref.is_new
     case False{}:
       {==}
     case True{}:
-      Ar.no({True{} == False{} : Bool}, (%U.zero.eq(t, ez) : {Mg.Ref.is_new(_) == True{} : Bool}; h))
+      Ar.no({z == False{} : Bool}, (%U.zero.eq(t, ez) : {Mg.Ref.is_new(_) == z : Bool}; h))
 
 def new_nz(+t: U32, h: {Mg.Ref.is_new(t) == True{} : Bool}) -> {U32.is_zero(t) == False{} : Bool}:
   new_if(U32.is_zero(t), t, {==}, h)
@@ -71,7 +71,7 @@ def nz_of(n: Bool, +t: U32, +q: Nat, +fq: {N.fits(32n, q) == True{} : Bool}, en:
     case True{} _:
       new_nz(t, en)
     case False{} 0n:
-      Ar.no({U32.is_zero(t) == False{} : Bool}, pz)
+      Ar.no({U32.is_zero(t) == n : Bool}, pz)
     case False{} 1n+p:
       nz_at(t, p, fq, ea)
 
@@ -95,7 +95,7 @@ def ref_got(
 
 def nz_refis(-kd: U32, +q: Nat, -l: U32, n: Bool, +t: U32, fq: {N.fits(32n, q) == True{} : Bool}, pz: {Bool.or(n, Bool.not(Nat.is_eq(q, 0n))) == True{} : Bool}, r: B.RefIs<t, kd, U.U(q), l, n>) -> {U32.is_zero(t) == False{} : Bool}:
   match r:
-    case B.RefIs{ek, ea, el, en}:
+    case B.RefIs{_, ea, _, en}:
       nz_of(n, t, q, fq, en, ea, pz)
 
 # the number of the row at the place q is not 0
@@ -176,7 +176,7 @@ def step_ok(
   e: R.Entry<True{}, w, w, rows, Nat.add(j, M)>
 ) -> Filled<M, w, d, g, S.Finder.put_row(Array.get(S.Row, Ar.arr(S.Row, rows), U.U(Nat.add(j, M))), Ar.arr(S.Head, heads), U.U(Nat.add(j, M)), g, 2147483648)>:
   match e:
-    case R.Entry{+m, +a, +b, +c, +n0, in, eo, op, nx}:
+    case R.Entry{+m, +a, +b, +c, +n0, in, eo, _, _}:
       %Equal.sym(Array<S.Row> & S.Row, Array.get(S.Row, Ar.arr(S.Row, rows), U.U(Nat.add(j, M))), (Ar.arr(S.Row, rows), P.At(S.Row, rows, U.U(Nat.add(j, M)))), P.get_is(S.Row, rows, U.U(Nat.add(j, M)))) : Filled<M, w, d, g, S.Finder.put_row(_, Ar.arr(S.Head, heads), U.U(Nat.add(j, M)), g, 2147483648)>
       put_ok(M, w, d, hd, bd, g, rows, heads, fr, rk, hs, j, hj, m, a, b, c, n0, in, eo)
 
@@ -190,9 +190,9 @@ def end_eq(z: Bool, +p: Nat, +l: Nat, +M: Nat, y: Bool, ez: {Nat.is_eq(p, l) == 
     case False{} False{}:
       Kp.le_ne_lt(p, l, h, ez)
     case True{} False{}:
-      Ar.no({Nat.is_lt(p, l) == True{} : Bool},
-        Equal.trans(Bool, False{}, U32.is_eq(U.U(Nat.add(p, M)), U.U(Nat.add(l, M))), True{}, Equal.sym(Bool, U32.is_eq(U.U(Nat.add(p, M)), U.U(Nat.add(l, M))), False{}, ey),
-          (%K.eq.nat(p, l, ez) : {U32.is_eq(U.U(Nat.add(p, M)), U.U(Nat.add(_, M))) == True{} : Bool}; Q.eq.same(U.U(Nat.add(p, M))))))
+      Ar.no({Nat.is_lt(p, l) == z : Bool},
+        Equal.trans(Bool, y, U32.is_eq(U.U(Nat.add(p, M)), U.U(Nat.add(l, M))), z, Equal.sym(Bool, U32.is_eq(U.U(Nat.add(p, M)), U.U(Nat.add(l, M))), y, ey),
+          (%K.eq.nat(p, l, ez) : {U32.is_eq(U.U(Nat.add(p, M)), U.U(Nat.add(_, M))) == z : Bool}; Q.eq.same(U.U(Nat.add(p, M))))))
 
 # the walk ends after the last row
 def end_ok(+p: Nat, +l: Nat, +M: Nat, h: {Nat.is_le(p, l) == True{} : Bool}) -> {Bool.or(U32.is_eq(U.U(Nat.add(p, M)), U.U(Nat.add(l, M))), Nat.is_lt(p, l)) == True{} : Bool}:
@@ -208,7 +208,7 @@ def fill_ok(
     case 1n+k True{} f:
       f
     case 1n++k False{} Filled{+rows, +heads, e, +fr, +rk, +hs}:
-      %Equal.sym(Array<S.Row> & Array<S.Head>, r, (Ar.arr(S.Row, rows), Ar.arr(S.Head, heads)), e) : Filled<M, w, d, g, S.Finder.fill(1n+k, False{}, _, U.U(Nat.add(j, M)), U.U(Nat.add(St.Nc(w), M)), g, 2147483648)>
+      %Equal.sym(Array<S.Row> & Array<S.Head>, r, (Ar.arr(S.Row, rows), Ar.arr(S.Head, heads)), e) : Filled<M, w, d, g, S.Finder.fill(1n+k, end, _, U.U(Nat.add(j, M)), U.U(Nat.add(St.Nc(w), M)), g, 2147483648)>
       +hj = he
       fill_ok(k, U32.is_eq(U.U(Nat.add(1n+j, M)), U.U(Nat.add(St.Nc(w), M))), M, w, d, hd, bd, g,
         S.Finder.put_row(Array.get(S.Row, Ar.arr(S.Row, rows), U.U(Nat.add(j, M))), Ar.arr(S.Head, heads), U.U(Nat.add(j, M)), g, 2147483648),

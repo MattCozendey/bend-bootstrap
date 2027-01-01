@@ -35,13 +35,13 @@ def flagged(-c: St.Ctx, -w: Mg.Rows, -k: U32, -x: S.Def, -o: Bool, -n: Mg.Name, 
       %Equal.sym(S.Def, x, S.Def{0, 0, 0, 0}, e) : {Es.Part(True{}, o, _) == 0 : U32}
       %Equal.sym(Bool, o, False{}, Es.shut_world(St.Ctx.N(c), o, sh, so)) : {Es.Part(True{}, _, S.Def{0, 0, 0, 0}) == 0 : U32}
       {==}
-    case St.DefOk.out{kc, _, no}:
+    case St.DefOk.out{_, _, no}:
       Kt.ff({Es.Part(True{}, o, x) == 0 : U32}, Equal.cong(Maybe<Bk.Def>, Bool, m => Got.open(m), None{}, Some{Bk.Def{n, T, u, True{}}},
         Equal.trans(Maybe<Bk.Def>, None{}, Ev.Book.get(St.Ctx.ds(c), Mg.Names.get(St.Ctx.N(c), k)), Some{Bk.Def{n, T, u, True{}}}, Equal.sym(Maybe<Bk.Def>, Ev.Book.get(St.Ctx.ds(c), Mg.Names.get(St.Ctx.N(c), k)), None{}, no), g)))
-    case St.DefOk.shut{sh2, i, t, b, f, e, j, T2, v, hk, nz, pl, gi, gb, gj, pt, ct, nt, op}:
+    case St.DefOk.shut{_, i, t, b, f, e, _, T2, _, _, _, _, _, _, _, _, _, _, op}:
       %Equal.sym(S.Def, x, S.Def{i, t, b, f}, e) : {Es.Part(True{}, o, _) == 0 : U32}
       Es.part_shut(St.Ctx.N(c), o, i, t, b, f, sh, so, op)
-    case St.DefOk.some{i, t, b, f, e, j, T2, v, o2, hk, nz, pl, gi, gb, gj, pt, pb, ct, cv, nt, nb, op, ru}:
+    case St.DefOk.some{i, t, b, f, e, _, T2, _, o2, _, _, _, _, gb, _, _, _, _, _, _, _, op, _}:
       %Equal.sym(S.Def, x, S.Def{i, t, b, f}, e) : {Es.Part(True{}, o, _) == 0 : U32}
       Es.part_shut(St.Ctx.N(c), o, i, t, b, f, sh, so, Equal.trans(Bool, U32.is_eq(U32.and(f, 1), 1), o2, True{}, op,
         (%gb : {Got.open(_) == True{} : Bool}; %Equal.sym(Maybe<Bk.Def>, Ev.Book.get(St.Ctx.ds(c), Mg.Names.get(St.Ctx.N(c), k)), Some{Bk.Def{n, T, u, True{}}}, g) : {Got.open(_) == True{} : Bool}; {==})))
@@ -62,8 +62,8 @@ def if_both(b: Bool, -d: Bool, -P: Data, -Q: Data, p: St.If<b, P>, q: St.If<d, Q
       St.If.no{{==}}
     case True{} St.If.no{e} _:
       St.If.no{Kt.ft({d == False{} : Bool}, e)}
-    case True{} _ St.If.no{e}:
-      St.If.no{e}
+    case True{} _ St.If.no{_}:
+      q
     case True{} St.If.yes{p} St.If.yes{q}:
       St.If.yes{Ar.Both{p, q}}
 

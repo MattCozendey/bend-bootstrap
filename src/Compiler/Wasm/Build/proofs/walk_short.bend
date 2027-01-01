@@ -41,7 +41,7 @@ def full.right(ss: List<&2, Nu.Slot>, +i: U32, +all: Named()) -> Zp.Right(ss, Sp
   match ss:
     case Nil{}:
       {==}
-    case Con{Nu.Slot.fn{+h, +u, +b}, +rest}:
+    case Con{Nu.Slot.fn{+h, +u, _}, +rest}:
       (Sp.Name.full(Lb.Label(h, u), all), (Sp.Names.full(Rd.Fulls(rest, U32.inc(i)), all), ({==}, (label.right(h, u, all), full.right(rest, U32.inc(i), all)))))
     case Con{Nu.Slot.empty{}, +rest}:
       full.right(rest, U32.inc(i), all)
@@ -52,8 +52,8 @@ def full.right(ss: List<&2, Nu.Slot>, +i: U32, +all: Named()) -> Zp.Right(ss, Sp
 # among the names all, one finds the full name of the function 0 at its number
 def First(-all: Named(), -l: Lk.Linked, h: Nt.Home, u: Nat) -> Data:
   match h u:
-    case Nt.Home.def{s, k} 1n+_:
-      {Sp.Names.at(all, U32.from_nat(U32.to_nat(Nu.Num.fn(l, Nt.Home.def{s, k}, 0n)))) == Some{Lb.Label(Nt.Home.def{s, k}, 0n)} : Maybe<&2, Bs()>}
+    case Nt.Home.def{_, _} 1n+_:
+      {Sp.Names.at(all, U32.from_nat(U32.to_nat(Nu.Num.fn(l, h, 0n)))) == Some{Lb.Label(h, 0n)} : Maybe<&2, Bs()>}
     case _ _:
       Unit
 
@@ -77,17 +77,17 @@ def number.right(+h: Nt.Home, +n: Nat, +all: Named(), e: {Sp.Names.at(all, U32.f
 def name.right(h: Nt.Home, u: Nat, +l: Lk.Linked, +all: Named(), f: First(all, l, h, u)) -> {Sp.Name.home(Sp.Name.full(Rd.Short(h, u, l), all)) == h : Nt.Home}:
   match h u:
     case Nt.Home.def{+s, +k} 0n:
-      label.right(Nt.Home.def{s, k}, 0n, all)
+      label.right(h, 0n, all)
     case Nt.Home.def{+s, +k} 1n+_:
-      number.right(Nt.Home.def{s, k}, U32.to_nat(Nu.Num.fn(l, Nt.Home.def{s, k}, 0n)), all, f)
+      number.right(h, U32.to_nat(Nu.Num.fn(l, h, 0n)), all, f)
     case Nt.Home.rt{} +v:
-      label.right(Nt.Home.rt{}, v, all)
+      label.right(h, v, all)
 
 def short.right(ss: List<&2, Nu.Slot>, +i: U32, +l: Lk.Linked, +all: Named(), f: Firsts(ss, all, l)) -> Zp.Right(ss, Sp.Names.full(Rd.Shorts(ss, i, l), all), i):
   match ss:
     case Nil{}:
       {==}
-    case Con{Nu.Slot.fn{+h, +u, +b}, +rest}:
+    case Con{Nu.Slot.fn{+h, +u, _}, +rest}:
       (a, r) = f
       (Sp.Name.full(Rd.Short(h, u, l), all), (Sp.Names.full(Rd.Shorts(rest, U32.inc(i), l), all), ({==}, (name.right(h, u, l, all, a), short.right(rest, U32.inc(i), l, all, r)))))
     case Con{Nu.Slot.empty{}, +rest}:
@@ -134,7 +134,7 @@ def short.at(ss: List<&2, Nu.Slot>, p: Nat, +m: Nat, +h: Nt.Home, +b: Ob.Body, +
       %Equal.sym(Bool, U32.is_eq(U32.from_nat(m), U32.from_nat(m)), True{}, Q.eq.same(U32.from_nat(m))) :
         {Sp.Names.at.if(_, Rd.Short(h, 0n, l), u => Sp.Names.at(Rd.Shorts(rest, U32.inc(U32.from_nat(m)), l), U32.from_nat(m))) == Some{Lb.Label(h, 0n)} : Maybe<&2, Bs()>}
       Equal.cong(Bs(), Maybe<&2, Bs()>, k => Some{k}, Rd.Short(h, 0n, l), Lb.Label(h, 0n), short.zero(h, l))
-    case Con{Nu.Slot.fn{+g, +v, +c}, +rest} 1n++q:
+    case Con{Nu.Slot.fn{+g, +v, _}, +rest} 1n++q:
       +n = List.length(&2, Nu.Slot, rest)
       %Equal.sym(Bool, U32.is_eq(U32.from_nat(m), U32.from_nat(Nat.add(m, 1n+q))), False{}, next.ne(m, q, Nw.fits.le(32n, Nat.add(m, 1n+q), Nat.add(m, 1n+n), Kt.le.mono(m, 1n+q, 1n+n, Kt.le.succ(1n+q, n, get.lt(rest, q, Nu.Slot.fn{h, 0n, b}, e))), f))) :
         {Sp.Names.at.if(_, Rd.Short(g, v, l), u => Sp.Names.at(Rd.Shorts(rest, U32.inc(U32.from_nat(m)), l), U32.from_nat(Nat.add(m, 1n+q)))) == Some{Lb.Label(h, 0n)} : Maybe<&2, Bs()>}
@@ -153,7 +153,7 @@ def Each(ss: List<&2, Nu.Slot>, -all: List<&2, Nu.Slot>, -l: Lk.Linked) -> Data:
   match ss:
     case Nil{}:
       Unit
-    case Con{Nu.Slot.fn{h, u, _}, rest}:
+    case Con{Nu.Slot.fn{h, _, _}, rest}:
       K.P2(Sigma<&2, &2, Ob.Body, b => {List.get(&2, Nu.Slot, all, U32.to_nat(Nu.Num.fn(l, h, 0n))) == Some{Nu.Slot.fn{h, 0n, b}} : Maybe<&2, Nu.Slot>}>, Each(rest, all, l))
     case Con{Nu.Slot.empty{}, rest}:
       Each(rest, all, l)
@@ -169,11 +169,11 @@ def each.skip(+rest: List<&2, Nu.Slot>, +all: List<&2, Nu.Slot>, +l: Lk.Linked, 
 def first.of(h: Nt.Home, u: Nat, +ss: List<&2, Nu.Slot>, +l: Lk.Linked, +f: {Nw.fits(32n, List.length(&2, Nu.Slot, ss)) == True{} : Bool}, e: Sigma<&2, &2, Ob.Body, b => {List.get(&2, Nu.Slot, ss, U32.to_nat(Nu.Num.fn(l, h, 0n))) == Some{Nu.Slot.fn{h, 0n, b}} : Maybe<&2, Nu.Slot>}>) ->
   First(Rd.Shorts(ss, 0, l), l, h, u):
   match h u:
-    case Nt.Home.def{+s, +k} 0n:
+    case Nt.Home.def{_, _} 0n:
       Unit{}
     case Nt.Home.def{+s, +k} 1n+_:
       (+b, g) = e
-      short.at(ss, U32.to_nat(Nu.Num.fn(l, Nt.Home.def{s, k}, 0n)), 0n, Nt.Home.def{s, k}, b, l, f, g)
+      short.at(ss, U32.to_nat(Nu.Num.fn(l, h, 0n)), 0n, h, b, l, f, g)
     case Nt.Home.rt{} _:
       Unit{}
 

@@ -30,7 +30,7 @@ def ne.if(b: Bool, +n: Nat, +m: Nat, +fn: {Nw.fits(32n, n) == True{} : Bool}, +f
       +s = {Q.eq.of(U32.from_nat(n), U32.from_nat(m), e) : {U32.from_nat(n) == U32.from_nat(m) : U32}}
       +q = {Equal.trans(Nat, n, U32.to_nat(U32.from_nat(n)), m, Equal.sym(Nat, U32.to_nat(U32.from_nat(n)), n, U321.to.from(n, fn)),
         (%Equal.sym(U32, U32.from_nat(n), U32.from_nat(m), s) : {U32.to_nat(_) == m : Nat}; U321.to.from(m, fm))) : {n == m : Nat}}
-      K.ft({True{} == False{} : Bool}, Equal.trans(Bool, True{}, Nat.is_eq(m, n), False{}, Equal.sym(Bool, Nat.is_eq(m, n), True{}, (%Equal.sym(Nat, n, m, q) : {Nat.is_eq(m, _) == True{} : Bool}; Kt.eq.refl(m))), h))
+      K.ft({b == False{} : Bool}, Equal.trans(Bool, b, Nat.is_eq(m, n), False{}, Equal.sym(Bool, Nat.is_eq(m, n), b, (%Equal.sym(Nat, n, m, q) : {Nat.is_eq(m, _) == b : Bool}; Kt.eq.refl(m))), h))
     case False{}:
       {==}
 
@@ -53,7 +53,7 @@ def Later(ns: List<&2, Sp.Named>, -i: U32) -> Data:
 def Right(ss: List<&2, Nu.Slot>, ns: List<&2, Sp.Named>, +i: U32) -> Data:
   match ss:
     case Nil{}:
-      {ns == Nil{} : List<&2, Sp.Named>}
+      {ns == ss : List<&2, Sp.Named>}
     case Con{Nu.Slot.fn{h, _, _}, rest}:
       Sigma<&2, &2, List<&2, Word(8n)>, k => Sigma<&2, &2, List<&2, Sp.Named>, ms =>
         K.P2({ns == Con{Sp.Named{i, k}, ms} : List<&2, Sp.Named>}, K.P2({Sp.Name.home(k) == h : Nt.Home}, Right(rest, ms, U32.inc(i))))>>
@@ -69,9 +69,9 @@ def later.of(ss: List<&2, Nu.Slot>, +ns: List<&2, Sp.Named>, +n: Nat, +m: Nat, +
   r: Right(ss, ns, U32.from_nat(n))) -> Later(ns, U32.from_nat(m)):
   match ss:
     case Nil{}:
-      %Equal.sym(List<&2, Sp.Named>, ns, Nil{}, r) : Later(_, U32.from_nat(m))
+      %Equal.sym(List<&2, Sp.Named>, ns, ss, r) : Later(_, U32.from_nat(m))
       Unit{}
-    case Con{Nu.Slot.fn{+g, +u, +b}, +rest}:
+    case Con{Nu.Slot.fn{_, _, _}, +rest}:
       (+k, (+ms, (e, _))) = r
       %Equal.sym(List<&2, Sp.Named>, ns, Con{Sp.Named{U32.from_nat(n), k}, ms}, e) : Later(_, U32.from_nat(m))
       later.ne(m, n, lt, Nw.fits.add(32n, n, 1n+List.length(&2, Nu.Slot, rest), h), fm)
@@ -82,10 +82,10 @@ def later.of(ss: List<&2, Nu.Slot>, +ns: List<&2, Sp.Named>, +n: Nat, +m: Nat, +
 def zip.skip(ns: List<&2, Sp.Named>, +c: Cd.Bs(), +cs: List<&2, Cd.Bs()>, +i: U32, -fs: List<&2, Sp.Function>, l: Later(ns, i), e: {Sp.Functions.zip(cs, ns, U32.inc(i)) == Some{fs} : Fs()}) -> {Sp.Functions.zip(Con{c, cs}, ns, i) == Some{Con{Sp.Function{Nt.Home.rt{}, c}, fs}} : Fs()}:
   match ns:
     case Nil{}:
-      Equal.cong(Fs(), Fs(), m => Sp.Functions.con(Nt.Home.rt{}, c, m), Sp.Functions.zip(cs, Nil{}, U32.inc(i)), Some{fs}, e)
+      Equal.cong(Fs(), Fs(), m => Sp.Functions.con(Nt.Home.rt{}, c, m), Sp.Functions.zip(cs, ns, U32.inc(i)), Some{fs}, e)
     case Con{Sp.Named{+j, +k}, +rest}:
       %Equal.sym(Bool, U32.is_eq(j, i), False{}, l) : {Sp.Functions.con(Sp.Named.home(_, k), c, Sp.Functions.zip(cs, Sp.Names.next(_, Sp.Named{j, k}, rest), U32.inc(i))) == Some{Con{Sp.Function{Nt.Home.rt{}, c}, fs}} : Fs()}
-      Equal.cong(Fs(), Fs(), m => Sp.Functions.con(Nt.Home.rt{}, c, m), Sp.Functions.zip(cs, Con{Sp.Named{j, k}, rest}, U32.inc(i)), Some{fs}, e)
+      Equal.cong(Fs(), Fs(), m => Sp.Functions.con(Nt.Home.rt{}, c, m), Sp.Functions.zip(cs, ns, U32.inc(i)), Some{fs}, e)
 
 # Functions
 # ---------
@@ -95,7 +95,7 @@ def zip.ok(ss: List<&2, Nu.Slot>, +ns: List<&2, Sp.Named>, +rt: Ob.Obj, +ps: Lis
   {Sp.Functions.zip(Cd.Codes(ss, rt, ps, l), ns, U32.from_nat(m)) == Some{Sp.Slots.functions(ss, rt, ps, l)} : Fs()}:
   match ss:
     case Nil{}:
-      %Equal.sym(List<&2, Sp.Named>, ns, Nil{}, r) : {Sp.Functions.zip(Nil{}, _, U32.from_nat(m)) == Some{Nil{}} : Fs()}
+      %Equal.sym(List<&2, Sp.Named>, ns, ss, r) : {Sp.Functions.zip(ss, _, U32.from_nat(m)) == Some{ss} : Fs()}
       {==}
     case Con{Nu.Slot.fn{+g, +u, +b}, +rest}:
       (+k, (+ms, (e, (eh, r2)))) = r

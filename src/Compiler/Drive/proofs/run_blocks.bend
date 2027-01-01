@@ -75,7 +75,7 @@ def place.if(hit: Bool, +c: Fl.Block, -rest: List<&2, Fl.Block>, +h: Nt.Home, +m
 def find.place(cs: List<&2, Fl.Block>, +h: Nt.Home, +m: Nat, +v: Nat, +b: Fl.Block, +n: R.True(Fs.Blocks.are_of(cs, h, m)), e: Hit(cs, Nt.Home.fn(h, v), b)) -> Place(cs, m, v, b):
   match cs:
     case Nil{}:
-      K.none.some(Fl.Block, Place(Nil{}, m, v, b), b, e)
+      K.none.some(Fl.Block, Place(cs, m, v, b), b, e)
     case Con{+c, +rest}:
       place.if(Fl.Block.is_at(c, Nt.Home.fn(h, v)), c, rest, h, m, v, b, {==}, K.and.l(Fl.Block.is_at(c, Nt.Home.fn(h, m)), Fs.Blocks.are_of(rest, h, 1n+m), n), e,
         e2 => find.place(rest, h, 1n+m, v, b, K.and.r(Fl.Block.is_at(c, Nt.Home.fn(h, m)), Fs.Blocks.are_of(rest, h, 1n+m), n), e2))
@@ -119,14 +119,14 @@ def less.not(v: Nat, m: Nat, l: T.Le(1n+v, 1n+m), q: {Nat.is_eq(m, v) == False{}
 def down.has(cs: List<&2, Fl.Block>, +h: Nt.Home, n: Nat, +v: Nat, +l: T.Le(1n+v, n), d: L.Down(cs, h, n)) -> Some.block(cs, Nt.Home.fn(h, v)):
   match cs n:
     case Nil{} 0n:
-      K.ff(Some.block(Nil{}, Nt.Home.fn(h, v)), l)
+      K.ff(Some.block(cs, Nt.Home.fn(h, v)), l)
     case Con{+c, +rest} 1n+(+m):
       (+a, d2) = d
       some.if(Fl.Block.is_at(c, Nt.Home.fn(h, v)), c, rest, Nt.Home.fn(h, v), {==}, q => down.has(rest, h, m, v, less.not(v, m, l, (%fn.number(h, m, v) : {_ == False{} : Bool}; (%P.at.name(c, Nt.Home.fn(h, m), Nt.Home.fn(h, v), a) : {_ == False{} : Bool}; q))), d2))
-    case Nil{} 1n+(+m):
-      Empty.absurd(Some.block(Nil{}, Nt.Home.fn(h, v)), d)
-    case Con{+c, +rest} 0n:
-      Empty.absurd(Some.block(Con{c, rest}, Nt.Home.fn(h, v)), d)
+    case Nil{} 1n+(_):
+      Empty.absurd(Some.block(cs, Nt.Home.fn(h, v)), d)
+    case Con{_, _} 0n:
+      Empty.absurd(Some.block(cs, Nt.Home.fn(h, v)), d)
 
 # so it has in the order of the program
 def rev.has(+cs: List<&2, Fl.Block>, +h: Nt.Home, +n: Nat, +v: Nat, l: T.Le(1n+v, n), +d: L.Down(cs, h, n)) -> Some.block(Fa.Blocks.rev(cs, Nil{}), Nt.Home.fn(h, v)):

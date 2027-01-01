@@ -81,17 +81,17 @@ def free.exp(n: Nat, +w: Nt.Wd, +f: Nt.Fn, +xs: Gc.Tree, h: Free(xs)) -> Free(Re
 def free(v: Fl.Val, +in: Bool) -> Free(Re.Val.tree(v, in)):
   match v in:
     case Fl.Val.con{+a, +b} True{}:
-      K.and.i(Ts.Tree.is_free(Re.Val.tree(a, False{})), Ts.Tree.is_free(Re.Val.tree(b, True{})), free(a, False{}), free(b, True{}))
+      K.and.i(Ts.Tree.is_free(Re.Val.tree(a, False{})), Ts.Tree.is_free(Re.Val.tree(b, in)), free(a, False{}), free(b, in))
     case Fl.Val.nil{} True{}:
       {==}
     case Fl.Val.con{+a, +b} False{}:
-      free.list(b, Re.Val.tree(a, False{}), Re.Val.tree(b, False{}), free(a, False{}), free(b, False{}))
+      free.list(b, Re.Val.tree(a, in), Re.Val.tree(b, in), free(a, in), free(b, in))
     case Fl.Val.nil{} False{}:
       {==}
     case Fl.Val.tup{_, +a, +b} +in0:
       free.two(Re.Val.tree(a, False{}), Re.Val.tree(b, False{}), free(a, False{}), free(b, False{}))
     case Fl.Val.ctor{+k, +vs} +in0:
-      free.ctor(Fl.Val.length(vs), k, Fl.Val.is_data(Fl.Val.ctor{k, vs}), Re.Val.tree(vs, True{}), free(vs, True{}))
+      free.ctor(Fl.Val.length(vs), k, Fl.Val.is_data(v), Re.Val.tree(vs, True{}), free(vs, True{}))
     case Fl.Val.fun{+f, +vs} +in0:
       free.fun(Fl.Val.length(vs), Nt.Wd.fun{f}, f, Re.Val.tree(vs, True{}), free(vs, True{}))
     case Fl.Val.exp{+f, +vs} +in0:
@@ -192,7 +192,7 @@ def cell.other(t: Nt.Cell, -d: Bool, -e: Bool, -xs: Gc.Tree, -ys: Gc.Tree, f: Fr
     case Nt.Cell.exp{}:
       f(h)
     case Nt.Cell.frame{}:
-      K.ff(Free(Gc.Tree.cell{Nt.Cell.frame{}, e, ys}), h)
+      K.ff(Free(Gc.Tree.cell{t, e, ys}), h)
 
 # a tree with a flat array in the place of a cell has no frame either
 def rep.free(+ds: List<&2, A.Blk>, x: Gc.Tree, y: Gc.Tree, h: Free(x), r: A.Rep(ds, x, y)) -> Free(y):
@@ -203,7 +203,7 @@ def rep.free(+ds: List<&2, A.Blk>, x: Gc.Tree, y: Gc.Tree, h: Free(x), r: A.Rep(
       {==}
     case Gc.Tree.con{+z, +xs} Gc.Tree.con{+w, +ys}:
       (r1, r2) = r
-      +no = {h : Free(Gc.Tree.con{z, xs})}
+      +no = {h : Free(x)}
       K.and.i(Ts.Tree.is_free(w), Ts.Tree.is_free(ys), rep.free(ds, z, w, K.and.l(Ts.Tree.is_free(z), Ts.Tree.is_free(xs), no), r1), rep.free(ds, xs, ys, K.and.r(Ts.Tree.is_free(z), Ts.Tree.is_free(xs), no), r2))
     case Gc.Tree.leaf{_} Gc.Tree.con{_, _}:
       match r:
@@ -211,7 +211,7 @@ def rep.free(+ds: List<&2, A.Blk>, x: Gc.Tree, y: Gc.Tree, h: Free(x), r: A.Rep(
       match r:
     case Gc.Tree.nil{} Gc.Tree.con{_, _}:
       match r:
-    case Gc.Tree.cell{+t, +d, +xs} Gc.Tree.cell{+u, +e, +ys}:
+    case Gc.Tree.cell{+t, +d, +xs} Gc.Tree.cell{_, +e, +ys}:
       (a, (_, r2)) = r
       %a : Free(Gc.Tree.cell{_, e, ys})
       cell.other(t, d, e, xs, ys, no => rep.free(ds, xs, ys, no, r2), h)

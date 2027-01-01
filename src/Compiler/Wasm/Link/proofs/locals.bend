@@ -401,7 +401,7 @@ def cells.t(c: Nt.Ins) -> {Cells(c, True{}) == True{} : Bool}:
 def imp.first(b: Bool, +c: Nt.Ins, -l: Bool, h: {Imp(Cells(c, b), l) == True{} : Bool}) -> {Imp(b, l) == True{} : Bool}:
   match b:
     case True{}:
-      %cells.t(c) : {Imp(_, l) == True{} : Bool}
+      %cells.t(c) : {Imp(_, l) == b : Bool}
       h
     case False{}:
       {==}

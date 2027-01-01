@@ -43,17 +43,17 @@ def Pad20(w: Word(20n)) -> Word(32n):
 
 def shl8.pad2(w: Word(2n)) -> {U32.shln(U32{Pad2(w)}, 8n) == U32{Cat4(Word.zero(8n), w, Word.zero(2n), Word.zero(20n))} : U32}:
   match w:
-    case WCon{+b0, WCon{+b1, WNil{}}}:
+    case WCon{_, WCon{_, WNil{}}}:
       {==}
 
 def shl10.pad2(w: Word(2n)) -> {U32.shln(U32{Pad2(w)}, 10n) == U32{Cat4(Word.zero(8n), Word.zero(2n), w, Word.zero(20n))} : U32}:
   match w:
-    case WCon{+b0, WCon{+b1, WNil{}}}:
+    case WCon{_, WCon{_, WNil{}}}:
       {==}
 
 def shl12.pad20(w: Word(20n)) -> {U32.shln(U32{Pad20(w)}, 12n) == U32{Cat4(Word.zero(8n), Word.zero(2n), Word.zero(2n), w)} : U32}:
   match w:
-    case WCon{+e0, WCon{+e1, WCon{+e2, WCon{+e3, WCon{+e4, WCon{+e5, WCon{+e6, WCon{+e7, WCon{+e8, WCon{+e9, WCon{+e10, WCon{+e11, WCon{+e12, WCon{+e13, WCon{+e14, WCon{+e15, WCon{+e16, WCon{+e17, WCon{+e18, WCon{+e19, WNil{}}}}}}}}}}}}}}}}}}}}}:
+    case WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}}}}}}}}}}}}}:
       {==}
 
 def or.cat4(+o1: Word(8n), +m1: Word(2n), +l1: Word(2n), +e1: Word(20n), +o2: Word(8n), +m2: Word(2n), +l2: Word(2n), +e2: Word(20n)) ->

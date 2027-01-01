@@ -75,8 +75,8 @@ def Hands.add(q: T.Quan, i: U32, A: T.Term, hs: List<&2, Hand>) -> List<&2, Hand
 
 def Found.or(m: Maybe<&2, T.Term>, p: Probe, no: Probe -> S.C(Found)) -> S.C(Found):
   match m:
-    case Some{t}:
-      S.C.pure(Found, Found{Some{t}, p})
+    case Some{_}:
+      S.C.pure(Found, Found{m, p})
     case None{}:
       no(p)
 
@@ -84,8 +84,8 @@ def Found.then(f: Found, yes: T.Term -> Probe -> S.C(Found)) -> S.C(Found):
   match f:
     case Found{Some{t}, p}:
       yes(t)(p)
-    case Found{None{}, p}:
-      S.C.pure(Found, Found{None{}, p})
+    case Found{None{}, _}:
+      S.C.pure(Found, f)
 
 def Found.else(f: Found, no: Probe -> S.C(Found)) -> S.C(Found):
   match f:
@@ -195,8 +195,8 @@ def Probe.goes_on(p: Probe) -> Bool:
 
 def Maybe.first(cut: Bool, old: Maybe<&2, T.Term>, new: Maybe<&2, T.Term>) -> Maybe<&2, T.Term>:
   match cut old:
-    case True{} Some{t}:
-      Some{t}
+    case True{} Some{_}:
+      old
     case _ _:
       new
 
@@ -222,8 +222,8 @@ def Model.by(+A: T.Term, proj: Bool) -> S.C(Maybe<&2, T.Term>):
 
 def Maybe.else(m: Maybe<&2, T.Term>, no: Unit -> S.C(Maybe<&2, T.Term>)) -> S.C(Maybe<&2, T.Term>):
   match m:
-    case Some{t}:
-      S.C.pure(Maybe<&2, T.Term>, Some{t})
+    case Some{_}:
+      S.C.pure(Maybe<&2, T.Term>, m)
     case None{}:
       no(Unit{})
 

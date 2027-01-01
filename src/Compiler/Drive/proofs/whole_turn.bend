@@ -24,7 +24,7 @@ def Val.may(k: Maybe<&2, Cd.Val>) -> Maybe<&2, Cd.Val>:
     case Some{f}:
       Some{W.Val.all(f)}
     case None{}:
-      None{}
+      k
 
 # the start of a turn of the whole code of ds (Nu.Turn.start, on W.Defs.whole)
 def Turn.start(k: Maybe<&2, Cd.Val>, +ds: List<&2, Bk.Def>, i: List<&2, Word(8n)>) -> Cd.Step:

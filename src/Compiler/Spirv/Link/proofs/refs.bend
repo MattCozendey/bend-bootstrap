@@ -37,7 +37,7 @@ def op.fit.true(+b: Bool, +w: Nt.Wd, +v: Nt.Wd, h: {Nt.Op.fit(b, w) == Some{v} :
     case True{} _:
       {==}
     case False{} h0:
-      K.none.some(Nt.Wd, {False{} == True{} : Bool}, v, h0)
+      K.none.some(Nt.Wd, {b == True{} : Bool}, v, h0)
 
 def half.double(x: Nat) -> {Q.half(Nat.double(x)) == x : Nat}:
   match x:
@@ -210,7 +210,7 @@ def words.put.set.go(ws: List<&2, Nt.Wd>, k: Nat, +m: Mm.Buffers, +b: U32, +q: N
       +hi_lt = L.le([i, j, Q.times2(13n, q)], [L.F{L.P{L.C{2n}, L.P{L.V{1n}, L.V{0n}}}, L.V{2n}}], L.P{L.C{1n}, L.V{0n}}, L.V{2n}, (hki, {==}))
       +ek = K.add.succ(j, i)
       (raw.nil.in(n, m2, b, i, buf.in.slot(m2, b, q, i, sz, fq, hi_lt)),
-       words.put.set.go(Nil{}, j, m, b, q, l0, h0, m2, n, w, 1n+i,
+       words.put.set.go(ws, j, m, b, q, l0, h0, m2, n, w, 1n+i,
          (%Equal.sym(Nat, Nat.add(j, 1n+i), 1n+Nat.add(j, i), ek) : W.Put(m, b, St.At(_), l0, h0, m2); p),
          sz, fq, f31q,
          (%Equal.sym(Nat, Nat.add(j, 1n+i), 1n+Nat.add(j, i), ek) : {N.fits(31n, _) == True{} : Bool}; hfk),

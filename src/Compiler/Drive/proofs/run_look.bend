@@ -115,20 +115,20 @@ def entries.lacks(kd: List<&2, Cd.Def>, +ds: List<&2, Bk.Def>, s: Nt.Side, +k: L
   match kd s u:
     case Nil{} _ _:
       Unit{}
-    case Con{+d, rest} Nt.Side.call{} 0n:
-      K.ff(Lacks(B.Entries.specs(Con{d, rest}, ds), Nt.Fn.def{Nt.Side.call{}, k, 0n}), l)
+    case Con{_, _} Nt.Side.call{} 0n:
+      K.ff(Lacks(B.Entries.specs(kd, ds), Nt.Fn.def{s, k, 0n}), l)
     case Con{+d, rest} Nt.Side.call{} 1n+(+v):
-      (L.and.false(Sd.Name.is_eq(Cd.Def.name(d), k), False{}, {==}), entries.lacks(rest, ds, Nt.Side.call{}, k, 1n+v, l))
-    case Con{+d, rest} Nt.Side.value{} +v:
-      ({==}, entries.lacks(rest, ds, Nt.Side.value{}, k, v, l))
-    case Con{+d, rest} Nt.Side.tree{} +v:
-      ({==}, entries.lacks(rest, ds, Nt.Side.tree{}, k, v, l))
+      (L.and.false(Sd.Name.is_eq(Cd.Def.name(d), k), False{}, {==}), entries.lacks(rest, ds, s, k, 1n+v, l))
+    case Con{_, rest} Nt.Side.value{} +v:
+      ({==}, entries.lacks(rest, ds, s, k, v, l))
+    case Con{_, rest} Nt.Side.tree{} +v:
+      ({==}, entries.lacks(rest, ds, s, k, v, l))
 
 def entries.rt(kd: List<&2, Cd.Def>, +ds: List<&2, Bk.Def>, +u: Nat) -> Lacks(B.Entries.specs(kd, ds), Nt.Fn.rt{u}):
   match kd:
     case Nil{}:
       Unit{}
-    case Con{+d, rest}:
+    case Con{_, rest}:
       ({==}, entries.rt(rest, ds, u))
 
 # but for the calls, a template for a block of a def comes from its home

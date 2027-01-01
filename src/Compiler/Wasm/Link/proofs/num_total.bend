@@ -72,17 +72,17 @@ def split.if(l: Bool, +a: Nat, +w: Nat, +p: Nat, +k: Nat, +el: {Nat.is_lt(p, Nat
   match l:
     case True{}:
       +m = Nat.add(a, w)
-      %Equal.sym(Bool, Nat.is_lt(p, Nat.add(m, w)), True{}, K.lt.le.lt(p, m, Nat.add(m, w), el, K.le.add(m, w))) :
+      %Equal.sym(Bool, Nat.is_lt(p, Nat.add(m, w)), l, K.lt.le.lt(p, m, Nat.add(m, w), el, K.le.add(m, w))) :
         {Pick(Bool.and(Nat.is_le(a, p), _), k) == Nat.add(Pick(Bool.and(Nat.is_le(a, p), Nat.is_lt(p, m)), k), Pick(Bool.and(Nat.is_le(m, p), _), k)) : Nat}
-      %Equal.sym(Bool, Nat.is_lt(p, m), True{}, el) : {Pick(Bool.and(Nat.is_le(a, p), True{}), k) == Nat.add(Pick(Bool.and(Nat.is_le(a, p), _), k), Pick(Bool.and(Nat.is_le(m, p), True{}), k)) : Nat}
-      %Equal.sym(Bool, Nat.is_le(m, p), False{}, not.le(p, m, el)) : {Pick(Bool.and(Nat.is_le(a, p), True{}), k) == Nat.add(Pick(Bool.and(Nat.is_le(a, p), True{}), k), Pick(Bool.and(_, True{}), k)) : Nat}
-      Equal.sym(Nat, Nat.add(Pick(Bool.and(Nat.is_le(a, p), True{}), k), 0n), Pick(Bool.and(Nat.is_le(a, p), True{}), k), K.add.zero(Pick(Bool.and(Nat.is_le(a, p), True{}), k)))
+      %Equal.sym(Bool, Nat.is_lt(p, m), l, el) : {Pick(Bool.and(Nat.is_le(a, p), l), k) == Nat.add(Pick(Bool.and(Nat.is_le(a, p), _), k), Pick(Bool.and(Nat.is_le(m, p), l), k)) : Nat}
+      %Equal.sym(Bool, Nat.is_le(m, p), False{}, not.le(p, m, el)) : {Pick(Bool.and(Nat.is_le(a, p), l), k) == Nat.add(Pick(Bool.and(Nat.is_le(a, p), l), k), Pick(Bool.and(_, l), k)) : Nat}
+      Equal.sym(Nat, Nat.add(Pick(Bool.and(Nat.is_le(a, p), l), k), 0n), Pick(Bool.and(Nat.is_le(a, p), l), k), K.add.zero(Pick(Bool.and(Nat.is_le(a, p), l), k)))
     case False{}:
       +m = Nat.add(a, w)
       +mp = K.lt.not(p, m, el)
-      %Equal.sym(Bool, Nat.is_lt(p, m), False{}, el) : {Pick(Bool.and(Nat.is_le(a, p), Nat.is_lt(p, Nat.add(m, w))), k) == Nat.add(Pick(Bool.and(Nat.is_le(a, p), _), k), Pick(Bool.and(Nat.is_le(m, p), Nat.is_lt(p, Nat.add(m, w))), k)) : Nat}
-      %Equal.sym(Bool, Nat.is_le(m, p), True{}, mp) : {Pick(Bool.and(Nat.is_le(a, p), Nat.is_lt(p, Nat.add(m, w))), k) == Nat.add(Pick(Bool.and(Nat.is_le(a, p), False{}), k), Pick(Bool.and(_, Nat.is_lt(p, Nat.add(m, w))), k)) : Nat}
-      %Equal.sym(Bool, Nat.is_le(a, p), True{}, K.le.trans(a, m, p, K.le.add(a, w), mp)) : {Pick(Bool.and(_, Nat.is_lt(p, Nat.add(m, w))), k) == Nat.add(Pick(Bool.and(_, False{}), k), Pick(Bool.and(True{}, Nat.is_lt(p, Nat.add(m, w))), k)) : Nat}
+      %Equal.sym(Bool, Nat.is_lt(p, m), l, el) : {Pick(Bool.and(Nat.is_le(a, p), Nat.is_lt(p, Nat.add(m, w))), k) == Nat.add(Pick(Bool.and(Nat.is_le(a, p), _), k), Pick(Bool.and(Nat.is_le(m, p), Nat.is_lt(p, Nat.add(m, w))), k)) : Nat}
+      %Equal.sym(Bool, Nat.is_le(m, p), True{}, mp) : {Pick(Bool.and(Nat.is_le(a, p), Nat.is_lt(p, Nat.add(m, w))), k) == Nat.add(Pick(Bool.and(Nat.is_le(a, p), l), k), Pick(Bool.and(_, Nat.is_lt(p, Nat.add(m, w))), k)) : Nat}
+      %Equal.sym(Bool, Nat.is_le(a, p), True{}, K.le.trans(a, m, p, K.le.add(a, w), mp)) : {Pick(Bool.and(_, Nat.is_lt(p, Nat.add(m, w))), k) == Nat.add(Pick(Bool.and(_, l), k), Pick(Bool.and(True{}, Nat.is_lt(p, Nat.add(m, w))), k)) : Nat}
       {==}
 
 def among.split(+e: Nat, +a: Nat, +p: Nat, +k: Nat) -> {Pick(Among(1n+e, a, p), k) == Nat.add(Pick(Among(e, a, p), k), Pick(Among(e, Nat.add(a, R.Two(e)), p), k)) : Nat}:

@@ -25,7 +25,7 @@ def fwd.unann.j(+ds: W.Defs(), +ks: W.Names(), +n: Nat, -u: Bk.Term, -w: Bk.Term
 
 def fwd.unann(+ds: W.Defs(), +ks: W.Names(), +n: Nat, -u: Bk.Term, -w: Bk.Term, +x: Bk.Term, +T: Bk.Term, vw: V.V2<(y => W.U<ds, ks, 1n+n, x, y>), (z => W.U<ds, ks, 1n+n, T, z>), (y => z => Bk.Term.Ann{y, z}), w>, i0: (@y: Bk.Term -> @z: W.U<ds, ks, 1n+n, x, y> -> N.Ahead<ds, ks, n, u, y>)) -> N.Ahead<ds, ks, n, u, w>:
   match vw:
-    case V.V2{+c1, +c2, q0, q1, +e_}:
+    case V.V2{+c1, +c2, q0, _, +e_}:
       fwd.unann.j(ds, ks, n, u, w, c1, c2, e_, i0(c1, q0))
 
 def fwd.beta.j(+ds: W.Defs(), +ks: W.Names(), +n: Nat, -u: Bk.Term, -w: Bk.Term, +q: Bk.Quan, +p: Bk.Quan, +f: Bk.Term, +f2: Bk.Term, +x: Bk.Term, +x2: Bk.Term, +eu: {u == Ev.Term.inst(f2, x2) : Bk.Term}, +c1: Bk.Term, +c2: Bk.Term, +e_: {w == Bk.Term.App{q, c1, c2} : Bk.Term}, +g: Bk.Term, +e1: {c1 == Bk.Term.Lam{p, g} : Bk.Term}, j0: N.Ahead<ds, ks, n, f2, g>, j1: N.Ahead<ds, ks, n, x2, c2>) -> N.Ahead<ds, ks, n, u, w>:
@@ -66,7 +66,7 @@ def fwd.hit.j(+ds: W.Defs(), +ks: W.Names(), +n: Nat, -u: Bk.Term, -w: Bk.Term, 
 
 def fwd.hit.l(+ds: W.Defs(), +ks: W.Names(), +n: Nat, -u: Bk.Term, -w: Bk.Term, +q: Bk.Quan, +k: W.Name(), +h: Bk.Term, +m: Bk.Term, +c1: Bk.Term, +c2: Bk.Term, +e_: {w == Bk.Term.App{q, c1, c2} : Bk.Term}, vw: V.V2<(y => W.U<ds, ks, 1n+n, h, y>), (z => W.U<ds, ks, 1n+n, m, z>), (y => z => Bk.Term.Mat{k, y, z}), c1>, +e2: {c2 == Bk.Term.Lab{k} : Bk.Term}, i0: (@y: Bk.Term -> @z: W.U<ds, ks, 1n+n, h, y> -> N.Ahead<ds, ks, n, u, y>)) -> N.Ahead<ds, ks, n, u, w>:
   match vw:
-    case V.V2{+g, +l, q0, q1, +e1}:
+    case V.V2{+g, +l, q0, _, +e1}:
       fwd.hit.j(ds, ks, n, u, w, q, k, h, m, c1, c2, e_, g, l, e1, e2, i0(g, q0))
 
 def fwd.hit(+ds: W.Defs(), +ks: W.Names(), +n: Nat, -u: Bk.Term, -w: Bk.Term, +q: Bk.Quan, +k: W.Name(), +h: Bk.Term, +m: Bk.Term, vw: V.V2<(y => W.U<ds, ks, 1n+n, Bk.Term.Mat{k, h, m}, y>), (z => W.U<ds, ks, 1n+n, Bk.Term.Lab{k}, z>), (y => z => Bk.Term.App{q, y, z}), w>, i0: (@y: Bk.Term -> @z: W.U<ds, ks, 1n+n, h, y> -> N.Ahead<ds, ks, n, u, y>)) -> N.Ahead<ds, ks, n, u, w>:
@@ -81,7 +81,7 @@ def fwd.miss.j(+ds: W.Defs(), +ks: W.Names(), +n: Nat, -u: Bk.Term, -w: Bk.Term,
 
 def fwd.miss.l(+ds: W.Defs(), +ks: W.Names(), +n: Nat, -u: Bk.Term, -w: Bk.Term, +q: Bk.Quan, +j: W.Name(), +k: W.Name(), +h: Bk.Term, +m: Bk.Term, +m2: Bk.Term, +ne: {Sd.Name.is_eq(j, k) == False{} : Bool}, +eu: {u == Bk.Term.App{q, m2, Bk.Term.Lab{j}} : Bk.Term}, +c1: Bk.Term, +c2: Bk.Term, +e_: {w == Bk.Term.App{q, c1, c2} : Bk.Term}, vw: V.V2<(y => W.U<ds, ks, 1n+n, h, y>), (z => W.U<ds, ks, 1n+n, m, z>), (y => z => Bk.Term.Mat{k, y, z}), c1>, +e2: {c2 == Bk.Term.Lab{j} : Bk.Term}, i0: (@y: Bk.Term -> @z: W.U<ds, ks, 1n+n, m, y> -> N.Ahead<ds, ks, n, m2, y>)) -> N.Ahead<ds, ks, n, u, w>:
   match vw:
-    case V.V2{+g, +l, q0, q1, +e1}:
+    case V.V2{+g, +l, _, q1, +e1}:
       fwd.miss.j(ds, ks, n, u, w, q, j, k, h, m, m2, ne, eu, c1, c2, e_, g, l, e1, e2, i0(l, q1))
 
 def fwd.miss(+ds: W.Defs(), +ks: W.Names(), +n: Nat, -u: Bk.Term, -w: Bk.Term, +q: Bk.Quan, +j: W.Name(), +k: W.Name(), +h: Bk.Term, +m: Bk.Term, +m2: Bk.Term, +ne: {Sd.Name.is_eq(j, k) == False{} : Bool}, +eu: {u == Bk.Term.App{q, m2, Bk.Term.Lab{j}} : Bk.Term}, vw: V.V2<(y => W.U<ds, ks, 1n+n, Bk.Term.Mat{k, h, m}, y>), (z => W.U<ds, ks, 1n+n, Bk.Term.Lab{j}, z>), (y => z => Bk.Term.App{q, y, z}), w>, i0: (@y: Bk.Term -> @z: W.U<ds, ks, 1n+n, m, y> -> N.Ahead<ds, ks, n, m2, y>)) -> N.Ahead<ds, ks, n, u, w>:
@@ -96,7 +96,7 @@ def fwd.cast.j(+ds: W.Defs(), +ks: W.Names(), +n: Nat, -u: Bk.Term, -w: Bk.Term,
 
 def fwd.cast(+ds: W.Defs(), +ks: W.Names(), +n: Nat, -u: Bk.Term, -w: Bk.Term, +P0: Bk.Term, +f: Bk.Term, vw: V.V3<(y => W.U<ds, ks, 1n+n, Bk.Term.Rfl{}, y>), (z => W.U<ds, ks, 1n+n, P0, z>), (o => W.U<ds, ks, 1n+n, f, o>), (y => z => o => Bk.Term.Rwt{y, z, o}), w>, i0: (@y: Bk.Term -> @z: W.U<ds, ks, 1n+n, f, y> -> N.Ahead<ds, ks, n, u, y>)) -> N.Ahead<ds, ks, n, u, w>:
   match vw:
-    case V.V3{+c1, +c2, +c3, q0, q1, q2, +e_}:
+    case V.V3{+c1, +c2, +c3, q0, _, q2, +e_}:
       fwd.cast.j(ds, ks, n, u, w, c1, c2, c3, e_, V.view(ds, ks, 1n+n, Bk.Term.Rfl{}, c1, q0), i0(c3, q2))
 
 # a term that stays
@@ -126,9 +126,9 @@ def fwd.delta.g(+ds: W.Defs(), +ks: W.Names(), +n: Nat, -u: Bk.Term, -w: Bk.Term
   match vw:
     case V.VRef.old{+hk, +ew}:
       fwd.old(ds, ks, n, u, w, u1, e1, hw, k, nm, T, o, (%Pb.get_keep(ds, ks, k, hk) : {_ == Some{Bk.Def{nm, T, u1, o}} : Maybe<Bk.Def>}; eg), ec, ew)
-    case V.VRef.cut{en, ew}:
+    case V.VRef.cut{en, _}:
       V.nat_no(N.Ahead<ds, ks, n, u, w>, n, en)
-    case V.VRef.out{eo, ew}:
+    case V.VRef.out{eo, _}:
       K.ft(N.Ahead<ds, ks, n, u, w>, Equal.trans(Bool, True{}, Th.Term.is_closed(u1, 0n), False{}, Equal.sym(Bool, Th.Term.is_closed(u1, 0n), True{}, ec), (%eg : {W.Unf(_) == False{} : Bool}; eo)))
     case V.VRef.new{+nm2, +T2, +v2, +o2, +x, +eg2, +r, +ew}:
       fwd.stay(ds, ks, n, u, w, v2, x, Equal.sym(Bk.Term, v2, u, Equal.trans(Bk.Term, v2, u1, u, V.one_body(Ev.Book.get(ds, k), nm2, T2, v2, o2, nm, T, u1, o, eg2, eg), e1)), ew, r)

@@ -70,25 +70,25 @@ def lit.runs(v: Cd.Val, +c: R.True(Ks.Val.is_const(v)), -p: Fs.Prog, +x: R.Cx, -
     case Cd.Val.tup{+q0, +a, +b}:
       +ca = {Tk.and.l(Ks.Val.is_const(a), Ks.Val.is_const(b), c) : R.True(Ks.Val.is_const(a))}
       +cb = {Tk.and.r(Ks.Val.is_const(a), Ks.Val.is_const(b), c) : R.True(Ks.Val.is_const(b))}
-      number.or(Fc.Lit.number(Cd.Val.tup{q0, a, b}), Cd.Val.tup{q0, a, b}, p, x, n, q, env, fs, n1, l, go,
-        go2 => Fa.Lit.code(a, n1, x1 => n2 => Fa.Lit.code(b, n2, y1 => n3 => Fl.Code.op{Fl.Op.tup{q0, x1, y1}, go2(Fl.Atom.loc{n3})(1n+n3)})), Nl.lit.number(Cd.Val.tup{q0, a, b}, R.Cx.defs(x)), k, k0 =>
+      number.or(Fc.Lit.number(v), v, p, x, n, q, env, fs, n1, l, go,
+        go2 => Fa.Lit.code(a, n1, x1 => n2 => Fa.Lit.code(b, n2, y1 => n3 => Fl.Code.op{Fl.Op.tup{q0, x1, y1}, go2(Fl.Atom.loc{n3})(1n+n3)})), Nl.lit.number(v, R.Cx.defs(x)), k, k0 =>
           lit.runs(a, ca, p, x, n, q, env, fs, n1, l, x1 => n2 => Fa.Lit.code(b, n2, y1 => n3 => Fl.Code.op{Fl.Op.tup{q0, x1, y1}, go(Fl.Atom.loc{n3})(1n+n3)}), env2 => x1 => n2 => mo2 => l2 => i1 =>
             lit.runs(b, cb, p, x, n, q, env2, fs, n2, l2, y1 => n3 => Fl.Code.op{Fl.Op.tup{q0, x1, y1}, go(Fl.Atom.loc{n3})(1n+n3)}, env3 => y1 => n3 => mo3 => l3 => i2 =>
               De.atom.use(Fl.Atom.val(env2, x1), R.Cx.env(x), a, N.Runs(p, x, n, q, Fl.State{Fl.Code.op{Fl.Op.tup{q0, x1, y1}, go(Fl.Atom.loc{n3})(1n+n3)}, env3, fs}), i1, u => e1 => d1 =>
                 De.atom.use(Fl.Atom.val(env3, y1), R.Cx.env(x), b, N.Runs(p, x, n, q, Fl.State{Fl.Code.op{Fl.Op.tup{q0, x1, y1}, go(Fl.Atom.loc{n3})(1n+n3)}, env3, fs}), i2, w => e2 => d2 =>
                   pair.next(q0, a, b, x1, y1, p, x, n, q, env, fs, go, k0, Nl.const.term(a, ca), Nl.const.term(b, cb), env3, n3, Op.more.trans(env, env2, env3, mo2, mo3), l3, u, w, Tk.atom.grow(x1, env2, env3, u, mo3, e1), d1, e2, d2))))))
     case Cd.Val.opq{}:
-      Tk.ff(N.Runs(p, x, n, q, Fl.State{Fa.Lit.code(Cd.Val.opq{}, n1, go), env, fs}), c)
-    case Cd.Val.fun{+d, +f, +ws}:
-      Tk.ff(N.Runs(p, x, n, q, Fl.State{Fa.Lit.code(Cd.Val.fun{d, f, ws}, n1, go), env, fs}), c)
-    case Cd.Val.exp{+f, +ws}:
-      Tk.ff(N.Runs(p, x, n, q, Fl.State{Fa.Lit.code(Cd.Val.exp{f, ws}, n1, go), env, fs}), c)
-    case Cd.Val.pap{+j, +d, +ws}:
-      Tk.ff(N.Runs(p, x, n, q, Fl.State{Fa.Lit.code(Cd.Val.pap{j, d, ws}, n1, go), env, fs}), c)
+      Tk.ff(N.Runs(p, x, n, q, Fl.State{Fa.Lit.code(v, n1, go), env, fs}), c)
+    case Cd.Val.fun{_, _, _}:
+      Tk.ff(N.Runs(p, x, n, q, Fl.State{Fa.Lit.code(v, n1, go), env, fs}), c)
+    case Cd.Val.exp{_, _}:
+      Tk.ff(N.Runs(p, x, n, q, Fl.State{Fa.Lit.code(v, n1, go), env, fs}), c)
+    case Cd.Val.pap{_, _, _}:
+      Tk.ff(N.Runs(p, x, n, q, Fl.State{Fa.Lit.code(v, n1, go), env, fs}), c)
     case Cd.Val.nil{}:
-      Tk.ff(N.Runs(p, x, n, q, Fl.State{Fa.Lit.code(Cd.Val.nil{}, n1, go), env, fs}), c)
-    case Cd.Val.con{+a, +b}:
-      Tk.ff(N.Runs(p, x, n, q, Fl.State{Fa.Lit.code(Cd.Val.con{a, b}, n1, go), env, fs}), c)
+      Tk.ff(N.Runs(p, x, n, q, Fl.State{Fa.Lit.code(v, n1, go), env, fs}), c)
+    case Cd.Val.con{_, _}:
+      Tk.ff(N.Runs(p, x, n, q, Fl.State{Fa.Lit.code(v, n1, go), env, fs}), c)
 
 # The instruction
 # ---------------

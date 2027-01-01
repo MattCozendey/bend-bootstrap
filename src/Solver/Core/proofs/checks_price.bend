@@ -66,7 +66,7 @@ def go_if(b: Bool, m: Maybe<&2, Lists()>, +n: Nat, +k: Name(), +more: Names(), +
   Fine<Y.Reach.go(n, Y.Reach.if(b, m, k, more, Y.Seen{out, V.Marks.of(out)}), refs)>:
   match b m:
     case False{} Some{+js}:
-      go(List.append(&2, List<&2, Word(8n)>, js, more), Con{k, out}, (%Equal.sym(Bool, Th.Names.has(out, k), False{}, eb) : {Bool.and(Bool.not(_), Once(out)) == True{} : Bool}; ho))
+      go(List.append(&2, List<&2, Word(8n)>, js, more), Con{k, out}, (%Equal.sym(Bool, Th.Names.has(out, k), b, eb) : {Bool.and(Bool.not(_), Once(out)) == True{} : Bool}; ho))
     case False{} None{}:
       go(more, out, ho)
     case True{} _:
@@ -127,7 +127,7 @@ def Drop.if(b: Bool, n: Name(), +rest: Names(), out: Names()) -> Names():
 def Drop(m: Names(), +k: Name()) -> Names():
   match m:
     case Nil{}:
-      Nil{}
+      m
     case Con{+n, +rest}:
       Drop.if(Sd.Name.is_eq(n, k), n, rest, Drop(rest, k))
 
@@ -149,14 +149,14 @@ def has_if(b: Bool, a: Bool, +n: Name(), +rest: Names(), -out: Names(), +k: Name
   go: Has(rest, j) -> Has(out, j)) -> Has(Drop.if(b, n, rest, out), j):
   match b a:
     case True{} True{}:
-      K.ft(Has(rest, j), Equal.trans(Bool, True{}, Sd.Name.is_eq(n, j), False{}, Equal.sym(Bool, Sd.Name.is_eq(n, j), True{}, ea), (%Equal.sym(Name(), n, k, Np.name.eq(n, k, eb)) : {Sd.Name.is_eq(_, j) == False{} : Bool}; no)))
+      K.ft(Has(rest, j), Equal.trans(Bool, b, Sd.Name.is_eq(n, j), False{}, Equal.sym(Bool, Sd.Name.is_eq(n, j), b, ea), (%Equal.sym(Name(), n, k, Np.name.eq(n, k, eb)) : {Sd.Name.is_eq(_, j) == False{} : Bool}; no)))
     case True{} False{}:
       h
     case False{} True{}:
-      %Equal.sym(Bool, Sd.Name.is_eq(n, j), True{}, ea) : {Bool.or(_, Th.Names.has(out, j)) == True{} : Bool}
+      %Equal.sym(Bool, Sd.Name.is_eq(n, j), a, ea) : {Bool.or(_, Th.Names.has(out, j)) == a : Bool}
       {==}
     case False{} False{}:
-      %Equal.sym(Bool, Sd.Name.is_eq(n, j), False{}, ea) : {Bool.or(_, Th.Names.has(out, j)) == True{} : Bool}
+      %Equal.sym(Bool, Sd.Name.is_eq(n, j), b, ea) : {Bool.or(_, Th.Names.has(out, j)) == True{} : Bool}
       go(h)
 
 def drop_has(m: Names(), +k: Name(), +j: Name(), +no: {Sd.Name.is_eq(k, j) == False{} : Bool}, h: Has(m, j)) -> Has(Drop(m, k), j):
@@ -169,7 +169,7 @@ def drop_has(m: Names(), +k: Name(), +j: Name(), +no: {Sd.Name.is_eq(k, j) == Fa
 def or_none(a: Bool, -b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> Sp.And<{a == False{} : Bool}, {b == False{} : Bool}>:
   match a:
     case True{}:
-      K.ft(Sp.And<{True{} == False{} : Bool}, {b == False{} : Bool}>, h)
+      K.ft(Sp.And<{a == False{} : Bool}, {b == False{} : Bool}>, h)
     case False{}:
       Sp.And{{==}, h}
 
@@ -189,7 +189,7 @@ def drop_in(js: Names(), +m: Names(), +k: Name(), no: {Th.Names.has(js, k) == Fa
 def not_is(b: Bool, h: {Bool.not(b) == True{} : Bool}) -> {b == False{} : Bool}:
   match b:
     case True{}:
-      Equal.sym(Bool, False{}, True{}, h)
+      Equal.sym(Bool, False{}, b, h)
     case False{}:
       {==}
 
@@ -209,19 +209,19 @@ def names_len(ds: Defs()) -> {Len(Sl.Defs.names(ds)) == List.length(&2, Bk.Def, 
   match ds:
     case Nil{}:
       {==}
-    case Con{d, +rest}:
+    case Con{_, +rest}:
       Equal.cong(Nat, Nat, z => 1n+z, Len(Sl.Defs.names(rest)), List.length(&2, Bk.Def, rest), names_len(rest))
 
 def keep_if(b: Bool, a: Bool, +n: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +kept: Defs(), +r: Names(), +k: Name(), eb: {Sd.Name.is_eq(n, k) == b : Bool}, ea: {Th.Names.has(r, n) == a : Bool}, hr: Has(r, k),
   -rest: Bool, hd: {Bool.or(b, rest) == True{} : Bool}, go: {rest == True{} : Bool} -> Has(Sl.Defs.names(kept), k)) -> Has(Sl.Defs.names(D.Defs.keep.if(a, Bk.Def{n, T, v, o}, kept)), k):
   match b a:
     case True{} True{}:
-      %Equal.sym(Bool, Sd.Name.is_eq(n, k), True{}, eb) : {Bool.or(_, Th.Names.has(Sl.Defs.names(kept), k)) == True{} : Bool}
+      %Equal.sym(Bool, Sd.Name.is_eq(n, k), b, eb) : {Bool.or(_, Th.Names.has(Sl.Defs.names(kept), k)) == b : Bool}
       {==}
     case True{} False{}:
-      K.ft(Has(Sl.Defs.names(kept), k), Equal.trans(Bool, True{}, Th.Names.has(r, n), False{}, Equal.sym(Bool, Th.Names.has(r, n), True{}, (%Equal.sym(Name(), n, k, Np.name.eq(n, k, eb)) : Has(r, _); hr)), ea))
+      K.ft(Has(Sl.Defs.names(kept), k), Equal.trans(Bool, b, Th.Names.has(r, n), a, Equal.sym(Bool, Th.Names.has(r, n), b, (%Equal.sym(Name(), n, k, Np.name.eq(n, k, eb)) : Has(r, _); hr)), ea))
     case False{} True{}:
-      %Equal.sym(Bool, Sd.Name.is_eq(n, k), False{}, eb) : {Bool.or(_, Th.Names.has(Sl.Defs.names(kept), k)) == True{} : Bool}
+      %Equal.sym(Bool, Sd.Name.is_eq(n, k), b, eb) : {Bool.or(_, Th.Names.has(Sl.Defs.names(kept), k)) == a : Bool}
       go(hd)
     case False{} False{}:
       go(hd)

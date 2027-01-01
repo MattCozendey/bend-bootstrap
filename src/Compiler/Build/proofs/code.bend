@@ -58,7 +58,7 @@ def out.same(t: Bk.Term, +ks: List<&2, List<&2, Word(8n)>>, +sf: Nm.Trie<Nv.Sig>
   +tn: List<&2, Bool>, +me: Maybe<&2, List<&2, Word(8n)>>, +hd: Maybe<&2, Bool>, +ds: List<&2, Nv.Pend>) ->
   {Nv.Term.out(sf, t, tn, me, hd, ds) == Nv.Term.out(sh, t, tn, me, hd, ds) : Nv.Out}:
   match t:
-    case Bk.Term.Var{+i}:
+    case Bk.Term.Var{_}:
       {==}
     case Bk.Term.Ref{+k}:
       Equal.cong(Maybe<&2, Nv.Sig>, Nv.Out, x0 => Nv.Out.leaf(ds, me, Nv.Ref.out(k, x0)), Nm.Trie.get(Nv.Sig, k, sf), Nm.Trie.get(Nv.Sig, k, sh),
@@ -104,7 +104,7 @@ def out.same(t: Bk.Term, +ks: List<&2, List<&2, Word(8n)>>, +sf: Nm.Trie<Nv.Sig>
         out.same(h, ks, sf, sh, eq, tn, me, None{}, Nv.Prj.rest(Nv.Pend.some(ds))))
     case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+k}:
+    case Bk.Term.Lab{_}:
       {==}
     case Bk.Term.Mat{+k, +h, +m}:
       +ds1 = Nv.Pend.some(ds)

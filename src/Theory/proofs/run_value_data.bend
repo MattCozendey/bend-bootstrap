@@ -70,48 +70,48 @@ def no_low.all(+ds: List<&2, Bk.Def>, -G: Type, -q: Bk.Quan, -A: Bk.Term, -B: Bk
 # a type of the kind of Data is no kind and no function type
 def no_low(+Y: Bk.Term, +ds: List<&2, Bk.Def>, -G: Type, +k: Nat, e: {RC.kind(Y) == 1n+k : Nat}, lo: {Nat.is_le(k, 1n) == True{} : Bool}, p: TD.TypedD<ds, Nil{}, Y, Th.Term.T2()>) -> G:
   match Y:
-    case Bk.Term.Var{+z0}:
+    case Bk.Term.Var{_}:
       RC.no_succ(G, k, e)
-    case Bk.Term.Ref{+z0}:
+    case Bk.Term.Ref{_}:
       RC.no_succ(G, k, e)
-    case Bk.Term.Ann{+z0, +z1}:
+    case Bk.Term.Ann{_, _}:
       RC.no_succ(G, k, e)
-    case Bk.Term.Let{+z0, +z1, +z2}:
+    case Bk.Term.Let{_, _, _}:
       RC.no_succ(G, k, e)
     case Bk.Term.Typ{+z0}:
-      no_low.typ(ds, G, z0, RG.gen(ds, Nil{}, Bk.Term.Typ{z0}, Th.Term.T2(), p, Th.Term.T2(), {==}))
-    case Bk.Term.Min{+z0, +z1}:
+      no_low.typ(ds, G, z0, RG.gen(ds, Nil{}, Y, Th.Term.T2(), p, Th.Term.T2(), {==}))
+    case Bk.Term.Min{_, _}:
       RC.no_succ(G, k, e)
     case Bk.Term.All{+z0, +z1, +z2}:
-      no_low.all(ds, G, z0, z1, z2, RG.gen(ds, Nil{}, Bk.Term.All{z0, z1, z2}, Th.Term.T2(), p, Th.Term.T2(), {==}))
-    case Bk.Term.Lam{+z0, +z1}:
+      no_low.all(ds, G, z0, z1, z2, RG.gen(ds, Nil{}, Y, Th.Term.T2(), p, Th.Term.T2(), {==}))
+    case Bk.Term.Lam{_, _}:
       RC.no_succ(G, k, e)
-    case Bk.Term.App{+z0, +z1, +z2}:
+    case Bk.Term.App{_, _, _}:
       RC.no_succ(G, k, e)
-    case Bk.Term.Sig{+z0, +z1, +z2}:
+    case Bk.Term.Sig{_, _, _}:
       K.ft(G, Equal.trans(Bool, True{}, Nat.is_le(k, 1n), False{}, Equal.sym(Bool, Nat.is_le(k, 1n), True{}, lo), (%RC.succ_inj(2n, k, e) : {Nat.is_le(_, 1n) == False{} : Bool}; {==})))
-    case Bk.Term.Tup{+z0, +z1, +z2}:
+    case Bk.Term.Tup{_, _, _}:
       RC.no_succ(G, k, e)
-    case Bk.Term.Prj{+z0}:
+    case Bk.Term.Prj{_}:
       RC.no_succ(G, k, e)
-    case Bk.Term.Enu{+z0}:
+    case Bk.Term.Enu{_}:
       K.ft(G, Equal.trans(Bool, True{}, Nat.is_le(k, 1n), False{}, Equal.sym(Bool, Nat.is_le(k, 1n), True{}, lo), (%RC.succ_inj(3n, k, e) : {Nat.is_le(_, 1n) == False{} : Bool}; {==})))
-    case Bk.Term.Lab{+z0}:
+    case Bk.Term.Lab{_}:
       RC.no_succ(G, k, e)
-    case Bk.Term.Mat{+z0, +z1, +z2}:
+    case Bk.Term.Mat{_, _, _}:
       RC.no_succ(G, k, e)
     case Bk.Term.Efq{}:
       RC.no_succ(G, k, e)
-    case Bk.Term.Eql{+z0, +z1, +z2}:
+    case Bk.Term.Eql{_, _, _}:
       K.ft(G, Equal.trans(Bool, True{}, Nat.is_le(k, 1n), False{}, Equal.sym(Bool, Nat.is_le(k, 1n), True{}, lo), (%RC.succ_inj(4n, k, e) : {Nat.is_le(_, 1n) == False{} : Bool}; {==})))
     case Bk.Term.Rfl{}:
       RC.no_succ(G, k, e)
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
+    case Bk.Term.Rwt{_, _, _}:
       RC.no_succ(G, k, e)
 
 def low_form.kind(+ds: List<&2, Bk.Def>, -G: Type, -T: Bk.Term, +k: Nat, lo: {Nat.is_le(k, 1n) == True{} : Bool}, x: OfKind<ds, T, Th.Term.T2(), k>) -> G:
   match x:
-    case OfKind{+Y, c, p, e}:
+    case OfKind{+Y, _, p, e}:
       no_low(Y, ds, G, k, e, lo, p)
 
 def low_form.at(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), -G: Type, +T: Bk.Term, +k: Nat, lo: {Nat.is_le(k, 1n) == True{} : Bool}, pT: TD.TypedD<ds, Nil{}, T, Th.Term.T2()>, x: RF.Kinded<ds, T, k>) -> G:
@@ -155,43 +155,43 @@ def two.gen(+ds: List<&2, Bk.Def>, +q: Bk.Quan, +a: Bk.Term, -b: Bk.Term, +A: Bk
 
 def two.kind(+Y: Bk.Term, +ds: List<&2, Bk.Def>, +q: Bk.Quan, +a: Bk.Term, -b: Bk.Term, +A: Bk.Term, +B: Bk.Term, pa: TD.TypedD<ds, Nil{}, a, A>, pb: TD.TypedD<ds, Nil{}, b, Ev.Term.inst(B, a)>, e: {RC.kind(Y) == 3n : Nat}, c: TD.ConvD<ds, Bk.Term.Sig{q, A, B}, Y>, p: TD.TypedD<ds, Nil{}, Y, Th.Term.T2()>) -> Two<ds, q, a, b>:
   match Y:
-    case Bk.Term.Var{+z0}:
+    case Bk.Term.Var{_}:
       VF.apart(Two<ds, q, a, b>, 0n, 3n, {==}, e, {==})
-    case Bk.Term.Ref{+z0}:
+    case Bk.Term.Ref{_}:
       VF.apart(Two<ds, q, a, b>, 0n, 3n, {==}, e, {==})
-    case Bk.Term.Ann{+z0, +z1}:
+    case Bk.Term.Ann{_, _}:
       VF.apart(Two<ds, q, a, b>, 0n, 3n, {==}, e, {==})
-    case Bk.Term.Let{+z0, +z1, +z2}:
+    case Bk.Term.Let{_, _, _}:
       VF.apart(Two<ds, q, a, b>, 0n, 3n, {==}, e, {==})
-    case Bk.Term.Typ{+z0}:
+    case Bk.Term.Typ{_}:
       VF.apart(Two<ds, q, a, b>, 1n, 3n, {==}, e, {==})
-    case Bk.Term.Min{+z0, +z1}:
+    case Bk.Term.Min{_, _}:
       VF.apart(Two<ds, q, a, b>, 0n, 3n, {==}, e, {==})
-    case Bk.Term.All{+z0, +z1, +z2}:
+    case Bk.Term.All{_, _, _}:
       VF.apart(Two<ds, q, a, b>, 2n, 3n, {==}, e, {==})
-    case Bk.Term.Lam{+z0, +z1}:
+    case Bk.Term.Lam{_, _}:
       VF.apart(Two<ds, q, a, b>, 0n, 3n, {==}, e, {==})
-    case Bk.Term.App{+z0, +z1, +z2}:
+    case Bk.Term.App{_, _, _}:
       VF.apart(Two<ds, q, a, b>, 0n, 3n, {==}, e, {==})
     case Bk.Term.Sig{+z0, +z1, +z2}:
-      two.gen(ds, q, a, b, A, B, pa, pb, z0, z1, z2, c, RG.gen(ds, Nil{}, Bk.Term.Sig{z0, z1, z2}, Th.Term.T2(), p, Th.Term.T2(), {==}))
-    case Bk.Term.Tup{+z0, +z1, +z2}:
+      two.gen(ds, q, a, b, A, B, pa, pb, z0, z1, z2, c, RG.gen(ds, Nil{}, Y, Th.Term.T2(), p, Th.Term.T2(), {==}))
+    case Bk.Term.Tup{_, _, _}:
       VF.apart(Two<ds, q, a, b>, 0n, 3n, {==}, e, {==})
-    case Bk.Term.Prj{+z0}:
+    case Bk.Term.Prj{_}:
       VF.apart(Two<ds, q, a, b>, 0n, 3n, {==}, e, {==})
-    case Bk.Term.Enu{+z0}:
+    case Bk.Term.Enu{_}:
       VF.apart(Two<ds, q, a, b>, 4n, 3n, {==}, e, {==})
-    case Bk.Term.Lab{+z0}:
+    case Bk.Term.Lab{_}:
       VF.apart(Two<ds, q, a, b>, 0n, 3n, {==}, e, {==})
-    case Bk.Term.Mat{+z0, +z1, +z2}:
+    case Bk.Term.Mat{_, _, _}:
       VF.apart(Two<ds, q, a, b>, 0n, 3n, {==}, e, {==})
     case Bk.Term.Efq{}:
       VF.apart(Two<ds, q, a, b>, 0n, 3n, {==}, e, {==})
-    case Bk.Term.Eql{+z0, +z1, +z2}:
+    case Bk.Term.Eql{_, _, _}:
       VF.apart(Two<ds, q, a, b>, 5n, 3n, {==}, e, {==})
     case Bk.Term.Rfl{}:
       VF.apart(Two<ds, q, a, b>, 0n, 3n, {==}, e, {==})
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
+    case Bk.Term.Rwt{_, _, _}:
       VF.apart(Two<ds, q, a, b>, 0n, 3n, {==}, e, {==})
 
 def two.of(+ds: List<&2, Bk.Def>, +q: Bk.Quan, +a: Bk.Term, -b: Bk.Term, +A: Bk.Term, +B: Bk.Term, pa: TD.TypedD<ds, Nil{}, a, A>, pb: TD.TypedD<ds, Nil{}, b, Ev.Term.inst(B, a)>, +T: Bk.Term, c: TD.ConvD<ds, T, Bk.Term.Sig{q, A, B}>, x: OfKind<ds, T, Th.Term.T2(), 2n>) -> Two<ds, q, a, b>:
@@ -237,41 +237,41 @@ def data_tup(-ds: List<&2, Bk.Def>, +q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, va: {
 # (Lean: canon_data)
 def data(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +t: Bk.Term, +T: Bk.Term, p: TD.TypedD<ds, Nil{}, t, T>, pT: TD.TypedD<ds, Nil{}, T, Th.Term.T2()>, +v: {Ev.Eval.vals(ds, t, False{}) == True{} : Bool}) -> {Ev.Term.is_data(t) == True{} : Bool}:
   match t:
-    case Bk.Term.Var{+z0}:
+    case Bk.Term.Var{_}:
       v
     case Bk.Term.Ref{+z0}:
-      low_form(ds, book, {False{} == True{} : Bool}, T, 1n, {==}, pT, VF.form(ds, book, live, Bk.Term.Ref{z0}, T, p, v))
-    case Bk.Term.Ann{+z0, +z1}:
+      low_form(ds, book, {False{} == True{} : Bool}, T, 1n, {==}, pT, VF.form(ds, book, live, t, T, p, v))
+    case Bk.Term.Ann{_, _}:
       v
-    case Bk.Term.Let{+z0, +z1, +z2}:
+    case Bk.Term.Let{_, _, _}:
       v
     case Bk.Term.Typ{+z0}:
-      low_form(ds, book, {False{} == True{} : Bool}, T, 0n, {==}, pT, VF.form(ds, book, live, Bk.Term.Typ{z0}, T, p, v))
-    case Bk.Term.Min{+z0, +z1}:
+      low_form(ds, book, {False{} == True{} : Bool}, T, 0n, {==}, pT, VF.form(ds, book, live, t, T, p, v))
+    case Bk.Term.Min{_, _}:
       v
     case Bk.Term.All{+z0, +z1, +z2}:
-      low_form(ds, book, {False{} == True{} : Bool}, T, 0n, {==}, pT, VF.form(ds, book, live, Bk.Term.All{z0, z1, z2}, T, p, v))
+      low_form(ds, book, {False{} == True{} : Bool}, T, 0n, {==}, pT, VF.form(ds, book, live, t, T, p, v))
     case Bk.Term.Lam{+z0, +z1}:
-      low_form(ds, book, {False{} == True{} : Bool}, T, 1n, {==}, pT, VF.form(ds, book, live, Bk.Term.Lam{z0, z1}, T, p, v))
+      low_form(ds, book, {False{} == True{} : Bool}, T, 1n, {==}, pT, VF.form(ds, book, live, t, T, p, v))
     case Bk.Term.App{+z0, +z1, +z2}:
-      low_form(ds, book, {False{} == True{} : Bool}, T, 1n, {==}, pT, VF.form(ds, book, live, Bk.Term.App{z0, z1, z2}, T, p, v))
+      low_form(ds, book, {False{} == True{} : Bool}, T, 1n, {==}, pT, VF.form(ds, book, live, t, T, p, v))
     case Bk.Term.Sig{+z0, +z1, +z2}:
-      low_form(ds, book, {False{} == True{} : Bool}, T, 0n, {==}, pT, VF.form(ds, book, live, Bk.Term.Sig{z0, z1, z2}, T, p, v))
+      low_form(ds, book, {False{} == True{} : Bool}, T, 0n, {==}, pT, VF.form(ds, book, live, t, T, p, v))
     case Bk.Term.Tup{+z0, +z1, +z2}:
-      data_tup(ds, z0, z1, z2, K.and.l(Bool.or(Bool.not(Ev.Quan.live(z0)), Ev.Eval.vals(ds, z1, False{})), Ev.Eval.vals(ds, z2, False{}), v), two(ds, book, z0, z1, z2, T, pT, RG.gen(ds, Nil{}, Bk.Term.Tup{z0, z1, z2}, T, p, T, {==})), A => pa => pA => va => data(ds, book, live, z1, A, pa, pA, va), A2 => pb => pB => data(ds, book, live, z2, A2, pb, pB, K.and.r(Bool.or(Bool.not(Ev.Quan.live(z0)), Ev.Eval.vals(ds, z1, False{})), Ev.Eval.vals(ds, z2, False{}), v)))
+      data_tup(ds, z0, z1, z2, K.and.l(Bool.or(Bool.not(Ev.Quan.live(z0)), Ev.Eval.vals(ds, z1, False{})), Ev.Eval.vals(ds, z2, False{}), v), two(ds, book, z0, z1, z2, T, pT, RG.gen(ds, Nil{}, t, T, p, T, {==})), A => pa => pA => va => data(ds, book, live, z1, A, pa, pA, va), A2 => pb => pB => data(ds, book, live, z2, A2, pb, pB, K.and.r(Bool.or(Bool.not(Ev.Quan.live(z0)), Ev.Eval.vals(ds, z1, False{})), Ev.Eval.vals(ds, z2, False{}), v)))
     case Bk.Term.Prj{+z0}:
-      low_form(ds, book, {False{} == True{} : Bool}, T, 1n, {==}, pT, VF.form(ds, book, live, Bk.Term.Prj{z0}, T, p, v))
+      low_form(ds, book, {False{} == True{} : Bool}, T, 1n, {==}, pT, VF.form(ds, book, live, t, T, p, v))
     case Bk.Term.Enu{+z0}:
-      low_form(ds, book, {False{} == True{} : Bool}, T, 0n, {==}, pT, VF.form(ds, book, live, Bk.Term.Enu{z0}, T, p, v))
-    case Bk.Term.Lab{+z0}:
+      low_form(ds, book, {False{} == True{} : Bool}, T, 0n, {==}, pT, VF.form(ds, book, live, t, T, p, v))
+    case Bk.Term.Lab{_}:
       {==}
     case Bk.Term.Mat{+z0, +z1, +z2}:
-      low_form(ds, book, {False{} == True{} : Bool}, T, 1n, {==}, pT, VF.form(ds, book, live, Bk.Term.Mat{z0, z1, z2}, T, p, v))
+      low_form(ds, book, {False{} == True{} : Bool}, T, 1n, {==}, pT, VF.form(ds, book, live, t, T, p, v))
     case Bk.Term.Efq{}:
-      low_form(ds, book, {False{} == True{} : Bool}, T, 1n, {==}, pT, VF.form(ds, book, live, Bk.Term.Efq{}, T, p, v))
+      low_form(ds, book, {False{} == True{} : Bool}, T, 1n, {==}, pT, VF.form(ds, book, live, t, T, p, v))
     case Bk.Term.Eql{+z0, +z1, +z2}:
-      low_form(ds, book, {False{} == True{} : Bool}, T, 0n, {==}, pT, VF.form(ds, book, live, Bk.Term.Eql{z0, z1, z2}, T, p, v))
+      low_form(ds, book, {False{} == True{} : Bool}, T, 0n, {==}, pT, VF.form(ds, book, live, t, T, p, v))
     case Bk.Term.Rfl{}:
       {==}
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
+    case Bk.Term.Rwt{_, _, _}:
       v

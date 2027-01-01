@@ -53,7 +53,7 @@ def Rem.if(b: Bool, y: Lk.Func, rest: Fns(), more: Unit -> Fns()) -> Fns():
 def Rem(fs: Fns(), +x: Lk.Func) -> Fns():
   match fs:
     case Nil{}:
-      Nil{}
+      fs
     case Con{+y, +rest}:
       Rem.if(Is(x, y), y, rest, u => Rem(rest, x))
 
@@ -145,7 +145,7 @@ def perm.nil(ys: Fns(), g: Same(Nil{}, ys, ys)) -> {0n == Len(ys) : Nat}:
       {==}
     case Con{+y, +rest}:
       (e, _) = g
-      zero.succ({0n == 1n+Len(rest) : Nat}, Of(rest, y), Equal.trans(Nat, 0n, Of(Con{y, rest}, y), 1n+Of(rest, y), e, self.of(y, rest)))
+      zero.succ({0n == 1n+Len(rest) : Nat}, Of(rest, y), Equal.trans(Nat, 0n, Of(ys, y), 1n+Of(rest, y), e, self.of(y, rest)))
 
 # FACT: two lists that have each of their functions equally often are of one length
 def perm(xs: Fns(), +ys: Fns(), h: Same(xs, ys, xs), g: Same(xs, ys, ys)) -> {Len(xs) == Len(ys) : Nat}:
@@ -154,9 +154,9 @@ def perm(xs: Fns(), +ys: Fns(), h: Same(xs, ys, xs), g: Same(xs, ys, ys)) -> {Le
       perm.nil(ys, g)
     case Con{+x, +rest}:
       (hx, hr) = h
-      +e = {Equal.trans(Nat, Of(ys, x), Of(Con{x, rest}, x), 1n+Of(rest, x), Equal.sym(Nat, Of(Con{x, rest}, x), Of(ys, x), hx), self.of(x, rest)) : {Of(ys, x) == 1n+Of(rest, x) : Nat}}
+      +e = {Equal.trans(Nat, Of(ys, x), Of(xs, x), 1n+Of(rest, x), Equal.sym(Nat, Of(xs, x), Of(ys, x), hx), self.of(x, rest)) : {Of(ys, x) == 1n+Of(rest, x) : Nat}}
       Equal.trans(Nat, 1n+Len(rest), 1n+Len(Rem(ys, x)), Len(ys), Equal.cong(Nat, Nat, n => 1n+n, Len(rest), Len(Rem(ys, x)),
-          perm(rest, Rem(ys, x), less.all(rest, x, rest, ys, Of(rest, x), e, hr), less.all(Rem(ys, x), x, rest, ys, Of(rest, x), e, rem.all(ys, x, z => {Of(Con{x, rest}, z) == Of(ys, z) : Nat}, g)))),
+          perm(rest, Rem(ys, x), less.all(rest, x, rest, ys, Of(rest, x), e, hr), less.all(Rem(ys, x), x, rest, ys, Of(rest, x), e, rem.all(ys, x, z => {Of(xs, z) == Of(ys, z) : Nat}, g)))),
         Equal.sym(Nat, Len(ys), 1n+Len(Rem(ys, x)), rem.len(ys, x, Of(rest, x), e)))
 
 # The functions of the homes
@@ -166,7 +166,7 @@ def perm(xs: Fns(), +ys: Fns(), h: Same(xs, ys, xs), g: Same(xs, ys, ys)) -> {Le
 def Funcs(gs: G.Reg()) -> Fns():
   match gs:
     case Nil{}:
-      Nil{}
+      gs
     case Con{Nb.Part{h, o}, rest}:
       Lk.Maybe.funcs(h, Some{o}, Funcs(rest))
 
@@ -218,7 +218,7 @@ def of.nth(bs: List<&2, Ob.Body>, k: Nat, +h: Nt.Home, +n: Nat, +r: Fns(), +c: O
     case Nil{} +j:
       K.none.some(Ob.Body, {Of(r, F.Fn(h, Nat.add(n, j), c)) == 1n+Of(r, F.Fn(h, Nat.add(n, j), c)) : Nat}, b0, e)
     case Con{+b, +rest} 0n:
-      %Equal.sym(Nat, Nat.add(n, 0n), n, K.add.zero(n)) : {Of(F.Fns.of(Con{b, rest}, h, n, r), F.Fn(h, _, c)) == 1n+Of(r, F.Fn(h, _, c)) : Nat}
+      %Equal.sym(Nat, Nat.add(n, 0n), n, K.add.zero(n)) : {Of(F.Fns.of(bs, h, n, r), F.Fn(h, _, c)) == 1n+Of(r, F.Fn(h, _, c)) : Nat}
       %Equal.sym(Cmp, Lk.Func.cmp(F.Fn(h, n, c), F.Fn(h, n, b)), EQ{}, F.fn.refl(h, n, c, b)) : {C.Hit(Cmp.is_eq(_), Of(F.Fns.of(rest, h, 1n+n, r), F.Fn(h, n, c))) == 1n+Of(r, F.Fn(h, n, c)) : Nat}
       Equal.cong(Nat, Nat, m => 1n+m, Of(F.Fns.of(rest, h, 1n+n, r), F.Fn(h, n, c)), Of(r, F.Fn(h, n, c)), of.late(rest, h, 1n+n, r, F.Fn(h, n, c), E.lt.self(n)))
     case Con{+b, +rest} 1n++j:
@@ -276,7 +276,7 @@ def once.if(c: Cmp, +i: Nt.Home, +o: Ob.Obj, +rest: G.Reg(), +h: Nt.Home, +u: Na
       nth.some(List.get(&2, Ob.Body, Lk.Obj.bodies(o), u), o, h, u, b, f, rest, {==}, e, of.none(rest, F.Fn(h, u, b), low.none(rest, i, o, F.Fn(h, u, b), hi, l)))
     case GT{}:
       Equal.trans(Nat, Of(F.Fns.of(Lk.Obj.bodies(o), i, 0n, Funcs(rest)), F.Fn(h, u, b)), Of(Funcs(rest), F.Fn(h, u, b)), 1n,
-        of.home(Lk.Obj.bodies(o), i, 0n, Funcs(rest), F.Fn(h, u, b), Equal.cong(Cmp, Bool, x => Cmp.is_eq(x), Lk.Home.cmp(h, i), GT{}, ec)), ih(e))
+        of.home(Lk.Obj.bodies(o), i, 0n, Funcs(rest), F.Fn(h, u, b), Equal.cong(Cmp, Bool, x => Cmp.is_eq(x), Lk.Home.cmp(h, i), c, ec)), ih(e))
 
 # FACT: a function of the homes is there once
 def once(gs: G.Reg(), +h: Nt.Home, +u: Nat, +b: Ob.Body, +f: Lk.Func, gi: G.Is(gs), e: {St.Fun(gs, h, u) == Some{f} : E.One()}) -> {Of(Funcs(gs), F.Fn(h, u, b)) == 1n : Nat}:
@@ -303,8 +303,8 @@ def fns.now(bs: List<&2, Ob.Body>, +pre: List<&2, Ob.Body>, +h: Nt.Home, +o: Ob.
       (Pg.now.of(F.Fn(h, n, b), g,
           (%Equal.sym(G.Obj(), G.Get(g, h), Some{o}, eg) : {E.Of(_, h, n) == Some{F.Fn(h, n, b)} : E.One()};
            (%eb : {E.Its(h, n, List.get(&2, Ob.Body, _, n)) == Some{F.Fn(h, n, b)} : E.One()};
-            Equal.cong(Maybe<&2, Ob.Body>, E.One(), m => E.Its(h, n, m), List.get(&2, Ob.Body, Pg.Back(pre, Con{b, rest}), n), Some{b},
-              (%K.add.zero(n) : {List.get(&2, Ob.Body, Pg.Back(pre, Con{b, rest}), _) == Some{b} : Maybe<&2, Ob.Body>}; Pg.back.get(pre, Con{b, rest}, 0n)))))),
+            Equal.cong(Maybe<&2, Ob.Body>, E.One(), m => E.Its(h, n, m), List.get(&2, Ob.Body, Pg.Back(pre, bs), n), Some{b},
+              (%K.add.zero(n) : {List.get(&2, Ob.Body, Pg.Back(pre, bs), _) == Some{b} : Maybe<&2, Ob.Body>}; Pg.back.get(pre, bs, 0n)))))),
         fns.now(rest, Con{b, pre}, h, o, g, r, eg, eb, hr))
 
 def funcs.now(gs: G.Reg(), +g: G.Reg(), h: S.All(Nb.Part, gs, p => S.Has(~Nb.Part, ~G.cmp, g, p))) -> S.All(Lk.Func, Funcs(gs), z => Pg.Now(g, z)):
@@ -370,7 +370,7 @@ def page.no(fs: Fns(), +deep: Nat, -g: G.Reg(), +b: U32, +a: Nat, +z: Lk.Func, h
     case Con{+f, +rest}:
       (hf, hr) = h
       +ef = its.page(deep, g, b, a, f, hf)
-      Equal.trans(Nat, Of(Con{f, rest}, z), Of(rest, z), 0n, of.skip(z, f, rest, E.not.by(Is(z, f), e =>
+      Equal.trans(Nat, Of(fs, z), Of(rest, z), 0n, of.skip(z, f, rest, E.not.by(Is(z, f), e =>
           (%K.eq.refl(a) : {_ == False{} : Bool};
            (%Equal.trans(Nat, Zp(deep, b, z), St.Page.of(deep, b, f), a, Pg.page.eq(deep, b, z, f, E.is.eq(Lk.Func.cmp(z, f), e)), ef) : {Nat.is_eq(_, a) == False{} : Bool}; ne) : {True{} == False{} : Bool}))), page.no(rest, deep, g, b, a, z, hr, ne))
 
@@ -413,13 +413,13 @@ def one.if(c: Bool, +e: Nat, +deep: Nat, +g: G.Reg(), +b: U32, +a: Nat, +t: Lk.P
     case True{}:
       (l, r) = s
       then.sum(Ti.Flat(e, Lk.Pages.lo(t)), Ti.Flat(e, Lk.Pages.hi(t)), z, 1n, 0n, il({==}, o, l),
-        below(e, deep, g, b, Nat.add(a, R.Two(e)), Lk.Pages.hi(t), z, (%Equal.sym(Nat, Zp(deep, b, z), Nat.add(a, q), ep) : {Nat.is_lt(_, Nat.add(a, R.Two(e))) == True{} : Bool};
-          (%Equal.sym(Cmp, Nat.cmp(Nat.add(a, q), Nat.add(a, R.Two(e))), Nat.cmp(q, R.Two(e)), T.cmp.add(a, q, R.Two(e))) : {Cmp.is_lt(_) == True{} : Bool}; (%R.half.two(e, hd) : {Nat.is_lt(q, _) == True{} : Bool}; ec))), r))
+        below(e, deep, g, b, Nat.add(a, R.Two(e)), Lk.Pages.hi(t), z, (%Equal.sym(Nat, Zp(deep, b, z), Nat.add(a, q), ep) : {Nat.is_lt(_, Nat.add(a, R.Two(e))) == c : Bool};
+          (%Equal.sym(Cmp, Nat.cmp(Nat.add(a, q), Nat.add(a, R.Two(e))), Nat.cmp(q, R.Two(e)), T.cmp.add(a, q, R.Two(e))) : {Cmp.is_lt(_) == c : Bool}; (%R.half.two(e, hd) : {Nat.is_lt(q, _) == c : Bool}; ec))), r))
     case False{}:
       (l, r) = s
       then.sum(Ti.Flat(e, Lk.Pages.lo(t)), Ti.Flat(e, Lk.Pages.hi(t)), z, 0n, 1n,
         above(e, deep, g, b, a, Lk.Pages.lo(t), z, (%Equal.sym(Nat, Zp(deep, b, z), Nat.add(a, q), ep) : {Nat.is_le(Nat.add(a, R.Two(e)), _) == True{} : Bool};
-          K.le.mono(a, R.Two(e), q, K.lt.not(q, R.Two(e), (%R.half.two(e, hd) : {Nat.is_lt(q, _) == False{} : Bool}; ec)))), l),
+          K.le.mono(a, R.Two(e), q, K.lt.not(q, R.Two(e), (%R.half.two(e, hd) : {Nat.is_lt(q, _) == c : Bool}; ec)))), l),
         ih({==}, o, r))
 
 def one(d: Nat, +deep: Nat, +g: G.Reg(), +b: U32, +a: Nat, +t: Lk.Pages, +q: Nat, +z: Lk.Func, +hd: {Nat.is_le(d, 32n) == True{} : Bool}, +hq: {Nat.is_lt(q, R.Two(d)) == True{} : Bool}, +ep: {Zp(deep, b, z) == Nat.add(a, q) : Nat}, s: St.Sound(d, deep, g, b, a, t),

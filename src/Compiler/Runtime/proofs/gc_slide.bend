@@ -30,7 +30,7 @@ def Shift.word(+x: Nat, +to: Nat, w: Nt.Wd) -> Nt.Wd:
 def Shift.words(+x: Nat, +to: Nat, ws: List<&2, Nt.Wd>) -> List<&2, Nt.Wd>:
   match ws:
     case Nil{}:
-      Nil{}
+      ws
     case Con{w, rest}:
       Con{Shift.word(x, to, w), Shift.words(x, to, rest)}
 

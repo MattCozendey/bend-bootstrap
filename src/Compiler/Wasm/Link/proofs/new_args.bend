@@ -84,8 +84,8 @@ def args(es: List<&2, Nt.Exp>, +p: Pc.Pl, +j: U32, +ps: Pc.Is(), +st: Pc.Els(), 
   +eu: {Nt.Exp.runs(es, ws, m, gs, pages) == Some{us} : Maybe<&2, Sa.Wds()>}) -> Args(es, p, j, hp, ps, st, h, l, us, a):
   match es:
     case Nil{}:
-      %K.some.inj(Sa.Wds(), Nil{}, us, eu) : Args(Nil{}, p, j, hp, ps, st, h, l, _, a)
-      (Nil{}, (Unit{}, Pc.none(p, ps, st, h, l)))
+      %K.some.inj(Sa.Wds(), es, us, eu) : Args(es, p, j, hp, ps, st, h, l, _, a)
+      (es, (Unit{}, Pc.none(p, ps, st, h, l)))
     case Con{+e, +rest}:
       args.con(e, rest, p, j, hp, ps, st, h, l, us, a, Nt.Exp.run(e, ws, m, gs, pages), Nt.Exp.runs(rest, ws, m, gs, pages), r, Ie.cons.inv(Nt.Exp.run(e, ws, m, gs, pages), Nt.Exp.runs(rest, ws, m, gs, pages), us, eu), Sr.get.reg(p, j, Em.Put.wrap(Em.Exp.put(e, Em.At{Pc.Pl.t(p), hp}, Em.Args.put(rest, j, Em.At{Pc.Pl.t(p), hp}, ps))), st, h, l, Op.Ah(a), Op.Al(a), ap, at),
         w => ew => h1 => l1 => Se.exp(e, p, Em.Args.put(rest, j, Em.At{Pc.Pl.t(p), hp}, ps), Con{Fg.El.u{Op.Al(a)}, st}, h1, l1, w, r, md, hp, ws, m, gs, pages, few, s, K.p2.fst(La.Labs(e, Pc.Pl.n(p)), Wl.Exps.labs(rest, Pc.Pl.n(p)), g), K.and.l(Nt.Exp.is_valid(e, Sa.Len(ws)), Nt.Exp.all_valid(rest, Sa.Len(ws)), v), ew),

@@ -47,7 +47,7 @@ def bytes.homes(i: List<&2, Word(8n)>, +r: List<&2, Nt.Home>) -> {Bp.Val.homes(F
   match i:
     case Nil{}:
       {==}
-    case Con{+b, +rest}:
+    case Con{_, +rest}:
       bytes.homes(rest, r)
 
 def start.within(k: Maybe<&2, Fl.Val>, u: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>, +E: D.Env, +p: Fs.Prog, h: B.Waiting(k, u, E, p)) -> S.Within(Fs.Turn.start(k, i), S.Env.names(E), p):
@@ -55,14 +55,14 @@ def start.within(k: Maybe<&2, Fl.Val>, u: Maybe<&2, Cd.Val>, +i: List<&2, Word(8
     case None{} None{}:
       %Equal.sym(List<&2, Nt.Home>, Bp.Val.homes(Fs.Bytes.val(i), Nil{}), Nil{}, bytes.homes(i, Nil{})) : R.True(Bp.Homes.within(Con{Nt.Home.rt{}, _}, S.Env.names(E), S.Prog.parts(p)))
       {==}
-    case Some{+f} Some{+g}:
+    case Some{+f} Some{_}:
       (_, (_, w)) = h
       %Equal.sym(List<&2, Nt.Home>, Bp.Val.homes(Fs.Bytes.val(i), Nil{}), Nil{}, bytes.homes(i, Nil{})) : R.True(Bp.Homes.within(Bp.Val.homes(f, _), S.Env.names(E), S.Prog.parts(p)))
       w
-    case None{} Some{+g}:
-      Empty.absurd(S.Within(Fs.Turn.start(None{}, i), S.Env.names(E), p), h)
-    case Some{+f} None{}:
-      Empty.absurd(S.Within(Fs.Turn.start(Some{f}, i), S.Env.names(E), p), h)
+    case None{} Some{_}:
+      Empty.absurd(S.Within(Fs.Turn.start(k, i), S.Env.names(E), p), h)
+    case Some{_} None{}:
+      Empty.absurd(S.Within(Fs.Turn.start(k, i), S.Env.names(E), p), h)
 
 # K held w words at the start of the turn
 def start.held(+x: R.Cx, +w: Nat, l: T.Le(w, R.Cx.words(x))) -> R.Ever(x, w):
@@ -83,10 +83,10 @@ def start.words(k: Maybe<&2, Fl.Val>, u: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n
       %Equal.sym(Nat, Nat.add(Nat.add(a, b), 0n), Nat.add(a, b), T.add.zero(Nat.add(a, b))) : T.Le(_, Nat.add(Sp.Val.words(g, False{}), Sp.Val.words(Sp.Val.of(Pg.Program.bytes(i)), False{})))
       %Tb.own.with(fd, g) : T.Le(Nat.add(a, b), Nat.add(_, Sp.Val.words(Sp.Val.of(Pg.Program.bytes(i)), False{})))
       T.le.add(a, Sp.Val.words(g2, False{}), b, Sp.Val.words(Sp.Val.of(Pg.Program.bytes(i)), False{}), V.val.words(E, f, g2, d), V.val.words(E, Fs.Bytes.val(i), Sp.Val.of(Pg.Program.bytes(i)), B.input.same(E, i)))
-    case None{} Some{+g}:
-      Empty.absurd(T.Le(Fs.State.words(Fs.Turn.start(None{}, i)), Nu.Start.words(Some{g}, i)), h)
-    case Some{+f} None{}:
-      Empty.absurd(T.Le(Fs.State.words(Fs.Turn.start(Some{f}, i)), Nu.Start.words(None{}, i)), h)
+    case None{} Some{_}:
+      Empty.absurd(T.Le(Fs.State.words(Fs.Turn.start(k, i)), Nu.Start.words(u, i)), h)
+    case Some{_} None{}:
+      Empty.absurd(T.Le(Fs.State.words(Fs.Turn.start(k, i)), Nu.Start.words(u, i)), h)
 
 # What a run of the plain code holds
 # ----------------------------------
@@ -95,7 +95,7 @@ def start.words(k: Maybe<&2, Fl.Val>, u: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n
 def words.at(m: Nat, s: Cd.Step, +kd: List<&2, Cd.Def>, +t: Cd.State, +w: Nat, e: {Cd.State.run(m, kd, s) == Cd.Step.next{t} : Cd.Step}, h: {Sp.State.words(kd, t) == Some{w} : Maybe<&2, Nat>}) -> T.Le(w, Nu.Run.words(1n+m, kd, s)):
   match m s:
     case 0n Cd.Step.next{+s0}:
-      %Equal.sym(Cd.Step, Cd.Step.next{s0}, Cd.Step.next{t}, e) : T.Le(w, Nu.Run.words(1n, kd, _))
+      %Equal.sym(Cd.Step, s, Cd.Step.next{t}, e) : T.Le(w, Nu.Run.words(1n, kd, _))
       %Equal.sym(Maybe<&2, Nat>, Sp.State.words(kd, t), Some{w}, h) : T.Le(w, Nat.max(Nu.Words.or(_), 0n))
       Rk.max.l(w, 0n)
     case 1n+(+m0) Cd.Step.next{+s0}:
@@ -103,11 +103,11 @@ def words.at(m: Nat, s: Cd.Step, +kd: List<&2, Cd.Def>, +t: Cd.State, +w: Nat, e
       +b = Nu.Run.words(1n+m0, kd, Cd.State.step(kd, s0))
       T.le.trans(w, b, Nat.max(a, b), words.at(m0, Cd.State.step(kd, s0), kd, t, w, e, h), Rk.max.r(a, b))
     case +m1 Cd.Step.done{+v}:
-      M.k.no(T.Le(w, Nu.Run.words(1n+m1, kd, Cd.Step.done{v})), m1, kd, Cd.Step.done{v}, {==}, t, e)
+      M.k.no(T.Le(w, Nu.Run.words(1n+m1, kd, s)), m1, kd, s, {==}, t, e)
     case +m1 Cd.Step.stuck{}:
-      M.k.no(T.Le(w, Nu.Run.words(1n+m1, kd, Cd.Step.stuck{})), m1, kd, Cd.Step.stuck{}, {==}, t, e)
+      M.k.no(T.Le(w, Nu.Run.words(1n+m1, kd, s)), m1, kd, s, {==}, t, e)
     case +m1 Cd.Step.wrong{}:
-      M.k.no(T.Le(w, Nu.Run.words(1n+m1, kd, Cd.Step.wrong{})), m1, kd, Cd.Step.wrong{}, {==}, t, e)
+      M.k.no(T.Le(w, Nu.Run.words(1n+m1, kd, s)), m1, kd, s, {==}, t, e)
 
 # Whole-code helpers
 # ------------------
@@ -139,28 +139,28 @@ def whole.done(s: Cd.Step, +v: Cd.Val, e: {W.Step.whole(s) == Cd.Step.done{v} : 
     case Cd.Step.done{+v0}:
       (v0, ({==}, Equal.cong(Cd.Step, Cd.Val, z => step.val(z, v), Cd.Step.done{W.Val.all(v0)}, Cd.Step.done{v}, e)))
     case Cd.Step.next{+t}:
-      K.ff(Sigma<&2, &2, Cd.Val, v0 => R.P2({Cd.Step.next{t} == Cd.Step.done{v0} : Cd.Step}, {W.Val.all(v0) == v : Cd.Val})>,
+      K.ff(Sigma<&2, &2, Cd.Val, v0 => R.P2({s == Cd.Step.done{v0} : Cd.Step}, {W.Val.all(v0) == v : Cd.Val})>,
         Equal.cong(Cd.Step, Bool, z => step.is_done(z), Cd.Step.next{W.State.whole(t)}, Cd.Step.done{v}, e))
     case Cd.Step.stuck{}:
-      K.ff(Sigma<&2, &2, Cd.Val, v0 => R.P2({Cd.Step.stuck{} == Cd.Step.done{v0} : Cd.Step}, {W.Val.all(v0) == v : Cd.Val})>,
-        Equal.cong(Cd.Step, Bool, z => step.is_done(z), Cd.Step.stuck{}, Cd.Step.done{v}, e))
+      K.ff(Sigma<&2, &2, Cd.Val, v0 => R.P2({s == Cd.Step.done{v0} : Cd.Step}, {W.Val.all(v0) == v : Cd.Val})>,
+        Equal.cong(Cd.Step, Bool, z => step.is_done(z), s, Cd.Step.done{v}, e))
     case Cd.Step.wrong{}:
-      K.ff(Sigma<&2, &2, Cd.Val, v0 => R.P2({Cd.Step.wrong{} == Cd.Step.done{v0} : Cd.Step}, {W.Val.all(v0) == v : Cd.Val})>,
-        Equal.cong(Cd.Step, Bool, z => step.is_done(z), Cd.Step.wrong{}, Cd.Step.done{v}, e))
+      K.ff(Sigma<&2, &2, Cd.Val, v0 => R.P2({s == Cd.Step.done{v0} : Cd.Step}, {W.Val.all(v0) == v : Cd.Val})>,
+        Equal.cong(Cd.Step, Bool, z => step.is_done(z), s, Cd.Step.done{v}, e))
 
 def whole.stuck(s: Cd.Step, e: {W.Step.whole(s) == Cd.Step.stuck{} : Cd.Step}) -> {s == Cd.Step.stuck{} : Cd.Step}:
   match s:
     case Cd.Step.stuck{}:
       {==}
     case Cd.Step.next{+t}:
-      K.ff({Cd.Step.next{t} == Cd.Step.stuck{} : Cd.Step},
+      K.ff({s == Cd.Step.stuck{} : Cd.Step},
         Equal.cong(Cd.Step, Bool, z => step.is_stuck(z), Cd.Step.next{W.State.whole(t)}, Cd.Step.stuck{}, e))
     case Cd.Step.done{+v}:
-      K.ff({Cd.Step.done{v} == Cd.Step.stuck{} : Cd.Step},
+      K.ff({s == Cd.Step.stuck{} : Cd.Step},
         Equal.cong(Cd.Step, Bool, z => step.is_stuck(z), Cd.Step.done{W.Val.all(v)}, Cd.Step.stuck{}, e))
     case Cd.Step.wrong{}:
-      K.ff({Cd.Step.wrong{} == Cd.Step.stuck{} : Cd.Step},
-        Equal.cong(Cd.Step, Bool, z => step.is_stuck(z), Cd.Step.wrong{}, Cd.Step.stuck{}, e))
+      K.ff({s == Cd.Step.stuck{} : Cd.Step},
+        Equal.cong(Cd.Step, Bool, z => step.is_stuck(z), s, Cd.Step.stuck{}, e))
 
 def is_next.whole(s: Cd.Step) -> {M.k.is_next(W.Step.whole(s)) == M.k.is_next(s) : Bool}:
   match s:
@@ -178,7 +178,7 @@ def raw.same.plain(a: Fs.Turn, b: Nu.Turn, +ds: List<&2, Bk.Def>, +ts: List<&2, 
   match a b:
     case Fs.Turn.halt{_} Nu.Turn.halt{_}:
       h
-    case Fs.Turn.ask{+r, +k} Nu.Turn.ask{+r2, +u}:
+    case Fs.Turn.ask{_, +k} Nu.Turn.ask{_, +u}:
       (er, w) = h
       (er, (%Equal.sym(Bool, Bw.Book.found(ds), False{}, ef) : B.Waiting.raw(Some{k}, Some{N.Val.with(_, u)}, D.Env{ds, ts}, p); w))
     case Fs.Turn.none{} Nu.Turn.none{}:
@@ -217,7 +217,7 @@ def raw.same.whole(a: Fs.Turn, b: Nu.Turn, +ds: List<&2, Bk.Def>, +ts: List<&2, 
   match a b:
     case Fs.Turn.halt{_} Nu.Turn.halt{_}:
       h
-    case Fs.Turn.ask{+r, +k} Nu.Turn.ask{+r2, +u}:
+    case Fs.Turn.ask{_, +k} Nu.Turn.ask{_, +u}:
       (er, w) = h
       (er, (%Equal.sym(Bool, Bw.Book.found(ds), True{}, ef) : B.Waiting.raw(Some{k}, Some{N.Val.with(_, u)}, D.Env{ds, ts}, p); w))
     case Fs.Turn.none{} Nu.Turn.none{}:
@@ -272,14 +272,14 @@ def words.made.if(fd: Bool, +ds: List<&2, Bk.Def>, +js: List<&2, List<&2, Word(8
   h: {Sp.State.words(Bw.Defs.code(ds, fd, Nv.Sigs.of(ds)), t) == Some{v} : Maybe<&2, Nat>}) -> T.Le(v, Nu.Run.words(1n+m, Nv.Book.code(ds), Nu.Turn.start(u, ds, i))):
   match fd:
     case False{}:
-      +e1 = {(%Bw.code.plain(ds, Nv.Sigs.of(ds)) : {Cd.State.run(m, _, N.Turn.start.if(False{}, u, ds, i)) == Cd.Step.next{t} : Cd.Step}; e) : {Cd.State.run(m, Nv.Book.code(ds), N.Turn.start.if(False{}, u, ds, i)) == Cd.Step.next{t} : Cd.Step}}
+      +e1 = {(%Bw.code.plain(ds, Nv.Sigs.of(ds)) : {Cd.State.run(m, _, N.Turn.start.if(fd, u, ds, i)) == Cd.Step.next{t} : Cd.Step}; e) : {Cd.State.run(m, Nv.Book.code(ds), N.Turn.start.if(fd, u, ds, i)) == Cd.Step.next{t} : Cd.Step}}
       +e2 = {(%Rs.start.plain(u, ds, i) : {Cd.State.run(m, Nv.Book.code(ds), _) == Cd.Step.next{t} : Cd.Step}; e1) : {Cd.State.run(m, Nv.Book.code(ds), Nu.Turn.start(u, ds, i)) == Cd.Step.next{t} : Cd.Step}}
       +h1 = {(%Bw.code.plain(ds, Nv.Sigs.of(ds)) : {Sp.State.words(_, t) == Some{v} : Maybe<&2, Nat>}; h) : {Sp.State.words(Nv.Book.code(ds), t) == Some{v} : Maybe<&2, Nat>}}
       words.at(m, Nu.Turn.start(u, ds, i), Nv.Book.code(ds), t, v, e2, h1)
     case True{}:
       +kd = Nv.Book.code(ds)
       +wp = Kt.turn.wp(ds, u, i, Kt.waits.wk(js, ds, u, ws))
-      +e1 = {(%Bw.code.whole(ds, Nv.Sigs.of(ds)) : {Cd.State.run(m, _, N.Turn.start.if(True{}, u, ds, i)) == Cd.Step.next{t} : Cd.Step}; e) : {Cd.State.run(m, W.Defs.whole(kd), N.Turn.start.if(True{}, u, ds, i)) == Cd.Step.next{t} : Cd.Step}}
+      +e1 = {(%Bw.code.whole(ds, Nv.Sigs.of(ds)) : {Cd.State.run(m, _, N.Turn.start.if(fd, u, ds, i)) == Cd.Step.next{t} : Cd.Step}; e) : {Cd.State.run(m, W.Defs.whole(kd), N.Turn.start.if(fd, u, ds, i)) == Cd.Step.next{t} : Cd.Step}}
       +e2 = {(%Rs.start.whole(u, ds, i) : {Cd.State.run(m, W.Defs.whole(kd), _) == Cd.Step.next{t} : Cd.Step}; e1) : {Cd.State.run(m, W.Defs.whole(kd), Wt.Turn.start(Wt.Val.may(u), ds, i)) == Cd.Step.next{t} : Cd.Step}}
       +e3 = {(%Wt.start.whole(u, ds, i) : {Cd.State.run(m, W.Defs.whole(kd), _) == Cd.Step.next{t} : Cd.Step}; e2) : {Cd.State.run(m, W.Defs.whole(kd), W.Step.whole(Nu.Turn.start(u, ds, i))) == Cd.Step.next{t} : Cd.Step}}
       +h1 = {(%Bw.code.whole(ds, Nv.Sigs.of(ds)) : {Sp.State.words(_, t) == Some{v} : Maybe<&2, Nat>}; h) : {Sp.State.words(W.Defs.whole(kd), t) == Some{v} : Maybe<&2, Nat>}}
@@ -304,14 +304,14 @@ def done.same.if(fd: Bool, +m: Nat, +ds: List<&2, Bk.Def>, +ef: {Bw.Book.found(d
   B.Turn.same(Fs.Val.turn(v), Nu.Book.turn(m, ds, u, i), D.Env{ds, ts}, p):
   match fd:
     case False{}:
-      +at1 = {(%Bw.code.plain(ds, Nv.Sigs.of(ds)) : {Cd.State.run(m, _, N.Turn.start.if(False{}, u, ds, i)) == Cd.Step.done{u2} : Cd.Step}; at) : {Cd.State.run(m, Nv.Book.code(ds), N.Turn.start.if(False{}, u, ds, i)) == Cd.Step.done{u2} : Cd.Step}}
+      +at1 = {(%Bw.code.plain(ds, Nv.Sigs.of(ds)) : {Cd.State.run(m, _, N.Turn.start.if(fd, u, ds, i)) == Cd.Step.done{u2} : Cd.Step}; at) : {Cd.State.run(m, Nv.Book.code(ds), N.Turn.start.if(fd, u, ds, i)) == Cd.Step.done{u2} : Cd.Step}}
       +at2 = {(%Rs.start.plain(u, ds, i) : {Cd.State.run(m, Nv.Book.code(ds), _) == Cd.Step.done{u2} : Cd.Step}; at1) : {Cd.State.run(m, Nv.Book.code(ds), Nu.Turn.start(u, ds, i)) == Cd.Step.done{u2} : Cd.Step}}
       %Equal.sym(Cd.Step, Cd.State.run(m, Nv.Book.code(ds), Nu.Turn.start(u, ds, i)), Cd.Step.done{u2}, at2) : B.Turn.same(Fs.Val.turn(v), Nu.Step.turn(_), D.Env{ds, ts}, p)
       raw.same.plain(Fs.Val.turn(v), Nu.Val.turn(u2), ds, ts, p, ef, B.last.same(D.Env{ds, ts}, p, v, u2, d, t, w))
     case True{}:
       +kd = Nv.Book.code(ds)
       +wp = Kt.turn.wp(ds, u, i, Kt.waits.wk(js, ds, u, ws))
-      +at1 = {(%Bw.code.whole(ds, Nv.Sigs.of(ds)) : {Cd.State.run(m, _, N.Turn.start.if(True{}, u, ds, i)) == Cd.Step.done{u2} : Cd.Step}; at) : {Cd.State.run(m, W.Defs.whole(kd), N.Turn.start.if(True{}, u, ds, i)) == Cd.Step.done{u2} : Cd.Step}}
+      +at1 = {(%Bw.code.whole(ds, Nv.Sigs.of(ds)) : {Cd.State.run(m, _, N.Turn.start.if(fd, u, ds, i)) == Cd.Step.done{u2} : Cd.Step}; at) : {Cd.State.run(m, W.Defs.whole(kd), N.Turn.start.if(fd, u, ds, i)) == Cd.Step.done{u2} : Cd.Step}}
       +at2 = {(%Rs.start.whole(u, ds, i) : {Cd.State.run(m, W.Defs.whole(kd), _) == Cd.Step.done{u2} : Cd.Step}; at1) : {Cd.State.run(m, W.Defs.whole(kd), Wt.Turn.start(Wt.Val.may(u), ds, i)) == Cd.Step.done{u2} : Cd.Step}}
       +at3 = {Equal.trans(Cd.Step, W.Step.whole(Cd.State.run(m, kd, Nu.Turn.start(u, ds, i))), Cd.State.run(m, W.Defs.whole(kd), Wt.Turn.start(Wt.Val.may(u), ds, i)), Cd.Step.done{u2},
         Equal.sym(Cd.Step, Cd.State.run(m, W.Defs.whole(kd), Wt.Turn.start(Wt.Val.may(u), ds, i)), W.Step.whole(Cd.State.run(m, kd, Nu.Turn.start(u, ds, i))), Wt.turn.whole(m, ds, u, i, wp)), at2) : {W.Step.whole(Cd.State.run(m, kd, Nu.Turn.start(u, ds, i))) == Cd.Step.done{u2} : Cd.Step}}
@@ -322,12 +322,12 @@ def stuck.same.if(fd: Bool, +n: Nat, +ds: List<&2, Bk.Def>, +js: List<&2, List<&
   {Cd.State.run(n, Nv.Book.code(ds), Nu.Turn.start(u, ds, i)) == Cd.Step.stuck{} : Cd.Step}:
   match fd:
     case False{}:
-      +e1 = {(%Bw.code.plain(ds, Nv.Sigs.of(ds)) : {Cd.State.run(n, _, N.Turn.start.if(False{}, u, ds, i)) == Cd.Step.stuck{} : Cd.Step}; e) : {Cd.State.run(n, Nv.Book.code(ds), N.Turn.start.if(False{}, u, ds, i)) == Cd.Step.stuck{} : Cd.Step}}
+      +e1 = {(%Bw.code.plain(ds, Nv.Sigs.of(ds)) : {Cd.State.run(n, _, N.Turn.start.if(fd, u, ds, i)) == Cd.Step.stuck{} : Cd.Step}; e) : {Cd.State.run(n, Nv.Book.code(ds), N.Turn.start.if(fd, u, ds, i)) == Cd.Step.stuck{} : Cd.Step}}
       (%Rs.start.plain(u, ds, i) : {Cd.State.run(n, Nv.Book.code(ds), _) == Cd.Step.stuck{} : Cd.Step}; e1)
     case True{}:
       +kd = Nv.Book.code(ds)
       +wp = Kt.turn.wp(ds, u, i, Kt.waits.wk(js, ds, u, ws))
-      +e1 = {(%Bw.code.whole(ds, Nv.Sigs.of(ds)) : {Cd.State.run(n, _, N.Turn.start.if(True{}, u, ds, i)) == Cd.Step.stuck{} : Cd.Step}; e) : {Cd.State.run(n, W.Defs.whole(kd), N.Turn.start.if(True{}, u, ds, i)) == Cd.Step.stuck{} : Cd.Step}}
+      +e1 = {(%Bw.code.whole(ds, Nv.Sigs.of(ds)) : {Cd.State.run(n, _, N.Turn.start.if(fd, u, ds, i)) == Cd.Step.stuck{} : Cd.Step}; e) : {Cd.State.run(n, W.Defs.whole(kd), N.Turn.start.if(fd, u, ds, i)) == Cd.Step.stuck{} : Cd.Step}}
       +e2 = {(%Rs.start.whole(u, ds, i) : {Cd.State.run(n, W.Defs.whole(kd), _) == Cd.Step.stuck{} : Cd.Step}; e1) : {Cd.State.run(n, W.Defs.whole(kd), Wt.Turn.start(Wt.Val.may(u), ds, i)) == Cd.Step.stuck{} : Cd.Step}}
       whole.stuck(Cd.State.run(n, kd, Nu.Turn.start(u, ds, i)),
         Equal.trans(Cd.Step, W.Step.whole(Cd.State.run(n, kd, Nu.Turn.start(u, ds, i))), Cd.State.run(n, W.Defs.whole(kd), Wt.Turn.start(Wt.Val.may(u), ds, i)), Cd.Step.stuck{},
@@ -372,7 +372,7 @@ def ever.turn(+ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +js: List<&2, List<&
 def final.same(r: Fl.Step, +ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +js: List<&2, List<&2, Word(8n)>>, +u: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>, +p: Fs.Prog, ws: Nu.Waits(js, u, ds), f: L.Final(r, p, Turn.x(ds, ts, u, i)), o: {Rk.is_next(r) == False{} : Bool}) ->
   Sigma<&2, &2, Nat, j => B.Turn.same(Fs.Step.turn(r), Nu.Book.turn(j, ds, u, i), D.Env{ds, ts}, p)>:
   match r:
-    case Fl.Step.next{+s}:
+    case Fl.Step.next{_}:
       K.ft(Sigma<&2, &2, Nat, j => B.Turn.same(Fs.Turn.more{}, Nu.Book.turn(j, ds, u, i), D.Env{ds, ts}, p)>, o)
     case Fl.Step.done{+v}:
       ((+m, (+u2, (d, (t, at)))), w) = f
@@ -386,8 +386,8 @@ def final.same(r: Fl.Step, +ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +js: Li
 
 def over.end(r: Fl.Step, h: R.True(B.Turn.is_over(Fs.Step.turn(r)))) -> {Rk.is_next(r) == False{} : Bool}:
   match r:
-    case Fl.Step.next{+s}:
-      K.ff({Rk.is_next(Fl.Step.next{s}) == False{} : Bool}, h)
+    case Fl.Step.next{_}:
+      K.ff({Rk.is_next(r) == False{} : Bool}, h)
     case Fl.Step.done{_}:
       {==}
     case Fl.Step.stuck{}:
@@ -397,8 +397,8 @@ def over.end(r: Fl.Step, h: R.True(B.Turn.is_over(Fs.Step.turn(r)))) -> {Rk.is_n
 
 def past.end(r: Cd.Step, h: R.True(B.Turn.is_past(Nu.Step.turn(r)))) -> {M.k.is_next(r) == False{} : Bool}:
   match r:
-    case Cd.Step.next{+s}:
-      K.ff({M.k.is_next(Cd.Step.next{s}) == False{} : Bool}, h)
+    case Cd.Step.next{_}:
+      K.ff({M.k.is_next(r) == False{} : Bool}, h)
     case Cd.Step.done{_}:
       {==}
     case Cd.Step.stuck{}:
@@ -410,17 +410,17 @@ def past.made.if(fd: Bool, +j: Nat, +ds: List<&2, Bk.Def>, +js: List<&2, List<&2
   {M.k.is_next(Cd.State.run(j, Bw.Defs.code(ds, fd, Nv.Sigs.of(ds)), N.Turn.start.if(fd, u, ds, i))) == False{} : Bool}:
   match fd:
     case False{}:
-      %Equal.sym(List<&2, Cd.Def>, Bw.Defs.code(ds, False{}, Nv.Sigs.of(ds)), Nv.Book.code(ds), Bw.code.plain(ds, Nv.Sigs.of(ds))) :
-        {M.k.is_next(Cd.State.run(j, _, N.Turn.start.if(False{}, u, ds, i))) == False{} : Bool}
-      %Equal.sym(Cd.Step, N.Turn.start.if(False{}, u, ds, i), Nu.Turn.start(u, ds, i), Rs.start.plain(u, ds, i)) :
-        {M.k.is_next(Cd.State.run(j, Nv.Book.code(ds), _)) == False{} : Bool}
+      %Equal.sym(List<&2, Cd.Def>, Bw.Defs.code(ds, fd, Nv.Sigs.of(ds)), Nv.Book.code(ds), Bw.code.plain(ds, Nv.Sigs.of(ds))) :
+        {M.k.is_next(Cd.State.run(j, _, N.Turn.start.if(fd, u, ds, i))) == fd : Bool}
+      %Equal.sym(Cd.Step, N.Turn.start.if(fd, u, ds, i), Nu.Turn.start(u, ds, i), Rs.start.plain(u, ds, i)) :
+        {M.k.is_next(Cd.State.run(j, Nv.Book.code(ds), _)) == fd : Bool}
       past.end(Cd.State.run(j, Nv.Book.code(ds), Nu.Turn.start(u, ds, i)), o)
     case True{}:
       +kd = Nv.Book.code(ds)
       +wp = Kt.turn.wp(ds, u, i, Kt.waits.wk(js, ds, u, ws))
-      %Equal.sym(List<&2, Cd.Def>, Bw.Defs.code(ds, True{}, Nv.Sigs.of(ds)), W.Defs.whole(kd), Bw.code.whole(ds, Nv.Sigs.of(ds))) :
-        {M.k.is_next(Cd.State.run(j, _, N.Turn.start.if(True{}, u, ds, i))) == False{} : Bool}
-      %Equal.sym(Cd.Step, N.Turn.start.if(True{}, u, ds, i), Wt.Turn.start(Wt.Val.may(u), ds, i), Rs.start.whole(u, ds, i)) :
+      %Equal.sym(List<&2, Cd.Def>, Bw.Defs.code(ds, fd, Nv.Sigs.of(ds)), W.Defs.whole(kd), Bw.code.whole(ds, Nv.Sigs.of(ds))) :
+        {M.k.is_next(Cd.State.run(j, _, N.Turn.start.if(fd, u, ds, i))) == False{} : Bool}
+      %Equal.sym(Cd.Step, N.Turn.start.if(fd, u, ds, i), Wt.Turn.start(Wt.Val.may(u), ds, i), Rs.start.whole(u, ds, i)) :
         {M.k.is_next(Cd.State.run(j, W.Defs.whole(kd), _)) == False{} : Bool}
       %Equal.sym(Cd.Step, Cd.State.run(j, W.Defs.whole(kd), Wt.Turn.start(Wt.Val.may(u), ds, i)), W.Step.whole(Cd.State.run(j, kd, Nu.Turn.start(u, ds, i))), Wt.turn.whole(j, ds, u, i, wp)) :
         {M.k.is_next(_) == False{} : Bool}
@@ -533,14 +533,14 @@ def sound.env(E: D.Env, +m: Nat, +ds: List<&2, Bk.Def>, +p: Fs.Prog, +d: {D.Env.
   +h: B.Waiting(k, u, E, p), +b: S.Step.right(Fl.State.step(Fs.Prog.blocks(p), Fs.Turn.start(k, i)), p, B.Turn.cx(E, u, i), 0n, 8n), +o: R.True(B.Turn.is_over(Fs.Flow.turn(m, Fs.Prog.blocks(p), k, i)))) -> Sigma<&2, &2, Nat, j => B.Turn.same(Fs.Flow.turn(m, Fs.Prog.blocks(p), k, i), Nu.Book.turn(j, ds, u, i), E, p)>:
   match E:
     case D.Env{+ds2, +ts}:
-      %d : Sigma<&2, &2, Nat, j => B.Turn.same(Fs.Flow.turn(m, Fs.Prog.blocks(p), k, i), Nu.Book.turn(j, _, u, i), D.Env{ds2, ts}, p)>
+      %d : Sigma<&2, &2, Nat, j => B.Turn.same(Fs.Flow.turn(m, Fs.Prog.blocks(p), k, i), Nu.Book.turn(j, _, u, i), E, p)>
       sound.at(m, ds2, ts, p, w, js, k, u, i, (%Equal.sym(List<&2, Bk.Def>, ds2, ds, d) : Nu.Waits(js, u, _); ws), h, b, o)
 
 def complete.env(E: D.Env, +j: Nat, +ds: List<&2, Bk.Def>, +p: Fs.Prog, +d: {D.Env.book(E) == ds : List<&2, Bk.Def>}, +w: L.Whole(p, E), +js: List<&2, List<&2, Word(8n)>>, +k: Maybe<&2, Fl.Val>, +u: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>, +ws: Nu.Waits(js, u, ds),
   +h: B.Waiting(k, u, E, p), +b: S.Step.right(Fl.State.step(Fs.Prog.blocks(p), Fs.Turn.start(k, i)), p, B.Turn.cx(E, u, i), 0n, 8n), +o: R.True(B.Turn.is_past(Nu.Book.turn(j, ds, u, i)))) -> Sigma<&2, &2, Nat, m => B.Turn.same(Fs.Flow.turn(m, Fs.Prog.blocks(p), k, i), Nu.Book.turn(j, ds, u, i), E, p)>:
   match E:
     case D.Env{+ds2, +ts}:
-      %d : Sigma<&2, &2, Nat, m => B.Turn.same(Fs.Flow.turn(m, Fs.Prog.blocks(p), k, i), Nu.Book.turn(j, _, u, i), D.Env{ds2, ts}, p)>
+      %d : Sigma<&2, &2, Nat, m => B.Turn.same(Fs.Flow.turn(m, Fs.Prog.blocks(p), k, i), Nu.Book.turn(j, _, u, i), E, p)>
       complete.at(j, ds2, ts, p, w, js, k, u, i, (%Equal.sym(List<&2, Bk.Def>, ds2, ds, d) : Nu.Waits(js, u, _); ws), h, b, (%Equal.sym(List<&2, Bk.Def>, ds2, ds, d) : R.True(B.Turn.is_past(Nu.Book.turn(j, _, u, i))); o))
 
 def words.env(E: D.Env, +m: Nat, +ds: List<&2, Bk.Def>, +p: Fs.Prog, +d: {D.Env.book(E) == ds : List<&2, Bk.Def>}, +w: L.Whole(p, E), +js: List<&2, List<&2, Word(8n)>>, +k: Maybe<&2, Fl.Val>, +u: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>, +ws: Nu.Waits(js, u, ds),

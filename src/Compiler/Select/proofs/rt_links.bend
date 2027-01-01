@@ -150,10 +150,10 @@ def writes.words(us: List<&2, Write>, +m: List<&2, Nt.Wd>, +lo: Nat, +hi: Nat, +
       {==}
     case Con{Write{+b, +ws}, +rest} Inl{+h} Tuple{Tuple{low, _}, t}:
       +n = Writes.put(rest, m)
-      Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(k, Nt.Mem.put(ws, n, b), a), Hp.Mem.words(k, n, a), Hp.Mem.words(k, m, a), M.put.low(ws, k, n, b, a, K.le.trans(Nat.add(k, a), lo, b, h, low)), writes.words(rest, m, lo, hi, a, k, Inl{h}, t))
+      Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(k, Nt.Mem.put(ws, n, b), a), Hp.Mem.words(k, n, a), Hp.Mem.words(k, m, a), M.put.low(ws, k, n, b, a, K.le.trans(Nat.add(k, a), lo, b, h, low)), writes.words(rest, m, lo, hi, a, k, far, t))
     case Con{Write{+b, +ws}, +rest} Inr{+h} Tuple{Tuple{_, high}, t}:
       +n = Writes.put(rest, m)
-      Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(k, Nt.Mem.put(ws, n, b), a), Hp.Mem.words(k, n, a), Hp.Mem.words(k, m, a), M.put.high(ws, k, n, b, a, K.le.trans(Nat.add(M.len(ws), b), hi, a, high, h)), writes.words(rest, m, lo, hi, a, k, Inr{h}, t))
+      Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(k, Nt.Mem.put(ws, n, b), a), Hp.Mem.words(k, n, a), Hp.Mem.words(k, m, a), M.put.high(ws, k, n, b, a, K.le.trans(Nat.add(M.len(ws), b), hi, a, high, h)), writes.words(rest, m, lo, hi, a, k, far, t))
 
 # LAW: the k words at a stay when they lie below lo, or from hi on
 def wrote.words(+m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>, +lo: Nat, +hi: Nat, w: Wrote(m, n, lo, hi), +a: Nat, +k: Nat, +far: Gc.Alt(Gc.Le(Nat.add(k, a), lo), Gc.Le(hi, a))) -> {Hp.Mem.words(k, n, a) == Hp.Mem.words(k, m, a) : List<&2, Nt.Wd>}:
@@ -178,7 +178,7 @@ def Cells.after(+a: Nat, h: Ss.Here, k: Ss.Here) -> Data:
 
 def cells.after(-a: Nat, h: Ss.Here, k: Ss.Here, c: Cells.after(a, h, k)) -> Ss.Here.after(a, h, k):
   match h k c:
-    case Ss.Here{_, _, +g, _, _} Ss.Here{_, _, +i, _, _} Tuple{keeps, Tuple{e, more}}:
+    case Ss.Here{_, _, _, _, _} Ss.Here{_, _, +i, _, _} Tuple{keeps, Tuple{e, more}}:
       (keeps, ((%e : Ah.Asked(_, i); Ah.asked.refl(i)), more))
 
 # after some new pairs the heap h is c, where t holds their value v. Only the words of the
@@ -186,7 +186,7 @@ def cells.after(-a: Nat, h: Ss.Here, k: Ss.Here, c: Cells.after(a, h, k)) -> Ss.
 def Linked(+x: Ss.Fix, +need: Nat, h: Ss.Here, c: Ss.Here, +v: Fl.Val, +t: Nt.Wd) -> Data:
   match h c:
     case Ss.Here{+m, +r, +g, +new, +old} Ss.Here{+mc, +rc, +gc, +nc, +oc}:
-      Gc.And(Ss.Here.live(x, Ss.Here{mc, rc, gc, nc, oc}), Gc.And(Cells.after(Fl.Split.room(), Ss.Here{m, r, g, new, old}, Ss.Here{mc, rc, gc, nc, oc}),
+      Gc.And(Ss.Here.live(x, c), Gc.And(Cells.after(Fl.Split.room(), h, c),
         Gc.And(Gc.And(Gc.Le(Gc.Regs.hp(r), Gc.Regs.hp(rc)), Gc.Le(Nat.add(need, Gc.Regs.hp(rc)), Nat.add(Fl.Split.room(), Gc.Regs.hp(r)))),
           Gc.And(Gc.And(Wrote(m, mc, Gc.Regs.hp(r), Gc.Regs.hp(rc)), Ah.Holds(Re.Tree.of(v), mc, nc, oc, t)), Links(v, t, mc, new, old, Gc.Regs.hp(r), Gc.Regs.hp(rc))))))
 
@@ -273,7 +273,7 @@ def link.step(x: Ss.Fix, +fine: Ss.Fix.fine(x), +need: Nat, h: Ss.Here, +live0: 
   match x fine h c ln:
     case Ss.Fix{+y, +q, +max, +st, +ps} Tuple{+layout, _} Ss.Here{+m, +r, +g, +new, +old} Ss.Here{+mc, +rc, +gc, +nc, +oc} Tuple{+live, Tuple{Tuple{+keeps, Tuple{eg, Tuple{+b, Tuple{+er, _}}}}, Tuple{Tuple{low, +nd}, Tuple{Tuple{wr, +ht}, links}}}}:
       +hf = Ah.keep(Re.Tree.of(u), mc, new, old, mc, nc, oc, keeps.wide(m, new, old, mc, nc, oc, keeps), v, hv)
-      +k = {Ss.Here{mc, rc, gc, nc, oc} : Ss.Here}
+      +k = {c : Ss.Here}
       link.new(y, layout, q, max, st, ps, need, m, r, g, new, old, Sh.live.out(y, q, max, st, ps, m, r, g, new, old, live0), mc, rc, gc, nc, oc, keeps, eg, b, er, low, nd, room, u, rest, v, t, hv, wr, links,
         pair.tree(u, rest, v, t, data.of(k, u, v, hf, t1, g1), data.of(k, rest, t, ht, t2, g2)),
         Sh.live.flats(y, q, max, st, ps, mc, rc, gc, nc, oc, live), Ah.cell(y, layout, q, max, mc, rc, gc, nc, oc, Sh.live.out(y, q, max, st, ps, mc, rc, gc, nc, oc, live), Nt.Cell.pair{Bk.Quan.Q1{}}, [v, t], Re.Pair.trees(Re.Tree.of(u), Re.Tree.of(rest)), (hf, (ht, Unit{})), {==}, link.room(y, need, Gc.Regs.hp(r), rc, r, b, er, nd, room)))
@@ -281,5 +281,5 @@ def link.step(x: Ss.Fix, +fine: Ss.Fix.fine(x), +need: Nat, h: Ss.Here, +live0: 
 # where a chain starts: at the label () for no fields
 def link.none(x: Ss.Fix, h: Ss.Here, +live: Ss.Here.live(x, h)) -> Linked(x, Fl.Split.room(), h, h, Fl.Val.lab{Pg.Program.name.unit()}, Nt.Wd.lab{Pg.Program.name.unit()}):
   match h:
-    case Ss.Here{+m, +r, +g, +new, +old}:
+    case Ss.Here{+m, +r, _, +new, +old}:
       (live, ((Ah.keeps.refl(m, new, old), ({==}, (Gc.Regs.hp(r), (Sh.regs.same(r), K.le.trans(Gc.Regs.hp(r), Gc.Regs.hp(r), Nat.add(Fl.Split.room(), Gc.Regs.hp(r)), K.le.refl(Gc.Regs.hp(r)), L.le([Gc.Regs.hp(r)], Nil{}, L.V{0n}, L.P{L.C{32n}, L.V{0n}}, {==})))))), ((K.le.refl(Gc.Regs.hp(r)), K.le.refl(Nat.add(Fl.Split.room(), Gc.Regs.hp(r)))), ((wrote.none(m, Gc.Regs.hp(r), Gc.Regs.hp(r)), Inl{({==}, {==})}), {==}))))

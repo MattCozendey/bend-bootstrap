@@ -35,7 +35,7 @@ def count.app(xs: Sp.Tree, +ys: Sp.Tree) -> {Sp.Tree.count(Tree.app(xs, ys)) == 
 def holds.app(xs: Sp.Tree, +ys: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +a: Nat, +b: Nat, +e: {Nat.add(Sp.Tree.count(xs), a) == b : Nat}, h: Sp.Holds.list(xs, m, new, old, a), g: Sp.Holds.list(ys, m, new, old, b)) ->
   Sp.Holds.list(Tree.app(xs, ys), m, new, old, a):
   match xs h:
-    case Sp.Tree.con{+x, +rest} Tuple{w, t}:
+    case Sp.Tree.con{_, +rest} Tuple{w, t}:
       (w, holds.app(rest, ys, m, new, old, 1n+a, b, Equal.trans(Nat, Nat.add(Sp.Tree.count(rest), 1n+a), 1n+Nat.add(Sp.Tree.count(rest), a), b, K.add.succ(Sp.Tree.count(rest), a), e), t, g))
     case Sp.Tree.nil{} _:
       %Equal.sym(Nat, a, b, e) : Sp.Holds.list(ys, m, new, old, _)

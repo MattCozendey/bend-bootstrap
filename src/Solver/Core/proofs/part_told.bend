@@ -68,13 +68,13 @@ def solid_filled(ds: List<&2, Bk.Def>, +ks: Pc.Ks(), +h: {Fr.Book.solid(ds) == T
 
 def has_6(-N: Mg.Names, no: St.NamesOk<N>) -> {Mg.Names.has(N, 6) == True{} : Bool}:
   match no:
-    case St.NamesOk{k0, more, eq, df, so}:
+    case St.NamesOk{k0, more, eq, _, _}:
       %Equal.sym(Mg.Names, N, Con{k0, List.append(&2, Mg.Name, Kt.Kt.names(), more)}, eq) : {Mg.Names.has(_, 6) == True{} : Bool}
       {==}
 
 def base_cut(+x: St.Ctx, +ks: Pc.Ks(), +no: St.NamesOk<St.Ctx.N(x)>, b: Sl.Base<x>) -> Sl.Base<Cut(x, ks)>:
   match x b:
-    case St.Ctx{c, +N, +ds, +w0, d} Sl.Base{so, t1, t2, qs, ze}:
+    case St.Ctx{_, +N, +ds, +w0, _} Sl.Base{so, t1, t2, qs, ze}:
       +sp = Pc.split(N, no)
       Sl.Base{solid_filled(ds, ks, so), Pc.is_cut(N, no, ks, w0, S.T1(), Bk.Term.Typ{Bk.Term.Lab{Ev.Quan.name(Bk.Quan.Q1{})}}, t1, {==}), Pc.is_cut(N, no, ks, w0, S.T2(), Bk.Term.Typ{Bk.Term.Lab{Ev.Quan.name(Bk.Quan.Q2{})}}, t2, {==}),
         Pc.is_cut(N, no, ks, w0, S.QS(), Bk.Term.Enu{Th.Names.quans()}, qs, {==}),
@@ -97,7 +97,7 @@ def Left(s: S.St) -> U32:
 
 def left_st(m: St.M) -> {Left(St.st(m)) == St.M.left(m) : U32}:
   match m:
-    case St.M{rows, heads, mask, weak, n, g, new, left, w}:
+    case St.M{_, _, _, _, _, _, _, _, _}:
       {==}
 
 # The same check, in the part
@@ -105,7 +105,7 @@ def left_st(m: St.M) -> {Left(St.st(m)) == St.M.left(m) : U32}:
 
 def cut_checks(x: St.Ctx, -ks: Pc.Ks()) -> Su.Checks(Cut(x, ks)):
   match x:
-    case St.Ctx{c, N, ds, w0, d}:
+    case St.Ctx{_, N, _, _, _}:
       {==}
 
 def names_ok(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> St.NamesOk<St.Ctx.N(c)>:

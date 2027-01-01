@@ -53,7 +53,7 @@ def Rule.equation(first: Bool, slow: Bk.Term, b: Bk.Term, A: Bk.Term) -> Bk.Term
 def Binds.args(bs: List<&2, Bind>) -> List<&2, Ev.Arg>:
   match bs:
     case Nil{}:
-      Nil{}
+      bs
     case Con{Bind{_, q, _}, +rest}:
       Con{Ev.Arg{q, Bk.Term.Var{List.length(&2, Bind, rest)}}, Binds.args(rest)}
 
@@ -607,7 +607,7 @@ def Turn.of(E: Bk.Term, +bk: List<&2, Bk.Def>, +D: Bk.Term, +T: Bk.Term) -> Bool
 def Turn.is_type(+bk: List<&2, Bk.Def>, +D: Bk.Term, +T: Bk.Term) -> Bool:
   match T:
     case Bk.Term.Sig{Bk.Quan.Q1{}, +A, +B}:
-      Turn.of(Type.form(bk, A), bk, D, Bk.Term.Sig{Bk.Quan.Q1{}, A, B})
+      Turn.of(Type.form(bk, A), bk, D, T)
     case _:
       False{}
 

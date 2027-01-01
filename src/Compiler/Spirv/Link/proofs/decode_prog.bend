@@ -94,7 +94,7 @@ def u32.bytes.words(x: U32, +r: List<&2, Word(8n)>, +ws: List<&2, U32>,
       +l = Sd.Word.low(16n, 16n, w)
       +hh = Sd.Word.high(16n, 16n, w)
       %Equal.sym(Maybe<&2, List<&2, U32>>, Sv.Spirv.words(r), Some{ws}, h) :
-        {Maybe.map(&2, List<&2, U32>, List<&2, U32>, us => Con{U32{Sd.Word.cat(8n, 24n, Sd.Word.low(8n, 8n, l), Sd.Word.cat(8n, 16n, Sd.Word.high(8n, 8n, l), Sd.Word.cat(8n, 8n, Sd.Word.low(8n, 8n, hh), Sd.Word.high(8n, 8n, hh))))}, us}, _) == Some{Con{U32{w}, ws}} : Maybe<&2, List<&2, U32>>}
+        {Maybe.map(&2, List<&2, U32>, List<&2, U32>, us => Con{U32{Sd.Word.cat(8n, 24n, Sd.Word.low(8n, 8n, l), Sd.Word.cat(8n, 16n, Sd.Word.high(8n, 8n, l), Sd.Word.cat(8n, 8n, Sd.Word.low(8n, 8n, hh), Sd.Word.high(8n, 8n, hh))))}, us}, _) == Some{Con{x, ws}} : Maybe<&2, List<&2, U32>>}
       Equal.cong(Word(32n), Maybe<&2, List<&2, U32>>, v => Some{Con{U32{v}, ws}},
         Sd.Word.cat(8n, 24n, Sd.Word.low(8n, 8n, l), Sd.Word.cat(8n, 16n, Sd.Word.high(8n, 8n, l), Sd.Word.cat(8n, 8n, Sd.Word.low(8n, 8n, hh), Sd.Word.high(8n, 8n, hh)))),
         w, word32.bytes.roundtrip(w))
@@ -114,21 +114,21 @@ def code.bytes.words(+ms: List<&2, U32>, code: List<&2, U32>) ->
   {Sv.Spirv.words(Ls.Code.bytes(ms, code)) == Some{Con{1, Con{U32.from_nat(List.length(&2, U32, ms)), List.append(&2, U32, ms, code)}}} : Maybe<&2, List<&2, U32>>}:
   match code:
     case Nil{}:
-      +hm = words.bytes.words(ms, Nil{}, Nil{}, {==})
-      u32.bytes.words(1, Ls.U32.bytes(U32.from_nat(List.length(&2, U32, ms)), Ls.Words.bytes(ms, Nil{})),
-        Con{U32.from_nat(List.length(&2, U32, ms)), List.append(&2, U32, ms, Nil{})},
-        u32.bytes.words(U32.from_nat(List.length(&2, U32, ms)), Ls.Words.bytes(ms, Nil{}), List.append(&2, U32, ms, Nil{}), hm))
+      +hm = words.bytes.words(ms, code, code, {==})
+      u32.bytes.words(1, Ls.U32.bytes(U32.from_nat(List.length(&2, U32, ms)), Ls.Words.bytes(ms, code)),
+        Con{U32.from_nat(List.length(&2, U32, ms)), List.append(&2, U32, ms, code)},
+        u32.bytes.words(U32.from_nat(List.length(&2, U32, ms)), Ls.Words.bytes(ms, code), List.append(&2, U32, ms, code), hm))
     case Con{+x, +rest}:
       +hr0 : {Sv.Spirv.words(Ls.Words.bytes(rest, Nil{})) == Some{rest} : Maybe<&2, List<&2, U32>>} =
         Equal.trans(Maybe<&2, List<&2, U32>>, Sv.Spirv.words(Ls.Words.bytes(rest, Nil{})), Some{List.append(&2, U32, rest, Nil{})}, Some{rest},
           words.bytes.words(rest, Nil{}, Nil{}, {==}),
           Equal.cong(List<&2, U32>, Maybe<&2, List<&2, U32>>, zs => Some{zs}, List.append(&2, U32, rest, Nil{}), rest, K.app.nil(U32, rest)))
       +hx = u32.bytes.words(x, Ls.Words.bytes(rest, Nil{}), rest, hr0)
-      +hm = words.bytes.words(ms, Ls.U32.bytes(x, Ls.Words.bytes(rest, Nil{})), Con{x, rest}, hx)
+      +hm = words.bytes.words(ms, Ls.U32.bytes(x, Ls.Words.bytes(rest, Nil{})), code, hx)
       u32.bytes.words(1, Ls.U32.bytes(U32.from_nat(List.length(&2, U32, ms)), Ls.Words.bytes(ms, Ls.U32.bytes(x, Ls.Words.bytes(rest, Nil{})))),
-        Con{U32.from_nat(List.length(&2, U32, ms)), List.append(&2, U32, ms, Con{x, rest})},
+        Con{U32.from_nat(List.length(&2, U32, ms)), List.append(&2, U32, ms, code)},
         u32.bytes.words(U32.from_nat(List.length(&2, U32, ms)), Ls.Words.bytes(ms, Ls.U32.bytes(x, Ls.Words.bytes(rest, Nil{}))),
-          List.append(&2, U32, ms, Con{x, rest}), hm))
+          List.append(&2, U32, ms, code), hm))
 
 def lin.eq(+xs: List<&2, Nat>, +a: Li.E, +b: Li.E, +h: {Bool.and(Li.Sound([], a, b), Li.Sound([], b, a)) == True{} : Bool}) ->
   {Li.Ev(a, xs) == Li.Ev(b, xs) : Nat}:
@@ -222,7 +222,7 @@ def pick.prog.true(b: Bool, +x: Maybe<&2, Sv.Spirv.Program>, +y: Maybe<&2, Sv.Sp
     case True{} _:
       {==}
     case False{} e:
-      K.ft({y == x : Maybe<&2, Sv.Spirv.Program>}, Equal.sym(Bool, False{}, True{}, e))
+      K.ft({y == x : Maybe<&2, Sv.Spirv.Program>}, Equal.sym(Bool, b, True{}, e))
 
 # Existential witness for code length <= 1073725440 without ever normalizing U32.to_nat(1073725440)
 def CodeFits(+code: List<&2, U32>) -> Data:
@@ -745,14 +745,14 @@ def code.fit.in.ok(b: Bool, +ws: List<&2, U32>, +code: List<&2, U32>,
     case True{} h0:
       ({==}, K.some.inj(List<&2, U32>, ws, code, h0))
     case False{} h0:
-      K.none.some(List<&2, U32>, K.P2({False{} == True{} : Bool}, {ws == code : List<&2, U32>}), code, h0)
+      K.none.some(List<&2, U32>, K.P2({b == True{} : Bool}, {ws == code : List<&2, U32>}), code, h0)
 
 def bind.code.fit.ok(m: Maybe<&2, List<&2, U32>>, +lim: U32, +code: List<&2, U32>,
   h: {Maybe.bind(&2, List<&2, U32>, List<&2, U32>, m, ws => Lk.Code.fit.in(ws, lim)) == Some{code} : Maybe<&2, List<&2, U32>>}) ->
   K.P2({m == Some{code} : Maybe<&2, List<&2, U32>>}, {Nat.is_le(List.length(&2, U32, code), U32.to_nat(lim)) == True{} : Bool}):
   match m h:
     case None{} h0:
-      K.none.some(List<&2, U32>, K.P2({None{} == Some{code} : Maybe<&2, List<&2, U32>>}, {Nat.is_le(List.length(&2, U32, code), U32.to_nat(lim)) == True{} : Bool}), code, h0)
+      K.none.some(List<&2, U32>, K.P2({m == Some{code} : Maybe<&2, List<&2, U32>>}, {Nat.is_le(List.length(&2, U32, code), U32.to_nat(lim)) == True{} : Bool}), code, h0)
     case Some{+ws} h0:
       +p = code.fit.in.ok(Nat.is_le(List.length(&2, U32, ws), U32.to_nat(lim)), ws, code, h0)
       +hle = K.p2.fst({Nat.is_le(List.length(&2, U32, ws), U32.to_nat(lim)) == True{} : Bool}, {ws == code : List<&2, U32>}, p)
@@ -768,7 +768,7 @@ def program.code.go.ok(ok: Bool, +regs: List<&2, Nt.Wd>, +bs: List<&2, Cd.Body>,
       K.none.some(List<&2, U32>, {Nat.is_le(List.length(&2, U32, code), U32.to_nat(lim)) == True{} : Bool}, code, h0)
     case True{} h0:
       +b0 = Lk.Bodies.code(Con{Cd.Out.body(Lk.Boot.out.of(regs, Lk.Frames.pages(n)), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), bs}}, n)
-      K.p2.snd({b0 == Some{code} : Maybe<&2, List<&2, U32>>}, {Nat.is_le(List.length(&2, U32, code), U32.to_nat(lim)) == True{} : Bool},
+      K.p2.snd({b0 == Some{code} : Maybe<&2, List<&2, U32>>}, {Nat.is_le(List.length(&2, U32, code), U32.to_nat(lim)) == ok : Bool},
         bind.code.fit.ok(b0, lim, code, h0))
 
 def program.code.fits.in(b: Lk.Box, +regs: List<&2, Nt.Wd>, +bs: List<&2, Cd.Body>, +most: U32, +lim: U32, +code: List<&2, U32>,
@@ -800,7 +800,7 @@ def map.bytes.box.ok(m: Maybe<&2, List<&2, U32>>, +b: Lk.Box, +w: List<&2, Word(
   Sigma<&2, &2, List<&2, U32>, code => K.P2({m == Some{code} : Maybe<&2, List<&2, U32>>}, {w == Ls.Code.bytes.box(b, code) : List<&2, Word(8n)>})>:
   match m h:
     case None{} h0:
-      K.none.some(List<&2, Word(8n)>, Sigma<&2, &2, List<&2, U32>, code => K.P2({None{} == Some{code} : Maybe<&2, List<&2, U32>>}, {w == Ls.Code.bytes.box(b, code) : List<&2, Word(8n)>})>, w, h0)
+      K.none.some(List<&2, Word(8n)>, Sigma<&2, &2, List<&2, U32>, code => K.P2({m == Some{code} : Maybe<&2, List<&2, U32>>}, {w == Ls.Code.bytes.box(b, code) : List<&2, Word(8n)>})>, w, h0)
     case Some{+code} h0:
       (code, ({==}, Equal.sym(List<&2, Word(8n)>, Ls.Code.bytes.box(b, code), w, K.some.inj(List<&2, Word(8n)>, Ls.Code.bytes.box(b, code), w, h0))))
 

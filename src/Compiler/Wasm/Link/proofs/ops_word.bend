@@ -47,21 +47,21 @@ def to_u32.if(b: Bool, +y: Nt.Wd, +c: Nat, +x0: Word(c), +ec: {Nat.is_eq(c, 32n)
 
 def to_u32(x: Nt.Wd, +y: Nt.Wd, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +e: {Nt.Op.calc(Nt.Op.to_u32{}, x, y) == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Op.fin(Nt.Op.to_u32{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st):
   match x:
-    case Nt.Wd.ptr{Nt.Cell.ctor{_, _}, _, _, uw1559}:
+    case Nt.Wd.ptr{Nt.Cell.ctor{_, _}, _, _, _}:
       K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.to_u32{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, _, _, uw1560}:
+    case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, _, _, _}:
       K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.to_u32{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, _, _, uw1561}:
+    case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, _, _, _}:
       K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.to_u32{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, _, _, uw1562}:
+    case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, _, _, _}:
       K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.to_u32{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.ptr{Nt.Cell.con{}, _, _, uw1563}:
+    case Nt.Wd.ptr{Nt.Cell.con{}, _, _, _}:
       K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.to_u32{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.ptr{Nt.Cell.fun{}, _, _, uw1564}:
+    case Nt.Wd.ptr{Nt.Cell.fun{}, _, _, _}:
       K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.to_u32{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.ptr{Nt.Cell.exp{}, _, _, uw1565}:
+    case Nt.Wd.ptr{Nt.Cell.exp{}, _, _, _}:
       K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.to_u32{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
-    case Nt.Wd.ptr{Nt.Cell.frame{}, _, _, uw1566}:
+    case Nt.Wd.ptr{Nt.Cell.frame{}, _, _, _}:
       K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.to_u32{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
     case Nt.Wd.ctor{_}:
       K.none.some(Nt.Wd, Go.Good(p, Em.Op.fin(Nt.Op.to_u32{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st), w, e)
@@ -148,7 +148,7 @@ def some(c: Nat, h: K.P2({Nat.is_lt(0n, c) == True{} : Bool}, {Nat.is_lt(c, 16n)
 
 def hdr.bits(a: Word(18n)) -> {U32.shrn(U32.shln(U32.or(15, U32.shln(U32{W.cat(18n, 14n, a, Word.zero(14n))}, 6n)), 7n), 13n) == U32{W.cat(18n, 14n, a, Word.zero(14n))} : U32}:
   match a:
-    case WCon{+a0, WCon{+a1, WCon{+a2, WCon{+a3, WCon{+a4, WCon{+a5, WCon{+a6, WCon{+a7, WCon{+a8, WCon{+a9, WCon{+a10, WCon{+a11, WCon{+a12, WCon{+a13, WCon{+a14, WCon{+a15, WCon{+a16, WCon{+a17, WNil{}}}}}}}}}}}}}}}}}}}:
+    case WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}}}}}}}}}}}:
       {==}
 
 # the first word of a cell counts its words

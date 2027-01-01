@@ -48,89 +48,89 @@ def Shown(mode: Lv.Walk, w: Lv.Walked, -ds: List<&2, Bk.Def>, -xs: List<&2, Ev.A
 def at.below(x: Bk.Term, +ds: List<&2, Bk.Def>, +bs: List<&2, Bk.Def>, -self: Nat, -cols: List<&2, Bool>, +hits: List<&2, Lv.Hit>, +ts: List<&2, Maybe<&2, Lv.Piece>>, +e: List<&2, Bk.Term>, +G: List<&2, Bool>, +d: Nat, +xs: List<&2, Ev.Arg>, +j: Nat, +path: List<&2, Bool>, s: Z.Seen(ts, e, G, xs), t: Z.Hits(hits, xs), v: {B.Maybe.vals(Z.Args.term(xs, j), ds) == True{} : Bool}, a: {A.Term.alive(x, bs, Sb.Flags.under(d, G)) == True{} : Bool}, +h: {Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x) == True{} : Bool}) -> B.Below<ds, xs, j, path, Ev.Term.subst(x, e, d), 0n>:
   match x:
     case Bk.Term.Var{+z0}:
-      +f = {B.seen.var(ts, e, G, d, z0, xs, j, path, h, s) : B.Found(A.Flags.at(G, Nat.sub(z0, d)), xs, j, path, Ev.Term.subst(Bk.Term.Var{z0}, e, d))}
-      +w = Ev.Term.subst(Bk.Term.Var{z0}, e, d)
+      +f = {B.seen.var(ts, e, G, d, z0, xs, j, path, h, s) : B.Found(A.Flags.at(G, Nat.sub(z0, d)), xs, j, path, Ev.Term.subst(x, e, d))}
+      +w = Ev.Term.subst(x, e, d)
       B.below.piece(ds, xs, j, path, w,
         B.found.on(A.Flags.at(G, Nat.sub(z0, d)), xs, j, path, w, Sb.under.at(d, z0, G, B.under.lt(d, z0, ts, j, path, h), a), f),
         B.found.closed(A.Flags.at(G, Nat.sub(z0, d)), xs, j, path, w, f), B.piece.vals(path, xs, j, ds, v))
     case Bk.Term.Lab{+z0}:
-      B.below.piece(ds, xs, j, path, Bk.Term.Lab{z0}, B.hits.at(hits, xs, j, path, z0, h, t), {==}, B.piece.vals(path, xs, j, ds, v))
+      B.below.piece(ds, xs, j, path, x, B.hits.at(hits, xs, j, path, z0, h, t), {==}, B.piece.vals(path, xs, j, ds, v))
     case Bk.Term.Ref{+z0}:
-      K.ff(B.Below<ds, xs, j, path, Ev.Term.subst(Bk.Term.Ref{z0}, e, d), 0n>, h)
+      K.ff(B.Below<ds, xs, j, path, Ev.Term.subst(x, e, d), 0n>, h)
     case Bk.Term.Ann{+z0, +z1}:
-      K.ff(B.Below<ds, xs, j, path, Ev.Term.subst(Bk.Term.Ann{z0, z1}, e, d), 0n>, h)
+      K.ff(B.Below<ds, xs, j, path, Ev.Term.subst(x, e, d), 0n>, h)
     case Bk.Term.Let{+z0, +z1, +z2}:
-      K.ff(B.Below<ds, xs, j, path, Ev.Term.subst(Bk.Term.Let{z0, z1, z2}, e, d), 0n>, h)
+      K.ff(B.Below<ds, xs, j, path, Ev.Term.subst(x, e, d), 0n>, h)
     case Bk.Term.Typ{+z0}:
-      K.ff(B.Below<ds, xs, j, path, Ev.Term.subst(Bk.Term.Typ{z0}, e, d), 0n>, h)
+      K.ff(B.Below<ds, xs, j, path, Ev.Term.subst(x, e, d), 0n>, h)
     case Bk.Term.Min{+z0, +z1}:
-      K.ff(B.Below<ds, xs, j, path, Ev.Term.subst(Bk.Term.Min{z0, z1}, e, d), 0n>, h)
+      K.ff(B.Below<ds, xs, j, path, Ev.Term.subst(x, e, d), 0n>, h)
     case Bk.Term.All{+z0, +z1, +z2}:
-      K.ff(B.Below<ds, xs, j, path, Ev.Term.subst(Bk.Term.All{z0, z1, z2}, e, d), 0n>, h)
+      K.ff(B.Below<ds, xs, j, path, Ev.Term.subst(x, e, d), 0n>, h)
     case Bk.Term.Lam{+z0, +z1}:
-      K.ff(B.Below<ds, xs, j, path, Ev.Term.subst(Bk.Term.Lam{z0, z1}, e, d), 0n>, h)
+      K.ff(B.Below<ds, xs, j, path, Ev.Term.subst(x, e, d), 0n>, h)
     case Bk.Term.App{+z0, +z1, +z2}:
-      K.ff(B.Below<ds, xs, j, path, Ev.Term.subst(Bk.Term.App{z0, z1, z2}, e, d), 0n>, h)
+      K.ff(B.Below<ds, xs, j, path, Ev.Term.subst(x, e, d), 0n>, h)
     case Bk.Term.Sig{+z0, +z1, +z2}:
-      K.ff(B.Below<ds, xs, j, path, Ev.Term.subst(Bk.Term.Sig{z0, z1, z2}, e, d), 0n>, h)
+      K.ff(B.Below<ds, xs, j, path, Ev.Term.subst(x, e, d), 0n>, h)
     case Bk.Term.Tup{+z0, +z1, +z2}:
-      K.ff(B.Below<ds, xs, j, path, Ev.Term.subst(Bk.Term.Tup{z0, z1, z2}, e, d), 0n>, h)
+      K.ff(B.Below<ds, xs, j, path, Ev.Term.subst(x, e, d), 0n>, h)
     case Bk.Term.Prj{+z0}:
-      K.ff(B.Below<ds, xs, j, path, Ev.Term.subst(Bk.Term.Prj{z0}, e, d), 0n>, h)
+      K.ff(B.Below<ds, xs, j, path, Ev.Term.subst(x, e, d), 0n>, h)
     case Bk.Term.Enu{+z0}:
-      K.ff(B.Below<ds, xs, j, path, Ev.Term.subst(Bk.Term.Enu{z0}, e, d), 0n>, h)
+      K.ff(B.Below<ds, xs, j, path, Ev.Term.subst(x, e, d), 0n>, h)
     case Bk.Term.Mat{+z0, +z1, +z2}:
-      K.ff(B.Below<ds, xs, j, path, Ev.Term.subst(Bk.Term.Mat{z0, z1, z2}, e, d), 0n>, h)
+      K.ff(B.Below<ds, xs, j, path, Ev.Term.subst(x, e, d), 0n>, h)
     case Bk.Term.Efq{}:
-      K.ff(B.Below<ds, xs, j, path, Ev.Term.subst(Bk.Term.Efq{}, e, d), 0n>, h)
+      K.ff(B.Below<ds, xs, j, path, Ev.Term.subst(x, e, d), 0n>, h)
     case Bk.Term.Eql{+z0, +z1, +z2}:
-      K.ff(B.Below<ds, xs, j, path, Ev.Term.subst(Bk.Term.Eql{z0, z1, z2}, e, d), 0n>, h)
+      K.ff(B.Below<ds, xs, j, path, Ev.Term.subst(x, e, d), 0n>, h)
     case Bk.Term.Rfl{}:
-      K.ff(B.Below<ds, xs, j, path, Ev.Term.subst(Bk.Term.Rfl{}, e, d), 0n>, h)
+      K.ff(B.Below<ds, xs, j, path, Ev.Term.subst(x, e, d), 0n>, h)
     case Bk.Term.Rwt{+z0, +z1, +z2}:
-      K.ff(B.Below<ds, xs, j, path, Ev.Term.subst(Bk.Term.Rwt{z0, z1, z2}, e, d), 0n>, h)
+      K.ff(B.Below<ds, xs, j, path, Ev.Term.subst(x, e, d), 0n>, h)
 
 # a term that the case tree saw is closed
 def at.closed(x: Bk.Term, -bs: List<&2, Bk.Def>, -self: Nat, -cols: List<&2, Bool>, -hits: List<&2, Lv.Hit>, +ts: List<&2, Maybe<&2, Lv.Piece>>, +e: List<&2, Bk.Term>, +G: List<&2, Bool>, +d: Nat, -xs: List<&2, Ev.Arg>, +j: Nat, +path: List<&2, Bool>, s: Z.Seen(ts, e, G, xs), +h: {Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x) == True{} : Bool}) -> {Th.Term.is_closed(Ev.Term.subst(x, e, d), 0n) == True{} : Bool}:
   match x:
     case Bk.Term.Var{+z0}:
-      B.found.closed(A.Flags.at(G, Nat.sub(z0, d)), xs, j, path, Ev.Term.subst(Bk.Term.Var{z0}, e, d), B.seen.var(ts, e, G, d, z0, xs, j, path, h, s))
-    case Bk.Term.Lab{+z0}:
+      B.found.closed(A.Flags.at(G, Nat.sub(z0, d)), xs, j, path, Ev.Term.subst(x, e, d), B.seen.var(ts, e, G, d, z0, xs, j, path, h, s))
+    case Bk.Term.Lab{_}:
       {==}
-    case Bk.Term.Ref{+z0}:
-      K.ff({Th.Term.is_closed(Ev.Term.subst(Bk.Term.Ref{z0}, e, d), 0n) == True{} : Bool}, h)
-    case Bk.Term.Ann{+z0, +z1}:
-      K.ff({Th.Term.is_closed(Ev.Term.subst(Bk.Term.Ann{z0, z1}, e, d), 0n) == True{} : Bool}, h)
-    case Bk.Term.Let{+z0, +z1, +z2}:
-      K.ff({Th.Term.is_closed(Ev.Term.subst(Bk.Term.Let{z0, z1, z2}, e, d), 0n) == True{} : Bool}, h)
-    case Bk.Term.Typ{+z0}:
-      K.ff({Th.Term.is_closed(Ev.Term.subst(Bk.Term.Typ{z0}, e, d), 0n) == True{} : Bool}, h)
-    case Bk.Term.Min{+z0, +z1}:
-      K.ff({Th.Term.is_closed(Ev.Term.subst(Bk.Term.Min{z0, z1}, e, d), 0n) == True{} : Bool}, h)
-    case Bk.Term.All{+z0, +z1, +z2}:
-      K.ff({Th.Term.is_closed(Ev.Term.subst(Bk.Term.All{z0, z1, z2}, e, d), 0n) == True{} : Bool}, h)
-    case Bk.Term.Lam{+z0, +z1}:
-      K.ff({Th.Term.is_closed(Ev.Term.subst(Bk.Term.Lam{z0, z1}, e, d), 0n) == True{} : Bool}, h)
-    case Bk.Term.App{+z0, +z1, +z2}:
-      K.ff({Th.Term.is_closed(Ev.Term.subst(Bk.Term.App{z0, z1, z2}, e, d), 0n) == True{} : Bool}, h)
-    case Bk.Term.Sig{+z0, +z1, +z2}:
-      K.ff({Th.Term.is_closed(Ev.Term.subst(Bk.Term.Sig{z0, z1, z2}, e, d), 0n) == True{} : Bool}, h)
-    case Bk.Term.Tup{+z0, +z1, +z2}:
-      K.ff({Th.Term.is_closed(Ev.Term.subst(Bk.Term.Tup{z0, z1, z2}, e, d), 0n) == True{} : Bool}, h)
-    case Bk.Term.Prj{+z0}:
-      K.ff({Th.Term.is_closed(Ev.Term.subst(Bk.Term.Prj{z0}, e, d), 0n) == True{} : Bool}, h)
-    case Bk.Term.Enu{+z0}:
-      K.ff({Th.Term.is_closed(Ev.Term.subst(Bk.Term.Enu{z0}, e, d), 0n) == True{} : Bool}, h)
-    case Bk.Term.Mat{+z0, +z1, +z2}:
-      K.ff({Th.Term.is_closed(Ev.Term.subst(Bk.Term.Mat{z0, z1, z2}, e, d), 0n) == True{} : Bool}, h)
+    case Bk.Term.Ref{_}:
+      K.ff({Th.Term.is_closed(Ev.Term.subst(x, e, d), 0n) == True{} : Bool}, h)
+    case Bk.Term.Ann{_, _}:
+      K.ff({Th.Term.is_closed(Ev.Term.subst(x, e, d), 0n) == True{} : Bool}, h)
+    case Bk.Term.Let{_, _, _}:
+      K.ff({Th.Term.is_closed(Ev.Term.subst(x, e, d), 0n) == True{} : Bool}, h)
+    case Bk.Term.Typ{_}:
+      K.ff({Th.Term.is_closed(Ev.Term.subst(x, e, d), 0n) == True{} : Bool}, h)
+    case Bk.Term.Min{_, _}:
+      K.ff({Th.Term.is_closed(Ev.Term.subst(x, e, d), 0n) == True{} : Bool}, h)
+    case Bk.Term.All{_, _, _}:
+      K.ff({Th.Term.is_closed(Ev.Term.subst(x, e, d), 0n) == True{} : Bool}, h)
+    case Bk.Term.Lam{_, _}:
+      K.ff({Th.Term.is_closed(Ev.Term.subst(x, e, d), 0n) == True{} : Bool}, h)
+    case Bk.Term.App{_, _, _}:
+      K.ff({Th.Term.is_closed(Ev.Term.subst(x, e, d), 0n) == True{} : Bool}, h)
+    case Bk.Term.Sig{_, _, _}:
+      K.ff({Th.Term.is_closed(Ev.Term.subst(x, e, d), 0n) == True{} : Bool}, h)
+    case Bk.Term.Tup{_, _, _}:
+      K.ff({Th.Term.is_closed(Ev.Term.subst(x, e, d), 0n) == True{} : Bool}, h)
+    case Bk.Term.Prj{_}:
+      K.ff({Th.Term.is_closed(Ev.Term.subst(x, e, d), 0n) == True{} : Bool}, h)
+    case Bk.Term.Enu{_}:
+      K.ff({Th.Term.is_closed(Ev.Term.subst(x, e, d), 0n) == True{} : Bool}, h)
+    case Bk.Term.Mat{_, _, _}:
+      K.ff({Th.Term.is_closed(Ev.Term.subst(x, e, d), 0n) == True{} : Bool}, h)
     case Bk.Term.Efq{}:
-      K.ff({Th.Term.is_closed(Ev.Term.subst(Bk.Term.Efq{}, e, d), 0n) == True{} : Bool}, h)
-    case Bk.Term.Eql{+z0, +z1, +z2}:
-      K.ff({Th.Term.is_closed(Ev.Term.subst(Bk.Term.Eql{z0, z1, z2}, e, d), 0n) == True{} : Bool}, h)
+      K.ff({Th.Term.is_closed(Ev.Term.subst(x, e, d), 0n) == True{} : Bool}, h)
+    case Bk.Term.Eql{_, _, _}:
+      K.ff({Th.Term.is_closed(Ev.Term.subst(x, e, d), 0n) == True{} : Bool}, h)
     case Bk.Term.Rfl{}:
-      K.ff({Th.Term.is_closed(Ev.Term.subst(Bk.Term.Rfl{}, e, d), 0n) == True{} : Bool}, h)
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
-      K.ff({Th.Term.is_closed(Ev.Term.subst(Bk.Term.Rwt{z0, z1, z2}, e, d), 0n) == True{} : Bool}, h)
+      K.ff({Th.Term.is_closed(Ev.Term.subst(x, e, d), 0n) == True{} : Bool}, h)
+    case Bk.Term.Rwt{_, _, _}:
+      K.ff({Th.Term.is_closed(Ev.Term.subst(x, e, d), 0n) == True{} : Bool}, h)
 
 # The answers put together
 # ------------------------
@@ -248,8 +248,8 @@ def join.live(w0: Lv.Walked, +w: Lv.Walked, +q: Bk.Quan, +ds: List<&2, Bk.Def>, 
       Unit{}
     case Lv.Walked.bad{_}:
       Unit{}
-    case Lv.Walked.bool{+c}:
-      Empty.absurd(Shown(Lv.Walk.fields{}, Lv.Pat.walk.pair(Lv.Walked.bool{c}, Con{False{}, path}, o => Lv.Pat.walk.then(o, w)), ds, xs, j, path, Bk.Term.Tup{q, xa, xb}), f)
+    case Lv.Walked.bool{_}:
+      Empty.absurd(Shown(Lv.Walk.fields{}, Lv.Pat.walk.pair(w0, Con{False{}, path}, o => Lv.Pat.walk.then(o, w)), ds, xs, j, path, Bk.Term.Tup{q, xa, xb}), f)
 
 def join.dead(b: Bool, +w: Lv.Walked, +q: Bk.Quan, +ds: List<&2, Bk.Def>, +xs: List<&2, Ev.Arg>, +j: Nat, +path: List<&2, Bool>, +xa: Bk.Term, +xb: Bk.Term, hq: {Ev.Quan.live(q) == False{} : Bool}, eb: {b == b : Bool}, f: @y: {b == True{} : Bool} -> {Th.Term.is_closed(xa, 0n) == True{} : Bool}, g: Shown(Lv.Walk.fields{}, w, ds, xs, j, Con{True{}, path}, xb)) -> Shown(Lv.Walk.fields{}, Lv.Pat.walk.pair(Lv.Walked.bool{b}, Con{False{}, path}, o => Lv.Pat.walk.then(o, w)), ds, xs, j, path, Bk.Term.Tup{q, xa, xb}):
   match b:
@@ -261,7 +261,7 @@ def join.dead(b: Bool, +w: Lv.Walked, +q: Bk.Quan, +ds: List<&2, Bk.Def>, +xs: L
 def join.pair(l: Bool, +w0: Lv.Walked, +b: Bool, +w: Lv.Walked, +q: Bk.Quan, +ds: List<&2, Bk.Def>, +xs: List<&2, Ev.Arg>, +j: Nat, +path: List<&2, Bool>, +xa: Bk.Term, +xb: Bk.Term, hq: {Ev.Quan.live(q) == l : Bool}, f: @y: {Ev.Quan.live(q) == True{} : Bool} -> Shown(Lv.Walk.cmp{}, w0, ds, xs, j, Con{False{}, path}, xa), c: @y: {b == True{} : Bool} -> {Th.Term.is_closed(xa, 0n) == True{} : Bool}, g: Shown(Lv.Walk.fields{}, w, ds, xs, j, Con{True{}, path}, xb)) -> Shown(Lv.Walk.fields{}, Lv.Pat.walk.pair(Lv.Pat.walk.first(l, v => w0, v => b), Con{False{}, path}, o => Lv.Pat.walk.then(o, w)), ds, xs, j, path, Bk.Term.Tup{q, xa, xb}):
   match l:
     case True{}:
-      +hh = {hq : {Ev.Quan.live(q) == True{} : Bool}}
+      +hh = {hq : {Ev.Quan.live(q) == l : Bool}}
       join.live(w0, w, q, ds, xs, j, path, xa, xb, hh, f(hh), g)
     case False{}:
       join.dead(b, w, q, ds, xs, j, path, xa, xb, hq, {==}, c, g)
@@ -272,172 +272,172 @@ def join.pair(l: Bool, +w0: Lv.Walked, +b: Bool, +w: Lv.Walked, +q: Bk.Quan, +ds
 def pat_below(+p: Lv.Pat, +step: Nat, +mode: Lv.Walk, +ds: List<&2, Bk.Def>, +bs: List<&2, Bk.Def>, +self: Nat, +cols: List<&2, Bool>, +hits: List<&2, Lv.Hit>, +ts: List<&2, Maybe<&2, Lv.Piece>>, +e: List<&2, Bk.Term>, +G: List<&2, Bool>, +d: Nat, +xs: List<&2, Ev.Arg>, +j: Nat, +path: List<&2, Bool>, +x: Bk.Term, +s: Z.Seen(ts, e, G, xs), +t: Z.Hits(hits, xs), +v: {B.Maybe.vals(Z.Args.term(xs, j), ds) == True{} : Bool}, +a: {A.Term.alive(x, bs, Sb.Flags.under(d, G)) == True{} : Bool}) -> Shown(mode, Lv.Pat.walk(p, step, mode, Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), ds, xs, j, path, Ev.Term.subst(x, e, d)):
   match p step mode x:
     case Lv.Pat.hole{} 1n+(+z) Lv.Walk.cmp{} +x:
-      join.cmp(Lv.Pat.walk(Lv.Pat.hole{}, z, Lv.Walk.fields{}, Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), bad => Lv.Walked.bool{False{}}, ds, xs, j, path, Ev.Term.subst(x, e, d), pat_below(Lv.Pat.hole{}, z, Lv.Walk.fields{}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, x, s, t, v, a), bad => Unit{})
+      join.cmp(Lv.Pat.walk(p, z, Lv.Walk.fields{}, Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), bad => Lv.Walked.bool{False{}}, ds, xs, j, path, Ev.Term.subst(x, e, d), pat_below(p, z, Lv.Walk.fields{}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, x, s, t, v, a), bad => Unit{})
     case Lv.Pat.hole{} 0n Lv.Walk.cmp{} _:
       Unit{}
     case Lv.Pat.hole{} 0n Lv.Walk.fields{} Bk.Term.Var{+z0}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Var{z0}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Var{z0}, e, d), {==}, y => at.below(Bk.Term.Var{z0}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
     case Lv.Pat.hole{} 0n Lv.Walk.fields{} Bk.Term.Ref{+z0}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Ref{z0}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Ref{z0}, e, d), {==}, y => at.below(Bk.Term.Ref{z0}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
     case Lv.Pat.hole{} 0n Lv.Walk.fields{} Bk.Term.Ann{+z0, +z1}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Ann{z0, z1}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Ann{z0, z1}, e, d), {==}, y => at.below(Bk.Term.Ann{z0, z1}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
     case Lv.Pat.hole{} 0n Lv.Walk.fields{} Bk.Term.Let{+z0, +z1, +z2}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Let{z0, z1, z2}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Let{z0, z1, z2}, e, d), {==}, y => at.below(Bk.Term.Let{z0, z1, z2}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
     case Lv.Pat.hole{} 0n Lv.Walk.fields{} Bk.Term.Typ{+z0}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Typ{z0}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Typ{z0}, e, d), {==}, y => at.below(Bk.Term.Typ{z0}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
     case Lv.Pat.hole{} 0n Lv.Walk.fields{} Bk.Term.Min{+z0, +z1}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Min{z0, z1}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Min{z0, z1}, e, d), {==}, y => at.below(Bk.Term.Min{z0, z1}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
     case Lv.Pat.hole{} 0n Lv.Walk.fields{} Bk.Term.All{+z0, +z1, +z2}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.All{z0, z1, z2}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.All{z0, z1, z2}, e, d), {==}, y => at.below(Bk.Term.All{z0, z1, z2}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
     case Lv.Pat.hole{} 0n Lv.Walk.fields{} Bk.Term.Lam{+z0, +z1}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Lam{z0, z1}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Lam{z0, z1}, e, d), {==}, y => at.below(Bk.Term.Lam{z0, z1}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
     case Lv.Pat.hole{} 0n Lv.Walk.fields{} Bk.Term.App{+z0, +z1, +z2}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.App{z0, z1, z2}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.App{z0, z1, z2}, e, d), {==}, y => at.below(Bk.Term.App{z0, z1, z2}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
     case Lv.Pat.hole{} 0n Lv.Walk.fields{} Bk.Term.Sig{+z0, +z1, +z2}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Sig{z0, z1, z2}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Sig{z0, z1, z2}, e, d), {==}, y => at.below(Bk.Term.Sig{z0, z1, z2}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
     case Lv.Pat.hole{} 0n Lv.Walk.fields{} Bk.Term.Tup{+z0, +z1, +z2}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Tup{z0, z1, z2}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Tup{z0, z1, z2}, e, d), {==}, y => at.below(Bk.Term.Tup{z0, z1, z2}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
     case Lv.Pat.hole{} 0n Lv.Walk.fields{} Bk.Term.Prj{+z0}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Prj{z0}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Prj{z0}, e, d), {==}, y => at.below(Bk.Term.Prj{z0}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
     case Lv.Pat.hole{} 0n Lv.Walk.fields{} Bk.Term.Enu{+z0}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Enu{z0}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Enu{z0}, e, d), {==}, y => at.below(Bk.Term.Enu{z0}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
     case Lv.Pat.hole{} 0n Lv.Walk.fields{} Bk.Term.Lab{+z0}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Lab{z0}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Lab{z0}, e, d), {==}, y => at.below(Bk.Term.Lab{z0}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
     case Lv.Pat.hole{} 0n Lv.Walk.fields{} Bk.Term.Mat{+z0, +z1, +z2}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Mat{z0, z1, z2}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Mat{z0, z1, z2}, e, d), {==}, y => at.below(Bk.Term.Mat{z0, z1, z2}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
     case Lv.Pat.hole{} 0n Lv.Walk.fields{} Bk.Term.Efq{}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Efq{}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Efq{}, e, d), {==}, y => at.below(Bk.Term.Efq{}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
     case Lv.Pat.hole{} 0n Lv.Walk.fields{} Bk.Term.Eql{+z0, +z1, +z2}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Eql{z0, z1, z2}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Eql{z0, z1, z2}, e, d), {==}, y => at.below(Bk.Term.Eql{z0, z1, z2}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
     case Lv.Pat.hole{} 0n Lv.Walk.fields{} Bk.Term.Rfl{}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Rfl{}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Rfl{}, e, d), {==}, y => at.below(Bk.Term.Rfl{}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
     case Lv.Pat.hole{} 0n Lv.Walk.fields{} Bk.Term.Rwt{+z0, +z1, +z2}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Rwt{z0, z1, z2}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Rwt{z0, z1, z2}, e, d), {==}, y => at.below(Bk.Term.Rwt{z0, z1, z2}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.hole{} 0n Lv.Walk.visit{+bad} +x:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.hole{} 0n Lv.Walk.visit{_} +x:
       Unit{}
-    case Lv.Pat.hole{} 1n+(+z) Lv.Walk.fields{} Bk.Term.Var{+z0}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Var{z0}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Var{z0}, e, d), {==}, y => at.below(Bk.Term.Var{z0}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.hole{} 1n+(+z) Lv.Walk.fields{} Bk.Term.Ref{+z0}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Ref{z0}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Ref{z0}, e, d), {==}, y => at.below(Bk.Term.Ref{z0}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.hole{} 1n+(+z) Lv.Walk.fields{} Bk.Term.Ann{+z0, +z1}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Ann{z0, z1}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Ann{z0, z1}, e, d), {==}, y => at.below(Bk.Term.Ann{z0, z1}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.hole{} 1n+(+z) Lv.Walk.fields{} Bk.Term.Let{+z0, +z1, +z2}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Let{z0, z1, z2}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Let{z0, z1, z2}, e, d), {==}, y => at.below(Bk.Term.Let{z0, z1, z2}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.hole{} 1n+(+z) Lv.Walk.fields{} Bk.Term.Typ{+z0}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Typ{z0}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Typ{z0}, e, d), {==}, y => at.below(Bk.Term.Typ{z0}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.hole{} 1n+(+z) Lv.Walk.fields{} Bk.Term.Min{+z0, +z1}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Min{z0, z1}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Min{z0, z1}, e, d), {==}, y => at.below(Bk.Term.Min{z0, z1}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.hole{} 1n+(+z) Lv.Walk.fields{} Bk.Term.All{+z0, +z1, +z2}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.All{z0, z1, z2}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.All{z0, z1, z2}, e, d), {==}, y => at.below(Bk.Term.All{z0, z1, z2}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.hole{} 1n+(+z) Lv.Walk.fields{} Bk.Term.Lam{+z0, +z1}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Lam{z0, z1}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Lam{z0, z1}, e, d), {==}, y => at.below(Bk.Term.Lam{z0, z1}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.hole{} 1n+(+z) Lv.Walk.fields{} Bk.Term.App{+z0, +z1, +z2}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.App{z0, z1, z2}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.App{z0, z1, z2}, e, d), {==}, y => at.below(Bk.Term.App{z0, z1, z2}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.hole{} 1n+(+z) Lv.Walk.fields{} Bk.Term.Sig{+z0, +z1, +z2}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Sig{z0, z1, z2}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Sig{z0, z1, z2}, e, d), {==}, y => at.below(Bk.Term.Sig{z0, z1, z2}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.hole{} 1n+(+z) Lv.Walk.fields{} Bk.Term.Tup{+z0, +z1, +z2}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Tup{z0, z1, z2}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Tup{z0, z1, z2}, e, d), {==}, y => at.below(Bk.Term.Tup{z0, z1, z2}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.hole{} 1n+(+z) Lv.Walk.fields{} Bk.Term.Prj{+z0}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Prj{z0}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Prj{z0}, e, d), {==}, y => at.below(Bk.Term.Prj{z0}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.hole{} 1n+(+z) Lv.Walk.fields{} Bk.Term.Enu{+z0}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Enu{z0}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Enu{z0}, e, d), {==}, y => at.below(Bk.Term.Enu{z0}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.hole{} 1n+(+z) Lv.Walk.fields{} Bk.Term.Lab{+z0}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Lab{z0}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Lab{z0}, e, d), {==}, y => at.below(Bk.Term.Lab{z0}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.hole{} 1n+(+z) Lv.Walk.fields{} Bk.Term.Mat{+z0, +z1, +z2}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Mat{z0, z1, z2}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Mat{z0, z1, z2}, e, d), {==}, y => at.below(Bk.Term.Mat{z0, z1, z2}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.hole{} 1n+(+z) Lv.Walk.fields{} Bk.Term.Efq{}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Efq{}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Efq{}, e, d), {==}, y => at.below(Bk.Term.Efq{}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.hole{} 1n+(+z) Lv.Walk.fields{} Bk.Term.Eql{+z0, +z1, +z2}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Eql{z0, z1, z2}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Eql{z0, z1, z2}, e, d), {==}, y => at.below(Bk.Term.Eql{z0, z1, z2}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.hole{} 1n+(+z) Lv.Walk.fields{} Bk.Term.Rfl{}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Rfl{}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Rfl{}, e, d), {==}, y => at.below(Bk.Term.Rfl{}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.hole{} 1n+(+z) Lv.Walk.fields{} Bk.Term.Rwt{+z0, +z1, +z2}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Rwt{z0, z1, z2}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Rwt{z0, z1, z2}, e, d), {==}, y => at.below(Bk.Term.Rwt{z0, z1, z2}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.hole{} 1n+(+z) Lv.Walk.visit{+bad} +x:
+    case Lv.Pat.hole{} 1n+(_) Lv.Walk.fields{} Bk.Term.Var{+z0}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.hole{} 1n+(_) Lv.Walk.fields{} Bk.Term.Ref{+z0}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.hole{} 1n+(_) Lv.Walk.fields{} Bk.Term.Ann{+z0, +z1}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.hole{} 1n+(_) Lv.Walk.fields{} Bk.Term.Let{+z0, +z1, +z2}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.hole{} 1n+(_) Lv.Walk.fields{} Bk.Term.Typ{+z0}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.hole{} 1n+(_) Lv.Walk.fields{} Bk.Term.Min{+z0, +z1}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.hole{} 1n+(_) Lv.Walk.fields{} Bk.Term.All{+z0, +z1, +z2}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.hole{} 1n+(_) Lv.Walk.fields{} Bk.Term.Lam{+z0, +z1}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.hole{} 1n+(_) Lv.Walk.fields{} Bk.Term.App{+z0, +z1, +z2}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.hole{} 1n+(_) Lv.Walk.fields{} Bk.Term.Sig{+z0, +z1, +z2}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.hole{} 1n+(_) Lv.Walk.fields{} Bk.Term.Tup{+z0, +z1, +z2}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.hole{} 1n+(_) Lv.Walk.fields{} Bk.Term.Prj{+z0}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.hole{} 1n+(_) Lv.Walk.fields{} Bk.Term.Enu{+z0}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.hole{} 1n+(_) Lv.Walk.fields{} Bk.Term.Lab{+z0}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.hole{} 1n+(_) Lv.Walk.fields{} Bk.Term.Mat{+z0, +z1, +z2}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.hole{} 1n+(_) Lv.Walk.fields{} Bk.Term.Efq{}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.hole{} 1n+(_) Lv.Walk.fields{} Bk.Term.Eql{+z0, +z1, +z2}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.hole{} 1n+(_) Lv.Walk.fields{} Bk.Term.Rfl{}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.hole{} 1n+(_) Lv.Walk.fields{} Bk.Term.Rwt{+z0, +z1, +z2}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.hole{} 1n+(_) Lv.Walk.visit{_} +x:
       Unit{}
     case Lv.Pat.pair{+pa, +pb} 1n+(+z) Lv.Walk.cmp{} +x:
-      join.cmp(Lv.Pat.walk(Lv.Pat.pair{pa, pb}, z, Lv.Walk.fields{}, Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), bad => Lv.Pat.walk(pb, 0n, Lv.Walk.visit{bad}, Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, Con{True{}, path}, x), ds, xs, j, path, Ev.Term.subst(x, e, d), pat_below(Lv.Pat.pair{pa, pb}, z, Lv.Walk.fields{}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, x, s, t, v, a), +bad => join.visited(Lv.Pat.walk(pb, 0n, Lv.Walk.visit{bad}, Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, Con{True{}, path}, x), bad, ds, xs, j, path, Ev.Term.subst(x, e, d), pat_below(pb, 0n, Lv.Walk.visit{bad}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, Con{True{}, path}, x, s, t, v, a)))
-    case Lv.Pat.pair{+pa, +pb} 0n Lv.Walk.cmp{} _:
+      join.cmp(Lv.Pat.walk(p, z, Lv.Walk.fields{}, Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), bad => Lv.Pat.walk(pb, 0n, Lv.Walk.visit{bad}, Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, Con{True{}, path}, x), ds, xs, j, path, Ev.Term.subst(x, e, d), pat_below(p, z, Lv.Walk.fields{}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, x, s, t, v, a), +bad => join.visited(Lv.Pat.walk(pb, 0n, Lv.Walk.visit{bad}, Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, Con{True{}, path}, x), bad, ds, xs, j, path, Ev.Term.subst(x, e, d), pat_below(pb, 0n, Lv.Walk.visit{bad}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, Con{True{}, path}, x, s, t, v, a)))
+    case Lv.Pat.pair{_, _} 0n Lv.Walk.cmp{} _:
       Unit{}
-    case Lv.Pat.pair{+pa, +pb} 0n Lv.Walk.fields{} Bk.Term.Var{+z0}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Var{z0}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Var{z0}, e, d), {==}, y => at.below(Bk.Term.Var{z0}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.pair{+pa, +pb} 0n Lv.Walk.fields{} Bk.Term.Ref{+z0}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Ref{z0}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Ref{z0}, e, d), {==}, y => at.below(Bk.Term.Ref{z0}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.pair{+pa, +pb} 0n Lv.Walk.fields{} Bk.Term.Ann{+z0, +z1}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Ann{z0, z1}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Ann{z0, z1}, e, d), {==}, y => at.below(Bk.Term.Ann{z0, z1}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.pair{+pa, +pb} 0n Lv.Walk.fields{} Bk.Term.Let{+z0, +z1, +z2}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Let{z0, z1, z2}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Let{z0, z1, z2}, e, d), {==}, y => at.below(Bk.Term.Let{z0, z1, z2}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.pair{+pa, +pb} 0n Lv.Walk.fields{} Bk.Term.Typ{+z0}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Typ{z0}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Typ{z0}, e, d), {==}, y => at.below(Bk.Term.Typ{z0}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.pair{+pa, +pb} 0n Lv.Walk.fields{} Bk.Term.Min{+z0, +z1}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Min{z0, z1}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Min{z0, z1}, e, d), {==}, y => at.below(Bk.Term.Min{z0, z1}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.pair{+pa, +pb} 0n Lv.Walk.fields{} Bk.Term.All{+z0, +z1, +z2}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.All{z0, z1, z2}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.All{z0, z1, z2}, e, d), {==}, y => at.below(Bk.Term.All{z0, z1, z2}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.pair{+pa, +pb} 0n Lv.Walk.fields{} Bk.Term.Lam{+z0, +z1}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Lam{z0, z1}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Lam{z0, z1}, e, d), {==}, y => at.below(Bk.Term.Lam{z0, z1}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.pair{+pa, +pb} 0n Lv.Walk.fields{} Bk.Term.App{+z0, +z1, +z2}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.App{z0, z1, z2}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.App{z0, z1, z2}, e, d), {==}, y => at.below(Bk.Term.App{z0, z1, z2}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.pair{+pa, +pb} 0n Lv.Walk.fields{} Bk.Term.Sig{+z0, +z1, +z2}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Sig{z0, z1, z2}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Sig{z0, z1, z2}, e, d), {==}, y => at.below(Bk.Term.Sig{z0, z1, z2}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.pair{_, _} 0n Lv.Walk.fields{} Bk.Term.Var{+z0}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.pair{_, _} 0n Lv.Walk.fields{} Bk.Term.Ref{+z0}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.pair{_, _} 0n Lv.Walk.fields{} Bk.Term.Ann{+z0, +z1}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.pair{_, _} 0n Lv.Walk.fields{} Bk.Term.Let{+z0, +z1, +z2}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.pair{_, _} 0n Lv.Walk.fields{} Bk.Term.Typ{+z0}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.pair{_, _} 0n Lv.Walk.fields{} Bk.Term.Min{+z0, +z1}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.pair{_, _} 0n Lv.Walk.fields{} Bk.Term.All{+z0, +z1, +z2}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.pair{_, _} 0n Lv.Walk.fields{} Bk.Term.Lam{+z0, +z1}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.pair{_, _} 0n Lv.Walk.fields{} Bk.Term.App{+z0, +z1, +z2}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.pair{_, _} 0n Lv.Walk.fields{} Bk.Term.Sig{+z0, +z1, +z2}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
     case Lv.Pat.pair{+pa, +pb} 0n Lv.Walk.fields{} Bk.Term.Tup{+z0, +z1, +z2}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Tup{z0, z1, z2}), Lv.Pat.walk.pair(Lv.Pat.walk.first(Ev.Quan.live(z0), v => Lv.Pat.walk(pa, 1n, Lv.Walk.cmp{}, Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, Con{False{}, path}, z1), v => Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, Con{False{}, path}, z1)), Con{False{}, path}, o => Lv.Pat.walk.then(o, Lv.Pat.walk(pb, 0n, Lv.Walk.fields{}, Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, Con{True{}, path}, z2))), ds, xs, j, path, Ev.Term.subst(Bk.Term.Tup{z0, z1, z2}, e, d), {==}, y => at.below(Bk.Term.Tup{z0, z1, z2}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y),
-        join.pair(Ev.Quan.live(z0), Lv.Pat.walk(pa, 1n, Lv.Walk.cmp{}, Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, Con{False{}, path}, z1), Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, Con{False{}, path}, z1), Lv.Pat.walk(pb, 0n, Lv.Walk.fields{}, Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, Con{True{}, path}, z2), z0, ds, xs, j, path, Ev.Term.subst(z1, e, d), Ev.Term.subst(z2, e, d), {==}, y => pat_below(pa, 1n, Lv.Walk.cmp{}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, Con{False{}, path}, z1, s, t, v, when.on(z0, A.Term.alive(z1, bs, Sb.Flags.under(d, G)), y, K.and.l(A.Quan.when(z0, A.Term.alive(z1, bs, Sb.Flags.under(d, G))), A.Term.alive(z2, bs, Sb.Flags.under(d, G)), a))), y => at.closed(z1, bs, self, cols, hits, ts, e, G, d, xs, j, Con{False{}, path}, s, y), pat_below(pb, 0n, Lv.Walk.fields{}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, Con{True{}, path}, z2, s, t, v, K.and.r(A.Quan.when(z0, A.Term.alive(z1, bs, Sb.Flags.under(d, G))), A.Term.alive(z2, bs, Sb.Flags.under(d, G)), a))))
-    case Lv.Pat.pair{+pa, +pb} 0n Lv.Walk.fields{} Bk.Term.Prj{+z0}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Prj{z0}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Prj{z0}, e, d), {==}, y => at.below(Bk.Term.Prj{z0}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.pair{+pa, +pb} 0n Lv.Walk.fields{} Bk.Term.Enu{+z0}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Enu{z0}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Enu{z0}, e, d), {==}, y => at.below(Bk.Term.Enu{z0}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.pair{+pa, +pb} 0n Lv.Walk.fields{} Bk.Term.Lab{+z0}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Lab{z0}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Lab{z0}, e, d), {==}, y => at.below(Bk.Term.Lab{z0}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.pair{+pa, +pb} 0n Lv.Walk.fields{} Bk.Term.Mat{+z0, +z1, +z2}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Mat{z0, z1, z2}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Mat{z0, z1, z2}, e, d), {==}, y => at.below(Bk.Term.Mat{z0, z1, z2}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.pair{+pa, +pb} 0n Lv.Walk.fields{} Bk.Term.Efq{}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Efq{}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Efq{}, e, d), {==}, y => at.below(Bk.Term.Efq{}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.pair{+pa, +pb} 0n Lv.Walk.fields{} Bk.Term.Eql{+z0, +z1, +z2}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Eql{z0, z1, z2}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Eql{z0, z1, z2}, e, d), {==}, y => at.below(Bk.Term.Eql{z0, z1, z2}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.pair{+pa, +pb} 0n Lv.Walk.fields{} Bk.Term.Rfl{}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Rfl{}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Rfl{}, e, d), {==}, y => at.below(Bk.Term.Rfl{}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.pair{+pa, +pb} 0n Lv.Walk.fields{} Bk.Term.Rwt{+z0, +z1, +z2}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Rwt{z0, z1, z2}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Rwt{z0, z1, z2}, e, d), {==}, y => at.below(Bk.Term.Rwt{z0, z1, z2}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Pat.walk.pair(Lv.Pat.walk.first(Ev.Quan.live(z0), v => Lv.Pat.walk(pa, 1n, Lv.Walk.cmp{}, Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, Con{False{}, path}, z1), v => Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, Con{False{}, path}, z1)), Con{False{}, path}, o => Lv.Pat.walk.then(o, Lv.Pat.walk(pb, 0n, mode, Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, Con{True{}, path}, z2))), ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y),
+        join.pair(Ev.Quan.live(z0), Lv.Pat.walk(pa, 1n, Lv.Walk.cmp{}, Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, Con{False{}, path}, z1), Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, Con{False{}, path}, z1), Lv.Pat.walk(pb, 0n, mode, Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, Con{True{}, path}, z2), z0, ds, xs, j, path, Ev.Term.subst(z1, e, d), Ev.Term.subst(z2, e, d), {==}, y => pat_below(pa, 1n, Lv.Walk.cmp{}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, Con{False{}, path}, z1, s, t, v, when.on(z0, A.Term.alive(z1, bs, Sb.Flags.under(d, G)), y, K.and.l(A.Quan.when(z0, A.Term.alive(z1, bs, Sb.Flags.under(d, G))), A.Term.alive(z2, bs, Sb.Flags.under(d, G)), a))), y => at.closed(z1, bs, self, cols, hits, ts, e, G, d, xs, j, Con{False{}, path}, s, y), pat_below(pb, 0n, mode, ds, bs, self, cols, hits, ts, e, G, d, xs, j, Con{True{}, path}, z2, s, t, v, K.and.r(A.Quan.when(z0, A.Term.alive(z1, bs, Sb.Flags.under(d, G))), A.Term.alive(z2, bs, Sb.Flags.under(d, G)), a))))
+    case Lv.Pat.pair{_, _} 0n Lv.Walk.fields{} Bk.Term.Prj{+z0}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.pair{_, _} 0n Lv.Walk.fields{} Bk.Term.Enu{+z0}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.pair{_, _} 0n Lv.Walk.fields{} Bk.Term.Lab{+z0}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.pair{_, _} 0n Lv.Walk.fields{} Bk.Term.Mat{+z0, +z1, +z2}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.pair{_, _} 0n Lv.Walk.fields{} Bk.Term.Efq{}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.pair{_, _} 0n Lv.Walk.fields{} Bk.Term.Eql{+z0, +z1, +z2}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.pair{_, _} 0n Lv.Walk.fields{} Bk.Term.Rfl{}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.pair{_, _} 0n Lv.Walk.fields{} Bk.Term.Rwt{+z0, +z1, +z2}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
     case Lv.Pat.pair{+pa, +pb} 0n Lv.Walk.visit{+bad} +x:
       join.visit(Lv.Path.is_eq(bad, Con{False{}, path}), Lv.Pat.walk(pa, 1n, Lv.Walk.cmp{}, Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, Con{False{}, path}, x), Lv.Pat.walk(pb, 0n, Lv.Walk.visit{bad}, Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, Con{True{}, path}, x), bad, ds, xs, j, path, Ev.Term.subst(x, e, d), pat_below(pa, 1n, Lv.Walk.cmp{}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, Con{False{}, path}, x, s, t, v, a), pat_below(pb, 0n, Lv.Walk.visit{bad}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, Con{True{}, path}, x, s, t, v, a))
-    case Lv.Pat.pair{+pa, +pb} 1n+(+z) Lv.Walk.fields{} Bk.Term.Var{+z0}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Var{z0}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Var{z0}, e, d), {==}, y => at.below(Bk.Term.Var{z0}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.pair{+pa, +pb} 1n+(+z) Lv.Walk.fields{} Bk.Term.Ref{+z0}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Ref{z0}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Ref{z0}, e, d), {==}, y => at.below(Bk.Term.Ref{z0}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.pair{+pa, +pb} 1n+(+z) Lv.Walk.fields{} Bk.Term.Ann{+z0, +z1}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Ann{z0, z1}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Ann{z0, z1}, e, d), {==}, y => at.below(Bk.Term.Ann{z0, z1}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.pair{+pa, +pb} 1n+(+z) Lv.Walk.fields{} Bk.Term.Let{+z0, +z1, +z2}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Let{z0, z1, z2}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Let{z0, z1, z2}, e, d), {==}, y => at.below(Bk.Term.Let{z0, z1, z2}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.pair{+pa, +pb} 1n+(+z) Lv.Walk.fields{} Bk.Term.Typ{+z0}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Typ{z0}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Typ{z0}, e, d), {==}, y => at.below(Bk.Term.Typ{z0}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.pair{+pa, +pb} 1n+(+z) Lv.Walk.fields{} Bk.Term.Min{+z0, +z1}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Min{z0, z1}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Min{z0, z1}, e, d), {==}, y => at.below(Bk.Term.Min{z0, z1}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.pair{+pa, +pb} 1n+(+z) Lv.Walk.fields{} Bk.Term.All{+z0, +z1, +z2}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.All{z0, z1, z2}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.All{z0, z1, z2}, e, d), {==}, y => at.below(Bk.Term.All{z0, z1, z2}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.pair{+pa, +pb} 1n+(+z) Lv.Walk.fields{} Bk.Term.Lam{+z0, +z1}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Lam{z0, z1}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Lam{z0, z1}, e, d), {==}, y => at.below(Bk.Term.Lam{z0, z1}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.pair{+pa, +pb} 1n+(+z) Lv.Walk.fields{} Bk.Term.App{+z0, +z1, +z2}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.App{z0, z1, z2}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.App{z0, z1, z2}, e, d), {==}, y => at.below(Bk.Term.App{z0, z1, z2}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.pair{+pa, +pb} 1n+(+z) Lv.Walk.fields{} Bk.Term.Sig{+z0, +z1, +z2}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Sig{z0, z1, z2}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Sig{z0, z1, z2}, e, d), {==}, y => at.below(Bk.Term.Sig{z0, z1, z2}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.pair{+pa, +pb} 1n+(+z) Lv.Walk.fields{} Bk.Term.Tup{+z0, +z1, +z2}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Tup{z0, z1, z2}), Lv.Pat.walk.pair(Lv.Pat.walk.first(Ev.Quan.live(z0), v => Lv.Pat.walk(pa, 1n, Lv.Walk.cmp{}, Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, Con{False{}, path}, z1), v => Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, Con{False{}, path}, z1)), Con{False{}, path}, o => Lv.Pat.walk.then(o, Lv.Pat.walk(pb, 0n, Lv.Walk.fields{}, Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, Con{True{}, path}, z2))), ds, xs, j, path, Ev.Term.subst(Bk.Term.Tup{z0, z1, z2}, e, d), {==}, y => at.below(Bk.Term.Tup{z0, z1, z2}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y),
-        join.pair(Ev.Quan.live(z0), Lv.Pat.walk(pa, 1n, Lv.Walk.cmp{}, Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, Con{False{}, path}, z1), Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, Con{False{}, path}, z1), Lv.Pat.walk(pb, 0n, Lv.Walk.fields{}, Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, Con{True{}, path}, z2), z0, ds, xs, j, path, Ev.Term.subst(z1, e, d), Ev.Term.subst(z2, e, d), {==}, y => pat_below(pa, 1n, Lv.Walk.cmp{}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, Con{False{}, path}, z1, s, t, v, when.on(z0, A.Term.alive(z1, bs, Sb.Flags.under(d, G)), y, K.and.l(A.Quan.when(z0, A.Term.alive(z1, bs, Sb.Flags.under(d, G))), A.Term.alive(z2, bs, Sb.Flags.under(d, G)), a))), y => at.closed(z1, bs, self, cols, hits, ts, e, G, d, xs, j, Con{False{}, path}, s, y), pat_below(pb, 0n, Lv.Walk.fields{}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, Con{True{}, path}, z2, s, t, v, K.and.r(A.Quan.when(z0, A.Term.alive(z1, bs, Sb.Flags.under(d, G))), A.Term.alive(z2, bs, Sb.Flags.under(d, G)), a))))
-    case Lv.Pat.pair{+pa, +pb} 1n+(+z) Lv.Walk.fields{} Bk.Term.Prj{+z0}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Prj{z0}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Prj{z0}, e, d), {==}, y => at.below(Bk.Term.Prj{z0}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.pair{+pa, +pb} 1n+(+z) Lv.Walk.fields{} Bk.Term.Enu{+z0}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Enu{z0}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Enu{z0}, e, d), {==}, y => at.below(Bk.Term.Enu{z0}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.pair{+pa, +pb} 1n+(+z) Lv.Walk.fields{} Bk.Term.Lab{+z0}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Lab{z0}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Lab{z0}, e, d), {==}, y => at.below(Bk.Term.Lab{z0}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.pair{+pa, +pb} 1n+(+z) Lv.Walk.fields{} Bk.Term.Mat{+z0, +z1, +z2}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Mat{z0, z1, z2}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Mat{z0, z1, z2}, e, d), {==}, y => at.below(Bk.Term.Mat{z0, z1, z2}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.pair{+pa, +pb} 1n+(+z) Lv.Walk.fields{} Bk.Term.Efq{}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Efq{}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Efq{}, e, d), {==}, y => at.below(Bk.Term.Efq{}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.pair{+pa, +pb} 1n+(+z) Lv.Walk.fields{} Bk.Term.Eql{+z0, +z1, +z2}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Eql{z0, z1, z2}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Eql{z0, z1, z2}, e, d), {==}, y => at.below(Bk.Term.Eql{z0, z1, z2}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.pair{+pa, +pb} 1n+(+z) Lv.Walk.fields{} Bk.Term.Rfl{}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Rfl{}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Rfl{}, e, d), {==}, y => at.below(Bk.Term.Rfl{}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.pair{+pa, +pb} 1n+(+z) Lv.Walk.fields{} Bk.Term.Rwt{+z0, +z1, +z2}:
-      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, Bk.Term.Rwt{z0, z1, z2}), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(Bk.Term.Rwt{z0, z1, z2}, e, d), {==}, y => at.below(Bk.Term.Rwt{z0, z1, z2}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
-    case Lv.Pat.pair{+pa, +pb} 1n+(+z) Lv.Walk.visit{+bad} +x:
+    case Lv.Pat.pair{_, _} 1n+(_) Lv.Walk.fields{} Bk.Term.Var{+z0}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.pair{_, _} 1n+(_) Lv.Walk.fields{} Bk.Term.Ref{+z0}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.pair{_, _} 1n+(_) Lv.Walk.fields{} Bk.Term.Ann{+z0, +z1}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.pair{_, _} 1n+(_) Lv.Walk.fields{} Bk.Term.Let{+z0, +z1, +z2}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.pair{_, _} 1n+(_) Lv.Walk.fields{} Bk.Term.Typ{+z0}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.pair{_, _} 1n+(_) Lv.Walk.fields{} Bk.Term.Min{+z0, +z1}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.pair{_, _} 1n+(_) Lv.Walk.fields{} Bk.Term.All{+z0, +z1, +z2}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.pair{_, _} 1n+(_) Lv.Walk.fields{} Bk.Term.Lam{+z0, +z1}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.pair{_, _} 1n+(_) Lv.Walk.fields{} Bk.Term.App{+z0, +z1, +z2}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.pair{_, _} 1n+(_) Lv.Walk.fields{} Bk.Term.Sig{+z0, +z1, +z2}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.pair{+pa, +pb} 1n+(_) Lv.Walk.fields{} Bk.Term.Tup{+z0, +z1, +z2}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Pat.walk.pair(Lv.Pat.walk.first(Ev.Quan.live(z0), v => Lv.Pat.walk(pa, 1n, Lv.Walk.cmp{}, Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, Con{False{}, path}, z1), v => Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, Con{False{}, path}, z1)), Con{False{}, path}, o => Lv.Pat.walk.then(o, Lv.Pat.walk(pb, 0n, mode, Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, Con{True{}, path}, z2))), ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y),
+        join.pair(Ev.Quan.live(z0), Lv.Pat.walk(pa, 1n, Lv.Walk.cmp{}, Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, Con{False{}, path}, z1), Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, Con{False{}, path}, z1), Lv.Pat.walk(pb, 0n, mode, Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, Con{True{}, path}, z2), z0, ds, xs, j, path, Ev.Term.subst(z1, e, d), Ev.Term.subst(z2, e, d), {==}, y => pat_below(pa, 1n, Lv.Walk.cmp{}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, Con{False{}, path}, z1, s, t, v, when.on(z0, A.Term.alive(z1, bs, Sb.Flags.under(d, G)), y, K.and.l(A.Quan.when(z0, A.Term.alive(z1, bs, Sb.Flags.under(d, G))), A.Term.alive(z2, bs, Sb.Flags.under(d, G)), a))), y => at.closed(z1, bs, self, cols, hits, ts, e, G, d, xs, j, Con{False{}, path}, s, y), pat_below(pb, 0n, mode, ds, bs, self, cols, hits, ts, e, G, d, xs, j, Con{True{}, path}, z2, s, t, v, K.and.r(A.Quan.when(z0, A.Term.alive(z1, bs, Sb.Flags.under(d, G))), A.Term.alive(z2, bs, Sb.Flags.under(d, G)), a))))
+    case Lv.Pat.pair{_, _} 1n+(_) Lv.Walk.fields{} Bk.Term.Prj{+z0}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.pair{_, _} 1n+(_) Lv.Walk.fields{} Bk.Term.Enu{+z0}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.pair{_, _} 1n+(_) Lv.Walk.fields{} Bk.Term.Lab{+z0}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.pair{_, _} 1n+(_) Lv.Walk.fields{} Bk.Term.Mat{+z0, +z1, +z2}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.pair{_, _} 1n+(_) Lv.Walk.fields{} Bk.Term.Efq{}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.pair{_, _} 1n+(_) Lv.Walk.fields{} Bk.Term.Eql{+z0, +z1, +z2}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.pair{_, _} 1n+(_) Lv.Walk.fields{} Bk.Term.Rfl{}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.pair{_, _} 1n+(_) Lv.Walk.fields{} Bk.Term.Rwt{+z0, +z1, +z2}:
+      join.fields(Lv.Guard.at(Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, path, x), Lv.Walked.bad{path}, ds, xs, j, path, Ev.Term.subst(x, e, d), {==}, y => at.below(x, ds, bs, self, cols, hits, ts, e, G, d, xs, j, path, s, t, v, a, y), Unit{})
+    case Lv.Pat.pair{+pa, +pb} 1n+(_) Lv.Walk.visit{+bad} +x:
       join.visit(Lv.Path.is_eq(bad, Con{False{}, path}), Lv.Pat.walk(pa, 1n, Lv.Walk.cmp{}, Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, Con{False{}, path}, x), Lv.Pat.walk(pb, 0n, Lv.Walk.visit{bad}, Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j, Con{True{}, path}, x), bad, ds, xs, j, path, Ev.Term.subst(x, e, d), pat_below(pa, 1n, Lv.Walk.cmp{}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, Con{False{}, path}, x, s, t, v, a), pat_below(pb, 0n, Lv.Walk.visit{bad}, ds, bs, self, cols, hits, ts, e, G, d, xs, j, Con{True{}, path}, x, s, t, v, a))

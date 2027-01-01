@@ -63,72 +63,72 @@ def Two.some(vs: Maybe<&2, Fl.Val>, +s: Nat, +l: Nat) -> Data:
 
 def one.up.con(ws: Fl.Val, +a: Fl.Val, +s: Nat, +l: Nat, +t: Nat, +k: Nat, +hs: Gc.Le(s, t), +hl: Gc.Le(l, k), h: One.part(Fl.Val.con{a, ws}, s, l)) -> One.part(Fl.Val.con{a, ws}, t, k):
   match ws:
-    case Fl.Val.lab{+c0}:
+    case Fl.Val.lab{_}:
       Unit{}
     case Fl.Val.rfl{}:
       Unit{}
     case Fl.Val.opq{}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q0{}, +c0, +c1}:
+    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q1{}, +c0, +c1}:
+    case Fl.Val.tup{Bk.Quan.Q1{}, _, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q2{}, +c0, +c1}:
+    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
       Unit{}
-    case Fl.Val.ctor{+c0, +c1}:
+    case Fl.Val.ctor{_, _}:
       Unit{}
     case Fl.Val.nat{0n}:
       Unit{}
-    case Fl.Val.nat{1n+(+c0)}:
+    case Fl.Val.nat{1n+(_)}:
       Unit{}
-    case Fl.Val.u32{U32{+c0}}:
+    case Fl.Val.u32{U32{_}}:
       Unit{}
-    case Fl.Val.word{0n, +c0}:
+    case Fl.Val.word{0n, _}:
       Unit{}
-    case Fl.Val.word{1n+(+c0), WCon{+c1, +c2}}:
+    case Fl.Val.word{1n+(_), WCon{_, _}}:
       Unit{}
-    case Fl.Val.odd{+c0}:
+    case Fl.Val.odd{_}:
       Unit{}
-    case Fl.Val.fun{+c0, +c1}:
+    case Fl.Val.fun{_, _}:
       Unit{}
-    case Fl.Val.exp{+c0, +c1}:
+    case Fl.Val.exp{_, _}:
       Unit{}
     case Fl.Val.nil{}:
       part.up(a, s, l, t, k, hs, hl, h)
-    case Fl.Val.con{+c0, +c1}:
+    case Fl.Val.con{_, _}:
       Unit{}
 
 def one.up(ws: Fl.Val, +s: Nat, +l: Nat, +t: Nat, +k: Nat, +hs: Gc.Le(s, t), +hl: Gc.Le(l, k), h: One.part(ws, s, l)) -> One.part(ws, t, k):
   match ws:
-    case Fl.Val.lab{+c0}:
+    case Fl.Val.lab{_}:
       Unit{}
     case Fl.Val.rfl{}:
       Unit{}
     case Fl.Val.opq{}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q0{}, +c0, +c1}:
+    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q1{}, +c0, +c1}:
+    case Fl.Val.tup{Bk.Quan.Q1{}, _, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q2{}, +c0, +c1}:
+    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
       Unit{}
-    case Fl.Val.ctor{+c0, +c1}:
+    case Fl.Val.ctor{_, _}:
       Unit{}
     case Fl.Val.nat{0n}:
       Unit{}
-    case Fl.Val.nat{1n+(+c0)}:
+    case Fl.Val.nat{1n+(_)}:
       Unit{}
-    case Fl.Val.u32{U32{+c0}}:
+    case Fl.Val.u32{U32{_}}:
       Unit{}
-    case Fl.Val.word{0n, +c0}:
+    case Fl.Val.word{0n, _}:
       Unit{}
-    case Fl.Val.word{1n+(+c0), WCon{+c1, +c2}}:
+    case Fl.Val.word{1n+(_), WCon{_, _}}:
       Unit{}
-    case Fl.Val.odd{+c0}:
+    case Fl.Val.odd{_}:
       Unit{}
-    case Fl.Val.fun{+c0, +c1}:
+    case Fl.Val.fun{_, _}:
       Unit{}
-    case Fl.Val.exp{+c0, +c1}:
+    case Fl.Val.exp{_, _}:
       Unit{}
     case Fl.Val.nil{}:
       Unit{}
@@ -145,39 +145,39 @@ def one.some.up(ws: Maybe<&2, Fl.Val>, +s: Nat, +l: Nat, +t: Nat, +k: Nat, +hs: 
 # the field a before the fields vs
 def one.map.of(vs: Fl.Val, +a: Fl.Val, +s: Nat, +l: Nat, h: Part(a, s, l)) -> One.part(Fl.Val.con{a, vs}, s, l):
   match vs:
-    case Fl.Val.lab{+c0}:
+    case Fl.Val.lab{_}:
       Unit{}
     case Fl.Val.rfl{}:
       Unit{}
     case Fl.Val.opq{}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q0{}, +c0, +c1}:
+    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q1{}, +c0, +c1}:
+    case Fl.Val.tup{Bk.Quan.Q1{}, _, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q2{}, +c0, +c1}:
+    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
       Unit{}
-    case Fl.Val.ctor{+c0, +c1}:
+    case Fl.Val.ctor{_, _}:
       Unit{}
     case Fl.Val.nat{0n}:
       Unit{}
-    case Fl.Val.nat{1n+(+c0)}:
+    case Fl.Val.nat{1n+(_)}:
       Unit{}
-    case Fl.Val.u32{U32{+c0}}:
+    case Fl.Val.u32{U32{_}}:
       Unit{}
-    case Fl.Val.word{0n, +c0}:
+    case Fl.Val.word{0n, _}:
       Unit{}
-    case Fl.Val.word{1n+(+c0), WCon{+c1, +c2}}:
+    case Fl.Val.word{1n+(_), WCon{_, _}}:
       Unit{}
-    case Fl.Val.odd{+c0}:
+    case Fl.Val.odd{_}:
       Unit{}
-    case Fl.Val.fun{+c0, +c1}:
+    case Fl.Val.fun{_, _}:
       Unit{}
-    case Fl.Val.exp{+c0, +c1}:
+    case Fl.Val.exp{_, _}:
       Unit{}
     case Fl.Val.nil{}:
       h
-    case Fl.Val.con{+c0, +c1}:
+    case Fl.Val.con{_, _}:
       Unit{}
 
 def one.map(vs: Maybe<&2, Fl.Val>, +a: Fl.Val, +s: Nat, +l: Nat, h: Part(a, s, l)) -> One.some(Maybe.map(&2, Fl.Val, Fl.Val, ws => Fl.Val.con{a, ws}, vs), s, l):
@@ -189,72 +189,72 @@ def one.map(vs: Maybe<&2, Fl.Val>, +a: Fl.Val, +s: Nat, +l: Nat, h: Part(a, s, l
 
 def two.map.con(vs: Fl.Val, +a: Fl.Val, +b: Fl.Val, +s: Nat, +l: Nat, h: Part(a, s, l), g: One.part(Fl.Val.con{b, vs}, s, l)) -> Two.parts(Fl.Val.con{a, Fl.Val.con{b, vs}}, s, l):
   match vs:
-    case Fl.Val.lab{+c0}:
+    case Fl.Val.lab{_}:
       Unit{}
     case Fl.Val.rfl{}:
       Unit{}
     case Fl.Val.opq{}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q0{}, +c0, +c1}:
+    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q1{}, +c0, +c1}:
+    case Fl.Val.tup{Bk.Quan.Q1{}, _, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q2{}, +c0, +c1}:
+    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
       Unit{}
-    case Fl.Val.ctor{+c0, +c1}:
+    case Fl.Val.ctor{_, _}:
       Unit{}
     case Fl.Val.nat{0n}:
       Unit{}
-    case Fl.Val.nat{1n+(+c0)}:
+    case Fl.Val.nat{1n+(_)}:
       Unit{}
-    case Fl.Val.u32{U32{+c0}}:
+    case Fl.Val.u32{U32{_}}:
       Unit{}
-    case Fl.Val.word{0n, +c0}:
+    case Fl.Val.word{0n, _}:
       Unit{}
-    case Fl.Val.word{1n+(+c0), WCon{+c1, +c2}}:
+    case Fl.Val.word{1n+(_), WCon{_, _}}:
       Unit{}
-    case Fl.Val.odd{+c0}:
+    case Fl.Val.odd{_}:
       Unit{}
-    case Fl.Val.fun{+c0, +c1}:
+    case Fl.Val.fun{_, _}:
       Unit{}
-    case Fl.Val.exp{+c0, +c1}:
+    case Fl.Val.exp{_, _}:
       Unit{}
     case Fl.Val.nil{}:
       (h, g)
-    case Fl.Val.con{+c0, +c1}:
+    case Fl.Val.con{_, _}:
       Unit{}
 
 def two.map.of(vs: Fl.Val, +a: Fl.Val, +s: Nat, +l: Nat, h: Part(a, s, l), g: One.part(vs, s, l)) -> Two.parts(Fl.Val.con{a, vs}, s, l):
   match vs:
-    case Fl.Val.lab{+c0}:
+    case Fl.Val.lab{_}:
       Unit{}
     case Fl.Val.rfl{}:
       Unit{}
     case Fl.Val.opq{}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q0{}, +c0, +c1}:
+    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q1{}, +c0, +c1}:
+    case Fl.Val.tup{Bk.Quan.Q1{}, _, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q2{}, +c0, +c1}:
+    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
       Unit{}
-    case Fl.Val.ctor{+c0, +c1}:
+    case Fl.Val.ctor{_, _}:
       Unit{}
     case Fl.Val.nat{0n}:
       Unit{}
-    case Fl.Val.nat{1n+(+c0)}:
+    case Fl.Val.nat{1n+(_)}:
       Unit{}
-    case Fl.Val.u32{U32{+c0}}:
+    case Fl.Val.u32{U32{_}}:
       Unit{}
-    case Fl.Val.word{0n, +c0}:
+    case Fl.Val.word{0n, _}:
       Unit{}
-    case Fl.Val.word{1n+(+c0), WCon{+c1, +c2}}:
+    case Fl.Val.word{1n+(_), WCon{_, _}}:
       Unit{}
-    case Fl.Val.odd{+c0}:
+    case Fl.Val.odd{_}:
       Unit{}
-    case Fl.Val.fun{+c0, +c1}:
+    case Fl.Val.fun{_, _}:
       Unit{}
-    case Fl.Val.exp{+c0, +c1}:
+    case Fl.Val.exp{_, _}:
       Unit{}
     case Fl.Val.nil{}:
       Unit{}
@@ -309,7 +309,7 @@ def part.nat(+n: Nat, +h: Ss.T(Nt.Nat.fits(1n+n)), +s: Nat, +l: Nat) -> Part(Fl.
 
 def part.word(+w: Word(32n), +s: Nat, +l: Nat) -> Part(Fl.Val.word{32n, w}, s, l):
   match w:
-    case WCon{+b, +t}:
+    case WCon{_, _}:
       ({==}, (K.le.of_zero(s), K.le.of_zero(l)))
 
 # a field of a constructor
@@ -328,72 +328,72 @@ def field.next(+f: Fl.Val, +a: Fl.Val, +ws: Fl.Val, h: Part(f, Ds.Val.size(ws), 
 
 def one.own.con(ws: Fl.Val, +a: Fl.Val, +h: Ss.T(Re.Val.is_good(Fl.Val.con{a, ws}, Re.Place.fields{}))) -> One.part(Fl.Val.con{a, ws}, Ds.Val.size(Fl.Val.con{a, ws}), Fields.words(Fl.Val.con{a, ws})):
   match ws:
-    case Fl.Val.lab{+c0}:
+    case Fl.Val.lab{_}:
       Unit{}
     case Fl.Val.rfl{}:
       Unit{}
     case Fl.Val.opq{}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q0{}, +c0, +c1}:
+    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q1{}, +c0, +c1}:
+    case Fl.Val.tup{Bk.Quan.Q1{}, _, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q2{}, +c0, +c1}:
+    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
       Unit{}
-    case Fl.Val.ctor{+c0, +c1}:
+    case Fl.Val.ctor{_, _}:
       Unit{}
     case Fl.Val.nat{0n}:
       Unit{}
-    case Fl.Val.nat{1n+(+c0)}:
+    case Fl.Val.nat{1n+(_)}:
       Unit{}
-    case Fl.Val.u32{U32{+c0}}:
+    case Fl.Val.u32{U32{_}}:
       Unit{}
-    case Fl.Val.word{0n, +c0}:
+    case Fl.Val.word{0n, _}:
       Unit{}
-    case Fl.Val.word{1n+(+c0), WCon{+c1, +c2}}:
+    case Fl.Val.word{1n+(_), WCon{_, _}}:
       Unit{}
-    case Fl.Val.odd{+c0}:
+    case Fl.Val.odd{_}:
       Unit{}
-    case Fl.Val.fun{+c0, +c1}:
+    case Fl.Val.fun{_, _}:
       Unit{}
-    case Fl.Val.exp{+c0, +c1}:
+    case Fl.Val.exp{_, _}:
       Unit{}
     case Fl.Val.nil{}:
-      field.first(a, Fl.Val.nil{}, field.good(a, Fl.Val.nil{}, h))
-    case Fl.Val.con{+c0, +c1}:
+      field.first(a, ws, field.good(a, ws, h))
+    case Fl.Val.con{_, _}:
       Unit{}
 
 def one.own(vs: Fl.Val, +h: Ss.T(Re.Val.is_good(vs, Re.Place.fields{}))) -> One.part(vs, Ds.Val.size(vs), Fields.words(vs)):
   match vs:
-    case Fl.Val.lab{+c0}:
+    case Fl.Val.lab{_}:
       Unit{}
     case Fl.Val.rfl{}:
       Unit{}
     case Fl.Val.opq{}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q0{}, +c0, +c1}:
+    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q1{}, +c0, +c1}:
+    case Fl.Val.tup{Bk.Quan.Q1{}, _, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q2{}, +c0, +c1}:
+    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
       Unit{}
-    case Fl.Val.ctor{+c0, +c1}:
+    case Fl.Val.ctor{_, _}:
       Unit{}
     case Fl.Val.nat{0n}:
       Unit{}
-    case Fl.Val.nat{1n+(+c0)}:
+    case Fl.Val.nat{1n+(_)}:
       Unit{}
-    case Fl.Val.u32{U32{+c0}}:
+    case Fl.Val.u32{U32{_}}:
       Unit{}
-    case Fl.Val.word{0n, +c0}:
+    case Fl.Val.word{0n, _}:
       Unit{}
-    case Fl.Val.word{1n+(+c0), WCon{+c1, +c2}}:
+    case Fl.Val.word{1n+(_), WCon{_, _}}:
       Unit{}
-    case Fl.Val.odd{+c0}:
+    case Fl.Val.odd{_}:
       Unit{}
-    case Fl.Val.fun{+c0, +c1}:
+    case Fl.Val.fun{_, _}:
       Unit{}
-    case Fl.Val.exp{+c0, +c1}:
+    case Fl.Val.exp{_, _}:
       Unit{}
     case Fl.Val.nil{}:
       Unit{}
@@ -403,72 +403,72 @@ def one.own(vs: Fl.Val, +h: Ss.T(Re.Val.is_good(vs, Re.Place.fields{}))) -> One.
 def two.own.con(ws: Fl.Val, +a: Fl.Val, +b: Fl.Val, +h: Ss.T(Re.Val.is_good(Fl.Val.con{a, Fl.Val.con{b, ws}}, Re.Place.fields{}))) ->
   Two.parts(Fl.Val.con{a, Fl.Val.con{b, ws}}, Ds.Val.size(Fl.Val.con{a, Fl.Val.con{b, ws}}), Fields.words(Fl.Val.con{a, Fl.Val.con{b, ws}})):
   match ws:
-    case Fl.Val.lab{+c0}:
+    case Fl.Val.lab{_}:
       Unit{}
     case Fl.Val.rfl{}:
       Unit{}
     case Fl.Val.opq{}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q0{}, +c0, +c1}:
+    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q1{}, +c0, +c1}:
+    case Fl.Val.tup{Bk.Quan.Q1{}, _, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q2{}, +c0, +c1}:
+    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
       Unit{}
-    case Fl.Val.ctor{+c0, +c1}:
+    case Fl.Val.ctor{_, _}:
       Unit{}
     case Fl.Val.nat{0n}:
       Unit{}
-    case Fl.Val.nat{1n+(+c0)}:
+    case Fl.Val.nat{1n+(_)}:
       Unit{}
-    case Fl.Val.u32{U32{+c0}}:
+    case Fl.Val.u32{U32{_}}:
       Unit{}
-    case Fl.Val.word{0n, +c0}:
+    case Fl.Val.word{0n, _}:
       Unit{}
-    case Fl.Val.word{1n+(+c0), WCon{+c1, +c2}}:
+    case Fl.Val.word{1n+(_), WCon{_, _}}:
       Unit{}
-    case Fl.Val.odd{+c0}:
+    case Fl.Val.odd{_}:
       Unit{}
-    case Fl.Val.fun{+c0, +c1}:
+    case Fl.Val.fun{_, _}:
       Unit{}
-    case Fl.Val.exp{+c0, +c1}:
+    case Fl.Val.exp{_, _}:
       Unit{}
     case Fl.Val.nil{}:
-      (field.first(a, Fl.Val.con{b, Fl.Val.nil{}}, field.good(a, Fl.Val.con{b, Fl.Val.nil{}}, h)), field.next(b, a, Fl.Val.con{b, Fl.Val.nil{}}, field.first(b, Fl.Val.nil{}, field.good(b, Fl.Val.nil{}, Sg.and.r(Fl.Val.is_term(a) && Re.Val.is_good(a, Re.Place.value{}), Re.Val.is_good(Fl.Val.con{b, Fl.Val.nil{}}, Re.Place.fields{}), h)))))
-    case Fl.Val.con{+c0, +c1}:
+      (field.first(a, Fl.Val.con{b, ws}, field.good(a, Fl.Val.con{b, ws}, h)), field.next(b, a, Fl.Val.con{b, ws}, field.first(b, ws, field.good(b, ws, Sg.and.r(Fl.Val.is_term(a) && Re.Val.is_good(a, Re.Place.value{}), Re.Val.is_good(Fl.Val.con{b, ws}, Re.Place.fields{}), h)))))
+    case Fl.Val.con{_, _}:
       Unit{}
 
 def two.own.of(ws: Fl.Val, +a: Fl.Val, +h: Ss.T(Re.Val.is_good(Fl.Val.con{a, ws}, Re.Place.fields{}))) -> Two.parts(Fl.Val.con{a, ws}, Ds.Val.size(Fl.Val.con{a, ws}), Fields.words(Fl.Val.con{a, ws})):
   match ws:
-    case Fl.Val.lab{+c0}:
+    case Fl.Val.lab{_}:
       Unit{}
     case Fl.Val.rfl{}:
       Unit{}
     case Fl.Val.opq{}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q0{}, +c0, +c1}:
+    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q1{}, +c0, +c1}:
+    case Fl.Val.tup{Bk.Quan.Q1{}, _, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q2{}, +c0, +c1}:
+    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
       Unit{}
-    case Fl.Val.ctor{+c0, +c1}:
+    case Fl.Val.ctor{_, _}:
       Unit{}
     case Fl.Val.nat{0n}:
       Unit{}
-    case Fl.Val.nat{1n+(+c0)}:
+    case Fl.Val.nat{1n+(_)}:
       Unit{}
-    case Fl.Val.u32{U32{+c0}}:
+    case Fl.Val.u32{U32{_}}:
       Unit{}
-    case Fl.Val.word{0n, +c0}:
+    case Fl.Val.word{0n, _}:
       Unit{}
-    case Fl.Val.word{1n+(+c0), WCon{+c1, +c2}}:
+    case Fl.Val.word{1n+(_), WCon{_, _}}:
       Unit{}
-    case Fl.Val.odd{+c0}:
+    case Fl.Val.odd{_}:
       Unit{}
-    case Fl.Val.fun{+c0, +c1}:
+    case Fl.Val.fun{_, _}:
       Unit{}
-    case Fl.Val.exp{+c0, +c1}:
+    case Fl.Val.exp{_, _}:
       Unit{}
     case Fl.Val.nil{}:
       Unit{}
@@ -478,35 +478,35 @@ def two.own.of(ws: Fl.Val, +a: Fl.Val, +h: Ss.T(Re.Val.is_good(Fl.Val.con{a, ws}
 # LEMMA: the two fields of a constructor
 def two.own(vs: Fl.Val, +h: Ss.T(Re.Val.is_good(vs, Re.Place.fields{}))) -> Two.parts(vs, Ds.Val.size(vs), Fields.words(vs)):
   match vs:
-    case Fl.Val.lab{+c0}:
+    case Fl.Val.lab{_}:
       Unit{}
     case Fl.Val.rfl{}:
       Unit{}
     case Fl.Val.opq{}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q0{}, +c0, +c1}:
+    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q1{}, +c0, +c1}:
+    case Fl.Val.tup{Bk.Quan.Q1{}, _, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q2{}, +c0, +c1}:
+    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
       Unit{}
-    case Fl.Val.ctor{+c0, +c1}:
+    case Fl.Val.ctor{_, _}:
       Unit{}
     case Fl.Val.nat{0n}:
       Unit{}
-    case Fl.Val.nat{1n+(+c0)}:
+    case Fl.Val.nat{1n+(_)}:
       Unit{}
-    case Fl.Val.u32{U32{+c0}}:
+    case Fl.Val.u32{U32{_}}:
       Unit{}
-    case Fl.Val.word{0n, +c0}:
+    case Fl.Val.word{0n, _}:
       Unit{}
-    case Fl.Val.word{1n+(+c0), WCon{+c1, +c2}}:
+    case Fl.Val.word{1n+(_), WCon{_, _}}:
       Unit{}
-    case Fl.Val.odd{+c0}:
+    case Fl.Val.odd{_}:
       Unit{}
-    case Fl.Val.fun{+c0, +c1}:
+    case Fl.Val.fun{_, _}:
       Unit{}
-    case Fl.Val.exp{+c0, +c1}:
+    case Fl.Val.exp{_, _}:
       Unit{}
     case Fl.Val.nil{}:
       Unit{}
@@ -516,40 +516,40 @@ def two.own(vs: Fl.Val, +h: Ss.T(Re.Val.is_good(vs, Re.Place.fields{}))) -> Two.
 # LEMMA: the words of the fields vs are words of their constructor
 def ctor.le(vs: Fl.Val, +k: List<&2, Word(8n)>, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{}))) -> Gc.Le(Fields.words(vs), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{k, vs}))):
   match vs:
-    case Fl.Val.lab{+c0}:
-      K.ff(Gc.Le(Fields.words(Fl.Val.lab{c0}), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{k, Fl.Val.lab{c0}}))), good)
+    case Fl.Val.lab{_}:
+      K.ff(Gc.Le(Fields.words(vs), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{k, vs}))), good)
     case Fl.Val.rfl{}:
-      K.ff(Gc.Le(Fields.words(Fl.Val.rfl{}), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{k, Fl.Val.rfl{}}))), good)
+      K.ff(Gc.Le(Fields.words(vs), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{k, vs}))), good)
     case Fl.Val.opq{}:
-      K.ff(Gc.Le(Fields.words(Fl.Val.opq{}), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{k, Fl.Val.opq{}}))), good)
-    case Fl.Val.tup{Bk.Quan.Q0{}, +c0, +c1}:
-      K.ff(Gc.Le(Fields.words(Fl.Val.tup{Bk.Quan.Q0{}, c0, c1}), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{k, Fl.Val.tup{Bk.Quan.Q0{}, c0, c1}}))), good)
-    case Fl.Val.tup{Bk.Quan.Q1{}, +c0, +c1}:
-      K.ff(Gc.Le(Fields.words(Fl.Val.tup{Bk.Quan.Q1{}, c0, c1}), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{k, Fl.Val.tup{Bk.Quan.Q1{}, c0, c1}}))), good)
-    case Fl.Val.tup{Bk.Quan.Q2{}, +c0, +c1}:
-      K.ff(Gc.Le(Fields.words(Fl.Val.tup{Bk.Quan.Q2{}, c0, c1}), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{k, Fl.Val.tup{Bk.Quan.Q2{}, c0, c1}}))), good)
-    case Fl.Val.ctor{+c0, +c1}:
-      K.ff(Gc.Le(Fields.words(Fl.Val.ctor{c0, c1}), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{k, Fl.Val.ctor{c0, c1}}))), good)
+      K.ff(Gc.Le(Fields.words(vs), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{k, vs}))), good)
+    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
+      K.ff(Gc.Le(Fields.words(vs), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{k, vs}))), good)
+    case Fl.Val.tup{Bk.Quan.Q1{}, _, _}:
+      K.ff(Gc.Le(Fields.words(vs), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{k, vs}))), good)
+    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
+      K.ff(Gc.Le(Fields.words(vs), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{k, vs}))), good)
+    case Fl.Val.ctor{_, _}:
+      K.ff(Gc.Le(Fields.words(vs), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{k, vs}))), good)
     case Fl.Val.nat{0n}:
-      K.ff(Gc.Le(Fields.words(Fl.Val.nat{0n}), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{k, Fl.Val.nat{0n}}))), good)
+      K.ff(Gc.Le(Fields.words(vs), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{k, vs}))), good)
     case Fl.Val.nat{1n+(+c0)}:
       K.ff(Gc.Le(Fields.words(Fl.Val.nat{1n+c0}), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{k, Fl.Val.nat{1n+c0}}))), good)
-    case Fl.Val.u32{U32{+c0}}:
-      K.ff(Gc.Le(Fields.words(Fl.Val.u32{U32{c0}}), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{k, Fl.Val.u32{U32{c0}}}))), good)
-    case Fl.Val.word{0n, +c0}:
-      K.ff(Gc.Le(Fields.words(Fl.Val.word{0n, c0}), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{k, Fl.Val.word{0n, c0}}))), good)
+    case Fl.Val.u32{U32{_}}:
+      K.ff(Gc.Le(Fields.words(vs), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{k, vs}))), good)
+    case Fl.Val.word{0n, _}:
+      K.ff(Gc.Le(Fields.words(vs), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{k, vs}))), good)
     case Fl.Val.word{1n+(+c0), WCon{+c1, +c2}}:
       K.ff(Gc.Le(Fields.words(Fl.Val.word{1n+c0, WCon{c1, c2}}), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{k, Fl.Val.word{1n+c0, WCon{c1, c2}}}))), good)
-    case Fl.Val.odd{+c0}:
-      K.ff(Gc.Le(Fields.words(Fl.Val.odd{c0}), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{k, Fl.Val.odd{c0}}))), good)
-    case Fl.Val.fun{+c0, +c1}:
-      K.ff(Gc.Le(Fields.words(Fl.Val.fun{c0, c1}), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{k, Fl.Val.fun{c0, c1}}))), good)
-    case Fl.Val.exp{+c0, +c1}:
-      K.ff(Gc.Le(Fields.words(Fl.Val.exp{c0, c1}), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{k, Fl.Val.exp{c0, c1}}))), good)
+    case Fl.Val.odd{_}:
+      K.ff(Gc.Le(Fields.words(vs), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{k, vs}))), good)
+    case Fl.Val.fun{_, _}:
+      K.ff(Gc.Le(Fields.words(vs), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{k, vs}))), good)
+    case Fl.Val.exp{_, _}:
+      K.ff(Gc.Le(Fields.words(vs), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{k, vs}))), good)
     case Fl.Val.nil{}:
       {==}
     case Fl.Val.con{+c0, +c1}:
-      L.le.up(1n+Gc.Tree.count(Re.Val.tree(c1, True{})), Fields.words(Fl.Val.con{c0, c1}))
+      L.le.up(1n+Gc.Tree.count(Re.Val.tree(c1, True{})), Fields.words(vs))
 
 def ctor.fields(+vs: Fl.Val, +good: Ss.T(Nat.is_lt(Fl.Val.length(vs), 16n) && Re.Val.is_good(vs, Re.Place.fields{}))) -> Ss.T(Re.Val.is_good(vs, Re.Place.fields{})):
   Sg.and.r(Nat.is_lt(Fl.Val.length(vs), 16n), Re.Val.is_good(vs, Re.Place.fields{}), good)
@@ -615,77 +615,77 @@ def own.up(+k: List<&2, Word(8n)>, +vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, R
 def one.strict(+p: Nat, b: Fl.Val, +good: Ss.T(Re.Val.is_good(b, Re.Place.value{}))) -> One.some(Ds.Strict.fields(1n+p, b), Ds.Val.size(b), Gc.Tree.words(Re.Tree.of(b))):
   match b:
     case Fl.Val.lab{+c0}:
-      one.end(Sd.Name.is_eq(c0, Pg.Program.name.unit()), Ds.Val.size(Fl.Val.lab{c0}), Gc.Tree.words(Re.Tree.of(Fl.Val.lab{c0})))
+      one.end(Sd.Name.is_eq(c0, Pg.Program.name.unit()), Ds.Val.size(b), Gc.Tree.words(Re.Tree.of(b)))
     case Fl.Val.rfl{}:
       Unit{}
     case Fl.Val.opq{}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q0{}, +c0, +c1}:
+    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
       Unit{}
     case Fl.Val.tup{Bk.Quan.Q1{}, +c0, +c1}:
-      one.map(Ds.Strict.fields(p, c1), c0, Ds.Val.size(Fl.Val.tup{Bk.Quan.Q1{}, c0, c1}), Gc.Tree.words(Re.Tree.of(Fl.Val.tup{Bk.Quan.Q1{}, c0, c1})), tup.first(Bk.Quan.Q1{}, c0, c1, tup.a(c0, c1, good)))
-    case Fl.Val.tup{Bk.Quan.Q2{}, +c0, +c1}:
+      one.map(Ds.Strict.fields(p, c1), c0, Ds.Val.size(b), Gc.Tree.words(Re.Tree.of(b)), tup.first(Bk.Quan.Q1{}, c0, c1, tup.a(c0, c1, good)))
+    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
       Unit{}
     case Fl.Val.ctor{+c0, +c1}:
-      one.label(c0, c1, 1n+p, Ds.Val.size(Fl.Val.ctor{c0, c1}), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{c0, c1})))
+      one.label(c0, c1, 1n+p, Ds.Val.size(b), Gc.Tree.words(Re.Tree.of(b)))
     case Fl.Val.nat{0n}:
-      one.label(Nt.Name.zero(), Fl.Val.nil{}, 1n+p, Ds.Val.size(Fl.Val.nat{0n}), Gc.Tree.words(Re.Tree.of(Fl.Val.nat{0n})))
+      one.label(Nt.Name.zero(), Fl.Val.nil{}, 1n+p, Ds.Val.size(b), Gc.Tree.words(Re.Tree.of(b)))
     case Fl.Val.nat{1n+(+c0)}:
       one.label(Nt.Name.succ(), Fl.Val.con{Fl.Val.nat{c0}, Fl.Val.nil{}}, 1n+p, Ds.Val.size(Fl.Val.nat{1n+c0}), Gc.Tree.words(Re.Tree.of(Fl.Val.nat{1n+c0})))
     case Fl.Val.u32{U32{+c0}}:
-      one.label(Nt.Name.u32(), Fl.Val.con{Fl.Val.word{32n, c0}, Fl.Val.nil{}}, 1n+p, Ds.Val.size(Fl.Val.u32{U32{c0}}), Gc.Tree.words(Re.Tree.of(Fl.Val.u32{U32{c0}})))
+      one.label(Nt.Name.u32(), Fl.Val.con{Fl.Val.word{32n, c0}, Fl.Val.nil{}}, 1n+p, Ds.Val.size(b), Gc.Tree.words(Re.Tree.of(b)))
     case Fl.Val.word{0n, +c0}:
-      one.label(Pg.Program.name.wnil(), Fl.Val.nil{}, 1n+p, Ds.Val.size(Fl.Val.word{0n, c0}), Gc.Tree.words(Re.Tree.of(Fl.Val.word{0n, c0})))
+      one.label(Pg.Program.name.wnil(), Fl.Val.nil{}, 1n+p, Ds.Val.size(b), Gc.Tree.words(Re.Tree.of(b)))
     case Fl.Val.word{1n+(+c0), WCon{+c1, +c2}}:
       one.label(Pg.Program.name.wcon(), Fl.Val.con{Fl.Val.bool(c1), Fl.Val.con{Fl.Val.word{c0, c2}, Fl.Val.nil{}}}, 1n+p, Ds.Val.size(Fl.Val.word{1n+c0, WCon{c1, c2}}), Gc.Tree.words(Re.Tree.of(Fl.Val.word{1n+c0, WCon{c1, c2}})))
-    case Fl.Val.odd{+c0}:
+    case Fl.Val.odd{_}:
       Unit{}
-    case Fl.Val.fun{+c0, +c1}:
+    case Fl.Val.fun{_, _}:
       Unit{}
-    case Fl.Val.exp{+c0, +c1}:
+    case Fl.Val.exp{_, _}:
       Unit{}
     case Fl.Val.nil{}:
       Unit{}
-    case Fl.Val.con{+c0, +c1}:
+    case Fl.Val.con{_, _}:
       Unit{}
 
 # LEMMA: two fields in it
 def two.strict(+p: Nat, b: Fl.Val, +good: Ss.T(Re.Val.is_good(b, Re.Place.value{}))) -> Two.some(Ds.Strict.fields(2n+p, b), Ds.Val.size(b), Gc.Tree.words(Re.Tree.of(b))):
   match b:
     case Fl.Val.lab{+c0}:
-      two.end(Sd.Name.is_eq(c0, Pg.Program.name.unit()), Ds.Val.size(Fl.Val.lab{c0}), Gc.Tree.words(Re.Tree.of(Fl.Val.lab{c0})))
+      two.end(Sd.Name.is_eq(c0, Pg.Program.name.unit()), Ds.Val.size(b), Gc.Tree.words(Re.Tree.of(b)))
     case Fl.Val.rfl{}:
       Unit{}
     case Fl.Val.opq{}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q0{}, +c0, +c1}:
+    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
       Unit{}
     case Fl.Val.tup{Bk.Quan.Q1{}, +c0, +c1}:
-      two.map(Ds.Strict.fields(1n+p, c1), c0, Ds.Val.size(Fl.Val.tup{Bk.Quan.Q1{}, c0, c1}), Gc.Tree.words(Re.Tree.of(Fl.Val.tup{Bk.Quan.Q1{}, c0, c1})), tup.first(Bk.Quan.Q1{}, c0, c1, tup.a(c0, c1, good)),
-        one.some.up(Ds.Strict.fields(1n+p, c1), Ds.Val.size(c1), Gc.Tree.words(Re.Tree.of(c1)), Ds.Val.size(Fl.Val.tup{Bk.Quan.Q1{}, c0, c1}), Gc.Tree.words(Re.Tree.of(Fl.Val.tup{Bk.Quan.Q1{}, c0, c1})), tup.last.size(c0, c1), tup.last.words(Bk.Quan.Q1{}, c0, c1), one.strict(p, c1, tup.b(c0, c1, good))))
-    case Fl.Val.tup{Bk.Quan.Q2{}, +c0, +c1}:
+      two.map(Ds.Strict.fields(1n+p, c1), c0, Ds.Val.size(b), Gc.Tree.words(Re.Tree.of(b)), tup.first(Bk.Quan.Q1{}, c0, c1, tup.a(c0, c1, good)),
+        one.some.up(Ds.Strict.fields(1n+p, c1), Ds.Val.size(c1), Gc.Tree.words(Re.Tree.of(c1)), Ds.Val.size(b), Gc.Tree.words(Re.Tree.of(b)), tup.last.size(c0, c1), tup.last.words(Bk.Quan.Q1{}, c0, c1), one.strict(p, c1, tup.b(c0, c1, good))))
+    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
       Unit{}
     case Fl.Val.ctor{+c0, +c1}:
-      two.label(c0, c1, 2n+p, Ds.Val.size(Fl.Val.ctor{c0, c1}), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{c0, c1})), own.up(c0, c1, ctor.fields(c1, good)))
+      two.label(c0, c1, 2n+p, Ds.Val.size(b), Gc.Tree.words(Re.Tree.of(b)), own.up(c0, c1, ctor.fields(c1, good)))
     case Fl.Val.nat{0n}:
-      two.label(Nt.Name.zero(), Fl.Val.nil{}, 2n+p, Ds.Val.size(Fl.Val.nat{0n}), Gc.Tree.words(Re.Tree.of(Fl.Val.nat{0n})), Unit{})
+      two.label(Nt.Name.zero(), Fl.Val.nil{}, 2n+p, Ds.Val.size(b), Gc.Tree.words(Re.Tree.of(b)), Unit{})
     case Fl.Val.nat{1n+(+c0)}:
       two.label(Nt.Name.succ(), Fl.Val.con{Fl.Val.nat{c0}, Fl.Val.nil{}}, 2n+p, Ds.Val.size(Fl.Val.nat{1n+c0}), Gc.Tree.words(Re.Tree.of(Fl.Val.nat{1n+c0})), part.nat(c0, good, Ds.Val.size(Fl.Val.nat{1n+c0}), Gc.Tree.words(Re.Tree.of(Fl.Val.nat{1n+c0}))))
     case Fl.Val.u32{U32{+c0}}:
-      two.label(Nt.Name.u32(), Fl.Val.con{Fl.Val.word{32n, c0}, Fl.Val.nil{}}, 2n+p, Ds.Val.size(Fl.Val.u32{U32{c0}}), Gc.Tree.words(Re.Tree.of(Fl.Val.u32{U32{c0}})), part.word(c0, Ds.Val.size(Fl.Val.u32{U32{c0}}), Gc.Tree.words(Re.Tree.of(Fl.Val.u32{U32{c0}}))))
+      two.label(Nt.Name.u32(), Fl.Val.con{Fl.Val.word{32n, c0}, Fl.Val.nil{}}, 2n+p, Ds.Val.size(b), Gc.Tree.words(Re.Tree.of(b)), part.word(c0, Ds.Val.size(b), Gc.Tree.words(Re.Tree.of(b))))
     case Fl.Val.word{0n, +c0}:
-      two.label(Pg.Program.name.wnil(), Fl.Val.nil{}, 2n+p, Ds.Val.size(Fl.Val.word{0n, c0}), Gc.Tree.words(Re.Tree.of(Fl.Val.word{0n, c0})), Unit{})
+      two.label(Pg.Program.name.wnil(), Fl.Val.nil{}, 2n+p, Ds.Val.size(b), Gc.Tree.words(Re.Tree.of(b)), Unit{})
     case Fl.Val.word{1n+(+c0), WCon{+c1, +c2}}:
       two.label(Pg.Program.name.wcon(), Fl.Val.con{Fl.Val.bool(c1), Fl.Val.con{Fl.Val.word{c0, c2}, Fl.Val.nil{}}}, 2n+p, Ds.Val.size(Fl.Val.word{1n+c0, WCon{c1, c2}}), Gc.Tree.words(Re.Tree.of(Fl.Val.word{1n+c0, WCon{c1, c2}})), Unit{})
-    case Fl.Val.odd{+c0}:
+    case Fl.Val.odd{_}:
       Unit{}
-    case Fl.Val.fun{+c0, +c1}:
+    case Fl.Val.fun{_, _}:
       Unit{}
-    case Fl.Val.exp{+c0, +c1}:
+    case Fl.Val.exp{_, _}:
       Unit{}
     case Fl.Val.nil{}:
       Unit{}
-    case Fl.Val.con{+c0, +c1}:
+    case Fl.Val.con{_, _}:
       Unit{}
 
 # The constructor that is read
@@ -725,72 +725,72 @@ def fields.both(+a: Fl.Val, +b: Fl.Val, +v: Fl.Val, +s: Nat, +l: Nat, +hs: Gc.Le
 
 def fields.two(vs: Fl.Val, +a: Fl.Val, +b: Fl.Val, +v: Fl.Val, +s: Nat, +l: Nat, +hs: Gc.Le(1n+s, Ds.Val.size(v)), +hl: Gc.Le(1n+l, Gc.Tree.words(Re.Tree.of(v))), h: Two.parts(Fl.Val.con{a, Fl.Val.con{b, vs}}, s, l)) -> Fields.of(True{}, Fl.Val.con{a, Fl.Val.con{b, vs}}, v):
   match vs:
-    case Fl.Val.lab{+c0}:
+    case Fl.Val.lab{_}:
       Unit{}
     case Fl.Val.rfl{}:
       Unit{}
     case Fl.Val.opq{}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q0{}, +c0, +c1}:
+    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q1{}, +c0, +c1}:
+    case Fl.Val.tup{Bk.Quan.Q1{}, _, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q2{}, +c0, +c1}:
+    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
       Unit{}
-    case Fl.Val.ctor{+c0, +c1}:
+    case Fl.Val.ctor{_, _}:
       Unit{}
     case Fl.Val.nat{0n}:
       Unit{}
-    case Fl.Val.nat{1n+(+c0)}:
+    case Fl.Val.nat{1n+(_)}:
       Unit{}
-    case Fl.Val.u32{U32{+c0}}:
+    case Fl.Val.u32{U32{_}}:
       Unit{}
-    case Fl.Val.word{0n, +c0}:
+    case Fl.Val.word{0n, _}:
       Unit{}
-    case Fl.Val.word{1n+(+c0), WCon{+c1, +c2}}:
+    case Fl.Val.word{1n+(_), WCon{_, _}}:
       Unit{}
-    case Fl.Val.odd{+c0}:
+    case Fl.Val.odd{_}:
       Unit{}
-    case Fl.Val.fun{+c0, +c1}:
+    case Fl.Val.fun{_, _}:
       Unit{}
-    case Fl.Val.exp{+c0, +c1}:
+    case Fl.Val.exp{_, _}:
       Unit{}
     case Fl.Val.nil{}:
       fields.both(a, b, v, s, l, hs, hl, h)
-    case Fl.Val.con{+c0, +c1}:
+    case Fl.Val.con{_, _}:
       Unit{}
 
 def fields.one(vs: Fl.Val, +a: Fl.Val, +v: Fl.Val, +s: Nat, +l: Nat, +hs: Gc.Le(1n+s, Ds.Val.size(v)), +hl: Gc.Le(1n+l, Gc.Tree.words(Re.Tree.of(v))), h: Two.parts(Fl.Val.con{a, vs}, s, l)) -> Fields.of(True{}, Fl.Val.con{a, vs}, v):
   match vs:
-    case Fl.Val.lab{+c0}:
+    case Fl.Val.lab{_}:
       Unit{}
     case Fl.Val.rfl{}:
       Unit{}
     case Fl.Val.opq{}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q0{}, +c0, +c1}:
+    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q1{}, +c0, +c1}:
+    case Fl.Val.tup{Bk.Quan.Q1{}, _, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q2{}, +c0, +c1}:
+    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
       Unit{}
-    case Fl.Val.ctor{+c0, +c1}:
+    case Fl.Val.ctor{_, _}:
       Unit{}
     case Fl.Val.nat{0n}:
       Unit{}
-    case Fl.Val.nat{1n+(+c0)}:
+    case Fl.Val.nat{1n+(_)}:
       Unit{}
-    case Fl.Val.u32{U32{+c0}}:
+    case Fl.Val.u32{U32{_}}:
       Unit{}
-    case Fl.Val.word{0n, +c0}:
+    case Fl.Val.word{0n, _}:
       Unit{}
-    case Fl.Val.word{1n+(+c0), WCon{+c1, +c2}}:
+    case Fl.Val.word{1n+(_), WCon{_, _}}:
       Unit{}
-    case Fl.Val.odd{+c0}:
+    case Fl.Val.odd{_}:
       Unit{}
-    case Fl.Val.fun{+c0, +c1}:
+    case Fl.Val.fun{_, _}:
       Unit{}
-    case Fl.Val.exp{+c0, +c1}:
+    case Fl.Val.exp{_, _}:
       Unit{}
     case Fl.Val.nil{}:
       Unit{}
@@ -799,35 +799,35 @@ def fields.one(vs: Fl.Val, +a: Fl.Val, +v: Fl.Val, +s: Nat, +l: Nat, +hs: Gc.Le(
 
 def fields.yes(vs: Fl.Val, +v: Fl.Val, +s: Nat, +l: Nat, +hs: Gc.Le(1n+s, Ds.Val.size(v)), +hl: Gc.Le(1n+l, Gc.Tree.words(Re.Tree.of(v))), h: Two.parts(vs, s, l)) -> Fields.of(True{}, vs, v):
   match vs:
-    case Fl.Val.lab{+c0}:
+    case Fl.Val.lab{_}:
       Unit{}
     case Fl.Val.rfl{}:
       Unit{}
     case Fl.Val.opq{}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q0{}, +c0, +c1}:
+    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q1{}, +c0, +c1}:
+    case Fl.Val.tup{Bk.Quan.Q1{}, _, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q2{}, +c0, +c1}:
+    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
       Unit{}
-    case Fl.Val.ctor{+c0, +c1}:
+    case Fl.Val.ctor{_, _}:
       Unit{}
     case Fl.Val.nat{0n}:
       Unit{}
-    case Fl.Val.nat{1n+(+c0)}:
+    case Fl.Val.nat{1n+(_)}:
       Unit{}
-    case Fl.Val.u32{U32{+c0}}:
+    case Fl.Val.u32{U32{_}}:
       Unit{}
-    case Fl.Val.word{0n, +c0}:
+    case Fl.Val.word{0n, _}:
       Unit{}
-    case Fl.Val.word{1n+(+c0), WCon{+c1, +c2}}:
+    case Fl.Val.word{1n+(_), WCon{_, _}}:
       Unit{}
-    case Fl.Val.odd{+c0}:
+    case Fl.Val.odd{_}:
       Unit{}
-    case Fl.Val.fun{+c0, +c1}:
+    case Fl.Val.fun{_, _}:
       Unit{}
-    case Fl.Val.exp{+c0, +c1}:
+    case Fl.Val.exp{_, _}:
       Unit{}
     case Fl.Val.nil{}:
       Unit{}
@@ -848,39 +848,39 @@ def cell.words(+k: List<&2, Word(8n)>, +vs: Fl.Val, +a: Fl.Val) -> Gc.Le(1n+Fiel
 def read.ctor(vs: Fl.Val, +k: List<&2, Word(8n)>, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{}))) -> Fields.of(Is.known(k), vs, Fl.Val.ctor{k, vs}):
   match vs:
     case Fl.Val.lab{+c0}:
-      fields.if(Is.known(k), Fl.Val.lab{c0}, Fl.Val.ctor{k, Fl.Val.lab{c0}}, Unit{})
+      fields.if(Is.known(k), vs, Fl.Val.ctor{k, vs}, Unit{})
     case Fl.Val.rfl{}:
-      fields.if(Is.known(k), Fl.Val.rfl{}, Fl.Val.ctor{k, Fl.Val.rfl{}}, Unit{})
+      fields.if(Is.known(k), vs, Fl.Val.ctor{k, vs}, Unit{})
     case Fl.Val.opq{}:
-      fields.if(Is.known(k), Fl.Val.opq{}, Fl.Val.ctor{k, Fl.Val.opq{}}, Unit{})
+      fields.if(Is.known(k), vs, Fl.Val.ctor{k, vs}, Unit{})
     case Fl.Val.tup{Bk.Quan.Q0{}, +c0, +c1}:
-      fields.if(Is.known(k), Fl.Val.tup{Bk.Quan.Q0{}, c0, c1}, Fl.Val.ctor{k, Fl.Val.tup{Bk.Quan.Q0{}, c0, c1}}, Unit{})
+      fields.if(Is.known(k), vs, Fl.Val.ctor{k, vs}, Unit{})
     case Fl.Val.tup{Bk.Quan.Q1{}, +c0, +c1}:
-      fields.if(Is.known(k), Fl.Val.tup{Bk.Quan.Q1{}, c0, c1}, Fl.Val.ctor{k, Fl.Val.tup{Bk.Quan.Q1{}, c0, c1}}, Unit{})
+      fields.if(Is.known(k), vs, Fl.Val.ctor{k, vs}, Unit{})
     case Fl.Val.tup{Bk.Quan.Q2{}, +c0, +c1}:
-      fields.if(Is.known(k), Fl.Val.tup{Bk.Quan.Q2{}, c0, c1}, Fl.Val.ctor{k, Fl.Val.tup{Bk.Quan.Q2{}, c0, c1}}, Unit{})
+      fields.if(Is.known(k), vs, Fl.Val.ctor{k, vs}, Unit{})
     case Fl.Val.ctor{+c0, +c1}:
-      fields.if(Is.known(k), Fl.Val.ctor{c0, c1}, Fl.Val.ctor{k, Fl.Val.ctor{c0, c1}}, Unit{})
+      fields.if(Is.known(k), vs, Fl.Val.ctor{k, vs}, Unit{})
     case Fl.Val.nat{0n}:
-      fields.if(Is.known(k), Fl.Val.nat{0n}, Fl.Val.ctor{k, Fl.Val.nat{0n}}, Unit{})
+      fields.if(Is.known(k), vs, Fl.Val.ctor{k, vs}, Unit{})
     case Fl.Val.nat{1n+(+c0)}:
       fields.if(Is.known(k), Fl.Val.nat{1n+c0}, Fl.Val.ctor{k, Fl.Val.nat{1n+c0}}, Unit{})
     case Fl.Val.u32{U32{+c0}}:
-      fields.if(Is.known(k), Fl.Val.u32{U32{c0}}, Fl.Val.ctor{k, Fl.Val.u32{U32{c0}}}, Unit{})
+      fields.if(Is.known(k), vs, Fl.Val.ctor{k, vs}, Unit{})
     case Fl.Val.word{0n, +c0}:
-      fields.if(Is.known(k), Fl.Val.word{0n, c0}, Fl.Val.ctor{k, Fl.Val.word{0n, c0}}, Unit{})
+      fields.if(Is.known(k), vs, Fl.Val.ctor{k, vs}, Unit{})
     case Fl.Val.word{1n+(+c0), WCon{+c1, +c2}}:
       fields.if(Is.known(k), Fl.Val.word{1n+c0, WCon{c1, c2}}, Fl.Val.ctor{k, Fl.Val.word{1n+c0, WCon{c1, c2}}}, Unit{})
     case Fl.Val.odd{+c0}:
-      fields.if(Is.known(k), Fl.Val.odd{c0}, Fl.Val.ctor{k, Fl.Val.odd{c0}}, Unit{})
+      fields.if(Is.known(k), vs, Fl.Val.ctor{k, vs}, Unit{})
     case Fl.Val.fun{+c0, +c1}:
-      fields.if(Is.known(k), Fl.Val.fun{c0, c1}, Fl.Val.ctor{k, Fl.Val.fun{c0, c1}}, Unit{})
+      fields.if(Is.known(k), vs, Fl.Val.ctor{k, vs}, Unit{})
     case Fl.Val.exp{+c0, +c1}:
-      fields.if(Is.known(k), Fl.Val.exp{c0, c1}, Fl.Val.ctor{k, Fl.Val.exp{c0, c1}}, Unit{})
+      fields.if(Is.known(k), vs, Fl.Val.ctor{k, vs}, Unit{})
     case Fl.Val.nil{}:
-      fields.if(Is.known(k), Fl.Val.nil{}, Fl.Val.ctor{k, Fl.Val.nil{}}, Unit{})
+      fields.if(Is.known(k), vs, Fl.Val.ctor{k, vs}, Unit{})
     case Fl.Val.con{+c0, +c1}:
-      fields.if(Is.known(k), Fl.Val.con{c0, c1}, Fl.Val.ctor{k, Fl.Val.con{c0, c1}}, fields.yes(Fl.Val.con{c0, c1}, Fl.Val.ctor{k, Fl.Val.con{c0, c1}}, Ds.Val.size(Fl.Val.con{c0, c1}), Fields.words(Fl.Val.con{c0, c1}), K.le.refl(1n+Ds.Val.size(Fl.Val.con{c0, c1})), cell.words(k, c1, c0), two.own(Fl.Val.con{c0, c1}, good)))
+      fields.if(Is.known(k), vs, Fl.Val.ctor{k, vs}, fields.yes(vs, Fl.Val.ctor{k, vs}, Ds.Val.size(vs), Fields.words(vs), K.le.refl(1n+Ds.Val.size(vs)), cell.words(k, c1, c0), two.own(vs, good)))
 
 # the words of a pair past its label
 def pair.words(+k: List<&2, Word(8n)>, +b: Fl.Val) -> Gc.Le(1n+Gc.Tree.words(Re.Tree.of(b)), Gc.Tree.words(Re.Tree.of(Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.lab{k}, b}))):
@@ -901,69 +901,69 @@ def read.tup(a: Fl.Val, +b: Fl.Val, +good: Ss.T(Re.Val.is_good(b, Re.Place.value
       Unit{}
     case Fl.Val.opq{}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q0{}, +c0, +c1}:
+    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q1{}, +c0, +c1}:
+    case Fl.Val.tup{Bk.Quan.Q1{}, _, _}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q2{}, +c0, +c1}:
+    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
       Unit{}
-    case Fl.Val.ctor{+c0, +c1}:
+    case Fl.Val.ctor{_, _}:
       Unit{}
     case Fl.Val.nat{0n}:
       Unit{}
-    case Fl.Val.nat{1n+(+c0)}:
+    case Fl.Val.nat{1n+(_)}:
       Unit{}
-    case Fl.Val.u32{U32{+c0}}:
+    case Fl.Val.u32{U32{_}}:
       Unit{}
-    case Fl.Val.word{0n, +c0}:
+    case Fl.Val.word{0n, _}:
       Unit{}
-    case Fl.Val.word{1n+(+c0), WCon{+c1, +c2}}:
+    case Fl.Val.word{1n+(_), WCon{_, _}}:
       Unit{}
-    case Fl.Val.odd{+c0}:
+    case Fl.Val.odd{_}:
       Unit{}
-    case Fl.Val.fun{+c0, +c1}:
+    case Fl.Val.fun{_, _}:
       Unit{}
-    case Fl.Val.exp{+c0, +c1}:
+    case Fl.Val.exp{_, _}:
       Unit{}
     case Fl.Val.nil{}:
       Unit{}
-    case Fl.Val.con{+c0, +c1}:
+    case Fl.Val.con{_, _}:
       Unit{}
 
 # LEMMA: the two fields of a list or a request that v is read as are fields of v
 def read.fields(v: Fl.Val, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{}))) -> Read.fields(Dr.Read(v), v):
   match v:
-    case Fl.Val.lab{+c0}:
+    case Fl.Val.lab{_}:
       Unit{}
     case Fl.Val.rfl{}:
       Unit{}
     case Fl.Val.opq{}:
       Unit{}
-    case Fl.Val.tup{Bk.Quan.Q0{}, +c0, +c1}:
+    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
       Unit{}
     case Fl.Val.tup{Bk.Quan.Q1{}, +c0, +c1}:
       read.tup(c0, c1, tup.b(c0, c1, good))
-    case Fl.Val.tup{Bk.Quan.Q2{}, +c0, +c1}:
+    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
       Unit{}
     case Fl.Val.ctor{+c0, +c1}:
       read.ctor(c1, c0, ctor.fields(c1, good))
     case Fl.Val.nat{0n}:
       Unit{}
-    case Fl.Val.nat{1n+(+c0)}:
+    case Fl.Val.nat{1n+(_)}:
       Unit{}
-    case Fl.Val.u32{U32{+c0}}:
+    case Fl.Val.u32{U32{_}}:
       Unit{}
-    case Fl.Val.word{0n, +c0}:
+    case Fl.Val.word{0n, _}:
       Unit{}
-    case Fl.Val.word{1n+(+c0), WCon{+c1, +c2}}:
+    case Fl.Val.word{1n+(_), WCon{_, _}}:
       Unit{}
-    case Fl.Val.odd{+c0}:
+    case Fl.Val.odd{_}:
       Unit{}
-    case Fl.Val.fun{+c0, +c1}:
+    case Fl.Val.fun{_, _}:
       Unit{}
-    case Fl.Val.exp{+c0, +c1}:
+    case Fl.Val.exp{_, _}:
       Unit{}
     case Fl.Val.nil{}:
       Unit{}
-    case Fl.Val.con{+c0, +c1}:
+    case Fl.Val.con{_, _}:
       Unit{}

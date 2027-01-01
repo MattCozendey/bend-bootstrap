@@ -234,11 +234,11 @@ def then.go(r: Nt.Res, -f: Nt.Wd -> Nt.State -> Nt.Res, -g: Nt.Wd -> Nt.State ->
     case Nt.Res.ret{+w, +s}:
       h(w, s)
     case Nt.Res.trap{}:
-      same.refl(Nt.Res.trap{})
+      same.refl(r)
     case Nt.Res.wrong{}:
-      same.refl(Nt.Res.wrong{})
+      same.refl(r)
     case Nt.Res.more{}:
-      same.refl(Nt.Res.more{})
+      same.refl(r)
 
 def same.then(+r: Nt.Res, -q: Nt.Res, -f: Nt.Wd -> Nt.State -> Nt.Res, -g: Nt.Wd -> Nt.State -> Nt.Res, e: Same(r, q), h: @+x: Nt.Wd -> @+s: Nt.State -> Same(f(x, s), g(x, s))) -> Same(Nt.Res.then(r, f), Nt.Res.then(q, g)):
   match e:
@@ -264,11 +264,11 @@ def need.go(r: Nt.Res, -f: Nt.Wd -> Nt.State -> Nt.Res, -g: Nt.Wd -> Nt.State ->
     case Nt.Res.ret{+w, +s}:
       need.if(Nt.Test.run(Nt.Test.none{}, w, w), w, s, f, g, h)
     case Nt.Res.trap{}:
-      same.refl(Nt.Res.trap{})
+      same.refl(r)
     case Nt.Res.wrong{}:
-      same.refl(Nt.Res.wrong{})
+      same.refl(r)
     case Nt.Res.more{}:
-      same.refl(Nt.Res.more{})
+      same.refl(r)
 
 def same.need(+r: Nt.Res, -q: Nt.Res, -f: Nt.Wd -> Nt.State -> Nt.Res, -g: Nt.Wd -> Nt.State -> Nt.Res, e: Same(r, q), h: @+x: Nt.Wd -> @+s: Nt.State -> Same(f(x, s), g(x, s))) -> Same(Nt.Res.need(r, f), Nt.Res.need(q, g)):
   match e:
@@ -323,15 +323,15 @@ def more.go(n: Nat, c: Nt.Ins, k: Nat, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: 
       same.word(Nt.State.exp(s, e, ls), w => Nt.Res.state(Nt.State.flat.of(Nt.Flat.set(Nt.State.flat(s), Nt.State.exp(s, a, ls), w), s), s2 => Nt.Ins.run(0n, d, ls, s2, fs)), w => Nt.Res.state(Nt.State.flat.of(Nt.Flat.set(Nt.State.flat(s), Nt.State.exp(s, a, ls), w), s), s2 => Nt.Ins.run(1n+j, d, ls, s2, fs)), +w => same.state(Nt.State.flat.of(Nt.Flat.set(Nt.State.flat(s), Nt.State.exp(s, a, ls), w), s), s2 => Nt.Ins.run(0n, d, ls, s2, fs), s2 => Nt.Ins.run(1n+j, d, ls, s2, fs), +s2 => more.go(0n, d, 1n+j, ls, s2, fs)))
     case 0n Nt.Ins.flat_grow{+e, +d} 1n+(+j):
       same.num(Nt.State.exp(s, e, ls), i => Nt.Res.made(Nt.State.flat.grow(s, i), w => s2 => Nt.Ins.run(0n, d, Nt.Wds.snoc(ls, w), s2, fs)), i => Nt.Res.made(Nt.State.flat.grow(s, i), w => s2 => Nt.Ins.run(1n+j, d, Nt.Wds.snoc(ls, w), s2, fs)), +i => same.made(Nt.State.flat.grow(s, i), w => s2 => Nt.Ins.run(0n, d, Nt.Wds.snoc(ls, w), s2, fs), w => s2 => Nt.Ins.run(1n+j, d, Nt.Wds.snoc(ls, w), s2, fs), +w => +s2 => more.go(0n, d, 1n+j, Nt.Wds.snoc(ls, w), s2, fs)))
-    case 0n Nt.Ins.ret{+e} 1n+(+j):
+    case 0n Nt.Ins.ret{+e} 1n+(_):
       same.refl(Nt.Res.word(Nt.State.exp(s, e, ls), w => Nt.Res.ret{w, s}))
-    case 0n Nt.Ins.trap{} 1n+(+j):
+    case 0n Nt.Ins.trap{} 1n+(_):
       same.refl(Nt.Res.trap{})
-    case 0n Nt.Ins.call{_, _, _} 1n+(+j):
+    case 0n Nt.Ins.call{_, _, _} 1n+(_):
       Inl{{==}}
-    case 0n Nt.Ins.jump{_, _} 1n+(+j):
+    case 0n Nt.Ins.jump{_, _} 1n+(_):
       Inl{{==}}
-    case 0n Nt.Ins.goto{_, _} 1n+(+j):
+    case 0n Nt.Ins.goto{_, _} 1n+(_):
       Inl{{==}}
     case 0n Nt.Ins.fix{+o, +x, +y, +a, +u, +es, +d} 1n+(+j):
       same.fix(Nt.State.test(s, o, x, y, ls), Nt.State.exp(s, a, ls), w => Nt.Ins.run(0n, d, Nt.Wds.snoc(ls, w), s, fs), v => Nt.Res.more{}, w => Nt.Ins.run(1n+j, d, Nt.Wds.snoc(ls, w), s, fs), v => Nt.Res.words(Nt.State.exps(s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{u}), List.length(&2, Nt.Wd, ws)), b => Nt.Res.need(Nt.Ins.run(j, b, ws, s, fs), w => s2 => Nt.Ins.run(1n+j, d, Nt.Wds.snoc(ls, w), s2, fs)))), 
@@ -357,9 +357,9 @@ def more.go(n: Nat, c: Nt.Ins, k: Nat, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: 
       same.word(Nt.State.exp(s, e, ls), w => Nt.Res.state(Nt.State.flat.of(Nt.Flat.set(Nt.State.flat(s), Nt.State.exp(s, a, ls), w), s), s2 => Nt.Ins.run(1n+p, d, ls, s2, fs)), w => Nt.Res.state(Nt.State.flat.of(Nt.Flat.set(Nt.State.flat(s), Nt.State.exp(s, a, ls), w), s), s2 => Nt.Ins.run(1n+Nat.add(p, k0), d, ls, s2, fs)), +w => same.state(Nt.State.flat.of(Nt.Flat.set(Nt.State.flat(s), Nt.State.exp(s, a, ls), w), s), s2 => Nt.Ins.run(1n+p, d, ls, s2, fs), s2 => Nt.Ins.run(1n+Nat.add(p, k0), d, ls, s2, fs), +s2 => more.go(1n+p, d, k0, ls, s2, fs)))
     case 1n+(+p) Nt.Ins.flat_grow{+e, +d} +k0:
       same.num(Nt.State.exp(s, e, ls), i => Nt.Res.made(Nt.State.flat.grow(s, i), w => s2 => Nt.Ins.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)), i => Nt.Res.made(Nt.State.flat.grow(s, i), w => s2 => Nt.Ins.run(1n+Nat.add(p, k0), d, Nt.Wds.snoc(ls, w), s2, fs)), +i => same.made(Nt.State.flat.grow(s, i), w => s2 => Nt.Ins.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs), w => s2 => Nt.Ins.run(1n+Nat.add(p, k0), d, Nt.Wds.snoc(ls, w), s2, fs), +w => +s2 => more.go(1n+p, d, k0, Nt.Wds.snoc(ls, w), s2, fs)))
-    case 1n+(+p) Nt.Ins.ret{+e} +k0:
+    case 1n+(_) Nt.Ins.ret{+e} +k0:
       same.refl(Nt.Res.word(Nt.State.exp(s, e, ls), w => Nt.Res.ret{w, s}))
-    case 1n+(+p) Nt.Ins.trap{} +k0:
+    case 1n+(_) Nt.Ins.trap{} +k0:
       same.refl(Nt.Res.trap{})
     case 1n+(+p) Nt.Ins.call{+u, +es, +d} +k0:
       same.words(Nt.State.exps(s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{u}), List.length(&2, Nt.Wd, ws)), b => Nt.Res.then(Nt.Ins.run(p, b, ws, s, fs), w => s2 => Nt.Ins.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs))), +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{u}), List.length(&2, Nt.Wd, ws)), b => Nt.Res.then(Nt.Ins.run(Nat.add(p, k0), b, ws, s, fs), w => s2 => Nt.Ins.run(1n+Nat.add(p, k0), d, Nt.Wds.snoc(ls, w), s2, fs))), +ws => same.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{u}), List.length(&2, Nt.Wd, ws)), b => Nt.Res.then(Nt.Ins.run(p, b, ws, s, fs), w => s2 => Nt.Ins.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)), b => Nt.Res.then(Nt.Ins.run(Nat.add(p, k0), b, ws, s, fs), w => s2 => Nt.Ins.run(1n+Nat.add(p, k0), d, Nt.Wds.snoc(ls, w), s2, fs)), +b => same.then(Nt.Ins.run(p, b, ws, s, fs), Nt.Ins.run(Nat.add(p, k0), b, ws, s, fs), w => s2 => Nt.Ins.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs), w => s2 => Nt.Ins.run(1n+Nat.add(p, k0), d, Nt.Wds.snoc(ls, w), s2, fs), more.go(p, b, k0, ws, s, fs), +w => +s2 => more.go(1n+p, d, k0, Nt.Wds.snoc(ls, w), s2, fs))))

@@ -156,16 +156,16 @@ def step_kind(t: Bk.Term, -ds: List<&2, Bk.Def>, -u: Bk.Term, -k: Nat, p: RS.Fro
       no_succ({kind(u) == 1n+k : Nat}, k, e)
     case Bk.Term.Let{_, _, _}:
       no_succ({kind(u) == 1n+k : Nat}, k, e)
-    case Bk.Term.Typ{+g}:
+    case Bk.Term.Typ{_}:
       match p:
-        case RS.FromTyp.same{+g2, pg, eu}:
+        case RS.FromTyp.same{+g2, _, eu}:
           %Equal.sym(Bk.Term, u, Bk.Term.Typ{g2}, eu) : {kind(_) == 1n+k : Nat}
           e
     case Bk.Term.Min{_, _}:
       no_succ({kind(u) == 1n+k : Nat}, k, e)
     case Bk.Term.All{+q, +A, +B}:
       match p:
-        case RS.FromAll.same{+A2, +B2, pA, pB, eu}:
+        case RS.FromAll.same{+A2, +B2, _, _, eu}:
           %Equal.sym(Bk.Term, u, Bk.Term.All{q, A2, B2}, eu) : {kind(_) == 1n+k : Nat}
           e
     case Bk.Term.Lam{_, _}:
@@ -174,7 +174,7 @@ def step_kind(t: Bk.Term, -ds: List<&2, Bk.Def>, -u: Bk.Term, -k: Nat, p: RS.Fro
       no_succ({kind(u) == 1n+k : Nat}, k, e)
     case Bk.Term.Sig{+q, +A, +B}:
       match p:
-        case RS.FromSig.same{+A2, +B2, pA, pB, eu}:
+        case RS.FromSig.same{+A2, +B2, _, _, eu}:
           %Equal.sym(Bk.Term, u, Bk.Term.Sig{q, A2, B2}, eu) : {kind(_) == 1n+k : Nat}
           e
     case Bk.Term.Tup{_, _, _}:
@@ -184,7 +184,7 @@ def step_kind(t: Bk.Term, -ds: List<&2, Bk.Def>, -u: Bk.Term, -k: Nat, p: RS.Fro
     case Bk.Term.Enu{+ks}:
       match p:
         case RS.FromEnu.same{eu}:
-          %Equal.sym(Bk.Term, u, Bk.Term.Enu{ks}, eu) : {kind(_) == 1n+k : Nat}
+          %Equal.sym(Bk.Term, u, t, eu) : {kind(_) == 1n+k : Nat}
           e
     case Bk.Term.Lab{_}:
       no_succ({kind(u) == 1n+k : Nat}, k, e)
@@ -192,9 +192,9 @@ def step_kind(t: Bk.Term, -ds: List<&2, Bk.Def>, -u: Bk.Term, -k: Nat, p: RS.Fro
       no_succ({kind(u) == 1n+k : Nat}, k, e)
     case Bk.Term.Efq{}:
       no_succ({kind(u) == 1n+k : Nat}, k, e)
-    case Bk.Term.Eql{+a, +b, +T}:
+    case Bk.Term.Eql{_, _, +T}:
       match p:
-        case RS.FromEql.same{+a2, +b2, +T2, pa, pb, pT, eu}:
+        case RS.FromEql.same{+a2, +b2, +T2, _, _, _, eu}:
           %Equal.sym(Bk.Term, u, Bk.Term.Eql{a2, b2, T2}, eu) : {kind(_) == 1n+k : Nat}
           e
     case Bk.Term.Rfl{}:
@@ -333,8 +333,8 @@ type RunEnu<-ds: List<&2, Bk.Def>, -ks: List<&2, List<&2, Word(8n)>>, -u: Bk.Ter
 
 def RunEnu.next(-ds: List<&2, Bk.Def>, -ks: List<&2, List<&2, Word(8n)>>, -u: Bk.Term, r: RunEnu<ds, ks, u>) -> RunEnu<ds, ks, u>:
   match r:
-    case RunEnu{eu}:
-      RunEnu{eu}
+    case RunEnu{_}:
+      r
 
 def RunEnu.pre(-ds: List<&2, Bk.Def>, -ks: List<&2, List<&2, Word(8n)>>, -m: Bk.Term, -u: Bk.Term, s: RS.FromEnu<ds, ks, m>, rec: {m == Bk.Term.Enu{ks} : Bk.Term} -> RunEnu<ds, ks, u>) -> RunEnu<ds, ks, u>:
   match s:

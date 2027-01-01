@@ -48,7 +48,7 @@ def named_of(r: R.Named) -> Named<r>:
 
 def room_na(n: Da.NM) -> {NoRoom(Da.na(n)) == U32.is_zero(NM.room(n)) : Bool}:
   match n:
-    case Da.NM{rows, heads, mask, count, room, dense, used, most}:
+    case Da.NM{_, _, _, _, _, _, _, _}:
       {==}
 
 def full_of(-r: R.Named, p: Named<r>, h: {NoRoomN(r) == True{} : Bool}) -> Full<r>:
@@ -244,15 +244,15 @@ def store_eq(m: St.M, +k: U32, +x: S.Def) -> {R.Def.store(St.st(m), k, x) == St.
 
 def with_left(m: St.M, -k: U32, -x: S.Def) -> {St.M.left(With.def(m, k, x)) == St.M.left(m) : U32}:
   match m:
-    case St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}:
+    case St.M{_, _, _, _, _, _, _, _, St.World{_, _, _, _, _, _, _, _, _, _, _, _}}:
       {==}
 
 def with_out(+m: St.M, -n: Da.NM, -k: U32, -x: S.Def, o: Out<m, n>) -> Out<With.def(m, k, x), n>:
   match o:
     case Out.steps{e}:
       Out.steps{(%Equal.sym(U32, St.M.left(With.def(m, k, x)), St.M.left(m), with_left(m, k, x)) : {U32.is_zero(_) == True{} : Bool}; e)}
-    case Out.room{e}:
-      Out.room{e}
+    case Out.room{_}:
+      o
 
 def reader_def(closed: Bool, +m: St.M, -r: R.Named, h: NamedOut<m, r>, +order: Ar.Tree<U32>, +count: U32, +st: List<&2, U32>, +o: U32, +v: U32, +ty: U32) -> Over<R.Reader.def(r, closed, St.st(m), Ar.arr(U32, order), count, st, o, v, ty)>:
   match closed h:
@@ -262,8 +262,8 @@ def reader_def(closed: Bool, +m: St.M, -r: R.Named, h: NamedOut<m, r>, +order: A
       %Equal.sym(S.St, R.Def.store(St.st(m), k, x), St.st(With.def(m, k, x)), store_eq(m, k, x)) : Over<R.Reader.push(_, Da.na(n), Array.set(U32, Ar.arr(U32, order), count, k), U32.inc(count), st, 0)>
       %Equal.sym(Array<U32>, Array.set(U32, Ar.arr(U32, order), count, k), Ar.arr(U32, P.With(U32, order, count, k)), P.set_is(U32, order, count, k)) : Over<R.Reader.push(St.st(With.def(m, k, x)), Da.na(n), _, U32.inc(count), st, 0)>
       pushed(With.def(m, k, x), n, with_out(m, n, k, x, u), P.With(U32, order, count, k), U32.inc(count), st, 0)
-    case False{} NamedOut{+n, +k, e, u}:
-      %Equal.sym(R.Named, r, R.Named{Da.na(n), k}, e) : Over<R.Reader.def(_, False{}, St.st(m), Ar.arr(U32, order), count, st, o, v, ty)>
+    case False{} NamedOut{+n, +k, e, _}:
+      %Equal.sym(R.Named, r, R.Named{Da.na(n), k}, e) : Over<R.Reader.def(_, closed, St.st(m), Ar.arr(U32, order), count, st, o, v, ty)>
       no(m, n, order, count)
 
 # Tokens
@@ -402,7 +402,7 @@ def of(t: Nat, +b: U32, +m: St.M, +n: Da.NM, +o: Out<m, n>, +order: Ar.Tree<U32>
       pushed(m, n, o, order, count, st, 1)
     case 11n +st:
       reader_defs(R.Stack.is_empty(st), m, n, o, order, count)
-    case 12n Con{+u, Con{+v, Con{+ty, Con{+k, Con{+z, +rest}}}}}:
+    case 12n Con{+u, Con{+v, Con{+ty, Con{+k, Con{_, +rest}}}}}:
       reader_def(Bool.and(Bool.and(S.Ref.is_closed(ty), S.Ref.is_closed(v)), U32.is_lt(count, R.DEFS())), m, R.Name.dense(Da.na(n), k), dense_out(m, n, o, k), order, count, rest, u, v, ty)
     case 13n +st:
       Over.out{m, n, st, order, count, False{}, o, {==}}
@@ -440,7 +440,7 @@ def token(-r: R.Reader, h: Over<r>, +tag: Word(8n), +b: Word(8n)) -> Over<R.Read
     case Over.bad{+m, +n, st, +order, +count, e}:
       %Equal.sym(R.Reader, r, R.Reader{St.st(m), Da.na(n), st, Ar.arr(U32, order), count, True{}}, e) : Over<R.Reader.token(_, tag, b)>
       no(m, n, order, count)
-    case Over.out{+m, +n, st, +order, +count, True{}, o, e}:
+    case Over.out{+m, +n, st, +order, +count, True{}, _, e}:
       %Equal.sym(R.Reader, r, R.Reader{St.st(m), Da.na(n), st, Ar.arr(U32, order), count, True{}}, e) : Over<R.Reader.token(_, tag, b)>
       no(m, n, order, count)
     case Over.out{+m, +n, st, +order, +count, False{}, o, e}:
@@ -453,7 +453,7 @@ def half(-r: R.Reader, h: Over<r>, -x: Word(8n)) -> Over<R.Reader.bytes([x], r)>
     case Over.bad{+m, +n, st, +order, +count, e}:
       %Equal.sym(R.Reader, r, R.Reader{St.st(m), Da.na(n), st, Ar.arr(U32, order), count, True{}}, e) : Over<R.Reader.bytes([x], _)>
       no(m, n, order, count)
-    case Over.out{+m, +n, st, +order, +count, bad, o, e}:
+    case Over.out{+m, +n, st, +order, +count, bad, _, e}:
       %Equal.sym(R.Reader, r, R.Reader{St.st(m), Da.na(n), st, Ar.arr(U32, order), count, bad}, e) : Over<R.Reader.bytes([x], _)>
       no(m, n, order, count)
 

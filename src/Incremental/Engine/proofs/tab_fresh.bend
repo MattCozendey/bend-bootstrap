@@ -81,7 +81,7 @@ def ifs.all(xs: List<&2, List<&2, Word(8n)>>, +h: Op.Ops(), +n: Op.Seed, +ds: Li
 def made.if(d: Maybe<&2, Bk.Def>, +k: List<&2, Word(8n)>, +nm: Hi.Named(d, k), +f: Nat, +s: Nt.Side, +h: Op.Ops(), +n: Op.Seed, +ds: List<&2, Bk.Def>, +e: Op.Same(ds, h)) -> {Bui.Known.made(d, Held(f, Op.run(h, n)), s) == Bui.Known.made(d, Op.Fresh(f, ds), s) : Maybe<&2, Bui.Out>}:
   match d:
     case Some{+d0}:
-      Oj.made.local(Some{d0}, k, nm, Held(f, Op.run(h, n)), Nv.Sigs.of(ds), Bd.Defs.ifaces(ds, Fd(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds)), Bd.Known.found(Op.Fresh(f, ds)), s, Bui.Known.out(Held(f, Op.run(h, n)), s, d0), {==},
+      Oj.made.local(d, k, nm, Held(f, Op.run(h, n)), Nv.Sigs.of(ds), Bd.Defs.ifaces(ds, Fd(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds)), Bd.Known.found(Op.Fresh(f, ds)), s, Bui.Known.out(Held(f, Op.run(h, n)), s, d0), {==},
         sigs.all(Bd.Def.names(d0), h, n, ds, e), ifs.all(Bui.Out.names(Bui.Known.out(Held(f, Op.run(h, n)), s, d0)), h, n, ds, e), iface.same(h, n, ds, e, k), Ty.found.fresh(h, n, f, ds, e))
     case None{}:
       {==}
@@ -105,7 +105,7 @@ def fuel.ok(h: Op.Ops(), +n: Op.Seed) -> {Bd.Known.fuel(Eg.Engine.known(Op.run(h
   match h:
     case Nil{}:
       {==}
-    case Con{Op.Op.move{+m}, +rest}:
+    case Con{Op.Op.move{_}, +rest}:
       fuel.ok(rest, n)
     case Con{Op.Op.made{+s, +j}, +rest}:
       +ih = fuel.ok(rest, n)
@@ -118,7 +118,7 @@ def runtime.ok(h: Op.Ops(), +n: Op.Seed) -> {Eg.Engine.runtime(Op.run(h, n)) == 
   match h:
     case Nil{}:
       {==}
-    case Con{Op.Op.move{+m}, +rest}:
+    case Con{Op.Op.move{_}, +rest}:
       runtime.ok(rest, n)
     case Con{Op.Op.made{+s, +j}, +rest}:
       +ih = runtime.ok(rest, n)

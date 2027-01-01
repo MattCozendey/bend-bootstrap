@@ -100,7 +100,7 @@ def has.app(ks: List<&2, Sp.Spot>, +ps: List<&2, Sp.Spot>, +a: Nat, +k: Nat, h: 
   match ks:
     case Nil{}:
       h
-    case Con{Sp.Spot{+b, +j}, rest}:
+    case Con{Sp.Spot{_, _}, rest}:
       Inr{has.app(rest, ps, a, k, h)}
 
 def has.more(+ps: List<&2, Sp.Spot>, +qs: List<&2, Sp.Spot>, more: Hp.Spots.more(ps, qs), +a: Nat, +k: Nat, h: Sp.Spots.has(ps, a, k)) -> Sp.Spots.has(qs, a, k):
@@ -131,11 +131,11 @@ def same.at(ps: List<&2, Sp.Spot>, +m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>, +a:
   match ps same has:
     case Nil{} _ _:
       match has:
-    case Con{Sp.Spot{+b, +j}, _} Tuple{h, _} Inl{Tuple{e, f}}:
+    case Con{Sp.Spot{+b, _}, _} Tuple{h, _} Inl{Tuple{e, f}}:
       %e : {Hp.Mem.words(k, n, _) == Hp.Mem.words(k, m, _) : List<&2, Nt.Wd>}
       %f : {Hp.Mem.words(_, n, b) == Hp.Mem.words(_, m, b) : List<&2, Nt.Wd>}
       h
-    case Con{Sp.Spot{+b, +j}, rest} Tuple{_, t} Inr{g}:
+    case Con{Sp.Spot{_, _}, rest} Tuple{_, t} Inr{g}:
       same.at(rest, m, n, a, k, t, g)
 
 def same.refl(ps: List<&2, Sp.Spot>, +m: List<&2, Nt.Wd>) -> Hp.Spots.same(ps, m, m):
@@ -149,7 +149,7 @@ def same.app(ks: List<&2, Sp.Spot>, +ps: List<&2, Sp.Spot>, +m: List<&2, Nt.Wd>,
   match ks:
     case Nil{}:
       h
-    case Con{Sp.Spot{+b, +j}, rest}:
+    case Con{Sp.Spot{_, _}, rest}:
       (_, t) = h
       same.app(rest, ps, m, n, t)
 
@@ -172,7 +172,7 @@ def same.more(+ps: List<&2, Sp.Spot>, +qs: List<&2, Sp.Spot>, +m: List<&2, Nt.Wd
 def past.more(ps: List<&2, Sp.Spot>) -> Hp.Spots.more(Sp.Spots.past(ps), ps):
   match ps:
     case Nil{}:
-      more.refl(Nil{})
+      more.refl(ps)
     case Con{Sp.Spot{+b, 0n}, +rest}:
       more.con(Sp.Spot{b, 0n}, rest)
     case Con{Sp.Spot{+b, 1n+(+n)}, +rest}:
@@ -197,7 +197,7 @@ def gen.past(ks: List<&2, Sp.Spot>, +ps: List<&2, Sp.Spot>, +a: Nat, h: {Sp.Spot
     case Nil{}:
       %Equal.sym(Bool, Sp.Spots.below(ps, a), True{}, h) : Hp.Spots.more(Bool.pick(List<&2, Sp.Spot>, _, Sp.Spots.past(ps), ps), Sp.Spots.past(ps))
       more.refl(Sp.Spots.past(ps))
-    case Con{Sp.Spot{+b, 0n}, +rest}:
+    case Con{Sp.Spot{_, 0n}, +rest}:
       more.trans(Sp.Spots.gen(ps, a), ps, app(rest, ps), gen.more(ps, a), (rest, {==}))
     case Con{Sp.Spot{_, 1n+_}, +rest}:
       gen.past(rest, ps, a, h)
@@ -226,7 +226,7 @@ def words.first(k: Nat, +m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>, +a: Nat, some:
 def tail(ws: List<&2, Nt.Wd>) -> List<&2, Nt.Wd>:
   match ws:
     case Nil{}:
-      Nil{}
+      ws
     case Con{_, rest}:
       rest
 
@@ -389,7 +389,7 @@ def Hp.holds.words(xs, m, new, old, a, holds):
   match xs holds:
     case Sp.Tree.nil{} _:
       Unit{}
-    case Sp.Tree.con{+z, +rest} Tuple{h, t}:
+    case Sp.Tree.con{_, +rest} Tuple{h, t}:
       (h, Hp.holds.words(rest, m, new, old, 1n+a, t))
     case Sp.Tree.leaf{_} h:
       match h:
@@ -400,7 +400,7 @@ def Hp.words.hold(xs, m, new, old, a, holds):
   match xs holds:
     case Sp.Tree.nil{} _:
       Unit{}
-    case Sp.Tree.con{+z, +rest} Tuple{h, t}:
+    case Sp.Tree.con{_, +rest} Tuple{h, t}:
       (h, Hp.words.hold(rest, m, new, old, 1n+a, t))
     case Sp.Tree.leaf{_} h:
       match h:
@@ -411,7 +411,7 @@ def Hp.holds.count(xs, m, new, old, ws, holds):
   match xs ws holds:
     case Sp.Tree.nil{} Nil{} _:
       {==}
-    case Sp.Tree.con{+x, +rest} Con{+w, +more} Tuple{_, t}:
+    case Sp.Tree.con{_, +rest} Con{_, +more} Tuple{_, t}:
       Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, Nt.Wd, more), Sp.Tree.count(rest), Hp.holds.count(rest, m, new, old, more, t))
     case Sp.Tree.nil{} Con{_, _} h:
       match h:

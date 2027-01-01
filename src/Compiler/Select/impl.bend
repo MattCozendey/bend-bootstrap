@@ -226,7 +226,7 @@ def Atom.exp(env: Env, a: Fl.Atom) -> Nt.Exp:
 def Atom.exps(+env: Env, as: List<&2, Fl.Atom>) -> List<&2, Nt.Exp>:
   match as:
     case Nil{}:
-      Nil{}
+      as
     case Con{a, rest}:
       Con{Atom.exp(env, a), Atom.exps(env, rest)}
 
@@ -278,7 +278,7 @@ def Call.words(d: Bool, f: Nt.Exp, x: Nt.Exp, k: Nt.Exp) -> List<&2, Nt.Exp>:
 def Ins.app(d: Bool, f: Nt.Exp, x: Nt.Exp, k: Nt.Exp) -> Nt.Ins:
   match f:
     case Nt.Exp.imm{Nt.Wd.fun{+g}}:
-      Nt.Ins.goto{Nt.Exp.imm{Nt.Wd.fun{g}}, Call.words(d, Nt.Exp.imm{Nt.Wd.fun{g}}, x, k)}
+      Nt.Ins.goto{f, Call.words(d, f, x, k)}
     case +f0:
       Nt.Ins.if{Nt.Test.fun{}, f0, Exp.any(), Nt.Ins.goto{Exp.code(f0), Call.words(d, f0, x, k)}, Ins.stuck()}
 
@@ -421,18 +421,18 @@ def Hold.cell(es: List<&2, Nt.Exp>, w: Nt.Wd, t: Nt.Cell, f: Nt.Fn, c: Nt.Ins) -
   match es:
     case Nil{}:
       Nt.Ins.let{Nt.Exp.imm{w}, c}
-    case Con{e, +rest}:
-      Nt.Ins.cell{t, Con{Nt.Exp.imm{Nt.Wd.hdr{2n+List.length(&2, Nt.Exp, rest), f}}, Con{e, rest}}, c}
+    case Con{_, +rest}:
+      Nt.Ins.cell{t, Con{Nt.Exp.imm{Nt.Wd.hdr{2n+List.length(&2, Nt.Exp, rest), f}}, es}, c}
 
 # a constructor that can be a number: s names it
 def Ctor.special(s: Nt.Special, +k: List<&2, Word(8n)>, es: List<&2, Nt.Exp>, c: Nt.Ins) -> Nt.Ins:
   match s es:
     case Nt.Special.succ{} Con{+x, Nil{}}:
-      Nt.Ins.fix{Nt.Test.small{}, x, Exp.any(), Nt.Exp.op{Nt.Op.succ{}, x, Exp.any()}, Rt.box(Nt.Special.succ{}), [x], c}
+      Nt.Ins.fix{Nt.Test.small{}, x, Exp.any(), Nt.Exp.op{Nt.Op.succ{}, x, Exp.any()}, Rt.box(s), [x], c}
     case Nt.Special.wcon{} Con{+x, Con{+y, Nil{}}}:
-      Nt.Ins.fix{Nt.Test.bits{}, x, y, Nt.Exp.op{Nt.Op.cons{}, x, y}, Rt.box(Nt.Special.wcon{}), [x, y], c}
+      Nt.Ins.fix{Nt.Test.bits{}, x, y, Nt.Exp.op{Nt.Op.cons{}, x, y}, Rt.box(s), [x, y], c}
     case Nt.Special.u32{} Con{+x, Nil{}}:
-      Nt.Ins.fix{Nt.Test.num{Nt.Num.word{32n}}, x, Exp.any(), Nt.Exp.op{Nt.Op.to_u32{}, x, Exp.any()}, Rt.box(Nt.Special.u32{}), [x], c}
+      Nt.Ins.fix{Nt.Test.num{Nt.Num.word{32n}}, x, Exp.any(), Nt.Exp.op{Nt.Op.to_u32{}, x, Exp.any()}, Rt.box(s), [x], c}
     case _ +es0:
       Nt.Ins.cell{Nt.Cell.ctor{k, List.length(&2, Nt.Exp, es0)}, es0, c}
 
@@ -592,8 +592,8 @@ def Arm.ins(only: Bool, +k: List<&2, Word(8n)>, n: Nat, +e: Nt.Exp, h: Nt.Ins, o
 
 def Exp.local(e: Nt.Exp, i: Nat, +env: Env, +n: Nat, go: Nt.Exp -> Env -> Nat -> Gen) -> Gen:
   match e:
-    case Nt.Exp.load{x, j}:
-      Gen.with(go(Nt.Exp.loc{n}, Env.set(env, i, Nt.Exp.loc{n}), 1n+n), 0n, c => Nt.Ins.let{Nt.Exp.load{x, j}, c})
+    case Nt.Exp.load{_, _}:
+      Gen.with(go(Nt.Exp.loc{n}, Env.set(env, i, Nt.Exp.loc{n}), 1n+n), 0n, c => Nt.Ins.let{e, c})
     case e0:
       go(e0, env, n)
 
@@ -746,7 +746,7 @@ def Block.fun(b: Fl.Block) -> Nt.Fun:
 def Blocks.each(bs: List<&2, Fl.Block>) -> List<&2, Nt.Fun>:
   match bs:
     case Nil{}:
-      Nil{}
+      bs
     case Con{b, rest}:
       Con{Block.fun(b), Blocks.each(rest)}
 
@@ -780,25 +780,12 @@ def Atoms.same(as: List<&2, Fl.Atom>, bs: List<&2, Fl.Atom>) -> Bool:
     case _ _:
       False{}
 
-def Prim.same(p: Nt.Prim, q: Nt.Prim) -> Bool:
-  match p q:
-    case Nt.Prim.u32_shr{} Nt.Prim.u32_shr{}:
-      True{}
-    case Nt.Prim.u32_shl{} Nt.Prim.u32_shl{}:
-      True{}
-    case Nt.Prim.u32_sub{} Nt.Prim.u32_sub{}:
-      True{}
-    case Nt.Prim.nat_pred{} Nt.Prim.nat_pred{}:
-      True{}
-    case _ _:
-      False{}
-
 def Op.same(o: Fl.Op, p: Fl.Op) -> Bool:
   match o p:
     case Fl.Op.ctor{j, as} Fl.Op.ctor{k, bs}:
       Nm.Name.same(j, k) && Atoms.same(as, bs)
     case Fl.Op.prim{p1, a, b} Fl.Op.prim{q1, c, d}:
-      Prim.same(p1, q1) && (Atom.same(a, c) && Atom.same(b, d))
+      Rc.Prim.same(p1, q1) && (Atom.same(a, c) && Atom.same(b, d))
     case Fl.Op.pick{Nt.Rel.lt{}, a, b, x, y} Fl.Op.pick{Nt.Rel.lt{}, c, d, z, w}:
       Atom.same(a, c) && (Atom.same(b, d) && (Atom.same(x, z) && Atom.same(y, w)))
     case _ _:
@@ -935,17 +922,17 @@ def Walk.is(t: Walk, +h: Nt.Home, +bs: List<&2, Fl.Block>, b: Fl.Block) -> Bool:
   match t b:
     case Walk.none{} _:
       False{}
-    case Walk.size{+u, g} Fl.Block{+f, w, n, c}:
-      Block.same(Fl.Block{f, w, n, c}, f, Fl.Way.run{}, 2n, Code.size(f, Nt.Home.fn(h, u))) &&
+    case Walk.size{+u, g} Fl.Block{+f, _, _, _}:
+      Block.same(b, f, Fl.Way.run{}, 2n, Code.size(f, Nt.Home.fn(h, u))) &&
         Blocks.has(bs, u, Nt.Home.fn(h, u), Fl.Way.frame{}, 3n, Code.sized(g))
-    case Walk.get{+u, +v} Fl.Block{+f, w, n, c}:
-      Block.same(Fl.Block{f, w, n, c}, f, Fl.Way.run{}, 5n, Code.get(f, Nt.Home.fn(h, u), Nt.Home.fn(h, v))) &&
+    case Walk.get{+u, +v} Fl.Block{+f, _, _, _}:
+      Block.same(b, f, Fl.Way.run{}, 5n, Code.get(f, Nt.Home.fn(h, u), Nt.Home.fn(h, v))) &&
         (Blocks.has(bs, u, Nt.Home.fn(h, u), Fl.Way.frame{}, 3n, Code.back(True{})) && Blocks.has(bs, v, Nt.Home.fn(h, v), Fl.Way.frame{}, 3n, Code.back(False{})))
-    case Walk.set{+u, +v} Fl.Block{+f, w, n, c}:
-      Block.same(Fl.Block{f, w, n, c}, f, Fl.Way.run{}, 6n, Code.set(f, Nt.Home.fn(h, u), Nt.Home.fn(h, v))) &&
+    case Walk.set{+u, +v} Fl.Block{+f, _, _, _}:
+      Block.same(b, f, Fl.Way.run{}, 6n, Code.set(f, Nt.Home.fn(h, u), Nt.Home.fn(h, v))) &&
         (Blocks.has(bs, u, Nt.Home.fn(h, u), Fl.Way.frame{}, 3n, Code.back(True{})) && Blocks.has(bs, v, Nt.Home.fn(h, v), Fl.Way.frame{}, 3n, Code.back(False{})))
-    case Walk.new{+u, +v} Fl.Block{+f, w, n, c}:
-      Block.same(Fl.Block{f, w, n, c}, f, Fl.Way.run{}, 3n, Code.new(f, Nt.Home.fn(h, u))) &&
+    case Walk.new{+u, +v} Fl.Block{+f, _, _, _}:
+      Block.same(b, f, Fl.Way.run{}, 3n, Code.new(f, Nt.Home.fn(h, u))) &&
         (Blocks.has(bs, u, Nt.Home.fn(h, u), Fl.Way.frame{}, 4n, Fl.Code.push{Nt.Home.fn(h, v), [Loc(0n)], Fl.Code.jump{f, [Loc(3n), Loc(2n), Loc(1n)]}}) &&
           Blocks.has(bs, v, Nt.Home.fn(h, v), Fl.Way.frame{}, 2n, Fl.Code.op{Fl.Op.ctor{Name.node(), [Loc(1n), Loc(0n)]}, Fl.Code.ret{Loc(2n)}}))
 
@@ -1023,8 +1010,8 @@ def Walk.sure(+t: Walk, h: Nt.Home, bs: List<&2, Fl.Block>, b: Fl.Block) -> Walk
 # what the block b is
 def Walk.of(+h: Nt.Home, +bs: List<&2, Fl.Block>, +b: Fl.Block) -> Walk:
   match b:
-    case Fl.Block{f, w, n, +c}:
-      Walk.sure(Walk.guess(n, Code.frames(Walk.depth(), c, Nil{}), bs), h, bs, Fl.Block{f, w, n, c})
+    case Fl.Block{_, _, n, +c}:
+      Walk.sure(Walk.guess(n, Code.frames(Walk.depth(), c, Nil{}), bs), h, bs, b)
 
 def Blocks.home(bs: List<&2, Fl.Block>) -> Nt.Home:
   match bs:
@@ -1068,8 +1055,8 @@ def Sym.got(s: Sym, +n: Nat) -> Got:
 
 def Env.sym(env: List<&2, Sym>, a: Fl.Atom) -> Sym:
   match a:
-    case Fl.Atom.imm{v}:
-      Sym.atom{Fl.Atom.imm{v}}
+    case Fl.Atom.imm{_}:
+      Sym.atom{a}
     case Fl.Atom.loc{i}:
       Maybe.default(&2, Sym, List.get(&2, Sym, env, i), Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}})
 
@@ -1086,7 +1073,7 @@ def Got.then(g: Got, h: Nat -> Got) -> Got:
 def Gots.of(as: List<&2, Fl.Atom>, +env: List<&2, Sym>, n: Nat) -> Got:
   match as:
     case Nil{}:
-      Got{Nil{}, Nil{}, n}
+      Got{as, as, n}
     case Con{a, rest}:
       Got.then(Sym.got(Env.sym(env, a), n), m => Gots.of(rest, env, m))
 
@@ -1161,7 +1148,7 @@ def Helds.code(ws: List<&2, Held>, c: Fl.Code) -> Fl.Code:
 def Syms.atoms(as: List<&2, Fl.Atom>) -> List<&2, Sym>:
   match as:
     case Nil{}:
-      Nil{}
+      as
     case Con{a, rest}:
       Con{Sym.atom{a}, Syms.atoms(rest)}
 
@@ -1424,7 +1411,7 @@ def Code.join(z: Nat, c: Fl.Code, +n: Nat, +env: List<&2, Sym>, +ks: List<&2, Kn
     case _ Fl.Code.min{a, b}:
       Got.code(Gots.of([a, b], env, n), +as => m => Helds.code(ws, Fl.Code.min{Atoms.nth(as, 0n), Atoms.nth(as, 1n)}))
     case _ Fl.Code.stuck{}:
-      Helds.code(ws, Fl.Code.stuck{})
+      Helds.code(ws, c)
 
 # Reads and writes at a wrapped index
 # -----------------------------------
@@ -1436,15 +1423,15 @@ def Code.join(z: Nat, c: Fl.Code, +n: Nat, +env: List<&2, Sym>, +ks: List<&2, Kn
 # old levels in the new code
 def Lev.at(env: List<&2, Fl.Atom>, a: Fl.Atom) -> Fl.Atom:
   match a:
-    case Fl.Atom.imm{v}:
-      Fl.Atom.imm{v}
+    case Fl.Atom.imm{_}:
+      a
     case Fl.Atom.loc{i}:
       Atoms.nth(env, i)
 
 def Lev.all(+env: List<&2, Fl.Atom>, as: List<&2, Fl.Atom>) -> List<&2, Fl.Atom>:
   match as:
     case Nil{}:
-      Nil{}
+      as
     case Con{a, rest}:
       Con{Lev.at(env, a), Lev.all(env, rest)}
 
@@ -1568,7 +1555,7 @@ def Code.lev(c: Fl.Code, +n: Nat, +env: List<&2, Fl.Atom>) -> Fl.Code:
     case Fl.Code.min{a, b}:
       Fl.Code.min{Lev.at(env, a), Lev.at(env, b)}
     case Fl.Code.stuck{}:
-      Fl.Code.stuck{}
+      c
 
 def Lev.gone(r: Nat, as: List<&2, Fl.Atom>) -> List<&2, Fl.Atom>:
   match r:
@@ -1603,7 +1590,7 @@ def Near.fits(+n: Nat, +a: Fl.Atom, s1: Fl.Atom, s2: Fl.Atom, x0: Fl.Atom, l: Fl
 def Near.read(+n: Nat, +a: Fl.Atom, +x0: Fl.Atom, c: Fl.Code, +os: List<&2, Fl.Op>, +b: Fl.Atom, +k: Fl.Atom, +i: Fl.Atom, +w: Fl.Code, +y: Fl.Code) -> Fl.Code:
   match c:
     case Fl.Code.put{+b1, +k1, +i1, +v, +x, +w1}:
-      +old = {Fl.Code.len{a, Ops.code(os, Fl.Code.at{b, k, i, Fl.Code.put{b1, k1, i1, v, x, w1}, w}), y} : Fl.Code}
+      +old = {Fl.Code.len{a, Ops.code(os, Fl.Code.at{b, k, i, c, w}), y} : Fl.Code}
       Near.pick(Atom.same(b1, a) && (Atom.same(k1, Loc(n)) && (Atom.same(i1, Loc(2n+n)) && (Bool.not(Atom.is_in(v, n, 6n)) && Bool.not(Code.looks(x, n, 6n))))),
         u => Fl.Code.put{a, Atom.nil(), x0, v, Code.lev(x, 1n+n, Lev.start(n, 6n)), Fl.Code.len{a, Ops.code(os, Fl.Code.at{b, k, i, w1, w}), y}}, u => old)
     case +x:
@@ -1711,12 +1698,12 @@ def Walk.code(t: Walk, +c: Fl.Code) -> Fl.Code:
 def Block.join(b: Fl.Block, +h: Nt.Home, +all: List<&2, Fl.Block>) -> Fl.Block:
   match b:
     case Fl.Block{+f, +w, +n, +c}:
-      Fl.Block{f, w, n, Walk.code(Walk.of(h, all, Fl.Block{f, w, n, c}), Code.join(Join.limit(), c, n, Syms.atoms(Locs.from(n, 0n)), Nil{}, Nil{}, h, all))}
+      Fl.Block{f, w, n, Walk.code(Walk.of(h, all, b), Code.join(Join.limit(), c, n, Syms.atoms(Locs.from(n, 0n)), Nil{}, Nil{}, h, all))}
 
 def Blocks.join.go(bs: List<&2, Fl.Block>, +h: Nt.Home, +all: List<&2, Fl.Block>) -> List<&2, Fl.Block>:
   match bs:
     case Nil{}:
-      Nil{}
+      bs
     case Con{b, rest}:
       Con{Block.join(b, h, all), Blocks.join.go(rest, h, all)}
 
@@ -1775,7 +1762,7 @@ def Fun.walk(t: Walk, b: Fl.Block) -> Nt.Fun:
 def Funs.walk(bs: List<&2, Fl.Block>, +h: Nt.Home, +all: List<&2, Fl.Block>) -> List<&2, Nt.Fun>:
   match bs:
     case Nil{}:
-      Nil{}
+      bs
     case Con{+b, rest}:
       Con{Fun.walk(Walk.of(h, all, b), b), Funs.walk(rest, h, all)}
 
@@ -1858,7 +1845,7 @@ def Block.recode(b: Fl.Block, m: U32) -> Fl.Block:
 def Blocks.recode(bs: List<&2, Fl.Block>, +m: U32) -> List<&2, Fl.Block>:
   match bs:
     case Nil{}:
-      Nil{}
+      bs
     case Con{b, rest}:
       Con{Block.recode(b, m), Blocks.recode(rest, m)}
 
@@ -1888,6 +1875,6 @@ def Home.funs(+bs: List<&2, Fl.Block>) -> List<&2, Nt.Fun>:
 def Blocks.funs(bs: List<&2, Fl.Block>) -> List<&2, Nt.Fun>:
   match bs:
     case Nil{}:
-      Home.funs(Nil{})
+      Home.funs(bs)
     case Con{+b, +rest}:
-      Home.funs(Con{b, rest})
+      Home.funs(bs)

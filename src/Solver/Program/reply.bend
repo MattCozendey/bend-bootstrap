@@ -256,8 +256,8 @@ def Changes.end(old: List<&2, Bk.Def>, n: Nat, t: Bk.Term) -> Bk.Term:
   match old:
     case Nil{}:
       t
-    case Con{o, rest}:
-      Gone.put(List.length(&2, Bk.Def, Con{o, rest}), Run.put(n, t))
+    case Con{_, _}:
+      Gone.put(List.length(&2, Bk.Def, old), Run.put(n, t))
 
 # the changes t, a run of n defs, and what makes the defs ds of the defs old. This is a loop
 def Changes.term(ds: List<&2, Bk.Def>, +old: List<&2, Bk.Def>, +marks: Nm.Trie<Bool>, n: Nat, t: Bk.Term) -> Bk.Term:
@@ -641,7 +641,7 @@ def Row.def(was: Was, base: Nm.Trie<Bool>, fits: Bool, at: Nat, v: Contract.Verd
     case True{} ws hs:
       Con{Bk.Def{Nil{}, Worlds.term(ws), Hints.term(was, base, hs), False{}}, ds}
     case False{} ws hs:
-      Con{Bk.Def{[Byte(Verdict.byte(v))], Bk.Term.Ann{Bk.Term.Var{at}, Worlds.term(ws)}, Hints.term(was, base, hs), False{}}, ds}
+      Con{Bk.Def{[Byte(Verdict.byte(v))], Bk.Term.Ann{Bk.Term.Var{at}, Worlds.term(ws)}, Hints.term(was, base, hs), fits}, ds}
 
 # the defs of the rows, the last one first, before the defs ds. The bytes of a book come last def first, so there the first
 # row is the first one again

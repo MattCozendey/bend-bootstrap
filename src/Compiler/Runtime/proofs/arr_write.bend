@@ -156,7 +156,7 @@ def Top.code() -> Nt.Ins:
 # the word of the size of the flat array w
 def Cnt(w: Nt.Wd) -> Nt.Wd:
   match w:
-    case Nt.Wd.arr{_, _, k, uw1728}:
+    case Nt.Wd.arr{_, _, k, _}:
       Nt.Number.wd(Nt.Number.u32{U32.from_nat(Nt.Flat.size(k))})
     case _:
       Nt.Wd.none{}
@@ -182,14 +182,14 @@ type Case is Data:
 # a new version, which stands for the tree z
 def New(x: Case, +u: Nt.Res) -> Data:
   match x:
-    case Case{q, w, nn, ii, v, +s, fs, +ds, +max, +k, +z, +hw}:
+    case Case{_, _, _, _, _, +s, _, +ds, +max, +k, +z, +hw}:
       Hp.Ex(Nt.State, t => Hp.Ex(List<&2, A.Blk>, xs => Hp.Ex(Nat, a => Sp.And({u == Nt.Res.ret{Nt.Wd.arr{a, 0n, k, True{}}, Nt.State.set(t, Nt.Reg.hp(), hw)} : Nt.Res},
         Sp.And(As.Moves(s, t), Sp.And(A.Flat.is(Nt.State.flat(t), xs, max), Sp.And(A.Dir.after(ds, xs), Sp.And(Next.is(t, Nil{}, hw), A.Arr(xs, a, 0n, k, z)))))))))
 
 def Out(x: Case, +u: Nt.Res) -> Data:
   match x:
     case Case{+q, +w, +nn, +ii, +v, +s, +fs, +ds, +max, +k, +z, +hw}:
-      Sp.Alt({u == Down.run(q, w, ii, v, s, fs) : Nt.Res}, New(Case{q, w, nn, ii, v, s, fs, ds, max, k, z, hw}, u))
+      Sp.Alt({u == Down.run(q, w, ii, v, s, fs) : Nt.Res}, New(x, u))
 
 def Loc(x: Case, more: List<&2, Nt.Wd>) -> List<&2, Nt.Wd>:
   match x:
@@ -227,7 +227,7 @@ def Case.w(x: Case) -> Nt.Wd:
 
 def go.old(x: Case, +more: List<&2, Nt.Wd>, c: Counts(Case.w(x))) -> Goal(x, Old.code(), more):
   match x:
-    case Case{+q, +w, +nn, +ii, +v, +s, +fs, +ds, +max, +k, +z, +hw}:
+    case Case{+q, +w, +nn, +ii, +v, +s, +fs, _, _, _, _, _}:
       (Down.run(q, w, ii, v, s, fs), (([w, Cnt(w), ii, v, Nt.Wd.nil{}], (old.args(s, w, nn, ii, v, more, c), {==})), Inl{{==}}))
 
 def Pick(b: Bool, c: Nt.Ins, d: Nt.Ins) -> Nt.Ins:
@@ -270,7 +270,7 @@ def b.at(u: Nt.State, +ls: List<&2, Nt.Wd>, +t: A.Sh, +b: Nat, +fb: {Nt.Nat.fits
 def b.more(u: Nt.State, +ls: List<&2, Nt.Wd>, +n: Nat, +b: Nat, +h: {Nt.State.exp(u, B(), ls) == Some{Nt.Wd.adr{b}} : Maybe<&2, Nt.Wd>}, +f: {Nt.Nat.fits(Nat.add(n, b)) == True{} : Bool}) -> {Nt.State.exp(u, Rt.Plus(B(), Rt.N(n)), ls) == Some{Nt.Wd.adr{Nat.add(n, b)}} : Maybe<&2, Nt.Wd>}:
   match u h:
     case Nt.State{+m1, +g1, +p1, +x1, +o1} +e:
-      Ao.op.at(Nt.Op.plus{}, Nt.State.exp(Nt.State{m1, g1, p1, x1, o1}, B(), ls), Some{Nt.Wd.num{n}}, Nt.Wd.adr{b}, Nt.Wd.num{n}, Some{Nt.Wd.adr{Nat.add(n, b)}}, e, {==}, Ao.plus(b, n, Nat.add(n, b), {==}, f))
+      Ao.op.at(Nt.Op.plus{}, Nt.State.exp(u, B(), ls), Some{Nt.Wd.num{n}}, Nt.Wd.adr{b}, Nt.Wd.num{n}, Some{Nt.Wd.adr{Nat.add(n, b)}}, e, {==}, Ao.plus(b, n, Nat.add(n, b), {==}, f))
 
 def i.at(u: Nt.State, +ls: List<&2, Nt.Wd>, +ii: Nt.Wd, +i: Nat, +ni: Aq.Num.is(ii, i), +h: {Nt.Wds.get(ls, 3n) == Some{ii} : Maybe<&2, Nt.Wd>}) -> {Nt.State.exp(u, I(), ls) == Some{Nt.Wd.num{i}} : Maybe<&2, Nt.Wd>}:
   match u:
@@ -281,7 +281,7 @@ def e.at(u: Nt.State, +ls: List<&2, Nt.Wd>, +i: Nat, +b: Nat, +h: {Nt.State.exp(
   {Nt.State.exp(u, Rt.Plus(Rt.Plus(B(), Rt.N(3n)), I()), ls) == Some{Nt.Wd.adr{Nat.add(i, 3n+b)}} : Maybe<&2, Nt.Wd>}:
   match u h g:
     case Nt.State{+m1, +g1, +p1, +x1, +o1} +e1 +e2:
-      +u1 = {Nt.State{m1, g1, p1, x1, o1} : Nt.State}
+      +u1 = {u : Nt.State}
       Ao.op.at(Nt.Op.plus{}, Nt.State.exp(u1, Rt.Plus(B(), Rt.N(3n)), ls), Nt.State.exp(u1, I(), ls), Nt.Wd.adr{3n+b}, Nt.Wd.num{i}, Some{Nt.Wd.adr{Nat.add(i, 3n+b)}}, e1, e2, Ao.plus(3n+b, i, Nat.add(i, 3n+b), {==}, f))
 
 def Num2(+ls: List<&2, Nt.Wd>, +j: Nat, +n: Nat) -> Data:
@@ -295,7 +295,7 @@ def sum.at(u: Nt.State, +ls: List<&2, Nt.Wd>, +c: Nat, +m: Nat, +h: Num2(ls, 8n,
 def test.of(u: Nt.State, +o: Nt.Test, +e: Nt.Exp, +f: Nt.Exp, +ls: List<&2, Nt.Wd>, +x: Nt.Wd, +y: Nt.Wd, +b: Bool, +h: {Nt.State.exp(u, e, ls) == Some{x} : Maybe<&2, Nt.Wd>}, +g: {Nt.State.exp(u, f, ls) == Some{y} : Maybe<&2, Nt.Wd>}, +t: {Nt.Test.run(o, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Nt.State.test(u, o, e, f, ls) == Some{b} : Maybe<&2, Bool>}:
   match u h g:
     case Nt.State{+m1, +g1, +p1, +x1, +o1} +e1 +e2:
-      +u1 = {Nt.State{m1, g1, p1, x1, o1} : Nt.State}
+      +u1 = {u : Nt.State}
       Ao.test.at(o, Nt.State.exp(u1, e, ls), Nt.State.exp(u1, f, ls), x, y, Some{b}, e1, e2, t)
 
 def imm.at(u: Nt.State, +w: Nt.Wd, -ls: List<&2, Nt.Wd>) -> {Nt.State.exp(u, Rt.W(w), ls) == Some{w} : Maybe<&2, Nt.Wd>}:
@@ -405,11 +405,11 @@ def new.of(+s: Nt.State, +ds: List<&2, A.Blk>, +max: Nat, +k: Nat, +z: Sp.Tree, 
 def row.one(r: A.Row(), h: {List.length(&2, Nt.Wd, r) == 1n : Nat}) -> {r == [A.Row.head(r)] : A.Row()}:
   match r:
     case Nil{}:
-      K.ff({Nil{} == [A.Row.head(Nil{})] : A.Row()}, Equal.cong(Nat, Bool, n => Nat.is_eq(n, 1n), 0n, 1n, h))
+      K.ff({r == [A.Row.head(r)] : A.Row()}, Equal.cong(Nat, Bool, n => Nat.is_eq(n, 1n), 0n, 1n, h))
     case Con{_, Nil{}}:
       {==}
-    case Con{+x, Con{+y, +rest}}:
-      K.ff({Con{x, Con{y, rest}} == [A.Row.head(Con{x, Con{y, rest}})] : A.Row()}, Equal.cong(Nat, Bool, n => Nat.is_eq(n, 1n), 2n+List.length(&2, Nt.Wd, rest), 1n, h))
+    case Con{_, Con{_, +rest}}:
+      K.ff({r == [A.Row.head(r)] : A.Row()}, Equal.cong(Nat, Bool, n => Nat.is_eq(n, 1n), 2n+List.length(&2, Nt.Wd, rest), 1n, h))
 
 # the locals before the element is known
 def Lm(+t: A.Sh, +b: Nat, +a: Nat, more: List<&2, Nt.Wd>) -> List<&2, Nt.Wd>:
@@ -587,7 +587,7 @@ def whole.known(+q1: Nat, +s0: Nat, +k: Nat, +ou: Bool, +nn: Nt.Wd, +ii: Nt.Wd, 
       +e0 = {Ast.zero.of(Nt.Flat.size(k), s0, (%lk : Sp.Le(Nat.add(Nt.Flat.size(k), s0), _); fit)) : {0n == s0 : Nat}}
       go.if(True{}, o, Nt.Test.eq{}, Rt.Block.count(Rt.L(0n)), Rt.L(7n), Chunk.code(), Old.code(), m1, test.of(s, Nt.Test.eq{}, Rt.Block.count(Rt.L(0n)), Rt.L(7n), Loc(o, m1), Nt.Wd.num{Nt.Flat.size(k)}, Nt.Wd.num{Nt.Flat.size(j)}, True{}, Ast.cw.of(s, s, w, Nt.Flat.size(k), [nn, v, ii, Nt.Wd.adr{a}, A.Sh.wd(A.Sh.one(), b), Nt.Wd.num{a}, Nt.Wd.num{Nt.Flat.size(j)}], Ast.count.w(s, a, s0, k, ou, dk)), Ast.loc.exp(s, 7n, Loc(o, m1), Nt.Wd.num{Nt.Flat.size(j)}, {==}), O.some(Bool, Nat.is_eq(Nt.Flat.size(k), Nt.Flat.size(j)), True{}, e)),
         same.at(q1, s0, k, ou, nn, ii, v, s, fs, ds, max, b, j, es, us, i, hw, args, ej, e0, ((%Equal.sym(Nat, k, j, ej) : A.Dir.has(ds, b, A.Blk{A.Sh.one(), _, es, us}); has), (lt, (lk, (dk, fa)))), el))
-    case Tuple{+lt, Tuple{+fit, Tuple{+len, Tuple{+dk, +dj}}}} Inr{+e}:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{+dk, _}}}} Inr{+e}:
       +a = A.Olds.top(us, 2n+b)
       +o = At(q1, a, s0, k, ou, nn, ii, v, s, fs, ds, max, A.Sh.one(), es, i, hw)
       +m1 = Lm(A.Sh.one(), b, a, [Nt.Wd.num{Nt.Flat.size(j)}])
@@ -630,13 +630,13 @@ def row.at(+q1: Nat, +s0: Nat, +k: Nat, +ou: Bool, +nn: Nt.Wd, +ii: Nt.Wd, +v: N
   Goal(At(q1, A.Olds.top(us, 2n+b), s0, k, ou, nn, ii, v, s, fs, ds, max, t, es, i, hw), Row.code(), Lm(t, b, A.Olds.top(us, 2n+b), Nil{})):
   match t:
     case A.Sh{+x, +r, True{}}:
-      +t1 = {A.Sh{x, r, True{}} : A.Sh}
+      +t1 = {t : A.Sh}
       +a = A.Olds.top(us, 2n+b)
       +o = At(q1, a, s0, k, ou, nn, ii, v, s, fs, ds, max, t1, es, i, hw)
       +m0 = Lm(t1, b, a, Nil{})
       go.if(True{}, o, Nt.Test.data{}, Rt.L(5n), Sl.Exp.any(), Old.code(), Whole.code(), m0, data.test(s, Loc(o, m0), x, r, True{}, b, {==}, {==}), go.old(o, m0, cnt.arr(a, s0, k, ou)))
     case A.Sh{+x, +r, False{}}:
-      +t1 = {A.Sh{x, r, False{}} : A.Sh}
+      +t1 = {t : A.Sh}
       +a = A.Olds.top(us, 2n+b)
       +o = At(q1, a, s0, k, ou, nn, ii, v, s, fs, ds, max, t1, es, i, hw)
       +m0 = Lm(t1, b, a, Nil{})
@@ -714,7 +714,7 @@ def blk.at(+q1: Nat, +a: Nat, +s0: Nat, +k: Nat, +ou: Bool, +nn: Nt.Wd, +ii: Nt.
       +cap = {args.cap(s, ds, max, ii, i, v, hw, args) : Ft.Cap(Sp.Pages.most(), end)}
       +flat = {args.flat(s, ds, max, ii, i, v, hw, args) : A.Flat.is(f, ds, max)}
       +rd = {Ag.flat.reads(ds, f, max, cap, flat) : Ag.Reads(ds, f)}
-      +is0 = {Ag.dir.is(ds, f, max, b, A.Blk{u, j, es, us}, flat, has) : Al.Block.is(A.Blk{u, j, es, us}, b, Nt.Flat.ws(f), end)}
+      +is0 = {Ag.dir.is(ds, f, max, b, x, flat, has) : Al.Block.is(x, b, Nt.Flat.ws(f), end)}
       %sh : Goal(At(q1, a, s0, k, ou, nn, ii, v, s, fs, ds, max, _, ea, i, hw), Write.code(), Nil{})
       head.at(q1, a, s0, k, ou, nn, ii, v, s, fs, ds, max, b, j, es, us, u, ea, i, hw, args, head, Ag.reads.memory(ds, f, rd), Ast.block.of(f, ds, u, b, j, es, us, a, ea, has, at, rd, is0), is0, (%Equal.sym(A.Sh, u, t, sh) : Ag.Word.at(ds, Nt.Flat.ws(f), a, A.Sh.wd(_, b)); word))
     case A.Gap{_}:

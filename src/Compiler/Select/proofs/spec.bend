@@ -20,7 +20,7 @@ import ../../Runtime/program.bend as Rup
 def Parts.native(ps: List<&2, Fs.Part>) -> List<&2, Nt.Part>:
   match ps:
     case Nil{}:
-      Nil{}
+      ps
     case Con{Fs.Part{h, bs}, rest}:
       Con{Nt.Part{h, Sl.Home.funs(bs)}, Parts.native(rest)}
 

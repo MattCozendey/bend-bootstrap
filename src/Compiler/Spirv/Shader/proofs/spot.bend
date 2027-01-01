@@ -42,11 +42,11 @@ def low.of(+w: Word(30n), h: Word(2n), g: Yes(Cmp.is_lt(W.seq(Word.cmp(2n, h, WC
     case WCon{False{}, WCon{False{}, WNil{}}}:
       (w, {==})
     case WCon{True{}, WCon{False{}, WNil{}}}:
-      low.no(Is.low(U32{W.cat(30n, 2n, w, WCon{True{}, WCon{False{}, WNil{}}})}), Word.cmp(30n, w, Word.zero(30n)), g, U.ge.zero(30n, w))
+      low.no(Is.low(U32{W.cat(30n, 2n, w, h)}), Word.cmp(30n, w, Word.zero(30n)), g, U.ge.zero(30n, w))
     case WCon{False{}, WCon{True{}, WNil{}}}:
-      no(Is.low(U32{W.cat(30n, 2n, w, WCon{False{}, WCon{True{}, WNil{}}})}), g)
+      no(Is.low(U32{W.cat(30n, 2n, w, h)}), g)
     case WCon{True{}, WCon{True{}, WNil{}}}:
-      no(Is.low(U32{W.cat(30n, 2n, w, WCon{True{}, WCon{True{}, WNil{}}})}), g)
+      no(Is.low(U32{W.cat(30n, 2n, w, h)}), g)
 
 def low(i: U32, h: Yes(U32.is_lt(i, 1073741824))) -> Is.low(i):
   match i:

@@ -89,23 +89,23 @@ def swap_step(b: Bool, +d: Bk.Def, +old: Bk.Def, +r: Defs(), +k: Name(), +ne: No
   {Count(Sl.Defs.put.if(b, d, old, u => Sl.Defs.swap(r, d), r), k) == Count(Con{old, r}, k) : Nat}:
   match b d old:
     case True{} Bk.Def{+n, +T, +v, +o} Bk.Def{+m, +T2, +v2, +o2}:
-      Equal.trans(Nat, Count(Con{Bk.Def{n, T, v, o}, r}, k), Count(r, k), Count(Con{Bk.Def{m, T2, v2, o2}, r}, k), past(Bk.Def{n, T, v, o}, r, k, ne),
-        Equal.sym(Nat, Count(Con{Bk.Def{m, T2, v2, o2}, r}, k), Count(r, k), past(Bk.Def{m, T2, v2, o2}, r, k, is_other(m, n, k, eb, ne))))
-    case False{} +d Bk.Def{+m, +T2, +v2, +o2}:
+      Equal.trans(Nat, Count(Con{d, r}, k), Count(r, k), Count(Con{old, r}, k), past(d, r, k, ne),
+        Equal.sym(Nat, Count(Con{old, r}, k), Count(r, k), past(old, r, k, is_other(m, n, k, eb, ne))))
+    case False{} +d Bk.Def{+m, +T2, _, _}:
       if_cong(Sd.Name.is_eq(m, k), Count(Sl.Defs.swap(r, d), k), Count(r, k), ih)
 
 def count_swap(ds: Defs(), +d: Bk.Def, +k: Name(), +ne: Not(Sd.Name.is_eq(L.Def.name(d), k))) -> {Count(Sl.Defs.swap(ds, d), k) == Count(ds, k) : Nat}:
   match ds d:
     case Nil{} +d:
-      past(d, Nil{}, k, ne)
+      past(d, ds, k, ne)
     case Con{Bk.Def{+m, +T2, +v2, +o2}, +r} Bk.Def{+n, +T, +v, +o}:
-      swap_step(Sd.Name.is_eq(m, n), Bk.Def{n, T, v, o}, Bk.Def{m, T2, v2, o2}, r, k, ne, {==}, count_swap(r, Bk.Def{n, T, v, o}, k, ne))
+      swap_step(Sd.Name.is_eq(m, n), d, Bk.Def{m, T2, v2, o2}, r, k, ne, {==}, count_swap(r, d, k, ne))
 
 def count_add(ds: Defs(), +d: Bk.Def, +k: Name(), +ne: Not(Sd.Name.is_eq(L.Def.name(d), k))) -> {Count(Sl.Defs.add(ds, d), k) == Count(ds, k) : Nat}:
   match ds:
     case Nil{}:
-      past(d, Nil{}, k, ne)
-    case Con{Bk.Def{+m, +T2, +v2, +o2}, +r}:
+      past(d, ds, k, ne)
+    case Con{Bk.Def{+m, +T2, _, _}, +r}:
       if_cong(Sd.Name.is_eq(m, k), Count(Sl.Defs.add(r, d), k), Count(r, k), count_add(r, d, k, ne))
 
 def count_put(b: Bool, +ds: Defs(), +d: Bk.Def, +k: Name(), +ne: Not(Sd.Name.is_eq(L.Def.name(d), k))) -> {Count(Sl.Defs.put.at(b, ds, d), k) == Count(ds, k) : Nat}:
@@ -120,13 +120,13 @@ def before_step(b: Bool, +d: Bk.Def, +old: Bk.Def, +r: Defs(), +at: Name(), +k: 
   match b old:
     case True{} +old:
       past(d, Con{old, r}, k, ne)
-    case False{} Bk.Def{+m, +T2, +v2, +o2}:
+    case False{} Bk.Def{+m, +T2, _, _}:
       if_cong(Sd.Name.is_eq(m, k), Count(Sl.Defs.before(r, d, at), k), Count(r, k), ih)
 
 def count_before(ds: Defs(), +d: Bk.Def, +at: Name(), +k: Name(), +ne: Not(Sd.Name.is_eq(L.Def.name(d), k))) -> {Count(Sl.Defs.before(ds, d, at), k) == Count(ds, k) : Nat}:
   match ds:
     case Nil{}:
-      past(d, Nil{}, k, ne)
+      past(d, ds, k, ne)
     case Con{+old, +r}:
       before_step(Sd.Name.is_eq(L.Def.name(old), at), d, old, r, at, k, ne, count_before(r, d, at, k, ne))
 
@@ -135,7 +135,7 @@ def count_insert(there: Nat, +ds: Defs(), +d: Bk.Def, +at: Name(), +k: Name(), +
     case 0n +d:
       count_before(ds, d, at, k, ne)
     case 1n+_ Bk.Def{+n, +T, +v, +o}:
-      count_put(Nat.is_gt(Count(ds, n), 1n), ds, Bk.Def{n, T, v, o}, k, ne)
+      count_put(Nat.is_gt(Count(ds, n), 1n), ds, d, k, ne)
 
 def is_first(a: Bool, h: Is(Bool.or(a, False{}))) -> Is(a):
   match a:
@@ -150,7 +150,7 @@ def drop_step(b: Bool, +d: Bk.Def, +r: Defs(), +n: Name(), +k: Name(), +ne: Not(
     case True{} +d:
       Equal.trans(Nat, Count(Sl.Defs.drop(r, [n]), k), Count(r, k), Count(Con{d, r}, k), ih, Equal.sym(Nat, Count(Con{d, r}, k), Count(r, k), past(d, r, k,
         (%Np.name.eq(n, L.Def.name(d), is_first(Sd.Name.is_eq(n, L.Def.name(d)), eb)) : Not(Sd.Name.is_eq(_, k)); ne))))
-    case False{} Bk.Def{+m, +T2, +v2, +o2}:
+    case False{} Bk.Def{+m, +T2, _, _}:
       if_cong(Sd.Name.is_eq(m, k), Count(Sl.Defs.drop(r, [n]), k), Count(r, k), ih)
 
 def count_drop(ds: Defs(), +n: Name(), +k: Name(), +ne: Not(Sd.Name.is_eq(n, k))) -> {Count(Sl.Defs.drop(ds, [n]), k) == Count(ds, k) : Nat}:
@@ -266,7 +266,7 @@ def term_keep(t: Bk.Term, +i: D.Instance, +c: Sl.Change, -r: Bad(), -r2: Bad(), 
 def not_gone(b: Bool, +k: Name(), +n: Name(), -g: Marks(), hg: Lf.In(g, n), h: Not(Y.Marks.has(k, g)), eb: {Sd.Name.is_eq(n, k) == b : Bool}) -> {b == False{} : Bool}:
   match b:
     case True{}:
-      K.ff({True{} == False{} : Bool}, Equal.trans(Bool, False{}, Y.Marks.has(k, g), True{}, Equal.sym(Bool, Y.Marks.has(k, g), False{}, h), (%Np.name.eq(n, k, eb) : Lf.In(g, _); hg)))
+      K.ff({b == False{} : Bool}, Equal.trans(Bool, False{}, Y.Marks.has(k, g), b, Equal.sym(Bool, Y.Marks.has(k, g), False{}, h), (%Np.name.eq(n, k, eb) : Lf.In(g, _); hg)))
     case False{}:
       {==}
 
@@ -333,7 +333,7 @@ def Hint.k(h: Sl.Hint) -> Name():
 def Good(m: Maybe<&2, E.Known>, h: Maybe<&2, Sl.Hint>, n: Name()) -> Data:
   match m:
     case None{}:
-      {h == None{} : Maybe<&2, Sl.Hint>}
+      {h == m : Maybe<&2, Sl.Hint>}
     case Some{E.Known.look{}}:
       Unit
     case Some{E.Known.stays{+h0}}:
@@ -374,7 +374,7 @@ def own_if(z: Bool, +a: Bool, +t: Bool, +h0: Sl.Hint, +n: Name(), ez: {Bool.or(a
     case True{}:
       Unit{}
     case False{}:
-      Sp.And{{==}, Equal.trans(Bool, Sd.Name.is_eq(Hint.k(h0), n), a, False{}, ea, H.or_no_l(a, t, ez))}
+      Sp.And{{==}, Equal.trans(Bool, Sd.Name.is_eq(Hint.k(h0), n), a, z, ea, H.or_no_l(a, t, ez))}
 
 def own_put(+k: Name(), +h0: Sl.Hint, +t: Nm.Trie<E.Known>, +n: Name(), +s: Marks()) -> Good(Know(k, Nm.Trie.set(E.Known, k, Some{Of(Hint.k(h0), n, k, s, h0)}, t)), Some{h0}, n):
   %Equal.sym(Maybe<&2, E.Known>, Know(k, Nm.Trie.set(E.Known, k, Some{Of(Hint.k(h0), n, k, s, h0)}, t)), Some{Of(Hint.k(h0), n, k, s, h0)}, Np.get.same(E.Known, k, Some{Of(Hint.k(h0), n, k, s, h0)}, t)) : Good(_, Some{h0}, n)
@@ -433,7 +433,7 @@ def other_name(+m: Name(), +k: Name(), -t: Bool, h: Not(Sd.Name.is_eq(m, k))) ->
 def zero_if(b: Bool, -c: Nat, h: {Sl.Defs.count.if(b, c) == 0n : Nat}) -> Sp.And<Not(b), {c == 0n : Nat}>:
   match b:
     case True{}:
-      K.ft(Sp.And<Not(True{}), {c == 0n : Nat}>, Equal.cong(Nat, Bool, x => Nat.is_lt(0n, x), 1n+c, 0n, h))
+      K.ft(Sp.And<Not(b), {c == 0n : Nat}>, Equal.cong(Nat, Bool, x => Nat.is_lt(0n, x), 1n+c, 0n, h))
     case False{}:
       Sp.And{{==}, h}
 
@@ -472,11 +472,11 @@ def back_step(b: Bool, +m: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +r: Defs(
     case True{}:
       H.true_not(Sp.And<Is(Bool.or(Bool.not(Sd.Name.is_eq(k, m)), E.Mark.is_twice(At(k, s)))), Alone(r, k, s)>, Nat.is_gt(Count(Eu.Back(r, Con{Bk.Def{m, T, v, o}, xs}), k), 1n),
         back_gt(r, Con{Bk.Def{m, T, v, o}, xs}, k,
-          (%Equal.sym(Bool, Sd.Name.is_eq(m, k), True{}, eb) : Is(Nat.is_gt(Sl.Defs.count.if(_, Count(xs, k)), 1n))
+          (%Equal.sym(Bool, Sd.Name.is_eq(m, k), b, eb) : Is(Nat.is_gt(Sl.Defs.count.if(_, Count(xs, k)), 1n))
             %Equal.sym(Nat, Count(xs, k), 1n+c, h1) : Is(Nat.is_gt(1n+_, 1n))
             {==})), h)
     case False{}:
-      Sp.And{other_name(m, k, E.Mark.is_twice(At(k, s)), eb), go((%Equal.sym(Bool, Sd.Name.is_eq(m, k), False{}, eb) : {Sl.Defs.count.if(_, Count(xs, k)) == 1n+c : Nat}; h1))}
+      Sp.And{other_name(m, k, E.Mark.is_twice(At(k, s)), eb), go((%Equal.sym(Bool, Sd.Name.is_eq(m, k), b, eb) : {Sl.Defs.count.if(_, Count(xs, k)) == 1n+c : Nat}; h1))}
 
 def alone_back(ds: Defs(), +xs: Defs(), +k: Name(), +s: Marks(), +c: Nat, +h1: {Count(xs, k) == 1n+c : Nat}, +h: Not(Nat.is_gt(Count(Eu.Back(ds, xs), k), 1n))) -> Alone(ds, k, s):
   match ds:
@@ -508,7 +508,7 @@ def twice_or(c: Nat) -> Is(Bool.or(E.Mark.is_twice(H.Counted(c)), Bool.not(Nat.i
 def not_true(b: Bool, h: Is(Bool.not(b))) -> Not(b):
   match b:
     case True{}:
-      K.ff(Not(True{}), h)
+      K.ff(Not(b), h)
     case False{}:
       {==}
 
@@ -516,7 +516,7 @@ def not_true(b: Bool, h: Is(Bool.not(b))) -> Not(b):
 def one_of(b: Bool, +a: Defs(), +k: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +r: Defs(), eb: {Nat.is_gt(1n+Count(r, k), 1n) == b : Bool}, e1: {Count(Con{Bk.Def{k, T, v, o}, r}, k) == 1n+Count(r, k) : Nat}, h: Not(Nat.is_gt(Count(Eu.Back(a, Con{Bk.Def{k, T, v, o}, r}), k), 1n))) -> Not(b):
   match b:
     case True{}:
-      H.true_not(Not(True{}), Nat.is_gt(Count(Eu.Back(a, Con{Bk.Def{k, T, v, o}, r}), k), 1n), back_gt(a, Con{Bk.Def{k, T, v, o}, r}, k, (%Equal.sym(Nat, Count(Con{Bk.Def{k, T, v, o}, r}, k), 1n+Count(r, k), e1) : Is(Nat.is_gt(_, 1n)); eb)), h)
+      H.true_not(Not(b), Nat.is_gt(Count(Eu.Back(a, Con{Bk.Def{k, T, v, o}, r}), k), 1n), back_gt(a, Con{Bk.Def{k, T, v, o}, r}, k, (%Equal.sym(Nat, Count(Con{Bk.Def{k, T, v, o}, r}, k), 1n+Count(r, k), e1) : Is(Nat.is_gt(_, 1n)); eb)), h)
     case False{}:
       {==}
 
@@ -552,8 +552,8 @@ def some_bad(+m: V.Misnamed, +k: Name(), -h0: Sl.Hint, e: {V.Hint.bad(Some{m}, k
 
 def none_bad(m: V.Misnamed, -k: Name(), e: {V.Hint.bad(Some{m}, k) == None{} : Maybe<&2, Sl.Hint>}) -> Empty:
   match m:
-    case V.Misnamed{b, j}:
-      K.ft(Empty, Equal.cong(Maybe<&2, Sl.Hint>, Bool, x => Maybe.is_some(&2, Sl.Hint, x), V.Hint.bad(Some{V.Misnamed{b, j}}, k), None{}, e))
+    case V.Misnamed{_, _}:
+      K.ft(Empty, Equal.cong(Maybe<&2, Sl.Hint>, Bool, x => Maybe.is_some(&2, Sl.Hint, x), V.Hint.bad(Some{m}, k), None{}, e))
 
 # x, y: the first misnamed one of the def before the change, and after it
 def found(m: Maybe<&2, E.Known>, +n: Name(), +x: Bad(), +y: Bad(), h: Keep<n, x, y>, +k: Name(), g: Good(m, V.Hint.bad(x, k), n)) -> {E.Def.hint(False{}, m, u => V.Hint.bad(y, k)) == V.Hint.bad(y, k) : Maybe<&2, Sl.Hint>}:
@@ -561,10 +561,10 @@ def found(m: Maybe<&2, E.Known>, +n: Name(), +x: Bad(), +y: Bad(), h: Keep<n, x,
     case Some{E.Known.look{}} _ _:
       {==}
     case None{} Keep.gone{+mm, ex, _} g:
-      Empty.absurd({None{} == V.Hint.bad(y, k) : Maybe<&2, Sl.Hint>}, none_bad(mm, k, (%ex : {V.Hint.bad(_, k) == None{} : Maybe<&2, Sl.Hint>}; g)))
+      Empty.absurd({m == V.Hint.bad(y, k) : Maybe<&2, Sl.Hint>}, none_bad(mm, k, (%ex : {V.Hint.bad(_, k) == m : Maybe<&2, Sl.Hint>}; g)))
     case None{} Keep.same{e} g:
-      %e : {None{} == V.Hint.bad(_, k) : Maybe<&2, Sl.Hint>}
-      Equal.sym(Maybe<&2, Sl.Hint>, V.Hint.bad(x, k), None{}, g)
+      %e : {m == V.Hint.bad(_, k) : Maybe<&2, Sl.Hint>}
+      Equal.sym(Maybe<&2, Sl.Hint>, V.Hint.bad(x, k), m, g)
     case Some{E.Known.stays{+h0}} Keep.gone{+mm, ex, e} Sp.And{eh, ne}:
       H.true_not({Some{h0} == V.Hint.bad(y, k) : Maybe<&2, Sl.Hint>}, Sd.Name.is_eq(N.Misnamed.k(mm), n), e,
         (%Equal.sym(Name(), N.Misnamed.k(mm), Hint.k(h0), some_bad(mm, k, h0, (%ex : {V.Hint.bad(_, k) == Some{h0} : Maybe<&2, Sl.Hint>}; eh))) : Not(Sd.Name.is_eq(_, n)); ne))
@@ -620,7 +620,7 @@ def put_right(b: Bool, +i: D.Instance, +c: Sl.Change, +a: Defs(), +k: Name(), +T
     case False{}:
       +n = Sl.Change.name(c)
       %Equal.sym(Maybe<&2, E.Known>, Know(k, Look(n, Said(i, c))), Know(k, Said(i, c)), Np.get.other(E.Known, k, n, Some{E.Known.look{}}, Said(i, c), eb)) :
-        {E.Def.hint(False{}, _, u => V.Hint.bad(Mis(T, v, B(i, c)), k)) == V.Hint.bad(Mis(T, v, B(i, c)), k) : Maybe<&2, Sl.Hint>}
+        {E.Def.hint(b, _, u => V.Hint.bad(Mis(T, v, B(i, c)), k)) == V.Hint.bad(Mis(T, v, B(i, c)), k) : Maybe<&2, Sl.Hint>}
       found(Know(k, Said(i, c)), n, Mis(T, v, A(i)), Mis(T, v, B(i, c)),
         term_keep(T, i, c, V.Term.bad(v, A(i), None{}), V.Term.bad(v, B(i, c), None{}), hn, term_keep(v, i, c, None{}, None{}, hn, Keep.same{{==}})), k,
         good(i, c, a, k, T, v, o, r, ea, Np.name.sym(k, n, eb)))
@@ -668,10 +668,10 @@ def drop_right(g: Bool, -b: Bool, +i: D.Instance, +c: Sl.Change, +a: Defs(), +k:
     case True{} _:
       {==}
     case False{} Looked.yes{e}:
-      %Equal.sym(Maybe<&2, E.Known>, Know(k, t), Some{E.Known.look{}}, e) : {E.Def.hint(False{}, _, u => V.Hint.bad(Mis(T, v, B(i, c)), k)) == V.Hint.bad(Mis(T, v, B(i, c)), k) : Maybe<&2, Sl.Hint>}
+      %Equal.sym(Maybe<&2, E.Known>, Know(k, t), Some{E.Known.look{}}, e) : {E.Def.hint(g, _, u => V.Hint.bad(Mis(T, v, B(i, c)), k)) == V.Hint.bad(Mis(T, v, B(i, c)), k) : Maybe<&2, Sl.Hint>}
       {==}
     case False{} Looked.no{e, eb}:
-      %Equal.sym(Maybe<&2, E.Known>, Know(k, t), Know(k, Said(i, c)), e) : {E.Def.hint(False{}, _, u => V.Hint.bad(Mis(T, v, B(i, c)), k)) == V.Hint.bad(Mis(T, v, B(i, c)), k) : Maybe<&2, Sl.Hint>}
+      %Equal.sym(Maybe<&2, E.Known>, Know(k, t), Know(k, Said(i, c)), e) : {E.Def.hint(g, _, u => V.Hint.bad(Mis(T, v, B(i, c)), k)) == V.Hint.bad(Mis(T, v, B(i, c)), k) : Maybe<&2, Sl.Hint>}
       +n = Sl.Change.name(c)
       +hc = clean_of(gone, k, T, v, o, eg, st(eb, eg))
       +hv = H.or_no_r(Y.Marks.has(k, gone), Bool.or(E.Term.hits(T, gone), E.Term.hits(v, gone)), hc)
@@ -683,7 +683,7 @@ def drop_right(g: Bool, -b: Bool, +i: D.Instance, +c: Sl.Change, +a: Defs(), +k:
 def no_hole(b: Bool, +open: Names(), +k: Name(), +n: Name(), eb: {Th.Names.has(open, k) == b : Bool}, ne: Not(Sd.Name.is_eq(k, n)), h: Not(Th.Names.has(Sl.Names.drop(open, n), k))) -> {b == False{} : Bool}:
   match b:
     case True{}:
-      H.true_not({True{} == False{} : Bool}, Th.Names.has(Sl.Names.drop(open, n), k), To.drop_has(open, n, k, ne, eb), h)
+      H.true_not({b == False{} : Bool}, Th.Names.has(Sl.Names.drop(open, n), k), To.drop_has(open, n, k, ne, eb), h)
     case False{}:
       {==}
 
@@ -720,7 +720,7 @@ def add_all(ds: Defs(), +d: Bk.Def, +gone: Marks(), +t: Nm.Trie<E.Known>, +s: Ma
   match ds hs:
     case Nil{} _:
       Sp.And{hd, Unit{}}
-    case Con{+old, +r} Sp.And{x, y}:
+    case Con{_, +r} Sp.And{x, y}:
       Sp.And{x, add_all(r, d, gone, t, s, hd, y)}
 
 def put_all(b: Bool, +ds: Defs(), +d: Bk.Def, +gone: Marks(), +t: Nm.Trie<E.Known>, +s: Marks(), hd: Right(d, gone, t, s), hs: Rights(ds, gone, t, s)) -> Rights(Sl.Defs.put.at(b, ds, d), gone, t, s):
@@ -806,7 +806,7 @@ def own_put_if(m: Maybe<&2, Bool>, +ds: Defs(), +n: Name(), +T: Bk.Term, +v: Bk.
     case None{}:
       Own.new{em}
     case Some{False{}}:
-      Own.same{(%names_same(Some{False{}}, ds, n, T, v, o, em) : {At(n, H.Known(ds)) == At(n, _) : Maybe<&2, Bool>}; {==})}
+      Own.same{(%names_same(m, ds, n, T, v, o, em) : {At(n, H.Known(ds)) == At(n, _) : Maybe<&2, Bool>}; {==})}
     case Some{True{}}:
       Empty.absurd(Own<At(n, H.Known(ds)), At(n, H.Known(Sl.Defs.put(ds, Bk.Def{n, T, v, o})))>, no({==}))
 
@@ -816,8 +816,8 @@ def own_before(m: Maybe<&2, Bool>, +ds: Defs(), +n: Name(), +T: Bk.Term, +v: Bk.
     case None{}:
       Own.new{em}
     case Some{+b}:
-      %there_put(Sl.Defs.count(ds, n), b, ds, Bk.Def{n, T, v, o}, at, (%H.counted(ds, n) : {_ == Some{b} : Maybe<&2, Bool>}; em)) : Own<At(n, H.Known(ds)), At(n, H.Known(_))>
-      own_put_if(Some{b}, ds, n, T, v, o, em, no)
+      %there_put(Sl.Defs.count(ds, n), b, ds, Bk.Def{n, T, v, o}, at, (%H.counted(ds, n) : {_ == m : Maybe<&2, Bool>}; em)) : Own<At(n, H.Known(ds)), At(n, H.Known(_))>
+      own_put_if(m, ds, n, T, v, o, em, no)
 
 def new_right(+n: Name(), +T: Bk.Term, +v: Bk.Term, -o: Bool, +t: Nm.Trie<E.Known>, +s: Marks()) -> Right(Bk.Def{n, T, v, o}, Nm.Trie.empty{}, Look(n, t), s):
   look_own(n, n, t, V.Hint.bad(Mis(T, v, s), n), Np.name.refl(n))
@@ -857,17 +857,17 @@ def hints_if(m: Maybe<&2, Bool>, i: D.Instance, c: Sl.Change, +w: List<&2, Bk.Te
       {==}
     case Some{False{}} D.Instance{+ds, +open} Sl.Change.drop{+n}:
       less_ok(Sh.Shelf.gone(x, n), ds, open, n, w, x, ex, {==})
-    case None{} D.Instance{+ds, +open} Sl.Change.drop{+n}:
-      %Equal.sym(Defs(), Sl.Defs.drop(ds, [n]), ds, Es.less_none(ds, n, Es.none_zero(Sl.Defs.count(ds, n), (%H.counted(ds, n) : {_ == None{} : Maybe<&2, Bool>}; em)))) : {Bads(ds, H.Known(ds)) == Bads(_, H.Known(_)) : Hints()}
+    case None{} D.Instance{+ds, _} Sl.Change.drop{+n}:
+      %Equal.sym(Defs(), Sl.Defs.drop(ds, [n]), ds, Es.less_none(ds, n, Es.none_zero(Sl.Defs.count(ds, n), (%H.counted(ds, n) : {_ == m : Maybe<&2, Bool>}; em)))) : {Bads(ds, H.Known(ds)) == Bads(_, H.Known(_)) : Hints()}
       {==}
     case None{} D.Instance{+ds, +open} Sl.Change.put{Bk.Def{+n, +T, +v, +o}, +is_open}:
-      put_ok(ds, open, n, T, v, o, is_open, own_put_if(None{}, ds, n, T, v, o, em, h => none_some(True{}, h)))
+      put_ok(ds, open, n, T, v, o, is_open, own_put_if(m, ds, n, T, v, o, em, h => none_some(True{}, h)))
     case Some{False{}} D.Instance{+ds, +open} Sl.Change.put{Bk.Def{+n, +T, +v, +o}, +is_open}:
-      put_ok(ds, open, n, T, v, o, is_open, own_put_if(Some{False{}}, ds, n, T, v, o, em, h => once_twice(h)))
+      put_ok(ds, open, n, T, v, o, is_open, own_put_if(m, ds, n, T, v, o, em, h => once_twice(h)))
     case None{} D.Instance{+ds, +open} Sl.Change.before{Bk.Def{+n, +T, +v, +o}, +at, +is_open}:
-      before_ok(ds, open, n, T, v, o, at, is_open, own_before(None{}, ds, n, T, v, o, at, em, h => none_some(True{}, h)))
+      before_ok(ds, open, n, T, v, o, at, is_open, own_before(m, ds, n, T, v, o, at, em, h => none_some(True{}, h)))
     case Some{False{}} D.Instance{+ds, +open} Sl.Change.before{Bk.Def{+n, +T, +v, +o}, +at, +is_open}:
-      before_ok(ds, open, n, T, v, o, at, is_open, own_before(Some{False{}}, ds, n, T, v, o, at, em, h => once_twice(h)))
+      before_ok(ds, open, n, T, v, o, at, is_open, own_before(m, ds, n, T, v, o, at, em, h => once_twice(h)))
 
 # names, bad: before the change. x: a shelf with a world of the instance before the change
 def hints_ok(+i: D.Instance, +c: Sl.Change, +bad: Hints(), +names: Marks(), +names2: Marks(), +w: List<&2, Bk.Term>, +x: Sh.Shelf, +ex: Sp.Shelf.For<x, D.Instance.fill(i, w)>, +en: {names == A(i) : Marks()}, eb: {bad == Bads(Sl.Instance.book(i), names) : Hints()}, e2: {names2 == B(i, c) : Marks()}) ->

@@ -90,9 +90,9 @@ def fits.ok(ts: List<&2, Nt.Num>, ss: List<&2, Dr.Sym>, +t: Dr.Tab, +x: R.Cx, +e
   Fitted(Dr.Args.fit(ts, ss, t), ts, ss, t, x, r, vs):
   match ts ss:
     case Nil{} Nil{}:
-      Sy.is.use(Cd.Val.nil{}, z => Fitted(Dr.Fit.ok{}, Nil{}, Nil{}, t, x, r, z), vs, d, (Nil{}, ({==}, (Unit{}, {==}))))
+      Sy.is.use(Cd.Val.nil{}, z => Fitted(Dr.Fit.ok{}, ts, ts, t, x, r, z), vs, d, (ts, ({==}, (Unit{}, {==}))))
     case Con{+u, +ts2} Con{+s, +ss2}:
-      Sy.con.use(D.Sym.den(R.Cx.defs(x), r, s), D.Syms.den(R.Cx.defs(x), r, ss2), z => @+l: Ki.Le(Wo.all(z), w) -> Fitted(Dr.Args.fit(Con{u, ts2}, Con{s, ss2}, t), Con{u, ts2}, Con{s, ss2}, t, x, r, z), vs, d,
+      Sy.con.use(D.Sym.den(R.Cx.defs(x), r, s), D.Syms.den(R.Cx.defs(x), r, ss2), z => @+l: Ki.Le(Wo.all(z), w) -> Fitted(Dr.Args.fit(ts, ss, t), ts, ss, t, x, r, z), vs, d,
         v => ys => dv => dy => l => fits.then(Dr.Look.fit(Dr.Tab.look(t, s), u), Dr.Args.fit(ts2, ss2, t), u, ts2, s, ss2, t, x, r, v, ys, dv,
           Fi.one.fit(Dr.Tab.look(t, s), s, t, u, x, env, r, v, T.look.ok(t, x, env, r, h, s, v, dv), {==}, (w, (ev, Ki.le.trans(Wo.one(v), Wo.all(Cd.Val.con{v, ys}), w, Wo.all.first(v, ys), l)))),
           fits.ok(ts2, ss2, t, x, env, r, h, ys, dy, w, ev, Ki.le.trans(Wo.all(ys), Wo.all(Cd.Val.con{v, ys}), w, Wo.all.rest(v, ys), l))))(l)
@@ -185,10 +185,10 @@ def fork.num(v: Maybe<&2, Fl.Val>, +u: Nt.Num, +env: Fl.Val, -x: R.Cx, -s1: Dr.S
   match v:
     case Some{+w}:
       (+c, d) = g
-      %Equal.sym(Bool, Fl.Val.is_term(w), True{}, c) : R.Way.is(R.Way.if(_, R.Way.num(Some{w}, u, env)), x, env, s1, s2)
+      %Equal.sym(Bool, Fl.Val.is_term(w), True{}, c) : R.Way.is(R.Way.if(_, R.Way.num(v, u, env)), x, env, s1, s2)
       pick.num(Fl.Val.is_num(u, w), x, env, s1, s2, d, no)
     case None{}:
-      Empty.absurd(R.Way.is(R.Way.if(Fl.Val.is_term(Fl.Val.nil{}), R.Way.num(None{}, u, env)), x, env, s1, s2), g)
+      Empty.absurd(R.Way.is(R.Way.if(Fl.Val.is_term(Fl.Val.nil{}), R.Way.num(v, u, env)), x, env, s1, s2), g)
 
 def ask.if(b: Bool, +i: Nat, +u: Nt.Num, +a: Fl.Atom, +run: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{run, fs, t, o}, x, env, r, n), k: Fi.Asks(t, i, a, x, r),
   e: {Dr.Mode.has_plain(o) == b : Bool}) -> A.Maybe.right(Dr.St.arith.ask(b, Dr.St.names(Dr.St{run, fs, t, o}, Dr.Tab.set(t, i, Dr.Ent.num(Dr.Tab.at(t, i), u))), i, u, a, Dr.St{run, fs, t, o}), x, env):
@@ -198,7 +198,7 @@ def ask.if(b: Bool, +i: Nat, +u: Nt.Num, +a: Fl.Atom, +run: Dr.Run, +fs: List<&2
       (+q, p2) = p
       (qa, g) = p2
       St.ok.use(run, fs, t, o, x, env, r, n, R.Act.is(Dr.Act.guard{u, a, Dr.St.names(Dr.St{run, fs, t, o}, Dr.Tab.set(t, i, Dr.Ent.num(Dr.Tab.at(t, i), u)))}, x, env), h,
-        tb => _ => _ => _ => _ => pl => (Equal.trans(Bool, R.Cx.plain(x), Dr.Mode.has_plain(o), True{}, Equal.sym(Bool, Dr.Mode.has_plain(o), R.Cx.plain(x), pl), e),
+        tb => _ => _ => _ => _ => pl => (Equal.trans(Bool, R.Cx.plain(x), Dr.Mode.has_plain(o), b, Equal.sym(Bool, Dr.Mode.has_plain(o), R.Cx.plain(x), pl), e),
           guard.ent(Dr.Tab.at(t, i), i, u, a, run, fs, t, o, x, env, r, n, h, v, q, qa, g, T.tab.at(t, x, env, r, tb, i, v, q))))
     case False{}:
       (+v, p) = k
@@ -234,20 +234,20 @@ def named.ok(ts: List<&2, Nt.Num>, ss: List<&2, Dr.Sym>, zs: List<&2, Nt.Number>
       Unit{}
     case Con{_, _} Con{_, Con{_, Con{_, _}}} _:
       Unit{}
-    case Con{+u, +ts2} Con{+s1, Nil{}} Nil{}:
-      Empty.absurd(A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Args.named(d, t, Con{u, ts2}, [s1])), x, env), ns)
-    case Con{+u, +ts2} Con{+s1, Nil{}} Con{_, Con{_, _}}:
+    case Con{_, _} Con{+s1, Nil{}} Nil{}:
+      Empty.absurd(A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Args.named(d, t, ts, [s1])), x, env), ns)
+    case Con{_, _} Con{+s1, Nil{}} Con{_, Con{_, _}}:
       (_, ns2) = ns
-      Empty.absurd(A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Args.named(d, t, Con{u, ts2}, [s1])), x, env), ns2)
-    case Con{+u, +ts2} Con{+s1, Con{+s2, Nil{}}} Nil{}:
-      Empty.absurd(A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Args.named(d, t, Con{u, ts2}, [s1, s2])), x, env), ns)
-    case Con{+u, +ts2} Con{+s1, Con{+s2, Nil{}}} Con{_, Nil{}}:
+      Empty.absurd(A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Args.named(d, t, ts, [s1])), x, env), ns2)
+    case Con{_, _} Con{+s1, Con{+s2, Nil{}}} Nil{}:
+      Empty.absurd(A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Args.named(d, t, ts, [s1, s2])), x, env), ns)
+    case Con{_, _} Con{+s1, Con{+s2, Nil{}}} Con{_, Nil{}}:
       (_, ns2) = ns
-      Empty.absurd(A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Args.named(d, t, Con{u, ts2}, [s1, s2])), x, env), ns2)
-    case Con{+u, +ts2} Con{+s1, Con{+s2, Nil{}}} Con{_, Con{_, Con{_, _}}}:
+      Empty.absurd(A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Args.named(d, t, ts, [s1, s2])), x, env), ns2)
+    case Con{_, _} Con{+s1, Con{+s2, Nil{}}} Con{_, Con{_, Con{_, _}}}:
       (_, ns2) = ns
       (_, ns3) = ns2
-      Empty.absurd(A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Args.named(d, t, Con{u, ts2}, [s1, s2])), x, env), ns3)
+      Empty.absurd(A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Args.named(d, t, ts, [s1, s2])), x, env), ns3)
 
 # the operation d on the symbols ss, which stand for vs
 def of.ok(f: Dr.Fit, +d: Fc.Does, +ts: List<&2, Nt.Num>, +ss: List<&2, Dr.Sym>, +run: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{run, fs, t, o}, x, env, r, n), -vs: Cd.Val,
@@ -330,12 +330,12 @@ def lives.zip(ds: List<&2, Bool>, zs: List<&2, Nt.Number>, l: {Ar.live(ds) == Tr
       {==}
     case Con{False{}, +rest} Con{+z, +zs2}:
       Equal.cong(Cd.Val, Cd.Val, w => N.ar(False{}, D.K.num(z), w), Ta.zip(rest, Cf.vals(zs2)), Ar.lives(zs2), lives.zip(rest, zs2, l, s))
-    case Con{True{}, +rest} Con{+z, +zs2}:
-      K.ff({Ta.zip(Con{True{}, rest}, Cf.vals(Con{z, zs2})) == Ar.lives(Con{z, zs2}) : Cd.Val}, l)
-    case Nil{} Con{+z, +zs2}:
-      Empty.absurd({Ta.zip(Nil{}, Cf.vals(Con{z, zs2})) == Ar.lives(Con{z, zs2}) : Cd.Val}, s)
-    case Con{+d, +rest} Nil{}:
-      Empty.absurd({Ta.zip(Con{d, rest}, Cf.vals(Nil{})) == Ar.lives(Nil{}) : Cd.Val}, s)
+    case Con{True{}, _} Con{_, _}:
+      K.ff({Ta.zip(ds, Cf.vals(zs)) == Ar.lives(zs) : Cd.Val}, l)
+    case Nil{} Con{_, _}:
+      Empty.absurd({Ta.zip(ds, Cf.vals(zs)) == Ar.lives(zs) : Cd.Val}, s)
+    case Con{_, _} Nil{}:
+      Empty.absurd({Ta.zip(ds, Cf.vals(zs)) == Ar.lives(zs) : Cd.Val}, s)
 
 # the same for any arguments
 def alive.zip(ds: List<&2, Bool>, vs: Cd.Val, l: {Ar.live(ds) == True{} : Bool}, s: Ta.Same(ds, vs)) -> {Ta.zip(ds, vs) == Cf.alive(vs) : Cd.Val}:
@@ -344,40 +344,40 @@ def alive.zip(ds: List<&2, Bool>, vs: Cd.Val, l: {Ar.live(ds) == True{} : Bool},
       {==}
     case Con{False{}, +rest} Cd.Val.con{+z, +us}:
       Equal.cong(Cd.Val, Cd.Val, w => N.ar(False{}, z, w), Ta.zip(rest, us), Cf.alive(us), alive.zip(rest, us, l, s))
-    case Con{True{}, +rest} Cd.Val.con{+z, +us}:
-      K.ff({Ta.zip(Con{True{}, rest}, Cd.Val.con{z, us}) == Cf.alive(Cd.Val.con{z, us}) : Cd.Val}, l)
-    case Nil{} Cd.Val.con{+z, +us}:
-      Empty.absurd({Ta.zip(Nil{}, Cd.Val.con{z, us}) == Cf.alive(Cd.Val.con{z, us}) : Cd.Val}, s)
-    case Con{+d, +rest} Cd.Val.nil{}:
-      Empty.absurd({Ta.zip(Con{d, rest}, Cd.Val.nil{}) == Cf.alive(Cd.Val.nil{}) : Cd.Val}, s)
-    case Nil{} Cd.Val.lab{+a1}:
-      Empty.absurd({Ta.zip(Nil{}, Cd.Val.lab{a1}) == Cf.alive(Cd.Val.lab{a1}) : Cd.Val}, s)
-    case Con{+d, +rest} Cd.Val.lab{+a1}:
-      Empty.absurd({Ta.zip(Con{d, rest}, Cd.Val.lab{a1}) == Cf.alive(Cd.Val.lab{a1}) : Cd.Val}, s)
+    case Con{True{}, _} Cd.Val.con{_, _}:
+      K.ff({Ta.zip(ds, vs) == Cf.alive(vs) : Cd.Val}, l)
+    case Nil{} Cd.Val.con{_, _}:
+      Empty.absurd({Ta.zip(ds, vs) == Cf.alive(vs) : Cd.Val}, s)
+    case Con{_, _} Cd.Val.nil{}:
+      Empty.absurd({Ta.zip(ds, vs) == Cf.alive(vs) : Cd.Val}, s)
+    case Nil{} Cd.Val.lab{_}:
+      Empty.absurd({Ta.zip(ds, vs) == Cf.alive(vs) : Cd.Val}, s)
+    case Con{_, _} Cd.Val.lab{_}:
+      Empty.absurd({Ta.zip(ds, vs) == Cf.alive(vs) : Cd.Val}, s)
     case Nil{} Cd.Val.rfl{}:
-      Empty.absurd({Ta.zip(Nil{}, Cd.Val.rfl{}) == Cf.alive(Cd.Val.rfl{}) : Cd.Val}, s)
-    case Con{+d, +rest} Cd.Val.rfl{}:
-      Empty.absurd({Ta.zip(Con{d, rest}, Cd.Val.rfl{}) == Cf.alive(Cd.Val.rfl{}) : Cd.Val}, s)
+      Empty.absurd({Ta.zip(ds, vs) == Cf.alive(vs) : Cd.Val}, s)
+    case Con{_, _} Cd.Val.rfl{}:
+      Empty.absurd({Ta.zip(ds, vs) == Cf.alive(vs) : Cd.Val}, s)
     case Nil{} Cd.Val.opq{}:
-      Empty.absurd({Ta.zip(Nil{}, Cd.Val.opq{}) == Cf.alive(Cd.Val.opq{}) : Cd.Val}, s)
-    case Con{+d, +rest} Cd.Val.opq{}:
-      Empty.absurd({Ta.zip(Con{d, rest}, Cd.Val.opq{}) == Cf.alive(Cd.Val.opq{}) : Cd.Val}, s)
-    case Nil{} Cd.Val.tup{+a1, +a2, +a3}:
-      Empty.absurd({Ta.zip(Nil{}, Cd.Val.tup{a1, a2, a3}) == Cf.alive(Cd.Val.tup{a1, a2, a3}) : Cd.Val}, s)
-    case Con{+d, +rest} Cd.Val.tup{+a1, +a2, +a3}:
-      Empty.absurd({Ta.zip(Con{d, rest}, Cd.Val.tup{a1, a2, a3}) == Cf.alive(Cd.Val.tup{a1, a2, a3}) : Cd.Val}, s)
-    case Nil{} Cd.Val.fun{+a1, +a2, +a3}:
-      Empty.absurd({Ta.zip(Nil{}, Cd.Val.fun{a1, a2, a3}) == Cf.alive(Cd.Val.fun{a1, a2, a3}) : Cd.Val}, s)
-    case Con{+d, +rest} Cd.Val.fun{+a1, +a2, +a3}:
-      Empty.absurd({Ta.zip(Con{d, rest}, Cd.Val.fun{a1, a2, a3}) == Cf.alive(Cd.Val.fun{a1, a2, a3}) : Cd.Val}, s)
-    case Nil{} Cd.Val.exp{+a1, +a2}:
-      Empty.absurd({Ta.zip(Nil{}, Cd.Val.exp{a1, a2}) == Cf.alive(Cd.Val.exp{a1, a2}) : Cd.Val}, s)
-    case Con{+d, +rest} Cd.Val.exp{+a1, +a2}:
-      Empty.absurd({Ta.zip(Con{d, rest}, Cd.Val.exp{a1, a2}) == Cf.alive(Cd.Val.exp{a1, a2}) : Cd.Val}, s)
-    case Nil{} Cd.Val.pap{+a1, +a2, +a3}:
-      Empty.absurd({Ta.zip(Nil{}, Cd.Val.pap{a1, a2, a3}) == Cf.alive(Cd.Val.pap{a1, a2, a3}) : Cd.Val}, s)
-    case Con{+d, +rest} Cd.Val.pap{+a1, +a2, +a3}:
-      Empty.absurd({Ta.zip(Con{d, rest}, Cd.Val.pap{a1, a2, a3}) == Cf.alive(Cd.Val.pap{a1, a2, a3}) : Cd.Val}, s)
+      Empty.absurd({Ta.zip(ds, vs) == Cf.alive(vs) : Cd.Val}, s)
+    case Con{_, _} Cd.Val.opq{}:
+      Empty.absurd({Ta.zip(ds, vs) == Cf.alive(vs) : Cd.Val}, s)
+    case Nil{} Cd.Val.tup{_, _, _}:
+      Empty.absurd({Ta.zip(ds, vs) == Cf.alive(vs) : Cd.Val}, s)
+    case Con{_, _} Cd.Val.tup{_, _, _}:
+      Empty.absurd({Ta.zip(ds, vs) == Cf.alive(vs) : Cd.Val}, s)
+    case Nil{} Cd.Val.fun{_, _, _}:
+      Empty.absurd({Ta.zip(ds, vs) == Cf.alive(vs) : Cd.Val}, s)
+    case Con{_, _} Cd.Val.fun{_, _, _}:
+      Empty.absurd({Ta.zip(ds, vs) == Cf.alive(vs) : Cd.Val}, s)
+    case Nil{} Cd.Val.exp{_, _}:
+      Empty.absurd({Ta.zip(ds, vs) == Cf.alive(vs) : Cd.Val}, s)
+    case Con{_, _} Cd.Val.exp{_, _}:
+      Empty.absurd({Ta.zip(ds, vs) == Cf.alive(vs) : Cd.Val}, s)
+    case Nil{} Cd.Val.pap{_, _, _}:
+      Empty.absurd({Ta.zip(ds, vs) == Cf.alive(vs) : Cd.Val}, s)
+    case Con{_, _} Cd.Val.pap{_, _, _}:
+      Empty.absurd({Ta.zip(ds, vs) == Cf.alive(vs) : Cd.Val}, s)
 # K gives the value of the arithmetic a for the numbers zs
 def Gives(+a: Fc.Arith, +zs: List<&2, Nt.Number>, -x: R.Cx, -n: Nat, +gs: List<&2, Cd.Frame>) -> Data:
   Sigma<&2, &2, Cd.Val, w => R.P2({Nu.Arith.val(a, zs) == Some{w} : Maybe<&2, Cd.Val>}, He.Gave(x, n, w, gs))>

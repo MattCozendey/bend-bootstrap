@@ -34,21 +34,21 @@ def bytes.len(bs: List<&2, Word(8n)>) -> {List.length(&2, Nt.Wd, Nt.Bytes.words(
   match bs:
     case Nil{}:
       {==}
-    case Con{+x1, Nil{}}:
+    case Con{_, Nil{}}:
       {==}
-    case Con{+x1, Con{+x2, Nil{}}}:
+    case Con{_, Con{_, Nil{}}}:
       {==}
-    case Con{+x1, Con{+x2, Con{+x3, Nil{}}}}:
+    case Con{_, Con{_, Con{_, Nil{}}}}:
       {==}
-    case Con{+x1, Con{+x2, Con{+x3, Con{+x4, Nil{}}}}}:
+    case Con{_, Con{_, Con{_, Con{_, Nil{}}}}}:
       {==}
-    case Con{+x1, Con{+x2, Con{+x3, Con{+x4, Con{+x5, Nil{}}}}}}:
+    case Con{_, Con{_, Con{_, Con{_, Con{_, Nil{}}}}}}:
       {==}
-    case Con{+x1, Con{+x2, Con{+x3, Con{+x4, Con{+x5, Con{+x6, Nil{}}}}}}}:
+    case Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Nil{}}}}}}}:
       {==}
-    case Con{+x1, Con{+x2, Con{+x3, Con{+x4, Con{+x5, Con{+x6, Con{+x7, Nil{}}}}}}}}:
+    case Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Nil{}}}}}}}}:
       {==}
-    case Con{+x1, Con{+x2, Con{+x3, Con{+x4, Con{+x5, Con{+x6, Con{+x7, Con{+x8, +rest}}}}}}}}:
+    case Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, +rest}}}}}}}}:
       Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, Nt.Wd, Nt.Bytes.words(rest)), Nt.Byte.words(List.length(&2, Word(8n), rest)), bytes.len(rest))
 
 # they are in the memory after the write

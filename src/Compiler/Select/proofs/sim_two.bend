@@ -67,7 +67,7 @@ def with.two(+x: Ss.Fix, +fine: Ss.Fix.fine(x), -y: Nat, -k: Nat, -n: Nat, +p: S
 def test.two(h: Ss.Here, +o: Nt.Test, +e: Nt.Exp, +i: Nt.Exp, +ls: List<&2, Nt.Wd>, +w: Nt.Wd, +u: Nt.Wd, +b: Bool, g1: {Nt.State.exp(Ss.Here.state(h), e, ls) == Some{w} : Maybe<&2, Nt.Wd>},
   g2: {Nt.State.exp(Ss.Here.state(h), i, ls) == Some{u} : Maybe<&2, Nt.Wd>}, t: {Nt.Test.run(o, w, u) == Some{b} : Maybe<&2, Bool>}) -> {Nt.State.test(Ss.Here.state(h), o, e, i, ls) == Some{b} : Maybe<&2, Bool>}:
   match h:
-    case Ss.Here{+m, +r, +g0, +new, +old}:
+    case Ss.Here{+m, +r, +g0, _, _}:
       %Equal.sym(Maybe<&2, Nt.Wd>, Nt.State.exp(Hp.State.of(m, r, g0), e, ls), Some{w}, g1) : {Nt.Exp.test.run(o, _, Nt.State.exp(Hp.State.of(m, r, g0), i, ls)) == Some{b} : Maybe<&2, Bool>}
       %Equal.sym(Maybe<&2, Nt.Wd>, Nt.State.exp(Hp.State.of(m, r, g0), i, ls), Some{u}, g2) : {Nt.Exp.test.run(o, Some{w}, _) == Some{b} : Maybe<&2, Bool>}
       t
@@ -117,6 +117,6 @@ def sim.test(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +r: Nt.Rel, +a: Fl.Atom
       +ea = Sl.Atom.exp(env, a)
       +eb = Sl.Atom.exp(env, b)
       St.ends.or(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{s}, Sl.Code.gen(c, env, k, m), Sl.Code.gen(d, env, k, m), ch => cm => Nt.Ins.if{Nt.Test.rel{r}, ea, eb, ch, cm}, ls, Ss.Here.state(h), Ss.Fix.fs(x),
-        with.two(x, fine, Sn.Code.steps(x), 1n, n, Sp.Pt{env, k, m, ls, h, e, fs}, room, at, a, b, fa, fb, s, v => w => Su.Second.ok(Nt.Rel.is_two(r), w), v => w => Fl.Step.test(Fl.Rel.run(r, v, w), c, d, e, fs), Nt.Ins.run(n, Nt.Ins.if{Nt.Test.rel{r}, ea, eb, Sn.Gen.code(Sl.Code.gen(c, env, k, m)), Sn.Gen.code(Sl.Code.gen(d, env, k, m))}, ls, Ss.Here.state(h), Ss.Fix.fs(x)),
+        with.two(x, fine, Sn.Code.steps(x), 1n, n, p, room, at, a, b, fa, fb, s, v => w => Su.Second.ok(Nt.Rel.is_two(r), w), v => w => Fl.Step.test(Fl.Rel.run(r, v, w), c, d, e, fs), Nt.Ins.run(n, Nt.Ins.if{Nt.Test.rel{r}, ea, eb, Sn.Gen.code(Sl.Code.gen(c, env, k, m)), Sn.Gen.code(Sl.Code.gen(d, env, k, m))}, ls, Ss.Here.state(h), Ss.Fix.fs(x)),
           two.step(Fl.Atom.val(e, a), Fl.Atom.val(e, b), Ss.Fix.bs(x), s, v => w => Su.Second.ok(Nt.Rel.is_two(r), w), v => w => Fl.Step.test(Fl.Rel.run(r, v, w), c, d, e, fs), second.eq(Nt.Rel.is_two(r), e, b), {==}),
           +v => +w => +i => +j => t => g1 => g2 => test.use(x, n, r, c, d, env, k, m, ls, h, e, fs, ea, eb, v, w, i, j, t, g1, g2, i1, i2)))

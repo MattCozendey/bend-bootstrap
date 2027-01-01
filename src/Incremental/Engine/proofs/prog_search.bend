@@ -37,7 +37,7 @@ def asked.get(+st: Eng(), i: Nt.Home, +n: Op.Seed, +h: Op.Ops(), a: Asked(st, n,
     case Nt.Home.rt{} _:
       a
     case Nt.Home.def{+s, +k} Tuple{+as, e}:
-      (Con{Nt.Home.def{s, k}, as}, (%Equal.sym(Eng(), st, Op.run(Op.asks(as, h), n), e) : {Op.Got.state(En.Engine.made(_, s, k)) == Op.run(Op.asks(Con{Nt.Home.def{s, k}, as}, h), n) : Eng()}; {==}))
+      (Con{i, as}, (%Equal.sym(Eng(), st, Op.run(Op.asks(as, h), n), e) : {Op.Got.state(En.Engine.made(_, s, k)) == Op.run(Op.asks(Con{i, as}, h), n) : Eng()}; {==}))
 
 # Walks
 # -----

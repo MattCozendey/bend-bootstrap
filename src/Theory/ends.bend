@@ -54,9 +54,9 @@ def Term.is_short(t: Bk.Term, +n: Nat, +g: Lv.Guard, +ps: List<&2, Maybe<&2, Lv.
       True{}
     case Bk.Term.App{+q, +f, Bk.Term.Var{+v}}:
       Lv.Term.tree.app(
-        Lv.Term.node(Bk.Term.App{q, f, Bk.Term.Var{v}}),
+        Lv.Term.node(t),
         u => Term.is_short(f, n, g, Con{Lv.Tags.at(Lv.Guard.tags(g), v), ps}),
-        u => Lv.Term.live(Bk.Term.App{q, f, Bk.Term.Var{v}}, Guard.within(g, n), True{})
+        u => Lv.Term.live(t, Guard.within(g, n), True{})
       )
     case u:
       Lv.Term.live(u, Guard.within(g, n), True{})

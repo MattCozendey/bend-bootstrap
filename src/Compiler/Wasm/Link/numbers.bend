@@ -68,8 +68,8 @@ def Num.fn(l: Lk.Linked, h: Nt.Home, u: Nat) -> U32:
   match h:
     case Nt.Home.rt{}:
       U32.from_nat(u)
-    case Nt.Home.def{s, k}:
-      Ob.Fns.at(Lk.Member.fns(Lk.Homes.get(Lk.Member, Nt.Home.def{s, k}, Lk.Linked.members(l))), u)
+    case Nt.Home.def{_, k}:
+      Ob.Fns.at(Lk.Member.fns(Lk.Homes.get(Lk.Member, h, Lk.Linked.members(l))), u)
 
 # the number of the label k; 0 when the program does not have it
 def Num.label(l: Lk.Linked, +k: List<&2, Word(8n)>) -> U32:
@@ -134,7 +134,7 @@ def Slots.top(ss: List<&2, Slot>, r: U32) -> U32:
 def Slots.types(ss: List<&2, Slot>) -> List<&2, Word(8n)>:
   match ss:
     case Nil{}:
-      Nil{}
+      ss
     case Con{s, rest}:
       By.Uleb(Body.type(Slot.body(s)), Slots.types(rest))
 
@@ -177,7 +177,7 @@ def Name.bytes(+h: Nt.Home, +ds: List<&2, U32>, r: List<&2, Word(8n)>) -> List<&
 def Slots.names(ss: List<&2, Slot>, +i: U32) -> List<&2, Word(8n)>:
   match ss:
     case Nil{}:
-      Nil{}
+      ss
     case Con{Slot.fn{h, u, _}, rest}:
       By.Uleb(i, Name.bytes(h, Digits.of(u), Slots.names(rest, U32.inc(i))))
     case Con{Slot.empty{}, rest}:
@@ -187,8 +187,8 @@ def Slots.names(ss: List<&2, Slot>, +i: U32) -> List<&2, Word(8n)>:
 # of h in the program l. This one has its full name, and so have the runtime's functions
 def Name.short(h: Nt.Home, u: Nat, l: Lk.Linked, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match h u:
-    case Nt.Home.def{s, k} 1n+_:
-      +ds = Digits.of(U32.to_nat(Num.fn(l, Nt.Home.def{s, k}, 0n)))
+    case Nt.Home.def{_, _} 1n+_:
+      +ds = Digits.of(U32.to_nat(Num.fn(l, h, 0n)))
       By.Uleb.nat(List.length(&2, U32, ds), Lk.Digits.put(ds, r))
     case i v:
       Name.bytes(i, Digits.of(v), r)
@@ -197,7 +197,7 @@ def Name.short(h: Nt.Home, u: Nat, l: Lk.Linked, r: List<&2, Word(8n)>) -> List<
 def Slots.short(ss: List<&2, Slot>, +i: U32, +l: Lk.Linked) -> List<&2, Word(8n)>:
   match ss:
     case Nil{}:
-      Nil{}
+      ss
     case Con{Slot.fn{h, u, _}, rest}:
       By.Uleb(i, Name.short(h, u, l, Slots.short(rest, U32.inc(i), l)))
     case Con{Slot.empty{}, rest}:

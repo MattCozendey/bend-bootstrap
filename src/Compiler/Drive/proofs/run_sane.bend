@@ -35,7 +35,7 @@ def fine.of(r: Cd.Step, no: @e: {r == Cd.Step.wrong{} : Cd.Step} -> Empty) -> {R
     case Cd.Step.stuck{}:
       {==}
     case Cd.Step.wrong{}:
-      Empty.absurd({R.Step.is_wrong(Cd.Step.wrong{}) == False{} : Bool}, no({==}))
+      Empty.absurd({R.Step.is_wrong(r) == False{} : Bool}, no({==}))
 
 def takes.of(r: Cd.Step, -kd: List<&2, Cd.Def>, yes: @+s: Cd.State -> @e: {r == Cd.Step.next{s} : Cd.Step} -> {Ks.State.is_fine(kd, s) == True{} : Bool}) -> A.Takes(r, kd):
   match r:
@@ -111,21 +111,21 @@ def sane.if(fd: Bool, +ds: List<&2, Bk.Def>, +js: List<&2, List<&2, Word(8n)>>, 
     A.Takes(Cd.State.run(n, Bw.Defs.code(ds, fd, Nv.Sigs.of(ds)), N.Turn.start.if(fd, k, ds, i)), Bw.Defs.code(ds, fd, Nv.Sigs.of(ds)))):
   match fd:
     case False{}:
-      %Equal.sym(List<&2, Cd.Def>, Bw.Defs.code(ds, False{}, Nv.Sigs.of(ds)), Nv.Book.code(ds), Bw.code.plain(ds, Nv.Sigs.of(ds))) :
-        R.P3({R.Step.is_wrong(Cd.State.run(n, _, N.Turn.start.if(False{}, k, ds, i))) == False{} : Bool},
-          {R.Step.is_wrong(Cd.State.run(1n+n, _, N.Turn.start.if(False{}, k, ds, i))) == False{} : Bool},
-          A.Takes(Cd.State.run(n, _, N.Turn.start.if(False{}, k, ds, i)), _))
-      %Equal.sym(Cd.Step, N.Turn.start.if(False{}, k, ds, i), Nu.Turn.start(k, ds, i), start.plain(k, ds, i)) :
-        R.P3({R.Step.is_wrong(Cd.State.run(n, Nv.Book.code(ds), _)) == False{} : Bool},
-          {R.Step.is_wrong(Cd.State.run(1n+n, Nv.Book.code(ds), _)) == False{} : Bool},
+      %Equal.sym(List<&2, Cd.Def>, Bw.Defs.code(ds, fd, Nv.Sigs.of(ds)), Nv.Book.code(ds), Bw.code.plain(ds, Nv.Sigs.of(ds))) :
+        R.P3({R.Step.is_wrong(Cd.State.run(n, _, N.Turn.start.if(fd, k, ds, i))) == fd : Bool},
+          {R.Step.is_wrong(Cd.State.run(1n+n, _, N.Turn.start.if(fd, k, ds, i))) == fd : Bool},
+          A.Takes(Cd.State.run(n, _, N.Turn.start.if(fd, k, ds, i)), _))
+      %Equal.sym(Cd.Step, N.Turn.start.if(fd, k, ds, i), Nu.Turn.start(k, ds, i), start.plain(k, ds, i)) :
+        R.P3({R.Step.is_wrong(Cd.State.run(n, Nv.Book.code(ds), _)) == fd : Bool},
+          {R.Step.is_wrong(Cd.State.run(1n+n, Nv.Book.code(ds), _)) == fd : Bool},
           A.Takes(Cd.State.run(n, Nv.Book.code(ds), _), Nv.Book.code(ds)))
       (turn.fine(ds, js, k, w, i, n), turn.fine(ds, js, k, w, i, 1n+n), turn.takes(ds, js, k, w, i, n))
     case True{}:
-      %Equal.sym(List<&2, Cd.Def>, Bw.Defs.code(ds, True{}, Nv.Sigs.of(ds)), W.Defs.whole(Nv.Book.code(ds)), Bw.code.whole(ds, Nv.Sigs.of(ds))) :
-        R.P3({R.Step.is_wrong(Cd.State.run(n, _, N.Turn.start.if(True{}, k, ds, i))) == False{} : Bool},
-          {R.Step.is_wrong(Cd.State.run(1n+n, _, N.Turn.start.if(True{}, k, ds, i))) == False{} : Bool},
-          A.Takes(Cd.State.run(n, _, N.Turn.start.if(True{}, k, ds, i)), _))
-      %Equal.sym(Cd.Step, N.Turn.start.if(True{}, k, ds, i), Wt.Turn.start(Wt.Val.may(k), ds, i), start.whole(k, ds, i)) :
+      %Equal.sym(List<&2, Cd.Def>, Bw.Defs.code(ds, fd, Nv.Sigs.of(ds)), W.Defs.whole(Nv.Book.code(ds)), Bw.code.whole(ds, Nv.Sigs.of(ds))) :
+        R.P3({R.Step.is_wrong(Cd.State.run(n, _, N.Turn.start.if(fd, k, ds, i))) == False{} : Bool},
+          {R.Step.is_wrong(Cd.State.run(1n+n, _, N.Turn.start.if(fd, k, ds, i))) == False{} : Bool},
+          A.Takes(Cd.State.run(n, _, N.Turn.start.if(fd, k, ds, i)), _))
+      %Equal.sym(Cd.Step, N.Turn.start.if(fd, k, ds, i), Wt.Turn.start(Wt.Val.may(k), ds, i), start.whole(k, ds, i)) :
         R.P3({R.Step.is_wrong(Cd.State.run(n, W.Defs.whole(Nv.Book.code(ds)), _)) == False{} : Bool},
           {R.Step.is_wrong(Cd.State.run(1n+n, W.Defs.whole(Nv.Book.code(ds)), _)) == False{} : Bool},
           A.Takes(Cd.State.run(n, W.Defs.whole(Nv.Book.code(ds)), _), W.Defs.whole(Nv.Book.code(ds))))

@@ -185,7 +185,7 @@ def used(n: Nums, +k: Tb.Key(), m: Made(n), u: Used(n, k)) -> {U32.is_le(64, Lab
 
 def apart(n: Nums, +j: Tb.Key(), +k: Tb.Key(), m: Made(n), hj: Used(n, j), hk: Used(n, k), e: {Lab(n, j) == Lab(n, k) : U32}) -> {j == k : Tb.Key()}:
   match n:
-    case Nums{+rt, +ps, +l}:
+    case Nums{+rt, +ps, _}:
       (+el, r) = m
       (new, fits) = r
       (+h, a1) = hj

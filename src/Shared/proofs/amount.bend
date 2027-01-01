@@ -448,8 +448,8 @@ def msb.go.flip(p: Nat, b: Bool, t: Word(p)) -> {Sd.Word.msb(1n+p, Word.xor(1n+p
     case 0n False{} WNil{}:
       {==}
     case 1n++q +b0 WCon{+c, +u}:
-      Equal.trans(Bool, Sd.Word.msb(2n+q, WCon{Bool.xor(b0, False{}), Word.xor(1n+q, WCon{c, u}, Sd.Word.top(1n+q))}), Sd.Word.msb(1n+q, Word.xor(1n+q, WCon{c, u}, Sd.Word.top(1n+q))), Bool.not(Sd.Word.msb(1n+q, WCon{c, u})),
-        msb.tail(q, Bool.xor(b0, False{}), Word.xor(1n+q, WCon{c, u}, Sd.Word.top(1n+q))), msb.go.flip(q, c, u))
+      Equal.trans(Bool, Sd.Word.msb(2n+q, WCon{Bool.xor(b0, False{}), Word.xor(1n+q, t, Sd.Word.top(1n+q))}), Sd.Word.msb(1n+q, Word.xor(1n+q, t, Sd.Word.top(1n+q))), Bool.not(Sd.Word.msb(1n+q, t)),
+        msb.tail(q, Bool.xor(b0, False{}), Word.xor(1n+q, t, Sd.Word.top(1n+q))), msb.go.flip(q, c, u))
 
 def sign.flip(u: U32) -> {H.sign(U32.xor(u, 2147483648)) == Bool.not(H.sign(u)) : Bool}:
   match u:
@@ -472,18 +472,18 @@ def less.same(n: Nat, w: Word(n), k: Bool) -> {Word.adc(n, w, w, True{}, k) == B
     case 0n WNil{} False{}:
       {==}
     case 1n++p WCon{True{}, +t} True{}:
-      W.con.eq(p, False{}, Word.adc(p, t, t, True{}, True{}), Word.zero(p), less.same(p, t, True{}))
+      W.con.eq(p, False{}, Word.adc(p, t, t, k, k), Word.zero(p), less.same(p, t, k))
     case 1n++p WCon{False{}, +t} True{}:
-      W.con.eq(p, False{}, Word.adc(p, t, t, True{}, True{}), Word.zero(p), less.same(p, t, True{}))
+      W.con.eq(p, False{}, Word.adc(p, t, t, k, k), Word.zero(p), less.same(p, t, k))
     case 1n++p WCon{True{}, +t} False{}:
-      W.con.eq(p, True{}, Word.adc(p, t, t, True{}, False{}), W.ones(p), less.same(p, t, False{}))
+      W.con.eq(p, True{}, Word.adc(p, t, t, True{}, k), W.ones(p), less.same(p, t, k))
     case 1n++p WCon{False{}, +t} False{}:
-      W.con.eq(p, True{}, Word.adc(p, t, t, True{}, False{}), W.ones(p), less.same(p, t, False{}))
+      W.con.eq(p, True{}, Word.adc(p, t, t, True{}, k), W.ones(p), less.same(p, t, k))
 
 # the high half of a difference of two words of the same kind
 def minus.same(h: U32, k: Bool) -> {H.minus(h, h, k) == Bool.pick(U32, k, 0, 4294967295) : U32}:
   match h k:
     case U32{+w} True{}:
-      Equal.cong(Word(32n), U32, x => U32{x}, Word.adc(32n, w, w, True{}, True{}), Word.zero(32n), less.same(32n, w, True{}))
+      Equal.cong(Word(32n), U32, x => U32{x}, Word.adc(32n, w, w, k, k), Word.zero(32n), less.same(32n, w, k))
     case U32{+w} False{}:
-      Equal.cong(Word(32n), U32, x => U32{x}, Word.adc(32n, w, w, True{}, False{}), W.ones(32n), less.same(32n, w, False{}))
+      Equal.cong(Word(32n), U32, x => U32{x}, Word.adc(32n, w, w, True{}, k), W.ones(32n), less.same(32n, w, k))

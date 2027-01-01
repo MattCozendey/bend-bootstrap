@@ -61,7 +61,7 @@ def rounds.kept(n: Nat, r: Dr.Blocks, +o: Nt.Home, +d: Cd.Def, +t: Nm.Trie<Fc.In
     case 1n+(+p) Dr.Blocks{Some{+bs0}, +w0, +h0}:
       match a:
         case (f, (h, _)):
-          kept.of(Dr.Rounds.run(1n+p, Dr.Ctx{o, d, Dr.Infos{t, l}}, lo, Dr.Blocks{Some{bs0}, w0, h0}), o, d, t, l, lo, t0, w0, bs0, Wr.rounds.all(1n+p, Dr.Ctx{o, d, Dr.Infos{t, l}}, lo, bs0, w0, h0, t0, f), h)
+          kept.of(Dr.Rounds.run(1n+p, Dr.Ctx{o, d, Dr.Infos{t, l}}, lo, r), o, d, t, l, lo, t0, w0, bs0, Wr.rounds.all(1n+p, Dr.Ctx{o, d, Dr.Infos{t, l}}, lo, bs0, w0, h0, t0, f), h)
 
 def plain.kept(+i: Fc.Info, +d: Cd.Def, +t: Nm.Trie<Fc.Info>, +l: Dr.Loop, +or: Dr.Oracle, +z: Nat) ->
   Kept(Dr.Rounds.run(Dr.Drive.depth(z), Dr.Ctx{Dr.Def.home(d), d, Dr.Infos{t, l}}, 1n, Dr.Worker.run(i, Dr.Def.entry(Dr.Info.ds(i), Dr.Def.code(d)), Dr.Ctx{Dr.Def.home(d), d, Dr.Infos{t, l}}, Dr.Def.world(1n, z), Dr.Chooser{or, Nil{}})), Dr.Def.home(d), d, t, 1n):
@@ -110,7 +110,7 @@ def todos.falls(td: List<&2, Dr.Todo>, +o: Nt.Home, +d: Cd.Def, +ns: Dr.Infos, +
   match td:
     case Nil{}:
       Unit{}
-    case Con{Dr.Todo{+v, t}, +rest}:
+    case Con{Dr.Todo{+v, _}, +rest}:
       +h = {g : R.True(Bool.and(Nat.is_eq(u, 1n+v), S.Todos.go_down(rest, v, lo)))}
       (v, ({==}, (down.eq(u, 1n+v, K.and.l(Nat.is_eq(u, 1n+v), S.Todos.go_down(rest, v, lo), h)), todos.falls(rest, o, d, ns, v, lo, K.and.r(Nat.is_eq(u, 1n+v), S.Todos.go_down(rest, v, lo), h)))))
 
@@ -118,7 +118,7 @@ def todos.named(td: List<&2, Dr.Todo>, +o: Nt.Home, +d: Cd.Def, +ns: Dr.Infos, +
   match td:
     case Nil{}:
       Unit{}
-    case Con{Dr.Todo{+v, t}, +rest}:
+    case Con{Dr.Todo{+v, _}, +rest}:
       +h = {K.and.r(Nat.is_eq(u, 1n+v), S.Todos.go_down(rest, v, lo), g) : R.True(S.Todos.go_down(rest, v, lo))}
       ((v, ({==}, down.le(rest, v, lo, h))), todos.named(rest, o, d, ns, v, lo, h))
 

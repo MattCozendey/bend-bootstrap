@@ -219,8 +219,8 @@ def K.count.con(dead: Bool, r: Maybe<&2, Nat>) -> Maybe<&2, Nat>:
 # how many fields t is, when they are at most n (Cd.Val.fields)
 def K.count(n: Nat, t: Cd.Val) -> Maybe<&2, Nat>:
   match n t:
-    case _ Cd.Val.lab{k}:
-      K.count.end(Cd.Val.is_unit(Cd.Val.lab{k}))
+    case _ Cd.Val.lab{_}:
+      K.count.end(Cd.Val.is_unit(t))
     case 1n+p Cd.Val.tup{q, _, b}:
       K.count.con(Cd.Quan.is_dead(q), K.count(p, b))
     case _ _:
@@ -264,7 +264,7 @@ def K.rest(i: Nat, v: Maybe<&2, Cd.Val>) -> Maybe<&2, Cd.Val>:
     case 1n+p Some{x}:
       K.rest(p, K.live(x))
     case _ None{}:
-      None{}
+      v
 
 def K.pick(c: Bool, a: Dr.Sym, b: Dr.Sym) -> Dr.Sym:
   match c:
@@ -669,7 +669,7 @@ def Push.den(vs: Maybe<&2, Fl.Val>, h: Dr.Tpl, +E: D.Env, kf: Maybe<&2, List<&2,
     case Some{+v}:
       D.Frame.den(Some{h}, D.Env.defs(E), D.Fit.terms{}, v, D.Val.den(E, v), kf)
     case None{}:
-      None{}
+      vs
 
 # the frames that the pushes ps make, the newest one first, then the frames kf
 def Pushes.den(ps: List<&2, Dr.Push>, +E: D.Env, +env: Fl.Val, kf: List<&2, Cd.Frame>) -> Maybe<&2, List<&2, Cd.Frame>>:
@@ -766,8 +766,8 @@ def End.is(e: Dr.End, -x: Cx, -env: Fl.Val, -gs: List<&2, Cd.Frame>) -> Data:
 # the function or the thunk of the template h, with the values vs, which are xs in K
 def Clo.den(h: Dr.Tpl, kd: List<&2, Cd.Def>, vs: Fl.Val, xs: Cd.Val) -> Maybe<&2, Cd.Val>:
   match h:
-    case Dr.Tpl{Fl.Way.fun{d}, b, t, sl}:
-      D.Fun.den(Some{Dr.Tpl{Fl.Way.fun{d}, b, t, sl}}, kd, D.Fit.terms{}, vs, Some{xs})
+    case Dr.Tpl{Fl.Way.fun{_}, _, _, _}:
+      D.Fun.den(Some{h}, kd, D.Fit.terms{}, vs, Some{xs})
     case h0:
       D.Exp.den(Some{h0}, kd, D.Fit.terms{}, vs, Some{xs})
 
@@ -819,8 +819,8 @@ def Starts(-t: Dr.Tpl, -x: Cx, -env: Fl.Val, -fs: List<&2, Fl.Frame>) -> Data:
 # the optimizer knows all of i, or nothing
 def Info.part(i: Maybe<&2, Fc.Info>, -j: Maybe<&2, Fc.Info>) -> Data:
   match i:
-    case Some{i0}:
-      {j == Some{i0} : Maybe<&2, Fc.Info>}
+    case Some{_}:
+      {j == i : Maybe<&2, Fc.Info>}
     case None{}:
       Unit
 

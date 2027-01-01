@@ -44,19 +44,19 @@ def quan.eq(q: Bk.Quan, p: Bk.Quan, h: {Th.Quan.is_eq(q, p) == True{} : Bool}) -
     case Bk.Quan.Q0{} Bk.Quan.Q0{}:
       {==}
     case Bk.Quan.Q0{} Bk.Quan.Q1{}:
-      K.ff({Bk.Quan.Q0{} == Bk.Quan.Q1{} : Bk.Quan}, h)
+      K.ff({q == p : Bk.Quan}, h)
     case Bk.Quan.Q0{} Bk.Quan.Q2{}:
-      K.ff({Bk.Quan.Q0{} == Bk.Quan.Q2{} : Bk.Quan}, h)
+      K.ff({q == p : Bk.Quan}, h)
     case Bk.Quan.Q1{} Bk.Quan.Q0{}:
-      K.ff({Bk.Quan.Q1{} == Bk.Quan.Q0{} : Bk.Quan}, h)
+      K.ff({q == p : Bk.Quan}, h)
     case Bk.Quan.Q1{} Bk.Quan.Q1{}:
       {==}
     case Bk.Quan.Q1{} Bk.Quan.Q2{}:
-      K.ff({Bk.Quan.Q1{} == Bk.Quan.Q2{} : Bk.Quan}, h)
+      K.ff({q == p : Bk.Quan}, h)
     case Bk.Quan.Q2{} Bk.Quan.Q0{}:
-      K.ff({Bk.Quan.Q2{} == Bk.Quan.Q0{} : Bk.Quan}, h)
+      K.ff({q == p : Bk.Quan}, h)
     case Bk.Quan.Q2{} Bk.Quan.Q1{}:
-      K.ff({Bk.Quan.Q2{} == Bk.Quan.Q1{} : Bk.Quan}, h)
+      K.ff({q == p : Bk.Quan}, h)
     case Bk.Quan.Q2{} Bk.Quan.Q2{}:
       {==}
 
@@ -64,7 +64,7 @@ def env_skip(xs: List<&2, Ev.Arg>, -e: List<&2, Bk.Term>, +j: Nat) -> {Ev.Env.su
   match xs:
     case Nil{}:
       {==}
-    case Con{Ev.Arg{q, x}, +rest}:
+    case Con{Ev.Arg{_, x}, +rest}:
       %K.add.succ(List.length(&2, Ev.Arg, rest), j) : {Ev.Env.sub(Sw.Args.env(rest, Con{x, e}), _) == Ev.Env.sub(e, j) : Bk.Term}
       env_skip(rest, Con{x, e}, 1n+j)
 
@@ -78,11 +78,11 @@ def args_back(bs: List<&2, Sw.Bind>, xs: List<&2, Ev.Arg>, -f: Bk.Term, -e: List
   match bs xs:
     case Nil{} Nil{}:
       {==}
-    case Nil{} Con{+y, +more}:
-      K.ff({Ev.Term.subst(Ev.Term.spine(Sw.Binds.args(Nil{}), f), Sw.Args.env(Con{y, more}, e), 0n) == Ev.Term.spine(Con{y, more}, Ev.Term.subst(f, Sw.Args.env(Con{y, more}, e), 0n)) : Bk.Term}, full)
-    case Con{Sw.Bind{+r, +q, +D}, +rest} Nil{}:
-      K.ff({Ev.Term.subst(Ev.Term.spine(Sw.Binds.args(Con{Sw.Bind{r, q, D}, rest}), f), Sw.Args.env(Nil{}, e), 0n) == Ev.Term.spine(Nil{}, Ev.Term.subst(f, Sw.Args.env(Nil{}, e), 0n)) : Bk.Term}, full)
-    case Con{Sw.Bind{+r, +q, +D}, +rest} Con{Ev.Arg{+p, +x}, +more}:
+    case Nil{} Con{_, _}:
+      K.ff({Ev.Term.subst(Ev.Term.spine(Sw.Binds.args(bs), f), Sw.Args.env(xs, e), 0n) == Ev.Term.spine(xs, Ev.Term.subst(f, Sw.Args.env(xs, e), 0n)) : Bk.Term}, full)
+    case Con{Sw.Bind{_, _, +D}, _} Nil{}:
+      K.ff({Ev.Term.subst(Ev.Term.spine(Sw.Binds.args(bs), f), Sw.Args.env(xs, e), 0n) == Ev.Term.spine(xs, Ev.Term.subst(f, Sw.Args.env(xs, e), 0n)) : Bk.Term}, full)
+    case Con{Sw.Bind{_, +q, +D}, +rest} Con{Ev.Arg{+p, +x}, +more}:
       +hq = {K.and.l(Th.Quan.is_eq(q, p), Sw.Binds.take(rest, more), full) : {Th.Quan.is_eq(q, p) == True{} : Bool}}
       +hr = {K.and.r(Th.Quan.is_eq(q, p), Sw.Binds.take(rest, more), full) : {Sw.Binds.take(rest, more) == True{} : Bool}}
       %quan.eq(q, p, hq) : {Ev.Term.subst(Ev.Term.spine(Sw.Binds.args(rest), Bk.Term.App{q, f, Bk.Term.Var{List.length(&2, Sw.Bind, rest)}}), Sw.Args.env(more, Con{x, e}), 0n) == Ev.Term.spine(more, Bk.Term.App{_, Ev.Term.subst(f, Sw.Args.env(more, Con{x, e}), 0n), x}) : Bk.Term}
@@ -97,10 +97,10 @@ def least_spine(-ds: List<&2, Bk.Def>, bs: List<&2, Sw.Bind>, xs: List<&2, Ev.Ar
     case Nil{} Nil{}:
       l
     case Nil{} Con{+y, +more}:
-      K.ff(SK.Least<ds, Ev.Term.spine(Con{y, more}, f), Ev.Term.subst(R, Sw.Args.env(Con{y, more}, e), 0n)>, full)
-    case Con{Sw.Bind{+r, +q, +D}, +rest} Nil{}:
-      K.ff(SK.Least<ds, Ev.Term.spine(Nil{}, f), Ev.Term.subst(R, Sw.Args.env(Nil{}, e), 0n)>, full)
-    case Con{Sw.Bind{+r, +q, +D}, +rest} Con{Ev.Arg{+p, +x}, +more}:
+      K.ff(SK.Least<ds, Ev.Term.spine(xs, f), Ev.Term.subst(R, Sw.Args.env(xs, e), 0n)>, full)
+    case Con{Sw.Bind{_, _, +D}, _} Nil{}:
+      K.ff(SK.Least<ds, Ev.Term.spine(xs, f), Ev.Term.subst(R, Sw.Args.env(xs, e), 0n)>, full)
+    case Con{Sw.Bind{_, +q, +D}, +rest} Con{Ev.Arg{+p, +x}, +more}:
       +hq = {K.and.l(Th.Quan.is_eq(q, p), Sw.Binds.take(rest, more), full) : {Th.Quan.is_eq(q, p) == True{} : Bool}}
       +hr = {K.and.r(Th.Quan.is_eq(q, p), Sw.Binds.take(rest, more), full) : {Sw.Binds.take(rest, more) == True{} : Bool}}
       %quan.eq(q, p, hq) : SK.Least<ds, Ev.Term.spine(more, Bk.Term.App{_, f, x}), Ev.Term.subst(R, Sw.Args.env(more, Con{x, e}), 0n)>
@@ -148,11 +148,11 @@ def law_at(+ds: List<&2, Bk.Def>, bs: List<&2, Sw.Bind>, xs: List<&2, Ev.Arg>, +
   match bs xs:
     case Nil{} Nil{}:
       eE
-    case Nil{} Con{+y, +more}:
-      K.ff(Rw.Equation.At(ds, Law.args(Nil{}, Con{y, more}), Ev.Term.subst(Sw.Binds.law(Nil{}, E), e, 0n), a, c, A), full)
-    case Con{Sw.Bind{+r, +q, +D}, +rest} Nil{}:
-      K.ff(Rw.Equation.At(ds, Law.args(Con{Sw.Bind{r, q, D}, rest}, Nil{}), Ev.Term.subst(Sw.Binds.law(Con{Sw.Bind{r, q, D}, rest}, E), e, 0n), a, c, A), full)
-    case Con{Sw.Bind{+r, +q, +D}, +rest} Con{Ev.Arg{+p, +x}, +more}:
+    case Nil{} Con{_, _}:
+      K.ff(Rw.Equation.At(ds, Law.args(bs, xs), Ev.Term.subst(Sw.Binds.law(bs, E), e, 0n), a, c, A), full)
+    case Con{Sw.Bind{_, _, +D}, _} Nil{}:
+      K.ff(Rw.Equation.At(ds, Law.args(bs, xs), Ev.Term.subst(Sw.Binds.law(bs, E), e, 0n), a, c, A), full)
+    case Con{Sw.Bind{_, +q, +D}, +rest} Con{Ev.Arg{+p, +x}, +more}:
       +hq = {K.and.l(Th.Quan.is_eq(q, p), Sw.Binds.take(rest, more), full) : {Th.Quan.is_eq(q, p) == True{} : Bool}}
       +hr = {K.and.r(Th.Quan.is_eq(q, p), Sw.Binds.take(rest, more), full) : {Sw.Binds.take(rest, more) == True{} : Bool}}
       +h2 = {(%Equal.sym(Bk.Quan, q, p, quan.eq(q, p, hq)) : Has<ds, Ev.Term.spine(more, Bk.Term.App{_, f, x})>; h) : Has<ds, Ev.Term.spine(more, Bk.Term.App{q, f, x})>}
@@ -195,10 +195,10 @@ def law_good(bs: List<&2, Sw.Bind>, xs: List<&2, Ev.Arg>, +ds: List<&2, Bk.Def>,
   match bs xs:
     case Nil{} Nil{}:
       {==}
-    case Nil{} Con{+y, +more}:
-      K.ff({RL.Args.good(Law.args(Nil{}, Con{y, more}), ds) == True{} : Bool}, full)
-    case Con{Sw.Bind{+r, +q, +D}, +rest} Nil{}:
-      K.ff({RL.Args.good(Law.args(Con{Sw.Bind{r, q, D}, rest}, Nil{}), ds) == True{} : Bool}, full)
+    case Nil{} Con{_, _}:
+      K.ff({RL.Args.good(Law.args(bs, xs), ds) == True{} : Bool}, full)
+    case Con{Sw.Bind{_, _, +D}, _} Nil{}:
+      K.ff({RL.Args.good(Law.args(bs, xs), ds) == True{} : Bool}, full)
     case Con{Sw.Bind{+r, +q, +D}, +rest} Con{Ev.Arg{+p, +x}, +more}:
       +hq = {K.and.l(Th.Quan.is_eq(q, p), Sw.Binds.take(rest, more), full) : {Th.Quan.is_eq(q, p) == True{} : Bool}}
       +hr = {K.and.r(Th.Quan.is_eq(q, p), Sw.Binds.take(rest, more), full) : {Sw.Binds.take(rest, more) == True{} : Bool}}
@@ -214,11 +214,11 @@ def body_good(bs: List<&2, Sw.Bind>, xs: List<&2, Ev.Arg>, +b: Bk.Term, +ds: Lis
   match bs xs:
     case Nil{} Nil{}:
       RL.good.of(Ev.Term.subst(b, e, 0n), ds, Sb.closed_subst(b, e, 0n, ce, ct), Sb.alive_subst(b, e, ds, G, 0n, ce, ae, at))
-    case Nil{} Con{+y, +more}:
-      K.ff({RL.Term.good(Ev.Term.subst(b, Sw.Args.env(Con{y, more}, e), 0n), ds) == True{} : Bool}, full)
-    case Con{Sw.Bind{+r, +q, +D}, +rest} Nil{}:
-      K.ff({RL.Term.good(Ev.Term.subst(b, Sw.Args.env(Nil{}, e), 0n), ds) == True{} : Bool}, full)
-    case Con{Sw.Bind{+r, +q, +D}, +rest} Con{Ev.Arg{+p, +x}, +more}:
+    case Nil{} Con{_, _}:
+      K.ff({RL.Term.good(Ev.Term.subst(b, Sw.Args.env(xs, e), 0n), ds) == True{} : Bool}, full)
+    case Con{Sw.Bind{_, _, +D}, _} Nil{}:
+      K.ff({RL.Term.good(Ev.Term.subst(b, Sw.Args.env(xs, e), 0n), ds) == True{} : Bool}, full)
+    case Con{Sw.Bind{_, +q, +D}, +rest} Con{Ev.Arg{+p, +x}, +more}:
       +hq = {K.and.l(Th.Quan.is_eq(q, p), Sw.Binds.take(rest, more), full) : {Th.Quan.is_eq(q, p) == True{} : Bool}}
       +hr = {K.and.r(Th.Quan.is_eq(q, p), Sw.Binds.take(rest, more), full) : {Sw.Binds.take(rest, more) == True{} : Bool}}
       +gx = {K.and.l(Bool.and(Th.Term.is_closed(x, 0n), A.Quan.when(p, A.Term.alive(x, ds, Nil{}))), RL.Args.good(more, ds), g) : {Bool.and(Th.Term.is_closed(x, 0n), A.Quan.when(p, A.Term.alive(x, ds, Nil{}))) == True{} : Bool}}
@@ -336,7 +336,7 @@ def rules_closed(+ds: List<&2, Bk.Def>, rs: List<&2, Sw.Rule>, h: Sw.Rules.Hold(
   match rs:
     case Nil{}:
       {==}
-    case Con{Sw.Rule{+o, +k, +n, +bs, +b, +A1, +R}, +rest}:
+    case Con{Sw.Rule{_, _, _, +bs, +b, +A1, +R}, +rest}:
       (x, r) = h
       (_, x1) = x
       (_, x2) = x1

@@ -7,7 +7,7 @@ def two() -> {Nat.add(1n, 1n) == 2n : Nat}:
 def first(xs: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match xs:
     case Nil{}:
-      Nil{}
+      xs
     case Con{x, _}:
       [{x : Word(8n)}]
 

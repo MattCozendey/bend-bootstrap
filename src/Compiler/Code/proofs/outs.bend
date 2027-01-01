@@ -34,7 +34,7 @@ def call.k(-s: List<&2, Bool>, -c: Cd.Code, -a: Cd.Code, -p: Nv.Spine, -kd: List
 def leaf.of(o: Nv.Ops, +t: Bool, +c: Cd.Code, +kd: List<&2, Cd.Def>, h: O.Tr(kd, C.E3(), C.E3(), o, K.Sort.list{}), k: K.Kd(c, kd, C.E1(), K.Sort.term{})) ->
   K.Kd(Nv.Pend.leaf.of(o, t, c), kd, C.E3(), K.Sort.term{}):
   match o:
-    case Nv.Ops{+ops, +p, n}:
+    case Nv.Ops{+ops, +p, _}:
       (+X, he, hx, ha, _) = h
       +c2 = {Cd.Code.cut{[Nv.Atom.e()], c} : Cd.Code}
       +f = {Cd.Code.apply{t, Cd.Atom.loc{1n}, Cd.Atom.loc{0n}} : Cd.Code}
@@ -52,8 +52,8 @@ def leaf.kd(ps: List<&2, Nv.Pend>, me: Maybe<&2, List<&2, Word(8n)>>, +c: Cd.Cod
     case Nil{} Some{_}:
       k
     case Con{+d, +rest} _:
-      leaf.of(Nv.Pend.args.ops(Con{d, rest}, Nv.Atom.p(), 3n, Nil{}), Nv.Pend.is_raw(Con{d, rest}), c, kd,
-        O.tr.args(Con{d, rest}, kd, Nv.Atom.p(), 3n, Nil{}, C.E3(), C.E3(), {==}, {==}, {==}), k)
+      leaf.of(Nv.Pend.args.ops(ps, Nv.Atom.p(), 3n, Nil{}), Nv.Pend.is_raw(ps), c, kd,
+        O.tr.args(ps, kd, Nv.Atom.p(), 3n, Nil{}, C.E3(), C.E3(), {==}, {==}, {==}), k)
 
 def leaf.with(+ps: List<&2, Nv.Pend>, +me: Maybe<&2, List<&2, Word(8n)>>, o: Nv.Out, +kd: List<&2, Cd.Def>, h: OutK(o, kd, C.E1())) -> OutK(Nv.Out.leaf.with(ps, me, o), kd, C.Env(ps, me)):
   match o:
@@ -66,9 +66,9 @@ def leaf.k(ps: List<&2, Nv.Pend>, me: Maybe<&2, List<&2, Word(8n)>>, o: Nv.Out, 
     case Nil{} None{}:
       h
     case Nil{} Some{+k}:
-      leaf.with(Nil{}, Some{k}, o, kd, h)
+      leaf.with(ps, me, o, kd, h)
     case Con{+d, +rest} +m:
-      leaf.with(Con{d, rest}, m, o, kd, h)
+      leaf.with(ps, m, o, kd, h)
 
 # Terms that take an argument
 # ---------------------------

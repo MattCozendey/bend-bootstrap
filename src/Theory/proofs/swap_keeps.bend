@@ -38,43 +38,43 @@ type Least<-ds: List<&2, Bk.Def>, -f: Bk.Term, -P: Bk.Term> is Data:
 
 def kind(t: Bk.Term) -> Nat:
   match t:
-    case Bk.Term.Var{+z0}:
+    case Bk.Term.Var{_}:
       0n
-    case Bk.Term.Ref{+z0}:
+    case Bk.Term.Ref{_}:
       1n
-    case Bk.Term.Ann{+z0, +z1}:
+    case Bk.Term.Ann{_, _}:
       2n
-    case Bk.Term.Let{+z0, +z1, +z2}:
+    case Bk.Term.Let{_, _, _}:
       3n
-    case Bk.Term.Typ{+z0}:
+    case Bk.Term.Typ{_}:
       4n
-    case Bk.Term.Min{+z0, +z1}:
+    case Bk.Term.Min{_, _}:
       5n
-    case Bk.Term.All{+z0, +z1, +z2}:
+    case Bk.Term.All{_, _, _}:
       6n
-    case Bk.Term.Lam{+z0, +z1}:
+    case Bk.Term.Lam{_, _}:
       7n
-    case Bk.Term.App{+z0, +z1, +z2}:
+    case Bk.Term.App{_, _, _}:
       8n
-    case Bk.Term.Sig{+z0, +z1, +z2}:
+    case Bk.Term.Sig{_, _, _}:
       9n
-    case Bk.Term.Tup{+z0, +z1, +z2}:
+    case Bk.Term.Tup{_, _, _}:
       10n
-    case Bk.Term.Prj{+z0}:
+    case Bk.Term.Prj{_}:
       11n
-    case Bk.Term.Enu{+z0}:
+    case Bk.Term.Enu{_}:
       12n
-    case Bk.Term.Lab{+z0}:
+    case Bk.Term.Lab{_}:
       13n
-    case Bk.Term.Mat{+z0, +z1, +z2}:
+    case Bk.Term.Mat{_, _, _}:
       14n
     case Bk.Term.Efq{}:
       15n
-    case Bk.Term.Eql{+z0, +z1, +z2}:
+    case Bk.Term.Eql{_, _, _}:
       16n
     case Bk.Term.Rfl{}:
       17n
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
+    case Bk.Term.Rwt{_, _, _}:
       18n
 
 def apart(-G: Type, -t: Bk.Term, -X: Bk.Term, -Y: Bk.Term, ex: {t == X : Bk.Term}, ey: {t == Y : Bk.Term}, h: {Nat.is_eq(kind(X), kind(Y)) == False{} : Bool}, r: {Nat.is_eq(kind(Y), kind(Y)) == True{} : Bool}) -> G:
@@ -110,45 +110,45 @@ def same_def(-m: Maybe<Bk.Def>, +D: Bk.Term, -E: Bk.Term, -n: List<&2, Word(8n)>
 
 def ref_fits(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -t: Bk.Term, -T: Bk.Term, p: TD.TypedD<ds, G, t, T>, +T1: Bk.Term, +t1: {T == T1 : Bk.Term}, +k: List<&2, Word(8n)>, +n: List<&2, Word(8n)>, +D: Bk.Term, +v: Bk.Term, +o: Bool, +eg: {Ev.Book.get(ds, k) == Some{Bk.Def{n, D, v, o}} : Maybe<Bk.Def>}, +ek: {t == Bk.Term.Ref{k} : Bk.Term}) -> TD.FitsD<ds, D, T1>:
   match p:
-    case TD.TypedD.var{+wi, +wA, +weg, +et, +weT}:
+    case TD.TypedD.var{+wi, _, _, +et, _}:
       apart(TD.FitsD<ds, D, T1>, t, Bk.Term.Var{wi}, Bk.Term.Ref{k}, et, ek, {==}, {==})
-    case TD.TypedD.ref{+wk, +wn, +wD, +wv, +wo, +weg, +wec, +et, +weT}:
+    case TD.TypedD.ref{+wk, +wn, +wD, +wv, +wo, +weg, _, +et, +weT}:
       %t1 : TD.FitsD<ds, D, _>
       %Equal.sym(Bk.Term, T, wD, weT) : TD.FitsD<ds, D, _>
       TD.FitsD.conv{eq_conv(ds, D, wD, same_def(Ev.Book.get(ds, k), D, wD, n, wn, v, wv, o, wo, eg, (%same_ref(t, k, wk, ek, et) : {Ev.Book.get(ds, _) == Some{Bk.Def{wn, wD, wv, wo}} : Maybe<Bk.Def>}; weg)))}
-    case TD.TypedD.ann{+wx, +wpT, +wpx, +et}:
+    case TD.TypedD.ann{+wx, _, _, +et}:
       apart(TD.FitsD<ds, D, T1>, t, Bk.Term.Ann{wx, T}, Bk.Term.Ref{k}, et, ek, {==}, {==})
-    case TD.TypedD.lett{+wq, +wv, +wV, +wg, +wpv, +wpd, +wpf, +et}:
+    case TD.TypedD.lett{+wq, +wv, _, +wg, _, _, _, +et}:
       apart(TD.FitsD<ds, D, T1>, t, Bk.Term.Let{wq, wv, wg}, Bk.Term.Ref{k}, et, ek, {==}, {==})
-    case TD.TypedD.typ{+wq, +wpq, +et, +weT}:
+    case TD.TypedD.typ{+wq, _, +et, _}:
       apart(TD.FitsD<ds, D, T1>, t, Bk.Term.Typ{wq}, Bk.Term.Ref{k}, et, ek, {==}, {==})
-    case TD.TypedD.min{+wx, +wy, +wpx, +wpy, +et, +weT}:
+    case TD.TypedD.min{+wx, +wy, _, _, +et, _}:
       apart(TD.FitsD<ds, D, T1>, t, Bk.Term.Min{wx, wy}, Bk.Term.Ref{k}, et, ek, {==}, {==})
-    case TD.TypedD.all{+wq, +wA, +wB, +wpA, +wpB, +et, +weT}:
+    case TD.TypedD.all{+wq, +wA, +wB, _, _, +et, _}:
       apart(TD.FitsD<ds, D, T1>, t, Bk.Term.All{wq, wA, wB}, Bk.Term.Ref{k}, et, ek, {==}, {==})
-    case TD.TypedD.lam{+wq, +wp, +wA, +wB, +wg, +wel, +wpd, +wpf, +et, +weT}:
+    case TD.TypedD.lam{+wq, _, _, _, +wg, _, _, _, +et, _}:
       apart(TD.FitsD<ds, D, T1>, t, Bk.Term.Lam{wq, wg}, Bk.Term.Ref{k}, et, ek, {==}, {==})
-    case TD.TypedD.app{+wq, +wg, +wx, +wA, +wB, +wpg, +wpx, +et, +weT}:
+    case TD.TypedD.app{+wq, +wg, +wx, _, _, _, _, +et, _}:
       apart(TD.FitsD<ds, D, T1>, t, Bk.Term.App{wq, wg, wx}, Bk.Term.Ref{k}, et, ek, {==}, {==})
-    case TD.TypedD.sig{+wq, +wA, +wB, +wg, +wpA, +wpB, +et, +weT}:
+    case TD.TypedD.sig{+wq, +wA, +wB, _, _, _, +et, _}:
       apart(TD.FitsD<ds, D, T1>, t, Bk.Term.Sig{wq, wA, wB}, Bk.Term.Ref{k}, et, ek, {==}, {==})
-    case TD.TypedD.tup{+wq, +wx, +wy, +wA, +wB, +wpx, +wpy, +et, +weT}:
+    case TD.TypedD.tup{+wq, +wx, +wy, _, _, _, _, +et, _}:
       apart(TD.FitsD<ds, D, T1>, t, Bk.Term.Tup{wq, wx, wy}, Bk.Term.Ref{k}, et, ek, {==}, {==})
-    case TD.TypedD.prj{+wq, +wr, +wh, +wA, +wB, +wQ, +wel, +wph, +et, +weT}:
+    case TD.TypedD.prj{_, _, +wh, _, _, _, _, _, +et, _}:
       apart(TD.FitsD<ds, D, T1>, t, Bk.Term.Prj{wh}, Bk.Term.Ref{k}, et, ek, {==}, {==})
-    case TD.TypedD.enu{+wks, +et, +weT}:
+    case TD.TypedD.enu{+wks, +et, _}:
       apart(TD.FitsD<ds, D, T1>, t, Bk.Term.Enu{wks}, Bk.Term.Ref{k}, et, ek, {==}, {==})
-    case TD.TypedD.lab{+wk, +wks, +wek, +et, +weT}:
+    case TD.TypedD.lab{+wk, _, _, +et, _}:
       apart(TD.FitsD<ds, D, T1>, t, Bk.Term.Lab{wk}, Bk.Term.Ref{k}, et, ek, {==}, {==})
-    case TD.TypedD.mat{+wq, +wk, +wks, +wh, +wm, +wQ, +wel, +wek, +wph, +wpm, +et, +weT}:
+    case TD.TypedD.mat{_, +wk, _, +wh, +wm, _, _, _, _, _, +et, _}:
       apart(TD.FitsD<ds, D, T1>, t, Bk.Term.Mat{wk, wh, wm}, Bk.Term.Ref{k}, et, ek, {==}, {==})
-    case TD.TypedD.efq{+wq, +wQ, +wel, +et, +weT}:
+    case TD.TypedD.efq{_, _, _, +et, _}:
       apart(TD.FitsD<ds, D, T1>, t, Bk.Term.Efq{}, Bk.Term.Ref{k}, et, ek, {==}, {==})
-    case TD.TypedD.eql{+wx, +wy, +wA, +wpA, +wpx, +wpy, +et, +weT}:
+    case TD.TypedD.eql{+wx, +wy, +wA, _, _, _, +et, _}:
       apart(TD.FitsD<ds, D, T1>, t, Bk.Term.Eql{wx, wy, wA}, Bk.Term.Ref{k}, et, ek, {==}, {==})
-    case TD.TypedD.rfl{+wx, +wy, +wA, +wc, +et, +weT}:
+    case TD.TypedD.rfl{_, _, _, _, +et, _}:
       apart(TD.FitsD<ds, D, T1>, t, Bk.Term.Rfl{}, Bk.Term.Ref{k}, et, ek, {==}, {==})
-    case TD.TypedD.rwt{+we, +wQ, +wg, +wx, +wy, +wA, +wpe, +wpQ, +wpt, +wpg, +et}:
+    case TD.TypedD.rwt{+we, +wQ, +wg, _, _, _, _, _, _, _, +et}:
       apart(TD.FitsD<ds, D, T1>, t, Bk.Term.Rwt{we, wQ, wg}, Bk.Term.Ref{k}, et, ek, {==}, {==})
     case TD.TypedD.conv{+U, q, +c}:
       TD.FitsD.trans{U, ref_fits(ds, G, t, U, q, U, {==}, k, n, D, v, o, eg, ek), (%t1 : TD.FitsD<ds, U, _>; c)}
@@ -210,9 +210,9 @@ def conv_hole(+ds: List<&2, Bk.Def>, +a: Bk.Term, +b: Bk.Term, -P: Bk.Term, w: F
 def Form(t: Bk.Term, r: Bk.Term, +a: Bk.Term, +b: Bk.Term, +k: Nat) -> Data:
   match t:
     case Bk.Term.Var{+z0}:
-      {r == Bk.Term.Var{z0} : Bk.Term}
+      {r == t : Bk.Term}
     case Bk.Term.Ref{+z0}:
-      {r == Bk.Term.Ref{z0} : Bk.Term}
+      {r == t : Bk.Term}
     case Bk.Term.Ann{+z0, +z1}:
       Sigma<&2, &2, Bk.Term, y0 => Sigma<&2, &2, Bk.Term, y1 => K.P2({Ev.Term.subst(y0, Con{a, Nil{}}, k) == z0 : Bk.Term}, K.P2({Ev.Term.subst(y1, Con{a, Nil{}}, k) == z1 : Bk.Term}, {r == Bk.Term.Ann{Ev.Term.subst(y0, Con{b, Nil{}}, k), Ev.Term.subst(y1, Con{b, Nil{}}, k)} : Bk.Term}))>>
     case Bk.Term.Let{+z0, +z1, +z2}:
@@ -234,17 +234,17 @@ def Form(t: Bk.Term, r: Bk.Term, +a: Bk.Term, +b: Bk.Term, +k: Nat) -> Data:
     case Bk.Term.Prj{+z0}:
       Sigma<&2, &2, Bk.Term, y0 => K.P2({Ev.Term.subst(y0, Con{a, Nil{}}, k) == z0 : Bk.Term}, {r == Bk.Term.Prj{Ev.Term.subst(y0, Con{b, Nil{}}, k)} : Bk.Term})>
     case Bk.Term.Enu{+z0}:
-      {r == Bk.Term.Enu{z0} : Bk.Term}
+      {r == t : Bk.Term}
     case Bk.Term.Lab{+z0}:
-      {r == Bk.Term.Lab{z0} : Bk.Term}
+      {r == t : Bk.Term}
     case Bk.Term.Mat{+z0, +z1, +z2}:
       Sigma<&2, &2, Bk.Term, y1 => Sigma<&2, &2, Bk.Term, y2 => K.P2({Ev.Term.subst(y1, Con{a, Nil{}}, k) == z1 : Bk.Term}, K.P2({Ev.Term.subst(y2, Con{a, Nil{}}, k) == z2 : Bk.Term}, {r == Bk.Term.Mat{z0, Ev.Term.subst(y1, Con{b, Nil{}}, k), Ev.Term.subst(y2, Con{b, Nil{}}, k)} : Bk.Term}))>>
     case Bk.Term.Efq{}:
-      {r == Bk.Term.Efq{} : Bk.Term}
+      {r == t : Bk.Term}
     case Bk.Term.Eql{+z0, +z1, +z2}:
       Sigma<&2, &2, Bk.Term, y0 => Sigma<&2, &2, Bk.Term, y1 => Sigma<&2, &2, Bk.Term, y2 => K.P2({Ev.Term.subst(y0, Con{a, Nil{}}, k) == z0 : Bk.Term}, K.P2({Ev.Term.subst(y1, Con{a, Nil{}}, k) == z1 : Bk.Term}, K.P2({Ev.Term.subst(y2, Con{a, Nil{}}, k) == z2 : Bk.Term}, {r == Bk.Term.Eql{Ev.Term.subst(y0, Con{b, Nil{}}, k), Ev.Term.subst(y1, Con{b, Nil{}}, k), Ev.Term.subst(y2, Con{b, Nil{}}, k)} : Bk.Term})))>>>
     case Bk.Term.Rfl{}:
-      {r == Bk.Term.Rfl{} : Bk.Term}
+      {r == t : Bk.Term}
     case Bk.Term.Rwt{+z0, +z1, +z2}:
       Sigma<&2, &2, Bk.Term, y0 => Sigma<&2, &2, Bk.Term, y1 => Sigma<&2, &2, Bk.Term, y2 => K.P2({Ev.Term.subst(y0, Con{a, Nil{}}, k) == z0 : Bk.Term}, K.P2({Ev.Term.subst(y1, Con{a, Nil{}}, 2n+k) == z1 : Bk.Term}, K.P2({Ev.Term.subst(y2, Con{a, Nil{}}, k) == z2 : Bk.Term}, {r == Bk.Term.Rwt{Ev.Term.subst(y0, Con{b, Nil{}}, k), Ev.Term.subst(y1, Con{b, Nil{}}, 2n+k), Ev.Term.subst(y2, Con{b, Nil{}}, k)} : Bk.Term})))>>>
 
@@ -271,33 +271,33 @@ def open(+f: Bk.Term, +k: Nat, +a: Bk.Term, +b: Bk.Term, ca: {Th.Term.is_closed(
   match f:
     case Bk.Term.Var{+i}:
       open.var(i, k, MS.Tri.of(i, k), a, b, ca, cb)
-    case Bk.Term.Ref{+z0}:
+    case Bk.Term.Ref{_}:
       Open.form{{==}}
     case Bk.Term.Ann{+z0, +z1}:
       Open.form{(z0, (z1, ({==}, ({==}, {==}))))}
-    case Bk.Term.Let{+z0, +z1, +z2}:
+    case Bk.Term.Let{_, +z1, +z2}:
       Open.form{(z1, (z2, ({==}, ({==}, {==}))))}
     case Bk.Term.Typ{+z0}:
       Open.form{(z0, ({==}, {==}))}
     case Bk.Term.Min{+z0, +z1}:
       Open.form{(z0, (z1, ({==}, ({==}, {==}))))}
-    case Bk.Term.All{+z0, +z1, +z2}:
+    case Bk.Term.All{_, +z1, +z2}:
       Open.form{(z1, (z2, ({==}, ({==}, {==}))))}
-    case Bk.Term.Lam{+z0, +z1}:
+    case Bk.Term.Lam{_, +z1}:
       Open.form{(z1, ({==}, {==}))}
-    case Bk.Term.App{+z0, +z1, +z2}:
+    case Bk.Term.App{_, +z1, +z2}:
       Open.form{(z1, (z2, ({==}, ({==}, {==}))))}
-    case Bk.Term.Sig{+z0, +z1, +z2}:
+    case Bk.Term.Sig{_, +z1, +z2}:
       Open.form{(z1, (z2, ({==}, ({==}, {==}))))}
-    case Bk.Term.Tup{+z0, +z1, +z2}:
+    case Bk.Term.Tup{_, +z1, +z2}:
       Open.form{(z1, (z2, ({==}, ({==}, {==}))))}
     case Bk.Term.Prj{+z0}:
       Open.form{(z0, ({==}, {==}))}
-    case Bk.Term.Enu{+z0}:
+    case Bk.Term.Enu{_}:
       Open.form{{==}}
-    case Bk.Term.Lab{+z0}:
+    case Bk.Term.Lab{_}:
       Open.form{{==}}
-    case Bk.Term.Mat{+z0, +z1, +z2}:
+    case Bk.Term.Mat{_, +z1, +z2}:
       Open.form{(z1, (z2, ({==}, ({==}, {==}))))}
     case Bk.Term.Efq{}:
       Open.form{{==}}

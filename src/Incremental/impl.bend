@@ -33,7 +33,7 @@ def Book.remove.if(hit: Bool, d: Bk.Def, rest: List<&2, Bk.Def>) -> List<&2, Bk.
 def Book.remove(ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>) -> List<&2, Bk.Def>:
   match ds:
     case Nil{}:
-      Nil{}
+      ds
     case Con{+d, rest}:
       Book.remove.if(Sd.Name.is_eq(Def.name(d), k), d, Book.remove(rest, k))
 

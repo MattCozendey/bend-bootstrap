@@ -35,7 +35,7 @@ def Parts() -> Data:
 def in_name(b: Bool, +j: R.Name(), +n: R.Name(), +ks: R.Names(), eb: {Sd.Name.is_eq(n, j) == b : Bool}, hj: {Th.Names.has(ks, j) == True{} : Bool}, hn: {Th.Names.has(ks, n) == False{} : Bool}) -> {b == False{} : Bool}:
   match b:
     case True{}:
-      K.ff({True{} == False{} : Bool}, (%hn : {_ == True{} : Bool}; %Equal.sym(R.Name(), n, j, Np.name.eq(n, j, eb)) : {Th.Names.has(ks, _) == True{} : Bool}; hj))
+      K.ff({b == False{} : Bool}, (%hn : {_ == b : Bool}; %Equal.sym(R.Name(), n, j, Np.name.eq(n, j, eb)) : {Th.Names.has(ks, _) == b : Bool}; hj))
     case False{}:
       {==}
 
@@ -49,10 +49,10 @@ def part_first(b: Bool, +ks0: R.Names(), +s: Nm.Trie<Bool>, +f: Defs(), +n: R.Na
   +m: {s == V.Marks.of(ks0) : Nm.Trie<Bool>}, +h: {V.Part.has(V.Part{ks0, s}, j) == True{} : Bool}) -> {V.Parts.has(E.Part.change(b, V.Part{ks0, s}, f, n, rest), j) == True{} : Bool}:
   match b:
     case True{}:
-      %Equal.sym(Nm.Trie<Bool>, s, V.Marks.of(ks0), m) : {V.Parts.has(E.Parts.put(E.Names.out(ks0, Lf.Went(Sh.Defs.part(f, _), n)), rest), j) == True{} : Bool}
-      %Equal.sym(Defs(), Sh.Defs.part(f, V.Marks.of(ks0)), D.Defs.keep(f, ks0), Ck.part_keep(f, ks0)) : {V.Parts.has(E.Parts.put(E.Names.out(ks0, Lf.Went(_, n)), rest), j) == True{} : Bool}
+      %Equal.sym(Nm.Trie<Bool>, s, V.Marks.of(ks0), m) : {V.Parts.has(E.Parts.put(E.Names.out(ks0, Lf.Went(Sh.Defs.part(f, _), n)), rest), j) == b : Bool}
+      %Equal.sym(Defs(), Sh.Defs.part(f, V.Marks.of(ks0)), D.Defs.keep(f, ks0), Ck.part_keep(f, ks0)) : {V.Parts.has(E.Parts.put(E.Names.out(ks0, Lf.Went(_, n)), rest), j) == b : Bool}
       St.put_new(E.Names.out(ks0, Lf.Went(D.Defs.keep(f, ks0), n)), rest, j,
-        St.stays(f, ks0, Y.Marks.put(n, Nm.Trie.empty{}), ks, j, hc, one_apart(ks, n, hn), hj, (%Ck.marks(ks0, j) : {_ == True{} : Bool}; %m : {Y.Marks.has(j, _) == True{} : Bool}; h)))
+        St.stays(f, ks0, Y.Marks.put(n, Nm.Trie.empty{}), ks, j, hc, one_apart(ks, n, hn), hj, (%Ck.marks(ks0, j) : {_ == b : Bool}; %m : {Y.Marks.has(j, _) == b : Bool}; h)))
     case False{}:
       %Equal.sym(Bool, V.Part.has(V.Part{ks0, s}, j), True{}, h) : {Bool.or(_, V.Parts.has(rest, j)) == True{} : Bool}
       {==}
@@ -97,7 +97,7 @@ def all_stay(js: R.Names(), +ps: Parts(), +f: Defs(), +n: R.Name(), +ks: R.Names
 def less_first(b: Bool, +ks0: R.Names(), +s: Nm.Trie<Bool>, +g: Lf.Gone(), +rest: Parts(), +j: R.Name(), hg: {Y.Marks.has(j, g) == False{} : Bool}, +m: {s == V.Marks.of(ks0) : Nm.Trie<Bool>}, +h: {V.Part.has(V.Part{ks0, s}, j) == True{} : Bool}) -> {V.Parts.has(E.Part.less(b, V.Part{ks0, s}, g, rest), j) == True{} : Bool}:
   match b:
     case True{}:
-      St.put_new(E.Names.out(ks0, g), rest, j, R.out_has(ks0, g, j, (%Ck.marks(ks0, j) : {_ == True{} : Bool}; %m : {Y.Marks.has(j, _) == True{} : Bool}; h), hg))
+      St.put_new(E.Names.out(ks0, g), rest, j, R.out_has(ks0, g, j, (%Ck.marks(ks0, j) : {_ == b : Bool}; %m : {Y.Marks.has(j, _) == b : Bool}; h), hg))
     case False{}:
       %Equal.sym(Bool, V.Part.has(V.Part{ks0, s}, j), True{}, h) : {Bool.or(_, V.Parts.has(rest, j)) == True{} : Bool}
       {==}

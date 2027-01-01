@@ -75,9 +75,9 @@ def vput(-A: Data, xs: List<&2, A>, i: Nat, +y: A, +h: {N.fits(32n, i) == True{}
 def get.set(-A: Data, xs: List<&2, A>, i: Nat, +y: A, h: {Nat.is_lt(i, List.length(&2, A, xs)) == True{} : Bool}) -> {List.get(&2, A, List.set(&2, A, xs, i, y), i) == Some{y} : Maybe<&2, A>}:
   match xs i:
     case Nil{} 0n:
-      K.ff({List.get(&2, A, List.set(&2, A, Nil{}, 0n, y), 0n) == Some{y} : Maybe<&2, A>}, h)
+      K.ff({List.get(&2, A, List.set(&2, A, xs, 0n, y), 0n) == Some{y} : Maybe<&2, A>}, h)
     case Nil{} 1n++p:
-      K.ff({List.get(&2, A, List.set(&2, A, Nil{}, 1n+p, y), 1n+p) == Some{y} : Maybe<&2, A>}, h)
+      K.ff({List.get(&2, A, List.set(&2, A, xs, 1n+p, y), 1n+p) == Some{y} : Maybe<&2, A>}, h)
     case Con{_, _} 0n:
       {==}
     case Con{_, +rest} 1n+p:
@@ -87,8 +87,8 @@ def get.other(-A: Data, xs: List<&2, A>, i: Nat, j: Nat, +y: A, h: {Nat.is_eq(i,
   match xs i j:
     case Nil{} _ _:
       {==}
-    case Con{+x, +rest} 0n 0n:
-      K.ft({List.get(&2, A, List.set(&2, A, Con{x, rest}, 0n, y), 0n) == List.get(&2, A, Con{x, rest}, 0n) : Maybe<&2, A>}, h)
+    case Con{_, _} 0n 0n:
+      K.ft({List.get(&2, A, List.set(&2, A, xs, 0n, y), 0n) == List.get(&2, A, xs, 0n) : Maybe<&2, A>}, h)
     case Con{_, _} 0n 1n+_:
       {==}
     case Con{_, _} 1n+_ 0n:
@@ -102,7 +102,7 @@ def set.len(-A: Data, xs: List<&2, A>, i: Nat, +y: A) -> {List.length(&2, A, Lis
       {==}
     case Con{_, _} 0n:
       {==}
-    case Con{+x, +rest} 1n++p:
+    case Con{_, +rest} 1n++p:
       Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, A, List.set(&2, A, rest, p, y)), List.length(&2, A, rest), set.len(A, rest, p, y))
 
 # an item that is there already
@@ -144,10 +144,10 @@ def has(xs: List<&2, Word(8n)>, k: Nat, +h: {N.fits(32n, k) == True{} : Bool}, g
     case Nil{} 0n:
       {==}
     case Nil{} 1n++p:
-      K.ff({Dc.Wasm.has(Nil{}, U32.from_nat(1n+p)) == True{} : Bool}, g)
+      K.ff({Dc.Wasm.has(xs, U32.from_nat(1n+p)) == True{} : Bool}, g)
     case Con{_, _} 0n:
       {==}
-    case Con{+x, +rest} 1n++p:
+    case Con{_, +rest} 1n++p:
       %Equal.sym(Bool, U32.is_zero(U32.from_nat(1n+p)), False{}, U321.succ.zero(p, h)) :
         {Dc.Wasm.has.if(_, u => Dc.Wasm.has(rest, U32.sub(U32.from_nat(1n+p), 1))) == True{} : Bool}
       %Equal.sym(U32, U32.sub(U32.from_nat(1n+p), 1), U32.from_nat(p), U321.succ.pred(p)) : {Dc.Wasm.has(rest, _) == True{} : Bool}

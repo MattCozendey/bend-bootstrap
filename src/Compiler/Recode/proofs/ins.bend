@@ -33,7 +33,7 @@ def kept(-e: Fl.Val, -a: Fl.Atom, -g: Fl.Val, -b: Fl.Atom, h: Kn.Held(e, a, g, b
 def op.words(+o: Fl.Op, +o1: Fl.Op, +c: Fl.Code, +c2: Fl.Code, +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +x: Fl.Val, h: Kn.Ops(o, o1, e, g), +r: {Fl.Op.run(o, e) == Some{x} : E.Mv()}, +r2: {Fl.Op.run(o1, g) == Some{x} : E.Mv()}) ->
   {Fs.State.words(Fl.State{Fl.Code.op{o1, c2}, g, F}) == Fs.State.words(Fl.State{Fl.Code.op{o, c}, e, F}) : Nat}:
   match h:
-    case Tuple{+bs, Tuple{v, +q}}:
+    case Tuple{+bs, Tuple{_, +q}}:
       %q : {Fs.State.words(Fl.State{Fl.Code.op{_, c2}, g, F}) == Fs.State.words(Fl.State{Fl.Code.op{o, c}, e, F}) : Nat}
       I.op.words(o, c, c2, e, g, F, F, bs, x, r, (%Equal.sym(Fl.Op, Sl.Op.on(o, bs), o1, q) : {Fl.Op.run(_, g) == Some{x} : E.Mv()}; r2))
 

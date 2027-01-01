@@ -57,10 +57,10 @@ def odd.if(b: Bool, +h: Nt.Home, +os: List<&2, Nt.Home>, +g: G.Reg(), q: Tn.Odd(
 def one.new(b: Bool, +h: Nt.Home, +o: Ob.Obj, +os: List<&2, Nt.Home>, e: {Lk.Home.keeps(h, o) == b : Bool}) -> One(h, o, En.Home.odd.if(b, h, os)):
   match b:
     case True{}:
-      %Equal.sym(Bool, Lk.Home.keeps(h, o), True{}, e) : {Bool.or(_, En.Homes.are_in(os, h)) == True{} : Bool}
+      %Equal.sym(Bool, Lk.Home.keeps(h, o), b, e) : {Bool.or(_, En.Homes.are_in(os, h)) == b : Bool}
       {==}
     case False{}:
-      %Equal.sym(Bool, Lk.Home.keeps(h, o), False{}, e) : {Bool.or(_, En.Homes.are_in(Con{h, os}, h)) == True{} : Bool}
+      %Equal.sym(Bool, Lk.Home.keeps(h, o), b, e) : {Bool.or(_, En.Homes.are_in(Con{h, os}, h)) == True{} : Bool}
       %Equal.sym(Cmp, Lk.Home.cmp(h, h), EQ{}, O.home.refl(h)) : {Bool.or(Cmp.is_eq(_), En.Homes.are_in(os, h)) == True{} : Bool}
       {==}
 
@@ -199,7 +199,7 @@ def stay(gs: G.Reg(), +g: G.Reg(), +hs: Lk.Homes<Bui.Seen>, +ss: List<&2, Nt.Hom
   match gs:
     case Nil{}:
       Unit{}
-    case Con{Nb.Part{+i, +o}, +rest}:
+    case Con{Nb.Part{_, +o}, +rest}:
       (_, r1) = r
       (a, r2) = r1
       (b, r3) = r2

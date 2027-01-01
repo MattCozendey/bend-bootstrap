@@ -42,50 +42,50 @@ def Args.kept(xs: List<&2, El.Arg>) -> Bool:
 def kept.ren(+r: Pm.Ren, +h: N.Ok(r), t: Bk.Term, +hk: Kp(t)) -> {Pm.Term.ren(r, t) == t : Bk.Term}:
   match t:
     case Bk.Term.Lab{+k}:
-      %Equal.sym(List<&2, Word(8n)>, Pm.Ren.name(r, k), k, N.kept(r, h, k, hk)) : {Bk.Term.Lab{_} == Bk.Term.Lab{k} : Bk.Term}
+      %Equal.sym(List<&2, Word(8n)>, Pm.Ren.name(r, k), k, N.kept(r, h, k, hk)) : {Bk.Term.Lab{_} == t : Bk.Term}
       {==}
     case Bk.Term.Tup{Bk.Quan.Q1{}, +a, +b}:
-      %Equal.sym(Bk.Term, Pm.Term.ren(r, a), a, kept.ren(r, h, a, K.and.l(kept(a), kept(b), hk))) : {Bk.Term.Tup{Bk.Quan.Q1{}, _, Pm.Term.ren(r, b)} == Bk.Term.Tup{Bk.Quan.Q1{}, a, b} : Bk.Term}
-      %Equal.sym(Bk.Term, Pm.Term.ren(r, b), b, kept.ren(r, h, b, K.and.r(kept(a), kept(b), hk))) : {Bk.Term.Tup{Bk.Quan.Q1{}, a, _} == Bk.Term.Tup{Bk.Quan.Q1{}, a, b} : Bk.Term}
+      %Equal.sym(Bk.Term, Pm.Term.ren(r, a), a, kept.ren(r, h, a, K.and.l(kept(a), kept(b), hk))) : {Bk.Term.Tup{Bk.Quan.Q1{}, _, Pm.Term.ren(r, b)} == t : Bk.Term}
+      %Equal.sym(Bk.Term, Pm.Term.ren(r, b), b, kept.ren(r, h, b, K.and.r(kept(a), kept(b), hk))) : {Bk.Term.Tup{Bk.Quan.Q1{}, a, _} == t : Bk.Term}
       {==}
-    case Bk.Term.Tup{Bk.Quan.Q0{}, +a, +b}:
-      K.ff({Pm.Term.ren(r, Bk.Term.Tup{Bk.Quan.Q0{}, a, b}) == Bk.Term.Tup{Bk.Quan.Q0{}, a, b} : Bk.Term}, hk)
-    case Bk.Term.Tup{Bk.Quan.Q2{}, +a, +b}:
-      K.ff({Pm.Term.ren(r, Bk.Term.Tup{Bk.Quan.Q2{}, a, b}) == Bk.Term.Tup{Bk.Quan.Q2{}, a, b} : Bk.Term}, hk)
-    case Bk.Term.Var{+a}:
-      K.ff({Pm.Term.ren(r, Bk.Term.Var{a}) == Bk.Term.Var{a} : Bk.Term}, hk)
-    case Bk.Term.Ref{+a}:
-      K.ff({Pm.Term.ren(r, Bk.Term.Ref{a}) == Bk.Term.Ref{a} : Bk.Term}, hk)
-    case Bk.Term.Ann{+a, +b}:
-      K.ff({Pm.Term.ren(r, Bk.Term.Ann{a, b}) == Bk.Term.Ann{a, b} : Bk.Term}, hk)
-    case Bk.Term.Let{+a, +b, +c}:
-      K.ff({Pm.Term.ren(r, Bk.Term.Let{a, b, c}) == Bk.Term.Let{a, b, c} : Bk.Term}, hk)
-    case Bk.Term.Typ{+a}:
-      K.ff({Pm.Term.ren(r, Bk.Term.Typ{a}) == Bk.Term.Typ{a} : Bk.Term}, hk)
-    case Bk.Term.Min{+a, +b}:
-      K.ff({Pm.Term.ren(r, Bk.Term.Min{a, b}) == Bk.Term.Min{a, b} : Bk.Term}, hk)
-    case Bk.Term.All{+a, +b, +c}:
-      K.ff({Pm.Term.ren(r, Bk.Term.All{a, b, c}) == Bk.Term.All{a, b, c} : Bk.Term}, hk)
-    case Bk.Term.Lam{+a, +b}:
-      K.ff({Pm.Term.ren(r, Bk.Term.Lam{a, b}) == Bk.Term.Lam{a, b} : Bk.Term}, hk)
-    case Bk.Term.App{+a, +b, +c}:
-      K.ff({Pm.Term.ren(r, Bk.Term.App{a, b, c}) == Bk.Term.App{a, b, c} : Bk.Term}, hk)
-    case Bk.Term.Sig{+a, +b, +c}:
-      K.ff({Pm.Term.ren(r, Bk.Term.Sig{a, b, c}) == Bk.Term.Sig{a, b, c} : Bk.Term}, hk)
-    case Bk.Term.Prj{+a}:
-      K.ff({Pm.Term.ren(r, Bk.Term.Prj{a}) == Bk.Term.Prj{a} : Bk.Term}, hk)
-    case Bk.Term.Enu{+a}:
-      K.ff({Pm.Term.ren(r, Bk.Term.Enu{a}) == Bk.Term.Enu{a} : Bk.Term}, hk)
-    case Bk.Term.Mat{+a, +b, +c}:
-      K.ff({Pm.Term.ren(r, Bk.Term.Mat{a, b, c}) == Bk.Term.Mat{a, b, c} : Bk.Term}, hk)
+    case Bk.Term.Tup{Bk.Quan.Q0{}, _, _}:
+      K.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
+    case Bk.Term.Tup{Bk.Quan.Q2{}, _, _}:
+      K.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
+    case Bk.Term.Var{_}:
+      K.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
+    case Bk.Term.Ref{_}:
+      K.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
+    case Bk.Term.Ann{_, _}:
+      K.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
+    case Bk.Term.Let{_, _, _}:
+      K.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
+    case Bk.Term.Typ{_}:
+      K.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
+    case Bk.Term.Min{_, _}:
+      K.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
+    case Bk.Term.All{_, _, _}:
+      K.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
+    case Bk.Term.Lam{_, _}:
+      K.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
+    case Bk.Term.App{_, _, _}:
+      K.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
+    case Bk.Term.Sig{_, _, _}:
+      K.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
+    case Bk.Term.Prj{_}:
+      K.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
+    case Bk.Term.Enu{_}:
+      K.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
+    case Bk.Term.Mat{_, _, _}:
+      K.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
     case Bk.Term.Efq{}:
-      K.ff({Pm.Term.ren(r, Bk.Term.Efq{}) == Bk.Term.Efq{} : Bk.Term}, hk)
-    case Bk.Term.Eql{+a, +b, +c}:
-      K.ff({Pm.Term.ren(r, Bk.Term.Eql{a, b, c}) == Bk.Term.Eql{a, b, c} : Bk.Term}, hk)
+      K.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
+    case Bk.Term.Eql{_, _, _}:
+      K.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
     case Bk.Term.Rfl{}:
-      K.ff({Pm.Term.ren(r, Bk.Term.Rfl{}) == Bk.Term.Rfl{} : Bk.Term}, hk)
-    case Bk.Term.Rwt{+a, +b, +c}:
-      K.ff({Pm.Term.ren(r, Bk.Term.Rwt{a, b, c}) == Bk.Term.Rwt{a, b, c} : Bk.Term}, hk)
+      K.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
+    case Bk.Term.Rwt{_, _, _}:
+      K.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
 
 # FACT
 def args.ren(+r: Pm.Ren, +h: N.Ok(r), xs: List<&2, El.Arg>, +hk: {Args.kept(xs) == True{} : Bool}) -> {T.Args.ren(r, xs) == xs : List<&2, El.Arg>}:
@@ -93,8 +93,8 @@ def args.ren(+r: Pm.Ren, +h: N.Ok(r), xs: List<&2, El.Arg>, +hk: {Args.kept(xs) 
     case Nil{}:
       {==}
     case Con{El.Arg{+q, +x}, +rest}:
-      %Equal.sym(Bk.Term, Pm.Term.ren(r, x), x, kept.ren(r, h, x, K.and.l(kept(x), Args.kept(rest), hk))) : {Con{El.Arg{q, _}, T.Args.ren(r, rest)} == Con{El.Arg{q, x}, rest} : List<&2, El.Arg>}
-      %Equal.sym(List<&2, El.Arg>, T.Args.ren(r, rest), rest, args.ren(r, h, rest, K.and.r(kept(x), Args.kept(rest), hk))) : {Con{El.Arg{q, x}, _} == Con{El.Arg{q, x}, rest} : List<&2, El.Arg>}
+      %Equal.sym(Bk.Term, Pm.Term.ren(r, x), x, kept.ren(r, h, x, K.and.l(kept(x), Args.kept(rest), hk))) : {Con{El.Arg{q, _}, T.Args.ren(r, rest)} == xs : List<&2, El.Arg>}
+      %Equal.sym(List<&2, El.Arg>, T.Args.ren(r, rest), rest, args.ren(r, h, rest, K.and.r(kept(x), Args.kept(rest), hk))) : {Con{El.Arg{q, x}, _} == xs : List<&2, El.Arg>}
       {==}
 
 # The terms of numbers

@@ -91,20 +91,20 @@ def place.eq(p: Ob.Place, q: Ob.Place, e: T(Lk.Place.is_eq(p, q))) -> {p == q : 
   match p q:
     case Ob.Place.here{} Ob.Place.here{}:
       {==}
-    case Ob.Place.here{} Ob.Place.lo{+b}:
-      K.ff({Ob.Place.here{} == Ob.Place.lo{b} : Ob.Place}, e)
-    case Ob.Place.here{} Ob.Place.hi{+b}:
-      K.ff({Ob.Place.here{} == Ob.Place.hi{b} : Ob.Place}, e)
-    case Ob.Place.lo{+a} Ob.Place.here{}:
-      K.ff({Ob.Place.lo{a} == Ob.Place.here{} : Ob.Place}, e)
+    case Ob.Place.here{} Ob.Place.lo{_}:
+      K.ff({p == q : Ob.Place}, e)
+    case Ob.Place.here{} Ob.Place.hi{_}:
+      K.ff({p == q : Ob.Place}, e)
+    case Ob.Place.lo{_} Ob.Place.here{}:
+      K.ff({p == q : Ob.Place}, e)
     case Ob.Place.lo{+a} Ob.Place.lo{+b}:
       Equal.cong(Ob.Place, Ob.Place, x => Ob.Place.lo{x}, a, b, place.eq(a, b, e))
-    case Ob.Place.lo{+a} Ob.Place.hi{+b}:
-      K.ff({Ob.Place.lo{a} == Ob.Place.hi{b} : Ob.Place}, e)
-    case Ob.Place.hi{+a} Ob.Place.here{}:
-      K.ff({Ob.Place.hi{a} == Ob.Place.here{} : Ob.Place}, e)
-    case Ob.Place.hi{+a} Ob.Place.lo{+b}:
-      K.ff({Ob.Place.hi{a} == Ob.Place.lo{b} : Ob.Place}, e)
+    case Ob.Place.lo{_} Ob.Place.hi{_}:
+      K.ff({p == q : Ob.Place}, e)
+    case Ob.Place.hi{_} Ob.Place.here{}:
+      K.ff({p == q : Ob.Place}, e)
+    case Ob.Place.hi{_} Ob.Place.lo{_}:
+      K.ff({p == q : Ob.Place}, e)
     case Ob.Place.hi{+a} Ob.Place.hi{+b}:
       Equal.cong(Ob.Place, Ob.Place, x => Ob.Place.hi{x}, a, b, place.eq(a, b, e))
 
@@ -186,14 +186,14 @@ def before.lo(m: Maybe<&2, Ob.Place>, +p: Ob.Place, e: {Maybe.map(&2, Ob.Place, 
     case Some{+q}:
       (q, ({==}, K.some.inj(Ob.Place, Ob.Place.lo{q}, p, e)))
     case None{}:
-      K.none.some(Ob.Place, Before(None{}, p, x => Ob.Place.lo{x}), p, e)
+      K.none.some(Ob.Place, Before(m, p, x => Ob.Place.lo{x}), p, e)
 
 def before.hi(m: Maybe<&2, Ob.Place>, +p: Ob.Place, e: {Maybe.map(&2, Ob.Place, Ob.Place, x => Ob.Place.hi{x}, m) == Some{p} : Maybe<&2, Ob.Place>}) -> Before(m, p, x => Ob.Place.hi{x}):
   match m:
     case Some{+q}:
       (q, ({==}, K.some.inj(Ob.Place, Ob.Place.hi{q}, p, e)))
     case None{}:
-      K.none.some(Ob.Place, Before(None{}, p, x => Ob.Place.hi{x}), p, e)
+      K.none.some(Ob.Place, Before(m, p, x => Ob.Place.hi{x}), p, e)
 
 def way.lo(+i: U32, +j: Name(), +v: Maybe<&2, Ob.Place>, +lo: Table(), +hi: Table(), +m: Maybe<&2, Ob.Place>, +p: Ob.Place, +x: Spot, b: Before(m, p, y => Ob.Place.lo{y}), ih: @+q: Ob.Place -> {m == Some{q} : Maybe<&2, Ob.Place>} -> {At(q, lo) == Some{x} : Maybe<&2, Spot>}) ->
   {At(p, Nm.Trie.node{i, j, v, lo, hi}) == Some{x} : Maybe<&2, Spot>}:
@@ -228,6 +228,6 @@ def way.node(has: Bool, zero: Bool, +i: U32, +j: Name(), +v: Maybe<&2, Ob.Place>
 def way.at(t: Table(), +b: U32, +h: U32, +k: Name(), +p: Ob.Place, e: {Lk.Table.way(t, b, h, k) == Some{p} : Maybe<&2, Ob.Place>}) -> {At(p, t) == Some{Spot{h, k}} : Maybe<&2, Spot>}:
   match t:
     case Nm.Trie.empty{}:
-      K.none.some(Ob.Place, {At(p, Nm.Trie.empty{}) == Some{Spot{h, k}} : Maybe<&2, Spot>}, p, e)
+      K.none.some(Ob.Place, {At(p, t) == Some{Spot{h, k}} : Maybe<&2, Spot>}, p, e)
     case Nm.Trie.node{+i, +j, +v, +lo, +hi}:
       way.node(Nm.Node.has(i, j, h, k), Nm.Bit.is_zero(b), i, j, v, lo, hi, Lk.Table.way(lo, U32.shr(b), h, k), Lk.Table.way(hi, U32.shr(b), h, k), h, k, p, {==}, e, q => f => way.at(lo, U32.shr(b), h, k, q, f), q => f => way.at(hi, U32.shr(b), h, k, q, f))

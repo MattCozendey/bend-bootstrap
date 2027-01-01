@@ -89,10 +89,10 @@ def Uses.join(us: T.Tab<U32>, +live: Bool, vs: T.Tab<U32>) -> T.Tab<U32>:
   match us live vs:
     case T.Tip{} _ vs:
       vs
-    case T.Bin{x, l, r} True{} T.Tip{}:
-      T.Bin{x, l, r}
+    case T.Bin{_, _, _} True{} T.Tip{}:
+      us
     case T.Bin{x, l, r} False{} T.Tip{}:
-      T.Bin{Maybe.sum(False{}, x, None{}), Uses.join(l, False{}, T.Tip{}), Uses.join(r, False{}, T.Tip{})}
+      T.Bin{Maybe.sum(live, x, None{}), Uses.join(l, live, vs), Uses.join(r, live, vs)}
     case T.Bin{x, l, r} live T.Bin{y, m, s}:
       T.Bin{Maybe.sum(live, x, y), Uses.join(l, live, m), Uses.join(r, live, s)}
 
@@ -146,8 +146,8 @@ def Uses.go(t: Ker, +live: Bool, +us: T.Tab<U32>) -> T.Tab<U32>:
 # t, which knows its uses
 def Ker.used(t: Ker) -> Ker:
   match t:
-    case Ker.use{us, x}:
-      Ker.use{us, x}
+    case Ker.use{_, _}:
+      t
     case +t:
       Ker.use{Uses.go(t, True{}, T.Tip{}), t}
 
@@ -172,7 +172,7 @@ def Uses.copies(+us: T.Tab<U32>, l: U32) -> Bool:
 def Uses.mask(us: T.Tab<U32>, +bits: U32) -> T.Tab<U32>:
   match us:
     case T.Tip{}:
-      T.Tip{}
+      us
     case T.Bin{x, l, r}:
       T.Bin{Maybe.map(&2, U32, U32, u => U32.and(u, bits), x), Uses.mask(l, bits), Uses.mask(r, bits)}
 
@@ -182,7 +182,7 @@ def Use.twice(+u: U32) -> U32:
 def Uses.twice(us: T.Tab<U32>) -> T.Tab<U32>:
   match us:
     case T.Tip{}:
-      T.Tip{}
+      us
     case T.Bin{x, l, r}:
       T.Bin{Maybe.map(&2, U32, U32, u => Use.twice(u), x), Uses.twice(l), Uses.twice(r)}
 
@@ -388,7 +388,7 @@ def Index.book(at: Maybe<&2, U32>, d: U32) -> Bk.Term:
 def Labels.book(ks: List<&2, U32>, +ns: X.Names) -> List<&2, X.Bytes>:
   match ks:
     case Nil{}:
-      Nil{}
+      ks
     case Con{k, ks}:
       Con{X.Names.text(ns, k), Labels.book(ks, ns)}
 

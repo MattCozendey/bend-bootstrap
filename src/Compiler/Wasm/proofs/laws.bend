@@ -97,13 +97,13 @@ def ok(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hs.ok: Pr.Homes.
 def right.of(+n: Nat, +p: Mo.Bytes(), few: Bool, r: Maybe<List<&2, Bk.Def>>, e: {Bd.Bytes.are_few(p, 0) == few : Bool}, g: {Bk.Book.read(p) == r : Maybe<List<&2, Bk.Def>>}) -> Mo.Right(Bui.Bytes.build.of(Bd.Own{}, few, n, r), r):
   match few r:
     case False{} r0:
-      +f => +i => +rs => +eng => +tr => h => Bu.case.big(w => Mo.Right(w, r0), n, r0, +f => +i => +rs => +eng => +tr => h => Mo.status.right(False{}, Bui.Status.module(Ob.Obj.of(Rt.Runtime.funs()), Ss.Status.word(False{})), Bup.module.status(False{}), r0)(f)(i)(rs)(eng)(tr)(h), f, i, rs, eng, tr, h)
+      +f => +i => +rs => +eng => +tr => h => Bu.case.big(w => Mo.Right(w, r0), n, r0, +f => +i => +rs => +eng => +tr => h => Mo.status.right(few, Bui.Status.module(Ob.Obj.of(Rt.Runtime.funs()), Ss.Status.word(few)), Bup.module.status(few), r0)(f)(i)(rs)(eng)(tr)(h), f, i, rs, eng, tr, h)
     case True{} None{}:
-      +f => +i => +rs => +eng => +tr => h => Bu.case.none(w => Mo.Right(w, None{}), n, +f => +i => +rs => +eng => +tr => h => Mo.status.right(True{}, Bui.Status.module(Ob.Obj.of(Rt.Runtime.funs()), Ss.Status.word(True{})), Bup.module.status(True{}), None{})(f)(i)(rs)(eng)(tr)(h), f, i, rs, eng, tr, h)
+      +f => +i => +rs => +eng => +tr => h => Bu.case.none(w => Mo.Right(w, r), n, +f => +i => +rs => +eng => +tr => h => Mo.status.right(few, Bui.Status.module(Ob.Obj.of(Rt.Runtime.funs()), Ss.Status.word(few)), Bup.module.status(few), r)(f)(i)(rs)(eng)(tr)(h), f, i, rs, eng, tr, h)
     case True{} Some{+ds}:
       +s = small(p, ds, g, e)
-      +f => +i => +rs => +eng => +tr => h => Bu.case.book(w => Mo.Right(w, Some{ds}), n, ds, m => hs => h => w => made => Mo.right.prog(m, ds, hs, h, ok(m, ds, hs, h, s), w, made),
-        no => +f => +i => +rs => +eng => +tr => h => Mo.status.right(False{}, Bui.Status.module(Ob.Obj.of(Rt.Runtime.funs()), Ss.Status.word(False{})), Bup.module.status(False{}), Some{ds})(f)(i)(rs)(eng)(tr)(h), f, i, rs, eng, tr, h)
+      +f => +i => +rs => +eng => +tr => h => Bu.case.book(w => Mo.Right(w, r), n, ds, m => hs => h => w => made => Mo.right.prog(m, ds, hs, h, ok(m, ds, hs, h, s), w, made),
+        no => +f => +i => +rs => +eng => +tr => h => Mo.status.right(False{}, Bui.Status.module(Ob.Obj.of(Rt.Runtime.funs()), Ss.Status.word(False{})), Bup.module.status(False{}), r)(f)(i)(rs)(eng)(tr)(h), f, i, rs, eng, tr, h)
 
 # A book of 2^26 bytes, or without a module
 # -----------------------------------------
@@ -171,23 +171,23 @@ def fine.none(-w: Mo.Bytes()) -> Mo.Fine(w, None{}):
 def fine.of(+n: Nat, +p: Mo.Bytes(), few: Bool, r: Maybe<List<&2, Bk.Def>>, e: {Bd.Bytes.are_few(p, 0) == few : Bool}, g: {Bk.Book.read(p) == r : Maybe<List<&2, Bk.Def>>}) -> Mo.Fine(Bui.Bytes.build.of(Bd.Own{}, few, n, r), r):
   match few r:
     case False{} r0:
-      +i => +rs => +ns => +tr => +m => h => Bu.case.big(w => Mo.Fine(w, r0), n, r0, +i => +rs => +ns => +tr => +m => h => Mo.status.fine(Bui.Status.module(Ob.Obj.of(Rt.Runtime.funs()), Ss.Status.word(False{})), Bup.module.status(False{}), r0)(i)(rs)(ns)(tr)(m)(h), i, rs, ns, tr, m, h)
+      +i => +rs => +ns => +tr => +m => h => Bu.case.big(w => Mo.Fine(w, r0), n, r0, +i => +rs => +ns => +tr => +m => h => Mo.status.fine(Bui.Status.module(Ob.Obj.of(Rt.Runtime.funs()), Ss.Status.word(few)), Bup.module.status(few), r0)(i)(rs)(ns)(tr)(m)(h), i, rs, ns, tr, m, h)
     case True{} None{}:
-      +i => +rs => +ns => +tr => +m => h => Bu.case.none(w => Mo.Fine(w, None{}), n, +i => +rs => +ns => +tr => +m => h => fine.none(Bui.Status.module(Ob.Obj.of(Rt.Runtime.funs()), Ss.Status.word(True{})), i, rs, ns, tr, m, h), i, rs, ns, tr, m, h)
+      +i => +rs => +ns => +tr => +m => h => Bu.case.none(w => Mo.Fine(w, r), n, +i => +rs => +ns => +tr => +m => h => fine.none(Bui.Status.module(Ob.Obj.of(Rt.Runtime.funs()), Ss.Status.word(few)), i, rs, ns, tr, m, h), i, rs, ns, tr, m, h)
     case True{} Some{+ds}:
       +s = small(p, ds, g, e)
-      +i => +rs => +ns => +tr => +m => h => Bu.case.book(w => Mo.Fine(w, Some{ds}), n, ds, m => hs => h => w => made => Mo.fine.prog(m, ds, hs, h, ok(m, ds, hs, h, s), w, made),
-        no => +i => +rs => +ns => +tr => +m => h => Mo.status.fine(Bui.Status.module(Ob.Obj.of(Rt.Runtime.funs()), Ss.Status.word(False{})), Bup.module.status(False{}), Some{ds})(i)(rs)(ns)(tr)(m)(h), i, rs, ns, tr, m, h)
+      +i => +rs => +ns => +tr => +m => h => Bu.case.book(w => Mo.Fine(w, r), n, ds, m => hs => h => w => made => Mo.fine.prog(m, ds, hs, h, ok(m, ds, hs, h, s), w, made),
+        no => +i => +rs => +ns => +tr => +m => h => Mo.status.fine(Bui.Status.module(Ob.Obj.of(Rt.Runtime.funs()), Ss.Status.word(False{})), Bup.module.status(False{}), r)(i)(rs)(ns)(tr)(m)(h), i, rs, ns, tr, m, h)
 
 def holds.of(+n: Nat, +p: Mo.Bytes(), few: Bool, r: Maybe<List<&2, Bk.Def>>, e: {Bd.Bytes.are_few(p, 0) == few : Bool}, g: {Bk.Book.read(p) == r : Maybe<List<&2, Bk.Def>>}) -> Mo.Holds(Bui.Bytes.build.of(Bd.Own{}, few, n, r), r):
   match few r:
     case False{} r0:
-      +i => +rs => +ns => +tr => +m => h => big => holds.many(Bui.Bytes.build.of(Bd.Own{}, False{}, n, r0), p, r0, e, g, i, rs, ns, tr, m, h, big)
+      +i => +rs => +ns => +tr => +m => h => big => holds.many(Bui.Bytes.build.of(Bd.Own{}, few, n, r0), p, r0, e, g, i, rs, ns, tr, m, h, big)
     case True{} None{}:
-      +i => +rs => +ns => +tr => +m => h => big => holds.none(Bui.Bytes.build.of(Bd.Own{}, True{}, n, None{}), i, rs, ns, tr, m, h, big)
+      +i => +rs => +ns => +tr => +m => h => big => holds.none(Bui.Bytes.build.of(Bd.Own{}, few, n, r), i, rs, ns, tr, m, h, big)
     case True{} Some{+ds}:
       +s = small(p, ds, g, e)
-      +i => +rs => +ns => +tr => +m => h => big => Bu.case.book(w => Mo.Holds(w, Some{ds}), n, ds, m => hs => h => w => made => Mo.holds.prog(m, ds, hs, h, ok(m, ds, hs, h, s), w, made),
+      +i => +rs => +ns => +tr => +m => h => big => Bu.case.book(w => Mo.Holds(w, r), n, ds, m => hs => h => w => made => Mo.holds.prog(m, ds, hs, h, ok(m, ds, hs, h, s), w, made),
         no => +i => +rs => +ns => +tr => +m => h => big => holds.quick(Bui.Status.module(Ob.Obj.of(Rt.Runtime.funs()), Ss.Status.word(False{})), ds, no, i, rs, ns, tr, m, h, big), i, rs, ns, tr, m, h, big)
 
 # the program is a variable here: Bend would run the optimizer to compare two forms of it
@@ -197,9 +197,9 @@ def inside.prog(+p: Fs.Prog, +ok: {Fs.Prog.is_ok(p) == True{} : Bool}, +w: Mo.By
 def inside.of(+n: Nat, +p: Mo.Bytes(), few: Bool, r: Maybe<List<&2, Bk.Def>>, e: {Bd.Bytes.are_few(p, 0) == few : Bool}, g: {Bk.Book.read(p) == r : Maybe<List<&2, Bk.Def>>}) -> Mo.Inside(Bui.Bytes.build.of(Bd.Own{}, few, n, r)):
   match few r:
     case False{} r0:
-      +f => +i => +rs => +eng => Bu.case.big(w => Mo.Inside(w), n, r0, +f => +i => +rs => +eng => Mo.status.inside(False{}, Bui.Status.module(Ob.Obj.of(Rt.Runtime.funs()), Ss.Status.word(False{})), Bup.module.status(False{}))(f)(i)(rs)(eng), f, i, rs, eng)
+      +f => +i => +rs => +eng => Bu.case.big(w => Mo.Inside(w), n, r0, +f => +i => +rs => +eng => Mo.status.inside(few, Bui.Status.module(Ob.Obj.of(Rt.Runtime.funs()), Ss.Status.word(few)), Bup.module.status(few))(f)(i)(rs)(eng), f, i, rs, eng)
     case True{} None{}:
-      +f => +i => +rs => +eng => Bu.case.none(w => Mo.Inside(w), n, +f => +i => +rs => +eng => Mo.status.inside(True{}, Bui.Status.module(Ob.Obj.of(Rt.Runtime.funs()), Ss.Status.word(True{})), Bup.module.status(True{}))(f)(i)(rs)(eng), f, i, rs, eng)
+      +f => +i => +rs => +eng => Bu.case.none(w => Mo.Inside(w), n, +f => +i => +rs => +eng => Mo.status.inside(few, Bui.Status.module(Ob.Obj.of(Rt.Runtime.funs()), Ss.Status.word(few)), Bup.module.status(few))(f)(i)(rs)(eng), f, i, rs, eng)
     case True{} Some{+ds}:
       +s = small(p, ds, g, e)
       +f => +i => +rs => +eng => Bu.case.book(w => Mo.Inside(w), n, ds, m => hs => h => w => made => inside.prog(Pr.Book.prog(m, ds, hs), ok(m, ds, hs, h, s), w, made),

@@ -404,7 +404,7 @@ law values.ok:
 def Frames.homes(fs: List<&2, Fl.Frame>) -> List<&2, Nt.Home>:
   match fs:
     case Nil{}:
-      Nil{}
+      fs
     case Con{Fl.Frame{f, vs}, rest}:
       Con{Bp.Fn.home(f), Bp.Val.homes(vs, Frames.homes(rest))}
 

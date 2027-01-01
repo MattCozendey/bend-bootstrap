@@ -105,13 +105,13 @@ def more.none(+o: Ob.Out) -> More(o, o, 0n, 0n):
 
 def byte.more(+b: U32, o: Ob.Out) -> More(o, Ob.Out.byte(b, o), 1n, 0n):
   match o:
-    case Ob.Out{0n, +w, +ps, +size, +t}:
+    case Ob.Out{0n, _, _, _, +t}:
       ({==}, Kt.le.refl(Tabs.labs(t)))
-    case Ob.Out{1n, +w, +ps, +size, +t}:
+    case Ob.Out{1n, _, _, _, +t}:
       ({==}, Kt.le.refl(Tabs.labs(t)))
-    case Ob.Out{2n, +w, +ps, +size, +t}:
+    case Ob.Out{2n, _, _, _, +t}:
       ({==}, Kt.le.refl(Tabs.labs(t)))
-    case Ob.Out{1n+(1n+(1n+_)), +w, +ps, +size, +t}:
+    case Ob.Out{1n+(1n+(1n+_)), _, _, _, +t}:
       ({==}, Kt.le.refl(Tabs.labs(t)))
 
 # Numbers
@@ -226,7 +226,7 @@ def label.if(a: Ob.Added, -f: Ob.Place -> Ob.Part, +c: Nat, hf: @-p: Ob.Place ->
   h: {Nat.is_le(Trie.count(Ob.Place, Added.table(a)), 1n+Trie.count(Ob.Place, ls)) == True{} : Bool}) ->
   More(Ob.Out{n, w, ps, size, Ob.Tables{ls, cs, vs, ts}}, Ob.Out.part(Ob.Added.named(a, l => Ob.Tables{l, cs, vs, ts}, f), n, w, ps, size), c, 1n):
   match a:
-    case Ob.Added{+t, +p}:
+    case Ob.Added{_, +p}:
       (Equal.cong(Nat, Nat, x => Nat.add(x, size), Ob.Part.size(f(p)), c, hf(p)), h)
 
 # f: what is written for the place of the label k; it has c bytes

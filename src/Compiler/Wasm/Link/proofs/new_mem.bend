@@ -40,8 +40,8 @@ def set.swap(ws: Sa.Wds(), i: Nat, j: Nat, +v: Nt.Wd, +w: Nt.Wd, h: {Nat.is_eq(i
     case Nil{} 1n+_ 0n:
       {==}
     case Nil{} 1n++p 1n++q:
-      Equal.cong(Sa.Wds(), Sa.Wds(), l => Con{Nt.Wd.raw{Nil{}}, l}, Nt.Wds.set(Nt.Wds.set(Nil{}, p, v), q, w), Nt.Wds.set(Nt.Wds.set(Nil{}, q, w), p, v), set.swap(Nil{}, p, q, v, w, h))
-    case Con{+x, +rest} 0n 0n:
+      Equal.cong(Sa.Wds(), Sa.Wds(), l => Con{Nt.Wd.raw{ws}, l}, Nt.Wds.set(Nt.Wds.set(ws, p, v), q, w), Nt.Wds.set(Nt.Wds.set(ws, q, w), p, v), set.swap(ws, p, q, v, w, h))
+    case Con{_, +rest} 0n 0n:
       K.ft({Con{w, rest} == Con{v, rest} : Sa.Wds()}, h)
     case Con{_, _} 0n 1n+_:
       {==}
@@ -106,18 +106,18 @@ def put.mems(es: List<&2, Nt.Exp>, us: Sa.Wds(), xs: Pc.Els(), +a: Nat, +i: Nat,
   match es us xs:
     case Nil{} Nil{} Nil{}:
       (q, r)
-    case Con{+e, +er} Con{+w, +ur} Con{Fg.El.w{+hi, +lo}, +xr}:
+    case Con{_, +er} Con{+w, +ur} Con{Fg.El.w{+hi, +lo}, +xr}:
       (ri, h2) = h
       put.one(w, hi, lo, a, i, pages, Put(ur, a, 1n+i, m), Store(xr, a, 1n+i, mem), n, few, bound.has(Sa.Len(ur), i, a, pages, b), ri, put.mems(er, ur, xr, a, 1n+i, pages, m, mem, n, few, h2, bound.next(Sa.Len(ur), i, a, A.Pages.words(pages), b), q, r))
-    case Nil{} Nil{} Con{+x, +xr}:
-      K.ff(K.P2(Sa.InMem(Put(Nil{}, a, i, m), 0n, pages), Sa.Mems(Put(Nil{}, a, i, m), 0n, Store(Con{x, xr}, a, i, mem), n)), h)
-    case Nil{} Con{+w, +ur} +xs0:
-      K.ff(K.P2(Sa.InMem(Put(Con{w, ur}, a, i, m), 0n, pages), Sa.Mems(Put(Con{w, ur}, a, i, m), 0n, Store(xs0, a, i, mem), n)), h)
-    case Con{+e, +er} Nil{} +xs0:
-      K.ff(K.P2(Sa.InMem(Put(Nil{}, a, i, m), 0n, pages), Sa.Mems(Put(Nil{}, a, i, m), 0n, Store(xs0, a, i, mem), n)), h)
-    case Con{+e, +er} Con{+w, +ur} Nil{}:
-      K.ff(K.P2(Sa.InMem(Put(Con{w, ur}, a, i, m), 0n, pages), Sa.Mems(Put(Con{w, ur}, a, i, m), 0n, Store(Nil{}, a, i, mem), n)), h)
-    case Con{+e, +er} Con{+w, +ur} Con{Fg.El.u{+x}, +xr}:
-      K.ff(K.P2(Sa.InMem(Put(Con{w, ur}, a, i, m), 0n, pages), Sa.Mems(Put(Con{w, ur}, a, i, m), 0n, Store(Con{Fg.El.u{x}, xr}, a, i, mem), n)), h)
-    case Con{+e, +er} Con{+w, +ur} Con{Fg.El.t{+x}, +xr}:
-      K.ff(K.P2(Sa.InMem(Put(Con{w, ur}, a, i, m), 0n, pages), Sa.Mems(Put(Con{w, ur}, a, i, m), 0n, Store(Con{Fg.El.t{x}, xr}, a, i, mem), n)), h)
+    case Nil{} Nil{} Con{_, _}:
+      K.ff(K.P2(Sa.InMem(Put(es, a, i, m), 0n, pages), Sa.Mems(Put(es, a, i, m), 0n, Store(xs, a, i, mem), n)), h)
+    case Nil{} Con{_, _} +xs0:
+      K.ff(K.P2(Sa.InMem(Put(us, a, i, m), 0n, pages), Sa.Mems(Put(us, a, i, m), 0n, Store(xs0, a, i, mem), n)), h)
+    case Con{_, _} Nil{} +xs0:
+      K.ff(K.P2(Sa.InMem(Put(us, a, i, m), 0n, pages), Sa.Mems(Put(us, a, i, m), 0n, Store(xs0, a, i, mem), n)), h)
+    case Con{_, _} Con{_, _} Nil{}:
+      K.ff(K.P2(Sa.InMem(Put(us, a, i, m), 0n, pages), Sa.Mems(Put(us, a, i, m), 0n, Store(xs, a, i, mem), n)), h)
+    case Con{_, _} Con{_, _} Con{Fg.El.u{_}, _}:
+      K.ff(K.P2(Sa.InMem(Put(us, a, i, m), 0n, pages), Sa.Mems(Put(us, a, i, m), 0n, Store(xs, a, i, mem), n)), h)
+    case Con{_, _} Con{_, _} Con{Fg.El.t{_}, _}:
+      K.ff(K.P2(Sa.InMem(Put(us, a, i, m), 0n, pages), Sa.Mems(Put(us, a, i, m), 0n, Store(xs, a, i, mem), n)), h)

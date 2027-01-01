@@ -33,7 +33,7 @@ def Book() -> Data:
 def Book.takes(es: Book()) -> List<&2, Inc.DefDelta>:
   match es:
     case Nil{}:
-      Nil{}
+      es
     case Con{d, rest}:
       Con{Inc.DefDelta.upsert{d}, Book.takes(rest)}
 
@@ -107,17 +107,17 @@ def Live.replies(qs: List<&2, Bytes()>, l: Sv.Live) -> List<&2, Bytes()>:
     case Con{q, rest} Sv.Do{r, k}:
       Con{r, Live.replies(rest, k(q))}
     case Con{_, rest} Sv.End{}:
-      Con{Nil{}, Live.replies(rest, Sv.End{})}
+      Con{Nil{}, Live.replies(rest, l)}
     case Nil{} Sv.Do{r, _}:
       [r]
     case Nil{} Sv.End{}:
-      [Nil{}]
+      [qs]
 
 # those of a new server. t: how many requests it takes at all
 def Server.replies(t: Nat, o: Bd.Own, n: Nat, qs: List<&2, Bytes()>) -> List<&2, Bytes()>:
   match qs:
     case Nil{}:
-      Nil{}
+      qs
     case Con{q, rest}:
       Live.replies(rest, Sv.Live.run(t, Sv.Server.open(o, n), q))
 
@@ -159,7 +159,7 @@ def Reply.pieces(r: Bytes()) -> List<&2, Lk.Piece>:
     case Con{+l, p}:
       Reply.pieces.if(U32.is_eq(Sd.Byte.to_u32(l), 84) || U32.is_eq(Sd.Byte.to_u32(l), 77), p)
     case Nil{}:
-      Nil{}
+      r
 
 # what the client has after the replies rs, the newest piece first; ps: before them
 def Client.pieces(rs: List<&2, Bytes()>, ps: List<&2, Lk.Piece>) -> List<&2, Lk.Piece>:

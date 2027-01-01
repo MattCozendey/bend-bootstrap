@@ -51,7 +51,7 @@ def Its(m: Maybe<&2, Nb.Part>) -> Obj():
     case Some{Nb.Part{_, o}}:
       Some{o}
     case None{}:
-      None{}
+      m
 
 # the object of the home h
 def Get(g: Reg(), +h: Nt.Home) -> Obj():

@@ -249,23 +249,23 @@ def after(f: F32.Flo, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: 
     T.Kept{T.Go.run(left, run), T.Go.left(left), U32.add(pc, 4), fp, alt, sp, two, acc, m2}):
   match f:
     case F32.Flo.add{}:
-      after.one(F32.Flo.add{}, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, m2, run, left, pa, pb, ok, u, w, fs, fe, fm, h, hw)
+      after.one(f, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, m2, run, left, pa, pb, ok, u, w, fs, fe, fm, h, hw)
     case F32.Flo.sub{}:
-      after.one(F32.Flo.sub{}, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, m2, run, left, pa, pb, ok, u, w, fs, fe, fm, h, hw)
+      after.one(f, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, m2, run, left, pa, pb, ok, u, w, fs, fe, fm, h, hw)
     case F32.Flo.mul{}:
-      after.one(F32.Flo.mul{}, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, m2, run, left, pa, pb, ok, u, w, fs, fe, fm, h, hw)
+      after.one(f, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, m2, run, left, pa, pb, ok, u, w, fs, fe, fm, h, hw)
     case F32.Flo.div{}:
-      after.one(F32.Flo.div{}, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, m2, run, left, pa, pb, ok, u, w, fs, fe, fm, h, hw)
+      after.one(f, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, m2, run, left, pa, pb, ok, u, w, fs, fe, fm, h, hw)
     case F32.Flo.sqrt{}:
-      after.one(F32.Flo.sqrt{}, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, m2, run, left, pa, pb, ok, u, w, fs, fe, fm, h, hw)
+      after.one(f, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, m2, run, left, pa, pb, ok, u, w, fs, fe, fm, h, hw)
     case F32.Flo.floor{}:
-      after.one(F32.Flo.floor{}, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, m2, run, left, pa, pb, ok, u, w, fs, fe, fm, h, hw)
+      after.one(f, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, m2, run, left, pa, pb, ok, u, w, fs, fe, fm, h, hw)
     case F32.Flo.ceil{}:
-      after.one(F32.Flo.ceil{}, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, m2, run, left, pa, pb, ok, u, w, fs, fe, fm, h, hw)
+      after.one(f, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, m2, run, left, pa, pb, ok, u, w, fs, fe, fm, h, hw)
     case F32.Flo.trunc{}:
-      after.one(F32.Flo.trunc{}, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, m2, run, left, pa, pb, ok, u, w, fs, fe, fm, h, hw)
+      after.one(f, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, m2, run, left, pa, pb, ok, u, w, fs, fe, fm, h, hw)
     case F32.Flo.convert{}:
-      after.one(F32.Flo.convert{}, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, m2, run, left, pa, pb, ok, u, w, fs, fe, fm, h, hw)
+      after.one(f, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, m2, run, left, pa, pb, ok, u, w, fs, fe, fm, h, hw)
 
 # from the run of Body(f) to the law of f
 def turn(+f: F32.Flo,

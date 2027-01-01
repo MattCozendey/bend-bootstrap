@@ -356,7 +356,7 @@ def Way.abs(w: Fl.Way) -> Dr.Abs:
 def Made.kept(m: Dr.Made, t: Dr.Tab, e0: List<&2, Dr.Sym>) -> Dr.Made:
   match m:
     case Dr.Made.ok{+h, +as}:
-      Kept.if(Dr.Atoms.within(Dr.Tpl.env(h, as), Dr.Env.atoms(t, e0)), Dr.Made.ok{h, as})
+      Kept.if(Dr.Atoms.within(Dr.Tpl.env(h, as), Dr.Env.atoms(t, e0)), m)
     case m0:
       m0
 

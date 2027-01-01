@@ -34,12 +34,12 @@ def run.next(n: Nat, +kd: List<&2, Cd.Def>, s: Cd.Step, +t: Cd.State, e: {Cd.Sta
       {==}
     case 1n+p Cd.Step.next{+u}:
       run.next(p, kd, Cd.State.step(kd, u), t, e)
-    case 1n+p Cd.Step.done{v}:
-      not.next({Cd.State.run(2n+p, kd, Cd.Step.done{v}) == Cd.State.step(kd, t) : Cd.Step}, Cd.Step.done{v}, t, e, {==})
+    case 1n+p Cd.Step.done{_}:
+      not.next({Cd.State.run(2n+p, kd, s) == Cd.State.step(kd, t) : Cd.Step}, s, t, e, {==})
     case 1n+p Cd.Step.stuck{}:
-      not.next({Cd.State.run(2n+p, kd, Cd.Step.stuck{}) == Cd.State.step(kd, t) : Cd.Step}, Cd.Step.stuck{}, t, e, {==})
+      not.next({Cd.State.run(2n+p, kd, s) == Cd.State.step(kd, t) : Cd.Step}, s, t, e, {==})
     case 1n+p Cd.Step.wrong{}:
-      not.next({Cd.State.run(2n+p, kd, Cd.Step.wrong{}) == Cd.State.step(kd, t) : Cd.Step}, Cd.Step.wrong{}, t, e, {==})
+      not.next({Cd.State.run(2n+p, kd, s) == Cd.State.step(kd, t) : Cd.Step}, s, t, e, {==})
 
 # the run from the state s gets to the state t
 def Gets(-kd: List<&2, Cd.Def>, -s: Cd.State, -t: Cd.State) -> Data:
@@ -101,7 +101,7 @@ def lit.leaf(+kd: List<&2, Cd.Def>, +v: Cd.Val, +E: Cd.Val, +fs: List<&2, Cd.Fra
 def lit.run(v: Cd.Val, +kd: List<&2, Cd.Def>, +E: Cd.Val, +fs: List<&2, Cd.Frame>) -> Ends(kd, Cd.State{Cd.Code.lit{v}, E, fs}, v, fs):
   match v:
     case Cd.Val.tup{+q, +a, +b}:
-      +v0 = {Cd.Val.tup{q, a, b} : Cd.Val}
+      +v0 = {v : Cd.Val}
       +f1 = {Cd.Code.push{Cd.Code.pair_b(q), [Cd.Atom.loc{0n}], Cd.Code.lit{b}} : Cd.Code}
       +F1 = {Con{Cd.Frame{f1, Cd.Val.nil{}}, fs} : List<&2, Cd.Frame>}
       +ea = {Cd.Val.con{a, Cd.Val.nil{}} : Cd.Val}
@@ -115,21 +115,21 @@ def lit.run(v: Cd.Val, +kd: List<&2, Cd.Def>, +E: Cd.Val, +fs: List<&2, Cd.Frame
           ends.step(kd, sf, sb, v0, fs, {==},
             ends.then(kd, sb, b, F2, sp, v0, fs, lit.run(b, kd, ea, F2), {==}, pair.end(kd, q, a, b, fs)))))
     case Cd.Val.lab{+k}:
-      lit.leaf(kd, Cd.Val.lab{k}, E, fs, {==})
+      lit.leaf(kd, v, E, fs, {==})
     case Cd.Val.rfl{}:
-      lit.leaf(kd, Cd.Val.rfl{}, E, fs, {==})
+      lit.leaf(kd, v, E, fs, {==})
     case Cd.Val.opq{}:
-      lit.leaf(kd, Cd.Val.opq{}, E, fs, {==})
+      lit.leaf(kd, v, E, fs, {==})
     case Cd.Val.fun{+d, +f, +vs}:
-      lit.leaf(kd, Cd.Val.fun{d, f, vs}, E, fs, {==})
+      lit.leaf(kd, v, E, fs, {==})
     case Cd.Val.exp{+f, +vs}:
-      lit.leaf(kd, Cd.Val.exp{f, vs}, E, fs, {==})
+      lit.leaf(kd, v, E, fs, {==})
     case Cd.Val.pap{+k, +d, +vs}:
-      lit.leaf(kd, Cd.Val.pap{k, d, vs}, E, fs, {==})
+      lit.leaf(kd, v, E, fs, {==})
     case Cd.Val.nil{}:
-      lit.leaf(kd, Cd.Val.nil{}, E, fs, {==})
+      lit.leaf(kd, v, E, fs, {==})
     case Cd.Val.con{+a, +b}:
-      lit.leaf(kd, Cd.Val.con{a, b}, E, fs, {==})
+      lit.leaf(kd, v, E, fs, {==})
 
 # Data
 # ----
@@ -171,11 +171,11 @@ def eval.run(v: Cd.Val, +kd: List<&2, Cd.Def>, +a: Cd.Atom, +E: Cd.Val, +fs: Lis
   Ends(kd, Cd.State{Cd.Code.eval{a}, E, fs}, v, fs):
   match v:
     case Cd.Val.lab{+k}:
-      eval.leaf(kd, a, E, fs, Cd.Val.lab{k}, e, {==})
+      eval.leaf(kd, a, E, fs, v, e, {==})
     case Cd.Val.rfl{}:
-      eval.leaf(kd, a, E, fs, Cd.Val.rfl{}, e, {==})
+      eval.leaf(kd, a, E, fs, v, e, {==})
     case Cd.Val.tup{Bk.Quan.Q0{}, +x, +y}:
-      +v0 = {Cd.Val.tup{Bk.Quan.Q0{}, x, y} : Cd.Val}
+      +v0 = {v : Cd.Val}
       +ey = {Cd.Val.con{y, Cd.Val.nil{}} : Cd.Val}
       ends.step(kd, Cd.State{Cd.Code.eval{a}, E, fs}, second(Bk.Quan.Q0{}, x, ey, fs), v0, fs, eval.at(kd, a, E, fs, v0, e),
         second.end(kd, Bk.Quan.Q0{}, x, y, ey, fs, eval.run(y, kd, Cd.Atom.loc{0n}, ey, Con{Cd.Frame{Cd.Code.pair_b(Bk.Quan.Q0{}), Cd.Val.con{x, Cd.Val.nil{}}}, fs}, h, {==})))
@@ -192,17 +192,17 @@ def eval.run(v: Cd.Val, +kd: List<&2, Cd.Def>, +a: Cd.Atom, +E: Cd.Val, +fs: Lis
         first.end(kd, q, x, y, fs, eval.run(x, kd, Cd.Atom.loc{0n}, Cd.Val.con{x, Cd.Val.nil{}}, Con{Cd.Frame{Cd.Code.pair_a(q), Cd.Val.con{y, Cd.Val.nil{}}}, fs}, K.and.l(Cd.Val.is_data(x), Cd.Val.is_data(y), h), {==}),
           eval.run(y, kd, Cd.Atom.loc{0n}, Cd.Val.con{y, Cd.Val.con{x, Cd.Val.nil{}}}, Con{Cd.Frame{Cd.Code.pair_b(q), Cd.Val.con{x, Cd.Val.nil{}}}, fs}, K.and.r(Cd.Val.is_data(x), Cd.Val.is_data(y), h), {==})))
     case Cd.Val.opq{}:
-      K.ff(Ends(kd, Cd.State{Cd.Code.eval{a}, E, fs}, Cd.Val.opq{}, fs), h)
-    case Cd.Val.fun{+d, +f, +vs}:
-      K.ff(Ends(kd, Cd.State{Cd.Code.eval{a}, E, fs}, Cd.Val.fun{d, f, vs}, fs), h)
-    case Cd.Val.exp{+f, +vs}:
-      K.ff(Ends(kd, Cd.State{Cd.Code.eval{a}, E, fs}, Cd.Val.exp{f, vs}, fs), h)
-    case Cd.Val.pap{+k, +d, +vs}:
-      K.ff(Ends(kd, Cd.State{Cd.Code.eval{a}, E, fs}, Cd.Val.pap{k, d, vs}, fs), h)
+      K.ff(Ends(kd, Cd.State{Cd.Code.eval{a}, E, fs}, v, fs), h)
+    case Cd.Val.fun{_, _, _}:
+      K.ff(Ends(kd, Cd.State{Cd.Code.eval{a}, E, fs}, v, fs), h)
+    case Cd.Val.exp{_, _}:
+      K.ff(Ends(kd, Cd.State{Cd.Code.eval{a}, E, fs}, v, fs), h)
+    case Cd.Val.pap{_, _, _}:
+      K.ff(Ends(kd, Cd.State{Cd.Code.eval{a}, E, fs}, v, fs), h)
     case Cd.Val.nil{}:
-      K.ff(Ends(kd, Cd.State{Cd.Code.eval{a}, E, fs}, Cd.Val.nil{}, fs), h)
-    case Cd.Val.con{+x, +y}:
-      K.ff(Ends(kd, Cd.State{Cd.Code.eval{a}, E, fs}, Cd.Val.con{x, y}, fs), h)
+      K.ff(Ends(kd, Cd.State{Cd.Code.eval{a}, E, fs}, v, fs), h)
+    case Cd.Val.con{_, _}:
+      K.ff(Ends(kd, Cd.State{Cd.Code.eval{a}, E, fs}, v, fs), h)
 
 # The run at hand
 # ---------------

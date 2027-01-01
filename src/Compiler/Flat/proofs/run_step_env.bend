@@ -29,43 +29,43 @@ def con.use(xs: Cd.Val, -l: Ps.Lv, -rest: List<&2, Ps.Lv>, -E: D.Env, -env: Fl.V
   match xs h:
     case Cd.Val.con{+x, +ys} Tuple{a, b}:
       f(x)(ys)(a)(b)
-    case Cd.Val.lab{+k} +h0:
-      Empty.absurd(G(Cd.Val.lab{k}), h0)
+    case Cd.Val.lab{_} +h0:
+      Empty.absurd(G(xs), h0)
     case Cd.Val.rfl{} +h0:
-      Empty.absurd(G(Cd.Val.rfl{}), h0)
+      Empty.absurd(G(xs), h0)
     case Cd.Val.opq{} +h0:
-      Empty.absurd(G(Cd.Val.opq{}), h0)
-    case Cd.Val.tup{+q, +a, +b} +h0:
-      Empty.absurd(G(Cd.Val.tup{q, a, b}), h0)
-    case Cd.Val.fun{+d, +f, +vs} +h0:
-      Empty.absurd(G(Cd.Val.fun{d, f, vs}), h0)
-    case Cd.Val.exp{+f, +vs} +h0:
-      Empty.absurd(G(Cd.Val.exp{f, vs}), h0)
-    case Cd.Val.pap{+k, +d, +vs} +h0:
-      Empty.absurd(G(Cd.Val.pap{k, d, vs}), h0)
+      Empty.absurd(G(xs), h0)
+    case Cd.Val.tup{_, _, _} +h0:
+      Empty.absurd(G(xs), h0)
+    case Cd.Val.fun{_, _, _} +h0:
+      Empty.absurd(G(xs), h0)
+    case Cd.Val.exp{_, _} +h0:
+      Empty.absurd(G(xs), h0)
+    case Cd.Val.pap{_, _, _} +h0:
+      Empty.absurd(G(xs), h0)
     case Cd.Val.nil{} +h0:
-      Empty.absurd(G(Cd.Val.nil{}), h0)
+      Empty.absurd(G(xs), h0)
 
 def nil.use(xs: Cd.Val, -E: D.Env, -env: Fl.Val, -G: Cd.Val -> Type, h: Re.Lvs.are(Nil{}, E, env, xs), f: G(Cd.Val.nil{})) -> G(xs):
   match xs:
     case Cd.Val.nil{}:
       f
-    case Cd.Val.lab{+k}:
-      Empty.absurd(G(Cd.Val.lab{k}), h)
+    case Cd.Val.lab{_}:
+      Empty.absurd(G(xs), h)
     case Cd.Val.rfl{}:
-      Empty.absurd(G(Cd.Val.rfl{}), h)
+      Empty.absurd(G(xs), h)
     case Cd.Val.opq{}:
-      Empty.absurd(G(Cd.Val.opq{}), h)
-    case Cd.Val.tup{+q, +a, +b}:
-      Empty.absurd(G(Cd.Val.tup{q, a, b}), h)
-    case Cd.Val.fun{+d, +f, +vs}:
-      Empty.absurd(G(Cd.Val.fun{d, f, vs}), h)
-    case Cd.Val.exp{+f, +vs}:
-      Empty.absurd(G(Cd.Val.exp{f, vs}), h)
-    case Cd.Val.pap{+k, +d, +vs}:
-      Empty.absurd(G(Cd.Val.pap{k, d, vs}), h)
-    case Cd.Val.con{+x, +ys}:
-      Empty.absurd(G(Cd.Val.con{x, ys}), h)
+      Empty.absurd(G(xs), h)
+    case Cd.Val.tup{_, _, _}:
+      Empty.absurd(G(xs), h)
+    case Cd.Val.fun{_, _, _}:
+      Empty.absurd(G(xs), h)
+    case Cd.Val.exp{_, _}:
+      Empty.absurd(G(xs), h)
+    case Cd.Val.pap{_, _, _}:
+      Empty.absurd(G(xs), h)
+    case Cd.Val.con{_, _}:
+      Empty.absurd(G(xs), h)
 
 # Atoms
 # -----
@@ -80,7 +80,7 @@ def none.sh(-G: Type, -s: K.Sh, h: {None{} == Some{s} : Maybe<&2, K.Sh>}) -> G:
 def level.known(ls: List<&2, Ps.Lv>, i: Nat, +xs: Cd.Val, -E: D.Env, -env: Fl.Val, +s: K.Sh, h: Re.Lvs.are(ls, E, env, xs), +e: {K.Shs.at(Re.Lvs.shs(ls), i) == Some{s} : Maybe<&2, K.Sh>}) -> Known(Ps.Lvs.at(ls, i), s, Cd.Val.at(xs, i), E, env):
   match ls i:
     case Nil{} +i0:
-      none.sh(Known(Ps.Lvs.at(Nil{}, i0), s, Cd.Val.at(xs, i0), E, env), s, e)
+      none.sh(Known(Ps.Lvs.at(ls, i0), s, Cd.Val.at(xs, i0), E, env), s, e)
     case Con{+l, +rest} 0n:
       con.use(xs, l, rest, E, env, z => Known(l, s, Cd.Val.at(z, 0n), E, env), h, x => ys => a => b => (x, ({==}, (Ki.some.inj(K.Sh, Re.Lv.sh(l), s, e), a))))
     case Con{+l, +rest} 1n+(+p):
@@ -91,11 +91,11 @@ def glo.known(d: Maybe<&2, Cd.Def>, -k: List<&2, Word(8n)>, -s: K.Sh, -E: D.Env,
   Known(Ps.Lv.term{Fl.Atom.imm{Fl.Val.fun{Nt.Fn.value(k, 0n), Fl.Val.nil{}}}}, s, Cd.Val.glo(d), E, env):
   match d:
     case Some{Cd.Def.fun{+j, +dead, +c}}:
-      (Cd.Val.pap{j, dead, Cd.Val.nil{}}, ({==}, (Ki.some.inj(K.Sh, K.Sh.term{}, s, e), (((%Equal.sym(Maybe<&2, Cd.Def>, Cd.Def.find(D.Env.defs(E), k), Some{Cd.Def.fun{j, dead, c}}, q) : R.Is(Cd.Val.glo(_), Cd.Val.pap{j, dead, Cd.Val.nil{}}); {==}), {==}), {==}))))
+      (Cd.Val.pap{j, dead, Cd.Val.nil{}}, ({==}, (Ki.some.inj(K.Sh, K.Sh.term{}, s, e), (((%Equal.sym(Maybe<&2, Cd.Def>, Cd.Def.find(D.Env.defs(E), k), d, q) : R.Is(Cd.Val.glo(_), Cd.Val.pap{j, dead, Cd.Val.nil{}}); {==}), {==}), {==}))))
     case Some{Cd.Def.run{+j, +c}}:
-      none.sh(Known(Ps.Lv.term{Fl.Atom.imm{Fl.Val.fun{Nt.Fn.value(k, 0n), Fl.Val.nil{}}}}, s, Cd.Val.glo(Some{Cd.Def.run{j, c}}), E, env), s, e)
+      none.sh(Known(Ps.Lv.term{Fl.Atom.imm{Fl.Val.fun{Nt.Fn.value(k, 0n), Fl.Val.nil{}}}}, s, Cd.Val.glo(d), E, env), s, e)
     case None{}:
-      none.sh(Known(Ps.Lv.term{Fl.Atom.imm{Fl.Val.fun{Nt.Fn.value(k, 0n), Fl.Val.nil{}}}}, s, Cd.Val.glo(None{}), E, env), s, e)
+      none.sh(Known(Ps.Lv.term{Fl.Atom.imm{Fl.Val.fun{Nt.Fn.value(k, 0n), Fl.Val.nil{}}}}, s, Cd.Val.glo(d), E, env), s, e)
 
 # what K has for the atom a, the block has too
 def atom.known(a: Cd.Atom, +ls: List<&2, Ps.Lv>, +xs: Cd.Val, +E: D.Env, -env: Fl.Val, +s: K.Sh, h: Re.Lvs.are(ls, E, env, xs), +e: {K.Atom.sh(a, D.Env.defs(E), Re.Lvs.shs(ls)) == Some{s} : Maybe<&2, K.Sh>}) ->
@@ -150,9 +150,9 @@ def atoms.known(as: List<&2, Cd.Atom>, +ls: List<&2, Ps.Lv>, +xs: Cd.Val, +E: D.
   Knowns(Ps.Atoms.lvs(ls, as), ss, Cd.Atom.vals(D.Env.defs(E), xs, as), E, env):
   match as:
     case Nil{}:
-      (Cd.Val.nil{}, ({==}, (Ki.some.inj(List<&2, K.Sh>, Nil{}, ss, e), Unit{})))
+      (Cd.Val.nil{}, ({==}, (Ki.some.inj(List<&2, K.Sh>, as, ss, e), Unit{})))
     case Con{+a, +rest}:
-      shs.use(K.Atom.sh(a, D.Env.defs(E), Re.Lvs.shs(ls)), K.Atoms.shs(rest, D.Env.defs(E), Re.Lvs.shs(ls)), z => Knowns(Ps.Atoms.lvs(ls, Con{a, rest}), z, Cd.Atom.vals(D.Env.defs(E), xs, Con{a, rest}), E, env), ss, e,
+      shs.use(K.Atom.sh(a, D.Env.defs(E), Re.Lvs.shs(ls)), K.Atoms.shs(rest, D.Env.defs(E), Re.Lvs.shs(ls)), z => Knowns(Ps.Atoms.lvs(ls, as), z, Cd.Atom.vals(D.Env.defs(E), xs, as), E, env), ss, e,
         s => zs => p => q => knowns.con(Ps.Atom.lv(ls, a), Ps.Atoms.lvs(ls, rest), s, zs, Cd.Atom.val(D.Env.defs(E), xs, a), Cd.Atom.vals(D.Env.defs(E), xs, rest), E, env, atom.known(a, ls, xs, E, env, s, h, p), atoms.known(rest, ls, xs, E, env, zs, h, q)))
 
 # More values
@@ -202,9 +202,9 @@ def level.more(l: Ps.Lv, -E: D.Env, +env: Fl.Val, +env2: Fl.Val, -x: Cd.Val, +m:
 def levels.more(ls: List<&2, Ps.Lv>, -E: D.Env, +env: Fl.Val, +env2: Fl.Val, +xs: Cd.Val, +m: Tk.More(env, env2), h: Re.Lvs.are(ls, E, env, xs)) -> Re.Lvs.are(ls, E, env2, xs):
   match ls:
     case Nil{}:
-      nil.use(xs, E, env, z => Re.Lvs.are(Nil{}, E, env2, z), h, Unit{})
+      nil.use(xs, E, env, z => Re.Lvs.are(ls, E, env2, z), h, Unit{})
     case Con{+l, +rest}:
-      con.use(xs, l, rest, E, env, z => Re.Lvs.are(Con{l, rest}, E, env2, z), h, x => ys => a => b => (level.more(l, E, env, env2, x, m, a), levels.more(rest, E, env, env2, ys, m, b)))
+      con.use(xs, l, rest, E, env, z => Re.Lvs.are(ls, E, env2, z), h, x => ys => a => b => (level.more(l, E, env, env2, x, m, a), levels.more(rest, E, env, env2, ys, m, b)))
 
 # Terms and lists
 # ---------------
@@ -225,22 +225,22 @@ def long.terms(n: Nat, v: Cd.Val, +h: R.True(D.Val.is_long(n, v))) -> R.True(Ks.
       h
     case 1n+p Cd.Val.con{+a, +b}:
       Tk.and.i(Ks.Val.is_term(a), Ks.Val.are_terms(b), Tk.and.l(Ks.Val.is_term(a), D.Val.is_long(p, b), h), long.terms(p, b, Tk.and.r(Ks.Val.is_term(a), D.Val.is_long(p, b), h)))
-    case 1n+_ Cd.Val.lab{+k}:
-      Tk.ff(R.True(Ks.Val.are_terms(Cd.Val.lab{k})), h)
+    case 1n+_ Cd.Val.lab{_}:
+      Tk.ff(R.True(Ks.Val.are_terms(v)), h)
     case 1n+_ Cd.Val.rfl{}:
-      Tk.ff(R.True(Ks.Val.are_terms(Cd.Val.rfl{})), h)
+      Tk.ff(R.True(Ks.Val.are_terms(v)), h)
     case 1n+_ Cd.Val.opq{}:
-      Tk.ff(R.True(Ks.Val.are_terms(Cd.Val.opq{})), h)
-    case 1n+_ Cd.Val.tup{+q, +a, +b}:
-      Tk.ff(R.True(Ks.Val.are_terms(Cd.Val.tup{q, a, b})), h)
-    case 1n+_ Cd.Val.fun{+d, +f, +vs}:
-      Tk.ff(R.True(Ks.Val.are_terms(Cd.Val.fun{d, f, vs})), h)
-    case 1n+_ Cd.Val.exp{+f, +vs}:
-      Tk.ff(R.True(Ks.Val.are_terms(Cd.Val.exp{f, vs})), h)
-    case 1n+_ Cd.Val.pap{+k, +d, +vs}:
-      Tk.ff(R.True(Ks.Val.are_terms(Cd.Val.pap{k, d, vs})), h)
+      Tk.ff(R.True(Ks.Val.are_terms(v)), h)
+    case 1n+_ Cd.Val.tup{_, _, _}:
+      Tk.ff(R.True(Ks.Val.are_terms(v)), h)
+    case 1n+_ Cd.Val.fun{_, _, _}:
+      Tk.ff(R.True(Ks.Val.are_terms(v)), h)
+    case 1n+_ Cd.Val.exp{_, _}:
+      Tk.ff(R.True(Ks.Val.are_terms(v)), h)
+    case 1n+_ Cd.Val.pap{_, _, _}:
+      Tk.ff(R.True(Ks.Val.are_terms(v)), h)
     case 1n+_ Cd.Val.nil{}:
-      Tk.ff(R.True(Ks.Val.are_terms(Cd.Val.nil{})), h)
+      Tk.ff(R.True(Ks.Val.are_terms(v)), h)
 
 # a list of 1 + n values or more has one or more
 def long.one(+n: Nat, v: Cd.Val, +h: R.True(D.Val.is_long(1n+n, v))) -> R.True(D.Val.is_long(1n, v)):

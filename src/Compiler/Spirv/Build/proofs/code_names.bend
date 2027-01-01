@@ -198,7 +198,7 @@ def instrs.words.has(xs: List<&2, Cd.Instr>, +at: U32, +ks: List<&2, Cd.Word32>,
   h: Boo.True(Bool.or(Instrs.has(xs, s, k), Ws.has(ks, s, k)))) -> Boo.True(Ws.has(Cd.Instrs.words(xs, at, ks), s, k)):
   match xs:
     case Nil{}:
-      ws.rev.go.has(ks, Nil{}, s, k, Boo.or.l(Ws.has(ks, s, k), False{}, h))
+      ws.rev.go.has(ks, xs, s, k, Boo.or.l(Ws.has(ks, s, k), False{}, h))
     case Con{Cd.Instr{+o, +x, +y, +e, +d}, +rest}:
       +m = Cd.Ref.mode(x, at)
       +a2 = U32.add(at, Cd.Mode.size(m))
@@ -316,15 +316,15 @@ def field.tail(sp: Nt.Special, +i: Nat, +x: Cd.Ref, +d: Nat, +r: Cd.Out, +s: Nt.
     case Nt.Special.none{}:
       give.tail(Ma.Op.load{}, x, Cd.Num(i), d, r, s, k, h)
     case Nt.Special.zero{}:
-      field.tail.non(Nt.Special.zero{}, i, x, d, r, s, k, h)
+      field.tail.non(sp, i, x, d, r, s, k, h)
     case Nt.Special.succ{}:
-      field.tail.non(Nt.Special.succ{}, i, x, d, r, s, k, h)
+      field.tail.non(sp, i, x, d, r, s, k, h)
     case Nt.Special.wnil{}:
-      field.tail.non(Nt.Special.wnil{}, i, x, d, r, s, k, h)
+      field.tail.non(sp, i, x, d, r, s, k, h)
     case Nt.Special.wcon{}:
-      field.tail.non(Nt.Special.wcon{}, i, x, d, r, s, k, h)
+      field.tail.non(sp, i, x, d, r, s, k, h)
     case Nt.Special.u32{}:
-      field.tail.non(Nt.Special.u32{}, i, x, d, r, s, k, h)
+      field.tail.non(sp, i, x, d, r, s, k, h)
 
 def pick.out.tail(b: Bool, +a: Cd.Out, +c: Cd.Out, +s: Nt.Side, +k: Fun.Name(),
   ha: Boo.True(Out.has(a, s, k)), hc: Boo.True(Out.has(c, s, k))) -> Boo.True(Out.has(Bool.pick(Cd.Out, b, a, c), s, k)):
@@ -346,10 +346,10 @@ def exp.put.tail(e: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.Out, +s: Nt.Side, +k: Fun.N
     case Nt.Exp.load{+x, +i}:
       +o1 = Cd.Load.put(Cd.Exp.ref(x, False{}, t), i, d, r)
       +o2 = Cd.Load.put(Cd.Ref.local{t}, i, d, r)
-      pick.out.tail(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(Nt.Exp.load{x, i}, True{})),
-        Cd.Give(Ma.Op.move{}, Cd.Exp.ref(Nt.Exp.load{x, i}, True{}, t), Cd.Ref.any{}, d, r),
+      pick.out.tail(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(e, True{})),
+        Cd.Give(Ma.Op.move{}, Cd.Exp.ref(e, True{}, t), Cd.Ref.any{}, d, r),
         Bool.pick(Cd.Out, Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, False{})), o1, Cd.Exp.put(x, t, t, o2)), s, k,
-        give.tail(Ma.Op.move{}, Cd.Exp.ref(Nt.Exp.load{x, i}, True{}, t), Cd.Ref.any{}, d, r, s, k, hr),
+        give.tail(Ma.Op.move{}, Cd.Exp.ref(e, True{}, t), Cd.Ref.any{}, d, r, s, k, hr),
         pick.out.tail(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, False{})), o1, Cd.Exp.put(x, t, t, o2), s, k,
           give.tail(Ma.Op.load{}, Cd.Exp.ref(x, False{}, t), Cd.Num(i), d, r, s, k, hr),
           exp.put.tail(x, t, t, o2, s, k, give.tail(Ma.Op.load{}, Cd.Ref.local{t}, Cd.Num(i), d, r, s, k, hr))))
@@ -510,15 +510,15 @@ def cell.fields.tail(+ty: Nt.Cell, es: List<&2, Nt.Exp>, +i: Nat, +r: Cd.Out, +s
   hr: Boo.True(Out.has(r, s, k))) -> Boo.True(Out.has(Cd.Cell.fields(ty, es, i, r), s, k)):
   match es:
     case Nil{}:
-      %Equal.sym(Cd.Out, Cd.Cell.fields(ty, Nil{}, i, r), r, cell.fields.nil(ty, i, r)) : Boo.True(Out.has(_, s, k))
+      %Equal.sym(Cd.Out, Cd.Cell.fields(ty, es, i, r), r, cell.fields.nil(ty, i, r)) : Boo.True(Out.has(_, s, k))
       hr
     case Con{+x, Nil{}}:
-      %Equal.sym(Cd.Out, Cd.Cell.fields(ty, Con{x, Nil{}}, i, r), Cd.Exps.need(Con{x, Nil{}}, i, Cd.Fields.put(Con{x, Nil{}}, 0n, i, r)), cell.fields.one(ty, x, i, r)) : Boo.True(Out.has(_, s, k))
-      exps.need.tail(Con{x, Nil{}}, i, Cd.Fields.put(Con{x, Nil{}}, 0n, i, r), s, k, fields.put.tail(Con{x, Nil{}}, 0n, i, r, s, k, hr))
+      %Equal.sym(Cd.Out, Cd.Cell.fields(ty, es, i, r), Cd.Exps.need(es, i, Cd.Fields.put(es, 0n, i, r)), cell.fields.one(ty, x, i, r)) : Boo.True(Out.has(_, s, k))
+      exps.need.tail(es, i, Cd.Fields.put(es, 0n, i, r), s, k, fields.put.tail(es, 0n, i, r, s, k, hr))
     case Con{+x, Con{+y, Nil{}}}:
       cell.fields.tail.two(ty, x, y, i, r, s, k, hr)
     case Con{+x, Con{+y, Con{+z, +rest}}}:
-      +es0 : List<&2, Nt.Exp> = Con{x, Con{y, Con{z, rest}}}
+      +es0 : List<&2, Nt.Exp> = es
       %Equal.sym(Cd.Out, Cd.Cell.fields(ty, es0, i, r), Cd.Exps.need(es0, i, Cd.Fields.put(es0, 0n, i, r)), cell.fields.many(ty, x, y, z, rest, i, r)) : Boo.True(Out.has(_, s, k))
       exps.need.tail(es0, i, Cd.Fields.put(es0, 0n, i, r), s, k, fields.put.tail(es0, 0n, i, r, s, k, hr))
 
@@ -871,15 +871,15 @@ def fields.is.x(sp: Nt.Special, +n: Nat, +x: Cd.Ref, +h0: U32, +m: U32, +r: Cd.O
     case Nt.Special.none{}:
       count.is.x(n, x, h0, m, r, s, k, hx)
     case Nt.Special.zero{}:
-      fields.is.x.non(Nt.Special.zero{}, n, x, h0, m, r, s, k, hx)
+      fields.is.x.non(sp, n, x, h0, m, r, s, k, hx)
     case Nt.Special.succ{}:
-      fields.is.x.non(Nt.Special.succ{}, n, x, h0, m, r, s, k, hx)
+      fields.is.x.non(sp, n, x, h0, m, r, s, k, hx)
     case Nt.Special.wnil{}:
-      fields.is.x.non(Nt.Special.wnil{}, n, x, h0, m, r, s, k, hx)
+      fields.is.x.non(sp, n, x, h0, m, r, s, k, hx)
     case Nt.Special.wcon{}:
-      fields.is.x.non(Nt.Special.wcon{}, n, x, h0, m, r, s, k, hx)
+      fields.is.x.non(sp, n, x, h0, m, r, s, k, hx)
     case Nt.Special.u32{}:
-      fields.is.x.non(Nt.Special.u32{}, n, x, h0, m, r, s, k, hx)
+      fields.is.x.non(sp, n, x, h0, m, r, s, k, hx)
 
 def rel.steps.x(rl: Nt.Rel, +x: Cd.Ref, +y: Cd.Ref, +h0: U32, +m: U32, +r: Cd.Out, +s: Nt.Side, +k: Fun.Name(),
   hx: Boo.True(Ref.has(x, s, k))) -> Boo.True(Out.has(Cd.Steps.put(Cd.Rel.steps(rl, x, y), h0, m, r), s, k)):
@@ -992,7 +992,7 @@ def exp.need.has(e: Nt.Exp, +ok: Bool, +t: Nat, +r: Cd.Out, +s: Nt.Side, +k: Fun
     case Nt.Exp.imm{+w}:
       href(wd.ref.has(w, s, k, he))
     case Nt.Exp.if{+op, +x, +y, +a, +b}:
-      exp.put.has(Nt.Exp.if{op, x, y, a, b}, t, t, r, s, k, he)
+      exp.put.has(e, t, t, r, s, k, he)
     case Nt.Exp.loc{_}:
       K.ff(Boo.True(Out.has(Cd.Exp.need(e, ok, t, r), s, k)), he)
     case Nt.Exp.reg{_}:
@@ -1111,14 +1111,14 @@ def cell.fields.has(+ty: Nt.Cell, es: List<&2, Nt.Exp>, +i: Nat, +r: Cd.Out, +s:
   hes: Boo.True(Fun.Exps.has(es, s, k))) -> Boo.True(Out.has(Cd.Cell.fields(ty, es, i, r), s, k)):
   match es:
     case Nil{}:
-      K.ff(Boo.True(Out.has(Cd.Cell.fields(ty, Nil{}, i, r), s, k)), hes)
+      K.ff(Boo.True(Out.has(Cd.Cell.fields(ty, es, i, r), s, k)), hes)
     case Con{+x, Nil{}}:
-      %Equal.sym(Cd.Out, Cd.Cell.fields(ty, Con{x, Nil{}}, i, r), Cd.Exps.need(Con{x, Nil{}}, i, Cd.Fields.put(Con{x, Nil{}}, 0n, i, r)), cell.fields.one(ty, x, i, r)) : Boo.True(Out.has(_, s, k))
-      exps.fields.any(Con{x, Nil{}}, 0n, i, r, Cd.Fields.put(Con{x, Nil{}}, 0n, i, r), s, k, hes, h => h)
+      %Equal.sym(Cd.Out, Cd.Cell.fields(ty, es, i, r), Cd.Exps.need(es, i, Cd.Fields.put(es, 0n, i, r)), cell.fields.one(ty, x, i, r)) : Boo.True(Out.has(_, s, k))
+      exps.fields.any(es, 0n, i, r, Cd.Fields.put(es, 0n, i, r), s, k, hes, h => h)
     case Con{+x, Con{+y, Nil{}}}:
       cell.fields.has.two(ty, x, y, i, r, s, k, hes)
     case Con{+x, Con{+y, Con{+z, +rest}}}:
-      +es0 : List<&2, Nt.Exp> = Con{x, Con{y, Con{z, rest}}}
+      +es0 : List<&2, Nt.Exp> = es
       %Equal.sym(Cd.Out, Cd.Cell.fields(ty, es0, i, r), Cd.Exps.need(es0, i, Cd.Fields.put(es0, 0n, i, r)), cell.fields.many(ty, x, y, z, rest, i, r)) : Boo.True(Out.has(_, s, k))
       exps.fields.any(es0, 0n, i, r, Cd.Fields.put(es0, 0n, i, r), s, k, hes, h => h)
 

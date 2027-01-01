@@ -150,9 +150,9 @@ def chain(+deep: Nat, +l: Lk.Linked, +dp: Hs.Deep(deep), g: Good(deep, l), +h: F
 def fin.lt(b: Bool, c: Cmp, h: {Cmp.is_lt(c) == True{} : Bool}) -> {Cmp.is_lt(Word.cmp.fin(b, False{}, c)) == True{} : Bool}:
   match b c:
     case _ EQ{}:
-      K.ff({Cmp.is_lt(Word.cmp.fin(b, False{}, EQ{})) == True{} : Bool}, h)
+      K.ff({Cmp.is_lt(Word.cmp.fin(b, False{}, c)) == True{} : Bool}, h)
     case _ GT{}:
-      K.ff({Cmp.is_lt(Word.cmp.fin(b, False{}, GT{})) == True{} : Bool}, h)
+      K.ff({Cmp.is_lt(Word.cmp.fin(b, False{}, c)) == True{} : Bool}, h)
     case True{} LT{}:
       {==}
     case False{} LT{}:
@@ -285,8 +285,8 @@ def tree.own(d: Nat, t: Lk.Pages, +n: Nat, +a: Nat, +z: Nat, +y: Lk.Layout, +dee
       Unit{}
     case 1n++e Lk.Pages.page{+s, +q}:
       (e1, _) = good
-      K.ft(Kn.Tree.All(1n+e, Lk.Pages.page{s, q}, f => F.Own(f)), Equal.cong(Lk.Pages, Bool, x => Kn.Pages.is_page(x), Lk.Pages.page{s, q}, Lk.Pages.none{}, e1))
-    case 1n++e Lk.Pages.node{+s, +lo, +hi}:
+      K.ft(Kn.Tree.All(1n+e, t, f => F.Own(f)), Equal.cong(Lk.Pages, Bool, x => Kn.Pages.is_page(x), t, Lk.Pages.none{}, e1))
+    case 1n++e Lk.Pages.node{_, +lo, +hi}:
       (_, (gl, gh)) = good
       (sl, sh) = sound
       (tree.own(e, lo, n, a, z, y, deep, b, g, gl, sl), tree.own(e, hi, Nat.sub(n, Lk.Pages.half(e)), Nat.add(a, R.Two(e)), Nat.add(z, R.Two(e)), y, deep, b, g, gh, sh))
@@ -341,8 +341,8 @@ def short.fn(+i: U32, h: Nt.Home, u: Nat, a: U32, m: Nat, +ms: Lk.Homes<Lk.Membe
     case Nt.Home.rt{} 1n+_:
       {==}
     case Nt.Home.def{+s, +k} +v:
-      K.ff({Nat.add(Lk.Uleb.room(i), Lk.Short.size(Lk.Short.digits(Nt.Home.def{s, k}, v, a, ms), m)) == Nat.add(Lk.Uleb.room(i), Lk.Sized.room(m)) : Nat},
-        Equal.cong(Nt.Home, Bool, x => Bool.not(E.Def.is(x)), Nt.Home.def{s, k}, Nt.Home.rt{}, e))
+      K.ff({Nat.add(Lk.Uleb.room(i), Lk.Short.size(Lk.Short.digits(h, v, a, ms), m)) == Nat.add(Lk.Uleb.room(i), Lk.Sized.room(m)) : Nat},
+        Equal.cong(Nt.Home, Bool, x => Bool.not(E.Def.is(x)), h, Nt.Home.rt{}, e))
 
 def rt.size(ss: L.Ss(), +i: U32, +ms: Lk.Homes<Lk.Member>, h: C.Slots.All(ss, f => {F.H(f) == Nt.Home.rt{} : Nt.Home})) -> {Lk.Slots.short.size(ss, i, ms) == L.Exact(ss, i) : Nat}:
   match ss:
@@ -401,17 +401,17 @@ def names.size(full: Bool, +deep: Nat, +l: Lk.Linked, +c: P.Chain(All(deep, l), 
       +ss = Lk.Runtime.slots(Lk.Linked.runtime(l))
       +ms = Lk.Linked.members(l)
       +n = P.Exact(Tail(deep, l))
-      %Equal.sym(Nat, B.Size(Nb.Slots.names(Ns(deep, l), L.U(0n))), P.Exact(All(deep, l)), P.names.size(All(deep, l), 0n, c, o)) : {Nat.add(Lk.Slots.short.size(ss, 0, ms), Lk.Sum.names(True{}, Lk.Linked.defs(l), l)) == _ : Nat}
-      %Equal.sym(Nat, Lk.Slots.short.size(ss, 0, ms), L.Exact(ss, 0), rt.size(ss, 0, ms, runtime.home(Lk.Linked.runtime(l)))) : {Nat.add(_, Lk.Sum.names(True{}, Lk.Linked.defs(l), l)) == Nat.add(L.Exact(ss, 0), n) : Nat}
-      %Equal.sym(Nat, Lk.Sum.names(True{}, Lk.Linked.defs(l), l), n,
-        Equal.trans(Nat, Lk.Sum.names(True{}, Lk.Linked.defs(l), l), U32.to_nat(Ti.Long(Lk.Linked.defs(l))), n, sum.names(Lk.Linked.defs(l), l),
+      %Equal.sym(Nat, B.Size(Nb.Slots.names(Ns(deep, l), L.U(0n))), P.Exact(All(deep, l)), P.names.size(All(deep, l), 0n, c, o)) : {Nat.add(Lk.Slots.short.size(ss, 0, ms), Lk.Sum.names(full, Lk.Linked.defs(l), l)) == _ : Nat}
+      %Equal.sym(Nat, Lk.Slots.short.size(ss, 0, ms), L.Exact(ss, 0), rt.size(ss, 0, ms, runtime.home(Lk.Linked.runtime(l)))) : {Nat.add(_, Lk.Sum.names(full, Lk.Linked.defs(l), l)) == Nat.add(L.Exact(ss, 0), n) : Nat}
+      %Equal.sym(Nat, Lk.Sum.names(full, Lk.Linked.defs(l), l), n,
+        Equal.trans(Nat, Lk.Sum.names(full, Lk.Linked.defs(l), l), U32.to_nat(Ti.Long(Lk.Linked.defs(l))), n, sum.names(Lk.Linked.defs(l), l),
           (%Equal.sym(U32, Ti.Long(Lk.Linked.defs(l)), Lk.Long.of(n), long.defs(deep, l, g)) : {U32.to_nat(_) == n : Nat};
-           Lo.exact(n, (%long.defs(deep, l, g) : {U32.is_lt(_, 67108864) == True{} : Bool}; full.few(Lk.Linked.defs(l), e)))))) : {Nat.add(L.Exact(ss, 0), _) == Nat.add(L.Exact(ss, 0), n) : Nat}
+           Lo.exact(n, (%long.defs(deep, l, g) : {U32.is_lt(_, 67108864) == full : Bool}; full.few(Lk.Linked.defs(l), e)))))) : {Nat.add(L.Exact(ss, 0), _) == Nat.add(L.Exact(ss, 0), n) : Nat}
       {==}
     case False{}:
       +ss = Lk.Runtime.slots(Lk.Linked.runtime(l))
       +ms = Lk.Linked.members(l)
-      %Equal.sym(Nat, B.Size(Nb.Slots.short(Ns(deep, l), L.U(0n), l)), Lk.Parts.short.size(All(deep, l), ms), P.short.size(All(deep, l), 0n, l, c, o)) : {Nat.add(Lk.Slots.short.size(ss, 0, ms), Lk.Sum.names(False{}, Lk.Linked.defs(l), l)) == _ : Nat}
+      %Equal.sym(Nat, B.Size(Nb.Slots.short(Ns(deep, l), L.U(0n), l)), Lk.Parts.short.size(All(deep, l), ms), P.short.size(All(deep, l), 0n, l, c, o)) : {Nat.add(Lk.Slots.short.size(ss, 0, ms), Lk.Sum.names(full, Lk.Linked.defs(l), l)) == _ : Nat}
       %Equal.sym(P.Ps(), Lk.Linked.tail(l), Tail(deep, l), tl) : {Nat.add(Lk.Slots.short.size(ss, 0, ms), Lk.Parts.short.size(_, ms)) == Nat.add(Lk.Slots.short.size(ss, 0, ms), Lk.Parts.short.size(Tail(deep, l), ms)) : Nat}
       {==}
 

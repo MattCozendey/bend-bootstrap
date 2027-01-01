@@ -4,14 +4,14 @@ import Base
 def put(x: Word(8n), r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match r:
     case Nil{}:
-      Con{x, Nil{}}
+      Con{x, r}
     case Con{y, rest}:
       Con{y, Con{x, rest}}
 
 def rotate(xs: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match xs:
     case Nil{}:
-      Nil{}
+      xs
     case Con{x, rest}:
       put(x, rotate(rest))
 

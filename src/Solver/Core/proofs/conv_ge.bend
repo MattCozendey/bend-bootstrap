@@ -81,37 +81,37 @@ type Quans<-N: Mg.Names> is Data:
 
 def quans_at(-N: Mg.Names, no: St.NamesOk<N>) -> Quans<N>:
   match no:
-    case St.NamesOk{k0, more, eq, df, so}:
+    case St.NamesOk{k0, more, eq, _, _}:
       %Equal.sym(Mg.Names, N, Con{k0, List.append(&2, Mg.Name, Kn.Kt.names(), more)}, eq) : Quans<_>
       Quans{{==}, {==}, {==}}
 
 def quans(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> Quans<St.Ctx.N(c)>:
   match ok:
-    case St.Ok{no, x0, d, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, ml, wk}:
+    case St.Ok{no, _, _, _, _, _, _, _, _, _, _, _, _, _, _}:
       quans_at(St.Ctx.N(c), no)
 
 def leaf_eq(-N: Mg.Names, -t: U32, -k: Nat, -T: Bk.Term, v: Mg.View0<N, t, k, T>) -> {T == Mg.Leaf(N, k, S.Ref.at(t)) : Bk.Term}:
   match v:
-    case Mg.View0{ok, eq, cu0}:
+    case Mg.View0{_, eq, _}:
       eq
 
 def is_q0(-c: St.Ctx, -w: Mg.Rows, -t: U32, -T: Bk.Term, p: St.Is(c, w, t, T), +e: {t == S.Q0() : U32}, q: Quans<St.Ctx.N(c)>) -> {T == Th.Term.quan(Bk.Quan.Q0{}) : Bk.Term}:
   match q:
-    case Quans{q0, q1, q2}:
+    case Quans{q0, _, _}:
       Equal.trans(Bk.Term, T, Bk.Term.Lab{Mg.Names.get(St.Ctx.N(c), 1)}, Th.Term.quan(Bk.Quan.Q0{}),
         leaf_eq(St.Ctx.N(c), S.Q0(), 15n, T, Mg.Is.view.at(St.Ctx.N(c), w, S.Q0(), T, (%e : St.Is(c, w, _, T); p))),
         Equal.cong(Mg.Name, Bk.Term, k => Bk.Term.Lab{k}, Mg.Names.get(St.Ctx.N(c), 1), Ev.Quan.name(Bk.Quan.Q0{}), q0))
 
 def is_q1(-c: St.Ctx, -w: Mg.Rows, -t: U32, -T: Bk.Term, p: St.Is(c, w, t, T), +e: {t == S.Q1() : U32}, q: Quans<St.Ctx.N(c)>) -> {T == Th.Term.quan(Bk.Quan.Q1{}) : Bk.Term}:
   match q:
-    case Quans{q0, q1, q2}:
+    case Quans{_, q1, _}:
       Equal.trans(Bk.Term, T, Bk.Term.Lab{Mg.Names.get(St.Ctx.N(c), 2)}, Th.Term.quan(Bk.Quan.Q1{}),
         leaf_eq(St.Ctx.N(c), S.Q1(), 15n, T, Mg.Is.view.at(St.Ctx.N(c), w, S.Q1(), T, (%e : St.Is(c, w, _, T); p))),
         Equal.cong(Mg.Name, Bk.Term, k => Bk.Term.Lab{k}, Mg.Names.get(St.Ctx.N(c), 2), Ev.Quan.name(Bk.Quan.Q1{}), q1))
 
 def is_q2(-c: St.Ctx, -w: Mg.Rows, -t: U32, -T: Bk.Term, p: St.Is(c, w, t, T), +e: {t == S.Q2() : U32}, q: Quans<St.Ctx.N(c)>) -> {T == Th.Term.quan(Bk.Quan.Q2{}) : Bk.Term}:
   match q:
-    case Quans{q0, q1, q2}:
+    case Quans{_, _, q2}:
       Equal.trans(Bk.Term, T, Bk.Term.Lab{Mg.Names.get(St.Ctx.N(c), 3)}, Th.Term.quan(Bk.Quan.Q2{}),
         leaf_eq(St.Ctx.N(c), S.Q2(), 15n, T, Mg.Is.view.at(St.Ctx.N(c), w, S.Q2(), T, (%e : St.Is(c, w, _, T); p))),
         Equal.cong(Mg.Name, Bk.Term, k => Bk.Term.Lab{k}, Mg.Names.get(St.Ctx.N(c), 3), Ev.Quan.name(Bk.Quan.Q2{}), q2))
@@ -122,7 +122,7 @@ def is_q2(-c: St.Ctx, -w: Mg.Rows, -t: U32, -T: Bk.Term, p: St.Is(c, w, t, T), +
 # g is the smaller one of two
 def min_left(+c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +l: U32, +g: U32, +h: U32, +G: Bk.Term, +H: Bk.Term, +og: Ca.One<c, w, m, l, g, G>, +oh: Ca.One<c, w, m, l, h, H>, -Q: Data, i: Ca.Mays<m, TD.AboveD<St.Ctx.ds(c), G, H> -> Q>, v: Mg.View2<St.Ctx.N(c), w, g, 8n, G>) -> Ged<c, w, m, Cv.Ge.min(S.Row.view(St.st(m), g), True{}, l, h), Q>:
   match v:
-    case Mg.View2{+m1, +a1, +b1, +c1, +X1, +Y1, +r1, +pa1, +pb1, +k1, +eq1}:
+    case Mg.View2{+m1, +a1, +b1, +c1, +X1, +Y1, +r1, +pa1, +pb1, _, +eq1}:
       %Equal.sym(S.View, S.Row.view(St.st(m), g), S.View{St.st(m), m1, a1, b1, c1}, St.view_is(c, w, m, ok, g, m1, a1, b1, c1, G, r1)) : Ged<c, w, m, Cv.Ge.min(_, True{}, l, h), Q>
       +t1: Sl.Tight(Bk.Term.Min{X1, Y1}) = (%eq1 : Sl.Tight(_); Ca.one_t(c, w, m, l, g, G, og))
       +h1: St.May<m, Co.Low(Bk.Term.Min{X1, Y1}, l)> = (%eq1 : St.May<m, Co.Low(_, l)>; Ca.one_b(c, w, m, l, g, G, og))
@@ -139,7 +139,7 @@ def side_min(-ds: List<&2, Bk.Def>, +G: Bk.Term, +H: Bk.Term, +X: Bk.Term, +Y: B
 # h is
 def min_right(+c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +l: U32, +g: U32, +h: U32, +G: Bk.Term, +H: Bk.Term, +og: Ca.One<c, w, m, l, g, G>, +oh: Ca.One<c, w, m, l, h, H>, -Q: Data, i: Ca.Mays<m, TD.AboveD<St.Ctx.ds(c), G, H> -> Q>, v: Mg.View2<St.Ctx.N(c), w, h, 8n, H>) -> Ged<c, w, m, Cv.Ge.min(S.Row.view(St.st(m), h), False{}, l, g), Q>:
   match v:
-    case Mg.View2{+m1, +a1, +b1, +c1, +X1, +Y1, +r1, +pa1, +pb1, +k1, +eq1}:
+    case Mg.View2{+m1, +a1, +b1, +c1, +X1, +Y1, +r1, +pa1, +pb1, _, +eq1}:
       %Equal.sym(S.View, S.Row.view(St.st(m), h), S.View{St.st(m), m1, a1, b1, c1}, St.view_is(c, w, m, ok, h, m1, a1, b1, c1, H, r1)) : Ged<c, w, m, Cv.Ge.min(_, False{}, l, g), Q>
       +t1: Sl.Tight(Bk.Term.Min{X1, Y1}) = (%eq1 : Sl.Tight(_); Ca.one_t(c, w, m, l, h, H, oh))
       +h1: St.May<m, Co.Low(Bk.Term.Min{X1, Y1}, l)> = (%eq1 : St.May<m, Co.Low(_, l)>; Ca.one_b(c, w, m, l, h, H, oh))
@@ -219,17 +219,17 @@ def next_if(
   +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +l: U32, +g: U32, +h: U32, +G: Bk.Term, +H: Bk.Term, +og: Ca.One<c, w, m, l, g, G>, +oh: Ca.One<c, w, m, l, h, H>, -A: Data, -Q: Data, all: Bool, j: Joins<m, all, A, TD.AboveD<St.Ctx.ds(c), G, H>, Q>, y: Bool, q: St.If<y, St.May<m, A>>
 ) -> Ged<c, w, m, Cv.Ge.next.if(all, y, St.st(m), l, g, h), Q>:
   match all j y q:
-    case True{} Joins.any{e, i} _ _:
-      Ar.no(Ged<c, w, m, Cv.Ge.next.if(True{}, y, St.st(m), l, g, h), Q>, Equal.sym(Bool, True{}, False{}, e))
-    case False{} Joins.both{e, i} _ _:
-      Ar.no(Ged<c, w, m, Cv.Ge.next.if(False{}, y, St.st(m), l, g, h), Q>, e)
-    case True{} Joins.both{e, i} True{} q:
+    case True{} Joins.any{e, _} _ _:
+      Ar.no(Ged<c, w, m, Cv.Ge.next.if(all, y, St.st(m), l, g, h), Q>, Equal.sym(Bool, all, False{}, e))
+    case False{} Joins.both{e, _} _ _:
+      Ar.no(Ged<c, w, m, Cv.Ge.next.if(all, y, St.st(m), l, g, h), Q>, e)
+    case True{} Joins.both{_, i} True{} q:
       ged_ask(c, w, m, ok, hc, ba, l, g, h, G, H, og, oh, Q, Ca.mays_app(m, A, TD.AboveD<St.Ctx.ds(c), G, H> -> Q, i, Cr.if_true(St.May<m, A>, q)))
-    case True{} Joins.both{e, i} False{} _:
-      ged_done(c, w, m, ok, Q, False{}, St.If.no{{==}})
-    case False{} Joins.any{e, i} True{} q:
-      ged_done(c, w, m, ok, Q, True{}, St.If.yes{Ca.mays_use(m, Ch.Side<A, TD.AboveD<St.Ctx.ds(c), G, H>>, Q, i, Ca.may_map(m, A, Ch.Side<A, TD.AboveD<St.Ctx.ds(c), G, H>>, Cr.if_true(St.May<m, A>, q), x => Ch.Side.l{x}))})
-    case False{} Joins.any{e, i} False{} _:
+    case True{} Joins.both{_, _} False{} _:
+      ged_done(c, w, m, ok, Q, y, St.If.no{{==}})
+    case False{} Joins.any{_, i} True{} q:
+      ged_done(c, w, m, ok, Q, y, St.If.yes{Ca.mays_use(m, Ch.Side<A, TD.AboveD<St.Ctx.ds(c), G, H>>, Q, i, Ca.may_map(m, A, Ch.Side<A, TD.AboveD<St.Ctx.ds(c), G, H>>, Cr.if_true(St.May<m, A>, q), x => Ch.Side.l{x}))})
+    case False{} Joins.any{_, i} False{} _:
       ged_ask(c, w, m, ok, hc, ba, l, g, h, G, H, og, oh, Q, Cp.mays_map(m, Ch.Side<A, TD.AboveD<St.Ctx.ds(c), G, H>> -> Q, TD.AboveD<St.Ctx.ds(c), G, H> -> Q, i, f => x => f(Ch.Side.r{x})))
 
 def next(
@@ -243,13 +243,13 @@ def next(
 
 def halt(+c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -k: Cv.Ge, -Q: Data, o: Ge.Of<c, w, m, k, Q>) -> St.Said<c, w, m, Cv.Ge.halt(k), Q>:
   match o:
-    case Ge.Of.done{+y, +e, +q}:
+    case Ge.Of.done{+y, +e, _}:
       %Equal.sym(Cv.Ge, k, Cv.Ge.done{St.st(m), y}, e) : St.Said<c, w, m, Cv.Ge.halt(_), Q>
       Cr.halted(c, w, m, Q, Sl.halt(c, w, m, ok))
-    case Ge.Of.ask{+l, +g, +h, +G, +H, +e, +og, +oh, i}:
+    case Ge.Of.ask{+l, +g, +h, +G, +H, +e, _, _, _}:
       %Equal.sym(Cv.Ge, k, Cv.Ge.ask{St.st(m), l, g, h}, e) : St.Said<c, w, m, Cv.Ge.halt(_), Q>
       Cr.halted(c, w, m, Q, Sl.halt(c, w, m, ok))
-    case Ge.Of.two{+l, +all, +g, +h, +x, +y, +G, +H, +X, +Y, +e, +og, +oh, +ox, +oy, j}:
+    case Ge.Of.two{+l, +all, +g, +h, +x, +y, +G, +H, +X, +Y, +e, _, _, _, _, _}:
       %Equal.sym(Cv.Ge, k, Cv.Ge.two{St.st(m), l, all, g, h, x, y}, e) : St.Said<c, w, m, Cv.Ge.halt(_), Q>
       Cr.halted(c, w, m, Q, Sl.halt(c, w, m, ok))
 

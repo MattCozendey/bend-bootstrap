@@ -80,66 +80,66 @@ def subst_low(T: Bk.Term, +es: List<&2, Bk.Term>, +d: Nat, +h: {Nat.is_le(Mg.Ter
   match T:
     case Bk.Term.Var{+i}:
       TS.lift_lt(es, d, i, Equal.sym(Bool, Nat.is_lt(i, d), True{}, K.le.lt(i, d, h)))
-    case Bk.Term.Ref{+k}:
+    case Bk.Term.Ref{_}:
       {==}
     case Bk.Term.Ann{+a, +b}:
-      %subst_low(a, es, d, most_l(Mg.Term.loose(a), Mg.Term.loose(b), d, h)) : {Bk.Term.Ann{a, b} == Bk.Term.Ann{_, Ev.Term.subst(b, es, d)} : Bk.Term}
-      %subst_low(b, es, d, most_r(Mg.Term.loose(a), Mg.Term.loose(b), d, h)) : {Bk.Term.Ann{a, b} == Bk.Term.Ann{a, _} : Bk.Term}
+      %subst_low(a, es, d, most_l(Mg.Term.loose(a), Mg.Term.loose(b), d, h)) : {T == Bk.Term.Ann{_, Ev.Term.subst(b, es, d)} : Bk.Term}
+      %subst_low(b, es, d, most_r(Mg.Term.loose(a), Mg.Term.loose(b), d, h)) : {T == Bk.Term.Ann{a, _} : Bk.Term}
       {==}
     case Bk.Term.Let{+q, +a, +b}:
-      %subst_low(a, es, d, most_l(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 1n), d, h)) : {Bk.Term.Let{q, a, b} == Bk.Term.Let{q, _, Ev.Term.subst(b, es, 1n+d)} : Bk.Term}
-      %subst_low(b, es, 1n+d, le_sub(1n, Mg.Term.loose(b), d, most_r(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 1n), d, h))) : {Bk.Term.Let{q, a, b} == Bk.Term.Let{q, a, _} : Bk.Term}
+      %subst_low(a, es, d, most_l(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 1n), d, h)) : {T == Bk.Term.Let{q, _, Ev.Term.subst(b, es, 1n+d)} : Bk.Term}
+      %subst_low(b, es, 1n+d, le_sub(1n, Mg.Term.loose(b), d, most_r(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 1n), d, h))) : {T == Bk.Term.Let{q, a, _} : Bk.Term}
       {==}
     case Bk.Term.Typ{+a}:
-      %subst_low(a, es, d, h) : {Bk.Term.Typ{a} == Bk.Term.Typ{_} : Bk.Term}
+      %subst_low(a, es, d, h) : {T == Bk.Term.Typ{_} : Bk.Term}
       {==}
     case Bk.Term.Min{+a, +b}:
-      %subst_low(a, es, d, most_l(Mg.Term.loose(a), Mg.Term.loose(b), d, h)) : {Bk.Term.Min{a, b} == Bk.Term.Min{_, Ev.Term.subst(b, es, d)} : Bk.Term}
-      %subst_low(b, es, d, most_r(Mg.Term.loose(a), Mg.Term.loose(b), d, h)) : {Bk.Term.Min{a, b} == Bk.Term.Min{a, _} : Bk.Term}
+      %subst_low(a, es, d, most_l(Mg.Term.loose(a), Mg.Term.loose(b), d, h)) : {T == Bk.Term.Min{_, Ev.Term.subst(b, es, d)} : Bk.Term}
+      %subst_low(b, es, d, most_r(Mg.Term.loose(a), Mg.Term.loose(b), d, h)) : {T == Bk.Term.Min{a, _} : Bk.Term}
       {==}
     case Bk.Term.All{+q, +a, +b}:
-      %subst_low(a, es, d, most_l(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 1n), d, h)) : {Bk.Term.All{q, a, b} == Bk.Term.All{q, _, Ev.Term.subst(b, es, 1n+d)} : Bk.Term}
-      %subst_low(b, es, 1n+d, le_sub(1n, Mg.Term.loose(b), d, most_r(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 1n), d, h))) : {Bk.Term.All{q, a, b} == Bk.Term.All{q, a, _} : Bk.Term}
+      %subst_low(a, es, d, most_l(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 1n), d, h)) : {T == Bk.Term.All{q, _, Ev.Term.subst(b, es, 1n+d)} : Bk.Term}
+      %subst_low(b, es, 1n+d, le_sub(1n, Mg.Term.loose(b), d, most_r(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 1n), d, h))) : {T == Bk.Term.All{q, a, _} : Bk.Term}
       {==}
     case Bk.Term.Lam{+q, +a}:
-      %subst_low(a, es, 1n+d, le_sub(1n, Mg.Term.loose(a), d, h)) : {Bk.Term.Lam{q, a} == Bk.Term.Lam{q, _} : Bk.Term}
+      %subst_low(a, es, 1n+d, le_sub(1n, Mg.Term.loose(a), d, h)) : {T == Bk.Term.Lam{q, _} : Bk.Term}
       {==}
     case Bk.Term.App{+q, +a, +b}:
-      %subst_low(a, es, d, most_l(Mg.Term.loose(a), Mg.Term.loose(b), d, h)) : {Bk.Term.App{q, a, b} == Bk.Term.App{q, _, Ev.Term.subst(b, es, d)} : Bk.Term}
-      %subst_low(b, es, d, most_r(Mg.Term.loose(a), Mg.Term.loose(b), d, h)) : {Bk.Term.App{q, a, b} == Bk.Term.App{q, a, _} : Bk.Term}
+      %subst_low(a, es, d, most_l(Mg.Term.loose(a), Mg.Term.loose(b), d, h)) : {T == Bk.Term.App{q, _, Ev.Term.subst(b, es, d)} : Bk.Term}
+      %subst_low(b, es, d, most_r(Mg.Term.loose(a), Mg.Term.loose(b), d, h)) : {T == Bk.Term.App{q, a, _} : Bk.Term}
       {==}
     case Bk.Term.Sig{+q, +a, +b}:
-      %subst_low(a, es, d, most_l(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 1n), d, h)) : {Bk.Term.Sig{q, a, b} == Bk.Term.Sig{q, _, Ev.Term.subst(b, es, 1n+d)} : Bk.Term}
-      %subst_low(b, es, 1n+d, le_sub(1n, Mg.Term.loose(b), d, most_r(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 1n), d, h))) : {Bk.Term.Sig{q, a, b} == Bk.Term.Sig{q, a, _} : Bk.Term}
+      %subst_low(a, es, d, most_l(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 1n), d, h)) : {T == Bk.Term.Sig{q, _, Ev.Term.subst(b, es, 1n+d)} : Bk.Term}
+      %subst_low(b, es, 1n+d, le_sub(1n, Mg.Term.loose(b), d, most_r(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 1n), d, h))) : {T == Bk.Term.Sig{q, a, _} : Bk.Term}
       {==}
     case Bk.Term.Tup{+q, +a, +b}:
-      %subst_low(a, es, d, most_l(Mg.Term.loose(a), Mg.Term.loose(b), d, h)) : {Bk.Term.Tup{q, a, b} == Bk.Term.Tup{q, _, Ev.Term.subst(b, es, d)} : Bk.Term}
-      %subst_low(b, es, d, most_r(Mg.Term.loose(a), Mg.Term.loose(b), d, h)) : {Bk.Term.Tup{q, a, b} == Bk.Term.Tup{q, a, _} : Bk.Term}
+      %subst_low(a, es, d, most_l(Mg.Term.loose(a), Mg.Term.loose(b), d, h)) : {T == Bk.Term.Tup{q, _, Ev.Term.subst(b, es, d)} : Bk.Term}
+      %subst_low(b, es, d, most_r(Mg.Term.loose(a), Mg.Term.loose(b), d, h)) : {T == Bk.Term.Tup{q, a, _} : Bk.Term}
       {==}
     case Bk.Term.Prj{+a}:
-      %subst_low(a, es, d, h) : {Bk.Term.Prj{a} == Bk.Term.Prj{_} : Bk.Term}
+      %subst_low(a, es, d, h) : {T == Bk.Term.Prj{_} : Bk.Term}
       {==}
-    case Bk.Term.Enu{+ks}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+k}:
+    case Bk.Term.Lab{_}:
       {==}
     case Bk.Term.Mat{+k, +a, +b}:
-      %subst_low(a, es, d, most_l(Mg.Term.loose(a), Mg.Term.loose(b), d, h)) : {Bk.Term.Mat{k, a, b} == Bk.Term.Mat{k, _, Ev.Term.subst(b, es, d)} : Bk.Term}
-      %subst_low(b, es, d, most_r(Mg.Term.loose(a), Mg.Term.loose(b), d, h)) : {Bk.Term.Mat{k, a, b} == Bk.Term.Mat{k, a, _} : Bk.Term}
+      %subst_low(a, es, d, most_l(Mg.Term.loose(a), Mg.Term.loose(b), d, h)) : {T == Bk.Term.Mat{k, _, Ev.Term.subst(b, es, d)} : Bk.Term}
+      %subst_low(b, es, d, most_r(Mg.Term.loose(a), Mg.Term.loose(b), d, h)) : {T == Bk.Term.Mat{k, a, _} : Bk.Term}
       {==}
     case Bk.Term.Efq{}:
       {==}
     case Bk.Term.Eql{+a, +b, +x}:
-      %subst_low(a, es, d, most_l(Mg.Term.loose(a), Mg.Term.loose(b), d, most_l(Mg.Most(Mg.Term.loose(a), Mg.Term.loose(b)), Mg.Term.loose(x), d, h))) : {Bk.Term.Eql{a, b, x} == Bk.Term.Eql{_, Ev.Term.subst(b, es, d), Ev.Term.subst(x, es, d)} : Bk.Term}
-      %subst_low(b, es, d, most_r(Mg.Term.loose(a), Mg.Term.loose(b), d, most_l(Mg.Most(Mg.Term.loose(a), Mg.Term.loose(b)), Mg.Term.loose(x), d, h))) : {Bk.Term.Eql{a, b, x} == Bk.Term.Eql{a, _, Ev.Term.subst(x, es, d)} : Bk.Term}
-      %subst_low(x, es, d, most_r(Mg.Most(Mg.Term.loose(a), Mg.Term.loose(b)), Mg.Term.loose(x), d, h)) : {Bk.Term.Eql{a, b, x} == Bk.Term.Eql{a, b, _} : Bk.Term}
+      %subst_low(a, es, d, most_l(Mg.Term.loose(a), Mg.Term.loose(b), d, most_l(Mg.Most(Mg.Term.loose(a), Mg.Term.loose(b)), Mg.Term.loose(x), d, h))) : {T == Bk.Term.Eql{_, Ev.Term.subst(b, es, d), Ev.Term.subst(x, es, d)} : Bk.Term}
+      %subst_low(b, es, d, most_r(Mg.Term.loose(a), Mg.Term.loose(b), d, most_l(Mg.Most(Mg.Term.loose(a), Mg.Term.loose(b)), Mg.Term.loose(x), d, h))) : {T == Bk.Term.Eql{a, _, Ev.Term.subst(x, es, d)} : Bk.Term}
+      %subst_low(x, es, d, most_r(Mg.Most(Mg.Term.loose(a), Mg.Term.loose(b)), Mg.Term.loose(x), d, h)) : {T == Bk.Term.Eql{a, b, _} : Bk.Term}
       {==}
     case Bk.Term.Rfl{}:
       {==}
     case Bk.Term.Rwt{+a, +b, +x}:
-      %subst_low(a, es, d, most_l(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 2n), d, most_l(Mg.Most(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 2n)), Mg.Term.loose(x), d, h))) : {Bk.Term.Rwt{a, b, x} == Bk.Term.Rwt{_, Ev.Term.subst(b, es, 2n+d), Ev.Term.subst(x, es, d)} : Bk.Term}
-      %subst_low(b, es, 2n+d, le_sub(2n, Mg.Term.loose(b), d, most_r(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 2n), d, most_l(Mg.Most(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 2n)), Mg.Term.loose(x), d, h)))) : {Bk.Term.Rwt{a, b, x} == Bk.Term.Rwt{a, _, Ev.Term.subst(x, es, d)} : Bk.Term}
-      %subst_low(x, es, d, most_r(Mg.Most(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 2n)), Mg.Term.loose(x), d, h)) : {Bk.Term.Rwt{a, b, x} == Bk.Term.Rwt{a, b, _} : Bk.Term}
+      %subst_low(a, es, d, most_l(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 2n), d, most_l(Mg.Most(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 2n)), Mg.Term.loose(x), d, h))) : {T == Bk.Term.Rwt{_, Ev.Term.subst(b, es, 2n+d), Ev.Term.subst(x, es, d)} : Bk.Term}
+      %subst_low(b, es, 2n+d, le_sub(2n, Mg.Term.loose(b), d, most_r(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 2n), d, most_l(Mg.Most(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 2n)), Mg.Term.loose(x), d, h)))) : {T == Bk.Term.Rwt{a, _, Ev.Term.subst(x, es, d)} : Bk.Term}
+      %subst_low(x, es, d, most_r(Mg.Most(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 2n)), Mg.Term.loose(x), d, h)) : {T == Bk.Term.Rwt{a, b, _} : Bk.Term}
       {==}
 
 def at_true(-i: Nat, -d: Nat, lt: Bool, e: {lt == True{} : Bool}) -> {Bk.Term.Var{i} == Bk.Term.Var{Ev.Term.shift.at(lt, i, d)} : Bk.Term}:
@@ -147,106 +147,106 @@ def at_true(-i: Nat, -d: Nat, lt: Bool, e: {lt == True{} : Bool}) -> {Bk.Term.Va
     case True{}:
       {==}
     case False{}:
-      no({Bk.Term.Var{i} == Bk.Term.Var{Ev.Term.shift.at(False{}, i, d)} : Bk.Term}, e)
+      no({Bk.Term.Var{i} == Bk.Term.Var{Ev.Term.shift.at(lt, i, d)} : Bk.Term}, e)
 
 # and neither does a shift
 def shift_low(T: Bk.Term, +d: Nat, +c: Nat, +h: {Nat.is_le(Mg.Term.loose(T), c) == True{} : Bool}) -> {T == Ev.Term.shift(T, d, c) : Bk.Term}:
   match T:
     case Bk.Term.Var{+i}:
       at_true(i, d, Nat.is_lt(i, c), K.le.lt(i, c, h))
-    case Bk.Term.Ref{+k}:
+    case Bk.Term.Ref{_}:
       {==}
     case Bk.Term.Ann{+a, +b}:
-      %shift_low(a, d, c, most_l(Mg.Term.loose(a), Mg.Term.loose(b), c, h)) : {Bk.Term.Ann{a, b} == Bk.Term.Ann{_, Ev.Term.shift(b, d, c)} : Bk.Term}
-      %shift_low(b, d, c, most_r(Mg.Term.loose(a), Mg.Term.loose(b), c, h)) : {Bk.Term.Ann{a, b} == Bk.Term.Ann{a, _} : Bk.Term}
+      %shift_low(a, d, c, most_l(Mg.Term.loose(a), Mg.Term.loose(b), c, h)) : {T == Bk.Term.Ann{_, Ev.Term.shift(b, d, c)} : Bk.Term}
+      %shift_low(b, d, c, most_r(Mg.Term.loose(a), Mg.Term.loose(b), c, h)) : {T == Bk.Term.Ann{a, _} : Bk.Term}
       {==}
     case Bk.Term.Let{+q, +a, +b}:
-      %shift_low(a, d, c, most_l(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 1n), c, h)) : {Bk.Term.Let{q, a, b} == Bk.Term.Let{q, _, Ev.Term.shift(b, d, 1n+c)} : Bk.Term}
-      %shift_low(b, d, 1n+c, le_sub(1n, Mg.Term.loose(b), c, most_r(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 1n), c, h))) : {Bk.Term.Let{q, a, b} == Bk.Term.Let{q, a, _} : Bk.Term}
+      %shift_low(a, d, c, most_l(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 1n), c, h)) : {T == Bk.Term.Let{q, _, Ev.Term.shift(b, d, 1n+c)} : Bk.Term}
+      %shift_low(b, d, 1n+c, le_sub(1n, Mg.Term.loose(b), c, most_r(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 1n), c, h))) : {T == Bk.Term.Let{q, a, _} : Bk.Term}
       {==}
     case Bk.Term.Typ{+a}:
-      %shift_low(a, d, c, h) : {Bk.Term.Typ{a} == Bk.Term.Typ{_} : Bk.Term}
+      %shift_low(a, d, c, h) : {T == Bk.Term.Typ{_} : Bk.Term}
       {==}
     case Bk.Term.Min{+a, +b}:
-      %shift_low(a, d, c, most_l(Mg.Term.loose(a), Mg.Term.loose(b), c, h)) : {Bk.Term.Min{a, b} == Bk.Term.Min{_, Ev.Term.shift(b, d, c)} : Bk.Term}
-      %shift_low(b, d, c, most_r(Mg.Term.loose(a), Mg.Term.loose(b), c, h)) : {Bk.Term.Min{a, b} == Bk.Term.Min{a, _} : Bk.Term}
+      %shift_low(a, d, c, most_l(Mg.Term.loose(a), Mg.Term.loose(b), c, h)) : {T == Bk.Term.Min{_, Ev.Term.shift(b, d, c)} : Bk.Term}
+      %shift_low(b, d, c, most_r(Mg.Term.loose(a), Mg.Term.loose(b), c, h)) : {T == Bk.Term.Min{a, _} : Bk.Term}
       {==}
     case Bk.Term.All{+q, +a, +b}:
-      %shift_low(a, d, c, most_l(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 1n), c, h)) : {Bk.Term.All{q, a, b} == Bk.Term.All{q, _, Ev.Term.shift(b, d, 1n+c)} : Bk.Term}
-      %shift_low(b, d, 1n+c, le_sub(1n, Mg.Term.loose(b), c, most_r(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 1n), c, h))) : {Bk.Term.All{q, a, b} == Bk.Term.All{q, a, _} : Bk.Term}
+      %shift_low(a, d, c, most_l(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 1n), c, h)) : {T == Bk.Term.All{q, _, Ev.Term.shift(b, d, 1n+c)} : Bk.Term}
+      %shift_low(b, d, 1n+c, le_sub(1n, Mg.Term.loose(b), c, most_r(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 1n), c, h))) : {T == Bk.Term.All{q, a, _} : Bk.Term}
       {==}
     case Bk.Term.Lam{+q, +a}:
-      %shift_low(a, d, 1n+c, le_sub(1n, Mg.Term.loose(a), c, h)) : {Bk.Term.Lam{q, a} == Bk.Term.Lam{q, _} : Bk.Term}
+      %shift_low(a, d, 1n+c, le_sub(1n, Mg.Term.loose(a), c, h)) : {T == Bk.Term.Lam{q, _} : Bk.Term}
       {==}
     case Bk.Term.App{+q, +a, +b}:
-      %shift_low(a, d, c, most_l(Mg.Term.loose(a), Mg.Term.loose(b), c, h)) : {Bk.Term.App{q, a, b} == Bk.Term.App{q, _, Ev.Term.shift(b, d, c)} : Bk.Term}
-      %shift_low(b, d, c, most_r(Mg.Term.loose(a), Mg.Term.loose(b), c, h)) : {Bk.Term.App{q, a, b} == Bk.Term.App{q, a, _} : Bk.Term}
+      %shift_low(a, d, c, most_l(Mg.Term.loose(a), Mg.Term.loose(b), c, h)) : {T == Bk.Term.App{q, _, Ev.Term.shift(b, d, c)} : Bk.Term}
+      %shift_low(b, d, c, most_r(Mg.Term.loose(a), Mg.Term.loose(b), c, h)) : {T == Bk.Term.App{q, a, _} : Bk.Term}
       {==}
     case Bk.Term.Sig{+q, +a, +b}:
-      %shift_low(a, d, c, most_l(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 1n), c, h)) : {Bk.Term.Sig{q, a, b} == Bk.Term.Sig{q, _, Ev.Term.shift(b, d, 1n+c)} : Bk.Term}
-      %shift_low(b, d, 1n+c, le_sub(1n, Mg.Term.loose(b), c, most_r(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 1n), c, h))) : {Bk.Term.Sig{q, a, b} == Bk.Term.Sig{q, a, _} : Bk.Term}
+      %shift_low(a, d, c, most_l(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 1n), c, h)) : {T == Bk.Term.Sig{q, _, Ev.Term.shift(b, d, 1n+c)} : Bk.Term}
+      %shift_low(b, d, 1n+c, le_sub(1n, Mg.Term.loose(b), c, most_r(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 1n), c, h))) : {T == Bk.Term.Sig{q, a, _} : Bk.Term}
       {==}
     case Bk.Term.Tup{+q, +a, +b}:
-      %shift_low(a, d, c, most_l(Mg.Term.loose(a), Mg.Term.loose(b), c, h)) : {Bk.Term.Tup{q, a, b} == Bk.Term.Tup{q, _, Ev.Term.shift(b, d, c)} : Bk.Term}
-      %shift_low(b, d, c, most_r(Mg.Term.loose(a), Mg.Term.loose(b), c, h)) : {Bk.Term.Tup{q, a, b} == Bk.Term.Tup{q, a, _} : Bk.Term}
+      %shift_low(a, d, c, most_l(Mg.Term.loose(a), Mg.Term.loose(b), c, h)) : {T == Bk.Term.Tup{q, _, Ev.Term.shift(b, d, c)} : Bk.Term}
+      %shift_low(b, d, c, most_r(Mg.Term.loose(a), Mg.Term.loose(b), c, h)) : {T == Bk.Term.Tup{q, a, _} : Bk.Term}
       {==}
     case Bk.Term.Prj{+a}:
-      %shift_low(a, d, c, h) : {Bk.Term.Prj{a} == Bk.Term.Prj{_} : Bk.Term}
+      %shift_low(a, d, c, h) : {T == Bk.Term.Prj{_} : Bk.Term}
       {==}
-    case Bk.Term.Enu{+ks}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+k}:
+    case Bk.Term.Lab{_}:
       {==}
     case Bk.Term.Mat{+k, +a, +b}:
-      %shift_low(a, d, c, most_l(Mg.Term.loose(a), Mg.Term.loose(b), c, h)) : {Bk.Term.Mat{k, a, b} == Bk.Term.Mat{k, _, Ev.Term.shift(b, d, c)} : Bk.Term}
-      %shift_low(b, d, c, most_r(Mg.Term.loose(a), Mg.Term.loose(b), c, h)) : {Bk.Term.Mat{k, a, b} == Bk.Term.Mat{k, a, _} : Bk.Term}
+      %shift_low(a, d, c, most_l(Mg.Term.loose(a), Mg.Term.loose(b), c, h)) : {T == Bk.Term.Mat{k, _, Ev.Term.shift(b, d, c)} : Bk.Term}
+      %shift_low(b, d, c, most_r(Mg.Term.loose(a), Mg.Term.loose(b), c, h)) : {T == Bk.Term.Mat{k, a, _} : Bk.Term}
       {==}
     case Bk.Term.Efq{}:
       {==}
     case Bk.Term.Eql{+a, +b, +x}:
-      %shift_low(a, d, c, most_l(Mg.Term.loose(a), Mg.Term.loose(b), c, most_l(Mg.Most(Mg.Term.loose(a), Mg.Term.loose(b)), Mg.Term.loose(x), c, h))) : {Bk.Term.Eql{a, b, x} == Bk.Term.Eql{_, Ev.Term.shift(b, d, c), Ev.Term.shift(x, d, c)} : Bk.Term}
-      %shift_low(b, d, c, most_r(Mg.Term.loose(a), Mg.Term.loose(b), c, most_l(Mg.Most(Mg.Term.loose(a), Mg.Term.loose(b)), Mg.Term.loose(x), c, h))) : {Bk.Term.Eql{a, b, x} == Bk.Term.Eql{a, _, Ev.Term.shift(x, d, c)} : Bk.Term}
-      %shift_low(x, d, c, most_r(Mg.Most(Mg.Term.loose(a), Mg.Term.loose(b)), Mg.Term.loose(x), c, h)) : {Bk.Term.Eql{a, b, x} == Bk.Term.Eql{a, b, _} : Bk.Term}
+      %shift_low(a, d, c, most_l(Mg.Term.loose(a), Mg.Term.loose(b), c, most_l(Mg.Most(Mg.Term.loose(a), Mg.Term.loose(b)), Mg.Term.loose(x), c, h))) : {T == Bk.Term.Eql{_, Ev.Term.shift(b, d, c), Ev.Term.shift(x, d, c)} : Bk.Term}
+      %shift_low(b, d, c, most_r(Mg.Term.loose(a), Mg.Term.loose(b), c, most_l(Mg.Most(Mg.Term.loose(a), Mg.Term.loose(b)), Mg.Term.loose(x), c, h))) : {T == Bk.Term.Eql{a, _, Ev.Term.shift(x, d, c)} : Bk.Term}
+      %shift_low(x, d, c, most_r(Mg.Most(Mg.Term.loose(a), Mg.Term.loose(b)), Mg.Term.loose(x), c, h)) : {T == Bk.Term.Eql{a, b, _} : Bk.Term}
       {==}
     case Bk.Term.Rfl{}:
       {==}
     case Bk.Term.Rwt{+a, +b, +x}:
-      %shift_low(a, d, c, most_l(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 2n), c, most_l(Mg.Most(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 2n)), Mg.Term.loose(x), c, h))) : {Bk.Term.Rwt{a, b, x} == Bk.Term.Rwt{_, Ev.Term.shift(b, d, 2n+c), Ev.Term.shift(x, d, c)} : Bk.Term}
-      %shift_low(b, d, 2n+c, le_sub(2n, Mg.Term.loose(b), c, most_r(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 2n), c, most_l(Mg.Most(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 2n)), Mg.Term.loose(x), c, h)))) : {Bk.Term.Rwt{a, b, x} == Bk.Term.Rwt{a, _, Ev.Term.shift(x, d, c)} : Bk.Term}
-      %shift_low(x, d, c, most_r(Mg.Most(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 2n)), Mg.Term.loose(x), c, h)) : {Bk.Term.Rwt{a, b, x} == Bk.Term.Rwt{a, b, _} : Bk.Term}
+      %shift_low(a, d, c, most_l(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 2n), c, most_l(Mg.Most(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 2n)), Mg.Term.loose(x), c, h))) : {T == Bk.Term.Rwt{_, Ev.Term.shift(b, d, 2n+c), Ev.Term.shift(x, d, c)} : Bk.Term}
+      %shift_low(b, d, 2n+c, le_sub(2n, Mg.Term.loose(b), c, most_r(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 2n), c, most_l(Mg.Most(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 2n)), Mg.Term.loose(x), c, h)))) : {T == Bk.Term.Rwt{a, _, Ev.Term.shift(x, d, c)} : Bk.Term}
+      %shift_low(x, d, c, most_r(Mg.Most(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 2n)), Mg.Term.loose(x), c, h)) : {T == Bk.Term.Rwt{a, b, _} : Bk.Term}
       {==}
 
 def lacks_high(T: Bk.Term, +i: Nat, +h: {Nat.is_le(Mg.Term.loose(T), i) == True{} : Bool}) -> {Mg.Term.lacks(T, i) == True{} : Bool}:
   match T:
     case Bk.Term.Var{+j}:
       lt_ne2(j, i, K.le.lt(j, i, h))
-    case Bk.Term.Ref{+k}:
+    case Bk.Term.Ref{_}:
       {==}
     case Bk.Term.Ann{+a, +b}:
       K.and.i(Mg.Term.lacks(a, i), Mg.Term.lacks(b, i), lacks_high(a, i, most_l(Mg.Term.loose(a), Mg.Term.loose(b), i, h)), lacks_high(b, i, most_r(Mg.Term.loose(a), Mg.Term.loose(b), i, h)))
-    case Bk.Term.Let{+q, +a, +b}:
+    case Bk.Term.Let{_, +a, +b}:
       K.and.i(Mg.Term.lacks(a, i), Mg.Term.lacks(b, 1n+i), lacks_high(a, i, most_l(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 1n), i, h)), lacks_high(b, 1n+i, le_sub(1n, Mg.Term.loose(b), i, most_r(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 1n), i, h))))
     case Bk.Term.Typ{+a}:
       lacks_high(a, i, h)
     case Bk.Term.Min{+a, +b}:
       K.and.i(Mg.Term.lacks(a, i), Mg.Term.lacks(b, i), lacks_high(a, i, most_l(Mg.Term.loose(a), Mg.Term.loose(b), i, h)), lacks_high(b, i, most_r(Mg.Term.loose(a), Mg.Term.loose(b), i, h)))
-    case Bk.Term.All{+q, +a, +b}:
+    case Bk.Term.All{_, +a, +b}:
       K.and.i(Mg.Term.lacks(a, i), Mg.Term.lacks(b, 1n+i), lacks_high(a, i, most_l(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 1n), i, h)), lacks_high(b, 1n+i, le_sub(1n, Mg.Term.loose(b), i, most_r(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 1n), i, h))))
-    case Bk.Term.Lam{+q, +a}:
+    case Bk.Term.Lam{_, +a}:
       lacks_high(a, 1n+i, le_sub(1n, Mg.Term.loose(a), i, h))
-    case Bk.Term.App{+q, +a, +b}:
+    case Bk.Term.App{_, +a, +b}:
       K.and.i(Mg.Term.lacks(a, i), Mg.Term.lacks(b, i), lacks_high(a, i, most_l(Mg.Term.loose(a), Mg.Term.loose(b), i, h)), lacks_high(b, i, most_r(Mg.Term.loose(a), Mg.Term.loose(b), i, h)))
-    case Bk.Term.Sig{+q, +a, +b}:
+    case Bk.Term.Sig{_, +a, +b}:
       K.and.i(Mg.Term.lacks(a, i), Mg.Term.lacks(b, 1n+i), lacks_high(a, i, most_l(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 1n), i, h)), lacks_high(b, 1n+i, le_sub(1n, Mg.Term.loose(b), i, most_r(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 1n), i, h))))
-    case Bk.Term.Tup{+q, +a, +b}:
+    case Bk.Term.Tup{_, +a, +b}:
       K.and.i(Mg.Term.lacks(a, i), Mg.Term.lacks(b, i), lacks_high(a, i, most_l(Mg.Term.loose(a), Mg.Term.loose(b), i, h)), lacks_high(b, i, most_r(Mg.Term.loose(a), Mg.Term.loose(b), i, h)))
     case Bk.Term.Prj{+a}:
       lacks_high(a, i, h)
-    case Bk.Term.Enu{+ks}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+k}:
+    case Bk.Term.Lab{_}:
       {==}
-    case Bk.Term.Mat{+k, +a, +b}:
+    case Bk.Term.Mat{_, +a, +b}:
       K.and.i(Mg.Term.lacks(a, i), Mg.Term.lacks(b, i), lacks_high(a, i, most_l(Mg.Term.loose(a), Mg.Term.loose(b), i, h)), lacks_high(b, i, most_r(Mg.Term.loose(a), Mg.Term.loose(b), i, h)))
     case Bk.Term.Efq{}:
       {==}
@@ -274,35 +274,35 @@ def name_up(k: Mg.Name, +a: Nat, +b: Nat, +l: {Nat.is_le(a, b) == True{} : Bool}
 # a level goes up
 def below_up(T: Bk.Term, +a1: Nat, +b1: Nat, +l: {Nat.is_le(a1, b1) == True{} : Bool}, +h: {Mg.Term.below(T, a1) == True{} : Bool}) -> {Mg.Term.below(T, b1) == True{} : Bool}:
   match T:
-    case Bk.Term.Var{+i}:
+    case Bk.Term.Var{_}:
       {==}
     case Bk.Term.Ref{+k}:
       name_up(k, a1, b1, l, h)
     case Bk.Term.Ann{+a, +b}:
       K.and.i(Mg.Term.below(a, b1), Mg.Term.below(b, b1), below_up(a, a1, b1, l, K.and.l(Mg.Term.below(a, a1), Mg.Term.below(b, a1), h)), below_up(b, a1, b1, l, K.and.r(Mg.Term.below(a, a1), Mg.Term.below(b, a1), h)))
-    case Bk.Term.Let{+q, +a, +b}:
+    case Bk.Term.Let{_, +a, +b}:
       K.and.i(Mg.Term.below(a, b1), Mg.Term.below(b, b1), below_up(a, a1, b1, l, K.and.l(Mg.Term.below(a, a1), Mg.Term.below(b, a1), h)), below_up(b, a1, b1, l, K.and.r(Mg.Term.below(a, a1), Mg.Term.below(b, a1), h)))
     case Bk.Term.Typ{+a}:
       below_up(a, a1, b1, l, h)
     case Bk.Term.Min{+a, +b}:
       K.and.i(Mg.Term.below(a, b1), Mg.Term.below(b, b1), below_up(a, a1, b1, l, K.and.l(Mg.Term.below(a, a1), Mg.Term.below(b, a1), h)), below_up(b, a1, b1, l, K.and.r(Mg.Term.below(a, a1), Mg.Term.below(b, a1), h)))
-    case Bk.Term.All{+q, +a, +b}:
+    case Bk.Term.All{_, +a, +b}:
       K.and.i(Mg.Term.below(a, b1), Mg.Term.below(b, b1), below_up(a, a1, b1, l, K.and.l(Mg.Term.below(a, a1), Mg.Term.below(b, a1), h)), below_up(b, a1, b1, l, K.and.r(Mg.Term.below(a, a1), Mg.Term.below(b, a1), h)))
-    case Bk.Term.Lam{+q, +a}:
+    case Bk.Term.Lam{_, +a}:
       below_up(a, a1, b1, l, h)
-    case Bk.Term.App{+q, +a, +b}:
+    case Bk.Term.App{_, +a, +b}:
       K.and.i(Mg.Term.below(a, b1), Mg.Term.below(b, b1), below_up(a, a1, b1, l, K.and.l(Mg.Term.below(a, a1), Mg.Term.below(b, a1), h)), below_up(b, a1, b1, l, K.and.r(Mg.Term.below(a, a1), Mg.Term.below(b, a1), h)))
-    case Bk.Term.Sig{+q, +a, +b}:
+    case Bk.Term.Sig{_, +a, +b}:
       K.and.i(Mg.Term.below(a, b1), Mg.Term.below(b, b1), below_up(a, a1, b1, l, K.and.l(Mg.Term.below(a, a1), Mg.Term.below(b, a1), h)), below_up(b, a1, b1, l, K.and.r(Mg.Term.below(a, a1), Mg.Term.below(b, a1), h)))
-    case Bk.Term.Tup{+q, +a, +b}:
+    case Bk.Term.Tup{_, +a, +b}:
       K.and.i(Mg.Term.below(a, b1), Mg.Term.below(b, b1), below_up(a, a1, b1, l, K.and.l(Mg.Term.below(a, a1), Mg.Term.below(b, a1), h)), below_up(b, a1, b1, l, K.and.r(Mg.Term.below(a, a1), Mg.Term.below(b, a1), h)))
     case Bk.Term.Prj{+a}:
       below_up(a, a1, b1, l, h)
-    case Bk.Term.Enu{+ks}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+k}:
+    case Bk.Term.Lab{_}:
       {==}
-    case Bk.Term.Mat{+k, +a, +b}:
+    case Bk.Term.Mat{_, +a, +b}:
       K.and.i(Mg.Term.below(a, b1), Mg.Term.below(b, b1), below_up(a, a1, b1, l, K.and.l(Mg.Term.below(a, a1), Mg.Term.below(b, a1), h)), below_up(b, a1, b1, l, K.and.r(Mg.Term.below(a, a1), Mg.Term.below(b, a1), h)))
     case Bk.Term.Efq{}:
       {==}

@@ -450,7 +450,7 @@ def read.of.mono(ok: Bool, +sz1: U32, +sz2: U32, +ws: Tr.Tree<Word(32n)>, +cs: T
   {Me.Read.of(Mm.Buffer{sz2, ws, cs}, j) == Some{x} : Maybe<&2, U32>}:
   match ok eok h:
     case True{} eok1 h1:
-      %Equal.sym(Bool, Me.Has(Mm.Buffer{sz2, ws, cs}, j), True{}, has.mono(sz1, sz2, ws, cs, j, hle, eok1)) :
+      %Equal.sym(Bool, Me.Has(Mm.Buffer{sz2, ws, cs}, j), ok, has.mono(sz1, sz2, ws, cs, j, hle, eok1)) :
         {Bool.pick(Maybe<&2, U32>, _, Some{U32{Mm.Buffer.word(Mm.Buffer{sz2, ws, cs}, j)}}, None{}) == Some{x} : Maybe<&2, U32>}
       h1
     case False{} _ h1:
@@ -483,6 +483,6 @@ def buf.split(mb: Maybe<&2, Mm.Buffer>, +sz: U32, h: {Maybe.map(&2, Mm.Buffer, U
   Sigma<&2, &2, Tr.Tree<Word(32n)>, ws => Sigma<&2, &2, Tr.Tree<Mm.Cell>, cs => {mb == Some{Mm.Buffer{sz, ws, cs}} : Maybe<&2, Mm.Buffer>}>>:
   match mb h:
     case None{} h0:
-      K.none.some(U32, Sigma<&2, &2, Tr.Tree<Word(32n)>, ws => Sigma<&2, &2, Tr.Tree<Mm.Cell>, cs => {None{} == Some{Mm.Buffer{sz, ws, cs}} : Maybe<&2, Mm.Buffer>}>>, sz, h0)
+      K.none.some(U32, Sigma<&2, &2, Tr.Tree<Word(32n)>, ws => Sigma<&2, &2, Tr.Tree<Mm.Cell>, cs => {mb == Some{Mm.Buffer{sz, ws, cs}} : Maybe<&2, Mm.Buffer>}>>, sz, h0)
     case Some{Mm.Buffer{+sz0, +ws, +cs}} h0:
       (ws, (cs, Equal.cong(U32, Maybe<&2, Mm.Buffer>, s => Some{Mm.Buffer{s, ws, cs}}, sz0, sz, K.some.inj(U32, sz0, sz, h0))))

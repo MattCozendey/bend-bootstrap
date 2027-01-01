@@ -32,13 +32,13 @@ import ./arr_log.bend as Alo
 
 def swap.other(ds: List<&2, A.Blk>, xs: List<&2, A.Blk>, +b: Nat, +x: A.Blk, +y: A.Blk, +sz: {A.Blk.size(x) == A.Blk.size(y) : Nat}, +d: Nat, +z: A.Blk, ne: {x == z : A.Blk} -> Empty, h: Ad.Swap(ds, xs, b, x, y), has: A.Dir.has(ds, d, z)) -> A.Dir.has(xs, d, z):
   match ds xs h has:
-    case Con{+x0, +rest} Con{+y0, +more} Inl{Tuple{e, Tuple{_, Tuple{e1, _}}}} Inl{Tuple{_, g}}:
-      Empty.absurd(A.Dir.has(Con{y0, more}, d, z), ne(Equal.trans(A.Blk, x, x0, z, Equal.sym(A.Blk, x0, x, e1), g)))
-    case Con{+x0, +rest} Con{+y0, +more} Inl{Tuple{e, _}} Inr{g}:
+    case Con{+x0, _} Con{_, _} Inl{Tuple{_, Tuple{_, Tuple{e1, _}}}} Inl{Tuple{_, g}}:
+      Empty.absurd(A.Dir.has(xs, d, z), ne(Equal.trans(A.Blk, x, x0, z, Equal.sym(A.Blk, x0, x, e1), g)))
+    case Con{_, _} Con{_, _} Inl{Tuple{e, _}} Inr{g}:
       Inr{(%e : A.Dir.has(_, d, z); g)}
     case Con{+x0, +rest} Con{+y0, +more} Inr{Tuple{e, sw}} Inl{Tuple{g1, g}}:
       Inl{(Equal.trans(Nat, A.Dir.end(more), A.Dir.end(rest), d, Equal.sym(Nat, A.Dir.end(rest), A.Dir.end(more), Ad.swap.end(rest, more, b, x, y, sz, sw)), g1), Equal.trans(A.Blk, y0, x0, z, Equal.sym(A.Blk, x0, y0, e), g))}
-    case Con{+x0, +rest} Con{+y0, +more} Inr{Tuple{e, sw}} Inr{g}:
+    case Con{_, +rest} Con{_, +more} Inr{Tuple{_, sw}} Inr{g}:
       Inr{swap.other(rest, more, b, x, y, sz, d, z, ne, sw, g)}
     case Nil{} +xs0 e _:
       Empty.absurd(A.Dir.has(xs0, d, z), e)
@@ -49,7 +49,7 @@ def linked.at(zs: List<&2, A.Blk>, +ds: List<&2, A.Blk>, +b: Nat, +x: A.Blk, l: 
   match zs l has:
     case Nil{} _ e:
       Empty.absurd(A.Blk.linked(x, b, ds), e)
-    case Con{+x0, +rest} Tuple{l0, _} Inl{Tuple{e, g}}:
+    case Con{_, +rest} Tuple{l0, _} Inl{Tuple{e, g}}:
       %e : A.Blk.linked(x, _, ds)
       %g : A.Blk.linked(_, A.Dir.end(rest), ds)
       l0
@@ -114,7 +114,7 @@ def enter.go(+f: Nt.Wd, +g: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +c: Nat, +m:
 # LAW: the words of an entry in the free room of a chunk give one more version of the log
 def ents.fine(e: A.Ent, +vs: List<&2, A.Ent>, h: A.Ents.fine([e]), g: A.Ents.fine(vs)) -> A.Ents.fine(Con{e, vs}):
   match e h:
-    case A.Ent{+t, +b, +p, +j, +w} Tuple{l, _}:
+    case A.Ent{_, _, _, _, _} Tuple{l, _}:
       (l, g)
 
 def log.fine(+m: Nat, +c: Nat, +vs: List<&2, A.Ent>, h: A.Blk.fine(A.Log{m, vs}, c)) -> A.Ents.fine(vs):

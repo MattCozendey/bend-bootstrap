@@ -108,10 +108,10 @@ def args(as: List<&2, U32>, ws: List<&2, Sx.Val>, +w: Here, +vals: F.Vals(), +re
       {==}
     case Con{+a, +as2} Con{+x, +ws2} Tuple{g, k}:
       Sp.values.con(At(w, vals, rest, p), C(w), a, x, as2, ws2, g, args(as2, ws2, w, vals, rest, p, k))
-    case Nil{} Con{+x, +ws2} z:
-      Empty.absurd({Some{Nil{}} == Some{Con{x, ws2}} : Maybe<&2, List<&2, Sx.Val>>}, z)
-    case Con{+a, +as2} Nil{} z:
-      Empty.absurd({Ln.Lane.values(Con{a, as2}, At(w, vals, rest, p), C(w)) == Some{Nil{}} : Maybe<&2, List<&2, Sx.Val>>}, z)
+    case Nil{} Con{_, _} z:
+      Empty.absurd({Some{as} == Some{ws} : Maybe<&2, List<&2, Sx.Val>>}, z)
+    case Con{_, _} Nil{} z:
+      Empty.absurd({Ln.Lane.values(as, At(w, vals, rest, p), C(w)) == Some{ws} : Maybe<&2, List<&2, Sx.Val>>}, z)
 
 def env.new(+w: Here, +ks: List<&2, U32>, +xs: List<&2, Sx.Val>, +vals: F.Vals(), +bs: Mm.Buffers, +ds: Mm.Buffers, +n: U32, +v: Sx.Val, h: Env(w, ks, xs, vals, bs),
   ok: Yes(F.New(n, F.Fix.n0(Here.f(w)), ks)), m: E.Mem(F.Fix.a(Here.f(w)), ds, Here.m(w))) -> Env(w, Con{n, ks}, Con{v, xs}, Tr.Tree.set(Sx.Val, vals, n, v), ds):
@@ -333,7 +333,7 @@ def bin(t: Bool, +o: Sh.Bin, +w: Here, +rest: List<&2, Sx.Ins>, +ks: List<&2, U3
         vals => g => two(Here.f(w), vals, i, j, Sp.Lit(x), Sp.Lit(y), ks, xs, g),
         Equal.trans(Maybe<&2, Sx.Val>, Vl.Val.apply(Tt.Bin.opc(o), [Sp.Lit(x), Sp.Lit(y)], Nil{}, Tt.Ty.word(), Ln.Code.exact(C(w))), O.Gives(Sh.Bin.is_test(o), o, x, y), Some{Sp.Lit(z)},
           O.bin(o, x, y, Tt.Ty.word(), Ln.Code.exact(C(w))),
-          (%Equal.sym(Bool, Sh.Bin.is_test(o), False{}, e) : {O.Gives(_, o, x, y) == Some{Sp.Lit(z)} : Maybe<&2, Sx.Val>};
+          (%Equal.sym(Bool, Sh.Bin.is_test(o), t, e) : {O.Gives(_, o, x, y) == Some{Sp.Lit(z)} : Maybe<&2, Sx.Val>};
             Equal.cong(Maybe<&2, U32>, Maybe<&2, Sx.Val>, m => O.Lits(m), Me.Bin.eval(o, x, y), Some{z}, h))),
         forget(w, rest, Con{i, ks}, Con{Sp.Lit(x), xs}, r, n, j, Sp.Lit(z), Sp.Lit(y), forget(w, rest, ks, xs, r, n, i, Sp.Lit(z), Sp.Lit(x), next)))
     case True{}:
@@ -349,7 +349,7 @@ def bin(t: Bool, +o: Sh.Bin, +w: Here, +rest: List<&2, Sx.Ins>, +ks: List<&2, U3
         Tt.Ty.bool(), Tt.Bin.opc(o), [i, j], Nil{}, [Sp.Lit(x), Sp.Lit(y)], Sx.Val.bool{b}, Al.and.l(a1, a2 && (a3 && a4), ok),
         vals => g => two(f, vals, i, j, Sp.Lit(x), Sp.Lit(y), ks, xs, g),
         Equal.trans(Maybe<&2, Sx.Val>, Vl.Val.apply(Tt.Bin.opc(o), [Sp.Lit(x), Sp.Lit(y)], Nil{}, Tt.Ty.bool(), Ln.Code.exact(C(w))), O.Gives(Sh.Bin.is_test(o), o, x, y), Some{Sx.Val.bool{b}},
-          O.bin(o, x, y, Tt.Ty.bool(), Ln.Code.exact(C(w))), (%Equal.sym(Bool, Sh.Bin.is_test(o), True{}, e) : {O.Gives(_, o, x, y) == Some{Sx.Val.bool{b}} : Maybe<&2, Sx.Val>}; {==})),
+          O.bin(o, x, y, Tt.Ty.bool(), Ln.Code.exact(C(w))), (%Equal.sym(Bool, Sh.Bin.is_test(o), t, e) : {O.Gives(_, o, x, y) == Some{Sx.Val.bool{b}} : Maybe<&2, Sx.Val>}; {==})),
         pure(w, rest, Con{n, Con{j, Con{i, ks}}}, Con{Sx.Val.bool{b}, Con{Sp.Lit(y), Con{Sp.Lit(x), xs}}}, r, U32.inc(n), Tt.Ty.word(), Sx.Opc.Select{},
           [n, Sh.Ids.const(Ids(w), 1), Sh.Ids.const(Ids(w), 0)], Nil{}, [Sx.Val.bool{b}, Sp.Lit(1), Sp.Lit(0)], Sp.Lit(Me.Bit(b)), Al.and.l(a2, a3 && a4, k2),
           vals => g => bit.args(f, vals, n, Sx.Val.bool{b}, Con{j, Con{i, ks}}, Con{Sp.Lit(y), Con{Sp.Lit(x), xs}}, g, Al.and.l(a3, a4, k3), Al.and.r(a3, a4, k3)),
@@ -478,9 +478,9 @@ def exp(e: Sh.Exp, +w: Here, +rest: List<&2, Sx.Ins>, +n: U32, +ks: List<&2, U32
       +c2 = Exp.ok(z, f, j, Con{a, ks})
       +c3 = Bin.ok(t, f, u, Con{d, Con{a, ks}})
       +k2 = Al.and.r(c1, c2 && c3, ok)
-      given(U32, U32, Next(w, Tt.Exp.ins(Sh.Exp.op{o, y, z}, Ids(w), n, rest), ks, xs, Exp.cost(Sh.Exp.op{o, y, z}, r)), Eval(y, w),
+      given(U32, U32, Next(w, Tt.Exp.ins(e, Ids(w), n, rest), ks, xs, Exp.cost(e, r)), Eval(y, w),
         +v => Maybe.bind(&2, U32, U32, Eval(z, w), g => Me.Bin.eval(o, v, g)), x, h,
-        v => p => q => given(U32, U32, Next(w, Tt.Exp.ins(Sh.Exp.op{o, y, z}, Ids(w), n, rest), ks, xs, Exp.cost(Sh.Exp.op{o, y, z}, r)), Eval(z, w), g => Me.Bin.eval(o, v, g), x, q,
+        v => p => q => given(U32, U32, Next(w, Tt.Exp.ins(e, Ids(w), n, rest), ks, xs, Exp.cost(e, r)), Eval(z, w), g => Me.Bin.eval(o, v, g), x, q,
           g => p2 => q2 => exp(y, w, Tt.Exp.ins(z, Ids(w), j, Tt.Bin.ins(t, Tt.Bin.opc(o), a, d, Ids(w), u, rest)), n, ks, xs, Exp.cost(z, Bin.cost(t, r)), v, Al.and.l(c1, c2 && c3, ok), p,
             exp(z, w, Tt.Bin.ins(t, Tt.Bin.opc(o), a, d, Ids(w), u, rest), j, Con{a, ks}, Con{Sp.Lit(v), xs}, Bin.cost(t, r), g, Al.and.l(c2, c3, k2), p2,
               bin(t, o, w, rest, ks, xs, r, u, a, d, v, g, x, {==}, Al.and.r(c2, c3, k2), q2, next)))))
@@ -490,7 +490,7 @@ def exp(e: Sh.Exp, +w: Here, +rest: List<&2, Sx.Ins>, +n: U32, +ks: List<&2, U32
       +j = Tt.Exp.next(y, n)
       +c1 = Exp.ok(y, f, n, ks)
       +c2 = F.New(j, F.Fix.n0(f), Con{a, ks})
-      given(U32, U32, Next(w, Tt.Exp.ins(Sh.Exp.ones{y}, Ids(w), n, rest), ks, xs, Exp.cost(y, 1n+r)), Eval(y, w), v => Some{Me.Ones(v)}, x, h,
+      given(U32, U32, Next(w, Tt.Exp.ins(e, Ids(w), n, rest), ks, xs, Exp.cost(y, 1n+r)), Eval(y, w), v => Some{Me.Ones(v)}, x, h,
         v => p => q => exp(y, w, Con{Tt.Pure(j, Tt.Ty.word(), Sx.Opc.BitCount{}, [a]), rest}, n, ks, xs, 1n+r, v, Al.and.l(c1, c2, ok), p,
           pure(w, rest, Con{a, ks}, Con{Sp.Lit(v), xs}, r, j, Tt.Ty.word(), Sx.Opc.BitCount{}, [a], Nil{}, [Sp.Lit(v)], Sp.Lit(Me.Ones(v)), Al.and.r(c1, c2, ok),
             vals => g => one(f, vals, a, Sp.Lit(v), ks, xs, g), O.ones(v, Tt.Ty.word(), Ln.Code.exact(C(w))),
@@ -514,11 +514,11 @@ def exp(e: Sh.Exp, +w: Here, +rest: List<&2, Sx.Ins>, +n: U32, +ks: List<&2, U32
       +k3 = Al.and.r(c2, c3 && (c4 && (c5 && c6)), k2)
       +k4 = Al.and.r(c3, c4 && (c5 && c6), k3)
       +k5 = Al.and.r(c4, c5 && c6, k4)
-      given(U32, U32, Next(w, Tt.Exp.ins(Sh.Exp.pick{c, y, z}, Ids(w), n, rest), ks, xs, Exp.cost(Sh.Exp.pick{c, y, z}, r)), Eval(c, w),
+      given(U32, U32, Next(w, Tt.Exp.ins(e, Ids(w), n, rest), ks, xs, Exp.cost(e, r)), Eval(c, w),
         +v => Maybe.bind(&2, U32, U32, Eval(y, w), +g => Maybe.bind(&2, U32, U32, Eval(z, w), s => Some{Me.Pick(v, g, s)})), x, h,
-        v => p => q => given(U32, U32, Next(w, Tt.Exp.ins(Sh.Exp.pick{c, y, z}, Ids(w), n, rest), ks, xs, Exp.cost(Sh.Exp.pick{c, y, z}, r)), Eval(y, w),
+        v => p => q => given(U32, U32, Next(w, Tt.Exp.ins(e, Ids(w), n, rest), ks, xs, Exp.cost(e, r)), Eval(y, w),
           +g => Maybe.bind(&2, U32, U32, Eval(z, w), s => Some{Me.Pick(v, g, s)}), x, q,
-          g => p2 => q2 => given(U32, U32, Next(w, Tt.Exp.ins(Sh.Exp.pick{c, y, z}, Ids(w), n, rest), ks, xs, Exp.cost(Sh.Exp.pick{c, y, z}, r)), Eval(z, w), s => Some{Me.Pick(v, g, s)}, x, q2,
+          g => p2 => q2 => given(U32, U32, Next(w, Tt.Exp.ins(e, Ids(w), n, rest), ks, xs, Exp.cost(e, r)), Eval(z, w), s => Some{Me.Pick(v, g, s)}, x, q2,
             s => p3 => q3 => exp(c, w, Con{Tt.Test.ins(i, Ids(w), t), Tt.Exp.ins(y, Ids(w), U32.inc(t), Tt.Exp.ins(z, Ids(w), j,
                 Con{Tt.Pure(u, Tt.Ty.word(), Sx.Opc.Select{}, [t, a, d]), rest}))}, n, ks, xs, 1n+Exp.cost(y, Exp.cost(z, 1n+r)), v, Al.and.l(c1, c2 && (c3 && (c4 && (c5 && c6))), ok), p,
               test(w, Tt.Exp.ins(y, Ids(w), U32.inc(t), Tt.Exp.ins(z, Ids(w), j, Con{Tt.Pure(u, Tt.Ty.word(), Sx.Opc.Select{}, [t, a, d]), rest})), ks, xs, Exp.cost(y, Exp.cost(z, 1n+r)), t, i, v,

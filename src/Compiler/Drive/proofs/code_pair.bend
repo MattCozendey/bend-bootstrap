@@ -32,8 +32,8 @@ import ./test_ent.bend as En
 # only a pair can be taken apart
 def split.off(v: Cd.Val, -d: Bool, -c: Cd.Code, -e: Cd.Val, -fs: List<&2, Cd.Frame>, h: {R.K.is_pair(v) == False{} : Bool}) -> {Cd.Step.split(d, v, c, e, fs) == Cd.Step.stuck{} : Cd.Step}:
   match v:
-    case Cd.Val.tup{q, a, b}:
-      K.ft({Cd.Step.split(d, Cd.Val.tup{q, a, b}, c, e, fs) == Cd.Step.stuck{} : Cd.Step}, h)
+    case Cd.Val.tup{_, _, _}:
+      K.ft({Cd.Step.split(d, v, c, e, fs) == Cd.Step.stuck{} : Cd.Step}, h)
     case Cd.Val.lab{_}:
       {==}
     case Cd.Val.rfl{}:
@@ -53,8 +53,8 @@ def split.off(v: Cd.Val, -d: Bool, -c: Cd.Code, -e: Cd.Val, -fs: List<&2, Cd.Fra
 
 def unpair.off(v: Cd.Val, -c: Cd.Code, -e: Cd.Val, -fs: List<&2, Cd.Frame>, h: {R.K.is_pair(v) == False{} : Bool}) -> {Cd.Step.unpair(v, c, e, fs) == Cd.Step.stuck{} : Cd.Step}:
   match v:
-    case Cd.Val.tup{q, a, b}:
-      K.ft({Cd.Step.unpair(Cd.Val.tup{q, a, b}, c, e, fs) == Cd.Step.stuck{} : Cd.Step}, h)
+    case Cd.Val.tup{_, _, _}:
+      K.ft({Cd.Step.unpair(v, c, e, fs) == Cd.Step.stuck{} : Cd.Step}, h)
     case Cd.Val.lab{_}:
       {==}
     case Cd.Val.rfl{}:
@@ -226,11 +226,11 @@ def split.hit(d: Bool, q: Bk.Quan, +a0: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.S
   R.Ran.is(R.Ran.step(Fl.Step.if(Nt.Bool.is_eq(d, Cd.Quan.is_dead(q)), Fl.State{Fl.Code.stuck{}, Tw.binds(env, u, w), Nil{}})), x, split.next(d, a0, c2, e, fs, t, o, i, e0)):
   match d q:
     case True{} Bk.Quan.Q0{}:
-      split.take(True{}, a0, c2, e, fs, t, o, x, env, r, n, h, xs, gs, p, b, i, e0, Bk.Quan.Q0{}, y, z, m, en, u, w, d1, d2, {==}, {==}, k)
+      split.take(d, a0, c2, e, fs, t, o, x, env, r, n, h, xs, gs, p, b, i, e0, q, y, z, m, en, u, w, d1, d2, {==}, {==}, k)
     case False{} Bk.Quan.Q1{}:
-      split.take(False{}, a0, c2, e, fs, t, o, x, env, r, n, h, xs, gs, p, b, i, e0, Bk.Quan.Q1{}, y, z, m, en, u, w, d1, d2, {==}, {==}, k)
+      split.take(d, a0, c2, e, fs, t, o, x, env, r, n, h, xs, gs, p, b, i, e0, q, y, z, m, en, u, w, d1, d2, {==}, {==}, k)
     case False{} Bk.Quan.Q2{}:
-      split.take(False{}, a0, c2, e, fs, t, o, x, env, r, n, h, xs, gs, p, b, i, e0, Bk.Quan.Q2{}, y, z, m, en, u, w, d1, d2, {==}, {==}, k)
+      split.take(d, a0, c2, e, fs, t, o, x, env, r, n, h, xs, gs, p, b, i, e0, q, y, z, m, en, u, w, d1, d2, {==}, {==}, k)
     case True{} Bk.Quan.Q1{}:
       (1n+n, k)
     case True{} Bk.Quan.Q2{}:
@@ -247,7 +247,7 @@ def split.two(w: Maybe<&2, Fl.Two>, +d: Bool, +a0: Cd.Atom, +c2: Cd.Code, +e: Li
       (+y, l2) = l
       (+z, l3) = l2
       (+d1, l4) = l3
-      Ki.p2.use(V.Is(R.Cx.env(x), w0, z), {v == Cd.Val.tup{q, y, z} : Cd.Val}, R.Ran.is(R.Ran.step(Fl.Step.split(d, Some{Fl.Two{q, u, w0}}, Fl.Code.stuck{}, env, Nil{})), x, split.next(d, a0, c2, e, fs, t, o, i, e0)), l4,
+      Ki.p2.use(V.Is(R.Cx.env(x), w0, z), {v == Cd.Val.tup{q, y, z} : Cd.Val}, R.Ran.is(R.Ran.step(Fl.Step.split(d, w, Fl.Code.stuck{}, env, Nil{})), x, split.next(d, a0, c2, e, fs, t, o, i, e0)), l4,
         d2 => ev => split.hit(d, q, a0, c2, e, fs, t, o, x, env, r, n, h, xs, gs, p, b, i, e0, y, z, (%ev : R.Is(D.Rho.at(r, i), _); m : R.Is(D.Rho.at(r, i), Cd.Val.tup{q, y, z})),
           (%ev : R.EntOk(e0, x, i, env, r, _); en : R.EntOk(e0, x, i, env, r, Cd.Val.tup{q, y, z})), u, w0, d1, d2,
           (%ev : {R.Cx.at(x, 1n+n) == Cd.Step.split(d, _, c2, xs, gs) : Cd.Step}; k : {R.Cx.at(x, 1n+n) == Cd.Step.split(d, Cd.Val.tup{q, y, z}, c2, xs, gs) : Cd.Step})))

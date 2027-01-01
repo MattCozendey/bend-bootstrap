@@ -40,7 +40,7 @@ def low.is(-n: Nu.Nums, -x: Nt.Wd, -hx: U32, -lx: U32, -a: Nat, w: Re.Whole(n, x
 def load(x: Nt.Wd, +p: Pc.Pl, +i: Nat, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +hx: U32, +lx: U32, +r: Pc.Ready(p), +w: Nt.Wd, +hp: Em.Hp, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +few: A.Few(pages), +s: Sa.Sees(p, hp, ws, m, gs, pages), rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +e: {Nt.Mem.load(m, pages, x, i) == Some{w} : Maybe<&2, Nt.Wd>}) -> Sr.Gets(p, Em.Put.load(i, ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, st, w):
   match x:
     case Nt.Wd.ptr{+t, +d, +a, +uw1669}:
-      Sr.load.adr(p, a, i, ps, st, h, l, hx, lx, r, w, hp, ws, m, gs, pages, few, s, low.is(Pc.Pl.n(p), Nt.Wd.ptr{t, d, a, uw1669}, hx, lx, a, rx, Ot.cell.lo(t, d, a, uw1669, Pc.Pl.n(p))), e)
+      Sr.load.adr(p, a, i, ps, st, h, l, hx, lx, r, w, hp, ws, m, gs, pages, few, s, low.is(Pc.Pl.n(p), x, hx, lx, a, rx, Ot.cell.lo(t, d, a, uw1669, Pc.Pl.n(p))), e)
     case Nt.Wd.ctor{_}:
       K.none.some(Nt.Wd, Sr.Gets(p, Em.Put.load(i, ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, st, w), w, e)
     case Nt.Wd.odd{_}:
@@ -70,7 +70,7 @@ def load(x: Nt.Wd, +p: Pc.Pl, +i: Nat, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l:
     case Nt.Wd.fwd{_}:
       K.none.some(Nt.Wd, Sr.Gets(p, Em.Put.load(i, ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, st, w), w, e)
     case Nt.Wd.adr{+a}:
-      Sr.load.adr(p, a, i, ps, st, h, l, hx, lx, r, w, hp, ws, m, gs, pages, few, s, low.is(Pc.Pl.n(p), Nt.Wd.adr{a}, hx, lx, a, rx, {==}), e)
+      Sr.load.adr(p, a, i, ps, st, h, l, hx, lx, r, w, hp, ws, m, gs, pages, few, s, low.is(Pc.Pl.n(p), x, hx, lx, a, rx, {==}), e)
     case Nt.Wd.num{_}:
       K.none.some(Nt.Wd, Sr.Gets(p, Em.Put.load(i, ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, st, w), w, e)
     case Nt.Wd.slot{_, _}:
@@ -224,7 +224,7 @@ def byte.if(b: Bool, -m: Sa.Wds(), -a: Nat, -i: Nat, -w: Nt.Wd, e: {Nt.Raw.get(N
     case True{}:
       ({==}, e)
     case False{}:
-      K.none.some(Nt.Wd, K.P2({False{} == True{} : Bool}, {Nt.Raw.get(Some{Nt.Mem.get(m, a)}, i) == Some{w} : Maybe<&2, Nt.Wd>}), w, e)
+      K.none.some(Nt.Wd, K.P2({b == True{} : Bool}, {Nt.Raw.get(Some{Nt.Mem.get(m, a)}, i) == Some{w} : Maybe<&2, Nt.Wd>}), w, e)
 
 # the byte i of the word a, when the byte c after the address b is there
 def byte.place(pl: Nt.Place, +p: Pc.Pl, +b: Nat, +c: Nat, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p), +w: Nt.Wd, +fb: {N.fits(32n, b) == True{} : Bool}, +fc: {N.fits(32n, c) == True{} : Bool}, +hp: Em.Hp, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +few: A.Few(pages), +s: Sa.Sees(p, hp, ws, m, gs, pages), +ep: {Nt.Place.of(c, b) == pl : Nt.Place}, +e: {Nt.Mem.byte(m, pages, pl) == Some{w} : Maybe<&2, Nt.Wd>}) -> Sr.Gets(p, Byte.put(ps), Con{Fg.El.w{0, U32.from_nat(c)}, Con{Fg.El.w{Op.Ah(b), Op.Al(b)}, st}}, h, l, ps, st, w):

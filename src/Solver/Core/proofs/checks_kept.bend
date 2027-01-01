@@ -63,7 +63,7 @@ def is_con(xs: Why()) -> Bool:
 def put_nil(bad: Bool, -k: List<&2, Word(8n)>, -j: Nat, -b: Word(8n), -why: Why(), h: {V.Why.put(bad, k, j, b, why) == Nil{} : Why()}) -> Sp.And<{bad == False{} : Bool}, {why == Nil{} : Why()}>:
   match bad:
     case True{}:
-      K.ft(Sp.And<{True{} == False{} : Bool}, {why == Nil{} : Why()}>, Equal.cong(Why(), Bool, x => is_con(x), V.Why.put(True{}, k, j, b, why), Nil{}, h))
+      K.ft(Sp.And<{bad == False{} : Bool}, {why == Nil{} : Why()}>, Equal.cong(Why(), Bool, x => is_con(x), V.Why.put(bad, k, j, b, why), Nil{}, h))
     case False{}:
       Sp.And{{==}, h}
 
@@ -83,7 +83,7 @@ def one_if(fits: Bool, one: Bool, hf: Is(fits), h: {Bool.and(fits, Bool.not(one)
     case True{} True{}:
       {==}
     case True{} False{}:
-      K.ft(Is(False{}), h)
+      K.ft(Is(one), h)
     case False{} _:
       K.ff(Is(one), hf)
 
@@ -127,8 +127,8 @@ def kept_stands(m: Maybe<&2, O.One>, h: Is(O.One.is_kept(m))) -> Is(O.One.stands
   match m:
     case Some{O.One.kept{}}:
       {==}
-    case Some{O.One{s, shown, stands}}:
-      K.ff(Is(O.One.stands(Some{O.One{s, shown, stands}})), h)
+    case Some{O.One{_, _, _}}:
+      K.ff(Is(O.One.stands(m)), h)
     case None{}:
       K.ff(Is(False{}), h)
 
@@ -152,9 +152,9 @@ def kept_go(rest: List<&2, Bk.Def>, same: Bool, +j: List<&2, Word(8n)>, +b: Word
       +e = Np.name.eq(j, k, es)
       Ok.kept_kept(rest, more, old, V.One.kept.put(one, j, ones), k, kept_stands(Nm.Trie.get(O.One, k, V.One.kept.put(one, j, ones)), put_here(one, j, ones, k, K.and.i(V.Byte.is_one(b), Bool.not(Y.Marks.has(j, old)), h1, not_old(j, k, old, e, hn)), e)))
     case Nil{} False{} more _:
-      K.ff(Is(O.Ones.has(V.Ones.kept(Nil{}, more, old, V.One.kept.put(Bool.and(V.Byte.is_one(b), Bool.not(Y.Marks.has(j, old))), j, ones)), k)), hk)
-    case Con{d, rest2} False{} Nil{} _:
-      no_len2(Is(O.Ones.has(V.Ones.kept(Con{d, rest2}, Nil{}, old, V.One.kept.put(Bool.and(V.Byte.is_one(b), Bool.not(Y.Marks.has(j, old))), j, ones)), k)), List.length(&2, Bk.Def, rest2), Equal.sym(Nat, 0n, 1n+List.length(&2, Bk.Def, rest2), hl))
+      K.ff(Is(O.Ones.has(V.Ones.kept(rest, more, old, V.One.kept.put(Bool.and(V.Byte.is_one(b), Bool.not(Y.Marks.has(j, old))), j, ones)), k)), hk)
+    case Con{_, rest2} False{} Nil{} _:
+      no_len2(Is(O.Ones.has(V.Ones.kept(rest, more, old, V.One.kept.put(Bool.and(V.Byte.is_one(b), Bool.not(Y.Marks.has(j, old))), j, ones)), k)), List.length(&2, Bk.Def, rest2), Equal.sym(Nat, 0n, 1n+List.length(&2, Bk.Def, rest2), hl))
     case Con{Bk.Def{+j2, +T, +v, +o}, +rest2} False{} Con{+b2, +more2} Sp.And{+h2, ha2}:
       +one = Bool.and(V.Byte.is_one(b), Bool.not(Y.Marks.has(j, old)))
       kept_go(rest2, Sd.Name.is_eq(j2, k), j2, b2, more2, old, V.One.kept.put(one, j, ones), k, {==}, len_tail(Bk.Def{j2, T, v, o}, rest2, b2, more2, hl), ha2, h2, hk, hn)
@@ -164,9 +164,9 @@ def kept_mark(ds: List<&2, Bk.Def>, bs: List<&2, Word(8n)>, +old: Nm.Trie<Bool>,
   +hn: {Y.Marks.has(k, old) == False{} : Bool}) -> Is(O.Ones.has(V.Ones.kept(ds, bs, old, ones), k)):
   match ds bs ha:
     case Nil{} _ _:
-      K.ff(Is(O.Ones.has(V.Ones.kept(Nil{}, bs, old, ones), k)), hk)
-    case Con{d, rest} Nil{} _:
-      no_len(Is(O.Ones.has(V.Ones.kept(Con{d, rest}, Nil{}, old, ones), k)), List.length(&2, Bk.Def, rest), hl)
+      K.ff(Is(O.Ones.has(V.Ones.kept(ds, bs, old, ones), k)), hk)
+    case Con{_, rest} Nil{} _:
+      no_len(Is(O.Ones.has(V.Ones.kept(ds, bs, old, ones), k)), List.length(&2, Bk.Def, rest), hl)
     case Con{Bk.Def{+j, +T, +v, +o}, +rest} Con{+b, +more} Sp.And{+h1, ha}:
       kept_go(rest, Sd.Name.is_eq(j, k), j, b, more, old, ones, k, {==}, len_tail(Bk.Def{j, T, v, o}, rest, b, more, hl), ha, h1, hk, hn)
 
@@ -322,11 +322,11 @@ def keep_same(same: Bool, kept: Bool, +n: List<&2, Word(8n)>, +d: Bk.Def, +rest:
   match same kept:
     case True{} True{}:
       %Equal.sym(List<&2, Word(8n)>, L.Def.name(d), n, en) : Is(Bool.or(Sd.Name.is_eq(_, k), Th.Names.has(Sl.Defs.names(D.Defs.keep(rest, ks)), k)))
-      %Equal.sym(Bool, Sd.Name.is_eq(n, k), True{}, es) : Is(Bool.or(_, Th.Names.has(Sl.Defs.names(D.Defs.keep(rest, ks)), k)))
+      %Equal.sym(Bool, Sd.Name.is_eq(n, k), same, es) : Is(Bool.or(_, Th.Names.has(Sl.Defs.names(D.Defs.keep(rest, ks)), k)))
       {==}
     case True{} False{}:
       +e = Np.name.eq(n, k, es)
-      K.ft(Is(Th.Names.has(Sl.Defs.names(D.Defs.keep(rest, ks)), k)), Equal.trans(Bool, True{}, Th.Names.has(ks, n), False{}, Equal.sym(Bool, Th.Names.has(ks, n), True{}, (%Equal.sym(List<&2, Word(8n)>, n, k, e) : Is(Th.Names.has(ks, _)); hk)), ek))
+      K.ft(Is(Th.Names.has(Sl.Defs.names(D.Defs.keep(rest, ks)), k)), Equal.trans(Bool, same, Th.Names.has(ks, n), kept, Equal.sym(Bool, Th.Names.has(ks, n), same, (%Equal.sym(List<&2, Word(8n)>, n, k, e) : Is(Th.Names.has(ks, _)); hk)), ek))
     case False{} True{}:
       %Equal.sym(List<&2, Word(8n)>, L.Def.name(d), n, en) : Is(Bool.or(Sd.Name.is_eq(_, k), Th.Names.has(Sl.Defs.names(D.Defs.keep(rest, ks)), k)))
       Ok.or_right2(Sd.Name.is_eq(n, k), Th.Names.has(Sl.Defs.names(D.Defs.keep(rest, ks)), k), ih(h))

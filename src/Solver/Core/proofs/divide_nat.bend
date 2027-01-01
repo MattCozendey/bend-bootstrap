@@ -86,7 +86,7 @@ def bool.same(a: Bool, b: Bool, f: {a == True{} : Bool} -> {b == True{} : Bool},
     case True{} True{}:
       {==}
     case True{} False{}:
-      Equal.sym(Bool, False{}, True{}, f({==}))
+      Equal.sym(Bool, b, a, f({==}))
     case False{} True{}:
       g({==})
     case False{} False{}:
@@ -186,13 +186,13 @@ def fin(g: Bool, +p: Nat, +w: Nat, +q: Nat, +n: Nat, +b: Nat, +e: {Nat.is_le(b, 
   {Sd.Word.divmod.fin(p, w, N.from(p, q), N.from(w, n), N.from(w, b), g) == (N.from(1n+p, Q.bit(g, q)), N.from(w, Left(g, n, b))) : Word(1n+p) & Word(w)}:
   match g:
     case True{}:
-      %Equal.sym(Word(1n+p), N.from(1n+p, Q.bit(True{}, q)), WCon{True{}, N.from(p, q)}, Q.from.bit(True{}, q, p)) :
-        {Sd.Word.divmod.fin(p, w, N.from(p, q), N.from(w, n), N.from(w, b), True{}) == (_, N.from(w, Nat.sub(n, b))) : Word(1n+p) & Word(w)}
-      %N.sub.le(n, b, w, e) : {Sd.Word.divmod.fin(p, w, N.from(p, q), N.from(w, n), N.from(w, b), True{}) == (WCon{True{}, N.from(p, q)}, _) : Word(1n+p) & Word(w)}
+      %Equal.sym(Word(1n+p), N.from(1n+p, Q.bit(g, q)), WCon{g, N.from(p, q)}, Q.from.bit(g, q, p)) :
+        {Sd.Word.divmod.fin(p, w, N.from(p, q), N.from(w, n), N.from(w, b), g) == (_, N.from(w, Nat.sub(n, b))) : Word(1n+p) & Word(w)}
+      %N.sub.le(n, b, w, e) : {Sd.Word.divmod.fin(p, w, N.from(p, q), N.from(w, n), N.from(w, b), g) == (WCon{g, N.from(p, q)}, _) : Word(1n+p) & Word(w)}
       {==}
     case False{}:
-      %Equal.sym(Word(1n+p), N.from(1n+p, Q.bit(False{}, q)), WCon{False{}, N.from(p, q)}, Q.from.bit(False{}, q, p)) :
-        {Sd.Word.divmod.fin(p, w, N.from(p, q), N.from(w, n), N.from(w, b), False{}) == (_, N.from(w, n)) : Word(1n+p) & Word(w)}
+      %Equal.sym(Word(1n+p), N.from(1n+p, Q.bit(g, q)), WCon{g, N.from(p, q)}, Q.from.bit(g, q, p)) :
+        {Sd.Word.divmod.fin(p, w, N.from(p, q), N.from(w, n), N.from(w, b), g) == (_, N.from(w, n)) : Word(1n+p) & Word(w)}
       {==}
 
 # The numbers of a step

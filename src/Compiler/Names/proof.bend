@@ -48,9 +48,9 @@ def fin.bit(c: Cmp, x: Bool, y: Bool, h: {Cmp.is_eq(Word.cmp.fin(x, y, c)) == Tr
         case False{} False{}:
           {==}
         case True{} False{}:
-          ft({True{} == False{} : Bool}, h)
+          ft({x == y : Bool}, h)
         case False{} True{}:
-          ft({False{} == True{} : Bool}, h)
+          ft({x == y : Bool}, h)
     case GT{}:
       ft({x == y : Bool}, h)
 
@@ -65,8 +65,8 @@ def word.eq(n: Nat, a: Word(n), b: Word(n), +h: {Cmp.is_eq(Word.cmp(n, a, b)) ==
       match a b:
         case WCon{+x, +at} WCon{+y, +bt}:
           +c = Word.cmp(p, at, bt)
-          %fin.bit(c, x, y, h) : {WCon{x, at} == WCon{_, bt} : Word(1n+p)}
-          %word.eq(p, at, bt, fin.eq(x, y, c, h)) : {WCon{x, at} == WCon{x, _} : Word(1n+p)}
+          %fin.bit(c, x, y, h) : {a == WCon{_, bt} : Word(1n+p)}
+          %word.eq(p, at, bt, fin.eq(x, y, c, h)) : {a == WCon{x, _} : Word(1n+p)}
           {==}
 
 def word.refl(n: Nat, a: Word(n)) -> {Word.cmp(n, a, a) == EQ{} : Cmp}:
@@ -78,9 +78,9 @@ def word.refl(n: Nat, a: Word(n)) -> {Word.cmp(n, a, a) == EQ{} : Cmp}:
         case WCon{x, +t}:
           match x:
             case True{}:
-              Equal.cong(Cmp, Cmp, c => Word.cmp.fin(True{}, True{}, c), Word.cmp(p, t, t), EQ{}, word.refl(p, t))
+              Equal.cong(Cmp, Cmp, c => Word.cmp.fin(x, x, c), Word.cmp(p, t, t), EQ{}, word.refl(p, t))
             case False{}:
-              Equal.cong(Cmp, Cmp, c => Word.cmp.fin(False{}, False{}, c), Word.cmp(p, t, t), EQ{}, word.refl(p, t))
+              Equal.cong(Cmp, Cmp, c => Word.cmp.fin(x, x, c), Word.cmp(p, t, t), EQ{}, word.refl(p, t))
 
 def u32.refl(h: U32) -> {U32.is_eq(h, h) == True{} : Bool}:
   match h:
@@ -95,13 +95,13 @@ def name.eq(a: List<&2, Word(8n)>, b: List<&2, Word(8n)>, +h: {Sd.Name.is_eq(a, 
   match a b:
     case Nil{} Nil{}:
       {==}
-    case Nil{} Con{y, ys}:
-      ft({Nil{} == Con{y, ys} : List<&2, Word(8n)>}, h)
-    case Con{x, xs} Nil{}:
-      ft({Con{x, xs} == Nil{} : List<&2, Word(8n)>}, h)
+    case Nil{} Con{_, _}:
+      ft({a == b : List<&2, Word(8n)>}, h)
+    case Con{_, _} Nil{}:
+      ft({a == b : List<&2, Word(8n)>}, h)
     case Con{+x, +xs} Con{+y, +ys}:
-      %word.eq(8n, x, y, and.l(Sd.Byte.is_eq(x, y), Sd.Name.is_eq(xs, ys), h)) : {Con{x, xs} == Con{_, ys} : List<&2, Word(8n)>}
-      %name.eq(xs, ys, and.r(Sd.Byte.is_eq(x, y), Sd.Name.is_eq(xs, ys), h)) : {Con{x, xs} == Con{x, _} : List<&2, Word(8n)>}
+      %word.eq(8n, x, y, and.l(Sd.Byte.is_eq(x, y), Sd.Name.is_eq(xs, ys), h)) : {a == Con{_, ys} : List<&2, Word(8n)>}
+      %name.eq(xs, ys, and.r(Sd.Byte.is_eq(x, y), Sd.Name.is_eq(xs, ys), h)) : {a == Con{x, _} : List<&2, Word(8n)>}
       {==}
 
 def name.refl(a: List<&2, Word(8n)>) -> {Sd.Name.is_eq(a, a) == True{} : Bool}:
@@ -116,7 +116,7 @@ def name.refl(a: List<&2, Word(8n)>) -> {Sd.Name.is_eq(a, a) == True{} : Bool}:
 def name.ne.go(b: Bool, -j: List<&2, Word(8n)>, -k: List<&2, Word(8n)>, e: {Sd.Name.is_eq(j, k) == b : Bool}, f: {j == k : List<&2, Word(8n)>} -> Empty, g: @h: {b == True{} : Bool} -> {j == k : List<&2, Word(8n)>}) -> {b == False{} : Bool}:
   match b:
     case True{}:
-      Empty.absurd({True{} == False{} : Bool}, f(g({==})))
+      Empty.absurd({b == False{} : Bool}, f(g({==})))
     case False{}:
       {==}
 
@@ -126,7 +126,7 @@ def name.ne(+j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, f: {j == k : List<&2
 def name.sym.go(b: Bool, +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, e: {Sd.Name.is_eq(k, j) == b : Bool}, h: {Sd.Name.is_eq(j, k) == False{} : Bool}) -> {b == False{} : Bool}:
   match b:
     case True{}:
-      ft({True{} == False{} : Bool}, Equal.trans(Bool, False{}, Sd.Name.is_eq(j, j), True{},
+      ft({b == False{} : Bool}, Equal.trans(Bool, False{}, Sd.Name.is_eq(j, j), b,
         (%name.eq(k, j, e) : {False{} == Sd.Name.is_eq(j, _) : Bool}; Equal.sym(Bool, Sd.Name.is_eq(j, k), False{}, h) : {False{} == Sd.Name.is_eq(j, j) : Bool}), name.refl(j)))
     case False{}:
       {==}
@@ -180,7 +180,7 @@ def same.f(b: Bool, +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, h: {Sd.Name.
 def same.t(b: Bool, +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, h: {Nm.Same.if(b, j, k) == True{} : Bool}) -> {Sd.Name.is_eq(j, k) == True{} : Bool}:
   match b:
     case True{}:
-      %same.is(j, k) : {_ == True{} : Bool}
+      %same.is(j, k) : {_ == b : Bool}
       h
     case False{}:
       ft({Sd.Name.is_eq(j, k) == True{} : Bool}, h)
@@ -193,15 +193,15 @@ def same.node(-V: Data, has: Bool, zero: Bool, -i: U32, -l: List<&2, Word(8n)>, 
   pl: {Nm.Trie.find(V, Nm.Trie.put(V, lo, U32.shr(b), h, k, v), U32.shr(b), h, k) == v : Maybe<&2, V>}, ph: {Nm.Trie.find(V, Nm.Trie.put(V, hi, U32.shr(b), h, k, v), U32.shr(b), h, k) == v : Maybe<&2, V>}) -> {Nm.Trie.find(V, Nm.Put.if(V, has, zero, x => Nm.Trie.node{i, l, v, lo, hi}, x => Nm.Trie.node{i, l, u, Nm.Trie.put(V, lo, U32.shr(b), h, k, v), hi}, x => Nm.Trie.node{i, l, u, lo, Nm.Trie.put(V, hi, U32.shr(b), h, k, v)}), b, h, k) == v : Maybe<&2, V>}:
   match has zero:
     case True{} _:
-      %Equal.sym(Bool, Nm.Node.has(i, l, h, k), True{}, eh) : {Nm.Find.if(V, _, Nm.Bit.is_zero(b), v, u2 => Nm.Trie.find(V, lo, U32.shr(b), h, k), u2 => Nm.Trie.find(V, hi, U32.shr(b), h, k)) == v : Maybe<&2, V>}
+      %Equal.sym(Bool, Nm.Node.has(i, l, h, k), has, eh) : {Nm.Find.if(V, _, Nm.Bit.is_zero(b), v, u2 => Nm.Trie.find(V, lo, U32.shr(b), h, k), u2 => Nm.Trie.find(V, hi, U32.shr(b), h, k)) == v : Maybe<&2, V>}
       {==}
     case False{} True{}:
-      %Equal.sym(Bool, Nm.Node.has(i, l, h, k), False{}, eh) : {Nm.Find.if(V, _, Nm.Bit.is_zero(b), u, u2 => Nm.Trie.find(V, Nm.Trie.put(V, lo, U32.shr(b), h, k, v), U32.shr(b), h, k), u2 => Nm.Trie.find(V, hi, U32.shr(b), h, k)) == v : Maybe<&2, V>}
-      %Equal.sym(Bool, Nm.Bit.is_zero(b), True{}, ez) : {Nm.Find.if(V, False{}, _, u, u2 => Nm.Trie.find(V, Nm.Trie.put(V, lo, U32.shr(b), h, k, v), U32.shr(b), h, k), u2 => Nm.Trie.find(V, hi, U32.shr(b), h, k)) == v : Maybe<&2, V>}
+      %Equal.sym(Bool, Nm.Node.has(i, l, h, k), has, eh) : {Nm.Find.if(V, _, Nm.Bit.is_zero(b), u, u2 => Nm.Trie.find(V, Nm.Trie.put(V, lo, U32.shr(b), h, k, v), U32.shr(b), h, k), u2 => Nm.Trie.find(V, hi, U32.shr(b), h, k)) == v : Maybe<&2, V>}
+      %Equal.sym(Bool, Nm.Bit.is_zero(b), zero, ez) : {Nm.Find.if(V, has, _, u, u2 => Nm.Trie.find(V, Nm.Trie.put(V, lo, U32.shr(b), h, k, v), U32.shr(b), h, k), u2 => Nm.Trie.find(V, hi, U32.shr(b), h, k)) == v : Maybe<&2, V>}
       pl
     case False{} False{}:
-      %Equal.sym(Bool, Nm.Node.has(i, l, h, k), False{}, eh) : {Nm.Find.if(V, _, Nm.Bit.is_zero(b), u, u2 => Nm.Trie.find(V, lo, U32.shr(b), h, k), u2 => Nm.Trie.find(V, Nm.Trie.put(V, hi, U32.shr(b), h, k, v), U32.shr(b), h, k)) == v : Maybe<&2, V>}
-      %Equal.sym(Bool, Nm.Bit.is_zero(b), False{}, ez) : {Nm.Find.if(V, False{}, _, u, u2 => Nm.Trie.find(V, lo, U32.shr(b), h, k), u2 => Nm.Trie.find(V, Nm.Trie.put(V, hi, U32.shr(b), h, k, v), U32.shr(b), h, k)) == v : Maybe<&2, V>}
+      %Equal.sym(Bool, Nm.Node.has(i, l, h, k), has, eh) : {Nm.Find.if(V, _, Nm.Bit.is_zero(b), u, u2 => Nm.Trie.find(V, lo, U32.shr(b), h, k), u2 => Nm.Trie.find(V, Nm.Trie.put(V, hi, U32.shr(b), h, k, v), U32.shr(b), h, k)) == v : Maybe<&2, V>}
+      %Equal.sym(Bool, Nm.Bit.is_zero(b), has, ez) : {Nm.Find.if(V, has, _, u, u2 => Nm.Trie.find(V, lo, U32.shr(b), h, k), u2 => Nm.Trie.find(V, Nm.Trie.put(V, hi, U32.shr(b), h, k, v), U32.shr(b), h, k)) == v : Maybe<&2, V>}
       ph
 
 def find.same(-V: Data, t: Nm.Trie<V>, +b: U32, +h: U32, +k: List<&2, Word(8n)>, +v: Maybe<&2, V>) -> {Nm.Trie.find(V, Nm.Trie.put(V, t, b, h, k, v), b, h, k) == v : Maybe<&2, V>}:

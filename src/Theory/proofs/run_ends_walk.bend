@@ -98,12 +98,12 @@ def column.cons(-b: Bool, -cols: List<&2, Bool>, -q1: Bk.Quan, -x1: Bk.Term, -xs
 def column.add(cols: List<&2, Bool>, X: List<&2, Ev.Arg>, +q: Bk.Quan, +x: Bk.Term, +rz: List<&2, Ev.Arg>, +ds: List<&2, Bk.Def>, c: Z.Columns(cols, X, ds), e: {Con{Ev.Arg{q, x}, rz} == Ca.Args.drop(X, List.length(&2, Bool, cols)) : List<&2, Ev.Arg>}, cx: {Th.Term.is_closed(x, 0n) == True{} : Bool}, vx: {A.Quan.when(q, Ev.Eval.vals(ds, x, False{})) == True{} : Bool}) -> K.P2(Z.Columns(Lv.Cols.add(cols, Ev.Quan.live(q)), X, ds), K.P2({rz == Ca.Args.drop(X, List.length(&2, Bool, Lv.Cols.add(cols, Ev.Quan.live(q)))) : List<&2, Ev.Arg>}, {Z.Args.term(X, List.length(&2, Bool, cols)) == Some{x} : Maybe<&2, Bk.Term>})):
   match cols X:
     case Nil{} Nil{}:
-      drop.none(K.P2(Z.Columns(Lv.Cols.add(Nil{}, Ev.Quan.live(q)), Nil{}, ds), K.P2({rz == Ca.Args.drop(Nil{}, List.length(&2, Bool, Lv.Cols.add(Nil{}, Ev.Quan.live(q)))) : List<&2, Ev.Arg>}, {Z.Args.term(Nil{}, List.length(&2, Bool, Nil{})) == Some{x} : Maybe<&2, Bk.Term>})), q, x, rz, e)
-    case Nil{} Con{+a, +xs}:
-      %e : K.P2(Z.Columns(Lv.Cols.add(Nil{}, Ev.Quan.live(q)), _, ds), K.P2({rz == Ca.Args.drop(_, List.length(&2, Bool, Lv.Cols.add(Nil{}, Ev.Quan.live(q)))) : List<&2, Ev.Arg>}, {Z.Args.term(_, List.length(&2, Bool, Nil{})) == Some{x} : Maybe<&2, Bk.Term>}))
+      drop.none(K.P2(Z.Columns(Lv.Cols.add(cols, Ev.Quan.live(q)), cols, ds), K.P2({rz == Ca.Args.drop(cols, List.length(&2, Bool, Lv.Cols.add(cols, Ev.Quan.live(q)))) : List<&2, Ev.Arg>}, {Z.Args.term(cols, List.length(&2, Bool, cols)) == Some{x} : Maybe<&2, Bk.Term>})), q, x, rz, e)
+    case Nil{} Con{_, _}:
+      %e : K.P2(Z.Columns(Lv.Cols.add(cols, Ev.Quan.live(q)), _, ds), K.P2({rz == Ca.Args.drop(_, List.length(&2, Bool, Lv.Cols.add(cols, Ev.Quan.live(q)))) : List<&2, Ev.Arg>}, {Z.Args.term(_, List.length(&2, Bool, cols)) == Some{x} : Maybe<&2, Bk.Term>}))
       (({==}, (cx, (vx, Unit{}))), (Equal.sym(List<&2, Ev.Arg>, Ca.Args.drop(rz, 0n), rz, Ca.drop.zero(rz)), {==}))
     case Con{+b, +cols} Nil{}:
-      Empty.absurd(K.P2(Z.Columns(Lv.Cols.add(Con{b, cols}, Ev.Quan.live(q)), Nil{}, ds), K.P2({rz == Ca.Args.drop(Nil{}, List.length(&2, Bool, Lv.Cols.add(Con{b, cols}, Ev.Quan.live(q)))) : List<&2, Ev.Arg>}, {Z.Args.term(Nil{}, List.length(&2, Bool, Con{b, cols})) == Some{x} : Maybe<&2, Bk.Term>})), c)
+      Empty.absurd(K.P2(Z.Columns(Lv.Cols.add(Con{b, cols}, Ev.Quan.live(q)), X, ds), K.P2({rz == Ca.Args.drop(X, List.length(&2, Bool, Lv.Cols.add(Con{b, cols}, Ev.Quan.live(q)))) : List<&2, Ev.Arg>}, {Z.Args.term(X, List.length(&2, Bool, Con{b, cols})) == Some{x} : Maybe<&2, Bk.Term>})), c)
     case Con{+b, +cols} Con{Ev.Arg{+q1, +x1}, +xs}:
       (c0, Tuple{c1, Tuple{c2, more}}) = c
       column.cons(b, cols, q1, x1, xs, q, x, rz, ds, c0, c1, c2, column.add(cols, xs, q, x, rz, ds, more, e, cx, vx))
@@ -153,11 +153,11 @@ def once.part(p: Bk.Quan, q: Bk.Quan, n: Nat, +m: List<&2, List<&2, Nat>>, h: {L
     case _ +q 0n:
       O.le.nil(L.Quan.part(q, m))
     case Bk.Quan.Q0{} Bk.Quan.Q0{} 1n+_:
-      K.ff(O.Le(m, L.Quan.part(Bk.Quan.Q0{}, m)), h)
+      K.ff(O.Le(m, L.Quan.part(p, m)), h)
     case Bk.Quan.Q0{} Bk.Quan.Q1{} 1n+_:
-      K.ff(O.Le(m, L.Quan.part(Bk.Quan.Q1{}, m)), h)
+      K.ff(O.Le(m, L.Quan.part(q, m)), h)
     case Bk.Quan.Q0{} Bk.Quan.Q2{} 1n+_:
-      K.ff(O.Le(m, L.Quan.part(Bk.Quan.Q2{}, m)), h)
+      K.ff(O.Le(m, L.Quan.part(q, m)), h)
     case Bk.Quan.Q1{} Bk.Quan.Q0{} 1n+_:
       K.ff(O.Le(m, Nil{}), l)
     case Bk.Quan.Q1{} Bk.Quan.Q1{} 1n+_:
@@ -213,14 +213,14 @@ def field.first(p: Maybe<&2, Lv.Piece>, r: Bk.Quan, +a: Bk.Term, +b: Bk.Term, +X
   match p r:
     case None{} _:
       Unit{}
-    case Some{Lv.Piece{+j, +path}} Bk.Quan.Q0{}:
+    case Some{Lv.Piece{_, _}} Bk.Quan.Q0{}:
       (ca, Unit{})
     case Some{Lv.Piece{+j, +path}} Bk.Quan.Q1{}:
       (_, e) = h
-      (ca, step.some(Z.Args.piece(X, j, path), Bk.Term.Tup{Bk.Quan.Q1{}, a, b}, False{}, Some{a}, e, {==}))
+      (ca, step.some(Z.Args.piece(X, j, path), Bk.Term.Tup{r, a, b}, False{}, Some{a}, e, {==}))
     case Some{Lv.Piece{+j, +path}} Bk.Quan.Q2{}:
       (_, e) = h
-      (ca, step.some(Z.Args.piece(X, j, path), Bk.Term.Tup{Bk.Quan.Q2{}, a, b}, False{}, Some{a}, e, {==}))
+      (ca, step.some(Z.Args.piece(X, j, path), Bk.Term.Tup{r, a, b}, False{}, Some{a}, e, {==}))
 
 def field.second(p: Maybe<&2, Lv.Piece>, +r: Bk.Quan, +a: Bk.Term, +b: Bk.Term, +X: List<&2, Ev.Arg>, cb: {Th.Term.is_closed(b, 0n) == True{} : Bool}, h: Z.Seen.one(p, Bk.Term.Tup{r, a, b}, True{}, X)) -> Z.Seen.one(Lv.Piece.field(p, True{}), b, True{}, X):
   match p:
@@ -233,7 +233,7 @@ def field.second(p: Maybe<&2, Lv.Piece>, +r: Bk.Quan, +a: Bk.Term, +b: Bk.Term, 
 def tup.labels(r: Bk.Quan, q: Bk.Quan, +a: List<&2, List<&2, Nat>>, +b: List<&2, List<&2, Nat>>, +c: List<&2, List<&2, Nat>>, hq: {Ev.Quan.live(q) == True{} : Bool}) -> O.Le(List.append(&2, List<&2, Nat>, L.Quan.part(Ev.Quan.fld(r, q), a), List.append(&2, List<&2, Nat>, L.Quan.part(q, b), c)), List.append(&2, List<&2, Nat>, L.Quan.part(q, List.append(&2, List<&2, Nat>, L.Quan.part(r, a), b)), c)):
   match r q:
     case +r Bk.Quan.Q0{}:
-      K.ff(O.Le(List.append(&2, List<&2, Nat>, L.Quan.part(Ev.Quan.fld(r, Bk.Quan.Q0{}), a), c), c), hq)
+      K.ff(O.Le(List.append(&2, List<&2, Nat>, L.Quan.part(Ev.Quan.fld(r, q), a), c), c), hq)
     case Bk.Quan.Q0{} Bk.Quan.Q1{}:
       O.le.refl(List.append(&2, List<&2, Nat>, b, c))
     case Bk.Quan.Q0{} Bk.Quan.Q2{}:
@@ -276,7 +276,7 @@ def hit.guard(p: Maybe<&2, Lv.Piece>, -ds: List<&2, Bk.Def>, -self: Nat, -cols: 
   match p:
     case None{}:
       ({==}, hi)
-    case Some{Lv.Piece{+j, +path}}:
+    case Some{Lv.Piece{_, _}}:
       (_, e) = on
       ({==}, (e, hi))
 
@@ -320,22 +320,22 @@ def one.weak(m: Maybe<&2, Lv.Piece>, a: Bool, b: Bool, -x: Bk.Term, -X: List<&2,
   match m a b:
     case None{} _ _:
       Unit{}
-    case Some{Lv.Piece{j, path}} True{} True{}:
+    case Some{Lv.Piece{_, _}} True{} True{}:
       h
-    case Some{Lv.Piece{j, path}} False{} False{}:
+    case Some{Lv.Piece{_, _}} False{} False{}:
       h
-    case Some{Lv.Piece{j, path}} True{} False{}:
+    case Some{Lv.Piece{_, _}} True{} False{}:
       (c, _) = h
       (c, Unit{})
-    case Some{Lv.Piece{+j, +path}} False{} True{}:
-      K.ff(Z.Seen.one(Some{Lv.Piece{j, path}}, x, True{}, X), f({==}))
+    case Some{Lv.Piece{_, _}} False{} True{}:
+      K.ff(Z.Seen.one(m, x, b, X), f({==}))
 
 def seen.entry(ts: List<&2, Maybe<&2, Lv.Piece>>, e: List<&2, Bk.Term>, G: List<&2, Bool>, v: Nat, -X: List<&2, Ev.Arg>, s: Z.Seen(ts, e, G, X)) -> Z.Seen.one(Lv.Tags.at(ts, v), Ev.Env.sub(e, v), A.Flags.at(G, v), X):
   match ts e G v:
     case Nil{} _ _ _:
       Unit{}
     case Con{+m, +ts} Nil{} +G +v:
-      Empty.absurd(Z.Seen.one(Lv.Tags.at(Con{m, ts}, v), Ev.Env.sub(Nil{}, v), A.Flags.at(G, v), X), s)
+      Empty.absurd(Z.Seen.one(Lv.Tags.at(Con{m, ts}, v), Ev.Env.sub(e, v), A.Flags.at(G, v), X), s)
     case Con{+m, +ts} Con{+x, +e} Nil{} +v:
       Empty.absurd(Z.Seen.one(Lv.Tags.at(Con{m, ts}, v), Ev.Env.sub(Con{x, e}, v), True{}, X), s)
     case Con{_, _} Con{_, _} Con{_, _} 0n:
@@ -366,85 +366,85 @@ def inv.app(+ds: List<&2, Bk.Def>, +self: Nat, +X: List<&2, Ev.Arg>, +zs: List<&
 def short.app(b: Bool, -w: Bool, -l: Bool, eb: {b == False{} : Bool}, h: {Lv.Term.tree.app(b, u => w, u => l) == True{} : Bool}) -> {l == True{} : Bool}:
   match b:
     case True{}:
-      K.ft({l == True{} : Bool}, eb)
+      K.ft({l == b : Bool}, eb)
     case False{}:
       h
 
 def short.leaf(t: Bk.Term, +ds: List<&2, Bk.Def>, +self: Nat, +cols: List<&2, Bool>, +ts: List<&2, Maybe<&2, Lv.Piece>>, +hits: List<&2, Lv.Hit>, +ps: List<&2, Maybe<&2, Lv.Piece>>, hn: {Lv.Term.node(t) == False{} : Bool}, h: {En.Term.is_short(t, 8n, Lv.Guard{ds, self, cols, ts, hits}, ps) == True{} : Bool}) -> {Lv.Term.live(t, Lv.Guard{ds, self, En.Cols.take(8n, cols), ts, hits}, True{}) == True{} : Bool}:
   match t:
-    case Bk.Term.Var{+z0}:
+    case Bk.Term.Var{_}:
       h
-    case Bk.Term.Ref{+z0}:
+    case Bk.Term.Ref{_}:
       h
-    case Bk.Term.Ann{+z0, +z1}:
+    case Bk.Term.Ann{_, _}:
       h
-    case Bk.Term.Let{+z0, +z1, +z2}:
+    case Bk.Term.Let{_, _, _}:
       h
-    case Bk.Term.Typ{+z0}:
+    case Bk.Term.Typ{_}:
       h
-    case Bk.Term.Min{+z0, +z1}:
+    case Bk.Term.Min{_, _}:
       h
-    case Bk.Term.All{+z0, +z1, +z2}:
+    case Bk.Term.All{_, _, _}:
       h
-    case Bk.Term.Lam{+z0, +z1}:
-      K.ft({Lv.Term.live(Bk.Term.Lam{z0, z1}, Lv.Guard{ds, self, En.Cols.take(8n, cols), ts, hits}, True{}) == True{} : Bool}, hn)
+    case Bk.Term.Lam{_, _}:
+      K.ft({Lv.Term.live(t, Lv.Guard{ds, self, En.Cols.take(8n, cols), ts, hits}, True{}) == True{} : Bool}, hn)
     case Bk.Term.App{+z0, +z1, Bk.Term.Var{+y0}}:
-      short.app(Ev.Term.takes(Ev.Term.head(z1)), En.Term.is_short(z1, 8n, Lv.Guard{ds, self, cols, ts, hits}, Con{Lv.Tags.at(ts, y0), ps}), Lv.Term.live(Bk.Term.App{z0, z1, Bk.Term.Var{y0}}, Lv.Guard{ds, self, En.Cols.take(8n, cols), ts, hits}, True{}), hn, h)
-    case Bk.Term.App{+z0, +z1, Bk.Term.Ref{+y0}}:
+      short.app(Ev.Term.takes(Ev.Term.head(z1)), En.Term.is_short(z1, 8n, Lv.Guard{ds, self, cols, ts, hits}, Con{Lv.Tags.at(ts, y0), ps}), Lv.Term.live(t, Lv.Guard{ds, self, En.Cols.take(8n, cols), ts, hits}, True{}), hn, h)
+    case Bk.Term.App{_, _, Bk.Term.Ref{_}}:
       h
-    case Bk.Term.App{+z0, +z1, Bk.Term.Ann{+y0, +y1}}:
+    case Bk.Term.App{_, _, Bk.Term.Ann{_, _}}:
       h
-    case Bk.Term.App{+z0, +z1, Bk.Term.Let{+y0, +y1, +y2}}:
+    case Bk.Term.App{_, _, Bk.Term.Let{_, _, _}}:
       h
-    case Bk.Term.App{+z0, +z1, Bk.Term.Typ{+y0}}:
+    case Bk.Term.App{_, _, Bk.Term.Typ{_}}:
       h
-    case Bk.Term.App{+z0, +z1, Bk.Term.Min{+y0, +y1}}:
+    case Bk.Term.App{_, _, Bk.Term.Min{_, _}}:
       h
-    case Bk.Term.App{+z0, +z1, Bk.Term.All{+y0, +y1, +y2}}:
+    case Bk.Term.App{_, _, Bk.Term.All{_, _, _}}:
       h
-    case Bk.Term.App{+z0, +z1, Bk.Term.Lam{+y0, +y1}}:
+    case Bk.Term.App{_, _, Bk.Term.Lam{_, _}}:
       h
-    case Bk.Term.App{+z0, +z1, Bk.Term.App{+y0, +y1, +y2}}:
+    case Bk.Term.App{_, _, Bk.Term.App{_, _, _}}:
       h
-    case Bk.Term.App{+z0, +z1, Bk.Term.Sig{+y0, +y1, +y2}}:
+    case Bk.Term.App{_, _, Bk.Term.Sig{_, _, _}}:
       h
-    case Bk.Term.App{+z0, +z1, Bk.Term.Tup{+y0, +y1, +y2}}:
+    case Bk.Term.App{_, _, Bk.Term.Tup{_, _, _}}:
       h
-    case Bk.Term.App{+z0, +z1, Bk.Term.Prj{+y0}}:
+    case Bk.Term.App{_, _, Bk.Term.Prj{_}}:
       h
-    case Bk.Term.App{+z0, +z1, Bk.Term.Enu{+y0}}:
+    case Bk.Term.App{_, _, Bk.Term.Enu{_}}:
       h
-    case Bk.Term.App{+z0, +z1, Bk.Term.Lab{+y0}}:
+    case Bk.Term.App{_, _, Bk.Term.Lab{_}}:
       h
-    case Bk.Term.App{+z0, +z1, Bk.Term.Mat{+y0, +y1, +y2}}:
+    case Bk.Term.App{_, _, Bk.Term.Mat{_, _, _}}:
       h
-    case Bk.Term.App{+z0, +z1, Bk.Term.Efq{}}:
+    case Bk.Term.App{_, _, Bk.Term.Efq{}}:
       h
-    case Bk.Term.App{+z0, +z1, Bk.Term.Eql{+y0, +y1, +y2}}:
+    case Bk.Term.App{_, _, Bk.Term.Eql{_, _, _}}:
       h
-    case Bk.Term.App{+z0, +z1, Bk.Term.Rfl{}}:
+    case Bk.Term.App{_, _, Bk.Term.Rfl{}}:
       h
-    case Bk.Term.App{+z0, +z1, Bk.Term.Rwt{+y0, +y1, +y2}}:
+    case Bk.Term.App{_, _, Bk.Term.Rwt{_, _, _}}:
       h
-    case Bk.Term.Sig{+z0, +z1, +z2}:
+    case Bk.Term.Sig{_, _, _}:
       h
-    case Bk.Term.Tup{+z0, +z1, +z2}:
+    case Bk.Term.Tup{_, _, _}:
       h
-    case Bk.Term.Prj{+z0}:
-      K.ft({Lv.Term.live(Bk.Term.Prj{z0}, Lv.Guard{ds, self, En.Cols.take(8n, cols), ts, hits}, True{}) == True{} : Bool}, hn)
-    case Bk.Term.Enu{+z0}:
+    case Bk.Term.Prj{_}:
+      K.ft({Lv.Term.live(t, Lv.Guard{ds, self, En.Cols.take(8n, cols), ts, hits}, True{}) == True{} : Bool}, hn)
+    case Bk.Term.Enu{_}:
       h
-    case Bk.Term.Lab{+z0}:
+    case Bk.Term.Lab{_}:
       h
-    case Bk.Term.Mat{+z0, +z1, +z2}:
-      K.ft({Lv.Term.live(Bk.Term.Mat{z0, z1, z2}, Lv.Guard{ds, self, En.Cols.take(8n, cols), ts, hits}, True{}) == True{} : Bool}, hn)
+    case Bk.Term.Mat{_, _, _}:
+      K.ft({Lv.Term.live(t, Lv.Guard{ds, self, En.Cols.take(8n, cols), ts, hits}, True{}) == True{} : Bool}, hn)
     case Bk.Term.Efq{}:
-      K.ft({Lv.Term.live(Bk.Term.Efq{}, Lv.Guard{ds, self, En.Cols.take(8n, cols), ts, hits}, True{}) == True{} : Bool}, hn)
-    case Bk.Term.Eql{+z0, +z1, +z2}:
+      K.ft({Lv.Term.live(t, Lv.Guard{ds, self, En.Cols.take(8n, cols), ts, hits}, True{}) == True{} : Bool}, hn)
+    case Bk.Term.Eql{_, _, _}:
       h
     case Bk.Term.Rfl{}:
       h
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
+    case Bk.Term.Rwt{_, _, _}:
       h
 
 def take.columns(n: Nat, cols: List<&2, Bool>, X: List<&2, Ev.Arg>, -ds: List<&2, Bk.Def>, c: Z.Columns(cols, X, ds)) -> Z.Columns(En.Cols.take(n, cols), X, ds):
@@ -455,7 +455,7 @@ def take.columns(n: Nat, cols: List<&2, Bool>, X: List<&2, Ev.Arg>, -ds: List<&2
       Unit{}
     case 1n+_ Con{_, _} Nil{}:
       c
-    case 1n+m Con{_, cols} Con{Ev.Arg{+q, +x}, xs}:
+    case 1n+m Con{_, cols} Con{Ev.Arg{_, _}, xs}:
       (c0, Tuple{c1, Tuple{c2, more}}) = c
       (c0, (c1, (c2, take.columns(m, cols, xs, ds, more))))
 
@@ -470,7 +470,7 @@ def take.len(n: Nat, cols: List<&2, Bool>) -> {Nat.is_le(List.length(&2, Bool, E
 
 def inv.leaf(+ds: List<&2, Bk.Def>, +self: Nat, +X: List<&2, Ev.Arg>, +zs: List<&2, Ev.Arg>, +B: List<&2, List<&2, Nat>>, +t: Bk.Term, +e: List<&2, Bk.Term>, +xs: List<&2, Ev.Arg>, +hn: {Lv.Term.node(t) == False{} : Bool}, i: Inv<ds, self, X, zs, B, t, e, xs>) -> O.Lt(L.Term.labels(Ev.Term.spine(xs, Ev.Term.subst(t, e, 0n)), ds, Z.Args.sizes(ds, zs)), Con{Z.Label.of(self, Z.Args.sizes(ds, X)), B}):
   match i:
-    case Inv{+G, +cols, +ts, +hits, +ps, +ce, +ct, +at, +cx, +sh, +sn, +hi, +co, pe, +bu}:
+    case Inv{+G, +cols, +ts, +hits, +ps, +ce, _, +at, _, +sh, +sn, +hi, +co, _, +bu}:
       O.le.lt(L.Term.labels(Ev.Term.spine(xs, Ev.Term.subst(t, e, 0n)), ds, Z.Args.sizes(ds, zs)), List.append(&2, List<&2, Nat>, List.append(&2, List<&2, Nat>, L.Term.own(t, ds, e, 0n, List.append(&2, Maybe<&2, Nat>, Z.Args.sizes(ds, xs), Z.Args.sizes(ds, zs))), L.Term.bud(t, ds, e, 0n)), L.Args.labels(xs, ds)), Con{Z.Label.of(self, Z.Args.sizes(ds, X)), B},
         O.le.trans(L.Term.labels(Ev.Term.spine(xs, Ev.Term.subst(t, e, 0n)), ds, Z.Args.sizes(ds, zs)), List.append(&2, List<&2, Nat>, L.Term.labels(Ev.Term.subst(t, e, 0n), ds, List.append(&2, Maybe<&2, Nat>, Z.Args.sizes(ds, xs), Z.Args.sizes(ds, zs))), L.Args.labels(xs, ds)), List.append(&2, List<&2, Nat>, List.append(&2, List<&2, Nat>, L.Term.own(t, ds, e, 0n, List.append(&2, Maybe<&2, Nat>, Z.Args.sizes(ds, xs), Z.Args.sizes(ds, zs))), L.Term.bud(t, ds, e, 0n)), L.Args.labels(xs, ds)), L.spine.le(xs, Ev.Term.subst(t, e, 0n), ds, Z.Args.sizes(ds, zs)), O.le.right(L.Term.labels(Ev.Term.subst(t, e, 0n), ds, List.append(&2, Maybe<&2, Nat>, Z.Args.sizes(ds, xs), Z.Args.sizes(ds, zs))), List.append(&2, List<&2, Nat>, L.Term.own(t, ds, e, 0n, List.append(&2, Maybe<&2, Nat>, Z.Args.sizes(ds, xs), Z.Args.sizes(ds, zs))), L.Term.bud(t, ds, e, 0n)), L.Args.labels(xs, ds), L.subst.le(t, ds, e, 0n, List.append(&2, Maybe<&2, Nat>, Z.Args.sizes(ds, xs), Z.Args.sizes(ds, zs)), ce))),
         O.le.lt(List.append(&2, List<&2, Nat>, List.append(&2, List<&2, Nat>, L.Term.own(t, ds, e, 0n, List.append(&2, Maybe<&2, Nat>, Z.Args.sizes(ds, xs), Z.Args.sizes(ds, zs))), L.Term.bud(t, ds, e, 0n)), L.Args.labels(xs, ds)), List.append(&2, List<&2, Nat>, L.Term.own(t, ds, e, 0n, List.append(&2, Maybe<&2, Nat>, Z.Args.sizes(ds, xs), Z.Args.sizes(ds, zs))), List.append(&2, List<&2, Nat>, L.Term.bud(t, ds, e, 0n), L.Args.labels(xs, ds))), Con{Z.Label.of(self, Z.Args.sizes(ds, X)), B}, L.le.assoc(L.Term.own(t, ds, e, 0n, List.append(&2, Maybe<&2, Nat>, Z.Args.sizes(ds, xs), Z.Args.sizes(ds, zs))), L.Term.bud(t, ds, e, 0n), L.Args.labels(xs, ds)), O.le.lt(List.append(&2, List<&2, Nat>, L.Term.own(t, ds, e, 0n, List.append(&2, Maybe<&2, Nat>, Z.Args.sizes(ds, xs), Z.Args.sizes(ds, zs))), List.append(&2, List<&2, Nat>, L.Term.bud(t, ds, e, 0n), L.Args.labels(xs, ds))), List.append(&2, List<&2, Nat>, L.Term.own(t, ds, e, 0n, List.append(&2, Maybe<&2, Nat>, Z.Args.sizes(ds, xs), Z.Args.sizes(ds, zs))), B), Con{Z.Label.of(self, Z.Args.sizes(ds, X)), B}, O.le.left(L.Term.own(t, ds, e, 0n, List.append(&2, Maybe<&2, Nat>, Z.Args.sizes(ds, xs), Z.Args.sizes(ds, zs))), List.append(&2, List<&2, Nat>, L.Term.bud(t, ds, e, 0n), L.Args.labels(xs, ds)), B, bu),
@@ -493,7 +493,7 @@ def walk.below(-t: Bk.Term, -e0: List<&2, Bk.Term>, -xs: List<&2, Ev.Arg>, -u: B
       walk.below(h, e0, Con{Ev.Arg{Ev.Quan.fld(r, q), a}, Con{Ev.Arg{q, b}, rest}}, u, w, h, e, Con{Ev.Arg{Ev.Quan.fld(r, q), a}, Con{Ev.Arg{q, b}, rest}}, {==}, ee, {==}, ds, self, X, zs, B, inv.prj(ds, self, X, zs, B, e, h, q, r, a, b, rest, hq, inv.at(ds, self, X, zs, B, t1, Bk.Term.Prj{h}, e, x1, Con{Ev.Arg{q, Bk.Term.Tup{r, a, b}}, rest}, Equal.trans(Bk.Term, t1, t, Bk.Term.Prj{h}, et, et0), Equal.trans(List<&2, Ev.Arg>, x1, xs, Con{Ev.Arg{q, Bk.Term.Tup{r, a, b}}, rest}, ex, ex0), i)))
     case St.Walk.hit{+k, +h, +m, +q, +rest, +hq, w, +et0, +ex0}:
       walk.below(h, e0, rest, u, w, h, e, rest, {==}, ee, {==}, ds, self, X, zs, B, inv.hit(ds, self, X, zs, B, e, k, h, m, q, rest, hq, inv.at(ds, self, X, zs, B, t1, Bk.Term.Mat{k, h, m}, e, x1, Con{Ev.Arg{q, Bk.Term.Lab{k}}, rest}, Equal.trans(Bk.Term, t1, t, Bk.Term.Mat{k, h, m}, et, et0), Equal.trans(List<&2, Ev.Arg>, x1, xs, Con{Ev.Arg{q, Bk.Term.Lab{k}}, rest}, ex, ex0), i)))
-    case St.Walk.miss{+k, +h, +m, +q, +j, +rest, +hj, +hq, w, +et0, +ex0}:
+    case St.Walk.miss{+k, +h, +m, +q, +j, +rest, _, +hq, w, +et0, +ex0}:
       walk.below(m, e0, Con{Ev.Arg{q, Bk.Term.Lab{j}}, rest}, u, w, m, e, Con{Ev.Arg{q, Bk.Term.Lab{j}}, rest}, {==}, ee, {==}, ds, self, X, zs, B, inv.miss(ds, self, X, zs, B, e, k, h, m, q, j, rest, hq, inv.at(ds, self, X, zs, B, t1, Bk.Term.Mat{k, h, m}, e, x1, Con{Ev.Arg{q, Bk.Term.Lab{j}}, rest}, Equal.trans(Bk.Term, t1, t, Bk.Term.Mat{k, h, m}, et, et0), Equal.trans(List<&2, Ev.Arg>, x1, xs, Con{Ev.Arg{q, Bk.Term.Lab{j}}, rest}, ex, ex0), i)))
     case St.Walk.app{+q, +f, +v, +hn, w, +et0}:
       walk.below(f, e0, Con{Ev.Arg{q, Ev.Env.sub(e0, v)}, xs}, u, w, f, e, Con{Ev.Arg{q, Ev.Env.sub(e, v)}, x1}, {==}, ee, (%ee : {Con{Ev.Arg{q, Ev.Env.sub(e, v)}, x1} == Con{Ev.Arg{q, Ev.Env.sub(_, v)}, xs} : List<&2, Ev.Arg>}; %ex : {Con{Ev.Arg{q, Ev.Env.sub(e, v)}, x1} == Con{Ev.Arg{q, Ev.Env.sub(e, v)}, _} : List<&2, Ev.Arg>}; {==}), ds, self, X, zs, B,

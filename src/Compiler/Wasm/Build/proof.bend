@@ -66,10 +66,10 @@ def end.at(b: Maybe<&2, List<&2, Fl.Block>>, -r: Dr.Blocks, +w: Dr.World, +n: Na
   {Again(Opt.log(Dr.Blocks.opt(r, u => plain)), c => Dr.Blocks.replayed(g(Re.Told(c, Nil{}))), plain) == Some{Sp.Opt.blocks(Dr.Blocks.opt(r, u => plain))} : Maybe<&2, List<&2, Fl.Block>>}:
   match b:
     case Some{+bs}:
-      %Equal.sym(Dr.Blocks, r, Dr.Blocks{Some{bs}, w, Re.With(n, z, Dr.Choices.rev(cs, Nil{}))}, e) : {Again(Opt.log(Dr.Blocks.opt(_, u => plain)), c => Dr.Blocks.replayed(g(Re.Told(c, Nil{}))), plain) == Some{Sp.Opt.blocks(Dr.Blocks.opt(_, u => plain))} : Maybe<&2, List<&2, Fl.Block>>}
+      %Equal.sym(Dr.Blocks, r, Dr.Blocks{b, w, Re.With(n, z, Dr.Choices.rev(cs, Nil{}))}, e) : {Again(Opt.log(Dr.Blocks.opt(_, u => plain)), c => Dr.Blocks.replayed(g(Re.Told(c, Nil{}))), plain) == Some{Sp.Opt.blocks(Dr.Blocks.opt(_, u => plain))} : Maybe<&2, List<&2, Fl.Block>>}
       fit.at(Dr.Blocks.fit(bs), bs, Dr.Choices.rev(cs, Nil{}), plain, c => Dr.Blocks.replayed(g(Re.Told(c, Nil{}))), end.run(bs, w, cs, g, t))
     case None{}:
-      %Equal.sym(Dr.Blocks, r, Dr.Blocks{None{}, w, Re.With(n, z, Dr.Choices.rev(cs, Nil{}))}, e) : {Again(Opt.log(Dr.Blocks.opt(_, u => plain)), c => Dr.Blocks.replayed(g(Re.Told(c, Nil{}))), plain) == Some{Sp.Opt.blocks(Dr.Blocks.opt(_, u => plain))} : Maybe<&2, List<&2, Fl.Block>>}
+      %Equal.sym(Dr.Blocks, r, Dr.Blocks{b, w, Re.With(n, z, Dr.Choices.rev(cs, Nil{}))}, e) : {Again(Opt.log(Dr.Blocks.opt(_, u => plain)), c => Dr.Blocks.replayed(g(Re.Told(c, Nil{}))), plain) == Some{Sp.Opt.blocks(Dr.Blocks.opt(_, u => plain))} : Maybe<&2, List<&2, Fl.Block>>}
       {==}
 
 def end.ok(-r: Dr.Blocks, -g: Dr.Chooser -> Dr.Blocks, +plain: List<&2, Fl.Block>, f: Re.Builds(r, Nil{}, g)) -> {Again(Opt.log(Dr.Blocks.opt(r, u => plain)), c => Dr.Blocks.replayed(g(Re.Told(c, Nil{}))), plain) == Some{Sp.Opt.blocks(Dr.Blocks.opt(r, u => plain))} : Maybe<&2, List<&2, Fl.Block>>}:
@@ -116,14 +116,14 @@ def values.ok(+d: Cd.Def, +i: Fc.Info, +ns: Dr.Infos, +m: Nat, +a: Nat, +z: Nat)
 
 def call.again(lg: Log(), +ns: Nm.Trie<Fc.Info>, +i: Fc.Info, +d: Cd.Def) -> {Sp.Side.replay(Nt.Side.call{}, lg, ns, i, d) == Again(lg, c => Dr.Blocks.replayed(Dr.Def.calls(d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.log{c}, Dr.Acts.of(Fc.Def.size(d)))), Fa.Def.call(Dr.Infos.defs(Dr.Info.own(ns, i, d)), Dr.Info.ds(i), d)) : Maybe<&2, List<&2, Fl.Block>>}:
   match lg:
-    case Some{cs}:
+    case Some{_}:
       {==}
     case None{}:
       {==}
 
 def value.again(lg: Log(), +ns: Nm.Trie<Fc.Info>, +i: Fc.Info, +d: Cd.Def) -> {Sp.Side.replay(Nt.Side.value{}, lg, ns, i, d) == Again(lg, c => Dr.Blocks.replayed(Dr.Def.values(d, i, Dr.Ctx{Dr.Val.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.log{c}, Dr.Acts.of(Fc.Def.size(d)))), Fa.Def.value(Dr.Info.ds(i), d)) : Maybe<&2, List<&2, Fl.Block>>}:
   match lg:
-    case Some{cs}:
+    case Some{_}:
       {==}
     case None{}:
       {==}
@@ -168,14 +168,14 @@ def side.ok(s: Nt.Side, n: Nat, +ns: Nm.Trie<Fc.Info>, +i: Fc.Info, +d: Cd.Def) 
     case Nt.Side.value{} 0n:
       {==}
     case Nt.Side.call{} 1n+(+p):
-      %side.call(1n+p, ns, i, d) : Told.right(Nt.Side.call{}, _, ns, i, d)
-      %Equal.sym(Dr.Opt, Dr.Call.opt(1n+p, Dr.Info.own(ns, i, d), i, d), Dr.Blocks.opt(Dr.Def.calls(d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.of(1n+p, Fc.Def.size(d)), Dr.Acts.of(Fc.Def.size(d))), u => Fa.Def.call(Dr.Infos.defs(Dr.Info.own(ns, i, d)), Dr.Info.ds(i), d)), Po.call.eq(p, Dr.Info.own(ns, i, d), i, d)) : Told.right(Nt.Side.call{}, _, ns, i, d)
-      %oracle.is(1n+p, Fc.Def.size(d)) : Told.right(Nt.Side.call{}, Dr.Blocks.opt(Dr.Def.calls(d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, _, Dr.Acts.of(Fc.Def.size(d))), u => Fa.Def.call(Dr.Infos.defs(Dr.Info.own(ns, i, d)), Dr.Info.ds(i), d)), ns, i, d)
+      %side.call(1n+p, ns, i, d) : Told.right(s, _, ns, i, d)
+      %Equal.sym(Dr.Opt, Dr.Call.opt(1n+p, Dr.Info.own(ns, i, d), i, d), Dr.Blocks.opt(Dr.Def.calls(d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.of(1n+p, Fc.Def.size(d)), Dr.Acts.of(Fc.Def.size(d))), u => Fa.Def.call(Dr.Infos.defs(Dr.Info.own(ns, i, d)), Dr.Info.ds(i), d)), Po.call.eq(p, Dr.Info.own(ns, i, d), i, d)) : Told.right(s, _, ns, i, d)
+      %oracle.is(1n+p, Fc.Def.size(d)) : Told.right(s, Dr.Blocks.opt(Dr.Def.calls(d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Info.own(ns, i, d)}, _, Dr.Acts.of(Fc.Def.size(d))), u => Fa.Def.call(Dr.Infos.defs(Dr.Info.own(ns, i, d)), Dr.Info.ds(i), d)), ns, i, d)
       call.ok(1n+p, Dr.Growth.of(Fc.Def.size(d)), ns, i, d)
     case Nt.Side.value{} 1n+(+p):
-      %side.value(1n+p, ns, i, d) : Told.right(Nt.Side.value{}, _, ns, i, d)
-      %Equal.sym(Dr.Opt, Dr.Value.opt(1n+p, Dr.Info.own(ns, i, d), i, d), Dr.Blocks.opt(Dr.Def.values(d, i, Dr.Ctx{Dr.Val.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.of(1n+p, Fc.Def.size(d)), Dr.Acts.of(Fc.Def.size(d))), u => Fa.Def.value(Dr.Info.ds(i), d)), Po.value.eq(p, Dr.Info.own(ns, i, d), i, d)) : Told.right(Nt.Side.value{}, _, ns, i, d)
-      %oracle.is(1n+p, Fc.Def.size(d)) : Told.right(Nt.Side.value{}, Dr.Blocks.opt(Dr.Def.values(d, i, Dr.Ctx{Dr.Val.home(d), d, Dr.Info.own(ns, i, d)}, _, Dr.Acts.of(Fc.Def.size(d))), u => Fa.Def.value(Dr.Info.ds(i), d)), ns, i, d)
+      %side.value(1n+p, ns, i, d) : Told.right(s, _, ns, i, d)
+      %Equal.sym(Dr.Opt, Dr.Value.opt(1n+p, Dr.Info.own(ns, i, d), i, d), Dr.Blocks.opt(Dr.Def.values(d, i, Dr.Ctx{Dr.Val.home(d), d, Dr.Info.own(ns, i, d)}, Dr.Oracle.of(1n+p, Fc.Def.size(d)), Dr.Acts.of(Fc.Def.size(d))), u => Fa.Def.value(Dr.Info.ds(i), d)), Po.value.eq(p, Dr.Info.own(ns, i, d), i, d)) : Told.right(s, _, ns, i, d)
+      %oracle.is(1n+p, Fc.Def.size(d)) : Told.right(s, Dr.Blocks.opt(Dr.Def.values(d, i, Dr.Ctx{Dr.Val.home(d), d, Dr.Info.own(ns, i, d)}, _, Dr.Acts.of(Fc.Def.size(d))), u => Fa.Def.value(Dr.Info.ds(i), d)), ns, i, d)
       value.ok(1n+p, Dr.Growth.of(Fc.Def.size(d)), ns, i, d)
 
 # The object of a def

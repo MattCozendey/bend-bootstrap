@@ -43,8 +43,8 @@ def jump.memory(x: Ss.Fix, h: Ss.Here, fine: Ss.Fix.fine(x), live: Ss.Here.live(
       +end = Gc.Regs.end(r)
       +ee = K.p2.fst(Gc.Le(4n, end), Gc.Le(Hp.Regs.most(y, r), end), Ce.end.of(y, yf, r, new, old, fit))
       +k = {Ss.Here{Nt.Wds.set(m, 0n, Slot()), r, g, new, old} : Ss.Here}
-      +x0 = {Ss.Fix{y, q, max, st, ps} : Ss.Fix}
-      +h0 = {Ss.Here{m, r, g, new, old} : Ss.Here}
+      +x0 = {x : Ss.Fix}
+      +h0 = {h : Ss.Here}
       +l5 = Nt.Wds.snoc(Args(), Nt.Wd.ctor{Pg.Program.name.nil()})
       (Ss.Here.state(k), Equal.trans(Nt.Res, Nt.Ins.run(1n+p, Sl.Ins.memory(), ls, Ss.Here.state(h0), Ss.Fix.fs(x0)), Rf.Runs(x0, p, Dz.Nil.code(), l5, h0), Nt.Res.ret{Nt.Status.memory(), Ss.Here.state(k)},
         Equal.trans(Nt.Res, Nt.Ins.run(1n+p, Sl.Ins.memory(), ls, Ss.Here.state(h0), Ss.Fix.fs(x0)), Rf.Runs(x0, p, Do.Out.code(), Args(), h0), Rf.Runs(x0, p, Dz.Nil.code(), l5, h0),

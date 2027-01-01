@@ -43,7 +43,7 @@ def cva(v: Nat, t: Maybe<&2, Bool>) -> Nv.Call:
     case Some{b}:
       Nv.Call.arg{Some{v}, b}
     case None{}:
-      Nv.Call.arg{None{}, True{}}
+      Nv.Call.arg{t, True{}}
 
 # t is of a variable that is not tainted
 def is_sf(t: Maybe<&2, Bool>) -> Bool:
@@ -61,18 +61,18 @@ type CV<-tk: Bool, -raw: Bool, -x: Bk.Term, -tn: List<&2, Bool>> is Data:
 def cv.var(raw: Bool, +v: Nat, -tn: List<&2, Bool>, t: Maybe<&2, Bool>, +e: {List.get(&2, Bool, tn, v) == t : Maybe<&2, Bool>}) -> CV<True{}, raw, Bk.Term.Var{v}, tn>:
   match raw t:
     case +r Some{False{}}:
-      CV.arg{v, Some{False{}}, {==}, {==}, e, or.t(r),
-        (%Equal.sym(Maybe<&2, Bool>, List.get(&2, Bool, tn, v), Some{False{}}, e) : {Nv.Call.mode.var(r, v, _) == cva(v, Some{False{}}) : Nv.Call}; {==})}
+      CV.arg{v, t, {==}, {==}, e, or.t(r),
+        (%Equal.sym(Maybe<&2, Bool>, List.get(&2, Bool, tn, v), t, e) : {Nv.Call.mode.var(r, v, _) == cva(v, t) : Nv.Call}; {==})}
     case True{} Some{True{}}:
-      CV.arg{v, Some{True{}}, {==}, {==}, e, {==},
-        (%Equal.sym(Maybe<&2, Bool>, List.get(&2, Bool, tn, v), Some{True{}}, e) : {Nv.Call.mode.var(True{}, v, _) == cva(v, Some{True{}}) : Nv.Call}; {==})}
+      CV.arg{v, Some{raw}, {==}, {==}, e, {==},
+        (%Equal.sym(Maybe<&2, Bool>, List.get(&2, Bool, tn, v), Some{raw}, e) : {Nv.Call.mode.var(raw, v, _) == cva(v, Some{raw}) : Nv.Call}; {==})}
     case True{} None{}:
-      CV.arg{v, None{}, {==}, {==}, e, {==},
-        (%Equal.sym(Maybe<&2, Bool>, List.get(&2, Bool, tn, v), None{}, e) : {Nv.Call.mode.var(True{}, v, _) == cva(v, None{}) : Nv.Call}; {==})}
+      CV.arg{v, t, {==}, {==}, e, {==},
+        (%Equal.sym(Maybe<&2, Bool>, List.get(&2, Bool, tn, v), t, e) : {Nv.Call.mode.var(raw, v, _) == cva(v, t) : Nv.Call}; {==})}
     case False{} Some{True{}}:
-      CV.run{(%Equal.sym(Maybe<&2, Bool>, List.get(&2, Bool, tn, v), Some{True{}}, e) : {Nv.Call.mode.var(False{}, v, _) == Nv.Call.run{} : Nv.Call}; {==}), {==}}
+      CV.run{(%Equal.sym(Maybe<&2, Bool>, List.get(&2, Bool, tn, v), t, e) : {Nv.Call.mode.var(raw, v, _) == Nv.Call.run{} : Nv.Call}; {==}), {==}}
     case False{} None{}:
-      CV.run{(%Equal.sym(Maybe<&2, Bool>, List.get(&2, Bool, tn, v), None{}, e) : {Nv.Call.mode.var(False{}, v, _) == Nv.Call.run{} : Nv.Call}; {==}), {==}}
+      CV.run{(%Equal.sym(Maybe<&2, Bool>, List.get(&2, Bool, tn, v), t, e) : {Nv.Call.mode.var(raw, v, _) == Nv.Call.run{} : Nv.Call}; {==}), {==}}
 
 def cm.f(x: Bk.Term, -raw: Bool, -tn: List<&2, Bool>) -> {Nv.Call.mode(False{}, raw, x, tn) == Nv.Call.run{} : Nv.Call}:
   match x:
@@ -179,8 +179,8 @@ def le.or(a: List<&2, Bool>, b: List<&2, Bool>, tn: List<&2, Bool>, ha: {le(a, t
       ha
     case Con{_, a2} Con{_, b2} Con{_, t2}:
       le.or(a2, b2, t2, ha, hb)
-    case Con{+x, +a2} Con{+y, +b2} Nil{}:
-      K.ff({le(Nv.Mask.or(Con{x, a2}, Con{y, b2}), Nil{}) == True{} : Bool}, ha)
+    case Con{_, _} Con{_, _} Nil{}:
+      K.ff({le(Nv.Mask.or(a, b), tn) == True{} : Bool}, ha)
 
 def le.tail(s: List<&2, Bool>, -t: Bool, -tn: List<&2, Bool>, h: {le(s, Con{t, tn}) == True{} : Bool}) -> {le(Nv.Mask.tail(s), tn) == True{} : Bool}:
   match s:
@@ -192,7 +192,7 @@ def le.tail(s: List<&2, Bool>, -t: Bool, -tn: List<&2, Bool>, h: {le(s, Con{t, t
 def le.one(i: Nat, tn: List<&2, Bool>, -b: Bool, e: {List.get(&2, Bool, tn, i) == Some{b} : Maybe<&2, Bool>}) -> {le(Nv.Mask.one(i), tn) == True{} : Bool}:
   match i tn:
     case +j Nil{}:
-      mb.no({le(Nv.Mask.one(j), Nil{}) == True{} : Bool}, b, e)
+      mb.no({le(Nv.Mask.one(j), tn) == True{} : Bool}, b, e)
     case 0n Con{_, _}:
       {==}
     case 1n+p Con{_, r}:
@@ -202,8 +202,8 @@ def le.pick(s: List<&2, Bool>, h: {le(s, Nil{}) == True{} : Bool}) -> {P.pick(s,
   match s:
     case Nil{}:
       {==}
-    case Con{+b, +r}:
-      K.ff({P.pick(Con{b, r}, Cd.Val.nil{}) == Cd.Val.nil{} : Cd.Val}, h)
+    case Con{_, _}:
+      K.ff({P.pick(s, Cd.Val.nil{}) == Cd.Val.nil{} : Cd.Val}, h)
 
 def ms.leaf(ds: List<&2, Nv.Pend>, me: Maybe<&2, List<&2, Word(8n)>>, o: Nv.Out) -> {N.ms(o) == N.ms(Nv.Out.leaf(ds, me, o)) : List<&2, Bool>}:
   match ds me o:
@@ -351,7 +351,7 @@ def le.arg(+me: Maybe<&2, List<&2, Word(8n)>>, t: Maybe<&2, Bool>, +v: Nat, +ds:
       %ms.arg(ds, me, Nv.Mask.or(s, Nv.Mask.one(v)), Nv.Call.arg.code(me, Some{v}, dead, s, b, ds, c)) : {le(_, tn) == True{} : Bool}
       le.or(s, Nv.Mask.one(v), tn, hf, le.one(v, tn, b, eg))
     case None{} Nv.Out{+s, +c, _, _, _}:
-      %ms.arg(ds, me, s, Nv.Call.arg.code(me, None{}, dead, s, True{}, ds, c)) : {le(_, tn) == True{} : Bool}
+      %ms.arg(ds, me, s, Nv.Call.arg.code(me, t, dead, s, True{}, ds, c)) : {le(_, tn) == True{} : Bool}
       hf
 
 def le.app(+me: Maybe<&2, List<&2, Word(8n)>>, +ds: List<&2, Nv.Pend>, +dead: Bool, +f: Nv.Out, +x: Nv.Out, +tn: List<&2, Bool>, -tk: Bool, -raw: Bool, -y: Bk.Term, c: CV<tk, raw, y, tn>, hf: {le(N.ms(f), tn) == True{} : Bool}, hx: {le(N.ms(x), tn) == True{} : Bool}) ->

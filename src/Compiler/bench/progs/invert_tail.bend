@@ -17,7 +17,7 @@ def plant(xs: List<&2, Word(8n)>, t: Tree) -> Tree:
 def mirror(t: Tree) -> Tree:
   match t:
     case Leaf{}:
-      Leaf{}
+      t
     case Node{l, x, r}:
       Node{mirror(r), x, mirror(l)}
 

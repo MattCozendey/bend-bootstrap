@@ -94,7 +94,7 @@ def lift(-F: Maybe<&2, Cd.Val> -> Maybe<&2, Cd.Val>, m: Maybe<&2, Cd.Val>, -m2: 
   f: @y: Cd.Val -> R.Is(m, y) -> R.Is(m2, y), h: R.Is(F(m), v)) -> R.Is(F(m2), v):
   match m:
     case Some{+y}:
-      %Equal.sym(Maybe<&2, Cd.Val>, m2, Some{y}, f(y, {==})) : R.Is(F(_), v)
+      %Equal.sym(Maybe<&2, Cd.Val>, m2, m, f(y, {==})) : R.Is(F(_), v)
       h
     case None{}:
       no(R.Is(F(m2), v), v, (%e : R.Is(_, v); h))
@@ -105,8 +105,8 @@ def lift2(-F: Maybe<&2, Cd.Val> -> Maybe<&2, Cd.Val> -> Maybe<&2, Cd.Val>, m: Ma
   f: @y: Cd.Val -> R.Is(m, y) -> R.Is(m2, y), g: @y: Cd.Val -> R.Is(n, y) -> R.Is(n2, y), h: R.Is(F(m, n), v)) -> R.Is(F(m2, n2), v):
   match m n:
     case Some{+y} Some{+z}:
-      %Equal.sym(Maybe<&2, Cd.Val>, m2, Some{y}, f(y, {==})) : R.Is(F(_, n2), v)
-      %Equal.sym(Maybe<&2, Cd.Val>, n2, Some{z}, g(z, {==})) : R.Is(F(Some{y}, _), v)
+      %Equal.sym(Maybe<&2, Cd.Val>, m2, m, f(y, {==})) : R.Is(F(_, n2), v)
+      %Equal.sym(Maybe<&2, Cd.Val>, n2, n, g(z, {==})) : R.Is(F(m, _), v)
       h
     case Some{y} None{}:
       no(R.Is(F(m2, n2), v), v, (%e2(y) : R.Is(_, v); h))

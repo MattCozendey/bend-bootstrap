@@ -349,7 +349,7 @@ def Law.look(r: C.Found, m: Array<U32>, ns: List<&2, U32>) -> K.Q & U32:
 def Parted.at(same: Bool, rest: Sr.Rest, q: K.Q, uses: Array<U32>, x: O.Names, room: U32, top: U32, +n: U32, ns: List<&2, U32>, k: List<&2, Word(8n)>, laws: List<&2, List<&2, Word(8n)>>, progs: List<&2, List<&2, Word(8n)>>) -> Parted:
   match same q:
     case True{} q:
-      Parted{B.Kept{q, uses, x, room, top, True{}, B.At.on{n, rest}}, Con{k, laws}, progs}
+      Parted{B.Kept{q, uses, x, room, top, same, B.At.on{n, rest}}, Con{k, laws}, progs}
     case False{} K.Q{s, m}:
       Parted.put(Law.look(C.Def.of(s, n), m, ns), uses, x, room, top, k, laws, progs)
 
@@ -485,7 +485,7 @@ def Best.pick(better: Bool, kept: B.Kept, cs: List<&2, Sl.Choice>, n: Nat, old: 
     case True{}:
       Best{kept, cs, n, whole, Bool.not(whole)}
     case False{}:
-      Best{kept, old, m, False{}, True{}}
+      Best{kept, old, m, better, True{}}
 
 def Best.with(x: Asked, +ps: List<&2, List<&2, Word(8n)>>, old: List<&2, Sl.Choice>, +m: Nat) -> Best:
   match x:
@@ -496,8 +496,8 @@ def Best.with(x: Asked, +ps: List<&2, List<&2, Word(8n)>>, old: List<&2, Sl.Choi
 # the proofs of the laws, when each program has a body. Else there is no other try
 def Best.laws(x: Asked, ps: List<&2, List<&2, Word(8n)>>, laws: List<&2, List<&2, Word(8n)>>, steps: U32, old: List<&2, Sl.Choice>, m: Nat) -> Best:
   match x:
-    case Asked{kept, cs, True{}}:
-      Best.with(Holes.go(laws, Asked{kept, cs, True{}}, steps), ps, old, m)
+    case Asked{_, _, True{}}:
+      Best.with(Holes.go(laws, x, steps), ps, old, m)
     case Asked{kept, _, False{}}:
       Best{Programs.open(ps, kept), old, m, False{}, False{}}
 
@@ -523,7 +523,7 @@ def Best.late(late: Bool, x: Best, +ps: List<&2, List<&2, Word(8n)>>, +laws: Lis
   match late x:
     case True{} Best{kept, old, m, False{}, _}:
       Best.over(
-        Best.laws(Programs.go(ps, Asked{kept, Nil{}, True{}}, laws, Steps.each(steps, ps), 0, 0), ps, laws, Steps.each(steps, laws), Nil{}, 0n),
+        Best.laws(Programs.go(ps, Asked{kept, Nil{}, late}, laws, Steps.each(steps, ps), 0, 0), ps, laws, Steps.each(steps, laws), Nil{}, 0n),
         old, m)
     case _ x:
       x
@@ -535,9 +535,9 @@ def Best.late(late: Bool, x: Best, +ps: List<&2, List<&2, Word(8n)>>, +laws: Lis
 def Fills.of(cs: List<&2, Sl.Choice>) -> List<&2, P.Proposal>:
   match cs:
     case Nil{}:
-      Nil{}
-    case Con{c, rest}:
-      [P.Proposal.fill{Con{c, rest}, Nil{}}]
+      cs
+    case Con{_, _}:
+      [P.Proposal.fill{cs, Nil{}}]
 
 def Asked.end(x: Asked) -> B.Kept & List<&2, P.Proposal>:
   match x:
@@ -567,8 +567,8 @@ def Propose.parted(x: Parted, steps: U32, +tries: U32, +late: Bool) -> B.Kept & 
   match x:
     case Parted{kept, +laws, Nil{}}:
       Asked.end(Holes.go(laws, Asked{kept, Nil{}, True{}}, Steps.each(steps, laws)))
-    case Parted{kept, laws, Con{p, ps}}:
-      Propose.programs(Parted{kept, laws, Con{p, ps}}, U32.div(steps, U32.mul(2, U32.add(tries, Bool.pick(U32, late, 1, 0)))), tries, late)
+    case Parted{_, _, Con{_, _}}:
+      Propose.programs(x, U32.div(steps, U32.mul(2, U32.add(tries, Bool.pick(U32, late, 1, 0)))), tries, late)
 
 # the steps of a turn
 def Propose.steps(turn: U32) -> U32:

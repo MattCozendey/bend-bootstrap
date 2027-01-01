@@ -27,13 +27,13 @@ def Fits(+w: Nat, +n: Nat) -> Data:
 def jam.word(b: Bool, +w: Nat, +m: Nat) -> {Fl.Float.jam(1n+w, N.from(1n+w, m), b) == N.from(1n+w, Dg.Jam(b, m)) : Word(1n+w)}:
   match b:
     case True{}:
-      %Equal.sym(Word(1n+w), N.from(1n+w, m), WCon{Q.odd(m), N.from(w, Q.half(m))}, Q.from.half(m, w)) : {Fl.Float.jam(1n+w, _, True{}) == N.from(1n+w, Q.bit(True{}, Q.half(m))) : Word(1n+w)}
-      %Equal.sym(Word(1n+w), N.from(1n+w, Q.bit(True{}, Q.half(m))), WCon{True{}, N.from(w, Q.half(m))}, Q.from.bit(True{}, Q.half(m), w)) : {WCon{Bool.or(Q.odd(m), True{}), N.from(w, Q.half(m))} == _ : Word(1n+w)}
-      %Equal.sym(Bool, Bool.or(Q.odd(m), True{}), True{}, K.or.t(Q.odd(m))) : {WCon{_, N.from(w, Q.half(m))} == WCon{True{}, N.from(w, Q.half(m))} : Word(1n+w)}
+      %Equal.sym(Word(1n+w), N.from(1n+w, m), WCon{Q.odd(m), N.from(w, Q.half(m))}, Q.from.half(m, w)) : {Fl.Float.jam(1n+w, _, b) == N.from(1n+w, Q.bit(b, Q.half(m))) : Word(1n+w)}
+      %Equal.sym(Word(1n+w), N.from(1n+w, Q.bit(b, Q.half(m))), WCon{b, N.from(w, Q.half(m))}, Q.from.bit(b, Q.half(m), w)) : {WCon{Bool.or(Q.odd(m), b), N.from(w, Q.half(m))} == _ : Word(1n+w)}
+      %Equal.sym(Bool, Bool.or(Q.odd(m), b), b, K.or.t(Q.odd(m))) : {WCon{_, N.from(w, Q.half(m))} == WCon{b, N.from(w, Q.half(m))} : Word(1n+w)}
       {==}
     case False{}:
-      %Equal.sym(Word(1n+w), N.from(1n+w, m), WCon{Q.odd(m), N.from(w, Q.half(m))}, Q.from.half(m, w)) : {Fl.Float.jam(1n+w, _, False{}) == _ : Word(1n+w)}
-      %Equal.sym(Bool, Bool.or(Q.odd(m), False{}), Q.odd(m), K.or.f(Q.odd(m))) : {WCon{_, N.from(w, Q.half(m))} == WCon{Q.odd(m), N.from(w, Q.half(m))} : Word(1n+w)}
+      %Equal.sym(Word(1n+w), N.from(1n+w, m), WCon{Q.odd(m), N.from(w, Q.half(m))}, Q.from.half(m, w)) : {Fl.Float.jam(1n+w, _, b) == _ : Word(1n+w)}
+      %Equal.sym(Bool, Bool.or(Q.odd(m), b), Q.odd(m), K.or.f(Q.odd(m))) : {WCon{_, N.from(w, Q.half(m))} == WCon{Q.odd(m), N.from(w, Q.half(m))} : Word(1n+w)}
       {==}
 
 def step.word(+w: Nat, +n: Nat, h: Fits(1n+w, n)) -> {Fl.Float.shr_jam.step(1n+w, N.from(1n+w, n)) == N.from(1n+w, Dg.Jam(Q.odd(n), Q.half(n))) : Word(1n+w)}:
@@ -44,7 +44,7 @@ def step.word(+w: Nat, +n: Nat, h: Fits(1n+w, n)) -> {Fl.Float.shr_jam.step(1n+w
 def jam.fits(b: Bool, +w: Nat, +m: Nat, h: Fits(1n+w, m)) -> Fits(1n+w, Dg.Jam(b, m)):
   match b:
     case True{}:
-      Q.fits.bit(True{}, Q.half(m), w, Q.fits.half(m, w, h))
+      Q.fits.bit(b, Q.half(m), w, Q.fits.half(m, w, h))
     case False{}:
       h
 

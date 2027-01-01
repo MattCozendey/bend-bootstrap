@@ -104,7 +104,7 @@ def save.at(i: Nat, +g: Nt.Wd, +rest: Sa.Wds(), +x: Sx.Wasm.Value, +us: Pc.Value
 def save.of(hp: Em.Hp, gs: Sa.Wds(), gl: Pc.Values(), +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +mem: Ms.Two, +h: U32, +l: U32, +ws: Sa.Wds(), +m: Sa.Wds(), +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +ys: Pc.Is(), +lv: Li.Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max), r: Sa.Regs(hp, gs, gl, ls, n)) -> Saved(fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, gs, pages, max, oks, hp, ys):
   match hp gs gl:
     case Em.Hp.global{} +gs0 +gl0:
-      (gl0, (h, (l, (lv, (regs.any(gs0, gl0, ls, Nil{}, n, Li.regs(fx, n, Em.Hp.global{}, ws, ls, t, gl0, mem, m, gs0, pages, max, lv)), R.here(fx, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, ys, Nil{}, base, ls, t, h, l, Ms.St(o, gl0, pages, mem, oks)), Mo.Cost(ys, n, z)))))))
+      (gl0, (h, (l, (lv, (regs.any(gs0, gl0, ls, Nil{}, n, Li.regs(fx, n, hp, ws, ls, t, gl0, mem, m, gs0, pages, max, lv)), R.here(fx, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, ys, Nil{}, base, ls, t, h, l, Ms.St(o, gl0, pages, mem, oks)), Mo.Cost(ys, n, z)))))))
     case Em.Hp.local{+j, +k0} Con{+g, +rest} Con{+x, +us}:
       (r1, hr) = r
       (hw, r2) = r1
@@ -112,10 +112,10 @@ def save.of(hp: Em.Hp, gs: Sa.Wds(), gl: Pc.Values(), +fx: Ex.Wasm.Fixed, +o: Ms
       (+ek, r4) = r3
       (+fi, hd) = r4
       save.at(i, g, rest, x, us, j, k0, fx, o, n, z, bs, callers, cs, base, ls, t, mem, h, l, ws, m, pages, max, oks, ys, lv, ek, fi, hw, hd, hr)
-    case Em.Hp.local{+j, +k0} Nil{} +gl0:
-      K.ff(Saved(fx, o, n, z, bs, callers, cs, base, ls, t, gl0, mem, h, l, ws, m, Nil{}, pages, max, oks, Em.Hp.local{j, k0}, ys), r)
-    case Em.Hp.local{+j, +k0} Con{+g, +rest} Nil{}:
-      K.ff(Saved(fx, o, n, z, bs, callers, cs, base, ls, t, Nil{}, mem, h, l, ws, m, Con{g, rest}, pages, max, oks, Em.Hp.local{j, k0}, ys), r)
+    case Em.Hp.local{_, _} Nil{} +gl0:
+      K.ff(Saved(fx, o, n, z, bs, callers, cs, base, ls, t, gl0, mem, h, l, ws, m, gs, pages, max, oks, hp, ys), r)
+    case Em.Hp.local{_, _} Con{_, _} Nil{}:
+      K.ff(Saved(fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, gs, pages, max, oks, hp, ys), r)
 
 # the code puts the register hp in its global
 def save(+fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Ms.Two, +h: U32, +l: U32, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +hp: Em.Hp, +ys: Pc.Is(), +lv: Li.Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max)) -> Saved(fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, gs, pages, max, oks, hp, ys):

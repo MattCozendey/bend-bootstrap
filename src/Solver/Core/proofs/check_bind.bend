@@ -103,7 +103,7 @@ def body_free(
   f: Qn.Free<q, Bool.not(S.Ref.is(d, S.K.ENU()))>, u: Body<c, w, m, cx, cs, xs, d, e, q, D, cx2, t, y, cs2, xs2, T0, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Job.check{St.st(m), cx2, t, y}, Q>:
   match u:
-    case Body{px, pd, so, p, back}:
+    case Body{_, pd, _, p, back}:
       J.step(c, w, m, ok, Ch.Job.check{St.st(m), cx2, t, y}, Q, J.JobIs.check{cx2, t, y, cs2, xs2, T0, Y, {==}, p,
         P.shown(w, m, Su.Both<DataOf<c, cs, q, D>, J.Holds(c, cs2, J.At(T0, xs2), Y)>, Q, back, DataOf<c, cs, q, D>, St.May.yes{data_free(c, cs, w, d, e, q, D, pd, f)},
           J.Holds(c, cs2, J.At(T0, xs2), Y), a => b => Su.Both{a, b})})

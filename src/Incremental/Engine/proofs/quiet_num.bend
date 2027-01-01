@@ -42,7 +42,7 @@ def step.rel(o: Lk.Linked, +deep: Nat, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +g: 
   Re.Rel(Me.Last(T.Ps(o, rt, es, deep), F.Fn(h, u, c0)), Mb.Nums(deep, Lk.Step.linked(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep)), F.Fn(h, u, c0)), Mb.Nums(deep, o, F.Fn(h, u, c0))):
   match o:
     case Lk.Linked{+old, +ms, +ls, +n, +t}:
-      +l = {Lk.Linked{old, ms, ls, n, t} : Lk.Linked}
+      +l = {o : Lk.Linked}
       +m = Lk.Edits.count(es, n)
       +g2 = G.Reg.edits(es, g)
       +en = Sp.paged.count(deep, g, l, p)
@@ -92,7 +92,7 @@ def gone.if(m: E.Edit(), +es: List<&2, Lk.Edit>, +g: G.Reg(), +h: Nt.Home, +u: N
     case None{}:
       (_, s1) = s
       (_, a) = s1
-      (%a : {E.Of(_, h, u) == None{} : E.One()}; %G.edits.get(es, g, h, gi) : {E.Of(_, h, u) == None{} : E.One()}; e)
+      (%a : {E.Of(_, h, u) == m : E.One()}; %G.edits.get(es, g, h, gi) : {E.Of(_, h, u) == m : E.One()}; e)
     case Some{Lk.Edit{_, +o, +p}}:
       (_, s1) = s
       (c1, s2) = s1
@@ -157,10 +157,10 @@ def num.at(+deep: Nat, +ed: T.Is(deep), +t: Tn.Turn, +ts: Tn.Turns(), +r: Tn.Rig
 def stays.if(n2: Re.Where(), +n1: Re.Where(), r: Re.Rel(None{}, n2, n1), no: {n2 == None{} : Re.Where()} -> {n1 == None{} : Re.Where()}) -> {Mb.Number(n2) == Mb.Number(n1) : U32}:
   match n2:
     case None{}:
-      %Equal.sym(Re.Where(), n1, None{}, no({==})) : {Mb.Number(None{}) == Mb.Number(_) : U32}
+      %Equal.sym(Re.Where(), n1, n2, no({==})) : {Mb.Number(n2) == Mb.Number(_) : U32}
       {==}
     case Some{+i}:
-      %Equal.sym(Re.Where(), n1, Some{i}, r) : {i == Mb.Number(_) : U32}
+      %Equal.sym(Re.Where(), n1, n2, r) : {i == Mb.Number(_) : U32}
       {==}
 
 # a function without a place is not in the program, and the other way round

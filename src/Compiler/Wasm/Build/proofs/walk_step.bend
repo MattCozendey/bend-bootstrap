@@ -253,7 +253,7 @@ def closed.step(ms: List<&2, H.Item>, +h: Nt.Home, -p: Maybe<&2, Nt.Home>, +js: 
   match ms:
     case Nil{}:
       Unit{}
-    case Con{H.Item{+s, +k, +v}, +rest}:
+    case Con{H.Item{_, _, +v}, +rest}:
       (a, b) = c
       (covers.step(Ob.Obj.homes(Seen.obj(v), Nil{}), h, p, js, ns, hs, q, new, qs, obj, d, a), closed.step(rest, h, p, js, ns, hs, q, new, qs, obj, d, b))
 

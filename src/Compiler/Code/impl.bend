@@ -328,7 +328,7 @@ def Step.eval(v: Val, fs: List<&2, Frame>) -> Step:
 def Bool.is_eq(a: Bool, b: Bool) -> Bool:
   match a b:
     case True{} True{}:
-      True{}
+      a
     case False{} False{}:
       True{}
     case _ _:
@@ -379,20 +379,20 @@ def Step.app(+ds: List<&2, Def>, +d: Bool, f: Val, x: Val, fs: List<&2, Frame>) 
 # fs, with a frame that calls the function it waits for with the list xs
 def Step.apply.rest(t: Bool, xs: Val, fs: List<&2, Frame>) -> List<&2, Frame>:
   match xs:
-    case Val.con{a, b}:
-      Con{Frame{Code.apply{t, Atom.loc{1n}, Atom.loc{0n}}, Val.con{Val.con{a, b}, Val.nil{}}}, fs}
+    case Val.con{_, _}:
+      Con{Frame{Code.apply{t, Atom.loc{1n}, Atom.loc{0n}}, Val.con{xs, Val.nil{}}}, fs}
     case _:
       fs
 
 def Step.apply.if(+ds: List<&2, Def>, dead: Bool, t: Bool, f: Val, x: Val, fs: List<&2, Frame>) -> Step:
   match dead t:
     case True{} _:
-      Step.app(ds, True{}, f, x, fs)
+      Step.app(ds, dead, f, x, fs)
     case False{} False{}:
-      Step.app(ds, False{}, f, x, fs)
+      Step.app(ds, dead, f, x, fs)
     case False{} True{}:
       Step.next{State{Code.eval{Atom.loc{0n}}, Val.con{x, Val.nil{}},
-        Con{Frame{Code.app{False{}, Atom.loc{0n}, Atom.loc{1n}}, Val.con{f, Val.nil{}}}, fs}}}
+        Con{Frame{Code.app{dead, Atom.loc{0n}, Atom.loc{1n}}, Val.con{f, Val.nil{}}}, fs}}}
 
 # call f with the list xs of its arguments
 def Step.apply(+ds: List<&2, Def>, +t: Bool, f: Val, xs: Val, fs: List<&2, Frame>) -> Step:

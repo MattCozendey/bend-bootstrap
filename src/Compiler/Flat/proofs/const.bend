@@ -37,7 +37,7 @@ def nat.next(f: Bool, g: Bool, h: Ok(f), e: {Bool.and(f, Bool.not(g)) == False{}
     case True{} True{}:
       {==}
     case True{} False{}:
-      K.ft(Ok(False{}), e)
+      K.ft(Ok(g), e)
     case False{} _:
       K.ff(Ok(g), h)
 
@@ -191,7 +191,7 @@ def pack.of(s: Nt.Special, +k: List<&2, Word(8n)>, vs: Fl.Val, h: Flats(vs)) -> 
     case Nt.Special.zero{} Fl.Val.con{_, _}:
       {==}
     case Nt.Special.succ{} Fl.Val.con{Fl.Val.nat{+n}, Fl.Val.nil{}}:
-      pack.nat(Nt.Nat.is_top(n), n, k, Fl.Val.con{Fl.Val.nat{n}, Fl.Val.nil{}}, e => nat.next(Nt.Nat.fits(n), Nt.Nat.fits(1n+n), K.p2.fst(Ok(Nt.Nat.fits(n)), Ok(True{}), h), e))
+      pack.nat(Nt.Nat.is_top(n), n, k, vs, e => nat.next(Nt.Nat.fits(n), Nt.Nat.fits(1n+n), K.p2.fst(Ok(Nt.Nat.fits(n)), Ok(True{}), h), e))
     case Nt.Special.succ{} Fl.Val.con{Fl.Val.nat{_}, Fl.Val.lab{_}}:
       {==}
     case Nt.Special.succ{} Fl.Val.con{Fl.Val.nat{_}, Fl.Val.rfl{}}:
@@ -291,7 +291,7 @@ def pack.of(s: Nt.Special, +k: List<&2, Word(8n)>, vs: Fl.Val, h: Flats(vs)) -> 
     case Nt.Special.wnil{} Fl.Val.con{_, _}:
       {==}
     case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{+j, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{+n, +w}, Fl.Val.nil{}}}:
-      pack.con(Nat.is_lt(n, 32n), j, n, w, k, Fl.Val.con{Fl.Val.ctor{j, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}}, e => K.lt.le(n, 32n, e))
+      pack.con(Nat.is_lt(n, 32n), j, n, w, k, vs, e => K.lt.le(n, 32n, e))
     case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{_, _}, Fl.Val.lab{_}}}:
       {==}
     case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{_, _}, Fl.Val.rfl{}}}:
@@ -437,7 +437,7 @@ def pack.of(s: Nt.Special, +k: List<&2, Word(8n)>, vs: Fl.Val, h: Flats(vs)) -> 
     case Nt.Special.wcon{} Fl.Val.nil{}:
       {==}
     case Nt.Special.u32{} Fl.Val.con{Fl.Val.word{+n, +w}, Fl.Val.nil{}}:
-      pack.u32(n, w, k, Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}})
+      pack.u32(n, w, k, vs)
     case Nt.Special.u32{} Fl.Val.con{Fl.Val.word{_, _}, Fl.Val.lab{_}}:
       {==}
     case Nt.Special.u32{} Fl.Val.con{Fl.Val.word{_, _}, Fl.Val.rfl{}}:
@@ -543,7 +543,7 @@ def lit.const(v: Cd.Val, in: Bool) -> Fit(Fc.Lit.const(v, in), in):
     case Cd.Val.lab{_} False{}:
       {==}
     case Cd.Val.tup{Bk.Quan.Q1{}, +a, +b} True{}:
-      fields.con(Fc.Lit.const(a, False{}), Fc.Lit.const(b, True{}), lit.const(a, False{}), lit.const(b, True{}))
+      fields.con(Fc.Lit.const(a, False{}), Fc.Lit.const(b, in), lit.const(a, False{}), lit.const(b, in))
     case Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{+k}, +b} False{}:
       bind(Fc.Lit.const(b, True{}), k, lit.const(b, True{}))
     case Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.rfl{}, _} False{}:
@@ -600,7 +600,7 @@ def number.if(s: Nt.Special, v: Unit -> Maybe<&2, Fl.Val>, h: Fit(v(Unit{}), Fal
 def number.fits(v: Cd.Val) -> Fit(Fc.Lit.number(v), False{}):
   match v:
     case Cd.Val.tup{+q, Cd.Val.lab{+k}, +b}:
-      number.if(Nt.Special.of(k), u => Fc.Lit.const(Cd.Val.tup{q, Cd.Val.lab{k}, b}, False{}), lit.const(Cd.Val.tup{q, Cd.Val.lab{k}, b}, False{}))
+      number.if(Nt.Special.of(k), u => Fc.Lit.const(v, False{}), lit.const(v, False{}))
     case Cd.Val.tup{_, Cd.Val.rfl{}, _}:
       {==}
     case Cd.Val.tup{_, Cd.Val.opq{}, _}:

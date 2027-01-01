@@ -86,12 +86,12 @@ type Tk<-X: Maybe<List<&2, Bk.Item>>, -r: R.Reader, -d: Nat, -dn: Nat, -kp: Mayb
 
 def later_defs(-w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, a: St.Later<w, m, w2, m2>) -> {St.World.defs(St.M.w(m2)) == St.World.defs(St.M.w(m)) : Ar.Tree<S.Def>}:
   match a:
-    case St.Later{x, dd, em, eo, ed}:
+    case St.Later{_, _, _, _, ed}:
       ed
 
 def later_ext(-w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, a: St.Later<w, m, w2, m2>) -> Mg.Ext<w, w2>:
   match a:
-    case St.Later{x, dd, em, eo, ed}:
+    case St.Later{x, _, _, _, _}:
       x
 
 def firsts_rows(-N: Mg.Names, -w: Mg.Rows, -w2: Mg.Rows, +x: Mg.Ext<w, w2>, f: Rr.Firsts<N, w>) -> Rr.Firsts<N, w2>:
@@ -105,7 +105,7 @@ def known_rows(kp: Maybe<&2, Kn.Known>, -N: Mg.Names, -w: Mg.Rows, -w2: Mg.Rows,
   match kp k:
     case None{} k:
       k
-    case Some{+v} Rr.KnownOk{+a, +b, +c, +d, +e, +a2, +b2, +c2, +d2, +e2, +a3, +b3, +c3, eq, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13}:
+    case Some{_} Rr.KnownOk{+a, +b, +c, +d, +e, +a2, +b2, +c2, +d2, +e2, +a3, +b3, +c3, eq, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13}:
       Rr.KnownOk{a, b, c, d, e, a2, b2, c2, d2, e2, a3, b3, c3, eq,
         Mg.Is.up(N, w, w2, x, a, Kt.Kt.add(), p1), Mg.Is.up(N, w, w2, x, b, Kt.Kt.double(), p2), Mg.Is.up(N, w, w2, x, c, Kt.Kt.cmp(), p3),
         Mg.Is.up(N, w, w2, x, d, Kt.Kt.sub(), p4), Mg.Is.up(N, w, w2, x, e, Kt.Kt.mul(), p5),
@@ -116,7 +116,7 @@ def known_rows(kp: Maybe<&2, Kn.Known>, -N: Mg.Names, -w: Mg.Rows, -w2: Mg.Rows,
 def env_later(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, -n: Da.NM, -l: Se.Lts, -count: U32, -d: Nat, -dn: Nat, +kp: Maybe<&2, Kn.Known>, +la: St.Later<w, m, w2, m2>, ok2: St.Ok<Rr.Cx(N, ds, d), w2, m2>, en: Env<N, ds, w, m, n, l, count, d, dn, kp>) ->
   Env<N, ds, w2, m2, n, l, count, d, dn, kp>:
   match en:
-    case Env{ok, tb, fd, pl, ec, fl, fi, sd, kn}:
+    case Env{_, tb, fd, pl, ec, fl, fi, sd, kn}:
       +e = Equal.sym(Ar.Tree<S.Def>, St.World.defs(St.M.w(m2)), St.World.defs(St.M.w(m)), later_defs(w, m, w2, m2, la))
       Env{ok2, tb, (%e : P.Full(S.Def, dn, _); fd), (%e : Ar.All<S.Def, x => {Rr.Def.rule(x) == 0 : U32}, _>; pl), ec, fl,
         firsts_rows(N, w, w2, later_ext(w, m, w2, m2, la), fi), sd, known_rows(kp, N, w, w2, later_ext(w, m, w2, m2, la), kn)}
@@ -124,7 +124,7 @@ def env_later(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -m: St.M, -w2: M
 def not_new(b: Bool, h: {Bool.or(False{}, Bool.not(b)) == True{} : Bool}) -> {b == False{} : Bool}:
   match b:
     case True{}:
-      K.ff({True{} == False{} : Bool}, h)
+      K.ff({b == False{} : Bool}, h)
     case False{}:
       {==}
 
@@ -135,10 +135,10 @@ def tk_made(-r: S.St & U32, +X: Bk.Term, +N: Mg.Names, +ds: List<&2, Bk.Def>, -w
   +its: List<&2, Bk.Item>, +st: List<&2, U32>, en: Env<N, ds, w, m, n, l, count, d, dn, kp>, sk: Ss.Sk(its, st, N, ds, w, l), a: Sl.made(Rr.Cx(N, ds, d), w, m, r, X)) ->
   Tk<Some{Con{Bk.Item.term{X}, its}}, R.Reader.made(r, Da.na(n), Ar.arr(U32, order), count, st), d, dn, kp>:
   match a:
-    case St.Ran{w2, +m2, +t, T, e, ok2, +la, pt, ol, p, St.May.dead{el}}:
+    case St.Ran{_, +m2, +t, T, e, _, _, _, _, _, St.May.dead{el}}:
       %Equal.sym(S.St & U32, r, (St.st(m2), t), e) : Tk<Some{Con{Bk.Item.term{X}, its}}, R.Reader.made(_, Da.na(n), Ar.arr(U32, order), count, st), d, dn, kp>
       Tk.over{Ov.Over.out{m2, n, Con{t, st}, order, count, False{}, Ov.Out.steps{el}, {==}}}
-    case St.Ran{w2, +m2, +t, T, e, ok2, +la, pt, ol, p, St.May.yes{q}}:
+    case St.Ran{w2, +m2, +t, T, e, ok2, +la, pt, ol, _, St.May.yes{q}}:
       %Equal.sym(S.St & U32, r, (St.st(m2), t), e) : Tk<Some{Con{Bk.Item.term{X}, its}}, R.Reader.made(_, Da.na(n), Ar.arr(U32, order), count, st), d, dn, kp>
       Tk.on{Con{Bk.Item.term{X}, its}, {==},
         On{N, ds, w2, m2, n, l, Con{t, st}, order, count, {==}, env_later(N, ds, w, m, w2, m2, n, l, count, d, dn, kp, la, ok2, en),
@@ -149,9 +149,9 @@ def tk_made(-r: S.St & U32, +X: Bk.Term, +N: Mg.Names, +ds: List<&2, Bk.Def>, -w
 
 def solid_parts(-l: Se.Lts, +c: Word(8n), +r: Mg.Name, -i: U32, -b: U32, -p: U32, x: Rn.Parts<l, i, b, p, Con{c, r}>, nb: {U32.is_zero(b) == False{} : Bool}) -> {U32.is_zero(Sd.Byte.to_u32(c)) == False{} : Bool}:
   match x:
-    case Rn.Parts.nil{ei, ek}:
+    case Rn.Parts.nil{_, ek}:
       Rn.con_no({U32.is_zero(Sd.Byte.to_u32(c)) == False{} : Bool}, c, r, Con{c, r}, {==}, ek)
-    case Rn.Parts.con{c2, r2, ek, eb, pr}:
+    case Rn.Parts.con{c2, r2, ek, eb, _}:
       %Rn.byte_tail(b, c, r, c2, r2, ek, eb) : {U32.is_zero(_) == False{} : Bool}
       nb
 
@@ -161,9 +161,9 @@ type Bits<-e: Se.Lt> is Data:
 
 def bits_of(-e: Se.Lt, -l: Se.Lts, -rows: Ar.Tree<R.Letter>, c: Se.Cut<e, l, rows>) -> Bits<e>:
   match c:
-    case Se.Cut{t, Se.LtOk.zero{ee, et, at, r}, lt, up}:
+    case Se.Cut{_, Se.LtOk.zero{ee, _, _, _}, _, _}:
       Bits.zero{ee}
-    case Se.Cut{t, Se.LtOk.next{i, p, n, bt, kp, ee, ei, ti, at, nb, pb, pp, pn, ip, nx, hu, r}, lt, up}:
+    case Se.Cut{_, Se.LtOk.next{i, p, n, bt, kp, ee, _, _, _, nb, _, _, _, _, _, _, _}, _, _}:
       Bits.some{(%Equal.sym(Se.Lt, e, Se.Lt{i, Sd.Byte.to_u32(bt), p, n, Con{bt, kp}}, ee) : {U32.is_zero(Rn.Lt.b(_)) == False{} : Bool}; nb)}
 
 def byte_nat(+c: Word(8n), h: {U32.is_zero(Sd.Byte.to_u32(c)) == False{} : Bool}) -> {Nat.is_eq(Word.to_nat(8n, c), 0n) == False{} : Bool}:
@@ -188,16 +188,16 @@ def solid(+l: Se.Lts, -rows: Ar.Tree<R.Letter>, +ok: Se.LtsOk(l, rows), -i: U32,
     case Nil{} _:
       {==}
     case Con{+c, +r} Rn.At{b, p, n, +in}:
-      solid_con(l, rows, ok, c, r, i, b, p, n, in, bits_of(Se.Lt{i, b, p, n, Con{c, r}}, l, rows, Se.cut(l, rows, Se.Lt{i, b, p, n, Con{c, r}}, ok, in)))
+      solid_con(l, rows, ok, c, r, i, b, p, n, in, bits_of(Se.Lt{i, b, p, n, k}, l, rows, Se.cut(l, rows, Se.Lt{i, b, p, n, k}, ok, in)))
 
 def solid_tb(-n: Da.NM, -l: Se.Lts, -M: Mg.Names, -e: Nat, t: Rn.Tb<n, l, M, e>, -i: U32, +k: Mg.Name, a: Rn.At<l, i, k>) -> {Mg.Name.below(k, 0n) == True{} : Bool}:
   match t:
-    case Rn.Tb{rows, heads, dense, d, +v, el, en, hd, he, fr, fh, fd, ok, lk, hv, de, cv, bl, ls, l1, m1, ms}:
+    case Rn.Tb{rows, _, _, _, +v, el, _, _, _, _, _, _, ok, _, _, _, _, _, _, _, _, _}:
       solid(v, rows, ok, i, k, (%Equal.sym(Se.Lts, v, l, el) : Rn.At<_, i, k>; a))
 
 def has_6(-N: Mg.Names, no: St.NamesOk<N>) -> {Mg.Names.has(N, 6) == True{} : Bool}:
   match no:
-    case St.NamesOk{k0, more, eq, df, so}:
+    case St.NamesOk{k0, more, eq, _, _}:
       %Equal.sym(Mg.Names, N, Con{k0, List.append(&2, Mg.Name, Kt.Kt.names(), more)}, eq) : {Mg.Names.has(_, 6) == True{} : Bool}
       {==}
 
@@ -215,7 +215,7 @@ def known_named(kp: Maybe<&2, Kn.Known>, -N: Mg.Names, +no: St.NamesOk<N>, -k0: 
   match kp k:
     case None{} k:
       k
-    case Some{+v} Rr.KnownOk{+a, +b, +c, +d, +e, +a2, +b2, +c2, +d2, +e2, +a3, +b3, +c3, eq, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13}:
+    case Some{_} Rr.KnownOk{+a, +b, +c, +d, +e, +a2, +b2, +c2, +d2, +e2, +a3, +b3, +c3, eq, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13}:
       Rr.KnownOk{a, b, c, d, e, a2, b2, c2, d2, e2, a3, b3, c3, eq,
         Rk.is_named(N, no, k0, w, a, Kt.Kt.add(), p1), Rk.is_named(N, no, k0, w, b, Kt.Kt.double(), p2), Rk.is_named(N, no, k0, w, c, Kt.Kt.cmp(), p3),
         Rk.is_named(N, no, k0, w, d, Kt.Kt.sub(), p4), Rk.is_named(N, no, k0, w, e, Kt.Kt.mul(), p5),
@@ -240,7 +240,7 @@ def tk_push(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.N
 
 def ok_en(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -m: St.M, -n: Da.NM, -l: Se.Lts, -count: U32, -d: Nat, -dn: Nat, -kp: Maybe<&2, Kn.Known>, en: Env<N, ds, w, m, n, l, count, d, dn, kp>) -> St.Ok<Rr.Cx(N, ds, d), w, m>:
   match en:
-    case Env{ok, tb, fd, pl, ec, fl, fi, sd, kn}:
+    case Env{ok, _, _, _, _, _, _, _, _}:
       ok
 
 def older(-c: St.Ctx, -t: U32, e: {St.Ctx.checks(c) == False{} : Bool}, h: {Mg.Ref.is_new(t) == False{} : Bool}) -> St.Older(c, t):
@@ -315,11 +315,11 @@ def bound_named(q: Bk.Quan) -> {S.Mask.named(Bm(q, False{})) == True{} : Bool}:
 def bound_ok(+q: Bk.Quan, c: Bool, -N: Mg.Names, -w: Mg.Rows, +b: U32, +B: Bk.Term, ec: {S.Ref.is_closed(b) == c : Bool}, pb: Mg.Is<N, w, b, B>) -> {Bool.or(S.Mask.named(Bm(q, c)), Mg.Term.lacks(B, 0n)) == True{} : Bool}:
   match c:
     case False{}:
-      %Equal.sym(Bool, S.Mask.named(Bm(q, False{})), True{}, bound_named(q)) : {Bool.or(_, Mg.Term.lacks(B, 0n)) == True{} : Bool}
+      %Equal.sym(Bool, S.Mask.named(Bm(q, c)), True{}, bound_named(q)) : {Bool.or(_, Mg.Term.lacks(B, 0n)) == True{} : Bool}
       {==}
     case True{}:
-      Rn.or_r(S.Mask.named(Bm(q, True{})), Mg.Term.lacks(B, 0n), Tms.lacks_high(B, 0n,
-        (%Equal.sym(Nat, Mg.Term.loose(B), 0n, Si.tight(N, w, b, B, pb, ec)) : {Nat.is_le(_, 0n) == True{} : Bool}; {==})))
+      Rn.or_r(S.Mask.named(Bm(q, c)), Mg.Term.lacks(B, 0n), Tms.lacks_high(B, 0n,
+        (%Equal.sym(Nat, Mg.Term.loose(B), 0n, Si.tight(N, w, b, B, pb, ec)) : {Nat.is_le(_, 0n) == c : Bool}; {==})))
 
 # Terms
 # -----

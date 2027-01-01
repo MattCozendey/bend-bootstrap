@@ -121,7 +121,7 @@ def defs(ds: List<&2, Bk.Def>, -a: Bs(), -r: Bs()) -> {Both(W.Write.defs(ds, a),
 def Parts(rs: List<&2, Bk.Def>) -> List<&2, Bs()>:
   match rs:
     case Nil{}:
-      Nil{}
+      rs
     case Con{d, rest}:
       Con{F.Command.def(d), Parts(rest)}
 

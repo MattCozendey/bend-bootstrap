@@ -256,7 +256,7 @@ def consts.app(xs: List<&2, U32>, +ys: List<&2, U32>, +id: U32, +f: F.Fix, +vals
   match xs hx:
     case Nil{} _:
       hy
-    case Con{+k, rest} Tuple{a, b}:
+    case Con{_, rest} Tuple{a, b}:
       (a, consts.app(rest, ys, U32.inc(id), f, vals, b, hy))
 
 def consts.at(+ks: List<&2, U32>, +id1: U32, +id2: U32, +f: F.Fix, +vals: F.Vals(), e: {id1 == id2 : U32}, h: F.Consts(ks, id2, f, vals)) ->

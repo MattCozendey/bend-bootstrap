@@ -18,12 +18,12 @@ import ../spec.bend as Sp
 
 def nf(t: Bk.Term) -> Bk.Term:
   match t:
-    case Bk.Term.Lab{k}:
-      Bk.Term.Lab{k}
+    case Bk.Term.Lab{_}:
+      t
     case Bk.Term.Tup{q, a, b}:
       Bk.Term.Tup{q, nf(a), nf(b)}
     case Bk.Term.Rfl{}:
-      Bk.Term.Rfl{}
+      t
     case _:
       Bk.Term.Efq{}
 
@@ -39,34 +39,34 @@ def ty.nf(t: Bk.Term, h: {Gh.is_ty(t) == True{} : Bool}) -> {Bk.Term.Efq{} == nf
       {==}
     case Bk.Term.Eql{_, _, _}:
       {==}
-    case Bk.Term.Var{+z0}:
-      K.ff({Bk.Term.Efq{} == nf(Bk.Term.Var{z0}) : Bk.Term}, h)
-    case Bk.Term.Ref{+z0}:
-      K.ff({Bk.Term.Efq{} == nf(Bk.Term.Ref{z0}) : Bk.Term}, h)
-    case Bk.Term.Ann{+z0, +z1}:
-      K.ff({Bk.Term.Efq{} == nf(Bk.Term.Ann{z0, z1}) : Bk.Term}, h)
-    case Bk.Term.Let{+z0, +z1, +z2}:
-      K.ff({Bk.Term.Efq{} == nf(Bk.Term.Let{z0, z1, z2}) : Bk.Term}, h)
-    case Bk.Term.Min{+z0, +z1}:
-      K.ff({Bk.Term.Efq{} == nf(Bk.Term.Min{z0, z1}) : Bk.Term}, h)
-    case Bk.Term.Lam{+z0, +z1}:
-      K.ff({Bk.Term.Efq{} == nf(Bk.Term.Lam{z0, z1}) : Bk.Term}, h)
-    case Bk.Term.App{+z0, +z1, +z2}:
-      K.ff({Bk.Term.Efq{} == nf(Bk.Term.App{z0, z1, z2}) : Bk.Term}, h)
-    case Bk.Term.Tup{+z0, +z1, +z2}:
-      K.ff({Bk.Term.Efq{} == nf(Bk.Term.Tup{z0, z1, z2}) : Bk.Term}, h)
-    case Bk.Term.Prj{+z0}:
-      K.ff({Bk.Term.Efq{} == nf(Bk.Term.Prj{z0}) : Bk.Term}, h)
-    case Bk.Term.Lab{+z0}:
-      K.ff({Bk.Term.Efq{} == nf(Bk.Term.Lab{z0}) : Bk.Term}, h)
-    case Bk.Term.Mat{+z0, +z1, +z2}:
-      K.ff({Bk.Term.Efq{} == nf(Bk.Term.Mat{z0, z1, z2}) : Bk.Term}, h)
+    case Bk.Term.Var{_}:
+      K.ff({Bk.Term.Efq{} == nf(t) : Bk.Term}, h)
+    case Bk.Term.Ref{_}:
+      K.ff({Bk.Term.Efq{} == nf(t) : Bk.Term}, h)
+    case Bk.Term.Ann{_, _}:
+      K.ff({Bk.Term.Efq{} == nf(t) : Bk.Term}, h)
+    case Bk.Term.Let{_, _, _}:
+      K.ff({Bk.Term.Efq{} == nf(t) : Bk.Term}, h)
+    case Bk.Term.Min{_, _}:
+      K.ff({Bk.Term.Efq{} == nf(t) : Bk.Term}, h)
+    case Bk.Term.Lam{_, _}:
+      K.ff({Bk.Term.Efq{} == nf(t) : Bk.Term}, h)
+    case Bk.Term.App{_, _, _}:
+      K.ff({Bk.Term.Efq{} == nf(t) : Bk.Term}, h)
+    case Bk.Term.Tup{_, _, _}:
+      K.ff({Bk.Term.Efq{} == nf(t) : Bk.Term}, h)
+    case Bk.Term.Prj{_}:
+      K.ff({Bk.Term.Efq{} == nf(t) : Bk.Term}, h)
+    case Bk.Term.Lab{_}:
+      K.ff({Bk.Term.Efq{} == nf(t) : Bk.Term}, h)
+    case Bk.Term.Mat{_, _, _}:
+      K.ff({Bk.Term.Efq{} == nf(t) : Bk.Term}, h)
     case Bk.Term.Efq{}:
-      K.ff({Bk.Term.Efq{} == nf(Bk.Term.Efq{}) : Bk.Term}, h)
+      K.ff({t == nf(t) : Bk.Term}, h)
     case Bk.Term.Rfl{}:
-      K.ff({Bk.Term.Efq{} == nf(Bk.Term.Rfl{}) : Bk.Term}, h)
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
-      K.ff({Bk.Term.Efq{} == nf(Bk.Term.Rwt{z0, z1, z2}) : Bk.Term}, h)
+      K.ff({Bk.Term.Efq{} == nf(t) : Bk.Term}, h)
+    case Bk.Term.Rwt{_, _, _}:
+      K.ff({Bk.Term.Efq{} == nf(t) : Bk.Term}, h)
 
 def node.nf(t: Bk.Term, -e: List<&2, Bk.Term>, h: {El.Term.takes(t) == True{} : Bool}) -> {Bk.Term.Efq{} == nf(El.Term.subst(t, e, 0n)) : Bk.Term}:
   match t:
@@ -78,36 +78,36 @@ def node.nf(t: Bk.Term, -e: List<&2, Bk.Term>, h: {El.Term.takes(t) == True{} : 
       {==}
     case Bk.Term.Efq{}:
       {==}
-    case Bk.Term.Var{+z0}:
-      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(Bk.Term.Var{z0}, e, 0n)) : Bk.Term}, h)
-    case Bk.Term.Ref{+z0}:
-      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(Bk.Term.Ref{z0}, e, 0n)) : Bk.Term}, h)
-    case Bk.Term.Ann{+z0, +z1}:
-      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(Bk.Term.Ann{z0, z1}, e, 0n)) : Bk.Term}, h)
-    case Bk.Term.Let{+z0, +z1, +z2}:
-      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(Bk.Term.Let{z0, z1, z2}, e, 0n)) : Bk.Term}, h)
-    case Bk.Term.Typ{+z0}:
-      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(Bk.Term.Typ{z0}, e, 0n)) : Bk.Term}, h)
-    case Bk.Term.Min{+z0, +z1}:
-      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(Bk.Term.Min{z0, z1}, e, 0n)) : Bk.Term}, h)
-    case Bk.Term.All{+z0, +z1, +z2}:
-      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(Bk.Term.All{z0, z1, z2}, e, 0n)) : Bk.Term}, h)
-    case Bk.Term.App{+z0, +z1, +z2}:
-      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(Bk.Term.App{z0, z1, z2}, e, 0n)) : Bk.Term}, h)
-    case Bk.Term.Sig{+z0, +z1, +z2}:
-      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(Bk.Term.Sig{z0, z1, z2}, e, 0n)) : Bk.Term}, h)
-    case Bk.Term.Tup{+z0, +z1, +z2}:
-      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(Bk.Term.Tup{z0, z1, z2}, e, 0n)) : Bk.Term}, h)
-    case Bk.Term.Enu{+z0}:
-      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(Bk.Term.Enu{z0}, e, 0n)) : Bk.Term}, h)
-    case Bk.Term.Lab{+z0}:
-      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(Bk.Term.Lab{z0}, e, 0n)) : Bk.Term}, h)
-    case Bk.Term.Eql{+z0, +z1, +z2}:
-      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(Bk.Term.Eql{z0, z1, z2}, e, 0n)) : Bk.Term}, h)
+    case Bk.Term.Var{_}:
+      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(t, e, 0n)) : Bk.Term}, h)
+    case Bk.Term.Ref{_}:
+      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(t, e, 0n)) : Bk.Term}, h)
+    case Bk.Term.Ann{_, _}:
+      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(t, e, 0n)) : Bk.Term}, h)
+    case Bk.Term.Let{_, _, _}:
+      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(t, e, 0n)) : Bk.Term}, h)
+    case Bk.Term.Typ{_}:
+      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(t, e, 0n)) : Bk.Term}, h)
+    case Bk.Term.Min{_, _}:
+      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(t, e, 0n)) : Bk.Term}, h)
+    case Bk.Term.All{_, _, _}:
+      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(t, e, 0n)) : Bk.Term}, h)
+    case Bk.Term.App{_, _, _}:
+      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(t, e, 0n)) : Bk.Term}, h)
+    case Bk.Term.Sig{_, _, _}:
+      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(t, e, 0n)) : Bk.Term}, h)
+    case Bk.Term.Tup{_, _, _}:
+      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(t, e, 0n)) : Bk.Term}, h)
+    case Bk.Term.Enu{_}:
+      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(t, e, 0n)) : Bk.Term}, h)
+    case Bk.Term.Lab{_}:
+      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(t, e, 0n)) : Bk.Term}, h)
+    case Bk.Term.Eql{_, _, _}:
+      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(t, e, 0n)) : Bk.Term}, h)
     case Bk.Term.Rfl{}:
-      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(Bk.Term.Rfl{}, e, 0n)) : Bk.Term}, h)
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
-      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(Bk.Term.Rwt{z0, z1, z2}, e, 0n)) : Bk.Term}, h)
+      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(t, e, 0n)) : Bk.Term}, h)
+    case Bk.Term.Rwt{_, _, _}:
+      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(t, e, 0n)) : Bk.Term}, h)
 
 def runs.nf(t: Bk.Term, -e: List<&2, Bk.Term>, h: {Gh.runs(t) == True{} : Bool}) -> {Bk.Term.Efq{} == nf(El.Term.subst(t, e, 0n)) : Bk.Term}:
   match t:
@@ -123,32 +123,32 @@ def runs.nf(t: Bk.Term, -e: List<&2, Bk.Term>, h: {Gh.runs(t) == True{} : Bool})
       {==}
     case Bk.Term.Rwt{_, _, _}:
       {==}
-    case Bk.Term.Var{+z0}:
-      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(Bk.Term.Var{z0}, e, 0n)) : Bk.Term}, h)
-    case Bk.Term.Typ{+z0}:
-      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(Bk.Term.Typ{z0}, e, 0n)) : Bk.Term}, h)
-    case Bk.Term.All{+z0, +z1, +z2}:
-      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(Bk.Term.All{z0, z1, z2}, e, 0n)) : Bk.Term}, h)
-    case Bk.Term.Lam{+z0, +z1}:
-      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(Bk.Term.Lam{z0, z1}, e, 0n)) : Bk.Term}, h)
-    case Bk.Term.Sig{+z0, +z1, +z2}:
-      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(Bk.Term.Sig{z0, z1, z2}, e, 0n)) : Bk.Term}, h)
-    case Bk.Term.Tup{+z0, +z1, +z2}:
-      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(Bk.Term.Tup{z0, z1, z2}, e, 0n)) : Bk.Term}, h)
-    case Bk.Term.Prj{+z0}:
-      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(Bk.Term.Prj{z0}, e, 0n)) : Bk.Term}, h)
-    case Bk.Term.Enu{+z0}:
-      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(Bk.Term.Enu{z0}, e, 0n)) : Bk.Term}, h)
-    case Bk.Term.Lab{+z0}:
-      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(Bk.Term.Lab{z0}, e, 0n)) : Bk.Term}, h)
-    case Bk.Term.Mat{+z0, +z1, +z2}:
-      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(Bk.Term.Mat{z0, z1, z2}, e, 0n)) : Bk.Term}, h)
+    case Bk.Term.Var{_}:
+      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(t, e, 0n)) : Bk.Term}, h)
+    case Bk.Term.Typ{_}:
+      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(t, e, 0n)) : Bk.Term}, h)
+    case Bk.Term.All{_, _, _}:
+      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(t, e, 0n)) : Bk.Term}, h)
+    case Bk.Term.Lam{_, _}:
+      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(t, e, 0n)) : Bk.Term}, h)
+    case Bk.Term.Sig{_, _, _}:
+      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(t, e, 0n)) : Bk.Term}, h)
+    case Bk.Term.Tup{_, _, _}:
+      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(t, e, 0n)) : Bk.Term}, h)
+    case Bk.Term.Prj{_}:
+      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(t, e, 0n)) : Bk.Term}, h)
+    case Bk.Term.Enu{_}:
+      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(t, e, 0n)) : Bk.Term}, h)
+    case Bk.Term.Lab{_}:
+      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(t, e, 0n)) : Bk.Term}, h)
+    case Bk.Term.Mat{_, _, _}:
+      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(t, e, 0n)) : Bk.Term}, h)
     case Bk.Term.Efq{}:
-      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(Bk.Term.Efq{}, e, 0n)) : Bk.Term}, h)
-    case Bk.Term.Eql{+z0, +z1, +z2}:
-      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(Bk.Term.Eql{z0, z1, z2}, e, 0n)) : Bk.Term}, h)
+      K.ff({t == nf(El.Term.subst(t, e, 0n)) : Bk.Term}, h)
+    case Bk.Term.Eql{_, _, _}:
+      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(t, e, 0n)) : Bk.Term}, h)
     case Bk.Term.Rfl{}:
-      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(Bk.Term.Rfl{}, e, 0n)) : Bk.Term}, h)
+      K.ff({Bk.Term.Efq{} == nf(El.Term.subst(t, e, 0n)) : Bk.Term}, h)
 
 def rt.nf(xs: List<&2, El.Arg>, -k: List<&2, Word(8n)>) -> {Bk.Term.Efq{} == nf(Gh.rt(xs, k)) : Bk.Term}:
   match xs:
@@ -904,19 +904,19 @@ def or.t(d: Bool, b: Bool, c: Bool, h: {b == True{} : Bool}, g: {c == True{} : B
     case True{} True{} True{}:
       {==}
     case True{} True{} False{}:
-      K.ff({False{} == True{} : Bool}, g)
+      K.ff({c == d : Bool}, g)
     case True{} False{} True{}:
       {==}
     case True{} False{} False{}:
-      K.ff({False{} == True{} : Bool}, g)
+      K.ff({b == d : Bool}, g)
     case False{} True{} True{}:
       {==}
     case False{} True{} False{}:
-      K.ff({False{} == True{} : Bool}, g)
+      K.ff({d == b : Bool}, g)
     case False{} False{} True{}:
-      K.ff({False{} == True{} : Bool}, h)
+      K.ff({d == c : Bool}, h)
     case False{} False{} False{}:
-      K.ff({False{} == True{} : Bool}, h)
+      K.ff({d == True{} : Bool}, h)
 
 def gd.tup(+q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, +sg: Nm.Trie<Nv.Sig>, -ds: List<&2, Bk.Def>, x: GD<a, sg, ds>, y: GD<b, sg, ds>) -> GD<Bk.Term.Tup{q, a, b}, sg, ds>:
   match x y:
@@ -933,38 +933,38 @@ def gd.ok(t: Bk.Term, +sg: Nm.Trie<Nv.Sig>, -ds: List<&2, Bk.Def>, +h: {isd(t) =
       GD.mk{{==}, {==}, {==}, {==}}
     case Bk.Term.Tup{+q, +a, +b}:
       gd.tup(q, a, b, sg, ds, gd.ok(a, sg, ds, K.and.l(isd(a), isd(b), h)), gd.ok(b, sg, ds, K.and.r(isd(a), isd(b), h)))
-    case Bk.Term.Var{+z0}:
-      K.ff(GD<Bk.Term.Var{z0}, sg, ds>, h)
-    case Bk.Term.Ref{+z0}:
-      K.ff(GD<Bk.Term.Ref{z0}, sg, ds>, h)
-    case Bk.Term.Ann{+z0, +z1}:
-      K.ff(GD<Bk.Term.Ann{z0, z1}, sg, ds>, h)
-    case Bk.Term.Let{+z0, +z1, +z2}:
-      K.ff(GD<Bk.Term.Let{z0, z1, z2}, sg, ds>, h)
-    case Bk.Term.Typ{+z0}:
-      K.ff(GD<Bk.Term.Typ{z0}, sg, ds>, h)
-    case Bk.Term.Min{+z0, +z1}:
-      K.ff(GD<Bk.Term.Min{z0, z1}, sg, ds>, h)
-    case Bk.Term.All{+z0, +z1, +z2}:
-      K.ff(GD<Bk.Term.All{z0, z1, z2}, sg, ds>, h)
-    case Bk.Term.Lam{+z0, +z1}:
-      K.ff(GD<Bk.Term.Lam{z0, z1}, sg, ds>, h)
-    case Bk.Term.App{+z0, +z1, +z2}:
-      K.ff(GD<Bk.Term.App{z0, z1, z2}, sg, ds>, h)
-    case Bk.Term.Sig{+z0, +z1, +z2}:
-      K.ff(GD<Bk.Term.Sig{z0, z1, z2}, sg, ds>, h)
-    case Bk.Term.Prj{+z0}:
-      K.ff(GD<Bk.Term.Prj{z0}, sg, ds>, h)
-    case Bk.Term.Enu{+z0}:
-      K.ff(GD<Bk.Term.Enu{z0}, sg, ds>, h)
-    case Bk.Term.Mat{+z0, +z1, +z2}:
-      K.ff(GD<Bk.Term.Mat{z0, z1, z2}, sg, ds>, h)
+    case Bk.Term.Var{_}:
+      K.ff(GD<t, sg, ds>, h)
+    case Bk.Term.Ref{_}:
+      K.ff(GD<t, sg, ds>, h)
+    case Bk.Term.Ann{_, _}:
+      K.ff(GD<t, sg, ds>, h)
+    case Bk.Term.Let{_, _, _}:
+      K.ff(GD<t, sg, ds>, h)
+    case Bk.Term.Typ{_}:
+      K.ff(GD<t, sg, ds>, h)
+    case Bk.Term.Min{_, _}:
+      K.ff(GD<t, sg, ds>, h)
+    case Bk.Term.All{_, _, _}:
+      K.ff(GD<t, sg, ds>, h)
+    case Bk.Term.Lam{_, _}:
+      K.ff(GD<t, sg, ds>, h)
+    case Bk.Term.App{_, _, _}:
+      K.ff(GD<t, sg, ds>, h)
+    case Bk.Term.Sig{_, _, _}:
+      K.ff(GD<t, sg, ds>, h)
+    case Bk.Term.Prj{_}:
+      K.ff(GD<t, sg, ds>, h)
+    case Bk.Term.Enu{_}:
+      K.ff(GD<t, sg, ds>, h)
+    case Bk.Term.Mat{_, _, _}:
+      K.ff(GD<t, sg, ds>, h)
     case Bk.Term.Efq{}:
-      K.ff(GD<Bk.Term.Efq{}, sg, ds>, h)
-    case Bk.Term.Eql{+z0, +z1, +z2}:
-      K.ff(GD<Bk.Term.Eql{z0, z1, z2}, sg, ds>, h)
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
-      K.ff(GD<Bk.Term.Rwt{z0, z1, z2}, sg, ds>, h)
+      K.ff(GD<t, sg, ds>, h)
+    case Bk.Term.Eql{_, _, _}:
+      K.ff(GD<t, sg, ds>, h)
+    case Bk.Term.Rwt{_, _, _}:
+      K.ff(GD<t, sg, ds>, h)
 
 # a value whose term is data is the value of that term
 def ty.isd(t: Bk.Term, h: {Gh.is_ty(t) == True{} : Bool}) -> {False{} == isd(t) : Bool}:
@@ -979,34 +979,34 @@ def ty.isd(t: Bk.Term, h: {Gh.is_ty(t) == True{} : Bool}) -> {False{} == isd(t) 
       {==}
     case Bk.Term.Eql{_, _, _}:
       {==}
-    case Bk.Term.Var{+z0}:
-      K.ff({False{} == isd(Bk.Term.Var{z0}) : Bool}, h)
-    case Bk.Term.Ref{+z0}:
-      K.ff({False{} == isd(Bk.Term.Ref{z0}) : Bool}, h)
-    case Bk.Term.Ann{+z0, +z1}:
-      K.ff({False{} == isd(Bk.Term.Ann{z0, z1}) : Bool}, h)
-    case Bk.Term.Let{+z0, +z1, +z2}:
-      K.ff({False{} == isd(Bk.Term.Let{z0, z1, z2}) : Bool}, h)
-    case Bk.Term.Min{+z0, +z1}:
-      K.ff({False{} == isd(Bk.Term.Min{z0, z1}) : Bool}, h)
-    case Bk.Term.Lam{+z0, +z1}:
-      K.ff({False{} == isd(Bk.Term.Lam{z0, z1}) : Bool}, h)
-    case Bk.Term.App{+z0, +z1, +z2}:
-      K.ff({False{} == isd(Bk.Term.App{z0, z1, z2}) : Bool}, h)
-    case Bk.Term.Tup{+z0, +z1, +z2}:
-      K.ff({False{} == isd(Bk.Term.Tup{z0, z1, z2}) : Bool}, h)
-    case Bk.Term.Prj{+z0}:
-      K.ff({False{} == isd(Bk.Term.Prj{z0}) : Bool}, h)
-    case Bk.Term.Lab{+z0}:
-      K.ff({False{} == isd(Bk.Term.Lab{z0}) : Bool}, h)
-    case Bk.Term.Mat{+z0, +z1, +z2}:
-      K.ff({False{} == isd(Bk.Term.Mat{z0, z1, z2}) : Bool}, h)
+    case Bk.Term.Var{_}:
+      K.ff({False{} == isd(t) : Bool}, h)
+    case Bk.Term.Ref{_}:
+      K.ff({False{} == isd(t) : Bool}, h)
+    case Bk.Term.Ann{_, _}:
+      K.ff({False{} == isd(t) : Bool}, h)
+    case Bk.Term.Let{_, _, _}:
+      K.ff({False{} == isd(t) : Bool}, h)
+    case Bk.Term.Min{_, _}:
+      K.ff({False{} == isd(t) : Bool}, h)
+    case Bk.Term.Lam{_, _}:
+      K.ff({False{} == isd(t) : Bool}, h)
+    case Bk.Term.App{_, _, _}:
+      K.ff({False{} == isd(t) : Bool}, h)
+    case Bk.Term.Tup{_, _, _}:
+      K.ff({False{} == isd(t) : Bool}, h)
+    case Bk.Term.Prj{_}:
+      K.ff({False{} == isd(t) : Bool}, h)
+    case Bk.Term.Lab{_}:
+      K.ff({False{} == isd(t) : Bool}, h)
+    case Bk.Term.Mat{_, _, _}:
+      K.ff({False{} == isd(t) : Bool}, h)
     case Bk.Term.Efq{}:
-      K.ff({False{} == isd(Bk.Term.Efq{}) : Bool}, h)
+      K.ff({False{} == isd(t) : Bool}, h)
     case Bk.Term.Rfl{}:
-      K.ff({False{} == isd(Bk.Term.Rfl{}) : Bool}, h)
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
-      K.ff({False{} == isd(Bk.Term.Rwt{z0, z1, z2}) : Bool}, h)
+      K.ff({False{} == isd(t) : Bool}, h)
+    case Bk.Term.Rwt{_, _, _}:
+      K.ff({False{} == isd(t) : Bool}, h)
 
 def node.isd(t: Bk.Term, -e: List<&2, Bk.Term>, h: {El.Term.takes(t) == True{} : Bool}) -> {False{} == isd(El.Term.subst(t, e, 0n)) : Bool}:
   match t:
@@ -1018,36 +1018,36 @@ def node.isd(t: Bk.Term, -e: List<&2, Bk.Term>, h: {El.Term.takes(t) == True{} :
       {==}
     case Bk.Term.Efq{}:
       {==}
-    case Bk.Term.Var{+z0}:
-      K.ff({False{} == isd(El.Term.subst(Bk.Term.Var{z0}, e, 0n)) : Bool}, h)
-    case Bk.Term.Ref{+z0}:
-      K.ff({False{} == isd(El.Term.subst(Bk.Term.Ref{z0}, e, 0n)) : Bool}, h)
-    case Bk.Term.Ann{+z0, +z1}:
-      K.ff({False{} == isd(El.Term.subst(Bk.Term.Ann{z0, z1}, e, 0n)) : Bool}, h)
-    case Bk.Term.Let{+z0, +z1, +z2}:
-      K.ff({False{} == isd(El.Term.subst(Bk.Term.Let{z0, z1, z2}, e, 0n)) : Bool}, h)
-    case Bk.Term.Typ{+z0}:
-      K.ff({False{} == isd(El.Term.subst(Bk.Term.Typ{z0}, e, 0n)) : Bool}, h)
-    case Bk.Term.Min{+z0, +z1}:
-      K.ff({False{} == isd(El.Term.subst(Bk.Term.Min{z0, z1}, e, 0n)) : Bool}, h)
-    case Bk.Term.All{+z0, +z1, +z2}:
-      K.ff({False{} == isd(El.Term.subst(Bk.Term.All{z0, z1, z2}, e, 0n)) : Bool}, h)
-    case Bk.Term.App{+z0, +z1, +z2}:
-      K.ff({False{} == isd(El.Term.subst(Bk.Term.App{z0, z1, z2}, e, 0n)) : Bool}, h)
-    case Bk.Term.Sig{+z0, +z1, +z2}:
-      K.ff({False{} == isd(El.Term.subst(Bk.Term.Sig{z0, z1, z2}, e, 0n)) : Bool}, h)
-    case Bk.Term.Tup{+z0, +z1, +z2}:
-      K.ff({False{} == isd(El.Term.subst(Bk.Term.Tup{z0, z1, z2}, e, 0n)) : Bool}, h)
-    case Bk.Term.Enu{+z0}:
-      K.ff({False{} == isd(El.Term.subst(Bk.Term.Enu{z0}, e, 0n)) : Bool}, h)
-    case Bk.Term.Lab{+z0}:
-      K.ff({False{} == isd(El.Term.subst(Bk.Term.Lab{z0}, e, 0n)) : Bool}, h)
-    case Bk.Term.Eql{+z0, +z1, +z2}:
-      K.ff({False{} == isd(El.Term.subst(Bk.Term.Eql{z0, z1, z2}, e, 0n)) : Bool}, h)
+    case Bk.Term.Var{_}:
+      K.ff({False{} == isd(El.Term.subst(t, e, 0n)) : Bool}, h)
+    case Bk.Term.Ref{_}:
+      K.ff({False{} == isd(El.Term.subst(t, e, 0n)) : Bool}, h)
+    case Bk.Term.Ann{_, _}:
+      K.ff({False{} == isd(El.Term.subst(t, e, 0n)) : Bool}, h)
+    case Bk.Term.Let{_, _, _}:
+      K.ff({False{} == isd(El.Term.subst(t, e, 0n)) : Bool}, h)
+    case Bk.Term.Typ{_}:
+      K.ff({False{} == isd(El.Term.subst(t, e, 0n)) : Bool}, h)
+    case Bk.Term.Min{_, _}:
+      K.ff({False{} == isd(El.Term.subst(t, e, 0n)) : Bool}, h)
+    case Bk.Term.All{_, _, _}:
+      K.ff({False{} == isd(El.Term.subst(t, e, 0n)) : Bool}, h)
+    case Bk.Term.App{_, _, _}:
+      K.ff({False{} == isd(El.Term.subst(t, e, 0n)) : Bool}, h)
+    case Bk.Term.Sig{_, _, _}:
+      K.ff({False{} == isd(El.Term.subst(t, e, 0n)) : Bool}, h)
+    case Bk.Term.Tup{_, _, _}:
+      K.ff({False{} == isd(El.Term.subst(t, e, 0n)) : Bool}, h)
+    case Bk.Term.Enu{_}:
+      K.ff({False{} == isd(El.Term.subst(t, e, 0n)) : Bool}, h)
+    case Bk.Term.Lab{_}:
+      K.ff({False{} == isd(El.Term.subst(t, e, 0n)) : Bool}, h)
+    case Bk.Term.Eql{_, _, _}:
+      K.ff({False{} == isd(El.Term.subst(t, e, 0n)) : Bool}, h)
     case Bk.Term.Rfl{}:
-      K.ff({False{} == isd(El.Term.subst(Bk.Term.Rfl{}, e, 0n)) : Bool}, h)
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
-      K.ff({False{} == isd(El.Term.subst(Bk.Term.Rwt{z0, z1, z2}, e, 0n)) : Bool}, h)
+      K.ff({False{} == isd(El.Term.subst(t, e, 0n)) : Bool}, h)
+    case Bk.Term.Rwt{_, _, _}:
+      K.ff({False{} == isd(El.Term.subst(t, e, 0n)) : Bool}, h)
 
 def runs.isd(t: Bk.Term, -e: List<&2, Bk.Term>, h: {Gh.runs(t) == True{} : Bool}) -> {False{} == isd(El.Term.subst(t, e, 0n)) : Bool}:
   match t:
@@ -1063,32 +1063,32 @@ def runs.isd(t: Bk.Term, -e: List<&2, Bk.Term>, h: {Gh.runs(t) == True{} : Bool}
       {==}
     case Bk.Term.Rwt{_, _, _}:
       {==}
-    case Bk.Term.Var{+z0}:
-      K.ff({False{} == isd(El.Term.subst(Bk.Term.Var{z0}, e, 0n)) : Bool}, h)
-    case Bk.Term.Typ{+z0}:
-      K.ff({False{} == isd(El.Term.subst(Bk.Term.Typ{z0}, e, 0n)) : Bool}, h)
-    case Bk.Term.All{+z0, +z1, +z2}:
-      K.ff({False{} == isd(El.Term.subst(Bk.Term.All{z0, z1, z2}, e, 0n)) : Bool}, h)
-    case Bk.Term.Lam{+z0, +z1}:
-      K.ff({False{} == isd(El.Term.subst(Bk.Term.Lam{z0, z1}, e, 0n)) : Bool}, h)
-    case Bk.Term.Sig{+z0, +z1, +z2}:
-      K.ff({False{} == isd(El.Term.subst(Bk.Term.Sig{z0, z1, z2}, e, 0n)) : Bool}, h)
-    case Bk.Term.Tup{+z0, +z1, +z2}:
-      K.ff({False{} == isd(El.Term.subst(Bk.Term.Tup{z0, z1, z2}, e, 0n)) : Bool}, h)
-    case Bk.Term.Prj{+z0}:
-      K.ff({False{} == isd(El.Term.subst(Bk.Term.Prj{z0}, e, 0n)) : Bool}, h)
-    case Bk.Term.Enu{+z0}:
-      K.ff({False{} == isd(El.Term.subst(Bk.Term.Enu{z0}, e, 0n)) : Bool}, h)
-    case Bk.Term.Lab{+z0}:
-      K.ff({False{} == isd(El.Term.subst(Bk.Term.Lab{z0}, e, 0n)) : Bool}, h)
-    case Bk.Term.Mat{+z0, +z1, +z2}:
-      K.ff({False{} == isd(El.Term.subst(Bk.Term.Mat{z0, z1, z2}, e, 0n)) : Bool}, h)
+    case Bk.Term.Var{_}:
+      K.ff({False{} == isd(El.Term.subst(t, e, 0n)) : Bool}, h)
+    case Bk.Term.Typ{_}:
+      K.ff({False{} == isd(El.Term.subst(t, e, 0n)) : Bool}, h)
+    case Bk.Term.All{_, _, _}:
+      K.ff({False{} == isd(El.Term.subst(t, e, 0n)) : Bool}, h)
+    case Bk.Term.Lam{_, _}:
+      K.ff({False{} == isd(El.Term.subst(t, e, 0n)) : Bool}, h)
+    case Bk.Term.Sig{_, _, _}:
+      K.ff({False{} == isd(El.Term.subst(t, e, 0n)) : Bool}, h)
+    case Bk.Term.Tup{_, _, _}:
+      K.ff({False{} == isd(El.Term.subst(t, e, 0n)) : Bool}, h)
+    case Bk.Term.Prj{_}:
+      K.ff({False{} == isd(El.Term.subst(t, e, 0n)) : Bool}, h)
+    case Bk.Term.Enu{_}:
+      K.ff({False{} == isd(El.Term.subst(t, e, 0n)) : Bool}, h)
+    case Bk.Term.Lab{_}:
+      K.ff({False{} == isd(El.Term.subst(t, e, 0n)) : Bool}, h)
+    case Bk.Term.Mat{_, _, _}:
+      K.ff({False{} == isd(El.Term.subst(t, e, 0n)) : Bool}, h)
     case Bk.Term.Efq{}:
-      K.ff({False{} == isd(El.Term.subst(Bk.Term.Efq{}, e, 0n)) : Bool}, h)
-    case Bk.Term.Eql{+z0, +z1, +z2}:
-      K.ff({False{} == isd(El.Term.subst(Bk.Term.Eql{z0, z1, z2}, e, 0n)) : Bool}, h)
+      K.ff({False{} == isd(El.Term.subst(t, e, 0n)) : Bool}, h)
+    case Bk.Term.Eql{_, _, _}:
+      K.ff({False{} == isd(El.Term.subst(t, e, 0n)) : Bool}, h)
     case Bk.Term.Rfl{}:
-      K.ff({False{} == isd(El.Term.subst(Bk.Term.Rfl{}, e, 0n)) : Bool}, h)
+      K.ff({False{} == isd(El.Term.subst(t, e, 0n)) : Bool}, h)
 
 def rt.isd(xs: List<&2, El.Arg>, -k: List<&2, Word(8n)>) -> {False{} == isd(Gh.rt(xs, k)) : Bool}:
   match xs:
@@ -1113,24 +1113,24 @@ def val.data(g: Gh.G, +sg: Nm.Trie<Nv.Sig>, -ds: List<&2, Bk.Def>, h: Gh.wf(g, d
       %val.data(a, sg, ds, ha, K.and.l(isd(Gh.tm(a)), isd(Gh.tm(b)), d)) : {Cd.Val.tup{q, Gh.val(sg, a), Gh.val(sg, b)} == Cd.Val.tup{q, _, Sp.Val.of(Gh.tm(b))} : Cd.Val}
       %val.data(b, sg, ds, hb, K.and.r(isd(Gh.tm(a)), isd(Gh.tm(b)), d)) : {Cd.Val.tup{q, Gh.val(sg, a), Gh.val(sg, b)} == Cd.Val.tup{q, Gh.val(sg, a), _} : Cd.Val}
       {==}
-    case Gh.G.bad{+i}:
-      K.ff({Gh.val(sg, Gh.G.bad{i}) == Cd.Val.opq{} : Cd.Val}, d)
-    case Gh.G.ref{+k, +v}:
-      K.ff({Gh.val(sg, Gh.G.ref{k, v}) == Cd.Val.opq{} : Cd.Val}, d)
+    case Gh.G.bad{_}:
+      K.ff({Gh.val(sg, g) == Cd.Val.opq{} : Cd.Val}, d)
+    case Gh.G.ref{_, _}:
+      K.ff({Gh.val(sg, g) == Cd.Val.opq{} : Cd.Val}, d)
     case Gh.G.fun{+u, +es}:
       (ht, _) = h
-      isd.no({Gh.val(sg, Gh.G.fun{u, es}) == Sp.Val.of(Gh.tm(Gh.G.fun{u, es})) : Cd.Val}, El.Term.subst(u, Gh.te(es), 0n), node.isd(u, Gh.te(es), ht), d)
+      isd.no({Gh.val(sg, g) == Sp.Val.of(Gh.tm(g)) : Cd.Val}, El.Term.subst(u, Gh.te(es), 0n), node.isd(u, Gh.te(es), ht), d)
     case Gh.G.par{+k, +v, +xs, +u, +es}:
-      isd.no({Gh.val(sg, Gh.G.par{k, v, xs, u, es}) == Sp.Val.of(Gh.rt(Gh.xa(xs), k)) : Cd.Val}, Gh.rt(Gh.xa(xs), k), rt.isd(Gh.xa(xs), k), d)
+      isd.no({Gh.val(sg, g) == Sp.Val.of(Gh.rt(Gh.xa(xs), k)) : Cd.Val}, Gh.rt(Gh.xa(xs), k), rt.isd(Gh.xa(xs), k), d)
     case Gh.G.thk{+u, +es}:
       (hr, _) = h
-      isd.no({Gh.val(sg, Gh.G.thk{u, es}) == Sp.Val.of(Gh.tm(Gh.G.thk{u, es})) : Cd.Val}, El.Term.subst(u, Gh.te(es), 0n), runs.isd(u, Gh.te(es), hr), d)
+      isd.no({Gh.val(sg, g) == Sp.Val.of(Gh.tm(g)) : Cd.Val}, El.Term.subst(u, Gh.te(es), 0n), runs.isd(u, Gh.te(es), hr), d)
     case Gh.G.nil{}:
       K.ff({Cd.Val.nil{} == Cd.Val.opq{} : Cd.Val}, d)
-    case Gh.G.con{+t, +a, +b}:
-      K.ff({Gh.val(sg, Gh.G.con{t, a, b}) == Cd.Val.opq{} : Cd.Val}, d)
-    case Gh.G.arg{+q, +a, +b}:
-      K.ff({Gh.val(sg, Gh.G.arg{q, a, b}) == Cd.Val.opq{} : Cd.Val}, d)
+    case Gh.G.con{_, _, _}:
+      K.ff({Gh.val(sg, g) == Cd.Val.opq{} : Cd.Val}, d)
+    case Gh.G.arg{_, +a, _}:
+      K.ff({Gh.val(sg, g) == Cd.Val.opq{} : Cd.Val}, d)
 
 # The bytes of a program
 # ----------------------

@@ -90,16 +90,16 @@ def accepted(l: Bool, +k: Nat, +g: Nat, +i: Bs(), +as: List<&2, Bs()>, +ps: List
     case False{}:
       +m = Mp.Mod(w, gs, a, r, ns)
       +q = {Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), Rup.Start.regs(), Rt.Start.pages()} : Nt.Program}
-      %Equal.sym(Nt.End, Run(False{}, k, q, i, as, St.State(max, oks)), Nt.End.memory{}, run.off(k, q, i, as, St.State(max, oks))) :
+      %Equal.sym(Nt.End, Run(l, k, q, i, as, St.State(max, oks)), Nt.End.memory{}, run.off(k, q, i, as, St.State(max, oks))) :
         Se.Ended(_, k, g, Se.Total(as, Tu.Cost(k, Nt.Parts.funs(ps), n)), cs, Wm.Wasm.run_session(g, M.Mod.bytes(m), i, as, Wm.Wasm.Engine{lim, oks, True{}, cs, bits}))
       Inr{Inr{closed(g, m, i, as, lim, oks, cs, bits, hf, hn, ea)}}
     case True{}:
       +m = Mp.Mod(w, gs, a, r, ns)
       +fx = In.Fx(m, lim, bits)
       +q = {Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), Rup.Start.regs(), Rt.Start.pages()} : Nt.Program}
-      %Equal.sym(Nt.End, Run(True{}, k, q, i, as, St.State(max, oks)), Nt.Program.turns(as, Nt.Program.turn(k, q, i, St.State(max, oks)), k, q), run.on(k, q, i, as, St.State(max, oks))) :
-        Se.Ended(_, k, g, Se.Total(as, Tu.Cost(k, Nt.Parts.funs(ps), n)), cs, Wm.Wasm.run_session(g, M.Mod.bytes(m), i, as, Wm.Wasm.Engine{lim, oks, True{}, cs, bits}))
-      %Equal.sym(Se.Out(), Wm.Wasm.run_session(g, M.Mod.bytes(m), i, as, Wm.Wasm.Engine{lim, oks, True{}, cs, bits}), Wm.Wasm.run_session.turn(as, Wm.Wasm.turn(g, Wm.Wasm.Instance{fx, In.Start(m, oks, bits), cs}, i)),
+      %Equal.sym(Nt.End, Run(l, k, q, i, as, St.State(max, oks)), Nt.Program.turns(as, Nt.Program.turn(k, q, i, St.State(max, oks)), k, q), run.on(k, q, i, as, St.State(max, oks))) :
+        Se.Ended(_, k, g, Se.Total(as, Tu.Cost(k, Nt.Parts.funs(ps), n)), cs, Wm.Wasm.run_session(g, M.Mod.bytes(m), i, as, Wm.Wasm.Engine{lim, oks, l, cs, bits}))
+      %Equal.sym(Se.Out(), Wm.Wasm.run_session(g, M.Mod.bytes(m), i, as, Wm.Wasm.Engine{lim, oks, l, cs, bits}), Wm.Wasm.run_session.turn(as, Wm.Wasm.turn(g, Wm.Wasm.Instance{fx, In.Start(m, oks, bits), cs}, i)),
         opened(g, m, i, as, lim, oks, cs, bits, U32.from_nat(a), U32.from_nat(r), h, hf, hn, ea)) :
         Se.Ended(Nt.Program.turns(as, Nt.Program.turn(k, q, i, St.State(max, oks)), k, q), k, g, Se.Total(as, Tu.Cost(k, Nt.Parts.funs(ps), n)), cs, _)
       %Equal.sym(Ex.Wasm.Store, In.Start(m, oks, bits), Do.Store(In.Out(m, bits), In.Gls.values(In.Mod.gs(m)), In.Zero(), St.State(max, oks)), store(w, gs, a, r, ns, bits, oks, max)) :
@@ -134,21 +134,21 @@ def only.known(-e: Nt.End, -g: Nat, -b: Nat, -cs: Do.Asks(), -x: Se.Out(), h: Se
 def only.ended(e: Nt.End, +k: Nat, -b: Nat, -cs: Do.Asks(), -x: Se.Out(), h: Se.Ended(e, k, k, b, cs, x)) -> Only(e, x):
   match e:
     case Nt.End.halt{+reqs, +out}:
-      only.known(Nt.End.halt{reqs, out}, k, b, cs, x, h)
+      only.known(e, k, b, cs, x, h)
     case Nt.End.yield{+reqs}:
-      only.known(Nt.End.yield{reqs}, k, b, cs, x, h)
+      only.known(e, k, b, cs, x, h)
     case Nt.End.memory{}:
-      only.known(Nt.End.memory{}, k, b, cs, x, h)
+      only.known(e, k, b, cs, x, h)
     case Nt.End.none{}:
-      only.known(Nt.End.none{}, k, b, cs, x, h)
+      only.known(e, k, b, cs, x, h)
     case Nt.End.trap{}:
-      only.known(Nt.End.trap{}, k, b, cs, x, h)
+      only.known(e, k, b, cs, x, h)
     case Nt.End.wrong{}:
       Inl{{==}}
     case Nt.End.more{}:
       match h:
         case Inl{z}:
-          K.ft(Only(Nt.End.more{}, x), Equal.trans(Bool, True{}, Nat.is_le(k, k), False{}, Equal.sym(Bool, Nat.is_le(k, k), True{}, K.le.refl(k)), z))
+          K.ft(Only(e, x), Equal.trans(Bool, True{}, Nat.is_le(k, k), False{}, Equal.sym(Bool, Nat.is_le(k, k), True{}, K.le.refl(k)), z))
         case Inr{Inl{z}}:
           (_, d) = z
           Inr{Inr{Inr{Inl{d}}}}
@@ -184,19 +184,19 @@ def when.known(-e: Nt.End, +b: Nat, -acc: Bool, -cs: Do.Asks(), -x: Se.Out(), h:
 def when.ended(e: Nt.End, -k: Nat, +b: Nat, -acc: Bool, -cs: Do.Asks(), -x: Se.Out(), kn: {Ls.End.is_known(e) == True{} : Bool}, h: Se.Ended(e, k, b, b, cs, x)) -> When(e, acc, cs, x):
   match e:
     case Nt.End.halt{+reqs, +out}:
-      when.known(Nt.End.halt{reqs, out}, b, acc, cs, x, h)
+      when.known(e, b, acc, cs, x, h)
     case Nt.End.yield{+reqs}:
-      when.known(Nt.End.yield{reqs}, b, acc, cs, x, h)
+      when.known(e, b, acc, cs, x, h)
     case Nt.End.memory{}:
-      when.known(Nt.End.memory{}, b, acc, cs, x, h)
+      when.known(e, b, acc, cs, x, h)
     case Nt.End.none{}:
-      when.known(Nt.End.none{}, b, acc, cs, x, h)
+      when.known(e, b, acc, cs, x, h)
     case Nt.End.trap{}:
-      when.known(Nt.End.trap{}, b, acc, cs, x, h)
+      when.known(e, b, acc, cs, x, h)
     case Nt.End.wrong{}:
-      K.ff(When(Nt.End.wrong{}, acc, cs, x), kn)
+      K.ff(When(e, acc, cs, x), kn)
     case Nt.End.more{}:
-      K.ff(When(Nt.End.more{}, acc, cs, x), kn)
+      K.ff(When(e, acc, cs, x), kn)
 
 def when(+e: Nt.End, -k: Nat, +b: Nat, -acc: Bool, -cs: Do.Asks(), -x: Se.Out(), kn: {Ls.End.is_known(e) == True{} : Bool}, h: Final(e, k, b, b, acc, cs, x)) -> When(e, acc, cs, x):
   match h:
@@ -236,7 +236,7 @@ def module.of(acc: Bool, +ss: Ho.Ss(), +n: Nu.Nums, +w: Nat, +a: Nat, +r: Nat, +
       +fs = Nt.Parts.funs(ps)
       +t = {Sl.Linked{ss, n, w, a, r, ns} : Sl.Linked}
       Inr{accepted(Nat.is_le(Rt.Start.pages(), Most(lim)), k, g, i, as, ps, ds, lim, oks, cs, bits, w, Sl.Slots.fns(ss, n), a, r, ns, n, Most(lim), St.limit(lim),
-        Ho.host(w, ss, n, a, r, ns, lim, bits, Su.number.fits(ss, a, Sl.Slot.alloc{}, h6, h4), Su.number.fits(ss, r, Sl.Slot.run{}, h6, h5), h4, h5), (%Equal.sym(M.Mod, Mp.Mod(w, Sl.Slots.fns(ss, n), a, r, ns), Sl.Linked.mod(t), Sl.mod.is(ss, n, w, a, r, ns)) : {In.Mod.fine(_) == True{} : Bool}; Fn.fine(t, fs, ds, h, v)), Su.count(w, ss, n, a, r, ns, h6),
+        Ho.host(w, ss, n, a, r, ns, lim, bits, Su.number.fits(ss, a, Sl.Slot.alloc{}, h6, h4), Su.number.fits(ss, r, Sl.Slot.run{}, h6, h5), h4, h5), (%Equal.sym(M.Mod, Mp.Mod(w, Sl.Slots.fns(ss, n), a, r, ns), Sl.Linked.mod(t), Sl.mod.is(ss, n, w, a, r, ns)) : {In.Mod.fine(_) == acc : Bool}; Fn.fine(t, fs, ds, h, v)), Su.count(w, ss, n, a, r, ns, h6),
         Wo.linked(t, fs, ds, lim, bits, h, v, lb), St.allows(w, Sl.Slots.fns(ss, n), a, r, ns, lim), {==}, h1)}
     case False{}:
       (_, k2) = h
@@ -254,7 +254,7 @@ def module(l: Sl.Linked, +acc: Bool, +k: Nat, +g: Nat, +i: Bs(), +as: List<&2, B
     case Sl.Linked{+ss, +n, +w, +a, +r, +ns}:
       +q = {Nt.Program{ps, Rt.Rt.alloc(), Rt.Rt.run(), Rup.Start.regs(), Rt.Start.pages()} : Nt.Program}
       %nums(ss, n, w, a, r, ns) : Final(Run(Nat.is_le(Rt.Start.pages(), Most(lim)), k, q, i, as, St.State(Most(lim), oks)), k, g, Se.Total(as, Tu.Cost(k, Nt.Parts.funs(ps), _)), acc, cs,
-        Wm.Wasm.run_session(g, M.Mod.bytes(Sl.Linked.mod(Sl.Linked{ss, n, w, a, r, ns})), i, as, Wm.Wasm.Engine{lim, oks, acc, cs, bits}))
+        Wm.Wasm.run_session(g, M.Mod.bytes(Sl.Linked.mod(l)), i, as, Wm.Wasm.Engine{lim, oks, acc, cs, bits}))
       %mod(ss, n, w, a, r, ns) : Final(Run(Nat.is_le(Rt.Start.pages(), Most(lim)), k, q, i, as, St.State(Most(lim), oks)), k, g, Se.Total(as, Tu.Cost(k, Nt.Parts.funs(ps), n)), acc, cs,
         Wm.Wasm.run_session(g, M.Mod.bytes(_), i, as, Wm.Wasm.Engine{lim, oks, acc, cs, bits}))
       module.of(acc, ss, n, w, a, r, ns, k, g, i, as, ps, ds, lim, oks, cs, bits, h, v, lb)

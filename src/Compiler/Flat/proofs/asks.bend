@@ -46,7 +46,7 @@ def max.r(a: Nat, b: Nat) -> {Nat.is_le(b, Nat.max(a, b)) == True{} : Bool}:
   match a b:
     case 0n +b0:
       K.le.refl(b0)
-    case 1n+(+p) 0n:
+    case 1n+(_) 0n:
       {==}
     case 1n+(+p) 1n+(+q):
       max.r(p, q)
@@ -269,7 +269,7 @@ def Lit.or(x: Maybe<&2, Fl.Val>, m: Nat, rest: Unit -> Nat) -> Nat:
 def Lit.words(v: Cd.Val, +m: Nat) -> Nat:
   match v:
     case Cd.Val.tup{+q, +a, +b}:
-      Lit.or(Fc.Lit.number(Cd.Val.tup{q, a, b}), m, u => Lit.words(a, Lit.words(b, 2n+m)))
+      Lit.or(Fc.Lit.number(v), m, u => Lit.words(a, Lit.words(b, 2n+m)))
     case _:
       m
 
@@ -284,7 +284,7 @@ def lit.or(x: Maybe<&2, Fl.Val>, +n: Nat, -go: Fl.Atom -> Nat -> Fl.Code, -rest:
 def lit.room(v: Cd.Val, +n: Nat, -go: Fl.Atom -> Nat -> Fl.Code, -m: Nat, g: @+a: Fl.Atom -> @+i: Nat -> {Fl.Code.room(go(a, i)) == m : Nat}) -> {Fl.Code.room(Fa.Lit.code(v, n, go)) == Lit.words(v, m) : Nat}:
   match v:
     case Cd.Val.tup{+q, +a, +b}:
-      lit.or(Fc.Lit.number(Cd.Val.tup{q, a, b}), n, go, go2 => Fa.Lit.code(a, n, x => n2 => Fa.Lit.code(b, n2, y => +n3 => Fl.Code.op{Fl.Op.tup{q, x, y}, go2(Fl.Atom.loc{n3}, 1n+n3)})), m, u => Lit.words(a, Lit.words(b, 2n+m)), g,
+      lit.or(Fc.Lit.number(v), n, go, go2 => Fa.Lit.code(a, n, x => n2 => Fa.Lit.code(b, n2, y => +n3 => Fl.Code.op{Fl.Op.tup{q, x, y}, go2(Fl.Atom.loc{n3}, 1n+n3)})), m, u => Lit.words(a, Lit.words(b, 2n+m)), g,
         w => lit.room(a, n, x => n2 => Fa.Lit.code(b, n2, y => +n3 => Fl.Code.op{Fl.Op.tup{q, x, y}, go(Fl.Atom.loc{n3}, 1n+n3)}), Lit.words(b, 2n+m),
           +x => +n2 => lit.room(b, n2, y => +n3 => Fl.Code.op{Fl.Op.tup{q, x, y}, go(Fl.Atom.loc{n3}, 1n+n3)}, 2n+m,
             +y => +n3 => Equal.cong(Nat, Nat, i => 2n+i, Fl.Code.room(go(Fl.Atom.loc{n3}, 1n+n3)), m, w(Fl.Atom.loc{n3}, 1n+n3)))))
@@ -319,7 +319,7 @@ def lit.le(v: Cd.Val, +m: Nat) -> {Nat.is_le(Lit.words(v, m), Nat.add(Nat.double
       +pa = Nat.double(C.Val.pairs(a))
       +pb = Nat.double(C.Val.pairs(b))
       +w = Lit.words(b, 2n+m)
-      lit.pick(Fc.Lit.number(Cd.Val.tup{q, a, b}), m, u => Lit.words(a, w), Nat.add(Nat.double(1n+Nat.add(C.Val.pairs(a), C.Val.pairs(b))), m), le.more(Nat.double(1n+Nat.add(C.Val.pairs(a), C.Val.pairs(b))), m),
+      lit.pick(Fc.Lit.number(v), m, u => Lit.words(a, w), Nat.add(Nat.double(1n+Nat.add(C.Val.pairs(a), C.Val.pairs(b))), m), le.more(Nat.double(1n+Nat.add(C.Val.pairs(a), C.Val.pairs(b))), m),
         %two.words(C.Val.pairs(a), C.Val.pairs(b), m) : {Nat.is_le(Lit.words(a, w), _) == True{} : Bool}
         K.le.trans(Lit.words(a, w), Nat.add(pa, w), Nat.add(pa, Nat.add(pb, 2n+m)), lit.le(a, w), K.le.mono(pa, w, Nat.add(pb, 2n+m), lit.le(b, 2n+m))))
     case Cd.Val.lab{_}:
@@ -397,51 +397,51 @@ def twin.code(c: Fl.Code, +q: Bool, +a: Fl.Atom, +m: Nat, +x1: Fl.Atom, +y1: Fl.
     case Fl.Code.stuck{}:
       K.le.of_zero(6n+k)
     case Fl.Code.op{+zo, +zc}:
-      saved(Fa.Code.needs_pair(Fl.Code.op{zo, zc}, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, Fl.Code.op{zo, zc}), 6n+k, h, w)
+      saved(Fa.Code.needs_pair(c, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, c), 6n+k, h, w)
     case Fl.Code.push{+zf, +zas, +zc}:
-      saved(Fa.Code.needs_pair(Fl.Code.push{zf, zas, zc}, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, Fl.Code.push{zf, zas, zc}), 6n+k, h, w)
+      saved(Fa.Code.needs_pair(c, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, c), 6n+k, h, w)
     case Fl.Code.open{+za, +zc}:
-      saved(Fa.Code.needs_pair(Fl.Code.open{za, zc}, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, Fl.Code.open{za, zc}), 6n+k, h, w)
+      saved(Fa.Code.needs_pair(c, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, c), 6n+k, h, w)
     case Fl.Code.split{+zd, +za, +zc}:
-      saved(Fa.Code.needs_pair(Fl.Code.split{zd, za, zc}, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, Fl.Code.split{zd, za, zc}), 6n+k, h, w)
+      saved(Fa.Code.needs_pair(c, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, c), 6n+k, h, w)
     case Fl.Code.unpair{+za, +zc}:
-      saved(Fa.Code.needs_pair(Fl.Code.unpair{za, zc}, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, Fl.Code.unpair{za, zc}), 6n+k, h, w)
+      saved(Fa.Code.needs_pair(c, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, c), 6n+k, h, w)
     case Fl.Code.pair{+zd, +za, +zc}:
-      saved(Fa.Code.needs_pair(Fl.Code.pair{zd, za, zc}, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, Fl.Code.pair{zd, za, zc}), 6n+k, h, w)
+      saved(Fa.Code.needs_pair(c, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, c), 6n+k, h, w)
     case Fl.Code.data{+za, +zc}:
-      saved(Fa.Code.needs_pair(Fl.Code.data{za, zc}, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, Fl.Code.data{za, zc}), 6n+k, h, w)
+      saved(Fa.Code.needs_pair(c, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, c), 6n+k, h, w)
     case Fl.Code.rfl{+za, +zc}:
-      saved(Fa.Code.needs_pair(Fl.Code.rfl{za, zc}, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, Fl.Code.rfl{za, zc}), 6n+k, h, w)
+      saved(Fa.Code.needs_pair(c, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, c), 6n+k, h, w)
     case Fl.Code.mat{+za, +zk, +zh, +zm}:
-      saved(Fa.Code.needs_pair(Fl.Code.mat{za, zk, zh, zm}, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, Fl.Code.mat{za, zk, zh, zm}), 6n+k, h, w)
+      saved(Fa.Code.needs_pair(c, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, c), 6n+k, h, w)
     case Fl.Code.norm{+za, +zc}:
-      saved(Fa.Code.needs_pair(Fl.Code.norm{za, zc}, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, Fl.Code.norm{za, zc}), 6n+k, h, w)
+      saved(Fa.Code.needs_pair(c, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, c), 6n+k, h, w)
     case Fl.Code.arm{+za, +zk, +zn, +zh, +zo, +zm}:
-      saved(Fa.Code.needs_pair(Fl.Code.arm{za, zk, zn, zh, zo, zm}, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, Fl.Code.arm{za, zk, zn, zh, zo, zm}), 6n+k, h, w)
+      saved(Fa.Code.needs_pair(c, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, c), 6n+k, h, w)
     case Fl.Code.more{+za, +zh, +zm}:
-      saved(Fa.Code.needs_pair(Fl.Code.more{za, zh, zm}, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, Fl.Code.more{za, zh, zm}), 6n+k, h, w)
+      saved(Fa.Code.needs_pair(c, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, c), 6n+k, h, w)
     case Fl.Code.num{+zt, +za, +zh, +zm}:
-      saved(Fa.Code.needs_pair(Fl.Code.num{zt, za, zh, zm}, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, Fl.Code.num{zt, za, zh, zm}), 6n+k, h, w)
+      saved(Fa.Code.needs_pair(c, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, c), 6n+k, h, w)
     case Fl.Code.test{+zr, +za, +zb, +zh, +zm}:
-      saved(Fa.Code.needs_pair(Fl.Code.test{zr, za, zb, zh, zm}, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, Fl.Code.test{zr, za, zb, zh, zm}), 6n+k, h, w)
+      saved(Fa.Code.needs_pair(c, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, c), 6n+k, h, w)
     case Fl.Code.len{+za, +zx, +zy}:
-      saved(Fa.Code.needs_pair(Fl.Code.len{za, zx, zy}, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, Fl.Code.len{za, zx, zy}), 6n+k, h, w)
+      saved(Fa.Code.needs_pair(c, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, c), 6n+k, h, w)
     case Fl.Code.at{+za, +zv, +zi, +zx, +zy}:
-      saved(Fa.Code.needs_pair(Fl.Code.at{za, zv, zi, zx, zy}, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, Fl.Code.at{za, zv, zi, zx, zy}), 6n+k, h, w)
+      saved(Fa.Code.needs_pair(c, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, c), 6n+k, h, w)
     case Fl.Code.put{+za, +zv, +zi, +zw, +zx, +zy}:
-      saved(Fa.Code.needs_pair(Fl.Code.put{za, zv, zi, zw, zx, zy}, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, Fl.Code.put{za, zv, zi, zw, zx, zy}), 6n+k, h, w)
+      saved(Fa.Code.needs_pair(c, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, c), 6n+k, h, w)
     case Fl.Code.ret{+za}:
-      saved(Fa.Code.needs_pair(Fl.Code.ret{za}, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, Fl.Code.ret{za}), 6n+k, h, w)
+      saved(Fa.Code.needs_pair(c, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, c), 6n+k, h, w)
     case Fl.Code.eval{+za}:
-      saved(Fa.Code.needs_pair(Fl.Code.eval{za}, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, Fl.Code.eval{za}), 6n+k, h, w)
+      saved(Fa.Code.needs_pair(c, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, c), 6n+k, h, w)
     case Fl.Code.app{+zd, +zf, +zx}:
-      saved(Fa.Code.needs_pair(Fl.Code.app{zd, zf, zx}, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, Fl.Code.app{zd, zf, zx}), 6n+k, h, w)
+      saved(Fa.Code.needs_pair(c, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, c), 6n+k, h, w)
     case Fl.Code.apply{+zt, +zf, +zp}:
-      saved(Fa.Code.needs_pair(Fl.Code.apply{zt, zf, zp}, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, Fl.Code.apply{zt, zf, zp}), 6n+k, h, w)
+      saved(Fa.Code.needs_pair(c, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, c), 6n+k, h, w)
     case Fl.Code.jump{+zf, +zas}:
-      saved(Fa.Code.needs_pair(Fl.Code.jump{zf, zas}, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, Fl.Code.jump{zf, zas}), 6n+k, h, w)
+      saved(Fa.Code.needs_pair(c, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, c), 6n+k, h, w)
     case Fl.Code.min{+za, +zb}:
-      saved(Fa.Code.needs_pair(Fl.Code.min{za, zb}, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, Fl.Code.min{za, zb}), 6n+k, h, w)
+      saved(Fa.Code.needs_pair(c, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, c), 6n+k, h, w)
 
 def twin.flat(r: Fa.Flat, +q: Bool, +a: Fl.Atom, +m: Nat, +x1: Fl.Atom, +y1: Fl.Atom, +x2: Fl.Atom, +y2: Fl.Atom, +x3: Fl.Atom, +y3: Fl.Atom, +k: Nat, -most: Nat, h: Flat.needs(r, m, 5n), w: Rm(r, k, most)) ->
   Rm(Fa.Flat.with(Fa.Flat.with(Fa.Flat.with(Fa.Flat.with(r, d => Fl.Code.op{Fl.Op.con{x3, y3}, d}), d => Fl.Code.op{Fl.Op.con{x2, y2}, d}), d => Fl.Code.op{Fl.Op.con{x1, y1}, d}), d => Fa.Split.code(q, a, m, d)), Nat.add(6n, k), most):
@@ -494,58 +494,58 @@ def takes.needs(d: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +a: Fa.Sym, +b: 
     case Cd.Code.case{Cd.Atom.loc{3n}, +k, +l, +d2, +d3}:
       or.needs(Fa.Code.flat(d2, Fa.Place{h, ns}, Fa.Env.levels(l, 1n+n, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t)), Nat.add(l, 1n+n), bs, u), bs2 => u2 => Fa.Code.flat(d3, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), 1n+n, bs2, u2),
         ch => cm => Fl.Code.norm{Fl.Atom.loc{m}, Fl.Code.arm{Fl.Atom.loc{n}, k, l, ch, Fl.Code.stuck{}, cm}}, m, 5n, +ch => +cm => K.eq.refl(m))
-    case Cd.Code.split{+q, Cd.Atom.lab{+g}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.split{q, Cd.Atom.lab{g}, d2}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.unpair{Cd.Atom.lab{+g}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.unpair{Cd.Atom.lab{g}, d2}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
+    case Cd.Code.split{_, Cd.Atom.lab{_}, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
+    case Cd.Code.unpair{Cd.Atom.lab{_}, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
     case Cd.Code.case{Cd.Atom.lab{+g}, +k, +l, +d2, +d3}:
       K.ff(Flat.needs(Fa.Code.flat(Cd.Code.case{Cd.Atom.lab{g}, k, l, d2, d3}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.split{+q, Cd.Atom.rfl{}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.split{q, Cd.Atom.rfl{}, d2}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.unpair{Cd.Atom.rfl{}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.unpair{Cd.Atom.rfl{}, d2}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
+    case Cd.Code.split{_, Cd.Atom.rfl{}, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
+    case Cd.Code.unpair{Cd.Atom.rfl{}, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
     case Cd.Code.case{Cd.Atom.rfl{}, +k, +l, +d2, +d3}:
       K.ff(Flat.needs(Fa.Code.flat(Cd.Code.case{Cd.Atom.rfl{}, k, l, d2, d3}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.split{+q, Cd.Atom.opq{}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.split{q, Cd.Atom.opq{}, d2}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.unpair{Cd.Atom.opq{}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.unpair{Cd.Atom.opq{}, d2}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
+    case Cd.Code.split{_, Cd.Atom.opq{}, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
+    case Cd.Code.unpair{Cd.Atom.opq{}, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
     case Cd.Code.case{Cd.Atom.opq{}, +k, +l, +d2, +d3}:
       K.ff(Flat.needs(Fa.Code.flat(Cd.Code.case{Cd.Atom.opq{}, k, l, d2, d3}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.split{+q, Cd.Atom.nil{}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.split{q, Cd.Atom.nil{}, d2}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.unpair{Cd.Atom.nil{}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.unpair{Cd.Atom.nil{}, d2}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
+    case Cd.Code.split{_, Cd.Atom.nil{}, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
+    case Cd.Code.unpair{Cd.Atom.nil{}, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
     case Cd.Code.case{Cd.Atom.nil{}, +k, +l, +d2, +d3}:
       K.ff(Flat.needs(Fa.Code.flat(Cd.Code.case{Cd.Atom.nil{}, k, l, d2, d3}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.split{+q, Cd.Atom.glo{+g}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.split{q, Cd.Atom.glo{g}, d2}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.unpair{Cd.Atom.glo{+g}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.unpair{Cd.Atom.glo{g}, d2}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
+    case Cd.Code.split{_, Cd.Atom.glo{_}, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
+    case Cd.Code.unpair{Cd.Atom.glo{_}, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
     case Cd.Code.case{Cd.Atom.glo{+g}, +k, +l, +d2, +d3}:
       K.ff(Flat.needs(Fa.Code.flat(Cd.Code.case{Cd.Atom.glo{g}, k, l, d2, d3}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.split{+q, Cd.Atom.bad{}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.split{q, Cd.Atom.bad{}, d2}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.unpair{Cd.Atom.bad{}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.unpair{Cd.Atom.bad{}, d2}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
+    case Cd.Code.split{_, Cd.Atom.bad{}, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
+    case Cd.Code.unpair{Cd.Atom.bad{}, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
     case Cd.Code.case{Cd.Atom.bad{}, +k, +l, +d2, +d3}:
       K.ff(Flat.needs(Fa.Code.flat(Cd.Code.case{Cd.Atom.bad{}, k, l, d2, d3}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.split{+q, Cd.Atom.loc{0n}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.split{q, Cd.Atom.loc{0n}, d2}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.unpair{Cd.Atom.loc{0n}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.unpair{Cd.Atom.loc{0n}, d2}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
+    case Cd.Code.split{_, Cd.Atom.loc{0n}, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
+    case Cd.Code.unpair{Cd.Atom.loc{0n}, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
     case Cd.Code.case{Cd.Atom.loc{0n}, +k, +l, +d2, +d3}:
       K.ff(Flat.needs(Fa.Code.flat(Cd.Code.case{Cd.Atom.loc{0n}, k, l, d2, d3}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.split{+q, Cd.Atom.loc{1n}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.split{q, Cd.Atom.loc{1n}, d2}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.unpair{Cd.Atom.loc{1n}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.unpair{Cd.Atom.loc{1n}, d2}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
+    case Cd.Code.split{_, Cd.Atom.loc{1n}, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
+    case Cd.Code.unpair{Cd.Atom.loc{1n}, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
     case Cd.Code.case{Cd.Atom.loc{1n}, +k, +l, +d2, +d3}:
       K.ff(Flat.needs(Fa.Code.flat(Cd.Code.case{Cd.Atom.loc{1n}, k, l, d2, d3}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.split{+q, Cd.Atom.loc{2n}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.split{q, Cd.Atom.loc{2n}, d2}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.unpair{Cd.Atom.loc{2n}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.unpair{Cd.Atom.loc{2n}, d2}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
+    case Cd.Code.split{_, Cd.Atom.loc{2n}, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
+    case Cd.Code.unpair{Cd.Atom.loc{2n}, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
     case Cd.Code.case{Cd.Atom.loc{2n}, +k, +l, +d2, +d3}:
       K.ff(Flat.needs(Fa.Code.flat(Cd.Code.case{Cd.Atom.loc{2n}, k, l, d2, d3}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
     case Cd.Code.split{+q, Cd.Atom.loc{4n+(+g)}, +d2}:
@@ -554,46 +554,46 @@ def takes.needs(d: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +a: Fa.Sym, +b: 
       K.ff(Flat.needs(Fa.Code.flat(Cd.Code.unpair{Cd.Atom.loc{4n+g}, d2}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
     case Cd.Code.case{Cd.Atom.loc{4n+(+g)}, +k, +l, +d2, +d3}:
       K.ff(Flat.needs(Fa.Code.flat(Cd.Code.case{Cd.Atom.loc{4n+g}, k, l, d2, d3}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.ret{+za}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.ret{za}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.lit{+zv}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.lit{zv}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.eval{+za}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.eval{za}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.app{+zd, +zf, +zx}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.app{zd, zf, zx}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.apply{+zt, +zf, +zp}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.apply{zt, zf, zp}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.call{+zk, +zas}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.call{zk, zas}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.jump{+zk}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.jump{zk}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.push{+zf, +zas, +zc}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.push{zf, zas, zc}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.tup{+zq, +za, +zb, +zc}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.tup{zq, za, zb, zc}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.con{+za, +zb, +zc}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.con{za, zb, zc}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.clo{+zd, +zf, +zas, +zc}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.clo{zd, zf, zas, zc}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.exp{+zf, +zas, +zc}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.exp{zf, zas, zc}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.pap{+zk, +zd, +za, +zc}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.pap{zk, zd, za, zc}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.open{+za, +zc}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.open{za, zc}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.data{+za, +zc}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.data{za, zc}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.mat{+za, +zk, +zh, +zm}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.mat{za, zk, zh, zm}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.rfl{+za, +zc}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.rfl{za, zc}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.min{+za, +zb}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.min{za, zb}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.cut{+zas, +zc}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.cut{zas, zc}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
-    case Cd.Code.more{+za, +zh, +zm}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.more{za, zh, zm}, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
+    case Cd.Code.ret{_}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
+    case Cd.Code.lit{_}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
+    case Cd.Code.eval{_}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
+    case Cd.Code.app{_, _, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
+    case Cd.Code.apply{_, _, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
+    case Cd.Code.call{_, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
+    case Cd.Code.jump{_}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
+    case Cd.Code.push{_, _, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
+    case Cd.Code.tup{_, _, _, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
+    case Cd.Code.con{_, _, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
+    case Cd.Code.clo{_, _, _, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
+    case Cd.Code.exp{_, _, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
+    case Cd.Code.pap{_, _, _, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
+    case Cd.Code.open{_, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
+    case Cd.Code.data{_, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
+    case Cd.Code.mat{_, _, _, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
+    case Cd.Code.rfl{_, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
+    case Cd.Code.min{_, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
+    case Cd.Code.cut{_, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
+    case Cd.Code.more{_, _, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t), n, bs, u), m, 5n), e)
 
 # the code d, with the level m as the head of its value 1
 def front.needs(d: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +a: Fa.Sym, +i: Nat, +m: Nat, +t: Fa.Sym, +c: Fa.Sym, +n: Nat, +bs: List<&2, Fl.Block>, +u: Nat, e: Ok(C.Code.is_front(d))) ->
@@ -603,66 +603,66 @@ def front.needs(d: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +a: Fa.Sym, +i: 
       {==}
     case Cd.Code.open{Cd.Atom.loc{1n}, +d2}:
       takes.needs(d2, h, ns, a, Fa.Sym.list{i, loc(m), t}, c, m, t, n, bs, u, e)
-    case Cd.Code.open{Cd.Atom.lab{+g}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.open{Cd.Atom.lab{g}, d2}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.open{Cd.Atom.rfl{}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.open{Cd.Atom.rfl{}, d2}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.open{Cd.Atom.opq{}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.open{Cd.Atom.opq{}, d2}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.open{Cd.Atom.nil{}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.open{Cd.Atom.nil{}, d2}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.open{Cd.Atom.glo{+g}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.open{Cd.Atom.glo{g}, d2}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.open{Cd.Atom.bad{}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.open{Cd.Atom.bad{}, d2}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.open{Cd.Atom.loc{0n}, +d2}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.open{Cd.Atom.loc{0n}, d2}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
+    case Cd.Code.open{Cd.Atom.lab{_}, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
+    case Cd.Code.open{Cd.Atom.rfl{}, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
+    case Cd.Code.open{Cd.Atom.opq{}, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
+    case Cd.Code.open{Cd.Atom.nil{}, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
+    case Cd.Code.open{Cd.Atom.glo{_}, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
+    case Cd.Code.open{Cd.Atom.bad{}, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
+    case Cd.Code.open{Cd.Atom.loc{0n}, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
     case Cd.Code.open{Cd.Atom.loc{2n+(+g)}, +d2}:
       K.ff(Flat.needs(Fa.Code.flat(Cd.Code.open{Cd.Atom.loc{2n+g}, d2}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.ret{+za}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.ret{za}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.lit{+zv}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.lit{zv}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.eval{+za}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.eval{za}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.app{+zd, +zf, +zx}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.app{zd, zf, zx}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.apply{+zt, +zf, +zp}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.apply{zt, zf, zp}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.call{+zk, +zas}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.call{zk, zas}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.jump{+zk}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.jump{zk}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.push{+zf, +zas, +zc}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.push{zf, zas, zc}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.tup{+zq, +za, +zb, +zc}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.tup{zq, za, zb, zc}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.con{+za, +zb, +zc}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.con{za, zb, zc}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.clo{+zd, +zf, +zas, +zc}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.clo{zd, zf, zas, zc}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.exp{+zf, +zas, +zc}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.exp{zf, zas, zc}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.pap{+zk, +zd, +za, +zc}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.pap{zk, zd, za, zc}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.split{+zd, +za, +zc}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.split{zd, za, zc}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.unpair{+za, +zc}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.unpair{za, zc}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.data{+za, +zc}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.data{za, zc}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.mat{+za, +zk, +zh, +zm}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.mat{za, zk, zh, zm}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.case{+za, +zk, +zn, +zh, +zm}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.case{za, zk, zn, zh, zm}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.rfl{+za, +zc}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.rfl{za, zc}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.min{+za, +zb}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.min{za, zb}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.cut{+zas, +zc}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.cut{zas, zc}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
-    case Cd.Code.more{+za, +zh, +zm}:
-      K.ff(Flat.needs(Fa.Code.flat(Cd.Code.more{za, zh, zm}, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
+    case Cd.Code.ret{_}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
+    case Cd.Code.lit{_}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
+    case Cd.Code.eval{_}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
+    case Cd.Code.app{_, _, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
+    case Cd.Code.apply{_, _, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
+    case Cd.Code.call{_, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
+    case Cd.Code.jump{_}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
+    case Cd.Code.push{_, _, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
+    case Cd.Code.tup{_, _, _, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
+    case Cd.Code.con{_, _, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
+    case Cd.Code.clo{_, _, _, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
+    case Cd.Code.exp{_, _, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
+    case Cd.Code.pap{_, _, _, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
+    case Cd.Code.split{_, _, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
+    case Cd.Code.unpair{_, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
+    case Cd.Code.data{_, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
+    case Cd.Code.mat{_, _, _, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
+    case Cd.Code.case{_, _, _, _, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
+    case Cd.Code.rfl{_, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
+    case Cd.Code.min{_, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
+    case Cd.Code.cut{_, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
+    case Cd.Code.more{_, _, _}:
+      K.ff(Flat.needs(Fa.Code.flat(d, Fa.Place{h, ns}, near(a, Fa.Sym.list{i, loc(m), t}, c), n, bs, u), m, 5n), e)
 
 # A split, three lists and a cut
 # ------------------------------
@@ -724,28 +724,28 @@ def yes.rm(+q: Bool, +x1: Cd.Atom, +y1: Cd.Atom, +x2: Cd.Atom, +y2: Cd.Atom, +a8
   Rm(Fa.Code.flat(Twin(Cd.Atom.loc{1n}, q, Cd.Atom.loc{3n}, x1, y1, x2, y2, Cd.Atom.loc{5n}, a8, x, Cd.Atom.loc{9n}, y, d), Fa.Place{h, ns}, near(s0, s1, s2), n, bs, u), Nat.add(6n, k), most):
   match s1:
     case Fa.Sym.list{+i, +s, +t}:
-      free.core(q, x1, y1, x2, y2, a8, x, y, d, h, ns, s0, Fa.Sym.list{i, s, t}, s2, s, t, n, bs, u, k, most, b, f, ih)
+      free.core(q, x1, y1, x2, y2, a8, x, y, d, h, ns, s0, s1, s2, s, t, n, bs, u, k, most, b, f, ih)
     case Fa.Sym.atom{+a}:
       +c = {Cd.Code.split{q, Cd.Atom.loc{3n}, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{Cd.Atom.loc{5n}, a8, Cut(x, Cd.Atom.loc{9n}, y, d)}}}} : Cd.Code}
-      with.rm(Fa.Code.flat(c, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(s0, Fa.Sym.atom{a}, s2), loc(n)), loc(1n+n)), 2n+n, bs, u), d2 => Fl.Code.open{a, d2}, Nat.add(6n, k), Nat.add(6n, k), most,
-        free.core(q, x1, y1, x2, y2, a8, x, y, d, h, ns, s0, Fa.Sym.atom{a}, s2, loc(n), loc(1n+n), 2n+n, bs, u, k, most, b, f, ih), +c => w => w)
+      with.rm(Fa.Code.flat(c, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(s0, s1, s2), loc(n)), loc(1n+n)), 2n+n, bs, u), d2 => Fl.Code.open{a, d2}, Nat.add(6n, k), Nat.add(6n, k), most,
+        free.core(q, x1, y1, x2, y2, a8, x, y, d, h, ns, s0, s1, s2, loc(n), loc(1n+n), 2n+n, bs, u, k, most, b, f, ih), +c => w => w)
 
 def loc.eq(a: Cd.Atom, +i: Nat, h: Ok(C.Atom.is_loc(a, i))) -> {a == Cd.Atom.loc{i} : Cd.Atom}:
   match a:
     case Cd.Atom.loc{+j}:
       Equal.cong(Nat, Cd.Atom, n => Cd.Atom.loc{n}, j, i, K.eq.nat(j, i, h))
-    case Cd.Atom.lab{+g}:
-      K.ff({Cd.Atom.lab{g} == Cd.Atom.loc{i} : Cd.Atom}, h)
+    case Cd.Atom.lab{_}:
+      K.ff({a == Cd.Atom.loc{i} : Cd.Atom}, h)
     case Cd.Atom.rfl{}:
-      K.ff({Cd.Atom.rfl{} == Cd.Atom.loc{i} : Cd.Atom}, h)
+      K.ff({a == Cd.Atom.loc{i} : Cd.Atom}, h)
     case Cd.Atom.opq{}:
-      K.ff({Cd.Atom.opq{} == Cd.Atom.loc{i} : Cd.Atom}, h)
+      K.ff({a == Cd.Atom.loc{i} : Cd.Atom}, h)
     case Cd.Atom.nil{}:
-      K.ff({Cd.Atom.nil{} == Cd.Atom.loc{i} : Cd.Atom}, h)
-    case Cd.Atom.glo{+g}:
-      K.ff({Cd.Atom.glo{g} == Cd.Atom.loc{i} : Cd.Atom}, h)
+      K.ff({a == Cd.Atom.loc{i} : Cd.Atom}, h)
+    case Cd.Atom.glo{_}:
+      K.ff({a == Cd.Atom.loc{i} : Cd.Atom}, h)
     case Cd.Atom.bad{}:
-      K.ff({Cd.Atom.bad{} == Cd.Atom.loc{i} : Cd.Atom}, h)
+      K.ff({a == Cd.Atom.loc{i} : Cd.Atom}, h)
 
 def no.rm(+a1: Cd.Atom, +q: Bool, +a3: Cd.Atom, +x1: Cd.Atom, +y1: Cd.Atom, +x2: Cd.Atom, +y2: Cd.Atom, +a5: Cd.Atom, +a8: Cd.Atom, +x: Cd.Atom, +a9: Cd.Atom, +y: Cd.Atom, +d: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +s0: Fa.Sym, +s1: Fa.Sym, +s2: Fa.Sym, +n: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +k: Nat, +most: Nat,
   +b: Lows(bs, most), ih: @+t0: Fa.Sym -> @+t1: Fa.Sym -> @+t2: Fa.Sym -> @+m: Nat -> Rm(Fa.Code.flat(d, Fa.Place{h, ns}, near(t0, t1, t2), m, bs, u), k, most)) -> Rm(Fa.Code.flat(Twin(a1, q, a3, x1, y1, x2, y2, a5, a8, x, a9, y, d), Fa.Place{h, ns}, near(s0, s1, s2), n, bs, u), Nat.add(38n, k), most):

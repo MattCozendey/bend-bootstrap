@@ -147,7 +147,7 @@ def has_in_if(b: Bool, -more: Names(), +js: Names(), +j: Name(), +k: Name(), +eb
   go: {Th.Names.has(more, k) == True{} : Bool} -> {Th.Names.has(js, k) == True{} : Bool}) -> {Th.Names.has(js, k) == True{} : Bool}:
   match b:
     case True{}:
-      %Np.name.eq(j, k, eb) : {Th.Names.has(js, _) == True{} : Bool}
+      %Np.name.eq(j, k, eb) : {Th.Names.has(js, _) == b : Bool}
       hj
     case False{}:
       go(e)
@@ -173,7 +173,7 @@ def in_self(ks: Names()) -> In(ks, ks):
     case Nil{}:
       {==}
     case Con{+k, +more}:
-      %Equal.sym(Bool, Sd.Name.is_eq(k, k), True{}, Np.name.refl(k)) : {Bool.and(Bool.or(_, Th.Names.has(more, k)), Th.Names.within(more, Con{k, more})) == True{} : Bool}
+      %Equal.sym(Bool, Sd.Name.is_eq(k, k), True{}, Np.name.refl(k)) : {Bool.and(Bool.or(_, Th.Names.has(more, k)), Th.Names.within(more, ks)) == True{} : Bool}
       in_more(more, more, k, in_self(more))
 
 # A closed term
@@ -184,7 +184,7 @@ def ref_if(a: Bool, b: Bool, +k: Name(), +ks: Names(), +rest: Names(), +js: Name
     case True{} _:
       has_in(ks, js, k, hk, ea)
     case False{} True{}:
-      K.ff({Th.Names.has(js, k) == True{} : Bool}, c)
+      K.ff({Th.Names.has(js, k) == b : Bool}, c)
     case False{} False{}:
       K.and.l(Th.Names.has(js, k), Th.Names.within(rest, js), h)
 
@@ -269,7 +269,7 @@ def defs_within(ds: Defs(), +ks: Names(), +names: Nm.Trie<Bool>, +rest: Names(),
 def apart_if(b: Bool, +k: Name(), +n: Name(), +names: Nm.Trie<Bool>, +e: {Sd.Name.is_eq(k, n) == b : Bool}, hn: {Y.Marks.has(n, names) == True{} : Bool}, hk: {Y.Marks.has(k, names) == False{} : Bool}) -> {b == False{} : Bool}:
   match b:
     case True{}:
-      Equal.trans(Bool, True{}, Y.Marks.has(k, names), False{}, (%Equal.sym(Name(), k, n, Np.name.eq(k, n, e)) : {True{} == Y.Marks.has(_, names) : Bool}; Equal.sym(Bool, Y.Marks.has(n, names), True{}, hn)), hk)
+      Equal.trans(Bool, b, Y.Marks.has(k, names), False{}, (%Equal.sym(Name(), k, n, Np.name.eq(k, n, e)) : {b == Y.Marks.has(_, names) : Bool}; Equal.sym(Bool, Y.Marks.has(n, names), b, hn)), hk)
     case False{}:
       {==}
 
@@ -278,7 +278,7 @@ def ref_same(b: Bool, +k: Name(), +n: Name(), +names: Nm.Trie<Bool>, +rest: Name
     case True{}:
       {==}
     case False{}:
-      %Equal.sym(Bool, Sd.Name.is_eq(k, n), False{}, apart_if(Sd.Name.is_eq(k, n), k, n, names, {==}, hn, eb)) : {Bool.or(_, Th.Names.has(rest, n)) == Th.Names.has(rest, n) : Bool}
+      %Equal.sym(Bool, Sd.Name.is_eq(k, n), b, apart_if(Sd.Name.is_eq(k, n), k, n, names, {==}, hn, eb)) : {Bool.or(_, Th.Names.has(rest, n)) == Th.Names.has(rest, n) : Bool}
       {==}
 
 # a name that is in names is in the list only when it was there before

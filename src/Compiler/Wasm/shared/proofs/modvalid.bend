@@ -80,15 +80,15 @@ def locals.all(+p: Nat, w: Bool, ls: Maybe<&2, U32>, h: {Locals.fine(ls, w) == T
       %Equal.sym(Nat, Nat.add(p, 0n), p, K.add.zero(p)) : {List.append(&2, Vd.Wasm.Local, V.Ls(w0, p), Nil{}) == V.Ls(w0, _) : List<&2, Vd.Wasm.Local>}
       K.app.nil(Vd.Wasm.Local, V.Ls(w0, p))
     case True{} Some{+n}:
-      %Equal.sym(List<&2, Vd.Wasm.Local>, Vd.Wasm.valid.locals(List.replicate(Sx.Wasm.Valtype, p, It.Width.type(True{})), True{}), V.Ls(True{}, p), locals.par(p, True{})) :
-        {List.append(&2, Vd.Wasm.Local, _, Vd.Wasm.valid.locals(F.Locals.types(Some{n}), False{})) == V.Ls(True{}, Nat.add(p, U32.to_nat(n))) : List<&2, Vd.Wasm.Local>}
-      %Equal.sym(List<&2, Sx.Wasm.Valtype>, F.Locals.types(Some{n}), List.replicate(Sx.Wasm.Valtype, U32.to_nat(n), C.i64()), K.app.nil(Sx.Wasm.Valtype, List.replicate(Sx.Wasm.Valtype, U32.to_nat(n), C.i64()))) :
-        {List.append(&2, Vd.Wasm.Local, V.Ls(True{}, p), Vd.Wasm.valid.locals(_, False{})) == V.Ls(True{}, Nat.add(p, U32.to_nat(n))) : List<&2, Vd.Wasm.Local>}
-      %Equal.sym(List<&2, Vd.Wasm.Local>, Vd.Wasm.valid.locals(List.replicate(Sx.Wasm.Valtype, U32.to_nat(n), C.i64()), False{}), V.Ls(True{}, U32.to_nat(n)), locals.own(U32.to_nat(n))) :
-        {List.append(&2, Vd.Wasm.Local, V.Ls(True{}, p), _) == V.Ls(True{}, Nat.add(p, U32.to_nat(n))) : List<&2, Vd.Wasm.Local>}
-      rep.add(Vd.Wasm.Local, p, U32.to_nat(n), V.Local(True{}))
+      %Equal.sym(List<&2, Vd.Wasm.Local>, Vd.Wasm.valid.locals(List.replicate(Sx.Wasm.Valtype, p, It.Width.type(w)), w), V.Ls(w, p), locals.par(p, w)) :
+        {List.append(&2, Vd.Wasm.Local, _, Vd.Wasm.valid.locals(F.Locals.types(ls), False{})) == V.Ls(w, Nat.add(p, U32.to_nat(n))) : List<&2, Vd.Wasm.Local>}
+      %Equal.sym(List<&2, Sx.Wasm.Valtype>, F.Locals.types(ls), List.replicate(Sx.Wasm.Valtype, U32.to_nat(n), C.i64()), K.app.nil(Sx.Wasm.Valtype, List.replicate(Sx.Wasm.Valtype, U32.to_nat(n), C.i64()))) :
+        {List.append(&2, Vd.Wasm.Local, V.Ls(w, p), Vd.Wasm.valid.locals(_, False{})) == V.Ls(w, Nat.add(p, U32.to_nat(n))) : List<&2, Vd.Wasm.Local>}
+      %Equal.sym(List<&2, Vd.Wasm.Local>, Vd.Wasm.valid.locals(List.replicate(Sx.Wasm.Valtype, U32.to_nat(n), C.i64()), False{}), V.Ls(w, U32.to_nat(n)), locals.own(U32.to_nat(n))) :
+        {List.append(&2, Vd.Wasm.Local, V.Ls(w, p), _) == V.Ls(w, Nat.add(p, U32.to_nat(n))) : List<&2, Vd.Wasm.Local>}
+      rep.add(Vd.Wasm.Local, p, U32.to_nat(n), V.Local(w))
     case False{} Some{+n}:
-      K.ff({List.append(&2, Vd.Wasm.Local, Vd.Wasm.valid.locals(List.replicate(Sx.Wasm.Valtype, p, It.Width.type(False{})), True{}), Vd.Wasm.valid.locals(F.Locals.types(Some{n}), False{})) == V.Ls(False{}, Nat.add(p, U32.to_nat(n))) : List<&2, Vd.Wasm.Local>}, h)
+      K.ff({List.append(&2, Vd.Wasm.Local, Vd.Wasm.valid.locals(List.replicate(Sx.Wasm.Valtype, p, It.Width.type(w)), True{}), Vd.Wasm.valid.locals(F.Locals.types(ls), w)) == V.Ls(w, Nat.add(p, U32.to_nat(n))) : List<&2, Vd.Wasm.Local>}, h)
 
 def vals.ok(p: Nat, -n: U32) -> {Vd.Wasm.valid.is_vals_ok(n, List.replicate(Sx.Wasm.Valtype, p, C.i64())) == True{} : Bool}:
   match p:
@@ -102,7 +102,7 @@ def locals.ok(ls: Maybe<&2, U32>, -n: U32) -> {Vd.Wasm.valid.is_vals_ok(n, F.Loc
     case None{}:
       {==}
     case Some{+k}:
-      %Equal.sym(List<&2, Sx.Wasm.Valtype>, F.Locals.types(Some{k}), List.replicate(Sx.Wasm.Valtype, U32.to_nat(k), C.i64()), K.app.nil(Sx.Wasm.Valtype, List.replicate(Sx.Wasm.Valtype, U32.to_nat(k), C.i64()))) :
+      %Equal.sym(List<&2, Sx.Wasm.Valtype>, F.Locals.types(ls), List.replicate(Sx.Wasm.Valtype, U32.to_nat(k), C.i64()), K.app.nil(Sx.Wasm.Valtype, List.replicate(Sx.Wasm.Valtype, U32.to_nat(k), C.i64()))) :
         {Vd.Wasm.valid.is_vals_ok(n, _) == True{} : Bool}
       vals.ok(U32.to_nat(k), n)
 
@@ -114,21 +114,21 @@ def code.end(r: Maybe<&2, T.Out>, +xs: List<&2, C.As>, +n: V.Cn, w: Bool, -c: Vd
   {Vd.Wasm.valid.is_end(c, V.go(C.As.code(xs, Nil{}), n, w, [[It.Width.type(w)]], V.St(w, Nil{}, k)), [It.Width.type(w)]) == True{} : Bool}:
   match r w:
     case Some{T.Out.live{Con{True{}, Nil{}}}} True{}:
-      %Equal.sym(Maybe<&2, Vd.Wasm.Stack>, V.go(C.As.code(xs, Nil{}), n, True{}, [[C.i64()]], V.St(True{}, Nil{}, k)), Some{V.St(True{}, [True{}], k)}, T.sound(xs, n, True{}, [[C.i64()]], Nil{}, k, T.Out.live{[True{}]}, hs, e)) :
-        {Vd.Wasm.valid.is_end(c, _, [C.i64()]) == True{} : Bool}
+      %Equal.sym(Maybe<&2, Vd.Wasm.Stack>, V.go(C.As.code(xs, Nil{}), n, w, [[C.i64()]], V.St(w, Nil{}, k)), Some{V.St(w, [w], k)}, T.sound(xs, n, w, [[C.i64()]], Nil{}, k, T.Out.live{[w]}, hs, e)) :
+        {Vd.Wasm.valid.is_end(c, _, [C.i64()]) == w : Bool}
       {==}
     case Some{T.Out.live{Con{False{}, Nil{}}}} False{}:
-      %Equal.sym(Maybe<&2, Vd.Wasm.Stack>, V.go(C.As.code(xs, Nil{}), n, False{}, [[It.Width.type(False{})]], V.St(False{}, Nil{}, k)), Some{V.St(False{}, [False{}], k)}, T.sound(xs, n, False{}, [[It.Width.type(False{})]], Nil{}, k, T.Out.live{[False{}]}, hs, e)) :
-        {Vd.Wasm.valid.is_end(c, _, [It.Width.type(False{})]) == True{} : Bool}
+      %Equal.sym(Maybe<&2, Vd.Wasm.Stack>, V.go(C.As.code(xs, Nil{}), n, w, [[It.Width.type(w)]], V.St(w, Nil{}, k)), Some{V.St(w, [w], k)}, T.sound(xs, n, w, [[It.Width.type(w)]], Nil{}, k, T.Out.live{[w]}, hs, e)) :
+        {Vd.Wasm.valid.is_end(c, _, [It.Width.type(w)]) == True{} : Bool}
       {==}
     case Some{T.Out.dead{}} +w0:
       %Equal.sym(Maybe<&2, Vd.Wasm.Stack>, V.go(C.As.code(xs, Nil{}), n, w0, [[It.Width.type(w0)]], V.St(w0, Nil{}, k)), Some{V.Dead(w0, k)}, T.sound(xs, n, w0, [[It.Width.type(w0)]], Nil{}, k, T.Out.dead{}, hs, e)) :
         {Vd.Wasm.valid.is_end(c, _, [It.Width.type(w0)]) == True{} : Bool}
       {==}
     case Some{T.Out.live{Con{True{}, Nil{}}}} False{}:
-      K.ff({Vd.Wasm.valid.is_end(c, V.go(C.As.code(xs, Nil{}), n, False{}, [[It.Width.type(False{})]], V.St(False{}, Nil{}, k)), [It.Width.type(False{})]) == True{} : Bool}, h)
+      K.ff({Vd.Wasm.valid.is_end(c, V.go(C.As.code(xs, Nil{}), n, w, [[It.Width.type(w)]], V.St(w, Nil{}, k)), [It.Width.type(w)]) == True{} : Bool}, h)
     case Some{T.Out.live{Con{False{}, Nil{}}}} True{}:
-      K.ff({Vd.Wasm.valid.is_end(c, V.go(C.As.code(xs, Nil{}), n, True{}, [[It.Width.type(True{})]], V.St(True{}, Nil{}, k)), [It.Width.type(True{})]) == True{} : Bool}, h)
+      K.ff({Vd.Wasm.valid.is_end(c, V.go(C.As.code(xs, Nil{}), n, w, [[It.Width.type(w)]], V.St(w, Nil{}, k)), [It.Width.type(w)]) == w : Bool}, h)
     case Some{T.Out.live{Nil{}}} +w0:
       K.ff({Vd.Wasm.valid.is_end(c, V.go(C.As.code(xs, Nil{}), n, w0, [[It.Width.type(w0)]], V.St(w0, Nil{}, k)), [It.Width.type(w0)]) == True{} : Bool}, h)
     case Some{T.Out.live{Con{_, Con{_, _}}}} +w0:
@@ -207,9 +207,9 @@ def width.ok(p: Nat, w: Bool, -n: U32) -> {Vd.Wasm.valid.is_vals_ok(n, List.repl
     case 0n _:
       {==}
     case 1n+q True{}:
-      width.ok(q, True{}, n)
+      width.ok(q, w, n)
     case 1n+q False{}:
-      width.ok(q, False{}, n)
+      width.ok(q, w, n)
 
 def types(ts: List<&2, It.Ty>, +i: U32) -> {Vd.Wasm.valid.is_types(It.Tys.types(ts), i) == True{} : Bool}:
   match ts:
@@ -253,8 +253,8 @@ def Gls.const(gs: List<&2, List<&2, C.As>>) -> Bool:
 
 def global(x: C.As, -c: Vd.Wasm.Ctx, -hs: List<&2, Sx.Wasm.Globaltype>, h: {As.is_const(x) == True{} : Bool}) -> {Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([x], Nil{})) == True{} : Bool}:
   match x:
-    case C.As.op{+o}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.op{o}], Nil{})) == True{} : Bool}, h)
+    case C.As.op{_}:
+      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([x], Nil{})) == True{} : Bool}, h)
     case C.As.i32{+x}:
       K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.i32{x}], Nil{})) == True{} : Bool}, h)
     case C.As.i64{_, _}:
@@ -267,48 +267,48 @@ def global(x: C.As, -c: Vd.Wasm.Ctx, -hs: List<&2, Sx.Wasm.Globaltype>, h: {As.i
       {==}
     case C.As.mask{_}:
       {==}
-    case C.As.get{+i}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.get{i}], Nil{})) == True{} : Bool}, h)
-    case C.As.set{+i}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.set{i}], Nil{})) == True{} : Bool}, h)
-    case C.As.tee{+i}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.tee{i}], Nil{})) == True{} : Bool}, h)
-    case C.As.flo{+o, +i}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.flo{o, i}], Nil{})) == True{} : Bool}, h)
-    case C.As.reg{+i}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.reg{i}], Nil{})) == True{} : Bool}, h)
-    case C.As.reg_set{+i}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.reg_set{i}], Nil{})) == True{} : Bool}, h)
-    case C.As.load{+o}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.load{o}], Nil{})) == True{} : Bool}, h)
-    case C.As.store{+o}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.store{o}], Nil{})) == True{} : Bool}, h)
+    case C.As.get{_}:
+      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([x], Nil{})) == True{} : Bool}, h)
+    case C.As.set{_}:
+      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([x], Nil{})) == True{} : Bool}, h)
+    case C.As.tee{_}:
+      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([x], Nil{})) == True{} : Bool}, h)
+    case C.As.flo{_, _}:
+      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([x], Nil{})) == True{} : Bool}, h)
+    case C.As.reg{_}:
+      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([x], Nil{})) == True{} : Bool}, h)
+    case C.As.reg_set{_}:
+      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([x], Nil{})) == True{} : Bool}, h)
+    case C.As.load{_}:
+      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([x], Nil{})) == True{} : Bool}, h)
+    case C.As.store{_}:
+      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([x], Nil{})) == True{} : Bool}, h)
     case C.As.load8{}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.load8{}], Nil{})) == True{} : Bool}, h)
+      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([x], Nil{})) == True{} : Bool}, h)
     case C.As.store8{}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.store8{}], Nil{})) == True{} : Bool}, h)
+      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([x], Nil{})) == True{} : Bool}, h)
     case C.As.grow{}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.grow{}], Nil{})) == True{} : Bool}, h)
+      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([x], Nil{})) == True{} : Bool}, h)
     case C.As.far_load{}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.far_load{}], Nil{})) == True{} : Bool}, h)
+      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([x], Nil{})) == True{} : Bool}, h)
     case C.As.far_store{}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.far_store{}], Nil{})) == True{} : Bool}, h)
+      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([x], Nil{})) == True{} : Bool}, h)
     case C.As.far_grow{}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.far_grow{}], Nil{})) == True{} : Bool}, h)
-    case C.As.call{+f}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.call{f}], Nil{})) == True{} : Bool}, h)
-    case C.As.tail{+y, +f}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.tail{y, f}], Nil{})) == True{} : Bool}, h)
-    case C.As.goto{+t}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.goto{t}], Nil{})) == True{} : Bool}, h)
-    case C.As.if{+a, +b}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.if{a, b}], Nil{})) == True{} : Bool}, h)
-    case C.As.when{+a}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.when{a}], Nil{})) == True{} : Bool}, h)
-    case C.As.loop{+a}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.loop{a}], Nil{})) == True{} : Bool}, h)
-    case C.As.br{+d}:
-      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([C.As.br{d}], Nil{})) == True{} : Bool}, h)
+      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([x], Nil{})) == True{} : Bool}, h)
+    case C.As.call{_}:
+      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([x], Nil{})) == True{} : Bool}, h)
+    case C.As.tail{_, _}:
+      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([x], Nil{})) == True{} : Bool}, h)
+    case C.As.goto{_}:
+      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([x], Nil{})) == True{} : Bool}, h)
+    case C.As.if{_, _}:
+      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([x], Nil{})) == True{} : Bool}, h)
+    case C.As.when{_}:
+      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([x], Nil{})) == True{} : Bool}, h)
+    case C.As.loop{_}:
+      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([x], Nil{})) == True{} : Bool}, h)
+    case C.As.br{_}:
+      K.ff({Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([x], Nil{})) == True{} : Bool}, h)
 
 def globals(gs: List<&2, List<&2, C.As>>, +c: Vd.Wasm.Ctx, +hs: List<&2, Sx.Wasm.Globaltype>, +h: {Gls.const(gs) == True{} : Bool}) -> {Vd.Wasm.valid.is_globals(It.Gls.globals(gs), c, hs) == True{} : Bool}:
   match gs:
@@ -317,16 +317,16 @@ def globals(gs: List<&2, List<&2, C.As>>, +c: Vd.Wasm.Ctx, +hs: List<&2, Sx.Wasm
     case Con{Con{+x, Nil{}}, +rest}:
       K.and.i(Vd.Wasm.valid.is_global(c, hs, V.Global(), C.As.code([x], Nil{})), Vd.Wasm.valid.is_globals(It.Gls.globals(rest), c, List.append(&2, Sx.Wasm.Globaltype, hs, [V.Global()])),
         global(x, c, hs, K.and.l(As.is_const(x), Gls.const(rest), h)), globals(rest, c, List.append(&2, Sx.Wasm.Globaltype, hs, [V.Global()]), K.and.r(As.is_const(x), Gls.const(rest), h)))
-    case Con{Nil{}, +rest}:
-      K.ff({Vd.Wasm.valid.is_globals(It.Gls.globals(Con{Nil{}, rest}), c, hs) == True{} : Bool}, h)
-    case Con{Con{+x, Con{+y, +zs}}, +rest}:
-      K.ff({Vd.Wasm.valid.is_globals(It.Gls.globals(Con{Con{x, Con{y, zs}}, rest}), c, hs) == True{} : Bool}, h)
+    case Con{Nil{}, _}:
+      K.ff({Vd.Wasm.valid.is_globals(It.Gls.globals(gs), c, hs) == True{} : Bool}, h)
+    case Con{Con{_, Con{_, _}}, _}:
+      K.ff({Vd.Wasm.valid.is_globals(It.Gls.globals(gs), c, hs) == True{} : Bool}, h)
 
 def global.types(gs: List<&2, List<&2, C.As>>) -> {Vd.Wasm.valid.globals(It.Gls.globals(gs)) == List.replicate(Sx.Wasm.Globaltype, List.length(&2, List<&2, C.As>, gs), V.Global()) : List<&2, Sx.Wasm.Globaltype>}:
   match gs:
     case Nil{}:
       {==}
-    case Con{+g, +rest}:
+    case Con{_, +rest}:
       Equal.cong(List<&2, Sx.Wasm.Globaltype>, List<&2, Sx.Wasm.Globaltype>, l => Con{V.Global(), l}, Vd.Wasm.valid.globals(It.Gls.globals(rest)), List.replicate(Sx.Wasm.Globaltype, List.length(&2, List<&2, C.As>, rest), V.Global()), global.types(rest))
 
 # Memory and table
@@ -423,7 +423,7 @@ def ref(n: V.Cn, +y: U32, -x: U32, hr: {has(Vd.Wasm.Ctx.refs(Outer(n)), y) == Tr
   {Vd.Wasm.valid.is_expr(Outer(n), [Sx.Wasm.Instr.ref_func{y}], Funcref()) == True{} : Bool}:
   match n:
     case V.Cn{+ts, +canon, +fs, +tl, +ml, +g, +refs}:
-      +c = Outer(V.Cn{ts, canon, fs, tl, ml, g, refs})
+      +c = Outer(n)
       %Equal.sym(Bool, has(refs, y), True{}, hr) :
         {Vd.Wasm.valid.is_end(c, Maybe.bind(&2, Vd.Wasm.Stack, Vd.Wasm.Stack, Vd.Wasm.valid.apply(c, Vd.Wasm.valid.ref_func.of(_, Vd.Wasm.at(U32, fs, y)), Vd.Wasm.Stack{[], False{}, []}), e => Some{e}), [Funcref()]) == True{} : Bool}
       %Equal.sym(Maybe<&2, U32>, Vd.Wasm.at(U32, fs, y), Some{x}, hf) :
@@ -506,13 +506,13 @@ def export.if(z: Bool, y: Bool, x: Sx.Wasm.Memtype, h: {Bool.or(z, y) == True{} 
     case False{} True{} Sx.Wasm.Memtype{_, _}:
       {==}
     case False{} False{} Sx.Wasm.Memtype{_, _}:
-      K.ff({False{} == True{} : Bool}, h)
+      K.ff({z == True{} : Bool}, h)
 
 def export.of(mem: Bool, +n: V.Cn, +x: U32, +m: Nat, +hf: {List.length(&2, U32, outer.fs(n)) == m : Nat}, h: {Xp.has(mem, x, m) == True{} : Bool}) -> {Vd.Wasm.valid.is_externidx(Outer(n), It.Kind.of(mem, x)) == True{} : Bool}:
   match mem n:
-    case True{} V.Cn{+ts, +canon, +fs, +tl, +ml, +g, +refs}:
+    case True{} V.Cn{_, _, _, _, +ml, _, _}:
       export.if(U32.is_zero(x), U32.is_zero(U32.sub(x, 1)), Sx.Wasm.Memtype{Sx.Wasm.Addrtype.i32{}, ml}, h)
-    case False{} V.Cn{+ts, +canon, +fs, +tl, +ml, +g, +refs}:
+    case False{} V.Cn{_, _, +fs, _, _, _, _}:
       %U321.back(x) : {Maybe.is_some(&2, U32, Vd.Wasm.at(U32, fs, _)) == True{} : Bool}
       %Equal.sym(Maybe<&2, U32>, Vd.Wasm.at(U32, fs, U32.from_nat(U32.to_nat(x))), List.get(&2, U32, fs, U32.to_nat(x)), I.vat(U32, fs, U32.to_nat(x), Dou.fits.u32(x))) : {Maybe.is_some(&2, U32, _) == True{} : Bool}
       %Equal.sym(Maybe<&2, U32>, List.get(&2, U32, fs, U32.to_nat(x)), Some{K.Maybe.or_else(U32, List.get(&2, U32, fs, U32.to_nat(x)), 0)},
@@ -544,7 +544,7 @@ def Mod.cn(m: M.Mod) -> V.Cn:
 def Mod.valid(+m: M.Mod) -> Bool:
   match m:
     case M.Mod{+ts, +fs, +pages, +gs, +xs, +ns}:
-      Fns.valid(fs, Mod.cn(M.Mod{ts, fs, pages, gs, xs, ns})) && (Gls.const(gs) && (U32.is_le(pages, 65536) && Xps.valid(xs, List.length(&2, F.Fn, fs))))
+      Fns.valid(fs, Mod.cn(m)) && (Gls.const(gs) && (U32.is_le(pages, 65536) && Xps.valid(xs, List.length(&2, F.Fn, fs))))
 
 def funcs.types(fs: List<&2, F.Fn>) -> {Vd.Wasm.valid.funcs(F.Fns.funcs(fs)) == F.Fns.types(fs) : List<&2, U32>}:
   match fs:
@@ -556,8 +556,8 @@ def funcs.types(fs: List<&2, F.Fn>) -> {Vd.Wasm.valid.funcs(F.Fns.funcs(fs)) == 
 # a constant names no function
 def const.refs(x: C.As, -r: List<&2, U32>, h: {As.is_const(x) == True{} : Bool}) -> {Vd.Wasm.valid.refs.expr(C.As.code([x], Nil{}), r) == r : List<&2, U32>}:
   match x:
-    case C.As.op{+o}:
-      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.op{o}], Nil{}), r) == r : List<&2, U32>}, h)
+    case C.As.op{_}:
+      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([x], Nil{}), r) == r : List<&2, U32>}, h)
     case C.As.i32{+x}:
       K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.i32{x}], Nil{}), r) == r : List<&2, U32>}, h)
     case C.As.i64{_, _}:
@@ -570,48 +570,48 @@ def const.refs(x: C.As, -r: List<&2, U32>, h: {As.is_const(x) == True{} : Bool})
       {==}
     case C.As.mask{_}:
       {==}
-    case C.As.get{+i}:
-      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.get{i}], Nil{}), r) == r : List<&2, U32>}, h)
-    case C.As.set{+i}:
-      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.set{i}], Nil{}), r) == r : List<&2, U32>}, h)
-    case C.As.tee{+i}:
-      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.tee{i}], Nil{}), r) == r : List<&2, U32>}, h)
-    case C.As.flo{+o, +i}:
-      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.flo{o, i}], Nil{}), r) == r : List<&2, U32>}, h)
-    case C.As.reg{+i}:
-      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.reg{i}], Nil{}), r) == r : List<&2, U32>}, h)
-    case C.As.reg_set{+i}:
-      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.reg_set{i}], Nil{}), r) == r : List<&2, U32>}, h)
-    case C.As.load{+o}:
-      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.load{o}], Nil{}), r) == r : List<&2, U32>}, h)
-    case C.As.store{+o}:
-      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.store{o}], Nil{}), r) == r : List<&2, U32>}, h)
+    case C.As.get{_}:
+      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([x], Nil{}), r) == r : List<&2, U32>}, h)
+    case C.As.set{_}:
+      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([x], Nil{}), r) == r : List<&2, U32>}, h)
+    case C.As.tee{_}:
+      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([x], Nil{}), r) == r : List<&2, U32>}, h)
+    case C.As.flo{_, _}:
+      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([x], Nil{}), r) == r : List<&2, U32>}, h)
+    case C.As.reg{_}:
+      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([x], Nil{}), r) == r : List<&2, U32>}, h)
+    case C.As.reg_set{_}:
+      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([x], Nil{}), r) == r : List<&2, U32>}, h)
+    case C.As.load{_}:
+      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([x], Nil{}), r) == r : List<&2, U32>}, h)
+    case C.As.store{_}:
+      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([x], Nil{}), r) == r : List<&2, U32>}, h)
     case C.As.load8{}:
-      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.load8{}], Nil{}), r) == r : List<&2, U32>}, h)
+      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([x], Nil{}), r) == r : List<&2, U32>}, h)
     case C.As.store8{}:
-      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.store8{}], Nil{}), r) == r : List<&2, U32>}, h)
+      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([x], Nil{}), r) == r : List<&2, U32>}, h)
     case C.As.grow{}:
-      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.grow{}], Nil{}), r) == r : List<&2, U32>}, h)
+      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([x], Nil{}), r) == r : List<&2, U32>}, h)
     case C.As.far_load{}:
-      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.far_load{}], Nil{}), r) == r : List<&2, U32>}, h)
+      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([x], Nil{}), r) == r : List<&2, U32>}, h)
     case C.As.far_store{}:
-      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.far_store{}], Nil{}), r) == r : List<&2, U32>}, h)
+      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([x], Nil{}), r) == r : List<&2, U32>}, h)
     case C.As.far_grow{}:
-      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.far_grow{}], Nil{}), r) == r : List<&2, U32>}, h)
-    case C.As.call{+f}:
-      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.call{f}], Nil{}), r) == r : List<&2, U32>}, h)
-    case C.As.tail{+y, +f}:
-      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.tail{y, f}], Nil{}), r) == r : List<&2, U32>}, h)
-    case C.As.goto{+t}:
-      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.goto{t}], Nil{}), r) == r : List<&2, U32>}, h)
-    case C.As.if{+a, +b}:
-      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.if{a, b}], Nil{}), r) == r : List<&2, U32>}, h)
-    case C.As.when{+a}:
-      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.when{a}], Nil{}), r) == r : List<&2, U32>}, h)
-    case C.As.loop{+a}:
-      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.loop{a}], Nil{}), r) == r : List<&2, U32>}, h)
-    case C.As.br{+d}:
-      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([C.As.br{d}], Nil{}), r) == r : List<&2, U32>}, h)
+      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([x], Nil{}), r) == r : List<&2, U32>}, h)
+    case C.As.call{_}:
+      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([x], Nil{}), r) == r : List<&2, U32>}, h)
+    case C.As.tail{_, _}:
+      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([x], Nil{}), r) == r : List<&2, U32>}, h)
+    case C.As.goto{_}:
+      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([x], Nil{}), r) == r : List<&2, U32>}, h)
+    case C.As.if{_, _}:
+      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([x], Nil{}), r) == r : List<&2, U32>}, h)
+    case C.As.when{_}:
+      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([x], Nil{}), r) == r : List<&2, U32>}, h)
+    case C.As.loop{_}:
+      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([x], Nil{}), r) == r : List<&2, U32>}, h)
+    case C.As.br{_}:
+      K.ff({Vd.Wasm.valid.refs.expr(C.As.code([x], Nil{}), r) == r : List<&2, U32>}, h)
 
 def global.refs(gs: List<&2, List<&2, C.As>>, +r: List<&2, U32>, +h: {Gls.const(gs) == True{} : Bool}) -> {Vd.Wasm.valid.refs.globals(It.Gls.globals(gs), r) == r : List<&2, U32>}:
   match gs:
@@ -620,10 +620,10 @@ def global.refs(gs: List<&2, List<&2, C.As>>, +r: List<&2, U32>, +h: {Gls.const(
     case Con{Con{+x, Nil{}}, +rest}:
       Equal.trans(List<&2, U32>, Vd.Wasm.valid.refs.expr(C.As.code([x], Nil{}), Vd.Wasm.valid.refs.globals(It.Gls.globals(rest), r)), Vd.Wasm.valid.refs.globals(It.Gls.globals(rest), r), r,
         const.refs(x, Vd.Wasm.valid.refs.globals(It.Gls.globals(rest), r), K.and.l(As.is_const(x), Gls.const(rest), h)), global.refs(rest, r, K.and.r(As.is_const(x), Gls.const(rest), h)))
-    case Con{Nil{}, +rest}:
-      K.ff({Vd.Wasm.valid.refs.globals(It.Gls.globals(Con{Nil{}, rest}), r) == r : List<&2, U32>}, h)
-    case Con{Con{+x, Con{+y, +zs}}, +rest}:
-      K.ff({Vd.Wasm.valid.refs.globals(It.Gls.globals(Con{Con{x, Con{y, zs}}, rest}), r) == r : List<&2, U32>}, h)
+    case Con{Nil{}, _}:
+      K.ff({Vd.Wasm.valid.refs.globals(It.Gls.globals(gs), r) == r : List<&2, U32>}, h)
+    case Con{Con{_, Con{_, _}}, _}:
+      K.ff({Vd.Wasm.valid.refs.globals(It.Gls.globals(gs), r) == r : List<&2, U32>}, h)
 
 # the checks of a module, in the context c
 def Whole(+c: Vd.Wasm.Ctx, types: List<&2, Sx.Wasm.Functype>, funcs: List<&2, Sx.Wasm.Func>, tables: List<&2, Sx.Wasm.Table>, mems: List<&2, Sx.Wasm.Memtype>, globals: List<&2, Sx.Wasm.Global>,
@@ -674,14 +674,14 @@ def valid(m: M.Mod, +h: {Mod.valid(m) == True{} : Bool}, +e: {N.fits(32n, List.l
   match m:
     case M.Mod{+ts, +fs, +pages, +gs, +xs, +ns}:
       +n = List.length(&2, F.Fn, fs)
-      +cn = Mod.cn(M.Mod{ts, fs, pages, gs, xs, ns})
+      +cn = Mod.cn(m)
       +h1 = K.and.l(Fns.valid(fs, cn), Bool.and(Gls.const(gs), Bool.and(U32.is_le(pages, 65536), Xps.valid(xs, n))), h)
       +h2 = K.and.r(Fns.valid(fs, cn), Bool.and(Gls.const(gs), Bool.and(U32.is_le(pages, 65536), Xps.valid(xs, n))), h)
       +h3 = K.and.r(Gls.const(gs), Bool.and(U32.is_le(pages, 65536), Xps.valid(xs, n)), h2)
       +hg = K.and.l(Gls.const(gs), Bool.and(U32.is_le(pages, 65536), Xps.valid(xs, n)), h2)
       +r = Vd.Wasm.valid.refs.exports(It.Xps.exports(xs))
       +hl = M.types.len(fs)
-      Equal.trans(Bool, Vd.Wasm.valid.module(M.Mod.module(M.Mod{ts, fs, pages, gs, xs, ns})),
+      Equal.trans(Bool, Vd.Wasm.valid.module(M.Mod.module(m)),
         Whole(Outer(cn), It.Tys.types(ts), F.Fns.funcs(fs), [Sc.Table.of(U32.from_nat(n))], [Sc.Mem.of(pages), It.Far()], It.Gls.globals(gs), [Sc.Elem.of(M.Upto(n, 0n))], It.Xps.exports(xs)), True{},
         Equal.cong(Vd.Wasm.Ctx, Bool, c => Whole(c, It.Tys.types(ts), F.Fns.funcs(fs), [Sc.Table.of(U32.from_nat(n))], [Sc.Mem.of(pages), It.Far()], It.Gls.globals(gs), [Sc.Elem.of(M.Upto(n, 0n))], It.Xps.exports(xs)),
           Made(It.Tys.types(ts), Vd.Wasm.valid.funcs(F.Fns.funcs(fs)), [Sc.Table.of(U32.from_nat(n))], [Sc.Mem.of(pages), It.Far()], Vd.Wasm.valid.globals(It.Gls.globals(gs)),

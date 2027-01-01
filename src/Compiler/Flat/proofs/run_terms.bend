@@ -45,7 +45,7 @@ def ref.sig(g: Nv.Sig, +sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>, -v: Bk.Term
   e: {Cd.Def.find(kd, k) == Some{Nv.Def.code.of(g, sg, k, v)} : Maybe<&2, Cd.Def>}) -> Ou.OutK(Nv.Ref.out(k, Some{g}), kd, Nil{}, None{}):
   match g:
     case Nv.Sig.fun{+n}:
-      +h = {Equal.cong(Maybe<&2, Cd.Def>, Bool, d => K.Sh.is_term(K.Sh.when(K.Def.is_fun(d))), Cd.Def.find(kd, k), Some{Nv.Def.code.of(Nv.Sig.fun{n}, sg, k, v)}, e) : K.True(K.Sh.is_term(K.Sh.when(K.Def.is_fun(Cd.Def.find(kd, k)))))}
+      +h = {Equal.cong(Maybe<&2, Cd.Def>, Bool, d => K.Sh.is_term(K.Sh.when(K.Def.is_fun(d))), Cd.Def.find(kd, k), Some{Nv.Def.code.of(g, sg, k, v)}, e) : K.True(K.Sh.is_term(K.Sh.when(K.Def.is_fun(Cd.Def.find(kd, k)))))}
       ({==}, (({==}, h), (({==}, h), {==})))
     case Nv.Sig.run{}:
       Ou.run.k(Nil{}, Cd.Code.jump{k}, kd, {==}, ({==}, {==}))
@@ -90,9 +90,9 @@ def let.dead(sf: List<&2, Bool>, +cf: Cd.Code, +sv: List<&2, Bool>, +rv: Cd.Code
   Ou.OutK(Nv.Let.dead(Nv.Mask.head(sf), sf, cf, sv, rv), kd, Nil{}, None{}):
   match sf:
     case Nil{}:
-      Ou.run.k(Nil{}, cf, kd, {==}, kf)
+      Ou.run.k(sf, cf, kd, {==}, kf)
     case Con{True{}, +m}:
-      let.wait(Bk.Quan.Q0{}, Con{True{}, m}, cf, sv, rv, kd, gf, gv, kf, kv)
+      let.wait(Bk.Quan.Q0{}, sf, cf, sv, rv, kd, gf, gv, kf, kv)
     case Con{False{}, Nil{}}:
       B.ff(Ou.OutK(Nv.Let.dead(False{}, [False{}], cf, sv, rv), kd, Nil{}, None{}), gf)
     case Con{False{}, Con{+b, +m}}:
@@ -107,11 +107,11 @@ def let.k(q: Bk.Quan, v: Nv.Out, f: Nv.Out, +kd: List<&2, Cd.Def>, hv: Ou.OutK(v
     case Bk.Quan.Q1{} Nv.Out{+sv, +cv, _, _, _} Nv.Out{+sf, +cf, _, _, _}:
       (gv, (kv, _)) = hv
       (gf, (kf, _)) = hf
-      let.wait(Bk.Quan.Q1{}, sf, cf, sv, cv, kd, gf, gv, kf, kv)
+      let.wait(q, sf, cf, sv, cv, kd, gf, gv, kf, kv)
     case Bk.Quan.Q2{} Nv.Out{+sv, +cv, _, _, _} Nv.Out{+sf, +cf, _, _, _}:
       (gv, (kv, _)) = hv
       (gf, (kf, _)) = hf
-      let.wait(Bk.Quan.Q2{}, sf, cf, sv, cv, kd, gf, gv, kf, kv)
+      let.wait(q, sf, cf, sv, cv, kd, gf, gv, kf, kv)
 
 def rwt.k(e: Nv.Out, f: Nv.Out, +kd: List<&2, Cd.Def>, he: Ou.OutK(e, kd, Nil{}, None{}), hf: Ou.OutK(f, kd, Nil{}, None{})) -> Ou.OutK(Nv.Rwt.out(e, f), kd, Nil{}, None{}):
   match e f:
@@ -256,10 +256,10 @@ def plain.ok(-t: Bk.Term, ps: List<&2, Nv.Pend>, h: Ou.Plain(ps)) -> PendOk(t, p
       h
     case Con{Nv.Pend.two{_}, _}:
       h
-    case Con{Nv.Pend.field{+u}, +rest}:
-      Empty.absurd(PendOk(t, Con{Nv.Pend.field{u}, rest}), h)
-    case Con{Nv.Pend.fields{+n, +u}, +rest}:
-      Empty.absurd(PendOk(t, Con{Nv.Pend.fields{n, u}, rest}), h)
+    case Con{Nv.Pend.field{_}, _}:
+      Empty.absurd(PendOk(t, ps), h)
+    case Con{Nv.Pend.fields{_, _}, _}:
+      Empty.absurd(PendOk(t, ps), h)
 
 # a term that takes no fields has none in front
 def plain.of(-t: Bk.Term, ps: List<&2, Nv.Pend>, e: {Nv.Mat.fields(t) == None{} : Maybe<&2, Nat>}, f: @-rest: List<&2, Nv.Pend> -> FieldOk(t, rest) -> Empty, h: PendOk(t, ps)) -> Ou.Plain(ps):
@@ -307,18 +307,18 @@ def less.of(m: Maybe<&2, Nat>) -> Maybe<&2, Nat>:
     case Some{n}:
       Some{Ps.Nat.less(n)}
     case None{}:
-      None{}
+      m
 
 def lam.fields(dead: Bool, m: Maybe<&2, Nat>, +n: Nat, e: {Nv.Mat.fields.lam(dead, m) == Some{1n+n} : Maybe<&2, Nat>}) -> K.P2(K.False(dead), {m == Some{n} : Maybe<&2, Nat>}):
   match dead m:
     case False{} Some{+j}:
       ({==}, Equal.cong(Maybe<&2, Nat>, Maybe<&2, Nat>, x => less.of(x), Some{1n+j}, Some{1n+n}, e))
     case False{} None{}:
-      B.none.some(Nat, K.P2(K.False(False{}), {None{} == Some{n} : Maybe<&2, Nat>}), 1n+n, e)
+      B.none.some(Nat, K.P2(K.False(dead), {m == Some{n} : Maybe<&2, Nat>}), 1n+n, e)
     case True{} Some{+j}:
-      B.none.some(Nat, K.P2(K.False(True{}), {Some{j} == Some{n} : Maybe<&2, Nat>}), 1n+n, e)
+      B.none.some(Nat, K.P2(K.False(dead), {m == Some{n} : Maybe<&2, Nat>}), 1n+n, e)
     case True{} None{}:
-      B.none.some(Nat, K.P2(K.False(True{}), {None{} == Some{n} : Maybe<&2, Nat>}), 1n+n, e)
+      B.none.some(Nat, K.P2(K.False(dead), {m == Some{n} : Maybe<&2, Nat>}), 1n+n, e)
 
 def lam.field(-q: Bk.Quan, -b: Bk.Term, -n: Nat, -t: Bool, -rest: List<&2, Nv.Pend>, h: K.P2(K.False(Cd.Quan.is_dead(q)), {Nv.Mat.fields(b) == Some{n} : Maybe<&2, Nat>}), pl: Ou.Plain(rest)) -> FieldOk(Bk.Term.Lam{q, b}, Con{Nv.Pend.fields{n, t}, rest}):
   (e, i) = h
@@ -329,41 +329,41 @@ def prj.fields(h: Bk.Term, +n: Nat, +t: Bool, +rest: List<&2, Nv.Pend>, e: {Nv.M
     case Bk.Term.Lam{+q, +b}:
       lam.field(q, b, n, t, rest, lam.fields(Cd.Quan.is_dead(q), Nv.Mat.fields(b), n, e), pl)
     case Bk.Term.Var{+i}:
-      B.none.some(Nat, FieldOk(Bk.Term.Var{i}, Con{Nv.Pend.fields{n, t}, rest}), 1n+n, e)
+      B.none.some(Nat, FieldOk(h, Con{Nv.Pend.fields{n, t}, rest}), 1n+n, e)
     case Bk.Term.Ref{+k}:
-      B.none.some(Nat, FieldOk(Bk.Term.Ref{k}, Con{Nv.Pend.fields{n, t}, rest}), 1n+n, e)
+      B.none.some(Nat, FieldOk(h, Con{Nv.Pend.fields{n, t}, rest}), 1n+n, e)
     case Bk.Term.Ann{+x, +T}:
-      B.none.some(Nat, FieldOk(Bk.Term.Ann{x, T}, Con{Nv.Pend.fields{n, t}, rest}), 1n+n, e)
+      B.none.some(Nat, FieldOk(h, Con{Nv.Pend.fields{n, t}, rest}), 1n+n, e)
     case Bk.Term.Let{+q, +v, +f}:
-      B.none.some(Nat, FieldOk(Bk.Term.Let{q, v, f}, Con{Nv.Pend.fields{n, t}, rest}), 1n+n, e)
+      B.none.some(Nat, FieldOk(h, Con{Nv.Pend.fields{n, t}, rest}), 1n+n, e)
     case Bk.Term.Typ{+q}:
-      B.none.some(Nat, FieldOk(Bk.Term.Typ{q}, Con{Nv.Pend.fields{n, t}, rest}), 1n+n, e)
+      B.none.some(Nat, FieldOk(h, Con{Nv.Pend.fields{n, t}, rest}), 1n+n, e)
     case Bk.Term.Min{+a, +b}:
-      B.none.some(Nat, FieldOk(Bk.Term.Min{a, b}, Con{Nv.Pend.fields{n, t}, rest}), 1n+n, e)
+      B.none.some(Nat, FieldOk(h, Con{Nv.Pend.fields{n, t}, rest}), 1n+n, e)
     case Bk.Term.All{+q, +A, +B}:
-      B.none.some(Nat, FieldOk(Bk.Term.All{q, A, B}, Con{Nv.Pend.fields{n, t}, rest}), 1n+n, e)
+      B.none.some(Nat, FieldOk(h, Con{Nv.Pend.fields{n, t}, rest}), 1n+n, e)
     case Bk.Term.App{+q, +f, +x}:
-      B.none.some(Nat, FieldOk(Bk.Term.App{q, f, x}, Con{Nv.Pend.fields{n, t}, rest}), 1n+n, e)
+      B.none.some(Nat, FieldOk(h, Con{Nv.Pend.fields{n, t}, rest}), 1n+n, e)
     case Bk.Term.Sig{+q, +A, +B}:
-      B.none.some(Nat, FieldOk(Bk.Term.Sig{q, A, B}, Con{Nv.Pend.fields{n, t}, rest}), 1n+n, e)
+      B.none.some(Nat, FieldOk(h, Con{Nv.Pend.fields{n, t}, rest}), 1n+n, e)
     case Bk.Term.Tup{+q, +a, +b}:
-      B.none.some(Nat, FieldOk(Bk.Term.Tup{q, a, b}, Con{Nv.Pend.fields{n, t}, rest}), 1n+n, e)
+      B.none.some(Nat, FieldOk(h, Con{Nv.Pend.fields{n, t}, rest}), 1n+n, e)
     case Bk.Term.Prj{+j}:
-      B.none.some(Nat, FieldOk(Bk.Term.Prj{j}, Con{Nv.Pend.fields{n, t}, rest}), 1n+n, e)
+      B.none.some(Nat, FieldOk(h, Con{Nv.Pend.fields{n, t}, rest}), 1n+n, e)
     case Bk.Term.Enu{+ks}:
-      B.none.some(Nat, FieldOk(Bk.Term.Enu{ks}, Con{Nv.Pend.fields{n, t}, rest}), 1n+n, e)
+      B.none.some(Nat, FieldOk(h, Con{Nv.Pend.fields{n, t}, rest}), 1n+n, e)
     case Bk.Term.Lab{+k}:
-      B.none.some(Nat, FieldOk(Bk.Term.Lab{k}, Con{Nv.Pend.fields{n, t}, rest}), 1n+n, e)
+      B.none.some(Nat, FieldOk(h, Con{Nv.Pend.fields{n, t}, rest}), 1n+n, e)
     case Bk.Term.Mat{+k, +j, +m}:
-      B.none.some(Nat, FieldOk(Bk.Term.Mat{k, j, m}, Con{Nv.Pend.fields{n, t}, rest}), 1n+n, e)
+      B.none.some(Nat, FieldOk(h, Con{Nv.Pend.fields{n, t}, rest}), 1n+n, e)
     case Bk.Term.Efq{}:
-      B.none.some(Nat, FieldOk(Bk.Term.Efq{}, Con{Nv.Pend.fields{n, t}, rest}), 1n+n, e)
+      B.none.some(Nat, FieldOk(h, Con{Nv.Pend.fields{n, t}, rest}), 1n+n, e)
     case Bk.Term.Eql{+a, +b, +T}:
-      B.none.some(Nat, FieldOk(Bk.Term.Eql{a, b, T}, Con{Nv.Pend.fields{n, t}, rest}), 1n+n, e)
+      B.none.some(Nat, FieldOk(h, Con{Nv.Pend.fields{n, t}, rest}), 1n+n, e)
     case Bk.Term.Rfl{}:
-      B.none.some(Nat, FieldOk(Bk.Term.Rfl{}, Con{Nv.Pend.fields{n, t}, rest}), 1n+n, e)
+      B.none.some(Nat, FieldOk(h, Con{Nv.Pend.fields{n, t}, rest}), 1n+n, e)
     case Bk.Term.Rwt{+j, +P, +f}:
-      B.none.some(Nat, FieldOk(Bk.Term.Rwt{j, P, f}, Con{Nv.Pend.fields{n, t}, rest}), 1n+n, e)
+      B.none.some(Nat, FieldOk(h, Con{Nv.Pend.fields{n, t}, rest}), 1n+n, e)
 
 def prj.ok(ps: List<&2, Nv.Pend>, +h: Bk.Term, w: PendOk(Bk.Term.Prj{h}, ps)) -> PendOk(h, Nv.Prj.rest(Nv.Pend.some(ps))):
   match ps:

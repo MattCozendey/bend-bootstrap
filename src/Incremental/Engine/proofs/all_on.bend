@@ -23,7 +23,7 @@ def On(+o: Lk.Linked, +rt: Ob.Obj, +es: Edits(), +deep: Nat) -> Lk.Linked:
 
 def runtime(o: Lk.Linked, +rt: Ob.Obj, +es: Edits(), +deep: Nat) -> {Lk.Linked.runtime(On(o, rt, es, deep)) == rt : Ob.Obj}:
   match o:
-    case Lk.Linked{rt1, ms, ls, n, t}:
+    case Lk.Linked{_, _, _, _, _}:
       {==}
 
 def labels(o: Lk.Linked, +rt: Ob.Obj, +es: Edits(), +deep: Nat) -> {Lk.Linked.labels(On(o, rt, es, deep)) == Lk.Labels.less(Lk.Obj.labels(Lk.Linked.runtime(o)), Lk.Labels.more(Lk.Obj.labels(rt), Lk.Edits.labels(es, Lk.Linked.labels(o)))) : Lk.Labels}:
@@ -33,7 +33,7 @@ def labels(o: Lk.Linked, +rt: Ob.Obj, +es: Edits(), +deep: Nat) -> {Lk.Linked.la
 
 def count(o: Lk.Linked, +rt: Ob.Obj, +es: Edits(), +deep: Nat) -> {Lk.Linked.count(On(o, rt, es, deep)) == Lk.Edits.count(es, Lk.Linked.count(o)) : Nat}:
   match o:
-    case Lk.Linked{rt1, ms, ls, n, t}:
+    case Lk.Linked{_, _, _, _, _}:
       {==}
 
 # the program l is one step from nothing, with edits that make the homes g

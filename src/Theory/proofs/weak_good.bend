@@ -29,7 +29,7 @@ def Name() -> Data:
 
 def def_in(+ds: W.Defs(), +ks: W.Names(), -d0: Bk.Def, +T: Bk.Term, +v: Bk.Term, +k: Name(), +o: Bool, p: Th.Def.Typed<D.Defs.keep(ds, ks), Bk.Def{k, T, v, o}>) -> {Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)) == True{} : Bool}:
   match p:
-    case Th.Def.Typed{+k2, +T2, +v2, +o2, pT, pv, ec, ed}:
+    case Th.Def.Typed{+k2, +T2, +v2, +o2, pT, pv, _, ed}:
       %Equal.sym(Bk.Def, Bk.Def{k, T, v, o}, Bk.Def{k2, T2, v2, o2}, ed) : {Wk.Def.In(_, ks) == True{} : Bool}
       K.and.i(Sl.Term.within(T2, ks), Sl.Term.within(v2, ks), Wn.names(ds, ks, Nil{}, T2, Th.Term.T1(), pT), Wn.names(ds, ks, Nil{}, v2, T2, pv))
 
@@ -49,7 +49,7 @@ def closed_if(b: Bool, +ds: W.Defs(), +ks: W.Names(), e: {Sl.Defs.within(D.Defs.
     case True{}:
       Closed{e, g}
     case False{}:
-      K.ft(Closed<ds, ks>, Equal.trans(Bool, True{}, Sl.Defs.within(D.Defs.keep(ds, ks), ks), False{}, Equal.sym(Bool, Sl.Defs.within(D.Defs.keep(ds, ks), ks), True{}, good_in(ds, ks, 0n, D.Defs.keep(ds, ks), g)), e))
+      K.ft(Closed<ds, ks>, Equal.trans(Bool, True{}, Sl.Defs.within(D.Defs.keep(ds, ks), ks), b, Equal.sym(Bool, Sl.Defs.within(D.Defs.keep(ds, ks), ks), True{}, good_in(ds, ks, 0n, D.Defs.keep(ds, ks), g)), e))
 
 def closed(+ds: W.Defs(), +ks: W.Names(), g: D.Defs.Good(D.Defs.keep(ds, ks), 0n, D.Defs.keep(ds, ks))) -> Closed<ds, ks>:
   closed_if(Sl.Defs.within(D.Defs.keep(ds, ks), ks), ds, ks, {==}, g)
@@ -161,7 +161,7 @@ def has_in_if(b: Bool, -more: W.Names(), +js: W.Names(), +j: Name(), +k: Name(),
   go: {Th.Names.has(more, k) == True{} : Bool} -> {Th.Names.has(js, k) == True{} : Bool}) -> {Th.Names.has(js, k) == True{} : Bool}:
   match b:
     case True{}:
-      %Nr.name.eq(j, k, eb) : {Th.Names.has(js, _) == True{} : Bool}
+      %Nr.name.eq(j, k, eb) : {Th.Names.has(js, _) == b : Bool}
       hj
     case False{}:
       go(e)
@@ -177,8 +177,8 @@ def keep_if(b: Bool, +n: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +r: W.Defs(
   -> {D.Defs.keep(D.Defs.keep.if(Th.Names.has(js, n), Bk.Def{n, T, v, o}, D.Defs.keep(r, js)), ks) == D.Defs.keep.if(b, Bk.Def{n, T, v, o}, D.Defs.keep(r, ks)) : W.Defs()}:
   match b:
     case True{}:
-      %Equal.sym(Bool, Th.Names.has(js, n), True{}, has_in(ks, js, n, h, eb)) : {D.Defs.keep(D.Defs.keep.if(_, Bk.Def{n, T, v, o}, D.Defs.keep(r, js)), ks) == Con{Bk.Def{n, T, v, o}, D.Defs.keep(r, ks)} : W.Defs()}
-      %Equal.sym(Bool, Th.Names.has(ks, n), True{}, eb) : {D.Defs.keep.if(_, Bk.Def{n, T, v, o}, D.Defs.keep(D.Defs.keep(r, js), ks)) == Con{Bk.Def{n, T, v, o}, D.Defs.keep(r, ks)} : W.Defs()}
+      %Equal.sym(Bool, Th.Names.has(js, n), b, has_in(ks, js, n, h, eb)) : {D.Defs.keep(D.Defs.keep.if(_, Bk.Def{n, T, v, o}, D.Defs.keep(r, js)), ks) == Con{Bk.Def{n, T, v, o}, D.Defs.keep(r, ks)} : W.Defs()}
+      %Equal.sym(Bool, Th.Names.has(ks, n), b, eb) : {D.Defs.keep.if(_, Bk.Def{n, T, v, o}, D.Defs.keep(D.Defs.keep(r, js), ks)) == Con{Bk.Def{n, T, v, o}, D.Defs.keep(r, ks)} : W.Defs()}
       %e : {Con{Bk.Def{n, T, v, o}, D.Defs.keep(D.Defs.keep(r, js), ks)} == Con{Bk.Def{n, T, v, o}, _} : W.Defs()}
       {==}
     case False{}:

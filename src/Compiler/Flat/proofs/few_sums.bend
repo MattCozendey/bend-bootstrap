@@ -79,9 +79,9 @@ def size.least(t: Bk.Term) -> {Nat.is_le(3n, Size(t)) == True{} : Bool}:
 def Mat.names(k: N.Key(), r: N.Keys()) -> N.Keys():
   match k:
     case Nil{}:
-      Con{Nil{}, r}
-    case Con{b, rest}:
-      Con{Con{b, rest}, Con{Nt.Name.bool(True{}), Con{Nt.Name.bool(False{}), Con{Sl.Name.leaf(), Con{Sl.Name.node(), r}}}}}
+      Con{k, r}
+    case Con{_, _}:
+      Con{k, Con{Nt.Name.bool(True{}), Con{Nt.Name.bool(False{}), Con{Sl.Name.leaf(), Con{Sl.Name.node(), r}}}}}
 
 # those of the parts of t that run
 def Term.names(t: Bk.Term, r: N.Keys()) -> N.Keys():
@@ -225,7 +225,7 @@ def mat.room(k: N.Key(), +r: N.Keys(), +a: Nat, +b: Nat, +s: Nat, h: {Nat.is_le(
     case Nil{}:
       +l = Len(r)
       L.le([l, a, b, s], [L.F{L.P{L.C{6n}, L.P{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{0n}, L.V{0n}}}}, L.P{L.P{L.V{1n}, L.V{2n}}, L.V{3n}}}], L.P{L.C{3n}, L.P{L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.C{1n}, L.V{0n}}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.C{1n}, L.V{0n}}}}}, L.P{L.P{L.C{6n}, L.P{L.C{3n}, L.P{L.V{1n}, L.V{2n}}}}, L.V{3n}}, (h, {==}))
-    case Con{+c, +rest}:
+    case Con{_, +rest}:
       +l = Len(r)
       +w = Nat.add(List.length(&2, Word(8n), rest), Nat.mul(71n, 1n+List.length(&2, Word(8n), rest)))
       L.le([l, a, b, s, w], [L.F{L.P{L.C{6n}, L.P{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{0n}, L.V{0n}}}}, L.P{L.P{L.V{1n}, L.V{2n}}, L.V{3n}}}, L.F{L.C{8n}, L.V{4n}}], L.P{L.C{3n}, L.P{L.P{L.P{L.C{5n}, L.V{0n}}, L.P{L.C{5n}, L.V{0n}}}, L.P{L.P{L.C{5n}, L.V{0n}}, L.P{L.C{5n}, L.V{0n}}}}}, L.P{L.P{L.C{6n}, L.P{L.P{L.C{4n}, L.V{4n}}, L.P{L.V{1n}, L.V{2n}}}}, L.V{3n}}, (h, (name.least(List.length(&2, Word(8n), rest)), {==})))
@@ -234,17 +234,17 @@ def mat.room(k: N.Key(), +r: N.Keys(), +a: Nat, +b: Nat, +s: Nat, h: {Nat.is_le(
 def room(t: Bk.Term, +r: N.Keys()) -> Room(t, r):
   match t:
     case Bk.Term.Var{+i}:
-      room.one(Size(Bk.Term.Var{i}), Four(Len(r)), size.least(Bk.Term.Var{i}))
+      room.one(Size(t), Four(Len(r)), size.least(t))
     case Bk.Term.Ref{+k}:
-      room.one(Size(Bk.Term.Ref{k}), Four(Len(r)), size.least(Bk.Term.Ref{k}))
+      room.one(Size(t), Four(Len(r)), size.least(t))
     case Bk.Term.Efq{}:
-      room.one(Size(Bk.Term.Efq{}), Four(Len(r)), size.least(Bk.Term.Efq{}))
+      room.one(Size(t), Four(Len(r)), size.least(t))
     case Bk.Term.Rfl{}:
-      room.one(Size(Bk.Term.Rfl{}), Four(Len(r)), size.least(Bk.Term.Rfl{}))
+      room.one(Size(t), Four(Len(r)), size.least(t))
     case Bk.Term.Typ{+q}:
-      room.one(Size(Bk.Term.Typ{q}), Four(Len(r)), size.least(Bk.Term.Typ{q}))
+      room.one(Size(t), Four(Len(r)), size.least(t))
     case Bk.Term.Enu{+ks}:
-      room.one(Size(Bk.Term.Enu{ks}), Four(Len(r)), size.least(Bk.Term.Enu{ks}))
+      room.one(Size(t), Four(Len(r)), size.least(t))
     case Bk.Term.All{+a, +b, +c}:
       room.one(Size(Bk.Term.All{a, b, c}), Four(Len(r)), size.least(Bk.Term.All{a, b, c}))
     case Bk.Term.Sig{+a, +b, +c}:
@@ -424,7 +424,7 @@ def lam.len(d: Bool, r: Maybe<&2, List<&2, Bool>>, +n: Nat, h: {Nat.is_le(Some.l
   match r:
     case None{}:
       {==}
-    case Some{value}:
+    case Some{_}:
       h
 
 def prj.len(r: Maybe<&2, List<&2, Bool>>, +n: Nat, h: {Nat.is_le(Some.len(r), 1n+n) == True{} : Bool}) -> {Nat.is_le(Some.len(Fc.Flags.prj(r)), 1n+n) == True{} : Bool}:

@@ -53,7 +53,7 @@ def head(ds: List<&2, Bool>, d: Bool) -> Bool:
 def rest(ds: List<&2, Bool>) -> List<&2, Bool>:
   match ds:
     case Nil{}:
-      Nil{}
+      ds
     case Con{_, r}:
       r
 
@@ -61,17 +61,17 @@ def drop.none(ds: List<&2, Bool>) -> {List.drop(&2, Bool, ds, 0n) == ds : List<&
   match ds:
     case Nil{}:
       {==}
-    case Con{head1, tail}:
+    case Con{_, _}:
       {==}
 
 # d is the argument i of all, and q those after it
 def drop.at(all: List<&2, Bool>, i: Nat, +d: Bool, +q: List<&2, Bool>, +h: {List.drop(&2, Bool, all, i) == Con{d, q} : List<&2, Bool>}) -> R.P2({List.get(&2, Bool, all, i) == Some{d} : Maybe<&2, Bool>}, {List.drop(&2, Bool, all, 1n+i) == q : List<&2, Bool>}):
   match all i:
     case Nil{} +j:
-      K.ff(R.P2({List.get(&2, Bool, Nil{}, j) == Some{d} : Maybe<&2, Bool>}, {List.drop(&2, Bool, Nil{}, 1n+j) == q : List<&2, Bool>}), Equal.cong(List<&2, Bool>, Bool, z => is_con(z), Nil{}, Con{d, q}, h))
+      K.ff(R.P2({List.get(&2, Bool, all, j) == Some{d} : Maybe<&2, Bool>}, {List.drop(&2, Bool, all, 1n+j) == q : List<&2, Bool>}), Equal.cong(List<&2, Bool>, Bool, z => is_con(z), all, Con{d, q}, h))
     case Con{+a, +r} 0n:
-      (Equal.cong(Bool, Maybe<&2, Bool>, z => Some{z}, a, d, Equal.cong(List<&2, Bool>, Bool, z => head(z, d), Con{a, r}, Con{d, q}, h)),
-        Equal.trans(List<&2, Bool>, List.drop(&2, Bool, r, 0n), r, q, drop.none(r), Equal.cong(List<&2, Bool>, List<&2, Bool>, z => rest(z), Con{a, r}, Con{d, q}, h)))
+      (Equal.cong(Bool, Maybe<&2, Bool>, z => Some{z}, a, d, Equal.cong(List<&2, Bool>, Bool, z => head(z, d), all, Con{d, q}, h)),
+        Equal.trans(List<&2, Bool>, List.drop(&2, Bool, r, 0n), r, q, drop.none(r), Equal.cong(List<&2, Bool>, List<&2, Bool>, z => rest(z), all, Con{d, q}, h)))
     case Con{_, +r} 1n+(+j):
       drop.at(r, j, d, q, h)
 
@@ -110,12 +110,12 @@ def parts.length(bs: List<&2, Fl.Block>, i: Nat, -k: List<&2, Word(8n)>, -all: L
   match bs i:
     case Nil{} 0n:
       {==}
-    case Con{+b, +bs2} 1n+(+j):
+    case Con{_, +bs2} 1n+(+j):
       (_, q) = h
       Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, Fl.Block, bs2), j, parts.length(bs2, j, k, all, cx, lo, w, q))
     case Nil{} 1n+(+j):
       Empty.absurd({0n == 1n+j : Nat}, h)
-    case Con{+b, +bs2} 0n:
+    case Con{_, +bs2} 0n:
       Empty.absurd({1n+List.length(&2, Fl.Block, bs2) == 0n : Nat}, h)
 
 def part.more(-b: Fl.Block, -j: Nat, -k: List<&2, Word(8n)>, -all: List<&2, Bool>, -cx: Dr.Ctx, -lo: Nat, -w: Dr.World, -w2: Dr.World, g: W.World.grows(w, w2), h: Part(b, j, k, all, cx, lo, w)) -> Part(b, j, k, all, cx, lo, w2):
@@ -166,7 +166,7 @@ def vals.step(r: Dr.Driven, +q: List<&2, Bool>, +i: Nat, +k: List<&2, Word(8n)>,
 def vals.run(ds: List<&2, Bool>, +i: Nat, +k: List<&2, Word(8n)>, +all: List<&2, Bool>, +cx: Dr.Ctx, +bs: List<&2, Fl.Block>, +w: Dr.World, +h: Dr.Chooser, +lo: Nat, +t0: Dr.Tpl, +s: {List.drop(&2, Bool, all, i) == ds : List<&2, Bool>}, +f: Wr.Good(w, t0, lo), p: Parts(bs, i, k, all, cx, lo, w)) -> Start(Dr.Vals.run(ds, i, k, all, cx, bs, w, h), k, all, cx, lo, t0):
   match ds:
     case Con{+d, Con{+e, +r}}:
-      Ki.p2.use({List.get(&2, Bool, all, i) == Some{d} : Maybe<&2, Bool>}, {List.drop(&2, Bool, all, 1n+i) == Con{e, r} : List<&2, Bool>}, Start(Dr.Vals.run(Con{d, Con{e, r}}, i, k, all, cx, bs, w, h), k, all, cx, lo, t0), drop.at(all, i, d, Con{e, r}, s),
+      Ki.p2.use({List.get(&2, Bool, all, i) == Some{d} : Maybe<&2, Bool>}, {List.drop(&2, Bool, all, 1n+i) == Con{e, r} : List<&2, Bool>}, Start(Dr.Vals.run(ds, i, k, all, cx, bs, w, h), k, all, cx, lo, t0), drop.at(all, i, d, Con{e, r}, s),
         g => s2 => vals.step(Dr.Tpl.drive(Dr.Def.part(k, d, i, all), cx, w, h), Con{e, r}, i, k, all, cx, bs, w, h, lo, t0, d, g, {==}, f, p, Wr.drive.fits(Dr.Def.part(k, d, i, all), cx, w, h, lo, Wr.good.any(w, t0, Dr.Def.part(k, d, i, all), lo, f)),
           bs2 => w2 => h2 => f2 => p2 => vals.run(Con{e, r}, 1n+i, k, all, cx, bs2, w2, h2, lo, t0, s2, f2, p2)))
     case Con{+d, Nil{}}:

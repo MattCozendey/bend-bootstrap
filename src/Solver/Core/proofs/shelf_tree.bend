@@ -55,8 +55,8 @@ def marks_put(b: Bool, +j: Name(), +k: Name(), +s: Nm.Trie<Bool>, -r: Bool, ih: 
   {Y.Marks.has(k, Nm.Trie.set(Bool, j, Some{True{}}, s)) == Bool.or(b, r) : Bool}:
   match b:
     case True{}:
-      %Np.name.eq(j, k, e) : {Y.Marks.has(_, Nm.Trie.set(Bool, j, Some{True{}}, s)) == True{} : Bool}
-      Equal.cong(Maybe<&2, Bool>, Bool, m => is_marked(m), Nm.Trie.get(Bool, j, Nm.Trie.set(Bool, j, Some{True{}}, s)), Some{True{}}, Np.get.same(Bool, j, Some{True{}}, s))
+      %Np.name.eq(j, k, e) : {Y.Marks.has(_, Nm.Trie.set(Bool, j, Some{b}, s)) == b : Bool}
+      Equal.cong(Maybe<&2, Bool>, Bool, m => is_marked(m), Nm.Trie.get(Bool, j, Nm.Trie.set(Bool, j, Some{b}, s)), Some{b}, Np.get.same(Bool, j, Some{b}, s))
     case False{}:
       Equal.trans(Bool, Y.Marks.has(k, Nm.Trie.set(Bool, j, Some{True{}}, s)), Y.Marks.has(k, s), r,
         Equal.cong(Maybe<&2, Bool>, Bool, m => is_marked(m), Nm.Trie.get(Bool, k, Nm.Trie.set(Bool, j, Some{True{}}, s)), Nm.Trie.get(Bool, k, s),
@@ -95,9 +95,9 @@ def in_app_l(-a: List<&2, Way()>, +b: List<&2, Way()>, -p: Way(), i: In<a, p>) -
 def Kid(b: Bool, w: Sh.Ways) -> Sh.Ways:
   match b w:
     case _ Sh.Ways.none{}:
-      Sh.Ways.none{}
+      w
     case _ Sh.Ways.here{}:
-      Sh.Ways.here{}
+      w
     case False{} Sh.Ways.node{l, _}:
       l
     case True{} Sh.Ways.node{_, r}:
@@ -146,7 +146,7 @@ def put_keeps(q: Way(), w: Sh.Ways, p: Way(), h: IsOn(w, p)) -> IsOn(Sh.Ways.put
     case Con{_, _} Sh.Ways.here{} p:
       here_on(p)
     case Con{+b, +rest} Sh.Ways.none{} +p:
-      none_on(IsOn(Sh.Ways.put(Con{b, rest}, Sh.Ways.none{}), p), p, h)
+      none_on(IsOn(Sh.Ways.put(q, w), p), p, h)
     case Con{False{}, _} Sh.Ways.node{_, _} Nil{}:
       {==}
     case Con{True{}, _} Sh.Ways.node{_, _} Nil{}:
@@ -164,12 +164,12 @@ def put_self(p: Way(), w: Sh.Ways) -> IsOn(Sh.Ways.put(p, w), p):
   match p w:
     case Nil{} _:
       {==}
-    case Con{b, rest} Sh.Ways.here{}:
-      here_on(Con{b, rest})
+    case Con{_, _} Sh.Ways.here{}:
+      here_on(p)
     case Con{False{}, rest} Sh.Ways.none{}:
-      put_self(rest, Sh.Ways.none{})
+      put_self(rest, w)
     case Con{True{}, rest} Sh.Ways.none{}:
-      put_self(rest, Sh.Ways.none{})
+      put_self(rest, w)
     case Con{False{}, rest} Sh.Ways.node{l, _}:
       put_self(rest, l)
     case Con{True{}, rest} Sh.Ways.node{_, r}:
@@ -387,8 +387,8 @@ def none_if(b: Bool, +d: Bk.Def, +rest: Defs(), +ks: Names(), +m: Defs(), +e: {T
   match b d:
     case True{} d:
       K.ff({D.Defs.keep(m, ks) == D.Defs.keep(Con{d, List.append(&2, Bk.Def, rest, m)}, ks) : Defs()}, h)
-    case False{} Bk.Def{+k, +T, +v, +o}:
-      %Equal.sym(Bool, Th.Names.has(ks, k), False{}, e) : {D.Defs.keep(m, ks) == D.Defs.keep.if(_, Bk.Def{k, T, v, o}, D.Defs.keep(List.append(&2, Bk.Def, rest, m), ks)) : Defs()}
+    case False{} Bk.Def{+k, +T, _, _}:
+      %Equal.sym(Bool, Th.Names.has(ks, k), b, e) : {D.Defs.keep(m, ks) == D.Defs.keep.if(_, d, D.Defs.keep(List.append(&2, Bk.Def, rest, m), ks)) : Defs()}
       go(h)
 
 def none_keep(ds: Defs(), +ks: Names(), +m: Defs(), +h: {NoneIn(ds, ks) == True{} : Bool}) -> {D.Defs.keep(m, ks) == D.Defs.keep(List.append(&2, Bk.Def, ds, m), ks) : Defs()}:
@@ -434,8 +434,8 @@ def tree_take(t: Sh.Tree, w: Sh.Ways, +ks: Names(), +m: Defs(), h: Fit(t, w, ks)
       part_keep(ds, ks, m)
     case Sh.Tree.node{+l, +r} Sh.Ways.here{} Tuple{a, b}:
       +s = Marks(ks)
-      take_two(Sh.Tree.take(r, Sh.Ways.here{}, s, D.Defs.keep(m, ks)), D.Defs.keep(Sh.Tree.defs(r, m), ks), D.Defs.keep(Sh.Tree.defs(l, Sh.Tree.defs(r, m)), ks), x => Sh.Tree.take(l, Sh.Ways.here{}, s, x),
-        tree_take(r, Sh.Ways.here{}, ks, m, b), tree_take(l, Sh.Ways.here{}, ks, Sh.Tree.defs(r, m), a))
+      take_two(Sh.Tree.take(r, w, s, D.Defs.keep(m, ks)), D.Defs.keep(Sh.Tree.defs(r, m), ks), D.Defs.keep(Sh.Tree.defs(l, Sh.Tree.defs(r, m)), ks), x => Sh.Tree.take(l, w, s, x),
+        tree_take(r, w, ks, m, b), tree_take(l, w, ks, Sh.Tree.defs(r, m), a))
     case Sh.Tree.node{+l, +r} Sh.Ways.node{+u, +v} Tuple{a, b}:
       +s = Marks(ks)
       take_two(Sh.Tree.take(r, v, s, D.Defs.keep(m, ks)), D.Defs.keep(Sh.Tree.defs(r, m), ks), D.Defs.keep(Sh.Tree.defs(l, Sh.Tree.defs(r, m)), ks), x => Sh.Tree.take(l, u, s, x),
@@ -476,7 +476,7 @@ def split_is(n: Nat, ds: Defs()) -> {Split.defs(Sh.Defs.split(n, ds)) == ds : De
     case 1n+_ Nil{}:
       {==}
     case 1n++m Con{+d, +rest}:
-      Equal.trans(Defs(), Split.defs(Sh.Split.put(d, Sh.Defs.split(m, rest))), Con{d, Split.defs(Sh.Defs.split(m, rest))}, Con{d, rest}, split_put(d, Sh.Defs.split(m, rest)),
+      Equal.trans(Defs(), Split.defs(Sh.Split.put(d, Sh.Defs.split(m, rest))), Con{d, Split.defs(Sh.Defs.split(m, rest))}, ds, split_put(d, Sh.Defs.split(m, rest)),
         Equal.cong(Defs(), Defs(), x => Con{d, x}, Split.defs(Sh.Defs.split(m, rest)), rest, split_is(m, rest)))
 
 def split_leaf(x: Sh.Split) -> {Built.defs(Sh.Split.leaf(x)) == Split.defs(x) : Defs()}:
@@ -577,7 +577,7 @@ def Leads(x: Sh.Ended, +d: Bk.Def, +back: Way(), +at: Ats()) -> Data:
 
 def right_inv(x: Sh.Ended, +l: Sh.Tree, +d: Bk.Def, +back: Way(), +at: Ats(), hl: Inv(l, Con{False{}, back}, at), i: Leads(Sh.Ended.right(l, x), d, back, at), go: Leads(x, d, Con{True{}, back}, at) -> Inv(Et(x), Con{True{}, back}, at)) -> Inv(Et(Sh.Ended.right(l, x)), back, at):
   match x:
-    case Sh.Ended{r, way}:
+    case Sh.Ended{_, _}:
       (hl, go(i))
 
 def last_inv(b: Bool, +ds: Defs(), +d: Bk.Def, +back: Way(), +at: Ats(), h: AllIn(ds, at, Sh.Way.back(back, [False{}])), i: Leads(Sh.Ended.last(b, ds, d), d, back, at)) -> Inv(Et(Sh.Ended.last(b, ds, d)), back, at):
@@ -596,7 +596,7 @@ def end_inv(t: Sh.Tree, +d: Bk.Def, +back: Way(), +at: Ats(), h: Inv(t, back, at
       all_end(Con{e, rest}, d, at, Sh.Way.back(back, Nil{}), h, i)
     case Sh.Tree.node{Sh.Tree.leaf{+ds}, Sh.Tree.leaf{Nil{}}} Tuple{a, _}:
       last_inv(Sh.Defs.are_less(64n, ds), ds, d, back, at, a, i)
-    case Sh.Tree.node{Sh.Tree.leaf{+ds}, Sh.Tree.leaf{Con{+e, +rest}}} Tuple{a, h}:
+    case Sh.Tree.node{Sh.Tree.leaf{_}, Sh.Tree.leaf{Con{+e, +rest}}} Tuple{a, h}:
       (a, all_end(Con{e, rest}, d, at, Sh.Way.back(back, [True{}]), h, i))
     case Sh.Tree.node{Sh.Tree.leaf{+ds}, Sh.Tree.node{+a, +b}} Tuple{f, +g}:
       right_inv(Sh.Tree.end(Sh.Tree.node{a, b}, d), Sh.Tree.leaf{ds}, d, back, at, f, i, y => end_inv(Sh.Tree.node{a, b}, d, Con{True{}, back}, at, g, y))

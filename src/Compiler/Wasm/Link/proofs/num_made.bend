@@ -17,16 +17,16 @@ def Same(a: Lk.Linked, b: Lk.Linked) -> Data:
 
 def eq(a: Lk.Linked, b: Lk.Linked, h: Same(a, b)) -> {a == b : Lk.Linked}:
   match a b:
-    case Lk.Linked{+r1, +m1, +l1, +n1, +t1} Lk.Linked{+r2, +m2, +l2, +n2, +t2}:
+    case Lk.Linked{+r1, +m1, +l1, +n1, _} Lk.Linked{_, +m2, +l2, +n2, +t2}:
       (e1, h1) = h
       (e2, h2) = h1
       (e3, h3) = h2
       (e4, e5) = h3
-      %e1 : {Lk.Linked{r1, m1, l1, n1, t1} == Lk.Linked{_, m2, l2, n2, t2} : Lk.Linked}
-      %e2 : {Lk.Linked{r1, m1, l1, n1, t1} == Lk.Linked{r1, _, l2, n2, t2} : Lk.Linked}
-      %e3 : {Lk.Linked{r1, m1, l1, n1, t1} == Lk.Linked{r1, m1, _, n2, t2} : Lk.Linked}
-      %e4 : {Lk.Linked{r1, m1, l1, n1, t1} == Lk.Linked{r1, m1, l1, _, t2} : Lk.Linked}
-      %e5 : {Lk.Linked{r1, m1, l1, n1, t1} == Lk.Linked{r1, m1, l1, n1, _} : Lk.Linked}
+      %e1 : {a == Lk.Linked{_, m2, l2, n2, t2} : Lk.Linked}
+      %e2 : {a == Lk.Linked{r1, _, l2, n2, t2} : Lk.Linked}
+      %e3 : {a == Lk.Linked{r1, m1, _, n2, t2} : Lk.Linked}
+      %e4 : {a == Lk.Linked{r1, m1, l1, _, t2} : Lk.Linked}
+      %e5 : {a == Lk.Linked{r1, m1, l1, n1, _} : Lk.Linked}
       {==}
 
 # Steps

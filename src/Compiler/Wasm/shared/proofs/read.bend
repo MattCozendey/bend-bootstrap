@@ -158,22 +158,22 @@ def op.un(o: Sx.Wasm.Unop, -m: List<&2, Word(8n)>, -ys: List<&2, Sx.Wasm.Instr>,
       (f, {==})
     case Sx.Wasm.Unop.popcnt{}:
       (f, {==})
-    case Sx.Wasm.Unop.extend{bits}:
-      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.un{Sx.Wasm.Unop.extend{bits}}), ys}, st, h)
+    case Sx.Wasm.Unop.extend{_}:
+      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.un{o}), ys}, st, h)
     case Sx.Wasm.Unop.abs{}:
-      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.un{Sx.Wasm.Unop.abs{}}), ys}, st, h)
+      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.un{o}), ys}, st, h)
     case Sx.Wasm.Unop.neg{}:
-      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.un{Sx.Wasm.Unop.neg{}}), ys}, st, h)
+      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.un{o}), ys}, st, h)
     case Sx.Wasm.Unop.sqrt{}:
-      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.un{Sx.Wasm.Unop.sqrt{}}), ys}, st, h)
+      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.un{o}), ys}, st, h)
     case Sx.Wasm.Unop.ceil{}:
-      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.un{Sx.Wasm.Unop.ceil{}}), ys}, st, h)
+      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.un{o}), ys}, st, h)
     case Sx.Wasm.Unop.floor{}:
-      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.un{Sx.Wasm.Unop.floor{}}), ys}, st, h)
+      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.un{o}), ys}, st, h)
     case Sx.Wasm.Unop.trunc{}:
-      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.un{Sx.Wasm.Unop.trunc{}}), ys}, st, h)
+      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.un{o}), ys}, st, h)
     case Sx.Wasm.Unop.nearest{}:
-      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.un{Sx.Wasm.Unop.nearest{}}), ys}, st, h)
+      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.un{o}), ys}, st, h)
 
 def op.bin(o: Sx.Wasm.Binop, -m: List<&2, Word(8n)>, -ys: List<&2, Sx.Wasm.Instr>, -st: List<&2, Dc.Wasm.Open>, f: Nat, h: {Maybe.is_some(&2, U32, C.Op.byte(C.Op.bin{o})) == True{} : Bool}) ->
   Rd(f, C.Op.put(C.Op.byte(C.Op.bin{o}), m), ys, st, m, Con{C.Op.instr(C.Op.bin{o}), ys}, st):
@@ -209,13 +209,13 @@ def op.bin(o: Sx.Wasm.Binop, -m: List<&2, Word(8n)>, -ys: List<&2, Sx.Wasm.Instr
     case Sx.Wasm.Binop.rotr{}:
       (f, {==})
     case Sx.Wasm.Binop.fdiv{}:
-      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.bin{Sx.Wasm.Binop.fdiv{}}), ys}, st, h)
+      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.bin{o}), ys}, st, h)
     case Sx.Wasm.Binop.min{}:
-      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.bin{Sx.Wasm.Binop.min{}}), ys}, st, h)
+      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.bin{o}), ys}, st, h)
     case Sx.Wasm.Binop.max{}:
-      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.bin{Sx.Wasm.Binop.max{}}), ys}, st, h)
+      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.bin{o}), ys}, st, h)
     case Sx.Wasm.Binop.copysign{}:
-      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.bin{Sx.Wasm.Binop.copysign{}}), ys}, st, h)
+      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.bin{o}), ys}, st, h)
 
 def op.bin32(o: Sx.Wasm.Binop, -m: List<&2, Word(8n)>, -ys: List<&2, Sx.Wasm.Instr>, -st: List<&2, Dc.Wasm.Open>, f: Nat, h: {Maybe.is_some(&2, U32, C.Op.byte(C.Op.bin32{o})) == True{} : Bool}) ->
   Rd(f, C.Op.put(C.Op.byte(C.Op.bin32{o}), m), ys, st, m, Con{C.Op.instr(C.Op.bin32{o}), ys}, st):
@@ -251,13 +251,13 @@ def op.bin32(o: Sx.Wasm.Binop, -m: List<&2, Word(8n)>, -ys: List<&2, Sx.Wasm.Ins
     case Sx.Wasm.Binop.rotr{}:
       (f, {==})
     case Sx.Wasm.Binop.fdiv{}:
-      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.bin32{Sx.Wasm.Binop.fdiv{}}), ys}, st, h)
+      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.bin32{o}), ys}, st, h)
     case Sx.Wasm.Binop.min{}:
-      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.bin32{Sx.Wasm.Binop.min{}}), ys}, st, h)
+      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.bin32{o}), ys}, st, h)
     case Sx.Wasm.Binop.max{}:
-      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.bin32{Sx.Wasm.Binop.max{}}), ys}, st, h)
+      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.bin32{o}), ys}, st, h)
     case Sx.Wasm.Binop.copysign{}:
-      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.bin32{Sx.Wasm.Binop.copysign{}}), ys}, st, h)
+      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.bin32{o}), ys}, st, h)
 
 def op.rel(o: Sx.Wasm.Relop, -m: List<&2, Word(8n)>, -ys: List<&2, Sx.Wasm.Instr>, -st: List<&2, Dc.Wasm.Open>, f: Nat, h: {Maybe.is_some(&2, U32, C.Op.byte(C.Op.rel{o})) == True{} : Bool}) ->
   Rd(f, C.Op.put(C.Op.byte(C.Op.rel{o}), m), ys, st, m, Con{C.Op.instr(C.Op.rel{o}), ys}, st):
@@ -283,13 +283,13 @@ def op.rel(o: Sx.Wasm.Relop, -m: List<&2, Word(8n)>, -ys: List<&2, Sx.Wasm.Instr
     case Sx.Wasm.Relop.ge{False{}}:
       (f, {==})
     case Sx.Wasm.Relop.flt{}:
-      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.rel{Sx.Wasm.Relop.flt{}}), ys}, st, h)
+      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.rel{o}), ys}, st, h)
     case Sx.Wasm.Relop.fgt{}:
-      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.rel{Sx.Wasm.Relop.fgt{}}), ys}, st, h)
+      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.rel{o}), ys}, st, h)
     case Sx.Wasm.Relop.fle{}:
-      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.rel{Sx.Wasm.Relop.fle{}}), ys}, st, h)
+      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.rel{o}), ys}, st, h)
     case Sx.Wasm.Relop.fge{}:
-      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.rel{Sx.Wasm.Relop.fge{}}), ys}, st, h)
+      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.rel{o}), ys}, st, h)
 
 def op.rel32(o: Sx.Wasm.Relop, -m: List<&2, Word(8n)>, -ys: List<&2, Sx.Wasm.Instr>, -st: List<&2, Dc.Wasm.Open>, f: Nat, h: {Maybe.is_some(&2, U32, C.Op.byte(C.Op.rel32{o})) == True{} : Bool}) ->
   Rd(f, C.Op.put(C.Op.byte(C.Op.rel32{o}), m), ys, st, m, Con{C.Op.instr(C.Op.rel32{o}), ys}, st):
@@ -315,13 +315,13 @@ def op.rel32(o: Sx.Wasm.Relop, -m: List<&2, Word(8n)>, -ys: List<&2, Sx.Wasm.Ins
     case Sx.Wasm.Relop.ge{False{}}:
       (f, {==})
     case Sx.Wasm.Relop.flt{}:
-      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.rel32{Sx.Wasm.Relop.flt{}}), ys}, st, h)
+      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.rel32{o}), ys}, st, h)
     case Sx.Wasm.Relop.fgt{}:
-      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.rel32{Sx.Wasm.Relop.fgt{}}), ys}, st, h)
+      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.rel32{o}), ys}, st, h)
     case Sx.Wasm.Relop.fle{}:
-      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.rel32{Sx.Wasm.Relop.fle{}}), ys}, st, h)
+      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.rel32{o}), ys}, st, h)
     case Sx.Wasm.Relop.fge{}:
-      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.rel32{Sx.Wasm.Relop.fge{}}), ys}, st, h)
+      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.rel32{o}), ys}, st, h)
 
 def op(o: C.Op, -m: List<&2, Word(8n)>, -ys: List<&2, Sx.Wasm.Instr>, -st: List<&2, Dc.Wasm.Open>, f: Nat, h: {Maybe.is_some(&2, U32, C.Op.byte(o)) == True{} : Bool}) ->
   Rd(f, C.Op.put(C.Op.byte(o), m), ys, st, m, Con{C.Op.instr(o), ys}, st):

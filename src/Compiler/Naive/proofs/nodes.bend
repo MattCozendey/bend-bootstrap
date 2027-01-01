@@ -94,7 +94,7 @@ def tr.bind(s: List<&2, Bool>, +kd: List<&2, Cd.Def>, +X: Cd.Val, +x: Cd.Atom, +
       +hn1 = hn
       (Cd.Val.snoc(X, w), (X, {==}, v, P.pick(s2, vs), hx, he, {==}), V.ext.con(X, w, Cd.Val.snoc(X, w), V.ext.refl(Cd.Val.snoc(X, w))),
         V.at.new2(X, w, n, hn1), V.len.snoc2(X, w, n, hn1))
-    case Con{False{}, +s2}:
+    case Con{False{}, _}:
       (X, {==}, V.ext.refl(X), he, hn)
 
 # Lam.bind: the body c, with the value v of x as its variable 0
@@ -158,18 +158,18 @@ def lam.arg.stuck(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, q: Bk.Quan, d:
   hd: {Cd.Bool.is_eq(d, Cd.Quan.is_dead(q)) == False{} : Bool}) ->
   KN(Z, kd, Nv.Lam.out(me, Con{Nv.Pend.arg{t}, rest}, q, o), vs, ar(d, x, r), fs, Cd.Step.stuck{}):
   match q d o:
-    case Bk.Quan.Q0{} True{} Nv.Out{s, c, z0, z1, z2}:
-      K.ft(KN(Z, kd, Nv.Lam.out(me, Con{Nv.Pend.arg{t}, rest}, Bk.Quan.Q0{}, Nv.Out{s, c, z0, z1, z2}), vs, ar(True{}, x, r), fs, Cd.Step.stuck{}), hd)
-    case Bk.Quan.Q0{} False{} Nv.Out{s, c, _, _, _}:
+    case Bk.Quan.Q0{} True{} Nv.Out{_, _, _, _, _}:
+      K.ft(KN(Z, kd, Nv.Lam.out(me, Con{Nv.Pend.arg{t}, rest}, q, o), vs, ar(d, x, r), fs, Cd.Step.stuck{}), hd)
+    case Bk.Quan.Q0{} False{} Nv.Out{_, _, _, _, _}:
       (2n, {==})
-    case Bk.Quan.Q1{} True{} Nv.Out{s, c, _, _, _}:
+    case Bk.Quan.Q1{} True{} Nv.Out{_, _, _, _, _}:
       (2n, {==})
-    case Bk.Quan.Q1{} False{} Nv.Out{s, c, z0, z1, z2}:
-      K.ft(KN(Z, kd, Nv.Lam.out(me, Con{Nv.Pend.arg{t}, rest}, Bk.Quan.Q1{}, Nv.Out{s, c, z0, z1, z2}), vs, ar(False{}, x, r), fs, Cd.Step.stuck{}), hd)
-    case Bk.Quan.Q2{} True{} Nv.Out{s, c, _, _, _}:
+    case Bk.Quan.Q1{} False{} Nv.Out{_, _, _, _, _}:
+      K.ft(KN(Z, kd, Nv.Lam.out(me, Con{Nv.Pend.arg{t}, rest}, q, o), vs, ar(d, x, r), fs, Cd.Step.stuck{}), hd)
+    case Bk.Quan.Q2{} True{} Nv.Out{_, _, _, _, _}:
       (2n, {==})
-    case Bk.Quan.Q2{} False{} Nv.Out{s, c, z0, z1, z2}:
-      K.ft(KN(Z, kd, Nv.Lam.out(me, Con{Nv.Pend.arg{t}, rest}, Bk.Quan.Q2{}, Nv.Out{s, c, z0, z1, z2}), vs, ar(False{}, x, r), fs, Cd.Step.stuck{}), hd)
+    case Bk.Quan.Q2{} False{} Nv.Out{_, _, _, _, _}:
+      K.ft(KN(Z, kd, Nv.Lam.out(me, Con{Nv.Pend.arg{t}, rest}, q, o), vs, ar(d, x, r), fs, Cd.Step.stuck{}), hd)
 
 def lam.arg.data(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +q: Bk.Quan, +t: Bool, +rest: List<&2, Nv.Pend>, o: Nv.Out, +kd: List<&2, Cd.Def>, +x: Cd.Val, +r: Cd.Val, +vs: Cd.Val, +fs: List<&2, Cd.Frame>,
   hq: {fits(q, x) == False{} : Bool}) ->
@@ -197,21 +197,21 @@ def lam.two.go(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, q: Bk.Quan, rq: B
     case Bk.Quan.Q0{} Bk.Quan.Q0{}:
       (3n, {==})
     case Bk.Quan.Q0{} Bk.Quan.Q1{}:
-      K.ff(K.KR1(kd, St(Nv.Lam.code(me, Bk.Quan.Q0{}, Con{Nv.Pend.two{t}, rest}, s, c), en2(Z, E, Cd.Val.con{Cd.Val.tup{Bk.Quan.Q1{}, a, b}, r}), fs),
-        St(Nv.Lam.bind(me, Bk.Quan.Q0{}, s, Cd.Atom.loc{5n}, 9n, Con{Nv.Pend.arg{t}, rest}, Cd.Atom.loc{8n}, c), two.X(Z, E, Bk.Quan.Q1{}, a, b, r), fs)), hd)
+      K.ff(K.KR1(kd, St(Nv.Lam.code(me, q, Con{Nv.Pend.two{t}, rest}, s, c), en2(Z, E, Cd.Val.con{Cd.Val.tup{rq, a, b}, r}), fs),
+        St(Nv.Lam.bind(me, q, s, Cd.Atom.loc{5n}, 9n, Con{Nv.Pend.arg{t}, rest}, Cd.Atom.loc{8n}, c), two.X(Z, E, rq, a, b, r), fs)), hd)
     case Bk.Quan.Q0{} Bk.Quan.Q2{}:
-      K.ff(K.KR1(kd, St(Nv.Lam.code(me, Bk.Quan.Q0{}, Con{Nv.Pend.two{t}, rest}, s, c), en2(Z, E, Cd.Val.con{Cd.Val.tup{Bk.Quan.Q2{}, a, b}, r}), fs),
-        St(Nv.Lam.bind(me, Bk.Quan.Q0{}, s, Cd.Atom.loc{5n}, 9n, Con{Nv.Pend.arg{t}, rest}, Cd.Atom.loc{8n}, c), two.X(Z, E, Bk.Quan.Q2{}, a, b, r), fs)), hd)
+      K.ff(K.KR1(kd, St(Nv.Lam.code(me, q, Con{Nv.Pend.two{t}, rest}, s, c), en2(Z, E, Cd.Val.con{Cd.Val.tup{rq, a, b}, r}), fs),
+        St(Nv.Lam.bind(me, q, s, Cd.Atom.loc{5n}, 9n, Con{Nv.Pend.arg{t}, rest}, Cd.Atom.loc{8n}, c), two.X(Z, E, rq, a, b, r), fs)), hd)
     case Bk.Quan.Q1{} Bk.Quan.Q0{}:
-      K.ff(K.KR1(kd, St(Nv.Lam.code(me, Bk.Quan.Q1{}, Con{Nv.Pend.two{t}, rest}, s, c), en2(Z, E, Cd.Val.con{Cd.Val.tup{Bk.Quan.Q0{}, a, b}, r}), fs),
-        St(Nv.Lam.bind(me, Bk.Quan.Q1{}, s, Cd.Atom.loc{5n}, 9n, Con{Nv.Pend.arg{t}, rest}, Cd.Atom.loc{8n}, c), two.X(Z, E, Bk.Quan.Q0{}, a, b, r), fs)), hd)
+      K.ff(K.KR1(kd, St(Nv.Lam.code(me, q, Con{Nv.Pend.two{t}, rest}, s, c), en2(Z, E, Cd.Val.con{Cd.Val.tup{rq, a, b}, r}), fs),
+        St(Nv.Lam.bind(me, q, s, Cd.Atom.loc{5n}, 9n, Con{Nv.Pend.arg{t}, rest}, Cd.Atom.loc{8n}, c), two.X(Z, E, rq, a, b, r), fs)), hd)
     case Bk.Quan.Q1{} Bk.Quan.Q1{}:
       (3n, {==})
     case Bk.Quan.Q1{} Bk.Quan.Q2{}:
       (3n, {==})
     case Bk.Quan.Q2{} Bk.Quan.Q0{}:
-      K.ff(K.KR1(kd, St(Nv.Lam.code(me, Bk.Quan.Q2{}, Con{Nv.Pend.two{t}, rest}, s, c), en2(Z, E, Cd.Val.con{Cd.Val.tup{Bk.Quan.Q0{}, a, b}, r}), fs),
-        St(Nv.Lam.bind(me, Bk.Quan.Q2{}, s, Cd.Atom.loc{5n}, 9n, Con{Nv.Pend.arg{t}, rest}, Cd.Atom.loc{8n}, c), two.X(Z, E, Bk.Quan.Q0{}, a, b, r), fs)), hd)
+      K.ff(K.KR1(kd, St(Nv.Lam.code(me, q, Con{Nv.Pend.two{t}, rest}, s, c), en2(Z, E, Cd.Val.con{Cd.Val.tup{rq, a, b}, r}), fs),
+        St(Nv.Lam.bind(me, q, s, Cd.Atom.loc{5n}, 9n, Con{Nv.Pend.arg{t}, rest}, Cd.Atom.loc{8n}, c), two.X(Z, E, rq, a, b, r), fs)), hd)
     case Bk.Quan.Q2{} Bk.Quan.Q1{}:
       (3n, {==})
     case Bk.Quan.Q2{} Bk.Quan.Q2{}:
@@ -244,24 +244,24 @@ def lam.two.stuck(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, q: Bk.Quan, rq
   hd: {Cd.Bool.is_eq(Cd.Quan.is_dead(q), Cd.Quan.is_dead(rq)) == False{} : Bool}) ->
   KN(Z, kd, Nv.Lam.out(me, Con{Nv.Pend.two{t}, rest}, q, o), vs, Cd.Val.con{Cd.Val.tup{rq, a, b}, r}, fs, Cd.Step.stuck{}):
   match q rq o:
-    case Bk.Quan.Q0{} Bk.Quan.Q0{} Nv.Out{s, c, z0, z1, z2}:
-      K.ft(KN(Z, kd, Nv.Lam.out(me, Con{Nv.Pend.two{t}, rest}, Bk.Quan.Q0{}, Nv.Out{s, c, z0, z1, z2}), vs, Cd.Val.con{Cd.Val.tup{Bk.Quan.Q0{}, a, b}, r}, fs, Cd.Step.stuck{}), hd)
-    case Bk.Quan.Q0{} Bk.Quan.Q1{} Nv.Out{s, c, _, _, _}:
+    case Bk.Quan.Q0{} Bk.Quan.Q0{} Nv.Out{_, _, _, _, _}:
+      K.ft(KN(Z, kd, Nv.Lam.out(me, Con{Nv.Pend.two{t}, rest}, q, o), vs, Cd.Val.con{Cd.Val.tup{q, a, b}, r}, fs, Cd.Step.stuck{}), hd)
+    case Bk.Quan.Q0{} Bk.Quan.Q1{} Nv.Out{_, _, _, _, _}:
       (1n, {==})
-    case Bk.Quan.Q0{} Bk.Quan.Q2{} Nv.Out{s, c, _, _, _}:
+    case Bk.Quan.Q0{} Bk.Quan.Q2{} Nv.Out{_, _, _, _, _}:
       (1n, {==})
-    case Bk.Quan.Q1{} Bk.Quan.Q0{} Nv.Out{s, c, _, _, _}:
+    case Bk.Quan.Q1{} Bk.Quan.Q0{} Nv.Out{_, _, _, _, _}:
       (1n, {==})
-    case Bk.Quan.Q1{} Bk.Quan.Q1{} Nv.Out{s, c, z0, z1, z2}:
-      K.ft(KN(Z, kd, Nv.Lam.out(me, Con{Nv.Pend.two{t}, rest}, Bk.Quan.Q1{}, Nv.Out{s, c, z0, z1, z2}), vs, Cd.Val.con{Cd.Val.tup{Bk.Quan.Q1{}, a, b}, r}, fs, Cd.Step.stuck{}), hd)
-    case Bk.Quan.Q1{} Bk.Quan.Q2{} Nv.Out{s, c, z0, z1, z2}:
-      K.ft(KN(Z, kd, Nv.Lam.out(me, Con{Nv.Pend.two{t}, rest}, Bk.Quan.Q1{}, Nv.Out{s, c, z0, z1, z2}), vs, Cd.Val.con{Cd.Val.tup{Bk.Quan.Q2{}, a, b}, r}, fs, Cd.Step.stuck{}), hd)
-    case Bk.Quan.Q2{} Bk.Quan.Q0{} Nv.Out{s, c, _, _, _}:
+    case Bk.Quan.Q1{} Bk.Quan.Q1{} Nv.Out{_, _, _, _, _}:
+      K.ft(KN(Z, kd, Nv.Lam.out(me, Con{Nv.Pend.two{t}, rest}, q, o), vs, Cd.Val.con{Cd.Val.tup{q, a, b}, r}, fs, Cd.Step.stuck{}), hd)
+    case Bk.Quan.Q1{} Bk.Quan.Q2{} Nv.Out{_, _, _, _, _}:
+      K.ft(KN(Z, kd, Nv.Lam.out(me, Con{Nv.Pend.two{t}, rest}, q, o), vs, Cd.Val.con{Cd.Val.tup{rq, a, b}, r}, fs, Cd.Step.stuck{}), hd)
+    case Bk.Quan.Q2{} Bk.Quan.Q0{} Nv.Out{_, _, _, _, _}:
       (1n, {==})
-    case Bk.Quan.Q2{} Bk.Quan.Q1{} Nv.Out{s, c, z0, z1, z2}:
-      K.ft(KN(Z, kd, Nv.Lam.out(me, Con{Nv.Pend.two{t}, rest}, Bk.Quan.Q2{}, Nv.Out{s, c, z0, z1, z2}), vs, Cd.Val.con{Cd.Val.tup{Bk.Quan.Q1{}, a, b}, r}, fs, Cd.Step.stuck{}), hd)
-    case Bk.Quan.Q2{} Bk.Quan.Q2{} Nv.Out{s, c, z0, z1, z2}:
-      K.ft(KN(Z, kd, Nv.Lam.out(me, Con{Nv.Pend.two{t}, rest}, Bk.Quan.Q2{}, Nv.Out{s, c, z0, z1, z2}), vs, Cd.Val.con{Cd.Val.tup{Bk.Quan.Q2{}, a, b}, r}, fs, Cd.Step.stuck{}), hd)
+    case Bk.Quan.Q2{} Bk.Quan.Q1{} Nv.Out{_, _, _, _, _}:
+      K.ft(KN(Z, kd, Nv.Lam.out(me, Con{Nv.Pend.two{t}, rest}, q, o), vs, Cd.Val.con{Cd.Val.tup{rq, a, b}, r}, fs, Cd.Step.stuck{}), hd)
+    case Bk.Quan.Q2{} Bk.Quan.Q2{} Nv.Out{_, _, _, _, _}:
+      K.ft(KN(Z, kd, Nv.Lam.out(me, Con{Nv.Pend.two{t}, rest}, q, o), vs, Cd.Val.con{Cd.Val.tup{q, a, b}, r}, fs, Cd.Step.stuck{}), hd)
 
 def lam.field(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +q: Bk.Quan, +t: Bool, +rest: List<&2, Nv.Pend>, o: Nv.Out, +kd: List<&2, Cd.Def>, +x: Cd.Val, +r: Cd.Val, +vs: Cd.Val, +fs: List<&2, Cd.Frame>,
   hq: {fits(q, x) == True{} : Bool}) ->

@@ -118,14 +118,14 @@ type LabAt<-ds: List<&2, Bk.Def>, -T: Bk.Term> is Data:
 
 def lab_at.fit(-ds: List<&2, Bk.Def>, -T: Bk.Term, -ks: List<&2, List<&2, Word(8n)>>, x: RF.FitEnu<ds, T, ks>) -> LabAt<ds, T>:
   match x:
-    case RF.FitEnu{js, c, w}:
+    case RF.FitEnu{js, c, _}:
       LabAt{js, c}
 
 def lab_at(+ds: List<&2, Bk.Def>, -T: Bk.Term, -k: List<&2, Word(8n)>, x: RG.Typed<ds, Nil{}, Bk.Term.Lab{k}, T>) -> LabAt<ds, T>:
   match x:
     case RG.Typed{+U, g, fit}:
       match g:
-        case RG.GenLab{+ks, ek, eU}:
+        case RG.GenLab{+ks, _, eU}:
           lab_at.fit(ds, T, ks, RF.fit_enu(ds, U, T, fit, U, {==}, ks, eq_conv(ds, U, Bk.Term.Enu{ks}, eU)))
 
 type RflAt<-ds: List<&2, Bk.Def>, -T: Bk.Term> is Data:
@@ -153,7 +153,7 @@ def Canon(-ds: List<&2, Bk.Def>, -u: Bk.Term) -> Type:
 
 def canon_lab.of(-ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -w: Bk.Term, -ks: List<&2, List<&2, Word(8n)>>, c: TD.ConvD<ds, w, Bk.Term.Lab{k}>, y: VF.IsLab<w, ks>) -> {w == Bk.Term.Lab{k} : Bk.Term}:
   match y:
-    case VF.IsLab{+j, h, +e}:
+    case VF.IsLab{+j, _, +e}:
       Equal.trans(Bk.Term, w, Bk.Term.Lab{j}, Bk.Term.Lab{k}, e, same_lab(ds, j, k, (%e : TD.ConvD<ds, _, Bk.Term.Lab{k}>; c)))
 
 def canon_lab(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +k: List<&2, Word(8n)>, +w: Bk.Term, +T: Bk.Term, +pw: TD.TypedD<ds, Nil{}, w, T>, vw: {Ev.Eval.vals(ds, w, False{}) == True{} : Bool}, c: TD.ConvD<ds, w, Bk.Term.Lab{k}>, x: LabAt<ds, T>) -> {w == Bk.Term.Lab{k} : Bk.Term}:
@@ -175,7 +175,7 @@ type Parts<-ds: List<&2, Bk.Def>, -d: Bk.Term, -e: Bk.Term, -A: Bk.Term, -B: Bk.
 
 def parts.at(+ds: List<&2, Bk.Def>, +d: Bk.Term, -e: Bk.Term, +A: Bk.Term, +B: Bk.Term, +A1: Bk.Term, +B1: Bk.Term, -r: Bk.Quan, -q: Bk.Quan, pd: TD.TypedD<ds, Nil{}, d, A1>, pe: TD.TypedD<ds, Nil{}, e, Ev.Term.inst(B1, d)>, s: RC.SameSig<ds, r, A1, B1, q, A, B>) -> Parts<ds, d, e, A, B>:
   match s:
-    case RC.SameSig{eq, cA, cB}:
+    case RC.SameSig{_, cA, cB}:
       Parts{at_conv(ds, d, A1, A, pd, cA), at_conv(ds, e, Ev.Term.inst(B1, d), Ev.Term.inst(B, d), pe, TD.ConvD.subst(ds, B1, B, cB, Con{d, Nil{}}, 0n))}
 
 def parts(+ds: List<&2, Bk.Def>, +r: Bk.Quan, +d: Bk.Term, -e: Bk.Term, +T: Bk.Term, +q: Bk.Quan, +A: Bk.Term, +B: Bk.Term, cT: TD.ConvD<ds, T, Bk.Term.Sig{q, A, B}>, x: TupAt<ds, r, d, e, T>) -> Parts<ds, d, e, A, B>:
@@ -211,47 +211,47 @@ def canon_tup(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Bo
 def canon(+u: Bk.Term, +ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +hu: {Sv.Term.is_plain(u) == True{} : Bool}) -> Canon(ds, u):
   match u:
     case Bk.Term.Lab{+k}:
-      w => T => pu => pw => vw => c => canon_lab(ds, book, live, k, w, T, pw, vw, c, lab_at(ds, T, k, RG.gen(ds, Nil{}, Bk.Term.Lab{k}, T, pu, T, {==})))
+      w => T => pu => pw => vw => c => canon_lab(ds, book, live, k, w, T, pw, vw, c, lab_at(ds, T, k, RG.gen(ds, Nil{}, u, T, pu, T, {==})))
     case Bk.Term.Rfl{}:
-      w => T => pu => pw => vw => c => canon_rfl(ds, book, live, w, T, pw, vw, rfl_at(ds, T, RG.gen(ds, Nil{}, Bk.Term.Rfl{}, T, pu, T, {==})))
+      w => T => pu => pw => vw => c => canon_rfl(ds, book, live, w, T, pw, vw, rfl_at(ds, T, RG.gen(ds, Nil{}, u, T, pu, T, {==})))
     case Bk.Term.Tup{+q, +a, +b}:
       +lq = Ev.Quan.live(q)
       +ha = Sv.Term.is_plain(a)
       +hb = Sv.Term.is_plain(b)
-      w => T => pu => pw => vw => c => canon_tup(ds, book, live, q, a, b, w, T, K.and.l(lq, ha, K.and.l(lq && ha, hb, hu)), pw, vw, c, tup_at(ds, T, q, a, b, RG.gen(ds, Nil{}, Bk.Term.Tup{q, a, b}, T, pu, T, {==})),
+      w => T => pu => pw => vw => c => canon_tup(ds, book, live, q, a, b, w, T, K.and.l(lq, ha, K.and.l(lq && ha, hb, hu)), pw, vw, c, tup_at(ds, T, q, a, b, RG.gen(ds, Nil{}, u, T, pu, T, {==})),
         canon(a, ds, book, live, K.and.r(lq, ha, K.and.l(lq && ha, hb, hu))), canon(b, ds, book, live, K.and.r(lq && ha, hb, hu)))
-    case Bk.Term.Var{+z0}:
-      K.ff(Canon(ds, Bk.Term.Var{z0}), hu)
-    case Bk.Term.Ref{+z0}:
-      K.ff(Canon(ds, Bk.Term.Ref{z0}), hu)
-    case Bk.Term.Ann{+z0, +z1}:
-      K.ff(Canon(ds, Bk.Term.Ann{z0, z1}), hu)
-    case Bk.Term.Let{+z0, +z1, +z2}:
-      K.ff(Canon(ds, Bk.Term.Let{z0, z1, z2}), hu)
-    case Bk.Term.Typ{+z0}:
-      K.ff(Canon(ds, Bk.Term.Typ{z0}), hu)
-    case Bk.Term.Min{+z0, +z1}:
-      K.ff(Canon(ds, Bk.Term.Min{z0, z1}), hu)
-    case Bk.Term.All{+z0, +z1, +z2}:
-      K.ff(Canon(ds, Bk.Term.All{z0, z1, z2}), hu)
-    case Bk.Term.Lam{+z0, +z1}:
-      K.ff(Canon(ds, Bk.Term.Lam{z0, z1}), hu)
-    case Bk.Term.App{+z0, +z1, +z2}:
-      K.ff(Canon(ds, Bk.Term.App{z0, z1, z2}), hu)
-    case Bk.Term.Sig{+z0, +z1, +z2}:
-      K.ff(Canon(ds, Bk.Term.Sig{z0, z1, z2}), hu)
-    case Bk.Term.Prj{+z0}:
-      K.ff(Canon(ds, Bk.Term.Prj{z0}), hu)
-    case Bk.Term.Enu{+z0}:
-      K.ff(Canon(ds, Bk.Term.Enu{z0}), hu)
-    case Bk.Term.Mat{+z0, +z1, +z2}:
-      K.ff(Canon(ds, Bk.Term.Mat{z0, z1, z2}), hu)
+    case Bk.Term.Var{_}:
+      K.ff(Canon(ds, u), hu)
+    case Bk.Term.Ref{_}:
+      K.ff(Canon(ds, u), hu)
+    case Bk.Term.Ann{_, _}:
+      K.ff(Canon(ds, u), hu)
+    case Bk.Term.Let{_, _, _}:
+      K.ff(Canon(ds, u), hu)
+    case Bk.Term.Typ{_}:
+      K.ff(Canon(ds, u), hu)
+    case Bk.Term.Min{_, _}:
+      K.ff(Canon(ds, u), hu)
+    case Bk.Term.All{_, _, _}:
+      K.ff(Canon(ds, u), hu)
+    case Bk.Term.Lam{_, _}:
+      K.ff(Canon(ds, u), hu)
+    case Bk.Term.App{_, _, _}:
+      K.ff(Canon(ds, u), hu)
+    case Bk.Term.Sig{_, _, _}:
+      K.ff(Canon(ds, u), hu)
+    case Bk.Term.Prj{_}:
+      K.ff(Canon(ds, u), hu)
+    case Bk.Term.Enu{_}:
+      K.ff(Canon(ds, u), hu)
+    case Bk.Term.Mat{_, _, _}:
+      K.ff(Canon(ds, u), hu)
     case Bk.Term.Efq{}:
-      K.ff(Canon(ds, Bk.Term.Efq{}), hu)
-    case Bk.Term.Eql{+z0, +z1, +z2}:
-      K.ff(Canon(ds, Bk.Term.Eql{z0, z1, z2}), hu)
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
-      K.ff(Canon(ds, Bk.Term.Rwt{z0, z1, z2}), hu)
+      K.ff(Canon(ds, u), hu)
+    case Bk.Term.Eql{_, _, _}:
+      K.ff(Canon(ds, u), hu)
+    case Bk.Term.Rwt{_, _, _}:
+      K.ff(Canon(ds, u), hu)
 
 # A term that is closed under n binders once v is put in is closed under one more
 # --------------------------------------------------------------------------------
@@ -273,33 +273,33 @@ def open_shut(+t: Bk.Term, +v: Bk.Term, +k: Nat, +d: Nat, +h: {Th.Term.is_closed
   match t:
     case Bk.Term.Var{+z0}:
       open_shut.var(v, k, d, z0, MS.Tri.of(z0, k), h)
-    case Bk.Term.Ref{+z0}:
+    case Bk.Term.Ref{_}:
       {==}
     case Bk.Term.Ann{+z0, +z1}:
       K.and.i(Th.Term.is_closed(z0, 1n+Nat.add(k, d)), Th.Term.is_closed(z1, 1n+Nat.add(k, d)), open_shut(z0, v, k, d, K.and.l(Th.Term.is_closed(Ev.Term.subst(z0, Con{v, Nil{}}, k), Nat.add(k, d)), Th.Term.is_closed(Ev.Term.subst(z1, Con{v, Nil{}}, k), Nat.add(k, d)), h)), open_shut(z1, v, k, d, K.and.r(Th.Term.is_closed(Ev.Term.subst(z0, Con{v, Nil{}}, k), Nat.add(k, d)), Th.Term.is_closed(Ev.Term.subst(z1, Con{v, Nil{}}, k), Nat.add(k, d)), h)))
-    case Bk.Term.Let{+z0, +z1, +z2}:
+    case Bk.Term.Let{_, +z1, +z2}:
       K.and.i(Th.Term.is_closed(z1, 1n+Nat.add(k, d)), Th.Term.is_closed(z2, 1n+Nat.add(1n+k, d)), open_shut(z1, v, k, d, K.and.l(Th.Term.is_closed(Ev.Term.subst(z1, Con{v, Nil{}}, k), Nat.add(k, d)), Th.Term.is_closed(Ev.Term.subst(z2, Con{v, Nil{}}, 1n+k), Nat.add(1n+k, d)), h)), open_shut(z2, v, 1n+k, d, K.and.r(Th.Term.is_closed(Ev.Term.subst(z1, Con{v, Nil{}}, k), Nat.add(k, d)), Th.Term.is_closed(Ev.Term.subst(z2, Con{v, Nil{}}, 1n+k), Nat.add(1n+k, d)), h)))
     case Bk.Term.Typ{+z0}:
       open_shut(z0, v, k, d, h)
     case Bk.Term.Min{+z0, +z1}:
       K.and.i(Th.Term.is_closed(z0, 1n+Nat.add(k, d)), Th.Term.is_closed(z1, 1n+Nat.add(k, d)), open_shut(z0, v, k, d, K.and.l(Th.Term.is_closed(Ev.Term.subst(z0, Con{v, Nil{}}, k), Nat.add(k, d)), Th.Term.is_closed(Ev.Term.subst(z1, Con{v, Nil{}}, k), Nat.add(k, d)), h)), open_shut(z1, v, k, d, K.and.r(Th.Term.is_closed(Ev.Term.subst(z0, Con{v, Nil{}}, k), Nat.add(k, d)), Th.Term.is_closed(Ev.Term.subst(z1, Con{v, Nil{}}, k), Nat.add(k, d)), h)))
-    case Bk.Term.All{+z0, +z1, +z2}:
+    case Bk.Term.All{_, +z1, +z2}:
       K.and.i(Th.Term.is_closed(z1, 1n+Nat.add(k, d)), Th.Term.is_closed(z2, 1n+Nat.add(1n+k, d)), open_shut(z1, v, k, d, K.and.l(Th.Term.is_closed(Ev.Term.subst(z1, Con{v, Nil{}}, k), Nat.add(k, d)), Th.Term.is_closed(Ev.Term.subst(z2, Con{v, Nil{}}, 1n+k), Nat.add(1n+k, d)), h)), open_shut(z2, v, 1n+k, d, K.and.r(Th.Term.is_closed(Ev.Term.subst(z1, Con{v, Nil{}}, k), Nat.add(k, d)), Th.Term.is_closed(Ev.Term.subst(z2, Con{v, Nil{}}, 1n+k), Nat.add(1n+k, d)), h)))
-    case Bk.Term.Lam{+z0, +z1}:
+    case Bk.Term.Lam{_, +z1}:
       open_shut(z1, v, 1n+k, d, h)
-    case Bk.Term.App{+z0, +z1, +z2}:
+    case Bk.Term.App{_, +z1, +z2}:
       K.and.i(Th.Term.is_closed(z1, 1n+Nat.add(k, d)), Th.Term.is_closed(z2, 1n+Nat.add(k, d)), open_shut(z1, v, k, d, K.and.l(Th.Term.is_closed(Ev.Term.subst(z1, Con{v, Nil{}}, k), Nat.add(k, d)), Th.Term.is_closed(Ev.Term.subst(z2, Con{v, Nil{}}, k), Nat.add(k, d)), h)), open_shut(z2, v, k, d, K.and.r(Th.Term.is_closed(Ev.Term.subst(z1, Con{v, Nil{}}, k), Nat.add(k, d)), Th.Term.is_closed(Ev.Term.subst(z2, Con{v, Nil{}}, k), Nat.add(k, d)), h)))
-    case Bk.Term.Sig{+z0, +z1, +z2}:
+    case Bk.Term.Sig{_, +z1, +z2}:
       K.and.i(Th.Term.is_closed(z1, 1n+Nat.add(k, d)), Th.Term.is_closed(z2, 1n+Nat.add(1n+k, d)), open_shut(z1, v, k, d, K.and.l(Th.Term.is_closed(Ev.Term.subst(z1, Con{v, Nil{}}, k), Nat.add(k, d)), Th.Term.is_closed(Ev.Term.subst(z2, Con{v, Nil{}}, 1n+k), Nat.add(1n+k, d)), h)), open_shut(z2, v, 1n+k, d, K.and.r(Th.Term.is_closed(Ev.Term.subst(z1, Con{v, Nil{}}, k), Nat.add(k, d)), Th.Term.is_closed(Ev.Term.subst(z2, Con{v, Nil{}}, 1n+k), Nat.add(1n+k, d)), h)))
-    case Bk.Term.Tup{+z0, +z1, +z2}:
+    case Bk.Term.Tup{_, +z1, +z2}:
       K.and.i(Th.Term.is_closed(z1, 1n+Nat.add(k, d)), Th.Term.is_closed(z2, 1n+Nat.add(k, d)), open_shut(z1, v, k, d, K.and.l(Th.Term.is_closed(Ev.Term.subst(z1, Con{v, Nil{}}, k), Nat.add(k, d)), Th.Term.is_closed(Ev.Term.subst(z2, Con{v, Nil{}}, k), Nat.add(k, d)), h)), open_shut(z2, v, k, d, K.and.r(Th.Term.is_closed(Ev.Term.subst(z1, Con{v, Nil{}}, k), Nat.add(k, d)), Th.Term.is_closed(Ev.Term.subst(z2, Con{v, Nil{}}, k), Nat.add(k, d)), h)))
     case Bk.Term.Prj{+z0}:
       open_shut(z0, v, k, d, h)
-    case Bk.Term.Enu{+z0}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+z0}:
+    case Bk.Term.Lab{_}:
       {==}
-    case Bk.Term.Mat{+z0, +z1, +z2}:
+    case Bk.Term.Mat{_, +z1, +z2}:
       K.and.i(Th.Term.is_closed(z1, 1n+Nat.add(k, d)), Th.Term.is_closed(z2, 1n+Nat.add(k, d)), open_shut(z1, v, k, d, K.and.l(Th.Term.is_closed(Ev.Term.subst(z1, Con{v, Nil{}}, k), Nat.add(k, d)), Th.Term.is_closed(Ev.Term.subst(z2, Con{v, Nil{}}, k), Nat.add(k, d)), h)), open_shut(z2, v, k, d, K.and.r(Th.Term.is_closed(Ev.Term.subst(z1, Con{v, Nil{}}, k), Nat.add(k, d)), Th.Term.is_closed(Ev.Term.subst(z2, Con{v, Nil{}}, k), Nat.add(k, d)), h)))
     case Bk.Term.Efq{}:
       {==}
@@ -324,63 +324,63 @@ def get_lt(G: List<&2, Bk.Term>, i: Nat, -A: Bk.Term, h: {Th.Ctx.get(G, i) == So
 
 def shut(-ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -t: Bk.Term, -T: Bk.Term, p: TD.TypedD<ds, G, t, T>, +t1: Bk.Term, +e1: {t == t1 : Bk.Term}, +H: List<&2, Bk.Term>, +eH: {G == H : List<&2, Bk.Term>}, +Y: Bk.Term, +eY: {T == Y : Bk.Term}) -> {Th.Term.is_closed(t1, List.length(&2, Bk.Term, H)) == True{} : Bool}:
   match p:
-    case TD.TypedD.var{+i, +A, +eg, +et, +eT}:
+    case TD.TypedD.var{+i, +A, +eg, +et, _}:
       %Equal.sym(Bk.Term, t1, Bk.Term.Var{i}, Equal.trans(Bk.Term, t1, t, Bk.Term.Var{i}, Equal.sym(Bk.Term, t, t1, e1), et)) : {Th.Term.is_closed(_, List.length(&2, Bk.Term, H)) == True{} : Bool}
       get_lt(H, i, A, (%eH : {Th.Ctx.get(_, i) == Some{A} : Maybe<Bk.Term>}; eg))
-    case TD.TypedD.conv{+U, +q, +c}:
+    case TD.TypedD.conv{+U, +q, _}:
       shut(ds, G, t, U, q, t1, e1, H, eH, U, {==})
-    case TD.TypedD.ref{+k, +n, +D, +v, +o, +eg, +ec, +et, +eT}:
+    case TD.TypedD.ref{+k, _, +D, _, _, _, _, +et, _}:
       %Equal.sym(Bk.Term, t1, Bk.Term.Ref{k}, Equal.trans(Bk.Term, t1, t, Bk.Term.Ref{k}, Equal.sym(Bk.Term, t, t1, e1), et)) : {Th.Term.is_closed(_, List.length(&2, Bk.Term, H)) == True{} : Bool}
       {==}
     case TD.TypedD.ann{+x, +pT, +px, +et}:
       %Equal.sym(Bk.Term, t1, Bk.Term.Ann{x, Y}, Equal.trans(Bk.Term, t1, t, Bk.Term.Ann{x, Y}, Equal.sym(Bk.Term, t, t1, e1), (%eY : {t == Bk.Term.Ann{x, _} : Bk.Term}; et))) : {Th.Term.is_closed(_, List.length(&2, Bk.Term, H)) == True{} : Bool}
       K.and.i(Th.Term.is_closed(x, List.length(&2, Bk.Term, H)), Th.Term.is_closed(Y, List.length(&2, Bk.Term, H)), shut(ds, G, x, T, px, x, {==}, H, eH, Y, eY), shut(ds, G, T, Th.Term.T1(), pT, Y, eY, H, eH, Th.Term.T1(), {==}))
-    case TD.TypedD.lett{+q, +v, +V, +f, +pv, +pd, +pf, +et}:
+    case TD.TypedD.lett{+q, +v, +V, +f, +pv, _, +pf, +et}:
       %Equal.sym(Bk.Term, t1, Bk.Term.Let{q, v, f}, Equal.trans(Bk.Term, t1, t, Bk.Term.Let{q, v, f}, Equal.sym(Bk.Term, t, t1, e1), et)) : {Th.Term.is_closed(_, List.length(&2, Bk.Term, H)) == True{} : Bool}
       K.and.i(Th.Term.is_closed(v, List.length(&2, Bk.Term, H)), Th.Term.is_closed(f, 1n+List.length(&2, Bk.Term, H)), shut(ds, G, v, V, pv, v, {==}, H, eH, V, {==}), open_shut(f, v, 0n, List.length(&2, Bk.Term, H), shut(ds, G, Ev.Term.inst(f, v), T, pf, Ev.Term.inst(f, v), {==}, H, eH, Y, eY)))
-    case TD.TypedD.typ{+g, +pg, +et, +eT}:
+    case TD.TypedD.typ{+g, +pg, +et, _}:
       %Equal.sym(Bk.Term, t1, Bk.Term.Typ{g}, Equal.trans(Bk.Term, t1, t, Bk.Term.Typ{g}, Equal.sym(Bk.Term, t, t1, e1), et)) : {Th.Term.is_closed(_, List.length(&2, Bk.Term, H)) == True{} : Bool}
       shut(ds, G, g, Bk.Term.Enu{Th.Names.quans()}, pg, g, {==}, H, eH, Bk.Term.Enu{Th.Names.quans()}, {==})
-    case TD.TypedD.min{+a, +b, +pa, +pb, +et, +eT}:
+    case TD.TypedD.min{+a, +b, +pa, +pb, +et, _}:
       %Equal.sym(Bk.Term, t1, Bk.Term.Min{a, b}, Equal.trans(Bk.Term, t1, t, Bk.Term.Min{a, b}, Equal.sym(Bk.Term, t, t1, e1), et)) : {Th.Term.is_closed(_, List.length(&2, Bk.Term, H)) == True{} : Bool}
       K.and.i(Th.Term.is_closed(a, List.length(&2, Bk.Term, H)), Th.Term.is_closed(b, List.length(&2, Bk.Term, H)), shut(ds, G, a, Bk.Term.Enu{Th.Names.quans()}, pa, a, {==}, H, eH, Bk.Term.Enu{Th.Names.quans()}, {==}), shut(ds, G, b, Bk.Term.Enu{Th.Names.quans()}, pb, b, {==}, H, eH, Bk.Term.Enu{Th.Names.quans()}, {==}))
-    case TD.TypedD.all{+q, +A, +B, +pA, +pB, +et, +eT}:
+    case TD.TypedD.all{+q, +A, +B, +pA, +pB, +et, _}:
       %Equal.sym(Bk.Term, t1, Bk.Term.All{q, A, B}, Equal.trans(Bk.Term, t1, t, Bk.Term.All{q, A, B}, Equal.sym(Bk.Term, t, t1, e1), et)) : {Th.Term.is_closed(_, List.length(&2, Bk.Term, H)) == True{} : Bool}
       K.and.i(Th.Term.is_closed(A, List.length(&2, Bk.Term, H)), Th.Term.is_closed(B, List.length(&2, Bk.Term, Con{A, H})), shut(ds, G, A, Th.Term.kindof(q, Th.Term.T1()), pA, A, {==}, H, eH, Th.Term.kindof(q, Th.Term.T1()), {==}), shut(ds, Con{A, G}, B, Th.Term.T1(), pB, B, {==}, Con{A, H}, (%eH : {Con{A, G} == Con{A, _} : List<&2, Bk.Term>}; {==}), Th.Term.T1(), {==}))
-    case TD.TypedD.lam{+q, +r, +A, +B, +f, +el, +pd, +pf, +et, +eT}:
+    case TD.TypedD.lam{+q, _, +A, +B, +f, _, _, +pf, +et, _}:
       %Equal.sym(Bk.Term, t1, Bk.Term.Lam{q, f}, Equal.trans(Bk.Term, t1, t, Bk.Term.Lam{q, f}, Equal.sym(Bk.Term, t, t1, e1), et)) : {Th.Term.is_closed(_, List.length(&2, Bk.Term, H)) == True{} : Bool}
       shut(ds, Con{A, G}, f, B, pf, f, {==}, Con{A, H}, (%eH : {Con{A, G} == Con{A, _} : List<&2, Bk.Term>}; {==}), B, {==})
-    case TD.TypedD.app{+q, +f, +x, +A, +B, +pf, +px, +et, +eT}:
+    case TD.TypedD.app{+q, +f, +x, +A, +B, +pf, +px, +et, _}:
       %Equal.sym(Bk.Term, t1, Bk.Term.App{q, f, x}, Equal.trans(Bk.Term, t1, t, Bk.Term.App{q, f, x}, Equal.sym(Bk.Term, t, t1, e1), et)) : {Th.Term.is_closed(_, List.length(&2, Bk.Term, H)) == True{} : Bool}
       K.and.i(Th.Term.is_closed(f, List.length(&2, Bk.Term, H)), Th.Term.is_closed(x, List.length(&2, Bk.Term, H)), shut(ds, G, f, Bk.Term.All{q, A, B}, pf, f, {==}, H, eH, Bk.Term.All{q, A, B}, {==}), shut(ds, G, x, A, px, x, {==}, H, eH, A, {==}))
-    case TD.TypedD.sig{+q, +A, +B, +g, +pA, +pB, +et, +eT}:
+    case TD.TypedD.sig{+q, +A, +B, +g, +pA, +pB, +et, _}:
       %Equal.sym(Bk.Term, t1, Bk.Term.Sig{q, A, B}, Equal.trans(Bk.Term, t1, t, Bk.Term.Sig{q, A, B}, Equal.sym(Bk.Term, t, t1, e1), et)) : {Th.Term.is_closed(_, List.length(&2, Bk.Term, H)) == True{} : Bool}
       K.and.i(Th.Term.is_closed(A, List.length(&2, Bk.Term, H)), Th.Term.is_closed(B, List.length(&2, Bk.Term, Con{A, H})), shut(ds, G, A, Th.Term.kindof(q, Bk.Term.Typ{g}), pA, A, {==}, H, eH, Th.Term.kindof(q, Bk.Term.Typ{g}), {==}), shut(ds, Con{A, G}, B, Bk.Term.Typ{Th.Term.up(g)}, pB, B, {==}, Con{A, H}, (%eH : {Con{A, G} == Con{A, _} : List<&2, Bk.Term>}; {==}), Bk.Term.Typ{Th.Term.up(g)}, {==}))
-    case TD.TypedD.tup{+q, +a, +b, +A, +B, +pa, +pb, +et, +eT}:
+    case TD.TypedD.tup{+q, +a, +b, +A, +B, +pa, +pb, +et, _}:
       %Equal.sym(Bk.Term, t1, Bk.Term.Tup{q, a, b}, Equal.trans(Bk.Term, t1, t, Bk.Term.Tup{q, a, b}, Equal.sym(Bk.Term, t, t1, e1), et)) : {Th.Term.is_closed(_, List.length(&2, Bk.Term, H)) == True{} : Bool}
       K.and.i(Th.Term.is_closed(a, List.length(&2, Bk.Term, H)), Th.Term.is_closed(b, List.length(&2, Bk.Term, H)), shut(ds, G, a, A, pa, a, {==}, H, eH, A, {==}), shut(ds, G, b, Ev.Term.inst(B, a), pb, b, {==}, H, eH, Ev.Term.inst(B, a), {==}))
-    case TD.TypedD.prj{+q, +r, +h, +A, +B, +Q, +el, +ph, +et, +eT}:
+    case TD.TypedD.prj{+q, +r, +h, +A, +B, +Q, _, +ph, +et, _}:
       %Equal.sym(Bk.Term, t1, Bk.Term.Prj{h}, Equal.trans(Bk.Term, t1, t, Bk.Term.Prj{h}, Equal.sym(Bk.Term, t, t1, e1), et)) : {Th.Term.is_closed(_, List.length(&2, Bk.Term, H)) == True{} : Bool}
       shut(ds, G, h, Bk.Term.All{Ev.Quan.fld(r, q), A, Bk.Term.All{q, B, Th.Term.at_pair(r, Q)}}, ph, h, {==}, H, eH, Bk.Term.All{Ev.Quan.fld(r, q), A, Bk.Term.All{q, B, Th.Term.at_pair(r, Q)}}, {==})
-    case TD.TypedD.enu{+ks, +et, +eT}:
+    case TD.TypedD.enu{+ks, +et, _}:
       %Equal.sym(Bk.Term, t1, Bk.Term.Enu{ks}, Equal.trans(Bk.Term, t1, t, Bk.Term.Enu{ks}, Equal.sym(Bk.Term, t, t1, e1), et)) : {Th.Term.is_closed(_, List.length(&2, Bk.Term, H)) == True{} : Bool}
       {==}
-    case TD.TypedD.lab{+k, +ks, +ek, +et, +eT}:
+    case TD.TypedD.lab{+k, _, _, +et, _}:
       %Equal.sym(Bk.Term, t1, Bk.Term.Lab{k}, Equal.trans(Bk.Term, t1, t, Bk.Term.Lab{k}, Equal.sym(Bk.Term, t, t1, e1), et)) : {Th.Term.is_closed(_, List.length(&2, Bk.Term, H)) == True{} : Bool}
       {==}
-    case TD.TypedD.mat{+q, +k, +ks, +h, +m, +Q, +el, +ek, +ph, +pm, +et, +eT}:
+    case TD.TypedD.mat{+q, +k, +ks, +h, +m, +Q, _, _, +ph, +pm, +et, _}:
       %Equal.sym(Bk.Term, t1, Bk.Term.Mat{k, h, m}, Equal.trans(Bk.Term, t1, t, Bk.Term.Mat{k, h, m}, Equal.sym(Bk.Term, t, t1, e1), et)) : {Th.Term.is_closed(_, List.length(&2, Bk.Term, H)) == True{} : Bool}
       K.and.i(Th.Term.is_closed(h, List.length(&2, Bk.Term, H)), Th.Term.is_closed(m, List.length(&2, Bk.Term, H)), shut(ds, G, h, Ev.Term.inst(Q, Bk.Term.Lab{k}), ph, h, {==}, H, eH, Ev.Term.inst(Q, Bk.Term.Lab{k}), {==}), shut(ds, G, m, Bk.Term.All{q, Bk.Term.Enu{Th.Names.erase(ks, k)}, Q}, pm, m, {==}, H, eH, Bk.Term.All{q, Bk.Term.Enu{Th.Names.erase(ks, k)}, Q}, {==}))
-    case TD.TypedD.efq{+q, +Q, +el, +et, +eT}:
+    case TD.TypedD.efq{_, +Q, _, +et, _}:
       %Equal.sym(Bk.Term, t1, Bk.Term.Efq{}, Equal.trans(Bk.Term, t1, t, Bk.Term.Efq{}, Equal.sym(Bk.Term, t, t1, e1), et)) : {Th.Term.is_closed(_, List.length(&2, Bk.Term, H)) == True{} : Bool}
       {==}
-    case TD.TypedD.eql{+a, +b, +A, +pA, +pa, +pb, +et, +eT}:
+    case TD.TypedD.eql{+a, +b, +A, +pA, +pa, +pb, +et, _}:
       %Equal.sym(Bk.Term, t1, Bk.Term.Eql{a, b, A}, Equal.trans(Bk.Term, t1, t, Bk.Term.Eql{a, b, A}, Equal.sym(Bk.Term, t, t1, e1), et)) : {Th.Term.is_closed(_, List.length(&2, Bk.Term, H)) == True{} : Bool}
       K.and.i(Bool.and(Th.Term.is_closed(a, List.length(&2, Bk.Term, H)), Th.Term.is_closed(b, List.length(&2, Bk.Term, H))), Th.Term.is_closed(A, List.length(&2, Bk.Term, H)), K.and.i(Th.Term.is_closed(a, List.length(&2, Bk.Term, H)), Th.Term.is_closed(b, List.length(&2, Bk.Term, H)), shut(ds, G, a, A, pa, a, {==}, H, eH, A, {==}), shut(ds, G, b, A, pb, b, {==}, H, eH, A, {==})), shut(ds, G, A, Th.Term.T1(), pA, A, {==}, H, eH, Th.Term.T1(), {==}))
-    case TD.TypedD.rfl{+a, +b, +A, +c, +et, +eT}:
+    case TD.TypedD.rfl{_, _, +A, _, +et, _}:
       %Equal.sym(Bk.Term, t1, Bk.Term.Rfl{}, Equal.trans(Bk.Term, t1, t, Bk.Term.Rfl{}, Equal.sym(Bk.Term, t, t1, e1), et)) : {Th.Term.is_closed(_, List.length(&2, Bk.Term, H)) == True{} : Bool}
       {==}
-    case TD.TypedD.rwt{+e, +Q, +f, +a, +b, +A, +pe, +pQ, +pt, +pf, +et}:
+    case TD.TypedD.rwt{+e, +Q, +f, +a, +b, +A, +pe, +pQ, _, +pf, +et}:
       %Equal.sym(Bk.Term, t1, Bk.Term.Rwt{e, Q, f}, Equal.trans(Bk.Term, t1, t, Bk.Term.Rwt{e, Q, f}, Equal.sym(Bk.Term, t, t1, e1), et)) : {Th.Term.is_closed(_, List.length(&2, Bk.Term, H)) == True{} : Bool}
       K.and.i(Bool.and(Th.Term.is_closed(e, List.length(&2, Bk.Term, H)), Th.Term.is_closed(Q, List.length(&2, Bk.Term, Con{Bk.Term.Eql{Th.Term.up(a), Bk.Term.Var{0n}, Th.Term.up(A)}, Con{A, H}}))), Th.Term.is_closed(f, List.length(&2, Bk.Term, H)), K.and.i(Th.Term.is_closed(e, List.length(&2, Bk.Term, H)), Th.Term.is_closed(Q, List.length(&2, Bk.Term, Con{Bk.Term.Eql{Th.Term.up(a), Bk.Term.Var{0n}, Th.Term.up(A)}, Con{A, H}})), shut(ds, G, e, Bk.Term.Eql{a, b, A}, pe, e, {==}, H, eH, Bk.Term.Eql{a, b, A}, {==}), shut(ds, Con{Bk.Term.Eql{Th.Term.up(a), Bk.Term.Var{0n}, Th.Term.up(A)}, Con{A, G}}, Q, Th.Term.T1(), pQ, Q, {==}, Con{Bk.Term.Eql{Th.Term.up(a), Bk.Term.Var{0n}, Th.Term.up(A)}, Con{A, H}}, (%eH : {Con{Bk.Term.Eql{Th.Term.up(a), Bk.Term.Var{0n}, Th.Term.up(A)}, Con{A, G}} == Con{Bk.Term.Eql{Th.Term.up(a), Bk.Term.Var{0n}, Th.Term.up(A)}, Con{A, _}} : List<&2, Bk.Term>}; {==}), Th.Term.T1(), {==})), shut(ds, G, f, Ev.Term.inst(Ev.Term.inst(Q, Bk.Term.Rfl{}), a), pf, f, {==}, H, eH, Ev.Term.inst(Ev.Term.inst(Q, Bk.Term.Rfl{}), a), {==}))
 
@@ -396,96 +396,96 @@ def kinds_apart(-G: Type, -t: Bk.Term, -X: Bk.Term, -Y: Bk.Term, ex: {t == X : B
 # the parts of an equation have its type
 def sides(-ds: List<&2, Bk.Def>, +t: Bk.Term, -U: Bk.Term, p: TD.TypedD<ds, Nil{}, t, U>, +a: Bk.Term, +b: Bk.Term, +A: Bk.Term, +e: {t == Bk.Term.Eql{a, b, A} : Bk.Term}) -> Sides<ds, a, b, A>:
   match p:
-    case TD.TypedD.var{+j, +A1, +eg, +et, +eT}:
+    case TD.TypedD.var{+j, +A1, +eg, _, _}:
       V.nil_get(Sides<ds, a, b, A>, j, A1, eg)
-    case TD.TypedD.ref{+rk, +rn, +rD, +rv, +ro, +reg, +rec, +ret, +reT}:
+    case TD.TypedD.ref{+rk, _, _, _, _, _, _, +ret, _}:
       kinds_apart(Sides<ds, a, b, A>, t, Bk.Term.Ref{rk}, Bk.Term.Eql{a, b, A}, ret, e, {==}, {==})
-    case TD.TypedD.ann{+rx, +rpT, +rpx, +ret}:
+    case TD.TypedD.ann{+rx, _, _, +ret}:
       kinds_apart(Sides<ds, a, b, A>, t, Bk.Term.Ann{rx, U}, Bk.Term.Eql{a, b, A}, ret, e, {==}, {==})
-    case TD.TypedD.lett{+rq, +rv, +rV, +rf, +rpv, +rpd, +rpf, +ret}:
+    case TD.TypedD.lett{+rq, +rv, _, +rf, _, _, _, +ret}:
       kinds_apart(Sides<ds, a, b, A>, t, Bk.Term.Let{rq, rv, rf}, Bk.Term.Eql{a, b, A}, ret, e, {==}, {==})
-    case TD.TypedD.typ{+rg, +rpg, +ret, +reT}:
+    case TD.TypedD.typ{+rg, _, +ret, _}:
       kinds_apart(Sides<ds, a, b, A>, t, Bk.Term.Typ{rg}, Bk.Term.Eql{a, b, A}, ret, e, {==}, {==})
-    case TD.TypedD.min{+ra, +rb, +rpa, +rpb, +ret, +reT}:
+    case TD.TypedD.min{+ra, +rb, _, _, +ret, _}:
       kinds_apart(Sides<ds, a, b, A>, t, Bk.Term.Min{ra, rb}, Bk.Term.Eql{a, b, A}, ret, e, {==}, {==})
-    case TD.TypedD.all{+rq, +rA, +rB, +rpA, +rpB, +ret, +reT}:
+    case TD.TypedD.all{+rq, +rA, +rB, _, _, +ret, _}:
       kinds_apart(Sides<ds, a, b, A>, t, Bk.Term.All{rq, rA, rB}, Bk.Term.Eql{a, b, A}, ret, e, {==}, {==})
-    case TD.TypedD.lam{+rq, +rr, +rA, +rB, +rf, +rel, +rpd, +rpf, +ret, +reT}:
+    case TD.TypedD.lam{+rq, _, _, _, +rf, _, _, _, +ret, _}:
       kinds_apart(Sides<ds, a, b, A>, t, Bk.Term.Lam{rq, rf}, Bk.Term.Eql{a, b, A}, ret, e, {==}, {==})
-    case TD.TypedD.app{+rq, +rf, +rx, +rA, +rB, +rpf, +rpx, +ret, +reT}:
+    case TD.TypedD.app{+rq, +rf, +rx, _, _, _, _, +ret, _}:
       kinds_apart(Sides<ds, a, b, A>, t, Bk.Term.App{rq, rf, rx}, Bk.Term.Eql{a, b, A}, ret, e, {==}, {==})
-    case TD.TypedD.sig{+rq, +rA, +rB, +rg, +rpA, +rpB, +ret, +reT}:
+    case TD.TypedD.sig{+rq, +rA, +rB, _, _, _, +ret, _}:
       kinds_apart(Sides<ds, a, b, A>, t, Bk.Term.Sig{rq, rA, rB}, Bk.Term.Eql{a, b, A}, ret, e, {==}, {==})
-    case TD.TypedD.tup{+rq, +ra, +rb, +rA, +rB, +rpa, +rpb, +ret, +reT}:
+    case TD.TypedD.tup{+rq, +ra, +rb, _, _, _, _, +ret, _}:
       kinds_apart(Sides<ds, a, b, A>, t, Bk.Term.Tup{rq, ra, rb}, Bk.Term.Eql{a, b, A}, ret, e, {==}, {==})
-    case TD.TypedD.prj{+rq, +rr, +rh, +rA, +rB, +rQ, +rel, +rph, +ret, +reT}:
+    case TD.TypedD.prj{_, _, +rh, _, _, _, _, _, +ret, _}:
       kinds_apart(Sides<ds, a, b, A>, t, Bk.Term.Prj{rh}, Bk.Term.Eql{a, b, A}, ret, e, {==}, {==})
-    case TD.TypedD.enu{+rks, +ret, +reT}:
+    case TD.TypedD.enu{+rks, +ret, _}:
       kinds_apart(Sides<ds, a, b, A>, t, Bk.Term.Enu{rks}, Bk.Term.Eql{a, b, A}, ret, e, {==}, {==})
-    case TD.TypedD.lab{+rk, +rks, +rek, +ret, +reT}:
+    case TD.TypedD.lab{+rk, _, _, +ret, _}:
       kinds_apart(Sides<ds, a, b, A>, t, Bk.Term.Lab{rk}, Bk.Term.Eql{a, b, A}, ret, e, {==}, {==})
-    case TD.TypedD.mat{+rq, +rk, +rks, +rh, +rm, +rQ, +rel, +rek, +rph, +rpm, +ret, +reT}:
+    case TD.TypedD.mat{_, +rk, _, +rh, +rm, _, _, _, _, _, +ret, _}:
       kinds_apart(Sides<ds, a, b, A>, t, Bk.Term.Mat{rk, rh, rm}, Bk.Term.Eql{a, b, A}, ret, e, {==}, {==})
-    case TD.TypedD.efq{+rq, +rQ, +rel, +ret, +reT}:
+    case TD.TypedD.efq{_, _, _, +ret, _}:
       kinds_apart(Sides<ds, a, b, A>, t, Bk.Term.Efq{}, Bk.Term.Eql{a, b, A}, ret, e, {==}, {==})
-    case TD.TypedD.eql{+ra, +rb, +rA, +rpA, +rpa, +rpb, +ret, +reT}:
+    case TD.TypedD.eql{+ra, +rb, +rA, _, +rpa, +rpb, +ret, _}:
       +q = {Equal.trans(Bk.Term, Bk.Term.Eql{ra, rb, rA}, t, Bk.Term.Eql{a, b, A}, Equal.sym(Bk.Term, t, Bk.Term.Eql{ra, rb, rA}, ret), e) : {Bk.Term.Eql{ra, rb, rA} == Bk.Term.Eql{a, b, A} : Bk.Term}}
       %Equal.cong(Bk.Term, Bk.Term, s => RC.Eql.a(s), Bk.Term.Eql{ra, rb, rA}, Bk.Term.Eql{a, b, A}, q) : Sides<ds, _, b, A>
       %Equal.cong(Bk.Term, Bk.Term, s => RC.Eql.b(s), Bk.Term.Eql{ra, rb, rA}, Bk.Term.Eql{a, b, A}, q) : Sides<ds, ra, _, A>
       %Equal.cong(Bk.Term, Bk.Term, s => RC.Eql.T(s), Bk.Term.Eql{ra, rb, rA}, Bk.Term.Eql{a, b, A}, q) : Sides<ds, ra, rb, _>
       Sides{rpa, rpb}
-    case TD.TypedD.rfl{+ra, +rb, +rA, +rc, +ret, +reT}:
+    case TD.TypedD.rfl{_, _, _, _, +ret, _}:
       kinds_apart(Sides<ds, a, b, A>, t, Bk.Term.Rfl{}, Bk.Term.Eql{a, b, A}, ret, e, {==}, {==})
-    case TD.TypedD.rwt{+re, +rQ, +rf, +ra, +rb, +rA, +rpe, +rpQ, +rpt, +rpf, +ret}:
+    case TD.TypedD.rwt{+re, +rQ, +rf, _, _, _, _, _, _, _, +ret}:
       kinds_apart(Sides<ds, a, b, A>, t, Bk.Term.Rwt{re, rQ, rf}, Bk.Term.Eql{a, b, A}, ret, e, {==}, {==})
-    case TD.TypedD.conv{+U1, +p1, +c1}:
+    case TD.TypedD.conv{+U1, +p1, _}:
       sides(ds, t, U1, p1, a, b, A, e)
 
 # the codomain of a function type is a type
 def codomain(-ds: List<&2, Bk.Def>, +t: Bk.Term, -U: Bk.Term, p: TD.TypedD<ds, Nil{}, t, U>, +q: Bk.Quan, +D: Bk.Term, +C: Bk.Term, +e: {t == Bk.Term.All{q, D, C} : Bk.Term}) -> TD.TypedD<ds, Con{D, Nil{}}, C, Th.Term.T1()>:
   match p:
-    case TD.TypedD.var{+j, +A1, +eg, +et, +eT}:
+    case TD.TypedD.var{+j, +A1, +eg, _, _}:
       V.nil_get(TD.TypedD<ds, Con{D, Nil{}}, C, Th.Term.T1()>, j, A1, eg)
-    case TD.TypedD.ref{+rk, +rn, +rD, +rv, +ro, +reg, +rec, +ret, +reT}:
+    case TD.TypedD.ref{+rk, _, _, _, _, _, _, +ret, _}:
       kinds_apart(TD.TypedD<ds, Con{D, Nil{}}, C, Th.Term.T1()>, t, Bk.Term.Ref{rk}, Bk.Term.All{q, D, C}, ret, e, {==}, {==})
-    case TD.TypedD.ann{+rx, +rpT, +rpx, +ret}:
+    case TD.TypedD.ann{+rx, _, _, +ret}:
       kinds_apart(TD.TypedD<ds, Con{D, Nil{}}, C, Th.Term.T1()>, t, Bk.Term.Ann{rx, U}, Bk.Term.All{q, D, C}, ret, e, {==}, {==})
-    case TD.TypedD.lett{+rq, +rv, +rV, +rf, +rpv, +rpd, +rpf, +ret}:
+    case TD.TypedD.lett{+rq, +rv, _, +rf, _, _, _, +ret}:
       kinds_apart(TD.TypedD<ds, Con{D, Nil{}}, C, Th.Term.T1()>, t, Bk.Term.Let{rq, rv, rf}, Bk.Term.All{q, D, C}, ret, e, {==}, {==})
-    case TD.TypedD.typ{+rg, +rpg, +ret, +reT}:
+    case TD.TypedD.typ{+rg, _, +ret, _}:
       kinds_apart(TD.TypedD<ds, Con{D, Nil{}}, C, Th.Term.T1()>, t, Bk.Term.Typ{rg}, Bk.Term.All{q, D, C}, ret, e, {==}, {==})
-    case TD.TypedD.min{+ra, +rb, +rpa, +rpb, +ret, +reT}:
+    case TD.TypedD.min{+ra, +rb, _, _, +ret, _}:
       kinds_apart(TD.TypedD<ds, Con{D, Nil{}}, C, Th.Term.T1()>, t, Bk.Term.Min{ra, rb}, Bk.Term.All{q, D, C}, ret, e, {==}, {==})
-    case TD.TypedD.all{+rq, +rA, +rB, +rpA, +rpB, +ret, +reT}:
+    case TD.TypedD.all{+rq, +rA, +rB, _, +rpB, +ret, _}:
       +i = {Equal.trans(Bk.Term, Bk.Term.All{rq, rA, rB}, t, Bk.Term.All{q, D, C}, Equal.sym(Bk.Term, t, Bk.Term.All{rq, rA, rB}, ret), e) : {Bk.Term.All{rq, rA, rB} == Bk.Term.All{q, D, C} : Bk.Term}}
       %Equal.cong(Bk.Term, Bk.Term, s => RC.All.A(s), Bk.Term.All{rq, rA, rB}, Bk.Term.All{q, D, C}, i) : TD.TypedD<ds, Con{_, Nil{}}, C, Th.Term.T1()>
       %Equal.cong(Bk.Term, Bk.Term, s => RC.All.B(s), Bk.Term.All{rq, rA, rB}, Bk.Term.All{q, D, C}, i) : TD.TypedD<ds, Con{rA, Nil{}}, _, Th.Term.T1()>
       rpB
-    case TD.TypedD.lam{+rq, +rr, +rA, +rB, +rf, +rel, +rpd, +rpf, +ret, +reT}:
+    case TD.TypedD.lam{+rq, _, _, _, +rf, _, _, _, +ret, _}:
       kinds_apart(TD.TypedD<ds, Con{D, Nil{}}, C, Th.Term.T1()>, t, Bk.Term.Lam{rq, rf}, Bk.Term.All{q, D, C}, ret, e, {==}, {==})
-    case TD.TypedD.app{+rq, +rf, +rx, +rA, +rB, +rpf, +rpx, +ret, +reT}:
+    case TD.TypedD.app{+rq, +rf, +rx, _, _, _, _, +ret, _}:
       kinds_apart(TD.TypedD<ds, Con{D, Nil{}}, C, Th.Term.T1()>, t, Bk.Term.App{rq, rf, rx}, Bk.Term.All{q, D, C}, ret, e, {==}, {==})
-    case TD.TypedD.sig{+rq, +rA, +rB, +rg, +rpA, +rpB, +ret, +reT}:
+    case TD.TypedD.sig{+rq, +rA, +rB, _, _, _, +ret, _}:
       kinds_apart(TD.TypedD<ds, Con{D, Nil{}}, C, Th.Term.T1()>, t, Bk.Term.Sig{rq, rA, rB}, Bk.Term.All{q, D, C}, ret, e, {==}, {==})
-    case TD.TypedD.tup{+rq, +ra, +rb, +rA, +rB, +rpa, +rpb, +ret, +reT}:
+    case TD.TypedD.tup{+rq, +ra, +rb, _, _, _, _, +ret, _}:
       kinds_apart(TD.TypedD<ds, Con{D, Nil{}}, C, Th.Term.T1()>, t, Bk.Term.Tup{rq, ra, rb}, Bk.Term.All{q, D, C}, ret, e, {==}, {==})
-    case TD.TypedD.prj{+rq, +rr, +rh, +rA, +rB, +rQ, +rel, +rph, +ret, +reT}:
+    case TD.TypedD.prj{_, _, +rh, _, _, _, _, _, +ret, _}:
       kinds_apart(TD.TypedD<ds, Con{D, Nil{}}, C, Th.Term.T1()>, t, Bk.Term.Prj{rh}, Bk.Term.All{q, D, C}, ret, e, {==}, {==})
-    case TD.TypedD.enu{+rks, +ret, +reT}:
+    case TD.TypedD.enu{+rks, +ret, _}:
       kinds_apart(TD.TypedD<ds, Con{D, Nil{}}, C, Th.Term.T1()>, t, Bk.Term.Enu{rks}, Bk.Term.All{q, D, C}, ret, e, {==}, {==})
-    case TD.TypedD.lab{+rk, +rks, +rek, +ret, +reT}:
+    case TD.TypedD.lab{+rk, _, _, +ret, _}:
       kinds_apart(TD.TypedD<ds, Con{D, Nil{}}, C, Th.Term.T1()>, t, Bk.Term.Lab{rk}, Bk.Term.All{q, D, C}, ret, e, {==}, {==})
-    case TD.TypedD.mat{+rq, +rk, +rks, +rh, +rm, +rQ, +rel, +rek, +rph, +rpm, +ret, +reT}:
+    case TD.TypedD.mat{_, +rk, _, +rh, +rm, _, _, _, _, _, +ret, _}:
       kinds_apart(TD.TypedD<ds, Con{D, Nil{}}, C, Th.Term.T1()>, t, Bk.Term.Mat{rk, rh, rm}, Bk.Term.All{q, D, C}, ret, e, {==}, {==})
-    case TD.TypedD.efq{+rq, +rQ, +rel, +ret, +reT}:
+    case TD.TypedD.efq{_, _, _, +ret, _}:
       kinds_apart(TD.TypedD<ds, Con{D, Nil{}}, C, Th.Term.T1()>, t, Bk.Term.Efq{}, Bk.Term.All{q, D, C}, ret, e, {==}, {==})
-    case TD.TypedD.eql{+ra, +rb, +rA, +rpA, +rpa, +rpb, +ret, +reT}:
+    case TD.TypedD.eql{+ra, +rb, +rA, _, _, _, +ret, _}:
       kinds_apart(TD.TypedD<ds, Con{D, Nil{}}, C, Th.Term.T1()>, t, Bk.Term.Eql{ra, rb, rA}, Bk.Term.All{q, D, C}, ret, e, {==}, {==})
-    case TD.TypedD.rfl{+ra, +rb, +rA, +rc, +ret, +reT}:
+    case TD.TypedD.rfl{_, _, _, _, +ret, _}:
       kinds_apart(TD.TypedD<ds, Con{D, Nil{}}, C, Th.Term.T1()>, t, Bk.Term.Rfl{}, Bk.Term.All{q, D, C}, ret, e, {==}, {==})
-    case TD.TypedD.rwt{+re, +rQ, +rf, +ra, +rb, +rA, +rpe, +rpQ, +rpt, +rpf, +ret}:
+    case TD.TypedD.rwt{+re, +rQ, +rf, _, _, _, _, _, _, _, +ret}:
       kinds_apart(TD.TypedD<ds, Con{D, Nil{}}, C, Th.Term.T1()>, t, Bk.Term.Rwt{re, rQ, rf}, Bk.Term.All{q, D, C}, ret, e, {==}, {==})
-    case TD.TypedD.conv{+U1, +p1, +c1}:
+    case TD.TypedD.conv{+U1, +p1, _}:
       codomain(ds, t, U1, p1, q, D, C, e)
 
 # the proof of the equation at the arguments, and the sides
@@ -496,7 +496,7 @@ def shown(+ds: List<&2, Bk.Def>, xs: List<&2, Ev.Arg>, +t: Bk.Term, +T: Bk.Term,
   match xs:
     case Nil{}:
       +e = at
-      Shown{(%e : TD.TypedD<ds, Nil{}, t, _>; p), sides(ds, T, Th.Term.T1(), pT, a, b, A, e)}
+      Shown{(%e : TD.TypedD<ds, xs, t, _>; p), sides(ds, T, Th.Term.T1(), pT, a, b, A, e)}
     case Con{Ev.Arg{+q, +x}, +rest}:
       match at:
         case (+D, at1):
@@ -623,12 +623,12 @@ def follows(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book
 
 def conv_snd(-ds: List<&2, Bk.Def>, -a: Bk.Term, -b: Bk.Term, -w: Bk.Term, x: Sigma<{w == Bk.Term.Rfl{} : Bk.Term}, _ => Th.Conv<ds, a, b>>) -> TD.ConvD<ds, a, b>:
   match x:
-    case (z, c):
+    case (_, c):
       TD.ConvD.of(ds, a, b, c)
 
 def sides_conv(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +a: Bk.Term, +b: Bk.Term, +A: Bk.Term, -t: Bk.Term, y: Ended<ds, t, Bk.Term.Eql{a, b, A}>) -> TD.ConvD<ds, a, b>:
   match y:
-    case Ended{n, +w, e, c, p, v}:
+    case Ended{_, +w, _, _, p, v}:
       conv_snd(ds, a, b, w, VF.equation()(ds, book, live, w, a, b, A, p, v))
 
 def one_result.of(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +short: {En.Book.is_short(ds) == True{} : Bool}, +t: Bk.Term, +lt: {Cl.Term.is_live(ds, t) == True{} : Bool}, +a: Bk.Term, +b: Bk.Term, +A: Bk.Term, +la: {Cl.Term.is_live(ds, a) == True{} : Bool}, +lb: {Cl.Term.is_live(ds, b) == True{} : Bool}, +u: Bk.Term, +plain: {Sv.Term.is_plain(u) == True{} : Bool}, x: Shown<ds, t, a, b, A>) -> Sigma<Rw.Follows(ds, a, b, u), _ => Rw.Follows(ds, b, a, u)>:
@@ -660,7 +660,7 @@ def call_good(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -d: Bk.Def, e: {Ev.
 
 def def_shown(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +k: List<&2, Word(8n)>, +n: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, +o: Bool, +has: {Ev.Book.get(ds, k) == Some{Bk.Def{n, T, v, o}} : Maybe<Bk.Def>}, +xs: List<&2, Ev.Arg>, +a: Bk.Term, +b: Bk.Term, +A: Bk.Term, at: Rw.Equation.At(ds, xs, T, a, b, A), x: RT.Both<ds, T, v>) -> Shown<ds, Ev.Term.spine(xs, Bk.Term.Ref{k}), a, b, A>:
   match x:
-    case RT.Both{+pT, pv}:
+    case RT.Both{+pT, _}:
       shown(ds, xs, Bk.Term.Ref{k}, T, TD.TypedD.ref{k, n, T, v, o, has, shut(ds, Nil{}, T, Th.Term.T1(), pT, T, {==}, Nil{}, {==}, Th.Term.T1(), {==}), {==}, {==}}, pT, a, b, A, at)
 
 # Claim.one_result

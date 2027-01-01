@@ -57,7 +57,7 @@ def Known.made(d: Maybe<&2, Bk.Def>, kn: Bui.Known, s: Nt.Side) -> Maybe<&2, Out
     case Some{d0}:
       Some{Known.out(kn, s, d0)}
     case None{}:
-      None{}
+      d
 
 # Programs
 # --------
@@ -133,7 +133,7 @@ def Seen.obj(m: Maybe<&2, Seen>) -> Maybe<&2, Ob.Obj>:
     case Some{Seen{o, _, _}}:
       Some{o}
     case None{}:
-      None{}
+      m
 
 # the homes ts of hs are all new
 def Edits.new(ts: List<&2, Nt.Home>, +hs: Lk.Homes<Seen>, r: List<&2, Lk.Edit>) -> List<&2, Lk.Edit>:

@@ -70,8 +70,8 @@ def ne.of(+j: Nat, +s: Nat, h: Sp.Alt(Sp.Le(1n+j, s), Sp.Le(1n+s, j))) -> {Nat.i
 
 def alt.low(+j: Nat, +s: Nat, +n: Nat, h: Sp.Alt(Sp.Le(1n+j, s), Sp.Le(Nat.add(Nat.add(n, n), s), j))) -> Sp.Alt(Sp.Le(1n+j, s), Sp.Le(Nat.add(n, s), j)):
   match h:
-    case Inl{l}:
-      Inl{l}
+    case Inl{_}:
+      h
     case Inr{l}:
       Inr{L.le([n, s, j], [L.F{L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], L.P{L.V{0n}, L.V{1n}}, L.V{2n}, (l, {==}))}
 
@@ -104,7 +104,7 @@ def put.high(+i: Nat, +n: Nat, +x: Sp.Tree, +y: Sp.Tree, le: Sp.Le(n, i)) -> {Tr
 def set.at(es: List<&2, A.Row()>, j: Nat, +e: A.Row(), lt: Sp.Le(1n+j, A.Els.len(es))) -> {A.Els.get(A.Els.set(es, j, e), j) == Some{e} : Maybe<&2, A.Row()>}:
   match es j:
     case Nil{} +j0:
-      K.ff({A.Els.get(A.Els.set(Nil{}, j0, e), j0) == Some{e} : Maybe<&2, A.Row()>}, lt)
+      K.ff({A.Els.get(A.Els.set(es, j0, e), j0) == Some{e} : Maybe<&2, A.Row()>}, lt)
     case Con{_, _} 0n:
       {==}
     case Con{_, rest} 1n+p:
@@ -220,7 +220,7 @@ def all.get(n: Nat, +v: List<&2, Nt.Wd>, i: Nat, lt: Sp.Le(1n+i, n)) -> {A.Row.o
 def app.low(xs: List<&2, A.Row()>, +ys: List<&2, A.Row()>, i: Nat, lt: Sp.Le(1n+i, A.Els.len(xs))) -> {A.Els.get(Els.app(xs, ys), i) == A.Els.get(xs, i) : Maybe<&2, A.Row()>}:
   match xs i:
     case Nil{} +i0:
-      K.ff({A.Els.get(ys, i0) == A.Els.get(Nil{}, i0) : Maybe<&2, A.Row()>}, lt)
+      K.ff({A.Els.get(ys, i0) == A.Els.get(xs, i0) : Maybe<&2, A.Row()>}, lt)
     case Con{_, _} 0n:
       {==}
     case Con{_, rest} 1n+j:

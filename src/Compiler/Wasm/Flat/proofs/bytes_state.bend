@@ -268,7 +268,7 @@ def parts(+env: Fa.Env(), +kn: List<&2, By.Know>, -n: Nat, -es: List<&2, Nt.Exp>
 def Cut(as: List<&2, Cd.Atom>, +env: Fa.Env()) -> Syms():
   match as:
     case Nil{}:
-      Nil{}
+      as
     case Con{a, rest}:
       Con{Fa.Env.sym(env, a), Cut(rest, env)}
 

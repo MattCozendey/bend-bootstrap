@@ -142,7 +142,7 @@ def drop.app(xs: Sp.Bytes(), +ys: Sp.Bytes()) -> {List.drop(&2, Word(8n), List.a
           {==}
         case Con{_, _}:
           {==}
-    case Con{+x, +rest}:
+    case Con{_, +rest}:
       drop.app(rest, ys)
 
 # Pieces
@@ -187,12 +187,12 @@ def piece.read(p: Lk.Piece, +m: Nat, +r: Sp.Bytes(), h: Short(p)) -> {Sp.Pieces.
       (ek, +f) = h
       +n = List.length(&2, Word(8n), bs)
       +rest = List.append(&2, Word(8n), bs, r)
-      Equal.trans(Pieces(), Sp.Pieces.read(1n+m, Lk.Piece.put(Lk.Piece{k, i, bs}, r)), Read(m, Sd.Byte.to_u32(Sd.Byte.from_u32(k)), i, U32.from_nat(n), rest), Con{Lk.Piece{k, i, bs}, Sp.Pieces.read(m, r)},
+      Equal.trans(Pieces(), Sp.Pieces.read(1n+m, Lk.Piece.put(p, r)), Read(m, Sd.Byte.to_u32(Sd.Byte.from_u32(k)), i, U32.from_nat(n), rest), Con{p, Sp.Pieces.read(m, r)},
         read.now(m, Sd.Byte.from_u32(k), i, U32.from_nat(n), rest),
-        (%Equal.sym(U32, Sd.Byte.to_u32(Sd.Byte.from_u32(k)), k, ek) : {Read(m, _, i, U32.from_nat(n), rest) == Con{Lk.Piece{k, i, bs}, Sp.Pieces.read(m, r)} : Pieces()};
-         %Equal.sym(Nat, U32.to_nat(U32.from_nat(n)), n, U321.to.from(n, f)) : {Con{Lk.Piece{k, i, List.take(&2, Word(8n), rest, _)}, Sp.Pieces.read(m, List.drop(&2, Word(8n), rest, _))} == Con{Lk.Piece{k, i, bs}, Sp.Pieces.read(m, r)} : Pieces()};
-         %Equal.sym(Sp.Bytes(), List.take(&2, Word(8n), rest, n), bs, take.app(bs, r)) : {Con{Lk.Piece{k, i, _}, Sp.Pieces.read(m, List.drop(&2, Word(8n), rest, n))} == Con{Lk.Piece{k, i, bs}, Sp.Pieces.read(m, r)} : Pieces()};
-         %Equal.sym(Sp.Bytes(), List.drop(&2, Word(8n), rest, n), r, drop.app(bs, r)) : {Con{Lk.Piece{k, i, bs}, Sp.Pieces.read(m, _)} == Con{Lk.Piece{k, i, bs}, Sp.Pieces.read(m, r)} : Pieces()};
+        (%Equal.sym(U32, Sd.Byte.to_u32(Sd.Byte.from_u32(k)), k, ek) : {Read(m, _, i, U32.from_nat(n), rest) == Con{p, Sp.Pieces.read(m, r)} : Pieces()};
+         %Equal.sym(Nat, U32.to_nat(U32.from_nat(n)), n, U321.to.from(n, f)) : {Con{Lk.Piece{k, i, List.take(&2, Word(8n), rest, _)}, Sp.Pieces.read(m, List.drop(&2, Word(8n), rest, _))} == Con{p, Sp.Pieces.read(m, r)} : Pieces()};
+         %Equal.sym(Sp.Bytes(), List.take(&2, Word(8n), rest, n), bs, take.app(bs, r)) : {Con{Lk.Piece{k, i, _}, Sp.Pieces.read(m, List.drop(&2, Word(8n), rest, n))} == Con{p, Sp.Pieces.read(m, r)} : Pieces()};
+         %Equal.sym(Sp.Bytes(), List.drop(&2, Word(8n), rest, n), r, drop.app(bs, r)) : {Con{p, Sp.Pieces.read(m, _)} == Con{p, Sp.Pieces.read(m, r)} : Pieces()};
          {==}))
 
 def read.nil(n: Nat) -> {Sp.Pieces.read(n, Nil{}) == Nil{} : Pieces()}:
@@ -207,9 +207,9 @@ def pieces.read(ps: Pieces(), n: Nat, h: All.short(ps), e: Yes(Nat.is_le(List.le
   match ps n:
     case Nil{} +m:
       read.nil(m)
-    case Con{+p, +rest} 0n:
-      K.ff({Sp.Pieces.read(0n, Lk.Pieces.put(Con{p, rest}, Nil{})) == Con{p, rest} : Pieces()}, e)
+    case Con{_, _} 0n:
+      K.ff({Sp.Pieces.read(0n, Lk.Pieces.put(ps, Nil{})) == ps : Pieces()}, e)
     case Con{+p, +rest} 1n++m:
       (a, b) = h
-      Equal.trans(Pieces(), Sp.Pieces.read(1n+m, Lk.Piece.put(p, Lk.Pieces.put(rest, Nil{}))), Con{p, Sp.Pieces.read(m, Lk.Pieces.put(rest, Nil{}))}, Con{p, rest}, piece.read(p, m, Lk.Pieces.put(rest, Nil{}), a),
+      Equal.trans(Pieces(), Sp.Pieces.read(1n+m, Lk.Piece.put(p, Lk.Pieces.put(rest, Nil{}))), Con{p, Sp.Pieces.read(m, Lk.Pieces.put(rest, Nil{}))}, ps, piece.read(p, m, Lk.Pieces.put(rest, Nil{}), a),
         Equal.cong(Pieces(), Pieces(), x => Con{p, x}, Sp.Pieces.read(m, Lk.Pieces.put(rest, Nil{})), rest, pieces.read(rest, m, b, e)))

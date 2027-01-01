@@ -51,7 +51,7 @@ def swap_is(ds: Defs(), +d: Bk.Def) -> {E.Defs.swap(ds, d) == Sl.Defs.swap(ds, d
       {==}
     case Con{Bk.Def{+a, +T, +v, +o}, +r} Bk.Def{+b, +T2, +v2, +o2}:
       +old : Bk.Def = Bk.Def{a, T, v, o}
-      +d : Bk.Def = Bk.Def{b, T2, v2, o2}
+      +d : Bk.Def = d
       %Equal.sym(Bool, Nm.Name.same(a, b), Sd.Name.is_eq(a, b), Np.same.is(a, b)) : {Sl.Defs.put.if(_, d, old, u => E.Defs.swap(r, d), r) == Sl.Defs.put.if(Sd.Name.is_eq(a, b), d, old, u => Sl.Defs.swap(r, d), r) : Defs()}
       swap_if(Sd.Name.is_eq(a, b), old, r, d, swap_is(r, d))
 
@@ -130,7 +130,7 @@ def next_is(ds: Defs(), +n: R.Name()) -> {E.Defs.next(ds, n) == Names.next(Sl.De
 def none_if(b: Bool, -d: Bk.Def, -r: Bool, -m: Maybe<Bk.Def>, h: {Bool.or(b, r) == False{} : Bool}, go: {r == False{} : Bool} -> {m == None{} : Maybe<Bk.Def>}) -> {Ev.Book.get.if(b, d, m) == None{} : Maybe<Bk.Def>}:
   match b:
     case True{}:
-      K.ft({Ev.Book.get.if(True{}, d, m) == None{} : Maybe<Bk.Def>}, h)
+      K.ft({Ev.Book.get.if(b, d, m) == None{} : Maybe<Bk.Def>}, h)
     case False{}:
       go(h)
 
@@ -146,7 +146,7 @@ def old_if(m: Maybe<&2, Bool>, +ds: Defs(), +n: R.Name(), em: {H.Counted(Sl.Defs
     case Some{_}:
       Equal.cong(Maybe<Bk.Def>, Maybe<&2, Bk.Def>, d => E.Def.kept(d), E.Book.find(ds, n), Ev.Book.get(ds, n), find_is(ds, n))
     case None{}:
-      %Equal.sym(Maybe<Bk.Def>, Ev.Book.get(ds, n), None{}, none_get(ds, n, H.none_there(ds, n, em))) : {None{} == E.Def.kept(_) : Maybe<&2, Bk.Def>}
+      %Equal.sym(Maybe<Bk.Def>, Ev.Book.get(ds, n), m, none_get(ds, n, H.none_there(ds, n, em))) : {m == E.Def.kept(_) : Maybe<&2, Bk.Def>}
       {==}
 
 # the def before the change, of the book ds, that has the names of the book bs
@@ -178,7 +178,7 @@ def swap_add(ds: Defs(), +d: Bk.Def, h: {H.Counted(Sl.Defs.count(ds, L.Def.name(
       {==}
     case Con{Bk.Def{+a, +T, +v, +o}, +r} Bk.Def{+n, +T2, +v2, +o2}:
       +old : Bk.Def = Bk.Def{a, T, v, o}
-      +d : Bk.Def = Bk.Def{n, T2, v2, o2}
+      +d : Bk.Def = d
       +b = Sd.Name.is_eq(a, n)
       zero_two({Sl.Defs.put.if(b, d, old, u => Sl.Defs.swap(r, d), r) == Con{old, Sl.Defs.add(r, d)} : Defs()}, b, Sl.Defs.count(r, L.Def.name(d)), h, eb => go =>
         %Equal.sym(Bool, b, False{}, eb) : {Sl.Defs.put.if(_, d, old, u => Sl.Defs.swap(r, d), r) == Con{old, Sl.Defs.add(r, d)} : Defs()}
@@ -229,11 +229,11 @@ def change_before(+ds: Defs(), +open: R.Names(), +d: Bk.Def, +at: R.Name(), +is_
 def change_is(m: Maybe<&2, Bool>, i: D.Instance, c: Sl.Change, em: {Nm.Trie.get(Bool, Sl.Change.name(c), H.Known(Sl.Instance.book(i))) == m : Maybe<&2, Bool>}) -> {E.Instance.change(m, i, E.Change.seen(m, c)) == Sl.Instance.change(i, E.Change.seen(m, c)) : D.Instance}:
   match m i c:
     case Some{+b} D.Instance{+ds, +open} Sl.Change.put{+d, +is_open}:
-      change_put(Some{b}, ds, open, d, is_open, em)
+      change_put(m, ds, open, d, is_open, em)
     case None{} D.Instance{+ds, +open} Sl.Change.put{+d, +is_open}:
-      change_put(None{}, ds, open, d, is_open, em)
-    case Some{+b} D.Instance{+ds, +open} Sl.Change.before{+d, +at, +is_open}:
-      change_put(Some{b}, ds, open, d, is_open, em)
+      change_put(m, ds, open, d, is_open, em)
+    case Some{+b} D.Instance{+ds, +open} Sl.Change.before{+d, _, +is_open}:
+      change_put(m, ds, open, d, is_open, em)
     case None{} D.Instance{+ds, +open} Sl.Change.before{+d, +at, +is_open}:
       change_before(ds, open, d, at, is_open, em)
     case Some{_} D.Instance{+ds, +open} Sl.Change.drop{+k}:

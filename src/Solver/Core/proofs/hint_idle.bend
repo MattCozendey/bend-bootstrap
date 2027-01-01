@@ -66,14 +66,14 @@ def want_ends(ws: Wants(), +i: D.Instance, +over: Nm.Trie<Bool>, +world: List<&2
       h({==})
     case Con{V.Want{+ks, +step}, +rest}:
       +st = Nat.max(step, V.Wants.step(rest))
-      taken_ends(V.Runs.best(rs, st, V.Job.pick(V.Job.of(V.Wants.names(Con{V.Want{ks, step}, rest}), st, i, x, ps, ones), u => V.Wants.plain(Con{V.Want{ks, step}, rest}, over), ks, st, i, x, ps, ones), Sl.Instance.open(i)), world, x, ps, ones, fs, g, Sl.Instance.open(i), names, over, qs)
+      taken_ends(V.Runs.best(rs, st, V.Job.pick(V.Job.of(V.Wants.names(ws), st, i, x, ps, ones), u => V.Wants.plain(ws, over), ks, st, i, x, ps, ones), Sl.Instance.open(i)), world, x, ps, ones, fs, g, Sl.Instance.open(i), names, over, qs)
 
 def none_of(ws: Wants(), h: {V.Wants.any(ws) == False{} : Bool}) -> {ws == Nil{} : Wants()}:
   match ws:
     case Nil{}:
       {==}
-    case Con{+w, +rest}:
-      K.ft({Con{w, rest} == Nil{} : Wants()}, h)
+    case Con{_, _}:
+      K.ft({ws == Nil{} : Wants()}, h)
 
 def then_ends(first: Bool, +ws: Wants(), +more: Wants(), +i: D.Instance, +over: Nm.Trie<Bool>, +world: List<&2, Bk.Term>, +x: Sh.Shelf, +ps: List<&2, V.Part>, +ones: Nm.Trie<On.One>, +fs: List<&2, V.Failed>, +rs: List<&2, V.Run>, +g: Nm.Trie<V.Glance>, -names: Nm.Trie<Bool>, -qs: Sm.Qs(),
   +ew: {V.Wants.of(qs, names, False{}, x, ps, ones, fs, Sl.Instance.open(i), over) == ws : Wants()}, h: {first == False{} : Bool} -> {V.Wants.any(ws) == False{} : Bool}) -> Ends(V.Work.then(first, ws, u => more, i, over, world, x, ps, ones, fs, rs, g), Sl.Instance.open(i), names, over, qs):
@@ -81,7 +81,7 @@ def then_ends(first: Bool, +ws: Wants(), +more: Wants(), +i: D.Instance, +over: 
     case True{}:
       want_ends(ws, i, over, world, x, ps, ones, fs, rs, g, names, qs, e => Equal.trans(Wants(), V.Wants.of(qs, names, False{}, x, ps, ones, fs, Sl.Instance.open(i), over), ws, Nil{}, ew, e))
     case False{}:
-      want_ends(more, i, over, world, x, ps, ones, fs, rs, g, names, qs, _ => Equal.trans(Wants(), V.Wants.of(qs, names, False{}, x, ps, ones, fs, Sl.Instance.open(i), over), ws, Nil{}, ew, none_of(ws, h({==}))))
+      want_ends(more, i, over, world, x, ps, ones, fs, rs, g, names, qs, _ => Equal.trans(Wants(), V.Wants.of(qs, names, first, x, ps, ones, fs, Sl.Instance.open(i), over), ws, Nil{}, ew, none_of(ws, h({==}))))
 
 def of_ends(t: V.Tried, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: Sm.Qs(), +again: Bool) -> Ends(V.Work.of(t, i, names, over, qs, again), Sl.Instance.open(i), names, over, qs):
   match t:
@@ -207,9 +207,9 @@ def rest_ends(+n: Nat, t: V.Tried, +i: D.Instance, +fuel: U32, +qs: Sm.Qs(), +na
   match t i tt h:
     case t i _ Rested.paid{e}:
       Sm.Ended.paid{no_fuel(n, fuel, e)}
-    case V.Tried{+world, +x, +ps, +ones, +fs, +rs, +g} D.Instance{+book, +open} Sp.Tried.Of{_, +sf, _, _, _, _, _} Rested.idle{h}:
+    case V.Tried{+world, +x, +ps, +ones, +fs, +rs, _} D.Instance{+book, +open} Sp.Tried.Of{_, +sf, _, _, _, _, _} Rested.idle{h}:
       Sm.Ended.quiet{quiet(world, x, ps, ones, fs, rs, Nm.Trie.empty{}, qs, book, open, world, sf,
-        (%eo : {V.Wants.of(qs, Sp.Names.marked(D.Instance{book, open}), False{}, x, ps, ones, fs, open, _) == Nil{} : Wants()}; %en : {V.Wants.of(qs, _, False{}, x, ps, ones, fs, open, over) == Nil{} : Wants()}; h))}
+        (%eo : {V.Wants.of(qs, Sp.Names.marked(i), False{}, x, ps, ones, fs, open, _) == Nil{} : Wants()}; %en : {V.Wants.of(qs, _, False{}, x, ps, ones, fs, open, over) == Nil{} : Wants()}; h))}
 
 # the page after the work y: what Co.paid says of it, and something is known of each question, or no fuel is left
 def paid(y: V.Worked & V.Stay, +i: D.Instance, +t: V.Tried, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +fuel: U32, +qs: Sm.Qs(), +eg: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}, +tt: Sp.Tried.Ok(i, t),
@@ -218,11 +218,11 @@ def paid(y: V.Worked & V.Stay, +i: D.Instance, +t: V.Tried, +more: List<&2, V.Tr
   k: Sm.Goes(i, qs, Co.At(i, t, more, turns), fuel, R)) ->
   R(V.Paid.of(y, i, Sp.Names.marked(i), Co.Bad(i), Co.Whole(i), V.Open.over(Sl.Instance.open(i), V.Tried.x(t)), more, turns, fuel)):
   match y ok g hr:
-    case (V.Worked{+n, +u}, st) +ok G.Grows{+ew, +ex, ps, cl, gh, kn} hr:
+    case (V.Worked{+n, +u}, st) +ok G.Grows{+ew, +ex, _, _, _, _} hr:
       +open = Sl.Instance.open(i)
       +over = V.Open.over(open, V.Tried.x(t))
       +eo = Equal.cong(Sh.Shelf, Nm.Trie<Bool>, x => V.Open.over(open, x), V.Tried.x(t), V.Tried.x(u), Equal.sym(Sh.Shelf, V.Tried.x(u), V.Tried.x(t), ex))
-      (Co.paid((V.Worked{n, u}, st), i, t, more, turns, fuel, eg, tt, ts, us, ok, G.Grows{ew, ex, ps, cl, gh, kn}, hs,
+      (Co.paid((V.Worked{n, u}, st), i, t, more, turns, fuel, eg, tt, ts, us, ok, g, hs,
         y2 => Sm.Ended<i, qs, Sm.Core(P.Paid.c(Pair.fst(V.Paid, V.Stay, y2))), P.Paid.fuel(Pair.fst(V.Paid, V.Stay, y2))> -> R(y2),
         y2 => w => s2 => e => k(y2, w, s2, e)))(rest_ends(n, u, i, fuel, qs, Sp.Names.marked(i), over, {==}, eo, ok, hr))
 
@@ -248,7 +248,7 @@ def work_ends(c: V.Compiled, +i: D.Instance, +fuel: U32, +qs: Sm.Qs(), +again: B
   match c r:
     case V.Compiled{+j, +names, +bad, +whole, +over, +t, +more, +turns} Sp.Compiled.Of{ei, +en, eb, +eg, ew, eo, +tt, ts, us}:
       +m = Sp.Names.marked(i)
-      go : Goal(i, fuel, qs, again, st, R, V.Compiled{j, names, bad, whole, over, t, more, turns}) = (%Equal.sym(D.Instance, j, i, ei) : Goal(i, fuel, qs, again, st, R, V.Compiled{_, names, bad, whole, over, t, more, turns})
+      go : Goal(i, fuel, qs, again, st, R, c) = (%Equal.sym(D.Instance, j, i, ei) : Goal(i, fuel, qs, again, st, R, V.Compiled{_, names, bad, whole, over, t, more, turns})
         %Equal.sym(List<&2, Sl.Hint>, bad, V.Hints.bad(Sl.Instance.book(i), names), eb) : Goal(i, fuel, qs, again, st, R, V.Compiled{i, names, _, whole, over, t, more, turns})
         %Equal.sym(Bool, whole, V.Names.marked(Sl.Instance.open(i), names), ew) : Goal(i, fuel, qs, again, st, R, V.Compiled{i, names, V.Hints.bad(Sl.Instance.book(i), names), _, over, t, more, turns})
         %Equal.sym(Nm.Trie<Bool>, over, V.Open.over(Sl.Instance.open(i), V.Tried.x(t)), eo) : Goal(i, fuel, qs, again, st, R, V.Compiled{i, names, V.Hints.bad(Sl.Instance.book(i), names), V.Names.marked(Sl.Instance.open(i), names), _, t, more, turns})

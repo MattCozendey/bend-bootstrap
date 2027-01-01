@@ -59,7 +59,7 @@ import ../../Flat/proofs/whole_plain.bend as Who
 def Longs(ds: List<&2, Bk.Def>) -> Fn.Keys():
   match ds:
     case Nil{}:
-      Nil{}
+      ds
     case Con{Bk.Def{_, _, v, _}, rest}:
       Fk.Long.names(v, Longs(rest))
 
@@ -107,7 +107,7 @@ def in.long.mat(k: Fn.Key(), +r: Fn.Keys(), +x: Fn.Key(), h: Fn.In(r, x)) -> Fn.
     case Nil{}:
       h
     case Con{+b, +rest}:
-      Fn.in.more(Con{b, rest}, r, x, h)
+      Fn.in.more(k, r, x, h)
 
 def in.long.tail(t: Bk.Term, +r: Fn.Keys(), +x: Fn.Key(), h: Fn.In(r, x)) -> Fn.In(Fk.Long.names(t, r), x):
   match t:
@@ -163,7 +163,7 @@ def sub.long.mat(k: Fn.Key(), +r1: Fn.Keys(), +r2: Fn.Keys(), h: Fn.Sub(r1, r2))
     case Nil{}:
       h
     case Con{+b, +rest}:
-      (Fn.in.first(Con{b, rest}, r2), Fn.sub.more(r1, Con{b, rest}, r2, h))
+      (Fn.in.first(k, r2), Fn.sub.more(r1, k, r2, h))
 
 def sub.long.ext(t: Bk.Term, +r1: Fn.Keys(), +r2: Fn.Keys(), h: Fn.Sub(r1, r2)) -> Fn.Sub(Fk.Long.names(t, r1), Fk.Long.names(t, r2)):
   match t:
@@ -242,7 +242,7 @@ def get.sub.if(b: Bool, +n: Fn.Key(), +T: Bk.Term, +v0: Bk.Term, +o: Bool, +rest
 def get.sub(ds: List<&2, Bk.Def>, +k: Fn.Key(), +v: Bk.Term, e: {Gh.bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}) -> Fn.Sub(Fk.Long.names(v, Nil{}), Longs(ds)):
   match ds:
     case Nil{}:
-      Empty.absurd(Fn.Sub(Fk.Long.names(v, Nil{}), Nil{}), {(%e : {\{None: Unit; \{Some: f0 => Empty; \{}}} : Maybe<Bk.Term> -> Type}(_); Unit{}) : Empty})
+      Empty.absurd(Fn.Sub(Fk.Long.names(v, ds), ds), {(%e : {\{None: Unit; \{Some: f0 => Empty; \{}}} : Maybe<Bk.Term> -> Type}(_); Unit{}) : Empty})
     case Con{Bk.Def{+n, +T, +v0, +o}, +rest}:
       get.sub.if(Sd.Name.is_eq(n, k), n, T, v0, o, rest, k, v, e, q => get.sub(rest, k, v, q))
 
@@ -278,11 +278,11 @@ def keys.with(fd: Bool, takes: Bool, a: Maybe<&2, Nat>, +sg: Nm.Trie<Nv.Sig>, +n
     case True{}:
       match takes a:
         case True{} Some{1n+(+m)}:
-          fun.keys.whole(Nat.min(1n+m, Nv.Sig.limit()), sg, ns, nt, k, v, Fc.Def.args(True{}, v))
+          fun.keys.whole(Nat.min(1n+m, Nv.Sig.limit()), sg, ns, nt, k, v, Fc.Def.args(takes, v))
         case True{} Some{0n}:
-          fun.keys.whole(1n, sg, ns, nt, k, v, Fc.Def.args(True{}, v))
+          fun.keys.whole(1n, sg, ns, nt, k, v, Fc.Def.args(takes, v))
         case True{} None{}:
-          fun.keys.whole(1n, sg, ns, nt, k, v, Fc.Def.args(True{}, v))
+          fun.keys.whole(1n, sg, ns, nt, k, v, Fc.Def.args(takes, v))
         case False{} _:
           run.keys.whole(sg, ns, nt, k, v)
 
@@ -290,20 +290,20 @@ def side.pick(s: Nt.Side, +ds: List<&2, Bk.Def>, +k: Fn.Key(), +v: Bk.Term, th: 
   match s:
     case Nt.Side.call{}:
       (a, _) = th
-      +bs = Wa.Blocks(ds, Nt.Side.call{}, Cf.core(k, v))
-      %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(bs), Sl.Blocks.each(bs), Pe.side(Nt.Side.call{}, Wa.Tab(Nt.Side.call{}, ds, k, v), Pl.Def.args(Cf.core(k, v)), Wp.Def.with(Bw.Book.found(ds), Nv.Def.code(Nv.Sigs.of(ds), Cf.core(k, v))))) : Fk.Keys(Lk.Obj.labels(Ob.Obj.of(_)), Fe.Names(v))
+      +bs = Wa.Blocks(ds, s, Cf.core(k, v))
+      %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(bs), Sl.Blocks.each(bs), Pe.side(s, Wa.Tab(s, ds, k, v), Pl.Def.args(Cf.core(k, v)), Wp.Def.with(Bw.Book.found(ds), Nv.Def.code(Nv.Sigs.of(ds), Cf.core(k, v))))) : Fk.Keys(Lk.Obj.labels(Ob.Obj.of(_)), Fe.Names(v))
       a
     case Nt.Side.value{}:
       (_, r) = th
       (a, _) = r
-      +bs = Wa.Blocks(ds, Nt.Side.value{}, Cf.core(k, v))
-      %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(bs), Sl.Blocks.each(bs), Pe.side(Nt.Side.value{}, Wa.Tab(Nt.Side.value{}, ds, k, v), Pl.Def.args(Cf.core(k, v)), Wp.Def.with(Bw.Book.found(ds), Nv.Def.code(Nv.Sigs.of(ds), Cf.core(k, v))))) : Fk.Keys(Lk.Obj.labels(Ob.Obj.of(_)), Fe.Names(v))
+      +bs = Wa.Blocks(ds, s, Cf.core(k, v))
+      %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(bs), Sl.Blocks.each(bs), Pe.side(s, Wa.Tab(s, ds, k, v), Pl.Def.args(Cf.core(k, v)), Wp.Def.with(Bw.Book.found(ds), Nv.Def.code(Nv.Sigs.of(ds), Cf.core(k, v))))) : Fk.Keys(Lk.Obj.labels(Ob.Obj.of(_)), Fe.Names(v))
       a
     case Nt.Side.tree{}:
       (_, r) = th
       (_, a) = r
-      +bs = Wa.Blocks(ds, Nt.Side.tree{}, Cf.core(k, v))
-      %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(bs), Sl.Blocks.each(bs), Pe.side(Nt.Side.tree{}, Wa.Tab(Nt.Side.tree{}, ds, k, v), Pl.Def.args(Cf.core(k, v)), Wp.Def.with(Bw.Book.found(ds), Nv.Def.code(Nv.Sigs.of(ds), Cf.core(k, v))))) : Fk.Keys(Lk.Obj.labels(Ob.Obj.of(_)), Fe.Names(v))
+      +bs = Wa.Blocks(ds, s, Cf.core(k, v))
+      %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(bs), Sl.Blocks.each(bs), Pe.side(s, Wa.Tab(s, ds, k, v), Pl.Def.args(Cf.core(k, v)), Wp.Def.with(Bw.Book.found(ds), Nv.Def.code(Nv.Sigs.of(ds), Cf.core(k, v))))) : Fk.Keys(Lk.Obj.labels(Ob.Obj.of(_)), Fe.Names(v))
       a
 
 def side.keys(+s: Nt.Side, +ds: List<&2, Bk.Def>, +k: Fn.Key(), +v: Bk.Term) -> Fk.Keys(Lk.Obj.labels(Wa.Obj(ds, s, Cf.core(k, v))), Fe.Names(v)):
@@ -341,8 +341,8 @@ def items.keys(qs: Wa.Qs(), +ds: List<&2, Bk.Def>, +r: List<&2, Nb.Part>, h: It.
 def in.mem.if(b: Bool, +x: Fn.Key(), +rest: Fn.Keys(), +k: Fn.Key(), e: {Sd.Name.is_eq(x, k) == b : Bool}, h: {Bool.or(b, Fn.has(rest, k)) == True{} : Bool}, ih: Fn.In(rest, k) -> {La.Mem(rest, k) == True{} : Bool}) -> {Bool.or(Cmp.is_eq(Lk.Name.cmp(k, x)), La.Mem(rest, k)) == True{} : Bool}:
   match b:
     case True{}:
-      %Np.name.eq(x, k, e) : {Bool.or(Cmp.is_eq(Lk.Name.cmp(_, x)), La.Mem(rest, _)) == True{} : Bool}
-      %Equal.sym(Cmp, Lk.Name.cmp(x, x), EQ{}, La.name.refl(x)) : {Bool.or(Cmp.is_eq(_), La.Mem(rest, x)) == True{} : Bool}
+      %Np.name.eq(x, k, e) : {Bool.or(Cmp.is_eq(Lk.Name.cmp(_, x)), La.Mem(rest, _)) == b : Bool}
+      %Equal.sym(Cmp, Lk.Name.cmp(x, x), EQ{}, La.name.refl(x)) : {Bool.or(Cmp.is_eq(_), La.Mem(rest, x)) == b : Bool}
       {==}
     case False{}:
       Lb.or.right(Cmp.is_eq(Lk.Name.cmp(k, x)), La.Mem(rest, k), ih(h))
@@ -415,7 +415,7 @@ def within.cat(xs: La.Names(), +ys: La.Names(), +zs: La.Names(), h1: Lb.Within(x
   match xs:
     case Nil{}:
       h2
-    case Con{+x, +rest}:
+    case Con{_, +rest}:
       (hx, hrest) = h1
       (hx, within.cat(rest, ys, zs, hrest, h2))
 
@@ -445,7 +445,7 @@ def within.cat.l(xs: La.Names(), +ys: La.Names(), +zs: La.Names(), h: Lb.Within(
 def mem.within.if(b: Bool, +x: La.Name(), +rest: La.Names(), +ys: La.Names(), +k: La.Name(), eb: {Cmp.is_eq(Lk.Name.cmp(k, x)) == b : Bool}, h: {Bool.or(b, La.Mem(rest, k)) == True{} : Bool}, hx: {La.Mem(ys, x) == True{} : Bool}, ih: {La.Mem(rest, k) == True{} : Bool} -> {La.Mem(ys, k) == True{} : Bool}) -> {La.Mem(ys, k) == True{} : Bool}:
   match b:
     case True{}:
-      %Equal.sym(La.Name(), k, x, O.name.eq(k, x, E.is.eq(Lk.Name.cmp(k, x), eb))) : {La.Mem(ys, _) == True{} : Bool}
+      %Equal.sym(La.Name(), k, x, O.name.eq(k, x, E.is.eq(Lk.Name.cmp(k, x), eb))) : {La.Mem(ys, _) == b : Bool}
       hx
     case False{}:
       ih(h)

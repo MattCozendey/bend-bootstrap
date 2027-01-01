@@ -60,7 +60,7 @@ def Defs() -> Data:
 def question_both(+k: U32, +ds: Defs(), q: Maybe<&2, F.Question>, h: {Fa.Question.fast(k, ds, q) == True{} : Bool}) -> {F.Question.both(k, q) == True{} : Bool}:
   match q:
     case None{}:
-      K.ff({F.Question.both(k, None{}) == True{} : Bool}, h)
+      K.ff({F.Question.both(k, q) == True{} : Bool}, h)
     case Some{F.Question{+used, +ls}}:
       Gr.and.then(Fa.Defs.in_marks(ds, Fa.Defs.marks(used, Nm.Trie.empty{})),
         u => F.And.then(F.Book.whole(used), u => F.Defs.are_found(k, used, ls)),
@@ -84,8 +84,8 @@ def build_in_eq(+o: Bd.Own, few: Bool, +n: Nat, +ds: Defs(), +t: Nm.Trie<Bk.Def>
     case False{}:
       {==}
     case True{}:
-      +hf2 = {(%et : {F.Book.is_found_whole(Bd.Known.work(_), ds) == True{} : Bool}; hf) : {F.Book.is_found_whole(Bd.Known.work(Bd.Defs.of(ds)), ds) == True{} : Bool}}
-      %Equal.sym(Nm.Trie<Bk.Def>, t, Bd.Defs.of(ds), et) : {Bui.Book.build.in(Bui.Own.runtime(o), n, ds, _, True{}) == Bui.Book.build(Bui.Own.runtime(o), n, ds) : Bs()}
+      +hf2 = {(%et : {F.Book.is_found_whole(Bd.Known.work(_), ds) == few : Bool}; hf) : {F.Book.is_found_whole(Bd.Known.work(Bd.Defs.of(ds)), ds) == few : Bool}}
+      %Equal.sym(Nm.Trie<Bk.Def>, t, Bd.Defs.of(ds), et) : {Bui.Book.build.in(Bui.Own.runtime(o), n, ds, _, few) == Bui.Book.build(Bui.Own.runtime(o), n, ds) : Bs()}
       %hf2 : {Bui.Book.build.in(Bui.Own.runtime(o), n, ds, Bd.Defs.of(ds), _) == Bui.Book.build(Bui.Own.runtime(o), n, ds) : Bs()}
       {==}
 
@@ -100,8 +100,8 @@ def spirv_build_in_eq(+b: Slk.Box, +o: Bd.Own, few: Bool, +n: Nat, +ds: Defs(), 
     case False{}:
       {==}
     case True{}:
-      +hf2 = {(%et : {F.Book.is_found_whole(Bd.Known.work(_), ds) == True{} : Bool}; hf) : {F.Book.is_found_whole(Bd.Known.work(Bd.Defs.of(ds)), ds) == True{} : Bool}}
-      %Equal.sym(Nm.Trie<Bk.Def>, t, Bd.Defs.of(ds), et) : {Sb.Book.build.of(b, o, _, Bd.Known.of.with(n, ds, _, True{})) == Sb.Book.build(b, o, n, ds) : Bs()}
+      +hf2 = {(%et : {F.Book.is_found_whole(Bd.Known.work(_), ds) == few : Bool}; hf) : {F.Book.is_found_whole(Bd.Known.work(Bd.Defs.of(ds)), ds) == few : Bool}}
+      %Equal.sym(Nm.Trie<Bk.Def>, t, Bd.Defs.of(ds), et) : {Sb.Book.build.of(b, o, _, Bd.Known.of.with(n, ds, _, few)) == Sb.Book.build(b, o, n, ds) : Bs()}
       %hf2 : {Sb.Book.build.of(b, o, Bd.Defs.of(ds), Bd.Known.of.with(n, ds, Bd.Defs.of(ds), _)) == Sb.Book.build(b, o, n, ds) : Bs()}
       {==}
 
@@ -129,7 +129,7 @@ def unpack_walk(w: F.Walk, +k: U32, +n: Nat, +ds: Defs(), +T0: Bk.Term,
   ew: {F.Used.walk(n, F.Defs.of(ds)) == w : F.Walk},
   hq: {Fa.Question.fast(k, ds, F.Walk.question(T0, w, F.Links.on(F.Start.defs(T0), F.Trie.links(F.Defs.of(ds))))) == True{} : Bool}) -> FastData<ds>:
   match w:
-    case F.Walk{+seen, +out, +more, False{}}:
+    case F.Walk{_, _, _, False{}}:
       K.ff(FastData<ds>, hq)
     case F.Walk{+seen, +out, +more, True{}}:
       +u = F.Used.book(T0, out)
@@ -215,7 +215,7 @@ def found_in_body(+S: Defs(), +j: Nat, +es: Defs(), +i: Nat, +k: Name(), +T: Bk.
   +ec1: {Th.Term.is_closed(v1, 0n) == True{} : Bool}, +lv1: {Lv.Def.is_live(S, j, v1) == True{} : Bool},
   g: Hd.Got<es, k, k1, T1, v1>) -> D.Def.Good(es, i, Bk.Def{k, T, v, o}):
   match g:
-    case Hd.Got{+v2, +o2, +eg2, +ek, Hd.BodyOf.head{+eb}}:
+    case Hd.Got{_, _, _, _, Hd.BodyOf.head{+eb}}:
       K.ff(D.Def.Good(es, i, Bk.Def{k, T, v, o}),
         Equal.trans(Bool, False{}, Lv.Def.is_live(S, j, Bk.Term.Ref{k1}), True{},
           Equal.sym(Bool, Lv.Def.is_live(S, j, Bk.Term.Ref{k1}), False{}, He.head_dead(S, j, k1, fi1)),
@@ -356,21 +356,21 @@ def seal_one(o: Bool, q: Bool, +ds: Defs(), +es: Defs(), +T0: Bk.Term, +u: Defs(
     case True{} True{}:
       op1
     case True{} False{}:
-      K.ft(D.Def.Good(es, p, Bk.Def{j, U, w, False{}}), eo)
+      K.ft(D.Def.Good(es, p, Bk.Def{j, U, w, q}), eo)
     case False{} True{}:
-      K.ff(D.Def.Good(es, p, Bk.Def{j, U, w, True{}}), eo)
+      K.ff(D.Def.Good(es, p, Bk.Def{j, U, w, q}), eo)
     case False{} False{}:
       +ls = F.Links.on(F.Start.defs(T0), F.Trie.links(F.Defs.of(ds)))
-      +fiD = Gr.distinct(ds, hnew_d)(p, Bk.Def{k, T, v, False{}}, atD)
-      +egD = index_get(ds, p, k, Bk.Def{k, T, v, False{}}, fiD, atD)
-      +el = Fg.links_get_non_own(ds, T0, k, Bk.Def{k, T, v, False{}}, nk, egD)
-      +ns = {Equal.cong(Maybe<&2, F.Link>, Bool, m => F.Link.is_sealed(m), F.Links.get(k, ls), Some{F.Link.of(Bk.Def{k, T, v, False{}})}, el) : {F.Link.is_sealed(F.Links.get(k, ls)) == False{} : Bool}}
+      +fiD = Gr.distinct(ds, hnew_d)(p, Bk.Def{k, T, v, o}, atD)
+      +egD = index_get(ds, p, k, Bk.Def{k, T, v, o}, fiD, atD)
+      +el = Fg.links_get_non_own(ds, T0, k, Bk.Def{k, T, v, o}, nk, egD)
+      +ns = {Equal.cong(Maybe<&2, F.Link>, Bool, m => F.Link.is_sealed(m), F.Links.get(k, ls), Some{F.Link.of(Bk.Def{k, T, v, o})}, el) : {F.Link.is_sealed(F.Links.get(k, ls)) == o : Bool}}
       +has_u = Fg.in_marks_has(u, Nm.Trie.empty{}, k, hm, {==})
       +fi_k = Fg.lookup_seal(Sl.Defs.names(u), ls, es, k, as, nk, ns, has_u)
       +fi_j = {(%ek : Fg.FoundIn<es, _>; fi_k) : Fg.FoundIn<es, j>}
-      +fiE = Gr.distinct(es, hnew_e)(p, Bk.Def{j, U, w, False{}}, atE)
+      +fiE = Gr.distinct(es, hnew_e)(p, Bk.Def{j, U, w, o}, atE)
       +hb_w = {(%ek : {Fa.Term.before(w, _, seen) == True{} : Bool}; %bk : {Fa.Term.before(_, k, seen) == True{} : Bool}; hb) : {Fa.Term.before(w, j, seen) == True{} : Bool}}
-      found_in_good(es, p, j, U, w, False{}, seen, atE, fiE, prE, hb_w, fi_j)
+      found_in_good(es, p, j, U, w, o, seen, atE, fiE, prE, hb_w, fi_j)
 
 def seal_walk(rd: Defs(), re: Defs(), +pre_d: Defs(), +pre_e: Defs(), +ds: Defs(), +es: Defs(), +T0: Bk.Term, +u: Defs(), +p: Nat, +seen: Nm.Trie<Bool>,
   +eD: {List.append(&2, Bk.Def, pre_d, rd) == ds : Defs()},
@@ -391,7 +391,7 @@ def seal_walk(rd: Defs(), re: Defs(), +pre_d: Defs(), +pre_e: Defs(), +ds: Defs(
     case Nil{} Con{_, _} r_rest:
       Empty.absurd(D.Defs.Good(es, p, re), r_rest)
     case Con{_, _} Nil{} r_rest:
-      Empty.absurd(D.Defs.Good(es, p, Nil{}), r_rest)
+      Empty.absurd(D.Defs.Good(es, p, re), r_rest)
     case Con{Bk.Def{+k, +T, +v, +o}, +rd2} Con{Bk.Def{+j, +U, +w, +q}, +re2} Tuple{+ek, Tuple{_, Tuple{+eo, Tuple{bk, r2}}}}:
       (op1, op2) = op_rest
       +dd = {Bk.Def{k, T, v, o} : Bk.Def}

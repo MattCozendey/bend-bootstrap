@@ -122,7 +122,7 @@ def hole.at(es: List<&2, Dr.Ent>, +kd: List<&2, Cd.Def>, +gs: D.Rho(), h: R.True
     case Con{e, Nil{}}:
       hole.one(e, kd, gs, h)
     case Con{+e, Con{+e2, +rest}}:
-      Equal.trans(Maybe<&2, Cd.Val>, D.Rho.at(D.Ents.eval(kd, Con{e, Con{e2, rest}}, gs), 0n), D.Rho.at(D.Ents.eval(kd, Con{e2, rest}, gs), 0n), D.Rho.at(gs, 0n),
+      Equal.trans(Maybe<&2, Cd.Val>, D.Rho.at(D.Ents.eval(kd, es, gs), 0n), D.Rho.at(D.Ents.eval(kd, Con{e2, rest}, gs), 0n), D.Rho.at(gs, 0n),
         N.rho.old(D.Ents.eval(kd, Con{e2, rest}, gs), D.Ent.eval(kd, e, gs, D.Ents.eval(kd, Con{e2, rest}, gs)), 0n,
           (%Equal.sym(Nat, D.Rho.length(D.Ents.eval(kd, Con{e2, rest}, gs)), 1n+List.length(&2, Dr.Ent, rest), P.eval.length(Con{e2, rest}, kd, gs)) : R.True(Nat.is_lt(0n, _)); {==})),
         hole.at(Con{e2, rest}, kd, gs, hole.tail(e, e2, rest, h)))
@@ -135,9 +135,9 @@ def has.fill(so: Dr.Sort, -u: Fl.Val, h: R.True(D.Sort.has(so, Some{Fl.Val.nil{}
     case Dr.Sort.free{}:
       {==}
     case Dr.Sort.data{}:
-      K.ff(R.True(D.Sort.has(Dr.Sort.data{}, Some{u})), h)
-    case Dr.Sort.num{t}:
-      K.ff(R.True(D.Sort.has(Dr.Sort.num{t}, Some{u})), h)
+      K.ff(R.True(D.Sort.has(so, Some{u})), h)
+    case Dr.Sort.num{_}:
+      K.ff(R.True(D.Sort.has(so, Some{u})), h)
 
 def ent.fill(e: Dr.Ent, -u: Fl.Val, -us: Fl.Val, h: R.True(D.Ent.fits(e, Fl.Val.con{Fl.Val.nil{}, us}))) -> R.True(D.Ent.fits(e, Fl.Val.con{u, us})):
   match e:
@@ -206,23 +206,23 @@ def known.less(t: Dr.Tab, +kd: List<&2, Cd.Def>, +v: Cd.Val, +ys: Cd.Val) -> L.L
 def cost.size(ys: Cd.Val) -> W.Le(W.cost(ys), D.Held.size(ys)):
   match ys:
     case Cd.Val.con{+a, +b}:
-      W.le.trans(W.cost(Cd.Val.con{a, b}), 1n+Nat.add(W.own(a), W.cost(b)), 1n+Nat.add(W.own(a), D.Held.size(b)), W.entry.le(a, W.own(a), W.cost(b)), W.le.add(W.own(a), W.own(a), W.cost(b), D.Held.size(b), W.le.refl(W.own(a)), cost.size(b)))
+      W.le.trans(W.cost(ys), 1n+Nat.add(W.own(a), W.cost(b)), 1n+Nat.add(W.own(a), D.Held.size(b)), W.entry.le(a, W.own(a), W.cost(b)), W.le.add(W.own(a), W.own(a), W.cost(b), D.Held.size(b), W.le.refl(W.own(a)), cost.size(b)))
     case Cd.Val.nil{}:
-      W.le.refl(W.cost(Cd.Val.nil{}))
+      W.le.refl(W.cost(ys))
     case Cd.Val.lab{+k}:
-      W.le.refl(W.cost(Cd.Val.lab{k}))
+      W.le.refl(W.cost(ys))
     case Cd.Val.rfl{}:
-      W.le.refl(W.cost(Cd.Val.rfl{}))
+      W.le.refl(W.cost(ys))
     case Cd.Val.opq{}:
-      W.le.refl(W.cost(Cd.Val.opq{}))
+      W.le.refl(W.cost(ys))
     case Cd.Val.tup{+q, +a, +b}:
-      W.le.refl(W.cost(Cd.Val.tup{q, a, b}))
+      W.le.refl(W.cost(ys))
     case Cd.Val.fun{+d, +f, +vs}:
-      W.le.refl(W.cost(Cd.Val.fun{d, f, vs}))
+      W.le.refl(W.cost(ys))
     case Cd.Val.exp{+f, +vs}:
-      W.le.refl(W.cost(Cd.Val.exp{f, vs}))
+      W.le.refl(W.cost(ys))
     case Cd.Val.pap{+k, +d, +vs}:
-      W.le.refl(W.cost(Cd.Val.pap{k, d, vs}))
+      W.le.refl(W.cost(ys))
 
 # Places
 # ------

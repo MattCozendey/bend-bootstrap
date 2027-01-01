@@ -156,7 +156,7 @@ def regs.len(as: List<&2, U32>) -> {List.length(&2, List<&2, C.As>, Regs(as)) ==
   match as:
     case Nil{}:
       {==}
-    case Con{+a, +rest}:
+    case Con{_, +rest}:
       Equal.cong(Nat, Nat, x => 1n+x, List.length(&2, List<&2, C.As>, Regs(rest)), 1n+List.length(&2, U32, rest), regs.len(rest))
 
 def globals(+as: List<&2, U32>) -> {Md.Globals.content(as) == Sc.List.of(List.length(&2, List<&2, C.As>, Regs(as)), It.Gls.bytes(Regs(as), Nil{})) : Bs()}:

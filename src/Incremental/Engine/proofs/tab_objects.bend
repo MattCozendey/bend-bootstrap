@@ -34,7 +34,7 @@ import ../../../Compiler/Wasm/Build/impl.bend as Bui
 def not.true(b: Bool, h: {Bool.not(b) == True{} : Bool}) -> {b == False{} : Bool}:
   match b:
     case True{}:
-      K.ff({True{} == False{} : Bool}, h)
+      K.ff({b == False{} : Bool}, h)
     case False{}:
       {==}
 
@@ -131,7 +131,7 @@ def Uses(+o: Bui.Out, +ks: List<&2, List<&2, Word(8n)>>) -> Data:
 def Right(x: Maybe<&2, Bui.Out>, -m: Maybe<&2, Bui.Out>, -ks: List<&2, List<&2, Word(8n)>>) -> Data:
   match x:
     case Some{+o}:
-      K.P2({Some{o} == m : Maybe<&2, Bui.Out>}, Uses(o, ks))
+      K.P2({x == m : Maybe<&2, Bui.Out>}, Uses(o, ks))
     case None{}:
       Unit
 
@@ -146,7 +146,7 @@ def right.move(x: Maybe<&2, Bui.Out>, -y: Maybe<&2, Bui.Out>, +m: Maybe<&2, Bui.
   match x:
     case Some{+o}:
       (+e, +u) = r
-      Tuple{Equal.trans(Maybe<&2, Bui.Out>, Some{o}, m, w, e, f(o, ex, e, K.p2.fst(St.Sub(Bui.Out.names(o), ks), Homed(Ob.Obj.homes(Bui.Out.obj(o), Nil{}), ks), u))), u}
+      Tuple{Equal.trans(Maybe<&2, Bui.Out>, x, m, w, e, f(o, ex, e, K.p2.fst(St.Sub(Bui.Out.names(o), ks), Homed(Ob.Obj.homes(Bui.Out.obj(o), Nil{}), ks), u))), u}
     case None{}:
       Unit{}
 
@@ -201,7 +201,7 @@ def made.local(d: Maybe<&2, Bk.Def>, +k: List<&2, Word(8n)>, +nm: Hi.Named(d, k)
       %Equal.sym(Bd.Known, kn, Bd.Known{Bd.Known.fuel(kn), Bd.Known.sigs(kn), Bd.Known.ifaces(kn), Bd.Known.found(kn)}, known.eta(kn)) : {Some{Bui.Known.out(_, s, d0)} == Some{Bui.Known.out(Bd.Known{Bd.Known.fuel(kn), g, b, gd}, s, d0)} : Maybe<&2, Bui.Out>}
       Equal.cong(Bui.Out, Maybe<&2, Bui.Out>, x => Some{x}, Bui.Known.out(Bd.Known{Bd.Known.fuel(kn), Bd.Known.sigs(kn), Bd.Known.ifaces(kn), Bd.Known.found(kn)}, s, d0), Bui.Known.out(Bd.Known{Bd.Known.fuel(kn), g, b, gd}, s, d0),
         Kn.out.same(s, Bd.Known.fuel(kn), d0, Bd.Known.sigs(kn), g, Bd.Known.ifaces(kn), b, Bd.Known.found(kn), gd, h,
-          (%Na.made.names(d0, kn, s, o, Equal.sym(Maybe<&2, Bui.Out>, Some{o}, Bui.Known.made(Some{d0}, kn, s), e)) : K.Same(Bd.Iface, _, Bd.Known.ifaces(kn), b); i : K.Same(Bd.Iface, Na.Scoped(d0, kn), Bd.Known.ifaces(kn), b)),
+          (%Na.made.names(d0, kn, s, o, Equal.sym(Maybe<&2, Bui.Out>, Some{o}, Bui.Known.made(d, kn, s), e)) : K.Same(Bd.Iface, _, Bd.Known.ifaces(kn), b); i : K.Same(Bd.Iface, Na.Scoped(d0, kn), Bd.Known.ifaces(kn), b)),
           (%Equal.sym(List<&2, Word(8n)>, Bd.Def.name(d0), k, nm) : {Nm.Trie.get(Bd.Iface, _, Bd.Known.ifaces(kn)) == Nm.Trie.get(Bd.Iface, _, b) : Maybe<&2, Bd.Iface>}; r : {Nm.Trie.get(Bd.Iface, Bd.Def.name(d0), Bd.Known.ifaces(kn)) == Nm.Trie.get(Bd.Iface, Bd.Def.name(d0), b) : Maybe<&2, Bd.Iface>}), fq))
     case None{}:
       {==}
@@ -351,7 +351,7 @@ def all.step(b: Bool, c: Bool, +j: List<&2, Word(8n)>, +rest: List<&2, Nt.Home>,
     case True{} _:
       Tuple{picked.in(r, g, j, eb), next(e)}
     case False{} True{}:
-      K.ft(K.P2(St.In(Eg.Picked.names(r), j), Homed(rest, Eg.Picked.names(r))), Equal.trans(Bool, True{}, Fit.is_all(Eg.Homes.fit(rest, k, r, Eg.Fit.own{})), False{}, Equal.sym(Bool, Fit.is_all(Eg.Homes.fit(rest, k, r, Eg.Fit.own{})), True{}, e), own.not(rest, k, r)))
+      K.ft(K.P2(St.In(Eg.Picked.names(r), j), Homed(rest, Eg.Picked.names(r))), Equal.trans(Bool, c, Fit.is_all(Eg.Homes.fit(rest, k, r, Eg.Fit.own{})), b, Equal.sym(Bool, Fit.is_all(Eg.Homes.fit(rest, k, r, Eg.Fit.own{})), c, e), own.not(rest, k, r)))
     case False{} False{}:
       K.ff(K.P2(St.In(Eg.Picked.names(r), j), Homed(rest, Eg.Picked.names(r))), e)
 
@@ -388,9 +388,9 @@ def homes.mine(hs: List<&2, Nt.Home>, +k: List<&2, Word(8n)>, +r: Eg.Picked, +g:
 def homes.new(f: Eg.Fit, +o: Bui.Out, +j: List<&2, Word(8n)>, +st: Eg.Engine, e: {Hi.Fits(o, j, st) == f : Eg.Fit}) -> Homed(Hi.Homes(o), Eg.Picked.names(Hi.New.if(f, o, j, st))):
   match f:
     case Eg.Fit.all{}:
-      homes.all(Hi.Homes(o), j, Hi.From(o, j, st), Hi.from.good(o, j, st), Equal.cong(Eg.Fit, Bool, x => Fit.is_all(x), Hi.Fits(o, j, st), Eg.Fit.all{}, e))
+      homes.all(Hi.Homes(o), j, Hi.From(o, j, st), Hi.from.good(o, j, st), Equal.cong(Eg.Fit, Bool, x => Fit.is_all(x), Hi.Fits(o, j, st), f, e))
     case Eg.Fit.own{}:
-      homes.mine(Hi.Homes(o), j, Hi.From(o, j, st), Hi.from.good(o, j, st), Eg.Fit.all{}, Equal.cong(Eg.Fit, Bool, x => Fit.is_no(x), Hi.Fits(o, j, st), Eg.Fit.own{}, e))
+      homes.mine(Hi.Homes(o), j, Hi.From(o, j, st), Hi.from.good(o, j, st), Eg.Fit.all{}, Equal.cong(Eg.Fit, Bool, x => Fit.is_no(x), Hi.Fits(o, j, st), f, e))
     case Eg.Fit.no{}:
       homes.here(Hi.Homes(o), Hi.From(o, j, st), Hi.from.good(o, j, st))
 

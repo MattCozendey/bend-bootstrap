@@ -110,7 +110,7 @@ def Low.jump(f: Nt.Fn, +n: Nu.Nums) -> C.As:
 def Low.code(xs: List<&2, Em.Instr>, +n: Nu.Nums) -> List<&2, C.As>:
   match xs:
     case Nil{}:
-      Nil{}
+      xs
     case Con{Em.Instr.op{o}, rest}:
       Con{C.As.op{Low.op(o)}, Low.code(rest, n)}
     case Con{Em.Instr.i64{hi, lo}, rest}:

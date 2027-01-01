@@ -18,7 +18,7 @@ def Cmp.flip(o: Cmp) -> Cmp:
     case LT{}:
       GT{}
     case EQ{}:
-      EQ{}
+      o
     case GT{}:
       LT{}
 
@@ -26,74 +26,74 @@ def Cmp.flip(o: Cmp) -> Cmp:
 def Trans(p: Cmp, q: Cmp, r: Cmp) -> Data:
   match p q:
     case LT{} LT{}:
-      {r == LT{} : Cmp}
+      {r == p : Cmp}
     case LT{} EQ{}:
-      {r == LT{} : Cmp}
+      {r == p : Cmp}
     case LT{} GT{}:
       Unit
     case EQ{} LT{}:
-      {r == LT{} : Cmp}
+      {r == q : Cmp}
     case EQ{} EQ{}:
-      {r == EQ{} : Cmp}
+      {r == p : Cmp}
     case EQ{} GT{}:
-      {r == GT{} : Cmp}
+      {r == q : Cmp}
     case GT{} LT{}:
       Unit
     case GT{} EQ{}:
-      {r == GT{} : Cmp}
+      {r == p : Cmp}
     case GT{} GT{}:
-      {r == GT{} : Cmp}
+      {r == p : Cmp}
 
 def then.trans(p: Cmp, q: Cmp, -r: Cmp, p2: Cmp, q2: Cmp, -r2: Cmp, h: Trans(p, q, r), h2: Trans(p2, q2, r2)) -> Trans(Z.Label.then(p, p2), Z.Label.then(q, q2), Z.Label.then(r, r2)):
   match p q p2 q2:
     case LT{} LT{} LT{} LT{}:
-      %Equal.sym(Cmp, r, LT{}, h) : {Z.Label.then(_, r2) == LT{} : Cmp}
+      %Equal.sym(Cmp, r, p, h) : {Z.Label.then(_, r2) == p : Cmp}
       {==}
     case LT{} LT{} LT{} EQ{}:
-      %Equal.sym(Cmp, r, LT{}, h) : {Z.Label.then(_, r2) == LT{} : Cmp}
+      %Equal.sym(Cmp, r, p, h) : {Z.Label.then(_, r2) == p : Cmp}
       {==}
     case LT{} LT{} LT{} GT{}:
-      %Equal.sym(Cmp, r, LT{}, h) : {Z.Label.then(_, r2) == LT{} : Cmp}
+      %Equal.sym(Cmp, r, p, h) : {Z.Label.then(_, r2) == p : Cmp}
       {==}
     case LT{} LT{} EQ{} LT{}:
-      %Equal.sym(Cmp, r, LT{}, h) : {Z.Label.then(_, r2) == LT{} : Cmp}
+      %Equal.sym(Cmp, r, p, h) : {Z.Label.then(_, r2) == p : Cmp}
       {==}
     case LT{} LT{} EQ{} EQ{}:
-      %Equal.sym(Cmp, r, LT{}, h) : {Z.Label.then(_, r2) == LT{} : Cmp}
+      %Equal.sym(Cmp, r, p, h) : {Z.Label.then(_, r2) == p : Cmp}
       {==}
     case LT{} LT{} EQ{} GT{}:
-      %Equal.sym(Cmp, r, LT{}, h) : {Z.Label.then(_, r2) == LT{} : Cmp}
+      %Equal.sym(Cmp, r, p, h) : {Z.Label.then(_, r2) == p : Cmp}
       {==}
     case LT{} LT{} GT{} LT{}:
-      %Equal.sym(Cmp, r, LT{}, h) : {Z.Label.then(_, r2) == LT{} : Cmp}
+      %Equal.sym(Cmp, r, p, h) : {Z.Label.then(_, r2) == p : Cmp}
       {==}
     case LT{} LT{} GT{} EQ{}:
-      %Equal.sym(Cmp, r, LT{}, h) : {Z.Label.then(_, r2) == LT{} : Cmp}
+      %Equal.sym(Cmp, r, p, h) : {Z.Label.then(_, r2) == p : Cmp}
       {==}
     case LT{} LT{} GT{} GT{}:
-      %Equal.sym(Cmp, r, LT{}, h) : {Z.Label.then(_, r2) == LT{} : Cmp}
+      %Equal.sym(Cmp, r, p, h) : {Z.Label.then(_, r2) == p : Cmp}
       {==}
     case LT{} EQ{} LT{} LT{}:
-      %Equal.sym(Cmp, r, LT{}, h) : {Z.Label.then(_, r2) == LT{} : Cmp}
+      %Equal.sym(Cmp, r, p, h) : {Z.Label.then(_, r2) == p : Cmp}
       {==}
     case LT{} EQ{} LT{} EQ{}:
-      %Equal.sym(Cmp, r, LT{}, h) : {Z.Label.then(_, r2) == LT{} : Cmp}
+      %Equal.sym(Cmp, r, p, h) : {Z.Label.then(_, r2) == p : Cmp}
       {==}
     case LT{} EQ{} LT{} GT{}:
       Unit{}
     case LT{} EQ{} EQ{} LT{}:
-      %Equal.sym(Cmp, r, LT{}, h) : {Z.Label.then(_, r2) == LT{} : Cmp}
+      %Equal.sym(Cmp, r, p, h) : {Z.Label.then(_, r2) == p : Cmp}
       {==}
     case LT{} EQ{} EQ{} EQ{}:
-      %Equal.sym(Cmp, r, LT{}, h) : {Z.Label.then(_, r2) == LT{} : Cmp}
+      %Equal.sym(Cmp, r, p, h) : {Z.Label.then(_, r2) == p : Cmp}
       {==}
     case LT{} EQ{} EQ{} GT{}:
       Unit{}
     case LT{} EQ{} GT{} LT{}:
-      %Equal.sym(Cmp, r, LT{}, h) : {Z.Label.then(_, r2) == LT{} : Cmp}
+      %Equal.sym(Cmp, r, p, h) : {Z.Label.then(_, r2) == p : Cmp}
       {==}
     case LT{} EQ{} GT{} EQ{}:
-      %Equal.sym(Cmp, r, LT{}, h) : {Z.Label.then(_, r2) == LT{} : Cmp}
+      %Equal.sym(Cmp, r, p, h) : {Z.Label.then(_, r2) == p : Cmp}
       {==}
     case LT{} EQ{} GT{} GT{}:
       Unit{}
@@ -116,22 +116,22 @@ def then.trans(p: Cmp, q: Cmp, -r: Cmp, p2: Cmp, q2: Cmp, -r2: Cmp, h: Trans(p, 
     case LT{} GT{} GT{} GT{}:
       Unit{}
     case EQ{} LT{} LT{} LT{}:
-      %Equal.sym(Cmp, r, LT{}, h) : {Z.Label.then(_, r2) == LT{} : Cmp}
+      %Equal.sym(Cmp, r, q, h) : {Z.Label.then(_, r2) == q : Cmp}
       {==}
     case EQ{} LT{} LT{} EQ{}:
-      %Equal.sym(Cmp, r, LT{}, h) : {Z.Label.then(_, r2) == LT{} : Cmp}
+      %Equal.sym(Cmp, r, q, h) : {Z.Label.then(_, r2) == q : Cmp}
       {==}
     case EQ{} LT{} LT{} GT{}:
-      %Equal.sym(Cmp, r, LT{}, h) : {Z.Label.then(_, r2) == LT{} : Cmp}
+      %Equal.sym(Cmp, r, q, h) : {Z.Label.then(_, r2) == q : Cmp}
       {==}
     case EQ{} LT{} EQ{} LT{}:
-      %Equal.sym(Cmp, r, LT{}, h) : {Z.Label.then(_, r2) == LT{} : Cmp}
+      %Equal.sym(Cmp, r, q, h) : {Z.Label.then(_, r2) == q : Cmp}
       {==}
     case EQ{} LT{} EQ{} EQ{}:
-      %Equal.sym(Cmp, r, LT{}, h) : {Z.Label.then(_, r2) == LT{} : Cmp}
+      %Equal.sym(Cmp, r, q, h) : {Z.Label.then(_, r2) == q : Cmp}
       {==}
     case EQ{} LT{} EQ{} GT{}:
-      %Equal.sym(Cmp, r, LT{}, h) : {Z.Label.then(_, r2) == LT{} : Cmp}
+      %Equal.sym(Cmp, r, q, h) : {Z.Label.then(_, r2) == q : Cmp}
       {==}
     case EQ{} LT{} GT{} LT{}:
       Unit{}
@@ -140,29 +140,29 @@ def then.trans(p: Cmp, q: Cmp, -r: Cmp, p2: Cmp, q2: Cmp, -r2: Cmp, h: Trans(p, 
     case EQ{} LT{} GT{} GT{}:
       Unit{}
     case EQ{} EQ{} LT{} LT{}:
-      %Equal.sym(Cmp, r, EQ{}, h) : {Z.Label.then(_, r2) == LT{} : Cmp}
+      %Equal.sym(Cmp, r, p, h) : {Z.Label.then(_, r2) == p2 : Cmp}
       h2
     case EQ{} EQ{} LT{} EQ{}:
-      %Equal.sym(Cmp, r, EQ{}, h) : {Z.Label.then(_, r2) == LT{} : Cmp}
+      %Equal.sym(Cmp, r, p, h) : {Z.Label.then(_, r2) == p2 : Cmp}
       h2
     case EQ{} EQ{} LT{} GT{}:
       Unit{}
     case EQ{} EQ{} EQ{} LT{}:
-      %Equal.sym(Cmp, r, EQ{}, h) : {Z.Label.then(_, r2) == LT{} : Cmp}
+      %Equal.sym(Cmp, r, p, h) : {Z.Label.then(_, r2) == q2 : Cmp}
       h2
     case EQ{} EQ{} EQ{} EQ{}:
-      %Equal.sym(Cmp, r, EQ{}, h) : {Z.Label.then(_, r2) == EQ{} : Cmp}
+      %Equal.sym(Cmp, r, p, h) : {Z.Label.then(_, r2) == p : Cmp}
       h2
     case EQ{} EQ{} EQ{} GT{}:
-      %Equal.sym(Cmp, r, EQ{}, h) : {Z.Label.then(_, r2) == GT{} : Cmp}
+      %Equal.sym(Cmp, r, p, h) : {Z.Label.then(_, r2) == q2 : Cmp}
       h2
     case EQ{} EQ{} GT{} LT{}:
       Unit{}
     case EQ{} EQ{} GT{} EQ{}:
-      %Equal.sym(Cmp, r, EQ{}, h) : {Z.Label.then(_, r2) == GT{} : Cmp}
+      %Equal.sym(Cmp, r, p, h) : {Z.Label.then(_, r2) == p2 : Cmp}
       h2
     case EQ{} EQ{} GT{} GT{}:
-      %Equal.sym(Cmp, r, EQ{}, h) : {Z.Label.then(_, r2) == GT{} : Cmp}
+      %Equal.sym(Cmp, r, p, h) : {Z.Label.then(_, r2) == p2 : Cmp}
       h2
     case EQ{} GT{} LT{} LT{}:
       Unit{}
@@ -171,22 +171,22 @@ def then.trans(p: Cmp, q: Cmp, -r: Cmp, p2: Cmp, q2: Cmp, -r2: Cmp, h: Trans(p, 
     case EQ{} GT{} LT{} GT{}:
       Unit{}
     case EQ{} GT{} EQ{} LT{}:
-      %Equal.sym(Cmp, r, GT{}, h) : {Z.Label.then(_, r2) == GT{} : Cmp}
+      %Equal.sym(Cmp, r, q, h) : {Z.Label.then(_, r2) == q : Cmp}
       {==}
     case EQ{} GT{} EQ{} EQ{}:
-      %Equal.sym(Cmp, r, GT{}, h) : {Z.Label.then(_, r2) == GT{} : Cmp}
+      %Equal.sym(Cmp, r, q, h) : {Z.Label.then(_, r2) == q : Cmp}
       {==}
     case EQ{} GT{} EQ{} GT{}:
-      %Equal.sym(Cmp, r, GT{}, h) : {Z.Label.then(_, r2) == GT{} : Cmp}
+      %Equal.sym(Cmp, r, q, h) : {Z.Label.then(_, r2) == q : Cmp}
       {==}
     case EQ{} GT{} GT{} LT{}:
-      %Equal.sym(Cmp, r, GT{}, h) : {Z.Label.then(_, r2) == GT{} : Cmp}
+      %Equal.sym(Cmp, r, q, h) : {Z.Label.then(_, r2) == q : Cmp}
       {==}
     case EQ{} GT{} GT{} EQ{}:
-      %Equal.sym(Cmp, r, GT{}, h) : {Z.Label.then(_, r2) == GT{} : Cmp}
+      %Equal.sym(Cmp, r, q, h) : {Z.Label.then(_, r2) == q : Cmp}
       {==}
     case EQ{} GT{} GT{} GT{}:
-      %Equal.sym(Cmp, r, GT{}, h) : {Z.Label.then(_, r2) == GT{} : Cmp}
+      %Equal.sym(Cmp, r, q, h) : {Z.Label.then(_, r2) == q : Cmp}
       {==}
     case GT{} LT{} LT{} LT{}:
       Unit{}
@@ -209,65 +209,65 @@ def then.trans(p: Cmp, q: Cmp, -r: Cmp, p2: Cmp, q2: Cmp, -r2: Cmp, h: Trans(p, 
     case GT{} EQ{} LT{} LT{}:
       Unit{}
     case GT{} EQ{} LT{} EQ{}:
-      %Equal.sym(Cmp, r, GT{}, h) : {Z.Label.then(_, r2) == GT{} : Cmp}
+      %Equal.sym(Cmp, r, p, h) : {Z.Label.then(_, r2) == p : Cmp}
       {==}
     case GT{} EQ{} LT{} GT{}:
-      %Equal.sym(Cmp, r, GT{}, h) : {Z.Label.then(_, r2) == GT{} : Cmp}
+      %Equal.sym(Cmp, r, p, h) : {Z.Label.then(_, r2) == p : Cmp}
       {==}
     case GT{} EQ{} EQ{} LT{}:
       Unit{}
     case GT{} EQ{} EQ{} EQ{}:
-      %Equal.sym(Cmp, r, GT{}, h) : {Z.Label.then(_, r2) == GT{} : Cmp}
+      %Equal.sym(Cmp, r, p, h) : {Z.Label.then(_, r2) == p : Cmp}
       {==}
     case GT{} EQ{} EQ{} GT{}:
-      %Equal.sym(Cmp, r, GT{}, h) : {Z.Label.then(_, r2) == GT{} : Cmp}
+      %Equal.sym(Cmp, r, p, h) : {Z.Label.then(_, r2) == p : Cmp}
       {==}
     case GT{} EQ{} GT{} LT{}:
       Unit{}
     case GT{} EQ{} GT{} EQ{}:
-      %Equal.sym(Cmp, r, GT{}, h) : {Z.Label.then(_, r2) == GT{} : Cmp}
+      %Equal.sym(Cmp, r, p, h) : {Z.Label.then(_, r2) == p : Cmp}
       {==}
     case GT{} EQ{} GT{} GT{}:
-      %Equal.sym(Cmp, r, GT{}, h) : {Z.Label.then(_, r2) == GT{} : Cmp}
+      %Equal.sym(Cmp, r, p, h) : {Z.Label.then(_, r2) == p : Cmp}
       {==}
     case GT{} GT{} LT{} LT{}:
-      %Equal.sym(Cmp, r, GT{}, h) : {Z.Label.then(_, r2) == GT{} : Cmp}
+      %Equal.sym(Cmp, r, p, h) : {Z.Label.then(_, r2) == p : Cmp}
       {==}
     case GT{} GT{} LT{} EQ{}:
-      %Equal.sym(Cmp, r, GT{}, h) : {Z.Label.then(_, r2) == GT{} : Cmp}
+      %Equal.sym(Cmp, r, p, h) : {Z.Label.then(_, r2) == p : Cmp}
       {==}
     case GT{} GT{} LT{} GT{}:
-      %Equal.sym(Cmp, r, GT{}, h) : {Z.Label.then(_, r2) == GT{} : Cmp}
+      %Equal.sym(Cmp, r, p, h) : {Z.Label.then(_, r2) == p : Cmp}
       {==}
     case GT{} GT{} EQ{} LT{}:
-      %Equal.sym(Cmp, r, GT{}, h) : {Z.Label.then(_, r2) == GT{} : Cmp}
+      %Equal.sym(Cmp, r, p, h) : {Z.Label.then(_, r2) == p : Cmp}
       {==}
     case GT{} GT{} EQ{} EQ{}:
-      %Equal.sym(Cmp, r, GT{}, h) : {Z.Label.then(_, r2) == GT{} : Cmp}
+      %Equal.sym(Cmp, r, p, h) : {Z.Label.then(_, r2) == p : Cmp}
       {==}
     case GT{} GT{} EQ{} GT{}:
-      %Equal.sym(Cmp, r, GT{}, h) : {Z.Label.then(_, r2) == GT{} : Cmp}
+      %Equal.sym(Cmp, r, p, h) : {Z.Label.then(_, r2) == p : Cmp}
       {==}
     case GT{} GT{} GT{} LT{}:
-      %Equal.sym(Cmp, r, GT{}, h) : {Z.Label.then(_, r2) == GT{} : Cmp}
+      %Equal.sym(Cmp, r, p, h) : {Z.Label.then(_, r2) == p : Cmp}
       {==}
     case GT{} GT{} GT{} EQ{}:
-      %Equal.sym(Cmp, r, GT{}, h) : {Z.Label.then(_, r2) == GT{} : Cmp}
+      %Equal.sym(Cmp, r, p, h) : {Z.Label.then(_, r2) == p : Cmp}
       {==}
     case GT{} GT{} GT{} GT{}:
-      %Equal.sym(Cmp, r, GT{}, h) : {Z.Label.then(_, r2) == GT{} : Cmp}
+      %Equal.sym(Cmp, r, p, h) : {Z.Label.then(_, r2) == p : Cmp}
       {==}
 
 def then.flip(p: Cmp, -q: Cmp, -r: Cmp, h: {q == Cmp.flip(p) : Cmp}, -s: Cmp, g: {s == Cmp.flip(r) : Cmp}) -> {Z.Label.then(q, s) == Cmp.flip(Z.Label.then(p, r)) : Cmp}:
   match p:
     case LT{}:
-      %Equal.sym(Cmp, q, Cmp.flip(LT{}), h) : {Z.Label.then(_, s) == Cmp.flip(Z.Label.then(LT{}, r)) : Cmp}
+      %Equal.sym(Cmp, q, Cmp.flip(p), h) : {Z.Label.then(_, s) == Cmp.flip(Z.Label.then(p, r)) : Cmp}
       {==}
     case EQ{}:
-      %Equal.sym(Cmp, q, Cmp.flip(EQ{}), h) : {Z.Label.then(_, s) == Cmp.flip(Z.Label.then(EQ{}, r)) : Cmp}
+      %Equal.sym(Cmp, q, Cmp.flip(p), h) : {Z.Label.then(_, s) == Cmp.flip(Z.Label.then(p, r)) : Cmp}
       g
     case GT{}:
-      %Equal.sym(Cmp, q, Cmp.flip(GT{}), h) : {Z.Label.then(_, s) == Cmp.flip(Z.Label.then(GT{}, r)) : Cmp}
+      %Equal.sym(Cmp, q, Cmp.flip(p), h) : {Z.Label.then(_, s) == Cmp.flip(Z.Label.then(p, r)) : Cmp}
       {==}
 
 def first.lt(q: Cmp) -> Trans(LT{}, q, LT{}):
@@ -337,13 +337,13 @@ def label.trans(+a: List<&2, Nat>, +b: List<&2, Nat>, +c: List<&2, Nat>) -> Tran
     case Nil{} Con{_, _} Nil{}:
       Unit{}
     case Nil{} Con{+y, +ys} Con{+z, +zs}:
-      first.lt(Z.Label.cmp(Con{y, ys}, Con{z, zs}))
+      first.lt(Z.Label.cmp(b, c))
     case Con{_, _} Nil{} Nil{}:
       {==}
     case Con{_, _} Nil{} Con{_, _}:
       Unit{}
     case Con{+x, +xs} Con{+y, +ys} Nil{}:
-      last.gt(Z.Label.cmp(Con{x, xs}, Con{y, ys}))
+      last.gt(Z.Label.cmp(a, b))
     case Con{+x, +xs} Con{+y, +ys} Con{+z, +zs}:
       then.trans(Nat.cmp(x, y), Nat.cmp(y, z), Nat.cmp(x, z), Z.Label.cmp(xs, ys), Z.Label.cmp(ys, zs), Z.Label.cmp(xs, zs), nat.trans(x, y, z), label.trans(xs, ys, zs))
 
@@ -373,18 +373,18 @@ def label.eq.at(p: Cmp, +x: Nat, -y: Nat, +xs: List<&2, Nat>, -ys: List<&2, Nat>
       %r(h) : {Con{x, xs} == Con{x, _} : List<&2, Nat>}
       {==}
     case LT{}:
-      absurd({Con{x, xs} == Con{y, ys} : List<&2, Nat>}, LT{}, {==}, h)
+      absurd({Con{x, xs} == Con{y, ys} : List<&2, Nat>}, p, {==}, h)
     case GT{}:
-      absurd({Con{x, xs} == Con{y, ys} : List<&2, Nat>}, GT{}, {==}, h)
+      absurd({Con{x, xs} == Con{y, ys} : List<&2, Nat>}, p, {==}, h)
 
 def label.eq(+a: List<&2, Nat>, +b: List<&2, Nat>, h: {Z.Label.cmp(a, b) == EQ{} : Cmp}) -> {a == b : List<&2, Nat>}:
   match a b:
     case Nil{} Nil{}:
       {==}
     case Nil{} Con{+y, +ys}:
-      absurd({Nil{} == Con{y, ys} : List<&2, Nat>}, LT{}, {==}, h)
+      absurd({a == b : List<&2, Nat>}, LT{}, {==}, h)
     case Con{+x, +xs} Nil{}:
-      absurd({Con{x, xs} == Nil{} : List<&2, Nat>}, GT{}, {==}, h)
+      absurd({a == b : List<&2, Nat>}, GT{}, {==}, h)
     case Con{+x, +xs} Con{+y, +ys}:
       label.eq.at(Nat.cmp(x, y), x, y, xs, ys, {==}, h, z => label.eq(xs, ys, z), z => K.eq.nat(x, y, is.eq(Nat.cmp(x, y), z)))
 
@@ -411,13 +411,13 @@ def labels.trans(+a: List<&2, List<&2, Nat>>, +b: List<&2, List<&2, Nat>>, +c: L
     case Nil{} Con{_, _} Nil{}:
       Unit{}
     case Nil{} Con{+y, +ys} Con{+z, +zs}:
-      first.lt(Labels.cmp(Con{y, ys}, Con{z, zs}))
+      first.lt(Labels.cmp(b, c))
     case Con{_, _} Nil{} Nil{}:
       {==}
     case Con{_, _} Nil{} Con{_, _}:
       Unit{}
     case Con{+x, +xs} Con{+y, +ys} Nil{}:
-      last.gt(Labels.cmp(Con{x, xs}, Con{y, ys}))
+      last.gt(Labels.cmp(a, b))
     case Con{+x, +xs} Con{+y, +ys} Con{+z, +zs}:
       then.trans(Z.Label.cmp(x, y), Z.Label.cmp(y, z), Z.Label.cmp(x, z), Labels.cmp(xs, ys), Labels.cmp(ys, zs), Labels.cmp(xs, zs), label.trans(x, y, z), labels.trans(xs, ys, zs))
 
@@ -454,7 +454,7 @@ def Labels.put(b: Bool, x: List<&2, Nat>, y: List<&2, Nat>, rest: List<&2, List<
 def Labels.ins(+x: List<&2, Nat>, m: List<&2, List<&2, Nat>>) -> List<&2, List<&2, Nat>>:
   match m:
     case Nil{}:
-      Con{x, Nil{}}
+      Con{x, m}
     case Con{+y, +rest}:
       Labels.put(Cmp.is_lt(Z.Label.cmp(x, y)), x, y, rest, Labels.ins(x, rest))
 
@@ -482,9 +482,9 @@ def is.lt(o: Cmp, h: {Cmp.is_lt(o) == True{} : Bool}) -> {o == LT{} : Cmp}:
     case LT{}:
       {==}
     case EQ{}:
-      K.ff({EQ{} == LT{} : Cmp}, h)
+      K.ff({o == LT{} : Cmp}, h)
     case GT{}:
-      K.ff({GT{} == LT{} : Cmp}, h)
+      K.ff({o == LT{} : Cmp}, h)
 
 def not.lt(-o: Cmp, -p: Cmp, e: {o == p : Cmp}, h: {Cmp.is_lt(p) == False{} : Bool}) -> {Cmp.is_lt(o) == False{} : Bool}:
   %Equal.sym(Cmp, o, p, e) : {Cmp.is_lt(_) == False{} : Bool}
@@ -508,13 +508,13 @@ def swap.top(o: Cmp, +x: List<&2, Nat>, +y: List<&2, Nat>, +r: List<&2, List<&2,
     case LT{}:
       %Equal.sym(List<&2, List<&2, Nat>>, Labels.ins(x, Con{y, r}), Con{y, Labels.ins(x, r)}, ins.on(x, y, r, eo)) : {_ == Labels.ins(y, Con{x, r}) : List<&2, List<&2, Nat>>}
       %Equal.sym(List<&2, List<&2, Nat>>, Labels.ins(x, r), Con{x, r}, gx) : {Con{y, _} == Labels.ins(y, Con{x, r}) : List<&2, List<&2, Nat>>}
-      Equal.sym(List<&2, List<&2, Nat>>, Labels.ins(y, Con{x, r}), Con{y, Con{x, r}}, ins.off(y, x, r, not.lt(Z.Label.cmp(y, x), GT{}, Equal.trans(Cmp, Z.Label.cmp(y, x), Cmp.flip(Z.Label.cmp(x, y)), GT{}, label.flip(x, y), flip.of(Z.Label.cmp(x, y), LT{}, eo)), {==})))
+      Equal.sym(List<&2, List<&2, Nat>>, Labels.ins(y, Con{x, r}), Con{y, Con{x, r}}, ins.off(y, x, r, not.lt(Z.Label.cmp(y, x), GT{}, Equal.trans(Cmp, Z.Label.cmp(y, x), Cmp.flip(Z.Label.cmp(x, y)), GT{}, label.flip(x, y), flip.of(Z.Label.cmp(x, y), o, eo)), {==})))
     case EQ{}:
       %label.eq(x, y, eo) : {Labels.ins(x, Con{_, r}) == Labels.ins(_, Con{x, r}) : List<&2, List<&2, Nat>>}
       {==}
     case GT{}:
-      %Equal.sym(List<&2, List<&2, Nat>>, Labels.ins(x, Con{y, r}), Con{x, Con{y, r}}, ins.off(x, y, r, not.lt(Z.Label.cmp(x, y), GT{}, eo, {==}))) : {_ == Labels.ins(y, Con{x, r}) : List<&2, List<&2, Nat>>}
-      %Equal.sym(List<&2, List<&2, Nat>>, Labels.ins(y, Con{x, r}), Con{x, Labels.ins(y, r)}, ins.on(y, x, r, Equal.trans(Cmp, Z.Label.cmp(y, x), Cmp.flip(Z.Label.cmp(x, y)), LT{}, label.flip(x, y), flip.of(Z.Label.cmp(x, y), GT{}, eo)))) : {Con{x, Con{y, r}} == _ : List<&2, List<&2, Nat>>}
+      %Equal.sym(List<&2, List<&2, Nat>>, Labels.ins(x, Con{y, r}), Con{x, Con{y, r}}, ins.off(x, y, r, not.lt(Z.Label.cmp(x, y), o, eo, {==}))) : {_ == Labels.ins(y, Con{x, r}) : List<&2, List<&2, Nat>>}
+      %Equal.sym(List<&2, List<&2, Nat>>, Labels.ins(y, Con{x, r}), Con{x, Labels.ins(y, r)}, ins.on(y, x, r, Equal.trans(Cmp, Z.Label.cmp(y, x), Cmp.flip(Z.Label.cmp(x, y)), LT{}, label.flip(x, y), flip.of(Z.Label.cmp(x, y), o, eo)))) : {Con{x, Con{y, r}} == _ : List<&2, List<&2, Nat>>}
       %Equal.sym(List<&2, List<&2, Nat>>, Labels.ins(y, r), Con{y, r}, gy) : {Con{x, Con{y, r}} == Con{x, _} : List<&2, List<&2, Nat>>}
       {==}
 
@@ -522,12 +522,12 @@ def swap.top(o: Cmp, +x: List<&2, Nat>, +y: List<&2, Nat>, +r: List<&2, List<&2,
 def under.over(o: Cmp, +x: List<&2, Nat>, +y: List<&2, Nat>, +z: List<&2, Nat>, +h: {Z.Label.cmp(x, z) == LT{} : Cmp}, eo: {Z.Label.cmp(y, z) == o : Cmp}, n: {Cmp.is_lt(o) == False{} : Bool}) -> {Z.Label.cmp(x, y) == LT{} : Cmp}:
   match o:
     case LT{}:
-      K.ft({Z.Label.cmp(x, y) == LT{} : Cmp}, n)
+      K.ft({Z.Label.cmp(x, y) == o : Cmp}, n)
     case EQ{}:
       %Equal.sym(List<&2, Nat>, y, z, label.eq(y, z, eo)) : {Z.Label.cmp(x, _) == LT{} : Cmp}
       h
     case GT{}:
-      trans.lt(Z.Label.cmp(x, z), Z.Label.cmp(z, y), Z.Label.cmp(x, y), h, Equal.trans(Cmp, Z.Label.cmp(z, y), Cmp.flip(Z.Label.cmp(y, z)), LT{}, label.flip(y, z), flip.of(Z.Label.cmp(y, z), GT{}, eo)), label.trans(x, z, y))
+      trans.lt(Z.Label.cmp(x, z), Z.Label.cmp(z, y), Z.Label.cmp(x, y), h, Equal.trans(Cmp, Z.Label.cmp(z, y), Cmp.flip(Z.Label.cmp(y, z)), LT{}, label.flip(y, z), flip.of(Z.Label.cmp(y, z), o, eo)), label.trans(x, z, y))
 
 def swap.mix(+x: List<&2, Nat>, +y: List<&2, Nat>, +z: List<&2, Nat>, +r: List<&2, List<&2, Nat>>, +hx: {Z.Label.cmp(x, z) == LT{} : Cmp}, +ny: {Cmp.is_lt(Z.Label.cmp(y, z)) == False{} : Bool}) -> {Labels.ins(x, Labels.ins(y, Con{z, r})) == Labels.ins(y, Labels.ins(x, Con{z, r})) : List<&2, List<&2, Nat>>}:
   %Equal.sym(List<&2, List<&2, Nat>>, Labels.ins(y, Con{z, r}), Con{y, Con{z, r}}, ins.off(y, z, r, ny)) : {Labels.ins(x, _) == Labels.ins(y, Labels.ins(x, Con{z, r})) : List<&2, List<&2, Nat>>}
@@ -561,7 +561,7 @@ def swap.if(a: Bool, b: Bool, +x: List<&2, Nat>, +y: List<&2, Nat>, +z: List<&2,
 def ins.swap(+x: List<&2, Nat>, +y: List<&2, Nat>, m: List<&2, List<&2, Nat>>) -> {Labels.ins(x, Labels.ins(y, m)) == Labels.ins(y, Labels.ins(x, m)) : List<&2, List<&2, Nat>>}:
   match m:
     case Nil{}:
-      swap.top(Z.Label.cmp(x, y), x, y, Nil{}, {==}, {==}, {==})
+      swap.top(Z.Label.cmp(x, y), x, y, m, {==}, {==}, {==})
     case Con{+z, +r}:
       swap.if(Cmp.is_lt(Z.Label.cmp(x, z)), Cmp.is_lt(Z.Label.cmp(y, z)), x, y, z, r, {==}, {==}, ins.swap(x, y, r))
 
@@ -589,12 +589,12 @@ def flip.both(+a: List<&2, List<&2, Nat>>, +b: List<&2, List<&2, Nat>>, +c: List
 def below.over(o: Cmp, +z: List<&2, Nat>, +x: List<&2, Nat>, +y: List<&2, Nat>, eo: {Z.Label.cmp(x, z) == o : Cmp}, n: {Cmp.is_lt(Z.Label.cmp(x, z)) == False{} : Bool}, +h: {Z.Label.cmp(x, y) == LT{} : Cmp}) -> {Z.Label.cmp(z, y) == LT{} : Cmp}:
   match o:
     case LT{}:
-      K.ft({Z.Label.cmp(z, y) == LT{} : Cmp}, (%eo : {Cmp.is_lt(_) == False{} : Bool}; n))
+      K.ft({Z.Label.cmp(z, y) == o : Cmp}, (%eo : {Cmp.is_lt(_) == False{} : Bool}; n))
     case EQ{}:
       %label.eq(x, z, eo) : {Z.Label.cmp(_, y) == LT{} : Cmp}
       h
     case GT{}:
-      trans.lt(Z.Label.cmp(z, x), Z.Label.cmp(x, y), Z.Label.cmp(z, y), Equal.trans(Cmp, Z.Label.cmp(z, x), Cmp.flip(Z.Label.cmp(x, z)), LT{}, label.flip(x, z), flip.of(Z.Label.cmp(x, z), GT{}, eo)), h, label.trans(z, x, y))
+      trans.lt(Z.Label.cmp(z, x), Z.Label.cmp(x, y), Z.Label.cmp(z, y), Equal.trans(Cmp, Z.Label.cmp(z, x), Cmp.flip(Z.Label.cmp(x, z)), LT{}, label.flip(x, z), flip.of(Z.Label.cmp(x, z), o, eo)), h, label.trans(z, x, y))
 
 # x < y, and x not < z
 def cmp.mix(+x: List<&2, Nat>, +y: List<&2, Nat>, +z: List<&2, Nat>, +m: List<&2, List<&2, Nat>>, +n: List<&2, List<&2, Nat>>, +hy: {Z.Label.cmp(x, y) == LT{} : Cmp}, +nz: {Cmp.is_lt(Z.Label.cmp(x, z)) == False{} : Bool}) -> {Labels.cmp(Labels.ins(x, Con{z, n}), Labels.ins(x, Con{y, m})) == Labels.cmp(Con{z, n}, Con{y, m}) : Cmp}:
@@ -625,11 +625,11 @@ def cmp.if(a: Bool, b: Bool, +x: List<&2, Nat>, +y: List<&2, Nat>, +z: List<&2, 
 def ins.cmp(+x: List<&2, Nat>, m: List<&2, List<&2, Nat>>, n: List<&2, List<&2, Nat>>) -> {Labels.cmp(Labels.ins(x, m), Labels.ins(x, n)) == Labels.cmp(m, n) : Cmp}:
   match m n:
     case Nil{} Nil{}:
-      labels.refl(Con{x, Nil{}})
+      labels.refl(Con{x, m})
     case Nil{} Con{+z, +r}:
       ins.nil(Cmp.is_lt(Z.Label.cmp(x, z)), x, z, r, {==})
     case Con{+z, +r} Nil{}:
-      flip.both(Labels.ins(x, Con{z, r}), Con{x, Nil{}}, Con{z, r}, Nil{}, ins.nil(Cmp.is_lt(Z.Label.cmp(x, z)), x, z, r, {==}))
+      flip.both(Labels.ins(x, m), Con{x, n}, m, n, ins.nil(Cmp.is_lt(Z.Label.cmp(x, z)), x, z, r, {==}))
     case Con{+y, +m} Con{+z, +n}:
       cmp.if(Cmp.is_lt(Z.Label.cmp(x, y)), Cmp.is_lt(Z.Label.cmp(x, z)), x, y, z, m, n, {==}, {==}, ins.cmp(x, m, n))
 
@@ -679,16 +679,16 @@ def adds.cmp(xs: List<&2, List<&2, Nat>>, +m: List<&2, List<&2, Nat>>, +n: List<
 def is.le.trans(p: Cmp, q: Cmp, -r: Cmp, t: Trans(p, q, r), h: {Cmp.is_le(p) == True{} : Bool}, g: {Cmp.is_le(q) == True{} : Bool}) -> {Cmp.is_le(r) == True{} : Bool}:
   match p q:
     case LT{} LT{}:
-      %Equal.sym(Cmp, r, LT{}, t) : {Cmp.is_le(_) == True{} : Bool}
+      %Equal.sym(Cmp, r, p, t) : {Cmp.is_le(_) == True{} : Bool}
       {==}
     case LT{} EQ{}:
-      %Equal.sym(Cmp, r, LT{}, t) : {Cmp.is_le(_) == True{} : Bool}
+      %Equal.sym(Cmp, r, p, t) : {Cmp.is_le(_) == True{} : Bool}
       {==}
     case EQ{} LT{}:
-      %Equal.sym(Cmp, r, LT{}, t) : {Cmp.is_le(_) == True{} : Bool}
+      %Equal.sym(Cmp, r, q, t) : {Cmp.is_le(_) == True{} : Bool}
       {==}
     case EQ{} EQ{}:
-      %Equal.sym(Cmp, r, EQ{}, t) : {Cmp.is_le(_) == True{} : Bool}
+      %Equal.sym(Cmp, r, p, t) : {Cmp.is_le(_) == True{} : Bool}
       {==}
     case GT{} _:
       K.ff({Cmp.is_le(r) == True{} : Bool}, h)
@@ -709,13 +709,13 @@ def is.lt.trans(p: Cmp, q: Cmp, -r: Cmp, t: Trans(p, q, r), h: {Cmp.is_le(p) == 
     case GT{} _:
       K.ff({r == LT{} : Cmp}, h)
     case LT{} EQ{}:
-      cmp.no({r == LT{} : Cmp}, EQ{}, {==}, g)
+      cmp.no({r == p : Cmp}, q, {==}, g)
     case EQ{} EQ{}:
-      cmp.no({r == LT{} : Cmp}, EQ{}, {==}, g)
+      cmp.no({r == LT{} : Cmp}, p, {==}, g)
     case LT{} GT{}:
-      cmp.no({r == LT{} : Cmp}, GT{}, {==}, g)
+      cmp.no({r == p : Cmp}, q, {==}, g)
     case EQ{} GT{}:
-      cmp.no({r == LT{} : Cmp}, GT{}, {==}, g)
+      cmp.no({r == LT{} : Cmp}, q, {==}, g)
 
 def is.lt.le(p: Cmp, q: Cmp, -r: Cmp, t: Trans(p, q, r), h: {p == LT{} : Cmp}, g: {Cmp.is_le(q) == True{} : Bool}) -> {r == LT{} : Cmp}:
   match p q:
@@ -724,11 +724,11 @@ def is.lt.le(p: Cmp, q: Cmp, -r: Cmp, t: Trans(p, q, r), h: {p == LT{} : Cmp}, g
     case LT{} EQ{}:
       t
     case LT{} GT{}:
-      K.ff({r == LT{} : Cmp}, g)
+      K.ff({r == p : Cmp}, g)
     case EQ{} _:
-      cmp.no({r == LT{} : Cmp}, EQ{}, {==}, h)
+      cmp.no({r == LT{} : Cmp}, p, {==}, h)
     case GT{} _:
-      cmp.no({r == LT{} : Cmp}, GT{}, {==}, h)
+      cmp.no({r == LT{} : Cmp}, p, {==}, h)
 
 def le.trans(+a: List<&2, List<&2, Nat>>, +b: List<&2, List<&2, Nat>>, +c: List<&2, List<&2, Nat>>, h: Le(a, b), g: Le(b, c)) -> Le(a, c):
   is.le.trans(Labels.cmp(Labels.sort(a), Labels.sort(b)), Labels.cmp(Labels.sort(b), Labels.sort(c)), Labels.cmp(Labels.sort(a), Labels.sort(c)), labels.trans(Labels.sort(a), Labels.sort(b), Labels.sort(c)), h, g)

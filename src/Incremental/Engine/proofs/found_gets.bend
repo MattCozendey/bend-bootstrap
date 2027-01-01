@@ -261,7 +261,7 @@ def widths.same(ws: List<&2, Fx.Width>, +js: List<&2, List<&2, Word(8n)>>, +k: U
     case Nil{}:
       {==}
     case Con{+w, +rest}:
-      +z = Fx.Widths.are_found(Con{w, rest}, k, x, js, Fx.Links{l, n})
+      +z = Fx.Widths.are_found(ws, k, x, js, Fx.Links{l, n})
       %need.group(js, w, l, m, n, a) : {z == Fx.Or.else(Fx.Need.is_found(k, x, js, _), u => Fx.Widths.are_found(rest, k, x, js, Fx.Links{m, n})) : Bool}
       %widths.same(rest, js, k, x, l, m, n, a) : {z == Fx.Or.else(Fx.Need.is_found(k, x, js, Fx.Need.group(js, Fx.Links{l, n}, w)), u => _) : Bool}
       {==}

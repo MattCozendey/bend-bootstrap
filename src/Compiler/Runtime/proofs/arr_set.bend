@@ -169,7 +169,7 @@ def cw.of(s: Nt.State, u: Nt.State, +w: Nt.Wd, +n: Nat, +ls: List<&2, Nt.Wd>, h:
 def exps.cons(u: Nt.State, +e: Nt.Exp, +es: List<&2, Nt.Exp>, +ls: List<&2, Nt.Wd>, +x: Nt.Wd, +xs: List<&2, Nt.Wd>, h: {Nt.State.exp(u, e, ls) == Some{x} : Maybe<&2, Nt.Wd>}, g: {Nt.State.exps(u, es, ls) == Some{xs} : Maybe<&2, List<&2, Nt.Wd>>}) -> {Nt.State.exps(u, Con{e, es}, ls) == Some{Con{x, xs}} : Maybe<&2, List<&2, Nt.Wd>>}:
   match u:
     case Nt.State{+m1, +g1, +p1, +x1, +o1}:
-      +u1 = {Nt.State{m1, g1, p1, x1, o1} : Nt.State}
+      +u1 = {u : Nt.State}
       Ao.cons(Nt.State.exp(u1, e, ls), x, Nt.State.exps(u1, es, ls), xs, h, g)
 
 def nil.exp(u: Nt.State, -ls: List<&2, Nt.Wd>) -> {Nt.State.exps(u, Nil{}, ls) == Some{Nil{}} : Maybe<&2, List<&2, Nt.Wd>>}:
@@ -214,13 +214,13 @@ def free.exp(u: Nt.State, +r: Nat, +q: Nat, +ls: List<&2, Nt.Wd>, +h: {Nt.State.
   {Nt.State.exp(u, Rt.Add(Rt.L(10n), Rt.Add(Rt.L(5n), Rt.N(3n))), ls) == Some{Nt.Wd.num{Nat.add(3n+r, q)}} : Maybe<&2, Nt.Wd>}:
   match u h:
     case Nt.State{+m1, +g1, +p1, +x1, +o1} +e:
-      Ao.op.at(Nt.Op.add{}, Nt.Wds.get(ls, 10n), Nt.State.exp(Nt.State{m1, g1, p1, x1, o1}, Rt.Add(Rt.L(5n), Rt.N(3n)), ls), Nt.Wd.num{q}, Nt.Wd.num{3n+r}, Some{Nt.Wd.num{Nat.add(3n+r, q)}}, g, e, Ao.add(q, 3n+r, Nat.add(3n+r, q), {==}, fe))
+      Ao.op.at(Nt.Op.add{}, Nt.Wds.get(ls, 10n), Nt.State.exp(u, Rt.Add(Rt.L(5n), Rt.N(3n)), ls), Nt.Wd.num{q}, Nt.Wd.num{3n+r}, Some{Nt.Wd.num{Nat.add(3n+r, q)}}, g, e, Ao.add(q, 3n+r, Nat.add(3n+r, q), {==}, fe))
 
 def ret.exp(u: Nt.State, +w: Nt.Wd, +q: Nat, +ls: List<&2, Nt.Wd>, +k: Nat, +deep: Sp.Le(k, Nt.Flat.depth()), +f8: {Nt.Nat.fits8(q) == True{} : Bool}, +h: {Nt.State.exp(u, Rt.Adr(0n, Rt.L(10n)), Con{w, ls}) == Some{Nt.Wd.adr{q}} : Maybe<&2, Nt.Wd>}, +cw: {Nt.State.exp(u, Rt.Block.count(Rt.L(0n)), Con{w, ls}) == Some{Nt.Wd.num{Nt.Flat.size(k)}} : Maybe<&2, Nt.Wd>}) ->
   {Nt.State.exp(u, Nt.Exp.op{Nt.Op.arr{}, Rt.Adr(0n, Rt.L(10n)), Rt.Block.count(Rt.L(0n))}, Con{w, ls}) == Some{Nt.Wd.arr{q, 0n, k, True{}}} : Maybe<&2, Nt.Wd>}:
   match u h cw:
     case Nt.State{+m1, +g1, +p1, +x1, +o1} +e1 +e2:
-      +u1 = {Nt.State{m1, g1, p1, x1, o1} : Nt.State}
+      +u1 = {u : Nt.State}
       Ao.op.at(Nt.Op.arr{}, Nt.State.exp(u1, Rt.Adr(0n, Rt.L(10n)), Con{w, ls}), Nt.State.exp(u1, Rt.Block.count(Rt.L(0n)), Con{w, ls}), Nt.Wd.adr{q}, Nt.Wd.num{Nt.Flat.size(k)}, Some{Nt.Wd.arr{q, 0n, k, True{}}}, e1, e2, An.whole(q, k, deep, f8))
 
 # The code of a new version
@@ -588,7 +588,7 @@ def yes(-e: Maybe<&2, Bool>, +b: Bool, +c: Bool, h: {e == Some{b} : Maybe<&2, Bo
 def small.test(s: Nt.State, u: Nt.State, +w: Nt.Wd, +n: Nat, +ls: List<&2, Nt.Wd>, h: Cw(s, w, n)) -> {Nt.State.test(u, Nt.Test.lt{}, Rt.N(64n), Rt.Block.count(Rt.L(0n)), Con{w, ls}) == Some{Nat.is_lt(64n, n)} : Maybe<&2, Bool>}:
   match s u:
     case Nt.State{+m1, +g1, +p1, +x1, +o1} Nt.State{_, _, _, _, _}:
-      %Equal.sym(Maybe<&2, Nt.Wd>, Nt.State.exp(Nt.State{m1, g1, p1, x1, o1}, Rt.Block.count(Rt.L(0n)), [w]), Some{Nt.Wd.num{n}}, h) : {Nt.Exp.test.run(Nt.Test.lt{}, Some{Nt.Wd.num{64n}}, _) == Some{Nat.is_lt(64n, n)} : Maybe<&2, Bool>}
+      %Equal.sym(Maybe<&2, Nt.Wd>, Nt.State.exp(s, Rt.Block.count(Rt.L(0n)), [w]), Some{Nt.Wd.num{n}}, h) : {Nt.Exp.test.run(Nt.Test.lt{}, Some{Nt.Wd.num{64n}}, _) == Some{Nat.is_lt(64n, n)} : Maybe<&2, Bool>}
       {==}
 
 def t.some.go(+q1: Nat, +f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +a: Nat, +s0: Nat, +k: Nat, +uw: Bool, +i: Nat, +v: Nt.Wd, +row: List<&2, Nt.Wd>, +t: A.Sh, +b: Nat, +y: A.Blk, +ea: List<&2, A.Row()>, +tw: Nt.Wd, +s: Nt.State, +fs: List<&2, Nt.Fun>, +ls: List<&2, Nt.Wd>, +cw: Cw(s, Nt.Wd.arr{a, s0, k, uw}, Nt.Flat.size(k)), +h: Facts(f, ds, max, a, s0, k, i, v, row, t, b, y, ea, s, fs, q1), d: Ae.Known(Nat.is_lt(64n, Nt.Flat.size(k)))) -> T(Set.some(), q1, Ls(Nt.Wd.arr{a, s0, k, uw}, i, v, a, t, b, tw, ls), s, fs, ds, max, k, Ac.Copy.tree(t, k, i, s0, ea, Some{row})):
@@ -619,7 +619,7 @@ def size.inj(+k: Nat, +j: Nat, +lk: Sp.Le(k, Nt.Flat.depth()), +lj: Sp.Le(j, Nt.
 def whole.test(s: Nt.State, u: Nt.State, +w: Nt.Wd, +i: Nat, +v: Nt.Wd, +a: Nat, +t: A.Sh, +b: Nat, +tw: Nt.Wd, +m: Nat, +n: Nat, +z: Nat, h: Cw(s, w, z)) -> {Nt.State.test(u, Nt.Test.eq{}, Rt.Block.count(Rt.L(0n)), Rt.L(8n), Ls(w, i, v, a, t, b, tw, [Nt.Wd.num{m}, Nt.Wd.num{n}])) == Some{Nat.is_eq(z, n)} : Maybe<&2, Bool>}:
   match s u:
     case Nt.State{+m1, +g1, +p1, +x1, +o1} Nt.State{_, _, _, _, _}:
-      %Equal.sym(Maybe<&2, Nt.Wd>, Nt.State.exp(Nt.State{m1, g1, p1, x1, o1}, Rt.Block.count(Rt.L(0n)), [w]), Some{Nt.Wd.num{z}}, h) : {Nt.Exp.test.run(Nt.Test.eq{}, _, Some{Nt.Wd.num{n}}) == Some{Nat.is_eq(z, n)} : Maybe<&2, Bool>}
+      %Equal.sym(Maybe<&2, Nt.Wd>, Nt.State.exp(s, Rt.Block.count(Rt.L(0n)), [w]), Some{Nt.Wd.num{z}}, h) : {Nt.Exp.test.run(Nt.Test.eq{}, _, Some{Nt.Wd.num{n}}) == Some{Nat.is_eq(z, n)} : Maybe<&2, Bool>}
       {==}
 
 def newest.test(u: Nt.State, +w: Nt.Wd, +i: Nat, +v: Nt.Wd, +a: Nat, +t: A.Sh, +b: Nat, +tw: Nt.Wd, +m: Nat, +fits: {Nt.Nat.fits(m) == True{} : Bool}) -> {Nt.State.test(u, Nt.Test.eq{}, Rt.Adr(0n, Rt.L(7n)), Rt.L(3n), Ls(w, i, v, a, t, b, tw, [Nt.Wd.num{m}])) == Some{Nat.is_eq(m, a)} : Maybe<&2, Bool>}:
@@ -762,7 +762,7 @@ def fw.app.nil(xs: List<&2, Nt.Wd>) -> {Fw.App(xs, Nil{}) == xs : List<&2, Nt.Wd
 def fw.get.app(xs: List<&2, Nt.Wd>, +ys: List<&2, Nt.Wd>, n: Nat, +y: Nt.Wd, h: {Nt.Wds.get(xs, n) == Some{y} : Maybe<&2, Nt.Wd>}) -> {Nt.Wds.get(Fw.App(xs, ys), n) == Some{y} : Maybe<&2, Nt.Wd>}:
   match xs n:
     case Nil{} _:
-      K.none.some(Nt.Wd, {Nt.Wds.get(Fw.App(Nil{}, ys), n) == Some{y} : Maybe<&2, Nt.Wd>}, y, h)
+      K.none.some(Nt.Wd, {Nt.Wds.get(Fw.App(xs, ys), n) == Some{y} : Maybe<&2, Nt.Wd>}, y, h)
     case Con{_, _} 0n:
       h
     case Con{_, +rest} 1n+(+p):
@@ -771,7 +771,7 @@ def fw.get.app(xs: List<&2, Nt.Wd>, +ys: List<&2, Nt.Wd>, n: Nat, +y: Nt.Wd, h: 
 def fw.get.snoc(xs: List<&2, Nt.Wd>, +z: Nt.Wd, n: Nat, +y: Nt.Wd, h: {Nt.Wds.get(xs, n) == Some{y} : Maybe<&2, Nt.Wd>}) -> {Nt.Wds.get(Nt.Wds.snoc(xs, z), n) == Some{y} : Maybe<&2, Nt.Wd>}:
   match xs n:
     case Nil{} _:
-      K.none.some(Nt.Wd, {Nt.Wds.get(Nt.Wds.snoc(Nil{}, z), n) == Some{y} : Maybe<&2, Nt.Wd>}, y, h)
+      K.none.some(Nt.Wd, {Nt.Wds.get(Nt.Wds.snoc(xs, z), n) == Some{y} : Maybe<&2, Nt.Wd>}, y, h)
     case Con{_, _} 0n:
       h
     case Con{_, +rest} 1n+(+p):
@@ -825,7 +825,7 @@ def fw.mv.moves(w: List<&2, Nt.Wd>, +s: Nt.State, +f: Nt.Wd, +x: Nat) -> As.Move
 def fw.mv.has(w: List<&2, Nt.Wd>, +s: Nt.State, +f: Nt.Wd, +x: Nat, +hf: {Nt.State.flat(s) == f : Nt.Wd}) -> Aw.Has(f, Au.Row.puts(w, x), Nt.State.flat(Fw.Mv(w, s, f, x))):
   match w:
     case Nil{}:
-      %hf : Aw.Has(_, Nil{}, Nt.State.flat(s))
+      %hf : Aw.Has(_, w, Nt.State.flat(s))
       ({==}, {==})
     case Con{+y, +rest}:
       +g = Ao.Wrote(f, x, y)
@@ -841,7 +841,7 @@ def fw.move.does(k: Nat, w: List<&2, Nt.Wd>, +j: Nat, +i: Nat, +el: Nat, +ql: Na
     case 0n Nil{} _:
       %fw.app.nil(ls) : D.Does(c, q1, _, s, fs, o)
       g
-    case 0n Con{+y, +rest} _:
+    case 0n Con{_, +rest} _:
       K.zero.succ(D.Does(c, q1, ls, s, fs, o), List.length(&2, Nt.Wd, rest), Equal.sym(Nat, 1n+List.length(&2, Nt.Wd, rest), 0n, len))
     case 1n+(+p) Nil{} _:
       K.zero.succ(D.Does(Rt.Set.move(1n+p, j, i, Rt.L(el), Rt.L(ql), c), q1, ls, s, fs, o), p, len)
@@ -869,7 +869,7 @@ def fw.move.does(k: Nat, w: List<&2, Nt.Wd>, +j: Nat, +i: Nat, +el: Nat, +ql: Na
             Am.row.out(rest, [Am.Put{x, y}], Nt.Flat.ws(f), 1n+Nat.add(j, ea), Nat.add(n, 1n+Nat.add(j, ea)), 1n+Nat.add(j, ea), K.le.refl(1n+Nat.add(j, ea)), K.le.refl(Nat.add(n, 1n+Nat.add(j, ea))),
               (Aw.move.apart(j, 3n+qa, n, ea, r, le, ir, far), Unit{}), more),
             fw.get.snoc(ls, y, el, Nt.Wd.adr{ea}, he), fw.get.snoc(ls, y, ql, Nt.Wd.adr{qa}, hq), fw.len.new(ls, y, i, hl),
-            (%Equal.sym(List<&2, Nt.Wd>, Fw.App(Nt.Wds.snoc(ls, y), rest), Fw.App(ls, Con{y, rest}), fw.app.snoc(ls, y, rest)) : D.Does(c, q1, _, Fw.Mv(rest, t1, g1, 1n+x), fs, o); g))))))))
+            (%Equal.sym(List<&2, Nt.Wd>, Fw.App(Nt.Wds.snoc(ls, y), rest), Fw.App(ls, w), fw.app.snoc(ls, y, rest)) : D.Does(c, q1, _, Fw.Mv(rest, t1, g1, 1n+x), fs, o); g))))))))
 
 # the words w are the locals from n on
 def Fw.Locs(+ls: List<&2, Nt.Wd>, +n: Nat, w: List<&2, Nt.Wd>) -> Data:
@@ -887,7 +887,7 @@ def fw.put.does(k: Nat, w: List<&2, Nt.Wd>, +j: Nat, +el: Nat, +ea: Nat, +r: Nat
   match k w hw:
     case 0n Nil{} _:
       g
-    case 0n Con{+y, +rest} _:
+    case 0n Con{_, +rest} _:
       K.zero.succ(D.Does(c, q1, ls, s, fs, o), List.length(&2, Nt.Wd, rest), Equal.sym(Nat, 1n+List.length(&2, Nt.Wd, rest), 0n, len))
     case 1n+(+p) Nil{} _:
       K.zero.succ(D.Does(Rt.Set.put(1n+p, j, Rt.L(el), c), q1, ls, s, fs, o), p, len)
@@ -911,19 +911,19 @@ def fw.scalar.loc(s: Nt.State, ls: List<&2, Nt.Wd>, i: Nat, +y: Nt.Wd, h: {Nt.Wd
   {Nt.State.test(s, Nt.Test.nil{}, Sl.Exp.scalar(Rt.L(i), Rt.W(Nt.Wd.rfl{})), Sl.Exp.any(), ls) == Ash.Scalar.test(y) : Maybe<&2, Bool>}:
   match s ls i:
     case Nt.State{+m, +gs, +pages, +max, +oks} Nil{} _:
-      K.none.some(Nt.Wd, {Nt.State.test(Nt.State{m, gs, pages, max, oks}, Nt.Test.nil{}, Sl.Exp.scalar(Rt.L(i), Rt.W(Nt.Wd.rfl{})), Sl.Exp.any(), Nil{}) == Ash.Scalar.test(y) : Maybe<&2, Bool>}, y, h)
-    case Nt.State{+m, +gs, +pages, +max, +oks} Con{+x, +rest} 0n:
-      %K.some.inj(Nt.Wd, x, y, h) : {Nt.State.test(Nt.State{m, gs, pages, max, oks}, Nt.Test.nil{}, Sl.Exp.scalar(Rt.L(0n), Rt.W(Nt.Wd.rfl{})), Sl.Exp.any(), Con{x, rest}) == Ash.Scalar.test(_) : Maybe<&2, Bool>}
+      K.none.some(Nt.Wd, {Nt.State.test(s, Nt.Test.nil{}, Sl.Exp.scalar(Rt.L(i), Rt.W(Nt.Wd.rfl{})), Sl.Exp.any(), ls) == Ash.Scalar.test(y) : Maybe<&2, Bool>}, y, h)
+    case Nt.State{_, _, _, _, _} Con{+x, _} 0n:
+      %K.some.inj(Nt.Wd, x, y, h) : {Nt.State.test(s, Nt.Test.nil{}, Sl.Exp.scalar(Rt.L(0n), Rt.W(Nt.Wd.rfl{})), Sl.Exp.any(), ls) == Ash.Scalar.test(_) : Maybe<&2, Bool>}
       {==}
     case Nt.State{+m, +gs, +pages, +max, +oks} Con{_, +rest} 1n+(+p):
-      fw.scalar.loc(Nt.State{m, gs, pages, max, oks}, rest, p, y, h)
+      fw.scalar.loc(s, rest, p, y, h)
 
 # the field j of the cell whose address a is in the local 6
 def fw.load.loc(s: Nt.State, +ls: List<&2, Nt.Wd>, +a: Nat, +j: Nat, +y: Nt.Wd, +h6: {Nt.Wds.get(ls, 6n) == Some{Nt.Wd.adr{a}} : Maybe<&2, Nt.Wd>}, +fx: {Nt.Nat.fits(Nat.add(j, a)) == True{} : Bool},
   h: {Aw.State.at(s, Nat.add(j, a)) == Some{y} : Maybe<&2, Nt.Wd>}) -> {Nt.State.exp(s, Nt.Exp.load{Rt.Plus(Rt.L(6n), Rt.N(j)), 0n}, ls) == Some{y} : Maybe<&2, Nt.Wd>}:
   match s:
     case Nt.State{+m, +gs, +pages, +max, +oks}:
-      %Equal.sym(Maybe<&2, Nt.Wd>, Nt.State.exp(Nt.State{m, gs, pages, max, oks}, Rt.Plus(Rt.L(6n), Rt.N(j)), ls), Some{Nt.Wd.adr{Nat.add(j, a)}}, plus.loc(Nt.State{m, gs, pages, max, oks}, 6n, a, j, ls, h6, fx)) :
+      %Equal.sym(Maybe<&2, Nt.Wd>, Nt.State.exp(s, Rt.Plus(Rt.L(6n), Rt.N(j)), ls), Some{Nt.Wd.adr{Nat.add(j, a)}}, plus.loc(s, 6n, a, j, ls, h6, fx)) :
         {Nt.Exp.load.run(m, pages, _, 0n) == Some{y} : Maybe<&2, Nt.Wd>}
       h
 
@@ -953,11 +953,11 @@ def fw.fine.run(-G: Type, k: Nat, w: List<&2, Nt.Wd>, +j: Nat, +a: Nat, +ls: Lis
   match k w cells vals kn:
     case 0n Nil{} _ _ _:
       yes(Unit{}, +o => d => (%fw.app.nil(ls) : D.Does(c, q1, _, s, fs, o); d))
-    case 0n Con{+y, +rest} _ _ _:
+    case 0n Con{_, +rest} _ _ _:
       K.zero.succ(G, List.length(&2, Nt.Wd, rest), Equal.sym(Nat, 1n+List.length(&2, Nt.Wd, rest), 0n, len))
     case 1n+(+p) Nil{} _ _ _:
       K.zero.succ(G, p, len)
-    case 1n+(+p) Con{+y, +rest} Tuple{Tuple{+fy, +at}, +more} Tuple{+val, +vs} Tuple{Inr{+e}, _}:
+    case 1n+(_) Con{+y, _} Tuple{Tuple{+fy, +at}, _} Tuple{+val, _} Tuple{Inr{+e}, _}:
       +l1 = Nt.Wds.snoc(ls, y)
       +ts = {Equal.trans(Maybe<&2, Bool>, Nt.State.test(s, Nt.Test.nil{}, Sl.Exp.scalar(Rt.L(7n+j), Rt.W(Nt.Wd.rfl{})), Sl.Exp.any(), l1), Ash.Scalar.test(y), Some{Bool.not(A.Wd.is_scalar(y))},
         fw.scalar.loc(s, l1, 7n+j, y, fw.get.new(ls, y, 7n+j, hl)), Ash.scalar.test(y, val)) : {Nt.State.test(s, Nt.Test.nil{}, Sl.Exp.scalar(Rt.L(7n+j), Rt.W(Nt.Wd.rfl{})), Sl.Exp.any(), l1) == Some{Bool.not(A.Wd.is_scalar(y))} : Maybe<&2, Bool>}}
@@ -969,7 +969,7 @@ def fw.fine.run(-G: Type, k: Nat, w: List<&2, Nt.Wd>, +j: Nat, +a: Nat, +ls: Lis
         fw.scalar.loc(s, l1, 7n+j, y, fw.get.new(ls, y, 7n+j, hl)), Ash.scalar.test(y, val)) : {Nt.State.test(s, Nt.Test.nil{}, Sl.Exp.scalar(Rt.L(7n+j), Rt.W(Nt.Wd.rfl{})), Sl.Exp.any(), l1) == Some{Bool.not(A.Wd.is_scalar(y))} : Maybe<&2, Bool>}}
       +tf = {(%e : {Nt.State.test(s, Nt.Test.nil{}, Sl.Exp.scalar(Rt.L(7n+j), Rt.W(Nt.Wd.rfl{})), Sl.Exp.any(), l1) == Some{Bool.not(_)} : Maybe<&2, Bool>}; ts) : {Nt.State.test(s, Nt.Test.nil{}, Sl.Exp.scalar(Rt.L(7n+j), Rt.W(Nt.Wd.rfl{})), Sl.Exp.any(), l1) == Some{False{}} : Maybe<&2, Bool>}}
       fw.fine.run(G, p, rest, 1n+j, a, l1, s, fs, c, q1, fw.len.new(ls, y, 7n+j, hl), fw.get.snoc(ls, y, 6n, Nt.Wd.adr{a}, h6), K.succ.inj(List.length(&2, Nt.Wd, rest), p, len), more, vs, ks,
-        rf => go => yes((e, rf), +o => d => (y, (ly, Inr{(tf, go(o, (%Equal.sym(List<&2, Nt.Wd>, Fw.App(Nt.Wds.snoc(ls, y), rest), Fw.App(ls, Con{y, rest}), fw.app.snoc(ls, y, rest)) : D.Does(c, q1, _, s, fs, o); d)))}))),
+        rf => go => yes((e, rf), +o => d => (y, (ly, Inr{(tf, go(o, (%Equal.sym(List<&2, Nt.Wd>, Fw.App(Nt.Wds.snoc(ls, y), rest), Fw.App(ls, w), fw.app.snoc(ls, y, rest)) : D.Does(c, q1, _, s, fs, o); d)))}))),
         d => no((y, (ly, Inr{(tf, d)}))))
 
 # the words row are the locals from n on in more locals too
@@ -1005,7 +1005,7 @@ def fw.el.exp(u: Nt.State, +ls: List<&2, Nt.Wd>, +t: A.Sh, +b: Nat, +r: Nat, +i:
   {Nt.State.exp(u, Rt.Block.at(Set.b(), Rt.N(r), Rt.L(1n)), ls) == Some{Nt.Wd.adr{Ag.Place(r, i, b)}} : Maybe<&2, Nt.Wd>}:
   match u:
     case Nt.State{+m, +gs, +pages, +max, +oks}:
-      Ag.place.exp(Nt.State.exp(Nt.State{m, gs, pages, max, oks}, Set.b(), ls), Some{Nt.Wd.num{r}}, Nt.Wds.get(ls, 1n), r, b, i, fw.b.exp(Nt.State{m, gs, pages, max, oks}, ls, t, b, h4, fb), {==}, h1, end, c, in)
+      Ag.place.exp(Nt.State.exp(u, Set.b(), ls), Some{Nt.Wd.num{r}}, Nt.Wds.get(ls, 1n), r, b, i, fw.b.exp(u, ls, t, b, h4, fb), {==}, h1, end, c, in)
 
 # the new version of the array
 def fw.ret.exp(u: Nt.State, +w: Nt.Wd, +l0: List<&2, Nt.Wd>, +j: Nat, +q: Nat, +k: Nat, +deep: Sp.Le(k, Nt.Flat.depth()), +f8: {Nt.Nat.fits8(q) == True{} : Bool},
@@ -1013,7 +1013,7 @@ def fw.ret.exp(u: Nt.State, +w: Nt.Wd, +l0: List<&2, Nt.Wd>, +j: Nat, +q: Nat, +
   {Nt.State.exp(u, Nt.Exp.op{Nt.Op.arr{}, Rt.L(1n+j), Rt.Block.count(Rt.L(0n))}, Con{w, l0}) == Some{Nt.Wd.arr{q, 0n, k, True{}}} : Maybe<&2, Nt.Wd>}:
   match u:
     case Nt.State{+m1, +g1, +p1, +x1, +o1}:
-      +u1 = {Nt.State{m1, g1, p1, x1, o1} : Nt.State}
+      +u1 = {u : Nt.State}
       +e2 = cw(u1, l0)
       Ao.op.at(Nt.Op.arr{}, Nt.Wds.get(l0, j), Nt.State.exp(u1, Rt.Block.count(Rt.L(0n)), Con{w, l0}), Nt.Wd.adr{q}, Nt.Wd.num{Nt.Flat.size(k)}, Some{Nt.Wd.arr{q, 0n, k, True{}}}, h, e2, An.whole(q, k, deep, f8))
 
@@ -1312,7 +1312,7 @@ def t.block(+q1: Nat, +f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +a: Nat, +s0: 
   match y from:
     case A.Blk{+u, +j, +es, +us} Tuple{+has, Tuple{+e0, +at}}:
       +e = {e0 : {u == t : A.Sh}}
-      +x = {A.Blk{u, j, es, us} : A.Blk}
+      +x = {y : A.Blk}
       +g = {(%Equal.sym(A.Sh, u, t, e) : Facts(f, ds, max, a, s0, k, i, v, row, _, b, x, ea, s, fs, q1); h) : Facts(f, ds, max, a, s0, k, i, v, row, u, b, x, ea, s, fs, q1)}
       +flat = {facts.mem(q1, f, ds, max, a, s0, k, i, v, row, t, b, x, ea, s, fs, h) : A.Flat.is(f, ds, max)}
       %e : T(Set.test(), q1, Ls(Nt.Wd.arr{a, s0, k, uw}, i, v, a, _, b, tw, Nil{}), s, fs, ds, max, k, Ac.Copy.tree(_, k, i, s0, ea, Some{row}))
@@ -1450,7 +1450,7 @@ def fw.t.block(+q1: Nat, +f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +a: Nat, +s
   match y from:
     case A.Blk{+u, +j, +es, +us} Tuple{+has, Tuple{+e0, +at}}:
       +e = {e0 : {u == t : A.Sh}}
-      +x = {A.Blk{u, j, es, us} : A.Blk}
+      +x = {y : A.Blk}
       +g = {(%Equal.sym(A.Sh, u, t, e) : Facts(f, ds, max, a, s0, k, i, v, row, _, b, x, ea, s, fs, q1); h) : Facts(f, ds, max, a, s0, k, i, v, row, u, b, x, ea, s, fs, q1)}
       +flat = {facts.mem(q1, f, ds, max, a, s0, k, i, v, row, t, b, x, ea, s, fs, h) : A.Flat.is(f, ds, max)}
       %e : T(Fw.Test(A.Sh.r(_)), q1, Ls(Nt.Wd.arr{a, s0, k, uw}, i, v, a, _, b, tw, row), s, fs, ds, max, k, Ac.Copy.tree(_, k, i, s0, ea, Some{row}))
@@ -1531,7 +1531,7 @@ def fw.test.r(s: Nt.State, +w: Nt.Wd, +i: Nat, +v: Nt.Wd, +a: Nat, +t: A.Sh, +b:
 def Fw.or(a: Bool, +b: Bool) -> Bool:
   match a:
     case True{}:
-      True{}
+      a
     case False{}:
       b
 
@@ -1545,7 +1545,7 @@ def Fw.is_in(+r: Nat, ks: List<&2, Nat>) -> Bool:
 def fw.or.l(a: Bool, +b: Bool, h: {Fw.or(a, b) == False{} : Bool}) -> {a == False{} : Bool}:
   match a:
     case True{}:
-      K.ft({True{} == False{} : Bool}, h)
+      K.ft({a == False{} : Bool}, h)
     case False{}:
       {==}
 
@@ -1559,7 +1559,7 @@ def fw.or.r(a: Bool, +b: Bool, h: {Fw.or(a, b) == False{} : Bool}) -> {b == Fals
 def fw.or.no(a: Bool, +b: Bool, e: {a == False{} : Bool}, h: {Fw.or(a, b) == True{} : Bool}) -> {b == True{} : Bool}:
   match a:
     case True{}:
-      K.ft({b == True{} : Bool}, e)
+      K.ft({b == a : Bool}, e)
     case False{}:
       h
 
@@ -1594,8 +1594,8 @@ def fw.widths.hit(ks: List<&2, Nat>, +m: Nt.Ins, +q: Nat, +w: Nt.Wd, +i: Nat, +v
   +eqs: Fw.Eqs(A.Sh.r(t), ks), +hy: {Fw.is_in(A.Sh.r(t), ks) == True{} : Bool}, d: D.Does(Rt.Set.width(A.Sh.r(t)), q, Fw.L6(w, i, v, a, t, b), s, fs, x)) -> D.Does(Rt.Set.widths(ks, m), q, Fw.L6(w, i, v, a, t, b), s, fs, x):
   match ks eqs:
     case Nil{} _:
-      K.ft(D.Does(Rt.Set.widths(Nil{}, m), q, Fw.L6(w, i, v, a, t, b), s, fs, x), Equal.sym(Bool, False{}, True{}, hy))
-    case Con{+k, +rest} Tuple{Inl{+e}, _}:
+      K.ft(D.Does(Rt.Set.widths(ks, m), q, Fw.L6(w, i, v, a, t, b), s, fs, x), Equal.sym(Bool, False{}, True{}, hy))
+    case Con{+k, _} Tuple{Inl{+e}, _}:
       +r = A.Sh.r(t)
       Inl{(yes(Nt.State.test(s, Nt.Test.eq{}, Rt.L(5n), Rt.N(k), Fw.L6(w, i, v, a, t, b)), Nat.is_eq(r, k), True{}, fw.test.r(s, w, i, v, a, t, b, k), e),
         (%K.eq.nat(r, k, e) : D.Does(Rt.Set.width(_), q, Fw.L6(w, i, v, a, t, b), s, fs, x); d))}
@@ -1667,9 +1667,9 @@ def Is.none(v: Nt.Wd) -> Bool:
 def known.some(+s: Nt.State, v: Nt.Wd, h: Ash.Known(s, v)) -> {Nt.Exp.test.run(Nt.Test.none{}, Some{v}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}:
   match v h:
     case Nt.Wd.none{} Inl{e}:
-      K.ff({Nt.Exp.test.run(Nt.Test.none{}, Some{Nt.Wd.none{}}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, e)
+      K.ff({Nt.Exp.test.run(Nt.Test.none{}, Some{v}, Some{v}) == Some{False{}} : Maybe<&2, Bool>}, e)
     case Nt.Wd.none{} Inr{Tuple{+t, Tuple{+a, Tuple{+o, Tuple{e, _}}}}}:
-      K.ff({Nt.Exp.test.run(Nt.Test.none{}, Some{Nt.Wd.none{}}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, (%Equal.sym(Nt.Wd, Nt.Wd.none{}, Nt.Wd.ptr{t, True{}, a, o}, e) : {False{} == Is.none(_) : Bool}; {==}))
+      K.ff({Nt.Exp.test.run(Nt.Test.none{}, Some{v}, Some{v}) == Some{False{}} : Maybe<&2, Bool>}, (%Equal.sym(Nt.Wd, v, Nt.Wd.ptr{t, True{}, a, o}, e) : {False{} == Is.none(_) : Bool}; {==}))
     case Nt.Wd.ptr{_, _, _, _} _:
       {==}
     case Nt.Wd.ctor{_} _:
@@ -1694,36 +1694,36 @@ def known.some(+s: Nt.State, v: Nt.Wd, h: Ash.Known(s, v)) -> {Nt.Exp.test.run(N
       {==}
     case Nt.Wd.exp{_} _:
       {==}
-    case Nt.Wd.hdr{+n, +f} Inl{e}:
-      K.ff({Nt.Exp.test.run(Nt.Test.none{}, Some{Nt.Wd.hdr{n, f}}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, e)
+    case Nt.Wd.hdr{_, _} Inl{e}:
+      K.ff({Nt.Exp.test.run(Nt.Test.none{}, Some{v}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, e)
     case Nt.Wd.hdr{+n, +f} Inr{Tuple{+t, Tuple{+a, Tuple{+o, Tuple{e, _}}}}}:
-      K.ff({Nt.Exp.test.run(Nt.Test.none{}, Some{Nt.Wd.hdr{n, f}}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, (%Equal.sym(Nt.Wd, Nt.Wd.hdr{n, f}, Nt.Wd.ptr{t, True{}, a, o}, e) : {False{} == Is.none(_) : Bool}; {==}))
-    case Nt.Wd.fwd{+n} Inl{e}:
-      K.ff({Nt.Exp.test.run(Nt.Test.none{}, Some{Nt.Wd.fwd{n}}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, e)
+      K.ff({Nt.Exp.test.run(Nt.Test.none{}, Some{v}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, (%Equal.sym(Nt.Wd, v, Nt.Wd.ptr{t, True{}, a, o}, e) : {False{} == Is.none(_) : Bool}; {==}))
+    case Nt.Wd.fwd{_} Inl{e}:
+      K.ff({Nt.Exp.test.run(Nt.Test.none{}, Some{v}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, e)
     case Nt.Wd.fwd{+n} Inr{Tuple{+t, Tuple{+a, Tuple{+o, Tuple{e, _}}}}}:
-      K.ff({Nt.Exp.test.run(Nt.Test.none{}, Some{Nt.Wd.fwd{n}}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, (%Equal.sym(Nt.Wd, Nt.Wd.fwd{n}, Nt.Wd.ptr{t, True{}, a, o}, e) : {False{} == Is.none(_) : Bool}; {==}))
-    case Nt.Wd.adr{+n} Inl{e}:
-      K.ff({Nt.Exp.test.run(Nt.Test.none{}, Some{Nt.Wd.adr{n}}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, e)
+      K.ff({Nt.Exp.test.run(Nt.Test.none{}, Some{v}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, (%Equal.sym(Nt.Wd, v, Nt.Wd.ptr{t, True{}, a, o}, e) : {False{} == Is.none(_) : Bool}; {==}))
+    case Nt.Wd.adr{_} Inl{e}:
+      K.ff({Nt.Exp.test.run(Nt.Test.none{}, Some{v}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, e)
     case Nt.Wd.adr{+n} Inr{Tuple{+t, Tuple{+a, Tuple{+o, Tuple{e, _}}}}}:
-      K.ff({Nt.Exp.test.run(Nt.Test.none{}, Some{Nt.Wd.adr{n}}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, (%Equal.sym(Nt.Wd, Nt.Wd.adr{n}, Nt.Wd.ptr{t, True{}, a, o}, e) : {False{} == Is.none(_) : Bool}; {==}))
-    case Nt.Wd.num{+n} Inl{e}:
-      K.ff({Nt.Exp.test.run(Nt.Test.none{}, Some{Nt.Wd.num{n}}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, e)
+      K.ff({Nt.Exp.test.run(Nt.Test.none{}, Some{v}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, (%Equal.sym(Nt.Wd, v, Nt.Wd.ptr{t, True{}, a, o}, e) : {False{} == Is.none(_) : Bool}; {==}))
+    case Nt.Wd.num{_} Inl{e}:
+      K.ff({Nt.Exp.test.run(Nt.Test.none{}, Some{v}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, e)
     case Nt.Wd.num{+n} Inr{Tuple{+t, Tuple{+a, Tuple{+o, Tuple{e, _}}}}}:
-      K.ff({Nt.Exp.test.run(Nt.Test.none{}, Some{Nt.Wd.num{n}}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, (%Equal.sym(Nt.Wd, Nt.Wd.num{n}, Nt.Wd.ptr{t, True{}, a, o}, e) : {False{} == Is.none(_) : Bool}; {==}))
+      K.ff({Nt.Exp.test.run(Nt.Test.none{}, Some{v}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, (%Equal.sym(Nt.Wd, v, Nt.Wd.ptr{t, True{}, a, o}, e) : {False{} == Is.none(_) : Bool}; {==}))
     case Nt.Wd.arr{_, _, _, _} _:
       {==}
-    case Nt.Wd.flat{+n, +m} Inl{e}:
-      K.ff({Nt.Exp.test.run(Nt.Test.none{}, Some{Nt.Wd.flat{n, m}}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, e)
+    case Nt.Wd.flat{_, _} Inl{e}:
+      K.ff({Nt.Exp.test.run(Nt.Test.none{}, Some{v}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, e)
     case Nt.Wd.flat{+n, +m} Inr{Tuple{+t, Tuple{+a, Tuple{+o, Tuple{e, _}}}}}:
-      K.ff({Nt.Exp.test.run(Nt.Test.none{}, Some{Nt.Wd.flat{n, m}}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, (%Equal.sym(Nt.Wd, Nt.Wd.flat{n, m}, Nt.Wd.ptr{t, True{}, a, o}, e) : {False{} == Is.none(_) : Bool}; {==}))
-    case Nt.Wd.slot{+n, +m} Inl{e}:
-      K.ff({Nt.Exp.test.run(Nt.Test.none{}, Some{Nt.Wd.slot{n, m}}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, e)
+      K.ff({Nt.Exp.test.run(Nt.Test.none{}, Some{v}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, (%Equal.sym(Nt.Wd, v, Nt.Wd.ptr{t, True{}, a, o}, e) : {False{} == Is.none(_) : Bool}; {==}))
+    case Nt.Wd.slot{_, _} Inl{e}:
+      K.ff({Nt.Exp.test.run(Nt.Test.none{}, Some{v}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, e)
     case Nt.Wd.slot{+n, +m} Inr{Tuple{+t, Tuple{+a, Tuple{+o, Tuple{e, _}}}}}:
-      K.ff({Nt.Exp.test.run(Nt.Test.none{}, Some{Nt.Wd.slot{n, m}}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, (%Equal.sym(Nt.Wd, Nt.Wd.slot{n, m}, Nt.Wd.ptr{t, True{}, a, o}, e) : {False{} == Is.none(_) : Bool}; {==}))
-    case Nt.Wd.raw{+n} Inl{e}:
-      K.ff({Nt.Exp.test.run(Nt.Test.none{}, Some{Nt.Wd.raw{n}}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, e)
+      K.ff({Nt.Exp.test.run(Nt.Test.none{}, Some{v}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, (%Equal.sym(Nt.Wd, v, Nt.Wd.ptr{t, True{}, a, o}, e) : {False{} == Is.none(_) : Bool}; {==}))
+    case Nt.Wd.raw{_} Inl{e}:
+      K.ff({Nt.Exp.test.run(Nt.Test.none{}, Some{v}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, e)
     case Nt.Wd.raw{+n} Inr{Tuple{+t, Tuple{+a, Tuple{+o, Tuple{e, _}}}}}:
-      K.ff({Nt.Exp.test.run(Nt.Test.none{}, Some{Nt.Wd.raw{n}}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, (%Equal.sym(Nt.Wd, Nt.Wd.raw{n}, Nt.Wd.ptr{t, True{}, a, o}, e) : {False{} == Is.none(_) : Bool}; {==}))
+      K.ff({Nt.Exp.test.run(Nt.Test.none{}, Some{v}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, (%Equal.sym(Nt.Wd, v, Nt.Wd.ptr{t, True{}, a, o}, e) : {False{} == Is.none(_) : Bool}; {==}))
 
 def set.cases(+p: Nat, +a: Nat, +s0: Nat, +k: Nat, +uw: Bool, +i: Nat, +v: Nt.Wd, +ds: List<&2, A.Blk>, +t: A.Sh, +b: Nat, +y: A.Blk, +ea: List<&2, A.Row()>, +max: Nat, +s: Nt.State, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +found: Set.found(fs), +hm: Sp.Le(max, U32.to_nat(Sp.Pages.most())),
   +hf: {Nt.State.flat(s) == f : Nt.Wd}, +hx: {Sp.State.max(s) == max : Nat}, +flat: A.Flat.is(f, ds, max), +deep: Sp.Le(k, Nt.Flat.depth()), +lt: Sp.Le(1n+i, Nt.Flat.size(k)), +le: Sp.Le(Nat.add(Nt.Flat.size(k), s0), A.Els.len(ea)), +sh: A.Sh.fine(t), +fe: A.Els.fine(A.Sh.r(t), ea), +from: Af.Source(ds, t, b, y, a, ea),
@@ -1845,24 +1845,24 @@ def set.pick.cell(+p: Nat, +a: Nat, +s0: Nat, +k: Nat, +uw: Bool, +i: Nat, tc: N
       set.pick.ctor(p, a, s0, k, uw, i, kk, rv, av, uv, v, ds, t, b, y, ea, max, s, f, fs, found, hm, hf, hx, flat, deep, lt, le, sh, fe, from, steps, ft, hd, some, ev, ins, sv, Ae.known(Fw.is_in(A.Sh.r(t), Rt.Set.ks())))
     case Nt.Cell.pair{+zz}:
       set.cases(p, a, s0, k, uw, i, v, ds, t, b, y, ea, max, s, f, fs, found, hm, hf, hx, flat, deep, lt, le, sh, fe, from, steps, ft, hd, some, sv,
-        Inr{((%Equal.sym(Nt.Wd, v, Nt.Wd.ptr{Nt.Cell.pair{zz}, True{}, av, uv}, ev) : {Nt.Test.run(Nt.Test.ptr{}, _, Nt.Wd.none{}) == Some{True{}} : Maybe<&2, Bool>}; {==}),
-          Inl{(%Equal.sym(Nt.Wd, v, Nt.Wd.ptr{Nt.Cell.pair{zz}, True{}, av, uv}, ev) : {Nt.Test.run(Nt.Test.is_ctor{}, _, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}; {==})})})
+        Inr{((%Equal.sym(Nt.Wd, v, Nt.Wd.ptr{tc, True{}, av, uv}, ev) : {Nt.Test.run(Nt.Test.ptr{}, _, Nt.Wd.none{}) == Some{True{}} : Maybe<&2, Bool>}; {==}),
+          Inl{(%Equal.sym(Nt.Wd, v, Nt.Wd.ptr{tc, True{}, av, uv}, ev) : {Nt.Test.run(Nt.Test.is_ctor{}, _, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}; {==})})})
     case Nt.Cell.con{}:
       set.cases(p, a, s0, k, uw, i, v, ds, t, b, y, ea, max, s, f, fs, found, hm, hf, hx, flat, deep, lt, le, sh, fe, from, steps, ft, hd, some, sv,
-        Inr{((%Equal.sym(Nt.Wd, v, Nt.Wd.ptr{Nt.Cell.con{}, True{}, av, uv}, ev) : {Nt.Test.run(Nt.Test.ptr{}, _, Nt.Wd.none{}) == Some{True{}} : Maybe<&2, Bool>}; {==}),
-          Inl{(%Equal.sym(Nt.Wd, v, Nt.Wd.ptr{Nt.Cell.con{}, True{}, av, uv}, ev) : {Nt.Test.run(Nt.Test.is_ctor{}, _, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}; {==})})})
+        Inr{((%Equal.sym(Nt.Wd, v, Nt.Wd.ptr{tc, True{}, av, uv}, ev) : {Nt.Test.run(Nt.Test.ptr{}, _, Nt.Wd.none{}) == Some{True{}} : Maybe<&2, Bool>}; {==}),
+          Inl{(%Equal.sym(Nt.Wd, v, Nt.Wd.ptr{tc, True{}, av, uv}, ev) : {Nt.Test.run(Nt.Test.is_ctor{}, _, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}; {==})})})
     case Nt.Cell.fun{}:
       set.cases(p, a, s0, k, uw, i, v, ds, t, b, y, ea, max, s, f, fs, found, hm, hf, hx, flat, deep, lt, le, sh, fe, from, steps, ft, hd, some, sv,
-        Inr{((%Equal.sym(Nt.Wd, v, Nt.Wd.ptr{Nt.Cell.fun{}, True{}, av, uv}, ev) : {Nt.Test.run(Nt.Test.ptr{}, _, Nt.Wd.none{}) == Some{True{}} : Maybe<&2, Bool>}; {==}),
-          Inl{(%Equal.sym(Nt.Wd, v, Nt.Wd.ptr{Nt.Cell.fun{}, True{}, av, uv}, ev) : {Nt.Test.run(Nt.Test.is_ctor{}, _, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}; {==})})})
+        Inr{((%Equal.sym(Nt.Wd, v, Nt.Wd.ptr{tc, True{}, av, uv}, ev) : {Nt.Test.run(Nt.Test.ptr{}, _, Nt.Wd.none{}) == Some{True{}} : Maybe<&2, Bool>}; {==}),
+          Inl{(%Equal.sym(Nt.Wd, v, Nt.Wd.ptr{tc, True{}, av, uv}, ev) : {Nt.Test.run(Nt.Test.is_ctor{}, _, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}; {==})})})
     case Nt.Cell.exp{}:
       set.cases(p, a, s0, k, uw, i, v, ds, t, b, y, ea, max, s, f, fs, found, hm, hf, hx, flat, deep, lt, le, sh, fe, from, steps, ft, hd, some, sv,
-        Inr{((%Equal.sym(Nt.Wd, v, Nt.Wd.ptr{Nt.Cell.exp{}, True{}, av, uv}, ev) : {Nt.Test.run(Nt.Test.ptr{}, _, Nt.Wd.none{}) == Some{True{}} : Maybe<&2, Bool>}; {==}),
-          Inl{(%Equal.sym(Nt.Wd, v, Nt.Wd.ptr{Nt.Cell.exp{}, True{}, av, uv}, ev) : {Nt.Test.run(Nt.Test.is_ctor{}, _, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}; {==})})})
+        Inr{((%Equal.sym(Nt.Wd, v, Nt.Wd.ptr{tc, True{}, av, uv}, ev) : {Nt.Test.run(Nt.Test.ptr{}, _, Nt.Wd.none{}) == Some{True{}} : Maybe<&2, Bool>}; {==}),
+          Inl{(%Equal.sym(Nt.Wd, v, Nt.Wd.ptr{tc, True{}, av, uv}, ev) : {Nt.Test.run(Nt.Test.is_ctor{}, _, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}; {==})})})
     case Nt.Cell.frame{}:
       set.cases(p, a, s0, k, uw, i, v, ds, t, b, y, ea, max, s, f, fs, found, hm, hf, hx, flat, deep, lt, le, sh, fe, from, steps, ft, hd, some, sv,
-        Inr{((%Equal.sym(Nt.Wd, v, Nt.Wd.ptr{Nt.Cell.frame{}, True{}, av, uv}, ev) : {Nt.Test.run(Nt.Test.ptr{}, _, Nt.Wd.none{}) == Some{True{}} : Maybe<&2, Bool>}; {==}),
-          Inl{(%Equal.sym(Nt.Wd, v, Nt.Wd.ptr{Nt.Cell.frame{}, True{}, av, uv}, ev) : {Nt.Test.run(Nt.Test.is_ctor{}, _, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}; {==})})})
+        Inr{((%Equal.sym(Nt.Wd, v, Nt.Wd.ptr{tc, True{}, av, uv}, ev) : {Nt.Test.run(Nt.Test.ptr{}, _, Nt.Wd.none{}) == Some{True{}} : Maybe<&2, Bool>}; {==}),
+          Inl{(%Equal.sym(Nt.Wd, v, Nt.Wd.ptr{tc, True{}, av, uv}, ev) : {Nt.Test.run(Nt.Test.is_ctor{}, _, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}; {==})})})
 
 def set.pick(+p: Nat, +a: Nat, +s0: Nat, +k: Nat, +uw: Bool, +i: Nat, +v: Nt.Wd, +ds: List<&2, A.Blk>, +t: A.Sh, +b: Nat, +y: A.Blk, +ea: List<&2, A.Row()>, +max: Nat, +s: Nt.State, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +found: Set.found(fs), +hm: Sp.Le(max, U32.to_nat(Sp.Pages.most())),
   +hf: {Nt.State.flat(s) == f : Nt.Wd}, +hx: {Sp.State.max(s) == max : Nat}, +flat: A.Flat.is(f, ds, max), +deep: Sp.Le(k, Nt.Flat.depth()), +lt: Sp.Le(1n+i, Nt.Flat.size(k)), +le: Sp.Le(Nat.add(Nt.Flat.size(k), s0), A.Els.len(ea)), +sh: A.Sh.fine(t), +fe: A.Els.fine(A.Sh.r(t), ea), +from: Af.Source(ds, t, b, y, a, ea),

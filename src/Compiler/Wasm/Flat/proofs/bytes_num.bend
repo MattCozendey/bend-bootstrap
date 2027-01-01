@@ -47,30 +47,30 @@ def low7(w: Word(7n)) -> {Nat.is_le(Lk.Uleb.room(U32{Low(7n, 25n, w)}), 1n) == T
 
 def low14(w: Word(14n)) -> {Nat.is_le(Lk.Uleb.room(U32{Low(14n, 18n, w)}), 2n) == True{} : Bool}:
   match w:
-    case WCon{b0, WCon{b1, WCon{b2, WCon{b3, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WCon{b8, WCon{b9, WCon{b10, WCon{b11, WCon{b12, WCon{b13, WNil{}}}}}}}}}}}}}}}:
-      uleb.step(4n, U32{Low(14n, 18n, WCon{b0, WCon{b1, WCon{b2, WCon{b3, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WCon{b8, WCon{b9, WCon{b10, WCon{b11, WCon{b12, WCon{b13, WNil{}}}}}}}}}}}}}}})}, 1n, {==})
+    case WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}}}}}}}:
+      uleb.step(4n, U32{Low(14n, 18n, w)}, 1n, {==})
 
 def low13(w: Word(13n)) -> {Nat.is_le(Sc.Sleb.room(10n, 0, U32{Low(13n, 19n, w)}), 2n) == True{} : Bool}:
   match w:
-    case WCon{b0, WCon{b1, WCon{b2, WCon{b3, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WCon{b8, WCon{b9, WCon{b10, WCon{b11, WCon{b12, WNil{}}}}}}}}}}}}}}:
-      sleb.step(9n, U32{Low(13n, 19n, WCon{b0, WCon{b1, WCon{b2, WCon{b3, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WCon{b8, WCon{b9, WCon{b10, WCon{b11, WCon{b12, WNil{}}}}}}}}}}}}}})}, 1n, {==})
+    case WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}}}}}}:
+      sleb.step(9n, U32{Low(13n, 19n, w)}, 1n, {==})
 
 def low20(w: Word(20n)) -> {Nat.is_le(Sc.Sleb.room(10n, 0, U32{Low(20n, 12n, w)}), 3n) == True{} : Bool}:
   match w:
-    case WCon{b0, WCon{b1, WCon{b2, WCon{b3, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WCon{b8, WCon{b9, WCon{b10, WCon{b11, WCon{b12, WCon{b13, WCon{b14, WCon{b15, WCon{b16, WCon{b17, WCon{b18, WCon{b19, WNil{}}}}}}}}}}}}}}}}}}}}}:
-      +x = {U32{Low(20n, 12n, WCon{b0, WCon{b1, WCon{b2, WCon{b3, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WCon{b8, WCon{b9, WCon{b10, WCon{b11, WCon{b12, WCon{b13, WCon{b14, WCon{b15, WCon{b16, WCon{b17, WCon{b18, WCon{b19, WNil{}}}}}}}}}}}}}}}}}}}}})} : U32}
+    case WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}}}}}}}}}}}}}:
+      +x = {U32{Low(20n, 12n, w)} : U32}
       sleb.step(9n, x, 2n, sleb.step(8n, Lb.Leb.next(0, x), 1n, {==}))
 
 def low21(w: Word(21n)) -> {Nat.is_le(Lk.Uleb.room(U32{Low(21n, 11n, w)}), 3n) == True{} : Bool}:
   match w:
-    case WCon{b0, WCon{b1, WCon{b2, WCon{b3, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WCon{b8, WCon{b9, WCon{b10, WCon{b11, WCon{b12, WCon{b13, WCon{b14, WCon{b15, WCon{b16, WCon{b17, WCon{b18, WCon{b19, WCon{b20, WNil{}}}}}}}}}}}}}}}}}}}}}}:
-      +x = {U32{Low(21n, 11n, WCon{b0, WCon{b1, WCon{b2, WCon{b3, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WCon{b8, WCon{b9, WCon{b10, WCon{b11, WCon{b12, WCon{b13, WCon{b14, WCon{b15, WCon{b16, WCon{b17, WCon{b18, WCon{b19, WCon{b20, WNil{}}}}}}}}}}}}}}}}}}}}}})} : U32}
+    case WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}}}}}}}}}}}}}}:
+      +x = {U32{Low(21n, 11n, w)} : U32}
       uleb.step(4n, x, 2n, uleb.step(3n, U32.shrn(x, 7n), 1n, {==}))
 
 def low27(w: Word(27n)) -> {Nat.is_le(Sc.Sleb.room(10n, 0, U32{Low(27n, 5n, w)}), 4n) == True{} : Bool}:
   match w:
-    case WCon{b0, WCon{b1, WCon{b2, WCon{b3, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WCon{b8, WCon{b9, WCon{b10, WCon{b11, WCon{b12, WCon{b13, WCon{b14, WCon{b15, WCon{b16, WCon{b17, WCon{b18, WCon{b19, WCon{b20, WCon{b21, WCon{b22, WCon{b23, WCon{b24, WCon{b25, WCon{b26, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
-      +x = {U32{Low(27n, 5n, WCon{b0, WCon{b1, WCon{b2, WCon{b3, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WCon{b8, WCon{b9, WCon{b10, WCon{b11, WCon{b12, WCon{b13, WCon{b14, WCon{b15, WCon{b16, WCon{b17, WCon{b18, WCon{b19, WCon{b20, WCon{b21, WCon{b22, WCon{b23, WCon{b24, WCon{b25, WCon{b26, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}})} : U32}
+    case WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
+      +x = {U32{Low(27n, 5n, w)} : U32}
       sleb.step(9n, x, 3n, sleb.step(8n, Lb.Leb.next(0, x), 2n, sleb.step(7n, Lb.Leb.next(0, Lb.Leb.next(0, x)), 1n, {==})))
 
 # the number n, as Emit has it

@@ -96,22 +96,22 @@ type Good<-sb: Sb, -d: Nat, -X: Bk.Term, -R: Bk.Term> is Data:
 
 def lo_of(-sb: Sb, -d: Nat, -X: Bk.Term, -R: Bk.Term, p: Shape<sb, d, X, R>) -> {Nat.is_le(Mg.Term.loose(R), Nat.add(d, Sb.out(sb))) == True{} : Bool}:
   match p:
-    case Shape{lo, ke}:
+    case Shape{lo, _}:
       lo
 
 def ke_of(-sb: Sb, -d: Nat, -X: Bk.Term, -R: Bk.Term, p: Shape<sb, d, X, R>) -> Keeps(d, X, R):
   match p:
-    case Shape{lo, ke}:
+    case Shape{_, ke}:
       ke
 
 def eq_of(-sb: Sb, -d: Nat, -X: Bk.Term, -R: Bk.Term, p: Good<sb, d, X, R>) -> {Ev.Term.subst(X, Sb.xs(sb), d) == Ev.Term.subst(R, Sb.ys(sb), d) : Bk.Term}:
   match p:
-    case Good{eq, be}:
+    case Good{eq, _}:
       eq
 
 def be_of(-sb: Sb, -d: Nat, -X: Bk.Term, -R: Bk.Term, p: Good<sb, d, X, R>) -> {Low(sb, X, R) == True{} : Bool}:
   match p:
-    case Good{eq, be}:
+    case Good{_, be}:
       be
 
 # Numbers and Bools
@@ -131,7 +131,7 @@ def imp_yes(-a: Bool, -b: Bool, h: {b == True{} : Bool}) -> {Imp(a, b) == True{}
 def imp_no(a: Bool, b: Bool, h: {a == False{} : Bool}) -> {Imp(a, b) == True{} : Bool}:
   match a b:
     case True{} b:
-      Tm.no({Imp(True{}, b) == True{} : Bool}, Equal.sym(Bool, True{}, False{}, h))
+      Tm.no({Imp(a, b) == a : Bool}, Equal.sym(Bool, a, False{}, h))
     case False{} True{}:
       {==}
     case False{} False{}:
@@ -142,23 +142,23 @@ def imp_and(a: Bool, x: Bool, b: Bool, y: Bool, h: {Imp(a, x) == True{} : Bool},
     case True{} True{} True{} True{}:
       {==}
     case True{} True{} True{} False{}:
-      Tm.no({Imp(Bool.and(True{}, True{}), Bool.and(True{}, False{})) == True{} : Bool}, g)
+      Tm.no({Imp(Bool.and(a, a), Bool.and(a, y)) == a : Bool}, g)
     case True{} True{} False{} True{}:
       {==}
     case True{} True{} False{} False{}:
       {==}
     case True{} False{} True{} True{}:
-      Tm.no({Imp(Bool.and(True{}, True{}), Bool.and(False{}, True{})) == True{} : Bool}, h)
+      Tm.no({Imp(Bool.and(a, a), Bool.and(x, a)) == a : Bool}, h)
     case True{} False{} True{} False{}:
-      Tm.no({Imp(Bool.and(True{}, True{}), Bool.and(False{}, False{})) == True{} : Bool}, h)
+      Tm.no({Imp(Bool.and(a, a), Bool.and(x, x)) == a : Bool}, h)
     case True{} False{} False{} True{}:
-      Tm.no({Imp(Bool.and(True{}, False{}), Bool.and(False{}, True{})) == True{} : Bool}, h)
+      Tm.no({Imp(Bool.and(a, x), Bool.and(x, a)) == a : Bool}, h)
     case True{} False{} False{} False{}:
-      Tm.no({Imp(Bool.and(True{}, False{}), Bool.and(False{}, False{})) == True{} : Bool}, h)
+      Tm.no({Imp(Bool.and(a, x), Bool.and(x, x)) == a : Bool}, h)
     case False{} True{} True{} True{}:
       {==}
     case False{} True{} True{} False{}:
-      Tm.no({Imp(Bool.and(False{}, True{}), Bool.and(True{}, False{})) == True{} : Bool}, g)
+      Tm.no({Imp(Bool.and(a, x), Bool.and(x, a)) == x : Bool}, g)
     case False{} True{} False{} True{}:
       {==}
     case False{} True{} False{} False{}:
@@ -166,7 +166,7 @@ def imp_and(a: Bool, x: Bool, b: Bool, y: Bool, h: {Imp(a, x) == True{} : Bool},
     case False{} False{} True{} True{}:
       {==}
     case False{} False{} True{} False{}:
-      Tm.no({Imp(Bool.and(False{}, True{}), Bool.and(False{}, False{})) == True{} : Bool}, g)
+      Tm.no({Imp(Bool.and(a, b), Bool.and(a, a)) == b : Bool}, g)
     case False{} False{} False{} True{}:
       {==}
     case False{} False{} False{} False{}:
@@ -225,9 +225,9 @@ def imp_get(a: Bool, b: Bool, h: {Imp(a, b) == True{} : Bool}, g: {a == True{} :
 def keeps_no(+X: Bk.Term, +R: Bk.Term, +i: Nat, +p: Nat, l: Bool, el: {Nat.is_lt(i, 1n+p) == l : Bool}, ee: {Nat.is_eq(i, p) == False{} : Bool}, g: {Imp(Nat.is_lt(i, p), Imp(Mg.Term.lacks(X, i), Mg.Term.lacks(R, i))) == True{} : Bool}) -> {Imp(l, Imp(Mg.Term.lacks(X, i), Mg.Term.lacks(R, i))) == True{} : Bool}:
   match l:
     case True{}:
-      imp_yes(True{}, Imp(Mg.Term.lacks(X, i), Mg.Term.lacks(R, i)), imp_get(Nat.is_lt(i, p), Imp(Mg.Term.lacks(X, i), Mg.Term.lacks(R, i)), g, lt_split(i, p, el, ee)))
+      imp_yes(l, Imp(Mg.Term.lacks(X, i), Mg.Term.lacks(R, i)), imp_get(Nat.is_lt(i, p), Imp(Mg.Term.lacks(X, i), Mg.Term.lacks(R, i)), g, lt_split(i, p, el, ee)))
     case False{}:
-      imp_no(False{}, Imp(Mg.Term.lacks(X, i), Mg.Term.lacks(R, i)), {==})
+      imp_no(l, Imp(Mg.Term.lacks(X, i), Mg.Term.lacks(R, i)), {==})
 
 def keeps_at(+X: Bk.Term, +R: Bk.Term, +i: Nat, +p: Nat, e: Bool, ee: {Nat.is_eq(i, p) == e : Bool}, h: Kept(X, R, p), g: {Imp(Nat.is_lt(i, p), Imp(Mg.Term.lacks(X, i), Mg.Term.lacks(R, i))) == True{} : Bool}) -> {Imp(Nat.is_lt(i, 1n+p), Imp(Mg.Term.lacks(X, i), Mg.Term.lacks(R, i))) == True{} : Bool}:
   match e:
@@ -513,9 +513,9 @@ def shape_made(+sb: Sb, +d: Nat, -X: Bk.Term, -R: Bk.Term, -T: Bk.Term, p: Shape
 
 def good_made(-m: St.M, -sb: Sb, -d: Nat, -X: Bk.Term, -R: Bk.Term, -T: Bk.Term, p: St.May<m, Good<sb, d, X, R>>, g: St.May<m, {T == R : Bk.Term}>) -> St.May<m, Good<sb, d, X, T>>:
   match p g:
-    case St.May.dead{e} _:
-      St.May.dead{e}
-    case St.May.yes{_} St.May.dead{e}:
-      St.May.dead{e}
+    case St.May.dead{_} _:
+      p
+    case St.May.yes{_} St.May.dead{_}:
+      g
     case St.May.yes{p} St.May.yes{e}:
       St.May.yes{%Equal.sym(Bk.Term, T, R, e) : Good<sb, d, X, _>; p}

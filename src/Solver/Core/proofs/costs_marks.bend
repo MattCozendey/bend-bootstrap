@@ -59,7 +59,7 @@ def not_in(+book: Defs(), +open: Names(), +w: Cs.Terms(), +ks: Names(), +k: Name
 def there_apart_if(b: Bool, +k: Name(), +there: Names(), +r: Names(), hk: {b == True{} : Bool} -> {Th.Names.has(r, k) == False{} : Bool}, h: {Sl.Names.apart(there, r) == True{} : Bool}) -> {Sl.Names.apart(V.Names.known.if(b, k, there), r) == True{} : Bool}:
   match b:
     case True{}:
-      %Equal.sym(Bool, Th.Names.has(r, k), False{}, hk({==})) : {Bool.and(Bool.not(_), Sl.Names.apart(there, r)) == True{} : Bool}
+      %Equal.sym(Bool, Th.Names.has(r, k), False{}, hk({==})) : {Bool.and(Bool.not(_), Sl.Names.apart(there, r)) == b : Bool}
       h
     case False{}:
       h
@@ -92,7 +92,7 @@ def marked_if(m: Bool, h: Bool, no: {m == False{} : Bool} -> {h == False{} : Boo
     case True{} True{}:
       {==}
     case False{} True{}:
-      K.ft({False{} == True{} : Bool}, no({==}))
+      K.ft({m == h : Bool}, no({==}))
 
 def marked(+book: Defs(), +open: Names(), +w: Cs.Terms(), +x: Sh.Shelf, +sf: Sp.Shelf.For<x, D.Defs.fill(book, open, w)>, +ks: Names(), +hk: O.In(ks, Pt.C(x, ks))) -> Wa.Marked(ks, x, open, V.Open.over(open, x)):
   marked_if(V.Part.meets(V.Names.part(ks, x), open), Y.Names.meet(ks, V.Open.over(open, x)), y => no_mark(book, open, w, x, sf, ks, hk, y))

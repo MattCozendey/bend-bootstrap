@@ -62,7 +62,7 @@ def all_if(
     case True{} B.Valued{+T0, +es, pt, pe, cv, eT}:
       all_row(c, w, m, ok, t, e, R, T0, es, pe, cv, eT, T.row2(c, w, m, ok, t, T0, pt, 17n, T.kind_is(t, 17, eb), {==}))
     case False{} _:
-      AllGot.no{w, m, False{}, S.RFL(), S.RFL(), Nil{}, {==}, ok, Sl.later_refl(w, m)}
+      AllGot.no{w, m, b, S.RFL(), S.RFL(), Nil{}, {==}, ok, Sl.later_refl(w, m)}
 
 def all_next(
   -c: St.Ctx, -w: Mg.Rows, -m: St.M, -w1: Mg.Rows, -m1: St.M, +la: St.Later<w, m, w1, m1>, -r: Ch.Fun, -R: Bk.Term, -R1: Bk.Term, q: St.May<m1, MF.Run<St.Ctx.ds(c), R, R1>>,
@@ -120,7 +120,7 @@ def call_if(
   match b0 u:
     case False{} _:
       J.no(c, w, m, ok, Q)
-    case True{} CallIs{hq, px, pa, cv, so, back}:
+    case True{} CallIs{_, px, pa, cv, so, back}:
       J.step(c, w, m, ok, Ch.Job.arg{St.st(m), cx, x, named, d, k, e}, Q,
         J.JobIs.arg{cx, x, named, d, k, e, cs, xs, Mg.Quan.of(q), J.At(F, xs), V, D, K0, {==}, px, pa, Fr.most_r(Mg.Term.loose(F), Mg.Term.loose(V), P.len(xs), cv), pd, pk,
           B.may_two(m, Su.Both<Le.Typ1(c, cs, J.At(F, xs), R0), J.Soft<c, cs, J.At(Bk.Term.App{Mg.Quan.of(q), F, V}, xs), Bk.Term.Rfl{}>>, MF.Run<St.Ctx.ds(c), R0, Bk.Term.All{Mg.Quan.of(q), D, K0}>, Argd(c, cs, J.At(V, xs), J.At(F, xs), Mg.Quan.of(q), D, K0),
@@ -142,7 +142,7 @@ def call_fun(
     case AllGot.no{w2, +m2, named, d, k, e, er, ok, la} CallIs{hq, _, _, _, _, _}:
       %Equal.sym(Ch.Fun, r, Ch.Fun{St.st(m2), 4, d, e, Ch.Cod.at{named, k, e}}, er) : J.Stepped<c, w, m, Ch.Call.fun(_, q, cx, x), Q>
       J.step_from(c, w, m, w2, m2, la, Ch.Call.if(U32.is_eq(4, q), St.st(m2), cx, x, d, e, Ch.Cod.at{named, k, e}), Q, call_none(q, hq, c, w2, m2, ok, cx, x, Q, d, e, named, k))
-    case AllGot.yes{w2, +m2, +p, +named, +d, +k, +e, +D, +K0, er, +ok, +la, hp, pd, pk, r2} u:
+    case AllGot.yes{w2, +m2, +p, +named, +d, +k, +e, +D, +K0, er, +ok, +la, _, pd, pk, r2} u:
       %Equal.sym(Ch.Fun, r, Ch.Fun{St.st(m2), p, d, e, Ch.Cod.at{named, k, e}}, er) : J.Stepped<c, w, m, Ch.Call.fun(_, q, cx, x), Q>
       J.step_from(c, w, m, w2, m2, la, Ch.Call.if(U32.is_eq(p, q), St.st(m2), cx, x, d, e, Ch.Cod.at{named, k, e}), Q,
         call_if(U32.is_eq(p, q), c, ba, w2, m2, ok, cx, x, cs, xs, q, F, V, Q, p, {==}, named, d, k, e, D, K0, R0, pd, pk, Sl.may_later(w, m, w2, m2, Le.Typ1(c, cs, J.At(F, xs), R0), la, a), r2, call_later(c, w, m, w2, m2, la, cx, x, cs, xs, q, F, V, Q, u)))

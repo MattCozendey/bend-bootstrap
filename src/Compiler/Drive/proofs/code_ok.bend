@@ -44,13 +44,13 @@ def A.code.ok(x, cx, hc, c, e, fs, t, o, env, r, n, h, hn, hm, hk):
     case Cd.Code.eval{+a}:
       Ev.code.eval(x, cx, a, e, fs, t, o, env, r, n, h, hn)
     case Cd.Code.app{+d, +f, +y}:
-      A.code.calls(x, cx, hc, Cd.Code.app{d, f, y}, {==}, e, fs, t, o, env, r, n, h, hn, hm)
+      A.code.calls(x, cx, hc, c, {==}, e, fs, t, o, env, r, n, h, hn, hm)
     case Cd.Code.apply{+d, +f, +p}:
-      A.code.calls(x, cx, hc, Cd.Code.apply{d, f, p}, {==}, e, fs, t, o, env, r, n, h, hn, hm)
+      A.code.calls(x, cx, hc, c, {==}, e, fs, t, o, env, r, n, h, hn, hm)
     case Cd.Code.call{+k, +as}:
-      A.code.calls(x, cx, hc, Cd.Code.call{k, as}, {==}, e, fs, t, o, env, r, n, h, hn, hm)
+      A.code.calls(x, cx, hc, c, {==}, e, fs, t, o, env, r, n, h, hn, hm)
     case Cd.Code.jump{+k}:
-      A.code.calls(x, cx, hc, Cd.Code.jump{k}, {==}, e, fs, t, o, env, r, n, h, hn, hm)
+      A.code.calls(x, cx, hc, c, {==}, e, fs, t, o, env, r, n, h, hn, hm)
     case Cd.Code.push{+f, +as, +c2}:
       Bi.code.push(x, cx, f, as, c2, e, fs, t, o, env, r, n, h, hn)
     case Cd.Code.tup{+q, +a, +b, +c2}:
@@ -72,9 +72,9 @@ def A.code.ok(x, cx, hc, c, e, fs, t, o, env, r, n, h, hn, hm, hk):
     case Cd.Code.data{+a, +c2}:
       Ch.code.data(x, cx, a, c2, e, fs, t, o, env, r, n, h, hn)
     case Cd.Code.mat{+a, +k, +c1, +c2}:
-      A.code.tests(x, cx, hc, Cd.Code.mat{a, k, c1, c2}, {==}, e, fs, t, o, env, r, n, h, hn, hm)
+      A.code.tests(x, cx, hc, c, {==}, e, fs, t, o, env, r, n, h, hn, hm)
     case Cd.Code.case{+a, +k, +j, +c1, +c2}:
-      A.code.tests(x, cx, hc, Cd.Code.case{a, k, j, c1, c2}, {==}, e, fs, t, o, env, r, n, h, hn, hm)
+      A.code.tests(x, cx, hc, c, {==}, e, fs, t, o, env, r, n, h, hn, hm)
     case Cd.Code.rfl{+a, +c2}:
       Rf.code.rfl(x, cx, a, c2, e, fs, t, o, env, r, n, h, hn)
     case Cd.Code.min{+a, +b}:
@@ -95,7 +95,7 @@ def run.ok(u: Dr.Run, +x: R.Cx, +cx: Dr.Ctx, hc: R.Ctx.fits(cx, R.Cx.env(x)), +f
     case Dr.Run.code{+c, +e}:
       A.code.ok(x, cx, hc, c, e, fs, t, o, env, r, n, h, hn, hm, hk)
     case Dr.Run.val{+y}:
-      A.ret.ok(x, Dr.Run.val{y}, fs, t, o, y, env, r, n, h)
+      A.ret.ok(x, u, fs, t, o, y, env, r, n, h)
     case Dr.Run.app{+d, +f, +y}:
       A.call.ok(x, cx, hc, d, f, y, fs, t, o, env, r, n, h, hn)
     case Dr.Run.args{+k, +p}:
@@ -107,7 +107,7 @@ def do.ok(o: Dr.Mode, +u: Dr.Run, +x: R.Cx, +cx: Dr.Ctx, hc: R.Ctx.fits(cx, R.Cx
     case Dr.Mode{Con{+i, +tk}, +sh, +no, +sl, +pl, +go, +ev}:
       A.build.ok(x, cx, hc, u, fs, t, Dr.Mode{tk, sh, no, sl, pl, go, ev}, i, env, r, n, h)
     case Dr.Mode{Nil{}, +sh, +no, +sl, +pl, +go, +ev}:
-      run.ok(u, x, cx, hc, fs, t, Dr.Mode{Nil{}, sh, no, sl, pl, go, ev}, env, r, n, h, hn, hm, hk)
+      run.ok(u, x, cx, hc, fs, t, o, env, r, n, h, hn, hm, hk)
 
 # Another block
 # -------------
@@ -247,4 +247,4 @@ def act.if(small: Bool, +u: Dr.Run, +x: R.Cx, +cx: Dr.Ctx, hc: R.Ctx.fits(cx, R.
 def A.act.ok(x, cx, hc, s, env, r, n, h, hn, hm, hk):
   match s:
     case Dr.St{+u, +fs, +t, +o}:
-      act.if(Dr.Bool.any(Nat.is_lt(Dr.Tab.vals(t), Dr.Block.limit()), z => Bool.not(Dr.St.can_leave(Dr.St{u, fs, t, o}))), u, x, cx, hc, fs, t, o, env, r, n, h, hn, hm, hk)
+      act.if(Dr.Bool.any(Nat.is_lt(Dr.Tab.vals(t), Dr.Block.limit()), z => Bool.not(Dr.St.can_leave(s))), u, x, cx, hc, fs, t, o, env, r, n, h, hn, hm, hk)

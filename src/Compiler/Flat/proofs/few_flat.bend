@@ -144,11 +144,11 @@ def Code.funs(c: Cd.Code) -> Nat:
 
 def and.fst(a: Cd.Atom, -xs: N.Keys(), -P: Data, h: And(a, xs, P)) -> Atom.only(a, xs):
   match a:
-    case Cd.Atom.loc{i}:
+    case Cd.Atom.loc{_}:
       Unit{}
-    case Cd.Atom.lab{k}:
+    case Cd.Atom.lab{_}:
       match h:
-        case Tuple{fst, snd}:
+        case Tuple{fst, _}:
           fst
     case Cd.Atom.rfl{}:
       Unit{}
@@ -156,7 +156,7 @@ def and.fst(a: Cd.Atom, -xs: N.Keys(), -P: Data, h: And(a, xs, P)) -> Atom.only(
       Unit{}
     case Cd.Atom.nil{}:
       Unit{}
-    case Cd.Atom.glo{k1}:
+    case Cd.Atom.glo{_}:
       Unit{}
     case Cd.Atom.bad{}:
       Unit{}
@@ -185,9 +185,9 @@ def ands.fst(as: List<&2, Cd.Atom>, -xs: N.Keys(), -P: Data, +h: Ands(as, xs, P)
       Unit{}
     case Con{head, tail}:
       match head:
-        case Cd.Atom.loc{i}:
+        case Cd.Atom.loc{_}:
           ands.fst(tail, xs, P, h)
-        case Cd.Atom.lab{k}:
+        case Cd.Atom.lab{_}:
           match h:
             case Tuple{fst, snd}:
               Tuple{fst, ands.fst(tail, xs, P, snd)}
@@ -197,7 +197,7 @@ def ands.fst(as: List<&2, Cd.Atom>, -xs: N.Keys(), -P: Data, +h: Ands(as, xs, P)
           ands.fst(tail, xs, P, h)
         case Cd.Atom.nil{}:
           ands.fst(tail, xs, P, h)
-        case Cd.Atom.glo{k1}:
+        case Cd.Atom.glo{_}:
           ands.fst(tail, xs, P, h)
         case Cd.Atom.bad{}:
           ands.fst(tail, xs, P, h)
@@ -294,13 +294,13 @@ def Caps.only(r: Fa.Caps, +xs: N.Keys()) -> Data:
 
 def known(r: Fa.Caps, -a: Fl.Atom, -xs: N.Keys(), x: S.Atom.only(a, xs), y: Caps.only(r, xs)) -> Caps.only(Fa.Caps.known(a, r), xs):
   match r:
-    case Fa.Caps{as, env}:
-      {\{Tuple: y1 => y2 => Tuple{y1, Tuple{x, y2}}} : Caps.only(Fa.Caps{as, env}, xs) -> Caps.only(Fa.Caps.known(a, Fa.Caps{as, env}), xs)}(y)
+    case Fa.Caps{_, _}:
+      {\{Tuple: y1 => y2 => Tuple{y1, Tuple{x, y2}}} : Caps.only(r, xs) -> Caps.only(Fa.Caps.known(a, r), xs)}(y)
 
 def caps.con(r: Fa.Caps, -j: Nat, -i: Nat, -xs: N.Keys(), y: Caps.only(r, xs)) -> Caps.only(Fa.Caps.con(Fl.Atom.loc{j}, Fl.Atom.loc{i}, r), xs):
   match r:
-    case Fa.Caps{as, env}:
-      {\{Tuple: y1 => y2 => Tuple{Tuple{Unit{}, y1}, Tuple{Unit{}, y2}}} : Caps.only(Fa.Caps{as, env}, xs) -> Caps.only(Fa.Caps.con(Fl.Atom.loc{j}, Fl.Atom.loc{i}, Fa.Caps{as, env}), xs)}(y)
+    case Fa.Caps{_, _}:
+      {\{Tuple: y1 => y2 => Tuple{Tuple{Unit{}, y1}, Tuple{Unit{}, y2}}} : Caps.only(r, xs) -> Caps.only(Fa.Caps.con(Fl.Atom.loc{j}, Fl.Atom.loc{i}, r), xs)}(y)
 
 def caps(as: List<&2, Fl.Atom>, +i: Nat, +last: List<&2, Fl.Atom>, -xs: N.Keys(), h: S.Atoms.only(as, xs), g: S.Atoms.only(last, xs)) -> Caps.only(Fa.Caps.of(as, i, last), xs):
   match as:
@@ -388,7 +388,7 @@ def pack.con.if(b: Maybe<&2, Bool>, -n: Nat, -w: Word(n), -k: N.Key(), -vs: Fl.V
   match b:
     case None{}:
       h
-    case Some{value}:
+    case Some{_}:
       Unit{}
 
 def pack.con(small: Bool, +j: N.Key(), -n: Nat, -w: Word(n), -k: N.Key(), -vs: Fl.Val, -xs: N.Keys(), h: N.In(xs, k)) -> S.Val.only(Fl.Pack.con(small, j, n, w, k, vs), xs):
@@ -554,7 +554,7 @@ def pack.of(s: Nt.Special, -k: N.Key(), vs: Fl.Val, -xs: N.Keys(), h: N.In(xs, k
     case Nt.Special.succ{} Fl.Val.con{Fl.Val.nat{_}, Fl.Val.exp{_, _}}:
       h
     case Nt.Special.succ{} Fl.Val.con{Fl.Val.nat{+n}, Fl.Val.nil{}}:
-      pack.nat(Nt.Nat.is_top(n), n, k, Fl.Val.con{Fl.Val.nat{n}, Fl.Val.nil{}}, xs, h)
+      pack.nat(Nt.Nat.is_top(n), n, k, vs, xs, h)
     case Nt.Special.succ{} Fl.Val.con{Fl.Val.nat{_}, Fl.Val.con{_, _}}:
       h
     case Nt.Special.succ{} Fl.Val.con{Fl.Val.u32{_}, _}:
@@ -712,7 +712,7 @@ def pack.of(s: Nt.Special, -k: N.Key(), vs: Fl.Val, -xs: N.Keys(), h: N.In(xs, k
     case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{_, _}, Fl.Val.exp{_, _}}}:
       h
     case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{+j, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{+n, +w}, Fl.Val.nil{}}}:
-      pack.con(Nat.is_lt(n, 32n), j, n, w, k, Fl.Val.con{Fl.Val.ctor{j, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}}, xs, h)
+      pack.con(Nat.is_lt(n, 32n), j, n, w, k, vs, xs, h)
     case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{_, _}, Fl.Val.con{_, _}}}:
       h
     case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.odd{_}, _}}:
@@ -804,7 +804,7 @@ def pack.of(s: Nt.Special, -k: N.Key(), vs: Fl.Val, -xs: N.Keys(), h: N.In(xs, k
     case Nt.Special.u32{} Fl.Val.con{Fl.Val.word{_, _}, Fl.Val.exp{_, _}}:
       h
     case Nt.Special.u32{} Fl.Val.con{Fl.Val.word{+n, +w}, Fl.Val.nil{}}:
-      pack.u32(n, w, k, Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}, xs, h)
+      pack.u32(n, w, k, vs, xs, h)
     case Nt.Special.u32{} Fl.Val.con{Fl.Val.word{_, _}, Fl.Val.con{_, _}}:
       h
     case Nt.Special.u32{} Fl.Val.con{Fl.Val.odd{_}, _}:
@@ -856,7 +856,7 @@ def number(v: Cd.Val, -xs: N.Keys(), h: Val.only(v, xs)) -> Opt.only(Fc.Lit.numb
   match v:
     case Cd.Val.tup{+q, Cd.Val.lab{+k}, +b}:
       (i, _) = h
-      number.if(Nt.Special.of(k), u => Fc.Lit.const(Cd.Val.tup{q, Cd.Val.lab{k}, b}, False{}), xs, const(q, k, b, xs, i))
+      number.if(Nt.Special.of(k), u => Fc.Lit.const(v, False{}), xs, const(q, k, b, xs, i))
     case Cd.Val.tup{_, Cd.Val.rfl{}, _}:
       Unit{}
     case Cd.Val.tup{_, Cd.Val.opq{}, _}:
@@ -910,7 +910,7 @@ def lit(v: Cd.Val, +n: Nat, -go: Fl.Atom -> Nat -> Fl.Code, -xs: N.Keys(), +h: V
     case Cd.Val.tup{+q, +a, +b}:
       +ha = K.p2.fst(Val.only(a, xs), Val.only(b, xs), h)
       +hb = K.p2.snd(Val.only(a, xs), Val.only(b, xs), h)
-      lit.or(Fc.Lit.number(Cd.Val.tup{q, a, b}), n, go, go2 => Fa.Lit.code(a, n, x => n2 => Fa.Lit.code(b, n2, y => +n3 => Fl.Code.op{Fl.Op.tup{q, x, y}, go2(Fl.Atom.loc{n3}, 1n+n3)})), xs, number(Cd.Val.tup{q, a, b}, xs, h), g,
+      lit.or(Fc.Lit.number(v), n, go, go2 => Fa.Lit.code(a, n, x => n2 => Fa.Lit.code(b, n2, y => +n3 => Fl.Code.op{Fl.Op.tup{q, x, y}, go2(Fl.Atom.loc{n3}, 1n+n3)})), xs, number(v, xs, h), g,
         w => lit(a, n, x => n2 => Fa.Lit.code(b, n2, y => +n3 => Fl.Code.op{Fl.Op.tup{q, x, y}, go(Fl.Atom.loc{n3}, 1n+n3)}), xs, ha,
           +x => +n2 => hx => lit(b, n2, y => +n3 => Fl.Code.op{Fl.Op.tup{q, x, y}, go(Fl.Atom.loc{n3}, 1n+n3)}, xs, hb, +y => +n3 => hy => ((hx, hy), w(Fl.Atom.loc{n3}, 1n+n3, Unit{})))))
     case Cd.Val.rfl{}:
@@ -955,7 +955,7 @@ def args.con(ok: Bool, -x: Fl.Atom, r: Maybe<&2, List<&2, Fl.Atom>>, -xs: N.Keys
       match r:
         case None{}:
           Unit{}
-        case Some{value}:
+        case Some{_}:
           Tuple{h, g}
 
 def args(ds: List<&2, Bool>, as: List<&2, Fl.Atom>, -xs: N.Keys(), h: S.Atoms.only(as, xs)) -> Args.only(Fa.Atoms.fit(ds, as), xs):

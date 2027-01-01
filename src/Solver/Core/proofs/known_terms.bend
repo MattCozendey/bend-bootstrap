@@ -12,7 +12,7 @@ import ./meaning.bend as Mg
 def Nm(bs: List<&2, U32>) -> Mg.Name:
   match bs:
     case Nil{}:
-      Nil{}
+      bs
     case Con{b, rest}:
       Con{Sd.Byte.from_u32(b), Nm(rest)}
 

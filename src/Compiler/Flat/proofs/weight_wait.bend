@@ -79,11 +79,11 @@ def frame.with(y: By.Know, +z: Pc.Size, +a: Pc.Mask(), +v: Bool, +f: Cd.Code, +o
     case By.Know.list{_, _}:
       L.le([Tr.R(z), Ws.Frame.cost(f, By.Know.at{6n}), own, Nat.add(27n, Nat.add(Nat.mul(4n, Tr.R(z)), Nat.mul(2n, Pc.Size.o(z)))), Pc.Size.o(z), Pc.Size.pick(z, 49n, 57n, 78n)], [L.F{L.P{L.C{1n}, L.V{0n}}, L.C{7n}}, L.F{L.V{1n}, L.V{2n}}, L.F{L.P{L.V{3n}, L.P{L.P{L.C{4n}, L.P{L.V{0n}, L.V{4n}}}, L.C{7n}}}, L.V{5n}}], L.P{L.P{L.V{3n}, L.P{L.P{L.C{4n}, L.P{L.V{0n}, L.V{4n}}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.C{0n}}}}, L.V{1n}}, L.P{L.V{5n}, L.V{2n}}, (Tr.loc.seven(z), (frame(By.Know.at{6n}, {==}), (make.some(z), {==}))))
     case By.Know.lab{}:
-      K.ff({Nat.is_le(Nat.add(Push(By.Know.lab{}, z), Frame.of(f, By.Know.lab{})), Nat.add(Pc.Size.pick(z, 49n, 57n, 78n), own)) == True{} : Bool}, i)
+      K.ff({Nat.is_le(Nat.add(Push(y, z), Frame.of(f, y)), Nat.add(Pc.Size.pick(z, 49n, 57n, 78n), own)) == True{} : Bool}, i)
     case By.Know.nil{}:
-      L.le([Ws.Frame.cost(f, By.Know.nil{}), own, Nat.add(27n, Nat.add(Nat.mul(4n, Tr.R(z)), Nat.mul(2n, Pc.Size.o(z)))), Tr.R(z), Pc.Size.o(z), Pc.Size.pick(z, 49n, 57n, 78n)], [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.V{2n}, L.P{L.P{L.C{4n}, L.P{L.V{3n}, L.V{4n}}}, L.C{7n}}}, L.V{5n}}], L.P{L.P{L.V{2n}, L.C{0n}}, L.V{0n}}, L.P{L.V{5n}, L.V{1n}}, (frame(By.Know.nil{}, {==}), (make.some(z), {==})))
+      L.le([Ws.Frame.cost(f, y), own, Nat.add(27n, Nat.add(Nat.mul(4n, Tr.R(z)), Nat.mul(2n, Pc.Size.o(z)))), Tr.R(z), Pc.Size.o(z), Pc.Size.pick(z, 49n, 57n, 78n)], [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.V{2n}, L.P{L.P{L.C{4n}, L.P{L.V{3n}, L.V{4n}}}, L.C{7n}}}, L.V{5n}}], L.P{L.P{L.V{2n}, L.C{0n}}, L.V{0n}}, L.P{L.V{5n}, L.V{1n}}, (frame(y, {==}), (make.some(z), {==})))
     case By.Know.imm{}:
-      K.ff({Nat.is_le(Nat.add(Push(By.Know.imm{}, z), Frame.of(f, By.Know.imm{})), Nat.add(Pc.Size.pick(z, 49n, 57n, 78n), own)) == True{} : Bool}, i)
+      K.ff({Nat.is_le(Nat.add(Push(y, z), Frame.of(f, y)), Nat.add(Pc.Size.pick(z, 49n, 57n, 78n), own)) == True{} : Bool}, i)
 
 def frame.made(a: Pc.Mask(), +y: By.Know, +z: Pc.Size, +f: Cd.Code, +own: Nat, i: Pc.Is.env(a, y, z), frame: @+x: By.Know -> Ws.Is.held(a, x) -> {Nat.is_le(Ws.Frame.cost(f, x), own) == True{} : Bool}) -> {Nat.is_le(Nat.add(Push(y, z), Frame.of(f, y)), Nat.add(Ws.Frame.make(a, z), own)) == True{} : Bool}:
   match a:

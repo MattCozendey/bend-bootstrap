@@ -19,7 +19,7 @@ import ../../Runtime/program.bend as Rup
 def Parts.sel(ps: List<&2, Fs.Part>) -> List<&2, Nt.Part>:
   match ps:
     case Nil{}:
-      Nil{}
+      ps
     case Con{Fs.Part{h, bs}, rest}:
       Con{Nt.Part{h, Sl.Blocks.sel(bs)}, Parts.sel(rest)}
 

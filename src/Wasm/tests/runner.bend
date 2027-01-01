@@ -55,7 +55,7 @@ def Bits.read(k: Nat, bs: List<&2, Word(8n)>) -> Word(Mm.Wasm.Bytes.bits(k)):
         case Con{b, rest}:
           Sd.Word.cat(8n, Mm.Wasm.Bytes.bits(p), b, Bits.read(p, rest))
         case Nil{}:
-          Sd.Word.cat(8n, Mm.Wasm.Bytes.bits(p), Word.zero(8n), Bits.read(p, Nil{}))
+          Sd.Word.cat(8n, Mm.Wasm.Bytes.bits(p), Word.zero(8n), Bits.read(p, bs))
 
 def Number.read(bs: List<&2, Word(8n)>) -> U32:
   U32{Bits.read(4n, bs)}
@@ -90,7 +90,7 @@ def Value.put(v: Sx.Wasm.Value, more: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
 def Values.put(vs: List<&2, Sx.Wasm.Value>) -> List<&2, Word(8n)>:
   match vs:
     case Nil{}:
-      Nil{}
+      vs
     case Con{v, rest}:
       Value.put(v, Values.put(rest))
 
@@ -143,7 +143,7 @@ def Values.read(n: Nat, bs: List<&2, Word(8n)>) -> List<&2, Sx.Wasm.Value>:
     case 1n+p:
       match bs:
         case Nil{}:
-          Nil{}
+          bs
         case Con{k, +rest}:
           Con{Value.read(U32.to_nat(Sd.Byte.to_u32(k)), rest), Values.read(p, List.drop(&2, Word(8n), rest, 16n))}
 
@@ -157,7 +157,7 @@ def Flag.read(b: Word(8n)) -> Bool:
 def Engine.bits(some: Bool) -> List<&2, Bool>:
   match some:
     case True{}:
-      List.replicate(Bool, U32.to_nat(100000), True{})
+      List.replicate(Bool, U32.to_nat(100000), some)
     case False{}:
       Nil{}
 

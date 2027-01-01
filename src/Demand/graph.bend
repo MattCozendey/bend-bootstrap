@@ -321,8 +321,8 @@ def Memo.ids(m: R.Memo, +name: X.Bytes) -> List<&2, U32>:
 
 def Opt.or(-A: Data, a: Maybe<&2, A>, b: Unit -> Maybe<&2, A>) -> Maybe<&2, A>:
   match a:
-    case Some{x}:
-      Some{x}
+    case Some{_}:
+      a
     case None{}:
       b(Unit{})
 
@@ -343,7 +343,7 @@ def Path.try_starts(+adj: Adj(), starts: List<&2, U32>, +goals: List<&2, U32>) -
 def Items.names(+m: R.Memo, ids: List<&2, U32>) -> List<&2, X.Bytes>:
   match ids:
     case Nil{}:
-      Nil{}
+      ids
     case Con{i, r}:
       Con{Item.name(m, i), Items.names(m, r)}
 
@@ -437,8 +437,8 @@ def Dfs.go(fuel: Nat, +adj: Adj(), stack: List<&2, DfsFrame>, st: Dfs) -> Dfs:
       st
     case 1n+p Con{DfsFrame.exit{u}, rest} Dfs{seen, post, preds, in_deg}:
       Dfs.go(p, adj, rest, Dfs{seen, Con{u, post}, preds, in_deg})
-    case 1n+p Con{DfsFrame.enter{+u}, rest} Dfs{+seen, post, preds, in_deg}:
-      Dfs.step(Dfs.enter(Tab.has(seen, u), u, adj, rest, Dfs{seen, post, preds, in_deg}), s1 => st1 => Dfs.go(p, adj, s1, st1))
+    case 1n+p Con{DfsFrame.enter{+u}, rest} Dfs{+seen, _, _, _}:
+      Dfs.step(Dfs.enter(Tab.has(seen, u), u, adj, rest, st), s1 => st1 => Dfs.go(p, adj, s1, st1))
 
 def Rpo.index(rpo: List<&2, U32>, +idx: U32, t: T.Tab<U32>) -> T.Tab<U32>:
   match rpo:
@@ -668,8 +668,8 @@ def Reach.hubs.starts(starts: List<&2, U32>, +m: R.Memo, +texts: Nm.Trie<X.Pack>
   match starts:
     case Nil{}:
       HubsRes{m, Nil{}}
-    case Con{+root, rest}:
-      Reach.hubs.of(Memo.fill_ids(m, texts, Con{root, rest}), root, top_k)
+    case Con{+root, _}:
+      Reach.hubs.of(Memo.fill_ids(m, texts, starts), root, top_k)
 
 # top_k hubs in entry's reach ranked by reverse-reach, dominator count, and direct callers
 def Reach.hubs(+m: R.Memo, +texts: Nm.Trie<X.Pack>, +entry: X.Bytes, +top_k: U32) -> HubsRes:
@@ -681,7 +681,7 @@ def Reach.hubs(+m: R.Memo, +texts: Nm.Trie<X.Pack>, +entry: X.Bytes, +top_k: U32
 def Bool.or_else(a: Bool, b: Unit -> Bool) -> Bool:
   match a:
     case True{}:
-      True{}
+      a
     case False{}:
       b(Unit{})
 
@@ -749,7 +749,7 @@ def Scans.add_non_base(is_base: Bool, n: U32, i: U32, next: List<&2, U32>) -> Li
 def Scans.non_base_ids(fs: List<&2, R.Scan>, +i: U32) -> List<&2, U32>:
   match fs:
     case Nil{}:
-      Nil{}
+      fs
     case Con{R.Scan{+path, _, _, +xs, _}, rest}:
       +n = U32.from_nat(List.length(&2, I.Item, xs))
       Scans.add_non_base(L.Path.is_base(path), n, i, Scans.non_base_ids(rest, U32.add(i, n)))
@@ -846,8 +846,8 @@ def Reach.holes.starts(starts: List<&2, U32>, +m: R.Memo, +texts: Nm.Trie<X.Pack
   match starts:
     case Nil{}:
       HolesRes{m, Nil{}}
-    case Con{+s, rest}:
-      Reach.holes.filled(Memo.fill_ids(m, texts, Con{s, rest}), s, texts)
+    case Con{+s, _}:
+      Reach.holes.filled(Memo.fill_ids(m, texts, starts), s, texts)
 
 # scan for ?TODOs and unfilled laws, either in root's reach or across all non-Base files
 def Reach.holes(+m: R.Memo, +texts: Nm.Trie<X.Pack>, root: Maybe<&2, X.Bytes>) -> HolesRes:

@@ -29,14 +29,14 @@ def take(h: Ss.Here, +z: Gc.Tree, +zs: Gc.Tree, ws: List<&2, Nt.Wd>, -g: List<&2
     case Ss.Here{_, _, _, _, _} Con{+w, +more} Tuple{a, b}:
       go(w, more, a, b)
     case Ss.Here{_, _, _, _, _} Nil{} b:
-      Empty.absurd(g(Nil{}), b)
+      Empty.absurd(g(ws), b)
 
 def take.end(h: Ss.Here, ws: List<&2, Nt.Wd>, -g: List<&2, Nt.Wd> -> Data, all: Ss.Here.all(h, Gc.Tree.nil{}, ws), go: g(Nil{})) -> g(ws):
   match h ws all:
     case Ss.Here{_, _, _, _, _} Nil{} _:
       go
-    case Ss.Here{_, _, _, _, _} Con{+w, +more} b:
-      Empty.absurd(g(Con{w, more}), b)
+    case Ss.Here{_, _, _, _, _} Con{_, _} b:
+      Empty.absurd(g(ws), b)
 
 def two(+h: Ss.Here, +z1: Gc.Tree, +z2: Gc.Tree, +ws: List<&2, Nt.Wd>, -g: List<&2, Nt.Wd> -> Data, +all: Ss.Here.all(h, Re.Pair.trees(z1, z2), ws),
   go: @+w1: Nt.Wd -> @+w2: Nt.Wd -> Ss.Here.holds(h, z1, w1) -> Ss.Here.holds(h, z2, w2) -> g([w1, w2])) -> g(ws):

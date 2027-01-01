@@ -33,7 +33,7 @@ def Cons.keep(gone: Bool, c: T.Con, r: List<&2, T.Con>) -> List<&2, T.Con>:
 def Cons.gone(hit: Bool, +r: List<&2, U32>, k: U32) -> Bool:
   match hit:
     case True{}:
-      True{}
+      hit
     case False{}:
       U32s.has(r, k)
 
@@ -42,10 +42,10 @@ def Cons.gone(hit: Bool, +r: List<&2, U32>, k: U32) -> Bool:
 def Cons.left.go(cs: List<&2, T.Con>, rest: List<&2, U32>, +r: List<&2, U32>) -> List<&2, T.Con>:
   match cs rest:
     case Nil{} _:
-      Nil{}
+      cs
     case Con{T.Cst{+k, n, X}, cs} Con{+j, +more}:
       +hit = U32.is_eq(j, k)
-      Cons.keep(Cons.gone(hit, r, k), T.Cst{k, n, X}, Cons.left.go(cs, Bool.pick(List<&2, U32>, hit, more, Con{j, more}), r))
+      Cons.keep(Cons.gone(hit, r, k), T.Cst{k, n, X}, Cons.left.go(cs, Bool.pick(List<&2, U32>, hit, more, rest), r))
     case left Nil{}:
       left
 
@@ -133,7 +133,7 @@ def Con.open(xs: T.Term, A: T.Term, e: T.Term) -> Opened:
 def Quan.field(q: T.Quan, +s: T.Quan) -> T.Quan:
   match q:
     case T.Q0{}:
-      T.Q0{}
+      q
     case T.Q1{}:
       s
     case T.Q2{}:

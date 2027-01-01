@@ -139,7 +139,7 @@ def flags.of(t: Nt.Cell, es: List<&2, Nt.Exp>, +j: U32, +i: U32, +ps: Is(), +us:
     case Nt.Cell.pair{Bk.Quan.Q0{}} Con{+e, +rest}:
       flags(rest, j, U32.add(i, 8), ps, us, c, n, hj, hl, K.and.r(Nt.Exp.is_valid(e, n), Nt.Exp.all_valid(rest, n), v))
     case Nt.Cell.pair{Bk.Quan.Q0{}} Nil{}:
-      flags(Nil{}, j, i, ps, us, c, n, hj, hl, v)
+      flags(es, j, i, ps, us, c, n, hj, hl, v)
     case Nt.Cell.pair{Bk.Quan.Q1{}} +es0:
       flags(es0, j, i, ps, us, c, n, hj, hl, v)
     case Nt.Cell.pair{Bk.Quan.Q2{}} +es0:
@@ -187,7 +187,7 @@ def cell.of(hp: Em.Hp, +t: Nt.Cell, +es: List<&2, Nt.Exp>, +at: Em.At, +ps: Is()
   Ad.Adds(Em.Cell.put.of(hp, t, es, at, ps), ps, us, Con{True{}, us}, c):
   match hp:
     case Em.Hp.global{}:
-      K.ff(Ad.Adds(Em.Cell.put.of(Em.Hp.global{}, t, es, at, ps), ps, us, Con{True{}, us}, c), l)
+      K.ff(Ad.Adds(Em.Cell.put.of(hp, t, es, at, ps), ps, us, Con{True{}, us}, c), l)
     case Em.Hp.local{+j, +i}:
       +q = Em.New.put(Em.Cell.seen(t, es), t, es, j, i, ps)
       +r = Em.Stores.put(es, i, q)
@@ -210,7 +210,7 @@ def save.if(zero: Bool, +j: U32, +n: U32, +ps: Is(), +us: Vs(), +c: Ad.Cx, h: Ad
       +q = {Con{Em.Instr.reg_set{0}, ps} : Is()}
       +r = {Em.I64(0, n, Em.Put.add(q)) : Is()}
       Ad.then(Em.Put.get(j, r), r, ps, us, Con{True{}, us}, us, c, Ex.get(j, r, us, c, h),
-        Ad.then(r, q, ps, Con{True{}, us}, Con{True{}, us}, us, c, Ex.more.if(False{}, n, q, us, c), Ex.reg_set(0, ps, us, c, {==}, {==}, e)))
+        Ad.then(r, q, ps, Con{True{}, us}, Con{True{}, us}, us, c, Ex.more.if(zero, n, q, us, c), Ex.reg_set(0, ps, us, c, {==}, {==}, e)))
 
 def save(hp: Em.Hp, +ps: Is(), +us: Vs(), +c: Ad.Cx, h: Ex.Hp.ok(hp, c), e: {Ex.Cn.regs(Ad.Cx.cn(c)) == 8n : Nat}) -> Ad.Adds(Em.Hp.save(hp, ps), ps, us, us, c):
   match hp:
@@ -223,7 +223,7 @@ def load(hp: Em.Hp, +ps: Is(), +us: Vs(), +c: Ad.Cx, h: Ex.Hp.ok(hp, c), e: {Ex.
   match hp:
     case Em.Hp.global{}:
       Ad.none(ps, us, c)
-    case Em.Hp.local{+j, +n}:
+    case Em.Hp.local{+j, _}:
       Ad.then(Con{Em.Instr.reg{0}, Em.Put.set(j, ps)}, Em.Put.set(j, ps), ps, us, Con{True{}, us}, us, c, Ex.reg(0, Em.Put.set(j, ps), us, c, {==}, {==}, e), Ex.set(j, ps, us, c, h))
 
 def tee(+i: U32, -ps: Is(), -us: Vs(), +c: Ad.Cx, h: Ad.Has(i, c)) -> Ad.Adds(Em.Put.tee(i, ps), ps, Con{True{}, us}, Con{True{}, us}, c):

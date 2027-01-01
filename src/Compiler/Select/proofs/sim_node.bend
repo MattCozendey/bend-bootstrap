@@ -38,7 +38,7 @@ import ./sim_array.bend as Sy
 
 def regs.trans(r: Gc.Regs, +s: Gc.Regs, +t: Gc.Regs, +b: Nat, +c: Nat, e: {s == Hp.Regs.at(r, b) : Gc.Regs}, f: {t == Hp.Regs.at(s, c) : Gc.Regs}) -> {t == Hp.Regs.at(r, c) : Gc.Regs}:
   match r:
-    case Gc.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next}:
+    case Gc.Regs{_, +lim, +from, +to, +top, +full, +end, +next}:
       Equal.trans(Gc.Regs, t, Hp.Regs.at(s, c), Gc.Regs{c, lim, from, to, top, full, end, next}, f, Equal.cong(Gc.Regs, Gc.Regs, q => Hp.Regs.at(q, c), s, Gc.Regs{b, lim, from, to, top, full, end, next}, e))
 
 def hp.at(r: Gc.Regs, +s: Gc.Regs, +b: Nat, e: {s == Hp.Regs.at(r, b) : Gc.Regs}) -> {Gc.Regs.hp(s) == b : Nat}:
@@ -129,8 +129,8 @@ def Is.whole(z: Gc.Tree) -> Bool:
 
 def whole.no(w: Nt.Wd, whole: Ss.T(Wd.is_whole(w))) -> {Nt.Exp.test.run(Nt.Test.arr{}, Some{w}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}:
   match w:
-    case Nt.Wd.arr{+a, +s, +k, +uw1760}:
-      K.ff({Nt.Exp.test.run(Nt.Test.arr{}, Some{Nt.Wd.arr{a, s, k, uw1760}}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, whole)
+    case Nt.Wd.arr{_, _, _, _}:
+      K.ff({Nt.Exp.test.run(Nt.Test.arr{}, Some{w}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, whole)
     case Nt.Wd.ptr{_, _, _, _}:
       {==}
     case Nt.Wd.ctor{_}:
@@ -156,21 +156,21 @@ def whole.no(w: Nt.Wd, whole: Ss.T(Wd.is_whole(w))) -> {Nt.Exp.test.run(Nt.Test.
     case Nt.Wd.exp{_}:
       {==}
     case Nt.Wd.none{}:
-      K.ff({Nt.Exp.test.run(Nt.Test.arr{}, Some{Nt.Wd.none{}}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, whole)
-    case Nt.Wd.hdr{+n, +f}:
-      K.ff({Nt.Exp.test.run(Nt.Test.arr{}, Some{Nt.Wd.hdr{n, f}}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, whole)
-    case Nt.Wd.fwd{+a}:
-      K.ff({Nt.Exp.test.run(Nt.Test.arr{}, Some{Nt.Wd.fwd{a}}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, whole)
-    case Nt.Wd.adr{+a}:
-      K.ff({Nt.Exp.test.run(Nt.Test.arr{}, Some{Nt.Wd.adr{a}}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, whole)
-    case Nt.Wd.num{+n}:
-      K.ff({Nt.Exp.test.run(Nt.Test.arr{}, Some{Nt.Wd.num{n}}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, whole)
-    case Nt.Wd.slot{+a, +n}:
-      K.ff({Nt.Exp.test.run(Nt.Test.arr{}, Some{Nt.Wd.slot{a, n}}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, whole)
-    case Nt.Wd.raw{+bs}:
-      K.ff({Nt.Exp.test.run(Nt.Test.arr{}, Some{Nt.Wd.raw{bs}}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, whole)
-    case Nt.Wd.flat{+ws, +p}:
-      K.ff({Nt.Exp.test.run(Nt.Test.arr{}, Some{Nt.Wd.flat{ws, p}}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, whole)
+      K.ff({Nt.Exp.test.run(Nt.Test.arr{}, Some{w}, Some{w}) == Some{False{}} : Maybe<&2, Bool>}, whole)
+    case Nt.Wd.hdr{_, _}:
+      K.ff({Nt.Exp.test.run(Nt.Test.arr{}, Some{w}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, whole)
+    case Nt.Wd.fwd{_}:
+      K.ff({Nt.Exp.test.run(Nt.Test.arr{}, Some{w}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, whole)
+    case Nt.Wd.adr{_}:
+      K.ff({Nt.Exp.test.run(Nt.Test.arr{}, Some{w}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, whole)
+    case Nt.Wd.num{_}:
+      K.ff({Nt.Exp.test.run(Nt.Test.arr{}, Some{w}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, whole)
+    case Nt.Wd.slot{_, _}:
+      K.ff({Nt.Exp.test.run(Nt.Test.arr{}, Some{w}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, whole)
+    case Nt.Wd.raw{_}:
+      K.ff({Nt.Exp.test.run(Nt.Test.arr{}, Some{w}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, whole)
+    case Nt.Wd.flat{_, _}:
+      K.ff({Nt.Exp.test.run(Nt.Test.arr{}, Some{w}, Some{Nt.Wd.none{}}) == Some{False{}} : Maybe<&2, Bool>}, whole)
 
 def shape.cell(+m: List<&2, Nt.Wd>, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +w: Nt.Wd, +t: Nt.Cell, +d: Bool, +zs: Gc.Tree, +ds: List<&2, A.Blk>, +dir: Ah.Dir.of(m, ds), h: Gc.Alt(Ah.Flat(Gc.Tree.cell{t, d, zs}, m, w), Ah.Cell(t, d, zs, m, new, old, w))) -> An.Shape(ds, w, Gc.Tree.cell{t, d, zs}):
   match h:
@@ -191,9 +191,9 @@ def shape(z: Gc.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Gc.Spot>, +old: List<&
     case Gc.Tree.leaf{+v}:
       shape.leaf(m, new, old, w, v, ds, whole, Ah.leaf(v, m, new, old, w, h))
     case Gc.Tree.nil{}:
-      K.ff(An.Shape(ds, w, Gc.Tree.nil{}), whole)
-    case Gc.Tree.con{+x, +y}:
-      K.ff(An.Shape(ds, w, Gc.Tree.con{x, y}), whole)
+      K.ff(An.Shape(ds, w, z), whole)
+    case Gc.Tree.con{_, _}:
+      K.ff(An.Shape(ds, w, z), whole)
 
 # LAW: Rt.node
 # ------------
@@ -215,7 +215,7 @@ def space.each(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +
   match h:
     case Inl{p}:
       space.regs(m, r, g, t, ws, Gn.cell.test(y, fine, q, max, m, r, g, new, old, live, t, ws, zs, p, shape, room))
-    case Inr{Tuple{+ds, Tuple{_, Tuple{+ys, Tuple{_, p}}}}}:
+    case Inr{Tuple{_, Tuple{_, Tuple{+ys, Tuple{_, p}}}}}:
       space.regs(m, r, g, t, ws, Gn.cell.test(y, fine, q, max, m, r, g, new, old, live, t, ws, ys, p, shape, room))
 
 def space(x: Ss.Fix, fine: Ss.Fix.fine(x), h: Ss.Here, live: Ss.Here.live(x, h), +t: Nt.Cell, +ws: List<&2, Nt.Wd>, +zs: Gc.Tree, +holds: Ss.Here.all(h, zs, ws), +shape: Hp.Cell.shape(t, ws), +room: Ss.Here.room(h, List.length(&2, Nt.Wd, ws))) -> Aj.Space(Ss.Here.state(h), t, ws):
@@ -304,7 +304,7 @@ def arr.holds(k: Ss.Here, +z: Gc.Tree, +ds: List<&2, A.Blk>, +a: Nat, +s: Nat, +
 
 def after.two(h: Ss.Here, k: Ss.Here, a: Ss.Here.after(0n, h, k)) -> Ss.Here.after(2n, h, k):
   match h k a:
-    case Ss.Here{+m, +r, +g, +new, +old} Ss.Here{+n, +s, +i, +new2, +old2} Tuple{b, Tuple{c, Tuple{+d, Tuple{e, le}}}}:
+    case Ss.Here{_, +r, _, _, _} Ss.Here{_, _, _, _, _} Tuple{b, Tuple{c, Tuple{+d, Tuple{e, le}}}}:
       (b, (c, (d, (e, K.le.trans(d, Gc.Regs.hp(r), 2n+Gc.Regs.hp(r), le, Sh.le.up(2n, Gc.Regs.hp(r)))))))
 
 def arr.gives(+x: Ss.Fix, +h: Ss.Here, +t: Nt.State, +xs: List<&2, A.Blk>, +z: Gc.Tree, +r: Nt.Res, +a: Nat, +j: Nat, er: {r == Nt.Res.ret{Nt.Wd.arr{a, 0n, j, True{}}, t} : Nt.Res}, +arr: A.Arr(xs, a, 0n, j, z), f: Sf.After(x, h, t, xs)) -> Ss.Gives(x, 2n, h, z, r):
@@ -474,9 +474,9 @@ def Stays(+h: Ss.Here, +r: Nt.Res) -> Data:
 def cell.if.mem(ok: Bool, +t: Nt.Cell, +ws: List<&2, Nt.Wd>, +hp: Nat, +m: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +w: Nt.Wd, +u: Nt.State, e: {Nt.State.cell.if(ok, t, ws, hp, m, gs, pages, max, oks) == Nt.Made{w, u} : Nt.Made}) -> {State.mem(u) == Nt.Mem.put(ws, m, hp) : List<&2, Nt.Wd>}:
   match ok:
     case True{}:
-      Equal.sym(List<&2, Nt.Wd>, Nt.Mem.put(ws, m, hp), State.mem(u), Equal.cong(Nt.Made, List<&2, Nt.Wd>, y => Made.mem(y), Nt.State.cell.if(True{}, t, ws, hp, m, gs, pages, max, oks), Nt.Made{w, u}, e))
+      Equal.sym(List<&2, Nt.Wd>, Nt.Mem.put(ws, m, hp), State.mem(u), Equal.cong(Nt.Made, List<&2, Nt.Wd>, y => Made.mem(y), Nt.State.cell.if(ok, t, ws, hp, m, gs, pages, max, oks), Nt.Made{w, u}, e))
     case False{}:
-      K.ff({State.mem(u) == Nt.Mem.put(ws, m, hp) : List<&2, Nt.Wd>}, Equal.cong(Nt.Made, Bool, y => Made.is(y), Nt.State.cell.if(False{}, t, ws, hp, m, gs, pages, max, oks), Nt.Made{w, u}, e))
+      K.ff({State.mem(u) == Nt.Mem.put(ws, m, hp) : List<&2, Nt.Wd>}, Equal.cong(Nt.Made, Bool, y => Made.is(y), Nt.State.cell.if(ok, t, ws, hp, m, gs, pages, max, oks), Nt.Made{w, u}, e))
 
 def cell.mem(h: Ss.Here, +t: Nt.Cell, +ws: List<&2, Nt.Wd>, +w: Nt.Wd, +u: Nt.State, e: {Nt.State.cell(Ss.Here.state(h), t, ws) == Nt.Made{w, u} : Nt.Made}) -> {State.mem(u) == Nt.Mem.put(ws, Sf.Here.mem(h), Here.hp(h)) : List<&2, Nt.Wd>}:
   match h:
@@ -491,7 +491,7 @@ def stays.cell(+h: Ss.Here, +t: Nt.Cell, +v: List<&2, Nt.Wd>, +few: Gc.Le(List.l
 
 def stays.self(h: Ss.Here, +w: Nt.Wd) -> Stays(h, Nt.Res.ret{w, Ss.Here.state(h)}):
   match h:
-    case Ss.Here{+m, Gc.Regs{_, _, _, _, _, _, _, _}, Hp.Eng{_, _, _}, _, _}:
+    case Ss.Here{_, Gc.Regs{_, _, _, _, _, _, _, _}, Hp.Eng{_, _, _}, _, _}:
       {==}
 
 def stays.reads(+h: Ss.Here, t: A.Sh, +v: List<&2, Nt.Wd>, sh: A.Sh.fine(t), row: A.Row.is(A.Sh.r(t), v), +o: Nt.Res, r: Ace.Reads(t, v, Ss.Here.state(h), o)) -> Stays(h, o):

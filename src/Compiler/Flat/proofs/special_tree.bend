@@ -36,52 +36,52 @@ def first.use(env: Fl.Val, +ys: Cd.Val, +E: D.Env, +n: Nat, -G: Fl.Val -> Cd.Val
   f: @+v: Fl.Val -> @+rest: Fl.Val -> @+y: Cd.Val -> @+zs: Cd.Val -> @+dv: R.Is(D.Val.den(E, v), y) -> @+dr: R.Is(D.Val.den(E, rest), zs) -> @+lr: {Fl.Val.length(rest) == n : Nat} -> G(Fl.Val.con{v, rest}, Cd.Val.con{y, zs})) -> G(env, ys):
   match env:
     case Fl.Val.con{+v, +rest}:
-      Sy.con.use(D.Val.den(E, v), D.Val.den(E, rest), z => G(Fl.Val.con{v, rest}, z), ys, d, y => zs => dv => dr => f(v, rest, y, zs, dv, dr, Equal.cong(Nat, Nat, m => Mv.pred(m), 1n+Fl.Val.length(rest), 1n+n, l)))
+      Sy.con.use(D.Val.den(E, v), D.Val.den(E, rest), z => G(env, z), ys, d, y => zs => dv => dr => f(v, rest, y, zs, dv, dr, Equal.cong(Nat, Nat, m => Mv.pred(m), 1n+Fl.Val.length(rest), 1n+n, l)))
     case Fl.Val.lab{+r0}:
-      Mv.zero.no(G(Fl.Val.lab{r0}, ys), n, l)
+      Mv.zero.no(G(env, ys), n, l)
     case Fl.Val.rfl{}:
-      Mv.zero.no(G(Fl.Val.rfl{}, ys), n, l)
+      Mv.zero.no(G(env, ys), n, l)
     case Fl.Val.opq{}:
-      Mv.zero.no(G(Fl.Val.opq{}, ys), n, l)
+      Mv.zero.no(G(env, ys), n, l)
     case Fl.Val.tup{+r0, +r1, +r2}:
-      Mv.zero.no(G(Fl.Val.tup{r0, r1, r2}, ys), n, l)
+      Mv.zero.no(G(env, ys), n, l)
     case Fl.Val.ctor{+r0, +r1}:
-      Mv.zero.no(G(Fl.Val.ctor{r0, r1}, ys), n, l)
+      Mv.zero.no(G(env, ys), n, l)
     case Fl.Val.nat{+r0}:
-      Mv.zero.no(G(Fl.Val.nat{r0}, ys), n, l)
+      Mv.zero.no(G(env, ys), n, l)
     case Fl.Val.u32{+r0}:
-      Mv.zero.no(G(Fl.Val.u32{r0}, ys), n, l)
+      Mv.zero.no(G(env, ys), n, l)
     case Fl.Val.word{+r0, +r1}:
-      Mv.zero.no(G(Fl.Val.word{r0, r1}, ys), n, l)
+      Mv.zero.no(G(env, ys), n, l)
     case Fl.Val.odd{+r0}:
-      Mv.zero.no(G(Fl.Val.odd{r0}, ys), n, l)
+      Mv.zero.no(G(env, ys), n, l)
     case Fl.Val.fun{+r0, +r1}:
-      Mv.zero.no(G(Fl.Val.fun{r0, r1}, ys), n, l)
+      Mv.zero.no(G(env, ys), n, l)
     case Fl.Val.exp{+r0, +r1}:
-      Mv.zero.no(G(Fl.Val.exp{r0, r1}, ys), n, l)
+      Mv.zero.no(G(env, ys), n, l)
     case Fl.Val.nil{}:
-      Mv.zero.no(G(Fl.Val.nil{}, ys), n, l)
+      Mv.zero.no(G(env, ys), n, l)
 
 def fit.nil(zs: Cd.Val, h: R.True(D.Vals.fit.of(Nil{}, zs))) -> {Cd.Val.nil{} == zs : Cd.Val}:
   match zs:
     case Cd.Val.nil{}:
       {==}
-    case Cd.Val.lab{+r0}:
-      K.ff({Cd.Val.nil{} == Cd.Val.lab{r0} : Cd.Val}, h)
+    case Cd.Val.lab{_}:
+      K.ff({Cd.Val.nil{} == zs : Cd.Val}, h)
     case Cd.Val.rfl{}:
-      K.ff({Cd.Val.nil{} == Cd.Val.rfl{} : Cd.Val}, h)
+      K.ff({Cd.Val.nil{} == zs : Cd.Val}, h)
     case Cd.Val.opq{}:
-      K.ff({Cd.Val.nil{} == Cd.Val.opq{} : Cd.Val}, h)
-    case Cd.Val.tup{+r0, +r1, +r2}:
-      K.ff({Cd.Val.nil{} == Cd.Val.tup{r0, r1, r2} : Cd.Val}, h)
-    case Cd.Val.fun{+r0, +r1, +r2}:
-      K.ff({Cd.Val.nil{} == Cd.Val.fun{r0, r1, r2} : Cd.Val}, h)
-    case Cd.Val.exp{+r0, +r1}:
-      K.ff({Cd.Val.nil{} == Cd.Val.exp{r0, r1} : Cd.Val}, h)
-    case Cd.Val.pap{+r0, +r1, +r2}:
-      K.ff({Cd.Val.nil{} == Cd.Val.pap{r0, r1, r2} : Cd.Val}, h)
-    case Cd.Val.con{+r0, +r1}:
-      K.ff({Cd.Val.nil{} == Cd.Val.con{r0, r1} : Cd.Val}, h)
+      K.ff({Cd.Val.nil{} == zs : Cd.Val}, h)
+    case Cd.Val.tup{_, _, _}:
+      K.ff({Cd.Val.nil{} == zs : Cd.Val}, h)
+    case Cd.Val.fun{_, _, _}:
+      K.ff({Cd.Val.nil{} == zs : Cd.Val}, h)
+    case Cd.Val.exp{_, _}:
+      K.ff({Cd.Val.nil{} == zs : Cd.Val}, h)
+    case Cd.Val.pap{_, _, _}:
+      K.ff({Cd.Val.nil{} == zs : Cd.Val}, h)
+    case Cd.Val.con{_, _}:
+      K.ff({Cd.Val.nil{} == zs : Cd.Val}, h)
 
 # there is one value v, and it is a list xs with a value
 def one.use(+env: Fl.Val, +ys: Cd.Val, +E: D.Env, -G: Fl.Val -> Cd.Val -> Type, d: R.Is(D.Val.den(E, env), ys), +t: R.True(D.Vals.fit.of([1n], ys)), l: {Fl.Val.length(env) == 1n : Nat},

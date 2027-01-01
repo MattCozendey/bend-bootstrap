@@ -21,7 +21,7 @@ def off.if(b: Bool, +k: List<&2, Word(8n)>, +c: List<&2, Word(8n)>, eb: {Sd.Name
     case False{}:
       {==}
     case True{}:
-      Np.ft({True{} == False{} : Bool}, Equal.trans(Bool, False{}, Nt.Special.may(k), True{}, Equal.sym(Bool, Nt.Special.may(k), False{}, hk), (%Equal.sym(List<&2, Word(8n)>, k, c, Np.name.eq(k, c, eb)) : {Nt.Special.may(_) == True{} : Bool}; hc)))
+      Np.ft({b == False{} : Bool}, Equal.trans(Bool, False{}, Nt.Special.may(k), b, Equal.sym(Bool, Nt.Special.may(k), False{}, hk), (%Equal.sym(List<&2, Word(8n)>, k, c, Np.name.eq(k, c, eb)) : {Nt.Special.may(_) == b : Bool}; hc)))
 
 def off(+k: List<&2, Word(8n)>, +c: List<&2, Word(8n)>, hk: {Nt.Special.may(k) == False{} : Bool}, hc: {Nt.Special.may(c) == True{} : Bool}) -> {False{} == Sd.Name.is_eq(k, c) : Bool}:
   Equal.sym(Bool, Sd.Name.is_eq(k, c), False{}, off.if(Sd.Name.is_eq(k, c), k, c, {==}, hk, hc))
@@ -37,10 +37,10 @@ def pick.is(m: Bool, +k: List<&2, Word(8n)>, +em: {Nt.Special.may(k) == m : Bool
       {==}
     case False{}:
       %off(k, Nt.Name.zero(), em, {==}) : {Nt.Special.none{} == Nt.Special.if(_, Nt.Special.zero{}, u => Nt.Special.if(Sd.Name.is_eq(k, Nt.Name.succ()), Nt.Special.succ{}, u => Nt.Special.if(Sd.Name.is_eq(k, Pg.Program.name.wnil()), Nt.Special.wnil{}, u => Nt.Special.if(Sd.Name.is_eq(k, Pg.Program.name.wcon()), Nt.Special.wcon{}, u => Nt.Special.if(Sd.Name.is_eq(k, Nt.Name.u32()), Nt.Special.u32{}, u => Nt.Special.none{}))))) : Nt.Special}
-      %off(k, Nt.Name.succ(), em, {==}) : {Nt.Special.none{} == Nt.Special.if(False{}, Nt.Special.zero{}, u => Nt.Special.if(_, Nt.Special.succ{}, u => Nt.Special.if(Sd.Name.is_eq(k, Pg.Program.name.wnil()), Nt.Special.wnil{}, u => Nt.Special.if(Sd.Name.is_eq(k, Pg.Program.name.wcon()), Nt.Special.wcon{}, u => Nt.Special.if(Sd.Name.is_eq(k, Nt.Name.u32()), Nt.Special.u32{}, u => Nt.Special.none{}))))) : Nt.Special}
-      %off(k, Pg.Program.name.wnil(), em, {==}) : {Nt.Special.none{} == Nt.Special.if(False{}, Nt.Special.zero{}, u => Nt.Special.if(False{}, Nt.Special.succ{}, u => Nt.Special.if(_, Nt.Special.wnil{}, u => Nt.Special.if(Sd.Name.is_eq(k, Pg.Program.name.wcon()), Nt.Special.wcon{}, u => Nt.Special.if(Sd.Name.is_eq(k, Nt.Name.u32()), Nt.Special.u32{}, u => Nt.Special.none{}))))) : Nt.Special}
-      %off(k, Pg.Program.name.wcon(), em, {==}) : {Nt.Special.none{} == Nt.Special.if(False{}, Nt.Special.zero{}, u => Nt.Special.if(False{}, Nt.Special.succ{}, u => Nt.Special.if(False{}, Nt.Special.wnil{}, u => Nt.Special.if(_, Nt.Special.wcon{}, u => Nt.Special.if(Sd.Name.is_eq(k, Nt.Name.u32()), Nt.Special.u32{}, u => Nt.Special.none{}))))) : Nt.Special}
-      %off(k, Nt.Name.u32(), em, {==}) : {Nt.Special.none{} == Nt.Special.if(False{}, Nt.Special.zero{}, u => Nt.Special.if(False{}, Nt.Special.succ{}, u => Nt.Special.if(False{}, Nt.Special.wnil{}, u => Nt.Special.if(False{}, Nt.Special.wcon{}, u => Nt.Special.if(_, Nt.Special.u32{}, u => Nt.Special.none{}))))) : Nt.Special}
+      %off(k, Nt.Name.succ(), em, {==}) : {Nt.Special.none{} == Nt.Special.if(m, Nt.Special.zero{}, u => Nt.Special.if(_, Nt.Special.succ{}, u => Nt.Special.if(Sd.Name.is_eq(k, Pg.Program.name.wnil()), Nt.Special.wnil{}, u => Nt.Special.if(Sd.Name.is_eq(k, Pg.Program.name.wcon()), Nt.Special.wcon{}, u => Nt.Special.if(Sd.Name.is_eq(k, Nt.Name.u32()), Nt.Special.u32{}, u => Nt.Special.none{}))))) : Nt.Special}
+      %off(k, Pg.Program.name.wnil(), em, {==}) : {Nt.Special.none{} == Nt.Special.if(m, Nt.Special.zero{}, u => Nt.Special.if(m, Nt.Special.succ{}, u => Nt.Special.if(_, Nt.Special.wnil{}, u => Nt.Special.if(Sd.Name.is_eq(k, Pg.Program.name.wcon()), Nt.Special.wcon{}, u => Nt.Special.if(Sd.Name.is_eq(k, Nt.Name.u32()), Nt.Special.u32{}, u => Nt.Special.none{}))))) : Nt.Special}
+      %off(k, Pg.Program.name.wcon(), em, {==}) : {Nt.Special.none{} == Nt.Special.if(m, Nt.Special.zero{}, u => Nt.Special.if(m, Nt.Special.succ{}, u => Nt.Special.if(m, Nt.Special.wnil{}, u => Nt.Special.if(_, Nt.Special.wcon{}, u => Nt.Special.if(Sd.Name.is_eq(k, Nt.Name.u32()), Nt.Special.u32{}, u => Nt.Special.none{}))))) : Nt.Special}
+      %off(k, Nt.Name.u32(), em, {==}) : {Nt.Special.none{} == Nt.Special.if(m, Nt.Special.zero{}, u => Nt.Special.if(m, Nt.Special.succ{}, u => Nt.Special.if(m, Nt.Special.wnil{}, u => Nt.Special.if(m, Nt.Special.wcon{}, u => Nt.Special.if(_, Nt.Special.u32{}, u => Nt.Special.none{}))))) : Nt.Special}
       {==}
 
 # FACT: what Special.of says

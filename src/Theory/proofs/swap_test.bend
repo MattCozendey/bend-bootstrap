@@ -20,14 +20,14 @@ def names.eq(x: List<&2, List<&2, Word(8n)>>, y: List<&2, List<&2, Word(8n)>>, +
   match x y:
     case Nil{} Nil{}:
       {==}
-    case Nil{} Con{d0, d1}:
-      K.ff({Nil{} == Con{d0, d1} : List<&2, List<&2, Word(8n)>>}, h)
+    case Nil{} Con{_, _}:
+      K.ff({x == y : List<&2, List<&2, Word(8n)>>}, h)
     case Con{+a0, +a1} Con{+b0, +b1}:
-      %Np.name.eq(a0, b0, K.and.l(Sd.Name.is_eq(a0, b0), Sw.Names.are_eq(a1, b1), h)) : {Con{a0, a1} == Con{_, b1} : List<&2, List<&2, Word(8n)>>}
-      %names.eq(a1, b1, K.and.r(Sd.Name.is_eq(a0, b0), Sw.Names.are_eq(a1, b1), h)) : {Con{a0, a1} == Con{a0, _} : List<&2, List<&2, Word(8n)>>}
+      %Np.name.eq(a0, b0, K.and.l(Sd.Name.is_eq(a0, b0), Sw.Names.are_eq(a1, b1), h)) : {x == Con{_, b1} : List<&2, List<&2, Word(8n)>>}
+      %names.eq(a1, b1, K.and.r(Sd.Name.is_eq(a0, b0), Sw.Names.are_eq(a1, b1), h)) : {x == Con{a0, _} : List<&2, List<&2, Word(8n)>>}
       {==}
-    case Con{c0, c1} Nil{}:
-      K.ff({Con{c0, c1} == Nil{} : List<&2, List<&2, Word(8n)>>}, h)
+    case Con{_, _} Nil{}:
+      K.ff({x == y : List<&2, List<&2, Word(8n)>>}, h)
 
 def has.of(m: Maybe<Bk.Def>, -ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, +T: Bk.Term, h: {Sw.Def.is_of(m, T) == True{} : Bool}, e: {Ev.Book.get(ds, k) == m : Maybe<Bk.Def>}) -> Sw.Has(ds, k, T):
   match m:

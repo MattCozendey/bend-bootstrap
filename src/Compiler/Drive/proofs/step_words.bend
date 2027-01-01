@@ -151,8 +151,8 @@ def of.some(ns: List<&2, Nat>, ys: Cd.Val, +h: R.True(D.Vals.fit.of(ns, ys))) ->
       {==}
     case Con{+n, +rest} Cd.Val.con{+a, +b}:
       K.and.i(Bool.not(is_empty(a)), are_some(b), fits.some(n, a, K.and.l(D.Val.fits(n, a), D.Vals.fit.of(rest, b), h)), of.some(rest, b, K.and.r(D.Val.fits(n, a), D.Vals.fit.of(rest, b), h)))
-    case Nil{} Cd.Val.con{+a, +b}:
-      K.ff(R.True(are_some(Cd.Val.con{a, b})), h)
+    case Nil{} Cd.Val.con{_, _}:
+      K.ff(R.True(are_some(ys)), h)
     case Con{_, _} Cd.Val.nil{}:
       {==}
     case Nil{} Cd.Val.lab{_}:
@@ -216,23 +216,23 @@ def fit.some(l: D.Fit, +ys: Cd.Val, h: R.True(D.Vals.fit(l, ys))) -> R.True(are_
 def one.some(v: Cd.Val, h: R.True(Bool.not(is_empty(v)))) -> {W.one(v) == 1n+W.own(v) : Nat}:
   match v:
     case Cd.Val.nil{}:
-      K.ff({W.one(Cd.Val.nil{}) == 1n+W.own(Cd.Val.nil{}) : Nat}, h)
+      K.ff({W.one(v) == 1n+W.own(v) : Nat}, h)
     case Cd.Val.con{+a, +b}:
-      Equal.cong(Nat, Nat, n => 1n+n, Nat.add(W.own(Cd.Val.con{a, b}), 0n), W.own(Cd.Val.con{a, b}), W.add.zero(W.own(Cd.Val.con{a, b})))
+      Equal.cong(Nat, Nat, n => 1n+n, Nat.add(W.own(v), 0n), W.own(v), W.add.zero(W.own(v)))
     case Cd.Val.lab{+i}:
-      W.one.term(Cd.Val.lab{i}, {==})
+      W.one.term(v, {==})
     case Cd.Val.rfl{}:
-      W.one.term(Cd.Val.rfl{}, {==})
+      W.one.term(v, {==})
     case Cd.Val.opq{}:
-      W.one.term(Cd.Val.opq{}, {==})
+      W.one.term(v, {==})
     case Cd.Val.tup{+i, +j, +k}:
-      W.one.term(Cd.Val.tup{i, j, k}, {==})
+      W.one.term(v, {==})
     case Cd.Val.fun{+i, +j, +k}:
-      W.one.term(Cd.Val.fun{i, j, k}, {==})
+      W.one.term(v, {==})
     case Cd.Val.pap{+i, +j, +k}:
-      W.one.term(Cd.Val.pap{i, j, k}, {==})
+      W.one.term(v, {==})
     case Cd.Val.exp{+i, +j}:
-      W.one.term(Cd.Val.exp{i, j}, {==})
+      W.one.term(v, {==})
 
 def cost.some(+y: Cd.Val, +zs: Cd.Val, h: R.True(Bool.not(is_empty(y)))) -> {W.cost(Cd.Val.con{y, zs}) == 1n+Nat.add(W.own(y), W.cost(zs)) : Nat}:
   Equal.trans(Nat, W.cost(Cd.Val.con{y, zs}), Nat.add(W.one(y), W.cost(zs)), 1n+Nat.add(W.own(y), W.cost(zs)), W.entry.add(y, W.own(y), W.cost(zs)),
@@ -251,27 +251,27 @@ def some.words(vs: Fl.Val, +E: D.Env, +ys: Cd.Val, +d: R.Is(D.Val.den(E, vs), ys
     case Fl.Val.lab{+k}:
       V.vals.words(E, Fl.Val.lab{k}, ys, d)
     case Fl.Val.rfl{}:
-      V.vals.words(E, Fl.Val.rfl{}, ys, d)
+      V.vals.words(E, vs, ys, d)
     case Fl.Val.opq{}:
-      V.vals.words(E, Fl.Val.opq{}, ys, d)
+      V.vals.words(E, vs, ys, d)
     case Fl.Val.tup{+q, +a, +b}:
-      V.vals.words(E, Fl.Val.tup{q, a, b}, ys, d)
+      V.vals.words(E, vs, ys, d)
     case Fl.Val.ctor{+k, +us}:
       V.vals.words(E, Fl.Val.ctor{k, us}, ys, d)
     case Fl.Val.nat{+n}:
-      V.vals.words(E, Fl.Val.nat{n}, ys, d)
+      V.vals.words(E, vs, ys, d)
     case Fl.Val.u32{+z}:
       V.vals.words(E, Fl.Val.u32{z}, ys, d)
     case Fl.Val.word{+n, +w}:
-      V.vals.words(E, Fl.Val.word{n, w}, ys, d)
+      V.vals.words(E, vs, ys, d)
     case Fl.Val.odd{+k}:
       V.vals.words(E, Fl.Val.odd{k}, ys, d)
     case Fl.Val.fun{+f, +us}:
-      V.vals.words(E, Fl.Val.fun{f, us}, ys, d)
+      V.vals.words(E, vs, ys, d)
     case Fl.Val.exp{+f, +us}:
-      V.vals.words(E, Fl.Val.exp{f, us}, ys, d)
+      V.vals.words(E, vs, ys, d)
     case Fl.Val.nil{}:
-      V.vals.words(E, Fl.Val.nil{}, ys, d)
+      V.vals.words(E, vs, ys, d)
 
 # the frame g with the values vs, and the value v that it gets: a, b and c are the words of v,
 # of vs and of the older frames
@@ -353,7 +353,7 @@ def pops.ever(fs: List<&2, Fl.Frame>, +x: R.Cx, -n: Nat, -q: Nat, +v: Fl.Val, h:
     case Con{Fl.Frame{+g, +vs}, +rest}:
       frame.ever(x, g, n, q, v, vs, rest, h)
     case Nil{}:
-      Empty.absurd(R.Ever(x, Nat.add(Fs.Val.words(v, False{}), Fs.Frames.words(Nil{}))), h)
+      Empty.absurd(R.Ever(x, Nat.add(Fs.Val.words(v, False{}), Fs.Frames.words(fs))), h)
 
 def ends(e: Fl.State, +x: R.Cx, -n: Nat, -q: Nat, r: N.End.right(e, x, n, q)) -> R.Ever(x, Fs.State.words(e)):
   match e:
@@ -382,7 +382,7 @@ def ends(e: Fl.State, +x: R.Cx, -n: Nat, -q: Nat, r: N.End.right(e, x, n, q)) ->
           jump.ever(x, g, Fl.Way.run{}, n, q, vs, fs, h)
         case Fl.Code.op{Fl.Op.prim{+p, +a, +b}, +d}:
           (s, _) = r
-          op.no(R.Ever(x, Fs.State.words(Fl.State{Fl.Code.op{Fl.Op.prim{p, a, b}, d}, env, fs})), Fl.Op.prim{p, a, b}, d, env, fs, s)
+          op.no(R.Ever(x, Fs.State.words(e)), Fl.Op.prim{p, a, b}, d, env, fs, s)
         case Fl.Code.op{Fl.Op.tup{_, _, _}, _}:
           Rk.ever.zero(x)
         case Fl.Code.op{Fl.Op.con{_, _}, _}:

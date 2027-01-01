@@ -178,10 +178,10 @@ def home.of(bs: List<&2, Ob.Body>, +s: Nt.Side, +k: List<&2, Word(8n)>) -> {Nat.
 def home(h: Nt.Home, +o: Ob.Obj, d: {E.Def.is(h) == True{} : Bool}) -> {Nat.is_le(Ps.Home(~Named, h, o), Nat.add(Nat.mul(48n, Lk.Obj.count(o)), Long(h))) == True{} : Bool}:
   match h:
     case Nt.Home.def{+s, +k}:
-      %E.count.len(o) : {Nat.is_le(Ps.Home(~Named, Nt.Home.def{s, k}, o), Nat.add(Nat.mul(48n, _), 12n+List.length(&2, Word(8n), k))) == True{} : Bool}
+      %E.count.len(o) : {Nat.is_le(Ps.Home(~Named, h, o), Nat.add(Nat.mul(48n, _), 12n+List.length(&2, Word(8n), k))) == True{} : Bool}
       home.of(Lk.Obj.bodies(o), s, k)
     case Nt.Home.rt{}:
-      K.ff({Nat.is_le(Ps.Home(~Named, Nt.Home.rt{}, o), Nat.add(Nat.mul(48n, Lk.Obj.count(o)), 0n)) == True{} : Bool}, d)
+      K.ff({Nat.is_le(Ps.Home(~Named, h, o), Nat.add(Nat.mul(48n, Lk.Obj.count(o)), 0n)) == True{} : Bool}, d)
 
 # FACT: the names of the homes ps
 def homes(ps: List<&2, Nb.Part>, d: Defs(ps)) -> {Nat.is_le(Ps.Homes(~Named, ps), Nat.add(Nat.mul(48n, Sz.Count(ps)), Names(ps))) == True{} : Bool}:

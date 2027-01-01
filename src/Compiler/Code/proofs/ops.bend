@@ -20,7 +20,7 @@ def len(ks: List<&2, K.Sort>) -> Nat:
 def at.old(X: List<&2, K.Sort>, i: Nat, +w: K.Sort, -v: K.Sort, h: {K.Sorts.at(X, i) == Some{v} : Maybe<&2, K.Sort>}) ->
   {K.Sorts.at(K.Sorts.snoc(X, w), i) == Some{v} : Maybe<&2, K.Sort>}:
   match X:
-    case Con{+a, +b}:
+    case Con{_, +b}:
       match i:
         case 0n:
           h
@@ -226,15 +226,15 @@ def tr.trim.go(a: List<&2, Bool>, b: List<&2, Bool>, r: Nat, +kd: List<&2, Cd.De
     case Nil{} _ 1n+_:
       tr.rebuild(xs, kd, X0, X, Cd.Atom.nil{}, n, ops, he, hn, {==}, hw)
     case Con{True{}, +a2} Nil{} 1n++r2:
-      tr.ext2(kd, X0, X, K.Sort.term{}, K.Sort.list{}, Nv.Ops.trim.go(a2, Nil{}, 1n+r2, Cd.Atom.loc{1n+n}, 2n+n, Con{Nv.Op.open{e}, ops}, Con{Cd.Atom.loc{n}, xs}), K.Sort.list{},
-        tr.trim.go(a2, Nil{}, 1n+r2, kd, Cd.Atom.loc{1n+n}, 2n+n, Con{Nv.Op.open{e}, ops}, Con{Cd.Atom.loc{n}, xs}, X0, Xo(X), (X, he, hb, {==}), open.n(X, n, hn), open.tail(kd, X, n, hn),
+      tr.ext2(kd, X0, X, K.Sort.term{}, K.Sort.list{}, Nv.Ops.trim.go(a2, b, 1n+r2, Cd.Atom.loc{1n+n}, 2n+n, Con{Nv.Op.open{e}, ops}, Con{Cd.Atom.loc{n}, xs}), K.Sort.list{},
+        tr.trim.go(a2, b, 1n+r2, kd, Cd.Atom.loc{1n+n}, 2n+n, Con{Nv.Op.open{e}, ops}, Con{Cd.Atom.loc{n}, xs}, X0, Xo(X), (X, he, hb, {==}), open.n(X, n, hn), open.tail(kd, X, n, hn),
           (open.head(kd, X, n, hn), terms.open(xs, kd, X, hw))))
     case Con{True{}, +a2} Con{_, +b2} 1n++r2:
       tr.ext2(kd, X0, X, K.Sort.term{}, K.Sort.list{}, Nv.Ops.trim.go(a2, b2, 1n+r2, Cd.Atom.loc{1n+n}, 2n+n, Con{Nv.Op.open{e}, ops}, Con{Cd.Atom.loc{n}, xs}), K.Sort.list{},
         tr.trim.go(a2, b2, 1n+r2, kd, Cd.Atom.loc{1n+n}, 2n+n, Con{Nv.Op.open{e}, ops}, Con{Cd.Atom.loc{n}, xs}, X0, Xo(X), (X, he, hb, {==}), open.n(X, n, hn), open.tail(kd, X, n, hn),
           (open.head(kd, X, n, hn), terms.open(xs, kd, X, hw))))
     case Con{False{}, +a2} Nil{} 1n++r2:
-      tr.trim.go(a2, Nil{}, 1n+r2, kd, e, n, ops, xs, X0, X, he, hn, hb, hw)
+      tr.trim.go(a2, b, 1n+r2, kd, e, n, ops, xs, X0, X, he, hn, hb, hw)
     case Con{False{}, +a2} Con{True{}, +b2} 1n++r2:
       tr.ext2(kd, X0, X, K.Sort.term{}, K.Sort.list{}, Nv.Ops.trim.go(a2, b2, r2, Cd.Atom.loc{1n+n}, 2n+n, Con{Nv.Op.open{e}, ops}, xs), K.Sort.list{},
         tr.trim.go(a2, b2, r2, kd, Cd.Atom.loc{1n+n}, 2n+n, Con{Nv.Op.open{e}, ops}, xs, X0, Xo(X), (X, he, hb, {==}), open.n(X, n, hn), open.tail(kd, X, n, hn), terms.open(xs, kd, X, hw)))

@@ -78,7 +78,7 @@ def kept_some(ds: Defs(), +r: Names(), +k: Name(), +hr: Lk.Has(r, k), h: Lk.Has(
 def first_has(ks: Names(), hn: Is(Li.Some_(Name(), ks))) -> Lk.Has(ks, V.Name.first(ks)):
   match ks:
     case Nil{}:
-      K.ff(Lk.Has(Nil{}, V.Name.first(Nil{})), hn)
+      K.ff(Lk.Has(ks, V.Name.first(ks)), hn)
     case Con{+k, +rest}:
       Lk.or_left(Sd.Name.is_eq(k, k), Th.Names.has(rest, k), Np.name.refl(k))
 
@@ -176,7 +176,7 @@ def partial_is(-i: D.Instance, -q: D.Question, -left: U32, -h: Sl.Hint, -all: Li
 def best_at(i: D.Instance, -q: D.Question, -left: U32, +h: Sl.Hint, -ks: Names(), x: Sp.Partial.Of<i, ks, h>, m: Hp.Means(i, q, h)) -> Sl.Hint.True(i, left, h, q):
   match i x:
     case D.Instance{+ds, +open} Sp.Partial.Of{_, _, +all, +new, _, _, _, _, _, +eh, _, _}:
-      partial_is(D.Instance{ds, open}, q, left, h, all, new, ds, open, Equal.trans(Sl.Hint, h, T.Partial.of(D.Instance{ds, open}, all, new), Sl.Hint.partial{Sh.Choices.names(all), Hp.Next(ds, open, all, new)}, eh, Hp.hint_of(all, new, ds, open)), m)
+      partial_is(i, q, left, h, all, new, ds, open, Equal.trans(Sl.Hint, h, T.Partial.of(i, all, new), Sl.Hint.partial{Sh.Choices.names(all), Hp.Next(ds, open, all, new)}, eh, Hp.hint_of(all, new, ds, open)), m)
 
 def best_true(+i: D.Instance, +q: D.Question, +ks: Names(), -left: U32, +h: Sl.Hint, +ea: {V.Question.ask(q, Sp.Names.marked(i)) == V.Ask.goals{ks} : V.Ask}, +x: Sp.Partial.Of<i, ks, h>) -> Sl.Hint.True(i, left, h, q):
   best_at(i, q, left, h, ks, x, Hp.best(i, q, ks, h, ea, x))
@@ -250,7 +250,7 @@ def best_more(b: V.Best, -i: D.Instance, -ks: Names(), -left: U32, -hs: Lk.Hints
   match b o h:
     case V.Best{_, None{}} _ h:
       h
-    case V.Best{_, Some{h0}} o Sp.And{a, _}:
+    case V.Best{_, Some{_}} o Sp.And{a, _}:
       Sp.And{Sp.And{Lk.Tells.best{o}, a}, {==}}
 
 def more_some(a: Lk.Hints(), -b: Lk.Hints(), h: Is(Li.Some_(Sl.Hint, b))) -> Is(Li.Some_(Sl.Hint, List.append(&2, Sl.Hint, a, b))):

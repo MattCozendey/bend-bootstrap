@@ -168,11 +168,11 @@ def dot.plus(cs: List<&2, Nat>, ds: List<&2, Nat>, xs: List<&2, U32>) -> Eq(Dot(
   match cs ds xs:
     case Nil{} +ds +xs:
       Equal.sym(U32, U32.add(0, Dot(ds, xs)), Dot(ds, xs), zero.l(Dot(ds, xs)))
-    case Con{+c, +r} Nil{} Nil{}:
+    case Con{_, _} Nil{} Nil{}:
       {==}
     case Con{+c, +r} Nil{} Con{+x, +t}:
-      Equal.sym(U32, U32.add(Dot(Con{c, r}, Con{x, t}), 0), Dot(Con{c, r}, Con{x, t}), zero(Dot(Con{c, r}, Con{x, t})))
-    case Con{+c, +r} Con{+d, +s} Nil{}:
+      Equal.sym(U32, U32.add(Dot(cs, xs), 0), Dot(cs, xs), zero(Dot(cs, xs)))
+    case Con{_, _} Con{_, _} Nil{}:
       {==}
     case Con{+c, +r} Con{+d, +s} Con{+x, +t}:
       %Equal.sym(U32, Dot(L.Plus(r, s), t), U32.add(Dot(r, t), Dot(s, t)), dot.plus(r, s, t)) : Eq(U32.add(Mul(Nat.add(c, d), x), _), U32.add(U32.add(Mul(c, x), Dot(r, t)), U32.add(Mul(d, x), Dot(s, t))))
@@ -183,12 +183,12 @@ def dot.one(i: Nat, xs: List<&2, U32>) -> Eq(Dot(L.One(i), xs), Nth(i, xs)):
   match i xs:
     case 0n Nil{}:
       {==}
-    case 0n Con{+x, +t}:
+    case 0n Con{+x, _}:
       %Equal.sym(U32, U32.add(U32.add(x, 0), 0), U32.add(x, 0), zero(U32.add(x, 0))) : Eq(_, x)
       zero(x)
     case 1n+p Nil{}:
       {==}
-    case 1n++p Con{+x, +t}:
+    case 1n++p Con{_, +t}:
       %Equal.sym(U32, U32.add(0, Dot(L.One(p), t)), Dot(L.One(p), t), zero.l(Dot(L.One(p), t))) : Eq(_, Nth(p, t))
       dot.one(p, t)
 
@@ -273,11 +273,11 @@ def Same(cs: List<&2, Nat>, ds: List<&2, Nat>) -> Bool:
     case Nil{} Nil{}:
       True{}
     case Nil{} Con{0n, s}:
-      Same(Nil{}, s)
+      Same(cs, s)
     case Nil{} Con{1n+_, _}:
       False{}
     case Con{0n, r} Nil{}:
-      Same(r, Nil{})
+      Same(r, ds)
     case Con{1n+_, _} Nil{}:
       False{}
     case Con{c, r} Con{d, s}:
@@ -296,14 +296,14 @@ def same(cs: List<&2, Nat>, ds: List<&2, Nat>, xs: List<&2, U32>, h: {Same(cs, d
       {==}
     case Nil{} Con{0n, +s} Con{_, +t}:
       %Equal.sym(U32, U32.add(0, Dot(s, t)), Dot(s, t), zero.l(Dot(s, t))) : Eq(0, _)
-      same(Nil{}, s, t, h)
+      same(cs, s, t, h)
     case Nil{} Con{1n+_, _} _:
       K.ff(Eq(0, Dot(ds, xs)), h)
     case Con{0n, _} Nil{} Nil{}:
       {==}
     case Con{0n, +r} Nil{} Con{_, +t}:
       %Equal.sym(U32, U32.add(0, Dot(r, t)), Dot(r, t), zero.l(Dot(r, t))) : Eq(_, 0)
-      same(r, Nil{}, t, h)
+      same(r, ds, t, h)
     case Con{1n+_, _} Nil{} _:
       K.ff(Eq(Dot(cs, xs), 0), h)
     case Con{_, _} Con{_, _} Nil{}:

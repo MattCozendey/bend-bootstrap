@@ -38,7 +38,7 @@ def U32s.remove.then(+y: U32, m: Maybe<&2, List<&2, U32>>) -> Maybe<&2, List<&2,
     case Some{zs}:
       Some{Con{y, zs}}
     case None{}:
-      None{}
+      m
 
 def U32s.remove.if(hit: Bool, +y: U32, r: List<&2, U32>, k: Unit -> Maybe<&2, List<&2, U32>>) -> Maybe<&2, List<&2, U32>>:
   match hit:
@@ -110,11 +110,11 @@ def Sort.merge.go(n: Nat, xs: List<&2, U32>, ys: List<&2, U32>) -> List<&2, U32>
     case _ Nil{} ys:
       ys
     case _ Con{+x, +a} Nil{}:
-      Con{x, a}
+      xs
     case 0n Con{+x, +a} Con{+y, +b}:
-      List.append(&2, U32, Con{x, a}, Con{y, b})
+      List.append(&2, U32, xs, ys)
     case 1n++p Con{+x, +a} Con{+y, +b}:
-      Sort.merge.if(U32.is_le(x, y), x, y, u => Sort.merge.go(p, a, Con{y, b}), u => Sort.merge.go(p, Con{x, a}, b))
+      Sort.merge.if(U32.is_le(x, y), x, y, u => Sort.merge.go(p, a, ys), u => Sort.merge.go(p, xs, b))
 
 # a list and its size
 def Sort.Sized() -> Data:
@@ -157,7 +157,7 @@ def Sort.step(+x: U32, r: Sort.Run()) -> Sort.Run():
 def Sort.scan(xs: List<&2, U32>) -> Sort.Run():
   match xs:
     case Nil{}:
-      ((0n, Nil{}), Nil{})
+      ((0n, xs), xs)
     case Con{+x, r}:
       Sort.step(x, Sort.scan(r))
 
@@ -170,7 +170,7 @@ def Sort.merge.with(+m: Nat, +a: List<&2, U32>, r: Sort.Sized()) -> Sort.Sized()
 def Sort.merge.all(ls: List<&2, Sort.Sized()>) -> Sort.Sized():
   match ls:
     case Nil{}:
-      (0n, Nil{})
+      (0n, ls)
     case Con{(+m, +a), rest}:
       Sort.merge.with(m, a, Sort.merge.all(rest))
 
@@ -250,7 +250,7 @@ def Set.dedup.at(+x: U32, t: List<&2, U32>, k: Unit -> List<&2, U32>) -> List<&2
 def Set.dedup(xs: List<&2, U32>) -> List<&2, U32>:
   match xs:
     case Nil{}:
-      Nil{}
+      xs
     case Con{+x, +t}:
       Set.dedup.at(x, t, u => Set.dedup(t))
 

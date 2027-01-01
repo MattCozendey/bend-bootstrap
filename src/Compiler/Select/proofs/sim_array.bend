@@ -70,10 +70,10 @@ def Half.run(+first: Bool, +w: Maybe<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +pages: Na
 def half.exp(h: Ss.Here, first: Bool, +l: Nat, +ls: List<&2, Nt.Wd>, +w: Nt.Wd, g: {Nt.Wds.get(ls, l) == Some{w} : Maybe<&2, Nt.Wd>}) ->
   {Nt.State.exp(Ss.Here.state(h), Sl.Exp.half(l, first), ls) == Half.run(first, Some{w}, Here.mem(h), Here.pages(h)) : Maybe<&2, Nt.Wd>}:
   match h first:
-    case Ss.Here{+m, +r, +e, +new, +old} True{}:
-      Equal.cong(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>, y => Half.run(True{}, y, m, Hp.Eng.pages(e)), Nt.Wds.get(ls, l), Some{w}, g)
-    case Ss.Here{+m, +r, +e, +new, +old} False{}:
-      Equal.cong(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>, y => Half.run(False{}, y, m, Hp.Eng.pages(e)), Nt.Wds.get(ls, l), Some{w}, g)
+    case Ss.Here{+m, _, +e, _, _} True{}:
+      Equal.cong(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>, y => Half.run(first, y, m, Hp.Eng.pages(e)), Nt.Wds.get(ls, l), Some{w}, g)
+    case Ss.Here{+m, _, +e, _, _} False{}:
+      Equal.cong(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>, y => Half.run(first, y, m, Hp.Eng.pages(e)), Nt.Wds.get(ls, l), Some{w}, g)
 
 # Half of a flat array
 # --------------------
@@ -111,7 +111,7 @@ def Loads(+h: Ss.Here, +i: Nat, +w: Nt.Wd) -> Maybe<&2, Nt.Wd>:
 def load.exp(h: Ss.Here, +l: Nat, +i: Nat, +ls: List<&2, Nt.Wd>, +w: Nt.Wd, g: {Nt.Wds.get(ls, l) == Some{w} : Maybe<&2, Nt.Wd>}) ->
   {Nt.State.exp(Ss.Here.state(h), Nt.Exp.load{Nt.Exp.loc{l}, i}, ls) == Loads(h, i, w) : Maybe<&2, Nt.Wd>}:
   match h:
-    case Ss.Here{+m, +r, +e, +new, +old}:
+    case Ss.Here{+m, _, +e, _, _}:
       Equal.cong(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>, y => Nt.Exp.load.run(m, Hp.Eng.pages(e), y, i), Nt.Wds.get(ls, l), Some{w}, g)
 
 def half.ptr(+h: Ss.Here, first: Bool, +d: Bool, +a: Nat, +u: Bool) -> {Half.run(first, Some{Nt.Wd.ptr{Node(), d, a, u}}, Here.mem(h), Here.pages(h)) == Loads(h, Af.Half.i(first), Nt.Wd.ptr{Node(), d, a, u}) : Maybe<&2, Nt.Wd>}:

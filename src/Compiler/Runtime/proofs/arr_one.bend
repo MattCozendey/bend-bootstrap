@@ -68,9 +68,9 @@ def row.same(w: List<&2, Nt.Wd>, v: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +a: N
     case Nil{} Nil{} _ _:
       {==}
     case Nil{} Con{+x, +r} _ _:
-      K.zero.succ({Nil{} == Con{x, r} : List<&2, Nt.Wd>}, List.length(&2, Nt.Wd, r), e)
+      K.zero.succ({w == v : List<&2, Nt.Wd>}, List.length(&2, Nt.Wd, r), e)
     case Con{+x, +r} Nil{} _ _:
-      K.zero.succ({Con{x, r} == Nil{} : List<&2, Nt.Wd>}, List.length(&2, Nt.Wd, r), Equal.sym(Nat, 1n+List.length(&2, Nt.Wd, r), 0n, e))
+      K.zero.succ({w == v : List<&2, Nt.Wd>}, List.length(&2, Nt.Wd, r), Equal.sym(Nat, 1n+List.length(&2, Nt.Wd, r), 0n, e))
     case Con{+x, +xs} Con{+y, +ys} Tuple{h1, h2} Tuple{g1, g2}:
       row.con(x, y, xs, ys, is.same(ws, a, a, x, y, {==}, h1, g1), row.same(xs, ys, ws, 1n+a, K.succ.inj(List.length(&2, Nt.Wd, xs), List.length(&2, Nt.Wd, ys), e), h2, g2))
 
@@ -84,9 +84,9 @@ def els.same(+r: Nat, es: List<&2, A.Row()>, fs: List<&2, A.Row()>, +ws: List<&2
     case Nil{} Nil{} _ _ _ _:
       {==}
     case Nil{} Con{+x, +r0} _ _ _ _:
-      K.zero.succ({Nil{} == Con{x, r0} : List<&2, A.Row()>}, A.Els.len(r0), e)
+      K.zero.succ({es == fs : List<&2, A.Row()>}, A.Els.len(r0), e)
     case Con{+x, +r0} Nil{} _ _ _ _:
-      K.zero.succ({Con{x, r0} == Nil{} : List<&2, A.Row()>}, A.Els.len(r0), Equal.sym(Nat, 1n+A.Els.len(r0), 0n, e))
+      K.zero.succ({es == fs : List<&2, A.Row()>}, A.Els.len(r0), Equal.sym(Nat, 1n+A.Els.len(r0), 0n, e))
     case Con{+w, +xs} Con{+v, +ys} Tuple{e1, e2} Tuple{f1, f2} Tuple{h1, h2} Tuple{g1, g2}:
       els.con(w, v, xs, ys, row.is(r, w, v, ws, a, a, {==}, e1, f1, h1, g1), els.same(r, xs, ys, ws, Nat.add(r, a), K.succ.inj(A.Els.len(xs), A.Els.len(ys), e), e2, f2, h2, g2))
 
@@ -95,7 +95,7 @@ def els.same(+r: Nat, es: List<&2, A.Row()>, fs: List<&2, A.Row()>, +ws: List<&2
 
 def Wd.sh(w: Nt.Wd) -> A.Sh:
   match w:
-    case Nt.Wd.ptr{Nt.Cell.ctor{k, r}, d, _, uw1715}:
+    case Nt.Wd.ptr{Nt.Cell.ctor{k, r}, d, _, _}:
       A.Sh{k, r, d}
     case _:
       A.Sh.one()
@@ -107,7 +107,7 @@ def sh.back(t: A.Sh, +b: Nat) -> {Wd.sh(A.Sh.wd(t, b)) == t : A.Sh}:
 
 def Wd.at(w: Nt.Wd) -> Nat:
   match w:
-    case Nt.Wd.ptr{Nt.Cell.ctor{k, r}, d, a, uw1716}:
+    case Nt.Wd.ptr{Nt.Cell.ctor{_, _}, _, a, _}:
       a
     case _:
       0n
@@ -163,16 +163,16 @@ def runs.at(vs: List<&2, A.Ent>, +ws: List<&2, Nt.Wd>, +c: Nat, f: A.Ents.fine(v
   match vs f h:
     case Nil{} _ _:
       Unit{}
-    case Con{A.Ent{+t, +b, +p, +j, +w}, +rest} Tuple{l, f1} Tuple{i, h1}:
+    case Con{A.Ent{_, _, _, _, _}, +rest} Tuple{l, f1} Tuple{i, h1}:
       (((l, Unit{}), i), runs.at(rest, ws, c, f1, h1))
 
 # es ends with ds, and has some blocks before it
 def Runs(+ds: List<&2, A.Ent>, es: List<&2, A.Ent>) -> Data:
   match es:
     case Nil{}:
-      {ds == Nil{} : List<&2, A.Ent>}
+      {ds == es : List<&2, A.Ent>}
     case Con{+x, +rest}:
-      Sp.Alt({ds == Con{x, rest} : List<&2, A.Ent>}, Runs(ds, rest))
+      Sp.Alt({ds == es : List<&2, A.Ent>}, Runs(ds, rest))
 
 def runs.nil(es: List<&2, A.Ent>) -> Runs(Nil{}, es):
   match es:
@@ -200,8 +200,8 @@ def runs.lt(+c: Nat, +ds: List<&2, A.Ent>, es: List<&2, A.Ent>, h: Runs(ds, es))
   match es h:
     case Nil{} e:
       Inl{e}
-    case Con{_, _} Inl{e}:
-      Inl{e}
+    case Con{_, _} Inl{_}:
+      h
     case Con{+x, +rest} Inr{r}:
       Inr{runs.lt.go(c, ds, x, rest, runs.lt(c, ds, rest, r))}
 
@@ -237,15 +237,15 @@ def runs.up(+c: Nat, +x: A.Ent, +ds: List<&2, A.Ent>, es: List<&2, A.Ent>, +ws: 
       Inr{runs.nil(Con{x, ds})}
     case Con{+y, +rest} Tuple{gy, more} Inr{+r}:
       runs.up2(c, x, y, ds, rest, ws, h, gy, r, runs.up(c, x, ds, rest, ws, h, more, r))
-    case Con{+y, +rest} Tuple{gy, more} Inl{+e}:
+    case Con{_, _} Tuple{_, _} Inl{+e}:
       Inr{Inr{(%e : Runs(_, ds); runs.refl(ds))}}
 
 def runs.of.go(+c: Nat, +x: A.Ent, +ds: List<&2, A.Ent>, +es: List<&2, A.Ent>, +ws: List<&2, Nt.Wd>, h: Ent.at(x, ws, A.Ents.end(ds, c)), g: Runs.at(es, ws, c), a: Sp.Alt(Runs(ds, es), Runs(es, ds))) -> Sp.Alt(Runs(Con{x, ds}, es), Runs(es, Con{x, ds})):
   match a:
     case Inl{l}:
       runs.up(c, x, ds, es, ws, h, g, l)
-    case Inr{l}:
-      Inr{Inr{l}}
+    case Inr{_}:
+      Inr{a}
 
 def runs.of(+c: Nat, ds: List<&2, A.Ent>, +es: List<&2, A.Ent>, +ws: List<&2, Nt.Wd>, h: Runs.at(ds, ws, c), +g: Runs.at(es, ws, c)) -> Sp.Alt(Runs(ds, es), Runs(es, ds)):
   match ds h:
@@ -333,9 +333,9 @@ def olds.same(+t: A.Sh, +b: Nat, us: List<&2, A.Old>, vs: List<&2, A.Old>, +ws: 
     case Nil{} Nil{} _ _ _ _:
       {==}
     case Nil{} Con{A.Old{+a, +j, +w}, +rest} _ _ _ Tuple{l, _}:
-      no.first({Nil{} == Con{A.Old{a, j, w}, rest} : List<&2, A.Old>}, ys, ws, iy, t, k, es, v0, b, hy, A.Ent{t, b, A.Olds.top(rest, 2n+b), j, w}, (%Equal.sym(Nat, 2n+b, a, e) : A.Dir.logs(ys, _, A.Ent{t, b, A.Olds.top(rest, 2n+b), j, w}); l))
+      no.first({us == vs : List<&2, A.Old>}, ys, ws, iy, t, k, es, v0, b, hy, A.Ent{t, b, A.Olds.top(rest, 2n+b), j, w}, (%Equal.sym(Nat, 2n+b, a, e) : A.Dir.logs(ys, _, A.Ent{t, b, A.Olds.top(rest, 2n+b), j, w}); l))
     case Con{A.Old{+a, +j, +w}, +rest} Nil{} _ _ Tuple{l, _} _:
-      no.first({Con{A.Old{a, j, w}, rest} == Nil{} : List<&2, A.Old>}, xs, ws, ix, t, k, es, u0, b, hx, A.Ent{t, b, A.Olds.top(rest, 2n+b), j, w}, (%e : A.Dir.logs(xs, _, A.Ent{t, b, A.Olds.top(rest, 2n+b), j, w}); l))
+      no.first({us == vs : List<&2, A.Old>}, xs, ws, ix, t, k, es, u0, b, hx, A.Ent{t, b, A.Olds.top(rest, 2n+b), j, w}, (%e : A.Dir.logs(xs, _, A.Ent{t, b, A.Olds.top(rest, 2n+b), j, w}); l))
     case Con{A.Old{+a, +j, +w}, +us1} Con{A.Old{+c, +i, +v}, +vs1} Tuple{f1, f2} Tuple{g1, g2} Tuple{l1, l2} Tuple{m1, m2}:
       +x = {A.Ent{t, b, A.Olds.top(us1, 2n+b), j, w} : A.Ent}
       +y = {A.Ent{t, b, A.Olds.top(vs1, 2n+b), i, v} : A.Ent}
@@ -441,29 +441,29 @@ def log.word(+n: Nat, +vs: List<&2, A.Ent>, +ws: List<&2, Nt.Wd>, +b: Nat, h: Fi
 def blk.same(x: A.Blk, y: A.Blk, +ws: List<&2, Nt.Wd>, +b: Nat, +xs: List<&2, A.Blk>, +ys: List<&2, A.Blk>, +h: Known(xs, x, ws, b), +g: Known(ys, y, ws, b)) -> {x == y : A.Blk}:
   match x y:
     case A.Blk{+t, +k, +es, +us} A.Blk{+u, +j, +fs, +vs}:
-      +h1 = {known.fine(xs, A.Blk{t, k, es, us}, ws, b, h) : Fine(A.Blk{t, k, es, us}, ws, b)}
-      +g1 = {known.fine(ys, A.Blk{u, j, fs, vs}, ws, b, g) : Fine(A.Blk{u, j, fs, vs}, ws, b)}
+      +h1 = {known.fine(xs, x, ws, b, h) : Fine(x, ws, b)}
+      +g1 = {known.fine(ys, y, ws, b, g) : Fine(y, ws, b)}
       +e = {blk.know(k, j, ws, b, blk.deep(t, k, es, us, ws, b, h1), blk.deep(u, j, fs, vs, ws, b, g1)) : {k == j : Nat}}
       +o = {blk.shape(t, k, es, us, u, j, fs, vs, ws, b, h1, g1) : {t == u : A.Sh}}
-      %o : {A.Blk{t, k, es, us} == A.Blk{_, j, fs, vs} : A.Blk}
-      %e : {A.Blk{t, k, es, us} == A.Blk{t, _, fs, vs} : A.Blk}
+      %o : {x == A.Blk{_, j, fs, vs} : A.Blk}
+      %e : {x == A.Blk{t, _, fs, vs} : A.Blk}
       blk.els(t, k, es, us, fs, vs, ws, b, xs, ys, h, (%Equal.sym(Nat, k, j, e) : Known(ys, A.Blk{t, _, fs, vs}, ws, b); %Equal.sym(A.Sh, t, u, o) : Known(ys, A.Blk{_, j, fs, vs}, ws, b); g))
     case A.Gap{+n} A.Gap{+m}:
-      gap.gap(n, m, ws, b, known.fine(xs, A.Gap{n}, ws, b, h), known.fine(ys, A.Gap{m}, ws, b, g))
+      gap.gap(n, m, ws, b, known.fine(xs, x, ws, b, h), known.fine(ys, y, ws, b, g))
     case A.Log{+n, +vs} A.Log{+m, +us}:
-      log.log(n, vs, m, us, ws, b, known.fine(xs, A.Log{n, vs}, ws, b, h), known.fine(ys, A.Log{m, us}, ws, b, g))
+      log.log(n, vs, m, us, ws, b, known.fine(xs, x, ws, b, h), known.fine(ys, y, ws, b, g))
     case A.Blk{+t, +k, +es, +us} A.Gap{+n}:
-      blk.no({A.Blk{t, k, es, us} == A.Gap{n} : A.Blk}, t, k, es, us, 0n, ws, b, xs, {==}, h, gap.word(n, ws, b, known.fine(ys, A.Gap{n}, ws, b, g)))
+      blk.no({x == y : A.Blk}, t, k, es, us, 0n, ws, b, xs, {==}, h, gap.word(n, ws, b, known.fine(ys, y, ws, b, g)))
     case A.Gap{+n} A.Blk{+t, +k, +es, +us}:
-      blk.no({A.Gap{n} == A.Blk{t, k, es, us} : A.Blk}, t, k, es, us, 0n, ws, b, ys, {==}, g, gap.word(n, ws, b, known.fine(xs, A.Gap{n}, ws, b, h)))
+      blk.no({x == y : A.Blk}, t, k, es, us, 0n, ws, b, ys, {==}, g, gap.word(n, ws, b, known.fine(xs, x, ws, b, h)))
     case A.Blk{+t, +k, +es, +us} A.Log{+n, +vs}:
-      blk.no({A.Blk{t, k, es, us} == A.Log{n, vs} : A.Blk}, t, k, es, us, 1n, ws, b, xs, {==}, h, log.word(n, vs, ws, b, known.fine(ys, A.Log{n, vs}, ws, b, g)))
+      blk.no({x == y : A.Blk}, t, k, es, us, 1n, ws, b, xs, {==}, h, log.word(n, vs, ws, b, known.fine(ys, y, ws, b, g)))
     case A.Log{+n, +vs} A.Blk{+t, +k, +es, +us}:
-      blk.no({A.Log{n, vs} == A.Blk{t, k, es, us} : A.Blk}, t, k, es, us, 1n, ws, b, ys, {==}, g, log.word(n, vs, ws, b, known.fine(xs, A.Log{n, vs}, ws, b, h)))
+      blk.no({x == y : A.Blk}, t, k, es, us, 1n, ws, b, ys, {==}, g, log.word(n, vs, ws, b, known.fine(xs, x, ws, b, h)))
     case A.Gap{+n} A.Log{+m, +vs}:
-      gap.log({A.Gap{n} == A.Log{m, vs} : A.Blk}, n, m, vs, ws, b, known.fine(xs, A.Gap{n}, ws, b, h), known.fine(ys, A.Log{m, vs}, ws, b, g))
+      gap.log({x == y : A.Blk}, n, m, vs, ws, b, known.fine(xs, x, ws, b, h), known.fine(ys, y, ws, b, g))
     case A.Log{+m, +vs} A.Gap{+n}:
-      gap.log({A.Log{m, vs} == A.Gap{n} : A.Blk}, n, m, vs, ws, b, known.fine(ys, A.Gap{n}, ws, b, g), known.fine(xs, A.Log{m, vs}, ws, b, h))
+      gap.log({x == y : A.Blk}, n, m, vs, ws, b, known.fine(ys, y, ws, b, g), known.fine(xs, x, ws, b, h))
 
 # Directories
 # -----------
@@ -489,9 +489,9 @@ def Dir.at(ds: List<&2, A.Blk>, +ys: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>) -> D
 def Ends(+ds: List<&2, A.Blk>, es: List<&2, A.Blk>) -> Data:
   match es:
     case Nil{}:
-      {ds == Nil{} : List<&2, A.Blk>}
+      {ds == es : List<&2, A.Blk>}
     case Con{+x, +rest}:
-      Sp.Alt({ds == Con{x, rest} : List<&2, A.Blk>}, Ends(ds, rest))
+      Sp.Alt({ds == es : List<&2, A.Blk>}, Ends(ds, rest))
 
 def ends.nil(es: List<&2, A.Blk>) -> Ends(Nil{}, es):
   match es:
@@ -519,8 +519,8 @@ def ends.lt(+ds: List<&2, A.Blk>, es: List<&2, A.Blk>, h: Ends(ds, es)) -> Sp.Al
   match es h:
     case Nil{} e:
       Inl{e}
-    case Con{_, _} Inl{e}:
-      Inl{e}
+    case Con{_, _} Inl{_}:
+      h
     case Con{+x, +rest} Inr{r}:
       Inr{ends.lt.go(ds, x, rest, ends.lt(ds, rest, r))}
 
@@ -556,15 +556,15 @@ def ends.up(+xs: List<&2, A.Blk>, +ys: List<&2, A.Blk>, +x: A.Blk, +ds: List<&2,
       Inr{ends.nil(Con{x, ds})}
     case Con{+y, +rest} Tuple{gy, more} Inr{+r}:
       ends.up2(xs, ys, x, y, ds, rest, ws, h, gy, r, ends.up(xs, ys, x, ds, rest, ws, h, more, r))
-    case Con{+y, +rest} Tuple{gy, more} Inl{+e}:
+    case Con{_, _} Tuple{_, _} Inl{+e}:
       Inr{Inr{(%e : Ends(_, ds); ends.refl(ds))}}
 
 def ends.of.go(+xs: List<&2, A.Blk>, +ys: List<&2, A.Blk>, +x: A.Blk, +ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, h: Known(xs, x, ws, A.Dir.end(ds)), g: Dir.at(es, ys, ws), a: Sp.Alt(Ends(ds, es), Ends(es, ds))) -> Sp.Alt(Ends(Con{x, ds}, es), Ends(es, Con{x, ds})):
   match a:
     case Inl{l}:
       ends.up(xs, ys, x, ds, es, ws, h, g, l)
-    case Inr{l}:
-      Inr{Inr{l}}
+    case Inr{_}:
+      Inr{a}
 
 def ends.of(+xs: List<&2, A.Blk>, +ys: List<&2, A.Blk>, ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, h: Dir.at(ds, xs, ws), +g: Dir.at(es, ys, ws)) -> Sp.Alt(Ends(ds, es), Ends(es, ds)):
   match ds h:
@@ -608,10 +608,10 @@ def ends.tail(+x: A.Blk, +rest: List<&2, A.Blk>, ys: List<&2, A.Blk>, h: Ends(Co
     case Nil{} +e:
       %e : Ends(rest, _)
       Inr{ends.refl(rest)}
-    case Con{+y, +more} Inl{+e}:
+    case Con{_, _} Inl{+e}:
       %e : Ends(rest, _)
       Inr{ends.refl(rest)}
-    case Con{+y, +more} Inr{h1}:
+    case Con{_, +more} Inr{h1}:
       Inr{ends.tail(x, rest, more, h1)}
 
 def ends.has(+x: A.Blk, +rest: List<&2, A.Blk>, ys: List<&2, A.Blk>, h: Ends(Con{x, rest}, ys)) -> A.Dir.has(ys, A.Dir.end(rest), x):
@@ -619,10 +619,10 @@ def ends.has(+x: A.Blk, +rest: List<&2, A.Blk>, ys: List<&2, A.Blk>, h: Ends(Con
     case Nil{} +e:
       %e : A.Dir.has(_, A.Dir.end(rest), x)
       Inl{({==}, {==})}
-    case Con{+y, +more} Inl{+e}:
+    case Con{_, _} Inl{+e}:
       %e : A.Dir.has(_, A.Dir.end(rest), x)
       Inl{({==}, {==})}
-    case Con{+y, +more} Inr{h1}:
+    case Con{_, +more} Inr{h1}:
       Inr{ends.has(x, rest, more, h1)}
 
 def dir.at(ds: List<&2, A.Blk>, +ys: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, h: A.Dir.in(ds, ws), +e: Ends(ds, ys), +w: Whole(ys, ws)) -> Dir.at(ds, ys, ws):

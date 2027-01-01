@@ -95,14 +95,14 @@ def Said(~s: Sl.Solver(), ~rows: W.Rows(s), x: W.State<s>, c: P.Cmd) -> Maybe<&2
 def At(~s: Sl.Solver(), ~edit: W.Edit(s), rs: Cmds()) -> W.State<s>:
   match rs:
     case Nil{}:
-      W.State.bytes{Nil{}}
+      W.State.bytes{rs}
     case Con{c, rest}:
       Next(~s, ~edit, At(~s, ~edit, rest), c)
 
 def Sent.at(rs: Cmds()) -> P.Sent:
   match rs:
     case Nil{}:
-      P.Sent.bytes{Nil{}}
+      P.Sent.bytes{rs}
     case Con{c, rest}:
       P.Sent.next(Sent.at(rest), c)
 
@@ -162,7 +162,7 @@ def meets_end(-s: Sl.Solver(), me: Sl.Law.Meets(s)) -> Contract.GetCompiledInsta
 
 def compiled_has(-s: Sl.Solver(), r: W.Compiled(s) & U32, -i: D.Instance, -fuel: U32, h: Contract.GetCompiledInstanceAndRemainingFuelFromInstanceAndFuel.Sound.Of(D.domain(), s, i, fuel, r)) -> State.Has(s, Book.of(s, r), P.Sent.book{i}):
   match r h:
-    case Tuple{c, _} Tuple{_, p}:
+    case Tuple{_, _} Tuple{_, p}:
       p
 
 def open_has(~s: Sl.Solver(), ~me: Sl.Law.Meets(s), ds: Maybe<List<&2, Bk.Def>>, +ks: P.Names(), +fuel: U32) -> State.Has(s, Open.of(~s, ds, ks, fuel), P.Sent.read(ds, ks)):
@@ -176,7 +176,7 @@ def bytes_has(~s: Sl.Solver(), ~edit: W.Edit(s), ~me: Sl.Law.Meets(s), +a: P.Byt
   match c:
     case P.Cmd.begin{}:
       {==}
-    case P.Cmd.more{bs}:
+    case P.Cmd.more{_}:
       {==}
     case P.Cmd.open{+fuel, +ks}:
       open_has(~s, ~me, Cp.Unpack.read(a), ks, fuel)
@@ -285,25 +285,25 @@ def asked_has(~s: Sl.Solver(), ~edit: W.Edit(s), ~me: Sl.Law.Meets(s), ~ed: Sl.L
 
 def next_has(~s: Sl.Solver(), ~edit: W.Edit(s), ~me: Sl.Law.Meets(s), ~ed: Sl.Law.Edit(s, edit), x: W.State<s>, y: P.Sent, +c: P.Cmd, x2: W.State<s>, e: {x == x2 : W.State<s>}, r: State.Has(s, x, y)) -> State.Has(s, Next(~s, ~edit, x, c), P.Sent.next(y, c)):
   match x y:
-    case W.State.bytes{+a} P.Sent.bytes{+b}:
-      %r : State.Has(s, Next(~s, ~edit, W.State.bytes{a}, c), P.Sent.next(P.Sent.bytes{_}, c))
+    case W.State.bytes{+a} P.Sent.bytes{_}:
+      %r : State.Has(s, Next(~s, ~edit, x, c), P.Sent.next(P.Sent.bytes{_}, c))
       bytes_has(~s, ~edit, ~me, a, c)
     case W.State.book{x} P.Sent.book{+i}:
       book_has(~s, ~edit, ~me, ~ed, x, i, c, r)
     case W.State.asked{x} P.Sent.asked{+i, +batch, +implied}:
       asked_has(~s, ~edit, ~me, ~ed, x, i, batch, implied, c, x2, e, r)
-    case W.State.bytes{a} P.Sent.book{i}:
-      Empty.absurd(State.Has(s, Next(~s, ~edit, W.State.bytes{a}, c), P.Sent.next(P.Sent.book{i}, c)), r)
-    case W.State.bytes{a} P.Sent.asked{i, b, v}:
-      Empty.absurd(State.Has(s, Next(~s, ~edit, W.State.bytes{a}, c), P.Sent.next(P.Sent.asked{i, b, v}, c)), r)
-    case W.State.book{a} P.Sent.bytes{b}:
-      Empty.absurd(State.Has(s, Next(~s, ~edit, W.State.book{a}, c), P.Sent.next(P.Sent.bytes{b}, c)), r)
-    case W.State.book{a} P.Sent.asked{i, b, v}:
-      Empty.absurd(State.Has(s, Next(~s, ~edit, W.State.book{a}, c), P.Sent.next(P.Sent.asked{i, b, v}, c)), r)
-    case W.State.asked{a} P.Sent.bytes{b}:
-      Empty.absurd(State.Has(s, Next(~s, ~edit, W.State.asked{a}, c), P.Sent.next(P.Sent.bytes{b}, c)), r)
-    case W.State.asked{a} P.Sent.book{i}:
-      Empty.absurd(State.Has(s, Next(~s, ~edit, W.State.asked{a}, c), P.Sent.next(P.Sent.book{i}, c)), r)
+    case W.State.bytes{_} P.Sent.book{_}:
+      Empty.absurd(State.Has(s, Next(~s, ~edit, x, c), P.Sent.next(y, c)), r)
+    case W.State.bytes{_} P.Sent.asked{_, _, _}:
+      Empty.absurd(State.Has(s, Next(~s, ~edit, x, c), P.Sent.next(y, c)), r)
+    case W.State.book{_} P.Sent.bytes{_}:
+      Empty.absurd(State.Has(s, Next(~s, ~edit, x, c), P.Sent.next(y, c)), r)
+    case W.State.book{_} P.Sent.asked{_, _, _}:
+      Empty.absurd(State.Has(s, Next(~s, ~edit, x, c), P.Sent.next(y, c)), r)
+    case W.State.asked{_} P.Sent.bytes{_}:
+      Empty.absurd(State.Has(s, Next(~s, ~edit, x, c), P.Sent.next(y, c)), r)
+    case W.State.asked{_} P.Sent.book{_}:
+      Empty.absurd(State.Has(s, Next(~s, ~edit, x, c), P.Sent.next(y, c)), r)
 
 # after any commands the state has what was sent
 def has(~s: Sl.Solver(), ~edit: W.Edit(s), ~me: Sl.Law.Meets(s), ~ed: Sl.Law.Edit(s, edit), rs: Cmds()) -> State.Has(s, At(~s, ~edit, rs), Sent.at(rs)):
@@ -329,8 +329,8 @@ def lists_two(-A: Data, xs: List<&2, A>, -x: A, l: Sl.Lists(A, xs, x)) -> Sigma<
   match xs l:
     case Nil{} l:
       Empty.absurd(Sigma<Empty, _ => Empty>, l)
-    case Con{h, t} Inl{+e}:
-      Tuple{Inl{e}, Inl{e}}
+    case Con{_, _} Inl{+e}:
+      Tuple{l, l}
     case Con{h, t} Inr{m}:
       lists_right(A, h, t, x, lists_two(A, t, x, m))
 
@@ -396,7 +396,7 @@ def some_at(m: Maybe<Bk.Def>, -i: D.Instance, -k: Name(), h: {Maybe.is_some(&1, 
     case Some{_}:
       {==}
     case None{}:
-      K.ff(Holds.at(None{}, i, k), h)
+      K.ff(Holds.at(m, i, k), h)
 
 def some_if(b: Bool, -d: Bk.Def, -m: Maybe<Bk.Def>, -c: Nat, h: {Sl.Defs.count.if(b, c) == 1n : Nat}, go: {c == 1n : Nat} -> {Maybe.is_some(&1, Bk.Def, m) == True{} : Bool}) -> {Maybe.is_some(&1, Bk.Def, Ev.Book.get.if(b, d, m)) == True{} : Bool}:
   match b:
@@ -427,7 +427,7 @@ def filled_count(+i: D.Instance, +w: World(), +k: Name()) -> {Sl.Defs.count(D.In
 def constraint(i: D.Instance, +k: Name(), h: {Sl.Defs.count(Sl.Instance.book(i), k) == 1n : Nat}) -> {D.constraint_at(i, D.Position{k, D.Claim.Proven{}}) == Some{D.Constraint{i, D.Position{k, D.Claim.Proven{}}}} : Maybe<&1, D.Constraint>}:
   match i:
     case D.Instance{+ds, +open}:
-      some_at(Ev.Book.get(ds, k), D.Instance{ds, open}, k, there(ds, k, h))
+      some_at(Ev.Book.get(ds, k), i, k, there(ds, k, h))
 
 def one_match(-i: D.Instance, -q: D.Question, -w: World(), -at: D.Position, h: Contract.Every(&2, D.Position, p => Contract.Matches.At(D.domain(), i, q, w, p), [at])) -> Contract.Matches.At(D.domain(), i, q, w, at):
   match h:
@@ -558,7 +558,7 @@ def found(~s: Sl.Solver(), ~edit: W.Edit(s), ~rows: W.Rows(s), ~me: Sl.Law.Meets
 
 def Compiled.said(-s: Sl.Solver(), r: W.Compiled(s) & U32, -Q: W.State<s> -> Maybe<&2, P.Reply> -> Type, h: W.Compiled.Then(s, r, Q)) -> W.So<Q(Book.of(s, r), None{})>:
   match r h:
-    case Tuple{c, _} h:
+    case Tuple{_, _} h:
       h
 
 def Open.said(~s: Sl.Solver(), ds: Maybe<List<&2, Bk.Def>>, +ks: P.Names(), +fuel: U32, -Q: W.State<s> -> Maybe<&2, P.Reply> -> Type, h: W.Open.Then(s, ds, ks, fuel, Q)) -> W.So<Q(Open.of(~s, ds, ks, fuel), None{})>:
@@ -570,12 +570,12 @@ def Open.said(~s: Sl.Solver(), ds: Maybe<List<&2, Bk.Def>>, +ks: P.Names(), +fue
 
 def Edit.said(~s: Sl.Solver(), ~edit: W.Edit(s), r: W.Compiled(s) & List<&2, D.Question>, -change: Sl.Change, -Q: W.State<s> -> Maybe<&2, P.Reply> -> Type, h: W.Ended.Edit(s, edit, r, change, Q)) -> W.So<Q(Edit.of(~s, ~edit, r, change), None{})>:
   match r h:
-    case Tuple{c, _} h:
+    case Tuple{_, _} h:
       h
 
 def Ask.said(~s: Sl.Solver(), r: W.Compiled(s) & List<&2, D.Question>, -batch: List<&2, D.Question>, -implied: Contract.ImpliedVerdict, -Q: W.State<s> -> Maybe<&2, P.Reply> -> Type, h: W.Ended.Ask(s, r, batch, implied, Q)) -> W.So<Q(Ask.of(~s, r, batch, implied), None{})>:
   match r h:
-    case Tuple{c, _} h:
+    case Tuple{_, _} h:
       h
 
 def Page.said(~s: Sl.Solver(), ~rows: W.Rows(s), r: Solved(s), -Q: W.State<s> -> Maybe<&2, P.Reply> -> Type, h: W.Solved.Then(s, rows, r, Q)) -> W.So<Q(Solved.state(s, r), Solved.page(s, rows, r))>:

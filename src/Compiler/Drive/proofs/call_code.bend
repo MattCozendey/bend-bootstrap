@@ -77,8 +77,8 @@ def code.call(+x: R.Cx, +cx: Dr.Ctx, own: R.Ctx.own(cx, R.Cx.env(x)), +k: List<&
 
 def rest.no(-t: Bool, qs: Cd.Val, -gs: List<&2, Cd.Frame>, h: {Ap.is_con(qs) == False{} : Bool}) -> {Cd.Step.apply.rest(t, qs, gs) == gs : List<&2, Cd.Frame>}:
   match qs:
-    case Cd.Val.con{+a, +b}:
-      K.ft({Cd.Step.apply.rest(t, Cd.Val.con{a, b}, gs) == gs : List<&2, Cd.Frame>}, h)
+    case Cd.Val.con{_, _}:
+      K.ft({Cd.Step.apply.rest(t, qs, gs) == gs : List<&2, Cd.Frame>}, h)
     case Cd.Val.tup{_, _, _}:
       {==}
     case Cd.Val.lab{_}:
@@ -101,10 +101,10 @@ def rest.below(p: Dr.Sym, +t1: Bool, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +x: R.Cx,
   St.Below(Dr.Rest.frames(p, t1, fs), x, r, Cd.Step.apply.rest(t1, qs, gs)):
   match p:
     case Dr.Sym.con{+y, +z}:
-      Sy.con.use(D.Sym.den(R.Cx.defs(x), r, y), D.Sym.den(R.Cx.defs(x), r, z), w => @+d: R.Is(D.Sym.den(R.Cx.defs(x), r, Dr.Sym.con{y, z}), w) -> St.Below(Dr.Rest.frames(Dr.Sym.con{y, z}, t1, fs), x, r, Cd.Step.apply.rest(t1, w, gs)), qs, d,
-        u => v => _ => _ => d => St.below.con(Cd.Code.apply{t1, Cd.Atom.loc{1n}, Cd.Atom.loc{0n}}, [Dr.Sym.con{y, z}], Dr.Mark.one{}, fs, x, r, Sy.one(Cd.Val.con{u, v}), gs, Sy.syms.one(Dr.Sym.con{y, z}, R.Cx.defs(x), r, Cd.Val.con{u, v}, d), a))(d)
+      Sy.con.use(D.Sym.den(R.Cx.defs(x), r, y), D.Sym.den(R.Cx.defs(x), r, z), w => @+d: R.Is(D.Sym.den(R.Cx.defs(x), r, p), w) -> St.Below(Dr.Rest.frames(p, t1, fs), x, r, Cd.Step.apply.rest(t1, w, gs)), qs, d,
+        u => v => _ => _ => d => St.below.con(Cd.Code.apply{t1, Cd.Atom.loc{1n}, Cd.Atom.loc{0n}}, [p], Dr.Mark.one{}, fs, x, r, Sy.one(Cd.Val.con{u, v}), gs, Sy.syms.one(p, R.Cx.defs(x), r, Cd.Val.con{u, v}, d), a))(d)
     case Dr.Sym.nam{+i}:
-      %Equal.sym(List<&2, Cd.Frame>, Cd.Step.apply.rest(t1, qs, gs), gs, rest.no(t1, qs, gs, Ap.sym.con(Dr.Sym.nam{i}, t, x, env, r, tb, qs, d, {==}))) : St.Below(fs, x, r, _)
+      %Equal.sym(List<&2, Cd.Frame>, Cd.Step.apply.rest(t1, qs, gs), gs, rest.no(t1, qs, gs, Ap.sym.con(p, t, x, env, r, tb, qs, d, {==}))) : St.Below(fs, x, r, _)
       a
     case Dr.Sym.imm{+w}:
       %Equal.sym(List<&2, Cd.Frame>, Cd.Step.apply.rest(t1, qs, gs), gs, rest.no(t1, qs, gs, Ap.sym.con(Dr.Sym.imm{w}, t, x, env, r, tb, qs, d, {==}))) : St.Below(fs, x, r, _)
@@ -122,26 +122,26 @@ def rest.words(-t1: Bool, qs: Cd.Val, +q: List<&2, Word(8n)>, +v: Cd.Val, +gs: L
   Ki.Le(Nat.add(Wo.one(v), Sp.Frames.words(Cd.Step.apply.rest(t1, qs, gs))), Nat.add(Wo.one(Cd.Val.con{Cd.Val.lab{q}, Cd.Val.con{v, qs}}), Sp.Frames.words(gs))):
   match qs:
     case Cd.Val.con{+a, +b}:
-      +z = {Cd.Val.con{a, b} : Cd.Val}
+      +z = {qs : Cd.Val}
       +f = Sp.Frames.words(gs)
       %Equal.sym(Nat, Wo.one(Cd.Val.con{Cd.Val.lab{q}, Cd.Val.con{v, z}}), 2n+Nat.add(Wo.one(v), Wo.in(z)), list.words(q, v, z)) : Ki.Le(Nat.add(Wo.one(v), 2n+Nat.add(Wo.all(Sy.one(z)), f)), Nat.add(_, f))
       L.le([Wo.one(v), Wo.all(Sy.one(z)), Wo.one(z), f], [L.F{L.V{1n}, L.P{L.C{1n}, L.V{2n}}}], L.P{L.V{0n}, L.P{L.C{2n}, L.P{L.V{1n}, L.V{3n}}}}, L.P{L.P{L.C{2n}, L.P{L.V{0n}, L.P{L.C{2n}, L.V{2n}}}}, L.V{3n}}, (Wo.all.one(z), {==}))
     case Cd.Val.tup{+q0, +a, +b}:
-      rest.few(Cd.Val.tup{q0, a, b}, q, v, Sp.Frames.words(gs))
+      rest.few(qs, q, v, Sp.Frames.words(gs))
     case Cd.Val.lab{+k}:
-      rest.few(Cd.Val.lab{k}, q, v, Sp.Frames.words(gs))
+      rest.few(qs, q, v, Sp.Frames.words(gs))
     case Cd.Val.rfl{}:
-      rest.few(Cd.Val.rfl{}, q, v, Sp.Frames.words(gs))
+      rest.few(qs, q, v, Sp.Frames.words(gs))
     case Cd.Val.opq{}:
-      rest.few(Cd.Val.opq{}, q, v, Sp.Frames.words(gs))
+      rest.few(qs, q, v, Sp.Frames.words(gs))
     case Cd.Val.fun{+d, +f, +vs}:
       rest.few(Cd.Val.fun{d, f, vs}, q, v, Sp.Frames.words(gs))
     case Cd.Val.exp{+f, +vs}:
       rest.few(Cd.Val.exp{f, vs}, q, v, Sp.Frames.words(gs))
     case Cd.Val.pap{+k, +d, +vs}:
-      rest.few(Cd.Val.pap{k, d, vs}, q, v, Sp.Frames.words(gs))
+      rest.few(qs, q, v, Sp.Frames.words(gs))
     case Cd.Val.nil{}:
-      rest.few(Cd.Val.nil{}, q, v, Sp.Frames.words(gs))
+      rest.few(qs, q, v, Sp.Frames.words(gs))
 
 # apply
 # -----
@@ -196,9 +196,9 @@ def first.ok(b: Bool, t1: Bool, +c: Cd.Code, +e: List<&2, Dr.Sym>, +cx: Dr.Ctx, 
   R.Act.is(Dr.St.apply.first(Dr.First.of{b, y, p}, cx, Dr.St{Dr.Run.code{c, e}, fs, t, Dr.Mode.moved(o)}, t1, f0), x, env):
   match b t1:
     case True{} +t2:
-      first.call(cx, True{}, t2, f0, y, p, fs, t, o, x, env, r, n, fr, gs, a, u, du, q, v, dv, qs, dq, k, m, own, kc, w)
+      first.call(cx, b, t2, f0, y, p, fs, t, o, x, env, r, n, fr, gs, a, u, du, q, v, dv, qs, dq, k, m, own, kc, w)
     case False{} False{}:
-      first.call(cx, False{}, False{}, f0, y, p, fs, t, o, x, env, r, n, fr, gs, a, u, du, q, v, dv, qs, dq, k, m, own, kc, w)
+      first.call(cx, b, b, f0, y, p, fs, t, o, x, env, r, n, fr, gs, a, u, du, q, v, dv, qs, dq, k, m, own, kc, w)
     case False{} True{}:
       first.eval(f0, y, p, fs, t, o, x, env, r, n, fr, gs, a, u, du, v, dv, qs, dq, k)
 

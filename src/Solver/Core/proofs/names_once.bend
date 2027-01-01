@@ -68,8 +68,8 @@ def once_has(b: Bool, +j: Bytes(), -rest: Names(), +t: Nm.Trie<Bool>, +k: Bytes(
   match b:
     case True{}:
       +ej = Np.name.eq(j, k, eb)
-      nm(Equal.trans(Maybe<&2, Bool>, m, Nm.Trie.get(Bool, j, t), Some{True{}}, Equal.sym(Maybe<&2, Bool>, Nm.Trie.get(Bool, j, t), m, em),
-        (%Equal.sym(Bytes(), j, k, ej) : {Nm.Trie.get(Bool, _, t) == Some{True{}} : Maybe<&2, Bool>}; e)))
+      nm(Equal.trans(Maybe<&2, Bool>, m, Nm.Trie.get(Bool, j, t), Some{b}, Equal.sym(Maybe<&2, Bool>, Nm.Trie.get(Bool, j, t), m, em),
+        (%Equal.sym(Bytes(), j, k, ej) : {Nm.Trie.get(Bool, _, t) == Some{b} : Maybe<&2, Bool>}; e)))
     case False{}:
       go(hk)
 
@@ -80,9 +80,9 @@ def once_name(m: Maybe<&2, Bool>, +j: Bytes(), +rest: Names(), +t: Nm.Trie<Bool>
     case Some{True{}}:
       K.ff(Empty, ho)
     case Some{False{}}:
-      once_has(Sd.Name.is_eq(j, k), j, rest, t, k, Some{False{}}, {==}, em, x => false_true(x), hk, e, h => go(ho, h))
+      once_has(Sd.Name.is_eq(j, k), j, rest, t, k, m, {==}, em, x => false_true(x), hk, e, h => go(ho, h))
     case None{}:
-      once_has(Sd.Name.is_eq(j, k), j, rest, t, k, None{}, {==}, em, x => none_true(x), hk, e, h => go(ho, h))
+      once_has(Sd.Name.is_eq(j, k), j, rest, t, k, m, {==}, em, x => none_true(x), hk, e, h => go(ho, h))
 
 # a name of ks that is there once is no name with a True
 def once_get(ks: Names(), +t: Nm.Trie<Bool>, +k: Bytes(), ho: Is(V.Names.are_once(ks, t)), hk: {Th.Names.has(ks, k) == True{} : Bool}, +e: {Nm.Trie.get(Bool, k, t) == Some{True{}} : Maybe<&2, Bool>}) -> Empty:
@@ -103,10 +103,10 @@ def twice_if(b: Bool, +n: Bytes(), +rest: Names(), +k: Bytes(), eb: {Sd.Name.is_
     case True{}:
       +s = V.Names.of(rest)
       +ek = Np.name.eq(k, n, eb)
-      +hn : {Nm.Trie.get(Bool, n, s) == Some{True{}} : Maybe<&2, Bool>} = (%ek : {Nm.Trie.get(Bool, _, s) == Some{True{}} : Maybe<&2, Bool>}; h)
-      %Equal.sym(Bytes(), k, n, ek) : {Nm.Trie.get(Bool, _, Nm.Trie.set(Bool, n, Some{Y.Marks.has(n, s)}, s)) == Some{True{}} : Maybe<&2, Bool>}
-      %Equal.sym(Maybe<&2, Bool>, Nm.Trie.get(Bool, n, Nm.Trie.set(Bool, n, Some{Y.Marks.has(n, s)}, s)), Some{Y.Marks.has(n, s)}, Np.get.same(Bool, n, Some{Y.Marks.has(n, s)}, s)) : {_ == Some{True{}} : Maybe<&2, Bool>}
-      %Equal.sym(Maybe<&2, Bool>, Nm.Trie.get(Bool, n, s), Some{True{}}, hn) : {Some{Maybe.is_some(&2, Bool, _)} == Some{True{}} : Maybe<&2, Bool>}
+      +hn : {Nm.Trie.get(Bool, n, s) == Some{b} : Maybe<&2, Bool>} = (%ek : {Nm.Trie.get(Bool, _, s) == Some{b} : Maybe<&2, Bool>}; h)
+      %Equal.sym(Bytes(), k, n, ek) : {Nm.Trie.get(Bool, _, Nm.Trie.set(Bool, n, Some{Y.Marks.has(n, s)}, s)) == Some{b} : Maybe<&2, Bool>}
+      %Equal.sym(Maybe<&2, Bool>, Nm.Trie.get(Bool, n, Nm.Trie.set(Bool, n, Some{Y.Marks.has(n, s)}, s)), Some{Y.Marks.has(n, s)}, Np.get.same(Bool, n, Some{Y.Marks.has(n, s)}, s)) : {_ == Some{b} : Maybe<&2, Bool>}
+      %Equal.sym(Maybe<&2, Bool>, Nm.Trie.get(Bool, n, s), Some{b}, hn) : {Some{Maybe.is_some(&2, Bool, _)} == Some{b} : Maybe<&2, Bool>}
       {==}
     case False{}:
       +s = V.Names.of(rest)
@@ -119,7 +119,7 @@ def once_rest(+n: Bytes(), +rest: Names(), no: @k: Bytes() -> {Th.Names.has(Con{
 def has_at(r: Defs(), +b: Nat, +d: Bk.Def, g: {List.get(&2, Bk.Def, r, b) == Some{d} : Maybe<&2, Bk.Def>}) -> {Th.Names.has(Sl.Defs.names(r), L.Def.name(d)) == True{} : Bool}:
   match r b:
     case Nil{} _:
-      K.none.some(Bk.Def, {Th.Names.has(Nil{}, L.Def.name(d)) == True{} : Bool}, d, g)
+      K.none.some(Bk.Def, {Th.Names.has(r, L.Def.name(d)) == True{} : Bool}, d, g)
     case Con{+x, +rest} 0n:
       +n = L.Def.name(x)
       %Equal.sym(Bytes(), L.Def.name(d), n, name_eq(x, d, g)) : {Th.Names.has(Con{n, Sl.Defs.names(rest)}, _) == True{} : Bool}
@@ -131,7 +131,7 @@ def has_at(r: Defs(), +b: Nat, +d: Bk.Def, g: {List.get(&2, Bk.Def, r, b) == Som
 def fits_once(i: D.Instance, hf: Sp.Fits(i)) -> Is(V.Names.are_once(Sl.Defs.names(Sl.Instance.book(i)), Sp.Names.marked(i))):
   match i:
     case D.Instance{+ds, +open}:
-      +names = Sp.Names.marked(D.Instance{ds, open})
+      +names = Sp.Names.marked(i)
       +bad = V.Hints.bad(ds, names)
       +l = List.length(&2, Bk.Def, ds)
       K.and.l(V.Names.are_once(Sl.Defs.names(ds), names), V.Index.fits(l), K.and.r(Bool.and(V.Hints.none(bad), V.Names.none(open)), Bool.and(V.Names.are_once(Sl.Defs.names(ds), names), V.Index.fits(l)), hf))
@@ -140,7 +140,7 @@ def names_fill(ds: Defs(), +open: Names(), +world: List<&2, Bk.Term>) -> {Sl.Def
   match ds:
     case Nil{}:
       {==}
-    case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
+    case Con{Bk.Def{+k, +T, _, _}, +rest}:
       Equal.cong(Names(), Names(), r => Con{k, r}, Sl.Defs.names(D.Defs.fill(rest, open, world)), Sl.Defs.names(rest), names_fill(rest, open, world))
 
 # in an instance that fits, no name of the filled book is there twice
@@ -148,7 +148,7 @@ def fill_once(i: D.Instance, +world: List<&2, Bk.Term>, hf: Sp.Fits(i)) -> Once(
   match i:
     case D.Instance{+ds, +open}:
       %Equal.sym(Names(), Sl.Defs.names(D.Defs.fill(ds, open, world)), Sl.Defs.names(ds), names_fill(ds, open, world)) : Is(V.Names.are_once(_, V.Names.of(_)))
-      fits_once(D.Instance{ds, open}, hf)
+      fits_once(i, hf)
 
 # A name of the book
 # ------------------
@@ -157,7 +157,7 @@ def count_none(ds: Defs(), +k: Bytes(), +h: {Th.Names.has(Sl.Defs.names(ds), k) 
   match ds:
     case Nil{}:
       {==}
-    case Con{Bk.Def{+n, T, v, o}, +r}:
+    case Con{Bk.Def{+n, T, _, _}, +r}:
       %Equal.sym(Bool, Sd.Name.is_eq(n, k), False{}, Hn.or_no_l(Sd.Name.is_eq(n, k), Th.Names.has(Sl.Defs.names(r), k), h)) : {Sl.Defs.count.if(_, Sl.Defs.count(r, k)) == 0n : Nat}
       count_none(r, k, Hn.or_no_r(Sd.Name.is_eq(n, k), Th.Names.has(Sl.Defs.names(r), k), h))
 
@@ -165,8 +165,8 @@ def count_here(b: Bool, +n: Bytes(), -T: Bk.Term, -v: Bk.Term, -o: Bool, +r: Def
   {Sl.Defs.count(r, k) == 0n : Nat}:
   match b:
     case True{}:
-      +hr : {Th.Names.has(Sl.Defs.names(r), n) == True{} : Bool} = (%Equal.sym(Bytes(), n, k, ek) : {Th.Names.has(Sl.Defs.names(r), _) == True{} : Bool}; eb)
-      Empty.absurd({Sl.Defs.count(r, k) == 0n : Nat}, no(n, (%Equal.sym(Bool, Sd.Name.is_eq(n, n), True{}, Np.name.refl(n)) : {Bool.or(_, Th.Names.has(Sl.Defs.names(r), n)) == True{} : Bool}; {==}), twice_here(n, Sl.Defs.names(r), hr)))
+      +hr : {Th.Names.has(Sl.Defs.names(r), n) == b : Bool} = (%Equal.sym(Bytes(), n, k, ek) : {Th.Names.has(Sl.Defs.names(r), _) == b : Bool}; eb)
+      Empty.absurd({Sl.Defs.count(r, k) == 0n : Nat}, no(n, (%Equal.sym(Bool, Sd.Name.is_eq(n, n), b, Np.name.refl(n)) : {Bool.or(_, Th.Names.has(Sl.Defs.names(r), n)) == b : Bool}; {==}), twice_here(n, Sl.Defs.names(r), hr)))
     case False{}:
       count_none(r, k, eb)
 

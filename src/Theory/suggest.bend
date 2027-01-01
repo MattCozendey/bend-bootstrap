@@ -79,7 +79,7 @@ def Name.drop(n: Nat, k: Name()) -> Name():
     case 1n+p Con{_, r}:
       Name.drop(p, r)
     case 1n+p Nil{}:
-      Nil{}
+      k
 
 # p is the start of k
 def Name.starts(p: Name(), k: Name()) -> Bool:
@@ -250,7 +250,7 @@ def Specs.put(x: Maybe<&2, Meets>, +t: Nm.Trie<Bk.Def>, +seen: Nm.Trie<Unit>, os
 def Specs.offers(rest: List<&2, Bk.Def>, +t: Nm.Trie<Bk.Def>, +seen: Nm.Trie<Unit>, +ls: List<&2, Lib>) -> List<&2, Offer>:
   match rest:
     case Nil{}:
-      Nil{}
+      rest
     case Con{Bk.Def{m, T, _, _}, more}:
       Specs.put(Meets.of(m, T, ls), t, seen, Specs.offers(more, t, seen, ls))
 
@@ -275,7 +275,7 @@ def Laws.put(b: Bool, +n: Name(), +ds: List<&2, Bk.Def>, +seen: Nm.Trie<Unit>, o
 def Laws.offers(rest: List<&2, Bk.Def>, +ds: List<&2, Bk.Def>, +seen: Nm.Trie<Unit>, +fs: List<&2, Name()>) -> List<&2, Offer>:
   match rest:
     case Nil{}:
-      Nil{}
+      rest
     case Con{Bk.Def{+n, T, _, _}, more}:
       Laws.put(Term.is_law(T) && Bool.not(Names.has(fs, n)), n, ds, seen, Laws.offers(more, ds, seen, fs))
 
@@ -291,8 +291,8 @@ def Candidate.of(t: Nm.Trie<Bk.Def>, m: Maybe<&2, Bk.Def>) -> Nm.Trie<Bk.Def>:
   match m:
     case None{}:
       t
-    case Some{Bk.Def{+n, T, v, o}}:
-      Nm.Trie.set(Bk.Def, n, Some{Bk.Def{n, T, v, o}}, t)
+    case Some{Bk.Def{+n, T, _, _}}:
+      Nm.Trie.set(Bk.Def, n, m, t)
 
 def Admitted(rs: List<&2, Sw.Rule>, n: Name(), k: Name()) -> Bool:
   match rs:
@@ -320,7 +320,7 @@ def Search.resume(fuel: Nat, s: Search) -> Search:
 def Offers.defs(os: List<&2, Offer>) -> List<&2, Bk.Def>:
   match os:
     case Nil{}:
-      Nil{}
+      os
     case Con{Offer{_, _, _, Some{d}, True{}}, rest}:
       Con{d, Offers.defs(rest)}
     case Con{_, rest}:
@@ -346,7 +346,7 @@ def Kind.word(d: Maybe<&2, Bk.Def>) -> Name():
 def Offers.put(os: List<&2, Offer>) -> Name():
   match os:
     case Nil{}:
-      Nil{}
+      os
     case Con{Offer{n, k, f, d, found}, rest}:
       Name.cat(Found.word(found), Name.cat(n, Name.cat(X.Bytes.of(": "), Name.cat(k, Name.cat(X.Bytes.of(" -> "),
         Name.cat(f, Name.cat(Kind.word(d), Offers.put(rest))))))))
@@ -464,7 +464,7 @@ def Defs.drop.if(b: Bool, d: Bk.Def, rest: List<&2, Bk.Def>) -> List<&2, Bk.Def>
 def Defs.drop(ds: List<&2, Bk.Def>, +k: Name()) -> List<&2, Bk.Def>:
   match ds:
     case Nil{}:
-      Nil{}
+      ds
     case Con{Bk.Def{+j, T, v, o}, rest}:
       Defs.drop.if(Sd.Name.is_eq(j, k), Bk.Def{j, T, v, o}, Defs.drop(rest, k))
 
@@ -497,7 +497,7 @@ def Suggest.out(report: Bool, +os: List<&2, Offer>, +es: List<&2, Bk.Def>, +t: N
       Offers.put(os)
     case False{}:
       Book.put(List.append(&2, Bk.Def, Defs.drop(es, Fx.Name.fast()),
-        Con{Bk.Def{Fx.Name.fast(), Bk.Term.Ref{X.Bytes.of("Unit")}, Fast.body(os, Fast.old(Nm.Trie.get(Bk.Def, Fx.Name.fast(), t))), False{}}, Nil{}}))
+        Con{Bk.Def{Fx.Name.fast(), Bk.Term.Ref{X.Bytes.of("Unit")}, Fast.body(os, Fast.old(Nm.Trie.get(Bk.Def, Fx.Name.fast(), t))), report}, Nil{}}))
 
 def Walk.seen(w: Fx.Walk) -> Nm.Trie<Unit>:
   match w:
@@ -535,8 +535,8 @@ def Root.of(k: Name()) -> Name():
   match k:
     case Nil{}:
       Pg.Program.name.main()
-    case Con{b, r}:
-      Con{b, r}
+    case Con{_, _}:
+      k
 
 def Ask.read.if(end: Bool, +k: Name(), r: Name(), other: Unit -> Ask) -> Ask:
   match end:
@@ -549,7 +549,7 @@ def Ask.read.if(end: Bool, +k: Name(), r: Name(), other: Unit -> Ask) -> Ask:
 def Ask.read(p: Name(), +k: Name()) -> Ask:
   match p:
     case Nil{}:
-      Ask{Root.of(Name.rev(k)), Nil{}}
+      Ask{Root.of(Name.rev(k)), p}
     case Con{+b, +r}:
       Ask.read.if(Sd.Byte.is_eq(b, Sd.Byte.from_u32(0)), k, r, u => Ask.read(r, Con{b, k}))
 

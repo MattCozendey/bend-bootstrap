@@ -25,7 +25,7 @@ def put(h: Bool, d: Bk.Def, F: Bk.Def) -> Bk.Def:
 def fill(ds: List<&2, Bk.Def>, +ks: List<&2, Pb.Name()>, +F: Bk.Def) -> List<&2, Bk.Def>:
   match ds:
     case Nil{}:
-      Nil{}
+      ds
     case Con{Bk.Def{+k, T, v, o}, rest}:
       Con{put(Th.Names.has(ks, k), Bk.Def{k, T, v, o}, F), fill(rest, ks, F)}
 
@@ -39,7 +39,7 @@ def filled.if(h: Bool, a: List<&2, Bk.Def>, b: List<&2, Bk.Def>) -> List<&2, Bk.
 def filled(ds: List<&2, Bk.Def>, +ks: List<&2, Pb.Name()>) -> List<&2, Bk.Def>:
   match ds:
     case Nil{}:
-      Nil{}
+      ds
     case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
       filled.if(Th.Names.has(ks, k), Con{Bk.Def{k, T, v, o}, fill(rest, ks, Bk.Def{k, T, v, o})}, filled(rest, ks))
 
@@ -71,7 +71,7 @@ def get_put(h: Bool, +n: Pb.Name(), +k: Pb.Name(), +T: Bk.Term, +v: Bk.Term, +o:
       %ih : {Ev.Book.get.if(Sd.Name.is_eq(n, k), Bk.Def{n, T, v, o}, Ev.Book.get(x, k)) == Ev.Book.get.if(Sd.Name.is_eq(n, k), Bk.Def{n, T, v, o}, _) : Maybe<Bk.Def>}
       {==}
     case False{}:
-      %Equal.sym(Bool, Sd.Name.is_eq(f, k), False{}, hf) : {Ev.Book.get.if(_, Bk.Def{f, T0, v0, o0}, Ev.Book.get(x, k)) == Ev.Book.get(y, k) : Maybe<Bk.Def>}
+      %Equal.sym(Bool, Sd.Name.is_eq(f, k), h, hf) : {Ev.Book.get.if(_, Bk.Def{f, T0, v0, o0}, Ev.Book.get(x, k)) == Ev.Book.get(y, k) : Maybe<Bk.Def>}
       ih
 
 def get_fill(ds: List<&2, Bk.Def>, +ks: List<&2, Pb.Name()>, +f: Pb.Name(), +T0: Bk.Term, +v0: Bk.Term, +o0: Bool, +k: Pb.Name(), +hf: {Sd.Name.is_eq(f, k) == False{} : Bool})
@@ -117,9 +117,9 @@ def index_put(h: Bool, -ks: List<&2, Pb.Name()>, +n: Pb.Name(), +k: Pb.Name(), -
       %ih : {Lv.Book.index.if(Sd.Name.is_eq(n, k), Lv.Book.index(x, k)) == Lv.Book.index.if(Sd.Name.is_eq(n, k), _) : Maybe<&2, Nat>}
       {==}
     case False{}:
-      %Equal.sym(Bool, Sd.Name.is_eq(f, k), False{}, hf) : {Lv.Book.index.if(_, Lv.Book.index(x, k)) == Lv.Book.index.if(Sd.Name.is_eq(n, k), Lv.Book.index(rest, k)) : Maybe<&2, Nat>}
-      %Equal.sym(Bool, Sd.Name.is_eq(n, k), False{}, Pb.name_ne(ks, n, k, eh, hk)) : {Lv.Book.index.if(False{}, Lv.Book.index(x, k)) == Lv.Book.index.if(_, Lv.Book.index(rest, k)) : Maybe<&2, Nat>}
-      %ih : {Lv.Book.index.if(False{}, Lv.Book.index(x, k)) == Lv.Book.index.if(False{}, _) : Maybe<&2, Nat>}
+      %Equal.sym(Bool, Sd.Name.is_eq(f, k), h, hf) : {Lv.Book.index.if(_, Lv.Book.index(x, k)) == Lv.Book.index.if(Sd.Name.is_eq(n, k), Lv.Book.index(rest, k)) : Maybe<&2, Nat>}
+      %Equal.sym(Bool, Sd.Name.is_eq(n, k), h, Pb.name_ne(ks, n, k, eh, hk)) : {Lv.Book.index.if(h, Lv.Book.index(x, k)) == Lv.Book.index.if(_, Lv.Book.index(rest, k)) : Maybe<&2, Nat>}
+      %ih : {Lv.Book.index.if(h, Lv.Book.index(x, k)) == Lv.Book.index.if(h, _) : Maybe<&2, Nat>}
       {==}
 
 def index_fill(ds: List<&2, Bk.Def>, +ks: List<&2, Pb.Name()>, +f: Pb.Name(), +T0: Bk.Term, +v0: Bk.Term, +o0: Bool, +k: Pb.Name(), +hf: {Sd.Name.is_eq(f, k) == False{} : Bool}, +hk: {Th.Names.has(ks, k) == True{} : Bool})
@@ -136,7 +136,7 @@ def index_first(b: Bool, +rest: List<&2, Bk.Def>, +ks: List<&2, Pb.Name()>, +f: 
     case True{}:
       {==}
     case False{}:
-      Equal.cong(Maybe<&2, Nat>, Maybe<&2, Nat>, z => Lv.Book.index.if(False{}, z), Lv.Book.index(fill(rest, ks, Bk.Def{f, T0, v0, o0}), k), Lv.Book.index(rest, k), index_fill(rest, ks, f, T0, v0, o0, k, eb, hk))
+      Equal.cong(Maybe<&2, Nat>, Maybe<&2, Nat>, z => Lv.Book.index.if(b, z), Lv.Book.index(fill(rest, ks, Bk.Def{f, T0, v0, o0}), k), Lv.Book.index(rest, k), index_fill(rest, ks, f, T0, v0, o0, k, eb, hk))
 
 def Maybe.pred(m: Maybe<&2, Nat>) -> Maybe<&2, Nat>:
   match m:
@@ -148,7 +148,7 @@ def Maybe.pred(m: Maybe<&2, Nat>) -> Maybe<&2, Nat>:
 def some_not(-P: Type, m: Maybe<&2, Nat>, e: {Lv.Book.index.if(False{}, m) == Some{0n} : Maybe<&2, Nat>}) -> P:
   match m:
     case None{}:
-      K.ff(P, Equal.cong(Maybe<&2, Nat>, Bool, z => Maybe.is_some(&2, Nat, z), None{}, Some{0n}, e))
+      K.ff(P, Equal.cong(Maybe<&2, Nat>, Bool, z => Maybe.is_some(&2, Nat, z), m, Some{0n}, e))
     case Some{+i}:
       K.zero.succ(P, i, Equal.sym(Nat, 1n+i, 0n, K.some.inj(Nat, 1n+i, 0n, e)))
 
@@ -156,7 +156,7 @@ def pred_if(m: Maybe<&2, Nat>) -> {Maybe.pred(Lv.Book.index.if(False{}, m)) == m
   match m:
     case None{}:
       {==}
-    case Some{i}:
+    case Some{_}:
       {==}
 
 def index_skip(+m: Maybe<&2, Nat>, +i: Nat, e: {Lv.Book.index.if(False{}, m) == Some{1n+i} : Maybe<&2, Nat>}) -> {m == Some{i} : Maybe<&2, Nat>}:
@@ -225,9 +225,9 @@ def at_fill(ds: List<&2, Bk.Def>, +ks: List<&2, Pb.Name()>, +F: Bk.Def, j: Nat, 
   match ds j:
     case Nil{} j:
       e
-    case Con{Bk.Def{+n, +T0, +v0, +o0}, +rest} 0n:
+    case Con{Bk.Def{+n, +T0, +v0, +o0}, _} 0n:
       at_put(Th.Names.has(ks, n), ks, n, T0, v0, o0, F, k, T, v, o, {==}, hk, e)
-    case Con{Bk.Def{+n, +T0, +v0, +o0}, +rest} 1n+i:
+    case Con{Bk.Def{_, +T0, _, _}, +rest} 1n+i:
       at_fill(rest, ks, F, i, k, T, v, o, hk, e)
 
 def at_zero(h: Bool, -ks: List<&2, Pb.Name()>, -x: List<&2, Bk.Def>, -y: List<&2, Bk.Def>, -n: Pb.Name(), -T0: Bk.Term, -v0: Bk.Term, -o0: Bool, -k: Pb.Name(), -T: Bk.Term, -v: Bk.Term, -o: Bool, eh: {Th.Names.has(ks, n) == h : Bool}, hk: {Th.Names.has(ks, k) == True{} : Bool},
@@ -261,5 +261,5 @@ def len_fill(ds: List<&2, Bk.Def>, +ks: List<&2, Pb.Name()>, +F: Bk.Def) -> {Lis
   match ds:
     case Nil{}:
       {==}
-    case Con{Bk.Def{+n, +T0, +v0, +o0}, +rest}:
+    case Con{Bk.Def{_, +T0, _, _}, +rest}:
       Equal.cong(Nat, Nat, z => 1n+z, List.length(&2, Bk.Def, fill(rest, ks, F)), List.length(&2, Bk.Def, rest), len_fill(rest, ks, F))

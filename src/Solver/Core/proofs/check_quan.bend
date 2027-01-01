@@ -34,13 +34,13 @@ def two(+q: U32, h: B.IsQuan(q)) -> Two<q>:
 def live.at(b0: Bool, b1: Bool, h: {Ch.Quan.is_live(V2(b0, b1)) == True{} : Bool}) -> {Ev.Quan.live(Mg.Quan.of(V2(b0, b1))) == True{} : Bool}:
   match b0 b1:
     case True{} True{}:
-      K.ff({Ev.Quan.live(Mg.Quan.of(V2(True{}, True{}))) == True{} : Bool}, h)
+      K.ff({Ev.Quan.live(Mg.Quan.of(V2(b0, b0))) == b0 : Bool}, h)
     case True{} False{}:
       {==}
     case False{} True{}:
       {==}
     case False{} False{}:
-      K.ff({Ev.Quan.live(Mg.Quan.of(V2(False{}, False{}))) == True{} : Bool}, h)
+      K.ff({Ev.Quan.live(Mg.Quan.of(V2(b0, b0))) == True{} : Bool}, h)
 
 def live.go(+q: U32, s: Two<q>, h: {Ch.Quan.is_live(q) == True{} : Bool}) -> {Ev.Quan.live(Mg.Quan.of(q)) == True{} : Bool}:
   match s:
@@ -96,13 +96,13 @@ def four_not(+q: U32, hq: B.IsQuan(q)) -> {False{} == U32.is_eq(4, q) : Bool}:
 def lives.at(a0: Bool, a1: Bool, b0: Bool, b1: Bool, h: {Bool.and(U32.is_lt(V2(a0, a1), 3), U32.is_eq(U32.min(V2(a0, a1), 1), U32.min(V2(b0, b1), 1))) == True{} : Bool}) -> {Ev.Quan.lives_as(Mg.Quan.of(V2(a0, a1)), Mg.Quan.of(V2(b0, b1))) == True{} : Bool}:
   match a0 a1 b0 b1:
     case True{} True{} True{} True{}:
-      K.ff({Ev.Quan.lives_as(Mg.Quan.of(V2(True{}, True{})), Mg.Quan.of(V2(True{}, True{}))) == True{} : Bool}, h)
+      K.ff({Ev.Quan.lives_as(Mg.Quan.of(V2(a0, a0)), Mg.Quan.of(V2(a0, a0))) == a0 : Bool}, h)
     case True{} True{} True{} False{}:
-      K.ff({Ev.Quan.lives_as(Mg.Quan.of(V2(True{}, True{})), Mg.Quan.of(V2(True{}, False{}))) == True{} : Bool}, h)
+      K.ff({Ev.Quan.lives_as(Mg.Quan.of(V2(a0, a0)), Mg.Quan.of(V2(a0, b1))) == a0 : Bool}, h)
     case True{} True{} False{} True{}:
-      K.ff({Ev.Quan.lives_as(Mg.Quan.of(V2(True{}, True{})), Mg.Quan.of(V2(False{}, True{}))) == True{} : Bool}, h)
+      K.ff({Ev.Quan.lives_as(Mg.Quan.of(V2(a0, a0)), Mg.Quan.of(V2(b0, a0))) == a0 : Bool}, h)
     case True{} True{} False{} False{}:
-      K.ff({Ev.Quan.lives_as(Mg.Quan.of(V2(True{}, True{})), Mg.Quan.of(V2(False{}, False{}))) == True{} : Bool}, h)
+      K.ff({Ev.Quan.lives_as(Mg.Quan.of(V2(a0, a0)), Mg.Quan.of(V2(b0, b0))) == a0 : Bool}, h)
     case True{} False{} True{} True{}:
       {==}
     case True{} False{} True{} False{}:
@@ -110,7 +110,7 @@ def lives.at(a0: Bool, a1: Bool, b0: Bool, b1: Bool, h: {Bool.and(U32.is_lt(V2(a
     case True{} False{} False{} True{}:
       {==}
     case True{} False{} False{} False{}:
-      K.ff({Ev.Quan.lives_as(Mg.Quan.of(V2(True{}, False{})), Mg.Quan.of(V2(False{}, False{}))) == True{} : Bool}, h)
+      K.ff({Ev.Quan.lives_as(Mg.Quan.of(V2(a0, a1)), Mg.Quan.of(V2(a1, a1))) == a0 : Bool}, h)
     case False{} True{} True{} True{}:
       {==}
     case False{} True{} True{} False{}:
@@ -118,13 +118,13 @@ def lives.at(a0: Bool, a1: Bool, b0: Bool, b1: Bool, h: {Bool.and(U32.is_lt(V2(a
     case False{} True{} False{} True{}:
       {==}
     case False{} True{} False{} False{}:
-      K.ff({Ev.Quan.lives_as(Mg.Quan.of(V2(False{}, True{})), Mg.Quan.of(V2(False{}, False{}))) == True{} : Bool}, h)
+      K.ff({Ev.Quan.lives_as(Mg.Quan.of(V2(a0, a1)), Mg.Quan.of(V2(a0, a0))) == a1 : Bool}, h)
     case False{} False{} True{} True{}:
-      K.ff({Ev.Quan.lives_as(Mg.Quan.of(V2(False{}, False{})), Mg.Quan.of(V2(True{}, True{}))) == True{} : Bool}, h)
+      K.ff({Ev.Quan.lives_as(Mg.Quan.of(V2(a0, a0)), Mg.Quan.of(V2(b0, b0))) == b0 : Bool}, h)
     case False{} False{} True{} False{}:
-      K.ff({Ev.Quan.lives_as(Mg.Quan.of(V2(False{}, False{})), Mg.Quan.of(V2(True{}, False{}))) == True{} : Bool}, h)
+      K.ff({Ev.Quan.lives_as(Mg.Quan.of(V2(a0, a0)), Mg.Quan.of(V2(b0, a0))) == b0 : Bool}, h)
     case False{} False{} False{} True{}:
-      K.ff({Ev.Quan.lives_as(Mg.Quan.of(V2(False{}, False{})), Mg.Quan.of(V2(False{}, True{}))) == True{} : Bool}, h)
+      K.ff({Ev.Quan.lives_as(Mg.Quan.of(V2(a0, a0)), Mg.Quan.of(V2(a0, b1))) == b1 : Bool}, h)
     case False{} False{} False{} False{}:
       {==}
 
@@ -271,7 +271,7 @@ def data_unit(q: Bk.Quan, e: {Is.q2(q) == False{} : Bool}, -ds: List<&2, Bk.Def>
     case Bk.Quan.Q1{}:
       Unit{}
     case Bk.Quan.Q2{}:
-      K.ft(TD.TypedD.data(ds, G, Bk.Quan.Q2{}, A), e)
+      K.ft(TD.TypedD.data(ds, G, q, A), e)
 
 def data_any(q: Bk.Quan, -ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -A: Bk.Term, p: TD.TypedD<ds, G, A, Th.Term.T2()>) -> TD.TypedD.data(ds, G, q, A):
   match q:

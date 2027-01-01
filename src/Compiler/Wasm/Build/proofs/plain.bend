@@ -140,10 +140,10 @@ def large.le(+e: Nat, +x: Nat, +s: Nat, +q: Nat, +he: {Nat.is_le(1n+e, 32n) == T
 def more.fit(b: Bool, +n: Nat, +e: Nat, +q: Nat, +he: {Nat.is_le(1n+e, 32n) == True{} : Bool}, +e21: {21n == 4n+e : Nat}, +eq: {q == Lk.Pages.half(e) : Nat}, +hn: {N.fits(27n, n) == True{} : Bool}, eb: {Fo.Few(n) == b : Bool}) -> {Nat.is_le(Pf.More(b, n), Nat.mul(144n, q)) == True{} : Bool}:
   match b:
     case True{}:
-      +w = {K.lt.weak(n, R.Two(4n+e), W.fits.two(4n+e, n, (%e21 : {N.fits(_, n) == True{} : Bool}; Fo.few.bits(n, hn, eb)))) : {Nat.is_le(n, R.Two(4n+e)) == True{} : Bool}}
-      +m = {(%Equal.sym(Nat, Nat.mul(16n, R.Two(e)), Q.times2(e, 16n), A.mul.times2(e, 16n)) : {Nat.is_le(n, _) == True{} : Bool}; w) : {Nat.is_le(n, Nat.mul(16n, R.Two(e))) == True{} : Bool}}
+      +w = {K.lt.weak(n, R.Two(4n+e), W.fits.two(4n+e, n, (%e21 : {N.fits(_, n) == b : Bool}; Fo.few.bits(n, hn, eb)))) : {Nat.is_le(n, R.Two(4n+e)) == b : Bool}}
+      +m = {(%Equal.sym(Nat, Nat.mul(16n, R.Two(e)), Q.times2(e, 16n), A.mul.times2(e, 16n)) : {Nat.is_le(n, _) == b : Bool}; w) : {Nat.is_le(n, Nat.mul(16n, R.Two(e))) == b : Bool}}
       +d = {Equal.trans(Nat, q, Lk.Pages.half(e), R.Two(e), eq, R.half.two(e, he)) : {q == R.Two(e) : Nat}}
-      L.le([n, q], [L.W{9n, L.V{0n}, L.M{16n, L.V{1n}}}], L.M{9n, L.V{0n}}, L.M{144n, L.V{1n}}, ((%Equal.sym(Nat, q, R.Two(e), d) : {Nat.is_le(n, Nat.mul(16n, _)) == True{} : Bool}; m), {==}))
+      L.le([n, q], [L.W{9n, L.V{0n}, L.M{16n, L.V{1n}}}], L.M{9n, L.V{0n}}, L.M{144n, L.V{1n}}, ((%Equal.sym(Nat, q, R.Two(e), d) : {Nat.is_le(n, Nat.mul(16n, _)) == b : Bool}; m), {==}))
     case False{}:
       K.le.of_zero(Nat.mul(144n, q))
 

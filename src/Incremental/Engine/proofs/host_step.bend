@@ -77,7 +77,7 @@ def had.first(+o: Lk.Linked, +l: Lk.Linked, +os: L.Parts()) -> L.Had(Old.starts(
 def old.if(b: Bool, +j: U32, +i: U32, +ss: L.Slots(), +k: U32, +x: U32, +ts: L.Slots(), +os: L.Parts(), e: {Bool.and(Bool.not(U32.is_zero(i)), Bool.and(U32.is_eq(j, k), U32.is_eq(i, x))) == b : Bool}) -> L.Had(Lk.Part.old.if(b, ss), Con{Lk.Part{j, i, ss}, os}, Lk.Part{k, x, ts}):
   match b:
     case True{}:
-      +f = {K.and.r(Bool.not(U32.is_zero(i)), Bool.and(U32.is_eq(j, k), U32.is_eq(i, x)), e) : {Bool.and(U32.is_eq(j, k), U32.is_eq(i, x)) == True{} : Bool}}
+      +f = {K.and.r(Bool.not(U32.is_zero(i)), Bool.and(U32.is_eq(j, k), U32.is_eq(i, x)), e) : {Bool.and(U32.is_eq(j, k), U32.is_eq(i, x)) == b : Bool}}
       %Fn.u32.is(j, k, K.and.l(U32.is_eq(j, k), U32.is_eq(i, x), f)) : L.In(Con{Lk.Part{j, i, ss}, os}, Lk.Part{_, x, ss})
       %Fn.u32.is(i, x, K.and.r(U32.is_eq(j, k), U32.is_eq(i, x), f)) : L.In(Con{Lk.Part{j, i, ss}, os}, Lk.Part{j, _, ss})
       Inl{{==}}
@@ -141,8 +141,8 @@ def fair(+deep: Nat, +o: Lk.Linked, +l: Lk.Linked, +cs: Lk.Changes, +fo: L.Parts
 
 def over.from(+m: L.Old(), +p: Lk.Part, +vo: L.Parts(), +q: Lk.Part, i: L.In([p], q)) -> L.From([L.Look.at{m, p}], vo, q):
   match i:
-    case Inl{e}:
-      Inl{Inl{e}}
+    case Inl{_}:
+      Inl{i}
     case Inr{z}:
       K.ff(L.From([L.Look.at{m, p}], vo, q), z)
 
@@ -156,8 +156,8 @@ def later(+m: L.Old(), +p: Lk.Part, -ws: L.Looks(), +fo: L.Parts(), +os: L.Parts
 # FACT: each part of l has a look, or it is an old one
 def from(+deep: Nat, +o: Lk.Linked, +l: Lk.Linked, +cs: Lk.Changes, +fo: L.Parts(), +vo: L.Parts(), +e: Changed(deep, o, l, cs), +q: Lk.Part, m: L.In(W.All(deep, l), q)) -> L.From(Looks(deep, o, l, cs), Olds(deep, o, l, fo, vo), q):
   match m:
-    case Inl{f}:
-      Inl{Inl{f}}
+    case Inl{_}:
+      Inl{m}
     case Inr{i}:
       +t = Lk.Linked.pages(o)
       +y = Lk.Linked.layout(l)

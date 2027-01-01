@@ -155,19 +155,19 @@ def nth.read(k: Nat, n: Nat, +w: Word(32n), +m: Mm.Wasm.Bytes, h: {Nat.is_lt(k, 
 def get.nth(b0: Bool, b1: Bool, b2: Bool, +j: Word(29n), +m: Mm.Wasm.Bytes) -> {nth(place(b0, b1, b2), 8n, Mem.at(j, m)) == M.Tree.get(32n, addr(b0, b1, b2, j), m) : Word(8n)}:
   match b0 b1 b2:
     case False{} False{} False{}:
-      nth.read(0n, 8n, addr(False{}, False{}, False{}, j), m, {==})
+      nth.read(0n, 8n, addr(b0, b0, b0, j), m, {==})
     case True{} False{} False{}:
-      nth.read(1n, 8n, addr(False{}, False{}, False{}, j), m, {==})
+      nth.read(1n, 8n, addr(b1, b1, b1, j), m, {==})
     case False{} True{} False{}:
-      nth.read(2n, 8n, addr(False{}, False{}, False{}, j), m, {==})
+      nth.read(2n, 8n, addr(b0, b0, b0, j), m, {==})
     case True{} True{} False{}:
-      nth.read(3n, 8n, addr(False{}, False{}, False{}, j), m, {==})
+      nth.read(3n, 8n, addr(b2, b2, b2, j), m, {==})
     case False{} False{} True{}:
-      nth.read(4n, 8n, addr(False{}, False{}, False{}, j), m, {==})
+      nth.read(4n, 8n, addr(b0, b0, b0, j), m, {==})
     case True{} False{} True{}:
-      nth.read(5n, 8n, addr(False{}, False{}, False{}, j), m, {==})
+      nth.read(5n, 8n, addr(b1, b1, b1, j), m, {==})
     case False{} True{} True{}:
-      nth.read(6n, 8n, addr(False{}, False{}, False{}, j), m, {==})
+      nth.read(6n, 8n, addr(b0, b0, b0, j), m, {==})
     case True{} True{} True{}:
       nth.read(7n, 8n, addr(False{}, False{}, False{}, j), m, {==})
 
@@ -208,42 +208,42 @@ def Mem.byte(b0: Bool, b1: Bool, b2: Bool, j: Word(29n), +m: Mm.Wasm.Bytes, b: W
 def at.byte(b0: Bool, b1: Bool, b2: Bool, +j: Word(29n), +m: Mm.Wasm.Bytes, +b: Word(8n)) -> {Mem.at(j, Mem.byte(b0, b1, b2, j, m, b)) == nth.put(place(b0, b1, b2), 8n, Mem.at(j, m), b) : Word(64n)}:
   match b0 b1 b2:
     case False{} False{} False{}:
-      Equal.trans(Word(64n), Mem.at(j, Mem.byte(False{}, False{}, False{}, j, m, b)), with(0n, 8n, addr(False{}, False{}, False{}, j), m, b), nth.put(0n, 8n, Mem.at(j, m), b),
+      Equal.trans(Word(64n), Mem.at(j, Mem.byte(b0, b0, b0, j, m, b)), with(0n, 8n, addr(b0, b0, b0, j), m, b), nth.put(0n, 8n, Mem.at(j, m), b),
         join.eq(M.Tree.get(29n, j, M.Tree.set(29n, j, M.lo(M.lo(M.lo(m))), b)), b, M.Tree.get(29n, j, M.lo(M.lo(M.hi(m)))), M.Tree.get(29n, j, M.lo(M.lo(M.hi(m)))), M.Tree.get(29n, j, M.lo(M.hi(M.lo(m)))), M.Tree.get(29n, j, M.lo(M.hi(M.lo(m)))), M.Tree.get(29n, j, M.lo(M.hi(M.hi(m)))), M.Tree.get(29n, j, M.lo(M.hi(M.hi(m)))), M.Tree.get(29n, j, M.hi(M.lo(M.lo(m)))), M.Tree.get(29n, j, M.hi(M.lo(M.lo(m)))), M.Tree.get(29n, j, M.hi(M.lo(M.hi(m)))), M.Tree.get(29n, j, M.hi(M.lo(M.hi(m)))), M.Tree.get(29n, j, M.hi(M.hi(M.lo(m)))), M.Tree.get(29n, j, M.hi(M.hi(M.lo(m)))), M.Tree.get(29n, j, M.hi(M.hi(M.hi(m)))), M.Tree.get(29n, j, M.hi(M.hi(M.hi(m)))),
           M.get.set(29n, j, M.lo(M.lo(M.lo(m))), b), {==}, {==}, {==}, {==}, {==}, {==}, {==}),
-        with.eq(0n, 8n, addr(False{}, False{}, False{}, j), m, b))
+        with.eq(0n, 8n, addr(b0, b0, b0, j), m, b))
     case True{} False{} False{}:
-      Equal.trans(Word(64n), Mem.at(j, Mem.byte(True{}, False{}, False{}, j, m, b)), with(1n, 8n, addr(False{}, False{}, False{}, j), m, b), nth.put(1n, 8n, Mem.at(j, m), b),
+      Equal.trans(Word(64n), Mem.at(j, Mem.byte(b0, b1, b1, j, m, b)), with(1n, 8n, addr(b1, b1, b1, j), m, b), nth.put(1n, 8n, Mem.at(j, m), b),
         join.eq(M.Tree.get(29n, j, M.lo(M.lo(M.lo(m)))), M.Tree.get(29n, j, M.lo(M.lo(M.lo(m)))), M.Tree.get(29n, j, M.Tree.set(29n, j, M.lo(M.lo(M.hi(m))), b)), b, M.Tree.get(29n, j, M.lo(M.hi(M.lo(m)))), M.Tree.get(29n, j, M.lo(M.hi(M.lo(m)))), M.Tree.get(29n, j, M.lo(M.hi(M.hi(m)))), M.Tree.get(29n, j, M.lo(M.hi(M.hi(m)))), M.Tree.get(29n, j, M.hi(M.lo(M.lo(m)))), M.Tree.get(29n, j, M.hi(M.lo(M.lo(m)))), M.Tree.get(29n, j, M.hi(M.lo(M.hi(m)))), M.Tree.get(29n, j, M.hi(M.lo(M.hi(m)))), M.Tree.get(29n, j, M.hi(M.hi(M.lo(m)))), M.Tree.get(29n, j, M.hi(M.hi(M.lo(m)))), M.Tree.get(29n, j, M.hi(M.hi(M.hi(m)))), M.Tree.get(29n, j, M.hi(M.hi(M.hi(m)))),
           {==}, M.get.set(29n, j, M.lo(M.lo(M.hi(m))), b), {==}, {==}, {==}, {==}, {==}, {==}),
-        with.eq(1n, 8n, addr(False{}, False{}, False{}, j), m, b))
+        with.eq(1n, 8n, addr(b1, b1, b1, j), m, b))
     case False{} True{} False{}:
-      Equal.trans(Word(64n), Mem.at(j, Mem.byte(False{}, True{}, False{}, j, m, b)), with(2n, 8n, addr(False{}, False{}, False{}, j), m, b), nth.put(2n, 8n, Mem.at(j, m), b),
+      Equal.trans(Word(64n), Mem.at(j, Mem.byte(b0, b1, b0, j, m, b)), with(2n, 8n, addr(b0, b0, b0, j), m, b), nth.put(2n, 8n, Mem.at(j, m), b),
         join.eq(M.Tree.get(29n, j, M.lo(M.lo(M.lo(m)))), M.Tree.get(29n, j, M.lo(M.lo(M.lo(m)))), M.Tree.get(29n, j, M.lo(M.lo(M.hi(m)))), M.Tree.get(29n, j, M.lo(M.lo(M.hi(m)))), M.Tree.get(29n, j, M.Tree.set(29n, j, M.lo(M.hi(M.lo(m))), b)), b, M.Tree.get(29n, j, M.lo(M.hi(M.hi(m)))), M.Tree.get(29n, j, M.lo(M.hi(M.hi(m)))), M.Tree.get(29n, j, M.hi(M.lo(M.lo(m)))), M.Tree.get(29n, j, M.hi(M.lo(M.lo(m)))), M.Tree.get(29n, j, M.hi(M.lo(M.hi(m)))), M.Tree.get(29n, j, M.hi(M.lo(M.hi(m)))), M.Tree.get(29n, j, M.hi(M.hi(M.lo(m)))), M.Tree.get(29n, j, M.hi(M.hi(M.lo(m)))), M.Tree.get(29n, j, M.hi(M.hi(M.hi(m)))), M.Tree.get(29n, j, M.hi(M.hi(M.hi(m)))),
           {==}, {==}, M.get.set(29n, j, M.lo(M.hi(M.lo(m))), b), {==}, {==}, {==}, {==}, {==}),
-        with.eq(2n, 8n, addr(False{}, False{}, False{}, j), m, b))
+        with.eq(2n, 8n, addr(b0, b0, b0, j), m, b))
     case True{} True{} False{}:
-      Equal.trans(Word(64n), Mem.at(j, Mem.byte(True{}, True{}, False{}, j, m, b)), with(3n, 8n, addr(False{}, False{}, False{}, j), m, b), nth.put(3n, 8n, Mem.at(j, m), b),
+      Equal.trans(Word(64n), Mem.at(j, Mem.byte(b0, b0, b2, j, m, b)), with(3n, 8n, addr(b2, b2, b2, j), m, b), nth.put(3n, 8n, Mem.at(j, m), b),
         join.eq(M.Tree.get(29n, j, M.lo(M.lo(M.lo(m)))), M.Tree.get(29n, j, M.lo(M.lo(M.lo(m)))), M.Tree.get(29n, j, M.lo(M.lo(M.hi(m)))), M.Tree.get(29n, j, M.lo(M.lo(M.hi(m)))), M.Tree.get(29n, j, M.lo(M.hi(M.lo(m)))), M.Tree.get(29n, j, M.lo(M.hi(M.lo(m)))), M.Tree.get(29n, j, M.Tree.set(29n, j, M.lo(M.hi(M.hi(m))), b)), b, M.Tree.get(29n, j, M.hi(M.lo(M.lo(m)))), M.Tree.get(29n, j, M.hi(M.lo(M.lo(m)))), M.Tree.get(29n, j, M.hi(M.lo(M.hi(m)))), M.Tree.get(29n, j, M.hi(M.lo(M.hi(m)))), M.Tree.get(29n, j, M.hi(M.hi(M.lo(m)))), M.Tree.get(29n, j, M.hi(M.hi(M.lo(m)))), M.Tree.get(29n, j, M.hi(M.hi(M.hi(m)))), M.Tree.get(29n, j, M.hi(M.hi(M.hi(m)))),
           {==}, {==}, {==}, M.get.set(29n, j, M.lo(M.hi(M.hi(m))), b), {==}, {==}, {==}, {==}),
-        with.eq(3n, 8n, addr(False{}, False{}, False{}, j), m, b))
+        with.eq(3n, 8n, addr(b2, b2, b2, j), m, b))
     case False{} False{} True{}:
-      Equal.trans(Word(64n), Mem.at(j, Mem.byte(False{}, False{}, True{}, j, m, b)), with(4n, 8n, addr(False{}, False{}, False{}, j), m, b), nth.put(4n, 8n, Mem.at(j, m), b),
+      Equal.trans(Word(64n), Mem.at(j, Mem.byte(b0, b0, b2, j, m, b)), with(4n, 8n, addr(b0, b0, b0, j), m, b), nth.put(4n, 8n, Mem.at(j, m), b),
         join.eq(M.Tree.get(29n, j, M.lo(M.lo(M.lo(m)))), M.Tree.get(29n, j, M.lo(M.lo(M.lo(m)))), M.Tree.get(29n, j, M.lo(M.lo(M.hi(m)))), M.Tree.get(29n, j, M.lo(M.lo(M.hi(m)))), M.Tree.get(29n, j, M.lo(M.hi(M.lo(m)))), M.Tree.get(29n, j, M.lo(M.hi(M.lo(m)))), M.Tree.get(29n, j, M.lo(M.hi(M.hi(m)))), M.Tree.get(29n, j, M.lo(M.hi(M.hi(m)))), M.Tree.get(29n, j, M.Tree.set(29n, j, M.hi(M.lo(M.lo(m))), b)), b, M.Tree.get(29n, j, M.hi(M.lo(M.hi(m)))), M.Tree.get(29n, j, M.hi(M.lo(M.hi(m)))), M.Tree.get(29n, j, M.hi(M.hi(M.lo(m)))), M.Tree.get(29n, j, M.hi(M.hi(M.lo(m)))), M.Tree.get(29n, j, M.hi(M.hi(M.hi(m)))), M.Tree.get(29n, j, M.hi(M.hi(M.hi(m)))),
           {==}, {==}, {==}, {==}, M.get.set(29n, j, M.hi(M.lo(M.lo(m))), b), {==}, {==}, {==}),
-        with.eq(4n, 8n, addr(False{}, False{}, False{}, j), m, b))
+        with.eq(4n, 8n, addr(b0, b0, b0, j), m, b))
     case True{} False{} True{}:
-      Equal.trans(Word(64n), Mem.at(j, Mem.byte(True{}, False{}, True{}, j, m, b)), with(5n, 8n, addr(False{}, False{}, False{}, j), m, b), nth.put(5n, 8n, Mem.at(j, m), b),
+      Equal.trans(Word(64n), Mem.at(j, Mem.byte(b0, b1, b0, j, m, b)), with(5n, 8n, addr(b1, b1, b1, j), m, b), nth.put(5n, 8n, Mem.at(j, m), b),
         join.eq(M.Tree.get(29n, j, M.lo(M.lo(M.lo(m)))), M.Tree.get(29n, j, M.lo(M.lo(M.lo(m)))), M.Tree.get(29n, j, M.lo(M.lo(M.hi(m)))), M.Tree.get(29n, j, M.lo(M.lo(M.hi(m)))), M.Tree.get(29n, j, M.lo(M.hi(M.lo(m)))), M.Tree.get(29n, j, M.lo(M.hi(M.lo(m)))), M.Tree.get(29n, j, M.lo(M.hi(M.hi(m)))), M.Tree.get(29n, j, M.lo(M.hi(M.hi(m)))), M.Tree.get(29n, j, M.hi(M.lo(M.lo(m)))), M.Tree.get(29n, j, M.hi(M.lo(M.lo(m)))), M.Tree.get(29n, j, M.Tree.set(29n, j, M.hi(M.lo(M.hi(m))), b)), b, M.Tree.get(29n, j, M.hi(M.hi(M.lo(m)))), M.Tree.get(29n, j, M.hi(M.hi(M.lo(m)))), M.Tree.get(29n, j, M.hi(M.hi(M.hi(m)))), M.Tree.get(29n, j, M.hi(M.hi(M.hi(m)))),
           {==}, {==}, {==}, {==}, {==}, M.get.set(29n, j, M.hi(M.lo(M.hi(m))), b), {==}, {==}),
-        with.eq(5n, 8n, addr(False{}, False{}, False{}, j), m, b))
+        with.eq(5n, 8n, addr(b1, b1, b1, j), m, b))
     case False{} True{} True{}:
-      Equal.trans(Word(64n), Mem.at(j, Mem.byte(False{}, True{}, True{}, j, m, b)), with(6n, 8n, addr(False{}, False{}, False{}, j), m, b), nth.put(6n, 8n, Mem.at(j, m), b),
+      Equal.trans(Word(64n), Mem.at(j, Mem.byte(b0, b1, b1, j, m, b)), with(6n, 8n, addr(b0, b0, b0, j), m, b), nth.put(6n, 8n, Mem.at(j, m), b),
         join.eq(M.Tree.get(29n, j, M.lo(M.lo(M.lo(m)))), M.Tree.get(29n, j, M.lo(M.lo(M.lo(m)))), M.Tree.get(29n, j, M.lo(M.lo(M.hi(m)))), M.Tree.get(29n, j, M.lo(M.lo(M.hi(m)))), M.Tree.get(29n, j, M.lo(M.hi(M.lo(m)))), M.Tree.get(29n, j, M.lo(M.hi(M.lo(m)))), M.Tree.get(29n, j, M.lo(M.hi(M.hi(m)))), M.Tree.get(29n, j, M.lo(M.hi(M.hi(m)))), M.Tree.get(29n, j, M.hi(M.lo(M.lo(m)))), M.Tree.get(29n, j, M.hi(M.lo(M.lo(m)))), M.Tree.get(29n, j, M.hi(M.lo(M.hi(m)))), M.Tree.get(29n, j, M.hi(M.lo(M.hi(m)))), M.Tree.get(29n, j, M.Tree.set(29n, j, M.hi(M.hi(M.lo(m))), b)), b, M.Tree.get(29n, j, M.hi(M.hi(M.hi(m)))), M.Tree.get(29n, j, M.hi(M.hi(M.hi(m)))),
           {==}, {==}, {==}, {==}, {==}, {==}, M.get.set(29n, j, M.hi(M.hi(M.lo(m))), b), {==}),
-        with.eq(6n, 8n, addr(False{}, False{}, False{}, j), m, b))
+        with.eq(6n, 8n, addr(b0, b0, b0, j), m, b))
     case True{} True{} True{}:
-      Equal.trans(Word(64n), Mem.at(j, Mem.byte(True{}, True{}, True{}, j, m, b)), with(7n, 8n, addr(False{}, False{}, False{}, j), m, b), nth.put(7n, 8n, Mem.at(j, m), b),
+      Equal.trans(Word(64n), Mem.at(j, Mem.byte(b0, b0, b0, j, m, b)), with(7n, 8n, addr(False{}, False{}, False{}, j), m, b), nth.put(7n, 8n, Mem.at(j, m), b),
         join.eq(M.Tree.get(29n, j, M.lo(M.lo(M.lo(m)))), M.Tree.get(29n, j, M.lo(M.lo(M.lo(m)))), M.Tree.get(29n, j, M.lo(M.lo(M.hi(m)))), M.Tree.get(29n, j, M.lo(M.lo(M.hi(m)))), M.Tree.get(29n, j, M.lo(M.hi(M.lo(m)))), M.Tree.get(29n, j, M.lo(M.hi(M.lo(m)))), M.Tree.get(29n, j, M.lo(M.hi(M.hi(m)))), M.Tree.get(29n, j, M.lo(M.hi(M.hi(m)))), M.Tree.get(29n, j, M.hi(M.lo(M.lo(m)))), M.Tree.get(29n, j, M.hi(M.lo(M.lo(m)))), M.Tree.get(29n, j, M.hi(M.lo(M.hi(m)))), M.Tree.get(29n, j, M.hi(M.lo(M.hi(m)))), M.Tree.get(29n, j, M.hi(M.hi(M.lo(m)))), M.Tree.get(29n, j, M.hi(M.hi(M.lo(m)))), M.Tree.get(29n, j, M.Tree.set(29n, j, M.hi(M.hi(M.hi(m))), b)), b,
           {==}, {==}, {==}, {==}, {==}, {==}, {==}, M.get.set(29n, j, M.hi(M.hi(M.hi(m))), b)),
         with.eq(7n, 8n, addr(False{}, False{}, False{}, j), m, b))

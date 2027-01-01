@@ -116,7 +116,7 @@ def byte(a: Maybe<&2, Nt.Wd>, b: Maybe<&2, Nt.Wd>, -x0: Maybe<&2, Nt.Wd>, -y0: M
       seq(p, xs, st, h, l, ys, st, x, ps, st, w, ihx(x, ea), hx => lx => rx => h2 => l2 =>
         seq(p, ys, Con{Fg.El.w{hx, lx}, st}, h2, l2, Sl.Byte.put(ps), Con{Fg.El.w{hx, lx}, st}, y, ps, st, w, ihy(y, eb, Con{Fg.El.w{hx, lx}, st}, h2, l2), hy => ly => ry => h3 => l3 => Sl.byte(x, y, p, ps, st, h3, l3, hx, lx, hy, ly, r, w, hp, ws, m, gs, pages, few, s, rx, ry, e)))
     case Some{+x} None{}:
-      K.none.some(Nt.Wd, Sr.Gets(p, xs, st, h, l, ps, st, w), w, (%byte.none(x, m, pages) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {None{} == Some{w} : Maybe<&2, Nt.Wd>}))
+      K.none.some(Nt.Wd, Sr.Gets(p, xs, st, h, l, ps, st, w), w, (%byte.none(x, m, pages) : {_ == Some{w} : Maybe<&2, Nt.Wd>}; e : {b == Some{w} : Maybe<&2, Nt.Wd>}))
     case None{} _:
       K.none.some(Nt.Wd, Sr.Gets(p, xs, st, h, l, ps, st, w), w, e)
 
@@ -155,7 +155,7 @@ def test(a: Maybe<&2, Nt.Wd>, b: Maybe<&2, Nt.Wd>, -x0: Maybe<&2, Nt.Wd>, -y0: M
   match a b:
     case Some{+xw} Some{+yw}:
       test.first(o, xw, yw, c, p, ps, st, h, l, xs, ye, hp, r, md, G, gm, gy, gf, v, e, ihx(xw, ea), ihy(yw, eb))
-    case Some{+xw} None{}:
+    case Some{_} None{}:
       K.none.some(Bool, Sh.Fin(p, xs, st, h, l, ps, c, st), c, e)
     case None{} _:
       K.none.some(Bool, Sh.Fin(p, xs, st, h, l, ps, c, st), c, e)
@@ -189,7 +189,7 @@ def op(a: Maybe<&2, Nt.Wd>, b: Maybe<&2, Nt.Wd>, -x0: Maybe<&2, Nt.Wd>, -y0: May
   match a b:
     case Some{+xw} Some{+yw}:
       op.first(o, xw, yw, w, p, ps, st, h, l, xs, ye, hp, r, md, G, gm, gy, e, ihx(xw, ea), ihy(yw, eb))
-    case Some{+xw} None{}:
+    case Some{_} None{}:
       K.none.some(Nt.Wd, Sr.Gets(p, xs, st, h, l, ps, st, w), w, e)
     case None{} _:
       K.none.some(Nt.Wd, Sr.Gets(p, xs, st, h, l, ps, st, w), w, e)

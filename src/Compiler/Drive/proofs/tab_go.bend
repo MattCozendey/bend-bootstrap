@@ -119,7 +119,7 @@ def firsts.of(hole: Bool, +es: Dr.Ix, +m: Nat, +n: Nat, +k: Nat, +w: Nat, +kd: L
 # the state b, with what is known of its first values, and no more words than they have
 def first.out(b: Dr.Abs, -G0: D.Rho() -> Data, +x: R.Cx, +env: Fl.Val, -r: D.Rho(), +hole: Bool, -q: Maybe<&2, D.Rho()>, -w: Nat, h: A.Out(b, G0, x, env, r, hole, q, w)) -> A.Out(b, p => R.P2(G0(p), Firsts(b, hole, x, env, p)), x, env, r, hole, q, held(b, x, env)):
   match b:
-    case Dr.Abs{sn, +as, Dr.Tab{+es, +m, +n}, None{}, True{}}:
+    case Dr.Abs{_, +as, Dr.Tab{+es, +m, +n}, None{}, True{}}:
       (+us, (+ys, ((+a, (c, _)), (p, (l, (+t, (s, g))))))) = h
       +z = {size.held(as, x, env, us, ys, a) : {D.Held.size(ys) == Wi.size(as, R.Cx.env(x), env) : Nat}}
       (us, (ys, ((a, (c, W.le.eq(D.Held.size(ys), Wi.size(as, R.Cx.env(x), env), z))), (p, (l, (t, (s, (g, firsts.of(hole, es, m, n, List.length(&2, Fl.Atom, as), Wi.size(as, R.Cx.env(x), env), R.Cx.defs(x), us, ys, p, t, count.held(as, x, env, us, ys, a),
@@ -167,17 +167,17 @@ def start.terms(hole: Bool, -ys: Cd.Val, h: R.True(Ks.Val.are_terms(ys))) -> R.T
 def start.fits(hole: Bool, +t: Dr.Tab, -kd: List<&2, Cd.Def>, +us: Fl.Val, -ys: Cd.Val, -p: D.Rho(), h: P.TabIs(t, hole, kd, us, ys, p)) -> R.True(D.Tab.fits(False{}, t, T.First.of(hole, us))):
   match hole:
     case True{}:
-      Kn.fits.fill(t, Fl.Val.rfl{}, us, M.tab.fits(t, True{}, kd, us, ys, p, h))
+      Kn.fits.fill(t, Fl.Val.rfl{}, us, M.tab.fits(t, hole, kd, us, ys, p, h))
     case False{}:
-      M.tab.fits(t, False{}, kd, us, ys, p, h)
+      M.tab.fits(t, hole, kd, us, ys, p, h)
 
 def start.less(hole: Bool, +t: Dr.Tab, +kd: List<&2, Cd.Def>, -us: Fl.Val, +ys: Cd.Val, -p: D.Rho(), h: P.TabIs(t, hole, kd, us, ys, p)) -> L.Less(p, D.Tab.eval(kd, t, D.Rho.of(Start(hole, ys)))):
   match hole:
     case True{}:
-      %Equal.sym(D.Rho(), p, D.Tab.eval(kd, t, Con{None{}, D.Rho.of(ys)}), M.tab.eval(t, True{}, kd, us, ys, p, h)) : L.Less(_, D.Tab.eval(kd, t, Con{Some{Cd.Val.rfl{}}, D.Rho.of(ys)}))
+      %Equal.sym(D.Rho(), p, D.Tab.eval(kd, t, Con{None{}, D.Rho.of(ys)}), M.tab.eval(t, hole, kd, us, ys, p, h)) : L.Less(_, D.Tab.eval(kd, t, Con{Some{Cd.Val.rfl{}}, D.Rho.of(ys)}))
       Kn.known.less(t, kd, Cd.Val.rfl{}, ys)
     case False{}:
-      %Equal.sym(D.Rho(), p, D.Tab.eval(kd, t, D.Rho.of(ys)), M.tab.eval(t, False{}, kd, us, ys, p, h)) : L.Less(_, D.Tab.eval(kd, t, D.Rho.of(ys)))
+      %Equal.sym(D.Rho(), p, D.Tab.eval(kd, t, D.Rho.of(ys)), M.tab.eval(t, hole, kd, us, ys, p, h)) : L.Less(_, D.Tab.eval(kd, t, D.Rho.of(ys)))
       L.less.refl(D.Tab.eval(kd, t, D.Rho.of(ys)))
 
 def start.cost(hole: Bool, +ys: Cd.Val) -> W.Le(W.cost(Start(hole, ys)), 1n+W.cost(ys)):
@@ -301,7 +301,7 @@ def go.made(a: Dr.AbsFrs, +b: Dr.Abs, +w: Fl.Way, +c: Cd.Code, +e: List<&2, Dr.S
   match a:
     case Dr.AbsFrs{+fs, Dr.Abs{+sn, +as, +t, None{}, True{}}}:
       (+us, (+ys, ((ha, (ht, l2)), (+p, (_, (k, (_, (de, (df, (fw, lv)))))))))) = h
-      %Equal.sym(Dr.Made, Dr.Go.made(Dr.AbsFrs{fs, Dr.Abs{sn, as, t, None{}, True{}}}, w, c, e, Dr.Abs.count(b), sl), Dr.Made.ok{Dr.Tpl{w, Dr.Body.go{c, e, fs, Dr.Abs.count(b)}, t, sl}, List.reverse(&2, Fl.Atom, as)}, made.is(fs, sn, as, t, w, c, e, Dr.Abs.count(b), sl)) : T.Made.jumps(T.Made.kept(_, t0, e0), T.Way.is_first(w), x, env, r, gs, Cd.Step.next{Cd.State{c, xs, hs}}, R.Gives(y0, hs))
+      %Equal.sym(Dr.Made, Dr.Go.made(a, w, c, e, Dr.Abs.count(b), sl), Dr.Made.ok{Dr.Tpl{w, Dr.Body.go{c, e, fs, Dr.Abs.count(b)}, t, sl}, List.reverse(&2, Fl.Atom, as)}, made.is(fs, sn, as, t, w, c, e, Dr.Abs.count(b), sl)) : T.Made.jumps(T.Made.kept(_, t0, e0), T.Way.is_first(w), x, env, r, gs, Cd.Step.next{Cd.State{c, xs, hs}}, R.Gives(y0, hs))
       go.full(fs, sn, as, t, b, w, c, e, sl, t0, e0, x, env, r, gs, hs, xs, y0, fc, us, ys, p, ha, ht, l2, k, de, df, fw, g(lv), l0, l3)
     case Dr.AbsFrs{_, Dr.Abs{_, _, _, Some{_}, True{}}}:
       (_, (_, (_, d))) = h

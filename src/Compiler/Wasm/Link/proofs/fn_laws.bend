@@ -158,9 +158,9 @@ def number(h: Nt.Home, +rt: Ob.Obj, +ps: Kn.Homes(), +new: {Nb.Parts.are_new(ps,
         (%Equal.sym(Ob.Obj, rt, o, K.some.inj(Ob.Obj, rt, o, there)) : {List.get(&2, Ob.Body, Lk.Obj.bodies(_), u) == Some{b} : Maybe<&2, Ob.Body>}; fn))
     case Nt.Home.def{+s, +k}:
       +p = Nw.paged(rt, ps, new, fits)
-      +find = {there : {Nb.Parts.find(ps, Nt.Home.def{s, k}) == Some{o} : G.Obj()}}
-      home.number(Nb.Parts.linked(rt, ps), Nt.Home.def{s, k}, u, b, Me.parts.number(rt, ps, Nt.Home.def{s, k}, u, b, new, fits, {==}, number.small(Lk.Pages.depth(), Nb.Parts.linked(rt, ps), St.Homes.of(ps), Nt.Home.def{s, k}, o, u, b, fits, p, (%Equal.sym(G.Obj(), G.Get(St.Homes.of(ps), Nt.Home.def{s, k}), Nb.Parts.find(ps, Nt.Home.def{s, k}), Nw.get(ps, rt, Nt.Home.def{s, k}, new)) : {_ == Some{o} : G.Obj()}; find), fn)),
-        home.at(Lk.Pages.depth(), Nb.Parts.linked(rt, ps), Hs.deep(), rt, ps, new, Kn.runtime.is(rt, ps), p, W.few(Nb.Parts.linked(rt, ps), fits), fits, Nt.Home.def{s, k}, o, u, b, find, fn))
+      +find = {there : {Nb.Parts.find(ps, h) == Some{o} : G.Obj()}}
+      home.number(Nb.Parts.linked(rt, ps), h, u, b, Me.parts.number(rt, ps, h, u, b, new, fits, {==}, number.small(Lk.Pages.depth(), Nb.Parts.linked(rt, ps), St.Homes.of(ps), h, o, u, b, fits, p, (%Equal.sym(G.Obj(), G.Get(St.Homes.of(ps), h), Nb.Parts.find(ps, h), Nw.get(ps, rt, h, new)) : {_ == Some{o} : G.Obj()}; find), fn)),
+        home.at(Lk.Pages.depth(), Nb.Parts.linked(rt, ps), Hs.deep(), rt, ps, new, Kn.runtime.is(rt, ps), p, W.few(Nb.Parts.linked(rt, ps), fits), fits, h, o, u, b, find, fn))
 
 # one slot has one function
 def Slot.home(m: Maybe<&2, Nb.Slot>) -> Nt.Home:

@@ -96,8 +96,8 @@ def Tries(+x: Ss.Fix, +h: Ss.Here, +z: Gc.Tree, +n: Nat, +r: Nt.Res) -> Data:
 
 def later.none(+x: Ss.Fix, +h: Ss.Here, +z: Gc.Tree, +n: Nat, +r: Nt.Res, +k: Ss.Here, next: Next(x, h, k), l: Gt.Later(n, Nd.Enough(x), r, Nt.Res.ret{Nt.Wd.none{}, Ss.Here.state(k)})) -> Tries(x, h, z, n, r):
   match l:
-    case Inl{e}:
-      Inr{(k, (next, Inl{e}))}
+    case Inl{_}:
+      Inr{(k, (next, l))}
     case Inr{m}:
       Inl{m}
 
@@ -118,8 +118,8 @@ def tries.later(+x: Ss.Fix, +h: Ss.Here, +z: Gc.Tree, +n: Nat, +u: Nat, +ws: Lis
 # the tree of the row that Rt.array.shape finds in w is that of the value v
 def made.of(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds), +v: Fl.Val, +w: Nt.Wd, +holds: Ss.Here.holds(h, Re.Tree.of(v), w), +j: Nat, +m: Aw.Act, +r: Nt.Res, g: Aw.Made(w, ds, Ss.Fix.max(x), Ss.Here.state(h), r, j, m)) -> Tried(x, h, Aw.Act.tree(m, j, Re.Tree.of(v)), r):
   match g:
-    case Inl{e}:
-      (h, ((live, Sh.after.refl(h)), Inl{e}))
+    case Inl{_}:
+      (h, ((live, Sh.after.refl(h)), g))
     case Inr{Tuple{+t, Tuple{+u, Tuple{Tuple{el, row}, tr}}}}:
       %Equal.sym(Gc.Tree, Re.Tree.of(v), A.Row.tree(t, u), Rw.tree.row(x, fine, h, live, Re.Tree.of(v), Sm.tree.whole(v), w, holds, t, u, row, el)) : Tried(x, h, Aw.Act.tree(m, j, _), r)
       tried(x, fine, h, live, ds, f, j, Aw.Act.tree(m, j, A.Row.tree(t, u)), r, tr)

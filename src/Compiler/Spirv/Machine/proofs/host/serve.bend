@@ -34,7 +34,7 @@ def input.if(ok: Bool, +x: List<&2, Word(8n)>, +rest: M.Bytes(), +h: Sv.Spirv.Ho
     case True{}:
       +xs = Bool.pick(M.Bytes(), Sv.Spirv.is_short(x, n), Con{x, rest}, rest)
       %Equal.sym(Maybe<&2, Mm.Buffers>, Sv.Spirv.put(Mm.Buffers.settle(ds), a, n, x), Se.Still(Sv.Spirv.put(ds, a, n, x)), Se.put(ds, a, n, x)) :
-        Rel(h, order, ts, Sv.Spirv.input.if(True{}, x, rest, h, ds, a, n, order, ts, gs, qs), M.Next.if(_, M.Rest{ts, gs, xs, qs}))
+        Rel(h, order, ts, Sv.Spirv.input.if(ok, x, rest, h, ds, a, n, order, ts, gs, qs), M.Next.if(_, M.Rest{ts, gs, xs, qs}))
       next(Sv.Spirv.put(ds, a, n, x), h, order, ts, gs, xs, qs)
     case False{}:
       Inr{Inl{(Sv.Spirv.Outcome.out_of_memory{}, ({==}, {==}))}}
@@ -71,7 +71,7 @@ def Zero(n: Nat, w: Word(n)) -> Bool:
   match n w:
     case 0n WNil{}:
       True{}
-    case 1n+p WCon{True{}, r}:
+    case 1n+p WCon{True{}, _}:
       False{}
     case 1n+p WCon{False{}, r}:
       Zero(p, r)
@@ -80,8 +80,8 @@ def zero.is(n: Nat, w: Word(n), h: {Zero(n, w) == True{} : Bool}) -> {w == Word.
   match n w:
     case 0n WNil{}:
       {==}
-    case 1n++p WCon{True{}, +r}:
-      K.ff({WCon{True{}, r} == Word.zero(1n+p) : Word(1n+p)}, h)
+    case 1n++p WCon{True{}, _}:
+      K.ff({w == Word.zero(1n+p) : Word(1n+p)}, h)
     case 1n++p WCon{False{}, +r}:
       Equal.cong(Word(p), Word(1n+p), x => WCon{False{}, x}, r, Word.zero(p), zero.is(p, r, h))
 
@@ -182,21 +182,21 @@ def high(b0: Bool, b1: Bool, b2: Bool, w: Word(29n), +m: Mm.Buffers, +a: U32, +n
   {M.Serve(U32{WCon{b0, WCon{b1, WCon{b2, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}:
   match b0 b1 b2:
     case False{} False{} False{}:
-      lowest(w => {M.Serve(U32{WCon{False{}, WCon{False{}, WCon{False{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==})
+      lowest(w => {M.Serve(U32{WCon{b0, WCon{b0, WCon{b0, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==})
     case True{} False{} False{}:
-      lowest(w => {M.Serve(U32{WCon{True{}, WCon{False{}, WCon{False{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==})
+      lowest(w => {M.Serve(U32{WCon{b0, WCon{b1, WCon{b1, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==})
     case False{} True{} False{}:
-      lowest(w => {M.Serve(U32{WCon{False{}, WCon{True{}, WCon{False{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==})
+      lowest(w => {M.Serve(U32{WCon{b0, WCon{b1, WCon{b0, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==})
     case True{} True{} False{}:
-      lowest(w => {M.Serve(U32{WCon{True{}, WCon{True{}, WCon{False{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==})
+      lowest(w => {M.Serve(U32{WCon{b0, WCon{b0, WCon{b2, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==})
     case False{} False{} True{}:
-      lowest(w => {M.Serve(U32{WCon{False{}, WCon{False{}, WCon{True{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==})
+      lowest(w => {M.Serve(U32{WCon{b0, WCon{b0, WCon{b2, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==})
     case True{} False{} True{}:
-      lowest(w => {M.Serve(U32{WCon{True{}, WCon{False{}, WCon{True{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==})
+      lowest(w => {M.Serve(U32{WCon{b0, WCon{b1, WCon{b0, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==})
     case False{} True{} True{}:
-      lowest(w => {M.Serve(U32{WCon{False{}, WCon{True{}, WCon{True{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==})
+      lowest(w => {M.Serve(U32{WCon{b0, WCon{b1, WCon{b1, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==})
     case True{} True{} True{}:
-      lowest(w => {M.Serve(U32{WCon{True{}, WCon{True{}, WCon{True{}, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==})
+      lowest(w => {M.Serve(U32{WCon{b0, WCon{b0, WCon{b0, w}}}}, m, a, n, r, most) == M.Cfg.bad{} : M.Cfg}, w, z, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==}, r => {==})
 
 # The others
 # ----------

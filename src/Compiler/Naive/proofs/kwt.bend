@@ -59,7 +59,7 @@ def KWof(-ds: List<&2, Bk.Def>, -sg: Nm.Trie<Nv.Sig>, -kd: List<&2, Cd.Def>, -me
 def ini(Y: List<&2, Pd.FI>, +y: Pd.FI) -> List<&2, Pd.FI>:
   match Y:
     case Nil{}:
-      Nil{}
+      Y
     case Con{y2, rest}:
       Con{y, ini(rest, y2)}
 
@@ -203,36 +203,36 @@ def uw.nd(u: Bk.Term, +ws: List<&2, Nat>, +a: Nat, h: {El.Term.takes(u) == True{
       {==}
     case Bk.Term.Efq{}:
       {==}
-    case Bk.Term.Var{+z0}:
-      K.ff({Wt.uw(Bk.Term.Var{z0}, ws, a) == 1n+a : Nat}, h)
-    case Bk.Term.Ref{z0}:
-      K.ff({Wt.uw(Bk.Term.Ref{z0}, ws, a) == 1n+a : Nat}, h)
-    case Bk.Term.Ann{z0, z1}:
-      K.ff({Wt.uw(Bk.Term.Ann{z0, z1}, ws, a) == 1n+a : Nat}, h)
-    case Bk.Term.Let{z0, z1, z2}:
-      K.ff({Wt.uw(Bk.Term.Let{z0, z1, z2}, ws, a) == 1n+a : Nat}, h)
-    case Bk.Term.Typ{z0}:
-      K.ff({Wt.uw(Bk.Term.Typ{z0}, ws, a) == 1n+a : Nat}, h)
-    case Bk.Term.Min{z0, z1}:
-      K.ff({Wt.uw(Bk.Term.Min{z0, z1}, ws, a) == 1n+a : Nat}, h)
-    case Bk.Term.All{z0, z1, z2}:
-      K.ff({Wt.uw(Bk.Term.All{z0, z1, z2}, ws, a) == 1n+a : Nat}, h)
-    case Bk.Term.App{z0, z1, z2}:
-      K.ff({Wt.uw(Bk.Term.App{z0, z1, z2}, ws, a) == 1n+a : Nat}, h)
-    case Bk.Term.Sig{z0, z1, z2}:
-      K.ff({Wt.uw(Bk.Term.Sig{z0, z1, z2}, ws, a) == 1n+a : Nat}, h)
-    case Bk.Term.Tup{z0, z1, z2}:
-      K.ff({Wt.uw(Bk.Term.Tup{z0, z1, z2}, ws, a) == 1n+a : Nat}, h)
-    case Bk.Term.Enu{z0}:
-      K.ff({Wt.uw(Bk.Term.Enu{z0}, ws, a) == 1n+a : Nat}, h)
-    case Bk.Term.Lab{z0}:
-      K.ff({Wt.uw(Bk.Term.Lab{z0}, ws, a) == 1n+a : Nat}, h)
-    case Bk.Term.Eql{z0, z1, z2}:
-      K.ff({Wt.uw(Bk.Term.Eql{z0, z1, z2}, ws, a) == 1n+a : Nat}, h)
+    case Bk.Term.Var{_}:
+      K.ff({Wt.uw(u, ws, a) == 1n+a : Nat}, h)
+    case Bk.Term.Ref{_}:
+      K.ff({Wt.uw(u, ws, a) == 1n+a : Nat}, h)
+    case Bk.Term.Ann{_, _}:
+      K.ff({Wt.uw(u, ws, a) == 1n+a : Nat}, h)
+    case Bk.Term.Let{_, _, _}:
+      K.ff({Wt.uw(u, ws, a) == 1n+a : Nat}, h)
+    case Bk.Term.Typ{_}:
+      K.ff({Wt.uw(u, ws, a) == 1n+a : Nat}, h)
+    case Bk.Term.Min{_, _}:
+      K.ff({Wt.uw(u, ws, a) == 1n+a : Nat}, h)
+    case Bk.Term.All{_, _, _}:
+      K.ff({Wt.uw(u, ws, a) == 1n+a : Nat}, h)
+    case Bk.Term.App{_, _, _}:
+      K.ff({Wt.uw(u, ws, a) == 1n+a : Nat}, h)
+    case Bk.Term.Sig{_, _, _}:
+      K.ff({Wt.uw(u, ws, a) == 1n+a : Nat}, h)
+    case Bk.Term.Tup{_, _, _}:
+      K.ff({Wt.uw(u, ws, a) == 1n+a : Nat}, h)
+    case Bk.Term.Enu{_}:
+      K.ff({Wt.uw(u, ws, a) == 1n+a : Nat}, h)
+    case Bk.Term.Lab{_}:
+      K.ff({Wt.uw(u, ws, a) == 1n+a : Nat}, h)
+    case Bk.Term.Eql{_, _, _}:
+      K.ff({Wt.uw(u, ws, a) == 1n+a : Nat}, h)
     case Bk.Term.Rfl{}:
-      K.ff({Wt.uw(Bk.Term.Rfl{}, ws, a) == 1n+a : Nat}, h)
-    case Bk.Term.Rwt{z0, z1, z2}:
-      K.ff({Wt.uw(Bk.Term.Rwt{z0, z1, z2}, ws, a) == 1n+a : Nat}, h)
+      K.ff({Wt.uw(u, ws, a) == 1n+a : Nat}, h)
+    case Bk.Term.Rwt{_, _, _}:
+      K.ff({Wt.uw(u, ws, a) == 1n+a : Nat}, h)
 
 def wait.e(tree: Bool, -ds: List<&2, Bk.Def>, +u: Bk.Term, +es: Gh.G, +w: Nat, +F: Nat, +ht: {El.Term.takes(u) == True{} : Bool}, hw: {w == uwP(u, es, Pd.Pn.args{Nil{}}, Nil{}, F) : Nat}) ->
   EW(tree, ds, El.Term.subst(u, Gh.te(es), 0n), w, W.WP(u, Gh.te(es), Nil{}), u, es, F):
@@ -246,19 +246,19 @@ def wait.e(tree: Bool, -ds: List<&2, Bk.Def>, +u: Bk.Term, +es: Gh.G, +w: Nat, +
 def pap.lam(+q: Bk.Quan, o: Nv.Out, +k: List<&2, Word(8n)>, -kd: List<&2, Cd.Def>, +vs: Cd.Val, +Z: Cd.Val, +kf: List<&2, Cd.Frame>) ->
   K.KV(kd, N.St(Nv.Out.code(Nv.Lam.out(Some{k}, Nil{}, q, o)), N.en2(Z, P.pick(N.ms(Nv.Lam.out(Some{k}, Nil{}, q, o)), vs), Cd.Val.nil{}), kf), Cd.Val.pap{k, Cd.Quan.is_dead(q), Z}, kf):
   match o:
-    case Nv.Out{+s, +c, _, _, _}:
+    case Nv.Out{_, _, _, _, _}:
       (2n, {==})
 
 def pap.prj(o: Nv.Out, +k: List<&2, Word(8n)>, -kd: List<&2, Cd.Def>, +vs: Cd.Val, +Z: Cd.Val, +kf: List<&2, Cd.Frame>) ->
   K.KV(kd, N.St(Nv.Out.code(Nv.Prj.out(Some{k}, Nil{}, o)), N.en2(Z, P.pick(N.ms(Nv.Prj.out(Some{k}, Nil{}, o)), vs), Cd.Val.nil{}), kf), Cd.Val.pap{k, False{}, Z}, kf):
   match o:
-    case Nv.Out{+s, +c, _, _, _}:
+    case Nv.Out{_, _, _, _, _}:
       (2n, {==})
 
 def pap.mat(+m: Nv.Mode, +j: List<&2, Word(8n)>, a: Nv.Out, b: Nv.Out, +k: List<&2, Word(8n)>, -kd: List<&2, Cd.Def>, +vs: Cd.Val, +Z: Cd.Val, +kf: List<&2, Cd.Frame>) ->
   K.KV(kd, N.St(Nv.Out.code(Nv.Mat.out(Some{k}, Nil{}, m, j, a, b)), N.en2(Z, P.pick(N.ms(Nv.Mat.out(Some{k}, Nil{}, m, j, a, b)), vs), Cd.Val.nil{}), kf), Cd.Val.pap{k, False{}, Z}, kf):
   match a b:
-    case Nv.Out{+sh, +ch, _, _, _} Nv.Out{+sm, +cm, _, _, _}:
+    case Nv.Out{_, _, _, _, _} Nv.Out{_, _, _, _, _}:
       (2n, {==})
 
 def pap.run(u: Bk.Term, +sg: Nm.Trie<Nv.Sig>, +es: Gh.G, +k: List<&2, Word(8n)>, +Z: Cd.Val, -kd: List<&2, Cd.Def>, +kf: List<&2, Cd.Frame>, h: {El.Term.takes(u) == True{} : Bool}) ->
@@ -273,57 +273,57 @@ def pap.run(u: Bk.Term, +sg: Nm.Trie<Nv.Sig>, +es: Gh.G, +k: List<&2, Word(8n)>,
       pap.mat(o, j, Nv.Term.out(sg, a, Gh.tns(es), Some{k}, None{}, Nv.Mat.hit(o, L.arg0())), Nv.Term.out(sg, m, Gh.tns(es), Some{k}, None{}, Nv.Mat.miss(o, L.arg0())), k, kd, Gh.val(sg, es), Z, kf)
     case Bk.Term.Efq{}:
       (2n, {==})
-    case Bk.Term.Var{+z0}:
-      K.ff(K.KV(kd, Pd.stP(sg, Bk.Term.Var{z0}, es, Some{k}, Z, Nil{}, Pd.Pn.args{Nil{}}, kf), Cd.Val.pap{k, Nv.Term.is_dead_fun(Bk.Term.Var{z0}), Z}, kf), h)
-    case Bk.Term.Ref{+z0}:
-      K.ff(K.KV(kd, Pd.stP(sg, Bk.Term.Ref{z0}, es, Some{k}, Z, Nil{}, Pd.Pn.args{Nil{}}, kf), Cd.Val.pap{k, Nv.Term.is_dead_fun(Bk.Term.Ref{z0}), Z}, kf), h)
-    case Bk.Term.Ann{+z0, +z1}:
-      K.ff(K.KV(kd, Pd.stP(sg, Bk.Term.Ann{z0, z1}, es, Some{k}, Z, Nil{}, Pd.Pn.args{Nil{}}, kf), Cd.Val.pap{k, Nv.Term.is_dead_fun(Bk.Term.Ann{z0, z1}), Z}, kf), h)
-    case Bk.Term.Let{+z0, +z1, +z2}:
-      K.ff(K.KV(kd, Pd.stP(sg, Bk.Term.Let{z0, z1, z2}, es, Some{k}, Z, Nil{}, Pd.Pn.args{Nil{}}, kf), Cd.Val.pap{k, Nv.Term.is_dead_fun(Bk.Term.Let{z0, z1, z2}), Z}, kf), h)
-    case Bk.Term.Typ{+z0}:
-      K.ff(K.KV(kd, Pd.stP(sg, Bk.Term.Typ{z0}, es, Some{k}, Z, Nil{}, Pd.Pn.args{Nil{}}, kf), Cd.Val.pap{k, Nv.Term.is_dead_fun(Bk.Term.Typ{z0}), Z}, kf), h)
-    case Bk.Term.Min{+z0, +z1}:
-      K.ff(K.KV(kd, Pd.stP(sg, Bk.Term.Min{z0, z1}, es, Some{k}, Z, Nil{}, Pd.Pn.args{Nil{}}, kf), Cd.Val.pap{k, Nv.Term.is_dead_fun(Bk.Term.Min{z0, z1}), Z}, kf), h)
-    case Bk.Term.All{+z0, +z1, +z2}:
-      K.ff(K.KV(kd, Pd.stP(sg, Bk.Term.All{z0, z1, z2}, es, Some{k}, Z, Nil{}, Pd.Pn.args{Nil{}}, kf), Cd.Val.pap{k, Nv.Term.is_dead_fun(Bk.Term.All{z0, z1, z2}), Z}, kf), h)
-    case Bk.Term.App{+z0, +z1, +z2}:
-      K.ff(K.KV(kd, Pd.stP(sg, Bk.Term.App{z0, z1, z2}, es, Some{k}, Z, Nil{}, Pd.Pn.args{Nil{}}, kf), Cd.Val.pap{k, Nv.Term.is_dead_fun(Bk.Term.App{z0, z1, z2}), Z}, kf), h)
-    case Bk.Term.Sig{+z0, +z1, +z2}:
-      K.ff(K.KV(kd, Pd.stP(sg, Bk.Term.Sig{z0, z1, z2}, es, Some{k}, Z, Nil{}, Pd.Pn.args{Nil{}}, kf), Cd.Val.pap{k, Nv.Term.is_dead_fun(Bk.Term.Sig{z0, z1, z2}), Z}, kf), h)
-    case Bk.Term.Tup{+z0, +z1, +z2}:
-      K.ff(K.KV(kd, Pd.stP(sg, Bk.Term.Tup{z0, z1, z2}, es, Some{k}, Z, Nil{}, Pd.Pn.args{Nil{}}, kf), Cd.Val.pap{k, Nv.Term.is_dead_fun(Bk.Term.Tup{z0, z1, z2}), Z}, kf), h)
-    case Bk.Term.Enu{+z0}:
-      K.ff(K.KV(kd, Pd.stP(sg, Bk.Term.Enu{z0}, es, Some{k}, Z, Nil{}, Pd.Pn.args{Nil{}}, kf), Cd.Val.pap{k, Nv.Term.is_dead_fun(Bk.Term.Enu{z0}), Z}, kf), h)
-    case Bk.Term.Lab{+z0}:
-      K.ff(K.KV(kd, Pd.stP(sg, Bk.Term.Lab{z0}, es, Some{k}, Z, Nil{}, Pd.Pn.args{Nil{}}, kf), Cd.Val.pap{k, Nv.Term.is_dead_fun(Bk.Term.Lab{z0}), Z}, kf), h)
-    case Bk.Term.Eql{+z0, +z1, +z2}:
-      K.ff(K.KV(kd, Pd.stP(sg, Bk.Term.Eql{z0, z1, z2}, es, Some{k}, Z, Nil{}, Pd.Pn.args{Nil{}}, kf), Cd.Val.pap{k, Nv.Term.is_dead_fun(Bk.Term.Eql{z0, z1, z2}), Z}, kf), h)
+    case Bk.Term.Var{_}:
+      K.ff(K.KV(kd, Pd.stP(sg, u, es, Some{k}, Z, Nil{}, Pd.Pn.args{Nil{}}, kf), Cd.Val.pap{k, Nv.Term.is_dead_fun(u), Z}, kf), h)
+    case Bk.Term.Ref{_}:
+      K.ff(K.KV(kd, Pd.stP(sg, u, es, Some{k}, Z, Nil{}, Pd.Pn.args{Nil{}}, kf), Cd.Val.pap{k, Nv.Term.is_dead_fun(u), Z}, kf), h)
+    case Bk.Term.Ann{_, _}:
+      K.ff(K.KV(kd, Pd.stP(sg, u, es, Some{k}, Z, Nil{}, Pd.Pn.args{Nil{}}, kf), Cd.Val.pap{k, Nv.Term.is_dead_fun(u), Z}, kf), h)
+    case Bk.Term.Let{_, _, _}:
+      K.ff(K.KV(kd, Pd.stP(sg, u, es, Some{k}, Z, Nil{}, Pd.Pn.args{Nil{}}, kf), Cd.Val.pap{k, Nv.Term.is_dead_fun(u), Z}, kf), h)
+    case Bk.Term.Typ{_}:
+      K.ff(K.KV(kd, Pd.stP(sg, u, es, Some{k}, Z, Nil{}, Pd.Pn.args{Nil{}}, kf), Cd.Val.pap{k, Nv.Term.is_dead_fun(u), Z}, kf), h)
+    case Bk.Term.Min{_, _}:
+      K.ff(K.KV(kd, Pd.stP(sg, u, es, Some{k}, Z, Nil{}, Pd.Pn.args{Nil{}}, kf), Cd.Val.pap{k, Nv.Term.is_dead_fun(u), Z}, kf), h)
+    case Bk.Term.All{_, _, _}:
+      K.ff(K.KV(kd, Pd.stP(sg, u, es, Some{k}, Z, Nil{}, Pd.Pn.args{Nil{}}, kf), Cd.Val.pap{k, Nv.Term.is_dead_fun(u), Z}, kf), h)
+    case Bk.Term.App{_, _, _}:
+      K.ff(K.KV(kd, Pd.stP(sg, u, es, Some{k}, Z, Nil{}, Pd.Pn.args{Nil{}}, kf), Cd.Val.pap{k, Nv.Term.is_dead_fun(u), Z}, kf), h)
+    case Bk.Term.Sig{_, _, _}:
+      K.ff(K.KV(kd, Pd.stP(sg, u, es, Some{k}, Z, Nil{}, Pd.Pn.args{Nil{}}, kf), Cd.Val.pap{k, Nv.Term.is_dead_fun(u), Z}, kf), h)
+    case Bk.Term.Tup{_, _, _}:
+      K.ff(K.KV(kd, Pd.stP(sg, u, es, Some{k}, Z, Nil{}, Pd.Pn.args{Nil{}}, kf), Cd.Val.pap{k, Nv.Term.is_dead_fun(u), Z}, kf), h)
+    case Bk.Term.Enu{_}:
+      K.ff(K.KV(kd, Pd.stP(sg, u, es, Some{k}, Z, Nil{}, Pd.Pn.args{Nil{}}, kf), Cd.Val.pap{k, Nv.Term.is_dead_fun(u), Z}, kf), h)
+    case Bk.Term.Lab{_}:
+      K.ff(K.KV(kd, Pd.stP(sg, u, es, Some{k}, Z, Nil{}, Pd.Pn.args{Nil{}}, kf), Cd.Val.pap{k, Nv.Term.is_dead_fun(u), Z}, kf), h)
+    case Bk.Term.Eql{_, _, _}:
+      K.ff(K.KV(kd, Pd.stP(sg, u, es, Some{k}, Z, Nil{}, Pd.Pn.args{Nil{}}, kf), Cd.Val.pap{k, Nv.Term.is_dead_fun(u), Z}, kf), h)
     case Bk.Term.Rfl{}:
-      K.ff(K.KV(kd, Pd.stP(sg, Bk.Term.Rfl{}, es, Some{k}, Z, Nil{}, Pd.Pn.args{Nil{}}, kf), Cd.Val.pap{k, Nv.Term.is_dead_fun(Bk.Term.Rfl{}), Z}, kf), h)
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
-      K.ff(K.KV(kd, Pd.stP(sg, Bk.Term.Rwt{z0, z1, z2}, es, Some{k}, Z, Nil{}, Pd.Pn.args{Nil{}}, kf), Cd.Val.pap{k, Nv.Term.is_dead_fun(Bk.Term.Rwt{z0, z1, z2}), Z}, kf), h)
+      K.ff(K.KV(kd, Pd.stP(sg, u, es, Some{k}, Z, Nil{}, Pd.Pn.args{Nil{}}, kf), Cd.Val.pap{k, Nv.Term.is_dead_fun(u), Z}, kf), h)
+    case Bk.Term.Rwt{_, _, _}:
+      K.ff(K.KV(kd, Pd.stP(sg, u, es, Some{k}, Z, Nil{}, Pd.Pn.args{Nil{}}, kf), Cd.Val.pap{k, Nv.Term.is_dead_fun(u), Z}, kf), h)
 
 # and one that finds the argument x: its code is the code that knows of x
 def go.lam(+q: Bk.Quan, o: Nv.Out, +k: List<&2, Word(8n)>, -kd: List<&2, Cd.Def>, +vs: Cd.Val, +a: Cd.Val, +b: Cd.Val, +Z: Cd.Val, +kf: List<&2, Cd.Frame>) ->
   K.KR1(kd, N.St(Nv.Out.code(Nv.Lam.out(Some{k}, Nil{}, q, o)), N.en2(Z, P.pick(N.ms(Nv.Lam.out(Some{k}, Nil{}, q, o)), vs), Cd.Val.con{a, b}), kf),
     N.St(Nv.Out.code(Nv.Lam.out(Some{k}, L.arg0(), q, o)), N.en2(Z, P.pick(N.ms(Nv.Lam.out(Some{k}, L.arg0(), q, o)), vs), Cd.Val.con{a, b}), kf)):
   match o:
-    case Nv.Out{+s, +c, _, _, _}:
+    case Nv.Out{_, _, _, _, _}:
       (0n, {==})
 
 def go.prj(o: Nv.Out, +k: List<&2, Word(8n)>, -kd: List<&2, Cd.Def>, +vs: Cd.Val, +a: Cd.Val, +b: Cd.Val, +Z: Cd.Val, +kf: List<&2, Cd.Frame>) ->
   K.KR1(kd, N.St(Nv.Out.code(Nv.Prj.out(Some{k}, Nil{}, o)), N.en2(Z, P.pick(N.ms(Nv.Prj.out(Some{k}, Nil{}, o)), vs), Cd.Val.con{a, b}), kf),
     N.St(Nv.Out.code(Nv.Prj.out(Some{k}, L.arg0(), o)), N.en2(Z, P.pick(N.ms(Nv.Prj.out(Some{k}, L.arg0(), o)), vs), Cd.Val.con{a, b}), kf)):
   match o:
-    case Nv.Out{+s, +c, _, _, _}:
+    case Nv.Out{_, _, _, _, _}:
       (0n, {==})
 
 def go.mat(+m: Nv.Mode, +j: List<&2, Word(8n)>, h: Nv.Out, d: Nv.Out, +k: List<&2, Word(8n)>, -kd: List<&2, Cd.Def>, +vs: Cd.Val, +a: Cd.Val, +b: Cd.Val, +Z: Cd.Val, +kf: List<&2, Cd.Frame>) ->
   K.KR1(kd, N.St(Nv.Out.code(Nv.Mat.out(Some{k}, Nil{}, m, j, h, d)), N.en2(Z, P.pick(N.ms(Nv.Mat.out(Some{k}, Nil{}, m, j, h, d)), vs), Cd.Val.con{a, b}), kf),
     N.St(Nv.Out.code(Nv.Mat.out(Some{k}, L.arg0(), m, j, h, d)), N.en2(Z, P.pick(N.ms(Nv.Mat.out(Some{k}, L.arg0(), m, j, h, d)), vs), Cd.Val.con{a, b}), kf)):
   match h d:
-    case Nv.Out{+sh, +ch, _, _, _} Nv.Out{+sm, +cm, _, _, _}:
+    case Nv.Out{_, _, _, _, _} Nv.Out{_, _, _, _, _}:
       (0n, {==})
 
 def go.run(u: Bk.Term, +sg: Nm.Trie<Nv.Sig>, +es: Gh.G, +k: List<&2, Word(8n)>, +Z: Cd.Val, +q: Bk.Quan, +x: Gh.G, +Y: List<&2, Pd.FI>, -kd: List<&2, Cd.Def>, +kf: List<&2, Cd.Frame>, h: {El.Term.takes(u) == True{} : Bool}) ->
@@ -338,36 +338,36 @@ def go.run(u: Bk.Term, +sg: Nm.Trie<Nv.Sig>, +es: Gh.G, +k: List<&2, Word(8n)>, 
       go.mat(o, j, Nv.Term.out(sg, a, Gh.tns(es), Some{k}, None{}, Nv.Mat.hit(o, L.arg0())), Nv.Term.out(sg, m, Gh.tns(es), Some{k}, None{}, Nv.Mat.miss(o, L.arg0())), k, kd, Gh.val(sg, es), N.fl(Cd.Quan.is_dead(q)), Cd.Val.con{Gh.val(sg, x), Pd.plx(sg, Pd.ay(Y))}, Z, kf)
     case Bk.Term.Efq{}:
       (0n, {==})
-    case Bk.Term.Var{+z0}:
-      K.ff(K.KR1(kd, Pd.stP(sg, Bk.Term.Var{z0}, es, Some{k}, Z, Con{Pd.FI{q, x}, Y}, Pd.Pn.args{Nil{}}, kf), Pd.stP(sg, Bk.Term.Var{z0}, es, Some{k}, Z, Y, Pd.Pn.args{Con{Pd.AI{False{}, q, x}, Nil{}}}, kf)), h)
-    case Bk.Term.Ref{+z0}:
-      K.ff(K.KR1(kd, Pd.stP(sg, Bk.Term.Ref{z0}, es, Some{k}, Z, Con{Pd.FI{q, x}, Y}, Pd.Pn.args{Nil{}}, kf), Pd.stP(sg, Bk.Term.Ref{z0}, es, Some{k}, Z, Y, Pd.Pn.args{Con{Pd.AI{False{}, q, x}, Nil{}}}, kf)), h)
-    case Bk.Term.Ann{+z0, +z1}:
-      K.ff(K.KR1(kd, Pd.stP(sg, Bk.Term.Ann{z0, z1}, es, Some{k}, Z, Con{Pd.FI{q, x}, Y}, Pd.Pn.args{Nil{}}, kf), Pd.stP(sg, Bk.Term.Ann{z0, z1}, es, Some{k}, Z, Y, Pd.Pn.args{Con{Pd.AI{False{}, q, x}, Nil{}}}, kf)), h)
-    case Bk.Term.Let{+z0, +z1, +z2}:
-      K.ff(K.KR1(kd, Pd.stP(sg, Bk.Term.Let{z0, z1, z2}, es, Some{k}, Z, Con{Pd.FI{q, x}, Y}, Pd.Pn.args{Nil{}}, kf), Pd.stP(sg, Bk.Term.Let{z0, z1, z2}, es, Some{k}, Z, Y, Pd.Pn.args{Con{Pd.AI{False{}, q, x}, Nil{}}}, kf)), h)
-    case Bk.Term.Typ{+z0}:
-      K.ff(K.KR1(kd, Pd.stP(sg, Bk.Term.Typ{z0}, es, Some{k}, Z, Con{Pd.FI{q, x}, Y}, Pd.Pn.args{Nil{}}, kf), Pd.stP(sg, Bk.Term.Typ{z0}, es, Some{k}, Z, Y, Pd.Pn.args{Con{Pd.AI{False{}, q, x}, Nil{}}}, kf)), h)
-    case Bk.Term.Min{+z0, +z1}:
-      K.ff(K.KR1(kd, Pd.stP(sg, Bk.Term.Min{z0, z1}, es, Some{k}, Z, Con{Pd.FI{q, x}, Y}, Pd.Pn.args{Nil{}}, kf), Pd.stP(sg, Bk.Term.Min{z0, z1}, es, Some{k}, Z, Y, Pd.Pn.args{Con{Pd.AI{False{}, q, x}, Nil{}}}, kf)), h)
-    case Bk.Term.All{+z0, +z1, +z2}:
-      K.ff(K.KR1(kd, Pd.stP(sg, Bk.Term.All{z0, z1, z2}, es, Some{k}, Z, Con{Pd.FI{q, x}, Y}, Pd.Pn.args{Nil{}}, kf), Pd.stP(sg, Bk.Term.All{z0, z1, z2}, es, Some{k}, Z, Y, Pd.Pn.args{Con{Pd.AI{False{}, q, x}, Nil{}}}, kf)), h)
-    case Bk.Term.App{+z0, +z1, +z2}:
-      K.ff(K.KR1(kd, Pd.stP(sg, Bk.Term.App{z0, z1, z2}, es, Some{k}, Z, Con{Pd.FI{q, x}, Y}, Pd.Pn.args{Nil{}}, kf), Pd.stP(sg, Bk.Term.App{z0, z1, z2}, es, Some{k}, Z, Y, Pd.Pn.args{Con{Pd.AI{False{}, q, x}, Nil{}}}, kf)), h)
-    case Bk.Term.Sig{+z0, +z1, +z2}:
-      K.ff(K.KR1(kd, Pd.stP(sg, Bk.Term.Sig{z0, z1, z2}, es, Some{k}, Z, Con{Pd.FI{q, x}, Y}, Pd.Pn.args{Nil{}}, kf), Pd.stP(sg, Bk.Term.Sig{z0, z1, z2}, es, Some{k}, Z, Y, Pd.Pn.args{Con{Pd.AI{False{}, q, x}, Nil{}}}, kf)), h)
-    case Bk.Term.Tup{+z0, +z1, +z2}:
-      K.ff(K.KR1(kd, Pd.stP(sg, Bk.Term.Tup{z0, z1, z2}, es, Some{k}, Z, Con{Pd.FI{q, x}, Y}, Pd.Pn.args{Nil{}}, kf), Pd.stP(sg, Bk.Term.Tup{z0, z1, z2}, es, Some{k}, Z, Y, Pd.Pn.args{Con{Pd.AI{False{}, q, x}, Nil{}}}, kf)), h)
-    case Bk.Term.Enu{+z0}:
-      K.ff(K.KR1(kd, Pd.stP(sg, Bk.Term.Enu{z0}, es, Some{k}, Z, Con{Pd.FI{q, x}, Y}, Pd.Pn.args{Nil{}}, kf), Pd.stP(sg, Bk.Term.Enu{z0}, es, Some{k}, Z, Y, Pd.Pn.args{Con{Pd.AI{False{}, q, x}, Nil{}}}, kf)), h)
-    case Bk.Term.Lab{+z0}:
-      K.ff(K.KR1(kd, Pd.stP(sg, Bk.Term.Lab{z0}, es, Some{k}, Z, Con{Pd.FI{q, x}, Y}, Pd.Pn.args{Nil{}}, kf), Pd.stP(sg, Bk.Term.Lab{z0}, es, Some{k}, Z, Y, Pd.Pn.args{Con{Pd.AI{False{}, q, x}, Nil{}}}, kf)), h)
-    case Bk.Term.Eql{+z0, +z1, +z2}:
-      K.ff(K.KR1(kd, Pd.stP(sg, Bk.Term.Eql{z0, z1, z2}, es, Some{k}, Z, Con{Pd.FI{q, x}, Y}, Pd.Pn.args{Nil{}}, kf), Pd.stP(sg, Bk.Term.Eql{z0, z1, z2}, es, Some{k}, Z, Y, Pd.Pn.args{Con{Pd.AI{False{}, q, x}, Nil{}}}, kf)), h)
+    case Bk.Term.Var{_}:
+      K.ff(K.KR1(kd, Pd.stP(sg, u, es, Some{k}, Z, Con{Pd.FI{q, x}, Y}, Pd.Pn.args{Nil{}}, kf), Pd.stP(sg, u, es, Some{k}, Z, Y, Pd.Pn.args{Con{Pd.AI{False{}, q, x}, Nil{}}}, kf)), h)
+    case Bk.Term.Ref{_}:
+      K.ff(K.KR1(kd, Pd.stP(sg, u, es, Some{k}, Z, Con{Pd.FI{q, x}, Y}, Pd.Pn.args{Nil{}}, kf), Pd.stP(sg, u, es, Some{k}, Z, Y, Pd.Pn.args{Con{Pd.AI{False{}, q, x}, Nil{}}}, kf)), h)
+    case Bk.Term.Ann{_, _}:
+      K.ff(K.KR1(kd, Pd.stP(sg, u, es, Some{k}, Z, Con{Pd.FI{q, x}, Y}, Pd.Pn.args{Nil{}}, kf), Pd.stP(sg, u, es, Some{k}, Z, Y, Pd.Pn.args{Con{Pd.AI{False{}, q, x}, Nil{}}}, kf)), h)
+    case Bk.Term.Let{_, _, _}:
+      K.ff(K.KR1(kd, Pd.stP(sg, u, es, Some{k}, Z, Con{Pd.FI{q, x}, Y}, Pd.Pn.args{Nil{}}, kf), Pd.stP(sg, u, es, Some{k}, Z, Y, Pd.Pn.args{Con{Pd.AI{False{}, q, x}, Nil{}}}, kf)), h)
+    case Bk.Term.Typ{_}:
+      K.ff(K.KR1(kd, Pd.stP(sg, u, es, Some{k}, Z, Con{Pd.FI{q, x}, Y}, Pd.Pn.args{Nil{}}, kf), Pd.stP(sg, u, es, Some{k}, Z, Y, Pd.Pn.args{Con{Pd.AI{False{}, q, x}, Nil{}}}, kf)), h)
+    case Bk.Term.Min{_, _}:
+      K.ff(K.KR1(kd, Pd.stP(sg, u, es, Some{k}, Z, Con{Pd.FI{q, x}, Y}, Pd.Pn.args{Nil{}}, kf), Pd.stP(sg, u, es, Some{k}, Z, Y, Pd.Pn.args{Con{Pd.AI{False{}, q, x}, Nil{}}}, kf)), h)
+    case Bk.Term.All{_, _, _}:
+      K.ff(K.KR1(kd, Pd.stP(sg, u, es, Some{k}, Z, Con{Pd.FI{q, x}, Y}, Pd.Pn.args{Nil{}}, kf), Pd.stP(sg, u, es, Some{k}, Z, Y, Pd.Pn.args{Con{Pd.AI{False{}, q, x}, Nil{}}}, kf)), h)
+    case Bk.Term.App{_, _, _}:
+      K.ff(K.KR1(kd, Pd.stP(sg, u, es, Some{k}, Z, Con{Pd.FI{q, x}, Y}, Pd.Pn.args{Nil{}}, kf), Pd.stP(sg, u, es, Some{k}, Z, Y, Pd.Pn.args{Con{Pd.AI{False{}, q, x}, Nil{}}}, kf)), h)
+    case Bk.Term.Sig{_, _, _}:
+      K.ff(K.KR1(kd, Pd.stP(sg, u, es, Some{k}, Z, Con{Pd.FI{q, x}, Y}, Pd.Pn.args{Nil{}}, kf), Pd.stP(sg, u, es, Some{k}, Z, Y, Pd.Pn.args{Con{Pd.AI{False{}, q, x}, Nil{}}}, kf)), h)
+    case Bk.Term.Tup{_, _, _}:
+      K.ff(K.KR1(kd, Pd.stP(sg, u, es, Some{k}, Z, Con{Pd.FI{q, x}, Y}, Pd.Pn.args{Nil{}}, kf), Pd.stP(sg, u, es, Some{k}, Z, Y, Pd.Pn.args{Con{Pd.AI{False{}, q, x}, Nil{}}}, kf)), h)
+    case Bk.Term.Enu{_}:
+      K.ff(K.KR1(kd, Pd.stP(sg, u, es, Some{k}, Z, Con{Pd.FI{q, x}, Y}, Pd.Pn.args{Nil{}}, kf), Pd.stP(sg, u, es, Some{k}, Z, Y, Pd.Pn.args{Con{Pd.AI{False{}, q, x}, Nil{}}}, kf)), h)
+    case Bk.Term.Lab{_}:
+      K.ff(K.KR1(kd, Pd.stP(sg, u, es, Some{k}, Z, Con{Pd.FI{q, x}, Y}, Pd.Pn.args{Nil{}}, kf), Pd.stP(sg, u, es, Some{k}, Z, Y, Pd.Pn.args{Con{Pd.AI{False{}, q, x}, Nil{}}}, kf)), h)
+    case Bk.Term.Eql{_, _, _}:
+      K.ff(K.KR1(kd, Pd.stP(sg, u, es, Some{k}, Z, Con{Pd.FI{q, x}, Y}, Pd.Pn.args{Nil{}}, kf), Pd.stP(sg, u, es, Some{k}, Z, Y, Pd.Pn.args{Con{Pd.AI{False{}, q, x}, Nil{}}}, kf)), h)
     case Bk.Term.Rfl{}:
-      K.ff(K.KR1(kd, Pd.stP(sg, Bk.Term.Rfl{}, es, Some{k}, Z, Con{Pd.FI{q, x}, Y}, Pd.Pn.args{Nil{}}, kf), Pd.stP(sg, Bk.Term.Rfl{}, es, Some{k}, Z, Y, Pd.Pn.args{Con{Pd.AI{False{}, q, x}, Nil{}}}, kf)), h)
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
-      K.ff(K.KR1(kd, Pd.stP(sg, Bk.Term.Rwt{z0, z1, z2}, es, Some{k}, Z, Con{Pd.FI{q, x}, Y}, Pd.Pn.args{Nil{}}, kf), Pd.stP(sg, Bk.Term.Rwt{z0, z1, z2}, es, Some{k}, Z, Y, Pd.Pn.args{Con{Pd.AI{False{}, q, x}, Nil{}}}, kf)), h)
+      K.ff(K.KR1(kd, Pd.stP(sg, u, es, Some{k}, Z, Con{Pd.FI{q, x}, Y}, Pd.Pn.args{Nil{}}, kf), Pd.stP(sg, u, es, Some{k}, Z, Y, Pd.Pn.args{Con{Pd.AI{False{}, q, x}, Nil{}}}, kf)), h)
+    case Bk.Term.Rwt{_, _, _}:
+      K.ff(K.KR1(kd, Pd.stP(sg, u, es, Some{k}, Z, Con{Pd.FI{q, x}, Y}, Pd.Pn.args{Nil{}}, kf), Pd.stP(sg, u, es, Some{k}, Z, Y, Pd.Pn.args{Con{Pd.AI{False{}, q, x}, Nil{}}}, kf)), h)
 
 # No argument is left that the code knows of: the walk waits, or it goes on with
 # the first one of Y.
@@ -380,13 +380,13 @@ def k.nil(Y: List<&2, Pd.FI>, me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +u:
       KW.wait{u, es, ht, hs, Rw.clo.run(u, sg, es, kd, kf, ht), wait.e(False{}, ds, u, es, w, F, ht, hw)}
     case Nil{} Some{+k}:
       KW.wait{u, es, ht, hs, pap.run(u, sg, es, k, Z, kd, kf, ht), wait.e(True{}, ds, u, es, w, F, ht, hw)}
-    case Con{Pd.FI{+q, +x}, +rest} None{}:
-      K.ff(KWof(ds, sg, kd, None{}, Z, Con{Pd.FI{q, x}, rest}, kf, F, u, es, Pd.Pn.args{Nil{}}, w), hl)
+    case Con{Pd.FI{_, _}, _} None{}:
+      K.ff(KWof(ds, sg, kd, me, Z, Y, kf, F, u, es, Pd.Pn.args{Nil{}}, w), hl)
     case Con{Pd.FI{+q, +x}, +rest} Some{+k}:
       +p1 = {Pd.Pn.args{Con{Pd.AI{False{}, q, x}, Nil{}}} : Pd.Pn}
-      +Y1 = {Con{Pd.FI{q, x}, rest} : List<&2, Pd.FI>}
-      kw.pre(sg, kf, Some{k}, Z, ds, kd, Pd.stP(sg, u, es, Some{k}, Z, Y1, Pd.Pn.args{Nil{}}, kf), El.Term.spine(Pd.ag(p1, rest), El.Term.subst(u, Gh.te(es), 0n)), w, W.WP(u, Gh.te(es), Pd.ag(p1, rest)), Pd.stP(sg, u, es, Some{k}, Z, rest, p1, kf), F,
-        K.kr.of1(kd, Pd.stP(sg, u, es, Some{k}, Z, Y1, Pd.Pn.args{Nil{}}, kf), Pd.stP(sg, u, es, Some{k}, Z, rest, p1, kf), go.run(u, sg, es, k, Z, q, x, rest, kd, kf, ht)),
+      +Y1 = {Y : List<&2, Pd.FI>}
+      kw.pre(sg, kf, me, Z, ds, kd, Pd.stP(sg, u, es, me, Z, Y1, Pd.Pn.args{Nil{}}, kf), El.Term.spine(Pd.ag(p1, rest), El.Term.subst(u, Gh.te(es), 0n)), w, W.WP(u, Gh.te(es), Pd.ag(p1, rest)), Pd.stP(sg, u, es, me, Z, rest, p1, kf), F,
+        K.kr.of1(kd, Pd.stP(sg, u, es, me, Z, Y1, Pd.Pn.args{Nil{}}, kf), Pd.stP(sg, u, es, me, Z, rest, p1, kf), go.run(u, sg, es, k, Z, q, x, rest, kd, kf, ht)),
         f(q, x, rest, hp, hl.more(rest, k, q, x, u, es, hl)))
 
 # Values
@@ -416,7 +416,7 @@ def vx.q(tree: Bool, +q: Bk.Quan, -ds: List<&2, Bk.Def>, -x: Bk.Term, h: Ev.Vx(t
     case True{}:
       {==}
     case False{}:
-      Pd.or.r(Bool.not(El.Quan.live(q)), El.Eval.vals(ds, x, False{}), h)
+      Pd.or.r(Bool.not(El.Quan.live(q)), El.Eval.vals(ds, x, tree), h)
 
 def vx.f(fs: List<&2, Pd.FI>, +t: Bool, +ds: List<&2, Bk.Def>, h: Pd.FOk(fs, False{}, t, ds)) -> {El.Eval.vals(ds, Pd.bt(fs), False{}) == True{} : Bool}:
   match fs:
@@ -432,7 +432,7 @@ def vx.fds(tree: Bool, +fs: List<&2, Pd.FI>, +t: Bool, +q: Bk.Quan, +ds: List<&2
     case True{}:
       {==}
     case False{}:
-      Pd.or.r(Bool.not(El.Quan.live(q)), El.Eval.vals(ds, Pd.bt(fs), False{}), vx.f(fs, t, ds, h))
+      Pd.or.r(Bool.not(El.Quan.live(q)), El.Eval.vals(ds, Pd.bt(fs), tree), vx.f(fs, t, ds, h))
 
 def iok.q1(+tree: Bool, +t: Bool, q: Bk.Quan, +x: Gh.G, -ds: List<&2, Bk.Def>, hq: {Cd.Quan.is_dead(q) == False{} : Bool}, h: Pd.IOk(tree, t, q, x, ds)) -> Pd.IOk(tree, t, Bk.Quan.Q1{}, x, ds):
   match q:
@@ -499,7 +499,7 @@ def con.ok(d0: Bool, d: Bool, t: Bool, tree: Bool, -fx: Bool, hd: {d0 == d : Boo
     case False{} _ True{} _:
       {==}
     case False{} True{} False{} _:
-      K.ff({fx == True{} : Bool}, hd)
+      K.ff({fx == d : Bool}, hd)
     case False{} False{} False{} True{}:
       h
     case False{} False{} False{} False{}:
@@ -513,7 +513,7 @@ def con.ok2(d0: Bool, d: Bool, t: Bool, tree: Bool, -fx: Bool, hd: {d0 == d : Bo
     case False{} _ True{} _:
       {==}
     case False{} True{} False{} _:
-      K.ff({fx == True{} : Bool}, hd)
+      K.ff({fx == d : Bool}, hd)
     case False{} False{} False{} True{}:
       h
     case False{} False{} False{} False{}:
@@ -527,7 +527,7 @@ def con.ok3(d0: Bool, d: Bool, t: Bool, tree: Bool, -fx: Bool, hd: {d0 == d : Bo
     case False{} _ True{} _:
       {==}
     case False{} True{} False{} _:
-      K.ff({fx == True{} : Bool}, hd)
+      K.ff({fx == d : Bool}, hd)
     case False{} False{} False{} True{}:
       h
     case False{} False{} False{} False{}:

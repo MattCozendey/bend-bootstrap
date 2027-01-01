@@ -101,14 +101,14 @@ def nodes(-xs: Pi.Is(), -y: Nat, +ps: List<&2, Pi.Pc>, +r: Nat, +o: Nat, +late: 
 def whole(+c: Nt.Ins, +n: U32, +t: U32, w: Pi.Reg, -p: Nat) -> {Nat.is_le(Z(Em.Ins.put(c, n, Em.At.whole(Pi.Here(t, w, p)))), Z(Em.Ins.put(c, n, Pi.Here(t, w, 0n)))) == True{} : Bool}:
   match w:
     case Pi.Reg.global{}:
-      K.le.refl(Z(Em.Ins.put(c, n, Pi.Here(t, Pi.Reg.global{}, 0n))))
+      K.le.refl(Z(Em.Ins.put(c, n, Pi.Here(t, w, 0n))))
     case Pi.Reg.local{+h}:
-      K.le.refl(Z(Em.Ins.put(c, n, Pi.Here(t, Pi.Reg.local{h}, 0n))))
+      K.le.refl(Z(Em.Ins.put(c, n, Pi.Here(t, w, 0n))))
 
 def past2(+c: Nt.Ins, +n: U32, +t: U32, w: Pi.Reg, +p: Nat) -> {Nat.is_le(Z(Em.Ins.put(c, n, Em.At.past(Pi.Here(t, w, p), 2n))), Z(Em.Ins.put(c, n, Pi.Here(t, w, Nat.add(p, 16n))))) == True{} : Bool}:
   match w:
     case Pi.Reg.global{}:
-      K.le.refl(Z(Em.Ins.put(c, n, Pi.Here(t, Pi.Reg.global{}, Nat.add(p, 16n)))))
+      K.le.refl(Z(Em.Ins.put(c, n, Pi.Here(t, w, Nat.add(p, 16n)))))
     case Pi.Reg.local{+h}:
       %U.add(p, 16n) : {Nat.is_le(Z(Em.Ins.put(c, n, Em.At{t, Em.Hp.local{h, U32.add(U32.from_nat(p), 16)}})), Z(Em.Ins.put(c, n, Em.At{t, Em.Hp.local{h, _}}))) == True{} : Bool}
       K.le.refl(Z(Em.Ins.put(c, n, Em.At{t, Em.Hp.local{h, U32.add(U32.from_nat(p), 16)}})))
@@ -116,7 +116,7 @@ def past2(+c: Nt.Ins, +n: U32, +t: U32, w: Pi.Reg, +p: Nat) -> {Nat.is_le(Z(Em.I
 def past3(+c: Nt.Ins, +n: U32, +t: U32, w: Pi.Reg, +p: Nat) -> {Nat.is_le(Z(Em.Ins.put(c, n, Em.At.past(Pi.Here(t, w, p), 3n))), Z(Em.Ins.put(c, n, Pi.Here(t, w, Nat.add(p, 24n))))) == True{} : Bool}:
   match w:
     case Pi.Reg.global{}:
-      K.le.refl(Z(Em.Ins.put(c, n, Pi.Here(t, Pi.Reg.global{}, Nat.add(p, 24n)))))
+      K.le.refl(Z(Em.Ins.put(c, n, Pi.Here(t, w, Nat.add(p, 24n)))))
     case Pi.Reg.local{+h}:
       %U.add(p, 24n) : {Nat.is_le(Z(Em.Ins.put(c, n, Em.At{t, Em.Hp.local{h, U32.add(U32.from_nat(p), 24)}})), Z(Em.Ins.put(c, n, Em.At{t, Em.Hp.local{h, _}}))) == True{} : Bool}
       K.le.refl(Z(Em.Ins.put(c, n, Em.At{t, Em.Hp.local{h, U32.add(U32.from_nat(p), 24)}})))
@@ -140,8 +140,8 @@ def plain(+a: Nat, +n: Nat, h: {Nat.is_le(a, n) == True{} : Bool}) -> {Nat.is_le
 # the same, once the high half is 1
 def top(x: U32) -> {Nat.is_le(Sc.Sleb.room(7n, 0, Lb.Leb.next(1, x)), 4n) == True{} : Bool}:
   match x:
-    case U32{WCon{b0, WCon{b1, WCon{b2, WCon{b3, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WCon{b8, WCon{b9, WCon{b10, WCon{b11, WCon{b12, WCon{b13, WCon{b14, WCon{b15, WCon{b16, WCon{b17, WCon{b18, WCon{b19, WCon{b20, WCon{b21, WCon{b22, WCon{b23, WCon{b24, WCon{b25, WCon{b26, WCon{b27, WCon{b28, WCon{b29, WCon{b30, WCon{b31, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
-      +y = {Lb.Leb.next(1, U32{WCon{b0, WCon{b1, WCon{b2, WCon{b3, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WCon{b8, WCon{b9, WCon{b10, WCon{b11, WCon{b12, WCon{b13, WCon{b14, WCon{b15, WCon{b16, WCon{b17, WCon{b18, WCon{b19, WCon{b20, WCon{b21, WCon{b22, WCon{b23, WCon{b24, WCon{b25, WCon{b26, WCon{b27, WCon{b28, WCon{b29, WCon{b30, WCon{b31, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}) : U32}
+    case U32{WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
+      +y = {Lb.Leb.next(1, x) : U32}
       Nu.sleb.step(6n, y, 3n, Nu.sleb.step(5n, Lb.Leb.next(0, y), 2n, Nu.sleb.step(4n, Lb.Leb.next(0, Lb.Leb.next(0, y)), 1n, {==})))
 
 def hdr2(f: Nt.Fn) -> {Nat.is_le(Z(Em.Wd.put(Nt.Wd.hdr{2n, f}, Nil{})), 8n) == True{} : Bool}:
@@ -449,17 +449,17 @@ def ptr.part(+r: Nat, +o: Nat, +a: Nat, +s: Nat, +f: Nat, +z: Nat, h: {Nat.is_le
 def ptr.size(q: Bk.Quan, d: Bool, +p: Nat) -> {Nat.is_le(Sc.Sleb.room(10n, Em.Hi(Em.Kind.pair(q), U32.or(64, Em.Wd.ptr.flags(d, 2n))), U32.from_nat(p)), 7n) == True{} : Bool}:
   match q d:
     case Bk.Quan.Q0{} False{}:
-      ins.high(Em.Hi(Em.Kind.pair(Bk.Quan.Q0{}), U32.or(64, Em.Wd.ptr.flags(False{}, 2n))), U32.from_nat(p), {==}, {==}, {==})
+      ins.high(Em.Hi(Em.Kind.pair(q), U32.or(64, Em.Wd.ptr.flags(d, 2n))), U32.from_nat(p), {==}, {==}, {==})
     case Bk.Quan.Q0{} True{}:
-      ins.high(Em.Hi(Em.Kind.pair(Bk.Quan.Q0{}), U32.or(64, Em.Wd.ptr.flags(True{}, 2n))), U32.from_nat(p), {==}, {==}, {==})
+      ins.high(Em.Hi(Em.Kind.pair(q), U32.or(64, Em.Wd.ptr.flags(d, 2n))), U32.from_nat(p), {==}, {==}, {==})
     case Bk.Quan.Q1{} False{}:
-      ins.high(Em.Hi(Em.Kind.pair(Bk.Quan.Q1{}), U32.or(64, Em.Wd.ptr.flags(False{}, 2n))), U32.from_nat(p), {==}, {==}, {==})
+      ins.high(Em.Hi(Em.Kind.pair(q), U32.or(64, Em.Wd.ptr.flags(d, 2n))), U32.from_nat(p), {==}, {==}, {==})
     case Bk.Quan.Q1{} True{}:
-      ins.high(Em.Hi(Em.Kind.pair(Bk.Quan.Q1{}), U32.or(64, Em.Wd.ptr.flags(True{}, 2n))), U32.from_nat(p), {==}, {==}, {==})
+      ins.high(Em.Hi(Em.Kind.pair(q), U32.or(64, Em.Wd.ptr.flags(d, 2n))), U32.from_nat(p), {==}, {==}, {==})
     case Bk.Quan.Q2{} False{}:
-      ins.high(Em.Hi(Em.Kind.pair(Bk.Quan.Q2{}), U32.or(64, Em.Wd.ptr.flags(False{}, 2n))), U32.from_nat(p), {==}, {==}, {==})
+      ins.high(Em.Hi(Em.Kind.pair(q), U32.or(64, Em.Wd.ptr.flags(d, 2n))), U32.from_nat(p), {==}, {==}, {==})
     case Bk.Quan.Q2{} True{}:
-      ins.high(Em.Hi(Em.Kind.pair(Bk.Quan.Q2{}), U32.or(64, Em.Wd.ptr.flags(True{}, 2n))), U32.from_nat(p), {==}, {==}, {==})
+      ins.high(Em.Hi(Em.Kind.pair(q), U32.or(64, Em.Wd.ptr.flags(d, 2n))), U32.from_nat(p), {==}, {==}, {==})
 
 def new.pair(k: Em.Known, +q: Bk.Quan, +a: Nt.Exp, +b: Nt.Exp, +r: Nat, +o: Nat, +h: U32, +p: Nat, +x: Pi.Is(), +hh: {Nat.is_le(Lk.Uleb.room(h), r) == True{} : Bool}, +pend: Pi.Pend(o, p)) ->
   {Nat.is_le(Z(Em.New.put(k, Nt.Cell.pair{q}, [a, b], h, U32.from_nat(p), x)), Nat.add(Nat.add(28n, Nat.add(Nat.mul(3n, r), Nat.mul(2n, o))), Z(x))) == True{} : Bool}:
@@ -656,15 +656,15 @@ def is.fields(s: Nt.Special, +r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +w
   {Nat.is_le(Z(Em.Is.fields(s, n, t, x)), Nat.add(Nat.add(22n, Nat.mul(2n, r)), Z(x))) == True{} : Bool}:
   match s:
     case Nt.Special.zero{}:
-      fields.any(Nat.is_eq(Em.Special.count(Nt.Special.zero{}), n), r, o, late, l, t, w, p, n, x, cx, few)
+      fields.any(Nat.is_eq(Em.Special.count(s), n), r, o, late, l, t, w, p, n, x, cx, few)
     case Nt.Special.succ{}:
-      fields.any(Nat.is_eq(Em.Special.count(Nt.Special.succ{}), n), r, o, late, l, t, w, p, n, x, cx, few)
+      fields.any(Nat.is_eq(Em.Special.count(s), n), r, o, late, l, t, w, p, n, x, cx, few)
     case Nt.Special.wnil{}:
-      fields.any(Nat.is_eq(Em.Special.count(Nt.Special.wnil{}), n), r, o, late, l, t, w, p, n, x, cx, few)
+      fields.any(Nat.is_eq(Em.Special.count(s), n), r, o, late, l, t, w, p, n, x, cx, few)
     case Nt.Special.wcon{}:
-      fields.any(Nat.is_eq(Em.Special.count(Nt.Special.wcon{}), n), r, o, late, l, t, w, p, n, x, cx, few)
+      fields.any(Nat.is_eq(Em.Special.count(s), n), r, o, late, l, t, w, p, n, x, cx, few)
     case Nt.Special.u32{}:
-      fields.any(Nat.is_eq(Em.Special.count(Nt.Special.u32{}), n), r, o, late, l, t, w, p, n, x, cx, few)
+      fields.any(Nat.is_eq(Em.Special.count(s), n), r, o, late, l, t, w, p, n, x, cx, few)
     case Nt.Special.none{}:
       room(Z(Em.Is.count(n, x)), Z(x), 9n, Nat.add(22n, Nat.mul(2n, r)), count(n, r, o, late, l, t, w, p, x, cx, few), {==})
 
@@ -686,15 +686,15 @@ def is.exact(s: Nt.Special, +r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +w:
   {Nat.is_le(Z(Em.Is.exact(s, k, n, t, x)), Nat.add(Nat.add(61n, Nat.mul(4n, r)), Z(x))) == True{} : Bool}:
   match s:
     case Nt.Special.zero{}:
-      exact.any(Nat.is_eq(Em.Special.count(Nt.Special.zero{}), n), r, o, late, l, t, w, p, Nt.Special.zero{}, k, n, x, cx, few)
+      exact.any(Nat.is_eq(Em.Special.count(s), n), r, o, late, l, t, w, p, s, k, n, x, cx, few)
     case Nt.Special.succ{}:
-      exact.any(Nat.is_eq(Em.Special.count(Nt.Special.succ{}), n), r, o, late, l, t, w, p, Nt.Special.succ{}, k, n, x, cx, few)
+      exact.any(Nat.is_eq(Em.Special.count(s), n), r, o, late, l, t, w, p, s, k, n, x, cx, few)
     case Nt.Special.wnil{}:
-      exact.any(Nat.is_eq(Em.Special.count(Nt.Special.wnil{}), n), r, o, late, l, t, w, p, Nt.Special.wnil{}, k, n, x, cx, few)
+      exact.any(Nat.is_eq(Em.Special.count(s), n), r, o, late, l, t, w, p, s, k, n, x, cx, few)
     case Nt.Special.wcon{}:
-      exact.any(Nat.is_eq(Em.Special.count(Nt.Special.wcon{}), n), r, o, late, l, t, w, p, Nt.Special.wcon{}, k, n, x, cx, few)
+      exact.any(Nat.is_eq(Em.Special.count(s), n), r, o, late, l, t, w, p, s, k, n, x, cx, few)
     case Nt.Special.u32{}:
-      exact.any(Nat.is_eq(Em.Special.count(Nt.Special.u32{}), n), r, o, late, l, t, w, p, Nt.Special.u32{}, k, n, x, cx, few)
+      exact.any(Nat.is_eq(Em.Special.count(s), n), r, o, late, l, t, w, p, s, k, n, x, cx, few)
     case Nt.Special.none{}:
       room(Z(Em.Is.cell(n, k, x)), Z(x), 20n, Nat.add(61n, Nat.mul(4n, r)), cell(n, r, o, late, l, t, w, p, k, x, cx, few), {==})
 

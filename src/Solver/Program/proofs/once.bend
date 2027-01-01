@@ -129,7 +129,7 @@ def other_step(b: Bool, +ds: Defs(), +n: Name(), +k: Name(), +m: Nat, +i: Nat, -
     case True{}:
       +hn2 : {Lv.Book.index(ds, k) == Some{i} : Maybe<&2, Nat>} = (%Np.name.eq(n, k, eb) : {Lv.Book.index(ds, _) == Some{i} : Maybe<&2, Nat>}; hn)
       +mi : {m == i : Nat} = Equal.cong(Maybe<&2, Nat>, Nat, x => Index.or(x), Some{m}, Some{i}, Equal.trans(Maybe<&2, Nat>, Some{m}, Lv.Book.index(ds, k), Some{i}, Equal.sym(Maybe<&2, Nat>, Lv.Book.index(ds, k), Some{m}, hk), hn2))
-      K.ff({1n+c == 0n : Nat}, Equal.trans(Bool, False{}, Nat.is_lt(i, i), True{}, Equal.sym(Bool, Nat.is_lt(i, i), False{}, lt_self(i)), (%mi : {Nat.is_lt(_, i) == True{} : Bool}; lt)))
+      K.ff({1n+c == 0n : Nat}, Equal.trans(Bool, False{}, Nat.is_lt(i, i), b, Equal.sym(Bool, Nat.is_lt(i, i), False{}, lt_self(i)), (%mi : {Nat.is_lt(_, i) == b : Bool}; lt)))
     case False{}:
       ih
 
@@ -138,7 +138,7 @@ def none_after(+ds: Defs(), rest: Defs(), +i: Nat, +k: Name(), +m: Nat, +hk: {Lv
   match rest fs:
     case Nil{} _:
       {==}
-    case Con{Bk.Def{+n, +T, +v, +o}, +r} Sp.And{hn, more}:
+    case Con{Bk.Def{+n, +T, _, _}, +r} Sp.And{hn, more}:
       other_step(Sd.Name.is_eq(n, k), ds, n, k, m, i, Sl.Defs.count(r, k), {==}, hk, lt, hn, none_after(ds, r, 1n+i, k, m, hk, lt_next(m, i, lt), more))
 
 def Is.some(m: Maybe<Bk.Def>) -> Data:
@@ -172,7 +172,7 @@ def keep_step(b: Bool, h: Bool, +ks: Names(), +n: Name(), +k: Name(), -T: Bk.Ter
       ih
     case True{} False{}:
       K.ff({Sl.Defs.count(D.Defs.keep(r, ks), k) == 1n+Sl.Defs.count(r, k) : Nat},
-        Equal.trans(Bool, False{}, Th.Names.has(ks, n), True{}, Equal.sym(Bool, Th.Names.has(ks, n), False{}, eh), (%Equal.sym(Name(), n, k, Np.name.eq(n, k, eb)) : {Th.Names.has(ks, _) == True{} : Bool}; hk)))
+        Equal.trans(Bool, h, Th.Names.has(ks, n), b, Equal.sym(Bool, Th.Names.has(ks, n), h, eh), (%Equal.sym(Name(), n, k, Np.name.eq(n, k, eb)) : {Th.Names.has(ks, _) == b : Bool}; hk)))
 
 def keep_count(ds: Defs(), +ks: Names(), +k: Name(), +hk: {Th.Names.has(ks, k) == True{} : Bool}) -> {Sl.Defs.count(D.Defs.keep(ds, ks), k) == Sl.Defs.count(ds, k) : Nat}:
   match ds:
@@ -200,11 +200,11 @@ def same_names(ds: Defs(), es: Defs(), h: L.Defs.Resealed(ds, es)) -> {Sl.Defs.n
   match ds es h:
     case Nil{} Nil{} _:
       {==}
-    case Nil{} Con{d, more} h:
-      Empty.absurd({Nil{} == Sl.Defs.names(Con{d, more}) : Names()}, h)
-    case Con{d, rest} Nil{} h:
-      Empty.absurd({Sl.Defs.names(Con{d, rest}) == Nil{} : Names()}, h)
-    case Con{Bk.Def{+k, _, _, _}, +rest} Con{Bk.Def{j, _, _, _}, +more} Tuple{ek, Tuple{_, Tuple{_, Tuple{_, h}}}}:
+    case Nil{} Con{_, _} h:
+      Empty.absurd({ds == Sl.Defs.names(es) : Names()}, h)
+    case Con{_, _} Nil{} h:
+      Empty.absurd({Sl.Defs.names(ds) == es : Names()}, h)
+    case Con{Bk.Def{+k, _, _, _}, +rest} Con{Bk.Def{_, _, _, _}, +more} Tuple{ek, Tuple{_, Tuple{_, Tuple{_, h}}}}:
       %ek : {Con{k, Sl.Defs.names(rest)} == Con{_, Sl.Defs.names(more)} : Names()}
       Equal.cong(Names(), Names(), x => Con{k, x}, Sl.Defs.names(rest), Sl.Defs.names(more), same_names(rest, more, h))
 
@@ -235,9 +235,9 @@ def seals(fs: Defs(), gs: Defs(), +ds: Defs(), -es: Defs(), +ks: Names(), +g: Sp
   match fs gs rs st:
     case Nil{} _ _ _:
       Unit{}
-    case Con{d, rest} Nil{} rs _:
-      Empty.absurd(Sl.Goals.Proven(es, Sf.Opaques(D.Defs.keep(Con{d, rest}, ks))), rs)
-    case Con{Bk.Def{+k, +T, +v, +o}, +rest} Con{Bk.Def{j, U, w, p}, more} Tuple{ek, Tuple{_, Tuple{eo, Tuple{_, rs}}}} Tuple{st, sts}:
+    case Con{_, _} Nil{} rs _:
+      Empty.absurd(Sl.Goals.Proven(es, Sf.Opaques(D.Defs.keep(fs, ks))), rs)
+    case Con{Bk.Def{+k, +T, +v, +o}, +rest} Con{Bk.Def{j, U, _, p}, more} Tuple{ek, Tuple{_, Tuple{eo, Tuple{_, rs}}}} Tuple{st, sts}:
       seal_if(Th.Names.has(ks, k), o, ds, es, ks, k, T, v, D.Defs.keep(rest, ks), g, {==}, K.and.l(Th.Names.has(Sl.Defs.names(ds), k), Th.Names.within(Sl.Defs.names(rest), Sl.Defs.names(ds)), hw),
         (%Equal.sym(Name(), k, j, ek) : W.Seal.Stays(o, ds, es, _); %Equal.sym(Bool, o, p, eo) : W.Seal.Stays(_, ds, es, j); st),
         seals(rest, more, ds, es, ks, g, K.and.r(Th.Names.has(Sl.Defs.names(ds), k), Th.Names.within(Sl.Defs.names(rest), Sl.Defs.names(ds)), hw), rs, sts))
@@ -302,13 +302,13 @@ def same_at(ds: Defs(), es: Defs(), i: Nat, h: L.Defs.Resealed(ds, es)) -> Sigma
   match ds es i h:
     case Nil{} Nil{} _ _:
       Tuple{{==}, {==}}
-    case Nil{} Con{d, more} _ h:
-      Empty.absurd(Sigma<{He.Name.at(List.get(&2, Bk.Def, Nil{}, i)) == He.Name.at(List.get(&2, Bk.Def, Con{d, more}, i)) : Name()}, _ => {Got.flag(List.get(&2, Bk.Def, Nil{}, i)) == Got.flag(List.get(&2, Bk.Def, Con{d, more}, i)) : Bool}>, h)
-    case Con{d, rest} Nil{} _ h:
-      Empty.absurd(Sigma<{He.Name.at(List.get(&2, Bk.Def, Con{d, rest}, i)) == He.Name.at(List.get(&2, Bk.Def, Nil{}, i)) : Name()}, _ => {Got.flag(List.get(&2, Bk.Def, Con{d, rest}, i)) == Got.flag(List.get(&2, Bk.Def, Nil{}, i)) : Bool}>, h)
-    case Con{Bk.Def{k, T, v, o}, rest} Con{Bk.Def{j, U, w, p}, more} 0n Tuple{ek, Tuple{_, Tuple{eo, Tuple{_, _}}}}:
+    case Nil{} Con{_, _} _ h:
+      Empty.absurd(Sigma<{He.Name.at(List.get(&2, Bk.Def, ds, i)) == He.Name.at(List.get(&2, Bk.Def, es, i)) : Name()}, _ => {Got.flag(List.get(&2, Bk.Def, ds, i)) == Got.flag(List.get(&2, Bk.Def, es, i)) : Bool}>, h)
+    case Con{_, _} Nil{} _ h:
+      Empty.absurd(Sigma<{He.Name.at(List.get(&2, Bk.Def, ds, i)) == He.Name.at(List.get(&2, Bk.Def, es, i)) : Name()}, _ => {Got.flag(List.get(&2, Bk.Def, ds, i)) == Got.flag(List.get(&2, Bk.Def, es, i)) : Bool}>, h)
+    case Con{Bk.Def{_, T, _, _}, _} Con{Bk.Def{_, U, _, _}, _} 0n Tuple{ek, Tuple{_, Tuple{eo, Tuple{_, _}}}}:
       Tuple{ek, eo}
-    case Con{Bk.Def{k, T, v, o}, rest} Con{Bk.Def{j, U, w, p}, more} 1n+q Tuple{_, Tuple{_, Tuple{_, Tuple{_, h}}}}:
+    case Con{Bk.Def{_, T, _, _}, rest} Con{Bk.Def{_, U, _, _}, more} 1n+q Tuple{_, Tuple{_, Tuple{_, Tuple{_, h}}}}:
       same_at(rest, more, q, h)
 
 def name_same(-ds: Defs(), -es: Defs(), -i: Nat, x: Sigma<{He.Name.at(List.get(&2, Bk.Def, ds, i)) == He.Name.at(List.get(&2, Bk.Def, es, i)) : Name()}, _ =>
@@ -328,9 +328,9 @@ def stay_at(fs: Defs(), i: Nat, -ds: Defs(), -es: Defs(), st: W.Seals.Stay(fs, d
   match fs i st:
     case Nil{} _ _:
       Unit{}
-    case Con{Bk.Def{k, T, v, o}, rest} 0n Tuple{x, _}:
+    case Con{Bk.Def{_, T, _, _}, _} 0n Tuple{x, _}:
       x
-    case Con{Bk.Def{k, T, v, o}, rest} 1n+q Tuple{_, more}:
+    case Con{Bk.Def{k, T, _, _}, rest} 1n+q Tuple{_, more}:
       stay_at(rest, q, ds, es, more)
 
 # a good def of es, at the index i, of the name k
@@ -338,7 +338,7 @@ def good_proven(+es: Defs(), +i: Nat, +k: Name(), g: I.Good<es, i>, en: {He.Name
   match g:
     case I.Good{n, +T, +v, +o, +at, +fi, +pT, +pv, +ec, +lv}:
       +e : {n == k : Name()} = (%at : {He.Name.at(_) == k : Name()}; en)
-      Hp.of_at(es, i, k, n, T, v, o, at, e, La.good_of(es, i, I.Good{n, T, v, o, at, fi, pT, pv, ec, lv}))
+      Hp.of_at(es, i, k, n, T, v, o, at, e, La.good_of(es, i, g))
 
 def name_es(+ds: Defs(), +es: Defs(), +j: Nat, +k: Name(), -T: Bk.Term, -v: Bk.Term, -o: Bool, +g: {List.get(&2, Bk.Def, ds, j) == Some{Bk.Def{k, T, v, o}} : Maybe<&2, Bk.Def>}, +rs: L.Defs.Resealed(ds, es))
   -> {He.Name.at(List.get(&2, Bk.Def, es, j)) == k : Name()}:
@@ -355,10 +355,10 @@ def kept_flag(o: Bool, +ds: Defs(), +es: Defs(), +j: Nat, +k: Name(), +T: Bk.Ter
   +kn: Sp.Known<ds, j>, p: D.Proven<ds, k>, +rs: L.Defs.Resealed(ds, es), st: W.Seals.Stay(es, ds, es)) -> D.Proven<es, k>:
   match o:
     case False{}:
-      +ef : {Ss.Def.flag(ds, j) == False{} : Bool} = Equal.cong(Maybe<&2, Bk.Def>, Bool, m => Ss.Got.flag(m), List.get(&2, Bk.Def, ds, j), Some{Bk.Def{k, T, v, False{}}}, g)
-      good_proven(es, j, k, He.fact(Ss.Sealed(ds), es, Sb.heads(ds, es, rs), j, Sf.good_sealed(ds, j, ef, kn)), name_es(ds, es, j, k, T, v, False{}, g, rs))
+      +ef : {Ss.Def.flag(ds, j) == o : Bool} = Equal.cong(Maybe<&2, Bk.Def>, Bool, m => Ss.Got.flag(m), List.get(&2, Bk.Def, ds, j), Some{Bk.Def{k, T, v, o}}, g)
+      good_proven(es, j, k, He.fact(Ss.Sealed(ds), es, Sb.heads(ds, es, rs), j, Sf.good_sealed(ds, j, ef, kn)), name_es(ds, es, j, k, T, v, o, g, rs))
     case True{}:
-      stays_call(ds, es, k, (%name_es(ds, es, j, k, T, v, True{}, g, rs) : W.Seal.Stays(True{}, ds, es, _); %flag_es(ds, es, j, k, T, v, g, rs) : W.Seal.Stays(_, ds, es, He.Name.at(List.get(&2, Bk.Def, es, j))); stay_at(es, j, ds, es, st)), p)
+      stays_call(ds, es, k, (%name_es(ds, es, j, k, T, v, o, g, rs) : W.Seal.Stays(o, ds, es, _); %flag_es(ds, es, j, k, T, v, g, rs) : W.Seal.Stays(_, ds, es, He.Name.at(List.get(&2, Bk.Def, es, j))); stay_at(es, j, ds, es, st)), p)
 
 def stood_once(-ds: Defs(), -k: Name(), -s: Nm.Trie<Bool>, x: Sp.Stood<ds, k, s>) -> {Sl.Defs.count(ds, k) == 1n : Nat}:
   match x:
@@ -398,7 +398,7 @@ def home_one(+i: D.Instance, +w: List<&2, Bk.Term>, +j: Name(), x: F.Home<i, w, 
   match x:
     case F.Home.one{+s, y}:
       kept_one(D.Instance.fill(i, w), j, s, y, h)
-    case F.Home{V.Part{+ks, +s}, has, Sp.And{+em, +g}}:
+    case F.Home{V.Part{+ks, _}, has, Sp.And{+em, +g}}:
       +ds = D.Instance.fill(i, w)
       +hk : {Th.Names.has(ks, j) == True{} : Bool} = (%Ck.marks(ks, j) : {_ == True{} : Bool}; %em : {Y.Marks.has(j, _) == True{} : Bool}; has)
       +once = piece_one(ds, ks, j, hk, h, g)
@@ -428,7 +428,7 @@ def known_step(b: Bool, +p: D.Position, +k: Name(), +names: Names(), -t0: Contra
   e: {D.Asked.tag.if(b, t0, more) == Contract.Obey{} : Contract.Tag}, go: {more == Contract.Obey{} : Contract.Tag} -> {Th.Names.has(names, k) == True{} : Bool}) -> {Th.Names.has(names, k) == True{} : Bool}:
   match b:
     case True{}:
-      %Equal.cong(D.Position, Name(), x => F.Position.k(x), p, D.Position{k, D.Claim.Proven{}}, F.position_eq(p, D.Position{k, D.Claim.Proven{}}, eb)) : {Th.Names.has(names, _) == True{} : Bool}
+      %Equal.cong(D.Position, Name(), x => F.Position.k(x), p, D.Position{k, D.Claim.Proven{}}, F.position_eq(p, D.Position{k, D.Claim.Proven{}}, eb)) : {Th.Names.has(names, _) == b : Bool}
       hp
     case False{}:
       go(e)
@@ -449,14 +449,14 @@ def rest_ignored(m: Maybe<&2, V.Misnamed>, +asked: List<&2, D.Asked>, r: Contrac
     case None{} Contract.Ignore{}:
       {==}
     case None{} Contract.Obey{}:
-      F.not_goals({Contract.Obey{} == Contract.Ignore{} : Contract.Tag}, V.Ask.open{V.Asked.other(asked), Contract.Obey{}}, ks, e, {==})
+      F.not_goals({r == Contract.Ignore{} : Contract.Tag}, V.Ask.open{V.Asked.other(asked), r}, ks, e, {==})
     case None{} Contract.Break{}:
-      F.not_goals({Contract.Break{} == Contract.Ignore{} : Contract.Tag}, V.Ask.open{V.Asked.other(asked), Contract.Break{}}, ks, e, {==})
+      F.not_goals({r == Contract.Ignore{} : Contract.Tag}, V.Ask.open{V.Asked.other(asked), r}, ks, e, {==})
 
 def question_has(q: D.Question, +i: D.Instance, -w: List<&2, Bk.Term>, +names: Nm.Trie<Bool>, +ks: Names(), +k: Name(), ea: {V.Question.ask(q, names) == V.Ask.goals{ks} : V.Ask}, +v: F.Valid<i, q, w>, eq: Wants(q, k)) -> {Th.Names.has(Sl.Defs.names(Sl.Instance.book(i)), k) == True{} : Bool}:
   match q v:
     case D.Question{+asked, +r} +v:
-      known_has(asked, Sl.Defs.names(Sl.Instance.book(i)), k, Bo.valid_known(D.Question{asked, r}, i, w, v), (%rest_ignored(V.Asked.bad(asked, names), asked, r, ks, ea) : {D.Asked.tag(asked, D.Position{k, D.Claim.Proven{}}, _) == Contract.Obey{} : Contract.Tag}; eq))
+      known_has(asked, Sl.Defs.names(Sl.Instance.book(i)), k, Bo.valid_known(q, i, w, v), (%rest_ignored(V.Asked.bad(asked, names), asked, r, ks, ea) : {D.Asked.tag(asked, D.Position{k, D.Claim.Proven{}}, _) == Contract.Obey{} : Contract.Tag}; eq))
 
 def named_filled(+i: D.Instance, +w: List<&2, Bk.Term>, +k: Name(), h: {Th.Names.has(Sl.Defs.names(Sl.Instance.book(i)), k) == True{} : Bool}) -> F.Named(D.Instance.fill(i, w), k):
   %Equal.sym(Bool, Maybe.is_some(&1, Bk.Def, Ev.Book.get(D.Instance.fill(i, w), k)), Th.Names.has(Sl.Defs.names(D.Instance.fill(i, w)), k), Kp.get_named(D.Instance.fill(i, w), k)) : {_ == True{} : Bool}
@@ -471,7 +471,7 @@ def valid_has(+i: D.Instance, +q: D.Question, +w: List<&2, Bk.Term>, +v: F.Valid
 # in the world of a found, a def that the question asks for is there once, and stays proven
 def valid_one(+i: D.Instance, +q: D.Question, +w: List<&2, Bk.Term>, +v: F.Valid<i, q, w>, +k: Name(), +eq: Wants(q, k)) -> One<D.Instance.fill(i, w), k>:
   match v:
-    case F.Valid{+names, en, +ks, +x, +sf, +ps, +os, +fs, +ea, +all, +okp, +oko, +okf}:
+    case F.Valid{+names, _, +ks, +x, +sf, +ps, +os, +fs, +ea, +all, +okp, +oko, +okf}:
       +hn = valid_has(i, q, w, v, k, eq)
       home_one(i, w, k, F.home_of(i, w, x, sf, ps, os, fs, ks, k, goal_of(ks, k, D.tag(q, D.Position{k, D.Claim.Proven{}}), F.question(q, names, ks, D.Position{k, D.Claim.Proven{}}, ea), eq), hn, okp, oko, okf, all), hn)
 

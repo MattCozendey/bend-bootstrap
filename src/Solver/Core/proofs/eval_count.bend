@@ -46,7 +46,7 @@ type Labs<-N: Mg.Names> is Data:
 
 def labs(-N: Mg.Names, no: St.NamesOk<N>) -> Labs<N>:
   match no:
-    case St.NamesOk{k0, more, eq, df, so}:
+    case St.NamesOk{k0, more, eq, _, _}:
       %Equal.sym(Mg.Names, N, Con{k0, List.append(&2, Mg.Name, K.Kt.names(), more)}, eq) : Labs<_>
       Labs{{==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==}}
 
@@ -70,14 +70,14 @@ def bit_pick(o: Bool, -c: St.Ctx, -w: Mg.Rows, -m: St.M, -f: U32, -t: U32, bf: B
 
 def bits_con(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +hc: Su.Checks(c), l: Labs<St.Ctx.N(c)>, +X: Bk.Term, -r: S.St & U32, g: J.Gives(c, w, m, X, r)) -> J.Gives(c, w, m, K.Kt.pair(Bk.Term.Lab{Cn.Wc()}, X), E.Bits.con(r)):
   match l g:
-    case Labs{e4, h4, e16, h16, e17, h17, e18, h18, e19, h19, e20, h20, h13, h14, h15} St.Ran{w2, +m2, +t, +T, e, +ok, +la, pt, ol, tt, qt}:
+    case Labs{_, _, _, _, e17, h17, _, _, _, _, _, _, _, _, _} St.Ran{w2, +m2, +t, +T, e, +ok, +la, pt, _, tt, qt}:
       %Equal.sym(S.St & U32, r, (St.st(m2), t), e) : J.Gives(c, w, m, K.Kt.pair(Bk.Term.Lab{Cn.Wc()}, X), E.Bits.con(_))
       J.ran_later(c, w, m, w2, m2, S.Mk.tup(St.st(m2), 1, S.Lab.wcon(), t), Y => Sl.Tight(Y), Y => {Y == K.Kt.pair(Bk.Term.Lab{Cn.Wc()}, X) : Bk.Term}, la,
         Pr.pair(c, w2, m2, ok, hc, S.Lab.wcon(), t, Bk.Term.Lab{Cn.Wc()}, T, Bk.Term.Lab{Cn.Wc()}, X, Pr.lab_is(c, w2, 17, Cn.Wc(), e17, h17, {==}), pt, {==}, tt, Pr.yes(m2, Bk.Term.Lab{Cn.Wc()}), qt))
 
 def bits_pair(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +hc: Su.Checks(c), +l: Labs<St.Ctx.N(c)>, +b: U32, +B: Bk.Term, bb: Bit<c, w, m, b, B>, +X: Bk.Term, -r: S.St & U32, g: J.Gives(c, w, m, X, r)) -> J.Gives(c, w, m, K.Kt.pair(Bk.Term.Lab{Cn.Wc()}, K.Kt.pair(B, X)), E.Bits.pair(r, b)):
   match bb g:
-    case Bit{+BB, pb, tb, qb} St.Ran{w2, +m2, +t, +T, e, +ok, +la, pt, ol, tt, qt}:
+    case Bit{+BB, pb, tb, qb} St.Ran{w2, +m2, +t, +T, e, +ok, +la, pt, _, tt, qt}:
       %Equal.sym(S.St & U32, r, (St.st(m2), t), e) : J.Gives(c, w, m, K.Kt.pair(Bk.Term.Lab{Cn.Wc()}, K.Kt.pair(B, X)), E.Bits.pair(_, b))
       J.ran_later(c, w, m, w2, m2, E.Bits.con(S.Mk.tup(St.st(m2), 1, b, t)), Y => Sl.Tight(Y), Y => {Y == K.Kt.pair(Bk.Term.Lab{Cn.Wc()}, K.Kt.pair(B, X)) : Bk.Term}, la,
         bits_con(c, w2, m2, hc, l, K.Kt.pair(B, X), S.Mk.tup(St.st(m2), 1, b, t),
@@ -85,13 +85,13 @@ def bits_pair(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +hc: Su.Checks(c), +l: Labs<St.
 
 def unit_is(-c: St.Ctx, -w: Mg.Rows, l: Labs<St.Ctx.N(c)>) -> St.Is(c, w, S.Lab.unit(), K.Kt.end()):
   match l:
-    case Labs{e4, h4, e16, h16, e17, h17, e18, h18, e19, h19, e20, h20, h13, h14, h15}:
+    case Labs{e4, h4, _, _, _, _, _, _, _, _, _, _, _, _, _}:
       Pr.lab_is(c, w, 4, Nu.Un(), e4, h4, {==})
 
 def bits_bit(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +hc: Su.Checks(c), +l: Labs<St.Ctx.N(c)>, +b: U32, +B: Bk.Term, bb: Bit<c, w, m, b, B>, +X: Bk.Term, -r: S.St & U32, g: J.Gives(c, w, m, X, r)) ->
   J.Gives(c, w, m, K.Kt.pair(Bk.Term.Lab{Cn.Wc()}, K.Kt.pair(B, K.Kt.pair(X, K.Kt.end()))), E.Bits.bit(r, b)):
   match g:
-    case St.Ran{w2, +m2, +t, +T, e, +ok, +la, pt, ol, tt, qt}:
+    case St.Ran{w2, +m2, +t, +T, e, +ok, +la, pt, _, tt, qt}:
       %Equal.sym(S.St & U32, r, (St.st(m2), t), e) : J.Gives(c, w, m, K.Kt.pair(Bk.Term.Lab{Cn.Wc()}, K.Kt.pair(B, K.Kt.pair(X, K.Kt.end()))), E.Bits.bit(_, b))
       J.ran_later(c, w, m, w2, m2, E.Bits.pair(S.Mk.tup(St.st(m2), 1, t, S.Lab.unit()), b), Y => Sl.Tight(Y), Y => {Y == K.Kt.pair(Bk.Term.Lab{Cn.Wc()}, K.Kt.pair(B, K.Kt.pair(X, K.Kt.end()))) : Bk.Term}, la,
         bits_pair(c, w2, m2, hc, l, b, B, bit_later(c, w, m, w2, m2, b, B, la, bb), K.Kt.pair(X, K.Kt.end()), S.Mk.tup(St.st(m2), 1, t, S.Lab.unit()),
@@ -116,22 +116,22 @@ def odd_bit(+n: Nat) -> {U32.is_eq(U32.and(U.U(n), 1), 1) == Q.odd(n) : Bool}:
 
 def wnil_is(-c: St.Ctx, -w: Mg.Rows, l: Labs<St.Ctx.N(c)>) -> St.Is(c, w, S.Lab.wnil(), Bk.Term.Lab{K.Nm([87, 78, 105, 108])}):
   match l:
-    case Labs{e4, h4, e16, h16, e17, h17, e18, h18, e19, h19, e20, h20, h13, h14, h15}:
+    case Labs{_, _, _, _, _, _, e18, h18, _, _, _, _, _, _, _}:
       Pr.lab_is(c, w, 18, K.Nm([87, 78, 105, 108]), e18, h18, {==})
 
 def false_is(-c: St.Ctx, -w: Mg.Rows, l: Labs<St.Ctx.N(c)>) -> St.Is(c, w, S.Lab.false(), Bk.Term.Lab{Cn.Fal()}):
   match l:
-    case Labs{e4, h4, e16, h16, e17, h17, e18, h18, e19, h19, e20, h20, h13, h14, h15}:
+    case Labs{_, _, _, _, _, _, _, _, e19, h19, _, _, _, _, _}:
       Pr.lab_is(c, w, 19, Cn.Fal(), e19, h19, {==})
 
 def true_is(-c: St.Ctx, -w: Mg.Rows, l: Labs<St.Ctx.N(c)>) -> St.Is(c, w, S.Lab.true(), Bk.Term.Lab{Cn.Tru()}):
   match l:
-    case Labs{e4, h4, e16, h16, e17, h17, e18, h18, e19, h19, e20, h20, h13, h14, h15}:
+    case Labs{_, _, _, _, _, _, _, _, _, _, e20, h20, _, _, _}:
       Pr.lab_is(c, w, 20, Cn.Tru(), e20, h20, {==})
 
 def u32_is(-c: St.Ctx, -w: Mg.Rows, l: Labs<St.Ctx.N(c)>) -> St.Is(c, w, S.Lab.u32(), Bk.Term.Lab{K.Nm([85, 51, 50])}):
   match l:
-    case Labs{e4, h4, e16, h16, e17, h17, e18, h18, e19, h19, e20, h20, h13, h14, h15}:
+    case Labs{_, _, e16, h16, _, _, _, _, _, _, _, _, _, _, _}:
       Pr.lab_is(c, w, 16, K.Nm([85, 51, 50]), e16, h16, {==})
 
 def bits_nil(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +l: Labs<St.Ctx.N(c)>) -> J.Gives(c, w, m, K.Kt.word(0n, 0n), S.Mk.tup(St.st(m), 1, S.Lab.wnil(), S.Lab.unit())):
@@ -159,7 +159,7 @@ def bit_of(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -t: U32, +T: Bk.Term, -X: Bk.Term,
 def word_true(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +hc: Su.Checks(c), +l: Labs<St.Ctx.N(c)>, +k: U32, +j: Nat, +ek: {k == U.U(j) : U32}, +hj: {N.fits(32n, j) == True{} : Bool}, +f: U32, bf: Bit<c, w, m, f, K.Kt.bit(False{})>, -r: S.St & U32, g: J.Gives(c, w, m, K.Kt.bit(True{}), r)) ->
   J.Gives(c, w, m, K.Kt.word(32n, j), E.Word.true(r, k, f)):
   match g:
-    case St.Ran{w2, +m2, +t, +T, e, +ok, +la, pt, ol, tt, qt}:
+    case St.Ran{w2, +m2, +t, +T, e, +ok, +la, pt, _, tt, qt}:
       %Equal.sym(S.St & U32, r, (St.st(m2), t), e) : J.Gives(c, w, m, K.Kt.word(32n, j), E.Word.true(_, k, f))
       J.ran_later(c, w, m, w2, m2, E.Bits.of(32n, St.st(m2), k, f, t), Y => Sl.Tight(Y), Y => {Y == K.Kt.word(32n, j) : Bk.Term}, la,
         bits_of(c, w2, 32n, m2, ok, hc, l, k, j, ek, hj, f, t, bit_later(c, w, m, w2, m2, f, K.Kt.bit(False{}), la, bf), bit_of(c, w2, m2, t, T, K.Kt.bit(True{}), pt, tt, qt)))
@@ -167,7 +167,7 @@ def word_true(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +hc: Su.Checks(c), +l: Labs<St.
 def word_false(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +hc: Su.Checks(c), +l: Labs<St.Ctx.N(c)>, +k: U32, +j: Nat, +ek: {k == U.U(j) : U32}, +hj: {N.fits(32n, j) == True{} : Bool}, -r: S.St & U32, g: J.Gives(c, w, m, K.Kt.bit(False{}), r)) ->
   J.Gives(c, w, m, K.Kt.word(32n, j), E.Word.false(r, k)):
   match g:
-    case St.Ran{w2, +m2, +t, +T, e, +ok, +la, pt, ol, tt, qt}:
+    case St.Ran{w2, +m2, +t, +T, e, +ok, +la, pt, _, tt, qt}:
       %Equal.sym(S.St & U32, r, (St.st(m2), t), e) : J.Gives(c, w, m, K.Kt.word(32n, j), E.Word.false(_, k))
       +L = {Bk.Term.Lab{Cn.Tru()} : Bk.Term}
       J.ran_later(c, w, m, w2, m2, E.Word.true(S.Mk.tup(St.st(m2), 1, S.Lab.true(), S.Lab.unit()), k, t), Y => Sl.Tight(Y), Y => {Y == K.Kt.word(32n, j) : Bk.Term}, la,
@@ -179,7 +179,7 @@ def Lit(X: Bk.Term) -> Bk.Term:
 
 def word_lab(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +hc: Su.Checks(c), +l: Labs<St.Ctx.N(c)>, +X: Bk.Term, -r: S.St & U32, g: J.Gives(c, w, m, X, r)) -> J.Gives(c, w, m, Lit(X), E.Word.lab(r)):
   match g:
-    case St.Ran{w2, +m2, +t, +T, e, +ok, +la, pt, ol, tt, qt}:
+    case St.Ran{w2, +m2, +t, +T, e, +ok, +la, pt, _, tt, qt}:
       %Equal.sym(S.St & U32, r, (St.st(m2), t), e) : J.Gives(c, w, m, Lit(X), E.Word.lab(_))
       +L = {Bk.Term.Lab{K.Nm([85, 51, 50])} : Bk.Term}
       J.ran_later(c, w, m, w2, m2, S.Mk.tup(St.st(m2), 1, S.Lab.u32(), t), Y => Sl.Tight(Y), Y => {Y == Lit(X) : Bk.Term}, la,
@@ -187,7 +187,7 @@ def word_lab(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +hc: Su.Checks(c), +l: Labs<St.C
 
 def word_end(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +hc: Su.Checks(c), +l: Labs<St.Ctx.N(c)>, +X: Bk.Term, -r: S.St & U32, g: J.Gives(c, w, m, X, r)) -> J.Gives(c, w, m, Lit(K.Kt.pair(X, K.Kt.end())), E.Word.end(r)):
   match g:
-    case St.Ran{w2, +m2, +t, +T, e, +ok, +la, pt, ol, tt, qt}:
+    case St.Ran{w2, +m2, +t, +T, e, +ok, +la, pt, _, tt, qt}:
       %Equal.sym(S.St & U32, r, (St.st(m2), t), e) : J.Gives(c, w, m, Lit(K.Kt.pair(X, K.Kt.end())), E.Word.end(_))
       J.ran_later(c, w, m, w2, m2, E.Word.lab(S.Mk.tup(St.st(m2), 1, t, S.Lab.unit())), Y => Sl.Tight(Y), Y => {Y == Lit(K.Kt.pair(X, K.Kt.end())) : Bk.Term}, la,
         word_lab(c, w2, m2, hc, l, K.Kt.pair(X, K.Kt.end()), S.Mk.tup(St.st(m2), 1, t, S.Lab.unit()),
@@ -208,7 +208,7 @@ type Incs<-N: Mg.Names> is Data:
 
 def incs(-N: Mg.Names, no: St.NamesOk<N>) -> Incs<N>:
   match no:
-    case St.NamesOk{k0, more, eq, df, so}:
+    case St.NamesOk{k0, more, eq, _, _}:
       %Equal.sym(Mg.Names, N, Con{k0, List.append(&2, Mg.Name, K.Kt.names(), more)}, eq) : Incs<_>
       Incs{{==}, {==}, {==}}
 
@@ -218,7 +218,7 @@ def Bodies3(-c: St.Ctx) -> Data:
 
 def asked_go(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, l: Labs<St.Ctx.N(c)>, i: Incs<St.Ctx.N(c)>, bs: J.Nats<c>) -> As.Asked<c, w, m, E.Asked.inc(St.st(m)), Bodies3(c)>:
   match l i bs:
-    case Labs{e4, h4, e16, h16, e17, h17, e18, h18, e19, h19, e20, h20, h13, h14, h15} Incs{e13, e14, e15} J.Nats{hf, h1, h2, h3}:
+    case Labs{_, _, _, _, _, _, _, _, _, _, _, _, h13, h14, h15} Incs{e13, e14, e15} J.Nats{_, h1, h2, h3}:
       As.asked_next(c, w, m, 15, Ar.Both<Ar.Both<Unit, Nu.Has<St.Ctx.ds(c), Cn.In(), K.Kt.inc()>>, Nu.Has<St.Ctx.ds(c), Cn.Wn(), K.Kt.step()>>, Cn.Ln(), e15, K.Kt.u32(0n), h3, h15, E.Asked.next(E.Asked.of(E.Def.body(St.st(m), 13), True{}), 14),
         As.asked_next(c, w, m, 14, Ar.Both<Unit, Nu.Has<St.Ctx.ds(c), Cn.In(), K.Kt.inc()>>, Cn.Wn(), e14, K.Kt.step(), h2, h14, E.Asked.of(E.Def.body(St.st(m), 13), True{}),
           As.asked(c, w, m, ok, 13, True{}, Unit, St.If.yes{Unit{}}, Cn.In(), e13, K.Kt.inc(), h1, h13)))
@@ -292,7 +292,7 @@ def lit(
     case False{} _:
       Fa.none(c, w, m, ok, T0, t0, h, E.Args.arg{q, z, ys}, H, J.Con1(q, Z, YS), he, 6n, body, fa)
     case True{} St.If.no{e}:
-      Kt.ft(J.Stepped<c, w, m, T0, E.Fast.word.of(True{}, St.st(m), t0, h, E.Args.arg{q, z, ys}, body, k)>, e)
+      Kt.ft(J.Stepped<c, w, m, T0, E.Fast.word.of(ok2, St.st(m), t0, h, E.Args.arg{q, z, ys}, body, k)>, e)
     case True{} St.If.yes{h3}:
       +j = U32.to_nat(k)
       Fa.at_let(c, w, m, T0, t0, ys, YS, Fa.whole_is(c, w, m, T0, t0, h, E.Args.arg{q, z, ys}, H, J.Con1(q, Z, YS), he), ps, K.Kt.u32(n),
@@ -343,7 +343,7 @@ def joined(
   +k: U32, +n: Nat, ek: {k == U32.from_nat(n) : U32}, +VV: Bk.Term, a: St.May<m, J.Runs(c, Z, Nu.Sucs(n, VV))>, +d: U32, +vv: U32, +V: Bk.Term, su: Fa.Above<c, w, VV, d, vv, V>
 ) -> J.Stepped<c, w, m, T0, E.Job.count{St.st(m), t0, h, E.Args.arg{q, z, ys}, body, U32.add(k, d), vv}>:
   match su:
-    case Fa.Above{+p, en, ln, nz, eV, pv, tv}:
+    case Fa.Above{+p, en, _, _, eV, pv, tv}:
       J.Stepped{w, m, ok, Sl.later_refl(w, m), J.Jobs.count{t0, h, body, U32.add(k, d), vv, H, q, z, ys, Z, V, YS, {==}, he, fa, eH, bs, ps, pv, tv,
         Nat.add(n, U32.to_nat(d)), sum_u(k, n, d, ek), sum_nat(c, m, Z, n, d, V, VV, p, en, eV, a)}}
 
@@ -380,7 +380,7 @@ def after_count(
   +k: U32, +rr: U32, +X: Bk.Term, +n: Nat, ek: {k == U32.from_nat(n) : U32}, rz: St.May<m, J.Runs(c, Z, Nu.Sucs(n, X))>, -r: S.St & U32, g: J.Got(c, w, m, X, r)
 ) -> J.Stepped<c, w, m, T0, E.After.count(r, t0, h, E.Args.arg{q, z, ys}, body, k)>:
   match g:
-    case St.Ran{w2, +m2, +v, +VV, e, +ok, +la, +pv, ol, +tv, +qv}:
+    case St.Ran{w2, +m2, +v, +VV, e, +ok, +la, +pv, _, +tv, +qv}:
       %Equal.sym(S.St & U32, r, (St.st(m2), v), e) : J.Stepped<c, w, m, T0, E.After.count(_, t0, h, E.Args.arg{q, z, ys}, body, k)>
       J.stepped_later(c, w, m, w2, m2, T0, E.After.count((St.st(m2), v), t0, h, E.Args.arg{q, z, ys}, body, k), la,
         count(c, w2, U32.is_eq(v, S.ZERO()), S.Ref.is(v, S.K.SUC()), m2, ok, hc, ba, T0, t0, h, q, z, ys, H, Z, YS, J.here_later(c, w, m, w2, m2, T0, t0, h, E.Args.arg{q, z, ys}, H, J.Con1(q, Z, YS), la, he), body,
@@ -396,7 +396,7 @@ type WIncs<-N: Mg.Names> is Data:
 
 def wincs(-N: Mg.Names, no: St.NamesOk<N>) -> WIncs<N>:
   match no:
-    case St.NamesOk{k0, more, eq, df, so}:
+    case St.NamesOk{k0, more, eq, _, _}:
       %Equal.sym(Mg.Names, N, Con{k0, List.append(&2, Mg.Name, K.Kt.names(), more)}, eq) : WIncs<_>
       WIncs{{==}, {==}, {==}, {==}}
 
@@ -406,7 +406,7 @@ def Bodies2(-c: St.Ctx) -> Data:
 
 def asked_wgo(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, i: WIncs<St.Ctx.N(c)>, bs: J.WNats<c>) -> As.Asked<c, w, m, E.Asked.wnat(St.st(m)), Bodies2(c)>:
   match i bs:
-    case WIncs{e14, h14, e21, h21} J.WNats{hf, h1, h2}:
+    case WIncs{e14, h14, e21, h21} J.WNats{_, h1, h2}:
       As.asked_next(c, w, m, 21, Ar.Both<Unit, Nu.Has<St.Ctx.ds(c), Cn.Wn(), K.Kt.step()>>, Cn.Zn(), e21, K.Kt.wzero(), h2, h21, E.Asked.of(E.Def.body(St.st(m), 14), True{}),
         As.asked(c, w, m, ok, 14, True{}, Unit, St.If.yes{Unit{}}, Cn.Wn(), e14, K.Kt.step(), h1, h14))
 
@@ -424,7 +424,7 @@ def wbodies(-c: St.Ctx, bs: J.WNats<c>, h: Bodies2(c)) -> Cn.WBodies<St.Ctx.ds(c
 def wd_true(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +hc: Su.Checks(c), +l: Labs<St.Ctx.N(c)>, +n: Nat, +k: U32, +j: Nat, +ek: {k == U.U(j) : U32}, +hj: {N.fits(32n, j) == True{} : Bool}, +f: U32, bf: Bit<c, w, m, f, K.Kt.bit(False{})>, -r: S.St & U32, g: J.Gives(c, w, m, K.Kt.bit(True{}), r)) ->
   J.Gives(c, w, m, K.Kt.word(n, j), E.Wd.true(r, n, k, f)):
   match g:
-    case St.Ran{w2, +m2, +t, +T, e, +ok, +la, pt, ol, tt, qt}:
+    case St.Ran{w2, +m2, +t, +T, e, +ok, +la, pt, _, tt, qt}:
       %Equal.sym(S.St & U32, r, (St.st(m2), t), e) : J.Gives(c, w, m, K.Kt.word(n, j), E.Wd.true(_, n, k, f))
       J.ran_later(c, w, m, w2, m2, E.Bits.of(n, St.st(m2), k, f, t), Y => Sl.Tight(Y), Y => {Y == K.Kt.word(n, j) : Bk.Term}, la,
         bits_of(c, w2, n, m2, ok, hc, l, k, j, ek, hj, f, t, bit_later(c, w, m, w2, m2, f, K.Kt.bit(False{}), la, bf), bit_of(c, w2, m2, t, T, K.Kt.bit(True{}), pt, tt, qt)))
@@ -432,7 +432,7 @@ def wd_true(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +hc: Su.Checks(c), +l: Labs<St.Ct
 def wd_false(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +hc: Su.Checks(c), +l: Labs<St.Ctx.N(c)>, +n: Nat, +k: U32, +j: Nat, +ek: {k == U.U(j) : U32}, +hj: {N.fits(32n, j) == True{} : Bool}, -r: S.St & U32, g: J.Gives(c, w, m, K.Kt.bit(False{}), r)) ->
   J.Gives(c, w, m, K.Kt.word(n, j), E.Wd.false(r, n, k)):
   match g:
-    case St.Ran{w2, +m2, +t, +T, e, +ok, +la, pt, ol, tt, qt}:
+    case St.Ran{w2, +m2, +t, +T, e, +ok, +la, pt, _, tt, qt}:
       %Equal.sym(S.St & U32, r, (St.st(m2), t), e) : J.Gives(c, w, m, K.Kt.word(n, j), E.Wd.false(_, n, k))
       +L = {Bk.Term.Lab{Cn.Tru()} : Bk.Term}
       J.ran_later(c, w, m, w2, m2, E.Wd.true(S.Mk.tup(St.st(m2), 1, S.Lab.true(), S.Lab.unit()), n, k, t), Y => Sl.Tight(Y), Y => {Y == K.Kt.word(n, j) : Bk.Term}, la,
@@ -457,7 +457,7 @@ def wlit(
     case False{} _:
       Fa.none(c, w, m, ok, T0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, ys}}, H, J.Con1(q, Z, J.Con1(q2, Y, YS)), he, 7n, body, fa)
     case True{} St.If.no{e}:
-      Kt.ft(J.Stepped<c, w, m, T0, E.Wd.end.of(True{}, St.st(m), t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, ys}}, body, wd, k)>, e)
+      Kt.ft(J.Stepped<c, w, m, T0, E.Wd.end.of(ok2, St.st(m), t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, ys}}, body, wd, k)>, e)
     case True{} St.If.yes{h3}:
       +j = U32.to_nat(k)
       +n = U32.to_nat(wd)
@@ -490,7 +490,7 @@ def wjoined(
   +k: U32, +VV: Bk.Term, a: St.May<m, J.Runs(c, Y, Nu.Sucs(U32.to_nat(k), VV))>, +n: U32, +vv: U32, +V: Bk.Term, +p: Nat, en: {U32.to_nat(n) == 1n+p : Nat}, eV: {VV == Nu.Sucs(1n+p, V) : Bk.Term}, pv: St.Is(c, w, vv, V), tv: Sl.Tight(V), jo: Uc.Joined<k, n>
 ) -> J.Stepped<c, w, m, T0, E.Job.wcount{St.st(m), t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, ys}}, body, wd, U32.add(k, n), vv}>:
   match jo:
-    case Uc.Joined{es, l}:
+    case Uc.Joined{es, _}:
       J.Stepped{w, m, ok, Sl.later_refl(w, m), J.Jobs.wcount{t0, h, body, wd, U32.add(k, n), vv, H, q, z, q2, y, ys, Z, Y, V, YS, {==}, he, fa, eH, bs, ps, pv, tv, qz,
         sum_run(c, Ne.five(St.Ctx.N(c), Es.ok_names(c, w, m, ok)), m, Y, k, n, V, VV, p, en, eV, es, a)}}
 
@@ -503,7 +503,7 @@ def wmore(
   match b su:
     case False{} _:
       Fa.none(c, w, m, ok, T0, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, ys}}, H, J.Con1(q, Z, J.Con1(q2, Y, YS)), he, 7n, body, fa)
-    case True{} Fa.Above{+p, en, ln, nz, eV, pv, tv}:
+    case True{} Fa.Above{+p, en, _, _, eV, pv, tv}:
       wjoined(c, w, m, ok, T0, t0, h, q, z, q2, y, ys, H, Z, Y, YS, he, body, fa, eH, bs, ps, wd, qz, k, VV, a, n, vv, V, p, en, eV, pv, tv, Uc.joined(k, n, eb))
 
 def wsuc(
@@ -538,7 +538,7 @@ def after_wcount(
   +wd: U32, +k: U32, +rr: U32, +X: Bk.Term, rz: St.May<m, J.Runs(c, Z, Nu.Sucs(U32.to_nat(wd), Nu.Zero()))>, ry: St.May<m, J.Runs(c, Y, Sl.Suced(c, k, X))>, -r: S.St & U32, g: J.Got(c, w, m, X, r)
 ) -> J.Stepped<c, w, m, T0, E.After.wcount(r, t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, ys}}, body, wd, k)>:
   match g:
-    case St.Ran{w2, +m2, +v, +VV, e, +ok, +la, +pv, ol, +tv, +qv}:
+    case St.Ran{w2, +m2, +v, +VV, e, +ok, +la, +pv, _, +tv, +qv}:
       +xs = {E.Args.arg{q, z, E.Args.arg{q2, y, ys}} : E.Args}
       %Equal.sym(S.St & U32, r, (St.st(m2), v), e) : J.Stepped<c, w, m, T0, E.After.wcount(_, t0, h, xs, body, wd, k)>
       J.stepped_later(c, w, m, w2, m2, T0, E.After.wcount((St.st(m2), v), t0, h, xs, body, wd, k), la,

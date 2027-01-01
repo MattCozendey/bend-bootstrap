@@ -97,7 +97,7 @@ def fine.next(a: Bool, b: Bool, h: R.True(Bool.or(a, b)), e: {b == False{} : Boo
     case True{} _:
       {==}
     case False{} True{}:
-      K.ft(R.True(False{}), e)
+      K.ft(R.True(a), e)
     case False{} False{}:
       h
 

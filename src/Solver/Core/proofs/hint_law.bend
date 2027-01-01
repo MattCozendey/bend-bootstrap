@@ -118,9 +118,9 @@ def ask_fine(a: V.Ask, +book: List<&2, Bk.Def>, +open: Names(), +whole: Bool, +w
   +ew: {whole == V.Names.marked(open, Sp.Names.marked(D.Instance{book, open})) : Bool}, +us: Sp.Every(V.Turn, turns, u => Sp.Turn.Ok(D.Instance{book, open}, u)), +o: One<a, open, V.Tried{world, x, ps, ones, fs, rs, Nm.Trie.empty{}}, left>, hb: Ak.Bad.True(D.Instance{book, open}, q, a), hh: Ak.Hard(q, a)) ->
   Sy.Fine(D.Instance{book, open}, q, left, V.Ask.say(a, D.Instance{book, open}, Sp.Names.marked(D.Instance{book, open}), Co.Bad(D.Instance{book, open}), whole, V.Tried{world, x, ps, ones, fs, rs, g}, more, turns, room)):
   match a hb hh:
-    case V.Ask.bad{m} hb _:
+    case V.Ask.bad{_} hb _:
       Tuple{Tuple{hb(left), Unit{}}, {==}}
-    case V.Ask.open{at, tag} _ hh:
+    case V.Ask.open{_, _} _ hh:
       Tuple{Tuple{hh, Unit{}}, {==}}
     case V.Ask.goals{+ks} _ _:
       goals_fine(book, open, whole, world, x, ps, ones, fs, rs, g, more, turns, room, q, ks, left, ea, eg, tt, ew, us, o)
@@ -173,14 +173,14 @@ def FirstOf(hs: List<&2, Sl.Hint>) -> Type:
 def first_of(hs: List<&2, Sl.Hint>, h: {Li.Some_(Sl.Hint, hs) == True{} : Bool}) -> FirstOf(hs):
   match hs:
     case Nil{}:
-      K.ff(FirstOf(Nil{}), h)
+      K.ff(FirstOf(hs), h)
     case Con{+h, _}:
       Tuple{h, Inl{{==}}}
 
 def has_hint(y: V.Say, -i: D.Instance, -q: D.Question, -left: U32, ev: {Sp.Say.verdict(y) == Contract.Verdict.Unknown{} : Contract.Verdict}, x: Sy.Fine(i, q, left, y)) -> FirstOf(Y.Say.hints(y)):
   match y ev x:
-    case V.Say.found{t} ev _:
-      K.ft(FirstOf(Y.Say.hints(V.Say.found{t})), Equal.cong(Contract.Verdict, Bool, v => Found(v), Contract.Verdict.Found{}, Contract.Verdict.Unknown{}, ev))
+    case V.Say.found{_} ev _:
+      K.ft(FirstOf(Y.Say.hints(y)), Equal.cong(Contract.Verdict, Bool, v => Found(v), Contract.Verdict.Found{}, Contract.Verdict.Unknown{}, ev))
     case V.Say.unknown{hs} _ Tuple{_, s}:
       first_of(hs, s)
 

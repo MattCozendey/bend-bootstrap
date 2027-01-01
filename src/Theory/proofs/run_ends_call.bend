@@ -27,9 +27,9 @@ def cmp.absurd(-G: Data, o: Cmp, n: {Cmp.is_lt(o) == False{} : Bool}, h: {o == L
 def Args.drop(xs: List<&2, Ev.Arg>, j: Nat) -> List<&2, Ev.Arg>:
   match xs j:
     case Nil{} _:
-      Nil{}
-    case Con{x, rest} 0n:
-      Con{x, rest}
+      xs
+    case Con{_, _} 0n:
+      xs
     case Con{_, rest} 1n+i:
       Args.drop(rest, i)
 
@@ -55,18 +55,18 @@ def drop.zero(xs: List<&2, Ev.Arg>) -> {Args.drop(xs, 0n) == xs : List<&2, Ev.Ar
 
 def column.next(-ds: List<&2, Bk.Def>, -b: Bool, -cols: List<&2, Bool>, -p: Bk.Quan, -w: Bk.Term, -xs: List<&2, Ev.Arg>, -i: Nat, -l: Bool, r: Column<ds, cols, xs, i, l>) -> Column<ds, Con{b, cols}, Con{Ev.Arg{p, w}, xs}, 1n+i, l>:
   match r:
-    case Column{+q, +x, ed, et, el, cx, vx, lt}:
-      Column{q, x, ed, et, el, cx, vx, lt}
+    case Column{+q, +x, _, _, _, _, _, _}:
+      r
 
 def column(cols: List<&2, Bool>, xs: List<&2, Ev.Arg>, j: Nat, -ds: List<&2, Bk.Def>, +l: Bool, h: {Lv.Cols.at(cols, j) == Some{l} : Maybe<&2, Bool>}, c: Z.Columns(cols, xs, ds)) -> Column<ds, cols, xs, j, l>:
   match cols xs j:
     case Nil{} +xs +j:
-      K.none.some(Bool, Column<ds, Nil{}, xs, j, l>, l, h)
+      K.none.some(Bool, Column<ds, cols, xs, j, l>, l, h)
     case Con{+b, +cols} Nil{} +j:
-      Empty.absurd(Column<ds, Con{b, cols}, Nil{}, j, l>, c)
+      Empty.absurd(Column<ds, Con{b, cols}, xs, j, l>, c)
     case Con{+b, _} Con{Ev.Arg{+q, +x}, +rest} 0n:
       (el, Tuple{cx, Tuple{vx, _}}) = c
-      Column{q, x, (%Equal.sym(List<&2, Ev.Arg>, Args.drop(rest, 0n), rest, drop.zero(rest)) : {Con{Ev.Arg{q, x}, rest} == Con{Ev.Arg{q, x}, _} : List<&2, Ev.Arg>}; {==}), {==}, Equal.trans(Bool, Ev.Quan.live(q), b, l, el, K.some.inj(Bool, b, l, h)), cx, vx, {==}}
+      Column{q, x, (%Equal.sym(List<&2, Ev.Arg>, Args.drop(rest, 0n), rest, drop.zero(rest)) : {xs == Con{Ev.Arg{q, x}, _} : List<&2, Ev.Arg>}; {==}), {==}, Equal.trans(Bool, Ev.Quan.live(q), b, l, el, K.some.inj(Bool, b, l, h)), cx, vx, {==}}
     case Con{+b, +cols} Con{Ev.Arg{+q, +x}, +rest} 1n+(+i):
       (_, Tuple{_, Tuple{_, more}}) = c
       column.next(ds, b, cols, q, x, rest, i, l, column(cols, rest, i, ds, l, h, more))
@@ -92,9 +92,9 @@ def size.dead(-ds: List<&2, Bk.Def>, q: Bk.Quan, -x: Bk.Term, hq: {Ev.Quan.live(
     case Bk.Quan.Q0{}:
       {==}
     case Bk.Quan.Q1{}:
-      K.ft({Z.Arg.size(ds, Bk.Quan.Q1{}, x) == Some{0n} : Maybe<&2, Nat>}, hq)
+      K.ft({Z.Arg.size(ds, q, x) == Some{0n} : Maybe<&2, Nat>}, hq)
     case Bk.Quan.Q2{}:
-      K.ft({Z.Arg.size(ds, Bk.Quan.Q2{}, x) == Some{0n} : Maybe<&2, Nat>}, hq)
+      K.ft({Z.Arg.size(ds, q, x) == Some{0n} : Maybe<&2, Nat>}, hq)
 
 # the sizes m and n, when a comparison gives o
 type Sizes<-m: Maybe<&2, Nat>, -n: Maybe<&2, Nat>, -o: Cmp> is Data:
@@ -105,9 +105,9 @@ def Sized(o: Cmp, -m: Maybe<&2, Nat>, -n: Maybe<&2, Nat>) -> Data:
     case GT{}:
       Unit
     case LT{}:
-      Sizes<m, n, LT{}>
+      Sizes<m, n, o>
     case EQ{}:
-      Sizes<m, n, EQ{}>
+      Sizes<m, n, o>
 
 def sized.below(+ds: List<&2, Bk.Def>, +q: Bk.Quan, +y: Bk.Term, +qa: Bk.Quan, +x: Bk.Term, -xs: List<&2, Ev.Arg>, -j: Nat, +o: Cmp, hq: {Ev.Quan.live(q) == True{} : Bool}, ha: {Ev.Quan.live(qa) == True{} : Bool}, et: {Z.Args.term(xs, j) == Some{x} : Maybe<&2, Bk.Term>}, cx: {Th.Term.is_closed(x, 0n) == True{} : Bool}, vx: {Ev.Eval.vals(ds, x, False{}) == True{} : Bool}, b: B.Below<ds, xs, j, Nil{}, y, B.Cmp.gap(o)>) -> Sizes<Z.Arg.size(ds, q, y), Z.Arg.size(ds, qa, x), o>:
   match b:
@@ -148,9 +148,9 @@ def is.lt(o: Cmp, h: {Cmp.is_lt(o) == True{} : Bool}) -> {o == LT{} : Cmp}:
     case LT{}:
       {==}
     case EQ{}:
-      K.ff({EQ{} == LT{} : Cmp}, h)
+      K.ff({o == LT{} : Cmp}, h)
     case GT{}:
-      K.ff({GT{} == LT{} : Cmp}, h)
+      K.ff({o == LT{} : Cmp}, h)
 
 def then.le(o: Cmp, -r: Cmp, h: {Cmp.is_le(o) == True{} : Bool}, u: {r == LT{} : Cmp}) -> {Z.Label.then(o, r) == LT{} : Cmp}:
   match o:
@@ -159,7 +159,7 @@ def then.le(o: Cmp, -r: Cmp, h: {Cmp.is_le(o) == True{} : Bool}, u: {r == LT{} :
     case EQ{}:
       u
     case GT{}:
-      K.ff({GT{} == LT{} : Cmp}, h)
+      K.ff({o == LT{} : Cmp}, h)
 
 def pad.less(-m1: Maybe<&2, Nat>, -m2: Maybe<&2, Nat>, -n: Nat, -r1: List<&2, Maybe<&2, Nat>>, -r2: List<&2, Maybe<&2, Nat>>, s: Sizes<m1, m2, LT{}>) -> {Z.Label.cmp(Z.Sizes.pad(1n+n, Con{m1, r1}), Z.Sizes.pad(1n+n, Con{m2, r2})) == LT{} : Cmp}:
   match s:
@@ -183,7 +183,7 @@ def pad.step(c: Cmp, -m1: Maybe<&2, Nat>, -m2: Maybe<&2, Nat>, -n: Nat, -r1: Lis
     case EQ{}:
       pad.same(m1, m2, n, r1, r2, s, r(h))
     case GT{}:
-      cmp.absurd({Z.Label.cmp(Z.Sizes.pad(1n+n, Con{m1, r1}), Z.Sizes.pad(1n+n, Con{m2, r2})) == LT{} : Cmp}, GT{}, {==}, h)
+      cmp.absurd({Z.Label.cmp(Z.Sizes.pad(1n+n, Con{m1, r1}), Z.Sizes.pad(1n+n, Con{m2, r2})) == LT{} : Cmp}, c, {==}, h)
 
 # Descent
 # -------
@@ -218,7 +218,7 @@ def descends.at(m: Maybe<&2, Bool>, +ds: List<&2, Bk.Def>, +bs: List<&2, Bk.Def>
 def descends(ys: List<&2, Ev.Arg>, +ds: List<&2, Bk.Def>, +bs: List<&2, Bk.Def>, +self: Nat, +cols: List<&2, Bool>, +hits: List<&2, Lv.Hit>, +ts: List<&2, Maybe<&2, Lv.Piece>>, +e: List<&2, Bk.Term>, +G: List<&2, Bool>, +d: Nat, +xs: List<&2, Ev.Arg>, +s: Z.Seen(ts, e, G, xs), +t: Z.Hits(hits, xs), +c: Z.Columns(cols, xs, ds), +es: List<&2, Maybe<&2, Nat>>, +j: Nat, +n: Nat, +a: {Z.Args.alive(ys, bs, Sb.Flags.under(d, G)) == True{} : Bool}, +le: {Nat.is_le(List.length(&2, Bool, cols), Nat.add(j, n)) == True{} : Bool}, h: {Lv.Arg.descend(ys, Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, j) == LT{} : Cmp}) -> {Z.Label.cmp(Z.Sizes.pad(n, List.append(&2, Maybe<&2, Nat>, Z.Args.sizes(ds, Z.Args.subst(ys, e, d)), es)), Z.Sizes.pad(n, Z.Args.sizes(ds, Args.drop(xs, j)))) == LT{} : Cmp}:
   match ys:
     case Nil{}:
-      cmp.absurd({Z.Label.cmp(Z.Sizes.pad(n, List.append(&2, Maybe<&2, Nat>, Z.Args.sizes(ds, Z.Args.subst(Nil{}, e, d)), es)), Z.Sizes.pad(n, Z.Args.sizes(ds, Args.drop(xs, j)))) == LT{} : Cmp}, EQ{}, {==}, h)
+      cmp.absurd({Z.Label.cmp(Z.Sizes.pad(n, List.append(&2, Maybe<&2, Nat>, Z.Args.sizes(ds, Z.Args.subst(ys, e, d)), es)), Z.Sizes.pad(n, Z.Args.sizes(ds, Args.drop(xs, j)))) == LT{} : Cmp}, EQ{}, {==}, h)
     case Con{Ev.Arg{+q, +y}, +ys}:
       +aq = A.Quan.when(q, A.Term.alive(y, bs, Sb.Flags.under(d, G)))
       +ar = Z.Args.alive(ys, bs, Sb.Flags.under(d, G))
@@ -233,7 +233,7 @@ def own(b: Bool, +o: Cmp, h: {Lv.Term.called.own(b, u => o) == True{} : Bool}) -
     case True{}:
       (is.lt(o, h), {==})
     case False{}:
-      K.ff({o == LT{} : Cmp} & {False{} == True{} : Bool}, h)
+      K.ff({o == LT{} : Cmp} & {b == True{} : Bool}, h)
 
 def called.self(+i: Nat, +ds: List<&2, Bk.Def>, +bs: List<&2, Bk.Def>, +self: Nat, +cols: List<&2, Bool>, +hits: List<&2, Lv.Hit>, +ts: List<&2, Maybe<&2, Lv.Piece>>, +e: List<&2, Bk.Term>, +G: List<&2, Bool>, +d: Nat, +xs: List<&2, Ev.Arg>, +s: Z.Seen(ts, e, G, xs), +t: Z.Hits(hits, xs), +c: Z.Columns(cols, xs, ds), +ys: List<&2, Ev.Arg>, +es: List<&2, Maybe<&2, Nat>>, a: {Z.Args.alive(ys, bs, Sb.Flags.under(d, G)) == True{} : Bool}, le: {Nat.is_le(List.length(&2, Bool, cols), 8n) == True{} : Bool}, p: {Lv.Arg.descend(ys, Lv.Guard{bs, self, cols, Z.Tags.under(d, ts), hits}, 0n) == LT{} : Cmp} & {Nat.is_eq(i, self) == True{} : Bool}) -> {Z.Label.cmp(Z.Label.of(i, List.append(&2, Maybe<&2, Nat>, Z.Args.sizes(ds, Z.Args.subst(ys, e, d)), es)), Z.Label.of(self, Z.Args.sizes(ds, xs))) == LT{} : Cmp}:
   (hd, hi) = p

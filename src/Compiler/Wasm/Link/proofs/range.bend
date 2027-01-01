@@ -33,7 +33,7 @@ def range.if(b: Bool, +a: Nat, +c: Nat, +m: Nat, +ha: {N.fits(32n, a) == True{} 
   match b:
     case True{}:
       %Equal.sym(U32, U32.sub(U.U(a), U.U(c)), U.U(Nat.sub(a, c)), U.sub(a, c, e)) : {U32.is_lt(_, U.U(m)) == Nat.is_lt(Nat.sub(a, c), m) : Bool}
-      %Equal.sym(Cmp, U32.cmp(U.U(Nat.sub(a, c)), U.U(m)), Nat.cmp(Nat.sub(a, c), m), cmp.nat(Nat.sub(a, c), m, N.fits.part(c, 32n, Nat.sub(a, c), (%Equal.sym(Nat, Nat.add(c, Nat.sub(a, c)), a, K.le.sub(c, a, e)) : {N.fits(32n, _) == True{} : Bool}; ha : {N.fits(32n, Nat.add(c, Nat.sub(a, c))) == True{} : Bool})), hm)) :
+      %Equal.sym(Cmp, U32.cmp(U.U(Nat.sub(a, c)), U.U(m)), Nat.cmp(Nat.sub(a, c), m), cmp.nat(Nat.sub(a, c), m, N.fits.part(c, 32n, Nat.sub(a, c), (%Equal.sym(Nat, Nat.add(c, Nat.sub(a, c)), a, K.le.sub(c, a, e)) : {N.fits(32n, _) == b : Bool}; ha : {N.fits(32n, Nat.add(c, Nat.sub(a, c))) == b : Bool})), hm)) :
         {Cmp.is_lt(_) == Nat.is_lt(Nat.sub(a, c), m) : Bool}
       {==}
     case False{}:

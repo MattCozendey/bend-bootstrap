@@ -200,220 +200,220 @@ def is_do.of(ok: Bool, m: Maybe<&2, List<&2, Word(8n)>>, +j: List<&2, Word(8n)>,
       IsDo{rq, is_do.names(j, u, rq, c, K.and.l(Sd.Name.is_eq(j, Ss.Session.name.do()), Sd.Name.is_eq(u, Pg.Program.name.unit()), o1), K.and.r(Sd.Name.is_eq(j, Ss.Session.name.do()), Sd.Name.is_eq(u, Pg.Program.name.unit()), o1)),
         (%Equal.cong(Maybe<&2, Ss.Session.Step>, List<&2, Word(8n)>, s => step_out(s), Some{Ss.Session.Step.do{bs, c}}, Some{Ss.Session.Step.do{req, k}}, h1) : {Pg.Program.unbytes(rq) == Some{_} : Maybe<&2, List<&2, Word(8n)>>}; em)}
     case True{} None{}:
-      steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{j}, Bk.Term.Tup{Bk.Quan.Q1{}, rq, Bk.Term.Tup{Bk.Quan.Q1{}, c, Bk.Term.Lab{u}}}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+      steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{j}, Bk.Term.Tup{Bk.Quan.Q1{}, rq, Bk.Term.Tup{Bk.Quan.Q1{}, c, Bk.Term.Lab{u}}}}, req, k>, m, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
     case False{} _:
       steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{j}, Bk.Term.Tup{Bk.Quan.Q1{}, rq, Bk.Term.Tup{Bk.Quan.Q1{}, c, Bk.Term.Lab{u}}}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
 
 def is_do(t: Bk.Term, -req: List<&2, Word(8n)>, -k: Bk.Term, h: {Ss.Session.unstep.from_do(Ss.Session.unstep.as_do(t)) == Some{Ss.Session.Step.do{req, k}} : Maybe<&2, Ss.Session.Step>}) -> IsDo<t, req, k>:
   match t:
     case Bk.Term.Var{+ya1}:
-      steps_apart(IsDo<Bk.Term.Var{ya1}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+      steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
     case Bk.Term.Ref{+ya2}:
-      steps_apart(IsDo<Bk.Term.Ref{ya2}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+      steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
     case Bk.Term.Ann{+ya3, +yb3}:
-      steps_apart(IsDo<Bk.Term.Ann{ya3, yb3}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+      steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
     case Bk.Term.Let{+ya4, +yb4, +yc4}:
-      steps_apart(IsDo<Bk.Term.Let{ya4, yb4, yc4}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+      steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
     case Bk.Term.Typ{+ya5}:
-      steps_apart(IsDo<Bk.Term.Typ{ya5}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+      steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
     case Bk.Term.Min{+ya6, +yb6}:
-      steps_apart(IsDo<Bk.Term.Min{ya6, yb6}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+      steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
     case Bk.Term.All{+ya7, +yb7, +yc7}:
-      steps_apart(IsDo<Bk.Term.All{ya7, yb7, yc7}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+      steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
     case Bk.Term.Lam{+ya8, +yb8}:
-      steps_apart(IsDo<Bk.Term.Lam{ya8, yb8}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+      steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
     case Bk.Term.App{+ya9, +yb9, +yc9}:
-      steps_apart(IsDo<Bk.Term.App{ya9, yb9, yc9}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+      steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
     case Bk.Term.Sig{+ya10, +yb10, +yc10}:
-      steps_apart(IsDo<Bk.Term.Sig{ya10, yb10, yc10}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+      steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
     case Bk.Term.Tup{+q11, +a11, +b11}:
       match q11:
         case Bk.Quan.Q0{}:
-          steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q0{}, a11, b11}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+          steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
         case Bk.Quan.Q1{}:
           match a11:
             case Bk.Term.Var{+ya12}:
-              steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Var{ya12}, b11}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+              steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
             case Bk.Term.Ref{+ya13}:
-              steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Ref{ya13}, b11}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+              steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
             case Bk.Term.Ann{+ya14, +yb14}:
-              steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Ann{ya14, yb14}, b11}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+              steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
             case Bk.Term.Let{+ya15, +yb15, +yc15}:
-              steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Let{ya15, yb15, yc15}, b11}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+              steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
             case Bk.Term.Typ{+ya16}:
-              steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Typ{ya16}, b11}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+              steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
             case Bk.Term.Min{+ya17, +yb17}:
-              steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Min{ya17, yb17}, b11}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+              steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
             case Bk.Term.All{+ya18, +yb18, +yc18}:
-              steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.All{ya18, yb18, yc18}, b11}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+              steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
             case Bk.Term.Lam{+ya19, +yb19}:
-              steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lam{ya19, yb19}, b11}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+              steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
             case Bk.Term.App{+ya20, +yb20, +yc20}:
-              steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.App{ya20, yb20, yc20}, b11}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+              steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
             case Bk.Term.Sig{+ya21, +yb21, +yc21}:
-              steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Sig{ya21, yb21, yc21}, b11}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+              steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
             case Bk.Term.Tup{+ya22, +yb22, +yc22}:
-              steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{ya22, yb22, yc22}, b11}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+              steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
             case Bk.Term.Prj{+ya23}:
-              steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Prj{ya23}, b11}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+              steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
             case Bk.Term.Enu{+ya24}:
-              steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Enu{ya24}, b11}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+              steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
             case Bk.Term.Lab{+k25}:
               match b11:
                 case Bk.Term.Var{+ya26}:
-                  steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Var{ya26}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                  steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                 case Bk.Term.Ref{+ya27}:
-                  steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Ref{ya27}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                  steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                 case Bk.Term.Ann{+ya28, +yb28}:
-                  steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Ann{ya28, yb28}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                  steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                 case Bk.Term.Let{+ya29, +yb29, +yc29}:
-                  steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Let{ya29, yb29, yc29}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                  steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                 case Bk.Term.Typ{+ya30}:
-                  steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Typ{ya30}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                  steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                 case Bk.Term.Min{+ya31, +yb31}:
-                  steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Min{ya31, yb31}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                  steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                 case Bk.Term.All{+ya32, +yb32, +yc32}:
-                  steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.All{ya32, yb32, yc32}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                  steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                 case Bk.Term.Lam{+ya33, +yb33}:
-                  steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Lam{ya33, yb33}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                  steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                 case Bk.Term.App{+ya34, +yb34, +yc34}:
-                  steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.App{ya34, yb34, yc34}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                  steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                 case Bk.Term.Sig{+ya35, +yb35, +yc35}:
-                  steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Sig{ya35, yb35, yc35}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                  steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                 case Bk.Term.Tup{+q36, +a36, +b36}:
                   match q36:
                     case Bk.Quan.Q0{}:
-                      steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Tup{Bk.Quan.Q0{}, a36, b36}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                      steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                     case Bk.Quan.Q1{}:
                       match b36:
                         case Bk.Term.Var{+ya37}:
-                          steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Tup{Bk.Quan.Q1{}, a36, Bk.Term.Var{ya37}}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                          steps_apart(IsDo<Bk.Term.Tup{q36, a11, b11}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                         case Bk.Term.Ref{+ya38}:
-                          steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Tup{Bk.Quan.Q1{}, a36, Bk.Term.Ref{ya38}}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                          steps_apart(IsDo<Bk.Term.Tup{q36, a11, b11}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                         case Bk.Term.Ann{+ya39, +yb39}:
-                          steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Tup{Bk.Quan.Q1{}, a36, Bk.Term.Ann{ya39, yb39}}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                          steps_apart(IsDo<Bk.Term.Tup{q36, a11, b11}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                         case Bk.Term.Let{+ya40, +yb40, +yc40}:
-                          steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Tup{Bk.Quan.Q1{}, a36, Bk.Term.Let{ya40, yb40, yc40}}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                          steps_apart(IsDo<Bk.Term.Tup{q36, a11, b11}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                         case Bk.Term.Typ{+ya41}:
-                          steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Tup{Bk.Quan.Q1{}, a36, Bk.Term.Typ{ya41}}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                          steps_apart(IsDo<Bk.Term.Tup{q36, a11, b11}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                         case Bk.Term.Min{+ya42, +yb42}:
-                          steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Tup{Bk.Quan.Q1{}, a36, Bk.Term.Min{ya42, yb42}}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                          steps_apart(IsDo<Bk.Term.Tup{q36, a11, b11}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                         case Bk.Term.All{+ya43, +yb43, +yc43}:
-                          steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Tup{Bk.Quan.Q1{}, a36, Bk.Term.All{ya43, yb43, yc43}}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                          steps_apart(IsDo<Bk.Term.Tup{q36, a11, b11}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                         case Bk.Term.Lam{+ya44, +yb44}:
-                          steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Tup{Bk.Quan.Q1{}, a36, Bk.Term.Lam{ya44, yb44}}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                          steps_apart(IsDo<Bk.Term.Tup{q36, a11, b11}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                         case Bk.Term.App{+ya45, +yb45, +yc45}:
-                          steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Tup{Bk.Quan.Q1{}, a36, Bk.Term.App{ya45, yb45, yc45}}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                          steps_apart(IsDo<Bk.Term.Tup{q36, a11, b11}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                         case Bk.Term.Sig{+ya46, +yb46, +yc46}:
-                          steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Tup{Bk.Quan.Q1{}, a36, Bk.Term.Sig{ya46, yb46, yc46}}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                          steps_apart(IsDo<Bk.Term.Tup{q36, a11, b11}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                         case Bk.Term.Tup{+q47, +a47, +b47}:
                           match q47:
                             case Bk.Quan.Q0{}:
-                              steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Tup{Bk.Quan.Q1{}, a36, Bk.Term.Tup{Bk.Quan.Q0{}, a47, b47}}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                              steps_apart(IsDo<Bk.Term.Tup{q36, a11, b11}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                             case Bk.Quan.Q1{}:
                               match b47:
                                 case Bk.Term.Var{+ya48}:
-                                  steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Tup{Bk.Quan.Q1{}, a36, Bk.Term.Tup{Bk.Quan.Q1{}, a47, Bk.Term.Var{ya48}}}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                                  steps_apart(IsDo<Bk.Term.Tup{q47, a11, Bk.Term.Tup{q47, a36, b36}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                                 case Bk.Term.Ref{+ya49}:
-                                  steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Tup{Bk.Quan.Q1{}, a36, Bk.Term.Tup{Bk.Quan.Q1{}, a47, Bk.Term.Ref{ya49}}}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                                  steps_apart(IsDo<Bk.Term.Tup{q47, a11, Bk.Term.Tup{q47, a36, b36}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                                 case Bk.Term.Ann{+ya50, +yb50}:
-                                  steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Tup{Bk.Quan.Q1{}, a36, Bk.Term.Tup{Bk.Quan.Q1{}, a47, Bk.Term.Ann{ya50, yb50}}}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                                  steps_apart(IsDo<Bk.Term.Tup{q47, a11, Bk.Term.Tup{q47, a36, b36}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                                 case Bk.Term.Let{+ya51, +yb51, +yc51}:
-                                  steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Tup{Bk.Quan.Q1{}, a36, Bk.Term.Tup{Bk.Quan.Q1{}, a47, Bk.Term.Let{ya51, yb51, yc51}}}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                                  steps_apart(IsDo<Bk.Term.Tup{q47, a11, Bk.Term.Tup{q47, a36, b36}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                                 case Bk.Term.Typ{+ya52}:
-                                  steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Tup{Bk.Quan.Q1{}, a36, Bk.Term.Tup{Bk.Quan.Q1{}, a47, Bk.Term.Typ{ya52}}}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                                  steps_apart(IsDo<Bk.Term.Tup{q47, a11, Bk.Term.Tup{q47, a36, b36}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                                 case Bk.Term.Min{+ya53, +yb53}:
-                                  steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Tup{Bk.Quan.Q1{}, a36, Bk.Term.Tup{Bk.Quan.Q1{}, a47, Bk.Term.Min{ya53, yb53}}}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                                  steps_apart(IsDo<Bk.Term.Tup{q47, a11, Bk.Term.Tup{q47, a36, b36}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                                 case Bk.Term.All{+ya54, +yb54, +yc54}:
-                                  steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Tup{Bk.Quan.Q1{}, a36, Bk.Term.Tup{Bk.Quan.Q1{}, a47, Bk.Term.All{ya54, yb54, yc54}}}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                                  steps_apart(IsDo<Bk.Term.Tup{q47, a11, Bk.Term.Tup{q47, a36, b36}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                                 case Bk.Term.Lam{+ya55, +yb55}:
-                                  steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Tup{Bk.Quan.Q1{}, a36, Bk.Term.Tup{Bk.Quan.Q1{}, a47, Bk.Term.Lam{ya55, yb55}}}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                                  steps_apart(IsDo<Bk.Term.Tup{q47, a11, Bk.Term.Tup{q47, a36, b36}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                                 case Bk.Term.App{+ya56, +yb56, +yc56}:
-                                  steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Tup{Bk.Quan.Q1{}, a36, Bk.Term.Tup{Bk.Quan.Q1{}, a47, Bk.Term.App{ya56, yb56, yc56}}}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                                  steps_apart(IsDo<Bk.Term.Tup{q47, a11, Bk.Term.Tup{q47, a36, b36}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                                 case Bk.Term.Sig{+ya57, +yb57, +yc57}:
-                                  steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Tup{Bk.Quan.Q1{}, a36, Bk.Term.Tup{Bk.Quan.Q1{}, a47, Bk.Term.Sig{ya57, yb57, yc57}}}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                                  steps_apart(IsDo<Bk.Term.Tup{q47, a11, Bk.Term.Tup{q47, a36, b36}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                                 case Bk.Term.Tup{+ya58, +yb58, +yc58}:
-                                  steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Tup{Bk.Quan.Q1{}, a36, Bk.Term.Tup{Bk.Quan.Q1{}, a47, Bk.Term.Tup{ya58, yb58, yc58}}}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                                  steps_apart(IsDo<Bk.Term.Tup{q47, a11, Bk.Term.Tup{q47, a36, b36}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                                 case Bk.Term.Prj{+ya59}:
-                                  steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Tup{Bk.Quan.Q1{}, a36, Bk.Term.Tup{Bk.Quan.Q1{}, a47, Bk.Term.Prj{ya59}}}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                                  steps_apart(IsDo<Bk.Term.Tup{q47, a11, Bk.Term.Tup{q47, a36, b36}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                                 case Bk.Term.Enu{+ya60}:
-                                  steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Tup{Bk.Quan.Q1{}, a36, Bk.Term.Tup{Bk.Quan.Q1{}, a47, Bk.Term.Enu{ya60}}}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                                  steps_apart(IsDo<Bk.Term.Tup{q47, a11, Bk.Term.Tup{q47, a36, b36}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                                 case Bk.Term.Lab{+k61}:
                                   is_do.of(Sd.Name.is_eq(k25, Ss.Session.name.do()) && Sd.Name.is_eq(k61, Pg.Program.name.unit()), Pg.Program.unbytes(a36), k25, k61, a36, a47, req, k, {==}, {==}, h)
                                 case Bk.Term.Mat{+ya62, +yb62, +yc62}:
-                                  steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Tup{Bk.Quan.Q1{}, a36, Bk.Term.Tup{Bk.Quan.Q1{}, a47, Bk.Term.Mat{ya62, yb62, yc62}}}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                                  steps_apart(IsDo<Bk.Term.Tup{q47, a11, Bk.Term.Tup{q47, a36, b36}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                                 case Bk.Term.Efq{}:
-                                  steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Tup{Bk.Quan.Q1{}, a36, Bk.Term.Tup{Bk.Quan.Q1{}, a47, Bk.Term.Efq{}}}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                                  steps_apart(IsDo<Bk.Term.Tup{q47, a11, Bk.Term.Tup{q47, a36, b36}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                                 case Bk.Term.Eql{+ya64, +yb64, +yc64}:
-                                  steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Tup{Bk.Quan.Q1{}, a36, Bk.Term.Tup{Bk.Quan.Q1{}, a47, Bk.Term.Eql{ya64, yb64, yc64}}}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                                  steps_apart(IsDo<Bk.Term.Tup{q47, a11, Bk.Term.Tup{q47, a36, b36}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                                 case Bk.Term.Rfl{}:
-                                  steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Tup{Bk.Quan.Q1{}, a36, Bk.Term.Tup{Bk.Quan.Q1{}, a47, Bk.Term.Rfl{}}}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                                  steps_apart(IsDo<Bk.Term.Tup{q47, a11, Bk.Term.Tup{q47, a36, b36}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                                 case Bk.Term.Rwt{+ya66, +yb66, +yc66}:
-                                  steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Tup{Bk.Quan.Q1{}, a36, Bk.Term.Tup{Bk.Quan.Q1{}, a47, Bk.Term.Rwt{ya66, yb66, yc66}}}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                                  steps_apart(IsDo<Bk.Term.Tup{q47, a11, Bk.Term.Tup{q47, a36, b36}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                             case Bk.Quan.Q2{}:
-                              steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Tup{Bk.Quan.Q1{}, a36, Bk.Term.Tup{Bk.Quan.Q2{}, a47, b47}}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                              steps_apart(IsDo<Bk.Term.Tup{q36, a11, b11}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                         case Bk.Term.Prj{+ya67}:
-                          steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Tup{Bk.Quan.Q1{}, a36, Bk.Term.Prj{ya67}}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                          steps_apart(IsDo<Bk.Term.Tup{q36, a11, b11}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                         case Bk.Term.Enu{+ya68}:
-                          steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Tup{Bk.Quan.Q1{}, a36, Bk.Term.Enu{ya68}}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                          steps_apart(IsDo<Bk.Term.Tup{q36, a11, b11}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                         case Bk.Term.Lab{+ya69}:
-                          steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Tup{Bk.Quan.Q1{}, a36, Bk.Term.Lab{ya69}}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                          steps_apart(IsDo<Bk.Term.Tup{q36, a11, b11}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                         case Bk.Term.Mat{+ya70, +yb70, +yc70}:
-                          steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Tup{Bk.Quan.Q1{}, a36, Bk.Term.Mat{ya70, yb70, yc70}}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                          steps_apart(IsDo<Bk.Term.Tup{q36, a11, b11}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                         case Bk.Term.Efq{}:
-                          steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Tup{Bk.Quan.Q1{}, a36, Bk.Term.Efq{}}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                          steps_apart(IsDo<Bk.Term.Tup{q36, a11, b11}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                         case Bk.Term.Eql{+ya72, +yb72, +yc72}:
-                          steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Tup{Bk.Quan.Q1{}, a36, Bk.Term.Eql{ya72, yb72, yc72}}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                          steps_apart(IsDo<Bk.Term.Tup{q36, a11, b11}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                         case Bk.Term.Rfl{}:
-                          steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Tup{Bk.Quan.Q1{}, a36, Bk.Term.Rfl{}}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                          steps_apart(IsDo<Bk.Term.Tup{q36, a11, b11}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                         case Bk.Term.Rwt{+ya74, +yb74, +yc74}:
-                          steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Tup{Bk.Quan.Q1{}, a36, Bk.Term.Rwt{ya74, yb74, yc74}}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                          steps_apart(IsDo<Bk.Term.Tup{q36, a11, b11}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                     case Bk.Quan.Q2{}:
-                      steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Tup{Bk.Quan.Q2{}, a36, b36}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                      steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                 case Bk.Term.Prj{+ya75}:
-                  steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Prj{ya75}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                  steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                 case Bk.Term.Enu{+ya76}:
-                  steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Enu{ya76}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                  steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                 case Bk.Term.Lab{+ya77}:
-                  steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Lab{ya77}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                  steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                 case Bk.Term.Mat{+ya78, +yb78, +yc78}:
-                  steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Mat{ya78, yb78, yc78}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                  steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                 case Bk.Term.Efq{}:
-                  steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Efq{}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                  steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                 case Bk.Term.Eql{+ya80, +yb80, +yc80}:
-                  steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Eql{ya80, yb80, yc80}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                  steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                 case Bk.Term.Rfl{}:
-                  steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Rfl{}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                  steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                 case Bk.Term.Rwt{+ya82, +yb82, +yc82}:
-                  steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Rwt{ya82, yb82, yc82}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+                  steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
             case Bk.Term.Mat{+ya83, +yb83, +yc83}:
-              steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Mat{ya83, yb83, yc83}, b11}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+              steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
             case Bk.Term.Efq{}:
-              steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Efq{}, b11}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+              steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
             case Bk.Term.Eql{+ya85, +yb85, +yc85}:
-              steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Eql{ya85, yb85, yc85}, b11}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+              steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
             case Bk.Term.Rfl{}:
-              steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Rfl{}, b11}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+              steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
             case Bk.Term.Rwt{+ya87, +yb87, +yc87}:
-              steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Rwt{ya87, yb87, yc87}, b11}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+              steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
         case Bk.Quan.Q2{}:
-          steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q2{}, a11, b11}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+          steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
     case Bk.Term.Prj{+ya88}:
-      steps_apart(IsDo<Bk.Term.Prj{ya88}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+      steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
     case Bk.Term.Enu{+ya89}:
-      steps_apart(IsDo<Bk.Term.Enu{ya89}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+      steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
     case Bk.Term.Lab{+ya90}:
-      steps_apart(IsDo<Bk.Term.Lab{ya90}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+      steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
     case Bk.Term.Mat{+ya91, +yb91, +yc91}:
-      steps_apart(IsDo<Bk.Term.Mat{ya91, yb91, yc91}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+      steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
     case Bk.Term.Efq{}:
-      steps_apart(IsDo<Bk.Term.Efq{}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+      steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
     case Bk.Term.Eql{+ya93, +yb93, +yc93}:
-      steps_apart(IsDo<Bk.Term.Eql{ya93, yb93, yc93}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+      steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
     case Bk.Term.Rfl{}:
-      steps_apart(IsDo<Bk.Term.Rfl{}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+      steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
     case Bk.Term.Rwt{+ya95, +yb95, +yc95}:
-      steps_apart(IsDo<Bk.Term.Rwt{ya95, yb95, yc95}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
+      steps_apart(IsDo<t, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
 
 # Session.unstep, read back
 def do.of(m: Maybe<&2, List<&2, Word(8n)>>, +v: Bk.Term, -req: List<&2, Word(8n)>, -k: Bk.Term, h: {Ss.Session.unstep.or_do(m, v) == Some{Ss.Session.Step.do{req, k}} : Maybe<&2, Ss.Session.Step>}) -> IsDo<v, req, k>:
@@ -426,17 +426,17 @@ def do.of(m: Maybe<&2, List<&2, Word(8n)>>, +v: Bk.Term, -req: List<&2, Word(8n)
 def halt.none(d: Maybe<&2, Ss.Session.DoPayload>, -J: Type, -x: List<&2, Word(8n)>, h: {Ss.Session.unstep.from_do(d) == Some{Ss.Session.Step.halt{x}} : Maybe<&2, Ss.Session.Step>}) -> J:
   match d:
     case None{}:
-      steps_apart(J, None{}, Some{Ss.Session.Step.halt{x}}, h, {==}, {==})
+      steps_apart(J, d, Some{Ss.Session.Step.halt{x}}, h, {==}, {==})
     case Some{Ss.Session.DoPayload.mk{+b, +k}}:
       steps_apart(J, Some{Ss.Session.Step.do{b, k}}, Some{Ss.Session.Step.halt{x}}, h, {==}, {==})
 
 def halt.of(m: Maybe<&2, List<&2, Word(8n)>>, +v: Bk.Term, -x: List<&2, Word(8n)>, h: {Ss.Session.unstep.or_do(m, v) == Some{Ss.Session.Step.halt{x}} : Maybe<&2, Ss.Session.Step>}) -> {m == Some{x} : Maybe<&2, List<&2, Word(8n)>>}:
   match m:
     case Some{+y}:
-      %Equal.cong(Maybe<&2, Ss.Session.Step>, List<&2, Word(8n)>, s => step_out(s), Some{Ss.Session.Step.halt{y}}, Some{Ss.Session.Step.halt{x}}, h) : {Some{y} == Some{_} : Maybe<&2, List<&2, Word(8n)>>}
+      %Equal.cong(Maybe<&2, Ss.Session.Step>, List<&2, Word(8n)>, s => step_out(s), Some{Ss.Session.Step.halt{y}}, Some{Ss.Session.Step.halt{x}}, h) : {m == Some{_} : Maybe<&2, List<&2, Word(8n)>>}
       {==}
     case None{}:
-      halt.none(Ss.Session.unstep.as_do(v), {None{} == Some{x} : Maybe<&2, List<&2, Word(8n)>>}, x, h)
+      halt.none(Ss.Session.unstep.as_do(v), {m == Some{x} : Maybe<&2, List<&2, Word(8n)>>}, x, h)
 
 def halt.to(+v: Bk.Term, -x: List<&2, Word(8n)>, b: {Pg.Program.unbytes(v) == Some{x} : Maybe<&2, List<&2, Word(8n)>>}) -> {Ss.Session.unstep(v) == Some{Ss.Session.Step.halt{x}} : Maybe<&2, Ss.Session.Step>}:
   %Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Pg.Program.unbytes(v), Some{x}, b) : {Ss.Session.unstep.or_do(_, v) == Some{Ss.Session.Step.halt{x}} : Maybe<&2, Ss.Session.Step>}
@@ -661,7 +661,7 @@ def more.halts(-G: Type, +ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +l
 
 def on_asked(-ds: List<&2, Bk.Def>, -rs: List<&2, Sw.Rule>, -es: List<&2, Bk.Def>, -T: Bk.Term, -k: Bk.Term, -k2: Bk.Term, on: On<ds, rs, es, T, k, k2>) -> Sigma<&2, &2, Bk.Term, rq => Sigma<&2, &2, Bk.Term, H => Asked<ds, T, rq, H>>>:
   match on:
-    case On{rq0, rq, H, t, _, _, _, _, _, _, _}:
+    case On{_, rq, H, t, _, _, _, _, _, _, _}:
       (rq, (H, t))
 
 def more.no(-G: Type, +ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +T: Bk.Term, y: Sigma<&2, &2, Bk.Term, rq => Sigma<&2, &2, Bk.Term, H => Asked<ds, T, rq, H>>>, +ks: List<&2, List<&2, Word(8n)>>, +B1: Bk.Term, cT1: TD.ConvD<ds, T, Bk.Term.Sig{Bk.Quan.Q1{}, Bk.Term.Enu{ks}, B1}>, no: {Th.Names.has(ks, Ss.Session.name.do()) == False{} : Bool}) -> G:
@@ -742,7 +742,7 @@ type Tail<-req: List<&2, Word(8n)>, -tr: Ss.Session.Trace, -m: Maybe<&2, Ss.Sess
 def tail(m: Maybe<&2, Ss.Session.Trace>, -req: List<&2, Word(8n)>, -tr: Ss.Session.Trace, h: {Ss.Session.trace.cons(req, m) == Some{tr} : Maybe<&2, Ss.Session.Trace>}) -> Tail<req, tr, m>:
   match m:
     case None{}:
-      none_tr(Tail<req, tr, None{}>, tr, h)
+      none_tr(Tail<req, tr, m>, tr, h)
     case Some{+t0}:
       Tail{t0, {==}, h}
 

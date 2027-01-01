@@ -53,13 +53,13 @@ def app.same(t: Dr.Tpl, +p: Fs.Prog, +x: R.Cx, +f: Nt.Fn, +d: Bool, +c: Fl.Code,
       %Equal.sym(Bool, Nt.Bool.is_eq(d, d), True{}, En.dead.same(d)) : S.Step.right(Fl.Step.app.if(_, Nat.is_eq(Dr.Tab.vals(t2), Fl.Val.length(env)), c, env, fs), p, x, n, q)
       En.start.if(Nat.is_eq(Dr.Tab.vals(t2), Fl.Val.length(env)), p, x, c, env, fs, n, q,
         (%Equal.sym(Nat, Fl.Val.length(env), Dr.Tab.vals(t2), count) : {Nat.is_eq(Dr.Tab.vals(t2), _) == True{} : Bool}; P.nat.same(Dr.Tab.vals(t2))),
-        En.start.right(p, x, f, Dr.Tpl{w2, b2, t2, sl}, c, env, fs, kf, n, m, q, find, l, b))
+        En.start.right(p, x, f, t, c, env, fs, kf, n, m, q, find, l, b))
 
 # it is not
 def app.not(t: Dr.Tpl, -p: Fs.Prog, -x: R.Cx, +f: Nt.Fn, +d: Bool, +c: Fl.Code, +env: Fl.Val, +fs: List<&2, Fl.Frame>, -n: Nat, -q: Nat, way: {R.Tpl.way(t) == Fl.Way.fun{d} : Fl.Way}, h: R.Stuck(x)) ->
   S.Step.right(Fl.Step.app.enter(Some{Dr.Tpl.block(t, f, c)}, Bool.not(d), env, fs), p, x, n, q):
   match t:
-    case Dr.Tpl{+w2, +b2, +t2, +sl}:
+    case Dr.Tpl{+w2, _, +t2, _}:
       %Equal.sym(Fl.Way, w2, Fl.Way.fun{d}, way) : S.Step.right(Fl.Step.app.enter(Some{Fl.Block{f, _, Dr.Tab.vals(t2), c}}, Bool.not(d), env, fs), p, x, n, q)
       %Equal.sym(Bool, Nt.Bool.is_eq(Bool.not(d), d), False{}, En.dead.not(d)) : S.Step.right(Fl.Step.app.if(_, Nat.is_eq(Dr.Tab.vals(t2), Fl.Val.length(env)), c, env, fs), p, x, n, q)
       h
@@ -100,7 +100,7 @@ def size.fun(ok: Bool, +e: Bool, +f: Cd.Code, +us: Cd.Val, +v: Cd.Val, +kf: List
     case True{}:
       L.le([W.cost(Cd.Val.snoc(us, v)), W.one(v), W.cost(us), W.own(v), Sp.Frames.words(kf), Sp.Cell.words(W.cost(us))], [L.F{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.F{L.V{1n}, L.P{L.C{1n}, L.P{L.V{3n}, L.C{0n}}}}, L.F{L.V{2n}, L.V{5n}}], L.P{L.V{0n}, L.V{4n}}, L.P{L.C{4n}, L.P{L.V{5n}, L.P{L.V{3n}, L.V{4n}}}}, (Ca.cost.snoc(us, v), (W.entry.le(v, W.own(v), 0n), (W.cell.le(W.cost(us)), {==}))))
     case False{}:
-      W.le.zero(4n+Nat.add(Sp.Val.words(Cd.Val.fun{e, f, us}, False{}), R.Hands(v, kf)))
+      W.le.zero(4n+Nat.add(Sp.Val.words(Cd.Val.fun{e, f, us}, ok), R.Hands(v, kf)))
 
 def size.call(m: Maybe<&2, Cd.Def>, +k: List<&2, Word(8n)>, +e: Bool, +d: Bool, +us: Cd.Val, +v: Cd.Val, +kf: List<&2, Cd.Frame>) -> W.Le(R.Step.size(Cd.Step.call(m, Cd.Val.append(us, Cd.Val.con{Cd.Val.lab{Cd.Name.quan(d)}, Cd.Val.con{v, Cd.Val.nil{}}}), kf)), 4n+Nat.add(Sp.Val.words(Cd.Val.pap{k, e, us}, False{}), R.Hands(v, kf))):
   match m:
@@ -117,7 +117,7 @@ def size.pap(ok: Bool, +kd: List<&2, Cd.Def>, +k: List<&2, Word(8n)>, +e: Bool, 
     case True{}:
       size.call(Cd.Def.find(kd, k), k, e, d, us, v, kf)
     case False{}:
-      W.le.zero(4n+Nat.add(Sp.Val.words(Cd.Val.pap{k, e, us}, False{}), R.Hands(v, kf)))
+      W.le.zero(4n+Nat.add(Sp.Val.words(Cd.Val.pap{k, e, us}, ok), R.Hands(v, kf)))
 
 def app.size(u: Cd.Val, +kd: List<&2, Cd.Def>, +d: Bool, +v: Cd.Val, +kf: List<&2, Cd.Frame>) -> W.Le(R.Step.size(Cd.Step.app(kd, d, u, v, kf)), 4n+Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf))):
   match u:
@@ -126,19 +126,19 @@ def app.size(u: Cd.Val, +kd: List<&2, Cd.Def>, +d: Bool, +v: Cd.Val, +kf: List<&
     case Cd.Val.pap{+k, +e, +us}:
       size.pap(Cd.Bool.is_eq(d, e), kd, k, e, d, us, v, kf)
     case Cd.Val.lab{+k0}:
-      W.le.zero(4n+Nat.add(Sp.Val.words(Cd.Val.lab{k0}, False{}), R.Hands(v, kf)))
+      W.le.zero(4n+Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)))
     case Cd.Val.rfl{}:
-      W.le.zero(4n+Nat.add(Sp.Val.words(Cd.Val.rfl{}, False{}), R.Hands(v, kf)))
+      W.le.zero(4n+Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)))
     case Cd.Val.opq{}:
-      W.le.zero(4n+Nat.add(Sp.Val.words(Cd.Val.opq{}, False{}), R.Hands(v, kf)))
+      W.le.zero(4n+Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)))
     case Cd.Val.tup{+k0, +k1, +k2}:
-      W.le.zero(4n+Nat.add(Sp.Val.words(Cd.Val.tup{k0, k1, k2}, False{}), R.Hands(v, kf)))
+      W.le.zero(4n+Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)))
     case Cd.Val.exp{+k0, +k1}:
-      W.le.zero(4n+Nat.add(Sp.Val.words(Cd.Val.exp{k0, k1}, False{}), R.Hands(v, kf)))
+      W.le.zero(4n+Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)))
     case Cd.Val.nil{}:
-      W.le.zero(4n+Nat.add(Sp.Val.words(Cd.Val.nil{}, False{}), R.Hands(v, kf)))
+      W.le.zero(4n+Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)))
     case Cd.Val.con{+k0, +k1}:
-      W.le.zero(4n+Nat.add(Sp.Val.words(Cd.Val.con{k0, k1}, False{}), R.Hands(v, kf)))
+      W.le.zero(4n+Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)))
 
 # a function's block starts where K held the state that it is in
 def called.fun(-w: Fl.Way, -d: Bool, -f: Nt.Fn, +x: R.Cx, -m: Nat, +kd: List<&2, Cd.Def>, +e: Bool, +u: Cd.Val, +v: Cd.Val, +kf: List<&2, Cd.Frame>, way: {w == Fl.Way.fun{d} : Fl.Way}, at: {R.Cx.at(x, m) == Cd.Step.app(kd, e, u, v, kf) : Cd.Step},
@@ -181,13 +181,13 @@ def fun.if(e: Bool, d: Bool, +p: Fs.Prog, +x: R.Cx, has: S.Has(p, R.Cx.env(x)), 
   s: Starts(R.Cx.env(x), f, env, u, v, kf, t, d), g: Got(x, n, q, Cd.Step.app(R.Cx.defs(x), e, u, v, kf), Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)))) -> S.Step.right(Fl.Step.app.enter(Fl.Block.find(Fs.Prog.blocks(p), f), e, env, fs), p, x, n, q):
   match e d:
     case True{} True{}:
-      same.starts(p, x, has, f, t, True{}, env, fs, u, v, kf, n, q, hf, b, s, g)
+      same.starts(p, x, has, f, t, e, env, fs, u, v, kf, n, q, hf, b, s, g)
     case False{} False{}:
-      same.starts(p, x, has, f, t, False{}, env, fs, u, v, kf, n, q, hf, b, s, g)
+      same.starts(p, x, has, f, t, e, env, fs, u, v, kf, n, q, hf, b, s, g)
     case True{} False{}:
-      not.starts(p, x, has, f, t, False{}, env, fs, u, v, kf, n, q, hf, s, g)
+      not.starts(p, x, has, f, t, d, env, fs, u, v, kf, n, q, hf, s, g)
     case False{} True{}:
-      not.starts(p, x, has, f, t, True{}, env, fs, u, v, kf, n, q, hf, s, g)
+      not.starts(p, x, has, f, t, d, env, fs, u, v, kf, n, q, hf, s, g)
 
 def fun.right(+p: Fs.Prog, +x: R.Cx, has: S.Has(p, R.Cx.env(x)), +f: Nt.Fn, +env: Fl.Val, +e: Bool, +fs: List<&2, Fl.Frame>, +u: Cd.Val, +v: Cd.Val, +kf: List<&2, Cd.Frame>, +n: Nat, -q: Nat, hf: R.True(H.Fn.in(f, S.Env.names(R.Cx.env(x)), S.Prog.parts(p))), b: N.Below(R.Cx.env(x), False{}, fs, kf),
   s: Sigma<&1, &1, Dr.Tpl, t => Sigma<&1, &1, Bool, d => Starts(R.Cx.env(x), f, env, u, v, kf, t, d)>>, g: Got(x, n, q, Cd.Step.app(R.Cx.defs(x), e, u, v, kf), Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)))) ->
@@ -202,29 +202,29 @@ def app.goes(+p: Fs.Prog, +x: R.Cx, has: S.Has(p, R.Cx.env(x)), g: Fl.Val, +a: F
     case Fl.Val.fun{+f, +vs}:
       fun.right(p, x, has, f, Fl.Val.con{a, vs}, e, fs, u, v, kf, n, q, K.and.l(H.Fn.in(f, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), H.Val.in(vs, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), h), b, T.app.starts(R.Cx.env(x), f, vs, u, dg, a, v, da, ta, kf), k)
     case Fl.Val.lab{+j}:
-      got.stuck(x, n, q, Cd.Step.app(R.Cx.defs(x), e, u, v, kf), Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), k, Kd.no.app(u, Kd.flow.form(Fl.Val.lab{j}), R.Cx.defs(x), e, v, kf, Kd.kind(Fl.Val.lab{j}, R.Cx.env(x), u, dg), {==}))
+      got.stuck(x, n, q, Cd.Step.app(R.Cx.defs(x), e, u, v, kf), Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), k, Kd.no.app(u, Kd.flow.form(g), R.Cx.defs(x), e, v, kf, Kd.kind(g, R.Cx.env(x), u, dg), {==}))
     case Fl.Val.rfl{}:
-      got.stuck(x, n, q, Cd.Step.app(R.Cx.defs(x), e, u, v, kf), Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), k, Kd.no.app(u, Kd.flow.form(Fl.Val.rfl{}), R.Cx.defs(x), e, v, kf, Kd.kind(Fl.Val.rfl{}, R.Cx.env(x), u, dg), {==}))
+      got.stuck(x, n, q, Cd.Step.app(R.Cx.defs(x), e, u, v, kf), Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), k, Kd.no.app(u, Kd.flow.form(g), R.Cx.defs(x), e, v, kf, Kd.kind(g, R.Cx.env(x), u, dg), {==}))
     case Fl.Val.opq{}:
-      got.stuck(x, n, q, Cd.Step.app(R.Cx.defs(x), e, u, v, kf), Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), k, Kd.no.app(u, Kd.flow.form(Fl.Val.opq{}), R.Cx.defs(x), e, v, kf, Kd.kind(Fl.Val.opq{}, R.Cx.env(x), u, dg), {==}))
+      got.stuck(x, n, q, Cd.Step.app(R.Cx.defs(x), e, u, v, kf), Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), k, Kd.no.app(u, Kd.flow.form(g), R.Cx.defs(x), e, v, kf, Kd.kind(g, R.Cx.env(x), u, dg), {==}))
     case Fl.Val.tup{+r, +c1, +c2}:
-      got.stuck(x, n, q, Cd.Step.app(R.Cx.defs(x), e, u, v, kf), Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), k, Kd.no.app(u, Kd.flow.form(Fl.Val.tup{r, c1, c2}), R.Cx.defs(x), e, v, kf, Kd.kind(Fl.Val.tup{r, c1, c2}, R.Cx.env(x), u, dg), {==}))
+      got.stuck(x, n, q, Cd.Step.app(R.Cx.defs(x), e, u, v, kf), Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), k, Kd.no.app(u, Kd.flow.form(g), R.Cx.defs(x), e, v, kf, Kd.kind(g, R.Cx.env(x), u, dg), {==}))
     case Fl.Val.ctor{+j, +us}:
-      got.stuck(x, n, q, Cd.Step.app(R.Cx.defs(x), e, u, v, kf), Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), k, Kd.no.app(u, Kd.flow.form(Fl.Val.ctor{j, us}), R.Cx.defs(x), e, v, kf, Kd.kind(Fl.Val.ctor{j, us}, R.Cx.env(x), u, dg), {==}))
+      got.stuck(x, n, q, Cd.Step.app(R.Cx.defs(x), e, u, v, kf), Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), k, Kd.no.app(u, Kd.flow.form(g), R.Cx.defs(x), e, v, kf, Kd.kind(g, R.Cx.env(x), u, dg), {==}))
     case Fl.Val.nat{+i}:
-      got.stuck(x, n, q, Cd.Step.app(R.Cx.defs(x), e, u, v, kf), Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), k, Kd.no.app(u, Kd.flow.form(Fl.Val.nat{i}), R.Cx.defs(x), e, v, kf, Kd.kind(Fl.Val.nat{i}, R.Cx.env(x), u, dg), {==}))
+      got.stuck(x, n, q, Cd.Step.app(R.Cx.defs(x), e, u, v, kf), Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), k, Kd.no.app(u, Kd.flow.form(g), R.Cx.defs(x), e, v, kf, Kd.kind(g, R.Cx.env(x), u, dg), {==}))
     case Fl.Val.u32{+z}:
-      got.stuck(x, n, q, Cd.Step.app(R.Cx.defs(x), e, u, v, kf), Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), k, Kd.no.app(u, Kd.flow.form(Fl.Val.u32{z}), R.Cx.defs(x), e, v, kf, Kd.kind(Fl.Val.u32{z}, R.Cx.env(x), u, dg), {==}))
+      got.stuck(x, n, q, Cd.Step.app(R.Cx.defs(x), e, u, v, kf), Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), k, Kd.no.app(u, Kd.flow.form(g), R.Cx.defs(x), e, v, kf, Kd.kind(g, R.Cx.env(x), u, dg), {==}))
     case Fl.Val.word{+i, +w}:
-      got.stuck(x, n, q, Cd.Step.app(R.Cx.defs(x), e, u, v, kf), Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), k, Kd.no.app(u, Kd.flow.form(Fl.Val.word{i, w}), R.Cx.defs(x), e, v, kf, Kd.kind(Fl.Val.word{i, w}, R.Cx.env(x), u, dg), {==}))
+      got.stuck(x, n, q, Cd.Step.app(R.Cx.defs(x), e, u, v, kf), Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), k, Kd.no.app(u, Kd.flow.form(g), R.Cx.defs(x), e, v, kf, Kd.kind(g, R.Cx.env(x), u, dg), {==}))
     case Fl.Val.odd{+j}:
-      got.stuck(x, n, q, Cd.Step.app(R.Cx.defs(x), e, u, v, kf), Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), k, Kd.no.app(u, Kd.flow.form(Fl.Val.odd{j}), R.Cx.defs(x), e, v, kf, Kd.kind(Fl.Val.odd{j}, R.Cx.env(x), u, dg), {==}))
+      got.stuck(x, n, q, Cd.Step.app(R.Cx.defs(x), e, u, v, kf), Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), k, Kd.no.app(u, Kd.flow.form(g), R.Cx.defs(x), e, v, kf, Kd.kind(g, R.Cx.env(x), u, dg), {==}))
     case Fl.Val.exp{+j, +us}:
-      got.stuck(x, n, q, Cd.Step.app(R.Cx.defs(x), e, u, v, kf), Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), k, Kd.no.app(u, Kd.flow.form(Fl.Val.exp{j, us}), R.Cx.defs(x), e, v, kf, Kd.kind(Fl.Val.exp{j, us}, R.Cx.env(x), u, dg), {==}))
+      got.stuck(x, n, q, Cd.Step.app(R.Cx.defs(x), e, u, v, kf), Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), k, Kd.no.app(u, Kd.flow.form(g), R.Cx.defs(x), e, v, kf, Kd.kind(g, R.Cx.env(x), u, dg), {==}))
     case Fl.Val.nil{}:
-      got.stuck(x, n, q, Cd.Step.app(R.Cx.defs(x), e, u, v, kf), Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), k, Kd.no.app(u, Kd.flow.form(Fl.Val.nil{}), R.Cx.defs(x), e, v, kf, Kd.kind(Fl.Val.nil{}, R.Cx.env(x), u, dg), {==}))
+      got.stuck(x, n, q, Cd.Step.app(R.Cx.defs(x), e, u, v, kf), Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), k, Kd.no.app(u, Kd.flow.form(g), R.Cx.defs(x), e, v, kf, Kd.kind(g, R.Cx.env(x), u, dg), {==}))
     case Fl.Val.con{+c1, +c2}:
-      got.stuck(x, n, q, Cd.Step.app(R.Cx.defs(x), e, u, v, kf), Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), k, Kd.no.app(u, Kd.flow.form(Fl.Val.con{c1, c2}), R.Cx.defs(x), e, v, kf, Kd.kind(Fl.Val.con{c1, c2}, R.Cx.env(x), u, dg), {==}))
+      got.stuck(x, n, q, Cd.Step.app(R.Cx.defs(x), e, u, v, kf), Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), k, Kd.no.app(u, Kd.flow.form(g), R.Cx.defs(x), e, v, kf, Kd.kind(g, R.Cx.env(x), u, dg), {==}))
 
 def app.right(+p: Fs.Prog, +x: R.Cx, has: S.Has(p, R.Cx.env(x)), +g: Fl.Val, +a: Fl.Val, +e: Bool, +fs: List<&2, Fl.Frame>, +u: Cd.Val, +v: Cd.Val, +kf: List<&2, Cd.Frame>, +n: Nat, -q: Nat, h: Pv.Ok(g, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), dg: R.Is(D.Val.den(R.Cx.env(x), g), u), da: R.Is(D.Val.den(R.Cx.env(x), a), v), ta: R.True(Ks.Val.is_term(v)),
   b: N.Below(R.Cx.env(x), False{}, fs, kf), k: N.Gets(x, n, Cd.Step.app(R.Cx.defs(x), e, u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)))) -> S.Step.right(Fl.Step.app(Fs.Prog.blocks(p), e, g, a, fs), p, x, n, q):

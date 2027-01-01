@@ -45,20 +45,20 @@ def norm.atom(+p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Frs(), +n:
 def norm.of(s: Sl.Sym, +p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Frs(), +n: Nat, +env: Y.Syms(), +ks: La.Ks(), +ws: La.Hs(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: La.Inv(n, env, ks, ws, e, g, F, G), +a: Fl.Atom, +c: Fl.Code, ihc: Ba.Ih(p, z, c, h, all, G), +l: Y.May(Fl.Atom.val(e, a), s, g)) -> Rn.Seg(p, Ba.At(Fl.Code.norm{a, c}, e, F), Ba.At(Sl.Sym.code(s, k => as => Sl.Code.join(z, c, n, List.append(&2, Sl.Sym, env, [Sl.Sym.ctor{k, as}]), ks, ws, h, all), u => Sl.Got.code(Sl.Gots.of([a], env, n), +as => +m => Fl.Code.norm{Sl.Atoms.nth(as, 0n), Sl.Code.join(z, c, 1n+m, Sl.Syms.more(env, 1n, m), ks, ws, h, all)})), g, G)):
   match s:
     case Sl.Sym.ctor{+k, +as}:
-      Rn.old.do(p, Fl.State{Fl.Code.norm{a, c}, e, F}, Ba.At(Sl.Code.join(z, c, n, List.append(&2, Sl.Sym, env, [Sl.Sym.ctor{k, as}]), ks, ws, h, all), g, G), t =>
-        Rn.with.old(p, Fl.Atom.val(e, a), Fl.Atom.val(e, a), {==}, w => Fl.Step.bind(Fl.Val.norm(w), c, e, F), Ba.At(Sl.Code.join(z, c, n, List.append(&2, Sl.Sym, env, [Sl.Sym.ctor{k, as}]), ks, ws, h, all), g, G), w => q =>
-          norm.ctor(p, z, h, all, G, n, env, ks, ws, e, g, F, i, k, as, c, ihc, w, (%q : Y.May(_, Sl.Sym.ctor{k, as}, g); l))))
-    case Sl.Sym.atom{+b}:
+      Rn.old.do(p, Fl.State{Fl.Code.norm{a, c}, e, F}, Ba.At(Sl.Code.join(z, c, n, List.append(&2, Sl.Sym, env, [s]), ks, ws, h, all), g, G), t =>
+        Rn.with.old(p, Fl.Atom.val(e, a), Fl.Atom.val(e, a), {==}, w => Fl.Step.bind(Fl.Val.norm(w), c, e, F), Ba.At(Sl.Code.join(z, c, n, List.append(&2, Sl.Sym, env, [s]), ks, ws, h, all), g, G), w => q =>
+          norm.ctor(p, z, h, all, G, n, env, ks, ws, e, g, F, i, k, as, c, ihc, w, (%q : Y.May(_, s, g); l))))
+    case Sl.Sym.atom{_}:
       norm.atom(p, z, h, all, G, n, env, ks, ws, e, g, F, i, a, c, ihc)
 
 def arm.go(b1: Bool, b2: Bool, +p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Frs(), +n: Nat, +env: Y.Syms(), +ks: La.Ks(), +ws: La.Hs(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: La.Inv(n, env, ks, ws, e, g, F, G), +as: Y.Atms(), +r: Nat, +vs: Fl.Val, +c: Fl.Code, +o: Fl.Code, +d: Fl.Code, ihc: Ba.Ih(p, z, c, h, all, G), iho: Ba.Ih(p, z, o, h, all, G), ihd: Ba.Ih(p, z, d, h, all, G), +q: {Fl.Atom.vals(g, as) == Some{vs} : E.Mv()}, e2: {Nat.is_eq(r, Fl.Val.length(vs)) == b2 : Bool}) ->
   Rn.Seg(p, Fl.Step.arm.if(b1, r, vs, c, o, d, e, F), Ba.At(Sl.Arm.pick(b1, b2, u => Sl.Code.join(z, c, n, List.append(&2, Sl.Sym, env, Sl.Syms.atoms(as)), ks, ws, h, all), u => Sl.Code.join(z, o, n, env, ks, ws, h, all), u => Sl.Code.join(z, d, n, env, ks, ws, h, all)), g, G)):
   match b1 b2:
     case True{} True{}:
-      %Equal.sym(Bool, Nat.is_eq(r, Fl.Val.length(vs)), True{}, e2) : Rn.Seg(p, Fl.Step.arm.hit(_, vs, c, o, e, F), Ba.At(Sl.Code.join(z, c, n, List.append(&2, Sl.Sym, env, Sl.Syms.atoms(as)), ks, ws, h, all), g, G))
+      %Equal.sym(Bool, Nat.is_eq(r, Fl.Val.length(vs)), b1, e2) : Rn.Seg(p, Fl.Step.arm.hit(_, vs, c, o, e, F), Ba.At(Sl.Code.join(z, c, n, List.append(&2, Sl.Sym, env, Sl.Syms.atoms(as)), ks, ws, h, all), g, G))
       ihc(n, List.append(&2, Sl.Sym, env, Sl.Syms.atoms(as)), ks, ws, Fl.Val.append(e, vs), g, F, Ba.inv.more(Sl.Syms.atoms(as), vs, G, n, env, ks, ws, e, g, F, i, Y.envs.atoms(as, g, vs, q)))
     case True{} False{}:
-      %Equal.sym(Bool, Nat.is_eq(r, Fl.Val.length(vs)), False{}, e2) : Rn.Seg(p, Fl.Step.arm.hit(_, vs, c, o, e, F), Ba.At(Sl.Code.join(z, o, n, env, ks, ws, h, all), g, G))
+      %Equal.sym(Bool, Nat.is_eq(r, Fl.Val.length(vs)), b2, e2) : Rn.Seg(p, Fl.Step.arm.hit(_, vs, c, o, e, F), Ba.At(Sl.Code.join(z, o, n, env, ks, ws, h, all), g, G))
       iho(n, env, ks, ws, e, g, F, i)
     case False{} +b3:
       ihd(n, env, ks, ws, e, g, F, i)
@@ -82,8 +82,8 @@ def arm.of(s: Sl.Sym, +p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Fr
     case Sl.Sym.ctor{+j, +as}:
       Rn.old.do(p, Fl.State{Fl.Code.arm{a, k, r, c, o, d}, e, F}, Ba.At(Sl.Arm.code(j, as, k, r, bs => Sl.Code.join(z, c, n, List.append(&2, Sl.Sym, env, bs), ks, ws, h, all), u => Sl.Code.join(z, o, n, env, ks, ws, h, all), u => Sl.Code.join(z, d, n, env, ks, ws, h, all)), g, G), t =>
         Rn.with.old(p, Fl.Atom.val(e, a), Fl.Atom.val(e, a), {==}, w => Fl.Step.arm(w, k, r, c, o, d, e, F), Ba.At(Sl.Arm.code(j, as, k, r, bs => Sl.Code.join(z, c, n, List.append(&2, Sl.Sym, env, bs), ks, ws, h, all), u => Sl.Code.join(z, o, n, env, ks, ws, h, all), u => Sl.Code.join(z, d, n, env, ks, ws, h, all)), g, G), w => q =>
-          arm.ctor(p, z, h, all, G, n, env, ks, ws, e, g, F, i, j, as, k, r, c, o, d, ihc, iho, ihd, w, (%q : Y.May(_, Sl.Sym.ctor{j, as}, g); l))))
-    case Sl.Sym.atom{+b}:
+          arm.ctor(p, z, h, all, G, n, env, ks, ws, e, g, F, i, j, as, k, r, c, o, d, ihc, iho, ihd, w, (%q : Y.May(_, s, g); l))))
+    case Sl.Sym.atom{_}:
       arm.atom(p, z, h, all, G, n, env, ks, ws, e, g, F, i, a, k, r, c, o, d, ihc, iho, ihd)
 
 def u32.is(+a: Fl.Atom, +b: Fl.Atom, +e: Fl.Val, +g: Fl.Val, +w: Fl.Val, +q: {Fl.Atom.val(e, a) == Some{w} : E.Mv()}, +hd: E.Hold(Fl.Atom.val(e, a), g, b), u: G.Num.at(b, g)) -> G.Is.u32(w):
@@ -114,30 +114,30 @@ def num.val(w: Fl.Val, h: E.T(Fl.Val.is_num(Nt.Num.u32{}, w))) -> G.Is.u32(w):
   match w:
     case Fl.Val.u32{+x}:
       (x, {==})
-    case Fl.Val.nat{+x}:
-      K.ff(G.Is.u32(Fl.Val.nat{x}), h)
-    case Fl.Val.word{+x, +y}:
-      K.ff(G.Is.u32(Fl.Val.word{x, y}), h)
-    case Fl.Val.lab{+a1}:
-      K.ff(G.Is.u32(Fl.Val.lab{a1}), h)
+    case Fl.Val.nat{_}:
+      K.ff(G.Is.u32(w), h)
+    case Fl.Val.word{_, _}:
+      K.ff(G.Is.u32(w), h)
+    case Fl.Val.lab{_}:
+      K.ff(G.Is.u32(w), h)
     case Fl.Val.rfl{}:
-      K.ff(G.Is.u32(Fl.Val.rfl{}), h)
+      K.ff(G.Is.u32(w), h)
     case Fl.Val.opq{}:
-      K.ff(G.Is.u32(Fl.Val.opq{}), h)
-    case Fl.Val.tup{+a1, +a2, +a3}:
-      K.ff(G.Is.u32(Fl.Val.tup{a1, a2, a3}), h)
-    case Fl.Val.ctor{+a1, +a2}:
-      K.ff(G.Is.u32(Fl.Val.ctor{a1, a2}), h)
-    case Fl.Val.odd{+a1}:
-      K.ff(G.Is.u32(Fl.Val.odd{a1}), h)
-    case Fl.Val.fun{+a1, +a2}:
-      K.ff(G.Is.u32(Fl.Val.fun{a1, a2}), h)
-    case Fl.Val.exp{+a1, +a2}:
-      K.ff(G.Is.u32(Fl.Val.exp{a1, a2}), h)
+      K.ff(G.Is.u32(w), h)
+    case Fl.Val.tup{_, _, _}:
+      K.ff(G.Is.u32(w), h)
+    case Fl.Val.ctor{_, _}:
+      K.ff(G.Is.u32(w), h)
+    case Fl.Val.odd{_}:
+      K.ff(G.Is.u32(w), h)
+    case Fl.Val.fun{_, _}:
+      K.ff(G.Is.u32(w), h)
+    case Fl.Val.exp{_, _}:
+      K.ff(G.Is.u32(w), h)
     case Fl.Val.nil{}:
-      K.ff(G.Is.u32(Fl.Val.nil{}), h)
-    case Fl.Val.con{+a1, +a2}:
-      K.ff(G.Is.u32(Fl.Val.con{a1, a2}), h)
+      K.ff(G.Is.u32(w), h)
+    case Fl.Val.con{_, _}:
+      K.ff(G.Is.u32(w), h)
 
 def num.has(w: Fl.Val, +k: Nat, +ks: La.Ks(), +g: Fl.Val, q: {Fl.Val.at(g, k) == Some{w} : E.Mv()}, u: G.Is.u32(w), l: Y.Knowns(ks, g)) -> Y.Knowns(Con{Sl.Known.u32{k}, ks}, g):
   match u:
@@ -165,7 +165,7 @@ def num.u32(+w: Fl.Val, +p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.
 def hold.both(+p: Fs.Prog, m: Maybe<&2, Fl.Val>, +g: Fl.Val, +b: Fl.Atom, -f: Fl.Val -> Fl.Step, f2: Fl.Val -> Fl.Step, +h: E.Hold(m, g, b), k: @+v: Fl.Val -> @+q: {Fl.Atom.val(g, b) == Some{v} : E.Mv()} -> Rn.Seg(p, f(v), f2(v))) -> Rn.Seg(p, Fl.Step.with(m, f), Fl.Step.with(Fl.Atom.val(g, b), f2)):
   match m:
     case Some{+v}:
-      %Equal.sym(E.Mv(), Fl.Atom.val(g, b), Some{v}, h) : Rn.Seg(p, f(v), Fl.Step.with(_, f2))
+      %Equal.sym(E.Mv(), Fl.Atom.val(g, b), m, h) : Rn.Seg(p, f(v), Fl.Step.with(_, f2))
       k(v, h)
     case None{}:
       Rn.seg.wrong(p, Fl.Step.with(Fl.Atom.val(g, b), f2))

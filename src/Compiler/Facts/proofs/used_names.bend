@@ -55,7 +55,7 @@ def sub(ks: List<&2, List<&2, Word(8n)>>, +N: List<&2, List<&2, Word(8n)>>) -> B
 def sub.at.if(b: Bool, -c: Bool, -j: List<&2, Word(8n)>, -k: List<&2, Word(8n)>, +N: List<&2, List<&2, Word(8n)>>, e: {Sd.Name.is_eq(j, k) == b : Bool}, h: {has(N, j) == True{} : Bool}, g: {Bool.or(b, c) == True{} : Bool}, r: @x: {c == True{} : Bool} -> {has(N, k) == True{} : Bool}, q: @x: {Sd.Name.is_eq(j, k) == True{} : Bool} -> {j == k : List<&2, Word(8n)>}) -> {has(N, k) == True{} : Bool}:
   match b:
     case True{}:
-      %q(e) : {has(N, _) == True{} : Bool}
+      %q(e) : {has(N, _) == b : Bool}
       h
     case False{}:
       r(g)
@@ -90,7 +90,7 @@ def sub.refl(ks: List<&2, List<&2, Word(8n)>>) -> {sub(ks, ks) == True{} : Bool}
     case Nil{}:
       {==}
     case Con{+k, +rest}:
-      both(has(Con{k, rest}, k), sub(rest, Con{k, rest}), has.head(k, rest), sub.con(rest, rest, k, sub.refl(rest)))
+      both(has(ks, k), sub(rest, ks), has.head(k, rest), sub.con(rest, rest, k, sub.refl(rest)))
 
 # more in front of both
 def sub.two(+j: List<&2, Word(8n)>, +M: List<&2, List<&2, Word(8n)>>, +N: List<&2, List<&2, Word(8n)>>, h: {sub(M, N) == True{} : Bool}) -> {sub(Con{j, M}, Con{j, N}) == True{} : Bool}:
@@ -172,126 +172,126 @@ def known(t: Bk.Term, +N: List<&2, List<&2, Word(8n)>>) -> Bool:
 # the names that were there are still there
 def tail(t: Bk.Term, +m: F.Part, +ks: List<&2, List<&2, Word(8n)>>, +N: List<&2, List<&2, Word(8n)>>, h: {sub(F.Term.names(t, m, ks), N) == True{} : Bool}) -> {sub(ks, N) == True{} : Bool}:
   match t m:
-    case Bk.Term.Var{+i} F.Part.none{}:
+    case Bk.Term.Var{_} F.Part.none{}:
       h
-    case Bk.Term.Var{+i} F.Part.runs{}:
+    case Bk.Term.Var{_} F.Part.runs{}:
       h
-    case Bk.Term.Var{+i} F.Part.rest{}:
+    case Bk.Term.Var{_} F.Part.rest{}:
       h
-    case Bk.Term.Var{+i} F.Part.all{}:
+    case Bk.Term.Var{_} F.Part.all{}:
       h
-    case Bk.Term.Ref{+k} F.Part.none{}:
+    case Bk.Term.Ref{_} F.Part.none{}:
       h
     case Bk.Term.Ref{+k} F.Part.runs{}:
       Np.and.r(has(N, k), sub(ks, N), h)
-    case Bk.Term.Ref{+k} F.Part.rest{}:
+    case Bk.Term.Ref{_} F.Part.rest{}:
       h
     case Bk.Term.Ref{+k} F.Part.all{}:
       Np.and.r(has(N, k), sub(ks, N), h)
-    case Bk.Term.Ann{+x, +T} F.Part.none{}:
+    case Bk.Term.Ann{_, +T} F.Part.none{}:
       h
     case Bk.Term.Ann{+x, +T} F.Part.runs{}:
-      tail(T, F.Part.none{}, ks, N, tail(x, F.Part.runs{}, F.Term.names(T, F.Part.none{}, ks), N, h))
+      tail(T, F.Part.none{}, ks, N, tail(x, m, F.Term.names(T, F.Part.none{}, ks), N, h))
     case Bk.Term.Ann{+x, +T} F.Part.rest{}:
-      tail(T, F.Part.all{}, ks, N, tail(x, F.Part.rest{}, F.Term.names(T, F.Part.all{}, ks), N, h))
+      tail(T, F.Part.all{}, ks, N, tail(x, m, F.Term.names(T, F.Part.all{}, ks), N, h))
     case Bk.Term.Ann{+x, +T} F.Part.all{}:
-      tail(T, F.Part.all{}, ks, N, tail(x, F.Part.all{}, F.Term.names(T, F.Part.all{}, ks), N, h))
-    case Bk.Term.Let{+q, +v, +f} F.Part.none{}:
+      tail(T, m, ks, N, tail(x, m, F.Term.names(T, m, ks), N, h))
+    case Bk.Term.Let{_, _, _} F.Part.none{}:
       h
     case Bk.Term.Let{+q, +v, +f} F.Part.runs{}:
-      tail(f, F.Part.runs{}, ks, N, tail(v, F.Quan.part(q, F.Part.runs{}), F.Term.names(f, F.Part.runs{}, ks), N, h))
+      tail(f, m, ks, N, tail(v, F.Quan.part(q, m), F.Term.names(f, m, ks), N, h))
     case Bk.Term.Let{+q, +v, +f} F.Part.rest{}:
-      tail(f, F.Part.rest{}, ks, N, tail(v, F.Quan.part(q, F.Part.rest{}), F.Term.names(f, F.Part.rest{}, ks), N, h))
+      tail(f, m, ks, N, tail(v, F.Quan.part(q, m), F.Term.names(f, m, ks), N, h))
     case Bk.Term.Let{+q, +v, +f} F.Part.all{}:
-      tail(f, F.Part.all{}, ks, N, tail(v, F.Quan.part(q, F.Part.all{}), F.Term.names(f, F.Part.all{}, ks), N, h))
-    case Bk.Term.Typ{+q} F.Part.none{}:
+      tail(f, m, ks, N, tail(v, F.Quan.part(q, m), F.Term.names(f, m, ks), N, h))
+    case Bk.Term.Typ{_} F.Part.none{}:
       h
     case Bk.Term.Typ{+q} F.Part.runs{}:
       tail(q, F.Part.none{}, ks, N, h)
     case Bk.Term.Typ{+q} F.Part.rest{}:
       tail(q, F.Part.all{}, ks, N, h)
     case Bk.Term.Typ{+q} F.Part.all{}:
-      tail(q, F.Part.all{}, ks, N, h)
-    case Bk.Term.Min{+a, +b} F.Part.none{}:
+      tail(q, m, ks, N, h)
+    case Bk.Term.Min{_, _} F.Part.none{}:
       h
     case Bk.Term.Min{+a, +b} F.Part.runs{}:
-      tail(b, F.Part.runs{}, ks, N, tail(a, F.Part.runs{}, F.Term.names(b, F.Part.runs{}, ks), N, h))
+      tail(b, m, ks, N, tail(a, m, F.Term.names(b, m, ks), N, h))
     case Bk.Term.Min{+a, +b} F.Part.rest{}:
-      tail(b, F.Part.rest{}, ks, N, tail(a, F.Part.rest{}, F.Term.names(b, F.Part.rest{}, ks), N, h))
+      tail(b, m, ks, N, tail(a, m, F.Term.names(b, m, ks), N, h))
     case Bk.Term.Min{+a, +b} F.Part.all{}:
-      tail(b, F.Part.all{}, ks, N, tail(a, F.Part.all{}, F.Term.names(b, F.Part.all{}, ks), N, h))
-    case Bk.Term.All{+q, +A, +B} F.Part.none{}:
+      tail(b, m, ks, N, tail(a, m, F.Term.names(b, m, ks), N, h))
+    case Bk.Term.All{_, +A, +B} F.Part.none{}:
       h
-    case Bk.Term.All{+q, +A, +B} F.Part.runs{}:
+    case Bk.Term.All{_, +A, +B} F.Part.runs{}:
       tail(B, F.Part.none{}, ks, N, tail(A, F.Part.none{}, F.Term.names(B, F.Part.none{}, ks), N, h))
-    case Bk.Term.All{+q, +A, +B} F.Part.rest{}:
+    case Bk.Term.All{_, +A, +B} F.Part.rest{}:
       tail(B, F.Part.all{}, ks, N, tail(A, F.Part.all{}, F.Term.names(B, F.Part.all{}, ks), N, h))
-    case Bk.Term.All{+q, +A, +B} F.Part.all{}:
-      tail(B, F.Part.all{}, ks, N, tail(A, F.Part.all{}, F.Term.names(B, F.Part.all{}, ks), N, h))
-    case Bk.Term.Lam{+q, +f} F.Part.none{}:
+    case Bk.Term.All{_, +A, +B} F.Part.all{}:
+      tail(B, m, ks, N, tail(A, m, F.Term.names(B, m, ks), N, h))
+    case Bk.Term.Lam{_, _} F.Part.none{}:
       h
-    case Bk.Term.Lam{+q, +f} F.Part.runs{}:
-      tail(f, F.Part.runs{}, ks, N, h)
-    case Bk.Term.Lam{+q, +f} F.Part.rest{}:
-      tail(f, F.Part.rest{}, ks, N, h)
-    case Bk.Term.Lam{+q, +f} F.Part.all{}:
-      tail(f, F.Part.all{}, ks, N, h)
-    case Bk.Term.App{+q, +f, +x} F.Part.none{}:
+    case Bk.Term.Lam{_, +f} F.Part.runs{}:
+      tail(f, m, ks, N, h)
+    case Bk.Term.Lam{_, +f} F.Part.rest{}:
+      tail(f, m, ks, N, h)
+    case Bk.Term.Lam{_, +f} F.Part.all{}:
+      tail(f, m, ks, N, h)
+    case Bk.Term.App{_, _, _} F.Part.none{}:
       h
     case Bk.Term.App{+q, +f, +x} F.Part.runs{}:
-      tail(x, F.Quan.part(q, F.Part.runs{}), ks, N, tail(f, F.Part.runs{}, F.Term.names(x, F.Quan.part(q, F.Part.runs{}), ks), N, h))
+      tail(x, F.Quan.part(q, m), ks, N, tail(f, m, F.Term.names(x, F.Quan.part(q, m), ks), N, h))
     case Bk.Term.App{+q, +f, +x} F.Part.rest{}:
-      tail(x, F.Quan.part(q, F.Part.rest{}), ks, N, tail(f, F.Part.rest{}, F.Term.names(x, F.Quan.part(q, F.Part.rest{}), ks), N, h))
+      tail(x, F.Quan.part(q, m), ks, N, tail(f, m, F.Term.names(x, F.Quan.part(q, m), ks), N, h))
     case Bk.Term.App{+q, +f, +x} F.Part.all{}:
-      tail(x, F.Quan.part(q, F.Part.all{}), ks, N, tail(f, F.Part.all{}, F.Term.names(x, F.Quan.part(q, F.Part.all{}), ks), N, h))
-    case Bk.Term.Sig{+q, +A, +B} F.Part.none{}:
+      tail(x, F.Quan.part(q, m), ks, N, tail(f, m, F.Term.names(x, F.Quan.part(q, m), ks), N, h))
+    case Bk.Term.Sig{_, +A, +B} F.Part.none{}:
       h
-    case Bk.Term.Sig{+q, +A, +B} F.Part.runs{}:
+    case Bk.Term.Sig{_, +A, +B} F.Part.runs{}:
       tail(B, F.Part.none{}, ks, N, tail(A, F.Part.none{}, F.Term.names(B, F.Part.none{}, ks), N, h))
-    case Bk.Term.Sig{+q, +A, +B} F.Part.rest{}:
+    case Bk.Term.Sig{_, +A, +B} F.Part.rest{}:
       tail(B, F.Part.all{}, ks, N, tail(A, F.Part.all{}, F.Term.names(B, F.Part.all{}, ks), N, h))
-    case Bk.Term.Sig{+q, +A, +B} F.Part.all{}:
-      tail(B, F.Part.all{}, ks, N, tail(A, F.Part.all{}, F.Term.names(B, F.Part.all{}, ks), N, h))
-    case Bk.Term.Tup{+q, +a, +b} F.Part.none{}:
+    case Bk.Term.Sig{_, +A, +B} F.Part.all{}:
+      tail(B, m, ks, N, tail(A, m, F.Term.names(B, m, ks), N, h))
+    case Bk.Term.Tup{_, _, _} F.Part.none{}:
       h
     case Bk.Term.Tup{+q, +a, +b} F.Part.runs{}:
-      tail(b, F.Part.runs{}, ks, N, tail(a, F.Quan.part(q, F.Part.runs{}), F.Term.names(b, F.Part.runs{}, ks), N, h))
+      tail(b, m, ks, N, tail(a, F.Quan.part(q, m), F.Term.names(b, m, ks), N, h))
     case Bk.Term.Tup{+q, +a, +b} F.Part.rest{}:
-      tail(b, F.Part.rest{}, ks, N, tail(a, F.Quan.part(q, F.Part.rest{}), F.Term.names(b, F.Part.rest{}, ks), N, h))
+      tail(b, m, ks, N, tail(a, F.Quan.part(q, m), F.Term.names(b, m, ks), N, h))
     case Bk.Term.Tup{+q, +a, +b} F.Part.all{}:
-      tail(b, F.Part.all{}, ks, N, tail(a, F.Quan.part(q, F.Part.all{}), F.Term.names(b, F.Part.all{}, ks), N, h))
-    case Bk.Term.Prj{+h0} F.Part.none{}:
+      tail(b, m, ks, N, tail(a, F.Quan.part(q, m), F.Term.names(b, m, ks), N, h))
+    case Bk.Term.Prj{_} F.Part.none{}:
       h
     case Bk.Term.Prj{+h0} F.Part.runs{}:
-      tail(h0, F.Part.runs{}, ks, N, h)
+      tail(h0, m, ks, N, h)
     case Bk.Term.Prj{+h0} F.Part.rest{}:
-      tail(h0, F.Part.rest{}, ks, N, h)
+      tail(h0, m, ks, N, h)
     case Bk.Term.Prj{+h0} F.Part.all{}:
-      tail(h0, F.Part.all{}, ks, N, h)
-    case Bk.Term.Enu{+ks} F.Part.none{}:
+      tail(h0, m, ks, N, h)
+    case Bk.Term.Enu{_} F.Part.none{}:
       h
-    case Bk.Term.Enu{+ks} F.Part.runs{}:
+    case Bk.Term.Enu{_} F.Part.runs{}:
       h
-    case Bk.Term.Enu{+ks} F.Part.rest{}:
+    case Bk.Term.Enu{_} F.Part.rest{}:
       h
-    case Bk.Term.Enu{+ks} F.Part.all{}:
+    case Bk.Term.Enu{_} F.Part.all{}:
       h
-    case Bk.Term.Lab{+k} F.Part.none{}:
+    case Bk.Term.Lab{_} F.Part.none{}:
       h
-    case Bk.Term.Lab{+k} F.Part.runs{}:
+    case Bk.Term.Lab{_} F.Part.runs{}:
       h
-    case Bk.Term.Lab{+k} F.Part.rest{}:
+    case Bk.Term.Lab{_} F.Part.rest{}:
       h
-    case Bk.Term.Lab{+k} F.Part.all{}:
+    case Bk.Term.Lab{_} F.Part.all{}:
       h
-    case Bk.Term.Mat{+k, +h0, +m0} F.Part.none{}:
+    case Bk.Term.Mat{_, _, _} F.Part.none{}:
       h
-    case Bk.Term.Mat{+k, +h0, +m0} F.Part.runs{}:
-      tail(m0, F.Part.runs{}, ks, N, tail(h0, F.Part.runs{}, F.Term.names(m0, F.Part.runs{}, ks), N, h))
-    case Bk.Term.Mat{+k, +h0, +m0} F.Part.rest{}:
-      tail(m0, F.Part.rest{}, ks, N, tail(h0, F.Part.rest{}, F.Term.names(m0, F.Part.rest{}, ks), N, h))
-    case Bk.Term.Mat{+k, +h0, +m0} F.Part.all{}:
-      tail(m0, F.Part.all{}, ks, N, tail(h0, F.Part.all{}, F.Term.names(m0, F.Part.all{}, ks), N, h))
+    case Bk.Term.Mat{_, +h0, +m0} F.Part.runs{}:
+      tail(m0, m, ks, N, tail(h0, m, F.Term.names(m0, m, ks), N, h))
+    case Bk.Term.Mat{_, +h0, +m0} F.Part.rest{}:
+      tail(m0, m, ks, N, tail(h0, m, F.Term.names(m0, m, ks), N, h))
+    case Bk.Term.Mat{_, +h0, +m0} F.Part.all{}:
+      tail(m0, m, ks, N, tail(h0, m, F.Term.names(m0, m, ks), N, h))
     case Bk.Term.Efq{} F.Part.none{}:
       h
     case Bk.Term.Efq{} F.Part.runs{}:
@@ -300,14 +300,14 @@ def tail(t: Bk.Term, +m: F.Part, +ks: List<&2, List<&2, Word(8n)>>, +N: List<&2,
       h
     case Bk.Term.Efq{} F.Part.all{}:
       h
-    case Bk.Term.Eql{+a, +b, +T} F.Part.none{}:
+    case Bk.Term.Eql{_, _, +T} F.Part.none{}:
       h
     case Bk.Term.Eql{+a, +b, +T} F.Part.runs{}:
       tail(T, F.Part.none{}, ks, N, tail(b, F.Part.none{}, F.Term.names(T, F.Part.none{}, ks), N, tail(a, F.Part.none{}, F.Term.names(b, F.Part.none{}, F.Term.names(T, F.Part.none{}, ks)), N, h)))
     case Bk.Term.Eql{+a, +b, +T} F.Part.rest{}:
       tail(T, F.Part.all{}, ks, N, tail(b, F.Part.all{}, F.Term.names(T, F.Part.all{}, ks), N, tail(a, F.Part.all{}, F.Term.names(b, F.Part.all{}, F.Term.names(T, F.Part.all{}, ks)), N, h)))
     case Bk.Term.Eql{+a, +b, +T} F.Part.all{}:
-      tail(T, F.Part.all{}, ks, N, tail(b, F.Part.all{}, F.Term.names(T, F.Part.all{}, ks), N, tail(a, F.Part.all{}, F.Term.names(b, F.Part.all{}, F.Term.names(T, F.Part.all{}, ks)), N, h)))
+      tail(T, m, ks, N, tail(b, m, F.Term.names(T, m, ks), N, tail(a, m, F.Term.names(b, m, F.Term.names(T, m, ks)), N, h)))
     case Bk.Term.Rfl{} F.Part.none{}:
       h
     case Bk.Term.Rfl{} F.Part.runs{}:
@@ -316,138 +316,138 @@ def tail(t: Bk.Term, +m: F.Part, +ks: List<&2, List<&2, Word(8n)>>, +N: List<&2,
       h
     case Bk.Term.Rfl{} F.Part.all{}:
       h
-    case Bk.Term.Rwt{+e, +P, +f} F.Part.none{}:
+    case Bk.Term.Rwt{_, +P, _} F.Part.none{}:
       h
     case Bk.Term.Rwt{+e, +P, +f} F.Part.runs{}:
-      tail(f, F.Part.runs{}, ks, N, tail(P, F.Part.none{}, F.Term.names(f, F.Part.runs{}, ks), N, tail(e, F.Part.runs{}, F.Term.names(P, F.Part.none{}, F.Term.names(f, F.Part.runs{}, ks)), N, h)))
+      tail(f, m, ks, N, tail(P, F.Part.none{}, F.Term.names(f, m, ks), N, tail(e, m, F.Term.names(P, F.Part.none{}, F.Term.names(f, m, ks)), N, h)))
     case Bk.Term.Rwt{+e, +P, +f} F.Part.rest{}:
-      tail(f, F.Part.rest{}, ks, N, tail(P, F.Part.all{}, F.Term.names(f, F.Part.rest{}, ks), N, tail(e, F.Part.rest{}, F.Term.names(P, F.Part.all{}, F.Term.names(f, F.Part.rest{}, ks)), N, h)))
+      tail(f, m, ks, N, tail(P, F.Part.all{}, F.Term.names(f, m, ks), N, tail(e, m, F.Term.names(P, F.Part.all{}, F.Term.names(f, m, ks)), N, h)))
     case Bk.Term.Rwt{+e, +P, +f} F.Part.all{}:
-      tail(f, F.Part.all{}, ks, N, tail(P, F.Part.all{}, F.Term.names(f, F.Part.all{}, ks), N, tail(e, F.Part.all{}, F.Term.names(P, F.Part.all{}, F.Term.names(f, F.Part.all{}, ks)), N, h)))
+      tail(f, m, ks, N, tail(P, m, F.Term.names(f, m, ks), N, tail(e, m, F.Term.names(P, m, F.Term.names(f, m, ks)), N, h)))
 
 # they may be others
 def swap(t: Bk.Term, +m: F.Part, +ks: List<&2, List<&2, Word(8n)>>, +js: List<&2, List<&2, Word(8n)>>, +N: List<&2, List<&2, Word(8n)>>, +h: {sub(F.Term.names(t, m, ks), N) == True{} : Bool}, +g: {sub(js, N) == True{} : Bool}) -> {sub(F.Term.names(t, m, js), N) == True{} : Bool}:
   match t m:
-    case Bk.Term.Var{+i} F.Part.none{}:
+    case Bk.Term.Var{_} F.Part.none{}:
       g
-    case Bk.Term.Var{+i} F.Part.runs{}:
+    case Bk.Term.Var{_} F.Part.runs{}:
       g
-    case Bk.Term.Var{+i} F.Part.rest{}:
+    case Bk.Term.Var{_} F.Part.rest{}:
       g
-    case Bk.Term.Var{+i} F.Part.all{}:
+    case Bk.Term.Var{_} F.Part.all{}:
       g
-    case Bk.Term.Ref{+k} F.Part.none{}:
+    case Bk.Term.Ref{_} F.Part.none{}:
       g
     case Bk.Term.Ref{+k} F.Part.runs{}:
       both(has(N, k), sub(js, N), Np.and.l(has(N, k), sub(ks, N), h), g)
-    case Bk.Term.Ref{+k} F.Part.rest{}:
+    case Bk.Term.Ref{_} F.Part.rest{}:
       g
     case Bk.Term.Ref{+k} F.Part.all{}:
       both(has(N, k), sub(js, N), Np.and.l(has(N, k), sub(ks, N), h), g)
-    case Bk.Term.Ann{+x, +T} F.Part.none{}:
+    case Bk.Term.Ann{_, +T} F.Part.none{}:
       g
     case Bk.Term.Ann{+x, +T} F.Part.runs{}:
-      swap(x, F.Part.runs{}, F.Term.names(T, F.Part.none{}, ks), F.Term.names(T, F.Part.none{}, js), N, h, swap(T, F.Part.none{}, ks, js, N, tail(x, F.Part.runs{}, F.Term.names(T, F.Part.none{}, ks), N, h), g))
+      swap(x, m, F.Term.names(T, F.Part.none{}, ks), F.Term.names(T, F.Part.none{}, js), N, h, swap(T, F.Part.none{}, ks, js, N, tail(x, m, F.Term.names(T, F.Part.none{}, ks), N, h), g))
     case Bk.Term.Ann{+x, +T} F.Part.rest{}:
-      swap(x, F.Part.rest{}, F.Term.names(T, F.Part.all{}, ks), F.Term.names(T, F.Part.all{}, js), N, h, swap(T, F.Part.all{}, ks, js, N, tail(x, F.Part.rest{}, F.Term.names(T, F.Part.all{}, ks), N, h), g))
+      swap(x, m, F.Term.names(T, F.Part.all{}, ks), F.Term.names(T, F.Part.all{}, js), N, h, swap(T, F.Part.all{}, ks, js, N, tail(x, m, F.Term.names(T, F.Part.all{}, ks), N, h), g))
     case Bk.Term.Ann{+x, +T} F.Part.all{}:
-      swap(x, F.Part.all{}, F.Term.names(T, F.Part.all{}, ks), F.Term.names(T, F.Part.all{}, js), N, h, swap(T, F.Part.all{}, ks, js, N, tail(x, F.Part.all{}, F.Term.names(T, F.Part.all{}, ks), N, h), g))
-    case Bk.Term.Let{+q, +v, +f} F.Part.none{}:
+      swap(x, m, F.Term.names(T, m, ks), F.Term.names(T, m, js), N, h, swap(T, m, ks, js, N, tail(x, m, F.Term.names(T, m, ks), N, h), g))
+    case Bk.Term.Let{_, _, _} F.Part.none{}:
       g
     case Bk.Term.Let{+q, +v, +f} F.Part.runs{}:
-      swap(v, F.Quan.part(q, F.Part.runs{}), F.Term.names(f, F.Part.runs{}, ks), F.Term.names(f, F.Part.runs{}, js), N, h, swap(f, F.Part.runs{}, ks, js, N, tail(v, F.Quan.part(q, F.Part.runs{}), F.Term.names(f, F.Part.runs{}, ks), N, h), g))
+      swap(v, F.Quan.part(q, m), F.Term.names(f, m, ks), F.Term.names(f, m, js), N, h, swap(f, m, ks, js, N, tail(v, F.Quan.part(q, m), F.Term.names(f, m, ks), N, h), g))
     case Bk.Term.Let{+q, +v, +f} F.Part.rest{}:
-      swap(v, F.Quan.part(q, F.Part.rest{}), F.Term.names(f, F.Part.rest{}, ks), F.Term.names(f, F.Part.rest{}, js), N, h, swap(f, F.Part.rest{}, ks, js, N, tail(v, F.Quan.part(q, F.Part.rest{}), F.Term.names(f, F.Part.rest{}, ks), N, h), g))
+      swap(v, F.Quan.part(q, m), F.Term.names(f, m, ks), F.Term.names(f, m, js), N, h, swap(f, m, ks, js, N, tail(v, F.Quan.part(q, m), F.Term.names(f, m, ks), N, h), g))
     case Bk.Term.Let{+q, +v, +f} F.Part.all{}:
-      swap(v, F.Quan.part(q, F.Part.all{}), F.Term.names(f, F.Part.all{}, ks), F.Term.names(f, F.Part.all{}, js), N, h, swap(f, F.Part.all{}, ks, js, N, tail(v, F.Quan.part(q, F.Part.all{}), F.Term.names(f, F.Part.all{}, ks), N, h), g))
-    case Bk.Term.Typ{+q} F.Part.none{}:
+      swap(v, F.Quan.part(q, m), F.Term.names(f, m, ks), F.Term.names(f, m, js), N, h, swap(f, m, ks, js, N, tail(v, F.Quan.part(q, m), F.Term.names(f, m, ks), N, h), g))
+    case Bk.Term.Typ{_} F.Part.none{}:
       g
     case Bk.Term.Typ{+q} F.Part.runs{}:
       swap(q, F.Part.none{}, ks, js, N, h, g)
     case Bk.Term.Typ{+q} F.Part.rest{}:
       swap(q, F.Part.all{}, ks, js, N, h, g)
     case Bk.Term.Typ{+q} F.Part.all{}:
-      swap(q, F.Part.all{}, ks, js, N, h, g)
-    case Bk.Term.Min{+a, +b} F.Part.none{}:
+      swap(q, m, ks, js, N, h, g)
+    case Bk.Term.Min{_, _} F.Part.none{}:
       g
     case Bk.Term.Min{+a, +b} F.Part.runs{}:
-      swap(a, F.Part.runs{}, F.Term.names(b, F.Part.runs{}, ks), F.Term.names(b, F.Part.runs{}, js), N, h, swap(b, F.Part.runs{}, ks, js, N, tail(a, F.Part.runs{}, F.Term.names(b, F.Part.runs{}, ks), N, h), g))
+      swap(a, m, F.Term.names(b, m, ks), F.Term.names(b, m, js), N, h, swap(b, m, ks, js, N, tail(a, m, F.Term.names(b, m, ks), N, h), g))
     case Bk.Term.Min{+a, +b} F.Part.rest{}:
-      swap(a, F.Part.rest{}, F.Term.names(b, F.Part.rest{}, ks), F.Term.names(b, F.Part.rest{}, js), N, h, swap(b, F.Part.rest{}, ks, js, N, tail(a, F.Part.rest{}, F.Term.names(b, F.Part.rest{}, ks), N, h), g))
+      swap(a, m, F.Term.names(b, m, ks), F.Term.names(b, m, js), N, h, swap(b, m, ks, js, N, tail(a, m, F.Term.names(b, m, ks), N, h), g))
     case Bk.Term.Min{+a, +b} F.Part.all{}:
-      swap(a, F.Part.all{}, F.Term.names(b, F.Part.all{}, ks), F.Term.names(b, F.Part.all{}, js), N, h, swap(b, F.Part.all{}, ks, js, N, tail(a, F.Part.all{}, F.Term.names(b, F.Part.all{}, ks), N, h), g))
-    case Bk.Term.All{+q, +A, +B} F.Part.none{}:
+      swap(a, m, F.Term.names(b, m, ks), F.Term.names(b, m, js), N, h, swap(b, m, ks, js, N, tail(a, m, F.Term.names(b, m, ks), N, h), g))
+    case Bk.Term.All{_, +A, +B} F.Part.none{}:
       g
-    case Bk.Term.All{+q, +A, +B} F.Part.runs{}:
+    case Bk.Term.All{_, +A, +B} F.Part.runs{}:
       swap(A, F.Part.none{}, F.Term.names(B, F.Part.none{}, ks), F.Term.names(B, F.Part.none{}, js), N, h, swap(B, F.Part.none{}, ks, js, N, tail(A, F.Part.none{}, F.Term.names(B, F.Part.none{}, ks), N, h), g))
-    case Bk.Term.All{+q, +A, +B} F.Part.rest{}:
+    case Bk.Term.All{_, +A, +B} F.Part.rest{}:
       swap(A, F.Part.all{}, F.Term.names(B, F.Part.all{}, ks), F.Term.names(B, F.Part.all{}, js), N, h, swap(B, F.Part.all{}, ks, js, N, tail(A, F.Part.all{}, F.Term.names(B, F.Part.all{}, ks), N, h), g))
-    case Bk.Term.All{+q, +A, +B} F.Part.all{}:
-      swap(A, F.Part.all{}, F.Term.names(B, F.Part.all{}, ks), F.Term.names(B, F.Part.all{}, js), N, h, swap(B, F.Part.all{}, ks, js, N, tail(A, F.Part.all{}, F.Term.names(B, F.Part.all{}, ks), N, h), g))
-    case Bk.Term.Lam{+q, +f} F.Part.none{}:
+    case Bk.Term.All{_, +A, +B} F.Part.all{}:
+      swap(A, m, F.Term.names(B, m, ks), F.Term.names(B, m, js), N, h, swap(B, m, ks, js, N, tail(A, m, F.Term.names(B, m, ks), N, h), g))
+    case Bk.Term.Lam{_, _} F.Part.none{}:
       g
-    case Bk.Term.Lam{+q, +f} F.Part.runs{}:
-      swap(f, F.Part.runs{}, ks, js, N, h, g)
-    case Bk.Term.Lam{+q, +f} F.Part.rest{}:
-      swap(f, F.Part.rest{}, ks, js, N, h, g)
-    case Bk.Term.Lam{+q, +f} F.Part.all{}:
-      swap(f, F.Part.all{}, ks, js, N, h, g)
-    case Bk.Term.App{+q, +f, +x} F.Part.none{}:
+    case Bk.Term.Lam{_, +f} F.Part.runs{}:
+      swap(f, m, ks, js, N, h, g)
+    case Bk.Term.Lam{_, +f} F.Part.rest{}:
+      swap(f, m, ks, js, N, h, g)
+    case Bk.Term.Lam{_, +f} F.Part.all{}:
+      swap(f, m, ks, js, N, h, g)
+    case Bk.Term.App{_, _, _} F.Part.none{}:
       g
     case Bk.Term.App{+q, +f, +x} F.Part.runs{}:
-      swap(f, F.Part.runs{}, F.Term.names(x, F.Quan.part(q, F.Part.runs{}), ks), F.Term.names(x, F.Quan.part(q, F.Part.runs{}), js), N, h, swap(x, F.Quan.part(q, F.Part.runs{}), ks, js, N, tail(f, F.Part.runs{}, F.Term.names(x, F.Quan.part(q, F.Part.runs{}), ks), N, h), g))
+      swap(f, m, F.Term.names(x, F.Quan.part(q, m), ks), F.Term.names(x, F.Quan.part(q, m), js), N, h, swap(x, F.Quan.part(q, m), ks, js, N, tail(f, m, F.Term.names(x, F.Quan.part(q, m), ks), N, h), g))
     case Bk.Term.App{+q, +f, +x} F.Part.rest{}:
-      swap(f, F.Part.rest{}, F.Term.names(x, F.Quan.part(q, F.Part.rest{}), ks), F.Term.names(x, F.Quan.part(q, F.Part.rest{}), js), N, h, swap(x, F.Quan.part(q, F.Part.rest{}), ks, js, N, tail(f, F.Part.rest{}, F.Term.names(x, F.Quan.part(q, F.Part.rest{}), ks), N, h), g))
+      swap(f, m, F.Term.names(x, F.Quan.part(q, m), ks), F.Term.names(x, F.Quan.part(q, m), js), N, h, swap(x, F.Quan.part(q, m), ks, js, N, tail(f, m, F.Term.names(x, F.Quan.part(q, m), ks), N, h), g))
     case Bk.Term.App{+q, +f, +x} F.Part.all{}:
-      swap(f, F.Part.all{}, F.Term.names(x, F.Quan.part(q, F.Part.all{}), ks), F.Term.names(x, F.Quan.part(q, F.Part.all{}), js), N, h, swap(x, F.Quan.part(q, F.Part.all{}), ks, js, N, tail(f, F.Part.all{}, F.Term.names(x, F.Quan.part(q, F.Part.all{}), ks), N, h), g))
-    case Bk.Term.Sig{+q, +A, +B} F.Part.none{}:
+      swap(f, m, F.Term.names(x, F.Quan.part(q, m), ks), F.Term.names(x, F.Quan.part(q, m), js), N, h, swap(x, F.Quan.part(q, m), ks, js, N, tail(f, m, F.Term.names(x, F.Quan.part(q, m), ks), N, h), g))
+    case Bk.Term.Sig{_, +A, +B} F.Part.none{}:
       g
-    case Bk.Term.Sig{+q, +A, +B} F.Part.runs{}:
+    case Bk.Term.Sig{_, +A, +B} F.Part.runs{}:
       swap(A, F.Part.none{}, F.Term.names(B, F.Part.none{}, ks), F.Term.names(B, F.Part.none{}, js), N, h, swap(B, F.Part.none{}, ks, js, N, tail(A, F.Part.none{}, F.Term.names(B, F.Part.none{}, ks), N, h), g))
-    case Bk.Term.Sig{+q, +A, +B} F.Part.rest{}:
+    case Bk.Term.Sig{_, +A, +B} F.Part.rest{}:
       swap(A, F.Part.all{}, F.Term.names(B, F.Part.all{}, ks), F.Term.names(B, F.Part.all{}, js), N, h, swap(B, F.Part.all{}, ks, js, N, tail(A, F.Part.all{}, F.Term.names(B, F.Part.all{}, ks), N, h), g))
-    case Bk.Term.Sig{+q, +A, +B} F.Part.all{}:
-      swap(A, F.Part.all{}, F.Term.names(B, F.Part.all{}, ks), F.Term.names(B, F.Part.all{}, js), N, h, swap(B, F.Part.all{}, ks, js, N, tail(A, F.Part.all{}, F.Term.names(B, F.Part.all{}, ks), N, h), g))
-    case Bk.Term.Tup{+q, +a, +b} F.Part.none{}:
+    case Bk.Term.Sig{_, +A, +B} F.Part.all{}:
+      swap(A, m, F.Term.names(B, m, ks), F.Term.names(B, m, js), N, h, swap(B, m, ks, js, N, tail(A, m, F.Term.names(B, m, ks), N, h), g))
+    case Bk.Term.Tup{_, _, _} F.Part.none{}:
       g
     case Bk.Term.Tup{+q, +a, +b} F.Part.runs{}:
-      swap(a, F.Quan.part(q, F.Part.runs{}), F.Term.names(b, F.Part.runs{}, ks), F.Term.names(b, F.Part.runs{}, js), N, h, swap(b, F.Part.runs{}, ks, js, N, tail(a, F.Quan.part(q, F.Part.runs{}), F.Term.names(b, F.Part.runs{}, ks), N, h), g))
+      swap(a, F.Quan.part(q, m), F.Term.names(b, m, ks), F.Term.names(b, m, js), N, h, swap(b, m, ks, js, N, tail(a, F.Quan.part(q, m), F.Term.names(b, m, ks), N, h), g))
     case Bk.Term.Tup{+q, +a, +b} F.Part.rest{}:
-      swap(a, F.Quan.part(q, F.Part.rest{}), F.Term.names(b, F.Part.rest{}, ks), F.Term.names(b, F.Part.rest{}, js), N, h, swap(b, F.Part.rest{}, ks, js, N, tail(a, F.Quan.part(q, F.Part.rest{}), F.Term.names(b, F.Part.rest{}, ks), N, h), g))
+      swap(a, F.Quan.part(q, m), F.Term.names(b, m, ks), F.Term.names(b, m, js), N, h, swap(b, m, ks, js, N, tail(a, F.Quan.part(q, m), F.Term.names(b, m, ks), N, h), g))
     case Bk.Term.Tup{+q, +a, +b} F.Part.all{}:
-      swap(a, F.Quan.part(q, F.Part.all{}), F.Term.names(b, F.Part.all{}, ks), F.Term.names(b, F.Part.all{}, js), N, h, swap(b, F.Part.all{}, ks, js, N, tail(a, F.Quan.part(q, F.Part.all{}), F.Term.names(b, F.Part.all{}, ks), N, h), g))
-    case Bk.Term.Prj{+h0} F.Part.none{}:
+      swap(a, F.Quan.part(q, m), F.Term.names(b, m, ks), F.Term.names(b, m, js), N, h, swap(b, m, ks, js, N, tail(a, F.Quan.part(q, m), F.Term.names(b, m, ks), N, h), g))
+    case Bk.Term.Prj{_} F.Part.none{}:
       g
     case Bk.Term.Prj{+h0} F.Part.runs{}:
-      swap(h0, F.Part.runs{}, ks, js, N, h, g)
+      swap(h0, m, ks, js, N, h, g)
     case Bk.Term.Prj{+h0} F.Part.rest{}:
-      swap(h0, F.Part.rest{}, ks, js, N, h, g)
+      swap(h0, m, ks, js, N, h, g)
     case Bk.Term.Prj{+h0} F.Part.all{}:
-      swap(h0, F.Part.all{}, ks, js, N, h, g)
-    case Bk.Term.Enu{+ks} F.Part.none{}:
+      swap(h0, m, ks, js, N, h, g)
+    case Bk.Term.Enu{_} F.Part.none{}:
       g
-    case Bk.Term.Enu{+ks} F.Part.runs{}:
+    case Bk.Term.Enu{_} F.Part.runs{}:
       g
-    case Bk.Term.Enu{+ks} F.Part.rest{}:
+    case Bk.Term.Enu{_} F.Part.rest{}:
       g
-    case Bk.Term.Enu{+ks} F.Part.all{}:
+    case Bk.Term.Enu{_} F.Part.all{}:
       g
-    case Bk.Term.Lab{+k} F.Part.none{}:
+    case Bk.Term.Lab{_} F.Part.none{}:
       g
-    case Bk.Term.Lab{+k} F.Part.runs{}:
+    case Bk.Term.Lab{_} F.Part.runs{}:
       g
-    case Bk.Term.Lab{+k} F.Part.rest{}:
+    case Bk.Term.Lab{_} F.Part.rest{}:
       g
-    case Bk.Term.Lab{+k} F.Part.all{}:
+    case Bk.Term.Lab{_} F.Part.all{}:
       g
-    case Bk.Term.Mat{+k, +h0, +m0} F.Part.none{}:
+    case Bk.Term.Mat{_, _, _} F.Part.none{}:
       g
-    case Bk.Term.Mat{+k, +h0, +m0} F.Part.runs{}:
-      swap(h0, F.Part.runs{}, F.Term.names(m0, F.Part.runs{}, ks), F.Term.names(m0, F.Part.runs{}, js), N, h, swap(m0, F.Part.runs{}, ks, js, N, tail(h0, F.Part.runs{}, F.Term.names(m0, F.Part.runs{}, ks), N, h), g))
-    case Bk.Term.Mat{+k, +h0, +m0} F.Part.rest{}:
-      swap(h0, F.Part.rest{}, F.Term.names(m0, F.Part.rest{}, ks), F.Term.names(m0, F.Part.rest{}, js), N, h, swap(m0, F.Part.rest{}, ks, js, N, tail(h0, F.Part.rest{}, F.Term.names(m0, F.Part.rest{}, ks), N, h), g))
-    case Bk.Term.Mat{+k, +h0, +m0} F.Part.all{}:
-      swap(h0, F.Part.all{}, F.Term.names(m0, F.Part.all{}, ks), F.Term.names(m0, F.Part.all{}, js), N, h, swap(m0, F.Part.all{}, ks, js, N, tail(h0, F.Part.all{}, F.Term.names(m0, F.Part.all{}, ks), N, h), g))
+    case Bk.Term.Mat{_, +h0, +m0} F.Part.runs{}:
+      swap(h0, m, F.Term.names(m0, m, ks), F.Term.names(m0, m, js), N, h, swap(m0, m, ks, js, N, tail(h0, m, F.Term.names(m0, m, ks), N, h), g))
+    case Bk.Term.Mat{_, +h0, +m0} F.Part.rest{}:
+      swap(h0, m, F.Term.names(m0, m, ks), F.Term.names(m0, m, js), N, h, swap(m0, m, ks, js, N, tail(h0, m, F.Term.names(m0, m, ks), N, h), g))
+    case Bk.Term.Mat{_, +h0, +m0} F.Part.all{}:
+      swap(h0, m, F.Term.names(m0, m, ks), F.Term.names(m0, m, js), N, h, swap(m0, m, ks, js, N, tail(h0, m, F.Term.names(m0, m, ks), N, h), g))
     case Bk.Term.Efq{} F.Part.none{}:
       g
     case Bk.Term.Efq{} F.Part.runs{}:
@@ -456,14 +456,14 @@ def swap(t: Bk.Term, +m: F.Part, +ks: List<&2, List<&2, Word(8n)>>, +js: List<&2
       g
     case Bk.Term.Efq{} F.Part.all{}:
       g
-    case Bk.Term.Eql{+a, +b, +T} F.Part.none{}:
+    case Bk.Term.Eql{_, _, +T} F.Part.none{}:
       g
     case Bk.Term.Eql{+a, +b, +T} F.Part.runs{}:
       swap(a, F.Part.none{}, F.Term.names(b, F.Part.none{}, F.Term.names(T, F.Part.none{}, ks)), F.Term.names(b, F.Part.none{}, F.Term.names(T, F.Part.none{}, js)), N, h, swap(b, F.Part.none{}, F.Term.names(T, F.Part.none{}, ks), F.Term.names(T, F.Part.none{}, js), N, tail(a, F.Part.none{}, F.Term.names(b, F.Part.none{}, F.Term.names(T, F.Part.none{}, ks)), N, h), swap(T, F.Part.none{}, ks, js, N, tail(b, F.Part.none{}, F.Term.names(T, F.Part.none{}, ks), N, tail(a, F.Part.none{}, F.Term.names(b, F.Part.none{}, F.Term.names(T, F.Part.none{}, ks)), N, h)), g)))
     case Bk.Term.Eql{+a, +b, +T} F.Part.rest{}:
       swap(a, F.Part.all{}, F.Term.names(b, F.Part.all{}, F.Term.names(T, F.Part.all{}, ks)), F.Term.names(b, F.Part.all{}, F.Term.names(T, F.Part.all{}, js)), N, h, swap(b, F.Part.all{}, F.Term.names(T, F.Part.all{}, ks), F.Term.names(T, F.Part.all{}, js), N, tail(a, F.Part.all{}, F.Term.names(b, F.Part.all{}, F.Term.names(T, F.Part.all{}, ks)), N, h), swap(T, F.Part.all{}, ks, js, N, tail(b, F.Part.all{}, F.Term.names(T, F.Part.all{}, ks), N, tail(a, F.Part.all{}, F.Term.names(b, F.Part.all{}, F.Term.names(T, F.Part.all{}, ks)), N, h)), g)))
     case Bk.Term.Eql{+a, +b, +T} F.Part.all{}:
-      swap(a, F.Part.all{}, F.Term.names(b, F.Part.all{}, F.Term.names(T, F.Part.all{}, ks)), F.Term.names(b, F.Part.all{}, F.Term.names(T, F.Part.all{}, js)), N, h, swap(b, F.Part.all{}, F.Term.names(T, F.Part.all{}, ks), F.Term.names(T, F.Part.all{}, js), N, tail(a, F.Part.all{}, F.Term.names(b, F.Part.all{}, F.Term.names(T, F.Part.all{}, ks)), N, h), swap(T, F.Part.all{}, ks, js, N, tail(b, F.Part.all{}, F.Term.names(T, F.Part.all{}, ks), N, tail(a, F.Part.all{}, F.Term.names(b, F.Part.all{}, F.Term.names(T, F.Part.all{}, ks)), N, h)), g)))
+      swap(a, m, F.Term.names(b, m, F.Term.names(T, m, ks)), F.Term.names(b, m, F.Term.names(T, m, js)), N, h, swap(b, m, F.Term.names(T, m, ks), F.Term.names(T, m, js), N, tail(a, m, F.Term.names(b, m, F.Term.names(T, m, ks)), N, h), swap(T, m, ks, js, N, tail(b, m, F.Term.names(T, m, ks), N, tail(a, m, F.Term.names(b, m, F.Term.names(T, m, ks)), N, h)), g)))
     case Bk.Term.Rfl{} F.Part.none{}:
       g
     case Bk.Term.Rfl{} F.Part.runs{}:
@@ -472,14 +472,14 @@ def swap(t: Bk.Term, +m: F.Part, +ks: List<&2, List<&2, Word(8n)>>, +js: List<&2
       g
     case Bk.Term.Rfl{} F.Part.all{}:
       g
-    case Bk.Term.Rwt{+e, +P, +f} F.Part.none{}:
+    case Bk.Term.Rwt{_, +P, _} F.Part.none{}:
       g
     case Bk.Term.Rwt{+e, +P, +f} F.Part.runs{}:
-      swap(e, F.Part.runs{}, F.Term.names(P, F.Part.none{}, F.Term.names(f, F.Part.runs{}, ks)), F.Term.names(P, F.Part.none{}, F.Term.names(f, F.Part.runs{}, js)), N, h, swap(P, F.Part.none{}, F.Term.names(f, F.Part.runs{}, ks), F.Term.names(f, F.Part.runs{}, js), N, tail(e, F.Part.runs{}, F.Term.names(P, F.Part.none{}, F.Term.names(f, F.Part.runs{}, ks)), N, h), swap(f, F.Part.runs{}, ks, js, N, tail(P, F.Part.none{}, F.Term.names(f, F.Part.runs{}, ks), N, tail(e, F.Part.runs{}, F.Term.names(P, F.Part.none{}, F.Term.names(f, F.Part.runs{}, ks)), N, h)), g)))
+      swap(e, m, F.Term.names(P, F.Part.none{}, F.Term.names(f, m, ks)), F.Term.names(P, F.Part.none{}, F.Term.names(f, m, js)), N, h, swap(P, F.Part.none{}, F.Term.names(f, m, ks), F.Term.names(f, m, js), N, tail(e, m, F.Term.names(P, F.Part.none{}, F.Term.names(f, m, ks)), N, h), swap(f, m, ks, js, N, tail(P, F.Part.none{}, F.Term.names(f, m, ks), N, tail(e, m, F.Term.names(P, F.Part.none{}, F.Term.names(f, m, ks)), N, h)), g)))
     case Bk.Term.Rwt{+e, +P, +f} F.Part.rest{}:
-      swap(e, F.Part.rest{}, F.Term.names(P, F.Part.all{}, F.Term.names(f, F.Part.rest{}, ks)), F.Term.names(P, F.Part.all{}, F.Term.names(f, F.Part.rest{}, js)), N, h, swap(P, F.Part.all{}, F.Term.names(f, F.Part.rest{}, ks), F.Term.names(f, F.Part.rest{}, js), N, tail(e, F.Part.rest{}, F.Term.names(P, F.Part.all{}, F.Term.names(f, F.Part.rest{}, ks)), N, h), swap(f, F.Part.rest{}, ks, js, N, tail(P, F.Part.all{}, F.Term.names(f, F.Part.rest{}, ks), N, tail(e, F.Part.rest{}, F.Term.names(P, F.Part.all{}, F.Term.names(f, F.Part.rest{}, ks)), N, h)), g)))
+      swap(e, m, F.Term.names(P, F.Part.all{}, F.Term.names(f, m, ks)), F.Term.names(P, F.Part.all{}, F.Term.names(f, m, js)), N, h, swap(P, F.Part.all{}, F.Term.names(f, m, ks), F.Term.names(f, m, js), N, tail(e, m, F.Term.names(P, F.Part.all{}, F.Term.names(f, m, ks)), N, h), swap(f, m, ks, js, N, tail(P, F.Part.all{}, F.Term.names(f, m, ks), N, tail(e, m, F.Term.names(P, F.Part.all{}, F.Term.names(f, m, ks)), N, h)), g)))
     case Bk.Term.Rwt{+e, +P, +f} F.Part.all{}:
-      swap(e, F.Part.all{}, F.Term.names(P, F.Part.all{}, F.Term.names(f, F.Part.all{}, ks)), F.Term.names(P, F.Part.all{}, F.Term.names(f, F.Part.all{}, js)), N, h, swap(P, F.Part.all{}, F.Term.names(f, F.Part.all{}, ks), F.Term.names(f, F.Part.all{}, js), N, tail(e, F.Part.all{}, F.Term.names(P, F.Part.all{}, F.Term.names(f, F.Part.all{}, ks)), N, h), swap(f, F.Part.all{}, ks, js, N, tail(P, F.Part.all{}, F.Term.names(f, F.Part.all{}, ks), N, tail(e, F.Part.all{}, F.Term.names(P, F.Part.all{}, F.Term.names(f, F.Part.all{}, ks)), N, h)), g)))
+      swap(e, m, F.Term.names(P, m, F.Term.names(f, m, ks)), F.Term.names(P, m, F.Term.names(f, m, js)), N, h, swap(P, m, F.Term.names(f, m, ks), F.Term.names(f, m, js), N, tail(e, m, F.Term.names(P, m, F.Term.names(f, m, ks)), N, h), swap(f, m, ks, js, N, tail(P, m, F.Term.names(f, m, ks), N, tail(e, m, F.Term.names(P, m, F.Term.names(f, m, ks)), N, h)), g)))
 
 # a part of a term that has all names has them at any quantity
 def unquan(q: Bk.Quan, -t: Bk.Term, -ks: List<&2, List<&2, Word(8n)>>, -N: List<&2, List<&2, Word(8n)>>, h: {sub(F.Term.names(t, F.Quan.part(q, F.Part.all{}), ks), N) == True{} : Bool}) -> {sub(F.Term.names(t, F.Part.all{}, ks), N) == True{} : Bool}:
@@ -494,7 +494,7 @@ def unquan(q: Bk.Quan, -t: Bk.Term, -ks: List<&2, List<&2, Word(8n)>>, -N: List<
 # N has all names of t, when it has those that Term.names gives
 def full(t: Bk.Term, +ks: List<&2, List<&2, Word(8n)>>, +N: List<&2, List<&2, Word(8n)>>, +h: {sub(F.Term.names(t, F.Part.all{}, ks), N) == True{} : Bool}) -> {known(t, N) == True{} : Bool}:
   match t:
-    case Bk.Term.Var{+i}:
+    case Bk.Term.Var{_}:
       {==}
     case Bk.Term.Ref{+k}:
       Np.and.l(has(N, k), sub(ks, N), h)
@@ -506,23 +506,23 @@ def full(t: Bk.Term, +ks: List<&2, List<&2, Word(8n)>>, +N: List<&2, List<&2, Wo
       full(q, ks, N, h)
     case Bk.Term.Min{+a, +b}:
       both(known(a, N), known(b, N), full(a, F.Term.names(b, F.Part.all{}, ks), N, h), full(b, ks, N, tail(a, F.Part.all{}, F.Term.names(b, F.Part.all{}, ks), N, h)))
-    case Bk.Term.All{+q, +A, +B}:
+    case Bk.Term.All{_, +A, +B}:
       both(known(A, N), known(B, N), full(A, F.Term.names(B, F.Part.all{}, ks), N, h), full(B, ks, N, tail(A, F.Part.all{}, F.Term.names(B, F.Part.all{}, ks), N, h)))
-    case Bk.Term.Lam{+q, +f}:
+    case Bk.Term.Lam{_, +f}:
       full(f, ks, N, h)
     case Bk.Term.App{+q, +f, +x}:
       both(known(f, N), known(x, N), full(f, F.Term.names(x, F.Quan.part(q, F.Part.all{}), ks), N, h), full(x, ks, N, unquan(q, x, ks, N, tail(f, F.Part.all{}, F.Term.names(x, F.Quan.part(q, F.Part.all{}), ks), N, h))))
-    case Bk.Term.Sig{+q, +A, +B}:
+    case Bk.Term.Sig{_, +A, +B}:
       both(known(A, N), known(B, N), full(A, F.Term.names(B, F.Part.all{}, ks), N, h), full(B, ks, N, tail(A, F.Part.all{}, F.Term.names(B, F.Part.all{}, ks), N, h)))
     case Bk.Term.Tup{+q, +a, +b}:
       both(known(a, N), known(b, N), full(a, F.Term.names(b, F.Part.all{}, ks), N, unquan(q, a, F.Term.names(b, F.Part.all{}, ks), N, h)), full(b, ks, N, tail(a, F.Quan.part(q, F.Part.all{}), F.Term.names(b, F.Part.all{}, ks), N, h)))
     case Bk.Term.Prj{+h0}:
       full(h0, ks, N, h)
-    case Bk.Term.Enu{+ks}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+k}:
+    case Bk.Term.Lab{_}:
       {==}
-    case Bk.Term.Mat{+k, +h0, +m0}:
+    case Bk.Term.Mat{_, +h0, +m0}:
       both(known(h0, N), known(m0, N), full(h0, F.Term.names(m0, F.Part.all{}, ks), N, h), full(m0, ks, N, tail(h0, F.Part.all{}, F.Term.names(m0, F.Part.all{}, ks), N, h)))
     case Bk.Term.Efq{}:
       {==}
@@ -547,7 +547,7 @@ def full.at(q: Bk.Quan, +t: Bk.Term, +ks: List<&2, List<&2, Word(8n)>>, +js: Lis
 # N has all names of t, when it has those that run and the others
 def halves(t: Bk.Term, +ks: List<&2, List<&2, Word(8n)>>, +js: List<&2, List<&2, Word(8n)>>, +N: List<&2, List<&2, Word(8n)>>, +h: {sub(F.Term.names(t, F.Part.runs{}, ks), N) == True{} : Bool}, +g: {sub(F.Term.names(t, F.Part.rest{}, js), N) == True{} : Bool}) -> {known(t, N) == True{} : Bool}:
   match t:
-    case Bk.Term.Var{+i}:
+    case Bk.Term.Var{_}:
       {==}
     case Bk.Term.Ref{+k}:
       Np.and.l(has(N, k), sub(ks, N), h)
@@ -559,23 +559,23 @@ def halves(t: Bk.Term, +ks: List<&2, List<&2, Word(8n)>>, +js: List<&2, List<&2,
       full(q, js, N, g)
     case Bk.Term.Min{+a, +b}:
       both(known(a, N), known(b, N), halves(a, F.Term.names(b, F.Part.runs{}, ks), F.Term.names(b, F.Part.rest{}, js), N, h, g), halves(b, ks, js, N, tail(a, F.Part.runs{}, F.Term.names(b, F.Part.runs{}, ks), N, h), tail(a, F.Part.rest{}, F.Term.names(b, F.Part.rest{}, js), N, g)))
-    case Bk.Term.All{+q, +A, +B}:
+    case Bk.Term.All{_, +A, +B}:
       both(known(A, N), known(B, N), full(A, F.Term.names(B, F.Part.all{}, js), N, g), full(B, js, N, tail(A, F.Part.all{}, F.Term.names(B, F.Part.all{}, js), N, g)))
-    case Bk.Term.Lam{+q, +f}:
+    case Bk.Term.Lam{_, +f}:
       halves(f, ks, js, N, h, g)
     case Bk.Term.App{+q, +f, +x}:
       both(known(f, N), known(x, N), halves(f, F.Term.names(x, F.Quan.part(q, F.Part.runs{}), ks), F.Term.names(x, F.Quan.part(q, F.Part.rest{}), js), N, h, g), full.at(q, x, ks, js, N, tail(f, F.Part.runs{}, F.Term.names(x, F.Quan.part(q, F.Part.runs{}), ks), N, h), tail(f, F.Part.rest{}, F.Term.names(x, F.Quan.part(q, F.Part.rest{}), js), N, g), u => w => halves(x, ks, js, N, u, w)))
-    case Bk.Term.Sig{+q, +A, +B}:
+    case Bk.Term.Sig{_, +A, +B}:
       both(known(A, N), known(B, N), full(A, F.Term.names(B, F.Part.all{}, js), N, g), full(B, js, N, tail(A, F.Part.all{}, F.Term.names(B, F.Part.all{}, js), N, g)))
     case Bk.Term.Tup{+q, +a, +b}:
       both(known(a, N), known(b, N), full.at(q, a, F.Term.names(b, F.Part.runs{}, ks), F.Term.names(b, F.Part.rest{}, js), N, h, g, u => w => halves(a, F.Term.names(b, F.Part.runs{}, ks), F.Term.names(b, F.Part.rest{}, js), N, u, w)), halves(b, ks, js, N, tail(a, F.Quan.part(q, F.Part.runs{}), F.Term.names(b, F.Part.runs{}, ks), N, h), tail(a, F.Quan.part(q, F.Part.rest{}), F.Term.names(b, F.Part.rest{}, js), N, g)))
     case Bk.Term.Prj{+h0}:
       halves(h0, ks, js, N, h, g)
-    case Bk.Term.Enu{+ks}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+k}:
+    case Bk.Term.Lab{_}:
       {==}
-    case Bk.Term.Mat{+k, +h0, +m0}:
+    case Bk.Term.Mat{_, +h0, +m0}:
       both(known(h0, N), known(m0, N), halves(h0, F.Term.names(m0, F.Part.runs{}, ks), F.Term.names(m0, F.Part.rest{}, js), N, h, g), halves(m0, ks, js, N, tail(h0, F.Part.runs{}, F.Term.names(m0, F.Part.runs{}, ks), N, h), tail(h0, F.Part.rest{}, F.Term.names(m0, F.Part.rest{}, js), N, g)))
     case Bk.Term.Efq{}:
       {==}

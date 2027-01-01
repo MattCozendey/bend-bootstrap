@@ -68,8 +68,8 @@ def val.word(n: Nat, w: Word(n)) -> {Sp.Val.of(Ps.T.word(n, w)) == D.K.word(n, w
     case 1n++p:
       match w:
         case WCon{+b, +t}:
-          %val.bool(b) : {Sp.Val.of(Ps.T.word(1n+p, WCon{b, t})) == D.K.ctor(Pg.Program.name.wcon(), Cd.Val.con{_, D.K.one(D.K.word(p, t))}) : Cd.Val}
-          %val.word(p, t) : {Sp.Val.of(Ps.T.word(1n+p, WCon{b, t})) == D.K.ctor(Pg.Program.name.wcon(), Cd.Val.con{Sp.Val.of(Ps.T.bool(b)), D.K.one(_)}) : Cd.Val}
+          %val.bool(b) : {Sp.Val.of(Ps.T.word(1n+p, w)) == D.K.ctor(Pg.Program.name.wcon(), Cd.Val.con{_, D.K.one(D.K.word(p, t))}) : Cd.Val}
+          %val.word(p, t) : {Sp.Val.of(Ps.T.word(1n+p, w)) == D.K.ctor(Pg.Program.name.wcon(), Cd.Val.con{Sp.Val.of(Ps.T.bool(b)), D.K.one(_)}) : Cd.Val}
           {==}
 
 def val.u32(x: U32) -> {Sp.Val.of(Ps.T.u32(x)) == D.K.u32(x) : Cd.Val}:
@@ -101,42 +101,42 @@ def dat.isd(t: Bk.Term, +h: Dat(t)) -> {By.isd(t) == True{} : Bool}:
     case Bk.Term.Tup{Bk.Quan.Q1{}, +a, +b}:
       %Equal.sym(Bool, By.isd(a), True{}, dat.isd(a, K.and.l(is_q1(a), is_q1(b), h))) : {_ && By.isd(b) == True{} : Bool}
       dat.isd(b, K.and.r(is_q1(a), is_q1(b), h))
-    case Bk.Term.Tup{Bk.Quan.Q0{}, +a, +b}:
-      K.ff({By.isd(Bk.Term.Tup{Bk.Quan.Q0{}, a, b}) == True{} : Bool}, h)
-    case Bk.Term.Tup{Bk.Quan.Q2{}, +a, +b}:
-      K.ff({By.isd(Bk.Term.Tup{Bk.Quan.Q2{}, a, b}) == True{} : Bool}, h)
-    case Bk.Term.Var{+t0}:
-      K.ff({By.isd(Bk.Term.Var{t0}) == True{} : Bool}, h)
-    case Bk.Term.Ref{+t0}:
-      K.ff({By.isd(Bk.Term.Ref{t0}) == True{} : Bool}, h)
-    case Bk.Term.Ann{+t0, +t1}:
-      K.ff({By.isd(Bk.Term.Ann{t0, t1}) == True{} : Bool}, h)
-    case Bk.Term.Let{+t0, +t1, +t2}:
-      K.ff({By.isd(Bk.Term.Let{t0, t1, t2}) == True{} : Bool}, h)
-    case Bk.Term.Typ{+t0}:
-      K.ff({By.isd(Bk.Term.Typ{t0}) == True{} : Bool}, h)
-    case Bk.Term.Min{+t0, +t1}:
-      K.ff({By.isd(Bk.Term.Min{t0, t1}) == True{} : Bool}, h)
-    case Bk.Term.All{+t0, +t1, +t2}:
-      K.ff({By.isd(Bk.Term.All{t0, t1, t2}) == True{} : Bool}, h)
-    case Bk.Term.Lam{+t0, +t1}:
-      K.ff({By.isd(Bk.Term.Lam{t0, t1}) == True{} : Bool}, h)
-    case Bk.Term.App{+t0, +t1, +t2}:
-      K.ff({By.isd(Bk.Term.App{t0, t1, t2}) == True{} : Bool}, h)
-    case Bk.Term.Sig{+t0, +t1, +t2}:
-      K.ff({By.isd(Bk.Term.Sig{t0, t1, t2}) == True{} : Bool}, h)
-    case Bk.Term.Prj{+t0}:
-      K.ff({By.isd(Bk.Term.Prj{t0}) == True{} : Bool}, h)
-    case Bk.Term.Enu{+t0}:
-      K.ff({By.isd(Bk.Term.Enu{t0}) == True{} : Bool}, h)
-    case Bk.Term.Mat{+t0, +t1, +t2}:
-      K.ff({By.isd(Bk.Term.Mat{t0, t1, t2}) == True{} : Bool}, h)
+    case Bk.Term.Tup{Bk.Quan.Q0{}, _, _}:
+      K.ff({By.isd(t) == True{} : Bool}, h)
+    case Bk.Term.Tup{Bk.Quan.Q2{}, _, _}:
+      K.ff({By.isd(t) == True{} : Bool}, h)
+    case Bk.Term.Var{_}:
+      K.ff({By.isd(t) == True{} : Bool}, h)
+    case Bk.Term.Ref{_}:
+      K.ff({By.isd(t) == True{} : Bool}, h)
+    case Bk.Term.Ann{_, _}:
+      K.ff({By.isd(t) == True{} : Bool}, h)
+    case Bk.Term.Let{_, _, _}:
+      K.ff({By.isd(t) == True{} : Bool}, h)
+    case Bk.Term.Typ{_}:
+      K.ff({By.isd(t) == True{} : Bool}, h)
+    case Bk.Term.Min{_, _}:
+      K.ff({By.isd(t) == True{} : Bool}, h)
+    case Bk.Term.All{_, _, _}:
+      K.ff({By.isd(t) == True{} : Bool}, h)
+    case Bk.Term.Lam{_, _}:
+      K.ff({By.isd(t) == True{} : Bool}, h)
+    case Bk.Term.App{_, _, _}:
+      K.ff({By.isd(t) == True{} : Bool}, h)
+    case Bk.Term.Sig{_, _, _}:
+      K.ff({By.isd(t) == True{} : Bool}, h)
+    case Bk.Term.Prj{_}:
+      K.ff({By.isd(t) == True{} : Bool}, h)
+    case Bk.Term.Enu{_}:
+      K.ff({By.isd(t) == True{} : Bool}, h)
+    case Bk.Term.Mat{_, _, _}:
+      K.ff({By.isd(t) == True{} : Bool}, h)
     case Bk.Term.Efq{}:
-      K.ff({By.isd(Bk.Term.Efq{}) == True{} : Bool}, h)
-    case Bk.Term.Eql{+t0, +t1, +t2}:
-      K.ff({By.isd(Bk.Term.Eql{t0, t1, t2}) == True{} : Bool}, h)
-    case Bk.Term.Rwt{+t0, +t1, +t2}:
-      K.ff({By.isd(Bk.Term.Rwt{t0, t1, t2}) == True{} : Bool}, h)
+      K.ff({By.isd(t) == True{} : Bool}, h)
+    case Bk.Term.Eql{_, _, _}:
+      K.ff({By.isd(t) == True{} : Bool}, h)
+    case Bk.Term.Rwt{_, _, _}:
+      K.ff({By.isd(t) == True{} : Bool}, h)
 
 def dat.nat(n: Nat) -> Dat(Ps.T.nat(n)):
   match n:
@@ -194,7 +194,7 @@ def rev(c: Cmp) -> Cmp:
     case LT{}:
       GT{}
     case EQ{}:
-      EQ{}
+      c
     case GT{}:
       LT{}
 
@@ -233,7 +233,7 @@ def cmp.tn(x: Bool, y: Bool, A: Nat, B: Nat) -> {Nat.cmp(tn(x, A), tn(y, B)) == 
     case True{} True{} 1n+_ 0n:
       {==}
     case True{} True{} 1n++a 1n++b:
-      cmp.tn(True{}, True{}, a, b)
+      cmp.tn(x, x, a, b)
     case True{} False{} 0n 0n:
       {==}
     case True{} False{} 0n 1n+_:
@@ -241,7 +241,7 @@ def cmp.tn(x: Bool, y: Bool, A: Nat, B: Nat) -> {Nat.cmp(tn(x, A), tn(y, B)) == 
     case True{} False{} 1n+_ 0n:
       {==}
     case True{} False{} 1n++a 1n++b:
-      cmp.tn(True{}, False{}, a, b)
+      cmp.tn(x, y, a, b)
     case False{} True{} 0n 0n:
       {==}
     case False{} True{} 0n 1n+_:
@@ -249,7 +249,7 @@ def cmp.tn(x: Bool, y: Bool, A: Nat, B: Nat) -> {Nat.cmp(tn(x, A), tn(y, B)) == 
     case False{} True{} 1n+_ 0n:
       {==}
     case False{} True{} 1n++a 1n++b:
-      cmp.tn(False{}, True{}, a, b)
+      cmp.tn(x, y, a, b)
     case False{} False{} 0n 0n:
       {==}
     case False{} False{} 0n 1n+_:
@@ -257,7 +257,7 @@ def cmp.tn(x: Bool, y: Bool, A: Nat, B: Nat) -> {Nat.cmp(tn(x, A), tn(y, B)) == 
     case False{} False{} 1n+_ 0n:
       {==}
     case False{} False{} 1n++a 1n++b:
-      cmp.tn(False{}, False{}, a, b)
+      cmp.tn(x, x, a, b)
 
 # words compare as their numbers
 def word.nat(n: Nat, a: Word(n), b: Word(n)) -> {Nat.cmp(Word.to_nat(n, a), Word.to_nat(n, b)) == Word.cmp(n, a, b) : Cmp}:
@@ -269,8 +269,8 @@ def word.nat(n: Nat, a: Word(n), b: Word(n)) -> {Nat.cmp(Word.to_nat(n, a), Word
     case 1n++p:
       match a b:
         case WCon{+x, +s} WCon{+y, +t}:
-          %Equal.sym(Nat, Word.to_nat(1n+p, WCon{x, s}), tn(x, Word.to_nat(p, s)), tn.eq(p, x, s)) : {Nat.cmp(_, Word.to_nat(1n+p, WCon{y, t})) == Word.cmp.fin(x, y, Word.cmp(p, s, t)) : Cmp}
-          %Equal.sym(Nat, Word.to_nat(1n+p, WCon{y, t}), tn(y, Word.to_nat(p, t)), tn.eq(p, y, t)) : {Nat.cmp(tn(x, Word.to_nat(p, s)), _) == Word.cmp.fin(x, y, Word.cmp(p, s, t)) : Cmp}
+          %Equal.sym(Nat, Word.to_nat(1n+p, a), tn(x, Word.to_nat(p, s)), tn.eq(p, x, s)) : {Nat.cmp(_, Word.to_nat(1n+p, b)) == Word.cmp.fin(x, y, Word.cmp(p, s, t)) : Cmp}
+          %Equal.sym(Nat, Word.to_nat(1n+p, b), tn(y, Word.to_nat(p, t)), tn.eq(p, y, t)) : {Nat.cmp(tn(x, Word.to_nat(p, s)), _) == Word.cmp.fin(x, y, Word.cmp(p, s, t)) : Cmp}
           %word.nat(p, s, t) : {Nat.cmp(tn(x, Word.to_nat(p, s)), tn(y, Word.to_nat(p, t))) == Word.cmp.fin(x, y, _) : Cmp}
           cmp.tn(x, y, Word.to_nat(p, s), Word.to_nat(p, t))
 
@@ -326,7 +326,7 @@ def Num.val(z: Maybe<&2, Nt.Number>) -> Maybe<&2, Cd.Val>:
     case Some{z0}:
       Some{D.K.num(z0)}
     case None{}:
-      None{}
+      z
 
 # u when the test says yes, v when it says no
 def Pick.val(c: Maybe<&2, Bool>, u: Cd.Val, v: Cd.Val) -> Maybe<&2, Cd.Val>:
@@ -336,7 +336,7 @@ def Pick.val(c: Maybe<&2, Bool>, u: Cd.Val, v: Cd.Val) -> Maybe<&2, Cd.Val>:
     case Some{False{}}:
       Some{v}
     case None{}:
-      None{}
+      c
 
 def Rel.val(flip: Bool, r: Nt.Rel, +neg: Bool, x: Nt.Number, y: Nt.Number) -> Maybe<&2, Cd.Val>:
   match flip:
@@ -354,7 +354,7 @@ def Less.val(z: Maybe<&2, Cd.Val>, lt: Maybe<&2, Bool>) -> Maybe<&2, Cd.Val>:
     case Some{z0}:
       Pick.val(lt, Name.val(Nt.Name.lt()), z0)
     case None{}:
-      None{}
+      z
 
 # the pair of two values, if both are there
 def Pair.val(x: Maybe<&2, Cd.Val>, y: Maybe<&2, Cd.Val>) -> Maybe<&2, Cd.Val>:
@@ -555,12 +555,12 @@ def r.nat_max(+a: Nat, +b: Nat) -> Pr(Fc.Does.max{}, n(a), n(b), D.K.nat(Nat.max
 def r.u32_min(a: U32, b: U32) -> Pr(Fc.Does.min{}, u(a), u(b), D.K.u32(U32.min(a, b))):
   match a b:
     case U32{+x} U32{+y}:
-      pick.u32(U32.is_lt(U32{x}, U32{y}), U32{x}, U32{y})
+      pick.u32(U32.is_lt(a, b), a, b)
 
 def r.u32_max(a: U32, b: U32) -> Pr(Fc.Does.max{}, u(a), u(b), D.K.u32(U32.max(a, b))):
   match a b:
     case U32{+x} U32{+y}:
-      pick.u32(U32.is_lt(U32{x}, U32{y}), U32{y}, U32{x})
+      pick.u32(U32.is_lt(a, b), b, a)
 
 def r.nat_divmod(+a: Nat, +b: Nat) -> Pr(Fc.Does.divmod{}, n(a), n(b), Pair.of(D.K.nat(Nat.div(a, b)), D.K.nat(Nat.mod(a, b)))):
   {==}

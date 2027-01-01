@@ -27,36 +27,36 @@ def con.more(b: Fl.Val, -a1: Fl.Val, -b1: Fl.Val, -G: Fl.Val -> Type, h: Tk.More
     case Fl.Val.con{+a2, +b2} Tuple{e, r}:
       %Equal.sym(Fl.Val, a2, a1, e) : G(Fl.Val.con{_, b2})
       f(b2)(r)
-    case Fl.Val.lab{+k} h0:
-      Empty.absurd(G(Fl.Val.lab{k}), h0)
+    case Fl.Val.lab{_} h0:
+      Empty.absurd(G(b), h0)
     case Fl.Val.rfl{} h0:
-      Empty.absurd(G(Fl.Val.rfl{}), h0)
+      Empty.absurd(G(b), h0)
     case Fl.Val.opq{} h0:
-      Empty.absurd(G(Fl.Val.opq{}), h0)
+      Empty.absurd(G(b), h0)
     case Fl.Val.tup{+q, +a, +b} h0:
       Empty.absurd(G(Fl.Val.tup{q, a, b}), h0)
-    case Fl.Val.ctor{+k, +vs} h0:
-      Empty.absurd(G(Fl.Val.ctor{k, vs}), h0)
-    case Fl.Val.nat{+n} h0:
-      Empty.absurd(G(Fl.Val.nat{n}), h0)
-    case Fl.Val.u32{+y} h0:
-      Empty.absurd(G(Fl.Val.u32{y}), h0)
-    case Fl.Val.word{+n, +w} h0:
-      Empty.absurd(G(Fl.Val.word{n, w}), h0)
-    case Fl.Val.odd{+k} h0:
-      Empty.absurd(G(Fl.Val.odd{k}), h0)
-    case Fl.Val.fun{+f0, +vs} h0:
-      Empty.absurd(G(Fl.Val.fun{f0, vs}), h0)
-    case Fl.Val.exp{+f0, +vs} h0:
-      Empty.absurd(G(Fl.Val.exp{f0, vs}), h0)
+    case Fl.Val.ctor{_, _} h0:
+      Empty.absurd(G(b), h0)
+    case Fl.Val.nat{_} h0:
+      Empty.absurd(G(b), h0)
+    case Fl.Val.u32{_} h0:
+      Empty.absurd(G(b), h0)
+    case Fl.Val.word{_, _} h0:
+      Empty.absurd(G(b), h0)
+    case Fl.Val.odd{_} h0:
+      Empty.absurd(G(b), h0)
+    case Fl.Val.fun{_, _} h0:
+      Empty.absurd(G(b), h0)
+    case Fl.Val.exp{_, _} h0:
+      Empty.absurd(G(b), h0)
     case Fl.Val.nil{} h0:
-      Empty.absurd(G(Fl.Val.nil{}), h0)
+      Empty.absurd(G(b), h0)
 
 def more.trans(a: Fl.Val, +b: Fl.Val, +c: Fl.Val, h: Tk.More(a, b), g: Tk.More(b, c)) -> Tk.More(a, c):
   match a:
     case Fl.Val.con{+a1, +b1}:
-      con.more(b, a1, b1, z => (@g: Tk.More(z, c) -> Tk.More(Fl.Val.con{a1, b1}, c)), h, b2 => r => g2 =>
-        con.more(c, a1, b2, z => Tk.More(Fl.Val.con{a1, b1}, z), g2, b3 => r2 => ({==}, more.trans(b1, b2, b3, r, r2))))(g)
+      con.more(b, a1, b1, z => (@g: Tk.More(z, c) -> Tk.More(a, c)), h, b2 => r => g2 =>
+        con.more(c, a1, b2, z => Tk.More(a, z), g2, b3 => r2 => ({==}, more.trans(b1, b2, b3, r, r2))))(g)
     case Fl.Val.lab{_}:
       Unit{}
     case Fl.Val.rfl{}:

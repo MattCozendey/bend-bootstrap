@@ -73,11 +73,11 @@ def cell.small(t: Nt.Cell, +n: Nu.Nums, h: Re.Held(n, t)) -> {Nat.is_lt(Lk.Cell.
 def cell.move(+t: Nt.Cell, +d: Bool, +a: Nat, +u: Bool, +b: Nat, +n: Nu.Nums) -> {Re.Hi(n, Nt.Wd.ptr{t, d, a, u}) == Re.Hi(n, Nt.Wd.ptr{t, d, b, u}) : U32}:
   match u:
     case False{}:
-      Equal.trans(U32, Re.Hi(n, Nt.Wd.ptr{t, d, a, False{}}), Em.Hi(Lk.Cell.kind(n, t), Em.Wd.ptr.flags(d, Lk.Cell.count(t))), Re.Hi(n, Nt.Wd.ptr{t, d, b, False{}}), Lk.cell.hi(t, d, a, False{}, n),
-        Equal.sym(U32, Re.Hi(n, Nt.Wd.ptr{t, d, b, False{}}), Em.Hi(Lk.Cell.kind(n, t), Em.Wd.ptr.flags(d, Lk.Cell.count(t))), Lk.cell.hi(t, d, b, False{}, n)))
+      Equal.trans(U32, Re.Hi(n, Nt.Wd.ptr{t, d, a, u}), Em.Hi(Lk.Cell.kind(n, t), Em.Wd.ptr.flags(d, Lk.Cell.count(t))), Re.Hi(n, Nt.Wd.ptr{t, d, b, u}), Lk.cell.hi(t, d, a, u, n),
+        Equal.sym(U32, Re.Hi(n, Nt.Wd.ptr{t, d, b, u}), Em.Hi(Lk.Cell.kind(n, t), Em.Wd.ptr.flags(d, Lk.Cell.count(t))), Lk.cell.hi(t, d, b, u, n)))
     case True{}:
-      Equal.trans(U32, Re.Hi(n, Nt.Wd.ptr{t, d, a, True{}}), Em.Hi(Lk.Cell.kind(n, t), Tg.Owned(True{}, Em.Wd.ptr.flags(d, Lk.Cell.count(t)))), Re.Hi(n, Nt.Wd.ptr{t, d, b, True{}}), Lk.cell.hi(t, d, a, True{}, n),
-        Equal.sym(U32, Re.Hi(n, Nt.Wd.ptr{t, d, b, True{}}), Em.Hi(Lk.Cell.kind(n, t), Tg.Owned(True{}, Em.Wd.ptr.flags(d, Lk.Cell.count(t)))), Lk.cell.hi(t, d, b, True{}, n)))
+      Equal.trans(U32, Re.Hi(n, Nt.Wd.ptr{t, d, a, u}), Em.Hi(Lk.Cell.kind(n, t), Tg.Owned(u, Em.Wd.ptr.flags(d, Lk.Cell.count(t)))), Re.Hi(n, Nt.Wd.ptr{t, d, b, u}), Lk.cell.hi(t, d, a, u, n),
+        Equal.sym(U32, Re.Hi(n, Nt.Wd.ptr{t, d, b, u}), Em.Hi(Lk.Cell.kind(n, t), Tg.Owned(u, Em.Wd.ptr.flags(d, Lk.Cell.count(t)))), Lk.cell.hi(t, d, b, u, n)))
 
 # the flag of Data
 def cell.data(+t: Nt.Cell, +d: Bool, +a: Nat, +u: Bool, +n: Nu.Nums, +m: Nu.Made(n), +o: Re.Held(n, t)) -> {U32.or(Re.Hi(n, Nt.Wd.ptr{t, d, a, u}), 16) == Re.Hi(n, Nt.Wd.ptr{t, True{}, a, u}) : U32}:
@@ -85,17 +85,17 @@ def cell.data(+t: Nt.Cell, +d: Bool, +a: Nat, +u: Bool, +n: Nu.Nums, +m: Nu.Made
     case False{}:
       +k = Lk.Cell.kind(n, t)
       +c = Lk.Cell.count(t)
-      %Equal.sym(U32, Re.Hi(n, Nt.Wd.ptr{t, d, a, False{}}), Em.Hi(k, Em.Wd.ptr.flags(d, c)), Lk.cell.hi(t, d, a, False{}, n)) : {U32.or(_, 16) == Re.Hi(n, Nt.Wd.ptr{t, True{}, a, False{}}) : U32}
-      %Equal.sym(U32, U32.or(Em.Hi(k, Em.Wd.ptr.flags(d, c)), 16), Em.Hi(k, U32.or(Em.Wd.ptr.flags(d, c), 16)), Tg.or(k, Em.Wd.ptr.flags(d, c), 16, Lk.cell.few(t, n, m), Lk.cell.seven(t, d, False{}, n, o), {==})) : {_ == Re.Hi(n, Nt.Wd.ptr{t, True{}, a, False{}}) : U32}
-      %Equal.sym(U32, U32.or(Em.Wd.ptr.flags(d, c), 16), Em.Wd.ptr.flags(True{}, c), Tg.owned.more(False{}, d, c, cell.small(t, n, o))) : {Em.Hi(k, _) == Re.Hi(n, Nt.Wd.ptr{t, True{}, a, False{}}) : U32}
-      Equal.sym(U32, Re.Hi(n, Nt.Wd.ptr{t, True{}, a, False{}}), Em.Hi(k, Em.Wd.ptr.flags(True{}, c)), Lk.cell.hi(t, True{}, a, False{}, n))
+      %Equal.sym(U32, Re.Hi(n, Nt.Wd.ptr{t, d, a, u}), Em.Hi(k, Em.Wd.ptr.flags(d, c)), Lk.cell.hi(t, d, a, u, n)) : {U32.or(_, 16) == Re.Hi(n, Nt.Wd.ptr{t, True{}, a, u}) : U32}
+      %Equal.sym(U32, U32.or(Em.Hi(k, Em.Wd.ptr.flags(d, c)), 16), Em.Hi(k, U32.or(Em.Wd.ptr.flags(d, c), 16)), Tg.or(k, Em.Wd.ptr.flags(d, c), 16, Lk.cell.few(t, n, m), Lk.cell.seven(t, d, u, n, o), {==})) : {_ == Re.Hi(n, Nt.Wd.ptr{t, True{}, a, u}) : U32}
+      %Equal.sym(U32, U32.or(Em.Wd.ptr.flags(d, c), 16), Em.Wd.ptr.flags(True{}, c), Tg.owned.more(u, d, c, cell.small(t, n, o))) : {Em.Hi(k, _) == Re.Hi(n, Nt.Wd.ptr{t, True{}, a, u}) : U32}
+      Equal.sym(U32, Re.Hi(n, Nt.Wd.ptr{t, True{}, a, u}), Em.Hi(k, Em.Wd.ptr.flags(True{}, c)), Lk.cell.hi(t, True{}, a, u, n))
     case True{}:
       +k = Lk.Cell.kind(n, t)
       +c = Lk.Cell.count(t)
-      %Equal.sym(U32, Re.Hi(n, Nt.Wd.ptr{t, d, a, True{}}), Em.Hi(k, Tg.Owned(True{}, Em.Wd.ptr.flags(d, c))), Lk.cell.hi(t, d, a, True{}, n)) : {U32.or(_, 16) == Re.Hi(n, Nt.Wd.ptr{t, True{}, a, True{}}) : U32}
-      %Equal.sym(U32, U32.or(Em.Hi(k, Tg.Owned(True{}, Em.Wd.ptr.flags(d, c))), 16), Em.Hi(k, U32.or(Tg.Owned(True{}, Em.Wd.ptr.flags(d, c)), 16)), Tg.or(k, Tg.Owned(True{}, Em.Wd.ptr.flags(d, c)), 16, Lk.cell.few(t, n, m), Lk.cell.seven(t, d, True{}, n, o), {==})) : {_ == Re.Hi(n, Nt.Wd.ptr{t, True{}, a, True{}}) : U32}
-      %Equal.sym(U32, U32.or(Tg.Owned(True{}, Em.Wd.ptr.flags(d, c)), 16), Tg.Owned(True{}, Em.Wd.ptr.flags(True{}, c)), Tg.owned.more(True{}, d, c, cell.small(t, n, o))) : {Em.Hi(k, _) == Re.Hi(n, Nt.Wd.ptr{t, True{}, a, True{}}) : U32}
-      Equal.sym(U32, Re.Hi(n, Nt.Wd.ptr{t, True{}, a, True{}}), Em.Hi(k, Tg.Owned(True{}, Em.Wd.ptr.flags(True{}, c))), Lk.cell.hi(t, True{}, a, True{}, n))
+      %Equal.sym(U32, Re.Hi(n, Nt.Wd.ptr{t, d, a, u}), Em.Hi(k, Tg.Owned(u, Em.Wd.ptr.flags(d, c))), Lk.cell.hi(t, d, a, u, n)) : {U32.or(_, 16) == Re.Hi(n, Nt.Wd.ptr{t, u, a, u}) : U32}
+      %Equal.sym(U32, U32.or(Em.Hi(k, Tg.Owned(u, Em.Wd.ptr.flags(d, c))), 16), Em.Hi(k, U32.or(Tg.Owned(u, Em.Wd.ptr.flags(d, c)), 16)), Tg.or(k, Tg.Owned(u, Em.Wd.ptr.flags(d, c)), 16, Lk.cell.few(t, n, m), Lk.cell.seven(t, d, u, n, o), {==})) : {_ == Re.Hi(n, Nt.Wd.ptr{t, u, a, u}) : U32}
+      %Equal.sym(U32, U32.or(Tg.Owned(u, Em.Wd.ptr.flags(d, c)), 16), Tg.Owned(u, Em.Wd.ptr.flags(u, c)), Tg.owned.more(u, d, c, cell.small(t, n, o))) : {Em.Hi(k, _) == Re.Hi(n, Nt.Wd.ptr{t, u, a, u}) : U32}
+      Equal.sym(U32, Re.Hi(n, Nt.Wd.ptr{t, u, a, u}), Em.Hi(k, Tg.Owned(u, Em.Wd.ptr.flags(u, c))), Lk.cell.hi(t, u, a, u, n))
 
 # a pair of the quantity Q1
 def pair.q1(q: Bk.Quan, d: Bool, u: Bool) -> {U32.or(U32.and(Em.Hi(Em.Kind.pair(q), Tg.Owned(u, Em.Wd.ptr.flags(d, 2n))), 63), 896) == Em.Hi(7, Em.Wd.ptr.flags(d, 2n)) : U32}:
@@ -146,8 +146,8 @@ def u32_of_num.ok(u: U32, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.E
       +e1 = {e : {Some{v} == Some{w} : Maybe<&2, Nt.Wd>}}
       +fv = {Go.fit(v, w, e1, f) : {Nt.Wd.fit(v) == Some{v} : Maybe<&2, Nt.Wd>}}
       Go.of(p, Em.Op.fin(Nt.Op.u32_of_num{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, st, v, w, e1,
-        Go.one(x => y => Go.Good(p, Em.Op.fin(Nt.Op.u32_of_num{}, Pc.Pl.t(p), ps), Con{Fg.El.w{x, y}, st}, h, l, ps, v, st), hx, lx, 0, U32{x0}, qx,
-          ((fv, Unit{}), u32_of_num.code(p, ps, U32{x0}, st, h, l, r))))
+        Go.one(x => y => Go.Good(p, Em.Op.fin(Nt.Op.u32_of_num{}, Pc.Pl.t(p), ps), Con{Fg.El.w{x, y}, st}, h, l, ps, v, st), hx, lx, 0, u, qx,
+          ((fv, Unit{}), u32_of_num.code(p, ps, u, st, h, l, r))))
 
 def u32_of_num.if(b: Bool, +n: Nat, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +r: Pc.Ready(p), +rx: Re.Is(Pc.Pl.n(p), Nt.Wd.num{n}, hx, lx), +e: {Nt.Op.u32.of(b, U32.from_nat(n)) == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> Go.Good(p, Em.Op.fin(Nt.Op.u32_of_num{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, w, st):
   match b:

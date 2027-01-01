@@ -54,47 +54,47 @@ def A.code.tests(x, cx, hc, c, ic, e, fs, t, o, env, r, n, h, hn, hm):
       code.case(x, cx, hc, a, k, l, h1, m1, e, fs, t, o, env, r, n, h, hn)
     case Cd.Code.mat{+a, +k, +h1, +m1}:
       code.mat(x, cx, a, k, h1, m1, e, fs, t, o, env, r, n, h, hn)
-    case Cd.Code.ret{+a}:
-      K.ff(A.Code.right(Cd.Code.ret{a}, e, fs, t, o, cx, x, env), ic)
-    case Cd.Code.lit{+v}:
-      K.ff(A.Code.right(Cd.Code.lit{v}, e, fs, t, o, cx, x, env), ic)
-    case Cd.Code.eval{+a}:
-      K.ff(A.Code.right(Cd.Code.eval{a}, e, fs, t, o, cx, x, env), ic)
-    case Cd.Code.app{+d, +f, +y}:
-      K.ff(A.Code.right(Cd.Code.app{d, f, y}, e, fs, t, o, cx, x, env), ic)
-    case Cd.Code.apply{+d, +f, +p}:
-      K.ff(A.Code.right(Cd.Code.apply{d, f, p}, e, fs, t, o, cx, x, env), ic)
-    case Cd.Code.call{+k, +as}:
-      K.ff(A.Code.right(Cd.Code.call{k, as}, e, fs, t, o, cx, x, env), ic)
-    case Cd.Code.jump{+k}:
-      K.ff(A.Code.right(Cd.Code.jump{k}, e, fs, t, o, cx, x, env), ic)
-    case Cd.Code.push{+f, +as, +c1}:
-      K.ff(A.Code.right(Cd.Code.push{f, as, c1}, e, fs, t, o, cx, x, env), ic)
-    case Cd.Code.tup{+q, +a, +b, +c1}:
-      K.ff(A.Code.right(Cd.Code.tup{q, a, b, c1}, e, fs, t, o, cx, x, env), ic)
-    case Cd.Code.con{+a, +b, +c1}:
-      K.ff(A.Code.right(Cd.Code.con{a, b, c1}, e, fs, t, o, cx, x, env), ic)
-    case Cd.Code.clo{+d, +f, +as, +c1}:
-      K.ff(A.Code.right(Cd.Code.clo{d, f, as, c1}, e, fs, t, o, cx, x, env), ic)
-    case Cd.Code.exp{+f, +as, +c1}:
-      K.ff(A.Code.right(Cd.Code.exp{f, as, c1}, e, fs, t, o, cx, x, env), ic)
-    case Cd.Code.pap{+k, +d, +a, +c1}:
-      K.ff(A.Code.right(Cd.Code.pap{k, d, a, c1}, e, fs, t, o, cx, x, env), ic)
-    case Cd.Code.open{+a, +c1}:
-      K.ff(A.Code.right(Cd.Code.open{a, c1}, e, fs, t, o, cx, x, env), ic)
-    case Cd.Code.split{+d, +a, +c1}:
-      K.ff(A.Code.right(Cd.Code.split{d, a, c1}, e, fs, t, o, cx, x, env), ic)
-    case Cd.Code.unpair{+a, +c1}:
-      K.ff(A.Code.right(Cd.Code.unpair{a, c1}, e, fs, t, o, cx, x, env), ic)
-    case Cd.Code.data{+a, +c1}:
-      K.ff(A.Code.right(Cd.Code.data{a, c1}, e, fs, t, o, cx, x, env), ic)
-    case Cd.Code.rfl{+a, +c1}:
-      K.ff(A.Code.right(Cd.Code.rfl{a, c1}, e, fs, t, o, cx, x, env), ic)
-    case Cd.Code.min{+a, +b}:
-      K.ff(A.Code.right(Cd.Code.min{a, b}, e, fs, t, o, cx, x, env), ic)
-    case Cd.Code.cut{+as, +c1}:
-      K.ff(A.Code.right(Cd.Code.cut{as, c1}, e, fs, t, o, cx, x, env), ic)
-    case Cd.Code.more{+a, +h1, +m1}:
-      K.ff(A.Code.right(Cd.Code.more{a, h1, m1}, e, fs, t, o, cx, x, env), ic)
+    case Cd.Code.ret{_}:
+      K.ff(A.Code.right(c, e, fs, t, o, cx, x, env), ic)
+    case Cd.Code.lit{_}:
+      K.ff(A.Code.right(c, e, fs, t, o, cx, x, env), ic)
+    case Cd.Code.eval{_}:
+      K.ff(A.Code.right(c, e, fs, t, o, cx, x, env), ic)
+    case Cd.Code.app{_, _, _}:
+      K.ff(A.Code.right(c, e, fs, t, o, cx, x, env), ic)
+    case Cd.Code.apply{_, _, _}:
+      K.ff(A.Code.right(c, e, fs, t, o, cx, x, env), ic)
+    case Cd.Code.call{_, _}:
+      K.ff(A.Code.right(c, e, fs, t, o, cx, x, env), ic)
+    case Cd.Code.jump{_}:
+      K.ff(A.Code.right(c, e, fs, t, o, cx, x, env), ic)
+    case Cd.Code.push{_, _, _}:
+      K.ff(A.Code.right(c, e, fs, t, o, cx, x, env), ic)
+    case Cd.Code.tup{_, _, _, _}:
+      K.ff(A.Code.right(c, e, fs, t, o, cx, x, env), ic)
+    case Cd.Code.con{_, _, _}:
+      K.ff(A.Code.right(c, e, fs, t, o, cx, x, env), ic)
+    case Cd.Code.clo{_, _, _, _}:
+      K.ff(A.Code.right(c, e, fs, t, o, cx, x, env), ic)
+    case Cd.Code.exp{_, _, _}:
+      K.ff(A.Code.right(c, e, fs, t, o, cx, x, env), ic)
+    case Cd.Code.pap{_, _, _, _}:
+      K.ff(A.Code.right(c, e, fs, t, o, cx, x, env), ic)
+    case Cd.Code.open{_, _}:
+      K.ff(A.Code.right(c, e, fs, t, o, cx, x, env), ic)
+    case Cd.Code.split{_, _, _}:
+      K.ff(A.Code.right(c, e, fs, t, o, cx, x, env), ic)
+    case Cd.Code.unpair{_, _}:
+      K.ff(A.Code.right(c, e, fs, t, o, cx, x, env), ic)
+    case Cd.Code.data{_, _}:
+      K.ff(A.Code.right(c, e, fs, t, o, cx, x, env), ic)
+    case Cd.Code.rfl{_, _}:
+      K.ff(A.Code.right(c, e, fs, t, o, cx, x, env), ic)
+    case Cd.Code.min{_, _}:
+      K.ff(A.Code.right(c, e, fs, t, o, cx, x, env), ic)
+    case Cd.Code.cut{_, _}:
+      K.ff(A.Code.right(c, e, fs, t, o, cx, x, env), ic)
+    case Cd.Code.more{_, _, _}:
+      K.ff(A.Code.right(c, e, fs, t, o, cx, x, env), ic)
     case Cd.Code.stuck{}:
-      K.ff(A.Code.right(Cd.Code.stuck{}, e, fs, t, o, cx, x, env), ic)
+      K.ff(A.Code.right(c, e, fs, t, o, cx, x, env), ic)

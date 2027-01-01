@@ -129,16 +129,16 @@ def Words.bytes(ws: List<&2, U32>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
 def Code.bytes(+ms: List<&2, U32>, code: List<&2, U32>) -> List<&2, Word(8n)>:
   match code:
     case Nil{}:
-      U32.bytes(1, U32.bytes(U32.from_nat(List.length(&2, U32, ms)), Words.bytes(ms, Nil{})))
+      U32.bytes(1, U32.bytes(U32.from_nat(List.length(&2, U32, ms)), Words.bytes(ms, code)))
     case Con{x, rest}:
       U32.bytes(1, U32.bytes(U32.from_nat(List.length(&2, U32, ms)), Words.bytes(ms, U32.bytes(x, Words.bytes(rest, Nil{})))))
 
 def Code.bytes.box(b: Lk.Box, code: List<&2, U32>) -> List<&2, Word(8n)>:
   match code:
     case Nil{}:
-      Code.bytes(Lk.Box.words(b), Nil{})
-    case Con{x, rest}:
-      Code.bytes(Lk.Box.words(b), Con{x, rest})
+      Code.bytes(Lk.Box.words(b), code)
+    case Con{_, _}:
+      Code.bytes(Lk.Box.words(b), code)
 
 # most: how many locals a function may use
 def Bodies.bytes.of(+b: Lk.Box, bs: List<&2, Cd.Body>, most: U32) -> Maybe<&2, List<&2, Word(8n)>>:

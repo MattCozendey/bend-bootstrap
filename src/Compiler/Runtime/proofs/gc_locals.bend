@@ -62,7 +62,7 @@ def gets.cons(vs: List<&2, Nt.Wd>, +x: Nt.Wd, +ls: List<&2, Nt.Wd>, +i: Nat, h: 
   match vs h:
     case Nil{} _:
       Unit{}
-    case Con{+w, +rest} Tuple{e, t}:
+    case Con{_, +rest} Tuple{e, t}:
       (e, gets.cons(rest, x, ls, 1n+i, t))
 
 def gets.app(ws: List<&2, Nt.Wd>, +xs: List<&2, Nt.Wd>) -> Gets(app(ws, xs), 0n, ws):

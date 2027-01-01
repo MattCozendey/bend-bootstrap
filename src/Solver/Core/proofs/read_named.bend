@@ -55,7 +55,7 @@ def Named(+N: Mg.Names, k: Mg.Name) -> Mg.Names:
 def Rest(N: Mg.Names) -> Mg.Names:
   match N:
     case Nil{}:
-      Nil{}
+      N
     case Con{_, rest}:
       rest
 
@@ -65,17 +65,17 @@ def Rest(N: Mg.Names) -> Mg.Names:
 def go_named(M: Mg.Names, i: Nat, -k: Mg.Name, h: {Nat.is_lt(i, List.length(&2, Mg.Name, M)) == True{} : Bool}) -> {Mg.Names.go(Named(M, k), i) == Mg.Names.go(M, i) : Mg.Name}:
   match M i:
     case Nil{} i:
-      K.lt.zero({Mg.Names.go(Named(Nil{}, k), i) == Mg.Names.go(Nil{}, i) : Mg.Name}, i, h)
-    case Con{x, rest} 0n:
+      K.lt.zero({Mg.Names.go(Named(M, k), i) == Mg.Names.go(M, i) : Mg.Name}, i, h)
+    case Con{_, _} 0n:
       {==}
-    case Con{x, rest} 1n++j:
+    case Con{_, rest} 1n++j:
       go_named(rest, j, k, h)
 
 def len_named(M: Mg.Names, -k: Mg.Name) -> {List.length(&2, Mg.Name, Named(M, k)) == 1n+List.length(&2, Mg.Name, M) : Nat}:
   match M:
     case Nil{}:
       {==}
-    case Con{x, +rest}:
+    case Con{_, +rest}:
       Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, Mg.Name, Named(rest, k)), 1n+List.length(&2, Mg.Name, rest), len_named(rest, k))
 
 def has_len(-M: Mg.Names, +x: U32, h: {Mg.Names.has(M, x) == True{} : Bool}) -> {Nat.is_lt(U32.to_nat(x), List.length(&2, Mg.Name, M)) == True{} : Bool}:
@@ -103,18 +103,18 @@ def has_named(-N: Mg.Names, n: Tw.Names<N>, -k: Mg.Name, +x: U32, +h: {Mg.Names.
 # the names of any book are known from the start
 def names_of(-N: Mg.Names, no: St.NamesOk<N>) -> Tw.Names<N>:
   match no:
-    case St.NamesOk{k0, more, eq, df, so}:
+    case St.NamesOk{k0, more, eq, _, _}:
       Tw.Names{Con{k0, List.append(&2, Mg.Name, Kt.Kt.names(), more)}, Equal.sym(Mg.Names, N, Con{k0, List.append(&2, Mg.Name, Kt.Kt.names(), more)}, eq)}
 
 def has_4(-N: Mg.Names, no: St.NamesOk<N>) -> {Mg.Names.has(N, 4) == True{} : Bool}:
   match no:
-    case St.NamesOk{k0, more, eq, df, so}:
+    case St.NamesOk{k0, more, eq, _, _}:
       %Equal.sym(Mg.Names, N, Con{k0, List.append(&2, Mg.Name, Kt.Kt.names(), more)}, eq) : {Mg.Names.has(_, 4) == True{} : Bool}
       {==}
 
 def has_5(-N: Mg.Names, no: St.NamesOk<N>) -> {Mg.Names.has(N, 5) == True{} : Bool}:
   match no:
-    case St.NamesOk{k0, more, eq, df, so}:
+    case St.NamesOk{k0, more, eq, _, _}:
       %Equal.sym(Mg.Names, N, Con{k0, List.append(&2, Mg.Name, Kt.Kt.names(), more)}, eq) : {Mg.Names.has(_, 5) == True{} : Bool}
       {==}
 
@@ -394,13 +394,13 @@ def made_ab(k: Nat, -N: Mg.Names, -N2: Mg.Names, -m: U32, -a: U32, -X: Bk.Term, 
 
 def cut_named(-N: Mg.Names, no: St.NamesOk<N>, -k: Mg.Name, -x: U32) -> {Mg.Names.cut(N, x) == Mg.Names.cut(Named(N, k), x) : Bool}:
   match no:
-    case St.NamesOk{k0, more, eq, df, so}:
+    case St.NamesOk{k0, more, eq, _, _}:
       %Equal.sym(Mg.Names, N, Con{k0, List.append(&2, Mg.Name, Kt.Kt.names(), more)}, eq) : {Mg.Names.cut(_, x) == Mg.Names.cut(Named(_, k), x) : Bool}
       {==}
 
 def uncut_named(-N: Mg.Names, no: St.NamesOk<N>, -k: Mg.Name, u: St.Uncut(N)) -> St.Uncut(Named(N, k)):
   match no:
-    case St.NamesOk{k0, more, +eq, df, so}:
+    case St.NamesOk{k0, more, +eq, _, _}:
       %Equal.sym(Mg.Names, N, Con{k0, List.append(&2, Mg.Name, Kt.Kt.names(), more)}, eq) : St.Uncut(Named(_, k))
       (%eq : St.Uncut(_); u)
 
@@ -419,8 +419,8 @@ def leaf_cut(K: Nat, -N: Mg.Names, no: St.NamesOk<N>, -k0: Mg.Name, -t: U32, cu:
 
 def labs_named(-N: Mg.Names, +n: Tw.Names<N>, -k: Mg.Name, -w: Mg.Rows, -t: U32, -ks: List<&2, Mg.Name>, p: Mg.Labs<N, w, t, ks>) -> Mg.Labs<Named(N, k), w, t, ks>:
   match p:
-    case Mg.Labs.none{ex, eq}:
-      Mg.Labs.none{ex, eq}
+    case Mg.Labs.none{_, _}:
+      p
     case Mg.Labs.more{m, +a, +b, c, +js, in, km, +na, ne, p, eq}:
       Mg.Labs.more{m, a, b, c, js, in, km, has_named(N, n, k, a, na), ne, labs_named(N, n, k, w, Mg.Idx(b), js, p),
         (%Equal.sym(Mg.Name, Mg.Names.get(Named(N, k), a), Mg.Names.get(N, a), get_named(N, n, k, a, na)) : {ks == Con{_, js} : List<&2, Mg.Name>}; eq)}
@@ -448,7 +448,7 @@ def is_named_go(-N: Mg.Names, +no: St.NamesOk<N>, +n: Tw.Names<N>, -k: Mg.Name, 
     case Mg.Is.bc{+m, +a, +b, +c, +X, +Y, f, r, px, py, +ok, eq} Live{+u, +e}:
       Mg.Is.bc{m, a, b, c, X, Y, f, r, is_named_go(N, no, n, k, w, b, X, px, Live{b, {==}}), is_named_go(N, no, n, k, w, c, Y, py, Live{c, {==}}), has_named(N, n, k, a, ok),
         Equal.trans(Bk.Term, T, Mg.Made2(N, Mg.Knd(t), m, a, X, Y), Mg.Made2(Named(N, k), Mg.Knd(t), m, a, X, Y), eq, (%e : {Mg.Made2(N, Mg.Knd(_), m, a, X, Y) == Mg.Made2(Named(N, k), Mg.Knd(_), m, a, X, Y) : Bk.Term}; made_two(Mg.Knd(u), N, Named(N, k), m, a, X, Y, get_named(N, n, k, a, ok))))}
-    case Mg.Is.abc{+m, +a, +b, +c, +X, +Y, +Z, f, r, px, py, pz, eq} Live{+u, +e}:
+    case Mg.Is.abc{+m, +a, +b, +c, +X, +Y, +Z, f, r, px, py, pz, eq} Live{_, _}:
       Mg.Is.abc{m, a, b, c, X, Y, Z, f, r, is_named_go(N, no, n, k, w, a, X, px, Live{a, {==}}), is_named_go(N, no, n, k, w, b, Y, py, Live{b, {==}}), is_named_go(N, no, n, k, w, c, Z, pz, Live{c, {==}}),
         eq}
     case Mg.Is.labs{+ks, f, ok, p, eq} _:
@@ -472,15 +472,15 @@ def or_r(a: Bool, -b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> {b == False
     case False{}:
       h
     case True{}:
-      K.ff({b == False{} : Bool}, Equal.sym(Bool, True{}, False{}, h))
+      K.ff({b == False{} : Bool}, Equal.sym(Bool, a, False{}, h))
 
 def name_no.if(b: Bool, +j: Mg.Name, +k: Mg.Name, h: {Sd.Name.is_eq(j, k) == False{} : Bool}, e: {Sd.Name.is_eq(k, j) == b : Bool}) -> {b == False{} : Bool}:
   match b:
     case False{}:
       {==}
     case True{}:
-      K.ff({True{} == False{} : Bool}, Equal.trans(Bool, False{}, Sd.Name.is_eq(j, k), True{}, Equal.sym(Bool, Sd.Name.is_eq(j, k), False{}, h),
-        (%Pr.name.eq(k, j, e) : {Sd.Name.is_eq(_, k) == True{} : Bool}; Pr.name.refl(k))))
+      K.ff({b == False{} : Bool}, Equal.trans(Bool, False{}, Sd.Name.is_eq(j, k), b, Equal.sym(Bool, Sd.Name.is_eq(j, k), False{}, h),
+        (%Pr.name.eq(k, j, e) : {Sd.Name.is_eq(_, k) == b : Bool}; Pr.name.refl(k))))
 
 def name_no(+j: Mg.Name, +k: Mg.Name, h: {Sd.Name.is_eq(j, k) == False{} : Bool}) -> {Sd.Name.is_eq(k, j) == False{} : Bool}:
   name_no.if(Sd.Name.is_eq(k, j), j, k, h, {==})
@@ -527,31 +527,31 @@ def names_named(-N: Mg.Names, no: St.NamesOk<N>, +k: Mg.Name, nk: {Th.Names.has(
 
 def shut_named(-N: Mg.Names, no: St.NamesOk<N>, -k: Mg.Name) -> {St.Shut(Named(N, k)) == St.Shut(N) : Bool}:
   match no:
-    case St.NamesOk{k0, more, eq, df, so}:
+    case St.NamesOk{k0, more, eq, _, _}:
       %Equal.sym(Mg.Names, N, Con{k0, List.append(&2, Mg.Name, Kt.Kt.names(), more)}, eq) : {St.Shut(Named(_, k)) == St.Shut(_) : Bool}
       {==}
 
 def dep_named(-N: Mg.Names, no: St.NamesOk<N>, -ds: List<&2, Bk.Def>, -k: Mg.Name, -j: Mg.Name, -v: Bk.Term, h: St.Dep<N, ds, j, v>) -> St.Dep<Named(N, k), ds, j, v>:
   match h:
-    case St.Dep.is{n, T, o, e}:
-      St.Dep.is{n, T, o, e}
+    case St.Dep.is{_, T, _, _}:
+      h
     case St.Dep.shut{sh, n, T, u, e}:
       St.Dep.shut{(%Equal.sym(Bool, St.Shut(Named(N, k)), St.Shut(N), shut_named(N, no, k)) : {_ == True{} : Bool}; sh), n, T, u, e}
 
 def rule_named(-N: Mg.Names, +no: St.NamesOk<N>, -ds: List<&2, Bk.Def>, -k: Mg.Name, -j: Mg.Name, -v: Bk.Term, -f: U32, r: St.RuleOk<N, ds, j, v, f>) -> St.RuleOk<Named(N, k), ds, j, v, f>:
   match r:
-    case St.RuleOk.none{ef}:
-      St.RuleOk.none{ef}
-    case St.RuleOk.add{ef, ek, ev}:
-      St.RuleOk.add{ef, ek, ev}
-    case St.RuleOk.double{ef, ek, ev}:
-      St.RuleOk.double{ef, ek, ev}
-    case St.RuleOk.cmp{ef, ek, ev}:
-      St.RuleOk.cmp{ef, ek, ev}
-    case St.RuleOk.sub{ef, ek, ev}:
-      St.RuleOk.sub{ef, ek, ev}
-    case St.RuleOk.mul{ef, ek, ev, n, T, ea}:
-      St.RuleOk.mul{ef, ek, ev, n, T, ea}
+    case St.RuleOk.none{_}:
+      r
+    case St.RuleOk.add{_, _, _}:
+      r
+    case St.RuleOk.double{_, _, _}:
+      r
+    case St.RuleOk.cmp{_, _, _}:
+      r
+    case St.RuleOk.sub{_, _, _}:
+      r
+    case St.RuleOk.mul{_, _, _, _, T, _}:
+      r
     case St.RuleOk.nat{ef, ek, ev, e1, e2, e3}:
       St.RuleOk.nat{ef, ek, ev, dep_named(N, no, ds, k, Mg.Names.go(Kt.Kt.names(), 12n), Kt.Kt.inc(), e1), dep_named(N, no, ds, k, Mg.Names.go(Kt.Kt.names(), 13n), Kt.Kt.step(), e2), dep_named(N, no, ds, k, Mg.Names.go(Kt.Kt.names(), 14n), Kt.Kt.u32(0n), e3)}
     case St.RuleOk.wnat{ef, ek, ev, e1, e2}:
@@ -561,8 +561,8 @@ def rule_named(-N: Mg.Names, +no: St.NamesOk<N>, -ds: List<&2, Bk.Def>, -k: Mg.N
 
 def def_named(-N: Mg.Names, +no: St.NamesOk<N>, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -k: Mg.Name, +i: U32, -x: S.Def, o: St.DefOk<N, ds, w, i, x>) -> St.DefOk<Named(N, k), ds, w, i, x>:
   match o:
-    case St.DefOk.none{e}:
-      St.DefOk.none{e}
+    case St.DefOk.none{_}:
+      o
     case St.DefOk.shut{sh, y, +t, b, f, e, j, +T, v, +hk, nz, pl, gi, gb, gj, pt, ct, nt, op}:
       +n = names_of(N, no)
       +eg = Equal.sym(Mg.Name, Mg.Names.get(Named(N, k), i), Mg.Names.get(N, i), get_named(N, n, k, i, hk))
@@ -596,17 +596,17 @@ def full_one(-T: Data, a: Nat, b: Nat, t: Ar.Tree<T>, f: P.Full(T, a, t), g: P.F
   match a b t f g:
     case 0n 0n _ _ _:
       {==}
-    case 0n 1n++q Ar.Leaf{x} _ g:
+    case 0n 1n++q Ar.Leaf{_} _ g:
       Empty.absurd({0n == 1n+q : Nat}, g)
-    case 0n 1n++q Ar.Node{xs, ys} f _:
+    case 0n 1n++q Ar.Node{_, _} f _:
       Empty.absurd({0n == 1n+q : Nat}, f)
-    case 1n++p 0n Ar.Leaf{x} f _:
+    case 1n++p 0n Ar.Leaf{_} f _:
       Empty.absurd({1n+p == 0n : Nat}, f)
-    case 1n++p 0n Ar.Node{xs, ys} _ g:
+    case 1n++p 0n Ar.Node{_, _} _ g:
       Empty.absurd({1n+p == 0n : Nat}, g)
-    case 1n++p 1n++q Ar.Leaf{x} f _:
+    case 1n++p 1n++q Ar.Leaf{_} f _:
       Empty.absurd({1n+p == 1n+q : Nat}, f)
-    case 1n++p 1n++q Ar.Node{xs, ys} Ar.Both{f, _} Ar.Both{g, _}:
+    case 1n++p 1n++q Ar.Node{xs, _} Ar.Both{f, _} Ar.Both{g, _}:
       Equal.cong(Nat, Nat, n => 1n+n, p, q, full_one(T, p, q, xs, f, g))
 
 def ok_named.go(
@@ -616,10 +616,10 @@ def ok_named.go(
   tb: Fz.Table<N, ds, w, St.World.defs(St.M.w(m))>
 ) -> St.Ok<Rr.Cx(Named(N, k), ds, d), w, m>:
   match m tb:
-    case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +wtop, +wera, +open}} Fz.Table{+dn1, +fd1, +fn1, ln1, de1}:
+    case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +wtop, +wera, +open}} Fz.Table{+dn1, +fd1, +fn1, _, de1}:
       +ed = full_one(S.Def, dn, dn1, defs, fd, fd1)
       Fz.reads(N, ds, Named(N, k), ds, w, d, rows, heads, mask, weak, n, g, new, left, left, book, bm, defs, defs, same, seen, log, logged, turn, mark, wtop, wera, open, ok, u => uncut_named(N, no, k, u),
-        names_named(N, no, k, nk, so), Fz.room_of(Rr.Cx(N, ds, d), w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, ok),
+        names_named(N, no, k, nk, so), Fz.room_of(Rr.Cx(N, ds, d), w, m, ok),
         dn1, fd1, fn1, (%Equal.sym(Nat, List.length(&2, Mg.Name, Named(N, k)), 1n+List.length(&2, Mg.Name, N), len_named(N, k)) : {Nat.is_le(_, P.Pow(dn1)) == True{} : Bool}; (%ed : {Nat.is_le(1n+List.length(&2, Mg.Name, N), P.Pow(_)) == True{} : Bool}; K.lt.le(List.length(&2, Mg.Name, N), P.Pow(dn), ln))),
         defs_named(P.Pow(dn1), N, no, ds, w, k, defs, de1))
 

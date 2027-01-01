@@ -34,7 +34,7 @@ import ../../../../Shared/proofs/u32.bend as U321
 def fits.max(b: Bool, +x: Nat, +y: Nat, +w: Nat, e: {Nat.is_lt(x, y) == b : Bool}, hx: {N.fits(w, x) == True{} : Bool}, hy: {N.fits(w, y) == True{} : Bool}) -> {N.fits(w, Nat.max(x, y)) == True{} : Bool}:
   match b:
     case True{}:
-      %Lc.max.lt(x, y, e) : {N.fits(w, _) == True{} : Bool}
+      %Lc.max.lt(x, y, e) : {N.fits(w, _) == b : Bool}
       hy
     case False{}:
       %Lc.max.ge(x, y, e) : {N.fits(w, _) == True{} : Bool}
@@ -150,7 +150,7 @@ def shape.of(b: Bool, +f: Nt.Fn, +k: Nat, +n: U32, +c: Nt.Ins) -> {Em.Fun.of(b, 
     case True{}:
       shape.loop(Em.Ins.seen(c, n, Em.Seen{0, False{}}), Em.Type.words(k), n, c, Em.Self.loop{f, k, 0n})
     case False{}:
-      shape.body(Em.Ins.seen(c, n, Em.Seen{0, False{}}), Em.Type.words(k), n, c)
+      shape.body(Em.Ins.seen(c, n, Em.Seen{0, b}), Em.Type.words(k), n, c)
 
 def IsLoop(+f: Nt.Fn, +k: Nat, +c: Nt.Ins) -> Bool:
   Em.Fn.loops(f, k) && Em.Ins.again(c, f, k)
@@ -186,8 +186,8 @@ def wrap(b: Bool, +xs: List<&2, Em.Instr>, +cx: Ad.Cx, +j: Nat, h: Ad.Whole(xs, 
       (h1, r1) = h
       (h2, r2) = r1
       (h3, h4) = r2
-      (Equal.cong(Bool, Bool, z => T.Ends.one(T.when(z, Some{T.Out.live{[True{}]}}), True{}), T.Ends.one(Ad.Typed(xs, Ad.Cx.again(cx), Nil{}), True{}), True{}, h1), (and.true(Ad.Seen(xs, cx), h2), (and.true(Ad.Fits(xs, cx), h3),
-        (%Equal.sym(Nat, Nat.add(Ad.Sets(xs), 0n), Ad.Sets(xs), K.add.zero(Ad.Sets(xs))) : {Nat.is_le(j, _) == True{} : Bool}; h4))))
+      (Equal.cong(Bool, Bool, z => T.Ends.one(T.when(z, Some{T.Out.live{[b]}}), b), T.Ends.one(Ad.Typed(xs, Ad.Cx.again(cx), Nil{}), b), b, h1), (and.true(Ad.Seen(xs, cx), h2), (and.true(Ad.Fits(xs, cx), h3),
+        (%Equal.sym(Nat, Nat.add(Ad.Sets(xs), 0n), Ad.Sets(xs), K.add.zero(Ad.Sets(xs))) : {Nat.is_le(j, _) == b : Bool}; h4))))
     case False{}:
       h
 
@@ -263,10 +263,10 @@ def binds(r: Em.Seen, +b: Bool, +f: Nt.Fn, +c: Nt.Ins, +n: Nat, +cn: V.Cn, +ns: 
   +e: {Lc.Seen.cells(r) == Lc.Cells(c, False{}) : Bool}) -> {Nat.is_le(Co.Ins.binds(c), Ad.Sets(Wrap(b, Inner(r, U32.from_nat(n), c, Me(b, f, n))))) == True{} : Bool}:
   match r:
     case Em.Seen{+m, False{}}:
-      whole.sets(Wrap(b, Inner(Em.Seen{m, False{}}, U32.from_nat(n), c, Me(b, f, n))), Ad.Cx{cn, ns, Ad.Lim.none{}, Nil{}}, Co.Ins.binds(c), global(b, f, c, n, m, cn, ns, fs, ds, d, w, Ad.Lim.none{}, Nil{}, h, v, {==}, Unit{},
+      whole.sets(Wrap(b, Inner(r, U32.from_nat(n), c, Me(b, f, n))), Ad.Cx{cn, ns, Ad.Lim.none{}, Nil{}}, Co.Ins.binds(c), global(b, f, c, n, m, cn, ns, fs, ds, d, w, Ad.Lim.none{}, Nil{}, h, v, {==}, Unit{},
         Lc.free(c, n, False{}, False{}, (%e : {Lc.Imp(_, False{}) == True{} : Bool}; {==} : {Lc.Imp(Lc.Cells(c, False{}), False{}) == True{} : Bool}))))
     case Em.Seen{+m, True{}}:
-      whole.sets(Wrap(b, Inner(Em.Seen{m, True{}}, U32.from_nat(n), c, Me(b, f, n))), Ad.Cx{cn, ns, Ad.Lim.none{}, Nil{}}, Co.Ins.binds(c), local(b, f, c, n, m, U32.inc(m), {==}, cn, ns, fs, ds, d, w, Ad.Lim.none{}, Nil{}, h, v, {==}, {==}, Unit{},
+      whole.sets(Wrap(b, Inner(r, U32.from_nat(n), c, Me(b, f, n))), Ad.Cx{cn, ns, Ad.Lim.none{}, Nil{}}, Co.Ins.binds(c), local(b, f, c, n, m, U32.inc(m), {==}, cn, ns, fs, ds, d, w, Ad.Lim.none{}, Nil{}, h, v, {==}, {==}, Unit{},
         Lc.free(c, n, False{}, True{}, (%e : {Lc.Imp(_, True{}) == True{} : Bool}; {==} : {Lc.Imp(Lc.Cells(c, False{}), True{}) == True{} : Bool}))))
 
 def double.le(+a: Nat, +b: Nat, h: {Nat.is_le(a, b) == True{} : Bool}) -> {Nat.is_le(Nat.double(a), Nat.double(b)) == True{} : Bool}:
@@ -336,9 +336,9 @@ def body.check(b: Bool, +p: Bool, +g: Nt.Fn, +c: Nt.Ins, +n: Nat, +m: Nat, +cn: 
   match b:
     case False{}:
       global(p, g, c, n, U32.from_nat(m), cn, ns, fs, ds, d, w, Ad.Lim.at{2n+m}, [[C.i64()]], h, v, hm, hs,
-        Lc.room(c, n, 0n, False{}, 2n+m, False{}, ll, (%Equal.sym(Bool, Lc.Cells(c, False{}), False{}, e) : {Lc.Imp(_, False{}) == True{} : Bool}; {==} : {Lc.Imp(Lc.Cells(c, False{}), False{}) == True{} : Bool})))
+        Lc.room(c, n, 0n, b, 2n+m, b, ll, (%Equal.sym(Bool, Lc.Cells(c, b), b, e) : {Lc.Imp(_, b) == True{} : Bool}; {==} : {Lc.Imp(Lc.Cells(c, b), b) == True{} : Bool})))
     case True{}:
-      local(p, g, c, n, U32.from_nat(m), U32.from_nat(1n+m), {==}, cn, ns, fs, ds, d, w, Ad.Lim.at{2n+m}, [[C.i64()]], h, v, hm, hj, hs, Lc.room(c, n, 0n, False{}, 2n+m, True{}, ll, imp.true(Lc.Cells(c, False{}))))
+      local(p, g, c, n, U32.from_nat(m), U32.from_nat(1n+m), {==}, cn, ns, fs, ds, d, w, Ad.Lim.at{2n+m}, [[C.i64()]], h, v, hm, hj, hs, Lc.room(c, n, 0n, False{}, 2n+m, b, ll, imp.true(Lc.Cells(c, False{}))))
 
 # m: how many locals there are at the end of the longest way
 def body.if(+b: Bool, +p: Bool, +g: Nt.Fn, +c: Nt.Ins, +n: Nat, +m: Nat, +cn: V.Cn, +ns: Nu.Nums, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +d: Nat, +w: Nat, +h: Here(cn, ns, fs, w), +v: {Nt.Ins.is_valid(c, n, fs, ds, d) == True{} : Bool},
@@ -379,7 +379,7 @@ def fun(d: Nt.Fun, +cn: V.Cn, +ns: Nu.Nums, +fs: List<&2, Nt.Fun>, +ds: List<&2,
       +fm = {N.fits.le(32n, 2n+m, z, (%Equal.sym(Nat, z, 2n+x, two(b, n)) : {Nat.is_le(2n+m, _) == True{} : Bool}; ml : {Nat.is_le(2n+m, z) == True{} : Bool}), fz) : {N.fits(32n, 2n+m) == True{} : Bool}}
       +fx = {N.fits.le(32n, x, z, (%Equal.sym(Nat, z, 2n+x, two(b, n)) : {Nat.is_le(x, _) == True{} : Bool}; K.le.succ(x, 1n+x, K.le.succ(x, x, K.le.refl(x))) : {Nat.is_le(x, z) == True{} : Bool}), fz) : {N.fits(32n, x) == True{} : Bool}}
       +p = IsLoop(f, n, c)
-      %Equal.sym(Em.Body, Em.Fun.put(Nt.Fun{f, n, c}), Shape(p, Em.Ins.seen(c, U32.from_nat(n), Em.Seen{U32.from_nat(0n), False{}}), f, n, U32.from_nat(n), c), shape(f, n, c)) : Fine(Lo.Low.fn(_, ns), cn)
+      %Equal.sym(Em.Body, Em.Fun.put(d), Shape(p, Em.Ins.seen(c, U32.from_nat(n), Em.Seen{U32.from_nat(0n), False{}}), f, n, U32.from_nat(n), c), shape(f, n, c)) : Fine(Lo.Low.fn(_, ns), cn)
       %Equal.sym(Em.Seen, Em.Ins.seen(c, U32.from_nat(n), Em.Seen{U32.from_nat(0n), False{}}), Em.Seen{U32.from_nat(m), Lc.Cells(c, False{})}, Lc.count(c, n, 0n, False{}, x, K.le.refl(x), K.le.of_zero(x), fx)) :
         Fine(Lo.Low.fn(Shape(p, _, f, n, U32.from_nat(n), c), ns), cn)
       body.if(Lc.Cells(c, False{}), p, f, c, n, m, cn, ns, fs, ds, dp, w, h, v, ht, {==}, {==}, fm, Lc.last.n(c, n, 0n))

@@ -46,7 +46,7 @@ def low(+n: Nat, +f: {N.fits(32n, n) == True{} : Bool}) -> Num(0, U.U(n), n):
 
 def bits(x: U32) -> {Sd.Word.shl_by(64n, 3n, H.W64(0, x)) == H.W64(U32.shrn(x, 29n), U32.shln(x, 3n)) : Word(64n)}:
   match x:
-    case U32{WCon{+a0, WCon{+a1, WCon{+a2, WCon{+a3, WCon{+a4, WCon{+a5, WCon{+a6, WCon{+a7, WCon{+a8, WCon{+a9, WCon{+a10, WCon{+a11, WCon{+a12, WCon{+a13, WCon{+a14, WCon{+a15, WCon{+a16, WCon{+a17, WCon{+a18, WCon{+a19, WCon{+a20, WCon{+a21, WCon{+a22, WCon{+a23, WCon{+a24, WCon{+a25, WCon{+a26, WCon{+a27, WCon{+a28, WCon{+a29, WCon{+a30, WCon{+a31, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
+    case U32{WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
       {==}
 
 def word(+n: Nat, +f: {N.fits(32n, n) == True{} : Bool}) -> {H.W64(U32.shrn(U.U(n), 29n), U32.shln(U.U(n), 3n)) == N.from(64n, Q.times2(3n, n)) : Word(64n)}:

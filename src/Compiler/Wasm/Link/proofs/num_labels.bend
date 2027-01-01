@@ -462,7 +462,7 @@ def at.find(os: Ops(), +k: Name()) -> {Look(Lk.Labels.at(Run(os), Cell(k)), k) =
     case Nil{}:
       {==}
     case Con{+o, +rest}:
-      %Equal.sym(Uses(), Lk.Labels.at(Do(o, Run(rest)), Cell(k)), At(Near(o, Cell(k)), o, Lk.Labels.at(Run(rest), Cell(k))), at.do(o, Run(rest), Cell(k))) : {Look(_, k) == Seen(k, Count(Con{o, rest}, k)) : Maybe<&2, Lk.Use>}
+      %Equal.sym(Uses(), Lk.Labels.at(Do(o, Run(rest)), Cell(k)), At(Near(o, Cell(k)), o, Lk.Labels.at(Run(rest), Cell(k))), at.do(o, Run(rest), Cell(k))) : {Look(_, k) == Seen(k, Count(os, k)) : Maybe<&2, Lk.Use>}
       find.if(Near(o, Cell(k)), o, rest, k, {==}, at.find(rest, Op.name(o)), at.find(rest, k))
 
 # The other names
@@ -512,9 +512,9 @@ def sets.find(js: Names(), +ks: Names(), +k: Name()) -> {Find(Lk.Names.sets(js, 
     case Nil{}:
       {==}
     case Con{+j, +rest}:
-      Equal.trans(Maybe<&2, Name()>, Find(Lk.Names.sets(Con{j, rest}, ks), k), S.At(Name(), Lk.Name.cmp(k, j), Some{j}, Find(Lk.Names.sets(rest, ks), k)), Also(Mem(Con{j, rest}, k), k, Find(ks, k)),
+      Equal.trans(Maybe<&2, Name()>, Find(Lk.Names.sets(js, ks), k), S.At(Name(), Lk.Name.cmp(k, j), Some{j}, Find(Lk.Names.sets(rest, ks), k)), Also(Mem(js, k), k, Find(ks, k)),
         S.set.find(~Name(), ~Lk.Name.cmp, ~name.flip, ~name.trans, ~name.same, Lk.Names.sets(rest, ks), j, k),
-        (%Equal.sym(Maybe<&2, Name()>, Find(Lk.Names.sets(rest, ks), k), Also(Mem(rest, k), k, Find(ks, k)), sets.find(rest, ks, k)) : {S.At(Name(), Lk.Name.cmp(k, j), Some{j}, _) == Also(Mem(Con{j, rest}, k), k, Find(ks, k)) : Maybe<&2, Name()>};
+        (%Equal.sym(Maybe<&2, Name()>, Find(Lk.Names.sets(rest, ks), k), Also(Mem(rest, k), k, Find(ks, k)), sets.find(rest, ks, k)) : {S.At(Name(), Lk.Name.cmp(k, j), Some{j}, _) == Also(Mem(js, k), k, Find(ks, k)) : Maybe<&2, Name()>};
          sets.at(Lk.Name.cmp(k, j), Mem(rest, k), j, k, Find(ks, k), {==})))
 
 def sets.is(js: Names(), +ks: Names(), h: Ord(ks)) -> Ord(Lk.Names.sets(js, ks)):
@@ -545,9 +545,9 @@ def cuts.find(js: Names(), +ks: Names(), +k: Name(), +h: Ord(ks)) -> {Find(Lk.Na
     case Nil{}:
       {==}
     case Con{+j, +rest}:
-      Equal.trans(Maybe<&2, Name()>, Find(Lk.Names.cuts(Con{j, rest}, ks), k), S.At(Name(), Lk.Name.cmp(k, j), None{}, Find(Lk.Names.cuts(rest, ks), k)), But(Mem(Con{j, rest}, k), Find(ks, k)),
+      Equal.trans(Maybe<&2, Name()>, Find(Lk.Names.cuts(js, ks), k), S.At(Name(), Lk.Name.cmp(k, j), None{}, Find(Lk.Names.cuts(rest, ks), k)), But(Mem(js, k), Find(ks, k)),
         S.cut.find(~Name(), ~Lk.Name.cmp, ~name.flip, ~name.trans, ~name.same, Lk.Names.cuts(rest, ks), j, k, cuts.is(rest, ks, h)),
-        (%Equal.sym(Maybe<&2, Name()>, Find(Lk.Names.cuts(rest, ks), k), But(Mem(rest, k), Find(ks, k)), cuts.find(rest, ks, k, h)) : {S.At(Name(), Lk.Name.cmp(k, j), None{}, _) == But(Mem(Con{j, rest}, k), Find(ks, k)) : Maybe<&2, Name()>};
+        (%Equal.sym(Maybe<&2, Name()>, Find(Lk.Names.cuts(rest, ks), k), But(Mem(rest, k), Find(ks, k)), cuts.find(rest, ks, k, h)) : {S.At(Name(), Lk.Name.cmp(k, j), None{}, _) == But(Mem(js, k), Find(ks, k)) : Maybe<&2, Name()>};
          cuts.at(Lk.Name.cmp(k, j), Mem(rest, k), Find(ks, k))))
 
 def cmp.cell(c: Cmp, +k: Name(), +j: Name(), +d: U32, ec: {Lk.Name.cmp(k, j) == c : Cmp}, hj: {Cell(j) == d : U32}, e: {U32.is_eq(d, Cell(k)) == False{} : Bool}) -> {Cmp.is_eq(c) == False{} : Bool}:
@@ -625,9 +625,9 @@ def late.if(b: Bool, +o: Op, +r: Ops(), +k: Name(), +eb: {Near(o, Cell(k)) == b 
       Equal.cong(Maybe<&2, Name()>, Maybe<&2, Name()>, m => Also(Mem(Lk.Uses.rest(New(o, Lk.Labels.at(Run(r), Cell(k)))), k), k, m), But(Late(Run(r), k), Also(Late(Run(r), k), k, None{})), None{}, but.also(Late(Run(r), k), k))
     case False{}:
       +us = Lk.Labels.at(Run(r), Cell(Op.name(o)))
-      %Equal.sym(Bool, Mem(Lk.Uses.rest(New(o, us)), k), False{}, rest.cell(New(o, us), k, Cell(Op.name(o)), new.fit(o, us, Cell(Op.name(o)), {==}, at.fit(r, Cell(Op.name(o)))), eb)) :
+      %Equal.sym(Bool, Mem(Lk.Uses.rest(New(o, us)), k), b, rest.cell(New(o, us), k, Cell(Op.name(o)), new.fit(o, us, Cell(Op.name(o)), {==}, at.fit(r, Cell(Op.name(o)))), eb)) :
         {Also(_, k, But(Mem(Lk.Uses.rest(us), k), Find(Lk.Labels.others(Run(r)), k))) == Also(Late(Run(r), k), k, None{}) : Maybe<&2, Name()>}
-      %Equal.sym(Bool, Mem(Lk.Uses.rest(us), k), False{}, rest.cell(us, k, Cell(Op.name(o)), at.fit(r, Cell(Op.name(o))), eb)) :
+      %Equal.sym(Bool, Mem(Lk.Uses.rest(us), k), b, rest.cell(us, k, Cell(Op.name(o)), at.fit(r, Cell(Op.name(o))), eb)) :
         {But(_, Find(Lk.Labels.others(Run(r)), k)) == Also(Late(Run(r), k), k, None{}) : Maybe<&2, Name()>}
       ih
 
@@ -639,7 +639,7 @@ def others.find(os: Ops(), +k: Name()) -> {Find(Lk.Labels.others(Run(os)), k) ==
     case Con{+o, +rest}:
       +us = Lk.Labels.at(Run(rest), Cell(Op.name(o)))
       +ks = Lk.Labels.others(Run(rest))
-      %Equal.sym(Names(), Lk.Labels.others(Do(o, Run(rest))), Rest(o, Run(rest)), others.do(o, Run(rest))) : {Find(_, k) == Also(Late(Run(Con{o, rest}), k), k, None{}) : Maybe<&2, Name()>}
+      %Equal.sym(Names(), Lk.Labels.others(Do(o, Run(rest))), Rest(o, Run(rest)), others.do(o, Run(rest))) : {Find(_, k) == Also(Late(Run(os), k), k, None{}) : Maybe<&2, Name()>}
       %Equal.sym(Uses(), Lk.Labels.at(Do(o, Run(rest)), Cell(k)), At(Near(o, Cell(k)), o, Lk.Labels.at(Run(rest), Cell(k))), at.do(o, Run(rest), Cell(k))) : {Find(Rest(o, Run(rest)), k) == Also(Mem(Lk.Uses.rest(_), k), k, None{}) : Maybe<&2, Name()>}
       %Equal.sym(Maybe<&2, Name()>, Find(Rest(o, Run(rest)), k), Also(Mem(Lk.Uses.rest(New(o, us)), k), k, Find(Lk.Names.cuts(Lk.Uses.rest(us), ks), k)), sets.find(Lk.Uses.rest(New(o, us)), Lk.Names.cuts(Lk.Uses.rest(us), ks), k)) :
         {_ == Also(Mem(Lk.Uses.rest(At(Near(o, Cell(k)), o, Lk.Labels.at(Run(rest), Cell(k)))), k), k, None{}) : Maybe<&2, Name()>}
@@ -687,7 +687,7 @@ def name.refl(+a: Name()) -> {Lk.Name.cmp(a, a) == EQ{} : Cmp}:
 def Of(os: Ops()) -> Names():
   match os:
     case Nil{}:
-      Nil{}
+      os
     case Con{o, rest}:
       Con{Op.name(o), Of(rest)}
 

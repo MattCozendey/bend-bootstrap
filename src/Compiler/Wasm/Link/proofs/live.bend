@@ -146,7 +146,7 @@ def at.room(hp: Em.Hp, +t: U32, +ls: Pc.Values(), h: HpAt(hp, t, ls)) -> {Nat.is
   match hp:
     case Em.Hp.global{}:
       h
-    case Em.Hp.local{+j, _}:
+    case Em.Hp.local{_, _}:
       (a, b) = h
       %a : {Nat.is_lt(_, Sa.LenV(ls)) == True{} : Bool}
       b

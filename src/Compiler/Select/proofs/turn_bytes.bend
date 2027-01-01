@@ -96,7 +96,7 @@ def first(-ws: List<&2, Nt.Wd>, -vs: List<&2, Nt.Wd>, -v: Nt.Wd, -w: Nt.Wd, h: {
 def word.at(xs: List<&2, Word(8n)>, +m: List<&2, Nt.Wd>, +a: Nat, some: Gc.Le(1n, len(xs)), h: words(xs, m, a)) -> {Nt.Mem.get(m, a) == Nt.Wd.raw{Take(8n, xs)} : Nt.Wd}:
   match xs:
     case Nil{}:
-      K.ff({Nt.Mem.get(m, a) == Nt.Wd.raw{Nil{}} : Nt.Wd}, some)
+      K.ff({Nt.Mem.get(m, a) == Nt.Wd.raw{xs} : Nt.Wd}, some)
     case Con{+x1, Nil{}}:
       first(Nil{}, Nil{}, Nt.Mem.get(m, a), Nt.Wd.raw{[x1]}, h)
     case Con{+x1, Con{+x2, Nil{}}}:

@@ -80,31 +80,31 @@ def shown(nd2: Dr.Node, +at: Maybe<&2, Fl.Atom>, +nd: Dr.Node, -E: D.Env, -env: 
     case Dr.Node.two{l, a, b}:
       shown.two(at, nd, l, a, b, E, env, v, c, h)
     case Dr.Node.any{}:
-      K.ff(Shown(at, Dr.Node.any{}, E, env, v), n)
-    case Dr.Node.tup{q, a, b}:
-      K.ff(Shown(at, Dr.Node.tup{q, a, b}, E, env, v), n)
-    case Dr.Node.row{as}:
-      K.ff(Shown(at, Dr.Node.row{as}, E, env, v), n)
-    case Dr.Node.ctor{k, as}:
-      K.ff(Shown(at, Dr.Node.ctor{k, as}, E, env, v), n)
-    case Dr.Node.fun{d, f, vs}:
-      K.ff(Shown(at, Dr.Node.fun{d, f, vs}, E, env, v), n)
-    case Dr.Node.pap{k, d, p}:
-      K.ff(Shown(at, Dr.Node.pap{k, d, p}, E, env, v), n)
-    case Dr.Node.exp{f, vs}:
-      K.ff(Shown(at, Dr.Node.exp{f, vs}, E, env, v), n)
-    case Dr.Node.part{s, f, j}:
-      K.ff(Shown(at, Dr.Node.part{s, f, j}, E, env, v), n)
-    case Dr.Node.rest{s, i}:
-      K.ff(Shown(at, Dr.Node.rest{s, i}, E, env, v), n)
-    case Dr.Node.tail{s, i, as}:
-      K.ff(Shown(at, Dr.Node.tail{s, i, as}, E, env, v), n)
-    case Dr.Node.open{i}:
-      K.ff(Shown(at, Dr.Node.open{i}, E, env, v), n)
-    case Dr.Node.prim{p, a, b}:
-      K.ff(Shown(at, Dr.Node.prim{p, a, b}, E, env, v), n)
-    case Dr.Node.pick{o, a, b, s, t}:
-      K.ff(Shown(at, Dr.Node.pick{o, a, b, s, t}, E, env, v), n)
+      K.ff(Shown(at, nd2, E, env, v), n)
+    case Dr.Node.tup{_, _, _}:
+      K.ff(Shown(at, nd2, E, env, v), n)
+    case Dr.Node.row{_}:
+      K.ff(Shown(at, nd2, E, env, v), n)
+    case Dr.Node.ctor{_, _}:
+      K.ff(Shown(at, nd2, E, env, v), n)
+    case Dr.Node.fun{_, _, _}:
+      K.ff(Shown(at, nd2, E, env, v), n)
+    case Dr.Node.pap{_, _, _}:
+      K.ff(Shown(at, nd2, E, env, v), n)
+    case Dr.Node.exp{_, _}:
+      K.ff(Shown(at, nd2, E, env, v), n)
+    case Dr.Node.part{_, _, _}:
+      K.ff(Shown(at, nd2, E, env, v), n)
+    case Dr.Node.rest{_, _}:
+      K.ff(Shown(at, nd2, E, env, v), n)
+    case Dr.Node.tail{_, _, _}:
+      K.ff(Shown(at, nd2, E, env, v), n)
+    case Dr.Node.open{_}:
+      K.ff(Shown(at, nd2, E, env, v), n)
+    case Dr.Node.prim{_, _, _}:
+      K.ff(Shown(at, nd2, E, env, v), n)
+    case Dr.Node.pick{_, _, _, _, _}:
+      K.ff(Shown(at, nd2, E, env, v), n)
 
 def with.of(-at: Maybe<&2, Fl.Atom>, -nd: Dr.Node, -so: Dr.Sort, -up: Maybe<&2, Nat>, -x: R.Cx, -i: Nat, -env: Fl.Val, -r: D.Rho(), -v: Cd.Val, a: R.True(Ks.Val.is_clean(v)), b: Shown(at, nd, R.Cx.env(x), env, v),
   k: R.Known(nd, R.Cx.env(x), env, r, v), s: R.Sorted(so, at, x, i, env, v), u: R.Up(up, r)) -> R.EntOk(Dr.Ent{at, nd, so, up}, x, i, env, r, v):
@@ -131,7 +131,7 @@ def known.of(-up: Maybe<&2, Nat>, -u: Fl.Val, -x: R.Cx, -i: Nat, -env: Fl.Val, -
 # the entry e of a value that turned out to be the constant u
 def known.ok(e: Dr.Ent, -u: Fl.Val, -x: R.Cx, -i: Nat, -env: Fl.Val, -r: D.Rho(), -v: Cd.Val, h: R.EntOk(e, x, i, env, r, v), d: R.Is(D.Imm.den(R.Cx.defs(x), u), v), s: R.True(Cd.Val.is_data(v))) -> R.EntOk(Dr.Ent.known(e, u), x, i, env, r, v):
   match e:
-    case Dr.Ent{at, nd, so, up}:
+    case Dr.Ent{_, _, _, up}:
       (a, (_, (_, (_, (w, _))))) = h
       known.of(up, u, x, i, env, r, v, a, d, s, w)
 

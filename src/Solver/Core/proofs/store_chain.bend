@@ -28,9 +28,9 @@ def or_low(w: Nat, x: Word(w), y: Word(w), h: {B.Low(0n, w, Word.or(w, x, y)) ==
     case 1n+p WCon{False{}, t} WCon{False{}, u}:
       or_low(p, t, u, h)
     case 1n++p WCon{True{}, +t} WCon{+c, +u}:
-      Ar.no(K.P2({B.Low(0n, 1n+p, WCon{True{}, t}) == True{} : Bool}, {B.Low(0n, 1n+p, WCon{c, u}) == True{} : Bool}), h)
+      Ar.no(K.P2({B.Low(0n, 1n+p, x) == True{} : Bool}, {B.Low(0n, 1n+p, y) == True{} : Bool}), h)
     case 1n++p WCon{False{}, +t} WCon{True{}, +u}:
-      Ar.no(K.P2({B.Low(0n, 1n+p, WCon{False{}, t}) == True{} : Bool}, {B.Low(0n, 1n+p, WCon{True{}, u}) == True{} : Bool}), h)
+      Ar.no(K.P2({B.Low(0n, 1n+p, x) == True{} : Bool}, {B.Low(0n, 1n+p, y) == True{} : Bool}), h)
 
 def xor_low(w: Nat, x: Word(w), y: Word(w), h: {B.Low(0n, w, Word.xor(w, x, y)) == True{} : Bool}) -> {x == y : Word(w)}:
   match w x y:
@@ -41,9 +41,9 @@ def xor_low(w: Nat, x: Word(w), y: Word(w), h: {B.Low(0n, w, Word.xor(w, x, y)) 
     case 1n++p WCon{True{}, +t} WCon{True{}, +u}:
       Equal.cong(Word(p), Word(1n+p), z => WCon{True{}, z}, t, u, xor_low(p, t, u, h))
     case 1n++p WCon{True{}, +t} WCon{False{}, +u}:
-      Ar.no({WCon{True{}, t} == WCon{False{}, u} : Word(1n+p)}, h)
+      Ar.no({x == y : Word(1n+p)}, h)
     case 1n++p WCon{False{}, +t} WCon{True{}, +u}:
-      Ar.no({WCon{False{}, t} == WCon{True{}, u} : Word(1n+p)}, h)
+      Ar.no({x == y : Word(1n+p)}, h)
 
 def or_zero(x: U32, y: U32, h: {B.Fits(0n, U32.or(x, y)) == True{} : Bool}) -> K.P2({B.Fits(0n, x) == True{} : Bool}, {B.Fits(0n, y) == True{} : Bool}):
   match x y:
@@ -109,7 +109,7 @@ def next_whole(
   g: Got<k, w, i, m2, a2, b2, c2>, v: R.Whole<k, w, rows, Mg.Idx(i), m2, a2, b2, c2>
 ) -> WalkOk<k, w, rows, S.Walk.next((Ar.arr(S.Row, rows), P.At(S.Row, rows, S.Ref.at(i))), i, m, a, b, c), m, a, b, c>:
   match v:
-    case R.Whole{+next, e, op, nx, _, _}:
+    case R.Whole{+next, e, _, nx, _, _}:
       %Equal.sym(S.Row, P.At(S.Row, rows, S.Ref.at(i)), S.Row{m2, a2, b2, c2, next}, (%Mg.at_idx(i) : {P.At(S.Row, rows, _) == S.Row{m2, a2, b2, c2, next} : S.Row}; e)) : WalkOk<k, w, rows, S.Walk.next((Ar.arr(S.Row, rows), _), i, m, a, b, c), m, a, b, c>
       next_if(k, w, rows, i, m, a, b, c, m2, a2, b2, c2, next, S.Row.is(m, a, b, c, m2, a2, b2, c2), {==}, U32.is_zero(next), {==}, g, nx)
 
@@ -120,7 +120,7 @@ def next_ok(
     case St.Num.none{e}:
       Ar.no(WalkOk<k, w, rows, S.Walk.next(Array.get(S.Row, Ar.arr(S.Row, rows), S.Ref.at(i)), i, m, a, b, c), m, a, b, c>,
         Equal.trans(Bool, False{}, U32.is_zero(i), True{}, Equal.sym(Bool, U32.is_zero(i), False{}, nz), e))
-    case St.Num.some{+m2, +a2, +b2, +c2, nz2, +in, km, lm, nw, ol}:
+    case St.Num.some{+m2, +a2, +b2, +c2, _, +in, km, lm, nw, ol}:
       %Equal.sym(Array<S.Row> & S.Row, Array.get(S.Row, Ar.arr(S.Row, rows), S.Ref.at(i)), (Ar.arr(S.Row, rows), P.At(S.Row, rows, S.Ref.at(i))), P.get_is(S.Row, rows, S.Ref.at(i))) : WalkOk<k, w, rows, S.Walk.next(_, i, m, a, b, c), m, a, b, c>
       next_whole(k, w, rows, i, m, a, b, c, m2, a2, b2, c2, Got.some{nz, in, km, lm, nw, ol}, R.whole(k, M, w, w, rows, Mg.Idx(i), m2, a2, b2, c2, in, ok))
 
@@ -164,7 +164,7 @@ def from_ok(
 def ref_now(g: U32, r: U32) -> {S.Head.ref(S.Head{g, r}, g) == r : U32}:
   match g:
     case U32{+x}:
-      %Equal.sym(Bool, U32.is_eq(U32{x}, U32{x}), True{}, Q.eq.same(U32{x})) : {Bool.pick(U32, _, r, 0) == r : U32}
+      %Equal.sym(Bool, U32.is_eq(g, g), True{}, Q.eq.same(g)) : {Bool.pick(U32, _, r, 0) == r : U32}
       {==}
 
 def eq_of(b: Bool, +g: U32, +g2: U32, +h: {St.Lt(g2, g) == True{} : Bool}, e: {U32.is_eq(g, g2) == b : Bool}) -> {b == False{} : Bool}:
@@ -172,10 +172,10 @@ def eq_of(b: Bool, +g: U32, +g2: U32, +h: {St.Lt(g2, g) == True{} : Bool}, e: {U
     case False{}:
       {==}
     case True{}:
-      Ar.no({True{} == False{} : Bool},
-        Equal.trans(Bool, False{}, Nat.is_eq(U32.to_nat(g2), U32.to_nat(g)), True{},
+      Ar.no({b == False{} : Bool},
+        Equal.trans(Bool, False{}, Nat.is_eq(U32.to_nat(g2), U32.to_nat(g)), b,
           Equal.sym(Bool, Nat.is_eq(U32.to_nat(g2), U32.to_nat(g)), False{}, K.lt.ne(U32.to_nat(g2), U32.to_nat(g), h)),
-          (%Q.eq.of(g, g2, e) : {Nat.is_eq(U32.to_nat(_), U32.to_nat(g)) == True{} : Bool}; K.eq.refl(U32.to_nat(g)))))
+          (%Q.eq.of(g, g2, e) : {Nat.is_eq(U32.to_nat(_), U32.to_nat(g)) == b : Bool}; K.eq.refl(U32.to_nat(g)))))
 
 def stamp_ne(+g: U32, +g2: U32, h: {St.Lt(g2, g) == True{} : Bool}) -> {U32.is_eq(g, g2) == False{} : Bool}:
   eq_of(U32.is_eq(g, g2), g, g2, h, {==})

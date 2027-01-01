@@ -174,9 +174,9 @@ def got(g: Bui.Got<En.Engine>, q: Bui.Got<Bd.Book>, +s: Src, +as: List<&2, Nt.Ho
     case Bui.Got{None{}, +st} Bui.Got{None{}, +b}:
       (ns, (hs, (k, (ts, (as, (Equal.cong(En.Engine, Bui.Walk<En.Engine>, x => Bui.Walk{ns, hs, k, ts, x}, st, Src.run(s, as), eg), Equal.cong(Bd.Book, Bui.Walk<Bd.Book>, x => Bui.Walk{ns, hs, k, ts, x}, b, Src.book(s), eq)))))))
     case Bui.Got{None{}, +st} Bui.Got{Some{Bui.Out{+u, +lg, +ks}}, +b}:
-      K.none.some(Ob.Obj, Both(Bui.Walk.got(~En.Engine, Bui.Got{None{}, st}, i, p, ns, hs, k, ts), Bui.Walk.got(~Bd.Book, Bui.Got{Some{Bui.Out{u, lg, ks}}, b}, i, p, ns, hs, k, ts), s), u, e)
+      K.none.some(Ob.Obj, Both(Bui.Walk.got(~En.Engine, g, i, p, ns, hs, k, ts), Bui.Walk.got(~Bd.Book, q, i, p, ns, hs, k, ts), s), u, e)
     case Bui.Got{Some{Bui.Out{+o, +lg, +ks}}, +st} Bui.Got{None{}, +b}:
-      K.none.some(Ob.Obj, Both(Bui.Walk.got(~En.Engine, Bui.Got{Some{Bui.Out{o, lg, ks}}, st}, i, p, ns, hs, k, ts), Bui.Walk.got(~Bd.Book, Bui.Got{None{}, b}, i, p, ns, hs, k, ts), s), o, Equal.sym(G.Obj(), Some{o}, None{}, e))
+      K.none.some(Ob.Obj, Both(Bui.Walk.got(~En.Engine, g, i, p, ns, hs, k, ts), Bui.Walk.got(~Bd.Book, q, i, p, ns, hs, k, ts), s), o, Equal.sym(G.Obj(), Some{o}, None{}, e))
 
 def get.state(i: Nt.Home, +s: Src, +as: List<&2, Nt.Home>) -> {Op.Got.state(En.Engine.get(Src.run(s, as), i)) == Src.run(s, Con{i, as}) : En.Engine}:
   match i:
@@ -235,9 +235,9 @@ def go(n: Nat, ns: List<&2, Bd.Want>, +s: Src, +ds: List<&2, Bk.Def>, +f: Fits(s
     case 0n +xs:
       (xs, (hs, (k, (ts, (as, ({==}, {==}))))))
     case 1n+_ Nil{}:
-      (Nil{}, (hs, (k, (ts, (as, ({==}, {==}))))))
+      (ns, (hs, (k, (ts, (as, ({==}, {==}))))))
     case 1n++m Con{+x, +rest}:
-      +js = {Con{x, rest} : List<&2, Bd.Want>}
+      +js = {ns : List<&2, Bd.Want>}
       then(Bui.Walk.round(~En.Engine, ~En.Engine.get, js, Bui.Walk{Nil{}, hs, k, ts, Src.run(s, as)}), Bui.Walk.round(~Bd.Book, ~Bui.Book.get, js, Bui.Walk{Nil{}, hs, k, ts, Src.book(s)}), s,
         w => Bui.Walk.go(~En.Engine, ~En.Engine.get, m, w), v => Bui.Walk.go(~Bd.Book, ~Bui.Book.get, m, v), round(js, s, ds, f, Nil{}, hs, k, ts, as), xs => t => j => us => bs => go(m, xs, s, ds, f, t, j, us, bs))
 

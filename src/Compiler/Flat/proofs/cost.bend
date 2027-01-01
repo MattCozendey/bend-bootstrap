@@ -71,7 +71,7 @@ def Twin.cost(stored: Bool) -> Nat:
 def Code.cost(c: Cd.Code, near: Bool) -> Nat:
   match c near:
     case Cd.Code.open{a1, Cd.Code.split{_, a3, Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.con{a5, _, Cd.Code.cut{Con{_, Con{a9, Con{_, Nil{}}}}, +d}}}}}} True{}:
-      Nat.add(Twin.cost(Atom.is_loc(a1, 1n) && Atom.is_loc(a3, 3n) && Atom.is_loc(a5, 5n) && Atom.is_loc(a9, 9n) && Code.is_front(d)), Code.cost(d, True{}))
+      Nat.add(Twin.cost(Atom.is_loc(a1, 1n) && Atom.is_loc(a3, 3n) && Atom.is_loc(a5, 5n) && Atom.is_loc(a9, 9n) && Code.is_front(d)), Code.cost(d, near))
     case Cd.Code.open{_, d} _:
       Code.cost(d, False{})
     case Cd.Code.lit{v} _:

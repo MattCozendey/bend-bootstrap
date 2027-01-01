@@ -43,7 +43,7 @@ def bytes.good(i: List<&2, Word(8n)>) -> Ss.T(Re.Val.is_good(Fs.Bytes.val(i), Re
   match i:
     case Nil{}:
       {==}
-    case Con{+b, +rest}:
+    case Con{_, +rest}:
       K.and.i(Fl.Val.is_term(Fs.Bytes.val(rest)) && Re.Val.is_good(Fs.Bytes.val(rest), Re.Place.value{}), True{}, K.and.i(Fl.Val.is_term(Fs.Bytes.val(rest)), Re.Val.is_good(Fs.Bytes.val(rest), Re.Place.value{}), bytes.term(rest), bytes.good(rest)), {==})
 
 # What waits for it
@@ -97,32 +97,32 @@ def first(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +i: List<&2, Word(8n)>, +h
 
 def called(k: Fl.Val, +x: Ss.Fix, +n: Nat, +i: List<&2, Word(8n)>, +term: Ss.T(Fl.Val.is_term(k)), +good: Ss.T(Re.Val.is_good(k, Re.Place.value{})), +r: Nt.Res, +s: Nt.State, a: Mk.Applied(k, x, n, False{}, Fs.Bytes.val(i), Nil{}, r, s)) -> Opens(x, Some{k}, i, n, r):
   match k:
-    case Fl.Val.lab{+k1}:
+    case Fl.Val.lab{_}:
       Inl{({==}, (s, a))}
     case Fl.Val.rfl{}:
       Inl{({==}, (s, a))}
     case Fl.Val.opq{}:
       Inl{({==}, (s, a))}
-    case Fl.Val.tup{+q1, +a1, +b1}:
+    case Fl.Val.tup{_, _, _}:
       Inl{({==}, (s, a))}
-    case Fl.Val.ctor{+k1, +vs1}:
+    case Fl.Val.ctor{_, _}:
       Inl{({==}, (s, a))}
-    case Fl.Val.nat{+n1}:
+    case Fl.Val.nat{_}:
       Inl{({==}, (s, a))}
-    case Fl.Val.u32{+u1}:
+    case Fl.Val.u32{_}:
       Inl{({==}, (s, a))}
-    case Fl.Val.word{+n1, +w1}:
+    case Fl.Val.word{_, _}:
       Inl{({==}, (s, a))}
-    case Fl.Val.odd{+k1}:
-      K.ff(Opens(x, Some{Fl.Val.odd{k1}}, i, n, r), term)
+    case Fl.Val.odd{_}:
+      K.ff(Opens(x, Some{k}, i, n, r), term)
     case Fl.Val.fun{+f1, +vs1}:
       Inr{(Ss.Call.block{f1, Fl.Way.fun{False{}}, Fl.Val.con{Fs.Bytes.val(i), vs1}, Nil{}}, ({==}, (Wo.fun(False{}, f1, vs1, Fs.Bytes.val(i), Nil{}, K.and.i(Re.Val.is_good(Fl.Val.con{Fs.Bytes.val(i), vs1}, Re.Place.held{}), True{}, K.and.i(Re.Val.is_good(Fs.Bytes.val(i), Re.Place.value{}), Re.Val.is_good(vs1, Re.Place.held{}), bytes.good(i), good), {==})), a)))}
-    case Fl.Val.exp{+f1, +vs1}:
+    case Fl.Val.exp{_, _}:
       Inl{({==}, (s, a))}
     case Fl.Val.nil{}:
-      K.ff(Opens(x, Some{Fl.Val.nil{}}, i, n, r), term)
-    case Fl.Val.con{+a1, +b1}:
-      K.ff(Opens(x, Some{Fl.Val.con{a1, b1}}, i, n, r), term)
+      K.ff(Opens(x, Some{k}, i, n, r), term)
+    case Fl.Val.con{_, _}:
+      K.ff(Opens(x, Some{k}, i, n, r), term)
 
 def later.word(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +i: List<&2, Word(8n)>, +h: Ss.Here, +live: Ss.Here.tight(x, h), +k: Fl.Val, +term: Ss.T(Fl.Val.is_term(k)), +good: Ss.T(Re.Val.is_good(k, Re.Place.value{})), +j: Sv.Ad, +hn: Ss.Here.holds(h, Re.Tree.of(k), Sv.Val.word(k, j)), +en: {Here.next(h) == Sv.Val.word(k, j) : Nt.Wd}, +l: Sv.Ad, +holds: Ss.Here.holds(h, Re.Tree.of(Fs.Bytes.val(i)), Sv.Val.word(Fs.Bytes.val(i), l)), +hk: Ss.Here.holds(h, Re.Frames.tree(Nil{}), Ts.Turn.frame())) -> Opens(x, Some{k}, i, n, Nt.Ins.run(n, Ts.Turn.next(), [Sv.Val.word(Fs.Bytes.val(i), l)], Ss.Here.state(h), Ss.Fix.fs(x))):
   called(k, x, n, i, term, good, Nt.Ins.run(n, Ts.Turn.next(), [Sv.Val.word(Fs.Bytes.val(i), l)], Ss.Here.state(h), Ss.Fix.fs(x)), Ss.Here.state(h), Mk.app(k, x, fine, n, False{}, Nil{}, Rt.Reg(Nt.Reg.next()), Rt.L(0n), Rt.W(Ts.Turn.frame()), [Sv.Val.word(Fs.Bytes.val(i), l)], h, live, j, l, Fs.Bytes.val(i), (%en : {Nt.State.exp(Ss.Here.state(h), Rt.Reg(Nt.Reg.next()), [Sv.Val.word(Fs.Bytes.val(i), l)]) == Some{_} : Maybe<&2, Nt.Wd>}; reg.next(h, [Sv.Val.word(Fs.Bytes.val(i), l)])), hn, good,

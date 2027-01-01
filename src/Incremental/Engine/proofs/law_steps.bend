@@ -41,7 +41,7 @@ def After(+rest: Steps(), c: En.Compiled, +ps: Se.Pieces()) -> Se.Bytes():
 
 def after.is(c: En.Compiled, +rest: Steps(), +ps: Se.Pieces()) -> {After(rest, c, ps) == Sp.Session.module(Sp.Session.steps(rest, Sp.Session.compiled(c, ps))) : Se.Bytes()}:
   match c:
-    case En.Compiled{+qs, +st, _}:
+    case En.Compiled{_, _, _}:
       {==}
 
 def module.compile(+rest: Steps(), +st: En.Engine, +ps: Se.Pieces()) -> {Sp.Session.module(Sp.Session.steps(rest, Sp.Session.compiled(En.Engine.compile(st), ps))) == Module(Con{Sp.Step.compile{}, rest}, st, ps) : Se.Bytes()}:

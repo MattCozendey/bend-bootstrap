@@ -42,8 +42,8 @@ def said_from(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +la: S
 
 def if_map(-m: St.M, -A: Data, -Q: Data, b: Bool, i: Ca.Mays<m, A -> Q>, q: St.If<b, St.May<m, A>>) -> St.If<b, St.May<m, Q>>:
   match q:
-    case St.If.no{e}:
-      St.If.no{e}
+    case St.If.no{_}:
+      q
     case St.If.yes{x}:
       St.If.yes{Ca.mays_use(m, A, Q, i, x)}
 
@@ -62,21 +62,21 @@ def if_true(-Q: Data, q: St.If<True{}, Q>) -> Q:
 
 def halted(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -Q: Data, h: Sl.Halted<c, w, m, S.St.halt(St.st(m))>) -> St.Said<c, w, m, (S.St.halt(St.st(m)), False{}), Q>:
   match h:
-    case Sl.Halted{+m2, +e, +ok, +la, +o}:
+    case Sl.Halted{+m2, +e, +ok, +la, _}:
       St.Said{w, m2, False{}, Equal.cong(S.St, S.St & Bool, s => (s, False{}), S.St.halt(St.st(m)), St.st(m2), e), ok, la, St.If.no{{==}}}
 
 def halt(+c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, -k: Cv.Ask, -Q: Data, o: Ca.Ask.Of<c, w, m, k, Q>) -> St.Said<c, w, m, Cv.Ask.halt(k), Q>:
   match o:
-    case Ca.Ask.Of.done{+y, +e, +q}:
+    case Ca.Ask.Of.done{+y, +e, _}:
       %Equal.sym(Cv.Ask, k, Cv.Ask.done{St.st(m), y}, e) : St.Said<c, w, m, Cv.Ask.halt(_), Q>
       halted(c, w, m, Q, Sl.halt(c, w, m, ok))
-    case Ca.Ask.Of.pair{+l, +a, +b, +A, +B, +e, +oa, +ob, i}:
+    case Ca.Ask.Of.pair{+l, +a, +b, +A, +B, +e, _, _, _}:
       %Equal.sym(Cv.Ask, k, Cv.Ask.pair{St.st(m), l, a, b}, e) : St.Said<c, w, m, Cv.Ask.halt(_), Q>
       halted(c, w, m, Q, Sl.halt(c, w, m, ok))
-    case Ca.Ask.Of.all{+l, +gs, +es, +e, +g, i}:
+    case Ca.Ask.Of.all{+l, +gs, _, +e, _, _}:
       %Equal.sym(Cv.Ask, k, Cv.Ask.all{St.st(m), l, gs}, e) : St.Said<c, w, m, Cv.Ask.halt(_), Q>
       halted(c, w, m, Q, Sl.halt(c, w, m, ok))
-    case Ca.Ask.Of.calls{+l, +f, +x, +g, +y, +a, +b, +F, +X, +G, +Y, +A, +B, +e, +of, +ox, +og, +oy, +oa, +ob, j, i}:
+    case Ca.Ask.Of.calls{+l, +f, +x, +g, +y, +a, +b, +F, +X, +G, +Y, +A, +B, +e, +of, _, _, _, _, _, _, _}:
       %Equal.sym(Cv.Ask, k, Cv.Ask.calls{St.st(m), l, f, x, g, y, a, b}, e) : St.Said<c, w, m, Cv.Ask.halt(_), Q>
       halted(c, w, m, Q, Sl.halt(c, w, m, ok))
 

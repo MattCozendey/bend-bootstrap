@@ -236,19 +236,19 @@ def push.one(kk: By.Know, s: Fa.Sym, +f: Cd.Code, +o: Fa.Place, +bs: List<&2, Fl
     case By.Know.lab{} Fa.Sym.atom{Fl.Atom.loc{_}}:
       match hs:
     case By.Know.lab{} Fa.Sym.atom{Fl.Atom.imm{+v}}:
-      push.const(f, o, bs, u, b1, b2, b3, rest, z, late, n, es, k, l, t, w, p, nk, x, v, By.Know.lab{}, hs, cs, hk, c1)
+      push.const(f, o, bs, u, b1, b2, b3, rest, z, late, n, es, k, l, t, w, p, nk, x, v, kk, hs, cs, hk, c1)
     case By.Know.lab{} Fa.Sym.list{_, _, _}:
       match hs:
     case By.Know.nil{} Fa.Sym.atom{Fl.Atom.loc{_}}:
       match hs:
     case By.Know.nil{} Fa.Sym.atom{Fl.Atom.imm{+v}}:
-      push.const(f, o, bs, u, b1, b2, b3, rest, z, late, n, es, k, l, t, w, p, nk, x, v, By.Know.nil{}, hs, cs, hk, c1)
+      push.const(f, o, bs, u, b1, b2, b3, rest, z, late, n, es, k, l, t, w, p, nk, x, v, kk, hs, cs, hk, c1)
     case By.Know.nil{} Fa.Sym.list{_, _, _}:
       match hs:
     case By.Know.imm{} Fa.Sym.atom{Fl.Atom.loc{_}}:
       match hs:
     case By.Know.imm{} Fa.Sym.atom{Fl.Atom.imm{+v}}:
-      push.const(f, o, bs, u, b1, b2, b3, rest, z, late, n, es, k, l, t, w, p, nk, x, v, By.Know.imm{}, hs, cs, hk, c1)
+      push.const(f, o, bs, u, b1, b2, b3, rest, z, late, n, es, k, l, t, w, p, nk, x, v, kk, hs, cs, hk, c1)
     case By.Know.imm{} Fa.Sym.list{_, _, _}:
       match hs:
 
@@ -276,19 +276,19 @@ def live.one(kk: By.Know, s: Fa.Sym, +f: Cd.Code, +o: Fa.Place, +bs: List<&2, Fl
     case By.Know.lab{} Fa.Sym.atom{Fl.Atom.loc{_}}:
       match hs:
     case By.Know.lab{} Fa.Sym.atom{Fl.Atom.imm{+v}}:
-      live.const(f, o, bs, u, b1, b2, b3, rest, z, late, n, es, k, l, t, w, p, nk, d, kn, v, By.Know.lab{}, hs, cs, c0)
+      live.const(f, o, bs, u, b1, b2, b3, rest, z, late, n, es, k, l, t, w, p, nk, d, kn, v, kk, hs, cs, c0)
     case By.Know.lab{} Fa.Sym.list{_, _, _}:
       match hs:
     case By.Know.nil{} Fa.Sym.atom{Fl.Atom.loc{_}}:
       match hs:
     case By.Know.nil{} Fa.Sym.atom{Fl.Atom.imm{+v}}:
-      live.const(f, o, bs, u, b1, b2, b3, rest, z, late, n, es, k, l, t, w, p, nk, d, kn, v, By.Know.nil{}, hs, cs, c0)
+      live.const(f, o, bs, u, b1, b2, b3, rest, z, late, n, es, k, l, t, w, p, nk, d, kn, v, kk, hs, cs, c0)
     case By.Know.nil{} Fa.Sym.list{_, _, _}:
       match hs:
     case By.Know.imm{} Fa.Sym.atom{Fl.Atom.loc{_}}:
       match hs:
     case By.Know.imm{} Fa.Sym.atom{Fl.Atom.imm{+v}}:
-      live.const(f, o, bs, u, b1, b2, b3, rest, z, late, n, es, k, l, t, w, p, nk, d, kn, v, By.Know.imm{}, hs, cs, c0)
+      live.const(f, o, bs, u, b1, b2, b3, rest, z, late, n, es, k, l, t, w, p, nk, d, kn, v, kk, hs, cs, c0)
     case By.Know.imm{} Fa.Sym.list{_, _, _}:
       match hs:
 
@@ -316,19 +316,19 @@ def dead.one(kk: By.Know, s: Fa.Sym, +f: Cd.Code, +o: Fa.Place, +bs: List<&2, Fl
     case By.Know.lab{} Fa.Sym.atom{Fl.Atom.loc{_}}:
       match hs:
     case By.Know.lab{} Fa.Sym.atom{Fl.Atom.imm{+v}}:
-      dead.const(f, o, bs, u, b1, b2, b3, rest, z, late, n, es, k, l, t, w, p, nk, d, kn, v, By.Know.lab{}, hs, cs, c0)
+      dead.const(f, o, bs, u, b1, b2, b3, rest, z, late, n, es, k, l, t, w, p, nk, d, kn, v, kk, hs, cs, c0)
     case By.Know.lab{} Fa.Sym.list{_, _, _}:
       match hs:
     case By.Know.nil{} Fa.Sym.atom{Fl.Atom.loc{_}}:
       match hs:
     case By.Know.nil{} Fa.Sym.atom{Fl.Atom.imm{+v}}:
-      dead.const(f, o, bs, u, b1, b2, b3, rest, z, late, n, es, k, l, t, w, p, nk, d, kn, v, By.Know.nil{}, hs, cs, c0)
+      dead.const(f, o, bs, u, b1, b2, b3, rest, z, late, n, es, k, l, t, w, p, nk, d, kn, v, kk, hs, cs, c0)
     case By.Know.nil{} Fa.Sym.list{_, _, _}:
       match hs:
     case By.Know.imm{} Fa.Sym.atom{Fl.Atom.loc{_}}:
       match hs:
     case By.Know.imm{} Fa.Sym.atom{Fl.Atom.imm{+v}}:
-      dead.const(f, o, bs, u, b1, b2, b3, rest, z, late, n, es, k, l, t, w, p, nk, d, kn, v, By.Know.imm{}, hs, cs, c0)
+      dead.const(f, o, bs, u, b1, b2, b3, rest, z, late, n, es, k, l, t, w, p, nk, d, kn, v, kk, hs, cs, c0)
     case By.Know.imm{} Fa.Sym.list{_, _, _}:
       match hs:
 
@@ -356,19 +356,19 @@ def exp.one(kk: By.Know, s: Fa.Sym, +f: Cd.Code, +o: Fa.Place, +bs: List<&2, Fl.
     case By.Know.lab{} Fa.Sym.atom{Fl.Atom.loc{_}}:
       match hs:
     case By.Know.lab{} Fa.Sym.atom{Fl.Atom.imm{+v}}:
-      exp.const(f, o, bs, u, b1, b2, b3, rest, z, late, n, es, k, l, t, w, p, nk, d, kn, v, By.Know.lab{}, hs, cs, c0)
+      exp.const(f, o, bs, u, b1, b2, b3, rest, z, late, n, es, k, l, t, w, p, nk, d, kn, v, kk, hs, cs, c0)
     case By.Know.lab{} Fa.Sym.list{_, _, _}:
       match hs:
     case By.Know.nil{} Fa.Sym.atom{Fl.Atom.loc{_}}:
       match hs:
     case By.Know.nil{} Fa.Sym.atom{Fl.Atom.imm{+v}}:
-      exp.const(f, o, bs, u, b1, b2, b3, rest, z, late, n, es, k, l, t, w, p, nk, d, kn, v, By.Know.nil{}, hs, cs, c0)
+      exp.const(f, o, bs, u, b1, b2, b3, rest, z, late, n, es, k, l, t, w, p, nk, d, kn, v, kk, hs, cs, c0)
     case By.Know.nil{} Fa.Sym.list{_, _, _}:
       match hs:
     case By.Know.imm{} Fa.Sym.atom{Fl.Atom.loc{_}}:
       match hs:
     case By.Know.imm{} Fa.Sym.atom{Fl.Atom.imm{+v}}:
-      exp.const(f, o, bs, u, b1, b2, b3, rest, z, late, n, es, k, l, t, w, p, nk, d, kn, v, By.Know.imm{}, hs, cs, c0)
+      exp.const(f, o, bs, u, b1, b2, b3, rest, z, late, n, es, k, l, t, w, p, nk, d, kn, v, kk, hs, cs, c0)
     case By.Know.imm{} Fa.Sym.list{_, _, _}:
       match hs:
 
@@ -384,7 +384,7 @@ def push(as: List<&2, Cd.Atom>, +f: Cd.Code, +o: Fa.Place, +bs: List<&2, Fl.Bloc
     case Con{+a, Nil{}}:
       push.one(By.Atom.know(a, kn), Fa.Env.sym(env, a), f, o, bs, u, b1, b2, b3, rest, z, late, n, es, k, l, t, w, p, nk, x, Sa.atom.know(a, env, kn, n, es, l, Fi.Cls.r(z), st), cs, hk, c1)
     case Con{+a, Con{+b, +more}}:
-      K.lt.zero(Fi.Fits(Fa.Flat.push(Fa.Caps.of(Fa.Atoms.flat(env, Con{a, Con{b, more}}), 1n, [Fl.Atom.loc{0n}]), o, as2 => n2 => Fa.Code.flat(f, o, Fa.Env.of(as2), n2, bs, u), rest), z, n, es, k, l, t, w, p, Nat.add(Nat.add(Nat.add(27n, Nat.add(Nat.mul(4n, Fi.Cls.r(z)), Nat.mul(2n, Fi.Cls.o(z)))), Nat.add(nk, Nat.add(By.Caps.cost(By.Atoms.know(Con{a, Con{b, more}}, kn), Fi.Cls.r(z), Fi.Cls.o(z)), Nat.add(By.Block.cost(f, By.Caps.know(By.Atoms.know(Con{a, Con{b, more}}, kn), [By.Know.at{2n}]), 2n, 6n, By.Code.cost(f, 1n, 2n, By.Caps.know(By.Atoms.know(Con{a, Con{b, more}}, kn), [By.Know.at{2n}]), 6n, False{}), By.Code.cost(f, 2n, 3n, By.Caps.know(By.Atoms.know(Con{a, Con{b, more}}, kn), [By.Know.at{2n}]), 6n, False{}), By.Code.cost(f, 5n, 5n, By.Caps.know(By.Atoms.know(Con{a, Con{b, more}}, kn), [By.Know.at{2n}]), 6n, False{})), x)))), Fi.Load(bs))), List.length(&2, Cd.Atom, more), ok)
+      K.lt.zero(Fi.Fits(Fa.Flat.push(Fa.Caps.of(Fa.Atoms.flat(env, as), 1n, [Fl.Atom.loc{0n}]), o, as2 => n2 => Fa.Code.flat(f, o, Fa.Env.of(as2), n2, bs, u), rest), z, n, es, k, l, t, w, p, Nat.add(Nat.add(Nat.add(27n, Nat.add(Nat.mul(4n, Fi.Cls.r(z)), Nat.mul(2n, Fi.Cls.o(z)))), Nat.add(nk, Nat.add(By.Caps.cost(By.Atoms.know(as, kn), Fi.Cls.r(z), Fi.Cls.o(z)), Nat.add(By.Block.cost(f, By.Caps.know(By.Atoms.know(as, kn), [By.Know.at{2n}]), 2n, 6n, By.Code.cost(f, 1n, 2n, By.Caps.know(By.Atoms.know(as, kn), [By.Know.at{2n}]), 6n, False{}), By.Code.cost(f, 2n, 3n, By.Caps.know(By.Atoms.know(as, kn), [By.Know.at{2n}]), 6n, False{}), By.Code.cost(f, 5n, 5n, By.Caps.know(By.Atoms.know(as, kn), [By.Know.at{2n}]), 6n, False{})), x)))), Fi.Load(bs))), List.length(&2, Cd.Atom, more), ok)
 
 def live(as: List<&2, Cd.Atom>, +f: Cd.Code, +o: Fa.Place, +bs: List<&2, Fl.Block>, +u: Nat, b1: @+e2: List<&2, Fl.Atom> -> @+n2: Nat -> @+kn2: List<&2, By.Know> -> @+es2: List<&2, Nt.Exp> -> @+st: Sa.Is(Fa.Env.of(e2), kn2, n2, es2, 3n, 1n) -> @+hk: En.Near(Nt.Exp.loc{2n}, 2n, 3n, 1n) -> @+t: U32 -> @+w: Pi.Reg ->
     Fi.Fits(Fa.Code.flat(f, o, Fa.Env.of(e2), n2, bs, u), Fi.Cls.small{}, n2, es2, Nt.Exp.loc{2n}, 3n, t, w, 0n, Nat.add(By.Code.cost(f, 1n, 2n, kn2, 2n, False{}), Fi.Load(bs))), b2: @+e2: List<&2, Fl.Atom> -> @+n2: Nat -> @+kn2: List<&2, By.Know> -> @+es2: List<&2, Nt.Exp> -> @+st: Sa.Is(Fa.Env.of(e2), kn2, n2, es2, 3n, 2n) -> @+hk: En.Near(Nt.Exp.loc{2n}, 2n, 3n, 2n) -> @+t: U32 -> @+w: Pi.Reg ->
@@ -397,7 +397,7 @@ def live(as: List<&2, Cd.Atom>, +f: Cd.Code, +o: Fa.Place, +bs: List<&2, Fl.Bloc
     case Con{+a, Nil{}}:
       live.one(By.Atom.know(a, kn), Fa.Env.sym(env, a), f, o, bs, u, b1, b2, b3, rest, z, late, n, es, k, l, t, w, p, nk, d, kn, Sa.atom.know(a, env, kn, n, es, l, Fi.Cls.r(z), st), cs, c0, c1)
     case Con{+a, Con{+b, +more}}:
-      K.lt.zero(Fi.Fits(Fa.Flat.clo(Fa.Caps.of(Fa.Atoms.flat(env, Con{a, Con{b, more}}), 1n, [Fl.Atom.loc{0n}]), o, False{}, n, as2 => n2 => Fa.Code.flat(f, o, Fa.Env.of(as2), n2, bs, u), rest), z, n, es, k, l, t, w, p, Nat.add(Nat.add(By.Hold.cost(By.Caps.count(By.Atoms.know(Con{a, Con{b, more}}, kn)), Fi.Cls.r(z), Fi.Cls.o(z), By.Atoms.know(Con{a, Con{b, more}}, kn)), Nat.add(By.Block.cost(f, By.Caps.know(By.Atoms.know(Con{a, Con{b, more}}, kn), [By.Know.at{2n}]), 3n, 2n, By.Code.cost(f, 1n, 2n, By.Caps.know(By.Atoms.know(Con{a, Con{b, more}}, kn), [By.Know.at{2n}]), 2n, False{}), By.Code.cost(f, 2n, 3n, By.Caps.know(By.Atoms.know(Con{a, Con{b, more}}, kn), [By.Know.at{2n}]), 2n, False{}), By.Code.cost(f, 5n, 5n, By.Caps.know(By.Atoms.know(Con{a, Con{b, more}}, kn), [By.Know.at{2n}]), 2n, False{})), By.Code.cost(d, Fi.Cls.r(z), Fi.Cls.o(z), By.Env.with(kn, [By.Hold.know(By.Caps.count(By.Atoms.know(Con{a, Con{b, more}}, kn)), Fi.Cls.r(z))]), nk, By.Hold.late(By.Caps.count(By.Atoms.know(Con{a, Con{b, more}}, kn)), late)))), Fi.Load(bs))), List.length(&2, Cd.Atom, more), ok)
+      K.lt.zero(Fi.Fits(Fa.Flat.clo(Fa.Caps.of(Fa.Atoms.flat(env, as), 1n, [Fl.Atom.loc{0n}]), o, False{}, n, as2 => n2 => Fa.Code.flat(f, o, Fa.Env.of(as2), n2, bs, u), rest), z, n, es, k, l, t, w, p, Nat.add(Nat.add(By.Hold.cost(By.Caps.count(By.Atoms.know(as, kn)), Fi.Cls.r(z), Fi.Cls.o(z), By.Atoms.know(as, kn)), Nat.add(By.Block.cost(f, By.Caps.know(By.Atoms.know(as, kn), [By.Know.at{2n}]), 3n, 2n, By.Code.cost(f, 1n, 2n, By.Caps.know(By.Atoms.know(as, kn), [By.Know.at{2n}]), 2n, False{}), By.Code.cost(f, 2n, 3n, By.Caps.know(By.Atoms.know(as, kn), [By.Know.at{2n}]), 2n, False{}), By.Code.cost(f, 5n, 5n, By.Caps.know(By.Atoms.know(as, kn), [By.Know.at{2n}]), 2n, False{})), By.Code.cost(d, Fi.Cls.r(z), Fi.Cls.o(z), By.Env.with(kn, [By.Hold.know(By.Caps.count(By.Atoms.know(as, kn)), Fi.Cls.r(z))]), nk, By.Hold.late(By.Caps.count(By.Atoms.know(as, kn)), late)))), Fi.Load(bs))), List.length(&2, Cd.Atom, more), ok)
 
 def dead(as: List<&2, Cd.Atom>, +f: Cd.Code, +o: Fa.Place, +bs: List<&2, Fl.Block>, +u: Nat, b1: @+e2: List<&2, Fl.Atom> -> @+n2: Nat -> @+kn2: List<&2, By.Know> -> @+es2: List<&2, Nt.Exp> -> @+st: Sa.Is(Fa.Env.of(e2), kn2, n2, es2, 4n, 1n) -> @+hk: En.Near(Nt.Exp.loc{2n}, 2n, 4n, 1n) -> @+t: U32 -> @+w: Pi.Reg ->
     Fi.Fits(Fa.Code.flat(f, o, Fa.Env.of(e2), n2, bs, u), Fi.Cls.small{}, n2, es2, Nt.Exp.loc{2n}, 4n, t, w, 0n, Nat.add(By.Code.cost(f, 1n, 2n, kn2, 2n, False{}), Fi.Load(bs))), b2: @+e2: List<&2, Fl.Atom> -> @+n2: Nat -> @+kn2: List<&2, By.Know> -> @+es2: List<&2, Nt.Exp> -> @+st: Sa.Is(Fa.Env.of(e2), kn2, n2, es2, 4n, 2n) -> @+hk: En.Near(Nt.Exp.loc{2n}, 2n, 4n, 2n) -> @+t: U32 -> @+w: Pi.Reg ->
@@ -410,7 +410,7 @@ def dead(as: List<&2, Cd.Atom>, +f: Cd.Code, +o: Fa.Place, +bs: List<&2, Fl.Bloc
     case Con{+a, Nil{}}:
       dead.one(By.Atom.know(a, kn), Fa.Env.sym(env, a), f, o, bs, u, b1, b2, b3, rest, z, late, n, es, k, l, t, w, p, nk, d, kn, Sa.atom.know(a, env, kn, n, es, l, Fi.Cls.r(z), st), cs, c0, c1)
     case Con{+a, Con{+b, +more}}:
-      K.lt.zero(Fi.Fits(Fa.Flat.clo(Fa.Caps.of(Fa.Atoms.flat(env, Con{a, Con{b, more}}), 1n, [Fl.Atom.loc{0n}]), o, True{}, n, as2 => n2 => Fa.Code.flat(f, o, Fa.Env.of(as2), n2, bs, u), rest), z, n, es, k, l, t, w, p, Nat.add(Nat.add(By.Hold.cost(By.Caps.count(By.Atoms.know(Con{a, Con{b, more}}, kn)), Fi.Cls.r(z), Fi.Cls.o(z), By.Atoms.know(Con{a, Con{b, more}}, kn)), Nat.add(By.Block.cost(f, By.Caps.know(By.Atoms.know(Con{a, Con{b, more}}, kn), [By.Know.at{2n}]), 4n, 2n, By.Code.cost(f, 1n, 2n, By.Caps.know(By.Atoms.know(Con{a, Con{b, more}}, kn), [By.Know.at{2n}]), 2n, False{}), By.Code.cost(f, 2n, 3n, By.Caps.know(By.Atoms.know(Con{a, Con{b, more}}, kn), [By.Know.at{2n}]), 2n, False{}), By.Code.cost(f, 5n, 5n, By.Caps.know(By.Atoms.know(Con{a, Con{b, more}}, kn), [By.Know.at{2n}]), 2n, False{})), By.Code.cost(d, Fi.Cls.r(z), Fi.Cls.o(z), By.Env.with(kn, [By.Hold.know(By.Caps.count(By.Atoms.know(Con{a, Con{b, more}}, kn)), Fi.Cls.r(z))]), nk, By.Hold.late(By.Caps.count(By.Atoms.know(Con{a, Con{b, more}}, kn)), late)))), Fi.Load(bs))), List.length(&2, Cd.Atom, more), ok)
+      K.lt.zero(Fi.Fits(Fa.Flat.clo(Fa.Caps.of(Fa.Atoms.flat(env, as), 1n, [Fl.Atom.loc{0n}]), o, True{}, n, as2 => n2 => Fa.Code.flat(f, o, Fa.Env.of(as2), n2, bs, u), rest), z, n, es, k, l, t, w, p, Nat.add(Nat.add(By.Hold.cost(By.Caps.count(By.Atoms.know(as, kn)), Fi.Cls.r(z), Fi.Cls.o(z), By.Atoms.know(as, kn)), Nat.add(By.Block.cost(f, By.Caps.know(By.Atoms.know(as, kn), [By.Know.at{2n}]), 4n, 2n, By.Code.cost(f, 1n, 2n, By.Caps.know(By.Atoms.know(as, kn), [By.Know.at{2n}]), 2n, False{}), By.Code.cost(f, 2n, 3n, By.Caps.know(By.Atoms.know(as, kn), [By.Know.at{2n}]), 2n, False{}), By.Code.cost(f, 5n, 5n, By.Caps.know(By.Atoms.know(as, kn), [By.Know.at{2n}]), 2n, False{})), By.Code.cost(d, Fi.Cls.r(z), Fi.Cls.o(z), By.Env.with(kn, [By.Hold.know(By.Caps.count(By.Atoms.know(as, kn)), Fi.Cls.r(z))]), nk, By.Hold.late(By.Caps.count(By.Atoms.know(as, kn)), late)))), Fi.Load(bs))), List.length(&2, Cd.Atom, more), ok)
 
 def exp(as: List<&2, Cd.Atom>, +f: Cd.Code, +o: Fa.Place, +bs: List<&2, Fl.Block>, +u: Nat, b1: @+e2: List<&2, Fl.Atom> -> @+n2: Nat -> @+kn2: List<&2, By.Know> -> @+es2: List<&2, Nt.Exp> -> @+st: Sa.Is(Fa.Env.of(e2), kn2, n2, es2, 2n, 1n) -> @+hk: En.Near(Nt.Exp.loc{1n}, 2n, 2n, 1n) -> @+t: U32 -> @+w: Pi.Reg ->
     Fi.Fits(Fa.Code.flat(f, o, Fa.Env.of(e2), n2, bs, u), Fi.Cls.small{}, n2, es2, Nt.Exp.loc{1n}, 2n, t, w, 0n, Nat.add(By.Code.cost(f, 1n, 2n, kn2, 2n, False{}), Fi.Load(bs))), b2: @+e2: List<&2, Fl.Atom> -> @+n2: Nat -> @+kn2: List<&2, By.Know> -> @+es2: List<&2, Nt.Exp> -> @+st: Sa.Is(Fa.Env.of(e2), kn2, n2, es2, 2n, 2n) -> @+hk: En.Near(Nt.Exp.loc{1n}, 2n, 2n, 2n) -> @+t: U32 -> @+w: Pi.Reg ->
@@ -423,4 +423,4 @@ def exp(as: List<&2, Cd.Atom>, +f: Cd.Code, +o: Fa.Place, +bs: List<&2, Fl.Block
     case Con{+a, Nil{}}:
       exp.one(By.Atom.know(a, kn), Fa.Env.sym(env, a), f, o, bs, u, b1, b2, b3, rest, z, late, n, es, k, l, t, w, p, nk, d, kn, Sa.atom.know(a, env, kn, n, es, l, Fi.Cls.r(z), st), cs, c0, c1)
     case Con{+a, Con{+b, +more}}:
-      K.lt.zero(Fi.Fits(Fa.Flat.exp(Fa.Caps.of(Fa.Atoms.flat(env, Con{a, Con{b, more}}), 0n, Nil{}), o, n, as2 => n2 => Fa.Code.flat(f, o, Fa.Env.of(as2), n2, bs, u), rest), z, n, es, k, l, t, w, p, Nat.add(Nat.add(By.Hold.cost(By.Caps.count(By.Atoms.know(Con{a, Con{b, more}}, kn)), Fi.Cls.r(z), Fi.Cls.o(z), By.Atoms.know(Con{a, Con{b, more}}, kn)), Nat.add(By.Block.cost(f, By.Caps.know(By.Atoms.know(Con{a, Con{b, more}}, kn), Nil{}), 2n, 2n, By.Code.cost(f, 1n, 2n, By.Caps.know(By.Atoms.know(Con{a, Con{b, more}}, kn), Nil{}), 2n, False{}), By.Code.cost(f, 2n, 3n, By.Caps.know(By.Atoms.know(Con{a, Con{b, more}}, kn), Nil{}), 2n, False{}), By.Code.cost(f, 5n, 5n, By.Caps.know(By.Atoms.know(Con{a, Con{b, more}}, kn), Nil{}), 2n, False{})), By.Code.cost(d, Fi.Cls.r(z), Fi.Cls.o(z), By.Env.with(kn, [By.Hold.know(By.Caps.count(By.Atoms.know(Con{a, Con{b, more}}, kn)), Fi.Cls.r(z))]), nk, By.Hold.late(By.Caps.count(By.Atoms.know(Con{a, Con{b, more}}, kn)), late)))), Fi.Load(bs))), List.length(&2, Cd.Atom, more), ok)
+      K.lt.zero(Fi.Fits(Fa.Flat.exp(Fa.Caps.of(Fa.Atoms.flat(env, as), 0n, Nil{}), o, n, as2 => n2 => Fa.Code.flat(f, o, Fa.Env.of(as2), n2, bs, u), rest), z, n, es, k, l, t, w, p, Nat.add(Nat.add(By.Hold.cost(By.Caps.count(By.Atoms.know(as, kn)), Fi.Cls.r(z), Fi.Cls.o(z), By.Atoms.know(as, kn)), Nat.add(By.Block.cost(f, By.Caps.know(By.Atoms.know(as, kn), Nil{}), 2n, 2n, By.Code.cost(f, 1n, 2n, By.Caps.know(By.Atoms.know(as, kn), Nil{}), 2n, False{}), By.Code.cost(f, 2n, 3n, By.Caps.know(By.Atoms.know(as, kn), Nil{}), 2n, False{}), By.Code.cost(f, 5n, 5n, By.Caps.know(By.Atoms.know(as, kn), Nil{}), 2n, False{})), By.Code.cost(d, Fi.Cls.r(z), Fi.Cls.o(z), By.Env.with(kn, [By.Hold.know(By.Caps.count(By.Atoms.know(as, kn)), Fi.Cls.r(z))]), nk, By.Hold.late(By.Caps.count(By.Atoms.know(as, kn)), late)))), Fi.Load(bs))), List.length(&2, Cd.Atom, more), ok)

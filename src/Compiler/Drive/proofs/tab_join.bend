@@ -64,10 +64,10 @@ def join.ok(f: Dr.Fr, +t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), h: R.TabO
   match f:
     case Dr.Fr{+c, +vs, +mk}:
       (+u, (hu, hv)) = k
-      %Equal.sym(Dr.Made, Dr.Frs.tpl(t, Fl.Way.run{}, Con{Dr.Fr{c, vs, mk}, fs}, sl), Dr.Frs.made(Dr.Abs.frs(t, Con{Dr.Fr{c, vs, mk}, fs}, Dr.Mark.one{}, Dr.Abs.hole()), Fl.Way.run{}, sl), Fu.one.is(t, Fl.Way.run{}, Con{Dr.Fr{c, vs, mk}, fs}, sl)) :
+      %Equal.sym(Dr.Made, Dr.Frs.tpl(t, Fl.Way.run{}, Con{f, fs}, sl), Dr.Frs.made(Dr.Abs.frs(t, Con{f, fs}, Dr.Mark.one{}, Dr.Abs.hole()), Fl.Way.run{}, sl), Fu.one.is(t, Fl.Way.run{}, Con{f, fs}, sl)) :
         T.Made.jumps(T.Made.first(_, a), False{}, x, env, r, gs, Cd.Step.ret(v, hs), R.Hands(v, hs))
-      join.made(Dr.Abs.frs(t, Con{Dr.Fr{c, vs, mk}, fs}, Dr.Mark.one{}, Dr.Abs.hole()), a, sl, x, env, r, Some{Nil{}}, gs, hs, F.cost(Con{Dr.Fr{c, vs, mk}, fs}, R.Cx.defs(x), r), u, v, hu, hv, w,
-        F.frs.ok(Con{Dr.Fr{c, vs, mk}, fs}, t, Dr.Mark.one{}, Dr.Abs.hole(), x, env, r, True{}, h, Some{Nil{}}, 0n, gs, hs, e, M.start.hole(x, env, r)),
+      join.made(Dr.Abs.frs(t, Con{f, fs}, Dr.Mark.one{}, Dr.Abs.hole()), a, sl, x, env, r, Some{Nil{}}, gs, hs, F.cost(Con{f, fs}, R.Cx.defs(x), r), u, v, hu, hv, w,
+        F.frs.ok(Con{f, fs}, t, Dr.Mark.one{}, Dr.Abs.hole(), x, env, r, True{}, h, Some{Nil{}}, 0n, gs, hs, e, M.start.hole(x, env, r)),
         F.more.words(c, vs, mk, fs, R.Cx.defs(x), r, gs, hs, e, i => j => F.frs.words(fs, R.Cx.defs(x), r, gs, i, j)))
 
 def T.join.ok(t, x, env, r, h, sl, f, fs, gs, hs, e, a, v, k, w):

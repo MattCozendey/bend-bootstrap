@@ -104,7 +104,7 @@ def steps_none(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> 
   match again m:
     case True{} 1n++m:
       +n = F.Compiled.found(c)
-      %Equal.sym(List<&2, Names()>, T.Compiled.asks(c, [q]), Nil{}, no) : {F.Steps.go(~X, ~make, ~edit, ~propose, ~steps, 1n+m, [q], _, n, F.Step{c, held, fuel, True{}}) == F.Step{c, held, fuel, False{}} : F.Step<X>}
+      %Equal.sym(List<&2, Names()>, T.Compiled.asks(c, [q]), Nil{}, no) : {F.Steps.go(~X, ~make, ~edit, ~propose, ~steps, 1n+m, [q], _, n, F.Step{c, held, fuel, again}) == F.Step{c, held, fuel, False{}} : F.Step<X>}
       %Equal.sym(List<&2, Names()>, F.Asks.now(Nat.is_eq(n, n), Nil{}, c, [q]), Nil{}, now_none(Nat.is_eq(n, n), c, [q], no)) :
         {F.Steps.go(~X, ~make, ~edit, ~propose, ~steps, m, [q], _, n, F.Step.go(~X, ~make, ~edit, ~propose, ~steps, c, held, _, fuel)) == F.Step{c, held, fuel, False{}} : F.Step<X>}
       %Equal.sym(F.Step<X>, F.Step.go(~X, ~make, ~edit, ~propose, ~steps, c, held, Nil{}, fuel), F.Step{c, held, fuel, False{}}, step_none(~X, ~make, ~edit, ~propose, ~steps, c, held, sh, fuel)) :
@@ -166,7 +166,7 @@ def paid(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&
     == Contract.Solved{P.The(P.Seen(P.Paid.c(Pair.fst(V.Paid, V.Stay, r)), [q], limits), [q], 0n, limits), Open(X, P.Seen(P.Paid.c(Pair.fst(V.Paid, V.Stay, r)), [q], limits), held, q, True{}, Pair.snd(V.Paid, V.Stay, r)), P.Paid.fuel(Pair.fst(V.Paid, V.Stay, r)), True{}} : P.Solved(X)}:
   match r limits:
     case (+p, st) Contract.Limits{+a, +w, +n, +o}:
-      +l = {Contract.Limits{a, w, n, o} : Contract.Limits}
+      +l = {limits : Contract.Limits}
       +c2 = P.Seen(P.Paid.c(p), [q], l)
       Equal.trans(P.Solved(X), F.Solver.page.paid(~X, ~make, ~edit, ~propose, ~steps, (p, st), held, P.Limits.m(l), P.Limits.room(l), [q], [q], 0n, again), P.After(X, P.Work(~X, ~make, ~edit, ~propose, ~steps, p, held, [q], again), [q], [q], 0n, again, l, st),
         Contract.Solved{P.The(c2, [q], 0n, l), Open(X, c2, held, q, True{}, st), P.Paid.fuel(p), True{}},
@@ -182,4 +182,4 @@ def page(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&
     == Contract.Solved{P.The(Then(c, fuel, q, again, limits, st), [q], 0n, limits), Open(X, Then(c, fuel, q, again, limits, st), held, q, True{}, P.Stays(c, fuel, [q], again, st)), P.Paid.fuel(P.Ran(c, fuel, [q], again, st)), True{}} : P.Solved(X)}:
   match limits:
     case Contract.Limits{+a, +w, +n, +o}:
-      paid(~X, ~make, ~edit, ~propose, ~steps, V.Compiled.work(c, fuel, [q], again, st), held, sh, q, again, Contract.Limits{a, w, n, o}, hm, ks, pl)
+      paid(~X, ~make, ~edit, ~propose, ~steps, V.Compiled.work(c, fuel, [q], again, st), held, sh, q, again, limits, hm, ks, pl)

@@ -95,7 +95,7 @@ def Rule.quans(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, first: Bool, +k: L
     case Some{qs}:
       Rule.at(n, first, k, l, qs, Ev.Book.get(ds, k), b, A)
     case None{}:
-      None{}
+      m
 
 # the side a, which calls slow, against the other side b
 def Rule.side(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, first: Bool, +l: Binders, a: Bk.Term, b: Bk.Term, A: Bk.Term, h: Bk.Term) -> Maybe<&2, Sw.Rule>:
@@ -107,8 +107,8 @@ def Rule.side(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, first: Bool, +l: Bi
 
 def Rule.or(m: Maybe<&2, Sw.Rule>, other: Unit -> Maybe<&2, Sw.Rule>) -> Maybe<&2, Sw.Rule>:
   match m:
-    case Some{r}:
-      Some{r}
+    case Some{_}:
+      m
     case None{}:
       other(Unit{})
 
@@ -131,7 +131,7 @@ def Rule.law(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, d: Maybe<Bk.Def>) ->
     case Some{Bk.Def{_, T, _, _}}:
       Rule.binders(ds, n, Binders.of(T))
     case None{}:
-      None{}
+      d
 
 def Rule.keep(b: Bool, r: Sw.Rule) -> Maybe<&2, Sw.Rule>:
   match b:
@@ -145,7 +145,7 @@ def Rule.held(+ds: List<&2, Bk.Def>, m: Maybe<&2, Sw.Rule>) -> Maybe<&2, Sw.Rule
     case Some{+r}:
       Rule.keep(Sw.Rule.is_held(ds, r), r)
     case None{}:
-      None{}
+      m
 
 # the rule of the law n of the book ds, when it passes the test
 def Rule.of(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>) -> Maybe<&2, Sw.Rule>:
@@ -162,7 +162,7 @@ def Rules.put(m: Maybe<&2, Sw.Rule>, rs: List<&2, Sw.Rule>) -> List<&2, Sw.Rule>
 def Rules.of(+ds: List<&2, Bk.Def>, ns: List<&2, List<&2, Word(8n)>>) -> List<&2, Sw.Rule>:
   match ns:
     case Nil{}:
-      Nil{}
+      ns
     case Con{+n, rest}:
       Rules.put(Rule.of(ds, n), Rules.of(ds, rest))
 
@@ -178,7 +178,7 @@ def Hit.next(m: Maybe<&2, Hit>) -> Maybe<&2, Hit>:
     case Some{Hit{i, r}}:
       Some{Hit{1n+i, r}}
     case None{}:
-      None{}
+      m
 
 def Hit.if(b: Bool, +r: Sw.Rule, other: Unit -> Maybe<&2, Hit>) -> Maybe<&2, Hit>:
   match b:
@@ -199,7 +199,7 @@ def Hit.term(m: Maybe<&2, Hit>, xs: List<&2, Ev.Arg>) -> Maybe<Bk.Term>:
     case Some{Hit{_, Sw.Rule{_, _, _, _, b, _, _}}}:
       Some{Ev.Term.subst(b, Sw.Args.env(xs, Nil{}), 0n)}
     case None{}:
-      None{}
+      m
 
 # the call t, of the head h on xs: the other side of its rule at xs, when it has one
 def Call.swap(+rs: List<&2, Sw.Rule>, h: Bk.Term, +xs: List<&2, Ev.Arg>) -> Maybe<Bk.Term>:
@@ -221,9 +221,9 @@ def Term.pick(m: Maybe<Bk.Term>, t: Unit -> Bk.Term) -> Bk.Term:
 def Term.swap(+rs: List<&2, Sw.Rule>, t: Bk.Term) -> Bk.Term:
   match t:
     case Bk.Term.App{+q, +f, +x}:
-      Term.pick(Call.swap(rs, Ev.Term.head(Bk.Term.App{q, f, x}), Ev.Term.args(Bk.Term.App{q, f, x}, Nil{})), u => Bk.Term.App{q, Term.swap(rs, f), Term.swap(rs, x)})
+      Term.pick(Call.swap(rs, Ev.Term.head(t), Ev.Term.args(t, Nil{})), u => Bk.Term.App{q, Term.swap(rs, f), Term.swap(rs, x)})
     case Bk.Term.Ref{+k}:
-      Term.pick(Call.swap(rs, Bk.Term.Ref{k}, Nil{}), u => Bk.Term.Ref{k})
+      Term.pick(Call.swap(rs, t, Nil{}), u => t)
     case Bk.Term.Ann{x, T}:
       Bk.Term.Ann{Term.swap(rs, x), T}
     case Bk.Term.Let{q, v, f}:
@@ -281,18 +281,18 @@ def Body.swap(+rs: List<&2, Sw.Rule>, t: Bk.Term) -> Bk.Term:
     case Bk.Term.Mat{k, h, m}:
       Bk.Term.Mat{k, Body.swap(rs, h), Body.swap(rs, m)}
     case Bk.Term.Efq{}:
-      Bk.Term.Efq{}
+      t
     case Bk.Term.App{+q, +f, Bk.Term.Var{+v}}:
       +u = {Bk.Term.App{q, Body.swap(rs, f), Bk.Term.Var{v}} : Bk.Term}
-      Node.pick(Lv.Term.node(Bk.Term.App{q, f, Bk.Term.Var{v}}),
-        x => Node.keep(Lv.Term.node(u), Bk.Term.App{q, f, Bk.Term.Var{v}}, u), x => Leaf.swap(rs, Bk.Term.App{q, f, Bk.Term.Var{v}}))
+      Node.pick(Lv.Term.node(t),
+        x => Node.keep(Lv.Term.node(u), t, u), x => Leaf.swap(rs, t))
     case +u:
       Leaf.swap(rs, u)
 
 def Defs.swap(+rs: List<&2, Sw.Rule>, ds: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
   match ds:
     case Nil{}:
-      Nil{}
+      ds
     case Con{Bk.Def{k, T, v, o}, rest}:
       Con{Bk.Def{k, T, Body.swap(rs, v), o}, Defs.swap(rs, rest)}
 
@@ -301,8 +301,8 @@ def Book.swap(rs: List<&2, Sw.Rule>, ds: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
   match rs:
     case Nil{}:
       ds
-    case Con{r, rest}:
-      Defs.swap(Con{r, rest}, ds)
+    case Con{_, _}:
+      Defs.swap(rs, ds)
 
 # The gate
 # --------
@@ -378,9 +378,9 @@ def Gate.work(k: Nat) -> Nat:
 def Gate.laws(+t: Nm.Trie<Bk.Def>, js: List<&2, List<&2, Word(8n)>>) -> List<&2, Sw.Rule>:
   match js:
     case Nil{}:
-      Nil{}
+      js
     case Con{+j, +rest}:
-      Gate.asked(Gate.work(Fx.Trie.steps(t)), Con{j, rest}, Fx.Laws.book(t, Con{j, rest}))
+      Gate.asked(Gate.work(Fx.Trie.steps(t)), js, Fx.Laws.book(t, js))
 
 # the rules that the compiler swaps in the book ds
 def Fast.rules(+ds: List<&2, Bk.Def>) -> List<&2, Sw.Rule>:

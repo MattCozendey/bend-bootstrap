@@ -57,10 +57,10 @@ def Body.view(b: T.Term, +e: T.Term) -> T.Term:
       Body.view(f, T.Bnd{i, Patt.with(v, e), e})
     case T.Sus{d, t}:
       T.Term.push(Subs.join(d, e), t)
-    case T.Mtc{es, rs}:
-      T.Term.push(e, T.Mtc{es, rs})
-    case T.Loc{ks, q, vs, f}:
-      T.Term.push(e, T.Loc{ks, q, vs, f})
+    case T.Mtc{_, _}:
+      T.Term.push(e, b)
+    case T.Loc{_, _, _, _}:
+      T.Term.push(e, b)
     case b:
       T.Term.with(e, b)
 
@@ -297,15 +297,15 @@ def Lits.mins(ls: List<&2, Lit>) -> List<&2, Lit>:
       +t = Lits.mins(r)
       Con{Lit{v, i, ps, f, U32.min(i, Lits.min(t))}, t}
     case Nil{}:
-      Nil{}
+      ls
 
 # the literals after those of the number d
 def Lits.after(ls: List<&2, Lit>, +d: U32) -> List<&2, Lit>:
   match ls:
-    case Con{Lit{+v, i, ps, f, m}, +r}:
-      Bool.pick(Unit -> List<&2, Lit>, U32.is_eq(v, d), u => Lits.after(r, d), u => Con{Lit{v, i, ps, f, m}, r})(Unit{})
+    case Con{Lit{+v, _, _, _, _}, +r}:
+      Bool.pick(Unit -> List<&2, Lit>, U32.is_eq(v, d), u => Lits.after(r, d), u => ls)(Unit{})
     case Nil{}:
-      Nil{}
+      ls
 
 def Lits.cols(num: Bool, ps: T.Term) -> T.Term:
   match num:

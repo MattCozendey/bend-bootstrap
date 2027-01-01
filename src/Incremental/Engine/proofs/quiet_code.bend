@@ -118,9 +118,9 @@ def own.side(s: Nt.Side, o: Ob.Obj, +k: Name(), +nm: Name(), +p: Ob.Place, +hh: 
     case Nt.Side.call{} Ob.Obj{_, _, _, Ob.Tables{_, +cs, _, _}}:
       own.home(nm, k, own.way(Lk.Table.way(cs, Nm.Name.hash(k), Nm.Name.hash(k), k), cs, k, nm, p, hh, b, {==}, at, may))
     case Nt.Side.value{} Ob.Obj{_, _, _, Ob.Tables{_, _, _, _}}:
-      K.ff(Yes(En.Home.is_eq(Nt.Home.def{Nt.Side.call{}, nm}, Nt.Home.def{Nt.Side.value{}, k})), may)
+      K.ff(Yes(En.Home.is_eq(Nt.Home.def{Nt.Side.call{}, nm}, Nt.Home.def{s, k})), may)
     case Nt.Side.tree{} Ob.Obj{_, _, _, Ob.Tables{_, _, _, _}}:
-      K.ff(Yes(En.Home.is_eq(Nt.Home.def{Nt.Side.call{}, nm}, Nt.Home.def{Nt.Side.tree{}, k})), may)
+      K.ff(Yes(En.Home.is_eq(Nt.Home.def{Nt.Side.call{}, nm}, Nt.Home.def{s, k})), may)
 
 def u32.self(+x: U32) -> Yes(U32.is_eq(x, x)):
   Np.u32.refl(x)
@@ -130,15 +130,15 @@ def own.at(s2: Nt.Side, v: Nat, w: Nat, +o: Ob.Obj, +s: Nt.Side, +k: Name(), +nm
   may: Yes(Lk.Place.may(s2, w, p, Lk.Home.place(Nt.Home.def{s, k}, Lk.Obj.tables(o))))) -> Yes(En.Home.is_eq(Nt.Home.def{s2, nm}, Nt.Home.def{s, k})):
   match s2 v w:
     case Nt.Side.call{} 0n _:
-      K.ff(Yes(En.Home.is_eq(Nt.Home.def{Nt.Side.call{}, nm}, Nt.Home.def{s, k})), hd)
+      K.ff(Yes(En.Home.is_eq(Nt.Home.def{s2, nm}, Nt.Home.def{s, k})), hd)
     case Nt.Side.call{} 1n++a 0n:
-      K.zero.succ(Yes(En.Home.is_eq(Nt.Home.def{Nt.Side.call{}, nm}, Nt.Home.def{s, k})), a, Equal.sym(Nat, 1n+a, 0n, Me.key.inj(1n+a, 0n, low, {==}, (%key : Yes(U32.is_eq(One.Key(1n+a), _)); u32.self(One.Key(1n+a))))))
+      K.zero.succ(Yes(En.Home.is_eq(Nt.Home.def{s2, nm}, Nt.Home.def{s, k})), a, Equal.sym(Nat, 1n+a, 0n, Me.key.inj(1n+a, 0n, low, {==}, (%key : Yes(U32.is_eq(One.Key(1n+a), _)); u32.self(One.Key(1n+a))))))
     case Nt.Side.call{} 1n++a 1n++b:
       own.side(s, o, k, nm, p, hh, b, at, may)
     case Nt.Side.value{} _ _:
-      K.ff(Yes(En.Home.is_eq(Nt.Home.def{Nt.Side.value{}, nm}, Nt.Home.def{s, k})), hd)
+      K.ff(Yes(En.Home.is_eq(Nt.Home.def{s2, nm}, Nt.Home.def{s, k})), hd)
     case Nt.Side.tree{} _ _:
-      K.ff(Yes(En.Home.is_eq(Nt.Home.def{Nt.Side.tree{}, nm}, Nt.Home.def{s, k})), hd)
+      K.ff(Yes(En.Home.is_eq(Nt.Home.def{s2, nm}, Nt.Home.def{s, k})), hd)
 
 # Numbers by their keys
 # ---------------------
@@ -218,7 +218,7 @@ def used.if(c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: Ob.Obj, +o: Ob.Obj, +rest: G.R
 def used.at(g: G.Reg(), +us: Tn.Users(), +h: Nt.Home, +o: Ob.Obj, w: Tn.Used(g, us), e: {G.Get(g, h) == Some{o} : G.Obj()}) -> Tn.Uses(Ob.Obj.homes(o, Nil{}), En.Home.name(h), us):
   match g:
     case Nil{}:
-      K.none.some(Ob.Obj, Tn.Uses(Ob.Obj.homes(o, Nil{}), En.Home.name(h), us), o, e)
+      K.none.some(Ob.Obj, Tn.Uses(Ob.Obj.homes(o, g), En.Home.name(h), us), o, e)
     case Con{Nb.Part{+i, +q}, +rest}:
       (a, b) = w
       used.if(Lk.Home.cmp(h, i), h, i, q, o, rest, us, {==}, e, a, x => used.at(rest, us, h, o, b, x))
@@ -260,7 +260,7 @@ def or.left(a: Bool, -b: Bool, e: {Bool.or(a, b) == True{} : Bool}, n: {b == Fal
     case True{}:
       {==}
     case False{}:
-      Equal.trans(Bool, False{}, b, True{}, Equal.sym(Bool, b, False{}, n), e)
+      Equal.trans(Bool, a, b, True{}, Equal.sym(Bool, b, a, n), e)
 
 # FACT: and it names no hidden function of another one
 def g.keeps(+deep: Nat, +t: Tn.Turn, +u: Tn.Turn, +ts: Tn.Turns(), +s: Nt.Side, +k: Name(), +o: Ob.Obj, +g: Given(deep, t, u, ts, s, k, o)) -> {Lk.Home.keeps(Nt.Home.def{s, k}, o) == True{} : Bool}:
@@ -284,12 +284,12 @@ def uses.at(js: Q.Homes(), +k: Name(), +us: Tn.Users(), +j: Nt.Home, u: Tn.Uses(
 def tab.homes(s: Nt.Side, o: Ob.Obj, +p: Ob.Place, +hh: U32, +nm: Name(), at: {P.At(p, Tab(s, o)) == Some{P.Spot{hh, nm}} : Maybe<&2, P.Spot>}) -> Yes(En.Homes.are_in(Ob.Obj.homes(o, Nil{}), Nt.Home.def{s, nm})):
   match s o:
     case Nt.Side.call{} Ob.Obj{_, _, _, Ob.Tables{_, +cs, +vs, +ts}}:
-      P.homes.at(p, cs, Nt.Side.call{}, Ob.Table.homes(Nt.Side.value{}, vs, Ob.Table.homes(Nt.Side.tree{}, ts, Nil{})), hh, nm, at)
+      P.homes.at(p, cs, s, Ob.Table.homes(Nt.Side.value{}, vs, Ob.Table.homes(Nt.Side.tree{}, ts, Nil{})), hh, nm, at)
     case Nt.Side.value{} Ob.Obj{_, _, _, Ob.Tables{_, +cs, +vs, +ts}}:
-      P.homes.keep(cs, Nt.Side.call{}, Ob.Table.homes(Nt.Side.value{}, vs, Ob.Table.homes(Nt.Side.tree{}, ts, Nil{})), Nt.Home.def{Nt.Side.value{}, nm}, P.homes.at(p, vs, Nt.Side.value{}, Ob.Table.homes(Nt.Side.tree{}, ts, Nil{}), hh, nm, at))
+      P.homes.keep(cs, Nt.Side.call{}, Ob.Table.homes(s, vs, Ob.Table.homes(Nt.Side.tree{}, ts, Nil{})), Nt.Home.def{s, nm}, P.homes.at(p, vs, s, Ob.Table.homes(Nt.Side.tree{}, ts, Nil{}), hh, nm, at))
     case Nt.Side.tree{} Ob.Obj{_, _, _, Ob.Tables{_, +cs, +vs, +ts}}:
-      P.homes.keep(cs, Nt.Side.call{}, Ob.Table.homes(Nt.Side.value{}, vs, Ob.Table.homes(Nt.Side.tree{}, ts, Nil{})), Nt.Home.def{Nt.Side.tree{}, nm},
-        P.homes.keep(vs, Nt.Side.value{}, Ob.Table.homes(Nt.Side.tree{}, ts, Nil{}), Nt.Home.def{Nt.Side.tree{}, nm}, P.homes.at(p, ts, Nt.Side.tree{}, Nil{}, hh, nm, at)))
+      P.homes.keep(cs, Nt.Side.call{}, Ob.Table.homes(Nt.Side.value{}, vs, Ob.Table.homes(s, ts, Nil{})), Nt.Home.def{s, nm},
+        P.homes.keep(vs, Nt.Side.value{}, Ob.Table.homes(s, ts, Nil{}), Nt.Home.def{s, nm}, P.homes.at(p, ts, s, Nil{}, hh, nm, at)))
 
 # hd: whether the function v of the home at the place p is hidden
 def near.if(hd: Bool, +j: Nt.Home, +v: Nat, +us: Tn.Users(), +s: Nt.Side, +k: Name(), eh: {Lk.Home.hides(j, v) == hd : Bool}, own: Yes(Lk.Home.hides(j, v)) -> Yes(En.Home.is_eq(j, Nt.Home.def{s, k})), has: Yes(En.Names.has(En.Home.users(j, us), k))) ->
@@ -527,7 +527,7 @@ def Body.keep(b: Ob.Body, q: Maybe<&2, Ob.Place>) -> Bool:
 
 def keep.first(b: Ob.Body, rest: List<&2, Ob.Body>, +q: Maybe<&2, Ob.Place>) -> {Lk.Bodies.keep(Con{b, rest}, q) == Bool.and(Body.keep(b, q), Lk.Bodies.keep(rest, q)) : Bool}:
   match b:
-    case Ob.Body{_, _, +ps}:
+    case Ob.Body{_, _, _}:
       {==}
 
 def rev.keep(bs: List<&2, Ob.Body>, +r: List<&2, Ob.Body>, +q: Maybe<&2, Ob.Place>, e: Yes(Lk.Bodies.keep(bs, q)), f: Yes(Lk.Bodies.keep(r, q))) -> Yes(Lk.Bodies.keep(Lk.Bodies.rev(bs, r), q)):

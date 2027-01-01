@@ -97,13 +97,13 @@ def Step.same(c: Lk.Step, d: Lk.Step) -> Data:
 
 def step.eq(c: Lk.Step, d: Lk.Step, h: Step.same(c, d)) -> {c == d : Lk.Step}:
   match c d:
-    case Lk.Step{+a1, +a2, +a3, +a4, +a5} Lk.Step{+b1, +b2, +b3, +b4, +b5}:
+    case Lk.Step{+a1, +a2, +a3, +a4, _} Lk.Step{_, +b2, +b3, +b4, +b5}:
       (e1, (e2, (e3, (e4, e5)))) = h
-      %e1 : {Lk.Step{a1, a2, a3, a4, a5} == Lk.Step{_, b2, b3, b4, b5} : Lk.Step}
-      %e2 : {Lk.Step{a1, a2, a3, a4, a5} == Lk.Step{a1, _, b3, b4, b5} : Lk.Step}
-      %e3 : {Lk.Step{a1, a2, a3, a4, a5} == Lk.Step{a1, a2, _, b4, b5} : Lk.Step}
-      %e4 : {Lk.Step{a1, a2, a3, a4, a5} == Lk.Step{a1, a2, a3, _, b5} : Lk.Step}
-      %e5 : {Lk.Step{a1, a2, a3, a4, a5} == Lk.Step{a1, a2, a3, a4, _} : Lk.Step}
+      %e1 : {c == Lk.Step{_, b2, b3, b4, b5} : Lk.Step}
+      %e2 : {c == Lk.Step{a1, _, b3, b4, b5} : Lk.Step}
+      %e3 : {c == Lk.Step{a1, a2, _, b4, b5} : Lk.Step}
+      %e4 : {c == Lk.Step{a1, a2, a3, _, b5} : Lk.Step}
+      %e5 : {c == Lk.Step{a1, a2, a3, a4, _} : Lk.Step}
       {==}
 
 def edits.of(-ns: List<&2, Bd.Want>, +hs: Lk.Homes<Bui.Seen>, -k: Nat, +ts: List<&2, Nt.Home>, -st: Bd.Book) -> {Bui.Edits.new(ts, hs, Nil{}) == La.Walk.edits(Bd.Book, Bui.Walk{ns, hs, k, ts, st}) : List<&2, Lk.Edit>}:
@@ -112,8 +112,8 @@ def edits.of(-ns: List<&2, Bd.Want>, +hs: Lk.Homes<Bui.Seen>, -k: Nat, +ts: List
 def step.of(w: Bui.Walk<Bd.Book>, +rt: Ob.Obj) -> {Bui.Walk.step(w, rt) == Lk.Linked.step(Lk.Linked.empty(), rt, La.Walk.edits(Bd.Book, w)) : Lk.Step}:
   match w:
     case Bui.Walk{+ns, +hs, +k, +ts, +st}:
-      %edits.of(ns, hs, k, ts, st) : {Bui.Walk.step(Bui.Walk{ns, hs, k, ts, st}, rt) == Lk.Linked.step(Lk.Linked.empty(), rt, _) : Lk.Step}
-      step.eq(Bui.Walk.step(Bui.Walk{ns, hs, k, ts, st}, rt), Lk.Linked.step(Lk.Linked.empty(), rt, Bui.Edits.new(ts, hs, Nil{})), ({==}, ({==}, ({==}, ({==}, {==})))))
+      %edits.of(ns, hs, k, ts, st) : {Bui.Walk.step(w, rt) == Lk.Linked.step(Lk.Linked.empty(), rt, _) : Lk.Step}
+      step.eq(Bui.Walk.step(w, rt), Lk.Linked.step(Lk.Linked.empty(), rt, Bui.Edits.new(ts, hs, Nil{})), ({==}, ({==}, ({==}, ({==}, {==})))))
 
 # the runtime rt with its start
 def Rt(rt: Ob.Obj, kn: Bd.Known) -> Ob.Obj:

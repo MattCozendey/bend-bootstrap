@@ -211,7 +211,7 @@ def bytes.top.le.go(b: Bool, +regs: List<&2, Nt.Wd>, +bs: List<&2, Cd.Body>, +n:
     case True{} _:
       {==}
     case False{} e:
-      Wk.none.some(List<&2, Word(8n)>, {False{} == True{} : Bool}, w, e)
+      Wk.none.some(List<&2, Word(8n)>, {b == True{} : Bool}, w, e)
 
 def bytes.top.le(+bs: List<&2, Cd.Body>, +most: U32, +w: Mo.Bytes(),
   h: {Ls.Bodies.bytes(bs, most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}) ->
@@ -395,19 +395,19 @@ def right.of(+n: Nat, +p: Mo.Bytes(), few: Bool, r: Maybe<List<&2, Bk.Def>>, e: 
     case False{} r0:
       +f => +i => +rs => +d => +tr => h =>
         Bu.case.big(w => Mo.Right(w, r0), n, r0,
-          Mo.status.right(False{}, Sb.Locals.few(), Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(), Ss.Status.word(False{})), Spb.program.status(False{}), r0),
+          Mo.status.right(few, Sb.Locals.few(), Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(), Ss.Status.word(few)), Spb.program.status(few), r0),
           f, i, rs, d, tr, h)
     case True{} None{}:
       +f => +i => +rs => +d => +tr => h =>
-        Bu.case.none(w => Mo.Right(w, None{}), n,
-          Mo.status.right(True{}, Sb.Locals.few(), Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(), Ss.Status.word(True{})), Spb.program.status(True{}), None{}),
+        Bu.case.none(w => Mo.Right(w, r), n,
+          Mo.status.right(few, Sb.Locals.few(), Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(), Ss.Status.word(few)), Spb.program.status(few), r),
           f, i, rs, d, tr, h)
     case True{} Some{+ds}:
       +s = small(p, ds, g, e)
       +f => +i => +rs => +d => +tr => h =>
-        Bu.case.book(w => Mo.Right(w, Some{ds}), n, ds,
+        Bu.case.book(w => Mo.Right(w, r), n, ds,
           m => hs => hok => most => w => made => lim => Mo.right.prog(m, ds, hs, hok, ok(m, ds, hs, hok, s), most, w, made),
-          no => Mo.status.right(False{}, Sb.Locals.few(), Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(), Ss.Status.word(False{})), Spb.program.status(False{}), Some{ds}),
+          no => Mo.status.right(False{}, Sb.Locals.few(), Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(), Ss.Status.word(False{})), Spb.program.status(False{}), r),
           f, i, rs, d, tr, h)
 
 # A book of 2^26 bytes, or without a program
@@ -534,30 +534,30 @@ def fine.of(+n: Nat, +p: Mo.Bytes(), few: Bool, r: Maybe<List<&2, Bk.Def>>, e: {
     case False{} r0:
       +i => +rs => +ns => +tr => +m => +k => h =>
         Bu.case.big(w => Mo.Fine(w, r0), n, r0,
-          Mo.status.fine(Sb.Locals.few(), Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(), Ss.Status.word(False{})), Spb.program.status(False{}), r0),
+          Mo.status.fine(Sb.Locals.few(), Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(), Ss.Status.word(few)), Spb.program.status(few), r0),
           i, rs, ns, tr, m, k, h)
     case True{} None{}:
       +i => +rs => +ns => +tr => +m => +k => h =>
-        Bu.case.none(w => Mo.Fine(w, None{}), n, fine.none(Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(), Ss.Status.word(True{}))), i, rs, ns, tr, m, k, h)
+        Bu.case.none(w => Mo.Fine(w, r), n, fine.none(Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(), Ss.Status.word(few))), i, rs, ns, tr, m, k, h)
     case True{} Some{+ds}:
       +s = small(p, ds, g, e)
       +i => +rs => +ns => +tr => +m => +k => h =>
-        Bu.case.book(w => Mo.Fine(w, Some{ds}), n, ds,
+        Bu.case.book(w => Mo.Fine(w, r), n, ds,
           m0 => hs => hok => most => w => made => lim => Mo.fine.prog(m0, ds, hs, hok, ok(m0, ds, hs, hok, s), most, w, made),
-          no => Mo.status.fine(Sb.Locals.few(), Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(), Ss.Status.word(False{})), Spb.program.status(False{}), Some{ds}),
+          no => Mo.status.fine(Sb.Locals.few(), Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(), Ss.Status.word(False{})), Spb.program.status(False{}), r),
           i, rs, ns, tr, m, k, h)
 
 def holds.of(+n: Nat, +p: Mo.Bytes(), few: Bool, r: Maybe<List<&2, Bk.Def>>, e: {Bd.Bytes.are_few(p, 0) == few : Bool}, g: {Bk.Book.read(p) == r : Maybe<List<&2, Bk.Def>>}) ->
   Mo.Holds(Sb.Bytes.build.of(Lk.Box{}, Bd.Own{}, few, n, r), r):
   match few r:
     case False{} r0:
-      +i => +rs => +ns => +tr => +m => +k => h => +big => holds.many(Sb.Bytes.build.of(Lk.Box{}, Bd.Own{}, False{}, n, r0), p, r0, e, g, i, rs, ns, tr, m, k, h, big)
+      +i => +rs => +ns => +tr => +m => +k => h => +big => holds.many(Sb.Bytes.build.of(Lk.Box{}, Bd.Own{}, few, n, r0), p, r0, e, g, i, rs, ns, tr, m, k, h, big)
     case True{} None{}:
-      +i => +rs => +ns => +tr => +m => +k => h => +big => holds.none(Sb.Bytes.build.of(Lk.Box{}, Bd.Own{}, True{}, n, None{}), i, rs, ns, tr, m, k, h, big)
+      +i => +rs => +ns => +tr => +m => +k => h => +big => holds.none(Sb.Bytes.build.of(Lk.Box{}, Bd.Own{}, few, n, r), i, rs, ns, tr, m, k, h, big)
     case True{} Some{+ds}:
       +s = small(p, ds, g, e)
       +i => +rs => +ns => +tr => +m => +k => h => +big =>
-        Bu.case.book(w => Mo.Holds(w, Some{ds}), n, ds,
+        Bu.case.book(w => Mo.Holds(w, r), n, ds,
           m0 => hs => hok => most => w => made => lim =>
             Mo.holds.prog(m0, ds, hs, hok, ok(m0, ds, hs, hok, s), most, w, made,
               m1 => l1 => b1 => frames.fit.case(m0, ds, hs, hok, most, w, made, lim, m1, l1, b1)),
@@ -581,12 +581,12 @@ def inside.of(+n: Nat, +p: Mo.Bytes(), few: Bool, r: Maybe<List<&2, Bk.Def>>, e:
     case False{} r0:
       +f => +i => +rs => +d =>
         Bu.case.big(w => Mo.Inside(w), n, r0,
-          Mo.status.inside(False{}, Sb.Locals.few(), Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(), Ss.Status.word(False{})), Spb.program.status(False{})),
+          Mo.status.inside(few, Sb.Locals.few(), Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(), Ss.Status.word(few)), Spb.program.status(few)),
           f, i, rs, d)
     case True{} None{}:
       +f => +i => +rs => +d =>
         Bu.case.none(w => Mo.Inside(w), n,
-          Mo.status.inside(True{}, Sb.Locals.few(), Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(), Ss.Status.word(True{})), Spb.program.status(True{})),
+          Mo.status.inside(few, Sb.Locals.few(), Sb.Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(), Ss.Status.word(few)), Spb.program.status(few)),
           f, i, rs, d)
     case True{} Some{+ds}:
       +s = small(p, ds, g, e)

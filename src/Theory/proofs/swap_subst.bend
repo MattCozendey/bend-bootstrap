@@ -21,7 +21,7 @@ import ./run_ends_size.bend as Z
 def Env.map(e: List<&2, Bk.Term>, +s: List<&2, Bk.Term>, +d: Nat) -> List<&2, Bk.Term>:
   match e:
     case Nil{}:
-      Nil{}
+      e
     case Con{x, rest}:
       Con{Ev.Term.subst(x, s, d), Env.map(rest, s, d)}
 
@@ -29,14 +29,14 @@ def env.map(xs: List<&2, Ev.Arg>, -acc: List<&2, Bk.Term>, -s: List<&2, Bk.Term>
   match xs:
     case Nil{}:
       {==}
-    case Con{Ev.Arg{q, x}, rest}:
+    case Con{Ev.Arg{_, x}, rest}:
       env.map(rest, Con{x, acc}, s, d)
 
 def env.len(xs: List<&2, Ev.Arg>, +acc: List<&2, Bk.Term>) -> {List.length(&2, Bk.Term, Sw.Args.env(xs, acc)) == Nat.add(List.length(&2, Ev.Arg, xs), List.length(&2, Bk.Term, acc)) : Nat}:
   match xs:
     case Nil{}:
       {==}
-    case Con{Ev.Arg{q, +x}, +rest}:
+    case Con{Ev.Arg{_, +x}, +rest}:
       %K.add.succ(List.length(&2, Ev.Arg, rest), List.length(&2, Bk.Term, acc)) : {List.length(&2, Bk.Term, Sw.Args.env(rest, Con{x, acc})) == _ : Nat}
       env.len(rest, Con{x, acc})
 
@@ -78,7 +78,7 @@ def sub.map(e: List<&2, Bk.Term>, i: Nat, -s: List<&2, Bk.Term>, -d: Nat, h: {Na
   match e i:
     case Nil{} +i:
       K.lt.zero({Ev.Term.subst(Bk.Term.Var{i}, s, d) == Bk.Term.Var{i} : Bk.Term}, i, h)
-    case Con{x, _} 0n:
+    case Con{_, _} 0n:
       {==}
     case Con{_, rest} 1n+j:
       sub.map(rest, j, s, d, h)
@@ -121,7 +121,7 @@ def fill(+t: Bk.Term, +e: List<&2, Bk.Term>, +s: List<&2, Bk.Term>, +k: Nat, +d:
       %MS.lift_eq(e, k, z0) : {Ev.Term.subst(_, s, Nat.add(k, d)) == Ev.Term.lift(Env.map(e, s, d), k, z0) : Bk.Term}
       %MS.lift_eq(Env.map(e, s, d), k, z0) : {Ev.Term.subst(Ev.Term.lift.at(Nat.is_lt(z0, k), z0, Ev.Term.shift(Ev.Env.sub(e, Nat.sub(z0, k)), k, 0n)), s, Nat.add(k, d)) == _ : Bk.Term}
       fill.var(Nat.is_lt(z0, k), z0, e, s, k, d, {==}, h)
-    case Bk.Term.Ref{+z0}:
+    case Bk.Term.Ref{_}:
       {==}
     case Bk.Term.Ann{+z0, +z1}:
       MS.Cg.Ann(Ev.Term.subst(Ev.Term.subst(z0, e, k), s, Nat.add(k, d)), Ev.Term.subst(z0, Env.map(e, s, d), k), Ev.Term.subst(Ev.Term.subst(z1, e, k), s, Nat.add(k, d)), Ev.Term.subst(z1, Env.map(e, s, d), k), fill(z0, e, s, k, d, K.and.l(Th.Term.is_closed(z0, Nat.add(k, List.length(&2, Bk.Term, e))), Th.Term.is_closed(z1, Nat.add(k, List.length(&2, Bk.Term, e))), h)), fill(z1, e, s, k, d, K.and.r(Th.Term.is_closed(z0, Nat.add(k, List.length(&2, Bk.Term, e))), Th.Term.is_closed(z1, Nat.add(k, List.length(&2, Bk.Term, e))), h)))
@@ -143,9 +143,9 @@ def fill(+t: Bk.Term, +e: List<&2, Bk.Term>, +s: List<&2, Bk.Term>, +k: Nat, +d:
       MS.Cg.Tup(z0, Ev.Term.subst(Ev.Term.subst(z1, e, k), s, Nat.add(k, d)), Ev.Term.subst(z1, Env.map(e, s, d), k), Ev.Term.subst(Ev.Term.subst(z2, e, k), s, Nat.add(k, d)), Ev.Term.subst(z2, Env.map(e, s, d), k), fill(z1, e, s, k, d, K.and.l(Th.Term.is_closed(z1, Nat.add(k, List.length(&2, Bk.Term, e))), Th.Term.is_closed(z2, Nat.add(k, List.length(&2, Bk.Term, e))), h)), fill(z2, e, s, k, d, K.and.r(Th.Term.is_closed(z1, Nat.add(k, List.length(&2, Bk.Term, e))), Th.Term.is_closed(z2, Nat.add(k, List.length(&2, Bk.Term, e))), h)))
     case Bk.Term.Prj{+z0}:
       MS.Cg.Prj(Ev.Term.subst(Ev.Term.subst(z0, e, k), s, Nat.add(k, d)), Ev.Term.subst(z0, Env.map(e, s, d), k), fill(z0, e, s, k, d, h))
-    case Bk.Term.Enu{+z0}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+z0}:
+    case Bk.Term.Lab{_}:
       {==}
     case Bk.Term.Mat{+z0, +z1, +z2}:
       MS.Cg.Mat(z0, Ev.Term.subst(Ev.Term.subst(z1, e, k), s, Nat.add(k, d)), Ev.Term.subst(z1, Env.map(e, s, d), k), Ev.Term.subst(Ev.Term.subst(z2, e, k), s, Nat.add(k, d)), Ev.Term.subst(z2, Env.map(e, s, d), k), fill(z1, e, s, k, d, K.and.l(Th.Term.is_closed(z1, Nat.add(k, List.length(&2, Bk.Term, e))), Th.Term.is_closed(z2, Nat.add(k, List.length(&2, Bk.Term, e))), h)), fill(z2, e, s, k, d, K.and.r(Th.Term.is_closed(z1, Nat.add(k, List.length(&2, Bk.Term, e))), Th.Term.is_closed(z2, Nat.add(k, List.length(&2, Bk.Term, e))), h)))
@@ -218,9 +218,9 @@ def env.at(-rs: List<&2, Sw.Rule>, e: List<&2, Bk.Term>, e2: List<&2, Bk.Term>, 
     case Nil{} Nil{} +i:
       Sw.Swap.var{Nat.add(i, d), shift.zero(i, d), shift.zero(i, d)}
     case Nil{} Con{+y, +more} +i:
-      Empty.absurd(Sw.Swap<rs, Ev.Term.shift(Bk.Term.Var{i}, d, 0n), Ev.Term.shift(Ev.Env.sub(Con{y, more}, i), d, 0n)>, h)
+      Empty.absurd(Sw.Swap<rs, Ev.Term.shift(Bk.Term.Var{i}, d, 0n), Ev.Term.shift(Ev.Env.sub(e2, i), d, 0n)>, h)
     case Con{+x, +rest} Nil{} +i:
-      Empty.absurd(Sw.Swap<rs, Ev.Term.shift(Ev.Env.sub(Con{x, rest}, i), d, 0n), Ev.Term.shift(Bk.Term.Var{i}, d, 0n)>, h)
+      Empty.absurd(Sw.Swap<rs, Ev.Term.shift(Ev.Env.sub(e, i), d, 0n), Ev.Term.shift(Bk.Term.Var{i}, d, 0n)>, h)
     case Con{+x, _} Con{+x2, _} 0n:
       (s, t) = h
       (c, u) = t
@@ -228,7 +228,7 @@ def env.at(-rs: List<&2, Sw.Rule>, e: List<&2, Bk.Term>, e2: List<&2, Bk.Term>, 
       %MS.closed_up(x, d, 0n, c) : Sw.Swap<rs, _, Ev.Term.shift(x2, d, 0n)>
       %MS.closed_up(x2, d, 0n, c2) : Sw.Swap<rs, x, _>
       s
-    case Con{+x, rest} Con{+x2, rest2} 1n+j:
+    case Con{_, rest} Con{_, rest2} 1n+j:
       (_, t) = h
       (_, u) = t
       (_, r) = u
@@ -243,44 +243,44 @@ def var.subst(b: Bool, -rs: List<&2, Sw.Rule>, +e: List<&2, Bk.Term>, +e2: List<
 
 def type.subst(t: Bk.Term, -e: List<&2, Bk.Term>, -d: Nat, h: {Sw.Term.is_type(t) == True{} : Bool}) -> {Sw.Term.is_type(Ev.Term.subst(t, e, d)) == True{} : Bool}:
   match t:
-    case Bk.Term.Var{+z0}:
-      K.ff({Sw.Term.is_type(Ev.Term.subst(Bk.Term.Var{z0}, e, d)) == True{} : Bool}, h)
-    case Bk.Term.Ref{+z0}:
-      K.ff({Sw.Term.is_type(Ev.Term.subst(Bk.Term.Ref{z0}, e, d)) == True{} : Bool}, h)
-    case Bk.Term.Ann{+z0, +z1}:
-      K.ff({Sw.Term.is_type(Ev.Term.subst(Bk.Term.Ann{z0, z1}, e, d)) == True{} : Bool}, h)
-    case Bk.Term.Let{+z0, +z1, +z2}:
-      K.ff({Sw.Term.is_type(Ev.Term.subst(Bk.Term.Let{z0, z1, z2}, e, d)) == True{} : Bool}, h)
-    case Bk.Term.Typ{+z0}:
+    case Bk.Term.Var{_}:
+      K.ff({Sw.Term.is_type(Ev.Term.subst(t, e, d)) == True{} : Bool}, h)
+    case Bk.Term.Ref{_}:
+      K.ff({Sw.Term.is_type(Ev.Term.subst(t, e, d)) == True{} : Bool}, h)
+    case Bk.Term.Ann{_, _}:
+      K.ff({Sw.Term.is_type(Ev.Term.subst(t, e, d)) == True{} : Bool}, h)
+    case Bk.Term.Let{_, _, _}:
+      K.ff({Sw.Term.is_type(Ev.Term.subst(t, e, d)) == True{} : Bool}, h)
+    case Bk.Term.Typ{_}:
       {==}
-    case Bk.Term.Min{+z0, +z1}:
-      K.ff({Sw.Term.is_type(Ev.Term.subst(Bk.Term.Min{z0, z1}, e, d)) == True{} : Bool}, h)
-    case Bk.Term.All{+z0, +z1, +z2}:
+    case Bk.Term.Min{_, _}:
+      K.ff({Sw.Term.is_type(Ev.Term.subst(t, e, d)) == True{} : Bool}, h)
+    case Bk.Term.All{_, _, _}:
       {==}
-    case Bk.Term.Lam{+z0, +z1}:
-      K.ff({Sw.Term.is_type(Ev.Term.subst(Bk.Term.Lam{z0, z1}, e, d)) == True{} : Bool}, h)
-    case Bk.Term.App{+z0, +z1, +z2}:
-      K.ff({Sw.Term.is_type(Ev.Term.subst(Bk.Term.App{z0, z1, z2}, e, d)) == True{} : Bool}, h)
-    case Bk.Term.Sig{+z0, +z1, +z2}:
+    case Bk.Term.Lam{_, _}:
+      K.ff({Sw.Term.is_type(Ev.Term.subst(t, e, d)) == True{} : Bool}, h)
+    case Bk.Term.App{_, _, _}:
+      K.ff({Sw.Term.is_type(Ev.Term.subst(t, e, d)) == True{} : Bool}, h)
+    case Bk.Term.Sig{_, _, _}:
       {==}
-    case Bk.Term.Tup{+z0, +z1, +z2}:
-      K.ff({Sw.Term.is_type(Ev.Term.subst(Bk.Term.Tup{z0, z1, z2}, e, d)) == True{} : Bool}, h)
-    case Bk.Term.Prj{+z0}:
-      K.ff({Sw.Term.is_type(Ev.Term.subst(Bk.Term.Prj{z0}, e, d)) == True{} : Bool}, h)
-    case Bk.Term.Enu{+z0}:
+    case Bk.Term.Tup{_, _, _}:
+      K.ff({Sw.Term.is_type(Ev.Term.subst(t, e, d)) == True{} : Bool}, h)
+    case Bk.Term.Prj{_}:
+      K.ff({Sw.Term.is_type(Ev.Term.subst(t, e, d)) == True{} : Bool}, h)
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+z0}:
-      K.ff({Sw.Term.is_type(Ev.Term.subst(Bk.Term.Lab{z0}, e, d)) == True{} : Bool}, h)
-    case Bk.Term.Mat{+z0, +z1, +z2}:
-      K.ff({Sw.Term.is_type(Ev.Term.subst(Bk.Term.Mat{z0, z1, z2}, e, d)) == True{} : Bool}, h)
+    case Bk.Term.Lab{_}:
+      K.ff({Sw.Term.is_type(Ev.Term.subst(t, e, d)) == True{} : Bool}, h)
+    case Bk.Term.Mat{_, _, _}:
+      K.ff({Sw.Term.is_type(Ev.Term.subst(t, e, d)) == True{} : Bool}, h)
     case Bk.Term.Efq{}:
-      K.ff({Sw.Term.is_type(Ev.Term.subst(Bk.Term.Efq{}, e, d)) == True{} : Bool}, h)
-    case Bk.Term.Eql{+z0, +z1, +z2}:
+      K.ff({Sw.Term.is_type(Ev.Term.subst(t, e, d)) == True{} : Bool}, h)
+    case Bk.Term.Eql{_, _, _}:
       {==}
     case Bk.Term.Rfl{}:
-      K.ff({Sw.Term.is_type(Ev.Term.subst(Bk.Term.Rfl{}, e, d)) == True{} : Bool}, h)
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
-      K.ff({Sw.Term.is_type(Ev.Term.subst(Bk.Term.Rwt{z0, z1, z2}, e, d)) == True{} : Bool}, h)
+      K.ff({Sw.Term.is_type(Ev.Term.subst(t, e, d)) == True{} : Bool}, h)
+    case Bk.Term.Rwt{_, _, _}:
+      K.ff({Sw.Term.is_type(Ev.Term.subst(t, e, d)) == True{} : Bool}, h)
 
 def env.closed(+bs: List<&2, Sw.Bind>, +xs: List<&2, Ev.Arg>, -b: Bk.Term, full: {Sw.Binds.take(bs, xs) == True{} : Bool}, cb: {Th.Term.is_closed(b, List.length(&2, Sw.Bind, bs)) == True{} : Bool}) -> {Th.Term.is_closed(b, List.length(&2, Bk.Term, Sw.Args.env(xs, Nil{}))) == True{} : Bool}:
   %Equal.sym(Nat, List.length(&2, Bk.Term, Sw.Args.env(xs, Nil{})), Nat.add(List.length(&2, Ev.Arg, xs), 0n), env.len(xs, Nil{})) : {Th.Term.is_closed(b, _) == True{} : Bool}

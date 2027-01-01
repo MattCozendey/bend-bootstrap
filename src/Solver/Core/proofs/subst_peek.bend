@@ -43,10 +43,10 @@ def env_later(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +a: St
   match e es:
     case Nil{} Nil{}:
       Unit{}
-    case Nil{} Con{T, more}:
-      Empty.absurd(Env(c, w2, Nil{}, Con{T, more}), p)
-    case Con{t, rest} Nil{}:
-      Empty.absurd(Env(c, w2, Con{t, rest}, Nil{}), p)
+    case Nil{} Con{T, _}:
+      Empty.absurd(Env(c, w2, e, es), p)
+    case Con{_, _} Nil{}:
+      Empty.absurd(Env(c, w2, e, es), p)
     case Con{t, rest} Con{+T, more}:
       (h, r) = p
       (i, tt) = h
@@ -71,25 +71,25 @@ type Value<-c: St.Ctx, -w: Mg.Rows, -x: U32, -es: List<&2, Bk.Term>, -j: Nat> is
 
 def value_next(-c: St.Ctx, -w: Mg.Rows, -x: U32, -T: Bk.Term, -more: List<&2, Bk.Term>, -j: Nat, p: Value<c, w, x, more, j>) -> Value<c, w, x, Con{T, more}, 1n+j>:
   match p:
-    case Value{V, px, tv, eV}:
-      Value{V, px, tv, eV}
+    case Value{V, _, _, _}:
+      p
 
 def env_get(-c: St.Ctx, -w: Mg.Rows, e: List<&2, U32>, es: List<&2, Bk.Term>, j: Nat, +fj: Fits(j), h: {Nat.is_lt(j, List.length(&2, Bk.Term, es)) == True{} : Bool}, p: Env(c, w, e, es)) -> Value<c, w, E.Env.get(e, U.U(j)), es, j>:
   match e es j:
     case Nil{} Nil{} +j:
-      K.lt.zero(Value<c, w, E.Env.get(Nil{}, U.U(j)), Nil{}, j>, j, h)
-    case Nil{} Con{T, more} +j:
-      Empty.absurd(Value<c, w, E.Env.get(Nil{}, U.U(j)), Con{T, more}, j>, p)
-    case Con{t, rest} Nil{} +j:
-      Empty.absurd(Value<c, w, E.Env.get(Con{t, rest}, U.U(j)), Nil{}, j>, p)
-    case Con{+t, rest} Con{+T, more} 0n:
+      K.lt.zero(Value<c, w, E.Env.get(e, U.U(j)), e, j>, j, h)
+    case Nil{} Con{T, _} +j:
+      Empty.absurd(Value<c, w, E.Env.get(e, U.U(j)), es, j>, p)
+    case Con{_, _} Nil{} +j:
+      Empty.absurd(Value<c, w, E.Env.get(e, U.U(j)), es, j>, p)
+    case Con{_, _} Con{+T, _} 0n:
       (i, _) = p
       (i, tt) = i
       Value{T, i, tt, {==}}
     case Con{+t, +rest} Con{+T, +more} 1n++j:
       (_, r) = p
-      %Equal.sym(Bool, U32.is_zero(U.U(1n+j)), False{}, Bi.zero_u(j, fj)) : Value<c, w, E.Env.get.go(Con{t, rest}, _, U.U(1n+j)), Con{T, more}, 1n+j>
-      %Equal.sym(U32, U32.sub(U.U(1n+j), 1), U.U(j), U321.succ.pred(j)) : Value<c, w, E.Env.get.go(rest, U32.is_zero(_), _), Con{T, more}, 1n+j>
+      %Equal.sym(Bool, U32.is_zero(U.U(1n+j)), False{}, Bi.zero_u(j, fj)) : Value<c, w, E.Env.get.go(e, _, U.U(1n+j)), es, 1n+j>
+      %Equal.sym(U32, U32.sub(U.U(1n+j), 1), U.U(j), U321.succ.pred(j)) : Value<c, w, E.Env.get.go(rest, U32.is_zero(_), _), es, 1n+j>
       value_next(c, w, E.Env.get(rest, U.U(j)), T, more, j, env_get(c, w, rest, more, j, N.fits.pred(32n, j, fj), h, r))
 
 # The look
@@ -156,14 +156,14 @@ def loose_go(-c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +t: U32, +X:
   match b1:
     case True{}:
       Loosed{S.Ref.loose(t),
-        (%Equal.sym(Bool, U32.is_lt(S.Ref.loose(t), 3), True{}, e1) : {S.Loose.go(Bool.pick(Nat, _, 0n, Bool.pick(Nat, S.Ref.is(t, S.K.VAR()), 1n, 2n)), St.st(m), t) == (St.st(m), S.Ref.loose(t)) : S.St & U32};
+        (%Equal.sym(Bool, U32.is_lt(S.Ref.loose(t), 3), b1, e1) : {S.Loose.go(Bool.pick(Nat, _, 0n, Bool.pick(Nat, S.Ref.is(t, S.K.VAR()), 1n, 2n)), St.st(m), t) == (St.st(m), S.Ref.loose(t)) : S.St & U32};
          {==}),
-        (%Equal.sym(U32, S.Ref.loose(t), S.Mask.loose(mm), Equal.trans(U32, S.Ref.loose(t), U32.min(S.Mask.loose(mm), 3), S.Mask.loose(mm), lm, min_lt(S.Mask.loose(mm), (%lm : {U32.is_lt(_, 3) == True{} : Bool}; e1)))) : {U32.to_nat(_) == Mg.Term.loose(X) : Nat};
+        (%Equal.sym(U32, S.Ref.loose(t), S.Mask.loose(mm), Equal.trans(U32, S.Ref.loose(t), U32.min(S.Mask.loose(mm), 3), S.Mask.loose(mm), lm, min_lt(S.Mask.loose(mm), (%lm : {U32.is_lt(_, 3) == b1 : Bool}; e1)))) : {U32.to_nat(_) == Mg.Term.loose(X) : Nat};
          cl)}
     case False{}:
       Loosed{S.Mask.loose(mm),
-        (%Equal.sym(Bool, U32.is_lt(S.Ref.loose(t), 3), False{}, e1) : {S.Loose.go(Bool.pick(Nat, _, 0n, Bool.pick(Nat, S.Ref.is(t, S.K.VAR()), 1n, 2n)), St.st(m), t) == (St.st(m), S.Mask.loose(mm)) : S.St & U32};
-         %Equal.sym(Bool, S.Ref.is(t, S.K.VAR()), False{}, e2) : {S.Loose.go(Bool.pick(Nat, False{}, 0n, Bool.pick(Nat, _, 1n, 2n)), St.st(m), t) == (St.st(m), S.Mask.loose(mm)) : S.St & U32};
+        (%Equal.sym(Bool, U32.is_lt(S.Ref.loose(t), 3), b1, e1) : {S.Loose.go(Bool.pick(Nat, _, 0n, Bool.pick(Nat, S.Ref.is(t, S.K.VAR()), 1n, 2n)), St.st(m), t) == (St.st(m), S.Mask.loose(mm)) : S.St & U32};
+         %Equal.sym(Bool, S.Ref.is(t, S.K.VAR()), b1, e2) : {S.Loose.go(Bool.pick(Nat, b1, 0n, Bool.pick(Nat, _, 1n, 2n)), St.st(m), t) == (St.st(m), S.Mask.loose(mm)) : S.St & U32};
          %Equal.sym(S.View, S.Row.view(St.st(m), t), S.View{St.st(m), mm, a, b, cc}, St.view_is(c, w, m, ok, t, mm, a, b, cc, X, r)) : {S.Loose.row(_) == (St.st(m), S.Mask.loose(mm)) : S.St & U32};
          {==}),
         cl}
@@ -171,7 +171,7 @@ def loose_go(-c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +t: U32, +X:
 def loose_row(-c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +t: U32, +X: Bk.Term, +mm: U32, -a: U32, -b: U32, -cc: U32, +r: Mg.Rowed<w, t, mm, a, b, cc, X>, e2: {S.Ref.is(t, S.K.VAR()) == False{} : Bool}) -> Loosed<m, t, X>:
   match r:
     case Mg.Rowed{+in, +km, +lm, +cl, +nf}:
-      loose_go(c, w, m, ok, t, X, mm, a, b, cc, Mg.Rowed{in, km, lm, cl, nf}, U32.is_lt(S.Ref.loose(t), 3), {==}, e2, lm, cl)
+      loose_go(c, w, m, ok, t, X, mm, a, b, cc, r, U32.is_lt(S.Ref.loose(t), 3), {==}, e2, lm, cl)
 
 # Kinds
 # -----
@@ -395,7 +395,7 @@ def env_var(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, +e:
 ) -> Looked<c, w, m, E.Sub.env{e}, Pa.Sb.env{es}, d, X, E.Peek.env(Bool.pick(Nat, False{}, 0n, Bool.pick(Nat, True{}, Bool.pick(Nat, b, 0n, 1n), Bool.pick(Nat, U32.is_zero(U.U(d)), 2n, 3n))), St.st(m), t, U.U(d))>:
   match b:
     case True{}:
-      stay(c, w, m, ok, E.Sub.env{e}, Pa.Sb.env{es}, d, t, X, pt, (%Equal.sym(Nat, Mg.Term.loose(X), 1n+U32.to_nat(S.Ref.at(t)), ln) : {Nat.is_le(_, d) == True{} : Bool}; K.lt.le(U32.to_nat(S.Ref.at(t)), d, el)), {==})
+      stay(c, w, m, ok, E.Sub.env{e}, Pa.Sb.env{es}, d, t, X, pt, (%Equal.sym(Nat, Mg.Term.loose(X), 1n+U32.to_nat(S.Ref.at(t)), ln) : {Nat.is_le(_, d) == b : Bool}; K.lt.le(U32.to_nat(S.Ref.at(t)), d, el)), {==})
     case False{}:
       +i = U32.to_nat(S.Ref.at(t))
       +le = K.lt.not(i, d, el)
@@ -411,7 +411,7 @@ def env_row.if(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, 
   match z:
     case True{}:
       stay(c, w, m, ok, E.Sub.env{e}, Pa.Sb.env{es}, d, t, X, pt,
-        (%el : {Nat.is_le(_, d) == True{} : Bool}; %Bi.nat_u(d, fd) : {Nat.is_le(U32.to_nat(l), _) == True{} : Bool}; Q.le.nat(l, U.U(d), ez)), {==})
+        (%el : {Nat.is_le(_, d) == z : Bool}; %Bi.nat_u(d, fd) : {Nat.is_le(U32.to_nat(l), _) == z : Bool}; Q.le.nat(l, U.U(d), ez)), {==})
     case False{}:
       rowed(c, w, m, ok, E.Sub.env{e}, Pa.Sb.env{es}, d, t, X, k, mm, a, b, cc, ek, r, nd2)
 
@@ -438,15 +438,15 @@ def var_loose(-t: U32, -X: Bk.Term, eX: {X == Bk.Term.Var{U32.to_nat(S.Ref.at(t)
 
 def env_open(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, +e: List<&2, U32>, +X: Bk.Term, +es: List<&2, Bk.Term>, +d: Nat, +fd: Fits(d), +pt: St.Is(c, w, t, X), +pe: Env(c, w, e, es), +nd: Pa.Needs(X, d, List.length(&2, Bk.Term, es)), +ne: {S.Ref.is_closed(t) == False{} : Bool}, l: Lk.Look<c, w, t, X>) -> Looked<c, w, m, E.Sub.env{e}, Pa.Sb.env{es}, d, X, E.Peek.env(Bool.pick(Nat, False{}, 0n, Bool.pick(Nat, S.Ref.is(t, S.K.VAR()), Bool.pick(Nat, U32.is_lt(S.Ref.at(t), U.U(d)), 0n, 1n), Bool.pick(Nat, U32.is_zero(U.U(d)), 2n, 3n))), St.st(m), t, U.U(d))>:
   match l:
-    case Lk.Look.old{cl, nn}:
+    case Lk.Look.old{cl, _}:
       Tm.no(Looked<c, w, m, E.Sub.env{e}, Pa.Sb.env{es}, d, X, E.Peek.env(Bool.pick(Nat, False{}, 0n, Bool.pick(Nat, S.Ref.is(t, S.K.VAR()), Bool.pick(Nat, U32.is_lt(S.Ref.at(t), U.U(d)), 0n, 1n), Bool.pick(Nat, U32.is_zero(U.U(d)), 2n, 3n))), St.st(m), t, U.U(d))>, (%ne : {_ == True{} : Bool}; cl))
-    case Lk.Look.free{ek, cl, nw, eX}:
+    case Lk.Look.free{_, cl, _, _}:
       Tm.no(Looked<c, w, m, E.Sub.env{e}, Pa.Sb.env{es}, d, X, E.Peek.env(Bool.pick(Nat, False{}, 0n, Bool.pick(Nat, S.Ref.is(t, S.K.VAR()), Bool.pick(Nat, U32.is_lt(S.Ref.at(t), U.U(d)), 0n, 1n), Bool.pick(Nat, U32.is_zero(U.U(d)), 2n, 3n))), St.st(m), t, U.U(d))>, (%ne : {_ == True{} : Bool}; cl))
-    case Lk.Look.enu{ks, ek, cl, eX}:
+    case Lk.Look.enu{_, _, cl, _}:
       Tm.no(Looked<c, w, m, E.Sub.env{e}, Pa.Sb.env{es}, d, X, E.Peek.env(Bool.pick(Nat, False{}, 0n, Bool.pick(Nat, S.Ref.is(t, S.K.VAR()), Bool.pick(Nat, U32.is_lt(S.Ref.at(t), U.U(d)), 0n, 1n), Bool.pick(Nat, U32.is_zero(U.U(d)), 2n, 3n))), St.st(m), t, U.U(d))>, (%ne : {_ == True{} : Bool}; cl))
-    case Lk.Look.flt{mm, a, b, cc, ek, r, tX, be}:
+    case Lk.Look.flt{_, _, _, _, _, _, tX, _}:
       Tm.no(Looked<c, w, m, E.Sub.env{e}, Pa.Sb.env{es}, d, X, E.Peek.env(Bool.pick(Nat, False{}, 0n, Bool.pick(Nat, S.Ref.is(t, S.K.VAR()), Bool.pick(Nat, U32.is_lt(S.Ref.at(t), U.U(d)), 0n, 1n), Bool.pick(Nat, U32.is_zero(U.U(d)), 2n, 3n))), St.st(m), t, U.U(d))>, (%ne : {_ == True{} : Bool}; Sl.tight_is(c, w, t, X, pt, tX)))
-    case Lk.Look.var{ek, nn, lo, lt, +eX}:
+    case Lk.Look.var{ek, _, _, _, +eX}:
       %Equal.sym(Bool, S.Ref.is(t, S.K.VAR()), True{}, Bi.is_kind(t, 23n, 23, ek)) : Looked<c, w, m, E.Sub.env{e}, Pa.Sb.env{es}, d, X, E.Peek.env(Bool.pick(Nat, False{}, 0n, Bool.pick(Nat, _, Bool.pick(Nat, U32.is_lt(S.Ref.at(t), U.U(d)), 0n, 1n), Bool.pick(Nat, U32.is_zero(U.U(d)), 2n, 3n))), St.st(m), t, U.U(d))>
       %Equal.sym(Bool, U32.is_lt(S.Ref.at(t), U.U(d)), Nat.is_lt(U32.to_nat(S.Ref.at(t)), d), lt_nat_u(S.Ref.at(t), d, fd)) : Looked<c, w, m, E.Sub.env{e}, Pa.Sb.env{es}, d, X, E.Peek.env(Bool.pick(Nat, False{}, 0n, Bool.pick(Nat, True{}, Bool.pick(Nat, _, 0n, 1n), Bool.pick(Nat, U32.is_zero(U.U(d)), 2n, 3n))), St.st(m), t, U.U(d))>
       env_var(c, w, m, ok, t, e, X, es, d, fd, pt, pe, nd, var_loose(t, X, eX), eX, Nat.is_lt(U32.to_nat(S.Ref.at(t)), d), {==})
@@ -458,7 +458,7 @@ def env_open(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, +e
 def env_way(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, +e: List<&2, U32>, +X: Bk.Term, +es: List<&2, Bk.Term>, +d: Nat, +fd: Fits(d), +pt: St.Is(c, w, t, X), +pe: Env(c, w, e, es), +nd: Pa.Needs(X, d, List.length(&2, Bk.Term, es)), z: Bool, +ez: {S.Ref.is_closed(t) == z : Bool}, l: Lk.Look<c, w, t, X>) -> Looked<c, w, m, E.Sub.env{e}, Pa.Sb.env{es}, d, X, E.Peek.env(Bool.pick(Nat, z, 0n, Bool.pick(Nat, S.Ref.is(t, S.K.VAR()), Bool.pick(Nat, U32.is_lt(S.Ref.at(t), U.U(d)), 0n, 1n), Bool.pick(Nat, U32.is_zero(U.U(d)), 2n, 3n))), St.st(m), t, U.U(d))>:
   match z:
     case True{}:
-      stay(c, w, m, ok, E.Sub.env{e}, Pa.Sb.env{es}, d, t, X, pt, (%Equal.sym(Nat, Mg.Term.loose(X), 0n, Sl.is_tight(c, w, t, X, pt, ez)) : {Nat.is_le(_, d) == True{} : Bool}; K.le.of_zero(d)), {==})
+      stay(c, w, m, ok, E.Sub.env{e}, Pa.Sb.env{es}, d, t, X, pt, (%Equal.sym(Nat, Mg.Term.loose(X), 0n, Sl.is_tight(c, w, t, X, pt, ez)) : {Nat.is_le(_, d) == z : Bool}; K.le.of_zero(d)), {==})
     case False{}:
       env_open(c, w, m, ok, t, e, X, es, d, fd, pt, pe, nd, ez, l)
 
@@ -474,7 +474,7 @@ def low_below(+v: U32, +top: U32, +V: Bk.Term, +X: Bk.Term, +R: Bk.Term, h: {Mg.
 
 def names_ok(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> St.NamesOk<St.Ctx.N(c)>:
   match ok:
-    case St.Ok{no, x0, d, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, ml, wk}:
+    case St.Ok{no, _, _, _, _, _, _, _, _, _, _, _, _, _, _}:
       no
 
 def low_old(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>, +t: U32, +v: U32, +top: U32, +V: Bk.Term, +X: Bk.Term, pt: St.Is(c, w, t, X), nn: {Mg.Ref.is_new(t) == False{} : Bool}) -> {Pa.Low(Pa.Sb.pick{v, top, V}, X, X) == True{} : Bool}:
@@ -491,18 +491,18 @@ def zeros_len(n: Nat) -> {List.length(&2, Word(8n), Mg.Zeros(n)) == n : Nat}:
 def low_level(+n: Nat, +k: Nat, e: {Nat.is_eq(n, k) == False{} : Bool}, l: Bool, +el: {Nat.is_lt(n, 1n+k) == l : Bool}) -> {Pa.Imp(l, Nat.is_lt(n, k)) == True{} : Bool}:
   match l:
     case True{}:
-      Pa.imp_yes(True{}, Nat.is_lt(n, k), Pa.lt_split(n, k, el, e))
+      Pa.imp_yes(l, Nat.is_lt(n, k), Pa.lt_split(n, k, el, e))
     case False{}:
-      Pa.imp_no(False{}, Nat.is_lt(n, k), {==})
+      Pa.imp_no(l, Nat.is_lt(n, k), {==})
 
 def eq_nat_no(b: Bool, +x: U32, +y: U32, +e: {Nat.is_eq(U32.to_nat(x), U32.to_nat(y)) == b : Bool}, ne: {U32.is_eq(x, y) == False{} : Bool}) -> {b == False{} : Bool}:
   match b:
     case False{}:
       {==}
     case True{}:
-      Tm.no({True{} == False{} : Bool},
-        (%ne : {_ == True{} : Bool};
-         %Equal.trans(U32, y, U.U(U32.to_nat(y)), x, Equal.sym(U32, U.U(U32.to_nat(y)), y, Bi.u_of(y)), (%K.eq.nat(U32.to_nat(x), U32.to_nat(y), e) : {U.U(_) == x : U32}; Bi.u_of(x))) : {U32.is_eq(_, y) == True{} : Bool};
+      Tm.no({b == False{} : Bool},
+        (%ne : {_ == b : Bool};
+         %Equal.trans(U32, y, U.U(U32.to_nat(y)), x, Equal.sym(U32, U.U(U32.to_nat(y)), y, Bi.u_of(y)), (%K.eq.nat(U32.to_nat(x), U32.to_nat(y), e) : {U.U(_) == x : U32}; Bi.u_of(x))) : {U32.is_eq(_, y) == b : Bool};
          Q.eq.same(y)))
 
 def low_free(+t: U32, +v: U32, +top: U32, +V: Bk.Term, +ne: {U32.is_eq(t, v) == False{} : Bool}, +hk: {S.Ref.kind(t) == 16 : U32}, +hc: {U32.and(t, 1610612736) == 0 : U32}, +hn: {Mg.Ref.is_new(t) == True{} : Bool},
@@ -512,15 +512,15 @@ def low_free(+t: U32, +v: U32, +top: U32, +V: Bk.Term, +ne: {U32.is_eq(t, v) == 
     case False{} _:
       {==}
     case True{} True{}:
-      Tm.no({Pa.Imp(Mg.Term.below(Bk.Term.Ref{Mg.Free.name(S.Ref.at(t))}, 1n+U32.to_nat(top)), Mg.Term.below(Bk.Term.Ref{Mg.Free.name(S.Ref.at(t))}, U32.to_nat(top))) == True{} : Bool},
-        (%ne : {_ == True{} : Bool};
-         %Bi.free_bits(t, hk, hc, hn) : {U32.is_eq(_, v) == True{} : Bool};
-         %Equal.sym(U32, S.Ref.at(t), top, Q.eq.of(S.Ref.at(t), top, eq)) : {U32.is_eq(S.Ref.free(_), v) == True{} : Bool};
-         Q.eq.sym(v, S.Ref.free(top), True{}, eb)))
+      Tm.no({Pa.Imp(Mg.Term.below(Bk.Term.Ref{Mg.Free.name(S.Ref.at(t))}, 1n+U32.to_nat(top)), Mg.Term.below(Bk.Term.Ref{Mg.Free.name(S.Ref.at(t))}, U32.to_nat(top))) == b : Bool},
+        (%ne : {_ == b : Bool};
+         %Bi.free_bits(t, hk, hc, hn) : {U32.is_eq(_, v) == b : Bool};
+         %Equal.sym(U32, S.Ref.at(t), top, Q.eq.of(S.Ref.at(t), top, eq)) : {U32.is_eq(S.Ref.free(_), v) == b : Bool};
+         Q.eq.sym(v, S.Ref.free(top), b, eb)))
     case True{} False{}:
       +n = U32.to_nat(S.Ref.at(t))
       +k = U32.to_nat(top)
-      %Equal.sym(Nat, List.length(&2, Word(8n), Mg.Zeros(n)), n, zeros_len(n)) : {Pa.Imp(Nat.is_lt(_, 1n+k), Nat.is_lt(_, k)) == True{} : Bool}
+      %Equal.sym(Nat, List.length(&2, Word(8n), Mg.Zeros(n)), n, zeros_len(n)) : {Pa.Imp(Nat.is_lt(_, 1n+k), Nat.is_lt(_, k)) == b : Bool}
       low_level(n, k, eq_nat_no(Nat.is_eq(n, k), S.Ref.at(t), top, {==}, eq), Nat.is_lt(n, 1n+k), {==})
 
 def self_less(d: Nat) -> {Nat.sub(d, d) == 0n : Nat}:
@@ -537,7 +537,7 @@ def pick_here(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +v: U32, +
     case True{}:
       Looked.stay{m, S.Ref.var(U.U(d)), Bk.Term.Var{d}, {==}, ok, Sl.later_refl(w, m),
         (%Bi.nat_u(d, fd) : St.Is(c, w, S.Ref.var(U.U(d)), Bk.Term.Var{_}); Sl.is_var(c, w, U.U(d), eb)),
-        Pa.Shape{(%Equal.sym(Nat, Nat.add(d, 1n), 1n+Nat.add(d, 0n), K.add.succ(d, 0n)) : {Nat.is_le(1n+d, _) == True{} : Bool}; K.le.add(d, 0n)), Pa.keeps_var(d, X, d, K.le.refl(d))},
+        Pa.Shape{(%Equal.sym(Nat, Nat.add(d, 1n), 1n+Nat.add(d, 0n), K.add.succ(d, 0n)) : {Nat.is_le(1n+d, _) == b : Bool}; K.le.add(d, 0n)), Pa.keeps_var(d, X, d, K.le.refl(d))},
         St.May.yes{Pa.Good{
           (%Equal.sym(Bk.Term, X, V, eX) : {Ev.Term.subst(_, Nil{}, d) == Ev.Term.lift(Con{V, Nil{}}, d, d) : Bk.Term};
            %TS.subst_nil(V, d) : {_ == Ev.Term.lift(Con{V, Nil{}}, d, d) : Bk.Term};
@@ -584,10 +584,10 @@ def kind_is(+t: U32, +k: Nat, ek: {Mg.Knd(t) == k : Nat}) -> {S.Ref.kind(t) == U
 
 def pick_look(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, +v: U32, +top: U32, +X: Bk.Term, +V: Bk.Term, +d: Nat, +fd: Fits(d), +pt: St.Is(c, w, t, X), +pv: St.Is(c, w, v, V), +tv: Sl.Tight(V), +nd: {Nat.is_le(Mg.Term.loose(X), d) == True{} : Bool}, +ne: {U32.is_eq(t, v) == False{} : Bool}, l: Lk.Look<c, w, t, X>) -> Looked<c, w, m, E.Sub.pick{v, top}, Pa.Sb.pick{v, top, V}, d, X, E.Peek.pick(Bool.pick(Nat, False{}, 1n, Bool.pick(Nat, Bool.or(Bool.not(Mg.Ref.is_new(t)), E.Kind.stays(S.Ref.kind(t))), 0n, Bool.pick(Nat, S.Ref.is(t, S.K.FLT()), 2n, 3n))), St.st(m), t, U.U(d), top)>:
   match l:
-    case Lk.Look.old{cl, +nn}:
+    case Lk.Look.old{_, +nn}:
       %Equal.sym(Bool, Mg.Ref.is_new(t), False{}, nn) : Looked<c, w, m, E.Sub.pick{v, top}, Pa.Sb.pick{v, top, V}, d, X, E.Peek.pick(Bool.pick(Nat, False{}, 1n, Bool.pick(Nat, Bool.or(Bool.not(_), E.Kind.stays(S.Ref.kind(t))), 0n, Bool.pick(Nat, S.Ref.is(t, S.K.FLT()), 2n, 3n))), St.st(m), t, U.U(d), top)>
       pick_old(c, w, m, ok, t, v, top, X, V, d, fd, pt, pv, tv, nd, nn)
-    case Lk.Look.var{ek, +nn, lo, lt, eX}:
+    case Lk.Look.var{_, +nn, _, _, _}:
       %Equal.sym(Bool, Mg.Ref.is_new(t), False{}, nn) : Looked<c, w, m, E.Sub.pick{v, top}, Pa.Sb.pick{v, top, V}, d, X, E.Peek.pick(Bool.pick(Nat, False{}, 1n, Bool.pick(Nat, Bool.or(Bool.not(_), E.Kind.stays(S.Ref.kind(t))), 0n, Bool.pick(Nat, S.Ref.is(t, S.K.FLT()), 2n, 3n))), St.st(m), t, U.U(d), top)>
       pick_old(c, w, m, ok, t, v, top, X, V, d, fd, pt, pv, tv, nd, nn)
     case Lk.Look.free{+ek, +cl, +nw, +eX}:
@@ -596,11 +596,11 @@ def pick_look(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, +
       stay(c, w, m, ok, E.Sub.pick{v, top}, Pa.Sb.pick{v, top, V}, d, t, X, pt, nd,
         (%Equal.sym(Bk.Term, X, Bk.Term.Ref{Mg.Free.name(S.Ref.at(t))}, eX) : {Pa.Low(Pa.Sb.pick{v, top, V}, _, _) == True{} : Bool};
          low_free(t, v, top, V, ne, kind_is(t, 16n, ek), U.zero.eq(U32.and(t, 1610612736), cl), nw, U32.is_eq(v, S.Ref.free(top)), {==}, U32.is_eq(S.Ref.at(t), top), {==})))
-    case Lk.Look.enu{+ks, +ek, cl, +eX}:
+    case Lk.Look.enu{+ks, +ek, _, +eX}:
       %Equal.sym(U32, S.Ref.kind(t), U.U(20n), kind_is(t, 20n, ek)) : Looked<c, w, m, E.Sub.pick{v, top}, Pa.Sb.pick{v, top, V}, d, X, E.Peek.pick(Bool.pick(Nat, False{}, 1n, Bool.pick(Nat, Bool.or(Bool.not(Mg.Ref.is_new(t)), E.Kind.stays(_)), 0n, Bool.pick(Nat, S.Ref.is(t, S.K.FLT()), 2n, 3n))), St.st(m), t, U.U(d), top)>
       %Equal.sym(Bool, Bool.or(Bool.not(Mg.Ref.is_new(t)), True{}), True{}, K.or.t(Bool.not(Mg.Ref.is_new(t)))) : Looked<c, w, m, E.Sub.pick{v, top}, Pa.Sb.pick{v, top, V}, d, X, E.Peek.pick(Bool.pick(Nat, False{}, 1n, Bool.pick(Nat, _, 0n, Bool.pick(Nat, S.Ref.is(t, S.K.FLT()), 2n, 3n))), St.st(m), t, U.U(d), top)>
       stay(c, w, m, ok, E.Sub.pick{v, top}, Pa.Sb.pick{v, top, V}, d, t, X, pt, nd, (%Equal.sym(Bk.Term, X, Bk.Term.Enu{ks}, eX) : {Pa.Low(Pa.Sb.pick{v, top, V}, _, _) == True{} : Bool}; low_below(v, top, V, Bk.Term.Enu{ks}, Bk.Term.Enu{ks}, {==})))
-    case Lk.Look.flt{+mm, +a, +b, +cc, +ek, +r, tX, +be}:
+    case Lk.Look.flt{+mm, +a, +b, +cc, +ek, +r, _, +be}:
       pick_valued(c, w, m, ok, t, v, top, X, V, d, fd, pt, pv, tv, nd, mm, a, b, cc, ek, r, be, Mg.Ref.is_new(t), {==})
     case Lk.Look.row{+k, +mm, +a, +b, +cc, +ek, +rk, +r, +nd2}:
       pick_row(c, w, m, ok, t, v, top, X, V, d, fd, pt, pv, tv, nd, k, mm, a, b, cc, ek, r, nd2,

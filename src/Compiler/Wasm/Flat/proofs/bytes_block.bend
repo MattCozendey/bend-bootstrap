@@ -131,155 +131,155 @@ def any(r: Fa.Flat, +nw: Nat, +four: Ld.Four(nw), +f: Nt.Fn, +n: Nat, +es: List<
 def lists.end(g: Cd.Code, +a: Cd.Atom, +b: Cd.Atom, +a2: Cd.Atom, +b2: Cd.Atom, +as: List<&2, Cd.Atom>, +o: Fa.Place, +nw: Nat, +four: Ld.Four(nw), +f: Nt.Fn, +env: Fa.Env(), +kn: List<&2, By.Know>, +n: Nat, +es: List<&2, Nt.Exp>, +k: Nt.Exp, +nk: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +x: Nat, +m: Nat, +y: Nat, +st: Sa.Is(env, kn, n, es, nw, 1n), +hk: En.Near(k, nk, nw, 1n), h1: @+t: U32 -> @+w: Pi.Reg -> Fi.Fits(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, g}}}, o, env, n, bs, u), Fi.Cls.small{}, n, es, k, nw, t, w, 0n, Nat.add(x, Fi.Load(bs))), h2: @+t: U32 -> @+w: Pi.Reg -> Fi.Fits(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, g}}}, o, env, n, bs, u), Fi.Cls.mid{}, n, es, k, nw, t, w, 0n, Nat.add(m, Fi.Load(bs))), h3: @+t: U32 -> @+w: Pi.Reg -> Fi.Fits(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, g}}}, o, env, n, bs, u), Fi.Cls.large{}, n, es, k, nw, t, w, 0n, Nat.add(y, Fi.Load(bs)))) -> Holds(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, g}}}, o, env, n, bs, u), f, nw, n, es, k, Nat.add(By.Block.cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, g}}}, kn, nw, nk, x, m, y), Fi.Load(bs))):
   match g:
     case Cd.Code.ret{+p0}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.ret{p0}}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, g}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.lit{+p0}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.lit{p0}}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, g}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.eval{+p0}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.eval{p0}}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, g}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.app{+p0, +p1, +p2}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.app{p0, p1, p2}}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, g}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.apply{+p0, +p1, +p2}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.apply{p0, p1, p2}}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, g}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.call{+p0, +p1}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.call{p0, p1}}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, g}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.jump{+p0}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.jump{p0}}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, g}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.push{+p0, +p1, +p2}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.push{p0, p1, p2}}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, g}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.tup{+p0, +p1, +p2, +p3}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.tup{p0, p1, p2, p3}}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, g}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.con{+p0, +p1, +p2}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.con{p0, p1, p2}}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, g}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.clo{+p0, +p1, +p2, +p3}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.clo{p0, p1, p2, p3}}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, g}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.exp{+p0, +p1, +p2}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.exp{p0, p1, p2}}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, g}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.pap{+p0, +p1, +p2, +p3}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.pap{p0, p1, p2, p3}}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, g}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.open{+p0, +p1}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.open{p0, p1}}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, g}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.split{+p0, +p1, +p2}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.split{p0, p1, p2}}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, g}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.unpair{+p0, +p1}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.unpair{p0, p1}}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, g}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.data{+p0, +p1}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.data{p0, p1}}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, g}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.mat{+p0, +p1, +p2, +p3}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.mat{p0, p1, p2, p3}}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, g}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.case{+p0, +p1, +p2, +p3, +p4}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.case{p0, p1, p2, p3, p4}}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, g}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.rfl{+p0, +p1}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.rfl{p0, p1}}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, g}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.min{+p0, +p1}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.min{p0, p1}}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, g}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.cut{+p0, +p1}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.cut{p0, p1}}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, g}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.more{+p0, +p1, +p2}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, Cd.Code.more{p0, p1, p2}}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.cut{as, g}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.stuck{}:
       stuck(Unit{}, nw, four, f, env, kn, n, es, k, nk, bs, u, st, hk)
 
 def lists.cut(e: Cd.Code, +a: Cd.Atom, +b: Cd.Atom, +a2: Cd.Atom, +b2: Cd.Atom, +o: Fa.Place, +nw: Nat, +four: Ld.Four(nw), +f: Nt.Fn, +env: Fa.Env(), +kn: List<&2, By.Know>, +n: Nat, +es: List<&2, Nt.Exp>, +k: Nt.Exp, +nk: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +x: Nat, +m: Nat, +y: Nat, +st: Sa.Is(env, kn, n, es, nw, 1n), +hk: En.Near(k, nk, nw, 1n), h1: @+t: U32 -> @+w: Pi.Reg -> Fi.Fits(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, e}}, o, env, n, bs, u), Fi.Cls.small{}, n, es, k, nw, t, w, 0n, Nat.add(x, Fi.Load(bs))), h2: @+t: U32 -> @+w: Pi.Reg -> Fi.Fits(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, e}}, o, env, n, bs, u), Fi.Cls.mid{}, n, es, k, nw, t, w, 0n, Nat.add(m, Fi.Load(bs))), h3: @+t: U32 -> @+w: Pi.Reg -> Fi.Fits(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, e}}, o, env, n, bs, u), Fi.Cls.large{}, n, es, k, nw, t, w, 0n, Nat.add(y, Fi.Load(bs)))) -> Holds(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, e}}, o, env, n, bs, u), f, nw, n, es, k, Nat.add(By.Block.cost(Cd.Code.con{a, b, Cd.Code.con{a2, b2, e}}, kn, nw, nk, x, m, y), Fi.Load(bs))):
   match e:
     case Cd.Code.ret{+p0}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.ret{p0}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, e}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.lit{+p0}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.lit{p0}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, e}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.eval{+p0}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.eval{p0}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, e}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.app{+p0, +p1, +p2}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.app{p0, p1, p2}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, e}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.apply{+p0, +p1, +p2}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.apply{p0, p1, p2}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, e}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.call{+p0, +p1}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.call{p0, p1}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, e}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.jump{+p0}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.jump{p0}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, e}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.push{+p0, +p1, +p2}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.push{p0, p1, p2}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, e}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.tup{+p0, +p1, +p2, +p3}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.tup{p0, p1, p2, p3}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, e}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.con{+p0, +p1, +p2}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.con{p0, p1, p2}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, e}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.clo{+p0, +p1, +p2, +p3}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.clo{p0, p1, p2, p3}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, e}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.exp{+p0, +p1, +p2}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.exp{p0, p1, p2}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, e}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.pap{+p0, +p1, +p2, +p3}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.pap{p0, p1, p2, p3}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, e}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.open{+p0, +p1}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.open{p0, p1}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, e}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.split{+p0, +p1, +p2}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.split{p0, p1, p2}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, e}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.unpair{+p0, +p1}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.unpair{p0, p1}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, e}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.data{+p0, +p1}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.data{p0, p1}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, e}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.mat{+p0, +p1, +p2, +p3}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.mat{p0, p1, p2, p3}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, e}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.case{+p0, +p1, +p2, +p3, +p4}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.case{p0, p1, p2, p3, p4}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, e}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.rfl{+p0, +p1}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.rfl{p0, p1}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, e}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.min{+p0, +p1}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.min{p0, p1}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, e}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.cut{+p0, +p1}:
       lists.end(p1, a, b, a2, b2, p0, o, nw, four, f, env, kn, n, es, k, nk, bs, u, x, m, y, st, hk, h1, h2, h3)
     case Cd.Code.more{+p0, +p1, +p2}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.more{p0, p1, p2}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, e}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.stuck{}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, Cd.Code.stuck{}}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.con{a2, b2, e}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
 
 def lists(d: Cd.Code, +a: Cd.Atom, +b: Cd.Atom, +o: Fa.Place, +nw: Nat, +four: Ld.Four(nw), +f: Nt.Fn, +env: Fa.Env(), +kn: List<&2, By.Know>, +n: Nat, +es: List<&2, Nt.Exp>, +k: Nt.Exp, +nk: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +x: Nat, +m: Nat, +y: Nat, +st: Sa.Is(env, kn, n, es, nw, 1n), +hk: En.Near(k, nk, nw, 1n), h1: @+t: U32 -> @+w: Pi.Reg -> Fi.Fits(Fa.Code.flat(Cd.Code.con{a, b, d}, o, env, n, bs, u), Fi.Cls.small{}, n, es, k, nw, t, w, 0n, Nat.add(x, Fi.Load(bs))), h2: @+t: U32 -> @+w: Pi.Reg -> Fi.Fits(Fa.Code.flat(Cd.Code.con{a, b, d}, o, env, n, bs, u), Fi.Cls.mid{}, n, es, k, nw, t, w, 0n, Nat.add(m, Fi.Load(bs))), h3: @+t: U32 -> @+w: Pi.Reg -> Fi.Fits(Fa.Code.flat(Cd.Code.con{a, b, d}, o, env, n, bs, u), Fi.Cls.large{}, n, es, k, nw, t, w, 0n, Nat.add(y, Fi.Load(bs)))) -> Holds(Fa.Code.flat(Cd.Code.con{a, b, d}, o, env, n, bs, u), f, nw, n, es, k, Nat.add(By.Block.cost(Cd.Code.con{a, b, d}, kn, nw, nk, x, m, y), Fi.Load(bs))):
   match d:
     case Cd.Code.ret{+p0}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.ret{p0}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, d}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.lit{+p0}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.lit{p0}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, d}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.eval{+p0}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.eval{p0}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, d}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.app{+p0, +p1, +p2}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.app{p0, p1, p2}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, d}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.apply{+p0, +p1, +p2}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.apply{p0, p1, p2}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, d}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.call{+p0, +p1}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.call{p0, p1}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, d}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.jump{+p0}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.jump{p0}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, d}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.push{+p0, +p1, +p2}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.push{p0, p1, p2}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, d}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.tup{+p0, +p1, +p2, +p3}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.tup{p0, p1, p2, p3}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, d}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.con{+p0, +p1, +p2}:
       lists.cut(p2, a, b, p0, p1, o, nw, four, f, env, kn, n, es, k, nk, bs, u, x, m, y, st, hk, h1, h2, h3)
     case Cd.Code.clo{+p0, +p1, +p2, +p3}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.clo{p0, p1, p2, p3}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, d}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.exp{+p0, +p1, +p2}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.exp{p0, p1, p2}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, d}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.pap{+p0, +p1, +p2, +p3}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.pap{p0, p1, p2, p3}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, d}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.open{+p0, +p1}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.open{p0, p1}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, d}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.split{+p0, +p1, +p2}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.split{p0, p1, p2}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, d}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.unpair{+p0, +p1}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.unpair{p0, p1}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, d}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.data{+p0, +p1}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.data{p0, p1}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, d}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.mat{+p0, +p1, +p2, +p3}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.mat{p0, p1, p2, p3}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, d}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.case{+p0, +p1, +p2, +p3, +p4}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.case{p0, p1, p2, p3, p4}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, d}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.rfl{+p0, +p1}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.rfl{p0, p1}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, d}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.min{+p0, +p1}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.min{p0, p1}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, d}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.cut{+p0, +p1}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.cut{p0, p1}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, d}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.more{+p0, +p1, +p2}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.more{p0, p1, p2}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, d}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.stuck{}:
-      any(Fa.Code.flat(Cd.Code.con{a, b, Cd.Code.stuck{}}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(Cd.Code.con{a, b, d}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
 
 def app(d: Bool, +a: Cd.Atom, +b: Cd.Atom, +nw: Nat, +four: Ld.Four(nw), +f: Nt.Fn, +env: Fa.Env(), +kn: List<&2, By.Know>, +n: Nat, +es: List<&2, Nt.Exp>, +k: Nt.Exp, +nk: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +st: Sa.Is(env, kn, n, es, nw, 1n), +hk: En.Near(k, nk, nw, 1n)) -> Holds(Fa.Flat{Fl.Code.app{d, Fa.Atom.flat(env, a), Fa.Atom.flat(env, b)}, bs, u}, f, nw, n, es, k, Nat.add(Nat.add(By.Two(d, 42n, 50n), Nat.add(nk, Nat.add(Nat.mul(5n, By.Atom.price(a, kn, 1n)), By.Atom.price(b, kn, 1n)))), Fi.Load(bs))):
   match d:
@@ -292,50 +292,50 @@ def app(d: Bool, +a: Cd.Atom, +b: Cd.Atom, +nw: Nat, +four: Ld.Four(nw), +f: Nt.
 def block(c: Cd.Code, +o: Fa.Place, +nw: Nat, +four: Ld.Four(nw), +f: Nt.Fn, +env: Fa.Env(), +kn: List<&2, By.Know>, +n: Nat, +es: List<&2, Nt.Exp>, +k: Nt.Exp, +nk: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +x: Nat, +m: Nat, +y: Nat, +st: Sa.Is(env, kn, n, es, nw, 1n), +hk: En.Near(k, nk, nw, 1n), h1: @+t: U32 -> @+w: Pi.Reg -> Fi.Fits(Fa.Code.flat(c, o, env, n, bs, u), Fi.Cls.small{}, n, es, k, nw, t, w, 0n, Nat.add(x, Fi.Load(bs))), h2: @+t: U32 -> @+w: Pi.Reg -> Fi.Fits(Fa.Code.flat(c, o, env, n, bs, u), Fi.Cls.mid{}, n, es, k, nw, t, w, 0n, Nat.add(m, Fi.Load(bs))), h3: @+t: U32 -> @+w: Pi.Reg -> Fi.Fits(Fa.Code.flat(c, o, env, n, bs, u), Fi.Cls.large{}, n, es, k, nw, t, w, 0n, Nat.add(y, Fi.Load(bs)))) -> Holds(Fa.Code.flat(c, o, env, n, bs, u), f, nw, n, es, k, Nat.add(By.Block.cost(c, kn, nw, nk, x, m, y), Fi.Load(bs))):
   match c:
     case Cd.Code.ret{+p0}:
-      any(Fa.Code.flat(Cd.Code.ret{p0}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(c, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.lit{+p0}:
-      any(Fa.Code.flat(Cd.Code.lit{p0}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(c, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.eval{+p0}:
-      any(Fa.Code.flat(Cd.Code.eval{p0}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(c, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.app{+p0, +p1, +p2}:
       app(p0, p1, p2, nw, four, f, env, kn, n, es, k, nk, bs, u, st, hk)
     case Cd.Code.apply{+p0, +p1, +p2}:
       apply(p0, p1, p2, nw, four, f, env, kn, n, es, k, nk, bs, u, st, hk)
     case Cd.Code.call{+p0, +p1}:
-      any(Fa.Code.flat(Cd.Code.call{p0, p1}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(c, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.jump{+p0}:
-      any(Fa.Code.flat(Cd.Code.jump{p0}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(c, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.push{+p0, +p1, +p2}:
-      any(Fa.Code.flat(Cd.Code.push{p0, p1, p2}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(c, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.tup{+p0, +p1, +p2, +p3}:
-      any(Fa.Code.flat(Cd.Code.tup{p0, p1, p2, p3}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(c, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.con{+p0, +p1, +p2}:
       lists(p2, p0, p1, o, nw, four, f, env, kn, n, es, k, nk, bs, u, x, m, y, st, hk, h1, h2, h3)
     case Cd.Code.clo{+p0, +p1, +p2, +p3}:
-      any(Fa.Code.flat(Cd.Code.clo{p0, p1, p2, p3}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(c, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.exp{+p0, +p1, +p2}:
-      any(Fa.Code.flat(Cd.Code.exp{p0, p1, p2}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(c, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.pap{+p0, +p1, +p2, +p3}:
-      any(Fa.Code.flat(Cd.Code.pap{p0, p1, p2, p3}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(c, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.open{+p0, +p1}:
-      any(Fa.Code.flat(Cd.Code.open{p0, p1}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(c, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.split{+p0, +p1, +p2}:
-      any(Fa.Code.flat(Cd.Code.split{p0, p1, p2}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(c, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.unpair{+p0, +p1}:
-      any(Fa.Code.flat(Cd.Code.unpair{p0, p1}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(c, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.data{+p0, +p1}:
-      any(Fa.Code.flat(Cd.Code.data{p0, p1}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(c, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.mat{+p0, +p1, +p2, +p3}:
-      any(Fa.Code.flat(Cd.Code.mat{p0, p1, p2, p3}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(c, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.case{+p0, +p1, +p2, +p3, +p4}:
-      any(Fa.Code.flat(Cd.Code.case{p0, p1, p2, p3, p4}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(c, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.rfl{+p0, +p1}:
-      any(Fa.Code.flat(Cd.Code.rfl{p0, p1}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(c, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.min{+p0, +p1}:
       least(p0, p1, nw, four, f, env, kn, n, es, k, nk, bs, u, st, hk)
     case Cd.Code.cut{+p0, +p1}:
-      any(Fa.Code.flat(Cd.Code.cut{p0, p1}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(c, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.more{+p0, +p1, +p2}:
-      any(Fa.Code.flat(Cd.Code.more{p0, p1, p2}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(c, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
     case Cd.Code.stuck{}:
-      any(Fa.Code.flat(Cd.Code.stuck{}, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)
+      any(Fa.Code.flat(c, o, env, n, bs, u), nw, four, f, n, es, k, bs, x, m, y, h1, h2, h3)

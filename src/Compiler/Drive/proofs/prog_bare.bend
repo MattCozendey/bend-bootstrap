@@ -82,16 +82,16 @@ def side.bare(s: Nt.Side, +n: Nat, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>
       call.bare(n, T.Infos.at(ds, k, v), T.Info.at(ds, k, v), Cf.code(ds, k, v),
         (%Equal.sym(List<&2, Bool>, Dr.Info.ds(T.Info.at(ds, k, v)), Pl.Def.args(Cf.core(k, v)), T.args.same(ds, k, v, g)) : Bare(Fa.Def.call(A.Known.infos(T.Own.at(ds, k, v), T.Names.at(k, v), ds), _, Cf.code(ds, k, v)));
           (%Equal.sym(Cd.Def, Cf.code(ds, k, v), Wp.Def.with(Bw.Book.found(ds), Nv.Def.code(Nv.Sigs.of(ds), Cf.core(k, v))), T.code.with(Bw.Book.found(ds), Nv.Sigs.of(ds), Cf.core(k, v))) : Bare(Fa.Def.call(A.Known.infos(T.Own.at(ds, k, v), T.Names.at(k, v), ds), Pl.Def.args(Cf.core(k, v)), _));
-            plain.bare.with(Bw.Book.found(ds), Nt.Side.call{}, Nv.Sigs.of(ds), A.Known.infos(T.Own.at(ds, k, v), T.Names.at(k, v), ds), Cf.core(k, v)))))
+            plain.bare.with(Bw.Book.found(ds), s, Nv.Sigs.of(ds), A.Known.infos(T.Own.at(ds, k, v), T.Names.at(k, v), ds), Cf.core(k, v)))))
     case Nt.Side.value{}:
       value.bare(n, T.Infos.at(ds, k, v), T.Info.at(ds, k, v), Cf.code(ds, k, v),
         (%Equal.sym(List<&2, Bool>, Dr.Info.ds(T.Info.at(ds, k, v)), Pl.Def.args(Cf.core(k, v)), T.args.same(ds, k, v, g)) : Bare(Fa.Def.value(_, Cf.code(ds, k, v)));
           (%Equal.sym(Cd.Def, Cf.code(ds, k, v), Wp.Def.with(Bw.Book.found(ds), Nv.Def.code(Nv.Sigs.of(ds), Cf.core(k, v))), T.code.with(Bw.Book.found(ds), Nv.Sigs.of(ds), Cf.core(k, v))) : Bare(Fa.Def.value(Pl.Def.args(Cf.core(k, v)), _));
-            plain.bare.with(Bw.Book.found(ds), Nt.Side.value{}, Nv.Sigs.of(ds), A.Known.infos(T.Own.at(ds, k, v), T.Names.at(k, v), ds), Cf.core(k, v)))))
+            plain.bare.with(Bw.Book.found(ds), s, Nv.Sigs.of(ds), A.Known.infos(T.Own.at(ds, k, v), T.Names.at(k, v), ds), Cf.core(k, v)))))
     case Nt.Side.tree{}:
       %Equal.sym(Cd.Def, Cf.code(ds, k, v), Wp.Def.with(Bw.Book.found(ds), Nv.Def.code(Nv.Sigs.of(ds), Cf.core(k, v))), T.code.with(Bw.Book.found(ds), Nv.Sigs.of(ds), Cf.core(k, v))) :
         Bare(Fa.Def.tree(A.Known.infos(None{}, T.Names.at(k, v), ds), _))
-      plain.bare.with(Bw.Book.found(ds), Nt.Side.tree{}, Nv.Sigs.of(ds), A.Known.infos(None{}, T.Names.at(k, v), ds), Cf.core(k, v))
+      plain.bare.with(Bw.Book.found(ds), s, Nv.Sigs.of(ds), A.Known.infos(None{}, T.Names.at(k, v), ds), Cf.core(k, v))
 
 # The objects of a book, and its start
 # ------------------------------------
@@ -102,7 +102,7 @@ def home.of(q: Maybe<Bk.Term>, +s: Nt.Side, +n: Nat, +ds: List<&2, Bk.Def>, +k: 
       %Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Some{Cf.core(k, v)}, g) : Bare(W.Side.blocks(_, s, Bd.Known.of(n, ds)))
       side.bare(s, n, ds, k, v, g)
     case None{}:
-      %Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), None{}, g) : Bare(W.Side.blocks(_, s, Bd.Known.of(n, ds)))
+      %Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), q, g) : Bare(W.Side.blocks(_, s, Bd.Known.of(n, ds)))
       {==}
 
 def home.bare(h: Nt.Home, +n: Nat, +ds: List<&2, Bk.Def>) -> {B.Blocks.are_bare(W.Home.blocks(h, n, ds)) == True{} : Bool}:

@@ -312,8 +312,8 @@ def none.parts(d: Nat, -a: U32, -y: Lk.Layout, -r: Ps()) -> {Lk.Pages.parts(d, L
 def pair.parts(l: Lk.Pages, h: Lk.Pages, +e: Nat, +a: U32, +y: Lk.Layout, +r: Ps()) -> {Lk.Pages.parts(1n+e, Lk.Pages.pair(l, h), a, y, r) == Lk.Pages.parts(e, l, a, y, Lk.Pages.parts(e, h, U32.add(a, U32.shln(1, e)), y, r)) : Ps()}:
   match l h:
     case Lk.Pages.none{} Lk.Pages.none{}:
-      %Equal.sym(Ps(), Lk.Pages.parts(e, Lk.Pages.none{}, U32.add(a, U32.shln(1, e)), y, r), r, none.parts(e, U32.add(a, U32.shln(1, e)), y, r)) : {r == Lk.Pages.parts(e, Lk.Pages.none{}, a, y, _) : Ps()}
-      Equal.sym(Ps(), Lk.Pages.parts(e, Lk.Pages.none{}, a, y, r), r, none.parts(e, a, y, r))
+      %Equal.sym(Ps(), Lk.Pages.parts(e, l, U32.add(a, U32.shln(1, e)), y, r), r, none.parts(e, U32.add(a, U32.shln(1, e)), y, r)) : {r == Lk.Pages.parts(e, l, a, y, _) : Ps()}
+      Equal.sym(Ps(), Lk.Pages.parts(e, l, a, y, r), r, none.parts(e, a, y, r))
     case Lk.Pages.none{} Lk.Pages.page{_, _}:
       {==}
     case Lk.Pages.none{} Lk.Pages.node{_, _, _}:

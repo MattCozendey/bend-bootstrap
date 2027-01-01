@@ -203,7 +203,7 @@ def solid.open(+t: Nt.Cell, +d: Bool, +zs: Gc.Tree, +m: List<&2, Nt.Wd>, +new: L
 # a value that is a cell, when its word is no flat array
 def solid.of(h: Ss.Here, +t: Nt.Cell, +d: Bool, +zs: Gc.Tree, +w: Nt.Wd, deep: Tv.Deep(w), holds: Ss.Here.holds(h, Gc.Tree.cell{t, d, zs}, w)) -> Sh.Here.cell(h, t, d, zs, w):
   match h:
-    case Ss.Here{+m, +r, +g, +new, +old}:
+    case Ss.Here{+m, _, _, +new, +old}:
       solid.open(t, d, zs, m, new, old, w, deep, Ah.open(t, d, zs, m, new, old, w, holds))
 
 # a word that e gives and that holds the value u
@@ -237,9 +237,9 @@ def node.part(b: Bool, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss
 def node.half(b: Bool, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +a: Fl.Val, +c: Fl.Val, +w: Nt.Wd, holds: Ss.Here.holds(h, Re.Tree.of(W.Node(a, c)), w), +l: Nat, +ls: List<&2, Nt.Wd>, +g: {Nt.Wds.get(ls, l) == Some{w} : Maybe<&2, Nt.Wd>}) -> Part(h, Sl.Exp.half(l, b), ls, Side(b, a, c)):
   match b:
     case True{}:
-      Ar.half(x, fine, h, live, True{}, l, ls, w, Fl.Val.is_data(W.Node(a, c)), Node.trees(a, c), Re.Tree.of(a), Sp.tree.value(a), g, holds, {==})
+      Ar.half(x, fine, h, live, b, l, ls, w, Fl.Val.is_data(W.Node(a, c)), Node.trees(a, c), Re.Tree.of(a), Sp.tree.value(a), g, holds, {==})
     case False{}:
-      Ar.half(x, fine, h, live, False{}, l, ls, w, Fl.Val.is_data(W.Node(a, c)), Node.trees(a, c), Re.Tree.of(c), Sp.tree.value(c), g, holds, {==})
+      Ar.half(x, fine, h, live, b, l, ls, w, Fl.Val.is_data(W.Node(a, c)), Node.trees(a, c), Re.Tree.of(c), Sp.tree.value(c), g, holds, {==})
 
 # The parts are good
 # ------------------

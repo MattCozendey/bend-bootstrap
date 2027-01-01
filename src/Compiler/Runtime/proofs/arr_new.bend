@@ -241,7 +241,7 @@ def new.end(+q: Nat, +t: A.Sh, +b0: Nat, +ub: Bool, +j: Nat, +v: Nt.Wd, +w: List
   +es: {Ash.Shape.run(2n+q, v, s, fs) == Nt.Res.ret{A.Sh.word(t, b0, ub), s} : Nt.Res}, +steps: Sp.Le(Ac.Steps(max), 3n+q), +fits: {Nt.Nat.fits(Ase.Size(t, Nt.Flat.size(j))) == True{} : Bool}, h: Arg.Roomed(ds, max, Ase.Size(t, Nt.Flat.size(j)), s, Arg.Room.run(2n+q, Ase.Size(t, Nt.Flat.size(j)), s, fs))) ->
   Ad2.Tries(ds, max, s, New.run(3n+q, j, v, s, fs), j, New.tree(t, j, w)):
   match h:
-    case Tuple{+x, Tuple{+u, Tuple{ra, Tuple{mv, Tuple{is0, Inl{e}}}}}}:
+    case Tuple{_, Tuple{+u, Tuple{ra, Tuple{mv, Tuple{is0, Inl{e}}}}}}:
       +n = Nt.Flat.size(j)
       +r = A.Sh.r(t)
       +tw = A.Sh.word(t, b0, ub)

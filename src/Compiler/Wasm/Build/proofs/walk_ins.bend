@@ -59,7 +59,7 @@ def cells.true(c: Nt.Ins) -> {Lc.Cells(c, True{}) == True{} : Bool}:
 def cells.no(b: Bool, +c: Nt.Ins, e: {Lc.Cells(c, b) == False{} : Bool}) -> K.P2({b == False{} : Bool}, {Lc.Cells(c, False{}) == False{} : Bool}):
   match b:
     case True{}:
-      K.ft(K.P2({True{} == False{} : Bool}, {Lc.Cells(c, False{}) == False{} : Bool}), Equal.trans(Bool, True{}, Lc.Cells(c, True{}), False{}, Equal.sym(Bool, Lc.Cells(c, True{}), True{}, cells.true(c)), e))
+      K.ft(K.P2({b == False{} : Bool}, {Lc.Cells(c, False{}) == False{} : Bool}), Equal.trans(Bool, b, Lc.Cells(c, b), False{}, Equal.sym(Bool, Lc.Cells(c, b), b, cells.true(c)), e))
     case False{}:
       ({==}, e)
 
@@ -99,8 +99,8 @@ def ready.cell(at: Em.At, +t: Nt.Cell, +es: List<&2, Nt.Exp>, +c: Nt.Ins, -n: Na
   match at:
     case Em.At{_, Em.Hp.local{_, _}}:
       ({==}, Unit{})
-    case Em.At{+u, Em.Hp.global{}}:
-      K.ft(K.P2(Boo.True(P.Hp.is_local(Em.Hp.global{})), Ready(Em.At.hp(Em.At.past(Em.At{u, Em.Hp.global{}}, n)), c)), Equal.trans(Bool, True{}, Lc.Cells(c, True{}), False{}, Equal.sym(Bool, Lc.Cells(c, True{}), True{}, cells.true(c)), r))
+    case Em.At{_, Em.Hp.global{}}:
+      K.ft(K.P2(Boo.True(P.Hp.is_local(Em.Hp.global{})), Ready(Em.At.hp(Em.At.past(at, n)), c)), Equal.trans(Bool, True{}, Lc.Cells(c, True{}), False{}, Equal.sym(Bool, Lc.Cells(c, True{}), True{}, cells.true(c)), r))
 
 # Codes
 # -----
@@ -162,7 +162,7 @@ def jump.if(b: Bool, +f2: Nt.Fn, +n: Nat, +d: Nat, +f: Nt.Fn, +es: List<&2, Nt.E
     case True{}:
       +ps = Em.News.set(es, 0n, Con{Em.Instr.br{U32.from_nat(d)}, Nil{}})
       Boo.or.case(Fun.Fn.is(f, s, k), Fun.Exps.has(es, s, k), N.Has(Em.News.push(es, 0n, at, ps), s, k), g,
-        q => K.ft(N.Has(Em.News.push(es, 0n, at, ps), s, k), Equal.trans(Bool, True{}, Fun.Fn.is(f, s, k), False{}, Equal.sym(Bool, Fun.Fn.is(f, s, k), True{}, q), (%Sam.fn.eq(f2, f, K.and.r(Nat.is_eq(n, List.length(&2, Nt.Exp, es)), Nt.Fn.is_eq(f2, f), e)) : {Fun.Fn.is(_, s, k) == False{} : Bool}; no))),
+        q => K.ft(N.Has(Em.News.push(es, 0n, at, ps), s, k), Equal.trans(Bool, b, Fun.Fn.is(f, s, k), False{}, Equal.sym(Bool, Fun.Fn.is(f, s, k), b, q), (%Sam.fn.eq(f2, f, K.and.r(Nat.is_eq(n, List.length(&2, Nt.Exp, es)), Nt.Fn.is_eq(f2, f), e)) : {Fun.Fn.is(_, s, k) == False{} : Bool}; no))),
         q => news.has(es, 0n, at, ps, s, k, q))
     case False{}:
       puts.jump(f, es, at, s, k, g)
@@ -177,15 +177,15 @@ def jump.has(me: Em.Self, +f: Nt.Fn, +es: List<&2, Nt.Exp>, +at: Em.At, +s: Nt.S
 def ins.has(c: Nt.Ins, +n: U32, +at: Em.At, +s: Nt.Side, +k: Fun.Name(), +r: Ready(Em.At.hp(at), c), g: Boo.True(Fun.Ins.has(c, s, k)), +me: Em.Self, +no: {Own(me, s, k) == False{} : Bool}) -> N.Has(Em.Ins.code(c, n, at, me), s, k):
   match c:
     case Nt.Ins.let{+e, +c2}:
-      Boo.or.case(Fun.Exp.has(e, s, k), Fun.Ins.has(c2, s, k), N.Has(Em.Ins.code(Nt.Ins.let{e, c2}, n, at, me), s, k), g, q => P.exp.has(e, at, Em.Put.set(n, Em.Ins.code(c2, U32.inc(n), at, me)), s, k, q), q => P.exp.keep(e, at, Em.Put.set(n, Em.Ins.code(c2, U32.inc(n), at, me)), s, k, ins.has(c2, U32.inc(n), at, s, k, ready.same(Em.At.hp(at), Nt.Ins.let{e, c2}, c2, {==}, r), q, me, no)))
+      Boo.or.case(Fun.Exp.has(e, s, k), Fun.Ins.has(c2, s, k), N.Has(Em.Ins.code(c, n, at, me), s, k), g, q => P.exp.has(e, at, Em.Put.set(n, Em.Ins.code(c2, U32.inc(n), at, me)), s, k, q), q => P.exp.keep(e, at, Em.Put.set(n, Em.Ins.code(c2, U32.inc(n), at, me)), s, k, ins.has(c2, U32.inc(n), at, s, k, ready.same(Em.At.hp(at), c, c2, {==}, r), q, me, no)))
     case Nt.Ins.if{+o, +x, +y, +h, +m}:
       if.has(Em.Ins.code(h, n, at, Em.Self.in(me)), Em.Ins.code(m, n, at, Em.Self.in(me)), h, m, o, x, y, at, s, k, g, K.p2.fst(Ready(Em.At.hp(at), h), Ready(Em.At.hp(at), m), ready.if(Em.At.hp(at), o, x, y, h, m, r)), K.p2.snd(Ready(Em.At.hp(at), h), Ready(Em.At.hp(at), m), ready.if(Em.At.hp(at), o, x, y, h, m, r)), +i => q => ins.has(h, n, at, s, k, i, q, Em.Self.in(me), own.in(me, s, k, no)), +i => q => ins.has(m, n, at, s, k, i, q, Em.Self.in(me), own.in(me, s, k, no)))
     case Nt.Ins.cell{+t, +es, +c2}:
-      Boo.or.case(Fun.Exps.has(es, s, k), Fun.Ins.has(c2, s, k), N.Has(Em.Ins.code(Nt.Ins.cell{t, es, c2}, n, at, me), s, k), g, q => P.cell.has(Em.At.hp(at), t, es, at, Em.Put.set(n, Em.Ins.code(c2, U32.inc(n), Em.At.past(at, List.length(&2, Nt.Exp, es)), me)), s, k, K.p2.fst(Boo.True(P.Hp.is_local(Em.At.hp(at))), Ready(Em.At.hp(Em.At.past(at, List.length(&2, Nt.Exp, es))), c2), ready.cell(at, t, es, c2, List.length(&2, Nt.Exp, es), r)), q), q => P.cell.keep(Em.At.hp(at), t, es, at, Em.Put.set(n, Em.Ins.code(c2, U32.inc(n), Em.At.past(at, List.length(&2, Nt.Exp, es)), me)), s, k, ins.has(c2, U32.inc(n), Em.At.past(at, List.length(&2, Nt.Exp, es)), s, k, K.p2.snd(Boo.True(P.Hp.is_local(Em.At.hp(at))), Ready(Em.At.hp(Em.At.past(at, List.length(&2, Nt.Exp, es))), c2), ready.cell(at, t, es, c2, List.length(&2, Nt.Exp, es), r)), q, me, no)))
+      Boo.or.case(Fun.Exps.has(es, s, k), Fun.Ins.has(c2, s, k), N.Has(Em.Ins.code(c, n, at, me), s, k), g, q => P.cell.has(Em.At.hp(at), t, es, at, Em.Put.set(n, Em.Ins.code(c2, U32.inc(n), Em.At.past(at, List.length(&2, Nt.Exp, es)), me)), s, k, K.p2.fst(Boo.True(P.Hp.is_local(Em.At.hp(at))), Ready(Em.At.hp(Em.At.past(at, List.length(&2, Nt.Exp, es))), c2), ready.cell(at, t, es, c2, List.length(&2, Nt.Exp, es), r)), q), q => P.cell.keep(Em.At.hp(at), t, es, at, Em.Put.set(n, Em.Ins.code(c2, U32.inc(n), Em.At.past(at, List.length(&2, Nt.Exp, es)), me)), s, k, ins.has(c2, U32.inc(n), Em.At.past(at, List.length(&2, Nt.Exp, es)), s, k, K.p2.snd(Boo.True(P.Hp.is_local(Em.At.hp(at))), Ready(Em.At.hp(Em.At.past(at, List.length(&2, Nt.Exp, es))), c2), ready.cell(at, t, es, c2, List.length(&2, Nt.Exp, es), r)), q, me, no)))
     case Nt.Ins.call{+u, +es, +c2}:
-      Boo.or.case(Fun.Exps.has(es, s, k), Fun.Ins.has(c2, s, k), N.Has(Em.Ins.code(Nt.Ins.call{u, es, c2}, n, at, me), s, k), g, q => P.call.has(u, es, at, Em.Put.set(n, Em.Ins.code(c2, U32.inc(n), Em.At.whole(at), me)), s, k, q), q => P.call.keep(u, es, at, Em.Put.set(n, Em.Ins.code(c2, U32.inc(n), Em.At.whole(at), me)), s, k, ins.has(c2, U32.inc(n), Em.At.whole(at), s, k, ready.whole(at, c2, ready.same(Em.At.hp(at), Nt.Ins.call{u, es, c2}, c2, {==}, r)), q, me, no)))
+      Boo.or.case(Fun.Exps.has(es, s, k), Fun.Ins.has(c2, s, k), N.Has(Em.Ins.code(c, n, at, me), s, k), g, q => P.call.has(u, es, at, Em.Put.set(n, Em.Ins.code(c2, U32.inc(n), Em.At.whole(at), me)), s, k, q), q => P.call.keep(u, es, at, Em.Put.set(n, Em.Ins.code(c2, U32.inc(n), Em.At.whole(at), me)), s, k, ins.has(c2, U32.inc(n), Em.At.whole(at), s, k, ready.whole(at, c2, ready.same(Em.At.hp(at), c, c2, {==}, r)), q, me, no)))
     case Nt.Ins.fix{+o, +x, +y, +a, +u, +es, +c2}:
-      P.test.keep(o, x, y, at, Em.Put.if(Em.Exp.put(a, at, Em.Hp.fill(Em.At.hp(at), Nil{})), Em.Call.put(u, es, at, Em.Need.put(Em.At.tmp(at), Nil{})), Em.Put.set(n, Em.Ins.code(c2, U32.inc(n), Em.At.whole(at), me))), s, k, Boo.or.r(N.Code.has(Em.Exp.put(a, at, Em.Hp.fill(Em.At.hp(at), Nil{})), s, k), Bool.or(N.Code.has(Em.Call.put(u, es, at, Em.Need.put(Em.At.tmp(at), Nil{})), s, k), N.Code.has(Em.Put.set(n, Em.Ins.code(c2, U32.inc(n), Em.At.whole(at), me)), s, k)), Boo.or.map(Fun.Exps.has(es, s, k), Fun.Ins.has(c2, s, k), N.Code.has(Em.Call.put(u, es, at, Em.Need.put(Em.At.tmp(at), Nil{})), s, k), N.Code.has(Em.Put.set(n, Em.Ins.code(c2, U32.inc(n), Em.At.whole(at), me)), s, k), g, q => P.call.has(u, es, at, Em.Need.put(Em.At.tmp(at), Nil{}), s, k, q), q => ins.has(c2, U32.inc(n), Em.At.whole(at), s, k, ready.whole(at, c2, ready.same(Em.At.hp(at), Nt.Ins.fix{o, x, y, a, u, es, c2}, c2, {==}, r)), q, me, no))))
+      P.test.keep(o, x, y, at, Em.Put.if(Em.Exp.put(a, at, Em.Hp.fill(Em.At.hp(at), Nil{})), Em.Call.put(u, es, at, Em.Need.put(Em.At.tmp(at), Nil{})), Em.Put.set(n, Em.Ins.code(c2, U32.inc(n), Em.At.whole(at), me))), s, k, Boo.or.r(N.Code.has(Em.Exp.put(a, at, Em.Hp.fill(Em.At.hp(at), Nil{})), s, k), Bool.or(N.Code.has(Em.Call.put(u, es, at, Em.Need.put(Em.At.tmp(at), Nil{})), s, k), N.Code.has(Em.Put.set(n, Em.Ins.code(c2, U32.inc(n), Em.At.whole(at), me)), s, k)), Boo.or.map(Fun.Exps.has(es, s, k), Fun.Ins.has(c2, s, k), N.Code.has(Em.Call.put(u, es, at, Em.Need.put(Em.At.tmp(at), Nil{})), s, k), N.Code.has(Em.Put.set(n, Em.Ins.code(c2, U32.inc(n), Em.At.whole(at), me)), s, k), g, q => P.call.has(u, es, at, Em.Need.put(Em.At.tmp(at), Nil{}), s, k, q), q => ins.has(c2, U32.inc(n), Em.At.whole(at), s, k, ready.whole(at, c2, ready.same(Em.At.hp(at), c, c2, {==}, r)), q, me, no))))
     case Nt.Ins.jump{+f, +es}:
       P.save.keep(Em.At.hp(at), Em.Jump.put(me, f, es, at), s, k, jump.has(me, f, es, at, s, k, no, g))
     case Nt.Ins.goto{+e, +es}:
@@ -194,20 +194,20 @@ def ins.has(c: Nt.Ins, +n: U32, +at: Em.At, +s: Nt.Side, +k: Fun.Name(), +r: Rea
       K.ff(N.Has(Em.Ins.code(Nt.Ins.store{a, i, e, c2}, n, at, me), s, k), g)
     case Nt.Ins.set{+i, +e, +c2}:
       K.ff(N.Has(Em.Ins.code(Nt.Ins.set{i, e, c2}, n, at, me), s, k), g)
-    case Nt.Ins.put{+a, +x, +e, +c2}:
-      K.ff(N.Has(Em.Ins.code(Nt.Ins.put{a, x, e, c2}, n, at, me), s, k), g)
-    case Nt.Ins.grow{+e, +c2}:
-      K.ff(N.Has(Em.Ins.code(Nt.Ins.grow{e, c2}, n, at, me), s, k), g)
-    case Nt.Ins.flat_get{+e, +c2}:
-      K.ff(N.Has(Em.Ins.code(Nt.Ins.flat_get{e, c2}, n, at, me), s, k), g)
-    case Nt.Ins.flat_set{+a, +e, +c2}:
-      K.ff(N.Has(Em.Ins.code(Nt.Ins.flat_set{a, e, c2}, n, at, me), s, k), g)
-    case Nt.Ins.flat_grow{+e, +c2}:
-      K.ff(N.Has(Em.Ins.code(Nt.Ins.flat_grow{e, c2}, n, at, me), s, k), g)
-    case Nt.Ins.ret{+e}:
-      K.ff(N.Has(Em.Ins.code(Nt.Ins.ret{e}, n, at, me), s, k), g)
+    case Nt.Ins.put{_, _, _, _}:
+      K.ff(N.Has(Em.Ins.code(c, n, at, me), s, k), g)
+    case Nt.Ins.grow{_, _}:
+      K.ff(N.Has(Em.Ins.code(c, n, at, me), s, k), g)
+    case Nt.Ins.flat_get{_, _}:
+      K.ff(N.Has(Em.Ins.code(c, n, at, me), s, k), g)
+    case Nt.Ins.flat_set{_, _, _}:
+      K.ff(N.Has(Em.Ins.code(c, n, at, me), s, k), g)
+    case Nt.Ins.flat_grow{_, _}:
+      K.ff(N.Has(Em.Ins.code(c, n, at, me), s, k), g)
+    case Nt.Ins.ret{_}:
+      K.ff(N.Has(Em.Ins.code(c, n, at, me), s, k), g)
     case Nt.Ins.trap{}:
-      K.ff(N.Has(Em.Ins.code(Nt.Ins.trap{}, n, at, me), s, k), g)
+      K.ff(N.Has(Em.Ins.code(c, n, at, me), s, k), g)
 
 def Body.xs(b: Em.Body) -> N.Is():
   match b:
@@ -233,5 +233,5 @@ def fun.has(f: Nt.Fun, +s: Nt.Side, +k: Fun.Name(), no: {Fun.Fun.is(f, s, k) == 
   match f:
     case Nt.Fun{+f0, +n, +c}:
       +r = Em.Ins.seen(c, U32.from_nat(n), Em.Seen{0, False{}})
-      %Equal.sym(Em.Body, Em.Fun.put(Nt.Fun{f0, n, c}), Bo.Shape(Bo.IsLoop(f0, n, c), r, f0, n, U32.from_nat(n), c), Bo.shape(f0, n, c)) : N.Has(Body.xs(_), s, k)
+      %Equal.sym(Em.Body, Em.Fun.put(f), Bo.Shape(Bo.IsLoop(f0, n, c), r, f0, n, U32.from_nat(n), c), Bo.shape(f0, n, c)) : N.Has(Body.xs(_), s, k)
       wrap.has(Bo.IsLoop(f0, n, c), r, f0, n, U32.from_nat(n), c, s, k, Lc.seen.cells(c, U32.from_nat(n), Em.Seen{0, False{}}), no, g)

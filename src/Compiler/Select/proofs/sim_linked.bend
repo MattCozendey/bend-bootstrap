@@ -44,8 +44,8 @@ def rise.lack(ds: List<&2, Nt.Fun>, +i: Nat, +lo: Nat, +lt: {Nat.is_le(1n+i, lo)
       +ij = K.le.trans(1n+i, lo, j, lt, K.and.l(Nat.is_le(lo, j), Funs.rise(rest, 1n+j), h))
       %Equal.sym(Bool, Nat.is_eq(i, j), False{}, K.lt.ne(i, j, K.le.lt(i, j, ij))) : {Bool.and(Bool.not(_), Funs.lack(rest, Nt.Fn.rt{i})) == True{} : Bool}
       rise.lack(rest, i, 1n+j, K.le.succ(1n+i, j, ij), K.and.r(Nat.is_le(lo, j), Funs.rise(rest, 1n+j), h))
-    case Con{Nt.Fun{Nt.Fn.def{+s, +k, +j}, +n, +c}, +rest}:
-      K.ff({Funs.lack(Con{Nt.Fun{Nt.Fn.def{s, k, j}, n, c}, rest}, Nt.Fn.rt{i}) == True{} : Bool}, h)
+    case Con{Nt.Fun{Nt.Fn.def{_, _, _}, _, _}, _}:
+      K.ff({Funs.lack(ds, Nt.Fn.rt{i}) == True{} : Bool}, h)
 
 def hit.no(-f: Nt.Fn, +g: Nt.Fn, +n: Nat, +c: Nt.Ins, +gs: List<&2, Nt.Fun>, -d: Nt.Fun, e: {Nt.Fn.is_eq(f, g) == False{} : Bool}, h: {Nt.Fun.find(gs, g) == Some{d} : Maybe<&2, Nt.Fun>}) ->
   {Nt.Fun.find(Con{Nt.Fun{f, n, c}, gs}, g) == Some{d} : Maybe<&2, Nt.Fun>}:
@@ -74,8 +74,8 @@ def in.first(ds: List<&2, Nt.Fun>, +more: List<&2, Nt.Fun>, +lo: Nat, +t: {Funs.
       +r = K.and.r(Nat.is_le(lo, i), Funs.rise(rest, 1n+i), t)
       (hit.yes(Nt.Fn.rt{i}, n, c, List.append(&2, Nt.Fun, rest, more), K.eq.refl(i)),
         in.more(rest, Nt.Fn.rt{i}, n, c, List.append(&2, Nt.Fun, rest, more), rise.lack(rest, i, 1n+i, K.le.refl(1n+i), r), in.first(rest, more, 1n+i, r)))
-    case Con{Nt.Fun{Nt.Fn.def{+s, +k, +j}, +n, +c}, +rest}:
-      K.ff(Gc.Funs.in(Con{Nt.Fun{Nt.Fn.def{s, k, j}, n, c}, rest}, List.append(&2, Nt.Fun, Con{Nt.Fun{Nt.Fn.def{s, k, j}, n, c}, rest}, more)), t)
+    case Con{Nt.Fun{Nt.Fn.def{_, _, _}, _, _}, _}:
+      K.ff(Gc.Funs.in(ds, List.append(&2, Nt.Fun, ds, more)), t)
 
 # the same for a program in three parts
 def in.program(+ds: List<&2, Nt.Fun>, +bs: List<&2, Nt.Fun>, +cs: List<&2, Nt.Fun>, +t: {Funs.rise(ds, 0n) == True{} : Bool}) ->

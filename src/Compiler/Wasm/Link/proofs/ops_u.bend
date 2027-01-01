@@ -588,13 +588,13 @@ def owned.keep(u: Bool, d: Bool, m: Nat, h: {Nat.is_lt(m, 16n) == True{} : Bool}
 
 def whole(+x: Nt.Wd, +n: Nu.Nums, +hx: U32, +lx: U32, v: {Nt.Wd.is_value(x) == True{} : Bool}, rx: Re.Is(n, x, hx, lx)) -> Re.Whole(n, x, hx, lx):
   match x:
-    case Nt.Wd.ptr{+t, +d, +a, +u}:
+    case Nt.Wd.ptr{_, _, _, _}:
       rx
-    case Nt.Wd.ctor{+k}:
+    case Nt.Wd.ctor{_}:
       rx
-    case Nt.Wd.odd{+k}:
+    case Nt.Wd.odd{_}:
       rx
-    case Nt.Wd.lab{+k}:
+    case Nt.Wd.lab{_}:
       rx
     case Nt.Wd.rfl{}:
       rx
@@ -602,44 +602,44 @@ def whole(+x: Nt.Wd, +n: Nu.Nums, +hx: U32, +lx: U32, v: {Nt.Wd.is_value(x) == T
       rx
     case Nt.Wd.nil{}:
       rx
-    case Nt.Wd.nat{+c}:
+    case Nt.Wd.nat{_}:
       rx
-    case Nt.Wd.word{+c, +x0}:
+    case Nt.Wd.word{_, _}:
       rx
-    case Nt.Wd.u32{+x0}:
+    case Nt.Wd.u32{_}:
       rx
-    case Nt.Wd.fun{+f0}:
+    case Nt.Wd.fun{_}:
       rx
-    case Nt.Wd.exp{+f0}:
+    case Nt.Wd.exp{_}:
       rx
-    case Nt.Wd.arr{+a, +s, +k, +u}:
+    case Nt.Wd.arr{_, _, _, _}:
       rx
     case Nt.Wd.none{}:
-      K.ff(Re.Whole(n, Nt.Wd.none{}, hx, lx), v)
-    case Nt.Wd.hdr{+c, +f0}:
-      K.ff(Re.Whole(n, Nt.Wd.hdr{c, f0}, hx, lx), v)
-    case Nt.Wd.fwd{+a}:
-      K.ff(Re.Whole(n, Nt.Wd.fwd{a}, hx, lx), v)
-    case Nt.Wd.adr{+a}:
-      K.ff(Re.Whole(n, Nt.Wd.adr{a}, hx, lx), v)
-    case Nt.Wd.num{+c}:
-      K.ff(Re.Whole(n, Nt.Wd.num{c}, hx, lx), v)
-    case Nt.Wd.slot{+a, +c}:
-      K.ff(Re.Whole(n, Nt.Wd.slot{a, c}, hx, lx), v)
-    case Nt.Wd.raw{+bs}:
-      K.ff(Re.Whole(n, Nt.Wd.raw{bs}, hx, lx), v)
-    case Nt.Wd.flat{+ws, +pg}:
-      K.ff(Re.Whole(n, Nt.Wd.flat{ws, pg}, hx, lx), v)
+      K.ff(Re.Whole(n, x, hx, lx), v)
+    case Nt.Wd.hdr{_, _}:
+      K.ff(Re.Whole(n, x, hx, lx), v)
+    case Nt.Wd.fwd{_}:
+      K.ff(Re.Whole(n, x, hx, lx), v)
+    case Nt.Wd.adr{_}:
+      K.ff(Re.Whole(n, x, hx, lx), v)
+    case Nt.Wd.num{_}:
+      K.ff(Re.Whole(n, x, hx, lx), v)
+    case Nt.Wd.slot{_, _}:
+      K.ff(Re.Whole(n, x, hx, lx), v)
+    case Nt.Wd.raw{_}:
+      K.ff(Re.Whole(n, x, hx, lx), v)
+    case Nt.Wd.flat{_, _}:
+      K.ff(Re.Whole(n, x, hx, lx), v)
 
 def tagged(+x: Nt.Wd, v: {Nt.Wd.is_value(x) == True{} : Bool}) -> {Lk.Wd.is_tagged(x) == True{} : Bool}:
   match x:
-    case Nt.Wd.ptr{+t, +d, +a, +u}:
+    case Nt.Wd.ptr{_, _, _, _}:
       {==}
-    case Nt.Wd.ctor{+k}:
+    case Nt.Wd.ctor{_}:
       {==}
-    case Nt.Wd.odd{+k}:
+    case Nt.Wd.odd{_}:
       {==}
-    case Nt.Wd.lab{+k}:
+    case Nt.Wd.lab{_}:
       {==}
     case Nt.Wd.rfl{}:
       {==}
@@ -647,44 +647,44 @@ def tagged(+x: Nt.Wd, v: {Nt.Wd.is_value(x) == True{} : Bool}) -> {Lk.Wd.is_tagg
       {==}
     case Nt.Wd.nil{}:
       {==}
-    case Nt.Wd.nat{+c}:
+    case Nt.Wd.nat{_}:
       {==}
-    case Nt.Wd.word{+c, +x0}:
+    case Nt.Wd.word{_, _}:
       {==}
-    case Nt.Wd.u32{+x0}:
+    case Nt.Wd.u32{_}:
       {==}
-    case Nt.Wd.fun{+f0}:
+    case Nt.Wd.fun{_}:
       {==}
-    case Nt.Wd.exp{+f0}:
+    case Nt.Wd.exp{_}:
       {==}
-    case Nt.Wd.arr{+a, +s, +k, +u}:
+    case Nt.Wd.arr{_, _, _, _}:
       {==}
     case Nt.Wd.none{}:
-      K.ff({Lk.Wd.is_tagged(Nt.Wd.none{}) == True{} : Bool}, v)
-    case Nt.Wd.hdr{+c, +f0}:
-      K.ff({Lk.Wd.is_tagged(Nt.Wd.hdr{c, f0}) == True{} : Bool}, v)
-    case Nt.Wd.fwd{+a}:
-      K.ff({Lk.Wd.is_tagged(Nt.Wd.fwd{a}) == True{} : Bool}, v)
-    case Nt.Wd.adr{+a}:
-      K.ff({Lk.Wd.is_tagged(Nt.Wd.adr{a}) == True{} : Bool}, v)
-    case Nt.Wd.num{+c}:
-      K.ff({Lk.Wd.is_tagged(Nt.Wd.num{c}) == True{} : Bool}, v)
-    case Nt.Wd.slot{+a, +c}:
-      K.ff({Lk.Wd.is_tagged(Nt.Wd.slot{a, c}) == True{} : Bool}, v)
-    case Nt.Wd.raw{+bs}:
-      K.ff({Lk.Wd.is_tagged(Nt.Wd.raw{bs}) == True{} : Bool}, v)
-    case Nt.Wd.flat{+ws, +pg}:
-      K.ff({Lk.Wd.is_tagged(Nt.Wd.flat{ws, pg}) == True{} : Bool}, v)
+      K.ff({Lk.Wd.is_tagged(x) == True{} : Bool}, v)
+    case Nt.Wd.hdr{_, _}:
+      K.ff({Lk.Wd.is_tagged(x) == True{} : Bool}, v)
+    case Nt.Wd.fwd{_}:
+      K.ff({Lk.Wd.is_tagged(x) == True{} : Bool}, v)
+    case Nt.Wd.adr{_}:
+      K.ff({Lk.Wd.is_tagged(x) == True{} : Bool}, v)
+    case Nt.Wd.num{_}:
+      K.ff({Lk.Wd.is_tagged(x) == True{} : Bool}, v)
+    case Nt.Wd.slot{_, _}:
+      K.ff({Lk.Wd.is_tagged(x) == True{} : Bool}, v)
+    case Nt.Wd.raw{_}:
+      K.ff({Lk.Wd.is_tagged(x) == True{} : Bool}, v)
+    case Nt.Wd.flat{_, _}:
+      K.ff({Lk.Wd.is_tagged(x) == True{} : Bool}, v)
 
 def tagged.u(+x: Nt.Wd, +b: Bool, v: {Nt.Wd.is_value(x) == True{} : Bool}) -> {Lk.Wd.is_tagged(Nt.Wd.with_u(x, b)) == True{} : Bool}:
   match x:
-    case Nt.Wd.ptr{+t, +d, +a, +u}:
+    case Nt.Wd.ptr{_, _, _, _}:
       {==}
-    case Nt.Wd.ctor{+k}:
+    case Nt.Wd.ctor{_}:
       {==}
-    case Nt.Wd.odd{+k}:
+    case Nt.Wd.odd{_}:
       {==}
-    case Nt.Wd.lab{+k}:
+    case Nt.Wd.lab{_}:
       {==}
     case Nt.Wd.rfl{}:
       {==}
@@ -692,89 +692,89 @@ def tagged.u(+x: Nt.Wd, +b: Bool, v: {Nt.Wd.is_value(x) == True{} : Bool}) -> {L
       {==}
     case Nt.Wd.nil{}:
       {==}
-    case Nt.Wd.nat{+c}:
+    case Nt.Wd.nat{_}:
       {==}
-    case Nt.Wd.word{+c, +x0}:
+    case Nt.Wd.word{_, _}:
       {==}
-    case Nt.Wd.u32{+x0}:
+    case Nt.Wd.u32{_}:
       {==}
-    case Nt.Wd.fun{+f0}:
+    case Nt.Wd.fun{_}:
       {==}
-    case Nt.Wd.exp{+f0}:
+    case Nt.Wd.exp{_}:
       {==}
-    case Nt.Wd.arr{+a, +s, +k, +u}:
+    case Nt.Wd.arr{_, _, _, _}:
       {==}
     case Nt.Wd.none{}:
-      K.ff({Lk.Wd.is_tagged(Nt.Wd.with_u(Nt.Wd.none{}, b)) == True{} : Bool}, v)
-    case Nt.Wd.hdr{+c, +f0}:
-      K.ff({Lk.Wd.is_tagged(Nt.Wd.with_u(Nt.Wd.hdr{c, f0}, b)) == True{} : Bool}, v)
-    case Nt.Wd.fwd{+a}:
-      K.ff({Lk.Wd.is_tagged(Nt.Wd.with_u(Nt.Wd.fwd{a}, b)) == True{} : Bool}, v)
-    case Nt.Wd.adr{+a}:
-      K.ff({Lk.Wd.is_tagged(Nt.Wd.with_u(Nt.Wd.adr{a}, b)) == True{} : Bool}, v)
-    case Nt.Wd.num{+c}:
-      K.ff({Lk.Wd.is_tagged(Nt.Wd.with_u(Nt.Wd.num{c}, b)) == True{} : Bool}, v)
-    case Nt.Wd.slot{+a, +c}:
-      K.ff({Lk.Wd.is_tagged(Nt.Wd.with_u(Nt.Wd.slot{a, c}, b)) == True{} : Bool}, v)
-    case Nt.Wd.raw{+bs}:
-      K.ff({Lk.Wd.is_tagged(Nt.Wd.with_u(Nt.Wd.raw{bs}, b)) == True{} : Bool}, v)
-    case Nt.Wd.flat{+ws, +pg}:
-      K.ff({Lk.Wd.is_tagged(Nt.Wd.with_u(Nt.Wd.flat{ws, pg}, b)) == True{} : Bool}, v)
+      K.ff({Lk.Wd.is_tagged(Nt.Wd.with_u(x, b)) == True{} : Bool}, v)
+    case Nt.Wd.hdr{_, _}:
+      K.ff({Lk.Wd.is_tagged(Nt.Wd.with_u(x, b)) == True{} : Bool}, v)
+    case Nt.Wd.fwd{_}:
+      K.ff({Lk.Wd.is_tagged(Nt.Wd.with_u(x, b)) == True{} : Bool}, v)
+    case Nt.Wd.adr{_}:
+      K.ff({Lk.Wd.is_tagged(Nt.Wd.with_u(x, b)) == True{} : Bool}, v)
+    case Nt.Wd.num{_}:
+      K.ff({Lk.Wd.is_tagged(Nt.Wd.with_u(x, b)) == True{} : Bool}, v)
+    case Nt.Wd.slot{_, _}:
+      K.ff({Lk.Wd.is_tagged(Nt.Wd.with_u(x, b)) == True{} : Bool}, v)
+    case Nt.Wd.raw{_}:
+      K.ff({Lk.Wd.is_tagged(Nt.Wd.with_u(x, b)) == True{} : Bool}, v)
+    case Nt.Wd.flat{_, _}:
+      K.ff({Lk.Wd.is_tagged(Nt.Wd.with_u(x, b)) == True{} : Bool}, v)
 
 def room.value(+x: Nt.Wd, r: {Nt.Wd.has_room(x) == True{} : Bool}) -> {Nt.Wd.is_value(x) == True{} : Bool}:
   match x:
-    case Nt.Wd.ptr{+t, +d, +a, +u}:
+    case Nt.Wd.ptr{_, _, _, _}:
       {==}
-    case Nt.Wd.ctor{+k}:
-      K.ff({Nt.Wd.is_value(Nt.Wd.ctor{k}) == True{} : Bool}, r)
-    case Nt.Wd.odd{+k}:
-      K.ff({Nt.Wd.is_value(Nt.Wd.odd{k}) == True{} : Bool}, r)
-    case Nt.Wd.lab{+k}:
-      K.ff({Nt.Wd.is_value(Nt.Wd.lab{k}) == True{} : Bool}, r)
+    case Nt.Wd.ctor{_}:
+      K.ff({Nt.Wd.is_value(x) == True{} : Bool}, r)
+    case Nt.Wd.odd{_}:
+      K.ff({Nt.Wd.is_value(x) == True{} : Bool}, r)
+    case Nt.Wd.lab{_}:
+      K.ff({Nt.Wd.is_value(x) == True{} : Bool}, r)
     case Nt.Wd.rfl{}:
-      K.ff({Nt.Wd.is_value(Nt.Wd.rfl{}) == True{} : Bool}, r)
+      K.ff({Nt.Wd.is_value(x) == True{} : Bool}, r)
     case Nt.Wd.opq{}:
-      K.ff({Nt.Wd.is_value(Nt.Wd.opq{}) == True{} : Bool}, r)
+      K.ff({Nt.Wd.is_value(x) == True{} : Bool}, r)
     case Nt.Wd.nil{}:
-      K.ff({Nt.Wd.is_value(Nt.Wd.nil{}) == True{} : Bool}, r)
-    case Nt.Wd.nat{+c}:
-      K.ff({Nt.Wd.is_value(Nt.Wd.nat{c}) == True{} : Bool}, r)
-    case Nt.Wd.word{+c, +x0}:
-      K.ff({Nt.Wd.is_value(Nt.Wd.word{c, x0}) == True{} : Bool}, r)
-    case Nt.Wd.u32{+x0}:
-      K.ff({Nt.Wd.is_value(Nt.Wd.u32{x0}) == True{} : Bool}, r)
-    case Nt.Wd.fun{+f0}:
-      K.ff({Nt.Wd.is_value(Nt.Wd.fun{f0}) == True{} : Bool}, r)
-    case Nt.Wd.exp{+f0}:
-      K.ff({Nt.Wd.is_value(Nt.Wd.exp{f0}) == True{} : Bool}, r)
-    case Nt.Wd.arr{+a, +s, +k, +u}:
+      K.ff({Nt.Wd.is_value(x) == True{} : Bool}, r)
+    case Nt.Wd.nat{_}:
+      K.ff({Nt.Wd.is_value(x) == True{} : Bool}, r)
+    case Nt.Wd.word{_, _}:
+      K.ff({Nt.Wd.is_value(x) == True{} : Bool}, r)
+    case Nt.Wd.u32{_}:
+      K.ff({Nt.Wd.is_value(x) == True{} : Bool}, r)
+    case Nt.Wd.fun{_}:
+      K.ff({Nt.Wd.is_value(x) == True{} : Bool}, r)
+    case Nt.Wd.exp{_}:
+      K.ff({Nt.Wd.is_value(x) == True{} : Bool}, r)
+    case Nt.Wd.arr{_, _, _, _}:
       {==}
     case Nt.Wd.none{}:
-      K.ff({Nt.Wd.is_value(Nt.Wd.none{}) == True{} : Bool}, r)
-    case Nt.Wd.hdr{+c, +f0}:
-      K.ff({Nt.Wd.is_value(Nt.Wd.hdr{c, f0}) == True{} : Bool}, r)
-    case Nt.Wd.fwd{+a}:
-      K.ff({Nt.Wd.is_value(Nt.Wd.fwd{a}) == True{} : Bool}, r)
-    case Nt.Wd.adr{+a}:
-      K.ff({Nt.Wd.is_value(Nt.Wd.adr{a}) == True{} : Bool}, r)
-    case Nt.Wd.num{+c}:
-      K.ff({Nt.Wd.is_value(Nt.Wd.num{c}) == True{} : Bool}, r)
-    case Nt.Wd.slot{+a, +c}:
-      K.ff({Nt.Wd.is_value(Nt.Wd.slot{a, c}) == True{} : Bool}, r)
-    case Nt.Wd.raw{+bs}:
-      K.ff({Nt.Wd.is_value(Nt.Wd.raw{bs}) == True{} : Bool}, r)
-    case Nt.Wd.flat{+ws, +pg}:
-      K.ff({Nt.Wd.is_value(Nt.Wd.flat{ws, pg}) == True{} : Bool}, r)
+      K.ff({Nt.Wd.is_value(x) == True{} : Bool}, r)
+    case Nt.Wd.hdr{_, _}:
+      K.ff({Nt.Wd.is_value(x) == True{} : Bool}, r)
+    case Nt.Wd.fwd{_}:
+      K.ff({Nt.Wd.is_value(x) == True{} : Bool}, r)
+    case Nt.Wd.adr{_}:
+      K.ff({Nt.Wd.is_value(x) == True{} : Bool}, r)
+    case Nt.Wd.num{_}:
+      K.ff({Nt.Wd.is_value(x) == True{} : Bool}, r)
+    case Nt.Wd.slot{_, _}:
+      K.ff({Nt.Wd.is_value(x) == True{} : Bool}, r)
+    case Nt.Wd.raw{_}:
+      K.ff({Nt.Wd.is_value(x) == True{} : Bool}, r)
+    case Nt.Wd.flat{_, _}:
+      K.ff({Nt.Wd.is_value(x) == True{} : Bool}, r)
 
 def kind.same(+x: Nt.Wd, +b: Bool, +n: Nu.Nums) -> {Lk.Wd.kind(n, Nt.Wd.with_u(x, b)) == Lk.Wd.kind(n, x) : U32}:
   match x:
-    case Nt.Wd.ptr{+t, +d, +a, +u}:
+    case Nt.Wd.ptr{_, _, _, _}:
       {==}
-    case Nt.Wd.ctor{+k}:
+    case Nt.Wd.ctor{_}:
       {==}
-    case Nt.Wd.odd{+k}:
+    case Nt.Wd.odd{_}:
       {==}
-    case Nt.Wd.lab{+k}:
+    case Nt.Wd.lab{_}:
       {==}
     case Nt.Wd.rfl{}:
       {==}
@@ -782,44 +782,44 @@ def kind.same(+x: Nt.Wd, +b: Bool, +n: Nu.Nums) -> {Lk.Wd.kind(n, Nt.Wd.with_u(x
       {==}
     case Nt.Wd.nil{}:
       {==}
-    case Nt.Wd.nat{+c}:
+    case Nt.Wd.nat{_}:
       {==}
-    case Nt.Wd.word{+c, +x0}:
+    case Nt.Wd.word{_, _}:
       {==}
-    case Nt.Wd.u32{+x0}:
+    case Nt.Wd.u32{_}:
       {==}
-    case Nt.Wd.fun{+f0}:
+    case Nt.Wd.fun{_}:
       {==}
-    case Nt.Wd.exp{+f0}:
+    case Nt.Wd.exp{_}:
       {==}
-    case Nt.Wd.arr{+a, +s, +k, +u}:
+    case Nt.Wd.arr{_, _, _, _}:
       {==}
     case Nt.Wd.none{}:
       {==}
-    case Nt.Wd.hdr{+c, +f0}:
+    case Nt.Wd.hdr{_, _}:
       {==}
-    case Nt.Wd.fwd{+a}:
+    case Nt.Wd.fwd{_}:
       {==}
-    case Nt.Wd.adr{+a}:
+    case Nt.Wd.adr{_}:
       {==}
-    case Nt.Wd.num{+c}:
+    case Nt.Wd.num{_}:
       {==}
-    case Nt.Wd.slot{+a, +c}:
+    case Nt.Wd.slot{_, _}:
       {==}
-    case Nt.Wd.raw{+bs}:
+    case Nt.Wd.raw{_}:
       {==}
-    case Nt.Wd.flat{+ws, +pg}:
+    case Nt.Wd.flat{_, _}:
       {==}
 
 def same(+x: Nt.Wd) -> {Nt.Wd.with_u(x, Nt.Wd.u(x)) == x : Nt.Wd}:
   match x:
-    case Nt.Wd.ptr{+t, +d, +a, +u}:
+    case Nt.Wd.ptr{_, _, _, _}:
       {==}
-    case Nt.Wd.ctor{+k}:
+    case Nt.Wd.ctor{_}:
       {==}
-    case Nt.Wd.odd{+k}:
+    case Nt.Wd.odd{_}:
       {==}
-    case Nt.Wd.lab{+k}:
+    case Nt.Wd.lab{_}:
       {==}
     case Nt.Wd.rfl{}:
       {==}
@@ -827,44 +827,44 @@ def same(+x: Nt.Wd) -> {Nt.Wd.with_u(x, Nt.Wd.u(x)) == x : Nt.Wd}:
       {==}
     case Nt.Wd.nil{}:
       {==}
-    case Nt.Wd.nat{+c}:
+    case Nt.Wd.nat{_}:
       {==}
-    case Nt.Wd.word{+c, +x0}:
+    case Nt.Wd.word{_, _}:
       {==}
-    case Nt.Wd.u32{+x0}:
+    case Nt.Wd.u32{_}:
       {==}
-    case Nt.Wd.fun{+f0}:
+    case Nt.Wd.fun{_}:
       {==}
-    case Nt.Wd.exp{+f0}:
+    case Nt.Wd.exp{_}:
       {==}
-    case Nt.Wd.arr{+a, +s, +k, +u}:
+    case Nt.Wd.arr{_, _, _, _}:
       {==}
     case Nt.Wd.none{}:
       {==}
-    case Nt.Wd.hdr{+c, +f0}:
+    case Nt.Wd.hdr{_, _}:
       {==}
-    case Nt.Wd.fwd{+a}:
+    case Nt.Wd.fwd{_}:
       {==}
-    case Nt.Wd.adr{+a}:
+    case Nt.Wd.adr{_}:
       {==}
-    case Nt.Wd.num{+c}:
+    case Nt.Wd.num{_}:
       {==}
-    case Nt.Wd.slot{+a, +c}:
+    case Nt.Wd.slot{_, _}:
       {==}
-    case Nt.Wd.raw{+bs}:
+    case Nt.Wd.raw{_}:
       {==}
-    case Nt.Wd.flat{+ws, +pg}:
+    case Nt.Wd.flat{_, _}:
       {==}
 
 def sound.same(+x: Nt.Wd, +b: Bool, +n: Nu.Nums, so: Re.Sound(n, x)) -> Re.Sound(n, Nt.Wd.with_u(x, b)):
   match x:
-    case Nt.Wd.ptr{+t, +d, +a, +u}:
+    case Nt.Wd.ptr{_, _, _, _}:
       so
-    case Nt.Wd.ctor{+k}:
+    case Nt.Wd.ctor{_}:
       so
-    case Nt.Wd.odd{+k}:
+    case Nt.Wd.odd{_}:
       so
-    case Nt.Wd.lab{+k}:
+    case Nt.Wd.lab{_}:
       so
     case Nt.Wd.rfl{}:
       so
@@ -872,33 +872,33 @@ def sound.same(+x: Nt.Wd, +b: Bool, +n: Nu.Nums, so: Re.Sound(n, x)) -> Re.Sound
       so
     case Nt.Wd.nil{}:
       so
-    case Nt.Wd.nat{+c}:
+    case Nt.Wd.nat{_}:
       so
-    case Nt.Wd.word{+c, +x0}:
+    case Nt.Wd.word{_, _}:
       so
-    case Nt.Wd.u32{+x0}:
+    case Nt.Wd.u32{_}:
       so
-    case Nt.Wd.fun{+f0}:
+    case Nt.Wd.fun{_}:
       so
-    case Nt.Wd.exp{+f0}:
+    case Nt.Wd.exp{_}:
       so
-    case Nt.Wd.arr{+a, +s, +k, +u}:
+    case Nt.Wd.arr{_, _, _, _}:
       so
     case Nt.Wd.none{}:
       so
-    case Nt.Wd.hdr{+c, +f0}:
+    case Nt.Wd.hdr{_, _}:
       so
-    case Nt.Wd.fwd{+a}:
+    case Nt.Wd.fwd{_}:
       so
-    case Nt.Wd.adr{+a}:
+    case Nt.Wd.adr{_}:
       so
-    case Nt.Wd.num{+c}:
+    case Nt.Wd.num{_}:
       so
-    case Nt.Wd.slot{+a, +c}:
+    case Nt.Wd.slot{_, _}:
       so
-    case Nt.Wd.raw{+bs}:
+    case Nt.Wd.raw{_}:
       so
-    case Nt.Wd.flat{+ws, +pg}:
+    case Nt.Wd.flat{_, _}:
       so
 
 def arr.lw(+a: Nat, +s: Nat, +k: Nat, b: Bool, u: Bool, +n: Nu.Nums) -> {Re.Lw(n, Nt.Wd.arr{a, s, k, b}) == Re.Lw(n, Nt.Wd.arr{a, s, k, u}) : U32}:
@@ -915,12 +915,12 @@ def arr.lw(+a: Nat, +s: Nat, +k: Nat, b: Bool, u: Bool, +n: Nu.Nums) -> {Re.Lw(n
 def lw.same(+x: Nt.Wd, +b: Bool, +n: Nu.Nums) -> {Re.Lw(n, Nt.Wd.with_u(x, b)) == Re.Lw(n, x) : U32}:
   match x:
     case Nt.Wd.ptr{+t, +d, +a, +u}:
-      Equal.trans(U32, Re.Lw(n, Nt.Wd.ptr{t, d, a, b}), Op.Al(a), Re.Lw(n, Nt.Wd.ptr{t, d, a, u}), Ot.cell.lo(t, d, a, b, n), Equal.sym(U32, Re.Lw(n, Nt.Wd.ptr{t, d, a, u}), Op.Al(a), Ot.cell.lo(t, d, a, u, n)))
-    case Nt.Wd.ctor{+k}:
+      Equal.trans(U32, Re.Lw(n, Nt.Wd.ptr{t, d, a, b}), Op.Al(a), Re.Lw(n, x), Ot.cell.lo(t, d, a, b, n), Equal.sym(U32, Re.Lw(n, x), Op.Al(a), Ot.cell.lo(t, d, a, u, n)))
+    case Nt.Wd.ctor{_}:
       {==}
-    case Nt.Wd.odd{+k}:
+    case Nt.Wd.odd{_}:
       {==}
-    case Nt.Wd.lab{+k}:
+    case Nt.Wd.lab{_}:
       {==}
     case Nt.Wd.rfl{}:
       {==}
@@ -928,45 +928,45 @@ def lw.same(+x: Nt.Wd, +b: Bool, +n: Nu.Nums) -> {Re.Lw(n, Nt.Wd.with_u(x, b)) =
       {==}
     case Nt.Wd.nil{}:
       {==}
-    case Nt.Wd.nat{+c}:
+    case Nt.Wd.nat{_}:
       {==}
-    case Nt.Wd.word{+c, +x0}:
+    case Nt.Wd.word{_, _}:
       {==}
-    case Nt.Wd.u32{+x0}:
+    case Nt.Wd.u32{_}:
       {==}
-    case Nt.Wd.fun{+f0}:
+    case Nt.Wd.fun{_}:
       {==}
-    case Nt.Wd.exp{+f0}:
+    case Nt.Wd.exp{_}:
       {==}
     case Nt.Wd.arr{+a, +s, +k, +u}:
       arr.lw(a, s, k, b, u, n)
     case Nt.Wd.none{}:
       {==}
-    case Nt.Wd.hdr{+c, +f0}:
+    case Nt.Wd.hdr{_, _}:
       {==}
-    case Nt.Wd.fwd{+a}:
+    case Nt.Wd.fwd{_}:
       {==}
-    case Nt.Wd.adr{+a}:
+    case Nt.Wd.adr{_}:
       {==}
-    case Nt.Wd.num{+c}:
+    case Nt.Wd.num{_}:
       {==}
-    case Nt.Wd.slot{+a, +c}:
+    case Nt.Wd.slot{_, _}:
       {==}
-    case Nt.Wd.raw{+bs}:
+    case Nt.Wd.raw{_}:
       {==}
-    case Nt.Wd.flat{+ws, +pg}:
+    case Nt.Wd.flat{_, _}:
       {==}
 
 def flags.low(+x: Nt.Wd, +n: Nu.Nums, o: Re.Ok(n, x), v: {Nt.Wd.is_value(x) == True{} : Bool}) -> {U32.and(Lk.Wd.flags(x), 63) == Lk.Wd.flags(Nt.Wd.with_u(x, False{})) : U32}:
   match x:
-    case Nt.Wd.ptr{+t, +d, +a, +u}:
+    case Nt.Wd.ptr{+t, +d, _, +u}:
       (_, hd) = o
       owned.low(u, d, Lk.Cell.count(t), Ot.cell.small(t, n, hd))
-    case Nt.Wd.ctor{+k}:
+    case Nt.Wd.ctor{_}:
       {==}
-    case Nt.Wd.odd{+k}:
+    case Nt.Wd.odd{_}:
       {==}
-    case Nt.Wd.lab{+k}:
+    case Nt.Wd.lab{_}:
       {==}
     case Nt.Wd.rfl{}:
       {==}
@@ -974,95 +974,95 @@ def flags.low(+x: Nt.Wd, +n: Nu.Nums, o: Re.Ok(n, x), v: {Nt.Wd.is_value(x) == T
       {==}
     case Nt.Wd.nil{}:
       {==}
-    case Nt.Wd.nat{+c}:
+    case Nt.Wd.nat{_}:
       {==}
-    case Nt.Wd.word{+c, +x0}:
+    case Nt.Wd.word{_, _}:
       {==}
-    case Nt.Wd.u32{+x0}:
+    case Nt.Wd.u32{_}:
       {==}
-    case Nt.Wd.fun{+f0}:
+    case Nt.Wd.fun{_}:
       {==}
-    case Nt.Wd.exp{+f0}:
+    case Nt.Wd.exp{_}:
       {==}
-    case Nt.Wd.arr{+a, +s, +k, False{}}:
+    case Nt.Wd.arr{_, _, _, False{}}:
       {==}
-    case Nt.Wd.arr{+a, +s, +k, True{}}:
+    case Nt.Wd.arr{_, _, _, True{}}:
       {==}
     case Nt.Wd.none{}:
-      K.ff({U32.and(Lk.Wd.flags(Nt.Wd.none{}), 63) == Lk.Wd.flags(Nt.Wd.with_u(Nt.Wd.none{}, False{})) : U32}, v)
-    case Nt.Wd.hdr{+c, +f0}:
-      K.ff({U32.and(Lk.Wd.flags(Nt.Wd.hdr{c, f0}), 63) == Lk.Wd.flags(Nt.Wd.with_u(Nt.Wd.hdr{c, f0}, False{})) : U32}, v)
-    case Nt.Wd.fwd{+a}:
-      K.ff({U32.and(Lk.Wd.flags(Nt.Wd.fwd{a}), 63) == Lk.Wd.flags(Nt.Wd.with_u(Nt.Wd.fwd{a}, False{})) : U32}, v)
-    case Nt.Wd.adr{+a}:
-      K.ff({U32.and(Lk.Wd.flags(Nt.Wd.adr{a}), 63) == Lk.Wd.flags(Nt.Wd.with_u(Nt.Wd.adr{a}, False{})) : U32}, v)
-    case Nt.Wd.num{+c}:
-      K.ff({U32.and(Lk.Wd.flags(Nt.Wd.num{c}), 63) == Lk.Wd.flags(Nt.Wd.with_u(Nt.Wd.num{c}, False{})) : U32}, v)
-    case Nt.Wd.slot{+a, +c}:
-      K.ff({U32.and(Lk.Wd.flags(Nt.Wd.slot{a, c}), 63) == Lk.Wd.flags(Nt.Wd.with_u(Nt.Wd.slot{a, c}, False{})) : U32}, v)
-    case Nt.Wd.raw{+bs}:
-      K.ff({U32.and(Lk.Wd.flags(Nt.Wd.raw{bs}), 63) == Lk.Wd.flags(Nt.Wd.with_u(Nt.Wd.raw{bs}, False{})) : U32}, v)
-    case Nt.Wd.flat{+ws, +pg}:
-      K.ff({U32.and(Lk.Wd.flags(Nt.Wd.flat{ws, pg}), 63) == Lk.Wd.flags(Nt.Wd.with_u(Nt.Wd.flat{ws, pg}, False{})) : U32}, v)
+      K.ff({U32.and(Lk.Wd.flags(x), 63) == Lk.Wd.flags(Nt.Wd.with_u(x, False{})) : U32}, v)
+    case Nt.Wd.hdr{_, _}:
+      K.ff({U32.and(Lk.Wd.flags(x), 63) == Lk.Wd.flags(Nt.Wd.with_u(x, False{})) : U32}, v)
+    case Nt.Wd.fwd{_}:
+      K.ff({U32.and(Lk.Wd.flags(x), 63) == Lk.Wd.flags(Nt.Wd.with_u(x, False{})) : U32}, v)
+    case Nt.Wd.adr{_}:
+      K.ff({U32.and(Lk.Wd.flags(x), 63) == Lk.Wd.flags(Nt.Wd.with_u(x, False{})) : U32}, v)
+    case Nt.Wd.num{_}:
+      K.ff({U32.and(Lk.Wd.flags(x), 63) == Lk.Wd.flags(Nt.Wd.with_u(x, False{})) : U32}, v)
+    case Nt.Wd.slot{_, _}:
+      K.ff({U32.and(Lk.Wd.flags(x), 63) == Lk.Wd.flags(Nt.Wd.with_u(x, False{})) : U32}, v)
+    case Nt.Wd.raw{_}:
+      K.ff({U32.and(Lk.Wd.flags(x), 63) == Lk.Wd.flags(Nt.Wd.with_u(x, False{})) : U32}, v)
+    case Nt.Wd.flat{_, _}:
+      K.ff({U32.and(Lk.Wd.flags(x), 63) == Lk.Wd.flags(Nt.Wd.with_u(x, False{})) : U32}, v)
 
 def flags.set(+x: Nt.Wd, +n: Nu.Nums, o: Re.Ok(n, x), r: {Nt.Wd.has_room(x) == True{} : Bool}) -> {U32.or(Lk.Wd.flags(x), 64) == Lk.Wd.flags(Nt.Wd.with_u(x, True{})) : U32}:
   match x:
-    case Nt.Wd.ptr{+t, +d, +a, +u}:
+    case Nt.Wd.ptr{+t, +d, _, +u}:
       (_, hd) = o
       owned.set(u, d, Lk.Cell.count(t), Ot.cell.small(t, n, hd))
-    case Nt.Wd.ctor{+k}:
-      K.ff({U32.or(Lk.Wd.flags(Nt.Wd.ctor{k}), 64) == Lk.Wd.flags(Nt.Wd.with_u(Nt.Wd.ctor{k}, True{})) : U32}, r)
-    case Nt.Wd.odd{+k}:
-      K.ff({U32.or(Lk.Wd.flags(Nt.Wd.odd{k}), 64) == Lk.Wd.flags(Nt.Wd.with_u(Nt.Wd.odd{k}, True{})) : U32}, r)
-    case Nt.Wd.lab{+k}:
-      K.ff({U32.or(Lk.Wd.flags(Nt.Wd.lab{k}), 64) == Lk.Wd.flags(Nt.Wd.with_u(Nt.Wd.lab{k}, True{})) : U32}, r)
+    case Nt.Wd.ctor{_}:
+      K.ff({U32.or(Lk.Wd.flags(x), 64) == Lk.Wd.flags(Nt.Wd.with_u(x, True{})) : U32}, r)
+    case Nt.Wd.odd{_}:
+      K.ff({U32.or(Lk.Wd.flags(x), 64) == Lk.Wd.flags(Nt.Wd.with_u(x, True{})) : U32}, r)
+    case Nt.Wd.lab{_}:
+      K.ff({U32.or(Lk.Wd.flags(x), 64) == Lk.Wd.flags(Nt.Wd.with_u(x, True{})) : U32}, r)
     case Nt.Wd.rfl{}:
-      K.ff({U32.or(Lk.Wd.flags(Nt.Wd.rfl{}), 64) == Lk.Wd.flags(Nt.Wd.with_u(Nt.Wd.rfl{}, True{})) : U32}, r)
+      K.ff({U32.or(Lk.Wd.flags(x), 64) == Lk.Wd.flags(Nt.Wd.with_u(x, True{})) : U32}, r)
     case Nt.Wd.opq{}:
-      K.ff({U32.or(Lk.Wd.flags(Nt.Wd.opq{}), 64) == Lk.Wd.flags(Nt.Wd.with_u(Nt.Wd.opq{}, True{})) : U32}, r)
+      K.ff({U32.or(Lk.Wd.flags(x), 64) == Lk.Wd.flags(Nt.Wd.with_u(x, True{})) : U32}, r)
     case Nt.Wd.nil{}:
-      K.ff({U32.or(Lk.Wd.flags(Nt.Wd.nil{}), 64) == Lk.Wd.flags(Nt.Wd.with_u(Nt.Wd.nil{}, True{})) : U32}, r)
-    case Nt.Wd.nat{+c}:
-      K.ff({U32.or(Lk.Wd.flags(Nt.Wd.nat{c}), 64) == Lk.Wd.flags(Nt.Wd.with_u(Nt.Wd.nat{c}, True{})) : U32}, r)
-    case Nt.Wd.word{+c, +x0}:
-      K.ff({U32.or(Lk.Wd.flags(Nt.Wd.word{c, x0}), 64) == Lk.Wd.flags(Nt.Wd.with_u(Nt.Wd.word{c, x0}, True{})) : U32}, r)
-    case Nt.Wd.u32{+x0}:
-      K.ff({U32.or(Lk.Wd.flags(Nt.Wd.u32{x0}), 64) == Lk.Wd.flags(Nt.Wd.with_u(Nt.Wd.u32{x0}, True{})) : U32}, r)
-    case Nt.Wd.fun{+f0}:
-      K.ff({U32.or(Lk.Wd.flags(Nt.Wd.fun{f0}), 64) == Lk.Wd.flags(Nt.Wd.with_u(Nt.Wd.fun{f0}, True{})) : U32}, r)
-    case Nt.Wd.exp{+f0}:
-      K.ff({U32.or(Lk.Wd.flags(Nt.Wd.exp{f0}), 64) == Lk.Wd.flags(Nt.Wd.with_u(Nt.Wd.exp{f0}, True{})) : U32}, r)
-    case Nt.Wd.arr{+a, +s, +k, False{}}:
+      K.ff({U32.or(Lk.Wd.flags(x), 64) == Lk.Wd.flags(Nt.Wd.with_u(x, True{})) : U32}, r)
+    case Nt.Wd.nat{_}:
+      K.ff({U32.or(Lk.Wd.flags(x), 64) == Lk.Wd.flags(Nt.Wd.with_u(x, True{})) : U32}, r)
+    case Nt.Wd.word{_, _}:
+      K.ff({U32.or(Lk.Wd.flags(x), 64) == Lk.Wd.flags(Nt.Wd.with_u(x, True{})) : U32}, r)
+    case Nt.Wd.u32{_}:
+      K.ff({U32.or(Lk.Wd.flags(x), 64) == Lk.Wd.flags(Nt.Wd.with_u(x, True{})) : U32}, r)
+    case Nt.Wd.fun{_}:
+      K.ff({U32.or(Lk.Wd.flags(x), 64) == Lk.Wd.flags(Nt.Wd.with_u(x, True{})) : U32}, r)
+    case Nt.Wd.exp{_}:
+      K.ff({U32.or(Lk.Wd.flags(x), 64) == Lk.Wd.flags(Nt.Wd.with_u(x, True{})) : U32}, r)
+    case Nt.Wd.arr{_, _, _, False{}}:
       {==}
-    case Nt.Wd.arr{+a, +s, +k, True{}}:
+    case Nt.Wd.arr{_, _, _, True{}}:
       {==}
     case Nt.Wd.none{}:
-      K.ff({U32.or(Lk.Wd.flags(Nt.Wd.none{}), 64) == Lk.Wd.flags(Nt.Wd.with_u(Nt.Wd.none{}, True{})) : U32}, r)
-    case Nt.Wd.hdr{+c, +f0}:
-      K.ff({U32.or(Lk.Wd.flags(Nt.Wd.hdr{c, f0}), 64) == Lk.Wd.flags(Nt.Wd.with_u(Nt.Wd.hdr{c, f0}, True{})) : U32}, r)
-    case Nt.Wd.fwd{+a}:
-      K.ff({U32.or(Lk.Wd.flags(Nt.Wd.fwd{a}), 64) == Lk.Wd.flags(Nt.Wd.with_u(Nt.Wd.fwd{a}, True{})) : U32}, r)
-    case Nt.Wd.adr{+a}:
-      K.ff({U32.or(Lk.Wd.flags(Nt.Wd.adr{a}), 64) == Lk.Wd.flags(Nt.Wd.with_u(Nt.Wd.adr{a}, True{})) : U32}, r)
-    case Nt.Wd.num{+c}:
-      K.ff({U32.or(Lk.Wd.flags(Nt.Wd.num{c}), 64) == Lk.Wd.flags(Nt.Wd.with_u(Nt.Wd.num{c}, True{})) : U32}, r)
-    case Nt.Wd.slot{+a, +c}:
-      K.ff({U32.or(Lk.Wd.flags(Nt.Wd.slot{a, c}), 64) == Lk.Wd.flags(Nt.Wd.with_u(Nt.Wd.slot{a, c}, True{})) : U32}, r)
-    case Nt.Wd.raw{+bs}:
-      K.ff({U32.or(Lk.Wd.flags(Nt.Wd.raw{bs}), 64) == Lk.Wd.flags(Nt.Wd.with_u(Nt.Wd.raw{bs}, True{})) : U32}, r)
-    case Nt.Wd.flat{+ws, +pg}:
-      K.ff({U32.or(Lk.Wd.flags(Nt.Wd.flat{ws, pg}), 64) == Lk.Wd.flags(Nt.Wd.with_u(Nt.Wd.flat{ws, pg}, True{})) : U32}, r)
+      K.ff({U32.or(Lk.Wd.flags(x), 64) == Lk.Wd.flags(Nt.Wd.with_u(x, True{})) : U32}, r)
+    case Nt.Wd.hdr{_, _}:
+      K.ff({U32.or(Lk.Wd.flags(x), 64) == Lk.Wd.flags(Nt.Wd.with_u(x, True{})) : U32}, r)
+    case Nt.Wd.fwd{_}:
+      K.ff({U32.or(Lk.Wd.flags(x), 64) == Lk.Wd.flags(Nt.Wd.with_u(x, True{})) : U32}, r)
+    case Nt.Wd.adr{_}:
+      K.ff({U32.or(Lk.Wd.flags(x), 64) == Lk.Wd.flags(Nt.Wd.with_u(x, True{})) : U32}, r)
+    case Nt.Wd.num{_}:
+      K.ff({U32.or(Lk.Wd.flags(x), 64) == Lk.Wd.flags(Nt.Wd.with_u(x, True{})) : U32}, r)
+    case Nt.Wd.slot{_, _}:
+      K.ff({U32.or(Lk.Wd.flags(x), 64) == Lk.Wd.flags(Nt.Wd.with_u(x, True{})) : U32}, r)
+    case Nt.Wd.raw{_}:
+      K.ff({U32.or(Lk.Wd.flags(x), 64) == Lk.Wd.flags(Nt.Wd.with_u(x, True{})) : U32}, r)
+    case Nt.Wd.flat{_, _}:
+      K.ff({U32.or(Lk.Wd.flags(x), 64) == Lk.Wd.flags(Nt.Wd.with_u(x, True{})) : U32}, r)
 
 def flags.bit(+x: Nt.Wd, +n: Nu.Nums, o: Re.Ok(n, x), v: {Nt.Wd.is_value(x) == True{} : Bool}) -> {U32.and(Lk.Wd.flags(x), 64) == B64(Nt.Wd.u(x)) : U32}:
   match x:
-    case Nt.Wd.ptr{+t, +d, +a, +u}:
+    case Nt.Wd.ptr{+t, +d, _, +u}:
       (_, hd) = o
       owned.bit(u, d, Lk.Cell.count(t), Ot.cell.small(t, n, hd))
-    case Nt.Wd.ctor{+k}:
+    case Nt.Wd.ctor{_}:
       {==}
-    case Nt.Wd.odd{+k}:
+    case Nt.Wd.odd{_}:
       {==}
-    case Nt.Wd.lab{+k}:
+    case Nt.Wd.lab{_}:
       {==}
     case Nt.Wd.rfl{}:
       {==}
@@ -1070,47 +1070,47 @@ def flags.bit(+x: Nt.Wd, +n: Nu.Nums, o: Re.Ok(n, x), v: {Nt.Wd.is_value(x) == T
       {==}
     case Nt.Wd.nil{}:
       {==}
-    case Nt.Wd.nat{+c}:
+    case Nt.Wd.nat{_}:
       {==}
-    case Nt.Wd.word{+c, +x0}:
+    case Nt.Wd.word{_, _}:
       {==}
-    case Nt.Wd.u32{+x0}:
+    case Nt.Wd.u32{_}:
       {==}
-    case Nt.Wd.fun{+f0}:
+    case Nt.Wd.fun{_}:
       {==}
-    case Nt.Wd.exp{+f0}:
+    case Nt.Wd.exp{_}:
       {==}
-    case Nt.Wd.arr{+a, +s, +k, False{}}:
+    case Nt.Wd.arr{_, _, _, False{}}:
       {==}
-    case Nt.Wd.arr{+a, +s, +k, True{}}:
+    case Nt.Wd.arr{_, _, _, True{}}:
       {==}
     case Nt.Wd.none{}:
-      K.ff({U32.and(Lk.Wd.flags(Nt.Wd.none{}), 64) == B64(Nt.Wd.u(Nt.Wd.none{})) : U32}, v)
-    case Nt.Wd.hdr{+c, +f0}:
-      K.ff({U32.and(Lk.Wd.flags(Nt.Wd.hdr{c, f0}), 64) == B64(Nt.Wd.u(Nt.Wd.hdr{c, f0})) : U32}, v)
-    case Nt.Wd.fwd{+a}:
-      K.ff({U32.and(Lk.Wd.flags(Nt.Wd.fwd{a}), 64) == B64(Nt.Wd.u(Nt.Wd.fwd{a})) : U32}, v)
-    case Nt.Wd.adr{+a}:
-      K.ff({U32.and(Lk.Wd.flags(Nt.Wd.adr{a}), 64) == B64(Nt.Wd.u(Nt.Wd.adr{a})) : U32}, v)
-    case Nt.Wd.num{+c}:
-      K.ff({U32.and(Lk.Wd.flags(Nt.Wd.num{c}), 64) == B64(Nt.Wd.u(Nt.Wd.num{c})) : U32}, v)
-    case Nt.Wd.slot{+a, +c}:
-      K.ff({U32.and(Lk.Wd.flags(Nt.Wd.slot{a, c}), 64) == B64(Nt.Wd.u(Nt.Wd.slot{a, c})) : U32}, v)
-    case Nt.Wd.raw{+bs}:
-      K.ff({U32.and(Lk.Wd.flags(Nt.Wd.raw{bs}), 64) == B64(Nt.Wd.u(Nt.Wd.raw{bs})) : U32}, v)
-    case Nt.Wd.flat{+ws, +pg}:
-      K.ff({U32.and(Lk.Wd.flags(Nt.Wd.flat{ws, pg}), 64) == B64(Nt.Wd.u(Nt.Wd.flat{ws, pg})) : U32}, v)
+      K.ff({U32.and(Lk.Wd.flags(x), 64) == B64(Nt.Wd.u(x)) : U32}, v)
+    case Nt.Wd.hdr{_, _}:
+      K.ff({U32.and(Lk.Wd.flags(x), 64) == B64(Nt.Wd.u(x)) : U32}, v)
+    case Nt.Wd.fwd{_}:
+      K.ff({U32.and(Lk.Wd.flags(x), 64) == B64(Nt.Wd.u(x)) : U32}, v)
+    case Nt.Wd.adr{_}:
+      K.ff({U32.and(Lk.Wd.flags(x), 64) == B64(Nt.Wd.u(x)) : U32}, v)
+    case Nt.Wd.num{_}:
+      K.ff({U32.and(Lk.Wd.flags(x), 64) == B64(Nt.Wd.u(x)) : U32}, v)
+    case Nt.Wd.slot{_, _}:
+      K.ff({U32.and(Lk.Wd.flags(x), 64) == B64(Nt.Wd.u(x)) : U32}, v)
+    case Nt.Wd.raw{_}:
+      K.ff({U32.and(Lk.Wd.flags(x), 64) == B64(Nt.Wd.u(x)) : U32}, v)
+    case Nt.Wd.flat{_, _}:
+      K.ff({U32.and(Lk.Wd.flags(x), 64) == B64(Nt.Wd.u(x)) : U32}, v)
 
 def flags.keep(+x: Nt.Wd, +n: Nu.Nums, o: Re.Ok(n, x), v: {Nt.Wd.is_value(x) == True{} : Bool}) -> {U32.or(Lk.Wd.flags(x), 4294967231) == KM(Nt.Wd.u(x)) : U32}:
   match x:
-    case Nt.Wd.ptr{+t, +d, +a, +u}:
+    case Nt.Wd.ptr{+t, +d, _, +u}:
       (_, hd) = o
       owned.keep(u, d, Lk.Cell.count(t), Ot.cell.small(t, n, hd))
-    case Nt.Wd.ctor{+k}:
+    case Nt.Wd.ctor{_}:
       {==}
-    case Nt.Wd.odd{+k}:
+    case Nt.Wd.odd{_}:
       {==}
-    case Nt.Wd.lab{+k}:
+    case Nt.Wd.lab{_}:
       {==}
     case Nt.Wd.rfl{}:
       {==}
@@ -1118,36 +1118,36 @@ def flags.keep(+x: Nt.Wd, +n: Nu.Nums, o: Re.Ok(n, x), v: {Nt.Wd.is_value(x) == 
       {==}
     case Nt.Wd.nil{}:
       {==}
-    case Nt.Wd.nat{+c}:
+    case Nt.Wd.nat{_}:
       {==}
-    case Nt.Wd.word{+c, +x0}:
+    case Nt.Wd.word{_, _}:
       {==}
-    case Nt.Wd.u32{+x0}:
+    case Nt.Wd.u32{_}:
       {==}
-    case Nt.Wd.fun{+f0}:
+    case Nt.Wd.fun{_}:
       {==}
-    case Nt.Wd.exp{+f0}:
+    case Nt.Wd.exp{_}:
       {==}
-    case Nt.Wd.arr{+a, +s, +k, False{}}:
+    case Nt.Wd.arr{_, _, _, False{}}:
       {==}
-    case Nt.Wd.arr{+a, +s, +k, True{}}:
+    case Nt.Wd.arr{_, _, _, True{}}:
       {==}
     case Nt.Wd.none{}:
-      K.ff({U32.or(Lk.Wd.flags(Nt.Wd.none{}), 4294967231) == KM(Nt.Wd.u(Nt.Wd.none{})) : U32}, v)
-    case Nt.Wd.hdr{+c, +f0}:
-      K.ff({U32.or(Lk.Wd.flags(Nt.Wd.hdr{c, f0}), 4294967231) == KM(Nt.Wd.u(Nt.Wd.hdr{c, f0})) : U32}, v)
-    case Nt.Wd.fwd{+a}:
-      K.ff({U32.or(Lk.Wd.flags(Nt.Wd.fwd{a}), 4294967231) == KM(Nt.Wd.u(Nt.Wd.fwd{a})) : U32}, v)
-    case Nt.Wd.adr{+a}:
-      K.ff({U32.or(Lk.Wd.flags(Nt.Wd.adr{a}), 4294967231) == KM(Nt.Wd.u(Nt.Wd.adr{a})) : U32}, v)
-    case Nt.Wd.num{+c}:
-      K.ff({U32.or(Lk.Wd.flags(Nt.Wd.num{c}), 4294967231) == KM(Nt.Wd.u(Nt.Wd.num{c})) : U32}, v)
-    case Nt.Wd.slot{+a, +c}:
-      K.ff({U32.or(Lk.Wd.flags(Nt.Wd.slot{a, c}), 4294967231) == KM(Nt.Wd.u(Nt.Wd.slot{a, c})) : U32}, v)
-    case Nt.Wd.raw{+bs}:
-      K.ff({U32.or(Lk.Wd.flags(Nt.Wd.raw{bs}), 4294967231) == KM(Nt.Wd.u(Nt.Wd.raw{bs})) : U32}, v)
-    case Nt.Wd.flat{+ws, +pg}:
-      K.ff({U32.or(Lk.Wd.flags(Nt.Wd.flat{ws, pg}), 4294967231) == KM(Nt.Wd.u(Nt.Wd.flat{ws, pg})) : U32}, v)
+      K.ff({U32.or(Lk.Wd.flags(x), 4294967231) == KM(Nt.Wd.u(x)) : U32}, v)
+    case Nt.Wd.hdr{_, _}:
+      K.ff({U32.or(Lk.Wd.flags(x), 4294967231) == KM(Nt.Wd.u(x)) : U32}, v)
+    case Nt.Wd.fwd{_}:
+      K.ff({U32.or(Lk.Wd.flags(x), 4294967231) == KM(Nt.Wd.u(x)) : U32}, v)
+    case Nt.Wd.adr{_}:
+      K.ff({U32.or(Lk.Wd.flags(x), 4294967231) == KM(Nt.Wd.u(x)) : U32}, v)
+    case Nt.Wd.num{_}:
+      K.ff({U32.or(Lk.Wd.flags(x), 4294967231) == KM(Nt.Wd.u(x)) : U32}, v)
+    case Nt.Wd.slot{_, _}:
+      K.ff({U32.or(Lk.Wd.flags(x), 4294967231) == KM(Nt.Wd.u(x)) : U32}, v)
+    case Nt.Wd.raw{_}:
+      K.ff({U32.or(Lk.Wd.flags(x), 4294967231) == KM(Nt.Wd.u(x)) : U32}, v)
+    case Nt.Wd.flat{_, _}:
+      K.ff({U32.or(Lk.Wd.flags(x), 4294967231) == KM(Nt.Wd.u(x)) : U32}, v)
 
 # Halves
 # ------
@@ -1182,20 +1182,20 @@ def hi.keep(+x: Nt.Wd, +n: Nu.Nums, +m: Nu.Made(n), +o: Re.Ok(n, x), +v: {Nt.Wd.
 def keep.hi(b: Bool, +x: Nt.Wd, +n: Nu.Nums, +m: Nu.Made(n), +o: Re.Ok(n, x), +v: {Nt.Wd.is_value(x) == True{} : Bool}) -> {U32.and(Re.Hi(n, x), KM(b)) == Re.Hi(n, Nt.Wd.with_u(x, Bool.and(Nt.Wd.u(x), b))) : U32}:
   match b:
     case True{}:
-      %Equal.sym(Bool, Bool.and(Nt.Wd.u(x), True{}), Nt.Wd.u(x), K.and.t(Nt.Wd.u(x))) : {U32.and(Re.Hi(n, x), 4294967295) == Re.Hi(n, Nt.Wd.with_u(x, _)) : U32}
+      %Equal.sym(Bool, Bool.and(Nt.Wd.u(x), b), Nt.Wd.u(x), K.and.t(Nt.Wd.u(x))) : {U32.and(Re.Hi(n, x), 4294967295) == Re.Hi(n, Nt.Wd.with_u(x, _)) : U32}
       %Equal.sym(Nt.Wd, Nt.Wd.with_u(x, Nt.Wd.u(x)), x, same(x)) : {U32.and(Re.Hi(n, x), 4294967295) == Re.Hi(n, _) : U32}
       H.u32.and.ones(Re.Hi(n, x))
     case False{}:
-      %Equal.sym(Bool, Bool.and(Nt.Wd.u(x), False{}), False{}, K.and.f(Nt.Wd.u(x))) : {U32.and(Re.Hi(n, x), 4294967231) == Re.Hi(n, Nt.Wd.with_u(x, _)) : U32}
+      %Equal.sym(Bool, Bool.and(Nt.Wd.u(x), b), b, K.and.f(Nt.Wd.u(x))) : {U32.and(Re.Hi(n, x), 4294967231) == Re.Hi(n, Nt.Wd.with_u(x, _)) : U32}
       hi.clear(x, n, m, o, v)
 
 def own.hi(b: Bool, +x: Nt.Wd, +n: Nu.Nums, +m: Nu.Made(n), +o: Re.Ok(n, x), +r: {Nt.Wd.has_room(x) == True{} : Bool}) -> {U32.or(Re.Hi(n, x), B64(b)) == Re.Hi(n, Nt.Wd.with_u(x, Bool.or(Nt.Wd.u(x), b))) : U32}:
   match b:
     case True{}:
-      %Equal.sym(Bool, Bool.or(Nt.Wd.u(x), True{}), True{}, K.or.t(Nt.Wd.u(x))) : {U32.or(Re.Hi(n, x), 64) == Re.Hi(n, Nt.Wd.with_u(x, _)) : U32}
+      %Equal.sym(Bool, Bool.or(Nt.Wd.u(x), b), b, K.or.t(Nt.Wd.u(x))) : {U32.or(Re.Hi(n, x), 64) == Re.Hi(n, Nt.Wd.with_u(x, _)) : U32}
       hi.set(x, n, m, o, r)
     case False{}:
-      %Equal.sym(Bool, Bool.or(Nt.Wd.u(x), False{}), Nt.Wd.u(x), K.or.f(Nt.Wd.u(x))) : {U32.or(Re.Hi(n, x), 0) == Re.Hi(n, Nt.Wd.with_u(x, _)) : U32}
+      %Equal.sym(Bool, Bool.or(Nt.Wd.u(x), b), Nt.Wd.u(x), K.or.f(Nt.Wd.u(x))) : {U32.or(Re.Hi(n, x), 0) == Re.Hi(n, Nt.Wd.with_u(x, _)) : U32}
       %Equal.sym(Nt.Wd, Nt.Wd.with_u(x, Nt.Wd.u(x)), x, same(x)) : {U32.or(Re.Hi(n, x), 0) == Re.Hi(n, _) : U32}
       H.u32.or.zero(Re.Hi(n, x))
 

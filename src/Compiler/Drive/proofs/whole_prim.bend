@@ -38,7 +38,7 @@ def Def.may(m: Maybe<&2, Cd.Def>) -> Maybe<&2, Cd.Def>:
     case Some{d}:
       Some{Cd.Def.whole(d)}
     case None{}:
-      None{}
+      m
 
 def name.whole(d: Cd.Def) -> {Cd.Def.name(Cd.Def.whole(d)) == Cd.Def.name(d) : List<&2, Word(8n)>}:
   match d:
@@ -61,7 +61,7 @@ def find.whole(kd: List<&2, Cd.Def>, +k: List<&2, Word(8n)>) -> {Cd.Def.find(W.D
     case Nil{}:
       {==}
     case Con{+d, +rest}:
-      %Equal.sym(List<&2, Word(8n)>, Cd.Def.name(Cd.Def.whole(d)), Cd.Def.name(d), name.whole(d)) : {Cd.Def.find.if(Sd.Name.is_eq(_, k), Cd.Def.whole(d), u => Cd.Def.find(W.Defs.whole(rest), k)) == Def.may(Cd.Def.find(Con{d, rest}, k)) : Maybe<&2, Cd.Def>}
+      %Equal.sym(List<&2, Word(8n)>, Cd.Def.name(Cd.Def.whole(d)), Cd.Def.name(d), name.whole(d)) : {Cd.Def.find.if(Sd.Name.is_eq(_, k), Cd.Def.whole(d), u => Cd.Def.find(W.Defs.whole(rest), k)) == Def.may(Cd.Def.find(kd, k)) : Maybe<&2, Cd.Def>}
       find.at(Sd.Name.is_eq(Cd.Def.name(d), k), d, rest, k, find.whole(rest, k))
 
 # a run of the whole code from the whole of a place whose kinds hold is the whole of the run (Build/proofs/whole.bend's run.go)
@@ -161,13 +161,13 @@ def vwords.all(v: Cd.Val, +env: Bool) -> {Sp.Val.words(W.Val.all(v), env) == Sp.
       %Equal.sym(Nat, Sp.Val.words(W.Val.all(vs), False{}), Sp.Val.words(vs, False{}), vwords.all(vs, False{})) : {Sp.List.words(W.Val.all(vs), 0n, _) == Sp.List.words(vs, 0n, Sp.Val.words(vs, False{})) : Nat}
       lwords.all(vs, 0n, Sp.Val.words(vs, False{}))
     case Cd.Val.con{+a, +b} True{}:
-      %Equal.sym(Nat, Sp.Val.words(W.Val.all(a), False{}), Sp.Val.words(a, False{}), vwords.all(a, False{})) : {Sp.Entry.words(W.Val.all(a), _, Sp.Val.words(W.Val.all(b), True{})) == Sp.Entry.words(a, Sp.Val.words(a, False{}), Sp.Val.words(b, True{})) : Nat}
-      %Equal.sym(Nat, Sp.Val.words(W.Val.all(b), True{}), Sp.Val.words(b, True{}), vwords.all(b, True{})) : {Sp.Entry.words(W.Val.all(a), Sp.Val.words(a, False{}), _) == Sp.Entry.words(a, Sp.Val.words(a, False{}), Sp.Val.words(b, True{})) : Nat}
-      ewords.all(a, Sp.Val.words(a, False{}), Sp.Val.words(b, True{}))
+      %Equal.sym(Nat, Sp.Val.words(W.Val.all(a), False{}), Sp.Val.words(a, False{}), vwords.all(a, False{})) : {Sp.Entry.words(W.Val.all(a), _, Sp.Val.words(W.Val.all(b), env)) == Sp.Entry.words(a, Sp.Val.words(a, False{}), Sp.Val.words(b, env)) : Nat}
+      %Equal.sym(Nat, Sp.Val.words(W.Val.all(b), env), Sp.Val.words(b, env), vwords.all(b, env)) : {Sp.Entry.words(W.Val.all(a), Sp.Val.words(a, False{}), _) == Sp.Entry.words(a, Sp.Val.words(a, False{}), Sp.Val.words(b, env)) : Nat}
+      ewords.all(a, Sp.Val.words(a, False{}), Sp.Val.words(b, env))
     case Cd.Val.con{+a, +b} False{}:
-      %Equal.sym(Nat, Sp.Val.words(W.Val.all(a), False{}), Sp.Val.words(a, False{}), vwords.all(a, False{})) : {Sp.List.words(W.Val.all(b), _, Sp.Val.words(W.Val.all(b), False{})) == Sp.List.words(b, Sp.Val.words(a, False{}), Sp.Val.words(b, False{})) : Nat}
-      %Equal.sym(Nat, Sp.Val.words(W.Val.all(b), False{}), Sp.Val.words(b, False{}), vwords.all(b, False{})) : {Sp.List.words(W.Val.all(b), Sp.Val.words(a, False{}), _) == Sp.List.words(b, Sp.Val.words(a, False{}), Sp.Val.words(b, False{})) : Nat}
-      lwords.all(b, Sp.Val.words(a, False{}), Sp.Val.words(b, False{}))
+      %Equal.sym(Nat, Sp.Val.words(W.Val.all(a), env), Sp.Val.words(a, env), vwords.all(a, env)) : {Sp.List.words(W.Val.all(b), _, Sp.Val.words(W.Val.all(b), env)) == Sp.List.words(b, Sp.Val.words(a, env), Sp.Val.words(b, env)) : Nat}
+      %Equal.sym(Nat, Sp.Val.words(W.Val.all(b), env), Sp.Val.words(b, env), vwords.all(b, env)) : {Sp.List.words(W.Val.all(b), Sp.Val.words(a, env), _) == Sp.List.words(b, Sp.Val.words(a, env), Sp.Val.words(b, env)) : Nat}
+      lwords.all(b, Sp.Val.words(a, env), Sp.Val.words(b, env))
     case Cd.Val.lab{_} _:
       {==}
     case Cd.Val.rfl{} _:

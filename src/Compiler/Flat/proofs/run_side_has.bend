@@ -54,8 +54,8 @@ def step.there(t0: Dr.Tpl, +g: Nt.Fn, -l: D.Fit, -g0: Bool, -ss: List<&2, D.Spec
   e: {D.Spec.find(Con{D.Spec{g, t0, l, g0}, ss}, f) == Some{t} : Maybe<&2, Dr.Tpl>}, k: @h: {D.Spec.find(ss, f) == Some{t} : Maybe<&2, Dr.Tpl>} -> There(bs, f, t)) -> There(Con{b, bs}, f, t):
   match t0:
     case Dr.Tpl{+w, +b0, +tb, +s0}:
-      %Equal.sym(Fl.Block, b, Dr.Tpl.block(Dr.Tpl{w, b0, tb, s0}, g, c), eb) : There(Con{_, bs}, f, t)
-      step.if(Nt.Fn.is_eq(g, f), Dr.Tpl{w, b0, tb, s0}, g, c, bs, D.Spec.find(ss, f), f, t, {==}, e, k)
+      %Equal.sym(Fl.Block, b, Dr.Tpl.block(t0, g, c), eb) : There(Con{_, bs}, f, t)
+      step.if(Nt.Fn.is_eq(g, f), t0, g, c, bs, D.Spec.find(ss, f), f, t, {==}, e, k)
 
 def one.there(s: Ps.Site, +b: Fl.Block, +v: Nat, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, -E: D.Env, -kd: List<&2, Cd.Def>, -ss: List<&2, D.Spec>, -bs: List<&2, Fl.Block>, +f: Nt.Fn, -t: Dr.Tpl, i: P.Site.is(s, b, v, h, ns, E, kd),
   e: {D.Spec.find(Con{Ps.Site.spec(s, Nt.Home.fn(h, v)), ss}, f) == Some{t} : Maybe<&2, Dr.Tpl>}, k: @h: {D.Spec.find(ss, f) == Some{t} : Maybe<&2, Dr.Tpl>} -> There(bs, f, t)) -> There(Con{b, bs}, f, t):
@@ -71,14 +71,14 @@ def one.there(s: Ps.Site, +b: Fl.Block, +v: Nat, +h: Nt.Home, +ns: Nm.Trie<Fc.In
 def sites.there(ss: List<&2, Ps.Site>, bs: List<&2, Fl.Block>, +u: Nat, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, -E: D.Env, -kd: List<&2, Cd.Def>, +f: Nt.Fn, +t: Dr.Tpl, i: P.Each(ss, bs, u, h, ns, E, kd), e: {D.Spec.find(Ps.Sites.specs(ss, h, u), f) == Some{t} : Maybe<&2, Dr.Tpl>}) -> There(bs, f, t):
   match ss bs:
     case Nil{} Nil{}:
-      B.none.some(Dr.Tpl, There(Nil{}, f, t), t, e)
+      B.none.some(Dr.Tpl, There(ss, f, t), t, e)
     case Con{+s, +ss2} Con{+b, +bs2}:
       (i1, i2) = i
       one.there(s, b, u, h, ns, E, kd, Ps.Sites.specs(ss2, h, 1n+u), bs2, f, t, i1, e, e2 => sites.there(ss2, bs2, 1n+u, h, ns, E, kd, f, t, i2, e2))
-    case Nil{} Con{+b, +bs2}:
-      Empty.absurd(There(Con{b, bs2}, f, t), i)
-    case Con{+s, +ss2} Nil{}:
-      Empty.absurd(There(Nil{}, f, t), i)
+    case Nil{} Con{_, _}:
+      Empty.absurd(There(bs, f, t), i)
+    case Con{_, _} Nil{}:
+      Empty.absurd(There(bs, f, t), i)
 
 # The environment of a side
 # -------------------------
@@ -109,7 +109,7 @@ def own.four(ss: List<&2, D.Spec>, -E: D.Env, o: Pr.Has(ss, E)) -> Pr.Has(Four(s
       Unit{}
     case Con{D.Spec{_, _, _, _}, Con{D.Spec{_, _, _, _}, Con{D.Spec{_, _, _, _}, Nil{}}}}:
       Unit{}
-    case Con{D.Spec{_, _, _, _}, Con{D.Spec{_, _, _, _}, Con{D.Spec{_, _, _, _}, Con{D.Spec{_, _, _, _}, r}}}}:
+    case Con{D.Spec{_, _, _, _}, Con{D.Spec{_, _, _, _}, Con{D.Spec{_, _, _, _}, Con{D.Spec{_, _, _, _}, _}}}}:
       (_, (_, (_, (_, a)))) = o
       a
 
@@ -183,13 +183,13 @@ def side.there(s: Nt.Side, d: Cd.Def, +ns: Nm.Trie<Fc.Info>, +as: List<&2, Bool>
     case Nt.Side.tree{} Cd.Def.fun{+k, +x, +c}:
       tree.there(k, x, c, ns, as, kd, f, t, df, e)
     case Nt.Side.call{} Cd.Def.fun{+k, +x, +c}:
-      B.none.some(Dr.Tpl, There(Pl.Side.blocks(Nt.Side.call{}, ns, as, Cd.Def.fun{k, x, c}), f, t), t, e)
+      B.none.some(Dr.Tpl, There(Pl.Side.blocks(s, ns, as, d), f, t), t, e)
     case Nt.Side.tree{} Cd.Def.run{+k, +c}:
-      B.none.some(Dr.Tpl, There(Pl.Side.blocks(Nt.Side.tree{}, ns, as, Cd.Def.run{k, c}), f, t), t, e)
+      B.none.some(Dr.Tpl, There(Pl.Side.blocks(s, ns, as, d), f, t), t, e)
     case Nt.Side.value{} Cd.Def.run{+k, +c}:
-      B.none.some(Dr.Tpl, There(Pl.Side.blocks(Nt.Side.value{}, ns, as, Cd.Def.run{k, c}), f, t), t, e)
+      B.none.some(Dr.Tpl, There(Pl.Side.blocks(s, ns, as, d), f, t), t, e)
     case Nt.Side.value{} Cd.Def.fun{+k, +x, +c}:
-      B.none.some(Dr.Tpl, There(Pl.Side.blocks(Nt.Side.value{}, ns, as, Cd.Def.fun{k, x, c}), f, t), t, e)
+      B.none.some(Dr.Tpl, There(Pl.Side.blocks(s, ns, as, d), f, t), t, e)
 
 # a def of the book is what K finds under its name
 def def.fits(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +d: Bk.Def, h: Mn.Known(ds, k, d)) -> K.Df(S.Def.code(ds, d), Bw.Book.made(ds)):

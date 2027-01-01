@@ -67,44 +67,44 @@ def split.got(m: Dr.Got, -l: Dr.Look, +a: Fl.Atom, -as: List<&2, Fl.Atom>, r: {D
     case Dr.Got.ok{+bs}:
       (a, (bs, (Equal.sym(List<&2, Fl.Atom>, Con{a, bs}, as, got.inj(Con{a, bs}, as, e)), (r, {==}))))
     case Dr.Got.miss{+i}:
-      got.no(Split(l, Dr.Got.miss{i}, as), Dr.Got.miss{i}, as, {==}, e)
+      got.no(Split(l, m, as), m, as, {==}, e)
     case Dr.Got.no{}:
-      got.no(Split(l, Dr.Got.no{}, as), Dr.Got.no{}, as, {==}, e)
+      got.no(Split(l, m, as), m, as, {==}, e)
 
 def split.of(l: Dr.Look, +m: Dr.Got, -as: List<&2, Fl.Atom>, e: {Dr.Got.then(Dr.Look.atom(l), u => m) == Dr.Got.ok{as} : Dr.Got}) -> Split(l, m, as):
   match l:
     case Dr.Look.con{+a, +b}:
-      got.no(Split(Dr.Look.con{a, b}, m, as), Dr.Got.no{}, as, {==}, e)
+      got.no(Split(l, m, as), Dr.Got.no{}, as, {==}, e)
     case Dr.Look.nam{+i, Dr.Ent{Some{+a}, +nd, +so, +up}}:
-      split.got(m, Dr.Look.nam{i, Dr.Ent{Some{a}, nd, so, up}}, a, as, {==}, e)
+      split.got(m, l, a, as, {==}, e)
     case Dr.Look.nam{+i, Dr.Ent{None{}, +nd, +so, +up}}:
-      got.no(Split(Dr.Look.nam{i, Dr.Ent{None{}, nd, so, up}}, m, as), Dr.Got.miss{i}, as, {==}, e)
+      got.no(Split(l, m, as), Dr.Got.miss{i}, as, {==}, e)
     case Dr.Look.imm{Fl.Val.nil{}}:
-      got.no(Split(Dr.Look.imm{Fl.Val.nil{}}, m, as), Dr.Got.no{}, as, {==}, e)
+      got.no(Split(l, m, as), Dr.Got.no{}, as, {==}, e)
     case Dr.Look.imm{Fl.Val.lab{+b0}}:
-      split.got(m, Dr.Look.imm{Fl.Val.lab{b0}}, Fl.Atom.imm{Fl.Val.lab{b0}}, as, {==}, e)
+      split.got(m, l, Fl.Atom.imm{Fl.Val.lab{b0}}, as, {==}, e)
     case Dr.Look.imm{Fl.Val.rfl{}}:
-      split.got(m, Dr.Look.imm{Fl.Val.rfl{}}, Fl.Atom.imm{Fl.Val.rfl{}}, as, {==}, e)
+      split.got(m, l, Fl.Atom.imm{Fl.Val.rfl{}}, as, {==}, e)
     case Dr.Look.imm{Fl.Val.opq{}}:
-      split.got(m, Dr.Look.imm{Fl.Val.opq{}}, Fl.Atom.imm{Fl.Val.opq{}}, as, {==}, e)
+      split.got(m, l, Fl.Atom.imm{Fl.Val.opq{}}, as, {==}, e)
     case Dr.Look.imm{Fl.Val.tup{+b0, +b1, +b2}}:
-      split.got(m, Dr.Look.imm{Fl.Val.tup{b0, b1, b2}}, Fl.Atom.imm{Fl.Val.tup{b0, b1, b2}}, as, {==}, e)
+      split.got(m, l, Fl.Atom.imm{Fl.Val.tup{b0, b1, b2}}, as, {==}, e)
     case Dr.Look.imm{Fl.Val.ctor{+b0, +b1}}:
-      split.got(m, Dr.Look.imm{Fl.Val.ctor{b0, b1}}, Fl.Atom.imm{Fl.Val.ctor{b0, b1}}, as, {==}, e)
+      split.got(m, l, Fl.Atom.imm{Fl.Val.ctor{b0, b1}}, as, {==}, e)
     case Dr.Look.imm{Fl.Val.nat{+b0}}:
-      split.got(m, Dr.Look.imm{Fl.Val.nat{b0}}, Fl.Atom.imm{Fl.Val.nat{b0}}, as, {==}, e)
+      split.got(m, l, Fl.Atom.imm{Fl.Val.nat{b0}}, as, {==}, e)
     case Dr.Look.imm{Fl.Val.u32{+b0}}:
-      split.got(m, Dr.Look.imm{Fl.Val.u32{b0}}, Fl.Atom.imm{Fl.Val.u32{b0}}, as, {==}, e)
+      split.got(m, l, Fl.Atom.imm{Fl.Val.u32{b0}}, as, {==}, e)
     case Dr.Look.imm{Fl.Val.word{+b0, +b1}}:
-      split.got(m, Dr.Look.imm{Fl.Val.word{b0, b1}}, Fl.Atom.imm{Fl.Val.word{b0, b1}}, as, {==}, e)
+      split.got(m, l, Fl.Atom.imm{Fl.Val.word{b0, b1}}, as, {==}, e)
     case Dr.Look.imm{Fl.Val.odd{+b0}}:
-      split.got(m, Dr.Look.imm{Fl.Val.odd{b0}}, Fl.Atom.imm{Fl.Val.odd{b0}}, as, {==}, e)
+      split.got(m, l, Fl.Atom.imm{Fl.Val.odd{b0}}, as, {==}, e)
     case Dr.Look.imm{Fl.Val.fun{+b0, +b1}}:
-      split.got(m, Dr.Look.imm{Fl.Val.fun{b0, b1}}, Fl.Atom.imm{Fl.Val.fun{b0, b1}}, as, {==}, e)
+      split.got(m, l, Fl.Atom.imm{Fl.Val.fun{b0, b1}}, as, {==}, e)
     case Dr.Look.imm{Fl.Val.exp{+b0, +b1}}:
-      split.got(m, Dr.Look.imm{Fl.Val.exp{b0, b1}}, Fl.Atom.imm{Fl.Val.exp{b0, b1}}, as, {==}, e)
+      split.got(m, l, Fl.Atom.imm{Fl.Val.exp{b0, b1}}, as, {==}, e)
     case Dr.Look.imm{Fl.Val.con{+b0, +b1}}:
-      split.got(m, Dr.Look.imm{Fl.Val.con{b0, b1}}, Fl.Atom.imm{Fl.Val.con{b0, b1}}, as, {==}, e)
+      split.got(m, l, Fl.Atom.imm{Fl.Val.con{b0, b1}}, as, {==}, e)
 
 def atoms.split(+s: Dr.Sym, +rest: List<&2, Dr.Sym>, +t: Dr.Tab, -as: List<&2, Fl.Atom>, e: {Dr.Tab.atoms(t, Con{s, rest}) == Dr.Got.ok{as} : Dr.Got}) -> Split(Dr.Tab.look(t, s), Dr.Tab.atoms(t, rest), as):
   split.of(Dr.Tab.look(t, s), Dr.Tab.atoms(t, rest), as, e)
@@ -123,11 +123,11 @@ def look.stored(l: Dr.Look, -s: Dr.Sym, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -y:
   match l:
     case Dr.Look.con{_, _}:
       K.ff(Stored(a, env, y), b)
-    case Dr.Look.nam{+i, Dr.Ent{Some{+c}, +nd, Dr.Sort.num{+t}, +up}}:
+    case Dr.Look.nam{_, Dr.Ent{Some{+c}, _, Dr.Sort.num{_}, _}}:
       match h:
         case (_, (_, (_, (_, (_, ((+z, (ey, (_, (st, _)))), _)))))):
           (z, (ey, (%one.inj(c, a, e) : Os.Num.at(_, env, z); st)))
-    case Dr.Look.nam{+i, Dr.Ent{None{}, +nd, Dr.Sort.num{+t}, +up}}:
+    case Dr.Look.nam{+i, Dr.Ent{None{}, _, Dr.Sort.num{_}, _}}:
       got.no(Stored(a, env, y), Dr.Got.miss{i}, [a], {==}, e)
     case Dr.Look.nam{_, Dr.Ent{_, _, Dr.Sort.any{}, _}}:
       K.ff(Stored(a, env, y), b)
@@ -182,53 +182,53 @@ def bit.val(v: Fl.Val, b: R.True(Dr.Val.is_bool(v))) -> Sigma<&2, &2, Bool, c =>
     case Fl.Val.ctor{+k, Fl.Val.nil{}}:
       bit.label(Pg.Program.unbit(k), k, {==}, b)
     case Fl.Val.ctor{+k, Fl.Val.lab{+b0}}:
-      K.ff(Sigma<&2, &2, Bool, c => {Fl.Val.ctor{k, Fl.Val.lab{b0}} == Fl.Val.bool(c) : Fl.Val}>, b)
+      K.ff(Sigma<&2, &2, Bool, c => {v == Fl.Val.bool(c) : Fl.Val}>, b)
     case Fl.Val.ctor{+k, Fl.Val.rfl{}}:
-      K.ff(Sigma<&2, &2, Bool, c => {Fl.Val.ctor{k, Fl.Val.rfl{}} == Fl.Val.bool(c) : Fl.Val}>, b)
+      K.ff(Sigma<&2, &2, Bool, c => {v == Fl.Val.bool(c) : Fl.Val}>, b)
     case Fl.Val.ctor{+k, Fl.Val.opq{}}:
-      K.ff(Sigma<&2, &2, Bool, c => {Fl.Val.ctor{k, Fl.Val.opq{}} == Fl.Val.bool(c) : Fl.Val}>, b)
+      K.ff(Sigma<&2, &2, Bool, c => {v == Fl.Val.bool(c) : Fl.Val}>, b)
     case Fl.Val.ctor{+k, Fl.Val.tup{+b0, +b1, +b2}}:
-      K.ff(Sigma<&2, &2, Bool, c => {Fl.Val.ctor{k, Fl.Val.tup{b0, b1, b2}} == Fl.Val.bool(c) : Fl.Val}>, b)
+      K.ff(Sigma<&2, &2, Bool, c => {v == Fl.Val.bool(c) : Fl.Val}>, b)
     case Fl.Val.ctor{+k, Fl.Val.ctor{+b0, +b1}}:
-      K.ff(Sigma<&2, &2, Bool, c => {Fl.Val.ctor{k, Fl.Val.ctor{b0, b1}} == Fl.Val.bool(c) : Fl.Val}>, b)
+      K.ff(Sigma<&2, &2, Bool, c => {v == Fl.Val.bool(c) : Fl.Val}>, b)
     case Fl.Val.ctor{+k, Fl.Val.nat{+b0}}:
-      K.ff(Sigma<&2, &2, Bool, c => {Fl.Val.ctor{k, Fl.Val.nat{b0}} == Fl.Val.bool(c) : Fl.Val}>, b)
+      K.ff(Sigma<&2, &2, Bool, c => {v == Fl.Val.bool(c) : Fl.Val}>, b)
     case Fl.Val.ctor{+k, Fl.Val.u32{+b0}}:
-      K.ff(Sigma<&2, &2, Bool, c => {Fl.Val.ctor{k, Fl.Val.u32{b0}} == Fl.Val.bool(c) : Fl.Val}>, b)
+      K.ff(Sigma<&2, &2, Bool, c => {v == Fl.Val.bool(c) : Fl.Val}>, b)
     case Fl.Val.ctor{+k, Fl.Val.word{+b0, +b1}}:
-      K.ff(Sigma<&2, &2, Bool, c => {Fl.Val.ctor{k, Fl.Val.word{b0, b1}} == Fl.Val.bool(c) : Fl.Val}>, b)
+      K.ff(Sigma<&2, &2, Bool, c => {v == Fl.Val.bool(c) : Fl.Val}>, b)
     case Fl.Val.ctor{+k, Fl.Val.odd{+b0}}:
-      K.ff(Sigma<&2, &2, Bool, c => {Fl.Val.ctor{k, Fl.Val.odd{b0}} == Fl.Val.bool(c) : Fl.Val}>, b)
+      K.ff(Sigma<&2, &2, Bool, c => {v == Fl.Val.bool(c) : Fl.Val}>, b)
     case Fl.Val.ctor{+k, Fl.Val.fun{+b0, +b1}}:
-      K.ff(Sigma<&2, &2, Bool, c => {Fl.Val.ctor{k, Fl.Val.fun{b0, b1}} == Fl.Val.bool(c) : Fl.Val}>, b)
+      K.ff(Sigma<&2, &2, Bool, c => {v == Fl.Val.bool(c) : Fl.Val}>, b)
     case Fl.Val.ctor{+k, Fl.Val.exp{+b0, +b1}}:
-      K.ff(Sigma<&2, &2, Bool, c => {Fl.Val.ctor{k, Fl.Val.exp{b0, b1}} == Fl.Val.bool(c) : Fl.Val}>, b)
+      K.ff(Sigma<&2, &2, Bool, c => {v == Fl.Val.bool(c) : Fl.Val}>, b)
     case Fl.Val.ctor{+k, Fl.Val.con{+b0, +b1}}:
-      K.ff(Sigma<&2, &2, Bool, c => {Fl.Val.ctor{k, Fl.Val.con{b0, b1}} == Fl.Val.bool(c) : Fl.Val}>, b)
+      K.ff(Sigma<&2, &2, Bool, c => {v == Fl.Val.bool(c) : Fl.Val}>, b)
     case Fl.Val.lab{+b0}:
-      K.ff(Sigma<&2, &2, Bool, c => {Fl.Val.lab{b0} == Fl.Val.bool(c) : Fl.Val}>, b)
+      K.ff(Sigma<&2, &2, Bool, c => {v == Fl.Val.bool(c) : Fl.Val}>, b)
     case Fl.Val.rfl{}:
-      K.ff(Sigma<&2, &2, Bool, c => {Fl.Val.rfl{} == Fl.Val.bool(c) : Fl.Val}>, b)
+      K.ff(Sigma<&2, &2, Bool, c => {v == Fl.Val.bool(c) : Fl.Val}>, b)
     case Fl.Val.opq{}:
-      K.ff(Sigma<&2, &2, Bool, c => {Fl.Val.opq{} == Fl.Val.bool(c) : Fl.Val}>, b)
+      K.ff(Sigma<&2, &2, Bool, c => {v == Fl.Val.bool(c) : Fl.Val}>, b)
     case Fl.Val.tup{+b0, +b1, +b2}:
-      K.ff(Sigma<&2, &2, Bool, c => {Fl.Val.tup{b0, b1, b2} == Fl.Val.bool(c) : Fl.Val}>, b)
+      K.ff(Sigma<&2, &2, Bool, c => {v == Fl.Val.bool(c) : Fl.Val}>, b)
     case Fl.Val.nat{+b0}:
-      K.ff(Sigma<&2, &2, Bool, c => {Fl.Val.nat{b0} == Fl.Val.bool(c) : Fl.Val}>, b)
+      K.ff(Sigma<&2, &2, Bool, c => {v == Fl.Val.bool(c) : Fl.Val}>, b)
     case Fl.Val.u32{+b0}:
-      K.ff(Sigma<&2, &2, Bool, c => {Fl.Val.u32{b0} == Fl.Val.bool(c) : Fl.Val}>, b)
+      K.ff(Sigma<&2, &2, Bool, c => {v == Fl.Val.bool(c) : Fl.Val}>, b)
     case Fl.Val.word{+b0, +b1}:
-      K.ff(Sigma<&2, &2, Bool, c => {Fl.Val.word{b0, b1} == Fl.Val.bool(c) : Fl.Val}>, b)
+      K.ff(Sigma<&2, &2, Bool, c => {v == Fl.Val.bool(c) : Fl.Val}>, b)
     case Fl.Val.odd{+b0}:
-      K.ff(Sigma<&2, &2, Bool, c => {Fl.Val.odd{b0} == Fl.Val.bool(c) : Fl.Val}>, b)
+      K.ff(Sigma<&2, &2, Bool, c => {v == Fl.Val.bool(c) : Fl.Val}>, b)
     case Fl.Val.fun{+b0, +b1}:
-      K.ff(Sigma<&2, &2, Bool, c => {Fl.Val.fun{b0, b1} == Fl.Val.bool(c) : Fl.Val}>, b)
+      K.ff(Sigma<&2, &2, Bool, c => {v == Fl.Val.bool(c) : Fl.Val}>, b)
     case Fl.Val.exp{+b0, +b1}:
-      K.ff(Sigma<&2, &2, Bool, c => {Fl.Val.exp{b0, b1} == Fl.Val.bool(c) : Fl.Val}>, b)
+      K.ff(Sigma<&2, &2, Bool, c => {v == Fl.Val.bool(c) : Fl.Val}>, b)
     case Fl.Val.nil{}:
-      K.ff(Sigma<&2, &2, Bool, c => {Fl.Val.nil{} == Fl.Val.bool(c) : Fl.Val}>, b)
+      K.ff(Sigma<&2, &2, Bool, c => {v == Fl.Val.bool(c) : Fl.Val}>, b)
     case Fl.Val.con{+b0, +b1}:
-      K.ff(Sigma<&2, &2, Bool, c => {Fl.Val.con{b0, b1} == Fl.Val.bool(c) : Fl.Val}>, b)
+      K.ff(Sigma<&2, &2, Bool, c => {v == Fl.Val.bool(c) : Fl.Val}>, b)
 
 def bit.pick(c: Bool, +u: Fl.Val, +w: Fl.Val, b: R.True(Bool.and(Dr.Val.is_bool(u), Dr.Val.is_bool(w)))) -> Sigma<&2, &2, Bool, d => {R.Val.pick(c, u, w) == Fl.Val.bool(d) : Fl.Val}>:
   match c:
@@ -250,31 +250,31 @@ def bit.at(+a: Fl.Atom, +E: D.Env, +env: Fl.Val, +y: Cd.Val, +v: Fl.Val, +e: {Fl
 def imm.atom(v: Fl.Val, -a: Fl.Atom, e: {Dr.Look.atom(Dr.Look.imm{v}) == Dr.Got.ok{[a]} : Dr.Got}) -> {Fl.Atom.imm{v} == a : Fl.Atom}:
   match v:
     case Fl.Val.nil{}:
-      got.no({Fl.Atom.imm{Fl.Val.nil{}} == a : Fl.Atom}, Dr.Got.no{}, [a], {==}, e)
+      got.no({Fl.Atom.imm{v} == a : Fl.Atom}, Dr.Got.no{}, [a], {==}, e)
     case Fl.Val.lab{+b0}:
-      one.inj(Fl.Atom.imm{Fl.Val.lab{b0}}, a, e)
+      one.inj(Fl.Atom.imm{v}, a, e)
     case Fl.Val.rfl{}:
-      one.inj(Fl.Atom.imm{Fl.Val.rfl{}}, a, e)
+      one.inj(Fl.Atom.imm{v}, a, e)
     case Fl.Val.opq{}:
-      one.inj(Fl.Atom.imm{Fl.Val.opq{}}, a, e)
+      one.inj(Fl.Atom.imm{v}, a, e)
     case Fl.Val.tup{+b0, +b1, +b2}:
-      one.inj(Fl.Atom.imm{Fl.Val.tup{b0, b1, b2}}, a, e)
+      one.inj(Fl.Atom.imm{v}, a, e)
     case Fl.Val.ctor{+b0, +b1}:
-      one.inj(Fl.Atom.imm{Fl.Val.ctor{b0, b1}}, a, e)
+      one.inj(Fl.Atom.imm{v}, a, e)
     case Fl.Val.nat{+b0}:
-      one.inj(Fl.Atom.imm{Fl.Val.nat{b0}}, a, e)
+      one.inj(Fl.Atom.imm{v}, a, e)
     case Fl.Val.u32{+b0}:
-      one.inj(Fl.Atom.imm{Fl.Val.u32{b0}}, a, e)
+      one.inj(Fl.Atom.imm{v}, a, e)
     case Fl.Val.word{+b0, +b1}:
-      one.inj(Fl.Atom.imm{Fl.Val.word{b0, b1}}, a, e)
+      one.inj(Fl.Atom.imm{v}, a, e)
     case Fl.Val.odd{+b0}:
-      one.inj(Fl.Atom.imm{Fl.Val.odd{b0}}, a, e)
+      one.inj(Fl.Atom.imm{v}, a, e)
     case Fl.Val.fun{+b0, +b1}:
-      one.inj(Fl.Atom.imm{Fl.Val.fun{b0, b1}}, a, e)
+      one.inj(Fl.Atom.imm{v}, a, e)
     case Fl.Val.exp{+b0, +b1}:
-      one.inj(Fl.Atom.imm{Fl.Val.exp{b0, b1}}, a, e)
+      one.inj(Fl.Atom.imm{v}, a, e)
     case Fl.Val.con{+b0, +b1}:
-      one.inj(Fl.Atom.imm{Fl.Val.con{b0, b1}}, a, e)
+      one.inj(Fl.Atom.imm{v}, a, e)
 
 def look.bool(l: Dr.Look, -s: Dr.Sym, +x: R.Cx, +env: Fl.Val, -r: D.Rho(), +y: Cd.Val, h: T.Look.is(l, s, x, env, r, y), b: R.True(Dr.Look.is_bool(l)), +a: Fl.Atom, e: {Dr.Look.atom(l) == Dr.Got.ok{[a]} : Dr.Got}, d: R.Is(D.Vals.den(Fl.Atom.val(env, a), R.Cx.env(x)), y)) -> Bit.at(a, env, y):
   match l:
@@ -282,11 +282,11 @@ def look.bool(l: Dr.Look, -s: Dr.Sym, +x: R.Cx, +env: Fl.Val, -r: D.Rho(), +y: C
       bit.at(a, R.Cx.env(x), env, y, v, (%imm.atom(v, a, e) : {Fl.Atom.val(env, _) == Some{v} : Maybe<&2, Fl.Val>}; {==}), d, bit.val(v, b))
     case Dr.Look.con{_, _}:
       K.ff(Bit.at(a, env, y), b)
-    case Dr.Look.nam{+i, Dr.Ent{Some{+c}, Dr.Node.pick{+o, +p, +q, Dr.Sym.imm{+u}, Dr.Sym.imm{+w}}, +so, +up}}:
+    case Dr.Look.nam{_, Dr.Ent{Some{+c}, Dr.Node.pick{_, _, _, Dr.Sym.imm{+u}, Dr.Sym.imm{+w}}, _, _}}:
       match h:
         case (_, (_, (_, (_, (_, (_, (_, (+c0, pe)))))))):
           bit.at(a, R.Cx.env(x), env, y, R.Val.pick(c0, u, w), (%one.inj(c, a, e) : {Fl.Atom.val(env, _) == Some{R.Val.pick(c0, u, w)} : Maybe<&2, Fl.Val>}; pe), d, bit.pick(c0, u, w, b))
-    case Dr.Look.nam{+i, Dr.Ent{None{}, Dr.Node.pick{+o, +p, +q, Dr.Sym.imm{+u}, Dr.Sym.imm{+w}}, +so, +up}}:
+    case Dr.Look.nam{+i, Dr.Ent{None{}, Dr.Node.pick{_, _, _, Dr.Sym.imm{_}, Dr.Sym.imm{_}}, _, _}}:
       got.no(Bit.at(a, env, y), Dr.Got.miss{i}, [a], {==}, e)
     case Dr.Look.nam{_, Dr.Ent{_, Dr.Node.pick{_, _, _, Dr.Sym.imm{_}, Dr.Sym.nam{_}}, _, _}}:
       K.ff(Bit.at(a, env, y), b)
@@ -364,13 +364,13 @@ def sort.is_num(l: Dr.Look, +t: Nt.Num, h: {Dr.Look.sort(l) == Dr.Sort.num{t} : 
       number.is(Fl.Val.number(v), t, h)
     case Dr.Look.con{_, _}:
       sort.no(R.True(False{}), Dr.Sort.any{}, t, {==}, h)
-    case Dr.Look.nam{+i, Dr.Ent{+at, +nd, Dr.Sort.num{+u}, +up}}:
+    case Dr.Look.nam{_, Dr.Ent{_, _, Dr.Sort.num{_}, _}}:
       {==}
-    case Dr.Look.nam{+i, Dr.Ent{+at, +nd, Dr.Sort.any{}, +up}}:
+    case Dr.Look.nam{_, Dr.Ent{_, _, Dr.Sort.any{}, _}}:
       sort.no(R.True(False{}), Dr.Sort.any{}, t, {==}, h)
-    case Dr.Look.nam{+i, Dr.Ent{+at, +nd, Dr.Sort.free{}, +up}}:
+    case Dr.Look.nam{_, Dr.Ent{_, _, Dr.Sort.free{}, _}}:
       sort.no(R.True(False{}), Dr.Sort.free{}, t, {==}, h)
-    case Dr.Look.nam{+i, Dr.Ent{+at, +nd, Dr.Sort.data{}, +up}}:
+    case Dr.Look.nam{_, Dr.Ent{_, _, Dr.Sort.data{}, _}}:
       sort.no(R.True(False{}), Dr.Sort.data{}, t, {==}, h)
 
 # what the sort of a Word says of its fields
@@ -389,98 +389,98 @@ def word.fields(bit: Bool, so: Dr.Sort, +t: Nt.Num, b: R.True(Dr.Sort.is_eq(Dr.S
     case True{} Dr.Sort.num{Nt.Num.word{+n}}:
       word.small(Nat.is_lt(n, 32n), n, t, {==}, b)
     case True{} Dr.Sort.num{Nt.Num.nat{}}:
-      K.ff(Word.fields(True{}, Dr.Sort.num{Nt.Num.nat{}}), b)
+      K.ff(Word.fields(bit, so), b)
     case True{} Dr.Sort.num{Nt.Num.u32{}}:
-      K.ff(Word.fields(True{}, Dr.Sort.num{Nt.Num.u32{}}), b)
+      K.ff(Word.fields(bit, so), b)
     case True{} Dr.Sort.any{}:
-      K.ff(Word.fields(True{}, Dr.Sort.any{}), b)
+      K.ff(Word.fields(bit, so), b)
     case True{} Dr.Sort.free{}:
-      K.ff(Word.fields(True{}, Dr.Sort.free{}), b)
+      K.ff(Word.fields(bit, so), b)
     case True{} Dr.Sort.data{}:
-      K.ff(Word.fields(True{}, Dr.Sort.data{}), b)
+      K.ff(Word.fields(bit, so), b)
     case False{} +so0:
-      K.ff(Word.fields(False{}, so0), b)
+      K.ff(Word.fields(bit, so0), b)
 
 def u32.fields(so: Dr.Sort, +t: Nt.Num, b: R.True(Dr.Sort.is_eq(Dr.Sort.num{t}, Dr.Ctor.sort.u32(so)))) -> {so == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}:
   match so:
     case Dr.Sort.num{Nt.Num.word{32n}}:
       {==}
     case Dr.Sort.num{Nt.Num.word{0n}}:
-      K.ff({Dr.Sort.num{Nt.Num.word{0n}} == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
+      K.ff({so == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
     case Dr.Sort.num{Nt.Num.word{1n}}:
-      K.ff({Dr.Sort.num{Nt.Num.word{1n}} == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
+      K.ff({so == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
     case Dr.Sort.num{Nt.Num.word{2n}}:
-      K.ff({Dr.Sort.num{Nt.Num.word{2n}} == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
+      K.ff({so == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
     case Dr.Sort.num{Nt.Num.word{3n}}:
-      K.ff({Dr.Sort.num{Nt.Num.word{3n}} == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
+      K.ff({so == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
     case Dr.Sort.num{Nt.Num.word{4n}}:
-      K.ff({Dr.Sort.num{Nt.Num.word{4n}} == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
+      K.ff({so == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
     case Dr.Sort.num{Nt.Num.word{5n}}:
-      K.ff({Dr.Sort.num{Nt.Num.word{5n}} == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
+      K.ff({so == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
     case Dr.Sort.num{Nt.Num.word{6n}}:
-      K.ff({Dr.Sort.num{Nt.Num.word{6n}} == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
+      K.ff({so == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
     case Dr.Sort.num{Nt.Num.word{7n}}:
-      K.ff({Dr.Sort.num{Nt.Num.word{7n}} == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
+      K.ff({so == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
     case Dr.Sort.num{Nt.Num.word{8n}}:
-      K.ff({Dr.Sort.num{Nt.Num.word{8n}} == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
+      K.ff({so == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
     case Dr.Sort.num{Nt.Num.word{9n}}:
-      K.ff({Dr.Sort.num{Nt.Num.word{9n}} == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
+      K.ff({so == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
     case Dr.Sort.num{Nt.Num.word{10n}}:
-      K.ff({Dr.Sort.num{Nt.Num.word{10n}} == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
+      K.ff({so == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
     case Dr.Sort.num{Nt.Num.word{11n}}:
-      K.ff({Dr.Sort.num{Nt.Num.word{11n}} == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
+      K.ff({so == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
     case Dr.Sort.num{Nt.Num.word{12n}}:
-      K.ff({Dr.Sort.num{Nt.Num.word{12n}} == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
+      K.ff({so == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
     case Dr.Sort.num{Nt.Num.word{13n}}:
-      K.ff({Dr.Sort.num{Nt.Num.word{13n}} == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
+      K.ff({so == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
     case Dr.Sort.num{Nt.Num.word{14n}}:
-      K.ff({Dr.Sort.num{Nt.Num.word{14n}} == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
+      K.ff({so == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
     case Dr.Sort.num{Nt.Num.word{15n}}:
-      K.ff({Dr.Sort.num{Nt.Num.word{15n}} == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
+      K.ff({so == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
     case Dr.Sort.num{Nt.Num.word{16n}}:
-      K.ff({Dr.Sort.num{Nt.Num.word{16n}} == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
+      K.ff({so == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
     case Dr.Sort.num{Nt.Num.word{17n}}:
-      K.ff({Dr.Sort.num{Nt.Num.word{17n}} == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
+      K.ff({so == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
     case Dr.Sort.num{Nt.Num.word{18n}}:
-      K.ff({Dr.Sort.num{Nt.Num.word{18n}} == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
+      K.ff({so == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
     case Dr.Sort.num{Nt.Num.word{19n}}:
-      K.ff({Dr.Sort.num{Nt.Num.word{19n}} == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
+      K.ff({so == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
     case Dr.Sort.num{Nt.Num.word{20n}}:
-      K.ff({Dr.Sort.num{Nt.Num.word{20n}} == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
+      K.ff({so == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
     case Dr.Sort.num{Nt.Num.word{21n}}:
-      K.ff({Dr.Sort.num{Nt.Num.word{21n}} == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
+      K.ff({so == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
     case Dr.Sort.num{Nt.Num.word{22n}}:
-      K.ff({Dr.Sort.num{Nt.Num.word{22n}} == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
+      K.ff({so == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
     case Dr.Sort.num{Nt.Num.word{23n}}:
-      K.ff({Dr.Sort.num{Nt.Num.word{23n}} == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
+      K.ff({so == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
     case Dr.Sort.num{Nt.Num.word{24n}}:
-      K.ff({Dr.Sort.num{Nt.Num.word{24n}} == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
+      K.ff({so == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
     case Dr.Sort.num{Nt.Num.word{25n}}:
-      K.ff({Dr.Sort.num{Nt.Num.word{25n}} == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
+      K.ff({so == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
     case Dr.Sort.num{Nt.Num.word{26n}}:
-      K.ff({Dr.Sort.num{Nt.Num.word{26n}} == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
+      K.ff({so == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
     case Dr.Sort.num{Nt.Num.word{27n}}:
-      K.ff({Dr.Sort.num{Nt.Num.word{27n}} == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
+      K.ff({so == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
     case Dr.Sort.num{Nt.Num.word{28n}}:
-      K.ff({Dr.Sort.num{Nt.Num.word{28n}} == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
+      K.ff({so == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
     case Dr.Sort.num{Nt.Num.word{29n}}:
-      K.ff({Dr.Sort.num{Nt.Num.word{29n}} == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
+      K.ff({so == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
     case Dr.Sort.num{Nt.Num.word{30n}}:
-      K.ff({Dr.Sort.num{Nt.Num.word{30n}} == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
+      K.ff({so == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
     case Dr.Sort.num{Nt.Num.word{31n}}:
-      K.ff({Dr.Sort.num{Nt.Num.word{31n}} == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
+      K.ff({so == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
     case Dr.Sort.num{Nt.Num.word{33n+(+n)}}:
       K.ff({Dr.Sort.num{Nt.Num.word{33n+n}} == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
     case Dr.Sort.num{Nt.Num.nat{}}:
-      K.ff({Dr.Sort.num{Nt.Num.nat{}} == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
+      K.ff({so == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
     case Dr.Sort.num{Nt.Num.u32{}}:
-      K.ff({Dr.Sort.num{Nt.Num.u32{}} == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
+      K.ff({so == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
     case Dr.Sort.any{}:
-      K.ff({Dr.Sort.any{} == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
+      K.ff({so == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
     case Dr.Sort.free{}:
-      K.ff({Dr.Sort.free{} == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
+      K.ff({so == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
     case Dr.Sort.data{}:
-      K.ff({Dr.Sort.data{} == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
+      K.ff({so == Dr.Sort.num{Nt.Num.word{32n}} : Dr.Sort}, b)
 
 def at.den(+a: Fl.Atom, -x: R.Cx, +env: Fl.Val, -y: Cd.Val, h: Tn.At(a, x, env, y)) -> R.Is(D.Vals.den(Fl.Atom.val(env, a), R.Cx.env(x)), y):
   match h:

@@ -10,7 +10,7 @@ import ../../Book/Same/impl.bend as Sm
 def Bool.same(a: Bool, b: Bool) -> Bool:
   match a b:
     case True{} True{}:
-      True{}
+      a
     case False{} False{}:
       True{}
     case _ _:

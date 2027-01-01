@@ -116,25 +116,25 @@ def lit.if(small: Bool, v: Cd.Val, +x: R.Cx, +e: List<&2, Dr.Sym>, +fs: List<&2,
     case True{} +v0:
       lit.small(v0, x, e, fs, t, o, env, r, n, h, c, xs, gs, p, k0)
     case False{} Cd.Val.tup{+q, +a, +b}:
-      +v0 = {Cd.Val.tup{q, a, b} : Cd.Val}
+      +v0 = {v : Cd.Val}
       St.go.frame(Cd.Code.lit{v0}, e, fs, t, o, x, env, r, n, h, Cd.Code.push{Cd.Code.pair_b(q), [Cd.Atom.loc{0n}], Cd.Code.lit{b}}, Nil{}, Dr.Mark.one{}, Cd.Code.lit{a}, Nil{}, t, r, St.grown.refl(r),
         St.tab.of(Dr.Run.code{Cd.Code.lit{v0}, e}, fs, t, o, x, env, r, n, h), gs, p, Cd.Val.nil{}, {==}, Cd.Val.nil{}, {==}, k)
     case False{} Cd.Val.lab{+k1}:
-      lit.small(Cd.Val.lab{k1}, x, e, fs, t, o, env, r, n, h, c, xs, gs, p, k0)
+      lit.small(v, x, e, fs, t, o, env, r, n, h, c, xs, gs, p, k0)
     case False{} Cd.Val.rfl{}:
-      lit.small(Cd.Val.rfl{}, x, e, fs, t, o, env, r, n, h, c, xs, gs, p, k0)
+      lit.small(v, x, e, fs, t, o, env, r, n, h, c, xs, gs, p, k0)
     case False{} Cd.Val.opq{}:
-      lit.small(Cd.Val.opq{}, x, e, fs, t, o, env, r, n, h, c, xs, gs, p, k0)
+      lit.small(v, x, e, fs, t, o, env, r, n, h, c, xs, gs, p, k0)
     case False{} Cd.Val.fun{+d, +f, +vs}:
-      lit.small(Cd.Val.fun{d, f, vs}, x, e, fs, t, o, env, r, n, h, c, xs, gs, p, k0)
+      lit.small(v, x, e, fs, t, o, env, r, n, h, c, xs, gs, p, k0)
     case False{} Cd.Val.exp{+f, +vs}:
-      lit.small(Cd.Val.exp{f, vs}, x, e, fs, t, o, env, r, n, h, c, xs, gs, p, k0)
+      lit.small(v, x, e, fs, t, o, env, r, n, h, c, xs, gs, p, k0)
     case False{} Cd.Val.pap{+j, +d, +vs}:
-      lit.small(Cd.Val.pap{j, d, vs}, x, e, fs, t, o, env, r, n, h, c, xs, gs, p, k0)
+      lit.small(v, x, e, fs, t, o, env, r, n, h, c, xs, gs, p, k0)
     case False{} Cd.Val.nil{}:
-      lit.small(Cd.Val.nil{}, x, e, fs, t, o, env, r, n, h, c, xs, gs, p, k0)
+      lit.small(v, x, e, fs, t, o, env, r, n, h, c, xs, gs, p, k0)
     case False{} Cd.Val.con{+a, +b}:
-      lit.small(Cd.Val.con{a, b}, x, e, fs, t, o, env, r, n, h, c, xs, gs, p, k0)
+      lit.small(v, x, e, fs, t, o, env, r, n, h, c, xs, gs, p, k0)
 
 def code.lit(+x: R.Cx, +cx: Dr.Ctx, +v: Cd.Val, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
   +h: R.StOk(Sp.at(Cd.Code.lit{v}, e, fs, t, o), x, env, r, n), +hn: A.Sane(x, n)) -> A.Code.right(Cd.Code.lit{v}, e, fs, t, o, cx, x, env):

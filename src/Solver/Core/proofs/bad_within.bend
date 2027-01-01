@@ -34,7 +34,7 @@ def ref_ok(m: Maybe<&2, Bool>, +ks: Names(), +k: Name(), -rest: Bad(), em: {Nm.T
   match m:
     case Some{False{}}:
       Ok{h, Equal.trans(Bool, Th.Names.has(ks, k), Y.Marks.has(k, V.Names.of(ks)), True{}, Equal.sym(Bool, Y.Marks.has(k, V.Names.of(ks)), Th.Names.has(ks, k), Bo.named(ks, k)),
-        (%Equal.sym(Maybe<&2, Bool>, Nm.Trie.get(Bool, k, V.Names.of(ks)), Some{False{}}, em) : {Maybe.is_some(&2, Bool, _) == True{} : Bool}; {==}))}
+        (%Equal.sym(Maybe<&2, Bool>, Nm.Trie.get(Bool, k, V.Names.of(ks)), m, em) : {Maybe.is_some(&2, Bool, _) == True{} : Bool}; {==}))}
     case Some{True{}}:
       no_bad(Ok<Bk.Term.Ref{k}, ks, rest>, V.Misnamed{True{}, k}, h)
     case None{}:
@@ -92,35 +92,35 @@ def within(t: Bk.Term, +ks: Names(), -rest: Bad(), h: {V.Term.bad(t, V.Names.of(
     case Bk.Term.Ref{+k}:
       ref_ok(Nm.Trie.get(Bool, k, V.Names.of(ks)), ks, k, rest, {==}, h)
     case Bk.Term.Ann{+x, +T}:
-      two(x, T, Bk.Term.Ann{x, T}, ks, rest, {==}, within(x, ks, V.Term.bad(T, V.Names.of(ks), rest), h), e => within(T, ks, rest, e))
+      two(x, T, t, ks, rest, {==}, within(x, ks, V.Term.bad(T, V.Names.of(ks), rest), h), e => within(T, ks, rest, e))
     case Bk.Term.Let{+q, +v, +f}:
-      two(v, f, Bk.Term.Let{q, v, f}, ks, rest, {==}, within(v, ks, V.Term.bad(f, V.Names.of(ks), rest), h), e => within(f, ks, rest, e))
+      two(v, f, t, ks, rest, {==}, within(v, ks, V.Term.bad(f, V.Names.of(ks), rest), h), e => within(f, ks, rest, e))
     case Bk.Term.Typ{+q}:
-      one(q, Bk.Term.Typ{q}, ks, rest, {==}, within(q, ks, rest, h))
+      one(q, t, ks, rest, {==}, within(q, ks, rest, h))
     case Bk.Term.Min{+a, +b}:
-      two(a, b, Bk.Term.Min{a, b}, ks, rest, {==}, within(a, ks, V.Term.bad(b, V.Names.of(ks), rest), h), e => within(b, ks, rest, e))
+      two(a, b, t, ks, rest, {==}, within(a, ks, V.Term.bad(b, V.Names.of(ks), rest), h), e => within(b, ks, rest, e))
     case Bk.Term.All{+q, +A, +B}:
-      two(A, B, Bk.Term.All{q, A, B}, ks, rest, {==}, within(A, ks, V.Term.bad(B, V.Names.of(ks), rest), h), e => within(B, ks, rest, e))
+      two(A, B, t, ks, rest, {==}, within(A, ks, V.Term.bad(B, V.Names.of(ks), rest), h), e => within(B, ks, rest, e))
     case Bk.Term.Lam{+q, +f}:
-      one(f, Bk.Term.Lam{q, f}, ks, rest, {==}, within(f, ks, rest, h))
+      one(f, t, ks, rest, {==}, within(f, ks, rest, h))
     case Bk.Term.App{+q, +f, +x}:
-      two(f, x, Bk.Term.App{q, f, x}, ks, rest, {==}, within(f, ks, V.Term.bad(x, V.Names.of(ks), rest), h), e => within(x, ks, rest, e))
+      two(f, x, t, ks, rest, {==}, within(f, ks, V.Term.bad(x, V.Names.of(ks), rest), h), e => within(x, ks, rest, e))
     case Bk.Term.Sig{+q, +A, +B}:
-      two(A, B, Bk.Term.Sig{q, A, B}, ks, rest, {==}, within(A, ks, V.Term.bad(B, V.Names.of(ks), rest), h), e => within(B, ks, rest, e))
+      two(A, B, t, ks, rest, {==}, within(A, ks, V.Term.bad(B, V.Names.of(ks), rest), h), e => within(B, ks, rest, e))
     case Bk.Term.Tup{+q, +a, +b}:
-      two(a, b, Bk.Term.Tup{q, a, b}, ks, rest, {==}, within(a, ks, V.Term.bad(b, V.Names.of(ks), rest), h), e => within(b, ks, rest, e))
+      two(a, b, t, ks, rest, {==}, within(a, ks, V.Term.bad(b, V.Names.of(ks), rest), h), e => within(b, ks, rest, e))
     case Bk.Term.Prj{+x}:
-      one(x, Bk.Term.Prj{x}, ks, rest, {==}, within(x, ks, rest, h))
+      one(x, t, ks, rest, {==}, within(x, ks, rest, h))
     case Bk.Term.Enu{_}:
       Ok{h, {==}}
     case Bk.Term.Lab{_}:
       Ok{h, {==}}
     case Bk.Term.Mat{+k, +x, +m}:
-      two(x, m, Bk.Term.Mat{k, x, m}, ks, rest, {==}, within(x, ks, V.Term.bad(m, V.Names.of(ks), rest), h), e => within(m, ks, rest, e))
+      two(x, m, t, ks, rest, {==}, within(x, ks, V.Term.bad(m, V.Names.of(ks), rest), h), e => within(m, ks, rest, e))
     case Bk.Term.Efq{}:
       Ok{h, {==}}
     case Bk.Term.Eql{+a, +b, +T}:
-      three(a, b, T, Bk.Term.Eql{a, b, T}, ks, rest, {==}, within(a, ks, V.Term.bad(b, V.Names.of(ks), V.Term.bad(T, V.Names.of(ks), rest)), h),
+      three(a, b, T, t, ks, rest, {==}, within(a, ks, V.Term.bad(b, V.Names.of(ks), V.Term.bad(T, V.Names.of(ks), rest)), h),
         e => within(b, ks, V.Term.bad(T, V.Names.of(ks), rest), e), e => within(T, ks, rest, e))
     case Bk.Term.Rfl{}:
       Ok{h, {==}}

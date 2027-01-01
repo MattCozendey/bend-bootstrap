@@ -28,7 +28,7 @@ def under.rest(+px: List<&2, Word(8n)>, n: Nat, +t: Nm.Trie<Bk.Def>, cs: List<&2
   match n cs:
     case 0n Nil{}:
       e
-    case 0n Con{c, r}:
+    case 0n Con{_, _}:
       e
     case 1n+m Nil{}:
       e

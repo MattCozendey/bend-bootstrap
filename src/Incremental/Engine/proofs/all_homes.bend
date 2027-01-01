@@ -109,7 +109,7 @@ def before.end(ps: Parts(), +y: Nb.Part, +z: Nb.Part, b: Before(ps, z), h: {G.cm
   match ps:
     case Nil{}:
       (h, Unit{})
-    case Con{+x, +rest}:
+    case Con{_, +rest}:
       (bx, br) = b
       (bx, before.end(rest, y, z, br, h))
 
@@ -130,7 +130,7 @@ def under.end(qs: Parts(), +ps: Parts(), +y: Nb.Part, u: Under(ps, qs), l: S.All
 def edits.end(qs: Parts(), +ps: Parts(), i: G.Is(qs), u: Under(ps, qs)) -> {G.Reg.edits(Nb.Parts.edits(qs), ps) == List.append(&2, Nb.Part, ps, qs) : Parts()}:
   match qs:
     case Nil{}:
-      Equal.sym(Parts(), List.append(&2, Nb.Part, ps, Nil{}), ps, append.nil(ps))
+      Equal.sym(Parts(), List.append(&2, Nb.Part, ps, qs), ps, append.nil(ps))
     case Con{Nb.Part{+h, +o}, +rest}:
       (+lo, +ir) = i
       (uh, ur) = u

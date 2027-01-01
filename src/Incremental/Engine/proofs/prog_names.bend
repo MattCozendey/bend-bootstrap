@@ -206,11 +206,11 @@ def def.of(t: Nt.Side, a: Ob.Added, tb: Ob.Tables, -f: Ob.Place -> Ob.Part, +n: 
 def def.tabs(t: Nt.Side, o: Ob.Out, +j: Name(), -f: Ob.Place -> Ob.Part) -> {Ot.tabs(Ob.Out.def(t, j, f, o)) == Wo.Side.set(t, Wo.Added.t(Ob.Table.add(j, Side.tab(t, Ot.tabs(o)))), Ot.tabs(o)) : Ob.Tables}:
   match t o:
     case Nt.Side.call{} Ob.Out{+n, +w, +ps, +z, Ob.Tables{+ls, +cs, +vs, +ts}}:
-      def.of(Nt.Side.call{}, Ob.Table.add(j, cs), Ob.Tables{ls, cs, vs, ts}, f, n, w, ps, z)
+      def.of(t, Ob.Table.add(j, cs), Ob.Tables{ls, cs, vs, ts}, f, n, w, ps, z)
     case Nt.Side.value{} Ob.Out{+n, +w, +ps, +z, Ob.Tables{+ls, +cs, +vs, +ts}}:
-      def.of(Nt.Side.value{}, Ob.Table.add(j, vs), Ob.Tables{ls, cs, vs, ts}, f, n, w, ps, z)
+      def.of(t, Ob.Table.add(j, vs), Ob.Tables{ls, cs, vs, ts}, f, n, w, ps, z)
     case Nt.Side.tree{} Ob.Out{+n, +w, +ps, +z, Ob.Tables{+ls, +cs, +vs, +ts}}:
-      def.of(Nt.Side.tree{}, Ob.Table.add(j, ts), Ob.Tables{ls, cs, vs, ts}, f, n, w, ps, z)
+      def.of(t, Ob.Table.add(j, ts), Ob.Tables{ls, cs, vs, ts}, f, n, w, ps, z)
 
 def tabs.fair(-t: Ob.Tables, -u: Ob.Tables, +s: Nt.Side, +k: Name(), e: {u == t : Ob.Tables}, h: T(Fair(Side.tab(s, t), k))) -> T(Fair(Side.tab(s, u), k)):
   %Equal.sym(Ob.Tables, u, t, e) : T(Fair(Side.tab(s, _), k))
@@ -304,7 +304,7 @@ def and.map(a: Bool, -b: Bool, -c: Bool, h: T(Bool.and(a, b)), f: (T(b) -> T(c))
     case True{}:
       f(h)
     case False{}:
-      K.ff(T(Bool.and(False{}, c)), h)
+      K.ff(T(Bool.and(a, c)), h)
 
 def side.of(h: Nt.Home) -> Nt.Side:
   match h:
@@ -357,15 +357,15 @@ def homes.listed(o: Ob.Obj, s: Nt.Side, +k: Name(), e: T(En.Homes.are_in(Ob.Obj.
   match o s:
     case Ob.Obj{_, _, _, Ob.Tables{_, +cs, +vs, +ts}} Nt.Side.call{}:
       +rt = Ob.Table.homes(Nt.Side.tree{}, ts, Nil{})
-      or.case(Listed(cs, k), En.Homes.are_in(Ob.Table.homes(Nt.Side.value{}, vs, rt), Nt.Home.def{Nt.Side.call{}, k}), T(Listed(cs, k)), listed.in(cs, Nt.Side.call{}, Ob.Table.homes(Nt.Side.value{}, vs, rt), Nt.Side.call{}, k, e), x => x,
-        x => K.ff(T(Listed(cs, k)), listed.in(ts, Nt.Side.tree{}, Nil{}, Nt.Side.call{}, k, listed.in(vs, Nt.Side.value{}, rt, Nt.Side.call{}, k, x))))
+      or.case(Listed(cs, k), En.Homes.are_in(Ob.Table.homes(Nt.Side.value{}, vs, rt), Nt.Home.def{s, k}), T(Listed(cs, k)), listed.in(cs, s, Ob.Table.homes(Nt.Side.value{}, vs, rt), s, k, e), x => x,
+        x => K.ff(T(Listed(cs, k)), listed.in(ts, Nt.Side.tree{}, Nil{}, s, k, listed.in(vs, Nt.Side.value{}, rt, s, k, x))))
     case Ob.Obj{_, _, _, Ob.Tables{_, +cs, +vs, +ts}} Nt.Side.value{}:
       +rt = Ob.Table.homes(Nt.Side.tree{}, ts, Nil{})
-      or.case(Listed(vs, k), En.Homes.are_in(rt, Nt.Home.def{Nt.Side.value{}, k}), T(Listed(vs, k)), listed.in(vs, Nt.Side.value{}, rt, Nt.Side.value{}, k, listed.in(cs, Nt.Side.call{}, Ob.Table.homes(Nt.Side.value{}, vs, rt), Nt.Side.value{}, k, e)), x => x,
-        x => K.ff(T(Listed(vs, k)), listed.in(ts, Nt.Side.tree{}, Nil{}, Nt.Side.value{}, k, x)))
+      or.case(Listed(vs, k), En.Homes.are_in(rt, Nt.Home.def{s, k}), T(Listed(vs, k)), listed.in(vs, s, rt, s, k, listed.in(cs, Nt.Side.call{}, Ob.Table.homes(s, vs, rt), s, k, e)), x => x,
+        x => K.ff(T(Listed(vs, k)), listed.in(ts, Nt.Side.tree{}, Nil{}, s, k, x)))
     case Ob.Obj{_, _, _, Ob.Tables{_, +cs, +vs, +ts}} Nt.Side.tree{}:
-      +rt = Ob.Table.homes(Nt.Side.tree{}, ts, Nil{})
-      or.case(Listed(ts, k), False{}, T(Listed(ts, k)), listed.in(ts, Nt.Side.tree{}, Nil{}, Nt.Side.tree{}, k, listed.in(vs, Nt.Side.value{}, rt, Nt.Side.tree{}, k, listed.in(cs, Nt.Side.call{}, Ob.Table.homes(Nt.Side.value{}, vs, rt), Nt.Side.tree{}, k, e))), x => x, x => K.ff(T(Listed(ts, k)), x))
+      +rt = Ob.Table.homes(s, ts, Nil{})
+      or.case(Listed(ts, k), False{}, T(Listed(ts, k)), listed.in(ts, s, Nil{}, s, k, listed.in(vs, Nt.Side.value{}, rt, s, k, listed.in(cs, Nt.Side.call{}, Ob.Table.homes(Nt.Side.value{}, vs, rt), s, k, e))), x => x, x => K.ff(T(Listed(ts, k)), x))
 
 # no table lists the runtime
 def table.no.rt(m: Tab(), +s: Nt.Side, +r: List<&2, Nt.Home>, e: T(En.Homes.are_in(Ob.Table.homes(s, m, r), Nt.Home.rt{}))) -> T(En.Homes.are_in(r, Nt.Home.rt{})):
@@ -394,7 +394,7 @@ def names.if(o: Ob.Obj, s: Nt.Side, +k: Name(), h: T(has(Side.tab(s, Wo.Obj.tabs
 def names.found(+fs: List<&2, Nt.Fun>, j: Nt.Home, e: T(En.Homes.are_in(Ob.Obj.homes(Ob.Obj.of(fs), Nil{}), j))) -> T(En.Obj.names(Ob.Obj.of(fs), j)):
   match j:
     case Nt.Home.rt{}:
-      homes.no.rt(Ob.Obj.of(fs), T(En.Obj.names(Ob.Obj.of(fs), Nt.Home.rt{})), e)
+      homes.no.rt(Ob.Obj.of(fs), T(En.Obj.names(Ob.Obj.of(fs), j)), e)
     case Nt.Home.def{+s, +k}:
       +o = Ob.Obj.of(fs)
       +t = Side.tab(s, Wo.Obj.tabs(o))

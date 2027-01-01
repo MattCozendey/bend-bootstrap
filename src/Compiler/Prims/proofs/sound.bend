@@ -36,7 +36,7 @@ def reach(+px: List<&2, Word(8n)>, n: Nat, +t: Nm.Trie<Bk.Def>, cs: List<&2, Lis
     case 0n _:
       Nil{}
     case 1n++m Nil{}:
-      Nil{}
+      cs
     case 1n++m Con{+c, rest}:
       Con{c, List.append(&2, List<&2, Word(8n)>, reach(px, m, t, calls(fit(px, t, c))), reach(px, 1n+m, t, rest))}
 
@@ -47,7 +47,7 @@ def split(-t: Nm.Trie<Bk.Def>, -ds: List<&2, Bk.Def>, xs: List<&2, List<&2, Word
       (Unit{}, h)
     case Con{+x, +rest}:
       (hx, h2) = h
-      K.both(Sp.Holds.at(t, ds, rest), Sp.Holds.at(t, ds, ys), K.P2(Sp.Holds.at(t, ds, Con{x, rest}), Sp.Holds.at(t, ds, ys)), split(t, ds, rest, ys, h2), a => b => ((hx, a), b))
+      K.both(Sp.Holds.at(t, ds, rest), Sp.Holds.at(t, ds, ys), K.P2(Sp.Holds.at(t, ds, xs), Sp.Holds.at(t, ds, ys)), split(t, ds, rest, ys, h2), a => b => ((hx, a), b))
 
 # One def
 # -------
@@ -97,18 +97,18 @@ def are.ok(+px: List<&2, Word(8n)>, n: Nat, +t: Nm.Trie<Bk.Def>, +ds: List<&2, B
   match n ps cs:
     case 0n Nil{} Nil{}:
       Unit{}
-    case 0n Nil{} Con{+c, +cs2}:
-      K.ff(G.Goods(T.Defs.ren(Pm.Px.ren(px), ds), Nil{}, Pm.Ren.names(Pm.Px.ren(px), Con{c, cs2})), hp)
-    case 0n Con{+p, +ps2} Nil{}:
-      K.ff(G.Goods(T.Defs.ren(Pm.Px.ren(px), ds), Con{p, ps2}, Nil{}), hp)
-    case 0n Con{+p, +ps2} Con{+c, +cs2}:
-      K.ff(G.Goods(T.Defs.ren(Pm.Px.ren(px), ds), Con{p, ps2}, Pm.Ren.names(Pm.Px.ren(px), Con{c, cs2})), hp)
+    case 0n Nil{} Con{_, _}:
+      K.ff(G.Goods(T.Defs.ren(Pm.Px.ren(px), ds), ps, Pm.Ren.names(Pm.Px.ren(px), cs)), hp)
+    case 0n Con{_, _} Nil{}:
+      K.ff(G.Goods(T.Defs.ren(Pm.Px.ren(px), ds), ps, cs), hp)
+    case 0n Con{_, _} Con{_, _}:
+      K.ff(G.Goods(T.Defs.ren(Pm.Px.ren(px), ds), ps, Pm.Ren.names(Pm.Px.ren(px), cs)), hp)
     case 1n++m Nil{} Nil{}:
       Unit{}
-    case 1n++m Nil{} Con{+c, +cs2}:
-      K.ff(G.Goods(T.Defs.ren(Pm.Px.ren(px), ds), Nil{}, Pm.Ren.names(Pm.Px.ren(px), Con{c, cs2})), hp)
-    case 1n++m Con{+p, +ps2} Nil{}:
-      K.ff(G.Goods(T.Defs.ren(Pm.Px.ren(px), ds), Con{p, ps2}, Nil{}), hp)
+    case 1n++m Nil{} Con{_, _}:
+      K.ff(G.Goods(T.Defs.ren(Pm.Px.ren(px), ds), ps, Pm.Ren.names(Pm.Px.ren(px), cs)), hp)
+    case 1n++m Con{_, _} Nil{}:
+      K.ff(G.Goods(T.Defs.ren(Pm.Px.ren(px), ds), ps, cs), hp)
     case 1n++m Con{+p, +ps2} Con{+c, +cs2}:
       (hc, h2) = h
       +r = Pm.Px.ren(px)
@@ -116,7 +116,7 @@ def are.ok(+px: List<&2, Word(8n)>, n: Nat, +t: Nm.Trie<Bk.Def>, +ds: List<&2, B
       +first = Pm.Fit.is(fit(px, t, c), p, vs => es => Pm.Prims.are(px, m, t, vs, es))
       +h1 = S.all.l(first, u => Pm.Prims.are(px, 1n+m, t, ps2, cs2), hp)
       +h2p = S.all.r(first, u => Pm.Prims.are(px, 1n+m, t, ps2, cs2), hp)
-      K.both(Sp.Holds.at(t, ds, reach(px, m, t, calls(fit(px, t, c)))), Sp.Holds.at(t, ds, reach(px, 1n+m, t, cs2)), G.Goods(vs, Con{p, ps2}, Pm.Ren.names(r, Con{c, cs2})),
+      K.both(Sp.Holds.at(t, ds, reach(px, m, t, calls(fit(px, t, c)))), Sp.Holds.at(t, ds, reach(px, 1n+m, t, cs2)), G.Goods(vs, ps, Pm.Ren.names(r, cs)),
         split(t, ds, reach(px, m, t, calls(fit(px, t, c))), reach(px, 1n+m, t, cs2), h2), ha => hb =>
         (is.ok(fit(px, t, c), p, vs => es => Pm.Prims.are(px, m, t, vs, es), vs, c, L.bod(Sp.Defs.first(Nm.Trie.get(Bk.Def, c, t))), es => Sp.Holds.at(t, ds, reach(px, m, t, es)), r,
           F.fit.ok(px, Nm.Trie.get(Bk.Def, c, t), c, ok), body.v(r, ok, t, ds, c, hc), ha, h1, us => es => hr => hg => are.ok(px, m, t, ds, ok, us, es, hr, hg)),
@@ -134,7 +134,7 @@ def prim.if(ok: Bool, +p: Pm.Prim, +q: Pm.Prim, h: {Pm.Prim.if(ok, p) == Some{q}
     case True{}:
       ({==}, K.inj2(Pm.Prim, p, q, h))
     case False{}:
-      K.ns2(Pm.Prim, q, K.P2({False{} == True{} : Bool}, {p == q : Pm.Prim}), h)
+      K.ns2(Pm.Prim, q, K.P2({ok == True{} : Bool}, {p == q : Pm.Prim}), h)
 
 def prim.ok(f: Maybe<&2, Pm.Fit>, +p: Pm.Prim, go: List<&2, Pm.Prim> -> List<&2, List<&2, Word(8n)>> -> Bool, -ds: List<&2, Bk.Def>, +c: List<&2, Word(8n)>, -o: Maybe<Bk.Term>, -R: List<&2, List<&2, Word(8n)>> -> Data, +r: Pm.Ren,
   hf: F.OkV(r, o, c, f), hc: {T.Mt.ren(r, o) == L.bod(El.Book.get(ds, Pm.Ren.name(r, c))) : Maybe<Bk.Term>}, hr: R(calls(f)), h: {Pm.Fit.prim(f, go) == Some{p} : Maybe<&2, Pm.Prim>},
@@ -162,10 +162,10 @@ def check.of(+px: List<&2, Word(8n)>, m: Maybe<&2, Pm.Prim>, +p: Pm.Prim, h: {Pm
   K.P2(N.Ok(Pm.Px.ren(px)), {m == Some{p} : Maybe<&2, Pm.Prim>}):
   match m:
     case None{}:
-      K.ns2(Pm.Prim, p, K.P2(N.Ok(Pm.Px.ren(px)), {None{} == Some{p} : Maybe<&2, Pm.Prim>}), h)
+      K.ns2(Pm.Prim, p, K.P2(N.Ok(Pm.Px.ren(px)), {m == Some{p} : Maybe<&2, Pm.Prim>}), h)
     case Some{+q}:
-      K.both({Pm.Ren.ok(Pm.Px.ren(px)) == True{} : Bool}, {q == p : Pm.Prim}, K.P2(N.Ok(Pm.Px.ren(px)), {Some{q} == Some{p} : Maybe<&2, Pm.Prim>}), prim.if(Pm.Ren.ok(Pm.Px.ren(px)), q, p, h), o => e =>
-        (o, (%e : {Some{q} == Some{_} : Maybe<&2, Pm.Prim>}; {==})))
+      K.both({Pm.Ren.ok(Pm.Px.ren(px)) == True{} : Bool}, {q == p : Pm.Prim}, K.P2(N.Ok(Pm.Px.ren(px)), {m == Some{p} : Maybe<&2, Pm.Prim>}), prim.if(Pm.Ren.ok(Pm.Px.ren(px)), q, p, h), o => e =>
+        (o, (%e : {m == Some{_} : Maybe<&2, Pm.Prim>}; {==})))
 
 def at.of(+t: Nm.Trie<Bk.Def>, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, h: Sp.Holds.at(t, ds, at.reach(t, k)), +p: Pm.Prim, +ok: N.Ok(R(k)),
   hp: {Pm.Def.prim(Pm.Px.of(k), Nm.Trie.get(Bk.Def, k, t), k, t) == Some{p} : Maybe<&2, Pm.Prim>}) -> G.Good<V(k, ds), p, Vk(k)>:

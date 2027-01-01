@@ -82,8 +82,8 @@ def frees.sends(ss: L.Slots(), ts: L.Slots(), +i: U32, +r: A.Patches(), +j: U32)
     case Con{_, _} Nil{}:
       {==}
     case Nil{} Con{+t, +more}:
-      +q = Lk.Slots.frees(Nil{}, more, U32.inc(i), r)
-      Equal.trans(Bool, A.Sends(Lk.Slot.free.if(False{}, t, i, q), j), A.Sends(q, j), A.Sends(r, j), free.sends(False{}, t, i, q, j), frees.sends(Nil{}, more, U32.inc(i), r, j))
+      +q = Lk.Slots.frees(ss, more, U32.inc(i), r)
+      Equal.trans(Bool, A.Sends(Lk.Slot.free.if(False{}, t, i, q), j), A.Sends(q, j), A.Sends(r, j), free.sends(False{}, t, i, q, j), frees.sends(ss, more, U32.inc(i), r, j))
     case Con{+s, +rest} Con{+t, +more}:
       +q = Lk.Slots.frees(rest, more, U32.inc(i), r)
       Equal.trans(Bool, A.Sends(Lk.Slot.free.if(Lk.Slot.is_same(s, t), t, i, q), j), A.Sends(q, j), A.Sends(r, j), free.sends(Lk.Slot.is_same(s, t), t, i, q, j), frees.sends(rest, more, U32.inc(i), r, j))
@@ -99,7 +99,7 @@ def Before(q: Lk.Part, ss: L.Slots()) -> Lk.Part:
 
 def look.if(b: Bool, +ss: L.Slots(), q: Lk.Part, +n: Lk.Naming, +r: A.Patches(), +os: L.Parts(), i: L.In(os, Before(q, ss)), e: {Lk.Slots.are_same(ss, Lk.Part.slots(q)) == b : Bool}) -> Res(Lk.Part.patch.if(b, ss, q, n, r), os, q):
   match b q:
-    case True{} Lk.Part{+j, +x, +ts}:
+    case True{} Lk.Part{+j, +x, _}:
       Inr{(Lk.Part{j, x, ss}, (i, ({==}, ({==}, e))))}
     case False{} Lk.Part{+j, +x, +ts}:
       Inl{(%Equal.sym(Bool, U32.is_eq(j, j), True{}, u32.refl(j)) : {Bool.or(_, A.Sends(Lk.Slots.frees(ss, ts, x, r), j)) == True{} : Bool}; {==})}
@@ -139,8 +139,8 @@ def res.up(+m: L.Old(), +p: Lk.Part, +n: Lk.Naming, +r: A.Patches(), +os: L.Part
   match h:
     case Inl{e}:
       Inl{look.up(m, p, n, r, A.Index(q), e)}
-    case Inr{w}:
-      Inr{w}
+    case Inr{_}:
+      h
 
 # All looks
 # ---------
@@ -181,11 +181,11 @@ def uniq.in(ts: L.Parts(), +p: Lk.Part, +q: Lk.Part, i: L.In(ts, p), u: Uniq(ts,
   match ts i:
     case Nil{} +e:
       K.ff(A.When(U32.is_eq(A.Index(q), A.Index(p)), {p == q : Lk.Part}), e)
-    case Con{+p0, +rest} Inl{e}:
+    case Con{_, _} Inl{e}:
       (a, _) = u
       %e : A.When(U32.is_eq(A.Index(q), A.Index(_)), {_ == q : Lk.Part})
       a
-    case Con{+p0, +rest} Inr{j}:
+    case Con{_, +rest} Inr{j}:
       (_, b) = u
       uniq.in(rest, p, q, j, b)
 
@@ -214,7 +214,7 @@ def frees.only(ss: L.Slots(), ts: L.Slots(), +i: U32, +r: A.Patches(), +q: Lk.Pa
     case Con{_, _} Nil{}:
       o
     case Nil{} Con{+t, +more}:
-      free.only(False{}, t, i, Lk.Slots.frees(Nil{}, more, U32.inc(i), r), q, n, frees.only(Nil{}, more, U32.inc(i), r, q, n, o))
+      free.only(False{}, t, i, Lk.Slots.frees(ss, more, U32.inc(i), r), q, n, frees.only(ss, more, U32.inc(i), r, q, n, o))
     case Con{+s, +rest} Con{+t, +more}:
       free.only(Lk.Slot.is_same(s, t), t, i, Lk.Slots.frees(rest, more, U32.inc(i), r), q, n, frees.only(rest, more, U32.inc(i), r, q, n, o))
 
@@ -223,7 +223,7 @@ def only.if(b: Bool, +ss: L.Slots(), p: Lk.Part, +n: Lk.Naming, +r: A.Patches(),
     case True{} Lk.Part{_, _, _}:
       o
     case False{} Lk.Part{+j, +x, +ts}:
-      (when.names(U32.is_eq(A.Index(q), j), Lk.Part{j, x, ts}, q, n, u), frees.only(ss, ts, x, r, q, n, o))
+      (when.names(U32.is_eq(A.Index(q), j), p, q, n, u), frees.only(ss, ts, x, r, q, n, o))
 
 def look.only(m: L.Old(), +p: Lk.Part, +n: Lk.Naming, +r: A.Patches(), +q: Lk.Part, u: A.When(U32.is_eq(A.Index(q), A.Index(p)), {p == q : Lk.Part}), o: A.Only(r, q, n)) -> A.Only(Lk.Part.patch(m, p, n, r), q, n):
   match m:
@@ -279,18 +279,18 @@ def same.free(s: Lk.Slot, t: Lk.Slot, -i: U32, -x: U32, h: {Lk.Slot.is_same(s, t
     case Lk.Slot.fn{_} Lk.Slot.fn{_}:
       {==}
     case Lk.Slot.free{} Lk.Slot.fn{_}:
-      K.ff({Slot.frees(Lk.Slot.free{}, i, x) == False{} : Bool}, h)
+      K.ff({Slot.frees(s, i, x) == False{} : Bool}, h)
     case Lk.Slot.fn{_} Lk.Slot.free{}:
-      K.ff({False{} == Slot.frees(Lk.Slot.free{}, i, x) : Bool}, h)
+      K.ff({False{} == Slot.frees(t, i, x) : Bool}, h)
 
 def same.frees(ss: L.Slots(), ts: L.Slots(), +i: U32, +x: U32, h: {Lk.Slots.are_same(ss, ts) == True{} : Bool}) -> {Frees(ss, i, x) == Frees(ts, i, x) : Bool}:
   match ss ts:
     case Nil{} Nil{}:
       {==}
-    case Nil{} Con{+t, +more}:
-      K.ff({False{} == Frees(Con{t, more}, i, x) : Bool}, h)
-    case Con{+s, +rest} Nil{}:
-      K.ff({Frees(Con{s, rest}, i, x) == False{} : Bool}, h)
+    case Nil{} Con{_, _}:
+      K.ff({False{} == Frees(ts, i, x) : Bool}, h)
+    case Con{_, _} Nil{}:
+      K.ff({Frees(ss, i, x) == False{} : Bool}, h)
     case Con{+s, +rest} Con{+t, +more}:
       +h0 = h
       %same.free(s, t, i, x, K.and.l(Lk.Slot.is_same(s, t), Lk.Slots.are_same(rest, more), h0)) : {Bool.or(Slot.frees(s, i, x), Frees(rest, U32.inc(i), x)) == Bool.or(_, Frees(more, U32.inc(i), x)) : Bool}
@@ -315,8 +315,8 @@ def stay.free(c: Bool, +m: Bool, +o: Bool, -f: Bool, h: {Bool.or(c, f) == True{}
 
 def past.free(+c: Bool, -m: Bool, +o: Bool, h: Either<&2, &2, {m == True{} : Bool}, {o == True{} : Bool}>) -> Either<&2, &2, {m == True{} : Bool}, {Bool.or(c, o) == True{} : Bool}>:
   match h:
-    case Inl{e}:
-      Inl{e}
+    case Inl{_}:
+      h
     case Inr{e}:
       Inr{or.r(c, o, e)}
 
@@ -327,9 +327,9 @@ def slot.fill(b: Bool, s: Lk.Slot, t: Lk.Slot, +i: U32, +r: A.Patches(), +x: U32
     case True{} Lk.Slot.free{} Lk.Slot.free{}:
       stay.free(U32.is_eq(x, i), A.Makes(r, x), o, f, h, ih)
     case False{} Lk.Slot.free{} Lk.Slot.free{}:
-      K.ft(Either<&2, &2, {A.Makes(Lk.Slot.free.if(False{}, Lk.Slot.free{}, i, r), x) == True{} : Bool}, {Bool.or(Slot.frees(Lk.Slot.free{}, i, x), o) == True{} : Bool}>, eb)
+      K.ft(Either<&2, &2, {A.Makes(Lk.Slot.free.if(b, s, i, r), x) == True{} : Bool}, {Bool.or(Slot.frees(s, i, x), o) == True{} : Bool}>, eb)
     case True{} Lk.Slot.fn{+g} Lk.Slot.free{}:
-      K.ff(Either<&2, &2, {A.Makes(Lk.Slot.free.if(True{}, Lk.Slot.free{}, i, r), x) == True{} : Bool}, {Bool.or(Slot.frees(Lk.Slot.fn{g}, i, x), o) == True{} : Bool}>, eb)
+      K.ff(Either<&2, &2, {A.Makes(Lk.Slot.free.if(b, t, i, r), x) == b : Bool}, {Bool.or(Slot.frees(s, i, x), o) == b : Bool}>, eb)
     case False{} Lk.Slot.fn{_} Lk.Slot.free{}:
       sent.free(U32.is_eq(x, i), A.Makes(r, x), o, f, h, ih)
     case True{} Lk.Slot.free{} Lk.Slot.fn{_}:
@@ -355,9 +355,9 @@ def frees.fill(ss: L.Slots(), ts: L.Slots(), +i: U32, +r: A.Patches(), +x: U32, 
     case Nil{} Nil{}:
       K.ff(Either<&2, &2, {A.Makes(r, x) == True{} : Bool}, {False{} == True{} : Bool}>, h)
     case Con{+s, +rest} Nil{}:
-      K.ff(Either<&2, &2, {A.Makes(r, x) == True{} : Bool}, {Frees(Con{s, rest}, i, x) == True{} : Bool}>, h)
+      K.ff(Either<&2, &2, {A.Makes(r, x) == True{} : Bool}, {Frees(ss, i, x) == True{} : Bool}>, h)
     case Nil{} Con{+t, +more}:
-      new.fill(t, i, Lk.Slots.frees(Nil{}, more, U32.inc(i), r), x, Frees(more, U32.inc(i), x), h, g => frees.fill(Nil{}, more, U32.inc(i), r, x, g))
+      new.fill(t, i, Lk.Slots.frees(ss, more, U32.inc(i), r), x, Frees(more, U32.inc(i), x), h, g => frees.fill(ss, more, U32.inc(i), r, x, g))
     case Con{+s, +rest} Con{+t, +more}:
       slot.fill(Lk.Slot.is_same(s, t), s, t, i, Lk.Slots.frees(rest, more, U32.inc(i), r), x, Frees(rest, U32.inc(i), x), Frees(more, U32.inc(i), x), {==}, h, g => frees.fill(rest, more, U32.inc(i), r, x, g))
 
@@ -366,28 +366,28 @@ def frees.fill(ss: L.Slots(), ts: L.Slots(), +i: U32, +r: A.Patches(), +x: U32, 
 
 def fill.sent(+j: U32, +k: U32, +ss: L.Slots(), -m: Bool, +os: L.Parts(), +x: U32, i: L.In(os, Lk.Part{j, k, ss}), h: Either<&2, &2, {m == True{} : Bool}, {Frees(ss, k, x) == True{} : Bool}>) -> Either<&2, &2, {m == True{} : Bool}, WasFree(os, x)>:
   match h:
-    case Inl{e}:
-      Inl{e}
+    case Inl{_}:
+      h
     case Inr{e}:
       Inr{(Lk.Part{j, k, ss}, (i, e))}
 
 def fill.if(b: Bool, +ss: L.Slots(), q: Lk.Part, +n: Lk.Naming, +r: A.Patches(), +os: L.Parts(), +x: U32, h: {Part.frees(q, x) == True{} : Bool}, i: L.In(os, Before(q, ss)), e: {Lk.Slots.are_same(ss, Lk.Part.slots(q)) == b : Bool}) -> Fill(Lk.Part.patch.if(b, ss, q, n, r), os, x):
   match b q:
     case True{} Lk.Part{+j, +k, +ts}:
-      Inr{(Lk.Part{j, k, ss}, (i, (%Equal.sym(Bool, Frees(ss, k, x), Frees(ts, k, x), same.frees(ss, ts, k, x, e)) : {_ == True{} : Bool}; h)))}
+      Inr{(Lk.Part{j, k, ss}, (i, (%Equal.sym(Bool, Frees(ss, k, x), Frees(ts, k, x), same.frees(ss, ts, k, x, e)) : {_ == b : Bool}; h)))}
     case False{} Lk.Part{+j, +k, +ts}:
       fill.sent(j, k, ss, A.Makes(Lk.Slots.frees(ss, ts, k, r), x), os, x, i, frees.fill(ss, ts, k, r, x, h))
 
 def fill.none(-m: Bool, +os: L.Parts(), +x: U32, h: Either<&2, &2, {m == True{} : Bool}, {False{} == True{} : Bool}>) -> Either<&2, &2, {m == True{} : Bool}, WasFree(os, x)>:
   match h:
-    case Inl{e}:
-      Inl{e}
+    case Inl{_}:
+      h
     case Inr{e}:
       K.ff(Either<&2, &2, {m == True{} : Bool}, WasFree(os, x)>, e)
 
 def fill.new(q: Lk.Part, +n: Lk.Naming, +r: A.Patches(), +os: L.Parts(), +x: U32, h: {Part.frees(q, x) == True{} : Bool}) -> Fill(Lk.Part.patch.if(False{}, Nil{}, q, n, r), os, x):
   match q:
-    case Lk.Part{+j, +k, +ts}:
+    case Lk.Part{_, +k, +ts}:
       fill.none(A.Makes(Lk.Slots.frees(Nil{}, ts, k, r), x), os, x, frees.fill(Nil{}, ts, k, r, x, h))
 
 def look.fill(m: L.Old(), +q: Lk.Part, +n: Lk.Naming, +r: A.Patches(), +os: L.Parts(), +x: U32, h: {Part.frees(q, x) == True{} : Bool}, w: L.Had(m, os, q)) -> Fill(Lk.Part.patch(m, q, n, r), os, x):
@@ -415,7 +415,7 @@ def frees.makes(ss: L.Slots(), ts: L.Slots(), +i: U32, +r: A.Patches(), +x: U32,
     case Con{_, _} Nil{}:
       h
     case Nil{} Con{+t, +more}:
-      free.makes(False{}, t, i, Lk.Slots.frees(Nil{}, more, U32.inc(i), r), x, frees.makes(Nil{}, more, U32.inc(i), r, x, h))
+      free.makes(False{}, t, i, Lk.Slots.frees(ss, more, U32.inc(i), r), x, frees.makes(ss, more, U32.inc(i), r, x, h))
     case Con{+s, +rest} Con{+t, +more}:
       free.makes(Lk.Slot.is_same(s, t), t, i, Lk.Slots.frees(rest, more, U32.inc(i), r), x, frees.makes(rest, more, U32.inc(i), r, x, h))
 
@@ -445,8 +445,8 @@ def fill.up(+m: L.Old(), +p: Lk.Part, +n: Lk.Naming, +r: A.Patches(), +os: L.Par
   match h:
     case Inl{e}:
       Inl{look.makes(m, p, n, r, x, e)}
-    case Inr{w}:
-      Inr{w}
+    case Inr{_}:
+      h
 
 def seen.fill(ws: L.Looks(), +n: Lk.Naming, +r: A.Patches(), +ts: L.Parts(), +os: L.Parts(), +q: Lk.Part, +x: U32, +e: {Part.frees(q, x) == True{} : Bool}, s: L.Seen(ws, q), f: L.Fair(ws, ts, os)) -> Fill(L.Walk(ws, n, r), os, x):
   match ws s:
@@ -492,7 +492,7 @@ def when.not(b: Bool, -p: Data, h: {b == False{} : Bool}) -> A.When(b, p):
 def or.no.l(a: Bool, -b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> {a == False{} : Bool}:
   match a:
     case True{}:
-      K.ft({True{} == False{} : Bool}, h)
+      K.ft({a == False{} : Bool}, h)
     case False{}:
       {==}
 
@@ -522,7 +522,7 @@ def frees.gives(ss: L.Slots(), ts: L.Slots(), +i: U32, +r: A.Patches(), +x: U32,
     case Con{_, _} Nil{}:
       o
     case Nil{} Con{+t, +more}:
-      free.gives(False{}, t, i, Lk.Slots.frees(Nil{}, more, U32.inc(i), r), x, w, or.no.l(Slot.frees(t, i, x), Frees(more, U32.inc(i), x), z), frees.gives(Nil{}, more, U32.inc(i), r, x, w, or.no.r(Slot.frees(t, i, x), Frees(more, U32.inc(i), x), z), o))
+      free.gives(False{}, t, i, Lk.Slots.frees(ss, more, U32.inc(i), r), x, w, or.no.l(Slot.frees(t, i, x), Frees(more, U32.inc(i), x), z), frees.gives(ss, more, U32.inc(i), r, x, w, or.no.r(Slot.frees(t, i, x), Frees(more, U32.inc(i), x), z), o))
     case Con{+s, +rest} Con{+t, +more}:
       free.gives(Lk.Slot.is_same(s, t), t, i, Lk.Slots.frees(rest, more, U32.inc(i), r), x, w, or.no.l(Slot.frees(t, i, x), Frees(more, U32.inc(i), x), z), frees.gives(rest, more, U32.inc(i), r, x, w, or.no.r(Slot.frees(t, i, x), Frees(more, U32.inc(i), x), z), o))
 
@@ -552,11 +552,11 @@ def not.free.in(ts: L.Parts(), +p: Lk.Part, +x: U32, i: L.In(ts, p), z: NotFree(
   match ts i:
     case Nil{} +e:
       K.ff({Part.frees(p, x) == False{} : Bool}, e)
-    case Con{+p0, +rest} Inl{e}:
+    case Con{_, _} Inl{e}:
       (a, _) = z
       %e : {Part.frees(_, x) == False{} : Bool}
       a
-    case Con{+p0, +rest} Inr{j}:
+    case Con{_, +rest} Inr{j}:
       (_, b) = z
       not.free.in(rest, p, x, j, b)
 
@@ -588,7 +588,7 @@ def frees.fills(ss: L.Slots(), ts: L.Slots(), +i: U32, +r: A.Patches(), +x: U32,
     case Con{_, _} Nil{}:
       o
     case Nil{} Con{+t, +more}:
-      free.fills(False{}, t, i, Lk.Slots.frees(Nil{}, more, U32.inc(i), r), x, frees.fills(Nil{}, more, U32.inc(i), r, x, o))
+      free.fills(False{}, t, i, Lk.Slots.frees(ss, more, U32.inc(i), r), x, frees.fills(ss, more, U32.inc(i), r, x, o))
     case Con{+s, +rest} Con{+t, +more}:
       free.fills(Lk.Slot.is_same(s, t), t, i, Lk.Slots.frees(rest, more, U32.inc(i), r), x, frees.fills(rest, more, U32.inc(i), r, x, o))
 
@@ -632,7 +632,7 @@ def frees.low(ss: L.Slots(), ts: L.Slots(), +i: U32, +r: A.Patches(), o: A.Low(r
     case Con{_, _} Nil{}:
       o
     case Nil{} Con{+t, +more}:
-      free.low(False{}, t, i, Lk.Slots.frees(Nil{}, more, U32.inc(i), r), frees.low(Nil{}, more, U32.inc(i), r, o))
+      free.low(False{}, t, i, Lk.Slots.frees(ss, more, U32.inc(i), r), frees.low(ss, more, U32.inc(i), r, o))
     case Con{+s, +rest} Con{+t, +more}:
       free.low(Lk.Slot.is_same(s, t), t, i, Lk.Slots.frees(rest, more, U32.inc(i), r), frees.low(rest, more, U32.inc(i), r, o))
 

@@ -27,7 +27,7 @@ type Fit<-i: S.Instance, -c: V.Compiled> is Data:
 
 def fit_of(+i: S.Instance, c: V.Compiled, r: Sp.Represents(c, i)) -> Fit<i, c>:
   match c r:
-    case V.Compiled{+j, +names, +bad, +whole, +over, +t, +more, +turns} Sp.Compiled.Of{ei, +en, eb, eg, ew, eo, tt, ts, us}:
+    case V.Compiled{+j, +names, +bad, +whole, +over, +t, +more, +turns} Sp.Compiled.Of{ei, +en, eb, _, ew, _, tt, _, _}:
       Fit{over, t, more, turns,
         (%Equal.sym(S.Instance, j, i, ei) : {V.Compiled{_, names, bad, whole, over, t, more, turns} == Comp(i, over, t, more, turns) : V.Compiled};
          %Equal.sym(List<&2, Sl.Hint>, bad, V.Hints.bad(Sl.Instance.book(i), names), eb) : {V.Compiled{i, names, _, whole, over, t, more, turns} == Comp(i, over, t, more, turns) : V.Compiled};

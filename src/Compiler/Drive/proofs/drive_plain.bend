@@ -56,30 +56,30 @@ def first.vals(v: Fl.Val, +vs: Fl.Val, +E: D.Env, +ys: Cd.Val, +d: R.Is(D.Val.de
     case Fl.Val.nil{}:
       {==}
     case Fl.Val.con{+a, +b}:
-      Vk.con.use(D.Val.den(E, a), D.Val.den(E, b), z => @t: R.True(Ks.Val.are_terms(z)) -> First(Fl.Val.con{a, b}, vs), ys, d,
+      Vk.con.use(D.Val.den(E, a), D.Val.den(E, b), z => @t: R.True(Ks.Val.are_terms(z)) -> First(v, vs), ys, d,
         y => z => i => j => h => first.con(a, b, vs, first.vals(b, vs, E, z, j, Vk.and.r(Ks.Val.is_term(y), Ks.Val.are_terms(z), h))))(t)
     case Fl.Val.lab{+k}:
-      Vd.no.list(First(Fl.Val.lab{k}, vs), Fl.Val.lab{k}, E, ys, d, t, {==})
+      Vd.no.list(First(v, vs), v, E, ys, d, t, {==})
     case Fl.Val.rfl{}:
-      Vd.no.list(First(Fl.Val.rfl{}, vs), Fl.Val.rfl{}, E, ys, d, t, {==})
+      Vd.no.list(First(v, vs), v, E, ys, d, t, {==})
     case Fl.Val.opq{}:
-      Vd.no.list(First(Fl.Val.opq{}, vs), Fl.Val.opq{}, E, ys, d, t, {==})
+      Vd.no.list(First(v, vs), v, E, ys, d, t, {==})
     case Fl.Val.tup{+q, +a, +b}:
-      Vd.no.list(First(Fl.Val.tup{q, a, b}, vs), Fl.Val.tup{q, a, b}, E, ys, d, t, {==})
+      Vd.no.list(First(v, vs), v, E, ys, d, t, {==})
     case Fl.Val.ctor{+k, +as}:
-      Vd.no.list(First(Fl.Val.ctor{k, as}, vs), Fl.Val.ctor{k, as}, E, ys, d, t, {==})
+      Vd.no.list(First(v, vs), v, E, ys, d, t, {==})
     case Fl.Val.nat{+n}:
-      Vd.no.list(First(Fl.Val.nat{n}, vs), Fl.Val.nat{n}, E, ys, d, t, {==})
+      Vd.no.list(First(v, vs), v, E, ys, d, t, {==})
     case Fl.Val.u32{+n}:
-      Vd.no.list(First(Fl.Val.u32{n}, vs), Fl.Val.u32{n}, E, ys, d, t, {==})
+      Vd.no.list(First(v, vs), v, E, ys, d, t, {==})
     case Fl.Val.word{+n, +w}:
-      Vd.no.list(First(Fl.Val.word{n, w}, vs), Fl.Val.word{n, w}, E, ys, d, t, {==})
+      Vd.no.list(First(v, vs), v, E, ys, d, t, {==})
     case Fl.Val.odd{+k}:
-      Vk.no.use(First(Fl.Val.odd{k}, vs), ys, d)
+      Vk.no.use(First(v, vs), ys, d)
     case Fl.Val.fun{+f, +as}:
-      Vd.no.list(First(Fl.Val.fun{f, as}, vs), Fl.Val.fun{f, as}, E, ys, d, t, {==})
+      Vd.no.list(First(v, vs), v, E, ys, d, t, {==})
     case Fl.Val.exp{+f, +as}:
-      Vd.no.list(First(Fl.Val.exp{f, as}, vs), Fl.Val.exp{f, as}, E, ys, d, t, {==})
+      Vd.no.list(First(v, vs), v, E, ys, d, t, {==})
 
 # Its template
 # ------------
@@ -203,7 +203,7 @@ def go.words(ys: Maybe<&2, Cd.Val>, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List
     case None{} _:
       {==}
     case Some{+xs} Dr.Tab{+es, +m, +k}:
-      +p = {D.Tab.eval(kd, Dr.Tab{es, m, k}, D.Rho.of(xs)) : D.Rho()}
+      +p = {D.Tab.eval(kd, t, D.Rho.of(xs)) : D.Rho()}
       +a = D.Maybe.words(D.Syms.den(kd, p, Dr.Ents.first(es, m, 1n, 1n+n)), True{})
       +b = D.Frames.words(D.Frs.den(kd, p, fs, kf))
       %Equal.sym(List<&2, Dr.Sym>, Dr.Ents.first(es, m, 0n, 0n), Nil{}, first.none(es, m)) : Tn.Le(Nat.add(D.Maybe.words(D.Syms.den(kd, p, _), True{}), b), Nat.add(a, b))
@@ -256,7 +256,7 @@ def first.way(w: Fl.Way, t: Dr.Tab, -n: Nat, h: {T.Way.is_first(w) == False{} : 
     case Fl.Way.exp{} Dr.Tab{_, _, _}:
       {==}
     case Fl.Way.frame{} +t0:
-      Tk.ft({Dr.Tab.first(t0, Fl.Way.run{}, n) == Dr.Tab.first(t0, Fl.Way.frame{}, n) : List<&2, Dr.Sym>}, h)
+      Tk.ft({Dr.Tab.first(t0, Fl.Way.run{}, n) == Dr.Tab.first(t0, w, n) : List<&2, Dr.Sym>}, h)
 
 def go.way(ys: Maybe<&2, Cd.Val>, +w: Fl.Way, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +n: Nat, +t: Dr.Tab, +kd: List<&2, Cd.Def>, +kf: List<&2, Cd.Frame>, h: {T.Way.is_first(w) == False{} : Bool}) ->
   {D.Tpl.words.of(ys, Fl.Way.run{}, Dr.Body.go{c, e, fs, n}, t, kd, kf) == D.Tpl.words.of(ys, w, Dr.Body.go{c, e, fs, n}, t, kd, kf) : Nat}:
@@ -288,33 +288,33 @@ def bare.words(w: Fl.Way, b: Dr.Body, +t2: Dr.Tab, -sl: Bool, +E: D.Env, +env: F
     case Fl.Way.frame{} Dr.Body.go{+c, +e, +fs, +n}:
       go.words(D.Val.den(E, env), c, e, fs, n, t2, D.Env.defs(E), kf)
     case Fl.Way.frame{} Dr.Body.fun{+f, +vs}:
-      le.same(D.Tpl.words.of(D.Val.den(E, env), Fl.Way.run{}, Dr.Body.fun{f, vs}, t2, D.Env.defs(E), kf), D.Tpl.words.of(D.Val.den(E, env), Fl.Way.frame{}, Dr.Body.fun{f, vs}, t2, D.Env.defs(E), kf),
-        fun.words(D.Val.den(E, env), Fl.Way.frame{}, f, vs, t2, D.Env.defs(E), kf))
+      le.same(D.Tpl.words.of(D.Val.den(E, env), Fl.Way.run{}, b, t2, D.Env.defs(E), kf), D.Tpl.words.of(D.Val.den(E, env), w, b, t2, D.Env.defs(E), kf),
+        fun.words(D.Val.den(E, env), w, f, vs, t2, D.Env.defs(E), kf))
     case Fl.Way.frame{} Dr.Body.pap{+k, +d, +l}:
-      le.same(D.Tpl.words.of(D.Val.den(E, env), Fl.Way.run{}, Dr.Body.pap{k, d, l}, t2, D.Env.defs(E), kf), D.Tpl.words.of(D.Val.den(E, env), Fl.Way.frame{}, Dr.Body.pap{k, d, l}, t2, D.Env.defs(E), kf),
-        pap.words(D.Val.den(E, env), Fl.Way.frame{}, k, d, l, t2, D.Env.defs(E), kf))
+      le.same(D.Tpl.words.of(D.Val.den(E, env), Fl.Way.run{}, b, t2, D.Env.defs(E), kf), D.Tpl.words.of(D.Val.den(E, env), w, b, t2, D.Env.defs(E), kf),
+        pap.words(D.Val.den(E, env), w, k, d, l, t2, D.Env.defs(E), kf))
     case Fl.Way.frame{} Dr.Body.args{+k, +l}:
-      le.same(D.Tpl.words.of(D.Val.den(E, env), Fl.Way.run{}, Dr.Body.args{k, l}, t2, D.Env.defs(E), kf), D.Tpl.words.of(D.Val.den(E, env), Fl.Way.frame{}, Dr.Body.args{k, l}, t2, D.Env.defs(E), kf),
-        args.words(D.Val.den(E, env), Fl.Way.frame{}, k, l, t2, D.Env.defs(E), kf))
+      le.same(D.Tpl.words.of(D.Val.den(E, env), Fl.Way.run{}, b, t2, D.Env.defs(E), kf), D.Tpl.words.of(D.Val.den(E, env), w, b, t2, D.Env.defs(E), kf),
+        args.words(D.Val.den(E, env), w, k, l, t2, D.Env.defs(E), kf))
     case Fl.Way.frame{} Dr.Body.frs{+fs}:
-      le.same(D.Tpl.words.of(D.Val.den(E, env), Fl.Way.run{}, Dr.Body.frs{fs}, t2, D.Env.defs(E), kf), D.Tpl.words.of(D.Val.den(E, env), Fl.Way.frame{}, Dr.Body.frs{fs}, t2, D.Env.defs(E), kf),
-        frs.words(D.Val.den(E, env), Fl.Way.frame{}, fs, t2, D.Env.defs(E), kf))
+      le.same(D.Tpl.words.of(D.Val.den(E, env), Fl.Way.run{}, b, t2, D.Env.defs(E), kf), D.Tpl.words.of(D.Val.den(E, env), w, b, t2, D.Env.defs(E), kf),
+        frs.words(D.Val.den(E, env), w, fs, t2, D.Env.defs(E), kf))
     case Fl.Way.run{} +b0:
-      Tn.le.refl(D.Tpl.words.of(D.Val.den(E, env), Fl.Way.run{}, b0, t2, D.Env.defs(E), kf))
+      Tn.le.refl(D.Tpl.words.of(D.Val.den(E, env), w, b0, t2, D.Env.defs(E), kf))
     case Fl.Way.fun{+d} +b0:
-      le.same(D.Tpl.words.of(D.Val.den(E, env), Fl.Way.run{}, b0, t2, D.Env.defs(E), kf), D.Tpl.words.of(D.Val.den(E, env), Fl.Way.fun{d}, b0, t2, D.Env.defs(E), kf), body.words(D.Val.den(E, env), Fl.Way.fun{d}, b0, t2, D.Env.defs(E), kf, {==}))
+      le.same(D.Tpl.words.of(D.Val.den(E, env), Fl.Way.run{}, b0, t2, D.Env.defs(E), kf), D.Tpl.words.of(D.Val.den(E, env), w, b0, t2, D.Env.defs(E), kf), body.words(D.Val.den(E, env), w, b0, t2, D.Env.defs(E), kf, {==}))
     case Fl.Way.exp{} +b0:
-      le.same(D.Tpl.words.of(D.Val.den(E, env), Fl.Way.run{}, b0, t2, D.Env.defs(E), kf), D.Tpl.words.of(D.Val.den(E, env), Fl.Way.exp{}, b0, t2, D.Env.defs(E), kf), body.words(D.Val.den(E, env), Fl.Way.exp{}, b0, t2, D.Env.defs(E), kf, {==}))
+      le.same(D.Tpl.words.of(D.Val.den(E, env), Fl.Way.run{}, b0, t2, D.Env.defs(E), kf), D.Tpl.words.of(D.Val.den(E, env), w, b0, t2, D.Env.defs(E), kf), body.words(D.Val.den(E, env), w, b0, t2, D.Env.defs(E), kf, {==}))
 
 def plain.words(+w: Fl.Way, +b: Dr.Body, t2: Dr.Tab, +sl: Bool, +E: D.Env, +env: Fl.Val, +kf: List<&2, Cd.Frame>, -s: Cd.Step, h: L.StepIs(D.Tpl.pos(Dr.Tpl{w, b, t2, sl}, E, env, kf), s)) ->
   Tn.Le(D.Tpl.words(Dr.Tpl.plain(Dr.Tpl{w, b, t2, sl}), E, env, kf), D.Tpl.words(Dr.Tpl{w, b, t2, sl}, E, env, kf)):
   match t2:
     case Dr.Tab{+es, +m, +n}:
-      %plain.is(w, b, Dr.Tab{es, m, n}, sl) : Tn.Le(D.Tpl.words(_, E, env, kf), D.Tpl.words(Dr.Tpl{w, b, Dr.Tab{es, m, n}, sl}, E, env, kf))
-      %Equal.sym(Nat, D.Tpl.words(bare(w, b, Dr.Tab.plain(Dr.Tab{es, m, n})), E, env, kf), D.Tpl.words(bare(w, b, Dr.Tab{es, m, n}), E, env, kf),
+      %plain.is(w, b, t2, sl) : Tn.Le(D.Tpl.words(_, E, env, kf), D.Tpl.words(Dr.Tpl{w, b, t2, sl}, E, env, kf))
+      %Equal.sym(Nat, D.Tpl.words(bare(w, b, Dr.Tab.plain(t2)), E, env, kf), D.Tpl.words(bare(w, b, t2), E, env, kf),
           Pt.words.plain(D.Val.den(E, env), Fl.Way.run{}, Bare(w, b), es, m, n, D.Env.defs(E), kf, Pt.pos.right(D.Val.den(E, env), D.Fit.start(D.Fit.terms{}, w), b, es, m, n, D.Env.defs(E), env, kf, s, h))) :
-        Tn.Le(_, D.Tpl.words(Dr.Tpl{w, b, Dr.Tab{es, m, n}, sl}, E, env, kf))
-      bare.words(w, b, Dr.Tab{es, m, n}, sl, E, env, kf)
+        Tn.Le(_, D.Tpl.words(Dr.Tpl{w, b, t2, sl}, E, env, kf))
+      bare.words(w, b, t2, sl, E, env, kf)
 
 # Its number
 # ----------
@@ -430,10 +430,10 @@ def plain.later(sl: Bool, +w: Fl.Way, +b: Dr.Body, +t2: Dr.Tab, +g: Nt.Fn, +f: N
   R.True(N.Later(n, n, N.Rank.of(g, Dr.Tpl{w, b, t2, sl}), N.Rank.of(f, Dr.Tpl.plain(Dr.Tpl{w, b, t2, sl})))):
   match sl:
     case True{}:
-      Tk.ff(R.True(N.Later(n, n, N.Rank.of(g, Dr.Tpl{w, b, t2, True{}}), N.Rank.of(f, Dr.Tpl.plain(Dr.Tpl{w, b, t2, True{}})))), h)
+      Tk.ff(R.True(N.Later(n, n, N.Rank.of(g, Dr.Tpl{w, b, t2, sl}), N.Rank.of(f, Dr.Tpl.plain(Dr.Tpl{w, b, t2, sl})))), h)
     case False{}:
-      %Equal.sym(Nat, N.Rank.of(f, Dr.Tpl.plain(Dr.Tpl{w, b, t2, False{}})), 0n, plain.rank(w, b, t2, False{}, f, e)) : R.True(N.Later(n, n, N.Rank.of(g, Dr.Tpl{w, b, t2, False{}}), _))
-      later.same(n, N.Rank.of(g, Dr.Tpl{w, b, t2, False{}}), 0n, sum.more(N.Way.rank(w), N.Fn.rank(g)))
+      %Equal.sym(Nat, N.Rank.of(f, Dr.Tpl.plain(Dr.Tpl{w, b, t2, sl})), 0n, plain.rank(w, b, t2, sl, f, e)) : R.True(N.Later(n, n, N.Rank.of(g, Dr.Tpl{w, b, t2, sl}), _))
+      later.same(n, N.Rank.of(g, Dr.Tpl{w, b, t2, sl}), 0n, sum.more(N.Way.rank(w), N.Fn.rank(g)))
 
 # The jump
 # --------
@@ -465,12 +465,12 @@ def plain.end(t: Dr.Tpl, +cx: Dr.Ctx, +x: R.Cx, +u: Nat, +g: Nt.Fn, +env0: Fl.Va
       +E = {R.Cx.env(x) : D.Env}
       +kf = {R.Cx.frames(x) : List<&2, Cd.Frame>}
       +f = {Dr.Ctx.fn(cx, u) : Nt.Fn}
-      Ki.p2.use(R.True(Ks.Val.are_terms(ys)), {Fl.Val.length(env0) == Dr.Tab.vals(t2) : Nat}, N.End.right(Fl.State{Dr.Plain.code(cx, u, Dr.Tpl{w, b, t2, sl}), env, fs}, x, R.Cx.start(x), N.Rank.of(g, Dr.Tpl{w, b, t2, sl})),
-        Pl.fits(Dr.Tpl{w, b, t2, sl}, D.Fit.terms{}, E, env0, kf, ys, R.Cx.at(x, R.Cx.start(x)), d, a),
+      Ki.p2.use(R.True(Ks.Val.are_terms(ys)), {Fl.Val.length(env0) == Dr.Tab.vals(t2) : Nat}, N.End.right(Fl.State{Dr.Plain.code(cx, u, t), env, fs}, x, R.Cx.start(x), N.Rank.of(g, t)),
+        Pl.fits(t, D.Fit.terms{}, E, env0, kf, ys, R.Cx.at(x, R.Cx.start(x)), d, a),
         tt => n => (env0, (
           (%Equal.sym(Fl.Val, env, Fl.Val.append(env0, vs), e) : {Fl.Atom.vals(_, Dr.Levels.of(Dr.Tab.vals(t2), 0n)) == Some{env0} : Maybe<&2, Fl.Val>};
             %n : {Fl.Atom.vals(Fl.Val.append(env0, vs), Dr.Levels.of(_, 0n)) == Some{env0} : Maybe<&2, Fl.Val>};
             first.vals(env0, vs, E, ys, d, tt)),
-          (Dr.Tpl.plain(Dr.Tpl{w, b, t2, sl}), (R.Cx.start(x), (kf, (plain.way(w, b, t2, sl),
+          (Dr.Tpl.plain(t), (R.Cx.start(x), (kf, (plain.way(w, b, t2, sl),
             (plain.later(sl, w, b, t2, g, f, R.Cx.start(x), (%pl : R.True(_); yes), fn.rank(cx, u, l)),
               plain.begins(w, b, t2, sl, x, f, env0, fs, own, start, takes, called.not(cx, u, x, R.Cx.start(x), l))))))))))

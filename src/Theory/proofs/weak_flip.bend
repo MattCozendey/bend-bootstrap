@@ -40,14 +40,14 @@ def Flip(+ds: W.Defs(), +ks: W.Names(), +t: Bk.Term, w: Bk.Term) -> Type:
       FRef<ds, ks, k, t>
     case Bk.Term.Efq{}:
       Unit
-    case Bk.Term.Var{i}:
-      Th.Pars<ds, t, Bk.Term.Var{i}>
-    case Bk.Term.Enu{ns}:
-      Th.Pars<ds, t, Bk.Term.Enu{ns}>
-    case Bk.Term.Lab{k}:
-      Th.Pars<ds, t, Bk.Term.Lab{k}>
+    case Bk.Term.Var{_}:
+      Th.Pars<ds, t, w>
+    case Bk.Term.Enu{_}:
+      Th.Pars<ds, t, w>
+    case Bk.Term.Lab{_}:
+      Th.Pars<ds, t, w>
     case Bk.Term.Rfl{}:
-      Th.Pars<ds, t, Bk.Term.Rfl{}>
+      Th.Pars<ds, t, w>
     case Bk.Term.Ann{x, T}:
       F2<ds, (y => W.U<ds, ks, 0n, y, x>), (z => W.U<ds, ks, 0n, z, T>), (y => z => Bk.Term.Ann{y, z}), t>
     case Bk.Term.Let{q, v, f}:
@@ -94,8 +94,8 @@ def pre.ref(-ds: W.Defs(), -ks: W.Names(), -k: W.Name(), -t: Bk.Term, +v: Bk.Ter
   match f:
     case FRef.old{hk, p}:
       FRef.old{hk, Th.Pars.step{v, s, p}}
-    case FRef.hid{hk}:
-      FRef.hid{hk}
+    case FRef.hid{_}:
+      f
 
 # one step before
 def pre(+ds: W.Defs(), +ks: W.Names(), -t: Bk.Term, +v0: Bk.Term, s0: Th.Par<ds, t, v0>, w: Bk.Term, f0: Flip(ds, ks, v0, w)) -> Flip(ds, ks, t, w):
@@ -104,11 +104,11 @@ def pre(+ds: W.Defs(), +ks: W.Names(), -t: Bk.Term, +v0: Bk.Term, s0: Th.Par<ds,
       pre.ref(ds, ks, k, t, v0, s0, f0)
     case Bk.Term.Efq{}:
       Unit{}
-    case Bk.Term.Var{+i}:
+    case Bk.Term.Var{_}:
       Th.Pars.step{v0, s0, f0}
-    case Bk.Term.Enu{+ns}:
+    case Bk.Term.Enu{_}:
       Th.Pars.step{v0, s0, f0}
-    case Bk.Term.Lab{+k}:
+    case Bk.Term.Lab{_}:
       Th.Pars.step{v0, s0, f0}
     case Bk.Term.Rfl{}:
       Th.Pars.step{v0, s0, f0}
@@ -192,22 +192,22 @@ def flip(+ds: W.Defs(), +ks: W.Names(), -t: Bk.Term, -w: Bk.Term, u: W.U<ds, ks,
     case W.U.rwt{+e, +e2, +P, +P2, +f, +f2, re, rP, rf, et, ew}:
       %Equal.sym(Bk.Term, w, Bk.Term.Rwt{e2, P2, f2}, ew) : Flip(ds, ks, t, _)
       F3{e, P, f, Th.Pars.refl{et}, re, rP, rf}
-    case W.U.efq{et, ew}:
+    case W.U.efq{_, ew}:
       %Equal.sym(Bk.Term, w, Bk.Term.Efq{}, ew) : Flip(ds, ks, t, _)
       Unit{}
-    case W.U.hid{+k, hk, et, ew}:
+    case W.U.hid{+k, hk, _, ew}:
       %Equal.sym(Bk.Term, w, Bk.Term.Ref{k}, ew) : Flip(ds, ks, t, _)
       FRef.hid{hk}
     case W.U.old{+k, hk, et, ew}:
       %Equal.sym(Bk.Term, w, Bk.Term.Ref{k}, ew) : Flip(ds, ks, t, _)
       FRef.old{hk, Th.Pars.refl{et}}
-    case W.U.cut{+k, hk, en, et, ew}:
+    case W.U.cut{_, _, _, _, ew}:
       %Equal.sym(Bk.Term, w, Bk.Term.Efq{}, ew) : Flip(ds, ks, t, _)
       Unit{}
-    case W.U.out{+k, hk, eo, et, ew}:
+    case W.U.out{_, _, _, _, ew}:
       %Equal.sym(Bk.Term, w, Bk.Term.Efq{}, ew) : Flip(ds, ks, t, _)
       Unit{}
-    case W.U.new{+k, hk, +nm, +T, +v, +o, +x, eg, ec, cx, r, et, ew}:
+    case W.U.new{+k, _, +nm, +T, +v, +o, +x, eg, ec, _, r, et, ew}:
       %Equal.sym(Bk.Term, w, x, ew) : Flip(ds, ks, t, _)
       pre(ds, ks, t, v, Th.Par.delta{k, nm, T, o, eg, ec, et}, x, flip(ds, ks, v, x, r))
 

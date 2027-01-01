@@ -45,8 +45,8 @@ def get.past(xs: List<&2, Bool>, u: Nat, l: T.Le(List.length(&2, Bool, xs), u)) 
   match xs u:
     case Nil{} _:
       {==}
-    case Con{+x, +rest} 0n:
-      K.ff({List.get(&2, Bool, Con{x, rest}, 0n) == None{} : Maybe<&2, Bool>}, l)
+    case Con{_, _} 0n:
+      K.ff({List.get(&2, Bool, xs, 0n) == None{} : Maybe<&2, Bool>}, l)
     case Con{_, +rest} 1n+(+v):
       get.past(rest, v, l)
 

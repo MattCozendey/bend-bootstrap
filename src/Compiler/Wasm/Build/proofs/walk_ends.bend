@@ -138,11 +138,11 @@ def sides.in(+s: Nt.Side, ks: List<&2, Name()>, +r: List<&2, Nt.Home>, +k: Name(
 def all.in(s: Nt.Side, +ks: List<&2, Name()>, +k: Name(), e: Boo.True(Names.has(ks, k))) -> Boo.True(Bp.Homes.has(All(ks), Nt.Home.def{s, k})):
   match s:
     case Nt.Side.call{}:
-      sides.in(Nt.Side.call{}, ks, Sides(Nt.Side.value{}, ks, Sides(Nt.Side.tree{}, ks, Nil{})), k, e)
+      sides.in(s, ks, Sides(Nt.Side.value{}, ks, Sides(Nt.Side.tree{}, ks, Nil{})), k, e)
     case Nt.Side.value{}:
-      sides.keep(Nt.Side.call{}, ks, Sides(Nt.Side.value{}, ks, Sides(Nt.Side.tree{}, ks, Nil{})), Nt.Home.def{Nt.Side.value{}, k}, sides.in(Nt.Side.value{}, ks, Sides(Nt.Side.tree{}, ks, Nil{}), k, e))
+      sides.keep(Nt.Side.call{}, ks, Sides(s, ks, Sides(Nt.Side.tree{}, ks, Nil{})), Nt.Home.def{s, k}, sides.in(s, ks, Sides(Nt.Side.tree{}, ks, Nil{}), k, e))
     case Nt.Side.tree{}:
-      sides.keep(Nt.Side.call{}, ks, Sides(Nt.Side.value{}, ks, Sides(Nt.Side.tree{}, ks, Nil{})), Nt.Home.def{Nt.Side.tree{}, k}, sides.keep(Nt.Side.value{}, ks, Sides(Nt.Side.tree{}, ks, Nil{}), Nt.Home.def{Nt.Side.tree{}, k}, sides.in(Nt.Side.tree{}, ks, Nil{}, k, e)))
+      sides.keep(Nt.Side.call{}, ks, Sides(Nt.Side.value{}, ks, Sides(s, ks, Nil{})), Nt.Home.def{s, k}, sides.keep(Nt.Side.value{}, ks, Sides(s, ks, Nil{}), Nt.Home.def{s, k}, sides.in(s, ks, Nil{}, k, e)))
 
 # Each home once
 # --------------
@@ -158,14 +158,14 @@ def less.if(hit: Bool, g: Nt.Home, rest: List<&2, Nt.Home>, r: Unit -> List<&2, 
 def less(hs: List<&2, Nt.Home>, +h: Nt.Home) -> List<&2, Nt.Home>:
   match hs:
     case Nil{}:
-      Nil{}
+      hs
     case Con{+g, +rest}:
       less.if(Nt.Home.is_eq(g, h), g, rest, u => less(rest, h))
 
 def home.ne(+g: Nt.Home, +h: Nt.Home, b: Bool, +eb: {Nt.Home.is_eq(h, g) == b : Bool}, e: {Nt.Home.is_eq(g, h) == False{} : Bool}) -> {b == False{} : Bool}:
   match b:
     case True{}:
-      K.ft({True{} == False{} : Bool}, Equal.trans(Bool, True{}, Nt.Home.is_eq(g, h), False{}, Equal.sym(Bool, Nt.Home.is_eq(g, h), True{}, (%H.home.eq(h, g, eb) : {Nt.Home.is_eq(_, h) == True{} : Bool}; H.home.refl(h))), e))
+      K.ft({b == False{} : Bool}, Equal.trans(Bool, b, Nt.Home.is_eq(g, h), False{}, Equal.sym(Bool, Nt.Home.is_eq(g, h), b, (%H.home.eq(h, g, eb) : {Nt.Home.is_eq(_, h) == b : Bool}; H.home.refl(h))), e))
     case False{}:
       {==}
 
@@ -235,7 +235,7 @@ def none.ne(hit: Bool, -v: Bui.Seen, -m: Maybe<&2, Bui.Seen>, e: {H.Items.find.i
     case False{}:
       Tuple{{==}, e}
     case True{}:
-      Empty.absurd(K.P2({True{} == False{} : Bool}, {m == None{} : Maybe<&2, Bui.Seen>}), {(%e : {\{None: Empty; \{Some: f0 => Unit; \{}}} : Maybe<&2, Bui.Seen> -> Type}(_); Unit{}) : Empty})
+      Empty.absurd(K.P2({hit == False{} : Bool}, {m == None{} : Maybe<&2, Bui.Seen>}), {(%e : {\{None: Empty; \{Some: f0 => Unit; \{}}} : Maybe<&2, Bui.Seen> -> Type}(_); Unit{}) : Empty})
 
 def each.if(+s: Nt.Side, +k: Name(), -v: Bui.Seen, +rest: List<&2, H.Item>, +hs: List<&2, Nt.Home>, +h: Nt.Home, n: K.P2({Nt.Home.is_eq(Nt.Home.def{s, k}, h) == False{} : Bool}, {H.Items.find(rest, h) == None{} : Maybe<&2, Bui.Seen>}), a: Boo.True(Bp.Homes.has(hs, Nt.Home.def{s, k})), f: @c: {H.Items.find(rest, h) == None{} : Maybe<&2, Bui.Seen>} -> Each(rest, less(hs, h))) ->
   Each(Con{H.Item{s, k, v}, rest}, less(hs, h)):
@@ -262,7 +262,7 @@ def pigeon(qs: List<&2, H.Item>, +hs: List<&2, Nt.Home>, o: Once(qs), e: Each(qs
   match qs:
     case Nil{}:
       le.zero(count(hs))
-    case Con{H.Item{+s, +k, +v}, +rest}:
+    case Con{H.Item{+s, +k, _}, +rest}:
       (n, o2) = o
       (+a, e2) = e
       %Equal.sym(Nat, count(hs), 1n+count(less(hs, Nt.Home.def{s, k})), less.len(hs, Nt.Home.def{s, k}, a)) : Boo.True(Nat.is_le(1n+List.length(&2, H.Item, rest), _))
@@ -275,7 +275,7 @@ def ok.once(qs: List<&2, H.Item>, -ss: List<&2, Nt.Home>, -obj: Nt.Home -> Maybe
   match qs:
     case Nil{}:
       Unit{}
-    case Con{H.Item{+s, +k, +v}, +rest}:
+    case Con{H.Item{_, _, _}, +rest}:
       (_, (n, (_, (_, o)))) = h
       (n, ok.once(rest, ss, obj, o))
 

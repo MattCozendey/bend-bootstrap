@@ -122,8 +122,8 @@ def lost.later(+x: Ss.Fix, +a: Nat, +h: Ss.Here, +n: Nat, +u: Nat, +ws: List<&2,
 
 def some.of(+x: Ss.Fix, +a: Nat, +h: Ss.Here, +v: Fl.Val, +n: Nat, -r: Nt.Res, +tg: Gc.And(Ss.T(Fl.Val.is_term(v)), Ss.T(Re.Val.is_good(v, Re.Place.value{}))), g: Nd.Ends(x, a, h, Re.Tree.of(v), n, r)) -> Gc.Alt(Ss.Ends.more(Ss.Helper.steps(x), n, r), Ts.Finds(x, a, h, Some{v}, r)):
   match g:
-    case Inl{m}:
-      Inl{m}
+    case Inl{_}:
+      g
     case Inr{s}:
       Inr{(tg, s)}
 

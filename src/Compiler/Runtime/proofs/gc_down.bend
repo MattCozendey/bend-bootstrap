@@ -25,11 +25,11 @@ import ./gc_young.bend as Yo
 # a word that is no pointer stays as it is
 def plain.shift(+x: Nat, +to: Nat, w: Nt.Wd, h: {Sp.Wd.is_plain(w) == True{} : Bool}) -> {Sl.Shift.word(x, to, w) == w : Nt.Wd}:
   match w:
-    case Nt.Wd.ctor{+x1}:
+    case Nt.Wd.ctor{_}:
       {==}
-    case Nt.Wd.odd{+x1}:
+    case Nt.Wd.odd{_}:
       {==}
-    case Nt.Wd.lab{+x1}:
+    case Nt.Wd.lab{_}:
       {==}
     case Nt.Wd.rfl{}:
       {==}
@@ -37,41 +37,41 @@ def plain.shift(+x: Nat, +to: Nat, w: Nt.Wd, h: {Sp.Wd.is_plain(w) == True{} : B
       {==}
     case Nt.Wd.nil{}:
       {==}
-    case Nt.Wd.nat{+x1}:
+    case Nt.Wd.nat{_}:
       {==}
-    case Nt.Wd.word{+x1, +x2}:
+    case Nt.Wd.word{_, _}:
       {==}
-    case Nt.Wd.u32{+x1}:
+    case Nt.Wd.u32{_}:
       {==}
-    case Nt.Wd.fun{+x1}:
+    case Nt.Wd.fun{_}:
       {==}
-    case Nt.Wd.exp{+x1}:
+    case Nt.Wd.exp{_}:
       {==}
-    case Nt.Wd.hdr{+x1, +x2}:
+    case Nt.Wd.hdr{_, _}:
       {==}
-    case Nt.Wd.ptr{+x1, +x2, +x3, +uw1729}:
-      K.ff({Sl.Shift.word(x, to, Nt.Wd.ptr{x1, x2, x3, uw1729}) == Nt.Wd.ptr{x1, x2, x3, uw1729} : Nt.Wd}, h)
+    case Nt.Wd.ptr{_, _, _, _}:
+      K.ff({Sl.Shift.word(x, to, w) == w : Nt.Wd}, h)
     case Nt.Wd.none{}:
-      K.ff({Sl.Shift.word(x, to, Nt.Wd.none{}) == Nt.Wd.none{} : Nt.Wd}, h)
-    case Nt.Wd.fwd{+x1}:
-      K.ff({Sl.Shift.word(x, to, Nt.Wd.fwd{x1}) == Nt.Wd.fwd{x1} : Nt.Wd}, h)
-    case Nt.Wd.adr{+x1}:
-      K.ff({Sl.Shift.word(x, to, Nt.Wd.adr{x1}) == Nt.Wd.adr{x1} : Nt.Wd}, h)
-    case Nt.Wd.num{+x1}:
-      K.ff({Sl.Shift.word(x, to, Nt.Wd.num{x1}) == Nt.Wd.num{x1} : Nt.Wd}, h)
-    case Nt.Wd.slot{+x1, +x2}:
-      K.ff({Sl.Shift.word(x, to, Nt.Wd.slot{x1, x2}) == Nt.Wd.slot{x1, x2} : Nt.Wd}, h)
-    case Nt.Wd.raw{+x1}:
-      K.ff({Sl.Shift.word(x, to, Nt.Wd.raw{x1}) == Nt.Wd.raw{x1} : Nt.Wd}, h)
-    case Nt.Wd.flat{+ws, +pg}:
-      K.ff({Sl.Shift.word(x, to, Nt.Wd.flat{ws, pg}) == Nt.Wd.flat{ws, pg} : Nt.Wd}, h)
-    case Nt.Wd.arr{+ax, +sx, +kx, +uw1730}:
+      K.ff({Sl.Shift.word(x, to, w) == w : Nt.Wd}, h)
+    case Nt.Wd.fwd{_}:
+      K.ff({Sl.Shift.word(x, to, w) == w : Nt.Wd}, h)
+    case Nt.Wd.adr{_}:
+      K.ff({Sl.Shift.word(x, to, w) == w : Nt.Wd}, h)
+    case Nt.Wd.num{_}:
+      K.ff({Sl.Shift.word(x, to, w) == w : Nt.Wd}, h)
+    case Nt.Wd.slot{_, _}:
+      K.ff({Sl.Shift.word(x, to, w) == w : Nt.Wd}, h)
+    case Nt.Wd.raw{_}:
+      K.ff({Sl.Shift.word(x, to, w) == w : Nt.Wd}, h)
+    case Nt.Wd.flat{_, _}:
+      K.ff({Sl.Shift.word(x, to, w) == w : Nt.Wd}, h)
+    case Nt.Wd.arr{_, _, _, _}:
       {==}
 
 def side.out(-to: Nat, +top: Nat, +a: Nat, h: Sp.Alt(Sp.Le(1n+a, to), Sp.Le(top, a)), +e: Sp.Le(1n+a, top)) -> Sp.Alt(Sp.Le(1n+a, to), Sp.And(Sp.Le(to, a), Sp.Le(1n+a, top))):
   match h:
-    case Inl{g}:
-      Inl{g}
+    case Inl{_}:
+      h
     case Inr{g}:
       Sm.no.both(Sp.Alt(Sp.Le(1n+a, to), Sp.And(Sp.Le(to, a), Sp.Le(1n+a, top))), a, top, e, g)
 

@@ -66,7 +66,7 @@ def roomy.of(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +m:
 def roomy(x: Ss.Fix, fine: Ss.Fix.fine(x), h: Ss.Here, live: Ss.Here.live(x, h), +room: Ss.Here.room(h, Sl.Row.most())) -> Ace.Roomy(Ss.Here.state(h)):
   match x fine h:
     case Ss.Fix{+y, +q, +max, +st, +ps} Tuple{+layout, _} Ss.Here{+m, +r, +g, +new, +old}:
-      +e = {{==} : {Hp.State.of(m, r, g) == Ss.Here.state(Ss.Here{m, r, g, new, old}) : Nt.State}}
+      +e = {{==} : {Hp.State.of(m, r, g) == Ss.Here.state(h) : Nt.State}}
       %e : Ace.Roomy(_)
       roomy.of(y, layout, q, max, m, r, g, new, old, Sh.live.out(y, q, max, st, ps, m, r, g, new, old, live), room)
 
@@ -124,7 +124,7 @@ def made.state(m: Nt.Made) -> Nt.State:
 
 def after.up(+a: Nat, h: Ss.Here, k: Ss.Here, +b: Nat, +le: Gc.Le(b, a), one: Ss.Here.after(b, h, k)) -> Ss.Here.after(a, h, k):
   match h k one:
-    case Ss.Here{+m, +r, +g, +new, +old} Ss.Here{+n, +s, +i, +new2, +old2} Tuple{p, Tuple{c, Tuple{+d, Tuple{e, l}}}}:
+    case Ss.Here{_, +r, _, _, _} Ss.Here{_, _, _, _, _} Tuple{p, Tuple{c, Tuple{+d, Tuple{e, l}}}}:
       (p, (c, (d, (e, K.le.trans(d, Nat.add(b, Gc.Regs.hp(r)), Nat.add(a, Gc.Regs.hp(r)), l, le.right(b, a, Gc.Regs.hp(r), le))))))
 
 def room.down(h: Ss.Here, +a: Nat, +b: Nat, +le: Gc.Le(b, a), room: Ss.Here.room(h, a)) -> Ss.Here.room(h, b):

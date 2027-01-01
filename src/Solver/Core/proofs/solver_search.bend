@@ -175,7 +175,7 @@ def tried_paid(+x: T.Trial, +c: V.Compiled, t: V.Turn, -f: U32, -cs: List<&2, Sl
   {T.Compiled.tried(x, T.Compiled.with(c, T.Turn.pay(t, f)), T.Turn.pay(t, f), cs, goals, step, rest, i) == T.Compiled.tried(x, c, t, cs, goals, step, rest, i) : V.Compiled}:
   match t:
     case V.Turn{+ks, +filled, +n, +m, +left, +hints, +paid, +stay, +split}:
-      judged_paid(T.Trial.judge(x, ks, i, stay, split), c, V.Turn{ks, filled, n, m, left, hints, paid, stay, split}, f, cs, goals, step, rest)
+      judged_paid(T.Trial.judge(x, ks, i, stay, split), c, t, f, cs, goals, step, rest)
 
 # The steps over it
 # -----------------
@@ -214,14 +214,14 @@ def keeps_judged(j: T.Judged, +c: V.Compiled, +t: V.Turn, +cs: List<&2, Sl.Choic
   match j:
     case T.Judged.found{world}:
       keeps_found(c, world, T.Turn.ks(t), qs)
-    case T.Judged.stays{all, b, new}:
-      keeps_with(c, T.Judged.turn(T.Judged.stays{all, b, new}, t, cs, goals, step), qs)
-    case T.Judged.split{b}:
-      keeps_with(c, T.Judged.turn(T.Judged.split{b}, t, cs, goals, step), qs)
+    case T.Judged.stays{_, _, _}:
+      keeps_with(c, T.Judged.turn(j, t, cs, goals, step), qs)
+    case T.Judged.split{_}:
+      keeps_with(c, T.Judged.turn(j, t, cs, goals, step), qs)
     case T.Judged.more{}:
-      keeps_with(c, T.Judged.turn(T.Judged.more{}, t, cs, goals, step), qs)
-    case T.Judged.refused{new}:
-      keeps_with(c, T.Judged.turn(T.Judged.refused{new}, t, cs, goals, step), qs)
+      keeps_with(c, T.Judged.turn(j, t, cs, goals, step), qs)
+    case T.Judged.refused{_}:
+      keeps_with(c, T.Judged.turn(j, t, cs, goals, step), qs)
 
 def order_paid(+t: V.Turn, c: V.Compiled, -u: V.Turn, +f: U32) -> {T.Turn.order(T.Turn.pay(t, f), T.Compiled.with(c, u)) == T.Turn.order(t, c) : T.Order}:
   match c:

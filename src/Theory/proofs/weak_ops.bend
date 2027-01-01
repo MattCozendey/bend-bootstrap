@@ -27,7 +27,7 @@ def E(t: Bk.Term, ks: W.Names()) -> Bk.Term:
 def Es(e: List<&2, Bk.Term>, +ks: W.Names()) -> List<&2, Bk.Term>:
   match e:
     case Nil{}:
-      Nil{}
+      e
     case Con{x, rest}:
       Con{E(x, ks), Es(rest, ks)}
 
@@ -49,11 +49,11 @@ def shifts(t: Bk.Term, +ks: W.Names(), +d: Nat, +c: Nat) -> {E(Ev.Term.shift(t, 
   match t:
     case Bk.Term.Ref{+k}:
       shift.ref(Th.Names.has(ks, k), k, d, c)
-    case Bk.Term.Var{+i}:
+    case Bk.Term.Var{_}:
       {==}
-    case Bk.Term.Enu{+ns}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+k}:
+    case Bk.Term.Lab{_}:
       {==}
     case Bk.Term.Rfl{}:
       {==}
@@ -90,7 +90,7 @@ def sub(e: List<&2, Bk.Term>, +ks: W.Names(), i: Nat) -> {E(Ev.Env.sub(e, i), ks
   match e i:
     case Nil{} _:
       {==}
-    case Con{x, _} 0n:
+    case Con{_, _} 0n:
       {==}
     case Con{_, rest} 1n+j:
       sub(rest, ks, j)
@@ -116,9 +116,9 @@ def substs(t: Bk.Term, +y0: List<&2, Bk.Term>, +ks: W.Names(), +d: Nat) -> {E(Ev
       subst.ref(Th.Names.has(ks, k), k, Es(y0, ks), d)
     case Bk.Term.Var{+i}:
       lift(y0, ks, d, i)
-    case Bk.Term.Enu{+ns}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+k}:
+    case Bk.Term.Lab{_}:
       {==}
     case Bk.Term.Rfl{}:
       {==}
@@ -172,41 +172,41 @@ def quans(t: Bk.Term, +ks: W.Names(), +q0: Bk.Quan) -> {Th.Term.is_quan(t, q0) =
   match t:
     case Bk.Term.Ref{+k}:
       Equal.sym(Bool, Th.Term.is_quan(Hi.E.ref(Th.Names.has(ks, k), k), q0), False{}, quan.ref(Th.Names.has(ks, k), k, q0))
-    case Bk.Term.Var{+i}:
+    case Bk.Term.Var{_}:
       {==}
-    case Bk.Term.Enu{+ns}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+k}:
+    case Bk.Term.Lab{_}:
       {==}
     case Bk.Term.Rfl{}:
       {==}
     case Bk.Term.Efq{}:
       {==}
-    case Bk.Term.Ann{+x, +T}:
+    case Bk.Term.Ann{_, +T}:
       {==}
-    case Bk.Term.Let{+q, +v, +f}:
+    case Bk.Term.Let{_, _, _}:
       {==}
-    case Bk.Term.Typ{+g}:
+    case Bk.Term.Typ{_}:
       {==}
-    case Bk.Term.Min{+a, +b}:
+    case Bk.Term.Min{_, _}:
       {==}
-    case Bk.Term.All{+q, +A, +B}:
+    case Bk.Term.All{_, +A, +B}:
       {==}
-    case Bk.Term.Lam{+q, +f}:
+    case Bk.Term.Lam{_, _}:
       {==}
-    case Bk.Term.App{+q, +f, +x}:
+    case Bk.Term.App{_, _, _}:
       {==}
-    case Bk.Term.Sig{+q, +A, +B}:
+    case Bk.Term.Sig{_, +A, +B}:
       {==}
-    case Bk.Term.Tup{+q, +a, +b}:
+    case Bk.Term.Tup{_, _, _}:
       {==}
-    case Bk.Term.Prj{+h}:
+    case Bk.Term.Prj{_}:
       {==}
-    case Bk.Term.Mat{+k, +h, +m}:
+    case Bk.Term.Mat{_, _, _}:
       {==}
-    case Bk.Term.Eql{+a, +b, +T}:
+    case Bk.Term.Eql{_, _, +T}:
       {==}
-    case Bk.Term.Rwt{+e, +P, +f}:
+    case Bk.Term.Rwt{_, +P, _}:
       {==}
 
 def pick(a2: Bool, b2: Bool, a0: Bool, b0: Bool, c1: Bool, -a: Bk.Term, -b: Bk.Term, +ks: W.Names()) -> {E(Th.Term.qmin.pick(a2, b2, a0, b0, c1, a, b), ks) == Th.Term.qmin.pick(a2, b2, a0, b0, c1, E(a, ks), E(b, ks)) : Bk.Term}:

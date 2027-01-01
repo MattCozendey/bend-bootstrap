@@ -50,7 +50,7 @@ def Change.of(d: Maybe<Bk.Def>, is_open: Bool, rest: List<&2, Sl.Change>) -> Lis
 def Changes.of(ks: List<&2, List<&2, Word(8n)>>, +filled: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>) -> List<&2, Sl.Change>:
   match ks:
     case Nil{}:
-      Nil{}
+      ks
     case Con{+k, rest}:
       Change.of(Ev.Book.get(ds, k), Bool.not(Th.Names.has(filled, k)), Changes.of(rest, filled, ds))
 
@@ -110,9 +110,9 @@ def Compiled.count(c: V.Compiled) -> U32:
 def Step.go(~K: Type, ~make: List<&2, Bk.Def> -> K, ~edit: K -> Sl.Change -> List<&2, Bk.Def> -> K, ~propose: K -> List<&2, List<&2, Word(8n)>> -> U32 -> K & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +c: V.Compiled, held: Maybe<&1, Held<K>>, asks: List<&2, List<&2, List<&2, Word(8n)>>>, +fuel: U32) -> Step<K>:
   match held:
     case None{}:
-      Step.of(~K, ~make, ~edit, ~propose, T.Compiled.turn(c, asks, fuel, n => Turn.price(~steps, Compiled.count(c), n)), c, None{}, fuel)
-    case Some{h}:
-      Step.of(~K, ~make, ~edit, ~propose, T.Compiled.turn(c, asks, fuel, n => Turn.price(~steps, 0, n)), c, Some{h}, fuel)
+      Step.of(~K, ~make, ~edit, ~propose, T.Compiled.turn(c, asks, fuel, n => Turn.price(~steps, Compiled.count(c), n)), c, held, fuel)
+    case Some{_}:
+      Step.of(~K, ~make, ~edit, ~propose, T.Compiled.turn(c, asks, fuel, n => Turn.price(~steps, 0, n)), c, held, fuel)
 
 # how many worlds the search found
 def Compiled.found(c: V.Compiled) -> Nat:
@@ -143,7 +143,7 @@ def Steps.go(~K: Type, ~make: List<&2, Bk.Def> -> K, ~edit: K -> Sl.Change -> Li
 def Steps.all(~K: Type, ~make: List<&2, Bk.Def> -> K, ~edit: K -> Sl.Change -> List<&2, Bk.Def> -> K, ~propose: K -> List<&2, List<&2, Word(8n)>> -> U32 -> K & List<&2, Pr.Proposal>, ~steps: U32 -> U32, again: Bool, m: Nat, +c: V.Compiled, held: Maybe<&1, Held<K>>, +qs: List<&2, S.Question>, fuel: U32) -> Step<K>:
   match again m:
     case True{} 1n+m:
-      Steps.go(~K, ~make, ~edit, ~propose, ~steps, 1n+m, qs, T.Compiled.asks(c, qs), Compiled.found(c), Step{c, held, fuel, True{}})
+      Steps.go(~K, ~make, ~edit, ~propose, ~steps, 1n+m, qs, T.Compiled.asks(c, qs), Compiled.found(c), Step{c, held, fuel, again})
     case _ _:
       Step{c, held, fuel, False{}}
 
@@ -220,7 +220,7 @@ def Instance.headed(i: S.Instance) -> List<&2, Bk.Def>:
 def Held.edit(~K: Type, ~edit: K -> Sl.Change -> List<&2, Bk.Def> -> K, held: Maybe<&1, Held<K>>, change: Sl.Change, i: Unit -> S.Instance) -> Maybe<&1, Held<K>>:
   match held:
     case None{}:
-      None{}
+      held
     case Some{Held{k, _, filled}}:
       +ds = Instance.headed(i(Unit{}))
       Some{Held{Edits.all(~K, ~edit, Con{Change.head(change), Changes.of(Sh.Choices.names(filled), Nil{}, ds)}, k, ds), Nil{}, Nil{}}}

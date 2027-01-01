@@ -69,7 +69,7 @@ def hd(z: List<&2, U32>) -> U32:
 def tl(z: List<&2, U32>) -> List<&2, U32>:
   match z:
     case Nil{}:
-      Nil{}
+      z
     case Con{_, r}:
       r
 
@@ -115,7 +115,7 @@ def tk_listed(-r: S.St & U32, +js: List<&2, Mg.Name>, +N: Mg.Names, +ds: List<&2
   +its: List<&2, Bk.Item>, +st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l), a: Lb.Listed<Rr.Cx(N, ds, d), w, m, r, js>) ->
   Rt.Tk<Some{Con{Bk.Item.names{js}, its}}, R.Reader.made(r, Da.na(n), Ar.arr(U32, order), count, st), d, dn, kp>:
   match a:
-    case Lb.Listed{w2, +m2, +t, T, e, ok2, +la, p, tt, ot, St.May.dead{el}}:
+    case Lb.Listed{_, +m2, +t, T, e, _, _, _, _, _, St.May.dead{el}}:
       %Equal.sym(S.St & U32, r, (St.st(m2), t), e) : Rt.Tk<Some{Con{Bk.Item.names{js}, its}}, R.Reader.made(_, Da.na(n), Ar.arr(U32, order), count, st), d, dn, kp>
       Rt.Tk.over{Ov.Over.out{m2, n, Con{t, st}, order, count, False{}, Ov.Out.steps{el}, {==}}}
     case Lb.Listed{w2, +m2, +t, T, e, ok2, +la, p, tt, ot, St.May.yes{q}}:
@@ -146,7 +146,7 @@ def named_label(-r: R.Named, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +l: S
 
 def new_of(-t: U32, -k: U32, -i: U32, -l: U32, -b: Bool, r: B.RefIs<t, k, i, l, b>) -> {Mg.Ref.is_new(t) == b : Bool}:
   match r:
-    case B.RefIs{ek, ea, el, en}:
+    case B.RefIs{_, _, _, en}:
       en
 
 def enum_tm(-N: Mg.Names, -w: Mg.Rows, +x: U32, +ks: List<&2, Mg.Name>, p: Mg.Labs<N, w, Mg.Idx(x), ks>, c: {S.Ref.is_closed(x) == True{} : Bool}, o: {Mg.Ref.is_new(x) == False{} : Bool}) -> Ss.Tm<N, w, S.Labels.enum(x), Bk.Term.Enu{ks}>:
@@ -203,7 +203,7 @@ def cap_le(+L: U32, n: Nat) -> {Nat.is_le(U32.to_nat(CapL(L, n)), U32.to_nat(L))
 
 def min_as(a: U32, b: U32) -> {U32.min(a, b) == Bool.pick(U32, U32.is_lt(a, b), a, b) : U32}:
   match a b:
-    case U32{+x} U32{+y}:
+    case U32{_} U32{_}:
       {==}
 
 def cap_go(b: Bool, +c: U32, +L: U32, +p: Nat, +ec: {U32.to_nat(U32.inc(c)) == 1n+U32.to_nat(c) : Nat}, +hc: {U32.is_lt(U32.inc(c), L) == b : Bool}, h: {U32.is_lt(Bool.pick(U32, b, U32.inc(c), L), L) == True{} : Bool},
@@ -211,8 +211,8 @@ def cap_go(b: Bool, +c: U32, +L: U32, +p: Nat, +ec: {U32.to_nat(U32.inc(c)) == 1
   match b:
     case True{}:
       Equal.trans(Nat, U32.to_nat(U32.inc(c)), 1n+U32.to_nat(c), 1n+p, ec, Equal.cong(Nat, Nat, z => 1n+z, U32.to_nat(c), p,
-        f((%Equal.sym(Bool, U32.is_lt(c, L), Nat.is_lt(U32.to_nat(c), U32.to_nat(L)), Lo.lt_nat(c, L)) : {_ == True{} : Bool};
-           K.lt.pred(U32.to_nat(c), U32.to_nat(L), (%ec : {Nat.is_lt(_, U32.to_nat(L)) == True{} : Bool}; %Lo.lt_nat(U32.inc(c), L) : {_ == True{} : Bool}; hc))))))
+        f((%Equal.sym(Bool, U32.is_lt(c, L), Nat.is_lt(U32.to_nat(c), U32.to_nat(L)), Lo.lt_nat(c, L)) : {_ == b : Bool};
+           K.lt.pred(U32.to_nat(c), U32.to_nat(L), (%ec : {Nat.is_lt(_, U32.to_nat(L)) == b : Bool}; %Lo.lt_nat(U32.inc(c), L) : {_ == b : Bool}; hc))))))
     case False{}:
       Rl.lt_not({U32.to_nat(L) == 1n+p : Nat}, U32.to_nat(L), (%Lo.lt_nat(L, L) : {_ == True{} : Bool}; h))
 

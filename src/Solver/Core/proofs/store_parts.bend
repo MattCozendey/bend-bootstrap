@@ -80,7 +80,7 @@ def less_lt(+n: U32, +z: U32, nz: {U32.is_zero(n) == False{} : Bool}, h: {U32.is
 def not_or(p: Bool, q: Bool, h: {Bool.not(Bool.or(p, q)) == True{} : Bool}) -> {Bool.not(q) == True{} : Bool}:
   match p:
     case True{}:
-      K.ff({Bool.not(q) == True{} : Bool}, h)
+      K.ff({Bool.not(q) == p : Bool}, h)
     case False{}:
       h
 

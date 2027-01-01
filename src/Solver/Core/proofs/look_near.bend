@@ -69,14 +69,14 @@ def apart_join(a: Names(), +b: Names(), +s: Marks(), ha: Er.Apart(a, s), hb: Er.
   match a ha:
     case Nil{} _:
       hb
-    case Con{+j, +rest} Sp.And{h, more}:
+    case Con{_, +rest} Sp.And{h, more}:
       Sp.And{h, apart_join(rest, b, s, more, hb)}
 
 def apart_left(a: Names(), +b: Names(), +s: Marks(), h: Er.Apart(Re.Join(a, b), s)) -> Er.Apart(a, s):
   match a h:
     case Nil{} _:
       Unit{}
-    case Con{+j, +rest} Sp.And{h, more}:
+    case Con{_, +rest} Sp.And{h, more}:
       Sp.And{h, apart_left(rest, b, s, more)}
 
 def meet_not(js: Names(), +s: Marks(), h: Er.Apart(js, s)) -> Not(Y.Names.meet(js, s)):
@@ -90,7 +90,7 @@ def meet_not(js: Names(), +s: Marks(), h: Er.Apart(js, s)) -> Not(Y.Names.meet(j
 def or_no(a: Bool, -b: Bool, h: Not(Bool.or(a, b))) -> Sp.And<Not(a), Not(b)>:
   match a:
     case True{}:
-      K.ft(Sp.And<Not(True{}), Not(b)>, h)
+      K.ft(Sp.And<Not(a), Not(b)>, h)
     case False{}:
       Sp.And{{==}, h}
 
@@ -340,11 +340,11 @@ def split(+k: Name(), m: Maybe<&2, Marks()>, r: Maybe<&2, Nears()>, +ns: Nears()
     case Some{+s} Some{+rest}:
       Split{s, rest, {==}, {==}, (%h : {nears_or(_) == Con{V.Near{k, s}, rest} : Nears()}; {==})}
     case Some{+s} None{}:
-      no_nears(Split<k, Some{s}, None{}, ns>, ns, h)
+      no_nears(Split<k, m, r, ns>, ns, h)
     case None{} Some{+r}:
-      no_nears(Split<k, None{}, Some{r}, ns>, ns, h)
+      no_nears(Split<k, m, Some{r}, ns>, ns, h)
     case None{} None{}:
-      no_nears(Split<k, None{}, None{}, ns>, ns, h)
+      no_nears(Split<k, m, m, ns>, ns, h)
 
 def and_no(a: Bool, -b: Bool, h: {False{} == b : Bool}) -> {Bool.and(a, b) == b : Bool}:
   match a:
@@ -357,14 +357,14 @@ def at_if(a: Bool, b: Bool, +k: Name(), +i: Name(), +rest: Names(), r: Bool, +eb
   {Th.Names.has(V.Names.known.if(a, k, rest), i) == Bool.and(Bool.or(b, r), Th.Names.has(c, i)) : Bool}:
   match a b:
     case True{} True{}:
-      %Equal.sym(Bool, Sd.Name.is_eq(k, i), True{}, eb) : {Bool.or(_, Th.Names.has(rest, i)) == Th.Names.has(c, i) : Bool}
-      %Np.name.eq(k, i, eb) : {True{} == Th.Names.has(c, _) : Bool}
+      %Equal.sym(Bool, Sd.Name.is_eq(k, i), a, eb) : {Bool.or(_, Th.Names.has(rest, i)) == Th.Names.has(c, i) : Bool}
+      %Np.name.eq(k, i, eb) : {a == Th.Names.has(c, _) : Bool}
       ea
     case True{} False{}:
-      %Equal.sym(Bool, Sd.Name.is_eq(k, i), False{}, eb) : {Bool.or(_, Th.Names.has(rest, i)) == Bool.and(r, Th.Names.has(c, i)) : Bool}
+      %Equal.sym(Bool, Sd.Name.is_eq(k, i), b, eb) : {Bool.or(_, Th.Names.has(rest, i)) == Bool.and(r, Th.Names.has(c, i)) : Bool}
       ih
     case False{} True{}:
-      Equal.trans(Bool, Th.Names.has(rest, i), Bool.and(r, Th.Names.has(c, i)), Th.Names.has(c, i), ih, and_no(r, Th.Names.has(c, i), (%Np.name.eq(k, i, eb) : {False{} == Th.Names.has(c, _) : Bool}; ea)))
+      Equal.trans(Bool, Th.Names.has(rest, i), Bool.and(r, Th.Names.has(c, i)), Th.Names.has(c, i), ih, and_no(r, Th.Names.has(c, i), (%Np.name.eq(k, i, eb) : {a == Th.Names.has(c, _) : Bool}; ea)))
     case False{} False{}:
       ih
 
@@ -572,19 +572,19 @@ def fuel_limit(told: Bool, hs: Hs(), -l: Unit -> Hs(), -a: Unit -> Sl.Hint, h: {
     case True{} Con{_, _}:
       {==}
     case False{} hs:
-      K.ff({V.Limit.if(hs, l) == V.Fuel.if(False{}, hs, l, a) : Hs()}, h)
+      K.ff({V.Limit.if(hs, l) == V.Fuel.if(told, hs, l, a) : Hs()}, h)
 
 def look_if(clear: Bool, -ks: Names(), told: Bool, hs: Hs(), -l: Unit -> Hs(), -a: Unit -> Sl.Hint, h: {told == True{} : Bool}) -> {V.Glance.if(clear, ks, u => V.Limit.if(hs, l)) == V.Glance.if(clear, ks, u => V.Fuel.if(told, hs, l, a)) : V.Glance}:
   match clear:
     case True{}:
       {==}
     case False{}:
-      Equal.cong(Hs(), V.Glance, z => V.Glance{ks, False{}, z}, V.Limit.if(hs, l), V.Fuel.if(told, hs, l, a), fuel_limit(told, hs, l, a, h))
+      Equal.cong(Hs(), V.Glance, z => V.Glance{ks, clear, z}, V.Limit.if(hs, l), V.Fuel.if(told, hs, l, a), fuel_limit(told, hs, l, a, h))
 
 # of a question of which a run told something, the look needs no fuel hint
 def look_told(t: V.Tried, +open: Names(), +names: Marks(), +bad: Hs(), +ks: Names(), h: {V.Fails.told(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t)), open) == True{} : Bool}) -> {V.Glance.told(t, open, names, bad, ks, V.Names.part(ks, V.Tried.x(t))) == V.Glance.of(t, open, names, bad, ks) : V.Glance}:
   match t:
-    case V.Tried{+w, +x, +ps, +os, +fs, +runs, +gs}:
+    case V.Tried{_, +x, +ps, +os, +fs, +runs, _}:
       +c = V.Names.part(ks, x)
       look_if(V.Fails.clear(fs, ks, c), ks, V.Fails.told(fs, ks, c, open), V.Names.hints(ks, names, bad, fs, c, open), u => V.Limit.hints(V.Part.book(c, x), open),
         u => Sl.Hint.fuel{V.Name.first(ks), V.Left.units(V.Runs.least(runs, 0n, ks, c, open, U32.to_nat(V.Part.units(c, V.Part.known(0n, ps, os, c)))))}, h)
@@ -617,7 +617,7 @@ def same_near(+x: Sh.Shelf, +ds: Defs(), +p: Sp.Shelf.For<x, ds>, +ks: Names(), 
 def put_look(told: Bool, +t: V.Tried, +ks: Names(), -a: V.Glance, -b: V.Glance, h: {told == True{} : Bool} -> {a == b : V.Glance}) -> {V.Tried.glance.put(told, u => a, t, ks) == V.Tried.glance.put(told, u => b, t, ks) : V.Tried}:
   match told:
     case True{}:
-      Equal.cong(V.Glance, V.Tried, z => V.Tried.glance.put(True{}, u => z, t, ks), a, b, h({==}))
+      Equal.cong(V.Glance, V.Tried, z => V.Tried.glance.put(told, u => z, t, ks), a, b, h({==}))
     case False{}:
       {==}
 

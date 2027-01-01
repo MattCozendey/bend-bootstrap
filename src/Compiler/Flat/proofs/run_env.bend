@@ -53,7 +53,7 @@ def Lv.sh(l: Ps.Lv) -> K.Sh:
 def Lvs.shs(ls: List<&2, Ps.Lv>) -> List<&2, K.Sh>:
   match ls:
     case Nil{}:
-      Nil{}
+      ls
     case Con{l, rest}:
       Con{Lv.sh(l), Lvs.shs(rest)}
 

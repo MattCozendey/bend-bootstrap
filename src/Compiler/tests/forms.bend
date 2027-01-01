@@ -142,7 +142,7 @@ def Size.put(+x: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
 def Modules.bytes(ws: List<&2, List<&2, Word(8n)>>) -> List<&2, Word(8n)>:
   match ws:
     case Nil{}:
-      Nil{}
+      ws
     case Con{+w, rest}:
       Size.put(U32.from_nat(List.length(&2, Word(8n), w)), List.append(&2, Word(8n), w, Modules.bytes(rest)))
 

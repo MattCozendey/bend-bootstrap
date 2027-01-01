@@ -19,9 +19,9 @@ def ever.zero(+x: R.Cx) -> R.Ever(x, 0n):
 def max.one.s(b: Bool, +v: Nat, +w: Nat, e: R.Data.if(b, {Nat.max(v, w) == v : Nat}, {Nat.max(v, w) == w : Nat})) -> N.Alt({Nat.max(1n+v, 1n+w) == 1n+v : Nat}, {Nat.max(1n+v, 1n+w) == 1n+w : Nat}):
   match b:
     case True{}:
-      (True{}, Equal.cong(Nat, Nat, n => 1n+n, Nat.max(v, w), v, e))
+      (b, Equal.cong(Nat, Nat, n => 1n+n, Nat.max(v, w), v, e))
     case False{}:
-      (False{}, Equal.cong(Nat, Nat, n => 1n+n, Nat.max(v, w), w, e))
+      (b, Equal.cong(Nat, Nat, n => 1n+n, Nat.max(v, w), w, e))
 
 def max.one.of(+v: Nat, +w: Nat, h: N.Alt({Nat.max(v, w) == v : Nat}, {Nat.max(v, w) == w : Nat})) -> N.Alt({Nat.max(1n+v, 1n+w) == 1n+v : Nat}, {Nat.max(1n+v, 1n+w) == 1n+w : Nat}):
   (b, e) = h
@@ -141,8 +141,8 @@ def is_next(s: Fl.Step) -> Bool:
 # a step that is an end stays so
 def run.stays(j: Nat, -bs: List<&2, Fl.Block>, r: Fl.Step, +h: {is_next(r) == False{} : Bool}) -> {is_next(Fl.State.run(j, bs, r)) == False{} : Bool}:
   match j r:
-    case _ Fl.Step.next{s}:
-      K.ft({is_next(Fl.State.run(j, bs, Fl.Step.next{s})) == False{} : Bool}, h)
+    case _ Fl.Step.next{_}:
+      K.ft({is_next(Fl.State.run(j, bs, r)) == False{} : Bool}, h)
     case 0n Fl.Step.done{_}:
       {==}
     case 0n Fl.Step.stuck{}:

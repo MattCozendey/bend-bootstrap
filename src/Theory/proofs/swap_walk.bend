@@ -69,7 +69,7 @@ def Seen(-rs: List<&2, Sw.Rule>, u: Bk.Term, -x: Bk.Term) -> Data:
     case Bk.Term.Enu{_}:
       Unit
     case Bk.Term.Lab{+z0}:
-      {x == Bk.Term.Lab{z0} : Bk.Term}
+      {x == u : Bk.Term}
     case Bk.Term.Mat{_, _, _}:
       Unit
     case Bk.Term.Efq{}:
@@ -77,7 +77,7 @@ def Seen(-rs: List<&2, Sw.Rule>, u: Bk.Term, -x: Bk.Term) -> Data:
     case Bk.Term.Eql{_, _, _}:
       Unit
     case Bk.Term.Rfl{}:
-      {x == Bk.Term.Rfl{} : Bk.Term}
+      {x == u : Bk.Term}
     case Bk.Term.Rwt{_, _, _}:
       Unit
 
@@ -119,9 +119,9 @@ def when_flag(q: Bk.Quan, b: Bool, -D: Data, h: {A.Quan.when(q, b) == True{} : B
     case Bk.Quan.Q2{} True{}:
       f
     case Bk.Quan.Q1{} False{}:
-      K.ff(When(Bk.Quan.Q1{}, D), h)
+      K.ff(When(q, D), h)
     case Bk.Quan.Q2{} False{}:
-      K.ff(When(Bk.Quan.Q2{}, D), h)
+      K.ff(When(q, D), h)
 
 def when_live(q: Bk.Quan, -D: Data, h: {Ev.Quan.live(q) == True{} : Bool}, w: When(q, D)) -> D:
   match q:
@@ -146,7 +146,7 @@ def flag_in(b: Bool, q: Bk.Quan, -D: Data, h: {b == Ev.Quan.live(q) : Bool}, w: 
     case False{} _:
       Unit{}
     case True{} Bk.Quan.Q0{}:
-      K.ft(Flag(True{}, D), h)
+      K.ft(Flag(b, D), h)
     case True{} Bk.Quan.Q1{}:
       w
     case True{} Bk.Quan.Q2{}:
@@ -164,13 +164,13 @@ def when_fld(r: Bk.Quan, q: Bk.Quan, -D: Data, h: {Ev.Quan.live(q) == True{} : B
 def bind_at(-rs: List<&2, Sw.Rule>, e: List<&2, Bk.Term>, e2: List<&2, Bk.Term>, G: List<&2, Bool>, v: Nat, q: Bk.Quan, r: Binds(rs, e, e2, G), hv: {Nat.is_lt(v, List.length(&2, Bk.Term, e)) == True{} : Bool}, al: {A.Quan.when(q, A.Flags.at(G, v)) == True{} : Bool}) -> Pass(rs, q, Ev.Env.sub(e, v), Ev.Env.sub(e2, v)):
   match e e2 G v:
     case Nil{} Nil{} _ +v:
-      K.lt.zero(Pass(rs, q, Ev.Env.sub(Nil{}, v), Ev.Env.sub(Nil{}, v)), v, hv)
-    case Nil{} Con{+y, +more} _ +v:
-      Empty.absurd(Pass(rs, q, Ev.Env.sub(Nil{}, v), Ev.Env.sub(Con{y, more}, v)), r)
-    case Con{+y, +more} Nil{} _ +v:
-      Empty.absurd(Pass(rs, q, Ev.Env.sub(Con{y, more}, v), Ev.Env.sub(Nil{}, v)), r)
-    case Con{+y, +more} Con{+y2, +more2} Nil{} +v:
-      Empty.absurd(Pass(rs, q, Ev.Env.sub(Con{y, more}, v), Ev.Env.sub(Con{y2, more2}, v)), r)
+      K.lt.zero(Pass(rs, q, Ev.Env.sub(e, v), Ev.Env.sub(e, v)), v, hv)
+    case Nil{} Con{_, _} _ +v:
+      Empty.absurd(Pass(rs, q, Ev.Env.sub(e, v), Ev.Env.sub(e2, v)), r)
+    case Con{_, _} Nil{} _ +v:
+      Empty.absurd(Pass(rs, q, Ev.Env.sub(e, v), Ev.Env.sub(e2, v)), r)
+    case Con{_, _} Con{_, _} Nil{} +v:
+      Empty.absurd(Pass(rs, q, Ev.Env.sub(e, v), Ev.Env.sub(e2, v)), r)
     case Con{+x, _} Con{+x2, _} Con{+b, _} 0n:
       (s, r1) = r
       (c, r2) = r1
@@ -188,13 +188,13 @@ def binds_envs(-rs: List<&2, Sw.Rule>, e: List<&2, Bk.Term>, e2: List<&2, Bk.Ter
   match e e2 G:
     case Nil{} Nil{} _:
       Unit{}
-    case Nil{} Con{+y, +more} _:
-      Empty.absurd(SS.Envs(rs, Nil{}, Con{y, more}), r)
-    case Con{+y, +more} Nil{} _:
-      Empty.absurd(SS.Envs(rs, Con{y, more}, Nil{}), r)
-    case Con{+y, +more} Con{+y2, +more2} Nil{}:
-      Empty.absurd(SS.Envs(rs, Con{y, more}, Con{y2, more2}), r)
-    case Con{+x, rest} Con{+x2, rest2} Con{_, more}:
+    case Nil{} Con{_, _} _:
+      Empty.absurd(SS.Envs(rs, e, e2), r)
+    case Con{_, _} Nil{} _:
+      Empty.absurd(SS.Envs(rs, e, e2), r)
+    case Con{_, _} Con{_, _} Nil{}:
+      Empty.absurd(SS.Envs(rs, e, e2), r)
+    case Con{_, rest} Con{_, rest2} Con{_, more}:
       (s, r1) = r
       (c, r2) = r1
       (c2, r3) = r2
@@ -206,10 +206,10 @@ def spine_swap(-rs: List<&2, Sw.Rule>, xs: List<&2, Ev.Arg>, xs2: List<&2, Ev.Ar
     case Nil{} Nil{}:
       s
     case Nil{} Con{+y, +more}:
-      Empty.absurd(Sw.Swap<rs, f, Ev.Term.spine(Con{y, more}, f2)>, r)
+      Empty.absurd(Sw.Swap<rs, f, Ev.Term.spine(xs2, f2)>, r)
     case Con{+y, +more} Nil{}:
-      Empty.absurd(Sw.Swap<rs, Ev.Term.spine(Con{y, more}, f), f2>, r)
-    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{+p, +x2}, +rest2}:
+      Empty.absurd(Sw.Swap<rs, Ev.Term.spine(xs, f), f2>, r)
+    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{_, +x2}, +rest2}:
       (e, r1) = r
       (ps, r2) = r1
       (sx, _) = ps
@@ -267,7 +267,7 @@ def seen_data(-rs: List<&2, Sw.Rule>, u: Bk.Term, -x: Bk.Term, s: Seen(rs, u, x)
     case Bk.Term.Enu{_}:
       K.ff({Ev.Term.is_data(x) == True{} : Bool}, h)
     case Bk.Term.Lab{+z0}:
-      %Equal.sym(Bk.Term, x, Bk.Term.Lab{z0}, s) : {Ev.Term.is_data(_) == True{} : Bool}
+      %Equal.sym(Bk.Term, x, u, s) : {Ev.Term.is_data(_) == True{} : Bool}
       {==}
     case Bk.Term.Mat{_, _, _}:
       K.ff({Ev.Term.is_data(x) == True{} : Bool}, h)
@@ -276,7 +276,7 @@ def seen_data(-rs: List<&2, Sw.Rule>, u: Bk.Term, -x: Bk.Term, s: Seen(rs, u, x)
     case Bk.Term.Eql{_, _, _}:
       K.ff({Ev.Term.is_data(x) == True{} : Bool}, h)
     case Bk.Term.Rfl{}:
-      %Equal.sym(Bk.Term, x, Bk.Term.Rfl{}, s) : {Ev.Term.is_data(_) == True{} : Bool}
+      %Equal.sym(Bk.Term, x, u, s) : {Ev.Term.is_data(_) == True{} : Bool}
       {==}
     case Bk.Term.Rwt{_, _, _}:
       K.ff({Ev.Term.is_data(x) == True{} : Bool}, h)
@@ -348,7 +348,7 @@ def if_split(b: Bool, -m: Maybe<Maybe<Bk.Term>>, -r2: Maybe<Bk.Term>, h: {Ev.Eva
     case True{}:
       ({==}, h)
     case False{}:
-      none_some({False{} == True{} : Bool} & {m == Some{r2} : Maybe<Maybe<Bk.Term>>}, r2, h)
+      none_some({b == True{} : Bool} & {m == Some{r2} : Maybe<Maybe<Bk.Term>>}, r2, h)
 
 def if_walked(-rs: List<&2, Sw.Rule>, -b: Bool, -m: Maybe<Maybe<Bk.Term>>, -r2: Maybe<Bk.Term>, hb: {b == True{} : Bool}, x: Walked<rs, m, r2>) -> Walked<rs, Ev.Eval.walk.if(b, m), r2>:
   %Equal.sym(Bool, b, True{}, hb) : Walked<rs, Ev.Eval.walk.if(_, m), r2>
@@ -361,79 +361,79 @@ def leaf_app(-b: Bool, -m: Maybe<Maybe<Bk.Term>>, -u: Bk.Term, h: {b == False{} 
 # a walk ends at a leaf
 def leaf_walk(t: Bk.Term, +e: List<&2, Bk.Term>, +xs: List<&2, Ev.Arg>, h: {Lv.Term.node(t) == False{} : Bool}) -> {Ev.Eval.walk(t, e, xs) == Some{Some{Ev.Term.spine(xs, Ev.Term.subst(t, e, 0n))}} : Maybe<Maybe<Bk.Term>>}:
   match t:
-    case Bk.Term.Var{+z0}:
+    case Bk.Term.Var{_}:
       {==}
-    case Bk.Term.Ref{+z0}:
+    case Bk.Term.Ref{_}:
       {==}
-    case Bk.Term.Ann{+z0, +z1}:
+    case Bk.Term.Ann{_, _}:
       {==}
-    case Bk.Term.Let{+z0, +z1, +z2}:
+    case Bk.Term.Let{_, _, _}:
       {==}
-    case Bk.Term.Typ{+z0}:
+    case Bk.Term.Typ{_}:
       {==}
-    case Bk.Term.Min{+z0, +z1}:
+    case Bk.Term.Min{_, _}:
       {==}
-    case Bk.Term.All{+z0, +z1, +z2}:
+    case Bk.Term.All{_, _, _}:
       {==}
-    case Bk.Term.Lam{+z0, +z1}:
-      K.ft({Ev.Eval.walk(Bk.Term.Lam{z0, z1}, e, xs) == Some{Some{Ev.Term.spine(xs, Ev.Term.subst(Bk.Term.Lam{z0, z1}, e, 0n))}} : Maybe<Maybe<Bk.Term>>}, h)
+    case Bk.Term.Lam{_, _}:
+      K.ft({Ev.Eval.walk(t, e, xs) == Some{Some{Ev.Term.spine(xs, Ev.Term.subst(t, e, 0n))}} : Maybe<Maybe<Bk.Term>>}, h)
     case Bk.Term.App{+q, +f, Bk.Term.Var{+v}}:
-      leaf_app(Ev.Term.takes(Ev.Term.head(f)), Ev.Eval.walk(f, e, Con{Ev.Arg{q, Ev.Env.sub(e, v)}, xs}), Ev.Term.spine(xs, Ev.Term.subst(Bk.Term.App{q, f, Bk.Term.Var{v}}, e, 0n)), h)
-    case Bk.Term.App{+q, +f, Bk.Term.Ref{+y0}}:
+      leaf_app(Ev.Term.takes(Ev.Term.head(f)), Ev.Eval.walk(f, e, Con{Ev.Arg{q, Ev.Env.sub(e, v)}, xs}), Ev.Term.spine(xs, Ev.Term.subst(t, e, 0n)), h)
+    case Bk.Term.App{_, _, Bk.Term.Ref{_}}:
       {==}
-    case Bk.Term.App{+q, +f, Bk.Term.Ann{+y0, +y1}}:
+    case Bk.Term.App{_, _, Bk.Term.Ann{_, _}}:
       {==}
-    case Bk.Term.App{+q, +f, Bk.Term.Let{+y0, +y1, +y2}}:
+    case Bk.Term.App{_, _, Bk.Term.Let{_, _, _}}:
       {==}
-    case Bk.Term.App{+q, +f, Bk.Term.Typ{+y0}}:
+    case Bk.Term.App{_, _, Bk.Term.Typ{_}}:
       {==}
-    case Bk.Term.App{+q, +f, Bk.Term.Min{+y0, +y1}}:
+    case Bk.Term.App{_, _, Bk.Term.Min{_, _}}:
       {==}
-    case Bk.Term.App{+q, +f, Bk.Term.All{+y0, +y1, +y2}}:
+    case Bk.Term.App{_, _, Bk.Term.All{_, _, _}}:
       {==}
-    case Bk.Term.App{+q, +f, Bk.Term.Lam{+y0, +y1}}:
+    case Bk.Term.App{_, _, Bk.Term.Lam{_, _}}:
       {==}
-    case Bk.Term.App{+q, +f, Bk.Term.App{+y0, +y1, +y2}}:
+    case Bk.Term.App{_, _, Bk.Term.App{_, _, _}}:
       {==}
-    case Bk.Term.App{+q, +f, Bk.Term.Sig{+y0, +y1, +y2}}:
+    case Bk.Term.App{_, _, Bk.Term.Sig{_, _, _}}:
       {==}
-    case Bk.Term.App{+q, +f, Bk.Term.Tup{+y0, +y1, +y2}}:
+    case Bk.Term.App{_, _, Bk.Term.Tup{_, _, _}}:
       {==}
-    case Bk.Term.App{+q, +f, Bk.Term.Prj{+y0}}:
+    case Bk.Term.App{_, _, Bk.Term.Prj{_}}:
       {==}
-    case Bk.Term.App{+q, +f, Bk.Term.Enu{+y0}}:
+    case Bk.Term.App{_, _, Bk.Term.Enu{_}}:
       {==}
-    case Bk.Term.App{+q, +f, Bk.Term.Lab{+y0}}:
+    case Bk.Term.App{_, _, Bk.Term.Lab{_}}:
       {==}
-    case Bk.Term.App{+q, +f, Bk.Term.Mat{+y0, +y1, +y2}}:
+    case Bk.Term.App{_, _, Bk.Term.Mat{_, _, _}}:
       {==}
-    case Bk.Term.App{+q, +f, Bk.Term.Efq{}}:
+    case Bk.Term.App{_, _, Bk.Term.Efq{}}:
       {==}
-    case Bk.Term.App{+q, +f, Bk.Term.Eql{+y0, +y1, +y2}}:
+    case Bk.Term.App{_, _, Bk.Term.Eql{_, _, _}}:
       {==}
-    case Bk.Term.App{+q, +f, Bk.Term.Rfl{}}:
+    case Bk.Term.App{_, _, Bk.Term.Rfl{}}:
       {==}
-    case Bk.Term.App{+q, +f, Bk.Term.Rwt{+y0, +y1, +y2}}:
+    case Bk.Term.App{_, _, Bk.Term.Rwt{_, _, _}}:
       {==}
-    case Bk.Term.Sig{+z0, +z1, +z2}:
+    case Bk.Term.Sig{_, _, _}:
       {==}
-    case Bk.Term.Tup{+z0, +z1, +z2}:
+    case Bk.Term.Tup{_, _, _}:
       {==}
-    case Bk.Term.Prj{+z0}:
-      K.ft({Ev.Eval.walk(Bk.Term.Prj{z0}, e, xs) == Some{Some{Ev.Term.spine(xs, Ev.Term.subst(Bk.Term.Prj{z0}, e, 0n))}} : Maybe<Maybe<Bk.Term>>}, h)
-    case Bk.Term.Enu{+z0}:
+    case Bk.Term.Prj{_}:
+      K.ft({Ev.Eval.walk(t, e, xs) == Some{Some{Ev.Term.spine(xs, Ev.Term.subst(t, e, 0n))}} : Maybe<Maybe<Bk.Term>>}, h)
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+z0}:
+    case Bk.Term.Lab{_}:
       {==}
-    case Bk.Term.Mat{+z0, +z1, +z2}:
-      K.ft({Ev.Eval.walk(Bk.Term.Mat{z0, z1, z2}, e, xs) == Some{Some{Ev.Term.spine(xs, Ev.Term.subst(Bk.Term.Mat{z0, z1, z2}, e, 0n))}} : Maybe<Maybe<Bk.Term>>}, h)
+    case Bk.Term.Mat{_, _, _}:
+      K.ft({Ev.Eval.walk(t, e, xs) == Some{Some{Ev.Term.spine(xs, Ev.Term.subst(t, e, 0n))}} : Maybe<Maybe<Bk.Term>>}, h)
     case Bk.Term.Efq{}:
-      K.ft({Ev.Eval.walk(Bk.Term.Efq{}, e, xs) == Some{Some{Ev.Term.spine(xs, Ev.Term.subst(Bk.Term.Efq{}, e, 0n))}} : Maybe<Maybe<Bk.Term>>}, h)
-    case Bk.Term.Eql{+z0, +z1, +z2}:
+      K.ft({Ev.Eval.walk(t, e, xs) == Some{Some{Ev.Term.spine(xs, Ev.Term.subst(t, e, 0n))}} : Maybe<Maybe<Bk.Term>>}, h)
+    case Bk.Term.Eql{_, _, _}:
       {==}
     case Bk.Term.Rfl{}:
       {==}
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
+    case Bk.Term.Rwt{_, _, _}:
       {==}
 
 def at_leaf(-rs: List<&2, Sw.Rule>, +b: Bk.Term, +b2: Bk.Term, +e: List<&2, Bk.Term>, +e2: List<&2, Bk.Term>, +xs: List<&2, Ev.Arg>, +xs2: List<&2, Ev.Arg>, -r2: Maybe<Bk.Term>, ht: {Lv.Term.node(b) == False{} : Bool}, hu: {Lv.Term.node(b2) == False{} : Bool}, s: Sw.Swap<rs, Ev.Term.subst(b, e, 0n), Ev.Term.subst(b2, e2, 0n)>, ar: Passes(rs, xs, xs2), h: {Ev.Eval.walk(b2, e2, xs2) == Some{r2} : Maybe<Maybe<Bk.Term>>}) -> Walked<rs, Ev.Eval.walk(b, e, xs), r2>:
@@ -455,10 +455,10 @@ def at_lam(-rs: List<&2, Sw.Rule>, +p: Bk.Quan, +f: Bk.Term, +f2: Bk.Term, +e: L
   match xs xs2:
     case Nil{} Nil{}:
       waits(rs, r2, h)
-    case Nil{} Con{+y, +more}:
-      Empty.absurd(Walked<rs, Ev.Eval.walk(Bk.Term.Lam{p, f}, e, Nil{}), r2>, ar)
+    case Nil{} Con{_, _}:
+      Empty.absurd(Walked<rs, Ev.Eval.walk(Bk.Term.Lam{p, f}, e, xs), r2>, ar)
     case Con{+y, +more} Nil{}:
-      Empty.absurd(Walked<rs, Ev.Eval.walk(Bk.Term.Lam{p, f}, e, Con{y, more}), r2>, ar)
+      Empty.absurd(Walked<rs, Ev.Eval.walk(Bk.Term.Lam{p, f}, e, xs), r2>, ar)
     case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{+q2, +x2}, +rest2}:
       (+eq, a1) = ar
       (px, a2) = a1
@@ -489,30 +489,30 @@ def at_prj(-rs: List<&2, Sw.Rule>, +g: Bk.Term, +g2: Bk.Term, +e: List<&2, Bk.Te
   match xs xs2:
     case Nil{} Nil{}:
       waits(rs, r2, h)
-    case Nil{} Con{+y, +more}:
-      Empty.absurd(Walked<rs, Ev.Eval.walk(Bk.Term.Prj{g}, e, Nil{}), r2>, ar)
+    case Nil{} Con{_, _}:
+      Empty.absurd(Walked<rs, Ev.Eval.walk(Bk.Term.Prj{g}, e, xs), r2>, ar)
     case Con{+y, +more} Nil{}:
-      Empty.absurd(Walked<rs, Ev.Eval.walk(Bk.Term.Prj{g}, e, Con{y, more}), r2>, ar)
-    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{+q2, Bk.Term.Var{+z0}}, +rest2}:
-      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Prj{g}, e, Con{Ev.Arg{q, x}, rest}), r2>, r2, h)
-    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{+q2, Bk.Term.Ref{+z0}}, +rest2}:
-      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Prj{g}, e, Con{Ev.Arg{q, x}, rest}), r2>, r2, h)
-    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{+q2, Bk.Term.Ann{+z0, +z1}}, +rest2}:
-      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Prj{g}, e, Con{Ev.Arg{q, x}, rest}), r2>, r2, h)
-    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{+q2, Bk.Term.Let{+z0, +z1, +z2}}, +rest2}:
-      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Prj{g}, e, Con{Ev.Arg{q, x}, rest}), r2>, r2, h)
-    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{+q2, Bk.Term.Typ{+z0}}, +rest2}:
-      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Prj{g}, e, Con{Ev.Arg{q, x}, rest}), r2>, r2, h)
-    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{+q2, Bk.Term.Min{+z0, +z1}}, +rest2}:
-      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Prj{g}, e, Con{Ev.Arg{q, x}, rest}), r2>, r2, h)
-    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{+q2, Bk.Term.All{+z0, +z1, +z2}}, +rest2}:
-      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Prj{g}, e, Con{Ev.Arg{q, x}, rest}), r2>, r2, h)
-    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{+q2, Bk.Term.Lam{+z0, +z1}}, +rest2}:
-      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Prj{g}, e, Con{Ev.Arg{q, x}, rest}), r2>, r2, h)
-    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{+q2, Bk.Term.App{+z0, +z1, +z2}}, +rest2}:
-      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Prj{g}, e, Con{Ev.Arg{q, x}, rest}), r2>, r2, h)
-    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{+q2, Bk.Term.Sig{+z0, +z1, +z2}}, +rest2}:
-      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Prj{g}, e, Con{Ev.Arg{q, x}, rest}), r2>, r2, h)
+      Empty.absurd(Walked<rs, Ev.Eval.walk(Bk.Term.Prj{g}, e, xs), r2>, ar)
+    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{_, Bk.Term.Var{_}}, _}:
+      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Prj{g}, e, xs), r2>, r2, h)
+    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{_, Bk.Term.Ref{_}}, _}:
+      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Prj{g}, e, xs), r2>, r2, h)
+    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{_, Bk.Term.Ann{_, _}}, _}:
+      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Prj{g}, e, xs), r2>, r2, h)
+    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{_, Bk.Term.Let{_, _, _}}, _}:
+      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Prj{g}, e, xs), r2>, r2, h)
+    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{_, Bk.Term.Typ{_}}, _}:
+      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Prj{g}, e, xs), r2>, r2, h)
+    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{_, Bk.Term.Min{_, _}}, _}:
+      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Prj{g}, e, xs), r2>, r2, h)
+    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{_, Bk.Term.All{_, _, _}}, _}:
+      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Prj{g}, e, xs), r2>, r2, h)
+    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{_, Bk.Term.Lam{_, _}}, _}:
+      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Prj{g}, e, xs), r2>, r2, h)
+    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{_, Bk.Term.App{_, _, _}}, _}:
+      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Prj{g}, e, xs), r2>, r2, h)
+    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{_, Bk.Term.Sig{_, _, _}}, _}:
+      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Prj{g}, e, xs), r2>, r2, h)
     case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{+q2, Bk.Term.Tup{+r, +a2, +b2}}, +rest2}:
       (+eq, a1) = ar
       (px, a2_) = a1
@@ -520,22 +520,22 @@ def at_prj(-rs: List<&2, Sw.Rule>, +g: Bk.Term, +g2: Bk.Term, +e: List<&2, Bk.Te
       (cx, p2) = p1
       (cx2, w) = p2
       prj_same(rs, g, g2, q, e, e2, x, r, a2, b2, rest, rest2, r2, cx, cx2, w, a2_, if_split(Ev.Quan.live(q), Ev.Eval.walk(g2, e2, Con{Ev.Arg{Ev.Quan.fld(r, q), a2}, Con{Ev.Arg{q, b2}, rest2}}), r2, (%Equal.sym(Bk.Quan, q, q2, eq) : {Ev.Eval.walk(Bk.Term.Prj{g2}, e2, Con{Ev.Arg{_, Bk.Term.Tup{r, a2, b2}}, rest2}) == Some{r2} : Maybe<Maybe<Bk.Term>>}; h)), rec)
-    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{+q2, Bk.Term.Prj{+z0}}, +rest2}:
-      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Prj{g}, e, Con{Ev.Arg{q, x}, rest}), r2>, r2, h)
-    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{+q2, Bk.Term.Enu{+z0}}, +rest2}:
-      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Prj{g}, e, Con{Ev.Arg{q, x}, rest}), r2>, r2, h)
-    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{+q2, Bk.Term.Lab{+z0}}, +rest2}:
-      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Prj{g}, e, Con{Ev.Arg{q, x}, rest}), r2>, r2, h)
-    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{+q2, Bk.Term.Mat{+z0, +z1, +z2}}, +rest2}:
-      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Prj{g}, e, Con{Ev.Arg{q, x}, rest}), r2>, r2, h)
-    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{+q2, Bk.Term.Efq{}}, +rest2}:
-      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Prj{g}, e, Con{Ev.Arg{q, x}, rest}), r2>, r2, h)
-    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{+q2, Bk.Term.Eql{+z0, +z1, +z2}}, +rest2}:
-      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Prj{g}, e, Con{Ev.Arg{q, x}, rest}), r2>, r2, h)
-    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{+q2, Bk.Term.Rfl{}}, +rest2}:
-      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Prj{g}, e, Con{Ev.Arg{q, x}, rest}), r2>, r2, h)
-    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{+q2, Bk.Term.Rwt{+z0, +z1, +z2}}, +rest2}:
-      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Prj{g}, e, Con{Ev.Arg{q, x}, rest}), r2>, r2, h)
+    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{_, Bk.Term.Prj{_}}, _}:
+      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Prj{g}, e, xs), r2>, r2, h)
+    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{_, Bk.Term.Enu{_}}, _}:
+      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Prj{g}, e, xs), r2>, r2, h)
+    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{_, Bk.Term.Lab{_}}, _}:
+      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Prj{g}, e, xs), r2>, r2, h)
+    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{_, Bk.Term.Mat{_, _, _}}, _}:
+      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Prj{g}, e, xs), r2>, r2, h)
+    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{_, Bk.Term.Efq{}}, _}:
+      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Prj{g}, e, xs), r2>, r2, h)
+    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{_, Bk.Term.Eql{_, _, _}}, _}:
+      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Prj{g}, e, xs), r2>, r2, h)
+    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{_, Bk.Term.Rfl{}}, _}:
+      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Prj{g}, e, xs), r2>, r2, h)
+    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{_, Bk.Term.Rwt{_, _, _}}, _}:
+      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Prj{g}, e, xs), r2>, r2, h)
 
 def pick_same(b: Bool, -rs: List<&2, Sw.Rule>, +k: List<&2, Word(8n)>, +g: Bk.Term, +g2: Bk.Term, +m: Bk.Term, +m2: Bk.Term, +q: Bk.Quan, +j: List<&2, Word(8n)>, +e: List<&2, Bk.Term>, +e2: List<&2, Bk.Term>, +rest: List<&2, Ev.Arg>, +rest2: List<&2, Ev.Arg>, -r2: Maybe<Bk.Term>, w: When(q, Seen(rs, Bk.Term.Lab{j}, Bk.Term.Lab{j})), ar: Passes(rs, rest, rest2),
     h: {Ev.Eval.walk.pick(b, Ev.Eval.walk(g2, e2, rest2), Ev.Eval.walk(m2, e2, Con{Ev.Arg{q, Bk.Term.Lab{j}}, rest2})) == Some{r2} : Maybe<Maybe<Bk.Term>>}, rh: @+xs: List<&2, Ev.Arg> -> @+xs2: List<&2, Ev.Arg> -> @ar: Passes(rs, xs, xs2) -> @h: {Ev.Eval.walk(g2, e2, xs2) == Some{r2} : Maybe<Maybe<Bk.Term>>} -> Walked<rs, Ev.Eval.walk(g, e, xs), r2>, rm: @+xs: List<&2, Ev.Arg> -> @+xs2: List<&2, Ev.Arg> -> @ar: Passes(rs, xs, xs2) -> @h: {Ev.Eval.walk(m2, e2, xs2) == Some{r2} : Maybe<Maybe<Bk.Term>>} -> Walked<rs, Ev.Eval.walk(m, e, xs), r2>) -> Walked<rs, Ev.Eval.walk.pick(b, Ev.Eval.walk(g, e, rest), Ev.Eval.walk(m, e, Con{Ev.Arg{q, Bk.Term.Lab{j}}, rest})), r2>:
@@ -556,36 +556,36 @@ def at_mat(-rs: List<&2, Sw.Rule>, +k: List<&2, Word(8n)>, +g: Bk.Term, +g2: Bk.
   match xs xs2:
     case Nil{} Nil{}:
       waits(rs, r2, h)
-    case Nil{} Con{+y, +more}:
-      Empty.absurd(Walked<rs, Ev.Eval.walk(Bk.Term.Mat{k, g, m}, e, Nil{}), r2>, ar)
+    case Nil{} Con{_, _}:
+      Empty.absurd(Walked<rs, Ev.Eval.walk(Bk.Term.Mat{k, g, m}, e, xs), r2>, ar)
     case Con{+y, +more} Nil{}:
-      Empty.absurd(Walked<rs, Ev.Eval.walk(Bk.Term.Mat{k, g, m}, e, Con{y, more}), r2>, ar)
-    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{+q2, Bk.Term.Var{+z0}}, +rest2}:
-      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Mat{k, g, m}, e, Con{Ev.Arg{q, x}, rest}), r2>, r2, h)
-    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{+q2, Bk.Term.Ref{+z0}}, +rest2}:
-      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Mat{k, g, m}, e, Con{Ev.Arg{q, x}, rest}), r2>, r2, h)
-    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{+q2, Bk.Term.Ann{+z0, +z1}}, +rest2}:
-      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Mat{k, g, m}, e, Con{Ev.Arg{q, x}, rest}), r2>, r2, h)
-    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{+q2, Bk.Term.Let{+z0, +z1, +z2}}, +rest2}:
-      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Mat{k, g, m}, e, Con{Ev.Arg{q, x}, rest}), r2>, r2, h)
-    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{+q2, Bk.Term.Typ{+z0}}, +rest2}:
-      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Mat{k, g, m}, e, Con{Ev.Arg{q, x}, rest}), r2>, r2, h)
-    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{+q2, Bk.Term.Min{+z0, +z1}}, +rest2}:
-      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Mat{k, g, m}, e, Con{Ev.Arg{q, x}, rest}), r2>, r2, h)
-    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{+q2, Bk.Term.All{+z0, +z1, +z2}}, +rest2}:
-      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Mat{k, g, m}, e, Con{Ev.Arg{q, x}, rest}), r2>, r2, h)
-    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{+q2, Bk.Term.Lam{+z0, +z1}}, +rest2}:
-      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Mat{k, g, m}, e, Con{Ev.Arg{q, x}, rest}), r2>, r2, h)
-    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{+q2, Bk.Term.App{+z0, +z1, +z2}}, +rest2}:
-      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Mat{k, g, m}, e, Con{Ev.Arg{q, x}, rest}), r2>, r2, h)
-    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{+q2, Bk.Term.Sig{+z0, +z1, +z2}}, +rest2}:
-      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Mat{k, g, m}, e, Con{Ev.Arg{q, x}, rest}), r2>, r2, h)
-    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{+q2, Bk.Term.Tup{+z0, +z1, +z2}}, +rest2}:
-      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Mat{k, g, m}, e, Con{Ev.Arg{q, x}, rest}), r2>, r2, h)
-    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{+q2, Bk.Term.Prj{+z0}}, +rest2}:
-      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Mat{k, g, m}, e, Con{Ev.Arg{q, x}, rest}), r2>, r2, h)
-    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{+q2, Bk.Term.Enu{+z0}}, +rest2}:
-      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Mat{k, g, m}, e, Con{Ev.Arg{q, x}, rest}), r2>, r2, h)
+      Empty.absurd(Walked<rs, Ev.Eval.walk(Bk.Term.Mat{k, g, m}, e, xs), r2>, ar)
+    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{_, Bk.Term.Var{_}}, _}:
+      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Mat{k, g, m}, e, xs), r2>, r2, h)
+    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{_, Bk.Term.Ref{_}}, _}:
+      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Mat{k, g, m}, e, xs), r2>, r2, h)
+    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{_, Bk.Term.Ann{_, _}}, _}:
+      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Mat{k, g, m}, e, xs), r2>, r2, h)
+    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{_, Bk.Term.Let{_, _, _}}, _}:
+      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Mat{k, g, m}, e, xs), r2>, r2, h)
+    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{_, Bk.Term.Typ{_}}, _}:
+      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Mat{k, g, m}, e, xs), r2>, r2, h)
+    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{_, Bk.Term.Min{_, _}}, _}:
+      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Mat{k, g, m}, e, xs), r2>, r2, h)
+    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{_, Bk.Term.All{_, _, _}}, _}:
+      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Mat{k, g, m}, e, xs), r2>, r2, h)
+    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{_, Bk.Term.Lam{_, _}}, _}:
+      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Mat{k, g, m}, e, xs), r2>, r2, h)
+    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{_, Bk.Term.App{_, _, _}}, _}:
+      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Mat{k, g, m}, e, xs), r2>, r2, h)
+    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{_, Bk.Term.Sig{_, _, _}}, _}:
+      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Mat{k, g, m}, e, xs), r2>, r2, h)
+    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{_, Bk.Term.Tup{_, _, _}}, _}:
+      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Mat{k, g, m}, e, xs), r2>, r2, h)
+    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{_, Bk.Term.Prj{_}}, _}:
+      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Mat{k, g, m}, e, xs), r2>, r2, h)
+    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{_, Bk.Term.Enu{_}}, _}:
+      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Mat{k, g, m}, e, xs), r2>, r2, h)
     case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{+q2, Bk.Term.Lab{+j}}, +rest2}:
       (+eq, a1) = ar
       (px, ar2) = a1
@@ -593,27 +593,27 @@ def at_mat(-rs: List<&2, Sw.Rule>, +k: List<&2, Word(8n)>, +g: Bk.Term, +g2: Bk.
       (_, p2) = p1
       (_, w) = p2
       mat_same(rs, k, g, g2, m, m2, q, j, e, e2, x, rest, rest2, r2, w, ar2, if_split(Ev.Quan.live(q), Ev.Eval.walk.pick(Sd.Name.is_eq(j, k), Ev.Eval.walk(g2, e2, rest2), Ev.Eval.walk(m2, e2, Con{Ev.Arg{q, Bk.Term.Lab{j}}, rest2})), r2, (%Equal.sym(Bk.Quan, q, q2, eq) : {Ev.Eval.walk(Bk.Term.Mat{k, g2, m2}, e2, Con{Ev.Arg{_, Bk.Term.Lab{j}}, rest2}) == Some{r2} : Maybe<Maybe<Bk.Term>>}; h)), rh, rm)
-    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{+q2, Bk.Term.Mat{+z0, +z1, +z2}}, +rest2}:
-      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Mat{k, g, m}, e, Con{Ev.Arg{q, x}, rest}), r2>, r2, h)
-    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{+q2, Bk.Term.Efq{}}, +rest2}:
-      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Mat{k, g, m}, e, Con{Ev.Arg{q, x}, rest}), r2>, r2, h)
-    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{+q2, Bk.Term.Eql{+z0, +z1, +z2}}, +rest2}:
-      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Mat{k, g, m}, e, Con{Ev.Arg{q, x}, rest}), r2>, r2, h)
-    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{+q2, Bk.Term.Rfl{}}, +rest2}:
-      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Mat{k, g, m}, e, Con{Ev.Arg{q, x}, rest}), r2>, r2, h)
-    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{+q2, Bk.Term.Rwt{+z0, +z1, +z2}}, +rest2}:
-      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Mat{k, g, m}, e, Con{Ev.Arg{q, x}, rest}), r2>, r2, h)
+    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{_, Bk.Term.Mat{_, _, _}}, _}:
+      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Mat{k, g, m}, e, xs), r2>, r2, h)
+    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{_, Bk.Term.Efq{}}, _}:
+      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Mat{k, g, m}, e, xs), r2>, r2, h)
+    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{_, Bk.Term.Eql{_, _, _}}, _}:
+      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Mat{k, g, m}, e, xs), r2>, r2, h)
+    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{_, Bk.Term.Rfl{}}, _}:
+      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Mat{k, g, m}, e, xs), r2>, r2, h)
+    case Con{Ev.Arg{+q, +x}, +rest} Con{Ev.Arg{_, Bk.Term.Rwt{_, _, _}}, _}:
+      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Mat{k, g, m}, e, xs), r2>, r2, h)
 
 def at_efq(-rs: List<&2, Sw.Rule>, +e: List<&2, Bk.Term>, +e2: List<&2, Bk.Term>, xs: List<&2, Ev.Arg>, xs2: List<&2, Ev.Arg>, -r2: Maybe<Bk.Term>, ar: Passes(rs, xs, xs2), h: {Ev.Eval.walk(Bk.Term.Efq{}, e2, xs2) == Some{r2} : Maybe<Maybe<Bk.Term>>}) -> Walked<rs, Ev.Eval.walk(Bk.Term.Efq{}, e, xs), r2>:
   match xs xs2:
     case Nil{} Nil{}:
       waits(rs, r2, h)
-    case Nil{} Con{Ev.Arg{+q, +y}, +more}:
-      Empty.absurd(Walked<rs, Ev.Eval.walk(Bk.Term.Efq{}, e, Nil{}), r2>, ar)
+    case Nil{} Con{Ev.Arg{_, _}, _}:
+      Empty.absurd(Walked<rs, Ev.Eval.walk(Bk.Term.Efq{}, e, xs), r2>, ar)
     case Con{Ev.Arg{+q, +y}, +more} Nil{}:
-      Empty.absurd(Walked<rs, Ev.Eval.walk(Bk.Term.Efq{}, e, Con{Ev.Arg{q, y}, more}), r2>, ar)
-    case Con{+y, +more} Con{+y2, +more2}:
-      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Efq{}, e, Con{y, more}), r2>, r2, h)
+      Empty.absurd(Walked<rs, Ev.Eval.walk(Bk.Term.Efq{}, e, xs), r2>, ar)
+    case Con{+y, +more} Con{_, _}:
+      none_some(Walked<rs, Ev.Eval.walk(Bk.Term.Efq{}, e, xs), r2>, r2, h)
 
 def app_walk(-b: Bool, -m: Maybe<Maybe<Bk.Term>>, -u: Bk.Term, -r2: Maybe<Bk.Term>, hb: {b == True{} : Bool}, h: {Ev.Eval.walk.app(b, m, u) == Some{r2} : Maybe<Maybe<Bk.Term>>}) -> {m == Some{r2} : Maybe<Maybe<Bk.Term>>}:
   (%hb : {Ev.Eval.walk.app(_, m, u) == Some{r2} : Maybe<Maybe<Bk.Term>>}; h)

@@ -27,7 +27,7 @@ def back.unann.j(+ds: W.Defs(), +ks: W.Names(), -t: Bk.Term, -w2: Bk.Term, +c1: 
 
 def back.unann(+ds: W.Defs(), +ks: W.Names(), -t: Bk.Term, -w2: Bk.Term, +x: Bk.Term, +T: Bk.Term, vw: Fl.F2<ds, (y => W.U<ds, ks, 0n, y, x>), (z => W.U<ds, ks, 0n, z, T>), (y => z => Bk.Term.Ann{y, z}), t>, i0: (@y: Bk.Term -> @z: W.U<ds, ks, 0n, y, x> -> Fl.Behind<ds, ks, y, w2>)) -> Fl.Behind<ds, ks, t, w2>:
   match vw:
-    case Fl.F2{+c1, +c2, p_, q0, q1}:
+    case Fl.F2{+c1, +c2, p_, q0, _}:
       back.unann.j(ds, ks, t, w2, c1, c2, p_, i0(c1, q0))
 
 def back.beta.j(+ds: W.Defs(), +ks: W.Names(), -t: Bk.Term, -w2: Bk.Term, +q: Bk.Quan, +p: Bk.Quan, +f: Bk.Term, +f2: Bk.Term, +x: Bk.Term, +x2: Bk.Term, +eu: {w2 == Ev.Term.inst(f2, x2) : Bk.Term}, +c1: Bk.Term, +c2: Bk.Term, p_: Th.Pars<ds, t, Bk.Term.App{q, c1, c2}>, +g: Bk.Term, pg: Th.Pars<ds, c1, Bk.Term.Lam{p, g}>, j0: Fl.Behind<ds, ks, g, f2>, j1: Fl.Behind<ds, ks, c2, x2>) -> Fl.Behind<ds, ks, t, w2>:
@@ -68,7 +68,7 @@ def back.hit.j(+ds: W.Defs(), +ks: W.Names(), -t: Bk.Term, -w2: Bk.Term, +q: Bk.
 
 def back.hit.l(+ds: W.Defs(), +ks: W.Names(), -t: Bk.Term, -w2: Bk.Term, +q: Bk.Quan, +k: W.Name(), +h: Bk.Term, +m: Bk.Term, +c1: Bk.Term, +c2: Bk.Term, p_: Th.Pars<ds, t, Bk.Term.App{q, c1, c2}>, vw: Fl.F2<ds, (y => W.U<ds, ks, 0n, y, h>), (z => W.U<ds, ks, 0n, z, m>), (y => z => Bk.Term.Mat{k, y, z}), c1>, pk: Th.Pars<ds, c2, Bk.Term.Lab{k}>, i0: (@y: Bk.Term -> @z: W.U<ds, ks, 0n, y, h> -> Fl.Behind<ds, ks, y, w2>)) -> Fl.Behind<ds, ks, t, w2>:
   match vw:
-    case Fl.F2{+g, +l, pg, q0, q1}:
+    case Fl.F2{+g, +l, pg, q0, _}:
       back.hit.j(ds, ks, t, w2, q, k, h, m, c1, c2, p_, g, l, pg, pk, i0(g, q0))
 
 def back.hit(+ds: W.Defs(), +ks: W.Names(), -t: Bk.Term, -w2: Bk.Term, +q: Bk.Quan, +k: W.Name(), +h: Bk.Term, +m: Bk.Term, vw: Fl.F2<ds, (y => W.U<ds, ks, 0n, y, Bk.Term.Mat{k, h, m}>), (z => W.U<ds, ks, 0n, z, Bk.Term.Lab{k}>), (y => z => Bk.Term.App{q, y, z}), t>, i0: (@y: Bk.Term -> @z: W.U<ds, ks, 0n, y, h> -> Fl.Behind<ds, ks, y, w2>)) -> Fl.Behind<ds, ks, t, w2>:
@@ -83,7 +83,7 @@ def back.miss.j(+ds: W.Defs(), +ks: W.Names(), -t: Bk.Term, -w2: Bk.Term, +q: Bk
 
 def back.miss.l(+ds: W.Defs(), +ks: W.Names(), -t: Bk.Term, -w2: Bk.Term, +q: Bk.Quan, +j: W.Name(), +k: W.Name(), +h: Bk.Term, +m: Bk.Term, +m2: Bk.Term, +ne: {Sd.Name.is_eq(j, k) == False{} : Bool}, +eu: {w2 == Bk.Term.App{q, m2, Bk.Term.Lab{j}} : Bk.Term}, +c1: Bk.Term, +c2: Bk.Term, p_: Th.Pars<ds, t, Bk.Term.App{q, c1, c2}>, vw: Fl.F2<ds, (y => W.U<ds, ks, 0n, y, h>), (z => W.U<ds, ks, 0n, z, m>), (y => z => Bk.Term.Mat{k, y, z}), c1>, pk: Th.Pars<ds, c2, Bk.Term.Lab{j}>, i0: (@y: Bk.Term -> @z: W.U<ds, ks, 0n, y, m> -> Fl.Behind<ds, ks, y, m2>)) -> Fl.Behind<ds, ks, t, w2>:
   match vw:
-    case Fl.F2{+g, +l, pg, q0, q1}:
+    case Fl.F2{+g, +l, pg, _, q1}:
       back.miss.j(ds, ks, t, w2, q, j, k, h, m, m2, ne, eu, c1, c2, p_, g, l, pg, pk, i0(l, q1))
 
 def back.miss(+ds: W.Defs(), +ks: W.Names(), -t: Bk.Term, -w2: Bk.Term, +q: Bk.Quan, +j: W.Name(), +k: W.Name(), +h: Bk.Term, +m: Bk.Term, +m2: Bk.Term, +ne: {Sd.Name.is_eq(j, k) == False{} : Bool}, +eu: {w2 == Bk.Term.App{q, m2, Bk.Term.Lab{j}} : Bk.Term}, vw: Fl.F2<ds, (y => W.U<ds, ks, 0n, y, Bk.Term.Mat{k, h, m}>), (z => W.U<ds, ks, 0n, z, Bk.Term.Lab{j}>), (y => z => Bk.Term.App{q, y, z}), t>, i0: (@y: Bk.Term -> @z: W.U<ds, ks, 0n, y, m> -> Fl.Behind<ds, ks, y, m2>)) -> Fl.Behind<ds, ks, t, w2>:
@@ -98,7 +98,7 @@ def back.cast.j(+ds: W.Defs(), +ks: W.Names(), -t: Bk.Term, -w2: Bk.Term, +c1: B
 
 def back.cast(+ds: W.Defs(), +ks: W.Names(), -t: Bk.Term, -w2: Bk.Term, +P0: Bk.Term, +f: Bk.Term, vw: Fl.F3<ds, (y => W.U<ds, ks, 0n, y, Bk.Term.Rfl{}>), (z => W.U<ds, ks, 0n, z, P0>), (o => W.U<ds, ks, 0n, o, f>), (y => z => o => Bk.Term.Rwt{y, z, o}), t>, i0: (@y: Bk.Term -> @z: W.U<ds, ks, 0n, y, f> -> Fl.Behind<ds, ks, y, w2>)) -> Fl.Behind<ds, ks, t, w2>:
   match vw:
-    case Fl.F3{+c1, +c2, +c3, p_, q0, q1, q2}:
+    case Fl.F3{+c1, +c2, +c3, p_, q0, _, q2}:
       back.cast.j(ds, ks, t, w2, c1, c2, c3, p_, Fl.flip(ds, ks, c1, Bk.Term.Rfl{}, q0), i0(c3, q2))
 
 # a term that stays
@@ -108,7 +108,7 @@ def back.stay(-ds: W.Defs(), -ks: W.Names(), +t: Bk.Term, -w: Bk.Term, -w2: Bk.T
 # a kept name has its def of the book; a new name has no def in the part
 def back.delta.g(+ds: W.Defs(), +ks: W.Names(), -t: Bk.Term, -w2: Bk.Term, +u1: Bk.Term, +e1: {u1 == w2 : Bk.Term}, +hw: {Sl.Defs.within(D.Defs.keep(ds, ks), ks) == True{} : Bool}, +k: W.Name(), +nm: W.Name(), +T: Bk.Term, +o: Bool, +eg: {Ev.Book.get(D.Defs.keep(ds, ks), k) == Some{Bk.Def{nm, T, u1, o}} : Maybe<Bk.Def>}, +ec: {Th.Term.is_closed(u1, 0n) == True{} : Bool}, vw: Fl.FRef<ds, ks, k, t>) -> Fl.Behind<ds, ks, t, w2>:
   match vw:
-    case Fl.FRef.old{hk, p_}:
+    case Fl.FRef.old{_, p_}:
       Fl.Behind{u1, P.trans(ds, t, Bk.Term.Ref{k}, u1, p_, P.one(ds, Bk.Term.Ref{k}, u1, Th.Par.delta{k, nm, T, o, Pb.get_part(ds, ks, k, Bk.Def{nm, T, u1, o}, eg), ec, {==}})), (%e1 : W.U<ds, ks, 0n, u1, _>; Hi.same(u1, ds, ks, 0n, K.and.r(Sl.Term.within(T, ks), Sl.Term.within(u1, ks), V.in_def(ds, ks, k, nm, T, u1, o, hw, eg))))}
     case Fl.FRef.hid{hk}:
       K.ft(Fl.Behind<ds, ks, t, w2>, Equal.trans(Bool, True{}, Th.Names.has(ks, k), False{}, Equal.sym(Bool, Th.Names.has(ks, k), True{}, Pb.get_has(ds, ks, k, Bk.Def{nm, T, u1, o}, eg)), hk))

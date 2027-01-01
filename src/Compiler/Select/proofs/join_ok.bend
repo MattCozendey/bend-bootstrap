@@ -31,9 +31,9 @@ def each.of(as: Bls(), bs: Bls(), +p: Fs.Prog, +h: Nt.Home, +u: Nat, e: Jb.Each(
   match as bs:
     case Nil{} Nil{}:
       {==}
-    case Nil{} Con{+b, +s}:
-      Empty.absurd(T(Fs.Blocks.are_of(Con{b, s}, h, u)), e)
-    case Con{+a, +r} Nil{}:
+    case Nil{} Con{_, _}:
+      Empty.absurd(T(Fs.Blocks.are_of(bs, h, u)), e)
+    case Con{_, _} Nil{}:
       {==}
     case Con{+a, +r} Con{+b, +s}:
       (x, y) = e
@@ -50,7 +50,7 @@ def has.same(ps: Pts(), +h: Nt.Home) -> {Fs.Parts.has(ps, h) == Fs.Parts.has(J.P
   match ps:
     case Nil{}:
       {==}
-    case Con{Fs.Part{+g, +bs}, +rest}:
+    case Con{Fs.Part{+g, _}, +rest}:
       Equal.cong(Bool, Bool, x => Bool.or(Nt.Home.is_eq(g, h), x), Fs.Parts.has(rest, h), Fs.Parts.has(J.Parts.mid(rest), h), has.same(rest, h))
 
 def parts.named(ps: Pts(), +n: T(Fs.Parts.are_named(ps))) -> T(Fs.Parts.are_named(J.Parts.mid(ps))):
@@ -93,10 +93,10 @@ def takes.pair(a: Maybe<&2, Fl.Block>, b: Maybe<&2, Fl.Block>, +p: Fs.Prog, +n: 
   match a b:
     case None{} None{}:
       {==}
-    case None{} Some{+y}:
-      Empty.absurd({Fs.Block.takes(None{}, n) == Fs.Block.takes(Some{y}, n) : Bool}, h)
-    case Some{+x} None{}:
-      Empty.absurd({Fs.Block.takes(Some{x}, n) == Fs.Block.takes(None{}, n) : Bool}, h)
+    case None{} Some{_}:
+      Empty.absurd({Fs.Block.takes(a, n) == Fs.Block.takes(b, n) : Bool}, h)
+    case Some{_} None{}:
+      Empty.absurd({Fs.Block.takes(a, n) == Fs.Block.takes(b, n) : Bool}, h)
     case Some{+x} Some{+y}:
       takes.one(p, x, y, n, h)
 
@@ -237,7 +237,7 @@ def parts.ok(ps: Pts(), +B: Bls(), +w: T(Fs.Blocks.are_ok(Fs.Parts.blocks(ps), B
   match ps:
     case Nil{}:
       {==}
-    case Con{Fs.Part{+h, +bs}, +rest}:
+    case Con{Fs.Part{_, +bs}, +rest}:
       app.i(Sl.Home.joined(bs), Fs.Parts.blocks(J.Parts.mid(rest)), B, home.ok(bs, B, app.l(bs, Fs.Parts.blocks(rest), B, w)), parts.ok(rest, B, app.r(bs, Fs.Parts.blocks(rest), B, w)))
 
 def whole(+st: Bls(), +ps: Pts(), +ok: T(Fs.Prog.is_ok(Fs.Prog{st, ps}))) -> T(Fs.Prog.is_ok(J.Prog.mid(Fs.Prog{st, ps}))):
@@ -293,7 +293,7 @@ def max.r(a: Nat, b: Nat) -> Le(b, Nat.max(a, b)):
   match a b:
     case 0n +b0:
       K.le.refl(b0)
-    case 1n+(+p) 0n:
+    case 1n+(_) 0n:
       {==}
     case 1n+p 1n+q:
       max.r(p, q)
@@ -371,7 +371,7 @@ def low.parts(ps: Pts(), +m: Nat, +l: Le(U32.to_nat(Sl.Join.room()), m), +w: Low
   match ps:
     case Nil{}:
       K.le.of_zero(m)
-    case Con{Fs.Part{+h, +bs}, +rest}:
+    case Con{Fs.Part{_, +bs}, +rest}:
       low.i(Sl.Home.joined(bs), Fs.Parts.blocks(J.Parts.mid(rest)), m, low.home(bs, m, l, low.l(bs, Fs.Parts.blocks(rest), m, w)), low.parts(rest, m, l, low.r(bs, Fs.Parts.blocks(rest), m, w)))
 
 # the blocks that every program has
@@ -394,8 +394,8 @@ def room.prog(p: Fs.Prog, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n
   match p:
     case Fs.Prog{+st, +ps}:
       +a = Fs.Inputs.room(Con{i, rs})
-      +x = Fs.Blocks.room(J.Raw(Fs.Prog{st, ps}))
-      room.le(x, Fs.Blocks.room(J.Mid(Fs.Prog{st, ps})), a, j, l => w => low.prog(st, ps, Nat.max(Nat.max(x, a), j), le.trans(U32.to_nat(Sl.Join.room()), j, Nat.max(Nat.max(x, a), j), k, l), w))
+      +x = Fs.Blocks.room(J.Raw(p))
+      room.le(x, Fs.Blocks.room(J.Mid(p)), a, j, l => w => low.prog(st, ps, Nat.max(Nat.max(x, a), j), le.trans(U32.to_nat(Sl.Join.room()), j, Nat.max(Nat.max(x, a), j), k, l), w))
 
 def limit() -> {Sl.Join.room() == 262144 : U32}:
   {==}

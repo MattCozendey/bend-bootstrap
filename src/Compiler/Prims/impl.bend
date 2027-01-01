@@ -270,7 +270,7 @@ type Fit is Data:
 def Name.of(cs: List<&2, U32>) -> List<&2, Word(8n)>:
   match cs:
     case Nil{}:
-      Nil{}
+      cs
     case Con{c, rest}:
       Con{Sd.Byte.from_u32(c), Name.of(rest)}
 
@@ -334,7 +334,7 @@ def Term.case(k: List<&2, Word(8n)>, n: Nat, q: Bk.Quan, unit: List<&2, Word(8n)
 def Names.at(ns: List<&2, List<&2, Word(8n)>>, i: Nat) -> List<&2, Word(8n)>:
   match ns i:
     case Nil{} _:
-      Nil{}
+      ns
     case Con{n, _} 0n:
       n
     case Con{_, rest} 1n+p:
@@ -1277,7 +1277,7 @@ def Bool.all(a: Bool, b: Unit -> Bool) -> Bool:
     case True{}:
       b(Unit{})
     case False{}:
-      False{}
+      a
 
 # whether the name k has the letters cs
 def Name.has(k: List<&2, Word(8n)>, cs: List<&2, U32>) -> Bool:
@@ -1308,8 +1308,8 @@ def Names.after(cs: List<&2, U32>, k: List<&2, Word(8n)>, ps: Unit -> List<&2, N
 
 def Guess.or(a: Maybe<&2, Prim>, b: Unit -> Maybe<&2, Prim>) -> Maybe<&2, Prim>:
   match a:
-    case Some{p}:
-      Some{p}
+    case Some{_}:
+      a
     case None{}:
       b(Unit{})
 
@@ -1352,8 +1352,8 @@ def Prim.shaped(b: Bk.Term) -> Maybe<&2, Prim>:
 # which primitive a def with the body b may be. p: what its name says
 def Prim.guess(p: Maybe<&2, Prim>, b: Bk.Term) -> Maybe<&2, Prim>:
   match p:
-    case Some{p0}:
-      Some{p0}
+    case Some{_}:
+      p
     case None{}:
       Prim.shaped(b)
 
@@ -1858,15 +1858,15 @@ def Ren.name(r: Ren, +k: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
 def Ren.names(+r: Ren, ks: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
   match ks:
     case Nil{}:
-      Nil{}
+      ks
     case Con{k, rest}:
       Con{Ren.name(r, k), Ren.names(r, rest)}
 
 # t with each name in it swapped by r
 def Term.ren(+r: Ren, t: Bk.Term) -> Bk.Term:
   match t:
-    case Bk.Term.Var{i}:
-      Bk.Term.Var{i}
+    case Bk.Term.Var{_}:
+      t
     case Bk.Term.Ref{k}:
       Bk.Term.Ref{Ren.name(r, k)}
     case Bk.Term.Ann{x, T}:
@@ -1896,11 +1896,11 @@ def Term.ren(+r: Ren, t: Bk.Term) -> Bk.Term:
     case Bk.Term.Mat{k, h, m}:
       Bk.Term.Mat{Ren.name(r, k), Term.ren(r, h), Term.ren(r, m)}
     case Bk.Term.Efq{}:
-      Bk.Term.Efq{}
+      t
     case Bk.Term.Eql{a, b, T}:
       Bk.Term.Eql{Term.ren(r, a), Term.ren(r, b), Term.ren(r, T)}
     case Bk.Term.Rfl{}:
-      Bk.Term.Rfl{}
+      t
     case Bk.Term.Rwt{e, P, f}:
       Bk.Term.Rwt{Term.ren(r, e), Term.ren(r, P), Term.ren(r, f)}
 
@@ -1944,7 +1944,7 @@ def Px.names() -> List<&2, List<&2, Word(8n)>>:
 def Px.put(+px: List<&2, Word(8n)>, ks: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:
   match ks:
     case Nil{}:
-      Nil{}
+      ks
     case Con{k, rest}:
       Con{List.append(&2, Word(8n), px, k), Px.put(px, rest)}
 
@@ -1952,9 +1952,9 @@ def Px.put(+px: List<&2, Word(8n)>, ks: List<&2, List<&2, Word(8n)>>) -> List<&2
 def Px.ren(px: List<&2, Word(8n)>) -> Ren:
   match px:
     case Nil{}:
-      Ren{Nil{}, Nil{}}
+      Ren{px, px}
     case Con{+c, +rest}:
-      Ren{Px.names(), Px.put(Con{c, rest}, Px.names())}
+      Ren{Px.names(), Px.put(px, Px.names())}
 
 def Name.starts(k: List<&2, Word(8n)>, cs: List<&2, U32>) -> Bool:
   match k cs:
@@ -1970,7 +1970,7 @@ def Px.cons(+b: Word(8n), m: Maybe<&2, List<&2, Word(8n)>>) -> Maybe<&2, List<&2
     case Some{p}:
       Some{Con{b, p}}
     case None{}:
-      None{}
+      m
 
 def Px.if(here: Bool, +b: Word(8n), more: Maybe<&2, List<&2, Word(8n)>>) -> Maybe<&2, List<&2, Word(8n)>>:
   match here:
@@ -1988,7 +1988,7 @@ def Px.find(k: List<&2, Word(8n)>) -> Maybe<&2, List<&2, Word(8n)>>:
     case Nil{}:
       None{}
     case Con{+b, +rest}:
-      Px.if(Px.here(Con{b, rest}), b, Px.find(rest))
+      Px.if(Px.here(k), b, Px.find(rest))
 
 def Px.or(m: Maybe<&2, List<&2, Word(8n)>>) -> List<&2, Word(8n)>:
   match m:
@@ -2057,7 +2057,7 @@ def Fit.back(+r: Ren, m: Maybe<&2, Fit>) -> Maybe<&2, Fit>:
     case Some{Fit{p, us, cs}}:
       Fit.when(Ren.ok(r), Fit{p, us, Ren.names(r, cs)})
     case None{}:
-      None{}
+      m
 
 # the def k with the body b as g, through the Ren of px: there the def has the
 # name Ren.name(r, k) and the body Term.ren(r, b)
@@ -2068,7 +2068,7 @@ def Guess.fit(+px: List<&2, Word(8n)>, g: Maybe<&2, Prim>, +k: List<&2, Word(8n)
       +v = Term.ren(r, b)
       Fit.back(r, Row.fit(Prim.row(p), p, Names.join(Term.names(v, Nil{}), [Ren.name(r, k)]), v))
     case None{}:
-      None{}
+      g
 
 # what the body of the def d of the name k says, through the Ren of px
 def Def.fit(+px: List<&2, Word(8n)>, d: Maybe<&2, Bk.Def>, +k: List<&2, Word(8n)>) -> Maybe<&2, Fit>:
@@ -2076,7 +2076,7 @@ def Def.fit(+px: List<&2, Word(8n)>, d: Maybe<&2, Bk.Def>, +k: List<&2, Word(8n)
     case Some{Bk.Def{_, _, +b, _}}:
       Guess.fit(px, Prim.guess(Prim.named(Px.strip(px, k)), b), k, b)
     case None{}:
-      None{}
+      d
 
 # whether f says that its def is p; go: whether these defs are these primitives
 def Fit.is(f: Maybe<&2, Fit>, p: Prim, go: List<&2, Prim> -> List<&2, List<&2, Word(8n)>> -> Bool) -> Bool:
@@ -2109,7 +2109,7 @@ def Fit.prim(f: Maybe<&2, Fit>, go: List<&2, Prim> -> List<&2, List<&2, Word(8n)
     case Some{Fit{p, us, cs}}:
       Prim.if(go(us, cs), p)
     case None{}:
-      None{}
+      f
 
 # no primitive goes deeper than this: U32.div calls a def that calls a def, and so
 # on, 12 with itself
@@ -2126,7 +2126,7 @@ def Px.check(+px: List<&2, Word(8n)>, m: Maybe<&2, Prim>) -> Maybe<&2, Prim>:
     case Some{p}:
       Prim.if(Ren.ok(Px.ren(px)), p)
     case None{}:
-      None{}
+      m
 
 # what the def k of the book t is, through the Ren of px
 def Prims.at.px(+px: List<&2, Word(8n)>, +t: Nm.Trie<Bk.Def>, +k: List<&2, Word(8n)>) -> Maybe<&2, Prim>:

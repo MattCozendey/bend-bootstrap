@@ -33,7 +33,7 @@ def Digits.head(x: List<&2, Nat>) -> Nat:
 def Digits.tail(x: List<&2, Nat>) -> List<&2, Nat>:
   match x:
     case Nil{}:
-      Nil{}
+      x
     case Con{_, r}:
       r
 
@@ -98,7 +98,7 @@ def digits.up(n: Nat, +x: List<&2, Nat>, +y: List<&2, Nat>, +z: List<&2, Nat>, h
   match n h g:
     case 0n e _:
       e
-    case 1n+(+m) Inl{l} Tuple{le, _}:
+    case 1n+(_) Inl{l} Tuple{le, _}:
       Inl{K.lt.le.lt(Digits.head(x), Digits.head(y), Digits.head(z), l, le)}
     case 1n+(+m) Inr{Tuple{e, r}} Tuple{+le, more}:
       up.at(Nat.cmp(Digits.head(y), Digits.head(z)), m, x, y, z, {==}, e, le, digits.up(m, Digits.tail(x), Digits.tail(y), Digits.tail(z), r, more))
@@ -110,7 +110,7 @@ def then.of(o: Cmp, -r: Cmp, h: {Z.Label.then(o, r) == LT{} : Cmp}) -> Either<&2
     case EQ{}:
       Inr{({==}, h)}
     case GT{}:
-      O.cmp.no(Either<&2, &2, {GT{} == LT{} : Cmp}, Sigma<&2, &2, {GT{} == EQ{} : Cmp}, _ => {r == LT{} : Cmp}>>, GT{}, {==}, h)
+      O.cmp.no(Either<&2, &2, {o == LT{} : Cmp}, Sigma<&2, &2, {o == EQ{} : Cmp}, _ => {r == LT{} : Cmp}>>, o, {==}, h)
 
 def Wide(+x: List<&2, Nat>, +n: Nat) -> Data:
   {List.length(&2, Nat, x) == n : Nat}
@@ -132,9 +132,9 @@ def digits.lt(n: Nat, x: List<&2, Nat>, y: List<&2, Nat>, wx: Wide(x, n), wy: Wi
     case 0n Nil{} Con{_, +y}:
       K.zero.succ(Empty, List.length(&2, Nat, y), Equal.sym(Nat, 1n+List.length(&2, Nat, y), 0n, wy))
     case 1n+(+m) Nil{} +y:
-      K.zero.succ(Digits.Lt(1n+m, Nil{}, y), m, wx)
+      K.zero.succ(Digits.Lt(1n+m, x, y), m, wx)
     case 1n+(+m) Con{+a, +x} Nil{}:
-      K.zero.succ(Digits.Lt(1n+m, Con{a, x}, Nil{}), m, wy)
+      K.zero.succ(Digits.Lt(1n+m, Con{a, x}, y), m, wy)
     case 1n+(+m) Con{+a, +x} Con{+b, +y}:
       digits.con(m, a, x, b, y, then.of(Nat.cmp(a, b), Z.Label.cmp(x, y), h), z => digits.lt(m, x, y, K.succ.inj(List.length(&2, Nat, x), m, wx), K.succ.inj(List.length(&2, Nat, y), m, wy), z))
 
@@ -191,7 +191,7 @@ def le.flip(o: Cmp, -p: Cmp, e: {p == O.Cmp.flip(o) : Cmp}, n: {Cmp.is_lt(o) == 
     case LT{}:
       K.ft({Cmp.is_le(p) == True{} : Bool}, n)
     case EQ{}:
-      %Equal.sym(Cmp, p, EQ{}, e) : {Cmp.is_le(_) == True{} : Bool}
+      %Equal.sym(Cmp, p, o, e) : {Cmp.is_le(_) == True{} : Bool}
       {==}
     case GT{}:
       %Equal.sym(Cmp, p, LT{}, e) : {Cmp.is_le(_) == True{} : Bool}
@@ -272,7 +272,7 @@ def pad.wide(n: Nat, ss: List<&2, Maybe<&2, Nat>>) -> {List.length(&2, Nat, Z.Si
     case 0n _:
       {==}
     case 1n+(+m) Nil{}:
-      %Equal.sym(Nat, List.length(&2, Nat, Z.Sizes.pad(m, Nil{})), Nat.add(m, m), pad.wide(m, Nil{})) : {2n+_ == 1n+Nat.add(m, 1n+m) : Nat}
+      %Equal.sym(Nat, List.length(&2, Nat, Z.Sizes.pad(m, ss)), Nat.add(m, m), pad.wide(m, ss)) : {2n+_ == 1n+Nat.add(m, 1n+m) : Nat}
       %Equal.sym(Nat, Nat.add(m, 1n+m), 1n+Nat.add(m, m), K.add.succ(m, m)) : {2n+Nat.add(m, m) == 1n+_ : Nat}
       {==}
     case 1n+(+m) Con{None{}, +r}:
@@ -297,43 +297,43 @@ def ref.wide(m: Maybe<&2, Nat>, +ys: List<&2, Maybe<&2, Nat>>) -> Wides(L.Ref.la
 
 def labels.wide(+t: Bk.Term, +ds: List<&2, Bk.Def>, +ys: List<&2, Maybe<&2, Nat>>) -> Wides(L.Term.labels(t, ds, ys)):
   match t:
-    case Bk.Term.Var{+z0}:
+    case Bk.Term.Var{_}:
       Unit{}
     case Bk.Term.Ref{+z0}:
       ref.wide(Lv.Book.index(ds, z0), ys)
-    case Bk.Term.Ann{+z0, +z1}:
+    case Bk.Term.Ann{+z0, _}:
       ({==}, labels.wide(z0, ds, Nil{}))
     case Bk.Term.Let{+z0, +z1, +z2}:
       ({==}, wide.app(L.Quan.part(z0, L.Term.labels(z1, ds, Nil{})), L.Term.labels(z2, ds, Nil{}), wide.part(z0, L.Term.labels(z1, ds, Nil{}), labels.wide(z1, ds, Nil{})), labels.wide(z2, ds, Nil{})))
-    case Bk.Term.Typ{+z0}:
+    case Bk.Term.Typ{_}:
       Unit{}
     case Bk.Term.Min{+z0, +z1}:
       ({==}, wide.app(L.Term.labels(z0, ds, Nil{}), L.Term.labels(z1, ds, Nil{}), labels.wide(z0, ds, Nil{}), labels.wide(z1, ds, Nil{})))
-    case Bk.Term.All{+z0, +z1, +z2}:
+    case Bk.Term.All{_, _, _}:
       Unit{}
-    case Bk.Term.Lam{+z0, +z1}:
+    case Bk.Term.Lam{_, +z1}:
       ({==}, labels.wide(z1, ds, Nil{}))
     case Bk.Term.App{+z0, +z1, +z2}:
       wide.app(L.Term.labels(z1, ds, Con{Z.Arg.size(ds, z0, z2), ys}), L.Quan.part(z0, L.Term.labels(z2, ds, Nil{})), labels.wide(z1, ds, Con{Z.Arg.size(ds, z0, z2), ys}), wide.part(z0, L.Term.labels(z2, ds, Nil{}), labels.wide(z2, ds, Nil{})))
-    case Bk.Term.Sig{+z0, +z1, +z2}:
+    case Bk.Term.Sig{_, _, _}:
       Unit{}
     case Bk.Term.Tup{+z0, +z1, +z2}:
       wide.app(L.Quan.part(z0, L.Term.labels(z1, ds, Nil{})), L.Term.labels(z2, ds, Nil{}), wide.part(z0, L.Term.labels(z1, ds, Nil{}), labels.wide(z1, ds, Nil{})), labels.wide(z2, ds, Nil{}))
     case Bk.Term.Prj{+z0}:
       ({==}, labels.wide(z0, ds, Nil{}))
-    case Bk.Term.Enu{+z0}:
+    case Bk.Term.Enu{_}:
       Unit{}
-    case Bk.Term.Lab{+z0}:
+    case Bk.Term.Lab{_}:
       Unit{}
-    case Bk.Term.Mat{+z0, +z1, +z2}:
+    case Bk.Term.Mat{_, +z1, +z2}:
       ({==}, wide.app(L.Term.labels(z1, ds, Nil{}), L.Term.labels(z2, ds, Nil{}), labels.wide(z1, ds, Nil{}), labels.wide(z2, ds, Nil{})))
     case Bk.Term.Efq{}:
       Unit{}
-    case Bk.Term.Eql{+z0, +z1, +z2}:
+    case Bk.Term.Eql{_, _, _}:
       Unit{}
     case Bk.Term.Rfl{}:
       Unit{}
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
+    case Bk.Term.Rwt{+z0, _, +z2}:
       ({==}, wide.app(L.Term.labels(z0, ds, Nil{}), L.Term.labels(z2, ds, Nil{}), labels.wide(z0, ds, Nil{}), labels.wide(z2, ds, Nil{})))
 
 # Below more labels
@@ -400,11 +400,11 @@ def split.two(-x: List<&2, Nat>, +n: List<&2, Nat>, +m: List<&2, Nat>, +ns: List
 def split(M: List<&2, List<&2, Nat>>, N: List<&2, List<&2, Nat>>, +x: List<&2, Nat>, s: Sorted(N), w: Wides(N), +wx: Wide(x, 17n), l: {O.Labels.cmp(N, List.append(&2, List<&2, Nat>, M, Con{x, Nil{}})) == LT{} : Cmp}) -> Split<N, M, x>:
   match M N:
     case Nil{} Nil{}:
-      Split.more{Nil{}, {==}, Unit{}}
+      Split.more{M, {==}, Unit{}}
     case Nil{} Con{+n, +ns}:
       (+cn, _) = s
       (+wn, +ws) = w
-      split.one(n, ns, x, cn, wn, ws, wx, then.of(Z.Label.cmp(n, x), O.Labels.cmp(ns, Nil{}), l))
+      split.one(n, ns, x, cn, wn, ws, wx, then.of(Z.Label.cmp(n, x), O.Labels.cmp(ns, M), l))
     case Con{_, _} Nil{}:
       Split.less{{==}}
     case Con{+m, +ms} Con{+n, +ns}:
@@ -436,7 +436,7 @@ def prog.at(m: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +book: {Cl.Book.is_live(ds
     case None{}:
       (0n, (t, ({==}, em)))
     case Some{+v}:
-      +es = {em : {Ev.Eval.step(ds, t) == Some{v} : Maybe<Bk.Term>}}
+      +es = {em : {Ev.Eval.step(ds, t) == m : Maybe<Bk.Term>}}
       halts.next(ds, t, v, es, u(O.Labels.sort(L.Term.labels(v, ds, Nil{})), sort.sorted(L.Term.labels(v, ds, Nil{})), sort.wide(L.Term.labels(v, ds, Nil{}), labels.wide(v, ds, Nil{})), (%e : {O.Labels.cmp(O.Labels.sort(L.Term.labels(v, ds, Nil{})), _) == LT{} : Cmp}; Sp.step.lower(ds, book, short, t, v, St.step_rel(ds, t, v, es), t, {==}, g, Nil{}, v, {==})), v, Rl.step.keeps(ds, book, t, v, St.step_rel(ds, t, v, es), t, {==}, g), {==}))
 
 # the runs at M end, when those below M do
@@ -527,8 +527,8 @@ def go(+ds: List<&2, Bk.Def>, +book: {Cl.Book.is_live(ds) == True{} : Bool}, +sh
       Empty.absurd(Lower(ds, List.append(&2, List<&2, Nat>, M, ys)), e)
     case 1n+_ 1n+_ 1n+_ 1n+_ 1n+_ 1n+_ 1n+_ 1n+_ 1n+_ 1n+_ 1n+_ 1n+_ 1n+_ 1n+_ 1n+_ 1n+_ 0n _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ e _ _:
       Empty.absurd(Lower(ds, List.append(&2, List<&2, Nat>, M, ys)), e)
-    case 1n+(+p0) 1n+(+p1) 1n+(+p2) 1n+(+p3) 1n+(+p4) 1n+(+p5) 1n+(+p6) 1n+(+p7) 1n+(+p8) 1n+(+p9) 1n+(+p10) 1n+(+p11) 1n+(+p12) 1n+(+p13) 1n+(+p14) 1n+(+p15) 1n+(+p16) _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ Nil{} _:
-      %Equal.sym(List<&2, List<&2, Nat>>, List.append(&2, List<&2, Nat>, M, Nil{}), M, app.nil(M)) : Lower(ds, _)
+    case 1n+(_) 1n+(_) 1n+(_) 1n+(_) 1n+(_) 1n+(_) 1n+(_) 1n+(_) 1n+(_) 1n+(_) 1n+(_) 1n+(_) 1n+(_) 1n+(_) 1n+(_) 1n+(_) 1n+(_) _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ Nil{} _:
+      %Equal.sym(List<&2, List<&2, Nat>>, List.append(&2, List<&2, Nat>, M, ys), M, app.nil(M)) : Lower(ds, _)
       u
     case 1n+(+p0) 1n+(+p1) 1n+(+p2) 1n+(+p3) 1n+(+p4) 1n+(+p5) 1n+(+p6) 1n+(+p7) 1n+(+p8) 1n+(+p9) 1n+(+p10) 1n+(+p11) 1n+(+p12) 1n+(+p13) 1n+(+p14) 1n+(+p15) 1n+(+p16) +k0 +k1 +k2 +k3 +k4 +k5 +k6 +k7 +k8 +k9 +k10 +k11 +k12 +k13 +k14 +k15 +k16 Con{+x, +rest} Tuple{+wx, Tuple{Inl{+l}, lr}}:
       %app.one(M, x, rest) : Lower(ds, _)
@@ -598,8 +598,8 @@ def go(+ds: List<&2, Bk.Def>, +book: {Cl.Book.is_live(ds) == True{} : Bool}, +sh
       %app.one(M, x, rest) : Lower(ds, _)
       go(ds, book, short, 1n+p0, 1n+p1, 1n+p2, 1n+p3, 1n+p4, 1n+p5, 1n+p6, 1n+p7, 1n+p8, 1n+p9, 1n+p10, 1n+p11, 1n+p12, 1n+p13, 1n+p14, 1n+p15, 1n+p16, k0, k1, k2, k3, k4, k5, k6, k7, k8, k9, k10, k11, k12, k13, k14, k15, k16, rest, List.append(&2, List<&2, Nat>, M, Con{x, Nil{}}), lr,
         +N => +s => +w => m => add(ds, book, short, N, M, x, s, w, split(M, N, x, s, w, wx, m), u, +zs => h => v => go(ds, book, short, 1n+p0, 1n+p1, 1n+p2, 1n+p3, 1n+p4, 1n+p5, 1n+p6, 1n+p7, 1n+p8, 1n+p9, 1n+p10, 1n+p11, 1n+p12, 1n+p13, 1n+p14, 1n+p15, p16, Unit{}, Unit{}, Unit{}, Unit{}, Unit{}, Unit{}, Unit{}, Unit{}, Unit{}, Unit{}, Unit{}, Unit{}, Unit{}, Unit{}, Unit{}, Unit{}, pos(Digits.head(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(x))))))))))))))))), p16, l), zs, M, under.up(zs, x, Con{p0, Con{p1, Con{p2, Con{p3, Con{p4, Con{p5, Con{p6, Con{p7, Con{p8, Con{p9, Con{p10, Con{p11, Con{p12, Con{p13, Con{p14, Con{p15, Con{K.pred(p16), Nil{}}}}}}}}}}}}}}}}}}, h, (le.eq(Digits.head(x), p0, e0), (le.eq(Digits.head(Digits.tail(x)), p1, e1), (le.eq(Digits.head(Digits.tail(Digits.tail(x))), p2, e2), (le.eq(Digits.head(Digits.tail(Digits.tail(Digits.tail(x)))), p3, e3), (le.eq(Digits.head(Digits.tail(Digits.tail(Digits.tail(Digits.tail(x))))), p4, e4), (le.eq(Digits.head(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(x)))))), p5, e5), (le.eq(Digits.head(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(x))))))), p6, e6), (le.eq(Digits.head(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(x)))))))), p7, e7), (le.eq(Digits.head(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(x))))))))), p8, e8), (le.eq(Digits.head(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(x)))))))))), p9, e9), (le.eq(Digits.head(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(x))))))))))), p10, e10), (le.eq(Digits.head(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(x)))))))))))), p11, e11), (le.eq(Digits.head(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(x))))))))))))), p12, e12), (le.eq(Digits.head(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(x)))))))))))))), p13, e13), (le.eq(Digits.head(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(x))))))))))))))), p14, e14), (le.eq(Digits.head(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(x)))))))))))))))), p15, e15), (le.pred(Digits.head(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(Digits.tail(x))))))))))))))))), p16, l), Unit{})))))))))))))))))), v)))
-    case 1n+(+p0) 1n+(+p1) 1n+(+p2) 1n+(+p3) 1n+(+p4) 1n+(+p5) 1n+(+p6) 1n+(+p7) 1n+(+p8) 1n+(+p9) 1n+(+p10) 1n+(+p11) 1n+(+p12) 1n+(+p13) 1n+(+p14) 1n+(+p15) 1n+(+p16) _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ Con{+x, +rest} Tuple{_, Tuple{Inr{Tuple{_, Inr{Tuple{_, Inr{Tuple{_, Inr{Tuple{_, Inr{Tuple{_, Inr{Tuple{_, Inr{Tuple{_, Inr{Tuple{_, Inr{Tuple{_, Inr{Tuple{_, Inr{Tuple{_, Inr{Tuple{_, Inr{Tuple{_, Inr{Tuple{_, Inr{Tuple{_, Inr{Tuple{_, Inr{Tuple{_, e}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}, _}}:
-      Empty.absurd(Lower(ds, List.append(&2, List<&2, Nat>, M, Con{x, rest})), e)
+    case 1n+(_) 1n+(_) 1n+(_) 1n+(_) 1n+(_) 1n+(_) 1n+(_) 1n+(_) 1n+(_) 1n+(_) 1n+(_) 1n+(_) 1n+(_) 1n+(_) 1n+(_) 1n+(_) 1n+(_) _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ Con{_, _} Tuple{_, Tuple{Inr{Tuple{_, Inr{Tuple{_, Inr{Tuple{_, Inr{Tuple{_, Inr{Tuple{_, Inr{Tuple{_, Inr{Tuple{_, Inr{Tuple{_, Inr{Tuple{_, Inr{Tuple{_, Inr{Tuple{_, Inr{Tuple{_, Inr{Tuple{_, Inr{Tuple{_, Inr{Tuple{_, Inr{Tuple{_, Inr{Tuple{_, e}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}, _}}:
+      Empty.absurd(Lower(ds, List.append(&2, List<&2, Nat>, M, ys)), e)
 
 # Claim.halts
 # -----------
@@ -608,7 +608,7 @@ def head.le(y: List<&2, Nat>, n: List<&2, Nat>, h: {Cmp.is_le(Z.Label.cmp(y, n))
   match y n:
     case Nil{} +n:
       K.le.of_zero(Digits.head(n))
-    case Con{+a, +x} Nil{}:
+    case Con{+a, _} Nil{}:
       K.ff({Nat.is_le(a, 0n) == True{} : Bool}, h)
     case Con{+a, +x} Con{+b, +y}:
       %K.le.cmp(a, b) : {_ == True{} : Bool}
@@ -629,11 +629,11 @@ def lower.nil(-ds: List<&2, Bk.Def>) -> Lower(ds, Nil{}):
 def runs(N: List<&2, List<&2, Nat>>, +ds: List<&2, Bk.Def>, +book: {Cl.Book.is_live(ds) == True{} : Bool}, +short: {En.Book.is_short(ds) == True{} : Bool}, s: Sorted(N), w: Wides(N)) -> Runs(ds, N):
   match N:
     case Nil{}:
-      prog(ds, book, short, Nil{}, lower.nil(ds))
+      prog(ds, book, short, N, lower.nil(ds))
     case Con{+n, +r}:
       (c, _) = s
       (+wn, wr) = w
-      prog(ds, book, short, Con{n, r}, go(ds, book, short, 2n+Digits.head(n), 1n, 1n, 1n, 1n, 1n, 1n, 1n, 1n, 1n, 1n, 1n, 1n, 1n, 1n, 1n, 1n, Unit{}, Unit{}, Unit{}, Unit{}, Unit{}, Unit{}, Unit{}, Unit{}, Unit{}, Unit{}, Unit{}, Unit{}, Unit{}, Unit{}, Unit{}, Unit{}, Unit{}, Con{n, r}, Nil{}, (wn, (Inl{lt.next(Digits.head(n), Digits.head(n), K.le.refl(Digits.head(n)))}, under.first(r, n, c, wr))), lower.nil(ds)))
+      prog(ds, book, short, N, go(ds, book, short, 2n+Digits.head(n), 1n, 1n, 1n, 1n, 1n, 1n, 1n, 1n, 1n, 1n, 1n, 1n, 1n, 1n, 1n, 1n, Unit{}, Unit{}, Unit{}, Unit{}, Unit{}, Unit{}, Unit{}, Unit{}, Unit{}, Unit{}, Unit{}, Unit{}, Unit{}, Unit{}, Unit{}, Unit{}, Unit{}, N, Nil{}, (wn, (Inl{lt.next(Digits.head(n), Digits.head(n), K.le.refl(Digits.head(n)))}, under.first(r, n, c, wr))), lower.nil(ds)))
 
 def good.halts(+ds: List<&2, Bk.Def>, +book: {Cl.Book.is_live(ds) == True{} : Bool}, +short: {En.Book.is_short(ds) == True{} : Bool}, +t: Bk.Term, +g: {Rl.Term.good(t, ds) == True{} : Bool}) -> Halts(ds, t):
   runs(O.Labels.sort(L.Term.labels(t, ds, Nil{})), ds, book, short, sort.sorted(L.Term.labels(t, ds, Nil{})), sort.wide(L.Term.labels(t, ds, Nil{}), labels.wide(t, ds, Nil{})))(t, g, {==})

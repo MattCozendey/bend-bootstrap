@@ -58,7 +58,7 @@ def puts.if(-P: R.End() -> Data, w: Maybe<&2, Mm.Buffers>, +b: U32, +at2: Sh.Exp
   p: {Maybe.bind(&2, Mm.Buffers, Mm.Buffers, w, +c => Me.Write(c, b, j, h)) == Some{m2} : Maybe<&2, Mm.Buffers>}, go: P(R.Run(d, k, i, vs, m2))) -> P(Maybe.bind(&2, Mm.Buffers, Me.St, w, cs => R.Run(Sh.Code.put{b, at2, e2, d}, k, i, vs, cs))):
   match w:
     case None{}:
-      K.none.some(Mm.Buffers, P(None{}), m2, p)
+      K.none.some(Mm.Buffers, P(w), m2, p)
     case Some{+c}:
       R.put(P, b, at2, e2, d, k, i, vs, c, j, h, m2, g3(c), g4(c), p, go)
 

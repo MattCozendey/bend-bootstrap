@@ -90,7 +90,7 @@ def Mb.or(m: Maybe<Bk.Term>, d: Bk.Term) -> Bk.Term:
 def at.end(r: Maybe<Bk.Term>, -u: Bk.Term, h: {QN.nM(Some{u}) == QN.nM(r) : Maybe<Bk.Term>}) -> AtEnd<r, u>:
   match r:
     case None{}:
-      K.ft(AtEnd<None{}, u>, Equal.cong(Maybe<Bk.Term>, Bool, Mb.is, Some{QN.nrm(u)}, None{}, h))
+      K.ft(AtEnd<r, u>, Equal.cong(Maybe<Bk.Term>, Bool, Mb.is, Some{QN.nrm(u)}, r, h))
     case Some{+u2}:
       AtEnd{u2, {==}, Equal.sym(Bk.Term, QN.nrm(u), QN.nrm(u2), Equal.cong(Maybe<Bk.Term>, Bk.Term, x => Mb.or(x, u2), Some{QN.nrm(u)}, Some{QN.nrm(u2)}, h))}
 

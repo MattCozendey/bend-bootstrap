@@ -60,7 +60,7 @@ def later(ws: Sa.Wds()) -> Sa.Wds():
     case Con{_, rest}:
       rest
     case Nil{}:
-      Nil{}
+      ws
 
 def both(a: Maybe<&2, Nt.Wd>, b: Maybe<&2, Sa.Wds()>, +w: Nt.Wd, +vs: Sa.Wds(), e: {Nt.Wds.cons(a, b) == Some{Con{w, vs}} : Maybe<&2, Sa.Wds()>}) -> K.P2({a == Some{w} : Maybe<&2, Nt.Wd>}, {b == Some{vs} : Maybe<&2, Sa.Wds()>}):
   match a b:
@@ -68,9 +68,9 @@ def both(a: Maybe<&2, Nt.Wd>, b: Maybe<&2, Sa.Wds()>, +w: Nt.Wd, +vs: Sa.Wds(), 
       +q = {K.some.inj(Sa.Wds(), Con{x, xs}, Con{w, vs}, e) : {Con{x, xs} == Con{w, vs} : Sa.Wds()}}
       (Equal.cong(Sa.Wds(), Maybe<&2, Nt.Wd>, l => Some{first(l, x)}, Con{x, xs}, Con{w, vs}, q), Equal.cong(Sa.Wds(), Maybe<&2, Sa.Wds()>, l => Some{later(l)}, Con{x, xs}, Con{w, vs}, q))
     case Some{+x} None{}:
-      K.none.some(Sa.Wds(), K.P2({Some{x} == Some{w} : Maybe<&2, Nt.Wd>}, {None{} == Some{vs} : Maybe<&2, Sa.Wds()>}), Con{w, vs}, e)
+      K.none.some(Sa.Wds(), K.P2({a == Some{w} : Maybe<&2, Nt.Wd>}, {b == Some{vs} : Maybe<&2, Sa.Wds()>}), Con{w, vs}, e)
     case None{} +b0:
-      K.none.some(Sa.Wds(), K.P2({None{} == Some{w} : Maybe<&2, Nt.Wd>}, {b0 == Some{vs} : Maybe<&2, Sa.Wds()>}), Con{w, vs}, e)
+      K.none.some(Sa.Wds(), K.P2({a == Some{w} : Maybe<&2, Nt.Wd>}, {b0 == Some{vs} : Maybe<&2, Sa.Wds()>}), Con{w, vs}, e)
 
 # the word w is on the stack, after the flag so far. qs: the code after it
 def next(+w: Nt.Wd, +hx: U32, +lx: U32, +fw: {Nt.Wd.is_flagged(w) == True{} : Bool}, +b0: Bool, +c: Bool, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Ms.Two, +pages: Nat, +oks: List<&2, Bool>, +qs: Pc.Is(), +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +rd: Fg.InLocals(t, ls), +md: Nu.Made(n), ri: Re.Is(n, w, hx, lx), ih: @+b: Bool -> @+h2: U32 -> @+l2: U32 -> Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, qs, Con{Fg.El.w{Nl.Flag(b), 0}, st}, h2, l2, ps, Con{Fg.El.w{Nl.Flag(Bool.and(b, c)), 0}, st})) ->
@@ -149,7 +149,7 @@ def or.none(b: Bool, c: Bool, h: {Bool.or(b, c) == False{} : Bool}) -> K.P2({b =
     case True{} False{}:
       (h, {==})
     case True{} True{}:
-      K.ft(K.P2({True{} == False{} : Bool}, {True{} == False{} : Bool}), h)
+      K.ft(K.P2({b == False{} : Bool}, {b == False{} : Bool}), h)
 
 def not.no(+e: Nt.Exp, +rest: List<&2, Nt.Exp>, h: {Nk.is_no(Em.Exps.known(Con{e, rest})) == False{} : Bool}) -> K.P2({Nk.is_no(Em.Exp.known(e)) == False{} : Bool}, {Nk.is_no(Em.Exps.known(rest)) == False{} : Bool}):
   or.none(Nk.is_no(Em.Exp.known(e)), Nk.is_no(Em.Exps.known(rest)), (%Nk.no.and(Em.Exp.known(e), Em.Exps.known(rest)) : {_ == False{} : Bool}; h : {Bool.or(Nk.is_no(Em.Exp.known(e)), Nk.is_no(Em.Exps.known(rest))) == False{} : Bool}))
@@ -170,15 +170,15 @@ def flags(es: List<&2, Nt.Exp>, us: Sa.Wds(), xs: Pc.Els(), +b0: Bool, +i: Nat, 
         b => h2 => l2 => (%Equal.sym(U32, U32.add(Ar.Off(i), 8), Ar.Off(1n+i), Ar.off.next(i)) : Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Flags.put(er, j, _, ps), Con{Fg.El.w{Nl.Flag(b), 0}, st}, h2, l2, ps, Con{Fg.El.w{Nl.Flag(Bool.and(b, Nt.Wd.all_data(ur))), 0}, st});
           flags(er, ur, xr, b, 1n+i, a, j, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, pages, oks, ps, st, h2, l2, rd, at, ap, few, md, hp, ws, m, m2, gs, s, fit2, sd2, Nm.bound.next(Sa.Len(ur), i, a, A.Pages.words(pages), bd), K.and.r(Nt.Wd.is_flagged(w), Nt.Wd.all_flagged(ur), fl), K.p2.snd({Nk.is_no(Em.Exp.known(e)) == False{} : Bool}, {Nk.is_no(Em.Exps.known(er)) == False{} : Bool}, nb), K.p2.snd({Nt.Exp.run(e, ws, m, gs, pages) == Some{w} : Maybe<&2, Nt.Wd>}, {Nt.Exp.runs(er, ws, m, gs, pages) == Some{ur} : Maybe<&2, Sa.Wds()>}, eb))
           : Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Flags.put(er, j, U32.add(Ar.Off(i), 8), ps), Con{Fg.El.w{Nl.Flag(b), 0}, st}, h2, l2, ps, Con{Fg.El.w{Nl.Flag(Bool.and(b, Nt.Wd.all_data(ur))), 0}, st})))
-    case Nil{} Nil{} Con{+x, +xr}:
-      K.ff(Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Flags.put(Nil{}, j, Ar.Off(i), ps), Con{Fg.El.w{Nl.Flag(b0), 0}, st}, h, l, ps, Con{Fg.El.w{Nl.Flag(Bool.and(b0, Nt.Wd.all_data(Nil{}))), 0}, st}), fit)
-    case Nil{} Con{+w, +ur} +xs0:
-      K.ff(Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Flags.put(Nil{}, j, Ar.Off(i), ps), Con{Fg.El.w{Nl.Flag(b0), 0}, st}, h, l, ps, Con{Fg.El.w{Nl.Flag(Bool.and(b0, Nt.Wd.all_data(Con{w, ur}))), 0}, st}), fit)
-    case Con{+e, +er} Nil{} +xs0:
-      K.ff(Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Flags.put(Con{e, er}, j, Ar.Off(i), ps), Con{Fg.El.w{Nl.Flag(b0), 0}, st}, h, l, ps, Con{Fg.El.w{Nl.Flag(Bool.and(b0, Nt.Wd.all_data(Nil{}))), 0}, st}), fit)
-    case Con{+e, +er} Con{+w, +ur} Nil{}:
-      K.ff(Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Flags.put(Con{e, er}, j, Ar.Off(i), ps), Con{Fg.El.w{Nl.Flag(b0), 0}, st}, h, l, ps, Con{Fg.El.w{Nl.Flag(Bool.and(b0, Nt.Wd.all_data(Con{w, ur}))), 0}, st}), fit)
-    case Con{+e, +er} Con{+w, +ur} Con{Fg.El.u{+x}, +xr}:
-      K.ff(Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Flags.put(Con{e, er}, j, Ar.Off(i), ps), Con{Fg.El.w{Nl.Flag(b0), 0}, st}, h, l, ps, Con{Fg.El.w{Nl.Flag(Bool.and(b0, Nt.Wd.all_data(Con{w, ur}))), 0}, st}), fit)
-    case Con{+e, +er} Con{+w, +ur} Con{Fg.El.t{+x}, +xr}:
-      K.ff(Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Flags.put(Con{e, er}, j, Ar.Off(i), ps), Con{Fg.El.w{Nl.Flag(b0), 0}, st}, h, l, ps, Con{Fg.El.w{Nl.Flag(Bool.and(b0, Nt.Wd.all_data(Con{w, ur}))), 0}, st}), fit)
+    case Nil{} Nil{} Con{_, _}:
+      K.ff(Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Flags.put(es, j, Ar.Off(i), ps), Con{Fg.El.w{Nl.Flag(b0), 0}, st}, h, l, ps, Con{Fg.El.w{Nl.Flag(Bool.and(b0, Nt.Wd.all_data(es))), 0}, st}), fit)
+    case Nil{} Con{_, _} +xs0:
+      K.ff(Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Flags.put(es, j, Ar.Off(i), ps), Con{Fg.El.w{Nl.Flag(b0), 0}, st}, h, l, ps, Con{Fg.El.w{Nl.Flag(Bool.and(b0, Nt.Wd.all_data(us))), 0}, st}), fit)
+    case Con{_, _} Nil{} +xs0:
+      K.ff(Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Flags.put(es, j, Ar.Off(i), ps), Con{Fg.El.w{Nl.Flag(b0), 0}, st}, h, l, ps, Con{Fg.El.w{Nl.Flag(Bool.and(b0, Nt.Wd.all_data(us))), 0}, st}), fit)
+    case Con{_, _} Con{_, _} Nil{}:
+      K.ff(Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Flags.put(es, j, Ar.Off(i), ps), Con{Fg.El.w{Nl.Flag(b0), 0}, st}, h, l, ps, Con{Fg.El.w{Nl.Flag(Bool.and(b0, Nt.Wd.all_data(us))), 0}, st}), fit)
+    case Con{_, _} Con{_, _} Con{Fg.El.u{_}, _}:
+      K.ff(Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Flags.put(es, j, Ar.Off(i), ps), Con{Fg.El.w{Nl.Flag(b0), 0}, st}, h, l, ps, Con{Fg.El.w{Nl.Flag(Bool.and(b0, Nt.Wd.all_data(us))), 0}, st}), fit)
+    case Con{_, _} Con{_, _} Con{Fg.El.t{_}, _}:
+      K.ff(Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Flags.put(es, j, Ar.Off(i), ps), Con{Fg.El.w{Nl.Flag(b0), 0}, st}, h, l, ps, Con{Fg.El.w{Nl.Flag(Bool.and(b0, Nt.Wd.all_data(us))), 0}, st}), fit)

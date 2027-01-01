@@ -23,18 +23,18 @@ def eq.cmp(c: Cmp, h: B(Cmp.is_eq(c))) -> {c == EQ{} : Cmp}:
     case EQ{}:
       {==}
     case LT{}:
-      K.ff({LT{} == EQ{} : Cmp}, h)
+      K.ff({c == EQ{} : Cmp}, h)
     case GT{}:
-      K.ff({GT{} == EQ{} : Cmp}, h)
+      K.ff({c == EQ{} : Cmp}, h)
 
 def anti.cmp(c: Cmp, h: B(Cmp.is_le(c)), g: B(Cmp.is_le(Ord.flip(c)))) -> {c == EQ{} : Cmp}:
   match c:
     case EQ{}:
       {==}
     case LT{}:
-      K.ff({LT{} == EQ{} : Cmp}, g)
+      K.ff({c == EQ{} : Cmp}, g)
     case GT{}:
-      K.ff({GT{} == EQ{} : Cmp}, h)
+      K.ff({c == EQ{} : Cmp}, h)
 
 def eq.of(+x: U32, +y: U32, h: B(U32.is_eq(x, y))) -> {x == y : U32}:
   Ord.u32.eq(x, y, eq.cmp(U32.cmp(x, y), h))
@@ -57,7 +57,7 @@ def trans.go(+x: U32, +y: U32, +z: U32, c: Cmp, d: Cmp, ec: {U32.cmp(x, y) == c 
       %Ord.u32.eq(y, z, ed) : B(U32.is_le(x, _))
       hy
     case LT{} LT{}:
-      %Equal.sym(Cmp, U32.cmp(x, z), LT{}, Ord.u32.trans(x, y, z, ec, ed)) : B(Cmp.is_le(_))
+      %Equal.sym(Cmp, U32.cmp(x, z), c, Ord.u32.trans(x, y, z, ec, ed)) : B(Cmp.is_le(_))
       {==}
     case LT{} GT{}:
       K.ff(B(U32.is_le(x, z)), g)
@@ -101,11 +101,11 @@ def head.go(b: Bool, +x: U32, r: Us(), +z: U32, eb: {U32.is_eq(z, x) == b : Bool
 def sorted.head(r: Us(), +x: U32, +z: U32, +h: B(S.U32s.is_sorted(Con{x, r})), m: In(z, Con{x, r})) -> B(U32.is_le(x, z)):
   match r:
     case Nil{}:
-      head.go(U32.is_eq(z, x), x, Nil{}, z, {==}, m, n => K.ff(B(U32.is_le(x, z)), n))
+      head.go(U32.is_eq(z, x), x, r, z, {==}, m, n => K.ff(B(U32.is_le(x, z)), n))
     case Con{+y, +t}:
-      +l = K.and.l(U32.is_le(x, y), S.U32s.is_sorted(Con{y, t}), h)
-      +st = K.and.r(U32.is_le(x, y), S.U32s.is_sorted(Con{y, t}), h)
-      head.go(U32.is_eq(z, x), x, Con{y, t}, z, {==}, m, n => le.trans(x, y, z, l, sorted.head(t, y, z, st, n)))
+      +l = K.and.l(U32.is_le(x, y), S.U32s.is_sorted(r), h)
+      +st = K.and.r(U32.is_le(x, y), S.U32s.is_sorted(r), h)
+      head.go(U32.is_eq(z, x), x, r, z, {==}, m, n => le.trans(x, y, z, l, sorted.head(t, y, z, st, n)))
 
 def eq.refl(+x: U32) -> B(U32.is_eq(x, x)):
   %Equal.sym(Cmp, U32.cmp(x, x), EQ{}, Ord.u32.refl(x)) :
@@ -216,7 +216,7 @@ def back.hit(c: Bool, +x: U32, +y: U32, +t: Us(), +z: U32, -zs: Us(), ec: {U32.i
 def remove.back(ys: Us(), +x: U32, +z: U32, -zs: Us(), e: {S.U32s.remove(x, ys) == Some{zs} : Maybe<&2, Us()>}, i: In(z, zs)) -> In(z, ys):
   match ys:
     case Nil{}:
-      K.none.some(Us(), In(z, Nil{}), zs, e)
+      K.none.some(Us(), In(z, ys), zs, e)
     case Con{+y, +t}:
       back.hit(U32.is_eq(x, y), x, y, t, z, zs, {==}, e, i, w => ew => iw => remove.back(t, x, z, w, ew, iw))
 
@@ -242,9 +242,9 @@ def perm.at(m: Maybe<&2, Us()>, +x: U32, r: Us(), ys: Us(), +z: U32, em: {S.U32s
 def perm.in(xs: Us(), +ys: Us(), +z: U32, p: B(S.U32s.is_perm(xs, ys)), i: In(z, ys)) -> In(z, xs):
   match xs ys:
     case Nil{} Nil{}:
-      K.ff(In(z, Nil{}), i)
-    case Nil{} Con{y, t}:
-      K.ff(In(z, Nil{}), p)
+      K.ff(In(z, xs), i)
+    case Nil{} Con{_, _}:
+      K.ff(In(z, xs), p)
     case Con{+x, +r} ys:
       perm.at(S.U32s.remove(x, ys), x, r, ys, z, {==}, p, i, zs => pz => iz => perm.in(r, zs, z, pz, iz))
 
@@ -284,7 +284,7 @@ def cons.two(m1: Maybe<&2, Us()>, m2: Maybe<&2, Us()>, +x: U32, +w: U32, +r: Us(
       K.none.some(Us(), B(S.U32s.is_perm(zs, r)), zs, e)
     case Some{+r1} Some{+r2}:
       %K.some.inj(Us(), Con{w, r2}, zs, e) : B(S.U32s.is_perm(_, r))
-      %Equal.sym(Maybe<&2, Us()>, S.U32s.remove(w, r), Some{r1}, em1) : B(S.U32s.is_perm.of(_, ys => S.U32s.is_perm(r2, ys)))
+      %Equal.sym(Maybe<&2, Us()>, S.U32s.remove(w, r), m1, em1) : B(S.U32s.is_perm.of(_, ys => S.U32s.is_perm(r2, ys)))
       k(r1, r2, em2, p)
 
 def cons.hit(c: Bool, +x: U32, +w: U32, +r: Us(), +rest: Us(), -zs: Us(), p: B(S.U32s.is_perm.of(S.U32s.remove.if(c, x, r, u => S.U32s.remove(w, r)), ys => S.U32s.is_perm(rest, ys))),
@@ -322,18 +322,18 @@ def sort.go(a: Us(), b: Us(), +xs: Us(), +sa: B(S.U32s.is_sorted(a)), +pa: B(S.U
     case Nil{} Nil{}:
       {==}
     case Nil{} Con{+y, +rb}:
-      K.ff({Nil{} == Con{y, rb} : Us()}, perm.in.l(xs, Nil{}, y, pa, perm.in(xs, Con{y, rb}, y, pb, in.head(y, rb))))
+      K.ff({a == b : Us()}, perm.in.l(xs, a, y, pa, perm.in(xs, b, y, pb, in.head(y, rb))))
     case Con{+x, +ra} Nil{}:
-      K.ff({Con{x, ra} == Nil{} : Us()}, perm.in.l(xs, Nil{}, x, pb, perm.in(xs, Con{x, ra}, x, pa, in.head(x, ra))))
+      K.ff({a == b : Us()}, perm.in.l(xs, b, x, pb, perm.in(xs, a, x, pa, in.head(x, ra))))
     case Con{+x, +ra} Con{+y, +rb}:
-      +lxy = sorted.head(ra, x, y, sa, perm.in.l(xs, Con{x, ra}, y, pa, perm.in(xs, Con{y, rb}, y, pb, in.head(y, rb))))
-      +lyx = sorted.head(rb, y, x, sb, perm.in.l(xs, Con{y, rb}, x, pb, perm.in(xs, Con{x, ra}, x, pa, in.head(x, ra))))
+      +lxy = sorted.head(ra, x, y, sa, perm.in.l(xs, a, y, pa, perm.in(xs, b, y, pb, in.head(y, rb))))
+      +lyx = sorted.head(rb, y, x, sb, perm.in.l(xs, b, x, pb, perm.in(xs, a, x, pa, in.head(x, ra))))
       +exy = le.anti(x, y, lxy, lyx)
       +pb2 = {(%Equal.sym(U32, x, y, exy) : B(S.U32s.is_perm(xs, Con{_, rb})); pb) : B(S.U32s.is_perm(xs, Con{x, rb}))}
-      +era = {sort.step(S.U32s.remove(x, xs), x, ra, rb, xs, {==}, perm.in(xs, Con{x, ra}, x, pa, in.head(x, ra)), pa, pb2,
+      +era = {sort.step(S.U32s.remove(x, xs), x, ra, rb, xs, {==}, perm.in(xs, a, x, pa, in.head(x, ra)), pa, pb2,
         ys => qa => qb => sort.go(ra, rb, ys, sorted.tail(x, ra, sa), qa, sorted.tail(y, rb, sb), qb)) : {ra == rb : Us()}}
-      %Equal.sym(U32, x, y, exy) : {Con{_, ra} == Con{y, rb} : Us()}
-      %Equal.sym(Us(), ra, rb, era) : {Con{y, _} == Con{y, rb} : Us()}
+      %Equal.sym(U32, x, y, exy) : {Con{_, ra} == b : Us()}
+      %Equal.sym(Us(), ra, rb, era) : {Con{y, _} == b : Us()}
       {==}
 
 def S.sort_unique(xs, a, b, ha, hb):
@@ -345,8 +345,8 @@ def perm.nil(a: Us(), h: B(S.U32s.is_perm(a, Nil{}))) -> {a == Nil{} : Us()}:
   match a:
     case Nil{}:
       {==}
-    case Con{x, r}:
-      K.ff({Con{x, r} == Nil{} : Us()}, h)
+    case Con{_, _}:
+      K.ff({a == Nil{} : Us()}, h)
 
 # Permutations, as an order of lists
 # ----------------------------------
@@ -411,7 +411,7 @@ def app.hit(c: Bool, +w: U32, +r: Us(), +b: Us(), +x: U32, -a2: Us(), e: {S.U32s
 def remove.app(a: Us(), +x: U32, -a2: Us(), +b: Us(), e: {S.U32s.remove(x, a) == Some{a2} : Maybe<&2, Us()>}) -> {S.U32s.remove(x, app(a, b)) == Some{app(a2, b)} : Maybe<&2, Us()>}:
   match a:
     case Nil{}:
-      K.none.some(Us(), {S.U32s.remove(x, app(Nil{}, b)) == Some{app(a2, b)} : Maybe<&2, Us()>}, a2, e)
+      K.none.some(Us(), {S.U32s.remove(x, app(a, b)) == Some{app(a2, b)} : Maybe<&2, Us()>}, a2, e)
     case Con{+w, +r}:
       app.hit(U32.is_eq(x, w), w, r, b, x, a2, e, a3 => e3 => remove.app(r, x, a3, b, e3))
 
@@ -419,8 +419,8 @@ def nil.of(a: Us(), h: B(S.U32s.is_nil(a))) -> {a == Nil{} : Us()}:
   match a:
     case Nil{}:
       {==}
-    case Con{x, r}:
-      K.ff({Con{x, r} == Nil{} : Us()}, h)
+    case Con{_, _}:
+      K.ff({a == Nil{} : Us()}, h)
 
 def app.at(m: Maybe<&2, Us()>, +x: U32, +r: Us(), +a2: Us(), +b: Us(), +b2: Us(), em: {S.U32s.remove(x, a2) == m : Maybe<&2, Us()>}, h: B(S.U32s.is_perm.of(m, zs => S.U32s.is_perm(r, zs))),
   k: @+a3: Us() -> @h3: P(r, a3) -> P(app(r, b), app(a3, b2))) -> P(Con{x, app(r, b)}, app(a2, b2)):
@@ -434,7 +434,7 @@ def app.at(m: Maybe<&2, Us()>, +x: U32, +r: Us(), +a2: Us(), +b: Us(), +b2: Us()
 def perm.app(a: Us(), +a2: Us(), +b: Us(), +b2: Us(), h: P(a, a2), g: P(b, b2)) -> P(app(a, b), app(a2, b2)):
   match a:
     case Nil{}:
-      (%Equal.sym(Us(), a2, Nil{}, nil.of(a2, h)) : P(b, app(_, b2)); g)
+      (%Equal.sym(Us(), a2, a, nil.of(a2, h)) : P(b, app(_, b2)); g)
     case Con{+x, +r}:
       app.at(S.U32s.remove(x, a2), x, r, a2, b, b2, {==}, h, a3 => h3 => perm.app(r, a3, b, b2, h3, g))
 
@@ -442,16 +442,16 @@ def sym.at(m: Maybe<&2, Us()>, +y: U32, +t: Us(), +a: Us(), +em: {S.U32s.remove(
   B(S.U32s.is_perm.of(m, zs => S.U32s.is_perm(t, zs))):
   match m:
     case None{}:
-      K.ff(B(S.U32s.is_perm.of(None{}, zs => S.U32s.is_perm(t, zs))), hm)
+      K.ff(B(S.U32s.is_perm.of(m, zs => S.U32s.is_perm(t, zs))), hm)
     case Some{+a2}:
       k(a2, perm.cons(a, y, t, a2, h, em))
 
 def perm.sym(b: Us(), +a: Us(), +h: P(a, b)) -> P(b, a):
   match b:
     case Nil{}:
-      (%Equal.sym(Us(), a, Nil{}, perm.nil(a, h)) : P(Nil{}, _); {==})
+      (%Equal.sym(Us(), a, b, perm.nil(a, h)) : P(b, _); {==})
     case Con{+y, +t}:
-      sym.at(S.U32s.remove(y, a), y, t, a, {==}, perm.in(a, Con{y, t}, y, h, in.head(y, t)), h, a2 => h2 => perm.sym(t, a2, h2))
+      sym.at(S.U32s.remove(y, a), y, t, a, {==}, perm.in(a, b, y, h, in.head(y, t)), h, a2 => h2 => perm.sym(t, a2, h2))
 
 # taking out x and taking out w, in either order, leave the same list
 def Comm(+x: U32, +w: U32, zs1: Us(), zs2: Us()) -> Data:
@@ -466,7 +466,7 @@ def comm.tf(m2: Maybe<&2, Us()>, +x: U32, +w: U32, +v: U32, +t: Us(), -zs1: Us()
     case None{}:
       K.none.some(Us(), Comm(x, w, zs1, zs2), zs2, e2)
     case Some{+t2}:
-      +q = {(%Equal.sym(Bool, U32.is_eq(w, v), True{}, ecw) : {S.U32s.remove.if(_, v, t2, u => S.U32s.remove(w, t2)) == Some{t2} : Maybe<&2, Us()>}; {==}) : {S.U32s.remove(w, Con{v, t2}) == Some{t2} : Maybe<&2, Us()>}}
+      +q = {(%Equal.sym(Bool, U32.is_eq(w, v), True{}, ecw) : {S.U32s.remove.if(_, v, t2, u => S.U32s.remove(w, t2)) == m2 : Maybe<&2, Us()>}; {==}) : {S.U32s.remove(w, Con{v, t2}) == m2 : Maybe<&2, Us()>}}
       (%i1 : Comm(x, w, _, zs2); (%K.some.inj(Us(), Con{v, t2}, zs2, e2) : Comm(x, w, t, _); (t2, em2, q)))
 
 def comm.ft(m1: Maybe<&2, Us()>, +x: U32, +w: U32, +v: U32, +t: Us(), -zs1: Us(), -zs2: Us(), em1: {S.U32s.remove(w, t) == m1 : Maybe<&2, Us()>},
@@ -475,7 +475,7 @@ def comm.ft(m1: Maybe<&2, Us()>, +x: U32, +w: U32, +v: U32, +t: Us(), -zs1: Us()
     case None{}:
       K.none.some(Us(), Comm(x, w, zs1, zs2), zs1, e1)
     case Some{+t1}:
-      +q = {(%Equal.sym(Bool, U32.is_eq(x, v), True{}, ecx) : {S.U32s.remove.if(_, v, t1, u => S.U32s.remove(x, t1)) == Some{t1} : Maybe<&2, Us()>}; {==}) : {S.U32s.remove(x, Con{v, t1}) == Some{t1} : Maybe<&2, Us()>}}
+      +q = {(%Equal.sym(Bool, U32.is_eq(x, v), True{}, ecx) : {S.U32s.remove.if(_, v, t1, u => S.U32s.remove(x, t1)) == m1 : Maybe<&2, Us()>}; {==}) : {S.U32s.remove(x, Con{v, t1}) == m1 : Maybe<&2, Us()>}}
       (%i2 : Comm(x, w, zs1, _); (%K.some.inj(Us(), Con{v, t1}, zs1, e1) : Comm(x, w, _, t); (t1, q, em1)))
 
 def comm.next(+x: U32, +v: U32, +t1: Us(), +z: Us(), ec: {U32.is_eq(x, v) == False{} : Bool}, r: {S.U32s.remove(x, t1) == Some{z} : Maybe<&2, Us()>}) -> {S.U32s.remove(x, Con{v, t1}) == Some{Con{v, z}} : Maybe<&2, Us()>}:
@@ -506,7 +506,7 @@ def comm.hit(cw: Bool, cx: Bool, +x: U32, +w: U32, +v: U32, +t: Us(), -zs1: Us()
     case True{} True{}:
       +n1 = {(%eq.of(x, v, ecx) : {U32.is_eq(_, w) == False{} : Bool}; ne) : {U32.is_eq(v, w) == False{} : Bool}}
       +n2 = {(%eq.of(w, v, ecw) : {U32.is_eq(v, _) == False{} : Bool}; n1) : {U32.is_eq(v, v) == False{} : Bool}}
-      K.ft(Comm(x, w, zs1, zs2), Equal.trans(Bool, True{}, U32.is_eq(v, v), False{}, Equal.sym(Bool, U32.is_eq(v, v), True{}, eq.refl(v)), n2))
+      K.ft(Comm(x, w, zs1, zs2), Equal.trans(Bool, cw, U32.is_eq(v, v), False{}, Equal.sym(Bool, U32.is_eq(v, v), cw, eq.refl(v)), n2))
     case True{} False{}:
       comm.tf(S.U32s.remove(x, t), x, w, v, t, zs1, zs2, {==}, K.some.inj(Us(), t, zs1, e1), e2, ecw)
     case False{} True{}:
@@ -562,7 +562,7 @@ def trans.two(m2: Maybe<&2, Us()>, +x: U32, +r: Us(), +b2: Us(), +c: Us(), em2: 
   B(S.U32s.is_perm.of(m2, zs => S.U32s.is_perm(r, zs))):
   match m2:
     case None{}:
-      K.ff(B(S.U32s.is_perm.of(None{}, zs => S.U32s.is_perm(r, zs))), hm)
+      K.ff(B(S.U32s.is_perm.of(m2, zs => S.U32s.is_perm(r, zs))), hm)
     case Some{+c2}:
       k(c2, em2)
 
@@ -591,9 +591,9 @@ def perm.app.nil(a: Us()) -> {app(a, Nil{}) == a : Us()}:
 def perm.comm(a: Us(), +b: Us()) -> P(app(a, b), app(b, a)):
   match a:
     case Nil{}:
-      (%Equal.sym(Us(), app(b, Nil{}), b, perm.app.nil(b)) : P(b, _); perm.refl(b))
+      (%Equal.sym(Us(), app(b, a), b, perm.app.nil(b)) : P(b, _); perm.refl(b))
     case Con{+x, +r}:
-      perm.trans(Con{x, app(r, b)}, Con{x, app(b, r)}, app(b, Con{x, r}), perm.cons.of(x, app(r, b), app(b, r), perm.comm(r, b)), perm.sym(Con{x, app(b, r)}, app(b, Con{x, r}), perm.mid(b, x, r)))
+      perm.trans(Con{x, app(r, b)}, Con{x, app(b, r)}, app(b, a), perm.cons.of(x, app(r, b), app(b, r), perm.comm(r, b)), perm.sym(Con{x, app(b, r)}, app(b, a), perm.mid(b, x, r)))
 
 def merge.hit.perm(c: Bool, +x: U32, +a: Us(), +y: U32, +b: Us(), +p: Nat, ih1: P(app(a, Con{y, b}), S.Sort.merge.go(p, a, Con{y, b})), ih2: P(app(Con{x, a}, b), S.Sort.merge.go(p, Con{x, a}, b))) ->
   P(Con{x, app(a, Con{y, b})}, S.Sort.merge.if(c, x, y, u => S.Sort.merge.go(p, a, Con{y, b}), u => S.Sort.merge.go(p, Con{x, a}, b))):
@@ -609,11 +609,11 @@ def mgo.perm(n: Nat, xs: Us(), ys: Us()) -> P(app(xs, ys), S.Sort.merge.go(n, xs
     case _ Nil{} ys:
       perm.refl(ys)
     case _ Con{+x, +a} Nil{}:
-      (%Equal.sym(Us(), app(Con{x, a}, Nil{}), Con{x, a}, perm.app.nil(Con{x, a})) : P(_, Con{x, a}); perm.refl(Con{x, a}))
+      (%Equal.sym(Us(), app(xs, ys), xs, perm.app.nil(xs)) : P(_, xs); perm.refl(xs))
     case 0n Con{+x, +a} Con{+y, +b}:
-      perm.refl(app(Con{x, a}, Con{y, b}))
+      perm.refl(app(xs, ys))
     case 1n++p Con{+x, +a} Con{+y, +b}:
-      merge.hit.perm(U32.is_le(x, y), x, a, y, b, p, mgo.perm(p, a, Con{y, b}), mgo.perm(p, Con{x, a}, b))
+      merge.hit.perm(U32.is_le(x, y), x, a, y, b, p, mgo.perm(p, a, ys), mgo.perm(p, xs, b))
 
 # z is at most the first number of l
 def Low(+z: U32, l: Us()) -> Bool:
@@ -631,21 +631,21 @@ def sorted.cons(+z: U32, l: Us(), lo: B(Low(z, l)), s: Sorted(l)) -> Sorted(Con{
     case Nil{}:
       {==}
     case Con{+h, +t}:
-      K.and.i(U32.is_le(z, h), S.U32s.is_sorted(Con{h, t}), lo, s)
+      K.and.i(U32.is_le(z, h), S.U32s.is_sorted(l), lo, s)
 
 def sorted.low(+x: U32, a: Us(), s: Sorted(Con{x, a})) -> B(Low(x, a)):
   match a:
     case Nil{}:
       {==}
     case Con{+h, +t}:
-      K.and.l(U32.is_le(x, h), S.U32s.is_sorted(Con{h, t}), s)
+      K.and.l(U32.is_le(x, h), S.U32s.is_sorted(a), s)
 
 def total.cmp(c: Cmp, h: {Cmp.is_le(c) == False{} : Bool}) -> B(Cmp.is_le(Ord.flip(c))):
   match c:
     case LT{}:
-      K.ft(B(Cmp.is_le(Ord.flip(LT{}))), h)
+      K.ft(B(Cmp.is_le(Ord.flip(c))), h)
     case EQ{}:
-      K.ft(B(Cmp.is_le(Ord.flip(EQ{}))), h)
+      K.ft(B(Cmp.is_le(Ord.flip(c))), h)
     case GT{}:
       {==}
 
@@ -666,9 +666,9 @@ def mgo.low(n: Nat, xs: Us(), ys: Us(), +z: U32, lx: B(Low(z, xs)), ly: B(Low(z,
   match n xs ys:
     case _ Nil{} ys:
       ly
-    case _ Con{+x, +a} Nil{}:
+    case _ Con{_, _} Nil{}:
       lx
-    case 0n Con{+x, +a} Con{+y, +b}:
+    case 0n Con{_, _} Con{_, _}:
       lx
     case 1n++p Con{+x, +a} Con{+y, +b}:
       low.hit(U32.is_le(x, y), x, a, y, b, p, z, lx, ly)
@@ -693,14 +693,14 @@ def mgo.sorted(n: Nat, xs: Us(), ys: Us(), +sx: Sorted(xs), +sy: Sorted(ys), +f:
   match n xs ys:
     case _ Nil{} ys:
       sy
-    case _ Con{+x, +a} Nil{}:
+    case _ Con{_, _} Nil{}:
       sx
-    case 0n Con{+x, +a} Con{+y, +b}:
-      K.ff(Sorted(S.Sort.merge.go(0n, Con{x, a}, Con{y, b})), f)
+    case 0n Con{_, _} Con{_, _}:
+      K.ff(Sorted(S.Sort.merge.go(0n, xs, ys)), f)
     case 1n++p Con{+x, +a} Con{+y, +b}:
       sorted.hit(U32.is_le(x, y), x, a, y, b, p, {==}, sx, sy,
-        mgo.sorted(p, a, Con{y, b}, sorted.tail(x, a, sx), sy, f),
-        mgo.sorted(p, Con{x, a}, b, sx, sorted.tail(y, b, sy), fits.r(List.length(&2, U32, a), List.length(&2, U32, b), p, f)))
+        mgo.sorted(p, a, ys, sorted.tail(x, a, sx), sy, f),
+        mgo.sorted(p, xs, b, sx, sorted.tail(y, b, sy), fits.r(List.length(&2, U32, a), List.length(&2, U32, b), p, f)))
 
 def len.hit(c: Bool, +x: U32, +a: Us(), +y: U32, +b: Us(), +p: Nat, l1: {len(S.Sort.merge.go(p, a, Con{y, b})) == Nat.add(len(a), 1n+len(b)) : Nat},
   l2: {len(S.Sort.merge.go(p, Con{x, a}, b)) == Nat.add(1n+len(a), len(b)) : Nat}) ->
@@ -717,12 +717,12 @@ def mgo.len(n: Nat, xs: Us(), ys: Us()) -> {len(S.Sort.merge.go(n, xs, ys)) == N
   match n xs ys:
     case _ Nil{} ys:
       {==}
-    case _ Con{+x, +a} Nil{}:
+    case _ Con{_, +a} Nil{}:
       Equal.cong(Nat, Nat, k => 1n+k, len(a), Nat.add(len(a), 0n), Equal.sym(Nat, Nat.add(len(a), 0n), len(a), K.add.zero(len(a))))
     case 0n Con{+x, +a} Con{+y, +b}:
-      K.len.app(U32, Con{x, a}, Con{y, b})
+      K.len.app(U32, xs, ys)
     case 1n++p Con{+x, +a} Con{+y, +b}:
-      len.hit(U32.is_le(x, y), x, a, y, b, p, mgo.len(p, a, Con{y, b}), mgo.len(p, Con{x, a}, b))
+      len.hit(U32.is_le(x, y), x, a, y, b, p, mgo.len(p, a, ys), mgo.len(p, xs, b))
 
 def Size(+n: Nat, xs: Us()) -> Data:
   B(Nat.is_eq(n, len(xs)))
@@ -742,7 +742,7 @@ def size.of(+m: Nat, +n: Nat, +xs: Us(), +ys: Us(), em: Size(m, xs), en: Size(n,
 def cat(ls: List<&2, S.Sort.Sized()>) -> Us():
   match ls:
     case Nil{}:
-      Nil{}
+      ls
     case Con{(_, b), r}:
       app(b, cat(r))
 
@@ -779,7 +779,7 @@ def push.hit(c: Bool, +n: Nat, +a: Us(), +m: Nat, +b: Us(), +rest: List<&2, S.So
 def push.ok(st: List<&2, S.Sort.Sized()>, +n: Nat, +a: Us(), +sa: Sorted(a), +ea: Size(n, a), +ss: B(all.ok(st))) -> Pushed(st, n, a):
   match st:
     case Nil{}:
-      (K.and.i(Bool.and(S.U32s.is_sorted(a), Nat.is_eq(n, len(a))), True{}, K.and.i(S.U32s.is_sorted(a), Nat.is_eq(n, len(a)), sa, ea), {==}), perm.refl(app(a, Nil{})))
+      (K.and.i(Bool.and(S.U32s.is_sorted(a), Nat.is_eq(n, len(a))), True{}, K.and.i(S.U32s.is_sorted(a), Nat.is_eq(n, len(a)), sa, ea), {==}), perm.refl(app(a, st)))
     case Con{(+m, +b), +rest}:
       push.hit(Nat.is_le(m, n), n, a, m, b, rest, sa, ea, ss, s => d => sd => ed => push.ok(rest, s, d, sd, ed, K.and.r(Bool.and(S.U32s.is_sorted(b), Nat.is_eq(m, len(b))), all.ok(rest), ss)))
 
@@ -875,9 +875,9 @@ def lt.cmp(c: Cmp, h: B(Cmp.is_lt(c))) -> {c == LT{} : Cmp}:
     case LT{}:
       {==}
     case EQ{}:
-      K.ff({EQ{} == LT{} : Cmp}, h)
+      K.ff({c == LT{} : Cmp}, h)
     case GT{}:
-      K.ff({GT{} == LT{} : Cmp}, h)
+      K.ff({c == LT{} : Cmp}, h)
 
 def lt.trans(+x: U32, +y: U32, +z: U32, h: B(U32.is_lt(x, y)), g: B(U32.is_lt(y, z))) -> B(U32.is_lt(x, z)):
   (%Equal.sym(Cmp, U32.cmp(x, z), LT{}, Ord.u32.trans(x, y, z, lt.cmp(U32.cmp(x, y), h), lt.cmp(U32.cmp(y, z), g))) : B(Cmp.is_lt(_)); {==})
@@ -897,7 +897,7 @@ def strict.tail(+x: U32, r: Us(), h: B(S.U32s.is_strict(Con{x, r}))) -> B(S.U32s
     case Nil{}:
       {==}
     case Con{+y, +t}:
-      K.and.r(U32.is_lt(x, y), S.U32s.is_strict(Con{y, t}), h)
+      K.and.r(U32.is_lt(x, y), S.U32s.is_strict(r), h)
 
 def gt.hit(c: Bool, +x: U32, +y: U32, t: Us(), +z: U32, ec: {U32.is_eq(z, y) == c : Bool}, +lxy: B(U32.is_lt(x, y)), m: B(Bool.or(c, S.U32s.has(z, t))), k: Has(z, t) -> B(U32.is_lt(y, z))) -> B(U32.is_lt(x, z)):
   match c:
@@ -912,7 +912,7 @@ def strict.gt(r: Us(), +x: U32, +z: U32, +s: B(S.U32s.is_strict(Con{x, r})), m: 
     case Nil{}:
       K.ff(B(U32.is_lt(x, z)), m)
     case Con{+y, +t}:
-      gt.hit(U32.is_eq(z, y), x, y, t, z, {==}, K.and.l(U32.is_lt(x, y), S.U32s.is_strict(Con{y, t}), s), m, n => strict.gt(t, y, z, strict.tail(x, Con{y, t}, s), n))
+      gt.hit(U32.is_eq(z, y), x, y, t, z, {==}, K.and.l(U32.is_lt(x, y), S.U32s.is_strict(r), s), m, n => strict.gt(t, y, z, strict.tail(x, r, s), n))
 
 def has.hit(c: Bool, +y: U32, t: Us(), +m: Us(), +z: U32, ec: {U32.is_eq(z, y) == c : Bool}, hy: Has(y, m), i: B(Bool.or(c, S.U32s.has(z, t))), k: Has(z, t) -> Has(z, m)) -> Has(z, m):
   match c:
@@ -949,7 +949,7 @@ def strict.skip(+x: U32, +z: U32, t: Us(), +lxz: B(U32.is_lt(x, z)), s: B(S.U32s
       {==}
     case Con{+w, +u}:
       +s = s
-      K.and.i(U32.is_lt(x, w), S.U32s.is_strict(Con{w, u}), lt.trans(x, z, w, lxz, K.and.l(U32.is_lt(z, w), S.U32s.is_strict(Con{w, u}), s)), K.and.r(U32.is_lt(z, w), S.U32s.is_strict(Con{w, u}), s))
+      K.and.i(U32.is_lt(x, w), S.U32s.is_strict(t), lt.trans(x, z, w, lxz, K.and.l(U32.is_lt(z, w), S.U32s.is_strict(t), s)), K.and.r(U32.is_lt(z, w), S.U32s.is_strict(t), s))
 
 # what is above x and in x, then rb, is in rb
 def within.drop(ra: Us(), +x: U32, +rb: Us(), +s: B(S.U32s.is_strict(Con{x, ra})), w: B(S.U32s.within(ra, Con{x, rb}))) -> B(S.U32s.within(ra, rb)):
@@ -958,9 +958,9 @@ def within.drop(ra: Us(), +x: U32, +rb: Us(), +s: B(S.U32s.is_strict(Con{x, ra})
       {==}
     case Con{+z, +t}:
       +w = w
-      +lxz = K.and.l(U32.is_lt(x, z), S.U32s.is_strict(Con{z, t}), s)
+      +lxz = K.and.l(U32.is_lt(x, z), S.U32s.is_strict(ra), s)
       K.and.i(S.U32s.has(z, rb), S.U32s.within(t, rb), or.r(U32.is_eq(z, x), S.U32s.has(z, rb), lt.ne(x, z, lxz), K.and.l(S.U32s.has(z, Con{x, rb}), S.U32s.within(t, Con{x, rb}), w)),
-        within.drop(t, x, rb, strict.skip(x, z, t, lxz, K.and.r(U32.is_lt(x, z), S.U32s.is_strict(Con{z, t}), s)), K.and.r(S.U32s.has(z, Con{x, rb}), S.U32s.within(t, Con{x, rb}), w)))
+        within.drop(t, x, rb, strict.skip(x, z, t, lxz, K.and.r(U32.is_lt(x, z), S.U32s.is_strict(ra), s)), K.and.r(S.U32s.has(z, Con{x, rb}), S.U32s.within(t, Con{x, rb}), w)))
 
 def head.two(c2: Bool, +x: U32, +y: U32, +ra: Us(), ec2: {U32.is_eq(y, x) == c2 : Bool}, +sa: B(S.U32s.is_strict(Con{x, ra})), hy: B(Bool.or(c2, S.U32s.has(y, ra))), lyx: B(U32.is_lt(y, x))) -> {x == y : U32}:
   match c2:
@@ -982,16 +982,16 @@ def set.go(a: Us(), b: Us(), +wab: B(S.U32s.within(a, b)), +wba: B(S.U32s.within
     case Nil{} Nil{}:
       {==}
     case Nil{} Con{+y, +rb}:
-      K.ff({Nil{} == Con{y, rb} : Us()}, K.and.l(S.U32s.has(y, Nil{}), S.U32s.within(rb, Nil{}), wba))
+      K.ff({a == b : Us()}, K.and.l(S.U32s.has(y, a), S.U32s.within(rb, a), wba))
     case Con{+x, +ra} Nil{}:
-      K.ff({Con{x, ra} == Nil{} : Us()}, K.and.l(S.U32s.has(x, Nil{}), S.U32s.within(ra, Nil{}), wab))
+      K.ff({a == b : Us()}, K.and.l(S.U32s.has(x, b), S.U32s.within(ra, b), wab))
     case Con{+x, +ra} Con{+y, +rb}:
-      +exy = head.one(U32.is_eq(x, y), x, y, ra, rb, {==}, sa, sb, K.and.l(S.U32s.has(x, Con{y, rb}), S.U32s.within(ra, Con{y, rb}), wab), K.and.l(S.U32s.has(y, Con{x, ra}), S.U32s.within(rb, Con{x, ra}), wba))
-      +w1 = {(%Equal.sym(U32, x, y, exy) : B(S.U32s.within(ra, Con{_, rb})); K.and.r(S.U32s.has(x, Con{y, rb}), S.U32s.within(ra, Con{y, rb}), wab)) : B(S.U32s.within(ra, Con{x, rb}))}
-      +w2 = {(%exy : B(S.U32s.within(rb, Con{_, ra})); K.and.r(S.U32s.has(y, Con{x, ra}), S.U32s.within(rb, Con{x, ra}), wba)) : B(S.U32s.within(rb, Con{y, ra}))}
+      +exy = head.one(U32.is_eq(x, y), x, y, ra, rb, {==}, sa, sb, K.and.l(S.U32s.has(x, b), S.U32s.within(ra, b), wab), K.and.l(S.U32s.has(y, a), S.U32s.within(rb, a), wba))
+      +w1 = {(%Equal.sym(U32, x, y, exy) : B(S.U32s.within(ra, Con{_, rb})); K.and.r(S.U32s.has(x, b), S.U32s.within(ra, b), wab)) : B(S.U32s.within(ra, Con{x, rb}))}
+      +w2 = {(%exy : B(S.U32s.within(rb, Con{_, ra})); K.and.r(S.U32s.has(y, a), S.U32s.within(rb, a), wba)) : B(S.U32s.within(rb, Con{y, ra}))}
       +er = {set.go(ra, rb, within.drop(ra, x, rb, sa, w1), within.drop(rb, y, ra, sb, w2), strict.tail(x, ra, sa), strict.tail(y, rb, sb)) : {ra == rb : Us()}}
-      %Equal.sym(U32, x, y, exy) : {Con{_, ra} == Con{y, rb} : Us()}
-      %Equal.sym(Us(), ra, rb, er) : {Con{y, _} == Con{y, rb} : Us()}
+      %Equal.sym(U32, x, y, exy) : {Con{_, ra} == b : Us()}
+      %Equal.sym(Us(), ra, rb, er) : {Con{y, _} == b : Us()}
       {==}
 
 def S.set_unique(xs, a, b, ha, hb):
@@ -1043,7 +1043,7 @@ def within.refl(l: Us()) -> B(S.U32s.within(l, l)):
     case Nil{}:
       {==}
     case Con{+x, +r}:
-      K.and.i(S.U32s.has(x, Con{x, r}), S.U32s.within(r, Con{x, r}), has.head(x, r), within.cons(r, x, r, within.refl(r)))
+      K.and.i(S.U32s.has(x, l), S.U32s.within(r, l), has.head(x, r), within.cons(r, x, r, within.refl(r)))
 
 # what is in a list is in a permutation of it
 def perm.within(l: Us(), +xs: Us(), +F: Us(), +w: B(S.U32s.within(l, xs)), +p: P(xs, F)) -> B(S.U32s.within(l, F)):
@@ -1060,9 +1060,9 @@ def lt.of.cmp(c: Cmp, h: B(Cmp.is_le(c)), ne: {Cmp.is_eq(c) == False{} : Bool}) 
     case LT{}:
       {==}
     case EQ{}:
-      K.ft(B(Cmp.is_lt(EQ{})), ne)
+      K.ft(B(Cmp.is_lt(c)), ne)
     case GT{}:
-      K.ff(B(Cmp.is_lt(GT{})), h)
+      K.ff(B(Cmp.is_lt(c)), h)
 
 def lt.of.le(+x: U32, +y: U32, h: B(U32.is_le(x, y)), ne: {U32.is_eq(x, y) == False{} : Bool}) -> B(U32.is_lt(x, y)):
   lt.of.cmp(U32.cmp(x, y), h, ne)
@@ -1080,7 +1080,7 @@ def strict.cons(+z: U32, l: Us(), lo: B(SLow(z, l)), s: B(S.U32s.is_strict(l))) 
     case Nil{}:
       {==}
     case Con{+h, +t}:
-      K.and.i(U32.is_lt(z, h), S.U32s.is_strict(Con{h, t}), lo, s)
+      K.and.i(U32.is_lt(z, h), S.U32s.is_strict(l), lo, s)
 
 def sup.hit(c: Bool, +x: U32, +y: U32, +r: Us(), ec: {U32.is_eq(x, y) == c : Bool}, +ih: B(S.U32s.within(Con{y, r}, S.Set.dedup(Con{y, r})))) ->
   B(S.U32s.within(Con{x, Con{y, r}}, S.Set.dedup.if(c, x, u => S.Set.dedup(Con{y, r})))):
@@ -1149,7 +1149,7 @@ def dedup.strict(s: Us(), +ss: Sorted(s)) -> B(S.U32s.is_strict(S.Set.dedup(s)))
   match s:
     case Nil{}:
       {==}
-    case Con{+x, Nil{}}:
+    case Con{_, Nil{}}:
       {==}
     case Con{+x, Con{+y, +r}}:
       str.hit(U32.is_eq(x, y), x, y, r, {==}, K.and.l(U32.is_le(x, y), S.U32s.is_sorted(Con{y, r}), ss), dedup.strict(Con{y, r}, sorted.tail(x, Con{y, r}, ss)))
@@ -1212,14 +1212,14 @@ def sums.go(xs: Us(), a: Us(), b: Us(), +s: U32, ha: B(S.U32s.is_sums(xs, a, s))
   match xs a b:
     case Nil{} Nil{} Nil{}:
       {==}
-    case Nil{} Nil{} Con{z, w}:
-      K.ff({Nil{} == Con{z, w} : Us()}, hb)
-    case Nil{} Con{y, t} b:
-      K.ff({Con{y, t} == b : Us()}, ha)
-    case Con{x, r} Nil{} b:
-      K.ff({Nil{} == b : Us()}, ha)
-    case Con{x, r} Con{y, t} Nil{}:
-      K.ff({Con{y, t} == Nil{} : Us()}, hb)
+    case Nil{} Nil{} Con{_, _}:
+      K.ff({xs == b : Us()}, hb)
+    case Nil{} Con{_, _} b:
+      K.ff({a == b : Us()}, ha)
+    case Con{_, _} Nil{} b:
+      K.ff({a == b : Us()}, ha)
+    case Con{_, _} Con{_, _} Nil{}:
+      K.ff({a == b : Us()}, hb)
     case Con{+x, r} Con{+y, t} Con{+z, w}:
       +u = U32.add(s, x)
       +ha = ha
@@ -1227,7 +1227,7 @@ def sums.go(xs: Us(), a: Us(), b: Us(), +s: U32, ha: B(S.U32s.is_sums(xs, a, s))
       +ey = {eq.of(y, u, K.and.l(U32.is_eq(y, u), S.U32s.is_sums(r, t, u), ha)) : {y == u : U32}}
       +ez = {eq.of(z, u, K.and.l(U32.is_eq(z, u), S.U32s.is_sums(r, w, u), hb)) : {z == u : U32}}
       +et = {sums.go(r, t, w, u, K.and.r(U32.is_eq(y, u), S.U32s.is_sums(r, t, u), ha), K.and.r(U32.is_eq(z, u), S.U32s.is_sums(r, w, u), hb)) : {t == w : Us()}}
-      %Equal.sym(U32, y, u, ey) : {Con{_, t} == Con{z, w} : Us()}
+      %Equal.sym(U32, y, u, ey) : {Con{_, t} == b : Us()}
       %Equal.sym(U32, z, u, ez) : {Con{u, t} == Con{_, w} : Us()}
       %et : {Con{u, t} == Con{u, _} : Us()}
       {==}

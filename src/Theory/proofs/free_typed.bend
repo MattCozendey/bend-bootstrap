@@ -44,7 +44,7 @@ def Below(-l: Nat, -T: Bk.Term) -> Data:
 def Ctx(cs: Cells) -> List<&2, Bk.Term>:
   match cs:
     case Nil{}:
-      Nil{}
+      cs
     case Con{Cell{_, T}, +rest}:
       Con{Bd(Cells.len(rest), T, 0n), Ctx(rest)}
 
@@ -140,12 +140,12 @@ def good_get.next(+ds: List<&2, Bk.Def>, +X: Bk.Term, +T: Bk.Term, +Y: Bk.Term, 
 def good_get(+ds: List<&2, Bk.Def>, cs: Cells, i: Nat, +X: Bk.Term, +T: Bk.Term, +e: {Cells.get(cs, i) == Some{Cell{X, T}} : Maybe<Cell>}, g: Good(ds, cs)) -> Got<ds, cs, X, T>:
   match cs i g:
     case Nil{} _ _:
-      Empty.absurd(Got<ds, Nil{}, X, T>, (%e : {\{None: Unit; \{Some: _ => Empty; \{}}} : Maybe<Cell> -> Type}(_); Unit{}))
-    case Con{Cell{+Y, +V}, +rest} 0n GoodCell{+bx, +bt, p, r}:
-      %Equal.cong(Maybe<Cell>, Bk.Term, Cell.x, Some{Cell{Y, V}}, Some{Cell{X, T}}, e) : Got<ds, Con{Cell{Y, V}, rest}, _, T>
-      %Equal.cong(Maybe<Cell>, Bk.Term, Cell.t, Some{Cell{Y, V}}, Some{Cell{X, T}}, e) : Got<ds, Con{Cell{Y, V}, rest}, Y, _>
+      Empty.absurd(Got<ds, cs, X, T>, (%e : {\{None: Unit; \{Some: _ => Empty; \{}}} : Maybe<Cell> -> Type}(_); Unit{}))
+    case Con{Cell{+Y, +V}, +rest} 0n GoodCell{+bx, +bt, p, _}:
+      %Equal.cong(Maybe<Cell>, Bk.Term, Cell.x, Some{Cell{Y, V}}, Some{Cell{X, T}}, e) : Got<ds, cs, _, T>
+      %Equal.cong(Maybe<Cell>, Bk.Term, Cell.t, Some{Cell{Y, V}}, Some{Cell{X, T}}, e) : Got<ds, cs, Y, _>
       Got{bx, below_more(Cells.len(rest), V, bt), p}
-    case Con{Cell{+Y, +V}, +rest} 1n+j GoodCell{bx, bt, p, r}:
+    case Con{Cell{+Y, +V}, +rest} 1n+j GoodCell{_, _, _, r}:
       good_get.next(ds, X, T, Y, V, rest, good_get(ds, rest, j, X, T, e, r))
 
 # Conversion and fitting

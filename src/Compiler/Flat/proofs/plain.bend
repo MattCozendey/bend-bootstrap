@@ -149,7 +149,7 @@ def Code.jumps(c: Fl.Code, r: List<&2, Jump>) -> List<&2, Jump>:
 def Blocks.jumps(bs: List<&2, Fl.Block>) -> List<&2, Jump>:
   match bs:
     case Nil{}:
-      Nil{}
+      bs
     case Con{Fl.Block{_, _, _, c}, rest}:
       Code.jumps(c, Blocks.jumps(rest))
 
@@ -194,8 +194,8 @@ def Jump.is_known(j: Jump, +cs: List<&2, Fl.Block>, +sg: Nm.Trie<Nv.Sig>, +ns: N
           Bool.or(Fs.Block.takes(Fl.Block.find(cs, Nt.Fn.call(k)), n), Bool.or(Info.takes(Nm.Trie.get(Fc.Info, k, ns), n) && Sig.is_fun(Nm.Trie.get(Nv.Sig, k, sg)), Nat.is_eq(n, 0n) && Sig.is_run(Nm.Trie.get(Nv.Sig, k, sg))))
         case Nt.Fn.def{Nt.Side.tree{}, +k, 0n}:
           Nat.is_eq(n, 1n) && Sig.is_fun(Nm.Trie.get(Nv.Sig, k, sg))
-        case Nt.Fn.def{s, k, u}:
-          Fs.Block.takes(Fl.Block.find(cs, Nt.Fn.def{s, k, u}), n)
+        case Nt.Fn.def{_, _, _}:
+          Fs.Block.takes(Fl.Block.find(cs, f), n)
         case Nt.Fn.rt{67n}:
           Nat.is_eq(n, 3n)
         case Nt.Fn.rt{_}:

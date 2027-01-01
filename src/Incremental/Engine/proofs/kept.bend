@@ -131,13 +131,13 @@ def defs.eq(ds: List<&2, Bk.Def>, es: List<&2, Bk.Def>, +h: {Eg.Defs.same(ds, es
       {==}
     case Con{+d, +r} Con{+e, +s}:
       +a = Eg.Def.same(Some{d}, Some{e})
-      %Equal.cong(Maybe<&2, Bk.Def>, Bk.Def, m => Some.or(d, m), Some{d}, Some{e}, Sm.defs.eq(Some{d}, Some{e}, then.l(a, u => Eg.Defs.same(r, s), h))) : {Con{d, r} == Con{_, s} : List<&2, Bk.Def>}
-      %defs.eq(r, s, then.r(a, u => Eg.Defs.same(r, s), h)) : {Con{d, r} == Con{d, _} : List<&2, Bk.Def>}
+      %Equal.cong(Maybe<&2, Bk.Def>, Bk.Def, m => Some.or(d, m), Some{d}, Some{e}, Sm.defs.eq(Some{d}, Some{e}, then.l(a, u => Eg.Defs.same(r, s), h))) : {ds == Con{_, s} : List<&2, Bk.Def>}
+      %defs.eq(r, s, then.r(a, u => Eg.Defs.same(r, s), h)) : {ds == Con{d, _} : List<&2, Bk.Def>}
       {==}
-    case Nil{} Con{e, s}:
-      K.ff({Nil{} == Con{e, s} : List<&2, Bk.Def>}, h)
-    case Con{d, r} Nil{}:
-      K.ff({Con{d, r} == Nil{} : List<&2, Bk.Def>}, h)
+    case Nil{} Con{_, _}:
+      K.ff({ds == es : List<&2, Bk.Def>}, h)
+    case Con{_, _} Nil{}:
+      K.ff({ds == es : List<&2, Bk.Def>}, h)
 
 def Got(k: U32, js: Names(), ds: List<&2, Bk.Def>, m: Maybe<&2, Bool>) -> Data:
   match m:
@@ -170,7 +170,7 @@ def Now(+k: U32, +js: Names(), +ds: List<&2, Bk.Def>) -> Eg.Ask:
 
 def ask.done(m: Maybe<&2, Bool>, +k: U32, +js: Names(), +ds: List<&2, Bk.Def>, g: Got(k, js, ds, m)) -> {Eg.Ask.done(m, k, js, ds) == Now(k, js, ds) : Eg.Ask}:
   match m:
-    case Some{+ok}:
+    case Some{_}:
       %g : {Eg.Ask{js, ds, _} == Now(k, js, ds) : Eg.Ask}
       {==}
     case None{}:
@@ -215,7 +215,7 @@ def widths.ask(ws: List<&2, Fx.Width>, +k: U32, +x: Sh.Shelf, +js: Names(), +ls:
       +n = Fx.Need.group(js, ls, w)
       +ds = Need.book(n, x)
       %Equal.sym(Eg.Ask, Eg.Need.ask(k, x, js, n, xs), Eg.Ask{js, ds, Fx.Need.is_found(k, x, js, n)}, need.ask(n, k, x, js, xs, r)) :
-        Group.Ok(Eg.Ask.then(_, done, y => Eg.Widths.ask(rest, k, x, js, ls, xs, y)), k, Fx.Widths.are_found(Con{w, rest}, k, x, js, ls))
+        Group.Ok(Eg.Ask.then(_, done, y => Eg.Widths.ask(rest, k, x, js, ls, xs, y)), k, Fx.Widths.are_found(ws, k, x, js, ls))
       ask.then(Fx.Need.is_found(k, x, js, n), k, js, ds, done, y => Eg.Widths.ask(rest, k, x, js, ls, xs, y), Fx.Widths.are_found(rest, k, x, js, ls), need.right(n, k, x, js), d,
         e => widths.ask(rest, k, x, js, ls, xs, r, Con{Eg.Ask{js, ds, False{}}, done}, {==}, e))
 
@@ -236,7 +236,7 @@ def told.then(b: Bool, -v: Bool, e: {b == v : Bool}, -k: U32, -t: Nm.Trie<Asks()
       %e : Told.Ok(next(t), k, Fx.And.then(_, u => w))
       h
     case False{}:
-      %e : Told.Ok(Eg.Told{False{}, t}, k, Fx.And.then(_, u => w))
+      %e : Told.Ok(Eg.Told{b, t}, k, Fx.And.then(_, u => w))
       ({==}, et)
 
 def list.right(m: Maybe<&2, Asks()>, -k: U32, r: Rights.may(k, m)) -> Rights(k, Eg.Asks.list(m)):

@@ -76,8 +76,8 @@ def roomy.of(+y: Rt.Layout, lq: Sp.Lim, +g: Hp.Eng, +max: Nat, +e: Nat, grants: 
   match lq grants em room:
     case Sp.Lim.none{} _ _ _:
       Unit{}
-    case Sp.Lim.most{+l, +a0} _ _ Inl{no}:
-      K.ff(Re.Roomy(y, Sp.Lim.most{l, a0}, g, e), no)
+    case Sp.Lim.most{_, _} _ _ Inl{no}:
+      K.ff(Re.Roomy(y, lq, g, e), no)
     case Sp.Lim.most{_, _} Tuple{nil, _} em0 Inr{le}:
       Inr{(nil, (%Equal.sym(Nat, Hp.Eng.max(g), max, em0) : Sp.Le(Nat.add(Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), e), Nat.mul(_, Nt.Page.words())); le : Sp.Le(Nat.add(Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), e), Nat.mul(Hp.Eng.max(g), Nt.Page.words()))))}
 
@@ -85,13 +85,13 @@ def roomy.of(+y: Rt.Layout, lq: Sp.Lim, +g: Hp.Eng, +max: Nat, +e: Nat, grants: 
 def reached(+y: Rt.Layout, lq: Sp.Lim, +g: Hp.Eng, +h: Hp.Eng, +e: Nat, +end: Nat, +ok: Bool, pg: {end == Nat.mul(Hp.Eng.pages(h), Nt.Page.words()) : Nat}, gr: En.Grown(g, h), room: Re.Roomy(y, lq, g, e),
   a: En.Reached(y, e, end, ok, g, h)) -> Sp.Alt(Sp.And({ok == True{} : Bool}, Sp.Le(e, end)), Sp.And({ok == False{} : Bool}, {Hp.Lim.is_none(lq) == True{} : Bool})):
   match lq room a:
-    case _ _ Inl{b}:
-      Inl{b}
+    case _ _ Inl{_}:
+      a
     case Sp.Lim.none{} _ Inr{Tuple{b, _}}:
       Inr{(b, {==})}
     case Sp.Lim.most{_, _} Inl{there} Inr{Tuple{_, Tuple{lt, _}}}:
       Se.no.both(Sp.Alt(Sp.And({ok == True{} : Bool}, Sp.Le(e, end)), Sp.And({ok == False{} : Bool}, {False{} == True{} : Bool})), end, e, lt, K.le.trans(e, Nat.mul(Hp.Eng.pages(g), Nt.Page.words()), end, there, Re.grown.end(g, h, end, pg, gr)))
-    case Sp.Lim.most{+l, +a0} Inr{Tuple{nil, rm}} Inr{Tuple{_, Tuple{lt, why}}}:
+    case Sp.Lim.most{_, _} Inr{Tuple{nil, rm}} Inr{Tuple{_, Tuple{lt, why}}}:
       Re.stop.no(Sp.Alt(Sp.And({ok == True{} : Bool}, Sp.Le(e, end)), Sp.And({ok == False{} : Bool}, {False{} == True{} : Bool})), y, g, h, e, end, pg, lt, nil, rm, why)
 
 # The law
@@ -100,8 +100,8 @@ def reached(+y: Rt.Layout, lq: Sp.Lim, +g: Hp.Eng, +h: Hp.Eng, +e: Nat, +end: Na
 # a function run with one step more than the law counts
 def runs.succ(+p: Nat, +k: Nat, +max: Nat, +r: Nt.Res, +e: Nt.Res, +le: Sp.Le(k, 1n+Sp.Steps(max)), h: St.Later(1n+p, k, r, e)) -> Sp.Runs(p, max, r, e):
   match h:
-    case Inl{x}:
-      Inl{x}
+    case Inl{_}:
+      h
     case Inr{(x, lt)}:
       Inr{(x, K.lt.le.lt(1n+p, k, 1n+Sp.Steps(max), lt, le))}
 
@@ -125,7 +125,7 @@ def ensured(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +fs: List<&2, Nt.Fun>, +lin
   +pg: {Sp.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}) -> En.Ensured(y, 2n+max, e, m, r, g, fs):
   match g em ok:
     case Hp.Eng{+pages, +top, +oks} +em0 Tuple{le, most}:
-      %em0 : En.Ensured(y, 2n+_, e, m, r, Hp.Eng{pages, top, oks}, fs)
+      %em0 : En.Ensured(y, 2n+_, e, m, r, g, fs)
       En.ensure.run(2n+top, y, fs, Fu.ensure(y, fs, linked), Mj.fine.grow(y, fine), e, m, r, pages, top, M.le.or(e, Sp.Regs.end(r)), oks, pg, le, most, K.le.add(2n+top, pages))
 
 def Hp.ensure(y, fine, fs, linked, q, max, m, r, g, new, old, live, e, room):

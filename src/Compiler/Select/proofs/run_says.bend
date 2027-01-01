@@ -52,10 +52,10 @@ def says.on(+x: Ss.Fix, +i: Nat, +t: Fl.Step, +s: Fl.State, +u: Fl.Step, +r: Nt.
   match h:
     case Inl{Tuple{+j, w}}:
       Inl{(Nat.add(i, 1n+j), Equal.trans(Fl.Step, Fl.State.run(Nat.add(i, 1n+j), Ss.Fix.bs(x), t), Fl.State.run(j, Ss.Fix.bs(x), u), Fl.Step.wrong{}, Rf.run.on(i, j, Ss.Fix.bs(x), t, s, u, e, g), w))}
-    case Inr{Inl{more}}:
-      Inr{Inl{more}}
-    case Inr{Inr{Inl{full}}}:
-      Inr{Inr{Inl{full}}}
+    case Inr{Inl{_}}:
+      h
+    case Inr{Inr{Inl{_}}}:
+      h
     case Inr{Inr{Inr{Tuple{+j, f}}}}:
       Inr{Inr{Inr{(Nat.add(i, 1n+j), (%Equal.sym(Fl.Step, Fl.State.run(Nat.add(i, 1n+j), Ss.Fix.bs(x), t), Fl.State.run(j, Ss.Fix.bs(x), u), Rf.run.on(i, j, Ss.Fix.bs(x), t, s, u, e, g)) : Final(x, _, r); f))}}}
 
@@ -89,8 +89,8 @@ def stuck.final(+x: Ss.Fix, +t: Fl.Step, +r: Nt.Res, +i: Nat, e: {Fl.State.run(i
 
 def says.round(+x: Ss.Fix, +n: Nat, +c: Ss.Call, +r: Nt.Res, h: Rd.Round(x, Nat.add(3n, Gc.Steps(Ss.Fix.max(x))), 3n, n, c, r), ih: @+d: Ss.Call -> @+p: Nat -> @+o2: Ss.Go -> @+ws2: List<&2, Nt.Wd> -> @+h2: Ss.Here -> Gc.Lt(p, n) -> Ss.T(Ss.Call.is_good(d)) -> Ss.Here.tight(x, h2) -> Ss.Here.all(h2, Ss.Call.trees(d), ws2) -> {Ss.Go.fn(o2) == Some{Ss.Call.fn(d)} : Maybe<&2, Nt.Fn>} -> Ss.T(Ss.Go.suits(o2, d)) -> Says(x, Ss.Call.step(Ss.Fix.bs(x), d), Ss.Go.run(p, o2, ws2, Ss.Here.state(h2), Ss.Fix.fs(x)))) -> Says(x, Ss.Call.step(Ss.Fix.bs(x), c), r):
   match h:
-    case Inl{w}:
-      Inl{w}
+    case Inl{_}:
+      h
     case Inr{Inl{Tuple{Tuple{+i, e}, g}}}:
       Inr{Inr{Inr{(i, stuck.final(x, Ss.Call.step(Ss.Fix.bs(x), c), r, i, e, g))}}}
     case Inr{Inr{Inl{Tuple{more, _}}}}:

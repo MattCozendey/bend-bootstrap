@@ -87,7 +87,7 @@ def run.digits(n: Nat, -P: R.End() -> Data, +o: St.Frame, +m: Mm.Buffers, +c: Sh
 def root.fin.pair(xf: U32 & U32, +e2: U32) ->
   {Ro.Round(0, U32.sub(O.Right(e2, 1n), 367), U32.or(O.Left(Pair.snd(U32, U32, xf), 1n), Me.Bit(U32.is_ne(Pair.fst(U32, U32, xf), 0)))) == Root.fin(xf, e2) : U32}:
   match xf:
-    case (x3, fm3):
+    case (_, _):
       {==}
 
 def Last() -> Sh.Code:
@@ -535,13 +535,13 @@ def root.go.inv(n: Nat, +b: Nat, +hb: Dg.Eq(1n, b), +r: U32, +N: Nat, +x: Nat, +
 def shl.put.nat(b: Bool, +n: Nat, +a: Nat) -> {Word.shl.put(n, b, N.from(n, a)) == N.from(n, Q.bit(b, a)) : Word(n)}:
   match b:
     case False{}:
-      Equal.trans(Word(n), Word.shl.put(n, False{}, N.from(n, a)), Word.shl(n, N.from(n, a)), N.from(n, Nat.double(a)),
-        Equal.sym(Word(n), Word.shl(n, N.from(n, a)), Word.shl.put(n, False{}, N.from(n, a)), Q.shl.put(n, N.from(n, a))),
+      Equal.trans(Word(n), Word.shl.put(n, b, N.from(n, a)), Word.shl(n, N.from(n, a)), N.from(n, Nat.double(a)),
+        Equal.sym(Word(n), Word.shl(n, N.from(n, a)), Word.shl.put(n, b, N.from(n, a)), Q.shl.put(n, N.from(n, a))),
         Q.shl.one(n, a))
     case True{}:
-      %Equal.sym(Word(n), Word.shl.put(n, True{}, N.from(n, a)), Word.adc(n, N.from(n, a), N.from(n, a), False{}, True{}), Q.same.add(n, N.from(n, a), True{})) :
+      %Equal.sym(Word(n), Word.shl.put(n, b, N.from(n, a)), Word.adc(n, N.from(n, a), N.from(n, a), False{}, b), Q.same.add(n, N.from(n, a), b)) :
         {_ == Word.inc(n, N.from(n, Nat.double(a))) : Word(n)}
-      %Equal.sym(Word(n), Word.adc(n, N.from(n, a), N.from(n, a), False{}, True{}), Word.inc(n, Word.adc(n, N.from(n, a), N.from(n, a), False{}, False{})), N.adc.inc(n, N.from(n, a), N.from(n, a))) :
+      %Equal.sym(Word(n), Word.adc(n, N.from(n, a), N.from(n, a), False{}, b), Word.inc(n, Word.adc(n, N.from(n, a), N.from(n, a), False{}, False{})), N.adc.inc(n, N.from(n, a), N.from(n, a))) :
         {_ == Word.inc(n, N.from(n, Nat.double(a))) : Word(n)}
       Equal.cong(Word(n), Word(n), w => Word.inc(n, w), Word.add(n, N.from(n, a), N.from(n, a)), N.from(n, Nat.double(a)),
         Equal.trans(Word(n), Word.add(n, N.from(n, a), N.from(n, a)), N.from(n, Nat.add(a, a)), N.from(n, Nat.double(a)),
@@ -669,10 +669,10 @@ def isqrt.step.of(ge: Bool, +p: Nat, +n: Nat, +b0: Bool, +b1: Bool, +hi: Word(Na
       K.P2(Isqrt(Q.bit(b0, Q.bit(b1, N.to(Nat.double(p), hi))), r2, t2), Ne.Fits(1n+p, r2)))>>:
   match ge:
     case True{}:
-      isqrt.step.t(p, n, b0, b1, hi, r, t, Q.bit(b0, Q.bit(b1, t)), Q.bit(True{}, Nat.double(r)), fr,
+      isqrt.step.t(p, n, b0, b1, hi, r, t, Q.bit(b0, Q.bit(b1, t)), Q.bit(ge, Nat.double(r)), fr,
         isqrt.step.ev(n, b0, b1, t), isqrt.step.ec(n, r), isqrt.step.ehi(p, b0, b1, hi, r, t, e0),
         bit.le(b0, Q.bit(b1, t), 1n+Nat.double(Nat.double(r)), bit.le(b1, t, Nat.double(r), l0)),
-        {==}, ge.nat.yes(Q.bit(b0, Q.bit(b1, t)), Q.bit(True{}, Nat.double(r)), ege), wge)
+        {==}, ge.nat.yes(Q.bit(b0, Q.bit(b1, t)), Q.bit(ge, Nat.double(r)), ege), wge)
     case False{}:
       isqrt.step.f(p, n, b0, b1, hi, r, t, Q.bit(b0, Q.bit(b1, t)), Q.bit(True{}, Nat.double(r)), fr,
         isqrt.step.ev(n, b0, b1, t), isqrt.step.ec(n, r), isqrt.step.ehi(p, b0, b1, hi, r, t, e0),
@@ -1058,9 +1058,9 @@ def meet.digits(+sp: Nat, +N: Nat, +f: Nat, +x: Nat, +r: Nat, +t: Nat, +hf: Isqr
 def and.one.bit(b: Bool, +t: Word(31n)) -> {U32.and(U32{WCon{b, t}}, 1) == Me.Bit(b) : U32}:
   match b:
     case True{}:
-      Equal.cong(Word(31n), U32, w => U32{WCon{True{}, w}}, Word.and(31n, t, Word.zero(31n)), Word.zero(31n), W.and.zero(31n, t))
+      Equal.cong(Word(31n), U32, w => U32{WCon{b, w}}, Word.and(31n, t, Word.zero(31n)), Word.zero(31n), W.and.zero(31n, t))
     case False{}:
-      Equal.cong(Word(31n), U32, w => U32{WCon{False{}, w}}, Word.and(31n, t, Word.zero(31n)), Word.zero(31n), W.and.zero(31n, t))
+      Equal.cong(Word(31n), U32, w => U32{WCon{b, w}}, Word.and(31n, t, Word.zero(31n)), Word.zero(31n), W.and.zero(31n, t))
 
 def and.one(+a: Nat) -> {U32.and(Gr.U(a), 1) == Me.Bit(Q.odd(a)) : U32}:
   %Equal.sym(Word(32n), N.from(32n, a), WCon{Q.odd(a), N.from(31n, Q.half(a))}, Q.from.half(a, 31n)) : {U32.and(U32{_}, 1) == Me.Bit(Q.odd(a)) : U32}
@@ -1070,10 +1070,10 @@ def add65337.bit(b: Bool, +t: Word(31n)) -> {U32.and(U32.add(U32{WCon{b, t}}, 65
   match b:
     case False{}:
       +u = Sd.Word.high(1n, 31n, Me.Word.of(65337))
-      Equal.cong(Word(31n), U32, w => U32{WCon{True{}, w}}, Word.and(31n, Word.adc(31n, t, u, False{}, False{}), Word.zero(31n)), Word.zero(31n), W.and.zero(31n, Word.adc(31n, t, u, False{}, False{})))
+      Equal.cong(Word(31n), U32, w => U32{WCon{True{}, w}}, Word.and(31n, Word.adc(31n, t, u, b, b), Word.zero(31n)), Word.zero(31n), W.and.zero(31n, Word.adc(31n, t, u, b, b)))
     case True{}:
       +u = Sd.Word.high(1n, 31n, Me.Word.of(65337))
-      Equal.cong(Word(31n), U32, w => U32{WCon{False{}, w}}, Word.and(31n, Word.adc(31n, t, u, False{}, True{}), Word.zero(31n)), Word.zero(31n), W.and.zero(31n, Word.adc(31n, t, u, False{}, True{})))
+      Equal.cong(Word(31n), U32, w => U32{WCon{False{}, w}}, Word.and(31n, Word.adc(31n, t, u, False{}, b), Word.zero(31n)), Word.zero(31n), W.and.zero(31n, Word.adc(31n, t, u, False{}, b)))
 
 def ne.bit(b: Bool) -> {U32.is_ne(Me.Bit(b), 0) == b : Bool}:
   match b:
@@ -1100,7 +1100,7 @@ def half.le.odd(a: Nat, b: Nat, h: Li.Le(Nat.double(a), 1n+Nat.double(b))) -> Li
 def jam.double(b: Bool, +f: Nat) -> Dg.Eq(Dg.Jam(b, Nat.double(f)), Q.bit(b, f)):
   match b:
     case True{}:
-      Equal.cong(Nat, Nat, z => Q.bit(True{}, z), Q.half(Nat.double(f)), f, Dg.half.double(f))
+      Equal.cong(Nat, Nat, z => Q.bit(b, z), Q.half(Nat.double(f)), f, Dg.half.double(f))
     case False{}:
       {==}
 

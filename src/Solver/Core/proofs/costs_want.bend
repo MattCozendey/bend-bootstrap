@@ -36,7 +36,7 @@ def Marked(+ks: Names(), x: Sh.Shelf, open: Names(), over: Nm.Trie<Bool>) -> Dat
 def none_l(a: Bool, -b: Bool, h: No(Bool.or(a, b))) -> No(a):
   match a:
     case True{}:
-      K.ft(No(True{}), h)
+      K.ft(No(a), h)
     case False{}:
       {==}
 
@@ -59,7 +59,7 @@ def one_short(same: Bool, fit: Bool, inside: Bool, any: Bool, holed: Bool, meets
   No(Bool.and(Bool.and(fit, Bool.or(holed, Bool.not(any))), Bool.and(inside, Bool.not(Bool.and(False{}, y))))):
   match same fit inside any holed meets:
     case True{} fit inside any holed meets:
-      K.ft(No(Bool.and(Bool.and(fit, Bool.or(holed, Bool.not(any))), Bool.and(inside, True{}))), h)
+      K.ft(No(Bool.and(Bool.and(fit, Bool.or(holed, Bool.not(any))), Bool.and(inside, same))), h)
     case False{} False{} _ _ _ _:
       {==}
     case False{} True{} False{} True{} True{} _:
@@ -71,21 +71,21 @@ def one_short(same: Bool, fit: Bool, inside: Bool, any: Bool, holed: Bool, meets
     case False{} True{} False{} False{} False{} _:
       {==}
     case False{} True{} True{} False{} True{} _:
-      K.ft(No(True{}), h)
+      K.ft(No(fit), h)
     case False{} True{} True{} False{} False{} _:
-      K.ft(No(True{}), h)
+      K.ft(No(fit), h)
     case False{} True{} True{} True{} False{} _:
       {==}
     case False{} True{} True{} True{} True{} True{}:
-      K.ft(No(True{}), h)
+      K.ft(No(fit), h)
     case False{} True{} True{} True{} True{} False{}:
-      K.ff(No(True{}), hm)
+      K.ff(No(fit), hm)
 
 def short(fs: Fs(), +ks: Names(), +c: V.Part, +open: Names(), +holed: Bool, +hm: Is(Bool.or(Bool.not(holed), V.Part.meets(c, open))), +h: No(V.Fails.told(fs, ks, c, open))) -> No(V.Fails.enough(False{}, fs, ks, holed)):
   match fs:
     case Nil{}:
       {==}
-    case Con{V.Failed{V.Job{+asked, +p, +old, +step, +choices, +fit}, +why, +sure}, +rest}:
+    case Con{V.Failed{V.Job{+asked, +p, +old, +step, +choices, +fit}, +why, _}, +rest}:
       +sv = V.Job.serves(V.Job{asked, p, old, step, choices, fit}, ks, c, open)
       +x = Bool.or(Bool.not(V.Part.is_empty(old)), V.Whys.give_up(why))
       none_or(Bool.and(Bool.and(fit, Bool.or(holed, Bool.not(V.Choices.any(choices)))), Bool.and(Y.Names.in(ks, V.Part.s(p)), Bool.not(Bool.and(False{}, x)))), V.Fails.enough(False{}, rest, ks, holed),

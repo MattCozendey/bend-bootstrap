@@ -52,7 +52,7 @@ def new.rest(+h: Nt.Home, +o: Ob.Obj, +rest: Parts(), +qs: Parts(), n: New(Con{N
 def apart(b: Bool, +h: Nt.Home, +i: Nt.Home, +qs: Parts(), eb: {Cmp.is_eq(Lk.Home.cmp(h, i)) == b : Bool}, a: Among(qs, h), n: {Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, i)) == False{} : Bool}) -> {b == False{} : Bool}:
   match b:
     case True{}:
-      Equal.trans(Bool, True{}, Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, h)), False{}, Equal.sym(Bool, Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, h)), True{}, a),
+      Equal.trans(Bool, b, Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, h)), False{}, Equal.sym(Bool, Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, h)), b, a),
         (%Equal.sym(Nt.Home, h, i, O.home.eq(h, i, E.is.eq(Lk.Home.cmp(h, i), eb))) : {Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, _)) == False{} : Bool}; n))
     case False{}:
       {==}
@@ -81,7 +81,7 @@ def def.of(h: Nt.Home, +qs: Parts(), a: Among(qs, Nt.Home.rt{}), n: {Maybe.is_so
     case Nt.Home.def{_, _}:
       {==}
     case Nt.Home.rt{}:
-      Equal.trans(Bool, False{}, Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, Nt.Home.rt{})), True{}, Equal.sym(Bool, Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, Nt.Home.rt{})), False{}, n), a)
+      Equal.trans(Bool, False{}, Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, h)), True{}, Equal.sym(Bool, Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, h)), False{}, n), a)
 
 # FACT: the edits are edits of the empty program
 def fair(ps: Parts(), +qs: Parts(), +a: Among(qs, Nt.Home.rt{}), +n: New(ps, qs)) -> E.Fair(Nb.Parts.edits(ps), Nil{}):

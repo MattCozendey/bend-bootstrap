@@ -66,7 +66,7 @@ def odd.of(b: Bool, +n: Nat, +p: Nat, +no: {Nat.is_eq(n, Nat.double(W.Size(p))) 
       Inl{e}
     case True{}:
       +h = Nt.Nat.half(n)
-      +g = {Equal.trans(Bool, Half.when(n, h), Fl.Half.is(n, h), True{}, Equal.sym(Bool, Fl.Half.is(n, h), Half.when(n, h), half.is(n, h)), e) : {Half.when(n, h) == True{} : Bool}}
+      +g = {Equal.trans(Bool, Half.when(n, h), Fl.Half.is(n, h), b, Equal.sym(Bool, Fl.Half.is(n, h), Half.when(n, h), half.is(n, h)), e) : {Half.when(n, h) == b : Bool}}
       Inr{ne.of(h, W.Size(p), Nat.is_eq(h, W.Size(p)), {==}, q => ne.no(n, Nat.double(W.Size(p)), no, Equal.trans(Nat, n, Nat.double(h), Nat.double(W.Size(p)), K.eq.nat(n, Nat.double(h), K.and.r(Nat.is_lt(0n, h), Nat.is_eq(n, Nat.double(h)), g)), Equal.cong(Nat, Nat, y => Nat.double(y), h, W.Size(p), q))))}
 
 def odd(+n: Nat, +p: Nat, +no: {Nat.is_eq(n, Nat.double(W.Size(p))) == False{} : Bool}) -> Odd(n, p):
@@ -97,7 +97,7 @@ def big.of(+i: Nat, +s: Nat, c: Bool, +ge: {Nat.is_lt(i, Nat.double(s)) == False
     case False{}:
       e
     case True{}:
-      K.ft({Nat.is_lt(i, s) == False{} : Bool}, Equal.trans(Bool, True{}, Nat.is_lt(i, Nat.double(s)), False{}, Equal.sym(Bool, Nat.is_lt(i, Nat.double(s)), True{}, K.lt.le.lt(i, s, Nat.double(s), e, Tn.double.up(s))), ge))
+      K.ft({Nat.is_lt(i, s) == False{} : Bool}, Equal.trans(Bool, c, Nat.is_lt(i, Nat.double(s)), False{}, Equal.sym(Bool, Nat.is_lt(i, Nat.double(s)), c, K.lt.le.lt(i, s, Nat.double(s), e, Tn.double.up(s))), ge))
 
 def big(+i: Nat, +s: Nat, +ge: {Nat.is_lt(i, Nat.double(s)) == False{} : Bool}) -> {Nat.is_lt(i, s) == False{} : Bool}:
   big.of(i, s, Nat.is_lt(i, s), ge, {==})
@@ -147,10 +147,10 @@ def look.size(k: Nat, t: W.Tr, +ist: Ss.T(W.Tr.is(k, t)), +n: Nat, +i: Nat, +no:
       look.leaf.size(e, n, i, no)
     case 1n+(+p) W.Tr.node{+a, +b}:
       look.size.node(p, W.Tr.val(a), W.Tr.val(b), n, i, odd(n, p, no), +g => look.size(p, a, K.and.l(W.Tr.is(p, a), W.Tr.is(p, b), ist), Nt.Nat.half(n), i, g), +g => look.size(p, b, K.and.r(W.Tr.is(p, a), W.Tr.is(p, b), ist), Nt.Nat.half(n), Nat.sub(i, Nt.Nat.half(n)), g))
-    case 0n W.Tr.node{+a, +b}:
-      K.ff({Fl.Val.look(W.Tr.val(W.Tr.node{a, b}), n, i) == None{} : Maybe<&2, Fl.Val>}, ist)
-    case 1n+(+p) W.Tr.leaf{+e}:
-      K.ff({Fl.Val.look(W.Tr.val(W.Tr.leaf{e}), n, i) == None{} : Maybe<&2, Fl.Val>}, ist)
+    case 0n W.Tr.node{_, _}:
+      K.ff({Fl.Val.look(W.Tr.val(t), n, i) == None{} : Maybe<&2, Fl.Val>}, ist)
+    case 1n+(_) W.Tr.leaf{_}:
+      K.ff({Fl.Val.look(W.Tr.val(t), n, i) == None{} : Maybe<&2, Fl.Val>}, ist)
 
 # n is the size: the halves have their own
 def look.even(+p: Nat, +x: Fl.Val, +y: Fl.Val, +i: Nat, +c: Bool, +e: {Nat.is_lt(i, W.Size(p)) == c : Bool}) -> {Fl.Val.look(W.Node(x, y), Nat.double(W.Size(p)), i) == Fl.Pick.val(c, Same(x, y, Fl.Val.look(x, W.Size(p), i)), Same(x, y, Fl.Val.look(y, W.Size(p), Nat.sub(i, W.Size(p))))) : Maybe<&2, Fl.Val>}:
@@ -174,10 +174,10 @@ def look.out(k: Nat, t: W.Tr, +ist: Ss.T(W.Tr.is(k, t)), +i: Nat, +no: {Nat.is_l
     case 1n+(+p) W.Tr.node{+a, +b}:
       Equal.trans(Maybe<&2, Fl.Val>, Fl.Val.look(W.Node(W.Tr.val(a), W.Tr.val(b)), Nat.double(W.Size(p)), i), Same(W.Tr.val(a), W.Tr.val(b), Fl.Val.look(W.Tr.val(b), W.Size(p), Nat.sub(i, W.Size(p)))), None{}, look.even(p, W.Tr.val(a), W.Tr.val(b), i, False{}, big(i, W.Size(p), no)),
         look.both.none(True{}, False{}, W.Tr.val(a), W.Tr.val(b), None{}, Fl.Val.look(W.Tr.val(b), W.Size(p), Nat.sub(i, W.Size(p))), {==}, look.out(p, b, K.and.r(W.Tr.is(p, a), W.Tr.is(p, b), ist), Nat.sub(i, W.Size(p)), twice.ge(i, W.Size(p), no))))
-    case 0n W.Tr.node{+a, +b}:
-      K.ff({Fl.Val.look(W.Tr.val(W.Tr.node{a, b}), W.Size(0n), i) == None{} : Maybe<&2, Fl.Val>}, ist)
-    case 1n+(+p) W.Tr.leaf{+e}:
-      K.ff({Fl.Val.look(W.Tr.val(W.Tr.leaf{e}), W.Size(1n+p), i) == None{} : Maybe<&2, Fl.Val>}, ist)
+    case 0n W.Tr.node{_, _}:
+      K.ff({Fl.Val.look(W.Tr.val(t), W.Size(0n), i) == None{} : Maybe<&2, Fl.Val>}, ist)
+    case 1n+(+p) W.Tr.leaf{_}:
+      K.ff({Fl.Val.look(W.Tr.val(t), W.Size(1n+p), i) == None{} : Maybe<&2, Fl.Val>}, ist)
 
 # the element is there
 def look.leaf.hit(+e: Fl.Val, i: Nat, lt: Tn.Lt(i, 1n), +data: Ss.T(Fl.Val.is_data(e))) -> {Fl.Val.look(W.Leaf(e), 1n, i) == Some{e} : Maybe<&2, Fl.Val>}:
@@ -200,13 +200,13 @@ def look.hit(k: Nat, t: W.Tr, +ist: Ss.T(W.Tr.is(k, t)), +i: Nat, +lt: Tn.Lt(i, 
     case 0n W.Tr.leaf{+e}:
       look.leaf.hit(e, i, lt, K.and.r(Fl.Val.is_term(e), Fl.Val.is_data(e), ist))
     case 1n+(+p) W.Tr.node{+a, +b}:
-      Equal.trans(Maybe<&2, Fl.Val>, Fl.Val.look(W.Node(W.Tr.val(a), W.Tr.val(b)), Nat.double(W.Size(p)), i), Fl.Pick.val(Nat.is_lt(i, W.Size(p)), Fl.Val.look(W.Tr.val(a), W.Size(p), i), Fl.Val.look(W.Tr.val(b), W.Size(p), Nat.sub(i, W.Size(p)))), Some{W.Tr.at(1n+p, W.Tr.node{a, b}, i)}, look.even(p, W.Tr.val(a), W.Tr.val(b), i, Nat.is_lt(i, W.Size(p)), {==}),
+      Equal.trans(Maybe<&2, Fl.Val>, Fl.Val.look(W.Node(W.Tr.val(a), W.Tr.val(b)), Nat.double(W.Size(p)), i), Fl.Pick.val(Nat.is_lt(i, W.Size(p)), Fl.Val.look(W.Tr.val(a), W.Size(p), i), Fl.Val.look(W.Tr.val(b), W.Size(p), Nat.sub(i, W.Size(p)))), Some{W.Tr.at(1n+p, t, i)}, look.even(p, W.Tr.val(a), W.Tr.val(b), i, Nat.is_lt(i, W.Size(p)), {==}),
         at.if(Nat.is_lt(i, W.Size(p)), W.Tr.at(p, a, i), W.Tr.at(p, b, Nat.sub(i, W.Size(p))), W.Tr.val(a), W.Tr.val(b), Fl.Val.look(W.Tr.val(a), W.Size(p), i), Fl.Val.look(W.Tr.val(b), W.Size(p), Nat.sub(i, W.Size(p))),
           +g => look.hit(p, a, K.and.l(W.Tr.is(p, a), W.Tr.is(p, b), ist), i, g), +g => look.hit(p, b, K.and.r(W.Tr.is(p, a), W.Tr.is(p, b), ist), Nat.sub(i, W.Size(p)), twice.lt(i, W.Size(p), lt, g))))
-    case 0n W.Tr.node{+a, +b}:
-      K.ff({Fl.Val.look(W.Tr.val(W.Tr.node{a, b}), W.Size(0n), i) == Some{W.Tr.at(0n, W.Tr.node{a, b}, i)} : Maybe<&2, Fl.Val>}, ist)
-    case 1n+(+p) W.Tr.leaf{+e}:
-      K.ff({Fl.Val.look(W.Tr.val(W.Tr.leaf{e}), W.Size(1n+p), i) == Some{W.Tr.at(1n+p, W.Tr.leaf{e}, i)} : Maybe<&2, Fl.Val>}, ist)
+    case 0n W.Tr.node{_, _}:
+      K.ff({Fl.Val.look(W.Tr.val(t), W.Size(0n), i) == Some{W.Tr.at(0n, t, i)} : Maybe<&2, Fl.Val>}, ist)
+    case 1n+(+p) W.Tr.leaf{_}:
+      K.ff({Fl.Val.look(W.Tr.val(t), W.Size(1n+p), i) == Some{W.Tr.at(1n+p, t, i)} : Maybe<&2, Fl.Val>}, ist)
 
 # Write
 # -----
@@ -239,10 +239,10 @@ def put.size(k: Nat, t: W.Tr, +ist: Ss.T(W.Tr.is(k, t)), +n: Nat, +i: Nat, +v: F
       put.leaf.size(e, n, i, v, no)
     case 1n+(+p) W.Tr.node{+a, +b}:
       put.size.node(p, W.Tr.val(a), W.Tr.val(b), n, i, v, odd(n, p, no), +g => put.size(p, a, K.and.l(W.Tr.is(p, a), W.Tr.is(p, b), ist), Nt.Nat.half(n), i, v, g), +g => put.size(p, b, K.and.r(W.Tr.is(p, a), W.Tr.is(p, b), ist), Nt.Nat.half(n), Nat.sub(i, Nt.Nat.half(n)), v, g))
-    case 0n W.Tr.node{+a, +b}:
-      K.ff({Fl.Val.write(W.Tr.val(W.Tr.node{a, b}), n, i, v) == None{} : Maybe<&2, Fl.Val>}, ist)
-    case 1n+(+p) W.Tr.leaf{+e}:
-      K.ff({Fl.Val.write(W.Tr.val(W.Tr.leaf{e}), n, i, v) == None{} : Maybe<&2, Fl.Val>}, ist)
+    case 0n W.Tr.node{_, _}:
+      K.ff({Fl.Val.write(W.Tr.val(t), n, i, v) == None{} : Maybe<&2, Fl.Val>}, ist)
+    case 1n+(_) W.Tr.leaf{_}:
+      K.ff({Fl.Val.write(W.Tr.val(t), n, i, v) == None{} : Maybe<&2, Fl.Val>}, ist)
 
 # n is the size: the halves have their own
 def put.even(+p: Nat, +x: Fl.Val, +y: Fl.Val, +i: Nat, +v: Fl.Val, +c: Bool, +e: {Nat.is_lt(i, W.Size(p)) == c : Bool}) -> {Fl.Val.write(W.Node(x, y), Nat.double(W.Size(p)), i, v) == Fl.Pick.val(c, Fst(x, y, Fl.Val.write(x, W.Size(p), i, v)), Snd(x, y, Fl.Val.write(y, W.Size(p), Nat.sub(i, W.Size(p)), v))) : Maybe<&2, Fl.Val>}:
@@ -266,10 +266,10 @@ def put.out(k: Nat, t: W.Tr, +ist: Ss.T(W.Tr.is(k, t)), +i: Nat, +v: Fl.Val, +no
     case 1n+(+p) W.Tr.node{+a, +b}:
       Equal.trans(Maybe<&2, Fl.Val>, Fl.Val.write(W.Node(W.Tr.val(a), W.Tr.val(b)), Nat.double(W.Size(p)), i, v), Snd(W.Tr.val(a), W.Tr.val(b), Fl.Val.write(W.Tr.val(b), W.Size(p), Nat.sub(i, W.Size(p)), v)), None{}, put.even(p, W.Tr.val(a), W.Tr.val(b), i, v, False{}, big(i, W.Size(p), no)),
         put.both.none(True{}, False{}, W.Tr.val(a), W.Tr.val(b), None{}, Fl.Val.write(W.Tr.val(b), W.Size(p), Nat.sub(i, W.Size(p)), v), {==}, put.out(p, b, K.and.r(W.Tr.is(p, a), W.Tr.is(p, b), ist), Nat.sub(i, W.Size(p)), v, twice.ge(i, W.Size(p), no))))
-    case 0n W.Tr.node{+a, +b}:
-      K.ff({Fl.Val.write(W.Tr.val(W.Tr.node{a, b}), W.Size(0n), i, v) == None{} : Maybe<&2, Fl.Val>}, ist)
-    case 1n+(+p) W.Tr.leaf{+e}:
-      K.ff({Fl.Val.write(W.Tr.val(W.Tr.leaf{e}), W.Size(1n+p), i, v) == None{} : Maybe<&2, Fl.Val>}, ist)
+    case 0n W.Tr.node{_, _}:
+      K.ff({Fl.Val.write(W.Tr.val(t), W.Size(0n), i, v) == None{} : Maybe<&2, Fl.Val>}, ist)
+    case 1n+(+p) W.Tr.leaf{_}:
+      K.ff({Fl.Val.write(W.Tr.val(t), W.Size(1n+p), i, v) == None{} : Maybe<&2, Fl.Val>}, ist)
 
 # the element is there
 def put.leaf.hit(+e: Fl.Val, i: Nat, +v: Fl.Val, lt: Tn.Lt(i, 1n)) -> {Fl.Val.write(W.Leaf(e), 1n, i, v) == Some{W.Leaf(v)} : Maybe<&2, Fl.Val>}:
@@ -299,10 +299,10 @@ def put.hit(k: Nat, t: W.Tr, +ist: Ss.T(W.Tr.is(k, t)), +i: Nat, +v: Fl.Val, +lt
     case 0n W.Tr.leaf{+e}:
       put.leaf.hit(e, i, v, lt)
     case 1n+(+p) W.Tr.node{+a, +b}:
-      Equal.trans(Maybe<&2, Fl.Val>, Fl.Val.write(W.Node(W.Tr.val(a), W.Tr.val(b)), Nat.double(W.Size(p)), i, v), Fl.Pick.val(Nat.is_lt(i, W.Size(p)), Fst(W.Tr.val(a), W.Tr.val(b), Fl.Val.write(W.Tr.val(a), W.Size(p), i, v)), Snd(W.Tr.val(a), W.Tr.val(b), Fl.Val.write(W.Tr.val(b), W.Size(p), Nat.sub(i, W.Size(p)), v))), Some{W.Tr.val(W.Tr.put(1n+p, W.Tr.node{a, b}, i, v))}, put.even(p, W.Tr.val(a), W.Tr.val(b), i, v, Nat.is_lt(i, W.Size(p)), {==}),
+      Equal.trans(Maybe<&2, Fl.Val>, Fl.Val.write(W.Node(W.Tr.val(a), W.Tr.val(b)), Nat.double(W.Size(p)), i, v), Fl.Pick.val(Nat.is_lt(i, W.Size(p)), Fst(W.Tr.val(a), W.Tr.val(b), Fl.Val.write(W.Tr.val(a), W.Size(p), i, v)), Snd(W.Tr.val(a), W.Tr.val(b), Fl.Val.write(W.Tr.val(b), W.Size(p), Nat.sub(i, W.Size(p)), v))), Some{W.Tr.val(W.Tr.put(1n+p, t, i, v))}, put.even(p, W.Tr.val(a), W.Tr.val(b), i, v, Nat.is_lt(i, W.Size(p)), {==}),
         put.if(Nat.is_lt(i, W.Size(p)), a, b, W.Tr.put(p, a, i, v), W.Tr.put(p, b, Nat.sub(i, W.Size(p)), v), Fl.Val.write(W.Tr.val(a), W.Size(p), i, v), Fl.Val.write(W.Tr.val(b), W.Size(p), Nat.sub(i, W.Size(p)), v),
           +g => put.hit(p, a, K.and.l(W.Tr.is(p, a), W.Tr.is(p, b), ist), i, v, g), +g => put.hit(p, b, K.and.r(W.Tr.is(p, a), W.Tr.is(p, b), ist), Nat.sub(i, W.Size(p)), v, twice.lt(i, W.Size(p), lt, g))))
-    case 0n W.Tr.node{+a, +b}:
-      K.ff({Fl.Val.write(W.Tr.val(W.Tr.node{a, b}), W.Size(0n), i, v) == Some{W.Tr.val(W.Tr.put(0n, W.Tr.node{a, b}, i, v))} : Maybe<&2, Fl.Val>}, ist)
-    case 1n+(+p) W.Tr.leaf{+e}:
-      K.ff({Fl.Val.write(W.Tr.val(W.Tr.leaf{e}), W.Size(1n+p), i, v) == Some{W.Tr.val(W.Tr.put(1n+p, W.Tr.leaf{e}, i, v))} : Maybe<&2, Fl.Val>}, ist)
+    case 0n W.Tr.node{_, _}:
+      K.ff({Fl.Val.write(W.Tr.val(t), W.Size(0n), i, v) == Some{W.Tr.val(W.Tr.put(0n, t, i, v))} : Maybe<&2, Fl.Val>}, ist)
+    case 1n+(+p) W.Tr.leaf{_}:
+      K.ff({Fl.Val.write(W.Tr.val(t), W.Size(1n+p), i, v) == Some{W.Tr.val(W.Tr.put(1n+p, t, i, v))} : Maybe<&2, Fl.Val>}, ist)

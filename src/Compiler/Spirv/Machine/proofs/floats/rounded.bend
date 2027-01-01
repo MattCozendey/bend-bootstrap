@@ -67,7 +67,7 @@ def below.if(c: Bool, +y: Nat, +d: Nat, +fy: Nu.Fits(y), +fd: Ne.Fits(31n, d), +
       {==}
     case False{}:
       +s = {(%Equal.sym(Nat, 0n, Nat.add(y, d), zero.of(Nat.add(y, d), Su.fits.sum(y, d, 31n, high.fits(y, fy, e), fd), z)) : L.Le(d, _); Dv.le.right(y, d)) : L.Le(d, 0n)}
-      Pu.le.not(1n, 0n, {False{} == True{} : Bool}, {==}, K.le.trans(1n, d, 0n, l, s))
+      Pu.le.not(1n, 0n, {c == True{} : Bool}, {==}, K.le.trans(1n, d, 0n, l, s))
 
 def below(+u: U32, +d: Nat, +fd: Ne.Fits(31n, d), +l: L.Le(1n, d), +z: {0 == U32.add(u, Gr.U(d)) : U32}) -> {U32.is_ge(u, 2147483648) == True{} : Bool}:
   %Equal.sym(U32, u, Gr.U(U32.to_nat(u)), Nu.of(u)) : {U32.is_ge(_, 2147483648) == True{} : Bool}
@@ -117,11 +117,11 @@ def same.false(+k: Nat, +d: Nat, +f: Nat, +h: Dg.Top(31n, f), +l: L.Le(26n, d), 
 def same.if(c: Bool, +d: Nat, +f: Nat, +h: Dg.Top(31n, f), +e: {Nat.is_lt(d, 26n) == c : Bool}) -> Dg.Eq(Dg.Lose(6n, Dg.Lose(Ro.Least(d, 31n), f)), Dg.Lose(Bool.pick(Nat, c, d, 26n), Dg.Lose(6n, f))):
   match c:
     case True{}:
-      %least.true(d, e) : Dg.Eq(Dg.Lose(6n, Dg.Lose(_, f)), Dg.Lose(Bool.pick(Nat, True{}, d, 26n), Dg.Lose(6n, f)))
-      %{{==} : Dg.Eq(d, Bool.pick(Nat, True{}, d, 26n))} : Dg.Eq(Dg.Lose(6n, Dg.Lose(d, f)), Dg.Lose(_, Dg.Lose(6n, f)))
+      %least.true(d, e) : Dg.Eq(Dg.Lose(6n, Dg.Lose(_, f)), Dg.Lose(Bool.pick(Nat, c, d, 26n), Dg.Lose(6n, f)))
+      %{{==} : Dg.Eq(d, Bool.pick(Nat, c, d, 26n))} : Dg.Eq(Dg.Lose(6n, Dg.Lose(d, f)), Dg.Lose(_, Dg.Lose(6n, f)))
       lose.swap(6n, d, f)
     case False{}:
-      %{{==} : Dg.Eq(26n, Bool.pick(Nat, False{}, d, 26n))} : Dg.Eq(Dg.Lose(6n, Dg.Lose(Ro.Least(d, 31n), f)), Dg.Lose(_, Dg.Lose(6n, f)))
+      %{{==} : Dg.Eq(26n, Bool.pick(Nat, c, d, 26n))} : Dg.Eq(Dg.Lose(6n, Dg.Lose(Ro.Least(d, 31n), f)), Dg.Lose(_, Dg.Lose(6n, f)))
       same.false(26n, d, f, h, K.lt.not(d, 26n, e), {==})
 
 # Last

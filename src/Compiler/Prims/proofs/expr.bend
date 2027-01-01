@@ -41,7 +41,7 @@ def snoc(xs: List<&2, W.A>, x: W.A) -> List<&2, W.A>:
 def walks(as: List<&2, W.A>, +b: Bk.Term, +xs: List<&2, W.A>) -> Maybe<Bk.Term>:
   match as:
     case Nil{}:
-      last(W.walk(b, Nil{}, xs))
+      last(W.walk(b, as, xs))
     case Con{a, rest}:
       next(W.walk(b, Nil{}, xs), walks(rest, b, snoc(xs, a)))
 
@@ -50,15 +50,15 @@ def next.l(m: Maybe<Maybe<Bk.Term>>, -r: Maybe<Bk.Term>, -u: Bk.Term, h: {next(m
     case Some{None{}}:
       {==}
     case Some{Some{+x}}:
-      K.ns(Bk.Term, u, {Some{Some{x}} == Some{None{}} : Maybe<Maybe<Bk.Term>>}, h)
+      K.ns(Bk.Term, u, {m == Some{None{}} : Maybe<Maybe<Bk.Term>>}, h)
     case None{}:
-      K.ns(Bk.Term, u, {None{} == Some{None{}} : Maybe<Maybe<Bk.Term>>}, h)
+      K.ns(Bk.Term, u, {m == Some{m} : Maybe<Maybe<Bk.Term>>}, h)
 
 def next.r(m: Maybe<Maybe<Bk.Term>>, -r: Maybe<Bk.Term>, -u: Bk.Term, h: {next(m, r) == Some{u} : Maybe<Bk.Term>}) -> {r == Some{u} : Maybe<Bk.Term>}:
   match m:
     case Some{None{}}:
       h
-    case Some{Some{+x}}:
+    case Some{Some{_}}:
       K.ns(Bk.Term, u, {r == Some{u} : Maybe<Bk.Term>}, h)
     case None{}:
       K.ns(Bk.Term, u, {r == Some{u} : Maybe<Bk.Term>}, h)
@@ -66,12 +66,12 @@ def next.r(m: Maybe<Maybe<Bk.Term>>, -r: Maybe<Bk.Term>, -u: Bk.Term, h: {next(m
 def last.eq(m: Maybe<Maybe<Bk.Term>>, +u: Bk.Term, h: {last(m) == Some{u} : Maybe<Bk.Term>}) -> {m == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}:
   match m:
     case Some{Some{+x}}:
-      %K.inj(Bk.Term, x, u, h) : {Some{Some{x}} == Some{Some{_}} : Maybe<Maybe<Bk.Term>>}
+      %K.inj(Bk.Term, x, u, h) : {m == Some{Some{_}} : Maybe<Maybe<Bk.Term>>}
       {==}
     case Some{None{}}:
-      K.ns(Bk.Term, u, {Some{None{}} == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}, h)
+      K.ns(Bk.Term, u, {m == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}, h)
     case None{}:
-      K.ns(Bk.Term, u, {None{} == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}, h)
+      K.ns(Bk.Term, u, {m == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}, h)
 
 # the call of the def k with the arguments xs gives the plain term r
 type Cl<-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, -xs: List<&2, W.A>, -r: Bk.Term> is Data:
@@ -214,25 +214,25 @@ def X.ok(-ds: List<&2, Bk.Def>, x: X, m: Bool) -> Data:
     case X.v{t} True{}:
       C.Pl(t)
     case X.c1{_, a} True{}:
-      X.ok(ds, a, True{})
+      X.ok(ds, a, m)
     case X.c2{_, a, b} True{}:
-      K.P2(X.ok(ds, a, True{}), X.ok(ds, b, True{}))
+      K.P2(X.ok(ds, a, m), X.ok(ds, b, m))
     case X.tup{a, b} True{}:
-      K.P2(X.ok(ds, a, True{}), X.ok(ds, b, True{}))
+      K.P2(X.ok(ds, a, m), X.ok(ds, b, m))
     case X.run{t, r} True{}:
       Ev(ds, t, r)
     case X.f{k, +as, r} True{}:
       K.P2(X.ok(ds, as, False{}), Cl<ds, k, X.vals(as), r>)
     case X.ann{x0, _} True{}:
-      X.ok(ds, x0, True{})
+      X.ok(ds, x0, m)
     case X.let{q, +x0, g, +y} True{}:
-      K.P2(K.P2(C.Live(q), X.ok(ds, x0, True{})), K.P2({El.Term.inst(g, X.res(x0)) == X.tm(y, Bk.Term.Efq{}) : Bk.Term}, X.ok(ds, y, True{})))
+      K.P2(K.P2(C.Live(q), X.ok(ds, x0, m)), K.P2({El.Term.inst(g, X.res(x0)) == X.tm(y, Bk.Term.Efq{}) : Bk.Term}, X.ok(ds, y, m)))
     case X.nil{} False{}:
       Unit
     case X.arg{q, x0, rest} False{}:
-      K.P2(K.P2(C.Live(q), X.ok(ds, x0, True{})), X.ok(ds, rest, False{}))
+      K.P2(K.P2(C.Live(q), X.ok(ds, x0, True{})), X.ok(ds, rest, m))
     case X.dead{_, rest} False{}:
-      X.ok(ds, rest, False{})
+      X.ok(ds, rest, m)
     case _ _:
       Empty
 
@@ -290,14 +290,14 @@ def oks.snoc(xs: List<&2, W.A>, +a: W.A, h: W.Oks(xs), ha: W.A.ok(a)) -> W.Oks(s
   match xs:
     case Nil{}:
       (ha, Unit{})
-    case Con{+x, +rest}:
+    case Con{_, +rest}:
       (hx, hr) = h
       (hx, oks.snoc(rest, a, hr, ha))
 
 def of.live(q: Bk.Quan, -x: Bk.Term, h: C.Live(q)) -> {W.A.of(q, x) == W.A.l{x} : W.A}:
   match q:
     case Bk.Quan.Q0{}:
-      K.ff({W.A.of(Bk.Quan.Q0{}, x) == W.A.l{x} : W.A}, h)
+      K.ff({W.A.of(q, x) == W.A.l{x} : W.A}, h)
     case Bk.Quan.Q1{}:
       {==}
     case Bk.Quan.Q2{}:
@@ -337,24 +337,24 @@ def args.run(as: X, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +b: Bk.Term, 
          next.r(W.walk(b, Nil{}, W.flat(ys)), walks(X.vals(rest), b, snoc(W.flat(ys), W.A.d{t})), u, hw)))
     case X.nil{}:
       K.rn.step(ds, f, u, u, L.sp.step(ds, k, f, ys, u, s, cw(ds, k, b, f, ys, Some{u}, s, hb, ho, last.eq(W.walk(b, Nil{}, W.flat(ys)), u, hw))), K.rn.refl(ds, u))
-    case X.l{+x0}:
-      Empty.absurd(K.Rn(ds, X.tm(X.l{x0}, f), u), hs)
-    case X.v{+x0}:
-      Empty.absurd(K.Rn(ds, X.tm(X.v{x0}, f), u), hs)
-    case X.c1{+x0, +x1}:
-      Empty.absurd(K.Rn(ds, X.tm(X.c1{x0, x1}, f), u), hs)
-    case X.c2{+x0, +x1, +x2}:
-      Empty.absurd(K.Rn(ds, X.tm(X.c2{x0, x1, x2}, f), u), hs)
-    case X.tup{+x0, +x1}:
-      Empty.absurd(K.Rn(ds, X.tm(X.tup{x0, x1}, f), u), hs)
-    case X.run{+x0, +x1}:
-      Empty.absurd(K.Rn(ds, X.tm(X.run{x0, x1}, f), u), hs)
-    case X.f{+x0, +x1, +x2}:
-      Empty.absurd(K.Rn(ds, X.tm(X.f{x0, x1, x2}, f), u), hs)
-    case X.ann{+x0, +x1}:
-      Empty.absurd(K.Rn(ds, X.tm(X.ann{x0, x1}, f), u), hs)
-    case X.let{+x0, +x1, +x2, +x3}:
-      Empty.absurd(K.Rn(ds, X.tm(X.let{x0, x1, x2, x3}, f), u), hs)
+    case X.l{_}:
+      Empty.absurd(K.Rn(ds, X.tm(as, f), u), hs)
+    case X.v{_}:
+      Empty.absurd(K.Rn(ds, X.tm(as, f), u), hs)
+    case X.c1{_, _}:
+      Empty.absurd(K.Rn(ds, X.tm(as, f), u), hs)
+    case X.c2{_, _, _}:
+      Empty.absurd(K.Rn(ds, X.tm(as, f), u), hs)
+    case X.tup{_, _}:
+      Empty.absurd(K.Rn(ds, X.tm(as, f), u), hs)
+    case X.run{_, _}:
+      Empty.absurd(K.Rn(ds, X.tm(as, f), u), hs)
+    case X.f{_, _, _}:
+      Empty.absurd(K.Rn(ds, X.tm(as, f), u), hs)
+    case X.ann{_, _}:
+      Empty.absurd(K.Rn(ds, X.tm(as, f), u), hs)
+    case X.let{_, _, _, _}:
+      Empty.absurd(K.Rn(ds, X.tm(as, f), u), hs)
 
 # a call whose arguments evaluate
 def f.run(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +as: X, +r: Bk.Term, hs: Evs(ds, as), c: Cl<ds, k, X.vals(as), r>) -> Ev(ds, X.tm(as, Bk.Term.Ref{k}), r):
@@ -411,54 +411,54 @@ def ev(x: X, m: Bool, +ds: List<&2, Bk.Def>, h: X.ok(ds, x, m)) -> Sem(ds, x, m)
     case X.v{+t} True{}:
       (K.rn.refl(ds, t), h)
     case X.c1{+k, +a} True{}:
-      c1.ev(ds, k, X.tm(a, Bk.Term.Efq{}), X.res(a), ev(a, True{}, ds, h))
+      c1.ev(ds, k, X.tm(a, Bk.Term.Efq{}), X.res(a), ev(a, m, ds, h))
     case X.c2{+k, +a, +b} True{}:
       (ha, hb) = h
-      c2.ev(ds, k, X.tm(a, Bk.Term.Efq{}), X.tm(b, Bk.Term.Efq{}), X.res(a), X.res(b), ev(a, True{}, ds, ha), ev(b, True{}, ds, hb))
+      c2.ev(ds, k, X.tm(a, Bk.Term.Efq{}), X.tm(b, Bk.Term.Efq{}), X.res(a), X.res(b), ev(a, m, ds, ha), ev(b, m, ds, hb))
     case X.tup{+a, +b} True{}:
       (ha, hb) = h
-      tup.ev(ds, X.tm(a, Bk.Term.Efq{}), X.tm(b, Bk.Term.Efq{}), X.res(a), X.res(b), ev(a, True{}, ds, ha), ev(b, True{}, ds, hb))
-    case X.run{+t, +r} True{}:
+      tup.ev(ds, X.tm(a, Bk.Term.Efq{}), X.tm(b, Bk.Term.Efq{}), X.res(a), X.res(b), ev(a, m, ds, ha), ev(b, m, ds, hb))
+    case X.run{_, _} True{}:
       h
     case X.f{+k, +as, +r} True{}:
       (ha, hc) = h
       f.run(ds, k, as, r, ev(as, False{}, ds, ha), hc)
     case X.ann{+x0, +T} True{}:
-      ann.ev(ds, X.tm(x0, Bk.Term.Efq{}), T, X.res(x0), ev(x0, True{}, ds, h))
+      ann.ev(ds, X.tm(x0, Bk.Term.Efq{}), T, X.res(x0), ev(x0, m, ds, h))
     case X.let{+q, +x0, +g, +y} True{}:
       ((hq, hx), (he, hy)) = h
-      let.ev(ds, q, X.tm(x0, Bk.Term.Efq{}), X.res(x0), g, X.tm(y, Bk.Term.Efq{}), X.res(y), hq, ev(x0, True{}, ds, hx), he, ev(y, True{}, ds, hy))
+      let.ev(ds, q, X.tm(x0, Bk.Term.Efq{}), X.res(x0), g, X.tm(y, Bk.Term.Efq{}), X.res(y), hq, ev(x0, m, ds, hx), he, ev(y, m, ds, hy))
     case X.nil{} False{}:
       Unit{}
-    case X.arg{+q, +x0, +rest} False{}:
+    case X.arg{_, +x0, +rest} False{}:
       ((hq, hx), hr) = h
-      ((hq, ev(x0, True{}, ds, hx)), ev(rest, False{}, ds, hr))
-    case X.dead{+t, +rest} False{}:
-      ev(rest, False{}, ds, h)
-    case X.l{+l} False{}:
+      ((hq, ev(x0, True{}, ds, hx)), ev(rest, m, ds, hr))
+    case X.dead{_, +rest} False{}:
+      ev(rest, m, ds, h)
+    case X.l{_} False{}:
       h
-    case X.v{+t} False{}:
+    case X.v{_} False{}:
       h
-    case X.c1{+k, +a} False{}:
+    case X.c1{_, _} False{}:
       h
-    case X.c2{+k, +a, +b} False{}:
+    case X.c2{_, _, _} False{}:
       h
-    case X.tup{+a, +b} False{}:
+    case X.tup{_, _} False{}:
       h
-    case X.run{+t, +r} False{}:
+    case X.run{_, _} False{}:
       h
-    case X.f{+k, +as, +r} False{}:
+    case X.f{_, _, _} False{}:
       h
-    case X.ann{+x0, +T} False{}:
+    case X.ann{_, +T} False{}:
       h
-    case X.let{+q, +x0, +g, +y} False{}:
+    case X.let{_, _, _, _} False{}:
       h
     case X.nil{} True{}:
-      Empty.absurd(Sem(ds, X.nil{}, True{}), h)
-    case X.arg{+q, +x0, +rest} True{}:
-      Empty.absurd(Sem(ds, X.arg{q, x0, rest}, True{}), h)
-    case X.dead{+t, +rest} True{}:
-      Empty.absurd(Sem(ds, X.dead{t, rest}, True{}), h)
+      Empty.absurd(Sem(ds, x, m), h)
+    case X.arg{_, _, _} True{}:
+      Empty.absurd(Sem(ds, x, m), h)
+    case X.dead{_, _} True{}:
+      Empty.absurd(Sem(ds, x, m), h)
 
 # the call of a def whose leaf is x
 def cl(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -xs: List<&2, W.A>, +r: Bk.Term, +b: Bk.Term, +x: X, hb: L.Body(ds, k, b), hw: {walks(xs, b, Nil{}) == Some{X.tm(x, Bk.Term.Efq{})} : Maybe<Bk.Term>},
@@ -483,25 +483,25 @@ def Need(-ds: List<&2, Bk.Def>, x: X, m: Bool, k: Data) -> Data:
     case X.v{t} True{}:
       K.P2(C.Pl(t), k)
     case X.c1{_, a} True{}:
-      Need(ds, a, True{}, k)
+      Need(ds, a, m, k)
     case X.c2{_, a, b} True{}:
-      Need(ds, a, True{}, Need(ds, b, True{}, k))
+      Need(ds, a, m, Need(ds, b, m, k))
     case X.tup{a, b} True{}:
-      Need(ds, a, True{}, Need(ds, b, True{}, k))
+      Need(ds, a, m, Need(ds, b, m, k))
     case X.run{t, r} True{}:
       K.P2(Ev(ds, t, r), k)
     case X.f{n, +as, r} True{}:
       Need(ds, as, False{}, K.P2(Cl<ds, n, X.vals(as), r>, k))
     case X.ann{x0, _} True{}:
-      Need(ds, x0, True{}, k)
+      Need(ds, x0, m, k)
     case X.let{q, +x0, g, +y} True{}:
-      Lv(q, Need(ds, x0, True{}, K.P2({El.Term.inst(g, X.res(x0)) == X.tm(y, Bk.Term.Efq{}) : Bk.Term}, Need(ds, y, True{}, k))))
+      Lv(q, Need(ds, x0, m, K.P2({El.Term.inst(g, X.res(x0)) == X.tm(y, Bk.Term.Efq{}) : Bk.Term}, Need(ds, y, m, k))))
     case X.nil{} False{}:
       k
     case X.arg{q, x0, rest} False{}:
-      Lv(q, Need(ds, x0, True{}, Need(ds, rest, False{}, k)))
+      Lv(q, Need(ds, x0, True{}, Need(ds, rest, m, k)))
     case X.dead{_, rest} False{}:
-      Need(ds, rest, False{}, k)
+      Need(ds, rest, m, k)
     case _ _:
       Empty
 
@@ -522,29 +522,29 @@ def met(x: X, m: Bool, -ds: List<&2, Bk.Def>, -k: Data, -R: Data, h: Need(ds, x,
       (p, r) = h
       f(p, r)
     case X.c1{_, a} True{}:
-      met(a, True{}, ds, k, R, h, f)
+      met(a, m, ds, k, R, h, f)
     case X.c2{_, a, +b} True{}:
-      met(a, True{}, ds, Need(ds, b, True{}, k), R, h, ha => h1 => met(b, True{}, ds, k, R, h1, hb => r => f((ha, hb), r)))
+      met(a, m, ds, Need(ds, b, m, k), R, h, ha => h1 => met(b, m, ds, k, R, h1, hb => r => f((ha, hb), r)))
     case X.tup{a, +b} True{}:
-      met(a, True{}, ds, Need(ds, b, True{}, k), R, h, ha => h1 => met(b, True{}, ds, k, R, h1, hb => r => f((ha, hb), r)))
+      met(a, m, ds, Need(ds, b, m, k), R, h, ha => h1 => met(b, m, ds, k, R, h1, hb => r => f((ha, hb), r)))
     case X.run{_, _} True{}:
       (p, r) = h
       f(p, r)
     case X.f{+n, +as, +r0} True{}:
       met(as, False{}, ds, K.P2(Cl<ds, n, X.vals(as), r0>, k), R, h, ha => h1 => K.both(Cl<ds, n, X.vals(as), r0>, k, R, h1, c => r => f((ha, c), r)))
     case X.ann{x0, _} True{}:
-      met(x0, True{}, ds, k, R, h, f)
+      met(x0, m, ds, k, R, h, f)
     case X.let{+q, +x0, +g, +y} True{}:
-      lv(q, Need(ds, x0, True{}, K.P2({El.Term.inst(g, X.res(x0)) == X.tm(y, Bk.Term.Efq{}) : Bk.Term}, Need(ds, y, True{}, k))), R, h, hq => h0 =>
-        met(x0, True{}, ds, K.P2({El.Term.inst(g, X.res(x0)) == X.tm(y, Bk.Term.Efq{}) : Bk.Term}, Need(ds, y, True{}, k)), R, h0, hx => h1 =>
-          K.both({El.Term.inst(g, X.res(x0)) == X.tm(y, Bk.Term.Efq{}) : Bk.Term}, Need(ds, y, True{}, k), R, h1, he => h2 => met(y, True{}, ds, k, R, h2, hy => r => f(((hq, hx), (he, hy)), r)))))
+      lv(q, Need(ds, x0, m, K.P2({El.Term.inst(g, X.res(x0)) == X.tm(y, Bk.Term.Efq{}) : Bk.Term}, Need(ds, y, m, k))), R, h, hq => h0 =>
+        met(x0, m, ds, K.P2({El.Term.inst(g, X.res(x0)) == X.tm(y, Bk.Term.Efq{}) : Bk.Term}, Need(ds, y, m, k)), R, h0, hx => h1 =>
+          K.both({El.Term.inst(g, X.res(x0)) == X.tm(y, Bk.Term.Efq{}) : Bk.Term}, Need(ds, y, m, k), R, h1, he => h2 => met(y, m, ds, k, R, h2, hy => r => f(((hq, hx), (he, hy)), r)))))
     case X.nil{} False{}:
       f(Unit{}, h)
     case X.arg{+q, +x0, +rest} False{}:
-      lv(q, Need(ds, x0, True{}, Need(ds, rest, False{}, k)), R, h, hq => h0 =>
-        met(x0, True{}, ds, Need(ds, rest, False{}, k), R, h0, hx => h1 => met(rest, False{}, ds, k, R, h1, hr => r => f(((hq, hx), hr), r))))
+      lv(q, Need(ds, x0, True{}, Need(ds, rest, m, k)), R, h, hq => h0 =>
+        met(x0, True{}, ds, Need(ds, rest, m, k), R, h0, hx => h1 => met(rest, m, ds, k, R, h1, hr => r => f(((hq, hx), hr), r))))
     case X.dead{_, rest} False{}:
-      met(rest, False{}, ds, k, R, h, f)
+      met(rest, m, ds, k, R, h, f)
     case X.l{_} False{}:
       Empty.absurd(R, h)
     case X.v{_} False{}:

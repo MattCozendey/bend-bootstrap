@@ -43,172 +43,172 @@ def looks.at(a: Cd.Atom, +a1: Cd.Atom, +b1: Cd.Atom, +a2: Cd.Atom, +b2: Cd.Atom,
   match a:
     case Cd.Atom.loc{+i}:
       f(a1, b1, a2, b2, i, j, h, m, e)
-    case Cd.Atom.lab{k}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.mat{Cd.Atom.lab{k}, j, h, m}}}), e)
+    case Cd.Atom.lab{_}:
+      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.mat{a, j, h, m}}}), e)
     case Cd.Atom.rfl{}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.mat{Cd.Atom.rfl{}, j, h, m}}}), e)
+      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.mat{a, j, h, m}}}), e)
     case Cd.Atom.opq{}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.mat{Cd.Atom.opq{}, j, h, m}}}), e)
+      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.mat{a, j, h, m}}}), e)
     case Cd.Atom.nil{}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.mat{Cd.Atom.nil{}, j, h, m}}}), e)
-    case Cd.Atom.glo{k}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.mat{Cd.Atom.glo{k}, j, h, m}}}), e)
+      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.mat{a, j, h, m}}}), e)
+    case Cd.Atom.glo{_}:
+      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.mat{a, j, h, m}}}), e)
     case Cd.Atom.bad{}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.mat{Cd.Atom.bad{}, j, h, m}}}), e)
+      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.mat{a, j, h, m}}}), e)
 
 def looks.mat(c: Cd.Code, +a1: Cd.Atom, +b1: Cd.Atom, +a2: Cd.Atom, +b2: Cd.Atom, -l: Nat, -G: Cd.Code -> Type, e: R.True(Dr.Code.is_mat(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, c}}, l)), f: Finds(l, G)) ->
   G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, c}}):
   match c:
     case Cd.Code.mat{+a, +j, +h, +m}:
       looks.at(a, a1, b1, a2, b2, j, h, m, l, G, e, f)
-    case Cd.Code.ret{z0}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.ret{z0}}}), e)
-    case Cd.Code.lit{z0}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.lit{z0}}}), e)
-    case Cd.Code.eval{z0}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.eval{z0}}}), e)
-    case Cd.Code.app{z0, z1, z2}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.app{z0, z1, z2}}}), e)
-    case Cd.Code.apply{z0, z1, z2}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.apply{z0, z1, z2}}}), e)
-    case Cd.Code.call{z0, z1}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.call{z0, z1}}}), e)
-    case Cd.Code.jump{z0}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.jump{z0}}}), e)
-    case Cd.Code.push{z0, z1, z2}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.push{z0, z1, z2}}}), e)
-    case Cd.Code.tup{z0, z1, z2, z3}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.tup{z0, z1, z2, z3}}}), e)
-    case Cd.Code.con{z0, z1, z2}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.con{z0, z1, z2}}}), e)
-    case Cd.Code.clo{z0, z1, z2, z3}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.clo{z0, z1, z2, z3}}}), e)
-    case Cd.Code.exp{z0, z1, z2}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.exp{z0, z1, z2}}}), e)
-    case Cd.Code.pap{z0, z1, z2, z3}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.pap{z0, z1, z2, z3}}}), e)
-    case Cd.Code.open{z0, z1}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.open{z0, z1}}}), e)
-    case Cd.Code.split{z0, z1, z2}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.split{z0, z1, z2}}}), e)
-    case Cd.Code.unpair{z0, z1}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.unpair{z0, z1}}}), e)
-    case Cd.Code.data{z0, z1}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.data{z0, z1}}}), e)
-    case Cd.Code.case{z0, z1, z2, z3, z4}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.case{z0, z1, z2, z3, z4}}}), e)
-    case Cd.Code.rfl{z0, z1}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.rfl{z0, z1}}}), e)
-    case Cd.Code.min{z0, z1}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.min{z0, z1}}}), e)
-    case Cd.Code.cut{z0, z1}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.cut{z0, z1}}}), e)
-    case Cd.Code.more{z0, z1, z2}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.more{z0, z1, z2}}}), e)
+    case Cd.Code.ret{_}:
+      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, c}}), e)
+    case Cd.Code.lit{_}:
+      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, c}}), e)
+    case Cd.Code.eval{_}:
+      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, c}}), e)
+    case Cd.Code.app{_, _, _}:
+      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, c}}), e)
+    case Cd.Code.apply{_, _, _}:
+      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, c}}), e)
+    case Cd.Code.call{_, _}:
+      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, c}}), e)
+    case Cd.Code.jump{_}:
+      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, c}}), e)
+    case Cd.Code.push{_, _, _}:
+      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, c}}), e)
+    case Cd.Code.tup{_, _, _, _}:
+      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, c}}), e)
+    case Cd.Code.con{_, _, _}:
+      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, c}}), e)
+    case Cd.Code.clo{_, _, _, _}:
+      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, c}}), e)
+    case Cd.Code.exp{_, _, _}:
+      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, c}}), e)
+    case Cd.Code.pap{_, _, _, _}:
+      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, c}}), e)
+    case Cd.Code.open{_, _}:
+      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, c}}), e)
+    case Cd.Code.split{_, _, _}:
+      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, c}}), e)
+    case Cd.Code.unpair{_, _}:
+      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, c}}), e)
+    case Cd.Code.data{_, _}:
+      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, c}}), e)
+    case Cd.Code.case{_, _, _, _, _}:
+      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, c}}), e)
+    case Cd.Code.rfl{_, _}:
+      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, c}}), e)
+    case Cd.Code.min{_, _}:
+      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, c}}), e)
+    case Cd.Code.cut{_, _}:
+      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, c}}), e)
+    case Cd.Code.more{_, _, _}:
+      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, c}}), e)
     case Cd.Code.stuck{}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.stuck{}}}), e)
+      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, c}}), e)
 
 def looks.con(c: Cd.Code, +a1: Cd.Atom, +b1: Cd.Atom, -l: Nat, -G: Cd.Code -> Type, e: R.True(Dr.Code.is_mat(Cd.Code.con{a1, b1, c}, l)), f: Finds(l, G)) -> G(Cd.Code.con{a1, b1, c}):
   match c:
     case Cd.Code.con{+a2, +b2, +d}:
       looks.mat(d, a1, b1, a2, b2, l, G, e, f)
-    case Cd.Code.ret{z0}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.ret{z0}}), e)
-    case Cd.Code.lit{z0}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.lit{z0}}), e)
-    case Cd.Code.eval{z0}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.eval{z0}}), e)
-    case Cd.Code.app{z0, z1, z2}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.app{z0, z1, z2}}), e)
-    case Cd.Code.apply{z0, z1, z2}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.apply{z0, z1, z2}}), e)
-    case Cd.Code.call{z0, z1}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.call{z0, z1}}), e)
-    case Cd.Code.jump{z0}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.jump{z0}}), e)
-    case Cd.Code.push{z0, z1, z2}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.push{z0, z1, z2}}), e)
-    case Cd.Code.tup{z0, z1, z2, z3}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.tup{z0, z1, z2, z3}}), e)
-    case Cd.Code.clo{z0, z1, z2, z3}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.clo{z0, z1, z2, z3}}), e)
-    case Cd.Code.exp{z0, z1, z2}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.exp{z0, z1, z2}}), e)
-    case Cd.Code.pap{z0, z1, z2, z3}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.pap{z0, z1, z2, z3}}), e)
-    case Cd.Code.open{z0, z1}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.open{z0, z1}}), e)
-    case Cd.Code.split{z0, z1, z2}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.split{z0, z1, z2}}), e)
-    case Cd.Code.unpair{z0, z1}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.unpair{z0, z1}}), e)
-    case Cd.Code.data{z0, z1}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.data{z0, z1}}), e)
-    case Cd.Code.mat{z0, z1, z2, z3}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.mat{z0, z1, z2, z3}}), e)
-    case Cd.Code.case{z0, z1, z2, z3, z4}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.case{z0, z1, z2, z3, z4}}), e)
-    case Cd.Code.rfl{z0, z1}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.rfl{z0, z1}}), e)
-    case Cd.Code.min{z0, z1}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.min{z0, z1}}), e)
-    case Cd.Code.cut{z0, z1}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.cut{z0, z1}}), e)
-    case Cd.Code.more{z0, z1, z2}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.more{z0, z1, z2}}), e)
+    case Cd.Code.ret{_}:
+      K.ff(G(Cd.Code.con{a1, b1, c}), e)
+    case Cd.Code.lit{_}:
+      K.ff(G(Cd.Code.con{a1, b1, c}), e)
+    case Cd.Code.eval{_}:
+      K.ff(G(Cd.Code.con{a1, b1, c}), e)
+    case Cd.Code.app{_, _, _}:
+      K.ff(G(Cd.Code.con{a1, b1, c}), e)
+    case Cd.Code.apply{_, _, _}:
+      K.ff(G(Cd.Code.con{a1, b1, c}), e)
+    case Cd.Code.call{_, _}:
+      K.ff(G(Cd.Code.con{a1, b1, c}), e)
+    case Cd.Code.jump{_}:
+      K.ff(G(Cd.Code.con{a1, b1, c}), e)
+    case Cd.Code.push{_, _, _}:
+      K.ff(G(Cd.Code.con{a1, b1, c}), e)
+    case Cd.Code.tup{_, _, _, _}:
+      K.ff(G(Cd.Code.con{a1, b1, c}), e)
+    case Cd.Code.clo{_, _, _, _}:
+      K.ff(G(Cd.Code.con{a1, b1, c}), e)
+    case Cd.Code.exp{_, _, _}:
+      K.ff(G(Cd.Code.con{a1, b1, c}), e)
+    case Cd.Code.pap{_, _, _, _}:
+      K.ff(G(Cd.Code.con{a1, b1, c}), e)
+    case Cd.Code.open{_, _}:
+      K.ff(G(Cd.Code.con{a1, b1, c}), e)
+    case Cd.Code.split{_, _, _}:
+      K.ff(G(Cd.Code.con{a1, b1, c}), e)
+    case Cd.Code.unpair{_, _}:
+      K.ff(G(Cd.Code.con{a1, b1, c}), e)
+    case Cd.Code.data{_, _}:
+      K.ff(G(Cd.Code.con{a1, b1, c}), e)
+    case Cd.Code.mat{_, _, _, _}:
+      K.ff(G(Cd.Code.con{a1, b1, c}), e)
+    case Cd.Code.case{_, _, _, _, _}:
+      K.ff(G(Cd.Code.con{a1, b1, c}), e)
+    case Cd.Code.rfl{_, _}:
+      K.ff(G(Cd.Code.con{a1, b1, c}), e)
+    case Cd.Code.min{_, _}:
+      K.ff(G(Cd.Code.con{a1, b1, c}), e)
+    case Cd.Code.cut{_, _}:
+      K.ff(G(Cd.Code.con{a1, b1, c}), e)
+    case Cd.Code.more{_, _, _}:
+      K.ff(G(Cd.Code.con{a1, b1, c}), e)
     case Cd.Code.stuck{}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.stuck{}}), e)
+      K.ff(G(Cd.Code.con{a1, b1, c}), e)
 
 def looks.use(c: Cd.Code, -l: Nat, -G: Cd.Code -> Type, e: R.True(Dr.Code.is_mat(c, l)), f: Finds(l, G)) -> G(c):
   match c:
     case Cd.Code.con{+a1, +b1, +d}:
       looks.con(d, a1, b1, l, G, e, f)
-    case Cd.Code.ret{z0}:
-      K.ff(G(Cd.Code.ret{z0}), e)
-    case Cd.Code.lit{z0}:
-      K.ff(G(Cd.Code.lit{z0}), e)
-    case Cd.Code.eval{z0}:
-      K.ff(G(Cd.Code.eval{z0}), e)
-    case Cd.Code.app{z0, z1, z2}:
-      K.ff(G(Cd.Code.app{z0, z1, z2}), e)
-    case Cd.Code.apply{z0, z1, z2}:
-      K.ff(G(Cd.Code.apply{z0, z1, z2}), e)
-    case Cd.Code.call{z0, z1}:
-      K.ff(G(Cd.Code.call{z0, z1}), e)
-    case Cd.Code.jump{z0}:
-      K.ff(G(Cd.Code.jump{z0}), e)
-    case Cd.Code.push{z0, z1, z2}:
-      K.ff(G(Cd.Code.push{z0, z1, z2}), e)
-    case Cd.Code.tup{z0, z1, z2, z3}:
-      K.ff(G(Cd.Code.tup{z0, z1, z2, z3}), e)
-    case Cd.Code.clo{z0, z1, z2, z3}:
-      K.ff(G(Cd.Code.clo{z0, z1, z2, z3}), e)
-    case Cd.Code.exp{z0, z1, z2}:
-      K.ff(G(Cd.Code.exp{z0, z1, z2}), e)
-    case Cd.Code.pap{z0, z1, z2, z3}:
-      K.ff(G(Cd.Code.pap{z0, z1, z2, z3}), e)
-    case Cd.Code.open{z0, z1}:
-      K.ff(G(Cd.Code.open{z0, z1}), e)
-    case Cd.Code.split{z0, z1, z2}:
-      K.ff(G(Cd.Code.split{z0, z1, z2}), e)
-    case Cd.Code.unpair{z0, z1}:
-      K.ff(G(Cd.Code.unpair{z0, z1}), e)
-    case Cd.Code.data{z0, z1}:
-      K.ff(G(Cd.Code.data{z0, z1}), e)
-    case Cd.Code.mat{z0, z1, z2, z3}:
-      K.ff(G(Cd.Code.mat{z0, z1, z2, z3}), e)
-    case Cd.Code.case{z0, z1, z2, z3, z4}:
-      K.ff(G(Cd.Code.case{z0, z1, z2, z3, z4}), e)
-    case Cd.Code.rfl{z0, z1}:
-      K.ff(G(Cd.Code.rfl{z0, z1}), e)
-    case Cd.Code.min{z0, z1}:
-      K.ff(G(Cd.Code.min{z0, z1}), e)
-    case Cd.Code.cut{z0, z1}:
-      K.ff(G(Cd.Code.cut{z0, z1}), e)
-    case Cd.Code.more{z0, z1, z2}:
-      K.ff(G(Cd.Code.more{z0, z1, z2}), e)
+    case Cd.Code.ret{_}:
+      K.ff(G(c), e)
+    case Cd.Code.lit{_}:
+      K.ff(G(c), e)
+    case Cd.Code.eval{_}:
+      K.ff(G(c), e)
+    case Cd.Code.app{_, _, _}:
+      K.ff(G(c), e)
+    case Cd.Code.apply{_, _, _}:
+      K.ff(G(c), e)
+    case Cd.Code.call{_, _}:
+      K.ff(G(c), e)
+    case Cd.Code.jump{_}:
+      K.ff(G(c), e)
+    case Cd.Code.push{_, _, _}:
+      K.ff(G(c), e)
+    case Cd.Code.tup{_, _, _, _}:
+      K.ff(G(c), e)
+    case Cd.Code.clo{_, _, _, _}:
+      K.ff(G(c), e)
+    case Cd.Code.exp{_, _, _}:
+      K.ff(G(c), e)
+    case Cd.Code.pap{_, _, _, _}:
+      K.ff(G(c), e)
+    case Cd.Code.open{_, _}:
+      K.ff(G(c), e)
+    case Cd.Code.split{_, _, _}:
+      K.ff(G(c), e)
+    case Cd.Code.unpair{_, _}:
+      K.ff(G(c), e)
+    case Cd.Code.data{_, _}:
+      K.ff(G(c), e)
+    case Cd.Code.mat{_, _, _, _}:
+      K.ff(G(c), e)
+    case Cd.Code.case{_, _, _, _, _}:
+      K.ff(G(c), e)
+    case Cd.Code.rfl{_, _}:
+      K.ff(G(c), e)
+    case Cd.Code.min{_, _}:
+      K.ff(G(c), e)
+    case Cd.Code.cut{_, _}:
+      K.ff(G(c), e)
+    case Cd.Code.more{_, _, _}:
+      K.ff(G(c), e)
     case Cd.Code.stuck{}:
-      K.ff(G(Cd.Code.stuck{}), e)
+      K.ff(G(c), e)
 
 # Values
 # ------
@@ -222,8 +222,8 @@ def is_lab(v: Cd.Val) -> Bool:
 
 def mat.off(v: Cd.Val, -j: List<&2, Word(8n)>, -h: Cd.Code, -m: Cd.Code, -e: Cd.Val, -fs: List<&2, Cd.Frame>, n: {is_lab(v) == False{} : Bool}) -> {Cd.Step.mat(v, j, h, m, e, fs) == Cd.Step.stuck{} : Cd.Step}:
   match v:
-    case Cd.Val.lab{k}:
-      K.ft({Cd.Step.mat(Cd.Val.lab{k}, j, h, m, e, fs) == Cd.Step.stuck{} : Cd.Step}, n)
+    case Cd.Val.lab{_}:
+      K.ft({Cd.Step.mat(v, j, h, m, e, fs) == Cd.Step.stuck{} : Cd.Step}, n)
     case Cd.Val.rfl{}:
       {==}
     case Cd.Val.opq{}:
@@ -370,29 +370,29 @@ def closure.view(nd: Dr.Node, +x: R.Cx, -env: Fl.Val, +r: D.Rho(), -v: Cd.Val, h
       Vk.map.use(D.Syms.den(R.Cx.defs(x), r, vs), z => Cd.Val.exp{f, z}, w => {R.K.view(w) == None{} : Maybe<&2, R.Ctor>}, v, h, ys => p => {==})
     case Dr.Node.any{}:
       K.ff({R.K.view(v) == None{} : Maybe<&2, R.Ctor>}, c)
-    case Dr.Node.tup{q, a, b}:
+    case Dr.Node.tup{_, _, _}:
       K.ff({R.K.view(v) == None{} : Maybe<&2, R.Ctor>}, c)
-    case Dr.Node.row{as}:
+    case Dr.Node.row{_}:
       K.ff({R.K.view(v) == None{} : Maybe<&2, R.Ctor>}, c)
-    case Dr.Node.ctor{k, as}:
+    case Dr.Node.ctor{_, _}:
       K.ff({R.K.view(v) == None{} : Maybe<&2, R.Ctor>}, c)
-    case Dr.Node.norm{a}:
+    case Dr.Node.norm{_}:
       K.ff({R.K.view(v) == None{} : Maybe<&2, R.Ctor>}, c)
-    case Dr.Node.view{k, as}:
+    case Dr.Node.view{_, _}:
       K.ff({R.K.view(v) == None{} : Maybe<&2, R.Ctor>}, c)
-    case Dr.Node.two{l, a, b}:
+    case Dr.Node.two{_, _, _}:
       K.ff({R.K.view(v) == None{} : Maybe<&2, R.Ctor>}, c)
-    case Dr.Node.part{s, f, j}:
+    case Dr.Node.part{_, _, _}:
       K.ff({R.K.view(v) == None{} : Maybe<&2, R.Ctor>}, c)
-    case Dr.Node.rest{s, n}:
+    case Dr.Node.rest{_, _}:
       K.ff({R.K.view(v) == None{} : Maybe<&2, R.Ctor>}, c)
-    case Dr.Node.tail{s, n, as}:
+    case Dr.Node.tail{_, _, _}:
       K.ff({R.K.view(v) == None{} : Maybe<&2, R.Ctor>}, c)
-    case Dr.Node.open{n}:
+    case Dr.Node.open{_}:
       K.ff({R.K.view(v) == None{} : Maybe<&2, R.Ctor>}, c)
-    case Dr.Node.prim{p, a, b}:
+    case Dr.Node.prim{_, _, _}:
       K.ff({R.K.view(v) == None{} : Maybe<&2, R.Ctor>}, c)
-    case Dr.Node.pick{o, a, b, s, t}:
+    case Dr.Node.pick{_, a, _, _, _}:
       K.ff({R.K.view(v) == None{} : Maybe<&2, R.Ctor>}, c)
 
 # Dr.St.norm of a name whose value is no constructor

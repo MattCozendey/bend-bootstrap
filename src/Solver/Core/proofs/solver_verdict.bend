@@ -67,7 +67,7 @@ def Raw(+x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names(), +he
 
 def base(-i: D.Instance, -x0: Sh.Shelf, -all: Fi.Choices(), -new: Fi.News(), -ps: Parts(), s: Given<i, x0, all, new, ps>) -> Tr.Base<i, G(i), x0, all, new>:
   match s:
-    case Given{b, fg, hp}:
+    case Given{b, _, _}:
       b
 
 def part_of(+i: D.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names(), b: Tr.Base<i, G(i), x0, all, new>) -> {P1(x0, all, new, ks) == V.Part.of(Tr.Cs(x0, all, new, ks)) : V.Part}:
@@ -111,7 +111,7 @@ def Typed(+i: D.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +k
 
 def best_at(+i: D.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names(), +plain: Bool, b: Tr.Base<i, G(i), x0, all, new>, fg: Is(T.Goals.fit(Sp.News.defs(new), Sp.Names.marked(i))), w: Tr.Whole.In(i, G(i), x0, all, new, ks, plain), ty: Typed(i, x0, all, new, ks, plain)) -> Sp.Partial.Of<i, ks, T.Partial.of(i, all, new)>:
   match b:
-    case Tr.Base{en, sf, ha, hw, hp, hn}:
+    case Tr.Base{_, sf, ha, hw, hp, _}:
       Sp.Partial.Of{x0, sf, all, new, plain, ha, hp, hw, fg, {==}, w, ty}
 
 def best_ok(+i: D.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names(), +ps: Parts(), +plain: Bool, +step: Nat, +why: List<&2, V.Why>, +s: Given<i, x0, all, new, ps>,
@@ -151,11 +151,11 @@ def goals_if(ok: Bool, sure: Bool, none: Bool, le: Bool, +i: D.Instance, +x0: Sh
     case False{} _ _:
       none_ok(more, Nil{}, i, ks, stay, split, Unit{})
     case True{} False{} _:
-      K.ff(Jd.Good(i, ks, stay, split, T.Judged.split.if(typed(Unit{}), T.Best.of(True{}, n, i, all, new))), e)
+      K.ff(Jd.Good(i, ks, stay, split, T.Judged.split.if(typed(Unit{}), T.Best.of(ok, n, i, all, new))), e)
     case True{} True{} False{}:
-      K.ff(Jd.Good(i, ks, stay, split, T.Judged.split.if(typed(Unit{}), T.Best.of(True{}, n, i, all, new))), e)
+      K.ff(Jd.Good(i, ks, stay, split, T.Judged.split.if(typed(Unit{}), T.Best.of(ok, n, i, all, new))), e)
     case True{} True{} True{}:
-      %et : Jd.Good(i, ks, stay, split, T.Judged.split.if(_, T.Best.of(True{}, n, i, all, new)))
+      %et : Jd.Good(i, ks, stay, split, T.Judged.split.if(_, T.Best.of(ok, n, i, all, new)))
       split_if(tb, i, x0, all, new, ks, ps, plain, step, why, n, heads, stay, split, s, h, eh, en, ty)
 
 def goals_ok(x: V.Heard, +i: D.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names(), +ps: Parts(), +plain: Bool, +step: Nat, +heads: Fi.Names(), -typed: Unit -> Bool, +tb: Bool, +et: {tb == typed(Unit{}) : Bool}, +stay: V.Best, +split: V.Best, s: Given<i, x0, all, new, ps>,
@@ -216,7 +216,7 @@ def heads_hints(+i: D.Instance, +x0: Sh.Shelf, +all: Fi.Choices(), +ks: Fi.Names
     case Tr.Base{+en, +sf, +ha, +hw, +hp, +hn}:
       +w = V.World.with(Open(i), G(i), all)
       +x1 = Tr.X1(x0, all, Nil{})
-      +sf1 : Sp.Shelf.For<x1, Tr.Filled(i, w)> = (%Equal.sym(Fi.Defs(), Tr.Filled(i, w), Tr.Dw(i, G(i), all, Nil{}), Fi.fill_with(i, G(i), all, en, ha)) : Sp.Shelf.For<x1, _>; Tr.Shelf.now(i, G(i), x0, all, Nil{}, Tr.Base{en, sf, ha, hw, hp, hn}))
+      +sf1 : Sp.Shelf.For<x1, Tr.Filled(i, w)> = (%Equal.sym(Fi.Defs(), Tr.Filled(i, w), Tr.Dw(i, G(i), all, Nil{}), Fi.fill_with(i, G(i), all, en, ha)) : Sp.Shelf.For<x1, _>; Tr.Shelf.now(i, G(i), x0, all, Nil{}, s))
       +c = Pt.C(x1, Tr.Asked(ks, Nil{}))
       +eb : {Ds(x0, all, Nil{}, ks) == H.Kept(i, w, c) : Fi.Defs()} = Pt.book_is(x1, Tr.Filled(i, w), sf1, Tr.Asked(ks, Nil{}))
       +ho : Pl.In(heads, Open(i)) = (%eh : Pl.In(_, Open(i)); Tr.in_within(Tr.Left(i, all, Nil{}), P1(x0, all, Nil{}, ks), Open(i), Tr.join_in(V.Names.left(Open(i), Sh.Choices.names(all)), Nil{}, Open(i), Tr.left_in(Open(i), Sh.Choices.names(all)), {==})))
@@ -259,7 +259,7 @@ def known_one(-i: D.Instance, -w: Fi.World(), -x: Sh.Shelf, -ps: Parts(), -os: N
 
 def fails_ok(t: V.Tried, +i: D.Instance, +ks: Fi.Names(), +p: V.Part, h: Sp.Tried.Ok(i, t)) -> H.Listed(i, V.Fails.hints(V.Tried.fails(t), ks, p, Open(i))):
   match t h:
-    case V.Tried{+w, +x, +ps, +os, +fs, _, _} Sp.Tried.Of{_, sf, _, _, hs, _, _}:
+    case V.Tried{+w, +x, _, _, +fs, _, _} Sp.Tried.Of{_, sf, _, _, hs, _, _}:
       H.once_all(V.Fails.said(fs, ks, p, Open(i)), i, Nm.Trie.empty{}, Fd.said_true(fs, i, w, x, sf, ks, p, Open(i), hs))
 
 def world_if(b: Bool, +t: V.Tried, +i: D.Instance, +ks: Fi.Names(), +p: V.Part, +stay: V.Best, +split: V.Best, +h: Sp.Tried.Ok(i, t), e: {V.Tried.has(t, ks) == b : Bool}) -> Jd.Good(i, ks, stay, split, T.Judged.world.if(b, t, ks, p, Open(i))):

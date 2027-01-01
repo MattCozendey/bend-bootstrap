@@ -178,7 +178,7 @@ def Fields.go(n: Nat, q: K.Q, +vs: List<&2, V>, +x: V, +f: U32, +more: U32, +fs:
           +y = S.Ref.free(new)
           K.On(Fields, K.Q.inst(q, b, Con{y, Nil{}}), q => +b2 =>
           +z: V = V{y, a, w, org, part}
-          Fields.go(p, q, Con{z, vs}, V{v, t, u, org, sub}, b2, 1, Con{z, fs}, Con{r, us}, U32.inc(new))))),
+          Fields.go(p, q, Con{z, vs}, x, b2, 1, Con{z, fs}, Con{r, us}, U32.inc(new))))),
           q => K.On(Fields, Many(q, vs, new, f, u), q => +w =>
           Fields{q, Con{V{S.Ref.free(new), f, w, org, part}, fs}, us, 0, U32.inc(new)})))))
 
@@ -220,7 +220,7 @@ def Has(q: K.Q, +t: U32, +x: U32) -> K.Q & U32:
 def Deps.of(vs: List<&2, V>, q: K.Q, +x: U32) -> Deps:
   match vs:
     case Nil{}:
-      Deps{q, Nil{}, Nil{}}
+      Deps{q, vs, vs}
     case Con{V{+v, +t, +u, +org, +sub}, rest}:
       Deps.on(Deps, Deps.of(rest, q, x), q => +ds => +keep =>
       K.On(Deps, Has(q, t, x), q => +has =>
@@ -233,7 +233,7 @@ def Deps.of(vs: List<&2, V>, q: K.Q, +x: U32) -> Deps:
 def Terms.swap(ts: List<&2, U32>, q: K.Q, +x: U32, +y: U32) -> Terms:
   match ts:
     case Nil{}:
-      Terms{q, Nil{}}
+      Terms{q, ts}
     case Con{+t, rest}:
       Terms.on(Terms, Terms.swap(rest, q, x, y), q => +more =>
       K.On(Terms, K.Q.swap(q, t, x, y), q => +r =>
@@ -242,7 +242,7 @@ def Terms.swap(ts: List<&2, U32>, q: K.Q, +x: U32, +y: U32) -> Terms:
 def Vars.swap(ds: List<&2, V>, q: K.Q, +x: U32, +y: U32) -> Vars:
   match ds:
     case Nil{}:
-      Vars{q, Nil{}}
+      Vars{q, ds}
     case Con{V{+v, +t, +u, +org, +sub}, rest}:
       Vars.on(Vars, Vars.swap(rest, q, x, y), q => +more =>
       K.On(Vars, K.Q.swap(q, t, x, y), q => +r =>

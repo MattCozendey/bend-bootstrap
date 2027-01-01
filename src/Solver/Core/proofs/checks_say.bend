@@ -122,7 +122,7 @@ def less_if(a: Bool, b: Bool, +k: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +s
       +x = Bool.and(Sl.Term.within(T, js), Sl.Term.within(v, js))
       K.and.i(x, Sl.Defs.within(small, js), K.and.l(x, Sl.Defs.within(big, js), h), go(K.and.r(x, Sl.Defs.within(big, js), h)))
     case True{} False{}:
-      K.ff({Sl.Defs.within(Con{Bk.Def{k, T, v, o}, small}, js) == True{} : Bool}, ab({==}))
+      K.ff({Sl.Defs.within(Con{Bk.Def{k, T, v, o}, small}, js) == a : Bool}, ab({==}))
     case False{} True{}:
       go(K.and.r(Bool.and(Sl.Term.within(T, js), Sl.Term.within(v, js)), Sl.Defs.within(big, js), h))
     case False{} False{}:
@@ -141,7 +141,7 @@ def fill_none(ds: Defs()) -> {D.Defs.fill(ds, Nil{}, Nil{}) == ds : Defs()}:
     case Nil{}:
       {==}
     case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
-      %Equal.sym(Defs(), D.Defs.fill(rest, Nil{}, Nil{}), rest, fill_none(rest)) : {Con{Bk.Def{k, T, v, o}, _} == Con{Bk.Def{k, T, v, o}, rest} : Defs()}
+      %Equal.sym(Defs(), D.Defs.fill(rest, Nil{}, Nil{}), rest, fill_none(rest)) : {Con{Bk.Def{k, T, v, o}, _} == ds : Defs()}
       {==}
 
 def apart_none(ks: Names()) -> {Sl.Names.apart(ks, Nil{}) == True{} : Bool}:
@@ -190,7 +190,7 @@ def at_name(ds: Defs(), j: Nat, +d: Bk.Def, h: {List.get(&2, Bk.Def, ds, j) == S
     case Nil{} _:
       K.none.some(Bk.Def, {False{} == True{} : Bool}, d, h)
     case Con{Bk.Def{+k, +T, +v, +o}, +rest} 0n:
-      %K.some.inj(Bk.Def, Bk.Def{k, T, v, o}, d, h) : {Th.Names.has(Sl.Defs.names(Con{Bk.Def{k, T, v, o}, rest}), La.Def.name(_)) == True{} : Bool}
+      %K.some.inj(Bk.Def, Bk.Def{k, T, v, o}, d, h) : {Th.Names.has(Sl.Defs.names(ds), La.Def.name(_)) == True{} : Bool}
       Ls.or_left(Sd.Name.is_eq(k, k), Th.Names.has(Sl.Defs.names(rest), k), Np.name.refl(k))
     case Con{Bk.Def{+k, _, _, _}, +rest} 1n+p:
       Ls.or_right(Sd.Name.is_eq(k, La.Def.name(d)), Th.Names.has(Sl.Defs.names(rest), La.Def.name(d)), at_name(rest, p, d, h))
@@ -270,7 +270,7 @@ def fit_or(b: Bool, +n: Sl.Sizes, +ds: Defs(), +r: Names(), e: {Nu.fits(32n, Ru.
 def not_in(b: Bool, +c: Names(), +r: Names(), +k: Name(), +hc: O.In(c, r), x: {Th.Names.has(r, k) == False{} : Bool}, e: {Th.Names.has(c, k) == b : Bool}) -> {b == False{} : Bool}:
   match b:
     case True{}:
-      Equal.trans(Bool, True{}, Th.Names.has(r, k), False{}, Equal.sym(Bool, Th.Names.has(r, k), True{}, O.has_in(c, r, k, hc, e)), x)
+      Equal.trans(Bool, b, Th.Names.has(r, k), False{}, Equal.sym(Bool, Th.Names.has(r, k), b, O.has_in(c, r, k, hc, e)), x)
     case False{}:
       {==}
 
@@ -331,7 +331,7 @@ def last_found(+t: V.Tried, +ks: Names(), +r: Names(), +c: Names(), +hc: O.In(c,
 def refuse_not(one: Bool, +b: Word(8n), e: {V.Byte.is_one(b) == one : Bool}, h: {Sl.Letter.refuses(Sd.Byte.to_u32(b)) == True{} : Bool}) -> {one == False{} : Bool}:
   match one:
     case True{}:
-      K.ff({True{} == False{} : Bool}, (%Q.eq.of(Sd.Byte.to_u32(b), 49, Le.is_49(b, e)) : {Sl.Letter.refuses(_) == True{} : Bool}; h))
+      K.ff({one == False{} : Bool}, (%Q.eq.of(Sd.Byte.to_u32(b), 49, Le.is_49(b, e)) : {Sl.Letter.refuses(_) == one : Bool}; h))
     case False{}:
       {==}
 
@@ -360,7 +360,7 @@ def last_refused(+t: V.Tried, +open: Names(), +ks: Names(), +f: V.Failed, +m: Ls
 def bare_if(ok: Bool, +choices: List<&2, Sl.Choice>, +why: List<&2, V.Why>, +c: V.Part, no: {ok == True{} : Bool} -> {choices == Nil{} : List<&2, Sl.Choice>}) -> Tl.Bares(V.Failed.hints.if(ok, choices, why, c)):
   match ok:
     case True{}:
-      %Equal.sym(List<&2, Sl.Choice>, choices, Nil{}, no({==})) : Tl.Bares(V.Failed.hints.if(True{}, _, why, c))
+      %Equal.sym(List<&2, Sl.Choice>, choices, Nil{}, no({==})) : Tl.Bares(V.Failed.hints.if(ok, _, why, c))
       Tl.whys_bare(why, V.Part.s(c), Nil{}, Unit{})
     case False{}:
       Unit{}
@@ -415,7 +415,7 @@ def ref_row(+book: Defs(), +open: Names(), +w: Terms(), +t: V.Tried, +sf: Sp.She
     case Tuple{+d, Tuple{+hd, +en}}:
       +x = V.Tried.x(t)
       +ds = Ru.Ran(book, open, w, x, asked)
-      last_refused(t, open, ks, f, m, sv, ec, n, ds, eh, said_bares(V.Tried.fails(t), book, open, w, x, sf, ks, r, hr, ap, hk, ok), j, k, b, Tuple{d, Tuple{hd, en}}, hl, hb,
+      last_refused(t, open, ks, f, m, sv, ec, n, ds, eh, said_bares(V.Tried.fails(t), book, open, w, x, sf, ks, r, hr, ap, hk, ok), j, k, b, at, hl, hb,
         own_has(book, open, w, x, sf, ks, r, hs, k, hn, ran_known(book, open, w, x, sf, asked, k, (%en : {Th.Names.has(Sl.Defs.names(ds), _) == True{} : Bool}; at_name(ds, j, d, hd)))))
 
 def more_tells(+book: Defs(), +open: Names(), +w: Terms(), +t: V.Tried, +ks: Names(), +r: Names(), -q: D.Question, +asked: Names(), +n: Sl.Sizes, m: Cs.More<D.Instance{book, open}, w, V.Tried.x(t), q, r, asked>,

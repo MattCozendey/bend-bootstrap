@@ -422,7 +422,7 @@ def with.labs(o: Ob.Out, -t: U32, -n: Nat, -z: Nat, -bs: List<&2, Ob.Body>) -> {
 def add.out(b: Em.Body, o: Ob.Obj) -> {Lk.Obj.labels(Ob.Obj.add(b, o)) == Lo.Ls(Tk.Toks.out(Oj.toks.fn(b), Oj.Start(Oj.Obj.tabs(o)))) : Tb.Tab()}:
   match b o:
     case Em.Body{+t, +ls, +xs} Ob.Obj{+n, +z, +bs, +tb}:
-      +f = {Em.Body{t, ls, xs} : Em.Body}
+      +f = {b : Em.Body}
       +a = Tk.Toks.out(Oj.toks.fn(f), Oj.Start(tb))
       +c = Oj.Body.out(f, Oj.Start(tb))
       Equal.trans(Tb.Tab(), Lk.Obj.labels(Ob.Obj.with(c, t, n, z, bs)), Lo.Ls(c), Lo.Ls(a), with.labs(c, t, n, z, bs), Equal.cong(Ob.Out, Tb.Tab(), x => Lo.Ls(x), c, a, Equal.sym(Ob.Out, a, c, Oj.out.fn(f, Oj.Start(tb)))))

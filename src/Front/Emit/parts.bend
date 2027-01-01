@@ -252,11 +252,11 @@ def Pick.go(n: Nat, m: T.Term, +c: T.Term) -> S.C(Pick):
   match n m c:
     case 1n+p T.Mat{+j, h, m} T.Ctr{+k, xs}:
       S.C.if(Pick, U32.is_eq(j, k), u => S.C.pure(Pick, Pick{h, xs}),
-        u => S.C.bind(T.Term, Pick, S.C.strip(m), l => Pick.go(p, l, T.Ctr{k, xs})))
+        u => S.C.bind(T.Term, Pick, S.C.strip(m), l => Pick.go(p, l, c)))
     case _ T.Efq{} _:
       S.C.out(Pick, "a specialized argument that is not a constructor")
-    case _ m T.Ctr{k, xs}:
-      S.C.pure(Pick, Pick{m, T.Term.args1(T.Ctr{k, xs})})
+    case _ m T.Ctr{_, _}:
+      S.C.pure(Pick, Pick{m, T.Term.args1(c)})
     case _ _ _:
       S.C.out(Pick, "a specialized argument that is not a constructor")
 
@@ -327,7 +327,7 @@ def Copy.of(F: T.Term, x: T.Term, +f: S.Fun, +s: Sc.Scope) -> S.C(T.Term):
       do S.C<T.Term>:
         d : C.Data_ <- C.C.fam(k, r, k)
         m : Maybe<&2, T.Term> <- Copy.arms(C.Fam.cs(d), xs, s)
-        Copy.need(Maybe.map(&2, T.Term, T.Term, t => T.At{T.Sus{T.Bnd{S.B.f, x, T.Bnd{S.B.t, T.Adt{k, xs, r}, T.Nul{}}}, t}, S.Fun.term(f)}, m))
+        Copy.need(Maybe.map(&2, T.Term, T.Term, t => T.At{T.Sus{T.Bnd{S.B.f, x, T.Bnd{S.B.t, F, T.Nul{}}}, t}, S.Fun.term(f)}, m))
     case _:
       Copy.need(None{})
 
@@ -420,7 +420,7 @@ def Levels.any_used(ls: List<&2, U32>, +us: T.Tab<U32>) -> Bool:
 def Levels.without(ls: List<&2, U32>, +ks: List<&2, U32>) -> List<&2, U32>:
   match ls:
     case Nil{}:
-      Nil{}
+      ls
     case Con{+l, r}:
       List.append(&2, U32, Bool.pick(List<&2, U32>, C.U32s.has(ks, l), Nil{}, [l]), Levels.without(r, ks))
 
@@ -436,7 +436,7 @@ def Known.type(m: Maybe<&2, Sc.Known>) -> Maybe<&2, T.Term>:
     case Some{Sc.Known{_, A, _, _}}:
       A
     case None{}:
-      None{}
+      m
 
 def Var.type(x: T.Term, s: Sc.Scope) -> Maybe<&2, T.Term>:
   match x:
@@ -469,8 +469,8 @@ def Ride.vars(n: Nat, +vs: List<&2, U32>, +s: Sc.Scope) -> List<&2, U32>:
 
 def Ride.typed(A: Maybe<&2, T.Term>, js: List<&2, U32>, d: U32) -> S.C(Bool):
   match A js:
-    case Some{A} Con{j, r}:
-      S.C.bind(T.Term, Bool, S.C.lower(A, d), t => S.C.pure(Bool, Sc.Term.mentions(t, Sc.Which.some{Con{j, r}})))
+    case Some{A} Con{_, _}:
+      S.C.bind(T.Term, Bool, S.C.lower(A, d), t => S.C.pure(Bool, Sc.Term.mentions(t, Sc.Which.some{js})))
     case _ _:
       S.C.pure(Bool, False{})
 
@@ -495,12 +495,12 @@ def U32s.insert(ks: List<&2, U32>, +k: U32) -> List<&2, U32>:
     case Nil{}:
       [k]
     case Con{+j, +r}:
-      Bool.pick(List<&2, U32>, U32.is_lt(k, j), Con{k, Con{j, r}}, Con{j, U32s.insert(r, k)})
+      Bool.pick(List<&2, U32>, U32.is_lt(k, j), Con{k, ks}, Con{j, U32s.insert(r, k)})
 
 def U32s.sort(ks: List<&2, U32>) -> List<&2, U32>:
   match ks:
     case Nil{}:
-      Nil{}
+      ks
     case Con{k, r}:
       U32s.insert(U32s.sort(r), k)
 
@@ -526,7 +526,7 @@ def Dry.args(n: Nat, +l: U32, +us: T.Tab<U32>) -> List<&2, Kr.Ker.Arg>:
 def Ride.args(cv: List<&2, U32>, +s: Sc.Scope) -> List<&2, Kr.Ker.Arg>:
   match cv:
     case Nil{}:
-      Nil{}
+      cv
     case Con{+l, r}:
       Con{Kr.Ker.Arg.of{Maybe.default(&2, T.Quan, Sc.Scope.quan(s, l), T.Q1{}), Kr.Ker.var{l}}, Ride.args(r, s)}
 
@@ -609,7 +609,7 @@ def Self.args(t: Kr.Ker, +k: U32, +here: List<&2, U32>, +ls: List<&2, U32>) -> L
 def Self.levels(t: Kr.Ker, +k: U32, ls: List<&2, U32>) -> List<&2, U32>:
   match t:
     case Kr.Ker.app{+q, +f, +x}:
-      Self.levels(f, k, Self.levels(x, k, Self.args(Kr.Ker.app{q, f, x}, k, Nil{}, ls)))
+      Self.levels(f, k, Self.levels(x, k, Self.args(t, k, Nil{}, ls)))
     case Kr.Ker.use{_, x}:
       Self.levels(x, k, ls)
     case Kr.Ker.ann{x, X}:
@@ -643,7 +643,7 @@ def Self.levels(t: Kr.Ker, +k: U32, ls: List<&2, U32>) -> List<&2, U32>:
 def Bounds.hit(bs: List<&2, Bound>, +ls: List<&2, U32>) -> List<&2, U32>:
   match bs:
     case Nil{}:
-      Nil{}
+      bs
     case Con{Bound{_, l, v, j}, r}:
       List.append(&2, U32, Bool.pick(List<&2, U32>, Bool.and(Bool.not(Ker.is_call(v)), C.U32s.has(ls, l)), [j], Nil{}), Bounds.hit(r, ls))
     case Con{_, r}:
@@ -680,7 +680,7 @@ def Passed.A(p: Passed) -> T.Term:
 def Value.of(m: Maybe<&2, T.Term>, A: T.Term, k: U32) -> S.C(Maybe<&2, T.Term>):
   match m:
     case Some{+c}:
-      S.C.bind(Unit, Maybe<&2, T.Term>, I.Arg.ask(I.Col.raw(c), I.Col.norm(c), A, k), u => S.C.pure(Maybe<&2, T.Term>, Some{c}))
+      S.C.bind(Unit, Maybe<&2, T.Term>, I.Arg.ask(I.Col.raw(c), I.Col.norm(c), A, k), u => S.C.pure(Maybe<&2, T.Term>, m))
     case None{}:
       S.C.throw(Maybe<&2, T.Term>, S.Exn.out{True{}, "a template argument that depends on a run-time value"})
 
@@ -719,7 +719,7 @@ def Lam.typed(n: Nat, v: T.Term, +A: T.Term, +d: U32) -> S.C(T.Term):
     case 1n+n T.Lam{+q, +i, +e, +f}:
       do S.C<T.Term>:
         m : Maybe<&2, S.Fun> <- S.C.fun(A)
-        Lam.body(m, T.Lam{q, i, e, f}, A, g => do S.C<T.Term>:
+        Lam.body(m, v, A, g => do S.C<T.Term>:
           b : T.Term <- S.C.seen(T.Term.at(i, T.Var{d}, e, f))
           c : T.Term <- Lam.typed(n, b, S.Fun.at(g, T.Var{d}), U32.add(d, 1))
           return T.Lam{q, d, T.Nul{}, c})
@@ -823,7 +823,7 @@ def Bits.join(b: Maybe<&2, U32>, r: Unit -> Maybe<&2, U32>) -> Maybe<&2, U32>:
     case Some{b}:
       Maybe.map(&2, U32, U32, v => U32.add(b, U32.shln(v, 1n)), r(Unit{}))
     case None{}:
-      None{}
+      b
 
 # the number that n bits write, the lowest one first
 def Word.value(n: Nat, t: T.Term, +h: H.Heap) -> Maybe<&2, U32>:
@@ -914,8 +914,8 @@ def Params.at(A: Maybe<&2, T.Term>, n: Nat) -> S.C(T.Term):
 
 def Type.or(a: Maybe<&2, T.Term>, b: Maybe<&2, T.Term>) -> Maybe<&2, T.Term>:
   match a b:
-    case Some{t} _:
-      Some{t}
+    case Some{_} _:
+      a
     case None{} b:
       b
 
@@ -1004,7 +1004,7 @@ def Word.key(k: U32, v: U32) -> X.Bytes:
 def Cons.names(cs: List<&2, T.Con>) -> S.C(List<&2, U32>):
   match cs:
     case Nil{}:
-      S.C.pure(List<&2, U32>, Nil{})
+      S.C.pure(List<&2, U32>, cs)
     case Con{T.Cst{k, _, _}, r}:
       do S.C<List<&2, U32>>:
         j : U32 <- I.Name.tt(k)
@@ -1015,7 +1015,7 @@ def Cons.names(cs: List<&2, T.Con>) -> S.C(List<&2, U32>):
 def Bins.args(ps: List<&2, Kr.Ker.Bin>) -> List<&2, Kr.Ker.Arg>:
   match ps:
     case Nil{}:
-      Nil{}
+      ps
     case Con{Kr.Ker.Bin.of{q, l, _}, r}:
       Con{Kr.Ker.Arg.of{q, Kr.Ker.var{l}}, Bins.args(r)}
 
@@ -1023,7 +1023,7 @@ def Bins.args(ps: List<&2, Kr.Ker.Bin>) -> List<&2, Kr.Ker.Arg>:
 def Bins.ones(ps: List<&2, Kr.Ker.Bin>) -> List<&2, U32>:
   match ps:
     case Nil{}:
-      Nil{}
+      ps
     case Con{Kr.Ker.Bin.of{T.Q1{}, l, _}, r}:
       Con{l, Bins.ones(r)}
     case Con{_, r}:
@@ -1032,7 +1032,7 @@ def Bins.ones(ps: List<&2, Kr.Ker.Bin>) -> List<&2, U32>:
 def Levels.args(ls: List<&2, U32>) -> List<&2, Kr.Ker.Arg>:
   match ls:
     case Nil{}:
-      Nil{}
+      ls
     case Con{l, r}:
       Con{Kr.Ker.Arg.of{T.Q1{}, Kr.Ker.var{l}}, Levels.args(r)}
 
@@ -1049,7 +1049,7 @@ def Equ.body(m: Maybe<&2, C.Equ>, P: T.Term) -> Maybe<&2, T.Term>:
     case Some{C.Equ{a, _, _}}:
       Some{T.Ap{T.Ap{P, a}, T.Rfl{}}}
     case None{}:
-      None{}
+      m
 
 # the equation that a type is
 def Equ.of(A: Maybe<&2, T.Term>) -> S.C(Maybe<&2, C.Equ>):
@@ -1057,14 +1057,14 @@ def Equ.of(A: Maybe<&2, T.Term>) -> S.C(Maybe<&2, C.Equ>):
     case Some{A}:
       S.C.bind(T.Term, Maybe<&2, C.Equ>, S.C.wnf(A), t => S.C.pure(Maybe<&2, C.Equ>, Equ.opt(t)))
     case None{}:
-      S.C.pure(Maybe<&2, C.Equ>, None{})
+      S.C.pure(Maybe<&2, C.Equ>, A)
 
 def Equ.type(m: Maybe<&2, C.Equ>) -> Maybe<&2, T.Term>:
   match m:
     case Some{C.Equ{_, _, X}}:
       Some{X}
     case None{}:
-      None{}
+      m
 
 # the equation with its second side at x
 def Equ.at(m: Maybe<&2, C.Equ>, x: T.Term) -> Maybe<&2, T.Term>:
@@ -1072,7 +1072,7 @@ def Equ.at(m: Maybe<&2, C.Equ>, x: T.Term) -> Maybe<&2, T.Term>:
     case Some{C.Equ{a, _, X}}:
       Some{T.Eql{a, x, X}}
     case None{}:
-      None{}
+      m
 
 # n places with no specialized argument
 def Cols.none(xs: T.Term) -> T.Term:

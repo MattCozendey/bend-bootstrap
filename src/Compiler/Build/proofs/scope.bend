@@ -32,10 +32,10 @@ def go.rest(n: Nat, js: List<&2, List<&2, Word(8n)>>, +f: Nm.Trie<Bd.Iface>, +r:
       e
     case 1n+p Con{+k, +rest} +r0:
       look.rest(Bd.Scope.has(r0, k), k, f, r0, V, g, h, go.rest(p, rest, f, Bd.Scope.look(Bd.Scope.has(r0, k), k, f, r0), V, g, h, e))
-    case 1n+p Nil{} Bd.Scope{+ns, +ks, Nil{}}:
+    case 1n+p Nil{} Bd.Scope{_, _, Nil{}}:
       e
     case 1n+p Nil{} Bd.Scope{+ns, +ks, Con{+l, +ls}}:
-      go.rest(p, Bd.Names.queue(Con{l, ls}, Nil{}), f, Bd.Scope{ns, ks, Nil{}}, V, g, h, e)
+      go.rest(p, Bd.Names.queue(Con{l, ls}, js), f, Bd.Scope{ns, ks, js}, V, g, h, e)
 
 # The same scope
 # --------------
@@ -62,10 +62,10 @@ def go.same(n: Nat, js: List<&2, List<&2, Word(8n)>>, +f: Nm.Trie<Bd.Iface>, +g:
       %look.same(Bd.Scope.has(r0, k), k, f, g, r0, go.rest(p, rest, f, Bd.Scope.look(Bd.Scope.has(r0, k), k, f, r0), Bd.Iface, f, g, e)) :
         {Bd.Scope.go(p, rest, f, Bd.Scope.look(Bd.Scope.has(r0, k), k, f, r0)) == Bd.Scope.go(p, rest, g, _) : Bd.Scope}
       go.same(p, rest, f, g, Bd.Scope.look(Bd.Scope.has(r0, k), k, f, r0), e)
-    case 1n+(+p) Nil{} Bd.Scope{+ns, +ks, Nil{}}:
+    case 1n+(_) Nil{} Bd.Scope{_, _, Nil{}}:
       {==}
     case 1n+(+p) Nil{} Bd.Scope{+ns, +ks, Con{+l, +ls}}:
-      go.same(p, Bd.Names.queue(Con{l, ls}, Nil{}), f, g, Bd.Scope{ns, ks, Nil{}}, e)
+      go.same(p, Bd.Names.queue(Con{l, ls}, js), f, g, Bd.Scope{ns, ks, js}, e)
 
 # FACT: two maps that say the same of the names of a scope give the same scope
 def of.same(+js: List<&2, List<&2, Word(8n)>>, +f: Nm.Trie<Bd.Iface>, +g: Nm.Trie<Bd.Iface>, +e: K.Same(Bd.Iface, Bd.Scope.names(Bd.Scope.of(js, f)), f, g)) -> {Bd.Scope.of(js, f) == Bd.Scope.of(js, g) : Bd.Scope}:

@@ -82,7 +82,7 @@ def Lv.fill(l: Lv) -> Lv:
 def Lvs.fill(ls: List<&2, Lv>, i: Nat) -> List<&2, Lv>:
   match ls i:
     case Nil{} _:
-      Nil{}
+      ls
     case Con{l, rest} 0n:
       Con{Lv.fill(l), rest}
     case Con{l, rest} 1n+p:
@@ -115,7 +115,7 @@ def Atom.lv(ls: List<&2, Lv>, a: Cd.Atom) -> Lv:
 def Atoms.lvs(+ls: List<&2, Lv>, as: List<&2, Cd.Atom>) -> List<&2, Lv>:
   match as:
     case Nil{}:
-      Nil{}
+      as
     case Con{a, rest}:
       Con{Atom.lv(ls, a), Atoms.lvs(ls, rest)}
 
@@ -145,7 +145,7 @@ def Held.con(a: Fl.Atom, l: Lv, +i: Nat, rest: Nat -> List<&2, Lv>) -> List<&2, 
 def Held.levels(ls: List<&2, Lv>, i: Nat) -> List<&2, Lv>:
   match ls:
     case Nil{}:
-      Nil{}
+      ls
     case Con{+l, rest}:
       Held.con(Lv.at(l), l, i, j => Held.levels(rest, j))
 
@@ -160,7 +160,7 @@ def Held.sizes.con(a: Fl.Atom, n: Nat, ns: List<&2, Nat>) -> List<&2, Nat>:
 def Held.sizes(ls: List<&2, Lv>) -> List<&2, Nat>:
   match ls:
     case Nil{}:
-      Nil{}
+      ls
     case Con{+l, rest}:
       Held.sizes.con(Lv.at(l), Lv.size(l), Held.sizes(rest))
 
@@ -322,22 +322,22 @@ def Sym.of(a: Fl.Atom) -> Dr.Sym:
 def Syms.of(ls: List<&2, Lv>) -> List<&2, Dr.Sym>:
   match ls:
     case Nil{}:
-      Nil{}
+      ls
     case Con{l, rest}:
       Con{Sym.of(Lv.at(l)), Syms.of(rest)}
 
 # a block for the code f with the levels ls, then the value that it waits for
 def Way.tpl(w: Fl.Way, f: Cd.Code, +ls: List<&2, Lv>) -> Dr.Tpl:
   match w:
-    case Fl.Way.fun{d}:
-      Dr.Tpl{Fl.Way.fun{d}, Dr.Body.fun{f, Syms.of(ls)}, Dr.Tab.args(1n+Held.count(ls)), False{}}
+    case Fl.Way.fun{_}:
+      Dr.Tpl{w, Dr.Body.fun{f, Syms.of(ls)}, Dr.Tab.args(1n+Held.count(ls)), False{}}
     case Fl.Way.frame{}:
-      Dr.Tpl{Fl.Way.frame{}, Dr.Body.frs{[Dr.Fr{f, Syms.of(ls), Dr.Mark.one{}}]}, Dr.Tab.args(1n+Held.count(ls)), False{}}
+      Dr.Tpl{w, Dr.Body.frs{[Dr.Fr{f, Syms.of(ls), Dr.Mark.one{}}]}, Dr.Tab.args(1n+Held.count(ls)), False{}}
     case Fl.Way.exp{}:
-      Dr.Tpl{Fl.Way.exp{}, Dr.Body.go{f, Syms.of(ls), Nil{}, Held.count(ls)}, Dr.Tab.args(Held.count(ls)), False{}}
+      Dr.Tpl{w, Dr.Body.go{f, Syms.of(ls), Nil{}, Held.count(ls)}, Dr.Tab.args(Held.count(ls)), False{}}
     # it has a smaller rank than the blocks that go to it
     case Fl.Way.run{}:
-      Dr.Tpl{Fl.Way.run{}, Dr.Body.go{f, Syms.of(ls), Nil{}, Held.count(ls)}, Dr.Tab.args(Held.count(ls)), True{}}
+      Dr.Tpl{w, Dr.Body.go{f, Syms.of(ls), Nil{}, Held.count(ls)}, Dr.Tab.args(Held.count(ls)), True{}}
 
 # a function and a thunk never end with a list
 def Way.gives(w: Fl.Way, g: Bool) -> Bool:
@@ -359,7 +359,7 @@ def Site.spec(s: Site, g: Nt.Fn) -> D.Spec:
 def Sites.specs(ss: List<&2, Site>, +h: Nt.Home, +u: Nat) -> List<&2, D.Spec>:
   match ss:
     case Nil{}:
-      Nil{}
+      ss
     case Con{s, rest}:
       Con{Site.spec(s, Nt.Home.fn(h, u)), Sites.specs(rest, h, 1n+u)}
 
@@ -377,14 +377,14 @@ def Lv.args() -> Lv:
 def Side.specs(s: Nt.Side, -ns: Nm.Trie<Fc.Info>, -ds: List<&2, Bool>, d: Cd.Def) -> List<&2, D.Spec>:
   match s d:
     case Nt.Side.call{} Cd.Def.run{k, c}:
-      Sites.specs(Code.sites(c, [Lv.list{Fl.Atom.imm{Fl.Val.nil{}}, 0n}], 0n), Nt.Home.def{Nt.Side.call{}, k}, 1n)
+      Sites.specs(Code.sites(c, [Lv.list{Fl.Atom.imm{Fl.Val.nil{}}, 0n}], 0n), Nt.Home.def{s, k}, 1n)
     case Nt.Side.tree{} Cd.Def.fun{+k, _, +c}:
       Con{Site.spec(Site{Fl.Way.run{}, c, [Lv.args()], False{}, False{}}, Nt.Fn.tree(k)),
         Con{Pap.spec(k, 1n, False{}),
         Con{Pap.spec(k, 2n, True{}),
         # it waits for the list of the arguments
-        Con{Site.spec(Site{Fl.Way.frame{}, c, Nil{}, True{}, False{}}, Nt.Fn.def{Nt.Side.tree{}, k, 3n}),
-          Sites.specs(Code.sites(c, [Lv.args()], 1n), Nt.Home.def{Nt.Side.tree{}, k}, 4n)}}}}
+        Con{Site.spec(Site{Fl.Way.frame{}, c, Nil{}, True{}, False{}}, Nt.Fn.def{s, k, 3n}),
+          Sites.specs(Code.sites(c, [Lv.args()], 1n), Nt.Home.def{s, k}, 4n)}}}}
     case _ _:
       Nil{}
 

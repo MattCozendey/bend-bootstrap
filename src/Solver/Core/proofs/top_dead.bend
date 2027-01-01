@@ -55,7 +55,7 @@ type Gone<-r: S.St & U32> is Data:
 
 def dead_st(m: St.M) -> {Dead(St.st(m)) == U32.is_zero(St.M.left(m)) : Bool}:
   match m:
-    case St.M{rows, heads, mask, weak, n, g, new, left, w}:
+    case St.M{_, _, _, _, _, _, _, _, _}:
       {==}
 
 def st_dead(+m: St.M, d: {U32.is_zero(St.M.left(m)) == True{} : Bool}) -> {Dead(St.st(m)) == True{} : Bool}:

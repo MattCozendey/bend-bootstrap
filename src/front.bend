@@ -93,6 +93,6 @@ def Front.write(c: Word(8n), files: List<&2, Word(8n)>) -> G.Written:
 def main(p: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match p:
     case Nil{}:
-      G.Gate.main(files => G.Written.refused{files}, Nil{})
+      G.Gate.main(files => G.Written.refused{files}, p)
     case Con{+c, files}:
       G.Gate.main(files => Front.write(c, files), Con{c, files})

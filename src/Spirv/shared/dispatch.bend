@@ -225,7 +225,7 @@ def Run.go.if(f: Nat, over: Bool, +r: Run, +c: Ln.Code, os: List<&2, Nat>) -> Ra
       Ran{r, 0n, os}
     case 1n+p False{} Nil{}:
       +s = Run.first(r, c)
-      Run.go.if(p, Run.is_over(s), s, c, Nil{})
+      Run.go.if(p, Run.is_over(s), s, c, os)
     case 1n+p False{} Con{o, rest}:
       +s = Run.step(r, c, Nat.mod(o, Run.count(r)))
       Run.go.if(p, Run.is_over(s), s, c, rest)

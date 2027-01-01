@@ -16,7 +16,7 @@ import ../impl.bend as F
 def Hold.le(a: Bool, b: Bool) -> Bool:
   match b:
     case True{}:
-      True{}
+      b
     case False{}:
       Bool.not(a)
 
@@ -50,7 +50,7 @@ def Env.le(e: List<&2, F.Arg>, d: List<&2, F.Arg>) -> Bool:
     case _ Nil{}:
       True{}
     case Nil{} Con{b, q}:
-      Bool.and(Arg.le(F.Arg.top(), b), Env.le(Nil{}, q))
+      Bool.and(Arg.le(F.Arg.top(), b), Env.le(e, q))
     case Con{a, r} Con{b, q}:
       Bool.and(Arg.le(a, b), Env.le(r, q))
 
@@ -76,11 +76,11 @@ def hle.trans(a: Bool, b: Bool, c: Bool, h: {Hold.le(a, b) == True{} : Bool}, g:
     case True{} True{} True{}:
       {==}
     case True{} True{} False{}:
-      K.ff({Hold.le(True{}, False{}) == True{} : Bool}, g)
+      K.ff({Hold.le(a, c) == a : Bool}, g)
     case True{} False{} True{}:
       {==}
     case True{} False{} False{}:
-      K.ff({Hold.le(True{}, False{}) == True{} : Bool}, h)
+      K.ff({Hold.le(a, b) == a : Bool}, h)
     case False{} True{} True{}:
       {==}
     case False{} True{} False{}:
@@ -99,7 +99,7 @@ def hle.or(a: Bool, b: Bool, c: Bool, d: Bool, h: {Hold.le(a, c) == True{} : Boo
     case True{} True{} False{} True{}:
       {==}
     case True{} True{} False{} False{}:
-      K.ff({Hold.le(Bool.or(True{}, True{}), Bool.or(False{}, False{})) == True{} : Bool}, h)
+      K.ff({Hold.le(Bool.or(a, a), Bool.or(c, c)) == a : Bool}, h)
     case True{} False{} True{} True{}:
       {==}
     case True{} False{} True{} False{}:
@@ -107,7 +107,7 @@ def hle.or(a: Bool, b: Bool, c: Bool, d: Bool, h: {Hold.le(a, c) == True{} : Boo
     case True{} False{} False{} True{}:
       {==}
     case True{} False{} False{} False{}:
-      K.ff({Hold.le(Bool.or(True{}, False{}), Bool.or(False{}, False{})) == True{} : Bool}, h)
+      K.ff({Hold.le(Bool.or(a, b), Bool.or(b, b)) == a : Bool}, h)
     case False{} True{} True{} True{}:
       {==}
     case False{} True{} True{} False{}:
@@ -115,7 +115,7 @@ def hle.or(a: Bool, b: Bool, c: Bool, d: Bool, h: {Hold.le(a, c) == True{} : Boo
     case False{} True{} False{} True{}:
       {==}
     case False{} True{} False{} False{}:
-      K.ff({Hold.le(Bool.or(False{}, True{}), Bool.or(False{}, False{})) == True{} : Bool}, g)
+      K.ff({Hold.le(Bool.or(a, b), Bool.or(a, a)) == b : Bool}, g)
     case False{} False{} True{} True{}:
       {==}
     case False{} False{} True{} False{}:
@@ -130,11 +130,11 @@ def hle.and(a: Bool, b: Bool, c: Bool, d: Bool, h: {Hold.le(a, c) == True{} : Bo
     case True{} True{} True{} True{}:
       {==}
     case True{} True{} True{} False{}:
-      K.ff({Hold.le(Bool.and(True{}, True{}), Bool.and(True{}, False{})) == True{} : Bool}, g)
+      K.ff({Hold.le(Bool.and(a, a), Bool.and(a, d)) == a : Bool}, g)
     case True{} True{} False{} True{}:
-      K.ff({Hold.le(Bool.and(True{}, True{}), Bool.and(False{}, True{})) == True{} : Bool}, h)
+      K.ff({Hold.le(Bool.and(a, a), Bool.and(c, a)) == a : Bool}, h)
     case True{} True{} False{} False{}:
-      K.ff({Hold.le(Bool.and(True{}, True{}), Bool.and(False{}, False{})) == True{} : Bool}, h)
+      K.ff({Hold.le(Bool.and(a, a), Bool.and(c, c)) == a : Bool}, h)
     case True{} False{} True{} True{}:
       {==}
     case True{} False{} True{} False{}:
@@ -227,26 +227,26 @@ def le.lab(x: F.Arg, y: F.Arg, +k: List<&2, Word(8n)>, +h: {Arg.le(x, y) == True
     case F.Arg.lab{+i} F.Arg.lab{+j}:
       %Equal.sym(List<&2, Word(8n)>, i, j, Np.name.eq(i, j, h)) : {Sd.Name.is_eq(_, k) == True{} : Bool}
       g
-    case F.Arg.any{+a} F.Arg.lab{+j}:
-      K.ff({Arg.le(F.Arg.any{a}, F.Arg.lab{k}) == True{} : Bool}, h)
-    case F.Arg.tup{+a, +b} F.Arg.lab{+j}:
-      K.ff({Arg.le(F.Arg.tup{a, b}, F.Arg.lab{k}) == True{} : Bool}, h)
-    case +x0 F.Arg.any{+c}:
+    case F.Arg.any{_} F.Arg.lab{_}:
+      K.ff({Arg.le(x, F.Arg.lab{k}) == True{} : Bool}, h)
+    case F.Arg.tup{_, _} F.Arg.lab{_}:
+      K.ff({Arg.le(x, F.Arg.lab{k}) == True{} : Bool}, h)
+    case +x0 F.Arg.any{_}:
       K.ff({Arg.le(x0, F.Arg.lab{k}) == True{} : Bool}, g)
-    case +x0 F.Arg.tup{+c, +d}:
+    case +x0 F.Arg.tup{_, _}:
       K.ff({Arg.le(x0, F.Arg.lab{k}) == True{} : Bool}, g)
 
 def le.tup(x: F.Arg, y: F.Arg, +p: F.Arg, +q: F.Arg, +h: {Arg.le(x, y) == True{} : Bool}, +g: {Arg.le(y, F.Arg.tup{p, q}) == True{} : Bool}, rec: @+a: F.Arg -> @+b: F.Arg -> @+c: F.Arg -> @+d: F.Arg -> {Arg.le(a, c) == True{} : Bool} -> {Arg.le(c, p) == True{} : Bool} -> {Arg.le(b, d) == True{} : Bool} -> {Arg.le(d, q) == True{} : Bool} -> {Arg.le(F.Arg.tup{a, b}, F.Arg.tup{p, q}) == True{} : Bool}) -> {Arg.le(x, F.Arg.tup{p, q}) == True{} : Bool}:
   match x y:
     case F.Arg.tup{+a, +b} F.Arg.tup{+c, +d}:
       rec(a, b, c, d, K.and.l(Arg.le(a, c), Arg.le(b, d), h), K.and.l(Arg.le(c, p), Arg.le(d, q), g), K.and.r(Arg.le(a, c), Arg.le(b, d), h), K.and.r(Arg.le(c, p), Arg.le(d, q), g))
-    case F.Arg.any{+a} F.Arg.tup{+c, +d}:
-      K.ff({Arg.le(F.Arg.any{a}, F.Arg.tup{p, q}) == True{} : Bool}, h)
-    case F.Arg.lab{+j} F.Arg.tup{+c, +d}:
-      K.ff({Arg.le(F.Arg.lab{j}, F.Arg.tup{p, q}) == True{} : Bool}, h)
-    case +x0 F.Arg.any{+c}:
+    case F.Arg.any{_} F.Arg.tup{_, _}:
+      K.ff({Arg.le(x, F.Arg.tup{p, q}) == True{} : Bool}, h)
+    case F.Arg.lab{_} F.Arg.tup{_, _}:
+      K.ff({Arg.le(x, F.Arg.tup{p, q}) == True{} : Bool}, h)
+    case +x0 F.Arg.any{_}:
       K.ff({Arg.le(x0, F.Arg.tup{p, q}) == True{} : Bool}, g)
-    case +x0 F.Arg.lab{+j}:
+    case +x0 F.Arg.lab{_}:
       K.ff({Arg.le(x0, F.Arg.tup{p, q}) == True{} : Bool}, g)
 
 def le.go(z: F.Arg, +x: F.Arg, +y: F.Arg, +h: {Arg.le(x, y) == True{} : Bool}, +g: {Arg.le(y, z) == True{} : Bool}) -> {Arg.le(x, z) == True{} : Bool}:
@@ -301,9 +301,9 @@ def env.get(e: List<&2, F.Arg>, d: List<&2, F.Arg>, +i: Nat, +h: {Env.le(e, d) =
     case +e0 Nil{} +i0:
       le.top(F.Env.get(e0, i0))
     case Nil{} Con{+b, +q} 0n:
-      K.and.l(Arg.le(F.Arg.top(), b), Env.le(Nil{}, q), h)
+      K.and.l(Arg.le(F.Arg.top(), b), Env.le(e, q), h)
     case Nil{} Con{+b, +q} 1n+j:
-      env.get(Nil{}, q, j, K.and.r(Arg.le(F.Arg.top(), b), Env.le(Nil{}, q), h))
+      env.get(e, q, j, K.and.r(Arg.le(F.Arg.top(), b), Env.le(e, q), h))
     case Con{+a, +r} Con{+b, +q} 0n:
       K.and.l(Arg.le(a, b), Env.le(r, q), h)
     case Con{+a, +r} Con{+b, +q} 1n+j:

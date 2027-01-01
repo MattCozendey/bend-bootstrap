@@ -159,8 +159,8 @@ def of(t: Lk.Total, +n: Nat, +k: Nat, +ps: P.Ps(), +a: Nat, +names: Lk.Naming, +
       +m = Md.Module.bytes(U32.to_nat(Nb.Slots.top(Slots(ps), 0)), P.Total(ps), Nb.Slots.types(Slots(ps)), a, 1n+a, Nb.Slots.size(Slots(ps)), Nb.Slots.code(Slots(ps), rt, qs, l, Md.Names.section(By.Uleb.nat(P.Fill(ps), x))))
       +cs = {Lk.Sum{size, tz, es, 0, top, 0, 0n} : Lk.Sum}
       +ss = P.Sizes(Slots(ps), P.Total(ps), 0n)
-      %Equal.sym(Nat, n, P.Total(ps), hn) : {Lk.Module.of(Lk.Total{Lk.Sum{size, tz, es, m0, top, x0, o0}, z}, _, a, k, ps, names, ts, t0) == m : B.Bs()}
-      %Equal.sym(Nat, k, P.Fill(ps), hk) : {Lk.Module.of(Lk.Total{Lk.Sum{size, tz, es, m0, top, x0, o0}, z}, P.Total(ps), a, _, ps, names, ts, t0) == m : B.Bs()}
+      %Equal.sym(Nat, n, P.Total(ps), hn) : {Lk.Module.of(t, _, a, k, ps, names, ts, t0) == m : B.Bs()}
+      %Equal.sym(Nat, k, P.Fill(ps), hk) : {Lk.Module.of(t, P.Total(ps), a, _, ps, names, ts, t0) == m : B.Bs()}
       %Equal.sym(Nat, z, B.Size(x), hz) : {Lk.Module.of(Lk.Total{Lk.Sum{size, tz, es, m0, top, x0, o0}, _}, P.Total(ps), a, P.Fill(ps), ps, names, ts, t0) == m : B.Bs()}
       %Equal.sym(Nat, size, Nb.Slots.size(Slots(ps)), Equal.cong(Lk.Sum, Nat, s => Size(s), cs, ss, hs)) : {Lk.Module.of(Lk.Total{Lk.Sum{_, tz, es, m0, top, x0, o0}, B.Size(x)}, P.Total(ps), a, P.Fill(ps), ps, names, ts, t0) == m : B.Bs()}
       %Equal.sym(Nat, tz, B.Size(Nb.Slots.types(Slots(ps))), Equal.cong(Lk.Sum, Nat, s => Types(s), cs, ss, hs)) : {Lk.Module.of(Lk.Total{Lk.Sum{Nb.Slots.size(Slots(ps)), _, es, m0, top, x0, o0}, B.Size(x)}, P.Total(ps), a, P.Fill(ps), ps, names, ts, t0) == m : B.Bs()}

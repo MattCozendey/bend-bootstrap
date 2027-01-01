@@ -62,7 +62,7 @@ type Free<-ds: List<&2, Bk.Def>, -tab: Nm.Trie<F.Fam>, -w: Bk.Term> is Data:
 def or.false.l(a: Bool, -b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> {a == False{} : Bool}:
   match a:
     case True{}:
-      K.ft({True{} == False{} : Bool}, h)
+      K.ft({a == False{} : Bool}, h)
     case False{}:
       {==}
 
@@ -77,7 +77,7 @@ def or.false.r(a: Bool, -b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> {b ==
 def hle.false(x: Bool, -y: Bool, h: {O.Hold.le(x, y) == True{} : Bool}, g: {y == False{} : Bool}) -> {x == False{} : Bool}:
   match x:
     case True{}:
-      K.ff({True{} == False{} : Bool}, (%g : {O.Hold.le(True{}, _) == True{} : Bool}; h))
+      K.ff({x == False{} : Bool}, (%g : {O.Hold.le(x, _) == x : Bool}; h))
     case False{}:
       {==}
 
@@ -95,7 +95,7 @@ def labels.at(b: Bool, +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +rest: Li
 def labels.one(ks: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>, hk: {Th.Names.has(ks, k) == True{} : Bool}, +hl: {F.Labels.hold(ks) == False{} : Bool}) -> {F.Labels.hold(Con{k, Nil{}}) == False{} : Bool}:
   match ks:
     case Nil{}:
-      K.ff({F.Labels.hold(Con{k, Nil{}}) == False{} : Bool}, hk)
+      K.ff({F.Labels.hold(Con{k, ks}) == False{} : Bool}, hk)
     case Con{+j, +rest}:
       labels.at(Sd.Name.is_eq(j, k), j, k, rest, {==}, hk, hl, h => labels.one(rest, k, h, or.false.r(Bool.or(Sd.Name.is_eq(j, Fw.Name.leaf()), Sd.Name.is_eq(j, Fw.Name.node())), F.Labels.hold(rest), hl)))
 
@@ -126,7 +126,7 @@ def tup.live.b(+ds: List<&2, Bk.Def>, +r: Bk.Quan, +a: Bk.Term, +b: Bk.Term, +h:
 def tup.live.at(c: Bool, +ds: List<&2, Bk.Def>, +a: Bk.Term, +ca: {Th.Term.is_closed(a, 0n) == True{} : Bool}, +h: {Lv.Bool.or_else(Bool.not(c), u => Lv.Term.live(a, Lv.Guard{ds, List.length(&2, Bk.Def, ds), Nil{}, Nil{}, Nil{}}, True{})) == True{} : Bool}) -> {Lv.Bool.or_else(Bool.not(c), u => Cl.Term.is_live(ds, a)) == True{} : Bool}:
   match c:
     case True{}:
-      K.and.i(Th.Term.is_closed(a, 0n), Lv.Term.live(a, Lv.Guard{ds, List.length(&2, Bk.Def, ds), Nil{}, Nil{}, Nil{}}, True{}), ca, h)
+      K.and.i(Th.Term.is_closed(a, 0n), Lv.Term.live(a, Lv.Guard{ds, List.length(&2, Bk.Def, ds), Nil{}, Nil{}, Nil{}}, c), ca, h)
     case False{}:
       {==}
 
@@ -139,7 +139,7 @@ def tup.live.a(+ds: List<&2, Bk.Def>, +r: Bk.Quan, +a: Bk.Term, +b: Bk.Term, +h:
 
 def free.typ(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +tab: Nm.Trie<F.Fam>, +w: Bk.Term, +v: {Ev.Eval.vals(ds, w, False{}) == True{} : Bool}, +lw: {Cl.Term.is_live(ds, w) == True{} : Bool}, +T: Bk.Term, -C: Bk.Term, -g: Bk.Term, +hc: {F.Arg.hold(F.Arg.of(C, Nil{}, Nil{}, tab)) == False{} : Bool}, rt: RC.RunTyp<ds, g, C>) -> Free<ds, tab, w>:
   match rt:
-    case RC.RunTyp{+g2, _, +eu}:
+    case RC.RunTyp{_, _, +eu}:
       K.ft(Free<ds, tab, w>, (%eu : {F.Arg.hold(F.Arg.of(_, Nil{}, Nil{}, tab)) == False{} : Bool}; hc))
 def free.all(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +tab: Nm.Trie<F.Fam>, +w: Bk.Term, +v: {Ev.Eval.vals(ds, w, False{}) == True{} : Bool}, +lw: {Cl.Term.is_live(ds, w) == True{} : Bool}, +T: Bk.Term, -C: Bk.Term, -q: Bk.Quan, -A0: Bk.Term, -B0: Bk.Term, +hc: {F.Arg.hold(F.Arg.of(C, Nil{}, Nil{}, tab)) == False{} : Bool}, rt: RC.RunAll<ds, q, A0, B0, C>) -> Free<ds, tab, w>:
   match rt:
@@ -175,15 +175,15 @@ def free.eql(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Boo
 def free.at(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Book.is_live(ds) == True{} : Bool}, +tab: Nm.Trie<F.Fam>, +w: Bk.Term, +v: {Ev.Eval.vals(ds, w, False{}) == True{} : Bool}, +lw: {Cl.Term.is_live(ds, w) == True{} : Bool}, +T: Bk.Term, Y: Bk.Term, -k: Nat, +ek: {RC.kind(Y) == 1n+k : Nat}, +C: Bk.Term, +pw: TD.TypedD<ds, Nil{}, w, T>, +pa: MF.Run<ds, T, C>, pb: MF.Run<ds, Y, C>, +hc: {F.Arg.hold(F.Arg.of(C, Nil{}, Nil{}, tab)) == False{} : Bool}) -> Free<ds, tab, w>:
   match Y:
     case Bk.Term.Typ{+g}:
-      free.typ(ds, book, live, tab, w, v, lw, T, C, g, hc, RC.run_typ(ds, Bk.Term.Typ{g}, C, pb, g, {==}))
+      free.typ(ds, book, live, tab, w, v, lw, T, C, g, hc, RC.run_typ(ds, Y, C, pb, g, {==}))
     case Bk.Term.All{+q, +A0, +B0}:
-      free.all(ds, book, live, tab, w, v, lw, T, C, q, A0, B0, hc, RC.run_all(ds, Bk.Term.All{q, A0, B0}, C, pb, q, A0, B0, {==}))
+      free.all(ds, book, live, tab, w, v, lw, T, C, q, A0, B0, hc, RC.run_all(ds, Y, C, pb, q, A0, B0, {==}))
     case Bk.Term.Sig{+q, +A0, +B0}:
-      free.sig(ds, book, live, tab, w, v, lw, T, C, q, A0, B0, pw, pa, hc, RC.run_sig(ds, Bk.Term.Sig{q, A0, B0}, C, pb, q, A0, B0, {==}))
+      free.sig(ds, book, live, tab, w, v, lw, T, C, q, A0, B0, pw, pa, hc, RC.run_sig(ds, Y, C, pb, q, A0, B0, {==}))
     case Bk.Term.Enu{+ks}:
-      free.enu(ds, book, live, tab, w, v, lw, T, C, ks, pw, pa, hc, RC.run_enu(ds, Bk.Term.Enu{ks}, C, pb, ks, {==}))
+      free.enu(ds, book, live, tab, w, v, lw, T, C, ks, pw, pa, hc, RC.run_enu(ds, Y, C, pb, ks, {==}))
     case Bk.Term.Eql{+a0, +b0, +A0}:
-      free.eql(ds, book, live, tab, w, v, lw, T, C, a0, b0, A0, pw, pa, RC.run_eql(ds, Bk.Term.Eql{a0, b0, A0}, C, pb, a0, b0, A0, {==}))
+      free.eql(ds, book, live, tab, w, v, lw, T, C, a0, b0, A0, pw, pa, RC.run_eql(ds, Y, C, pb, a0, b0, A0, {==}))
     case Bk.Term.Var{_}:
       K.zero.succ(Free<ds, tab, w>, k, ek)
     case Bk.Term.Ref{_}:

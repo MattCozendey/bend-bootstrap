@@ -270,8 +270,8 @@ def Walk.go(n: Nat, ks: List<&2, List<&2, Word(8n)>>, +t: Nm.Trie<Bk.Def>, +w: W
 # a round goes into the names that the last one left
 def Walk.rounds(m: Nat, +n: Nat, +t: Nm.Trie<Bk.Def>, w: Walk) -> Walk:
   match m w:
-    case _ Walk{seen, out, Nil{}, ok}:
-      Walk{seen, out, Nil{}, ok}
+    case _ Walk{_, _, Nil{}, _}:
+      w
     case 0n Walk{seen, out, Con{k, ks}, _}:
       Walk{seen, out, Con{k, ks}, False{}}
     case 1n+l Walk{seen, out, Con{k, ks}, ok}:
@@ -470,20 +470,20 @@ def Link.on(+d: Bk.Def, +T: Bk.Term, +v: Bk.Term) -> Link:
 def Link.of(d: Bk.Def) -> Link:
   match d:
     case Bk.Def{+k, +T, +v, +o}:
-      Link.on(Bk.Def{k, T, v, o}, T, v)
+      Link.on(d, T, v)
 
 def Link.may(d: Maybe<&2, Bk.Def>) -> Maybe<&2, Link>:
   match d:
     case Some{d}:
       Some{Link.of(d)}
     case None{}:
-      None{}
+      d
 
 # the link of each def of t
 def Trie.links(t: Nm.Trie<Bk.Def>) -> Nm.Trie<Link>:
   match t:
     case Nm.Trie.empty{}:
-      Nm.Trie.empty{}
+      t
     case Nm.Trie.node{h, k, d, lo, hi}:
       Nm.Trie.node{h, k, Link.may(d), Trie.links(lo), Trie.links(hi)}
 
@@ -550,8 +550,8 @@ def Links.go(n: Nat, ks: List<&2, List<&2, Word(8n)>>, +ls: Nm.Trie<Link>, +w: W
 
 def Links.rounds(m: Nat, +n: Nat, +ls: Nm.Trie<Link>, w: Walk) -> Walk:
   match m w:
-    case _ Walk{seen, out, Nil{}, ok}:
-      Walk{seen, out, Nil{}, ok}
+    case _ Walk{_, _, Nil{}, _}:
+      w
     case 0n Walk{seen, out, Con{k, ks}, _}:
       Walk{seen, out, Con{k, ks}, False{}}
     case 1n+l Walk{seen, out, Con{k, ks}, ok}:
@@ -665,11 +665,11 @@ def Marks.are_short(bs: List<&2, Word(8n)>) -> Bool:
 def Try.if(found: Bool, short: Bool, next: Unit -> Bool) -> Bool:
   match found short:
     case True{} _:
-      True{}
+      found
     case False{} True{}:
       next(Unit{})
     case False{} False{}:
-      False{}
+      found
 
 # whether the solver finds the n defs of the book ds from the place at on. When it had too few steps, it may try again
 # with 4 times the store and 4 times the tables for names, m times
@@ -729,13 +729,13 @@ def Names.are_open(ks: List<&2, List<&2, Word(8n)>>, labels: Nm.Trie<Bool>) -> B
   match ks:
     case Nil{}:
       True{}
-    case Con{k, rest}:
-      Y.Names.meet(Con{k, rest}, labels)
+    case Con{_, _}:
+      Y.Names.meet(ks, labels)
 
 def Or.else(a: Bool, b: Unit -> Bool) -> Bool:
   match a:
     case True{}:
-      True{}
+      a
     case False{}:
       b(Unit{})
 
@@ -907,7 +907,7 @@ def And.then(a: Bool, b: Unit -> Bool) -> Bool:
     case True{}:
       b(Unit{})
     case False{}:
-      False{}
+      a
 
 # whether the defs ds begin with those of the names js
 def Defs.begin(js: List<&2, List<&2, Word(8n)>>, ds: List<&2, Bk.Def>) -> Bool:
@@ -931,8 +931,8 @@ def Defs.at(+ds: List<&2, Bk.Def>, +js: List<&2, List<&2, Word(8n)>>, +at: Nat) 
   match ds:
     case Nil{}:
       None{}
-    case Con{d, +rest}:
-      At.if(Defs.begin(js, Con{d, rest}), at, u => Defs.at(rest, js, 1n+at))
+    case Con{_, +rest}:
+      At.if(Defs.begin(js, ds), at, u => Defs.at(rest, js, 1n+at))
 
 # whether the solver finds the n defs of the small book ds that are at the place at
 def Asked.is_found(k: U32, at: Maybe<&2, Nat>, +ds: List<&2, Bk.Def>, n: Nat) -> Bool:
@@ -1050,7 +1050,7 @@ def Defs.own_turn(ds: List<&2, Bk.Def>, own: Bool) -> Bool:
 def Groups.of(ds: List<&2, Bk.Def>) -> List<&2, Group>:
   match ds:
     case Nil{}:
-      Nil{}
+      ds
     case Con{Bk.Def{+k, _, _, o}, +rest}:
       Groups.put(Bool.or(Name.ends(k), Bool.or(Defs.turn(rest, o), Defs.own_turn(rest, Name.is_own(k)))), k, Groups.of(rest))
 
@@ -1109,7 +1109,7 @@ def Main.question(m: Maybe<&2, Link>, ls: Nm.Trie<Link>, x: Links) -> Maybe<&2, 
     case Some{Link{Bk.Def{_, T, _, _}, _, _, _, _, _, _, _}}:
       Walk.question(T, Links.walk(Walk.room(), ls), x)
     case None{}:
-      None{}
+      m
 
 # the book of the defs with these links, with their types
 def Links.question(+ls: Nm.Trie<Link>) -> Maybe<&2, Question>:
@@ -1161,7 +1161,7 @@ def Laws.question.of(m: Maybe<&2, Link>, ls: Nm.Trie<Link>, js: List<&2, List<&2
     case Some{Link{Bk.Def{_, T, _, _}, _, _, _, _, _, _, _}}:
       Walk.question(T, Links.walk.from(Walk.room(), ls, Con{Pg.Program.name.main(), js}), x)
     case None{}:
-      None{}
+      m
 
 def Laws.question(+ls: Nm.Trie<Link>, js: List<&2, List<&2, Word(8n)>>) -> Maybe<&2, Question>:
   +m = Nm.Trie.get(Link, Pg.Program.name.main(), ls)
@@ -1252,15 +1252,15 @@ def Arg.of(t: Bk.Term, args: List<&2, Arg>, +e: List<&2, Arg>, +tab: Nm.Trie<Fam
     case Bk.Term.Lab{k} Nil{}:
       Arg.lab{k}
     case Bk.Term.Tup{_, a, b} Nil{}:
-      Arg.tup{Arg.of(a, Nil{}, e, tab), Arg.of(b, Nil{}, e, tab)}
+      Arg.tup{Arg.of(a, args, e, tab), Arg.of(b, args, e, tab)}
     case Bk.Term.App{_, f, x} xs:
       Arg.of(f, Con{Arg.of(x, Nil{}, e, tab), xs}, e, tab)
     case Bk.Term.Lam{_, f} Con{a, xs}:
       Arg.of(f, xs, Con{a, e}, tab)
     case Bk.Term.Mat{k, h, m} Con{Arg.lab{+j}, +xs}:
-      Bool.pick(Arg, Sd.Name.is_eq(j, k), Arg.of(h, xs, e, tab), Arg.of(m, Con{Arg.lab{j}, xs}, e, tab))
-    case Bk.Term.Mat{_, h, m} Con{a, +xs}:
-      Arg.any{Bool.or(Arg.hold(Arg.of(h, xs, e, tab)), Arg.hold(Arg.of(m, Con{a, xs}, e, tab)))}
+      Bool.pick(Arg, Sd.Name.is_eq(j, k), Arg.of(h, xs, e, tab), Arg.of(m, args, e, tab))
+    case Bk.Term.Mat{_, h, m} Con{_, +xs}:
+      Arg.any{Bool.or(Arg.hold(Arg.of(h, xs, e, tab)), Arg.hold(Arg.of(m, args, e, tab)))}
     case Bk.Term.Prj{h} Con{Arg.tup{a, b}, xs}:
       Arg.of(h, Con{a, Con{b, xs}}, e, tab)
     case Bk.Term.Prj{h} Con{_, xs}:
@@ -1270,7 +1270,7 @@ def Arg.of(t: Bk.Term, args: List<&2, Arg>, +e: List<&2, Arg>, +tab: Nm.Trie<Fam
     case Bk.Term.Ref{k} xs:
       Arg.any{Fam.look(Nm.Trie.get(Fam, k, tab), xs)}
     case Bk.Term.Sig{_, A, B} Nil{}:
-      Arg.any{Bool.or(Arg.hold(Arg.of(A, Nil{}, e, tab)), Arg.hold(Arg.of(B, Nil{}, Con{Arg.top(), e}, tab)))}
+      Arg.any{Bool.or(Arg.hold(Arg.of(A, args, e, tab)), Arg.hold(Arg.of(B, args, Con{Arg.top(), e}, tab)))}
     case Bk.Term.Enu{ks} Nil{}:
       Arg.any{Labels.hold(ks)}
     case Bk.Term.Eql{_, _, _} Nil{}:
@@ -1312,7 +1312,7 @@ def Args.back(pre: List<&2, Arg>, xs: List<&2, Arg>) -> List<&2, Arg>:
 def Tree.of(ts: List<&2, Bool>, +v: Bk.Term, +pre: List<&2, Arg>, +tab: Nm.Trie<Fam>) -> Tree:
   match ts:
     case Nil{}:
-      Tree.leaf{Arg.hold(Arg.of(v, Args.back(pre, Nil{}), Nil{}, tab))}
+      Tree.leaf{Arg.hold(Arg.of(v, Args.back(pre, ts), ts, tab))}
     case Con{True{}, +rest}:
       Tree.node{Tree.of(rest, v, Con{Arg.any{False{}}, pre}, tab), Tree.of(rest, v, Con{Arg.any{True{}}, pre}, tab)}
     case Con{False{}, rest}:
@@ -1389,8 +1389,8 @@ def Defs.start(ds: List<&2, Bk.Def>, tab: Nm.Trie<Fam>) -> Nm.Trie<Fam>:
 
 def Round.next(m: Maybe<&2, Fam>, +k: List<&2, Word(8n)>, tab: Nm.Trie<Fam>) -> Nm.Trie<Fam>:
   match m:
-    case Some{f}:
-      Nm.Trie.set(Fam, k, Some{f}, tab)
+    case Some{_}:
+      Nm.Trie.set(Fam, k, m, tab)
     case None{}:
       tab
 
@@ -1460,7 +1460,7 @@ def Halt.arms(+bk: List<&2, Bk.Def>, +E: Bk.Term, +S: Bk.Term) -> Bool:
 def Halt.enu(+bk: List<&2, Bk.Def>, E: Bk.Term, +S: Bk.Term) -> Bool:
   match E:
     case Bk.Term.Enu{+ks}:
-      Halt.arms(bk, Bk.Term.Enu{ks}, S)
+      Halt.arms(bk, E, S)
     case _:
       False{}
 
@@ -1468,7 +1468,7 @@ def Halt.enu(+bk: List<&2, Bk.Def>, E: Bk.Term, +S: Bk.Term) -> Bool:
 def Halt.is_type(+bk: List<&2, Bk.Def>, S: Bk.Term) -> Bool:
   match S:
     case Bk.Term.Sig{Bk.Quan.Q1{}, +A, +B}:
-      Halt.enu(bk, Sw.Type.form(bk, A), Bk.Term.Sig{Bk.Quan.Q1{}, A, B})
+      Halt.enu(bk, Sw.Type.form(bk, A), S)
     case _:
       False{}
 
@@ -1483,7 +1483,7 @@ def Ask.two(+bk: List<&2, Bk.Def>, x: Maybe<&2, Sw.Two>) -> Bool:
 def Ask.enu(+bk: List<&2, Bk.Def>, E: Bk.Term, +S: Bk.Term) -> Bool:
   match E:
     case Bk.Term.Enu{+ks}:
-      Bool.or(Bool.not(Sw.Type.has(Bk.Term.Enu{ks}, Name.do())), Ask.two(bk, Sw.Type.two(bk, Sw.Type.arm(bk, S, Name.do()))))
+      Bool.or(Bool.not(Sw.Type.has(E, Name.do())), Ask.two(bk, Sw.Type.two(bk, Sw.Type.arm(bk, S, Name.do()))))
     case _:
       False{}
 
@@ -1492,7 +1492,7 @@ def Ask.enu(+bk: List<&2, Bk.Def>, E: Bk.Term, +S: Bk.Term) -> Bool:
 def Ask.is_type(+bk: List<&2, Bk.Def>, S: Bk.Term) -> Bool:
   match S:
     case Bk.Term.Sig{Bk.Quan.Q1{}, +A, +B}:
-      Ask.enu(bk, Sw.Type.form(bk, A), Bk.Term.Sig{Bk.Quan.Q1{}, A, B})
+      Ask.enu(bk, Sw.Type.form(bk, A), S)
     case _:
       False{}
 

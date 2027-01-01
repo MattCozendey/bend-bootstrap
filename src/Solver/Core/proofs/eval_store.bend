@@ -33,7 +33,7 @@ import ./heads_typed.bend as Ht
 def from_to(x: U32) -> {U.U(U32.to_nat(x)) == x : U32}:
   match x:
     case U32{+w}:
-      %Equal.sym(U32, U.U(N.to(32n, w)), U32{N.from(32n, N.to(32n, w))}, N.u32.from(N.to(32n, w))) : {_ == U32{w} : U32}
+      %Equal.sym(U32, U.U(N.to(32n, w)), U32{N.from(32n, N.to(32n, w))}, N.u32.from(N.to(32n, w))) : {_ == x : U32}
       Equal.cong(Word(32n), U32, v => U32{v}, N.from(32n, N.to(32n, w)), w, Q.inc.to(32n, w))
 
 def left_of(-A: Data, -B: Data, p: Ar.Both<A, B>) -> A:
@@ -63,9 +63,9 @@ def same_bit(a: Bool, b: Bool, -c: Bool, h: {Bool.or(Bool.xor(a, b), c) == False
     case False{} False{}:
       {==}
     case True{} False{}:
-      Kt.ft({True{} == False{} : Bool}, h)
+      Kt.ft({a == b : Bool}, h)
     case False{} True{}:
-      Kt.ft({False{} == True{} : Bool}, h)
+      Kt.ft({a == b : Bool}, h)
 
 def or_swap(a: Bool, b: Bool) -> {Bool.or(a, b) == Bool.or(b, a) : Bool}:
   match a b:
@@ -110,13 +110,13 @@ def may_same(-m: St.M, -m2: St.M, -P: Data, e: {St.M.left(m) == St.M.left(m2) : 
   match p:
     case St.May.dead{h}:
       St.May.dead{(%e : {U32.is_zero(_) == True{} : Bool}; h)}
-    case St.May.yes{q}:
-      St.May.yes{q}
+    case St.May.yes{_}:
+      p
 
 def weak_one(-c: St.Ctx, -w: Mg.Rows, -g: U32, -m: St.M, -m2: St.M, -x: S.Weak, e: {St.M.left(m) == St.M.left(m2) : U32}, p: St.WeakOk<St.Ctx.N(c), St.Ctx.ds(c), w, g, m, x>) -> St.WeakOk<St.Ctx.N(c), St.Ctx.ds(c), w, g, m2, x>:
   match p:
-    case St.WeakOk.old{g2, t, r, ex, lt}:
-      St.WeakOk.old{g2, t, r, ex, lt}
+    case St.WeakOk.old{_, _, _, _, _}:
+      p
     case St.WeakOk.now{t, r, ex, +T, +R, pt, pr, q, tr}:
       St.WeakOk.now{t, r, ex, T, R, pt, pr, may_same(m, m2, MF.Run<St.Ctx.ds(c), T, R>, e, q), tr}
 
@@ -129,10 +129,10 @@ def weak_all(-c: St.Ctx, -w: Mg.Rows, -g: U32, -m: St.M, -m2: St.M, -a: Ar.Tree<
 
 def same_one(-c: St.Ctx, -w: Mg.Rows, -g: U32, -m: St.M, -m2: St.M, -x: S.Same, e: {St.M.left(m) == St.M.left(m2) : U32}, p: St.SameOk<St.Ctx.N(c), St.Ctx.ds(c), w, g, m, x>) -> St.SameOk<St.Ctx.N(c), St.Ctx.ds(c), w, g, m2, x>:
   match p:
-    case St.SameOk.old{g2, a, b, r, ex, lt}:
-      St.SameOk.old{g2, a, b, r, ex, lt}
-    case St.SameOk.no{g2, a, b, ex}:
-      St.SameOk.no{g2, a, b, ex}
+    case St.SameOk.old{_, _, _, _, _, _}:
+      p
+    case St.SameOk.no{_, _, _, _}:
+      p
     case St.SameOk.now{a, b, r, ex, +A, +B, pa, pb, q}:
       St.SameOk.now{a, b, r, ex, A, B, pa, pb, may_same(m, m2, TD.ConvD<St.Ctx.ds(c), A, B>, e, q)}
 
@@ -168,8 +168,8 @@ def touch_based(
   match p:
     case St.Based.read{+e, fr, eg, zw, zs, zb, uc, mz, nc, ze}:
       St.Based.read{e, fr, eg, z(e, zw), zs, zb, uc, mz, nc, ze}
-    case St.Based.check{e, fr, et, tm, b0, ob, dn, fd, fn, ln, de}:
-      St.Based.check{e, fr, et, tm, b0, ob, dn, fd, fn, ln, de}
+    case St.Based.check{_, _, _, _, _, _, _, _, _, _, _}:
+      p
 
 def touch_world(
   -c: St.Ctx, -w: Mg.Rows, -m: St.M, -m2: St.M, eg: {St.M.g(m) == St.M.g(m2) : U32}, el: {St.M.left(m) == St.M.left(m2) : U32},
@@ -196,7 +196,7 @@ def touch(
   z: {St.Ctx.checks(c) == False{} : Bool} -> None(weak) -> None(weak2)
 ) -> St.Ok<c, w, St.M{rows, heads, mask, weak2, n, g, new, left, St.World{book, bm, defs, same, seen2, log2, logged2, turn, mark, wtop, wera, open}}>:
   match ok:
-    case St.Ok{no, x0, d, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, ml, wk}:
+    case St.Ok{no, x0, d, hd, fr, rk, en, ro, hs, _, nw, gb, mk, ml, wk}:
       St.Ok{no, x0, d, hd, fr, rk, en, ro, hs, ws2, nw,
         touch_small(St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, St.M{rows, heads, mask, weak2, n, g, new, left, St.World{book, bm, defs, same, seen2, log2, logged2, turn, mark, wtop, wera, open}}, {==}, {==}, gb), mk,
         touch_based(c, w, rows, heads, mask, weak, weak2, n, g, new, left, book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open, seen2, log2, logged2, ml, z),
@@ -204,17 +204,17 @@ def touch(
 
 def ok_weak(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> St.Weaks<St.Ctx.N(c), St.Ctx.ds(c), w, St.M.g(m), m, St.M.weak(m)>:
   match ok:
-    case St.Ok{no, x0, d, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, ml, wk}:
+    case St.Ok{_, _, _, _, _, _, _, _, _, ws, _, _, _, _, _}:
       ws
 
 def ok_names(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> St.NamesOk<St.Ctx.N(c)>:
   match ok:
-    case St.Ok{no, x0, d, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, ml, wk}:
+    case St.Ok{no, _, _, _, _, _, _, _, _, _, _, _, _, _, _}:
       no
 
 def ok_ext(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> Mg.Ext<St.Ctx.w0(c), w>:
   match ok:
-    case St.Ok{no, x0, d, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, ml, wk}:
+    case St.Ok{_, x0, _, _, _, _, _, _, _, _, _, _, _, _, _}:
       x0
 
 # Weak heads that are known
@@ -287,10 +287,10 @@ def far_hit(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -T: Bk.Term, -x: S.Weak, +stamp: 
     case St.FactW.none{ex}:
       %Equal.sym(S.Weak, x, S.Weak{0, 0, 0}, ex) : Known<c, w, m, T, E.Weak.hit(_, stamp, t)>
       Known.none{Fa.pick_zero(U32.is_zero(U32.or(U32.xor(stamp, 0), U32.xor(t, 0))))}
-    case St.FactW.is{+s, +t2, +r, ex, nz, +T2, +R, pt2, pr, q0, q, tr, _}:
+    case St.FactW.is{+s, +t2, +r, ex, _, +T2, +R, pt2, pr, _, q, tr, _}:
       %Equal.sym(S.Weak, x, S.Weak{s, t2, r}, ex) : Known<c, w, m, T, E.Weak.hit(_, stamp, t)>
       known_fact(c, w, m, T, t, t2, T2, stamp, s, R, r, U32.is_zero(U32.or(U32.xor(stamp, s), U32.xor(t, t2))), {==}, ok, pt, pt2, pr, tr, q)
-    case St.FactW.lost{+s, +t2, +r, ex, nz, u, _}:
+    case St.FactW.lost{+s, +t2, +r, ex, _, u, _}:
       %Equal.sym(S.Weak, x, S.Weak{s, t2, r}, ex) : Known<c, w, m, T, E.Weak.hit(_, stamp, t)>
       lost_hit(c, w, m, T, t, t2, stamp, s, r, U32.is_zero(U32.or(U32.xor(stamp, s), U32.xor(t, t2))), {==}, ok, pt, u)
 
@@ -304,10 +304,10 @@ def weak_got_far(
         +stamp = Bool.pick(U32, Bool.or(open, U32.is_zero(wera)), 0, U32.add(U32.shln(wera, 2n), E.FACT.weak()))
         +i = E.Weak.far(t)
         %Equal.sym(Array<S.Weak> & S.Weak, Array.get(S.Weak, Ar.arr(S.Weak, weak), i), (Ar.arr(S.Weak, weak), P.At(S.Weak, weak, i)), P.get_is(S.Weak, weak, i)) :
-          WeakGot<c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, T, E.Weak.all(_, stamp, Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, n, g, new, left, St.wo(St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}), t)>
+          WeakGot<c, w, St.M{rows, heads, mask, weak, n, g, new, left, x}, T, E.Weak.all(_, stamp, Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, n, g, new, left, St.wo(x), t)>
         WeakGot{E.Weak.hit(P.At(S.Weak, weak, i), stamp, t), {==},
-          far_hit(c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, T, P.At(S.Weak, weak, i), stamp, t, ok, pt,
-            Fa.weaks_far(St.Ctx.N(c), St.Ctx.ds(c), w, g, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, weak, ok_weak(c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, ok), t))}
+          far_hit(c, w, St.M{rows, heads, mask, weak, n, g, new, left, x}, T, P.At(S.Weak, weak, i), stamp, t, ok, pt,
+            Fa.weaks_far(St.Ctx.N(c), St.Ctx.ds(c), w, g, St.M{rows, heads, mask, weak, n, g, new, left, x}, weak, ok_weak(c, w, St.M{rows, heads, mask, weak, n, g, new, left, x}, ok), t))}
 
 def weak_got(
   -c: St.Ctx, -w: Mg.Rows, +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +mask: U32, +weak: Ar.Tree<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32, +x: St.World,
@@ -325,12 +325,12 @@ def weak_get(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, -T
   match m:
     case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, +x}:
       +i = E.Weak.slot(t)
-      %Equal.sym(Array<S.Weak> & S.Weak, Array.get(S.Weak, Ar.arr(S.Weak, weak), i), (Ar.arr(S.Weak, weak), P.At(S.Weak, weak, i)), P.get_is(S.Weak, weak, i)) : WeakGot<c, w, St.M{rows, heads, mask, weak, n, g, new, left, x}, T, E.Weak.got(_, Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, n, g, new, left, St.wo(x), t)>
+      %Equal.sym(Array<S.Weak> & S.Weak, Array.get(S.Weak, Ar.arr(S.Weak, weak), i), (Ar.arr(S.Weak, weak), P.At(S.Weak, weak, i)), P.get_is(S.Weak, weak, i)) : WeakGot<c, w, m, T, E.Weak.got(_, Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, n, g, new, left, St.wo(x), t)>
       weak_got(c, w, rows, heads, mask, weak, n, g, new, left, x, ok, t, T, pt, Bool.and(U32.is_zero(E.Weak.hit(P.At(S.Weak, weak, i), g, t)), E.Fact.is_far(t)))
 
 def ok_facts(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> St.Facts<St.Ctx.ds(c), St.M.w(m)>:
   match ok:
-    case St.Ok{no, x0, d, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, ml, St.WorldOk{hb, dn, fd, fn, ln, de, sa, so}}:
+    case St.Ok{_, _, _, _, _, _, _, _, _, _, _, _, _, _, St.WorldOk{_, _, _, _, _, _, sa, _}}:
       Fa.sames_fo(St.Ctx.N(c), St.Ctx.ds(c), w, St.M.g(m), m, St.M.w(m), sa)
 
 # a stamp that is not 0 is that of a check that keeps facts: in the book with heads
@@ -364,7 +364,7 @@ def weak_keep.if(
     case False{}:
       Kept{St.M{rows, heads, mask, weak2, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, {==},
         touch(c, w, rows, heads, mask, weak, weak2, n, g, new, left, book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open, seen, log, logged, ok, ws2,
-          e => zw => Kt.ft(None(weak2), Equal.trans(Bool, True{}, St.Ctx.checks(c), False{}, Equal.sym(Bool, St.Ctx.checks(c), True{}, hc), e))),
+          e => zw => Kt.ft(None(weak2), Equal.trans(Bool, True{}, St.Ctx.checks(c), z, Equal.sym(Bool, St.Ctx.checks(c), True{}, hc), e))),
         {==}, {==}, {==}, {==}}
     case True{}:
       +stamp = Bool.pick(U32, Bool.or(open, U32.is_zero(wera)), 0, U32.add(U32.shln(wera, 2n), E.FACT.weak()))
@@ -379,7 +379,7 @@ def weak_keep.if(
         touch(c, w, rows, heads, mask, weak, weak3, n, g, new, left, book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open, seen, log, logged, ok,
           Fa.weaks_keep(St.Ctx.N(c), St.Ctx.ds(c), w, g, St.M{rows, heads, mask, weak3, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, weak2, weaks_left(c, w, g, St.M{rows, heads, mask, weak2, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, St.M{rows, heads, mask, weak3, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, weak2, {==}, ws2), t, v,
             St.FactW.is{stamp, t, r, {==}, Fa.mul_nz_l(stamp, left, hm), T, R, pt, pr, kept_run(St.Ctx.ds(c), St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}, open, wera, {==}, {==}, ok_facts(c, w, m1, ok), Fa.mul_nz_l(stamp, left, hm), T, R, run), run, tr, Rb.far_new(U32.or(t, r), Kt.and.r(Bool.not(U32.is_zero(U32.mul(stamp, left))), E.Fact.is_far(U32.or(t, r)), ez))}),
-          e => zw => Kt.ft(None(weak3), Equal.trans(Bool, True{}, St.Ctx.checks(c), False{}, Equal.sym(Bool, St.Ctx.checks(c), True{}, hc), e))),
+          e => zw => Kt.ft(None(weak3), Equal.trans(Bool, z, St.Ctx.checks(c), False{}, Equal.sym(Bool, St.Ctx.checks(c), z, hc), e))),
         {==}, {==}, {==}, {==}}
 
 def weak_keep(
@@ -391,12 +391,12 @@ def weak_keep(
       match x:
         case St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +wtop, +wera, +open}:
           +i = E.Weak.slot(t)
-          +m1 = {St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}} : St.M}
+          +m1 = {m : St.M}
           +weak2 = P.With(S.Weak, weak, i, S.Weak{g, t, r})
-          +m2 = {St.M{rows, heads, mask, weak2, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}} : St.M}
+          +m2 = {St.M{rows, heads, mask, weak2, n, g, new, left, x} : St.M}
           +stamp = Bool.pick(U32, Bool.or(open, U32.is_zero(wera)), 0, U32.add(U32.shln(wera, 2n), E.FACT.weak()))
           %Equal.sym(Array<S.Weak>, Array.set(S.Weak, Ar.arr(S.Weak, weak), i, S.Weak{g, t, r}), Ar.arr(S.Weak, weak2), P.set_is(S.Weak, weak, i, S.Weak{g, t, r})) :
-            Kept<c, w, m1, S.St{Ar.arr(S.Row, rows), left, S.Stay{Ar.arr(S.Head, heads), mask, E.Weak.keep.if(Bool.and(Bool.not(U32.is_zero(U32.mul(stamp, left))), E.Fact.is_far(U32.or(t, r))), _, stamp, t, r), n, g, new, St.wo(St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open})}}>
+            Kept<c, w, m1, S.St{Ar.arr(S.Row, rows), left, S.Stay{Ar.arr(S.Head, heads), mask, E.Weak.keep.if(Bool.and(Bool.not(U32.is_zero(U32.mul(stamp, left))), E.Fact.is_far(U32.or(t, r))), _, stamp, t, r), n, g, new, St.wo(x)}}>
           weak_keep.if(c, w, rows, heads, mask, weak, weak2, n, g, new, left, book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open, ok, hc, t, r, T, R, pt, pr, tr, q,
             Fa.weaks_put(St.Ctx.N(c), St.Ctx.ds(c), w, g, m2, weak, weaks_left(c, w, g, m1, m2, weak, {==}, ok_weak(c, w, m1, ok)), t, S.Weak{g, t, r},
               St.WeakOk.now{t, r, {==}, T, R, pt, pr, may_same(m1, m2, MF.Run<St.Ctx.ds(c), T, R>, {==}, q), tr}),
@@ -413,8 +413,8 @@ def lower_up(-a: Nat, -b: Nat, x: Lower<a, b>) -> Lower<1n+a, 1n+b>:
   match x:
     case Lower.top{e}:
       Lower.top{Equal.cong(Nat, Nat, n => 1n+n, a, b, e)}
-    case Lower.less{h}:
-      Lower.less{h}
+    case Lower.less{_}:
+      x
 
 def lower(a: Nat, b: Nat, h: {Nat.is_lt(a, 1n+b) == True{} : Bool}) -> Lower<a, b>:
   match a b:
@@ -448,7 +448,7 @@ type Read<-N: Mg.Names> is Data:
 
 def names_read(-N: Mg.Names, no: St.NamesOk<N>) -> Read<N>:
   match no:
-    case St.NamesOk{k0, more, eq, df, so}:
+    case St.NamesOk{k0, more, eq, _, _}:
       Read{Con{k0, List.append(&2, Mg.Name, K.Kt.names(), more)}, eq}
 
 def name_below(-N: Mg.Names, r: Read<N>, +k: U32, +d: Nat, hk: {Mg.Names.has(N, k) == True{} : Bool}, ln: {Nat.is_le(List.length(&2, Mg.Name, N), P.Pow(d)) == True{} : Bool}) -> {Nat.is_lt(U32.to_nat(k), P.Pow(d)) == True{} : Bool}:
@@ -460,19 +460,19 @@ def name_below(-N: Mg.Names, r: Read<N>, +k: U32, +d: Nat, hk: {Mg.Names.has(N, 
 
 def world_def(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -x: St.World, no: St.NamesOk<St.Ctx.N(c)>, +k: U32, hk: {Mg.Names.has(St.Ctx.N(c), k) == True{} : Bool}, wk: St.WorldOk<St.Ctx.checks(c), St.Ctx.N(c), St.Ctx.ds(c), w, m, x>) -> St.DefOk<St.Ctx.N(c), St.Ctx.ds(c), w, k, P.At(S.Def, St.World.defs(x), k)>:
   match wk:
-    case St.WorldOk{hb, +dn, fd, fn, ln, de, sa, so}:
+    case St.WorldOk{_, +dn, _, _, ln, de, _, _}:
       %from_to(k) : St.DefOk<St.Ctx.N(c), St.Ctx.ds(c), w, _, P.At(S.Def, St.World.defs(x), _)>
       defs_at(St.Ctx.N(c), St.Ctx.ds(c), w, St.World.defs(x), P.Pow(dn), U32.to_nat(k), name_below(St.Ctx.N(c), names_read(St.Ctx.N(c), no), k, dn, hk, ln), de)
 
 def ok_def(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>, +k: U32, hk: {Mg.Names.has(St.Ctx.N(c), k) == True{} : Bool}) -> St.DefOk<St.Ctx.N(c), St.Ctx.ds(c), w, k, P.At(S.Def, St.World.defs(St.M.w(m)), k)>:
   match ok:
-    case St.Ok{no, x0, d, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, ml, wk}:
+    case St.Ok{no, _, _, _, _, _, _, _, _, _, _, _, _, _, wk}:
       world_def(c, w, m, St.M.w(m), no, k, hk, wk)
 
 # a world that may be open has no mark that says that it is not
 def ok_open(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> {Bool.and(St.Shut(St.Ctx.N(c)), St.World.open(St.M.w(m))) == False{} : Bool}:
   match ok:
-    case St.Ok{no, x0, d, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, ml, St.WorldOk{hb, dn, fd, fn, ln, de, sa, so}}:
+    case St.Ok{_, _, _, _, _, _, _, _, _, _, _, _, _, _, St.WorldOk{_, _, _, _, _, _, _, so}}:
       so
 
 # The log
@@ -571,12 +571,12 @@ def Def.ask(s: S.St, k: U32, part: U32, body: Bool) -> E.Got:
 
 def ask_type(s: S.St, -k: U32) -> {Def.ask(s, k, 0, False{}) == E.Def.type(s, k) : E.Got}:
   match s:
-    case S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}:
+    case S.St{_, _, S.Stay{_, _, _, _, _, _, _}}:
       {==}
 
 def ask_body(s: S.St, -k: U32) -> {Def.ask(s, k, 1, True{}) == E.Def.body(s, k) : E.Got}:
   match s:
-    case S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, w}}:
+    case S.St{_, _, S.Stay{_, _, _, _, _, _, _}}:
       {==}
 
 def viewed(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +k: U32, +part: U32, +body: Bool, hk: {Mg.Names.has(St.Ctx.N(c), k) == True{} : Bool}) -> Viewed<c, w, m, k, body, Def.ask(St.st(m), k, part, body)>:
@@ -584,6 +584,6 @@ def viewed(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +k: U32, +par
     case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, +x}:
       match x:
         case St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +wtop, +wera, +open}:
-          +m1 = {St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}} : St.M}
+          +m1 = {m : St.M}
           %Equal.sym(Array<S.Def> & S.Def, Array.get(S.Def, Ar.arr(S.Def, defs), k), (Ar.arr(S.Def, defs), P.At(S.Def, defs, k)), P.get_is(S.Def, defs, k)) : Viewed<c, w, m1, k, body, E.Def.seen(E.Def.view(_, k, part, body, Ar.arr(S.Head, book), bm, Ar.arr(S.Same, same), Ar.arr(U32, seen), Ar.arr(U32, log), logged, turn, mark, wtop, wera, open), Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, left)>
           viewed_at(c, w, rows, heads, mask, weak, n, g, new, left, book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open, k, part, body, ok, P.At(S.Def, defs, k), ok_def(c, w, m1, ok, k, hk))

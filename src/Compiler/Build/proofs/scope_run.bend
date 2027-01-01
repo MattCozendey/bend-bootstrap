@@ -44,10 +44,10 @@ def run.is(n: Nat, js: List<&2, List<&2, Word(8n)>>, +f: Nm.Trie<Bd.Iface>, +r: 
       %seen.is(k, r0) : {Bd.Scope.run(p, rest, f, Bd.Scope.see(Bd.Scope.seen(r0, k, Nm.Name.hash(k)), k, Nm.Name.hash(k), f, r0)) == Bd.Scope.go(p, rest, f, Bd.Scope.look(_, k, f, r0)) : Bd.Scope}
       %see.is(Bd.Scope.seen(r0, k, Nm.Name.hash(k)), k, f, r0) : {Bd.Scope.run(p, rest, f, Bd.Scope.see(Bd.Scope.seen(r0, k, Nm.Name.hash(k)), k, Nm.Name.hash(k), f, r0)) == Bd.Scope.go(p, rest, f, _) : Bd.Scope}
       run.is(p, rest, f, Bd.Scope.see(Bd.Scope.seen(r0, k, Nm.Name.hash(k)), k, Nm.Name.hash(k), f, r0))
-    case 1n+(+p) Nil{} Bd.Scope{+ns, +ks, Nil{}}:
+    case 1n+(_) Nil{} Bd.Scope{_, _, Nil{}}:
       {==}
     case 1n+(+p) Nil{} Bd.Scope{+ns, +ks, Con{+l, +ls}}:
-      run.is(p, Bd.Names.queue(Con{l, ls}, Nil{}), f, Bd.Scope{ns, ks, Nil{}})
+      run.is(p, Bd.Names.queue(Con{l, ls}, js), f, Bd.Scope{ns, ks, js})
 
 # the scope that Scope.go gives
 def Of(+js: List<&2, List<&2, Word(8n)>>, f: Nm.Trie<Bd.Iface>) -> Bd.Scope:

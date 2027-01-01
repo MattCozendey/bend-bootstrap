@@ -167,7 +167,7 @@ def Part(ds: Defs(), p: Defs()) -> Type:
 def not_true(b: Bool, h: {Bool.not(b) == True{} : Bool}) -> {b == False{} : Bool}:
   match b:
     case True{}:
-      K.ff({True{} == False{} : Bool}, h)
+      K.ff({b == False{} : Bool}, h)
     case False{}:
       {==}
 
@@ -180,8 +180,8 @@ def if_right(b: Bool, +ds: Defs(), +js: Names(), e: {P.Part.is_whole(P.Defs.out(
       +m = Pg.Program.name.main()
       +l = Bool.not(Y.Marks.has(m, s))
       +e = e
-      (js, ((%clears_miss(p, js) : {_ == True{} : Bool}; K.and.r(l, P.Defs.clear(p, s), e)),
-        (not_true(Th.Names.has(js, m), (%no_mark(js, m) : {_ == True{} : Bool}; K.and.l(l, P.Defs.clear(p, s), e))), out_without(ds, js))))
+      (js, ((%clears_miss(p, js) : {_ == b : Bool}; K.and.r(l, P.Defs.clear(p, s), e)),
+        (not_true(Th.Names.has(js, m), (%no_mark(js, m) : {_ == b : Bool}; K.and.l(l, P.Defs.clear(p, s), e))), out_without(ds, js))))
     case False{}:
       (Nil{}, (miss_none(ds), ({==}, Equal.sym(Defs(), S.Defs.without(ds, Nil{}), ds, without_none(ds)))))
 

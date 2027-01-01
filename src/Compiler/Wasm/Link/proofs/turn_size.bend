@@ -47,7 +47,7 @@ def Number(ok: Bool, n: Nat) -> Maybe<&2, U32>:
 def number.no(b: Bool, -n: Nat, +m: Nat, +e: {N.fits(32n, m) == b : Bool}, h: {N.fits(32n, m) == False{} : Bool}) -> {None{} == Number(b, n) : Maybe<&2, U32>}:
   match b:
     case True{}:
-      K.ft({None{} == Number(True{}, n) : Maybe<&2, U32>}, Equal.trans(Bool, True{}, N.fits(32n, m), False{}, Equal.sym(Bool, N.fits(32n, m), True{}, e), h))
+      K.ft({None{} == Number(b, n) : Maybe<&2, U32>}, Equal.trans(Bool, b, N.fits(32n, m), False{}, Equal.sym(Bool, N.fits(32n, m), b, e), h))
     case False{}:
       {==}
 
@@ -56,15 +56,15 @@ def past.no(b: Bool, +d: Nat, +n: Nat, h: {N.fits(32n, n) == False{} : Bool}, +e
     case False{}:
       {==}
     case True{}:
-      Equal.trans(Bool, True{}, N.fits(32n, n), False{}, Equal.sym(Bool, N.fits(32n, n), True{}, N.fits.part(d, 32n, n, e)), h)
+      Equal.trans(Bool, b, N.fits(32n, n), False{}, Equal.sym(Bool, N.fits(32n, n), b, N.fits.part(d, 32n, n, e)), h)
 
 def not.of(a: Bool, -b: Bool, h: {Bool.not(a) == b : Bool}) -> {a == Bool.not(b) : Bool}:
   match a:
     case True{}:
-      %h : {True{} == Bool.not(_) : Bool}
+      %h : {a == Bool.not(_) : Bool}
       {==}
     case False{}:
-      %h : {False{} == Bool.not(_) : Bool}
+      %h : {a == Bool.not(_) : Bool}
       {==}
 
 # one more byte. b: whether the count of it fits
@@ -102,7 +102,7 @@ def bit0(x: U32) -> Bool:
 
 def even(x: U32) -> {bit0(U32.shln(x, 3n)) == False{} : Bool}:
   match x:
-    case U32{WCon{+a0, WCon{+a1, WCon{+a2, WCon{+a3, WCon{+a4, WCon{+a5, WCon{+a6, WCon{+a7, WCon{+a8, WCon{+a9, WCon{+a10, WCon{+a11, WCon{+a12, WCon{+a13, WCon{+a14, WCon{+a15, WCon{+a16, WCon{+a17, WCon{+a18, WCon{+a19, WCon{+a20, WCon{+a21, WCon{+a22, WCon{+a23, WCon{+a24, WCon{+a25, WCon{+a26, WCon{+a27, WCon{+a28, WCon{+a29, WCon{+a30, WCon{+a31, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
+    case U32{WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
       {==}
 
 def no_address.of(b: Bool, +x: U32, e: {U32.is_eq(U32.shln(x, 3n), 4294967295) == b : Bool}) -> {b == False{} : Bool}:
@@ -110,7 +110,7 @@ def no_address.of(b: Bool, +x: U32, e: {U32.is_eq(U32.shln(x, 3n), 4294967295) =
     case False{}:
       {==}
     case True{}:
-      K.ft({True{} == False{} : Bool}, (%Q.eq.of(U32.shln(x, 3n), 4294967295, e) : {bit0(_) == False{} : Bool}; even(x) : {bit0(4294967295) == False{} : Bool}))
+      K.ft({b == False{} : Bool}, (%Q.eq.of(U32.shln(x, 3n), 4294967295, e) : {bit0(_) == False{} : Bool}; even(x) : {bit0(4294967295) == False{} : Bool}))
 
 # 8 x is not 2^32 - 1
 def no_address(+x: U32) -> {U32.is_eq(U32.shln(x, 3n), 4294967295) == False{} : Bool}:

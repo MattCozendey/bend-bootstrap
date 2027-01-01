@@ -66,7 +66,7 @@ def Arg.size(+ds: List<&2, Bk.Def>, q: Bk.Quan, +x: Bk.Term) -> Maybe<&2, Nat>:
 def Args.sizes(+ds: List<&2, Bk.Def>, xs: List<&2, Ev.Arg>) -> List<&2, Maybe<&2, Nat>>:
   match xs:
     case Nil{}:
-      Nil{}
+      xs
     case Con{Ev.Arg{q, x}, rest}:
       Con{Arg.size(ds, q, x), Args.sizes(ds, rest)}
 
@@ -79,7 +79,7 @@ def Sizes.pad(n: Nat, ss: List<&2, Maybe<&2, Nat>>) -> List<&2, Nat>:
     case 0n _:
       Nil{}
     case 1n+m Nil{}:
-      Con{1n, Con{0n, Sizes.pad(m, Nil{})}}
+      Con{1n, Con{0n, Sizes.pad(m, ss)}}
     case 1n+m Con{None{}, rest}:
       Con{1n, Con{0n, Sizes.pad(m, rest)}}
     case 1n+m Con{Some{s}, rest}:
@@ -121,9 +121,9 @@ def Field.first(q: Bk.Quan, a: Bk.Term) -> Maybe<&2, Bk.Term>:
 # a pair's live first field (False), or its second (True)
 def Piece.step(m: Maybe<&2, Bk.Term>, b: Bool) -> Maybe<&2, Bk.Term>:
   match m b:
-    case Some{Bk.Term.Tup{q, x, y}} True{}:
+    case Some{Bk.Term.Tup{_, _, y}} True{}:
       Some{y}
-    case Some{Bk.Term.Tup{q, x, y}} False{}:
+    case Some{Bk.Term.Tup{q, x, _}} False{}:
       Field.first(q, x)
     case _ _:
       None{}
@@ -155,8 +155,8 @@ def Seen.one(m: Maybe<&2, Lv.Piece>, x: Bk.Term, b: Bool, +xs: List<&2, Ev.Arg>)
     case None{} _:
       Unit
     case Some{Lv.Piece{j, path}} True{}:
-      K.P2({Th.Term.is_closed(x, 0n) == True{} : Bool}, {Args.piece(xs, j, path) == Some{x} : Maybe<&2, Bk.Term>})
-    case Some{Lv.Piece{j, path}} False{}:
+      K.P2({Th.Term.is_closed(x, 0n) == b : Bool}, {Args.piece(xs, j, path) == Some{x} : Maybe<&2, Bk.Term>})
+    case Some{Lv.Piece{_, _}} False{}:
       K.P2({Th.Term.is_closed(x, 0n) == True{} : Bool}, Unit)
 
 def Seen(ts: List<&2, Maybe<&2, Lv.Piece>>, e: List<&2, Bk.Term>, G: List<&2, Bool>, +xs: List<&2, Ev.Arg>) -> Data:
@@ -198,7 +198,7 @@ def Tags.under(d: Nat, ts: List<&2, Maybe<&2, Lv.Piece>>) -> List<&2, Maybe<&2, 
 def Args.subst(xs: List<&2, Ev.Arg>, +e: List<&2, Bk.Term>, +d: Nat) -> List<&2, Ev.Arg>:
   match xs:
     case Nil{}:
-      Nil{}
+      xs
     case Con{Ev.Arg{q, x}, rest}:
       Con{Ev.Arg{q, Ev.Term.subst(x, e, d)}, Args.subst(rest, e, d)}
 

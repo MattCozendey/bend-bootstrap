@@ -40,8 +40,8 @@ def new.ok(t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +tb: R.TabOk(t, x, en
   s: R.Sorted(so, Some{Fl.Atom.loc{Dr.Tab.vals(t)}}, x, D.Rho.length(r), Fl.Val.snoc(env, u), v)) -> R.TabOk(Dr.Tab.new(t, Dr.Node.any{}, so, None{}), x, Fl.Val.snoc(env, u), D.Rho.snoc(r, Some{v})):
   match t:
     case Dr.Tab{+es, +m, +n}:
-      T.tab.add(Dr.Tab.bind(Dr.Tab{es, m, n}), x, Fl.Val.snoc(env, u), r, T.tab.bind(Dr.Tab{es, m, n}, x, env, r, tb, u), Dr.Ent{Some{Fl.Atom.loc{n}}, Dr.Node.any{}, so, None{}}, v,
-        (c, (last.den(env, u, n, R.Cx.env(x), v, Na.vals.of(Dr.Tab{es, m, n}, x, env, r, tb), d), (Unit{}, (s, (Unit{}, Unit{}))))))
+      T.tab.add(Dr.Tab.bind(t), x, Fl.Val.snoc(env, u), r, T.tab.bind(t, x, env, r, tb, u), Dr.Ent{Some{Fl.Atom.loc{n}}, Dr.Node.any{}, so, None{}}, v,
+        (c, (last.den(env, u, n, R.Cx.env(x), v, Na.vals.of(t, x, env, r, tb), d), (Unit{}, (s, (Unit{}, Unit{}))))))
 
 def new.names(t: Dr.Tab, -nd: Dr.Node, -so: Dr.Sort, -up: Maybe<&2, Nat>) -> {Dr.Tab.names(Dr.Tab.new(t, nd, so, up)) == 1n+Dr.Tab.names(t) : Nat}:
   match t:

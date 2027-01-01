@@ -39,7 +39,7 @@ def Defs() -> Data:
 def why_apart_step(b: Bool, +n: R.Name(), +j: R.Name(), +s: Nm.Trie<Bool>, eb: {Sd.Name.is_eq(n, j) == b : Bool}, hj: {Y.Marks.has(j, s) == True{} : Bool}, hn: {Y.Marks.has(n, s) == False{} : Bool}) -> {b == False{} : Bool}:
   match b:
     case True{}:
-      Cr.yes_no({True{} == False{} : Bool}, Y.Marks.has(n, s), (%Equal.sym(R.Name(), n, j, Np.name.eq(n, j, eb)) : {Y.Marks.has(_, s) == True{} : Bool}; hj), hn)
+      Cr.yes_no({b == False{} : Bool}, Y.Marks.has(n, s), (%Equal.sym(R.Name(), n, j, Np.name.eq(n, j, eb)) : {Y.Marks.has(_, s) == b : Bool}; hj), hn)
     case False{}:
       {==}
 
@@ -124,7 +124,7 @@ def known_first(sure: Bool, +ds: Defs(), +x: Sh.Shelf, +asked: R.Names(), +old: 
   match sure:
     case True{}:
       +ps = Pt.C(x, asked)
-      %Equal.sym(Defs(), Sh.Defs.part(ds, V.Marks.of(ps)), D.Defs.keep(ds, ps), Ck.part_keep(ds, ps)) : {V.Parts.has(E.Parts.put(E.Names.out(ps, Lf.Out(_, V.Whys.marks(why))), E.Fails.parts(rest, ds, parts)), j) == True{} : Bool}
+      %Equal.sym(Defs(), Sh.Defs.part(ds, V.Marks.of(ps)), D.Defs.keep(ds, ps), Ck.part_keep(ds, ps)) : {V.Parts.has(E.Parts.put(E.Names.out(ps, Lf.Out(_, V.Whys.marks(why))), E.Fails.parts(rest, ds, parts)), j) == sure : Bool}
       St.put_new(E.Names.out(ps, Lf.Out(D.Defs.keep(ds, ps), V.Whys.marks(why))), E.Fails.parts(rest, ds, parts), j, h)
     case False{}:
       K.ff({V.Parts.has(E.Fails.parts(rest, ds, parts), j) == True{} : Bool}, hs)
@@ -133,7 +133,7 @@ def known_old(f: V.Failed, +ds: Defs(), +rest: List<&2, V.Failed>, +parts: List<
   match f:
     case V.Failed{V.Job{_, V.Part{+ks, +s}, _, _, _, _}, +why, True{}}:
       St.put_old(E.Names.out(ks, Lf.Out(Sh.Defs.part(ds, s), V.Whys.marks(why))), E.Fails.parts(rest, ds, parts), j, h)
-    case V.Failed{V.Job{_, V.Part{ks, s}, _, _, _, _}, why, False{}}:
+    case V.Failed{V.Job{_, V.Part{_, _}, _, _, _, _}, _, False{}}:
       h
 
 def known_if(b: Bool, +i: D.Instance, +w: List<&2, Bk.Term>, +x: Sh.Shelf, +sf: Sp.Shelf.For<x, D.Instance.fill(i, w)>, +asked: R.Names(), +old: V.Part, +step: Nat, +ch: List<&2, Sl.Choice>, +fit: Bool, +why: List<&2, V.Why>, +sure: Bool, +rest: List<&2, V.Failed>, +parts: List<&2, V.Part>, +js: R.Names(), +j: R.Name(),

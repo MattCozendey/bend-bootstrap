@@ -68,15 +68,15 @@ def root_up(-e: Se.Lt, +t: Se.Lts, a: Rn.At<t, 0, Nil{}>) -> Rn.At<Con{e, t}, 0,
 def at_root(l: Se.Lts, -rows: Ar.Tree<R.Letter>, ok: Se.LtsOk(l, rows), h: {Nat.is_eq(Se.Len(l), 0n) == False{} : Bool}) -> Rn.At<l, 0, Nil{}>:
   match l ok:
     case Nil{} _:
-      K.ff(Rn.At<Nil{}, 0, Nil{}>, Equal.sym(Bool, True{}, False{}, h))
-    case Con{+e, +t} Se.LtOk.zero{ee, et, at, r}:
-      Rn.At{0, 0, 0, Se.In.here{t, (%ee : {Con{e, t} == Con{_, t} : Se.Lts}; {==})}}
-    case Con{+e, +t} Se.LtOk.next{i, p, n, bt, kp, ee, ei, ti, at, nb, pb, pp, pn, ip, nx, hu, r}:
+      K.ff(Rn.At<l, 0, l>, Equal.sym(Bool, True{}, False{}, h))
+    case Con{+e, +t} Se.LtOk.zero{ee, _, _, _}:
+      Rn.At{0, 0, 0, Se.In.here{t, (%ee : {l == Con{_, t} : Se.Lts}; {==})}}
+    case Con{+e, +t} Se.LtOk.next{_, _, _, _, _, _, _, ti, _, _, _, _, _, _, _, _, r}:
       root_up(e, t, at_root(t, rows, r, ti))
 
 def root_tb(-n: Da.NM, -l: Se.Lts, -M: Mg.Names, -e: Nat, t: Rn.Tb<n, l, M, e>) -> Rn.At<l, 0, Nil{}>:
   match t:
-    case Rn.Tb{rows, heads, dense, d, +v, el, en, hd, he, fr, fh, fd, ok, lk, hv, de, cv, bl, ls, l1, m1, ms}:
+    case Rn.Tb{rows, _, _, _, +v, el, _, _, _, _, _, _, ok, _, _, _, _, _, _, l1, _, _}:
       %el : Rn.At<_, 0, Nil{}>
       at_root(v, rows, ok, l1)
 
@@ -93,8 +93,8 @@ def t_begin(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.N
   Rt.Tk<Some{Con{Bk.Item.defs{Nil{}}, its}}, R.Token.of(11n, z, St.st(m), Da.na(n), Ar.arr(U32, order), count, st), d, dn, kp>:
   match its sk:
     case Nil{} Ar.Both{e, ed}:
-      %Equal.sym(List<&2, U32>, st, Nil{}, e) : Rt.Tk<Some{[Bk.Item.defs{Nil{}}]}, R.Token.of(11n, z, St.st(m), Da.na(n), Ar.arr(U32, order), count, _), d, dn, kp>
-      Rt.Tk.on{[Bk.Item.defs{Nil{}}], {==}, Rt.On{N, ds, w, m, n, l, [0], order, count, {==}, en, Ar.Both{{==}, Ar.Both{Equal.sym(List<&2, Bk.Def>, ds, Nil{}, ed), {==}}}}}
+      %Equal.sym(List<&2, U32>, st, its, e) : Rt.Tk<Some{[Bk.Item.defs{its}]}, R.Token.of(11n, z, St.st(m), Da.na(n), Ar.arr(U32, order), count, _), d, dn, kp>
+      Rt.Tk.on{[Bk.Item.defs{its}], {==}, Rt.On{N, ds, w, m, n, l, [0], order, count, {==}, en, Ar.Both{{==}, Ar.Both{Equal.sym(List<&2, Bk.Def>, ds, its, ed), {==}}}}}
     case Con{Bk.Item.quan{+i}, +its} Ss.Top{x, r, e, _, _}:
       defs_not(N, ds, w, m, n, l, order, count, d, dn, kp, en, z, Some{Con{Bk.Item.defs{Nil{}}, Con{Bk.Item.quan{i}, its}}}, st, x, r, e)
     case Con{Bk.Item.nat{+i}, +its} Ss.Top{x, r, e, _, _}:
@@ -219,7 +219,7 @@ def bytes(bs: List<&2, Word(8n)>, -X: Maybe<List<&2, Bk.Item>>, -r: R.Reader, +d
 def TokBytes(xs: List<&2, U32>) -> List<&2, Word(8n)>:
   match xs:
     case Nil{}:
-      Nil{}
+      xs
     case Con{+x, rest}:
       Con{Sd.Byte.from_u32(U32.shrn(x, 8n)), Con{Sd.Byte.from_u32(x), TokBytes(rest)}}
 

@@ -42,13 +42,13 @@ def pop.ok(-u: Dr.Run, -fs: List<&2, Dr.Fr>, -t: Dr.Tab, -j: Nat, -tk: List<&2, 
 def done.ok(s: Dr.St, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, h: R.StOk(s, x, env, r, n), +t: Dr.Tab, +env2: Fl.Val, +p: D.Rho(), g: R.Grown(r, p), k: R.TabOk(t, x, env2, p)) -> R.StOk(Dr.St.done(s, t), x, env2, p, n):
   match s:
     case Dr.St{+u, +fs, +t0, Dr.Mode{Nil{}, +sh, +no, +sl, +pl, +go, +ev}}:
-      T.st.names(Dr.St{u, fs, t0, Dr.Mode{Nil{}, sh, no, sl, pl, go, ev}}, x, env, r, n, h, t, env2, p, g, k)
+      T.st.names(s, x, env, r, n, h, t, env2, p, g, k)
     case Dr.St{+u, +fs, +t0, Dr.Mode{Con{+j, +tk}, +sh, +no, +sl, +pl, +go, +ev}}:
-      pop.ok(u, fs, t, j, tk, sh, no, sl, pl, go, ev, x, env2, p, n, T.st.names(Dr.St{u, fs, t0, Dr.Mode{Con{j, tk}, sh, no, sl, pl, go, ev}}, x, env, r, n, h, t, env2, p, g, k))
+      pop.ok(u, fs, t, j, tk, sh, no, sl, pl, go, ev, x, env2, p, n, T.st.names(s, x, env, r, n, h, t, env2, p, g, k))
 
 def tab.of(s: Dr.St, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -n: Nat, h: R.StOk(s, x, env, r, n)) -> R.TabOk(Dr.St.tab(s), x, env, r):
   match s:
-    case Dr.St{+u, +fs, +t, Dr.Mode{+tk, +sh, +no, +sl, +pl, +go, +ev}}:
+    case Dr.St{_, _, _, Dr.Mode{_, _, _, _, _, _, _}}:
       (a, _) = h
       a
 
@@ -86,7 +86,7 @@ def gt.of(a: Nat, b: Nat, h: {Nat.is_le(a, b) == False{} : Bool}) -> Li.Le(1n+b,
 def fits.gt(le: Bool, +n: Nat, +a: Nat, e: {Nat.is_le(n, a) == le : Bool}, h: {Nt.Nat.fits(a) == True{} : Bool}, g: {Nt.Nat.fits(n) == False{} : Bool}) -> Li.Le(1n+a, n):
   match le:
     case True{}:
-      K.ft(Li.Le(1n+a, n), Equal.trans(Bool, True{}, Nt.Nat.fits(n), False{}, Equal.sym(Bool, Nt.Nat.fits(n), True{}, Lm.fits.le(n, a, e, h)), g))
+      K.ft(Li.Le(1n+a, n), Equal.trans(Bool, le, Nt.Nat.fits(n), False{}, Equal.sym(Bool, Nt.Nat.fits(n), le, Lm.fits.le(n, a, e, h)), g))
     case False{}:
       gt.of(n, a, e)
 
@@ -177,7 +177,7 @@ def env.last(env: Fl.Val, -w: Fl.Val) -> {Fl.Val.at(Fl.Val.snoc(env, w), Fl.Val.
 
 def stored.new(so: Dr.Sort, -j: Nat, -x: R.Cx, -i: Nat, -env: Fl.Val, -env2: Fl.Val, -v: Cd.Val, -w: Fl.Val, l: {Fl.Val.at(env2, j) == Some{w} : Maybe<&2, Fl.Val>}, h: R.Sorted(so, None{}, x, i, env, v), g: Stores(so, v, w)) -> R.Sorted(so, Some{Fl.Atom.loc{j}}, x, i, env2, v):
   match so:
-    case Dr.Sort.num{+t}:
+    case Dr.Sort.num{_}:
       match h:
         case (+z, (+e, (k, (_, f)))):
           match g:
@@ -193,7 +193,7 @@ def stored.new(so: Dr.Sort, -j: Nat, -x: R.Cx, -i: Nat, -env: Fl.Val, -env2: Fl.
 
 def picked.new(nd: Dr.Node, -j: Nat, -env2: Fl.Val, -w: Fl.Val, l: {Fl.Val.at(env2, j) == Some{w} : Maybe<&2, Fl.Val>}, h: Picks(nd, w)) -> R.Picked(Some{Fl.Atom.loc{j}}, nd, env2):
   match nd:
-    case Dr.Node.pick{+o, +a, +b, Dr.Sym.imm{+x}, Dr.Sym.imm{+y}}:
+    case Dr.Node.pick{_, _, _, Dr.Sym.imm{_}, Dr.Sym.imm{_}}:
       match h:
         case (+c, e):
           (c, (%e : {Fl.Val.at(env2, j) == Some{_} : Maybe<&2, Fl.Val>}; l))
@@ -252,8 +252,8 @@ def put.ok(t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +h: R.TabOk(t, x, env
     case Dr.Tab{+es, +m, +n}:
       match h:
         case (_, (_, (e, _))):
-          %Equal.sym(Nat, n, Fl.Val.length(env), e) : R.TabOk(Dr.Tab.bind(Dr.Tab.set(Dr.Tab{es, m, n}, i, Dr.Ent{Some{Fl.Atom.loc{_}}, nd, so, None{}})), x, Fl.Val.snoc(env, w), r)
-          T.tab.set(Dr.Tab.bind(Dr.Tab{es, m, n}), x, Fl.Val.snoc(env, w), r, T.tab.bind(Dr.Tab{es, m, n}, x, env, r, h, w), i, Dr.Ent{Some{Fl.Atom.loc{Fl.Val.length(env)}}, nd, so, None{}}, v, hi, k)
+          %Equal.sym(Nat, n, Fl.Val.length(env), e) : R.TabOk(Dr.Tab.bind(Dr.Tab.set(t, i, Dr.Ent{Some{Fl.Atom.loc{_}}, nd, so, None{}})), x, Fl.Val.snoc(env, w), r)
+          T.tab.set(Dr.Tab.bind(t), x, Fl.Val.snoc(env, w), r, T.tab.bind(t, x, env, r, h, w), i, Dr.Ent{Some{Fl.Atom.loc{Fl.Val.length(env)}}, nd, so, None{}}, v, hi, k)
 
 # The act
 # -------
@@ -331,7 +331,7 @@ def con.two(m: Maybe<&2, Cd.Val>, k: Maybe<&2, Cd.Val>, +a: Fl.Atom, +bs: List<&
     case Some{+z} Some{+zs}:
       +e = {K.some.inj(Cd.Val, Cd.Val.con{z, zs}, Cd.Val.con{y, ys}, h) : {Cd.Val.con{z, zs} == Cd.Val.con{y, ys} : Cd.Val}}
       (a, (bs, (w, ({==}, (em, ((%Pt.con.hd(z, y, zs, ys, e) : R.Is(D.Val.den(E, w), _); dm), (us, (ek, (%Pt.con.tl(z, y, zs, ys, e) : R.Is(D.Val.den(E, us), _); dk)))))))))
-    case Some{+z} None{}:
+    case Some{_} None{}:
       K.no.use(Cons(Con{a, bs}, E, env, y, ys), Cd.Val.con{y, ys}, h)
     case None{} +k0:
       K.no.use(Cons(Con{a, bs}, E, env, y, ys), Cd.Val.con{y, ys}, h)
@@ -341,7 +341,7 @@ def con.at(m: Maybe<&2, Fl.Val>, k: Maybe<&2, Fl.Val>, +a: Fl.Atom, +bs: List<&2
   match m k:
     case Some{+w} Some{+us}:
       con.two(D.Val.den(E, w), D.Val.den(E, us), a, bs, E, env, y, ys, w, us, em, ek, {==}, {==}, (%Equal.sym(Fl.Val, Fl.Val.con{w, us}, vs, K.some.inj(Fl.Val, Fl.Val.con{w, us}, vs, e)) : R.Is(D.Val.den(E, _), Cd.Val.con{y, ys}); h))
-    case Some{+w} None{}:
+    case Some{_} None{}:
       K.none.some(Fl.Val, Cons(Con{a, bs}, E, env, y, ys), vs, e)
     case None{} +k0:
       K.none.some(Fl.Val, Cons(Con{a, bs}, E, env, y, ys), vs, e)
@@ -351,7 +351,7 @@ def atoms.con(as: List<&2, Fl.Atom>, +E: D.Env, +env: Fl.Val, +y: Cd.Val, +ys: C
     case Nil{}:
       match h:
         case (+vs, (e, d)):
-          nil.con(Cons(Nil{}, E, env, y, ys), y, ys, (%Equal.sym(Fl.Val, Fl.Val.nil{}, vs, K.some.inj(Fl.Val, Fl.Val.nil{}, vs, e)) : R.Is(D.Val.den(E, _), Cd.Val.con{y, ys}); d))
+          nil.con(Cons(as, E, env, y, ys), y, ys, (%Equal.sym(Fl.Val, Fl.Val.nil{}, vs, K.some.inj(Fl.Val, Fl.Val.nil{}, vs, e)) : R.Is(D.Val.den(E, _), Cd.Val.con{y, ys}); d))
     case Con{+a, +bs}:
       match h:
         case (+vs, (e, d)):

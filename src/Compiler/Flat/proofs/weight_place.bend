@@ -156,7 +156,7 @@ def State(k: Nat, late: Bool, z: Size) -> Data:
     case False{}:
       {Nat.is_le(k, 6n) == True{} : Bool}
     case True{}:
-      {Nat.is_le(k, 1n+Size.r(z)) == True{} : Bool}
+      {Nat.is_le(k, 1n+Size.r(z)) == late : Bool}
 
 # the most that the list a of the arguments of a def may cost: on the path it is the def's own
 def A.most(path: Bool) -> Nat:
@@ -183,7 +183,7 @@ def a.to(path: Bool, on: Bool, +a: By.Know, +z: Size, h: {Nat.is_le(By.Price(a, 
     case False{} False{}:
       h
     case False{} True{}:
-      K.ff({Nat.is_le(By.Price(a, Size.r(z)), 2n) == True{} : Bool}, ok)
+      K.ff({Nat.is_le(By.Price(a, Size.r(z)), 2n) == on : Bool}, ok)
 
 def Place(ds: List<&2, Nv.Pend>, me: Me(), path: Bool, s: List<&2, Bool>, e: By.Know, p: By.Know, a: By.Know, k: Nat, late: Bool, +z: Size) -> Data:
   match ds me:

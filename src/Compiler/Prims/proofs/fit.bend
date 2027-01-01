@@ -71,7 +71,7 @@ def if.ok(ok: Bool, -p: Pm.Prim, -us: List<&2, Pm.Prim>, +v: Pm.Pat, ns: List<&2
       Unit{}
     case True{} Con{+n, +cs}:
       ({==}, ({==},
-        (%K.inj2(List<&2, Word(8n)>, n, k, hk) : {b == Pm.Pat.term(v, Con{_, cs}, Pg.Program.name.unit()) : Bk.Term}; Smp.term.eq(b, Pm.Pat.term(v, Con{n, cs}, Pg.Program.name.unit()), hb))))
+        (%K.inj2(List<&2, Word(8n)>, n, k, hk) : {b == Pm.Pat.term(v, Con{_, cs}, Pg.Program.name.unit()) : Bk.Term}; Smp.term.eq(b, Pm.Pat.term(v, ns, Pg.Program.name.unit()), hb))))
 
 def row.ok(r: Pm.Row, -p: Pm.Prim, +ns: List<&2, List<&2, Word(8n)>>, +b: Bk.Term, +k: List<&2, Word(8n)>, hk: {hd(ns) == Some{k} : Maybe<&2, List<&2, Word(8n)>>}) -> OkR(r, p, b, k, Pm.Row.fit(r, p, ns, b)):
   match r:

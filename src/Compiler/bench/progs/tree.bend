@@ -8,7 +8,7 @@ type Tree is Data:
 def leaves(xs: List<&2, Word(8n)>) -> List<&2, Tree>:
   match xs:
     case Nil{}:
-      Nil{}
+      xs
     case Con{x, rest}:
       Con{Leaf{x}, leaves(rest)}
 
@@ -16,16 +16,16 @@ def pairs(ts: List<&2, Tree>) -> List<&2, Tree>:
   match ts:
     case Con{a, Con{b, rest}}:
       Con{Node{a, b}, pairs(rest)}
-    case Con{a, Nil{}}:
-      Con{a, Nil{}}
+    case Con{_, Nil{}}:
+      ts
     case Nil{}:
-      Nil{}
+      ts
 
 # the tree of the leaves ts, in at most fuel rounds of pairs
 def grow(fuel: Nat, ts: List<&2, Tree>) -> Tree:
   match fuel ts:
-    case 1n+f Con{a, Con{b, rest}}:
-      grow(f, pairs(Con{a, Con{b, rest}}))
+    case 1n+f Con{_, Con{_, _}}:
+      grow(f, pairs(ts))
     case _ Con{a, _}:
       a
     case _ Nil{}:
@@ -33,8 +33,8 @@ def grow(fuel: Nat, ts: List<&2, Tree>) -> Tree:
 
 def flip(t: Tree) -> Tree:
   match t:
-    case Leaf{x}:
-      Leaf{x}
+    case Leaf{_}:
+      t
     case Node{l, r}:
       Node{flip(r), flip(l)}
 

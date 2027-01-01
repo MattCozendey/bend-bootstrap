@@ -194,9 +194,9 @@ def jump.end(f: Nt.Fn, +n: Nat, +c: Ad.Cx, h: Fi.Typed(f, n, c)) -> End([Em.Inst
     case Nt.Fn.def{+s, +k, +u}:
       (h1, h2) = h
       +x = Nu.Fun(Ad.Cx.n(c), s, k, u)
-      (tail.end(n, Ad.Typed([Em.Instr.jump{Nt.Fn.def{s, k, u}}], c, Ce.Ones(n, Nil{})), V.Cn.sig(Ad.Cx.cn(c), x), h1, {==}), ({==}, Ad.and(Fx.small(x), True{}, True{}, h2, {==})))
+      (tail.end(n, Ad.Typed([Em.Instr.jump{f}], c, Ce.Ones(n, Nil{})), V.Cn.sig(Ad.Cx.cn(c), x), h1, {==}), ({==}, Ad.and(Fx.small(x), True{}, True{}, h2, {==})))
     case Nt.Fn.rt{+u}:
-      (tail.end(n, Ad.Typed([Em.Instr.jump{Nt.Fn.rt{u}}], c, Ce.Ones(n, Nil{})), V.Cn.sig(Ad.Cx.cn(c), U32.from_nat(u)), h, {==}), ({==}, {==}))
+      (tail.end(n, Ad.Typed([Em.Instr.jump{f}], c, Ce.Ones(n, Nil{})), V.Cn.sig(Ad.Cx.cn(c), U32.from_nat(u)), h, {==}), ({==}, {==}))
 
 def goto.end(+n: Nat, +c: Ad.Cx, h: {V.Cn.type(Ad.Cx.cn(c), Em.Type.words(n)) == Some{It.Ty{n, True{}}} : Maybe<&2, It.Ty>}) -> End(Em.Put.wrap([Em.Instr.goto{Em.Type.words(n)}]), Con{True{}, Ce.Ones(n, Nil{})}, c):
   (tail.end(n, Ad.Typed(Em.Put.wrap([Em.Instr.goto{Em.Type.words(n)}]), c, Con{True{}, Ce.Ones(n, Nil{})}), V.Cn.type(Ad.Cx.cn(c), Em.Type.words(n)), h, {==}), ({==}, {==}))
@@ -225,7 +225,7 @@ def me.next(me: Em.Self, -cx: Ad.Cx, +n: Nat, h: Me(me, cx, n)) -> Me(me, cx, 1n
   match me:
     case Em.Self.none{}:
       Unit{}
-    case Em.Self.loop{_, +k, +d}:
+    case Em.Self.loop{_, +k, _}:
       (a, r) = h
       (b, c) = r
       (a, (b, K.le.succ(k, n, c)))
@@ -252,10 +252,10 @@ def loc.is(e: Nt.Exp, +i: Nat, h: {Em.Loc.is(e, i) == True{} : Bool}) -> {e == N
   match e:
     case Nt.Exp.loc{+j}:
       Equal.cong(Nat, Nt.Exp, x => Nt.Exp.loc{x}, j, i, K.eq.nat(j, i, h))
-    case Nt.Exp.imm{+w}:
-      K.ff({Nt.Exp.imm{w} == Nt.Exp.loc{i} : Nt.Exp}, h)
-    case Nt.Exp.reg{+j}:
-      K.ff({Nt.Exp.reg{j} == Nt.Exp.loc{i} : Nt.Exp}, h)
+    case Nt.Exp.imm{_}:
+      K.ff({e == Nt.Exp.loc{i} : Nt.Exp}, h)
+    case Nt.Exp.reg{_}:
+      K.ff({e == Nt.Exp.loc{i} : Nt.Exp}, h)
     case Nt.Exp.load{+x, +j}:
       K.ff({Nt.Exp.load{x, j} == Nt.Exp.loc{i} : Nt.Exp}, h)
     case Nt.Exp.field{+k, +x, +j}:
@@ -333,7 +333,7 @@ def jump.if(b: Bool, +g: Nt.Fn, +k: Nat, +d: Nat, +f: Nt.Fn, +es: List<&2, Nt.Ex
       +z = Em.News.set(es, 0n, s)
       +us = Ce.Ones(News(es, 0n), Nil{})
       end.of(Em.News.push(es, 0n, at, z), s, Nil{}, c, Ad.then(Em.News.push(es, 0n, at, z), z, s, Nil{}, us, Nil{}, c, news.push(es, 0n, at, z, Nil{}, c, n, h, v),
-        news.set(es, 0n, s, Nil{}, c, n, Ex.ok.locals(at, c, n, h), (%Equal.sym(Nat, Nat.add(j, 0n), j, K.add.zero(j)) : {Nat.is_le(_, n) == True{} : Bool}; %K.eq.nat(k, j, K.and.l(Nat.is_eq(k, j), Nt.Fn.is_eq(g, f), e)) : {Nat.is_le(_, n) == True{} : Bool}; q : {Nat.is_le(Nat.add(j, 0n), n) == True{} : Bool}))), br.end(d, c, a, l))
+        news.set(es, 0n, s, Nil{}, c, n, Ex.ok.locals(at, c, n, h), (%Equal.sym(Nat, Nat.add(j, 0n), j, K.add.zero(j)) : {Nat.is_le(_, n) == b : Bool}; %K.eq.nat(k, j, K.and.l(Nat.is_eq(k, j), Nt.Fn.is_eq(g, f), e)) : {Nat.is_le(_, n) == b : Bool}; q : {Nat.is_le(Nat.add(j, 0n), n) == b : Bool}))), br.end(d, c, a, l))
     case False{}:
       jump.all(f, es, at, c, n, h, v, t)
 

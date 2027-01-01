@@ -64,67 +64,67 @@ def one.of(v: Fl.Val, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +h: Ss.T
   match v:
     case Fl.Val.ctor{+k, +vs}:
       one.ctor(k, vs, good, h)
-    case Fl.Val.lab{+k1}:
-      K.ff(One(Fl.Val.lab{k1}), h)
+    case Fl.Val.lab{_}:
+      K.ff(One(v), h)
     case Fl.Val.rfl{}:
-      K.ff(One(Fl.Val.rfl{}), h)
+      K.ff(One(v), h)
     case Fl.Val.opq{}:
-      K.ff(One(Fl.Val.opq{}), h)
-    case Fl.Val.tup{+q1, +a1, +b1}:
-      K.ff(One(Fl.Val.tup{q1, a1, b1}), h)
+      K.ff(One(v), h)
+    case Fl.Val.tup{_, _, _}:
+      K.ff(One(v), h)
     case Fl.Val.nat{0n}:
-      K.ff(One(Fl.Val.nat{0n}), h)
+      K.ff(One(v), h)
     case Fl.Val.nat{1n+(+n1)}:
       K.ff(One(Fl.Val.nat{1n+n1}), h)
-    case Fl.Val.u32{U32{+w1}}:
-      K.ff(One(Fl.Val.u32{U32{w1}}), h)
-    case Fl.Val.word{0n, +w1}:
-      K.ff(One(Fl.Val.word{0n, w1}), h)
+    case Fl.Val.u32{U32{_}}:
+      K.ff(One(v), h)
+    case Fl.Val.word{0n, _}:
+      K.ff(One(v), h)
     case Fl.Val.word{1n+(+n1), WCon{+c1, +w1}}:
       K.ff(One(Fl.Val.word{1n+n1, WCon{c1, w1}}), h)
-    case Fl.Val.odd{+k1}:
-      K.ff(One(Fl.Val.odd{k1}), h)
-    case Fl.Val.fun{+f1, +vs1}:
-      K.ff(One(Fl.Val.fun{f1, vs1}), h)
-    case Fl.Val.exp{+f1, +vs1}:
-      K.ff(One(Fl.Val.exp{f1, vs1}), h)
+    case Fl.Val.odd{_}:
+      K.ff(One(v), h)
+    case Fl.Val.fun{_, _}:
+      K.ff(One(v), h)
+    case Fl.Val.exp{_, _}:
+      K.ff(One(v), h)
     case Fl.Val.nil{}:
-      K.ff(One(Fl.Val.nil{}), h)
-    case Fl.Val.con{+a1, +b1}:
-      K.ff(One(Fl.Val.con{a1, b1}), h)
+      K.ff(One(v), h)
+    case Fl.Val.con{_, _}:
+      K.ff(One(v), h)
 
 def two.of(v: Fl.Val, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +h: Ss.T(Is(v, Sl.Name.node(), 2n))) -> Two(v):
   match v:
     case Fl.Val.ctor{+k, +vs}:
       two.ctor(k, vs, good, h)
-    case Fl.Val.lab{+k1}:
-      K.ff(Two(Fl.Val.lab{k1}), h)
+    case Fl.Val.lab{_}:
+      K.ff(Two(v), h)
     case Fl.Val.rfl{}:
-      K.ff(Two(Fl.Val.rfl{}), h)
+      K.ff(Two(v), h)
     case Fl.Val.opq{}:
-      K.ff(Two(Fl.Val.opq{}), h)
-    case Fl.Val.tup{+q1, +a1, +b1}:
-      K.ff(Two(Fl.Val.tup{q1, a1, b1}), h)
+      K.ff(Two(v), h)
+    case Fl.Val.tup{_, _, _}:
+      K.ff(Two(v), h)
     case Fl.Val.nat{0n}:
-      K.ff(Two(Fl.Val.nat{0n}), h)
+      K.ff(Two(v), h)
     case Fl.Val.nat{1n+(+n1)}:
       K.ff(Two(Fl.Val.nat{1n+n1}), h)
-    case Fl.Val.u32{U32{+w1}}:
-      K.ff(Two(Fl.Val.u32{U32{w1}}), h)
-    case Fl.Val.word{0n, +w1}:
-      K.ff(Two(Fl.Val.word{0n, w1}), h)
+    case Fl.Val.u32{U32{_}}:
+      K.ff(Two(v), h)
+    case Fl.Val.word{0n, _}:
+      K.ff(Two(v), h)
     case Fl.Val.word{1n+(+n1), WCon{+c1, +w1}}:
       K.ff(Two(Fl.Val.word{1n+n1, WCon{c1, w1}}), h)
-    case Fl.Val.odd{+k1}:
-      K.ff(Two(Fl.Val.odd{k1}), h)
-    case Fl.Val.fun{+f1, +vs1}:
-      K.ff(Two(Fl.Val.fun{f1, vs1}), h)
-    case Fl.Val.exp{+f1, +vs1}:
-      K.ff(Two(Fl.Val.exp{f1, vs1}), h)
+    case Fl.Val.odd{_}:
+      K.ff(Two(v), h)
+    case Fl.Val.fun{_, _}:
+      K.ff(Two(v), h)
+    case Fl.Val.exp{_, _}:
+      K.ff(Two(v), h)
     case Fl.Val.nil{}:
-      K.ff(Two(Fl.Val.nil{}), h)
-    case Fl.Val.con{+a1, +b1}:
-      K.ff(Two(Fl.Val.con{a1, b1}), h)
+      K.ff(Two(v), h)
+    case Fl.Val.con{_, _}:
+      K.ff(Two(v), h)
 
 # Nothing is found
 # ----------------
@@ -157,27 +157,27 @@ def none.depth.two(r: Fl.Val, +k: List<&2, Word(8n)>, +e: Fl.Val, +e2: Fl.Val, n
       {==}
     case Fl.Val.ctor{_, _}:
       {==}
-    case Fl.Val.lab{+k1}:
+    case Fl.Val.lab{_}:
       {==}
     case Fl.Val.rfl{}:
       {==}
     case Fl.Val.opq{}:
       {==}
-    case Fl.Val.tup{+q1, +a1, +b1}:
+    case Fl.Val.tup{_, _, _}:
       {==}
-    case Fl.Val.nat{+n1}:
+    case Fl.Val.nat{_}:
       {==}
-    case Fl.Val.u32{+u1}:
+    case Fl.Val.u32{_}:
       {==}
-    case Fl.Val.word{+n1, +w1}:
+    case Fl.Val.word{_, _}:
       {==}
-    case Fl.Val.odd{+k1}:
+    case Fl.Val.odd{_}:
       {==}
-    case Fl.Val.fun{+f1, +vs1}:
+    case Fl.Val.fun{_, _}:
       {==}
-    case Fl.Val.exp{+f1, +vs1}:
+    case Fl.Val.exp{_, _}:
       {==}
-    case Fl.Val.con{+a1, +b1}:
+    case Fl.Val.con{_, _}:
       {==}
 
 def none.depth.one(r: Fl.Val, +k: List<&2, Word(8n)>, +e: Fl.Val, no1: {Is(Fl.Val.ctor{k, Fl.Val.con{e, r}}, Sl.Name.leaf(), 1n) == False{} : Bool}, no2: {Is(Fl.Val.ctor{k, Fl.Val.con{e, r}}, Sl.Name.node(), 2n) == False{} : Bool}) -> {Fl.Val.depth(Fl.Val.ctor{k, Fl.Val.con{e, r}}) == None{} : Maybe<&2, Nat>}:
@@ -189,25 +189,25 @@ def none.depth.one(r: Fl.Val, +k: List<&2, Word(8n)>, +e: Fl.Val, no1: {Is(Fl.Va
       none.depth.two(r2, k, e, e2, no1, no2)
     case Fl.Val.ctor{_, _}:
       {==}
-    case Fl.Val.lab{+k1}:
+    case Fl.Val.lab{_}:
       {==}
     case Fl.Val.rfl{}:
       {==}
     case Fl.Val.opq{}:
       {==}
-    case Fl.Val.tup{+q1, +a1, +b1}:
+    case Fl.Val.tup{_, _, _}:
       {==}
-    case Fl.Val.nat{+n1}:
+    case Fl.Val.nat{_}:
       {==}
-    case Fl.Val.u32{+u1}:
+    case Fl.Val.u32{_}:
       {==}
-    case Fl.Val.word{+n1, +w1}:
+    case Fl.Val.word{_, _}:
       {==}
-    case Fl.Val.odd{+k1}:
+    case Fl.Val.odd{_}:
       {==}
-    case Fl.Val.fun{+f1, +vs1}:
+    case Fl.Val.fun{_, _}:
       {==}
-    case Fl.Val.exp{+f1, +vs1}:
+    case Fl.Val.exp{_, _}:
       {==}
 
 def none.depth.ctor(vs: Fl.Val, +k: List<&2, Word(8n)>, no1: {Is(Fl.Val.ctor{k, vs}, Sl.Name.leaf(), 1n) == False{} : Bool}, no2: {Is(Fl.Val.ctor{k, vs}, Sl.Name.node(), 2n) == False{} : Bool}) -> {Fl.Val.depth(Fl.Val.ctor{k, vs}) == None{} : Maybe<&2, Nat>}:
@@ -216,25 +216,25 @@ def none.depth.ctor(vs: Fl.Val, +k: List<&2, Word(8n)>, no1: {Is(Fl.Val.ctor{k, 
       none.depth.one(r, k, e, no1, no2)
     case Fl.Val.ctor{_, _}:
       {==}
-    case Fl.Val.lab{+k1}:
+    case Fl.Val.lab{_}:
       {==}
     case Fl.Val.rfl{}:
       {==}
     case Fl.Val.opq{}:
       {==}
-    case Fl.Val.tup{+q1, +a1, +b1}:
+    case Fl.Val.tup{_, _, _}:
       {==}
-    case Fl.Val.nat{+n1}:
+    case Fl.Val.nat{_}:
       {==}
-    case Fl.Val.u32{+u1}:
+    case Fl.Val.u32{_}:
       {==}
-    case Fl.Val.word{+n1, +w1}:
+    case Fl.Val.word{_, _}:
       {==}
-    case Fl.Val.odd{+k1}:
+    case Fl.Val.odd{_}:
       {==}
-    case Fl.Val.fun{+f1, +vs1}:
+    case Fl.Val.fun{_, _}:
       {==}
-    case Fl.Val.exp{+f1, +vs1}:
+    case Fl.Val.exp{_, _}:
       {==}
     case Fl.Val.nil{}:
       {==}
@@ -243,29 +243,29 @@ def none.depth(v: Fl.Val, no1: {Is(v, Sl.Name.leaf(), 1n) == False{} : Bool}, no
   match v:
     case Fl.Val.ctor{+k, +vs}:
       none.depth.ctor(vs, k, no1, no2)
-    case Fl.Val.lab{+k1}:
+    case Fl.Val.lab{_}:
       {==}
     case Fl.Val.rfl{}:
       {==}
     case Fl.Val.opq{}:
       {==}
-    case Fl.Val.tup{+q1, +a1, +b1}:
+    case Fl.Val.tup{_, _, _}:
       {==}
-    case Fl.Val.nat{+n1}:
+    case Fl.Val.nat{_}:
       {==}
-    case Fl.Val.u32{+u1}:
+    case Fl.Val.u32{_}:
       {==}
-    case Fl.Val.word{+n1, +w1}:
+    case Fl.Val.word{_, _}:
       {==}
-    case Fl.Val.odd{+k1}:
+    case Fl.Val.odd{_}:
       {==}
-    case Fl.Val.fun{+f1, +vs1}:
+    case Fl.Val.fun{_, _}:
       {==}
-    case Fl.Val.exp{+f1, +vs1}:
+    case Fl.Val.exp{_, _}:
       {==}
     case Fl.Val.nil{}:
       {==}
-    case Fl.Val.con{+a1, +b1}:
+    case Fl.Val.con{_, _}:
       {==}
 
 def none.look.two(r: Fl.Val, +k: List<&2, Word(8n)>, +e: Fl.Val, +e2: Fl.Val, +n: Nat, +i: Nat, no1: {Is(Fl.Val.ctor{k, Fl.Val.con{e, Fl.Val.con{e2, r}}}, Sl.Name.leaf(), 1n) == False{} : Bool}, no2: {Is(Fl.Val.ctor{k, Fl.Val.con{e, Fl.Val.con{e2, r}}}, Sl.Name.node(), 2n) == False{} : Bool}) -> {Fl.Val.look(Fl.Val.ctor{k, Fl.Val.con{e, Fl.Val.con{e2, r}}}, n, i) == None{} : Maybe<&2, Fl.Val>}:
@@ -275,27 +275,27 @@ def none.look.two(r: Fl.Val, +k: List<&2, Word(8n)>, +e: Fl.Val, +e2: Fl.Val, +n
       {==}
     case Fl.Val.ctor{_, _}:
       {==}
-    case Fl.Val.lab{+k1}:
+    case Fl.Val.lab{_}:
       {==}
     case Fl.Val.rfl{}:
       {==}
     case Fl.Val.opq{}:
       {==}
-    case Fl.Val.tup{+q1, +a1, +b1}:
+    case Fl.Val.tup{_, _, _}:
       {==}
-    case Fl.Val.nat{+n1}:
+    case Fl.Val.nat{_}:
       {==}
-    case Fl.Val.u32{+u1}:
+    case Fl.Val.u32{_}:
       {==}
-    case Fl.Val.word{+n1, +w1}:
+    case Fl.Val.word{_, _}:
       {==}
-    case Fl.Val.odd{+k1}:
+    case Fl.Val.odd{_}:
       {==}
-    case Fl.Val.fun{+f1, +vs1}:
+    case Fl.Val.fun{_, _}:
       {==}
-    case Fl.Val.exp{+f1, +vs1}:
+    case Fl.Val.exp{_, _}:
       {==}
-    case Fl.Val.con{+a1, +b1}:
+    case Fl.Val.con{_, _}:
       {==}
 
 def none.look.one(r: Fl.Val, +k: List<&2, Word(8n)>, +e: Fl.Val, +n: Nat, +i: Nat, no1: {Is(Fl.Val.ctor{k, Fl.Val.con{e, r}}, Sl.Name.leaf(), 1n) == False{} : Bool}, no2: {Is(Fl.Val.ctor{k, Fl.Val.con{e, r}}, Sl.Name.node(), 2n) == False{} : Bool}) -> {Fl.Val.look(Fl.Val.ctor{k, Fl.Val.con{e, r}}, n, i) == None{} : Maybe<&2, Fl.Val>}:
@@ -307,25 +307,25 @@ def none.look.one(r: Fl.Val, +k: List<&2, Word(8n)>, +e: Fl.Val, +n: Nat, +i: Na
       none.look.two(r2, k, e, e2, n, i, no1, no2)
     case Fl.Val.ctor{_, _}:
       {==}
-    case Fl.Val.lab{+k1}:
+    case Fl.Val.lab{_}:
       {==}
     case Fl.Val.rfl{}:
       {==}
     case Fl.Val.opq{}:
       {==}
-    case Fl.Val.tup{+q1, +a1, +b1}:
+    case Fl.Val.tup{_, _, _}:
       {==}
-    case Fl.Val.nat{+n1}:
+    case Fl.Val.nat{_}:
       {==}
-    case Fl.Val.u32{+u1}:
+    case Fl.Val.u32{_}:
       {==}
-    case Fl.Val.word{+n1, +w1}:
+    case Fl.Val.word{_, _}:
       {==}
-    case Fl.Val.odd{+k1}:
+    case Fl.Val.odd{_}:
       {==}
-    case Fl.Val.fun{+f1, +vs1}:
+    case Fl.Val.fun{_, _}:
       {==}
-    case Fl.Val.exp{+f1, +vs1}:
+    case Fl.Val.exp{_, _}:
       {==}
 
 def none.look.ctor(vs: Fl.Val, +k: List<&2, Word(8n)>, +n: Nat, +i: Nat, no1: {Is(Fl.Val.ctor{k, vs}, Sl.Name.leaf(), 1n) == False{} : Bool}, no2: {Is(Fl.Val.ctor{k, vs}, Sl.Name.node(), 2n) == False{} : Bool}) -> {Fl.Val.look(Fl.Val.ctor{k, vs}, n, i) == None{} : Maybe<&2, Fl.Val>}:
@@ -334,25 +334,25 @@ def none.look.ctor(vs: Fl.Val, +k: List<&2, Word(8n)>, +n: Nat, +i: Nat, no1: {I
       none.look.one(r, k, e, n, i, no1, no2)
     case Fl.Val.ctor{_, _}:
       {==}
-    case Fl.Val.lab{+k1}:
+    case Fl.Val.lab{_}:
       {==}
     case Fl.Val.rfl{}:
       {==}
     case Fl.Val.opq{}:
       {==}
-    case Fl.Val.tup{+q1, +a1, +b1}:
+    case Fl.Val.tup{_, _, _}:
       {==}
-    case Fl.Val.nat{+n1}:
+    case Fl.Val.nat{_}:
       {==}
-    case Fl.Val.u32{+u1}:
+    case Fl.Val.u32{_}:
       {==}
-    case Fl.Val.word{+n1, +w1}:
+    case Fl.Val.word{_, _}:
       {==}
-    case Fl.Val.odd{+k1}:
+    case Fl.Val.odd{_}:
       {==}
-    case Fl.Val.fun{+f1, +vs1}:
+    case Fl.Val.fun{_, _}:
       {==}
-    case Fl.Val.exp{+f1, +vs1}:
+    case Fl.Val.exp{_, _}:
       {==}
     case Fl.Val.nil{}:
       {==}
@@ -361,29 +361,29 @@ def none.look(v: Fl.Val, +n: Nat, +i: Nat, no1: {Is(v, Sl.Name.leaf(), 1n) == Fa
   match v:
     case Fl.Val.ctor{+k, +vs}:
       none.look.ctor(vs, k, n, i, no1, no2)
-    case Fl.Val.lab{+k1}:
+    case Fl.Val.lab{_}:
       {==}
     case Fl.Val.rfl{}:
       {==}
     case Fl.Val.opq{}:
       {==}
-    case Fl.Val.tup{+q1, +a1, +b1}:
+    case Fl.Val.tup{_, _, _}:
       {==}
-    case Fl.Val.nat{+n1}:
+    case Fl.Val.nat{_}:
       {==}
-    case Fl.Val.u32{+u1}:
+    case Fl.Val.u32{_}:
       {==}
-    case Fl.Val.word{+n1, +w1}:
+    case Fl.Val.word{_, _}:
       {==}
-    case Fl.Val.odd{+k1}:
+    case Fl.Val.odd{_}:
       {==}
-    case Fl.Val.fun{+f1, +vs1}:
+    case Fl.Val.fun{_, _}:
       {==}
-    case Fl.Val.exp{+f1, +vs1}:
+    case Fl.Val.exp{_, _}:
       {==}
     case Fl.Val.nil{}:
       {==}
-    case Fl.Val.con{+a1, +b1}:
+    case Fl.Val.con{_, _}:
       {==}
 
 def none.write.two(r: Fl.Val, +k: List<&2, Word(8n)>, +e: Fl.Val, +e2: Fl.Val, +n: Nat, +i: Nat, +x: Fl.Val, no1: {Is(Fl.Val.ctor{k, Fl.Val.con{e, Fl.Val.con{e2, r}}}, Sl.Name.leaf(), 1n) == False{} : Bool}, no2: {Is(Fl.Val.ctor{k, Fl.Val.con{e, Fl.Val.con{e2, r}}}, Sl.Name.node(), 2n) == False{} : Bool}) -> {Fl.Val.write(Fl.Val.ctor{k, Fl.Val.con{e, Fl.Val.con{e2, r}}}, n, i, x) == None{} : Maybe<&2, Fl.Val>}:
@@ -393,27 +393,27 @@ def none.write.two(r: Fl.Val, +k: List<&2, Word(8n)>, +e: Fl.Val, +e2: Fl.Val, +
       {==}
     case Fl.Val.ctor{_, _}:
       {==}
-    case Fl.Val.lab{+k1}:
+    case Fl.Val.lab{_}:
       {==}
     case Fl.Val.rfl{}:
       {==}
     case Fl.Val.opq{}:
       {==}
-    case Fl.Val.tup{+q1, +a1, +b1}:
+    case Fl.Val.tup{_, _, _}:
       {==}
-    case Fl.Val.nat{+n1}:
+    case Fl.Val.nat{_}:
       {==}
-    case Fl.Val.u32{+u1}:
+    case Fl.Val.u32{_}:
       {==}
-    case Fl.Val.word{+n1, +w1}:
+    case Fl.Val.word{_, _}:
       {==}
-    case Fl.Val.odd{+k1}:
+    case Fl.Val.odd{_}:
       {==}
-    case Fl.Val.fun{+f1, +vs1}:
+    case Fl.Val.fun{_, _}:
       {==}
-    case Fl.Val.exp{+f1, +vs1}:
+    case Fl.Val.exp{_, _}:
       {==}
-    case Fl.Val.con{+a1, +b1}:
+    case Fl.Val.con{_, _}:
       {==}
 
 def none.write.one(r: Fl.Val, +k: List<&2, Word(8n)>, +e: Fl.Val, +n: Nat, +i: Nat, +x: Fl.Val, no1: {Is(Fl.Val.ctor{k, Fl.Val.con{e, r}}, Sl.Name.leaf(), 1n) == False{} : Bool}, no2: {Is(Fl.Val.ctor{k, Fl.Val.con{e, r}}, Sl.Name.node(), 2n) == False{} : Bool}) -> {Fl.Val.write(Fl.Val.ctor{k, Fl.Val.con{e, r}}, n, i, x) == None{} : Maybe<&2, Fl.Val>}:
@@ -425,25 +425,25 @@ def none.write.one(r: Fl.Val, +k: List<&2, Word(8n)>, +e: Fl.Val, +n: Nat, +i: N
       none.write.two(r2, k, e, e2, n, i, x, no1, no2)
     case Fl.Val.ctor{_, _}:
       {==}
-    case Fl.Val.lab{+k1}:
+    case Fl.Val.lab{_}:
       {==}
     case Fl.Val.rfl{}:
       {==}
     case Fl.Val.opq{}:
       {==}
-    case Fl.Val.tup{+q1, +a1, +b1}:
+    case Fl.Val.tup{_, _, _}:
       {==}
-    case Fl.Val.nat{+n1}:
+    case Fl.Val.nat{_}:
       {==}
-    case Fl.Val.u32{+u1}:
+    case Fl.Val.u32{_}:
       {==}
-    case Fl.Val.word{+n1, +w1}:
+    case Fl.Val.word{_, _}:
       {==}
-    case Fl.Val.odd{+k1}:
+    case Fl.Val.odd{_}:
       {==}
-    case Fl.Val.fun{+f1, +vs1}:
+    case Fl.Val.fun{_, _}:
       {==}
-    case Fl.Val.exp{+f1, +vs1}:
+    case Fl.Val.exp{_, _}:
       {==}
 
 def none.write.ctor(vs: Fl.Val, +k: List<&2, Word(8n)>, +n: Nat, +i: Nat, +x: Fl.Val, no1: {Is(Fl.Val.ctor{k, vs}, Sl.Name.leaf(), 1n) == False{} : Bool}, no2: {Is(Fl.Val.ctor{k, vs}, Sl.Name.node(), 2n) == False{} : Bool}) -> {Fl.Val.write(Fl.Val.ctor{k, vs}, n, i, x) == None{} : Maybe<&2, Fl.Val>}:
@@ -452,25 +452,25 @@ def none.write.ctor(vs: Fl.Val, +k: List<&2, Word(8n)>, +n: Nat, +i: Nat, +x: Fl
       none.write.one(r, k, e, n, i, x, no1, no2)
     case Fl.Val.ctor{_, _}:
       {==}
-    case Fl.Val.lab{+k1}:
+    case Fl.Val.lab{_}:
       {==}
     case Fl.Val.rfl{}:
       {==}
     case Fl.Val.opq{}:
       {==}
-    case Fl.Val.tup{+q1, +a1, +b1}:
+    case Fl.Val.tup{_, _, _}:
       {==}
-    case Fl.Val.nat{+n1}:
+    case Fl.Val.nat{_}:
       {==}
-    case Fl.Val.u32{+u1}:
+    case Fl.Val.u32{_}:
       {==}
-    case Fl.Val.word{+n1, +w1}:
+    case Fl.Val.word{_, _}:
       {==}
-    case Fl.Val.odd{+k1}:
+    case Fl.Val.odd{_}:
       {==}
-    case Fl.Val.fun{+f1, +vs1}:
+    case Fl.Val.fun{_, _}:
       {==}
-    case Fl.Val.exp{+f1, +vs1}:
+    case Fl.Val.exp{_, _}:
       {==}
     case Fl.Val.nil{}:
       {==}
@@ -479,27 +479,27 @@ def none.write(v: Fl.Val, +n: Nat, +i: Nat, +x: Fl.Val, no1: {Is(v, Sl.Name.leaf
   match v:
     case Fl.Val.ctor{+k, +vs}:
       none.write.ctor(vs, k, n, i, x, no1, no2)
-    case Fl.Val.lab{+k1}:
+    case Fl.Val.lab{_}:
       {==}
     case Fl.Val.rfl{}:
       {==}
     case Fl.Val.opq{}:
       {==}
-    case Fl.Val.tup{+q1, +a1, +b1}:
+    case Fl.Val.tup{_, _, _}:
       {==}
-    case Fl.Val.nat{+n1}:
+    case Fl.Val.nat{_}:
       {==}
-    case Fl.Val.u32{+u1}:
+    case Fl.Val.u32{_}:
       {==}
-    case Fl.Val.word{+n1, +w1}:
+    case Fl.Val.word{_, _}:
       {==}
-    case Fl.Val.odd{+k1}:
+    case Fl.Val.odd{_}:
       {==}
-    case Fl.Val.fun{+f1, +vs1}:
+    case Fl.Val.fun{_, _}:
       {==}
-    case Fl.Val.exp{+f1, +vs1}:
+    case Fl.Val.exp{_, _}:
       {==}
     case Fl.Val.nil{}:
       {==}
-    case Fl.Val.con{+a1, +b1}:
+    case Fl.Val.con{_, _}:
       {==}

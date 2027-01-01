@@ -164,8 +164,8 @@ def own_ne(b: Bool, +j: Name(), +k: Name(), eb: {Sd.Name.is_eq(k, j) == b : Bool
       eb
     case True{}:
       K.ft({Sd.Name.is_eq(k, j) == False{} : Bool},
-        Equal.trans(Bool, True{}, F.Name.is_own(j), False{},
-          Equal.sym(Bool, F.Name.is_own(j), True{}, oj),
+        Equal.trans(Bool, b, F.Name.is_own(j), False{},
+          Equal.sym(Bool, F.Name.is_own(j), b, oj),
           (%Nr.name.eq(k, j, eb) : {F.Name.is_own(_) == False{} : Bool}; nk)))
 
 def links_put_skip(xs: Defs(), +ls0: Nm.Trie<F.Link>, +k: Name(), ao: AllOwn(xs), +nk: {F.Name.is_own(k) == False{} : Bool}) ->
@@ -300,7 +300,7 @@ def in_out_at(b: Bool, -c: Bool, +ds: Defs(), +M: Names(), +j: Name(), +T: Bk.Te
     case True{}:
       (g, w) = wh
       +eq = Nr.name.eq(j, k, eb)
-      InOut{T, v, o, (%eq : Wk.Gives(ds, _, Bk.Def{_, T, v, o}); g), (%eq : {R.defs(Some{Bk.Def{_, T, v, o}}, M) == True{} : Bool}; w)}
+      InOut{T, v, o, (%eq : Wk.Gives(ds, _, Bk.Def{_, T, v, o}); g), (%eq : {R.defs(Some{Bk.Def{_, T, v, o}}, M) == b : Bool}; w)}
     case False{}:
       later(h)
 
@@ -362,9 +362,9 @@ def need_go_sub(n: Nat, l: F.Next, +r: F.Rule, +ds: Defs(), +T0: Bk.Term, +out: 
   hs: Next.sub(l, Wk.names(out))) ->
   {N.sub(Need.ks(F.Need.go(n, l, r, F.Links.on(F.Start.defs(T0), F.Trie.links(F.Defs.of(ds))))), Wk.names(out)) == True{} : Bool}:
   match n l hs:
-    case _ F.Next{x, Nil{}} Tuple{hx, _}:
+    case _ F.Next{_, Nil{}} Tuple{hx, _}:
       hx
-    case 0n F.Next{x, Con{_, _}} Tuple{hx, _}:
+    case 0n F.Next{_, Con{_, _}} Tuple{hx, _}:
       hx
     case 1n+m F.Next{+x, Con{+k, +ks}} Tuple{hx, +hks}:
       +ls = F.Links.on(F.Start.defs(T0), F.Trie.links(F.Defs.of(ds)))
@@ -424,9 +424,9 @@ def idx_zero_eq(b: Bool, m: Maybe<&2, Nat>, h: {Lv.Book.index.if(b, m) == Some{0
     case True{} _:
       {==}
     case False{} None{}:
-      K.none.some(Nat, {False{} == True{} : Bool}, 0n, h)
+      K.none.some(Nat, {b == True{} : Bool}, 0n, h)
     case False{} Some{+i}:
-      K.ff({False{} == True{} : Bool}, Equal.cong(Maybe<&2, Nat>, Bool, x => Fs.is_later(x), Some{1n+i}, Some{0n}, h))
+      K.ff({b == True{} : Bool}, Equal.cong(Maybe<&2, Nat>, Bool, x => Fs.is_later(x), Some{1n+i}, Some{0n}, h))
 
 def idx_get_at(b: Bool, +j: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +rest: Defs(), +k: Name(), +p: Nat, +d: Bk.Def,
   eb: {Sd.Name.is_eq(j, k) == b : Bool}, fi: {Lv.Book.index.if(b, Lv.Book.index(rest, k)) == Some{1n+p} : Maybe<&2, Nat>},
@@ -434,9 +434,9 @@ def idx_get_at(b: Bool, +j: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +rest: D
   {Ev.Book.get.if(b, Bk.Def{j, T, v, o}, Ev.Book.get(rest, k)) == Some{d} : Maybe<Bk.Def>}:
   match b:
     case True{}:
-      K.ft({Some{Bk.Def{j, T, v, o}} == Some{d} : Maybe<Bk.Def>}, Fs.index_head(True{}, Lv.Book.index(rest, k), p, fi))
+      K.ft({Some{Bk.Def{j, T, v, o}} == Some{d} : Maybe<Bk.Def>}, Fs.index_head(b, Lv.Book.index(rest, k), p, fi))
     case False{}:
-      ih(Fs.index_tail(False{}, Lv.Book.index(rest, k), p, fi))
+      ih(Fs.index_tail(b, Lv.Book.index(rest, k), p, fi))
 
 def idx_get(ds: Defs(), p: Nat, +k: Name(), +d: Bk.Def, g: {List.get(&2, Bk.Def, ds, p) == Some{d} : Maybe<&2, Bk.Def>}, fi: {Lv.Book.index(ds, k) == Some{p} : Maybe<&2, Nat>}) ->
   {Ev.Book.get(ds, k) == Some{d} : Maybe<Bk.Def>}:
@@ -477,7 +477,7 @@ def res_get_at(b: Bool, +j: Name(), +T1: Bk.Term, +v1: Bk.Term, +w1: Bk.Term, +o
       +ev = Equal.cong(Bk.Def, Bk.Term, x => Hd.Def.body(x), Bk.Def{j, T1, v1, o1}, Bk.Def{k, T, v, o}, ed)
       +eo = Equal.cong(Bk.Def, Bool, x => def_opaque(x), Bk.Def{j, T1, v1, o1}, Bk.Def{k, T, v, o}, ed)
       ResGot{w1,
-        (%Equal.sym(Bool, Sd.Name.is_eq(j, k), True{}, eb) : {Ev.Book.get.if(_, Bk.Def{j, T1, w1, o1}, Ev.Book.get(more, k)) == Some{Bk.Def{k, T, w1, o}} : Maybe<Bk.Def>};
+        (%Equal.sym(Bool, Sd.Name.is_eq(j, k), b, eb) : {Ev.Book.get.if(_, Bk.Def{j, T1, w1, o1}, Ev.Book.get(more, k)) == Some{Bk.Def{k, T, w1, o}} : Maybe<Bk.Def>};
          %ek : {Some{Bk.Def{j, T1, w1, o1}} == Some{Bk.Def{_, T, w1, o}} : Maybe<Bk.Def>};
          %eT : {Some{Bk.Def{j, T1, w1, o1}} == Some{Bk.Def{j, _, w1, o}} : Maybe<Bk.Def>};
          %eo : {Some{Bk.Def{j, T1, w1, o1}} == Some{Bk.Def{j, T1, w1, _}} : Maybe<Bk.Def>};
@@ -490,12 +490,12 @@ def res_get(ds: Defs(), es: Defs(), r: La.Defs.Resealed(ds, es), +k: Name(), +T:
   eg: {Ev.Book.get(ds, k) == Some{Bk.Def{k, T, v, o}} : Maybe<Bk.Def>}) -> ResGot<es, k, T, v, o>:
   match ds es r:
     case Nil{} Nil{} _:
-      Hd.none_some(ResGot<Nil{}, k, T, v, o>, Bk.Def{k, T, v, o}, eg)
-    case Nil{} Con{d, more} r:
-      Empty.absurd(ResGot<Con{d, more}, k, T, v, o>, r)
-    case Con{d, rest} Nil{} r:
-      Empty.absurd(ResGot<Nil{}, k, T, v, o>, r)
-    case Con{Bk.Def{+j, +T1, +v1, +o1}, +rest} Con{Bk.Def{+j2, +T2, +w1, +o2}, +more} Tuple{ej, Tuple{eT, Tuple{eo, Tuple{bk, r2}}}}:
+      Hd.none_some(ResGot<ds, k, T, v, o>, Bk.Def{k, T, v, o}, eg)
+    case Nil{} Con{_, _} r:
+      Empty.absurd(ResGot<es, k, T, v, o>, r)
+    case Con{_, _} Nil{} r:
+      Empty.absurd(ResGot<es, k, T, v, o>, r)
+    case Con{Bk.Def{+j, +T1, +v1, +o1}, +rest} Con{Bk.Def{_, +T2, +w1, +o2}, +more} Tuple{ej, Tuple{eT, Tuple{eo, Tuple{bk, r2}}}}:
       %ej : ResGot<Con{Bk.Def{_, T2, w1, o2}, more}, k, T, v, o>
       %eT : ResGot<Con{Bk.Def{j, _, w1, o2}, more}, k, T, v, o>
       %eo : ResGot<Con{Bk.Def{j, T1, w1, _}, more}, k, T, v, o>
@@ -519,7 +519,7 @@ def cover_one_seal_go(b: Bool, o: Bool, -plain: Bool, +k: Name(), +T: Bk.Term, +
     case True{} _:
       Hd.Got{w, o, eg, {==}, Hd.BodyOf.head{{==}}}
     case False{} False{}:
-      Hd.Got{w, False{}, eg, {==}, Hd.BodyOf.same{bk}}
+      Hd.Got{w, b, eg, {==}, Hd.BodyOf.same{bk}}
     case False{} True{}:
       K.ff(Hd.Got<es, k, k, T, v>, ho({==}))
 
@@ -571,7 +571,7 @@ def covers_if(b: Bool, +k: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +rest: De
     case False{}:
       cr
     case True{}:
-      +hk = N.sub.at(ks, Wk.names(out), k, hsub, (%has_same(ks, k) : {_ == True{} : Bool}; eb))
+      +hk = N.sub.at(ks, Wk.names(out), k, hsub, (%has_same(ks, k) : {_ == b : Bool}; eb))
       +eg = used_def_in_ds(ds, T0, out, k, T, v, o, wh, hk, eu)
       headed_def_eq(Bool.not(Y.Marks.has(k, real)), plain, k, T, v, o, es, Sb.Defs.small(D.Defs.keep(rest, ks), real, plain),
         cover_def(k, T, v, o, ds, es, T0, ks, real, plain, ho, eb, eg, m), cr)
@@ -614,7 +614,7 @@ def placed_found(js: Names(), +S: Defs(), +es: Defs(), +cov: Ft.Covers(S, es), p
   match js:
     case Nil{}:
       Unit{}
-    case Con{+k, +r}:
+    case Con{_, +r}:
       (x, p) = p
       (+i, x) = x
       (f, at) = x
@@ -713,7 +713,7 @@ def GroupHomo(js: Names(), +ds: Defs(), +M: Names()) -> Data:
     case Nil{}:
       Empty
     case Con{+k, +r}:
-      Sigma<&2, &2, Bool, own => Sigma<&2, &2, Bool, o0 => SameFlags(Con{k, r}, ds, own, o0, M)>>
+      Sigma<&2, &2, Bool, own => Sigma<&2, &2, Bool, o0 => SameFlags(js, ds, own, o0, M)>>
 
 def GroupsHomo(gs: List<&2, F.Group>, +ds: Defs(), +M: Names()) -> Data:
   match gs:
@@ -745,9 +745,9 @@ def turn_false(o: Bool, p: Bool, -k: Name(), -T: Bk.Term, -v: Bk.Term, -rest: De
     case False{} False{}:
       {==}
     case True{} False{}:
-      K.ft({True{} == False{} : Bool}, h)
+      K.ft({o == p : Bool}, h)
     case False{} True{}:
-      K.ft({False{} == True{} : Bool}, h)
+      K.ft({o == p : Bool}, h)
 
 def own_turn_false(a: Bool, b: Bool, +j: Name(), -T: Bk.Term, -v: Bk.Term, -o: Bool, -rest: Defs(), eb: {F.Name.is_own(j) == b : Bool},
   h: {F.Defs.own_turn(Con{Bk.Def{j, T, v, o}, rest}, a) == False{} : Bool}) -> {a == b : Bool}:
@@ -757,9 +757,9 @@ def own_turn_false(a: Bool, b: Bool, +j: Name(), -T: Bk.Term, -v: Bk.Term, -o: B
     case False{} False{}:
       {==}
     case True{} False{}:
-      K.ft({True{} == False{} : Bool}, (%eb : {Bool.not(_) == False{} : Bool}; h))
+      K.ft({a == b : Bool}, (%eb : {Bool.not(_) == b : Bool}; h))
     case False{} True{}:
-      K.ft({False{} == True{} : Bool}, (%eb : {_ == False{} : Bool}; h))
+      K.ft({a == b : Bool}, (%eb : {_ == a : Bool}; h))
 
 def groups_new_homo(ends: Bool, +k: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +k1: Name(), +T1: Bk.Term, +v1: Bk.Term, +o1: Bool, +rest: Defs(),
   +n: U32, +js: Names(), +gs: List<&2, F.Group>, +ds: Defs(), +M: Names(),
@@ -772,11 +772,11 @@ def groups_new_homo(ends: Bool, +k: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, 
     case False{} Tuple{_, gr}:
       +z1 = Gr.or.no(Bool.or(F.Name.ends(k), Bool.or(F.Defs.turn(Con{Bk.Def{k1, T1, v1, o1}, rest}, o), F.Defs.own_turn(Con{Bk.Def{k1, T1, v1, o1}, rest}, F.Name.is_own(k)))), U32.is_ge(n, F.Group.most()), eb)
       +z2 = Gr.or.no(F.Name.ends(k), Bool.or(F.Defs.turn(Con{Bk.Def{k1, T1, v1, o1}, rest}, o), F.Defs.own_turn(Con{Bk.Def{k1, T1, v1, o1}, rest}, F.Name.is_own(k))),
-        K.p2.fst({Bool.or(F.Name.ends(k), Bool.or(F.Defs.turn(Con{Bk.Def{k1, T1, v1, o1}, rest}, o), F.Defs.own_turn(Con{Bk.Def{k1, T1, v1, o1}, rest}, F.Name.is_own(k)))) == False{} : Bool}, {U32.is_ge(n, F.Group.most()) == False{} : Bool}, z1))
+        K.p2.fst({Bool.or(F.Name.ends(k), Bool.or(F.Defs.turn(Con{Bk.Def{k1, T1, v1, o1}, rest}, o), F.Defs.own_turn(Con{Bk.Def{k1, T1, v1, o1}, rest}, F.Name.is_own(k)))) == ends : Bool}, {U32.is_ge(n, F.Group.most()) == ends : Bool}, z1))
       +z3 = Gr.or.no(F.Defs.turn(Con{Bk.Def{k1, T1, v1, o1}, rest}, o), F.Defs.own_turn(Con{Bk.Def{k1, T1, v1, o1}, rest}, F.Name.is_own(k)),
-        K.p2.snd({F.Name.ends(k) == False{} : Bool}, {Bool.or(F.Defs.turn(Con{Bk.Def{k1, T1, v1, o1}, rest}, o), F.Defs.own_turn(Con{Bk.Def{k1, T1, v1, o1}, rest}, F.Name.is_own(k))) == False{} : Bool}, z2))
-      +eo = turn_false(o, o1, k1, T1, v1, rest, K.p2.fst({F.Defs.turn(Con{Bk.Def{k1, T1, v1, o1}, rest}, o) == False{} : Bool}, {F.Defs.own_turn(Con{Bk.Def{k1, T1, v1, o1}, rest}, F.Name.is_own(k)) == False{} : Bool}, z3))
-      +ew = own_turn_false(F.Name.is_own(k), F.Name.is_own(k1), k1, T1, v1, o1, rest, {==}, K.p2.snd({F.Defs.turn(Con{Bk.Def{k1, T1, v1, o1}, rest}, o) == False{} : Bool}, {F.Defs.own_turn(Con{Bk.Def{k1, T1, v1, o1}, rest}, F.Name.is_own(k)) == False{} : Bool}, z3))
+        K.p2.snd({F.Name.ends(k) == ends : Bool}, {Bool.or(F.Defs.turn(Con{Bk.Def{k1, T1, v1, o1}, rest}, o), F.Defs.own_turn(Con{Bk.Def{k1, T1, v1, o1}, rest}, F.Name.is_own(k))) == ends : Bool}, z2))
+      +eo = turn_false(o, o1, k1, T1, v1, rest, K.p2.fst({F.Defs.turn(Con{Bk.Def{k1, T1, v1, o1}, rest}, o) == ends : Bool}, {F.Defs.own_turn(Con{Bk.Def{k1, T1, v1, o1}, rest}, F.Name.is_own(k)) == ends : Bool}, z3))
+      +ew = own_turn_false(F.Name.is_own(k), F.Name.is_own(k1), k1, T1, v1, o1, rest, {==}, K.p2.snd({F.Defs.turn(Con{Bk.Def{k1, T1, v1, o1}, rest}, o) == ends : Bool}, {F.Defs.own_turn(Con{Bk.Def{k1, T1, v1, o1}, rest}, F.Name.is_own(k)) == ends : Bool}, z3))
       +sf = {((({==}, ek), (%Equal.sym(Bool, F.Name.is_own(k), F.Name.is_own(k1), ew) : SameFlags(js, ds, _, o, M); %Equal.sym(Bool, o, o1, eo) : SameFlags(js, ds, F.Name.is_own(k1), _, M); hf))) : SameFlags(Con{k, js}, ds, F.Name.is_own(k), o, M)}
       (((F.Name.is_own(k), (o, sf)), gr), sf)
 
@@ -788,14 +788,14 @@ def groups_step_homo(rest: Defs(), gs: List<&2, F.Group>, +k: Name(), +T: Bk.Ter
     case Nil{} Nil{} _:
       (((F.Name.is_own(k), (o, (({==}, ek), Unit{}))), Unit{}), (({==}, ek), Unit{}))
     case Con{Bk.Def{+k1, +T1, +v1, +o1}, +r} Con{F.Group{+n, +js}, +grest} Tuple{gh, hf}:
-      +e = Bool.or(F.Name.ends(k), Bool.or(F.Defs.turn(Con{Bk.Def{k1, T1, v1, o1}, r}, o), F.Defs.own_turn(Con{Bk.Def{k1, T1, v1, o1}, r}, F.Name.is_own(k))))
+      +e = Bool.or(F.Name.ends(k), Bool.or(F.Defs.turn(rest, o), F.Defs.own_turn(rest, F.Name.is_own(k))))
       groups_new_homo(Bool.or(e, U32.is_ge(n, F.Group.most())), k, T, v, o, k1, T1, v1, o1, r, n, js, grest, ds, M, {==}, ek, hf, gh)
     case Nil{} Con{_, _} Tuple{_, hf}:
-      Empty.absurd(K.P2(GroupsHomo(F.Groups.put(Bool.or(F.Name.ends(k), Bool.or(F.Defs.turn(Nil{}, o), F.Defs.own_turn(Nil{}, F.Name.is_own(k)))), k, gs), ds, M),
-        HeadFlag(Con{Bk.Def{k, T, v, o}, Nil{}}, F.Groups.put(Bool.or(F.Name.ends(k), Bool.or(F.Defs.turn(Nil{}, o), F.Defs.own_turn(Nil{}, F.Name.is_own(k)))), k, gs), ds, M)), hf)
+      Empty.absurd(K.P2(GroupsHomo(F.Groups.put(Bool.or(F.Name.ends(k), Bool.or(F.Defs.turn(rest, o), F.Defs.own_turn(rest, F.Name.is_own(k)))), k, gs), ds, M),
+        HeadFlag(Con{Bk.Def{k, T, v, o}, rest}, F.Groups.put(Bool.or(F.Name.ends(k), Bool.or(F.Defs.turn(rest, o), F.Defs.own_turn(rest, F.Name.is_own(k)))), k, gs), ds, M)), hf)
     case Con{_, _} Nil{} Tuple{_, hf}:
-      Empty.absurd(K.P2(GroupsHomo(F.Groups.put(Bool.or(F.Name.ends(k), Bool.or(F.Defs.turn(rest, o), F.Defs.own_turn(rest, F.Name.is_own(k)))), k, Nil{}), ds, M),
-        HeadFlag(Con{Bk.Def{k, T, v, o}, rest}, F.Groups.put(Bool.or(F.Name.ends(k), Bool.or(F.Defs.turn(rest, o), F.Defs.own_turn(rest, F.Name.is_own(k)))), k, Nil{}), ds, M)), hf)
+      Empty.absurd(K.P2(GroupsHomo(F.Groups.put(Bool.or(F.Name.ends(k), Bool.or(F.Defs.turn(rest, o), F.Defs.own_turn(rest, F.Name.is_own(k)))), k, gs), ds, M),
+        HeadFlag(Con{Bk.Def{k, T, v, o}, rest}, F.Groups.put(Bool.or(F.Name.ends(k), Bool.or(F.Defs.turn(rest, o), F.Defs.own_turn(rest, F.Name.is_own(k)))), k, gs), ds, M)), hf)
 
 def groups_of_homo(xs: Defs(), +ds: Defs(), +M: Names(), ok: DefsOK(xs, ds, M)) -> K.P2(GroupsHomo(F.Groups.of(xs), ds, M), HeadFlag(xs, F.Groups.of(xs), ds, M)):
   match xs ok:
@@ -977,13 +977,13 @@ def group_all_seal(own: Bool, o0: Bool, +j0: Name(), +jr: Names(), +k: U32, +ds:
     case False{} True{} sf:
       sealed_all_seal(Con{j0, jr}, ds, T0, es, Wk.names(out), sf)
     case False{} False{} Tuple{Tuple{+eo, Tuple{+hk, Tuple{+T, Tuple{+v, +eg}}}}, +sfr}:
-      +sf0 = {((eo, (hk, (T, (v, eg)))), sfr) : SameFlags(Con{j0, jr}, ds, False{}, False{}, Wk.names(out))}
+      +sf0 = {((eo, (hk, (T, (v, eg)))), sfr) : SameFlags(Con{j0, jr}, ds, own, own, Wk.names(out))}
       +x = F.Defs.shelf(F.Used.book(T0, out))
       +ls = F.Links.on(F.Start.defs(T0), F.Trie.links(F.Defs.of(ds)))
-      +el = links_get_non_own(ds, T0, j0, Bk.Def{j0, T, v, False{}}, eo, eg)
-      +ns = {Equal.cong(Maybe<&2, F.Link>, Bool, m => F.Link.is_sealed(m), F.Links.get(j0, ls), Some{F.Link.of(Bk.Def{j0, T, v, False{}})}, el) : {F.Names.are_sealed(Con{j0, jr}, ls) == False{} : Bool}}
+      +el = links_get_non_own(ds, T0, j0, Bk.Def{j0, T, v, own}, eo, eg)
+      +ns = {Equal.cong(Maybe<&2, F.Link>, Bool, m => F.Link.is_sealed(m), F.Links.get(j0, ls), Some{F.Link.of(Bk.Def{j0, T, v, own})}, el) : {F.Names.are_sealed(Con{j0, jr}, ls) == own : Bool}}
       open_all_seal(Con{j0, jr}, ds, T0, es, Wk.names(out), sf0,
-        widths_found_seal(F.Widths.for(Con{j0, jr}), Con{j0, jr}, k, ds, es, T0, out, x, ls, {==}, {==}, ho, wh, hn, r, same_flags_sub(Con{j0, jr}, ds, False{}, Wk.names(out), sf0), ns, hg))
+        widths_found_seal(F.Widths.for(Con{j0, jr}), Con{j0, jr}, k, ds, es, T0, out, x, ls, {==}, {==}, ho, wh, hn, r, same_flags_sub(Con{j0, jr}, ds, own, Wk.names(out), sf0), ns, hg))
 
 def groups_all_seal(gs: List<&2, F.Group>, +k: U32, +ds: Defs(), +es: Defs(), +T0: Bk.Term, +out: Defs(),
   +ho: {Fa.Defs.order(ds, Nm.Trie.empty{}) == True{} : Bool}, +wh: Wk.Wholes(out, ds, Wk.names(out)),
@@ -1015,9 +1015,9 @@ def in_marks_has_at(b: Bool, +j: Name(), +rest: Defs(), +s: Nm.Trie<Bool>, +k: N
     case True{}:
       {==}
     case False{}:
-      ih(Equal.trans(Bool, Y.Marks.has(k, Y.Marks.put(j, s)), Bool.or(Sd.Name.is_eq(j, k), Y.Marks.has(k, s)), False{},
+      ih(Equal.trans(Bool, Y.Marks.has(k, Y.Marks.put(j, s)), Bool.or(Sd.Name.is_eq(j, k), Y.Marks.has(k, s)), b,
         Tr.marks_put(Sd.Name.is_eq(j, k), j, k, s, Y.Marks.has(k, s), {==}, {==}),
-        (%Equal.sym(Bool, Sd.Name.is_eq(j, k), False{}, eb) : {Bool.or(_, Y.Marks.has(k, s)) == False{} : Bool}; nos)))
+        (%Equal.sym(Bool, Sd.Name.is_eq(j, k), b, eb) : {Bool.or(_, Y.Marks.has(k, s)) == b : Bool}; nos)))
 
 def in_marks_has(xs: Defs(), +s: Nm.Trie<Bool>, +k: Name(), h: {Y.Marks.has(k, Fa.Defs.marks(xs, s)) == True{} : Bool}, nos: {Y.Marks.has(k, s) == False{} : Bool}) ->
   {N.has(Sl.Defs.names(xs), k) == True{} : Bool}:

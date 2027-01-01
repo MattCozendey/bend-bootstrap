@@ -119,7 +119,7 @@ def mat.code(+me: Maybe<&2, List<&2, Word(8n)>>, o: Nv.Mode, -k: List<&2, Word(8
     case Nv.Mode.case{+n}:
       mat.case(me, n, k, ps, sh, ch, sm, cm, kd, kh, km)
     case Nv.Mode.unit{}:
-      +hs = Nv.Mat.hit(Nv.Mode.unit{}, ps)
+      +hs = Nv.Mat.hit(o, ps)
       C.enter.kd(hs, me, Nv.Atom.e(), Nv.Atom.p(), ch, kd, C.E3(), K.Sort.term{}, {==}, C.pv.of(hs, me, kd, C.E3(), Nv.Atom.p(), {==}, {==}), kh)
     case Nv.Mode.none{}:
       Unit{}

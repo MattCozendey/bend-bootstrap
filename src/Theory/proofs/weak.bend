@@ -31,7 +31,7 @@ def Es(G: List<&2, Bk.Term>, ks: W.Names()) -> List<&2, Bk.Term>:
 def Em(m: Maybe<Bk.Term>, ks: W.Names()) -> Maybe<Bk.Term>:
   match m:
     case None{}:
-      None{}
+      m
     case Some{t}:
       Some{E(t, ks)}
 
@@ -81,9 +81,9 @@ def typed(+ds: W.Defs(), +ks: W.Names(), +hw: {Sl.Defs.within(D.Defs.keep(ds, ks
         Equal.trans(Bk.Term, E(T0, ks), E(Ev.Term.subst(J, e, 0n), ks), Ev.Term.subst(J, Es(e, ks), 0n), Equal.cong(Bk.Term, Bk.Term, s => E(s, ks), T0, Ev.Term.subst(J, e, 0n), eT), ref_type(ds, ks, hw, k, nm, J, v, o, e, eg))}
     case Th.Typed.ann{+x, pT, px, +et}:
       Th.Typed.ann{E(x, ks), typed(ds, ks, hw, G, T0, Th.Term.T1(), pT, H0, eH), typed(ds, ks, hw, G, x, T0, px, H0, eH), Equal.cong(Bk.Term, Bk.Term, s => E(s, ks), t, Bk.Term.Ann{x, T0}, et)}
-    case Th.Typed.lett{Bk.Quan.Q0{}, +v, +V0, +f, pv, pd, pf, +et}:
+    case Th.Typed.lett{Bk.Quan.Q0{}, +v, +V0, +f, pv, _, pf, +et}:
       Th.Typed.lett{Bk.Quan.Q0{}, E(v, ks), E(V0, ks), E(f, ks), typed(ds, ks, hw, G, v, V0, pv, H0, eH), Unit{}, (%O.insts(f, v, ks) : Th.Typed<ds, Es(G, ks), _, E(T0, ks)>; typed(ds, ks, hw, G, Ev.Term.inst(f, v), T0, pf, H0, eH)), Equal.cong(Bk.Term, Bk.Term, s => E(s, ks), t, Bk.Term.Let{Bk.Quan.Q0{}, v, f}, et)}
-    case Th.Typed.lett{Bk.Quan.Q1{}, +v, +V0, +f, pv, pd, pf, +et}:
+    case Th.Typed.lett{Bk.Quan.Q1{}, +v, +V0, +f, pv, _, pf, +et}:
       Th.Typed.lett{Bk.Quan.Q1{}, E(v, ks), E(V0, ks), E(f, ks), typed(ds, ks, hw, G, v, V0, pv, H0, eH), Unit{}, (%O.insts(f, v, ks) : Th.Typed<ds, Es(G, ks), _, E(T0, ks)>; typed(ds, ks, hw, G, Ev.Term.inst(f, v), T0, pf, H0, eH)), Equal.cong(Bk.Term, Bk.Term, s => E(s, ks), t, Bk.Term.Let{Bk.Quan.Q1{}, v, f}, et)}
     case Th.Typed.lett{Bk.Quan.Q2{}, +v, +V0, +f, pv, pd, pf, +et}:
       Th.Typed.lett{Bk.Quan.Q2{}, E(v, ks), E(V0, ks), E(f, ks), typed(ds, ks, hw, G, v, V0, pv, H0, eH), typed(ds, ks, hw, G, V0, Th.Term.T2(), pd, H0, eH), (%O.insts(f, v, ks) : Th.Typed<ds, Es(G, ks), _, E(T0, ks)>; typed(ds, ks, hw, G, Ev.Term.inst(f, v), T0, pf, H0, eH)), Equal.cong(Bk.Term, Bk.Term, s => E(s, ks), t, Bk.Term.Let{Bk.Quan.Q2{}, v, f}, et)}
@@ -93,9 +93,9 @@ def typed(+ds: W.Defs(), +ks: W.Names(), +hw: {Sl.Defs.within(D.Defs.keep(ds, ks
       Th.Typed.min{E(a, ks), E(b, ks), typed(ds, ks, hw, G, a, Bk.Term.Enu{Th.Names.quans()}, pa, H0, eH), typed(ds, ks, hw, G, b, Bk.Term.Enu{Th.Names.quans()}, pb, H0, eH), Equal.cong(Bk.Term, Bk.Term, s => E(s, ks), t, Bk.Term.Min{a, b}, et), Equal.cong(Bk.Term, Bk.Term, s => E(s, ks), T0, Bk.Term.Enu{Th.Names.quans()}, eT)}
     case Th.Typed.all{+q0, +A, +B, pA, pB, +et, +eT}:
       Th.Typed.all{q0, E(A, ks), E(B, ks), (%kinds(q0, Th.Term.T1(), ks) : Th.Typed<ds, Es(G, ks), E(A, ks), _>; typed(ds, ks, hw, G, A, Th.Term.kindof(q0, Th.Term.T1()), pA, H0, eH)), typed(ds, ks, hw, Con{A, G}, B, Th.Term.T1(), pB, Con{A, H0}, Equal.cong(List<&2, Bk.Term>, List<&2, Bk.Term>, g => Con{A, g}, H0, G, eH)), Equal.cong(Bk.Term, Bk.Term, s => E(s, ks), t, Bk.Term.All{q0, A, B}, et), Equal.cong(Bk.Term, Bk.Term, s => E(s, ks), T0, Th.Term.T1(), eT)}
-    case Th.Typed.lam{Bk.Quan.Q0{}, +p, +A, +B, +f, el, pd, pf, +et, +eT}:
+    case Th.Typed.lam{Bk.Quan.Q0{}, +p, +A, +B, +f, el, _, pf, +et, +eT}:
       Th.Typed.lam{Bk.Quan.Q0{}, p, E(A, ks), E(B, ks), E(f, ks), el, Unit{}, typed(ds, ks, hw, Con{A, G}, f, B, pf, Con{A, H0}, Equal.cong(List<&2, Bk.Term>, List<&2, Bk.Term>, g => Con{A, g}, H0, G, eH)), Equal.cong(Bk.Term, Bk.Term, s => E(s, ks), t, Bk.Term.Lam{Bk.Quan.Q0{}, f}, et), Equal.cong(Bk.Term, Bk.Term, s => E(s, ks), T0, Bk.Term.All{p, A, B}, eT)}
-    case Th.Typed.lam{Bk.Quan.Q1{}, +p, +A, +B, +f, el, pd, pf, +et, +eT}:
+    case Th.Typed.lam{Bk.Quan.Q1{}, +p, +A, +B, +f, el, _, pf, +et, +eT}:
       Th.Typed.lam{Bk.Quan.Q1{}, p, E(A, ks), E(B, ks), E(f, ks), el, Unit{}, typed(ds, ks, hw, Con{A, G}, f, B, pf, Con{A, H0}, Equal.cong(List<&2, Bk.Term>, List<&2, Bk.Term>, g => Con{A, g}, H0, G, eH)), Equal.cong(Bk.Term, Bk.Term, s => E(s, ks), t, Bk.Term.Lam{Bk.Quan.Q1{}, f}, et), Equal.cong(Bk.Term, Bk.Term, s => E(s, ks), T0, Bk.Term.All{p, A, B}, eT)}
     case Th.Typed.lam{Bk.Quan.Q2{}, +p, +A, +B, +f, el, pd, pf, +et, +eT}:
       Th.Typed.lam{Bk.Quan.Q2{}, p, E(A, ks), E(B, ks), E(f, ks), el, typed(ds, ks, hw, G, A, Th.Term.T2(), pd, H0, eH), typed(ds, ks, hw, Con{A, G}, f, B, pf, Con{A, H0}, Equal.cong(List<&2, Bk.Term>, List<&2, Bk.Term>, g => Con{A, g}, H0, G, eH)), Equal.cong(Bk.Term, Bk.Term, s => E(s, ks), t, Bk.Term.Lam{Bk.Quan.Q2{}, f}, et), Equal.cong(Bk.Term, Bk.Term, s => E(s, ks), T0, Bk.Term.All{p, A, B}, eT)}

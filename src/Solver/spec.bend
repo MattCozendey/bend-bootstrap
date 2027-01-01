@@ -50,7 +50,7 @@ def Questions.drop(n: Nat, qs: List<&2, Question>) -> List<&2, Question>:
     case 0n rest:
       rest
     case _ Nil{}:
-      Nil{}
+      qs
     case 1n+m Con{_, more}:
       Questions.drop(m, more)
 
@@ -253,13 +253,13 @@ def constraint_at.if(d: Maybe<Bk.Def>, c: Constraint) -> Maybe<&1, Constraint>:
     case Some{_}:
       Some{c}
     case None{}:
-      None{}
+      d
 
 # the constraint at a position: the claim, when the instance has a def of the name
 def constraint_at(instance: Instance, at: Position) -> Maybe<&1, Constraint>:
   match instance at:
-    case Instance{+ds, open} Position{+k, claim}:
-      constraint_at.if(Ev.Book.get(ds, k), Constraint{Instance{ds, open}, Position{k, claim}})
+    case Instance{+ds, _} Position{+k, _}:
+      constraint_at.if(Ev.Book.get(ds, k), Constraint{instance, at})
 
 def Claim.is_eq(a: Claim, b: Claim) -> Bool:
   match a b:

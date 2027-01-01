@@ -80,7 +80,7 @@ def rfl_run(
   h: Lm.Headed<c, w, m, cx, cs, xs, Bk.Term.Rfl{}, Bk.Term.Eql{A, D, V}, Q>
 ) -> J.Stepped<c, w, m, Ch.Rfl.a(E.Inst.of(St.st(m), a, e), Ch.Cx.l(cx), b, e), Q>:
   match h:
-    case Lm.Headed{+px, cv, +so, back}:
+    case Lm.Headed{+px, _, +so, back}:
       P.ran_use(c, w, m, E.Inst.of(St.st(m), a, e), A2 => Sl.Tight(A2), A2 => {A2 == A : Bk.Term}, J.Stepped<c, w, m, Ch.Rfl.a(E.Inst.of(St.st(m), a, e), Ch.Cx.l(cx), b, e), Q>, T.inst_valued(c, w, m, ok, hc, a, e, A, pa),
         w1 => m1 => +a1 => +A2 => +e1 => +ok1 => +la1 => +p1 => ol1 => +tt1 => +q1 =>
           P.ran_use(c, w1, m1, E.Inst.of(St.st(m1), b, e), D2 => Sl.Tight(D2), D2 => {D2 == D : Bk.Term}, J.Stepped<c, w, m, Ch.Rfl.a(E.Inst.of(St.st(m), a, e), Ch.Cx.l(cx), b, e), Q>, T.inst_valued(c, w1, m1, ok1, hc, b, e, D, B.valued_later(c, w, m, w1, m1, la1, b, e, D, pb)),
@@ -109,7 +109,7 @@ def rfl(
     case Wt.EqlGot.no{w2, +m2, a, b, t, e, er, ok, la}:
       %Equal.sym(Ch.Eql, r, Ch.Eql{St.st(m2), False{}, a, b, t, e}, er) : J.Stepped<c, w, m, Ch.Rfl.eql(_, Ch.Cx.l(cx)), Q>
       J.step_from(c, w, m, w2, m2, la, Ch.Job.no(St.st(m2)), Q, J.no(c, w2, m2, ok, Q))
-    case Wt.EqlGot.yes{w2, +m2, +a, +b, +t, +e, +A, +D, +V, er, +ok, +la, pa, pb, pt, so}:
+    case Wt.EqlGot.yes{w2, +m2, +a, +b, +t, +e, +A, +D, +V, er, +ok, +la, pa, pb, _, so}:
       %Equal.sym(Ch.Eql, r, Ch.Eql{St.st(m2), True{}, a, b, t, e}, er) : J.Stepped<c, w, m, Ch.Rfl.eql(_, Ch.Cx.l(cx)), Q>
       J.step_from(c, w, m, w2, m2, la, Ch.Rfl.a(E.Inst.of(St.st(m2), a, e), Ch.Cx.l(cx), b, e), Q,
         rfl_run(c, hc, ba, w2, m2, ok, cx, cs, xs, Q, a, b, e, A, D, V, pa, pb,
@@ -300,10 +300,10 @@ def rwt_free(
   i: St.May<m, Ends<c, cs, J.At(R0, xs), A, D, V>>, u: RwtIs<c, w, m, cx, r, p, f, y, cs, xs, R0, P0, F, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Rwt.bind(S.Mk.three(St.st(m), S.K.EQL(), a, S.Ref.free(Ch.Cx.l(cx)), t, 0), cx, r, p, f, a, b, t, y), Q>:
   match u:
-    case RwtIs{+px, pr, pp, pf, cv, py, so, back}:
+    case RwtIs{+px, _, _, _, _, _, _, _}:
       rwt_bind(c, hc, w, m, cx, ro, r, p, f, y, cs, xs, R0, P0, F, Y, Q, a, b, t, A, D, V, pa, ta, pb, tb, pt, tt, i, S.Mk.three(St.st(m), S.K.EQL(), a, S.Ref.free(Ch.Cx.l(cx)), t, 0),
         Sl.mk_three(c, w, m, ok, 21n, a, S.Ref.free(Ch.Cx.l(cx)), t, A, Fr.Term.free(FT.Cells.len(cs)), V, {==}, pa, X.cx_free(c, w, cx, cs, xs, px, X.room(cx, ro)), pt, Cd.older(c, hc, a), Cd.older(c, hc, S.Ref.free(Ch.Cx.l(cx))), Cd.older(c, hc, t)),
-        RwtIs{px, pr, pp, pf, cv, py, so, back})
+        u)
 
 def ends_to(-c: St.Ctx, -cs: FT.Cells(), -X0: Bk.Term, -A: Bk.Term, -D: Bk.Term, -V: Bk.Term, -A2: Bk.Term, -D2: Bk.Term, -V2: Bk.Term, z: Su.Both<{A2 == A : Bk.Term}, Su.Both<{D2 == D : Bk.Term}, {V2 == V : Bk.Term}>>, p: Ends<c, cs, X0, A, D, V>) -> Ends<c, cs, X0, A2, D2, V2>:
   match z:
@@ -352,7 +352,7 @@ def rwt_idle(
   +c: St.Ctx, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, +r: U32, +p: U32, +f: U32, +y: Ch.Ex, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, -g: Ch.Got, i: Idle<c, w, m, g>
 ) -> J.Stepped<c, w, m, Ch.Rwt.eql(Ch.Eql.of(g), cx, r, p, f, y), Q>:
   match i:
-    case Idle{+m2, +t, e, eg, ok, la, hf, hq}:
+    case Idle{+m2, +t, e, eg, ok, la, _, hq}:
       %Equal.sym(Ch.Got, g, Ch.Got{St.st(m2), t, e}, eg) : J.Stepped<c, w, m, Ch.Rwt.eql(Ch.Eql.of(_), cx, r, p, f, y), Q>
       %Equal.sym(Bool, S.Ref.is(t, 21), False{}, hq) : J.Stepped<c, w, m, Ch.Rwt.eql(Ch.Eql.if(_, St.st(m2), t, e), cx, r, p, f, y), Q>
       J.step_from(c, w, m, w, m2, la, Ch.Job.no(St.st(m2)), Q, J.no(c, w, m2, ok, Q))

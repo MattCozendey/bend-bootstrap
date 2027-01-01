@@ -48,7 +48,7 @@ def Labs(gs: List<&2, Nt.Fun>, +n: Nu.Nums) -> Data:
 
 def cut.bits(w: Word(27n)) -> {Fx.Cut(U32{Sd.Word.pad(27n, 5n, w)}) == U32{Sd.Word.pad(27n, 5n, w)} : U32}:
   match w:
-    case WCon{+a0, WCon{+a1, WCon{+a2, WCon{+a3, WCon{+a4, WCon{+a5, WCon{+a6, WCon{+a7, WCon{+a8, WCon{+a9, WCon{+a10, WCon{+a11, WCon{+a12, WCon{+a13, WCon{+a14, WCon{+a15, WCon{+a16, WCon{+a17, WCon{+a18, WCon{+a19, WCon{+a20, WCon{+a21, WCon{+a22, WCon{+a23, WCon{+a24, WCon{+a25, WCon{+a26, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
+    case WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
       {==}
 
 # a word has all of a number below 2^27
@@ -75,7 +75,7 @@ def number(f: Nt.Fn, +n: Nu.Nums, +h: {N.fits(27n, Sl.Num(n, f)) == True{} : Boo
 def size(ss: Ho.Ss(), i: Nat, +s: Sl.Slot, +n: Nu.Nums, +e: {Sl.At(ss, i) == Some{s} : Maybe<&2, Sl.Slot>}, +h: {N.fits(32n, F.len(F.Fns.bytes(Sl.Slots.fns(ss, n), Nil{}))) == True{} : Bool}) -> {N.fits(32n, F.len(F.Fn.body(Lo.Low.fn(Sl.Slot.body(s), n), Nil{}))) == True{} : Bool}:
   match ss i:
     case Nil{} _:
-      K.none.some(Sl.Slot, {N.fits(32n, F.len(F.Fn.body(Lo.Low.fn(Sl.Slot.body(s), n), Nil{}))) == True{} : Bool}, s, e)
+      K.none.some(Sl.Slot, {N.fits(32n, F.len(F.Fn.body(Lo.Low.fn(Sl.Slot.body(s), n), ss))) == True{} : Bool}, s, e)
     case Con{+t, +rest} 0n:
       +f = Lo.Low.fn(Sl.Slot.body(t), n)
       +fs = Sl.Slots.fns(rest, n)

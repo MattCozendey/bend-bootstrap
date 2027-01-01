@@ -21,7 +21,7 @@ def list.get(ks: List<&2, List<&2, Word(8n)>>) -> {Maybe.default(&2, List<&2, Li
   match ks:
     case Nil{}:
       {==}
-    case Con{head, tail}:
+    case Con{_, _}:
       {==}
 
 def set.same(+j: List<&2, Word(8n)>, +ks: List<&2, List<&2, Word(8n)>>, +us: Nm.Trie<List<&2, List<&2, Word(8n)>>>) -> {Eg.Users.get(Eg.Users.set(j, ks, us), j) == ks : List<&2, List<&2, Word(8n)>>}:
@@ -41,9 +41,9 @@ def set.keep.if(b: Bool, +j: List<&2, Word(8n)>, +ks: List<&2, List<&2, Word(8n)
   k: {Reg(us, j, x) == True{} : Bool} -> {Eg.Names.has(ks, x) == True{} : Bool}, h: {Reg(us, i, x) == True{} : Bool}) -> {Reg(Eg.Users.set(j, ks, us), i, x) == True{} : Bool}:
   match b:
     case True{}:
-      %Np.name.eq(j, i, e) : {Reg(Eg.Users.set(j, ks, us), _, x) == True{} : Bool}
-      %Equal.sym(List<&2, List<&2, Word(8n)>>, Eg.Users.get(Eg.Users.set(j, ks, us), j), ks, set.same(j, ks, us)) : {Eg.Names.has(_, x) == True{} : Bool}
-      k((%Equal.sym(List<&2, Word(8n)>, j, i, Np.name.eq(j, i, e)) : {Reg(us, _, x) == True{} : Bool}; h : {Reg(us, j, x) == True{} : Bool}))
+      %Np.name.eq(j, i, e) : {Reg(Eg.Users.set(j, ks, us), _, x) == b : Bool}
+      %Equal.sym(List<&2, List<&2, Word(8n)>>, Eg.Users.get(Eg.Users.set(j, ks, us), j), ks, set.same(j, ks, us)) : {Eg.Names.has(_, x) == b : Bool}
+      k((%Equal.sym(List<&2, Word(8n)>, j, i, Np.name.eq(j, i, e)) : {Reg(us, _, x) == b : Bool}; h : {Reg(us, j, x) == b : Bool}))
     case False{}:
       %Equal.sym(List<&2, List<&2, Word(8n)>>, Eg.Users.get(Eg.Users.set(j, ks, us), i), Eg.Users.get(us, i), set.other(j, ks, us, i, e)) : {Eg.Names.has(_, x) == True{} : Bool}
       h
@@ -73,7 +73,7 @@ def add.here.if(b: Bool, +j: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8
   next: St.In(rest, i) -> {Reg(Eg.Users.add(rest, k, Eg.Users.set(j, Con{k, Eg.Users.get(us, j)}, us)), i, k) == True{} : Bool}) -> {Reg(Eg.Users.add(rest, k, Eg.Users.set(j, Con{k, Eg.Users.get(us, j)}, us)), i, k) == True{} : Bool}:
   match b:
     case True{}:
-      add.keep(rest, k, Eg.Users.set(j, Con{k, Eg.Users.get(us, j)}, us), i, k, (%Np.name.eq(j, i, e) : {Reg(Eg.Users.set(j, Con{k, Eg.Users.get(us, j)}, us), _, k) == True{} : Bool}; con.here(j, k, us) : {Reg(Eg.Users.set(j, Con{k, Eg.Users.get(us, j)}, us), i, k) == True{} : Bool}))
+      add.keep(rest, k, Eg.Users.set(j, Con{k, Eg.Users.get(us, j)}, us), i, k, (%Np.name.eq(j, i, e) : {Reg(Eg.Users.set(j, Con{k, Eg.Users.get(us, j)}, us), _, k) == b : Bool}; con.here(j, k, us) : {Reg(Eg.Users.set(j, Con{k, Eg.Users.get(us, j)}, us), i, k) == b : Bool}))
     case False{}:
       next(h)
 
@@ -91,11 +91,11 @@ def without.if(b: Bool, c: Bool, +j: List<&2, Word(8n)>, +ks: List<&2, List<&2, 
   next: St.In(ks, x) -> St.In(Eg.Names.without(ks, k), x)) -> St.In(Eg.Names.without.if(b, j, Eg.Names.without(ks, k)), x):
   match b c:
     case True{} True{}:
-      K.ft(St.In(Eg.Names.without(ks, k), x), Equal.trans(Bool, True{}, Sd.Name.is_eq(j, x), False{}, Equal.sym(Bool, Sd.Name.is_eq(j, x), True{}, f), (%Equal.sym(List<&2, Word(8n)>, j, k, Np.name.eq(j, k, e)) : {Sd.Name.is_eq(_, x) == False{} : Bool}; n : {Sd.Name.is_eq(j, x) == False{} : Bool})))
+      K.ft(St.In(Eg.Names.without(ks, k), x), Equal.trans(Bool, b, Sd.Name.is_eq(j, x), False{}, Equal.sym(Bool, Sd.Name.is_eq(j, x), b, f), (%Equal.sym(List<&2, Word(8n)>, j, k, Np.name.eq(j, k, e)) : {Sd.Name.is_eq(_, x) == False{} : Bool}; n : {Sd.Name.is_eq(j, x) == False{} : Bool})))
     case True{} False{}:
       next(h)
     case False{} True{}:
-      %Equal.sym(Bool, Sd.Name.is_eq(j, x), True{}, f) : {Bool.or(_, Eg.Names.has(Eg.Names.without(ks, k), x)) == True{} : Bool}
+      %Equal.sym(Bool, Sd.Name.is_eq(j, x), c, f) : {Bool.or(_, Eg.Names.has(Eg.Names.without(ks, k), x)) == c : Bool}
       {==}
     case False{} False{}:
       St.in.there(j, Eg.Names.without(ks, k), x, next(h))
@@ -132,8 +132,8 @@ def move.here.if(b: Bool, +old: Eg.Picked, +new: Eg.Picked, +k: List<&2, Word(8n
     case True{}:
       add.keep(Eg.Picked.others(Eg.Picked.names(new), old), k, Eg.Users.drop(Eg.Picked.others(Eg.Picked.names(old), new), k, us), i, k,
         drop.miss(Eg.Picked.others(Eg.Picked.names(old), new), k, us, i, k,
-          St.others.out(Eg.Picked.names(old), new, i, Equal.trans(Bool, Eg.Picked.has(new, i), Eg.Names.has(Eg.Picked.names(new), i), True{}, St.picked.has(new, i, gn), h)),
-          r(Equal.trans(Bool, Eg.Names.has(Eg.Picked.names(old), i), Eg.Picked.has(old, i), True{}, Equal.sym(Bool, Eg.Picked.has(old, i), Eg.Names.has(Eg.Picked.names(old), i), St.picked.has(old, i, go)), e))))
+          St.others.out(Eg.Picked.names(old), new, i, Equal.trans(Bool, Eg.Picked.has(new, i), Eg.Names.has(Eg.Picked.names(new), i), b, St.picked.has(new, i, gn), h)),
+          r(Equal.trans(Bool, Eg.Names.has(Eg.Picked.names(old), i), Eg.Picked.has(old, i), b, Equal.sym(Bool, Eg.Picked.has(old, i), Eg.Names.has(Eg.Picked.names(old), i), St.picked.has(old, i, go)), e))))
     case False{}:
       add.here(Eg.Picked.others(Eg.Picked.names(new), old), k, Eg.Users.drop(Eg.Picked.others(Eg.Picked.names(old), new), k, us), i, St.others.in(Eg.Picked.names(new), old, i, e, h))
 
@@ -161,7 +161,7 @@ def all.here.if(b: Bool, +j: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8
   +r: {Reg(us, i, k) == True{} : Bool}, next: St.In(rest, i) -> St.In(Eg.Picked.names(Eg.Users.all(rest, us, Eg.Picked.adds(Eg.Users.get(us, j), s))), k)) -> St.In(Eg.Picked.names(Eg.Users.all(rest, us, Eg.Picked.adds(Eg.Users.get(us, j), s))), k):
   match b:
     case True{}:
-      all.keep(rest, us, Eg.Picked.adds(Eg.Users.get(us, j), s), k, St.adds.here(Eg.Users.get(us, j), s, k, g, (%Equal.sym(List<&2, Word(8n)>, j, i, Np.name.eq(j, i, e)) : {Reg(us, _, k) == True{} : Bool}; r : {Reg(us, j, k) == True{} : Bool})))
+      all.keep(rest, us, Eg.Picked.adds(Eg.Users.get(us, j), s), k, St.adds.here(Eg.Users.get(us, j), s, k, g, (%Equal.sym(List<&2, Word(8n)>, j, i, Np.name.eq(j, i, e)) : {Reg(us, _, k) == b : Bool}; r : {Reg(us, j, k) == b : Bool})))
     case False{}:
       next(h)
 
@@ -217,7 +217,7 @@ def look.here.if(b: Bool, +j: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(
   next: St.In(rest, i) -> {Seen(Eg.Lookers.add(rest, k, Eg.Lookers.if(Seen(ws, j, k), j, k, ws)), i, k) == True{} : Bool}) -> {Seen(Eg.Lookers.add(rest, k, Eg.Lookers.if(Seen(ws, j, k), j, k, ws)), i, k) == True{} : Bool}:
   match b:
     case True{}:
-      %Np.name.eq(j, i, e) : {Seen(Eg.Lookers.add(rest, k, Eg.Lookers.if(Seen(ws, j, k), j, k, ws)), _, k) == True{} : Bool}
+      %Np.name.eq(j, i, e) : {Seen(Eg.Lookers.add(rest, k, Eg.Lookers.if(Seen(ws, j, k), j, k, ws)), _, k) == b : Bool}
       seen.look(rest, k, Eg.Lookers.if(Seen(ws, j, k), j, k, ws), j, k, look.now(Seen(ws, j, k), j, k, ws, {==}))
     case False{}:
       next(h)
@@ -240,7 +240,7 @@ def looks.here.if(b: Bool, +j: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word
   +p: St.In(Eg.Prims.names(ds, k), i), next: St.In(rest, k) -> {Seen(Eg.Lookers.adds(rest, ds, Eg.Lookers.add(Eg.Prims.names(ds, j), j, ws)), i, k) == True{} : Bool}) -> {Seen(Eg.Lookers.adds(rest, ds, Eg.Lookers.add(Eg.Prims.names(ds, j), j, ws)), i, k) == True{} : Bool}:
   match b:
     case True{}:
-      %Equal.sym(List<&2, Word(8n)>, j, k, Np.name.eq(j, k, e)) : {Seen(Eg.Lookers.adds(rest, ds, Eg.Lookers.add(Eg.Prims.names(ds, _), _, ws)), i, k) == True{} : Bool}
+      %Equal.sym(List<&2, Word(8n)>, j, k, Np.name.eq(j, k, e)) : {Seen(Eg.Lookers.adds(rest, ds, Eg.Lookers.add(Eg.Prims.names(ds, _), _, ws)), i, k) == b : Bool}
       looks.keep(rest, ds, Eg.Lookers.add(Eg.Prims.names(ds, k), k, ws), i, k, look.here(Eg.Prims.names(ds, k), k, ws, i, p))
     case False{}:
       next(h)

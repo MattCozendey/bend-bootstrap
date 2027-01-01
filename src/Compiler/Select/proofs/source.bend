@@ -31,15 +31,15 @@ def same.eq(as: List<&2, Nt.Fun>, bs: List<&2, Nt.Fun>, h: Same(as, bs)) -> {as 
   match as bs:
     case Nil{} Nil{}:
       {==}
-    case Con{+a, +as2} Con{+b, +bs2}:
+    case Con{+a, +as2} Con{_, +bs2}:
       (e, r) = h
-      %e : {Con{a, as2} == Con{_, bs2} : List<&2, Nt.Fun>}
-      %same.eq(as2, bs2, r) : {Con{a, as2} == Con{a, _} : List<&2, Nt.Fun>}
+      %e : {as == Con{_, bs2} : List<&2, Nt.Fun>}
+      %same.eq(as2, bs2, r) : {as == Con{a, _} : List<&2, Nt.Fun>}
       {==}
-    case Nil{} Con{+b, +bs2}:
-      Empty.absurd({Nil{} == Con{b, bs2} : List<&2, Nt.Fun>}, h)
-    case Con{+a, +as2} Nil{}:
-      Empty.absurd({Con{a, as2} == Nil{} : List<&2, Nt.Fun>}, h)
+    case Nil{} Con{_, _}:
+      Empty.absurd({as == bs : List<&2, Nt.Fun>}, h)
+    case Con{_, _} Nil{}:
+      Empty.absurd({as == bs : List<&2, Nt.Fun>}, h)
 
 def runtime.same() -> Same(Rt.Runtime.funs(), Rt.Runtime.funs.of(Rt.Layout.main())):
   ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==},
@@ -64,11 +64,11 @@ def Source.same(c: Rup.Source, d: Rup.Source) -> Data:
 
 def source.same(c: Rup.Source, d: Rup.Source, h: Source.same(c, d)) -> {c == d : Rup.Source}:
   match c d:
-    case Rup.Source{+a, +b, +e} Rup.Source{+x, +y, +z}:
+    case Rup.Source{+a, +b, _} Rup.Source{_, +y, +z}:
       (f, (g, i)) = h
-      %f : {Rup.Source{a, b, e} == Rup.Source{_, y, z} : Rup.Source}
-      %g : {Rup.Source{a, b, e} == Rup.Source{a, _, z} : Rup.Source}
-      %i : {Rup.Source{a, b, e} == Rup.Source{a, b, _} : Rup.Source}
+      %f : {c == Rup.Source{_, y, z} : Rup.Source}
+      %g : {c == Rup.Source{a, _, z} : Rup.Source}
+      %i : {c == Rup.Source{a, b, _} : Rup.Source}
       {==}
 
 def source.eq(+st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {Raw.Prog.sel(Fs.Prog{st, ps}) == Source.of(Rt.Layout.main(), st, ps) : Rup.Source}:

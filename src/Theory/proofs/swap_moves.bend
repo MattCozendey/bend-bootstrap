@@ -147,9 +147,9 @@ def one(+ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +t
 def Front(-rs: List<&2, Sw.Rule>, s: Bk.Term, u: Bk.Term) -> Data:
   match u:
     case Bk.Term.Var{+i}:
-      {s == Bk.Term.Var{i} : Bk.Term}
+      {s == u : Bk.Term}
     case Bk.Term.Ref{+k}:
-      {s == Bk.Term.Ref{k} : Bk.Term}
+      {s == u : Bk.Term}
     case Bk.Term.Ann{+x2, +T2}:
       Sigma<&2, &2, Bk.Term, x => Sigma<&2, &2, Bk.Term, T => K.P2({s == Bk.Term.Ann{x, T} : Bk.Term}, Sw.Swap<rs, x, x2>)>>
     case Bk.Term.Let{+q, +v2, +f2}:
@@ -173,15 +173,15 @@ def Front(-rs: List<&2, Sw.Rule>, s: Bk.Term, u: Bk.Term) -> Data:
     case Bk.Term.Enu{_}:
       {Sw.Term.is_type(s) == True{} : Bool}
     case Bk.Term.Lab{+k}:
-      {s == Bk.Term.Lab{k} : Bk.Term}
+      {s == u : Bk.Term}
     case Bk.Term.Mat{+k, +h2, +m2}:
       Sigma<&2, &2, Bk.Term, h => Sigma<&2, &2, Bk.Term, m => K.P2({s == Bk.Term.Mat{k, h, m} : Bk.Term}, K.P2(Sw.Swap<rs, h, h2>, Sw.Swap<rs, m, m2>))>>
     case Bk.Term.Efq{}:
-      {s == Bk.Term.Efq{} : Bk.Term}
+      {s == u : Bk.Term}
     case Bk.Term.Eql{_, _, _}:
       {Sw.Term.is_type(s) == True{} : Bool}
     case Bk.Term.Rfl{}:
-      {s == Bk.Term.Rfl{} : Bk.Term}
+      {s == u : Bk.Term}
     case Bk.Term.Rwt{+e2, +P2, +f2}:
       Sigma<&2, &2, Bk.Term, e => Sigma<&2, &2, Bk.Term, P => Sigma<&2, &2, Bk.Term, f => K.P2({s == Bk.Term.Rwt{e, P, f} : Bk.Term}, K.P2(Sw.Swap<rs, e, e2>, Sw.Swap<rs, f, f2>))>>>
 
@@ -209,44 +209,44 @@ def push.rule(+ds: List<&2, Bk.Def>, +book: Cl.Defs.Typed(ds, ds), +live: {Cl.Bo
 # after the flips at its front, s has the form of t
 def type_front.at(-rs: List<&2, Sw.Rule>, -s: Bk.Term, b: Bk.Term, hb: {Sw.Term.is_type(b) == True{} : Bool}, hs: {Sw.Term.is_type(s) == True{} : Bool}) -> Front(rs, s, b):
   match b:
-    case Bk.Term.Var{+z0}:
-      K.ff(Front(rs, s, Bk.Term.Var{z0}), hb)
-    case Bk.Term.Ref{+z0}:
-      K.ff(Front(rs, s, Bk.Term.Ref{z0}), hb)
-    case Bk.Term.Ann{+z0, +z1}:
-      K.ff(Front(rs, s, Bk.Term.Ann{z0, z1}), hb)
-    case Bk.Term.Let{+z0, +z1, +z2}:
-      K.ff(Front(rs, s, Bk.Term.Let{z0, z1, z2}), hb)
-    case Bk.Term.Typ{+z0}:
+    case Bk.Term.Var{_}:
+      K.ff(Front(rs, s, b), hb)
+    case Bk.Term.Ref{_}:
+      K.ff(Front(rs, s, b), hb)
+    case Bk.Term.Ann{_, _}:
+      K.ff(Front(rs, s, b), hb)
+    case Bk.Term.Let{_, _, _}:
+      K.ff(Front(rs, s, b), hb)
+    case Bk.Term.Typ{_}:
       hs
-    case Bk.Term.Min{+z0, +z1}:
-      K.ff(Front(rs, s, Bk.Term.Min{z0, z1}), hb)
-    case Bk.Term.All{+z0, +z1, +z2}:
+    case Bk.Term.Min{_, _}:
+      K.ff(Front(rs, s, b), hb)
+    case Bk.Term.All{_, _, _}:
       hs
-    case Bk.Term.Lam{+z0, +z1}:
-      K.ff(Front(rs, s, Bk.Term.Lam{z0, z1}), hb)
-    case Bk.Term.App{+z0, +z1, +z2}:
-      K.ff(Front(rs, s, Bk.Term.App{z0, z1, z2}), hb)
-    case Bk.Term.Sig{+z0, +z1, +z2}:
+    case Bk.Term.Lam{_, _}:
+      K.ff(Front(rs, s, b), hb)
+    case Bk.Term.App{_, _, _}:
+      K.ff(Front(rs, s, b), hb)
+    case Bk.Term.Sig{_, _, _}:
       hs
-    case Bk.Term.Tup{+z0, +z1, +z2}:
-      K.ff(Front(rs, s, Bk.Term.Tup{z0, z1, z2}), hb)
-    case Bk.Term.Prj{+z0}:
-      K.ff(Front(rs, s, Bk.Term.Prj{z0}), hb)
-    case Bk.Term.Enu{+z0}:
+    case Bk.Term.Tup{_, _, _}:
+      K.ff(Front(rs, s, b), hb)
+    case Bk.Term.Prj{_}:
+      K.ff(Front(rs, s, b), hb)
+    case Bk.Term.Enu{_}:
       hs
-    case Bk.Term.Lab{+z0}:
-      K.ff(Front(rs, s, Bk.Term.Lab{z0}), hb)
-    case Bk.Term.Mat{+z0, +z1, +z2}:
-      K.ff(Front(rs, s, Bk.Term.Mat{z0, z1, z2}), hb)
+    case Bk.Term.Lab{_}:
+      K.ff(Front(rs, s, b), hb)
+    case Bk.Term.Mat{_, _, _}:
+      K.ff(Front(rs, s, b), hb)
     case Bk.Term.Efq{}:
-      K.ff(Front(rs, s, Bk.Term.Efq{}), hb)
-    case Bk.Term.Eql{+z0, +z1, +z2}:
+      K.ff(Front(rs, s, b), hb)
+    case Bk.Term.Eql{_, _, _}:
       hs
     case Bk.Term.Rfl{}:
-      K.ff(Front(rs, s, Bk.Term.Rfl{}), hb)
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
-      K.ff(Front(rs, s, Bk.Term.Rwt{z0, z1, z2}), hb)
+      K.ff(Front(rs, s, b), hb)
+    case Bk.Term.Rwt{_, _, _}:
+      K.ff(Front(rs, s, b), hb)
 
 def type_front(-rs: List<&2, Sw.Rule>, -s: Bk.Term, +b: Bk.Term, -t: Bk.Term, hb: {Sw.Term.is_type(b) == True{} : Bool}, eu: {t == b : Bk.Term}, hs: {Sw.Term.is_type(s) == True{} : Bool}) -> Front(rs, s, t):
   %Equal.sym(Bk.Term, t, b, eu) : Front(rs, s, _)

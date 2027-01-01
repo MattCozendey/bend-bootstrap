@@ -143,7 +143,7 @@ def Hex.read(f: Nat, +c: X.Cur, +v: U32, +n: Nat) -> Hex:
 
 def Char.hex(h: Hex) -> S.P(U32):
   match h:
-    case Hex{v, 0n, _}:
+    case Hex{_, 0n, _}:
       S.P.fail(U32, "an escape")
     case Hex{+v, 1n+_, +c}:
       do S.P<U32>:
@@ -300,7 +300,7 @@ def Twice.put(d: U32, r: Twice) -> Twice:
 def Dec.twice(ds: +List<U32>) -> Twice:
   match ds:
     case Nil{}:
-      Twice{0, Nil{}}
+      Twice{0, ds}
     case Con{d, r}:
       Twice.put(d, Dec.twice(r))
 
@@ -318,7 +318,7 @@ def Dec.whole(n: Nat, ds: +List<U32>, +v: U32) -> U32:
     case 1n+p Con{d, r}:
       Dec.whole(p, r, Bool.pick(U32, U32.is_ge(v, 100000000), 999999999, U32.add(U32.mul(v, 10), d)))
     case 1n+p Nil{}:
-      Dec.whole(p, Nil{}, Bool.pick(U32, U32.is_ge(v, 100000000), 999999999, U32.mul(v, 10)))
+      Dec.whole(p, ds, Bool.pick(U32, U32.is_ge(v, 100000000), 999999999, U32.mul(v, 10)))
     case 0n _:
       v
 

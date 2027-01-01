@@ -28,15 +28,15 @@ def E(t: Bk.Term, +ks: W.Names()) -> Bk.Term:
     case Bk.Term.Ref{+k}:
       E.ref(Th.Names.has(ks, k), k)
     case Bk.Term.Var{+i}:
-      Bk.Term.Var{i}
+      t
     case Bk.Term.Enu{+ns}:
-      Bk.Term.Enu{ns}
+      t
     case Bk.Term.Lab{+k}:
-      Bk.Term.Lab{k}
+      t
     case Bk.Term.Rfl{}:
-      Bk.Term.Rfl{}
+      t
     case Bk.Term.Efq{}:
-      Bk.Term.Efq{}
+      t
     case Bk.Term.Ann{+x, +T}:
       Bk.Term.Ann{E(x, ks), E(T, ks)}
     case Bk.Term.Let{+q, +v, +f}:
@@ -115,13 +115,13 @@ def hide(t: Bk.Term, -ds: W.Defs(), +ks: W.Names(), -n: Nat) -> W.U<ds, ks, n, E
 def E.same(t: Bk.Term, +ks: W.Names(), +hw: {Sl.Term.within(t, ks) == True{} : Bool}) -> {E(t, ks) == t : Bk.Term}:
   match t:
     case Bk.Term.Ref{+k}:
-      %Equal.sym(Bool, Th.Names.has(ks, k), True{}, hw) : {E.ref(_, k) == Bk.Term.Ref{k} : Bk.Term}
+      %Equal.sym(Bool, Th.Names.has(ks, k), True{}, hw) : {E.ref(_, k) == t : Bk.Term}
       {==}
-    case Bk.Term.Var{+i}:
+    case Bk.Term.Var{_}:
       {==}
-    case Bk.Term.Enu{+ns}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+k}:
+    case Bk.Term.Lab{_}:
       {==}
     case Bk.Term.Rfl{}:
       {==}
@@ -174,12 +174,12 @@ def cut.if(b: Bool, +ds: W.Defs(), +ks: W.Names(), -m: Nat, +k: W.Name(), +hk: {
     case True{}:
       cut.new(ds, ks, m, k, hk, nm, T, v, o, eg, ec, ds, ks, {==}, {==}, go(v))
     case False{}:
-      Cut{Bk.Term.Efq{}, W.U.out{k, hk, (%Equal.sym(Maybe<Bk.Def>, Ev.Book.get(ds, k), Some{Bk.Def{nm, T, v, o}}, eg) : {W.Unf(_) == False{} : Bool}; ec), {==}, {==}}}
+      Cut{Bk.Term.Efq{}, W.U.out{k, hk, (%Equal.sym(Maybe<Bk.Def>, Ev.Book.get(ds, k), Some{Bk.Def{nm, T, v, o}}, eg) : {W.Unf(_) == b : Bool}; ec), {==}, {==}}}
 
 def cut.def(g: Maybe<Bk.Def>, +ds: W.Defs(), +ks: W.Names(), -m: Nat, +k: W.Name(), +hk: {Th.Names.has(ks, k) == False{} : Bool}, +eg: {Ev.Book.get(ds, k) == g : Maybe<Bk.Def>}, go: @y: Bk.Term -> Cut<ds, ks, m, y>) -> Cut<ds, ks, 1n+m, Bk.Term.Ref{k}>:
   match g:
     case None{}:
-      Cut{Bk.Term.Efq{}, W.U.out{k, hk, (%Equal.sym(Maybe<Bk.Def>, Ev.Book.get(ds, k), None{}, eg) : {W.Unf(_) == False{} : Bool}; {==}), {==}, {==}}}
+      Cut{Bk.Term.Efq{}, W.U.out{k, hk, (%Equal.sym(Maybe<Bk.Def>, Ev.Book.get(ds, k), g, eg) : {W.Unf(_) == False{} : Bool}; {==}), {==}, {==}}}
     case Some{Bk.Def{+nm, +T, +v, +o}}:
       cut.if(Th.Term.is_closed(v, 0n), ds, ks, m, k, hk, nm, T, v, o, eg, {==}, go)
 
@@ -269,15 +269,15 @@ def cut(n: Nat, t: Bk.Term, +ds: W.Defs(), +ks: W.Names()) -> Cut<ds, ks, n, t>:
     case 1n++m Bk.Term.Ref{+k}:
       cut.ref(Th.Names.has(ks, k), ds, ks, m, k, {==}, y => cut(m, y, ds, ks))
     case +n Bk.Term.Var{+i}:
-      Cut{Bk.Term.Var{i}, W.U.var{i, {==}, {==}}}
+      Cut{t, W.U.var{i, {==}, {==}}}
     case +n Bk.Term.Enu{+ns}:
-      Cut{Bk.Term.Enu{ns}, W.U.enu{ns, {==}, {==}}}
+      Cut{t, W.U.enu{ns, {==}, {==}}}
     case +n Bk.Term.Lab{+k}:
-      Cut{Bk.Term.Lab{k}, W.U.lab{k, {==}, {==}}}
+      Cut{t, W.U.lab{k, {==}, {==}}}
     case +n Bk.Term.Rfl{}:
-      Cut{Bk.Term.Rfl{}, W.U.rfl{{==}, {==}}}
+      Cut{t, W.U.rfl{{==}, {==}}}
     case +n Bk.Term.Efq{}:
-      Cut{Bk.Term.Efq{}, W.U.efq{{==}, {==}}}
+      Cut{t, W.U.efq{{==}, {==}}}
     case +n Bk.Term.Ann{+x, +T}:
       cut.ann(ds, ks, n, x, T, cut(n, x, ds, ks), cut(n, T, ds, ks))
     case +n Bk.Term.Let{+q, +v, +f}:
@@ -317,6 +317,6 @@ def cuts.add(-ds: W.Defs(), -ks: W.Names(), -n: Nat, +x: Bk.Term, +e: List<&2, B
 def cuts(e: List<&2, Bk.Term>, +ds: W.Defs(), +ks: W.Names(), +n: Nat) -> Cuts<ds, ks, n, e>:
   match e:
     case Nil{}:
-      Cuts{Nil{}, W.Us.nil{{==}, {==}}}
+      Cuts{e, W.Us.nil{{==}, {==}}}
     case Con{+x, +rest}:
       cuts.add(ds, ks, n, x, rest, cut(n, x, ds, ks), cuts(rest, ds, ks, n))

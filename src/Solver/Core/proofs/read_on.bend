@@ -77,17 +77,17 @@ type Read<-bs: List<&2, Word(8n)>, -c: C.Core> is Data:
 
 def shape(-bs: List<&2, Word(8n)>, -c: C.Core, h: Reading<bs, c>) -> As.Shape<c>:
   match h:
-    case Reading{ys, eb, ev, its, ei, d, dn, r, known, us, room, on, er, fu, e}:
+    case Reading{_, _, _, _, _, _, _, r, known, us, room, _, _, _, e}:
       As.Shape{r, Ar.arr(U32, us), room, known, False{}, 0, 0, 0, e}
 
 def on_of(-its: List<&2, Bk.Item>, -r: R.Reader, -d: Nat, -dn: Nat, -kp: Maybe<&2, Kn.Known>, h: Rt.On<its, r, d, dn, kp>) -> Da.ReOf<r>:
   match h:
-    case Rt.On{N, ds, w, m, n, l, st, order, count, e, en, sk}:
+    case Rt.On{N, _, _, m, n, _, st, order, count, e, _, _}:
       Da.ReOf{Da.RD{m, n, st, order, count, False{}}, e}
 
 def open(-bs: List<&2, Word(8n)>, -c: C.Core, h: Reading<bs, c>) -> By.Open<c>:
   match h:
-    case Reading{ys, eb, ev, its, ei, d, dn, r, +known, +us, +room, on, er, fu, e}:
+    case Reading{_, _, _, its, _, d, dn, r, +known, +us, +room, on, _, _, e}:
       %Equal.sym(C.Core, c, C.Core{r, Ar.arr(U32, us), room, known, False{}, 0, 0, 0}, e) : By.Open<_>
       By.open_of(r, on_of(its, r, d, dn, Some{known}, on), us, room, known)
 
@@ -96,7 +96,7 @@ def open(-bs: List<&2, Word(8n)>, -c: C.Core, h: Reading<bs, c>) -> By.Open<c>:
 
 def fill_w(m: St.M, -room: U32) -> {St.M.w(Sh.M.fill(m, room)) == St.M.w(m) : St.World}:
   match m:
-    case St.M{rows, heads, mask, weak, n, g, new, left, w}:
+    case St.M{_, _, _, _, _, _, _, _, _}:
       {==}
 
 def fill_env(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, -n: Da.NM, -l: Se.Lts, -count: U32, +d: Nat, -dn: Nat, -kp: Maybe<&2, Kn.Known>, en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>) ->
@@ -180,9 +180,9 @@ def none_ask(z: Bool, -bs: List<&2, Word(8n)>, +m: St.M, +n: Da.NM, +st: List<&2
   ez: {Sh.Whole(False{}, m, n, st) == z : Bool}, h: {Bk.Book.read(bs) == None{} : Maybe<List<&2, Bk.Def>>}) -> As.Asking<bs, Sh.Frozen(m, n, st, order, count, False{}, us, room, known)>:
   match z:
     case True{}:
-      As.Asking.idle{True{}, Sh.any_frozen(m, n, st, order, count, False{}, us, room, known, True{}, ez), h}
+      As.Asking.idle{z, Sh.any_frozen(m, n, st, order, count, False{}, us, room, known, z, ez), h}
     case False{}:
-      As.Asking.dull{Sh.any_frozen(m, n, st, order, count, False{}, us, room, known, False{}, ez)}
+      As.Asking.dull{Sh.any_frozen(m, n, st, order, count, z, us, room, known, z, ez)}
 
 # the rows that the store has, which are live
 type Rows.Is<-w: Mg.Rows> is Data:
@@ -190,7 +190,7 @@ type Rows.Is<-w: Mg.Rows> is Data:
 
 def held(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> Rows.Is<w>:
   match ok:
-    case St.Ok{no, x0, d, hd, fr, St.Rows.Held{v, e, _}, en, ro, hs, ws, nw, gb, mk, ml, wk}:
+    case St.Ok{_, _, _, _, _, St.Rows.Held{v, e, _}, _, _, _, _, _, _, _, _, _}:
       Rows.Is{v, e}
 
 def good_at(-bs: List<&2, Word(8n)>, +N: Mg.Names, +ds: List<&2, Bk.Def>, +w: Mg.Rows, +d: Nat, +m: St.M, +n: Da.NM, +st: List<&2, U32>, +order: Ar.Tree<U32>, +count: U32, +us: Ar.Tree<U32>, +room: U32, +known: Kn.Known,
@@ -221,8 +221,8 @@ def good_ask(z: Bool, -bs: List<&2, Word(8n)>, +N: Mg.Names, +ds: List<&2, Bk.De
   As.Asking<bs, Sh.Frozen(m, n, st, order, count, False{}, us, room, known)>:
   match z en:
     case False{} _:
-      As.Asking.dull{Sh.any_frozen(m, n, st, order, count, False{}, us, room, known, False{}, ez)}
-    case True{} Rt.Env{+ok, tb, fd, pl, ec, fl, fi, sd, kn}:
+      As.Asking.dull{Sh.any_frozen(m, n, st, order, count, z, us, room, known, z, ez)}
+    case True{} Rt.Env{+ok, _, _, pl, ec, fl, fi, sd, kn}:
       good_go(bs, N, ds, w, d, m, n, st, order, count, us, room, known, ez, hb, ec, fl, er, fu, Rk.freeze(N, ds, w, d, m, ok, pl, known, kn, fi, sd))
 
 def freeze_items(its: List<&2, Bk.Item>, -bs: List<&2, Word(8n)>, +N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +d: Nat, -dn: Nat, +m: St.M, +n: Da.NM, -l: Se.Lts, +st: List<&2, U32>, +order: Ar.Tree<U32>, +count: U32, +us: Ar.Tree<U32>, +room: U32, +known: Kn.Known,
@@ -231,9 +231,9 @@ def freeze_items(its: List<&2, Bk.Item>, -bs: List<&2, Word(8n)>, +N: Mg.Names, 
   match its sk:
     case Nil{} _:
       none_ask(Sh.Whole(False{}, m, n, st), bs, m, n, st, order, count, us, room, known, {==}, hb)
-    case Con{Bk.Item.defs{es}, Nil{}} Ar.Both{e1, Ar.Both{e2, e3}}:
+    case Con{Bk.Item.defs{_}, Nil{}} Ar.Both{_, Ar.Both{e2, _}}:
       good_ask(Sh.Whole(False{}, m, n, st), bs, N, ds, w, d, dn, m, n, l, st, order, count, us, room, known, {==}, (%e2 : {Bk.Book.read(bs) == Some{_} : Maybe<List<&2, Bk.Def>>}; hb), er, fu, en)
-    case Con{Bk.Item.defs{es}, Con{_, _}} _:
+    case Con{Bk.Item.defs{_}, Con{_, _}} _:
       none_ask(Sh.Whole(False{}, m, n, st), bs, m, n, st, order, count, us, room, known, {==}, hb)
     case Con{Bk.Item.quan{_}, _} _:
       none_ask(Sh.Whole(False{}, m, n, st), bs, m, n, st, order, count, us, room, known, {==}, hb)
@@ -252,7 +252,7 @@ def freeze_items(its: List<&2, Bk.Item>, -bs: List<&2, Word(8n)>, +N: Mg.Names, 
 
 def freeze(-bs: List<&2, Word(8n)>, -c: C.Core, h: Reading<bs, c>) -> As.Asking<bs, C.Core.freeze(c)>:
   match h:
-    case Reading{+ys, eb, ev, +its, ei, +d, dn, r, +known, +us, +room, Rt.On{+N, +ds, w, +m, +n, l, +st, +order, +count, e, en, sk}, er, fu, ec}:
+    case Reading{+ys, eb, _, +its, ei, +d, dn, r, +known, +us, +room, Rt.On{+N, +ds, w, +m, +n, l, +st, +order, +count, e, en, sk}, er, fu, ec}:
       %Equal.sym(C.Core, c, C.Core{r, Ar.arr(U32, us), room, known, False{}, 0, 0, 0}, ec) : As.Asking<bs, C.Core.freeze(_)>
       %Equal.sym(R.Reader, r, R.Reader{St.st(m), Da.na(n), st, Ar.arr(U32, order), count, False{}}, e) : As.Asking<bs, C.Core.freeze(C.Core{_, Ar.arr(U32, us), room, known, False{}, 0, 0, 0})>
       %Equal.sym(C.Core, C.Core.freeze(C.Core{R.Reader{St.st(m), Da.na(n), st, Ar.arr(U32, order), count, False{}}, Ar.arr(U32, us), room, known, False{}, 0, 0, 0}), Sh.Frozen(m, n, st, order, count, False{}, us, room, known),

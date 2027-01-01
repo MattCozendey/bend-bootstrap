@@ -177,7 +177,7 @@ def data.at(at: Fl.Atom, +a: Cd.Atom, +d: Cd.Code, +c2: Fl.Code, +p: Fs.Prog, +x
   k: @lo: Passes(at, v => Fl.Val.is_data(v)) -> @here: C.Here(d, ls, n, g, x, n0, env, fs) -> N.Runs(p, x, n0, q, Fl.State{c2, env, fs})) -> N.Runs(p, x, n0, q, Fl.State{C.Test.code(at, v => Fl.Val.is_data(v), z => c2, c => Fl.Code.data{at, c}), env, fs}):
   match at:
     case Fl.Atom.loc{+j}:
-      data.val(a, j, d, c2, p, x, ls, n, g, n0, q, env, fs, m, xs, kf, l, e, i, s, b0, y, e1, Op.term.val(Fl.Atom.loc{j}, R.Cx.env(x), env, y, i1, t1), k(Unit{}))
+      data.val(a, j, d, c2, p, x, ls, n, g, n0, q, env, fs, m, xs, kf, l, e, i, s, b0, y, e1, Op.term.val(at, R.Cx.env(x), env, y, i1, t1), k(Unit{}))
     case Fl.Atom.imm{+v}:
       test.imm(Fl.Val.is_data(v), d, c2, p, x, ls, n, g, n0, q, env, fs, m, Cd.State{Cd.Code.data{a, d}, xs, kf}, xs, kf, l, e, i, s, b0, data.k(a, d, x, xs, kf, y, v, e1, imm.den(R.Cx.env(x), v, y, env, i1)), k)
 
@@ -213,7 +213,7 @@ def rfl.at(at: Fl.Atom, +a: Cd.Atom, +d: Cd.Code, +c2: Fl.Code, +p: Fs.Prog, +x:
   k: @lo: Passes(at, v => Fa.Val.is_rfl(v)) -> @here: C.Here(d, ls, n, g, x, n0, env, fs) -> N.Runs(p, x, n0, q, Fl.State{c2, env, fs})) -> N.Runs(p, x, n0, q, Fl.State{C.Test.code(at, v => Fa.Val.is_rfl(v), z => c2, c => Fl.Code.rfl{at, c}), env, fs}):
   match at:
     case Fl.Atom.loc{+j}:
-      rfl.val(a, j, d, c2, p, x, ls, n, g, n0, q, env, fs, m, xs, kf, l, e, i, s, b0, y, e1, Op.term.val(Fl.Atom.loc{j}, R.Cx.env(x), env, y, i1, t1), k(Unit{}))
+      rfl.val(a, j, d, c2, p, x, ls, n, g, n0, q, env, fs, m, xs, kf, l, e, i, s, b0, y, e1, Op.term.val(at, R.Cx.env(x), env, y, i1, t1), k(Unit{}))
     case Fl.Atom.imm{+v}:
       test.imm(Fa.Val.is_rfl(v), d, c2, p, x, ls, n, g, n0, q, env, fs, m, Cd.State{Cd.Code.rfl{a, d}, xs, kf}, xs, kf, l, e, i, s, b0, rfl.k(a, d, x, xs, kf, y, v, e1, imm.den(R.Cx.env(x), v, y, env, i1)), k)
 

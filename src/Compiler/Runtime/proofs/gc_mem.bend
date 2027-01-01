@@ -54,7 +54,7 @@ def get.same(m: List<&2, Nt.Wd>, a: Nat, +w: Nt.Wd) -> {Nt.Mem.get(Nt.Wds.set(m,
     case Nil{} 0n:
       {==}
     case Nil{} 1n+p:
-      get.same(Nil{}, p, w)
+      get.same(m, p, w)
     case Con{_, _} 0n:
       {==}
     case Con{_, rest} 1n+p:
@@ -63,13 +63,13 @@ def get.same(m: List<&2, Nt.Wd>, a: Nat, +w: Nt.Wd) -> {Nt.Mem.get(Nt.Wds.set(m,
 def get.other(m: List<&2, Nt.Wd>, a: Nat, b: Nat, +w: Nt.Wd, h: {Nat.is_eq(a, b) == False{} : Bool}) -> {Nt.Mem.get(Nt.Wds.set(m, a, w), b) == Nt.Mem.get(m, b) : Nt.Wd}:
   match m a b:
     case Nil{} 0n 0n:
-      K.ft({w == Nt.Wd.raw{Nil{}} : Nt.Wd}, h)
+      K.ft({w == Nt.Wd.raw{m} : Nt.Wd}, h)
     case Nil{} 0n 1n+_:
       {==}
     case Nil{} 1n+_ 0n:
       {==}
     case Nil{} 1n+p 1n+q:
-      get.other(Nil{}, p, q, w, h)
+      get.other(m, p, q, w, h)
     case Con{+x, _} 0n 0n:
       K.ft({w == x : Nt.Wd}, h)
     case Con{_, _} 0n 1n+_:

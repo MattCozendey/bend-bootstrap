@@ -27,7 +27,7 @@ def cell.run(+m: List<&2, Nt.Wd>, r: Sp.Regs, +g: Hp.Eng, +t: Nt.Cell, +ws: List
     Nt.Made{Nt.Wd.ptr{t, Nt.Cell.is_data(t, ws), Sp.Regs.hp(r), True{}}, Hp.State.of(Nt.Mem.put(ws, m, Sp.Regs.hp(r)), Hp.Regs.at(r, Nat.add(List.length(&2, Nt.Wd, ws), Sp.Regs.hp(r))), g)} : Nt.Made}:
   match r:
     case Sp.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next}:
-      %Equal.sym(Bool, Cell.test(Sp.Regs{hp, lim, from, to, top, full, end, next}, g, t, ws), True{}, h) :
+      %Equal.sym(Bool, Cell.test(r, g, t, ws), True{}, h) :
         {Nt.State.cell.if(_, t, ws, hp, m, [Nt.Wd.adr{lim}, from, to, Nt.Wd.adr{top}, Nt.Wd.adr{full}, Nt.Wd.adr{end}, next], Hp.Eng.pages(g), Hp.Eng.max(g), Hp.Eng.oks(g)) ==
           Nt.Made{Nt.Wd.ptr{t, Nt.Cell.is_data(t, ws), hp, True{}}, Hp.State.of(Nt.Mem.put(ws, m, hp), Sp.Regs{Nat.add(List.length(&2, Nt.Wd, ws), hp), lim, from, to, top, full, end, next}, g)} : Nt.Made}
       {==}
@@ -36,9 +36,9 @@ def cell.run(+m: List<&2, Nt.Wd>, r: Sp.Regs, +g: Hp.Eng, +t: Nt.Cell, +ws: List
 def first.put(ws: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +a: Nat, some: Sp.Le(1n, Z.len(ws))) -> {Nt.Mem.get(Nt.Mem.put(ws, m, a), a) == Z.first(ws) : Nt.Wd}:
   match ws:
     case Nil{}:
-      K.ff({Nt.Mem.get(m, a) == Nt.Wd.raw{Nil{}} : Nt.Wd}, some)
+      K.ff({Nt.Mem.get(m, a) == Nt.Wd.raw{ws} : Nt.Wd}, some)
     case Con{+w, +rest}:
-      Equal.cong(List<&2, Nt.Wd>, Nt.Wd, vs => Nt.Mem.get(vs, 0n), Hp.Mem.words(Z.len(Con{w, rest}), Nt.Mem.put(Con{w, rest}, m, a), a), Con{w, rest}, Hp.put.words(Con{w, rest}, m, a))
+      Equal.cong(List<&2, Nt.Wd>, Nt.Wd, vs => Nt.Mem.get(vs, 0n), Hp.Mem.words(Z.len(ws), Nt.Mem.put(ws, m, a), a), ws, Hp.put.words(ws, m, a))
 
 def hp.most(+y: Rt.Layout, +fine: Sp.Layout.fine(y), r: Sp.Regs, -new: List<&2, Sp.Spot>, -old: List<&2, Sp.Spot>, h: Sp.Regs.fit(y, r, new, old)) -> Sp.Le(Sp.Regs.hp(r), Hp.Regs.most(y, r)):
   match r h:
@@ -151,7 +151,7 @@ def new.end(+y: Rt.Layout, +fine: Sp.Layout.fine(y), r: Sp.Regs, new: List<&2, S
       match has:
     case Sp.Regs{_, _, _, _, _, _, +end, _} Con{+p, +rest} Inr{in}:
       (_, (e, _)) = in
-      K.ff(Sp.Le(Nat.add(k, a), end), Equal.cong(List<&2, Sp.Spot>, Bool, ps => is_none(ps), Con{p, rest}, Nil{}, e))
+      K.ff(Sp.Le(Nat.add(k, a), end), Equal.cong(List<&2, Sp.Spot>, Bool, ps => is_none(ps), new, Nil{}, e))
 
 def old.end(+y: Rt.Layout, r: Sp.Regs, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +fit: Sp.Regs.fit(y, r, new, old), +a: Nat, +k: Nat, +some: Sp.Le(1n, k), has: Sp.Spots.has(old, a, k)) -> Sp.Le(Nat.add(k, a), Sp.Regs.end(r)):
   match r fit:

@@ -40,7 +40,7 @@ def Env.alive(e: List<&2, Bk.Term>, +ds: List<&2, Bk.Def>, G: List<&2, Bool>) ->
     case Nil{} _:
       True{}
     case Con{x, rest} Nil{}:
-      Bool.and(A.Term.alive(x, ds, Nil{}), Env.alive(rest, ds, Nil{}))
+      Bool.and(A.Term.alive(x, ds, G), Env.alive(rest, ds, G))
     case Con{x, rest} Con{b, more}:
       Bool.and(Flag.when(b, A.Term.alive(x, ds, Nil{})), Env.alive(rest, ds, more))
 
@@ -73,13 +73,13 @@ def closed.at(e: List<&2, Bk.Term>, i: Nat, h: {Env.closed(e) == True{} : Bool},
 def shift.alive(e: List<&2, Bk.Term>, +ds: List<&2, Bk.Def>, G: List<&2, Bool>, i: Nat, +d: Nat, +k: Nat, c: {Env.closed(e) == True{} : Bool}, a: {Env.alive(e, ds, G) == True{} : Bool}, h: {A.Flags.at(G, i) == True{} : Bool}) -> {A.Term.alive(Ev.Term.shift(Ev.Env.sub(e, i), d, 0n), ds, Flags.under(k, Nil{})) == True{} : Bool}:
   match e G i:
     case Nil{} _ +j:
-      A.all.at(Flags.under(k, Nil{}), Ev.Term.shift.at(Nat.is_lt(j, 0n), j, d), under.all(k))
+      A.all.at(Flags.under(k, e), Ev.Term.shift.at(Nat.is_lt(j, 0n), j, d), under.all(k))
     case Con{+x, +rest} Nil{} 0n:
-      %MS.closed_shift(x, 0n, d, 0n, K.and.l(Th.Term.is_closed(x, 0n), Env.closed(rest), c)) : {A.Term.alive(_, ds, Flags.under(k, Nil{})) == True{} : Bool}
-      A.alive_all(x, ds, Nil{}, Flags.under(k, Nil{}), under.all(k), K.and.l(A.Term.alive(x, ds, Nil{}), Env.alive(rest, ds, Nil{}), a))
+      %MS.closed_shift(x, 0n, d, 0n, K.and.l(Th.Term.is_closed(x, 0n), Env.closed(rest), c)) : {A.Term.alive(_, ds, Flags.under(k, G)) == True{} : Bool}
+      A.alive_all(x, ds, G, Flags.under(k, G), under.all(k), K.and.l(A.Term.alive(x, ds, G), Env.alive(rest, ds, G), a))
     case Con{+x, +rest} Nil{} 1n+j:
-      shift.alive(rest, ds, Nil{}, j, d, k, K.and.r(Th.Term.is_closed(x, 0n), Env.closed(rest), c), K.and.r(A.Term.alive(x, ds, Nil{}), Env.alive(rest, ds, Nil{}), a), {==})
-    case Con{+x, +rest} Con{False{}, +more} 0n:
+      shift.alive(rest, ds, G, j, d, k, K.and.r(Th.Term.is_closed(x, 0n), Env.closed(rest), c), K.and.r(A.Term.alive(x, ds, G), Env.alive(rest, ds, G), a), {==})
+    case Con{+x, _} Con{False{}, _} 0n:
       K.ff({A.Term.alive(Ev.Term.shift(x, d, 0n), ds, Flags.under(k, Nil{})) == True{} : Bool}, h)
     case Con{+x, +rest} Con{True{}, +more} 0n:
       %MS.closed_shift(x, 0n, d, 0n, K.and.l(Th.Term.is_closed(x, 0n), Env.closed(rest), c)) : {A.Term.alive(_, ds, Flags.under(k, Nil{})) == True{} : Bool}
@@ -171,37 +171,37 @@ def uses_closed(+t: Bk.Term, +n: Nat, +k: Nat, +h: {Th.Term.is_closed(t, n) == T
     case Bk.Term.Var{+z0}:
       %Equal.sym(Bool, Nat.is_eq(Nat.add(n, k), z0), False{}, ne.past(z0, n, k, h)) : {Lv.Term.uses.var(_) == 0n : Nat}
       {==}
-    case Bk.Term.Ref{+z0}:
+    case Bk.Term.Ref{_}:
       {==}
     case Bk.Term.Ann{+z0, +z1}:
       uses_closed(z0, n, k, K.and.l(Th.Term.is_closed(z0, n), Th.Term.is_closed(z1, n), h))
     case Bk.Term.Let{+z0, +z1, +z2}:
       Cg.add(Lv.Nat.when(Ev.Quan.live(z0), u => Lv.Term.uses(z1, Nat.add(n, k))), Lv.Term.uses(z2, 1n+Nat.add(n, k)), 0n, 0n, Equal.trans(Nat, Lv.Nat.when(Ev.Quan.live(z0), u => Lv.Term.uses(z1, Nat.add(n, k))), Lv.Nat.when(Ev.Quan.live(z0), u => 0n), 0n, Cg.when(Ev.Quan.live(z0), Lv.Term.uses(z1, Nat.add(n, k)), 0n, uses_closed(z1, n, k, K.and.l(Th.Term.is_closed(z1, n), Th.Term.is_closed(z2, 1n+n), h))), Cg.none(Ev.Quan.live(z0))), uses_closed(z2, 1n+n, k, K.and.r(Th.Term.is_closed(z1, n), Th.Term.is_closed(z2, 1n+n), h)))
-    case Bk.Term.Typ{+z0}:
+    case Bk.Term.Typ{_}:
       {==}
     case Bk.Term.Min{+z0, +z1}:
       Cg.add(Lv.Term.uses(z0, Nat.add(n, k)), Lv.Term.uses(z1, Nat.add(n, k)), 0n, 0n, uses_closed(z0, n, k, K.and.l(Th.Term.is_closed(z0, n), Th.Term.is_closed(z1, n), h)), uses_closed(z1, n, k, K.and.r(Th.Term.is_closed(z0, n), Th.Term.is_closed(z1, n), h)))
-    case Bk.Term.All{+z0, +z1, +z2}:
+    case Bk.Term.All{_, _, _}:
       {==}
-    case Bk.Term.Lam{+z0, +z1}:
+    case Bk.Term.Lam{_, +z1}:
       uses_closed(z1, 1n+n, k, h)
     case Bk.Term.App{+z0, +z1, +z2}:
       Cg.add(Lv.Term.uses(z1, Nat.add(n, k)), Lv.Nat.when(Ev.Quan.live(z0), u => Lv.Term.uses(z2, Nat.add(n, k))), 0n, 0n, uses_closed(z1, n, k, K.and.l(Th.Term.is_closed(z1, n), Th.Term.is_closed(z2, n), h)), Equal.trans(Nat, Lv.Nat.when(Ev.Quan.live(z0), u => Lv.Term.uses(z2, Nat.add(n, k))), Lv.Nat.when(Ev.Quan.live(z0), u => 0n), 0n, Cg.when(Ev.Quan.live(z0), Lv.Term.uses(z2, Nat.add(n, k)), 0n, uses_closed(z2, n, k, K.and.r(Th.Term.is_closed(z1, n), Th.Term.is_closed(z2, n), h))), Cg.none(Ev.Quan.live(z0))))
-    case Bk.Term.Sig{+z0, +z1, +z2}:
+    case Bk.Term.Sig{_, _, _}:
       {==}
     case Bk.Term.Tup{+z0, +z1, +z2}:
       Cg.add(Lv.Nat.when(Ev.Quan.live(z0), u => Lv.Term.uses(z1, Nat.add(n, k))), Lv.Term.uses(z2, Nat.add(n, k)), 0n, 0n, Equal.trans(Nat, Lv.Nat.when(Ev.Quan.live(z0), u => Lv.Term.uses(z1, Nat.add(n, k))), Lv.Nat.when(Ev.Quan.live(z0), u => 0n), 0n, Cg.when(Ev.Quan.live(z0), Lv.Term.uses(z1, Nat.add(n, k)), 0n, uses_closed(z1, n, k, K.and.l(Th.Term.is_closed(z1, n), Th.Term.is_closed(z2, n), h))), Cg.none(Ev.Quan.live(z0))), uses_closed(z2, n, k, K.and.r(Th.Term.is_closed(z1, n), Th.Term.is_closed(z2, n), h)))
     case Bk.Term.Prj{+z0}:
       uses_closed(z0, n, k, h)
-    case Bk.Term.Enu{+z0}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+z0}:
+    case Bk.Term.Lab{_}:
       {==}
-    case Bk.Term.Mat{+z0, +z1, +z2}:
+    case Bk.Term.Mat{_, +z1, +z2}:
       Cg.add(Lv.Term.uses(z1, Nat.add(n, k)), Lv.Term.uses(z2, Nat.add(n, k)), 0n, 0n, uses_closed(z1, n, k, K.and.l(Th.Term.is_closed(z1, n), Th.Term.is_closed(z2, n), h)), uses_closed(z2, n, k, K.and.r(Th.Term.is_closed(z1, n), Th.Term.is_closed(z2, n), h)))
     case Bk.Term.Efq{}:
       {==}
-    case Bk.Term.Eql{+z0, +z1, +z2}:
+    case Bk.Term.Eql{_, _, _}:
       {==}
     case Bk.Term.Rfl{}:
       {==}
@@ -228,7 +228,7 @@ def uses_subst.var(b: Bool, +e: List<&2, Bk.Term>, +d: Nat, +i: Nat, +k: Nat, eb
       {==}
     case False{}:
       %Equal.sym(Nat, Lv.Term.uses(Ev.Term.shift(Ev.Env.sub(e, Nat.sub(i, d)), d, 0n), k), 0n, shift.uses(e, Nat.sub(i, d), d, k, c, h)) : {_ == Lv.Term.uses.var(Nat.is_eq(k, i)) : Nat}
-      %Equal.sym(Bool, Nat.is_eq(k, i), False{}, ne.ge(k, i, d, eb, h)) : {0n == Lv.Term.uses.var(_) : Nat}
+      %Equal.sym(Bool, Nat.is_eq(k, i), b, ne.ge(k, i, d, eb, h)) : {0n == Lv.Term.uses.var(_) : Nat}
       {==}
 
 # a bound variable has as many uses as before
@@ -237,41 +237,41 @@ def uses_subst(+t: Bk.Term, +e: List<&2, Bk.Term>, +d: Nat, +k: Nat, +c: {Env.cl
     case Bk.Term.Var{+z0}:
       %MS.lift_eq(e, d, z0) : {Lv.Term.uses(_, k) == Lv.Term.uses.var(Nat.is_eq(k, z0)) : Nat}
       uses_subst.var(Nat.is_lt(z0, d), e, d, z0, k, {==}, c, h)
-    case Bk.Term.Ref{+z0}:
+    case Bk.Term.Ref{_}:
       {==}
-    case Bk.Term.Ann{+z0, +z1}:
+    case Bk.Term.Ann{+z0, _}:
       uses_subst(z0, e, d, k, c, h)
     case Bk.Term.Let{+z0, +z1, +z2}:
       Cg.add(Lv.Nat.when(Ev.Quan.live(z0), u => Lv.Term.uses(Ev.Term.subst(z1, e, d), k)), Lv.Term.uses(Ev.Term.subst(z2, e, 1n+d), 1n+k), Lv.Nat.when(Ev.Quan.live(z0), u => Lv.Term.uses(z1, k)), Lv.Term.uses(z2, 1n+k), Cg.when(Ev.Quan.live(z0), Lv.Term.uses(Ev.Term.subst(z1, e, d), k), Lv.Term.uses(z1, k), uses_subst(z1, e, d, k, c, h)), uses_subst(z2, e, 1n+d, 1n+k, c, h))
-    case Bk.Term.Typ{+z0}:
+    case Bk.Term.Typ{_}:
       {==}
     case Bk.Term.Min{+z0, +z1}:
       Cg.add(Lv.Term.uses(Ev.Term.subst(z0, e, d), k), Lv.Term.uses(Ev.Term.subst(z1, e, d), k), Lv.Term.uses(z0, k), Lv.Term.uses(z1, k), uses_subst(z0, e, d, k, c, h), uses_subst(z1, e, d, k, c, h))
-    case Bk.Term.All{+z0, +z1, +z2}:
+    case Bk.Term.All{_, _, _}:
       {==}
-    case Bk.Term.Lam{+z0, +z1}:
+    case Bk.Term.Lam{_, +z1}:
       uses_subst(z1, e, 1n+d, 1n+k, c, h)
     case Bk.Term.App{+z0, +z1, +z2}:
       Cg.add(Lv.Term.uses(Ev.Term.subst(z1, e, d), k), Lv.Nat.when(Ev.Quan.live(z0), u => Lv.Term.uses(Ev.Term.subst(z2, e, d), k)), Lv.Term.uses(z1, k), Lv.Nat.when(Ev.Quan.live(z0), u => Lv.Term.uses(z2, k)), uses_subst(z1, e, d, k, c, h), Cg.when(Ev.Quan.live(z0), Lv.Term.uses(Ev.Term.subst(z2, e, d), k), Lv.Term.uses(z2, k), uses_subst(z2, e, d, k, c, h)))
-    case Bk.Term.Sig{+z0, +z1, +z2}:
+    case Bk.Term.Sig{_, _, _}:
       {==}
     case Bk.Term.Tup{+z0, +z1, +z2}:
       Cg.add(Lv.Nat.when(Ev.Quan.live(z0), u => Lv.Term.uses(Ev.Term.subst(z1, e, d), k)), Lv.Term.uses(Ev.Term.subst(z2, e, d), k), Lv.Nat.when(Ev.Quan.live(z0), u => Lv.Term.uses(z1, k)), Lv.Term.uses(z2, k), Cg.when(Ev.Quan.live(z0), Lv.Term.uses(Ev.Term.subst(z1, e, d), k), Lv.Term.uses(z1, k), uses_subst(z1, e, d, k, c, h)), uses_subst(z2, e, d, k, c, h))
     case Bk.Term.Prj{+z0}:
       uses_subst(z0, e, d, k, c, h)
-    case Bk.Term.Enu{+z0}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+z0}:
+    case Bk.Term.Lab{_}:
       {==}
-    case Bk.Term.Mat{+z0, +z1, +z2}:
+    case Bk.Term.Mat{_, +z1, +z2}:
       Cg.add(Lv.Term.uses(Ev.Term.subst(z1, e, d), k), Lv.Term.uses(Ev.Term.subst(z2, e, d), k), Lv.Term.uses(z1, k), Lv.Term.uses(z2, k), uses_subst(z1, e, d, k, c, h), uses_subst(z2, e, d, k, c, h))
     case Bk.Term.Efq{}:
       {==}
-    case Bk.Term.Eql{+z0, +z1, +z2}:
+    case Bk.Term.Eql{_, _, _}:
       {==}
     case Bk.Term.Rfl{}:
       {==}
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
+    case Bk.Term.Rwt{+z0, _, +z2}:
       Cg.add(Lv.Term.uses(Ev.Term.subst(z0, e, d), k), Lv.Term.uses(Ev.Term.subst(z2, e, d), k), Lv.Term.uses(z0, k), Lv.Term.uses(z2, k), uses_subst(z0, e, d, k, c, h), uses_subst(z2, e, d, k, c, h))
 
 # Closed
@@ -292,33 +292,33 @@ def closed_subst(+t: Bk.Term, +e: List<&2, Bk.Term>, +d: Nat, +c: {Env.closed(e)
     case Bk.Term.Var{+z0}:
       %MS.lift_eq(e, d, z0) : {Th.Term.is_closed(_, d) == True{} : Bool}
       closed_subst.var(Nat.is_lt(z0, d), e, d, z0, {==}, c, h)
-    case Bk.Term.Ref{+z0}:
+    case Bk.Term.Ref{_}:
       {==}
     case Bk.Term.Ann{+z0, +z1}:
       K.and.i(Th.Term.is_closed(Ev.Term.subst(z0, e, d), d), Th.Term.is_closed(Ev.Term.subst(z1, e, d), d), closed_subst(z0, e, d, c, K.and.l(Th.Term.is_closed(z0, Nat.add(d, List.length(&2, Bk.Term, e))), Th.Term.is_closed(z1, Nat.add(d, List.length(&2, Bk.Term, e))), h)), closed_subst(z1, e, d, c, K.and.r(Th.Term.is_closed(z0, Nat.add(d, List.length(&2, Bk.Term, e))), Th.Term.is_closed(z1, Nat.add(d, List.length(&2, Bk.Term, e))), h)))
-    case Bk.Term.Let{+z0, +z1, +z2}:
+    case Bk.Term.Let{_, +z1, +z2}:
       K.and.i(Th.Term.is_closed(Ev.Term.subst(z1, e, d), d), Th.Term.is_closed(Ev.Term.subst(z2, e, 1n+d), 1n+d), closed_subst(z1, e, d, c, K.and.l(Th.Term.is_closed(z1, Nat.add(d, List.length(&2, Bk.Term, e))), Th.Term.is_closed(z2, 1n+Nat.add(d, List.length(&2, Bk.Term, e))), h)), closed_subst(z2, e, 1n+d, c, K.and.r(Th.Term.is_closed(z1, Nat.add(d, List.length(&2, Bk.Term, e))), Th.Term.is_closed(z2, 1n+Nat.add(d, List.length(&2, Bk.Term, e))), h)))
     case Bk.Term.Typ{+z0}:
       closed_subst(z0, e, d, c, h)
     case Bk.Term.Min{+z0, +z1}:
       K.and.i(Th.Term.is_closed(Ev.Term.subst(z0, e, d), d), Th.Term.is_closed(Ev.Term.subst(z1, e, d), d), closed_subst(z0, e, d, c, K.and.l(Th.Term.is_closed(z0, Nat.add(d, List.length(&2, Bk.Term, e))), Th.Term.is_closed(z1, Nat.add(d, List.length(&2, Bk.Term, e))), h)), closed_subst(z1, e, d, c, K.and.r(Th.Term.is_closed(z0, Nat.add(d, List.length(&2, Bk.Term, e))), Th.Term.is_closed(z1, Nat.add(d, List.length(&2, Bk.Term, e))), h)))
-    case Bk.Term.All{+z0, +z1, +z2}:
+    case Bk.Term.All{_, +z1, +z2}:
       K.and.i(Th.Term.is_closed(Ev.Term.subst(z1, e, d), d), Th.Term.is_closed(Ev.Term.subst(z2, e, 1n+d), 1n+d), closed_subst(z1, e, d, c, K.and.l(Th.Term.is_closed(z1, Nat.add(d, List.length(&2, Bk.Term, e))), Th.Term.is_closed(z2, 1n+Nat.add(d, List.length(&2, Bk.Term, e))), h)), closed_subst(z2, e, 1n+d, c, K.and.r(Th.Term.is_closed(z1, Nat.add(d, List.length(&2, Bk.Term, e))), Th.Term.is_closed(z2, 1n+Nat.add(d, List.length(&2, Bk.Term, e))), h)))
-    case Bk.Term.Lam{+z0, +z1}:
+    case Bk.Term.Lam{_, +z1}:
       closed_subst(z1, e, 1n+d, c, h)
-    case Bk.Term.App{+z0, +z1, +z2}:
+    case Bk.Term.App{_, +z1, +z2}:
       K.and.i(Th.Term.is_closed(Ev.Term.subst(z1, e, d), d), Th.Term.is_closed(Ev.Term.subst(z2, e, d), d), closed_subst(z1, e, d, c, K.and.l(Th.Term.is_closed(z1, Nat.add(d, List.length(&2, Bk.Term, e))), Th.Term.is_closed(z2, Nat.add(d, List.length(&2, Bk.Term, e))), h)), closed_subst(z2, e, d, c, K.and.r(Th.Term.is_closed(z1, Nat.add(d, List.length(&2, Bk.Term, e))), Th.Term.is_closed(z2, Nat.add(d, List.length(&2, Bk.Term, e))), h)))
-    case Bk.Term.Sig{+z0, +z1, +z2}:
+    case Bk.Term.Sig{_, +z1, +z2}:
       K.and.i(Th.Term.is_closed(Ev.Term.subst(z1, e, d), d), Th.Term.is_closed(Ev.Term.subst(z2, e, 1n+d), 1n+d), closed_subst(z1, e, d, c, K.and.l(Th.Term.is_closed(z1, Nat.add(d, List.length(&2, Bk.Term, e))), Th.Term.is_closed(z2, 1n+Nat.add(d, List.length(&2, Bk.Term, e))), h)), closed_subst(z2, e, 1n+d, c, K.and.r(Th.Term.is_closed(z1, Nat.add(d, List.length(&2, Bk.Term, e))), Th.Term.is_closed(z2, 1n+Nat.add(d, List.length(&2, Bk.Term, e))), h)))
-    case Bk.Term.Tup{+z0, +z1, +z2}:
+    case Bk.Term.Tup{_, +z1, +z2}:
       K.and.i(Th.Term.is_closed(Ev.Term.subst(z1, e, d), d), Th.Term.is_closed(Ev.Term.subst(z2, e, d), d), closed_subst(z1, e, d, c, K.and.l(Th.Term.is_closed(z1, Nat.add(d, List.length(&2, Bk.Term, e))), Th.Term.is_closed(z2, Nat.add(d, List.length(&2, Bk.Term, e))), h)), closed_subst(z2, e, d, c, K.and.r(Th.Term.is_closed(z1, Nat.add(d, List.length(&2, Bk.Term, e))), Th.Term.is_closed(z2, Nat.add(d, List.length(&2, Bk.Term, e))), h)))
     case Bk.Term.Prj{+z0}:
       closed_subst(z0, e, d, c, h)
-    case Bk.Term.Enu{+z0}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+z0}:
+    case Bk.Term.Lab{_}:
       {==}
-    case Bk.Term.Mat{+z0, +z1, +z2}:
+    case Bk.Term.Mat{_, +z1, +z2}:
       K.and.i(Th.Term.is_closed(Ev.Term.subst(z1, e, d), d), Th.Term.is_closed(Ev.Term.subst(z2, e, d), d), closed_subst(z1, e, d, c, K.and.l(Th.Term.is_closed(z1, Nat.add(d, List.length(&2, Bk.Term, e))), Th.Term.is_closed(z2, Nat.add(d, List.length(&2, Bk.Term, e))), h)), closed_subst(z2, e, d, c, K.and.r(Th.Term.is_closed(z1, Nat.add(d, List.length(&2, Bk.Term, e))), Th.Term.is_closed(z2, Nat.add(d, List.length(&2, Bk.Term, e))), h)))
     case Bk.Term.Efq{}:
       {==}
@@ -349,39 +349,39 @@ def alive_subst(+t: Bk.Term, +e: List<&2, Bk.Term>, +ds: List<&2, Bk.Def>, +G: L
     case Bk.Term.Var{+z0}:
       %MS.lift_eq(e, d, z0) : {A.Term.alive(_, ds, Flags.under(d, Nil{})) == True{} : Bool}
       alive_subst.var(Nat.is_lt(z0, d), e, ds, G, d, z0, {==}, c, a, h)
-    case Bk.Term.Ref{+z0}:
+    case Bk.Term.Ref{_}:
       h
-    case Bk.Term.Ann{+z0, +z1}:
+    case Bk.Term.Ann{+z0, _}:
       alive_subst(z0, e, ds, G, d, c, a, h)
     case Bk.Term.Let{+z0, +z1, +z2}:
       K.and.i(Lv.Quan.allows(z0, Lv.Term.uses(Ev.Term.subst(z2, e, 1n+d), 0n)), Bool.and(A.Quan.when(z0, A.Term.alive(Ev.Term.subst(z1, e, d), ds, Flags.under(d, Nil{}))), A.Term.alive(Ev.Term.subst(z2, e, 1n+d), ds, Con{True{}, Flags.under(d, Nil{})})), allows_same(z0, Lv.Term.uses(z2, 0n), Lv.Term.uses(Ev.Term.subst(z2, e, 1n+d), 0n), uses_subst(z2, e, 1n+d, 0n, c, {==}), K.and.l(Lv.Quan.allows(z0, Lv.Term.uses(z2, 0n)), Bool.and(A.Quan.when(z0, A.Term.alive(z1, ds, Flags.under(d, G))), A.Term.alive(z2, ds, Con{True{}, Flags.under(d, G)})), h)), K.and.i(A.Quan.when(z0, A.Term.alive(Ev.Term.subst(z1, e, d), ds, Flags.under(d, Nil{}))), A.Term.alive(Ev.Term.subst(z2, e, 1n+d), ds, Con{True{}, Flags.under(d, Nil{})}), A.when.map(z0, A.Term.alive(z1, ds, Flags.under(d, G)), A.Term.alive(Ev.Term.subst(z1, e, d), ds, Flags.under(d, Nil{})), K.and.l(A.Quan.when(z0, A.Term.alive(z1, ds, Flags.under(d, G))), A.Term.alive(z2, ds, Con{True{}, Flags.under(d, G)}), K.and.r(Lv.Quan.allows(z0, Lv.Term.uses(z2, 0n)), Bool.and(A.Quan.when(z0, A.Term.alive(z1, ds, Flags.under(d, G))), A.Term.alive(z2, ds, Con{True{}, Flags.under(d, G)})), h)), y => alive_subst(z1, e, ds, G, d, c, a, y)), alive_subst(z2, e, ds, G, 1n+d, c, a, K.and.r(A.Quan.when(z0, A.Term.alive(z1, ds, Flags.under(d, G))), A.Term.alive(z2, ds, Con{True{}, Flags.under(d, G)}), K.and.r(Lv.Quan.allows(z0, Lv.Term.uses(z2, 0n)), Bool.and(A.Quan.when(z0, A.Term.alive(z1, ds, Flags.under(d, G))), A.Term.alive(z2, ds, Con{True{}, Flags.under(d, G)})), h)))))
-    case Bk.Term.Typ{+z0}:
+    case Bk.Term.Typ{_}:
       {==}
     case Bk.Term.Min{+z0, +z1}:
       K.and.i(A.Term.alive(Ev.Term.subst(z0, e, d), ds, Flags.under(d, Nil{})), A.Term.alive(Ev.Term.subst(z1, e, d), ds, Flags.under(d, Nil{})), alive_subst(z0, e, ds, G, d, c, a, K.and.l(A.Term.alive(z0, ds, Flags.under(d, G)), A.Term.alive(z1, ds, Flags.under(d, G)), h)), alive_subst(z1, e, ds, G, d, c, a, K.and.r(A.Term.alive(z0, ds, Flags.under(d, G)), A.Term.alive(z1, ds, Flags.under(d, G)), h)))
-    case Bk.Term.All{+z0, +z1, +z2}:
+    case Bk.Term.All{_, _, _}:
       {==}
     case Bk.Term.Lam{+z0, +z1}:
       K.and.i(Lv.Quan.allows(z0, Lv.Term.uses(Ev.Term.subst(z1, e, 1n+d), 0n)), A.Term.alive(Ev.Term.subst(z1, e, 1n+d), ds, Con{True{}, Flags.under(d, Nil{})}), allows_same(z0, Lv.Term.uses(z1, 0n), Lv.Term.uses(Ev.Term.subst(z1, e, 1n+d), 0n), uses_subst(z1, e, 1n+d, 0n, c, {==}), K.and.l(Lv.Quan.allows(z0, Lv.Term.uses(z1, 0n)), A.Term.alive(z1, ds, Con{True{}, Flags.under(d, G)}), h)), alive_subst(z1, e, ds, G, 1n+d, c, a, K.and.r(Lv.Quan.allows(z0, Lv.Term.uses(z1, 0n)), A.Term.alive(z1, ds, Con{True{}, Flags.under(d, G)}), h)))
     case Bk.Term.App{+z0, +z1, +z2}:
       K.and.i(A.Term.alive(Ev.Term.subst(z1, e, d), ds, Flags.under(d, Nil{})), A.Quan.when(z0, A.Term.alive(Ev.Term.subst(z2, e, d), ds, Flags.under(d, Nil{}))), alive_subst(z1, e, ds, G, d, c, a, K.and.l(A.Term.alive(z1, ds, Flags.under(d, G)), A.Quan.when(z0, A.Term.alive(z2, ds, Flags.under(d, G))), h)), A.when.map(z0, A.Term.alive(z2, ds, Flags.under(d, G)), A.Term.alive(Ev.Term.subst(z2, e, d), ds, Flags.under(d, Nil{})), K.and.r(A.Term.alive(z1, ds, Flags.under(d, G)), A.Quan.when(z0, A.Term.alive(z2, ds, Flags.under(d, G))), h), y => alive_subst(z2, e, ds, G, d, c, a, y)))
-    case Bk.Term.Sig{+z0, +z1, +z2}:
+    case Bk.Term.Sig{_, _, _}:
       {==}
     case Bk.Term.Tup{+z0, +z1, +z2}:
       K.and.i(A.Quan.when(z0, A.Term.alive(Ev.Term.subst(z1, e, d), ds, Flags.under(d, Nil{}))), A.Term.alive(Ev.Term.subst(z2, e, d), ds, Flags.under(d, Nil{})), A.when.map(z0, A.Term.alive(z1, ds, Flags.under(d, G)), A.Term.alive(Ev.Term.subst(z1, e, d), ds, Flags.under(d, Nil{})), K.and.l(A.Quan.when(z0, A.Term.alive(z1, ds, Flags.under(d, G))), A.Term.alive(z2, ds, Flags.under(d, G)), h), y => alive_subst(z1, e, ds, G, d, c, a, y)), alive_subst(z2, e, ds, G, d, c, a, K.and.r(A.Quan.when(z0, A.Term.alive(z1, ds, Flags.under(d, G))), A.Term.alive(z2, ds, Flags.under(d, G)), h)))
     case Bk.Term.Prj{+z0}:
       alive_subst(z0, e, ds, G, d, c, a, h)
-    case Bk.Term.Enu{+z0}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+z0}:
+    case Bk.Term.Lab{_}:
       {==}
-    case Bk.Term.Mat{+z0, +z1, +z2}:
+    case Bk.Term.Mat{_, +z1, +z2}:
       K.and.i(A.Term.alive(Ev.Term.subst(z1, e, d), ds, Flags.under(d, Nil{})), A.Term.alive(Ev.Term.subst(z2, e, d), ds, Flags.under(d, Nil{})), alive_subst(z1, e, ds, G, d, c, a, K.and.l(A.Term.alive(z1, ds, Flags.under(d, G)), A.Term.alive(z2, ds, Flags.under(d, G)), h)), alive_subst(z2, e, ds, G, d, c, a, K.and.r(A.Term.alive(z1, ds, Flags.under(d, G)), A.Term.alive(z2, ds, Flags.under(d, G)), h)))
     case Bk.Term.Efq{}:
       {==}
-    case Bk.Term.Eql{+z0, +z1, +z2}:
+    case Bk.Term.Eql{_, _, _}:
       {==}
     case Bk.Term.Rfl{}:
       {==}
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
+    case Bk.Term.Rwt{+z0, _, +z2}:
       K.and.i(A.Term.alive(Ev.Term.subst(z0, e, d), ds, Flags.under(d, Nil{})), A.Term.alive(Ev.Term.subst(z2, e, d), ds, Flags.under(d, Nil{})), alive_subst(z0, e, ds, G, d, c, a, K.and.l(A.Term.alive(z0, ds, Flags.under(d, G)), A.Term.alive(z2, ds, Flags.under(d, G)), h)), alive_subst(z2, e, ds, G, d, c, a, K.and.r(A.Term.alive(z0, ds, Flags.under(d, G)), A.Term.alive(z2, ds, Flags.under(d, G)), h)))

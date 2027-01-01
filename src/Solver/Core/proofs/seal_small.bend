@@ -37,11 +37,11 @@ def kept(ds: Defs(), es: Defs(), +ks: Names(), h: L.Defs.Resealed(ds, es)) -> L.
   match ds es h:
     case Nil{} Nil{} _:
       Unit{}
-    case Nil{} Con{d, more} h:
-      Empty.absurd(L.Defs.Resealed(Nil{}, D.Defs.keep(Con{d, more}, ks)), h)
-    case Con{d, rest} Nil{} h:
-      Empty.absurd(L.Defs.Resealed(D.Defs.keep(Con{d, rest}, ks), Nil{}), h)
-    case Con{Bk.Def{+k, +T, +v, +o}, +rest} Con{Bk.Def{+j, +U, +w, +p}, +more} Tuple{+ek, Tuple{eT, Tuple{eo, Tuple{ev, h}}}}:
+    case Nil{} Con{_, _} h:
+      Empty.absurd(L.Defs.Resealed(ds, D.Defs.keep(es, ks)), h)
+    case Con{_, _} Nil{} h:
+      Empty.absurd(L.Defs.Resealed(D.Defs.keep(ds, ks), es), h)
+    case Con{Bk.Def{+k, +T, +v, +o}, +rest} Con{Bk.Def{_, +U, +w, +p}, +more} Tuple{+ek, Tuple{eT, Tuple{eo, Tuple{ev, h}}}}:
       %ek : L.Defs.Resealed(D.Defs.keep.if(Th.Names.has(ks, k), Bk.Def{k, T, v, o}, D.Defs.keep(rest, ks)), D.Defs.keep.if(Th.Names.has(ks, _), Bk.Def{_, U, w, p}, D.Defs.keep(more, ks)))
       kept_if(Th.Names.has(ks, k), k, k, T, U, v, w, o, p, D.Defs.keep(rest, ks), D.Defs.keep(more, ks), {==}, eT, eo, ev, kept(rest, more, ks, h))
 
@@ -58,12 +58,12 @@ def body(b: Bool, o: Bool, -plain: Bool, -k: List<&2, Word(8n)>, -T: Bk.Term, -v
     case False{} False{}:
       ({==}, ({==}, (Hd.BodyOf.same{ev}, ih)))
     case False{} True{}:
-      K.ft(Hd.Heads(Con{Sl.Def.headed(False{}, plain, k, T, v, True{}), r}, Con{Bk.Def{k, T, w, True{}}, r2}), h)
+      K.ft(Hd.Heads(Con{Sl.Def.headed(b, plain, k, T, v, o), r}, Con{Bk.Def{k, T, w, o}, r2}), h)
 
 def not_open(b: Bool, -c: Bool, h: {Bool.or(b, c) == False{} : Bool}) -> K.P2({Bool.not(Bool.not(b)) == False{} : Bool}, {c == False{} : Bool}):
   match b:
     case True{}:
-      K.ft(K.P2({True{} == False{} : Bool}, {c == False{} : Bool}), h)
+      K.ft(K.P2({b == False{} : Bool}, {c == False{} : Bool}), h)
     case False{}:
       ({==}, h)
 
@@ -71,16 +71,16 @@ def heads(ds: Defs(), es: Defs(), +real: Nm.Trie<Bool>, +plain: Bool, h: L.Defs.
   match ds es h:
     case Nil{} Nil{} _:
       Unit{}
-    case Nil{} Con{d, more} h:
-      Empty.absurd(Hd.Heads(Nil{}, Con{d, more}), h)
-    case Con{d, rest} Nil{} h:
-      Empty.absurd(Hd.Heads(Sb.Defs.small(Con{d, rest}, real, plain), Nil{}), h)
-    case Con{Bk.Def{+k, +T, +v, False{}}, +rest} Con{Bk.Def{+j, +U, +w, +p}, +more} Tuple{ek, Tuple{eT, Tuple{eo, Tuple{ev, h}}}}:
+    case Nil{} Con{_, _} h:
+      Empty.absurd(Hd.Heads(ds, es), h)
+    case Con{_, _} Nil{} h:
+      Empty.absurd(Hd.Heads(Sb.Defs.small(ds, real, plain), es), h)
+    case Con{Bk.Def{+k, +T, +v, False{}}, +rest} Con{Bk.Def{_, +U, +w, +p}, +more} Tuple{ek, Tuple{eT, Tuple{eo, Tuple{ev, h}}}}:
       %ek : Hd.Heads(Con{Sl.Def.headed(Bool.not(Y.Marks.has(k, real)), plain, k, T, v, False{}), Sb.Defs.small(rest, real, plain)}, Con{Bk.Def{_, U, w, p}, more})
       %eT : Hd.Heads(Con{Sl.Def.headed(Bool.not(Y.Marks.has(k, real)), plain, k, T, v, False{}), Sb.Defs.small(rest, real, plain)}, Con{Bk.Def{k, _, w, p}, more})
       %eo : Hd.Heads(Con{Sl.Def.headed(Bool.not(Y.Marks.has(k, real)), plain, k, T, v, False{}), Sb.Defs.small(rest, real, plain)}, Con{Bk.Def{k, T, w, _}, more})
       body(Bool.not(Y.Marks.has(k, real)), False{}, plain, k, T, v, w, ev, {==}, Sb.Defs.small(rest, real, plain), more, heads(rest, more, real, plain, h, e))
-    case Con{Bk.Def{+k, +T, +v, True{}}, +rest} Con{Bk.Def{+j, +U, +w, +p}, +more} Tuple{ek, Tuple{eT, Tuple{eo, Tuple{ev, h}}}}:
+    case Con{Bk.Def{+k, +T, +v, True{}}, +rest} Con{Bk.Def{_, +U, +w, +p}, +more} Tuple{ek, Tuple{eT, Tuple{eo, Tuple{ev, h}}}}:
       %ek : Hd.Heads(Con{Sl.Def.headed(Bool.not(Y.Marks.has(k, real)), plain, k, T, v, True{}), Sb.Defs.small(rest, real, plain)}, Con{Bk.Def{_, U, w, p}, more})
       %eT : Hd.Heads(Con{Sl.Def.headed(Bool.not(Y.Marks.has(k, real)), plain, k, T, v, True{}), Sb.Defs.small(rest, real, plain)}, Con{Bk.Def{k, _, w, p}, more})
       %eo : Hd.Heads(Con{Sl.Def.headed(Bool.not(Y.Marks.has(k, real)), plain, k, T, v, True{}), Sb.Defs.small(rest, real, plain)}, Con{Bk.Def{k, T, w, _}, more})

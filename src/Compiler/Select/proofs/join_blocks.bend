@@ -53,7 +53,7 @@ def at.name(b: Fl.Block, +f: Nt.Fn, h: T(Fl.Block.is_at(b, f))) -> {Name.of(b) =
 def open.home(bs: Bls(), +h: Nt.Home, +u: Nat, +n: T(Fs.Blocks.are_of(bs, h, u)), o: T(Sl.Blocks.are_open(bs))) -> {Sl.Blocks.home(bs) == h : Nt.Home}:
   match bs:
     case Nil{}:
-      K.ff({Sl.Blocks.home(Nil{}) == h : Nt.Home}, o)
+      K.ff({Sl.Blocks.home(bs) == h : Nt.Home}, o)
     case Con{Fl.Block{Nt.Fn.def{+s, +k, +i}, +w, +m, +c}, +rest}:
       +b = {Fl.Block{Nt.Fn.def{s, k, i}, w, m, c} : Fl.Block}
       Equal.trans(Nt.Home, Nt.Home.def{s, k}, P.Fn.home(Nt.Home.fn(h, u)), h,
@@ -67,8 +67,8 @@ def start.shut(st: Bls(), +u: Nat, +n: T(Fs.Blocks.are_of(st, Nt.Home.rt{}, u)))
   match st:
     case Nil{}:
       {==}
-    case Con{Fl.Block{Nt.Fn.def{+s, +k, +i}, +w, +m, +c}, +rest}:
-      K.ff({Sl.Blocks.are_open(Con{Fl.Block{Nt.Fn.def{s, k, i}, w, m, c}, rest}) == False{} : Bool}, n)
+    case Con{Fl.Block{Nt.Fn.def{_, _, _}, _, _, _}, _}:
+      K.ff({Sl.Blocks.are_open(st) == False{} : Bool}, n)
     case Con{Fl.Block{Nt.Fn.rt{_}, _, _, _}, _}:
       {==}
 
@@ -95,18 +95,18 @@ def each.refl(as: Bls(), +p: Fs.Prog) -> Each(p, as, as):
   match as:
     case Nil{}:
       Unit{}
-    case Con{+a, +r}:
+    case Con{_, +r}:
       (({==}, Inl{{==}}), each.refl(r, p))
 
 def each.app(as: Bls(), bs: Bls(), +cs: Bls(), +ds: Bls(), +p: Fs.Prog, h: Each(p, as, bs), k: Each(p, cs, ds)) -> Each(p, List.append(&2, Fl.Block, as, cs), List.append(&2, Fl.Block, bs, ds)):
   match as bs:
     case Nil{} Nil{}:
       k
-    case Nil{} Con{+b, +s}:
-      Empty.absurd(Each(p, cs, List.append(&2, Fl.Block, Con{b, s}, ds)), h)
-    case Con{+a, +r} Nil{}:
-      Empty.absurd(Each(p, List.append(&2, Fl.Block, Con{a, r}, cs), ds), h)
-    case Con{+a, +r} Con{+b, +s}:
+    case Nil{} Con{_, _}:
+      Empty.absurd(Each(p, cs, List.append(&2, Fl.Block, bs, ds)), h)
+    case Con{_, _} Nil{}:
+      Empty.absurd(Each(p, List.append(&2, Fl.Block, as, cs), ds), h)
+    case Con{_, +r} Con{_, +s}:
       (x, y) = h
       (x, each.app(r, s, cs, ds, p, y, k))
 
@@ -125,9 +125,9 @@ def each.more(as: Bls(), bs: Bls(), +st: Bls(), +q: Fs.Part, +ps: Pts(), h: Each
   match as bs:
     case Nil{} Nil{}:
       Unit{}
-    case Nil{} Con{+b, +s}:
+    case Nil{} Con{_, _}:
       h
-    case Con{+a, +r} Nil{}:
+    case Con{_, _} Nil{}:
       h
     case Con{+a, +r} Con{+b, +s}:
       (x, y) = h
@@ -190,8 +190,8 @@ def parts.each(ps: Pts(), +st: Bls(), +n: T(Fs.Parts.are_named(ps))) -> Each(Fs.
     case Nil{}:
       Unit{}
     case Con{Fs.Part{+h, +bs}, +rest}:
-      each.app(bs, Sl.Home.joined(bs), Fs.Parts.blocks(rest), Fs.Parts.blocks(J.Parts.mid(rest)), Fs.Prog{st, Con{Fs.Part{h, bs}, rest}},
-        home.each(bs, Fs.Prog{st, Con{Fs.Part{h, bs}, rest}}, h, named.of(h, bs, rest, n), Inl{({==}, {==})}),
+      each.app(bs, Sl.Home.joined(bs), Fs.Parts.blocks(rest), Fs.Parts.blocks(J.Parts.mid(rest)), Fs.Prog{st, ps},
+        home.each(bs, Fs.Prog{st, ps}, h, named.of(h, bs, rest, n), Inl{({==}, {==})}),
         each.more(Fs.Parts.blocks(rest), Fs.Parts.blocks(J.Parts.mid(rest)), st, Fs.Part{h, bs}, rest, parts.each(rest, st, named.rest(h, bs, rest, n))))
 
 # all blocks of a program
@@ -229,10 +229,10 @@ def pairs(as: Bls(), bs: Bls(), +p: Fs.Prog, +f: Nt.Fn, h: Each(p, as, bs)) -> J
   match as bs:
     case Nil{} Nil{}:
       Unit{}
-    case Nil{} Con{+b, +s}:
-      Empty.absurd(J.Pairs(p, None{}, Fl.Block.find(Con{b, s}, f)), h)
-    case Con{+a, +r} Nil{}:
-      Empty.absurd(J.Pairs(p, Fl.Block.find(Con{a, r}, f), None{}), h)
+    case Nil{} Con{_, _}:
+      Empty.absurd(J.Pairs(p, None{}, Fl.Block.find(bs, f)), h)
+    case Con{_, _} Nil{}:
+      Empty.absurd(J.Pairs(p, Fl.Block.find(as, f), None{}), h)
     case Con{+a, +r} Con{+b, +s}:
       (x, y) = h
       (n, z) = x
@@ -285,8 +285,8 @@ def or.right(a: Bool, -b: Bool, h: T(b)) -> T(Bool.or(a, b)):
 def among.has(ps: Pts(), +h: Nt.Home, +all: Bls(), i: J.Among(ps, h, all)) -> T(Fs.Parts.has(ps, h)):
   match ps:
     case Nil{}:
-      Empty.absurd(T(Fs.Parts.has(Nil{}, h)), i)
-    case Con{Fs.Part{+g, +bs}, +rest}:
+      Empty.absurd(T(Fs.Parts.has(ps, h)), i)
+    case Con{Fs.Part{+g, _}, +rest}:
       match i:
         case Inl{x}:
           (e, _) = x
@@ -316,13 +316,13 @@ def other.go(z: Bool, +g: Nt.Home, +h: Nt.Home, +rest: Pts(), +e: {Nt.Home.is_eq
     case False{}:
       {==}
     case True{}:
-      K.ft({True{} == False{} : Bool}, Equal.trans(Bool, True{}, Fs.Parts.has(rest, h), False{}, Equal.sym(Bool, Fs.Parts.has(rest, h), True{}, b),
+      K.ft({z == False{} : Bool}, Equal.trans(Bool, z, Fs.Parts.has(rest, h), False{}, Equal.sym(Bool, Fs.Parts.has(rest, h), z, b),
         (%P.home.eq(g, h, e) : {Fs.Parts.has(rest, _) == False{} : Bool}; a)))
 
 def among.find(ps: Pts(), +h: Nt.Home, +all: Bls(), +u: Nat, i: J.Among(ps, h, all), +n: T(Fs.Parts.are_named(ps))) -> {Fl.Block.find(Fs.Parts.blocks(ps), Nt.Home.fn(h, u)) == Fl.Block.find(all, Nt.Home.fn(h, u)) : May()}:
   match ps:
     case Nil{}:
-      Empty.absurd({Fl.Block.find(Fs.Parts.blocks(Nil{}), Nt.Home.fn(h, u)) == Fl.Block.find(all, Nt.Home.fn(h, u)) : May()}, i)
+      Empty.absurd({Fl.Block.find(Fs.Parts.blocks(ps), Nt.Home.fn(h, u)) == Fl.Block.find(all, Nt.Home.fn(h, u)) : May()}, i)
     case Con{Fs.Part{+g, +bs}, +rest}:
       match i:
         case Inl{x}:
@@ -378,7 +378,7 @@ def raw.skip(h: Nt.Home, +st: Bls(), +ps: Pts(), +u: Nat, +a: T(Fs.Blocks.are_of
   {Fl.Block.find(J.Raw(Fs.Prog{st, ps}), Nt.Home.fn(h, u)) == Fl.Block.find(Fs.Parts.blocks(ps), Nt.Home.fn(h, u)) : May()}:
   match h:
     case Nt.Home.def{+s, +k}:
-      P.find.skip(st, Fs.Parts.blocks(ps), Nt.Fn.def{s, k, u}, P.find.other(st, Nt.Home.rt{}, Fs.Prog.start(), Nt.Home.def{s, k}, u, {==}, a))
+      P.find.skip(st, Fs.Parts.blocks(ps), Nt.Fn.def{s, k, u}, P.find.other(st, Nt.Home.rt{}, Fs.Prog.start(), h, u, {==}, a))
     case Nt.Home.rt{}:
       K.ff({Fl.Block.find(J.Raw(Fs.Prog{st, ps}), Nt.Fn.rt{u}) == Fl.Block.find(Fs.Parts.blocks(ps), Nt.Fn.rt{u}) : May()}, r)
 

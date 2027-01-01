@@ -40,14 +40,14 @@ def View(+ds: W.Defs(), +ks: W.Names(), +n: Nat, t: Bk.Term, +w: Bk.Term) -> Dat
       VRef<ds, ks, n, k, w>
     case Bk.Term.Efq{}:
       VEfq<ks, w>
-    case Bk.Term.Var{i}:
-      {w == Bk.Term.Var{i} : Bk.Term}
-    case Bk.Term.Enu{ns}:
-      {w == Bk.Term.Enu{ns} : Bk.Term}
-    case Bk.Term.Lab{k}:
-      {w == Bk.Term.Lab{k} : Bk.Term}
+    case Bk.Term.Var{_}:
+      {w == t : Bk.Term}
+    case Bk.Term.Enu{_}:
+      {w == t : Bk.Term}
+    case Bk.Term.Lab{_}:
+      {w == t : Bk.Term}
     case Bk.Term.Rfl{}:
-      {w == Bk.Term.Rfl{} : Bk.Term}
+      {w == t : Bk.Term}
     case Bk.Term.Ann{x, T}:
       V2<(y => W.U<ds, ks, n, x, y>), (z => W.U<ds, ks, n, T, z>), (y => z => Bk.Term.Ann{y, z}), w>
     case Bk.Term.Let{q, v, f}:
@@ -137,13 +137,13 @@ def view(+ds: W.Defs(), +ks: W.Names(), +n: Nat, -t: Bk.Term, -w: Bk.Term, u: W.
     case W.U.old{+k, hk, et, ew}:
       %Equal.sym(Bk.Term, t, Bk.Term.Ref{k}, et) : View(ds, ks, n, _, w)
       VRef.old{hk, ew}
-    case W.U.cut{+k, hk, en, et, ew}:
+    case W.U.cut{+k, _, en, et, ew}:
       %Equal.sym(Bk.Term, t, Bk.Term.Ref{k}, et) : View(ds, ks, n, _, w)
       VRef.cut{en, ew}
-    case W.U.out{+k, hk, eo, et, ew}:
+    case W.U.out{+k, _, eo, et, ew}:
       %Equal.sym(Bk.Term, t, Bk.Term.Ref{k}, et) : View(ds, ks, n, _, w)
       VRef.out{eo, ew}
-    case W.U.new{+k, hk, nm, T, v, o, x, eg, ec, cx, r, et, ew}:
+    case W.U.new{+k, _, nm, T, v, o, x, eg, _, _, r, et, ew}:
       %Equal.sym(Bk.Term, t, Bk.Term.Ref{k}, et) : View(ds, ks, n, _, w)
       VRef.new{nm, T, v, o, x, eg, r, ew}
 

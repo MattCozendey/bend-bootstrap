@@ -22,7 +22,7 @@ def sgm(m: Maybe<Bk.Term>) -> Maybe<&2, Nv.Sig>:
     case Some{+v}:
       Some{Nv.Sig.of(Nv.Term.is_fun(v), Nv.Term.arity(v))}
     case None{}:
-      None{}
+      m
 
 def sig.get.go(b: Bool, +n: List<&2, Word(8n)>, -T: Bk.Term, +v: Bk.Term, -o: Bool, +k: List<&2, Word(8n)>, +t: Nm.Trie<Nv.Sig>, r: Maybe<Bk.Def>,
   +e: {Sd.Name.is_eq(n, k) == b : Bool}, h: {Nm.Trie.get(Nv.Sig, k, t) == sgm(Gh.bod(r)) : Maybe<&2, Nv.Sig>}) ->
@@ -53,7 +53,7 @@ def dfm(m: Maybe<Bk.Term>, +sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>) -> Mayb
     case Some{+v}:
       Some{Nv.Def.code.of(Nv.Sig.of(Nv.Term.is_fun(v), Nv.Term.arity(v)), sg, k, v)}
     case None{}:
-      None{}
+      m
 
 def name.of(g: Nv.Sig, -sg: Nm.Trie<Nv.Sig>, -n: List<&2, Word(8n)>, -v: Bk.Term) -> {n == Cd.Def.name(Nv.Def.code.of(g, sg, n, v)) : List<&2, Word(8n)>}:
   match g:

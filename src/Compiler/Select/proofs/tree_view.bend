@@ -42,8 +42,8 @@ def View(+x: Ss.Fix, +h: Ss.Here, +v: Fl.Val, +w: Nt.Wd) -> Data:
 
 def view.of(+x: Ss.Fix, +h: Ss.Here, +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +w: Nt.Wd, +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds), q: An.Shape(ds, w, Re.Tree.of(v))) -> View(x, h, v, w):
   match q:
-    case Inl{no}:
-      Inl{no}
+    case Inl{_}:
+      q
     case Inr{Tuple{+p, Tuple{+s, Tuple{+k, Tuple{+u, Tuple{ew, arr}}}}}}:
       Inr{(ds, (f, (p, (s, (k, (u, (ew, Fa.open(x, h, ds, f, v, term, good, p, s, k, arr))))))))}
 
@@ -72,15 +72,15 @@ def count(+p: Nat, +s: Nat, +k: Nat, +u: Bool, +y: Nt.Wd) -> {Nt.Op.run(Nt.Op.co
 
 def depth(k: Nat, t: W.Tr, +ist: Ss.T(W.Tr.is(k, t))) -> {Fl.Val.depth(W.Tr.val(t)) == Some{k} : Maybe<&2, Nat>}:
   match k t:
-    case 0n W.Tr.leaf{+e}:
+    case 0n W.Tr.leaf{_}:
       {==}
     case 1n+(+p) W.Tr.node{+a, +b}:
       %Equal.sym(Maybe<&2, Nat>, Fl.Val.depth(W.Tr.val(a)), Some{p}, depth(p, a, K.and.l(W.Tr.is(p, a), W.Tr.is(p, b), ist))) : {Fl.Depth.node(True{}, _) == Some{1n+p} : Maybe<&2, Nat>}
       {==}
-    case 0n W.Tr.node{+a, +b}:
-      K.ff({Fl.Val.depth(W.Tr.val(W.Tr.node{a, b})) == Some{0n} : Maybe<&2, Nat>}, ist)
-    case 1n+(+p) W.Tr.leaf{+e}:
-      K.ff({Fl.Val.depth(W.Tr.val(W.Tr.leaf{e})) == Some{1n+p} : Maybe<&2, Nat>}, ist)
+    case 0n W.Tr.node{_, _}:
+      K.ff({Fl.Val.depth(W.Tr.val(t)) == Some{0n} : Maybe<&2, Nat>}, ist)
+    case 1n+(+p) W.Tr.leaf{_}:
+      K.ff({Fl.Val.depth(W.Tr.val(t)) == Some{1n+p} : Maybe<&2, Nat>}, ist)
 
 def size.lt(+k: Nat, +le: Gc.Le(k, 31n)) -> {Fl.Size.of(Some{k}) == Some{W.Num(W.Size(k))} : Maybe<&2, Fl.Val>}:
   %Equal.sym(Bool, Nat.is_lt(k, 32n), True{}, K.le.lt(k, 32n, le)) : {Fl.Val.when(_, Some{W.Num(W.Size(k))}) == Some{W.Num(W.Size(k))} : Maybe<&2, Fl.Val>}

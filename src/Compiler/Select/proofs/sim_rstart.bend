@@ -50,14 +50,14 @@ def pass.shift(+x: Ss.Fix, +a: Nat, +p: Nat, +c: Ss.Call, +r: Nt.Res, few: Gc.Le
 # the code runs after a <= 2 steps
 def round.shift(+x: Ss.Fix, +a: Nat, +p: Nat, +c: Ss.Call, +r: Nt.Res, +few: Gc.Le(a, 2n), h: Rd.Round(x, Sn.Code.steps(x), 1n, p, c, r)) -> Rd.Round(x, Nat.add(3n, Gc.Steps(Ss.Fix.max(x))), 3n, Nat.add(a, p), c, r):
   match h:
-    case Inl{e}:
-      Inl{e}
-    case Inr{Inl{e}}:
-      Inr{Inl{e}}
+    case Inl{_}:
+      h
+    case Inr{Inl{_}}:
+      h
     case Inr{Inr{Inl{e}}}:
       Inr{Inr{Inl{Sb.shift.more(x, a, p, r, few, e)}}}
-    case Inr{Inr{Inr{Inl{e}}}}:
-      Inr{Inr{Inr{Inl{e}}}}
+    case Inr{Inr{Inr{Inl{_}}}}:
+      h
     case Inr{Inr{Inr{Inr{Inl{e}}}}}:
       Inr{Inr{Inr{Inr{Inl{next.shift(x, a, p, Ss.Call.step(Ss.Fix.bs(x), c), r, few, e)}}}}}
     case Inr{Inr{Inr{Inr{Inr{e}}}}}:
@@ -80,14 +80,14 @@ def call.next(+x: Ss.Fix, +k: Nat, +n: Nat, +t: Fl.Step, +r: Nt.Res, h: Ss.Ends.
 # a block that ends with a call makes a round
 def ends.round(+x: Ss.Fix, +b: Nat, +k: Nat, +n: Nat, +c: Ss.Call, +r: Nt.Res, h: Ss.Ends(x, b, k, n, Ss.Call.step(Ss.Fix.bs(x), c), r)) -> Rd.Round(x, b, k, n, c, r):
   match h:
-    case Inl{e}:
-      Inl{e}
-    case Inr{Inl{e}}:
-      Inr{Inl{e}}
-    case Inr{Inr{Inl{e}}}:
-      Inr{Inr{Inl{e}}}
-    case Inr{Inr{Inr{Inl{e}}}}:
-      Inr{Inr{Inr{Inl{e}}}}
+    case Inl{_}:
+      h
+    case Inr{Inl{_}}:
+      h
+    case Inr{Inr{Inl{_}}}:
+      h
+    case Inr{Inr{Inr{Inl{_}}}}:
+      h
     case Inr{Inr{Inr{Inr{e}}}}:
       Inr{Inr{Inr{Inr{Inl{call.next(x, k, n, Ss.Call.step(Ss.Fix.bs(x), c), r, e)}}}}}
 

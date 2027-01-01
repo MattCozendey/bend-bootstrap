@@ -71,7 +71,7 @@ def tup.quan(-q: Bk.Quan, -y: Cd.Val, -z: Cd.Val, -p: Bk.Quan, -y2: Cd.Val, -z2:
 # a value of Flow that is no pair but stands for one stands for a pair of the quantity Q1
 def view.q1(w: Maybe<&2, Fl.View>, -E: D.Env, -q: Bk.Quan, -y: Cd.Val, -z: Cd.Val, h: V.Two.is(Fl.View.two(w), E, Cd.Val.tup{q, y, z})) -> {q == Bk.Quan.Q1{} : Bk.Quan}:
   match w:
-    case Some{Fl.View{+k, +vs}}:
+    case Some{Fl.View{_, _}}:
       (+y2, h1) = h
       (+z2, h2) = h1
       (_, h3) = h2
@@ -111,29 +111,29 @@ def whole.den(v: Fl.Val, +E: D.Env, +q: Bk.Quan, +y: Cd.Val, +z: Cd.Val, +d: V.I
     case Fl.Val.tup{Bk.Quan.Q0{}, +a, +b}:
       dead.q0(E, a, b, q, y, z, d, live)
     case Fl.Val.lab{+k}:
-      other.q1(Fl.Val.lab{k}, E, q, y, z, V.val.two(E, Fl.Val.lab{k}, Cd.Val.tup{q, y, z}, d), d)
+      other.q1(v, E, q, y, z, V.val.two(E, v, Cd.Val.tup{q, y, z}, d), d)
     case Fl.Val.rfl{}:
-      other.q1(Fl.Val.rfl{}, E, q, y, z, V.val.two(E, Fl.Val.rfl{}, Cd.Val.tup{q, y, z}, d), d)
+      other.q1(v, E, q, y, z, V.val.two(E, v, Cd.Val.tup{q, y, z}, d), d)
     case Fl.Val.opq{}:
-      other.q1(Fl.Val.opq{}, E, q, y, z, V.val.two(E, Fl.Val.opq{}, Cd.Val.tup{q, y, z}, d), d)
+      other.q1(v, E, q, y, z, V.val.two(E, v, Cd.Val.tup{q, y, z}, d), d)
     case Fl.Val.ctor{+k, +vs}:
-      other.q1(Fl.Val.ctor{k, vs}, E, q, y, z, V.val.two(E, Fl.Val.ctor{k, vs}, Cd.Val.tup{q, y, z}, d), d)
+      other.q1(v, E, q, y, z, V.val.two(E, v, Cd.Val.tup{q, y, z}, d), d)
     case Fl.Val.nat{+n}:
-      other.q1(Fl.Val.nat{n}, E, q, y, z, V.val.two(E, Fl.Val.nat{n}, Cd.Val.tup{q, y, z}, d), d)
+      other.q1(v, E, q, y, z, V.val.two(E, v, Cd.Val.tup{q, y, z}, d), d)
     case Fl.Val.u32{+x}:
-      other.q1(Fl.Val.u32{x}, E, q, y, z, V.val.two(E, Fl.Val.u32{x}, Cd.Val.tup{q, y, z}, d), d)
+      other.q1(v, E, q, y, z, V.val.two(E, v, Cd.Val.tup{q, y, z}, d), d)
     case Fl.Val.word{+n, +w}:
-      other.q1(Fl.Val.word{n, w}, E, q, y, z, V.val.two(E, Fl.Val.word{n, w}, Cd.Val.tup{q, y, z}, d), d)
+      other.q1(v, E, q, y, z, V.val.two(E, v, Cd.Val.tup{q, y, z}, d), d)
     case Fl.Val.odd{+k}:
-      other.q1(Fl.Val.odd{k}, E, q, y, z, V.val.two(E, Fl.Val.odd{k}, Cd.Val.tup{q, y, z}, d), d)
+      other.q1(v, E, q, y, z, V.val.two(E, v, Cd.Val.tup{q, y, z}, d), d)
     case Fl.Val.fun{+f, +vs}:
-      other.q1(Fl.Val.fun{f, vs}, E, q, y, z, V.val.two(E, Fl.Val.fun{f, vs}, Cd.Val.tup{q, y, z}, d), d)
+      other.q1(v, E, q, y, z, V.val.two(E, v, Cd.Val.tup{q, y, z}, d), d)
     case Fl.Val.exp{+f, +vs}:
-      other.q1(Fl.Val.exp{f, vs}, E, q, y, z, V.val.two(E, Fl.Val.exp{f, vs}, Cd.Val.tup{q, y, z}, d), d)
+      other.q1(v, E, q, y, z, V.val.two(E, v, Cd.Val.tup{q, y, z}, d), d)
     case Fl.Val.nil{}:
-      other.q1(Fl.Val.nil{}, E, q, y, z, V.val.two(E, Fl.Val.nil{}, Cd.Val.tup{q, y, z}, d), d)
+      other.q1(v, E, q, y, z, V.val.two(E, v, Cd.Val.tup{q, y, z}, d), d)
     case Fl.Val.con{+a, +b}:
-      other.q1(Fl.Val.con{a, b}, E, q, y, z, V.val.two(E, Fl.Val.con{a, b}, Cd.Val.tup{q, y, z}, d), d)
+      other.q1(v, E, q, y, z, V.val.two(E, v, Cd.Val.tup{q, y, z}, d), d)
 
 # The step
 # --------
@@ -222,9 +222,9 @@ def tup.src(s0: Dr.Sym, +x: R.Cx, +a: Cd.Atom, +b: Cd.Atom, +c2: Cd.Code, +e: Li
       (_, n2) = n1
       (kn, _) = n2
       known.use(x, a, b, c2, e, fs, t, o, env, r, n, h, xs, gs, p, l, u, v, k, i, j, kb, ej, kn, s2)
-    case Dr.Sym.imm{+w}:
+    case Dr.Sym.imm{_}:
       old
-    case Dr.Sym.con{+y1, +y2}:
+    case Dr.Sym.con{_, _}:
       old
 
 def tup.same(c: Bool, +x: R.Cx, +a: Cd.Atom, +b: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
@@ -246,9 +246,9 @@ def tup.sym(y: Dr.Sym, +x: R.Cx, +a: Cd.Atom, +b: Cd.Atom, +c2: Cd.Code, +e: Lis
   match y:
     case Dr.Sym.nam{+kb}:
       tup.same(Nat.is_eq(j, kb), x, a, b, c2, e, fs, t, o, env, r, n, h, xs, gs, p, l, u, v, k, ia, at0, s0, j, so, up, kb, {==}, li, s2, old)
-    case Dr.Sym.imm{+w}:
+    case Dr.Sym.imm{_}:
       old
-    case Dr.Sym.con{+y1, +y2}:
+    case Dr.Sym.con{_, _}:
       old
 
 def tup.other(m: Maybe<&2, Nat>, +y: Dr.Sym, +x: R.Cx, +a: Cd.Atom, +b: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
@@ -279,33 +279,33 @@ def tup.node(nd: Dr.Node, +y: Dr.Sym, +x: R.Cx, +a: Cd.Atom, +b: Cd.Atom, +c2: C
       tup.first(fst, y, x, a, b, c2, e, fs, t, o, env, r, n, h, xs, gs, p, l, u, v, k, ia, at0, so, up, s0, m, li, s2, old)
     case Dr.Node.any{}:
       old
-    case Dr.Node.tup{+q0, +a1, +b1}:
+    case Dr.Node.tup{_, _, _}:
       old
-    case Dr.Node.row{+as}:
+    case Dr.Node.row{_}:
       old
-    case Dr.Node.ctor{+k0, +as}:
+    case Dr.Node.ctor{_, _}:
       old
-    case Dr.Node.norm{+a1}:
+    case Dr.Node.norm{_}:
       old
-    case Dr.Node.view{+k0, +as}:
+    case Dr.Node.view{_, _}:
       old
-    case Dr.Node.two{+l1, +a1, +b1}:
+    case Dr.Node.two{_, _, _}:
       old
-    case Dr.Node.fun{+d0, +f0, +vs}:
+    case Dr.Node.fun{_, _, _}:
       old
-    case Dr.Node.pap{+k0, +d0, +p0}:
+    case Dr.Node.pap{_, _, _}:
       old
-    case Dr.Node.exp{+f0, +vs}:
+    case Dr.Node.exp{_, _}:
       old
-    case Dr.Node.rest{+x0, +i0}:
+    case Dr.Node.rest{_, _}:
       old
-    case Dr.Node.tail{+x0, +i0, +as}:
+    case Dr.Node.tail{_, _, _}:
       old
-    case Dr.Node.open{+i0}:
+    case Dr.Node.open{_}:
       old
-    case Dr.Node.prim{+p0, +a1, +b1}:
+    case Dr.Node.prim{_, _, _}:
       old
-    case Dr.Node.pick{+r0, +a1, +b1, +x0, +y0}:
+    case Dr.Node.pick{_, _, _, _, _}:
       old
 
 def tup.ent(en: Dr.Ent, +ia: Nat, +y: Dr.Sym, +x: R.Cx, +a: Cd.Atom, +b: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
@@ -324,9 +324,9 @@ def tup.look(l0: Dr.Look, +y: Dr.Sym, +x: R.Cx, +a: Cd.Atom, +b: Cd.Atom, +c2: C
   match l0:
     case Dr.Look.nam{+ia, +en}:
       tup.ent(en, ia, y, x, a, b, c2, e, fs, t, o, env, r, n, h, xs, gs, p, l, u, v, k, li, s2, old)
-    case Dr.Look.imm{+w}:
+    case Dr.Look.imm{_}:
       old
-    case Dr.Look.con{+a1, +b1}:
+    case Dr.Look.con{_, _}:
       old
 
 # the tup of the quantity q of a and b
@@ -337,7 +337,7 @@ def tup.act(q: Bk.Quan, +x: R.Cx, +cx: Dr.Ctx, +a: Cd.Atom, +b: Cd.Atom, +c2: Cd
   match q:
     case Bk.Quan.Q1{}:
       tup.look(Dr.Tab.look(t, Dr.Atom.sym(e, a)), Dr.Atom.sym(e, b), x, a, b, c2, e, fs, t, o, env, r, n, h, xs, gs, p, l, u, v, k,
-        T.look.ok(t, x, env, r, St.tab.of(Dr.Run.code{Cd.Code.tup{Bk.Quan.Q1{}, a, b, c2}, e}, fs, t, o, x, env, r, n, h), Dr.Atom.sym(e, a), u, s1), s2, old)
+        T.look.ok(t, x, env, r, St.tab.of(Dr.Run.code{Cd.Code.tup{q, a, b, c2}, e}, fs, t, o, x, env, r, n, h), Dr.Atom.sym(e, a), u, s1), s2, old)
     case Bk.Quan.Q0{}:
       old
     case Bk.Quan.Q2{}:

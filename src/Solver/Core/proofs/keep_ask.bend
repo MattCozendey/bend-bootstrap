@@ -37,15 +37,15 @@ def asks(asked: Asked(), +ks: R.Names(), +q: S.Question, +h: {Sl.Asked.within(as
         {V.Ask.goal(S.Position{k, S.Claim.Proven{}}, Contract.Obey{}, _) == V.Ask.goals{Con{k, Names(rest)}} : V.Ask}
       {==}
     case Con{S.Asked{S.Position{+k, S.Claim.Proven{}}, Contract.Break{}}, +rest}:
-      K.ff({V.Asked.ask(Con{S.Asked{S.Position{k, S.Claim.Proven{}}, Contract.Break{}}, rest}, q) == V.Ask.goals{Con{k, Names(rest)}} : V.Ask}, h)
-    case Con{S.Asked{S.Position{+k, S.Claim.Proven{}}, Contract.Ignore{}}, +rest}:
+      K.ff({V.Asked.ask(asked, q) == V.Ask.goals{Con{k, Names(rest)}} : V.Ask}, h)
+    case Con{S.Asked{S.Position{_, S.Claim.Proven{}}, Contract.Ignore{}}, +rest}:
       asks(rest, ks, q, h)
-    case Con{S.Asked{S.Position{+k, S.Claim.True{}}, Contract.Ignore{}}, +rest}:
+    case Con{S.Asked{S.Position{_, S.Claim.True{}}, Contract.Ignore{}}, +rest}:
       asks(rest, ks, q, h)
     case Con{S.Asked{S.Position{+k, S.Claim.True{}}, Contract.Obey{}}, +rest}:
-      K.ff({V.Asked.ask(Con{S.Asked{S.Position{k, S.Claim.True{}}, Contract.Obey{}}, rest}, q) == V.Ask.goals{Con{k, Names(rest)}} : V.Ask}, h)
+      K.ff({V.Asked.ask(asked, q) == V.Ask.goals{Con{k, Names(rest)}} : V.Ask}, h)
     case Con{S.Asked{S.Position{+k, S.Claim.True{}}, Contract.Break{}}, +rest}:
-      K.ff({V.Asked.ask(Con{S.Asked{S.Position{k, S.Claim.True{}}, Contract.Break{}}, rest}, q) == V.Ask.goals{Con{k, Names(rest)}} : V.Ask}, h)
+      K.ff({V.Asked.ask(asked, q) == V.Ask.goals{Con{k, Names(rest)}} : V.Ask}, h)
 
 def asked_in(asked: Asked(), +ks: R.Names(), +h: {Sl.Asked.within(asked, ks) == True{} : Bool}) -> {Th.Names.within(Names(asked), ks) == True{} : Bool}:
   match asked:
@@ -55,9 +55,9 @@ def asked_in(asked: Asked(), +ks: R.Names(), +h: {Sl.Asked.within(asked, ks) == 
       K.and.i(Th.Names.has(ks, k), Th.Names.within(Names(rest), ks), K.and.l(Th.Names.has(ks, k), Sl.Asked.within(rest, ks), h), asked_in(rest, ks, K.and.r(Th.Names.has(ks, k), Sl.Asked.within(rest, ks), h)))
     case Con{S.Asked{S.Position{+k, S.Claim.Proven{}}, Contract.Break{}}, +rest}:
       K.ff({Th.Names.within(Con{k, Names(rest)}, ks) == True{} : Bool}, h)
-    case Con{S.Asked{S.Position{+k, S.Claim.Proven{}}, Contract.Ignore{}}, +rest}:
+    case Con{S.Asked{S.Position{_, S.Claim.Proven{}}, Contract.Ignore{}}, +rest}:
       asked_in(rest, ks, h)
-    case Con{S.Asked{S.Position{+k, S.Claim.True{}}, Contract.Ignore{}}, +rest}:
+    case Con{S.Asked{S.Position{_, S.Claim.True{}}, Contract.Ignore{}}, +rest}:
       asked_in(rest, ks, h)
     case Con{S.Asked{S.Position{+k, S.Claim.True{}}, Contract.Obey{}}, +rest}:
       K.ff({Th.Names.within(Con{k, Names(rest)}, ks) == True{} : Bool}, h)
@@ -72,7 +72,7 @@ def None_(m: Maybe<&2, V.Misnamed>) -> Data:
 
 def found_step(m: Maybe<&2, Bool>, +k: R.Name(), +rest: Maybe<&2, V.Misnamed>, h: {Ck.is_marked(m) == True{} : Bool}, r: None_(rest)) -> None_(V.Name.missing(m, k, rest)):
   match m:
-    case Some{b}:
+    case Some{_}:
       r
     case None{}:
       K.ff(None_(Some{V.Misnamed{False{}, k}}), h)
@@ -81,7 +81,7 @@ def none_bad(asked: Asked(), +ns: R.Names(), +h: {Th.Names.within(Sl.Asked.names
   match asked:
     case Nil{}:
       {==}
-    case Con{S.Asked{S.Position{+k, cl}, t}, +rest}:
+    case Con{S.Asked{S.Position{+k, _}, _}, +rest}:
       found_step(Nm.Trie.get(Bool, k, V.Names.of(ns)), k, V.Asked.bad(rest, V.Names.of(ns)),
         (%Equal.sym(Bool, Y.Marks.has(k, V.Names.of(ns)), Th.Names.has(ns, k), Bo.named(ns, k)) : {_ == True{} : Bool}; K.and.l(Th.Names.has(ns, k), Th.Names.within(Sl.Asked.names(rest), ns), h)),
         none_bad(rest, ns, K.and.r(Th.Names.has(ns, k), Th.Names.within(Sl.Asked.names(rest), ns), h)))
@@ -91,7 +91,7 @@ def not_none(-G: Type, -m: V.Misnamed, h: None_(Some{m})) -> G:
 
 def named_step(m: Maybe<&2, Bool>, +k: R.Name(), +rest: Maybe<&2, V.Misnamed>, -b: Bool, h: None_(V.Name.missing(m, k, rest)), go: None_(rest) -> {b == True{} : Bool}) -> {Bool.and(Ck.is_marked(m), b) == True{} : Bool}:
   match m:
-    case Some{x}:
+    case Some{_}:
       go(h)
     case None{}:
       not_none({False{} == True{} : Bool}, V.Misnamed{False{}, k}, h)
@@ -100,7 +100,7 @@ def bad_named(asked: Asked(), +ns: R.Names(), h: None_(V.Asked.bad(asked, V.Name
   match asked:
     case Nil{}:
       {==}
-    case Con{S.Asked{S.Position{+k, cl}, t}, +rest}:
+    case Con{S.Asked{S.Position{+k, _}, _}, +rest}:
       %Bo.named(ns, k) : {Bool.and(_, Th.Names.within(Sl.Asked.names(rest), ns)) == True{} : Bool}
       named_step(Nm.Trie.get(Bool, k, V.Names.of(ns)), k, V.Asked.bad(rest, V.Names.of(ns)), Th.Names.within(Sl.Asked.names(rest), ns), h, x => bad_named(rest, ns, x))
 
@@ -120,11 +120,11 @@ def listed_names(asked: Asked(), +ns: R.Names(), +h: {Th.Names.within(Sl.Asked.n
   match asked:
     case Nil{}:
       {==}
-    case Con{S.Asked{S.Position{+k, cl}, Contract.Ignore{}}, +rest}:
+    case Con{S.Asked{S.Position{+k, _}, Contract.Ignore{}}, +rest}:
       listed_names(rest, ns, K.and.r(Th.Names.has(ns, k), Th.Names.within(Sl.Asked.names(rest), ns), h))
-    case Con{S.Asked{S.Position{+k, cl}, Contract.Obey{}}, +rest}:
+    case Con{S.Asked{S.Position{+k, _}, Contract.Obey{}}, +rest}:
       listed_step(k, Names(rest), ns, Th.Names.within(Sl.Asked.names(rest), ns), h, listed_names(rest, ns, K.and.r(Th.Names.has(ns, k), Th.Names.within(Sl.Asked.names(rest), ns), h)))
-    case Con{S.Asked{S.Position{+k, cl}, Contract.Break{}}, +rest}:
+    case Con{S.Asked{S.Position{+k, _}, Contract.Break{}}, +rest}:
       listed_step(k, Names(rest), ns, Th.Names.within(Sl.Asked.names(rest), ns), h, listed_names(rest, ns, K.and.r(Th.Names.has(ns, k), Th.Names.within(Sl.Asked.names(rest), ns), h)))
 
 def listed_in(q: S.Question, +ns: R.Names(), h: {Th.Names.within(Sl.Question.names(q), ns) == True{} : Bool}) -> {Th.Names.within(Question.names(q), ns) == True{} : Bool}:
@@ -146,8 +146,8 @@ def question_asks(q: S.Question, +ks: R.Names(), +ns: R.Names(), h: {Sl.Question
   match q:
     case S.Question{+asked, Contract.Ignore{}}:
       %Equal.sym(Maybe<&2, V.Misnamed>, V.Asked.bad(asked, V.Names.of(ns)), None{}, none_bad(asked, ns, hb)) : {V.Ask.rest(_, asked, Contract.Ignore{}) == V.Ask.goals{Names(asked)} : V.Ask}
-      asks(asked, ks, S.Question{asked, Contract.Ignore{}}, h)
+      asks(asked, ks, q, h)
     case S.Question{+asked, Contract.Obey{}}:
-      K.ff({V.Question.ask(S.Question{asked, Contract.Obey{}}, V.Names.of(ns)) == V.Ask.goals{Names(asked)} : V.Ask}, h)
+      K.ff({V.Question.ask(q, V.Names.of(ns)) == V.Ask.goals{Names(asked)} : V.Ask}, h)
     case S.Question{+asked, Contract.Break{}}:
-      K.ff({V.Question.ask(S.Question{asked, Contract.Break{}}, V.Names.of(ns)) == V.Ask.goals{Names(asked)} : V.Ask}, h)
+      K.ff({V.Question.ask(q, V.Names.of(ns)) == V.Ask.goals{Names(asked)} : V.Ask}, h)

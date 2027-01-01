@@ -50,29 +50,29 @@ def none.of(rest: Fl.Val, +E: D.Env, +ys: Cd.Val, +d: R.Is(D.Val.den(E, rest), y
     case Fl.Val.nil{}:
       ({==}, Ki.some.inj(Cd.Val, Cd.Val.nil{}, ys, d))
     case Fl.Val.con{+v, +r}:
-      succ.no(R.P2({Fl.Val.nil{} == Fl.Val.con{v, r} : Fl.Val}, {Cd.Val.nil{} == ys : Cd.Val}), Fl.Val.length(r), l)
+      succ.no(R.P2({Fl.Val.nil{} == rest : Fl.Val}, {Cd.Val.nil{} == ys : Cd.Val}), Fl.Val.length(r), l)
     case Fl.Val.lab{+k}:
-      term.list(ys, R.P2({Fl.Val.nil{} == Fl.Val.lab{k} : Fl.Val}, {Cd.Val.nil{} == ys : Cd.Val}), Equal.sym(Bool, True{}, Ks.Val.is_term(ys), V.val.term(E, Fl.Val.lab{k}, ys, d)), t)
+      term.list(ys, R.P2({Fl.Val.nil{} == rest : Fl.Val}, {Cd.Val.nil{} == ys : Cd.Val}), Equal.sym(Bool, True{}, Ks.Val.is_term(ys), V.val.term(E, rest, ys, d)), t)
     case Fl.Val.rfl{}:
-      term.list(ys, R.P2({Fl.Val.nil{} == Fl.Val.rfl{} : Fl.Val}, {Cd.Val.nil{} == ys : Cd.Val}), Equal.sym(Bool, True{}, Ks.Val.is_term(ys), V.val.term(E, Fl.Val.rfl{}, ys, d)), t)
+      term.list(ys, R.P2({Fl.Val.nil{} == rest : Fl.Val}, {Cd.Val.nil{} == ys : Cd.Val}), Equal.sym(Bool, True{}, Ks.Val.is_term(ys), V.val.term(E, rest, ys, d)), t)
     case Fl.Val.opq{}:
-      term.list(ys, R.P2({Fl.Val.nil{} == Fl.Val.opq{} : Fl.Val}, {Cd.Val.nil{} == ys : Cd.Val}), Equal.sym(Bool, True{}, Ks.Val.is_term(ys), V.val.term(E, Fl.Val.opq{}, ys, d)), t)
+      term.list(ys, R.P2({Fl.Val.nil{} == rest : Fl.Val}, {Cd.Val.nil{} == ys : Cd.Val}), Equal.sym(Bool, True{}, Ks.Val.is_term(ys), V.val.term(E, rest, ys, d)), t)
     case Fl.Val.tup{+q, +a, +b}:
-      term.list(ys, R.P2({Fl.Val.nil{} == Fl.Val.tup{q, a, b} : Fl.Val}, {Cd.Val.nil{} == ys : Cd.Val}), Equal.sym(Bool, True{}, Ks.Val.is_term(ys), V.val.term(E, Fl.Val.tup{q, a, b}, ys, d)), t)
+      term.list(ys, R.P2({Fl.Val.nil{} == rest : Fl.Val}, {Cd.Val.nil{} == ys : Cd.Val}), Equal.sym(Bool, True{}, Ks.Val.is_term(ys), V.val.term(E, rest, ys, d)), t)
     case Fl.Val.ctor{+k, +a}:
-      term.list(ys, R.P2({Fl.Val.nil{} == Fl.Val.ctor{k, a} : Fl.Val}, {Cd.Val.nil{} == ys : Cd.Val}), Equal.sym(Bool, True{}, Ks.Val.is_term(ys), V.val.term(E, Fl.Val.ctor{k, a}, ys, d)), t)
+      term.list(ys, R.P2({Fl.Val.nil{} == rest : Fl.Val}, {Cd.Val.nil{} == ys : Cd.Val}), Equal.sym(Bool, True{}, Ks.Val.is_term(ys), V.val.term(E, rest, ys, d)), t)
     case Fl.Val.nat{+k}:
-      term.list(ys, R.P2({Fl.Val.nil{} == Fl.Val.nat{k} : Fl.Val}, {Cd.Val.nil{} == ys : Cd.Val}), Equal.sym(Bool, True{}, Ks.Val.is_term(ys), V.val.term(E, Fl.Val.nat{k}, ys, d)), t)
+      term.list(ys, R.P2({Fl.Val.nil{} == rest : Fl.Val}, {Cd.Val.nil{} == ys : Cd.Val}), Equal.sym(Bool, True{}, Ks.Val.is_term(ys), V.val.term(E, rest, ys, d)), t)
     case Fl.Val.u32{+k}:
-      term.list(ys, R.P2({Fl.Val.nil{} == Fl.Val.u32{k} : Fl.Val}, {Cd.Val.nil{} == ys : Cd.Val}), Equal.sym(Bool, True{}, Ks.Val.is_term(ys), V.val.term(E, Fl.Val.u32{k}, ys, d)), t)
+      term.list(ys, R.P2({Fl.Val.nil{} == rest : Fl.Val}, {Cd.Val.nil{} == ys : Cd.Val}), Equal.sym(Bool, True{}, Ks.Val.is_term(ys), V.val.term(E, rest, ys, d)), t)
     case Fl.Val.word{+k, +a}:
-      term.list(ys, R.P2({Fl.Val.nil{} == Fl.Val.word{k, a} : Fl.Val}, {Cd.Val.nil{} == ys : Cd.Val}), Equal.sym(Bool, True{}, Ks.Val.is_term(ys), V.val.term(E, Fl.Val.word{k, a}, ys, d)), t)
+      term.list(ys, R.P2({Fl.Val.nil{} == rest : Fl.Val}, {Cd.Val.nil{} == ys : Cd.Val}), Equal.sym(Bool, True{}, Ks.Val.is_term(ys), V.val.term(E, rest, ys, d)), t)
     case Fl.Val.odd{+k}:
-      Sy.no.use(R.P2({Fl.Val.nil{} == Fl.Val.odd{k} : Fl.Val}, {Cd.Val.nil{} == ys : Cd.Val}), ys, d)
+      Sy.no.use(R.P2({Fl.Val.nil{} == rest : Fl.Val}, {Cd.Val.nil{} == ys : Cd.Val}), ys, d)
     case Fl.Val.fun{+k, +a}:
-      term.list(ys, R.P2({Fl.Val.nil{} == Fl.Val.fun{k, a} : Fl.Val}, {Cd.Val.nil{} == ys : Cd.Val}), Equal.sym(Bool, True{}, Ks.Val.is_term(ys), V.val.term(E, Fl.Val.fun{k, a}, ys, d)), t)
+      term.list(ys, R.P2({Fl.Val.nil{} == rest : Fl.Val}, {Cd.Val.nil{} == ys : Cd.Val}), Equal.sym(Bool, True{}, Ks.Val.is_term(ys), V.val.term(E, rest, ys, d)), t)
     case Fl.Val.exp{+k, +a}:
-      term.list(ys, R.P2({Fl.Val.nil{} == Fl.Val.exp{k, a} : Fl.Val}, {Cd.Val.nil{} == ys : Cd.Val}), Equal.sym(Bool, True{}, Ks.Val.is_term(ys), V.val.term(E, Fl.Val.exp{k, a}, ys, d)), t)
+      term.list(ys, R.P2({Fl.Val.nil{} == rest : Fl.Val}, {Cd.Val.nil{} == ys : Cd.Val}), Equal.sym(Bool, True{}, Ks.Val.is_term(ys), V.val.term(E, rest, ys, d)), t)
 
 # there are no values
 def none.use(+env: Fl.Val, +ys: Cd.Val, +E: D.Env, -G: Fl.Val -> Cd.Val -> Type, +d: R.Is(D.Val.den(E, env), ys), +t: R.True(Ks.Val.are_terms(ys)), +l: {Fl.Val.length(env) == 0n : Nat}, f: G(Fl.Val.nil{}, Cd.Val.nil{})) -> G(env, ys):
@@ -93,29 +93,29 @@ def more.use(env: Fl.Val, +ys: Cd.Val, +E: D.Env, +n: Nat, -G: Fl.Val -> Cd.Val 
     @+lr: {Fl.Val.length(rest) == n : Nat} -> G(Fl.Val.con{v, rest}, Cd.Val.con{y, zs})) -> G(env, ys):
   match env:
     case Fl.Val.con{+v, +rest}:
-      Sy.con.use(D.Val.den(E, v), D.Val.den(E, rest), z => @+t: R.True(Ks.Val.are_terms(z)) -> G(Fl.Val.con{v, rest}, z), ys, d,
+      Sy.con.use(D.Val.den(E, v), D.Val.den(E, rest), z => @+t: R.True(Ks.Val.are_terms(z)) -> G(env, z), ys, d,
         y => zs => dv => dr => t => f(v, rest, y, zs, dv, dr, K.and.l(Ks.Val.is_term(y), Ks.Val.are_terms(zs), t), K.and.r(Ks.Val.is_term(y), Ks.Val.are_terms(zs), t), Equal.cong(Nat, Nat, m => pred(m), 1n+Fl.Val.length(rest), 1n+n, l)))(t)
     case Fl.Val.nil{}:
-      zero.no(G(Fl.Val.nil{}, ys), n, l)
+      zero.no(G(env, ys), n, l)
     case Fl.Val.lab{+k}:
-      zero.no(G(Fl.Val.lab{k}, ys), n, l)
+      zero.no(G(env, ys), n, l)
     case Fl.Val.rfl{}:
-      zero.no(G(Fl.Val.rfl{}, ys), n, l)
+      zero.no(G(env, ys), n, l)
     case Fl.Val.opq{}:
-      zero.no(G(Fl.Val.opq{}, ys), n, l)
+      zero.no(G(env, ys), n, l)
     case Fl.Val.tup{+q, +a, +b}:
-      zero.no(G(Fl.Val.tup{q, a, b}, ys), n, l)
+      zero.no(G(env, ys), n, l)
     case Fl.Val.ctor{+k, +a}:
-      zero.no(G(Fl.Val.ctor{k, a}, ys), n, l)
+      zero.no(G(env, ys), n, l)
     case Fl.Val.nat{+k}:
-      zero.no(G(Fl.Val.nat{k}, ys), n, l)
+      zero.no(G(env, ys), n, l)
     case Fl.Val.u32{+k}:
-      zero.no(G(Fl.Val.u32{k}, ys), n, l)
+      zero.no(G(env, ys), n, l)
     case Fl.Val.word{+k, +a}:
-      zero.no(G(Fl.Val.word{k, a}, ys), n, l)
+      zero.no(G(env, ys), n, l)
     case Fl.Val.odd{+k}:
-      zero.no(G(Fl.Val.odd{k}, ys), n, l)
+      zero.no(G(env, ys), n, l)
     case Fl.Val.fun{+k, +a}:
-      zero.no(G(Fl.Val.fun{k, a}, ys), n, l)
+      zero.no(G(env, ys), n, l)
     case Fl.Val.exp{+k, +a}:
-      zero.no(G(Fl.Val.exp{k, a}, ys), n, l)
+      zero.no(G(env, ys), n, l)

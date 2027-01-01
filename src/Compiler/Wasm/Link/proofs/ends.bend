@@ -54,7 +54,7 @@ def last(bs: Labels(), +fx: Ex.Wasm.Fixed, +callers: Do.Frames(), +cs: Do.Asks()
   R.Goes(fx, S.At(S.Env{bs, 1n, callers, cs}, Nil{}, Con{v, st}, ls, s), R.Cfg.returned([v], callers, s, cs), 1n+Depth(bs), 0n):
   match bs:
     case Nil{}:
-      R.one(fx, S.At(S.Env.top(callers, cs), Nil{}, Con{v, st}, ls, s), R.Cfg.returned([v], callers, s, cs), 0n, S.last(fx, callers, cs, v, st, ls, s))
+      R.one(fx, S.At(S.Env.top(callers, cs), bs, Con{v, st}, ls, s), R.Cfg.returned([v], callers, s, cs), 0n, S.last(fx, callers, cs, v, st, ls, s))
     case Con{+b, +rest}:
       (h1, h2) = h
       last.block(b, rest, fx, callers, cs, v, st, ls, s, h1, last(rest, fx, callers, cs, v, st, ls, s, h2))

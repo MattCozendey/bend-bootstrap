@@ -19,7 +19,7 @@ def Def.body(d: Maybe<Bk.Def>) -> Maybe<Bk.Term>:
     case Some{Bk.Def{_, _, v, _}}:
       Some{v}
     case None{}:
-      None{}
+      d
 
 # each name that can run in t has the same body in ps as in ds: a type, and the motive of a
 # rewrite, never run

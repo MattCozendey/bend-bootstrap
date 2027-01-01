@@ -102,9 +102,9 @@ def Way.open(w: Way) -> U32:
 def Way.put(ws: List<&2, Way>, +w: Way, +n: U32) -> List<&2, Way>:
   match ws:
     case Nil{}:
-      Con{w, Nil{}}
+      Con{w, ws}
     case Con{+v, +rest}:
-      Bool.pick(List<&2, Way>, U32.is_le(Way.open(v), n), Con{w, Con{v, rest}}, Con{v, Way.put(rest, w, n)})
+      Bool.pick(List<&2, Way>, U32.is_le(Way.open(v), n), Con{w, ws}, Con{v, Way.put(rest, w, n)})
 
 def Rule.put(ws: List<&2, List<&2, U32>>, q: K.Q, +e: U32, +t: U32, +self: U32, +out: List<&2, Way>) -> Ways:
   match ws:

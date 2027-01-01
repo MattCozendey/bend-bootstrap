@@ -54,7 +54,7 @@ type Two<-ds: List<&2, Bk.Def>, -T: Bk.Term, -v: Bk.Term> is Data:
 
 def two_of(-ds: List<&2, Bk.Def>, -i: Nat, -k: Pb.Name(), +T: Bk.Term, +v: Bk.Term, -o: Bool, at: {List.get(&2, Bk.Def, ds, i) == Some{Bk.Def{k, T, v, o}} : Maybe<&2, Bk.Def>}, g: I.Good<ds, i>) -> Two<ds, T, v>:
   match g:
-    case I.Good{k1, +T1, +v1, o1, at1, fi, pT, pv, ec, lv}:
+    case I.Good{k1, +T1, +v1, o1, at1, _, pT, pv, _, _}:
       +e = Equal.trans(Maybe<&2, Bk.Def>, Some{Bk.Def{k1, T1, v1, o1}}, List.get(&2, Bk.Def, ds, i), Some{Bk.Def{k, T, v, o}}, Equal.sym(Maybe<&2, Bk.Def>, List.get(&2, Bk.Def, ds, i), Some{Bk.Def{k1, T1, v1, o1}}, at1), at)
       %Equal.cong(Maybe<&2, Bk.Def>, Bk.Term, z => Rc.Got.T(z), Some{Bk.Def{k1, T1, v1, o1}}, Some{Bk.Def{k, T, v, o}}, e) : Two<ds, _, v>
       %Equal.cong(Maybe<&2, Bk.Def>, Bk.Term, z => Rc.Got.v(z), Some{Bk.Def{k1, T1, v1, o1}}, Some{Bk.Def{k, T, v, o}}, e) : Two<ds, T1, _>
@@ -89,7 +89,7 @@ def two_ran(+ds: List<&2, Bk.Def>, +ks: Pc.Ks(), +self: U32, -c: St.Ctx, +ed: {S
 def live_of(-ds: List<&2, Bk.Def>, -i: Nat, -k: Pb.Name(), -T: Bk.Term, -v: Bk.Term, -o: Bool, at: {List.get(&2, Bk.Def, ds, i) == Some{Bk.Def{k, T, v, o}} : Maybe<&2, Bk.Def>}, g: I.Good<ds, i>)
   -> Ar.Both<{Th.Term.is_closed(v, 0n) == True{} : Bool}, {Lv.Def.is_live(ds, i, v) == True{} : Bool}>:
   match g:
-    case I.Good{k1, +T1, +v1, o1, at1, fi, pT, pv, ec, lv}:
+    case I.Good{k1, +T1, +v1, o1, at1, _, _, _, ec, lv}:
       %Equal.cong(Maybe<&2, Bk.Def>, Bk.Term, z => Rc.Got.v(z), Some{Bk.Def{k1, T1, v1, o1}}, Some{Bk.Def{k, T, v, o}},
           Equal.trans(Maybe<&2, Bk.Def>, Some{Bk.Def{k1, T1, v1, o1}}, List.get(&2, Bk.Def, ds, i), Some{Bk.Def{k, T, v, o}}, Equal.sym(Maybe<&2, Bk.Def>, List.get(&2, Bk.Def, ds, i), Some{Bk.Def{k1, T1, v1, o1}}, at1), at)) :
         Ar.Both<{Th.Term.is_closed(_, 0n) == True{} : Bool}, {Lv.Def.is_live(ds, i, _) == True{} : Bool}>
@@ -150,11 +150,11 @@ def mine_found(+ds: List<&2, Bk.Def>, +ks: Pc.Ks(), +hw: Rc.Closed.in(ds, ks), +
 def drop_get(ds: List<&2, Bk.Def>, i: Nat, -d: Bk.Def, -r: List<&2, Bk.Def>, e: {Pa.drop(ds, i) == Con{d, r} : List<&2, Bk.Def>}) -> {List.get(&2, Bk.Def, ds, i) == Some{d} : Maybe<&2, Bk.Def>}:
   match ds i:
     case Nil{} 0n:
-      Pa.no_con({List.get(&2, Bk.Def, Nil{}, 0n) == Some{d} : Maybe<&2, Bk.Def>}, d, r, e)
+      Pa.no_con({List.get(&2, Bk.Def, ds, 0n) == Some{d} : Maybe<&2, Bk.Def>}, d, r, e)
     case Nil{} 1n+p:
-      Pa.no_con({List.get(&2, Bk.Def, Nil{}, 1n+p) == Some{d} : Maybe<&2, Bk.Def>}, d, r, e)
+      Pa.no_con({List.get(&2, Bk.Def, ds, 1n+p) == Some{d} : Maybe<&2, Bk.Def>}, d, r, e)
     case Con{+d1, +rest} 0n:
-      Equal.cong(List<&2, Bk.Def>, Maybe<&2, Bk.Def>, z => List.get(&2, Bk.Def, z, 0n), Con{d1, rest}, Con{d, r}, e)
+      Equal.cong(List<&2, Bk.Def>, Maybe<&2, Bk.Def>, z => List.get(&2, Bk.Def, z, 0n), ds, Con{d, r}, e)
     case Con{_, rest} 1n+p:
       drop_get(rest, p, d, r, e)
 
@@ -173,19 +173,19 @@ def mine_if(h: Bool, +ds: List<&2, Bk.Def>, +ks: Pc.Ks(), +hw: Rc.Closed.in(ds, 
 def typeds_step(h: Bool, +ds: List<&2, Bk.Def>, +ks: Pc.Ks(), -i: Nat, +k: Pb.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, -r: List<&2, Bk.Def>, m: Some.mine<h, ds, ks, i, T, v>, later: Pa.Typeds(D.Defs.keep(ds, ks), r))
   -> Pa.Typeds(D.Defs.keep(ds, ks), D.Defs.keep.if(h, Bk.Def{k, T, v, o}, r)):
   match h m:
-    case True{} In{Mine{pT, pv, ec, lv}}:
+    case True{} In{Mine{pT, pv, ec, _}}:
       (Th.Def.Typed{k, T, v, o, TD.TypedD.th(D.Defs.keep(ds, ks), Nil{}, T, Th.Term.T1(), pT), TD.TypedD.th(D.Defs.keep(ds, ks), Nil{}, v, T, pv), ec, {==}}, later)
     case True{} Out{e}:
-      K.ff(Pa.Typeds(D.Defs.keep(ds, ks), Con{Bk.Def{k, T, v, o}, r}), Equal.sym(Bool, True{}, False{}, e))
+      K.ff(Pa.Typeds(D.Defs.keep(ds, ks), Con{Bk.Def{k, T, v, o}, r}), Equal.sym(Bool, h, False{}, e))
     case False{} _:
       later
 
 def live_step(h: Bool, -ds: List<&2, Bk.Def>, -ks: Pc.Ks(), -i: Nat, -T: Bk.Term, -v: Bk.Term, m: Some.mine<h, ds, ks, i, T, v>) -> Pa.Live.if(h, ds, i, v):
   match h m:
-    case True{} In{Mine{pT, pv, ec, lv}}:
+    case True{} In{Mine{_, _, _, lv}}:
       lv
     case True{} Out{e}:
-      K.ff({Lv.Def.is_live(ds, i, v) == True{} : Bool}, Equal.sym(Bool, True{}, False{}, e))
+      K.ff({Lv.Def.is_live(ds, i, v) == h : Bool}, Equal.sym(Bool, h, False{}, e))
     case False{} _:
       Unit{}
 

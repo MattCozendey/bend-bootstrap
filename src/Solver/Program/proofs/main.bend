@@ -33,7 +33,7 @@ def bytes_of(-i: D.Instance, page: Maybe<&2, P.Reply>) -> {Pp.Page.bytes(Mn.Repl
   match page:
     case None{}:
       {==}
-    case Some{r}:
+    case Some{_}:
       {==}
 
 def lists_sub_refl(-A: Data, -xs: List<&2, A>) -> W.Lists.Sub(A, xs, xs):
@@ -44,7 +44,7 @@ def lists_equiv_refl(-A: Data, -xs: List<&2, A>) -> W.Lists.Equiv(A, xs, xs):
 
 def row_same_refl(r: Sl.Row) -> W.Row.Same(r, r):
   match r:
-    case Sl.Row{at, v, ws, hs}:
+    case Sl.Row{_, _, ws, hs}:
       Tuple{{==}, Tuple{{==}, Tuple{lists_equiv_refl(List<&2, Bk.Term>, ws), lists_equiv_refl(Sl.Hint, hs)}}}
 
 def rows_sub_refl(-xs: List<&2, Sl.Row>) -> W.Rows.Sub(xs, xs):
@@ -59,27 +59,27 @@ def matches_of_write(+i: D.Instance, +batch: List<&2, D.Question>, -raw: P.Bytes
       e
     case Some{P.Reply{+rs, +left, +done}} hs e:
       Tuple{rs, Tuple{left, Tuple{done, Tuple{
-        (%Equal.sym(P.Bytes(), raw, Rp.Reply.write(i, Some{P.Reply{rs, left, done}}), e) : {Rp.Reply.read(i, _) == Some{P.Reply{rs, left, done}} : Maybe<&2, P.Reply>};
-          Rpp.reads()(i, batch, Some{P.Reply{rs, left, done}}, hs)),
+        (%Equal.sym(P.Bytes(), raw, Rp.Reply.write(i, page), e) : {Rp.Reply.read(i, _) == page : Maybe<&2, P.Reply>};
+          Rpp.reads()(i, batch, page, hs)),
         Tuple{{==}, Tuple{{==}, rows_equiv_refl(rs)}}}}}}
 
 def said_none_bytes(x: W.State<Pp.solver()>, -b: P.Bytes(), +c: P.Cmd, h: M.State.Has(Pp.solver(), x, P.Sent.bytes{b})) -> {M.Said(~Pp.solver(), ~Pp.rows(), x, c) == None{} : Maybe<&2, P.Reply>}:
   match x h:
     case W.State.bytes{_} _:
       {==}
-    case W.State.book{k} h:
-      Empty.absurd({M.Said(~Pp.solver(), ~Pp.rows(), W.State.book{k}, c) == None{} : Maybe<&2, P.Reply>}, h)
-    case W.State.asked{k} h:
-      Empty.absurd({M.Said(~Pp.solver(), ~Pp.rows(), W.State.asked{k}, c) == None{} : Maybe<&2, P.Reply>}, h)
+    case W.State.book{_} h:
+      Empty.absurd({M.Said(~Pp.solver(), ~Pp.rows(), x, c) == None{} : Maybe<&2, P.Reply>}, h)
+    case W.State.asked{_} h:
+      Empty.absurd({M.Said(~Pp.solver(), ~Pp.rows(), x, c) == None{} : Maybe<&2, P.Reply>}, h)
 
 def said_none_book(x: W.State<Pp.solver()>, -i: D.Instance, +c: P.Cmd, h: M.State.Has(Pp.solver(), x, P.Sent.book{i})) -> {M.Said(~Pp.solver(), ~Pp.rows(), x, c) == None{} : Maybe<&2, P.Reply>}:
   match x h:
-    case W.State.bytes{k} h:
-      Empty.absurd({M.Said(~Pp.solver(), ~Pp.rows(), W.State.bytes{k}, c) == None{} : Maybe<&2, P.Reply>}, h)
+    case W.State.bytes{_} h:
+      Empty.absurd({M.Said(~Pp.solver(), ~Pp.rows(), x, c) == None{} : Maybe<&2, P.Reply>}, h)
     case W.State.book{_} _:
       {==}
-    case W.State.asked{k} h:
-      Empty.absurd({M.Said(~Pp.solver(), ~Pp.rows(), W.State.asked{k}, c) == None{} : Maybe<&2, P.Reply>}, h)
+    case W.State.asked{_} h:
+      Empty.absurd({M.Said(~Pp.solver(), ~Pp.rows(), x, c) == None{} : Maybe<&2, P.Reply>}, h)
 
 def matches_at(+rs: List<&2, P.Cmd>, +c: P.Cmd, -raw: P.Bytes(), y: P.Sent, +ey: {M.Sent.at(rs) == y : P.Sent},
   e: {raw == Rp.Reply.write(P.Sent.instance(y), M.Said(~Pp.solver(), ~Pp.rows(), M.At(~Pp.solver(), ~Pp.edit(), rs), c)) : P.Bytes()}) ->
@@ -87,8 +87,8 @@ def matches_at(+rs: List<&2, P.Cmd>, +c: P.Cmd, -raw: P.Bytes(), y: P.Sent, +ey:
   match y ey e:
     case P.Sent.bytes{+b} +ey e:
       +en = said_none_bytes(M.At(~Pp.solver(), ~Pp.edit(), rs), b, c, (%ey : M.State.Has(Pp.solver(), M.At(~Pp.solver(), ~Pp.edit(), rs), _); Pp.has(rs)))
-      %Equal.sym(Maybe<&2, P.Reply>, M.Said(~Pp.solver(), ~Pp.rows(), M.At(~Pp.solver(), ~Pp.edit(), rs), c), None{}, en) : W.Reply.Matches(P.Sent.instance(P.Sent.bytes{b}), raw, _)
-      %en : {raw == Rp.Reply.write(P.Sent.instance(P.Sent.bytes{b}), _) : P.Bytes()}
+      %Equal.sym(Maybe<&2, P.Reply>, M.Said(~Pp.solver(), ~Pp.rows(), M.At(~Pp.solver(), ~Pp.edit(), rs), c), None{}, en) : W.Reply.Matches(P.Sent.instance(y), raw, _)
+      %en : {raw == Rp.Reply.write(P.Sent.instance(y), _) : P.Bytes()}
       e
     case P.Sent.book{+i} +ey e:
       +en = said_none_book(M.At(~Pp.solver(), ~Pp.edit(), rs), i, c, (%ey : M.State.Has(Pp.solver(), M.At(~Pp.solver(), ~Pp.edit(), rs), _); Pp.has(rs)))

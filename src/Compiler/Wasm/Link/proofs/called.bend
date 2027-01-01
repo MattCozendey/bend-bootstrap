@@ -100,7 +100,7 @@ def small.if(b: Bool, +cs: Do.Asks(), +k: Nat, +l: {Nat.is_le(k, Pg.Program.fram
     case False{}:
       eh
     case True{}:
-      K.ft({Do.Holds(cs) == False{} : Bool}, Equal.trans(Bool, True{}, Wm.Wasm.grants.call(cs, k), False{}, Equal.sym(Bool, Wm.Wasm.grants.call(cs, k), True{}, Ca.holds(cs, Pg.Program.frames(), k, eh, l)), eg))
+      K.ft({Do.Holds(cs) == False{} : Bool}, Equal.trans(Bool, b, Wm.Wasm.grants.call(cs, k), False{}, Equal.sym(Bool, Wm.Wasm.grants.call(cs, k), b, Ca.holds(cs, Pg.Program.frames(), k, eh, l)), eg))
 
 def refuse(+r: Nt.Res, -k: Nat, -fx: Ex.Wasm.Fixed, -c0: R.Cfg, -c1: R.Cfg, +a: Nat, +x: Nat, +s: Ex.Wasm.Store, +ds: Do.Asks(), -o: Ms.Out, -n: Nu.Nums, +callers: Do.Frames(), +cs: Do.Asks(), +l: {Nat.is_le(2n+List.length(&2, Ex.Wasm.Frame, callers), Pg.Program.frames()) == True{} : Bool},
   eg: {Wm.Wasm.grants.call(cs, 2n+List.length(&2, Ex.Wasm.Frame, callers)) == False{} : Bool}, pre: R.Goes(fx, c0, c1, a, 1n+x), st: {R.Cfg.step(fx, c1) == R.Cfg.off{R.End.refused{}, s, ds} : R.Cfg}) -> Do.Does(r, k, fx, c0, a, o, n, callers, cs):

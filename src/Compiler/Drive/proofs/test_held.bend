@@ -65,7 +65,7 @@ def entry.le(a: Cd.Val, +s: Nat, +w: Nat, h: Ki.Le(s, w)) -> Ki.Le(Nat.add(Wo.on
     case Cd.Val.nil{}:
       h
     case Cd.Val.tup{+q, +x, +y}:
-      +n = Wo.one(Cd.Val.tup{q, x, y})
+      +n = Wo.one(a)
       Ki.le.up(Nat.add(n, s), Nat.add(n, w), Ki.le.plus(n, n, s, w, Ki.le.refl(n), h))
     case Cd.Val.lab{_}:
       Ki.le.up(s, w, h)
@@ -74,16 +74,16 @@ def entry.le(a: Cd.Val, +s: Nat, +w: Nat, h: Ki.Le(s, w)) -> Ki.Le(Nat.add(Wo.on
     case Cd.Val.opq{}:
       Ki.le.up(s, w, h)
     case Cd.Val.fun{+d, +f, +vs}:
-      +n = Wo.one(Cd.Val.fun{d, f, vs})
+      +n = Wo.one(a)
       Ki.le.up(Nat.add(n, s), Nat.add(n, w), Ki.le.plus(n, n, s, w, Ki.le.refl(n), h))
     case Cd.Val.exp{+f, +vs}:
-      +n = Wo.one(Cd.Val.exp{f, vs})
+      +n = Wo.one(a)
       Ki.le.up(Nat.add(n, s), Nat.add(n, w), Ki.le.plus(n, n, s, w, Ki.le.refl(n), h))
     case Cd.Val.pap{+k, +d, +vs}:
-      +n = Wo.one(Cd.Val.pap{k, d, vs})
+      +n = Wo.one(a)
       Ki.le.up(Nat.add(n, s), Nat.add(n, w), Ki.le.plus(n, n, s, w, Ki.le.refl(n), h))
     case Cd.Val.con{+x, +y}:
-      +n = Wo.one(Cd.Val.con{x, y})
+      +n = Wo.one(a)
       Ki.le.up(Nat.add(n, s), Nat.add(n, w), Ki.le.plus(n, n, s, w, Ki.le.refl(n), h))
 
 # a list has at least the words of its values
@@ -94,7 +94,7 @@ def sum.all(xs: Cd.Val) -> Ki.Le(sum(xs), Wo.all(xs)):
     case Cd.Val.nil{}:
       {==}
     case Cd.Val.tup{+q, +x, +y}:
-      Kt.le.of_zero(Wo.all(Cd.Val.tup{q, x, y}))
+      Kt.le.of_zero(Wo.all(xs))
     case Cd.Val.lab{_}:
       {==}
     case Cd.Val.rfl{}:
@@ -102,11 +102,11 @@ def sum.all(xs: Cd.Val) -> Ki.Le(sum(xs), Wo.all(xs)):
     case Cd.Val.opq{}:
       {==}
     case Cd.Val.fun{+d, +f, +vs}:
-      Kt.le.of_zero(Wo.all(Cd.Val.fun{d, f, vs}))
+      Kt.le.of_zero(Wo.all(xs))
     case Cd.Val.exp{+f, +vs}:
-      Kt.le.of_zero(Wo.all(Cd.Val.exp{f, vs}))
+      Kt.le.of_zero(Wo.all(xs))
     case Cd.Val.pap{+k, +d, +vs}:
-      Kt.le.of_zero(Wo.all(Cd.Val.pap{k, d, vs}))
+      Kt.le.of_zero(Wo.all(xs))
 
 def con.le(+a: Cd.Val, +b: Cd.Val) -> Ki.Le(Nat.add(Wo.one(a), Wo.one(b)), Wo.one(Cd.Val.con{a, b})):
   %Equal.sym(Nat, Wo.one(Cd.Val.con{a, b}), Nat.add(Wo.one(a), Wo.in(b)), Wo.one.con(a, b)) : Ki.Le(Nat.add(Wo.one(a), Wo.one(b)), _)
@@ -142,13 +142,13 @@ def fields.le(n: Nat, t: Cd.Val, +ws: Cd.Val, h: R.Is(Cd.Val.fields(n, t), ws)) 
     case 1n+(+p) Cd.Val.tup{+q, +a, +b}:
       field.le(Cd.Quan.is_dead(q), Cd.Val.fields(p, b), a, ws, Wo.one(b), h, +vs => e => fields.le(p, b, vs, e))
     case 1n+_ Cd.Val.nil{}:
-      Sy.no.use(Ki.Le(sum(ws), Wo.one(Cd.Val.nil{})), ws, h)
+      Sy.no.use(Ki.Le(sum(ws), Wo.one(t)), ws, h)
     case 1n+_ Cd.Val.lab{+k}:
-      Sy.no.use(Ki.Le(sum(ws), Wo.one(Cd.Val.lab{k})), ws, h)
+      Sy.no.use(Ki.Le(sum(ws), Wo.one(t)), ws, h)
     case 1n+_ Cd.Val.rfl{}:
-      Sy.no.use(Ki.Le(sum(ws), Wo.one(Cd.Val.rfl{})), ws, h)
+      Sy.no.use(Ki.Le(sum(ws), Wo.one(t)), ws, h)
     case 1n+_ Cd.Val.opq{}:
-      Sy.no.use(Ki.Le(sum(ws), Wo.one(Cd.Val.opq{})), ws, h)
+      Sy.no.use(Ki.Le(sum(ws), Wo.one(t)), ws, h)
     case 1n+_ Cd.Val.fun{+d, +f, +vs}:
       Sy.no.use(Ki.Le(sum(ws), Wo.one(Cd.Val.fun{d, f, vs})), ws, h)
     case 1n+_ Cd.Val.exp{+f, +vs}:
@@ -156,7 +156,7 @@ def fields.le(n: Nat, t: Cd.Val, +ws: Cd.Val, h: R.Is(Cd.Val.fields(n, t), ws)) 
     case 1n+_ Cd.Val.pap{+k, +d, +vs}:
       Sy.no.use(Ki.Le(sum(ws), Wo.one(Cd.Val.pap{k, d, vs})), ws, h)
     case 1n+_ Cd.Val.con{+x, +y}:
-      Sy.no.use(Ki.Le(sum(ws), Wo.one(Cd.Val.con{x, y})), ws, h)
+      Sy.no.use(Ki.Le(sum(ws), Wo.one(t)), ws, h)
 
 def view.le(+v: Cd.Val, -k: List<&2, Word(8n)>, +n: Nat, +ws: Cd.Val, h: R.View(v, k, n, ws)) -> Ki.Le(sum(ws), Wo.one(v)):
   (+t, (e, g)) = h
@@ -208,7 +208,7 @@ def kids.node(nd: Dr.Node, -at: Maybe<&2, Fl.Atom>, -so: Dr.Sort, -up: Maybe<&2,
 def kids.ok(e: Dr.Ent, +x: R.Cx, -j: Nat, -env: Fl.Val, +r: D.Rho(), +v: Cd.Val, h: R.EntOk(e, x, j, env, r, v)) -> Kids(e, x, r, v):
   match e:
     case Dr.Ent{+at, +nd, +so, +up}:
-      kids.node(nd, at, so, up, x, env, r, v, En.ent.known(Dr.Ent{at, nd, so, up}, x, j, env, r, v, h))
+      kids.node(nd, at, so, up, x, env, r, v, En.ent.known(e, x, j, env, r, v, h))
 
 # What Tab.holds finds
 # --------------------
@@ -264,7 +264,7 @@ def holds.big(+c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Ta
   k: R.True(Dr.St.holds(Dr.St{Dr.Run.code{c, e}, fs, t, o}, i))) -> R.P2(R.True(R.Cx.plain(x)), Do.Big(v, x)):
   match o:
     case Dr.Mode{+tk, +sh, +no, +sl, True{}, +go, Some{+e0}}:
-      St.ok.use(Dr.Run.code{c, e}, fs, t, Dr.Mode{tk, sh, no, sl, True{}, go, Some{e0}}, x, env, r, n, R.P2(R.True(R.Cx.plain(x)), Do.Big(v, x)), h,
+      St.ok.use(Dr.Run.code{c, e}, fs, t, o, x, env, r, n, R.P2(R.True(R.Cx.plain(x)), Do.Big(v, x)), h,
         tb => _ => _ => m => _ => p => (Equal.sym(Bool, True{}, R.Cx.plain(x), p), kept.big(e0, t, i, x, env, r, n, fs, tb, v, q, m, k)))
     case Dr.Mode{_, _, _, _, True{}, _, None{}}:
       Nk.ff(R.P2(R.True(R.Cx.plain(x)), Do.Big(v, x)), k)

@@ -96,7 +96,7 @@ def is_free_at(-c: St.Ctx, -w: Mg.Rows, +l: U32, +n: Nat, h: {U32.is_lt(l, 16777
 
 def base_so(-c: St.Ctx, b: Sl.Base<c>) -> Fr.Solid(St.Ctx.ds(c)):
   match b:
-    case Sl.Base{so, t1, t2, qs, ze}:
+    case Sl.Base{so, _, _, _, _}:
       so
 
 # U and V are B and D with their variables put in, at the level l2

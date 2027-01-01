@@ -530,7 +530,7 @@ def Parts.pack.go(n: Nat, s: Shape, +ps: List<&2, Part>, r: List<&2, Part>) -> L
         case Con{p, +rest}:
           Parts.pack.go(m, Parts.shape(rest), rest, Con{p, r})
         case Nil{}:
-          Parts.back(r, Nil{})
+          Parts.back(r, ps)
     case 0n _:
       Parts.back(r, ps)
 

@@ -80,10 +80,10 @@ def fill.of(hp: Em.Hp, gs: Sa.Wds(), gl: Pc.Values(), +fx: Ex.Wasm.Fixed, +o: Ms
       (+ek, r3) = r2
       (+fi, _) = r3
       fill.at(i, j, k0, g, rest, x, us, fx, o, n, z, bs, callers, cs, base, ls, t, mem, h, l, ws, m, pages, max, oks, hi, lo, ys, lv, ek, fi)
-    case Em.Hp.local{+j, +k0} Nil{} +gl0:
-      K.ff(Filled(fx, o, n, z, bs, callers, cs, base, ls, t, gl0, mem, h, l, ws, m, Nil{}, pages, max, oks, Em.Hp.local{j, k0}, hi, lo, ys), r)
-    case Em.Hp.local{+j, +k0} Con{+g, +rest} Nil{}:
-      K.ff(Filled(fx, o, n, z, bs, callers, cs, base, ls, t, Nil{}, mem, h, l, ws, m, Con{g, rest}, pages, max, oks, Em.Hp.local{j, k0}, hi, lo, ys), r)
+    case Em.Hp.local{_, _} Nil{} +gl0:
+      K.ff(Filled(fx, o, n, z, bs, callers, cs, base, ls, t, gl0, mem, h, l, ws, m, gs, pages, max, oks, hp, hi, lo, ys), r)
+    case Em.Hp.local{_, _} Con{_, _} Nil{}:
+      K.ff(Filled(fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, gs, pages, max, oks, hp, hi, lo, ys), r)
 
 # the code Em.Hp.fill puts all of the register hp in its local
 def fill(+fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Ms.Two, +h: U32, +l: U32, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +hp: Em.Hp, +hi: U32, +lo: U32, +ys: Pc.Is(), +lv: Li.Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max)) -> Filled(fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, gs, pages, max, oks, hp, hi, lo, ys):

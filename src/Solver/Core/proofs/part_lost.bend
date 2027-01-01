@@ -284,7 +284,7 @@ def unmeant_cut(
   nt: {Mg.Ref.is_new(t) == False{} : Bool}, h: {Lw.Term.within(T, ks) == False{} : Bool}
 ) -> Mg.Unmeant<Pc.Cuts(N, ks), w, t>:
   match p lt:
-    case Mg.Is.leaf{f, ok, eq, cu} Pc.Live{+u, +e}:
+    case Mg.Is.leaf{f, ok, eq, _} Pc.Live{+u, +e}:
       +eu = Equal.sym(U32, u, t, e)
       leaf_of(Pc.Cuts(N, ks), w, t, f, (%e : LeafLost<Pc.Cuts(N, ks), Mg.Knd(_), _>; leaf_lost(Mg.Knd(u), N, s, ks, u, (%eu : {Mg.Leaf.ok(N, Mg.Knd(_), _) == True{} : Bool}; ok), (%eu : {Mg.Ref.is_new(_) == False{} : Bool}; nt),
         (%eu : {Lw.Term.within(Mg.Leaf(N, Mg.Knd(_), S.Ref.at(_)), ks) == False{} : Bool}; (%eq : {Lw.Term.within(_, ks) == False{} : Bool}; h)))))
@@ -293,17 +293,17 @@ def unmeant_cut(
       +h1 : {Lw.Term.within(Mg.Made1(N, Mg.Knd(u), m, a, X), ks) == False{} : Bool} = (%eu : {Lw.Term.within(Mg.Made1(N, Mg.Knd(_), m, a, X), ks) == False{} : Bool}; (%eq : {Lw.Term.within(_, ks) == False{} : Bool}; h))
       +o = Rs.in_old(kk, M, w, rows, rk, u, m, a, b, c, in_l(w, t, u, e, m, a, b, c, Mg.Rowed.in(w, t, m, a, b, c, T, r)), (%eu : {Mg.Ref.is_new(_) == False{} : Bool}; nt))
       lost1(Lw.Term.within(X, ks), X, ks, {==}, Mg.Made1(N, Mg.Knd(u), m, a, X), hx => up_one(Mg.Knd(u), N, m, a, X, ks, hx), h1, Mg.Unmeant<Pc.Cuts(N, ks), w, t>, hx => Mg.Unmeant.a{m, a, b, c, f, Mg.Rowed.in(w, t, m, a, b, c, T, r), unmeant_cut(N, s, ks, kk, M, w, rows, rk, a, X, px, Pc.Live{a, {==}}, Rs.Old.na(a, b, c, 0, o), hx)})
-    case Mg.Is.b{+m, +a, +b, +c, +X, +f, +r, px, ok, +eq} Pc.Live{+u, +e}:
+    case Mg.Is.b{+m, +a, +b, +c, +X, +f, +r, px, _, +eq} Pc.Live{+u, +e}:
       +eu = Equal.sym(U32, u, t, e)
       +h1 : {Lw.Term.within(Mg.Made1(N, Mg.Knd(u), m, a, X), ks) == False{} : Bool} = (%eu : {Lw.Term.within(Mg.Made1(N, Mg.Knd(_), m, a, X), ks) == False{} : Bool}; (%eq : {Lw.Term.within(_, ks) == False{} : Bool}; h))
       +o = Rs.in_old(kk, M, w, rows, rk, u, m, a, b, c, in_l(w, t, u, e, m, a, b, c, Mg.Rowed.in(w, t, m, a, b, c, T, r)), (%eu : {Mg.Ref.is_new(_) == False{} : Bool}; nt))
       lost1(Lw.Term.within(X, ks), X, ks, {==}, Mg.Made1(N, Mg.Knd(u), m, a, X), hx => up_one(Mg.Knd(u), N, m, a, X, ks, hx), h1, Mg.Unmeant<Pc.Cuts(N, ks), w, t>, hx => Mg.Unmeant.b{m, a, b, c, f, Mg.Rowed.in(w, t, m, a, b, c, T, r), unmeant_cut(N, s, ks, kk, M, w, rows, rk, b, X, px, Pc.Live{b, {==}}, Rs.Old.nb(a, b, c, 0, o), hx)})
-    case Mg.Is.ab{+m, +a, +b, +c, +X, +Y, +f, +r, px, py, ok, +eq} Pc.Live{+u, +e}:
+    case Mg.Is.ab{+m, +a, +b, +c, +X, +Y, +f, +r, px, py, _, +eq} Pc.Live{+u, +e}:
       +eu = Equal.sym(U32, u, t, e)
       +h1 : {Lw.Term.within(Mg.Made2(N, Mg.Knd(u), m, a, X, Y), ks) == False{} : Bool} = (%eu : {Lw.Term.within(Mg.Made2(N, Mg.Knd(_), m, a, X, Y), ks) == False{} : Bool}; (%eq : {Lw.Term.within(_, ks) == False{} : Bool}; h))
       +o = Rs.in_old(kk, M, w, rows, rk, u, m, a, b, c, in_l(w, t, u, e, m, a, b, c, Mg.Rowed.in(w, t, m, a, b, c, T, r)), (%eu : {Mg.Ref.is_new(_) == False{} : Bool}; nt))
       lost2(Lw.Term.within(X, ks), Lw.Term.within(Y, ks), X, Y, ks, {==}, {==}, Mg.Made2(N, Mg.Knd(u), m, a, X, Y), hx => up_two(Mg.Knd(u), N, m, a, X, Y, ks, hx), h1, Mg.Unmeant<Pc.Cuts(N, ks), w, t>, hx => Mg.Unmeant.ab_a{m, a, b, c, f, Mg.Rowed.in(w, t, m, a, b, c, T, r), unmeant_cut(N, s, ks, kk, M, w, rows, rk, a, X, px, Pc.Live{a, {==}}, Rs.Old.na(a, b, c, 0, o), hx)}, hx => Mg.Unmeant.ab_b{m, a, b, c, f, Mg.Rowed.in(w, t, m, a, b, c, T, r), unmeant_cut(N, s, ks, kk, M, w, rows, rk, b, Y, py, Pc.Live{b, {==}}, Rs.Old.nb(a, b, c, 0, o), hx)})
-    case Mg.Is.bc{+m, +a, +b, +c, +X, +Y, +f, +r, px, py, ok, +eq} Pc.Live{+u, +e}:
+    case Mg.Is.bc{+m, +a, +b, +c, +X, +Y, +f, +r, px, py, _, +eq} Pc.Live{+u, +e}:
       +eu = Equal.sym(U32, u, t, e)
       +h1 : {Lw.Term.within(Mg.Made2(N, Mg.Knd(u), m, a, X, Y), ks) == False{} : Bool} = (%eu : {Lw.Term.within(Mg.Made2(N, Mg.Knd(_), m, a, X, Y), ks) == False{} : Bool}; (%eq : {Lw.Term.within(_, ks) == False{} : Bool}; h))
       +o = Rs.in_old(kk, M, w, rows, rk, u, m, a, b, c, in_l(w, t, u, e, m, a, b, c, Mg.Rowed.in(w, t, m, a, b, c, T, r)), (%eu : {Mg.Ref.is_new(_) == False{} : Bool}; nt))
@@ -313,31 +313,31 @@ def unmeant_cut(
       +h1 : {Lw.Term.within(Mg.Made3(Mg.Knd(u), X, Y, Z), ks) == False{} : Bool} = (%eu : {Lw.Term.within(Mg.Made3(Mg.Knd(_), X, Y, Z), ks) == False{} : Bool}; (%eq : {Lw.Term.within(_, ks) == False{} : Bool}; h))
       +o = Rs.in_old(kk, M, w, rows, rk, u, m, a, b, c, in_l(w, t, u, e, m, a, b, c, Mg.Rowed.in(w, t, m, a, b, c, T, r)), (%eu : {Mg.Ref.is_new(_) == False{} : Bool}; nt))
       lost3(Lw.Term.within(X, ks), Lw.Term.within(Y, ks), Lw.Term.within(Z, ks), X, Y, Z, ks, {==}, {==}, {==}, Mg.Made3(Mg.Knd(u), X, Y, Z), hx => up_three(Mg.Knd(u), X, Y, Z, ks, hx), h1, Mg.Unmeant<Pc.Cuts(N, ks), w, t>, hx => Mg.Unmeant.abc_a{m, a, b, c, f, Mg.Rowed.in(w, t, m, a, b, c, T, r), unmeant_cut(N, s, ks, kk, M, w, rows, rk, a, X, px, Pc.Live{a, {==}}, Rs.Old.na(a, b, c, 0, o), hx)}, hx => Mg.Unmeant.abc_b{m, a, b, c, f, Mg.Rowed.in(w, t, m, a, b, c, T, r), unmeant_cut(N, s, ks, kk, M, w, rows, rk, b, Y, py, Pc.Live{b, {==}}, Rs.Old.nb(a, b, c, 0, o), hx)}, hx => Mg.Unmeant.abc_c{m, a, b, c, f, Mg.Rowed.in(w, t, m, a, b, c, T, r), unmeant_cut(N, s, ks, kk, M, w, rows, rk, c, Z, pz, Pc.Live{c, {==}}, Rs.Old.nc(a, b, c, 0, o), hx)})
-    case Mg.Is.labs{ls, f, ok, lp, eq} _:
+    case Mg.Is.labs{_, _, _, _, eq} _:
       Ar.no(Mg.Unmeant<Pc.Cuts(N, ks), w, t>, Equal.sym(Bool, True{}, False{}, (%eq : {Lw.Term.within(_, ks) == False{} : Bool}; h)))
 
 # no term means nothing where no name is cut
 def unmeant_uncut(-N: Mg.Names, +uc: St.Uncut(N), -w: Mg.Rows, -t: U32, u: Mg.Unmeant<N, w, t>, +lt: Pc.Live<t>) -> Empty:
   match u lt:
-    case Mg.Unmeant.leaf{f, k3, hk, cu} Pc.Live{+x, +e}:
+    case Mg.Unmeant.leaf{_, _, _, cu} Pc.Live{+x, +e}:
       tf(Empty, Mg.Names.cut(N, S.Ref.at(t)), cu, (%e : {Mg.Names.cut(N, S.Ref.at(_)) == False{} : Bool}; St.uncut_open(N, S.Ref.at(x), uc)))
-    case Mg.Unmeant.a{+m, +a, +b, +c, f, i, u} _:
+    case Mg.Unmeant.a{_, +a, _, _, _, _, u} _:
       unmeant_uncut(N, uc, w, a, u, Pc.Live{a, {==}})
-    case Mg.Unmeant.b{+m, +a, +b, +c, f, i, u} _:
+    case Mg.Unmeant.b{_, _, +b, _, _, _, u} _:
       unmeant_uncut(N, uc, w, b, u, Pc.Live{b, {==}})
-    case Mg.Unmeant.ab_a{+m, +a, +b, +c, f, i, u} _:
+    case Mg.Unmeant.ab_a{_, +a, _, _, _, _, u} _:
       unmeant_uncut(N, uc, w, a, u, Pc.Live{a, {==}})
-    case Mg.Unmeant.ab_b{+m, +a, +b, +c, f, i, u} _:
+    case Mg.Unmeant.ab_b{_, _, +b, _, _, _, u} _:
       unmeant_uncut(N, uc, w, b, u, Pc.Live{b, {==}})
-    case Mg.Unmeant.bc_b{+m, +a, +b, +c, f, i, u} _:
+    case Mg.Unmeant.bc_b{_, _, +b, _, _, _, u} _:
       unmeant_uncut(N, uc, w, b, u, Pc.Live{b, {==}})
-    case Mg.Unmeant.bc_c{+m, +a, +b, +c, f, i, u} _:
+    case Mg.Unmeant.bc_c{_, _, _, +c, _, _, u} _:
       unmeant_uncut(N, uc, w, c, u, Pc.Live{c, {==}})
-    case Mg.Unmeant.abc_a{+m, +a, +b, +c, f, i, u} _:
+    case Mg.Unmeant.abc_a{_, +a, _, _, _, _, u} _:
       unmeant_uncut(N, uc, w, a, u, Pc.Live{a, {==}})
-    case Mg.Unmeant.abc_b{+m, +a, +b, +c, f, i, u} _:
+    case Mg.Unmeant.abc_b{_, _, +b, _, _, _, u} _:
       unmeant_uncut(N, uc, w, b, u, Pc.Live{b, {==}})
-    case Mg.Unmeant.abc_c{+m, +a, +b, +c, f, i, u} _:
+    case Mg.Unmeant.abc_c{_, _, _, +c, _, _, u} _:
       unmeant_uncut(N, uc, w, c, u, Pc.Live{c, {==}})
 
 # The facts of all defs, in the part
@@ -356,11 +356,11 @@ def factw_in(x: Bool, -N: Mg.Names, +no: St.NamesOk<N>, +ds: List<&2, Bk.Def>, +
 # a fact of the book, in the part: of its terms, or of a term that means nothing there
 def factw_cut(-N: Mg.Names, +no: St.NamesOk<N>, +uc: St.Uncut(N), +ds: List<&2, Bk.Def>, +ks: Pc.Ks(), +hw: Pw.Closed(ds, ks), -kk: Bool, +M: Nat, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +rk: St.Rows.Ok(kk, M, w, w, rows), -h: S.Weak, p: St.FactW<N, ds, w, h>) -> St.FactW<Pc.Cuts(N, ks), Pf.filled(ds, ks), w, h>:
   match p:
-    case St.FactW.none{e}:
-      St.FactW.none{e}
+    case St.FactW.none{_}:
+      p
     case St.FactW.is{+s, +t, +r, e, nz, +T, +R, pt, pr, q, +q2, tr, +nn}:
       factw_in(Lw.Term.within(T, ks), N, no, ds, ks, hw, kk, M, w, rows, rk, s, t, r, h, e, nz, T, R, pt, pr, q, q2, tr, nn, {==})
-    case St.FactW.lost{s, +t, r, e, nz, u, nn}:
+    case St.FactW.lost{_, +t, _, _, _, u, _}:
       Empty.absurd(St.FactW<Pc.Cuts(N, ks), Pf.filled(ds, ks), w, h>, unmeant_uncut(N, uc, w, t, u, Pc.Live{t, {==}}))
 
 def facts_in(x: Bool, y: Bool, -N: Mg.Names, +no: St.NamesOk<N>, +ds: List<&2, Bk.Def>, +ks: Pc.Ks(), +hw: Pw.Closed(ds, ks), -kk: Bool, +M: Nat, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +rk: St.Rows.Ok(kk, M, w, w, rows), +s: U32, +a: U32, +b: U32, +r: U32, -h: S.Same, e: {h == S.Same{s, a, b, r} : S.Same}, nz: {U32.is_zero(s) == False{} : Bool},
@@ -377,11 +377,11 @@ def facts_in(x: Bool, y: Bool, -N: Mg.Names, +no: St.NamesOk<N>, +ds: List<&2, B
 
 def facts_cut(-N: Mg.Names, +no: St.NamesOk<N>, +uc: St.Uncut(N), +ds: List<&2, Bk.Def>, +ks: Pc.Ks(), +hw: Pw.Closed(ds, ks), -kk: Bool, +M: Nat, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +rk: St.Rows.Ok(kk, M, w, w, rows), -h: S.Same, p: St.FactS<N, ds, w, h>) -> St.FactS<Pc.Cuts(N, ks), Pf.filled(ds, ks), w, h>:
   match p:
-    case St.FactS.none{e}:
-      St.FactS.none{e}
+    case St.FactS.none{_}:
+      p
     case St.FactS.is{+s, +a, +b, +r, e, nz, +A, +B, pa, pb, q, q2, +nn}:
       facts_in(Lw.Term.within(A, ks), Lw.Term.within(B, ks), N, no, ds, ks, hw, kk, M, w, rows, rk, s, a, b, r, h, e, nz, A, B, pa, pb, q, q2, nn, {==}, {==})
-    case St.FactS.lost{s, +a, b, r, e, nz, u, nn}:
+    case St.FactS.lost{_, +a, _, _, _, _, u, _}:
       Empty.absurd(St.FactS<Pc.Cuts(N, ks), Pf.filled(ds, ks), w, h>, unmeant_uncut(N, uc, w, a, u, Pc.Live{a, {==}}))
-    case St.FactS.lost_b{s, a, +b, r, e, nz, u, nn}:
+    case St.FactS.lost_b{_, _, +b, _, _, _, u, _}:
       Empty.absurd(St.FactS<Pc.Cuts(N, ks), Pf.filled(ds, ks), w, h>, unmeant_uncut(N, uc, w, b, u, Pc.Live{b, {==}}))

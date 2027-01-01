@@ -18,14 +18,14 @@ import ./rn_name.bend as N
 def Env.ren(+r: Pm.Ren, e: List<&2, Bk.Term>) -> List<&2, Bk.Term>:
   match e:
     case Nil{}:
-      Nil{}
+      e
     case Con{t, rest}:
       Con{Pm.Term.ren(r, t), Env.ren(r, rest)}
 
 def Args.ren(+r: Pm.Ren, xs: List<&2, El.Arg>) -> List<&2, El.Arg>:
   match xs:
     case Nil{}:
-      Nil{}
+      xs
     case Con{El.Arg{q, x}, rest}:
       Con{El.Arg{q, Pm.Term.ren(r, x)}, Args.ren(r, rest)}
 
@@ -37,7 +37,7 @@ def Def.ren(+r: Pm.Ren, d: Bk.Def) -> Bk.Def:
 def Defs.ren(+r: Pm.Ren, ds: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
   match ds:
     case Nil{}:
-      Nil{}
+      ds
     case Con{d, rest}:
       Con{Def.ren(r, d), Defs.ren(r, rest)}
 
@@ -46,21 +46,21 @@ def Mdef.ren(+r: Pm.Ren, m: Maybe<Bk.Def>) -> Maybe<Bk.Def>:
     case Some{d}:
       Some{Def.ren(r, d)}
     case None{}:
-      None{}
+      m
 
 def Mt.ren(+r: Pm.Ren, m: Maybe<Bk.Term>) -> Maybe<Bk.Term>:
   match m:
     case Some{t}:
       Some{Pm.Term.ren(r, t)}
     case None{}:
-      None{}
+      m
 
 def Mmt.ren(+r: Pm.Ren, m: Maybe<Maybe<Bk.Term>>) -> Maybe<Maybe<Bk.Term>>:
   match m:
     case Some{n}:
       Some{Mt.ren(r, n)}
     case None{}:
-      None{}
+      m
 
 # Terms
 # -----
@@ -68,9 +68,9 @@ def Mmt.ren(+r: Pm.Ren, m: Maybe<Maybe<Bk.Term>>) -> Maybe<Maybe<Bk.Term>>:
 # FACT
 def shift(+r: Pm.Ren, t: Bk.Term, +d: Nat, +c: Nat) -> {Pm.Term.ren(r, El.Term.shift(t, d, c)) == El.Term.shift(Pm.Term.ren(r, t), d, c) : Bk.Term}:
   match t:
-    case Bk.Term.Var{+i}:
+    case Bk.Term.Var{_}:
       {==}
-    case Bk.Term.Ref{+k}:
+    case Bk.Term.Ref{_}:
       {==}
     case Bk.Term.Ann{+x, +T}:
       %Equal.sym(Bk.Term, Pm.Term.ren(r, El.Term.shift(x, d, c)), El.Term.shift(Pm.Term.ren(r, x), d, c), shift(r, x, d, c)) : {Bk.Term.Ann{_, Pm.Term.ren(r, El.Term.shift(T, d, c))} == Bk.Term.Ann{El.Term.shift(Pm.Term.ren(r, x), d, c), El.Term.shift(Pm.Term.ren(r, T), d, c)} : Bk.Term}
@@ -109,9 +109,9 @@ def shift(+r: Pm.Ren, t: Bk.Term, +d: Nat, +c: Nat) -> {Pm.Term.ren(r, El.Term.s
     case Bk.Term.Prj{+h}:
       %Equal.sym(Bk.Term, Pm.Term.ren(r, El.Term.shift(h, d, c)), El.Term.shift(Pm.Term.ren(r, h), d, c), shift(r, h, d, c)) : {Bk.Term.Prj{_} == Bk.Term.Prj{El.Term.shift(Pm.Term.ren(r, h), d, c)} : Bk.Term}
       {==}
-    case Bk.Term.Enu{+ks}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+k}:
+    case Bk.Term.Lab{_}:
       {==}
     case Bk.Term.Mat{+k, +h, +m}:
       %Equal.sym(Bk.Term, Pm.Term.ren(r, El.Term.shift(h, d, c)), El.Term.shift(Pm.Term.ren(r, h), d, c), shift(r, h, d, c)) : {Bk.Term.Mat{Pm.Ren.name(r, k), _, Pm.Term.ren(r, El.Term.shift(m, d, c))} == Bk.Term.Mat{Pm.Ren.name(r, k), El.Term.shift(Pm.Term.ren(r, h), d, c), El.Term.shift(Pm.Term.ren(r, m), d, c)} : Bk.Term}
@@ -137,7 +137,7 @@ def sub(+r: Pm.Ren, e: List<&2, Bk.Term>, i: Nat) -> {Pm.Term.ren(r, El.Env.sub(
   match e i:
     case Nil{} j:
       {==}
-    case Con{x, _} 0n:
+    case Con{_, _} 0n:
       {==}
     case Con{_, rest} 1n+j:
       sub(r, rest, j)
@@ -167,7 +167,7 @@ def subst(+r: Pm.Ren, t: Bk.Term, +e: List<&2, Bk.Term>, +d: Nat) -> {Pm.Term.re
   match t:
     case Bk.Term.Var{+i}:
       lift(r, e, d, i)
-    case Bk.Term.Ref{+k}:
+    case Bk.Term.Ref{_}:
       {==}
     case Bk.Term.Ann{+x, +T}:
       %Equal.sym(Bk.Term, Pm.Term.ren(r, El.Term.subst(x, e, d)), El.Term.subst(Pm.Term.ren(r, x), Env.ren(r, e), d), subst(r, x, e, d)) : {Bk.Term.Ann{_, Pm.Term.ren(r, El.Term.subst(T, e, d))} == Bk.Term.Ann{El.Term.subst(Pm.Term.ren(r, x), Env.ren(r, e), d), El.Term.subst(Pm.Term.ren(r, T), Env.ren(r, e), d)} : Bk.Term}
@@ -206,9 +206,9 @@ def subst(+r: Pm.Ren, t: Bk.Term, +e: List<&2, Bk.Term>, +d: Nat) -> {Pm.Term.re
     case Bk.Term.Prj{+h}:
       %Equal.sym(Bk.Term, Pm.Term.ren(r, El.Term.subst(h, e, d)), El.Term.subst(Pm.Term.ren(r, h), Env.ren(r, e), d), subst(r, h, e, d)) : {Bk.Term.Prj{_} == Bk.Term.Prj{El.Term.subst(Pm.Term.ren(r, h), Env.ren(r, e), d)} : Bk.Term}
       {==}
-    case Bk.Term.Enu{+ks}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+k}:
+    case Bk.Term.Lab{_}:
       {==}
     case Bk.Term.Mat{+k, +h, +m}:
       %Equal.sym(Bk.Term, Pm.Term.ren(r, El.Term.subst(h, e, d)), El.Term.subst(Pm.Term.ren(r, h), Env.ren(r, e), d), subst(r, h, e, d)) : {Bk.Term.Mat{Pm.Ren.name(r, k), _, Pm.Term.ren(r, El.Term.subst(m, e, d))} == Bk.Term.Mat{Pm.Ren.name(r, k), El.Term.subst(Pm.Term.ren(r, h), Env.ren(r, e), d), El.Term.subst(Pm.Term.ren(r, m), Env.ren(r, e), d)} : Bk.Term}
@@ -236,85 +236,85 @@ def inst(+r: Pm.Ren, f: Bk.Term, +v: Bk.Term) -> {Pm.Term.ren(r, El.Term.inst(f,
 # FACT
 def head(+r: Pm.Ren, t: Bk.Term) -> {Pm.Term.ren(r, El.Term.head(t)) == El.Term.head(Pm.Term.ren(r, t)) : Bk.Term}:
   match t:
-    case Bk.Term.Var{+i}:
+    case Bk.Term.Var{_}:
       {==}
-    case Bk.Term.Ref{+k}:
+    case Bk.Term.Ref{_}:
       {==}
-    case Bk.Term.Ann{+x, +T}:
+    case Bk.Term.Ann{_, +T}:
       {==}
-    case Bk.Term.Let{+q, +v, +f}:
+    case Bk.Term.Let{_, _, _}:
       {==}
-    case Bk.Term.Typ{+q}:
+    case Bk.Term.Typ{_}:
       {==}
-    case Bk.Term.Min{+a, +b}:
+    case Bk.Term.Min{_, _}:
       {==}
-    case Bk.Term.All{+q, +A, +B}:
+    case Bk.Term.All{_, +A, +B}:
       {==}
-    case Bk.Term.Lam{+q, +f}:
+    case Bk.Term.Lam{_, _}:
       {==}
-    case Bk.Term.App{+q, +f, +x}:
+    case Bk.Term.App{_, +f, _}:
       head(r, f)
-    case Bk.Term.Sig{+q, +A, +B}:
+    case Bk.Term.Sig{_, +A, +B}:
       {==}
-    case Bk.Term.Tup{+q, +a, +b}:
+    case Bk.Term.Tup{_, _, _}:
       {==}
-    case Bk.Term.Prj{+h}:
+    case Bk.Term.Prj{_}:
       {==}
-    case Bk.Term.Enu{+ks}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+k}:
+    case Bk.Term.Lab{_}:
       {==}
-    case Bk.Term.Mat{+k, +h, +m}:
+    case Bk.Term.Mat{_, _, _}:
       {==}
     case Bk.Term.Efq{}:
       {==}
-    case Bk.Term.Eql{+a, +b, +T}:
+    case Bk.Term.Eql{_, _, +T}:
       {==}
     case Bk.Term.Rfl{}:
       {==}
-    case Bk.Term.Rwt{+e, +P, +f}:
+    case Bk.Term.Rwt{_, +P, _}:
       {==}
 
 # FACT
 def args(+r: Pm.Ren, t: Bk.Term, +xs: List<&2, El.Arg>) -> {Args.ren(r, El.Term.args(t, xs)) == El.Term.args(Pm.Term.ren(r, t), Args.ren(r, xs)) : List<&2, El.Arg>}:
   match t:
-    case Bk.Term.Var{+i}:
+    case Bk.Term.Var{_}:
       {==}
-    case Bk.Term.Ref{+k}:
+    case Bk.Term.Ref{_}:
       {==}
-    case Bk.Term.Ann{+x, +T}:
+    case Bk.Term.Ann{_, +T}:
       {==}
-    case Bk.Term.Let{+q, +v, +f}:
+    case Bk.Term.Let{_, _, _}:
       {==}
-    case Bk.Term.Typ{+q}:
+    case Bk.Term.Typ{_}:
       {==}
-    case Bk.Term.Min{+a, +b}:
+    case Bk.Term.Min{_, _}:
       {==}
-    case Bk.Term.All{+q, +A, +B}:
+    case Bk.Term.All{_, +A, +B}:
       {==}
-    case Bk.Term.Lam{+q, +f}:
+    case Bk.Term.Lam{_, _}:
       {==}
     case Bk.Term.App{+q, +f, +x}:
       args(r, f, Con{El.Arg{q, x}, xs})
-    case Bk.Term.Sig{+q, +A, +B}:
+    case Bk.Term.Sig{_, +A, +B}:
       {==}
-    case Bk.Term.Tup{+q, +a, +b}:
+    case Bk.Term.Tup{_, _, _}:
       {==}
-    case Bk.Term.Prj{+h}:
+    case Bk.Term.Prj{_}:
       {==}
-    case Bk.Term.Enu{+ks}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+k}:
+    case Bk.Term.Lab{_}:
       {==}
-    case Bk.Term.Mat{+k, +h, +m}:
+    case Bk.Term.Mat{_, _, _}:
       {==}
     case Bk.Term.Efq{}:
       {==}
-    case Bk.Term.Eql{+a, +b, +T}:
+    case Bk.Term.Eql{_, _, +T}:
       {==}
     case Bk.Term.Rfl{}:
       {==}
-    case Bk.Term.Rwt{+e, +P, +f}:
+    case Bk.Term.Rwt{_, +P, _}:
       {==}
 
 # FACT
@@ -328,129 +328,129 @@ def spine(+r: Pm.Ren, xs: List<&2, El.Arg>, +t: Bk.Term) -> {Pm.Term.ren(r, El.T
 # FACT
 def is_data(+r: Pm.Ren, t: Bk.Term) -> {El.Term.is_data(Pm.Term.ren(r, t)) == El.Term.is_data(t) : Bool}:
   match t:
-    case Bk.Term.Var{+i}:
+    case Bk.Term.Var{_}:
       {==}
-    case Bk.Term.Ref{+k}:
+    case Bk.Term.Ref{_}:
       {==}
-    case Bk.Term.Ann{+x, +T}:
+    case Bk.Term.Ann{_, +T}:
       {==}
-    case Bk.Term.Let{+q, +v, +f}:
+    case Bk.Term.Let{_, _, _}:
       {==}
-    case Bk.Term.Typ{+q}:
+    case Bk.Term.Typ{_}:
       {==}
-    case Bk.Term.Min{+a, +b}:
+    case Bk.Term.Min{_, _}:
       {==}
-    case Bk.Term.All{+q, +A, +B}:
+    case Bk.Term.All{_, +A, +B}:
       {==}
-    case Bk.Term.Lam{+q, +f}:
+    case Bk.Term.Lam{_, _}:
       {==}
-    case Bk.Term.App{+q, +f, +x}:
+    case Bk.Term.App{_, _, _}:
       {==}
-    case Bk.Term.Sig{+q, +A, +B}:
+    case Bk.Term.Sig{_, +A, +B}:
       {==}
     case Bk.Term.Tup{+q, +a, +b}:
       %Equal.sym(Bool, El.Term.is_data(Pm.Term.ren(r, a)), El.Term.is_data(a), is_data(r, a)) : {Bool.and(Bool.or(Bool.not(El.Quan.live(q)), _), El.Term.is_data(Pm.Term.ren(r, b))) == Bool.and(Bool.or(Bool.not(El.Quan.live(q)), El.Term.is_data(a)), El.Term.is_data(b)) : Bool}
       %Equal.sym(Bool, El.Term.is_data(Pm.Term.ren(r, b)), El.Term.is_data(b), is_data(r, b)) : {Bool.and(Bool.or(Bool.not(El.Quan.live(q)), El.Term.is_data(a)), _) == Bool.and(Bool.or(Bool.not(El.Quan.live(q)), El.Term.is_data(a)), El.Term.is_data(b)) : Bool}
       {==}
-    case Bk.Term.Prj{+h}:
+    case Bk.Term.Prj{_}:
       {==}
-    case Bk.Term.Enu{+ks}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+k}:
+    case Bk.Term.Lab{_}:
       {==}
-    case Bk.Term.Mat{+k, +h, +m}:
+    case Bk.Term.Mat{_, _, _}:
       {==}
     case Bk.Term.Efq{}:
       {==}
-    case Bk.Term.Eql{+a, +b, +T}:
+    case Bk.Term.Eql{_, _, +T}:
       {==}
     case Bk.Term.Rfl{}:
       {==}
-    case Bk.Term.Rwt{+e, +P, +f}:
+    case Bk.Term.Rwt{_, +P, _}:
       {==}
 
 # FACT
 def is_former(+r: Pm.Ren, t: Bk.Term) -> {El.Term.is_former(Pm.Term.ren(r, t)) == El.Term.is_former(t) : Bool}:
   match t:
-    case Bk.Term.Var{+i}:
+    case Bk.Term.Var{_}:
       {==}
-    case Bk.Term.Ref{+k}:
+    case Bk.Term.Ref{_}:
       {==}
-    case Bk.Term.Ann{+x, +T}:
+    case Bk.Term.Ann{_, +T}:
       {==}
-    case Bk.Term.Let{+q, +v, +f}:
+    case Bk.Term.Let{_, _, _}:
       {==}
-    case Bk.Term.Typ{+q}:
+    case Bk.Term.Typ{_}:
       {==}
-    case Bk.Term.Min{+a, +b}:
+    case Bk.Term.Min{_, _}:
       {==}
-    case Bk.Term.All{+q, +A, +B}:
+    case Bk.Term.All{_, +A, +B}:
       {==}
-    case Bk.Term.Lam{+q, +f}:
+    case Bk.Term.Lam{_, _}:
       {==}
-    case Bk.Term.App{+q, +f, +x}:
+    case Bk.Term.App{_, _, _}:
       {==}
-    case Bk.Term.Sig{+q, +A, +B}:
+    case Bk.Term.Sig{_, +A, +B}:
       {==}
-    case Bk.Term.Tup{+q, +a, +b}:
+    case Bk.Term.Tup{_, _, _}:
       {==}
-    case Bk.Term.Prj{+h}:
+    case Bk.Term.Prj{_}:
       {==}
-    case Bk.Term.Enu{+ks}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+k}:
+    case Bk.Term.Lab{_}:
       {==}
-    case Bk.Term.Mat{+k, +h, +m}:
+    case Bk.Term.Mat{_, _, _}:
       {==}
     case Bk.Term.Efq{}:
       {==}
-    case Bk.Term.Eql{+a, +b, +T}:
+    case Bk.Term.Eql{_, _, +T}:
       {==}
     case Bk.Term.Rfl{}:
       {==}
-    case Bk.Term.Rwt{+e, +P, +f}:
+    case Bk.Term.Rwt{_, +P, _}:
       {==}
 
 # FACT
 def takes(+r: Pm.Ren, t: Bk.Term) -> {El.Term.takes(Pm.Term.ren(r, t)) == El.Term.takes(t) : Bool}:
   match t:
-    case Bk.Term.Var{+i}:
+    case Bk.Term.Var{_}:
       {==}
-    case Bk.Term.Ref{+k}:
+    case Bk.Term.Ref{_}:
       {==}
-    case Bk.Term.Ann{+x, +T}:
+    case Bk.Term.Ann{_, +T}:
       {==}
-    case Bk.Term.Let{+q, +v, +f}:
+    case Bk.Term.Let{_, _, _}:
       {==}
-    case Bk.Term.Typ{+q}:
+    case Bk.Term.Typ{_}:
       {==}
-    case Bk.Term.Min{+a, +b}:
+    case Bk.Term.Min{_, _}:
       {==}
-    case Bk.Term.All{+q, +A, +B}:
+    case Bk.Term.All{_, +A, +B}:
       {==}
-    case Bk.Term.Lam{+q, +f}:
+    case Bk.Term.Lam{_, _}:
       {==}
-    case Bk.Term.App{+q, +f, +x}:
+    case Bk.Term.App{_, _, _}:
       {==}
-    case Bk.Term.Sig{+q, +A, +B}:
+    case Bk.Term.Sig{_, +A, +B}:
       {==}
-    case Bk.Term.Tup{+q, +a, +b}:
+    case Bk.Term.Tup{_, _, _}:
       {==}
-    case Bk.Term.Prj{+h}:
+    case Bk.Term.Prj{_}:
       {==}
-    case Bk.Term.Enu{+ks}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+k}:
+    case Bk.Term.Lab{_}:
       {==}
-    case Bk.Term.Mat{+k, +h, +m}:
+    case Bk.Term.Mat{_, _, _}:
       {==}
     case Bk.Term.Efq{}:
       {==}
-    case Bk.Term.Eql{+a, +b, +T}:
+    case Bk.Term.Eql{_, _, +T}:
       {==}
     case Bk.Term.Rfl{}:
       {==}
-    case Bk.Term.Rwt{+e, +P, +f}:
+    case Bk.Term.Rwt{_, +P, _}:
       {==}
 
 # Books
@@ -478,72 +478,72 @@ def get(+r: Pm.Ren, +h: N.Ok(r), ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>) -
 # FACT: r undoes itself on a term
 def term.inv(+r: Pm.Ren, +ok: N.Ok(r), t: Bk.Term) -> {Pm.Term.ren(r, Pm.Term.ren(r, t)) == t : Bk.Term}:
   match t:
-    case Bk.Term.Var{+i}:
+    case Bk.Term.Var{_}:
       {==}
     case Bk.Term.Ref{+k}:
-      %Equal.sym(List<&2, Word(8n)>, Pm.Ren.name(r, Pm.Ren.name(r, k)), k, N.inv(r, ok, k)) : {Bk.Term.Ref{_} == Bk.Term.Ref{k} : Bk.Term}
+      %Equal.sym(List<&2, Word(8n)>, Pm.Ren.name(r, Pm.Ren.name(r, k)), k, N.inv(r, ok, k)) : {Bk.Term.Ref{_} == t : Bk.Term}
       {==}
     case Bk.Term.Ann{+x, +T}:
-      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, x)), x, term.inv(r, ok, x)) : {Bk.Term.Ann{_, Pm.Term.ren(r, Pm.Term.ren(r, T))} == Bk.Term.Ann{x, T} : Bk.Term}
-      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, T)), T, term.inv(r, ok, T)) : {Bk.Term.Ann{x, _} == Bk.Term.Ann{x, T} : Bk.Term}
+      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, x)), x, term.inv(r, ok, x)) : {Bk.Term.Ann{_, Pm.Term.ren(r, Pm.Term.ren(r, T))} == t : Bk.Term}
+      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, T)), T, term.inv(r, ok, T)) : {Bk.Term.Ann{x, _} == t : Bk.Term}
       {==}
     case Bk.Term.Let{+q, +v, +f}:
-      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, v)), v, term.inv(r, ok, v)) : {Bk.Term.Let{q, _, Pm.Term.ren(r, Pm.Term.ren(r, f))} == Bk.Term.Let{q, v, f} : Bk.Term}
-      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, f)), f, term.inv(r, ok, f)) : {Bk.Term.Let{q, v, _} == Bk.Term.Let{q, v, f} : Bk.Term}
+      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, v)), v, term.inv(r, ok, v)) : {Bk.Term.Let{q, _, Pm.Term.ren(r, Pm.Term.ren(r, f))} == t : Bk.Term}
+      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, f)), f, term.inv(r, ok, f)) : {Bk.Term.Let{q, v, _} == t : Bk.Term}
       {==}
     case Bk.Term.Typ{+q}:
-      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, q)), q, term.inv(r, ok, q)) : {Bk.Term.Typ{_} == Bk.Term.Typ{q} : Bk.Term}
+      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, q)), q, term.inv(r, ok, q)) : {Bk.Term.Typ{_} == t : Bk.Term}
       {==}
     case Bk.Term.Min{+a, +b}:
-      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, a)), a, term.inv(r, ok, a)) : {Bk.Term.Min{_, Pm.Term.ren(r, Pm.Term.ren(r, b))} == Bk.Term.Min{a, b} : Bk.Term}
-      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, b)), b, term.inv(r, ok, b)) : {Bk.Term.Min{a, _} == Bk.Term.Min{a, b} : Bk.Term}
+      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, a)), a, term.inv(r, ok, a)) : {Bk.Term.Min{_, Pm.Term.ren(r, Pm.Term.ren(r, b))} == t : Bk.Term}
+      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, b)), b, term.inv(r, ok, b)) : {Bk.Term.Min{a, _} == t : Bk.Term}
       {==}
     case Bk.Term.All{+q, +A, +B}:
-      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, A)), A, term.inv(r, ok, A)) : {Bk.Term.All{q, _, Pm.Term.ren(r, Pm.Term.ren(r, B))} == Bk.Term.All{q, A, B} : Bk.Term}
-      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, B)), B, term.inv(r, ok, B)) : {Bk.Term.All{q, A, _} == Bk.Term.All{q, A, B} : Bk.Term}
+      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, A)), A, term.inv(r, ok, A)) : {Bk.Term.All{q, _, Pm.Term.ren(r, Pm.Term.ren(r, B))} == t : Bk.Term}
+      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, B)), B, term.inv(r, ok, B)) : {Bk.Term.All{q, A, _} == t : Bk.Term}
       {==}
     case Bk.Term.Lam{+q, +f}:
-      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, f)), f, term.inv(r, ok, f)) : {Bk.Term.Lam{q, _} == Bk.Term.Lam{q, f} : Bk.Term}
+      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, f)), f, term.inv(r, ok, f)) : {Bk.Term.Lam{q, _} == t : Bk.Term}
       {==}
     case Bk.Term.App{+q, +f, +x}:
-      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, f)), f, term.inv(r, ok, f)) : {Bk.Term.App{q, _, Pm.Term.ren(r, Pm.Term.ren(r, x))} == Bk.Term.App{q, f, x} : Bk.Term}
-      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, x)), x, term.inv(r, ok, x)) : {Bk.Term.App{q, f, _} == Bk.Term.App{q, f, x} : Bk.Term}
+      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, f)), f, term.inv(r, ok, f)) : {Bk.Term.App{q, _, Pm.Term.ren(r, Pm.Term.ren(r, x))} == t : Bk.Term}
+      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, x)), x, term.inv(r, ok, x)) : {Bk.Term.App{q, f, _} == t : Bk.Term}
       {==}
     case Bk.Term.Sig{+q, +A, +B}:
-      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, A)), A, term.inv(r, ok, A)) : {Bk.Term.Sig{q, _, Pm.Term.ren(r, Pm.Term.ren(r, B))} == Bk.Term.Sig{q, A, B} : Bk.Term}
-      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, B)), B, term.inv(r, ok, B)) : {Bk.Term.Sig{q, A, _} == Bk.Term.Sig{q, A, B} : Bk.Term}
+      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, A)), A, term.inv(r, ok, A)) : {Bk.Term.Sig{q, _, Pm.Term.ren(r, Pm.Term.ren(r, B))} == t : Bk.Term}
+      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, B)), B, term.inv(r, ok, B)) : {Bk.Term.Sig{q, A, _} == t : Bk.Term}
       {==}
     case Bk.Term.Tup{+q, +a, +b}:
-      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, a)), a, term.inv(r, ok, a)) : {Bk.Term.Tup{q, _, Pm.Term.ren(r, Pm.Term.ren(r, b))} == Bk.Term.Tup{q, a, b} : Bk.Term}
-      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, b)), b, term.inv(r, ok, b)) : {Bk.Term.Tup{q, a, _} == Bk.Term.Tup{q, a, b} : Bk.Term}
+      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, a)), a, term.inv(r, ok, a)) : {Bk.Term.Tup{q, _, Pm.Term.ren(r, Pm.Term.ren(r, b))} == t : Bk.Term}
+      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, b)), b, term.inv(r, ok, b)) : {Bk.Term.Tup{q, a, _} == t : Bk.Term}
       {==}
     case Bk.Term.Prj{+h}:
-      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, h)), h, term.inv(r, ok, h)) : {Bk.Term.Prj{_} == Bk.Term.Prj{h} : Bk.Term}
+      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, h)), h, term.inv(r, ok, h)) : {Bk.Term.Prj{_} == t : Bk.Term}
       {==}
     case Bk.Term.Enu{+ks}:
-      %Equal.sym(List<&2, List<&2, Word(8n)>>, Pm.Ren.names(r, Pm.Ren.names(r, ks)), ks, N.names.inv(r, ok, ks)) : {Bk.Term.Enu{_} == Bk.Term.Enu{ks} : Bk.Term}
+      %Equal.sym(List<&2, List<&2, Word(8n)>>, Pm.Ren.names(r, Pm.Ren.names(r, ks)), ks, N.names.inv(r, ok, ks)) : {Bk.Term.Enu{_} == t : Bk.Term}
       {==}
     case Bk.Term.Lab{+k}:
-      %Equal.sym(List<&2, Word(8n)>, Pm.Ren.name(r, Pm.Ren.name(r, k)), k, N.inv(r, ok, k)) : {Bk.Term.Lab{_} == Bk.Term.Lab{k} : Bk.Term}
+      %Equal.sym(List<&2, Word(8n)>, Pm.Ren.name(r, Pm.Ren.name(r, k)), k, N.inv(r, ok, k)) : {Bk.Term.Lab{_} == t : Bk.Term}
       {==}
     case Bk.Term.Mat{+k, +h, +m}:
-      %Equal.sym(List<&2, Word(8n)>, Pm.Ren.name(r, Pm.Ren.name(r, k)), k, N.inv(r, ok, k)) : {Bk.Term.Mat{_, Pm.Term.ren(r, Pm.Term.ren(r, h)), Pm.Term.ren(r, Pm.Term.ren(r, m))} == Bk.Term.Mat{k, h, m} : Bk.Term}
-      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, h)), h, term.inv(r, ok, h)) : {Bk.Term.Mat{k, _, Pm.Term.ren(r, Pm.Term.ren(r, m))} == Bk.Term.Mat{k, h, m} : Bk.Term}
-      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, m)), m, term.inv(r, ok, m)) : {Bk.Term.Mat{k, h, _} == Bk.Term.Mat{k, h, m} : Bk.Term}
+      %Equal.sym(List<&2, Word(8n)>, Pm.Ren.name(r, Pm.Ren.name(r, k)), k, N.inv(r, ok, k)) : {Bk.Term.Mat{_, Pm.Term.ren(r, Pm.Term.ren(r, h)), Pm.Term.ren(r, Pm.Term.ren(r, m))} == t : Bk.Term}
+      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, h)), h, term.inv(r, ok, h)) : {Bk.Term.Mat{k, _, Pm.Term.ren(r, Pm.Term.ren(r, m))} == t : Bk.Term}
+      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, m)), m, term.inv(r, ok, m)) : {Bk.Term.Mat{k, h, _} == t : Bk.Term}
       {==}
     case Bk.Term.Efq{}:
       {==}
     case Bk.Term.Eql{+a, +b, +T}:
-      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, a)), a, term.inv(r, ok, a)) : {Bk.Term.Eql{_, Pm.Term.ren(r, Pm.Term.ren(r, b)), Pm.Term.ren(r, Pm.Term.ren(r, T))} == Bk.Term.Eql{a, b, T} : Bk.Term}
-      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, b)), b, term.inv(r, ok, b)) : {Bk.Term.Eql{a, _, Pm.Term.ren(r, Pm.Term.ren(r, T))} == Bk.Term.Eql{a, b, T} : Bk.Term}
-      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, T)), T, term.inv(r, ok, T)) : {Bk.Term.Eql{a, b, _} == Bk.Term.Eql{a, b, T} : Bk.Term}
+      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, a)), a, term.inv(r, ok, a)) : {Bk.Term.Eql{_, Pm.Term.ren(r, Pm.Term.ren(r, b)), Pm.Term.ren(r, Pm.Term.ren(r, T))} == t : Bk.Term}
+      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, b)), b, term.inv(r, ok, b)) : {Bk.Term.Eql{a, _, Pm.Term.ren(r, Pm.Term.ren(r, T))} == t : Bk.Term}
+      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, T)), T, term.inv(r, ok, T)) : {Bk.Term.Eql{a, b, _} == t : Bk.Term}
       {==}
     case Bk.Term.Rfl{}:
       {==}
     case Bk.Term.Rwt{+e, +P, +f}:
-      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, e)), e, term.inv(r, ok, e)) : {Bk.Term.Rwt{_, Pm.Term.ren(r, Pm.Term.ren(r, P)), Pm.Term.ren(r, Pm.Term.ren(r, f))} == Bk.Term.Rwt{e, P, f} : Bk.Term}
-      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, P)), P, term.inv(r, ok, P)) : {Bk.Term.Rwt{e, _, Pm.Term.ren(r, Pm.Term.ren(r, f))} == Bk.Term.Rwt{e, P, f} : Bk.Term}
-      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, f)), f, term.inv(r, ok, f)) : {Bk.Term.Rwt{e, P, _} == Bk.Term.Rwt{e, P, f} : Bk.Term}
+      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, e)), e, term.inv(r, ok, e)) : {Bk.Term.Rwt{_, Pm.Term.ren(r, Pm.Term.ren(r, P)), Pm.Term.ren(r, Pm.Term.ren(r, f))} == t : Bk.Term}
+      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, P)), P, term.inv(r, ok, P)) : {Bk.Term.Rwt{e, _, Pm.Term.ren(r, Pm.Term.ren(r, f))} == t : Bk.Term}
+      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, f)), f, term.inv(r, ok, f)) : {Bk.Term.Rwt{e, P, _} == t : Bk.Term}
       {==}
 
 # FACT: r undoes itself on a book
@@ -552,10 +552,10 @@ def defs.inv(+r: Pm.Ren, +h: N.Ok(r), ds: List<&2, Bk.Def>) -> {Defs.ren(r, Defs
     case Nil{}:
       {==}
     case Con{Bk.Def{+n, +T, +v, +o}, +rest}:
-      %Equal.sym(List<&2, Word(8n)>, Pm.Ren.name(r, Pm.Ren.name(r, n)), n, N.inv(r, h, n)) : {Con{Bk.Def{_, Pm.Term.ren(r, Pm.Term.ren(r, T)), Pm.Term.ren(r, Pm.Term.ren(r, v)), o}, Defs.ren(r, Defs.ren(r, rest))} == Con{Bk.Def{n, T, v, o}, rest} : List<&2, Bk.Def>}
-      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, T)), T, term.inv(r, h, T)) : {Con{Bk.Def{n, _, Pm.Term.ren(r, Pm.Term.ren(r, v)), o}, Defs.ren(r, Defs.ren(r, rest))} == Con{Bk.Def{n, T, v, o}, rest} : List<&2, Bk.Def>}
-      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, v)), v, term.inv(r, h, v)) : {Con{Bk.Def{n, T, _, o}, Defs.ren(r, Defs.ren(r, rest))} == Con{Bk.Def{n, T, v, o}, rest} : List<&2, Bk.Def>}
-      %Equal.sym(List<&2, Bk.Def>, Defs.ren(r, Defs.ren(r, rest)), rest, defs.inv(r, h, rest)) : {Con{Bk.Def{n, T, v, o}, _} == Con{Bk.Def{n, T, v, o}, rest} : List<&2, Bk.Def>}
+      %Equal.sym(List<&2, Word(8n)>, Pm.Ren.name(r, Pm.Ren.name(r, n)), n, N.inv(r, h, n)) : {Con{Bk.Def{_, Pm.Term.ren(r, Pm.Term.ren(r, T)), Pm.Term.ren(r, Pm.Term.ren(r, v)), o}, Defs.ren(r, Defs.ren(r, rest))} == ds : List<&2, Bk.Def>}
+      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, T)), T, term.inv(r, h, T)) : {Con{Bk.Def{n, _, Pm.Term.ren(r, Pm.Term.ren(r, v)), o}, Defs.ren(r, Defs.ren(r, rest))} == ds : List<&2, Bk.Def>}
+      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, v)), v, term.inv(r, h, v)) : {Con{Bk.Def{n, T, _, o}, Defs.ren(r, Defs.ren(r, rest))} == ds : List<&2, Bk.Def>}
+      %Equal.sym(List<&2, Bk.Def>, Defs.ren(r, Defs.ren(r, rest)), rest, defs.inv(r, h, rest)) : {Con{Bk.Def{n, T, v, o}, _} == ds : List<&2, Bk.Def>}
       {==}
 
 # Names
@@ -564,25 +564,25 @@ def defs.inv(+r: Pm.Ren, +h: N.Ok(r), ds: List<&2, Bk.Def>) -> {Defs.ren(r, Defs
 # FACT: the names of the swap of t are the swaps of its names
 def names(+r: Pm.Ren, t: Bk.Term, +ns: List<&2, List<&2, Word(8n)>>) -> {Pm.Term.names(Pm.Term.ren(r, t), Pm.Ren.names(r, ns)) == Pm.Ren.names(r, Pm.Term.names(t, ns)) : List<&2, List<&2, Word(8n)>>}:
   match t:
-    case Bk.Term.Var{+i}:
+    case Bk.Term.Var{_}:
       {==}
-    case Bk.Term.Ref{+k}:
+    case Bk.Term.Ref{_}:
       {==}
     case Bk.Term.Ann{+x, +T}:
       names(r, x, ns)
-    case Bk.Term.Let{+q, +v, +f}:
+    case Bk.Term.Let{_, +v, +f}:
       %Equal.sym(List<&2, List<&2, Word(8n)>>, Pm.Term.names(Pm.Term.ren(r, f), Pm.Ren.names(r, ns)), Pm.Ren.names(r, Pm.Term.names(f, ns)), names(r, f, ns)) : {Pm.Term.names(Pm.Term.ren(r, v), _) == Pm.Ren.names(r, Pm.Term.names(v, Pm.Term.names(f, ns))) : List<&2, List<&2, Word(8n)>>}
       names(r, v, Pm.Term.names(f, ns))
-    case Bk.Term.Typ{+q}:
+    case Bk.Term.Typ{_}:
       {==}
     case Bk.Term.Min{+a, +b}:
       %Equal.sym(List<&2, List<&2, Word(8n)>>, Pm.Term.names(Pm.Term.ren(r, b), Pm.Ren.names(r, ns)), Pm.Ren.names(r, Pm.Term.names(b, ns)), names(r, b, ns)) : {Pm.Term.names(Pm.Term.ren(r, a), _) == Pm.Ren.names(r, Pm.Term.names(a, Pm.Term.names(b, ns))) : List<&2, List<&2, Word(8n)>>}
       names(r, a, Pm.Term.names(b, ns))
-    case Bk.Term.All{+q, +A, +B}:
+    case Bk.Term.All{_, +A, +B}:
       {==}
-    case Bk.Term.Lam{+q, +f}:
+    case Bk.Term.Lam{_, +f}:
       names(r, f, ns)
-    case Bk.Term.App{Bk.Quan.Q0{}, +f, +x}:
+    case Bk.Term.App{Bk.Quan.Q0{}, +f, _}:
       names(r, f, ns)
     case Bk.Term.App{Bk.Quan.Q1{}, +f, +x}:
       %Equal.sym(List<&2, List<&2, Word(8n)>>, Pm.Term.names(Pm.Term.ren(r, x), Pm.Ren.names(r, ns)), Pm.Ren.names(r, Pm.Term.names(x, ns)), names(r, x, ns)) : {Pm.Term.names(Pm.Term.ren(r, f), _) == Pm.Ren.names(r, Pm.Term.names(f, Pm.Term.names(x, ns))) : List<&2, List<&2, Word(8n)>>}
@@ -590,23 +590,23 @@ def names(+r: Pm.Ren, t: Bk.Term, +ns: List<&2, List<&2, Word(8n)>>) -> {Pm.Term
     case Bk.Term.App{Bk.Quan.Q2{}, +f, +x}:
       %Equal.sym(List<&2, List<&2, Word(8n)>>, Pm.Term.names(Pm.Term.ren(r, x), Pm.Ren.names(r, ns)), Pm.Ren.names(r, Pm.Term.names(x, ns)), names(r, x, ns)) : {Pm.Term.names(Pm.Term.ren(r, f), _) == Pm.Ren.names(r, Pm.Term.names(f, Pm.Term.names(x, ns))) : List<&2, List<&2, Word(8n)>>}
       names(r, f, Pm.Term.names(x, ns))
-    case Bk.Term.Sig{+q, +A, +B}:
+    case Bk.Term.Sig{_, +A, +B}:
       {==}
-    case Bk.Term.Tup{+q, +a, +b}:
+    case Bk.Term.Tup{_, +a, +b}:
       %Equal.sym(List<&2, List<&2, Word(8n)>>, Pm.Term.names(Pm.Term.ren(r, b), Pm.Ren.names(r, ns)), Pm.Ren.names(r, Pm.Term.names(b, ns)), names(r, b, ns)) : {Pm.Term.names(Pm.Term.ren(r, a), _) == Pm.Ren.names(r, Pm.Term.names(a, Pm.Term.names(b, ns))) : List<&2, List<&2, Word(8n)>>}
       names(r, a, Pm.Term.names(b, ns))
     case Bk.Term.Prj{+h}:
       names(r, h, ns)
-    case Bk.Term.Enu{+ks}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+k}:
+    case Bk.Term.Lab{_}:
       {==}
-    case Bk.Term.Mat{+k, +h, +m}:
+    case Bk.Term.Mat{_, +h, +m}:
       %Equal.sym(List<&2, List<&2, Word(8n)>>, Pm.Term.names(Pm.Term.ren(r, m), Pm.Ren.names(r, ns)), Pm.Ren.names(r, Pm.Term.names(m, ns)), names(r, m, ns)) : {Pm.Term.names(Pm.Term.ren(r, h), _) == Pm.Ren.names(r, Pm.Term.names(h, Pm.Term.names(m, ns))) : List<&2, List<&2, Word(8n)>>}
       names(r, h, Pm.Term.names(m, ns))
     case Bk.Term.Efq{}:
       {==}
-    case Bk.Term.Eql{+a, +b, +T}:
+    case Bk.Term.Eql{_, _, +T}:
       {==}
     case Bk.Term.Rfl{}:
       {==}
@@ -633,7 +633,7 @@ def add.ren(+r: Pm.Ren, +h: N.Ok(r), ms: List<&2, List<&2, Word(8n)>>, +n: List<
       {==}
     case Con{+m, +rest}:
       %Equal.sym(Bool, Sd.Name.is_eq(Pm.Ren.name(r, m), Pm.Ren.name(r, n)), Sd.Name.is_eq(m, n), N.inj(r, h, m, n)) :
-        {Pm.Names.add.if(_, Pm.Ren.name(r, m), Pm.Ren.names(r, rest), u => Pm.Names.add(Pm.Ren.names(r, rest), Pm.Ren.name(r, n))) == Pm.Ren.names(r, Pm.Names.add(Con{m, rest}, n)) : List<&2, List<&2, Word(8n)>>}
+        {Pm.Names.add.if(_, Pm.Ren.name(r, m), Pm.Ren.names(r, rest), u => Pm.Names.add(Pm.Ren.names(r, rest), Pm.Ren.name(r, n))) == Pm.Ren.names(r, Pm.Names.add(ms, n)) : List<&2, List<&2, Word(8n)>>}
       add.if.ren(Sd.Name.is_eq(m, n), r, m, rest, n, add.ren(r, h, rest, n))
 
 # FACT

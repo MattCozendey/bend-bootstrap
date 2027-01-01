@@ -19,7 +19,7 @@ import ./used_walk.bend as W
 def from.whole(+ds: List<&2, Bk.Def>, -s: Nm.Trie<Unit>, +o: List<&2, Bk.Def>, -mo: List<&2, List<&2, Word(8n)>>, -b: Bool, +w: F.Walk,
   g: W.Ended<ds, w, F.Walk{s, o, mo, b}, Nil{}>) -> BK.P2({N.sub(W.Walk.more(w), W.names(o)) == True{} : Bool}, W.Wholes(o, ds, W.names(o))):
   match g:
-    case W.Ended{+L, W.Inv{sv, +lo, +es}, up, +all, +no}:
+    case W.Ended{+L, W.Inv{_, +lo, +es}, _, +all, +no}:
       +a = {N.sub.trans(L, N.app(W.names(o), Nil{}), W.names(o), lo, N.app.sub(W.names(o), Nil{}, W.names(o), N.sub.refl(W.names(o)), {==})) : {N.sub(L, W.names(o)) == True{} : Bool}}
       Tuple{N.sub.trans(W.Walk.more(w), L, W.names(o), all, a),
         W.wholes(o, ds, L, W.names(o), (%no : W.Entries(o, ds, L, N.app(_, Nil{})); es), a)}

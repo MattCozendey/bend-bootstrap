@@ -51,7 +51,7 @@ def TurnRel(+ds: List<&2, Bk.Def>, t: Nu.Turn, s: Maybe<&2, Sn.Session.Step>) ->
 
 def fin(+ds: List<&2, Bk.Def>, b: Bool, m: Maybe<&2, List<&2, Word(8n)>>, -k: Cd.Val, -tk: Bk.Term, h: Tn.Of(ds, k, tk)) -> AskRel(ds, Nu.Ask.if(b, m, k), Sn.Session.unstep.do(b, m, tk)):
   match b m:
-    case True{} Some{bs}:
+    case True{} Some{_}:
       ({==}, h)
     case True{} None{}:
       {==}
@@ -177,7 +177,7 @@ def ask(+ds: List<&2, Bk.Def>, -v: Cd.Val, -u: Bk.Term, h: Tn.Of(ds, v, u)) -> A
 
 def step.of(+ds: List<&2, Bk.Def>, t: Nu.Turn, d: Maybe<&2, Sn.Session.DoPayload>, h: AskRel(ds, t, d)) -> TurnRel(ds, t, Sn.Session.unstep.from_do(d)):
   match t d:
-    case Nu.Turn.ask{r, k} Some{Sn.Session.DoPayload.mk{s, tk}}:
+    case Nu.Turn.ask{_, _} Some{Sn.Session.DoPayload.mk{_, _}}:
       h
     case Nu.Turn.none{} None{}:
       h
@@ -201,7 +201,7 @@ def step.of(+ds: List<&2, Bk.Def>, t: Nu.Turn, d: Maybe<&2, Sn.Session.DoPayload
 # the bytes of v are m, and so are those of u
 def ends.of(+ds: List<&2, Bk.Def>, m: Maybe<&2, List<&2, Word(8n)>>, +v: Cd.Val, +u: Bk.Term, h: Tn.Of(ds, v, u)) -> TurnRel(ds, Nu.Val.turn.of(m, v), Sn.Session.unstep.or_do(m, u)):
   match m:
-    case Some{o}:
+    case Some{_}:
       {==}
     case None{}:
       step.of(ds, Nu.Val.ask(v), Sn.Session.unstep.as_do(u), ask(ds, v, u, h))

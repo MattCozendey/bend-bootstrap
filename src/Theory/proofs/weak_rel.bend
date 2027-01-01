@@ -69,13 +69,13 @@ type U<-ds: Defs(), -ks: Names(), -n: Nat, -t: Bk.Term, -w: Bk.Term> is Data:
 def lower(+ds: Defs(), +ks: Names(), -n: Nat, -t: Bk.Term, -w: Bk.Term, u: U<ds, ks, n, t, w>) -> U<ds, ks, Down(n), t, w>:
   match u:
     case U.var{+i, +et, +ew}:
-      U.var{i, et, ew}
+      u
     case U.enu{+ns, +et, +ew}:
-      U.enu{ns, et, ew}
+      u
     case U.lab{+k, +et, +ew}:
-      U.lab{k, et, ew}
+      u
     case U.rfl{+et, +ew}:
-      U.rfl{et, ew}
+      u
     case U.ann{+x, +x2, +T, +T2, rx, rT, +et, +ew}:
       U.ann{x, x2, T, T2, lower(ds, ks, n, x, x2, rx), lower(ds, ks, n, T, T2, rT), et, ew}
     case U.lett{+q, +v, +v2, +f, +f2, rv, rf, +et, +ew}:
@@ -103,15 +103,15 @@ def lower(+ds: Defs(), +ks: Names(), -n: Nat, -t: Bk.Term, -w: Bk.Term, u: U<ds,
     case U.rwt{+e, +e2, +P, +P2, +f, +f2, re, rP, rf, +et, +ew}:
       U.rwt{e, e2, P, P2, f, f2, lower(ds, ks, n, e, e2, re), lower(ds, ks, n, P, P2, rP), lower(ds, ks, n, f, f2, rf), et, ew}
     case U.efq{+et, +ew}:
-      U.efq{et, ew}
+      u
     case U.hid{+k, +hk, +et, +ew}:
-      U.hid{k, hk, et, ew}
+      u
     case U.old{+k, +hk, +et, +ew}:
-      U.old{k, hk, et, ew}
+      u
     case U.cut{+k, +hk, +en, +et, +ew}:
       U.cut{k, hk, Equal.cong(Nat, Nat, m => Down(m), n, 0n, en), et, ew}
     case U.out{+k, +hk, +eo, +et, +ew}:
-      U.out{k, hk, eo, et, ew}
+      u
     case U.new{+k, +hk, +nm, +T, +v, +o, +x, +eg, +ec, +cx, r, +et, +ew}:
       U.new{k, hk, nm, T, v, o, x, eg, ec, cx, lower(ds, ks, Down(n), v, x, r), et, ew}
 
@@ -119,13 +119,13 @@ def lower(+ds: Defs(), +ks: Names(), -n: Nat, -t: Bk.Term, -w: Bk.Term, u: U<ds,
 def ground(+ds: Defs(), +ks: Names(), -n: Nat, -t: Bk.Term, -w: Bk.Term, u: U<ds, ks, n, t, w>) -> U<ds, ks, 0n, t, w>:
   match u:
     case U.var{+i, +et, +ew}:
-      U.var{i, et, ew}
+      u
     case U.enu{+ns, +et, +ew}:
-      U.enu{ns, et, ew}
+      u
     case U.lab{+k, +et, +ew}:
-      U.lab{k, et, ew}
+      u
     case U.rfl{+et, +ew}:
-      U.rfl{et, ew}
+      u
     case U.ann{+x, +x2, +T, +T2, rx, rT, +et, +ew}:
       U.ann{x, x2, T, T2, ground(ds, ks, n, x, x2, rx), ground(ds, ks, n, T, T2, rT), et, ew}
     case U.lett{+q, +v, +v2, +f, +f2, rv, rf, +et, +ew}:
@@ -153,15 +153,15 @@ def ground(+ds: Defs(), +ks: Names(), -n: Nat, -t: Bk.Term, -w: Bk.Term, u: U<ds
     case U.rwt{+e, +e2, +P, +P2, +f, +f2, re, rP, rf, +et, +ew}:
       U.rwt{e, e2, P, P2, f, f2, ground(ds, ks, n, e, e2, re), ground(ds, ks, n, P, P2, rP), ground(ds, ks, n, f, f2, rf), et, ew}
     case U.efq{+et, +ew}:
-      U.efq{et, ew}
+      u
     case U.hid{+k, +hk, +et, +ew}:
-      U.hid{k, hk, et, ew}
+      u
     case U.old{+k, +hk, +et, +ew}:
-      U.old{k, hk, et, ew}
-    case U.cut{+k, +hk, +en, +et, +ew}:
+      u
+    case U.cut{+k, +hk, _, +et, +ew}:
       U.cut{k, hk, {==}, et, ew}
     case U.out{+k, +hk, +eo, +et, +ew}:
-      U.out{k, hk, eo, et, ew}
+      u
     case U.new{+k, +hk, +nm, +T, +v, +o, +x, +eg, +ec, +cx, r, +et, +ew}:
       U.new{k, hk, nm, T, v, o, x, eg, ec, cx, ground(ds, ks, Down(n), v, x, r), et, ew}
 
@@ -175,13 +175,13 @@ def closed(+ds: Defs(), +ks: Names(), -n: Nat, -t: Bk.Term, -w: Bk.Term, u: U<ds
       %Equal.sym(Bk.Term, w, Bk.Term.Var{i}, ew) : {Th.Term.is_closed(_, d) == True{} : Bool}
       %et : {Th.Term.is_closed(_, d) == True{} : Bool}
       hc
-    case U.enu{+ns, +et, +ew}:
+    case U.enu{+ns, _, +ew}:
       %Equal.sym(Bk.Term, w, Bk.Term.Enu{ns}, ew) : {Th.Term.is_closed(_, d) == True{} : Bool}
       {==}
-    case U.lab{+k, +et, +ew}:
+    case U.lab{+k, _, +ew}:
       %Equal.sym(Bk.Term, w, Bk.Term.Lab{k}, ew) : {Th.Term.is_closed(_, d) == True{} : Bool}
       {==}
-    case U.rfl{+et, +ew}:
+    case U.rfl{_, +ew}:
       %Equal.sym(Bk.Term, w, Bk.Term.Rfl{}, ew) : {Th.Term.is_closed(_, d) == True{} : Bool}
       {==}
     case U.ann{+x, +x2, +T, +T2, rx, rT, +et, +ew}:
@@ -223,22 +223,22 @@ def closed(+ds: Defs(), +ks: Names(), -n: Nat, -t: Bk.Term, -w: Bk.Term, u: U<ds
     case U.rwt{+e, +e2, +P, +P2, +f, +f2, re, rP, rf, +et, +ew}:
       %Equal.sym(Bk.Term, w, Bk.Term.Rwt{e2, P2, f2}, ew) : {Th.Term.is_closed(_, d) == True{} : Bool}
       and3(Th.Term.is_closed(e2, d), Th.Term.is_closed(P2, 2n+d), Th.Term.is_closed(f2, d), closed(ds, ks, n, e, e2, re, d, K.and.l(Th.Term.is_closed(e, d), Th.Term.is_closed(P, 2n+d), K.and.l(Bool.and(Th.Term.is_closed(e, d), Th.Term.is_closed(P, 2n+d)), Th.Term.is_closed(f, d), (%et : {Th.Term.is_closed(_, d) == True{} : Bool}; hc)))), closed(ds, ks, n, P, P2, rP, 2n+d, K.and.r(Th.Term.is_closed(e, d), Th.Term.is_closed(P, 2n+d), K.and.l(Bool.and(Th.Term.is_closed(e, d), Th.Term.is_closed(P, 2n+d)), Th.Term.is_closed(f, d), (%et : {Th.Term.is_closed(_, d) == True{} : Bool}; hc)))), closed(ds, ks, n, f, f2, rf, d, K.and.r(Bool.and(Th.Term.is_closed(e, d), Th.Term.is_closed(P, 2n+d)), Th.Term.is_closed(f, d), (%et : {Th.Term.is_closed(_, d) == True{} : Bool}; hc))))
-    case U.efq{+et, +ew}:
+    case U.efq{_, +ew}:
       %Equal.sym(Bk.Term, w, Bk.Term.Efq{}, ew) : {Th.Term.is_closed(_, d) == True{} : Bool}
       {==}
-    case U.hid{+k, +hk, +et, +ew}:
+    case U.hid{+k, _, _, +ew}:
       %Equal.sym(Bk.Term, w, Bk.Term.Ref{k}, ew) : {Th.Term.is_closed(_, d) == True{} : Bool}
       {==}
-    case U.old{+k, +hk, +et, +ew}:
+    case U.old{+k, _, _, +ew}:
       %Equal.sym(Bk.Term, w, Bk.Term.Ref{k}, ew) : {Th.Term.is_closed(_, d) == True{} : Bool}
       {==}
-    case U.cut{+k, +hk, +en, +et, +ew}:
+    case U.cut{_, _, _, _, +ew}:
       %Equal.sym(Bk.Term, w, Bk.Term.Efq{}, ew) : {Th.Term.is_closed(_, d) == True{} : Bool}
       {==}
-    case U.out{+k, +hk, +eo, +et, +ew}:
+    case U.out{_, _, _, _, +ew}:
       %Equal.sym(Bk.Term, w, Bk.Term.Efq{}, ew) : {Th.Term.is_closed(_, d) == True{} : Bool}
       {==}
-    case U.new{+k, +hk, +nm, +T, +v, +o, +x, +eg, +ec, +cx, r, +et, +ew}:
+    case U.new{_, _, _, +T, _, _, +x, _, _, +cx, _, _, +ew}:
       %Equal.sym(Bk.Term, w, x, ew) : {Th.Term.is_closed(_, d) == True{} : Bool}
       Fr.closed_more(x, d, cx)
 
@@ -305,11 +305,11 @@ def Us.get(-ds: Defs(), -ks: Names(), -n: Nat, -e: List<&2, Bk.Term>, -e2: List<
       %Equal.sym(List<&2, Bk.Term>, e, Nil{}, ee) : U<ds, ks, n, Ev.Env.sub(_, j), Ev.Env.sub(e2, j)>
       %Equal.sym(List<&2, Bk.Term>, e2, Nil{}, ee2) : U<ds, ks, n, Ev.Env.sub(Nil{}, j), Ev.Env.sub(_, j)>
       U.var{j, {==}, {==}}
-    case Us.con{x, x2, r, r2, px, pr, ee, ee2} 0n:
+    case Us.con{x, x2, r, r2, px, _, ee, ee2} 0n:
       %Equal.sym(List<&2, Bk.Term>, e, Con{x, r}, ee) : U<ds, ks, n, Ev.Env.sub(_, 0n), Ev.Env.sub(e2, 0n)>
       %Equal.sym(List<&2, Bk.Term>, e2, Con{x2, r2}, ee2) : U<ds, ks, n, Ev.Env.sub(Con{x, r}, 0n), Ev.Env.sub(_, 0n)>
       px
-    case Us.con{x, x2, r, r2, px, pr, ee, ee2} 1n+j:
+    case Us.con{x, x2, r, r2, _, pr, ee, ee2} 1n+j:
       %Equal.sym(List<&2, Bk.Term>, e, Con{x, r}, ee) : U<ds, ks, n, Ev.Env.sub(_, 1n+j), Ev.Env.sub(e2, 1n+j)>
       %Equal.sym(List<&2, Bk.Term>, e2, Con{x2, r2}, ee2) : U<ds, ks, n, Ev.Env.sub(Con{x, r}, 1n+j), Ev.Env.sub(_, 1n+j)>
       Us.get(ds, ks, n, r, r2, pr, j)

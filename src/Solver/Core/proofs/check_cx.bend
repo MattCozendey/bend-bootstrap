@@ -44,17 +44,17 @@ def pred(+l: U32, nz: {U32.is_zero(l) == False{} : Bool}) -> {U32.to_nat(l) == 1
 
 def cx_env(-c: St.Ctx, -w: Mg.Rows, cx: Ch.Cx, -cs: FT.Cells(), -xs: List<&2, Bk.Term>, p: B.CxIs(c, w, cx, cs, xs)) -> Su.Env(c, w, Ch.Cx.e(cx), xs):
   match cx p:
-    case Ch.Cx{_, _, _} B.CxOf{nl, pv, pr, pt}:
+    case Ch.Cx{_, _, _} B.CxOf{_, pv, _, _}:
       pv
 
 def cx_len(-c: St.Ctx, -w: Mg.Rows, cx: Ch.Cx, -cs: FT.Cells(), -xs: List<&2, Bk.Term>, p: B.CxIs(c, w, cx, cs, xs)) -> {U32.to_nat(Ch.Cx.l(cx)) == FT.Cells.len(cs) : Nat}:
   match cx p:
-    case Ch.Cx{_, _, _} B.CxOf{nl, pv, pr, pt}:
+    case Ch.Cx{_, _, _} B.CxOf{nl, _, _, _}:
       nl
 
 def cx_vals(-c: St.Ctx, -w: Mg.Rows, cx: Ch.Cx, -cs: FT.Cells(), -xs: List<&2, Bk.Term>, p: B.CxIs(c, w, cx, cs, xs)) -> B.Vals(xs, cs):
   match cx p:
-    case Ch.Cx{_, _, _} B.CxOf{nl, pv, pr, pt}:
+    case Ch.Cx{_, _, _} B.CxOf{_, _, pr, _}:
       pr
 
 def Cx.ts(cx: Ch.Cx) -> List<&2, Ch.Ty>:
@@ -64,7 +64,7 @@ def Cx.ts(cx: Ch.Cx) -> List<&2, Ch.Ty>:
 
 def cx_closed(-c: St.Ctx, -w: Mg.Rows, cx: Ch.Cx, -cs: FT.Cells(), -xs: List<&2, Bk.Term>, p: B.CxIs(c, w, cx, cs, xs)) -> B.CxIs(c, w, Ch.Cx.closed(cx), cs, Nil{}):
   match cx p:
-    case Ch.Cx{_, _, _} B.CxOf{nl, pv, pr, pt}:
+    case Ch.Cx{_, _, _} B.CxOf{nl, _, _, pt}:
       B.CxOf{nl, Unit{}, Unit{}, pt}
 
 # room for one binder more
@@ -91,7 +91,7 @@ def free_is(-c: St.Ctx, -w: Mg.Rows, +l: U32, -n: Nat, e: {U32.to_nat(l) == n : 
 
 def cx_free(-c: St.Ctx, -w: Mg.Rows, cx: Ch.Cx, -cs: FT.Cells(), -xs: List<&2, Bk.Term>, p: B.CxIs(c, w, cx, cs, xs), h: Room(cx)) -> St.Is(c, w, S.Ref.free(Ch.Cx.l(cx)), Fr.Term.free(FT.Cells.len(cs))):
   match cx p:
-    case Ch.Cx{+l, _, _} B.CxOf{nl, pv, pr, pt}:
+    case Ch.Cx{+l, _, _} B.CxOf{nl, _, _, _}:
       free_is(c, w, l, FT.Cells.len(cs), nl, h)
 
 def cx_let(
@@ -109,7 +109,7 @@ def cx_bind(
 ) -> B.CxIs(c, w, Ch.Cx.bind(cx, d, e), Con{FT.Cell{Fr.Term.free(FT.Cells.len(cs)), D}, cs}, Con{Fr.Term.free(FT.Cells.len(cs)), xs}):
   match cx:
     case Ch.Cx{+l, +vs, +ts}:
-      cx_let(c, w, Ch.Cx{l, vs, ts}, cs, xs, p, h, S.Ref.free(l), Fr.Term.free(FT.Cells.len(cs)), cx_free(c, w, Ch.Cx{l, vs, ts}, cs, xs, p, h), {==}, d, e, D, pd)
+      cx_let(c, w, cx, cs, xs, p, h, S.Ref.free(l), Fr.Term.free(FT.Cells.len(cs)), cx_free(c, w, cx, cs, xs, p, h), {==}, d, e, D, pd)
 
 # The type of a variable
 # ----------------------
@@ -123,8 +123,8 @@ def had_more(-c: St.Ctx, -w: Mg.Rows, -y: Ch.Ty, -x: FT.Cell, -cs: FT.Cells(), -
   match h:
     case Had.none{e, h}:
       Had.none{e, h}
-    case Had.some{v, t, e, X, T, ey, eg, p}:
-      Had.some{v, t, e, X, T, ey, eg, p}
+    case Had.some{_, _, _, X, T, _, _, _}:
+      h
 
 def had_here(-c: St.Ctx, -w: Mg.Rows, y: Ch.Ty, x: FT.Cell, -cs: FT.Cells(), p: B.TyIs(c, w, y, x)) -> Had<c, w, y, Con{x, cs}, 0n>:
   match y x p:
@@ -141,11 +141,11 @@ def tys_get(
       Empty.absurd(Had<c, w, Ch.Types.get.go(ts, z, i), cs, U32.to_nat(i)>, p)
     case Con{_, _} Nil{} p _:
       Empty.absurd(Had<c, w, Ch.Types.get.go(ts, z, i), cs, U32.to_nat(i)>, p)
-    case Con{y, rest} Con{x, more} Su.Both{p, r} True{}:
-      %Equal.sym(U32, i, 0, U.zero.eq(i, ez)) : Had<c, w, y, Con{x, more}, U32.to_nat(_)>
+    case Con{y, _} Con{x, more} Su.Both{p, _} True{}:
+      %Equal.sym(U32, i, 0, U.zero.eq(i, ez)) : Had<c, w, y, cs, U32.to_nat(_)>
       had_here(c, w, y, x, more, p)
-    case Con{y, +rest} Con{x, more} Su.Both{p, r} False{}:
-      %Equal.sym(Nat, U32.to_nat(i), 1n+U32.to_nat(U32.sub(i, 1)), pred(i, ez)) : Had<c, w, Ch.Types.get.go(rest, U32.is_zero(U32.sub(i, 1)), U32.sub(i, 1)), Con{x, more}, _>
+    case Con{_, +rest} Con{x, more} Su.Both{_, r} False{}:
+      %Equal.sym(Nat, U32.to_nat(i), 1n+U32.to_nat(U32.sub(i, 1)), pred(i, ez)) : Had<c, w, Ch.Types.get.go(rest, U32.is_zero(U32.sub(i, 1)), U32.sub(i, 1)), cs, _>
       had_more(c, w, Ch.Types.get.go(rest, U32.is_zero(U32.sub(i, 1)), U32.sub(i, 1)), x, more, U32.to_nat(U32.sub(i, 1)),
         tys_get(c, w, rest, more, r, U32.is_zero(U32.sub(i, 1)), U32.sub(i, 1), {==}))
 
@@ -153,10 +153,10 @@ def tys_get(
 def vals_get(xs: List<&2, Bk.Term>, cs: FT.Cells(), n: Nat, p: B.Vals(xs, cs), h: {Nat.is_le(1n+n, List.length(&2, Bk.Term, xs)) == True{} : Bool}, -X: Bk.Term, -T: Bk.Term, e: {FT.Cells.get(cs, n) == Some{FT.Cell{X, T}} : Maybe<FT.Cell>}) -> {Ev.Env.sub(xs, n) == X : Bk.Term}:
   match xs cs n p:
     case Nil{} _ _ _:
-      K.ff({Ev.Env.sub(Nil{}, n) == X : Bk.Term}, h)
+      K.ff({Ev.Env.sub(xs, n) == X : Bk.Term}, h)
     case Con{_, _} Nil{} _ p:
       Empty.absurd({Ev.Env.sub(xs, n) == X : Bk.Term}, p)
-    case Con{+x, _} Con{+y, _} 0n Su.Both{p, _}:
+    case Con{+x, _} Con{_, _} 0n Su.Both{p, _}:
       %e : {x == FT.Cell.x(_) : Bk.Term}
       p
     case Con{_, rest} Con{_, more} 1n+j Su.Both{_, r}:

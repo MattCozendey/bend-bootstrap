@@ -37,79 +37,79 @@ def List.is(p: Re.Place) -> Bool:
 def count(vs: Fl.Val, p: Re.Place, +h: Ss.T(Re.Val.is_good(vs, p)), l: Ss.T(List.is(p))) -> {Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}:
   match vs p:
     case Fl.Val.con{+a, +b} Re.Place.held{}:
-      Equal.cong(Nat, Nat, n => 1n+n, Gc.Tree.count(Re.Val.tree(b, True{})), Fl.Val.length(b), count(b, Re.Place.held{}, K.and.r(Re.Val.is_good(a, Re.Place.value{}), Re.Val.is_good(b, Re.Place.held{}), h), {==}))
+      Equal.cong(Nat, Nat, n => 1n+n, Gc.Tree.count(Re.Val.tree(b, True{})), Fl.Val.length(b), count(b, p, K.and.r(Re.Val.is_good(a, Re.Place.value{}), Re.Val.is_good(b, p), h), {==}))
     case Fl.Val.con{+a, +b} Re.Place.fields{}:
-      Equal.cong(Nat, Nat, n => 1n+n, Gc.Tree.count(Re.Val.tree(b, True{})), Fl.Val.length(b), count(b, Re.Place.fields{}, K.and.r(Fl.Val.is_term(a) && Re.Val.is_good(a, Re.Place.value{}), Re.Val.is_good(b, Re.Place.fields{}), h), {==}))
-    case Fl.Val.con{+a, +b} Re.Place.value{}:
+      Equal.cong(Nat, Nat, n => 1n+n, Gc.Tree.count(Re.Val.tree(b, True{})), Fl.Val.length(b), count(b, p, K.and.r(Fl.Val.is_term(a) && Re.Val.is_good(a, Re.Place.value{}), Re.Val.is_good(b, p), h), {==}))
+    case Fl.Val.con{_, +b} Re.Place.value{}:
       K.ff({1n+Gc.Tree.count(Re.Val.tree(b, True{})) == 1n+Fl.Val.length(b) : Nat}, l)
     case Fl.Val.nil{} _:
       {==}
-    case Fl.Val.lab{+k1} Re.Place.held{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(Fl.Val.lab{k1}, True{})) == Fl.Val.length(Fl.Val.lab{k1}) : Nat}, h)
-    case Fl.Val.lab{+k1} Re.Place.fields{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(Fl.Val.lab{k1}, True{})) == Fl.Val.length(Fl.Val.lab{k1}) : Nat}, h)
-    case Fl.Val.lab{+k1} Re.Place.value{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(Fl.Val.lab{k1}, True{})) == Fl.Val.length(Fl.Val.lab{k1}) : Nat}, l)
+    case Fl.Val.lab{_} Re.Place.held{}:
+      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, h)
+    case Fl.Val.lab{_} Re.Place.fields{}:
+      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, h)
+    case Fl.Val.lab{_} Re.Place.value{}:
+      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, l)
     case Fl.Val.rfl{} Re.Place.held{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(Fl.Val.rfl{}, True{})) == Fl.Val.length(Fl.Val.rfl{}) : Nat}, h)
+      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, h)
     case Fl.Val.rfl{} Re.Place.fields{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(Fl.Val.rfl{}, True{})) == Fl.Val.length(Fl.Val.rfl{}) : Nat}, h)
+      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, h)
     case Fl.Val.rfl{} Re.Place.value{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(Fl.Val.rfl{}, True{})) == Fl.Val.length(Fl.Val.rfl{}) : Nat}, l)
+      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, l)
     case Fl.Val.opq{} Re.Place.held{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(Fl.Val.opq{}, True{})) == Fl.Val.length(Fl.Val.opq{}) : Nat}, h)
+      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, h)
     case Fl.Val.opq{} Re.Place.fields{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(Fl.Val.opq{}, True{})) == Fl.Val.length(Fl.Val.opq{}) : Nat}, h)
+      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, h)
     case Fl.Val.opq{} Re.Place.value{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(Fl.Val.opq{}, True{})) == Fl.Val.length(Fl.Val.opq{}) : Nat}, l)
-    case Fl.Val.tup{+q1, +a1, +b1} Re.Place.held{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(Fl.Val.tup{q1, a1, b1}, True{})) == Fl.Val.length(Fl.Val.tup{q1, a1, b1}) : Nat}, h)
-    case Fl.Val.tup{+q1, +a1, +b1} Re.Place.fields{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(Fl.Val.tup{q1, a1, b1}, True{})) == Fl.Val.length(Fl.Val.tup{q1, a1, b1}) : Nat}, h)
-    case Fl.Val.tup{+q1, +a1, +b1} Re.Place.value{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(Fl.Val.tup{q1, a1, b1}, True{})) == Fl.Val.length(Fl.Val.tup{q1, a1, b1}) : Nat}, l)
-    case Fl.Val.ctor{+k1, +vs1} Re.Place.held{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(Fl.Val.ctor{k1, vs1}, True{})) == Fl.Val.length(Fl.Val.ctor{k1, vs1}) : Nat}, h)
-    case Fl.Val.ctor{+k1, +vs1} Re.Place.fields{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(Fl.Val.ctor{k1, vs1}, True{})) == Fl.Val.length(Fl.Val.ctor{k1, vs1}) : Nat}, h)
-    case Fl.Val.ctor{+k1, +vs1} Re.Place.value{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(Fl.Val.ctor{k1, vs1}, True{})) == Fl.Val.length(Fl.Val.ctor{k1, vs1}) : Nat}, l)
-    case Fl.Val.nat{+n1} Re.Place.held{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(Fl.Val.nat{n1}, True{})) == Fl.Val.length(Fl.Val.nat{n1}) : Nat}, h)
-    case Fl.Val.nat{+n1} Re.Place.fields{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(Fl.Val.nat{n1}, True{})) == Fl.Val.length(Fl.Val.nat{n1}) : Nat}, h)
-    case Fl.Val.nat{+n1} Re.Place.value{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(Fl.Val.nat{n1}, True{})) == Fl.Val.length(Fl.Val.nat{n1}) : Nat}, l)
-    case Fl.Val.u32{+u1} Re.Place.held{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(Fl.Val.u32{u1}, True{})) == Fl.Val.length(Fl.Val.u32{u1}) : Nat}, h)
-    case Fl.Val.u32{+u1} Re.Place.fields{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(Fl.Val.u32{u1}, True{})) == Fl.Val.length(Fl.Val.u32{u1}) : Nat}, h)
-    case Fl.Val.u32{+u1} Re.Place.value{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(Fl.Val.u32{u1}, True{})) == Fl.Val.length(Fl.Val.u32{u1}) : Nat}, l)
-    case Fl.Val.word{+n1, +w1} Re.Place.held{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(Fl.Val.word{n1, w1}, True{})) == Fl.Val.length(Fl.Val.word{n1, w1}) : Nat}, h)
-    case Fl.Val.word{+n1, +w1} Re.Place.fields{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(Fl.Val.word{n1, w1}, True{})) == Fl.Val.length(Fl.Val.word{n1, w1}) : Nat}, h)
-    case Fl.Val.word{+n1, +w1} Re.Place.value{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(Fl.Val.word{n1, w1}, True{})) == Fl.Val.length(Fl.Val.word{n1, w1}) : Nat}, l)
-    case Fl.Val.odd{+k1} Re.Place.held{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(Fl.Val.odd{k1}, True{})) == Fl.Val.length(Fl.Val.odd{k1}) : Nat}, h)
-    case Fl.Val.odd{+k1} Re.Place.fields{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(Fl.Val.odd{k1}, True{})) == Fl.Val.length(Fl.Val.odd{k1}) : Nat}, h)
-    case Fl.Val.odd{+k1} Re.Place.value{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(Fl.Val.odd{k1}, True{})) == Fl.Val.length(Fl.Val.odd{k1}) : Nat}, l)
-    case Fl.Val.fun{+f1, +vs1} Re.Place.held{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(Fl.Val.fun{f1, vs1}, True{})) == Fl.Val.length(Fl.Val.fun{f1, vs1}) : Nat}, h)
-    case Fl.Val.fun{+f1, +vs1} Re.Place.fields{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(Fl.Val.fun{f1, vs1}, True{})) == Fl.Val.length(Fl.Val.fun{f1, vs1}) : Nat}, h)
-    case Fl.Val.fun{+f1, +vs1} Re.Place.value{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(Fl.Val.fun{f1, vs1}, True{})) == Fl.Val.length(Fl.Val.fun{f1, vs1}) : Nat}, l)
-    case Fl.Val.exp{+f1, +vs1} Re.Place.held{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(Fl.Val.exp{f1, vs1}, True{})) == Fl.Val.length(Fl.Val.exp{f1, vs1}) : Nat}, h)
-    case Fl.Val.exp{+f1, +vs1} Re.Place.fields{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(Fl.Val.exp{f1, vs1}, True{})) == Fl.Val.length(Fl.Val.exp{f1, vs1}) : Nat}, h)
-    case Fl.Val.exp{+f1, +vs1} Re.Place.value{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(Fl.Val.exp{f1, vs1}, True{})) == Fl.Val.length(Fl.Val.exp{f1, vs1}) : Nat}, l)
+      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, l)
+    case Fl.Val.tup{_, _, _} Re.Place.held{}:
+      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, h)
+    case Fl.Val.tup{_, _, _} Re.Place.fields{}:
+      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, h)
+    case Fl.Val.tup{_, _, _} Re.Place.value{}:
+      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, l)
+    case Fl.Val.ctor{_, _} Re.Place.held{}:
+      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, h)
+    case Fl.Val.ctor{_, _} Re.Place.fields{}:
+      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, h)
+    case Fl.Val.ctor{_, _} Re.Place.value{}:
+      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, l)
+    case Fl.Val.nat{_} Re.Place.held{}:
+      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, h)
+    case Fl.Val.nat{_} Re.Place.fields{}:
+      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, h)
+    case Fl.Val.nat{_} Re.Place.value{}:
+      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, l)
+    case Fl.Val.u32{_} Re.Place.held{}:
+      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, h)
+    case Fl.Val.u32{_} Re.Place.fields{}:
+      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, h)
+    case Fl.Val.u32{_} Re.Place.value{}:
+      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, l)
+    case Fl.Val.word{_, _} Re.Place.held{}:
+      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, h)
+    case Fl.Val.word{_, _} Re.Place.fields{}:
+      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, h)
+    case Fl.Val.word{_, _} Re.Place.value{}:
+      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, l)
+    case Fl.Val.odd{_} Re.Place.held{}:
+      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, h)
+    case Fl.Val.odd{_} Re.Place.fields{}:
+      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, h)
+    case Fl.Val.odd{_} Re.Place.value{}:
+      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, l)
+    case Fl.Val.fun{_, _} Re.Place.held{}:
+      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, h)
+    case Fl.Val.fun{_, _} Re.Place.fields{}:
+      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, h)
+    case Fl.Val.fun{_, _} Re.Place.value{}:
+      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, l)
+    case Fl.Val.exp{_, _} Re.Place.held{}:
+      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, h)
+    case Fl.Val.exp{_, _} Re.Place.fields{}:
+      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, h)
+    case Fl.Val.exp{_, _} Re.Place.value{}:
+      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, l)
 
 # a cell of the fields xs
 def ctor.words(n: Nat, +k1: List<&2, Word(8n)>, +d: Bool, +xs: Gc.Tree, +r: Nat, c: {Gc.Tree.count(xs) == n : Nat}, e: {Gc.Tree.words(xs) == r : Nat}, none: Ss.T(Bool.or(Nat.is_lt(0n, n), Nat.is_eq(r, 0n)))) -> {Gc.Tree.words(Re.Ctor.tree(n, k1, d, xs)) == Nat.add(n, r) : Nat}:
@@ -140,28 +140,28 @@ def none(vs: Fl.Val, h: Ss.T(Re.Val.is_good(vs, Re.Place.fields{}))) -> Ss.T(Boo
       {==}
     case Fl.Val.nil{}:
       {==}
-    case Fl.Val.lab{+k1}:
-      K.ff(Ss.T(Bool.or(Nat.is_lt(0n, Fl.Val.length(Fl.Val.lab{k1})), Nat.is_eq(Fs.Val.words(Fl.Val.lab{k1}, True{}), 0n))), h)
+    case Fl.Val.lab{_}:
+      K.ff(Ss.T(Bool.or(Nat.is_lt(0n, Fl.Val.length(vs)), Nat.is_eq(Fs.Val.words(vs, True{}), 0n))), h)
     case Fl.Val.rfl{}:
-      K.ff(Ss.T(Bool.or(Nat.is_lt(0n, Fl.Val.length(Fl.Val.rfl{})), Nat.is_eq(Fs.Val.words(Fl.Val.rfl{}, True{}), 0n))), h)
+      K.ff(Ss.T(Bool.or(Nat.is_lt(0n, Fl.Val.length(vs)), Nat.is_eq(Fs.Val.words(vs, True{}), 0n))), h)
     case Fl.Val.opq{}:
-      K.ff(Ss.T(Bool.or(Nat.is_lt(0n, Fl.Val.length(Fl.Val.opq{})), Nat.is_eq(Fs.Val.words(Fl.Val.opq{}, True{}), 0n))), h)
-    case Fl.Val.tup{+q1, +a1, +b1}:
-      K.ff(Ss.T(Bool.or(Nat.is_lt(0n, Fl.Val.length(Fl.Val.tup{q1, a1, b1})), Nat.is_eq(Fs.Val.words(Fl.Val.tup{q1, a1, b1}, True{}), 0n))), h)
-    case Fl.Val.ctor{+k1, +vs1}:
-      K.ff(Ss.T(Bool.or(Nat.is_lt(0n, Fl.Val.length(Fl.Val.ctor{k1, vs1})), Nat.is_eq(Fs.Val.words(Fl.Val.ctor{k1, vs1}, True{}), 0n))), h)
-    case Fl.Val.nat{+n1}:
-      K.ff(Ss.T(Bool.or(Nat.is_lt(0n, Fl.Val.length(Fl.Val.nat{n1})), Nat.is_eq(Fs.Val.words(Fl.Val.nat{n1}, True{}), 0n))), h)
-    case Fl.Val.u32{+u1}:
-      K.ff(Ss.T(Bool.or(Nat.is_lt(0n, Fl.Val.length(Fl.Val.u32{u1})), Nat.is_eq(Fs.Val.words(Fl.Val.u32{u1}, True{}), 0n))), h)
-    case Fl.Val.word{+n1, +w1}:
-      K.ff(Ss.T(Bool.or(Nat.is_lt(0n, Fl.Val.length(Fl.Val.word{n1, w1})), Nat.is_eq(Fs.Val.words(Fl.Val.word{n1, w1}, True{}), 0n))), h)
-    case Fl.Val.odd{+k1}:
-      K.ff(Ss.T(Bool.or(Nat.is_lt(0n, Fl.Val.length(Fl.Val.odd{k1})), Nat.is_eq(Fs.Val.words(Fl.Val.odd{k1}, True{}), 0n))), h)
-    case Fl.Val.fun{+f1, +vs1}:
-      K.ff(Ss.T(Bool.or(Nat.is_lt(0n, Fl.Val.length(Fl.Val.fun{f1, vs1})), Nat.is_eq(Fs.Val.words(Fl.Val.fun{f1, vs1}, True{}), 0n))), h)
-    case Fl.Val.exp{+f1, +vs1}:
-      K.ff(Ss.T(Bool.or(Nat.is_lt(0n, Fl.Val.length(Fl.Val.exp{f1, vs1})), Nat.is_eq(Fs.Val.words(Fl.Val.exp{f1, vs1}, True{}), 0n))), h)
+      K.ff(Ss.T(Bool.or(Nat.is_lt(0n, Fl.Val.length(vs)), Nat.is_eq(Fs.Val.words(vs, True{}), 0n))), h)
+    case Fl.Val.tup{_, _, _}:
+      K.ff(Ss.T(Bool.or(Nat.is_lt(0n, Fl.Val.length(vs)), Nat.is_eq(Fs.Val.words(vs, True{}), 0n))), h)
+    case Fl.Val.ctor{_, _}:
+      K.ff(Ss.T(Bool.or(Nat.is_lt(0n, Fl.Val.length(vs)), Nat.is_eq(Fs.Val.words(vs, True{}), 0n))), h)
+    case Fl.Val.nat{_}:
+      K.ff(Ss.T(Bool.or(Nat.is_lt(0n, Fl.Val.length(vs)), Nat.is_eq(Fs.Val.words(vs, True{}), 0n))), h)
+    case Fl.Val.u32{_}:
+      K.ff(Ss.T(Bool.or(Nat.is_lt(0n, Fl.Val.length(vs)), Nat.is_eq(Fs.Val.words(vs, True{}), 0n))), h)
+    case Fl.Val.word{_, _}:
+      K.ff(Ss.T(Bool.or(Nat.is_lt(0n, Fl.Val.length(vs)), Nat.is_eq(Fs.Val.words(vs, True{}), 0n))), h)
+    case Fl.Val.odd{_}:
+      K.ff(Ss.T(Bool.or(Nat.is_lt(0n, Fl.Val.length(vs)), Nat.is_eq(Fs.Val.words(vs, True{}), 0n))), h)
+    case Fl.Val.fun{_, _}:
+      K.ff(Ss.T(Bool.or(Nat.is_lt(0n, Fl.Val.length(vs)), Nat.is_eq(Fs.Val.words(vs, True{}), 0n))), h)
+    case Fl.Val.exp{_, _}:
+      K.ff(Ss.T(Bool.or(Nat.is_lt(0n, Fl.Val.length(vs)), Nat.is_eq(Fs.Val.words(vs, True{}), 0n))), h)
 
 def list.words(b: Fl.Val, +x: Gc.Tree, +y: Gc.Tree, +n: Nat, +r: Nat, e: {Gc.Tree.words(x) == n : Nat}, g: {Gc.Tree.words(y) == r : Nat}) -> {Gc.Tree.words(Re.List.tree(b, x, y)) == Fs.List.words(b, n, r) : Nat}:
   match b:
@@ -195,72 +195,72 @@ def list.words(b: Fl.Val, +x: Gc.Tree, +y: Gc.Tree, +n: Nat, +r: Nat, e: {Gc.Tre
 # LAW: the tree of a good value has the words that Flow counts
 def words(v: Fl.Val, p: Re.Place, +h: Ss.T(Re.Val.is_good(v, p))) -> {Gc.Tree.words(Re.Val.tree(v, List.is(p))) == Fs.Val.words(v, List.is(p)) : Nat}:
   match v p:
-    case Fl.Val.lab{+k1} Re.Place.value{}:
+    case Fl.Val.lab{_} Re.Place.value{}:
       {==}
-    case Fl.Val.lab{+k1} Re.Place.held{}:
-      K.ff({Gc.Tree.words(Re.Val.tree(Fl.Val.lab{k1}, True{})) == Fs.Val.words(Fl.Val.lab{k1}, True{}) : Nat}, h)
-    case Fl.Val.lab{+k1} Re.Place.fields{}:
-      K.ff({Gc.Tree.words(Re.Val.tree(Fl.Val.lab{k1}, True{})) == Fs.Val.words(Fl.Val.lab{k1}, True{}) : Nat}, h)
+    case Fl.Val.lab{_} Re.Place.held{}:
+      K.ff({Gc.Tree.words(Re.Val.tree(v, True{})) == Fs.Val.words(v, True{}) : Nat}, h)
+    case Fl.Val.lab{_} Re.Place.fields{}:
+      K.ff({Gc.Tree.words(Re.Val.tree(v, True{})) == Fs.Val.words(v, True{}) : Nat}, h)
     case Fl.Val.rfl{} Re.Place.value{}:
       {==}
     case Fl.Val.rfl{} Re.Place.held{}:
-      K.ff({Gc.Tree.words(Re.Val.tree(Fl.Val.rfl{}, True{})) == Fs.Val.words(Fl.Val.rfl{}, True{}) : Nat}, h)
+      K.ff({Gc.Tree.words(Re.Val.tree(v, True{})) == Fs.Val.words(v, True{}) : Nat}, h)
     case Fl.Val.rfl{} Re.Place.fields{}:
-      K.ff({Gc.Tree.words(Re.Val.tree(Fl.Val.rfl{}, True{})) == Fs.Val.words(Fl.Val.rfl{}, True{}) : Nat}, h)
+      K.ff({Gc.Tree.words(Re.Val.tree(v, True{})) == Fs.Val.words(v, True{}) : Nat}, h)
     case Fl.Val.opq{} Re.Place.value{}:
       {==}
     case Fl.Val.opq{} Re.Place.held{}:
-      K.ff({Gc.Tree.words(Re.Val.tree(Fl.Val.opq{}, True{})) == Fs.Val.words(Fl.Val.opq{}, True{}) : Nat}, h)
+      K.ff({Gc.Tree.words(Re.Val.tree(v, True{})) == Fs.Val.words(v, True{}) : Nat}, h)
     case Fl.Val.opq{} Re.Place.fields{}:
-      K.ff({Gc.Tree.words(Re.Val.tree(Fl.Val.opq{}, True{})) == Fs.Val.words(Fl.Val.opq{}, True{}) : Nat}, h)
-    case Fl.Val.tup{+q1, +a1, +b1} Re.Place.value{}:
-      Equal.cong(Nat, Nat, m => 2n+m, Gc.Tree.words(Re.Pair.trees(Re.Val.tree(a1, False{}), Re.Val.tree(b1, False{}))), Nat.add(Fs.Val.words(a1, False{}), Fs.Val.words(b1, False{})), pair.eq(Re.Val.tree(a1, False{}), Re.Val.tree(b1, False{}), Fs.Val.words(a1, False{}), Fs.Val.words(b1, False{}), words(a1, Re.Place.value{}, K.and.r(Fl.Val.is_term(a1) && Fl.Val.is_term(b1), Re.Val.is_good(a1, Re.Place.value{}), K.and.l(Fl.Val.is_term(a1) && Fl.Val.is_term(b1) && Re.Val.is_good(a1, Re.Place.value{}), Re.Val.is_good(b1, Re.Place.value{}), h))), words(b1, Re.Place.value{}, K.and.r(Fl.Val.is_term(a1) && Fl.Val.is_term(b1) && Re.Val.is_good(a1, Re.Place.value{}), Re.Val.is_good(b1, Re.Place.value{}), h))))
-    case Fl.Val.tup{+q1, +a1, +b1} Re.Place.held{}:
-      K.ff({Gc.Tree.words(Re.Val.tree(Fl.Val.tup{q1, a1, b1}, True{})) == Fs.Val.words(Fl.Val.tup{q1, a1, b1}, True{}) : Nat}, h)
-    case Fl.Val.tup{+q1, +a1, +b1} Re.Place.fields{}:
-      K.ff({Gc.Tree.words(Re.Val.tree(Fl.Val.tup{q1, a1, b1}, True{})) == Fs.Val.words(Fl.Val.tup{q1, a1, b1}, True{}) : Nat}, h)
+      K.ff({Gc.Tree.words(Re.Val.tree(v, True{})) == Fs.Val.words(v, True{}) : Nat}, h)
+    case Fl.Val.tup{_, +a1, +b1} Re.Place.value{}:
+      Equal.cong(Nat, Nat, m => 2n+m, Gc.Tree.words(Re.Pair.trees(Re.Val.tree(a1, False{}), Re.Val.tree(b1, False{}))), Nat.add(Fs.Val.words(a1, False{}), Fs.Val.words(b1, False{})), pair.eq(Re.Val.tree(a1, False{}), Re.Val.tree(b1, False{}), Fs.Val.words(a1, False{}), Fs.Val.words(b1, False{}), words(a1, p, K.and.r(Fl.Val.is_term(a1) && Fl.Val.is_term(b1), Re.Val.is_good(a1, p), K.and.l(Fl.Val.is_term(a1) && Fl.Val.is_term(b1) && Re.Val.is_good(a1, p), Re.Val.is_good(b1, p), h))), words(b1, p, K.and.r(Fl.Val.is_term(a1) && Fl.Val.is_term(b1) && Re.Val.is_good(a1, p), Re.Val.is_good(b1, p), h))))
+    case Fl.Val.tup{_, _, _} Re.Place.held{}:
+      K.ff({Gc.Tree.words(Re.Val.tree(v, True{})) == Fs.Val.words(v, True{}) : Nat}, h)
+    case Fl.Val.tup{_, _, _} Re.Place.fields{}:
+      K.ff({Gc.Tree.words(Re.Val.tree(v, True{})) == Fs.Val.words(v, True{}) : Nat}, h)
     case Fl.Val.ctor{+k1, +vs1} Re.Place.value{}:
-      ctor.words(Fl.Val.length(vs1), k1, Fl.Val.is_data(Fl.Val.ctor{k1, vs1}), Re.Val.tree(vs1, True{}), Fs.Val.words(vs1, True{}), count(vs1, Re.Place.fields{}, K.and.r(Nat.is_lt(Fl.Val.length(vs1), 16n), Re.Val.is_good(vs1, Re.Place.fields{}), h), {==}), words(vs1, Re.Place.fields{}, K.and.r(Nat.is_lt(Fl.Val.length(vs1), 16n), Re.Val.is_good(vs1, Re.Place.fields{}), h)), none(vs1, K.and.r(Nat.is_lt(Fl.Val.length(vs1), 16n), Re.Val.is_good(vs1, Re.Place.fields{}), h)))
-    case Fl.Val.ctor{+k1, +vs1} Re.Place.held{}:
-      K.ff({Gc.Tree.words(Re.Val.tree(Fl.Val.ctor{k1, vs1}, True{})) == Fs.Val.words(Fl.Val.ctor{k1, vs1}, True{}) : Nat}, h)
-    case Fl.Val.ctor{+k1, +vs1} Re.Place.fields{}:
-      K.ff({Gc.Tree.words(Re.Val.tree(Fl.Val.ctor{k1, vs1}, True{})) == Fs.Val.words(Fl.Val.ctor{k1, vs1}, True{}) : Nat}, h)
+      ctor.words(Fl.Val.length(vs1), k1, Fl.Val.is_data(v), Re.Val.tree(vs1, True{}), Fs.Val.words(vs1, True{}), count(vs1, Re.Place.fields{}, K.and.r(Nat.is_lt(Fl.Val.length(vs1), 16n), Re.Val.is_good(vs1, Re.Place.fields{}), h), {==}), words(vs1, Re.Place.fields{}, K.and.r(Nat.is_lt(Fl.Val.length(vs1), 16n), Re.Val.is_good(vs1, Re.Place.fields{}), h)), none(vs1, K.and.r(Nat.is_lt(Fl.Val.length(vs1), 16n), Re.Val.is_good(vs1, Re.Place.fields{}), h)))
+    case Fl.Val.ctor{_, _} Re.Place.held{}:
+      K.ff({Gc.Tree.words(Re.Val.tree(v, True{})) == Fs.Val.words(v, True{}) : Nat}, h)
+    case Fl.Val.ctor{_, _} Re.Place.fields{}:
+      K.ff({Gc.Tree.words(Re.Val.tree(v, True{})) == Fs.Val.words(v, True{}) : Nat}, h)
     case Fl.Val.nat{+n1} Re.Place.value{}:
       (%Equal.sym(Bool, Nt.Nat.fits(n1), True{}, h) : {0n == Fs.Nat.words(_, n1) : Nat}; {==})
-    case Fl.Val.nat{+n1} Re.Place.held{}:
-      K.ff({Gc.Tree.words(Re.Val.tree(Fl.Val.nat{n1}, True{})) == Fs.Val.words(Fl.Val.nat{n1}, True{}) : Nat}, h)
-    case Fl.Val.nat{+n1} Re.Place.fields{}:
-      K.ff({Gc.Tree.words(Re.Val.tree(Fl.Val.nat{n1}, True{})) == Fs.Val.words(Fl.Val.nat{n1}, True{}) : Nat}, h)
-    case Fl.Val.u32{+u1} Re.Place.value{}:
+    case Fl.Val.nat{_} Re.Place.held{}:
+      K.ff({Gc.Tree.words(Re.Val.tree(v, True{})) == Fs.Val.words(v, True{}) : Nat}, h)
+    case Fl.Val.nat{_} Re.Place.fields{}:
+      K.ff({Gc.Tree.words(Re.Val.tree(v, True{})) == Fs.Val.words(v, True{}) : Nat}, h)
+    case Fl.Val.u32{_} Re.Place.value{}:
       {==}
-    case Fl.Val.u32{+u1} Re.Place.held{}:
-      K.ff({Gc.Tree.words(Re.Val.tree(Fl.Val.u32{u1}, True{})) == Fs.Val.words(Fl.Val.u32{u1}, True{}) : Nat}, h)
-    case Fl.Val.u32{+u1} Re.Place.fields{}:
-      K.ff({Gc.Tree.words(Re.Val.tree(Fl.Val.u32{u1}, True{})) == Fs.Val.words(Fl.Val.u32{u1}, True{}) : Nat}, h)
-    case Fl.Val.word{+n1, +w1} Re.Place.value{}:
+    case Fl.Val.u32{_} Re.Place.held{}:
+      K.ff({Gc.Tree.words(Re.Val.tree(v, True{})) == Fs.Val.words(v, True{}) : Nat}, h)
+    case Fl.Val.u32{_} Re.Place.fields{}:
+      K.ff({Gc.Tree.words(Re.Val.tree(v, True{})) == Fs.Val.words(v, True{}) : Nat}, h)
+    case Fl.Val.word{_, _} Re.Place.value{}:
       {==}
-    case Fl.Val.word{+n1, +w1} Re.Place.held{}:
-      K.ff({Gc.Tree.words(Re.Val.tree(Fl.Val.word{n1, w1}, True{})) == Fs.Val.words(Fl.Val.word{n1, w1}, True{}) : Nat}, h)
-    case Fl.Val.word{+n1, +w1} Re.Place.fields{}:
-      K.ff({Gc.Tree.words(Re.Val.tree(Fl.Val.word{n1, w1}, True{})) == Fs.Val.words(Fl.Val.word{n1, w1}, True{}) : Nat}, h)
-    case Fl.Val.odd{+k1} Re.Place.value{}:
+    case Fl.Val.word{_, _} Re.Place.held{}:
+      K.ff({Gc.Tree.words(Re.Val.tree(v, True{})) == Fs.Val.words(v, True{}) : Nat}, h)
+    case Fl.Val.word{_, _} Re.Place.fields{}:
+      K.ff({Gc.Tree.words(Re.Val.tree(v, True{})) == Fs.Val.words(v, True{}) : Nat}, h)
+    case Fl.Val.odd{_} Re.Place.value{}:
       {==}
-    case Fl.Val.odd{+k1} Re.Place.held{}:
-      K.ff({Gc.Tree.words(Re.Val.tree(Fl.Val.odd{k1}, True{})) == Fs.Val.words(Fl.Val.odd{k1}, True{}) : Nat}, h)
-    case Fl.Val.odd{+k1} Re.Place.fields{}:
-      K.ff({Gc.Tree.words(Re.Val.tree(Fl.Val.odd{k1}, True{})) == Fs.Val.words(Fl.Val.odd{k1}, True{}) : Nat}, h)
+    case Fl.Val.odd{_} Re.Place.held{}:
+      K.ff({Gc.Tree.words(Re.Val.tree(v, True{})) == Fs.Val.words(v, True{}) : Nat}, h)
+    case Fl.Val.odd{_} Re.Place.fields{}:
+      K.ff({Gc.Tree.words(Re.Val.tree(v, True{})) == Fs.Val.words(v, True{}) : Nat}, h)
     case Fl.Val.fun{+f1, +vs1} Re.Place.value{}:
       fun.words(Fl.Val.length(vs1), f1, Re.Val.tree(vs1, True{}), Fs.Val.words(vs1, True{}), count(vs1, Re.Place.held{}, h, {==}), words(vs1, Re.Place.held{}, h))
-    case Fl.Val.fun{+f1, +vs1} Re.Place.held{}:
-      K.ff({Gc.Tree.words(Re.Val.tree(Fl.Val.fun{f1, vs1}, True{})) == Fs.Val.words(Fl.Val.fun{f1, vs1}, True{}) : Nat}, h)
-    case Fl.Val.fun{+f1, +vs1} Re.Place.fields{}:
-      K.ff({Gc.Tree.words(Re.Val.tree(Fl.Val.fun{f1, vs1}, True{})) == Fs.Val.words(Fl.Val.fun{f1, vs1}, True{}) : Nat}, h)
+    case Fl.Val.fun{_, _} Re.Place.held{}:
+      K.ff({Gc.Tree.words(Re.Val.tree(v, True{})) == Fs.Val.words(v, True{}) : Nat}, h)
+    case Fl.Val.fun{_, _} Re.Place.fields{}:
+      K.ff({Gc.Tree.words(Re.Val.tree(v, True{})) == Fs.Val.words(v, True{}) : Nat}, h)
     case Fl.Val.exp{+f1, +vs1} Re.Place.value{}:
       exp.words(Fl.Val.length(vs1), f1, Re.Val.tree(vs1, True{}), Fs.Val.words(vs1, True{}), count(vs1, Re.Place.held{}, h, {==}), words(vs1, Re.Place.held{}, h))
-    case Fl.Val.exp{+f1, +vs1} Re.Place.held{}:
-      K.ff({Gc.Tree.words(Re.Val.tree(Fl.Val.exp{f1, vs1}, True{})) == Fs.Val.words(Fl.Val.exp{f1, vs1}, True{}) : Nat}, h)
-    case Fl.Val.exp{+f1, +vs1} Re.Place.fields{}:
-      K.ff({Gc.Tree.words(Re.Val.tree(Fl.Val.exp{f1, vs1}, True{})) == Fs.Val.words(Fl.Val.exp{f1, vs1}, True{}) : Nat}, h)
+    case Fl.Val.exp{_, _} Re.Place.held{}:
+      K.ff({Gc.Tree.words(Re.Val.tree(v, True{})) == Fs.Val.words(v, True{}) : Nat}, h)
+    case Fl.Val.exp{_, _} Re.Place.fields{}:
+      K.ff({Gc.Tree.words(Re.Val.tree(v, True{})) == Fs.Val.words(v, True{}) : Nat}, h)
     case Fl.Val.nil{} Re.Place.value{}:
       {==}
     case Fl.Val.nil{} Re.Place.held{}:
@@ -268,11 +268,11 @@ def words(v: Fl.Val, p: Re.Place, +h: Ss.T(Re.Val.is_good(v, p))) -> {Gc.Tree.wo
     case Fl.Val.nil{} Re.Place.fields{}:
       {==}
     case Fl.Val.con{+a1, +b1} Re.Place.value{}:
-      list.words(b1, Re.Val.tree(a1, False{}), Re.Val.tree(b1, False{}), Fs.Val.words(a1, False{}), Fs.Val.words(b1, False{}), words(a1, Re.Place.value{}, K.and.r(Fl.Val.is_term(a1), Re.Val.is_good(a1, Re.Place.value{}), K.and.l(Fl.Val.is_term(a1) && Re.Val.is_good(a1, Re.Place.value{}), Re.Val.is_good(b1, Re.Place.value{}), h))), words(b1, Re.Place.value{}, K.and.r(Fl.Val.is_term(a1) && Re.Val.is_good(a1, Re.Place.value{}), Re.Val.is_good(b1, Re.Place.value{}), h)))
+      list.words(b1, Re.Val.tree(a1, False{}), Re.Val.tree(b1, False{}), Fs.Val.words(a1, False{}), Fs.Val.words(b1, False{}), words(a1, p, K.and.r(Fl.Val.is_term(a1), Re.Val.is_good(a1, p), K.and.l(Fl.Val.is_term(a1) && Re.Val.is_good(a1, p), Re.Val.is_good(b1, p), h))), words(b1, p, K.and.r(Fl.Val.is_term(a1) && Re.Val.is_good(a1, p), Re.Val.is_good(b1, p), h)))
     case Fl.Val.con{+a1, +b1} Re.Place.held{}:
-      add.eq(Gc.Tree.words(Re.Val.tree(a1, False{})), Fs.Val.words(a1, False{}), Gc.Tree.words(Re.Val.tree(b1, True{})), Fs.Val.words(b1, True{}), words(a1, Re.Place.value{}, K.and.l(Re.Val.is_good(a1, Re.Place.value{}), Re.Val.is_good(b1, Re.Place.held{}), h)), words(b1, Re.Place.held{}, K.and.r(Re.Val.is_good(a1, Re.Place.value{}), Re.Val.is_good(b1, Re.Place.held{}), h)))
+      add.eq(Gc.Tree.words(Re.Val.tree(a1, False{})), Fs.Val.words(a1, False{}), Gc.Tree.words(Re.Val.tree(b1, True{})), Fs.Val.words(b1, True{}), words(a1, Re.Place.value{}, K.and.l(Re.Val.is_good(a1, Re.Place.value{}), Re.Val.is_good(b1, p), h)), words(b1, p, K.and.r(Re.Val.is_good(a1, Re.Place.value{}), Re.Val.is_good(b1, p), h)))
     case Fl.Val.con{+a1, +b1} Re.Place.fields{}:
-      add.eq(Gc.Tree.words(Re.Val.tree(a1, False{})), Fs.Val.words(a1, False{}), Gc.Tree.words(Re.Val.tree(b1, True{})), Fs.Val.words(b1, True{}), words(a1, Re.Place.value{}, K.and.r(Fl.Val.is_term(a1), Re.Val.is_good(a1, Re.Place.value{}), K.and.l(Fl.Val.is_term(a1) && Re.Val.is_good(a1, Re.Place.value{}), Re.Val.is_good(b1, Re.Place.fields{}), h))), words(b1, Re.Place.fields{}, K.and.r(Fl.Val.is_term(a1) && Re.Val.is_good(a1, Re.Place.value{}), Re.Val.is_good(b1, Re.Place.fields{}), h)))
+      add.eq(Gc.Tree.words(Re.Val.tree(a1, False{})), Fs.Val.words(a1, False{}), Gc.Tree.words(Re.Val.tree(b1, True{})), Fs.Val.words(b1, True{}), words(a1, Re.Place.value{}, K.and.r(Fl.Val.is_term(a1), Re.Val.is_good(a1, Re.Place.value{}), K.and.l(Fl.Val.is_term(a1) && Re.Val.is_good(a1, Re.Place.value{}), Re.Val.is_good(b1, p), h))), words(b1, p, K.and.r(Fl.Val.is_term(a1) && Re.Val.is_good(a1, Re.Place.value{}), Re.Val.is_good(b1, p), h)))
 
 # the same for one value, and for a list
 def value(+v: Fl.Val, h: Ss.T(Re.Val.is_good(v, Re.Place.value{}))) -> {Gc.Tree.words(Re.Tree.of(v)) == Fs.Val.words(v, False{}) : Nat}:
@@ -368,28 +368,28 @@ def append(vs: Fl.Val, +z: Gc.Tree, +h: Ss.T(Re.Val.is_good(vs, Re.Place.held{})
         add.eq(Gc.Tree.words(Re.Tree.of(a)), Fs.Val.words(a, False{}), Gc.Tree.words(Re.Trees.append(Re.Val.tree(b, True{}), z)), Nat.add(Fs.Val.words(b, True{}), Gc.Tree.words(z)), value(a, ha), append(b, z, hb)), Equal.sym(Nat, Nat.add(Nat.add(Fs.Val.words(a, False{}), Fs.Val.words(b, True{})), Gc.Tree.words(z)), Nat.add(Fs.Val.words(a, False{}), Nat.add(Fs.Val.words(b, True{}), Gc.Tree.words(z))), K.add.assoc(Fs.Val.words(a, False{}), Fs.Val.words(b, True{}), Gc.Tree.words(z))))
     case Fl.Val.nil{}:
       {==}
-    case Fl.Val.lab{+k1}:
-      K.ff({Gc.Tree.words(Re.Trees.append(Re.Val.tree(Fl.Val.lab{k1}, True{}), z)) == Nat.add(Fs.Val.words(Fl.Val.lab{k1}, True{}), Gc.Tree.words(z)) : Nat}, h)
+    case Fl.Val.lab{_}:
+      K.ff({Gc.Tree.words(Re.Trees.append(Re.Val.tree(vs, True{}), z)) == Nat.add(Fs.Val.words(vs, True{}), Gc.Tree.words(z)) : Nat}, h)
     case Fl.Val.rfl{}:
-      K.ff({Gc.Tree.words(Re.Trees.append(Re.Val.tree(Fl.Val.rfl{}, True{}), z)) == Nat.add(Fs.Val.words(Fl.Val.rfl{}, True{}), Gc.Tree.words(z)) : Nat}, h)
+      K.ff({Gc.Tree.words(Re.Trees.append(Re.Val.tree(vs, True{}), z)) == Nat.add(Fs.Val.words(vs, True{}), Gc.Tree.words(z)) : Nat}, h)
     case Fl.Val.opq{}:
-      K.ff({Gc.Tree.words(Re.Trees.append(Re.Val.tree(Fl.Val.opq{}, True{}), z)) == Nat.add(Fs.Val.words(Fl.Val.opq{}, True{}), Gc.Tree.words(z)) : Nat}, h)
-    case Fl.Val.tup{+q1, +a1, +b1}:
-      K.ff({Gc.Tree.words(Re.Trees.append(Re.Val.tree(Fl.Val.tup{q1, a1, b1}, True{}), z)) == Nat.add(Fs.Val.words(Fl.Val.tup{q1, a1, b1}, True{}), Gc.Tree.words(z)) : Nat}, h)
-    case Fl.Val.ctor{+k1, +vs1}:
-      K.ff({Gc.Tree.words(Re.Trees.append(Re.Val.tree(Fl.Val.ctor{k1, vs1}, True{}), z)) == Nat.add(Fs.Val.words(Fl.Val.ctor{k1, vs1}, True{}), Gc.Tree.words(z)) : Nat}, h)
-    case Fl.Val.nat{+n1}:
-      K.ff({Gc.Tree.words(Re.Trees.append(Re.Val.tree(Fl.Val.nat{n1}, True{}), z)) == Nat.add(Fs.Val.words(Fl.Val.nat{n1}, True{}), Gc.Tree.words(z)) : Nat}, h)
-    case Fl.Val.u32{+u1}:
-      K.ff({Gc.Tree.words(Re.Trees.append(Re.Val.tree(Fl.Val.u32{u1}, True{}), z)) == Nat.add(Fs.Val.words(Fl.Val.u32{u1}, True{}), Gc.Tree.words(z)) : Nat}, h)
-    case Fl.Val.word{+n1, +w1}:
-      K.ff({Gc.Tree.words(Re.Trees.append(Re.Val.tree(Fl.Val.word{n1, w1}, True{}), z)) == Nat.add(Fs.Val.words(Fl.Val.word{n1, w1}, True{}), Gc.Tree.words(z)) : Nat}, h)
-    case Fl.Val.odd{+k1}:
-      K.ff({Gc.Tree.words(Re.Trees.append(Re.Val.tree(Fl.Val.odd{k1}, True{}), z)) == Nat.add(Fs.Val.words(Fl.Val.odd{k1}, True{}), Gc.Tree.words(z)) : Nat}, h)
-    case Fl.Val.fun{+f1, +vs1}:
-      K.ff({Gc.Tree.words(Re.Trees.append(Re.Val.tree(Fl.Val.fun{f1, vs1}, True{}), z)) == Nat.add(Fs.Val.words(Fl.Val.fun{f1, vs1}, True{}), Gc.Tree.words(z)) : Nat}, h)
-    case Fl.Val.exp{+f1, +vs1}:
-      K.ff({Gc.Tree.words(Re.Trees.append(Re.Val.tree(Fl.Val.exp{f1, vs1}, True{}), z)) == Nat.add(Fs.Val.words(Fl.Val.exp{f1, vs1}, True{}), Gc.Tree.words(z)) : Nat}, h)
+      K.ff({Gc.Tree.words(Re.Trees.append(Re.Val.tree(vs, True{}), z)) == Nat.add(Fs.Val.words(vs, True{}), Gc.Tree.words(z)) : Nat}, h)
+    case Fl.Val.tup{_, _, _}:
+      K.ff({Gc.Tree.words(Re.Trees.append(Re.Val.tree(vs, True{}), z)) == Nat.add(Fs.Val.words(vs, True{}), Gc.Tree.words(z)) : Nat}, h)
+    case Fl.Val.ctor{_, _}:
+      K.ff({Gc.Tree.words(Re.Trees.append(Re.Val.tree(vs, True{}), z)) == Nat.add(Fs.Val.words(vs, True{}), Gc.Tree.words(z)) : Nat}, h)
+    case Fl.Val.nat{_}:
+      K.ff({Gc.Tree.words(Re.Trees.append(Re.Val.tree(vs, True{}), z)) == Nat.add(Fs.Val.words(vs, True{}), Gc.Tree.words(z)) : Nat}, h)
+    case Fl.Val.u32{_}:
+      K.ff({Gc.Tree.words(Re.Trees.append(Re.Val.tree(vs, True{}), z)) == Nat.add(Fs.Val.words(vs, True{}), Gc.Tree.words(z)) : Nat}, h)
+    case Fl.Val.word{_, _}:
+      K.ff({Gc.Tree.words(Re.Trees.append(Re.Val.tree(vs, True{}), z)) == Nat.add(Fs.Val.words(vs, True{}), Gc.Tree.words(z)) : Nat}, h)
+    case Fl.Val.odd{_}:
+      K.ff({Gc.Tree.words(Re.Trees.append(Re.Val.tree(vs, True{}), z)) == Nat.add(Fs.Val.words(vs, True{}), Gc.Tree.words(z)) : Nat}, h)
+    case Fl.Val.fun{_, _}:
+      K.ff({Gc.Tree.words(Re.Trees.append(Re.Val.tree(vs, True{}), z)) == Nat.add(Fs.Val.words(vs, True{}), Gc.Tree.words(z)) : Nat}, h)
+    case Fl.Val.exp{_, _}:
+      K.ff({Gc.Tree.words(Re.Trees.append(Re.Val.tree(vs, True{}), z)) == Nat.add(Fs.Val.words(vs, True{}), Gc.Tree.words(z)) : Nat}, h)
 
 def run.sum(+a: Nat, +w: Nat, +b: Nat, +f: Nat, e: {a == Nat.add(w, b) : Nat}, g: Gc.Le(b, 2n+f)) -> Gc.Le(a, 2n+Nat.add(w, f)):
   %Equal.sym(Nat, a, Nat.add(w, b), e) : Gc.Le(_, 2n+Nat.add(w, f))
@@ -411,31 +411,31 @@ def eval.call(b: Bool, v: Fl.Val, +fs: List<&2, Fl.Frame>, +good: Ss.T(Ss.Call.i
     case True{} +v0:
       give(v0, fs, good)
     case False{} Fl.Val.lab{+k1}:
-      eval(Fl.Val.lab{k1}, fs, good)
+      eval(v, fs, good)
     case False{} Fl.Val.rfl{}:
-      eval(Fl.Val.rfl{}, fs, good)
+      eval(v, fs, good)
     case False{} Fl.Val.opq{}:
-      eval(Fl.Val.opq{}, fs, good)
+      eval(v, fs, good)
     case False{} Fl.Val.tup{+q1, +a1, +b1}:
-      eval(Fl.Val.tup{q1, a1, b1}, fs, good)
+      eval(v, fs, good)
     case False{} Fl.Val.ctor{+k1, +vs1}:
-      eval(Fl.Val.ctor{k1, vs1}, fs, good)
+      eval(v, fs, good)
     case False{} Fl.Val.nat{+n1}:
-      eval(Fl.Val.nat{n1}, fs, good)
+      eval(v, fs, good)
     case False{} Fl.Val.u32{+u1}:
-      eval(Fl.Val.u32{u1}, fs, good)
+      eval(v, fs, good)
     case False{} Fl.Val.word{+n1, +w1}:
-      eval(Fl.Val.word{n1, w1}, fs, good)
+      eval(v, fs, good)
     case False{} Fl.Val.odd{+k1}:
-      eval(Fl.Val.odd{k1}, fs, good)
+      eval(v, fs, good)
     case False{} Fl.Val.fun{+f1, +vs1}:
-      eval(Fl.Val.fun{f1, vs1}, fs, good)
+      eval(v, fs, good)
     case False{} Fl.Val.exp{+f1, +vs1}:
       exp(f1, vs1, fs, good)
     case False{} Fl.Val.nil{}:
-      eval(Fl.Val.nil{}, fs, good)
+      eval(v, fs, good)
     case False{} Fl.Val.con{+a1, +b1}:
-      eval(Fl.Val.con{a1, b1}, fs, good)
+      eval(v, fs, good)
 
 def ret.of(m: Maybe<&2, Fl.Val>, +fs: List<&2, Fl.Frame>, +d: Ss.Call, +e: {Maybe.map(&2, Fl.Val, Ss.Call, v => Ss.Give.call(v, fs), m) == Some{d} : Maybe<&2, Ss.Call>}, +good: Ss.T(Ss.Call.is_good(d))) -> Gc.Le(Rd.Call.words(d), 2n+Nat.add(Fs.Maybe.words(m, False{}), Fs.Frames.words(fs))):
   match m:
@@ -474,32 +474,32 @@ def apply.of(m1: Maybe<&2, Fl.Val>, m2: Maybe<&2, Fl.Val>, +t: Bool, +fs: List<&
 def app.fun(f: Fl.Val, +x: Fl.Val, +d0: Bool, +fs: List<&2, Fl.Frame>, +d: Ss.Call, +e: {Ss.App.call(d0, f, x, fs) == Some{d} : Maybe<&2, Ss.Call>}, +good: Ss.T(Ss.Call.is_good(d))) -> Gc.Le(Rd.Call.words(d), 2n+Nat.add(Nat.add(Fs.Val.words(f, False{}), Fs.Val.words(x, False{})), Fs.Frames.words(fs))):
   match f:
     case Fl.Val.lab{+k1}:
-      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Nat.add(Nat.add(Fs.Val.words(Fl.Val.lab{k1}, False{}), Fs.Val.words(x, False{})), Fs.Frames.words(fs))), d, e)
+      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Nat.add(Nat.add(Fs.Val.words(f, False{}), Fs.Val.words(x, False{})), Fs.Frames.words(fs))), d, e)
     case Fl.Val.rfl{}:
-      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Nat.add(Nat.add(Fs.Val.words(Fl.Val.rfl{}, False{}), Fs.Val.words(x, False{})), Fs.Frames.words(fs))), d, e)
+      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Nat.add(Nat.add(Fs.Val.words(f, False{}), Fs.Val.words(x, False{})), Fs.Frames.words(fs))), d, e)
     case Fl.Val.opq{}:
-      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Nat.add(Nat.add(Fs.Val.words(Fl.Val.opq{}, False{}), Fs.Val.words(x, False{})), Fs.Frames.words(fs))), d, e)
+      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Nat.add(Nat.add(Fs.Val.words(f, False{}), Fs.Val.words(x, False{})), Fs.Frames.words(fs))), d, e)
     case Fl.Val.tup{+q1, +a1, +b1}:
-      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Nat.add(Nat.add(Fs.Val.words(Fl.Val.tup{q1, a1, b1}, False{}), Fs.Val.words(x, False{})), Fs.Frames.words(fs))), d, e)
+      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Nat.add(Nat.add(Fs.Val.words(f, False{}), Fs.Val.words(x, False{})), Fs.Frames.words(fs))), d, e)
     case Fl.Val.ctor{+k1, +vs1}:
-      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Nat.add(Nat.add(Fs.Val.words(Fl.Val.ctor{k1, vs1}, False{}), Fs.Val.words(x, False{})), Fs.Frames.words(fs))), d, e)
+      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Nat.add(Nat.add(Fs.Val.words(f, False{}), Fs.Val.words(x, False{})), Fs.Frames.words(fs))), d, e)
     case Fl.Val.nat{+n1}:
-      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Nat.add(Nat.add(Fs.Val.words(Fl.Val.nat{n1}, False{}), Fs.Val.words(x, False{})), Fs.Frames.words(fs))), d, e)
+      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Nat.add(Nat.add(Fs.Val.words(f, False{}), Fs.Val.words(x, False{})), Fs.Frames.words(fs))), d, e)
     case Fl.Val.u32{+u1}:
-      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Nat.add(Nat.add(Fs.Val.words(Fl.Val.u32{u1}, False{}), Fs.Val.words(x, False{})), Fs.Frames.words(fs))), d, e)
+      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Nat.add(Nat.add(Fs.Val.words(f, False{}), Fs.Val.words(x, False{})), Fs.Frames.words(fs))), d, e)
     case Fl.Val.word{+n1, +w1}:
-      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Nat.add(Nat.add(Fs.Val.words(Fl.Val.word{n1, w1}, False{}), Fs.Val.words(x, False{})), Fs.Frames.words(fs))), d, e)
+      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Nat.add(Nat.add(Fs.Val.words(f, False{}), Fs.Val.words(x, False{})), Fs.Frames.words(fs))), d, e)
     case Fl.Val.odd{+k1}:
-      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Nat.add(Nat.add(Fs.Val.words(Fl.Val.odd{k1}, False{}), Fs.Val.words(x, False{})), Fs.Frames.words(fs))), d, e)
+      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Nat.add(Nat.add(Fs.Val.words(f, False{}), Fs.Val.words(x, False{})), Fs.Frames.words(fs))), d, e)
     case Fl.Val.fun{+f1, +vs1}:
-      %K.some.inj(Ss.Call, Ss.Call.block{f1, Fl.Way.fun{d0}, Fl.Val.con{x, vs1}, fs}, d, e) : Gc.Le(Rd.Call.words(_), 2n+Nat.add(Nat.add(Fs.Val.words(Fl.Val.fun{f1, vs1}, False{}), Fs.Val.words(x, False{})), Fs.Frames.words(fs)))
+      %K.some.inj(Ss.Call, Ss.Call.block{f1, Fl.Way.fun{d0}, Fl.Val.con{x, vs1}, fs}, d, e) : Gc.Le(Rd.Call.words(_), 2n+Nat.add(Nat.add(Fs.Val.words(f, False{}), Fs.Val.words(x, False{})), Fs.Frames.words(fs)))
       fun(d0, f1, vs1, x, fs, good.as(Ss.Call.block{f1, Fl.Way.fun{d0}, Fl.Val.con{x, vs1}, fs}, d, K.some.inj(Ss.Call, Ss.Call.block{f1, Fl.Way.fun{d0}, Fl.Val.con{x, vs1}, fs}, d, e), good))
     case Fl.Val.exp{+f1, +vs1}:
-      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Nat.add(Nat.add(Fs.Val.words(Fl.Val.exp{f1, vs1}, False{}), Fs.Val.words(x, False{})), Fs.Frames.words(fs))), d, e)
+      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Nat.add(Nat.add(Fs.Val.words(f, False{}), Fs.Val.words(x, False{})), Fs.Frames.words(fs))), d, e)
     case Fl.Val.nil{}:
-      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Nat.add(Nat.add(Fs.Val.words(Fl.Val.nil{}, False{}), Fs.Val.words(x, False{})), Fs.Frames.words(fs))), d, e)
+      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Nat.add(Nat.add(Fs.Val.words(f, False{}), Fs.Val.words(x, False{})), Fs.Frames.words(fs))), d, e)
     case Fl.Val.con{+a1, +b1}:
-      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Nat.add(Nat.add(Fs.Val.words(Fl.Val.con{a1, b1}, False{}), Fs.Val.words(x, False{})), Fs.Frames.words(fs))), d, e)
+      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Nat.add(Nat.add(Fs.Val.words(f, False{}), Fs.Val.words(x, False{})), Fs.Frames.words(fs))), d, e)
 
 def app.of(m1: Maybe<&2, Fl.Val>, m2: Maybe<&2, Fl.Val>, +d0: Bool, +fs: List<&2, Fl.Frame>, +d: Ss.Call, +e: {Maybe.bind(&2, Fl.Val, Ss.Call, m1, g => Maybe.bind(&2, Fl.Val, Ss.Call, m2, z => Ss.App.call(d0, g, z, fs))) == Some{d} : Maybe<&2, Ss.Call>}, +good: Ss.T(Ss.Call.is_good(d))) -> Gc.Le(Rd.Call.words(d), 2n+Nat.add(Nat.add(Fs.Maybe.words(m1, False{}), Fs.Maybe.words(m2, False{})), Fs.Frames.words(fs))):
   match m1 m2:
@@ -549,52 +549,52 @@ def tail(s: Fl.State, +d: Ss.Call, +e: {Ss.Tail.call(s) == Some{d} : Maybe<&2, S
     case Fl.State{Fl.Code.min{+a, +b}, +e0, +fs}:
       min.of(Fl.Atom.val(e0, a), Fl.Atom.val(e0, b), fs, d, e, good)
     case Fl.State{Fl.Code.push{+x0, +x1, +x2}, +e0, +fs}:
-      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(Fl.State{Fl.Code.push{x0, x1, x2}, e0, fs})), d, e)
+      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(s)), d, e)
     case Fl.State{Fl.Code.open{+x0, +x1}, +e0, +fs}:
-      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(Fl.State{Fl.Code.open{x0, x1}, e0, fs})), d, e)
+      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(s)), d, e)
     case Fl.State{Fl.Code.split{+x0, +x1, +x2}, +e0, +fs}:
-      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(Fl.State{Fl.Code.split{x0, x1, x2}, e0, fs})), d, e)
+      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(s)), d, e)
     case Fl.State{Fl.Code.unpair{+x0, +x1}, +e0, +fs}:
-      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(Fl.State{Fl.Code.unpair{x0, x1}, e0, fs})), d, e)
+      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(s)), d, e)
     case Fl.State{Fl.Code.pair{+x0, +x1, +x2}, +e0, +fs}:
-      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(Fl.State{Fl.Code.pair{x0, x1, x2}, e0, fs})), d, e)
+      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(s)), d, e)
     case Fl.State{Fl.Code.data{+x0, +x1}, +e0, +fs}:
-      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(Fl.State{Fl.Code.data{x0, x1}, e0, fs})), d, e)
+      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(s)), d, e)
     case Fl.State{Fl.Code.rfl{+x0, +x1}, +e0, +fs}:
-      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(Fl.State{Fl.Code.rfl{x0, x1}, e0, fs})), d, e)
+      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(s)), d, e)
     case Fl.State{Fl.Code.mat{+x0, +x1, +x2, +x3}, +e0, +fs}:
-      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(Fl.State{Fl.Code.mat{x0, x1, x2, x3}, e0, fs})), d, e)
+      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(s)), d, e)
     case Fl.State{Fl.Code.norm{+x0, +x1}, +e0, +fs}:
-      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(Fl.State{Fl.Code.norm{x0, x1}, e0, fs})), d, e)
+      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(s)), d, e)
     case Fl.State{Fl.Code.arm{+x0, +x1, +x2, +x3, +x4, +x5}, +e0, +fs}:
-      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(Fl.State{Fl.Code.arm{x0, x1, x2, x3, x4, x5}, e0, fs})), d, e)
+      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(s)), d, e)
     case Fl.State{Fl.Code.more{+x0, +x1, +x2}, +e0, +fs}:
-      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(Fl.State{Fl.Code.more{x0, x1, x2}, e0, fs})), d, e)
+      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(s)), d, e)
     case Fl.State{Fl.Code.num{+x0, +x1, +x2, +x3}, +e0, +fs}:
-      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(Fl.State{Fl.Code.num{x0, x1, x2, x3}, e0, fs})), d, e)
+      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(s)), d, e)
     case Fl.State{Fl.Code.test{+x0, +x1, +x2, +x3, +x4}, +e0, +fs}:
-      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(Fl.State{Fl.Code.test{x0, x1, x2, x3, x4}, e0, fs})), d, e)
+      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(s)), d, e)
     case Fl.State{Fl.Code.len{+x0, +x1, +x2}, +e0, +fs}:
-      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(Fl.State{Fl.Code.len{x0, x1, x2}, e0, fs})), d, e)
+      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(s)), d, e)
     case Fl.State{Fl.Code.at{+x0, +x1, +x2, +x3, +x4}, +e0, +fs}:
-      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(Fl.State{Fl.Code.at{x0, x1, x2, x3, x4}, e0, fs})), d, e)
+      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(s)), d, e)
     case Fl.State{Fl.Code.put{+x0, +x1, +x2, +x3, +x4, +x5}, +e0, +fs}:
-      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(Fl.State{Fl.Code.put{x0, x1, x2, x3, x4, x5}, e0, fs})), d, e)
+      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(s)), d, e)
     case Fl.State{Fl.Code.stuck{}, +e0, +fs}:
-      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(Fl.State{Fl.Code.stuck{}, e0, fs})), d, e)
+      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(s)), d, e)
     case Fl.State{Fl.Code.op{Fl.Op.tup{+x0, +x1, +x2}, +c1}, +e0, +fs}:
-      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(Fl.State{Fl.Code.op{Fl.Op.tup{x0, x1, x2}, c1}, e0, fs})), d, e)
+      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(s)), d, e)
     case Fl.State{Fl.Code.op{Fl.Op.con{+x0, +x1}, +c1}, +e0, +fs}:
-      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(Fl.State{Fl.Code.op{Fl.Op.con{x0, x1}, c1}, e0, fs})), d, e)
+      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(s)), d, e)
     case Fl.State{Fl.Code.op{Fl.Op.ctor{+x0, +x1}, +c1}, +e0, +fs}:
-      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(Fl.State{Fl.Code.op{Fl.Op.ctor{x0, x1}, c1}, e0, fs})), d, e)
+      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(s)), d, e)
     case Fl.State{Fl.Code.op{Fl.Op.fun{+x0, +x1}, +c1}, +e0, +fs}:
-      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(Fl.State{Fl.Code.op{Fl.Op.fun{x0, x1}, c1}, e0, fs})), d, e)
+      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(s)), d, e)
     case Fl.State{Fl.Code.op{Fl.Op.exp{+x0, +x1}, +c1}, +e0, +fs}:
-      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(Fl.State{Fl.Code.op{Fl.Op.exp{x0, x1}, c1}, e0, fs})), d, e)
+      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(s)), d, e)
     case Fl.State{Fl.Code.op{Fl.Op.prim{+x0, +x1, +x2}, +c1}, +e0, +fs}:
-      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(Fl.State{Fl.Code.op{Fl.Op.prim{x0, x1, x2}, c1}, e0, fs})), d, e)
+      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(s)), d, e)
     case Fl.State{Fl.Code.op{Fl.Op.pick{+x0, +x1, +x2, +x3, +x4}, +c1}, +e0, +fs}:
-      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(Fl.State{Fl.Code.op{Fl.Op.pick{x0, x1, x2, x3, x4}, c1}, e0, fs})), d, e)
+      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(s)), d, e)
     case Fl.State{Fl.Code.op{Fl.Op.whole{+x0}, +c1}, +e0, +fs}:
-      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(Fl.State{Fl.Code.op{Fl.Op.whole{x0}, c1}, e0, fs})), d, e)
+      K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(s)), d, e)

@@ -30,7 +30,7 @@ def known.of(m: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +
       %K.some.inj(Bk.Def, Cf.core(k, v), d, Equal.trans(Maybe<&2, Bk.Def>, Some{Cf.core(k, v)}, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Some{d}, Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Some{Cf.core(k, v)}, g), h)) : Known(ds, k, _)
       (Px.name.ok(ds, k, v), (Px.info.ok(ds, k, v, g), Px.own.ok(ds, k, v, e)))
     case None{}:
-      K.none.some(Bk.Def, Known(ds, k, d), d, Equal.trans(Maybe<&2, Bk.Def>, None{}, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Some{d}, Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), None{}, g), h))
+      K.none.some(Bk.Def, Known(ds, k, d), d, Equal.trans(Maybe<&2, Bk.Def>, m, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Some{d}, Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), m, g), h))
 
 def known(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +d: Bk.Def, h: W.Def.at(ds, k, d)) -> Known(ds, k, d):
   known.of(Gh.bod(El.Book.get(ds, k)), ds, k, d, {==}, Cf.get(ds, k), h)

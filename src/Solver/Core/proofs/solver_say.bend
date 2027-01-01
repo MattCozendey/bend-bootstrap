@@ -124,7 +124,7 @@ def lasting_step(b: Bool, +x: Sl.Hint, -rest: List<&2, Sl.Hint>, e: {V.Hint.last
 def lasting(hs: List<&2, Sl.Hint>, h: Is(O.Last(hs))) -> Lasting(hs):
   match hs:
     case Nil{}:
-      K.ff(Lasting(Nil{}), h)
+      K.ff(Lasting(hs), h)
     case Con{+x, +rest}:
       lasting_step(V.Hint.lasts(x), x, rest, {==}, h, g => lasting(rest, g))
 
@@ -137,11 +137,11 @@ type Hinting<-p: V.Page, -at: Nat, -h: Sl.Hint> is Type:
 def hint_back(-says: List<&2, V.Say>, -from: Nat, -j: Nat, y: V.Say, -at: Nat, -h: Sl.Hint, e: {V.Says.at(says, from, Nat.add(from, j)) == Some{y} : Maybe<&2, V.Say>}, g: Sl.Row.hint(V.Say.row(y, Nat.add(from, j)), at, h)) ->
   Hinting<V.Page{from, says}, at, h>:
   match y g:
-    case V.Say.found{told} Tuple{ea, l}:
+    case V.Say.found{_} Tuple{_, l}:
       Empty.absurd(Hinting<V.Page{from, says}, at, h>, l)
     case V.Say.unknown{+hints} Tuple{ea, l}:
       %ea : Hinting<V.Page{from, says}, _, h>
-      Hinting{V.Say.unknown{hints}, e, l}
+      Hinting{y, e, l}
 
 def hint_of(-says: List<&2, V.Say>, +from: Nat, -r: Sl.Row, -at: Nat, -h: Sl.Hint, o: Re.Row.Of<says, from, r>, g: Sl.Row.hint(r, at, h)) -> Hinting<V.Page{from, says}, at, h>:
   match o:
@@ -234,13 +234,13 @@ def tell_lasting(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -
 def tell_good(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, y: V.Say, +p: V.Page, +at: Nat, e: {V.Page.at(p, at) == Some{y} : Maybe<&2, V.Say>}, g: Is(Good(y))) -> News.On(~X, ~make, ~edit, ~propose, ~steps, p, at, Sl.News.hint{}):
   match y:
     case V.Say.found{+told}:
-      Inl{Tuple{Contract.Verdict.Found{}, Tuple{is_sure(), Sp.Gives{V.Say.found{told}, e, {==}}}}}
+      Inl{Tuple{Contract.Verdict.Found{}, Tuple{is_sure(), Sp.Gives{y, e, {==}}}}}
     case V.Say.unknown{+hs}:
       tell_lasting(~X, ~make, ~edit, ~propose, ~steps, p, at, hs, e, lasting(hs, g))
 
 def tell(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, n: Sl.News, +p: V.Page, +at: Nat, +y: V.Say, e: {V.Page.at(p, at) == Some{y} : Maybe<&2, V.Say>}, t: Told(n, y)) -> News.On(~X, ~make, ~edit, ~propose, ~steps, p, at, n):
   match n:
-    case Sl.News.verdict{v}:
+    case Sl.News.verdict{_}:
       Sp.Gives{y, e, t}
     case Sl.News.hint{}:
       tell_good(~X, ~make, ~edit, ~propose, ~steps, y, p, at, e, t)

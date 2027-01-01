@@ -121,11 +121,11 @@ def pair.bl(+sg: Nm.Trie<Nv.Sig>, h: Bk.Term, +tn: List<&2, Bool>, +k: List<&2, 
       leaf.bl(Nv.Ann.out(Nv.Term.out(sg, x, tn, None{}, None{}, Nil{})), k, t, rest, kd, X, Z)
     case Bk.Term.Let{+q, +v, +f}:
       leaf.bl(Nv.Let.out(q, Nv.Term.out(sg, v, tn, None{}, None{}, Nil{}), Nv.Term.out(sg, f, Con{Cd.Quan.is_dead(q), tn}, None{}, None{}, Nil{})), k, t, rest, kd, X, Z)
-    case Bk.Term.Typ{+q}:
+    case Bk.Term.Typ{_}:
       leaf.bl(Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), k, t, rest, kd, X, Z)
     case Bk.Term.Min{+a, +b}:
       leaf.bl(Nv.Min.out(Nv.Term.out(sg, a, tn, None{}, None{}, Nil{}), Nv.Term.out(sg, b, tn, None{}, None{}, Nil{})), k, t, rest, kd, X, Z)
-    case Bk.Term.All{+q, +A, +B}:
+    case Bk.Term.All{_, +A, +B}:
       leaf.bl(Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), k, t, rest, kd, X, Z)
     case Bk.Term.Lam{+q, +b}:
       lam.bl(Nv.Term.out(sg, b, Con{Nv.Lam.is_raw(Cd.Quan.is_dead(q), Con{Nv.Pend.two{t}, rest}), tn}, Some{k}, None{}, Con{Nv.Pend.arg{t}, rest}), k, q, t, rest, kd, X, Z)
@@ -134,13 +134,13 @@ def pair.bl(+sg: Nm.Trie<Nv.Sig>, h: Bk.Term, +tn: List<&2, Bool>, +k: List<&2, 
       +tk = Nv.Head.takes(hd, f)
       +o = Nv.Call.mode(tk, True{}, x, tn)
       app.bl(o, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(o, Some{k}), Some{tk}, Nv.Call.args(o, Con{Nv.Pend.two{t}, rest})), Nv.Term.out(sg, x, tn, None{}, None{}, Nil{}), k, dead, t, rest, kd, X, Z)
-    case Bk.Term.Sig{+q, +A, +B}:
+    case Bk.Term.Sig{_, +A, +B}:
       leaf.bl(Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), k, t, rest, kd, X, Z)
     case Bk.Term.Tup{+q, +a, +b}:
       leaf.bl(Nv.Tup.out(q, Nv.Term.out(sg, a, tn, None{}, None{}, Nil{}), Nv.Term.out(sg, b, tn, None{}, None{}, Nil{})), k, t, rest, kd, X, Z)
     case Bk.Term.Prj{+j}:
       prj.bl(Nv.Term.out(sg, j, tn, Some{k}, None{}, Con{Nv.Pend.two{t}, Con{Nv.Pend.arg{t}, rest}}), k, t, rest, kd, X, Z)
-    case Bk.Term.Enu{+ks}:
+    case Bk.Term.Enu{_}:
       leaf.bl(Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), k, t, rest, kd, X, Z)
     case Bk.Term.Lab{+k2}:
       leaf.bl(Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.lab{k2}}), k, t, rest, kd, X, Z)
@@ -149,7 +149,7 @@ def pair.bl(+sg: Nm.Trie<Nv.Sig>, h: Bk.Term, +tn: List<&2, Bool>, +k: List<&2, 
       mat.bl(Nv.Term.out(sg, j, tn, Some{k}, None{}, Nv.Mat.hit(o, Con{Nv.Pend.two{t}, rest})), Nv.Term.out(sg, m, tn, Some{k}, None{}, Nv.Mat.miss(o, Con{Nv.Pend.two{t}, rest})), Nv.Mat.fields(j), k, k2, t, rest, kd, X, Z)
     case Bk.Term.Efq{}:
       Unit{}
-    case Bk.Term.Eql{+a, +b, +T}:
+    case Bk.Term.Eql{_, _, +T}:
       leaf.bl(Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), k, t, rest, kd, X, Z)
     case Bk.Term.Rfl{}:
       leaf.bl(Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.rfl{}}), k, t, rest, kd, X, Z)
@@ -163,7 +163,7 @@ def pair.bl(+sg: Nm.Trie<Nv.Sig>, h: Bk.Term, +tn: List<&2, Bool>, +k: List<&2, 
 def Pn(xs: List<&2, El.Arg>) -> List<&2, Nv.Pend>:
   match xs:
     case Nil{}:
-      Nil{}
+      xs
     case Con{_, rest}:
       Con{Nv.Pend.arg{True{}}, Pn(rest)}
 
@@ -195,8 +195,8 @@ def get.raw(tn: List<&2, Bool>, i: Nat, h: AllRaw(tn)) -> Raw(List.get(&2, Bool,
   match tn i:
     case Nil{} _:
       Unit{}
-    case Con{False{}, +tr} +j:
-      Empty.absurd(Raw(List.get(&2, Bool, Con{False{}, tr}, j)), h)
+    case Con{False{}, _} +j:
+      Empty.absurd(Raw(List.get(&2, Bool, tn, j)), h)
     case Con{True{}, _} 0n:
       Unit{}
     case Con{True{}, tr} 1n+j:
@@ -240,7 +240,7 @@ def leaf.run(o: Nv.Out, +k: List<&2, Word(8n)>, xs: List<&2, El.Arg>, +kd: List<
       (gc, C.cut.one(Nv.Atom.e(), c, kd, [Kn.Fs(M.count(s)), K.Sh.nil{}, K.Sh.nil{}], M.Wk(s), False{}, (Kn.Fs(M.count(s)), ({==}, Kn.wk.fs(s))), kc))
     case Nv.Out{+s, +c, _, _, _} Con{El.Arg{+q, +x}, +xr}:
       (_, (kc, _)) = h
-      +P = Pl(Con{El.Arg{q, x}, xr})
+      +P = Pl(xs)
       ({==}, Ou.leaf.push(True{}, c, Nv.Atom.p(), kd, [Kn.Fs(M.count(s)), P, K.Sh.nil{}], s, 1n, {==}, (P, ({==}, ({==}, ({==}, pl.zero(xr))))), (Kn.Fs(M.count(s)), ({==}, Kn.wk.fs(s))), kc))
 
 # An application of a variable
@@ -253,7 +253,7 @@ def see3(-a: Cd.Atom, -kd: List<&2, Cd.Def>, -X: List<&2, K.Sh>, +s: K.Sh, h: O.
 def trim.known(o: Nv.Ops, +k: List<&2, Word(8n)>, +ps: List<&2, Nv.Pend>, +p: Cd.Atom, +c: Cd.Code, +kd: List<&2, Cd.Def>, +X: List<&2, K.Sh>, +E: K.Sh, +P: K.Sh, +Z: K.Sh,
   h: Kn.Tr(kd, X, X, o, E), +hp: O.As(p, kd, X, P), +hz: O.As(Nv.Atom.all(), kd, X, Z), kc: K.Kd(c, kd, [E, P, Z], False{})) -> K.Kd(Nv.Ops.enter(Some{k}, o, Con{Nv.Pend.arg{True{}}, ps}, p, c), kd, X, False{}):
   match o:
-    case Nv.Ops{+ops, +a, n}:
+    case Nv.Ops{+ops, +a, _}:
       (+Y, (he, (+y, (ha, _)))) = h
       Kn.ex.kd(ops, kd, X, Y, Cd.Code.cut{[a, p, Nv.Atom.all()], c}, False{}, he,
         C.cut.three(a, p, Nv.Atom.all(), c, kd, Y, E, P, Z, False{}, see3(a, kd, Y, E, ha), see3(p, kd, Y, P, O.as.ext(p, kd, X, Y, P, y, hp)), see3(Nv.Atom.all(), kd, Y, Z, O.as.ext(Nv.Atom.all(), kd, X, Y, Z, y, hz)), kc))
@@ -295,9 +295,9 @@ def found.known(o: Nv.Ops, +k: List<&2, Word(8n)>, +q: Bk.Quan, +y0: Bk.Term, +s
   Ou.Fits(Nv.Call.arg.found(Some{k}, o, Cd.Quan.is_dead(q), s, v, True{}, Pn(xs), c), kd, [Kn.Fs(M.count(w)), Pl(xs), K.Sh.nil{}]):
   match o xs:
     case Nv.Ops{+ops, +x, +n} Nil{}:
-      enter.known(Nv.Ops{ops, x, n}, k, q, y0, s, v, Nil{}, c, kd, Nil{}, w, ew, h, kc)
+      enter.known(o, k, q, y0, s, v, xs, c, kd, xs, w, ew, h, kc)
     case Nv.Ops{+ops, +x, +n} Con{+a, +xr}:
-      enter.known(Nv.Ops{ops, x, n}, k, q, y0, s, v, Pn(Con{a, xr}), c, kd, Con{a, xr}, w, ew, h, kc)
+      enter.known(o, k, q, y0, s, v, Pn(xs), c, kd, xs, w, ew, h, kc)
 
 def code.known(v: Maybe<&2, Nat>, +k: List<&2, Word(8n)>, +q: Bk.Quan, +y0: Bk.Term, +s: List<&2, Bool>, +c: Cd.Code, +kd: List<&2, Cd.Def>, +xs: List<&2, El.Arg>,
   kc: Ou.Fits(c, kd, [Kn.Fs(M.count(s)), Pl(Con{El.Arg{q, y0}, xs}), K.Sh.nil{}])) -> Ou.Fits(Nv.Call.arg.code(Some{k}, v, Cd.Quan.is_dead(q), s, True{}, Pn(xs), c), kd, [Kn.Fs(M.count(Nv.Call.arg.needs(v, s))), Pl(xs), K.Sh.nil{}]):
@@ -330,7 +330,7 @@ def run.known(f: Nv.Out, x: Nv.Out, +dead: Bool, +k: List<&2, Word(8n)>, +kd: Li
   RunK(Nv.App.out(Some{k}, Nv.Call.run{}, dead, Pn(xs), f, x), kd, xs):
   match f x:
     case Nv.Out{+sf, +cf, +rf, +af, +p} Nv.Out{+sx, +cx, +rx, +ax, +px}:
-      leaf.run(Nv.Call.run.out(dead, p, sf, cf, af, sx, Nv.Code.pick(dead, cx, rx)), k, xs, kd, A.app.k(None{}, Nv.Call.run{}, dead, Nil{}, Nv.Out{sf, cf, rf, af, p}, Nv.Out{sx, cx, rx, ax, px}, kd, Unit{}, hf, hx))
+      leaf.run(Nv.Call.run.out(dead, p, sf, cf, af, sx, Nv.Code.pick(dead, cx, rx)), k, xs, kd, A.app.k(None{}, Nv.Call.run{}, dead, Nil{}, f, x, kd, Unit{}, hf, hx))
 
 # hd: what the caller knows of the head of t
 def HdOk(hd: Maybe<&2, Bool>, -t: Bk.Term) -> Data:
@@ -365,8 +365,8 @@ def arg.of(t: Maybe<&2, Bool>, +v: Nat, +q: Bk.Quan, +y0: Bk.Term, +sg: Nm.Trie<
       %Equal.sym(List<&2, Nv.Pend>, Nv.Pend.args(Pn(xs)), Pn(xs), args.pn(xs)) : RunK(Nv.App.out(Some{k}, Nv.Call.arg{Some{v}, True{}}, Cd.Quan.is_dead(q), Pn(xs), Nv.Term.out(sg, f, tn, Some{k}, Some{tk}, Con{Nv.Pend.arg{True{}}, _}), x), kd, xs)
       var.known(Some{v}, q, y0, Nv.Term.out(sg, f, tn, Some{k}, Some{tk}, Con{Nv.Pend.arg{True{}}, Pn(xs)}), x, k, kd, xs, h)
     case None{}:
-      %Equal.sym(List<&2, Nv.Pend>, Nv.Pend.args(Pn(xs)), Pn(xs), args.pn(xs)) : RunK(Nv.App.out(Some{k}, Nv.Call.arg{None{}, True{}}, Cd.Quan.is_dead(q), Pn(xs), Nv.Term.out(sg, f, tn, Some{k}, Some{tk}, Con{Nv.Pend.arg{True{}}, _}), x), kd, xs)
-      var.known(None{}, q, y0, Nv.Term.out(sg, f, tn, Some{k}, Some{tk}, Con{Nv.Pend.arg{True{}}, Pn(xs)}), x, k, kd, xs, h)
+      %Equal.sym(List<&2, Nv.Pend>, Nv.Pend.args(Pn(xs)), Pn(xs), args.pn(xs)) : RunK(Nv.App.out(Some{k}, Nv.Call.arg{t, True{}}, Cd.Quan.is_dead(q), Pn(xs), Nv.Term.out(sg, f, tn, Some{k}, Some{tk}, Con{Nv.Pend.arg{True{}}, _}), x), kd, xs)
+      var.known(t, q, y0, Nv.Term.out(sg, f, tn, Some{k}, Some{tk}, Con{Nv.Pend.arg{True{}}, Pn(xs)}), x, k, kd, xs, h)
 
 def app.of(+tk: Bool, +x: Bk.Term, +tn: List<&2, Bool>, w: Mk.CV<tk, True{}, x, tn>, +ds: List<&2, Bk.Def>, +q: Bk.Quan, +f: Bk.Term, +e: List<&2, Bk.Term>, +xs: List<&2, El.Arg>, +k: List<&2, Word(8n)>, +hr: AllRaw(tn), +et: {tk == El.Term.takes(El.Term.head(f)) : Bool},
   nw: {El.Eval.waits(El.Eval.walk(Bk.Term.App{q, f, x}, e, xs)) == False{} : Bool},
@@ -414,7 +414,7 @@ def lam.known(p: Bk.Quan, q: Bk.Quan, +s: List<&2, Bool>, +k: List<&2, Word(8n)>
   ih: @i: {El.Quan.binds(p, q, x) == True{} : Bool} -> Ou.Fits(cb, kd, [Kn.Fs(M.count(s)), Pl(xr), K.Sh.nil{}])) -> Ou.Fits(Nv.Lam.code(Some{k}, p, Con{Nv.Pend.arg{True{}}, pr}, s, cb), kd, [Kn.Fs(M.count(Nv.Mask.tail(s))), Pl(Con{El.Arg{q, x}, xr}), K.Sh.nil{}]):
   match p q:
     case Bk.Quan.Q0{} Bk.Quan.Q0{}:
-      ({==}, bind.known(s, pr, k, cb, kd, xr, Pl(Con{El.Arg{Bk.Quan.Q0{}, x}, xr}), K.Sh.lab{Cd.Name.quan(True{})}, fits.kd(cb, kd, [Kn.Fs(M.count(s)), Pl(xr), K.Sh.nil{}], ih({==}))))
+      ({==}, bind.known(s, pr, k, cb, kd, xr, Pl(Con{El.Arg{p, x}, xr}), K.Sh.lab{Cd.Name.quan(True{})}, fits.kd(cb, kd, [Kn.Fs(M.count(s)), Pl(xr), K.Sh.nil{}], ih({==}))))
     case Bk.Quan.Q0{} Bk.Quan.Q1{}:
       ({==}, Unit{})
     case Bk.Quan.Q0{} Bk.Quan.Q2{}:
@@ -422,9 +422,9 @@ def lam.known(p: Bk.Quan, q: Bk.Quan, +s: List<&2, Bool>, +k: List<&2, Word(8n)>
     case Bk.Quan.Q1{} Bk.Quan.Q0{}:
       ({==}, Unit{})
     case Bk.Quan.Q1{} Bk.Quan.Q1{}:
-      ({==}, bind.known(s, pr, k, cb, kd, xr, Pl(Con{El.Arg{Bk.Quan.Q1{}, x}, xr}), K.Sh.lab{Cd.Name.quan(False{})}, fits.kd(cb, kd, [Kn.Fs(M.count(s)), Pl(xr), K.Sh.nil{}], ih({==}))))
+      ({==}, bind.known(s, pr, k, cb, kd, xr, Pl(Con{El.Arg{p, x}, xr}), K.Sh.lab{Cd.Name.quan(False{})}, fits.kd(cb, kd, [Kn.Fs(M.count(s)), Pl(xr), K.Sh.nil{}], ih({==}))))
     case Bk.Quan.Q1{} Bk.Quan.Q2{}:
-      ({==}, bind.known(s, pr, k, cb, kd, xr, Pl(Con{El.Arg{Bk.Quan.Q2{}, x}, xr}), K.Sh.lab{Cd.Name.quan(False{})}, fits.kd(cb, kd, [Kn.Fs(M.count(s)), Pl(xr), K.Sh.nil{}], ih({==}))))
+      ({==}, bind.known(s, pr, k, cb, kd, xr, Pl(Con{El.Arg{q, x}, xr}), K.Sh.lab{Cd.Name.quan(False{})}, fits.kd(cb, kd, [Kn.Fs(M.count(s)), Pl(xr), K.Sh.nil{}], ih({==}))))
     case Bk.Quan.Q2{} Bk.Quan.Q0{}:
       ({==}, Unit{})
     case Bk.Quan.Q2{} Bk.Quan.Q1{}:
@@ -482,26 +482,26 @@ def walk.if(-b: Bool, -w: Maybe<Maybe<Bk.Term>>, i: {b == True{} : Bool}, nw: {E
 def walk.k(+ds: List<&2, Bk.Def>, t: Bk.Term, +e: List<&2, Bk.Term>, xs: List<&2, El.Arg>, +tn: List<&2, Bool>, +k: List<&2, Word(8n)>, +hd: Maybe<&2, Bool>, nw: {El.Eval.waits(El.Eval.walk(t, e, xs)) == False{} : Bool}, +hr: AllRaw(tn), hh: HdOk(hd, t)) ->
   RunK(Nv.Term.out(Nv.Sigs.of(ds), t, tn, Some{k}, hd, Pn(xs)), Nv.Book.code(ds), xs):
   match t xs:
-    case Bk.Term.Lam{+p, +b} Nil{}:
-      B.ft(RunK(Nv.Term.out(Nv.Sigs.of(ds), Bk.Term.Lam{p, b}, tn, Some{k}, hd, Nil{}), Nv.Book.code(ds), Nil{}), nw)
+    case Bk.Term.Lam{_, _} Nil{}:
+      B.ft(RunK(Nv.Term.out(Nv.Sigs.of(ds), t, tn, Some{k}, hd, xs), Nv.Book.code(ds), xs), nw)
     case Bk.Term.Lam{+p, +b} Con{El.Arg{+q, +x}, +xr}:
       +sg = Nv.Sigs.of(ds)
       %Equal.sym(Bool, Nv.Lam.is_raw(Cd.Quan.is_dead(p), Con{Nv.Pend.arg{True{}}, Pn(xr)}), True{}, raw.true(Cd.Quan.is_dead(p), Pn(xr))) :
-        RunK(Nv.Lam.out(Some{k}, Con{Nv.Pend.arg{True{}}, Pn(xr)}, p, Nv.Term.out(sg, b, Con{_, tn}, Some{k}, None{}, Pn(xr))), Nv.Book.code(ds), Con{El.Arg{q, x}, xr})
+        RunK(Nv.Lam.out(Some{k}, Con{Nv.Pend.arg{True{}}, Pn(xr)}, p, Nv.Term.out(sg, b, Con{_, tn}, Some{k}, None{}, Pn(xr))), Nv.Book.code(ds), xs)
       lam.walk(Nv.Term.out(sg, b, Con{True{}, tn}, Some{k}, None{}, Pn(xr)), p, q, k, Pn(xr), Nv.Book.code(ds), xr, x, i => walk.k(ds, b, Con{x, e}, xr, Con{True{}, tn}, k, None{}, walk.if(El.Quan.binds(p, q, x), El.Eval.walk(b, Con{x, e}, xr), i, nw), hr, Unit{}))
-    case Bk.Term.Prj{+h} Nil{}:
-      B.ft(RunK(Nv.Term.out(Nv.Sigs.of(ds), Bk.Term.Prj{h}, tn, Some{k}, hd, Nil{}), Nv.Book.code(ds), Nil{}), nw)
+    case Bk.Term.Prj{_} Nil{}:
+      B.ft(RunK(Nv.Term.out(Nv.Sigs.of(ds), t, tn, Some{k}, hd, xs), Nv.Book.code(ds), xs), nw)
     case Bk.Term.Prj{+h} Con{El.Arg{+q, +x}, +xr}:
       +sg = Nv.Sigs.of(ds)
       prj.walk(Nv.Term.out(sg, h, tn, Some{k}, None{}, Con{Nv.Pend.two{True{}}, Pn(xr)}), q, k, Pn(xr), Nv.Book.code(ds), xr, x, pair.bl(sg, h, tn, k, None{}, True{}, Pn(xr), Nv.Book.code(ds), Pl(xr), K.Sh.nil{}))
-    case Bk.Term.Mat{+j, +h, +m} Nil{}:
-      B.ft(RunK(Nv.Term.out(Nv.Sigs.of(ds), Bk.Term.Mat{j, h, m}, tn, Some{k}, hd, Nil{}), Nv.Book.code(ds), Nil{}), nw)
+    case Bk.Term.Mat{_, _, _} Nil{}:
+      B.ft(RunK(Nv.Term.out(Nv.Sigs.of(ds), t, tn, Some{k}, hd, xs), Nv.Book.code(ds), xs), nw)
     case Bk.Term.Mat{+j, +h, +m} Con{El.Arg{+q, +x}, +xr}:
       +sg = Nv.Sigs.of(ds)
       +ps = {Con{Nv.Pend.arg{True{}}, Pn(xr)} : List<&2, Nv.Pend>}
       mat.walk(Nv.Term.out(sg, h, tn, Some{k}, None{}, Nv.Mat.hit(Nv.Mode.one{}, ps)), Nv.Term.out(sg, m, tn, Some{k}, None{}, Nv.Mat.miss(Nv.Mode.one{}, ps)), q, k, j, Pn(xr), Nv.Book.code(ds), xr, x)
     case Bk.Term.Efq{} Nil{}:
-      B.ft(RunK(Nv.Term.out(Nv.Sigs.of(ds), Bk.Term.Efq{}, tn, Some{k}, hd, Nil{}), Nv.Book.code(ds), Nil{}), nw)
+      B.ft(RunK(Nv.Term.out(Nv.Sigs.of(ds), t, tn, Some{k}, hd, xs), Nv.Book.code(ds), xs), nw)
     case Bk.Term.Efq{} Con{_, _}:
       ({==}, Unit{})
     case Bk.Term.App{+q, +f, +x} +xs0:
@@ -511,28 +511,28 @@ def walk.k(+ds: List<&2, Bk.Def>, t: Bk.Term, +e: List<&2, Bk.Term>, xs: List<&2
     case Bk.Term.Var{+i} +xs0:
       leaf.run(Nv.Var.out(i, List.get(&2, Bool, tn, i)), k, xs0, Nv.Book.code(ds), T.out.k(ds, Bk.Term.Var{i}, tn, None{}, None{}, Nil{}, Unit{}, Unit{}))
     case Bk.Term.Ref{+k2} +xs0:
-      leaf.run(Nv.Ref.out(k2, Nm.Trie.get(Nv.Sig, k2, Nv.Sigs.of(ds))), k, xs0, Nv.Book.code(ds), T.out.k(ds, Bk.Term.Ref{k2}, tn, None{}, None{}, Nil{}, Unit{}, Unit{}))
+      leaf.run(Nv.Ref.out(k2, Nm.Trie.get(Nv.Sig, k2, Nv.Sigs.of(ds))), k, xs0, Nv.Book.code(ds), T.out.k(ds, t, tn, None{}, None{}, Nil{}, Unit{}, Unit{}))
     case Bk.Term.Ann{+x, +T} +xs0:
-      leaf.run(Nv.Ann.out(Nv.Term.out(Nv.Sigs.of(ds), x, tn, None{}, None{}, Nil{})), k, xs0, Nv.Book.code(ds), T.out.k(ds, Bk.Term.Ann{x, T}, tn, None{}, None{}, Nil{}, Unit{}, Unit{}))
+      leaf.run(Nv.Ann.out(Nv.Term.out(Nv.Sigs.of(ds), x, tn, None{}, None{}, Nil{})), k, xs0, Nv.Book.code(ds), T.out.k(ds, t, tn, None{}, None{}, Nil{}, Unit{}, Unit{}))
     case Bk.Term.Let{+q, +v, +f} +xs0:
       leaf.run(Nv.Let.out(q, Nv.Term.out(Nv.Sigs.of(ds), v, tn, None{}, None{}, Nil{}), Nv.Term.out(Nv.Sigs.of(ds), f, Con{Cd.Quan.is_dead(q), tn}, None{}, None{}, Nil{})), k, xs0, Nv.Book.code(ds), T.out.k(ds, Bk.Term.Let{q, v, f}, tn, None{}, None{}, Nil{}, Unit{}, Unit{}))
     case Bk.Term.Typ{+q} +xs0:
-      leaf.run(Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), k, xs0, Nv.Book.code(ds), T.out.k(ds, Bk.Term.Typ{q}, tn, None{}, None{}, Nil{}, Unit{}, Unit{}))
+      leaf.run(Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), k, xs0, Nv.Book.code(ds), T.out.k(ds, t, tn, None{}, None{}, Nil{}, Unit{}, Unit{}))
     case Bk.Term.Min{+a, +b} +xs0:
-      leaf.run(Nv.Min.out(Nv.Term.out(Nv.Sigs.of(ds), a, tn, None{}, None{}, Nil{}), Nv.Term.out(Nv.Sigs.of(ds), b, tn, None{}, None{}, Nil{})), k, xs0, Nv.Book.code(ds), T.out.k(ds, Bk.Term.Min{a, b}, tn, None{}, None{}, Nil{}, Unit{}, Unit{}))
+      leaf.run(Nv.Min.out(Nv.Term.out(Nv.Sigs.of(ds), a, tn, None{}, None{}, Nil{}), Nv.Term.out(Nv.Sigs.of(ds), b, tn, None{}, None{}, Nil{})), k, xs0, Nv.Book.code(ds), T.out.k(ds, t, tn, None{}, None{}, Nil{}, Unit{}, Unit{}))
     case Bk.Term.All{+q, +A, +B} +xs0:
-      leaf.run(Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), k, xs0, Nv.Book.code(ds), T.out.k(ds, Bk.Term.All{q, A, B}, tn, None{}, None{}, Nil{}, Unit{}, Unit{}))
+      leaf.run(Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), k, xs0, Nv.Book.code(ds), T.out.k(ds, t, tn, None{}, None{}, Nil{}, Unit{}, Unit{}))
     case Bk.Term.Sig{+q, +A, +B} +xs0:
-      leaf.run(Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), k, xs0, Nv.Book.code(ds), T.out.k(ds, Bk.Term.Sig{q, A, B}, tn, None{}, None{}, Nil{}, Unit{}, Unit{}))
+      leaf.run(Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), k, xs0, Nv.Book.code(ds), T.out.k(ds, t, tn, None{}, None{}, Nil{}, Unit{}, Unit{}))
     case Bk.Term.Tup{+q, +a, +b} +xs0:
-      leaf.run(Nv.Tup.out(q, Nv.Term.out(Nv.Sigs.of(ds), a, tn, None{}, None{}, Nil{}), Nv.Term.out(Nv.Sigs.of(ds), b, tn, None{}, None{}, Nil{})), k, xs0, Nv.Book.code(ds), T.out.k(ds, Bk.Term.Tup{q, a, b}, tn, None{}, None{}, Nil{}, Unit{}, Unit{}))
+      leaf.run(Nv.Tup.out(q, Nv.Term.out(Nv.Sigs.of(ds), a, tn, None{}, None{}, Nil{}), Nv.Term.out(Nv.Sigs.of(ds), b, tn, None{}, None{}, Nil{})), k, xs0, Nv.Book.code(ds), T.out.k(ds, t, tn, None{}, None{}, Nil{}, Unit{}, Unit{}))
     case Bk.Term.Enu{+ks} +xs0:
-      leaf.run(Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), k, xs0, Nv.Book.code(ds), T.out.k(ds, Bk.Term.Enu{ks}, tn, None{}, None{}, Nil{}, Unit{}, Unit{}))
+      leaf.run(Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), k, xs0, Nv.Book.code(ds), T.out.k(ds, t, tn, None{}, None{}, Nil{}, Unit{}, Unit{}))
     case Bk.Term.Lab{+k2} +xs0:
-      leaf.run(Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.lab{k2}}), k, xs0, Nv.Book.code(ds), T.out.k(ds, Bk.Term.Lab{k2}, tn, None{}, None{}, Nil{}, Unit{}, Unit{}))
+      leaf.run(Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.lab{k2}}), k, xs0, Nv.Book.code(ds), T.out.k(ds, t, tn, None{}, None{}, Nil{}, Unit{}, Unit{}))
     case Bk.Term.Eql{+a, +b, +T} +xs0:
-      leaf.run(Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), k, xs0, Nv.Book.code(ds), T.out.k(ds, Bk.Term.Eql{a, b, T}, tn, None{}, None{}, Nil{}, Unit{}, Unit{}))
+      leaf.run(Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), k, xs0, Nv.Book.code(ds), T.out.k(ds, t, tn, None{}, None{}, Nil{}, Unit{}, Unit{}))
     case Bk.Term.Rfl{} +xs0:
-      leaf.run(Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.rfl{}}), k, xs0, Nv.Book.code(ds), T.out.k(ds, Bk.Term.Rfl{}, tn, None{}, None{}, Nil{}, Unit{}, Unit{}))
+      leaf.run(Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.rfl{}}), k, xs0, Nv.Book.code(ds), T.out.k(ds, t, tn, None{}, None{}, Nil{}, Unit{}, Unit{}))
     case Bk.Term.Rwt{+j, +P, +f} +xs0:
-      leaf.run(Nv.Rwt.out(Nv.Term.out(Nv.Sigs.of(ds), j, tn, None{}, None{}, Nil{}), Nv.Term.out(Nv.Sigs.of(ds), f, tn, None{}, None{}, Nil{})), k, xs0, Nv.Book.code(ds), T.out.k(ds, Bk.Term.Rwt{j, P, f}, tn, None{}, None{}, Nil{}, Unit{}, Unit{}))
+      leaf.run(Nv.Rwt.out(Nv.Term.out(Nv.Sigs.of(ds), j, tn, None{}, None{}, Nil{}), Nv.Term.out(Nv.Sigs.of(ds), f, tn, None{}, None{}, Nil{})), k, xs0, Nv.Book.code(ds), T.out.k(ds, t, tn, None{}, None{}, Nil{}, Unit{}, Unit{}))

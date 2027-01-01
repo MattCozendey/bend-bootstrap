@@ -61,7 +61,7 @@ def when.use(ok: Bool, -v: Unit -> Maybe<&2, Cd.Step>, -s: Cd.Step, h: L.StepIs(
     case True{}:
       ({==}, h)
     case False{}:
-      L.no.step(R.P2(R.True(False{}), L.StepIs(v(Unit{}), s)), s, h)
+      L.no.step(R.P2(R.True(ok), L.StepIs(v(Unit{}), s)), s, h)
 
 # what the state at hand says of its place and of what K holds there
 def Stands(-u: Dr.Run, -fs: List<&2, Dr.Fr>, -ev: Maybe<&2, List<&2, Dr.Sym>>, -x: R.Cx, -r: D.Rho(), -n: Nat) -> Data:
@@ -107,12 +107,12 @@ def frs.at(-f: Dr.Fr, -fs: List<&2, Dr.Fr>, -w: Fl.Way, -t: Dr.Tab, -x: R.Cx, -r
 def frs.stands(fs: List<&2, Dr.Fr>, -w: Fl.Way, -t: Dr.Tab, +x: R.Cx, +r: D.Rho(), -n: Nat, +h: Place(Dr.Body.frs{fs}, x, r, n), g: Words(Dr.Body.frs{fs}, w, t, x, r, n)) -> Stands(Dr.Run.val{Dr.Sym.nam{0n}}, fs, None{}, x, r, n):
   match fs:
     case Con{+f, +rest}:
-      {frames.use(D.Frs.den(R.Cx.defs(x), r, Con{f, rest}, R.Cx.frames(x)), +gs => D.Step.map(D.Rho.at(r, 0n), v => Cd.Step.ret(v, gs)), Words(Dr.Body.frs{Con{f, rest}}, w, t, x, r, n) -> Stands(Dr.Run.val{Dr.Sym.nam{0n}}, Con{f, rest}, None{}, x, r, n), R.Cx.at(x, n), h,
-        gs => df => i => one.use(D.Rho.at(r, 0n), v => Cd.Step.ret(v, gs), Words(Dr.Body.frs{Con{f, rest}}, w, t, x, r, n) -> Stands(Dr.Run.val{Dr.Sym.nam{0n}}, Con{f, rest}, None{}, x, r, n), R.Cx.at(x, n), i,
+      {frames.use(D.Frs.den(R.Cx.defs(x), r, fs, R.Cx.frames(x)), +gs => D.Step.map(D.Rho.at(r, 0n), v => Cd.Step.ret(v, gs)), Words(Dr.Body.frs{fs}, w, t, x, r, n) -> Stands(Dr.Run.val{Dr.Sym.nam{0n}}, fs, None{}, x, r, n), R.Cx.at(x, n), h,
+        gs => df => i => one.use(D.Rho.at(r, 0n), v => Cd.Step.ret(v, gs), Words(Dr.Body.frs{fs}, w, t, x, r, n) -> Stands(Dr.Run.val{Dr.Sym.nam{0n}}, fs, None{}, x, r, n), R.Cx.at(x, n), i,
           v => dv => e => k => frs.at(f, rest, w, t, x, r, n, gs, v, df, dv, h, k)))
-        : Words(Dr.Body.frs{Con{f, rest}}, w, t, x, r, n) -> Stands(Dr.Run.val{Dr.Sym.nam{0n}}, Con{f, rest}, None{}, x, r, n)}(g)
+        : Words(Dr.Body.frs{fs}, w, t, x, r, n) -> Stands(Dr.Run.val{Dr.Sym.nam{0n}}, fs, None{}, x, r, n)}(g)
     case Nil{}:
-      L.no.step(Stands(Dr.Run.val{Dr.Sym.nam{0n}}, Nil{}, None{}, x, r, n), R.Cx.at(x, n), h)
+      L.no.step(Stands(Dr.Run.val{Dr.Sym.nam{0n}}, fs, None{}, x, r, n), R.Cx.at(x, n), h)
 
 # the first values of a template stand for something
 def Firsts(-ss: List<&2, Dr.Sym>, -x: R.Cx, -r: D.Rho()) -> Data:
@@ -140,8 +140,8 @@ def go.stands(+c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +k: Nat, 
 # what follows a value that is no list is the list itself
 def append.clean(xs: Cd.Val, -ys: Cd.Val, h: R.True(Ks.Val.is_clean(xs))) -> {Cd.Val.append(xs, ys) == ys : Cd.Val}:
   match xs:
-    case Cd.Val.con{a, b}:
-      K.ff({Cd.Val.append(Cd.Val.con{a, b}, ys) == ys : Cd.Val}, h)
+    case Cd.Val.con{_, _}:
+      K.ff({Cd.Val.append(xs, ys) == ys : Cd.Val}, h)
     case Cd.Val.nil{}:
       {==}
     case Cd.Val.lab{_}:
@@ -161,8 +161,8 @@ def append.clean(xs: Cd.Val, -ys: Cd.Val, h: R.True(Ks.Val.is_clean(xs))) -> {Cd
 
 def append.term(xs: Cd.Val, -ys: Cd.Val, h: R.True(Ks.Val.is_term(xs))) -> {Cd.Val.append(xs, ys) == ys : Cd.Val}:
   match xs:
-    case Cd.Val.con{a, b}:
-      K.ff({Cd.Val.append(Cd.Val.con{a, b}, ys) == ys : Cd.Val}, h)
+    case Cd.Val.con{_, _}:
+      K.ff({Cd.Val.append(xs, ys) == ys : Cd.Val}, h)
     case Cd.Val.nil{}:
       {==}
     case Cd.Val.lab{_}:
@@ -193,25 +193,25 @@ def append.const(u: Fl.Val, +E: D.Env, +xs: Cd.Val, -ys: Cd.Val, d: R.Is(D.Imm.d
     case Fl.Val.odd{_}:
       K.no({Cd.Val.append(xs, ys) == ys : Cd.Val}, xs, d)
     case Fl.Val.lab{+k}:
-      append.imm(Fl.Val.lab{k}, E, xs, ys, d, {==})
+      append.imm(u, E, xs, ys, d, {==})
     case Fl.Val.rfl{}:
-      append.imm(Fl.Val.rfl{}, E, xs, ys, d, {==})
+      append.imm(u, E, xs, ys, d, {==})
     case Fl.Val.opq{}:
-      append.imm(Fl.Val.opq{}, E, xs, ys, d, {==})
+      append.imm(u, E, xs, ys, d, {==})
     case Fl.Val.tup{+q, +a, +b}:
-      append.imm(Fl.Val.tup{q, a, b}, E, xs, ys, d, {==})
+      append.imm(u, E, xs, ys, d, {==})
     case Fl.Val.ctor{+k, +vs}:
-      append.imm(Fl.Val.ctor{k, vs}, E, xs, ys, d, {==})
+      append.imm(u, E, xs, ys, d, {==})
     case Fl.Val.nat{+n}:
-      append.imm(Fl.Val.nat{n}, E, xs, ys, d, {==})
+      append.imm(u, E, xs, ys, d, {==})
     case Fl.Val.u32{+z}:
-      append.imm(Fl.Val.u32{z}, E, xs, ys, d, {==})
+      append.imm(u, E, xs, ys, d, {==})
     case Fl.Val.word{+n, +w}:
-      append.imm(Fl.Val.word{n, w}, E, xs, ys, d, {==})
+      append.imm(u, E, xs, ys, d, {==})
     case Fl.Val.fun{+f, +vs}:
-      append.imm(Fl.Val.fun{f, vs}, E, xs, ys, d, {==})
+      append.imm(u, E, xs, ys, d, {==})
     case Fl.Val.exp{+f, +vs}:
-      append.imm(Fl.Val.exp{f, vs}, E, xs, ys, d, {==})
+      append.imm(u, E, xs, ys, d, {==})
 
 # the list of the arguments xs of a call, then the flag of the argument v, then v
 def Args(d: Bool, xs: Cd.Val, v: Cd.Val) -> Cd.Val:
@@ -258,7 +258,7 @@ def found.if(own: Bool, i: Maybe<&2, Fc.Info>, +d: Cd.Def, +E: D.Env, +k: List<&
 def found.of(cx: Dr.Ctx, +E: D.Env, +k: List<&2, Word(8n)>, -c: Cd.Code, o: R.Ctx.own(cx, E), h: R.Name.known(cx, E, k), q: {Dr.Ctx.code(cx, Dr.Ctx.info(cx, k), k) == Some{c} : Maybe<&2, Cd.Code>}) -> Found(D.Env.defs(E), k, c):
   match cx:
     case Dr.Ctx{+n, +d, +ns}:
-      found.if(Sd.Name.is_eq(Cd.Def.name(d), k), Dr.Ctx.info(Dr.Ctx{n, d, ns}, k), d, E, k, c, {==}, o, h, q)
+      found.if(Sd.Name.is_eq(Cd.Def.name(d), k), Dr.Ctx.info(cx, k), d, E, k, c, {==}, o, h, q)
 
 def found(+cx: Dr.Ctx, +E: D.Env, +k: List<&2, Word(8n)>, -c: Cd.Code, h: R.Ctx.fits(cx, E), q: {Dr.Ctx.code(cx, Dr.Ctx.info(cx, k), k) == Some{c} : Maybe<&2, Cd.Code>}) -> Found(D.Env.defs(E), k, c):
   (o, f) = h
@@ -269,8 +269,8 @@ def call.def(d: Cd.Def, -c: Cd.Code, -ys: Cd.Val, -kf: List<&2, Cd.Frame>, h: {D
     case Cd.Def.fun{_, _, +c0}:
       %K.some.inj(Cd.Code, c0, c, h) : {Cd.Step.next{Cd.State{c0, Cd.Val.con{ys, Cd.Val.nil{}}, kf}} == Cd.Step.next{Cd.State{_, Cd.Val.con{ys, Cd.Val.nil{}}, kf}} : Cd.Step}
       {==}
-    case Cd.Def.run{k, c0}:
-      K.none.some(Cd.Code, {Cd.Step.call(Some{Cd.Def.run{k, c0}}, ys, kf) == Cd.Step.next{Cd.State{c, Cd.Val.con{ys, Cd.Val.nil{}}, kf}} : Cd.Step}, c, h)
+    case Cd.Def.run{_, _}:
+      K.none.some(Cd.Code, {Cd.Step.call(Some{d}, ys, kf) == Cd.Step.next{Cd.State{c, Cd.Val.con{ys, Cd.Val.nil{}}, kf}} : Cd.Step}, c, h)
 
 def call.found(-kd: List<&2, Cd.Def>, -k: List<&2, Word(8n)>, -c: Cd.Code, -ys: Cd.Val, -kf: List<&2, Cd.Frame>, h: Found(kd, k, c)) -> {Cd.Step.call(Cd.Def.find(kd, k), ys, kf) == Cd.Step.next{Cd.State{c, Cd.Val.con{ys, Cd.Val.nil{}}, kf}} : Cd.Step}:
   (+d, (e, g)) = h

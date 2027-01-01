@@ -102,7 +102,7 @@ def slots.fine(ss: Re.Slots(), ts: Re.Slots(), +i: U32, +r: W.Rest(), h: Fine(ts
       hr
     case Nil{} Con{+t, +more}:
       (ht, hm) = h
-      put.fine(False{}, t, i, Lk.Slots.puts(Nil{}, more, U32.inc(i), r), ht, slots.fine(Nil{}, more, U32.inc(i), r, hm, hr))
+      put.fine(False{}, t, i, Lk.Slots.puts(ss, more, U32.inc(i), r), ht, slots.fine(ss, more, U32.inc(i), r, hm, hr))
     case Con{+s, +rest} Con{+t, +more}:
       (ht, hm) = h
       put.fine(Lk.Slot.is_same(s, t), t, i, Lk.Slots.puts(rest, more, U32.inc(i), r), ht, slots.fine(rest, more, U32.inc(i), r, hm, hr))
@@ -181,7 +181,7 @@ def over.times(+deep: Nat, +t: Lk.Pages, +n: Nat, +y: Lk.Layout, +z: Lk.Func, +g
 def at.if(b: Bool, +i: U32, -r: Re.Where(), h: {St.Where.if(b, i, r) == None{} : Re.Where()}) -> K.P2({b == False{} : Bool}, {r == None{} : Re.Where()}):
   match b:
     case True{}:
-      K.none.some(U32, K.P2({True{} == False{} : Bool}, {r == None{} : Re.Where()}), i, Equal.sym(Re.Where(), Some{i}, None{}, h))
+      K.none.some(U32, K.P2({b == False{} : Bool}, {r == None{} : Re.Where()}), i, Equal.sym(Re.Where(), Some{i}, None{}, h))
     case False{}:
       ({==}, h)
 
@@ -202,7 +202,7 @@ def at.zero(ss: Re.Slots(), +i: U32, +z: Lk.Func, h: {Re.At(ss, i, z) == None{} 
 def first.none(m: Re.Where(), -n: Re.Where(), h: {E.First(U32, m, n) == None{} : Re.Where()}) -> K.P2({m == None{} : Re.Where()}, {n == None{} : Re.Where()}):
   match m:
     case Some{+x}:
-      K.none.some(U32, K.P2({Some{x} == None{} : Re.Where()}, {n == None{} : Re.Where()}), x, Equal.sym(Re.Where(), Some{x}, None{}, h))
+      K.none.some(U32, K.P2({m == None{} : Re.Where()}, {n == None{} : Re.Where()}), x, Equal.sym(Re.Where(), m, None{}, h))
     case None{}:
       ({==}, h)
 

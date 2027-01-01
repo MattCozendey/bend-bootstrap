@@ -87,11 +87,11 @@ def op.run(+kd: List<&2, Cd.Def>, +op: Nv.Op, +X: Cd.Val, -Y: Cd.Val, +c: Cd.Cod
 def ops.code_con(op: Nv.Op, +rest: List<&2, Nv.Op>, +c: Cd.Code) ->
   {Nv.Ops.code(rest, ops.one(op, c)) == Nv.Ops.code(Con{op, rest}, c) : Cd.Code}:
   match op:
-    case Nv.Op.open{a}:
+    case Nv.Op.open{_}:
       {==}
-    case Nv.Op.con{a, b}:
+    case Nv.Op.con{_, _}:
       {==}
-    case Nv.Op.unpair{a}:
+    case Nv.Op.unpair{_}:
       {==}
 
 def ex.run(ops: List<&2, Nv.Op>, +kd: List<&2, Cd.Def>, +X0: Cd.Val, -X: Cd.Val, +c: Cd.Code, +fs: List<&2, Cd.Frame>, h: Ex(ops, kd, X0, X)) ->
@@ -169,12 +169,12 @@ def ats.old(xs: List<&2, Cd.Atom>, +kd: List<&2, Cd.Def>, +X: Cd.Val, W: List<&2
       match W:
         case Nil{}:
           {==}
-        case Con{y, ys}:
-          Empty.absurd(Ats(Nil{}, kd, Cd.Val.snoc(X, w), Con{y, ys}), h)
+        case Con{_, _}:
+          Empty.absurd(Ats(xs, kd, Cd.Val.snoc(X, w), W), h)
     case Con{+x, +rest}:
       match W:
         case Nil{}:
-          Empty.absurd(Ats(Con{x, rest}, kd, Cd.Val.snoc(X, w), Nil{}), h)
+          Empty.absurd(Ats(xs, kd, Cd.Val.snoc(X, w), W), h)
         case Con{+y, +ys}:
           (hx, hr) = h
           (V.atom.old(kd, X, x, w, y, hx), ats.old(rest, kd, X, ys, w, hr))
@@ -195,12 +195,12 @@ def tr.rebuild(xs: List<&2, Cd.Atom>, +kd: List<&2, Cd.Def>, +X0: Cd.Val, +X: Cd
       match W:
         case Nil{}:
           (X, he, V.ext.refl(X), hb, hn)
-        case Con{y, ys}:
-          Empty.absurd(Tr(kd, X0, X, Nv.Ops.rebuild(Nil{}, b, n, ops), rb(Con{y, ys}, v)), hw)
+        case Con{_, _}:
+          Empty.absurd(Tr(kd, X0, X, Nv.Ops.rebuild(xs, b, n, ops), rb(W, v)), hw)
     case Con{+x, +rest}:
       match W:
         case Nil{}:
-          Empty.absurd(Tr(kd, X0, X, Nv.Ops.rebuild(Con{x, rest}, b, n, ops), v), hw)
+          Empty.absurd(Tr(kd, X0, X, Nv.Ops.rebuild(xs, b, n, ops), v), hw)
         case Con{+w, +ws}:
           (hx, hr) = hw
           tr.ext1(kd, X0, X, Cd.Val.con{w, v}, Nv.Ops.rebuild(rest, Cd.Atom.loc{n}, 1n+n, Con{Nv.Op.con{x, b}, ops}), rb(ws, Cd.Val.con{w, v}),

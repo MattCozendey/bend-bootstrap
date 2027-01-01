@@ -48,7 +48,7 @@ def walk.good(w: F.Walk, +k: U32, +n: Nat, +t: Nm.Trie<Bk.Def>, +j: List<&2, Wor
   em: {Nm.Trie.get(Bk.Def, Pg.Program.name.main(), t) == Some{Bk.Def{j, T, v, o}} : Maybe<&2, Bk.Def>}, ew: {F.Used.walk(n, t) == w : F.Walk}, +ls: F.Links, h: {F.Question.is_found(k, F.Walk.question(T, w, ls)) == True{} : Bool}) -> Used<t, n>:
   match w:
     case F.Walk{+seen, +out, +more, True{}}:
-      Used{j, T, v, o, seen, out, more, em, ew, question.good(F.Walk.question(T, F.Walk{seen, out, more, True{}}, ls), k, h)}
+      Used{j, T, v, o, seen, out, more, em, ew, question.good(F.Walk.question(T, w, ls), k, h)}
     case F.Walk{_, _, _, False{}}:
       K.ff(Used<t, n>, h)
 

@@ -354,7 +354,7 @@ def within_closed(t: Bk.Term, +r: Names(), +ds: Defs(), +w: {Sl.Term.within(t, r
 def one_more(b: Bool, +k: Name(), +a: Names(), +r: Names(), +ds: Defs(), +e: {Y.Marks.has(k, H.Known(ds)) == b : Bool}, +cv: Cov(a, r, ds), h: {Bool.or(Th.Names.has(a, k), Bool.not(b)) == True{} : Bool}) -> {Bool.or(Th.Names.has(r, k), Bool.not(b)) == True{} : Bool}:
   match b:
     case True{}:
-      N.or.l(Th.Names.has(r, k), False{}, R.cover_in(k, r, Sl.Defs.names(ds), R.cover_at(a, r, Sl.Defs.names(ds), k, cv, R.cover_out(Th.Names.has(a, k), True{}, h, {==})), R.known_in(ds, k, e)))
+      N.or.l(Th.Names.has(r, k), False{}, R.cover_in(k, r, Sl.Defs.names(ds), R.cover_at(a, r, Sl.Defs.names(ds), k, cv, R.cover_out(Th.Names.has(a, k), b, h, {==})), R.known_in(ds, k, e)))
     case False{}:
       O.or_right(Th.Names.has(r, k), True{}, {==})
 
@@ -499,7 +499,7 @@ def join_len(a: Names(), +b: Names()) -> {Len(Join(a, b)) == Nat.add(Len(a), Len
   match a:
     case Nil{}:
       {==}
-    case Con{+k, +rest}:
+    case Con{_, +rest}:
       Equal.cong(Nat, Nat, n => 1n+n, Len(Join(rest, b)), Nat.add(Len(rest), Len(b)), join_len(rest, b))
 
 def LeP(a: Nat, b: Nat) -> Data:
@@ -533,10 +533,10 @@ def not_out(b: Bool, +k: Name(), +n: Name(), +out: Names(), +e: {Sd.Name.is_eq(k
 def turn_if(b: Bool, +a: Name(), +c: Name(), +e: {Sd.Name.is_eq(a, c) == b : Bool}) -> {b == Sd.Name.is_eq(c, a) : Bool}:
   match b:
     case True{}:
-      %Np.name.eq(a, c, e) : {True{} == Sd.Name.is_eq(_, a) : Bool}
-      Equal.sym(Bool, Sd.Name.is_eq(a, a), True{}, Np.name.refl(a))
+      %Np.name.eq(a, c, e) : {b == Sd.Name.is_eq(_, a) : Bool}
+      Equal.sym(Bool, Sd.Name.is_eq(a, a), b, Np.name.refl(a))
     case False{}:
-      Equal.sym(Bool, Sd.Name.is_eq(c, a), False{}, Np.name.sym(a, c, e))
+      Equal.sym(Bool, Sd.Name.is_eq(c, a), b, Np.name.sym(a, c, e))
 
 def eq_turn(+a: Name(), +c: Name()) -> {Sd.Name.is_eq(a, c) == Sd.Name.is_eq(c, a) : Bool}:
   turn_if(Sd.Name.is_eq(a, c), a, c, {==})
@@ -656,7 +656,7 @@ def none_is(-A: Type, -js: Names(), h: {Some{js} == None{} : Found()}) -> A:
 def spec_none_if(b: Bool, -js: Names(), -m: Found(), -r: Bool, h: {Spec.if(b, js, m) == None{} : Found()}, go: {m == None{} : Found()} -> {r == False{} : Bool}) -> {Bool.or(b, r) == False{} : Bool}:
   match b:
     case True{}:
-      none_is({True{} == False{} : Bool}, Join(js, Y.Refs.list(m)), h)
+      none_is({b == False{} : Bool}, Join(js, Y.Refs.list(m)), h)
     case False{}:
       go(h)
 
@@ -677,7 +677,7 @@ def spec_some_if(b: Bool, -js: Names(), -m: Found(), -r: Bool, -out: Names(), h:
 def spec_some(ds: Defs(), +k: Name(), -js: Names(), h: {Spec(ds, k) == Some{js} : Found()}) -> Has(Ks(ds), k):
   match ds:
     case Nil{}:
-      none_is(Has(Nil{}, k), js, Equal.sym(Found(), None{}, Some{js}, h))
+      none_is(Has(ds, k), js, Equal.sym(Found(), None{}, Some{js}, h))
     case Con{Bk.Def{+n, +T, +v, _}, +rest}:
       spec_some_if(Sd.Name.is_eq(n, k), Ns(T, v), Spec(rest, k), Th.Names.has(Ks(rest), k), js, h, y => spec_some(rest, k, js, y))
 
@@ -690,7 +690,7 @@ def list_rest(b: Bool, +js: Names(), +m: Found(), +z: Names(), h: O.In(Y.Refs.li
 
 def kept_rest(b: Bool, +d: Bk.Def, +kept: Defs(), +r: Names(), +ds: Defs(), c: AllClosed(D.Defs.keep.if(b, d, kept), r, ds)) -> AllClosed(kept, r, ds):
   match b d:
-    case True{} Bk.Def{k, +T, +v, o}:
+    case True{} Bk.Def{_, +T, +v, _}:
       +m = V.Marks.of(r)
       +kn = H.Known(ds)
       K.and.r(Cl.Term.closed(v, m, kn), Cl.Defs.closed(kept, m, kn), K.and.r(Cl.Term.closed(T, m, kn), Bool.and(Cl.Term.closed(v, m, kn), Cl.Defs.closed(kept, m, kn)), c))
@@ -737,7 +737,7 @@ def def_cover(b: Bool, +n: Name(), +k: Name(), +T: Bk.Term, +v: Bk.Term, +o: Boo
   match b:
     case True{}:
       join_cover(Ns(T, v), Y.Refs.list(m), r, ds, ns_cover(T, v, n, o, kept, r, ds,
-        (%Equal.trans(Bool, Th.Names.has(r, n), Th.Names.has(r, k), True{}, Equal.cong(Name(), Bool, j => Th.Names.has(r, j), n, k, Np.name.eq(n, k, e)), hk) : AllClosed(D.Defs.keep.if(_, Bk.Def{n, T, v, o}, kept), r, ds); c)), ih)
+        (%Equal.trans(Bool, Th.Names.has(r, n), Th.Names.has(r, k), b, Equal.cong(Name(), Bool, j => Th.Names.has(r, j), n, k, Np.name.eq(n, k, e)), hk) : AllClosed(D.Defs.keep.if(_, Bk.Def{n, T, v, o}, kept), r, ds); c)), ih)
     case False{}:
       ih
 
@@ -760,7 +760,7 @@ def same_if(p: Bool, q: Bool, pq: {p == True{} : Bool} -> {q == True{} : Bool}, 
     case False{} False{}:
       {==}
     case True{} False{}:
-      Equal.sym(Bool, False{}, True{}, pq({==}))
+      Equal.sym(Bool, q, p, pq({==}))
     case False{} True{}:
       qp({==})
 

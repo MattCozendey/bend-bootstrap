@@ -57,7 +57,7 @@ def input(+E: D.Env, i: List<&2, Word(8n)>) -> R.Is(D.Val.den(E, Fs.Bytes.val(i)
       {==}
     case Con{+b, +rest}:
       +ys = {Cd.Val.con{D.K.word(8n, b), Cd.Val.con{bytes(rest), Cd.Val.nil{}}} : Cd.Val}
-      %word.same(8n, b) : R.Is(D.Val.den(E, Fs.Bytes.val(Con{b, rest})), D.K.ctor(Pg.Program.name.con(), Cd.Val.con{_, Cd.Val.con{bytes(rest), Cd.Val.nil{}}}))
+      %word.same(8n, b) : R.Is(D.Val.den(E, Fs.Bytes.val(i)), D.K.ctor(Pg.Program.name.con(), Cd.Val.con{_, Cd.Val.con{bytes(rest), Cd.Val.nil{}}}))
       %Equal.sym(Maybe<&2, Cd.Val>, D.Val.den(E, Fs.Bytes.val(rest)), Some{bytes(rest)}, input(E, rest)) :
         R.Is(D.Ctor.den(Pg.Program.name.con(), Cd.Atom.vals.con(Some{D.K.word(8n, b)}, Cd.Atom.vals.con(_, Some{Cd.Val.nil{}}))), D.K.ctor(Pg.Program.name.con(), ys))
       M.when.mk(Ks.Val.are_terms(ys), u => Some{D.K.ctor(Pg.Program.name.con(), ys)}, D.K.ctor(Pg.Program.name.con(), ys),

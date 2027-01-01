@@ -213,9 +213,9 @@ type Used is Type:
 
 def St.used(s: S.St) -> Used:
   match s:
-    case S.St{rows, +left, S.Stay{heads, mask, weak, +n, g, new, S.World{book, bm, defs, same, seen, log, +logged, turn, mark, wtop, wera, open}}}:
+    case S.St{_, +left, S.Stay{_, _, _, +n, _, _, S.World{_, _, _, _, _, _, +logged, _, _, _, _, _}}}:
       Used{
-        S.St{rows, left, S.Stay{heads, mask, weak, n, g, new, S.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}}, n, left, logged}
+        s, n, left, logged}
 
 type Tell is Type:
   Tell{b: U32, c: Core}
@@ -312,16 +312,16 @@ def Num.next(bs: List<&2, Word(8n)>) -> Num:
 
 def Core.read(r: R.Reader, uses: Array<U32>, room: U32, known: Kn.Known) -> Reply:
   match r:
-    case R.Reader{s, ns, st, order, +count, +bad}:
+    case R.Reader{_, _, _, _, +count, +bad}:
       Reply{
         Con{Sd.Byte.from_u32(Bool.pick(U32, bad, 63, 79)), Bytes.four(count, Nil{})},
-        Core{R.Reader{s, ns, st, order, count, bad}, uses, room, known, False{}, 0, 0, 0}}
+        Core{r, uses, room, known, False{}, 0, 0, 0}}
 
 # whether the check of the defs has begun
 def Core.is_whole(c: Core) -> Core & Bool:
   match c:
-    case Core{r, uses, room, known, +whole, steps, most, reads}:
-      (Core{r, uses, room, known, whole, steps, most, reads}, whole)
+    case Core{_, _, room, _, +whole, steps, _, _}:
+      (c, whole)
 
 # the steps for more of the book: as many as there is room for terms. A term that is there already takes a step
 # too, and a book has each of its terms many times. When no step was left, none comes back
@@ -353,8 +353,8 @@ def Stack.is_whole(st: List<&2, U32>) -> Bool:
 
 def Names.fit(ns: R.Names) -> R.Names & Bool:
   match ns:
-    case R.Names{rows, heads, mask, count, +room, dense, used, most}:
-      (R.Names{rows, heads, mask, count, room, dense, used, most}, Bool.not(U32.is_zero(room)))
+    case R.Names{_, _, _, _, +room, _, _, _}:
+      (ns, Bool.not(U32.is_zero(room)))
 
 def St.known(s: S.St, k: Kn.Known) -> S.St:
   match s:
@@ -385,8 +385,8 @@ def Core.freeze(c: Core) -> Core:
 
 def Reply.stats(r: List<&2, Word(8n)>, c: Core) -> Reply:
   match c:
-    case Core{r2, uses, room, known, whole, +steps, +most, +reads}:
-      Reply{Bytes.four(steps, Bytes.four(most, Bytes.four(reads, r))), Core{r2, uses, room, known, whole, steps, most, reads}}
+    case Core{_, _, _, _, _, +steps, +most, +reads}:
+      Reply{Bytes.four(steps, Bytes.four(most, Bytes.four(reads, r))), c}
 
 def Reply.end(r: Reply) -> Reply:
   match r:

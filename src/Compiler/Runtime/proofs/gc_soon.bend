@@ -47,7 +47,7 @@ def Flags.at(es: List<&2, Bool>, c: Nat) -> Bool:
 def Flags.set(es: List<&2, Bool>, c: Nat) -> List<&2, Bool>:
   match es c:
     case Nil{} _:
-      Nil{}
+      es
     case Con{_, rest} 0n:
       Con{True{}, rest}
     case Con{e, rest} 1n+p:
@@ -56,7 +56,7 @@ def Flags.set(es: List<&2, Bool>, c: Nat) -> List<&2, Bool>:
 def Flags.tail(es: List<&2, Bool>) -> List<&2, Bool>:
   match es:
     case Nil{}:
-      Nil{}
+      es
     case Con{_, rest}:
       rest
 
@@ -70,7 +70,7 @@ def Tree.at(q: Sp.Tree, c: Nat) -> Sp.Tree:
     case Sp.Tree.con{_, rest} 1n+p:
       Tree.at(rest, p)
     case Sp.Tree.nil{} _:
-      Sp.Tree.nil{}
+      q
     case Sp.Tree.leaf{_} _:
       Sp.Tree.nil{}
     case Sp.Tree.cell{_, _, _} _:
@@ -81,7 +81,7 @@ def Tree.tail(q: Sp.Tree) -> Sp.Tree:
     case Sp.Tree.con{_, rest}:
       rest
     case Sp.Tree.nil{}:
-      Sp.Tree.nil{}
+      q
     case Sp.Tree.leaf{_}:
       Sp.Tree.nil{}
     case Sp.Tree.cell{_, _, _}:
@@ -90,7 +90,7 @@ def Tree.tail(q: Sp.Tree) -> Sp.Tree:
 # the words of the cells that wait, but not of those that have moved
 def Due(q: Sp.Tree, es: List<&2, Bool>) -> Nat:
   match q es:
-    case Sp.Tree.con{x, rest} Con{True{}, more}:
+    case Sp.Tree.con{_, rest} Con{True{}, more}:
       Due(rest, more)
     case Sp.Tree.con{x, rest} Con{False{}, more}:
       Nat.add(Sp.Tree.words(x), Due(rest, more))
@@ -157,7 +157,7 @@ def due.no(q: Sp.Tree) -> Sp.Le(Due(q, Flags.no(Sp.Tree.count(q))), Sp.Tree.word
     case Sp.Tree.leaf{_}:
       {==}
     case Sp.Tree.cell{+t, +d, +ks}:
-      K.le.of_zero(Sp.Tree.words(Sp.Tree.cell{t, d, ks}))
+      K.le.of_zero(Sp.Tree.words(q))
 
 # The words
 # ---------
@@ -322,11 +322,11 @@ def soon.at(q: Sp.Tree, es: List<&2, Bool>, c: Nat, +lo: Nat, +hi: Nat, +f: List
       %K.add.succ(p, i) : Waits(Flags.at(more, p), lo, hi, f, Nt.Mem.get(h, _), Nt.Mem.get(m, _))
       soon.at(rest, more, p, lo, hi, f, h, m, 1n+i, le, t)
     case Sp.Tree.nil{} Nil{} +c0 _:
-      K.ff(Waits(Flags.at(Nil{}, c0), lo, hi, f, Nt.Mem.get(h, Nat.add(c0, i)), Nt.Mem.get(m, Nat.add(c0, i))), le)
+      K.ff(Waits(Flags.at(es, c0), lo, hi, f, Nt.Mem.get(h, Nat.add(c0, i)), Nt.Mem.get(m, Nat.add(c0, i))), le)
     case Sp.Tree.leaf{_} Nil{} +c0 _:
-      K.ff(Waits(Flags.at(Nil{}, c0), lo, hi, f, Nt.Mem.get(h, Nat.add(c0, i)), Nt.Mem.get(m, Nat.add(c0, i))), le)
+      K.ff(Waits(Flags.at(es, c0), lo, hi, f, Nt.Mem.get(h, Nat.add(c0, i)), Nt.Mem.get(m, Nat.add(c0, i))), le)
     case Sp.Tree.cell{_, _, _} Nil{} +c0 _:
-      K.ff(Waits(Flags.at(Nil{}, c0), lo, hi, f, Nt.Mem.get(h, Nat.add(c0, i)), Nt.Mem.get(m, Nat.add(c0, i))), le)
+      K.ff(Waits(Flags.at(es, c0), lo, hi, f, Nt.Mem.get(h, Nat.add(c0, i)), Nt.Mem.get(m, Nat.add(c0, i))), le)
     case Sp.Tree.con{_, _} Nil{} _ g:
       match g:
     case Sp.Tree.nil{} Con{_, _} _ g:
@@ -375,7 +375,7 @@ def holds.at(q: Sp.Tree, c: Nat, -h: List<&2, Nt.Wd>, -new: List<&2, Sp.Spot>, -
       %K.add.succ(p, i) : Sp.Holds(Tree.at(rest, p), h, new, old, Nt.Mem.get(h, _))
       holds.at(rest, p, h, new, old, 1n+i, le, t)
     case Sp.Tree.nil{} +c0 _:
-      K.ff(Sp.Holds(Sp.Tree.nil{}, h, new, old, Nt.Mem.get(h, Nat.add(c0, i))), le)
+      K.ff(Sp.Holds(q, h, new, old, Nt.Mem.get(h, Nat.add(c0, i))), le)
     case Sp.Tree.leaf{_} _ g0:
       match g0:
     case Sp.Tree.cell{_, _, _} _ g0:
@@ -410,7 +410,7 @@ def due.early(q: Sp.Tree, es: List<&2, Bool>, c: Nat, +ks: Sp.Tree, +x: Sp.Tree,
       +gs = Flags.no(Sp.Tree.count(ks))
       %ex : Sp.Le(Nat.add(Sp.Tree.words(_), Due(Li.Tree.app(rest, ks), Flags.app(more, gs))), Nat.add(Nat.add(Sp.Tree.words(y), Due(rest, more)), Sp.Tree.words(ks)))
       L.le([Sp.Tree.words(y), Due(Li.Tree.app(rest, ks), Flags.app(more, gs)), Due(rest, more), Due(ks, gs), Sp.Tree.words(ks)], [L.F{L.V{1n}, L.P{L.V{2n}, L.V{3n}}}, L.F{L.V{3n}, L.V{4n}}], L.P{L.V{0n}, L.V{1n}}, L.P{L.P{L.V{0n}, L.V{2n}}, L.V{4n}}, (due.app(rest, ks, more, gs, lo, hi, f, h, m, 1n+i, t), (due.no(ks), {==})))
-    case Sp.Tree.con{+y, +rest} Con{True{}, +more} 0n _:
+    case Sp.Tree.con{_, +rest} Con{True{}, +more} 0n _:
       K.ft(Sp.Le(Nat.add(Sp.Tree.words(x), Due(Li.Tree.app(rest, ks), Flags.app(more, Flags.no(Sp.Tree.count(ks))))), Nat.add(Due(rest, more), Sp.Tree.words(ks))), no)
     case Sp.Tree.con{_, rest} Con{True{}, more} 1n+p Tuple{_, t}:
       due.early(rest, more, p, ks, x, lo, hi, f, h, m, 1n+i, ex, no, t)

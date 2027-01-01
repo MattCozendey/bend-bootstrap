@@ -78,7 +78,7 @@ def top_zero.if(b: Bool, +D: U32, +l: Nat, +fl: {N.fits(32n, l) == True{} : Bool
     case True{}:
       +el : {Nat.add(l, 0n) == U32.to_nat(D) : Nat} = (%U.zero.eq(U32.sub(D, U.U(l)), e) : {Nat.add(l, U32.to_nat(_)) == U32.to_nat(D) : Nat}; top_sum(D, l, fl, lt))
       +e2 = Equal.trans(Nat, l, Nat.add(l, 0n), U32.to_nat(D), Equal.sym(Nat, Nat.add(l, 0n), l, K.add.zero(l)), el)
-      Equal.trans(Bool, True{}, Nat.is_eq(l, l), False{}, Equal.sym(Bool, Nat.is_eq(l, l), True{}, K.eq.refl(l)),
+      Equal.trans(Bool, b, Nat.is_eq(l, l), False{}, Equal.sym(Bool, Nat.is_eq(l, l), b, K.eq.refl(l)),
         (%Equal.sym(Nat, l, U32.to_nat(D), e2) : {Nat.is_eq(l, _) == False{} : Bool}; K.lt.ne(l, U32.to_nat(D), top_nat(D, l, fl, lt))))
 
 def top_zero(+D: U32, +l: Nat, +fl: {N.fits(32n, l) == True{} : Bool}, +lt: {U32.is_lt(U.U(l), D) == True{} : Bool}) -> {U32.is_zero(U32.sub(D, U.U(l))) == False{} : Bool}:
@@ -167,7 +167,7 @@ def apart.if(b: Bool, -N: Mg.Names, no: St.NamesOk<N>, +k: U32, +p: U32, hk: {Mg
     case False{}:
       {==}
     case True{}:
-      Equal.trans(Bool, True{}, Nat.is_eq(U32.to_nat(k), U32.to_nat(k)), False{}, Equal.sym(Bool, Nat.is_eq(U32.to_nat(k), U32.to_nat(k)), True{}, K.eq.refl(U32.to_nat(k))),
+      Equal.trans(Bool, b, Nat.is_eq(U32.to_nat(k), U32.to_nat(k)), False{}, Equal.sym(Bool, Nat.is_eq(U32.to_nat(k), U32.to_nat(k)), b, K.eq.refl(U32.to_nat(k))),
         (%Equal.sym(U32, k, p, Si.differ(N, no, k, p, hk, hp, Equal.trans(Mg.Name, Mg.Names.get(N, k), n, Mg.Names.get(N, p), Equal.sym(Mg.Name, n, Mg.Names.get(N, k), en), Equal.trans(Mg.Name, n, n2, Mg.Names.get(N, p), Pr.name.eq(n, n2, e), en2)))) : {Nat.is_eq(U32.to_nat(k), U32.to_nat(_)) == False{} : Bool}; ne))
 
 def def_old(
@@ -175,8 +175,8 @@ def def_old(
   +p: U32, -x: S.Def, ne: {Nat.is_eq(U32.to_nat(k), U32.to_nat(p)) == False{} : Bool}, pl0: {Rr.Def.rule(x) == 0 : U32}, o: St.DefOk<N, ds, w, p, x>
 ) -> St.DefOk<N, Con{Bk.Def{Mg.Names.get(N, k), T0, v0, o0}, ds}, w, p, x>:
   match o:
-    case St.DefOk.none{e}:
-      St.DefOk.none{e}
+    case St.DefOk.none{_}:
+      o
     case St.DefOk.out{kc, +hk, no0}:
       +n = Mg.Names.get(N, k)
       +n2 = Mg.Names.get(N, p)
@@ -191,7 +191,7 @@ def def_old(
          Equal.cong(Nat, Nat, z => 1n+z, Nat.add(U32.to_nat(y), List.length(&2, Bk.Def, ds)), Nat.add(j, St.Whole(16777216, j)), pl)),
         gi, Equal.trans(Maybe<Bk.Def>, Ev.Book.get.if(Sd.Name.is_eq(n, n2), Bk.Def{n, T0, v0, o0}, Ev.Book.get(ds, n2)), Ev.Book.get(ds, n2), Some{Bk.Def{n2, T, v, True{}}}, get_later(Sd.Name.is_eq(n, n2), Bk.Def{n, T0, v0, o0}, Ev.Book.get(ds, n2), ap), gb),
         index_later(Sd.Name.is_eq(n, n2), Lv.Book.index(ds, n2), j, ap, gj), pt, ct, nt, op}
-    case St.DefOk.some{+y, +t, +b, +f, +e, +j, +T, +v, +o, +hk, nz, pl, gi, gb, gj, pt, pb, ct, cv, nt, nb, op, ru}:
+    case St.DefOk.some{+y, +t, +b, +f, +e, +j, +T, +v, +o, +hk, nz, pl, gi, gb, gj, pt, pb, ct, cv, nt, nb, op, _}:
       +n = Mg.Names.get(N, k)
       +n2 = Mg.Names.get(N, p)
       +ap = apart.if(Sd.Name.is_eq(n, n2), N, no, k, p, hk0, hk, n, n2, {==}, {==}, ne, {==})
@@ -223,7 +223,7 @@ def def_at(
       %Equal.sym(S.Def, P.At(S.Def, P.With(S.Def, t, k, x), U.U(p)), P.At(S.Def, t, U.U(p)),
         (%Gr.back(k) : {P.At(S.Def, P.With(S.Def, t, _, x), U.U(p)) == P.At(S.Def, t, U.U(p)) : S.Def}; P.with_other(S.Def, dn, t, U32.to_nat(k), p, x, fd, hf, hk, hp, eb))) : St.DefOk<N, Next(N, ds, k, T, v, o), w, U.U(p), _>
       def_old(N, no, ds, w, k, T, v, o, hn, U.U(p), P.At(S.Def, t, U.U(p)),
-        (%Equal.sym(Nat, U32.to_nat(U.U(p)), p, T.nat_u(p, P.fits_below(p, P.Pow(dn), hp, hf))) : {Nat.is_eq(U32.to_nat(k), _) == False{} : Bool}; eb), pl, q)
+        (%Equal.sym(Nat, U32.to_nat(U.U(p)), p, T.nat_u(p, P.fits_below(p, P.Pow(dn), hp, hf))) : {Nat.is_eq(U32.to_nat(k), _) == b : Bool}; eb), pl, q)
 
 def defs_next(
   n: Nat, +N: Mg.Names, +no: St.NamesOk<N>, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +t: Ar.Tree<S.Def>, +dn: Nat, +fd: P.Full(S.Def, dn, t), +hf: {N.fits(32n, P.Pow(dn)) == True{} : Bool},
@@ -246,7 +246,7 @@ def ok_next(
   match m tb:
     case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +wtop, +wera, +open}} Fz.Table{+dn1, +fd1, +fn1, +ln1, de1}:
       Ar.Both{Fz.reads(N, ds, N, Next(N, ds, k, T, v, o), w, d, rows, heads, mask, weak, n, g, new, left, left, book, bm, defs, P.With(S.Def, defs, k, x), same, seen, log, logged, turn, mark, wtop, wera, open, ok, u => u,
-        no, Fz.room_of(Rr.Cx(N, ds, d), w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, ok),
+        no, Fz.room_of(Rr.Cx(N, ds, d), w, m, ok),
         dn1, P.with_full(S.Def, dn1, defs, k, x, fd1), fn1, ln1,
         defs_next(P.Pow(dn1), N, no, ds, w, defs, dn1, fd1, T.pow_fits(dn1, fn1), k, K.lt.le.lt(U32.to_nat(k), List.length(&2, Mg.Name, N), P.Pow(dn1), Rn.has_len(N, k, hn), ln1), T, v, o, hn, x, px, pl, K.le.refl(P.Pow(dn1)), de1)),
         P.with_all(S.Def, y => {Rr.Def.rule(y) == 0 : U32}, defs, k, x, pl, ex)}

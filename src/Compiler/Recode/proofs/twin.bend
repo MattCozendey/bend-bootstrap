@@ -33,7 +33,7 @@ def Good(+c: Fl.Code, +d: Fl.Code, +n: Nat) -> Data:
 def Becomes(b: Fl.Block, +b2: Fl.Block) -> Data:
   match b:
     case Fl.Block{+f, +w, +n, +c}:
-      Either<&2, &2, {Fl.Block{f, w, n, c} == b2 : Fl.Block}, Sigma<&2, &2, Fl.Code, +d => Sigma<&2, &2, Good(c, d, n), _ => {Fl.Block{f, w, n, d} == b2 : Fl.Block}>>>
+      Either<&2, &2, {b == b2 : Fl.Block}, Sigma<&2, &2, Fl.Code, +d => Sigma<&2, &2, Good(c, d, n), _ => {Fl.Block{f, w, n, d} == b2 : Fl.Block}>>>
 
 def Pairs(a: Maybe<&2, Fl.Block>, b: Maybe<&2, Fl.Block>) -> Data:
   match a b:
@@ -62,7 +62,7 @@ def becomes.at(x: Fl.Block, +y: Fl.Block, +f: Nt.Fn, h: Becomes(x, y)) -> {Fl.Bl
     case Fl.Block{+f1, +w, +n, +c}:
       match h:
         case Inl{e}:
-          Equal.cong(Fl.Block, Bool, b => Fl.Block.is_at(b, f), Fl.Block{f1, w, n, c}, y, e)
+          Equal.cong(Fl.Block, Bool, b => Fl.Block.is_at(b, f), x, y, e)
         case Inr{Tuple{+d, Tuple{_, e}}}:
           Equal.cong(Fl.Block, Bool, b => Fl.Block.is_at(b, f), Fl.Block{f1, w, n, d}, y, e)
 
@@ -81,7 +81,7 @@ def find(as: Bs(), bs: Bs(), +f: Nt.Fn, h: Each(as, bs)) -> Pairs(Fl.Block.find(
       (+b, r) = h
       %becomes.at(x, y, f, b) : Pairs(Fl.Block.find.if(Fl.Block.is_at(x, f), x, u => Fl.Block.find(xs, f)), Fl.Block.find.if(_, y, u => Fl.Block.find(ys, f)))
       find.if(Fl.Block.is_at(x, f), x, y, Fl.Block.find(xs, f), Fl.Block.find(ys, f), b, find(xs, ys, f, r))
-    case Nil{} Con{+y, +ys}:
-      Empty.absurd(Pairs(Fl.Block.find(Nil{}, f), Fl.Block.find(Con{y, ys}, f)), h)
-    case Con{+x, +xs} Nil{}:
-      Empty.absurd(Pairs(Fl.Block.find(Con{x, xs}, f), Fl.Block.find(Nil{}, f)), h)
+    case Nil{} Con{_, _}:
+      Empty.absurd(Pairs(Fl.Block.find(as, f), Fl.Block.find(bs, f)), h)
+    case Con{_, _} Nil{}:
+      Empty.absurd(Pairs(Fl.Block.find(as, f), Fl.Block.find(bs, f)), h)

@@ -47,17 +47,17 @@ def grow.if(b: Bool, +m: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pages: Nat, +ma
   Grow.ends(Nt.State{m, gs, pages, max, oks}, Nt.Mem.get(m, Nt.Flat.at()), n, max, Nt.State.flat.grow.if(b, n, Nt.Mem.get(m, Nt.Flat.at()), m, gs, pages, max, oks)):
   match b oks:
     case True{} Con{+ok, +rest}:
-      grow.ok(ok, m, gs, pages, max, Con{ok, rest}, rest, Inr{As.drops.refl(rest)}, n, e)
+      grow.ok(ok, m, gs, pages, max, oks, rest, Inr{As.drops.refl(rest)}, n, e)
     case True{} Nil{}:
-      grow.ok(True{}, m, gs, pages, max, Nil{}, Nil{}, {==}, n, e)
+      grow.ok(b, m, gs, pages, max, oks, oks, {==}, n, e)
     case False{} +oks0:
       (Nt.Wd.none{}, (Nt.State{m, gs, pages, max, oks0}, ({==}, ((Inl{{==}}, ({==}, ({==}, ({==}, As.drops.refl(oks0))))), Inl{({==}, {==})}))))
 
 def grow.goes(s: Nt.State, +f: Nt.Wd, +n: Nat, +max: Nat, hf: {Nt.State.flat(s) == f : Nt.Wd}, hm: {Sp.State.max(s) == max : Nat}) -> Grow.ends(s, f, n, max, Nt.State.flat.grow(s, n)):
   match s:
     case Nt.State{+m, +gs, +pages, +max0, +oks}:
-      %hf : Grow.ends(Nt.State{m, gs, pages, max0, oks}, _, n, max, Nt.State.flat.grow(Nt.State{m, gs, pages, max0, oks}, n))
-      %hm : Grow.ends(Nt.State{m, gs, pages, max0, oks}, Nt.Mem.get(m, Nt.Flat.at()), n, _, Nt.State.flat.grow(Nt.State{m, gs, pages, max0, oks}, n))
+      %hf : Grow.ends(s, _, n, max, Nt.State.flat.grow(s, n))
+      %hm : Grow.ends(s, Nt.Mem.get(m, Nt.Flat.at()), n, _, Nt.State.flat.grow(s, n))
       grow.if(Nat.is_le(Nat.add(n, Nt.Flat.pages(Nt.Mem.get(m, Nt.Flat.at()))), max0), m, gs, pages, max0, oks, n, {==})
 
 # The two numbers
@@ -153,7 +153,7 @@ def more.goes(t: Nt.State, +q: Nat, +g: Nat, +n: Nat, +x: Nt.Wd, +y: Nt.Wd, +z: 
       (Nt.Wd.num{e}, (Nt.State{Nt.Wds.set(m, Nt.Flat.at(), More(f, g)), gs, pages, max0, oks}, (Ao.op.at(Nt.Op.add{}, Some{Nt.Wd.num{A.Flat.end(f)}}, Nt.Op.run(Nt.Op.mul{}, Nt.Wd.num{Nt.Page.words()}, Nt.Wd.num{g}), Nt.Wd.num{A.Flat.end(f)}, Nt.Wd.num{Nat.mul(g, Nt.Page.words())}, Some{Nt.Wd.num{e}}, {==},
           Ao.mul(Nt.Page.words(), g, Ft.below(Nat.mul(g, Nt.Page.words()), e, c, (%grown.end(f, g) : Sp.Le(Nat.mul(g, Nt.Page.words()), _); K.le.add(Nat.mul(g, Nt.Page.words()), A.Flat.end(f))))),
           Ao.add(A.Flat.end(f), Nat.mul(g, Nt.Page.words()), e, grown.end(f, g), Ft.below(e, e, c, K.le.refl(e)))),
-        (Ao.store(Nt.State{m, gs, pages, max0, oks}, Grown(f, g), Some{Nt.Wd.adr{1n}}, 1n, Nt.Wd.num{e}, hf, {==}, two(g, f, one)),
+        (Ao.store(t, Grown(f, g), Some{Nt.Wd.adr{1n}}, 1n, Nt.Wd.num{e}, hf, {==}, two(g, f, one)),
           ([Nt.Wd.num{n}], ({==}, run))))))
 
 # what a run in the state s gives: the word w and the state u

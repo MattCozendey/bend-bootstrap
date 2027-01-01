@@ -48,8 +48,8 @@ def set.swap(ls: Pc.Values(), i: Nat, j: Nat, +v: Sx.Wasm.Value, +w: Sx.Wasm.Val
   match ls i j:
     case Nil{} _ _:
       {==}
-    case Con{+x, +rest} 0n 0n:
-      K.ft({List.set(&2, Sx.Wasm.Value, List.set(&2, Sx.Wasm.Value, Con{x, rest}, 0n, v), 0n, w) == List.set(&2, Sx.Wasm.Value, List.set(&2, Sx.Wasm.Value, Con{x, rest}, 0n, w), 0n, v) : Pc.Values()}, h)
+    case Con{_, _} 0n 0n:
+      K.ft({List.set(&2, Sx.Wasm.Value, List.set(&2, Sx.Wasm.Value, ls, 0n, v), 0n, w) == List.set(&2, Sx.Wasm.Value, List.set(&2, Sx.Wasm.Value, ls, 0n, w), 0n, v) : Pc.Values()}, h)
     case Con{_, _} 0n 1n+_:
       {==}
     case Con{_, _} 1n+_ 0n:

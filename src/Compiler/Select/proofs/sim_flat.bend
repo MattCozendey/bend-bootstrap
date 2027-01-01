@@ -42,9 +42,9 @@ def Low(+new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>) -> Data:
 
 def low(+y: Rt.Layout, +fine: Gc.Layout.fine(y), r: Gc.Regs, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, fit: Gc.Regs.fit(y, r, new, old)) -> Low(new, old):
   match r fit:
-    case Gc.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next} Inl{Tuple{_, Tuple{+fn, Tuple{_, Tuple{fo, _}}}}}:
+    case Gc.Regs{+hp, _, +from, +to, +top, _, _, _} Inl{Tuple{_, Tuple{+fn, Tuple{_, Tuple{fo, _}}}}}:
       (below.fit(new, Rt.Layout.start(y), hp, fn, 1n, 1n, start.two(y, fine)), Wr.old.below(from, to, old, Rt.Layout.old(y), top, fo, 1n, 1n, old.two(y, fine)))
-    case Gc.Regs{+hp, +lim, +from, +to, _, _, _, _} Inr{Tuple{_, Tuple{e, Tuple{fo, _}}}}:
+    case Gc.Regs{+hp, _, +from, +to, _, _, _, _} Inr{Tuple{_, Tuple{e, Tuple{fo, _}}}}:
       ((%Equal.sym(List<&2, Gc.Spot>, new, Nil{}, e) : Hp.Spots.apart(_, 1n, 1n); Unit{} : Hp.Spots.apart(new, 1n, 1n)), Wr.old.below(from, to, old, Rt.Layout.old(y), hp, fo, 1n, 1n, old.two(y, fine)))
 
 # Words that stay
@@ -71,7 +71,7 @@ def grants(+y: Rt.Layout, q: Gc.Lim, +max: Nat, +oks: List<&2, Bool>, +ans: List
   match q h:
     case Gc.Lim.none{} _:
       Unit{}
-    case Gc.Lim.most{+l, +m} Tuple{+e, le}:
+    case Gc.Lim.most{_, _} Tuple{+e, le}:
       ((%e : As.Drops(_, ans); d), le)
 
 def Here.mem(h: Ss.Here) -> List<&2, Nt.Wd>:

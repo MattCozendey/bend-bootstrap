@@ -123,10 +123,10 @@ def Call.job(x: T.Term, A: Maybe<&2, T.Term>, h: T.Term, xs: T.Term, live: Bool,
       Job.inst{k, xs, live}
     case T.Var{i} _:
       Known.job(Sc.Scope.known(s, i), h, xs, live)
-    case T.Lam{q, i, e, f} None{}:
-      Job.beta{T.Lam{q, i, e, f}, xs, live}
-    case T.Lam{q, i, e, f} A:
-      Job.head{h, A, T.Lam{q, i, e, f}, xs, live}
+    case T.Lam{_, _, _, _} None{}:
+      Job.beta{x, xs, live}
+    case T.Lam{_, _, _, _} A:
+      Job.head{h, A, x, xs, live}
     case _ A:
       Job.head{h, A, T.Nul{}, xs, live}
 
@@ -136,7 +136,7 @@ def Arm.job(all: Maybe<&2, S.Fun>, v: Maybe<&2, T.Term>, vs: List<&2, Kr.Ker.Arg
     case Some{f} Some{v} vs:
       Job.bound{f, Some{v}, Kr.Ker.efq{}, x, vs}
     case Some{f} None{} Con{Kr.Ker.Arg.of{_, o}, vs}:
-      Job.bound{f, None{}, o, x, vs}
+      Job.bound{f, v, o, x, vs}
     case _ _ vs:
       Job.unbound{t, vs}
 
@@ -152,7 +152,7 @@ def Nat.big(t: T.Term, d: Maybe<&2, T.Tld>) -> T.Term:
     case T.Num{+v} Some{T.Dat{_, _, _, _, True{}, _}}:
       Bool.pick(T.Term, U32.is_gt(v, 4096),
         T.Term.apps(T.Term.args2(T.Term.apps(T.Term.args2(T.Num{U32.div(v, 4096)}, T.Num{4096}), T.Ref{X.K.nat_mul}), T.Num{U32.mod(v, 4096)}), T.Ref{X.K.nat_add}),
-        L.Lit.step(T.Num{v}))
+        L.Lit.step(t))
     case t _:
       L.Lit.step(t)
 
@@ -232,7 +232,7 @@ def Goals.at(A: T.Term, +f: S.Fun, +c: T.Con) -> S.C(Maybe<&2, Sigma<&2, &2, T.T
 def Goals.of(all: Maybe<&2, S.Fun>, +c: T.Con) -> S.C(Maybe<&2, Sigma<&2, &2, T.Term, _ => T.Term>>):
   match all:
     case None{}:
-      S.C.pure(Maybe<&2, Sigma<&2, &2, T.Term, _ => T.Term>>, None{})
+      S.C.pure(Maybe<&2, Sigma<&2, &2, T.Term, _ => T.Term>>, all)
     case Some{+f}:
       S.C.bind(T.Term, Maybe<&2, Sigma<&2, &2, T.Term, _ => T.Term>>, S.C.wnf(S.Fun.dom(f)), A => Goals.at(A, f, c))
 
@@ -241,14 +241,14 @@ def Goals.fst(m: Maybe<&2, Sigma<&2, &2, T.Term, _ => T.Term>>) -> Maybe<&2, T.T
     case Some{(a, _)}:
       Some{a}
     case None{}:
-      None{}
+      m
 
 def Goals.snd(m: Maybe<&2, Sigma<&2, &2, T.Term, _ => T.Term>>) -> Maybe<&2, T.Term>:
   match m:
     case Some{(_, b)}:
       Some{b}
     case None{}:
-      None{}
+      m
 
 def Fun.gone(m: Maybe<&2, S.Fun>) -> S.C(Bool):
   match m:
@@ -344,7 +344,7 @@ def Sel.types(ks: List<&2, U32>, first: Kr.Ker, +help: Kr.Ker) -> Kr.Ker:
 def Names.tt(ks: List<&2, U32>) -> S.C(List<&2, U32>):
   match ks:
     case Nil{}:
-      S.C.pure(List<&2, U32>, Nil{})
+      S.C.pure(List<&2, U32>, ks)
     case Con{k, r}:
       do S.C<List<&2, U32>>:
         j : U32 <- I.Name.tt(k)
@@ -354,7 +354,7 @@ def Names.tt(ks: List<&2, U32>) -> S.C(List<&2, U32>):
 def Es.rest(es: T.Term) -> T.Term:
   match es:
     case T.Nul{}:
-      T.Nul{}
+      es
     case es:
       Term.rest(es)
 
@@ -414,7 +414,7 @@ def Own.fixed_quans(o: Maybe<&2, T.Own>, k: U32, arity: Nat, bk: T.Book) -> Mayb
     case Some{T.Own{_, d}}:
       Tld.fixed_quans(T.Book.tld(bk, d), k, arity)
     case None{}:
-      None{}
+      o
 
 def Pure.ctr.go(fuel: Nat, t: T.Term, +bk: T.Book) -> Bool:
   match fuel t:
@@ -914,7 +914,7 @@ def Emit.go(n: Nat, j: Job, +s: Sc.Scope) -> S.C(P.Res):
       do S.C<P.Res>:
         d : Maybe<&2, T.Tld> <- S.C.tld(k)
         P.Opt.of(T.Tld, d, t => Emit.go(p, Job.def{k, cols, m, t}, s), u => P.out("an unknown name"))
-    case 1n++p Job.def{k, cols, +m, T.Dat{n, _, A, +cs, _, _}}:
+    case 1n++p Job.def{_, cols, +m, T.Dat{n, _, A, +cs, _, _}}:
       do S.C<P.Res>:
         +r : P.Res <- Emit.go(p, Job.tele{A, cols, n, Nil{}, T.End{}}, Sc.Scope.first)
         +ps : List<&2, Kr.Ker.Bin> = P.Res.ps(r)
@@ -948,7 +948,7 @@ def Emit.go(n: Nat, j: Job, +s: Sc.Scope) -> S.C(P.Res):
         P.ker(Kr.Ker.mat{j, Kr.Ker.sigs(P.Res.ps(r), Kr.Unit.type), m})
     case 1n+_ Job.def{_, _, _, T.Def{_, _, _, _, _, True{}, _, _, _, _}}:
       P.out("an @unsafe def")
-    case 1n++p Job.def{k, cols, +m, T.Def{n, +x, ks, +A, Some{v}, u, f, b, at, w}}:
+    case 1n++p Job.def{_, cols, +m, T.Def{_, +x, _, +A, Some{v}, _, _, _, _, _}}:
       do S.C<P.Res>:
         +r : P.Res <- Emit.go(p, Job.tele{A, cols, x, Nil{}, T.End{}}, s)
         +X : Kr.Ker <- P.got(Emit.go(p, Job.term{P.Res.A(r), False{}}, P.Res.s(r)))
@@ -958,7 +958,7 @@ def Emit.go(n: Nat, j: Job, +s: Sc.Scope) -> S.C(P.Res):
         I.Out.def(m, X, o, False{})
         P.ker(Kr.Ker.efq{})
     # a def with no body goes out as a term of its type
-    case 1n++p Job.def{+k, cols, +m, T.Def{n, x, ks, A, None{}, u, f, b, at, w}}:
+    case 1n++p Job.def{+k, cols, +m, T.Def{_, x, _, A, None{}, u, _, _, _, w}}:
       do S.C<P.Res>:
         +r : P.Res <- Emit.go(p, Job.tele{A, cols, x, Nil{}, T.End{}}, s)
         t : Maybe<&2, T.Term> <- M.Maybe.else(w, u => M.Model.find(P.Res.A(r)))
@@ -1264,7 +1264,7 @@ def Term.lower_opt(m: Maybe<&2, T.Term>) -> S.C(Maybe<&2, T.Term>):
     case Some{t}:
       S.C.bind(T.Term, Maybe<&2, T.Term>, S.C.lower(t, 0), u => S.C.pure(Maybe<&2, T.Term>, Some{u}))
     case None{}:
-      S.C.pure(Maybe<&2, T.Term>, None{})
+      S.C.pure(Maybe<&2, T.Term>, m)
 
 def Const.key(+j: U32, A: T.Term, m: Maybe<&2, T.Term>) -> X.Bytes:
   Ky.tag(7, Ky.num(j, Ky.Term.key(A, Ky.Term.key(Maybe.default(&2, T.Term, m, T.Nul{}), Nil{}))))
@@ -1274,7 +1274,7 @@ def Term.typed_opt(m: Maybe<&2, T.Term>, A: T.Term) -> Maybe<&2, T.Term>:
     case Some{x}:
       Some{T.At{x, A}}
     case None{}:
-      None{}
+      m
 
 def Const.or(m: Maybe<&2, U32>, no: Unit -> S.C(U32)) -> S.C(U32):
   match m:
@@ -1445,8 +1445,8 @@ def Item.finish(i: S.Item, go: Unit -> S.C(Unit)) -> S.C(Unit):
   match i:
     case S.Item{_, k, _, T.At{x, A}}:
       Arg.judge(x, A, k, go)
-    case S.Item{key, k, False{}, cols}:
-      S.C.bind(P.Res, Unit, Item.go(1000000n, Job.going{S.Item{key, k, False{}, cols}, True{}}), r => S.C.pure(Unit, Unit{}))
+    case S.Item{_, _, False{}, _}:
+      S.C.bind(P.Res, Unit, Item.go(1000000n, Job.going{i, True{}}), r => S.C.pure(Unit, Unit{}))
     case S.Item{_, k, True{}, cols}:
       S.C.bind(P.Res, Unit, Emit.go(H.Fuel, Job.item{True{}, k, cols, True{}}, Sc.Scope.first), r => S.C.pure(Unit, Unit{}))
 

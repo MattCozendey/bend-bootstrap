@@ -186,7 +186,7 @@ def row_goals(clear: Bool, +t: V.Tried, +i: S.Instance, +whole: Bool, +more: Lis
     case True{}:
       +k = V.Glance.get(t, Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i), ks)
       Inl{goals_clear(k, i, Sp.Names.marked(i), whole, V.Tried.world(t), more, turns, room, ks,
-        Equal.trans(Bool, F.Glance.clear(k), V.Fails.clear(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t))), True{}, Kk.look_is(t, i, Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i), ks, ok), ec))}
+        Equal.trans(Bool, F.Glance.clear(k), V.Fails.clear(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t))), clear, Kk.look_is(t, i, Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i), ks, ok), ec))}
     case False{}:
       goals_lists(V.Glance.get(t, Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i), ks), i, Sp.Names.marked(i), whole, V.Tried.world(t), more, turns, room, ks, h,
         or_lists(Nm.Trie.get(V.Glance, V.Names.key(ks), V.Tried.glances(t)), ks, i, t, h, looks_ok(t, i, ks, ok), ec, ht, l))

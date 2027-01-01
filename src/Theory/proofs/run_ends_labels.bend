@@ -47,21 +47,21 @@ def Term.labels(t: Bk.Term, +ds: List<&2, Bk.Def>, +ys: List<&2, Maybe<&2, Nat>>
       Ref.labels(Lv.Book.index(ds, k), ys)
     case Bk.Term.App{+z0, +z1, +z2}:
       List.append(&2, List<&2, Nat>, Term.labels(z1, ds, Con{Z.Arg.size(ds, z0, z2), ys}), Quan.part(z0, Term.labels(z2, ds, Nil{})))
-    case Bk.Term.Ann{+z0, +z1}:
+    case Bk.Term.Ann{+z0, _}:
       Con{Label.zero(), Term.labels(z0, ds, Nil{})}
     case Bk.Term.Let{+z0, +z1, +z2}:
       Con{Label.zero(), List.append(&2, List<&2, Nat>, Quan.part(z0, Term.labels(z1, ds, Nil{})), Term.labels(z2, ds, Nil{}))}
     case Bk.Term.Min{+z0, +z1}:
       Con{Label.zero(), List.append(&2, List<&2, Nat>, Term.labels(z0, ds, Nil{}), Term.labels(z1, ds, Nil{}))}
-    case Bk.Term.Lam{+z0, +z1}:
+    case Bk.Term.Lam{_, +z1}:
       Con{Label.zero(), Term.labels(z1, ds, Nil{})}
     case Bk.Term.Tup{+z0, +z1, +z2}:
       List.append(&2, List<&2, Nat>, Quan.part(z0, Term.labels(z1, ds, Nil{})), Term.labels(z2, ds, Nil{}))
     case Bk.Term.Prj{+z0}:
       Con{Label.zero(), Term.labels(z0, ds, Nil{})}
-    case Bk.Term.Mat{+z0, +z1, +z2}:
+    case Bk.Term.Mat{_, +z1, +z2}:
       Con{Label.zero(), List.append(&2, List<&2, Nat>, Term.labels(z1, ds, Nil{}), Term.labels(z2, ds, Nil{}))}
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
+    case Bk.Term.Rwt{+z0, _, +z2}:
       Con{Label.zero(), List.append(&2, List<&2, Nat>, Term.labels(z0, ds, Nil{}), Term.labels(z2, ds, Nil{}))}
     case _:
       Nil{}
@@ -69,7 +69,7 @@ def Term.labels(t: Bk.Term, +ds: List<&2, Bk.Def>, +ys: List<&2, Maybe<&2, Nat>>
 def Args.labels(xs: List<&2, Ev.Arg>, +ds: List<&2, Bk.Def>) -> List<&2, List<&2, Nat>>:
   match xs:
     case Nil{}:
-      Nil{}
+      xs
     case Con{Ev.Arg{+q, +x}, rest}:
       List.append(&2, List<&2, Nat>, Quan.part(q, Term.labels(x, ds, Nil{})), Args.labels(rest, ds))
 
@@ -80,21 +80,21 @@ def Term.own(t: Bk.Term, +ds: List<&2, Bk.Def>, +e: List<&2, Bk.Term>, +d: Nat, 
       Ref.labels(Lv.Book.index(ds, k), ys)
     case Bk.Term.App{+z0, +z1, +z2}:
       List.append(&2, List<&2, Nat>, Term.own(z1, ds, e, d, Con{Z.Arg.size(ds, z0, Ev.Term.subst(z2, e, d)), ys}), Quan.part(z0, Term.own(z2, ds, e, d, Nil{})))
-    case Bk.Term.Ann{+z0, +z1}:
+    case Bk.Term.Ann{+z0, _}:
       Con{Label.zero(), Term.own(z0, ds, e, d, Nil{})}
     case Bk.Term.Let{+z0, +z1, +z2}:
       Con{Label.zero(), List.append(&2, List<&2, Nat>, Quan.part(z0, Term.own(z1, ds, e, d, Nil{})), Term.own(z2, ds, e, 1n+d, Nil{}))}
     case Bk.Term.Min{+z0, +z1}:
       Con{Label.zero(), List.append(&2, List<&2, Nat>, Term.own(z0, ds, e, d, Nil{}), Term.own(z1, ds, e, d, Nil{}))}
-    case Bk.Term.Lam{+z0, +z1}:
+    case Bk.Term.Lam{_, +z1}:
       Con{Label.zero(), Term.own(z1, ds, e, 1n+d, Nil{})}
     case Bk.Term.Tup{+z0, +z1, +z2}:
       List.append(&2, List<&2, Nat>, Quan.part(z0, Term.own(z1, ds, e, d, Nil{})), Term.own(z2, ds, e, d, Nil{}))
     case Bk.Term.Prj{+z0}:
       Con{Label.zero(), Term.own(z0, ds, e, d, Nil{})}
-    case Bk.Term.Mat{+z0, +z1, +z2}:
+    case Bk.Term.Mat{_, +z1, +z2}:
       Con{Label.zero(), List.append(&2, List<&2, Nat>, Term.own(z1, ds, e, d, Nil{}), Term.own(z2, ds, e, d, Nil{}))}
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
+    case Bk.Term.Rwt{+z0, _, +z2}:
       Con{Label.zero(), List.append(&2, List<&2, Nat>, Term.own(z0, ds, e, d, Nil{}), Term.own(z2, ds, e, d, Nil{}))}
     case _:
       Nil{}
@@ -116,21 +116,21 @@ def Term.bud(t: Bk.Term, +ds: List<&2, Bk.Def>, +e: List<&2, Bk.Term>, +d: Nat) 
       Var.bud(d, v, ds, e)
     case Bk.Term.App{+z0, +z1, +z2}:
       List.append(&2, List<&2, Nat>, Term.bud(z1, ds, e, d), Quan.part(z0, Term.bud(z2, ds, e, d)))
-    case Bk.Term.Ann{+z0, +z1}:
+    case Bk.Term.Ann{+z0, _}:
       Term.bud(z0, ds, e, d)
     case Bk.Term.Let{+z0, +z1, +z2}:
       List.append(&2, List<&2, Nat>, Quan.part(z0, Term.bud(z1, ds, e, d)), Term.bud(z2, ds, e, 1n+d))
     case Bk.Term.Min{+z0, +z1}:
       List.append(&2, List<&2, Nat>, Term.bud(z0, ds, e, d), Term.bud(z1, ds, e, d))
-    case Bk.Term.Lam{+z0, +z1}:
+    case Bk.Term.Lam{_, +z1}:
       Term.bud(z1, ds, e, 1n+d)
     case Bk.Term.Tup{+z0, +z1, +z2}:
       List.append(&2, List<&2, Nat>, Quan.part(z0, Term.bud(z1, ds, e, d)), Term.bud(z2, ds, e, d))
     case Bk.Term.Prj{+z0}:
       Term.bud(z0, ds, e, d)
-    case Bk.Term.Mat{+z0, +z1, +z2}:
+    case Bk.Term.Mat{_, +z1, +z2}:
       List.append(&2, List<&2, Nat>, Term.bud(z1, ds, e, d), Term.bud(z2, ds, e, d))
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
+    case Bk.Term.Rwt{+z0, _, +z2}:
       List.append(&2, List<&2, Nat>, Term.bud(z0, ds, e, d), Term.bud(z2, ds, e, d))
     case _:
       Nil{}
@@ -192,8 +192,8 @@ def Size.le(-a: Maybe<&2, Nat>, b: Maybe<&2, Nat>) -> Data:
   match b:
     case None{}:
       Unit
-    case Some{n}:
-      {a == Some{n} : Maybe<&2, Nat>}
+    case Some{_}:
+      {a == b : Maybe<&2, Nat>}
 
 # each size of as is no larger than that of bs, which may end first
 def Sizes.le(as: List<&2, Maybe<&2, Nat>>, bs: List<&2, Maybe<&2, Nat>>) -> Data:
@@ -236,16 +236,16 @@ def pad.le(n: Nat, as: List<&2, Maybe<&2, Nat>>, bs: List<&2, Maybe<&2, Nat>>, h
     case 0n _ _ _:
       {==}
     case 1n+m Nil{} Nil{} _:
-      pad.le(m, Nil{}, Nil{}, Unit{})
+      pad.le(m, as, as, Unit{})
     case 1n+m Con{None{}, as} Nil{} _:
-      pad.le(m, as, Nil{}, nil.sizes(as))
-    case 1n+m Con{Some{_}, as} Nil{} _:
+      pad.le(m, as, bs, nil.sizes(as))
+    case 1n+m Con{Some{_}, _} Nil{} _:
       {==}
     case 1n+m Nil{} Con{_, _} e:
-      Empty.absurd({Cmp.is_le(Z.Label.cmp(Z.Sizes.pad(1n+m, Nil{}), Z.Sizes.pad(1n+m, bs))) == True{} : Bool}, e)
+      Empty.absurd({Cmp.is_le(Z.Label.cmp(Z.Sizes.pad(1n+m, as), Z.Sizes.pad(1n+m, bs))) == True{} : Bool}, e)
     case 1n+m Con{None{}, as} Con{None{}, bs} Tuple{_, r}:
       pad.le(m, as, bs, r)
-    case 1n+m Con{Some{_}, as} Con{None{}, bs} _:
+    case 1n+m Con{Some{_}, _} Con{None{}, _} _:
       {==}
     case 1n+m Con{+a, +as} Con{Some{+s}, +bs} Tuple{e, r}:
       %Equal.sym(Maybe<&2, Nat>, a, Some{s}, e) : {Cmp.is_le(Z.Label.cmp(Z.Sizes.pad(1n+m, Con{_, as}), Z.Sizes.pad(1n+m, Con{Some{s}, bs}))) == True{} : Bool}
@@ -273,50 +273,50 @@ def ref.le(m: Maybe<&2, Nat>, +as: List<&2, Maybe<&2, Nat>>, +bs: List<&2, Maybe
 # smaller sizes of the pending arguments give no larger labels
 def labels.le(+t: Bk.Term, +ds: List<&2, Bk.Def>, +as: List<&2, Maybe<&2, Nat>>, +bs: List<&2, Maybe<&2, Nat>>, +h: Sizes.le(as, bs)) -> O.Le(Term.labels(t, ds, as), Term.labels(t, ds, bs)):
   match t:
-    case Bk.Term.Var{+z0}:
+    case Bk.Term.Var{_}:
       {==}
     case Bk.Term.Ref{+z0}:
       ref.le(Lv.Book.index(ds, z0), as, bs, h)
-    case Bk.Term.Ann{+z0, +z1}:
+    case Bk.Term.Ann{+z0, _}:
       O.le.refl(Con{Label.zero(), Term.labels(z0, ds, Nil{})})
     case Bk.Term.Let{+z0, +z1, +z2}:
       O.le.refl(Con{Label.zero(), List.append(&2, List<&2, Nat>, Quan.part(z0, Term.labels(z1, ds, Nil{})), Term.labels(z2, ds, Nil{}))})
-    case Bk.Term.Typ{+z0}:
+    case Bk.Term.Typ{_}:
       {==}
     case Bk.Term.Min{+z0, +z1}:
       O.le.refl(Con{Label.zero(), List.append(&2, List<&2, Nat>, Term.labels(z0, ds, Nil{}), Term.labels(z1, ds, Nil{}))})
-    case Bk.Term.All{+z0, +z1, +z2}:
+    case Bk.Term.All{_, _, _}:
       {==}
-    case Bk.Term.Lam{+z0, +z1}:
+    case Bk.Term.Lam{_, +z1}:
       O.le.refl(Con{Label.zero(), Term.labels(z1, ds, Nil{})})
     case Bk.Term.App{+z0, +z1, +z2}:
       O.le.right(Term.labels(z1, ds, Con{Z.Arg.size(ds, z0, z2), as}), Term.labels(z1, ds, Con{Z.Arg.size(ds, z0, z2), bs}), Quan.part(z0, Term.labels(z2, ds, Nil{})), labels.le(z1, ds, Con{Z.Arg.size(ds, z0, z2), as}, Con{Z.Arg.size(ds, z0, z2), bs}, (size.refl(Z.Arg.size(ds, z0, z2)), h)))
-    case Bk.Term.Sig{+z0, +z1, +z2}:
+    case Bk.Term.Sig{_, _, _}:
       {==}
     case Bk.Term.Tup{+z0, +z1, +z2}:
       O.le.refl(List.append(&2, List<&2, Nat>, Quan.part(z0, Term.labels(z1, ds, Nil{})), Term.labels(z2, ds, Nil{})))
     case Bk.Term.Prj{+z0}:
       O.le.refl(Con{Label.zero(), Term.labels(z0, ds, Nil{})})
-    case Bk.Term.Enu{+z0}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+z0}:
+    case Bk.Term.Lab{_}:
       {==}
-    case Bk.Term.Mat{+z0, +z1, +z2}:
+    case Bk.Term.Mat{_, +z1, +z2}:
       O.le.refl(Con{Label.zero(), List.append(&2, List<&2, Nat>, Term.labels(z1, ds, Nil{}), Term.labels(z2, ds, Nil{}))})
     case Bk.Term.Efq{}:
       {==}
-    case Bk.Term.Eql{+z0, +z1, +z2}:
+    case Bk.Term.Eql{_, _, _}:
       {==}
     case Bk.Term.Rfl{}:
       {==}
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
+    case Bk.Term.Rwt{+z0, _, +z2}:
       O.le.refl(Con{Label.zero(), List.append(&2, List<&2, Nat>, Term.labels(z0, ds, Nil{}), Term.labels(z2, ds, Nil{}))})
 
 # the labels of t on the arguments xs
 def spine.le(xs: List<&2, Ev.Arg>, +t: Bk.Term, +ds: List<&2, Bk.Def>, +ys: List<&2, Maybe<&2, Nat>>) -> O.Le(Term.labels(Ev.Term.spine(xs, t), ds, ys), List.append(&2, List<&2, Nat>, Term.labels(t, ds, List.append(&2, Maybe<&2, Nat>, Z.Args.sizes(ds, xs), ys)), Args.labels(xs, ds))):
   match xs:
     case Nil{}:
-      O.le.more(Term.labels(t, ds, ys), Nil{})
+      O.le.more(Term.labels(t, ds, ys), xs)
     case Con{Ev.Arg{+q, +x}, +rest}:
       O.le.trans(Term.labels(Ev.Term.spine(rest, Bk.Term.App{q, t, x}), ds, ys), List.append(&2, List<&2, Nat>, List.append(&2, List<&2, Nat>, Term.labels(t, ds, List.append(&2, Maybe<&2, Nat>, Con{Z.Arg.size(ds, q, x), Z.Args.sizes(ds, rest)}, ys)), Quan.part(q, Term.labels(x, ds, Nil{}))), Args.labels(rest, ds)), List.append(&2, List<&2, Nat>, Term.labels(t, ds, List.append(&2, Maybe<&2, Nat>, Con{Z.Arg.size(ds, q, x), Z.Args.sizes(ds, rest)}, ys)), List.append(&2, List<&2, Nat>, Quan.part(q, Term.labels(x, ds, Nil{})), Args.labels(rest, ds))), spine.le(rest, Bk.Term.App{q, t, x}, ds, ys), le.assoc(Term.labels(t, ds, List.append(&2, Maybe<&2, Nat>, Con{Z.Arg.size(ds, q, x), Z.Args.sizes(ds, rest)}, ys)), Quan.part(q, Term.labels(x, ds, Nil{})), Args.labels(rest, ds)))
 
@@ -330,43 +330,43 @@ def Head.labels(h: Bk.Term, +ds: List<&2, Bk.Def>, ys: List<&2, Maybe<&2, Nat>>)
 # a spine has the label of its head and the labels of its arguments
 def head.le(+t: Bk.Term, +xs: List<&2, Ev.Arg>, +ds: List<&2, Bk.Def>, +ys: List<&2, Maybe<&2, Nat>>) -> O.Le(List.append(&2, List<&2, Nat>, Head.labels(Ev.Term.head(t), ds, List.append(&2, Maybe<&2, Nat>, Z.Args.sizes(ds, Ev.Term.args(t, xs)), ys)), Args.labels(Ev.Term.args(t, xs), ds)), List.append(&2, List<&2, Nat>, Term.labels(t, ds, List.append(&2, Maybe<&2, Nat>, Z.Args.sizes(ds, xs), ys)), Args.labels(xs, ds))):
   match t:
-    case Bk.Term.Var{+z0}:
+    case Bk.Term.Var{_}:
       O.le.more.left(Args.labels(xs, ds), Nil{})
     case Bk.Term.Ref{+z0}:
       O.le.refl(List.append(&2, List<&2, Nat>, Ref.labels(Lv.Book.index(ds, z0), List.append(&2, Maybe<&2, Nat>, Z.Args.sizes(ds, xs), ys)), Args.labels(xs, ds)))
-    case Bk.Term.Ann{+z0, +z1}:
+    case Bk.Term.Ann{+z0, _}:
       O.le.more.left(Args.labels(xs, ds), Con{Label.zero(), Term.labels(z0, ds, Nil{})})
     case Bk.Term.Let{+z0, +z1, +z2}:
       O.le.more.left(Args.labels(xs, ds), Con{Label.zero(), List.append(&2, List<&2, Nat>, Quan.part(z0, Term.labels(z1, ds, Nil{})), Term.labels(z2, ds, Nil{}))})
-    case Bk.Term.Typ{+z0}:
+    case Bk.Term.Typ{_}:
       O.le.more.left(Args.labels(xs, ds), Nil{})
     case Bk.Term.Min{+z0, +z1}:
       O.le.more.left(Args.labels(xs, ds), Con{Label.zero(), List.append(&2, List<&2, Nat>, Term.labels(z0, ds, Nil{}), Term.labels(z1, ds, Nil{}))})
-    case Bk.Term.All{+z0, +z1, +z2}:
+    case Bk.Term.All{_, _, _}:
       O.le.more.left(Args.labels(xs, ds), Nil{})
-    case Bk.Term.Lam{+z0, +z1}:
+    case Bk.Term.Lam{_, +z1}:
       O.le.more.left(Args.labels(xs, ds), Con{Label.zero(), Term.labels(z1, ds, Nil{})})
     case Bk.Term.App{+z0, +z1, +z2}:
       O.le.trans(List.append(&2, List<&2, Nat>, Head.labels(Ev.Term.head(z1), ds, List.append(&2, Maybe<&2, Nat>, Z.Args.sizes(ds, Ev.Term.args(z1, Con{Ev.Arg{z0, z2}, xs})), ys)), Args.labels(Ev.Term.args(z1, Con{Ev.Arg{z0, z2}, xs}), ds)), List.append(&2, List<&2, Nat>, Term.labels(z1, ds, List.append(&2, Maybe<&2, Nat>, Con{Z.Arg.size(ds, z0, z2), Z.Args.sizes(ds, xs)}, ys)), List.append(&2, List<&2, Nat>, Quan.part(z0, Term.labels(z2, ds, Nil{})), Args.labels(xs, ds))), List.append(&2, List<&2, Nat>, List.append(&2, List<&2, Nat>, Term.labels(z1, ds, List.append(&2, Maybe<&2, Nat>, Con{Z.Arg.size(ds, z0, z2), Z.Args.sizes(ds, xs)}, ys)), Quan.part(z0, Term.labels(z2, ds, Nil{}))), Args.labels(xs, ds)), head.le(z1, Con{Ev.Arg{z0, z2}, xs}, ds, ys), le.assoc.back(Term.labels(z1, ds, List.append(&2, Maybe<&2, Nat>, Con{Z.Arg.size(ds, z0, z2), Z.Args.sizes(ds, xs)}, ys)), Quan.part(z0, Term.labels(z2, ds, Nil{})), Args.labels(xs, ds)))
-    case Bk.Term.Sig{+z0, +z1, +z2}:
+    case Bk.Term.Sig{_, _, _}:
       O.le.more.left(Args.labels(xs, ds), Nil{})
     case Bk.Term.Tup{+z0, +z1, +z2}:
       O.le.more.left(Args.labels(xs, ds), List.append(&2, List<&2, Nat>, Quan.part(z0, Term.labels(z1, ds, Nil{})), Term.labels(z2, ds, Nil{})))
     case Bk.Term.Prj{+z0}:
       O.le.more.left(Args.labels(xs, ds), Con{Label.zero(), Term.labels(z0, ds, Nil{})})
-    case Bk.Term.Enu{+z0}:
+    case Bk.Term.Enu{_}:
       O.le.more.left(Args.labels(xs, ds), Nil{})
-    case Bk.Term.Lab{+z0}:
+    case Bk.Term.Lab{_}:
       O.le.more.left(Args.labels(xs, ds), Nil{})
-    case Bk.Term.Mat{+z0, +z1, +z2}:
+    case Bk.Term.Mat{_, +z1, +z2}:
       O.le.more.left(Args.labels(xs, ds), Con{Label.zero(), List.append(&2, List<&2, Nat>, Term.labels(z1, ds, Nil{}), Term.labels(z2, ds, Nil{}))})
     case Bk.Term.Efq{}:
       O.le.more.left(Args.labels(xs, ds), Nil{})
-    case Bk.Term.Eql{+z0, +z1, +z2}:
+    case Bk.Term.Eql{_, _, _}:
       O.le.more.left(Args.labels(xs, ds), Nil{})
     case Bk.Term.Rfl{}:
       O.le.more.left(Args.labels(xs, ds), Nil{})
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
+    case Bk.Term.Rwt{+z0, _, +z2}:
       O.le.more.left(Args.labels(xs, ds), Con{Label.zero(), List.append(&2, List<&2, Nat>, Term.labels(z0, ds, Nil{}), Term.labels(z2, ds, Nil{}))})
 
 # A term put in
@@ -409,39 +409,39 @@ def subst.le(+t: Bk.Term, +ds: List<&2, Bk.Def>, +e: List<&2, Bk.Term>, +d: Nat,
       var.le(Nat.is_lt(z0, d), z0, ds, e, d, ys, {==}, c)
     case Bk.Term.Ref{+z0}:
       O.le.more(Ref.labels(Lv.Book.index(ds, z0), ys), Nil{})
-    case Bk.Term.Ann{+z0, +z1}:
+    case Bk.Term.Ann{+z0, _}:
       le.cons(Label.zero(), Term.labels(Ev.Term.subst(z0, e, d), ds, Nil{}), List.append(&2, List<&2, Nat>, Term.own(z0, ds, e, d, Nil{}), Term.bud(z0, ds, e, d)), subst.le(z0, ds, e, d, Nil{}, c))
     case Bk.Term.Let{+z0, +z1, +z2}:
       le.cons(Label.zero(), List.append(&2, List<&2, Nat>, Quan.part(z0, Term.labels(Ev.Term.subst(z1, e, d), ds, Nil{})), Term.labels(Ev.Term.subst(z2, e, 1n+d), ds, Nil{})), List.append(&2, List<&2, Nat>, List.append(&2, List<&2, Nat>, Quan.part(z0, Term.own(z1, ds, e, d, Nil{})), Term.own(z2, ds, e, 1n+d, Nil{})), List.append(&2, List<&2, Nat>, Quan.part(z0, Term.bud(z1, ds, e, d)), Term.bud(z2, ds, e, 1n+d))), le.mix(Quan.part(z0, Term.labels(Ev.Term.subst(z1, e, d), ds, Nil{})), Term.labels(Ev.Term.subst(z2, e, 1n+d), ds, Nil{}), Quan.part(z0, Term.own(z1, ds, e, d, Nil{})), Quan.part(z0, Term.bud(z1, ds, e, d)), Term.own(z2, ds, e, 1n+d, Nil{}), Term.bud(z2, ds, e, 1n+d), part.mix(z0, Term.labels(Ev.Term.subst(z1, e, d), ds, Nil{}), Term.own(z1, ds, e, d, Nil{}), Term.bud(z1, ds, e, d), subst.le(z1, ds, e, d, Nil{}, c)), subst.le(z2, ds, e, 1n+d, Nil{}, c)))
-    case Bk.Term.Typ{+z0}:
+    case Bk.Term.Typ{_}:
       {==}
     case Bk.Term.Min{+z0, +z1}:
       le.cons(Label.zero(), List.append(&2, List<&2, Nat>, Term.labels(Ev.Term.subst(z0, e, d), ds, Nil{}), Term.labels(Ev.Term.subst(z1, e, d), ds, Nil{})), List.append(&2, List<&2, Nat>, List.append(&2, List<&2, Nat>, Term.own(z0, ds, e, d, Nil{}), Term.own(z1, ds, e, d, Nil{})), List.append(&2, List<&2, Nat>, Term.bud(z0, ds, e, d), Term.bud(z1, ds, e, d))), le.mix(Term.labels(Ev.Term.subst(z0, e, d), ds, Nil{}), Term.labels(Ev.Term.subst(z1, e, d), ds, Nil{}), Term.own(z0, ds, e, d, Nil{}), Term.bud(z0, ds, e, d), Term.own(z1, ds, e, d, Nil{}), Term.bud(z1, ds, e, d), subst.le(z0, ds, e, d, Nil{}, c), subst.le(z1, ds, e, d, Nil{}, c)))
-    case Bk.Term.All{+z0, +z1, +z2}:
+    case Bk.Term.All{_, _, _}:
       {==}
-    case Bk.Term.Lam{+z0, +z1}:
+    case Bk.Term.Lam{_, +z1}:
       le.cons(Label.zero(), Term.labels(Ev.Term.subst(z1, e, 1n+d), ds, Nil{}), List.append(&2, List<&2, Nat>, Term.own(z1, ds, e, 1n+d, Nil{}), Term.bud(z1, ds, e, 1n+d)), subst.le(z1, ds, e, 1n+d, Nil{}, c))
     case Bk.Term.App{+z0, +z1, +z2}:
       le.mix(Term.labels(Ev.Term.subst(z1, e, d), ds, Con{Z.Arg.size(ds, z0, Ev.Term.subst(z2, e, d)), ys}), Quan.part(z0, Term.labels(Ev.Term.subst(z2, e, d), ds, Nil{})), Term.own(z1, ds, e, d, Con{Z.Arg.size(ds, z0, Ev.Term.subst(z2, e, d)), ys}), Term.bud(z1, ds, e, d), Quan.part(z0, Term.own(z2, ds, e, d, Nil{})), Quan.part(z0, Term.bud(z2, ds, e, d)), subst.le(z1, ds, e, d, Con{Z.Arg.size(ds, z0, Ev.Term.subst(z2, e, d)), ys}, c), part.mix(z0, Term.labels(Ev.Term.subst(z2, e, d), ds, Nil{}), Term.own(z2, ds, e, d, Nil{}), Term.bud(z2, ds, e, d), subst.le(z2, ds, e, d, Nil{}, c)))
-    case Bk.Term.Sig{+z0, +z1, +z2}:
+    case Bk.Term.Sig{_, _, _}:
       {==}
     case Bk.Term.Tup{+z0, +z1, +z2}:
       le.mix(Quan.part(z0, Term.labels(Ev.Term.subst(z1, e, d), ds, Nil{})), Term.labels(Ev.Term.subst(z2, e, d), ds, Nil{}), Quan.part(z0, Term.own(z1, ds, e, d, Nil{})), Quan.part(z0, Term.bud(z1, ds, e, d)), Term.own(z2, ds, e, d, Nil{}), Term.bud(z2, ds, e, d), part.mix(z0, Term.labels(Ev.Term.subst(z1, e, d), ds, Nil{}), Term.own(z1, ds, e, d, Nil{}), Term.bud(z1, ds, e, d), subst.le(z1, ds, e, d, Nil{}, c)), subst.le(z2, ds, e, d, Nil{}, c))
     case Bk.Term.Prj{+z0}:
       le.cons(Label.zero(), Term.labels(Ev.Term.subst(z0, e, d), ds, Nil{}), List.append(&2, List<&2, Nat>, Term.own(z0, ds, e, d, Nil{}), Term.bud(z0, ds, e, d)), subst.le(z0, ds, e, d, Nil{}, c))
-    case Bk.Term.Enu{+z0}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+z0}:
+    case Bk.Term.Lab{_}:
       {==}
-    case Bk.Term.Mat{+z0, +z1, +z2}:
+    case Bk.Term.Mat{_, +z1, +z2}:
       le.cons(Label.zero(), List.append(&2, List<&2, Nat>, Term.labels(Ev.Term.subst(z1, e, d), ds, Nil{}), Term.labels(Ev.Term.subst(z2, e, d), ds, Nil{})), List.append(&2, List<&2, Nat>, List.append(&2, List<&2, Nat>, Term.own(z1, ds, e, d, Nil{}), Term.own(z2, ds, e, d, Nil{})), List.append(&2, List<&2, Nat>, Term.bud(z1, ds, e, d), Term.bud(z2, ds, e, d))), le.mix(Term.labels(Ev.Term.subst(z1, e, d), ds, Nil{}), Term.labels(Ev.Term.subst(z2, e, d), ds, Nil{}), Term.own(z1, ds, e, d, Nil{}), Term.bud(z1, ds, e, d), Term.own(z2, ds, e, d, Nil{}), Term.bud(z2, ds, e, d), subst.le(z1, ds, e, d, Nil{}, c), subst.le(z2, ds, e, d, Nil{}, c)))
     case Bk.Term.Efq{}:
       {==}
-    case Bk.Term.Eql{+z0, +z1, +z2}:
+    case Bk.Term.Eql{_, _, _}:
       {==}
     case Bk.Term.Rfl{}:
       {==}
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
+    case Bk.Term.Rwt{+z0, _, +z2}:
       le.cons(Label.zero(), List.append(&2, List<&2, Nat>, Term.labels(Ev.Term.subst(z0, e, d), ds, Nil{}), Term.labels(Ev.Term.subst(z2, e, d), ds, Nil{})), List.append(&2, List<&2, Nat>, List.append(&2, List<&2, Nat>, Term.own(z0, ds, e, d, Nil{}), Term.own(z2, ds, e, d, Nil{})), List.append(&2, List<&2, Nat>, Term.bud(z0, ds, e, d), Term.bud(z2, ds, e, d))), le.mix(Term.labels(Ev.Term.subst(z0, e, d), ds, Nil{}), Term.labels(Ev.Term.subst(z2, e, d), ds, Nil{}), Term.own(z0, ds, e, d, Nil{}), Term.bud(z0, ds, e, d), Term.own(z2, ds, e, d, Nil{}), Term.bud(z2, ds, e, d), subst.le(z0, ds, e, d, Nil{}, c), subst.le(z2, ds, e, d, Nil{}, c)))
 
 def size.subst.if(b: Bool, +ds: List<&2, Bk.Def>, +x: Bk.Term, -y: Bk.Term, eb: {Bool.and(Ev.Eval.vals(ds, x, False{}), Th.Term.is_closed(x, 0n)) == b : Bool}, f: @z: {Th.Term.is_closed(x, 0n) == True{} : Bool} -> {y == x : Bk.Term}) -> Size.le(Z.Size.if(Bool.and(Ev.Eval.vals(ds, y, False{}), Th.Term.is_closed(y, 0n)), Z.Term.size(y)), Z.Size.if(b, Z.Term.size(x))):
@@ -449,9 +449,9 @@ def size.subst.if(b: Bool, +ds: List<&2, Bk.Def>, +x: Bk.Term, -y: Bk.Term, eb: 
     case False{}:
       Unit{}
     case True{}:
-      +h = {eb : {Bool.and(Ev.Eval.vals(ds, x, False{}), Th.Term.is_closed(x, 0n)) == True{} : Bool}}
+      +h = {eb : {Bool.and(Ev.Eval.vals(ds, x, False{}), Th.Term.is_closed(x, 0n)) == b : Bool}}
       %Equal.sym(Bk.Term, y, x, f(K.and.r(Ev.Eval.vals(ds, x, False{}), Th.Term.is_closed(x, 0n), h))) : {Z.Size.if(Bool.and(Ev.Eval.vals(ds, _, False{}), Th.Term.is_closed(_, 0n)), Z.Term.size(_)) == Some{Z.Term.size(x)} : Maybe<&2, Nat>}
-      %Equal.sym(Bool, Bool.and(Ev.Eval.vals(ds, x, False{}), Th.Term.is_closed(x, 0n)), True{}, h) : {Z.Size.if(_, Z.Term.size(x)) == Some{Z.Term.size(x)} : Maybe<&2, Nat>}
+      %Equal.sym(Bool, Bool.and(Ev.Eval.vals(ds, x, False{}), Th.Term.is_closed(x, 0n)), b, h) : {Z.Size.if(_, Z.Term.size(x)) == Some{Z.Term.size(x)} : Maybe<&2, Nat>}
       {==}
 
 # an argument that is a closed value stays as it is
@@ -467,43 +467,43 @@ def size.subst(q: Bk.Quan, +ds: List<&2, Bk.Def>, +x: Bk.Term, +e: List<&2, Bk.T
 # the own labels are no larger than before
 def own.le(+t: Bk.Term, +ds: List<&2, Bk.Def>, +e: List<&2, Bk.Term>, +d: Nat, +as: List<&2, Maybe<&2, Nat>>, +bs: List<&2, Maybe<&2, Nat>>, +h: Sizes.le(as, bs)) -> O.Le(Term.own(t, ds, e, d, as), Term.labels(t, ds, bs)):
   match t:
-    case Bk.Term.Var{+z0}:
+    case Bk.Term.Var{_}:
       {==}
     case Bk.Term.Ref{+z0}:
       ref.le(Lv.Book.index(ds, z0), as, bs, h)
-    case Bk.Term.Ann{+z0, +z1}:
+    case Bk.Term.Ann{+z0, _}:
       le.cons(Label.zero(), Term.own(z0, ds, e, d, Nil{}), Term.labels(z0, ds, Nil{}), own.le(z0, ds, e, d, Nil{}, Nil{}, Unit{}))
     case Bk.Term.Let{+z0, +z1, +z2}:
       le.cons(Label.zero(), List.append(&2, List<&2, Nat>, Quan.part(z0, Term.own(z1, ds, e, d, Nil{})), Term.own(z2, ds, e, 1n+d, Nil{})), List.append(&2, List<&2, Nat>, Quan.part(z0, Term.labels(z1, ds, Nil{})), Term.labels(z2, ds, Nil{})), O.le.app(Quan.part(z0, Term.own(z1, ds, e, d, Nil{})), Quan.part(z0, Term.labels(z1, ds, Nil{})), Term.own(z2, ds, e, 1n+d, Nil{}), Term.labels(z2, ds, Nil{}), part.le(z0, Term.own(z1, ds, e, d, Nil{}), Term.labels(z1, ds, Nil{}), own.le(z1, ds, e, d, Nil{}, Nil{}, Unit{})), own.le(z2, ds, e, 1n+d, Nil{}, Nil{}, Unit{})))
-    case Bk.Term.Typ{+z0}:
+    case Bk.Term.Typ{_}:
       {==}
     case Bk.Term.Min{+z0, +z1}:
       le.cons(Label.zero(), List.append(&2, List<&2, Nat>, Term.own(z0, ds, e, d, Nil{}), Term.own(z1, ds, e, d, Nil{})), List.append(&2, List<&2, Nat>, Term.labels(z0, ds, Nil{}), Term.labels(z1, ds, Nil{})), O.le.app(Term.own(z0, ds, e, d, Nil{}), Term.labels(z0, ds, Nil{}), Term.own(z1, ds, e, d, Nil{}), Term.labels(z1, ds, Nil{}), own.le(z0, ds, e, d, Nil{}, Nil{}, Unit{}), own.le(z1, ds, e, d, Nil{}, Nil{}, Unit{})))
-    case Bk.Term.All{+z0, +z1, +z2}:
+    case Bk.Term.All{_, _, _}:
       {==}
-    case Bk.Term.Lam{+z0, +z1}:
+    case Bk.Term.Lam{_, +z1}:
       le.cons(Label.zero(), Term.own(z1, ds, e, 1n+d, Nil{}), Term.labels(z1, ds, Nil{}), own.le(z1, ds, e, 1n+d, Nil{}, Nil{}, Unit{}))
     case Bk.Term.App{+z0, +z1, +z2}:
       O.le.app(Term.own(z1, ds, e, d, Con{Z.Arg.size(ds, z0, Ev.Term.subst(z2, e, d)), as}), Term.labels(z1, ds, Con{Z.Arg.size(ds, z0, z2), bs}), Quan.part(z0, Term.own(z2, ds, e, d, Nil{})), Quan.part(z0, Term.labels(z2, ds, Nil{})), own.le(z1, ds, e, d, Con{Z.Arg.size(ds, z0, Ev.Term.subst(z2, e, d)), as}, Con{Z.Arg.size(ds, z0, z2), bs}, (size.subst(z0, ds, z2, e, d), h)), part.le(z0, Term.own(z2, ds, e, d, Nil{}), Term.labels(z2, ds, Nil{}), own.le(z2, ds, e, d, Nil{}, Nil{}, Unit{})))
-    case Bk.Term.Sig{+z0, +z1, +z2}:
+    case Bk.Term.Sig{_, _, _}:
       {==}
     case Bk.Term.Tup{+z0, +z1, +z2}:
       O.le.app(Quan.part(z0, Term.own(z1, ds, e, d, Nil{})), Quan.part(z0, Term.labels(z1, ds, Nil{})), Term.own(z2, ds, e, d, Nil{}), Term.labels(z2, ds, Nil{}), part.le(z0, Term.own(z1, ds, e, d, Nil{}), Term.labels(z1, ds, Nil{}), own.le(z1, ds, e, d, Nil{}, Nil{}, Unit{})), own.le(z2, ds, e, d, Nil{}, Nil{}, Unit{}))
     case Bk.Term.Prj{+z0}:
       le.cons(Label.zero(), Term.own(z0, ds, e, d, Nil{}), Term.labels(z0, ds, Nil{}), own.le(z0, ds, e, d, Nil{}, Nil{}, Unit{}))
-    case Bk.Term.Enu{+z0}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+z0}:
+    case Bk.Term.Lab{_}:
       {==}
-    case Bk.Term.Mat{+z0, +z1, +z2}:
+    case Bk.Term.Mat{_, +z1, +z2}:
       le.cons(Label.zero(), List.append(&2, List<&2, Nat>, Term.own(z1, ds, e, d, Nil{}), Term.own(z2, ds, e, d, Nil{})), List.append(&2, List<&2, Nat>, Term.labels(z1, ds, Nil{}), Term.labels(z2, ds, Nil{})), O.le.app(Term.own(z1, ds, e, d, Nil{}), Term.labels(z1, ds, Nil{}), Term.own(z2, ds, e, d, Nil{}), Term.labels(z2, ds, Nil{}), own.le(z1, ds, e, d, Nil{}, Nil{}, Unit{}), own.le(z2, ds, e, d, Nil{}, Nil{}, Unit{})))
     case Bk.Term.Efq{}:
       {==}
-    case Bk.Term.Eql{+z0, +z1, +z2}:
+    case Bk.Term.Eql{_, _, _}:
       {==}
     case Bk.Term.Rfl{}:
       {==}
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
+    case Bk.Term.Rwt{+z0, _, +z2}:
       le.cons(Label.zero(), List.append(&2, List<&2, Nat>, Term.own(z0, ds, e, d, Nil{}), Term.own(z2, ds, e, d, Nil{})), List.append(&2, List<&2, Nat>, Term.labels(z0, ds, Nil{}), Term.labels(z2, ds, Nil{})), O.le.app(Term.own(z0, ds, e, d, Nil{}), Term.labels(z0, ds, Nil{}), Term.own(z2, ds, e, d, Nil{}), Term.labels(z2, ds, Nil{}), own.le(z0, ds, e, d, Nil{}, Nil{}, Unit{}), own.le(z2, ds, e, d, Nil{}, Nil{}, Unit{})))
 
 # At most once
@@ -598,41 +598,41 @@ def bud.once(+t: Bk.Term, +ds: List<&2, Bk.Def>, +e: List<&2, Bk.Term>, +x: Bk.T
   match t:
     case Bk.Term.Var{+z0}:
       once.var(d, z0, ds, e, x)
-    case Bk.Term.Ref{+z0}:
+    case Bk.Term.Ref{_}:
       {==}
-    case Bk.Term.Ann{+z0, +z1}:
+    case Bk.Term.Ann{+z0, _}:
       bud.once(z0, ds, e, x, d, w)
     case Bk.Term.Let{+z0, +z1, +z2}:
       once.mix(Quan.part(z0, Term.bud(z1, ds, Con{x, e}, d)), Term.bud(z2, ds, Con{x, e}, 1n+d), Quan.part(z0, Term.bud(z1, ds, e, 1n+d)), Term.bud(z2, ds, e, 1n+(1n+d)), Lv.Nat.when(Ev.Quan.live(z0), u => Lv.Term.uses(z1, d)), Lv.Term.uses(z2, 1n+d), Term.labels(x, ds, Nil{}), w, once.part(z0, Term.bud(z1, ds, Con{x, e}, d), Term.bud(z1, ds, e, 1n+d), Lv.Term.uses(z1, d), Term.labels(x, ds, Nil{}), z => bud.once(z1, ds, e, x, d, (%z : Affine(_, Term.labels(x, ds, Nil{})); affine.l(Lv.Nat.when(Ev.Quan.live(z0), u => Lv.Term.uses(z1, d)), Lv.Term.uses(z2, 1n+d), Term.labels(x, ds, Nil{}), w)))), bud.once(z2, ds, e, x, 1n+d, affine.r(Lv.Nat.when(Ev.Quan.live(z0), u => Lv.Term.uses(z1, d)), Lv.Term.uses(z2, 1n+d), Term.labels(x, ds, Nil{}), w)))
-    case Bk.Term.Typ{+z0}:
+    case Bk.Term.Typ{_}:
       {==}
     case Bk.Term.Min{+z0, +z1}:
       once.mix(Term.bud(z0, ds, Con{x, e}, d), Term.bud(z1, ds, Con{x, e}, d), Term.bud(z0, ds, e, 1n+d), Term.bud(z1, ds, e, 1n+d), Lv.Term.uses(z0, d), Lv.Term.uses(z1, d), Term.labels(x, ds, Nil{}), w, bud.once(z0, ds, e, x, d, affine.l(Lv.Term.uses(z0, d), Lv.Term.uses(z1, d), Term.labels(x, ds, Nil{}), w)), bud.once(z1, ds, e, x, d, affine.r(Lv.Term.uses(z0, d), Lv.Term.uses(z1, d), Term.labels(x, ds, Nil{}), w)))
-    case Bk.Term.All{+z0, +z1, +z2}:
+    case Bk.Term.All{_, _, _}:
       {==}
-    case Bk.Term.Lam{+z0, +z1}:
+    case Bk.Term.Lam{_, +z1}:
       bud.once(z1, ds, e, x, 1n+d, w)
     case Bk.Term.App{+z0, +z1, +z2}:
       once.mix(Term.bud(z1, ds, Con{x, e}, d), Quan.part(z0, Term.bud(z2, ds, Con{x, e}, d)), Term.bud(z1, ds, e, 1n+d), Quan.part(z0, Term.bud(z2, ds, e, 1n+d)), Lv.Term.uses(z1, d), Lv.Nat.when(Ev.Quan.live(z0), u => Lv.Term.uses(z2, d)), Term.labels(x, ds, Nil{}), w, bud.once(z1, ds, e, x, d, affine.l(Lv.Term.uses(z1, d), Lv.Nat.when(Ev.Quan.live(z0), u => Lv.Term.uses(z2, d)), Term.labels(x, ds, Nil{}), w)), once.part(z0, Term.bud(z2, ds, Con{x, e}, d), Term.bud(z2, ds, e, 1n+d), Lv.Term.uses(z2, d), Term.labels(x, ds, Nil{}), z => bud.once(z2, ds, e, x, d, (%z : Affine(_, Term.labels(x, ds, Nil{})); affine.r(Lv.Term.uses(z1, d), Lv.Nat.when(Ev.Quan.live(z0), u => Lv.Term.uses(z2, d)), Term.labels(x, ds, Nil{}), w)))))
-    case Bk.Term.Sig{+z0, +z1, +z2}:
+    case Bk.Term.Sig{_, _, _}:
       {==}
     case Bk.Term.Tup{+z0, +z1, +z2}:
       once.mix(Quan.part(z0, Term.bud(z1, ds, Con{x, e}, d)), Term.bud(z2, ds, Con{x, e}, d), Quan.part(z0, Term.bud(z1, ds, e, 1n+d)), Term.bud(z2, ds, e, 1n+d), Lv.Nat.when(Ev.Quan.live(z0), u => Lv.Term.uses(z1, d)), Lv.Term.uses(z2, d), Term.labels(x, ds, Nil{}), w, once.part(z0, Term.bud(z1, ds, Con{x, e}, d), Term.bud(z1, ds, e, 1n+d), Lv.Term.uses(z1, d), Term.labels(x, ds, Nil{}), z => bud.once(z1, ds, e, x, d, (%z : Affine(_, Term.labels(x, ds, Nil{})); affine.l(Lv.Nat.when(Ev.Quan.live(z0), u => Lv.Term.uses(z1, d)), Lv.Term.uses(z2, d), Term.labels(x, ds, Nil{}), w)))), bud.once(z2, ds, e, x, d, affine.r(Lv.Nat.when(Ev.Quan.live(z0), u => Lv.Term.uses(z1, d)), Lv.Term.uses(z2, d), Term.labels(x, ds, Nil{}), w)))
     case Bk.Term.Prj{+z0}:
       bud.once(z0, ds, e, x, d, w)
-    case Bk.Term.Enu{+z0}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+z0}:
+    case Bk.Term.Lab{_}:
       {==}
-    case Bk.Term.Mat{+z0, +z1, +z2}:
+    case Bk.Term.Mat{_, +z1, +z2}:
       once.mix(Term.bud(z1, ds, Con{x, e}, d), Term.bud(z2, ds, Con{x, e}, d), Term.bud(z1, ds, e, 1n+d), Term.bud(z2, ds, e, 1n+d), Lv.Term.uses(z1, d), Lv.Term.uses(z2, d), Term.labels(x, ds, Nil{}), w, bud.once(z1, ds, e, x, d, affine.l(Lv.Term.uses(z1, d), Lv.Term.uses(z2, d), Term.labels(x, ds, Nil{}), w)), bud.once(z2, ds, e, x, d, affine.r(Lv.Term.uses(z1, d), Lv.Term.uses(z2, d), Term.labels(x, ds, Nil{}), w)))
     case Bk.Term.Efq{}:
       {==}
-    case Bk.Term.Eql{+z0, +z1, +z2}:
+    case Bk.Term.Eql{_, _, _}:
       {==}
     case Bk.Term.Rfl{}:
       {==}
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
+    case Bk.Term.Rwt{+z0, _, +z2}:
       once.mix(Term.bud(z0, ds, Con{x, e}, d), Term.bud(z2, ds, Con{x, e}, d), Term.bud(z0, ds, e, 1n+d), Term.bud(z2, ds, e, 1n+d), Lv.Term.uses(z0, d), Lv.Term.uses(z2, d), Term.labels(x, ds, Nil{}), w, bud.once(z0, ds, e, x, d, affine.l(Lv.Term.uses(z0, d), Lv.Term.uses(z2, d), Term.labels(x, ds, Nil{}), w)), bud.once(z2, ds, e, x, d, affine.r(Lv.Term.uses(z0, d), Lv.Term.uses(z2, d), Term.labels(x, ds, Nil{}), w)))
 
 # with nothing put in, there are no labels
@@ -662,41 +662,41 @@ def bud.none(+t: Bk.Term, +ds: List<&2, Bk.Def>, +d: Nat) -> {Term.bud(t, ds, Ni
   match t:
     case Bk.Term.Var{+z0}:
       var.none(d, z0, ds)
-    case Bk.Term.Ref{+z0}:
+    case Bk.Term.Ref{_}:
       {==}
-    case Bk.Term.Ann{+z0, +z1}:
+    case Bk.Term.Ann{+z0, _}:
       bud.none(z0, ds, d)
     case Bk.Term.Let{+z0, +z1, +z2}:
       none.app(Quan.part(z0, Term.bud(z1, ds, Nil{}, d)), Term.bud(z2, ds, Nil{}, 1n+d), none.part(z0, Term.bud(z1, ds, Nil{}, d), bud.none(z1, ds, d)), bud.none(z2, ds, 1n+d))
-    case Bk.Term.Typ{+z0}:
+    case Bk.Term.Typ{_}:
       {==}
     case Bk.Term.Min{+z0, +z1}:
       none.app(Term.bud(z0, ds, Nil{}, d), Term.bud(z1, ds, Nil{}, d), bud.none(z0, ds, d), bud.none(z1, ds, d))
-    case Bk.Term.All{+z0, +z1, +z2}:
+    case Bk.Term.All{_, _, _}:
       {==}
-    case Bk.Term.Lam{+z0, +z1}:
+    case Bk.Term.Lam{_, +z1}:
       bud.none(z1, ds, 1n+d)
     case Bk.Term.App{+z0, +z1, +z2}:
       none.app(Term.bud(z1, ds, Nil{}, d), Quan.part(z0, Term.bud(z2, ds, Nil{}, d)), bud.none(z1, ds, d), none.part(z0, Term.bud(z2, ds, Nil{}, d), bud.none(z2, ds, d)))
-    case Bk.Term.Sig{+z0, +z1, +z2}:
+    case Bk.Term.Sig{_, _, _}:
       {==}
     case Bk.Term.Tup{+z0, +z1, +z2}:
       none.app(Quan.part(z0, Term.bud(z1, ds, Nil{}, d)), Term.bud(z2, ds, Nil{}, d), none.part(z0, Term.bud(z1, ds, Nil{}, d), bud.none(z1, ds, d)), bud.none(z2, ds, d))
     case Bk.Term.Prj{+z0}:
       bud.none(z0, ds, d)
-    case Bk.Term.Enu{+z0}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+z0}:
+    case Bk.Term.Lab{_}:
       {==}
-    case Bk.Term.Mat{+z0, +z1, +z2}:
+    case Bk.Term.Mat{_, +z1, +z2}:
       none.app(Term.bud(z1, ds, Nil{}, d), Term.bud(z2, ds, Nil{}, d), bud.none(z1, ds, d), bud.none(z2, ds, d))
     case Bk.Term.Efq{}:
       {==}
-    case Bk.Term.Eql{+z0, +z1, +z2}:
+    case Bk.Term.Eql{_, _, _}:
       {==}
     case Bk.Term.Rfl{}:
       {==}
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
+    case Bk.Term.Rwt{+z0, _, +z2}:
       none.app(Term.bud(z0, ds, Nil{}, d), Term.bud(z2, ds, Nil{}, d), bud.none(z0, ds, d), bud.none(z2, ds, d))
 
 def data.part(q: Bk.Quan, -a: List<&2, List<&2, Nat>>, -b: Bool, h: {Bool.or(Bool.not(Ev.Quan.live(q)), b) == True{} : Bool}, f: @y: {b == True{} : Bool} -> {a == Nil{} : List<&2, List<&2, Nat>>}) -> {Quan.part(q, a) == Nil{} : List<&2, List<&2, Nat>>}:
@@ -711,41 +711,41 @@ def data.part(q: Bk.Quan, -a: List<&2, List<&2, Nat>>, -b: Bool, h: {Bool.or(Boo
 # Data has no labels
 def data.none(+t: Bk.Term, +ds: List<&2, Bk.Def>, +ys: List<&2, Maybe<&2, Nat>>, +h: {Ev.Term.is_data(t) == True{} : Bool}) -> {Term.labels(t, ds, ys) == Nil{} : List<&2, List<&2, Nat>>}:
   match t:
-    case Bk.Term.Var{+z0}:
-      K.ff({Term.labels(Bk.Term.Var{z0}, ds, ys) == Nil{} : List<&2, List<&2, Nat>>}, h)
-    case Bk.Term.Ref{+z0}:
-      K.ff({Term.labels(Bk.Term.Ref{z0}, ds, ys) == Nil{} : List<&2, List<&2, Nat>>}, h)
-    case Bk.Term.Ann{+z0, +z1}:
-      K.ff({Term.labels(Bk.Term.Ann{z0, z1}, ds, ys) == Nil{} : List<&2, List<&2, Nat>>}, h)
-    case Bk.Term.Let{+z0, +z1, +z2}:
-      K.ff({Term.labels(Bk.Term.Let{z0, z1, z2}, ds, ys) == Nil{} : List<&2, List<&2, Nat>>}, h)
-    case Bk.Term.Typ{+z0}:
-      K.ff({Term.labels(Bk.Term.Typ{z0}, ds, ys) == Nil{} : List<&2, List<&2, Nat>>}, h)
-    case Bk.Term.Min{+z0, +z1}:
-      K.ff({Term.labels(Bk.Term.Min{z0, z1}, ds, ys) == Nil{} : List<&2, List<&2, Nat>>}, h)
-    case Bk.Term.All{+z0, +z1, +z2}:
-      K.ff({Term.labels(Bk.Term.All{z0, z1, z2}, ds, ys) == Nil{} : List<&2, List<&2, Nat>>}, h)
-    case Bk.Term.Lam{+z0, +z1}:
-      K.ff({Term.labels(Bk.Term.Lam{z0, z1}, ds, ys) == Nil{} : List<&2, List<&2, Nat>>}, h)
-    case Bk.Term.App{+z0, +z1, +z2}:
-      K.ff({Term.labels(Bk.Term.App{z0, z1, z2}, ds, ys) == Nil{} : List<&2, List<&2, Nat>>}, h)
-    case Bk.Term.Sig{+z0, +z1, +z2}:
-      K.ff({Term.labels(Bk.Term.Sig{z0, z1, z2}, ds, ys) == Nil{} : List<&2, List<&2, Nat>>}, h)
+    case Bk.Term.Var{_}:
+      K.ff({Term.labels(t, ds, ys) == Nil{} : List<&2, List<&2, Nat>>}, h)
+    case Bk.Term.Ref{_}:
+      K.ff({Term.labels(t, ds, ys) == Nil{} : List<&2, List<&2, Nat>>}, h)
+    case Bk.Term.Ann{_, _}:
+      K.ff({Term.labels(t, ds, ys) == Nil{} : List<&2, List<&2, Nat>>}, h)
+    case Bk.Term.Let{_, _, _}:
+      K.ff({Term.labels(t, ds, ys) == Nil{} : List<&2, List<&2, Nat>>}, h)
+    case Bk.Term.Typ{_}:
+      K.ff({Term.labels(t, ds, ys) == Nil{} : List<&2, List<&2, Nat>>}, h)
+    case Bk.Term.Min{_, _}:
+      K.ff({Term.labels(t, ds, ys) == Nil{} : List<&2, List<&2, Nat>>}, h)
+    case Bk.Term.All{_, _, _}:
+      K.ff({Term.labels(t, ds, ys) == Nil{} : List<&2, List<&2, Nat>>}, h)
+    case Bk.Term.Lam{_, _}:
+      K.ff({Term.labels(t, ds, ys) == Nil{} : List<&2, List<&2, Nat>>}, h)
+    case Bk.Term.App{_, _, _}:
+      K.ff({Term.labels(t, ds, ys) == Nil{} : List<&2, List<&2, Nat>>}, h)
+    case Bk.Term.Sig{_, _, _}:
+      K.ff({Term.labels(t, ds, ys) == Nil{} : List<&2, List<&2, Nat>>}, h)
     case Bk.Term.Tup{+z0, +z1, +z2}:
       none.app(Quan.part(z0, Term.labels(z1, ds, Nil{})), Term.labels(z2, ds, Nil{}), data.part(z0, Term.labels(z1, ds, Nil{}), Ev.Term.is_data(z1), K.and.l(Bool.or(Bool.not(Ev.Quan.live(z0)), Ev.Term.is_data(z1)), Ev.Term.is_data(z2), h), y => data.none(z1, ds, Nil{}, y)), data.none(z2, ds, Nil{}, K.and.r(Bool.or(Bool.not(Ev.Quan.live(z0)), Ev.Term.is_data(z1)), Ev.Term.is_data(z2), h)))
-    case Bk.Term.Prj{+z0}:
-      K.ff({Term.labels(Bk.Term.Prj{z0}, ds, ys) == Nil{} : List<&2, List<&2, Nat>>}, h)
-    case Bk.Term.Enu{+z0}:
-      K.ff({Term.labels(Bk.Term.Enu{z0}, ds, ys) == Nil{} : List<&2, List<&2, Nat>>}, h)
-    case Bk.Term.Lab{+z0}:
+    case Bk.Term.Prj{_}:
+      K.ff({Term.labels(t, ds, ys) == Nil{} : List<&2, List<&2, Nat>>}, h)
+    case Bk.Term.Enu{_}:
+      K.ff({Term.labels(t, ds, ys) == Nil{} : List<&2, List<&2, Nat>>}, h)
+    case Bk.Term.Lab{_}:
       {==}
-    case Bk.Term.Mat{+z0, +z1, +z2}:
-      K.ff({Term.labels(Bk.Term.Mat{z0, z1, z2}, ds, ys) == Nil{} : List<&2, List<&2, Nat>>}, h)
+    case Bk.Term.Mat{_, _, _}:
+      K.ff({Term.labels(t, ds, ys) == Nil{} : List<&2, List<&2, Nat>>}, h)
     case Bk.Term.Efq{}:
-      K.ff({Term.labels(Bk.Term.Efq{}, ds, ys) == Nil{} : List<&2, List<&2, Nat>>}, h)
-    case Bk.Term.Eql{+z0, +z1, +z2}:
-      K.ff({Term.labels(Bk.Term.Eql{z0, z1, z2}, ds, ys) == Nil{} : List<&2, List<&2, Nat>>}, h)
+      K.ff({Term.labels(t, ds, ys) == Nil{} : List<&2, List<&2, Nat>>}, h)
+    case Bk.Term.Eql{_, _, _}:
+      K.ff({Term.labels(t, ds, ys) == Nil{} : List<&2, List<&2, Nat>>}, h)
     case Bk.Term.Rfl{}:
       {==}
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
-      K.ff({Term.labels(Bk.Term.Rwt{z0, z1, z2}, ds, ys) == Nil{} : List<&2, List<&2, Nat>>}, h)
+    case Bk.Term.Rwt{_, _, _}:
+      K.ff({Term.labels(t, ds, ys) == Nil{} : List<&2, List<&2, Nat>>}, h)

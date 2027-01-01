@@ -28,7 +28,7 @@ def Facts(+qs: List<&2, H.Item>, +ss: List<&2, Nt.Home>, -obj: Nt.Home -> Maybe<
 # the walk w is at its end, with the items qs
 def Ended(-T: Data, w: Bui.Walk<T>, -ss: List<&2, Nt.Home>, -obj: Nt.Home -> Maybe<&2, Ob.Obj>, -I: T -> List<&2, H.Item> -> Data, -qs: List<&2, H.Item>) -> Data:
   match w:
-    case Bui.Walk{ns, hs, k, ts, st}:
+    case Bui.Walk{_, hs, k, ts, st}:
       H.P5({hs == H.Items.table(qs) : Lk.Homes<Bui.Seen>}, {k == List.length(&2, H.Item, qs) : Nat}, {ts == H.Items.homes(qs) : List<&2, Nt.Home>}, I(st, qs), Facts(qs, ss, obj))
 
 def Walked(-T: Data, w: Bui.Walk<T>, -ss: List<&2, Nt.Home>, -obj: Nt.Home -> Maybe<&2, Ob.Obj>, -I: T -> List<&2, H.Item> -> Data) -> Data:
@@ -55,15 +55,15 @@ def start.ok(-T: Data, +ss: List<&2, Nt.Home>, +st: T, -obj: Nt.Home -> Maybe<&2
 
 def done.ok(-T: Data, w: Bui.Walk<T>, -ss: List<&2, Nt.Home>, -obj: Nt.Home -> Maybe<&2, Ob.Obj>, -I: T -> List<&2, H.Item> -> Data, -qs: List<&2, H.Item>, d: Boo.True(G.Walk.is_done(T, w)), b: G.Between(T, w, ss, obj, I, qs)) -> Ended(T, w, ss, obj, I, qs):
   match w:
-    case Bui.Walk{Nil{}, +hs, +k, +ts, +st}:
+    case Bui.Walk{Nil{}, _, _, _, _}:
       (e1, (e2, (e3, (i, (io, (_, (_, (cs, cl)))))))) = b
       (e1, (e2, (e3, (i, (io, (cs, cl))))))
-    case Bui.Walk{Con{+y, +ns}, +hs, +k, +ts, +st}:
-      K.ff(Ended(T, Bui.Walk{Con{y, ns}, hs, k, ts, st}, ss, obj, I, qs), d)
+    case Bui.Walk{Con{_, _}, _, _, _, _}:
+      K.ff(Ended(T, w, ss, obj, I, qs), d)
 
 def between.items(-T: Data, w: Bui.Walk<T>, -ss: List<&2, Nt.Home>, -obj: Nt.Home -> Maybe<&2, Ob.Obj>, -I: T -> List<&2, H.Item> -> Data, -qs: List<&2, H.Item>, b: G.Between(T, w, ss, obj, I, qs)) -> S.Items.ok(qs, ss, obj):
   match w:
-    case Bui.Walk{+ns, +hs, +k, +ts, +st}:
+    case Bui.Walk{_, _, _, _, _}:
       (_, (_, (_, (_, (io, _))))) = b
       io
 

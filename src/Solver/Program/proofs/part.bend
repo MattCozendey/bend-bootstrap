@@ -47,7 +47,7 @@ def walk_if(b: Bool, +ds: Defs(), +i: Nat, +ks: Names(), +k: Name(), +n: Name(),
   match b:
     case True{}:
       +en : {n == k : Name()} = Np.name.eq(n, k, eb)
-      +kn : Sp.Known.if(True{}, ds, i) = (%hks : Sp.Known.if(_, ds, i); %en : Sp.Known.if(Th.Names.has(ks, _), ds, i); x)
+      +kn : Sp.Known.if(b, ds, i) = (%hks : Sp.Known.if(_, ds, i); %en : Sp.Known.if(Th.Names.has(ks, _), ds, i); x)
       proven(ds, i, k, n, T, v, o, en, Pp.drop_get(ds, i, Bk.Def{n, T, v, o}, r, e), kn, cs, hk, hw)
     case False{}:
       go(m)

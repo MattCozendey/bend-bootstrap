@@ -48,8 +48,8 @@ def before.is(us: Tn.Turns(), +ts: Tn.Turns(), +bs: Se.Pieces(), a: La.After(us,
   match us:
     case Nil{}:
       {==}
-    case Con{+u, +rest}:
-      %a : {Tn.Turns.pieces(Con{u, rest}, bs) == Tn.Turns.pieces(_, bs) : Se.Pieces()}
+    case Con{_, _}:
+      %a : {Tn.Turns.pieces(us, bs) == Tn.Turns.pieces(_, bs) : Se.Pieces()}
       {==}
 
 # FACT: the pieces after the turn t, which comes after ts or starts anew
@@ -258,13 +258,13 @@ def end.if(ok: Bool, +qs: List<&2, Lk.Patch>, +st: En.Engine, +n: Op.Seed, +h: O
   match ok:
     case True{}:
       %end.true(qs, st) : Good(_, n, h, ds, Tn.Turns.pieces(ts, bs))
-      %Equal.sym(List<&2, Lk.Patch>, qs, Tn.Turn.patches(t, us), eq) : Good(En.Compiled{_, En.Engine.linked(st, False{}), True{}}, n, h, ds, Tn.Turns.pieces(ts, bs))
-      %Equal.sym(En.Engine, st, En.Engine.with(Op.run(g, n), la), e1) : Good(En.Compiled{Tn.Turn.patches(t, us), En.Engine.linked(_, False{}), True{}}, n, h, ds, Tn.Turns.pieces(ts, bs))
-      turned.true(n, h, ds, ts, bs, g, la, t, us, ek, a, Equal.sym(Bool, True{}, Lk.Linked.fits(Tn.Turns.linked(Con{t, us})), eo), fr, ch, r, er, eh, kept)
+      %Equal.sym(List<&2, Lk.Patch>, qs, Tn.Turn.patches(t, us), eq) : Good(En.Compiled{_, En.Engine.linked(st, False{}), ok}, n, h, ds, Tn.Turns.pieces(ts, bs))
+      %Equal.sym(En.Engine, st, En.Engine.with(Op.run(g, n), la), e1) : Good(En.Compiled{Tn.Turn.patches(t, us), En.Engine.linked(_, False{}), ok}, n, h, ds, Tn.Turns.pieces(ts, bs))
+      turned.true(n, h, ds, ts, bs, g, la, t, us, ek, a, Equal.sym(Bool, ok, Lk.Linked.fits(Tn.Turns.linked(Con{t, us})), eo), fr, ch, r, er, eh, kept)
     case False{}:
       %end.false(qs, st) : Good(_, n, h, ds, Tn.Turns.pieces(ts, bs))
       %Equal.sym(En.Engine, st, En.Engine.with(Op.run(g, n), la), e1) : Good(En.Compiled.plain(Lk.Linked.fits(Lk.Step.linked(Se.Bare(_))), Se.Bare(_), _), n, h, ds, Tn.Turns.pieces(ts, bs))
-      turned.false(n, h, ds, ts, bs, g, la, t, us, ek, Equal.sym(Bool, False{}, Lk.Linked.fits(Tn.Turns.linked(Con{t, us})), eo), fr, r, er, eh, room, La.the_plain_program(n, g, ds, same.book(ds, g, h, ek, same)))
+      turned.false(n, h, ds, ts, bs, g, la, t, us, ek, Equal.sym(Bool, ok, Lk.Linked.fits(Tn.Turns.linked(Con{t, us})), eo), fr, r, er, eh, room, La.the_plain_program(n, g, ds, same.book(ds, g, h, ek, same)))
 
 def end.good(c: En.Compiled, +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +ts: Tn.Turns(), +bs: Se.Pieces(), +room: Room(n), +same: Op.Same(ds, h), e: La.Ends(c, n, h, ds, ts)) -> Good(En.Compiled.end(c), n, h, ds, Tn.Turns.pieces(ts, bs)):
   match c:

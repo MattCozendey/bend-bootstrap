@@ -45,7 +45,7 @@ def leaf.nil(me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +kd: List<&2, Cd.Def
     case None{}:
       K.kr.refl(kd, N.St(Nv.Out.code(o), P.en1(P.pick(N.ms(o), vs)), kf))
     case Some{+k}:
-      K.kr.of1(kd, SO(Some{k}, Z, Nv.Out.leaf(Nil{}, Some{k}, o), Nil{}, vs, Cd.Val.nil{}, kf), N.St(Nv.Out.code(o), P.en1(P.pick(N.ms(o), vs)), kf), L.leaf.tree(k, Z, o, kd, vs, Cd.Val.nil{}, kf))
+      K.kr.of1(kd, SO(me, Z, Nv.Out.leaf(Nil{}, me, o), Nil{}, vs, Cd.Val.nil{}, kf), N.St(Nv.Out.code(o), P.en1(P.pick(N.ms(o), vs)), kf), L.leaf.tree(k, Z, o, kd, vs, Cd.Val.nil{}, kf))
 
 # at a leaf, the code knows of all arguments
 def all(p: Pd.Pn, Y: List<&2, Pd.FI>) -> Bool:
@@ -60,8 +60,8 @@ def leaf.k(p: Pd.Pn, +me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +Y: List<&2
   match p Y:
     case Pd.Pn.args{Nil{}} Nil{}:
       leaf.nil(me, Z, kd, o, vs, kf)
-    case Pd.Pn.args{Nil{}} Con{+y, +Y2}:
-      K.ff(K.KR(kd, SO(me, Z, Nv.Out.leaf(Nil{}, me, o), Nil{}, vs, Pd.pl(sg, Pd.Pn.args{Nil{}}, Con{y, Y2}), kf), N.St(Nv.Out.code(o), P.en1(P.pick(N.ms(o), vs)), Pd.apf(sg, Pd.cat(Nil{}, Con{y, Y2}), kf))), ha)
+    case Pd.Pn.args{Nil{}} Con{_, +Y2}:
+      K.ff(K.KR(kd, SO(me, Z, Nv.Out.leaf(Nil{}, me, o), Nil{}, vs, Pd.pl(sg, p, Y), kf), N.St(Nv.Out.code(o), P.en1(P.pick(N.ms(o), vs)), Pd.apf(sg, Pd.cat(Nil{}, Y), kf))), ha)
     case Pd.Pn.args{Con{Pd.AI{+t, +q, +x}, +xs}} +Y0:
       +r = Pd.plx(sg, Pd.cat(Con{Pd.AI{t, q, x}, xs}, Y0))
       +dl = Pd.sdx(Con{Pd.AI{t, q, x}, xs})
@@ -79,7 +79,7 @@ def leaf.k(p: Pd.Pn, +me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +Y: List<&2
         N.St(Nv.Out.code(o), P.en1(P.pick(N.ms(o), vs)), Con{Cd.Frame{Cd.Code.apply{_, Cd.Atom.loc{1n}, Cd.Atom.loc{0n}}, P.en1(w)}, kf}))
       K.kr.of1(kd, SO(me, Z, Nv.Out.leaf(dl, me, o), dl, vs, Pd.pl(sg, p1, Y0), kf), s2, L.leaf.run(me, Z, Nv.Pend.two{t}, Pd.sdx(xs), o, kd, vs, Pd.pl(sg, p1, Y0), w, kf, Pd.flat.pl(p1, Y0, sg, tree, ds, h, {==})))
     case Pd.Pn.fds{+t, +q, +fs, +xs} +Y0:
-      +p1 = {Pd.Pn.fds{t, q, fs, xs} : Pd.Pn}
+      +p1 = {p : Pd.Pn}
       K.ff(K.KR(kd, SO(me, Z, Nv.Out.leaf(Pd.sd(p1), me, o), Pd.sd(p1), vs, Pd.pl(sg, p1, Y0), kf), N.St(Nv.Out.code(o), P.en1(P.pick(N.ms(o), vs)), Pd.apf(sg, Pd.cat(Pd.flat(p1), Y0), kf))), n)
     case Pd.Pn.fld{+t, +q, +r, +a, +fs, +xs} +Y0:
       +p1 = {Pd.Pn.fld{t, q, r, a, fs, xs} : Pd.Pn}
@@ -94,7 +94,7 @@ def leaf.all(p: Pd.Pn, Y: List<&2, Pd.FI>, me: Maybe<&2, List<&2, Word(8n)>>, -u
     case Pd.Pn.args{Nil{}} Con{_, _} None{}:
       hl
     case Pd.Pn.args{Nil{}} Con{+y, +Y2} Some{_}:
-      +ys = Pd.ag(Pd.Pn.args{Nil{}}, Kt.ini(Y2, y))
+      +ys = Pd.ag(p, Kt.ini(Y2, y))
       Equal.sym(Bool, True{}, False{}, (%hw(ys) : {Ar.is_leaf(_) == False{} : Bool}; hl : {True{} == False{} : Bool}))
     case Pd.Pn.args{Con{_, _}} _ _:
       {==}
@@ -164,8 +164,8 @@ def mode.mono(tree: Bool, tk: Bool, x: Bk.Term, +dead: Bool, -tn: List<&2, Bool>
       e
     case True{} False{} +y:
       Mk.cm.f(y, dead, tn)
-    case True{} True{} Bk.Term.Var{+v}:
-      K.ft({Nv.Call.mode(True{}, dead, Bk.Term.Var{v}, tn) == Nv.Call.run{} : Nv.Call}, n)
+    case True{} True{} Bk.Term.Var{_}:
+      K.ft({Nv.Call.mode(tree, dead, x, tn) == Nv.Call.run{} : Nv.Call}, n)
     case True{} True{} Bk.Term.Ref{_}:
       {==}
     case True{} True{} Bk.Term.Ann{_, _}:
@@ -224,7 +224,7 @@ def app.wp(x: Bk.Term, +q: Bk.Quan, +f: Bk.Term, +e: List<&2, Bk.Term>, +ys: Lis
   match x:
     case Bk.Term.Var{+v}:
       %Equal.sym(Bool, El.Term.takes(El.Term.head(f)), False{}, Ev.and.t(El.Term.takes(El.Term.head(f)), n)) :
-        {W.WP.app(_, W.WP(f, e, Con{El.Arg{q, El.Env.sub(e, v)}, ys}), Bk.Term.App{q, f, Bk.Term.Var{v}}, e, ys) == W.WR.leaf{Bk.Term.App{q, f, Bk.Term.Var{v}}, e, ys} : W.WR}
+        {W.WP.app(_, W.WP(f, e, Con{El.Arg{q, El.Env.sub(e, v)}, ys}), Bk.Term.App{q, f, x}, e, ys) == W.WR.leaf{Bk.Term.App{q, f, x}, e, ys} : W.WR}
       {==}
     case Bk.Term.Ref{_}:
       {==}

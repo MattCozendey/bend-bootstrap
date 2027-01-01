@@ -130,10 +130,10 @@ def back.get(out: List<&2, Bk.Def>, +xs: List<&2, Bk.Def>, +j: Nat) -> {List.get
 
 def idx.first(m: Maybe<&2, Bk.Def>) -> Maybe<Bk.Def>:
   match m:
-    case Some{d}:
-      Some{d}
+    case Some{_}:
+      m
     case None{}:
-      None{}
+      m
 
 def idx.next(m: Maybe<&2, Nat>, +n0: List<&2, Word(8n)>, +T1: Bk.Term, +v1: Bk.Term, +o1: Bool, +rest: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +i: Nat, -d: Bk.Def, +em: {Lv.Book.index(rest, k) == m : Maybe<&2, Nat>},
   hi: {Lv.Book.index.if(False{}, m) == Some{i} : Maybe<&2, Nat>}, hg: {List.get(&2, Bk.Def, Con{Bk.Def{n0, T1, v1, o1}, rest}, i) == Some{d} : Maybe<&2, Bk.Def>},
@@ -161,7 +161,7 @@ def idx.get(ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +i: Nat, -d: Bk.Def, h
   {Ev.Book.get(ds, k) == Some{d} : Maybe<Bk.Def>}:
   match ds:
     case Nil{}:
-      K.none.some(Nat, {Ev.Book.get(Nil{}, k) == Some{d} : Maybe<Bk.Def>}, i, hi)
+      K.none.some(Nat, {Ev.Book.get(ds, k) == Some{d} : Maybe<Bk.Def>}, i, hi)
     case Con{Bk.Def{+n, +T0, +v, +o}, +rest}:
       idx.at(Sd.Name.is_eq(n, k), n, T0, v, o, rest, k, i, d, {==}, hi, hg, +i0 => h1 => h2 => idx.get(rest, k, i0, d, h1, h2))
 
@@ -189,14 +189,14 @@ def main.ends(b: Bool, +q: Bk.Quan, +A: Bk.Term, +C: Bk.Term, +out: List<&2, Bk.
   match b:
     case True{}:
       Main.list{q, start.at(out, Bk.Term.All{q, A, C}, 6n, F.Def.main(q, F.Type.bytes()),
-        (%Equal.sym(Bool, F.Term.is_list(C), True{}, eb) : {List.get(&2, Bk.Def, F.Ends.defs(_, q, C), 0n) == Some{F.Def.main(q, F.Type.bytes())} : Maybe<&2, Bk.Def>}; {==}), hn), hw}
+        (%Equal.sym(Bool, F.Term.is_list(C), b, eb) : {List.get(&2, Bk.Def, F.Ends.defs(_, q, C), 0n) == Some{F.Def.main(q, F.Type.bytes())} : Maybe<&2, Bk.Def>}; {==}), hn), hw}
     case False{}:
       +es = F.Used.book(Bk.Term.All{q, A, C}, out)
       +bk = Sw.Book.reach(256n, Sw.Term.refs(C, Nil{}), es, Nil{})
       +hha = K.and.r(Th.Term.is_closed(C, 0n), Bool.and(F.Halt.is_type(bk, Sw.Type.form(bk, C)), F.Ask.is_type(bk, Sw.Type.form(bk, C))), hw)
       Main.session{q, C,
-        start.at(out, Bk.Term.All{q, A, C}, 6n, F.Def.main(q, C), (%Equal.sym(Bool, F.Term.is_list(C), False{}, eb) : {List.get(&2, Bk.Def, F.Ends.defs(_, q, C), 0n) == Some{F.Def.main(q, C)} : Maybe<&2, Bk.Def>}; {==}), hn),
-        start.at(out, Bk.Term.All{q, A, C}, 7n, F.Def.turn(C), (%Equal.sym(Bool, F.Term.is_list(C), False{}, eb) : {List.get(&2, Bk.Def, F.Ends.defs(_, q, C), 1n) == Some{F.Def.turn(C)} : Maybe<&2, Bk.Def>}; {==}), hn),
+        start.at(out, Bk.Term.All{q, A, C}, 6n, F.Def.main(q, C), (%Equal.sym(Bool, F.Term.is_list(C), b, eb) : {List.get(&2, Bk.Def, F.Ends.defs(_, q, C), 0n) == Some{F.Def.main(q, C)} : Maybe<&2, Bk.Def>}; {==}), hn),
+        start.at(out, Bk.Term.All{q, A, C}, 7n, F.Def.turn(C), (%Equal.sym(Bool, F.Term.is_list(C), b, eb) : {List.get(&2, Bk.Def, F.Ends.defs(_, q, C), 1n) == Some{F.Def.turn(C)} : Maybe<&2, Bk.Def>}; {==}), hn),
         K.and.l(Th.Term.is_closed(C, 0n), Bool.and(F.Halt.is_type(bk, Sw.Type.form(bk, C)), F.Ask.is_type(bk, Sw.Type.form(bk, C))), hw),
         K.and.l(F.Halt.is_type(bk, Sw.Type.form(bk, C)), F.Ask.is_type(bk, Sw.Type.form(bk, C)), hha),
         K.and.r(F.Halt.is_type(bk, Sw.Type.form(bk, C)), F.Ask.is_type(bk, Sw.Type.form(bk, C)), hha)}
@@ -210,41 +210,41 @@ def main.of(T: Bk.Term, +out: List<&2, Bk.Def>, +hn: {F.Defs.are_new(F.Used.book
     case Bk.Term.All{+q, +A, +C}:
       main.ends(F.Term.is_list(C), q, A, C, out, {==}, hn, hw)
     case Bk.Term.Var{+z0}:
-      main.efq(Bk.Term.Var{z0}, out, {==}, hn)
+      main.efq(T, out, {==}, hn)
     case Bk.Term.Ref{+z0}:
-      main.efq(Bk.Term.Ref{z0}, out, {==}, hn)
+      main.efq(T, out, {==}, hn)
     case Bk.Term.Ann{+z0, +z1}:
-      main.efq(Bk.Term.Ann{z0, z1}, out, {==}, hn)
+      main.efq(T, out, {==}, hn)
     case Bk.Term.Let{+z0, +z1, +z2}:
-      main.efq(Bk.Term.Let{z0, z1, z2}, out, {==}, hn)
+      main.efq(T, out, {==}, hn)
     case Bk.Term.Typ{+z0}:
-      main.efq(Bk.Term.Typ{z0}, out, {==}, hn)
+      main.efq(T, out, {==}, hn)
     case Bk.Term.Min{+z0, +z1}:
-      main.efq(Bk.Term.Min{z0, z1}, out, {==}, hn)
+      main.efq(T, out, {==}, hn)
     case Bk.Term.Lam{+z0, +z1}:
-      main.efq(Bk.Term.Lam{z0, z1}, out, {==}, hn)
+      main.efq(T, out, {==}, hn)
     case Bk.Term.App{+z0, +z1, +z2}:
-      main.efq(Bk.Term.App{z0, z1, z2}, out, {==}, hn)
+      main.efq(T, out, {==}, hn)
     case Bk.Term.Sig{+z0, +z1, +z2}:
-      main.efq(Bk.Term.Sig{z0, z1, z2}, out, {==}, hn)
+      main.efq(T, out, {==}, hn)
     case Bk.Term.Tup{+z0, +z1, +z2}:
-      main.efq(Bk.Term.Tup{z0, z1, z2}, out, {==}, hn)
+      main.efq(T, out, {==}, hn)
     case Bk.Term.Prj{+z0}:
-      main.efq(Bk.Term.Prj{z0}, out, {==}, hn)
+      main.efq(T, out, {==}, hn)
     case Bk.Term.Enu{+z0}:
-      main.efq(Bk.Term.Enu{z0}, out, {==}, hn)
+      main.efq(T, out, {==}, hn)
     case Bk.Term.Lab{+z0}:
-      main.efq(Bk.Term.Lab{z0}, out, {==}, hn)
+      main.efq(T, out, {==}, hn)
     case Bk.Term.Mat{+z0, +z1, +z2}:
-      main.efq(Bk.Term.Mat{z0, z1, z2}, out, {==}, hn)
+      main.efq(T, out, {==}, hn)
     case Bk.Term.Efq{}:
-      main.efq(Bk.Term.Efq{}, out, {==}, hn)
+      main.efq(T, out, {==}, hn)
     case Bk.Term.Eql{+z0, +z1, +z2}:
-      main.efq(Bk.Term.Eql{z0, z1, z2}, out, {==}, hn)
+      main.efq(T, out, {==}, hn)
     case Bk.Term.Rfl{}:
-      main.efq(Bk.Term.Rfl{}, out, {==}, hn)
+      main.efq(T, out, {==}, hn)
     case Bk.Term.Rwt{+z0, +z1, +z2}:
-      main.efq(Bk.Term.Rwt{z0, z1, z2}, out, {==}, hn)
+      main.efq(T, out, {==}, hn)
 
 # main is a def of es, as the walk put it down
 def main.get.at(+ds: List<&2, Bk.Def>, +out: List<&2, Bk.Def>, +T: Bk.Term, +j: List<&2, Word(8n)>, +v: Bk.Term, +o: Bool,

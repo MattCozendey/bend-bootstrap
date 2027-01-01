@@ -54,7 +54,7 @@ def skip(b: Bool, +a: Hints(), +c: Hints(), e: {b == False{} : Bool}) -> {c == V
     case False{}:
       {==}
     case True{}:
-      K.ff({c == a : Hints()}, Equal.sym(Bool, True{}, False{}, e))
+      K.ff({c == a : Hints()}, Equal.sym(Bool, b, False{}, e))
 
 def keep_if(b: Bool, +a: Hints(), -c: Hints(), -d: Hints(), e: {c == d : Hints()}) -> {V.Turn.hints.if(b, u => a, u => c) == V.Turn.hints.if(b, u => a, u => d) : Hints()}:
   match b:
@@ -112,7 +112,7 @@ def rest_say(g: V.Glance, +i: D.Instance, +whole: Bool, +world: List<&2, Bk.Term
   match g:
     case V.Glance{+ks, +clear, +hints}:
       +ok = G.Ok(i, whole, js)
-      G.if_more(clear, clear, room, room2, world, world, u => V.Tried.say(more, js, room, v => V.Say.unknown{G.Hs(ok, i, ts, js, V.Glance{ks, clear, hints})}), u => V.Tried.say(more2, js, room2, v => V.Say.unknown{G.Hs(ok, i, ts2, js, V.Glance{ks, clear, hints})}),
+      G.if_more(clear, clear, room, room2, world, world, u => V.Tried.say(more, js, room, v => V.Say.unknown{G.Hs(ok, i, ts, js, g)}), u => V.Tried.say(more2, js, room2, v => V.Say.unknown{G.Hs(ok, i, ts2, js, g)}),
         y => y, e => go(V.Goals.put(ok, i, V.Turns.hints(ts, js, hints)), V.Goals.put(ok, i, V.Turns.hints(ts2, js, hints)), y => G.goals_more(ok, i, V.Turns.hints(ts, js, hints), V.Turns.hints(ts2, js, hints), z => hh(hints, z), y)))
 
 # what is said when only the turns change, and worlds come after the ones that are there
@@ -120,9 +120,9 @@ def ask_turns(a: V.Ask, +i: D.Instance, +whole: Bool, +t: V.Tried, +more: List<&
   h: @+js: Names() -> Sa.More<V.Goals.say(G.Got(t, i, js), i, Sp.Names.marked(i), whole, V.Tried.world(t), more, ts, room, js), V.Goals.say(G.Got(t, i, js), i, Sp.Names.marked(i), whole, V.Tried.world(t), more2, ts2, room2, js)>) ->
   Sa.More<V.Ask.say(a, i, Sp.Names.marked(i), Co.Bad(i), whole, t, more, ts, room), V.Ask.say(a, i, Sp.Names.marked(i), Co.Bad(i), whole, t, more2, ts2, room2)>:
   match a:
-    case V.Ask.bad{+m}:
+    case V.Ask.bad{_}:
       Sa.More{h => h, h => h}
-    case V.Ask.open{+at, +tag}:
+    case V.Ask.open{_, _}:
       Sa.More{h => h, h => h}
     case V.Ask.goals{+js}:
       G.if_more(V.Known.all(js, V.Tried.parts(t), V.Tried.ones(t)), V.Known.all(js, V.Tried.parts(t), V.Tried.ones(t)), room, room2, V.Tried.world(t), V.Tried.world(t), u => V.Goals.say(G.Got(t, i, js), i, Sp.Names.marked(i), whole, V.Tried.world(t), more, ts, room, js),
@@ -157,7 +157,7 @@ def get_tells(ts: Turns(), +ks: Names(), +rest: Hints()) -> {V.Turns.hints(ts, k
     case Nil{}:
       {==}
     case Con{+u, +more}:
-      %Equal.sym(Hints(), V.Turns.hints(Con{u, more}, ks, rest), V.Turn.hints.if(V.Names.same(T.Turn.ks(u), ks), v => Tells(u, rest), v => V.Turns.hints(more, ks, rest)), turn_hints(u, more, ks, rest)) : {_ == Tells(T.Turns.get(Con{u, more}, ks), rest) : Hints()}
+      %Equal.sym(Hints(), V.Turns.hints(ts, ks, rest), V.Turn.hints.if(V.Names.same(T.Turn.ks(u), ks), v => Tells(u, rest), v => V.Turns.hints(more, ks, rest)), turn_hints(u, more, ks, rest)) : {_ == Tells(T.Turns.get(ts, ks), rest) : Hints()}
       get_tells_if(V.Names.same(T.Turn.ks(u), ks), u, T.Turns.get(more, ks), V.Turns.hints(more, ks, rest), rest, get_tells(more, ks, rest))
 
 def TurnsOk(+i: D.Instance, ts: Turns()) -> Data:
@@ -245,9 +245,9 @@ def with_ok(+i: D.Instance, +c: V.Compiled, r: Sp.Represents(c, i), +fuel: U32, 
 
 def give_turn(kept: Bool, t: V.Turn, -ps: List<&2, Pr.Proposal>) -> Grown<t, T.Turn.give(kept, t, ps)>:
   match kept t:
-    case True{} V.Turn{+ks, +filled, +n, +m, +left, +hints, +paid, +stay, +split}:
+    case True{} V.Turn{_, _, _, _, _, _, _, _, _}:
       Grown{{==}, rest => h => h}
-    case False{} V.Turn{+ks, +filled, +n, +m, +left, +hints, +paid, +stay, +split}:
+    case False{} V.Turn{_, _, _, _, _, _, _, _, _}:
       Grown{{==}, rest => h => h}
 
 def give_turn_ok(kept: Bool, t: V.Turn, -ps: List<&2, Pr.Proposal>, -i: D.Instance, h: Sp.Turn.Ok(i, t)) -> Sp.Turn.Ok(i, T.Turn.give(kept, t, ps)):
@@ -266,7 +266,7 @@ def give_ok(+i: D.Instance, +c: V.Compiled, +r: Sp.Represents(c, i), +fuel: U32,
 
 def pay_turn(t: V.Turn, -units: U32) -> Grown<t, T.Turn.pay(t, units)>:
   match t:
-    case V.Turn{+ks, +filled, +n, +m, +left, +hints, +paid, +stay, +split}:
+    case V.Turn{_, _, _, _, _, _, _, _, _}:
       Grown{{==}, rest => h => h}
 
 def pay_ok(t: V.Turn, -units: U32, -i: D.Instance, h: Sp.Turn.Ok(i, t)) -> Sp.Turn.Ok(i, T.Turn.pay(t, units)):

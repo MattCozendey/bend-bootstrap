@@ -309,15 +309,15 @@ def case.of(lk: Dr.Look, -s: Dr.Sym, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: Lis
           num.ent(c, e, fs, t, o, x, env, r, n, xs, gs, sp, i, v, g, at, Dr.Node.fun{d0, f0, vs0}, u, up, ke, m1)
     case Dr.Look.nam{+i, Dr.Ent{+at, Dr.Node.fun{+d0, +f0, +vs0}, Dr.Sort.any{}, +up}}:
       match hl:
-        case (_, (+g, ke)):
+        case (_, (_, ke)):
           Kn.none.ok(c, e, fs, t, o, x, env, r, n, xs, gs, sp, v, k, l, h1, m1, kk, closed(Dr.Node.fun{d0, f0, vs0}, R.Cx.env(x), env, r, v, En.ent.known(Dr.Ent{at, Dr.Node.fun{d0, f0, vs0}, Dr.Sort.any{}, up}, x, i, env, r, v, ke), {==}))
     case Dr.Look.nam{+i, Dr.Ent{+at, Dr.Node.fun{+d0, +f0, +vs0}, Dr.Sort.free{}, +up}}:
       match hl:
-        case (_, (+g, ke)):
+        case (_, (_, ke)):
           Kn.none.ok(c, e, fs, t, o, x, env, r, n, xs, gs, sp, v, k, l, h1, m1, kk, closed(Dr.Node.fun{d0, f0, vs0}, R.Cx.env(x), env, r, v, En.ent.known(Dr.Ent{at, Dr.Node.fun{d0, f0, vs0}, Dr.Sort.free{}, up}, x, i, env, r, v, ke), {==}))
     case Dr.Look.nam{+i, Dr.Ent{+at, Dr.Node.fun{+d0, +f0, +vs0}, Dr.Sort.data{}, +up}}:
       match hl:
-        case (_, (+g, ke)):
+        case (_, (_, ke)):
           Kn.none.ok(c, e, fs, t, o, x, env, r, n, xs, gs, sp, v, k, l, h1, m1, kk, closed(Dr.Node.fun{d0, f0, vs0}, R.Cx.env(x), env, r, v, En.ent.known(Dr.Ent{at, Dr.Node.fun{d0, f0, vs0}, Dr.Sort.data{}, up}, x, i, env, r, v, ke), {==}))
     case Dr.Look.nam{+i, Dr.Ent{+at, Dr.Node.pap{+k0, +d0, +p0}, Dr.Sort.num{+u}, +up}}:
       match hl:
@@ -325,15 +325,15 @@ def case.of(lk: Dr.Look, -s: Dr.Sym, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: Lis
           num.ent(c, e, fs, t, o, x, env, r, n, xs, gs, sp, i, v, g, at, Dr.Node.pap{k0, d0, p0}, u, up, ke, m1)
     case Dr.Look.nam{+i, Dr.Ent{+at, Dr.Node.pap{+k0, +d0, +p0}, Dr.Sort.any{}, +up}}:
       match hl:
-        case (_, (+g, ke)):
+        case (_, (_, ke)):
           Kn.none.ok(c, e, fs, t, o, x, env, r, n, xs, gs, sp, v, k, l, h1, m1, kk, closed(Dr.Node.pap{k0, d0, p0}, R.Cx.env(x), env, r, v, En.ent.known(Dr.Ent{at, Dr.Node.pap{k0, d0, p0}, Dr.Sort.any{}, up}, x, i, env, r, v, ke), {==}))
     case Dr.Look.nam{+i, Dr.Ent{+at, Dr.Node.pap{+k0, +d0, +p0}, Dr.Sort.free{}, +up}}:
       match hl:
-        case (_, (+g, ke)):
+        case (_, (_, ke)):
           Kn.none.ok(c, e, fs, t, o, x, env, r, n, xs, gs, sp, v, k, l, h1, m1, kk, closed(Dr.Node.pap{k0, d0, p0}, R.Cx.env(x), env, r, v, En.ent.known(Dr.Ent{at, Dr.Node.pap{k0, d0, p0}, Dr.Sort.free{}, up}, x, i, env, r, v, ke), {==}))
     case Dr.Look.nam{+i, Dr.Ent{+at, Dr.Node.pap{+k0, +d0, +p0}, Dr.Sort.data{}, +up}}:
       match hl:
-        case (_, (+g, ke)):
+        case (_, (_, ke)):
           Kn.none.ok(c, e, fs, t, o, x, env, r, n, xs, gs, sp, v, k, l, h1, m1, kk, closed(Dr.Node.pap{k0, d0, p0}, R.Cx.env(x), env, r, v, En.ent.known(Dr.Ent{at, Dr.Node.pap{k0, d0, p0}, Dr.Sort.data{}, up}, x, i, env, r, v, ke), {==}))
     case Dr.Look.nam{+i, Dr.Ent{+at, Dr.Node.exp{+f0, +vs0}, Dr.Sort.num{+u}, +up}}:
       match hl:
@@ -341,15 +341,15 @@ def case.of(lk: Dr.Look, -s: Dr.Sym, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: Lis
           num.ent(c, e, fs, t, o, x, env, r, n, xs, gs, sp, i, v, g, at, Dr.Node.exp{f0, vs0}, u, up, ke, m1)
     case Dr.Look.nam{+i, Dr.Ent{+at, Dr.Node.exp{+f0, +vs0}, Dr.Sort.any{}, +up}}:
       match hl:
-        case (_, (+g, ke)):
+        case (_, (_, ke)):
           Kn.none.ok(c, e, fs, t, o, x, env, r, n, xs, gs, sp, v, k, l, h1, m1, kk, closed(Dr.Node.exp{f0, vs0}, R.Cx.env(x), env, r, v, En.ent.known(Dr.Ent{at, Dr.Node.exp{f0, vs0}, Dr.Sort.any{}, up}, x, i, env, r, v, ke), {==}))
     case Dr.Look.nam{+i, Dr.Ent{+at, Dr.Node.exp{+f0, +vs0}, Dr.Sort.free{}, +up}}:
       match hl:
-        case (_, (+g, ke)):
+        case (_, (_, ke)):
           Kn.none.ok(c, e, fs, t, o, x, env, r, n, xs, gs, sp, v, k, l, h1, m1, kk, closed(Dr.Node.exp{f0, vs0}, R.Cx.env(x), env, r, v, En.ent.known(Dr.Ent{at, Dr.Node.exp{f0, vs0}, Dr.Sort.free{}, up}, x, i, env, r, v, ke), {==}))
     case Dr.Look.nam{+i, Dr.Ent{+at, Dr.Node.exp{+f0, +vs0}, Dr.Sort.data{}, +up}}:
       match hl:
-        case (_, (+g, ke)):
+        case (_, (_, ke)):
           Kn.none.ok(c, e, fs, t, o, x, env, r, n, xs, gs, sp, v, k, l, h1, m1, kk, closed(Dr.Node.exp{f0, vs0}, R.Cx.env(x), env, r, v, En.ent.known(Dr.Ent{at, Dr.Node.exp{f0, vs0}, Dr.Sort.data{}, up}, x, i, env, r, v, ke), {==}))
     case Dr.Look.nam{+i, Dr.Ent{+at, Dr.Node.part{+s0, +f0, +j0}, Dr.Sort.num{+u}, +up}}:
       match hl:

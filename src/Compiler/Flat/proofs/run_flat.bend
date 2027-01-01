@@ -38,7 +38,7 @@ def Lv.sym(l: Ps.Lv) -> Fa.Sym:
 def Lvs.syms(ls: List<&2, Ps.Lv>) -> List<&2, Fa.Sym>:
   match ls:
     case Nil{}:
-      Nil{}
+      ls
     case Con{l, rest}:
       Con{Lv.sym(l), Lvs.syms(rest)}
 
@@ -121,7 +121,7 @@ def env.fill(+ls: List<&2, Ps.Lv>, a: Cd.Atom) -> {Env.is(Ps.Atom.fill(ls, a)) =
 def env.sym(+ls: List<&2, Ps.Lv>, a: Cd.Atom) -> {Fa.Env.sym(Env.is(ls), a) == Lv.sym(Ps.Atom.lv(ls, a)) : Fa.Sym}:
   match a:
     case Cd.Atom.loc{+i}:
-      Equal.trans(Fa.Sym, Fa.Env.sym(Env.is(ls), Cd.Atom.loc{i}), L.get(Fa.Sym, Lvs.syms(ls), i, Fa.Sym.imm(Fl.Val.nil{})), Lv.sym(Ps.Lvs.at(ls, i)), L.list.at(Fa.Sym, Lvs.syms(ls), i, Fa.Sym.imm(Fl.Val.nil{})), syms.get(ls, i))
+      Equal.trans(Fa.Sym, Fa.Env.sym(Env.is(ls), a), L.get(Fa.Sym, Lvs.syms(ls), i, Fa.Sym.imm(Fl.Val.nil{})), Lv.sym(Ps.Lvs.at(ls, i)), L.list.at(Fa.Sym, Lvs.syms(ls), i, Fa.Sym.imm(Fl.Val.nil{})), syms.get(ls, i))
     case Cd.Atom.lab{_}:
       {==}
     case Cd.Atom.rfl{}:
@@ -179,7 +179,7 @@ def env.terms(+ls: List<&2, Ps.Lv>, +n: Nat, +i: Nat) -> {Fa.Env.levels(n, i, En
 def Lvs.ats(ms: List<&2, Ps.Lv>) -> List<&2, Fl.Atom>:
   match ms:
     case Nil{}:
-      Nil{}
+      ms
     case Con{l, rest}:
       Con{Ps.Lv.at(l), Lvs.ats(rest)}
 
@@ -208,14 +208,14 @@ def caps.con(a: Fl.Atom, +l: Ps.Lv, +rest: List<&2, Ps.Lv>, +i: Nat, +last: List
   match a:
     case Fl.Atom.imm{+v}:
       %Equal.sym(Fa.Caps, Fa.Caps.of(Lvs.ats(rest), i, last), Fa.Caps{C.Held.atoms(rest), List.append(&2, Fl.Atom, Lvs.ats(Ps.Held.levels(rest, i)), last)}, h) :
-        {Fa.Caps.known(Fl.Atom.imm{v}, _) == Fa.Caps{C.Held.atoms(rest), Con{Ps.Lv.at(l), List.append(&2, Fl.Atom, Lvs.ats(Ps.Held.levels(rest, i)), last)}} : Fa.Caps}
-      %Equal.sym(Fl.Atom, Ps.Lv.at(l), Fl.Atom.imm{v}, e) : {Fa.Caps{C.Held.atoms(rest), Con{Fl.Atom.imm{v}, List.append(&2, Fl.Atom, Lvs.ats(Ps.Held.levels(rest, i)), last)}} == Fa.Caps{C.Held.atoms(rest), Con{_, List.append(&2, Fl.Atom, Lvs.ats(Ps.Held.levels(rest, i)), last)}} : Fa.Caps}
+        {Fa.Caps.known(a, _) == Fa.Caps{C.Held.atoms(rest), Con{Ps.Lv.at(l), List.append(&2, Fl.Atom, Lvs.ats(Ps.Held.levels(rest, i)), last)}} : Fa.Caps}
+      %Equal.sym(Fl.Atom, Ps.Lv.at(l), a, e) : {Fa.Caps{C.Held.atoms(rest), Con{a, List.append(&2, Fl.Atom, Lvs.ats(Ps.Held.levels(rest, i)), last)}} == Fa.Caps{C.Held.atoms(rest), Con{_, List.append(&2, Fl.Atom, Lvs.ats(Ps.Held.levels(rest, i)), last)}} : Fa.Caps}
       {==}
     case Fl.Atom.loc{+j}:
       %Equal.sym(Fa.Caps, Fa.Caps.of(Lvs.ats(rest), 1n+i, last), Fa.Caps{C.Held.atoms(rest), List.append(&2, Fl.Atom, Lvs.ats(Ps.Held.levels(rest, 1n+i)), last)}, g) :
-        {Fa.Caps.con(Fl.Atom.loc{j}, Fl.Atom.loc{i}, _) == Fa.Caps{Con{Fl.Atom.loc{j}, C.Held.atoms(rest)}, Con{Ps.Lv.at(Ps.Lv.move(l, i)), List.append(&2, Fl.Atom, Lvs.ats(Ps.Held.levels(rest, 1n+i)), last)}} : Fa.Caps}
+        {Fa.Caps.con(a, Fl.Atom.loc{i}, _) == Fa.Caps{Con{a, C.Held.atoms(rest)}, Con{Ps.Lv.at(Ps.Lv.move(l, i)), List.append(&2, Fl.Atom, Lvs.ats(Ps.Held.levels(rest, 1n+i)), last)}} : Fa.Caps}
       %Equal.sym(Fl.Atom, Ps.Lv.at(Ps.Lv.move(l, i)), Fl.Atom.loc{i}, move.at(l, i)) :
-        {Fa.Caps{Con{Fl.Atom.loc{j}, C.Held.atoms(rest)}, Con{Fl.Atom.loc{i}, List.append(&2, Fl.Atom, Lvs.ats(Ps.Held.levels(rest, 1n+i)), last)}} == Fa.Caps{Con{Fl.Atom.loc{j}, C.Held.atoms(rest)}, Con{_, List.append(&2, Fl.Atom, Lvs.ats(Ps.Held.levels(rest, 1n+i)), last)}} : Fa.Caps}
+        {Fa.Caps{Con{a, C.Held.atoms(rest)}, Con{Fl.Atom.loc{i}, List.append(&2, Fl.Atom, Lvs.ats(Ps.Held.levels(rest, 1n+i)), last)}} == Fa.Caps{Con{a, C.Held.atoms(rest)}, Con{_, List.append(&2, Fl.Atom, Lvs.ats(Ps.Held.levels(rest, 1n+i)), last)}} : Fa.Caps}
       {==}
 
 def caps.is(ms: List<&2, Ps.Lv>, +i: Nat, +last: List<&2, Fl.Atom>) -> Caps.is(ms, i, last):
@@ -230,9 +230,9 @@ def count.con(a: Fl.Atom, +l: Ps.Lv, +rest: List<&2, Ps.Lv>, +i: Nat, e: {Ps.Lv.
   {List.length(&2, Fl.Atom, C.Held.atoms.con(a, C.Held.atoms(rest))) == Ps.Held.count(Ps.Held.con(a, l, i, j => Ps.Held.levels(rest, j))) : Nat}:
   match a:
     case Fl.Atom.imm{+v}:
-      %Equal.sym(Fl.Atom, Ps.Lv.at(l), Fl.Atom.imm{v}, e) : {List.length(&2, Fl.Atom, C.Held.atoms(rest)) == List.length(&2, Nat, Ps.Held.sizes.con(_, Ps.Lv.size(l), Ps.Held.sizes(Ps.Held.levels(rest, i)))) : Nat}
+      %Equal.sym(Fl.Atom, Ps.Lv.at(l), a, e) : {List.length(&2, Fl.Atom, C.Held.atoms(rest)) == List.length(&2, Nat, Ps.Held.sizes.con(_, Ps.Lv.size(l), Ps.Held.sizes(Ps.Held.levels(rest, i)))) : Nat}
       h
-    case Fl.Atom.loc{+j}:
+    case Fl.Atom.loc{_}:
       %Equal.sym(Fl.Atom, Ps.Lv.at(Ps.Lv.move(l, i)), Fl.Atom.loc{i}, move.at(l, i)) :
         {1n+List.length(&2, Fl.Atom, C.Held.atoms(rest)) == List.length(&2, Nat, Ps.Held.sizes.con(_, Ps.Lv.size(Ps.Lv.move(l, i)), Ps.Held.sizes(Ps.Held.levels(rest, 1n+i)))) : Nat}
       Equal.cong(Nat, Nat, z => 1n+z, List.length(&2, Fl.Atom, C.Held.atoms(rest)), Ps.Held.count(Ps.Held.levels(rest, 1n+i)), g)
@@ -276,7 +276,7 @@ def move.sym(l: Ps.Lv, -i: Nat) -> {Lv.sym(Ps.Lv.move(l, i)) == Fa.Sym.atom{Fl.A
 def Atoms.syms(as: List<&2, Fl.Atom>) -> List<&2, Fa.Sym>:
   match as:
     case Nil{}:
-      Nil{}
+      as
     case Con{a, rest}:
       Con{Fa.Sym.atom{a}, Atoms.syms(rest)}
 
@@ -714,7 +714,7 @@ def apart.of(x: Fl.Atom, -f: Fl.Atom -> Fl.Code -> Fl.Code, +c2: Cd.Code, +o: Fa
     Fa.Flat{C.Apart.code(x, z => Fa.Code.with(C.Code.plain(c2, o, ys, m, u), f(x))), Fa.Blocks.rev(St.Apart.blocks(x, z => St.Code.blocks(c2, o, ys, m, u)), bs), Nat.add(List.length(&2, Ps.Site, Ps.Apart.sites(x, z => Ps.Code.sites(c2, ys, m))), u)} : Fa.Flat}:
   match x:
     case Fl.Atom.loc{+i}:
-      with.of(Fa.Code.flat(c2, o, Env.is(ys), m, bs, u), f(Fl.Atom.loc{i}), C.Code.plain(c2, o, ys, m, u), Fa.Blocks.rev(St.Code.blocks(c2, o, ys, m, u), bs), Nat.add(C.Sites.count(c2, ys, m), u), hc(i, e, bs, u))
+      with.of(Fa.Code.flat(c2, o, Env.is(ys), m, bs, u), f(x), C.Code.plain(c2, o, ys, m, u), Fa.Blocks.rev(St.Code.blocks(c2, o, ys, m, u), bs), Nat.add(C.Sites.count(c2, ys, m), u), hc(i, e, bs, u))
     case Fl.Atom.imm{_}:
       {==}
 
@@ -752,11 +752,11 @@ def test.if(b: Bool, +c2: Cd.Code, +o: Fa.Place, +ls: List<&2, Ps.Lv>, +n: Nat, 
     Fa.Flat{C.Code.if(b, z => C.Code.plain(c2, o, ls, n, u), z => Fl.Code.stuck{}), Fa.Blocks.rev(St.Blocks.if(b, z => St.Code.blocks(c2, o, ls, n, u), z => Nil{}), bs), Nat.add(List.length(&2, Ps.Site, Ps.Sites.if(ok2, z => Ps.Code.sites(c2, ls, n), z => Nil{})), u)} : Fa.Flat}:
   match b:
     case True{}:
-      %Equal.sym(Bool, ok2, True{}, Equal.trans(Bool, ok2, ok, True{}, g, e)) :
+      %Equal.sym(Bool, ok2, b, Equal.trans(Bool, ok2, ok, b, g, e)) :
         {Fa.Code.flat(c2, o, Env.is(ls), n, bs, u) == Fa.Flat{C.Code.plain(c2, o, ls, n, u), Fa.Blocks.rev(St.Code.blocks(c2, o, ls, n, u), bs), Nat.add(List.length(&2, Ps.Site, Ps.Sites.if(_, z => Ps.Code.sites(c2, ls, n), z => Nil{})), u)} : Fa.Flat}
       hc(e, bs, u)
     case False{}:
-      %Equal.sym(Bool, ok2, False{}, Equal.trans(Bool, ok2, ok, False{}, g, e)) :
+      %Equal.sym(Bool, ok2, b, Equal.trans(Bool, ok2, ok, b, g, e)) :
         {Fa.Flat.stuck(bs, u) == Fa.Flat{Fl.Code.stuck{}, bs, Nat.add(List.length(&2, Ps.Site, Ps.Sites.if(_, z => Ps.Code.sites(c2, ls, n), z => Nil{})), u)} : Fa.Flat}
       {==}
 
@@ -766,7 +766,7 @@ def test.of(x: Fl.Atom, -f: Fl.Atom -> Fl.Code -> Fl.Code, ok: Fl.Val -> Bool, -
     Fa.Flat{C.Test.code(x, ok, z => C.Code.plain(c2, o, ls, n, u), f(x)), Fa.Blocks.rev(St.Test.blocks(x, ok, z => St.Code.blocks(c2, o, ls, n, u)), bs), Nat.add(List.length(&2, Ps.Site, Ps.Test.sites(x, ok2, z => Ps.Code.sites(c2, ls, n))), u)} : Fa.Flat}:
   match x:
     case Fl.Atom.loc{+i}:
-      with.of(Fa.Code.flat(c2, o, Env.is(ls), n, bs, u), f(Fl.Atom.loc{i}), C.Code.plain(c2, o, ls, n, u), Fa.Blocks.rev(St.Code.blocks(c2, o, ls, n, u), bs), Nat.add(C.Sites.count(c2, ls, n), u), h1(i, e, bs, u))
+      with.of(Fa.Code.flat(c2, o, Env.is(ls), n, bs, u), f(x), C.Code.plain(c2, o, ls, n, u), Fa.Blocks.rev(St.Code.blocks(c2, o, ls, n, u), bs), Nat.add(C.Sites.count(c2, ls, n), u), h1(i, e, bs, u))
     case Fl.Atom.imm{+v}:
       test.if(ok(v), c2, o, ls, n, bs, u, ok(v), ok2(v), {==}, g(v), h2(v, e))
 
@@ -832,7 +832,7 @@ def open.at(l: Ps.Lv, +c2: Cd.Code, +o: Fa.Place, +ls: List<&2, Ps.Lv>, +n: Nat,
     Fa.Flat{C.Open.code(l, n, es => m => C.Code.plain(c2, o, Ps.Lvs.append(ls, es), m, u)), Fa.Blocks.rev(St.Open.blocks(l, n, es => m => St.Code.blocks(c2, o, Ps.Lvs.append(ls, es), m, u)), bs),
       Nat.add(List.length(&2, Ps.Site, Ps.Open.sites(l, n, es => m => Ps.Code.sites(c2, Ps.Lvs.append(ls, es), m))), u)} : Fa.Flat}:
   match l:
-    case Ps.Lv.con{+i, +x, +y}:
+    case Ps.Lv.con{_, +x, +y}:
       %env.app(ls, [x, y]) : {Fa.Code.flat(c2, o, _, n, bs, u) == Out(c2, o, Ps.Lvs.append(ls, [x, y]), n, bs, u) : Fa.Flat}
       hc(bs, u)
     case Ps.Lv.list{+a, +j}:
@@ -874,20 +874,20 @@ def more.at(l: Ps.Lv, +h: Cd.Code, +m: Cd.Code, +kd: List<&2, Cd.Def>, +g: Bool,
   match l:
     case Ps.Lv.con{_, _, _}:
       hh(f, bs, u)
-    case Ps.Lv.list{Fl.Atom.imm{+v}, +j}:
+    case Ps.Lv.list{Fl.Atom.imm{+v}, _}:
       (e, _) = gd
       %Equal.sym(Fl.Val, v, Fl.Val.nil{}, e) : {Fa.Flat.more(Fa.Sym.atom{Fl.Atom.imm{_}}, z => Fa.Code.flat(h, o, Env.is(hs), n, bs, u), z => Fa.Code.flat(m, o, Env.is(ls), n, bs, u),
         z => Fa.Flat.or(Fa.Code.flat(h, o, Env.is(hs), n, bs, u), bs2 => u2 => Fa.Code.flat(m, o, Env.is(ls), n, bs2, u2), ch => cm => Fl.Code.more{Fl.Atom.imm{_}, ch, cm})) == Out(m, o, ls, n, bs, u) : Fa.Flat}
       hm(f, bs, u)
-    case Ps.Lv.list{Fl.Atom.loc{+i}, +j}:
+    case Ps.Lv.list{Fl.Atom.loc{+i}, _}:
       (f1, f2) = f
       both.of(h, m, o, hs, n, ls, n, bs, u, ch => cm => Fl.Code.more{Fl.Atom.loc{i}, ch, cm}, hh(f1), hm(f2))
     case Ps.Lv.term{+a}:
       Empty.absurd({Fa.Flat.more(Fa.Sym.atom{a}, z => Fa.Code.flat(h, o, Env.is(hs), n, bs, u), z => Fa.Code.flat(m, o, Env.is(ls), n, bs, u),
           z => Fa.Flat.or(Fa.Code.flat(h, o, Env.is(hs), n, bs, u), bs2 => u2 => Fa.Code.flat(m, o, Env.is(ls), n, bs2, u2), ch => cm => Fl.Code.more{a, ch, cm})) ==
-        Fa.Flat{C.More.code(Ps.Lv.term{a}, z => C.Code.plain(h, o, hs, n, u), z => C.Code.plain(m, o, ls, n, C.More.next(Ps.Lv.term{a}, C.Sites.count(h, hs, n), u))),
-          Fa.Blocks.rev(St.More.blocks(Ps.Lv.term{a}, z => St.Code.blocks(h, o, hs, n, u), z => St.Code.blocks(m, o, ls, n, C.More.next(Ps.Lv.term{a}, C.Sites.count(h, hs, n), u))), bs),
-          Nat.add(List.length(&2, Ps.Site, Ps.More.sites(Ps.Lv.term{a}, z => Ps.Code.sites(h, hs, n), z => Ps.Code.sites(m, ls, n))), u)} : Fa.Flat}, f)
+        Fa.Flat{C.More.code(l, z => C.Code.plain(h, o, hs, n, u), z => C.Code.plain(m, o, ls, n, C.More.next(l, C.Sites.count(h, hs, n), u))),
+          Fa.Blocks.rev(St.More.blocks(l, z => St.Code.blocks(h, o, hs, n, u), z => St.Code.blocks(m, o, ls, n, C.More.next(l, C.Sites.count(h, hs, n), u))), bs),
+          Nat.add(List.length(&2, Ps.Site, Ps.More.sites(l, z => Ps.Code.sites(h, hs, n), z => Ps.Code.sites(m, ls, n))), u)} : Fa.Flat}, f)
 
 def fit.sized(-c: Cd.Code, -kd: List<&2, Cd.Def>, -ls: List<&2, Ps.Lv>, -g: Bool, h: F.Fit(c, kd, ls, g)) -> F.Sized(ls):
   (a, _) = h
@@ -934,7 +934,7 @@ def mat.at(x: Fl.Atom, +a: Cd.Atom, +k: List<&2, Word(8n)>, +h: Cd.Code, +m: Cd.
   match x:
     case Fl.Atom.loc{+i}:
       +p = {F.mat.loc(a, k, h, m, kd, ls, i, g, e, f) : K.P2(F.Fit(h, kd, ls, g), F.Fit(m, kd, ls, g))}
-      both.of(h, m, o, ls, n, ls, n, bs, u, ch => cm => Fl.Code.mat{Fl.Atom.loc{i}, k, ch, cm}, hh(p2.a(F.Fit(h, kd, ls, g), F.Fit(m, kd, ls, g), p)), hm(p2.b(F.Fit(h, kd, ls, g), F.Fit(m, kd, ls, g), p)))
+      both.of(h, m, o, ls, n, ls, n, bs, u, ch => cm => Fl.Code.mat{x, k, ch, cm}, hh(p2.a(F.Fit(h, kd, ls, g), F.Fit(m, kd, ls, g), p)), hm(p2.b(F.Fit(h, kd, ls, g), F.Fit(m, kd, ls, g), p)))
     case Fl.Atom.imm{Fl.Val.lab{+j}}:
       mat.if(Sd.Name.is_eq(j, k), h, m, kd, g, o, ls, n, bs, u, F.mat.lab(a, k, h, m, kd, ls, j, g, e, f), hh, hm)
     case Fl.Atom.imm{Fl.Val.rfl{}}:
@@ -983,7 +983,7 @@ def case.at(x: Fl.Atom, +k: List<&2, Word(8n)>, +r: Nat, +h: Cd.Code, +m: Cd.Cod
       Nat.add(List.length(&2, Ps.Site, Ps.Apart.sites(x, z => List.append(&2, Ps.Site, Ps.Code.sites(h, hs, p), Ps.Code.sites(m, ls, 1n+n)))), u)} : Fa.Flat}:
   match x:
     case Fl.Atom.loc{+i}:
-      both.of(h, m, o, hs, p, ls, 1n+n, bs, u, ch => cm => Fl.Code.norm{Fl.Atom.loc{i}, Fl.Code.arm{Fl.Atom.loc{n}, k, r, ch, Fl.Code.stuck{}, cm}}, hh(i, e), hm(i, e))
+      both.of(h, m, o, hs, p, ls, 1n+n, bs, u, ch => cm => Fl.Code.norm{x, Fl.Code.arm{Fl.Atom.loc{n}, k, r, ch, Fl.Code.stuck{}, cm}}, hh(i, e), hm(i, e))
     case Fl.Atom.imm{_}:
       {==}
 
@@ -1048,7 +1048,7 @@ def flat.is(c: Cd.Code, +o: Fa.Place, +kd: List<&2, Cd.Def>, +ls: List<&2, Ps.Lv
   match c:
     case Cd.Code.ret{+a}:
       bs => u => one.is(x => Fl.Code.ret{x}, ls, a, bs, u)
-    case Cd.Code.lit{+v}:
+    case Cd.Code.lit{_}:
       bs => u => {==}
     case Cd.Code.eval{+a}:
       bs => u => one.is(x => Fl.Code.eval{x}, ls, a, bs, u)
@@ -1060,7 +1060,7 @@ def flat.is(c: Cd.Code, +o: Fa.Place, +kd: List<&2, Cd.Def>, +ls: List<&2, Ps.Lv
       bs => u => two.is(x => y => Fl.Code.min{x, y}, ls, a, b, bs, u)
     case Cd.Code.call{+k, +as}:
       bs => u => all.is(+xs => Fa.Call.code(Fa.Atoms.fit(Fa.Place.args(o, k), xs), k, xs, n), ls, as, bs, u)
-    case Cd.Code.jump{+k}:
+    case Cd.Code.jump{_}:
       bs => u => {==}
     case Cd.Code.stuck{}:
       bs => u => {==}

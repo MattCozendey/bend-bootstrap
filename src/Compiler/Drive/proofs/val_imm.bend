@@ -79,34 +79,34 @@ def thunk.den(u: Nat, -ds: List<&2, Bk.Def>, -ts: List<&2, D.Spec>, -x: Cd.Val, 
 def S.val.imm(E, v, x, h):
   match E v:
     case D.Env{+ds, +ts} Fl.Val.fun{Nt.Fn.def{Nt.Side.value{}, +k, 0n}, Fl.Val.nil{}}:
-      glo.use(Cd.Def.find(Bw.Book.made(ds), k), z => S.Is(D.Env{ds, ts}, Fl.Val.fun{Nt.Fn.def{Nt.Side.value{}, k, 0n}, Fl.Val.nil{}}, z), x, h, +j => +d => +c => e => glo.den(ds, ts, k, j, d, Df.fun.flags(ds, k, j, d, c, e)))
+      glo.use(Cd.Def.find(Bw.Book.made(ds), k), z => S.Is(E, v, z), x, h, +j => +d => +c => e => glo.den(ds, ts, k, j, d, Df.fun.flags(ds, k, j, d, c, e)))
     case D.Env{+ds, +ts} Fl.Val.exp{Nt.Fn.rt{+u}, Fl.Val.nil{}}:
       thunk.den(u, ds, ts, x, h)
     case D.Env{_, _} Fl.Val.ctor{_, Fl.Val.nil{}}:
       h
-    case D.Env{+ds, +ts} Fl.Val.ctor{+k, Fl.Val.lab{_}}:
+    case D.Env{_, _} Fl.Val.ctor{_, Fl.Val.lab{_}}:
       K.no.use(S.Is(E, v, x), x, h)
-    case D.Env{+ds, +ts} Fl.Val.ctor{+k, Fl.Val.rfl{}}:
+    case D.Env{_, _} Fl.Val.ctor{_, Fl.Val.rfl{}}:
       K.no.use(S.Is(E, v, x), x, h)
-    case D.Env{+ds, +ts} Fl.Val.ctor{+k, Fl.Val.opq{}}:
+    case D.Env{_, _} Fl.Val.ctor{_, Fl.Val.opq{}}:
       K.no.use(S.Is(E, v, x), x, h)
-    case D.Env{+ds, +ts} Fl.Val.ctor{+k, Fl.Val.tup{_, _, _}}:
+    case D.Env{_, _} Fl.Val.ctor{_, Fl.Val.tup{_, _, _}}:
       K.no.use(S.Is(E, v, x), x, h)
-    case D.Env{+ds, +ts} Fl.Val.ctor{+k, Fl.Val.ctor{_, _}}:
+    case D.Env{_, _} Fl.Val.ctor{_, Fl.Val.ctor{_, _}}:
       K.no.use(S.Is(E, v, x), x, h)
-    case D.Env{+ds, +ts} Fl.Val.ctor{+k, Fl.Val.nat{_}}:
+    case D.Env{_, _} Fl.Val.ctor{_, Fl.Val.nat{_}}:
       K.no.use(S.Is(E, v, x), x, h)
-    case D.Env{+ds, +ts} Fl.Val.ctor{+k, Fl.Val.u32{_}}:
+    case D.Env{_, _} Fl.Val.ctor{_, Fl.Val.u32{_}}:
       K.no.use(S.Is(E, v, x), x, h)
-    case D.Env{+ds, +ts} Fl.Val.ctor{+k, Fl.Val.word{_, _}}:
+    case D.Env{_, _} Fl.Val.ctor{_, Fl.Val.word{_, _}}:
       K.no.use(S.Is(E, v, x), x, h)
-    case D.Env{+ds, +ts} Fl.Val.ctor{+k, Fl.Val.odd{_}}:
+    case D.Env{_, _} Fl.Val.ctor{_, Fl.Val.odd{_}}:
       K.no.use(S.Is(E, v, x), x, h)
-    case D.Env{+ds, +ts} Fl.Val.ctor{+k, Fl.Val.fun{_, _}}:
+    case D.Env{_, _} Fl.Val.ctor{_, Fl.Val.fun{_, _}}:
       K.no.use(S.Is(E, v, x), x, h)
-    case D.Env{+ds, +ts} Fl.Val.ctor{+k, Fl.Val.exp{_, _}}:
+    case D.Env{_, _} Fl.Val.ctor{_, Fl.Val.exp{_, _}}:
       K.no.use(S.Is(E, v, x), x, h)
-    case D.Env{+ds, +ts} Fl.Val.ctor{+k, Fl.Val.con{_, _}}:
+    case D.Env{_, _} Fl.Val.ctor{_, Fl.Val.con{_, _}}:
       K.no.use(S.Is(E, v, x), x, h)
     case D.Env{_, _} Fl.Val.lab{_}:
       h

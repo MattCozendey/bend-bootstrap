@@ -157,13 +157,13 @@ def snoc.bit(+y: Nt.Wd, +x: Nt.Wd, +w: Nt.Wd, e: {Nt.Op.calc(Nt.Op.snoc{}, x, y)
 # a value is no bytes of the host
 def whole(x: Nt.Wd, -n: Nu.Nums, -hx: U32, -lx: U32, v: {Ct.is_value(x) == True{} : Bool}, w: Re.Is(n, x, hx, lx)) -> Re.Whole(n, x, hx, lx):
   match x:
-    case Nt.Wd.ptr{+t, +d, +a, +uw1682}:
+    case Nt.Wd.ptr{_, _, _, _}:
       w
-    case Nt.Wd.ctor{+k}:
+    case Nt.Wd.ctor{_}:
       w
-    case Nt.Wd.odd{+k}:
+    case Nt.Wd.odd{_}:
       w
-    case Nt.Wd.lab{+k}:
+    case Nt.Wd.lab{_}:
       w
     case Nt.Wd.rfl{}:
       w
@@ -171,32 +171,32 @@ def whole(x: Nt.Wd, -n: Nu.Nums, -hx: U32, -lx: U32, v: {Ct.is_value(x) == True{
       w
     case Nt.Wd.nil{}:
       w
-    case Nt.Wd.nat{+c}:
+    case Nt.Wd.nat{_}:
       w
-    case Nt.Wd.word{+c, +x0}:
+    case Nt.Wd.word{_, _}:
       w
-    case Nt.Wd.u32{+x0}:
+    case Nt.Wd.u32{_}:
       w
-    case Nt.Wd.fun{+f}:
+    case Nt.Wd.fun{_}:
       w
-    case Nt.Wd.exp{+f}:
+    case Nt.Wd.exp{_}:
       w
     case Nt.Wd.none{}:
       w
-    case Nt.Wd.hdr{+c, +f}:
+    case Nt.Wd.hdr{_, _}:
       w
-    case Nt.Wd.fwd{+a}:
+    case Nt.Wd.fwd{_}:
       w
-    case Nt.Wd.adr{+a}:
+    case Nt.Wd.adr{_}:
       w
-    case Nt.Wd.num{+c}:
+    case Nt.Wd.num{_}:
       w
-    case Nt.Wd.slot{+a, +c}:
+    case Nt.Wd.slot{_, _}:
       w
-    case Nt.Wd.raw{+bs}:
-      K.ff(Re.Whole(n, Nt.Wd.raw{bs}, hx, lx), v)
-    case Nt.Wd.flat{+ws, +pg}:
-      K.ff(Re.Whole(n, Nt.Wd.flat{ws, pg}, hx, lx), v)
+    case Nt.Wd.raw{_}:
+      K.ff(Re.Whole(n, x, hx, lx), v)
+    case Nt.Wd.flat{_, _}:
+      K.ff(Re.Whole(n, x, hx, lx), v)
     case Nt.Wd.arr{_, _, _, _}:
       w
 
@@ -256,7 +256,7 @@ def prim.mid(q: Nt.Prim, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.El
       Pc.none(p, ps, Con{Fg.El.w{hx, lx}, st}, h, l)
     case Nt.Prim.u32_to_nat{}:
       Pc.none(p, ps, Con{Fg.El.w{hx, lx}, st}, h, l)
-    case Nt.Prim.u32_count{+c0}:
+    case Nt.Prim.u32_count{_}:
       Pc.none(p, ps, Con{Fg.El.w{hx, lx}, st}, h, l)
     case Nt.Prim.u32_from_nat{}:
       Pc.none(p, ps, Con{Fg.El.w{hx, lx}, st}, h, l)
@@ -280,10 +280,10 @@ def mid(o: Nt.Op, +p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, +hx: U32, +lx: 
       prim.mid(q, p, ps, hx, lx, st, h, l, r)
     case Nt.Op.cons{}:
       (ut, _) = g
-      bit.mid(p, ps, x, hx, lx, st, h, l, r, m, rx, ut, cons.bit(y, x, w, K.p2.fst({Nt.Op.calc(Nt.Op.cons{}, x, y) == Some{w} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}, Go.calc(Nt.Op.cons{}, x, y, w, e))))
+      bit.mid(p, ps, x, hx, lx, st, h, l, r, m, rx, ut, cons.bit(y, x, w, K.p2.fst({Nt.Op.calc(o, x, y) == Some{w} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}, Go.calc(o, x, y, w, e))))
     case Nt.Op.snoc{}:
       (ut, _) = g
-      bit.mid(p, ps, x, hx, lx, st, h, l, r, m, rx, ut, snoc.bit(y, x, w, K.p2.fst({Nt.Op.calc(Nt.Op.snoc{}, x, y) == Some{w} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}, Go.calc(Nt.Op.snoc{}, x, y, w, e))))
+      bit.mid(p, ps, x, hx, lx, st, h, l, r, m, rx, ut, snoc.bit(y, x, w, K.p2.fst({Nt.Op.calc(o, x, y) == Some{w} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}, Go.calc(o, x, y, w, e))))
     case Nt.Op.build{}:
       Tw.build.mid(p, ps, hx, lx, st, h, l, r)
     case Nt.Op.move{}:

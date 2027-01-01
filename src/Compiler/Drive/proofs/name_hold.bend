@@ -29,11 +29,11 @@ import ./name_fun.bend as F
 def hold.ok(m: Dr.Made, +s: Dr.St, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, h: R.StOk(s, x, env, r, n), +i: Nat, +nd: Dr.Node, +v: Cd.Val, hi: R.Is(D.Rho.at(r, i), v), c: R.True(R.Node.is_closure(nd)), k: R.Is(D.Node.den(R.Cx.defs(x), r, nd), v), a: T.Made.closes(m, x, env, r, v)) ->
   R.Act.is(Dr.Made.hold(m, s, i, nd), x, env):
   match m:
-    case Dr.Made.ok{+t, +as}:
+    case Dr.Made.ok{_, _}:
       match a:
         case (+us, (+ys, (b, d))):
           (r, (n, (us, (ys, (v, (h, (b, (d, (hi, (c, k))))))))))
-    case Dr.Made.miss{+j, +t}:
+    case Dr.Made.miss{+j, _}:
       O.task.ok(s, x, env, r, n, h, j, a)
     case Dr.Made.no{}:
       Unit{}
@@ -84,7 +84,7 @@ def no.num(so: Dr.Sort, -x: R.Cx, -i: Nat, -env: Fl.Val, -v: Cd.Val, n: {R.K.is_
     case Dr.Sort.num{+t}:
       match g:
         case (+z, (e, _)):
-          pair.no(O.Stores(Dr.Sort.num{t}, v, w), z, v, n, e, N.num.ctor(z))
+          pair.no(O.Stores(so, v, w), z, v, n, e, N.num.ctor(z))
     case Dr.Sort.any{}:
       Unit{}
     case Dr.Sort.free{}:
@@ -145,7 +145,7 @@ def pap.known(j: Maybe<&2, Fc.Info>, +k: List<&2, Word(8n)>, +x: R.Cx, hj: R.Inf
   R.Act.is(Dr.St.build.pap(Dr.Args.prefix(Fc.Info.args(j), d, p), s, i, k, d, p), x, env):
   match j:
     case Some{+j0}:
-      pap.at(Dr.Args.prefix(Fc.Info.args(Some{j0}), d, p), Fc.Info.args(Some{j0}), k, x, Equal.cong(Maybe<&2, Fc.Info>, List<&2, Bool>, z => Fc.Info.args(z), D.Info.of(D.Env.book(R.Cx.env(x)), k), Some{j0}, hj), d, p, so, up, s, env, r, n, h, i, xs, hi, e, he, a, {==})
+      pap.at(Dr.Args.prefix(Fc.Info.args(j), d, p), Fc.Info.args(j), k, x, Equal.cong(Maybe<&2, Fc.Info>, List<&2, Bool>, z => Fc.Info.args(z), D.Info.of(D.Env.book(R.Cx.env(x)), k), j, hj), d, p, so, up, s, env, r, n, h, i, xs, hi, e, he, a, {==})
     case None{}:
       %no.args(d, p) : R.Act.is(Dr.St.build.pap(_, s, i, k, d, p), x, env)
       pap.none(k, d, p, s, x, env, r, n, h, i, xs, hi, a)

@@ -65,9 +65,9 @@ def ended(t: Fs.Turn, +x: Ss.Fix, +r: Nt.Res, h: Ds.Ended(x, t, r)) -> Turn.is(x
     case Fs.Turn.none{} Tuple{+s, e}:
       Inl{status.ret(r, Nt.Status.none(), s, Nt.Turn.none{}, e, {==})}
     case Fs.Turn.wrong{} no:
-      Empty.absurd(Turn.is(x, Fs.Turn.wrong{}, Ri.Status(r)), no)
+      Empty.absurd(Turn.is(x, t, Ri.Status(r)), no)
     case Fs.Turn.more{} no:
-      Empty.absurd(Turn.is(x, Fs.Turn.more{}, Ri.Status(r)), no)
+      Empty.absurd(Turn.is(x, t, Ri.Status(r)), no)
 
 def stuck(+x: Ss.Fix, +r: Nt.Res, h: Rs.Final(x, Fl.Step.stuck{}, r)) -> Turn.is(x, Fs.Turn.none{}, Ri.Status(r)):
   match h:
@@ -79,7 +79,7 @@ def stuck(+x: Ss.Fix, +r: Nt.Res, h: Rs.Final(x, Fl.Step.stuck{}, r)) -> Turn.is
 # LAW: a run that ends as Flow does says what Flow says
 def final(e: Fl.Step, +x: Ss.Fix, +r: Nt.Res, h: Rs.Final(x, e, r)) -> Turn.is(x, Fs.Step.turn(e), Ri.Status(r)):
   match e:
-    case Fl.Step.next{+s}:
+    case Fl.Step.next{_}:
       Empty.absurd(Turn.is(x, Fs.Turn.more{}, Ri.Status(r)), h)
     case Fl.Step.done{+v}:
       ended(Fs.Val.turn(v), x, r, h)
@@ -127,14 +127,14 @@ def Turn.is_said(t: Fs.Turn) -> Bool:
 
 def over.of(e: Fl.Step, h: {Turn.is_said(Fs.Step.turn(e)) == True{} : Bool}) -> {Rs.Over.is(e) == True{} : Bool}:
   match e:
-    case Fl.Step.next{+s}:
-      K.ff({Rs.Over.is(Fl.Step.next{s}) == True{} : Bool}, h)
+    case Fl.Step.next{_}:
+      K.ff({Rs.Over.is(e) == True{} : Bool}, h)
     case Fl.Step.done{_}:
       {==}
     case Fl.Step.stuck{}:
       {==}
     case Fl.Step.wrong{}:
-      K.ff({Rs.Over.is(Fl.Step.wrong{}) == True{} : Bool}, h)
+      K.ff({Rs.Over.is(e) == True{} : Bool}, h)
 
 # enough steps for a turn with the input i that takes m steps in Flow and ends with e there
 def Bound(+x: Ss.Fix, +i: List<&2, Word(8n)>, +m: Nat, e: Fl.Step) -> Nat:

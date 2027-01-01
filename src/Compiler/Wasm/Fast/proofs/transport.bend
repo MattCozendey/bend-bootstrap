@@ -206,7 +206,7 @@ def main.pin(m: Maybe<&2, Fx.Link>, +ds: List<&2, Bk.Def>, +js: Names(), +x: Fx.
   eq: {Fx.Laws.question.of(m, Fx.Trie.links(Fx.Defs.of(ds)), js, x) == Some{Fx.Question{es, ls}} : Maybe<&2, Fx.Question>}) -> Pinned<ds, es, js>:
   match m:
     case None{}:
-      K.ff(Pinned<ds, es, js>, Equal.cong(Maybe<&2, Fx.Question>, Bool, q => Question.has(q), None{}, Some{Fx.Question{es, ls}}, eq))
+      K.ff(Pinned<ds, es, js>, Equal.cong(Maybe<&2, Fx.Question>, Bool, q => Question.has(q), m, Some{Fx.Question{es, ls}}, eq))
     case Some{Fx.Link{Bk.Def{_, +T, _, _}, _, _, _, _, _, _, _}}:
       +ks = {Con{Pg.Program.name.main(), js} : Names()}
       walk.pin(Fx.Used.walk.from(Fx.Walk.room(), Fx.Defs.of(ds), ks), Fx.Walk.room(), ds, js, T, x, es, ls, {==},
@@ -276,7 +276,7 @@ def gate_laws(js: Names(), +ds: List<&2, Bk.Def>, -r: Sw.Rule, -more: List<&2, S
     case Nil{}:
       no_rules(Open<ds, r, more>, r, more, e)
     case Con{+j, +rest}:
-      gate_asked(F.Gate.work(Fx.Trie.steps(Fx.Defs.of(ds))), Fx.Laws.book(Fx.Defs.of(ds), Con{j, rest}), ds, Con{j, rest}, r, more, ej, {==}, {==}, e)
+      gate_asked(F.Gate.work(Fx.Trie.steps(Fx.Defs.of(ds))), Fx.Laws.book(Fx.Defs.of(ds), js), ds, js, r, more, ej, {==}, {==}, e)
 
 # FACT: when the compiler swaps the rules Con{r, more} in ds, the gate passed
 def gate_open(+ds: List<&2, Bk.Def>, -r: Sw.Rule, -more: List<&2, Sw.Rule>, e: {F.Fast.rules(ds) == Con{r, more} : List<&2, Sw.Rule>}) -> Open<ds, r, more>:
@@ -305,7 +305,7 @@ type Gate.Is<-ds: List<&2, Bk.Def>, -r: Sw.Rule, -more: List<&2, Sw.Rule>> is Ty
 
 def gate_is(+ds: List<&2, Bk.Def>, +r: Sw.Rule, +more: List<&2, Sw.Rule>, o: Open<ds, r, more>) -> Gate.Is<ds, r, more>:
   match o:
-    case Open{+js, +es, +ls, +p, ej, ek, +eq, +found, +fits, +er}:
+    case Open{+js, +es, +ls, +p, ej, _, +eq, +found, +fits, +er}:
       +rs = F.Rules.of(es, js)
       +fs = Swapped.of(js, r, more, es)
       +A = F.Main.is_program(El.Book.get(es, Pg.Program.name.main()))
@@ -380,7 +380,7 @@ def same_of(-es: List<&2, Bk.Def>, -fs: List<&2, Bk.Def>, -i: List<&2, Word(8n)>
 def gate_traces(+ds: List<&2, Bk.Def>, +r: Sw.Rule, +more: List<&2, Sw.Rule>, g: Gate.Is<ds, r, more>, +i: List<&2, Word(8n)>, +as: List<&2, List<&2, Word(8n)>>, +tr: Ss.Session.Trace) ->
   Sw.Iff(T(ds, i, as, tr), T(F.Book.swap(Con{r, more}, ds), i, as, tr)):
   match g:
-    case Gate.Is{+js, +es, +ls, +pin, +book, +fits, +ej, +eq, +er}:
+    case Gate.Is{+js, +es, _, +pin, +book, +fits, _, _, +er}:
       +fs = Swapped.of(js, r, more, es)
       iff_trans(T(ds, i, as, tr), T(es, i, as, tr), T(F.Book.swap(Con{r, more}, ds), i, as, tr), pin_traces(ds, es, pin_of(ds, es, js, pin), i, as, tr),
         iff_trans(T(es, i, as, tr), T(fs, i, as, tr), T(F.Book.swap(Con{r, more}, ds), i, as, tr), same_of(es, fs, i, as, tr, SM.same()(es, Con{r, more}, fs, book, fits, i)),

@@ -51,19 +51,19 @@ def names.on(t: Bk.Term, m: F.Part, +ks: Names()) -> {F.Term.names(t, m, ks) == 
     case Bk.Term.Ref{_} F.Part.none{}:
       {==}
     case Bk.Term.Ann{+x, +A} F.Part.runs{}:
-      on.two(x, F.Part.runs{}, F.Term.names(A, F.Part.none{}, ks), F.Term.names(A, F.Part.none{}, Nil{}), ks, names.on(x, F.Part.runs{}, F.Term.names(A, F.Part.none{}, ks)), names.on(A, F.Part.none{}, ks), names.on(x, F.Part.runs{}, F.Term.names(A, F.Part.none{}, Nil{})))
+      on.two(x, m, F.Term.names(A, F.Part.none{}, ks), F.Term.names(A, F.Part.none{}, Nil{}), ks, names.on(x, m, F.Term.names(A, F.Part.none{}, ks)), names.on(A, F.Part.none{}, ks), names.on(x, m, F.Term.names(A, F.Part.none{}, Nil{})))
     case Bk.Term.Ann{+x, +A} F.Part.rest{}:
-      on.two(x, F.Part.rest{}, F.Term.names(A, F.Part.all{}, ks), F.Term.names(A, F.Part.all{}, Nil{}), ks, names.on(x, F.Part.rest{}, F.Term.names(A, F.Part.all{}, ks)), names.on(A, F.Part.all{}, ks), names.on(x, F.Part.rest{}, F.Term.names(A, F.Part.all{}, Nil{})))
+      on.two(x, m, F.Term.names(A, F.Part.all{}, ks), F.Term.names(A, F.Part.all{}, Nil{}), ks, names.on(x, m, F.Term.names(A, F.Part.all{}, ks)), names.on(A, F.Part.all{}, ks), names.on(x, m, F.Term.names(A, F.Part.all{}, Nil{})))
     case Bk.Term.Ann{+x, +A} F.Part.all{}:
-      on.two(x, F.Part.all{}, F.Term.names(A, F.Part.all{}, ks), F.Term.names(A, F.Part.all{}, Nil{}), ks, names.on(x, F.Part.all{}, F.Term.names(A, F.Part.all{}, ks)), names.on(A, F.Part.all{}, ks), names.on(x, F.Part.all{}, F.Term.names(A, F.Part.all{}, Nil{})))
+      on.two(x, m, F.Term.names(A, m, ks), F.Term.names(A, m, Nil{}), ks, names.on(x, m, F.Term.names(A, m, ks)), names.on(A, m, ks), names.on(x, m, F.Term.names(A, m, Nil{})))
     case Bk.Term.Ann{_, _} F.Part.none{}:
       {==}
     case Bk.Term.Let{+q, +v, +f} F.Part.runs{}:
-      on.two(v, F.Quan.part(q, F.Part.runs{}), F.Term.names(f, F.Part.runs{}, ks), F.Term.names(f, F.Part.runs{}, Nil{}), ks, names.on(v, F.Quan.part(q, F.Part.runs{}), F.Term.names(f, F.Part.runs{}, ks)), names.on(f, F.Part.runs{}, ks), names.on(v, F.Quan.part(q, F.Part.runs{}), F.Term.names(f, F.Part.runs{}, Nil{})))
+      on.two(v, F.Quan.part(q, m), F.Term.names(f, m, ks), F.Term.names(f, m, Nil{}), ks, names.on(v, F.Quan.part(q, m), F.Term.names(f, m, ks)), names.on(f, m, ks), names.on(v, F.Quan.part(q, m), F.Term.names(f, m, Nil{})))
     case Bk.Term.Let{+q, +v, +f} F.Part.rest{}:
-      on.two(v, F.Quan.part(q, F.Part.rest{}), F.Term.names(f, F.Part.rest{}, ks), F.Term.names(f, F.Part.rest{}, Nil{}), ks, names.on(v, F.Quan.part(q, F.Part.rest{}), F.Term.names(f, F.Part.rest{}, ks)), names.on(f, F.Part.rest{}, ks), names.on(v, F.Quan.part(q, F.Part.rest{}), F.Term.names(f, F.Part.rest{}, Nil{})))
+      on.two(v, F.Quan.part(q, m), F.Term.names(f, m, ks), F.Term.names(f, m, Nil{}), ks, names.on(v, F.Quan.part(q, m), F.Term.names(f, m, ks)), names.on(f, m, ks), names.on(v, F.Quan.part(q, m), F.Term.names(f, m, Nil{})))
     case Bk.Term.Let{+q, +v, +f} F.Part.all{}:
-      on.two(v, F.Quan.part(q, F.Part.all{}), F.Term.names(f, F.Part.all{}, ks), F.Term.names(f, F.Part.all{}, Nil{}), ks, names.on(v, F.Quan.part(q, F.Part.all{}), F.Term.names(f, F.Part.all{}, ks)), names.on(f, F.Part.all{}, ks), names.on(v, F.Quan.part(q, F.Part.all{}), F.Term.names(f, F.Part.all{}, Nil{})))
+      on.two(v, F.Quan.part(q, m), F.Term.names(f, m, ks), F.Term.names(f, m, Nil{}), ks, names.on(v, F.Quan.part(q, m), F.Term.names(f, m, ks)), names.on(f, m, ks), names.on(v, F.Quan.part(q, m), F.Term.names(f, m, Nil{})))
     case Bk.Term.Let{_, _, _} F.Part.none{}:
       {==}
     case Bk.Term.Typ{+q} F.Part.runs{}:
@@ -71,15 +71,15 @@ def names.on(t: Bk.Term, m: F.Part, +ks: Names()) -> {F.Term.names(t, m, ks) == 
     case Bk.Term.Typ{+q} F.Part.rest{}:
       names.on(q, F.Part.all{}, ks)
     case Bk.Term.Typ{+q} F.Part.all{}:
-      names.on(q, F.Part.all{}, ks)
+      names.on(q, m, ks)
     case Bk.Term.Typ{_} F.Part.none{}:
       {==}
     case Bk.Term.Min{+a, +b} F.Part.runs{}:
-      on.two(a, F.Part.runs{}, F.Term.names(b, F.Part.runs{}, ks), F.Term.names(b, F.Part.runs{}, Nil{}), ks, names.on(a, F.Part.runs{}, F.Term.names(b, F.Part.runs{}, ks)), names.on(b, F.Part.runs{}, ks), names.on(a, F.Part.runs{}, F.Term.names(b, F.Part.runs{}, Nil{})))
+      on.two(a, m, F.Term.names(b, m, ks), F.Term.names(b, m, Nil{}), ks, names.on(a, m, F.Term.names(b, m, ks)), names.on(b, m, ks), names.on(a, m, F.Term.names(b, m, Nil{})))
     case Bk.Term.Min{+a, +b} F.Part.rest{}:
-      on.two(a, F.Part.rest{}, F.Term.names(b, F.Part.rest{}, ks), F.Term.names(b, F.Part.rest{}, Nil{}), ks, names.on(a, F.Part.rest{}, F.Term.names(b, F.Part.rest{}, ks)), names.on(b, F.Part.rest{}, ks), names.on(a, F.Part.rest{}, F.Term.names(b, F.Part.rest{}, Nil{})))
+      on.two(a, m, F.Term.names(b, m, ks), F.Term.names(b, m, Nil{}), ks, names.on(a, m, F.Term.names(b, m, ks)), names.on(b, m, ks), names.on(a, m, F.Term.names(b, m, Nil{})))
     case Bk.Term.Min{+a, +b} F.Part.all{}:
-      on.two(a, F.Part.all{}, F.Term.names(b, F.Part.all{}, ks), F.Term.names(b, F.Part.all{}, Nil{}), ks, names.on(a, F.Part.all{}, F.Term.names(b, F.Part.all{}, ks)), names.on(b, F.Part.all{}, ks), names.on(a, F.Part.all{}, F.Term.names(b, F.Part.all{}, Nil{})))
+      on.two(a, m, F.Term.names(b, m, ks), F.Term.names(b, m, Nil{}), ks, names.on(a, m, F.Term.names(b, m, ks)), names.on(b, m, ks), names.on(a, m, F.Term.names(b, m, Nil{})))
     case Bk.Term.Min{_, _} F.Part.none{}:
       {==}
     case Bk.Term.All{_, +A, +B} F.Part.runs{}:
@@ -87,23 +87,23 @@ def names.on(t: Bk.Term, m: F.Part, +ks: Names()) -> {F.Term.names(t, m, ks) == 
     case Bk.Term.All{_, +A, +B} F.Part.rest{}:
       on.two(A, F.Part.all{}, F.Term.names(B, F.Part.all{}, ks), F.Term.names(B, F.Part.all{}, Nil{}), ks, names.on(A, F.Part.all{}, F.Term.names(B, F.Part.all{}, ks)), names.on(B, F.Part.all{}, ks), names.on(A, F.Part.all{}, F.Term.names(B, F.Part.all{}, Nil{})))
     case Bk.Term.All{_, +A, +B} F.Part.all{}:
-      on.two(A, F.Part.all{}, F.Term.names(B, F.Part.all{}, ks), F.Term.names(B, F.Part.all{}, Nil{}), ks, names.on(A, F.Part.all{}, F.Term.names(B, F.Part.all{}, ks)), names.on(B, F.Part.all{}, ks), names.on(A, F.Part.all{}, F.Term.names(B, F.Part.all{}, Nil{})))
+      on.two(A, m, F.Term.names(B, m, ks), F.Term.names(B, m, Nil{}), ks, names.on(A, m, F.Term.names(B, m, ks)), names.on(B, m, ks), names.on(A, m, F.Term.names(B, m, Nil{})))
     case Bk.Term.All{_, _, _} F.Part.none{}:
       {==}
     case Bk.Term.Lam{_, +f} F.Part.runs{}:
-      names.on(f, F.Part.runs{}, ks)
+      names.on(f, m, ks)
     case Bk.Term.Lam{_, +f} F.Part.rest{}:
-      names.on(f, F.Part.rest{}, ks)
+      names.on(f, m, ks)
     case Bk.Term.Lam{_, +f} F.Part.all{}:
-      names.on(f, F.Part.all{}, ks)
+      names.on(f, m, ks)
     case Bk.Term.Lam{_, _} F.Part.none{}:
       {==}
     case Bk.Term.App{+q, +f, +x} F.Part.runs{}:
-      on.two(f, F.Part.runs{}, F.Term.names(x, F.Quan.part(q, F.Part.runs{}), ks), F.Term.names(x, F.Quan.part(q, F.Part.runs{}), Nil{}), ks, names.on(f, F.Part.runs{}, F.Term.names(x, F.Quan.part(q, F.Part.runs{}), ks)), names.on(x, F.Quan.part(q, F.Part.runs{}), ks), names.on(f, F.Part.runs{}, F.Term.names(x, F.Quan.part(q, F.Part.runs{}), Nil{})))
+      on.two(f, m, F.Term.names(x, F.Quan.part(q, m), ks), F.Term.names(x, F.Quan.part(q, m), Nil{}), ks, names.on(f, m, F.Term.names(x, F.Quan.part(q, m), ks)), names.on(x, F.Quan.part(q, m), ks), names.on(f, m, F.Term.names(x, F.Quan.part(q, m), Nil{})))
     case Bk.Term.App{+q, +f, +x} F.Part.rest{}:
-      on.two(f, F.Part.rest{}, F.Term.names(x, F.Quan.part(q, F.Part.rest{}), ks), F.Term.names(x, F.Quan.part(q, F.Part.rest{}), Nil{}), ks, names.on(f, F.Part.rest{}, F.Term.names(x, F.Quan.part(q, F.Part.rest{}), ks)), names.on(x, F.Quan.part(q, F.Part.rest{}), ks), names.on(f, F.Part.rest{}, F.Term.names(x, F.Quan.part(q, F.Part.rest{}), Nil{})))
+      on.two(f, m, F.Term.names(x, F.Quan.part(q, m), ks), F.Term.names(x, F.Quan.part(q, m), Nil{}), ks, names.on(f, m, F.Term.names(x, F.Quan.part(q, m), ks)), names.on(x, F.Quan.part(q, m), ks), names.on(f, m, F.Term.names(x, F.Quan.part(q, m), Nil{})))
     case Bk.Term.App{+q, +f, +x} F.Part.all{}:
-      on.two(f, F.Part.all{}, F.Term.names(x, F.Quan.part(q, F.Part.all{}), ks), F.Term.names(x, F.Quan.part(q, F.Part.all{}), Nil{}), ks, names.on(f, F.Part.all{}, F.Term.names(x, F.Quan.part(q, F.Part.all{}), ks)), names.on(x, F.Quan.part(q, F.Part.all{}), ks), names.on(f, F.Part.all{}, F.Term.names(x, F.Quan.part(q, F.Part.all{}), Nil{})))
+      on.two(f, m, F.Term.names(x, F.Quan.part(q, m), ks), F.Term.names(x, F.Quan.part(q, m), Nil{}), ks, names.on(f, m, F.Term.names(x, F.Quan.part(q, m), ks)), names.on(x, F.Quan.part(q, m), ks), names.on(f, m, F.Term.names(x, F.Quan.part(q, m), Nil{})))
     case Bk.Term.App{_, _, _} F.Part.none{}:
       {==}
     case Bk.Term.Sig{_, +A, +B} F.Part.runs{}:
@@ -111,23 +111,23 @@ def names.on(t: Bk.Term, m: F.Part, +ks: Names()) -> {F.Term.names(t, m, ks) == 
     case Bk.Term.Sig{_, +A, +B} F.Part.rest{}:
       on.two(A, F.Part.all{}, F.Term.names(B, F.Part.all{}, ks), F.Term.names(B, F.Part.all{}, Nil{}), ks, names.on(A, F.Part.all{}, F.Term.names(B, F.Part.all{}, ks)), names.on(B, F.Part.all{}, ks), names.on(A, F.Part.all{}, F.Term.names(B, F.Part.all{}, Nil{})))
     case Bk.Term.Sig{_, +A, +B} F.Part.all{}:
-      on.two(A, F.Part.all{}, F.Term.names(B, F.Part.all{}, ks), F.Term.names(B, F.Part.all{}, Nil{}), ks, names.on(A, F.Part.all{}, F.Term.names(B, F.Part.all{}, ks)), names.on(B, F.Part.all{}, ks), names.on(A, F.Part.all{}, F.Term.names(B, F.Part.all{}, Nil{})))
+      on.two(A, m, F.Term.names(B, m, ks), F.Term.names(B, m, Nil{}), ks, names.on(A, m, F.Term.names(B, m, ks)), names.on(B, m, ks), names.on(A, m, F.Term.names(B, m, Nil{})))
     case Bk.Term.Sig{_, _, _} F.Part.none{}:
       {==}
     case Bk.Term.Tup{+q, +a, +b} F.Part.runs{}:
-      on.two(a, F.Quan.part(q, F.Part.runs{}), F.Term.names(b, F.Part.runs{}, ks), F.Term.names(b, F.Part.runs{}, Nil{}), ks, names.on(a, F.Quan.part(q, F.Part.runs{}), F.Term.names(b, F.Part.runs{}, ks)), names.on(b, F.Part.runs{}, ks), names.on(a, F.Quan.part(q, F.Part.runs{}), F.Term.names(b, F.Part.runs{}, Nil{})))
+      on.two(a, F.Quan.part(q, m), F.Term.names(b, m, ks), F.Term.names(b, m, Nil{}), ks, names.on(a, F.Quan.part(q, m), F.Term.names(b, m, ks)), names.on(b, m, ks), names.on(a, F.Quan.part(q, m), F.Term.names(b, m, Nil{})))
     case Bk.Term.Tup{+q, +a, +b} F.Part.rest{}:
-      on.two(a, F.Quan.part(q, F.Part.rest{}), F.Term.names(b, F.Part.rest{}, ks), F.Term.names(b, F.Part.rest{}, Nil{}), ks, names.on(a, F.Quan.part(q, F.Part.rest{}), F.Term.names(b, F.Part.rest{}, ks)), names.on(b, F.Part.rest{}, ks), names.on(a, F.Quan.part(q, F.Part.rest{}), F.Term.names(b, F.Part.rest{}, Nil{})))
+      on.two(a, F.Quan.part(q, m), F.Term.names(b, m, ks), F.Term.names(b, m, Nil{}), ks, names.on(a, F.Quan.part(q, m), F.Term.names(b, m, ks)), names.on(b, m, ks), names.on(a, F.Quan.part(q, m), F.Term.names(b, m, Nil{})))
     case Bk.Term.Tup{+q, +a, +b} F.Part.all{}:
-      on.two(a, F.Quan.part(q, F.Part.all{}), F.Term.names(b, F.Part.all{}, ks), F.Term.names(b, F.Part.all{}, Nil{}), ks, names.on(a, F.Quan.part(q, F.Part.all{}), F.Term.names(b, F.Part.all{}, ks)), names.on(b, F.Part.all{}, ks), names.on(a, F.Quan.part(q, F.Part.all{}), F.Term.names(b, F.Part.all{}, Nil{})))
+      on.two(a, F.Quan.part(q, m), F.Term.names(b, m, ks), F.Term.names(b, m, Nil{}), ks, names.on(a, F.Quan.part(q, m), F.Term.names(b, m, ks)), names.on(b, m, ks), names.on(a, F.Quan.part(q, m), F.Term.names(b, m, Nil{})))
     case Bk.Term.Tup{_, _, _} F.Part.none{}:
       {==}
     case Bk.Term.Prj{+h} F.Part.runs{}:
-      names.on(h, F.Part.runs{}, ks)
+      names.on(h, m, ks)
     case Bk.Term.Prj{+h} F.Part.rest{}:
-      names.on(h, F.Part.rest{}, ks)
+      names.on(h, m, ks)
     case Bk.Term.Prj{+h} F.Part.all{}:
-      names.on(h, F.Part.all{}, ks)
+      names.on(h, m, ks)
     case Bk.Term.Prj{_} F.Part.none{}:
       {==}
     case Bk.Term.Enu{_} F.Part.runs{}:
@@ -147,11 +147,11 @@ def names.on(t: Bk.Term, m: F.Part, +ks: Names()) -> {F.Term.names(t, m, ks) == 
     case Bk.Term.Lab{_} F.Part.none{}:
       {==}
     case Bk.Term.Mat{_, +h, +x} F.Part.runs{}:
-      on.two(h, F.Part.runs{}, F.Term.names(x, F.Part.runs{}, ks), F.Term.names(x, F.Part.runs{}, Nil{}), ks, names.on(h, F.Part.runs{}, F.Term.names(x, F.Part.runs{}, ks)), names.on(x, F.Part.runs{}, ks), names.on(h, F.Part.runs{}, F.Term.names(x, F.Part.runs{}, Nil{})))
+      on.two(h, m, F.Term.names(x, m, ks), F.Term.names(x, m, Nil{}), ks, names.on(h, m, F.Term.names(x, m, ks)), names.on(x, m, ks), names.on(h, m, F.Term.names(x, m, Nil{})))
     case Bk.Term.Mat{_, +h, +x} F.Part.rest{}:
-      on.two(h, F.Part.rest{}, F.Term.names(x, F.Part.rest{}, ks), F.Term.names(x, F.Part.rest{}, Nil{}), ks, names.on(h, F.Part.rest{}, F.Term.names(x, F.Part.rest{}, ks)), names.on(x, F.Part.rest{}, ks), names.on(h, F.Part.rest{}, F.Term.names(x, F.Part.rest{}, Nil{})))
+      on.two(h, m, F.Term.names(x, m, ks), F.Term.names(x, m, Nil{}), ks, names.on(h, m, F.Term.names(x, m, ks)), names.on(x, m, ks), names.on(h, m, F.Term.names(x, m, Nil{})))
     case Bk.Term.Mat{_, +h, +x} F.Part.all{}:
-      on.two(h, F.Part.all{}, F.Term.names(x, F.Part.all{}, ks), F.Term.names(x, F.Part.all{}, Nil{}), ks, names.on(h, F.Part.all{}, F.Term.names(x, F.Part.all{}, ks)), names.on(x, F.Part.all{}, ks), names.on(h, F.Part.all{}, F.Term.names(x, F.Part.all{}, Nil{})))
+      on.two(h, m, F.Term.names(x, m, ks), F.Term.names(x, m, Nil{}), ks, names.on(h, m, F.Term.names(x, m, ks)), names.on(x, m, ks), names.on(h, m, F.Term.names(x, m, Nil{})))
     case Bk.Term.Mat{_, _, _} F.Part.none{}:
       {==}
     case Bk.Term.Efq{} F.Part.runs{}:
@@ -167,7 +167,7 @@ def names.on(t: Bk.Term, m: F.Part, +ks: Names()) -> {F.Term.names(t, m, ks) == 
     case Bk.Term.Eql{+a, +b, +A} F.Part.rest{}:
       on.two(a, F.Part.all{}, F.Term.names(b, F.Part.all{}, F.Term.names(A, F.Part.all{}, ks)), F.Term.names(b, F.Part.all{}, F.Term.names(A, F.Part.all{}, Nil{})), ks, names.on(a, F.Part.all{}, F.Term.names(b, F.Part.all{}, F.Term.names(A, F.Part.all{}, ks))), on.two(b, F.Part.all{}, F.Term.names(A, F.Part.all{}, ks), F.Term.names(A, F.Part.all{}, Nil{}), ks, names.on(b, F.Part.all{}, F.Term.names(A, F.Part.all{}, ks)), names.on(A, F.Part.all{}, ks), names.on(b, F.Part.all{}, F.Term.names(A, F.Part.all{}, Nil{}))), names.on(a, F.Part.all{}, F.Term.names(b, F.Part.all{}, F.Term.names(A, F.Part.all{}, Nil{}))))
     case Bk.Term.Eql{+a, +b, +A} F.Part.all{}:
-      on.two(a, F.Part.all{}, F.Term.names(b, F.Part.all{}, F.Term.names(A, F.Part.all{}, ks)), F.Term.names(b, F.Part.all{}, F.Term.names(A, F.Part.all{}, Nil{})), ks, names.on(a, F.Part.all{}, F.Term.names(b, F.Part.all{}, F.Term.names(A, F.Part.all{}, ks))), on.two(b, F.Part.all{}, F.Term.names(A, F.Part.all{}, ks), F.Term.names(A, F.Part.all{}, Nil{}), ks, names.on(b, F.Part.all{}, F.Term.names(A, F.Part.all{}, ks)), names.on(A, F.Part.all{}, ks), names.on(b, F.Part.all{}, F.Term.names(A, F.Part.all{}, Nil{}))), names.on(a, F.Part.all{}, F.Term.names(b, F.Part.all{}, F.Term.names(A, F.Part.all{}, Nil{}))))
+      on.two(a, m, F.Term.names(b, m, F.Term.names(A, m, ks)), F.Term.names(b, m, F.Term.names(A, m, Nil{})), ks, names.on(a, m, F.Term.names(b, m, F.Term.names(A, m, ks))), on.two(b, m, F.Term.names(A, m, ks), F.Term.names(A, m, Nil{}), ks, names.on(b, m, F.Term.names(A, m, ks)), names.on(A, m, ks), names.on(b, m, F.Term.names(A, m, Nil{}))), names.on(a, m, F.Term.names(b, m, F.Term.names(A, m, Nil{}))))
     case Bk.Term.Eql{_, _, _} F.Part.none{}:
       {==}
     case Bk.Term.Rfl{} F.Part.runs{}:
@@ -179,11 +179,11 @@ def names.on(t: Bk.Term, m: F.Part, +ks: Names()) -> {F.Term.names(t, m, ks) == 
     case Bk.Term.Rfl{} F.Part.none{}:
       {==}
     case Bk.Term.Rwt{+e, +P, +f} F.Part.runs{}:
-      on.two(e, F.Part.runs{}, F.Term.names(P, F.Part.none{}, F.Term.names(f, F.Part.runs{}, ks)), F.Term.names(P, F.Part.none{}, F.Term.names(f, F.Part.runs{}, Nil{})), ks, names.on(e, F.Part.runs{}, F.Term.names(P, F.Part.none{}, F.Term.names(f, F.Part.runs{}, ks))), on.two(P, F.Part.none{}, F.Term.names(f, F.Part.runs{}, ks), F.Term.names(f, F.Part.runs{}, Nil{}), ks, names.on(P, F.Part.none{}, F.Term.names(f, F.Part.runs{}, ks)), names.on(f, F.Part.runs{}, ks), names.on(P, F.Part.none{}, F.Term.names(f, F.Part.runs{}, Nil{}))), names.on(e, F.Part.runs{}, F.Term.names(P, F.Part.none{}, F.Term.names(f, F.Part.runs{}, Nil{}))))
+      on.two(e, m, F.Term.names(P, F.Part.none{}, F.Term.names(f, m, ks)), F.Term.names(P, F.Part.none{}, F.Term.names(f, m, Nil{})), ks, names.on(e, m, F.Term.names(P, F.Part.none{}, F.Term.names(f, m, ks))), on.two(P, F.Part.none{}, F.Term.names(f, m, ks), F.Term.names(f, m, Nil{}), ks, names.on(P, F.Part.none{}, F.Term.names(f, m, ks)), names.on(f, m, ks), names.on(P, F.Part.none{}, F.Term.names(f, m, Nil{}))), names.on(e, m, F.Term.names(P, F.Part.none{}, F.Term.names(f, m, Nil{}))))
     case Bk.Term.Rwt{+e, +P, +f} F.Part.rest{}:
-      on.two(e, F.Part.rest{}, F.Term.names(P, F.Part.all{}, F.Term.names(f, F.Part.rest{}, ks)), F.Term.names(P, F.Part.all{}, F.Term.names(f, F.Part.rest{}, Nil{})), ks, names.on(e, F.Part.rest{}, F.Term.names(P, F.Part.all{}, F.Term.names(f, F.Part.rest{}, ks))), on.two(P, F.Part.all{}, F.Term.names(f, F.Part.rest{}, ks), F.Term.names(f, F.Part.rest{}, Nil{}), ks, names.on(P, F.Part.all{}, F.Term.names(f, F.Part.rest{}, ks)), names.on(f, F.Part.rest{}, ks), names.on(P, F.Part.all{}, F.Term.names(f, F.Part.rest{}, Nil{}))), names.on(e, F.Part.rest{}, F.Term.names(P, F.Part.all{}, F.Term.names(f, F.Part.rest{}, Nil{}))))
+      on.two(e, m, F.Term.names(P, F.Part.all{}, F.Term.names(f, m, ks)), F.Term.names(P, F.Part.all{}, F.Term.names(f, m, Nil{})), ks, names.on(e, m, F.Term.names(P, F.Part.all{}, F.Term.names(f, m, ks))), on.two(P, F.Part.all{}, F.Term.names(f, m, ks), F.Term.names(f, m, Nil{}), ks, names.on(P, F.Part.all{}, F.Term.names(f, m, ks)), names.on(f, m, ks), names.on(P, F.Part.all{}, F.Term.names(f, m, Nil{}))), names.on(e, m, F.Term.names(P, F.Part.all{}, F.Term.names(f, m, Nil{}))))
     case Bk.Term.Rwt{+e, +P, +f} F.Part.all{}:
-      on.two(e, F.Part.all{}, F.Term.names(P, F.Part.all{}, F.Term.names(f, F.Part.all{}, ks)), F.Term.names(P, F.Part.all{}, F.Term.names(f, F.Part.all{}, Nil{})), ks, names.on(e, F.Part.all{}, F.Term.names(P, F.Part.all{}, F.Term.names(f, F.Part.all{}, ks))), on.two(P, F.Part.all{}, F.Term.names(f, F.Part.all{}, ks), F.Term.names(f, F.Part.all{}, Nil{}), ks, names.on(P, F.Part.all{}, F.Term.names(f, F.Part.all{}, ks)), names.on(f, F.Part.all{}, ks), names.on(P, F.Part.all{}, F.Term.names(f, F.Part.all{}, Nil{}))), names.on(e, F.Part.all{}, F.Term.names(P, F.Part.all{}, F.Term.names(f, F.Part.all{}, Nil{}))))
+      on.two(e, m, F.Term.names(P, m, F.Term.names(f, m, ks)), F.Term.names(P, m, F.Term.names(f, m, Nil{})), ks, names.on(e, m, F.Term.names(P, m, F.Term.names(f, m, ks))), on.two(P, m, F.Term.names(f, m, ks), F.Term.names(f, m, Nil{}), ks, names.on(P, m, F.Term.names(f, m, ks)), names.on(f, m, ks), names.on(P, m, F.Term.names(f, m, Nil{}))), names.on(e, m, F.Term.names(P, m, F.Term.names(f, m, Nil{}))))
     case Bk.Term.Rwt{_, _, _} F.Part.none{}:
       {==}
 
@@ -223,7 +223,7 @@ def get.links(t: Nm.Trie<Bk.Def>, +k: List<&2, Word(8n)>) -> {Nm.Trie.get(F.Link
     case Nm.Trie.empty{}:
       {==}
     case Nm.Trie.node{+i, +j, +v, +lo, +hi}:
-      find.links(Nm.Trie.node{i, j, v, lo, hi}, Nm.Name.hash(k), Nm.Name.hash(k), k)
+      find.links(t, Nm.Name.hash(k), Nm.Name.hash(k), k)
 
 # The walk
 # --------

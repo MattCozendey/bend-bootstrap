@@ -23,7 +23,7 @@ def Out(t: Rc.Mode, +d: Fl.Code, +B: Bls()) -> Data:
   match t:
     case Rc.Mode.same{}:
       Q.T(Fs.Code.jumps(d, B))
-    case Rc.Mode.wrap{Rc.Wrap{v, got, a, x, n, s, i, l, +f, zs, z}}:
+    case Rc.Mode.wrap{Rc.Wrap{_, _, _, _, _, _, _, _, +f, _, _}}:
       K.P2(Q.T(Fs.Code.jumps(d, B)), Q.T(Fs.Code.jumps(f, B)))
 
 def lens(+ls: Rc.Levels(), as: Y.Atms(), bs: Y.Atms(), +t: Q.T(Rc.Atoms.are(ls, as, bs))) -> {List.length(&2, Fl.Atom, as) == List.length(&2, Fl.Atom, bs) : Nat}:
@@ -32,9 +32,9 @@ def lens(+ls: Rc.Levels(), as: Y.Atms(), bs: Y.Atms(), +t: Q.T(Rc.Atoms.are(ls, 
       {==}
     case Con{+a, +r} Con{+b, +s}:
       Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, Fl.Atom, r), List.length(&2, Fl.Atom, s), lens(ls, r, s, K.and.r(Rc.Atom.is(ls, a, b), Rc.Atoms.are(ls, r, s), t)))
-    case Nil{} Con{+b, +s}:
+    case Nil{} Con{_, +s}:
       K.ff({0n == 1n+List.length(&2, Fl.Atom, s) : Nat}, t)
-    case Con{+a, +r} Nil{}:
+    case Con{_, +r} Nil{}:
       K.ff({1n+List.length(&2, Fl.Atom, r) == 0n : Nat}, t)
 
 # From the codes of an instruction
@@ -180,102 +180,102 @@ def walk(c0: Fl.Code, t: Rc.Mode, +B: Bls(), +d0: Fl.Code, +ls: Rc.Levels(), +m:
     case Fl.Code.op{+o0, +c} Rc.Mode.wrap{Rc.Wrap{+v9, +got, +a9, +x9, +n9, +s9, +i9, +l9, +f9, +zs, +z}}:
       w.op(B, d0, f9, zs, o0, K.and.l(Rc.Is.op(zs, o0, f9), Rc.Same.code(c, Rc.Mode.wrap{Rc.Wrap{v9, got, a9, x9, n9, Rc.Wrap.sub(n9, s9, l9, o0), Rc.Wrap.and(s9, x9, ls, i9, l9, o0), 1n+l9, Rc.Code.one(f9), Rc.Levels.add(zs, Some{z}), 1n+z}}, d0, Rc.Levels.add(ls, None{}), m, ks), h), walk(c, Rc.Mode.wrap{Rc.Wrap{v9, got, a9, x9, n9, Rc.Wrap.sub(n9, s9, l9, o0), Rc.Wrap.and(s9, x9, ls, i9, l9, o0), 1n+l9, Rc.Code.one(f9), Rc.Levels.add(zs, Some{z}), 1n+z}}, B, d0, Rc.Levels.add(ls, None{}), m, ks, K.and.r(Rc.Is.op(zs, o0, f9), Rc.Same.code(c, Rc.Mode.wrap{Rc.Wrap{v9, got, a9, x9, n9, Rc.Wrap.sub(n9, s9, l9, o0), Rc.Wrap.and(s9, x9, ls, i9, l9, o0), 1n+l9, Rc.Code.one(f9), Rc.Levels.add(zs, Some{z}), 1n+z}}, d0, Rc.Levels.add(ls, None{}), m, ks), h), w))
     case Fl.Code.push{+f, +l, +c} Rc.Mode.same{}:
-      u.push(d0, B, ls, f, l, K.and.l(Rc.Is.push(ls, f, l, d0), Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), ls, m, ks), h), walk(c, Rc.Mode.same{}, B, Rc.Code.one(d0), ls, m, ks, K.and.r(Rc.Is.push(ls, f, l, d0), Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), ls, m, ks), h), w))
-    case Fl.Code.push{+f, +l, +c} Rc.Mode.wrap{+w8}:
-      K.ff(Out(Rc.Mode.wrap{w8}, d0, B), h)
+      u.push(d0, B, ls, f, l, K.and.l(Rc.Is.push(ls, f, l, d0), Rc.Same.code(c, t, Rc.Code.one(d0), ls, m, ks), h), walk(c, t, B, Rc.Code.one(d0), ls, m, ks, K.and.r(Rc.Is.push(ls, f, l, d0), Rc.Same.code(c, t, Rc.Code.one(d0), ls, m, ks), h), w))
+    case Fl.Code.push{_, _, _} Rc.Mode.wrap{_}:
+      K.ff(Out(t, d0, B), h)
     case Fl.Code.open{+a, +c} Rc.Mode.same{}:
-      u.open(d0, B, ls, a, K.and.l(Rc.Is.open(ls, a, d0), Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), Rc.Levels.more(ls, 2n, m), 2n+m, ks), h), walk(c, Rc.Mode.same{}, B, Rc.Code.one(d0), Rc.Levels.more(ls, 2n, m), 2n+m, ks, K.and.r(Rc.Is.open(ls, a, d0), Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), Rc.Levels.more(ls, 2n, m), 2n+m, ks), h), w))
-    case Fl.Code.open{+a, +c} Rc.Mode.wrap{+w8}:
-      K.ff(Out(Rc.Mode.wrap{w8}, d0, B), h)
+      u.open(d0, B, ls, a, K.and.l(Rc.Is.open(ls, a, d0), Rc.Same.code(c, t, Rc.Code.one(d0), Rc.Levels.more(ls, 2n, m), 2n+m, ks), h), walk(c, t, B, Rc.Code.one(d0), Rc.Levels.more(ls, 2n, m), 2n+m, ks, K.and.r(Rc.Is.open(ls, a, d0), Rc.Same.code(c, t, Rc.Code.one(d0), Rc.Levels.more(ls, 2n, m), 2n+m, ks), h), w))
+    case Fl.Code.open{_, _} Rc.Mode.wrap{_}:
+      K.ff(Out(t, d0, B), h)
     case Fl.Code.split{+q, +a, +c} Rc.Mode.same{}:
-      u.split(d0, B, ls, q, a, K.and.l(Rc.Is.split(ls, q, a, d0), Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), Rc.Levels.more(ls, 2n, m), 2n+m, ks), h), walk(c, Rc.Mode.same{}, B, Rc.Code.one(d0), Rc.Levels.more(ls, 2n, m), 2n+m, ks, K.and.r(Rc.Is.split(ls, q, a, d0), Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), Rc.Levels.more(ls, 2n, m), 2n+m, ks), h), w))
-    case Fl.Code.split{+q, +a, +c} Rc.Mode.wrap{+w8}:
-      K.ff(Out(Rc.Mode.wrap{w8}, d0, B), h)
+      u.split(d0, B, ls, q, a, K.and.l(Rc.Is.split(ls, q, a, d0), Rc.Same.code(c, t, Rc.Code.one(d0), Rc.Levels.more(ls, 2n, m), 2n+m, ks), h), walk(c, t, B, Rc.Code.one(d0), Rc.Levels.more(ls, 2n, m), 2n+m, ks, K.and.r(Rc.Is.split(ls, q, a, d0), Rc.Same.code(c, t, Rc.Code.one(d0), Rc.Levels.more(ls, 2n, m), 2n+m, ks), h), w))
+    case Fl.Code.split{_, _, _} Rc.Mode.wrap{_}:
+      K.ff(Out(t, d0, B), h)
     case Fl.Code.unpair{+a, +c} Rc.Mode.same{}:
-      u.unpair(d0, B, ls, a, K.and.l(Rc.Is.unpair(ls, a, d0), Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), Rc.Levels.more(ls, 3n, m), 3n+m, ks), h), walk(c, Rc.Mode.same{}, B, Rc.Code.one(d0), Rc.Levels.more(ls, 3n, m), 3n+m, ks, K.and.r(Rc.Is.unpair(ls, a, d0), Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), Rc.Levels.more(ls, 3n, m), 3n+m, ks), h), w))
-    case Fl.Code.unpair{+a, +c} Rc.Mode.wrap{+w8}:
-      K.ff(Out(Rc.Mode.wrap{w8}, d0, B), h)
+      u.unpair(d0, B, ls, a, K.and.l(Rc.Is.unpair(ls, a, d0), Rc.Same.code(c, t, Rc.Code.one(d0), Rc.Levels.more(ls, 3n, m), 3n+m, ks), h), walk(c, t, B, Rc.Code.one(d0), Rc.Levels.more(ls, 3n, m), 3n+m, ks, K.and.r(Rc.Is.unpair(ls, a, d0), Rc.Same.code(c, t, Rc.Code.one(d0), Rc.Levels.more(ls, 3n, m), 3n+m, ks), h), w))
+    case Fl.Code.unpair{_, _} Rc.Mode.wrap{_}:
+      K.ff(Out(t, d0, B), h)
     case Fl.Code.pair{+q, +a, +c} Rc.Mode.same{}:
-      u.pair(d0, B, ls, q, a, K.and.l(Rc.Is.pair(ls, q, a, d0), Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), Rc.Levels.more(ls, 2n, m), 2n+m, ks), h), walk(c, Rc.Mode.same{}, B, Rc.Code.one(d0), Rc.Levels.more(ls, 2n, m), 2n+m, ks, K.and.r(Rc.Is.pair(ls, q, a, d0), Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), Rc.Levels.more(ls, 2n, m), 2n+m, ks), h), w))
-    case Fl.Code.pair{+q, +a, +c} Rc.Mode.wrap{+w8}:
-      K.ff(Out(Rc.Mode.wrap{w8}, d0, B), h)
+      u.pair(d0, B, ls, q, a, K.and.l(Rc.Is.pair(ls, q, a, d0), Rc.Same.code(c, t, Rc.Code.one(d0), Rc.Levels.more(ls, 2n, m), 2n+m, ks), h), walk(c, t, B, Rc.Code.one(d0), Rc.Levels.more(ls, 2n, m), 2n+m, ks, K.and.r(Rc.Is.pair(ls, q, a, d0), Rc.Same.code(c, t, Rc.Code.one(d0), Rc.Levels.more(ls, 2n, m), 2n+m, ks), h), w))
+    case Fl.Code.pair{_, _, _} Rc.Mode.wrap{_}:
+      K.ff(Out(t, d0, B), h)
     case Fl.Code.data{+a, +c} Rc.Mode.same{}:
-      u.data(d0, B, ls, a, K.and.l(Rc.Is.data(ls, a, d0), Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), ls, m, ks), h), walk(c, Rc.Mode.same{}, B, Rc.Code.one(d0), ls, m, ks, K.and.r(Rc.Is.data(ls, a, d0), Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), ls, m, ks), h), w))
-    case Fl.Code.data{+a, +c} Rc.Mode.wrap{+w8}:
-      K.ff(Out(Rc.Mode.wrap{w8}, d0, B), h)
+      u.data(d0, B, ls, a, K.and.l(Rc.Is.data(ls, a, d0), Rc.Same.code(c, t, Rc.Code.one(d0), ls, m, ks), h), walk(c, t, B, Rc.Code.one(d0), ls, m, ks, K.and.r(Rc.Is.data(ls, a, d0), Rc.Same.code(c, t, Rc.Code.one(d0), ls, m, ks), h), w))
+    case Fl.Code.data{_, _} Rc.Mode.wrap{_}:
+      K.ff(Out(t, d0, B), h)
     case Fl.Code.rfl{+a, +c} Rc.Mode.same{}:
-      u.rfl(d0, B, ls, a, K.and.l(Rc.Is.rfl(ls, a, d0), Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), ls, m, ks), h), walk(c, Rc.Mode.same{}, B, Rc.Code.one(d0), ls, m, ks, K.and.r(Rc.Is.rfl(ls, a, d0), Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), ls, m, ks), h), w))
-    case Fl.Code.rfl{+a, +c} Rc.Mode.wrap{+w8}:
-      K.ff(Out(Rc.Mode.wrap{w8}, d0, B), h)
+      u.rfl(d0, B, ls, a, K.and.l(Rc.Is.rfl(ls, a, d0), Rc.Same.code(c, t, Rc.Code.one(d0), ls, m, ks), h), walk(c, t, B, Rc.Code.one(d0), ls, m, ks, K.and.r(Rc.Is.rfl(ls, a, d0), Rc.Same.code(c, t, Rc.Code.one(d0), ls, m, ks), h), w))
+    case Fl.Code.rfl{_, _} Rc.Mode.wrap{_}:
+      K.ff(Out(t, d0, B), h)
     case Fl.Code.mat{+a, +k, +c, +d} Rc.Mode.same{}:
-      u.mat(d0, B, ls, a, k, K.and.l(Rc.Is.mat(ls, a, k, d0), Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), ls, m, ks) && (Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.two(d0), ls, m, ks)), h), walk(c, Rc.Mode.same{}, B, Rc.Code.one(d0), ls, m, ks, K.and.l(Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), ls, m, ks), Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.two(d0), ls, m, ks), K.and.r(Rc.Is.mat(ls, a, k, d0), Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), ls, m, ks) && (Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.two(d0), ls, m, ks)), h)), K.and.l(Fs.Code.jumps(c, B), Fs.Code.jumps(d, B), w)), walk(d, Rc.Mode.same{}, B, Rc.Code.two(d0), ls, m, ks, K.and.r(Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), ls, m, ks), Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.two(d0), ls, m, ks), K.and.r(Rc.Is.mat(ls, a, k, d0), Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), ls, m, ks) && (Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.two(d0), ls, m, ks)), h)), K.and.r(Fs.Code.jumps(c, B), Fs.Code.jumps(d, B), w)))
-    case Fl.Code.mat{+a, +k, +c, +d} Rc.Mode.wrap{+w8}:
-      K.ff(Out(Rc.Mode.wrap{w8}, d0, B), h)
+      u.mat(d0, B, ls, a, k, K.and.l(Rc.Is.mat(ls, a, k, d0), Rc.Same.code(c, t, Rc.Code.one(d0), ls, m, ks) && (Rc.Same.code(d, t, Rc.Code.two(d0), ls, m, ks)), h), walk(c, t, B, Rc.Code.one(d0), ls, m, ks, K.and.l(Rc.Same.code(c, t, Rc.Code.one(d0), ls, m, ks), Rc.Same.code(d, t, Rc.Code.two(d0), ls, m, ks), K.and.r(Rc.Is.mat(ls, a, k, d0), Rc.Same.code(c, t, Rc.Code.one(d0), ls, m, ks) && (Rc.Same.code(d, t, Rc.Code.two(d0), ls, m, ks)), h)), K.and.l(Fs.Code.jumps(c, B), Fs.Code.jumps(d, B), w)), walk(d, t, B, Rc.Code.two(d0), ls, m, ks, K.and.r(Rc.Same.code(c, t, Rc.Code.one(d0), ls, m, ks), Rc.Same.code(d, t, Rc.Code.two(d0), ls, m, ks), K.and.r(Rc.Is.mat(ls, a, k, d0), Rc.Same.code(c, t, Rc.Code.one(d0), ls, m, ks) && (Rc.Same.code(d, t, Rc.Code.two(d0), ls, m, ks)), h)), K.and.r(Fs.Code.jumps(c, B), Fs.Code.jumps(d, B), w)))
+    case Fl.Code.mat{_, _, _, _} Rc.Mode.wrap{_}:
+      K.ff(Out(t, d0, B), h)
     case Fl.Code.norm{+a, +c} Rc.Mode.same{}:
-      u.norm(d0, B, ls, a, K.and.l(Rc.Is.norm(ls, a, d0), Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), Rc.Levels.more(ls, 1n, m), 1n+m, ks), h), walk(c, Rc.Mode.same{}, B, Rc.Code.one(d0), Rc.Levels.more(ls, 1n, m), 1n+m, ks, K.and.r(Rc.Is.norm(ls, a, d0), Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), Rc.Levels.more(ls, 1n, m), 1n+m, ks), h), w))
-    case Fl.Code.norm{+a, +c} Rc.Mode.wrap{+w8}:
-      K.ff(Out(Rc.Mode.wrap{w8}, d0, B), h)
+      u.norm(d0, B, ls, a, K.and.l(Rc.Is.norm(ls, a, d0), Rc.Same.code(c, t, Rc.Code.one(d0), Rc.Levels.more(ls, 1n, m), 1n+m, ks), h), walk(c, t, B, Rc.Code.one(d0), Rc.Levels.more(ls, 1n, m), 1n+m, ks, K.and.r(Rc.Is.norm(ls, a, d0), Rc.Same.code(c, t, Rc.Code.one(d0), Rc.Levels.more(ls, 1n, m), 1n+m, ks), h), w))
+    case Fl.Code.norm{_, _} Rc.Mode.wrap{_}:
+      K.ff(Out(t, d0, B), h)
     case Fl.Code.arm{+a, +k, +n0, +c, +o, +d} Rc.Mode.same{}:
-      u.arm(d0, B, ls, a, k, n0, K.and.l(Rc.Is.arm(ls, a, k, n0, d0), Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), Rc.Levels.more(ls, n0, m), Nat.add(n0, m), ks) && (Rc.Same.code(o, Rc.Mode.same{}, Rc.Code.two(d0), ls, m, ks) && (Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.three(d0), ls, m, ks))), h), walk(c, Rc.Mode.same{}, B, Rc.Code.one(d0), Rc.Levels.more(ls, n0, m), Nat.add(n0, m), ks, K.and.l(Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), Rc.Levels.more(ls, n0, m), Nat.add(n0, m), ks), Rc.Same.code(o, Rc.Mode.same{}, Rc.Code.two(d0), ls, m, ks) && (Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.three(d0), ls, m, ks)), K.and.r(Rc.Is.arm(ls, a, k, n0, d0), Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), Rc.Levels.more(ls, n0, m), Nat.add(n0, m), ks) && (Rc.Same.code(o, Rc.Mode.same{}, Rc.Code.two(d0), ls, m, ks) && (Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.three(d0), ls, m, ks))), h)), K.and.l(Fs.Code.jumps(c, B), Fs.Code.jumps(o, B), K.and.l(Fs.Code.jumps(c, B) && Fs.Code.jumps(o, B), Fs.Code.jumps(d, B), w))), walk(o, Rc.Mode.same{}, B, Rc.Code.two(d0), ls, m, ks, K.and.l(Rc.Same.code(o, Rc.Mode.same{}, Rc.Code.two(d0), ls, m, ks), Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.three(d0), ls, m, ks), K.and.r(Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), Rc.Levels.more(ls, n0, m), Nat.add(n0, m), ks), Rc.Same.code(o, Rc.Mode.same{}, Rc.Code.two(d0), ls, m, ks) && (Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.three(d0), ls, m, ks)), K.and.r(Rc.Is.arm(ls, a, k, n0, d0), Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), Rc.Levels.more(ls, n0, m), Nat.add(n0, m), ks) && (Rc.Same.code(o, Rc.Mode.same{}, Rc.Code.two(d0), ls, m, ks) && (Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.three(d0), ls, m, ks))), h))), K.and.r(Fs.Code.jumps(c, B), Fs.Code.jumps(o, B), K.and.l(Fs.Code.jumps(c, B) && Fs.Code.jumps(o, B), Fs.Code.jumps(d, B), w))), walk(d, Rc.Mode.same{}, B, Rc.Code.three(d0), ls, m, ks, K.and.r(Rc.Same.code(o, Rc.Mode.same{}, Rc.Code.two(d0), ls, m, ks), Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.three(d0), ls, m, ks), K.and.r(Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), Rc.Levels.more(ls, n0, m), Nat.add(n0, m), ks), Rc.Same.code(o, Rc.Mode.same{}, Rc.Code.two(d0), ls, m, ks) && (Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.three(d0), ls, m, ks)), K.and.r(Rc.Is.arm(ls, a, k, n0, d0), Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), Rc.Levels.more(ls, n0, m), Nat.add(n0, m), ks) && (Rc.Same.code(o, Rc.Mode.same{}, Rc.Code.two(d0), ls, m, ks) && (Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.three(d0), ls, m, ks))), h))), K.and.r(Fs.Code.jumps(c, B) && Fs.Code.jumps(o, B), Fs.Code.jumps(d, B), w)))
-    case Fl.Code.arm{+a, +k, +n0, +c, +o, +d} Rc.Mode.wrap{+w8}:
-      K.ff(Out(Rc.Mode.wrap{w8}, d0, B), h)
+      u.arm(d0, B, ls, a, k, n0, K.and.l(Rc.Is.arm(ls, a, k, n0, d0), Rc.Same.code(c, t, Rc.Code.one(d0), Rc.Levels.more(ls, n0, m), Nat.add(n0, m), ks) && (Rc.Same.code(o, t, Rc.Code.two(d0), ls, m, ks) && (Rc.Same.code(d, t, Rc.Code.three(d0), ls, m, ks))), h), walk(c, t, B, Rc.Code.one(d0), Rc.Levels.more(ls, n0, m), Nat.add(n0, m), ks, K.and.l(Rc.Same.code(c, t, Rc.Code.one(d0), Rc.Levels.more(ls, n0, m), Nat.add(n0, m), ks), Rc.Same.code(o, t, Rc.Code.two(d0), ls, m, ks) && (Rc.Same.code(d, t, Rc.Code.three(d0), ls, m, ks)), K.and.r(Rc.Is.arm(ls, a, k, n0, d0), Rc.Same.code(c, t, Rc.Code.one(d0), Rc.Levels.more(ls, n0, m), Nat.add(n0, m), ks) && (Rc.Same.code(o, t, Rc.Code.two(d0), ls, m, ks) && (Rc.Same.code(d, t, Rc.Code.three(d0), ls, m, ks))), h)), K.and.l(Fs.Code.jumps(c, B), Fs.Code.jumps(o, B), K.and.l(Fs.Code.jumps(c, B) && Fs.Code.jumps(o, B), Fs.Code.jumps(d, B), w))), walk(o, t, B, Rc.Code.two(d0), ls, m, ks, K.and.l(Rc.Same.code(o, t, Rc.Code.two(d0), ls, m, ks), Rc.Same.code(d, t, Rc.Code.three(d0), ls, m, ks), K.and.r(Rc.Same.code(c, t, Rc.Code.one(d0), Rc.Levels.more(ls, n0, m), Nat.add(n0, m), ks), Rc.Same.code(o, t, Rc.Code.two(d0), ls, m, ks) && (Rc.Same.code(d, t, Rc.Code.three(d0), ls, m, ks)), K.and.r(Rc.Is.arm(ls, a, k, n0, d0), Rc.Same.code(c, t, Rc.Code.one(d0), Rc.Levels.more(ls, n0, m), Nat.add(n0, m), ks) && (Rc.Same.code(o, t, Rc.Code.two(d0), ls, m, ks) && (Rc.Same.code(d, t, Rc.Code.three(d0), ls, m, ks))), h))), K.and.r(Fs.Code.jumps(c, B), Fs.Code.jumps(o, B), K.and.l(Fs.Code.jumps(c, B) && Fs.Code.jumps(o, B), Fs.Code.jumps(d, B), w))), walk(d, t, B, Rc.Code.three(d0), ls, m, ks, K.and.r(Rc.Same.code(o, t, Rc.Code.two(d0), ls, m, ks), Rc.Same.code(d, t, Rc.Code.three(d0), ls, m, ks), K.and.r(Rc.Same.code(c, t, Rc.Code.one(d0), Rc.Levels.more(ls, n0, m), Nat.add(n0, m), ks), Rc.Same.code(o, t, Rc.Code.two(d0), ls, m, ks) && (Rc.Same.code(d, t, Rc.Code.three(d0), ls, m, ks)), K.and.r(Rc.Is.arm(ls, a, k, n0, d0), Rc.Same.code(c, t, Rc.Code.one(d0), Rc.Levels.more(ls, n0, m), Nat.add(n0, m), ks) && (Rc.Same.code(o, t, Rc.Code.two(d0), ls, m, ks) && (Rc.Same.code(d, t, Rc.Code.three(d0), ls, m, ks))), h))), K.and.r(Fs.Code.jumps(c, B) && Fs.Code.jumps(o, B), Fs.Code.jumps(d, B), w)))
+    case Fl.Code.arm{_, _, _, _, _, _} Rc.Mode.wrap{_}:
+      K.ff(Out(t, d0, B), h)
     case Fl.Code.more{+a, +c, +d} Rc.Mode.same{}:
-      u.more(d0, B, ls, a, K.and.l(Rc.Is.more(ls, a, d0), Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), ls, m, ks) && (Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.two(d0), ls, m, ks)), h), walk(c, Rc.Mode.same{}, B, Rc.Code.one(d0), ls, m, ks, K.and.l(Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), ls, m, ks), Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.two(d0), ls, m, ks), K.and.r(Rc.Is.more(ls, a, d0), Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), ls, m, ks) && (Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.two(d0), ls, m, ks)), h)), K.and.l(Fs.Code.jumps(c, B), Fs.Code.jumps(d, B), w)), walk(d, Rc.Mode.same{}, B, Rc.Code.two(d0), ls, m, ks, K.and.r(Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), ls, m, ks), Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.two(d0), ls, m, ks), K.and.r(Rc.Is.more(ls, a, d0), Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), ls, m, ks) && (Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.two(d0), ls, m, ks)), h)), K.and.r(Fs.Code.jumps(c, B), Fs.Code.jumps(d, B), w)))
-    case Fl.Code.more{+a, +c, +d} Rc.Mode.wrap{+w8}:
-      K.ff(Out(Rc.Mode.wrap{w8}, d0, B), h)
+      u.more(d0, B, ls, a, K.and.l(Rc.Is.more(ls, a, d0), Rc.Same.code(c, t, Rc.Code.one(d0), ls, m, ks) && (Rc.Same.code(d, t, Rc.Code.two(d0), ls, m, ks)), h), walk(c, t, B, Rc.Code.one(d0), ls, m, ks, K.and.l(Rc.Same.code(c, t, Rc.Code.one(d0), ls, m, ks), Rc.Same.code(d, t, Rc.Code.two(d0), ls, m, ks), K.and.r(Rc.Is.more(ls, a, d0), Rc.Same.code(c, t, Rc.Code.one(d0), ls, m, ks) && (Rc.Same.code(d, t, Rc.Code.two(d0), ls, m, ks)), h)), K.and.l(Fs.Code.jumps(c, B), Fs.Code.jumps(d, B), w)), walk(d, t, B, Rc.Code.two(d0), ls, m, ks, K.and.r(Rc.Same.code(c, t, Rc.Code.one(d0), ls, m, ks), Rc.Same.code(d, t, Rc.Code.two(d0), ls, m, ks), K.and.r(Rc.Is.more(ls, a, d0), Rc.Same.code(c, t, Rc.Code.one(d0), ls, m, ks) && (Rc.Same.code(d, t, Rc.Code.two(d0), ls, m, ks)), h)), K.and.r(Fs.Code.jumps(c, B), Fs.Code.jumps(d, B), w)))
+    case Fl.Code.more{_, _, _} Rc.Mode.wrap{_}:
+      K.ff(Out(t, d0, B), h)
     case Fl.Code.num{+t, +a, +c, +d} Rc.Mode.same{}:
       u.num(d0, B, ls, t, a, K.and.l(Rc.Is.num(ls, t, a, d0), Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), ls, m, ks) && (Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.two(d0), ls, m, ks)), h), walk(c, Rc.Mode.same{}, B, Rc.Code.one(d0), ls, m, ks, K.and.l(Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), ls, m, ks), Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.two(d0), ls, m, ks), K.and.r(Rc.Is.num(ls, t, a, d0), Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), ls, m, ks) && (Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.two(d0), ls, m, ks)), h)), K.and.l(Fs.Code.jumps(c, B), Fs.Code.jumps(d, B), w)), walk(d, Rc.Mode.same{}, B, Rc.Code.two(d0), ls, m, ks, K.and.r(Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), ls, m, ks), Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.two(d0), ls, m, ks), K.and.r(Rc.Is.num(ls, t, a, d0), Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), ls, m, ks) && (Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.two(d0), ls, m, ks)), h)), K.and.r(Fs.Code.jumps(c, B), Fs.Code.jumps(d, B), w)))
-    case Fl.Code.num{+t, +a, +c, +d} Rc.Mode.wrap{+w8}:
-      K.ff(Out(Rc.Mode.wrap{w8}, d0, B), h)
+    case Fl.Code.num{_, _, _, _} Rc.Mode.wrap{+w8}:
+      K.ff(Out(t, d0, B), h)
     case Fl.Code.test{+r, +a, +b, +c, +d} Rc.Mode.same{}:
-      u.test(d0, B, ls, r, a, b, K.and.l(Rc.Is.test(ls, r, a, b, d0), Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), ls, m, ks) && (Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.two(d0), ls, m, ks)), h), walk(c, Rc.Mode.same{}, B, Rc.Code.one(d0), ls, m, ks, K.and.l(Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), ls, m, ks), Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.two(d0), ls, m, ks), K.and.r(Rc.Is.test(ls, r, a, b, d0), Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), ls, m, ks) && (Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.two(d0), ls, m, ks)), h)), K.and.l(Fs.Code.jumps(c, B), Fs.Code.jumps(d, B), w)), walk(d, Rc.Mode.same{}, B, Rc.Code.two(d0), ls, m, ks, K.and.r(Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), ls, m, ks), Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.two(d0), ls, m, ks), K.and.r(Rc.Is.test(ls, r, a, b, d0), Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), ls, m, ks) && (Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.two(d0), ls, m, ks)), h)), K.and.r(Fs.Code.jumps(c, B), Fs.Code.jumps(d, B), w)))
-    case Fl.Code.test{+r, +a, +b, +c, +d} Rc.Mode.wrap{+w8}:
-      K.ff(Out(Rc.Mode.wrap{w8}, d0, B), h)
+      u.test(d0, B, ls, r, a, b, K.and.l(Rc.Is.test(ls, r, a, b, d0), Rc.Same.code(c, t, Rc.Code.one(d0), ls, m, ks) && (Rc.Same.code(d, t, Rc.Code.two(d0), ls, m, ks)), h), walk(c, t, B, Rc.Code.one(d0), ls, m, ks, K.and.l(Rc.Same.code(c, t, Rc.Code.one(d0), ls, m, ks), Rc.Same.code(d, t, Rc.Code.two(d0), ls, m, ks), K.and.r(Rc.Is.test(ls, r, a, b, d0), Rc.Same.code(c, t, Rc.Code.one(d0), ls, m, ks) && (Rc.Same.code(d, t, Rc.Code.two(d0), ls, m, ks)), h)), K.and.l(Fs.Code.jumps(c, B), Fs.Code.jumps(d, B), w)), walk(d, t, B, Rc.Code.two(d0), ls, m, ks, K.and.r(Rc.Same.code(c, t, Rc.Code.one(d0), ls, m, ks), Rc.Same.code(d, t, Rc.Code.two(d0), ls, m, ks), K.and.r(Rc.Is.test(ls, r, a, b, d0), Rc.Same.code(c, t, Rc.Code.one(d0), ls, m, ks) && (Rc.Same.code(d, t, Rc.Code.two(d0), ls, m, ks)), h)), K.and.r(Fs.Code.jumps(c, B), Fs.Code.jumps(d, B), w)))
+    case Fl.Code.test{_, _, _, _, _} Rc.Mode.wrap{_}:
+      K.ff(Out(t, d0, B), h)
     case Fl.Code.len{+a, +c, +d} Rc.Mode.same{}:
       g.len(Rc.Mode.near(ls, a, d0, m), B, ls, m, ks, a, c, d, d0, (+t9 => +d9 => +l9 => +m9 => +k9 => +h9 => +w9 => walk(c, t9, B, d9, l9, m9, k9, h9, w9)), (+t9 => +d9 => +l9 => +m9 => +k9 => +h9 => +w9 => walk(d, t9, B, d9, l9, m9, k9, h9, w9)), {==}, h, w)
-    case Fl.Code.len{+a, +c, +d} Rc.Mode.wrap{+w8}:
-      K.ff(Out(Rc.Mode.wrap{w8}, d0, B), h)
+    case Fl.Code.len{_, _, _} Rc.Mode.wrap{_}:
+      K.ff(Out(t, d0, B), h)
     case Fl.Code.at{+a, +b, +b2, +c, +d} Rc.Mode.same{}:
-      u.at(d0, B, ls, a, b, b2, K.and.l(Rc.Is.at(ls, a, b, b2, d0), Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), Rc.Levels.more(ls, 1n, m), 1n+m, ks) && (Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.two(d0), ls, m, ks)), h), walk(c, Rc.Mode.same{}, B, Rc.Code.one(d0), Rc.Levels.more(ls, 1n, m), 1n+m, ks, K.and.l(Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), Rc.Levels.more(ls, 1n, m), 1n+m, ks), Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.two(d0), ls, m, ks), K.and.r(Rc.Is.at(ls, a, b, b2, d0), Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), Rc.Levels.more(ls, 1n, m), 1n+m, ks) && (Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.two(d0), ls, m, ks)), h)), K.and.l(Fs.Code.jumps(c, B), Fs.Code.jumps(d, B), w)), walk(d, Rc.Mode.same{}, B, Rc.Code.two(d0), ls, m, ks, K.and.r(Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), Rc.Levels.more(ls, 1n, m), 1n+m, ks), Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.two(d0), ls, m, ks), K.and.r(Rc.Is.at(ls, a, b, b2, d0), Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), Rc.Levels.more(ls, 1n, m), 1n+m, ks) && (Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.two(d0), ls, m, ks)), h)), K.and.r(Fs.Code.jumps(c, B), Fs.Code.jumps(d, B), w)))
-    case Fl.Code.at{+a, +b, +b2, +c, +d} Rc.Mode.wrap{Rc.Wrap{None{}, +got, +a9, +x9, +n9, +s9, +i9, +l9, +f9, +zs, +z}}:
+      u.at(d0, B, ls, a, b, b2, K.and.l(Rc.Is.at(ls, a, b, b2, d0), Rc.Same.code(c, t, Rc.Code.one(d0), Rc.Levels.more(ls, 1n, m), 1n+m, ks) && (Rc.Same.code(d, t, Rc.Code.two(d0), ls, m, ks)), h), walk(c, t, B, Rc.Code.one(d0), Rc.Levels.more(ls, 1n, m), 1n+m, ks, K.and.l(Rc.Same.code(c, t, Rc.Code.one(d0), Rc.Levels.more(ls, 1n, m), 1n+m, ks), Rc.Same.code(d, t, Rc.Code.two(d0), ls, m, ks), K.and.r(Rc.Is.at(ls, a, b, b2, d0), Rc.Same.code(c, t, Rc.Code.one(d0), Rc.Levels.more(ls, 1n, m), 1n+m, ks) && (Rc.Same.code(d, t, Rc.Code.two(d0), ls, m, ks)), h)), K.and.l(Fs.Code.jumps(c, B), Fs.Code.jumps(d, B), w)), walk(d, t, B, Rc.Code.two(d0), ls, m, ks, K.and.r(Rc.Same.code(c, t, Rc.Code.one(d0), Rc.Levels.more(ls, 1n, m), 1n+m, ks), Rc.Same.code(d, t, Rc.Code.two(d0), ls, m, ks), K.and.r(Rc.Is.at(ls, a, b, b2, d0), Rc.Same.code(c, t, Rc.Code.one(d0), Rc.Levels.more(ls, 1n, m), 1n+m, ks) && (Rc.Same.code(d, t, Rc.Code.two(d0), ls, m, ks)), h)), K.and.r(Fs.Code.jumps(c, B), Fs.Code.jumps(d, B), w)))
+    case Fl.Code.at{+a, +b, +b2, +c, +d} Rc.Mode.wrap{Rc.Wrap{None{}, _, +a9, _, +n9, _, +i9, _, +f9, +zs, +z}}:
       (walk(c, Rc.Mode.same{}, B, d0, Rc.Levels.add(ls, Some{m}), 1n+m, ks, K.and.l(Rc.Same.code(c, Rc.Mode.same{}, d0, Rc.Levels.add(ls, Some{m}), 1n+m, ks), Rc.Same.code(d, Rc.Mode.same{}, f9, zs, z, ks), K.and.r(Rc.Wrap.is(ls, a9, n9, i9, a, b, b2), Rc.Same.code(c, Rc.Mode.same{}, d0, Rc.Levels.add(ls, Some{m}), 1n+m, ks) && (Rc.Same.code(d, Rc.Mode.same{}, f9, zs, z, ks)), h)), K.and.l(Fs.Code.jumps(c, B), Fs.Code.jumps(d, B), w)), walk(d, Rc.Mode.same{}, B, f9, zs, z, ks, K.and.r(Rc.Same.code(c, Rc.Mode.same{}, d0, Rc.Levels.add(ls, Some{m}), 1n+m, ks), Rc.Same.code(d, Rc.Mode.same{}, f9, zs, z, ks), K.and.r(Rc.Wrap.is(ls, a9, n9, i9, a, b, b2), Rc.Same.code(c, Rc.Mode.same{}, d0, Rc.Levels.add(ls, Some{m}), 1n+m, ks) && (Rc.Same.code(d, Rc.Mode.same{}, f9, zs, z, ks)), h)), K.and.r(Fs.Code.jumps(c, B), Fs.Code.jumps(d, B), w)))
     case Fl.Code.at{+a, +b, +b2, +c, +d} Rc.Mode.wrap{Rc.Wrap{Some{+v9}, False{}, +a9, +x9, +n9, +s9, +i9, +l9, +f9, +zs, +z}}:
       w.at(B, d0, f9, zs, a, b, b2, K.and.l(Rc.Is.at(zs, a, b, b2, f9), Rc.Same.code(c, Rc.Mode.wrap{Rc.Wrap{Some{v9}, True{}, a9, x9, n9, s9, i9, 1n+l9, Rc.Code.one(f9), Rc.Levels.add(zs, Some{z}), 1n+z}}, d0, Rc.Levels.add(ls, None{}), m, ks) && (Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.two(f9), zs, z, ks)), K.and.r(Rc.Wrap.is(ls, a9, n9, i9, a, b, b2), Rc.Is.at(zs, a, b, b2, f9) && (Rc.Same.code(c, Rc.Mode.wrap{Rc.Wrap{Some{v9}, True{}, a9, x9, n9, s9, i9, 1n+l9, Rc.Code.one(f9), Rc.Levels.add(zs, Some{z}), 1n+z}}, d0, Rc.Levels.add(ls, None{}), m, ks) && (Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.two(f9), zs, z, ks))), h)), walk(c, Rc.Mode.wrap{Rc.Wrap{Some{v9}, True{}, a9, x9, n9, s9, i9, 1n+l9, Rc.Code.one(f9), Rc.Levels.add(zs, Some{z}), 1n+z}}, B, d0, Rc.Levels.add(ls, None{}), m, ks, K.and.l(Rc.Same.code(c, Rc.Mode.wrap{Rc.Wrap{Some{v9}, True{}, a9, x9, n9, s9, i9, 1n+l9, Rc.Code.one(f9), Rc.Levels.add(zs, Some{z}), 1n+z}}, d0, Rc.Levels.add(ls, None{}), m, ks), Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.two(f9), zs, z, ks), K.and.r(Rc.Is.at(zs, a, b, b2, f9), Rc.Same.code(c, Rc.Mode.wrap{Rc.Wrap{Some{v9}, True{}, a9, x9, n9, s9, i9, 1n+l9, Rc.Code.one(f9), Rc.Levels.add(zs, Some{z}), 1n+z}}, d0, Rc.Levels.add(ls, None{}), m, ks) && (Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.two(f9), zs, z, ks)), K.and.r(Rc.Wrap.is(ls, a9, n9, i9, a, b, b2), Rc.Is.at(zs, a, b, b2, f9) && (Rc.Same.code(c, Rc.Mode.wrap{Rc.Wrap{Some{v9}, True{}, a9, x9, n9, s9, i9, 1n+l9, Rc.Code.one(f9), Rc.Levels.add(zs, Some{z}), 1n+z}}, d0, Rc.Levels.add(ls, None{}), m, ks) && (Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.two(f9), zs, z, ks))), h))), K.and.l(Fs.Code.jumps(c, B), Fs.Code.jumps(d, B), w)), walk(d, Rc.Mode.same{}, B, Rc.Code.two(f9), zs, z, ks, K.and.r(Rc.Same.code(c, Rc.Mode.wrap{Rc.Wrap{Some{v9}, True{}, a9, x9, n9, s9, i9, 1n+l9, Rc.Code.one(f9), Rc.Levels.add(zs, Some{z}), 1n+z}}, d0, Rc.Levels.add(ls, None{}), m, ks), Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.two(f9), zs, z, ks), K.and.r(Rc.Is.at(zs, a, b, b2, f9), Rc.Same.code(c, Rc.Mode.wrap{Rc.Wrap{Some{v9}, True{}, a9, x9, n9, s9, i9, 1n+l9, Rc.Code.one(f9), Rc.Levels.add(zs, Some{z}), 1n+z}}, d0, Rc.Levels.add(ls, None{}), m, ks) && (Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.two(f9), zs, z, ks)), K.and.r(Rc.Wrap.is(ls, a9, n9, i9, a, b, b2), Rc.Is.at(zs, a, b, b2, f9) && (Rc.Same.code(c, Rc.Mode.wrap{Rc.Wrap{Some{v9}, True{}, a9, x9, n9, s9, i9, 1n+l9, Rc.Code.one(f9), Rc.Levels.add(zs, Some{z}), 1n+z}}, d0, Rc.Levels.add(ls, None{}), m, ks) && (Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.two(f9), zs, z, ks))), h))), K.and.r(Fs.Code.jumps(c, B), Fs.Code.jumps(d, B), w)))
-    case Fl.Code.at{+a, +b, +b2, +c, +d} Rc.Mode.wrap{Rc.Wrap{Some{+v9}, True{}, +a9, +x9, +n9, +s9, +i9, +l9, +f9, +zs, +z}}:
+    case Fl.Code.at{_, _, _, _, _} Rc.Mode.wrap{Rc.Wrap{Some{+v9}, True{}, +a9, +x9, +n9, +s9, +i9, +l9, +f9, +zs, +z}}:
       K.ff(Out(Rc.Mode.wrap{Rc.Wrap{Some{v9}, True{}, a9, x9, n9, s9, i9, l9, f9, zs, z}}, d0, B), h)
     case Fl.Code.put{+a, +b, +b2, +x, +c, +d} Rc.Mode.same{}:
-      u.put(d0, B, ls, a, b, b2, x, K.and.l(Rc.Is.put(ls, a, b, b2, x, d0), Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), Rc.Levels.more(ls, 1n, m), 1n+m, ks) && (Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.two(d0), ls, m, ks)), h), walk(c, Rc.Mode.same{}, B, Rc.Code.one(d0), Rc.Levels.more(ls, 1n, m), 1n+m, ks, K.and.l(Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), Rc.Levels.more(ls, 1n, m), 1n+m, ks), Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.two(d0), ls, m, ks), K.and.r(Rc.Is.put(ls, a, b, b2, x, d0), Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), Rc.Levels.more(ls, 1n, m), 1n+m, ks) && (Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.two(d0), ls, m, ks)), h)), K.and.l(Fs.Code.jumps(c, B), Fs.Code.jumps(d, B), w)), walk(d, Rc.Mode.same{}, B, Rc.Code.two(d0), ls, m, ks, K.and.r(Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), Rc.Levels.more(ls, 1n, m), 1n+m, ks), Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.two(d0), ls, m, ks), K.and.r(Rc.Is.put(ls, a, b, b2, x, d0), Rc.Same.code(c, Rc.Mode.same{}, Rc.Code.one(d0), Rc.Levels.more(ls, 1n, m), 1n+m, ks) && (Rc.Same.code(d, Rc.Mode.same{}, Rc.Code.two(d0), ls, m, ks)), h)), K.and.r(Fs.Code.jumps(c, B), Fs.Code.jumps(d, B), w)))
-    case Fl.Code.put{+a, +b, +b2, +x, +c, +d} Rc.Mode.wrap{Rc.Wrap{Some{+v9}, True{}, +a9, +x9, +n9, +s9, +i9, +l9, +f9, +zs, +z}}:
+      u.put(d0, B, ls, a, b, b2, x, K.and.l(Rc.Is.put(ls, a, b, b2, x, d0), Rc.Same.code(c, t, Rc.Code.one(d0), Rc.Levels.more(ls, 1n, m), 1n+m, ks) && (Rc.Same.code(d, t, Rc.Code.two(d0), ls, m, ks)), h), walk(c, t, B, Rc.Code.one(d0), Rc.Levels.more(ls, 1n, m), 1n+m, ks, K.and.l(Rc.Same.code(c, t, Rc.Code.one(d0), Rc.Levels.more(ls, 1n, m), 1n+m, ks), Rc.Same.code(d, t, Rc.Code.two(d0), ls, m, ks), K.and.r(Rc.Is.put(ls, a, b, b2, x, d0), Rc.Same.code(c, t, Rc.Code.one(d0), Rc.Levels.more(ls, 1n, m), 1n+m, ks) && (Rc.Same.code(d, t, Rc.Code.two(d0), ls, m, ks)), h)), K.and.l(Fs.Code.jumps(c, B), Fs.Code.jumps(d, B), w)), walk(d, t, B, Rc.Code.two(d0), ls, m, ks, K.and.r(Rc.Same.code(c, t, Rc.Code.one(d0), Rc.Levels.more(ls, 1n, m), 1n+m, ks), Rc.Same.code(d, t, Rc.Code.two(d0), ls, m, ks), K.and.r(Rc.Is.put(ls, a, b, b2, x, d0), Rc.Same.code(c, t, Rc.Code.one(d0), Rc.Levels.more(ls, 1n, m), 1n+m, ks) && (Rc.Same.code(d, t, Rc.Code.two(d0), ls, m, ks)), h)), K.and.r(Fs.Code.jumps(c, B), Fs.Code.jumps(d, B), w)))
+    case Fl.Code.put{+a, +b, +b2, +x, +c, +d} Rc.Mode.wrap{Rc.Wrap{Some{+v9}, True{}, +a9, _, +n9, _, +i9, _, +f9, +zs, +z}}:
       (walk(c, Rc.Mode.same{}, B, d0, Rc.Levels.add(ls, Some{m}), 1n+m, ks, K.and.l(Rc.Same.code(c, Rc.Mode.same{}, d0, Rc.Levels.add(ls, Some{m}), 1n+m, ks), Rc.Same.code(d, Rc.Mode.same{}, f9, zs, z, ks), K.and.r(Rc.Atom.is(ls, x, v9), Rc.Same.code(c, Rc.Mode.same{}, d0, Rc.Levels.add(ls, Some{m}), 1n+m, ks) && (Rc.Same.code(d, Rc.Mode.same{}, f9, zs, z, ks)), K.and.r(Rc.Wrap.is(ls, a9, n9, i9, a, b, b2), Rc.Atom.is(ls, x, v9) && (Rc.Same.code(c, Rc.Mode.same{}, d0, Rc.Levels.add(ls, Some{m}), 1n+m, ks) && (Rc.Same.code(d, Rc.Mode.same{}, f9, zs, z, ks))), h))), K.and.l(Fs.Code.jumps(c, B), Fs.Code.jumps(d, B), w)), walk(d, Rc.Mode.same{}, B, f9, zs, z, ks, K.and.r(Rc.Same.code(c, Rc.Mode.same{}, d0, Rc.Levels.add(ls, Some{m}), 1n+m, ks), Rc.Same.code(d, Rc.Mode.same{}, f9, zs, z, ks), K.and.r(Rc.Atom.is(ls, x, v9), Rc.Same.code(c, Rc.Mode.same{}, d0, Rc.Levels.add(ls, Some{m}), 1n+m, ks) && (Rc.Same.code(d, Rc.Mode.same{}, f9, zs, z, ks)), K.and.r(Rc.Wrap.is(ls, a9, n9, i9, a, b, b2), Rc.Atom.is(ls, x, v9) && (Rc.Same.code(c, Rc.Mode.same{}, d0, Rc.Levels.add(ls, Some{m}), 1n+m, ks) && (Rc.Same.code(d, Rc.Mode.same{}, f9, zs, z, ks))), h))), K.and.r(Fs.Code.jumps(c, B), Fs.Code.jumps(d, B), w)))
-    case Fl.Code.put{+a, +b, +b2, +x, +c, +d} Rc.Mode.wrap{Rc.Wrap{None{}, True{}, +a9, +x9, +n9, +s9, +i9, +l9, +f9, +zs, +z}}:
+    case Fl.Code.put{+a, +b, +b2, _, +c, +d} Rc.Mode.wrap{Rc.Wrap{None{}, True{}, +a9, +x9, +n9, +s9, +i9, +l9, +f9, +zs, +z}}:
       K.ff(Out(Rc.Mode.wrap{Rc.Wrap{None{}, True{}, a9, x9, n9, s9, i9, l9, f9, zs, z}}, d0, B), K.and.l(False{}, Rc.Same.code(c, Rc.Mode.same{}, d0, Rc.Levels.add(ls, Some{m}), 1n+m, ks) && (Rc.Same.code(d, Rc.Mode.same{}, f9, zs, z, ks)), K.and.r(Rc.Wrap.is(ls, a9, n9, i9, a, b, b2), False{} && (Rc.Same.code(c, Rc.Mode.same{}, d0, Rc.Levels.add(ls, Some{m}), 1n+m, ks) && (Rc.Same.code(d, Rc.Mode.same{}, f9, zs, z, ks))), h)))
-    case Fl.Code.put{+a, +b, +b2, +x, +c, +d} Rc.Mode.wrap{Rc.Wrap{+v9, False{}, +a9, +x9, +n9, +s9, +i9, +l9, +f9, +zs, +z}}:
+    case Fl.Code.put{_, _, _, _, _, _} Rc.Mode.wrap{Rc.Wrap{+v9, False{}, +a9, +x9, +n9, +s9, +i9, +l9, +f9, +zs, +z}}:
       K.ff(Out(Rc.Mode.wrap{Rc.Wrap{v9, False{}, a9, x9, n9, s9, i9, l9, f9, zs, z}}, d0, B), h)
     case Fl.Code.ret{+a} Rc.Mode.same{}:
       u.ret(d0, B, ls, a, h)
-    case Fl.Code.ret{+a} Rc.Mode.wrap{+w8}:
-      K.ff(Out(Rc.Mode.wrap{w8}, d0, B), h)
+    case Fl.Code.ret{_} Rc.Mode.wrap{_}:
+      K.ff(Out(t, d0, B), h)
     case Fl.Code.eval{+a} Rc.Mode.same{}:
       u.eval(d0, B, ls, a, h)
-    case Fl.Code.eval{+a} Rc.Mode.wrap{+w8}:
-      K.ff(Out(Rc.Mode.wrap{w8}, d0, B), h)
+    case Fl.Code.eval{_} Rc.Mode.wrap{_}:
+      K.ff(Out(t, d0, B), h)
     case Fl.Code.app{+q, +a, +b} Rc.Mode.same{}:
       u.app(d0, B, ls, q, a, b, h)
-    case Fl.Code.app{+q, +a, +b} Rc.Mode.wrap{+w8}:
-      K.ff(Out(Rc.Mode.wrap{w8}, d0, B), h)
+    case Fl.Code.app{_, _, _} Rc.Mode.wrap{_}:
+      K.ff(Out(t, d0, B), h)
     case Fl.Code.apply{+q, +a, +b} Rc.Mode.same{}:
       u.apply(d0, B, ls, q, a, b, h)
-    case Fl.Code.apply{+q, +a, +b} Rc.Mode.wrap{+w8}:
-      K.ff(Out(Rc.Mode.wrap{w8}, d0, B), h)
+    case Fl.Code.apply{_, _, _} Rc.Mode.wrap{_}:
+      K.ff(Out(t, d0, B), h)
     case Fl.Code.jump{+f, +l} Rc.Mode.same{}:
       u.jump(d0, B, ls, f, l, h, w)
-    case Fl.Code.jump{+f, +l} Rc.Mode.wrap{+w8}:
-      K.ff(Out(Rc.Mode.wrap{w8}, d0, B), h)
+    case Fl.Code.jump{_, _} Rc.Mode.wrap{_}:
+      K.ff(Out(t, d0, B), h)
     case Fl.Code.min{+a, +b} Rc.Mode.same{}:
       u.min(d0, B, ls, a, b, h)
-    case Fl.Code.min{+a, +b} Rc.Mode.wrap{+w8}:
-      K.ff(Out(Rc.Mode.wrap{w8}, d0, B), h)
+    case Fl.Code.min{_, _} Rc.Mode.wrap{_}:
+      K.ff(Out(t, d0, B), h)
     case Fl.Code.stuck{} Rc.Mode.same{}:
       u.stuck(d0, B, ls, h)
-    case Fl.Code.stuck{} Rc.Mode.wrap{+w8}:
-      K.ff(Out(Rc.Mode.wrap{w8}, d0, B), h)
+    case Fl.Code.stuck{} Rc.Mode.wrap{_}:
+      K.ff(Out(t, d0, B), h)

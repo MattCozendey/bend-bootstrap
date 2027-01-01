@@ -26,9 +26,9 @@ import ./arr_tree.bend as At
 def Drops(oks: List<&2, Bool>, +ans: List<&2, Bool>) -> Data:
   match oks:
     case Nil{}:
-      {ans == Nil{} : List<&2, Bool>}
+      {ans == oks : List<&2, Bool>}
     case Con{+x, +rest}:
-      Sp.Alt({ans == Con{x, rest} : List<&2, Bool>}, Drops(rest, ans))
+      Sp.Alt({ans == oks : List<&2, Bool>}, Drops(rest, ans))
 
 # only the word for the memory of arrays may differ
 def Only(+m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>) -> Data:
@@ -52,10 +52,10 @@ def drops.trans(oks: List<&2, Bool>, +ans: List<&2, Bool>, +more: List<&2, Bool>
     case Nil{} e:
       %e : Drops(_, more)
       b
-    case Con{+x, +rest} Inl{e}:
+    case Con{_, _} Inl{e}:
       %e : Drops(_, more)
       b
-    case Con{+x, +rest} Inr{a0}:
+    case Con{_, +rest} Inr{a0}:
       Inr{drops.trans(rest, ans, more, a0, b)}
 
 def only.trans(+m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>, +o: List<&2, Nt.Wd>, a: Only(m, n), b: Only(n, o)) -> Only(m, o):

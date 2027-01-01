@@ -47,7 +47,7 @@ def words.same(+pages: Nat) -> {Nat.mul(pages, Nt.Page.words()) == A.Pages.words
 # a cell has a word
 def none.fits(y: Nt.Cell, h: {Nt.Cell.fits(y, 0n, Nil{}) == True{} : Bool}) -> {False{} == True{} : Bool}:
   match y:
-    case Nt.Cell.ctor{+k, +m0}:
+    case Nt.Cell.ctor{_, +m0}:
       K.and.r(Nat.is_eq(m0, 0n), False{}, K.and.l(Nat.is_eq(m0, 0n) && False{}, True{}, K.and.l(Nat.is_eq(m0, 0n) && False{} && True{}, True{}, h)))
     case Nt.Cell.pair{Bk.Quan.Q0{}}:
       h

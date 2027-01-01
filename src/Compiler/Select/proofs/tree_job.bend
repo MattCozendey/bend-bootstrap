@@ -203,7 +203,7 @@ def after.le(+a: Nat, +b: Nat, h: Ss.Here, k: Ss.Here, +le: Gc.Le(a, b), one: Ss
 # what is found after a words more
 def finds.after(+x: Ss.Fix, +a: Nat, +b: Nat, +c: Nat, +h: Ss.Here, +k: Ss.Here, o: Maybe<&2, Fl.Val>, +r: Nt.Res, +one: Ss.Here.after(a, h, k), +le: Gc.Le(Nat.add(a, b), c), g: Ts.Finds(x, b, k, o, r)) -> Ts.Finds(x, c, h, o, r):
   match o g:
-    case Some{+v} Tuple{tg, Tuple{+w, Tuple{+m, Tuple{e, Tuple{live, Tuple{two, holds}}}}}}:
+    case Some{_} Tuple{tg, Tuple{+w, Tuple{+m, Tuple{e, Tuple{live, Tuple{two, holds}}}}}}:
       (tg, (w, (m, (e, (live, (after.le(Nat.add(a, b), c, h, m, le, Rk.after.join(a, b, h, k, m, one, two)), holds))))))
     case None{} Tuple{+m, Tuple{e, Tuple{live, two}}}:
       (m, (e, (live, after.le(Nat.add(a, b), c, h, m, le, Rk.after.join(a, b, h, k, m, one, two)))))

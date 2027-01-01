@@ -146,7 +146,7 @@ def defs_book(ds: List<&2, Bk.Def>, +cs: List<&2, List<&2, Word(8n)>>) -> {L.Com
 
 def whole_book(n: Sl.Sizes, +ds: List<&2, Bk.Def>) -> {L.Commands.book(Sl.Commands.whole(n, ds), Nil{}) == W.Write.book(ds) : List<&2, Word(8n)>}:
   match n:
-    case Sl.Sizes{a, b, c, d}:
+    case Sl.Sizes{_, _, _, _}:
       defs_book(ds, Nil{})
 
 def whole_read(+n: Sl.Sizes, +ds: List<&2, Bk.Def>) -> {Bk.Book.read(L.Commands.book(Sl.Commands.whole(n, ds), Nil{})) == Some{ds} : Maybe<List<&2, Bk.Def>>}:

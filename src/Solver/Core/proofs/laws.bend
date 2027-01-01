@@ -95,17 +95,17 @@ type Known<-ds: List<&2, Bk.Def>, -i: Nat, -d: Bk.Def> is Data:
 def known_good(+ds: List<&2, Bk.Def>, +i: Nat, +d: Bk.Def, at: {List.get(&2, Bk.Def, ds, i) == Some{d} : Maybe<&2, Bk.Def>}, h: Known<ds, i, d>) -> La.Good<ds, i>:
   match d h:
     case Bk.Def{+k, +T, +v, +o} Known{fi, pT, pv, ec, lv}:
-      La.Good{Bk.Def{k, T, v, o}, at,
+      La.Good{d, at,
         (Th.Def.Typed{k, T, v, o, TD.TypedD.th(ds, Nil{}, T, Th.Term.T1(), pT), TD.TypedD.th(ds, Nil{}, v, T, pv), ec, {==}}, lv), fi}
 
 def good_at(m: Maybe<&2, Bk.Def>, +ds: List<&2, Bk.Def>, +i: Nat, +e: {List.get(&2, Bk.Def, ds, i) == m : Maybe<&2, Bk.Def>}, g: I.Good<ds, i>) -> La.Good<ds, i>:
   match m g:
-    case None{} I.Good{k, T, v, o, at, fi, pT, pv, ec, lv}:
-      K.none.some(Bk.Def, La.Good<ds, i>, Bk.Def{k, T, v, o}, Equal.trans(Maybe<&2, Bk.Def>, None{}, List.get(&2, Bk.Def, ds, i), Some{Bk.Def{k, T, v, o}}, Equal.sym(Maybe<&2, Bk.Def>, List.get(&2, Bk.Def, ds, i), None{}, e), at))
+    case None{} I.Good{k, T, v, o, at, _, _, _, _, _}:
+      K.none.some(Bk.Def, La.Good<ds, i>, Bk.Def{k, T, v, o}, Equal.trans(Maybe<&2, Bk.Def>, m, List.get(&2, Bk.Def, ds, i), Some{Bk.Def{k, T, v, o}}, Equal.sym(Maybe<&2, Bk.Def>, List.get(&2, Bk.Def, ds, i), m, e), at))
     case Some{+d} I.Good{k, T, v, o, at, fi, pT, pv, ec, lv}:
       known_good(ds, i, d, e,
         (%Equal.sym(Bk.Def, d, Bk.Def{k, T, v, o},
-            K.some.inj(Bk.Def, d, Bk.Def{k, T, v, o}, Equal.trans(Maybe<&2, Bk.Def>, Some{d}, List.get(&2, Bk.Def, ds, i), Some{Bk.Def{k, T, v, o}}, Equal.sym(Maybe<&2, Bk.Def>, List.get(&2, Bk.Def, ds, i), Some{d}, e), at))) : Known<ds, i, _>;
+            K.some.inj(Bk.Def, d, Bk.Def{k, T, v, o}, Equal.trans(Maybe<&2, Bk.Def>, m, List.get(&2, Bk.Def, ds, i), Some{Bk.Def{k, T, v, o}}, Equal.sym(Maybe<&2, Bk.Def>, List.get(&2, Bk.Def, ds, i), m, e), at))) : Known<ds, i, _>;
          Known{fi, pT, pv, ec, lv}))
 
 def good_of(+ds: List<&2, Bk.Def>, +i: Nat, g: I.Good<ds, i>) -> La.Good<ds, i>:
@@ -113,7 +113,7 @@ def good_of(+ds: List<&2, Bk.Def>, +i: Nat, g: I.Good<ds, i>) -> La.Good<ds, i>:
 
 def good_lt(-ds: List<&2, Bk.Def>, +i: Nat, g: I.Good<ds, i>, +dl: List<&2, Bk.Def>, el: {ds == dl : List<&2, Bk.Def>}) -> {Nat.is_lt(i, List.length(&2, Bk.Def, dl)) == True{} : Bool}:
   match g:
-    case I.Good{k, T, v, o, at, fi, pT, pv, ec, lv}:
+    case I.Good{k, T, v, o, at, _, _, _, _, _}:
       get_lt(Bk.Def, dl, i, Bk.Def{k, T, v, o}, (%el : {List.get(&2, Bk.Def, _, i) == Some{Bk.Def{k, T, v, o}} : Maybe<&2, Bk.Def>}; at))
 
 def told_at(+ds: List<&2, Bk.Def>, +i: U32, nb: {N.fits(32n, List.length(&2, Bk.Def, ds)) == True{} : Bool}, +j: Nat, ps: St.Placed(ds, Co.Self(U.U(List.length(&2, Bk.Def, ds)), i), j), +g: I.Good<ds, j>) -> I.Good<ds, U32.to_nat(i)>:
@@ -197,16 +197,16 @@ def drop(n: Nat, ds: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
     case 0n ds:
       ds
     case 1n+_ Nil{}:
-      Nil{}
+      ds
     case 1n+p Con{_, t}:
       drop(p, t)
 
 def drop_at(p: Nat, ds: List<&2, Bk.Def>, +d: Bk.Def, h: {List.get(&2, Bk.Def, ds, p) == Some{d} : Maybe<&2, Bk.Def>}) -> {drop(p, ds) == Con{d, drop(1n+p, ds)} : List<&2, Bk.Def>}:
   match p ds:
     case p Nil{}:
-      K.none.some(Bk.Def, {drop(p, Nil{}) == Con{d, drop(1n+p, Nil{})} : List<&2, Bk.Def>}, d, h)
+      K.none.some(Bk.Def, {drop(p, ds) == Con{d, drop(1n+p, ds)} : List<&2, Bk.Def>}, d, h)
     case 0n Con{+x, +t}:
-      %K.some.inj(Bk.Def, x, d, h) : {Con{x, t} == Con{_, t} : List<&2, Bk.Def>}
+      %K.some.inj(Bk.Def, x, d, h) : {ds == Con{_, t} : List<&2, Bk.Def>}
       {==}
     case 1n+p Con{_, t}:
       drop_at(p, t, d, h)
@@ -220,7 +220,7 @@ def drop_all(ds: List<&2, Bk.Def>) -> {drop(List.length(&2, Bk.Def, ds), ds) == 
 
 def defs_next(+ds: List<&2, Bk.Def>, +p: Nat, g: La.Good<ds, p>, rest: D.Defs.Good(ds, 1n+p, drop(1n+p, ds))) -> D.Defs.Good(ds, p, drop(p, ds)):
   match g:
-    case La.Good{+d, at, good, first}:
+    case La.Good{+d, at, good, _}:
       %Equal.sym(List<&2, Bk.Def>, drop(p, ds), Con{d, drop(1n+p, ds)}, drop_at(p, ds, d, at)) : D.Defs.Good(ds, p, _)
       (good, rest)
 
@@ -261,7 +261,7 @@ def founds_at(n: Nat, -ds: List<&2, Bk.Def>, fs: La.Founds(ds, n), +i: Nat, h: {
 
 def first_of(-ds: List<&2, Bk.Def>, -i: Nat, -d: Bk.Def, h: {List.get(&2, Bk.Def, ds, i) == Some{d} : Maybe<&2, Bk.Def>}, g: La.Good<ds, i>) -> {Lv.Book.index(ds, La.Def.name(d)) == Some{i} : Maybe<&2, Nat>}:
   match g:
-    case La.Good{d2, at, good, first}:
+    case La.Good{d2, at, _, first}:
       %K.some.inj(Bk.Def, d2, d, Equal.trans(Maybe<&2, Bk.Def>, Some{d2}, List.get(&2, Bk.Def, ds, i), Some{d}, Equal.sym(Maybe<&2, Bk.Def>, List.get(&2, Bk.Def, ds, i), Some{d2}, at), h)) :
         {Lv.Book.index(ds, La.Def.name(_)) == Some{i} : Maybe<&2, Nat>}
       first

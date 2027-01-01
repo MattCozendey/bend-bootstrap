@@ -56,8 +56,8 @@ def each.valid(bs: List<&2, Fl.Block>, gs: List<&2, Nt.Fun>, +w: Nt.Home, +us: L
   match bs gs:
     case Nil{} Nil{}:
       {==}
-    case Nil{} Con{+g, +r}:
-      Empty.absurd(V.T(Nt.Fun.all_valid(Con{g, r}, fs, V.Depths())), each)
+    case Nil{} Con{_, _}:
+      Empty.absurd(V.T(Nt.Fun.all_valid(gs, fs, V.Depths())), each)
     case Con{_, _} Nil{}:
       {==}
     case Con{+b, +rest} Con{+g, +r}:
@@ -139,8 +139,8 @@ def are.each(bs: List<&2, Fl.Block>, gs: List<&2, Nt.Fun>, +w: Nt.Home, +us: Lis
   match bs gs:
     case Nil{} Nil{}:
       {==}
-    case Nil{} Con{+g, +r}:
-      Empty.absurd(V.T(Nt.Fun.are_of(Con{g, r}, h, u)), each)
+    case Nil{} Con{_, _}:
+      Empty.absurd(V.T(Nt.Fun.are_of(gs, h, u)), each)
     case Con{_, _} Nil{}:
       {==}
     case Con{+b, +rest} Con{+g, +r}:

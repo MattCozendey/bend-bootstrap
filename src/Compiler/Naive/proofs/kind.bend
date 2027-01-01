@@ -22,7 +22,7 @@ def waits.ev(w: W.WR) -> {El.Eval.waits(W.ev(w)) == Ar.is_wait(w) : Bool}:
 def fun.eq(v: Bk.Term) -> {Nv.Term.is_fun(v) == Ar.is_wait(W.WP(v, Nil{}, Nil{})) : Bool}:
   match v:
     case Bk.Term.App{+q, +f, Bk.Term.Var{+i}}:
-      +t = {Bk.Term.App{q, f, Bk.Term.Var{i}} : Bk.Term}
+      +t = {v : Bk.Term}
       Equal.trans(Bool, El.Eval.waits(El.Eval.walk(t, Nil{}, Nil{})), El.Eval.waits(W.ev(W.WP(t, Nil{}, Nil{}))), Ar.is_wait(W.WP(t, Nil{}, Nil{})),
         Equal.cong(Maybe<Maybe<Bk.Term>>, Bool, m => El.Eval.waits(m), El.Eval.walk(t, Nil{}, Nil{}), W.ev(W.WP(t, Nil{}, Nil{})), W.wp.eval(t, Nil{}, Nil{})), waits.ev(W.WP(t, Nil{}, Nil{})))
     case Bk.Term.App{_, _, Bk.Term.Ref{_}}:
@@ -112,6 +112,6 @@ def wr.wait(w: W.WR, h: {Ar.is_wait(w) == True{} : Bool}) -> Sigma<&2, &2, Bk.Te
     case W.WR.waits{+u, +e}:
       (u, e, {==})
     case W.WR.leaf{+u, +e, +xs}:
-      K.ff(Sigma<&2, &2, Bk.Term, u2 => Sigma<&2, &2, List<&2, Bk.Term>, e2 => {W.WR.leaf{u, e, xs} == W.WR.waits{u2, e2} : W.WR}>>, h)
+      K.ff(Sigma<&2, &2, Bk.Term, u2 => Sigma<&2, &2, List<&2, Bk.Term>, e2 => {w == W.WR.waits{u2, e2} : W.WR}>>, h)
     case W.WR.none{}:
-      K.ff(Sigma<&2, &2, Bk.Term, u2 => Sigma<&2, &2, List<&2, Bk.Term>, e2 => {W.WR.none{} == W.WR.waits{u2, e2} : W.WR}>>, h)
+      K.ff(Sigma<&2, &2, Bk.Term, u2 => Sigma<&2, &2, List<&2, Bk.Term>, e2 => {w == W.WR.waits{u2, e2} : W.WR}>>, h)

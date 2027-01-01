@@ -124,7 +124,7 @@ def Ask.known(k: Known, l: U32, a: U32, b: U32) -> Ask:
 def Ask.if(same: Bool, s: S.St, l: U32, +a: U32, +b: U32) -> Ask:
   match same:
     case True{}:
-      Ask.done{s, True{}}
+      Ask.done{s, same}
     case False{}:
       Ask.known(Same.get(s, a, b), l, a, b)
 
@@ -139,7 +139,7 @@ def Ask.when(ok: Bool, s: S.St, l: U32, gs: Goals) -> Ask:
     case True{}:
       Ask.all{s, l, gs}
     case False{}:
-      Ask.done{s, False{}}
+      Ask.done{s, ok}
 
 def Quan.same(m: U32, n: U32) -> Bool:
   U32.is_eq(S.Quan.of(m), S.Quan.of(n))
@@ -167,7 +167,7 @@ def Ask.binder.if(ok: Bool, s: S.St, +l: U32, a: U32, b: U32, c: U32, d: U32) ->
     case True{}:
       Ask.bind(Bind.two(s, b, d, [S.Ref.free(l)]), l, a, c, 1)
     case False{}:
-      Ask.done{s, False{}}
+      Ask.done{s, ok}
 
 def Ask.binder(ok: Bool, s: S.St, +l: U32, a: U32, b: U32, c: U32, d: U32) -> Ask:
   Ask.binder.if(Bool.and(ok, U32.is_lt(l, S.LEVELS())), s, l, a, b, c, d)
@@ -183,7 +183,7 @@ def Ask.rwts(fits: Bool, s: S.St, +l: U32, a: U32, b: U32, f: U32, c: U32, d: U3
     case True{}:
       Ask.rwt(Bind.two(s, b, d, [S.Ref.free(U32.inc(l)), S.Ref.free(l)]), l, a, f, c, g)
     case False{}:
-      Ask.done{s, False{}}
+      Ask.done{s, fits}
 
 def Ask.sucs.b(r: S.St & U32, l: U32, a: U32) -> Ask:
   (s, b) = r
@@ -440,9 +440,9 @@ type Ge is Type:
 def Ge.min(v: S.View, left: Bool, l: U32, +x: U32) -> Ge:
   match v left:
     case S.View{s, _, a, b, _} True{}:
-      Ge.two{s, l, True{}, a, x, b, x}
+      Ge.two{s, l, left, a, x, b, x}
     case S.View{s, _, a, b, _} False{}:
-      Ge.two{s, l, False{}, x, a, x, b}
+      Ge.two{s, l, left, x, a, x, b}
 
 def Ge.is(r: S.St & Bool) -> Ge:
   (s, ok) = r
@@ -481,9 +481,9 @@ def Ge.next.if(all: Bool, ok: Bool, s: S.St, l: U32, g: U32, h: U32) -> Ge:
     case False{} False{}:
       Ge.ask{s, l, g, h}
     case True{} False{}:
-      Ge.done{s, False{}}
+      Ge.done{s, ok}
     case False{} True{}:
-      Ge.done{s, True{}}
+      Ge.done{s, ok}
 
 def Ge.next(r: S.St & Bool, all: Bool, l: U32, g: U32, h: U32) -> Ge:
   (s, ok) = r
@@ -559,7 +559,7 @@ def Fit.all(ok: Bool, s: S.St, l: U32, a: U32, b: U32, c: U32, d: U32) -> Fit:
     case True{}:
       Fit.two{s, l, c, a, b, d}
     case False{}:
-      Fit.done{s, False{}}
+      Fit.done{s, ok}
 
 def Fit.rows.b(v: S.View, typ: Bool, l: U32, m: U32, +a: U32, b: U32) -> Fit:
   match v typ:
@@ -610,7 +610,7 @@ def Fit.a(r: S.St & U32, l: U32, +t: U32, u0: U32) -> Fit:
 def Fit.of(same: Bool, s: S.St, l: U32, +u: U32, t: U32) -> Fit:
   match same:
     case True{}:
-      Fit.done{s, True{}}
+      Fit.done{s, same}
     case False{}:
       Fit.a(E.Weak.of(s, u), l, t, u)
 
@@ -624,7 +624,7 @@ def Fit.next.if(ok: Bool, s: S.St, +l: U32, u: U32, t: U32) -> Fit:
     case True{}:
       Fit.next.at(Bind.two(s, u, t, [S.Ref.free(l)]), l)
     case False{}:
-      Fit.done{s, False{}}
+      Fit.done{s, ok}
 
 def Fit.next(r: S.St & Bool, l: U32, u: U32, t: U32) -> Fit:
   (s, ok) = r

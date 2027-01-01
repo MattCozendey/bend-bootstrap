@@ -94,9 +94,9 @@ def End(l: Ln.Lane) -> Sx.Term:
 def With(+l: Ln.Lane, b: Bool) -> Ln.Lane:
   match b:
     case False{}:
-      Ln.Lane.with(l, Asks(End(l)), Sx.Val.bool{False{}})
+      Ln.Lane.with(l, Asks(End(l)), Sx.Val.bool{b})
     case True{}:
-      Ln.Lane.with(l, Asks(End(l)), Sx.Val.bool{True{}})
+      Ln.Lane.with(l, Asks(End(l)), Sx.Val.bool{b})
 
 # The lane of the number n
 # ------------------------
@@ -1111,6 +1111,6 @@ def last.true(+n: U32, +more: List<&2, Sx.Val>, +r: Nat) -> Od.Quiet(3n, Ck.Code
 def last(b: Bool, +n: U32, +more: List<&2, Sx.Val>, +r: Nat, e: Yes(b)) -> Od.Quiet(3n, Ck.Code(), Two(n, more, r, b)):
   match b:
     case False{}:
-      K.ff(Od.Quiet(3n, Ck.Code(), Two(n, more, r, False{})), e)
+      K.ff(Od.Quiet(3n, Ck.Code(), Two(n, more, r, b)), e)
     case True{}:
       last.true(n, more, r)
