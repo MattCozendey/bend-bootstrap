@@ -10,6 +10,8 @@ import ../../impl.bend as Ma
 import ../../group.bend as G
 import ../group.bend as Sl
 import ../run.bend as R
+import ../may.bend as My
+import ../together.bend as T
 import ../writes.bend as W
 import ./model.bend as Md
 import ./sure.bend as Su
@@ -137,9 +139,9 @@ def Var(+vs: List<&2, U32>, +i: U32) -> U32:
 def Two(+vs: List<&2, U32>) -> Nat:
   U32.to_nat(Var(vs, Ma.Two()))
 
-# the variables vs with the registers of ws
+# the variables vs with the registers of ws. The next turn is no longer the first one after an answer: behind a step with the cells no turn reads it (Early of ./sure.bend)
 def Regs(+vs: List<&2, U32>, +ws: List<&2, U32>) -> List<&2, U32>:
-  Me.With(U32, Me.With(U32, Me.With(U32, Me.With(U32, Me.With(U32, vs, Ma.Pc(), 0, Var(ws, Ma.Pc())), Ma.Fp(), 0, Var(ws, Ma.Fp())), Ma.Alt(), 0, Var(ws, Ma.Alt())), Ma.Sp(), 0, Var(ws, Ma.Sp())), Ma.Acc(), 0, Var(ws, Ma.Acc()))
+  Me.With(U32, Me.With(U32, Me.With(U32, Me.With(U32, Me.With(U32, Me.With(U32, vs, Ma.Pc(), 0, Var(ws, Ma.Pc())), Ma.Fp(), 0, Var(ws, Ma.Fp())), Ma.Alt(), 0, Var(ws, Ma.Alt())), Ma.Sp(), 0, Var(ws, Ma.Sp())), Ma.Acc(), 0, Var(ws, Ma.Acc())), Ma.Next(), 0, 1)
 
 def Turn(+vs: List<&2, U32>, +m: Mm.Buffers) -> R.End():
   R.Run(G.Group.turn(), 0, 0, List.append(&2, U32, vs, Owns(Two(vs))), m)
@@ -211,10 +213,26 @@ def Size(x: Maybe<&2, U32>) -> Nat:
 def Mem.kept(+zo: Ck.Rule, +m: Mm.Buffers, +u: Mm.Buffers) -> Bool:
   Words.kept(Size(W.Size(m, 1)), zo, Size(W.Size(m, 1)), m, u)
 
+# the words of control that such a turn touches are none that the host writes, and none that says how many pages there are
+def Touch.may(t: T.Touch) -> Bool:
+  match t:
+    case T.Touch{_, b, +i}:
+      Bool.not(U32.is_eq(b, 0)) || (U32.is_le(16, i) && Bool.not(My.Among([34, 38, 46, 47, 48, 49], i)))
+
+def Touches.may(ts: T.Touches()) -> Bool:
+  match ts:
+    case Nil{}:
+      True{}
+    case Con{t, rest}:
+      Touch.may(t) && Touches.may(rest)
+
+def Turn.touches(+vs: List<&2, U32>, +m: Mm.Buffers) -> T.Touches():
+  T.Code.touches(G.Group.turn(), 0, 0, 0, List.append(&2, U32, vs, Owns(Two(vs))), m)
+
 def Mark.may(+zo: Ck.Rule, c: Md.Cfg, d: Md.Cfg) -> Bool:
   match c d:
-    case Md.Cfg.on{_, +m, _, _} Md.Cfg.on{_, +u, _, _}:
-      Mem.kept(zo, m, u)
+    case Md.Cfg.on{+vs, +m, _, _} Md.Cfg.on{_, +u, _, _}:
+      Mem.kept(zo, m, u) && Touches.may(Turn.touches(vs, m))
     case _ _:
       True{}
 
@@ -311,4 +329,4 @@ def sees.if(ok: Bool, +m: Mm.Buffers, +g: Nat, +most: U32) -> Code.same(m, Bool.
 
 # LEMMA
 def sees.code(+vs: List<&2, U32>, +m: Mm.Buffers, +r: Md.Rest, +most: U32) -> Code.same(m, Su.Turn.sees(vs, m, r, most)):
-  sees.if(Su.Looks(vs, m) && Md.Gives(most), m, Su.Gift(m, r), most)
+  sees.if(Su.Looks(vs, m) && Md.Gives(most), m, Su.Gift(m, Su.Blind(vs, m), r), most)

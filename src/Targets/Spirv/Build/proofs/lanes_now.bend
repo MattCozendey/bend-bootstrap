@@ -28,6 +28,7 @@ import ../../../../Compiler/Select/proofs/rel.bend as Re
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../Compiler/Select/proofs/sim_then.bend as Th
 import ../../Model/shared/memory.bend as Mm
+import ../../Model/shared/shared/tree.bend as Mt
 import ../../Shader/impl.bend as Sh
 import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/impl.bend as Ma
@@ -198,6 +199,18 @@ def Status.open(+v: Mm.Buffers) -> Data:
 def Status.now(+w: Mm.Buffers, +v: Mm.Buffers) -> Data:
   Gc.Alt(S.Control.is(w, 0, 0), S.Words.both(5n, w, 0, 0n, v, 0, 0n))
 
+# all words of a buffer, those behind its end too
+def Buffer.all(m: Maybe<&2, Mm.Buffer>) -> Maybe<&2, Mt.Tree<Word(Nms.n32())>>:
+  match m:
+    case None{}:
+      None{}
+    case Some{Mm.Buffer{_, ws, _}}:
+      Some{ws}
+
+# The arrays keep all words, and may only get longer. So where they have 0 behind the last array (S.Arrays.zero), the new pages have it too
+def Arrays.stay(+v: Mm.Buffers, +w: Mm.Buffers) -> Data:
+  {Buffer.all(Mm.Buffers.at(w, 2)) == Buffer.all(Mm.Buffers.at(v, 2)) : Maybe<&2, Mt.Tree<Word(Nms.n32())>>}
+
 # what stays when the host answers, but for the first words of the machine. It was asked for nothing, or for pages: after the other questions the program is at no call (lanes_boots.bend)
 def Host.rest(+v: Mm.Buffers, +w: Mm.Buffers, +two: Nat) -> Data:
   Gc.And(Status.open(v), Gc.And(S.Words.both(3n, v, 0, 35n, w, 0, 35n), Gc.And(S.Words.both(Nat.sub(Sl.Slice.size(two), 39n), v, 0, 39n, w, 0, 39n), Gc.And(Page.puts(v, w, 34, 1), Gc.And(Page.puts(v, w, 38, 2),
@@ -206,7 +219,7 @@ def Host.rest(+v: Mm.Buffers, +w: Mm.Buffers, +two: Nat) -> Data:
 # the host changed the words 0 to 5 of control, and the memory and the arrays may have got longer. The words 34 and 38 say how many pages they have: Owner.start of
 # ../../Machine/group.bend keeps the answer there when the program had asked for them (At.asks)
 def Host.puts(+v: Mm.Buffers, +w: Mm.Buffers, +two: Nat) -> Data:
-  Gc.And(S.Words.both(28n, v, 0, 6n, w, 0, 6n), Host.rest(v, w, two))
+  Gc.And(Gc.And(S.Words.both(28n, v, 0, 6n, w, 0, 6n), Host.rest(v, w, two)), Arrays.stay(v, w))
 
 # the buffer b has p pages
 def Pages.are(+v: Mm.Buffers, +b: U32, +p: U32) -> Data:
@@ -230,9 +243,13 @@ def Answer.puts(+v: Mm.Buffers, +w: Mm.Buffers) -> Data:
   Gc.Alt(S.Control.is(v, 0, 0), Gc.And(S.Control.is(w, 5, 0), Gc.Alt(Hp.Ex(U32, b => Gc.And(S.Control.is(v, 3, b), Gc.And(Gc.Alt({b == 1 : U32}, {b == 2 : U32}), Gc.And(Pages.said(w, b), Hp.Ex(U32, p => Gc.And(S.Control.is(w, 4, p), Gc.And(S.Yes(U32.is_lt(p, 65536)), Pages.more(v, b, p)))))))),
     Gc.And(S.Control.is(w, 4, 0), Gc.And({Mm.Buffers.at(w, 1) == Mm.Buffers.at(v, 1) : Maybe<&2, Mm.Buffer>}, {Mm.Buffers.at(w, 2) == Mm.Buffers.at(v, 2) : Maybe<&2, Mm.Buffer>})))))
 
-# In the middle of a walk a dispatch may end, and the host answers before the next one starts: the end writes the place of the machine too, into the words 6 to 10, and no turn reads them
-def Break.puts(+v: Mm.Buffers, +w: Mm.Buffers, +two: Nat) -> Data:
+# In the middle of a walk a dispatch may end, and the host answers before the next one starts: the end writes the place of the machine too, into the words 6 to 10, and no turn reads them.
+# Break.reads is what the turns can read
+def Break.reads(+v: Mm.Buffers, +w: Mm.Buffers, +two: Nat) -> Data:
   Gc.And(S.Control.is(w, 0, 0), Gc.And(S.Words.both(23n, v, 0, 11n, w, 0, 11n), Gc.And(Gc.And(Answer.puts(v, w), Pages.known(v, w)), Host.rest(v, w, two))))
+
+def Break.puts(+v: Mm.Buffers, +w: Mm.Buffers, +two: Nat) -> Data:
+  Gc.And(Break.reads(v, w, two), Arrays.stay(v, w))
 
 # the words 3 to 5 of w are those of v, when an answer waits
 def Unread(+waits: Bool, +v: Mm.Buffers, +w: Mm.Buffers) -> Data:
@@ -671,6 +688,14 @@ def Arrays.none(l: Nat, +w: Mm.Buffers) -> Data:
     case 1n+_:
       S.Words.zero(17n, w, 2)
 
+# At its call a helper has all that it sees, and its own places, in the memory of that time. The host may give more memory before the call ends, and then the first lane makes places there: those are not in the memory of this call
+def Helper.far(l: Nat, +y: Rt.Layout, +u: Mm.Buffers, +ks: List<&2, Gc.Spot>, +s: S.Space) -> Data:
+  match l:
+    case 0n:
+      Unit
+    case 1n+_:
+      Gc.And(Hp.Ex(U32, q => Pages.are(u, 1, q)), Hp.Ex(U32, n => Gc.And({W.Size(u, 1) == Some{n} : Maybe<&2, U32>}, Ap.Within(List.append(&2, Gc.Spot, ks, S.Space.spans(y, s)), 0n, U32.to_nat(U32.shrn(n, 1n))))))
+
 # HOW FAR THE FIRST LANE IS, for the progress of a turn (./lanes_went.bend): so many turns since the start of its call, or so many before it on the way back, or so many since it began to collect for a call that it then makes again.
 # last: the last step was an answer of the host, and no turn has read it yet (Unread)
 type Far is Data:
@@ -693,7 +718,7 @@ def Lane.goes.far(+i: Maybe<&2, Far>, g: Prog, +l: Nat, +own: Maybe<&2, S.Own>, 
   match g:
     case Prog{+bs, +n, +y, +top, +two, +ms}:
       Hp.Ex(S.Cpu, x => Hp.Ex(S.Cpu, z => Hp.Ex(Mm.Buffers, u => Hp.Ex(Mm.Buffers, w => Hp.Ex(List<&2, Nt.Wd>, m => Hp.Ex(List<&2, Gc.Spot>, ks => Hp.Ex(Nat, j => Hp.Ex(Halfs(), hs => Hp.Ex(Nt.Wd, k => Hp.Ex(Bool, last => Asked(i, l, Far.on{j, last},
-        Gc.And(Gc.And(Scan.none(u, two), Call.at(n, ms, top, l, c, k, x, u, Se.Cells.seen(cs, m, ks), s)), Gc.And(Since(j, Prog{bs, n, y, top, two, ms}, x, u, z, w, last, hs), Gc.And(Gc.And(S.Cpu.stands(z, v), Gc.And(Gc.And(Status.now(w, v), Unread(last, w, v)), Arrays.none(l, w))),
+        Gc.And(Gc.And(Gc.And(Scan.none(u, two), Helper.far(l, y, u, ks, s)), Call.at(n, ms, top, l, c, k, x, u, Se.Cells.seen(cs, m, ks), s)), Gc.And(Since(j, Prog{bs, n, y, top, two, ms}, x, u, z, w, last, hs), Gc.And(Gc.And(S.Cpu.stands(z, v), Gc.And(Gc.And(Status.now(w, v), Unread(last, w, v)), Arrays.none(l, w))),
           Hp.Ex(List<&2, S.Noted>, xs => Hp.Ex(Halfs(), ys => Hp.Ex(Mm.Buffers, t => Gc.And(Noted.fine(xs, c, Entries.deep(es, S.Own.depth(own))), Gc.And(Halves.start(ys, hs), Gc.And(Notes.kept(ys, Task.count(own, es, xs), s, w, t),
             Gc.And(Gc.And(Se.Lane.held(l, y, ks, cs, s, m, t, v, two), Scan.same(t, v, two)), Task.words(own, c, k, es, xs, ys, v, two, Se.Cells.seen(cs, m, ks), s))))))))))))))))))))))
 
@@ -739,12 +764,25 @@ def Space.regs(+n: Lr.Nums, +v: Mm.Buffers, s: S.Space) -> Data:
     case S.Space{+start, _, +base, _, _, _}:
       Gc.And(Ls.Has(n, Nt.Wd.adr{start}, v, 0, 20n), Ls.Has(n, Nt.Wd.adr{base}, v, 0, 27n))
 
-# as S.Lane.leaves. m, ks: as in Lane.goes
+# the places of a lane without a task, and that its registers are addresses: Clean of ../../Machine/group.bend needs no more
+def Space.idle(+n: Lr.Nums, +v: Mm.Buffers, s: S.Space) -> Data:
+  match s:
+    case S.Space{+start, +lim, +base, +old, Gc.Regs{_, _, _, _, _, _, +end, +next}, _}:
+      Cc.Idle(n, v, start, lim, base, old, end, next)
+
+# and the two words of its watched frames that count are numbers, in the memory and in the buffer: Top writes their low halves only
+def Room.rests(+n: Lr.Nums, cs: S.Cells, +v: Mm.Buffers, +s: S.Space) -> Data:
+  match cs:
+    case S.Cells{+m, _, _, _}:
+      Gc.And(Space.idle(n, v, s), Gc.And(Hp.Ex(Nat, k => Room.now(m, s, k)),
+        Hp.Ex(Nat, a => Hp.Ex(Nat, x => Gc.And(Ls.Has(n, Nt.Wd.num{a}, v, 1, Nat.sub(S.Space.watch(s, 0n), 1n)), Ls.Has(n, Nt.Wd.num{x}, v, 1, S.Space.watch(s, 958n)))))))
+
+# as S.Lane.leaves. m, ks: as in Lane.goes. The lane may give its offer up, and somebody else may end it: then it has no task any more, and nobody cleans its registers. So they say a space without a task already
 def Lane.leaves(+g: Prog, +l: Nat, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +r: Nc.Beside, +fs: S.Frames(), +id: Nat, +cs: S.Cells, +s: S.Space, +v: Mm.Buffers) -> Data:
   +two = Prog.two(g)
   +k = Gr.U(Nat.add(S.Own.count(own), 1n+List.length(&2, S.Entry, es)))
   Hp.Ex(S.Cpu, x => Hp.Ex(Mm.Buffers, u => Hp.Ex(List<&2, Nt.Wd>, m => Hp.Ex(List<&2, Gc.Spot>, ks => Gc.And(Se.Lane.held(l, Prog.layout(g), ks, cs, s, m, u, v, two), Gc.And(Scan.same(u, v, two), Gc.And(S.Cpu.stands(x, v), Gc.And(Lane.jumps(g, l, own, es, r, fs, x, u, Se.Cells.seen(cs, m, ks), s),
-    Gc.And(S.Link.is(v, two, 17, 4), Gc.And(S.Link.is(v, two, 21, 1), Gc.And(Gc.And(S.Link.is(v, two, 20, k), Gc.And(S.Link.is(v, two, 44, k), S.Link.is(v, two, 45, k))), Gc.And(Waits.at(v, two, own, es, id), Space.regs(Prog.nums(g), v, s)))))))))))))
+    Gc.And(S.Link.is(v, two, 17, 4), Gc.And(S.Link.is(v, two, 21, 1), Gc.And(Gc.And(S.Link.is(v, two, 20, k), Gc.And(S.Link.is(v, two, 44, k), S.Link.is(v, two, 45, k))), Gc.And(Waits.at(v, two, own, es, id), Gc.And(Space.regs(Prog.nums(g), v, s), Room.rests(Prog.nums(g), cs, v, s))))))))))))))
 
 # the memory of the first lane when it comes back to its place: all that it showed stays, and all else is free (Clean of ../../Machine/group.bend)
 def Space.clean(s: S.Space, +end: Nat, +next: Nt.Wd) -> S.Space:
@@ -788,19 +826,6 @@ def Made.before(+v: Mm.Buffers, +two: Nat, +e: U32) -> Data:
 # and the lane has no memory yet: the high halves of its registers are 0
 def Made.not(+n: Lr.Nums, +v: Mm.Buffers, +two: Nat, +e: U32) -> Data:
   Gc.And(Made.before(v, two, e), Fc.Blank(n, v, Nt.Wd.raw{Nil{}}))
-
-# the places of a lane without a task, and that its registers are addresses: Clean of ../../Machine/group.bend needs no more
-def Space.idle(+n: Lr.Nums, +v: Mm.Buffers, s: S.Space) -> Data:
-  match s:
-    case S.Space{+start, +lim, +base, +old, Gc.Regs{_, _, _, _, _, _, +end, +next}, _}:
-      Cc.Idle(n, v, start, lim, base, old, end, next)
-
-# and the two words of its watched frames that count are numbers, in the memory and in the buffer: Top writes their low halves only
-def Room.rests(+n: Lr.Nums, cs: S.Cells, +v: Mm.Buffers, +s: S.Space) -> Data:
-  match cs:
-    case S.Cells{+m, _, _, _}:
-      Gc.And(Space.idle(n, v, s), Gc.And(Hp.Ex(Nat, k => Room.now(m, s, k)),
-        Hp.Ex(Nat, a => Hp.Ex(Nat, x => Gc.And(Ls.Has(n, Nt.Wd.num{a}, v, 1, Nat.sub(S.Space.watch(s, 0n), 1n)), Ls.Has(n, Nt.Wd.num{x}, v, 1, S.Space.watch(s, 958n)))))))
 
 # the lane has no entry that it may offer: the word 45 is not past the word 44. Who goes away leaves the two as they are
 def Offers.none(+two: Nat, +v: Mm.Buffers) -> Data:

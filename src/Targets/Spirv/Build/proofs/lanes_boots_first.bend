@@ -65,7 +65,11 @@ import ./lanes_idle_words.bend as Wd
 import ./lanes_boots_at.bend as Vt
 import ./lanes_idle_law.bend as Iw
 import ./lanes_idle_ready.bend as Rd
+import ../../Shader/proofs/code.bend as Co
+import ../../Machine/proofs/group_turn.bend as Gt
 import ./lanes_boots_loop.bend as Bl
+import ./lanes_boots_seen.bend as Sn
+import ./lanes_first_watches.bend as Fw
 import ../../Machine/proofs/slice.bend as Sc
 import ../../Machine/proofs/rooms.bend as Ro
 import ../../../../Shared/proofs/lin.bend as Li
@@ -189,20 +193,25 @@ def Sizes(+bs: Mm.Buffers, +ds: Mm.Buffers) -> Data:
 # WHERE THE FIRST TURN BEGINS. v, u: what the first lane sees before the dispatch and here. p: how many passes are left
 def Opened(+two: Nat, +b: Bool, +e: U32, +n: Nat, +size: U32, +kk: Nat, +w: Nat, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +keep: Bool, +v: Mm.Buffers, +bs: Mm.Buffers) -> Data:
   Sigma<&2, &2, Bool, q => Sigma<&2, &2, U32, tn => Sigma<&2, &2, Vs(), xs => Sigma<&2, &2, Vs(), more => Sigma<&2, &2, Mm.Buffers, u => Sigma<&2, &2, Mm.Buffers, ds => Sigma<&2, &2, Nat, p =>
-    K.P2({M.Run(M.Disp{n, size, kk}, 0n, bs) == Bs.Finish(p, Bl.All(xs, more), ds) : Mst()}, K.P2(Gc.Le(Bl.Need(De.Md(q), tn), p), K.P2(Bl.At(two, tn, De.Md(q), xs, more, S.Cpu{pc, kp, ax, sp, ac}, u, ds, keep),
-      K.P2(B.Near(keep, two, v, u), K.P2(Ne.Links(two, v, u), K.P2(Af.Slices.kept(64n, 0n, two, bs, ds), K.P2(Lane.vars(Bl.All(xs, more), n, b, tn), K.P2(Heard(two, u), K.P2(Sizes(bs, ds), K.P2(L.Room(Bl.All(xs, more)), {Me.Read(bs, 0, 2) == Me.Read(ds, 0, 2) : Maybe<&2, U32>}))))))))))>>>>>>>
+    K.P2({M.Run(M.Disp{n, size, kk}, 0n, bs) == Bs.Finish(p, Bl.All(xs, more), ds) : Mst()}, K.P2(K.P2(Gc.Le(Bl.Need(two, De.Md(q), tn), p), K.P2({1n+p == kk : Nat}, S.Control.is(bs, 2, tn))), K.P2(Bl.At(two, tn, De.Md(q), xs, more, S.Cpu{pc, kp, ax, sp, ac}, u, ds, keep),
+      K.P2(B.Near(keep, two, v, u), K.P2(Ne.Links(two, v, u), K.P2(Af.Slices.kept(64n, 0n, two, bs, ds), K.P2(Lane.vars(Bl.All(xs, more), n, b, tn), K.P2(Heard(two, u), K.P2(Sizes(bs, ds), K.P2(K.P2(L.Room(Bl.All(xs, more)), Br.Long(n, size, Bl.All(xs, more))), K.P2({Me.Read(bs, 0, 2) == Me.Read(ds, 0, 2) : Maybe<&2, U32>}, Gc.Alt(S.Control.is(u, G.Reg.start(), 0), Sn.Seen(two, Bl.All(xs, more), u, ds)))))))))))))>>>>>>>
 
-def need.way(q: Bool, +tn: U32, +p: Nat, +a: Gc.Le(2n+U32.to_nat(tn), p)) -> Gc.Le(Bl.Need(De.Md(q), tn), p):
+def need.way(q: Bool, +two: Nat, +tn: U32, +p: Nat, +a: Gc.Le(2n+Bl.Left(two, tn), p)) -> Gc.Le(Bl.Need(two, De.Md(q), tn), p):
   match q:
     case True{}:
       a
     case False{}:
-      K.le.trans(1n+U32.to_nat(tn), 2n+U32.to_nat(tn), p, K.le.succ(U32.to_nat(tn), U32.to_nat(tn), K.le.refl(U32.to_nat(tn))), a)
+      K.le.trans(1n+Bl.Left(two, tn), 2n+Bl.Left(two, tn), p, K.le.succ(Bl.Left(two, tn), Bl.Left(two, tn), K.le.refl(Bl.Left(two, tn))), a)
 
-def need.of(+q: Bool, +tn: U32, +two: Nat, +kk: Nat, +p: Nat, +ek: {1n+p == kk : Nat}, +hp: Gc.Le(M.Passes(tn, two), kk)) -> Gc.Le(Bl.Need(De.Md(q), tn), p):
+def pass.most(+two: Nat, +t: Nat) -> Gc.Le(3n+Nat.add(t, Nat.add(4n, two)), Nat.add(t, Nat.add(16n, Nat.double(two)))):
+  %Equal.sym(Nat, Nat.double(two), Nat.add(two, two), No.twice(two)) : Gc.Le(3n+Nat.add(t, Nat.add(4n, two)), Nat.add(t, Nat.add(16n, _)))
+  Li.lin([t, two], [], Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{1n}}}}, {==}, {==})
+
+def need.of(+q: Bool, +tn: U32, +two: Nat, +kk: Nat, +p: Nat, +ek: {1n+p == kk : Nat}, +hp: Gc.Le(M.Passes(tn, two), kk)) -> Gc.Le(Bl.Need(two, De.Md(q), tn), p):
   +t = U32.to_nat(tn)
-  +a = {(%Equal.sym(Nat, 1n+p, kk, ek) : Gc.Le(3n+t, _); K.le.trans(3n+t, M.Passes(tn, two), kk, Li.lin([t, Nat.double(two)], [], Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.v{1n}}}, {==}, {==}), hp)) : Gc.Le(3n+t, 1n+p)}
-  need.way(q, tn, p, a)
+  +l = pass.most(two, t)
+  +a = {(%Equal.sym(Nat, 1n+p, kk, ek) : Gc.Le(3n+Bl.Left(two, tn), _); K.le.trans(3n+Bl.Left(two, tn), M.Passes(tn, two), kk, l, hp)) : Gc.Le(3n+Bl.Left(two, tn), 1n+p)}
+  need.way(q, two, tn, p, a)
 
 def size.first(+two: Nat, +b: Bool, +q: Bool, +tn: U32, +w: U32, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +gv: Bs.Vals, +vs: Vs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +ws: Vs(), +ds: Mm.Buffers, +h: Ne.Sees(two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds)) -> C.Kept(bs, ds, 0, 0):
   Ne.seen(two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, 0, 0, Br.kept(bs, cs, two, 0n, Ne.sees.fits(two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, h), {==}, {==}, Ne.sees.put(two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, h)), Inl{(0n, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))}, Inr{Inl{(0n, ({==}, ({==}, ({==}, {==}))))}}, h)
@@ -257,7 +266,47 @@ def mode.calm(q: Bool) -> B.Calm.mode(De.Md(q)):
     case False{}:
       Inl{{==}}
 
-def by.vars(+two: Nat, +b: Bool, +e: U32, +n: Nat, +size: U32, +kk: Nat, +w: Nat, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +keep: Bool, +v: Mm.Buffers, +bs: Mm.Buffers, +fw: M.Fits(M.Disp{n, size, kk}, two, w, bs), +f30: {Nu.fits(Nm.n30(), Nat.mul(64n, Sl.Slice.size(two))) == True{} : Bool}, +vw: S.View.of(bs, 0n, two, v), +par: S.Link.is(bs, two, G.At.parity(), Me.Bit(b)), +sv: S.Cpu.saved(S.Cpu{pc, kp, ax, sp, ac}, v), +rq: B.Root.quiet(two, e, v), +mem: B.Memory(v), +cz: B.Count.zero(v), +as: B.Asks.said(two, v), +sh: Gc.Alt(B.Short.is(two, v, False{}), B.Pages.said(v, 1)), +ke: B.Kept(keep, v), +br: N.Board.quiet(bs, two, Me.Bit(b), e, 0n), +st0: S.Control.is(v, 0, 0), +pl: {U32.is_eq(kp, 0) == False{} : Bool}, +tn: U32, +hp: Gc.Le(M.Passes(tn, two), kk), +q: Bool, +hm: S.Link.is(v, two, G.At.mode(), De.Md(q)), +gv: Bs.Vals, +vs: Vs(), +cs: Mm.Buffers, +ws: Vs(), +ds: Mm.Buffers, +sf: U32, +rf: U32, +lv: U32, +wa: U32, +p: Nat, +ek: {1n+p == kk : Nat}, +run: {Pe.Shader(kk, 0, Wt.Vars(n, size), bs) == Wh.Whole(kk, 0, vs, cs) : Mst()}, +g: {Me.St.then(T.Code(G.Group.start(), 0, vs, cs), a => b => Bs.Finish(1n+p, a, b)) == Bs.Finish(p, ws, ds) : Mst()}, +hs: Ne.Sees(two, b, q, tn, Gr.U(Wt.Wide(n)), pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds), +rw: L.Room(ws), +ha: L.Has.all(V.Un(De.Ready(two, b, q, tn, Gr.U(Wt.Wide(n)), 0, 0, 0, pc, kp, ax, sp, ac, sf, rf, lv, wa), RS(two)), ws),
+# What Top left, in the words of the view
+# ---------------------------------------
+
+def seen.flat(z: Bool, +ws: Vs(), +ds: Mm.Buffers, +u: Mm.Buffers, +x: U32, +e: {U32.is_eq(x, 0) == z : Bool}, +eu: {Me.Read(u, 2, 0) == Some{x} : Maybe<&2, U32>}, +h: S.Vars.has(ws, G.Flat(), Me.Bit(Bool.not(z)))) -> Sn.Flat(ws, u):
+  match z:
+    case True{}:
+      Inl{(%U3.u32.eq(x, 0, e) : {Me.Read(u, 2, 0) == Some{_} : Maybe<&2, U32>}; eu)}
+    case False{}:
+      Inr{(1, (h, {==}))}
+
+def seen.two(+two: Nat, +ds: Mm.Buffers, +u: Mm.Buffers, +x: U32, +hx: {Me.Read(ds, 2, 0) == Some{x} : Maybe<&2, U32>}, h: K.P2({Mm.Buffers.at(u, 1) == Mm.Buffers.at(ds, 1) : Maybe<&2, Mm.Buffer>}, K.P2({Mm.Buffers.at(u, 2) == Mm.Buffers.at(ds, 2) : Maybe<&2, Mm.Buffer>}, {Mm.Buffers.at(u, 3) == Mm.Buffers.at(ds, 3) : Maybe<&2, Mm.Buffer>}))) -> {Me.Read(u, 2, 0) == Some{x} : Maybe<&2, U32>}:
+  match h:
+    case Tuple{_, Tuple{+e, _}}:
+      (%Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(u, 2), Mm.Buffers.at(ds, 2), e) : {Maybe.bind(&2, Mm.Buffer, U32, _, c => Me.Read.of(c, 0)) == Some{x} : Maybe<&2, U32>}; hx)
+
+def seen.class(+two: Nat, +b: Bool, +q: Bool, +tn: U32, +w: U32, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +gv: Bs.Vals, +vs: Vs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +ws: Vs(), +ds: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +vw: S.View.of(bs, 0n, two, v), +uw: S.View.of(ds, 0n, two, u), +cl: U32, +hc: {Me.Read(cs, 0, A.Addr(RS(two), 0, 1n, G.At.class())) == Some{cl} : Maybe<&2, U32>}, +hs: Ne.Sees(two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds)) -> S.Link.is(u, two, G.At.class(), cl):
+  +fs = Ne.sees.fits(two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, hs)
+  +j = Nat.add(Sl.Slice.links(two), 100n)
+  +hc2 = {(%Ln.place(two, 0n, Ln.Halves(two), 100n, Ln.halves(two)) : {Me.Read(cs, 0, _) == Some{cl} : Maybe<&2, U32>}; hc) : {Me.Read(cs, 0, Gr.U(j)) == Some{cl} : Maybe<&2, U32>}}
+  +le = Sl.link.word(two, 100n, {==})
+  +ev = Ne.of.cs(two, v, bs, cs, j, K.le.lt(j, Sl.Slice.size(two), le), fs, Ne.fits.at(two, j, fs, K.le.trans(j, 1n+j, Sl.Slice.size(two), K.le.succ(j, j, K.le.refl(j)), le)), Ne.of.left(two, 100n, 23n, {==}), vw, Ne.sees.put(two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, hs))
+  lnk(two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, v, u, vw, uw, 100n, cl, {==}, Ne.still.link(two, 100n, {==}, {==}, {==}), hs, Ne.control.link(two, v, 100n, cl, Equal.trans(Maybe<&2, U32>, Me.Read(v, 0, Gr.U(j)), Me.Read(cs, 0, Gr.U(j)), Some{cl}, ev, hc2)))
+
+def seen.of(+two: Nat, +b: Bool, +q: Bool, +tn: U32, +w: U32, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +gv: Bs.Vals, +vs: Vs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +ws: Vs(), +ds: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +vw: S.View.of(bs, 0n, two, v), +uw: S.View.of(ds, 0n, two, u), +zs: Vs(), +hs: Ne.Sees(two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds), +rw: L.Room(ws), +e: {ws == zs : Vs()}, h: Bs.Lefts(two, cs, ws, ds)) -> Gc.Alt(S.Control.is(u, G.Reg.start(), 0), Sn.Seen(two, zs, u, ds)):
+  match h:
+    case Inl{+z}:
+      +fs = Ne.sees.fits(two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, hs)
+      Inl{(%ctl(two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, v, u, vw, uw, 40n, low.in(two, 40n, {==}), low(two, 40n, {==}, {==}, {==}), hs) : {_ == Some{0} : Maybe<&2, U32>}; Equal.trans(Maybe<&2, U32>, Me.Read(v, 0, 40), Me.Read(cs, 0, 40), Some{0}, Ne.of.cs(two, v, bs, cs, 40n, {==}, fs, {==}, {==}, vw, Ne.sees.put(two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, hs)), z))}
+    case Inr{Tuple{+cl, Tuple{+hc, Tuple{+tp, Tuple{+hr, Tuple{+hp, Tuple{+x, Tuple{+hx, +hf}}}}}}}}:
+      %e : Gc.Alt(S.Control.is(u, G.Reg.start(), 0), Sn.Seen(two, _, u, ds))
+      Inr{(hr, (((cl, (seen.class(two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, v, u, vw, uw, cl, hc, hs), hp)), seen.flat(U32.is_eq(x, 0), ws, ds, u, x, {==}, seen.two(two, ds, u, x, hx, Op.shared(two, ds, u, uw)), hf)), Fw.watches(0, ws, ds, rw, tp)))}
+
+def first.shape(+vs: Vs(), +cs: Mm.Buffers, +ws: Vs(), +ds: Mm.Buffers, +ef: {Bs.First(vs, cs) == Some{Me.St{ws, ds}} : Mst()}) -> {Gt.Shape(ws) == Gt.Shape(vs) : Vs()}:
+  Co.ran({Gt.Shape(ws) == Gt.Shape(vs) : Vs()}, T.Code(G.Group.start(), 0, vs, cs), as0 => bs0 => Me.Code.run(Re.Loop(), 0, 0, 0, as0, bs0), Me.St{ws, ds}, ef, +as0 => +bs0 => p => q =>
+    Bl.shape.run(Re.Loop(), 0, 0, 0, as0, bs0, Gt.Shape(vs), Me.St{ws, ds}, q, Bl.shape.run(G.Group.slice(G.Group.start()), 0, 0, 0, vs, cs, Gt.Shape(vs), Me.St{as0, bs0}, p, {==})))
+
+# the first pass keeps the number of the variables
+def first.long(+n: Nat, +size: U32, +vs: Vs(), +cs: Mm.Buffers, +ws: Vs(), +ds: Mm.Buffers, +ef: {Bs.First(vs, cs) == Some{Me.St{ws, ds}} : Mst()}, +lg: Br.Long(n, size, vs)) -> Br.Long(n, size, ws):
+  Equal.trans(Nat, List.length(&2, U32, ws), List.length(&2, U32, vs), List.length(&2, U32, Wt.Vars(n, size)), Br.len.same(ws, vs, first.shape(vs, cs, ws, ds, ef)), lg)
+
+def by.vars(+two: Nat, +b: Bool, +e: U32, +n: Nat, +size: U32, +kk: Nat, +w: Nat, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +keep: Bool, +v: Mm.Buffers, +bs: Mm.Buffers, +fw: M.Fits(M.Disp{n, size, kk}, two, w, bs), +f30: {Nu.fits(Nm.n30(), Nat.mul(64n, Sl.Slice.size(two))) == True{} : Bool}, +vw: S.View.of(bs, 0n, two, v), +par: S.Link.is(bs, two, G.At.parity(), Me.Bit(b)), +sv: S.Cpu.saved(S.Cpu{pc, kp, ax, sp, ac}, v), +rq: B.Root.quiet(two, e, v), +mem: B.Memory(v), +cz: B.Count.zero(v), +as: B.Asks.said(two, v), +sh: Gc.Alt(B.Short.is(two, v, False{}), B.Pages.said(v, 1)), +ke: B.Kept(keep, v), +br: N.Board.quiet(bs, two, Me.Bit(b), e, 0n), +st0: S.Control.is(v, 0, 0), +pl: {U32.is_eq(kp, 0) == False{} : Bool}, +tn: U32, +hp: K.P2(S.Control.is(bs, 2, tn), Gc.Le(M.Passes(tn, two), kk)), +q: Bool, +hm: S.Link.is(v, two, G.At.mode(), De.Md(q)), +gv: Bs.Vals, +vs: Vs(), +cs: Mm.Buffers, +ws: Vs(), +ds: Mm.Buffers, +sf: U32, +rf: U32, +lv: U32, +wa: U32, +p: Nat, +ek: {1n+p == kk : Nat}, +run: {Pe.Shader(kk, 0, Wt.Vars(n, size), bs) == Wh.Whole(kk, 0, vs, cs) : Mst()}, +g: {Me.St.then(T.Code(G.Group.start(), 0, vs, cs), a => b => Bs.Finish(1n+p, a, b)) == Bs.Finish(p, ws, ds) : Mst()}, +hs: Ne.Sees(two, b, q, tn, Gr.U(Wt.Wide(n)), pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds), +rw: L.Room(ws), +ha: L.Has.all(V.Un(De.Ready(two, b, q, tn, Gr.U(Wt.Wide(n)), 0, 0, 0, pc, kp, ax, sp, ac, sf, rf, lv, wa), RS(two)), ws), +lg: Br.Long(n, size, ws), +lf: Bs.Lefts(two, cs, ws, ds),
   a: Vt.Ran.some(two, b, q, tn, Gr.U(Wt.Wide(n)), pc, kp, ax, sp, ac, ws), c: Sigma<&2, &2, Mm.Buffers, u => S.View.of(ds, 0n, two, u)>) -> Opened(two, b, e, n, size, kk, w, pc, kp, ax, sp, ac, keep, v, bs):
   match a c:
     case Tuple{+xs, Tuple{+more, Tuple{+e, Tuple{+ru, Tuple{+id, +ba}}}}} Tuple{+u, +uw}:
@@ -267,34 +316,34 @@ def by.vars(+two: Nat, +b: Bool, +e: U32, +n: Nat, +size: U32, +kk: Nat, +w: Nat
       +put = Ne.sees.put(two, b, q, tn, Gr.U(Wt.Wide(n)), pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, hs)
       +wy = Ne.way(cs, ds, v, two, Ne.of.cs(two, v, bs, cs, 40n, {==}, fs, {==}, {==}, vw, put), cz, sd)
       +hd = heard(two, u, cs, ds, uw, sd)
-      (q, (tn, (xs, (more, (u, (ds, (p, (run.of(n, size, kk, p, bs, vs, cs, ws, Bl.All(xs, more), ds, ek, e, run, g), (need.of(q, tn, two, kk, p, ek, hp),
+      (q, (tn, (xs, (more, (u, (ds, (p, (run.of(n, size, kk, p, bs, vs, cs, ws, Bl.All(xs, more), ds, ek, e, run, g), ((need.of(q, tn, two, kk, p, ek, K.p2.snd(S.Control.is(bs, 2, tn), Gc.Le(M.Passes(tn, two), kk), hp)), (ek, K.p2.fst(S.Control.is(bs, 2, tn), Gc.Le(M.Passes(tn, two), kk), hp))),
         (((ru, (id, (mode.calm(q), lnk(two, b, q, tn, Gr.U(Wt.Wide(n)), pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, v, u, vw, uw, 49n, De.Md(q), {==}, Ne.still.link(two, 49n, {==}, {==}, {==}), hs, hm)))),
           (((%ctl(two, b, q, tn, Gr.U(Wt.Wide(n)), pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, v, u, vw, uw, 0n, low.in(two, 0n, {==}), low(two, 0n, {==}, {==}, {==}), hs) : {_ == Some{0} : Maybe<&2, U32>}; st0), K.p2.fst(S.Link.is(u, two, G.At.asks(), 0), Sigma<&2, &2, U32, s2 => K.P2(S.Link.is(u, two, G.At.short(), s2), {U32.is_eq(s2, 2) == False{} : Bool})>, hd)),
             ((uw, ba), (count.of(two, b, q, tn, Gr.U(Wt.Wide(n)), pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, v, u, vw, uw, hs, wy, Op.shared(two, bs, v, vw), Op.shared(two, ds, u, uw), cz), kept.of(two, b, q, tn, Gr.U(Wt.Wide(n)), pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, v, u, keep, vw, uw, hs, ke))))),
         (Ne.near(two, b, q, tn, Gr.U(Wt.Wide(n)), pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, v, u, keep, vw, uw, as, sh, ke, cz, mem, arrays.fit(two, w, n, size, kk, bs, fw), hs), (Ne.links(two, b, q, tn, Gr.U(Wt.Wide(n)), pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, v, u, vw, uw, hs), (slices(64n, two, b, q, tn, Gr.U(Wt.Wide(n)), pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, {==}, f30, hs),
-          (lane.vars(two, b, q, tn, Gr.U(Wt.Wide(n)), pc, kp, ax, sp, ac, n, ws, Bl.All(xs, more), sf, rf, lv, wa, e, {==}, ha), (hd, (sizes(two, b, q, tn, Gr.U(Wt.Wide(n)), pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, hs), ((%e : L.Room(_); rw), Ne.word(two, b, q, tn, Gr.U(Wt.Wide(n)), pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, 2n, {==}, hs, low(two, 2n, {==}, {==}, {==})))))))))))))))))))
+          (lane.vars(two, b, q, tn, Gr.U(Wt.Wide(n)), pc, kp, ax, sp, ac, n, ws, Bl.All(xs, more), sf, rf, lv, wa, e, {==}, ha), (hd, (sizes(two, b, q, tn, Gr.U(Wt.Wide(n)), pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, hs), (((%e : L.Room(_); rw), (%e : Br.Long(n, size, _); lg)), (Ne.word(two, b, q, tn, Gr.U(Wt.Wide(n)), pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, 2n, {==}, hs, low(two, 2n, {==}, {==}, {==})), seen.of(two, b, q, tn, Gr.U(Wt.Wide(n)), pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, v, u, vw, uw, Bl.All(xs, more), hs, rw, e, lf)))))))))))))))))))
 
-def by.out(+two: Nat, +b: Bool, +e: U32, +n: Nat, +size: U32, +kk: Nat, +w: Nat, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +keep: Bool, +v: Mm.Buffers, +bs: Mm.Buffers, +fw: M.Fits(M.Disp{n, size, kk}, two, w, bs), +f30: {Nu.fits(Nm.n30(), Nat.mul(64n, Sl.Slice.size(two))) == True{} : Bool}, +vw: S.View.of(bs, 0n, two, v), +par: S.Link.is(bs, two, G.At.parity(), Me.Bit(b)), +sv: S.Cpu.saved(S.Cpu{pc, kp, ax, sp, ac}, v), +rq: B.Root.quiet(two, e, v), +mem: B.Memory(v), +cz: B.Count.zero(v), +as: B.Asks.said(two, v), +sh: Gc.Alt(B.Short.is(two, v, False{}), B.Pages.said(v, 1)), +ke: B.Kept(keep, v), +br: N.Board.quiet(bs, two, Me.Bit(b), e, 0n), +st0: S.Control.is(v, 0, 0), +pl: {U32.is_eq(kp, 0) == False{} : Bool}, +tn: U32, +hp: Gc.Le(M.Passes(tn, two), kk), +q: Bool, +hm: S.Link.is(v, two, G.At.mode(), De.Md(q)), +gv: Bs.Vals, +vs: Vs(), +cs: Mm.Buffers, +p: Nat, +ek: {1n+p == kk : Nat}, +run: {Pe.Shader(kk, 0, Wt.Vars(n, size), bs) == Wh.Whole(kk, 0, vs, cs) : Mst()}, +sm: Sw.Small(two), +code: {Me.Read(cs, 3, 4) == Some{Gr.U(two)} : Maybe<&2, U32>}, +r: L.Room(vs), +hb: L.Has.all(V.Un(De.Before(two, b, q, tn, Gr.U(Wt.Wide(n)), 0, 0, 0, pc, kp, ax, sp, ac), RS(two)), vs), +put: Ck.Put(bs, cs, two, 0n), +g2: Bs.Given(two, b, q, tn, Gr.U(Wt.Wide(n)), pc, kp, ax, sp, ac, gv, cs), o: Bs.Out(two, b, q, tn, Gr.U(Wt.Wide(n)), pc, kp, ax, sp, ac, vs, cs, 3, 0)) -> Opened(two, b, e, n, size, kk, w, pc, kp, ax, sp, ac, keep, v, bs):
+def by.out(+two: Nat, +b: Bool, +e: U32, +n: Nat, +size: U32, +kk: Nat, +w: Nat, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +keep: Bool, +v: Mm.Buffers, +bs: Mm.Buffers, +fw: M.Fits(M.Disp{n, size, kk}, two, w, bs), +f30: {Nu.fits(Nm.n30(), Nat.mul(64n, Sl.Slice.size(two))) == True{} : Bool}, +vw: S.View.of(bs, 0n, two, v), +par: S.Link.is(bs, two, G.At.parity(), Me.Bit(b)), +sv: S.Cpu.saved(S.Cpu{pc, kp, ax, sp, ac}, v), +rq: B.Root.quiet(two, e, v), +mem: B.Memory(v), +cz: B.Count.zero(v), +as: B.Asks.said(two, v), +sh: Gc.Alt(B.Short.is(two, v, False{}), B.Pages.said(v, 1)), +ke: B.Kept(keep, v), +br: N.Board.quiet(bs, two, Me.Bit(b), e, 0n), +st0: S.Control.is(v, 0, 0), +pl: {U32.is_eq(kp, 0) == False{} : Bool}, +tn: U32, +hp: K.P2(S.Control.is(bs, 2, tn), Gc.Le(M.Passes(tn, two), kk)), +q: Bool, +hm: S.Link.is(v, two, G.At.mode(), De.Md(q)), +gv: Bs.Vals, +vs: Vs(), +cs: Mm.Buffers, +p: Nat, +ek: {1n+p == kk : Nat}, +run: {Pe.Shader(kk, 0, Wt.Vars(n, size), bs) == Wh.Whole(kk, 0, vs, cs) : Mst()}, +sm: Sw.Small(two), +code: {Me.Read(cs, 3, 4) == Some{Gr.U(two)} : Maybe<&2, U32>}, +r: L.Room(vs), +lg: Br.Long(n, size, vs), +hb: L.Has.all(V.Un(De.Before(two, b, q, tn, Gr.U(Wt.Wide(n)), 0, 0, 0, pc, kp, ax, sp, ac), RS(two)), vs), +put: Ck.Put(bs, cs, two, 0n), +g2: Bs.Given(two, b, q, tn, Gr.U(Wt.Wide(n)), pc, kp, ax, sp, ac, gv, cs), o: Bs.Out(two, b, q, tn, Gr.U(Wt.Wide(n)), pc, kp, ax, sp, ac, vs, cs, 3, 0)) -> Opened(two, b, e, n, size, kk, w, pc, kp, ax, sp, ac, keep, v, bs):
   match o:
-    case Tuple{+ws, Tuple{+ds, Tuple{+sf, Tuple{+rf, Tuple{+lv, Tuple{+wa, Tuple{+ef, Tuple{+rw, Tuple{+ha, Tuple{+late, _}}}}}}}}}}:
+    case Tuple{+ws, Tuple{+ds, Tuple{+sf, Tuple{+rf, Tuple{+lv, Tuple{+wa, Tuple{+ef, Tuple{+rw, Tuple{+ha, Tuple{+late, Tuple{_, Tuple{_, Tuple{_, Tuple{_, +lf}}}}}}}}}}}}}}:
       +fs = small.fits(two, sm)
       +hs = {(code, (sm, (fs, (r, (hb, (g2, (put, ef))))))) : Ne.Sees(two, b, q, tn, Gr.U(Wt.Wide(n)), pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds)}
-      by.vars(two, b, e, n, size, kk, w, pc, kp, ax, sp, ac, keep, v, bs, fw, f30, vw, par, sv, rq, mem, cz, as, sh, ke, br, st0, pl, tn, hp, q, hm, gv, vs, cs, ws, ds, sf, rf, lv, wa, p, ek, run, Bs.begins(two, b, q, tn, Gr.U(Wt.Wide(n)), pc, kp, ax, sp, ac, gv, p, vs, cs, ws, ds, code, sm, r, hb, ef, g2), hs, rw, ha, Vt.ran(two, b, q, tn, Gr.U(Wt.Wide(n)), pc, kp, ax, sp, ac, ws, sf, rf, lv, wa, pl, rw, ha, late), view.u(two, v, bs, ds, sm, vw, size.first(two, b, q, tn, Gr.U(Wt.Wide(n)), pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, hs)))
+      by.vars(two, b, e, n, size, kk, w, pc, kp, ax, sp, ac, keep, v, bs, fw, f30, vw, par, sv, rq, mem, cz, as, sh, ke, br, st0, pl, tn, hp, q, hm, gv, vs, cs, ws, ds, sf, rf, lv, wa, p, ek, run, Bs.begins(two, b, q, tn, Gr.U(Wt.Wide(n)), pc, kp, ax, sp, ac, gv, p, vs, cs, ws, ds, code, sm, r, hb, ef, g2), hs, rw, ha, first.long(n, size, vs, cs, ws, ds, ef, lg), lf, Vt.ran(two, b, q, tn, Gr.U(Wt.Wide(n)), pc, kp, ax, sp, ac, ws, sf, rf, lv, wa, pl, rw, ha, late), view.u(two, v, bs, ds, sm, vw, size.first(two, b, q, tn, Gr.U(Wt.Wide(n)), pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, hs)))
 
-def by.start(+two: Nat, +b: Bool, +e: U32, +n: Nat, +size: U32, +kk: Nat, +w: Nat, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +keep: Bool, +v: Mm.Buffers, +bs: Mm.Buffers, +fw: M.Fits(M.Disp{n, size, kk}, two, w, bs), +f30: {Nu.fits(Nm.n30(), Nat.mul(64n, Sl.Slice.size(two))) == True{} : Bool}, +vw: S.View.of(bs, 0n, two, v), +par: S.Link.is(bs, two, G.At.parity(), Me.Bit(b)), +sv: S.Cpu.saved(S.Cpu{pc, kp, ax, sp, ac}, v), +rq: B.Root.quiet(two, e, v), +mem: B.Memory(v), +cz: B.Count.zero(v), +as: B.Asks.said(two, v), +sh: Gc.Alt(B.Short.is(two, v, False{}), B.Pages.said(v, 1)), +ke: B.Kept(keep, v), +br: N.Board.quiet(bs, two, Me.Bit(b), e, 0n), +st0: S.Control.is(v, 0, 0), +pl: {U32.is_eq(kp, 0) == False{} : Bool}, +tn: U32, +hp: Gc.Le(M.Passes(tn, two), kk), +q: Bool, +hm: S.Link.is(v, two, G.At.mode(), De.Md(q)), +gv: Bs.Vals, +g: Bs.Given(two, b, q, tn, Gr.U(Wt.Wide(n)), pc, kp, ax, sp, ac, gv, bs), +p: Nat, +ek: {1n+p == kk : Nat}, +sm: Sw.Small(two), +host: Ll.Host(n, size, two, bs), s: Br.Started(two, n, size, kk, b, q, tn, pc, kp, ax, sp, ac, bs)) -> Opened(two, b, e, n, size, kk, w, pc, kp, ax, sp, ac, keep, v, bs):
+def by.start(+two: Nat, +b: Bool, +e: U32, +n: Nat, +size: U32, +kk: Nat, +w: Nat, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +keep: Bool, +v: Mm.Buffers, +bs: Mm.Buffers, +fw: M.Fits(M.Disp{n, size, kk}, two, w, bs), +f30: {Nu.fits(Nm.n30(), Nat.mul(64n, Sl.Slice.size(two))) == True{} : Bool}, +vw: S.View.of(bs, 0n, two, v), +par: S.Link.is(bs, two, G.At.parity(), Me.Bit(b)), +sv: S.Cpu.saved(S.Cpu{pc, kp, ax, sp, ac}, v), +rq: B.Root.quiet(two, e, v), +mem: B.Memory(v), +cz: B.Count.zero(v), +as: B.Asks.said(two, v), +sh: Gc.Alt(B.Short.is(two, v, False{}), B.Pages.said(v, 1)), +ke: B.Kept(keep, v), +br: N.Board.quiet(bs, two, Me.Bit(b), e, 0n), +st0: S.Control.is(v, 0, 0), +pl: {U32.is_eq(kp, 0) == False{} : Bool}, +tn: U32, +hp: K.P2(S.Control.is(bs, 2, tn), Gc.Le(M.Passes(tn, two), kk)), +q: Bool, +hm: S.Link.is(v, two, G.At.mode(), De.Md(q)), +gv: Bs.Vals, +g: Bs.Given(two, b, q, tn, Gr.U(Wt.Wide(n)), pc, kp, ax, sp, ac, gv, bs), +p: Nat, +ek: {1n+p == kk : Nat}, +sm: Sw.Small(two), +host: Ll.Host(n, size, two, bs), s: Br.Started(two, n, size, kk, b, q, tn, pc, kp, ax, sp, ac, bs)) -> Opened(two, b, e, n, size, kk, w, pc, kp, ax, sp, ac, keep, v, bs):
   match s:
-    case Tuple{+vs, Tuple{+cs, Tuple{+run, Tuple{+put, Tuple{+r, +hb}}}}}:
+    case Tuple{+vs, Tuple{+cs, Tuple{+run, Tuple{+put, Tuple{Tuple{+r, +lg}, +hb}}}}}:
       +fs = small.fits(two, sm)
       +code = Ll.code.kept(bs, cs, two, 0n, put, code.fit(n, size, two, bs, host))
       +g2 = Gi.after(two, b, q, tn, Gr.U(Wt.Wide(n)), pc, kp, ax, sp, ac, gv, bs, cs, fs, put, g)
-      by.out(two, b, e, n, size, kk, w, pc, kp, ax, sp, ac, keep, v, bs, fw, f30, vw, par, sv, rq, mem, cz, as, sh, ke, br, st0, pl, tn, hp, q, hm, gv, vs, cs, p, ek, run, sm, code, r, hb, put, g2, Bs.start(two, b, q, tn, Gr.U(Wt.Wide(n)), pc, kp, ax, sp, ac, gv, vs, cs, 3, 0, code, sm, fs, r, hb, Inr{{==}}, Inr{Inr{Inr{({==}, {==})}}}, g2))
+      by.out(two, b, e, n, size, kk, w, pc, kp, ax, sp, ac, keep, v, bs, fw, f30, vw, par, sv, rq, mem, cz, as, sh, ke, br, st0, pl, tn, hp, q, hm, gv, vs, cs, p, ek, run, sm, code, r, lg, hb, put, g2, Bs.start(two, b, q, tn, Gr.U(Wt.Wide(n)), pc, kp, ax, sp, ac, gv, vs, cs, 3, 0, code, sm, fs, r, hb, Inr{{==}}, Inr{Inr{Inr{({==}, {==})}}}, g2))
 
 def by.opens(+two: Nat, +b: Bool, +e: U32, +n: Nat, +size: U32, +kk: Nat, +w: Nat, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +keep: Bool, +v: Mm.Buffers, +bs: Mm.Buffers, +fw: M.Fits(M.Disp{n, size, kk}, two, w, bs), +f30: {Nu.fits(Nm.n30(), Nat.mul(64n, Sl.Slice.size(two))) == True{} : Bool}, +vw: S.View.of(bs, 0n, two, v), +par: S.Link.is(bs, two, G.At.parity(), Me.Bit(b)), +sv: S.Cpu.saved(S.Cpu{pc, kp, ax, sp, ac}, v), +rq: B.Root.quiet(two, e, v), +mem: B.Memory(v), +cz: B.Count.zero(v), +as: B.Asks.said(two, v), +sh: Gc.Alt(B.Short.is(two, v, False{}), B.Pages.said(v, 1)), +ke: B.Kept(keep, v), +br: N.Board.quiet(bs, two, Me.Bit(b), e, 0n), +st0: S.Control.is(v, 0, 0), +pl: {U32.is_eq(kp, 0) == False{} : Bool}, +tn: U32, +ht: S.Control.is(bs, 2, tn), +hp: Gc.Le(M.Passes(tn, two), kk), +fit: Rd.Fit(bs, two, size), +sm: Sw.Small(two), +host: Ll.Host(n, size, two, bs), +on: K.P2(Gc.Le(1n, Wt.Wide(n)), Gc.Le(1n, n)), o: Op.Opens(two, b, tn, Gr.U(Wt.Wide(n)), pc, kp, ax, sp, ac, v, bs)) -> Opened(two, b, e, n, size, kk, w, pc, kp, ax, sp, ac, keep, v, bs):
   match o:
     case Tuple{+q, Tuple{+hm, Tuple{+gv, +g}}}:
       +p = Nat.sub(kk, 1n)
       +k1 = K.le.trans(1n, M.Passes(tn, two), kk, Li.lin([U32.to_nat(tn), Nat.double(two)], [], Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.v{1n}}}, {==}, {==}), hp)
-      by.start(two, b, e, n, size, kk, w, pc, kp, ax, sp, ac, keep, v, bs, fw, f30, vw, par, sv, rq, mem, cz, as, sh, ke, br, st0, pl, tn, hp, q, hm, gv, g, p, K.le.sub(1n, kk, k1), sm, host, Br.started(two, n, size, kk, b, q, tn, pc, kp, ax, sp, ac, bs, Rd.fit.fine(bs, two, size, fit), small.fits(two, sm), host, K.p2.fst(Gc.Le(1n, Wt.Wide(n)), Gc.Le(1n, n), on), K.p2.snd(Gc.Le(1n, Wt.Wide(n)), Gc.Le(1n, n), on), ht))
+      by.start(two, b, e, n, size, kk, w, pc, kp, ax, sp, ac, keep, v, bs, fw, f30, vw, par, sv, rq, mem, cz, as, sh, ke, br, st0, pl, tn, (ht, hp), q, hm, gv, g, p, K.le.sub(1n, kk, k1), sm, host, Br.started(two, n, size, kk, b, q, tn, pc, kp, ax, sp, ac, bs, Rd.fit.fine(bs, two, size, fit), small.fits(two, sm), host, K.p2.fst(Gc.Le(1n, Wt.Wide(n)), Gc.Le(1n, n), on), K.p2.snd(Gc.Le(1n, Wt.Wide(n)), Gc.Le(1n, n), on), ht))
 
 def by.turns(+two: Nat, +b: Bool, +e: U32, +n: Nat, +size: U32, +kk: Nat, +w: Nat, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +keep: Bool, +v: Mm.Buffers, +bs: Mm.Buffers, +fw: M.Fits(M.Disp{n, size, kk}, two, w, bs), +f30: {Nu.fits(Nm.n30(), Nat.mul(64n, Sl.Slice.size(two))) == True{} : Bool}, +vw: S.View.of(bs, 0n, two, v), +par: S.Link.is(bs, two, G.At.parity(), Me.Bit(b)), +sv: S.Cpu.saved(S.Cpu{pc, kp, ax, sp, ac}, v), +rq: B.Root.quiet(two, e, v), +mem: B.Memory(v), +cz: B.Count.zero(v), +as: B.Asks.said(two, v), +sh: Gc.Alt(B.Short.is(two, v, False{}), B.Pages.said(v, 1)), +ke: B.Kept(keep, v), +br: N.Board.quiet(bs, two, Me.Bit(b), e, 0n), +st0: S.Control.is(v, 0, 0), +pl: {U32.is_eq(kp, 0) == False{} : Bool}, t: Sigma<&2, &2, U32, tn => Gc.And(S.Control.is(bs, 2, tn), Gc.Le(M.Passes(tn, two), kk))>) -> Opened(two, b, e, n, size, kk, w, pc, kp, ax, sp, ac, keep, v, bs):
   match t:

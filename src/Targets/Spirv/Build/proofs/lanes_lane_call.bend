@@ -120,10 +120,10 @@ def Off.with(+i: Maybe<&2, N.Far>, t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +bs:
 def Place(g: N.Prog, +e: Ss.Call, +z: Me.St) -> Data:
   Hp.Ex(U32, at => Gc.And(L.Var(z, G.KF(), at), Lr.Place.at(N.Prog.nums(g), Ss.Call.fn(e), at)))
 
-# Task.start of ./lanes_next_call.bend, where the lane sees the shown cells of now: the jump has just been made. m: the memory that it sees, in which the cells of all others are as cs has them
+# Task.start of ./lanes_next_call.bend, where the lane sees the shown cells of now: the jump has just been made. m: the memory that it sees, where the cells of Open are as cs has them. Those of another lane are not: it wrote there since its call, and the state has them as they were then
 def Start.now(+g: N.Prog, +ep: U32, +said: List<&2, Nat>, +cs: S.Cells, +bs: Mm.Buffers, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>) -> Data:
   Gc.And(S.Records.at(es, cs), Hp.Ex(Mm.Buffers, v => Gc.And(S.View.of(bs, l, N.Prog.two(g), v), Gc.And(S.Link.is(v, N.Prog.two(g), G.At.epoch(), ep), Gc.And(Gc.And(S.Link.is(v, N.Prog.two(g), 17, S.Doing(l, own)), Gc.And(N.Own.place(own, v, N.Prog.two(g)), N.Ready.of(v, N.Prog.two(g), own, es, said))),
-    Hp.Ex(S.Space, s => Gc.And({S.Spaces.of(N.Cells.lanes(cs), l) == Some{s} : Maybe<&2, S.Space>}, Hp.Ex(H.Mem(), m => Gc.And(N.Stay(N.Lane.others(l, N.Prog.layout(g), cs), m, S.Cells.mem(cs)), Hp.Ex(List<&2, S.Noted>, xs => Hp.Ex(Nt.Wd, k => Hp.Ex(S.Cpu, x => Hp.Ex(Mm.Buffers, u => Nc.At.start(g, l, own, e, es, xs, cs, s, m, Se.Cells.shown(cs), k, x, u, v))))))))))))))
+    Hp.Ex(S.Space, s => Gc.And({S.Spaces.of(N.Cells.lanes(cs), l) == Some{s} : Maybe<&2, S.Space>}, Hp.Ex(H.Mem(), m => Gc.And(N.Stay(Se.Open(cs), m, S.Cells.mem(cs)), Hp.Ex(List<&2, S.Noted>, xs => Hp.Ex(Nt.Wd, k => Hp.Ex(S.Cpu, x => Hp.Ex(Mm.Buffers, u => Nc.At.start(g, l, own, e, es, xs, cs, s, m, Se.Cells.shown(cs), k, x, u, v))))))))))))))
 
 def start(+g: N.Prog, +ep: U32, +said: List<&2, Nat>, +cs: S.Cells, +bs: Mm.Buffers, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, h: Start.now(g, ep, said, cs, bs, l, own, e, es)) -> Nc.Task.start(g, ep, said, cs, bs, l, own, e, es):
   (re, (+v, (vo, (ek, (ow, (+s, (sp, (+m, (_, (+xs, (+k, (+x, (+u, at))))))))))))) = h

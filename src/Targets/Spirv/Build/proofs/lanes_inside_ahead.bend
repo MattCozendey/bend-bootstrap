@@ -175,8 +175,8 @@ def Count.is(l: Nat, +i: N.Far, +f: N.Far) -> Data:
 
 def Start.is(g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +k: Nt.Wd, +cs: S.Cells, +s: S.Space, at: At) -> Data:
   match g at:
-    case N.Prog{_, +n, _, +top, +two, +ms} At{+x, +u, +m, +ks, +hs, +xs, +ys}:
-      Gc.And(Gc.And(N.Scan.none(u, two), N.Call.at(n, ms, top, l, c, k, x, u, Se.Cells.seen(cs, m, ks), s)), Gc.And(N.Noted.fine(xs, c, N.Entries.deep(es, S.Own.depth(own))), N.Halves.start(ys, hs)))
+    case N.Prog{_, +n, +y, +top, +two, +ms} At{+x, +u, +m, +ks, +hs, +xs, +ys}:
+      Gc.And(Gc.And(Gc.And(N.Scan.none(u, two), N.Helper.far(l, y, u, ks, s)), N.Call.at(n, ms, top, l, c, k, x, u, Se.Cells.seen(cs, m, ks), s)), Gc.And(N.Noted.fine(xs, c, N.Entries.deep(es, S.Own.depth(own))), N.Halves.start(ys, hs)))
 
 def Forks(at: At, +gs: N.Halfs()) -> At:
   match at:

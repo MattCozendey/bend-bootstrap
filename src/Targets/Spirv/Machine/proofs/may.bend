@@ -37,7 +37,7 @@ def Reads(+i: U32) -> Bool:
   Bool.not(Among([1, 3, 46, 47, 48, 49], i)) && (Bool.not(Among([2, 6, 7, 8, 9, 10, 4, 5], i)) && (Bool.not(U32.is_eq(34, i)) && Bool.not(U32.is_eq(38, i))))
 
 def Writes(+two: U32, +i: U32) -> Bool:
-  Bool.not(Among([1, 46, 47, 48, 49], i)) && (U32.is_lt(i, 128) || U32.is_lt(i, End(two)))
+  Bool.not(Among([1, 34, 46, 47, 48, 49], i)) && (U32.is_lt(i, 128) || U32.is_lt(i, End(two)))
 
 # both words from i on
 def Loads(+i: U32) -> Bool:
@@ -116,7 +116,7 @@ def answer.touch(+two: U32, t: T.Touch, h: Yes(Touch.may(two, t))) -> Yes(An.Tou
     case T.Touch{False{}, +b, +i} h0:
       Ls.by(Bool.not(U32.is_eq(b, 0)), Reads(i), An.Reads(i), +g => answer.reads(i, g), h0)
     case T.Touch{True{}, +b, +i} h0:
-      h0
+      Ls.by(Bool.not(U32.is_eq(b, 0)), Writes(two, i), An.Writes(two, i), +g => Ls.writes(i, U32.is_lt(i, 128) || U32.is_lt(i, End(two)), g), h0)
 
 def answer.con(+two: U32, +t: T.Touch, +rest: T.Touches(), +h: Yes(Touch.may(two, t) && Touches.may(two, rest)), r: Yes(An.Touches.may(two, rest))) -> Yes(An.Touches.may(two, Con{t, rest})):
   K.and.i(An.Touch.may(two, t), An.Touches.may(two, rest), answer.touch(two, t, K.and.l(Touch.may(two, t), Touches.may(two, rest), h)), r)
@@ -292,7 +292,7 @@ def map(-A: Data, -B: Data, -C: Data, -D: Data, h: K.P2(A, B), f: A -> C, g: B -
 def Word.quiet(w: Bool, +c: U32) -> Bool:
   match w:
     case True{}:
-      Bool.not(Among([1, 46, 47, 48, 49], c)) && U32.is_lt(c, 128)
+      Bool.not(Among([1, 34, 46, 47, 48, 49], c)) && U32.is_lt(c, 128)
     case False{}:
       Reads(c)
 
@@ -331,8 +331,8 @@ def word.quiet(w: Bool, +b: U32, +c: U32, +two: U32, h: Yes(Bool.not(U32.is_eq(b
   match w:
     case True{}:
       or.map(Bool.not(U32.is_eq(b, 0)), Word.quiet(True{}, c), Writes(two, c), h, +g =>
-        K.and.i(Bool.not(Among([1, 46, 47, 48, 49], c)), U32.is_lt(c, 128) || U32.is_lt(c, End(two)), K.and.l(Bool.not(Among([1, 46, 47, 48, 49], c)), U32.is_lt(c, 128), g),
-          or.l(U32.is_lt(c, 128), U32.is_lt(c, End(two)), K.and.r(Bool.not(Among([1, 46, 47, 48, 49], c)), U32.is_lt(c, 128), g))))
+        K.and.i(Bool.not(Among([1, 34, 46, 47, 48, 49], c)), U32.is_lt(c, 128) || U32.is_lt(c, End(two)), K.and.l(Bool.not(Among([1, 34, 46, 47, 48, 49], c)), U32.is_lt(c, 128), g),
+          or.l(U32.is_lt(c, 128), U32.is_lt(c, End(two)), K.and.r(Bool.not(Among([1, 34, 46, 47, 48, 49], c)), U32.is_lt(c, 128), g))))
     case False{}:
       h
 

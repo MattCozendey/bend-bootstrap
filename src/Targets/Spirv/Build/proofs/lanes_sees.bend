@@ -58,6 +58,12 @@ def Cells.shown(c: S.Cells) -> H.Spots():
     case S.Cells{_, shown, _, _}:
       shown
 
+# the places where more than one lane looks: the bottom frame, what is shown, and the notes
+def Open(c: S.Cells) -> H.Spots():
+  match c:
+    case S.Cells{_, +shown, +notes, _}:
+      Con{Bottom(), List.append(&2, Gc.Spot, shown, notes)}
+
 # the words of the places ps are the same in the buffer 1 of u and v
 def Spots.both(ps: H.Spots(), +u: Mm.Buffers, +v: Mm.Buffers) -> Data:
   match ps:

@@ -49,6 +49,7 @@ import ./lanes_room_task.bend as Rt
 import ./lanes_quits_saves.bend as Qs
 import ./lanes_quits_vars.bend as Qv
 import ./lanes_quits_words.bend as Qw
+import ./lanes_quits_wide.bend as Wi
 import ./lanes_quits_zero.bend as Q0
 import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
@@ -140,12 +141,12 @@ def first(+two: Nat, +b: Bool, +w: Nat, +e: U32, +vs: Vs(), +bs: Mm.Buffers, +yv
       Empty.absurd(Lends(vs), Ol.epoch.off(two, b, w, e, vs, bs, yv, yb, g0, fx, rn, ep, x))
     case Tuple{Tuple{+ro, +g1}, Tuple{Tuple{+hf, +so}, Tuple{+rn, _}}} Tuple{+en, Tuple{+rm, Tuple{+g0, Tuple{Tuple{+hm, +fr}, Tuple{+wo, _}}}}} Inr{Inl{Tuple{+v, Tuple{+vw, Tuple{+pk, +q}}}}}:
       +sm = {Et.small(two, bs, g0) : Sw.Small(two)}
-      +fw = {Qy.few(0n, two, b, w, vs, bs, yv, yb, {==}, ro, g0, rm, hf, so, (hm, fr), rn) : Sa.From(Qw.Few(Jk.Start(0n, two), two), bs, yb)}
+      +fw = {Qy.few(0n, two, b, w, vs, bs, yv, yb, {==}, ro, g0, rm, hf, so, (hm, fr), rn) : Sa.From(Qw.Few(Jk.Start(0n, two), two, Nil{}), bs, yb)}
       Inl{(phase(two, b, w, e, vs, bs, yv, yb, v, vw, q, en, rm, g0, (hm, fr), ev, Ru.val(vs, G.Phase(), rm, {==})), (hm,
         aside.is(two, vs, bs, 0, root(two, bs, 0, sm, Qn.back(two, bs, yb, 119, 0, {==}, ro, sm, {==}, {==}, fw, (v, (vw, pk)))), K.p2.snd(Er.Mode(two, vs, bs), En.Aside(two, vs, bs), En.two.words(two, b, w, vs, bs, rm, g0, (hm, fr), wo)))))}
     case Tuple{Tuple{+ro, +g1}, Tuple{Tuple{+hf, +so}, Tuple{+rn, _}}} Tuple{+en, Tuple{+rm, Tuple{+g0, Tuple{Tuple{+hm, +fr}, Tuple{+wo, _}}}}} Inr{Inr{Tuple{+a, Tuple{+m, Tuple{Tuple{+la, +na}, Tuple{+lm, +nm}}}}}}:
       +sm = {Et.small(two, bs, g0) : Sw.Small(two)}
-      +fw = {Qy.few(0n, two, b, w, vs, bs, yv, yb, {==}, ro, g0, rm, hf, so, (hm, fr), rn) : Sa.From(Qw.Few(Jk.Start(0n, two), two), bs, yb)}
+      +fw = {Qy.few(0n, two, b, w, vs, bs, yv, yb, {==}, ro, g0, rm, hf, so, (hm, fr), rn) : Sa.From(Qw.Few(Jk.Start(0n, two), two, Nil{}), bs, yb)}
       +ws = {En.two.words(two, b, w, vs, bs, rm, g0, (hm, fr), wo) : Gc.And(Er.Mode(two, vs, bs), En.Aside(two, vs, bs))}
       Inr{((m, (mode.is(two, vs, bs, m, root.mode(two, bs, m, sm, Qn.back(two, bs, yb, 49, m, {==}, ro, sm, {==}, {==}, fw, link.mode(two, yb, m, sm, g1, lm))), K.p2.fst(Er.Mode(two, vs, bs), En.Aside(two, vs, bs), ws)), nm)),
         (0, (a, (hm, (aside.is(two, vs, bs, a, root(two, bs, a, sm, Qn.back(two, bs, yb, 119, a, {==}, ro, sm, {==}, {==}, fw, la)), K.p2.snd(Er.Mode(two, vs, bs), En.Aside(two, vs, bs), ws)), some.or(a, na))))))}

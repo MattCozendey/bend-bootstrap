@@ -51,6 +51,10 @@ import ./lanes_saves_on.bend as So
 import ./lanes_ends_on.bend as Eo
 import ./lanes_start_saved.bend as Ns
 import ./lanes_records_stay.bend as Rs
+import ./lanes_mixed.bend as Mx
+import ./lanes_pieces.bend as P
+import ./lanes_shows_next.bend as Sn
+import ./lanes_lane_call.bend as Lc
 import ./lanes_tracks_on.bend as Tk
 import ./lanes_placed.bend as Pla
 import ./lanes_joins_law.bend as Jl
@@ -200,7 +204,7 @@ def Call(+g: Nw.Prog, +cs: S.Cells, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call
   Gc.And(Gc.And(Nw.Prog.calls(g, l, e, k, z, w, S.Cells.with(cs, m), s), Gc.And(Gc.And(S.Vars.cpu(ws, z), S.Placed(z)), Nw.Scan.none(w, Nw.Prog.two(g)))), Gc.And(Ns.Stands(own, e, es, ns, cs, m, s, k), S.Call.enters(e, Nw.Frames.last(Ns.Frames(own, e, es, ns), None{}))))
 
 def Done(+g: Nw.Prog, +ep: U32, +said: List<&2, Nat>, +cs: S.Cells, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, +m: H.Mem(), +s: S.Space, +ws: Vs(), +ds: Mm.Buffers) -> Data:
-  Hp.Ex(Me.St, x => Gc.And({L.Does(L.Save.code(), Gr.U(l), Me.St{ws, ds}) == Some{x} : Maybe<&2, Me.St>}, Nx.Task.start(g, ep, said, Ns.Now(l, cs, m, s), C.St.bs(x), l, own, e, es)))
+  Hp.Ex(Me.St, x => Gc.And({L.Does(L.Save.code(), Gr.U(l), Me.St{ws, ds}) == Some{x} : Maybe<&2, Me.St>}, Nx.Task.now(g, ep, said, Ns.Now(l, cs, m, s), C.St.bs(x), l, own, e, es)))
 
 def ended(+g: Nw.Prog, +ep: U32, +said: List<&2, Nat>, +cs: S.Cells, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, +ns: List<&2, S.Noted>, +m: H.Mem(), +s: S.Space, +k: Nt.Wd, +z: S.Cpu, +ws: Vs(), +w: Mm.Buffers, +ds: Mm.Buffers, +sz: So.Sized(Nw.Prog.two(g), w), t: Ns.Turned(g, ep, said, cs, l, own, e, es, ns, m, s, k, z, ws, w),
   h: V.Ended(L.Save.code(), Gr.U(l), ws, ds, So.Out.vars(Nw.Prog.two(g), ws, w), So.Out(Nw.Prog.two(g), ws, w), Ko.Start(l, Nw.Prog.two(g)), Ko.Size(Nw.Prog.two(g)))) -> Done(g, ep, said, cs, l, own, e, es, m, s, ws, ds):
@@ -221,9 +225,9 @@ def view.found(+two: Nat, +l: Nat, +vs: Vs(), +v: Mm.Buffers, +bs: Mm.Buffers, +
 
 # what the state says before the turn: the records, and the words of the slice
 def told(+g: Nw.Prog, +i: Nw.Far, +ep: U32, +said: List<&2, Nat>, +cs: S.Cells, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +m: H.Mem(), +s: S.Space, +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +w: Mm.Buffers, +bs: Mm.Buffers, +alt: U32, +e: U32, +sz: So.Sized(Nw.Prog.two(g), v), +vb: Sc.View(So.Out(Nw.Prog.two(g), vs, v), bs, Ko.Start(l, Nw.Prog.two(g)), Ko.Size(Nw.Prog.two(g))), +sl: Pt.Slot(v, Nw.Prog.two(g), alt, e), +wt: Kn.Value(v, w, alt, e),
-  +er: {T.D(ws, G.Ready()) == T.D(vs, G.Ready()) : U32}, st: Nw.Stay(Nw.Lane.others(l, Nw.Prog.layout(g), cs), m, S.Cells.mem(cs)), h: Nw.Task.goes.far(Some{i}, g, ep, said, cs, bs, Nx.Runs(l, own, c, es))) -> Gc.And(Ns.Links(Nw.Prog.two(g), w, ep, l, own, es, said, T.D(ws, G.Ready())), S.Records.at(es, Ns.Now(l, cs, m, s))):
+  +er: {T.D(ws, G.Ready()) == T.D(vs, G.Ready()) : U32}, st: Nw.Stay(Se.Open(cs), m, S.Cells.mem(cs)), h: Nw.Task.goes.far(Some{i}, g, ep, said, cs, bs, Nx.Runs(l, own, c, es))) -> Gc.And(Ns.Links(Nw.Prog.two(g), w, ep, l, own, es, said, T.D(ws, G.Ready())), S.Records.at(es, Ns.Now(l, cs, m, s))):
   (re, (+vu, (+vo, (ek, (ow, _))))) = h
-  (links(Nw.Prog.two(g), vs, v, ws, w, vu, bs, Ko.Start(l, Nw.Prog.two(g)), alt, e, ep, l, own, es, said, sz, vo, vb, sl, wt, er, ek, ow), Rs.records(l, Nw.Prog.layout(g), cs, es, m, s, st, re))
+  (links(Nw.Prog.two(g), vs, v, ws, w, vu, bs, Ko.Start(l, Nw.Prog.two(g)), alt, e, ep, l, own, es, said, sz, vo, vb, sl, wt, er, ek, ow), Rs.open(l, cs, es, m, s, st, re))
 
 # u: what the lane saved before the turn
 def both(+g: Nw.Prog, +ep: U32, +said: List<&2, Nat>, +cs: S.Cells, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, +ns: List<&2, S.Noted>, +m: H.Mem(), +s: S.Space, +k: Nt.Wd, +z: S.Cpu, +ws: Vs(), +w: Mm.Buffers, +ds: Mm.Buffers, +sz: So.Sized(Nw.Prog.two(g), w), +h8: Gc.Le(J.Offered(own, es), 8n), +c: Call(g, cs, l, own, e, es, ns, m, s, k, z, ws, w), +al: All(own, es, ns, ws, w, Nw.Prog.two(g)), +r2: Le.Room(ws),
@@ -244,7 +248,7 @@ def Turn(+g: Nw.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +
 
 # LEMMA
 def goes(+g: Nw.Prog, +i: Nw.Far, +ep: U32, +said: List<&2, Nat>, +cs: S.Cells, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +e: Ss.Call, +es: List<&2, S.Entry>, +ns: List<&2, S.Noted>, +m: H.Mem(), +s: S.Space, +k: Nt.Wd, +z: S.Cpu, +vs: Vs(), +bs: Mm.Buffers, +v: Mm.Buffers, +u: Me.St, +ws: Vs(), +ds: Mm.Buffers, +w: Mm.Buffers, +alt: U32, +d: U32, +lv: Pt.Long(vs), +f30: {N.fits(Nu.n30(), Ko.Size(Nw.Prog.two(g))) == True{} : Bool}, +f0: S.Vars.has(vs, G.Fail(), 0),
-  +su: {L.Does(L.Save.code(), Gr.U(l), Me.St{vs, bs}) == Some{u} : Maybe<&2, Me.St>}, h: Nw.Task.goes.far(Some{i}, g, ep, said, cs, C.St.bs(u), Nx.Runs(l, own, c, es)), t: Turn(g, l, own, es, cs, vs, bs, ws, ds, v, w, ns, m, s, alt, d), +cl: Call(g, cs, l, own, e, es, ns, m, s, k, z, ws, w), st: Nw.Stay(Nw.Lane.others(l, Nw.Prog.layout(g), cs), m, S.Cells.mem(cs))) -> Done(g, ep, said, cs, l, own, e, es, m, s, ws, ds):
+  +su: {L.Does(L.Save.code(), Gr.U(l), Me.St{vs, bs}) == Some{u} : Maybe<&2, Me.St>}, h: Nw.Task.goes.far(Some{i}, g, ep, said, cs, C.St.bs(u), Nx.Runs(l, own, c, es)), t: Turn(g, l, own, es, cs, vs, bs, ws, ds, v, w, ns, m, s, alt, d), +cl: Call(g, cs, l, own, e, es, ns, m, s, k, z, ws, w), st: Nw.Stay(Se.Open(cs), m, S.Cells.mem(cs))) -> Done(g, ep, said, cs, l, own, e, es, m, s, ws, ds):
   ((+se, +s2), ((+tr, +ph), ((+js, +wt), (+h8, +sl)))) = t
   +two = Nw.Prog.two(g)
   +r = {T.room(vs, lv) : Le.Room(vs)}
@@ -278,16 +282,26 @@ def long(+h: L.Here, +vs: Vs(), +bs: Mm.Buffers, w: Jl.Works(h, Me.St{vs, bs})) 
 def fails(+h: L.Here, +x: Me.St, w: Jl.Works(h, x)) -> S.Vars.has(C.St.vs(x), G.Fail(), 0):
   Jl.failed(h, x, Jl.knows.of(h, x, w))
 
+# the clause in the cells of the state
+def mixed(+g: Nw.Prog, +ep: U32, +said: List<&2, Nat>, +l: Nat, cs: S.Cells, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, +m: H.Mem(), +s: S.Space, +bs: Mm.Buffers, +f: S.Cells.fine(Nw.Prog.layout(g), cs), +f2: S.Cells.fine(Nw.Prog.layout(g), Ns.Now(l, cs, m, s)), +st: Nw.Stay(Se.Open(cs), m, S.Cells.mem(cs)), h: Nx.Task.now(g, ep, said, Ns.Now(l, cs, m, s), bs, l, own, e, es)) ->
+  Gc.And(Nx.Cells.next(l, Nw.Prog.layout(g), cs, Mx.Cells.mix(l, Nw.Prog.layout(g), S.Cells.mem(cs), Ns.Now(l, cs, m, s))), Nx.Task.start(g, ep, said, Mx.Cells.mix(l, Nw.Prog.layout(g), S.Cells.mem(cs), Ns.Now(l, cs, m, s)), bs, l, own, e, es)):
+  match cs f f2 st h:
+    case S.Cells{+m0, +shown, +notes, +ss} +f +f2 +st h:
+      +y = Nw.Prog.layout(g)
+      +rs = P.Lanes.put(ss, l, s)
+      (Mx.next(l, y, m0, m, shown, notes, ss, s, Nil{}, Nil{}, Nil{}, f, Sn.order(m0, m, shown, notes, ss, st), f2),
+        Lc.start(g, ep, said, Mx.Cells.mix(l, y, m0, S.Cells{m, shown, notes, rs}), bs, l, own, e, es, Mx.start(g, ep, said, y, m0, m, shown, notes, rs, bs, l, own, e, es, f2, h)))
+
 # the save and the clause, with the cells
-def close(+h: L.Here, +ep: U32, +said: List<&2, Nat>, +cs: S.Cells, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, +m: H.Mem(), +s: S.Space, +ws: Vs(), +ds: Mm.Buffers, +nx: Nx.Cells.next(L.Here.l(h), Nw.Prog.layout(Jl.Book(h)), cs, Ns.Now(L.Here.l(h), cs, m, s)), d: Done(Jl.Book(h), ep, said, cs, L.Here.l(h), own, e, es, m, s, ws, ds)) ->
-  Hp.Ex(Me.St, z => Gc.And(Jl.Saves(h, Me.St{ws, ds}, z), Gc.And(Nx.Cells.next(L.Here.l(h), Nw.Prog.layout(Jl.Book(h)), cs, Ns.Now(L.Here.l(h), cs, m, s)), Nx.Task.start(Jl.Book(h), ep, said, Ns.Now(L.Here.l(h), cs, m, s), C.St.bs(z), L.Here.l(h), own, e, es)))):
+def close(+h: L.Here, +ep: U32, +said: List<&2, Nat>, +cs: S.Cells, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, +m: H.Mem(), +s: S.Space, +ws: Vs(), +ds: Mm.Buffers, +f: S.Cells.fine(Nw.Prog.layout(Jl.Book(h)), cs), +f2: S.Cells.fine(Nw.Prog.layout(Jl.Book(h)), Ns.Now(L.Here.l(h), cs, m, s)), +st: Nw.Stay(Se.Open(cs), m, S.Cells.mem(cs)), d: Done(Jl.Book(h), ep, said, cs, L.Here.l(h), own, e, es, m, s, ws, ds)) ->
+  Hp.Ex(Me.St, z => Gc.And(Jl.Saves(h, Me.St{ws, ds}, z), Gc.And(Nx.Cells.next(L.Here.l(h), Nw.Prog.layout(Jl.Book(h)), cs, Jl.After(h, cs, m, s)), Nx.Task.start(Jl.Book(h), ep, said, Jl.After(h, cs, m, s), C.St.bs(z), L.Here.l(h), own, e, es)))):
   match d:
     case Tuple{+z, Tuple{a, b}}:
-      (z, (a, (nx, b)))
+      (z, (a, mixed(Jl.Book(h), ep, said, L.Here.l(h), cs, own, e, es, m, s, C.St.bs(z), f, f2, st, b)))
 
 # w: the view after the turn is that of the plain machine
 def turn.of(+g: Nw.Prog, +i: Nw.Far, +ep: U32, +said: List<&2, Nat>, +cs: S.Cells, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +e: Ss.Call, +es: List<&2, S.Entry>, +ns: List<&2, S.Noted>, +m: H.Mem(), +s: S.Space, +vs: Vs(), +bs: Mm.Buffers, +v: Mm.Buffers, +u: Me.St, +ws: Vs(), +ds: Mm.Buffers, +w: Mm.Buffers, +ws0: Vs(), +v0: Mm.Buffers, +alt: U32, +d: U32, +lv: Pt.Long(vs), +f30: {N.fits(Nu.n30(), Ko.Size(Nw.Prog.two(g))) == True{} : Bool}, +fr: Pla.Frames(Pla.Top(g)), +f0: S.Vars.has(vs, G.Fail(), 0),
-  +su: {L.Does(L.Save.code(), Gr.U(l), Me.St{vs, bs}) == Some{u} : Maybe<&2, Me.St>}, go: Nw.Task.goes.far(Some{i}, g, ep, said, cs, C.St.bs(u), Nx.Runs(l, own, c, es)), t: Turn(g, l, own, es, cs, vs, bs, ws, ds, v, w, ns, m, s, alt, d), +sm: Pv.Same.turn(ws0, v0, ws, w), st: Nw.Stay(Nw.Lane.others(l, Nw.Prog.layout(g), cs), m, S.Cells.mem(cs)), sc: Nw.Scan.none(v0, Nw.Prog.two(g)), rm: Nw.Room.now(m, s, Nw.Task.count(own, es, ns)),
+  +su: {L.Does(L.Save.code(), Gr.U(l), Me.St{vs, bs}) == Some{u} : Maybe<&2, Me.St>}, go: Nw.Task.goes.far(Some{i}, g, ep, said, cs, C.St.bs(u), Nx.Runs(l, own, c, es)), t: Turn(g, l, own, es, cs, vs, bs, ws, ds, v, w, ns, m, s, alt, d), +sm: Pv.Same.turn(ws0, v0, ws, w), st: Nw.Stay(Se.Open(cs), m, S.Cells.mem(cs)), sc: Nw.Scan.none(v0, Nw.Prog.two(g)), rm: Nw.Room.now(m, s, Nw.Task.count(own, es, ns)),
   k: Hp.Ex(Nt.Wd, k => Hp.Ex(S.Cpu, z => Gc.And(S.Vars.cpu(ws0, z), Gc.And(Nw.Prog.calls(g, l, e, k, z, v0, S.Cells.with(cs, m), s), Nw.Watched.at(Ns.Frames(own, e, es, ns), m, S.Space.lay(s), Se.Cells.shown(cs), S.Space.watch(s, 0n), k, List.length(&2, Fl.Frame, S.Call.frames(e))))))),
   nf: Nw.Noted.fine(ns, e, Nw.Entries.deep(es, S.Own.depth(own))), en: S.Call.enters(e, Nw.Frames.last(Ns.Frames(own, e, es, ns), None{}))) -> Done(g, ep, said, cs, l, own, e, es, m, s, ws, ds):
   (+q, _) = sm
@@ -299,12 +313,12 @@ def turn.of(+g: Nw.Prog, +i: Nw.Far, +ep: U32, +said: List<&2, Nat>, +cs: S.Cell
 def after.of(h: L.Here, x: Me.St, +u: Me.St, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +ep: U32, +said: List<&2, Nat>, +cs: S.Cells, +ws: Vs(), +ds: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +ws0: Vs(), +v0: Mm.Buffers, +xs: Vs(), +ns: List<&2, S.Noted>, +m: H.Mem(), +s: S.Space, +e: Ss.Call, +i: Nw.Far,
   +le: Gc.Le(1n+L.Here.l(h), M.Turn.w(Jl.Tn(h))), +f: M.Fits(L.Here.d(h), L.Here.two(h), M.Turn.w(Jl.Tn(h)), C.St.bs(u)), ld: Nw.Loaded(Jl.Tn(h), C.St.bs(u)), +wk: Jl.Works(h, x), +su: Jl.Saves(h, x, u), go: Gc.And(S.Cells.fine(Nw.Prog.layout(Jl.Book(h)), cs), Jl.Goes.now(h, i, ep, said, cs, C.St.bs(u), Jl.Runs(h, own, c, es))),
   tu: Jl.Turned(h, own, es, cs, C.St.vs(x), C.St.bs(x), ws, ds, v, w, ws0, v0, xs, ns, m, s), cm: Jl.Comes(h, own, es, cs, ws0, v0, ns, m, s, e)) ->
-  Hp.Ex(Me.St, z => Gc.And(Jl.Saves(h, Me.St{ws, ds}, z), Gc.And(Nx.Cells.next(L.Here.l(h), Nw.Prog.layout(Jl.Book(h)), cs, Ns.Now(L.Here.l(h), cs, m, s)), Nx.Task.start(Jl.Book(h), ep, said, Ns.Now(L.Here.l(h), cs, m, s), C.St.bs(z), L.Here.l(h), own, e, es)))):
+  Hp.Ex(Me.St, z => Gc.And(Jl.Saves(h, Me.St{ws, ds}, z), Gc.And(Nx.Cells.next(L.Here.l(h), Nw.Prog.layout(Jl.Book(h)), cs, Jl.After(h, cs, m, s)), Nx.Task.start(Jl.Book(h), ep, said, Jl.After(h, cs, m, s), C.St.bs(z), L.Here.l(h), own, e, es)))):
   match h x le f ld wk su go tu cm:
-    case L.Here{Nw.Turn{Nw.Prog{+b0, +n0, +y0, +top, +two, +ms}, +t1, +t2, +t3, +t4, +t5}, +d, +l, +w0, +mo, +a, +j, +hb} Me.St{+vs, +bs} +le1 +f1 +ld1 +wk1 +su1 Tuple{_, go1} Tuple{Tuple{+se, +s2}, Tuple{Tuple{_, Tuple{Tuple{_, +jx}, Tuple{Tuple{_, Tuple{p1, _}}, _}}}, Tuple{+tr, Tuple{Tuple{+js, +wt}, Tuple{_, Tuple{_, Tuple{+sm, Tuple{+h8, +sl}}}}}}}} Tuple{Tuple{sc, Tuple{rm, +nx}}, Tuple{k, Tuple{st, Tuple{nf, en}}}}:
+    case L.Here{Nw.Turn{Nw.Prog{+b0, +n0, +y0, +top, +two, +ms}, +t1, +t2, +t3, +t4, +t5}, +d, +l, +w0, +mo, +a, +j, +hb} Me.St{+vs, +bs} +le1 +f1 +ld1 +wk1 +su1 Tuple{+ff, go1} Tuple{Tuple{+se, +s2}, Tuple{Tuple{_, Tuple{Tuple{_, +jx}, Tuple{Tuple{_, Tuple{p1, _}}, _}}}, Tuple{+tr, Tuple{Tuple{+js, +wt}, Tuple{_, Tuple{_, Tuple{+sm, Tuple{+h8, +sl}}}}}}}} Tuple{Tuple{sc, Tuple{rm, +nx}}, Tuple{k, Tuple{+st, Tuple{nf, en}}}}:
       +h0 = {L.Here{Nw.Turn{Nw.Prog{b0, n0, y0, top, two, ms}, t1, t2, t3, t4, t5}, d, l, w0, mo, a, j, hb} : L.Here}
       +lv = {long(h0, vs, bs, wk1) : Pt.Long(vs)}
-      close(h0, ep, said, cs, own, e, es, m, s, ws, ds, nx, turn.of(Nw.Prog{b0, n0, y0, top, two, ms}, i, ep, said, cs, l, own, c, e, es, ns, m, s, vs, bs, v, u, ws, ds, w, ws0, v0, T.D(xs, Ma.Alt()), T.D(xs, Ma.PE()), lv, small(d, two, t5, l, C.St.bs(u), le1, f1), Pla.loaded(Jl.Tn(h0), C.St.bs(u), ld1), fails(h0, Me.St{vs, bs}, wk1), su1, go1,
+      close(h0, ep, said, cs, own, e, es, m, s, ws, ds, ff, nx, st, turn.of(Nw.Prog{b0, n0, y0, top, two, ms}, i, ep, said, cs, l, own, c, e, es, ns, m, s, vs, bs, v, u, ws, ds, w, ws0, v0, T.D(xs, Ma.Alt()), T.D(xs, Ma.PE()), lv, small(d, two, t5, l, C.St.bs(u), le1, f1), Pla.loaded(Jl.Tn(h0), C.St.bs(u), ld1), fails(h0, Me.St{vs, bs}, wk1), su1, go1,
         ((se, s2), ((tr, phase(vs, xs, ws, lv, jx, js, p1)), ((js, wt), (h8, sl)))), sm, st, sc, rm, k, nf, en))
 
 # LAW After.law

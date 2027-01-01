@@ -355,7 +355,7 @@ def near.pages.of(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +i: U32, +k: U32, +
 
 def out.program(+two: Nat, +b: Bool, +q: Bool, +tn: U32, +w: U32, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +vs: Vs(), +cs: Mm.Buffers, +ws: Vs(), +ds: Mm.Buffers, +i: U32, +j: U32, +e: {Bs.First(vs, cs) == Some{Me.St{ws, ds}} : Mst()}, h: Bs.Out(two, b, q, tn, w, pc, kp, ax, sp, ac, vs, cs, i, j)) -> {Mm.Buffers.at(ds, 3) == Mm.Buffers.at(cs, 3) : Maybe<&2, Mm.Buffer>}:
   match h:
-    case Tuple{+w2, Tuple{+d2, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+e2, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, +k}}}}}}}}}}}}}:
+    case Tuple{+w2, Tuple{+d2, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+e2, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+k, _}}}}}}}}}}}}}}:
       %Ie.same.buffers(ws, w2, ds, d2, Bs.First(vs, cs), e, e2) : {Mm.Buffers.at(_, 3) == Mm.Buffers.at(cs, 3) : Maybe<&2, Mm.Buffer>}
       k
 
