@@ -202,7 +202,7 @@ def Known(+h: Here, +x: Me.St) -> Data:
 
 # only in the mode many a stop is wanted that need not come at once, and need not be the last one
 def Wishing(+x: Me.St) -> Data:
-  Gc.Alt(Var(x, G.Mode(), G.Mode.many()), Gc.Alt(Var(x, G.Wish(), 0), Var(x, G.Wish(), 2)))
+  Gc.Alt(Var(x, G.Mode(), G.Mode.many()), Gc.Alt(Var(x, G.Wish(), 0), Gc.And(Var(x, G.Wish(), 2), Var(x, G.Mode(), G.Mode.none()))))
 
 # the first lane offers calls only with pieces, wants a stop and pushes frames in time only with a checkpoint, and knows whether there are arrays. A lane that works for an offer has none
 def Wants(l: Nat, +two: Nat, +x: Me.St) -> Data:
