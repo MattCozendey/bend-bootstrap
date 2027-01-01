@@ -1766,3 +1766,11 @@ T53 Turns.law of src/Targets/Spirv/Build/proofs/lanes_turns.bend, with what it n
     3. Where.is (lanes_block.bend): MORE IS SAID. base == start(y) for the first lane, 960 + start(y) <= base for another one (53). Without it a push may write the word start(y) - 1, which is shut, in a state that is not reached.
     4. Stands (lanes_turns.bend): MORE IS SAID. The lane stands there with the shown cells alone too (Known, 54).
     The makers of 2, 3 and 4 in the other files are NOT repaired yet: handover/gaps/TURNS.txt, STATE AT THE STOP.
+
+L5 THE WAY TO THE NEXT CALL (number 57 of the round; proofs only; the program and the frozen laws did not change; the main agent said yes): Limits.law of lanes_behind_goes.bend
+    old  the state at the call c (Here) and the state at the next call e (Next), and no way from one to the other
+    new  also Start.is and Goes.on (the walk from c to the last turn), Stepped (the last turn, from there to e), and N.All.real (the words of c are few, number 17)
+    Why  Next speaks of the cells and the registers at e alone, so any legal registers were allowed there, also those that no run of the machine gives (gap 3 of handover/gaps/LIMIT.txt)
+    Less than the text of the number  Met had ws, v2 and t2, which lanes_inside_call.bend does not have. Stepped is what both makers have. N.All.real is the half of N.Means that says the words are few
+    Who shows it  came.limit (lanes_behind_goes.bend, lanes_behind_own.bend) from Met; closes (lanes_inside_call.bend) from Cas.Made
+    For that, MORE IS SAID by Said of lanes_behind_jump.bend, so by Came (lanes_behind_open.bend) and Met: the turn itself, a step of the machine with no fork. Made by `ahead` from Jump, which has it
