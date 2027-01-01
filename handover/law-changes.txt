@@ -1090,3 +1090,13 @@ X15 (PROGRAM and proofs; no frozen law text changes) The first lane takes its wi
     new  Goes(h, x, u, a, w) of lanes_stay_kind.bend with the cells w named before the turn (Some{cs}; None in a stop): the same, plus Turned and Tasked
     Why  Stay.law needs what the lane showed, noted and got in its turn (handover/join/touches.txt), and L.Goes hides the cells.
     LEMMA steps of lanes_inside_step.bend gives now Kind.law of lanes_stay_kind.bend (it was Step.law of lanes_inside_law.bend, which is gone with its lemmas): in Ran and Halted the cells and the tasks stay, so it gives both clauses itself. The LEMMAs on, off and stop of lanes_inside_open.bend name the cells behind the turn.
+
+ X22 A CHANGE OF THE PROGRAM: Arrays of src/Targets/Spirv/Machine/group.bend, what a lent lane reads of the first 64 words of the buffer 2 (the main agent said yes to it). No frozen law changed.
+    old  each lent lane (a helper, and the first lane away from its place) gets 0 for a word below 64, but for the word 2
+    new  only a helper (Me is not 0) gets 0. The first lane away from its place reads the real word of its program
+    Why  The turn of the first lane away from its place has to be the turn of the one lane that Turn.law compares it with, and that lane reads the real words. The state says only that the word 0 is 0. Counterexample: the word 4 of the buffer 2 is 5 and the word 0
+         is 0. Rt.tidy reads 5 in the walk and 0 in the lane, so the two differ in a variable. Goes.law for the kind arrays is false with the old text.
+    Same A lent lane still gives up at the word 2, at each word from 64 on, and at each flat_set, so nobody writes the buffer 2 while lanes work. The code of a lane that is not lent is word for word as it was.
+    Cost one test more, and only for a lent lane at such a read. The module of the lanes is a little longer: its ids end at 21351 (they ended at 21303; group_valid.bend, group_sound.bend).
+    Proofs Heads, Arrays.real and heads.none of group_turn.bend; Header, Helper and get of lanes_inside_mute.bend; Seen and Blank of lanes_inside_ahead.bend (inner, open texts: a turn reads made-up zeros only for a helper); blank of lanes_inside_turned.bend.
+    The machine shader is in the compiler, so all of bin/ has to be made again (handover/binaries.txt).

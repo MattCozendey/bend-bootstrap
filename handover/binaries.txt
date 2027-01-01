@@ -8,6 +8,8 @@ THE MOST IMPORTANT
  3. Without Lean the same bytes can be foreseen: our own front with REACH=1 gives the book of only what main needs. On main this gives exactly the committed seed.wasm, front.wasm and solver.wasm, byte for byte. That is a trial and no verdict.
  4. CI does not compare seed.spirv and coordinator.wasm with anything, and both are not in git, on main or on w35. tools/selfhost.ts writes both.
 
+ 5. X22 of handover/law-changes.txt changes the machine shader of the lanes (src/Targets/Spirv/Machine/group.bend), which src/main.bend carries. So each bin/ made before it is old: make all of them again, in the order below.
+
 EACH BINARY
  seed.wasm        from: src/main.bend (its main is Compiler.compile of Targets/Wasm/impl.bend), pruned.
                   command: FRESH=1 bun tools/selfhost.ts WORK (the old seed compiles the book, and the result compiles it again).

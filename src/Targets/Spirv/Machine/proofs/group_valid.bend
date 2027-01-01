@@ -30,7 +30,7 @@ import ./group_walk.bend as Gw
 # =======================================
 #
 # The first instructions, up to the code of the shader, are a closed term, and our solver computes what the host checks there: whatever comes behind them. For the code
-# there are the lemmas of ./module.bend and ./group_walk.bend, which go along it. 282: the first id of the code. 21303: the id behind the last one.
+# there are the lemmas of ./module.bend and ./group_walk.bend, which go along it. 282: the first id of the code. 21351: the id behind the last one.
 
 def Yes(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -52,7 +52,7 @@ def Made0() -> Tr.Tree<Sx.Opc>:
   +tv = Mo.OpcTree.vars(88n, 189n, tl)
   Tr.Tree.set(Sx.Opc, Tr.Tree.set(Sx.Opc, Tr.Tree.set(Sx.Opc, tv, 279, Sx.Opc.ArrayLength{}), 280, Sx.Opc.Load{}), 281, Sx.Opc.CompositeExtract{})
 
-def before.order(+rest: List<&2, De.Raw>) -> {Va.Order.go(Before(rest), Some{Va.Order{0, Tr.Tree.none{}}}, 21303) == Va.Order.go(rest, Some{Va.Order{9, Made0()}}, 21303) : Maybe<&2, Va.Order>}:
+def before.order(+rest: List<&2, De.Raw>) -> {Va.Order.go(Before(rest), Some{Va.Order{0, Tr.Tree.none{}}}, 21351) == Va.Order.go(rest, Some{Va.Order{9, Made0()}}, 21351) : Maybe<&2, Va.Order>}:
   {==}
 
 def before.models(+rest: List<&2, De.Raw>) -> {Va.Raws.models(Before(rest), 0n) == Va.Raws.models(rest, 1n) : Nat}:
@@ -98,8 +98,8 @@ def loop.at(+a: Sh.Code) -> {Tt.Code.next(a, 282) == U.U(Loop0(a)) : U32}:
   Mo.code.next.size(a, 282n)
 
 def ordered(+a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +c: Sh.Code, +sa: Yes(Tf.StructOk(a, False{})), +sb: Yes(Tf.StructOk(b, False{})), +sc: Yes(Tf.StructOk(c, False{})),
-  +fe: Yes(N.fits(32n, End(a, t, b, c))), +eb: {U.U(End(a, t, b, c)) == 21303 : U32}) ->
-  {Va.Order.go(Before(Body(a, t, b, c)), Some{Va.Order{0, Tr.Tree.none{}}}, 21303) == Some{Va.Order{9, Ids(a, t, b, c)}} : Maybe<&2, Va.Order>}:
+  +fe: Yes(N.fits(32n, End(a, t, b, c))), +eb: {U.U(End(a, t, b, c)) == 21351 : U32}) ->
+  {Va.Order.go(Before(Body(a, t, b, c)), Some{Va.Order{0, Tr.Tree.none{}}}, 21351) == Some{Va.Order{9, Ids(a, t, b, c)}} : Maybe<&2, Va.Order>}:
   +s_tbc = Nat.add(Mo.Exp.size(t), Nat.add(Mo.Code.size(b), Mo.Code.size(c)))
   +e = End(a, t, b, c)
   +h = Loop0(a)
@@ -112,9 +112,9 @@ def ordered(+a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +c: Sh.Code, +sa: Yes(Tf.Struc
   +fh = N.fits.le(32n, h, e, le_a, fe)
   +fr = before.free(Nat.add(Mo.Code.size(a), 5n+s_tbc), fe)
   +r_loop = Rw.Loop.raws(U.U(h), t, b, c, Go.Ids(), Nil{})
-  Equal.trans(Maybe<&2, Va.Order>, Va.Order.go(Before(Body(a, t, b, c)), Some{Va.Order{0, Tr.Tree.none{}}}, 21303), Va.Order.go(Body(a, t, b, c), Some{Va.Order{9, t0}}, 21303), Some{Va.Order{9, Ids(a, t, b, c)}},
+  Equal.trans(Maybe<&2, Va.Order>, Va.Order.go(Before(Body(a, t, b, c)), Some{Va.Order{0, Tr.Tree.none{}}}, 21351), Va.Order.go(Body(a, t, b, c), Some{Va.Order{9, t0}}, 21351), Some{Va.Order{9, Ids(a, t, b, c)}},
     before.order(Body(a, t, b, c)),
-    (%Equal.sym(U32, Tt.Code.next(a, 282), U.U(h), loop.at(a)) : {Va.Order.go(Rw.Code.raws(a, Go.Ids(), 282, 0, 0, Rw.Loop.raws(_, t, b, c, Go.Ids(), Nil{})), Some{Va.Order{9, t0}}, 21303) == Some{Va.Order{9, Ids(a, t, b, c)}} : Maybe<&2, Va.Order>};
+    (%Equal.sym(U32, Tt.Code.next(a, 282), U.U(h), loop.at(a)) : {Va.Order.go(Rw.Code.raws(a, Go.Ids(), 282, 0, 0, Rw.Loop.raws(_, t, b, c, Go.Ids(), Nil{})), Some{Va.Order{9, t0}}, 21351) == Some{Va.Order{9, Ids(a, t, b, c)}} : Maybe<&2, Va.Order>};
       %eb : {Va.Order.go(Rw.Code.raws(a, Go.Ids(), 282, 0, 0, r_loop), Some{Va.Order{9, t0}}, _) == Some{Va.Order{9, Ids(a, t, b, c)}} : Maybe<&2, Va.Order>};
       Equal.trans(Maybe<&2, Va.Order>, Va.Order.go(Rw.Code.raws(a, Go.Ids(), 282, 0, 0, r_loop), Some{Va.Order{9, t0}}, U.U(e)), Va.Order.go(r_loop, Some{Va.Order{9, ta}}, U.U(e)), Some{Va.Order{9, Ids(a, t, b, c)}},
         Mo.order.code(a, False{}, Go.Ids(), 282n, 0, 0n, r_loop, t0, e, sa, {==}, {==}, le_a, fe, Mo.free.opc.take(Mo.Code.size(a), 5n+s_tbc, t0, 282n, fr), Unit{}),
@@ -612,11 +612,11 @@ def before.head(+rest: List<&2, De.Raw>) -> {De.Head.go(Before(rest), Some{De.En
 
 # LEMMA: the checks of the host hold for the code a, t, b, c, when each part of it is right
 def checked(+words: Nat, +a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +c: Sh.Code, +sa: Yes(Tf.StructOk(a, False{})), +sb: Yes(Tf.StructOk(b, False{})), +sc: Yes(Tf.StructOk(c, False{})),
-  +ha: Yes(Gw.CodeOk(a, False{})), +ht: Yes(Gw.ExpOk(t)), +hb: Yes(Gw.CodeOk(b, False{})), +hc: Yes(Gw.CodeOk(c, False{})), +fe: Yes(N.fits(32n, End(a, t, b, c))), +eb: {U.U(End(a, t, b, c)) == 21303 : U32}) ->
-  Yes(Va.Module.check(Before(Body(a, t, b, c)), 66816, 21303, Dt.Module(words, 86, a, t, b, c, Gi.Constants(), 277))):
+  +ha: Yes(Gw.CodeOk(a, False{})), +ht: Yes(Gw.ExpOk(t)), +hb: Yes(Gw.CodeOk(b, False{})), +hc: Yes(Gw.CodeOk(c, False{})), +fe: Yes(N.fits(32n, End(a, t, b, c))), +eb: {U.U(End(a, t, b, c)) == 21351 : U32}) ->
+  Yes(Va.Module.check(Before(Body(a, t, b, c)), 66816, 21351, Dt.Module(words, 86, a, t, b, c, Gi.Constants(), 277))):
   +oids = Ids(a, t, b, c)
   +rs = Before(Body(a, t, b, c))
   +w = {Va.Whole{66816, Gw.Env0(), oids, 13} : Va.Whole}
-  Mo.module.check.step(rs, 66816, 21303, Dt.Module(words, 86, a, t, b, c, Gi.Constants(), 277), Env.head(Dt.Start.raws(88n, 86n, 86, Go.Ids(), 277, 278, Body(a, t, b, c))), Va.Order{9, oids},
+  Mo.module.check.step(rs, 66816, 21351, Dt.Module(words, 86, a, t, b, c, Gi.Constants(), 277), Env.head(Dt.Start.raws(88n, 86n, 86, Go.Ids(), 277, 278, Body(a, t, b, c))), Va.Order{9, oids},
     before.head(Body(a, t, b, c)), ordered(a, t, b, c, sa, sb, sc, fe, eb),
     six(rs, w, Fun(a, t, b, c), right(a, t, b, c, oids, makers(a, t, b, c, sa, sb, sc, fe)), models(a, t, b, c), types(oids), globals(oids), modes(oids), funs(a, t, b, c, oids, ha, ht, hb, hc, fe)))
