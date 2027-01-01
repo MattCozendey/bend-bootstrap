@@ -47,7 +47,7 @@ import ./lanes_lane_proof.bend as Lp
 import ./lanes_live.bend as V
 import ./lanes_most_turns.bend as Tn
 import ./lanes_most_calls.bend as Mc
-import ./lanes_idle_after.bend as Af
+import ./lanes_idle_past.bend as Af
 import ./lanes_idle_law.bend as Iw
 import ./lanes_idle_ready.bend as Rd
 import ../../Machine/proofs/lets.bend as Ls

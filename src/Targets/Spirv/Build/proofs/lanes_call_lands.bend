@@ -28,7 +28,7 @@ import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_sees.bend as Se
 import ./lanes_lane.bend as L
-import ./lanes_idle_after.bend as Af
+import ./lanes_idle_past.bend as Af
 import ./lanes_boots.bend as B
 import ./lanes_boots_act.bend as Ac
 import ./lanes_boots_halt.bend as Hl

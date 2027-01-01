@@ -37,7 +37,7 @@ import ./lanes_boots.bend as B
 import ./lanes_boots_act.bend as A
 import ./lanes_boots_host.bend as Bh
 import ./lanes_solo_turns.bend as St
-import ./lanes_idle_after.bend as Af
+import ./lanes_idle_past.bend as Af
 import ./lanes_boots_pass.bend as Bp
 import ./lanes_boots_seen.bend as Sn
 import ./lanes_boots_laps.bend as Lp

@@ -65,7 +65,7 @@ import ./lanes_idle_ready.bend as Rd
 import ./lanes_idle_clock.bend as Ck
 import ./lanes_idle_lane.bend as Lo2
 import ./lanes_idle_all.bend as Al
-import ./lanes_idle_after.bend as Af
+import ./lanes_idle_past.bend as Af
 import ./lanes_idle_says.bend as Sa
 import ./lanes_idle_turned.bend as Mi
 import ./lanes_boots.bend as Bo2
