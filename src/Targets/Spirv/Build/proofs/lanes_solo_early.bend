@@ -165,4 +165,4 @@ def turns(k: Nat, +start: Bool, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.St
       way(1n+p, start, d, g, fx, s, o, xs, m, i, vs, z, cs, keep, le, runs, st, five, sz, b)
     case 1n++p Inr{Tuple{Tuple{+wd, pl}, f}}:
       at(o, p, start, d, g, fx, s, xs, m, i, vs, z, cs, le, runs, st, sz, c, pl, wd, five, +m2 => +i2 => +us => +y => +ds => +keep2 => +l2 => +r2 => +s2 => +k2 => c2 => +z2 => x2 => turns(p, start, d, g, fx, s, o, xs, m2, i2, us, y, ds, keep2, l2, r2, s2, k2, c2, z2, x2),
-        (%Tn.status(cs, st) : At(p, start, d, g, fx, s, xs, z, cs, _, o); f(cs)(Sh.near.refl(keep, N.Prog.two(g), cs, five))))
+        (%Tn.status(cs, st) : At(p, start, d, g, fx, s, xs, z, cs, _, o); f(cs)(Sh.early.refl(N.Prog.two(g), cs, five))))
