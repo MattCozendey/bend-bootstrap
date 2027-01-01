@@ -2,8 +2,8 @@
 # ==============================================================
 #
 # The owner makes an offer of each frame with the flag 1. A block has only so many steps, so it is settled at this moment if they come to a call beside.
-# If so, this is an offer of the state of the lanes. If not, a helper that takes it comes to the end of the block like the owner and gives up, so the state
-# of the lanes needs no word about it.
+# If so, this is an offer of the state of the lanes. If not, the offer is blank: a helper that takes it comes to the end of the block like the owner and gives up. The state
+# of the lanes says that the offer is blank (S.Offer.blank), and the helper stays at the enter of the frame.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -381,8 +381,7 @@ def choice() -> Quiet.choice():
 # -------------------------
 
 # STATEMENT: the frame f has the flag 1 and no call beside. When the owner makes the call d at the end of the block, a helper that took the offer comes to a
-# call too, after as many steps. There the machine gives the offer up. No task, entry or value of the state of the lanes speaks of this work, so the
-# state is the same before and after
+# call too, after as many steps. There the machine gives the offer up. So the helper has never left the enter of the frame
 def Gives.up() -> Type:
   @+bs: P.Bls() -> @+f: Nt.Fn -> @+vs: Fl.Val -> @+a: Fl.Block -> {Fl.Block.find(bs, f) == Some{a} : Maybe<&2, Fl.Block>} -> A.T(Fk.Block.is_quiet(a)) -> {Nc.Frame.beside(Z.Block.size(a), bs, [0n], Fl.Frame{f, vs}, Fl.Val.opq{}) == None{} : W.MB()} ->
     @+x: Fl.Val -> @+js: P.Fs() -> @+j: Nat -> @+t: Fl.State -> @+d: Ss.Call -> Fg.Goes(j, bs, Fl.Step.ret(bs, x, Con{Fl.Frame{f, vs}, js}), t) -> {Ss.Tail.call(t) == Some{d} : Maybe<&2, Ss.Call>} ->
