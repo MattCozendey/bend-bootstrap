@@ -1616,3 +1616,15 @@ Q10 Backs of src/Targets/Spirv/Build/proofs/lanes_lane.bend and of lanes_stay_wa
     Why  the state asks for it at a task that works (Task.words, Watched.at: the first watched frame is the frame that the call enters). The proof wrote this word already, but the law did not say it.
     Repaired  lanes_enter_law (made), lanes_enter_pass (topped, entered), lanes_enter_ready (runs.of), lanes_enter_outcome (drops).
     Judged  the 16 files whose defs reach a changed one: lanes_enter 19, _law 52, _pass 30, _ready 38, _outcome 11, _join 50, _whole 24, _begins_real 5, _had 25, _piece 18, _state 23, lanes_enters_words 10, _all 6, _piece 10, _seen 8, _table 4: 0 refused.
+ COUNTED (package 19, number 24 of the round) N.Counted and Question.now of src/Targets/Spirv/Build/proofs/lanes_now.bend, Question.open of lanes_lane.bend, Turn.law and Came of lanes_boots.bend (inner; proofs only; the program and the frozen laws did not change; the main agent said yes): THE TEXT OF N.Counted WAS FALSE in one place (X2 3). REPAIRED by way 1 of X2 3.
+    1  N.Counted
+       old  the word 34 of control is p, p < 65536, and the memory has exactly p pages of 16384 words.
+       new  the word 34 is p, p < 65536, the memory has q pages of 16384 words, q < 65536, and p is no more than q.
+       Why  X2 3: a collection of the first module asks for memory, the host gives it, and the module of many lanes may come before the program writes the word 34. LEMMA stale of lanes_x2_ask_stale.bend: N.Counted holds there now.
+    2  Question.now says also (Question.pages): At.short is not 2 and the mode is not asked, or the word 34 is exactly the number of pages (Pages.exact).
+       Why  when the first lane asks for its own memory, a refusal must say that there is no memory. With an old word 34 that does not follow from N.Counted any more. The program keeps this, by reading: At.short is not 0 only behind a growth by this lane, which writes the word 34.
+       Question.words is the old text, without this clause.
+    3  Question.open says the same for the start of a turn (Question.pages.first): At.short is not 1, and the mode is not asked and not many, or the word 34 is exact. In the mode many the first lane may find in its turn that it is short, and then it sets At.short to 1.
+    4  Turn.law of lanes_boots.bend gives Question.words always, and Question.now only when the call came. Before the call, the word 34 may be old in the mode none or new.
+    5  Came of lanes_boots.bend, and First.goal of lanes_done_parts.bend with the same triple, say also (Short.exact): At.short is not 1, or the word 34 is exact.
+    Judged  see the commit.
