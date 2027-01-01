@@ -1100,3 +1100,7 @@ X15 (PROGRAM and proofs; no frozen law text changes) The first lane takes its wi
     Cost one test more, and only for a lent lane at such a read. The module of the lanes is a little longer: its ids end at 21351 (they ended at 21303; group_valid.bend, group_sound.bend).
     Proofs Heads, Arrays.real and heads.none of group_turn.bend; Header, Helper and get of lanes_inside_mute.bend; Seen and Blank of lanes_inside_ahead.bend (inner, open texts: a turn reads made-up zeros only for a helper); blank of lanes_inside_turned.bend.
     The machine shader is in the compiler, so all of bin/ has to be made again (handover/binaries.txt).
+
+ F9 The counts of the lane shader, src/Targets/Spirv/Machine/proofs/took_cut.bend and took_real.bend (closed numbers, inner; not from X22: they were refused on 7ec10b280 too, after an earlier change of the program).
+    Each of the four pieces has 4 steps more: bd.top 120 (116), bd.decide 2527 (2523), bd.walk 445 (441), bd.ready 1095 (1091). So a turn has at most 5886 (5882), and the weights Real are 812, 2548, 5895, 1095 (812, 2544, 5891, 1091).
+    What rests on them did not change its text: the bound 81921 of group_long.bend still holds.
