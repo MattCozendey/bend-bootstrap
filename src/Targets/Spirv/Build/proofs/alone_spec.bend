@@ -74,7 +74,7 @@ def all(z: Lone, +h: Ss.Here, +xs: Gc.Tree, +ws: Words()) -> Data:
 def fine(z: Lone) -> Data:
   match z:
     case Lone{Ss.Fix{+y, +q, +m, +st, +ps}, _, _, _}:
-      Gc.And(Nm.Fix.fine(Ss.Fix{y, q, m, st, ps}), Gc.And(Al.Wides(y, st), Gc.And(Lw.High(y, 8n), Lm.Few(q, 64n))))
+      Gc.And(Nm.Fix.fine(Ss.Fix{y, q, m, st, ps}), Gc.And(Al.Wides(y, st), Lw.High(y, 8n)))
 
 # where memory is counted, the words of the call c are those that a run may have
 def asks(z: Lone, +c: Ss.Call) -> Data:
@@ -171,7 +171,7 @@ def round.of(+z: Lone, +h: Ss.Here, +c: Ss.Call, +n: Nat, +o: Ss.Go, +ws: Words(
 def round(z: Lone, +fi: fine(z), +c: Ss.Call, +goes: Ss.T(Rd.Call.goes(c)), +good: Ss.T(Ss.Call.is_good(c)), h: Ss.Here, +ti: tight(z, h), +ws: Words(), +al: all(z, h, Ss.Call.trees(c), ws), +as: asks(z, c), +o: Ss.Go, +names: {Ss.Go.fn(o) == Some{Ss.Call.fn(c)} : Maybe<&2, Nt.Fn>}, +suits: Ss.T(Ss.Go.suits(o, c)), +n: Nat) ->
   Round(z, Nat.add(3n, Gc.Steps(max(z))), 3n, n, c, Ss.Go.run(n, o, ws, state(z, h), fs(z))):
   match z fi h ti al as:
-    case Lone{Ss.Fix{+y, +l, +mx, +st, +ps}, +q, +us, +w} Tuple{+f1, Tuple{+wi, Tuple{+hy, +few}}} Ss.Here{+m, +r, +g, +new, +old} +ti1 +al1 +as1:
+    case Lone{Ss.Fix{+y, +l, +mx, +st, +ps}, +q, +us, +w} Tuple{+f1, Tuple{+wi, +hy}} Ss.Here{+m, +r, +g, +new, +old} +ti1 +al1 +as1:
       +z1 = {Lone{Ss.Fix{y, l, mx, st, ps}, q, us, w} : Lone}
       +h1 = {Ss.Here{m, r, g, new, old} : Ss.Here}
       round.of(z1, h1, c, n, o, ws, good,

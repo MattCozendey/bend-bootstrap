@@ -147,11 +147,11 @@ def Lane(+y: Rt.Layout, +q: R.Places, +q2: R.Places, +lq: Sp.Lim, +ks: Spots(), 
     Sp.And(Sp.And(Sh.Cells(ks), Sh.High(ks)), Sp.And(Hp.Spots.apart(ks, w, Rl.Watch.back()), Hp.Ex(Nat, e => Sm.Spots.far(ks, Lm.Start(q), e, Lm.Old(q), most)))))))
 
 def Given(+k: Nat, +y: Rt.Layout, +q: R.Places, +q2: R.Places, +lq: Sp.Lim, +ks: Spots(), +us: Words(), +vs: Words(), +ex: Lm.Aim, +fs: List<&2, Nt.Fun>, +w: Nat, +x: Nat, +xs: Sp.Tree, +zs: Sp.Tree, +a: Nat, +ds: List<&2, A.Blk>, +m: Words(), +r: Sp.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +ws: Words()) -> Data:
-  Sp.And(C.Asks(y, lq, fs, Sp.Tree.count(xs), x, a), Sp.And(Lane(y, q, q2, lq, ks, us, vs, w, G.Most(g)), Sp.And(C.State(y, lq, ks, w, x, m, r, g, new, old, ws, xs, zs), Sp.And(C.Arrays(m, g, xs, zs, ds), Ti.Much(g, k)))))
+  Sp.And(C.Asks(y, lq, fs, Sp.Tree.count(xs), x, a, zs), Sp.And(Lane(y, q, q2, lq, ks, us, vs, w, G.Most(g)), Sp.And(C.State(y, lq, ks, w, x, m, r, g, new, old, ws, xs, zs), Sp.And(C.Arrays(m, g, xs, zs, ds), Ti.Much(g, k)))))
 
 # outside of a stop: then the end has the places and the registers of the start
 def Side(+k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +ks: Spots(), +us: Words(), +fs: List<&2, Nt.Fun>, +w: Nat, +x: Nat, +xs: Sp.Tree, +zs: Sp.Tree, +a: Nat, +ds: List<&2, A.Blk>, +m: Words(), +r: Sp.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +ws: Words()) -> Data:
-  Sp.And(C.Asks(y, lq, fs, Sp.Tree.count(xs), x, a), Sp.And(C.Place(y, q, lq, ks, us, w, G.Most(g)), Sp.And(C.Space(y, q, lq, ks, w, x, m, r, g, new, old, ws, xs, zs), Sp.And(Lm.Within(lq, Nat.add(Mk.Size(new), Mk.Size(old))), Sp.And(C.Arrays(m, g, xs, zs, ds), Ti.Much(g, k))))))
+  Sp.And(C.Asks(y, lq, fs, Sp.Tree.count(xs), x, a, zs), Sp.And(C.Place(y, q, lq, ks, us, w, G.Most(g)), Sp.And(C.Space(y, q, lq, ks, w, x, m, r, g, new, old, ws, xs, zs), Sp.And(Lm.Within(lq, Nat.add(Mk.Size(new), Mk.Size(old))), Sp.And(C.Arrays(m, g, xs, zs, ds), Ti.Much(g, k))))))
 
 # the words and the frames that are kept, as Rt.reserve and Rt.tidy count them
 def Count(+x: Nat, +xs: Sp.Tree, +zs: Sp.Tree) -> Nat:
@@ -166,6 +166,37 @@ def roots.count(+x: Nat, +xs: Sp.Tree, +zs: Sp.Tree) -> {Sp.Tree.count(Roots(x, 
 def count.le(+x: Nat, +xs: Sp.Tree, +zs: Sp.Tree, +hn: Sp.Le(Sp.Tree.count(xs), Nu.n40()), +hx: Sp.Le(x, 24n)) -> Sp.Le(Count(x, xs, zs), Nat.sub(64n, x)):
   %K.add.comm(Sp.Tree.count(xs), Sp.Tree.count(C.Keep(x, xs, zs))) : Sp.Le(_, Nat.sub(64n, x))
   keep.few(x, xs, zs, room.sub(Sp.Tree.count(xs), x, hn, hx))
+
+def kept.most(zs: Sp.Tree, +x: Nat, +hx: Sp.Le(x, 24n)) -> Sp.Le(C.Kept.most(zs, x), 64n):
+  match zs:
+    case Sp.Tree.nil{}:
+      {==}
+    case Sp.Tree.leaf{_}:
+      Sl.sub.le(64n, x, K.le.trans(x, 24n, 64n, hx, {==}))
+    case Sp.Tree.cell{_, _, _}:
+      Sl.sub.le(64n, x, K.le.trans(x, 24n, 64n, hx, {==}))
+    case Sp.Tree.con{_, _}:
+      Sl.sub.le(64n, x, K.le.trans(x, 24n, 64n, hx, {==}))
+
+def take.none(k: Nat) -> {Sp.Tree.count(C.take(k, Sp.Tree.nil{})) == 0n : Nat}:
+  match k:
+    case 0n:
+      {==}
+    case 1n+_:
+      {==}
+
+# no frames: the words of the call are all that is kept
+def count.kept(+x: Nat, +xs: Sp.Tree, zs: Sp.Tree, +hn: Sp.Le(Sp.Tree.count(xs), Nu.n40()), +hx: Sp.Le(x, 24n)) -> Sp.Le(Count(x, xs, zs), C.Kept.most(zs, x)):
+  match zs:
+    case Sp.Tree.con{+z, +rest}:
+      count.le(x, xs, Sp.Tree.con{z, rest}, hn, hx)
+    case Sp.Tree.nil{}:
+      %Equal.sym(Nat, Sp.Tree.count(C.take(Lc.Keep(x, Sp.Tree.count(xs), 0n), Sp.Tree.nil{})), 0n, take.none(Lc.Keep(x, Sp.Tree.count(xs), 0n))) : Sp.Le(Nat.add(_, Sp.Tree.count(xs)), 40n)
+      hn
+    case Sp.Tree.leaf{+w}:
+      count.le(x, xs, Sp.Tree.leaf{w}, hn, hx)
+    case Sp.Tree.cell{+t, +d, +ys}:
+      count.le(x, xs, Sp.Tree.cell{t, d, ys}, hn, hx)
 
 def x.le(+x: Nat, +hx: Sp.Le(x, 24n)) -> Sp.Le(x, 64n):
   K.le.trans(x, 24n, 64n, hx, {==})
@@ -198,7 +229,7 @@ def reserve.of(+k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +ks: Spots(), 
     ((+fit, (+pg, (+ok, (_, ((+grants, +bounds), _))))), (_, (_, +much))))) = side
   +n = Count(x, xs, zs)
   +m1 = Told(m, w, x, xs, zs)
-  Rv.reserved(k, y, fine, q, lq, al, us, placed, Rt.Runtime.funs.of(y), fs, (Sw.funs.self(y), lnew), n, few.le(lq, n, Nat.sub(64n, x), few, count.le(x, xs, zs, hn, hx)), m1, r, g, new, old, pg, ok, Ti.enough.much(g, k, much), Cl.bound.of(y, lq, m, r, g, (grants, bounds)), bo,
+  Rv.reserved(k, y, fine, q, lq, al, us, placed, Rt.Runtime.funs.of(y), fs, (Sw.funs.self(y), lnew), n, few.le(lq, n, C.Kept.most(zs, x), few, count.kept(x, xs, zs, hn, hx)), m1, r, g, new, old, pg, ok, Ti.enough.much(g, k, much), Cl.bound.of(y, lq, m, r, g, (grants, bounds)), bo,
     pre.fits(1n+k, y, fine, q, lq, al, us, placed, fs, Rv.found.reserve(y, fs, lnew, wide), n, m1, r, g, new, old, fit, bounds))
 
 # The numbers and the cells
@@ -315,7 +346,7 @@ def before.of(+k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +ks: Spots(), +
 def known.of(+k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +ks: Spots(), +us: Words(), +fs: List<&2, Nt.Fun>, +w: Nat, +x: Nat, +xs: Sp.Tree, +zs: Sp.Tree, +a: Nat, +ds: List<&2, A.Blk>, +m: Words(), +r: Sp.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +ws: Words(), +side: Side(k, y, q, lq, ks, us, fs, w, x, xs, zs, a, ds, m, r, g, new, old, ws)) -> G.Known(y, q, lq, fs, Mr.Major.fun(y), us, C.Marked(ks, w), Roots(x, xs, zs), a):
   ((+fine, (_, ((+lnew, _), ((+hn, (+hx, +few)), (+asked, +ask))))), (((+placed, (+e6, (_, +ez))), (+al, ((+four, _), ((+ck, +hk), _)))), _)) = side
   +n = Sp.Tree.count(Roots(x, xs, zs))
-  (fine, (lnew, ((few.le(lq, n, Nat.sub(64n, x), few, (%Equal.sym(Nat, n, Count(x, xs, zs), roots.count(x, xs, zs)) : Sp.Le(_, Nat.sub(64n, x)); count.le(x, xs, zs, hn, hx))), (asked, ask)), (placed, (e6, ((al, ez), (ck, (four, (K.le.trans(4n, w, Nat.add(959n, w), four, L.le.up(959n, w)), hk)))))))))
+  (fine, (lnew, ((few.le(lq, n, C.Kept.most(zs, x), few, (%Equal.sym(Nat, n, Count(x, xs, zs), roots.count(x, xs, zs)) : Sp.Le(_, C.Kept.most(zs, x)); count.kept(x, xs, zs, hn, hx))), (asked, ask)), (placed, (e6, ((al, ez), (ck, (four, (K.le.trans(4n, w, Nat.add(959n, w), four, L.le.up(959n, w)), hk)))))))))
 
 def valid.of(+k: Nat, +y: Rt.Layout, +q: R.Places, +q2: R.Places, +lq: Sp.Lim, +ks: Spots(), +us: Words(), +vs: Words(), +ex: Lm.Aim, +fs: List<&2, Nt.Fun>, +w: Nat, +x: Nat, +xs: Sp.Tree, +zs: Sp.Tree, +a: Nat, +ds: List<&2, A.Blk>, +m: Words(), +r: Sp.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +ws: Words(), +given: Given(k, y, q, q2, lq, ks, us, vs, ex, fs, w, x, xs, zs, a, ds, m, r, g, new, old, ws)) -> Ke.Valid(Roots(x, xs, zs), ds):
   ((+fine, (+wide, ((+lnew, +found), ((+hn, (+hx, +few)), (+asked, +ask))))), (((+placed, (+placed2, +e11)), (+al, ((+four, (+base, (+bo1, +bo2))), ((+ck, +hk), (+ak, +far))))),
@@ -716,5 +747,5 @@ def collect.with(+k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +ks: Spots()
 
 # LEMMA: a collection of a lane outside of a stop, with the words of its cells counted
 def collect.lane(+y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +ks: Spots(), +us: Words(), +fs: List<&2, Nt.Fun>, +w: Nat, +x: Nat, +xs: Sp.Tree, +zs: Sp.Tree, +a: Nat, +f: Nt.Fn, +ds: List<&2, A.Blk>, +m: Words(), +r: Sp.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +ws: Words(),
-  +asks: C.Asks(y, lq, fs, Sp.Tree.count(xs), x, a), +place: C.Place(y, q, lq, ks, us, w, G.Most(g)), +space: C.Space(y, q, lq, ks, w, x, m, r, g, new, old, ws, xs, zs), +within: Lm.Within(lq, Nat.add(Mk.Size(new), Mk.Size(old))), +arrays: C.Arrays(m, g, xs, zs, ds)) -> C.Collected(y, q, lq, ks, us, fs, w, x, m, r, g, ws, xs, zs, a, f, ds):
+  +asks: C.Asks(y, lq, fs, Sp.Tree.count(xs), x, a, zs), +place: C.Place(y, q, lq, ks, us, w, G.Most(g)), +space: C.Space(y, q, lq, ks, w, x, m, r, g, new, old, ws, xs, zs), +within: Lm.Within(lq, Nat.add(Mk.Size(new), Mk.Size(old))), +arrays: C.Arrays(m, g, xs, zs, ds)) -> C.Collected(y, q, lq, ks, us, fs, w, x, m, r, g, ws, xs, zs, a, f, ds):
   collect.with(Cl.Steps.of(g), y, q, lq, ks, us, fs, w, x, xs, zs, a, f, ds, m, r, g, new, old, ws, asks, place, space, within, arrays, Cl.much.of(g), Cl.steps.of(g))

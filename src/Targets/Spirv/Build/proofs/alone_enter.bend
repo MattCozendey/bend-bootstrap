@@ -150,14 +150,15 @@ def Counted(lq: Gc.Lim, +x: Nat, +xs: Gc.Tree, +zs: Gc.Tree, +a: Nat) -> Data:
     case Gc.Lim.none{}:
       Unit
     case Gc.Lim.most{+l, +m}:
-      Gc.And(Gc.Lim.asks(Gc.Lim.most{l, m}, xs, a), Gc.And(Lm.Few(Gc.Lim.most{l, m}, Nat.sub(64n, x)), {zs == Gc.Tree.nil{} : Gc.Tree}))
+      Gc.And(Gc.Lim.asks(Gc.Lim.most{l, m}, xs, a), {zs == Gc.Tree.nil{} : Gc.Tree})
 
-def few.none(lq: Gc.Lim, +x: Nat, +xs: Gc.Tree, +zs: Gc.Tree, +a: Nat, +hx: Gc.Le(x, 24n), h: Counted(lq, x, xs, zs, a)) -> Lm.Few(lq, Nat.sub(64n, x)):
+def few.none(lq: Gc.Lim, +x: Nat, +xs: Gc.Tree, +zs: Gc.Tree, +a: Nat, +hx: Gc.Le(x, 24n), h: Counted(lq, x, xs, zs, a)) -> Lm.Few(lq, Lc.Kept.most(zs, x)):
   match lq h:
     case Gc.Lim.none{} _:
-      K.le.trans(Nat.sub(64n, x), 64n, U32.to_nat(Cr.Many()), Sd.sub.le(64n, x, K.le.trans(x, 24n, 64n, hx, {==})), Ft.upto.le(64n, Cr.Many(), ({==}, {==})))
-    case Gc.Lim.most{+l, +m} Tuple{_, Tuple{f, _}}:
-      f
+      K.le.trans(Lc.Kept.most(zs, x), 64n, U32.to_nat(Cr.Many()), Lcd.kept.most(zs, x, hx), Ft.upto.le(64n, Cr.Many(), ({==}, {==})))
+    case Gc.Lim.most{+l, +m} Tuple{_, e}:
+      %Equal.sym(Gc.Tree, zs, Gc.Tree.nil{}, e) : Gc.Le(Lc.Kept.most(_, x), Nu.n40())
+      {==}
 
 def asked.of(lq: Gc.Lim, +x: Nat, +xs: Gc.Tree, +zs: Gc.Tree, +a: Nat, h: Counted(lq, x, xs, zs, a)) -> Gc.Lim.asks(lq, xs, a):
   match lq h:
@@ -168,7 +169,7 @@ def asked.of(lq: Gc.Lim, +x: Nat, +xs: Gc.Tree, +zs: Gc.Tree, +a: Nat, h: Counte
 
 # LEMMA: a collection of the first lane alone, as collect.among of ../../../../Compiler/Runtime/proofs/lane_asked.bend, for the lemma of ./lane_start.bend: the cells that count are those which the words of the call reach
 def collect.few(+far: Maybe<&2, Nat>, +y: Rt.Layout, +q: R.Places, +lq: Gc.Lim, +ks: Spots(), +us: Words(), +fs: List<&2, Nt.Fun>, +w: Nat, +x: Nat, +xs: Gc.Tree, +zs: Gc.Tree, +a: Nat, +f: Nt.Fn, +ds: Blks(), +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +ws: Words(),
-  +asks: Lc.Asks(y, lq, fs, Gc.Tree.count(xs), x, a), +place: Lc.Place(y, q, lq, ks, us, w, Lg.Most(g)), +space: Lc.Space(y, q, lq, ks, w, x, m, r, g, new, old, ws, xs, zs), +arrays: Lc.Arrays(m, g, xs, zs, ds), +has: Fa.Has(y, fs), +fo: Fa.Ok(far, g), h: Aq.Enough(lq, w, m, ws, xs, zs)) -> Ls.Collected(far, y, q, lq, ks, us, fs, w, x, m, r, g, ws, xs, zs, a, f, ds):
+  +asks: Lc.Asks(y, lq, fs, Gc.Tree.count(xs), x, a, zs), +place: Lc.Place(y, q, lq, ks, us, w, Lg.Most(g)), +space: Lc.Space(y, q, lq, ks, w, x, m, r, g, new, old, ws, xs, zs), +arrays: Lc.Arrays(m, g, xs, zs, ds), +has: Fa.Has(y, fs), +fo: Fa.Ok(far, g), h: Aq.Enough(lq, w, m, ws, xs, zs)) -> Ls.Collected(far, y, q, lq, ks, us, fs, w, x, m, r, g, ws, xs, zs, a, f, ds):
   (_, (_, ((_, (_, (+bo, _))), _))) = place
   (+fit, (+s2, (+s3, (+s4, (+s5, (+s6, (+seez, +seex))))))) = space
   (+hs, (+me, (+mz, +few))) = h
@@ -193,13 +194,21 @@ def words.less(+l: Nat, +m: Nat, +xs: Gc.Tree, +ys: Gc.Tree, +a: Nat, h: Gc.Lim.
   (e, _) = h
   e
 
+# the same for the trees that the memory has
+def few.kept(lq: Gc.Lim, +x: Nat, +xs: Gc.Tree, +zs: Gc.Tree, +a: Nat, +ds: Blks(), +vs: Gc.Tree, +hx: Gc.Le(x, 24n), +rz: A.Rep(ds, zs, vs), h: Counted(lq, x, xs, zs, a)) -> Lm.Few(lq, Lc.Kept.most(vs, x)):
+  match lq h:
+    case Gc.Lim.none{} _:
+      few.none(Gc.Lim.none{}, x, xs, vs, a, hx, Unit{})
+    case Gc.Lim.most{+l, +m} Tuple{+g, +e}:
+      few.none(Gc.Lim.most{l, m}, x, xs, vs, a, hx, (g, nil.rep(ds, zs, vs, e, rz)))
+
 def enough.of(lq: Gc.Lim, +x: Nat, +w: Nat, +m: Words(), +ws: Words(), +xs: Gc.Tree, +zs: Gc.Tree, +a: Nat, +ds: Blks(), +ys: Gc.Tree, +vs: Gc.Tree, +rx: A.Rep(ds, xs, ys), +rz: A.Rep(ds, zs, vs), h: Counted(lq, x, xs, zs, a)) -> Aq.Enough(lq, w, m, ws, ys, vs):
   match lq h:
     case Gc.Lim.none{} _:
       +ps = Rh.Hits.all(ys, m, ws)
       +qs = Rh.Hits(vs, m, Gc.At.list{1n+w})
       (Kp.app(ps, qs), (Aq.met.before(ps, qs, ps, Rh.met.refl(ps)), (Aq.met.past(qs, ps, qs, Rh.met.refl(qs)), Unit{})))
-    case Gc.Lim.most{+l, +mm} Tuple{+g, Tuple{_, +e}}:
+    case Gc.Lim.most{+l, +mm} Tuple{+g, +e}:
       +ps = Rh.Hits.all(ys, m, ws)
       +le = {words.less(l, mm, xs, ys, a, Ah.asks.less(Gc.Lim.most{l, mm}, xs, ys, a, Ah.rep.less(ds, xs, ys, rx), g)) : Gc.Le(Gc.Tree.words(ys), l)}
       (ps, (Rh.met.refl(ps), ((%Equal.sym(Gc.Tree, vs, Gc.Tree.nil{}, nil.rep(ds, zs, vs, e, rz)) : Rh.Met(Rh.Hits(_, m, Gc.At.list{1n+w}), ps); Unit{}), K.le.trans(Mk.Size(ps), Gc.Tree.words(ys), l, Rh.hits.all.size(ys, m, ws), le))))
@@ -432,7 +441,7 @@ def collect(+lq: Gc.Lim, +y: Rt.Layout, +max: Nat, +q: R.Places, +us: Words(), +
   (_, (+mk, +sv)) = sz
   +ey = {ys.count(m, new, old, ks, ws, ys, n0, len, sx) : {Gc.Tree.count(ys) == n0 : Nat}}
   +hn = {(%Equal.sym(Nat, Gc.Tree.count(ys), n0, ey) : Gc.Le(_, Nu.n40()); few.words(lq, 1n+a, y, fs, x, xs, zs, n0, en, given)) : Gc.Le(Gc.Tree.count(ys), Nu.n40())}
-  collect.few(far, y, q, lq, ks, us, fs, w, x, ys, vs, 1n+a, f, ds, m, r, g, new, old, ws, (fine, (wide, ((lin, Lf.found(y, fs, lin, Gc.Tree.count(ys), hn)), ((hn, (hx, few.none(lq, x, xs, zs, 1n+a, hx, ct))), (Lm.asked.of(lq, xs, 1n+a, asked.of(lq, x, xs, zs, 1n+a, ct)), small))))), place,
+  collect.few(far, y, q, lq, ks, us, fs, w, x, ys, vs, 1n+a, f, ds, m, r, g, new, old, ws, (fine, (wide, ((lin, Lf.found(y, fs, lin, Gc.Tree.count(ys), hn)), ((hn, (hx, few.kept(lq, x, xs, zs, 1n+a, ds, vs, hx, rz, ct))), (Lm.asked.of(lq, xs, 1n+a, asked.of(lq, x, xs, zs, 1n+a, ct)), small))))), place,
     (fit, (end, (eng, (least, (li, (mk, (sv, sx))))))), ((%Equal.sym(Nat, Hp.Eng.max(g), max, em) : A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), ds, _); fl), (Ak.rep.valid(ds, xs, ys, pure, rx), Ak.rep.valid(ds, zs, vs, pz, rz))), has, fo, enough.of(lq, x, w, m, ws, xs, zs, 1n+a, ds, ys, vs, rx, rz, ct))
 
 def runs.at(+lq: Gc.Lim, +y: Rt.Layout, +max: Nat, +q: R.Places, +us: Words(), +ks: Spots(), +w: Nat, +x: Nat, +far: Maybe<&2, Nat>, +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +zs: Gc.Tree, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +xs: Gc.Tree, +fs: List<&2, Nt.Fun>, +f: Nt.Fn, +n0: Nat, +a: Nat, +c0: Nt.Ins, +ws: Words(), +side: He.Side(lq, y, max, q, us, ks, w, x, far, m, r, g, new, old, zs), +given: Given(lq, 1n+a, y, fs, x, xs, zs), +holds: Lo.Holds.all(xs, m, new, old, ks, ws), +en: {Gc.Tree.count(xs) == n0 : Nat}, +len: {Nv.Wds.length(ws) == n0 : Nat}, +small: Gc.Le(1n+a, U32.to_nat(Gc.Ask.most())), +found: {Nt.Fun.find(fs, f) == Some{Sl.Fun.of(1n+a, f, n0, c0)} : Maybe<&2, Nt.Fun>}, +p: Nat, +ys: Gc.Tree, +ey: {Gc.Tree.count(ys) == n0 : Nat}, +res: Nt.Res, h: Gc.Runs(p, Hp.Eng.max(g), Leg.run(1n+p, Lq.Code.all(Gc.Tree.count(ys)), Lq.Ls(ws, 1n+a, f, Nil{}), Lm.St(m, r, Fa.Eng(far, g), us), fs), res)) -> Gc.Runs(p, Hp.Eng.max(g), Leg.run(1n+p, Lq.Code.all(n0), Lq.Ls(ws, 1n+a, f, Nil{}), Lm.St(m, r, Fa.Eng(far, g), us), fs), res):

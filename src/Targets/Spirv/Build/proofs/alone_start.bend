@@ -36,6 +36,8 @@ import ../../../../Compiler/Runtime/proofs/lane_real.bend as Rr
 import ../../../../Compiler/Runtime/proofs/gc_write.bend as Wr
 import ./lane_called.bend as Lcd
 import ../../../../Compiler/Select/proofs/run_answers.bend as An
+import ../../../../Compiler/Select/proofs/run_goes.bend as Rg
+import ../../../../Compiler/Select/proofs/spec.bend as Sp
 import ./alone_opens.bend as Aop
 import ../../../../Compiler/Runtime/proofs/gc_start.bend as Gs
 import ../../../../Compiler/Runtime/proofs/gc_major.bend as Mj
@@ -112,3 +114,9 @@ def State(+m: Words(), +y: Rt.Layout, +max: Nat, +oks: List<&2, Bool>) -> Nt.Sta
 def says(+pr: Nt.Program, +y: Rt.Layout, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +w: Nat, +un: Under(y, w), +m: Words(), +mk: Lq.Marks(m, w, 0n, 0n), +fl: Ah.Flats(m, max), +fy: Gc.Layout.fine(y), +fine: Ae.Fine(As.Lone{Ss.Fix{y, Gc.Lim.none{}, max, st, ps}, R.Places.of(y), Us(y), w}), +pe: Tw.Prog.is(pr, y, st, ps), +few: Gc.Le(Rt.Layout.pages(y), max), +most: Gc.Le(max, U32.to_nat(Gc.Pages.most())), +n: Nat, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, +oks: List<&2, Bool>) ->
   An.Says(Lf.Blocks(st, ps), rs, None{}, i, Nt.Program.turns(rs, Nt.Program.turn(n, pr, i, State(m, y, max, oks)), n, pr)):
   Se.says(pr, rs, y, max, st, ps, R.Places.of(y), Us(y), w, fine, pe, n, None{}, i, Ss.Here{m, Gc.Start.regs(y), Eng(y, max, oks), Nil{}, Nil{}}, start(y, fy, Gc.Lim.none{}, max, st, ps, oks, w, un, m, mk, fl, few, most, Unit{}))
+
+# FACT goes: when Flow says something within 1 + j steps for each turn, the session of pr says the same. v: the words that a turn may have where memory is counted
+def goes(+pr: Nt.Program, +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +w: Nat, +un: Under(y, w), +m: Words(), +mk: Lq.Marks(m, w, 0n, 0n), +fl: Ah.Flats(m, max), +fy: Gc.Layout.fine(y), +fine: Ae.Fine(As.Lone{Ss.Fix{y, q, max, st, ps}, R.Places.of(y), Us(y), w}), +pe: Tw.Prog.is(pr, y, st, ps), +few: Gc.Le(Rt.Layout.pages(y), max), +most: Gc.Le(max, U32.to_nat(Gc.Pages.most())), +oks: List<&2, Bool>, +grants: Gc.Lim.grants(y, q, max, oks),
+  +v: Nat, +lim: Rg.Lim.room(Ss.Fix{y, q, max, st, ps}, v), +n: Nat, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, +j: Nat, +known: An.Known(q, v, Con{i, rs}), +ww: Gc.Le(Fs.Turn.words(1n+j, Lf.Blocks(st, ps), None{}, i), v), +wr: Gc.Le(Fs.Flow.turns.words(rs, Fs.Flow.turn(1n+j, Lf.Blocks(st, ps), None{}, i), 1n+j, Lf.Blocks(st, ps)), v), +said: {Sp.End.is_said(Fs.Flow.turns(rs, Fs.Flow.turn(1n+j, Lf.Blocks(st, ps), None{}, i), 1n+j, Lf.Blocks(st, ps))) == True{} : Bool}) ->
+  An.Goes(q, Fs.Flow.turns(rs, Fs.Flow.turn(1n+j, Lf.Blocks(st, ps), None{}, i), 1n+j, Lf.Blocks(st, ps)), Nt.Program.turns(rs, Nt.Program.turn(n, pr, i, State(m, y, max, oks)), n, pr), n, Nat.add(An.Turn.bound(Ss.Fix{y, q, max, st, ps}, None{}, i, 1n+j), An.Turns.bound(rs, Fs.Flow.turn(1n+j, Lf.Blocks(st, ps), None{}, i), Ss.Fix{y, q, max, st, ps}, 1n+j))):
+  Se.goes(pr, rs, y, q, max, st, ps, R.Places.of(y), Us(y), w, fine, pe, v, lim, n, None{}, i, j, Ss.Here{m, Gc.Start.regs(y), Eng(y, max, oks), Nil{}, Nil{}}, start(y, fy, q, max, st, ps, oks, w, un, m, mk, fl, few, most, grants), known, ww, wr, said)
