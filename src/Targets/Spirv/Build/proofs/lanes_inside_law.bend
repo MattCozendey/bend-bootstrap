@@ -1,18 +1,15 @@
 # LAW Inside.law: a turn that stays in its call
 # =============================================
 #
-# For the kinds plain, arrays, bulk, pushes and inner of ./lanes_lane.bend. The lane makes one pass and is in the call that it was in: the tasks a and the cells stay, and only the number of its turns grows by one. A jump of the
-# machine to the next call without a word of the lane (Goes is 0 there) is none of these: its owner shows L.Goes for it, and Step.law leaves it to them.
+# For the kinds plain, arrays, bulk, pushes and inner of ./lanes_lane.bend. The lane makes one pass and is in the call that it was in: the tasks a and the cells stay, and only the number of its turns grows by one
+# (LEMMA steps of ./lanes_inside_step.bend). A jump of the machine to the next call without a word of the lane (Goes is 0 there) is none of these.
 #
 #   Next        the number of the first lane behind this pass
 #   Behind      what the lane has in its variables then: it works on, or its loop has ended. A turn that ends the program, or asks, leaves a status, and then there is no Sound
-#   Step.law    PREMISE: such a pass is there, or the lane has gone on to another call
-#   Inside.law  from it, and L.Turn.law for the five kinds
+#   Inside.law  L.Turn.law for the five kinds
 
 import Base
-import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
-import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/proofs/meaning.bend as Me
 import ../../Shader/proofs/code.bend as C
@@ -101,19 +98,6 @@ def Next(l: Nat, i: N.Far) -> N.Far:
 def Behind(+h: L.Here, +y: Me.St) -> Data:
   Gc.And(Gc.And(L.Known(h, y), L.Stays(L.Lo.code(L.Here.l(h)), L.Here.n(h), y)), Gc.Alt(Works(h, y), L.Stopped(L.Here.n(h), y)))
 
-# the pass, and the state behind it. In u the lane has saved its words before the pass, in z behind it
-def Stays(+h: L.Here, +x: Me.St, +u: Me.St, +a: S.All, +i: N.Far) -> Data:
-  Hp.Ex(Me.St, y => Hp.Ex(Me.St, z => Gc.And(Gc.And(L.Pass(L.Here.n(h), x, y), Behind(h, y)), Gc.And(Saves(h, y, z), Gc.And(Opened(h, Next(L.Here.l(h), i), a, C.St.bs(z)),
-    Gc.And(Gc.And(S.All.once(a), Co.Same(L.Here.two(h), a, C.St.bs(u), C.St.bs(z))), Gc.And(We.Near(L.Here.most(h), Next(L.Here.l(h), i)), Co.Turns(L.Here.l(h), Left(h, i), Left(h, Next(L.Here.l(h), i))))))))))
-
-# the lane goes on in its call, or the pass is one of another owner
-def Step(+h: L.Here, +x: Me.St, +u: Me.St, +a: S.All, +i: N.Far) -> Type:
-  L.OneOf(N.Means(Tn(h), a) & Stays(h, x, u, a, i), L.Goes(h, x))
-
-# LAW, open
-def Step.law(+q: L.Deed) -> Type:
-  @+h: L.Here -> @+x: Me.St -> @+u: Me.St -> @+a: S.All -> @+i: N.Far -> M.Right(Tn(h)) -> N.Means(Tn(h), a) -> Wide(h) -> L.Bounds(h) -> {L.Deed.of(L.Here.n(h), x) == q : L.Deed} -> Works(h, x) -> Saves(h, x, u) -> Old(h, a, i, C.St.bs(u)) -> Step(h, x, u, a, i)
-
 # THE LAW
 def Inside.law() -> Type:
   @+q: L.Deed -> {Among(q) == True{} : Bool} -> L.Turn.law(q)
@@ -185,47 +169,6 @@ def saved(+moved: Bool, +h: L.Here, +y: Me.St, +z: Me.St, +a: S.All, +j: N.Far, 
   (k, (sv, (op, (fi, (sz, (nw, we)))))) = n
   (k, (z, (sv, (a, (j, (me, (op, (fi, (sz, (nw, we))))))))))
 
-def goal(+h: L.Here, +y: Me.St, +z: Me.St, +a: S.All, +j: N.Far, r: Gc.Alt(Works(h, y), L.Stopped(L.Here.n(h), y)), me: N.Means(Tn(h), a), n: @+moved: Bool -> New(moved, h, y, z, a, j)) -> L.Goal(h, y):
-  match r:
-    case Inl{w}:
-      Inl{(w, saved(False{}, h, y, z, a, j, me, n(False{})))}
-    case Inr{e}:
-      Inr{(e, saved(True{}, h, y, z, a, j, me, n(True{})))}
-
 def known.of(+h: L.Here, +x: Me.St, w: Works(h, x)) -> L.Known(h, x):
   (_, (_, ((k, _), _))) = w
   k
-
-# LEMMA
-def stays(+h: L.Here, +x: Me.St, +u: Me.St, +a: S.All, +i: N.Far, me: N.Means(Tn(h), a), +le: Wide(h), +w: Works(h, x), +su: Saves(h, x, u), +old: Old(h, a, i, C.St.bs(u)), s: Stays(h, x, u, a, i)) -> L.Goes(h, x):
-  (_, (+f0, _)) = old
-  (+y, (+z, ((+pa, ((+k0, +k1), r)), (+sv, (+op, ((+on, +sm), (+ne, +tu))))))) = s
-  +f = {sizes(h, x, y, u, z, le, known.of(h, x, w), k0, pa, su, sv, f0) : Gc.And(M.Fits(L.Here.d(h), L.Here.two(h), M.Turn.w(Tn(h)), C.St.bs(z)), Bo.Sizes(C.St.bs(u), C.St.bs(z)))}
-  (0n, (y, ((y, (pa, {==})), goal(h, y, z, a, Next(L.Here.l(h), i), r, me, +moved => new(moved, h, y, u, z, a, i, (k0, k1), sv, op, on, sm, ne, tu, f, old)))))
-
-def step(+h: L.Here, +x: Me.St, +u: Me.St, +a: S.All, +i: N.Far, +le: Wide(h), +w: Works(h, x), +su: Saves(h, x, u), +old: Old(h, a, i, C.St.bs(u)), s: Step(h, x, u, a, i)) -> L.Goes(h, x):
-  match s:
-    case Inl{Tuple{me, k}}:
-      stays(h, x, u, a, i, me, le, w, su, old, k)
-    case Inr{g}:
-      g
-
-def state(+q: L.Deed, +h: L.Here, +x: Me.St, right: M.Right(Tn(h)), +le: Wide(h), +bd: L.Bounds(h), +d: {L.Deed.of(L.Here.n(h), x) == q : L.Deed}, w: L.Works(h, x), rule: Step.law(q)) -> L.Goes(h, x):
-  (+wk, k) = w
-  (_, k1) = k
-  (+u, k2) = k1
-  (+su, k3) = k2
-  (+a, k4) = k3
-  (+i, k5) = k4
-  (me, k6) = k5
-  (+o1, (+o2, (+o3, ((+o4, _), +o5)))) = k6
-  +old = {(o1, (o2, (o3, (o4, o5)))) : Old(h, a, i, C.St.bs(u))}
-  step(h, x, u, a, i, le, wk, su, old, rule(h)(x)(u)(a)(i)(right)(me)(le)(bd)(d)(wk)(su)(old))
-
-# LAW L.Turn.law for a kind, from Step.law for it
-def turn(+q: L.Deed, rule: Step.law(q)) -> L.Turn.law(q):
-  +h => +x => right => +le => +bd => +d => w => state(q, h, x, right, le, bd, d, w, rule)
-
-# LAW Inside.law
-def inside(rule: @+q: L.Deed -> {Among(q) == True{} : Bool} -> Step.law(q)) -> Inside.law():
-  +q => +a => turn(q, rule(q)(a))
