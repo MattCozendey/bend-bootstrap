@@ -357,8 +357,8 @@ def split(+n9: Nat, +ps: Bl.Spots(), +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Cal
       last.any(n9, ps, g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks, fi, la, wf, bl, wi, sh, gd, th, al, nm, qnear, qhelp, Run.of(x, p, Now(s, cs, e, oks), n, o, ws), {==}, stuck.end(Run.of(x, p, Now(s, cs, e, oks), n, o, ws), r), e9)
     case Inr{Inr{Inl{Tuple{Tuple{r, _}, e9}}}}:
       last.any(n9, ps, g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks, fi, la, wf, bl, wi, sh, gd, th, al, nm, qnear, qhelp, Run.of(x, p, Now(s, cs, e, oks), n, o, ws), {==}, memory.end(Run.of(x, p, Now(s, cs, e, oks), n, o, ws), r), e9)
-    case Inr{Inr{Inr{Inl{Tuple{+i, Tuple{+u, Tuple{+d, Tuple{+j, Tuple{pa, Tuple{st, Tuple{ei, Tuple{fu, nx}}}}}}}}}}}}:
-      next.any(n9, ps, g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks, fi, la, wf, bl, wi, sh, near, help, d, j, fu, (%Equal.sym(S.Blocks(), N.Prog.blocks(g), Ss.Fix.bs(x), bl) : Mt.Hop(_, c, d); Inl{(i, (u, (pa, (st, ei))))}), nx)
+    case Inr{Inr{Inr{Inl{Tuple{+i, Tuple{+u, Tuple{+d, Tuple{+j, Tuple{pa, Tuple{st, Tuple{Tuple{ei, ke}, Tuple{fu, nx}}}}}}}}}}}}:
+      next.any(n9, ps, g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks, fi, la, wf, bl, wi, sh, near, help, d, j, fu, (%Equal.sym(S.Blocks(), N.Prog.blocks(g), Ss.Fix.bs(x), bl) : Mt.Hop(_, c, d); Inl{(i, (u, ((pa, (st, ei)), ke)))}), nx)
     case Inr{Inr{Inr{Inr{Tuple{+d, Tuple{+j, Tuple{st, Tuple{ov, Tuple{_, Tuple{fu, nx}}}}}}}}}}:
       next.any(n9, ps, g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks, fi, la, wf, bl, wi, sh, near, help, d, j, fu, (%Equal.sym(S.Blocks(), N.Prog.blocks(g), Ss.Fix.bs(x), bl) : Mt.Hop(_, c, d); Inr{(st, ov)}), nx)
 
