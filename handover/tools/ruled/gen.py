@@ -41,7 +41,7 @@ def deps(m,k):
     return out
 G={(m,k):deps(m,k) for m in MODS for k in R[m][2]}
 T={('!',x) for x in('touch','Steps','Step','over','Served')+AWS}
-T|={('step','Advance'),('ins_turns','Way'),('ins_turns','Fails'),('ins_turns','Lost'),('grow','TurnQ'),('grow','ask.turn')}|{(m,k) for m in INS if m in R for k in R[m][2] if re.search(NT,R[m][1][k])}|{(m,k) for m in MODS for k in R[m][2] if (m,k) not in ORIG}
+T|={('ins_walk','Code'),('step','Advance'),('ins_turns','Way'),('ins_turns','Fails'),('ins_turns','Lost'),('grow','TurnQ'),('grow','ask.turn')}|{(m,k) for m in INS if m in R for k in R[m][2] if re.search(NT,R[m][1][k])}|{(m,k) for m in MODS for k in R[m][2] if (m,k) not in ORIG}
 go=True
 while go:
     go=False
@@ -77,7 +77,7 @@ def copy(m,k):
     for a,q in AL[m].items():
         if q==AW: p=re.sub(r'\b'+a+r'\.(going\.first|going\.read|going\.counts|going|ending|looks|Looked|Takes)\(',lambda w:'Qr.'+w[1].replace('going.read','going.pages').replace('going.counts','going.arrays')+'(ru, ',p)
         if q==AC: p=re.sub(r'\b'+a+r'\.(over|Served)\(',r'Qr.\1(ru, ',p)
-    if re.search({'ins':r'fix|jump|goto','ins_hop':r'fix|goto'}.get(m,'^$'),k): # the hop of a jump asks nothing
+    if re.search({'ins':r'fix|jump|goto','ins_hop':r'fix|goto','ins_walk':''}.get(m,'^$'),k): # the hop of a jump asks nothing
         # these three come only to a function without a mark
         p=p.replace('Nt.Fun.find(','Ck.Plain.find(nr, ').replace('Nt.Fun.named(','Ck.Plain.named(nr, ')
         def whole(t):
@@ -85,7 +85,7 @@ def copy(m,k):
             if a[n]!='hfind': return t
             return t[:t.rindex('hfind')]+'Cat.found(nr, Own.Env.fs(ev), '+a[n-4-e]+', Nt.Fun{'+', '.join(a[n-3-e:n-e])+'}, hfind))'
         p=calls(p,r'(?<![\w.])(?:Own|I)\.(?:lookup\.prog_env|fn\.bound\.find)\(',whole)
-        if m=='ins_hop': p=p.replace('Cat.found(nr, Own.','Cat.found(nr, I.')
+        if m!='ins': p=p.replace('Cat.found(nr, Own.','Cat.found(nr, I.')
     return POST.get((m,k),lambda x:x)(overs(p))
 n=0
 for m in MODS:
