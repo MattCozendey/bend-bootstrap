@@ -1355,3 +1355,10 @@ J56 Meets of src/Targets/Spirv/Build/proofs/lanes_meets.bend, so Meets.law there
     Also with the status 0  the word 34 may be old for more than one dispatch, as a dispatch may be one turn.
     Ways out  (1) N.Counted says: the word 34 says no more pages than there are (as Told of lanes_done_told.bend). Owner.start writes that word only for a question of the group itself. The program does not change, but all who read N.Counted do.
          (2) group.bend writes the word 34 when the modules change. The program changes, so this is for the owner of the project.
+ X2 4 Want.alone of src/Targets/Spirv/Build/proofs/lanes_ways.bend, so Ways.law and Ways.hops.law (inner; proofs only): THE TEXTS ARE FALSE for some lists fns. They are not changed yet: the main agent must say how.
+    Counterexample  lanes_hops_names.bend (5 found; that a run does so is by reading): fns has the function of the runtime with the number 16777221, and the run comes to the one with the number 5. For Alone.run this is none of fns (Fns.has compares the functions).
+         For the machine it is one: a key has 24 bits of the number (Key.of of Link/impl.bend). So Enters is True behind the jump, and Want.clear says False.
+    A way out  Want.alone asks also that each function of fns is one of the program: Nt.Fun.find(I.Env.fs(ev), f) is Some. The keys of these are apart (DistinctKeys in ProgEnv). Who uses it has N.Fns of the blocks of a right program.
+ X2 5 Jump of src/Targets/Spirv/Build/proofs/lanes_hops.bend, so Ways.hops.law (inner, open): THE TEXT SAYS TOO LITTLE for Want.clear. It is not shown false.
+    What is missing  for a goto How.ins says only that the operation is goto or goto_one. Tr.Backs(True) needs goto_one, and only the compiler knows it: Goto.put of Code/impl.bend makes goto just for no words.
+    A way out  Jump says also: a goto to a start with a word or more is goto_one. The walk that proves Ways.hops.law must carry it from the code of the function.
