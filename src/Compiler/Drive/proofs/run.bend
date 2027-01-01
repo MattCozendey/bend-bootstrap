@@ -35,13 +35,6 @@ def Val.with(fd: Bool, u: Cd.Val) -> Cd.Val:
     case False{}:
       u
 
-def May.with(+fd: Bool, k: Maybe<&2, Cd.Val>) -> Maybe<&2, Cd.Val>:
-  match k:
-    case Some{f}:
-      Some{Val.with(fd, f)}
-    case None{}:
-      None{}
-
 def Turn.start.if(+fd: Bool, k: Maybe<&2, Cd.Val>, +ds: List<&2, Bk.Def>, i: List<&2, Word(8n)>) -> Cd.Step:
   match k:
     case None{}:

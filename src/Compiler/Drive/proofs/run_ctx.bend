@@ -9,7 +9,6 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../Names/impl.bend as Nm
 import ../../Code/impl.bend as Cd
-import ../../Naive/impl.bend as Nv
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Face/impl.bend as Fc
@@ -101,16 +100,7 @@ def kept.to(-r: Dr.Blocks, -o: Nt.Home, -o2: Nt.Home, -d: Cd.Def, -t: Nm.Trie<Fc
 # The blocks of a side
 # --------------------
 
-def blocks.is(+s: Nt.Side, +m: Nat, +ds: List<&2, Bk.Def>, +d: Bk.Def) -> {Bp.Def.blocks(Bd.Known.of(m, ds), s, d) == Bp.Opt.blocks(Bd.Def.opt(s, m, Bw.Book.found(ds), Nv.Sigs.of(ds), Bd.Scope.of(Bd.Def.names(d), S.Defs.ifaces(ds)), S.Def.info(ds, d), d)) : List<&2, Fl.Block>}:
-  {==}
-
-def side.value(+n: Nat, +t: Bd.Scope, +i: Fc.Info, +c: Cd.Def) -> {Bd.Side.opt(Nt.Side.value{}, n, Bd.Scope.infos(t), i, c) == Dr.Value.opt(n, Dr.Info.own(Bd.Scope.infos(t), i, c), i, c) : Dr.Opt}:
-  {==}
-
 def blocks.value(+m: Nat, +ds: List<&2, Bk.Def>, +d: Bk.Def) -> {Bp.Def.blocks(Bd.Known.of(m, ds), Nt.Side.value{}, d) == Bp.Opt.blocks(Dr.Value.opt(m, B.Def.infos(ds, d), S.Def.info(ds, d), S.Def.code(ds, d))) : List<&2, Fl.Block>}:
-  {==}
-
-def side.call(+n: Nat, +t: Bd.Scope, +i: Fc.Info, +c: Cd.Def) -> {Bd.Side.opt(Nt.Side.call{}, n, Bd.Scope.infos(t), i, c) == Dr.Call.opt(n, Dr.Info.own(Bd.Scope.infos(t), i, c), i, c) : Dr.Opt}:
   {==}
 
 def blocks.call(+m: Nat, +ds: List<&2, Bk.Def>, +d: Bk.Def) -> {Bp.Def.blocks(Bd.Known.of(m, ds), Nt.Side.call{}, d) == Bp.Opt.blocks(Dr.Call.opt(m, B.Def.infos(ds, d), S.Def.info(ds, d), S.Def.code(ds, d))) : List<&2, Fl.Block>}:
