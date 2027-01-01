@@ -3,8 +3,8 @@ import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
-import ../../../shared/proofs/numerals.bend as Nu
-import ../../../shared/proofs/num.bend as Nm
+import ../../../../Shared/proofs/nums.bend as Nu
+import ../../../../Shared/proofs/num.bend as Nm
 import ../../Model/impl.bend as Sv
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/proofs/meaning.bend as Me

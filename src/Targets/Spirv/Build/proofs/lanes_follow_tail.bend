@@ -3,8 +3,8 @@ import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
-import ../../../shared/proofs/numerals.bend as Nu
-import ../../../shared/proofs/num.bend as Nm
+import ../../../../Shared/proofs/nums.bend as Nu
+import ../../../../Shared/proofs/num.bend as Nm
 import ../../Model/impl.bend as Sv
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/proofs/meaning.bend as Me
@@ -182,3 +182,146 @@ def ask.of(+two: Nat, +most: U32, +n: Nat, +q: Qr.Rule, +h0: List<&2, Word(8n)>,
 # ------------
 def last(+two: Nat, +most: U32, +gr: Bool, +p: Nat, +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +me: F.Meets(two, most, False{}, c, d, v), h: Gc.Alt(Yes(F.Is.end(Mk.Step(c, most))), F.Over(c, 3))) -> Fw.Tail(gr, two, most, 1n+p, False{}, c, d, v):
   Pu.stay(gr, two, most, 1n+p, False{}, c, d, v, me, Inr{({==}, h)})
+
+# The steps behind the rounds
+# ---------------------------
+# any number of turns. lx: Lt.Inputs gives no more pages than the lane has
+def any.late(+two: Nat, +most: U32, +n: Nat, +q: Qr.Rule, +h0: List<&2, Word(8n)>, +q0: U32, +x: U32, +c: List<&2, Word(8n)>, +qs: Md.Bytes(), +lx: Yes(U32.is_le(x, q0)), +waits: Bool, +us: Fw.Vs(), +m: Mm.Buffers, +d: S.Cpu, +v: Mm.Buffers, +e: Fw.Env(two, most, n), +rd: Fw.Ready(two, most, n, waits, Nil{}, us, m, d, v), +i: Lt.Inv(Md.Has.host(most), q0, x, waits, m, v), +mk: Off(Mk.Cfg.mark(On(us, m, 1n, Nil{}, h0, q0, x, c, qs))), +h: Fs.Good(Qr.Step(q, On(us, m, 1n, Nil{}, h0, q0, x, c, qs), most)), +pl: Off(Md.Plain(most)), np: K.P2(Fn.Near(two, n, waits, Nil{}, m, v), F.Pages.like(Md.Has.host(most), m, v))) ->
+  Td.Any(two, most, n, Nil{}, d, v, q, On(us, m, 1n, Nil{}, h0, q0, x, c, qs), R(Nil{}, h0, q0, x, c, qs), q0, x):
+  (+bn, +pk) = np
+  Td.any(two, most, n, waits, Nil{}, d, v, q, us, m, R(Nil{}, h0, q0, x, c, qs), q0, x, {==}, e, rd, mk, h, +ws => +m2 => +ru => +fit => +my => Lt.late(two, most, n, waits, Nil{}, F.Full(us, most), m, F.Sees(us, m, R(Nil{}, h0, q0, x, c, qs), most), v, ws, m2, q0, x, h0, c, qs, lx, pl, {==}, bn, zero(two, most, n, waits, us, m, d, v, rd), pk, ru, my, fit, i))
+
+def stay(+two: Nat, +most: U32, +n: Nat, +q0: U32, +x: U32, +waits: Bool, +m: Mm.Buffers, +v: Mm.Buffers, +m2: Mm.Buffers, +u: Mm.Buffers, +bg: Lo.Big(m), +v0: S.Control.is(v, 0, 0), i: Lt.Inv(Md.Has.host(most), q0, x, waits, m, v), st: Tc.Stay(m, v, m2, u)) -> Lt.Inv(Md.Has.host(most), q0, x, False{}, m2, u):
+  (a, b) = st
+  (+a1, +a2) = a
+  (+b1, +b2) = b
+  Mo.stays(Md.Has.host(most), q0, x, waits, m, v, m2, u, bg, v0, a1, a2, b1, b2, i)
+
+# of the steps with a dispatch that goes on (b = True), and with one that is over
+def Goes(b: Bool, +two: Nat, +most: U32, +n: Nat, +q: Qr.Rule, +h0: List<&2, Word(8n)>, +q0: U32, +x: U32, +c: List<&2, Word(8n)>, +qs: Md.Bytes(), +p: Nat) -> Type:
+  match b:
+    case True{}:
+      @+waits: Bool -> @+us: Fw.Vs() -> @+m: Mm.Buffers -> @+d: S.Cpu -> @+v: Mm.Buffers -> Fw.Ready(two, most, n, waits, Nil{}, us, m, d, v) -> Lt.Inv(Md.Has.host(most), q0, x, waits, m, v) -> F.Paged(Md.Has.host(most), two, v) -> Fs.Good(Qr.Steps(q, p, On(us, m, 1n, Nil{}, h0, q0, x, c, qs), most)) -> Fw.Tail(False{}, two, most, p, waits, On(us, m, 1n, Nil{}, h0, q0, x, c, qs), d, v)
+    case False{}:
+      @+ts: Fw.Rs() -> @+tz: {Sv.Spirv.turn(ts) == 0n : Nat} -> @+ta: {Fe.After(ts) == Nil{} : Fw.Rs()} -> @+us: Fw.Vs() -> @+m: Mm.Buffers -> @+d: S.Cpu -> @+v: Mm.Buffers -> Fw.Stopped(two, most, n, Nil{}, us, m, d, v) -> Lt.Inv(Md.Has.host(most), q0, x, False{}, m, v) -> F.Paged(Md.Has.host(most), two, v) -> Fs.Good(Qr.Steps(q, p, On(us, m, 0n, ts, h0, q0, x, c, qs), most)) -> Fw.Tail(False{}, two, most, p, False{}, On(us, m, 0n, ts, h0, q0, x, c, qs), d, v)
+
+def run.if(mk: Bool, +two: Nat, +most: U32, +n: Nat, +q: Qr.Rule, +h0: List<&2, Word(8n)>, +q0: U32, +x: U32, +c: List<&2, Word(8n)>, +qs: Md.Bytes(), +lx: Yes(U32.is_le(x, q0)), +e: Fw.Env(two, most, n), +p: Nat, +waits: Bool, +us: Fw.Vs(), +m: Mm.Buffers, +d: S.Cpu, +v: Mm.Buffers, +rd: Fw.Ready(two, most, n, waits, Nil{}, us, m, d, v), +i: Lt.Inv(Md.Has.host(most), q0, x, waits, m, v), +pg: F.Paged(Md.Has.host(most), two, v), +h: Fs.Good(Qr.Steps(q, 1n+p, On(us, m, 1n, Nil{}, h0, q0, x, c, qs), most)), +em: {Mk.Cfg.mark(On(us, m, 1n, Nil{}, h0, q0, x, c, qs)) == mk : Bool}, +pl: Off(Md.Plain(most)), k: @+b: Bool -> Goes(b, two, most, n, q, h0, q0, x, c, qs, p)) ->
+  Fw.Tail(False{}, two, most, 1n+p, waits, On(us, m, 1n, Nil{}, h0, q0, x, c, qs), d, v):
+  match mk em:
+    case True{} +em:
+      mark.of(two, most, n, q, h0, q0, x, c, qs, False{}, p, Nil{}, waits, us, m, d, v, rd, pg, h, {==}, +m2 => +u => st => +s => stay(two, most, n, q0, x, waits, m, v, m2, u, big(two, most, n, waits, m, v, sim(two, most, n, waits, us, m, d, v, rd)), zero(two, most, n, waits, us, m, d, v, rd), i, st),
+        +us2 => +m2 => +d1 => +u => r => j => g => o => k(True{})(False{})(us2)(m2)(d1)(u)(r)(j)(g)(o), Tc.cells(two, most, n, waits, Nil{}, d, v, q, us, m, R(Nil{}, h0, q0, x, c, qs), e, rd, em, Fw.good.head(q, p, On(us, m, 1n, Nil{}, h0, q0, x, c, qs), most, h)))
+    case False{} +em:
+      turn.of(two, most, n, q, h0, q0, x, c, qs, False{}, p, Nil{}, waits, us, m, d, v, rd, pg, h, {==}, +us2 => +m2 => +d1 => +u => r => j => g => o => k(False{})(Nil{})({==})({==})(us2)(m2)(d1)(u)(r)(j)(g)(o),
+        any.late(two, most, n, q, h0, q0, x, c, qs, lx, waits, us, m, d, v, e, rd, i, em, Fw.good.head(q, p, On(us, m, 1n, Nil{}, h0, q0, x, c, qs), most, h), pl, Fu.near.of(Md.Has.host(most), two, n, waits, Nil{}, m, v, zero(two, most, n, waits, us, m, d, v, rd), sim(two, most, n, waits, us, m, d, v, rd))))
+
+# The answer
+# ----------
+def Given(+two: Nat, +most: U32, +n: Nat, +m: Mm.Buffers, +v: Mm.Buffers) -> Data:
+  Sigma<&2, &2, Mm.Buffers, w => K.P2(An.Good(two, most, v, w), L.Sim(Md.Has.host(most), two, n, False{}, Con{w, Nil{}}, m, v))>
+
+def given.same(+two: Nat, +most: U32, +n: Nat, +m: Mm.Buffers, +v: Mm.Buffers, s: L.Sim(Md.Has.host(most), two, n, False{}, Nil{}, m, v), h: An.There(two, most, v)) -> Given(two, most, n, m, v):
+  (+w, h1) = h
+  (g, +e1) = h1
+  (w, (g, An.sim.same(Md.Has.host(most), two, n, False{}, m, v, w, e1, s)))
+
+def given.more(+two: Nat, +most: U32, +n: Nat, +m: Mm.Buffers, +v: Mm.Buffers, +p: U32, h: An.Mine(two, most, n, m, v, p)) -> Given(two, most, n, m, v):
+  (+w, h1) = h
+  (g, h2) = h1
+  (_, s) = h2
+  (w, (g, s))
+
+def pages.m(+n: Nat, +two: Nat, +m: Mm.Buffers, +v: Mm.Buffers, s: L.Sim(True{}, two, n, False{}, Nil{}, m, v)) -> Sigma<&2, &2, U32, p => F.Pages(m, 1, p)>:
+  (_, s1) = s
+  (s2, _) = s1
+  (s3, _) = s2
+  (_, s4) = s3
+  (+p, s5) = s4
+  (_, s6) = s5
+  (_, s7) = s6
+  (s8, _) = s7
+  (a, _) = s8
+  (p, a)
+
+def mine.of(+two: Nat, +most: U32, +n: Nat, +m: Mm.Buffers, +v: Mm.Buffers, +hh: {Md.Has.host(most) == True{} : Bool}, +gv: {Md.Gives(most) == True{} : Bool}, +en: {n == U32.to_nat(1073741824) : Nat}, +f: {Nm.fits(Nu.n32(), Sl.Slice.size(two)) == True{} : Bool}, +bv: Lo.Big(v), +v0: S.Control.is(v, 0, 4), +v3: S.Control.is(v, 3, 1), +v4: S.Control.is(v, 4, Sv.Spirv.control(v, 4)), +pg: F.Paged.at(True{}, v), +s: L.Sim(Md.Has.host(most), two, n, False{}, Nil{}, m, v), p1: Hp.Ex(U32, p => F.Pages(v, 1, p))) -> Sigma<&2, &2, U32, p => An.Mine(two, most, n, m, v, p)>:
+  (+p, +pv) = p1
+  (p, An.memory(two, most, n, m, v, p, gv, hh, f, bv, v0, v3, v4, pv, en, s, pg, pages.m(n, two, m, v, (%hh : L.Sim(_, two, n, False{}, Nil{}, m, v); s))))
+
+def given.mine(+two: Nat, +most: U32, +n: Nat, +m: Mm.Buffers, +v: Mm.Buffers, h: Sigma<&2, &2, U32, p => An.Mine(two, most, n, m, v, p)>) -> Given(two, most, n, m, v):
+  (+p, h1) = h
+  given.more(two, most, n, m, v, p, h1)
+
+def first.pages(+v: Mm.Buffers, h: F.Paged.at(True{}, v)) -> Hp.Ex(U32, p => F.Pages(v, 1, p)):
+  (a, _) = h
+  a
+
+def given.if(h: Bool, +two: Nat, +most: U32, +n: Nat, +m: Mm.Buffers, +v: Mm.Buffers, +hh: {Md.Has.host(most) == h : Bool}, +gv: {Md.Gives(most) == h : Bool}, +en: {n == U32.to_nat(1073741824) : Nat}, +f: {Nm.fits(Nu.n32(), Sl.Slice.size(two)) == True{} : Bool}, +bv: Lo.Big(v), +v0: S.Control.is(v, 0, 4), v3: Gc.Alt(S.Control.is(v, 3, 1), S.Control.is(v, 3, 2)), +v4: S.Control.is(v, 4, Sv.Spirv.control(v, 4)), pg: F.Paged.at(h, v), +s: L.Sim(Md.Has.host(most), two, n, False{}, Nil{}, m, v)) -> Given(two, most, n, m, v):
+  match h hh gv v3 pg:
+    case False{} +hh +gv _ pg:
+      given.same(two, most, n, m, v, s, An.answer(False{}, two, most, v, Sv.Spirv.control(v, 4), hh, gv, bv, v0, Inl{{==}}, v4, f, pg))
+    case True{} +hh +gv Inr{v3} pg:
+      given.same(two, most, n, m, v, s, An.answer(True{}, two, most, v, Sv.Spirv.control(v, 4), hh, gv, bv, v0, Inr{v3}, v4, f, pg))
+    case True{} +hh +gv Inl{+v3} +pg:
+      given.mine(two, most, n, m, v, mine.of(two, most, n, m, v, hh, gv, en, f, bv, v0, v3, v4, pg, s, first.pages(v, pg)))
+
+# LEMMA
+def given(+two: Nat, +most: U32, +n: Nat, +m: Mm.Buffers, +v: Mm.Buffers, e: Fw.Env(two, most, n), pg: F.Paged(Md.Has.host(most), two, v), +s: L.Sim(Md.Has.host(most), two, n, False{}, Nil{}, m, v), pa: Ws.Pages(v)) -> Given(two, most, n, m, v):
+  (_, e1) = e
+  (+pl, +en) = e1
+  (+f, pg1) = pg
+  (+v0, v3) = pa
+  +bv = {Ws.big(Md.Has.host(most), two, n, False{}, Nil{}, m, v, s) : Lo.Big(v)}
+  given.if(Md.Has.host(most), two, most, n, m, v, {==}, Equal.sym(Bool, Md.Has.host(most), Md.Gives(most), Fk.gives(most, pl)), en, f, bv, v0, v3, Fb.told(v, 4, bv, {==}), pg1, s)
+
+# behind it
+def paid.of(+two: Nat, +most: U32, +n: Nat, +q0: U32, +x: U32, +us2: Fw.Vs(), +m: Mm.Buffers, +m2: Mm.Buffers, +d: S.Cpu, +v: Mm.Buffers, +w: Mm.Buffers, +bm: Lo.Big(m), +r: Fw.Ready(two, most, n, True{}, Nil{}, us2, m2, d, w), g: An.Good(two, most, v, w), pd: Fk.Paid(most, m, v, w, m2), i: Lt.Inv(Md.Has.host(most), q0, x, False{}, m, v)) -> Lt.Inv(Md.Has.host(most), q0, x, True{}, m2, w):
+  (_, g1) = g
+  (_, nu) = g1
+  Mo.paid(Md.Has.host(most), most, q0, x, m, v, w, m2, big(two, most, n, True{}, m2, w, sim(two, most, n, True{}, us2, m2, d, w, r)), bm, {==}, nu, pd, i)
+
+def paged.w(+two: Nat, +most: U32, +v: Mm.Buffers, +w: Mm.Buffers, pg: F.Paged(Md.Has.host(most), two, v), g: An.Good(two, most, v, w)) -> F.Paged(Md.Has.host(most), two, w):
+  (g1, _) = g
+  (+bp, +an) = g1
+  Pd.host(Md.Has.host(most), most, two, v, w, pg, bp, an)
+
+# the rest behind an end or an answer, where no round is left
+def next(+waits: Bool, +two: Nat, +most: U32, +n: Nat, +q: Qr.Rule, +h0: List<&2, Word(8n)>, +q0: U32, +x: U32, +c: List<&2, Word(8n)>, +qs: Md.Bytes(), +p: Nat, +ts: Fw.Rs(), +ta: {Fe.After(ts) == Nil{} : Fw.Rs()}, +us2: Fw.Vs(), +m2: Mm.Buffers, +d: S.Cpu, +v: Mm.Buffers, k: Goes(True{}, two, most, n, q, h0, q0, x, c, qs, p), r: Fw.Ready(two, most, n, waits, Nil{}, us2, m2, d, v), i: Lt.Inv(Md.Has.host(most), q0, x, waits, m2, v), pg: F.Paged(Md.Has.host(most), two, v), h: Fs.Good(Qr.Steps(q, p, On(us2, m2, 1n, Fe.After(ts), h0, q0, x, c, qs), most))) -> Fw.Tail(False{}, two, most, p, waits, On(us2, m2, 1n, Fe.After(ts), h0, q0, x, c, qs), d, v):
+  %Equal.sym(Fw.Rs(), Fe.After(ts), Nil{}, ta) : Fw.Tail(False{}, two, most, p, waits, On(us2, m2, 1n, _, h0, q0, x, c, qs), d, v)
+  k(waits)(us2)(m2)(d)(v)(r)(i)(pg)(%ta : Fs.Good(Qr.Steps(q, p, On(us2, m2, 1n, _, h0, q0, x, c, qs), most)); h)
+
+def calm(+two: Nat, +most: U32, +n: Nat, +q0: U32, +x: U32, +m: Mm.Buffers, +v: Mm.Buffers, +m2: Mm.Buffers, +bg: Lo.Big(m), +v0: S.Control.is(v, 0, 0), i: Lt.Inv(Md.Has.host(most), q0, x, False{}, m, v), ca: Fe.Calm34(m, m2)) -> Lt.Inv(Md.Has.host(most), q0, x, False{}, m2, v):
+  (+a, +b) = ca
+  Mo.stays(Md.Has.host(most), q0, x, False{}, m, v, m2, v, bg, v0, a, {==}, b, {==}, i)
+
+def sim0(+two: Nat, +most: U32, +n: Nat, +us: Fw.Vs(), +m: Mm.Buffers, +d: S.Cpu, +v: Mm.Buffers, h: Fw.Stopped(two, most, n, Nil{}, us, m, d, v)) -> L.Sim(Md.Has.host(most), two, n, False{}, Nil{}, m, v):
+  (_, h1) = h
+  (s, _) = h1
+  s
+
+def ask.in(+two: Nat, +most: U32, +n: Nat, +q: Qr.Rule, +h0: List<&2, Word(8n)>, +q0: U32, +x: U32, +c: List<&2, Word(8n)>, +qs: Md.Bytes(), +e: Fw.Env(two, most, n), +p: Nat, +ts: Fw.Rs(), +tz: {Sv.Spirv.turn(ts) == 0n : Nat}, +ta: {Fe.After(ts) == Nil{} : Fw.Rs()}, +us: Fw.Vs(), +m: Mm.Buffers, +d: S.Cpu, +v: Mm.Buffers, +st: Fw.Stopped(two, most, n, Nil{}, us, m, d, v), +i: Lt.Inv(Md.Has.host(most), q0, x, False{}, m, v), +pg: F.Paged(Md.Has.host(most), two, v), +h: Fs.Good(Qr.Steps(q, 1n+p, On(us, m, 0n, ts, h0, q0, x, c, qs), most)), +v0: S.Control.is(v, 0, 4), k: Goes(True{}, two, most, n, q, h0, q0, x, c, qs, p), g: Given(two, most, n, m, v)) -> Fw.Tail(False{}, two, most, 1n+p, False{}, On(us, m, 0n, ts, h0, q0, x, c, qs), d, v):
+  (+w, g1) = g
+  (+g2, sw) = g1
+  ask.of(two, most, n, q, h0, q0, x, c, qs, False{}, False{}, p, ts, tz, us, m, d, v, w, e, st, v0, g2, sw, h,
+    +us2 => +m2 => +r => pd => o => next(True{}, two, most, n, q, h0, q0, x, c, qs, p, ts, ta, us2, m2, d, w, k, r, paid.of(two, most, n, q0, x, us2, m, m2, d, v, w, big(two, most, n, False{}, m, v, sim0(two, most, n, us, m, d, v, st)), r, g2, pd, i), paged.w(two, most, v, w, pg, g2), o))
+
+def stop.if(+two: Nat, +most: U32, +n: Nat, +q: Qr.Rule, +h0: List<&2, Word(8n)>, +q0: U32, +x: U32, +c: List<&2, Word(8n)>, +qs: Md.Bytes(), +e: Fw.Env(two, most, n), +p: Nat, +ts: Fw.Rs(), +tz: {Sv.Spirv.turn(ts) == 0n : Nat}, +ta: {Fe.After(ts) == Nil{} : Fw.Rs()}, +us: Fw.Vs(), +m: Mm.Buffers, +d: S.Cpu, +v: Mm.Buffers, +st: Fw.Stopped(two, most, n, Nil{}, us, m, d, v), +i: Lt.Inv(Md.Has.host(most), q0, x, False{}, m, v), +pg: F.Paged(Md.Has.host(most), two, v), +h: Fs.Good(Qr.Steps(q, 1n+p, On(us, m, 0n, ts, h0, q0, x, c, qs), most)), k: Goes(True{}, two, most, n, q, h0, q0, x, c, qs, p), w: Ws.What(v, On(us, m, 0n, ts, h0, q0, x, c, qs), most)) -> Fw.Tail(False{}, two, most, 1n+p, False{}, On(us, m, 0n, ts, h0, q0, x, c, qs), d, v):
+  match w:
+    case Inl{+v0}:
+      end.of(two, most, n, q, h0, q0, x, c, qs, False{}, p, ts, us, m, d, v, st, h, +us2 => +m2 => r => ca => o => next(False{}, two, most, n, q, h0, q0, x, c, qs, p, ts, ta, us2, m2, d, v, k, r, calm(two, most, n, q0, x, m, v, m2, big(two, most, n, False{}, m, v, sim0(two, most, n, us, m, d, v, st)), v0, i, ca), pg, o),
+        Fe.stopped(q, two, most, n, Nil{}, us, d, m, v, ts, tz, Nil{}, Lt.Inputs(h0, q0, x), Con{c, qs}, e, v0, st, Fw.good.head(q, p, On(us, m, 0n, ts, h0, q0, x, c, qs), most, h)))
+    case Inr{Inl{+pa}}:
+      ask.in(two, most, n, q, h0, q0, x, c, qs, e, p, ts, tz, ta, us, m, d, v, st, i, pg, h, K.p2.fst(S.Control.is(v, 0, 4), Gc.Alt(S.Control.is(v, 3, 1), S.Control.is(v, 3, 2)), pa), k, given(two, most, n, m, v, e, pg, sim0(two, most, n, us, m, d, v, st), pa))
+    case Inr{Inr{l}}:
+      last(two, most, False{}, p, On(us, m, 0n, ts, h0, q0, x, c, qs), d, v, Fw.stopped.meets(two, most, n, Nil{}, us, m, d, v, 0n, R(ts, h0, q0, x, c, qs), st), l)
+
+# LEMMA
+def go(p: Nat, +b: Bool, +two: Nat, +most: U32, +n: Nat, +q: Qr.Rule, +h0: List<&2, Word(8n)>, +q0: U32, +x: U32, +c: List<&2, Word(8n)>, +qs: Md.Bytes(), +lg: Se.Long(h0), +lx: Yes(U32.is_le(x, q0)), +e: Fw.Env(two, most, n), +pl: Off(Md.Plain(most))) -> Goes(b, two, most, n, q, h0, q0, x, c, qs, p):
+  match p b:
+    case 0n True{}:
+      +waits => +us => +m => +d => +v => rd => _ => _ => _ => Pu.stay(False{}, two, most, 0n, waits, On(us, m, 1n, Nil{}, h0, q0, x, c, qs), d, v, Fw.ready.meets(two, most, n, waits, Nil{}, us, m, d, v, 1n, R(Nil{}, h0, q0, x, c, qs), rd), Inl{{==}})
+    case 0n False{}:
+      +ts => +tz => +ta => +us => +m => +d => +v => st => _ => _ => _ => Pu.stay(False{}, two, most, 0n, False{}, On(us, m, 0n, ts, h0, q0, x, c, qs), d, v, Fw.stopped.meets(two, most, n, Nil{}, us, m, d, v, 0n, R(ts, h0, q0, x, c, qs), st), Inl{{==}})
+    case 1n++p True{}:
+      +waits => +us => +m => +d => +v => +rd => +i => +pg => +h => run.if(Mk.Cfg.mark(On(us, m, 1n, Nil{}, h0, q0, x, c, qs)), two, most, n, q, h0, q0, x, c, qs, lx, e, p, waits, us, m, d, v, rd, i, pg, h, {==}, pl, +b => go(p, b, two, most, n, q, h0, q0, x, c, qs, lg, lx, e, pl))
+    case 1n++p False{}:
+      +ts => +tz => +ta => +us => +m => +d => +v => +st => +i => +pg => +h => stop.if(two, most, n, q, h0, q0, x, c, qs, e, p, ts, tz, ta, us, m, d, v, st, i, pg, h, go(p, True{}, two, most, n, q, h0, q0, x, c, qs, lg, lx, e, pl), Ws.which(q, two, most, n, Nil{}, us, d, m, v, ts, Nil{}, h0, Con{Lt.Bytes.of(U32.to_nat(q0)), Lt.Rows.of(U32.to_nat(x))}, Con{c, qs}, lg, st, Fw.good.head(q, p, On(us, m, 0n, ts, h0, q0, x, c, qs), most, h)))
