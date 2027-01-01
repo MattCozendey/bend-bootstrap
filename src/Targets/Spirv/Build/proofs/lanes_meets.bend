@@ -363,6 +363,30 @@ def near.way(n: Nat, +x: Ss.Fix, +c: Pose, +d: Pose, h: Blocks(n, Ss.Fix.bs(x), 
       +no = {takes.last(k, d, t) : {Takes(Pose.call(d)) == False{} : Bool}}
       near.lift(x, c, f, takes.of(k, Ss.Fix.bs(x), f, d, a, r, no), (f, ((p, (s, Inl{{==}})), (q, {==}))), near.way(k, x, f, d, r, Inr{no}, w))
 
+def wrong.lift(+x: Ss.Fix, +c: Pose, +d: Pose, h: Blocks(1n, Ss.Fix.bs(x), c, d), w: Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), Pose.call(d)))) -> Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), Pose.call(c))):
+  match h w:
+    case Tuple{+f, Tuple{Tuple{Inl{Tuple{+i, Tuple{+u, Tuple{Tuple{Tuple{+p0, _}, Tuple{+s, _}}, _}}}}, _}, Tuple{_, +q}}} Tuple{+k, +r}:
+      +bs = Ss.Fix.bs(x)
+      (Nat.add(i, 1n+k), Equal.trans(Fl.Step, Fl.State.run(Nat.add(i, 1n+k), bs, Ss.Call.step(bs, Pose.call(c))), Fl.State.run(k, bs, Ss.Call.step(bs, Pose.call(f))), Fl.Step.wrong{}, Rf.run.on(i, k, bs, Ss.Call.step(bs, Pose.call(c)), u, Ss.Call.step(bs, Pose.call(f)), p0, s),
+        (%Equal.sym(Pose, f, d, q) : {Fl.State.run(k, bs, Ss.Call.step(bs, Pose.call(_))) == Fl.Step.wrong{} : Fl.Step}; r)))
+    case Tuple{+f, Tuple{Tuple{Inr{Tuple{+s, _}}, _}, Tuple{_, +q}}} Tuple{+k, +r}:
+      +bs = Ss.Fix.bs(x)
+      (k, (%Equal.sym(Fl.Step, Ss.Call.step(bs, Pose.call(c)), Ss.Call.step(bs, Pose.call(f)), s) : {Fl.State.run(k, bs, _) == Fl.Step.wrong{} : Fl.Step}; (%Equal.sym(Pose, f, d, q) : {Fl.State.run(k, bs, Ss.Call.step(bs, Pose.call(_))) == Fl.Step.wrong{} : Fl.Step}; r)))
+
+def ends.way(n: Nat, +x: Ss.Fix, +c: Pose, +d: Pose, h: Blocks(n, Ss.Fix.bs(x), c, d), w: Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), Pose.call(d)))) -> Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), Pose.call(c))):
+  match n h:
+    case 0n e:
+      %Equal.sym(Pose, c, d, e) : Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), Pose.call(_)))
+      w
+    case 1n+(+k) Tuple{+f, Tuple{Tuple{+p, Tuple{+s, _}}, Tuple{+q, +r}}}:
+      wrong.lift(x, c, f, (f, ((p, (s, Inl{{==}})), (q, {==}))), ends.way(k, x, f, d, r, w))
+
+# the run of c is wrong: what a lane without a hole in its frames asks (V.Never)
+def near.ends(+x: Ss.Fix, +c: Pose, w: Near(x, c)) -> Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), Pose.call(c))):
+  match w:
+    case Tuple{+n, Tuple{+d, Tuple{+b, +r}}}:
+      ends.way(n, x, c, d, b, Wn.block.ends(x, Pose.call(d), r))
+
 def same.blocks(+g: N.Prog, +x: Ss.Fix, +l: Nat, c: Pose, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, h: Here(g, x, l, c, z, v, cs)) -> {N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()}:
   match c h:
     case Pose{_, _, _, _, _} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{e, _}}}}}}}}}}:
