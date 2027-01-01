@@ -8,6 +8,7 @@ import Base
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/numop.bend as Q
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
+import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/impl.bend as Ma
@@ -19,6 +20,7 @@ import ../../Machine/proofs/note_code.bend as Nc
 import ../../Machine/proofs/turn_touches.bend as Tt
 import ./lanes_saved_memory.bend as Me2
 import ./lanes_own_view.bend as O
+import ./lanes_state.bend as S
 import ./lanes_saved.bend as Sa
 import ./lanes_saved_places.bend as Pl
 import ./lanes_alike.bend as Ak
@@ -305,6 +307,9 @@ def cells.behind(js: Ps(), +xs: Zo.Zones(), +ys: Zo.Zones(), h: Tk.Cells.in(js, 
 # What the turn keeps
 # -------------------
 
-# what the save reads and keeps. Not Fc and Ready: behind a collection they can change
+# Fc gets no greater. Then: what the save reads and keeps. Not Fc and Ready: behind a collection they can change
+def Less(+ws: Ps(), +us: Ps()) -> Data:
+  Hp.Ex(U32, x => Hp.Ex(U32, y => Gc.And(S.Vars.has(ws, G.Fc(), x), Gc.And(S.Vars.has(us, G.Fc(), y), Gc.Le(U32.to_nat(y), U32.to_nat(x))))))
+
 def Kept() -> Ps():
   [G.Rel(), G.Base(), G.Bank(), G.Me(), G.Aside(), G.Vars(), G.Turns(), Ma.Two(), G.On(), G.Mode(), G.Piece(), G.Lo(), 87]
