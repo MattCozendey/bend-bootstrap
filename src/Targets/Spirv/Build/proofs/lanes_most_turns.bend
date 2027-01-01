@@ -313,10 +313,10 @@ def steps.of(j: Nat, +a: Bool, +la: Bool, +two: Nat, +vs: Vs(), +v: Mm.Buffers, 
       h
     case 1n+(+k) Inl{Tuple{+ws, Tuple{+u, Tuple{Tuple{r, _}, rest}}}}:
       Inl{(ws, (u, (r, steps.of(k, False{}, la, two, ws, u, d, w, rest))))}
-    case 1n+(+k) Inr{Inl{Tuple{+ws, Tuple{+u, Tuple{b, rest}}}}}:
+    case 1n+(+k) Inr{Inl{Tuple{+ws, Tuple{+u, Tuple{Tuple{b, _}, rest}}}}}:
       Inr{Inl{(ws, (u, (b, steps.of(k, False{}, la, two, ws, u, d, w, rest))))}}
-    case 1n+(+k) Inr{Inr{Tuple{+u, Tuple{+b, Tuple{p, rest}}}}}:
-      Inr{Inr{(u, (b, (p, steps.of(k, b, la, two, vs, u, d, w, rest))))}}
+    case 1n+(+k) Inr{Inr{Tuple{+u, Tuple{+b, Tuple{Tuple{p, Tuple{q, _}}, rest}}}}}:
+      Inr{Inr{(u, (b, ((p, q), steps.of(k, b, la, two, vs, u, d, w, rest))))}}
 
 # FACT
 def collects(+j: Nat, +two: Nat, +x: S.Cpu, +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +la: Bool, h: N.Collects.on(j, two, x, v, d, w, la)) -> N.Steps.on(j, two, x, v, d, w, la):
