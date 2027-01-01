@@ -919,6 +919,13 @@ S. OFFERS THAT HAVE NO CALL BESIDE (src/Targets/Spirv/Build/proofs, proofs only)
     Why  Show makes a record for each frame that waits and has the flag. To say that its offer is fine (S1) the block of the frame must be there. Nothing said so: the code is not checked for the names that it puts on the frames, and a header
          also gets its flag from the new blocks of the hoist, which the program does not have.
     Who gives it: LEMMA live.right of lanes_live_proof.bend, from Live as before (Live says that the program goes on after the value comes back to the frame). The top theorem has no new premise.
+ S7 S.Space.is_tight of lanes_state.bend, what a lane has of its room at a call: MORE IS SAID.
+    old  the free memory starts before the limit of the room
+    new  that, and the nursery starts before its own limit
+    Why  Counterexample to Shows.law with the old text (found by reading, no run): the first lane calls while it has a room in its old space, and its nursery starts 64 words behind its limit, which Space.fit allows. Roomy sees that a nursery fits
+         behind the top of the old space. Show first moves this top to the end of the room, which is in a later page, and there no nursery fits. So the lane stays in the old nursery with its free memory behind the limit. Such a start is not real:
+         Show, the collection and the start of a dispatch end with a start before the limit, and no function moves it.
+    Who gives it: in the nursery it follows from the old text. A walk in the room has the start and the limit of the call before.
 
  J42 Quits of src/Targets/Spirv/Build/proofs/lanes_quits.bend, where the machine is at the end of a run, in Turns.law (proofs only; the program did not change): MORE IS SAID.
     old  at the end `ret` the machine is before a return with this status, in no call

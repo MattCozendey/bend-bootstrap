@@ -235,7 +235,7 @@ def l6() -> Lr.Place.at(Ro.Nums(), Ss.Call.fn(Mr.C()), 5):
   {==}
 
 def l7() -> S.Space.is_tight(Space()):
-  {==}
+  ({==}, {==})
 
 # LOADS.LAW, there
 def comes() -> Hm.Comes(Ro.Nums(), Ro.Marks(), 4n, 8n, Mr.C(), Mem(), Space(), Cpu(), Bs()):
