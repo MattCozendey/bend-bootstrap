@@ -1260,3 +1260,8 @@ J54 Leads.law(q), Heads.law(q), Trap.law(q) and Puts.law(q) of src/Targets/Spirv
     Why  calls and notes have jumps of the runtime too, and these are not sure (lanes_unsure_kinds.bend, closed facts on the kind and on N.Sure; that a full state has such a turn is only read). So Heads.law did not fit these kinds.
          The frame: the kind calls does not say that Join is 0 when a jump goes on with no frame, so Leads.law did not follow there. A sure jump with no frame is now a case of Rest.law(calls), and is to be shown impossible there.
     Who shows it  pops and joins have no such turn: Rest.law is shown (lanes_firm_gives.bend). skips, calls and notes are open.
+ B2 Kinds gets, collected, lates and learns of src/Targets/Spirv/Build/proofs/lanes_behind_law.bend (inner, open laws; proofs only): THEY GO ANOTHER WAY. No law text changed.
+    old  Turn.law of the four kinds from Leads.law, Heads.law and Puts.law of lanes_behind_goes.bend
+    new  each has its own Open.law(q) of lanes_behind_ground.bend, as beside and adopts
+    Why  gets: the lane is at the enter of its own offer (against Leads.law), and the pass took a value, so no known function is entered (against Puts.law). collected: its jump is never sure (against Heads.law). Shown in lanes_behind_cases.bend.
+         lates with an entry and learns: the same fault of Puts.law, read from the code, not shown.
