@@ -9,7 +9,6 @@ import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/numop.bend as Q
-import ../../../shared/word.bend as Wo
 import ../../Machine/group.bend as G
 import ../../Machine/impl.bend as Ma
 import ../../Machine/proofs/lets.bend as Le
