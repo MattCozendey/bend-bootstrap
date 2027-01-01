@@ -253,13 +253,13 @@ def Clear(as: Tr.Acts(), +e: Maybe<&2, Ss.Call>, +g: N.Prog, +d: S.Cpu, +v: Mm.B
 def Gives.up(+two: Nat, +z: S.Cpu, +u: Mm.Buffers) -> Data:
   Hp.Ex(List<&2, U32>, xs => Hp.Ex(U32, y => Gc.And(Gt.Runs(Ks.Turn.head(), 0, 0, S.Cpu.vars(z, Gr.U(two)), u, xs, u), Gc.And(R.Is(N.Gives.out(), xs, u, y), {U32.is_ne(y, 0) == True{} : Bool}))))
 
-# where the machine is at an end: the end r of the run, or a helper gives up
+# where the machine is at an end: the end r of the run, or a helper gives up. There it is in its call still
 def Stops(+n: Lr.Nums, +two: Nat, +z: S.Cpu, +u: Mm.Buffers, r: Maybe<&2, Nt.Res>) -> Data:
   match r:
     case Some{+r0}:
       Qt.Quits(n, two, z, u, r0)
     case None{}:
-      Gives.up(two, z, u)
+      Gc.And(Gives.up(two, z, u), N.Above(z))
 
 # Collections on the way
 # ----------------------
