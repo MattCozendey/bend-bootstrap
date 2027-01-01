@@ -356,3 +356,22 @@ def sim(+host: Bool, +two: Nat, +n: Nat, +waits: Bool, +hs: L.Hs(), +ws: List<&2
   (words(Sl.Slice.size(two), ws, m, z, v, F.Asked(v), waits, h, ok, z0, a), ((pages.like(host, m, z, v, n1, n2, Lo.other(ws, m, z, 0, 34, h, {==}), Lo.other(ws, m, z, 0, 38, h, {==}), b1), even(m, z, v, n1, b2)),
     (mats(n, hs, m, z, v, lows.at(ws, m, z, 1, h, {==}), lows.at(ws, m, z, 2, h, {==}), n0, n1, n2, c), fixed(two, n, m, z, v, lows.at(ws, m, z, 3, h, {==}), n0, e1, d))))
 
+# no word of ws is the word j
+def Off(ws: List<&2, Lo.Low>, +j: U32) -> Data:
+  match ws:
+    case Nil{}:
+      Unit
+    case Con{Lo.Low{+i, _}, rest}:
+      K.P2(Yes(W.Apart(0, i, 0, j)), Off(rest, j))
+
+def lows.off(ws: List<&2, Lo.Low>, +m: Mm.Buffers, +z: Mm.Buffers, +j: U32, h: Lo.Lows(ws, m, z), o: Off(ws, j)) -> F.Word.same(m, z, j):
+  match ws:
+    case Nil{}:
+      Equal.cong(Mm.Buffers, Mu(), d => Me.Read(d, 0, j), z, m, Equal.sym(Mm.Buffers, m, z, h))
+    case Con{Lo.Low{+i, +x}, +rest}:
+      (+d, h1) = h
+      (_, h2) = h1
+      (w, h3) = h2
+      (k, ks) = o
+      Equal.trans(Mu(), Me.Read(z, 0, j), Me.Read(d, 0, j), Me.Read(m, 0, j), lows.off(rest, d, z, j, h3, ks), W.other(m, 0, i, x, d, 0, j, w, k))
+
