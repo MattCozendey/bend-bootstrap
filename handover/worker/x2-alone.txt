@@ -1,0 +1,17 @@
+COUNTEREXAMPLE: Ways.law (lanes_ways.bend) and Ways.hops.law (lanes_hops.bend) are false as written, when the user asks for Want.clear (fns = Some).
+
+Where   Alone.run, the second way out: {f == Rt.collect(len(us) - 2)}. It lets any function g of fns come behind a function with this NUMBER. But Clear.turn asks there for Tr.Backs(True{}): the turn was goto_one and the high half of its word was 1920.
+        The turn is a function of the state, so when it is another operation there is no Backs(True{}), and Enters(g) is True: Clear.turn is false.
+Three cases. Native's half is in x2_alone_case.bend (A, B, C: Alone.run holds, and Iq.Runs in A; 12 found, 0 refused). The half of the machine is read from the texts, not checked:
+  A  The law takes any program fs. Iq.Runs names copy, move, follow, scan, slide, and not the functions Rt.collect(n). So rt 43 may have the code  jump{g, [loc 0]} : the turn is jump_one (Jump.put of Code/impl.bend).
+  B  The real code, but a function of no words: f = Rt.collect(0n), us = [m, hdr{0,g}]. Goto.put gives Op.goto for an empty list, and not goto_one. (A block of Flow always has the word of its frame, so our programs have no such g.)
+  C  The real code, but us is any list that Begins allows: the word of g may be hdr{2n,g}. Nt.Wd.fn reads g from it, and its high half is High.hdr(2n), not 1920.
+  The place: f stands at its start (Begins), one goto or jump goes to g, g returns at once, the aim is last. So the turn to g is on the way bs, and it is one that Clear looks at.
+
+Repair  (proposal) in Alone.run of lanes_ways.bend, instead of the second way out:
+          f == Rt.collect(1n+k), its code is the goto of the collector ({Nt.Fun.find(fs, f) == Some{Rt.Fun.collect(1n+k)}} or the one of Rl.Collect.code(1n+k)), and the word 2n+k of us is hdr{0n, g}
+        These are facts that the user has: Prog.has gives the code, and the jump to the collector (Fun.of of Select/impl.bend) makes the word. No premise of the law changes but this one. Near.call and Near.end of lanes_turns.bend have a text of their own (Alone.run there):
+        they say it of the real program, and A and B do not come there, but to go from them to Want.alone one needs the word of C too.
+
+A gap, not a falsehood: Hops and Want.alone do not give Want.clear alone. Inside says "no goto, and no jump at the depth 1", and it does not say where the turn goes: a test that skips, a return to the depth 1 and a turn with cells (bulk) set pc too.
+That they come to no start of a function needs the code in the buffer 3 (I.Env.pe of Begins): each skip ends in the code of its own function, behind its first instruction, and the words that a call keeps are such places. Begins and Tr.Track are there in the law, so Clear can have them as premises.
