@@ -62,7 +62,7 @@ def pre.fits(+own9: Gv9.Low, +k: Nat, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +
   match r fit:
     case Sp.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next} Inl{Tuple{e, Tuple{fn, Tuple{ho, Tuple{fo, te}}}}}:
       Rv0.pre.nursery(own9, k, y, fine, q, lq, al, us, placed, fs, found, n, m, hp, lim, from, to, top, full, end, next, g, new, old, e, fn, ho, fo, te, b)
-    case Sp.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next} Inr{Tuple{ne, Tuple{hs, Tuple{_, Tuple{en, Tuple{fo, Tuple{x, te}}}}}}}:
+    case Sp.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next} Inr{Tuple{ne, Tuple{hs, Tuple{_, Tuple{en, Tuple{fo, Tuple{x, Tuple{te, _}}}}}}}}:
       Rv0.pre.room(own9, k, y, fine, q, lq, al, us, placed, fs, found, n, m, hp, lim, from, to, top, full, end, next, g, new, old, ne, hs, en, fo, x, te, b)
 
 def Lane(+own9: Gv9.Low, +y: Rt.Layout, +q: R.Places, +q2: R.Places, +lq: Sp.Lim, +ks: Me0.Spots(), +us: Me0.Words(), +vs: Me0.Words(), +w: Nat, +most: Nat) -> Data:

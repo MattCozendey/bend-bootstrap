@@ -138,7 +138,7 @@ def old.end(+y: Rt.Layout, +start: Nat, +lim: Nat, +base: Nat, +od: Nat, +hp: Na
   match h:
     case Tuple{_, Inl{Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{_, +ag}}, +te}}}}}}:
       K.le.trans(od, top, end, Ap.aged.le(olds, od, top, Gc.Wd.place(from), ag), te)
-    case Tuple{_, Inr{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{_, +ag}}, Tuple{+hs, +se}}}}}}}}:
+    case Tuple{_, Inr{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{_, +ag}}, Tuple{+hs, Tuple{+se, _}}}}}}}}}:
       K.le.trans(od, hp, end, Ap.aged.le(olds, od, hp, Gc.Wd.place(from), ag), K.le.trans(hp, Nat.add(Rt.Layout.spare(y), l), end, hs, se))
 
 def places.go(+y: Rt.Layout, +ks: Spots(), +notes: Spots(), +rest: Lanes(), +start: Nat, +lim: Nat, +base: Nat, +od: Nat, +hp: Nat, +l: Nat, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +new: Spots(), +olds: Spots(), +f: Nat, +fn: Nat, +b: Nat, +hn: Nat, +o: Nat, +z: Nat, +r: Nat, +us: List<&2, Nat>, +p: U32, +c: U32,
