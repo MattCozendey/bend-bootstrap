@@ -32,7 +32,7 @@ ACCEPTED ALREADY (the one named makes it, judges its users, pushes it, and sends
   2 (DONE)  N.Notes.kept, the zero words of a lane without work (Highs.zero, 64, 65, 32 to 39)      ENTERS
   3  N.Counted: the word 34 is no more than the pages; Question.now, where the first lane asks for itself: it is equal   COUNTED
   4  N.Makes says Tells in place of Ends.in; Mt.Goes says Fg.Goes for the first hop          LEAVES
-  5  N.Task.words: word 21 is 0, or Last.given(es)                                           LEAVES
+  5 (DONE)  N.Task.words: word 21 is 0, or Last.given(es)                                           LEAVES
   6  N.Piece.now: Space.old(s) <= Space.last(s)                                              agent room
   7  Ag.Root also says From(c0, t, w0, a, bs h0, ds)                                         TOUCH
   8 (DONE)  B.Near and So.Near also say that control keeps its size                                 agent tail
@@ -75,6 +75,10 @@ ACCEPTED ALREADY (the one named makes it, judges its users, pushes it, and sends
   44 Space.like of lanes_turns also says: end r <= end r2 (gap 3 of BEHIND.txt)   agent turns
   45 What a lane behind the first one may come to was shown before this dispatch: Near in Kind.law, Nearer in Ends, Goes and the ways (gap 1 of TOUCH.txt); Gone.sole in lanes_now (gap 3); Last in End.touch (gap 2); the deal (gap 4)   TOUCH, with lemmas near.keep, near.own, near.more, near.none
   46 The guard: behind a turn `new` of a frame the word of its flags is in the memory of the model (gap 2 of HOPS.txt)   HOPS makes the text, GUARD proves it
+  47 N.Lane.comes.far: the word 104 of the first lane is 0 on its way back   OWNER
+  48 N.Within.go: Keeps(l, Prog.nums(g), v, u) in the arm of a turn and of a turn in bulk; Shows.at asks for M.Right; Case.law with Alt(Low, Blank.at) (ROOM.txt)   agent room
+  49 Jumps of lanes_done_parts: Fresh, the flags of a new frame are in the memory with the bit 1 = 0   agent ends
+  50 Both of lanes_hops: {Mo.Turn.more(ak, us, v) == True} for the buffers of the lane (gap 1 of WALKS.txt)   agent older
 
 THE LAWS THAT BLOCK MOST, in this order: the guard (11) and Ways.hops.law; Turns.law; Shows.at and Room.law; Done.law, Tail.law, Ends.law and Boot.law of the two modules. Whoever has sent the list and waits for the change helps there: ask main which part.
 
