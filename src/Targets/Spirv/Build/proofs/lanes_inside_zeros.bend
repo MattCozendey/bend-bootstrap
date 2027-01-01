@@ -124,7 +124,7 @@ def few(+us: Vs(), +v: Mm.Buffers, +x: U32, +z: U32, +hx: R.Is(Ma.X(), us, v, x)
 # --------
 
 def Found(+xs: Vs(), +w: Mm.Buffers) -> Data:
-  Hp.Ex(U32, at => Gc.And(R.Is(Ma.Shr(Ma.X(), 2), xs, w, at), Gt.Runs(Ma.Op.code(Ma.Op.flat_get{}), 0, 0, xs, w, Gt.Heads.none(Me.With(U32, xs, Ma.U(), 0, at)), w)))
+  Hp.Ex(U32, at => Gc.And(R.Is(Ma.Shr(Ma.X(), 2), xs, w, at), Gt.Runs(Ma.Ops.cases(Ma.Ops.all()), Ma.Op.number(Ma.Op.flat_get{}), 0, xs, w, Gt.Heads.none(Me.With(U32, xs, Ma.U(), 0, at)), w)))
 
 def own.at(+xs: Vs(), +at: U32, h: Hp.Ex(U32, a => {Me.At(U32, xs, Ma.U(), 0) == Some{a} : Maybe<&2, U32>})) -> {Me.At(U32, Me.With(U32, xs, Ma.U(), 0, at), Ma.U(), 0) == Some{at} : Maybe<&2, U32>}:
   (+a, +e) = h
@@ -134,15 +134,15 @@ def zeros.at(+xs: Vs(), +w: Mm.Buffers, +x: U32, +full: Gt.Full(xs), +hx: R.Is(M
   +p = At(x)
   +lp = at.lt(x, l)
   +hs = {R.bin(Sh.Bin.shr{}, Ma.X(), Ma.K(2), xs, w, x, 2, Gr.U(p), hx, {==}, (%at.is(x) : {Me.Bin.eval(Sh.Bin.shr{}, x, 2) == Some{_} : Maybe<&2, U32>}; Fi.shr.by(2n, 2, x, {==}, {==}))) : R.Is(Ma.Shr(Ma.X(), 2), xs, w, Gr.U(p))}
-  (Gr.U(p), (hs, Gt.heads.zero(0, 0, xs, w, Gr.U(p), hs, own.at(xs, Gr.U(p), Ts.total(Ma.V(Ma.U()), xs, w, {==}, full)),
+  (Gr.U(p), (hs, Gt.heads.zero(Ma.Op.number(Ma.Op.flat_get{}), Ma.Op.number(Ma.Op.flat_get{}), xs, w, Gr.U(p), hs, own.at(xs, Gr.U(p), Ts.total(Ma.V(Ma.U()), xs, w, {==}, full)),
     word(17n, p, w, 2, z, K.le.trans(1n+p, 16n, 17n, K.lt.le(p, 16n, lp), {==})),
     (%Equal.sym(U32, U32.add(Gr.U(p), 1), Gr.U(1n+p), Rd.one.more(p)) : {Me.Read(w, 2, _) == Some{0} : Maybe<&2, U32>}; word(17n, 1n+p, w, 2, z, K.lt.le(p, 16n, lp))))))
 
-def zeros.of(+xs: Vs(), +more: Vs(), +y: Mm.Buffers, +w: Mm.Buffers, +full: Gt.Full(xs), +z: S.Words.zero(17n, w, 2), h: Mu.Header(Gt.Lane.vars(xs, more), y), t: Hp.Ex(U32, x => R.Is(Ma.X(), xs, w, x))) -> Found(xs, w):
+def zeros.of(+xs: Vs(), +us: Vs(), +more: Vs(), +y: Mm.Buffers, +w: Mm.Buffers, +full: Gt.Full(xs), +q0: {Ts.Only(xs, Ts.Seen()) == Ts.Only(us, Ts.Seen()) : Vs()}, +z: S.Words.zero(17n, w, 2), h: Mu.Header(Gt.Lane.vars(us, more), y), t: Hp.Ex(U32, x => R.Is(Ma.X(), xs, w, x))) -> Found(xs, w):
   match h t:
     case Tuple{+q, Tuple{+hq, +nq}} Tuple{+x, +hx}:
-      zeros.at(xs, w, x, full, hx, few(Gt.Lane.vars(xs, more), y, x, q, Gt.wide.exp(Ma.X(), xs, more, y, x, hx), hq, nq), z)
+      zeros.at(xs, w, x, full, hx, few(Gt.Lane.vars(us, more), y, x, q, Gt.wide.exp(Ma.X(), us, more, y, x, Ts.value(Ma.X(), Ts.Seen(), xs, us, y, x, {==}, q0, hx)), hq, nq), z)
 
-# LEMMA
-def zeros(+xs: Vs(), +more: Vs(), +y: Mm.Buffers, +w: Mm.Buffers, +full: Gt.Full(xs), +z: S.Words.zero(17n, w, 2), h: Mu.Header(Gt.Lane.vars(xs, more), y)) -> Found(xs, w):
-  zeros.of(xs, more, y, w, full, z, h, Ts.total(Ma.X(), xs, w, {==}, full))
+# LEMMA. xs: the variables of the walk, us: those of the lane
+def zeros(+xs: Vs(), +us: Vs(), +more: Vs(), +y: Mm.Buffers, +w: Mm.Buffers, +full: Gt.Full(xs), +q0: {Ts.Only(xs, Ts.Seen()) == Ts.Only(us, Ts.Seen()) : Vs()}, +z: S.Words.zero(17n, w, 2), h: Mu.Header(Gt.Lane.vars(us, more), y)) -> Found(xs, w):
+  zeros.of(xs, us, more, y, w, full, q0, z, h, Ts.total(Ma.X(), xs, w, {==}, full))
