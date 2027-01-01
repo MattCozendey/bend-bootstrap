@@ -35,7 +35,7 @@ import ./lanes_state.bend as S
 import ./lanes_links_lens.bend as Le
 import ./lanes_links_open.bend as Op
 import ./lanes_links_rest.bend as Rs
-import ./lanes_links_rise.bend as Ri
+import ./lanes_told_rise.bend as Ri
 import ./lanes_links_sim.bend as R
 import ./lanes_links_slice.bend as Is
 import ./lanes_links_start.bend as Sr
@@ -84,12 +84,12 @@ def moved(+two: Nat, +l: Nat, +u: Mm.Buffers, +w: Mm.Buffers, h: Tt.Moved(two, l
 # ---------
 
 # a word of control of the first lane
-def raw(l: Nat, +g: N.Prog, +cs: S.Cells, +li: Bool, +u: Mm.Buffers, +w: Mm.Buffers, +p: Nat, +hp: Gc.Le(1n+p, 64n), +k: Ws(g, l, cs, li, u, w)) -> {Me.Read(u, 0, Gr.U(p)) == Me.Read(w, 0, Gr.U(p)) : Mu()}:
+def raw(l: Nat, +g: N.Prog, +cs: S.Cells, +li: Bool, +u: Mm.Buffers, +w: Mm.Buffers, +p: Nat, +hp: Gc.Le(1n+p, 66n), +k: Ws(g, l, cs, li, u, w)) -> {Me.Read(u, 0, Gr.U(p)) == Me.Read(w, 0, Gr.U(p)) : Mu()}:
   match l k:
     case 0n Tuple{_, m}:
-      Equal.sym(Mu(), Me.Read(w, 0, Gr.U(p)), Me.Read(u, 0, Gr.U(p)), Sr.first(N.Prog.two(g), u, w, p, K.le.trans(1n+p, 64n, 66n, hp, {==}), m))
+      Equal.sym(Mu(), Me.Read(w, 0, Gr.U(p)), Me.Read(u, 0, Gr.U(p)), Sr.first(N.Prog.two(g), u, w, p, hp, m))
     case 1n++i Tuple{Tuple{Tuple{_, +ro}, Tuple{+z, _}}, _}:
-      Qu.word(g, 1n+i, Nil{}, [Is.Li(li)], Nil{}, cs, u, w, p, Rs.fine(li), ro, {==}, Is.small(N.Prog.two(g), p, K.le.trans(1n+p, 64n, 66n, hp, {==})), z)
+      Qu.word(g, 1n+i, Nil{}, [Is.Li(li)], Nil{}, cs, u, w, p, Rs.fine(li), ro, {==}, Is.small(N.Prog.two(g), p, hp), z)
 
 # a link of the first lane, but base and many
 def link(l: Nat, +g: N.Prog, +cs: S.Cells, +li: Bool, +u: Mm.Buffers, +w: Mm.Buffers, +q: Nat, +hq: Gc.Le(1n+q, 128n), +nl: {R.Is.link(q) == False{} : Bool}, +k: Ws(g, l, cs, li, u, w)) -> Sl.Keeps(N.Prog.two(g), u, w, Gr.U(q)):

@@ -1,0 +1,29 @@
+WANTS (package 8). UNFINISHED: no law of the package holds yet.
+
+THE LAWS
+  Ln.Wants.at()                  not proven. Plan below.
+  Sk.Kind.law(L.Deed.wants{})    not started
+  Sk.Kind.law(L.Deed.says{})     not started
+  Sk.Kind.law(L.Deed.asks{})     not started
+
+STATE: no gap found. lanes_wants_false.bend has two old counterexamples (less 33; the last call is done). The state of now excludes both.
+
+JUDGED, on the tree of this commit but for the import named below
+  0 refused: lanes_links_sim, _on, _join, _start, _open, _tasks, _slice, _lens, _entries, _words, lanes_wants_word, _near, _pair.
+  Some of these import files that changed after the run began (see NOT JUDGED), so judge them again.
+  2 refused: lanes_wants_wrote, keeps and ws.of: "its body has not the type". Not looked into.
+
+NOT JUDGED since the last change
+  lanes_links_rest (word.far was refused; then changed: hp in the place of K.le.trans), lanes_links_same, lanes_links_vars,
+  lanes_inside_rest, lanes_told_rest, lanes_told_same, lanes_told_vars (the same change: the base has hp at 66n, the older mend was still in),
+  lanes_free_rest (made again from the texts of the base), lanes_links_looks, lanes_links, lanes_wants_none (preflight only), lanes_wants_pass, lanes_wants_blind.
+  lanes_links_same imported lanes_links_rise.bend, which never existed: a renaming by script. The import now names lanes_told_rise.bend. No def uses it.
+
+PLAN FOR Wants.at, file lanes_wants_law.bend (not written). The frame is that of lanes_shows_split.bend, with the answer True to Bare. Three cases, by evaluations on the state:
+  A. Pieces.most is 0: only the link many (55) becomes 0.
+     Chain: lanes_wants_word, _near, _pair, _wrote, then LEMMA told of _none, which gives After.at.
+     MINE, open: the run J.Runs(Lc.Due.code(), vs, v, vs, Wd.Told(two, 55n, 0, v)), with the steps of lanes_steps_known.bend; the mode none in the saved buffers, from Bare; l is 0, from Bare; Begins from Lc.Begun.
+  B. Pieces.most is not 0 and Pieces.fit holds: the lane goes to Collect with the number Far.gathers{0n, False{}}.
+     MINE, open: all. The run of Collect is LEMMA runs of lanes_halts_collect.bend, when the entry is below 41 (fact to find). The other clauses are to come from lanes_free_rest.bend with the links 54 and 55 in one step. Went falls by Left.
+  C. Pieces.most is not 0 and Pieces.fit does not hold: the mode becomes asked, and the lane stops.
+     MINE, open: all. Needed: the clauses over the change of the mode, Asked.now (the width is a power of two: fact to find), Question.open, Went by Place.

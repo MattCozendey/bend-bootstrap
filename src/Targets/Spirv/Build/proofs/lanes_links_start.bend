@@ -109,6 +109,10 @@ def up(+two: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +h: Tt.Moved(two, 0n, u, w)) -
   ends(u, u, u, w, {==}, {==}, first(two, u, w, 28n, {==}, h), first(two, u, w, 29n, {==}, h), e => a => i => (e, (a, (i, K.le.refl(e)))))
 
 # LEMMA
+def pages(+two: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +h: Tt.Moved(two, 0n, u, w)) -> {Me.Read(w, 0, 34) == Me.Read(u, 0, 34) : Mu()}:
+  first(two, u, w, 34n, {==}, h)
+
+# LEMMA
 def counted(+two: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +h: Tt.Moved(two, 0n, u, w), +sz: {W.Size(w, 1) == W.Size(u, 1) : Mu()}, c: N.Counted(u)) -> N.Counted(w):
   match c:
     case Tuple{+p, Tuple{+n, Tuple{a, Tuple{b, d}}}}:
