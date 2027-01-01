@@ -80,7 +80,7 @@ def runs(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e
 # a lane that leaves its task has the word 17 at 4
 def leaves.at(+g: N.Prog, +b: U32, +e: U32, +l: Nat, +own: Maybe<&2, S.Own>, pt: S.Point, +es: List<&2, S.Entry>, +said: Nats(), +cs: S.Cells, +u: Mm.Buffers, -G: Type, +sm: Sw.Small(N.Prog.two(g)), k: Works(l, N.Prog.two(g), u), h: N.Task.leaves(g, b, e, said, cs, u, S.Task{own, S.Hand.leaves{l}, pt, es})) -> G:
   match pt h:
-    case S.Point.waits{+id, +f, +r, +fs} Tuple{_, Tuple{_, Tuple{+v, Tuple{+vw, Tuple{_, Tuple{_, Tuple{+p, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+a, _}}}}}}}}}}}}}}}}}:
+    case S.Point.waits{+id, +f, +r, +fs} Tuple{_, Tuple{_, Tuple{+v, Tuple{+vw, Tuple{_, Tuple{_, Tuple{+p, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{+a, _}, _}}}}}}}}}}}}}}}}}:
       one(4, l, N.Prog.two(g), u, v, G, sm, vw, k, a, {==})
     case S.Point.call{+c} x:
       Empty.absurd(G, x)
