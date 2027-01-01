@@ -6,7 +6,7 @@
 #
 #   With       the state for these cells. None: the state of a stop, which has no cells
 #   Turned     how the cells behind the turn belong to those before (Cells.step and Gone.right of ./lanes_rest.bend)
-#   Tasked     how the tasks do: the task of the lane goes on with entries that it had or that are new, or the lane took the task that waited for its value (Adopt of ../../Machine/group.bend). Every other task was there before
+#   Tasked     how the tasks do: the task of the lane goes on with entries that it had or that are new, or the lane took the task that waited for its value and was left (Adopt of ../../Machine/group.bend). Every other task was there before
 #   Kind.law   PREMISE, one for each kind q
 
 import Base
@@ -87,11 +87,21 @@ def Old(ids: List<&2, Nat>, +js: List<&2, Nat>, +cs: S.Cells) -> Data:
 def Same(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +own2: Maybe<&2, S.Own>, +fs: List<&2, S.Entry>, +cs: S.Cells) -> Data:
   Gc.And({own2 == own : Maybe<&2, S.Own>}, Old(S.Entries.ids(fs), S.Entries.ids(es), cs))
 
-# it took the task t that waited for the value of its offer
+# nobody goes on with the task
+def Is.left(h: S.Hand) -> Data:
+  match h:
+    case S.Hand.left{}:
+      Unit
+    case S.Hand.leaves{_}:
+      Unit
+    case _:
+      Empty
+
+# it took the task t that waited for the value of its offer, and that is left
 def Took(own: Maybe<&2, S.Own>, t: S.Task, +own2: Maybe<&2, S.Own>, +fs: List<&2, S.Entry>) -> Data:
   match own t:
-    case Some{S.Own{+id, +o, _}} S.Task{+own3, _, S.Point.waits{+jd, +q, _, _}, +es}:
-      Gc.And({jd == id : Nat}, Gc.And({q == o : S.Offer}, Gc.And({own2 == own3 : Maybe<&2, S.Own>}, {fs == es : List<&2, S.Entry>})))
+    case Some{S.Own{+id, +o, _}} S.Task{+own3, +k, S.Point.waits{+jd, +q, _, _}, +es}:
+      Gc.And(Gc.And(Is.left(k), {jd == id : Nat}), Gc.And({q == o : S.Offer}, Gc.And({own2 == own3 : Maybe<&2, S.Own>}, {fs == es : List<&2, S.Entry>})))
     case _ _:
       Empty
 
