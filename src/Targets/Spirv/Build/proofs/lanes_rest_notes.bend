@@ -32,6 +32,7 @@ import ./lanes_now.bend as N
 import ./lanes_saved.bend as Sa
 import ./lanes_saved_memory.bend as Me2
 import ./lanes_rest.bend as Re
+import ./lanes_rest_ahead.bend as Wh
 import ./lanes_rest_view.bend as Vi
 import ./lanes_rest_places.bend as Pl
 import ./lanes_rest_clear.bend as Cl
@@ -209,11 +210,11 @@ def frame(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spo
 def half(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +ids: Re.Nats(), +a: Nat, +p: Nat, +hp: Cl.Half.read(p), h: World(g, l, rs, ls, gone, cs, cs2, u, w), +iz: S.Yes(S.Nats.has(ids, a)), +hs: Re.Recs.harmless(rs, ids, u), +j: Gc.Spots.has(N.Cells.notes(cs), a, 6n)) ->
   {Me.Read(u, 1, Gr.U(Nat.add(Nat.double(a), p))) == Me.Read(w, 1, Gr.U(Nat.add(Nat.double(a), p))) : Mu()}:
   match h:
-    case Tuple{Tuple{+kp, Tuple{_, Tuple{_, Tuple{+r, Tuple{+rf, Tuple{+had, _}}}}}}, Tuple{Tuple{Tuple{+are, +ap}, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+fn, _}}}}}}, Tuple{_, Tuple{_, Tuple{+z, _}}}}}:
+    case Tuple{Tuple{+kp, Tuple{_, Tuple{_, Tuple{+r, Tuple{+rf, Tuple{+had, _}}}}}}, Tuple{Tuple{Tuple{+are, +ap}, Tuple{_, Tuple{_, Tuple{Tuple{_, +he}, Tuple{_, Tuple{+fn, _}}}}}}, Tuple{_, Tuple{_, Tuple{+z, _}}}}}:
       +y = N.Prog.layout(g)
       +ss = N.Cells.lanes(cs)
       Me2.flip(u, w, Gr.U(Nat.add(Nat.double(a), p)), Pl.word(g, l, rs, ls, gone, cs, u, w, a, 6n, p, Nm.fits.le(Nu.n32(), Nat.add(Nat.double(a), p), Nat.add(Nat.double(a), 12n), K.le.mono(Nat.double(a), p, 12n, K.le.trans(p, 1n+p, 12n, K.le.succ(p, p, K.le.refl(p)), Cl.read.few(p, hp))), Cl.fit.at(N.Cells.notes(cs), a, 6n, fn, j)),
-        Cl.read.few(p, hp), rf, Cl.own(ss, l, y, a, 6n, Cl.apart.at(N.Cells.notes(cs), S.Spaces.spans(ss, y), a, 6n, ap, j)), Cl.note.gone(gone, N.Cells.notes(cs), a, 6n, had, z, are, j), Cl.skip(rs, cs, u, w, ids, a, p, hp, iz, hs, r, are, j), kp))
+        Cl.read.few(p, hp), rf, Wh.join(ss, l, y, a, 6n, Cl.own(ss, l, y, a, 6n, Cl.apart.at(N.Cells.notes(cs), S.Spaces.spans(ss, y), a, 6n, ap, j)), Cl.apart.at(N.Cells.notes(cs), Wh.Of(ss, l), a, 6n, Wh.notes(y, cs, l, he), j)), Cl.note.gone(gone, N.Cells.notes(cs), a, 6n, had, z, are, j), Cl.skip(rs, cs, u, w, ids, a, p, hp, iz, hs, r, are, j), kp))
 
 def tree.of(+m: H.Mem(), +n: H.Mem(), +shown: H.Spots(), +shown2: H.Spots(), +z: Gc.Tree, +a: Nat, h: Hp.Spots.same(Con{Se.Bottom(), shown}, m, n), more: Hp.Spots.more(shown, shown2), +e: {Nt.Mem.get(n, a) == Nt.Mem.get(m, a) : Nt.Wd}, t: S.Holds.shown(m, shown, z, a)) -> S.Holds.shown(n, shown2, z, a):
   match h:

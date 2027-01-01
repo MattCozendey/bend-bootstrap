@@ -164,18 +164,18 @@ def Ahead() -> Nat:
 
 # The first lane writes two more places in its own call, which no other lane has: the word 0, where a program leaves its output, and all words from its old space on. The memory grows there before the call ends, and the state has the new end only
 # after it. os is the lane alone
-def Whole(l: Nat, os: List<&2, S.Lane>) -> Spots():
-  match l os:
-    case 0n Con{S.Lane{_, S.Space{_, _, _, +old, _, _}}, _}:
-      [Gc.Spot{0n, 1n}, Gc.Spot{old, Ahead()}]
-    case 0n Nil{}:
+def Whole(os: List<&2, S.Lane>, l: Nat) -> Spots():
+  match os l:
+    case Nil{} _:
       Nil{}
-    case 1n+_ _:
+    case Con{S.Lane{_, S.Space{_, _, _, +old, _, _}}, _} 0n:
+      [Gc.Spot{0n, 1n}, Gc.Spot{old, Ahead()}]
+    case Con{S.Lane{_, S.Space{_, _, _, _, _, _}}, _} 1n+_:
       Nil{}
 
 # all places of its own where the lane l may write
 def Own.all(+ss: List<&2, S.Lane>, +l: Nat, +y: Rt.Layout) -> Spots():
-  List.append(&2, Gc.Spot, Whole(l, Lanes.only(ss, l)), Own.spans(ss, l, y))
+  List.append(&2, Gc.Spot, Whole(Lanes.only(ss, l), l), Own.spans(ss, l, y))
 
 def Places.rest(ps: Spots()) -> Spots():
   match ps:
