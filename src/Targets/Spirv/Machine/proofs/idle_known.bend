@@ -10,6 +10,7 @@ import ../group.bend as G
 import ../peers.bend as Pr
 import ./known.bend as Kn
 import ./known_zones.bend as Kz
+import ./known_less.bend as Le
 
 def Us() -> Data:
   List<&2, U32>
@@ -39,8 +40,8 @@ def Lane.rules() -> List<&2, Kn.Rule>:
   [Kn.Rule{6, [3], 0, [], 0, [3], 0}, Kn.Rule{5, [3], 0, [], 31, [16], 0}, Kn.Rule{9, [], 0, [16], 0, [], 0}]
 
 # where things are
-def Place.rules(+c: U32) -> List<&2, Kn.Rule>:
-  [Kn.Rule{8, [5], 0, [], 5, [2], 4294967168}, Kn.Rule{2, [6], 0, [], 5, [7], 4294967187}, Kn.Rule{7, [6], 0, [], 1, [9], 0}, Kn.Rule{2, [9], 0, [], 5, [10], 4294967187}, Kn.Rule{2, [3], 0, [2], 128, [1], 0}, Kn.Rule{2, [], 64, [2], 128, [8], 0}, Sub([6], 50), Sub([6], 52), Sub([6], 82), Sub([6], 107), Sub([1, 7], 0), Sub([8, 3], 0), Sub(Nil{}, U32.add(90, c))]
+def Place.rules() -> List<&2, Kn.Rule>:
+  [Kn.Rule{8, [5], 0, [], 5, [2], 4294967168}, Kn.Rule{2, [6], 0, [], 5, [7], 4294967187}, Kn.Rule{7, [6], 0, [], 1, [9], 0}, Kn.Rule{2, [9], 0, [], 5, [10], 4294967187}, Kn.Rule{2, [3], 0, [2], 128, [1], 0}, Kn.Rule{2, [], 64, [2], 128, [8], 0}, Sub([6], 50), Sub([6], 52), Sub([6], 82), Sub([6], 107), Sub([1, 7], 0), Sub([8, 3], 0)]
 
 # the word d of the links
 def Link(+d: U32, +f: Kn.Fact) -> Kn.Cell:
@@ -93,12 +94,12 @@ def Start.cells(new: Bool, +c: U32) -> List<&2, Kn.Cell>:
 def Start.env(+c: U32, +new: Bool) -> Kn.Env:
   Kn.Env{Start.vars(U32.shln(1, U32.to_nat(c))), Start.cells(new, c)}
 
-# asks: its own old board asks for the boards
-def Last.rules(+asks: Bool) -> List<&2, Kn.Rule>:
-  [Kn.Rule{5, [17], 0, [], 29, Bool.pick(Us(), asks, [18], Nil{}), 0}, Kn.Rule{10, [13], 0, [], 6, [], 0}, Kn.Rule{7, [14], 0, [15], 0, [6], 0}, Kn.Rule{11, [11], 0, [12], 0, [], 1}]
+# asks: its own old board asks for the boards. new: the epoch is another one than the one it knows
+def Last.rules(+asks: Bool, +new: Bool) -> List<&2, Kn.Rule>:
+  [Kn.Rule{5, [17], 0, [], 29, Bool.pick(Us(), asks, [18], Nil{}), 0}, Kn.Rule{10, [13], 0, [], 6, [], 0}, Kn.Rule{7, [14], 0, [15], 0, [6], 0}, Kn.Rule{11, Bool.pick(Us(), new, [11], Nil{}), Bool.pick(U32, new, 0, 1), Bool.pick(Us(), new, [12], Nil{}), 0, [], 1}]
 
-def Side(+c: U32, +asks: Bool) -> Kn.Side:
-  Kn.Side{[3, 18], List.append(&2, Kn.Rule, Last.rules(asks), List.append(&2, Kn.Rule, Lane.rules(), Place.rules(c))), Words()}
+def Side(+c: U32, +asks: Bool, +new: Bool) -> Kn.Side:
+  Kn.Side{[3, 18], Con{Sub(Nil{}, U32.add(90, c)), List.append(&2, Kn.Rule, Last.rules(asks, new), List.append(&2, Kn.Rule, Lane.rules(), Place.rules()))}, Words()}
 
 # A pass
 # ------
@@ -113,13 +114,19 @@ def Runs(+st: U32) -> List<&2, Kn.Var>:
 def Pass.env(+st: U32, +f: Kn.Fact, +more: List<&2, Kn.Var>) -> Kn.Env:
   Kn.Env{Cat(Kept(), Cat(Offers(f), Cat(Runs(st), more))), Last.cells()}
 
+def Last.more() -> List<&2, Kn.Var>:
+  [Blank(G.T2()), Blank(G.T()), Blank(G.KL()), Blank(G.KH()), Blank(G.J())]
+
 # the decision
 def Last.env() -> Kn.Env:
-  Pass.env(9, Num(0), [Blank(G.T2()), Blank(G.T()), Blank(G.KL()), Blank(G.KH()), Blank(G.J())])
+  Pass.env(9, Num(0), Last.more())
+
+def Look.more.vars() -> List<&2, Kn.Var>:
+  [Blank(G.T2()), Blank(G.T()), Blank(G.CH()), Blank(G.U0())]
 
 # the pass s + 1 looks at the lanes from 8 s on
 def Look.env(+s: U32) -> Kn.Env:
-  Pass.env(U32.inc(s), Kn.Fact.none{}, [Blank(G.T2()), Blank(G.T()), Blank(G.CH()), Blank(G.U0())])
+  Pass.env(U32.inc(s), Kn.Fact.none{}, Look.more.vars())
 
 def Looks(k: Nat, +s: U32, +i: U32) -> List<&2, Kn.Rule>:
   match k:
@@ -128,8 +135,8 @@ def Looks(k: Nat, +s: U32, +i: U32) -> List<&2, Kn.Rule>:
     case 1n+p:
       Con{Kn.Rule{2, [], U32.add(U32.mul(8, s), i), [2], 128, [U32.add(20, i)], 0}, Con{Sub([U32.add(20, i), 7], 0), Looks(p, s, U32.inc(i))}}
 
-def Look.side(+c: U32, +s: U32) -> Kn.Side:
-  Kn.Side{[3, 18], List.append(&2, Kn.Rule, Lane.rules(), List.append(&2, Kn.Rule, Place.rules(c), Looks(8n, s, 0))), Words()}
+def Look.side(+s: U32) -> Kn.Side:
+  Kn.Side{[3, 18], List.append(&2, Kn.Rule, Lane.rules(), List.append(&2, Kn.Rule, Place.rules(), Looks(8n, s, 0))), Words()}
 
 def Look.more(k: Nat, +i: U32) -> Kz.Zones():
   match k:
@@ -146,3 +153,19 @@ def Look.zones() -> Kz.Zones():
 
 def End.env() -> Kn.Env:
   Kn.Env{Cat(Kept(), [Kn.Var{G.Rel(), Sym(2)}, Kn.Var{Ma.Two(), Sym(5)}, Kn.Var{G.Bank(), Sym(6)}, Kn.Var{G.Fc(), Kn.Fact.one{Nil{}, [0, 1, 2, 3, 4]}}, Blank(G.Ripe()), Blank(G.T()), Blank(G.T2()), Blank(G.J()), Blank(G.U0())]), Last.cells()}
+
+# after the decision
+def Done.env() -> Kn.Env:
+  Kn.Env{Cat(Kept(), [Kn.Var{G.Rel(), Sym(2)}, Kn.Var{Ma.Two(), Sym(5)}, Kn.Var{G.Bank(), Sym(6)}, Kn.Var{Ma.Run(), Num(0)}, Kn.Var{G.Fc(), Kn.Fact.one{Nil{}, [0, 1, 2, 3, 4]}}]), Last.cells()}
+
+def End.more() -> List<&2, Kn.Var>:
+  [Blank(G.T()), Blank(G.T2()), Blank(G.J()), Blank(G.U0())]
+
+# The tests
+# ---------
+
+def Fair(+c: Sh.Code, +env: Kn.Env, +nz: Kn.Side, +zs: Kz.Zones()) -> Bool:
+  Kz.Code.fair(c, 0, 0, env, Fars(), nz, zs)
+
+def Under(+c: Sh.Code, +env: Kn.Env, +nz: Kn.Side, +b: Kn.Env) -> Bool:
+  Le.Under(Kn.Code.known(c, env, Fars(), nz), b)
