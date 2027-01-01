@@ -19,6 +19,7 @@ import ../../Machine/proofs/pieces_text.bend as Pt
 import ../../Machine/proofs/writes.bend as W
 import ./lanes_main.bend as M
 import ./lanes_now.bend as N
+import ./lanes_done_told.bend as To
 import ./lanes_real_offer.bend as Re
 import ../../../../Shared/proofs/kit.bend as K
 import ../../Model/shared/shared/tree.bend as Tr
@@ -54,7 +55,7 @@ def Us() -> Mm.Buffers:
 
 # it was right before: also with the answer in the word 34
 def counted() -> N.Counted(N.Started(8n, Bs())):
-  (512, (8388608, ({==}, ({==}, ({==}, {==})))))
+  (512, (8388608, ({==}, ({==}, ({==}, (512, (({==}, {==}), {==})))))))
 
 def asks() -> Gc.And(S.Control.is(Us(), 0, 4), S.Control.is(Us(), 4, 1588)):
   ({==}, {==})
@@ -66,8 +67,7 @@ def size() -> {W.Size(Us(), 1) == Some{8388608} : Mu()}:
   {==}
 
 def not.counted(h: N.Counted(Us())) -> Empty:
-  (+p, (+n, (a, (b, (_, c))))) = h
+  (+p, (+n, (a, (b, (_, (+q, ((+lq, +c), le))))))) = h
   +ep = {K.some.inj(U32, p, 1588, Equal.trans(Mu(), Some{p}, Me.Read(Us(), 0, 34), Some{1588}, Equal.sym(Mu(), Me.Read(Us(), 0, 34), Some{p}, a), wrong())) : {p == 1588 : U32}}
-  +en = {K.some.inj(U32, n, 8388608, Equal.trans(Mu(), Some{n}, W.Size(Us(), 1), Some{8388608}, Equal.sym(Mu(), W.Size(Us(), 1), Some{n}, b), size())) : {n == 8388608 : U32}}
-  +q = {(%ep : {8388608 == U32.mul(_, 16384) : U32}; %en : {_ == U32.mul(p, 16384) : U32}; c) : {8388608 == U32.mul(1588, 16384) : U32}}
-  K.ff(Empty, Equal.cong(U32, Bool, z => U32.is_eq(z, 8388608), U32.mul(1588, 16384), 8388608, Equal.sym(U32, 8388608, U32.mul(1588, 16384), q)))
+  +eq = {To.one(q, 512, lq, {==}, W.Size(Us(), 1), (%c : {W.Size(Us(), 1) == Some{_} : Mu()}; b), size()) : {q == 512 : U32}}
+  K.ff(Empty, (%ep : {U32.is_le(_, 512) == True{} : Bool}; %eq : {U32.is_le(p, _) == True{} : Bool}; le))

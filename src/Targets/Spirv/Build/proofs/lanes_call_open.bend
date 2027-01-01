@@ -106,17 +106,24 @@ def Heard(+g: N.Prog, +b: Bool, +e: U32, +w: Nat, +w0: Nat, +us: Mm.Buffers) -> 
 
 # the words of the first lane that say that no question is open
 def Calm(+two: Nat, +us: Mm.Buffers) -> Data:
-  Gc.And(S.Control.is(us, 0, 0), Gc.And(Hp.Ex(U32, x => S.Control.is(us, 3, x)), Gc.And(S.Link.is(us, two, G.At.asks(), 0), Hp.Ex(U32, p => Gc.And(S.Link.is(us, two, G.At.short(), p), {U32.is_eq(p, 2) == False{} : Bool})))))
+  Gc.And(S.Control.is(us, 0, 0), Gc.And(Hp.Ex(U32, x => S.Control.is(us, 3, x)), Gc.And(S.Link.is(us, two, G.At.asks(), 0), Hp.Ex(U32, p => Gc.And(S.Link.is(us, two, G.At.short(), p), Gc.And({U32.is_eq(p, 2) == False{} : Bool}, Gc.Alt({U32.is_eq(p, 1) == False{} : Bool}, N.Pages.exact(us))))))))
 
 def asks(+two: Nat, +us: Mm.Buffers, h: Calm(two, us)) -> S.Link.is(us, two, G.At.asks(), 0):
   match h:
     case Tuple{_, Tuple{_, Tuple{+a, _}}}:
       a
 
+def pages(+us: Mm.Buffers, +p: U32, +md: U32, +cm: B.Calm.mode(md), h: Gc.Alt({U32.is_eq(p, 1) == False{} : Bool}, N.Pages.exact(us))) -> N.Question.pages.first(us, p, md):
+  match h:
+    case Inl{a}:
+      Inl{(a, (no.asked(md, cm), no.many(md, cm)))}
+    case Inr{e}:
+      Inr{e}
+
 def question(+two: Nat, +us: Mm.Buffers, +md: U32, +cm: B.Calm.mode(md), +lm: S.Link.is(us, two, G.At.mode(), md), h: Calm(two, us)) -> L.Question.open(us, two):
   match h:
-    case Tuple{+st, Tuple{Tuple{+x, +w3}, Tuple{+l0, Tuple{+p, Tuple{+ls, +np}}}}}:
-      (0, (x, (0, (p, (md, ((st, (w3, (l0, (ls, lm)))), ((np, Inl{({==}, ({==}, no.asked(md, cm)))}), Inl{{==}})))))))
+    case Tuple{+st, Tuple{Tuple{+x, +w3}, Tuple{+l0, Tuple{+p, Tuple{+ls, Tuple{+np, x1}}}}}}:
+      (0, (x, (0, (p, (md, ((st, (w3, (l0, (ls, lm)))), ((np, Inl{({==}, ({==}, no.asked(md, cm)))}), (Inl{{==}}, pages(us, p, md, cm, x1)))))))))
 
 # The state
 # ---------
