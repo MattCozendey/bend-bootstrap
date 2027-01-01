@@ -108,8 +108,8 @@ def enters.no(n: Lr.Nums, +fns: Fns(), +g: Nt.Fn, +at: U32, +e: Lr.Place.at(n, g
 # the word of the goto stands in front of the function; without it the result is the tail
 def plain.of(how: Isq.How, +g: Nt.Fn, +p: Nat, +vs: Bl.Words(), +t: I.St, +oks: List<&2, Bool>, +ev: I.Env, +r: Nt.Res, h: Hs.Gone(how, Hs.Spot{p, g, vs, t, oks}, ev, r)) -> {Tg.Plain(r) == Ho.tail(p, g, vs, I.St.nt(t, ev, oks)) : Nt.Res}:
   match how:
-    case Isq.How.jump{+f}:
-      Equal.cong(Nt.Res, Nt.Res, z => Tg.Plain(z), r, Ho.tail(p, g, vs, I.St.nt(t, ev, oks)), K.p2.snd({f == Cd.Word32.fn{g} : Cd.Word32}, {r == Ho.tail(p, g, vs, I.St.nt(t, ev, oks)) : Nt.Res}, h))
+    case Isq.How.jump{+f, +some}:
+      Equal.cong(Nt.Res, Nt.Res, z => Tg.Plain(z), r, Ho.tail(p, g, vs, I.St.nt(t, ev, oks)), K.p2.snd(Gc.And({f == Cd.Word32.fn{g} : Cd.Word32}, {some == Isq.How.any(vs) : Bool}), {r == Ho.tail(p, g, vs, I.St.nt(t, ev, oks)) : Nt.Res}, h))
     case Isq.How.goto{+x, +some}:
       Equal.cong(Nt.Res, Nt.Res, z => Tg.Plain(z), r, Tg.gone(p, x, g, vs, I.St.nt(t, ev, oks)), K.p2.snd({some == Isq.How.any(vs) : Bool}, {r == Tg.gone(p, x, g, vs, I.St.nt(t, ev, oks)) : Nt.Res}, h))
 
@@ -160,7 +160,7 @@ def by.none(c: Nt.Ins) -> Go.By(c, None{}):
 
 def low.of(how: Isq.How, +g: Nt.Fn, +p: Nat, +vs: Bl.Words(), +t: I.St, +oks: List<&2, Bool>, +ev: I.Env, +r: Nt.Res, +n: Nat, h: Hs.Gone(how, Hs.Spot{p, g, vs, t, oks}, ev, r), k: Go.Low(r, n)) -> Gc.Le(1n+p, n):
   match how h:
-    case Isq.How.jump{_} Tuple{_, +e}:
+    case Isq.How.jump{_, _} Tuple{_, +e}:
       (%e : Go.Low(_, n); k)
     case Isq.How.goto{_, _} Tuple{_, +e}:
       (%e : Go.Low(_, n); k)

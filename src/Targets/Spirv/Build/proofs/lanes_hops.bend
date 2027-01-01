@@ -105,11 +105,11 @@ def Spot.begins(x: Spot, +ev: I.Env, +z: S.Cpu, +v: Mm.Buffers) -> Data:
     case Spot{_, +f, +us, +st, _}:
       Wy.Begins(ev, st, f, us, z, v)
 
-# the hop ends with the jump how to the start y: by the number of the function, or by a word x. Then some says if there are words, and by it the operation is goto_one (66) or goto (65): How.code of ../../Link/proofs/ruled_ins_step.bend
+# the hop ends with the jump how to the start y: by the number of the function, or by a word x. some says if there are words, and by it the operation is jump_one or jump_two (63, 64) or jump (62), and goto_one (66) or goto (65): How.op and How.code of ../../Link/proofs/ruled_ins_step.bend
 def Gone(how: Isq.How, y: Spot, +ev: I.Env, +r: Nt.Res) -> Data:
   match how y:
-    case Isq.How.jump{+f} Spot{+p, +g, +vs, +t, +oks}:
-      Gc.And({f == Cd.Word32.fn{g} : Cd.Word32}, {r == Ho.tail(p, g, vs, I.St.nt(t, ev, oks)) : Nt.Res})
+    case Isq.How.jump{+f, +some} Spot{+p, +g, +vs, +t, +oks}:
+      Gc.And(Gc.And({f == Cd.Word32.fn{g} : Cd.Word32}, {some == Isq.How.any(vs) : Bool}), {r == Ho.tail(p, g, vs, I.St.nt(t, ev, oks)) : Nt.Res})
     case Isq.How.goto{+x, +some} Spot{+p, +g, +vs, +t, +oks}:
       Gc.And({some == Isq.How.any(vs) : Bool}, {r == Tg.gone(p, x, g, vs, I.St.nt(t, ev, oks)) : Nt.Res})
 

@@ -965,6 +965,11 @@ G. WHAT A LANE DID WHEN IT SHOWS ITS CALLS BEHIND A JUMP (src/Targets/Spirv/Buil
     old  How.goto{w}: the operation is 65 or 66.
     new  How.goto{w, some}: the operation is also How.code(some), 66 or 65, and some == How.any(vs): the function gets words. In Hops that stands in Gone, and the operation in Jump.
     Why  X2 and WATCHED: only goto_one is a jump that is sure by a word, and they could not tell which of the two came.
+ O22 How.jump of src/Targets/Spirv/Link/proofs/ruled_ins_step.bend, and with it Fits (ruled_ins_hop.bend) and Gone (lanes_hops.bend), in Ways.hops.law (proofs only; the program did not change): MORE IS SAID.
+    old  a hop by the number of its function is one of jump, jump_one, jump_two (62 to 64), and nothing says which
+    new  it is jump (62) when the function gets no words, and jump_one or jump_two (63, 64) when it gets some: How.jump{f, some} with some == How.any(the words), as O21 did it for goto
+    Why  Hopped of lanes_hopped.bend has only 63, 64 and 66: the turn to a call. The old text allows a jump 62 with a word to the start of a call, and then Clear of Turns.law does not follow (gap 4 of handover/gaps/TURNS.txt).
+    Who makes it: the instructions of a jump of ruled_ins_step.bend, each has it at hand. Its users only hand it on.
 
 H. THE NUMBER OF THE EPOCH (src/Targets/Spirv/Build/proofs). The program did not change.
  H1 N.Body, N.Stop.body, N.Mid.off, N.Halts.body (lanes_now.bend), and L.Body, L.Open.off, L.Open.stop (lanes_lane.bend), Root.quiet (lanes_boots.bend): MORE IS SAID.
