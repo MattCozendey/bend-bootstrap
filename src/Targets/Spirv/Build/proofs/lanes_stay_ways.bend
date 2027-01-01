@@ -126,7 +126,7 @@ def Once(+h: L.Here, +u: Mm.Buffers, +cs: S.Cells, +ds: S.Cells) -> Data:
 def Moved(w: Cells(), z: Cells(), +h: L.Here, +u: Mm.Buffers) -> Data:
   match w z:
     case Some{+cs} Some{+ds}:
-      Gc.And(Gc.Alt(Once(h, u, cs, ds), Gc.And({L.Here.l(h) == 0n : Nat}, Grown(N.Prog.layout(Ki.Prog(h)), cs, ds))), {Se.Cells.shown(ds) == Se.Cells.shown(cs) : List<&2, Gc.Spot>})
+      Gc.And(Gc.Alt(Once(h, u, cs, ds), Gc.And({L.Here.l(h) == 0n : Nat}, Gc.And(Grown(N.Prog.layout(Ki.Prog(h)), cs, ds), Ki.Grows(h, cs, ds)))), {Se.Cells.shown(ds) == Se.Cells.shown(cs) : List<&2, Gc.Spot>})
     case None{} None{}:
       Unit
     case None{} Some{_}:
@@ -306,17 +306,35 @@ def decide(+q: L.Way, rule: Way.at(q)) -> L.Decide.law(q):
 # The way back, and the turn in which a helper takes what it waited for
 # ---------------------------------------------------------------------
 
+# As Ki.Ends, but the lane takes a task up that did not run on it: the program that it parked, or the task that it left. So how the cells and the tasks change is as behind a pass in which the lane decides
+def Went.ends(+h: L.Here, +w: Cells(), +a: S.All, +u: Me.St, +y: Me.St, +z: Me.St, +b: S.All, +i: N.Far) -> Data:
+  Hp.Ex(Cells(), v => Gc.And(Gc.And(Ki.With(v, h, i, b, C.St.bs(z)), Moved(w, v, h, C.St.bs(u))), Gc.Alt(Gc.And(Gc.And(I.Works(h, y), I.New(False{}, h, y, z, b, i)), Tasked(w, L.Here.l(h), N.All.tasks(a), N.All.tasks(b))), Gc.And(L.Stopped(L.Here.n(h), y), I.New(True{}, h, y, z, b, i)))))
+
+def Went(+h: L.Here, +x: Me.St, +u: Me.St, +a: S.All, +w: Cells()) -> Type:
+  Sigma<&2, &1, Nat, j => Sigma<&2, &1, Me.St, y => Sigma<&2, &1, Me.St, z => Sigma<&2, &1, S.All, b => Sigma<&2, &1, N.Far, i => N.Means(L.Here.t(h), b) & Gc.And(L.Turns(1n+j, L.Here.n(h), x, y), Went.ends(h, w, a, u, y, z, b, i))>>>>>
+
+def went.goal(+h: L.Here, +w: Cells(), +a: S.All, +u: Me.St, +y: Me.St, +z: Me.St, +b: S.All, +i: N.Far, me: N.Means(L.Here.t(h), b), e: Went.ends(h, w, a, u, y, z, b, i)) -> L.Goal(h, y):
+  match e:
+    case Tuple{_, Tuple{_, Inl{Tuple{Tuple{+k, +n}, _}}}}:
+      Inl{(k, I.saved(False{}, h, y, z, b, i, me, n))}
+    case Tuple{_, Tuple{_, Inr{Tuple{+s, +n}}}}:
+      Inr{(s, I.saved(True{}, h, y, z, b, i, me, n))}
+
+def went(+h: L.Here, +x: Me.St, +u: Me.St, +a: S.All, +w: Cells(), g: Went(h, x, u, a, w)) -> L.Goes(h, x):
+  (+j, (+y, (+z, (+b, (+i, (me, (+p, +e))))))) = g
+  (j, (y, (p, went.goal(h, w, a, u, y, z, b, i, me, e))))
+
 # LAW, open
 def Back.at() -> Type:
-  @+h: L.Here -> @+x: Me.St -> @+u: Me.St -> @+a: S.All -> @+i: N.Far -> @+w: Cells() -> M.Right(L.Here.t(h)) -> N.Means(L.Here.t(h), a) -> I.Wide(h) -> Backs(h, x) -> I.New(False{}, h, x, u, a, i) -> Ki.With(w, h, i, a, C.St.bs(u)) -> Ki.Goes(h, x, u, a, w)
+  @+h: L.Here -> @+x: Me.St -> @+u: Me.St -> @+a: S.All -> @+i: N.Far -> @+w: Cells() -> M.Right(L.Here.t(h)) -> N.Means(L.Here.t(h), a) -> I.Wide(h) -> Backs(h, x) -> I.New(False{}, h, x, u, a, i) -> Ki.With(w, h, i, a, C.St.bs(u)) -> Went(h, x, u, a, w)
 
 # LAW, open
 def Resume.at() -> Type:
-  @+h: L.Here -> @+x: Me.St -> @+u: Me.St -> @+a: S.All -> @+i: N.Far -> @+w: Cells() -> M.Right(L.Here.t(h)) -> N.Means(L.Here.t(h), a) -> I.Wide(h) -> Resumes(h, x) -> Left(h, x, u, a, i) -> Ki.With(w, h, i, a, C.St.bs(u)) -> Ki.Goes(h, x, u, a, w)
+  @+h: L.Here -> @+x: Me.St -> @+u: Me.St -> @+a: S.All -> @+i: N.Far -> @+w: Cells() -> M.Right(L.Here.t(h)) -> N.Means(L.Here.t(h), a) -> I.Wide(h) -> Resumes(h, x) -> Left(h, x, u, a, i) -> Ki.With(w, h, i, a, C.St.bs(u)) -> Went(h, x, u, a, w)
 
 def back.with(rule: Back.at(), +h: L.Here, +x: Me.St, +u: Me.St, +a: S.All, +i: N.Far, right: M.Right(L.Here.t(h)), me: N.Means(L.Here.t(h), a), +le: I.Wide(h), +k: Backs(h, x), +n: I.New(False{}, h, x, u, a, i), c: Ki.With.any(h, i, a, C.St.bs(u))) -> L.Goes(h, x):
   (+w, +o) = c
-  Ki.goes(h, x, u, a, w, rule(h)(x)(u)(a)(i)(w)(right)(me)(le)(k)(n)(o))
+  went(h, x, u, a, w, rule(h)(x)(u)(a)(i)(w)(right)(me)(le)(k)(n)(o))
 
 def back.of(rule: Back.at(), +h: L.Here, +x: Me.St, right: M.Right(L.Here.t(h)), +le: I.Wide(h), b: L.Backs(h, x)) -> L.Goes(h, x):
   (+k, (+kn, (+u, (+sv, (+a, (+i, (me, (+op, (+fi, (+sz, (+nw, +we))))))))))) = b
@@ -328,7 +346,7 @@ def back(rule: Back.at()) -> L.Back.law():
 
 def resume.with(rule: Resume.at(), +h: L.Here, +x: Me.St, +u: Me.St, +a: S.All, +i: N.Far, right: M.Right(L.Here.t(h)), me: N.Means(L.Here.t(h), a), +le: I.Wide(h), +k: Resumes(h, x), +n: Left(h, x, u, a, i), c: Ki.With.any(h, i, a, C.St.bs(u))) -> L.Goes(h, x):
   (+w, +o) = c
-  Ki.goes(h, x, u, a, w, rule(h)(x)(u)(a)(i)(w)(right)(me)(le)(k)(n)(o))
+  went(h, x, u, a, w, rule(h)(x)(u)(a)(i)(w)(right)(me)(le)(k)(n)(o))
 
 def resume.of(rule: Resume.at(), +h: L.Here, +x: Me.St, right: M.Right(L.Here.t(h)), +le: I.Wide(h), b: L.Resumes(h, x)) -> L.Goes(h, x):
   (+k, (+u, (+sv, (+a, (+i, (me, (+op, (+fi, (+sz, (+nw, +we)))))))))) = b
