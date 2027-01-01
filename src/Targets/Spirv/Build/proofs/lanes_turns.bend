@@ -115,12 +115,22 @@ def Space.like(s: S.Space, s2: S.Space) -> Data:
     case S.Space{+start, +lim, +base, +old, +r, _} S.Space{+start2, +lim2, +base2, +old2, +r2, _}:
       Gc.And({start2 == start : Nat}, Gc.And({lim2 == lim : Nat}, Gc.And({base2 == base : Nat}, Gc.And({old2 == old : Nat}, Gc.Le(Gc.Regs.end(r), Gc.Regs.end(r2))))))
 
+# the lane with the cells that are shown, and no other ones
+def Shown(p: Bl.Where, cs: S.Cells) -> Bl.Where:
+  match p cs:
+    case Bl.Where{q, us, _, w, x, far} S.Cells{_, shown, _, _}:
+      Bl.Where{q, us, Bl.Some.words(shown), w, x, far}
+
+# the lane stands there with the shown cells alone too: its call reads no other ones, so a run from there may be asked for them (./lanes_road_shown.bend)
+def Known(+x: Ss.Fix, +p: Bl.Where, +cs: S.Cells, +h: Ss.Here, +c: Ss.Call, +zs: Gc.Tree, +ws: Bl.Words()) -> Data:
+  Gc.And(Bl.Lane.tight(x, Shown(p, cs), h, zs), Bl.Lane.all(Shown(p, cs), h, Ss.Call.trees(c), ws))
+
 # WHICH FIX: for the first lane Engine.is says that the most pages of e are N.Pages.all(), and Lane.tight that they are those of x. So x is a Fix with 65535 pages; with the pages of a driver in x there is no such state, and the law says
 # nothing. ./lanes_turns_real.bend has these premises on a state that is written down.
 # The lane l stands at the call c, in the function o with the words ws, which are those in the frame: the first word of its code comes next, on the machine z with the slice v. e: the engine of Native, but for its answers
 def Stands(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +e: Hp.Eng, +zs: Gc.Tree, +ws: Bl.Words(), +o: Ss.Go) -> Data:
   Hp.Ex(Nt.Wd, w => Gc.And({N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()}, Gc.And(Gc.And(N.Prog.calls(g, l, c, w, z, v, cs, s), Words.at(g, z, v, ws)), Gc.And(Bl.Where.is(l, N.Prog.layout(g), cs, s, p), Gc.And(Bl.Lane.tight(x, p, Bl.Space.here(s, S.Cells.mem(cs), e), zs),
-    Gc.And(Bl.Lane.all(p, Bl.Space.here(s, S.Cells.mem(cs), e), Ss.Call.trees(c), ws), Gc.And(Gc.And({Ss.Go.fn(o) == Some{Ss.Call.fn(c)} : Maybe<&2, Nt.Fn>}, {Ss.Go.suits(o, c) == True{} : Bool}), Gc.And(Prog.has(g, x, v), Gc.And(Engine.is(l, p, v, e), Fits(l, g, p, v, S.Cells.mem(cs)))))))))))
+    Gc.And(Bl.Lane.all(p, Bl.Space.here(s, S.Cells.mem(cs), e), Ss.Call.trees(c), ws), Gc.And(Gc.And({Ss.Go.fn(o) == Some{Ss.Call.fn(c)} : Maybe<&2, Nt.Fn>}, {Ss.Go.suits(o, c) == True{} : Bool}), Gc.And(Prog.has(g, x, v), Gc.And(Engine.is(l, p, v, e), Gc.And(Fits(l, g, p, v, S.Cells.mem(cs)), Known(x, p, cs, Bl.Space.here(s, S.Cells.mem(cs), e), c, zs, ws)))))))))))
 
 # c is no function with a mark, it is there, and no scan is open: as Fresh of ./lanes_ways.bend, for the function of a call
 def Fresh(+g: N.Prog, +c: Ss.Call, +v: Mm.Buffers) -> Data:
@@ -357,12 +367,6 @@ def Tells(+q: Ck.Rule, +two: Nat, +z: S.Cpu, +u: Mm.Buffers, r: Maybe<&2, Nt.Res
 def Ends(+q: Ck.Rule, +ps: Bl.Spots(), +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +zs: Gc.Tree, +o: Ss.Go, +n: Nat, +as: Tr.Acts(), +r: Maybe<&2, Nt.Res>) -> Data:
   Hp.Ex(Tr.Acts(), bs => Hp.Ex(S.Cpu, z2 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), hs => Gc.And(Gc.And(Sy.Along(as, bs), Gc.And(Gc.Le(Wy.Turns(bs), Wy.Bound(x, n)), Behind(r, as, bs))), Gc.And(Tr.Track(bs, N.Prog.two(g), z, v, z2, u, hs),
     Gc.And(Gc.And(Stops(g, l, z2, u, r), Tells(q, N.Prog.two(g), z2, u, r)), Gc.And(Gc.And(Clear(bs, None{}, g, z, v), Hp.Ex(Nat, i => Whole(g, x, l, c, z, v, cs, s, p, zs, i, o, bs))), Sy.Says(bs, List.length(&2, Tr.Act, as), False{}, q, ps, N.Prog.two(g), z, v)))))))))
-
-# the lane with the cells that are shown, and no other ones
-def Shown(p: Bl.Where, cs: S.Cells) -> Bl.Where:
-  match p cs:
-    case Bl.Where{q, us, _, w, x, far} S.Cells{_, shown, _, _}:
-      Bl.Where{q, us, Bl.Some.words(shown), w, x, far}
 
 # the machine is at the call d in the memory m, and what the lane may not touch is as at c
 def Landed(+g: N.Prog, +x: Ss.Fix, +l: Nat, +z2: S.Cpu, +u: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +zs: Gc.Tree, +i: Nat, +d: Ss.Call, +vs: Bl.Words(), +k: Ss.Here, +m: Bl.Words(), +s2: S.Space, +w2: Nt.Wd) -> Data:
