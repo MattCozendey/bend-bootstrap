@@ -191,7 +191,7 @@ def due(+bs: Mm.Buffers, +two: Nat, +hm: S.Link.is(bs, two, G.At.mode(), G.Mode.
   match h:
     case (_, ((+m, (_, (+e, (_, Inl{(+a, _)})))), _)):
       K.ft(N.Pages.said(bs, 1), (%one(S.Link(bs, two, G.At.mode()), G.Mode.asked(), m, hm, e) : {U32.is_eq(_, G.Mode.asked()) == False{} : Bool}; a))
-    case (_, ((_, (_, (_, (_, Inr{p})))), _)):
+    case (_, ((_, (_, (_, (_, Inr{(_, p)})))), _)):
       p
 
 def quiet(+bs: Mm.Buffers, +two: Nat, h: Mn.Answered(two, bs)) -> S.Control.is(bs, 0, 0):

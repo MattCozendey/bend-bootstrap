@@ -151,8 +151,8 @@ def holds(+c: Ss.Call, +w: Nt.Wd, +m: H.Mem(), +y: S.Lay, +shown: H.Spots(), +go
 
 def calm(+u: Mm.Buffers, +r: Mm.Buffers, +e: Sc.Buffer.same(r, u, 0), h: N.Calm(u)) -> N.Calm(r):
   match h:
-    case Tuple{+a, Tuple{+b, +c}}:
-      (Equal.trans(Mu(), Me.Read(r, 0, 0), Me.Read(u, 0, 0), Some{0}, O.buffer.read(r, u, 0, 0, e), a), (Equal.trans(Mu(), Me.Read(r, 0, 1), Me.Read(u, 0, 1), Some{0}, O.buffer.read(r, u, 0, 1, e), b), Equal.trans(Mu(), Me.Read(r, 0, 5), Me.Read(u, 0, 5), Some{0}, O.buffer.read(r, u, 0, 5, e), c)))
+    case Tuple{+a, +c}:
+      (Equal.trans(Mu(), Me.Read(r, 0, 0), Me.Read(u, 0, 0), Some{0}, O.buffer.read(r, u, 0, 0, e), a), Equal.trans(Mu(), Me.Read(r, 0, 5), Me.Read(u, 0, 5), Some{0}, O.buffer.read(r, u, 0, 5, e), c))
 
 def reads(n: Nat, +i: Nat, +b: U32, +u: Mm.Buffers, +r: Mm.Buffers, +e: Sc.Buffer.same(u, r, b)) -> S.Words.both(n, u, b, i, r, b, i):
   match n:
@@ -215,7 +215,7 @@ def stands(+l: Nat, +two: Nat, +q: Nat, +y: Rt.Layout, +ks: H.Spots(), +s: S.Spa
     case Tuple{+e1, Tuple{+e0, Tuple{+e2, +e3}}} Tuple{Tuple{+s0, +s2}, +z} Tuple{Tuple{_, Tuple{sp, Tuple{+re, Tuple{+b3, +w}}}}, sc}:
       +ur = {both.same(0, r, t, u, e0, Equal.sym(Mb(), Mm.Buffers.at(u, 0), Mm.Buffers.at(t, 0), s0)) : Sc.Buffer.same(r, u, 0)}
       +ru = {Equal.sym(Mb(), Mm.Buffers.at(r, 0), Mm.Buffers.at(u, 0), ur) : Sc.Buffer.same(u, r, 0)}
-      ((((((cm, calm(u, r, ur, cm)), reads(Mo.Long(two), 16n, 0, u, r, ru)), firsts(l, s, u, t, v, r, e1, e2, s2, z, q, fq, pq, re))),
+      ((((((cm, (calm(u, r, ur, cm), O.buffer.read(r, u, 0, 1, ur))), reads(Mo.Long(two), 16n, 0, u, r, ru)), firsts(l, s, u, t, v, r, e1, e2, s2, z, q, fq, pq, re))),
         (Se.spots.moved(S.Space.spans(y, s), t, v, r, Equal.sym(Mb(), Mm.Buffers.at(r, 1), Mm.Buffers.at(v, 1), e1), sp), (fq, (%Equal.sym(Mb(), Mm.Buffers.at(r, 1), Mm.Buffers.at(v, 1), e1) : {W.Size.of(_) == Some{U32.mul(U32.from_nat(q), 16384)} : Mu()}; pq)))),
         (scans(u, r, two, ur, sn), ((e1, (arrays(l, s, t, r, v, e2, re), both.same(3, r, t, v, e3, b3))), (left(Mo.Long(two), 0, 16n, 16n, t, r, v, e0, w), (left(4n, 0, Nat.add(Sl.Slice.links(two), 96n), Nat.add(Sl.Slice.links(two), 96n), t, r, v, e0, sc), Equal.trans(Mu(), Me.Read(v, 0, 0), Me.Read(t, 0, 0), Me.Read(r, 0, 0), sz, Equal.sym(Mu(), Me.Read(r, 0, 0), Me.Read(t, 0, 0), O.buffer.read(r, t, 0, 0, e0))))))))
 
