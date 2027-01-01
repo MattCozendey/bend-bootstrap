@@ -8,12 +8,15 @@ import Base
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/numop.bend as Q
 import ../../../../Shared/proofs/order.bend as Od
+import ../../Model/shared/shared/tree.bend as Tt
 import ../../Model/impl.bend as Sv
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/impl.bend as Ma
 import ../../Machine/proofs/writes.bend as W
 import ../../Machine/proofs/together.bend as T
+import ../../Machine/proofs/together_marks.bend as Mz
+import ../../Machine/proofs/touched_there.bend as Th
 import ../../Machine/proofs/spared.bend as Sp
 import ../../Machine/proofs/may_pages.bend as Pg
 import ../../Machine/proofs/may_arrays.bend as Ar
@@ -270,50 +273,62 @@ def word.stays(+p: U32, +x: U32, +z: Mm.Buffers, +v: Mm.Buffers, +m2: Mm.Buffers
     case Inr{Inr{e}}:
       Inr{Inr{Equal.trans(Mu(), Me.Read(u, 0, 34), Me.Read(v, 0, 34), Some{Max(p, x)}, b, e)}}
 
-def word.both.if(b: Bool, +p: U32, +x: U32, +m2: Mm.Buffers, +u: Mm.Buffers, +eb: {U32.is_eq(Sv.Spirv.control(m2, 34), p) == b : Bool}, +s: {Me.Read(m2, 0, 34) == Me.Read(u, 0, 34) : Mu()}, +t: S.Control.is(m2, 34, Sv.Spirv.control(m2, 34)), +l: {Max(p, x) == p : U32}) -> Said(p, x, m2, u):
-  match b:
-    case False{}:
+# both have as many pages
+def word.like(b: Bool, +p: U32, +x: U32, +m: Mm.Buffers, +u: Mm.Buffers, +eb: {U32.is_eq(Sv.Spirv.control(m, 34), p) == b : Bool}, +bg: Lo.Big(m), +lt: Yes(U32.is_lt(p, 65536)), +l: Yes(U32.is_le(x, p)), h: Fb.Rel34(p, p, m, u)) -> Said(p, x, m, u):
+  match b h:
+    case False{} _:
       Inr{Inl{eb}}
-    case True{}:
-      Inr{Inr{(%Equal.sym(U32, Max(p, x), p, l) : S.Control.is(u, 34, _); (%Q.eq.of(Sv.Spirv.control(m2, 34), p, eb) : S.Control.is(u, 34, _); Equal.trans(Mu(), Me.Read(u, 0, 34), Me.Read(m2, 0, 34), Some{Sv.Spirv.control(m2, 34)}, Equal.sym(Mu(), Me.Read(m2, 0, 34), Me.Read(u, 0, 34), s), t)))}}
+    case True{} Inl{s}:
+      Inr{Inr{(%Equal.sym(U32, Max(p, x), p, max.left(p, x, l)) : S.Control.is(u, 34, _); Equal.trans(Mu(), Me.Read(u, 0, 34), Me.Read(m, 0, 34), Some{p}, s, (%Q.eq.of(Sv.Spirv.control(m, 34), p, eb) : S.Control.is(m, 34, _); Fb.told(m, 34, bg, {==}))))}}
+    case True{} Inr{Inl{w}}:
+      Inl{w}
+    case True{} Inr{Inr{Inl{Tuple{+y, Tuple{+e, Tuple{+a, +c}}}}}}:
+      Inr{Inr{(%Equal.sym(U32, Max(p, x), p, max.left(p, x, l)) : S.Control.is(u, 34, _); (%antisym(y, p, c, a) : S.Control.is(u, 34, _); e))}}
+    case True{} Inr{Inr{Inr{+e}}}:
+      Inr{Inl{(%Equal.sym(U32, Sv.Spirv.control(m, 34), 65536, Lo.control(m, 34, 65536, e)) : Off(U32.is_eq(_, p)); Q.eq.sym(p, 65536, False{}, Q.lt.ne(p, 65536, lt)))}}
 
-# both have the same word, and as many pages
-def word.both(+p: U32, +x: U32, +m2: Mm.Buffers, +u: Mm.Buffers, +b: Lo.Big(m2), +s: {Me.Read(m2, 0, 34) == Me.Read(u, 0, 34) : Mu()}, +l: Yes(U32.is_le(x, p))) -> Said(p, x, m2, u):
-  word.both.if(U32.is_eq(Sv.Spirv.control(m2, 34), p), p, x, m2, u, {==}, s, Fb.told(m2, 34, b, {==}), max.left(p, x, l))
+# a run changes no size
+def run.size(+us: Tr.Vs(), +z: Mm.Buffers, +ws: Tr.Vs(), +m2: Mm.Buffers, +run: Fb.Turned(us, z, ws, m2), +b: U32) -> {W.Size(m2, b) == W.Size(z, b) : Mu()}:
+  K.trans3(Mu(), W.Size(m2, b), Tt.Tree.get(U32, Mz.Sizes(m2), b), Tt.Tree.get(U32, Mz.Sizes(z), b), W.Size(z, b), Equal.sym(Mu(), Tt.Tree.get(U32, Mz.Sizes(m2), b), W.Size(m2, b), Mz.size.at(m2, b)),
+    Equal.cong(Tt.Tree<U32>, Mu(), y => Tt.Tree.get(U32, y, b), Mz.Sizes(m2), Mz.Sizes(z), Th.sizes(Ma.Turn(), 0, 0, 0, us, z, Mz.Sizes(z), Me.St{ws, m2}, run, {==})), Mz.size.at(z, b))
 
-def word.ctl(+p: U32, +x: U32, +z: Mm.Buffers, +v: Mm.Buffers, +m2: Mm.Buffers, +u: Mm.Buffers, +bz: Lo.Big(z), +v0: S.Control.is(v, 0, 0), +b: Lo.Big(m2), +l: Yes(U32.is_le(x, p)), c: Sa.Ctl(Fb.V(z, v, m2, u), 34), h: Said(p, x, z, v)) -> Said(p, x, m2, u):
-  match c:
-    case Inl{s}:
-      word.both(p, x, m2, u, b, s, l)
-    case Inr{Tuple{a, e}}:
-      word.stays(p, x, z, v, m2, u, bz, v0, a, e, h)
+# what a turn needs in front of it. p, q: the pages of the model in the turn, and of the lane
+def Ahead(+q0: U32, +x: U32, +us: Tr.Vs(), +z: Mm.Buffers, +v: Mm.Buffers, +p: U32, +q: U32) -> Data:
+  K.P2(K.P2(F.Pages(z, 1, p), F.Pages(v, 1, q)), K.P2(K.P2(Yes(U32.is_le(p, q)), Yes(U32.is_le(q0, q))), K.P2(Sa.Alt({q == q0 : U32}, {p == q : U32}), Sa.Alt({p == q : U32}, K.P2(Said(p, x, z, v), Yes(Sp.Spares(F.Turn.touches(us, z), 0, 34)))))))
 
-def word.after(+q0: U32, +p: U32, +q: U32, +x: U32, +lx: Yes(U32.is_le(x, q0)), +lq: Yes(U32.is_le(q0, q)), +us: Tr.Vs(), +z: Mm.Buffers, +v: Mm.Buffers, +ws: Tr.Vs(), +m2: Mm.Buffers, +u: Mm.Buffers, +bz: Lo.Big(z), +v0: S.Control.is(v, 0, 0), +b: Lo.Big(m2), +rz: Fb.Turned(us, z, ws, m2), +rv: Fb.Turned(us, v, ws, u), +te: {F.Turn.touches(us, v) == F.Turn.touches(us, z) : T.Touches()}, c: Sa.Ctl(Fb.V(z, v, m2, u), 34),
-  o: Sa.Alt({p == q : U32}, Yes(Sp.Spares(F.Turn.touches(us, z), 0, 34))), h: Said(p, x, z, v)) -> Said(p, x, m2, u):
+def lt.of(+m: Mm.Buffers, +b: U32, +p: U32, h: F.Pages(m, b, p)) -> Yes(U32.is_lt(p, 65536)):
+  (l, _) = h
+  l
+
+def rel.at(+p: U32, +q: U32, +m: Mm.Buffers, +u: Mm.Buffers, +pm: F.Pages(m, 1, p), +pu: F.Pages(u, 1, q), h: F.Pages.like(True{}, m, u)) -> Fb.Rel34(p, q, m, u):
+  (_, h1) = h
+  (+p2, h2) = h1
+  (+q2, h3) = h2
+  (_, h4) = h3
+  (h5, t) = h4
+  (qm, qu) = h5
+  %Lr.pages.same(m, 1, p2, p, qm, pm) : Fb.Rel34(_, q, m, u)
+  %Lr.pages.same(u, 1, q2, q, qu, pu) : Fb.Rel34(p2, _, m, u)
+  t
+
+def said.after(+q0: U32, +p: U32, +q: U32, +x: U32, +lx: Yes(U32.is_le(x, q0)), +lq: Yes(U32.is_le(q0, q)), +us: Tr.Vs(), +z: Mm.Buffers, +v: Mm.Buffers, +ws: Tr.Vs(), +m2: Mm.Buffers, +u: Mm.Buffers, +bz: Lo.Big(z), +v0: S.Control.is(v, 0, 0), +rz: Fb.Turned(us, z, ws, m2), +rv: Fb.Turned(us, v, ws, u), +te: {F.Turn.touches(us, v) == F.Turn.touches(us, z) : T.Touches()}, +lt: Yes(U32.is_lt(p, 65536)), +r: Fb.Rel34(p, q, m2, u),
+  o: Sa.Alt({p == q : U32}, K.P2(Said(p, x, z, v), Yes(Sp.Spares(F.Turn.touches(us, z), 0, 34))))) -> Said(p, x, m2, u):
   match o:
     case Inl{+e}:
-      word.ctl(p, x, z, v, m2, u, bz, v0, b, (%Equal.sym(U32, p, q, e) : Yes(U32.is_le(x, _)); Od.le.trans(x, q0, q, lx, lq)), c, h)
-    case Inr{+s}:
+      word.like(U32.is_eq(Sv.Spirv.control(m2, 34), p), p, x, m2, u, {==}, Lo.big.move(z, m2, bz, run.size(us, z, ws, m2, rz, 0)), lt, (%Equal.sym(U32, p, q, e) : Yes(U32.is_le(x, _)); Od.le.trans(x, q0, q, lx, lq)), (%Equal.sym(U32, p, q, e) : Fb.Rel34(p, _, m2, u); r))
+    case Inr{Tuple{h, +s}}:
       word.stays(p, x, z, v, m2, u, bz, v0, spare.of(us, z, ws, m2, rz, s), spare.of(us, v, ws, u, rv, (%Equal.sym(T.Touches(), F.Turn.touches(us, v), F.Turn.touches(us, z), te) : Yes(Sp.Spares(_, 0, 34)); s)), h)
 
-def size1(+m: Mm.Buffers, +u: Mm.Buffers, s: Sa.Sizes(m, u)) -> Sa.Size.is(m, u, 1):
-  (_, a) = s
-  (b, _) = a
-  b
-
 # LEMMA
-def after(+q0: U32, +x: U32, +waits: Bool, +lx: Yes(U32.is_le(x, q0)), +us: Tr.Vs(), +z: Mm.Buffers, +v: Mm.Buffers, +ws: Tr.Vs(), +m2: Mm.Buffers, +u: Mm.Buffers, +bz: Lo.Big(z), +v0: S.Control.is(v, 0, 0), +b: Lo.Big(m2), +rz: Fb.Turned(us, z, ws, m2), +rv: Fb.Turned(us, v, ws, u), +te: {F.Turn.touches(us, v) == F.Turn.touches(us, z) : T.Touches()}, c: Sa.Ctl(Fb.V(z, v, m2, u), 34), s: K.P2(Sa.Sizes(z, m2), Sa.Sizes(v, u)),
-  y: May(waits, us, z), h: Keeps(q0, x, waits, z, v)) -> Keeps(q0, x, False{}, m2, u):
-  (s1, s2) = s
-  (+p, h1) = h
-  (+q, h2) = h1
-  (pp, h3) = h2
-  (pz, pv) = pp
-  (ll, h4) = h3
+def after(+q0: U32, +x: U32, +lx: Yes(U32.is_le(x, q0)), +us: Tr.Vs(), +z: Mm.Buffers, +v: Mm.Buffers, +ws: Tr.Vs(), +m2: Mm.Buffers, +u: Mm.Buffers, +bz: Lo.Big(z), +v0: S.Control.is(v, 0, 0), +rz: Fb.Turned(us, z, ws, m2), +rv: Fb.Turned(us, v, ws, u), +te: {F.Turn.touches(us, v) == F.Turn.touches(us, z) : T.Touches()}, +pl: F.Pages.like(True{}, m2, u), +p: U32, +q: U32, h: Ahead(q0, x, us, z, v, p, q)) -> Keeps(q0, x, False{}, m2, u):
+  (pp, h1) = h
+  (+pz, +pv) = pp
+  (ll, h2) = h1
   (+lp, +lq) = ll
-  (e, h5) = h4
-  (w, h6) = h5
-  (p, (q, ((Lr.pages.move(z, m2, 1, p, pz, size1(z, m2, s1)), Lr.pages.move(v, u, 1, q, pv, size1(v, u, s2))), ((lp, lq), (e, (Unit{}, word.after(q0, p, q, x, lx, lq, us, z, v, ws, m2, u, bz, v0, b, rz, rv, te, c, write(waits, us, z, p, q, w, y), h6)))))))
+  (e, o) = h2
+  +pm = {Lr.pages.move(z, m2, 1, p, pz, run.size(us, z, ws, m2, rz, 1)) : F.Pages(m2, 1, p)}
+  +pu = {Lr.pages.move(v, u, 1, q, pv, run.size(us, v, ws, u, rv, 1)) : F.Pages(u, 1, q)}
+  (p, (q, ((pm, pu), ((lp, lq), (e, (Unit{}, said.after(q0, p, q, x, lx, lq, us, z, v, ws, m2, u, bz, v0, rz, rv, te, lt.of(z, 1, p, pz), rel.at(p, q, m2, u, pm, pu, pl), o)))))))
 
 # Behind the first one
 # --------------------
@@ -367,10 +382,6 @@ def first.word(+q0: U32, +p: U32, +m: Mm.Buffers, +u: Mm.Buffers, +bg: Lo.Big(m)
     case Inr{Inr{Inr{+e}}}:
       Inr{Inl{(%Equal.sym(U32, Sv.Spirv.control(m, 34), 65536, Lo.control(m, 34, 65536, e)) : Off(U32.is_eq(_, p)); Q.eq.sym(p, 65536, False{}, Q.lt.ne(p, 65536, lt)))}}
 
-def lt.of(+m: Mm.Buffers, +p: U32, h: F.Pages(m, 1, p)) -> Yes(U32.is_lt(p, 65536)):
-  (l, _) = h
-  l
-
 # LEMMA
 def first(+q0: U32, +m: Mm.Buffers, +u: Mm.Buffers, +bg: Lo.Big(m), +pu: F.Pages(u, 1, q0), h: F.Pages.like(True{}, m, u)) -> Keeps(q0, Cap(q0, Sv.Spirv.control(u, 34)), False{}, m, u):
   (_, h1) = h
@@ -381,4 +392,4 @@ def first(+q0: U32, +m: Mm.Buffers, +u: Mm.Buffers, +bg: Lo.Big(m), +pu: F.Pages
   (+pm, +pv) = h5
   +e = {Lr.pages.same(u, 1, q, q0, pv, pu) : {q == q0 : U32}}
   +l0 = {(%e : Yes(U32.is_le(p, _)); l) : Yes(U32.is_le(p, q0))}
-  (p, (q0, ((pm, pu), ((l0, Lr.le.same(q0)), (Inl{{==}}, (Unit{}, first.word(q0, p, m, u, bg, lt.of(m, p, pm), l0, (%e : Fb.Rel34(p, _, m, u); t))))))))
+  (p, (q0, ((pm, pu), ((l0, Lr.le.same(q0)), (Inl{{==}}, (Unit{}, first.word(q0, p, m, u, bg, lt.of(m, 1, p, pm), l0, (%e : Fb.Rel34(p, _, m, u); t))))))))
