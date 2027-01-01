@@ -119,9 +119,11 @@ def there.of(+bs: Mm.Buffers, +j: U32, +n: U32, +m: U32, +e: {Wr.Size(bs, 1) == 
       %Equal.sym(Nat, U32.to_nat(U32.shrn(m, 1n)), x, b) : Yes(Nat.is_lt(Q.half(U32.to_nat(j)), _))
       half.lt(U32.to_nat(j), x, (%a : Yes(Nat.is_lt(U32.to_nat(j), _)); (%Nt.lt.to(j, m) : Yes(_); (%nm : Yes(U32.is_lt(j, _)); l))))
 
-def there(+bs: Mm.Buffers, +j: U32, i: Wr.In(bs, 1, j), w: M.Whole(bs, 1)) -> Yes(Nat.is_lt(Q.half(U32.to_nat(j)), Pl.Memory(bs))):
+def there(+bs: Mm.Buffers, +j: U32, i: Gc.Alt(Gc.Le(1n, 0n), Wr.In(bs, 1, j)), w: M.Whole(bs, 1)) -> Yes(Nat.is_lt(Q.half(U32.to_nat(j)), Pl.Memory(bs))):
   match i w:
-    case Tuple{+n, Tuple{+e, +l}} Tuple{+m, Tuple{+f, +pg}}:
+    case Inl{no} _:
+      K.ff(Yes(Nat.is_lt(Q.half(U32.to_nat(j)), Pl.Memory(bs))), no)
+    case Inr{Tuple{+n, Tuple{+e, +l}}} Tuple{+m, Tuple{+f, +pg}}:
       there.of(bs, j, n, m, e, f, K.and.r(U32.is_lt(j, 1073741824), U32.is_lt(j, n), l), pairs(m, pg))
 
 # A dispatch that stops
@@ -136,7 +138,7 @@ def nobody(-R: Type, +two: Nat, +bs: Mm.Buffers, +l: Nat, +ts: Pl.Tasks(), +x: U
 
 def stop(l: Nat, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +bs: Mm.Buffers, +code: Nat, +arr: Nat, +ds: D.Deals(), +x: U32, +j: U32, +sm: Sw.Small(N.Prog.two(g)), +wh: M.Whole(bs, 1),
   +f: De.Shaped(N.Turn{g, q, s, r, e, w}, code, arr, Pl.Free(Pl.Memory(bs), Nil{}, 0n, 0, 0), ds), la: N.Lanes.now(63n, N.Turn{g, q, s, r, e, w}, g, e, 0n, Nil{}, Nil{}, S.Cells{Nil{}, Nil{}, Nil{}, Nil{}}, bs, 0, 0, 0),
-  +le: Gc.Le(1n+l, 64n), +ep: N.Lane.link(bs, N.Prog.two(g), l, 47, e), +hx: Bt.Slot.is(bs, N.Prog.two(g), l, 104n, x), +nz: Yes(U32.is_ne(x, 0)), +i: Wr.In(bs, 1, j)) -> Yes(Zo.Zones.have(D.Zones(l, ds), T.Touch{True{}, 1, j})):
+  +le: Gc.Le(1n+l, 64n), +ep: N.Lane.link(bs, N.Prog.two(g), l, 47, e), +hx: Bt.Slot.is(bs, N.Prog.two(g), l, 104n, x), +nz: Yes(U32.is_ne(x, 0)), +i: Gc.Alt(Gc.Le(1n, l), Wr.In(bs, 1, j))) -> Yes(Zo.Zones.have(D.Zones(l, ds), T.Touch{True{}, 1, j})):
   match l:
     case 0n:
       +v = {Q.half(U32.to_nat(j)) : Nat}
@@ -172,7 +174,7 @@ def on.root(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +a: 
 # LEMMA
 def root(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers, +code: Nat, +arr: Nat, +xs: Dd.Places(), +ds: D.Deals(), +l: Nat, +x: U32, +j: U32, +sm: Sw.Small(N.Prog.two(g)), +wh: M.Whole(bs, 1), +f: De.Shaped(N.Turn{g, q, s, r, e, w}, code, arr, xs, ds),
   rel: Pl.Rel()(N.Turn{g, q, s, r, e, w})(w0)(a)(bs)(xs), +o: Re.Sole(bs, N.Prog.two(g), e), +hl: Yes(Nat.is_lt(l, 64n)), +le: Gc.Le(1n+l, 64n), +ep: N.Lane.link(bs, N.Prog.two(g), l, 47, e), +he: Bt.Slot.is(bs, N.Prog.two(g), l, 47n, e), +hx: Bt.Slot.is(bs, N.Prog.two(g), l, 104n, x), +nz: Yes(U32.is_ne(x, 0)),
-  +hj: {Me.Bin.eval(Sh.Bin.shr{}, x, 2) == Some{j} : Mu()}, +hb: Yes(U32.is_ne(U32.and(j, 1), Me.Bit(De.Bank(N.Turn{g, q, s, r, e, w})))), +i: Wr.In(bs, 1, j)) -> Yes(Zo.Zones.have(D.Zones(l, ds), T.Touch{True{}, 1, j})):
+  +hj: {Me.Bin.eval(Sh.Bin.shr{}, x, 2) == Some{j} : Mu()}, +hb: Yes(U32.is_ne(U32.and(j, 1), Me.Bit(De.Bank(N.Turn{g, q, s, r, e, w})))), +i: Gc.Alt(Gc.Le(1n, l), Wr.In(bs, 1, j))) -> Yes(Zo.Zones.have(D.Zones(l, ds), T.Touch{True{}, 1, j})):
   match rel:
     case Inl{Tuple{+cs, Tuple{+m, Tuple{+p, Tuple{+k, Tuple{+c, Tuple{+on, +ex}}}}}}}:
       +se = {seen(g, q, s, r, e, w, w0, a, cs, bs, m, p, k, c, on) : Seen(g, q, s, r, e, w, a, cs, bs, p, k, c)}
