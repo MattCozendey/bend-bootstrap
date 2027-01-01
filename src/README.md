@@ -21,6 +21,6 @@ A `.lean` file next to these folders is the index of the folder with its name. `
 
 Inside a folder, `spec.bend` has the laws, `impl.bend` the code, and `proof.bend` or `proofs/` the proofs.
 
-The full name of a def has the path of its file in it, so a `.bend` file that moves changes the book, the binaries and maybe the frozen hashes.
+The full name of a def has the path of its file in it, so a `.bend` file that moves changes the book, the binaries and maybe the names in `frozen/laws.txt`.
 
 Beside `src/`: `bin/` has the two binaries, `tools/` the scripts, and `frozen/` the promised laws, and the hashes of the promised Lean statements. `TODO.md` has the plan, the designs and the reference.
