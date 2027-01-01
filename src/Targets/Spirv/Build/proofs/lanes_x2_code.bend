@@ -36,6 +36,9 @@ import ./lanes_made_runs.bend as Mr
 import ./lanes_now.bend as N
 import ./lanes_program.bend as Pr
 import ./lanes_session.bend as Se
+import ../../../../Shared/proofs/u32_group.bend as Gr
+import ./lanes_still_loaded.bend as Sld
+import ./lanes_x2_word.bend as Wo
 import ./lanes_x2.bend as X
 import ./lanes_hop_shown.bend as Hs
 import ../../../shared/roles/proofs/role_fine.bend as Rf
@@ -74,7 +77,7 @@ def code.of(+n: Re.Nums, +top: Nat, +two: Nat, +ms: Lw.Marks(), +code: List<&2, 
     case Tuple{+bs, Tuple{Tuple{+e, +o}, Tuple{Tuple{+en, +em}, Tuple{+et, +ew}}}}:
       +d = Lc.names.code(Pr.Source(Tune.layout(), st, ps), bs, True{}, Ld.There(ms), code, o, Lk2.code.is(bs, True{}, code, e))
       (Ld.loaded.of(bs, n, Tune.layout(), top, two, ms, code, st, ps, lim, max, V.Depths(), v, Lc.valid.ok(st, ps, k, d), s3, ((e, o), ((en, em), (et, ew)))),
-        ((5, (%Equal.sym(Re.Nums, n, Lk2.Nums(bs, True{}, ms), en) : N.Back.table(_, 5, v); table(st, ps, bs, ms, code, v, k, em, e, o, s3))), ({==}, Rf.fix.fine(Tune.layout(), Hs.layout(), lim, max, Fs.Prog{st, ps}, k))))
+        (((5, (%Equal.sym(Re.Nums, n, Lk2.Nums(bs, True{}, ms), en) : N.Back.table(_, 5, v); table(st, ps, bs, ms, code, v, k, em, e, o, s3))), Sld.read3(Sv.Spirv.first(code), v, 4, Gr.U(two), s3, Wo.made(bs, two, code, (%et : {two == Nat.double(_) : Nat}; ew), Lk2.code.is(bs, True{}, code, e)))), ({==}, Rf.fix.fine(Tune.layout(), Hs.layout(), lim, max, Fs.Prog{st, ps}, k))))
 
 def there.at(g: N.Prog, q: Fs.Prog, +lim: Gc.Lim, +max: Nat, +code: List<&2, U32>, +v: Mm.Buffers, +k: Ok(q), +s3: Bl.Same3(Sv.Spirv.first(code), v), +eb: {Fs.Prog.blocks(q) == N.Prog.blocks(g) : Pr.Blocks()}, +ey: {N.Prog.layout(g) == Tune.layout() : Rt.Layout}, h: Lp.Linked(g, code, q)) ->
   Br.Code.there(g, X.Fix.of(q, N.Prog.layout(g), lim, max), v):

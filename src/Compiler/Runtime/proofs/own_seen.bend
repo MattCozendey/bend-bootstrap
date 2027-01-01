@@ -4,7 +4,7 @@
 # These are the runs of ../../Native/impl.bend with one difference: a load has no word, and a store or a new cell is wrong, outside of the places of the lane. For a program (Own.all) every place is one of its own.
 # So a run here that has a result is the same run there, and each word that it loads, stores or makes is in one of these places. They are said by the address alone:
 #
-#   LOADS (Ok)       the lane's own words, the shown cells ks, the bottom frame, the word 0
+#   LOADS (Ok)       the lane's own words, the shown cells ks, the bottom frame; never the word 0
 #   STORES (Put.ok)  the lane's own words, and no shown cell; the word 0, where an end with no memory leaves the result of the turn
 #
 # The lane's own words (Mine) begin where its nursery does, and none is in the places ts: those are apart from the nursery with its spare words and from the old space (Kept of own_heap.bend). So ts can have
@@ -425,6 +425,24 @@ def start.one(+y: Rt.Layout, +q: R.Places, +ks: Ow.Spots(), +ens: Nat, h: Lh.Apa
   (s, _) = h
   K.le.trans(1n, 4n, Lm.Start(q), {==}, s)
 
+def past0.in(z: Bool, +a: Bool, +n: Bool, +b: Bool, +e: {z == True{} : Bool}, h: {((a && n) || b) == True{} : Bool}) -> {((a && (z && n)) || b) == True{} : Bool}:
+  match z e:
+    case True{} _:
+      h
+    case False{} e0:
+      K.ff({((a && (False{} && n)) || b) == True{} : Bool}, e0)
+
+def past0.or(a: Bool, +z: Bool, +n: Bool, +b: Bool, g: {a == True{} : Bool} -> {z == True{} : Bool}, h: {((a && n) || b) == True{} : Bool}) -> {((a && (z && n)) || b) == True{} : Bool}:
+  match a:
+    case True{}:
+      past0.in(z, True{}, n, b, g({==}), h)
+    case False{}:
+      h
+
+# the rule without the word 0 asks no more of a load
+def strict.ok(+q: R.Places, +ks: Ow.Spots(), +ts: Ow.Spots(), +x: Nat, +s: Sp.Le(1n, Lm.Start(q)), h: {(Mine(q, ts, x) || In(Shown(ks), x)) == True{} : Bool}) -> {Ck.Ok(Strict(q, ks, ts), x) == True{} : Bool}:
+  past0.or(Nat.is_le(Lm.Start(q), x), Nat.is_le(1n, x), Bool.not(In(ts, x)), In(Shown(ks), x), l => K.le.trans(1n, Lm.Start(q), x, s, l), h)
+
 # LEMMA. The lane may load each word of a cell that it sees
 def marked.off(+t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +m: Words(), +new: Ow.Spots(), +old: Ow.Spots(), +ks: Ow.Spots(), +dp: Nat, +wb: Nt.Wd, +w: Nt.Wd, h: Mw.Cell(t, d, xs, m, new, old, ks, dp, wb, w)) -> Lo.Cell(t, d, xs, m, new, old, ks, w):
   match h:
@@ -439,7 +457,7 @@ def ok(o: Ow.Own, +y: Rt.Layout, +q: Sp.Lim, +max: Nat, +m: Words(), +r: Sp.Regs
     case Ow.Own.all{} _ _:
       all.may(Adr(w, i))
     case Ow.Own.lane{+p, +ks, +ens, _, _, _, +ts, _, +dp, +wb} Tuple{f, Tuple{Tuple{Tuple{+ak, Tuple{le, _}}, _}, Tuple{Tuple{at, _}, _}}} h0:
-      Mo.ok(Strict(p, ks, ts), Ck.Rule{0n, Spans.of(Shown(ks)), Off(p, ts), Spans.of(ks), None{}, True{}}, Adr(w, i), loose(p, ks, ts, start.one(y, p, ks, ens, ak)), cell.ok(y, p, ks, ts, ens, r, m, new, old, (f, (ak, (at, le))), t, d, xs, w, marked.off(t, d, xs, m, new, old, ks, dp, wb, w, h0), i, lt))
+      Mo.ok(Strict(p, ks, ts), Ck.Rule{0n, Spans.of(Shown(ks)), Off(p, ts), Spans.of(ks), None{}, True{}}, Adr(w, i), loose(p, ks, ts, start.one(y, p, ks, ens, ak)), strict.ok(p, ks, ts, Adr(w, i), start.one(y, p, ks, ens, ak), cell.ok(y, p, ks, ts, ens, r, m, new, old, (f, (ak, (at, le))), t, d, xs, w, marked.off(t, d, xs, m, new, old, ks, dp, wb, w, h0), i, lt)))
 
 # FACT: a load that the lane may do is a load
 def plain.if(b: Bool, +x: Maybe<&2, Nt.Wd>, +v: Nt.Wd, e: {Bool.pick(Maybe<&2, Nt.Wd>, b, x, None{}) == Some{v} : Maybe<&2, Nt.Wd>}) -> {x == Some{v} : Maybe<&2, Nt.Wd>}:
@@ -511,12 +529,27 @@ def and.head(a: Bool, +b: Bool, +c: Bool, h: {(a && (b && c)) == True{} : Bool})
     case False{}:
       K.ff({(False{} && b) == True{} : Bool}, h)
 
-def put.load(o: Ow.Own, +x: Nat, h: {Put.ok(o, x) == True{} : Bool}) -> {Ok(o, x) == True{} : Bool}:
-  match o h:
-    case Ow.Own.all{} _:
+# what the rule asks more of a load than of a store
+def Past(o: Ow.Own, +x: Nat) -> Data:
+  match o:
+    case Ow.Own.all{}:
+      Unit
+    case Ow.Own.lane{_, _, _, _, _, _, _, _, _, _}:
+      Sp.Le(1n, x)
+
+def put.load(o: Ow.Own, +x: Nat, l: Past(o, x), h: {Put.ok(o, x) == True{} : Bool}) -> {Ok(o, x) == True{} : Bool}:
+  match o l h:
+    case Ow.Own.all{} _ _:
       all.may(x)
-    case Ow.Own.lane{+q, +ks, _, _, _, _, +ts, _, _, _} g:
-      or.l(Nat.is_le(0n, x) && Bool.not(Ck.In(Off(q, ts), x)), In(Shown(ks), x), and.head(Nat.is_le(0n, x), Bool.not(Ck.In(Off(q, ts), x)), Bool.not(In(ks, x)), g))
+    case Ow.Own.lane{+q, +ks, _, _, _, _, +ts, _, _, _} +l0 g:
+      past0.in(Nat.is_le(1n, x), Nat.is_le(0n, x), Bool.not(Ck.In(Off(q, ts), x)), In(Shown(ks), x), l0, or.l(Nat.is_le(0n, x) && Bool.not(Ck.In(Off(q, ts), x)), In(Shown(ks), x), and.head(Nat.is_le(0n, x), Bool.not(Ck.In(Off(q, ts), x)), Bool.not(In(ks, x)), g)))
+
+def past.hp(o: Ow.Own, +y: Rt.Layout, +q: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.Eng, +new: Ow.Spots(), +old: Ow.Spots(), live: Ow.Live(o, y, q, max, r, g, new, old), +a: Nat, +past: Sp.Le(Sp.Regs.hp(r), a)) -> Past(o, a):
+  match o live:
+    case Ow.Own.all{} _:
+      Unit{}
+    case Ow.Own.lane{+p, +ks, +ens, +r0, +m0, +us, +ts, +pg, +dp, +wb} Tuple{+f, Tuple{Tuple{Tuple{+ak, _}, _}, Tuple{Tuple{+at, _}, _}}}:
+      K.le.trans(1n, Lm.Start(p), a, start.one(y, p, ks, ens, ak), K.le.trans(Lm.Start(p), Sp.Regs.hp(r), a, start.hp(y, p, Ow.before.of(y, p, ts, ens, at), r, new, old, f), past))
 
 # LEMMA. One free word: from hp on, and before the end of the spare words
 def word(+o: Ow.Own, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.Eng, +new: Ow.Spots(), +old: Ow.Spots(), +live: Ow.Live(o, y, q, max, r, g, new, old), +a: Nat, +past: Sp.Le(Sp.Regs.hp(r), a), +up: Sp.Le(1n+a, Hp.Regs.most(y, r))) -> {Put.ok(o, a) == True{} : Bool}:

@@ -115,13 +115,19 @@ def regs.go(+y: Rt.Layout, +q: Ss.Fix, +ck: Maybe<&2, Ss.Call>, +l: Nat, +r: Gc.
     case Tuple{+c, k}:
       Inr{(p, Inr{(%Equal.sym(Maybe<&2, Ss.Call>, ck, Some{c}, k) : Em.First(q, _, r2); Unit{})})}
 
+def spares.some(+y: Rt.Layout, +ck: Maybe<&2, Ss.Call>, +m: H.Mem(), +m2: H.Mem(), h: Some.call(ck)) -> Tu.Spares(ck, y, m, m2):
+  match h:
+    case Tuple{+c, k}:
+      %Equal.sym(Maybe<&2, Ss.Call>, ck, Some{c}, k) : Tu.Spares(_, y, m, m2)
+      Unit{}
+
 # LEMMA: the clause on the memory, for the cells behind the turn. u and w: the buffers around the records of the lane, bs: any
-def memory(+g: N.Prog, +q: Ss.Fix, +rs: Re.Recs(), +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: Lanes(), +l: Nat, +s: S.Space, +e: Nat, +nx: Nt.Wd, +u: Mm.Buffers, +w: Mm.Buffers, +bs: Mm.Buffers, +mo: U32, +ck: Maybe<&2, Ss.Call>, +lay: Gc.Layout.fine(N.Prog.layout(g)), +of: Ap.Of(ss, l, s), hk: Some.call(ck),
+def memory(+g: N.Prog, +q: Ss.Fix, +rs: Re.Recs(), +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: Lanes(), +l: Nat, +s: S.Space, +e: Nat, +nx: Nt.Wd, +u: Mm.Buffers, +w: Mm.Buffers, +bs: Mm.Buffers, +mo: U32, +ck: Maybe<&2, Ss.Call>, +lay: Gc.Layout.fine(N.Prog.layout(g)), +of: Ap.Of(ss, l, s), +hk: Some.call(ck),
   pa: Mg.Paged(N.Prog.layout(g), Go.Space.regs(Ro2.Grown(s, e, nx))), +h: S.Cells.fine(N.Prog.layout(g), S.Cells{m, shown, notes, ss}), r: Re.Recs.now(rs, S.Cells{m, shown, notes, ss}, u, w), now: N.Memory.now(g, q, S.Cells{m, shown, notes, ss}, bs, mo, ck)) -> N.Memory.now(g, q, Ro2.Now(rs, S.Cells{m, shown, notes, ss}, l, s, e, nx), bs, mo, ck):
   +y = N.Prog.layout(g)
   +s2 = Ro2.Grown(s, e, nx)
   Go.called(g, q, l, m, shown, notes, ss, S.Puts.on(To.Puts(rs), S.Puts.on(Ro2.Zeros(Ro2.First(s)), m)), notes, s, s2, 0n, bs, bs, mo, ck, lay, h, of, grown.same(s, e, nx), regs.go(y, q, ck, l, Go.Space.regs(s), Go.Space.regs(s2), hk, pa),
-    wrote(y, rs, S.Cells{m, shown, notes, ss}, u, w, m, l, s, r), Go.had.refl(notes), Gs.links.refl(Tu.Marks(), bs, N.Prog.two(g)), Gs.quiet.refl(y, notes, ss, bs), now)
+    wrote(y, rs, S.Cells{m, shown, notes, ss}, u, w, m, l, s, r), Go.had.refl(notes), spares.some(y, ck, m, S.Puts.on(To.Puts(rs), S.Puts.on(Ro2.Zeros(Ro2.First(s)), m)), hk), Gs.links.refl(Tu.Marks(), bs, N.Prog.two(g)), Gs.quiet.refl(y, notes, ss, bs), now)
 
 # The pages
 # ---------

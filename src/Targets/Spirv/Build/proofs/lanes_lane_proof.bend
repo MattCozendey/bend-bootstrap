@@ -161,15 +161,39 @@ def out.more(+p: Nat, +h: L.Here, +x: Me.St, +z: Me.St, +g: L.Pass(L.Here.n(h), 
 # The passes of the lane
 # ----------------------
 
+# passes of which none is a turn, or only the first one, are passes
+def between(j: Nat, +n: U32, +x: Me.St, +y: Me.St, h: L.Between(j, n, x, y)) -> L.Passes(j, n, x, y):
+  match j h:
+    case 0n e:
+      e
+    case 1n++i Tuple{+z, Tuple{Tuple{_, p}, r}}:
+      (z, (p, between(i, n, z, y, r)))
+
+def turns(j: Nat, +n: U32, +x: Me.St, +y: Me.St, h: L.Turns(j, n, x, y)) -> L.Passes(j, n, x, y):
+  match j h:
+    case 0n e:
+      e
+    case 1n++i Tuple{+z, Tuple{p, r}}:
+      (z, (p, between(i, n, z, y, r)))
+
+# as L.Goes, whatever the passes are
+def Goes(+h: L.Here, +x: Me.St) -> Type:
+  Sigma<&2, &1, Nat, j => Sigma<&2, &1, Me.St, y => L.Passes(1n+j, L.Here.n(h), x, y) & L.Goal(h, y)>>
+
+def goes(+h: L.Here, +x: Me.St, g: L.Goes(h, x)) -> Goes(h, x):
+  match g:
+    case (+j, (+y, (+ps, goal))):
+      (j, (y, (turns(1n+j, L.Here.n(h), x, y, ps), goal)))
+
 # the lane is done at x, or it goes on from there
 def Next(+h: L.Here, +x: Me.St) -> Type:
-  L.OneOf(L.Over(h, x), L.Goes(h, x))
+  L.OneOf(L.Over(h, x), Goes(h, x))
 
 def In(+h: L.Here) -> Data:
   Gc.Le(1n+L.Here.l(h), M.Turn.w(L.Here.t(h)))
 
-def step(+h: L.Here, +x: Me.St, laws: L.Turn.laws(), right: M.Right(L.Here.t(h)), +i: In(h), +bo: L.Bounds(h), w: L.Works(h, x)) -> L.Goes(h, x):
-  deed(L.Deed.of(L.Here.n(h), x), laws)(h)(x)(right)(i)(bo)({==})(w)
+def step(+h: L.Here, +x: Me.St, laws: L.Turn.laws(), right: M.Right(L.Here.t(h)), +i: In(h), +bo: L.Bounds(h), w: L.Works(h, x)) -> Goes(h, x):
+  goes(h, x, deed(L.Deed.of(L.Here.n(h), x), laws)(h)(x)(right)(i)(bo)({==})(w))
 
 def next.at(+h: L.Here, +x: Me.St, laws: L.Turn.laws(), right: M.Right(L.Here.t(h)), +i: In(h), +bo: L.Bounds(h), g: L.Goal(h, x)) -> Next(h, x):
   match g:
@@ -253,7 +277,7 @@ def append(a: Nat, +b: Nat, +n: U32, +x: Me.St, +y: Me.St, +z: Me.St, +p: L.Pass
 def Then(+h: L.Here, +x: Me.St) -> Type:
   Sigma<&2, &1, Nat, j => Sigma<&2, &1, Me.St, y => L.Passes(j, L.Here.n(h), x, y) & L.Goal(h, y)>>
 
-def went(+h: L.Here, +j: Nat, +x: Me.St, +y: Me.St, +ps: L.Passes(j, L.Here.n(h), x, y), g: L.Goes(h, y)) -> Then(h, x):
+def went(+h: L.Here, +j: Nat, +x: Me.St, +y: Me.St, +ps: L.Passes(j, L.Here.n(h), x, y), g: Goes(h, y)) -> Then(h, x):
   match g:
     case (+i, (+z, (+qs, goal))):
       (Nat.add(j, 1n+i), (z, (append(j, 1n+i, L.Here.n(h), x, y, z, ps, qs), goal)))
@@ -264,9 +288,9 @@ def decided(+h: L.Here, +j: Nat, +x: Me.St, +y: Me.St, +ps: L.Passes(j, L.Here.n
     case Tuple{+z, Tuple{+p, Inl{goal}}}:
       (Nat.add(j, 1n), (z, (append(j, 1n, L.Here.n(h), x, y, z, ps, (z, (p, {==}))), goal)))
     case Tuple{+z, Tuple{+p, Inr{Inl{b}}}}:
-      went(h, Nat.add(j, 1n), x, z, append(j, 1n, L.Here.n(h), x, y, z, ps, (z, (p, {==}))), back(h)(z)(right)(i)(b))
+      went(h, Nat.add(j, 1n), x, z, append(j, 1n, L.Here.n(h), x, y, z, ps, (z, (p, {==}))), goes(h, z, back(h)(z)(right)(i)(b)))
     case Tuple{+z, Tuple{+p, Inr{Inr{b}}}}:
-      went(h, Nat.add(j, 1n), x, z, append(j, 1n, L.Here.n(h), x, y, z, ps, (z, (p, {==}))), resume(h)(z)(right)(i)(b))
+      went(h, Nat.add(j, 1n), x, z, append(j, 1n, L.Here.n(h), x, y, z, ps, (z, (p, {==}))), goes(h, z, resume(h)(z)(right)(i)(b)))
 
 def begins(+h: L.Here, +x: Me.St, laws: L.Turn.laws(), right: M.Right(L.Here.t(h)), +i: In(h), +bo: L.Bounds(h), g: Then(h, x)) -> Next(h, x):
   match g:

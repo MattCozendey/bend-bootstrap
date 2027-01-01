@@ -146,9 +146,9 @@ def region.of(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re
 # LEMMA: the clause on the checkpoint, for the cells before the turn and the buffers after it
 def moved(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +m: H.Mem(), +shown: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +st: Re.Step(g, l, rs, ls, gone, S.Cells{m, shown, ns, ss}, cs2, u, w), +mi: Re.Links.miss(ls), +re: N.Cells.real(N.Prog.layout(g), u, S.Cells{m, shown, ns, ss}), +ne: {Nat.is_eq(l, 0n) == False{} : Bool}, +q: Ss.Fix, +mo: U32, ck: Maybe<&2, Ss.Call>, h: N.Check.now(g, q, S.Cells{m, shown, ns, ss}, u, mo, ck)) -> N.Check.now(g, q, S.Cells{m, shown, ns, ss}, w, mo, ck):
   match ck h:
-    case None{} Tuple{+b, Tuple{+a, Tuple{k, Tuple{Tuple{+n, Tuple{hl, hh}}, Tuple{la, Tuple{rs1, _}}}}}}:
+    case None{} Tuple{+b, Tuple{+a, Tuple{k, Tuple{Tuple{+n, Tuple{hl, hh}}, Tuple{la, Tuple{rs1, Tuple{_, to}}}}}}}:
       (b, (Tu.none.at(g, q, S.Cells{m, shown, ns, ss}, S.Cells{m, shown, ns, ss}, u, w, b, same(g, l, rs, ls, gone, S.Cells{m, shown, ns, ss}, cs2, u, w, st, mi, G.At.ground(), 0, {==}, none.link(g, q, S.Cells{m, shown, ns, ss}, u, b, a)), a), (k, ((n, (Wo.first(g, l, rs, ls, gone, S.Cells{m, shown, ns, ss}, cs2, u, w, st, mi, G.At.hole(), S.Bytes(n), {==}, hl), hh)),
-        (Wo.first(g, l, rs, ls, gone, S.Cells{m, shown, ns, ss}, cs2, u, w, st, mi, G.At.last(), 0, {==}, la), (rests.link(ss, g, l, rs, ls, gone, S.Cells{m, shown, ns, ss}, cs2, u, w, st, mi, mo, None{}, b, rs1), (Unit{}, Unit{})))))))
+        (Wo.first(g, l, rs, ls, gone, S.Cells{m, shown, ns, ss}, cs2, u, w, st, mi, G.At.last(), 0, {==}, la), (rests.link(ss, g, l, rs, ls, gone, S.Cells{m, shown, ns, ss}, cs2, u, w, st, mi, mo, None{}, b, rs1), (Unit{}, Tu.spares.told(g, m, shown, ns, ss, m, shown, ns, ss, u, w, b, Tu.spares.refl(None{}, N.Prog.layout(g), m), to))))))))
     case Some{+c} Tuple{+b, Tuple{a, Tuple{+k, Tuple{Tuple{+n, Tuple{hl, hh}}, Tuple{la, Tuple{rs1, Tuple{rm, to}}}}}}}:
       +hd = E.held(g, q, m, shown, ns, ss, u, c, b, a)
       +li = {sames(E.Marks(), g, l, rs, ls, gone, S.Cells{m, shown, ns, ss}, cs2, u, w, st, mi, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))), held.somes(g, q, m, u, c, b, hd)) : E.Links.same(E.Marks(), u, w, N.Prog.two(g))}

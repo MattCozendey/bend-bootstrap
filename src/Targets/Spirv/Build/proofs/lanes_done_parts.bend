@@ -19,7 +19,7 @@
 #       Rt.done     own_done_ends.bend (ends), own_done_loop, _put, _byte, _slot, _grow
 #       Rt.alloc    last_alloc.bend (allocs), last_grow.bend
 #       Rt.run      last_runs.bend (starts, ends), own_turn_begin.bend, own_turn_input.bend, begin_walk.bend, begin_found.bend
-#   - how many turns: ./lanes_done_steps.bend. OPEN: Ways.law has no number
+#   - how many turns: ./lanes_done_steps.bend. Ways.law gives Most, for each run of Native
 
 import Base
 import ../../../../Shared/proofs/u32_group.bend as Gr
@@ -60,6 +60,7 @@ import ./lanes_says.bend as Sy
 import ./lanes_solo_call.bend as Ca
 import ./lanes_state.bend as S
 import ./lanes_track.bend as Tr
+import ./lanes_ways.bend as Wy
 import ./lanes_words.bend as Lw
 import ./lanes_x2.bend as X
 import ./lanes_x2_laws.bend as L
@@ -78,33 +79,6 @@ def Len(x: Bytes()) -> Nat:
 
 def Free(+z: X.Fixed) -> Bool:
   X.Run.free(X.Fixed.run(z))
-
-# When the program asked for y pages and there is room for them below the most of the driver, it has them now
-def Fills(+most: U32, +v: Mm.Buffers, +w: Mm.Buffers) -> Data:
-  Gc.Alt(S.Control.is(v, 0, 0), Hp.Ex(U32, b => Hp.Ex(U32, y => Hp.Ex(U32, p => Hp.Ex(U32, q => Gc.And(Gc.And(S.Control.is(v, 3, b), S.Control.is(v, 4, y)), Gc.And(Gc.And(Fo.Pages(v, b, p), Fo.Pages(w, b, q)),
-    Gc.Alt(Gc.Lt(U32.to_nat(most), Nat.add(U32.to_nat(p), U32.to_nat(y))), Gc.Le(Nat.add(U32.to_nat(p), U32.to_nat(y)), U32.to_nat(q))))))))))
-
-# so does each answer on the way as: this is what a free driver gives
-def Gives(as: Tr.Acts(), +most: U32, +two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
-  match as:
-    case Nil{}:
-      Unit
-    case Con{Tr.Act.host{+w}, rest}:
-      Gc.And(Fills(most, v, w), Gives(rest, most, two, d, w))
-    case Con{Tr.Act.turn{}, rest}:
-      Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), gs => Gc.And(Tr.Step(Tr.Act.turn{}, two, d, v, d1, u, gs), Gives(rest, most, two, d1, u)))))
-    case Con{Tr.Act.bulk{+d1, +u}, rest}:
-      Gives(rest, most, two, d1, u)
-
-# the turns, without the answers of the host
-def Turns(as: Tr.Acts()) -> Nat:
-  match as:
-    case Nil{}:
-      0n
-    case Con{Tr.Act.host{_}, rest}:
-      Turns(rest)
-    case Con{_, rest}:
-      1n+Turns(rest)
 
 def Between(rest: Tr.Acts(), +g: N.Prog, +d: S.Cpu) -> Data:
   match rest:
@@ -125,13 +99,14 @@ def Before(as: Tr.Acts(), +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers) -> Data:
 def Two(+y: Rt.Layout) -> List<&2, Gc.Spot>:
   [Gc.Spot{Nat.sub(Rt.Layout.start(y), 960n), 1n}, Gc.Spot{Nat.sub(Rt.Layout.start(y), 1n), 1n}]
 
-# THE FORM OF THE LAWS. Whatever the lane did from d and v on, it is on a way bs to a place as P says, or it was there before; bs has at most n turns and no fork, and the two words stay as they are. call: P is the first call of a turn, and no other one is before it
-def Way(-P: (S.Cpu -> Mm.Buffers -> Type), +call: Bool, +z: X.Fixed, +n: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Type:
+# THE FORM OF THE LAWS. Whatever the lane did from d and v on, it is on a way bs to a place as P says, or it was there before; bs has at most n turns and no fork, and the two words stay as they are. call: P is the first call of a turn, and no other one is before it.
+# waits: an answer of the host waits at d, and the first turn may read it. group: the turn that comes next at a mark is that of the module of many lanes, or that of the module of one. Two answers of the host are never side by side, and then the program reads true counts of pages
+def Way(-P: (S.Cpu -> Mm.Buffers -> Type), +call: Bool, +waits: Bool, +z: X.Fixed, +n: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Type:
   +g = {X.Fixed.g(z) : N.Prog}
   +two = {N.Prog.two(g) : Nat}
-  @+as: Tr.Acts() -> @+zh: S.Cpu -> @+vh: Mm.Buffers -> @+hh: N.Halfs() -> Tr.Track(as, two, d, v, zh, vh, hh) -> Sy.Hosted(as, False{}, 0n, two, d, v) -> Bool.pick(Data, Free(z), Gives(as, X.Fixed.most(z), two, d, v), Unit) ->
-    Sigma<Tr.Acts(), bs => Sigma<S.Cpu, e => Sigma<Mm.Buffers, u => Gc.And(Gc.And(Sy.Along(as, bs), Gc.Le(Turns(bs), n)), Gc.And(Tr.Track(bs, two, d, v, e, u, Nil{}), Gc.And(Bool.pick(Data, call, Before(bs, g, d, v), Unit),
-      Hp.Ex(Ck.Rule, q => Sy.Says(bs, List.length(&2, Tr.Act, as), False{}, q, Two(N.Prog.layout(g)), two, d, v))))) & P(e)(u)>>>
+  @+group: Bool -> @+as: Tr.Acts() -> @+zh: S.Cpu -> @+vh: Mm.Buffers -> @+hh: N.Halfs() -> Tr.Track(as, two, d, v, zh, vh, hh) -> Sy.Hosted(as, waits, 0n, two, d, v) -> Wy.Single(as) -> Bool.pick(Data, Free(z), Wy.Gives(as, X.Fixed.most(z), two, d, v), Unit) ->
+    Sigma<Tr.Acts(), bs => Sigma<S.Cpu, e => Sigma<Mm.Buffers, u => Gc.And(Gc.And(Sy.Along(as, bs), Gc.And(Gc.Le(Wy.Turns(bs), n), Wy.Cells(List.length(&2, Tr.Act, as), bs, group, two, zh, vh))), Gc.And(Tr.Track(bs, two, d, v, e, u, Nil{}), Gc.And(Bool.pick(Data, call, Before(bs, g, d, v), Unit),
+      Gc.And(Wy.Counted(bs, waits, two, d, v), Hp.Ex(Ck.Rule, q => Sy.Says(bs, List.length(&2, Tr.Act, as), waits, q, Two(N.Prog.layout(g)), two, d, v)))))) & P(e)(u)>>>
 
 # The places between the parts
 # ----------------------------
@@ -208,12 +183,20 @@ def Ready(+z: X.Fixed, +f: Maybe<&2, Fl.Val>, +x: Bytes(), +d: S.Cpu, +v: Mm.Buf
 def Short(+z: X.Fixed, +u: Mm.Buffers) -> Data:
   Gc.And(S.Control.is(u, 0, 5), {Free(z) == False{} : Bool})
 
+# n bytes from a on are all behind the base of the first lane, or there are none: so the spare word, which the start of a dispatch writes, is not one of them
+def Past(+a: U32, +n: U32) -> Data:
+  Gc.Alt({n == 0 : U32}, {U32.is_lt(a, 8192) == False{} : Bool})
+
+# the question is these bytes
+def Says(+u: Mm.Buffers, +x: Bytes()) -> Data:
+  Hp.Ex(U32, a => Hp.Ex(U32, n => Gc.And(Gc.And(B.Asked(u, a, n), Past(a, n)), {Sv.Spirv.said(u, a, n) == Some{x} : Maybe<&2, Bytes()>})))
+
 def Said.turn(t: Fs.Turn, +z: X.Fixed, +e: S.Cpu, +u: Mm.Buffers) -> Data:
   match t:
     case Fs.Turn.halt{+out}:
-      Gc.And(S.Control.is(u, 0, 2), B.Saying(u, out))
+      Gc.And(S.Control.is(u, 0, 2), Says(u, out))
     case Fs.Turn.ask{+req, +k}:
-      Gc.And(S.Control.is(u, 0, 3), Gc.And(B.Saying(u, req), Wants(z, Some{k}, e, B.Served(u))))
+      Gc.And(S.Control.is(u, 0, 3), Gc.And(Says(u, req), Wants(z, Some{k}, e, B.Served(u))))
     case Fs.Turn.none{}:
       S.Control.is(u, 0, 6)
     case _:
@@ -228,7 +211,7 @@ def Asks.goal(+z: X.Fixed, +f: Maybe<&2, Fl.Val>, +e: S.Cpu, +u: Mm.Buffers) -> 
 
 # the question is for the bytes of x, and there is room for them
 def Takes.goal(+z: X.Fixed, +f: Maybe<&2, Fl.Val>, +x: Bytes(), +e: S.Cpu, +u: Mm.Buffers) -> Type:
-  Gc.Alt(Short(z, u), Gc.And(S.Control.is(u, 0, 1), Hp.Ex(U32, a => Hp.Ex(U32, n => Hp.Ex(Mm.Buffers, w => Gc.And(Gc.And(B.Asked(u, a, n), {Sv.Spirv.is_short(x, n) == False{} : Bool}), Gc.And({Sv.Spirv.put(u, a, n, x) == Some{w} : Maybe<&2, Mm.Buffers>}, Has(z, f, x, e, B.Served(w)))))))))
+  Gc.Alt(Short(z, u), Gc.And(S.Control.is(u, 0, 1), Hp.Ex(U32, a => Hp.Ex(U32, n => Hp.Ex(Mm.Buffers, w => Gc.And(Gc.And(Gc.And(B.Asked(u, a, n), Past(a, n)), {Sv.Spirv.is_short(x, n) == False{} : Bool}), Gc.And({Sv.Spirv.put(u, a, n, x) == Some{w} : Maybe<&2, Mm.Buffers>}, Has(z, f, x, e, B.Served(w)))))))))
 
 def First.goal(+z: X.Fixed, +f: Maybe<&2, Fl.Val>, +x: Bytes(), +e: S.Cpu, +u: Mm.Buffers) -> Type:
   Either<Gc.Alt(Short(z, u), Gc.And(S.Control.is(u, 0, 6), N.Stuck(X.Fixed.g(z), X.Start(f, x)))), (Gc.And(N.Counted(u), B.Regs.there(u)) & B.Arrives(X.Fixed.g(z), X.Fixed.x(z), X.Start(f, x), e, u))>
@@ -239,16 +222,16 @@ def First.goal(+z: X.Fixed, +f: Maybe<&2, Fl.Val>, +x: Bytes(), +e: S.Cpu, +u: M
 # LAW, open. The turn of s ended with r, and the host still has the responses xs. The first lane stands at Call.done{r}
 def Said.law() -> Type:
   @+z: X.Fixed -> @+s: Fl.Step -> @+xs: X.Bs() -> @+r: Fl.Val -> @+m: Words() -> @+x: S.Space -> @+d: S.Cpu -> @+v: Mm.Buffers -> L.Turn.at(z, s, xs) -> Ca.Home(X.Fixed.g(z), X.Fixed.x(z), v) -> Ca.At(X.Fixed.g(z), X.Fixed.x(z), s, Ss.Call.done{r}, m, x, d, v) ->
-    Way(e => u => Said.goal(z, r, e, u), False{}, z, Dn.Said.turns(X.Fixed.x(z), r), d, v)
+    Way(e => u => Said.goal(z, r, e, u), False{}, False{}, z, Dn.Said.turns(X.Fixed.x(z), r), d, v)
 
 # LAW, open
 def Asks.law() -> Type:
-  @+z: X.Fixed -> @+f: Maybe<&2, Fl.Val> -> @+d: S.Cpu -> @+v: Mm.Buffers -> X.Fixed.fine(z) -> Wants(z, f, d, v) -> Way(e => u => Asks.goal(z, f, e, u), False{}, z, Dn.Asks.turns(X.Fixed.x(z)), d, v)
+  @+z: X.Fixed -> @+f: Maybe<&2, Fl.Val> -> @+d: S.Cpu -> @+v: Mm.Buffers -> X.Fixed.fine(z) -> Wants(z, f, d, v) -> Way(e => u => Asks.goal(z, f, e, u), False{}, False{}, z, Dn.Asks.turns(X.Fixed.x(z)), d, v)
 
 # LAW, open. The next turn is that of f on x, which is not empty, and behind it the host has the responses xs
 def Takes.law() -> Type:
-  @+z: X.Fixed -> @+f: Maybe<&2, Fl.Val> -> @+x: Bytes() -> @+xs: X.Bs() -> @+d: S.Cpu -> @+v: Mm.Buffers -> L.Turn.at(z, X.Start(f, x), xs) -> Gc.Le(1n, Len(x)) -> Told(z, f, x, d, v) -> Way(e => u => Takes.goal(z, f, x, e, u), False{}, z, Dn.Takes.turns(X.Fixed.x(z), Len(x)), d, v)
+  @+z: X.Fixed -> @+f: Maybe<&2, Fl.Val> -> @+x: Bytes() -> @+xs: X.Bs() -> @+d: S.Cpu -> @+v: Mm.Buffers -> L.Turn.at(z, X.Start(f, x), xs) -> Gc.Le(1n, Len(x)) -> Told(z, f, x, d, v) -> Way(e => u => Takes.goal(z, f, x, e, u), False{}, True{}, z, Dn.Takes.turns(X.Fixed.x(z), Len(x)), d, v)
 
 # LAW, open
 def First.law() -> Type:
-  @+z: X.Fixed -> @+f: Maybe<&2, Fl.Val> -> @+x: Bytes() -> @+xs: X.Bs() -> @+d: S.Cpu -> @+v: Mm.Buffers -> L.Turn.at(z, X.Start(f, x), xs) -> Ready(z, f, x, d, v) -> Way(e => u => First.goal(z, f, x, e, u), True{}, z, Dn.Takes.turns(X.Fixed.x(z), Len(x)), d, v)
+  @+z: X.Fixed -> @+f: Maybe<&2, Fl.Val> -> @+x: Bytes() -> @+xs: X.Bs() -> @+d: S.Cpu -> @+v: Mm.Buffers -> L.Turn.at(z, X.Start(f, x), xs) -> Ready(z, f, x, d, v) -> Way(e => u => First.goal(z, f, x, e, u), True{}, True{}, z, Dn.Takes.turns(X.Fixed.x(z), Len(x)), d, v)

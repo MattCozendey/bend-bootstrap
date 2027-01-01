@@ -2,7 +2,7 @@
 # ================================================================
 #
 # Block.law of lanes_block.bend, and with it what Turns.law of lanes_turns.bend asks of the run of Native: Goes.kept to the same next call d, with the same steps left, and Ends.kept for an end. The rule is the one of kept_here.bend for
-# the lane p: what a load may see is the lane's own words, the bottom frame, the shown cells and the word 0; what a store may write is the lane's own words that are no shown cell, and the word 0, the result of a turn with no memory left.
+# the lane p: what a load may see is the lane's own words, the bottom frame and the shown cells, never the word 0; what a store may write is the lane's own words that are no shown cell, and the word 0, the result of a turn with no memory left.
 # n9 is free: how many words behind the piece the rule forbids is 1 + n9. FACT kept.
 
 import Base

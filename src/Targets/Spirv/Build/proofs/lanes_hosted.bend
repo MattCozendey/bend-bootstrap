@@ -151,8 +151,8 @@ def pc.one(+vs: Vs(), d: S.Cpu, +pc: U32, +a: S.Vars.has(vs, Ma.Pc(), pc), c: S.
 def stays(+vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +d: S.Cpu, +d1: S.Cpu, +a: S.Vars.cpu(vs, d), +b: S.Vars.cpu(ws, d1), h: N.Bulk.stays(vs, v, ws)) -> Fo.Stays(v, d, d1):
   match h:
     case Tuple{+pc, Tuple{+q, Tuple{+x, Tuple{+y, s}}}}:
-      %pc.one(vs, d, pc, x, a) : Gc.Alt({Mk.At(v, _) == True{} : Bool}, Hp.Ex(U32, n => Gc.And({Me.Read(v, 3, U32.add(_, 3)) == Some{n} : Maybe<&2, U32>}, {Fo.Cpu.pc(d1) == U32.add(_, n) : U32})))
-      %pc.one(ws, d1, q, y, b) : Gc.Alt({Mk.At(v, pc) == True{} : Bool}, Hp.Ex(U32, n => Gc.And({Me.Read(v, 3, U32.add(pc, 3)) == Some{n} : Maybe<&2, U32>}, {_ == U32.add(pc, n) : U32})))
+      %pc.one(vs, d, pc, x, a) : Gc.Alt({Mk.At(v, _) == True{} : Bool}, Hp.Ex(U32, n => Gc.And(Gc.And(Gc.And({Me.Read(v, 3, _) == Some{189} : Maybe<&2, U32>}, {Me.Read(v, 3, U32.add(_, 1)) == Some{3} : Maybe<&2, U32>}), {Me.Read(v, 3, U32.add(_, 3)) == Some{n} : Maybe<&2, U32>}), {Fo.Cpu.pc(d1) == U32.add(_, n) : U32})))
+      %pc.one(ws, d1, q, y, b) : Gc.Alt({Mk.At(v, pc) == True{} : Bool}, Hp.Ex(U32, n => Gc.And(Gc.And(Gc.And({Me.Read(v, 3, pc) == Some{189} : Maybe<&2, U32>}, {Me.Read(v, 3, U32.add(pc, 1)) == Some{3} : Maybe<&2, U32>}), {Me.Read(v, 3, U32.add(pc, 3)) == Some{n} : Maybe<&2, U32>}), {_ == U32.add(pc, n) : U32})))
       s
 
 def within(j: Nat, +a: Bool, +la: Bool, +l: Nat, +g: N.Prog, +vs: Vs(), +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs(), +f: Tr.From(N.Prog.two(g), vs, d), h: N.Within.go(j, a, la, l, g, vs, v, d2, w, hs)) -> Hp.Ex(Tr.Acts(), as => In(as, a, l, g, d, v, d2, w, hs)):

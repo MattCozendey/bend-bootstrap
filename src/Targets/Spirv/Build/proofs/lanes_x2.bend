@@ -60,7 +60,7 @@ import ./lanes_loop.bend as Lo
 import ./lanes_host_starts.bend as Hs
 import ./lanes_linked_prog.bend as Lp
 import ./lanes_done_steps.bend as Dn
-import ./lanes_x2_reserve.bend as Rv
+import ./lanes_bound.bend as Bo
 import ./lanes_x2_enough.bend as En
 import ./lanes_rank.bend as Rk
 import ./lanes_most_turns.bend as Tn
@@ -312,7 +312,7 @@ def Lives(+q: Fs.Prog, +i: T.Bytes(), +rs: Bs(), +l: Nat, +m: Nat) -> Data:
 def Limited(free: Bool, +lim: Gc.Lim, +q: Fs.Prog, +i: T.Bytes(), +rs: Bs(), +pages: Word(64n)) -> Data:
   match free:
     case True{}:
-      Hp.Ex(Nat, l => Hp.Ex(Nat, m => Gc.And({lim == Rm.Bounds(l, m) : Gc.Lim}, Gc.And(Gc.And(Gc.Lim.grants(Tune.layout(), lim, U32.to_nat(Sv.Spirv.most(pages)), Nil{}), Rv.Leaves(lim, U32.to_nat(Sv.Spirv.most(pages)))), Lives(q, i, rs, l, m)))))
+      Hp.Ex(Nat, l => Hp.Ex(Nat, m => Gc.And({lim == Rm.Bounds(l, m) : Gc.Lim}, Gc.And(Gc.And(Gc.Lim.grants(Tune.layout(), lim, U32.to_nat(Sv.Spirv.most(pages)), Nil{}), Bo.Leaves(lim, U32.to_nat(Sv.Spirv.most(pages)))), Lives(q, i, rs, l, m)))))
     case False{}:
       {lim == Gc.Lim.none{} : Gc.Lim}
 
@@ -670,10 +670,6 @@ def Ranked(c: Maybe<&2, Nat>, +z: Fixed, +t: N.Turn, +a: S.All, +bs: Mm.Buffers)
     case None{}:
       Unit
 
-# all lanes at work: N.State, and the rank of the same a
-def Work(+z: Fixed, +t: N.Turn, +bs: Mm.Buffers, +c: Maybe<&2, Nat>) -> Type:
-  Sigma<S.All, a => N.Means(t, a) & Gc.And(N.Between(t, a, Mm.Buffers.settle(bs)), Ranked(c, z, t, a, Mm.Buffers.settle(bs)))>
-
 # how many dispatches a turn takes at most that ends in b steps of Flow
 def Cap(+m: Size, +b: Nat) -> Nat:
   Rk.Cap(b, We.Top(Calls()))
@@ -803,6 +799,28 @@ def Pos.at(w: Pos) -> Place:
     case Pos{p, _, _, _, _, _, _, _, _, _, _, _, _, _}:
       p
 
+# the buffers w that the host goes on with, for the status q: the same, or those with more pages
+def Given(+q: U32, +bs: Mm.Buffers, +x: Maybe<&2, Nat>, +most: U32, +w: Mm.Buffers) -> Data:
+  Gc.Alt(Gc.And({q == 0 : U32}, {w == bs : Mm.Buffers}), Gc.And({q == 4 : U32}, {Sv.Spirv.grow(bs, Sv.Spirv.control(bs, 3), Sv.Spirv.control(bs, 4), x, most) == Some{w} : Maybe<&2, Mm.Buffers>}))
+
+def Turn.s(t: N.Turn) -> Fl.Step:
+  match t:
+    case N.Turn{_, _, s, _, _, _}:
+      s
+
+# HOW THE STATE CAME BEFORE A DISPATCH: u is what the last one left, with the same a, and the host of z answered. So a driver with all memory said no only to what is more than the most, and a run that needs no more than the limit has no end for want of memory (Memory.law of ./lanes_x2_laws.bend)
+def Heard(said: Bool, +z: Fixed, +t: N.Turn, +a: S.All, +bs: Mm.Buffers) -> Data:
+  match said:
+    case False{}:
+      Unit
+    case True{}:
+      Hp.Ex(Mm.Buffers, u => Hp.Ex(Maybe<&2, Nat>, x => Hp.Ex(Nat, n => Hp.Ex(Mm.Buffers, v => Gc.And(Gc.And(N.Between(t, a, Mm.Buffers.settle(u)), Asked(z, Turn.s(t), Mm.Buffers.settle(u))),
+        Gc.And(Gc.And(Br.Driver.gives(Fixed.driver(z), x), Given(Sv.Spirv.control(u, 0), u, x, Fixed.most(z), v)), {bs == Mm.Buffers.settle(On.Fresh(v, n)) : Mm.Buffers}))))))
+
+# all lanes at work: N.State, and the rank of the same a
+def Work(+said: Bool, +z: Fixed, +t: N.Turn, +bs: Mm.Buffers, +c: Maybe<&2, Nat>) -> Type:
+  Sigma<S.All, a => N.Means(t, a) & Gc.And(Gc.And(N.Between(t, a, Mm.Buffers.settle(bs)), Ranked(c, z, t, a, Mm.Buffers.settle(bs))), Heard(said, z, t, a, Mm.Buffers.settle(bs)))>
+
 def Place.holds(p: Place, +said: Bool, +z: Fixed, +w: Pos, +bs: Mm.Buffers) -> Type:
   match p:
     case Place.first{+o, +c}:
@@ -810,7 +828,7 @@ def Place.holds(p: Place, +said: Bool, +z: Fixed, +w: Pos, +bs: Mm.Buffers) -> T
     case Place.boots{+o, +k}:
       Br.Boots(said, k, Fixed.driver(z), o, Pos.turn(z, w), Pos.xs(w), bs) & Sized(z, Mm.Buffers.settle(bs))
     case Place.works{+c}:
-      Work(z, Pos.turn(z, w), bs, c) & Gc.And(Sized(z, Mm.Buffers.settle(bs)), Asks(said, z, Pos.s(w), Mm.Buffers.settle(bs)))
+      Work(said, z, Pos.turn(z, w), bs, c) & Gc.And(Sized(z, Mm.Buffers.settle(bs)), Asks(said, z, Pos.s(w), Mm.Buffers.settle(bs)))
 
 # WHAT HOLDS OF THE BUFFERS bs. said: the host has answered, and the next dispatch may begin. Else a dispatch just ended
 def Held(+said: Bool, +z: Fixed, +w: Pos, +bs: Mm.Buffers) -> Type:

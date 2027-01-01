@@ -492,10 +492,10 @@ def Poor(l: Nat, +ws: List<&2, U32>, +u: Mm.Buffers) -> Data:
 def Inside(+l: Nat, +g: Prog, +vs: List<&2, U32>, +u: Mm.Buffers) -> Data:
   Gc.And(Poor(l, vs, u), Hp.Ex(S.Cpu, d => Gc.And(S.Vars.cpu(vs, d), Rests(g, d, u))))
 
-# A turn with a mark goes from the word pc to the word q and stays in its function: it is the mark of Rt.slide or Rt.scan, or the machine goes on where the instruction says (its word 3). The turn at the front of a block may also go
+# A turn with a mark goes from the word pc to the word q and stays in its function: it is the mark of Rt.slide or Rt.scan, or the one with the number 3, and the machine goes on where the instruction says (its word 3). The turn at the front of a block may also go
 # to the early copy of the block (Go.early of ../../Machine/group.bend): there the lane is at a new call, and no walk goes over it
 def Stays(+v: Mm.Buffers, +pc: U32, +q: U32) -> Data:
-  Gc.Alt({Mk.At(v, pc) == True{} : Bool}, Hp.Ex(U32, n => Gc.And({Me.Read(v, 3, U32.add(pc, 3)) == Some{n} : Maybe<&2, U32>}, {q == U32.add(pc, n) : U32})))
+  Gc.Alt({Mk.At(v, pc) == True{} : Bool}, Hp.Ex(U32, n => Gc.And(Gc.And(Gc.And({Me.Read(v, 3, pc) == Some{189} : Maybe<&2, U32>}, {Me.Read(v, 3, U32.add(pc, 1)) == Some{3} : Maybe<&2, U32>}), {Me.Read(v, 3, U32.add(pc, 3)) == Some{n} : Maybe<&2, U32>}), {q == U32.add(pc, n) : U32})))
 
 def Bulk.stays(+vs: List<&2, U32>, +v: Mm.Buffers, +ws: List<&2, U32>) -> Data:
   Hp.Ex(U32, pc => Hp.Ex(U32, q => Gc.And(S.Vars.has(vs, Ma.Pc(), pc), Gc.And(S.Vars.has(ws, Ma.Pc(), q), Stays(v, pc, q)))))
@@ -551,9 +551,9 @@ def Lane.apart(+l: Nat, +y: Rt.Layout, c: S.Cells) -> List<&2, Gc.Spot>:
     case S.Cells{_, +shown, +notes, +ss}:
       List.append(&2, Gc.Spot, shown, List.append(&2, Gc.Spot, notes, S.Spaces.spans(P.Lanes.less(ss, l), y)))
 
-# and with the bottom frame
+# and with the bottom frame, and the word Spare.kept: no block writes it, only the turns that note a fork or take a value away
 def Lane.others(+l: Nat, +y: Rt.Layout, +c: S.Cells) -> List<&2, Gc.Spot>:
-  Con{Gc.Spot{2n, 2n}, Lane.apart(l, y, c)}
+  Con{Gc.Spot{2n, 2n}, Con{Gc.Spot{Nat.sub(Rt.Layout.start(y), 1n), 1n}, Lane.apart(l, y, c)}}
 
 def Words.last(ws: List<&2, Nt.Wd>, w: Nt.Wd) -> Nt.Wd:
   match ws:
@@ -1723,11 +1723,15 @@ def Root.room(ck: Maybe<&2, Ss.Call>, ss: List<&2, S.Lane>, +y: Rt.Layout, +two:
     case _ _:
       Unit
 
-# the buffer has the words of the checkpoint, from the old space of one lane up to its top t: the way back reads the words of its call there
+# The last word before the first nursery of one lane: with the first lane alone a collection keeps 40 frames, 24 fewer than 64. In the modes many and stop it is 0, and there is a checkpoint then
+def Spare.kept(+y: Rt.Layout, +m: List<&2, Nt.Wd>) -> Data:
+  {Nt.Mem.get(m, Nat.sub(Rt.Layout.start(y), 1n)) == Nt.Wd.num{24n} : Nt.Wd}
+
+# the buffer has the words of the checkpoint, from the old space of one lane up to its top t: the way back reads the words of its call there. Without a checkpoint: Spare.kept
 def Check.told(ck: Maybe<&2, Ss.Call>, g: Prog, cs: S.Cells, +v: Mm.Buffers, +b: Nat) -> Data:
   match ck g cs:
-    case None{} _ _:
-      Unit
+    case None{} Prog{_, _, +y, _, _, _} S.Cells{+m, _, _, _}:
+      Spare.kept(y, m)
     case Some{_} Prog{_, +n, +y, _, +two, +ms} S.Cells{+m, _, _, _}:
       Hp.Ex(Nat, t => Gc.And(S.Link.is(v, two, U32.add(G.At.back(), 4), S.Bytes(t)), Gc.And(Gc.Le(t, b), Lw.Words(Hp.Mem.words(Nat.sub(t, Rt.Layout.old(y)), m, Rt.Layout.old(y)), n, ms, v, 1, Rt.Layout.old(y)))))
 

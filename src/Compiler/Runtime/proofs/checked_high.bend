@@ -84,7 +84,7 @@ def out(+lo: Nat, +seen: Ck.Spans(), +off: Ck.Spans(), +shut: Ck.Spans(), +forks
   {==}
 
 def may(+lo: Nat, +seen: Ck.Spans(), +off: Ck.Spans(), +shut: Ck.Spans(), +forks: Maybe<&2, List<&2, Nat>>, +marks: Bool, +p: Nat, +n9: Nat, +x: Nat, +h: Sp.Le(1n+x, End(p))) -> {Ck.Ok(Ck.Rule{lo, seen, off, shut, forks, marks}, x) == Ck.Ok(High(lo, seen, off, shut, forks, marks, p, n9), x) : Bool}:
-  %out(lo, seen, off, shut, forks, marks, p, n9, x, h) : {Ck.Ok(Ck.Rule{lo, seen, off, shut, forks, marks}, x) == ((Nat.is_le(lo, x) && Bool.not(_)) || Ck.In(seen, x)) : Bool}
+  %out(lo, seen, off, shut, forks, marks, p, n9, x, h) : {Ck.Ok(Ck.Rule{lo, seen, off, shut, forks, marks}, x) == ((Nat.is_le(lo, x) && (Ck.Past0(marks, x) && Bool.not(_))) || Ck.In(seen, x)) : Bool}
   {==}
 
 def put(+lo: Nat, +seen: Ck.Spans(), +off: Ck.Spans(), +shut: Ck.Spans(), +forks: Maybe<&2, List<&2, Nat>>, +marks: Bool, +p: Nat, +n9: Nat, +x: Nat, +h: Sp.Le(1n+x, End(p))) -> {Ck.Put.ok(Ck.Rule{lo, seen, off, shut, forks, marks}, x) == Ck.Put.ok(High(lo, seen, off, shut, forks, marks, p, n9), x) : Bool}:
@@ -472,10 +472,29 @@ def store(+lo: Nat, +seen: Ck.Spans(), +off: Ck.Spans(), +shut: Ck.Spans(), +for
     case Nt.State{+m, +gs, +pages, +max, +oks} Tuple{+f, +g}:
       store.if(Nt.Mem.has(a, pages) && Bool.not(Nat.is_eq(a, Nt.Flat.at())), lo, seen, off, shut, forks, marks, p, n9, a, w, m, gs, pages, max, oks, f, g, {==})
 
+def byte.same(+lo: Nat, +seen: Ck.Spans(), +off: Ck.Spans(), +shut: Ck.Spans(), +forks: Maybe<&2, List<&2, Nat>>, +marks: Bool, +p: Nat, +n9: Nat, +x: Nat, +h: Sp.Le(1n+x, End(p))) -> {Ck.Byte.ok(Ck.Rule{lo, seen, off, shut, forks, marks}, x) == Ck.Byte.ok(High(lo, seen, off, shut, forks, marks, p, n9), x) : Bool}:
+  %put(lo, seen, off, shut, forks, marks, p, n9, x, h) : {Ck.Byte.ok(Ck.Rule{lo, seen, off, shut, forks, marks}, x) == (Ck.Past0(marks, x) && _) : Bool}
+  {==}
+
+def byte.if(ok: Bool, +lo: Nat, +seen: Ck.Spans(), +off: Ck.Spans(), +shut: Ck.Spans(), +forks: Maybe<&2, List<&2, Nat>>, +marks: Bool, +p: Nat, +n9: Nat, +a: Nat, +w: Nt.Wd, +m: Ck.Words(), +gs: Ck.Words(), +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +f: Sp.Le(pages, p), +g: Sp.Le(max, p), +e: {(Nt.Mem.has(a, pages) && Bool.not(Nat.is_eq(a, Nt.Flat.at()))) == ok : Bool}) ->
+  BothS(p, Bool.pick(Maybe<&2, Nt.State>, Ck.Byte.ok(Ck.Rule{lo, seen, off, shut, forks, marks}, a), Nt.State.store.if(ok, a, w, m, gs, pages, max, oks), None{}), Bool.pick(Maybe<&2, Nt.State>, Ck.Byte.ok(High(lo, seen, off, shut, forks, marks, p, n9), a), Nt.State.store.if(ok, a, w, m, gs, pages, max, oks), None{})):
+  match ok:
+    case True{}:
+      +lt = K.le.trans(1n+a, Nat.mul(pages, Nt.Page.words()), End(p), K.lt.le(a, Nat.mul(pages, Nt.Page.words()), and.fst(Nt.Mem.has(a, pages), Bool.not(Nat.is_eq(a, Nt.Flat.at())), e)), mul.le(pages, p, Nt.Page.words(), f))
+      +s2 = {Some{Nt.State{Nt.Wds.set(m, a, w), gs, pages, max, oks}} : Maybe<&2, Nt.State>}
+      ((%byte.same(lo, seen, off, shut, forks, marks, p, n9, a, lt) : {Bool.pick(Maybe<&2, Nt.State>, Ck.Byte.ok(Ck.Rule{lo, seen, off, shut, forks, marks}, a), s2, None{}) == Bool.pick(Maybe<&2, Nt.State>, _, s2, None{}) : Maybe<&2, Nt.State>}; {==}), pick.state(Ck.Byte.ok(Ck.Rule{lo, seen, off, shut, forks, marks}, a), p, s2, (f, g)))
+    case False{}:
+      (none(Ck.Byte.ok(Ck.Rule{lo, seen, off, shut, forks, marks}, a), Ck.Byte.ok(High(lo, seen, off, shut, forks, marks, p, n9), a), Nt.State), pick.state(Ck.Byte.ok(Ck.Rule{lo, seen, off, shut, forks, marks}, a), p, None{}, Unit{}))
+
+def byte0(+lo: Nat, +seen: Ck.Spans(), +off: Ck.Spans(), +shut: Ck.Spans(), +forks: Maybe<&2, List<&2, Nat>>, +marks: Bool, +p: Nat, +n9: Nat, s: Nt.State, +a: Nat, +w: Nt.Wd, fit: Fit(p, s)) -> BothS(p, Ck.State.byte(Ck.Rule{lo, seen, off, shut, forks, marks}, s, a, w), Ck.State.byte(High(lo, seen, off, shut, forks, marks, p, n9), s, a, w)):
+  match s fit:
+    case Nt.State{+m, +gs, +pages, +max, +oks} Tuple{+f, +g}:
+      byte.if(Nt.Mem.has(a, pages) && Bool.not(Nat.is_eq(a, Nt.Flat.at())), lo, seen, off, shut, forks, marks, p, n9, a, w, m, gs, pages, max, oks, f, g, {==})
+
 def put.of(+lo: Nat, +seen: Ck.Spans(), +off: Ck.Spans(), +shut: Ck.Spans(), +forks: Maybe<&2, List<&2, Nat>>, +marks: Bool, +p: Nat, +n9: Nat, w: Maybe<&2, Nt.Wd>, +s: Nt.State, +a: Nat, +fit: Fit(p, s)) -> BothS(p, Ck.State.put.of(Ck.Rule{lo, seen, off, shut, forks, marks}, w, s, a), Ck.State.put.of(High(lo, seen, off, shut, forks, marks, p, n9), w, s, a)):
   match w:
     case Some{+x}:
-      store(lo, seen, off, shut, forks, marks, p, n9, s, a, x, fit)
+      byte0(lo, seen, off, shut, forks, marks, p, n9, s, a, x, fit)
     case None{}:
       ({==}, Unit{})
 

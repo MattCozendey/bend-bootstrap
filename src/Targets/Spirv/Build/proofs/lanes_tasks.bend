@@ -7,6 +7,7 @@ import Base
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Native/calls.bend as Nc
 import ../../../../Compiler/Flow/impl.bend as Fl
+import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../Compiler/Select/proofs/sim_then.bend as Th
 import ../../../../Compiler/Select/proofs/lanes_flag.bend as Fg
@@ -40,13 +41,13 @@ def Entries.low(es: List<&2, T.Entry>, +fs: T.Frames()) -> Type:
     case Con{e, rest}:
       Entry.low(fs, e) & Entries.low(rest, fs)
 
-# the work for an offer enters its frame now, or its value does not come back in this block
+# the work for an offer enters its frame now, and its code comes to the call beside; or its value does not come back in this block
 def Own.low(+bs: T.Blocks(), own: Maybe<&2, T.Own>, +c: Ss.Call) -> Type:
   match own:
     case None{}:
       Unit
     case Some{T.Own{_, +o, +fs}}:
-      Either<{c == T.Offer.enter(o, fs) : Ss.Call}, T.On(Call.rest(bs, c), Nc.Beside.frames(T.Offer.beside(o), fs))>
+      Either<Gc.And(T.Offer.comes(bs, o), {c == T.Offer.enter(o, fs) : Ss.Call}), T.On(Call.rest(bs, c), Nc.Beside.frames(T.Offer.beside(o), fs))>
 
 # the program is wrong, or the call beside is
 def Task.wrong(+bs: T.Blocks(), +s: Fl.Step, own: Maybe<&2, T.Own>) -> Type:
@@ -88,10 +89,10 @@ def Low.first() -> Type:
 def Less.fine() -> Type:
   @+bs: T.Blocks() -> @+s: Fl.Step -> @+p: T.Point -> @+n: Nat -> @+es: List<&2, T.Entry> -> @+id: Nat -> T.Entries.fine(es, bs, s, p, n) -> T.Entries.fine(T.Entries.less(es, id), bs, s, p, n)
 
-# THE FRAME OF AN OFFER GOT ITS VALUE. In the same block the task comes to the call beside, which is r, and makes the call d there. So it may wait for this call
+# THE FRAME OF AN OFFER WITH A CALL BESIDE GOT ITS VALUE. In the same block the task comes to the call beside, which is r, and makes the call d there. So it may wait for this call
 def Waits.fine() -> Type:
   @+bs: T.Blocks() -> @+s: Fl.Step -> @+own: Maybe<&2, T.Own> -> @+l: Nat -> @+x: Fl.Val -> @+fs: T.Frames() -> @+es: List<&2, T.Entry> -> @+id: Nat -> @+o: T.Offer -> @+p: T.Phase -> @+i: Nat -> @+u: Fl.State -> @+d: Ss.Call -> @+h: T.Hand ->
-    {Phase.is_self(p) == False{} : Bool} -> {Hand.is_away(h) == True{} : Bool} ->
+    {Phase.is_self(p) == False{} : Bool} -> {Hand.is_away(h) == True{} : Bool} -> T.Offer.comes(bs, o) ->
     T.Task.fine(bs, s, T.Task{own, T.Hand.runs{l}, T.Point.call{Ss.Give.call(x, Con{T.Offer.frame(o), fs})}, List.append(&2, T.Entry, es, [T.Entry{id, o, p, fs}])}) ->
     Hop(bs, i, u, Ss.Give.call(x, Con{T.Offer.frame(o), fs}), d) -> T.Call.suits(bs, d) ->
       Either<Task.wrong(bs, s, own), Sigma<Nc.Beside, r =>
