@@ -167,23 +167,24 @@ def loads.second(+q: Nat, +h: Li.Le(20n, q), +g: Li.Le(1n+q, 23n)) -> My.Yes(Fre
 # What it may write
 # -----------------
 
-# none of the registers that only the start of the program writes
+# none of the registers that only the start of the program writes, nor the word 5
 def Stay(+i: U32) -> Bool:
   Bool.not(My.Among(Ls.Fixed(), i))
 
 def Stays(+i: U32) -> Bool:
   Stay(i) && Stay(U32.add(i, 1))
 
-def stay.of(+x: Nat, h40: Off(40n, x), h41: Off(41n, x), h54: Off(54n, x), h55: Off(55n, x)) -> My.Yes(Stay(Gr.U(x))):
-  %Equal.sym(Bool, U32.is_eq(40, Gr.U(x)), False{}, h40) : {Bool.not(_ || (U32.is_eq(41, Gr.U(x)) || (U32.is_eq(54, Gr.U(x)) || (U32.is_eq(55, Gr.U(x)) || False{})))) == True{} : Bool}
-  %Equal.sym(Bool, U32.is_eq(41, Gr.U(x)), False{}, h41) : {Bool.not(_ || (U32.is_eq(54, Gr.U(x)) || (U32.is_eq(55, Gr.U(x)) || False{}))) == True{} : Bool}
-  %Equal.sym(Bool, U32.is_eq(54, Gr.U(x)), False{}, h54) : {Bool.not(_ || (U32.is_eq(55, Gr.U(x)) || False{})) == True{} : Bool}
-  %Equal.sym(Bool, U32.is_eq(55, Gr.U(x)), False{}, h55) : {Bool.not(_ || False{}) == True{} : Bool}
+def stay.of(+x: Nat, h40: Off(40n, x), h41: Off(41n, x), h54: Off(54n, x), h55: Off(55n, x), h5: Off(5n, x)) -> My.Yes(Stay(Gr.U(x))):
+  %Equal.sym(Bool, U32.is_eq(40, Gr.U(x)), False{}, h40) : {Bool.not(_ || (U32.is_eq(41, Gr.U(x)) || (U32.is_eq(54, Gr.U(x)) || (U32.is_eq(55, Gr.U(x)) || (U32.is_eq(5, Gr.U(x)) || False{}))))) == True{} : Bool}
+  %Equal.sym(Bool, U32.is_eq(41, Gr.U(x)), False{}, h41) : {Bool.not(_ || (U32.is_eq(54, Gr.U(x)) || (U32.is_eq(55, Gr.U(x)) || (U32.is_eq(5, Gr.U(x)) || False{})))) == True{} : Bool}
+  %Equal.sym(Bool, U32.is_eq(54, Gr.U(x)), False{}, h54) : {Bool.not(_ || (U32.is_eq(55, Gr.U(x)) || (U32.is_eq(5, Gr.U(x)) || False{}))) == True{} : Bool}
+  %Equal.sym(Bool, U32.is_eq(55, Gr.U(x)), False{}, h55) : {Bool.not(_ || (U32.is_eq(5, Gr.U(x)) || False{})) == True{} : Bool}
+  %Equal.sym(Bool, U32.is_eq(5, Gr.U(x)), False{}, h5) : {Bool.not(_ || False{}) == True{} : Bool}
   {==}
 
 # a word from 56 on
 def stay.far(+x: Nat, +fx: Fits(x), +h: Li.Le(56n, x)) -> My.Yes(Stay(Gr.U(x))):
-  stay.of(x, below(40n, x, {==}, fx, K.le.trans(41n, 56n, x, {==}, h)), below(41n, x, {==}, fx, K.le.trans(42n, 56n, x, {==}, h)), below(54n, x, {==}, fx, K.le.trans(55n, 56n, x, {==}, h)), below(55n, x, {==}, fx, h))
+  stay.of(x, below(40n, x, {==}, fx, K.le.trans(41n, 56n, x, {==}, h)), below(41n, x, {==}, fx, K.le.trans(42n, 56n, x, {==}, h)), below(54n, x, {==}, fx, K.le.trans(55n, 56n, x, {==}, h)), below(55n, x, {==}, fx, h), below(5n, x, {==}, fx, K.le.trans(6n, 56n, x, {==}, h)))
 
 # a slot from 28 on
 def stays.far(+q: Nat, +f: {N.fits(Nms.n31(), q) == True{} : Bool}, +h: Li.Le(28n, q)) -> My.Yes(Stays(St.At(q))):
@@ -193,21 +194,21 @@ def stays.far(+q: Nat, +f: {N.fits(Nms.n31(), q) == True{} : Bool}, +h: Li.Le(28
     (%Equal.sym(U32, U32.add(St.At(q), 1), Gr.U(1n+Nat.double(q)), St.at.next.u(q)) : My.Yes(Stay(_));
      stay.far(1n+Nat.double(q), Q.fits.bit(True{}, q, Nms.n31(), f), Li.le([q], [Li.Two{Li.E.k{28n}, Li.E.v{0n}}, Li.Two{Li.E.k{28n}, Li.E.v{0n}}], Li.E.k{56n}, Li.E.a{Li.E.k{1n}, Li.E.d{Li.E.v{0n}}}, (h, (h, Unit{})), {==}))))
 
-# a word before 40
-def stay.low(+x: Nat, +g: Li.Le(1n+x, 40n)) -> My.Yes(Stay(Gr.U(x))):
+# a word from 6 to 39
+def stay.low(+x: Nat, +l: Li.Le(6n, x), +g: Li.Le(1n+x, 40n)) -> My.Yes(Stay(Gr.U(x))):
   +fx = N.fits.le(Nms.n32(), x, 40n, K.le.trans(x, 1n+x, 40n, K.le.succ(x, x, K.le.refl(x)), g), {==})
-  stay.of(x, above(40n, x, {==}, fx, g), above(41n, x, {==}, fx, K.le.trans(1n+x, 40n, 41n, g, {==})), above(54n, x, {==}, fx, K.le.trans(1n+x, 40n, 54n, g, {==})), above(55n, x, {==}, fx, K.le.trans(1n+x, 40n, 55n, g, {==})))
+  stay.of(x, above(40n, x, {==}, fx, g), above(41n, x, {==}, fx, K.le.trans(1n+x, 40n, 41n, g, {==})), above(54n, x, {==}, fx, K.le.trans(1n+x, 40n, 54n, g, {==})), above(55n, x, {==}, fx, K.le.trans(1n+x, 40n, 55n, g, {==})), below(5n, x, {==}, fx, l))
 
 # a word from 42 to 53
 def stay.mid(+x: Nat, +h: Li.Le(42n, x), +g: Li.Le(1n+x, 54n)) -> My.Yes(Stay(Gr.U(x))):
   +fx = N.fits.le(Nms.n32(), x, 54n, K.le.trans(x, 1n+x, 54n, K.le.succ(x, x, K.le.refl(x)), g), {==})
-  stay.of(x, below(40n, x, {==}, fx, K.le.trans(41n, 42n, x, {==}, h)), below(41n, x, {==}, fx, h), above(54n, x, {==}, fx, g), above(55n, x, {==}, fx, K.le.trans(1n+x, 54n, 55n, g, {==})))
+  stay.of(x, below(40n, x, {==}, fx, K.le.trans(41n, 42n, x, {==}, h)), below(41n, x, {==}, fx, h), above(54n, x, {==}, fx, g), above(55n, x, {==}, fx, K.le.trans(1n+x, 54n, 55n, g, {==})), below(5n, x, {==}, fx, K.le.trans(6n, 42n, x, {==}, h)))
 
-# a slot before 20
-def stays.low(+q: Nat, +g: Li.Le(1n+q, 20n)) -> My.Yes(Stays(St.At(q))):
+# a slot from 8 to 19
+def stays.low(+q: Nat, +l: Li.Le(8n, q), +g: Li.Le(1n+q, 20n)) -> My.Yes(Stays(St.At(q))):
   K.and.i(Stay(St.At(q)), Stay(U32.add(St.At(q), 1)),
-    (%Equal.sym(U32, St.At(q), Gr.U(Nat.double(q)), St.at.u(q)) : My.Yes(Stay(_)); stay.low(Nat.double(q), Li.le([q], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{20n}}, Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{20n}}], Li.E.a{Li.E.k{1n}, Li.E.d{Li.E.v{0n}}}, Li.E.k{40n}, (g, (g, Unit{})), {==}))),
-    (%Equal.sym(U32, U32.add(St.At(q), 1), Gr.U(1n+Nat.double(q)), St.at.next.u(q)) : My.Yes(Stay(_)); stay.low(1n+Nat.double(q), Li.le([q], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{20n}}, Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{20n}}], Li.E.a{Li.E.k{2n}, Li.E.d{Li.E.v{0n}}}, Li.E.k{40n}, (g, (g, Unit{})), {==}))))
+    (%Equal.sym(U32, St.At(q), Gr.U(Nat.double(q)), St.at.u(q)) : My.Yes(Stay(_)); stay.low(Nat.double(q), Li.le([q], [Li.Two{Li.E.k{8n}, Li.E.v{0n}}], Li.E.k{6n}, Li.E.d{Li.E.v{0n}}, (l, Unit{}), {==}), Li.le([q], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{20n}}, Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{20n}}], Li.E.a{Li.E.k{1n}, Li.E.d{Li.E.v{0n}}}, Li.E.k{40n}, (g, (g, Unit{})), {==}))),
+    (%Equal.sym(U32, U32.add(St.At(q), 1), Gr.U(1n+Nat.double(q)), St.at.next.u(q)) : My.Yes(Stay(_)); stay.low(1n+Nat.double(q), Li.le([q], [Li.Two{Li.E.k{8n}, Li.E.v{0n}}], Li.E.k{6n}, Li.E.a{Li.E.k{1n}, Li.E.d{Li.E.v{0n}}}, (l, Unit{}), {==}), Li.le([q], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{20n}}, Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{20n}}], Li.E.a{Li.E.k{2n}, Li.E.d{Li.E.v{0n}}}, Li.E.k{40n}, (g, (g, Unit{})), {==}))))
 
 # a slot from 21 to 26
 def stays.mid(+q: Nat, +h: Li.Le(21n, q), +g: Li.Le(1n+q, 27n)) -> My.Yes(Stays(St.At(q))):
@@ -248,7 +249,7 @@ def stays.reg(+i: Nat, +h: {Va.Reg.is_set(i) == True{} : Bool}) -> My.Yes(Stays(
   +ab = neither(Nat.is_eq(12n, i), Nat.is_eq(19n, i), K.and.r(Va.Reg.is_valid(i), Bool.not(Bool.or(Nat.is_eq(12n, i), Nat.is_eq(19n, i))), h))
   +a = K.p2.fst({Nat.is_eq(12n, i) == False{} : Bool}, {Nat.is_eq(19n, i) == False{} : Bool}, ab)
   +b = K.p2.snd({Nat.is_eq(12n, i) == False{} : Bool}, {Nat.is_eq(19n, i) == False{} : Bool}, ab)
-  Va.sides(My.Yes(Stays(St.At(Nat.add(8n, i)))), i, Va.set.valid(i, h), +l => stays.low(Nat.add(8n, i), Li.le([i], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{8n}}], Li.E.a{Li.E.k{9n}, Li.E.v{0n}}, Li.E.k{20n}, (l, Unit{}), {==})),
+  Va.sides(My.Yes(Stays(St.At(Nat.add(8n, i)))), i, Va.set.valid(i, h), +l => stays.low(Nat.add(8n, i), K.le.add(8n, i), Li.le([i], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{8n}}], Li.E.a{Li.E.k{9n}, Li.E.v{0n}}, Li.E.k{20n}, (l, Unit{}), {==})),
     +m => +g => stays.reg.if(Nat.is_lt(i, 19n), i, {==}, past(12n, i, m, a), g, b))
 
 def not.or(a: Bool, +b: Bool, h: My.Yes(Bool.not(a || b))) -> My.Yes(Bool.not(b)):
@@ -282,7 +283,7 @@ def arrays.two(+two: U32, +i: U32, +r: My.Yes(My.Loads.in(two, i))) -> My.Yes(Ar
 
 # what may be read may be written, before the end
 def write.answer(+two: U32, +i: U32, +r: My.Yes(Wide(i)), +t: My.Yes(Stay(i)), +l: My.Yes(U32.is_lt(i, 128) || U32.is_lt(i, My.End(two)))) -> My.Yes(Am.Writes(two, i)):
-  K.and.i(Bool.not(My.Among([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53, 40, 41, 54, 55], i)), U32.is_lt(i, 128) || U32.is_lt(i, My.End(two)),
+  K.and.i(Bool.not(My.Among([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53, 40, 41, 54, 55, 5], i)), U32.is_lt(i, 128) || U32.is_lt(i, My.End(two)),
     Ls.with.two([1, 46, 47, 48, 49], i, not.under(U32.is_eq(1, i), U32.is_eq(3, i), My.Among([46, 47, 48, 49], i), K.and.l(Bool.not(My.Among([1, 3, 46, 47, 48, 49], i)), Bool.not(My.Among([4, 5, 2, 6, 7, 8, 9, 10, 0, 11, 12, 13, 14, 15, 52, 53], i)), r)),
       Ls.own.of(i, not.or(U32.is_eq(5, i), My.Among([2, 6, 7, 8, 9, 10, 0, 11, 12, 13, 14, 15, 52, 53], i), not.or(U32.is_eq(4, i), My.Among([5, 2, 6, 7, 8, 9, 10, 0, 11, 12, 13, 14, 15, 52, 53], i),
         K.and.r(Bool.not(My.Among([1, 3, 46, 47, 48, 49], i)), Bool.not(My.Among([4, 5, 2, 6, 7, 8, 9, 10, 0, 11, 12, 13, 14, 15, 52, 53], i)), r))), t)), l)
@@ -302,8 +303,8 @@ def reads.pages(+i: U32, +r: My.Yes(My.Reads(i))) -> My.Yes(Bool.not(U32.is_eq(3
     K.and.r(Bool.not(My.Among([1, 3, 46, 47, 48, 49], i)), Bool.not(My.Among([4, 5, 2, 6, 7, 8, 9, 10, 0, 11, 12, 13, 14, 15, 52, 53], i)) && (Bool.not(U32.is_eq(34, i)) && Bool.not(U32.is_eq(38, i))), r)))
 
 def write(+two: U32, +i: U32, +r: My.Yes(My.Reads(i)), +t: My.Yes(Stay(i)), +l: My.Yes(U32.is_lt(i, 128) || U32.is_lt(i, My.End(two)))) -> My.Yes(My.Writes(two, i)):
-  K.and.i(Bool.not(My.Among([1, 34, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53, 40, 41, 54, 55], i)), U32.is_lt(i, 128) || U32.is_lt(i, My.End(two)),
-    not.mid(U32.is_eq(1, i), U32.is_eq(34, i), My.Among([46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53, 40, 41, 54, 55], i), K.and.l(Bool.not(My.Among([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53, 40, 41, 54, 55], i)), U32.is_lt(i, 128) || U32.is_lt(i, My.End(two)), write.answer(two, i, wider(i, r), t, l)), reads.pages(i, r)), l)
+  K.and.i(Bool.not(My.Among([1, 34, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53, 40, 41, 54, 55, 5], i)), U32.is_lt(i, 128) || U32.is_lt(i, My.End(two)),
+    not.mid(U32.is_eq(1, i), U32.is_eq(34, i), My.Among([46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53, 40, 41, 54, 55, 5], i), K.and.l(Bool.not(My.Among([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53, 40, 41, 54, 55, 5], i)), U32.is_lt(i, 128) || U32.is_lt(i, My.End(two)), write.answer(two, i, wider(i, r), t, l)), reads.pages(i, r)), l)
 
 # what each turn may write, a turn that reads an answer may write
 def puts.answer(+two: U32, +i: U32, +h: My.Yes(My.Puts(two, i))) -> My.Yes(Am.Puts(two, i)):
