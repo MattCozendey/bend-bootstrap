@@ -1366,7 +1366,11 @@ J56 Meets of src/Targets/Spirv/Build/proofs/lanes_meets.bend, so Meets.law there
  X2 4 Want.alone of src/Targets/Spirv/Build/proofs/lanes_ways.bend, so Ways.law and Ways.hops.law (inner; proofs only): THE TEXTS ARE FALSE for some lists fns. They are not changed yet: the main agent must say how.
     Counterexample  lanes_hops_names.bend (5 found; that a run does so is by reading): fns has the function of the runtime with the number 16777221, and the run comes to the one with the number 5. For Alone.run this is none of fns (Fns.has compares the functions).
          For the machine it is one: a key has 24 bits of the number (Key.of of Link/impl.bend). So Enters is True behind the jump, and Want.clear says False.
-    A way out  Want.alone asks also that each function of fns is one of the program: Nt.Fun.find(I.Env.fs(ev), f) is Some. The keys of these are apart (DistinctKeys in ProgEnv). Who uses it has N.Fns of the blocks of a right program.
+         By reading, a second one: ProgEnv lets two functions of the program with the same words have one place. With one of them in fns, and a jump to the other, the same happens.
+    A way out  Want.alone asks also Nx.Apart(I.Env.fs(ev), I.Env.n(ev), fns) of lanes_hops_next.bend: no function of the program is at the place of another one that is in fns; and that each of fns is in the program (else its place may be in the middle of
+         a body, and Still of lanes_hops_clear.bend fails). With Apart, LEMMA clear of lanes_hops_clear.bend gives Want.clear (53 found).
  X2 5 Jump of src/Targets/Spirv/Build/proofs/lanes_hops.bend, so Ways.hops.law (inner, open): THE TEXT SAYS TOO LITTLE for Want.clear. It is not shown false.
     What is missing  for a goto How.ins says only that the operation is goto or goto_one. Tr.Backs(True) needs goto_one, and only the compiler knows it: Goto.put of Code/impl.bend makes goto just for no words.
-    A way out  Jump says also: a goto to a start with a word or more is goto_one. The walk that proves Ways.hops.law must carry it from the code of the function.
+    A way out  Jump says also Around of lanes_hops_clear.bend: a goto by the word hdr{0, g} with one word or more has Turn.back 1. LEMMA jump of lanes_hops_jump.bend gives it when the operation is goto_one, and the walk must carry that from the code.
+    Also  the two facts behind a turn inside (the guard) are needed where the word Run is 0 too: it is also 0 when the turns of a dispatch are used up, and the way goes on in the next one. They hold there: each turn that halts goes on by 4 words
+         (Tested of Machine/impl.bend), so it is at no start. Only the return at the depth 1 has sp 0, and no way goes over it.
