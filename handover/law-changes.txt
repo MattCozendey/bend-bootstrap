@@ -1277,3 +1277,9 @@ J54 Leads.law(q), Heads.law(q), Trap.law(q) and Puts.law(q) of src/Targets/Spirv
     Why  Clear asks that the turn to g is the return of the collector. With the number alone it may be another turn, and then both laws are false: handover/worker/x2-alone.txt, three cases
     Same A premise of Ways.law got stronger. Its user has the new facts: Tw.Twice of lane_twice.bend says them now, and its proof (lane_twice_ask.bend) had them already. That ws is not empty the user shows from the block of g, which has the word of its frame
     Proofs asked and twice of lane_twice_ask.bend, twice.near of lanes_kept_next_law.bend.
+
+ X2 2 Change.law of src/Targets/Spirv/Build/proofs/lanes_x2_ask.bend (inner, open law; proofs only; the program and the frozen laws did not change; the main agent said yes): IT SPEAKS OF THE BUFFERS THAT THE HOST MADE.
+    old  for all buffers bs
+    new  for On.Fresh(ds, n): what the last dispatch left, with a new word 0 and the turn n in the word 2
+    Why  The first lane works on only when its buffers are such (X.Heard), and the premises only read words. So buffers that read the same, but whose tree has no leaf for the word 0, were a counterexample: handover/worker/x2-change.txt
+    Same Its only user (named) has just On.Fresh(ds, t) there.
