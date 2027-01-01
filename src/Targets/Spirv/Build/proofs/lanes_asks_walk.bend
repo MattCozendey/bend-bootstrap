@@ -182,12 +182,12 @@ def nothing(+v: Mm.Buffers, b: Both, h: Both.is(v, b)) -> S.Control.is(Both.u(b)
       (_, (z4, z5)) = h
       Equal.trans(Mu(), Me.Read(u, 0, 4), Me.Read(u5, 0, 4), Some{0}, W.other(u5, 0, 5, 0, u, 0, 4, z5, {==}), W.there(v, 0, 4, 0, u5, z4))
 
-def both.size(+v: Mm.Buffers, b: Both, h: Both.is(v, b)) -> N.Size.stays(Both.w(b), Both.u(b), 0):
+def both.size(+v: Mm.Buffers, +i: U32, b: Both, h: Both.is(v, b)) -> N.Size.stays(Both.w(b), Both.u(b), i):
   match b:
     case Both{+x, +y, +a3, +a4, +w, +u5, +u}:
       ((w3, (w4, w0)), (z4, z5)) = h
-      +e1 = {Equal.trans(Mu(), W.Size(w, 0), W.Size(a4, 0), W.Size(v, 0), W.size(a4, 0, 0, 4, w, 0, w0), Equal.trans(Mu(), W.Size(a4, 0), W.Size(a3, 0), W.Size(v, 0), W.size(a3, 0, 4, y, a4, 0, w4), W.size(v, 0, 3, x, a3, 0, w3))) : {W.Size(w, 0) == W.Size(v, 0) : Mu()}}
-      Equal.trans(Mu(), W.Size(u, 0), W.Size(v, 0), W.Size(w, 0), Equal.trans(Mu(), W.Size(u, 0), W.Size(u5, 0), W.Size(v, 0), W.size(u5, 0, 5, 0, u, 0, z5), W.size(v, 0, 4, 0, u5, 0, z4)), Equal.sym(Mu(), W.Size(w, 0), W.Size(v, 0), e1))
+      +e1 = {Equal.trans(Mu(), W.Size(w, i), W.Size(a4, i), W.Size(v, i), W.size(a4, 0, 0, 4, w, i, w0), Equal.trans(Mu(), W.Size(a4, i), W.Size(a3, i), W.Size(v, i), W.size(a3, 0, 4, y, a4, i, w4), W.size(v, 0, 3, x, a3, i, w3))) : {W.Size(w, i) == W.Size(v, i) : Mu()}}
+      Equal.trans(Mu(), W.Size(u, i), W.Size(v, i), W.Size(w, i), Equal.trans(Mu(), W.Size(u, i), W.Size(u5, i), W.Size(v, i), W.size(u5, 0, 5, 0, u, i, z5), W.size(v, 0, 4, 0, u5, i, z4)), Equal.sym(Mu(), W.Size(w, i), W.Size(v, i), e1))
 
 # LEMMA. n1: how many pages the memory has, n2: the length of the arrays. The host gives nothing
 def answer(+two: Nat, +v: Mm.Buffers, +b: Both, +n1: U32, +n2: U32, +fits: Pc.Fits(Sl.Slice.size(two)), +z: S.Control.is(v, 0, 0), +s1: N.Pages.are(v, 1, n1), +s2: {W.Size(v, 2) == Some{n2} : Mu()}, +h: Both.is(v, b)) -> N.Break.puts(Both.w(b), Both.u(b), two):
@@ -196,7 +196,7 @@ def answer(+two: Nat, +v: Mm.Buffers, +b: Both, +n1: U32, +n2: U32, +fits: Pc.Fi
   +r = Nat.sub(Sl.Slice.size(two), 39n)
   ((zero(v, b, z, h), (words(23n, 23n, v, b, 5n, {==}, {==}, h), ((Inr{(five(v, b, h), Inr{(nothing(v, b, h), (meet.back(w, u, v, 1, buffers(v, b, 1, {==}, h)), meet.back(w, u, v, 2, buffers(v, b, 2, {==}, h))))})}, known(w, u, v, n1, s1, buffers(v, b, 1, {==}, h))), (Inr{four(v, b, h)}, (words(3n, 3n, v, b, 29n, {==}, {==}, h), (words(r, r, v, b, 33n, fits, refl(r), h),
     (Inl{Equal.sym(Mu(), Me.Read(w, 0, 34), Me.Read(u, 0, 34), word(v, b, 28n, {==}, h))}, (Inl{Equal.sym(Mu(), Me.Read(w, 0, 38), Me.Read(u, 0, 38), word(v, b, 32n, {==}, h))},
-      (longer(w, u, v, 1, U32.mul(n1, 16384), size.of(v, n1, s1), buffers(v, b, 1, {==}, h)), (longer(w, u, v, 2, n2, s2, buffers(v, b, 2, {==}, h)), Equal.sym(MB(), Mm.Buffers.at(w, 3), Mm.Buffers.at(u, 3), meet(w, u, v, 3, buffers(v, b, 3, {==}, h))))))))))))), (Equal.cong(MB(), Maybe<&2, Mt.Tree<Word(Nm.n32())>>, m => N.Buffer.all(m), Mm.Buffers.at(u, 2), Mm.Buffers.at(w, 2), meet.back(w, u, v, 2, buffers(v, b, 2, {==}, h))), both.size(v, b, h)))
+      (longer(w, u, v, 1, U32.mul(n1, 16384), size.of(v, n1, s1), buffers(v, b, 1, {==}, h)), (longer(w, u, v, 2, n2, s2, buffers(v, b, 2, {==}, h)), Equal.sym(MB(), Mm.Buffers.at(w, 3), Mm.Buffers.at(u, 3), meet(w, u, v, 3, buffers(v, b, 3, {==}, h))))))))))))), (Equal.cong(MB(), Maybe<&2, Mt.Tree<Word(Nm.n32())>>, m => N.Buffer.all(m), Mm.Buffers.at(u, 2), Mm.Buffers.at(w, 2), meet.back(w, u, v, 2, buffers(v, b, 2, {==}, h))), both.size(v, 0, b, h)))
 
 # the word 1 is the same in both
 def one(+v: Mm.Buffers, b: Both, h: Both.is(v, b)) -> N.Word.stays(Both.w(b), Both.u(b), 1):
@@ -212,7 +212,7 @@ def one(+v: Mm.Buffers, b: Both, h: Both.is(v, b)) -> N.Word.stays(Both.w(b), Bo
 def served(+v: Mm.Buffers, +b: Both, +h: Both.is(v, b)) -> N.Served(1n, Both.w(b), Both.u(b)):
   +w = Both.w(b)
   +u = Both.u(b)
-  ((one(v, b, h), five(v, b, h)), (Inr{(nothing(v, b, h), five(v, b, h))}, (Equal.sym(Mu(), Me.Read(w, 0, 34), Me.Read(u, 0, 34), word(v, b, 28n, {==}, h)), Equal.sym(Mu(), Me.Read(w, 0, 38), Me.Read(u, 0, 38), word(v, b, 32n, {==}, h)))))
+  ((one(v, b, h), five(v, b, h)), (Inr{(nothing(v, b, h), five(v, b, h))}, (Equal.sym(Mu(), Me.Read(w, 0, 34), Me.Read(u, 0, 34), word(v, b, 28n, {==}, h)), (Equal.sym(Mu(), Me.Read(w, 0, 38), Me.Read(u, 0, 38), word(v, b, 32n, {==}, h)), both.size(v, 2, b, h)))))
 
 # Both ends are at the same place
 # -------------------------------

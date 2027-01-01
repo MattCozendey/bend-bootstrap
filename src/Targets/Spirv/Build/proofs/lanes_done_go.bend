@@ -186,7 +186,7 @@ def laid(+z: X.Fixed, h: X.Fixed.fine(z)) -> {N.Prog.layout(X.Fixed.g(z)) == Tun
 def turn.act(a: Tr.Act, +p: St.Seg, +z: X.Fixed, +s: Fl.Step, +k: Nat, +keep: Bool, +last: Bool, +o: B.Says, +xs: X.Bs(), +zc: S.Cpu, +u: Mm.Buffers, +i: U32, +vs: B.Vars(), +as: Tr.Acts(), +m: Mm.Buffers, +more: Bool, +q: Ck.Rule, +b: Bool, +d1: S.Cpu, +m2: Mm.Buffers, +fi: X.Fixed.fine(z), +rn: B.Runs(vs, St.Two(z), zc, i), +e: S.Control.is(u, 0, 0), +pl: S.Placed(zc), +wh: Wh.Whole(m, St.Two(z)), +iv: Ds.Inv(St.Two(z), Ds.Base(), keep, last, m, u), +c: St.Came(p, z, s, o, xs, as, last, zc, m), +fe: St.Few(p, z, xs, keep, last, Wy.Turns(as), 1n+k),
   +mz: S.Control.is(m, 0, 0), h: Wa.Said(a, False{}, more, St.Part(p, z), q, Lk.Places(z), last, b, zc, m, d1, m2), +op: Wa.Opens(St.Part(p, z), zc, m), ce: Wy.Cells.at(a, False{}, St.Two(z), zc, m), le: Gc.Le(Wy.Turns(Tr.Join(as, [a])), St.Most(p, X.Fixed.x(z)))) -> Turn(p, z, s, k, o, xs, u, i, vs):
   match a h ce le:
-    case Tr.Act.turn{} Tuple{Tuple{+gs, +st}, Tuple{Tuple{+says, +pt}, Tuple{+wa, Tuple{+lk, +cn}}}} _ +le0:
+    case Tr.Act.turn{} Tuple{Tuple{+gs, +st}, Tuple{Tuple{+says, +pt}, Tuple{+wa, Tuple{Tuple{+lk, _}, +cn}}}} _ +le0:
       turn.of(p, z, s, k, keep, last, o, xs, zc, u, i, vs, as, m, d1, m2, gs, st, op, le0, Wh.turn(St.Two(z), i, more, last, q, vs, zc, m, d1, m2, gs, Xw.fits(z, fi), rn, says, lk, st, wh), c, fe,
         Ds.turned(St.Two(z), keep, last, more, q, i, vs, zc, m, d1, m2, gs, u, Xw.fits(z, fi), rn, pl, st, says, (%laid(z, fi) : Sy.Places.same(Dp.Two(_), m, m2); pt), lk, both.of(b, m2, wa, cn), iv))
     case Tr.Act.bulk{_, _} _ ce0 _:
