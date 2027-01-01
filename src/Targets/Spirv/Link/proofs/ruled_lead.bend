@@ -303,3 +303,88 @@ def call(+ru: Qr.Rule, +f: Nt.Fn, +to: U32, +b: Nat, +n: Re.Nums, +top: Nat, +ws
       call.on(ru, 8, b, n, top, ws_m, gs_r, pg, vs, ws_out, cs, bank, at, ar, r, c, m, acc, io, most, h4, hvs, hsp, Own.front.skip(m, U32.add(at, 1), hf), h0)
     case Inr{Inr{Tuple{_, Tuple{_, Tuple{eb, _}}}}} _:
       K.ft(CallDone(ru, Nat.add(b, 2n), n, top, ws_m, gs_r, pg, vs, ws_out, cs, bank, to, ar, r, c, m, acc, io, most), Equal.trans(Bool, True{}, Ly.Fn.is_bulk(f), False{}, Equal.sym(Bool, Ly.Fn.is_bulk(f), True{}, eb), hb))
+
+# The links are behind the frames (Far of ./ruled_keep.bend)
+# ----------------------------------------------------------
+
+def less.no(+t: Nat, +z: Nat, +i: Nat, +b: Nat, +hi: Li.Le(i, 128n), +fz: {N.fits(Nu.n30(), z) == True{} : Bool}, +lz: Li.Le(Nat.double(Nat.add(Nu.n64(), Nat.mul(Nu.n16(), t))), z), +hb: Li.Le(b, Nat.double(Nat.add(Nu.n64(), Nat.mul(Nu.n16(), t)))),
+  +ge: Li.Le(b, Nat.add(Sl.Slice.links(t), i))) -> {U32.is_lt(U32.add(Gr.U(Sl.Slice.links(t)), Gr.U(i)), Gr.U(b)) == False{} : Bool}:
+  +a = Nat.add(Sl.Slice.links(t), i)
+  +fa = {N.fits.le(Nu.n31(), a, Nat.double(z), Li.le([t, z, i], [Li.Two{Li.E.d{Li.E.a{Li.E.k{Nu.n64()}, Many(16n)}}, Li.E.v{1n}}, Li.Two{Li.E.d{Li.E.a{Li.E.k{Nu.n64()}, Many(16n)}}, Li.E.v{1n}}, Li.Two{Li.E.v{2n}, Li.E.k{128n}}],
+      Li.E.a{Li.E.a{Li.E.k{128n}, Many(32n)}, Li.E.v{2n}}, Li.E.d{Li.E.v{1n}}, (lz, (lz, (hi, Unit{}))), {==}), Q.fits.double(z, Nu.n30(), fz)) : {N.fits(Nu.n31(), a) == True{} : Bool}}
+  %Gr.nat(Sl.Slice.links(t), i) : {U32.is_lt(_, Gr.U(b)) == False{} : Bool}
+  Fn.lt.no(a, b, Fn.small(Nu.n31(), a, {==}, fa), Fn.small(Nu.n30(), b, {==}, N.fits.le(Nu.n30(), b, z, K.le.trans(b, Nat.double(Nat.add(Nu.n64(), Nat.mul(Nu.n16(), t))), z, hb, lz), fz)), ge)
+
+def under.no(+top: Nat, +z: Nat, +i: Nat, +hi: Li.Le(i, 128n), +fz: {N.fits(Nu.n30(), z) == True{} : Bool}, +lz: Li.Le(Nat.double(Fr.Frame.end(top)), z)) -> {My.Under(U32.from_nat(Nat.double(top)), Link(U32.from_nat(Nat.double(top)), i)) == False{} : Bool}:
+  +t = Nat.double(top)
+  +ft = Fn.small(Nu.n30(), t, {==}, N.fits.le(Nu.n30(), t, z, Li.le([t, z], [Li.Two{Li.E.d{Li.E.a{Li.E.k{Nu.n64()}, Many(16n)}}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.v{1n}, (lz, Unit{}), {==}), fz))
+  %Equal.sym(U32, My.End(U32.from_nat(t)), Gr.U(Nat.double(Fr.Frame.end(top))), Ms.end(top, ft)) : {(U32.is_lt(Link(U32.from_nat(t), i), 128) || U32.is_lt(Link(U32.from_nat(t), i), _)) == False{} : Bool}
+  %Equal.sym(Nat, U32.to_nat(U32.from_nat(t)), t, width(t, z, fz, lz)) : {(U32.is_lt(U32.add(Gr.U(Sl.Slice.links(_)), Gr.U(i)), 128) || U32.is_lt(U32.add(Gr.U(Sl.Slice.links(_)), Gr.U(i)), Gr.U(Nat.double(Fr.Frame.end(top))))) == False{} : Bool}
+  %Equal.sym(Bool, U32.is_lt(U32.add(Gr.U(Sl.Slice.links(t)), Gr.U(i)), 128), False{}, less.no(t, z, i, 128n, hi, fz, lz, Li.le([t], [], Li.E.k{128n}, Li.E.d{Li.E.a{Li.E.k{Nu.n64()}, Many(16n)}}, Unit{}, {==}), Li.le([t, i], [], Li.E.k{128n}, Li.E.a{Li.E.a{Li.E.k{128n}, Many(32n)}, Li.E.v{1n}}, Unit{}, {==}))) :
+    {(_ || U32.is_lt(U32.add(Gr.U(Sl.Slice.links(t)), Gr.U(i)), Gr.U(Nat.double(Fr.Frame.end(top))))) == False{} : Bool}
+  less.no(t, z, i, Nat.double(Fr.Frame.end(top)), hi, fz, lz, K.le.refl(Nat.double(Fr.Frame.end(top))), Li.le([t, i], [], Li.E.d{Li.E.a{Li.E.k{Nu.n64()}, Many(16n)}}, Li.E.a{Li.E.a{Li.E.k{128n}, Many(32n)}, Li.E.v{1n}}, Unit{}, {==}))
+
+def out.link(+top: Nat, +z: Nat, +i: Nat, +hi: Li.Le(i, 128n), +fz: {N.fits(Nu.n30(), z) == True{} : Bool}, +lz: Li.Le(Nat.double(Fr.Frame.end(top)), z)) -> {Kq.Out(U32.from_nat(Nat.double(top)), Link(U32.from_nat(Nat.double(top)), i)) == True{} : Bool}:
+  +w = U32.from_nat(Nat.double(top))
+  %Equal.sym(Bool, U32.is_lt(Link(w, i), 12), False{}, far.word(top, z, i, hi, fz, lz)) : {(Bool.not(_) && Bool.not(My.Under(w, Link(w, i)))) == True{} : Bool}
+  %Equal.sym(Bool, My.Under(w, Link(w, i)), False{}, under.no(top, z, i, hi, fz, lz)) : {Bool.not(_) == True{} : Bool}
+  {==}
+
+def far(+m: Mm.Buffers, +top: Nat, hr: Fr.Room(m, top)) -> {Kq.Far(U32.from_nat(Nat.double(top))) == True{} : Bool}:
+  (sp, rt) = hr
+  (+z, h1) = sp
+  (_, h2) = h1
+  (+fz, +lz) = h2
+  +w = U32.from_nat(Nat.double(top))
+  K.and.i(Kq.Out(w, Link(w, 96n)), Kq.Out(w, Link(w, 97n)), out.link(top, z, 96n, {==}, fz, lz), out.link(top, z, 97n, {==}, fz, lz))
+
+# no cell is half moved, for the frames that the code says
+def done.of(+two: U32, +m: Mm.Buffers, +top: Nat, +r4: F.At(m, 3, 4, two), +hr: Fr.Room(m, top), h: Kq.Done(m)) -> Done(two, m):
+  +w = U32.from_nat(Nat.double(top))
+  +rt = K.p2.snd(Fr.Space(m, 0, Fr.Frame.end(top)), F.At(m, 3, 4, w), hr)
+  +h1 = {(%Kq.two.is(m, w, rt) : {Kq.Whole.at(_, m) == True{} : Bool}; h) : {Kq.Whole.at(w, m) == True{} : Bool}}
+  %K.some.inj(U32, w, two, Equal.trans(Maybe<&2, U32>, Some{w}, Me.Read(m, 3, 4), Some{two}, Equal.sym(Maybe<&2, U32>, Me.Read(m, 3, 4), Some{w}, rt), r4)) : Done(_, m)
+  (%far(m, top, hr) : {Bool.pick(Bool, _, Mk.Whole(m, U32.to_nat(w)), True{}) == True{} : Bool}; h1)
+
+def call.drop(+ru: Qr.Rule, +b: Nat, +n: Re.Nums, +top: Nat, +ws_m: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat, +vs: List<&2, Nt.Wd>, +ws_out: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool, +at: U32, +ar: Nat, +r: Cd.Out,
+  +c: Md.Cfg, +m: Mm.Buffers, +acc: U32, +io: Sp.Streams, +most: U32, h: CallDone(ru, b, n, top, ws_m, gs_r, pg, vs, ws_out, cs, bank, at, ar, r, c, m, acc, io, most)) -> Isq.CallOut5(ru, b, n, top, ws_m, gs_r, pg, vs, ws_out, cs, bank, at, ar, r, c, m, acc, io, most):
+  (+k2, (+m2, (+pc2, (+kc2, (_, x))))) = h
+  (k2, (m2, (pc2, (kc2, x))))
+
+def jump.drop(+ru: Qr.Rule, +b: Nat, +n: Re.Nums, +top: Nat, +two: U32, +ws_m: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat, +ws_out: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool, +at: U32,
+  +c: Md.Cfg, +m: Mm.Buffers, +acc: U32, +io: Sp.Streams, +most: U32, h: JumpDone(ru, b, n, top, two, ws_m, gs_r, pg, ws_out, cs, bank, at, c, m, acc, io, most)) -> Isq.JumpOut5(ru, b, n, top, two, ws_m, gs_r, pg, ws_out, cs, bank, at, c, m, acc, io, most):
+  (+k2, (+m2, (_, x))) = h
+  (k2, (m2, x))
+
+# the same for a call and a jump to a function without a mark, from a memory where no cell is half moved (Kq.Done)
+def call.of(+ru: Qr.Rule, +f: Nt.Fn, +to: U32, +b: Nat, +n: Re.Nums, +top: Nat, +ws_m: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat, +vs: List<&2, Nt.Wd>, +ws_out: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool, +at: U32, +ar: Nat, +r: Cd.Out,
+  +c: Md.Cfg, +m: Mm.Buffers, +acc: U32, +io: Sp.Streams, +most: U32, +h4: Li.Le(4n, top), +hvs: Li.Le(Nv.Wds.length(ws_out), top), +hsp: Li.Le(2n+Fr.Depth(cs), Nu.n16()), +hb: {Ly.Fn.is_bulk(f) == False{} : Bool}, +dn: Kq.Done(m), hl: Ly.Lead(f, m, at, to),
+  h: Isq.CallOut5(ru, b, n, top, ws_m, gs_r, pg, vs, ws_out, cs, bank, at, ar, r, c, m, acc, io, most)) ->
+  Isq.CallOut5(ru, Nat.add(b, 2n), n, top, ws_m, gs_r, pg, vs, ws_out, cs, bank, to, ar, r, c, m, acc, io, most):
+  (+k1, (+m1, (+pc, (+kc, (+hge, (+hk, (+s3, (hd, (hbr, (+si, at1)))))))))) = h
+  +two = U32.from_nat(Nat.double(top))
+  +c2 = {Con{Fr.Saved{pc, bank, vs}, cs} : List<&2, Fr.Saved>}
+  +s = {Nt.State{ws_m, gs_r, pg, Md.Max(most), Nil{}} : Nt.State}
+  +hi = Ic.state_inv.inv(n, top, two, ws_m, gs_r, pg, Md.Max(most), ws_out, c2, False{}, m1, most, si)
+  call.drop(ru, Nat.add(b, 2n), n, top, ws_m, gs_r, pg, vs, ws_out, cs, bank, to, ar, r, c, m, acc, io, most, call(ru, f, to, b, n, top, ws_m, gs_r, pg, vs, ws_out, cs, bank, at, ar, r, c, m, acc, io, most, h4, hvs, hsp, hb, hl,
+    (k1, (m1, (pc, (kc, (done.of(two, m1, top, Sp.inv.r4(n, top, two, s, ws_out, c2, False{}, m1, hi), Sp.inv.room(n, top, two, s, ws_out, c2, False{}, m1, hi), Kq.done(m, m1, s3, dn)), (hge, (hk, (s3, (hd, (hbr, (si, at1)))))))))))))
+
+def jump.of(+ru: Qr.Rule, +f: Nt.Fn, +to: U32, +b: Nat, +n: Re.Nums, +top: Nat, +two: U32, +ws_m: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat, +ws_out: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool, +at: U32,
+  +c: Md.Cfg, +m: Mm.Buffers, +acc: U32, +io: Sp.Streams, +most: U32, +h4: Li.Le(4n, top), +hvs: Li.Le(Nv.Wds.length(ws_out), top), +hsp: Li.Le(1n+Fr.Depth(cs), Nu.n16()), +hb: {Ly.Fn.is_bulk(f) == False{} : Bool}, +dn: Kq.Done(m), hl: Ly.Lead(f, m, at, to),
+  h: Isq.JumpOut5(ru, b, n, top, two, ws_m, gs_r, pg, ws_out, cs, bank, at, c, m, acc, io, most)) ->
+  Isq.JumpOut5(ru, Nat.add(b, 2n), n, top, two, ws_m, gs_r, pg, ws_out, cs, bank, to, c, m, acc, io, most):
+  (+k1, (+m1, (+hge, (+hk, (+s3, (+si, at1)))))) = h
+  +s = {Nt.State{ws_m, gs_r, pg, Md.Max(most), Nil{}} : Nt.State}
+  +hi = Ic.state_inv.inv(n, top, two, ws_m, gs_r, pg, Md.Max(most), ws_out, cs, Bool.not(bank), m1, most, si)
+  jump.drop(ru, Nat.add(b, 2n), n, top, two, ws_m, gs_r, pg, ws_out, cs, bank, to, c, m, acc, io, most, jump(ru, f, to, b, n, top, two, ws_m, gs_r, pg, ws_out, cs, bank, at, c, m, acc, io, most, h4, hvs, hsp, hb, hl,
+    (k1, (m1, (done.of(two, m1, top, Sp.inv.r4(n, top, two, s, ws_out, cs, Bool.not(bank), m1, hi), Sp.inv.room(n, top, two, s, ws_out, cs, Bool.not(bank), m1, hi), Kq.done(m, m1, s3, dn)), (hge, (hk, (s3, (si, at1)))))))))
+
+# the way to the code of a function of the runtime is as it was
+def lead.same(+u: Nat, +m: Mm.Buffers, +m1: Mm.Buffers, +at: U32, +to: U32, +s: Kq.Same3(m, m1), h: Ly.Lead(Nt.Fn.rt{u}, m, at, to)) -> Ly.Lead(Nt.Fn.rt{u}, m1, at, to):
+  match h:
+    case Inl{e}:
+      Inl{e}
+    case Inr{Inl{Tuple{d, _}}}:
+      K.ff(Ly.Lead(Nt.Fn.rt{u}, m1, at, to), d)
+    case Inr{Inr{Tuple{+k, Tuple{hk, Tuple{hb, Tuple{sk, e}}}}}}:
+      Inr{Inr{(k, (hk, (hb, (Kq.skip(k, 4, m, m1, U32.add(at, 1), s, sk), e))))}}
