@@ -1073,3 +1073,9 @@ X15 (PROGRAM and proofs; no frozen law text changes) The first lane takes its wi
     What it costs: no law gets a new premise. Rest.law is used with a wider Keeps, so it says more. The proofs use that no cell, note or space of another lane is there: S.Cells.fine (the word 0 to 3 are free, and all is below the old space of the first
          lane) and N.Cells.real. Lemmas: lanes_rest_ahead.bend.
     Cells.step keeps Own.spans: what the state says of the memory did not change.
+
+ J48 The pass behind a jump with its cells named, src/Targets/Spirv/Build/proofs/lanes_lane_named.bend (proofs only; the program and the frozen laws did not change).
+    old  Halts.law, Wants.law and Shows.law of lanes_lane_call.bend: from Called, which hides the cells, to L.Over and L.Goal, which hide them too
+    new  Halts.at, Wants.at and Shows.at: the same, with the cells, the tasks and the saved state named before (Called.at), and the end as Ends of lanes_stay_kind.bend (After.at, Over.at). They say more at the end, and they ask nothing more.
+    Why  Goes of lanes_stay_kind.bend asks how the cells behind a turn belong to those before it. A jump goes through these three laws, and there the cells were lost.
+    The old three follow from them: LEMMAS halts, wants, shows of lanes_lane_named.bend.

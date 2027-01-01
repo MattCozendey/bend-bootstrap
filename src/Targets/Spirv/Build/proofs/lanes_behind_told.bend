@@ -19,6 +19,7 @@ import ../../Machine/impl.bend as Ma
 import ../../Machine/group.bend as G
 import ../../Machine/proofs/lets.bend as Le
 import ../../Machine/proofs/group_turn.bend as Gt
+import ./lanes_tasks_entries.bend as E
 import ./lanes_on_view.bend as V
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
@@ -99,7 +100,7 @@ def Es() -> Data:
   List<&2, S.Entry>
 
 def Told(+bs: S.Blocks(), +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es()) -> Data:
-  Gc.And(Jf.Owned(own, S.Point.call{c}), Gc.Alt({S.Call.is_own(own, c) == True{} : Bool}, We9.Entries.open(es, bs, S.Point.call{c}, We9.Own.frames(own))))
+  Gc.And(Jf.Owned(own, S.Point.call{c}), Gc.And(Gc.Alt({S.Call.is_own(own, c) == True{} : Bool}, We9.Entries.open(es, bs, S.Point.call{c}, We9.Own.frames(own))), Gc.Le(S.Own.depth(own), N.Entries.deep(es, S.Own.depth(own)))))
 
 # The offers
 # ----------
@@ -174,6 +175,27 @@ def offers(b: Bool, +own: Maybe<&2, S.Own>, +bl: S.Blocks(), +s: Fl.Step, +c: Ss
       right(S.Entries.fine(es, bl, s, S.Point.call{c}, S.Own.depth(own)), We9.Entries.open(es, bl, S.Point.call{c}, We9.Own.frames(own)), {S.Call.is_own(own, c) == True{} : Bool},
         entries(es, bl, s, S.Point.call{c}, S.Own.depth(own), We9.Own.frames(own), Op.own.deep(own), above(own, S.Point.call{c}, k, e), h))
 
+# the last entry is not below the own offer
+def more(-A: Type, -C: Type, +n: Nat, +u: Nat, +d: Nat, +e: Nat, +a: Gc.Le(n, u), +i: Gc.Le(u, d), b: A, x: C & Gc.Le(d, e)) -> (Gc.Le(n, u) & (A & C)) & Gc.Le(n, e):
+  (c, +g) = x
+  ((a, (b, c)), K.le.trans(n, d, e, K.le.trans(n, u, d, a, i), g))
+
+def deeps(es: Es(), +n: Nat, +bs: S.Blocks(), +s: Fl.Step, +p: S.Point, h: S.Entries.fine(es, bs, s, p, n)) -> S.Entries.fine(es, bs, s, p, n) & Gc.Le(n, N.Entries.deep(es, n)):
+  match es:
+    case Nil{}:
+      (Unit{}, K.le.refl(n))
+    case Con{+e, +rest}:
+      (+a, (b, c)) = h
+      more(S.Entry.fine(bs, s, p, e), S.Entries.fine(rest, bs, s, p, S.Entry.depth(e)), n, E.Len(S.Entry.under(e)), S.Entry.depth(e), N.Entries.deep(rest, S.Entry.depth(e)), a, E.le.pred(E.Len(S.Entry.under(e)), S.Entry.depth(e), E.under.depth(e)), b, deeps(rest, S.Entry.depth(e), bs, s, p, c))
+
+def both.of(-A: Type, -B: Data, -C: Data, +b: B, x: A & C) -> A & Gc.And(B, C):
+  (a, c) = x
+  (a, (b, c))
+
+def both(-A: Type, -B: Data, -C: Data, x: A & B, f: (A -> A & C)) -> A & Gc.And(B, C):
+  (a, +b) = x
+  both.of(A, B, C, b, f(a))
+
 def task.both(-A: Type, -B: Type, -C: Type, -K: Data, -D: Data, a: A, b: B, k: K, x: C & D) -> (A & (B & C)) & Gc.And(K, D):
   (c, d) = x
   ((a, (b, c)), (k, d))
@@ -182,7 +204,9 @@ def task.of(+bs: S.Blocks(), +s: Fl.Step, +own: Maybe<&2, S.Own>, +l: Nat, +c: S
   S.Task.fine(bs, s, Nc.Runs(l, own, c, es)) & Told(bs, own, c, es):
   (a, +k) = x
   task.both(S.Task.comes(bs, s, own, S.Point.call{c}), S.Point.suits(bs, S.Point.call{c}, S.Hand.runs{l}), S.Entries.fine(es, bs, S.Task.start(bs, s, own), S.Point.call{c}, S.Own.depth(own)), Jf.Owned(own, S.Point.call{c}),
-    Gc.Alt({S.Call.is_own(own, c) == True{} : Bool}, We9.Entries.open(es, bs, S.Point.call{c}, We9.Own.frames(own))), a, b, k, offers(S.Call.is_own(own, c), own, bs, S.Task.start(bs, s, own), c, es, {==}, k, d))
+    Gc.And(Gc.Alt({S.Call.is_own(own, c) == True{} : Bool}, We9.Entries.open(es, bs, S.Point.call{c}, We9.Own.frames(own))), Gc.Le(S.Own.depth(own), N.Entries.deep(es, S.Own.depth(own)))), a, b, k,
+    both(S.Entries.fine(es, bs, S.Task.start(bs, s, own), S.Point.call{c}, S.Own.depth(own)), Gc.Alt({S.Call.is_own(own, c) == True{} : Bool}, We9.Entries.open(es, bs, S.Point.call{c}, We9.Own.frames(own))), Gc.Le(S.Own.depth(own), N.Entries.deep(es, S.Own.depth(own))),
+      offers(S.Call.is_own(own, c), own, bs, S.Task.start(bs, s, own), c, es, {==}, k, d), f => deeps(es, S.Own.depth(own), bs, S.Task.start(bs, s, own), S.Point.call{c}, f)))
 
 def task(+bs: S.Blocks(), +s: Fl.Step, +own: Maybe<&2, S.Own>, +l: Nat, +c: Ss.Call, +es: Es(), h: S.Task.fine(bs, s, Nc.Runs(l, own, c, es))) -> S.Task.fine(bs, s, Nc.Runs(l, own, c, es)) & Told(bs, own, c, es):
   (a, (b, d)) = h
