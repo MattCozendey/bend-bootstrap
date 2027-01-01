@@ -810,13 +810,14 @@ def Below() -> Sh.Code:
 
 # this lane leaves: the record of the last entry says so from the next dispatch on. When the result comes in this one, the lane still takes it.
 # What it writes for that has 192 bytes, and past the end of the nursery there are 512
+# The first lane forgets that its memory is short: the host gives no memory in the dispatch in which it leaves
 def Leave() -> Sh.Code:
   Sh.Code.if{Ma.Lt(Ma.Add(Reg(18), K(320)), Reg(16)), GiveUp(), Hold(Last(1), K(5), Root.put(Ma.Sub(V(Ent()), K(1)), V(GL()), V(GH()), Ma.Let(U0(), Reg(16),
     Rec.put(V(U0()), K(0), Ma.Sub(V(Ent()), K(1)), Rec.put(V(U0()), K(2), V(GL()), Rec.put(V(U0()), K(3), V(GH()),
       Seq(Each(~(i => When(Ma.Lt(Ma.Add(K(i), K(1)), V(Ent())), Ma.Let(T(), Root(K(i)), Rec.put(V(U0()), K(U32.add(4, U32.shln(i, 2n))), Sh.Exp.at{1, V(T())}, Rec.put(V(U0()), K(U32.add(5, U32.shln(i, 2n))), Sh.Exp.at{1, Ma.Add(V(T()), K(1))},
           Rec.put(V(U0()), K(U32.add(6, U32.shln(i, 2n))), Entry.rec(K(i)), Rec.put(V(U0()), K(U32.add(7, U32.shln(i, 2n))), Entry.phase(K(i)), Ma.End()))))))), Entries(), 0),
         Rec.put(M(Last(0)), K(8), V(U0()), Rec.put(M(Last(0)), Ma.Add(K(6), Later()), K(1), Ma.Put(0, K(16), Ma.Add(V(U0()), K(192)),
-          Seq(Show(), Hold(K(17), K(4), Ma.Let(Join(), K(1), Ma.Let(Ma.Next(), V(Ma.Pc()), Ma.Let(Ma.Many.var(), K(0), Ma.Let(Taken(), K(1), Ma.Let(Ma.Run(), K(0), Ma.End()))))))))))))))))), Ma.End()}
+          Seq(Show(), Hold(K(17), K(4), Hold(K(At.short()), K(0), Ma.Let(Join(), K(1), Ma.Let(Ma.Next(), V(Ma.Pc()), Ma.Let(Ma.Many.var(), K(0), Ma.Let(Taken(), K(1), Ma.Let(Ma.Run(), K(0), Ma.End())))))))))))))))))), Ma.End()}
 
 # The first lane parks its place
 # ------------------------------
@@ -1035,16 +1036,16 @@ def Halt(+f: Sh.Exp) -> Sh.Code:
 def Arrays.clear() -> Sh.Code:
   When(V(Flat()), Ma.Let(Flat(), K(0), Each(~(i => When(Ma.Ne(K(U32.shrn(i, 1n)), K(1)), Ma.Put(2, K(i), K(0), Ma.End()))), 14n, 0)))
 
-# go back to the checkpoint, with one lane until the end of the turn. It has the low halves of to and full: past 2^32 they are too small then, and the old space moves earlier
+# go back to the checkpoint, with one lane until the end of the turn, and no wish for more memory. It has the low halves of to and full: past 2^32 they are too small then, and the old space moves earlier
 def Back.go() -> Sh.Code:
-  Hold(K(At.last()), K(0), Hold(K(At.park()), K(0), Hold(K(At.solo()), K(0), Hold(K(17), K(0), Ma.Let(Aside(), K(0), Epoch.next(Mode.put(Mode.off(), Ma.Let(Allowed(), K(0), Ma.Let(Wish(), K(0), Ma.Let(Ent(), K(0),
+  Hold(K(At.short()), K(0), Hold(K(At.last()), K(0), Hold(K(At.park()), K(0), Hold(K(At.solo()), K(0), Hold(K(17), K(0), Ma.Let(Aside(), K(0), Epoch.next(Mode.put(Mode.off(), Ma.Let(Allowed(), K(0), Ma.Let(Wish(), K(0), Ma.Let(Ent(), K(0),
     Ma.Put(0, K(Reg.start()), K(Start.bytes()), Ma.Put(0, K(Reg.lim()), K(Lim.bytes()), Ma.Put(0, K(16), K(Start.bytes()), Ma.Put(0, K(18), K(Lim.bytes()), Hold(K(At.ground()), K(0), Hold(K(At.hole()), K(0), Ma.Let(Early.var(), K(0), Ma.Put(0, K(Reg.slide()), K(Old.bytes()), Ma.Put(0, K(Reg.old()), K(Old.bytes()), Ma.Put(0, K(Reg.gaps()), K(0),
       Ma.Put(0, K(20), M(K(U32.add(At.back(), 2))), Ends.put(K(0), K(0), Ma.Put(0, K(22), M(K(U32.add(At.back(), 3))), Ma.Put(0, K(24), M(K(U32.add(At.back(), 4))), Ma.Put(0, K(26), M(K(U32.add(At.back(), 5))),
         Seq(Forget(), Seq(Tops(), Seq(Arrays.clear(),
           Ma.Let(Ma.Sp(), K(1), Ma.Let(Ma.Fp(), Ma.Deep(K(1)), Ma.Let(Ma.Alt(), Ma.Add(V(Ma.Fp()), Ma.Shr(V(Ma.Two()), 1)), Ma.Let(Ma.Acc(), None32(),
             Ma.Let(U0(), Ma.Shl(V(Ma.Fp()), 1), Ma.Let(T(), M(K(U32.add(At.back(), 1))),
               Ma.Put(0, V(U0()), M(K(At.back())), Ma.Put(0, Ma.Add(V(U0()), K(1)), K(0), Ma.Put(0, Ma.Add(V(U0()), K(2)), V(T()), Ma.Put(0, Ma.Add(V(U0()), K(3)), K(1920),
-                Ma.Let(Ma.Next(), Ma.Add(Sh.Exp.at{3, Ma.Add(Sh.Exp.at{3, K(1)}, Ma.Add(Sh.Exp.at{3, V(T())}, K(42)))}, K(1)), Ma.End())))))))))))))))))))))))))))))))))))))))
+                Ma.Let(Ma.Next(), Ma.Add(Sh.Exp.at{3, Ma.Add(Sh.Exp.at{3, K(1)}, Ma.Add(Sh.Exp.at{3, V(T())}, K(42)))}, K(1)), Ma.End()))))))))))))))))))))))))))))))))))))))))
 
 # the nursery after a collection, when shown cells left little of it: another one. A lane that gets none would collect again and again. So a
 # helper gives up, and its piece is full, and the first lane asks for more memory. With arrays the old space must not move: a sweep reads it from its start on

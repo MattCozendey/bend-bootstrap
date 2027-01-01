@@ -904,12 +904,28 @@ def Room.rests(+n: Lr.Nums, cs: S.Cells, +v: Mm.Buffers, +s: S.Space) -> Data:
       Gc.And(Space.idle(n, v, s), Gc.And(Hp.Ex(Nat, k => Room.now(m, s, k)),
         Hp.Ex(Nat, a => Hp.Ex(Nat, x => Gc.And(Ls.Has(n, Nt.Wd.num{a}, v, 1, Nat.sub(S.Space.watch(s, 0n), 1n)), Ls.Has(n, Nt.Wd.num{x}, v, 1, S.Space.watch(s, 958n)))))))
 
+# The first lane asks the host for nothing, and will not before it goes on in the program: it is not short of memory, the program has no question, and it does not wait for its pieces. The host makes no buffer longer then. Leave and Back.go of
+# ../../Machine/group.bend take the wish for memory back
+def Silent(+v: Mm.Buffers, +two: Nat) -> Data:
+  Gc.And(Hp.Ex(U32, m => Gc.And(S.Link.is(v, two, G.At.mode(), m), {U32.is_eq(m, G.Mode.asked()) == False{} : Bool})), Gc.And(S.Link.is(v, two, G.At.short(), 0), S.Link.is(v, two, G.At.asks(), 0)))
+
+def Silent.lane(l: Nat, +v: Mm.Buffers, +two: Nat) -> Data:
+  match l:
+    case 0n:
+      Silent(v, two)
+    case 1n+_:
+      Unit
+
+# the program asks for no pages of the arrays
+def Asks.flat.no(+v: Mm.Buffers, +two: Nat) -> Data:
+  Hp.Ex(U32, a => Gc.And(S.Link.is(v, two, G.At.asks(), a), {U32.is_eq(a, 2) == False{} : Bool}))
+
 # as S.Lane.leaves. m, ks: as in Lane.goes. The lane may give its offer up, and somebody else may end it: then it has no task any more, and nobody cleans its registers. So they say a space without a task already
 def Lane.leaves(+g: Prog, +l: Nat, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +r: Nc.Beside, +fs: S.Frames(), +id: Nat, +cs: S.Cells, +s: S.Space, +v: Mm.Buffers) -> Data:
   +two = Prog.two(g)
   +k = Gr.U(Nat.add(S.Own.count(own), 1n+List.length(&2, S.Entry, es)))
   Hp.Ex(S.Cpu, x => Hp.Ex(Mm.Buffers, u => Hp.Ex(List<&2, Nt.Wd>, m => Hp.Ex(List<&2, Gc.Spot>, ks => Gc.And(Se.Lane.held(l, Prog.layout(g), ks, cs, s, m, u, v, two), Gc.And(Scan.same(u, v, two), Gc.And(S.Cpu.stands(x, v), Gc.And(Lane.jumps(g, l, own, es, r, fs, x, u, Se.Cells.seen(cs, m, ks), s),
-    Gc.And(S.Link.is(v, two, 17, 4), Gc.And(S.Link.is(v, two, 21, 1), Gc.And(Gc.And(S.Link.is(v, two, 20, k), Gc.And(S.Link.is(v, two, 44, k), S.Link.is(v, two, 45, k))), Gc.And(Waits.at(v, two, own, es, id), Gc.And(Space.regs(Prog.nums(g), v, s), Room.rests(Prog.nums(g), cs, v, s))))))))))))))
+    Gc.And(Gc.And(S.Link.is(v, two, 17, 4), Silent.lane(l, v, two)), Gc.And(S.Link.is(v, two, 21, 1), Gc.And(Gc.And(S.Link.is(v, two, 20, k), Gc.And(S.Link.is(v, two, 44, k), S.Link.is(v, two, 45, k))), Gc.And(Waits.at(v, two, own, es, id), Gc.And(Space.regs(Prog.nums(g), v, s), Room.rests(Prog.nums(g), cs, v, s))))))))))))))
 
 # the memory of the first lane when it comes back to its place: all that it showed stays, and all else is free (Clean of ../../Machine/group.bend)
 def Space.clean(s: S.Space, +end: Nat, +next: Nt.Wd) -> S.Space:
@@ -935,7 +951,7 @@ def Pieces.before(+bs: Mm.Buffers, +two: Nat, +a: Nat) -> Data:
 def Root.parks(+g: Prog, +es: List<&2, S.Entry>, +r: Nc.Beside, +fs: S.Frames(), +id: Nat, +said: List<&2, Nat>, +cs: S.Cells, +s: S.Space, +v: Mm.Buffers) -> Data:
   +two = Prog.two(g)
   +k = {1n+List.length(&2, S.Entry, es) : Nat}
-  Hp.Ex(Nat, a => Hp.Ex(S.Cpu, x => Hp.Ex(Mm.Buffers, u => Hp.Ex(List<&2, Nt.Wd>, m => Hp.Ex(List<&2, Gc.Spot>, ks => Hp.Ex(U32, rs => Gc.And(S.Link.is(v, two, G.At.park(), S.Bytes(a)), Gc.And(S.Link.is(v, two, G.At.wait(), S.Bytes(id)), Gc.And(Gc.And(Gc.Spots.has(Cells.notes(cs), a, Nat.add(24n, two)), Gc.And(Pieces.before(v, two, a), {Me.Read(v, 2, 0) == Some{0} : Maybe<&2, U32>})),
+  Hp.Ex(Nat, a => Hp.Ex(S.Cpu, x => Hp.Ex(Mm.Buffers, u => Hp.Ex(List<&2, Nt.Wd>, m => Hp.Ex(List<&2, Gc.Spot>, ks => Hp.Ex(U32, rs => Gc.And(S.Link.is(v, two, G.At.park(), S.Bytes(a)), Gc.And(Gc.And(S.Link.is(v, two, G.At.wait(), S.Bytes(id)), Asks.flat.no(v, two)), Gc.And(Gc.And(Gc.Spots.has(Cells.notes(cs), a, Nat.add(24n, two)), Gc.And(Pieces.before(v, two, a), {Me.Read(v, 2, 0) == Some{0} : Maybe<&2, U32>})),
     Gc.And(S.Parked.at(Prog.old(g), a, x, u, v), Gc.And(Gc.And(S.Note.is(v, Nat.add(a, two), 32, Gr.U(k)), Gc.And(S.Note.is(v, Nat.add(a, two), 33, Gr.U(k)), Gc.And(S.Note.is(v, Nat.add(a, two), 34, Gr.U(k)), Gc.And(S.Note.is(v, Nat.add(a, two), 35, rs), Gc.And(S.Words.both(16n, u, 1, Nat.double(S.Space.watch(s, 0n)), v, 1, Nat.add(Nat.double(Nat.add(a, two)), 16n)), Gc.And({Me.Read(v, 1, U32.add(Ls.At(Nat.sub(S.Space.watch(s, 0n), 1n)), 1)) == Some{0} : Maybe<&2, U32>}, {Me.Read(v, 1, U32.add(Ls.At(S.Space.watch(s, 958n)), 1)) == Some{0} : Maybe<&2, U32>})))))),
       Gc.And(Gc.And(Gc.Le(k, Offers.most()), Gc.And(Ready.now(rs, 0n, es, said), Waits.at(u, two, None{}, es, id))), Gc.And(Gc.And(Se.Lane.memory(ks, cs, m), Gc.And(Sc.Buffer.same(u, v, 2), Sc.Buffer.same(u, v, 3))), Hp.Ex(Nat, end => Hp.Ex(Nt.Wd, next => Lane.jumps(g, 0n, None{}, es, r, fs, x, u, Se.Cells.seen(cs, m, ks), Space.clean(s, end, next)))))))))))))))))
 
@@ -1111,7 +1127,7 @@ def Lane.comes.far(+i: Maybe<&2, Far>, g: Prog, +l: Nat, +own: Maybe<&2, S.Own>,
   match g:
     case Prog{_, +n, +y, +top, +two, +ms}:
       Gc.And(Gc.And({l == 0n : Nat}, Gc.And({own == None{} : Maybe<&2, S.Own>}, {es == Nil{} : List<&2, S.Entry>})), Hp.Ex(S.Cpu, x => Hp.Ex(Mm.Buffers, u => Hp.Ex(Nat, j => Hp.Ex(Nt.Wd, k => Asked(i, l, Far.to{j},
-        Gc.And(Gc.And(S.Cpu.stands(x, v), Gc.And(Loads.same(S.Cells.mem(cs), u, v, two), Gc.And(Scan.same(u, v, two), Gc.And(S.Control.is(u, 0, 0), Hp.Ex(U32, m => Gc.And(S.Link.is(v, two, G.At.mode(), m), {U32.is_eq(m, G.Mode.many()) == False{} : Bool})))))), Gc.And(Gc.And(Calls.in(u, two), Loads.way(j, n, ms, top, two, c, k, x, u, cs, s)),
+        Gc.And(Gc.And(S.Cpu.stands(x, v), Gc.And(Loads.same(S.Cells.mem(cs), u, v, two), Gc.And(Scan.same(u, v, two), Gc.And(S.Control.is(u, 0, 0), Gc.And(Hp.Ex(U32, m => Gc.And(S.Link.is(v, two, G.At.mode(), m), {U32.is_eq(m, G.Mode.many()) == False{} : Bool})), Silent(v, two)))))), Gc.And(Gc.And(Calls.in(u, two), Loads.way(j, n, ms, top, two, c, k, x, u, cs, s)),
           Gc.And(Room.keeps(S.Cells.mem(cs), s, 24n), Task.words(None{}, c, k, Nil{}, Nil{}, Nil{}, v, two, cs, s))))))))))
 
 def Lane.comes(g: Prog, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +cs: S.Cells, +s: S.Space, +v: Mm.Buffers) -> Data:

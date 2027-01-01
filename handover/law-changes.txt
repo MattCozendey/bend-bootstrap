@@ -889,3 +889,15 @@ S. OFFERS THAT HAVE NO CALL BESIDE (src/Targets/Spirv/Build/proofs, proofs only)
     Why  Next.law counts the turn that does this return, and a walk goes on only from the word 0. The end comes from the machine after its steps, and there a question of the program may still be open: then the answer of the
          host is one more step of the same way, and the end is behind it.
     Who gives it: Turns.law. Who uses it: the step to the next call (Ca.Next.law).
+
+X15 (PROGRAM and proofs; no frozen law text changes) The first lane takes its wish for memory back.
+    Program, src/Targets/Spirv/Machine/group.bend: Back.go (it goes back to the checkpoint) and Leave also store 0 in At.short (link 89). One or two stores more; the wish is said again when it is still there.
+    State, lanes_now.bend, MORE IS SAID:
+     a) Lane.leaves: the first lane that leaves is Silent: the mode is not asked, At.short is 0 and At.asks is 0.
+     b) Root.parks: At.asks is not 2 (no pages of the arrays are asked).
+     c) Lane.comes.far: the first lane on its way into the program is Silent.
+    Why  Works.law says that the host changes nothing that a lane reads. The host makes the memory longer when the first lane wishes it, and a lane that leaves, or that comes, had its old wish in the word still. With the old texts a longer buffer stood before
+         a lane whose state says words of the old one, and nothing below said that this cannot be.
+    Who gives it: Back.go and Leave (the two stores), the parked program (its own ask has another number).
+    What the lemmas ask more: Near of lanes_still.bend says also that At.short is the same in both memories, or 1 in the first (Wish). told and show of a lane that turns (lanes_told_*.bend, lanes_shows_*.bend) ask that the mode is many for the first lane:
+    LEMMA many of lanes_shows_many.bend gives it from Soon, not Bare, and Wants.

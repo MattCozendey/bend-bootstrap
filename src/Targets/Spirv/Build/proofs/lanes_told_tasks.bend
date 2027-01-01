@@ -33,6 +33,7 @@ import ./lanes_joins_parked.bend as Pd
 import ./lanes_inside_own.bend as Io
 import ./lanes_inside_most.bend as Mo
 import ./lanes_told_sim.bend as R
+import ./lanes_goes_runs.bend as Gs
 
 def Mb() -> Data:
   Maybe<&2, Mm.Buffer>
@@ -93,16 +94,24 @@ def any(+two: Nat, +l: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +a: Mm.Buffers, +va:
 # The task that runs
 # ------------------
 
-def goes.seen(+ix: Far(), +g: N.Prog, +e: U32, +said: Nats(), +cs: S.Cells, +w: Mm.Buffers, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +v: Mm.Buffers, rc: S.Records.at(es, cs), h: Sa.At.goes(ix, g, e, said, cs, l, own, c, es, v), z: Seen(N.Prog.two(g), l, v, w)) -> N.Task.goes.far(ix, g, e, said, cs, w, Nc.Runs(l, own, c, es)):
+# the slice has the mode that the memory has
+def many.seen(l: Nat, +two: Nat, +u: Mm.Buffers, +v: Mm.Buffers, vo: S.View.of(u, l, two, v), h: R.Many(l, two, u)) -> R.Many(l, two, v):
+  match l vo h:
+    case 0n vo h:
+      Equal.trans(Maybe<&2, U32>, S.Link(v, two, G.At.mode()), S.Link(u, two, G.At.mode()), Some{G.Mode.many()}, Gs.seen(v, u, two, G.At.mode(), {==}, vo), h)
+    case 1n+_ _ _:
+      Unit{}
+
+def goes.seen(+ix: Far(), +g: N.Prog, +e: U32, +said: Nats(), +cs: S.Cells, +w: Mm.Buffers, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +v: Mm.Buffers, rc: S.Records.at(es, cs), +mo: R.Many(l, N.Prog.two(g), v), h: Sa.At.goes(ix, g, e, said, cs, l, own, c, es, v), z: Seen(N.Prog.two(g), l, v, w)) -> N.Task.goes.far(ix, g, e, said, cs, w, Nc.Runs(l, own, c, es)):
   match z:
     case Tuple{+x, Tuple{vx, +m}}:
-      (rc, (x, (vx, R.task.goes(ix, g, e, said, cs, l, own, c, es, v, x, m, h))))
+      (rc, (x, (vx, R.task.goes(ix, g, e, said, cs, l, own, c, es, v, x, m, mo, h))))
 
 # LEMMA
-def goes(+ix: Far(), +g: N.Prog, +e: U32, +said: Nats(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, mv: Moved(N.Prog.two(g), l, u, w), h: N.Task.goes.far(ix, g, e, said, cs, u, Nc.Runs(l, own, c, es))) -> N.Task.goes.far(ix, g, e, said, cs, w, Nc.Runs(l, own, c, es)):
+def goes(+ix: Far(), +g: N.Prog, +e: U32, +said: Nats(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, mv: Moved(N.Prog.two(g), l, u, w), mo: R.Many(l, N.Prog.two(g), u), h: N.Task.goes.far(ix, g, e, said, cs, u, Nc.Runs(l, own, c, es))) -> N.Task.goes.far(ix, g, e, said, cs, w, Nc.Runs(l, own, c, es)):
   match h:
     case Tuple{rc, Tuple{+v, Tuple{+vo, a}}}:
-      goes.seen(ix, g, e, said, cs, w, l, own, c, es, v, rc, a, any(N.Prog.two(g), l, u, w, v, vo, mv))
+      goes.seen(ix, g, e, said, cs, w, l, own, c, es, v, rc, many.seen(l, N.Prog.two(g), u, v, vo, mo), a, any(N.Prog.two(g), l, u, w, v, vo, mv))
 
 # The program that the first lane parked
 # --------------------------------------
@@ -172,14 +181,14 @@ def parked(l: Nat, xs: Tasks(), +t: S.Task, +ys: Tasks(), +i: Far(), +g: N.Prog,
       Inr{Inr{Inr{Inr{Inr{parks(g, said, cs, u, w, o1, p, e1, mv, Pd.only(i, g, q, s0, r, e, wd, 1n, said, cs, u, o1, p, e1, x))}}}}}
 
 # LEMMA, in the state on
-def own(+i: Far(), +g: N.Prog, +q: Ss.Fix, +s0: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +xs: Tasks(), +ys: Tasks(), +sd: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +ow: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +mv: Moved(N.Prog.two(g), l, u, w), +o1: S.All.once(Nc.With(xs, Nc.Runs(l, ow, c, es), ys, sd, ck)),
+def own(+i: Far(), +g: N.Prog, +q: Ss.Fix, +s0: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +xs: Tasks(), +ys: Tasks(), +sd: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +ow: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +mv: Moved(N.Prog.two(g), l, u, w), +mo: R.Many(l, N.Prog.two(g), u), +o1: S.All.once(Nc.With(xs, Nc.Runs(l, ow, c, es), ys, sd, ck)),
   +ta: N.Tasks.now.far(i, Tl.Tasks.at(xs, Nc.Runs(l, ow, c, es), ys), N.Turn{g, q, s0, r, e, wd}, 1n+l, S.Said.ids(sd), cs, u)) -> Al.Tasks.own(i, Tl.Tasks.at(xs, Nc.Runs(l, ow, c, es), ys), l, N.Turn{g, q, s0, r, e, wd}, S.Said.ids(sd), cs, w):
   +t = {N.Turn{g, q, s0, r, e, wd} : N.Turn}
   +ru = {Nc.Runs(l, ow, c, es) : S.Task}
   Jw.al(Tl.Tasks.at(xs, ru, ys), i, l, t, S.Said.ids(sd), cs, w, Jw.own(xs, l, ys, sd, ck, ow, c, es, i, t, cs, w, o1, parked(l, xs, ru, ys, i, g, q, s0, r, e, wd, cs, u, w, S.Said.ids(sd), mv, ta),
-    Inl{goes(i, g, e, S.Said.ids(sd), cs, u, w, l, ow, c, es, mv, runs(i, g, q, s0, r, e, wd, l, S.Said.ids(sd), cs, u, ow, c, es, find(xs, ru, ys, i, t, 1n+l, S.Said.ids(sd), cs, u, ta)))}))
+    Inl{goes(i, g, e, S.Said.ids(sd), cs, u, w, l, ow, c, es, mv, mo, runs(i, g, q, s0, r, e, wd, l, S.Said.ids(sd), cs, u, ow, c, es, find(xs, ru, ys, i, t, 1n+l, S.Said.ids(sd), cs, u, ta)))}))
 
 # LEMMA, in the state off: t0 is the program
 def rest(+g: N.Prog, +q: Ss.Fix, +s0: Fl.Step, +r: U32, +e: U32, +wd: Nat, +j: Nat, +t0: S.Task, +xs: Tasks(), +ys: Tasks(), +sd: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +ow: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +mv: Moved(N.Prog.two(g), 1n+j, u, w), +o1: S.All.once(Nc.With(Con{t0, xs}, Nc.Runs(1n+j, ow, c, es), ys, sd, ck)),
   ta: N.Tasks.now.far(None{}, Tl.Tasks.at(xs, Nc.Runs(1n+j, ow, c, es), ys), N.Turn{g, q, s0, r, e, wd}, 2n+j, S.Said.ids(sd), cs, u)) -> Fs.Tasks.own(Tl.Tasks.at(xs, Nc.Runs(1n+j, ow, c, es), ys), None{}, 1n+j, N.Turn{g, q, s0, r, e, wd}, S.Said.ids(sd), cs, w):
-  Io.rest(g, q, s0, r, e, wd, j, t0, xs, ys, sd, ck, ow, c, es, cs, w, o1, goes(None{}, g, e, S.Said.ids(sd), cs, u, w, 1n+j, ow, c, es, mv, runs(None{}, g, q, s0, r, e, wd, 1n+j, S.Said.ids(sd), cs, u, ow, c, es, find(xs, Nc.Runs(1n+j, ow, c, es), ys, None{}, N.Turn{g, q, s0, r, e, wd}, 2n+j, S.Said.ids(sd), cs, u, ta))))
+  Io.rest(g, q, s0, r, e, wd, j, t0, xs, ys, sd, ck, ow, c, es, cs, w, o1, goes(None{}, g, e, S.Said.ids(sd), cs, u, w, 1n+j, ow, c, es, mv, Unit{}, runs(None{}, g, q, s0, r, e, wd, 1n+j, S.Said.ids(sd), cs, u, ow, c, es, find(xs, Nc.Runs(1n+j, ow, c, es), ys, None{}, N.Turn{g, q, s0, r, e, wd}, 2n+j, S.Said.ids(sd), cs, u, ta))))

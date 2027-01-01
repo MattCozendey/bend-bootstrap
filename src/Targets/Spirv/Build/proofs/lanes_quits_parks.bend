@@ -77,7 +77,7 @@ def through(+two: Nat, +ks: List<&2, U32>, +u: Mm.Buffers, +w: Mm.Buffers, +v: M
   Hd.through(u, w, v, x, b, a, V.whole(Qh.Zones(0n, two, ks), u, w, b, free(two, ks, b, e, e1), kp, k), d)
 
 def links(+two: Nat, +ks: List<&2, U32>, +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +h: Qi.Views(0n, two, ks, u, w, v, x)) -> Jp.Links(two, v, x):
-  ((Qi.link(0n, two, ks, u, w, v, x, G.At.park(), {==}, {==}, {==}, h), Qi.link(0n, two, ks, u, w, v, x, G.At.wait(), {==}, {==}, {==}, h)),
+  ((Qi.link(0n, two, ks, u, w, v, x, G.At.park(), {==}, {==}, {==}, h), (Qi.link(0n, two, ks, u, w, v, x, G.At.wait(), {==}, {==}, {==}, h), Qi.link(0n, two, ks, u, w, v, x, G.At.asks(), {==}, {==}, {==}, h))),
     (Qi.link(0n, two, ks, u, w, v, x, G.At.base(), {==}, {==}, {==}, h), (Qi.link(0n, two, ks, u, w, v, x, G.At.many(), {==}, {==}, {==}, h), Qi.link(0n, two, ks, u, w, v, x, G.At.class(), {==}, {==}, {==}, h))))
 
 # the upper half of a word of the watched frames

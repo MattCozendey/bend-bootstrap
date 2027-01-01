@@ -62,7 +62,7 @@ def spots(+v: Mm.Buffers, +two: Nat, +w: S.Own, +es: List<&2, S.Entry>, +id: Nat
 def lane(+g: N.Prog, +l: Nat, +w: S.Own, +es: List<&2, S.Entry>, +r: Nc.Beside, +fs: S.Frames(), +id: Nat, +cs: S.Cells, +s: S.Space, +v: Mm.Buffers, h: N.Lane.leaves(g, l, Some{w}, es, r, fs, id, cs, s, v)) ->
     Gc.And(S.Link.is(v, N.Prog.two(g), 17, 4), Gc.And(Gc.And(S.Link.is(v, N.Prog.two(g), 20, Gr.U(2n+List.length(&2, S.Entry, es))), S.Link.is(v, N.Prog.two(g), 44, Gr.U(2n+List.length(&2, S.Entry, es)))), N.Waits.at(v, N.Prog.two(g), Some{w}, es, id))):
   match h:
-    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+a17, Tuple{_, Tuple{Tuple{+a20, Tuple{+a44, _}}, Tuple{+wa, _}}}}}}}}}}}}:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{+a17, _}, Tuple{_, Tuple{Tuple{+a20, Tuple{+a44, _}}, Tuple{+wa, _}}}}}}}}}}}}:
       (a17, ((a20, a44), wa))
 
 def there.of(+g: N.Prog, +b: Bool, +l: Nat, +w: S.Own, +es: List<&2, S.Entry>, +id: Nat, +cs: S.Cells, +bs: Mm.Buffers, +v: Mm.Buffers, +vw: S.View.of(bs, l, N.Prog.two(g), v), +sp: Gc.Spots.has(N.Cells.notes(cs), id, S.Record.words()), +rs: S.Records.at(es, cs), +f1: S.Note.is(v, id, U32.add(6, Me.Bit(b)), 1), +f0: S.Note.is(v, id, U32.add(6, N.Other(Me.Bit(b))), 0),

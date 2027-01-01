@@ -59,7 +59,7 @@ def through(+g: N.Prog, +ps: Re.Spots(), +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.
   Hd.through(u, w, v, x, b, a, V.whole(Sl2.Zones(Jk.Start(0n, N.Prog.two(g)), N.Prog.two(g), ps), u, w, b, free(N.Prog.two(g), ps, b, e, e1), kp, k), d)
 
 def links(+two: Nat, +ps: Re.Spots(), +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +h: Sl2.Views(0n, two, ps, u, w, v, x)) -> Jp.Links(two, v, x):
-  ((Sl2.link(0n, two, ps, u, w, v, x, G.At.park(), {==}, {==}, h), Sl2.link(0n, two, ps, u, w, v, x, G.At.wait(), {==}, {==}, h)), (Sl2.link(0n, two, ps, u, w, v, x, G.At.base(), {==}, {==}, h), (Sl2.link(0n, two, ps, u, w, v, x, G.At.many(), {==}, {==}, h), Sl2.link(0n, two, ps, u, w, v, x, G.At.class(), {==}, {==}, h))))
+  ((Sl2.link(0n, two, ps, u, w, v, x, G.At.park(), {==}, {==}, h), (Sl2.link(0n, two, ps, u, w, v, x, G.At.wait(), {==}, {==}, h), Sl2.link(0n, two, ps, u, w, v, x, G.At.asks(), {==}, {==}, h))), (Sl2.link(0n, two, ps, u, w, v, x, G.At.base(), {==}, {==}, h), (Sl2.link(0n, two, ps, u, w, v, x, G.At.many(), {==}, {==}, h), Sl2.link(0n, two, ps, u, w, v, x, G.At.class(), {==}, {==}, h))))
 
 # The two words of the list
 # -------------------------
