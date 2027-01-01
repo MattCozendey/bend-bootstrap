@@ -133,6 +133,10 @@ def Mem.byte(+own9: Ow.Own, m: List<&2, Nt.Wd>, pages: Nat, p: Nt.Place) -> Mayb
 def Ins.run(+own9: Ow.Own, n: Nat, c: Nt.Ins, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Nt.Res:
   Ck.Ins.run(rule(own9), n, c, ls, s, fs)
 
+# a call of f, of the code b, also one that comes to a mark
+def Go(+own9: Ow.Own, +p: Nat, +f: Nt.Fn, +b: Nt.Ins, +ws: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Nt.Res:
+  Ck.Call.run(rule(own9), f, ws, s, Nt.Ins.run(p, b, ws, s, fs), +ws2 => +s0 => Ck.Ins.run(rule(own9), p, b, ws2, s0, fs))
+
 def State.store(+own9: Ow.Own, +s: Nt.State, +a: Nat, +w: Nt.Wd) -> Maybe<&2, Nt.State>:
   Ck.State.store(rule(own9), s, a, w)
 

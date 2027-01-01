@@ -1,6 +1,8 @@
 # makes src/Targets/Spirv/Build/proofs/seen/*.bend: the lemmas of the folders Select/proofs/own and Build/proofs/lane, and all that they stand on, for the runs of src/Compiler/Runtime/proofs/own_seen.bend, where a
 # load has no word outside of what the lane sees. Each copied def gets the lane as its first parameter, when it had none.
 # Run it from the root of the repo, after own.py: python3 handover/inside/seen.py
+import sys; sys.dont_write_bytecode=True; sys.path.insert(0,'handover/inside')
+from ck import marks,MARKS
 import re,os,glob,collections,shutil
 OUT='src/Targets/Spirv/Build/proofs/seen/'
 NT='src/Compiler/Native/impl.bend'; OW='src/Compiler/Runtime/proofs/own_heap.bend'; GS='src/Compiler/Runtime/proofs/own_seen.bend'
@@ -88,7 +90,9 @@ for f in sorted({p for p,_ in T}):
                 elif m.start()<5: warn.append((name(f),n,'no parameters')); r+='('+add+')'
                 else: warn.append((name(f),n,m[0],'no (')); 
             out.append(t[i:m.start()]+r); i=e
-        t=hand(name(f),n,''.join(out)+t[i:])
+        t=marks(name(f),n,hand(name(f),n,''.join(out)+t[i:]))
+        for h,g in MARKS.items():
+            if h+'.' in t: used.setdefault(h,g)
         for h in sorted(set(x.split('.')[0] for x in pat.findall(t) if '.' in x)):
             if h in im: used.setdefault(h,im[h])
         used['Ow']=OW; body.append(t)

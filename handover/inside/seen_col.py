@@ -1,4 +1,6 @@
 # as seen.py, for a collection of a lane: makes src/Targets/Spirv/Build/proofs/seen_col/*.bend for the runs of src/Compiler/Runtime/proofs/low_seen.bend. Run it from the root of the repo: python3 handover/inside/seen_col.py
+import sys; sys.dont_write_bytecode=True; sys.path.insert(0,'handover/inside')
+from ck import marks,MARKS
 import re,os,sys,glob,collections,shutil
 # with the word far: the entry of a function and the code of Rt.collect in the whole memory, for the runs of wide_seen.bend (the folder seen_far)
 FAR=sys.argv[1:]==['far']; COL='src/Targets/Spirv/Build/proofs/seen_col/'
@@ -134,6 +136,9 @@ for f in sorted({p for p,_ in S}):
         if FAR: t=wide(name(f),n,t,used)
         for h in sorted(set(x.split('.')[0] for x in pat.findall(t) if '.' in x)):
             if h in im: used.setdefault(h,im[h])
+        t=marks(name(f),n,t)
+        for h,g in MARKS.items():
+            if re.search(r'(?<![\w.])'+h+r'\.',t): used.setdefault(h,g)
         body.append(t)
         if 'Gv9.' in t+extra(name(f)): used['Gv9']=GS
         for a,g in extra_imports.get(name(f),{}).items(): used[a]=g
