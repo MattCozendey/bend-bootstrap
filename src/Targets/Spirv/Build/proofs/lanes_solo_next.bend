@@ -65,7 +65,7 @@ def Home(+y: Rt.Layout, s: S.Space) -> Data:
 
 def home(+y: Rt.Layout, +fx: Ss.Fix, s: S.Space, s2: S.Space, k: Tu.Space.like(s, s2), rs: N.Rested(y, None{}, 0n, 0, s), li: N.Root.limits([S.Lane{0n, s}], y, fx, None{})) -> Home(y, s2):
   match s s2 k rs li:
-    case S.Space{+start, +lim, +base, +old, _, _} S.Space{+start2, +lim2, +base2, +old2, _, _} Tuple{e1, Tuple{e2, Tuple{e3, e4}}} Tuple{a, Tuple{b, c}} Tuple{d, _}:
+    case S.Space{+start, +lim, +base, +old, _, _} S.Space{+start2, +lim2, +base2, +old2, _, _} Tuple{e1, Tuple{e2, Tuple{e3, Tuple{e4, _}}}} Tuple{a, Tuple{b, c}} Tuple{d, _}:
       (Equal.trans(Nat, start2, start, Rt.Layout.start(y), e1, a), (Equal.trans(Nat, lim2, lim, Rt.Layout.lim(y), e2, b), (Equal.trans(Nat, base2, base, Rt.Layout.start(y), e3, d), Equal.trans(Nat, old2, old, Rt.Layout.old(y), e4, c))))
 
 # a space with these places
