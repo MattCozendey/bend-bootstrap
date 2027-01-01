@@ -19,7 +19,6 @@ import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Runtime/proofs/gc_mem.bend as M
 import ../../../../Compiler/Runtime/proofs/gc_lin.bend as L
-import ../../../../Compiler/Runtime/proofs/lane_regs.bend as R
 import ../../../../Compiler/Runtime/proofs/wide_seen.bend as Gv9
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../Model/shared/memory.bend as Mm
@@ -38,7 +37,6 @@ import ./lanes_now.bend as N
 import ./lanes_holds.bend as H
 import ./lanes_block.bend as Bl
 import ./lanes_host_starts.bend as Hs
-import ./lanes_marked.bend as Ma
 import ./kept_here.bend as Hk
 import ./lanes_kept_rule.bend as Kr
 import ./lanes_here_thin.bend as Ht
@@ -67,7 +65,6 @@ import ../../Shader/impl.bend as Sh
 import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/impl.bend as Ma
 import ../../Machine/proofs/ks.bend as Ks
-import ../../Machine/proofs/run.bend as R
 import ../../Machine/proofs/together_exp.bend as Xt
 import ../../Machine/proofs/together_law.bend as Tl
 import ../../Machine/proofs/together_marks.bend as Tm
