@@ -7,6 +7,7 @@
 #   Slice         a premise: the program, the sizes of the buffers, and one fact that the state does not say: the word that says that the lane has no arrays counts no more pages than a layout has
 #   LEMMA stands  with it the lane stands at its call
 
+import ./lanes_make_memory.bend as Mry
 import Base
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/double.bend as D0
@@ -232,14 +233,14 @@ def far.small(+u: Mm.Buffers, +q: U32, pq: Fo.Pages(u, 1, q)) -> Gc.Le(U32.to_na
   K.le.trans(U32.to_nat(q), 1n+U32.to_nat(q), U32.to_nat(65536), K.le.right(1n, U32.to_nat(q)), K.lt.le(U32.to_nat(q), U32.to_nat(65536), Q.lt.nat(q, 65536, h)))
 
 def home.of(+bs: S.Blocks(), +ns: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +st: List<&2, Fl.Block>, +bps: List<&2, Fs.Part>, +j: Nat, +c: Ss.Call, +k: Nt.Wd, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +u: Mm.Buffers, +start: Nat, +lim: Nat, +w: Nat, +old: Nat, +r: Gc.Regs, +new: Spots(), +olds: Spots(), +m: Words(), +ks: Spots(), +notes: Spots(), +ss: Lanes(), +x: Nat, +pg: Nat, +q: U32, +zs: Gc.Tree,
-  +eb: {bs == Ss.Fix.bs(Ss.Fix{y, Gc.Lim.none{}, pg, st, bps}) : S.Blocks()}, +few: Gc.Le(x, 24n), +pq: Fo.Pages(u, 1, q), sl: Slice(N.Prog{bs, ns, y, top, two, ms}, Ss.Fix{y, Gc.Lim.none{}, pg, st, bps}, j, u, m),
+  +eb: {bs == Ss.Fix.bs(Ss.Fix{y, Gc.Lim.none{}, pg, st, bps}) : S.Blocks()}, +few: Gc.Le(x, 24n), +pl: Gc.Le(pg, N.Pages.all()), +pq: Fo.Pages(u, 1, q), sl: Slice(N.Prog{bs, ns, y, top, two, ms}, Ss.Fix{y, Gc.Lim.none{}, pg, st, bps}, j, u, m),
   +a: N.Prog.calls(N.Prog{bs, ns, y, top, two, ms}, 1n+j, c, k, S.Cpu{pc, fp, alt, sp, acc}, u, S.Cells{m, ks, notes, ss}, Lc.Home(start, lim, w, old, r, new, olds)), tg: Bl.Lane.tight(Ss.Fix{y, Gc.Lim.none{}, pg, st, bps}, Where(start, lim, w, old, Ap.app(ks, Ap.app(notes, P.Spans(P.Lanes.less(ss, 1n+j), y))), x, U32.to_nat(q)), Ss.Here{m, r, Hp.Eng{pg, pg, Nil{}}, new, olds}, zs), gz: Fi.Good(zs)) ->
   Here(N.Prog{bs, ns, y, top, two, ms}, Ss.Fix{y, Gc.Lim.none{}, pg, st, bps}, 1n+j, c, S.Cpu{pc, fp, alt, sp, acc}, u, S.Cells{m, ks, notes, ss}, Lc.Home(start, lim, w, old, r, new, olds), k, zs):
   (has, ((+sz, bf2), _)) = sl
   (+bank, (_, (+ws, ((_, cp), (_, (_, (wds, ((+ew, alls), (_, ((_, (h20, (h21, (h22, (h25, h27))))), ((_, (_, h28)), _))))))))))) = a
   +f30 = {L.snd({W.Size(u, 0) == Some{Gr.U(Sc.Slice.size(two))} : Maybe<&2, U32>}, {Nm.fits(Nu.n30(), Sc.Slice.size(two)) == True{} : Bool}, sz) : {Nm.fits(Nu.n30(), Sc.Slice.size(two)) == True{} : Bool}}
   (Where(start, lim, w, old, Ap.app(ks, Ap.app(notes, P.Spans(P.Lanes.less(ss, 1n+j), y))), x, U32.to_nat(q)), (Hp.Eng{pg, pg, Nil{}}, (ws, (Fi.Go.of(c), ((ew, (few, (far.small(u, q, pq), gz))), (k, (eb, ((a, (bank, (cp, wds))), (({==}, ({==}, (K.add.comm(w, 960n), (few, Inr{(K.le.of_zero(j), (U32.to_nat(q), {==}))})))),
-    (tg, (Lc.words(Ss.Call.trees(c), m, new, olds, ks, Ap.app(notes, P.Spans(P.Lanes.less(ss, 1n+j), y)), ws, alls), (Fi.go.of(c), (has, ((q, (pq, K.le.refl(U32.to_nat(q)))),
+    (tg, (Lc.words(Ss.Call.trees(c), m, new, olds, ks, Ap.app(notes, P.Spans(P.Lanes.less(ss, 1n+j), y)), ws, alls), (Fi.go.of(c), (has, ((pl, (q, (pq, K.le.refl(U32.to_nat(q))))),
       (Fi.kept.of(ns, u, two, start, lim, Nat.add(960n, w), old, sz, Fi.fits.wide(Sc.Slice.size(two), f30), h20, h21, h22, h25, h27, h28), (sz, bf2))))))))))))))))
 
 # Numbers of pages
@@ -299,8 +300,9 @@ def stands.home(+bs: S.Blocks(), +ns: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: N
       +tq = Total(U32.to_nat(q))
       +ft = {looks(ns, ms, top, 1n+j, c, k, S.Cpu{pc, fp, alt, sp, acc}, u, m, ks, notes, ss, Lc.Home(start, lim, w, old, r, new, olds), a) : Gc.And(Ah.Flats(m, N.Pages.most()), S.Space.is_tight(Lc.Home(start, lim, w, old, r, new, olds)))}
       +ei = {end.in(y, start, lim, w, old, r, new, olds, tq, Lc.old.end(y, start, lim, Nat.add(960n, w), old, r, new, olds, fit), wo) : Gc.Le(Gc.Regs.end(r), tq)}
-      (pg, home.of(bs, ns, y, top, two, ms, st, bps, j, c, k, pc, fp, alt, sp, acc, u, start, lim, w, old, r, new, olds, m, ks, notes, ss, x, pg, q, Wt.Trees(No.Kinds(own, c, es, xs)), eb, few, pq, sl, a,
-        tight(y, st, bps, start, lim, w, old, r, new, olds, m, ps, x, pg, U32.to_nat(q), Wt.Trees(No.Kinds(own, c, es, xs)), N.Task.count(own, es, xs), fit, end, f1, f2, pages.le(pg, U32.to_nat(q), Nt.Page.words(), {==}, (%end : Gc.Le(_, tq); ei)), total.fits(U32.to_nat(q), small(q, L.fst({U32.is_lt(q, 65536) == True{} : Bool}, {W.Size(u, 1) == Some{U32.mul(q, 16384)} : Maybe<&2, U32>}, pq))),
+      +pl = {pages.le(pg, U32.to_nat(q), Nt.Page.words(), {==}, (%end : Gc.Le(_, tq); ei)) : Gc.Le(pg, U32.to_nat(q))}
+      (pg, home.of(bs, ns, y, top, two, ms, st, bps, j, c, k, pc, fp, alt, sp, acc, u, start, lim, w, old, r, new, olds, m, ks, notes, ss, x, pg, q, Wt.Trees(No.Kinds(own, c, es, xs)), eb, few, K.le.trans(pg, U32.to_nat(q), N.Pages.all(), pl, Mry.q.most(U32.to_nat(q), small(q, L.fst({U32.is_lt(q, 65536) == True{} : Bool}, {W.Size(u, 1) == Some{U32.mul(q, 16384)} : Maybe<&2, U32>}, pq)))), pq, sl, a,
+        tight(y, st, bps, start, lim, w, old, r, new, olds, m, ps, x, pg, U32.to_nat(q), Wt.Trees(No.Kinds(own, c, es, xs)), N.Task.count(own, es, xs), fit, end, f1, f2, pl, total.fits(U32.to_nat(q), small(q, L.fst({U32.is_lt(q, 65536) == True{} : Bool}, {W.Size(u, 1) == Some{U32.mul(q, 16384)} : Maybe<&2, U32>}, pq))),
           (%K.sub.add(960n, w) : Gc.Le(32n, _); pw), bo, so, more, pa, wi, three(y, start, lim, w, old, r, new, olds, ps, ap), L.fst(Ah.Flats(m, N.Pages.most()), S.Space.is_tight(Lc.Home(start, lim, w, old, r, new, olds)), ft), bare(N.Prog{bs, ns, y, top, two, ms}, Ss.Fix{y, Gc.Lim.none{}, 0n, st, bps}, j, u, m, sl), L.snd(Ah.Flats(m, N.Pages.most()), S.Space.is_tight(Lc.Home(start, lim, w, old, r, new, olds)), ft), ra, rb,
           No.seen.of(own, c, k, es, xs, m, ks, Ap.app(notes, P.Spans(P.Lanes.less(ss, 1n+j), y)), w, new, olds, (%K.add.zero(1n+w) : N.Watched.at(No.Kinds(own, c, es, xs), m, S.Lay{new, olds}, ks, _, k, List.length(&2, Fl.Frame, S.Call.frames(c))); wt))), No.good.now(own, c, es, xs, m, Lc.Home(start, lim, w, old, r, new, olds), (ra, (x, (rb, (few, rn)))))))
 
