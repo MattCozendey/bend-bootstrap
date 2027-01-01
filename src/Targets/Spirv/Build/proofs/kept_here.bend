@@ -134,4 +134,4 @@ def more(+n9: Nat, +q: R.Places, +us: Words(), +ks: Spots(), +w: Nat, +m: Words(
   +a = {(%Equal.sym(Nat, Nat.add(3n+v, 1n), w, e1) : Gc.Le(_, Nat.add(Nat.sub(Lm.Start(q), 1n), 1n)); %Equal.sym(Nat, Nat.add(Nat.sub(Lm.Start(q), 1n), 1n), Lm.Start(q), back.one(Lm.Start(q), s1)) : Gc.Le(w, _); ws) : Gc.Le(Nat.add(3n+v, 1n), Nat.add(Nat.sub(Lm.Start(q), 1n), 1n))}
   %Equal.sym(Nat, ens, Nat.mul(max, Nt.Page.words()), em) : Cm.More(Os.rule(Own(n9, q, us, ks, w, m, r, _, pg, dp, wb)), Gv9.rule(Wd(w, ks, max, n9)))
   +e = Nat.mul(max, Nt.Page.words())
-  ({==}, (Cm.within.refl(Os.Spans.of(Os.Shown(ks))), ((Inr{Inl{({==}, a)}}, (Inr{Inr{Inr{Inl{(K.le.refl(e), K.le.refl(Nat.add(1n+n9, e)))}}}}, Unit{})), (Cm.within.refl(Os.Spans.of(ks)), {==}))))
+  ({==}, (Cm.within.refl(Os.Spans.of(Os.Shown(ks))), ((Inr{Inl{({==}, a)}}, (Inr{Inr{Inr{Inl{(K.le.refl(e), K.le.refl(Nat.add(1n+n9, e)))}}}}, Unit{})), (Cm.within.refl(Os.Spans.of(ks)), ({==}, {==})))))
