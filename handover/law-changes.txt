@@ -470,6 +470,11 @@ J14 (Turns.law) Arrives at the next call and Ends at an end before it (lanes_tur
        Why  N.Regs.ends asks it of each lane at its call, and nothing gave it after a collection that leaves the lane its room.
        Who gives it: the end of a collection (fits.of of lane_back.bend, from Topped: top <= hp); all else does not change top, and the memory only grows.
     Judged: lane_law 11740, lanes_kept_rule 12473, lanes_next_done 4303, lanes_halt_* lanes_shows_* lanes_stands_* lanes_enter_* in one book 6739, alone_law lanes_joins_law lanes_road_law and 10 more in one book 18477 found, 0 refused, 0 unknown.
+ J30 Stops of lanes_turns.bend, so Ends of Turns.law and of Road.law (proofs only, nothing in frozen/; the program did not change): MORE IS SAID of the place where a helper gives up.
+    old  case None{}: Gives.up(two, z, u), the machine is before an instruction of an array at which a helper gives up
+    new  Gc.And(Gives.up(two, z, u), N.Above(z)): and its depth there is not 0
+    Why  A walk has to know that the lane is in its call still, and Clear says it only behind each turn but the last. It is no part of Clear.last(None{}): that is also for the end r of the run, where the return makes the depth 0.
+    Is it true: the instruction is one that the run of Native comes to before its next call or its end, and only the return at the depth 1 makes the depth 0. Open until Turns.law is proven.
 
 K. THE FRAME THAT A LANE HAS SAVED (src/Targets/Spirv/Build/proofs/lanes_state.bend, lanes_now.bend, lanes_first.bend, lanes_next_call.bend, lanes_joins_law.bend)
  K1 The five states in which a lane has begun its work and has saved its registers: MORE IS SAID. Lane.goes.far, Lane.leaves, Lane.comes.far, Lane.gathers.far, Halts.body of lanes_now.bend, and Solo of lanes_first.bend.
