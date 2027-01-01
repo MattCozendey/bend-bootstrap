@@ -7,6 +7,7 @@
 import Base
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as N
+import ../../../../Shared/proofs/nums.bend as Nm
 import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
@@ -422,3 +423,71 @@ def goes(+m: Nat, +h: L.Here, +b: Bool, +k: Nat, +vs: Vs(), +cs: Mm.Buffers, +sa
   (ra, r1) = rights2
   (rb, r2) = r1
   walk(m, h, b, k, cs, vs, cs, sa, (inv, g), g, z, laws, mays2, last, rights, r2, ahead.met(h, b, k, cs, vs, cs, sa, (inv, g), one, may2, right, rb, started(h, k, vs, cs, sa, may, ra, w)))
+
+# From the buffers of a dispatch
+# ------------------------------
+
+def pos.dbl(x: Nat, h: Gc.Le(1n, x)) -> Gc.Le(1n, Nat.double(x)):
+  match x:
+    case 0n:
+      h
+    case 1n+_:
+      {==}
+
+def pos(k: Nat) -> Gc.Le(1n, Bn.Pow(k)):
+  match k:
+    case 0n:
+      {==}
+    case 1n++p:
+      pos.dbl(Bn.Pow(p), pos(p))
+
+def far.pow(x: Nat, h: Gc.Le(1n, x), g: Gc.Le(Nat.double(Nat.double(Nat.double(Nat.double(Nat.double(Nat.double(Nat.double(x))))))), No.Lanes.most())) -> Empty:
+  match x:
+    case 0n:
+      K.ff(Empty, h)
+    case 1n+_:
+      K.ff(Empty, g)
+
+def small(k: Nat, h: Gc.Le(Bn.Pow(k), No.Lanes.most())) -> Yes(Nat.is_lt(k, 7n)):
+  match k:
+    case 0n:
+      {==}
+    case 1n:
+      {==}
+    case 2n:
+      {==}
+    case 3n:
+      {==}
+    case 4n:
+      {==}
+    case 5n:
+      {==}
+    case 6n:
+      {==}
+    case 7n++p:
+      Empty.absurd(Yes(Nat.is_lt(7n+p, 7n)), far.pow(Bn.Pow(p), pos(p), h))
+
+def fits.slices(+n: Nat, +size: U32, +kk: Nat, +two: Nat, +w: Nat, +bs: Mm.Buffers, h: M.Fits(M.Disp{n, size, kk}, two, w, bs)) -> Cs.Fits(two):
+  match h:
+    case Tuple{_, Tuple{_, Tuple{Tuple{_, +g}, Tuple{+le, _}}}}:
+      N.fits.more(Nm.n30(), 2n, Nat.add(Nat.mul(64n, Sl.Slice.size(two)), 64n), N.fits.le(Nm.n30(), Nat.add(Nat.mul(64n, Sl.Slice.size(two)), 64n), U32.to_nat(size), le, g))
+
+def fits.two(+n: Nat, +size: U32, +kk: Nat, +two: Nat, +w: Nat, +bs: Mm.Buffers, h: M.Fits(M.Disp{n, size, kk}, two, w, bs)) -> {Me.Read(bs, 3, 4) == Some{Gr.U(two)} : Mu()}:
+  match h:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+y, _}}}}}:
+      y
+
+# what L.Works knows of the variables, and the state again
+def knows(+h: L.Here, +vs: Vs(), +cs: Mm.Buffers, w: L.Works(h, Me.St{vs, cs})) -> L.Known(h, Me.St{vs, cs}) & L.Works(h, Me.St{vs, cs}):
+  match w:
+    case Tuple{Tuple{+a, Tuple{+b, Tuple{Tuple{+kn, +kr}, +d}}}, sv}:
+      (kn, ((a, (b, ((kn, kr), d))), sv))
+
+# LEMMA. From a state in which the lane works
+def from(+m: Nat, +h: L.Here, +b: Bool, +k: Nat, +n: Nat, +size: U32, +kk: Nat, +vs: Vs(), +cs: Mm.Buffers, +l0: {L.Here.l(h) == 0n : Nat}, +hn: {L.Here.n(h) == 0 : U32}, +hb: {No.Other(L.Turn.r(L.Here.t(h))) == Fk.Bit(b) : U32}, +hw: {M.Turn.w(L.Here.t(h)) == Bn.Pow(k) : Nat}, +i: Lp.In(h), +bo: L.Bounds(h), +most: Gc.Le(Bn.Pow(k), No.Lanes.most()),
+  +fd: M.Fits(M.Disp{n, size, kk}, L.Here.two(h), Bn.Pow(k), cs), laws: L.Turn.copies(1n+m), mays: May.copies(2n+m), last: Last.may.law(), rights: L.Rights(1n+m, L.Here.t(h)), rights2: L.Rights(2n+m, L.Here.t(h)), w: L.Known(h, Me.St{vs, cs}) & L.Works(h, Me.St{vs, cs})) -> Goes(h, Ot.Zs(L.Here.two(h), cs, b, Bn.Pow(k)), m, vs, cs):
+  match w:
+    case Tuple{+kn, w}:
+      +two = {L.Here.two(h) : Nat}
+      +g = {fits.two(n, size, kk, two, Bn.Pow(k), cs, fd) : {Me.Read(cs, 3, 4) == Some{Gr.U(two)} : Mu()}}
+      goes(m, h, b, k, vs, cs, ((l0, hn), ((i, bo), (fits.slices(n, size, kk, two, Bn.Pow(k), cs, fd), small(k, most)))), start(h, b, k, vs, cs, hn, hb, hw, g, kn), g, Ot.sized(two, n, size, kk, b, Bn.Pow(k), cs, fd), laws, mays, last, rights, rights2, w)
