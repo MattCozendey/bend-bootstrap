@@ -57,7 +57,7 @@ def Turning(+q: Bool, +h: La.Here, +y: Me.St) -> Data:
   Bool.pick(Data, q, Gc.And(La.Stops(La.Here.l(h), La.Turn.e(La.Here.t(h))), La.Alone(La.Here.l(h), La.Here.two(h), C.St.bs(y))), Unit)
 
 def Now(+q: Bool, +h: La.Here, +y: Me.St) -> Type:
-  Turning(q, h, y) & Ll.Now(q, h, y)
+  Turning(q, h, y) & Ll.Goes.now(q, h, y)
 
 # THE STATE RIGHT AFTER THE PASS. Open. q: the lane has turns, at the work or on the way back
 def After.law() -> Type:
@@ -95,17 +95,21 @@ def go.home(+h: La.Here, +vs: Xs(), +bs: Mm.Buffers, g: Home(h, vs, bs), after: 
     case Tuple{+ys, Tuple{+cs, Tuple{Tuple{Tuple{+go, +ru}, Tuple{+a, Tuple{+lt, Tuple{+wa, +sp}}}}, Tuple{+l0, +ch}}}}:
       (Me.St{ys, cs}, (((1, (ru, {==})), go), Inr{Inl{backs(h, ys, cs, a, lt, wa, l0, ch, sp, after(Me.St{ys, cs})(go)(True{})(run.of(11, ys, a)))}}))
 
-def now.of(+q: Bool, +h: La.Here, +y: Me.St, s: Now(q, h, y)) -> Ll.Now(q, h, y):
+def now.of(+q: Bool, +h: La.Here, +y: Me.St, s: Now(q, h, y)) -> Ll.Goes.now(q, h, y):
   match s:
     case Tuple{_, a}:
       a
+
+def saved(+h: La.Here, +y: Me.St, s: Ll.Goes.now(False{}, h, y)) -> La.Saved(True{}, h, y):
+  (_, a) = s
+  a
 
 def pick(+h: La.Here, +vs: Xs(), +bs: Mm.Buffers, w: Gc.Alt(Turns(h, vs, bs), Gc.Alt(Ll.Rest(La.Here.n(h), vs, bs), Home(h, vs, bs))), after: After(h, vs, bs)) -> La.Decided(h, Me.St{vs, bs}):
   match w:
     case Inl{g}:
       go.turns(h, vs, bs, g, after)
     case Inr{Inl{g}}:
-      Ll.go.rests(h, vs, bs, g, y => e => q => v => now.of(q, h, y, after(y)(e)(q)(v)))
+      Ll.go.rests(h, vs, bs, g, y => e => v => saved(h, y, now.of(False{}, h, y, after(y)(e)(False{})(v))))
     case Inr{Inr{g}}:
       go.home(h, vs, bs, g, after)
 
