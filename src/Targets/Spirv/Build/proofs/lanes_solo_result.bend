@@ -208,7 +208,7 @@ def parts.of(g: N.Prog, +fx: Ss.Fix, +m: Words(), +x: S.Space, +v: Mm.Buffers, h
 def cap.stays(fx: Ss.Fix, +y: Rt.Layout, +x: S.Space, +p: Bl.Where, +cs: S.Cells, +vs: B.Vars(), +v: Mm.Buffers, +ws: B.Vars(), +w: Mm.Buffers, +e: {Gd.Fix.layout(fx) == y : Rt.Layout}, wi: Bl.Where.is(0n, y, cs, x, p), be: Cs.Before(x, p), +run: St.Runs(vs, v, ws, w), mo: Mo.Yes(Mo.Touches.may(Kr.Rule(0n, Rd.R(fx), p), St.T0(vs, v)))) -> {Me.Read(v, 1, Se.Cap.at(x)) == Me.Read(w, 1, Se.Cap.at(x)) : Mu()}:
   match fx e mo:
     case Ss.Fix{+y2, _, _, +st, +ps} +e mo:
-      Cs.stays(0n, 0n, y2, Gc.Lim.none{}, N.Pages.most(), st, ps, p, cs, x, St.T0(vs, v), v, w, (%Equal.sym(Rt.Layout, y2, y, e) : Bl.Where.is(0n, _, cs, x, p); wi), be, mo, Il.stores(Ma.Turn(), vs, v, Me.St{ws, w}, run))
+      Cs.stays(0n, 0n, y2, Gc.Lim.none{}, N.Pages.all(), st, ps, p, cs, x, St.T0(vs, v), v, w, (%Equal.sym(Rt.Layout, y2, y, e) : Bl.Where.is(0n, _, cs, x, p); wi), be, mo, Il.stores(Ma.Turn(), vs, v, Me.St{ws, w}, run))
 
 def cap.of(+g: N.Prog, +fx: Ss.Fix, +m: Words(), +x: S.Space, +vs: B.Vars(), +v: Mm.Buffers, +w: Mm.Buffers, +p: Bl.Where, pr: Rd.Parts(g, fx, v), +wi: Bl.Where.is(0n, N.Prog.layout(g), B.One(m, x), x, p), lr: Gc.And(N.Root.limits([S.Lane{0n, x}], N.Prog.layout(g), fx, None{}), N.Rested(N.Prog.layout(g), None{}, 0n, 0, x)), h: Ran(vs, N.Prog.two(g), Kr.Rule(0n, Rd.R(fx), p), v, w)) -> {Me.Read(v, 1, Se.Cap.at(x)) == Me.Read(w, 1, Se.Cap.at(x)) : Mu()}:
   (+has, (_, (+ly, _))) = pr
