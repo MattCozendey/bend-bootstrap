@@ -1,6 +1,7 @@
 # lane_code.bend, for runs that touch only words from a place on (Compiler/Runtime/proofs/low_seen.bend). Made by handover/inside/seen_col.py
 
 import Base
+import ../../../../../Compiler/Native/proofs/checked.bend as Ck
 import ../../../../../Compiler/Runtime/proofs/lane_code.bend as Me0
 import ../../../../../Compiler/Runtime/proofs/low_seen.bend as Gv9
 import ../../../../../Compiler/Native/impl.bend as Nt
@@ -63,10 +64,10 @@ def watch.exp(+own9: Gv9.Low, +m: Me0.Words(), r: Sp.Regs, +g: Hp.Eng, +us: Me0.
       e
 
 def load.exp(+own9: Gv9.Low, +m: Me0.Words(), +pages: Nat, +end: Nat, +us: Me0.Words(), +i: Nat, +w: Nat, +j: Nat, +pg: {end == Nat.mul(pages, Nt.Page.words()) : Nat}, +le: Sp.Le(1n+w, end), e: {Nt.Exp.op.run(Nt.Op.minus{}, Nt.Wds.get(us, 11n), Some{Nt.Wd.num{Nat.sub(Rl.Watch.back(), i)}}) == Some{Nt.Wd.adr{w}} : Me0.May()},
-  +hj: {Nt.Mem.get(m, w) == Nt.Wd.num{j} : Nt.Wd}, +low9: Sp.Le(Gv9.Lo(own9), w), +fl9: Gv9.Free(own9, w, 1n)) -> {Gv9.Exp.load.run(own9, m, pages, Nt.Exp.op.run(Nt.Op.minus{}, Nt.Wds.get(us, 11n), Some{Nt.Wd.num{Nat.sub(Rl.Watch.back(), i)}}), 0n) == Some{Nt.Wd.num{j}} : Me0.May()}:
+  +hj: {Nt.Mem.get(m, w) == Nt.Wd.num{j} : Nt.Wd}, +ok9: {Ck.Ok(Gv9.rule(own9), w) == True{} : Bool}) -> {Gv9.Exp.load.run(own9, m, pages, Nt.Exp.op.run(Nt.Op.minus{}, Nt.Wds.get(us, 11n), Some{Nt.Wd.num{Nat.sub(Rl.Watch.back(), i)}}), 0n) == Some{Nt.Wd.num{j}} : Me0.May()}:
   %Equal.sym(Me0.May(), Nt.Exp.op.run(Nt.Op.minus{}, Nt.Wds.get(us, 11n), Some{Nt.Wd.num{Nat.sub(Rl.Watch.back(), i)}}), Some{Nt.Wd.adr{w}}, e) : {Gv9.Exp.load.run(own9, m, pages, _, 0n) == Some{Nt.Wd.num{j}} : Me0.May()}
   %hj : {Gv9.Exp.load.run(own9, m, pages, Some{Nt.Wd.adr{w}}, 0n) == Some{_} : Me0.May()}
-  O0.load(own9, m, pages, end, w, 0n, pg, le, low9, fl9)
+  O0.load.seen(own9, m, pages, end, w, 0n, pg, le, ok9)
 
 def store(+own9: Gv9.Low, +m: Me0.Words(), +r: Sp.Regs, +g: Hp.Eng, +us: Me0.Words(), +end: Nat, +a: Nat, +w: Nt.Wd, e: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, h: Sp.Le(1n+a, end), +two: Sp.Le(Gv9.Lo(own9), a), +fr9: Gv9.Free(own9, a, 1n)) -> {Gv9.State.store(own9, Lm.St(m, r, g, us), a, w) == Some{Lm.St(Nt.Wds.set(m, a, w), r, g, us)} : Maybe<&2, Nt.State>}:
   Gv9.store.of(own9, Lm.St(m, r, g, us), a, w, Some{Lm.St(Nt.Wds.set(m, a, w), r, g, us)}, two, fr9, Me0.store(m, r, g, us, end, a, w, e, h, Gv9.two(own9, a, two)))
@@ -169,7 +170,7 @@ def ends.saved(+own9: Gv9.Low, +p: Nat, +k: Nat, +n: Nat, +ws: Me0.Words(), +len
     Me0.ends.eq(p, k, Gv9.Ins.run(own9, 1n+p, Me0.Code.save(n), ls, Lm.St(m, r, g, us), fs), Gv9.Ins.run(own9, 1n+p, Me0.Code.watch(n), ls, Lm.St(m1, r, g, us), fs), res, save.all(own9, p, n, ws, len, a, f, w, j, at, m, r, g, us, fs, end, pg, le, two, fr9), rest))
 
 def keep.exp(+own9: Gv9.Low, +m: Me0.Words(), r: Sp.Regs, +g: Hp.Eng, +us: Me0.Words(), +ls: Me0.Words(), +n: Nat, +w: Nat, +all: Nat, +x: Nat, +end: Nat, +pg: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +c: Ft.Cap(Sp.Pages.most(), end), +be: Sp.Le(Nat.add(Rl.Watch.back(), w), end),
-  +eb: {Nt.Wds.get(us, 11n) == Some{Nt.Wd.adr{Nat.add(Rl.Watch.back(), w)}} : Me0.May()}, +marks: Me0.Marks(m, w, all, x), +hx: Sp.Le(x, 64n), +hn: Sp.Le(n, Nat.sub(64n, x)), +low9: Sp.Le(Gv9.Lo(own9), w), +wf9: Gv9.Free(own9, w, Rl.Watch.back())) -> {Gv9.State.exp(own9, Lm.St(m, r, g, us), Me0.Watch.most(n), ls) == Some{Nt.Wd.num{Me0.Keep(x, n, all)}} : Me0.May()}:
+  +eb: {Nt.Wds.get(us, 11n) == Some{Nt.Wd.adr{Nat.add(Rl.Watch.back(), w)}} : Me0.May()}, +marks: Me0.Marks(m, w, all, x), +hx: Sp.Le(x, 64n), +hn: Sp.Le(n, Nat.sub(64n, x)), +low9: Sp.Le(Gv9.Lo(own9), w), +wf9: Gv9.Watched(own9, w)) -> {Gv9.State.exp(own9, Lm.St(m, r, g, us), Me0.Watch.most(n), ls) == Some{Nt.Wd.num{Me0.Keep(x, n, all)}} : Me0.May()}:
   match r:
     case Sp.Regs{_, _, _, _, _, _, _, _}:
       +hall = L.fst({Nt.Mem.get(m, w) == Nt.Wd.num{all} : Nt.Wd}, {Nt.Mem.get(m, Nat.add(959n, w)) == Nt.Wd.num{x} : Nt.Wd}, marks)
@@ -183,8 +184,8 @@ def keep.exp(+own9: Gv9.Low, +m: Me0.Words(), r: Sp.Regs, +g: Hp.Eng, +us: Me0.W
         Gv9.Exp.load.run(own9, m, pages, Nt.Exp.op.run(Nt.Op.minus{}, Nt.Wds.get(us, 11n), Some{Nt.Wd.num{Nat.sub(Rl.Watch.back(), 0n)}}), 0n), Me0.Most(x, n), all,
         Me0.most.run(Gv9.Exp.load.run(own9, m, pages, Nt.Exp.op.run(Nt.Op.minus{}, Nt.Wds.get(us, 11n), Some{Nt.Wd.num{Nat.sub(Rl.Watch.back(), 959n)}}), 0n), x, n, hx, hn, Ft.below(Nat.sub(64n, x), end, c, K.le.trans(Nat.sub(64n, x), 64n, end, s1, small)),
           Ft.below(Me0.Most(x, n), end, c, K.le.trans(Me0.Most(x, n), Nat.sub(64n, x), end, s2, K.le.trans(Nat.sub(64n, x), 64n, end, s1, small))),
-          load.exp(own9, m, pages, end, us, 959n, Nat.add(959n, w), x, pg, be, Me0.watch.adr(us, base, 959n, Nat.add(959n, w), {==}, end, c, be, eb), hq, K.le.trans(Gv9.Lo(own9), w, Nat.add(959n, w), low9, L.le.up(959n, w)), Gv9.cut(own9, w, Rl.Watch.back(), 959n, 1n, {==}, wf9))),
-        load.exp(own9, m, pages, end, us, 0n, w, all, pg, K.le.trans(1n+w, base, end, L.le.right(1n, Rl.Watch.back(), w, {==}), be), Me0.watch.adr(us, base, 0n, w, {==}, end, c, be, eb), hall, low9, Gv9.cut(own9, w, Rl.Watch.back(), 0n, 1n, {==}, wf9)))
+          load.exp(own9, m, pages, end, us, 959n, Nat.add(959n, w), x, pg, be, Me0.watch.adr(us, base, 959n, Nat.add(959n, w), {==}, end, c, be, eb), hq, Gv9.seen(own9, Nat.add(959n, w), Gv9.watched.cap(own9, w, wf9)))),
+        load.exp(own9, m, pages, end, us, 0n, w, all, pg, K.le.trans(1n+w, base, end, L.le.right(1n, Rl.Watch.back(), w, {==}), be), Me0.watch.adr(us, base, 0n, w, {==}, end, c, be, eb), hall, Gv9.may(own9, w, low9, Gv9.watched.first(own9, w, wf9))))
 
 def ends.store(+own9: Gv9.Low, +p: Nat, +k: Nat, +n: Nat, +ls: Me0.Words(), +m: Me0.Words(), r: Sp.Regs, +g: Hp.Eng, +us: Me0.Words(), +fs: List<&2, Nt.Fun>, +w: Nat, +j: Nat, +end: Nat, +pg: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +le: Sp.Le(1n+w, end), +two: Sp.Le(Gv9.Lo(own9), w), +res: Nt.Res,
   +e: {Nt.Exp.op.run(Nt.Op.minus{}, Nt.Wds.get(us, 11n), Some{Nt.Wd.num{Nat.sub(Rl.Watch.back(), 0n)}}) == Some{Nt.Wd.adr{w}} : Me0.May()}, +at: {Nt.Wds.get(ls, 3n+n) == Some{Nt.Wd.num{j}} : Me0.May()}, next: Ends(own9, p, k, Me0.Code.reserve(n), ls, Lm.St(Nt.Wds.set(m, w, Nt.Wd.num{j}), r, g, us), fs, res), +fr9: Gv9.Free(own9, w, 1n)) ->
@@ -203,7 +204,7 @@ def ends.store(+own9: Gv9.Low, +p: Nat, +k: Nat, +n: Nat, +ls: Me0.Words(), +m: 
 
 def ends.all(+own9: Gv9.Low, +p: Nat, +k: Nat, +n: Nat, +ws: Me0.Words(), +len: {Nv.Wds.length(ws) == n : Nat}, +a: Nat, +f: Nt.Fn, +w: Nat, +all: Nat, +x: Nat, +m: Me0.Words(), +r: Sp.Regs, +g: Hp.Eng, +us: Me0.Words(), +fs: List<&2, Nt.Fun>, +end: Nat, +pg: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +c: Ft.Cap(Sp.Pages.most(), end),
   +be: Sp.Le(Nat.add(Rl.Watch.back(), w), end), +two: Sp.Le(Gv9.Lo(own9), w), +eb: {Nt.Wds.get(us, 11n) == Some{Nt.Wd.adr{Nat.add(Rl.Watch.back(), w)}} : Me0.May()}, +marks: Me0.Marks(m, w, all, x), +hx: Sp.Le(x, 64n), +hn: Sp.Le(n, Nat.sub(64n, x)), +j: Nat, +ej: {Me0.Keep(x, n, all) == j : Nat}, +fj: {Nt.Nat.fits(Nat.add(j, n)) == True{} : Bool},
-  +v: Nt.Wd, +t: Nt.State, +res: Nt.Res, +reserve: St.Later(p, k, Rv0.Reserve(own9, p, Nat.add(j, n), Nt.Wds.set(m, w, Nt.Wd.num{j}), r, g, us, fs), Nt.Res.ret{v, t}), next: Ends(own9, p, k, Me0.Code.saved(n), Me0.Ls(ws, a, f, Me0.Locals(w, j, [v])), t, fs, res), +wf9: Gv9.Free(own9, w, Rl.Watch.back())) ->
+  +v: Nt.Wd, +t: Nt.State, +res: Nt.Res, +reserve: St.Later(p, k, Rv0.Reserve(own9, p, Nat.add(j, n), Nt.Wds.set(m, w, Nt.Wd.num{j}), r, g, us, fs), Nt.Res.ret{v, t}), next: Ends(own9, p, k, Me0.Code.saved(n), Me0.Ls(ws, a, f, Me0.Locals(w, j, [v])), t, fs, res), +wf9: Gv9.Watched(own9, w)) ->
   Ends(own9, p, k, Me0.Code.all(n), Me0.Ls(ws, a, f, Nil{}), Lm.St(m, r, g, us), fs, res):
   +s = Lm.St(m, r, g, us)
   +base = Nat.add(Rl.Watch.back(), w)
@@ -214,4 +215,4 @@ def ends.all(+own9: Gv9.Low, +p: Nat, +k: Nat, +n: Nat, +ws: Me0.Words(), +len: 
     ends.let(own9, p, k, Me0.Watch.most(n), Me0.Code.count(n), ws, a, f, xs, s, fs, Nt.Wd.num{j}, res, (%ej : {Gv9.State.exp(own9, s, Me0.Watch.most(n), Me0.Ls(ws, a, f, xs)) == Some{Nt.Wd.num{_}} : Me0.May()}; keep.exp(own9, m, r, g, us, Me0.Ls(ws, a, f, xs), n, w, all, x, end, pg, c, be, eb, marks, hx, hn, two, wf9)),
       ends.store(own9, p, k, n, ls, m, r, g, us, fs, w, j, end, pg, K.le.trans(1n+w, base, end, L.le.right(1n, Rl.Watch.back(), w, {==}), be), two, res, Me0.watch.adr(us, base, 0n, w, {==}, end, c, be, eb), at,
         ends.call(own9, p, k, Rt.Rt.reserve(), [Rt.Add(Rt.N(n), Rt.L(3n+n))], Me0.Code.saved(n), ws, a, f, Me0.Locals(w, j, Nil{}), Lm.St(Nt.Wds.set(m, w, Nt.Wd.num{j}), r, g, us), fs, [Nt.Wd.num{Nat.add(j, n)}], v, t, res,
-          Ps.one(Nt.Exp.op.run(Nt.Op.add{}, Some{Nt.Wd.num{n}}, Nt.Wds.get(ls, 3n+n)), Nt.Wd.num{Nat.add(j, n)}, Me0.all.exp(ls, 3n+n, n, j, fj, at)), reserve, next), Gv9.cut(own9, w, Rl.Watch.back(), 0n, 1n, {==}, wf9))))
+          Ps.one(Nt.Exp.op.run(Nt.Op.add{}, Some{Nt.Wd.num{n}}, Nt.Wds.get(ls, 3n+n)), Nt.Wd.num{Nat.add(j, n)}, Me0.all.exp(ls, 3n+n, n, j, fj, at)), reserve, next), Gv9.watched.first(own9, w, wf9))))

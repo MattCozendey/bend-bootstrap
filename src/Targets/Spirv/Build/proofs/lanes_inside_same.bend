@@ -41,7 +41,7 @@ def Vs() -> Data:
 
 # those that the task reads
 def Links() -> List<&2, U32>:
-  [47, 17, 119, 104, 103, 102, 49, 55, 44, 45, 20, 21, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79]
+  [47, 17, 119, 104, 103, 102, 49, 55, 44, 45, 20, 21, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 89, 123]
 
 def Ls(+two: Nat, +v: Bs(), +u: Bs()) -> Data:
   Sh.Same(Links(), two, v, u)
@@ -252,8 +252,10 @@ def out(+vs: Vs(), +ws: Vs(), +two: Nat, +v: Bs(), +u: Bs(), +sv: So.Sized(two, 
         (plain(vs, ws, two, v, u, 77n, sv, su, {==}, Ns.six(77, {==}, {==}, {==}, {==}, {==}, {==}), s, {==}),
         (plain(vs, ws, two, v, u, 78n, sv, su, {==}, Ns.six(78, {==}, {==}, {==}, {==}, {==}, {==}), s, {==}),
         (plain(vs, ws, two, v, u, 79n, sv, su, {==}, Ns.six(79, {==}, {==}, {==}, {==}, {==}, {==}), s, {==}),
-        Unit{}))))))))))))))))))))))))))))
+        (plain(vs, ws, two, v, u, 89n, sv, su, {==}, Ns.six(89, {==}, {==}, {==}, {==}, {==}, {==}), s, {==}),
+        (plain(vs, ws, two, v, u, 123n, sv, su, {==}, Ns.six(123, {==}, {==}, {==}, {==}, {==}, {==}), s, {==}),
+        Unit{}))))))))))))))))))))))))))))))
 
 # LEMMA. All links are the same
 def of.links(+two: Nat, +v: Bs(), +u: Bs(), +h: Il.Links(two, v, u)) -> Ls(two, v, u):
-  (Il.link(two, v, u, 47n, Inl{{==}}, h), (Il.link(two, v, u, 17n, Inl{{==}}, h), (Il.link(two, v, u, 119n, Inr{(19n, ({==}, {==}))}, h), (Il.link(two, v, u, 104n, Inr{(4n, ({==}, {==}))}, h), (Il.link(two, v, u, 103n, Inr{(3n, ({==}, {==}))}, h), (Il.link(two, v, u, 102n, Inr{(2n, ({==}, {==}))}, h), (Il.link(two, v, u, 49n, Inl{{==}}, h), (Il.link(two, v, u, 55n, Inl{{==}}, h), (Il.link(two, v, u, 44n, Inl{{==}}, h), (Il.link(two, v, u, 45n, Inl{{==}}, h), (Il.link(two, v, u, 20n, Inl{{==}}, h), (Il.link(two, v, u, 21n, Inl{{==}}, h), (Il.link(two, v, u, 64n, Inl{{==}}, h), (Il.link(two, v, u, 65n, Inl{{==}}, h), (Il.link(two, v, u, 66n, Inl{{==}}, h), (Il.link(two, v, u, 67n, Inl{{==}}, h), (Il.link(two, v, u, 68n, Inl{{==}}, h), (Il.link(two, v, u, 69n, Inl{{==}}, h), (Il.link(two, v, u, 70n, Inl{{==}}, h), (Il.link(two, v, u, 71n, Inl{{==}}, h), (Il.link(two, v, u, 72n, Inl{{==}}, h), (Il.link(two, v, u, 73n, Inl{{==}}, h), (Il.link(two, v, u, 74n, Inl{{==}}, h), (Il.link(two, v, u, 75n, Inl{{==}}, h), (Il.link(two, v, u, 76n, Inl{{==}}, h), (Il.link(two, v, u, 77n, Inl{{==}}, h), (Il.link(two, v, u, 78n, Inl{{==}}, h), (Il.link(two, v, u, 79n, Inl{{==}}, h), Unit{}))))))))))))))))))))))))))))
+  (Il.link(two, v, u, 47n, Inl{{==}}, h), (Il.link(two, v, u, 17n, Inl{{==}}, h), (Il.link(two, v, u, 119n, Inr{(19n, ({==}, {==}))}, h), (Il.link(two, v, u, 104n, Inr{(4n, ({==}, {==}))}, h), (Il.link(two, v, u, 103n, Inr{(3n, ({==}, {==}))}, h), (Il.link(two, v, u, 102n, Inr{(2n, ({==}, {==}))}, h), (Il.link(two, v, u, 49n, Inl{{==}}, h), (Il.link(two, v, u, 55n, Inl{{==}}, h), (Il.link(two, v, u, 44n, Inl{{==}}, h), (Il.link(two, v, u, 45n, Inl{{==}}, h), (Il.link(two, v, u, 20n, Inl{{==}}, h), (Il.link(two, v, u, 21n, Inl{{==}}, h), (Il.link(two, v, u, 64n, Inl{{==}}, h), (Il.link(two, v, u, 65n, Inl{{==}}, h), (Il.link(two, v, u, 66n, Inl{{==}}, h), (Il.link(two, v, u, 67n, Inl{{==}}, h), (Il.link(two, v, u, 68n, Inl{{==}}, h), (Il.link(two, v, u, 69n, Inl{{==}}, h), (Il.link(two, v, u, 70n, Inl{{==}}, h), (Il.link(two, v, u, 71n, Inl{{==}}, h), (Il.link(two, v, u, 72n, Inl{{==}}, h), (Il.link(two, v, u, 73n, Inl{{==}}, h), (Il.link(two, v, u, 74n, Inl{{==}}, h), (Il.link(two, v, u, 75n, Inl{{==}}, h), (Il.link(two, v, u, 76n, Inl{{==}}, h), (Il.link(two, v, u, 77n, Inl{{==}}, h), (Il.link(two, v, u, 78n, Inl{{==}}, h), (Il.link(two, v, u, 79n, Inl{{==}}, h), (Il.link(two, v, u, 89n, Inl{{==}}, h), (Il.link(two, v, u, 123n, Inr{(23n, ({==}, {==}))}, h), Unit{}))))))))))))))))))))))))))))))

@@ -149,8 +149,8 @@ def same(+y: Rt.Layout, +l: Nat, +m0: H.Mem(), +k: H.Mem(), +shown: H.Spots(), +
 def at.start(g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ssp.Call, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +k: H.Mem(), +k2: H.Mem(), +sh: H.Spots(), +ns: H.Spots(), +ss: Lanes(), +s: S.Space, +w: Nt.Wd, +x: S.Cpu, +u: Mm.Buffers, +v: Mm.Buffers, +sm: Hp.Spots.same(Con{Se.Bottom(), sh}, k2, k),
   h: Nc.At.start(g, l, own, e, es, xs, S.Cells{k, sh, ns, ss}, s, k, sh, w, x, u, v)) -> Nc.At.start(g, l, own, e, es, xs, S.Cells{k2, sh, ns, ss}, s, k, sh, w, x, u, v):
   match g h:
-    case N.Prog{_, _, _, _, _, _} Tuple{a, Tuple{b, Tuple{Tuple{c, _}, d}}}:
-      (a, (b, ((c, sm), d)))
+    case N.Prog{_, _, _, _, _, _} Tuple{a, Tuple{b, Tuple{Tuple{Tuple{c, _}, cp}, d}}}:
+      (a, (b, (((c, sm), cp), d)))
 
 def start.of(+g: N.Prog, +ep: U32, +said: List<&2, Nat>, +y: Rt.Layout, +ss0: Lanes(), +m0: H.Mem(), +k: H.Mem(), +sh: H.Spots(), +ns: H.Spots(), +ss: Lanes(), +bs: Mm.Buffers, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ssp.Call, +es: List<&2, S.Entry>, o: Same(y, ss0, l, k, m0, sh, ns),
   h: Nc.Task.now(g, ep, said, S.Cells{k, sh, ns, ss}, bs, l, own, e, es)) -> Lc.Start.now(g, ep, said, S.Cells{Mem(y, ss0, l, k, m0), sh, ns, ss}, bs, l, own, e, es):

@@ -196,8 +196,8 @@ def back(ps: H.Spots(), +m: H.Mem(), +k: H.Mem(), h: Hp.Spots.same(ps, m, k)) ->
 def at.start(g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ssp.Call, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +y: Rt.Layout, +m0: H.Mem(), +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +s: S.Space, +k: Nt.Wd, +x: S.Cpu, +u: Mm.Buffers, +v: Mm.Buffers, +sm: Hp.Spots.same(Con{Se.Bottom(), shown}, Mix(Others(l, y, ss), m0, m), m),
   h: Nc.At.start(g, l, own, e, es, xs, S.Cells{m, shown, notes, ss}, s, m, shown, k, x, u, v)) -> Nc.At.start(g, l, own, e, es, xs, Cells.mix(l, y, m0, S.Cells{m, shown, notes, ss}), s, m, shown, k, x, u, v):
   match g h:
-    case N.Prog{_, _, _, _, _, _} Tuple{a, Tuple{b, Tuple{Tuple{c, _}, d}}}:
-      (a, (b, ((c, sm), d)))
+    case N.Prog{_, _, _, _, _, _} Tuple{a, Tuple{b, Tuple{Tuple{Tuple{c, _}, cp}, d}}}:
+      (a, (b, (((c, sm), cp), d)))
 
 def start.of(+g: N.Prog, +ep: U32, +said: List<&2, Nat>, +y: Rt.Layout, +m0: H.Mem(), +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +bs: Mm.Buffers, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ssp.Call, +es: List<&2, S.Entry>, o: Same(Others(l, y, ss), m0, m, shown, notes),
   h: Nc.Task.now(g, ep, said, S.Cells{m, shown, notes, ss}, bs, l, own, e, es)) -> Lc.Start.now(g, ep, said, Cells.mix(l, y, m0, S.Cells{m, shown, notes, ss}), bs, l, own, e, es):

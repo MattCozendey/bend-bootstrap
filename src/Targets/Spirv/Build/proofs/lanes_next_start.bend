@@ -138,19 +138,20 @@ def Of(g: N.Prog, +l: Nat, +e: Ss.Call, +w: Nt.Wd, +x: S.Cpu, +s: S.Space, cs: S
 def Olds(+e: Ss.Call, +xs: Notes(), +k0: Nat) -> Type:
   @+zs: Notes() -> N.Noted.fine(zs, e, On.Deep(xs, k0)) -> N.Noted.fine(app(xs, zs), e, k0)
 
+# cp: the last word of the room of the watched frames, of the space that the lane has then
 def start.with(+bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +ep: U32, +said: List<&2, Nat>, +m0: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +ds: Mm.Buffers, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: Es(), +xs: Notes(), +ys: N.Halfs(), +s: S.Space, +m1: H.Mem(), +w: Nt.Wd, +x: S.Cpu, +v: Mm.Buffers,
-  re: S.Records.at(es, S.Cells{m1, shown, notes, P.Lanes.put(ss, l, s)}), sl: Nx.Slice(N.Prog{bs, n, y, top, two, ms}, ep, said, ds, l, own, es, v), st: S.Cpu.stands(x, v), ct: Counts(own, es, xs, ys, v, two), jn: Joins(own, e, es, xs, ys, On.Deep(xs, N.Entries.deep(es, S.Own.depth(own))), v, two), ol: Olds(e, xs, N.Entries.deep(es, S.Own.depth(own))),
+  re: S.Records.at(es, S.Cells{m1, shown, notes, P.Lanes.put(ss, l, s)}), sl: Nx.Slice(N.Prog{bs, n, y, top, two, ms}, ep, said, ds, l, own, es, v), st: S.Cpu.stands(x, v), ct: Counts(own, es, xs, ys, v, two), jn: Joins(own, e, es, xs, ys, On.Deep(xs, N.Entries.deep(es, S.Own.depth(own))), v, two), ol: Olds(e, xs, N.Entries.deep(es, S.Own.depth(own))), cp: Se.Cap.now(l, s, v, two),
   h: Jo.Next(n, ms, top, two, l, e, w, x, s, shown, notes, ss, m1, v, Nx.Frames(own, e, es, xs), ys, On.Deep(xs, N.Entries.deep(es, S.Own.depth(own))))) ->
   Lc.Start.now(N.Prog{bs, n, y, top, two, ms}, ep, said, S.Cells{m1, shown, notes, P.Lanes.put(ss, l, s)}, ds, l, own, e, es):
   match h:
     case Tuple{+r, Tuple{+zs, Tuple{+k, Tuple{Tuple{Tuple{sn, se}, Tuple{ca, sy}}, Tuple{Tuple{+nf, +len}, Tuple{rm, wa}}}}}}:
-      Nx.start(N.Prog{bs, n, y, top, two, ms}, ep, said, S.Cells{m0, shown, notes, ss}, ds, l, own, e, es, app(xs, zs), s, m1, k, w, x, r, v, re, sy, sl, ca, (sn, (st, se)), ol(zs)(nf),
+      Nx.start(N.Prog{bs, n, y, top, two, ms}, ep, said, S.Cells{m0, shown, notes, ss}, ds, l, own, e, es, app(xs, zs), s, m1, k, w, x, r, v, re, sy, sl, ca, (sn, (st, se)), cp, ol(zs)(nf),
         words(own, e, w, es, xs, zs, ys, v, two, k, shown, s, len, ct, jn(zs)(len)(nf), rm, wa))
 
 # LEMMA
 def start(g: N.Prog, +ep: U32, +said: List<&2, Nat>, cs: S.Cells, +ds: Mm.Buffers, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: Es(), +xs: Notes(), +ys: N.Halfs(), +s: S.Space, +m1: H.Mem(), +w: Nt.Wd, +x: S.Cpu, +v: Mm.Buffers,
-  re: S.Records.at(es, Nx.Now(l, cs, m1, s)), sl: Nx.Slice(g, ep, said, ds, l, own, es, v), st: S.Cpu.stands(x, v), ct: Counts(own, es, xs, ys, v, N.Prog.two(g)), jn: Joins(own, e, es, xs, ys, On.Deep(xs, N.Entries.deep(es, S.Own.depth(own))), v, N.Prog.two(g)), ol: Olds(e, xs, N.Entries.deep(es, S.Own.depth(own))),
+  re: S.Records.at(es, Nx.Now(l, cs, m1, s)), sl: Nx.Slice(g, ep, said, ds, l, own, es, v), st: S.Cpu.stands(x, v), ct: Counts(own, es, xs, ys, v, N.Prog.two(g)), jn: Joins(own, e, es, xs, ys, On.Deep(xs, N.Entries.deep(es, S.Own.depth(own))), v, N.Prog.two(g)), ol: Olds(e, xs, N.Entries.deep(es, S.Own.depth(own))), cp: Se.Cap.now(l, s, v, N.Prog.two(g)),
   h: Of(g, l, e, w, x, s, cs, m1, v, Nx.Frames(own, e, es, xs), ys, On.Deep(xs, N.Entries.deep(es, S.Own.depth(own))))) -> Lc.Start.now(g, ep, said, Nx.Now(l, cs, m1, s), ds, l, own, e, es):
   match g cs:
     case N.Prog{+bs, +n, +y, +top, +two, +ms} S.Cells{+m0, +shown, +notes, +ss}:
-      start.with(bs, n, y, top, two, ms, ep, said, m0, shown, notes, ss, ds, l, own, e, es, xs, ys, s, m1, w, x, v, re, sl, st, ct, jn, ol, h)
+      start.with(bs, n, y, top, two, ms, ep, said, m0, shown, notes, ss, ds, l, own, e, es, xs, ys, s, m1, w, x, v, re, sl, st, ct, jn, ol, cp, h)

@@ -8,6 +8,7 @@ import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
+import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../Compiler/Select/proofs/sim_then.bend as Th
 import ./lanes_state.bend as S
@@ -86,10 +87,14 @@ def hop(+bs: S.Blocks(), +c: Ss.Call, +d: Ss.Call, h: Mt.Hop(bs, c, d)) -> S.The
     case Inr{Tuple{_, o}}:
       passes(c, bs, d, o)
 
+def wrong.at(+x: Ss.Fix, +c: Ss.Call, h: Hp.Ex(Nat, i => Hp.Ex(Fl.State, s => Gc.And(Ss.Path(i, Ss.Fix.bs(x), Ss.Call.step(Ss.Fix.bs(x), c), s), {Fl.State.step(Ss.Fix.bs(x), s) == Fl.Step.wrong{} : Fl.Step})))) -> S.There(Ss.Fix.bs(x), c):
+  (+i, (+u, ((e, _), _))) = h
+  there(c, Ss.Fix.bs(x), runs(i, Ss.Call.step(Ss.Fix.bs(x), c), Ss.Fix.bs(x), u, e))
+
 # LEMMA
 def wrong(+x: Ss.Fix, +c: Ss.Call, h: Wn.Block(x, c)) -> S.There(Ss.Fix.bs(x), c):
   match h:
     case Inl{e}:
       there(c, Ss.Fix.bs(x), (%Equal.sym(Fl.Step, Ss.Call.step(Ss.Fix.bs(x), c), Fl.Step.wrong{}, e) : {S.Is.stuck(_) == False{} : Bool}; {==}))
-    case Inr{Tuple{_, Tuple{+i, Tuple{+u, Tuple{Tuple{e, _}, _}}}}}:
-      there(c, Ss.Fix.bs(x), runs(i, Ss.Call.step(Ss.Fix.bs(x), c), Ss.Fix.bs(x), u, e))
+    case Inr{g}:
+      wrong.at(x, c, Wn.block.wrong(x, c, g))

@@ -26,6 +26,7 @@ import ../../Machine/proofs/slot_view.bend as Sw
 import ../../Machine/proofs/banks_text.bend as Bn
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
+import ./lanes_sees.bend as Se
 import ./lanes_lane.bend as L
 import ./lanes_idle_after.bend as Af
 import ./lanes_boots.bend as B
@@ -86,7 +87,7 @@ def loaded(g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +bs:
 def places(+g: N.Prog, +m: Ca.Words(), +x: S.Space, +e0: Mm.Buffers, +w: Mm.Buffers, +us: Mm.Buffers, +rd: Qu.Rides(N.Prog.two(g), e0, w), +e: {Mm.Buffers.at(w, 1) == Mm.Buffers.at(us, 1) : Mb()}, +h: Ca.Places(g, m, x, e0)) -> Ca.Places(g, m, x, us):
   Ss2.places(g, m, x, w, us, e, Sv.same.of(g, m, x, e0, w, Ri.at(N.Prog.two(g), e0, w, rd), h))
 
-def room(g: N.Prog, +fx: Ss.Fix, +m: Ca.Words(), +x: S.Space, h: Ca.Space(g, fx, m, x)) -> N.Room.now(m, x, 0n):
+def room(g: N.Prog, +fx: Ss.Fix, +m: Ca.Words(), +x: S.Space, +v: Mm.Buffers, h: Ca.Space(g, fx, m, x, v)) -> N.Room.now(m, x, 0n):
   match g h:
     case N.Prog{_, _, _, _, _, _} Tuple{_, Tuple{Tuple{_, Tuple{+r, _}}, _}}:
       r
@@ -105,28 +106,34 @@ def pow.one(k: Nat) -> Gc.Le(1n, Bn.Pow(k)):
 def State(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +b: Bool, +e: U32, +k: Nat, +w0: Nat, +c: Ss.Call, +us: Mm.Buffers) -> Data:
   Hp.Ex(Nat, j => Hp.Ex(Bool, la => L.Open.far(Some{N.Far.on{j, la}}, N.Turn{g, fx, s, Me.Bit(Bool.not(b)), e, Bn.Pow(k)}, 0n, w0, N.Alone(c, None{}), us)))
 
-def state.of(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +b: Bool, +e: U32, +k: Nat, +w0: Nat, +c: Ss.Call, +m: Ca.Words(), +x: S.Space, +us: Mm.Buffers, +sm: Sw.Small(N.Prog.two(g)), +sp: Ca.Space(g, fx, m, x), +pl: Ca.Places(g, m, x, us),
+def state.of(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +b: Bool, +e: U32, +k: Nat, +w0: Nat, +c: Ss.Call, +m: Ca.Words(), +x: S.Space, +us: Mm.Buffers, +sm: Sw.Small(N.Prog.two(g)), +sp: Ca.Space(g, fx, m, x, us), +pl: Ca.Places(g, m, x, us),
   t: Hp.Ex(Nat, j => Hp.Ex(Bool, la => Cp.Task(Some{N.Far.on{j, la}}, g, e, c, m, x, us))), +qu: Ac.Quiet(63n, N.Prog.nums(g), N.Prog.two(g), e, us), +rq: B.Root.quiet(N.Prog.two(g), e, us), +he: Cp.Heard(g, b, e, Bn.Pow(k), w0, us), +cal: Cp.Calm(N.Prog.two(g), us), +w64: Gc.Le(w0, N.Lanes.most()),
   +ld: N.Loaded(N.Turn{g, fx, s, Me.Bit(Bool.not(b)), e, Bn.Pow(k)}, us)) -> State(g, fx, s, b, e, k, w0, c, us):
   match t:
     case Tuple{+j, Tuple{+la, +task}}:
       (j, (la, Cp.open(j, la, g, fx, s, b, e, Bn.Pow(k), w0, c, m, x, us, sm, sp, pl, task, qu, rq, he, cal, w64, pow.one(k), ld)))
 
+# the mode stays, and so does the memory
+def arrives(+g: N.Prog, +fx: Ss.Fix, +m: Ca.Words(), +x: S.Space, +w: Mm.Buffers, +us: Mm.Buffers, +md: U32, +e: {Mm.Buffers.at(w, 1) == Mm.Buffers.at(us, 1) : Mb()}, +a: S.Link.is(w, N.Prog.two(g), 49, md), +b: S.Link.is(us, N.Prog.two(g), 49, md), h: Ca.Space(g, fx, m, x, w)) -> Ca.Space(g, fx, m, x, us):
+  Ca.space.to(g, fx, m, x, w, us, Se.cap.read(w, us, x, e), +o => +c => (%K.some.inj(U32, md, o, (%a : {_ == Some{o} : Maybe<&2, U32>}; c)) : S.Link.is(us, N.Prog.two(g), 49, _); b), h)
+
 # LEMMA
 def opened(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +b: Bool, +e: U32, +k: Nat, +w0: Nat, +c: Ss.Call, +m: Ca.Words(), +x: S.Space, +hs: N.Halfs(), +y: S.Cpu, +e0: Mm.Buffers, +bs: Mm.Buffers, +zs: Vs(), +w: Mm.Buffers, +us: Mm.Buffers, +md: U32, +sh: U32, +k1: U32, +d1: Mm.Buffer, +d2: Mm.Buffer, +d3: Mm.Buffer,
   +p64: Gc.Le(Bn.Pow(k), N.Lanes.most()), +f30: Ac.Fits(N.Prog.two(g)), +sm: Sw.Small(N.Prog.two(g)), +sz: So.Sized(N.Prog.two(g), w), +uw: S.View.of(us, 0n, N.Prog.two(g), So.Out(N.Prog.two(g), zs, w)), +sl: Af.Slices.kept(64n, 0n, N.Prog.two(g), bs, us), +th: Md.Three(us, d1, d2, d3),
   +ca: Hl.Carried(Kp.Links(), N.Prog.two(g), bs, us), +idle: Cg.Idle(zs), +cp: S.Vars.cpu(zs, y), +pz: S.Placed(y), +st: S.Control.is(w, 0, 0), +as: S.Link.is(w, N.Prog.two(g), G.At.asks(), 0), +hsh: S.Link.is(w, N.Prog.two(g), G.At.short(), sh), +nsh: {U32.is_eq(sh, 2) == False{} : Bool},
-  +cm: B.Calm.mode(md), +hm: S.Link.is(w, N.Prog.two(g), 49, md), be: Mi.Before(g, b, e, w0, k, bs), +co: B.Code.there(g, fx, bs), +same: Lb.Same3(bs, us), +cn: N.Counted(w), +s1: {W.Size(w, 1) == Some{k1} : Maybe<&2, U32>}, +sp: Ca.Space(g, fx, m, x), +pl: Ca.Places(g, m, x, e0), +wk: Ca.Walk(g, c, m, x, hs, y, e0), +rd: Qu.Rides(N.Prog.two(g), e0, w)) ->
+  +cm: B.Calm.mode(md), +hm: S.Link.is(w, N.Prog.two(g), 49, md), be: Mi.Before(g, b, e, w0, k, bs), +co: B.Code.there(g, fx, bs), +same: Lb.Same3(bs, us), +cn: N.Counted(w), +s1: {W.Size(w, 1) == Some{k1} : Maybe<&2, U32>}, +sp: Ca.Space(g, fx, m, x, e0), +pl: Ca.Places(g, m, x, e0), +wk: Ca.Walk(g, c, m, x, hs, y, e0), +rd: Qu.Rides(N.Prog.two(g), e0, w)) ->
   State(g, fx, s, b, e, k, w0, c, us):
   match be:
     case Tuple{+qu, Tuple{+fi, Tuple{Tuple{_, +w64}, Tuple{+bqs, Tuple{+bq, Tuple{+bk, +rq}}}}}}:
       +tw = N.Prog.two(g)
       +blank = {Cg.blank(N.Prog.two(g), zs, w, sz, idle) : Cg.Blank(N.Prog.two(g), So.Out(N.Prog.two(g), zs, w))}
       +e1 = {cells(N.Prog.two(g), zs, w, us, Sa.sees(N.Prog.two(g), zs, w, sz), uw) : {Mm.Buffers.at(w, 1) == Mm.Buffers.at(us, 1) : Mb()}}
-      +rq2 = {Cs.quiet(N.Prog.two(g), e, zs, w, bs, us, md, ca, uw, Cs.link(N.Prog.two(g), zs, w, us, 49n, md, sz, {==}, ({==}, ({==}, ({==}, ({==}, ({==}, {==}))))), uw, hm), cm, blank, rq) : B.Root.quiet(N.Prog.two(g), e, us)}
+      +hmu = {Cs.link(N.Prog.two(g), zs, w, us, 49n, md, sz, {==}, ({==}, ({==}, ({==}, ({==}, ({==}, {==}))))), uw, hm) : S.Link.is(us, N.Prog.two(g), 49, md)}
+      +rq2 = {Cs.quiet(N.Prog.two(g), e, zs, w, bs, us, md, ca, uw, hmu, cm, blank, rq) : B.Root.quiet(N.Prog.two(g), e, us)}
       +bd = {Kp.board(b, N.Prog.two(g), e, bs, us, So.Out(N.Prog.two(g), zs, w), uw, ca, bq) : N.Board.quiet(us, N.Prog.two(g), Me.Bit(b), e, 0n)}
-      +go = {Cg.goes(g, c, m, x, hs, y, zs, e0, w, k1, s1, st, cp, pz, room(g, fx, m, x, sp), f30, rd, sz, blank, wk) : Cg.Goes(g, c, m, x, So.Out(N.Prog.two(g), zs, w))}
-      state.of(g, fx, s, b, e, k, w0, c, m, x, us, sm, sp, places(g, m, x, e0, w, us, rd, e1, pl),
+      +spw = {Ss2.space(g, fx, m, x, e0, w, f30, rd, sp) : Ca.Space(g, fx, m, x, w)}
+      +go = {Cg.goes(g, c, m, x, hs, y, zs, e0, w, k1, s1, st, cp, pz, room(g, fx, m, x, e0, sp), f30, rd, sz, blank, Ss2.cap(g, fx, m, x, w, spw), wk) : Cg.Goes(g, c, m, x, So.Out(N.Prog.two(g), zs, w))}
+      state.of(g, fx, s, b, e, k, w0, c, m, x, us, sm, arrives(g, fx, m, x, w, us, md, e1, hm, hmu, spw), places(g, m, x, e0, w, us, rd, e1, pl),
         Cg.task(g, e, c, m, x, So.Out(N.Prog.two(g), zs, w), us, uw, root(N.Prog.two(g), e, So.Out(N.Prog.two(g), zs, w), us, uw, rq2), blank, go),
         Md.lanes(63n, N.Prog.nums(g), bs, us, d1, d2, d3, tw, e, {==}, sl, th, qu), rq2,
         (Kp.firsts(b, tw, bs, us, e, w0, ca, fi), (Md.boards(w0, bs, us, d1, d2, d3, tw, Me.Bit(b), e, w64, sl, th, bd, bqs), Kp.banks(tw, Me.Bit(Bool.not(b)), 0n, Bn.Pow(k), bs, us, d1, d2, d3, sl, th, ca, bk))),

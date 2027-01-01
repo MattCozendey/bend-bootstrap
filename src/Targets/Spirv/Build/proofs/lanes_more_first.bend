@@ -130,7 +130,7 @@ def turned(+g: N.Prog, +q: Ss.Fix, +m: H.Mem(), +m2: H.Mem(), +shown: H.Spots(),
       +z = {kept(g, q, m, m2, shown, js, ns, ns2, s, s2, rest, u, w, c, b, mo, lt, f, r, h2, nw, wr, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))), Tu.held.old(g, q, m, w, c, b, hd), k, hd) : Gc.And(N.Check.kept(y, Some{c}, b, mo, S.Cells{m2, Ap.app(js, shown), ns2, ss2}), E.Held(g, q, m2, w, c, b))}
       (b, (E.check(g, q, m2, Ap.app(js, shown), ns2, ss2, w, c, b, L.snd(N.Check.kept(y, Some{c}, b, mo, S.Cells{m2, Ap.app(js, shown), ns2, ss2}), E.Held(g, q, m2, w, c, b), z)), (L.fst(N.Check.kept(y, Some{c}, b, mo, S.Cells{m2, Ap.app(js, shown), ns2, ss2}), E.Held(g, q, m2, w, c, b), z), ((n, hole(w, two, y, b, n, mo, shown, js, ns, ns2, s, s2, rest, lt, h2, nw, ho)),
         (la, (Inl{{==}}, (room(s, s2, rest, c, y, two, w, b, lt, rm),
-          Tu.told.go(g, c, m, shown, ns, ss, m2, Ap.app(js, shown), ns2, ss2, w, w, b, to, {==}, Rm.both.refl(Nat.double(E.Below(y, b)), w, 1, Nat.double(Rt.Layout.old(y))), Rm.words.same(y, 0n, m, m2, shown, ns, ss, Nil{}, Nil{}, u, w, c, b, mo, r, Unit{}, wr, k)))))))))
+          Tu.told.go(g, c, m, shown, ns, ss, m2, Ap.app(js, shown), ns2, ss2, w, w, mo, b, to, {==}, Rm.both.refl(Nat.double(E.Below(y, b)), w, 1, Nat.double(Rt.Layout.old(y))), Rm.words.same(y, 0n, m, m2, shown, ns, ss, Nil{}, Nil{}, u, w, c, b, mo, r, Unit{}, wr, k)))))))))
 
 # LEMMA
 def first.of(+g: N.Prog, +q: Ss.Fix, +m: H.Mem(), +m2: H.Mem(), +shown: H.Spots(), +sh2: H.Spots(), +ns: H.Spots(), +ns2: H.Spots(), +s: S.Space, +s2: S.Space, +rest: Lanes(), +ls: List<&2, U32>, +u: Mm.Buffers, +w: Mm.Buffers, +c: Ss.Call, +lt: Later(s, s2),

@@ -92,24 +92,25 @@ def Short.is(+two: Nat, +v: Mm.Buffers, +open: Bool) -> Data:
 def Told.all(+two: Nat, +v: Mm.Buffers) -> Data:
   Gc.Alt(Short.is(two, v, False{}), Hp.Ex(U32, x => Hp.Ex(U32, y => Gc.And(S.Control.is(v, 34, x), Gc.And(S.Control.is(v, 4, y), {U32.is_lt(x, y) == False{} : Bool})))))
 
-# The word of the memory that says how many of its roots a collection may keep, two words before the base of the first lane. At the start of a dispatch it gets the number of the mode none
+# The word of the memory that says how many of its roots a collection may keep, two words before the base of the first lane. At the start of a dispatch it gets the number of the mode
 def Spare.is(+v: Mm.Buffers, +i: U32) -> Data:
   Hp.Ex(U32, b => Gc.And(S.Control.is(v, G.Reg.base(), b), {i == U32.sub(U32.shrn(b, 2n), 2) : U32}))
 
-def Spare.most() -> U32:
-  24
+# the number for the mode of v
+def Spare.most(+two: Nat, +v: Mm.Buffers, +x: Maybe<&2, U32>) -> Data:
+  Hp.Ex(U32, o => Gc.And(S.Link.is(v, two, G.At.mode(), o), {x == Some{U32.from_nat(Se.Cap.of(o))} : Maybe<&2, U32>}))
 
 # the first n words of the memory are the same, but for that one
-def Memory.words(n: Nat, +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
+def Memory.words(n: Nat, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
   match n:
     case 0n:
       Unit
     case 1n++p:
-      Gc.And(Gc.Alt({Me.Read(v, 1, Gr.U(p)) == Me.Read(u, 1, Gr.U(p)) : Maybe<&2, U32>}, Gc.And(Spare.is(v, Gr.U(p)), {Me.Read(u, 1, Gr.U(p)) == Some{Spare.most()} : Maybe<&2, U32>})), Memory.words(p, v, u))
+      Gc.And(Gc.Alt({Me.Read(v, 1, Gr.U(p)) == Me.Read(u, 1, Gr.U(p)) : Maybe<&2, U32>}, Gc.And(Spare.is(v, Gr.U(p)), Spare.most(two, v, Me.Read(u, 1, Gr.U(p))))), Memory.words(p, two, v, u))
 
 # the memory has all that it had
-def Memory.near(+v: Mm.Buffers, +u: Mm.Buffers) -> Data:
-  Gc.Alt({Mm.Buffers.at(v, 1) == Mm.Buffers.at(u, 1) : Maybe<&2, Mm.Buffer>}, Hp.Ex(U32, n => Gc.And({W.Size(v, 1) == Some{n} : Maybe<&2, U32>}, Gc.And(Sized(v, u, 1), Memory.words(U32.to_nat(n), v, u)))))
+def Memory.near(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
+  Gc.Alt({Mm.Buffers.at(v, 1) == Mm.Buffers.at(u, 1) : Maybe<&2, Mm.Buffer>}, Hp.Ex(U32, n => Gc.And({W.Size(v, 1) == Some{n} : Maybe<&2, U32>}, Gc.And(Sized(v, u, 1), Memory.words(U32.to_nat(n), two, v, u)))))
 
 # the buffer b has all that it had, and nothing more
 def Grown(+v: Mm.Buffers, +u: Mm.Buffers, +b: U32) -> Data:
@@ -122,7 +123,7 @@ def Near(+keep: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
   Gc.And({Me.Read(v, 0, 0) == Me.Read(u, 0, 0) : Maybe<&2, U32>}, Gc.And(Gc.Alt({keep == False{} : Bool}, Gc.And(S.Words.both(2n, v, 0, 3n, u, 0, 3n), Gc.And(S.Control.is(u, 5, 0), Same.size(v, u, 1)))),
     Gc.And(Gc.And(S.Words.both(18n, v, 0, 16n, u, 0, 16n), Gc.And(S.Words.both(3n, v, 0, 35n, u, 0, 35n), S.Words.both(Nat.sub(Sl.Slice.links(two), 39n), v, 0, 39n, u, 0, 39n))),
       Gc.And(Gc.And(Memory.pages(Told.all(two, v), v, u), Pages.near(v, u, 38, 2)), Gc.And(S.Words.both(4n, v, 0, Nat.add(Sl.Slice.links(two), 96n), u, 0, Nat.add(Sl.Slice.links(two), 96n)),
-        Gc.And(Memory.near(v, u), Gc.And(Grown(v, u, 2), {Mm.Buffers.at(v, 3) == Mm.Buffers.at(u, 3) : Maybe<&2, Mm.Buffer>})))))))
+        Gc.And(Memory.near(two, v, u), Gc.And(Grown(v, u, 2), {Mm.Buffers.at(v, 3) == Mm.Buffers.at(u, 3) : Maybe<&2, Mm.Buffer>})))))))
 
 # The first lane writes how many frames it watches into the memory at the start of each dispatch, once it has registers (Top of ../../Machine/group.bend): that is 0, and the word is 0 already. The register of
 # its watched frames is the one of the start: so with whole pages both words that Top writes are there. The arrays have their first word then too: the program asks for it before it has registers, and the start of each dispatch reads it (simfacts)
@@ -182,12 +183,16 @@ def Links.stay(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
 def One(+m: List<&2, Nt.Wd>, +x: S.Space) -> S.Cells:
   S.Cells{m, Nil{}, Nil{}, [S.Lane{0n, x}]}
 
+# The word of the cap is the one that the first lane writes in the mode of now: in the memory m of its call, and in the buffers. No turn of the first module writes it, or the mode
+def Spare.at(+y: Rt.Layout, +two: Nat, +m: List<&2, Nt.Wd>, +x: S.Space, +v: Mm.Buffers) -> Data:
+  Hp.Ex(U32, o => Gc.And(S.Link.is(v, two, G.At.mode(), o), Gc.And(N.Spare.kept(y, m, o), {Me.Read(v, 1, Se.Cap.at(x)) == Some{U32.from_nat(Se.Cap.of(o))} : Maybe<&2, U32>})))
+
 # the first lane is at a call of the turn that starts at s, in the memory of one lane
 def Arrives(g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers) -> Type:
   match g:
     case N.Prog{+bs, +n, +y, +top, +two, +ms}:
       Sigma<Ss.Call, c => S.Comes(bs, s, Ss.Call.step(bs, c)) & Of.Held(S.Call.frames(c), None{}, bs, s) & S.Call.suits(bs, c) & S.Control.is(v, 0, 0) & Gc.And(N.Scan.none(v, two), Hp.Ex(List<&2, Nt.Wd>, m => Hp.Ex(S.Space, x => Hp.Ex(Nt.Wd, w =>
-        Gc.And(N.Prog.calls(N.Prog{bs, n, y, top, two, ms}, 0n, c, w, z, v, One(m, x), x), Gc.And(Gc.And(S.Cells.fine(y, One(m, x)), Gc.And(N.Cells.real(y, v, One(m, x)), Se.Cells.told(n, ms, v, One(m, x)))), Gc.And(Gc.And(N.Spaces.order([S.Lane{0n, x}], y), Gc.And(N.Room.now(m, x, 0n), N.Spare.kept(y, m))),
+        Gc.And(N.Prog.calls(N.Prog{bs, n, y, top, two, ms}, 0n, c, w, z, v, One(m, x), x), Gc.And(Gc.And(S.Cells.fine(y, One(m, x)), Gc.And(N.Cells.real(y, v, One(m, x)), Se.Cells.told(n, ms, v, One(m, x)))), Gc.And(Gc.And(N.Spaces.order([S.Lane{0n, x}], y), Gc.And(N.Room.now(m, x, 0n), Spare.at(y, two, m, x, v))),
           Gc.And(N.Spaces.pages([S.Lane{0n, x}], y), Gc.And(N.Root.limits([S.Lane{0n, x}], y, fx, None{}), N.Rested(y, None{}, 0n, 0, x))))))))))>
 
 # The link does not say that the machine is at the call for the first time: for each schedule there is some way to a call, and that of another schedule may end before the place where the lane is by now (rolecall). So the road says that the
