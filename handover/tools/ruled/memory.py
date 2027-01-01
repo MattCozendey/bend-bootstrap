@@ -16,7 +16,7 @@ a=body.index('def place.quiet('); b=body.index('def quiet.one('); p=body[a:b]
 p=p[:p.index('  match i:')]+'  far(Bool.not(U32.is_eq(b, 1)), w, b, j, two, {==}, h)\n\n'
 body=body[:a]+p+body[b:]
 body=body.replace('; %Equal.sym(Bool, w, v, ev) : Yes(Bool.not(U32.is_eq(c, 1)) || False{});',';').replace('Inl{((ev, eb), ej)}','Inl{((_, eb), ej)}')
-body=body.replace(', Writes(two, j), e)',', Ck.Put.ok(two, Word.of(j)), e)').replace(', Reads(j), e)',', Ck.Ok(two, Word.of(j)), e)')
+body=body.replace(', Writes(two, j), e)',', Ck.Put.ok(two, Word.of(j)), e)').replace(', Reads.in(two, j), e)',', Ck.Ok(two, Word.of(j)), e)')
 body=re.sub(r'(?m)^# .*word c, whatever.*\n','',body).replace('# Code whose places in control are fixed in its text\n# --------------------------------------------------','# Code with no place in the memory\n# --------------------------------')
 head='''import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -80,7 +80,7 @@ for k in ('load','x','y'):
     p=O[k]
     if k=='load': p=p.replace('+two: U32','+zo: Ck.Rule'); p=re.sub(r'\btwo\b','zo',p); out+=p; continue
     e='pa, pe' if k=='x' else 'pb, pe'
-    p=zo(p); p=p.replace('def '+k+'(','def '+k+'(+zo: Ck.Rule, ',1); assert ' g: O.Arg(' in p; p=p.replace(' g: O.Arg(',' g: Got(',1)
+    p=zo(p); p=p.replace('def '+k+'(','def '+k+'(+zo: Ck.Rule, ',1); assert ' g: O.Arg(' in p; p=p.replace(' g: O.Arg(o, two, ',' g: Got(o, ',1)
     m=re.search(r' go: @',p); p=p[:m.start()]+' +gz: Arg.fine(o, zo, pe),'+p[m.start():]
     p=each(p,'K.and.l',lambda a,t:'{==}' if 'My.Reads' in t else t); p=each(p,'K.and.r',lambda a,t:'{==}' if 'My.Reads' in t else t)
     p=each(p,'My.one',lambda a,t:'My.one('+', '.join(a[:3]+['{==}','{==}'])+')')
@@ -125,7 +125,7 @@ def Got(o: O.Mode, -a: U32, -e: U32, -pc: U32, -fp: U32, -m: Mm.Buffers, -l: U32
     case O.Mode.reg{}:
       K.P2(Unit, O.Two(m, 0, O.Left(U32.add(a, 0), 1n), l, h))
 
-def got(o: O.Mode, -a: U32, -e: U32, -pc: U32, -fp: U32, -m: Mm.Buffers, -l: U32, -h: U32, g: O.Arg(o, a, e, pc, fp, m, l, h)) -> Got(o, a, e, pc, fp, m, l, h):
+def got(+two: U32, o: O.Mode, -a: U32, -e: U32, -pc: U32, -fp: U32, -m: Mm.Buffers, -l: U32, -h: U32, g: O.Arg(o, two, a, e, pc, fp, m, l, h)) -> Got(o, a, e, pc, fp, m, l, h):
   match o g:
     case O.Mode.local{} Tuple{_, t}:
       (Unit{}, t)
@@ -136,7 +136,7 @@ def got(o: O.Mode, -a: U32, -e: U32, -pc: U32, -fp: U32, -m: Mm.Buffers, -l: U32
     case O.Mode.reg{} Tuple{_, t}:
       (Unit{}, t)
 
-def got.answer(o: O.Mode, -a: U32, -e: U32, -pc: U32, -fp: U32, -m: Mm.Buffers, -l: U32, -h: U32, g: An.operand_Arg(o, a, e, pc, fp, m, l, h)) -> Got(o, a, e, pc, fp, m, l, h):
+def got.answer(+two: U32, o: O.Mode, -a: U32, -e: U32, -pc: U32, -fp: U32, -m: Mm.Buffers, -l: U32, -h: U32, g: An.operand_Arg(two, o, a, e, pc, fp, m, l, h)) -> Got(o, a, e, pc, fp, m, l, h):
   match o g:
     case O.Mode.local{} Tuple{_, t}:
       (Unit{}, t)
@@ -147,7 +147,7 @@ def got.answer(o: O.Mode, -a: U32, -e: U32, -pc: U32, -fp: U32, -m: Mm.Buffers, 
     case O.Mode.reg{} Tuple{_, t}:
       (Unit{}, t)
 
-def got.pages(o: O.Mode, -a: U32, -e: U32, -pc: U32, -fp: U32, -m: Mm.Buffers, -l: U32, -h: U32, g: Pa.operand_Arg(o, a, e, pc, fp, m, l, h)) -> Got(o, a, e, pc, fp, m, l, h):
+def got.pages(+two: U32, o: O.Mode, -a: U32, -e: U32, -pc: U32, -fp: U32, -m: Mm.Buffers, -l: U32, -h: U32, g: Pa.operand_Arg(two, o, a, e, pc, fp, m, l, h)) -> Got(o, a, e, pc, fp, m, l, h):
   match o g:
     case O.Mode.local{} Tuple{_, t}:
       (Unit{}, t)
@@ -158,7 +158,7 @@ def got.pages(o: O.Mode, -a: U32, -e: U32, -pc: U32, -fp: U32, -m: Mm.Buffers, -
     case O.Mode.reg{} Tuple{_, t}:
       (Unit{}, t)
 
-def got.arrays(o: O.Mode, -a: U32, -e: U32, -pc: U32, -fp: U32, -m: Mm.Buffers, -l: U32, -h: U32, g: Aa.operand_Arg(o, a, e, pc, fp, m, l, h)) -> Got(o, a, e, pc, fp, m, l, h):
+def got.arrays(+two: U32, o: O.Mode, -a: U32, -e: U32, -pc: U32, -fp: U32, -m: Mm.Buffers, -l: U32, -h: U32, g: Aa.operand_Arg(two, o, a, e, pc, fp, m, l, h)) -> Got(o, a, e, pc, fp, m, l, h):
   match o g:
     case O.Mode.local{} Tuple{_, t}:
       (Unit{}, t)
@@ -182,7 +182,7 @@ def unit(p):
     return p
 t=S_['turn']; t=zo(t); t=unit(t)
 t=t.replace('def turn(','def turn(+zo: Ck.Rule, ',1).replace(', +z: T.Kept','')
-t=t.replace('i: Ins(m, pc, fp, n, e1, d1, x1, x2, y1, y2),','i: Ins.got(zo, m, pc, fp, n, e1, d1, x1, x2, y1, y2),',1)
+t=t.replace('i: Ins(two, m, pc, fp, n, e1, d1, x1, x2, y1, y2),','i: Ins.got(zo, m, pc, fp, n, e1, d1, x1, x2, y1, y2),',1)
 t=t.replace('  (g0, g1) = j1\n','  ((g0, z0), (g1, z1)) = j1\n')
 t=each(t,'R.set',lambda a,x:'r'); t=each(t,'F.fetch',lambda a,x:'r')
 for k,g,z in (('Om.x','g0','z0'),('Om.y','g1','z1')):
@@ -194,7 +194,7 @@ t=re.sub(r'(def Rest.memory|(?<![\w.])Rest.memory)\((?!\+)',lambda m:m[0]+'zo, '
 r=zo(S_['Rest.may']).replace('def Rest.may(','def Rest.memory(+zo: Ck.Rule, ',1)
 o=zo(S_['Op.may']).replace('def Op.may(','def Op.memory(+zo: Ck.Rule, ',1)
 q=S_['Op.quiet'].replace('def Op.quiet(','def Op.quiet(+zo: Ck.Rule, ',1).replace('Op.may(','Op.memory(zo, ').replace(', two, U32.and(n, 127)',', zo, U32.and(n, 127)')
-i_=S_['Ins'].replace('def Ins(','def Ins(+zo: Ck.Rule, ',1).replace('K.P2(O.Arg(p, a, e, pc, fp, m, xl, xh), O.Arg(q, b, e, pc, fp, m, yl, yh))','K.P2(K.P2(O.Arg(p, a, e, pc, fp, m, xl, xh), Om.Arg.fine(p, zo, e)), K.P2(O.Arg(q, b, e, pc, fp, m, yl, yh), Om.Arg.fine(q, zo, e)))')
+i_=S_['Ins'].replace('def Ins(+two: U32, ','def Ins(+two: U32, +zo: Ck.Rule, ',1).replace('K.P2(O.Arg(p, two, a, e, pc, fp, m, xl, xh), O.Arg(q, two, b, e, pc, fp, m, yl, yh))','K.P2(K.P2(O.Arg(p, two, a, e, pc, fp, m, xl, xh), Om.Arg.fine(p, zo, e)), K.P2(O.Arg(q, two, b, e, pc, fp, m, yl, yh), Om.Arg.fine(q, zo, e)))')
 hd=imp+'import ./answers.bend as An\nimport ./pages.bend as Pa\nimport ./arrays.bend as Aa\n'
 hd=hd.replace('import ./may.bend as My\n','import ./may_memory.bend as My\nimport ../../../../Compiler/Native/proofs/checked.bend as Ck\n')
 hd=re.sub(r'import ./operand_may.bend as Om','import ./operand_memory.bend as Om',hd)
@@ -205,8 +205,8 @@ REST='''def last(+zo: Ck.Rule, +vs: List<&2, U32>, +m: Mm.Buffers) -> My.Fine(zo
 '''
 P5='  (+c, (+a, (+b, (+p, (+q, (h, (g, ((x, zx), (y, zy)))))))) = i\n'.replace('))))))))',')))))))))')
 AR='p, a, e, pc, fp, m, xl, xh'; BR='q, b, e, pc, fp, m, yl, yh'
-def turned(name,ty,f): return f'def {name}(+zo: Ck.Rule, -m: Mm.Buffers, -pc: U32, -fp: U32, -n: U32, -e: U32, -d: U32, -xl: U32, -xh: U32, -yl: U32, -yh: U32, i: {ty}(zo, m, pc, fp, n, e, d, xl, xh, yl, yh)) -> Ins.got(zo, m, pc, fp, n, e, d, xl, xh, yl, yh):\n'+P5+f'  (c, (a, (b, (p, (q, (h, (g, ((Om.{f}({AR}, x), zx), (Om.{f}({BR}, y), zy)))))))))\n\n'
-i_+=i_.replace('def Ins(','def Ins.got(').replace('O.Arg(','Om.Got(')+'# the instruction of a turn that may read the answer of the host\n'+i_.replace('def Ins(','def Ins.answer(').replace('O.Arg(','An.operand_Arg(')+'# the instruction of a turn that may read how many pages there are\n'+i_.replace('def Ins(','def Ins.pages(').replace('O.Arg(','Pa.operand_Arg(')+'# the instruction of a turn that may read how many pages the arrays have\n'+i_.replace('def Ins(','def Ins.arrays(').replace('O.Arg(','Aa.operand_Arg(')+turned('ins.got','Ins','got')+turned('answer.got','Ins.answer','got.answer')+turned('pages.got','Ins.pages','got.pages')+turned('arrays.got','Ins.arrays','got.arrays')
+def turned(name,ty,f): return f'def {name}(+two: U32, +zo: Ck.Rule, -m: Mm.Buffers, -pc: U32, -fp: U32, -n: U32, -e: U32, -d: U32, -xl: U32, -xh: U32, -yl: U32, -yh: U32, i: {ty}(two, zo, m, pc, fp, n, e, d, xl, xh, yl, yh)) -> Ins.got(zo, m, pc, fp, n, e, d, xl, xh, yl, yh):\n'+P5+f'  (c, (a, (b, (p, (q, (h, (g, ((Om.{f}(two, {AR}, x), zx), (Om.{f}(two, {BR}, y), zy)))))))))\n\n'
+i_+=re.sub(r'O\.Arg\((\w), two, ',r'Om.Got(\1, ',i_.replace('def Ins(+two: U32, ','def Ins.got('))+'# the instruction of a turn that may read the answer of the host\n'+re.sub(r'O\.Arg\((\w), two, ',r'An.operand_Arg(two, \1, ',i_.replace('def Ins(','def Ins.answer('))+'# the instruction of a turn that may read how many pages there are\n'+re.sub(r'O\.Arg\((\w), two, ',r'Pa.operand_Arg(two, \1, ',i_.replace('def Ins(','def Ins.pages('))+'# the instruction of a turn that may read how many pages the arrays have\n'+re.sub(r'O\.Arg\((\w), two, ',r'Aa.operand_Arg(two, \1, ',i_.replace('def Ins(','def Ins.arrays('))+turned('ins.got','Ins','got')+turned('answer.got','Ins.answer','got.answer')+turned('pages.got','Ins.pages','got.pages')+turned('arrays.got','Ins.arrays','got.arrays')
 body=i_+o+q+S_['Rest']+r+REST+t
 L=S_['Rest.may']; sig=L[L.index('(')+1:L.index(') -> Data')]
 VS=re.search(r'\[run, left[^\]]*\]',L)[0]

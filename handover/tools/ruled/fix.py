@@ -34,7 +34,7 @@ def change(m,k,p):
         p=p[:j]+', '+pf+p[j:]; i=x.end()
     if (m,k) in TURN:
         x=re.search(r'(?<![\w.])Aw\.going\(',p); a,j=args(p,x.end()-1); t=a[-1]
-        n,pf,rest=TURN[(m,k)]; two,pc,fp,alt,sp,acc,mm=a[2:9]; w=f'Qr.ins.plain(Qr.Rule.zo(ru), {mm}, {pc}, {fp}, {n}, {rest}, ins)'
+        n,pf,rest=TURN[(m,k)]; two,pc,fp,alt,sp,acc,mm=a[2:9]; w=f'Qr.ins.plain({two}, Qr.Rule.zo(ru), {mm}, {pc}, {fp}, {n}, {rest}, ins)'
         fine=f'Qr.fine.calm(ru, {n}, {two}, {pc}, {fp}, {alt}, {sp}, {acc}, {rest}, {mm}, ins, {pf})'
         if pf=='oo': fine=f'Qo.fine(ru, {n}, {two}, {pc}, {fp}, {alt}, {sp}, {acc}, {rest}, {mm}, ins, oo(x1)(x2)(y1)(y2)(vx)(vy))'
         h=p[:j].rindex(t); p=p[:h]+'('+fine+',\n      '+re.sub(r'(?<![\w.])ins(?![\w.])',w,t)+')'+p[h+len(t):]
@@ -47,7 +47,7 @@ def change(m,k,p):
         x=re.compile(r'(?<![\w.])Aw\.going\.first\(').search(p,i)
         if not x: break
         a,j=args(p,x.end()-1); t=a[-1]; y=args(t,t.index('('))[0]; assert t.startswith('An.does_none(')
-        h=p[:j].rindex(t); w=', '.join([y[13],y[2],y[3],y[0]]+y[7:13]); w=f'Qr.answer.plain(Qr.Rule.zo(ru), {w}, {y[25]})'; at_=t.rindex(y[25]) if 0 else re.search(r'(?<![\w.])'+y[25]+r'(?![\w.])',t).start()
+        h=p[:j].rindex(t); w=', '.join([y[13],y[2],y[3],y[0]]+y[7:13]); w=f'Qr.answer.plain(two, Qr.Rule.zo(ru), {w}, {y[25]})'; at_=t.rindex(y[25]) if 0 else re.search(r'(?<![\w.])'+y[25]+r'(?![\w.])',t).start()
         q='(Qr.fine.answer(ru, '+', '.join(y[:14])+f', {y[25]}, ({{==}}, {{==}})), '+t[:at_]+w+t[at_+len(y[25]):]+')'
         p=p[:h]+q+p[h+len(t):]; i=x.end()
         p=re.sub(r'(?m)^  ins: An\.step_Ins',r'  +ins: An.step_Ins',p)
@@ -61,7 +61,7 @@ def change(m,k,p):
             if not x: break
             a,j=args(p,x.end()-1); ins=a[25 if x[2]=='none' else 26]; other='pages' if x[1]=='Pa' else 'arrays'; call=p[x.start():j+1]
             w=', '.join([a[13],a[2],a[3],a[0]]+a[7:13]); ats=[y.start() for y in re.finditer(r'(?<![\w.])'+re.escape(ins)+r'(?![\w.])',call)][0]
-            q='(Qr.fine.'+other+'(ru, '+', '.join(a[:14])+f', {ins}, ({{==}}, {{==}})), '+call[:ats]+f'Qr.{other}.plain(Qr.Rule.zo(ru), {w}, {ins})'+call[ats+len(ins):]+')'
+            q='(Qr.fine.'+other+'(ru, '+', '.join(a[:14])+f', {ins}, ({{==}}, {{==}})), '+call[:ats]+f'Qr.{other}.plain(two, Qr.Rule.zo(ru), {w}, {ins})'+call[ats+len(ins):]+')'
             p=p[:x.start()]+q+p[j+1:]; i=x.start()+len(q)
         p=p.replace('def step.val.scratch.put(+op: U32, ','def step.val.scratch.put(+op: U32, +oo: Qr.Calm(op), ')
         p=re.sub(r'(?<!def )(?<![\w.])step\.val\.scratch\.put\((\d+), ',r'step.val.scratch.put(\1, ({==}, {==}), ',p)
@@ -98,9 +98,9 @@ def Lows(as: List<&2, Nat>) -> List<&2, U32>:
 
 def Forks(nr: Ck.Rule) -> Maybe<&2, List<&2, U32>>:
   match nr:
-    case Ck.Rule{_, _, _, _, Some{as}}:
+    case Ck.Rule{_, _, _, _, Some{as}, _}:
       Some{Lows(as)}
-    case Ck.Rule{_, _, _, _, None{}}:
+    case Ck.Rule{_, _, _, _, None{}, _}:
       None{}
 
 def Host(+nr: Ck.Rule) -> Qr.Rule:
@@ -126,19 +126,19 @@ def among(as: List<&2, Nat>, +h: Nat, e: {Ck.Among(as, h) == True{} : Bool}) -> 
 # a cell that the rule of the run allows is one that the rule for the machine allows
 def cell.host(+nr: Ck.Rule, +t: Nt.Cell, +h: Nat, e: {Ck.Fork.ok(nr, t, h) == True{} : Bool}) -> {Qo.Cell.ok(Host(nr), t, h) == True{} : Bool}:
   match nr t e:
-    case Ck.Rule{_, _, _, _, Some{+as}} Nt.Cell.frame{} o:
+    case Ck.Rule{_, _, _, _, Some{+as}, _} Nt.Cell.frame{} o:
       among(as, h, o)
-    case Ck.Rule{_, _, _, _, None{}} Nt.Cell.frame{} _:
+    case Ck.Rule{_, _, _, _, None{}, _} Nt.Cell.frame{} _:
       {==}
-    case Ck.Rule{_, _, _, _, _} Nt.Cell.ctor{_, _} _:
+    case Ck.Rule{_, _, _, _, _, _} Nt.Cell.ctor{_, _} _:
       {==}
-    case Ck.Rule{_, _, _, _, _} Nt.Cell.pair{_} _:
+    case Ck.Rule{_, _, _, _, _, _} Nt.Cell.pair{_} _:
       {==}
-    case Ck.Rule{_, _, _, _, _} Nt.Cell.con{} _:
+    case Ck.Rule{_, _, _, _, _, _} Nt.Cell.con{} _:
       {==}
-    case Ck.Rule{_, _, _, _, _} Nt.Cell.fun{} _:
+    case Ck.Rule{_, _, _, _, _, _} Nt.Cell.fun{} _:
       {==}
-    case Ck.Rule{_, _, _, _, _} Nt.Cell.exp{} _:
+    case Ck.Rule{_, _, _, _, _, _} Nt.Cell.exp{} _:
       {==}
 
 # an expression that has a value under the rule has it without the rule
