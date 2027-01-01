@@ -244,3 +244,98 @@ def hosts(q: Tr.Acts(), +two: Nat, +z2: S.Cpu, +u: Mm.Buffers, +zh: S.Cpu, +vh: 
       Empty.absurd(Sprung(z2, u), h)
     case Con{Tr.Act.bulk{_, _}, _} h _:
       Empty.absurd(Sprung(z2, u), h)
+
+# It is no return from a collection
+# ---------------------------------
+
+def Of() -> Sh.Exp:
+  Ma.Eq(Ma.XH(), Ma.K(1920))
+
+def Other() -> Sh.Exp:
+  Ma.Ne(Ma.XH(), Ma.K(1920))
+
+# XH is h
+def back.h(b: Bool, +ws: Vs(), +u: Mm.Buffers, +x: U32, +y: U32, +h: U32, +hc: La.V(ws, Ma.Code(), 66), +hh: R.Is(Ma.XH(), ws, u, h), +a: R.Is(N.Sure(), ws, u, x), +n: {U32.is_ne(x, 0) == True{} : Bool}, +k: R.Is(N.Back(), ws, u, y), +e: {U32.is_eq(h, 1920) == b : Bool}) -> {y == 0 : U32}:
+  match b:
+    case False{}:
+      and.right(G.Op.is(Ma.Op.goto_one{}), Of(), ws, u, y, eq.no(Ma.XH(), 1920, ws, u, h, hh, e), k)
+    case True{}:
+      +q = {U32p.u32.eq(h, 1920, e) : {h == 1920 : U32}}
+      +o = {R.bin(Sh.Bin.ne{}, Ma.XH(), Ma.K(1920), ws, u, h, 1920, 0, hh, {==}, (%Equal.sym(U32, h, 1920, q) : {Some{Me.Bit(U32.is_ne(_, 1920))} == Some{0} : Mu()}; {==})) : R.Is(Other(), ws, u, 0)}
+      +s = {R.bin(Sh.Bin.shr{}, Ma.V(Ma.Code()), Ma.K(7), ws, u, 66, 7, 0, hc, {==}, {==}) : R.Is(Ma.Shr(Ma.V(Ma.Code()), 7), ws, u, 0)}
+      not.zero({y == 0 : U32}, x, n, or.none(First(), Second(), ws, u, x, +z => +i => and.right(G.Op.is(Ma.Op.goto_one{}), Other(), ws, u, z, o, i), +z => +i => and.left(Ma.Shr(Ma.V(Ma.Code()), 7), Ma.Join(One(), Two()), ws, u, z, s, i), a))
+
+def back.some(+ws: Vs(), +u: Mm.Buffers, +x: U32, +y: U32, +hc: La.V(ws, Ma.Code(), 66), +a: R.Is(N.Sure(), ws, u, x), +n: {U32.is_ne(x, 0) == True{} : Bool}, +k: R.Is(N.Back(), ws, u, y), h: Sigma<&2, &2, U32, z => R.Is(Ma.XH(), ws, u, z)>) -> {y == 0 : U32}:
+  match h:
+    case Tuple{+z, +e}:
+      back.h(U32.is_eq(z, 1920), ws, u, x, y, z, hc, e, a, n, k, {==})
+
+def back.if(b: Bool, +ws: Vs(), +u: Mm.Buffers, +c: U32, +x: U32, +y: U32, +full: La.Fits(ws), +hc: La.V(ws, Ma.Code(), c), +a: R.Is(N.Sure(), ws, u, x), +n: {U32.is_ne(x, 0) == True{} : Bool}, +k: R.Is(N.Back(), ws, u, y), +e: {U32.is_eq(c, 66) == b : Bool}) -> {y == 0 : U32}:
+  match b:
+    case False{}:
+      and.left(G.Op.is(Ma.Op.goto_one{}), Of(), ws, u, y, eq.no(Ma.V(Ma.Code()), 66, ws, u, c, hc, e), k)
+    case True{}:
+      back.some(ws, u, x, y, (%(U32p.u32.eq(c, 66, e) : {c == 66 : U32}) : La.V(ws, Ma.Code(), _); hc), a, n, k, La.total(Ma.XH(), ws, u, {==}, full))
+
+def back.of(+two: Nat, +d: S.Cpu, +v: Mm.Buffers, +vs: Vs(), +ws: Vs(), +u: Mm.Buffers, +x: U32, +f: Tr.From(two, vs, d), +r: N.Turned(two, vs, v, ws, u), +full: La.Fits(ws), +a: R.Is(N.Sure(), ws, u, x), +n: {U32.is_ne(x, 0) == True{} : Bool}, h: Sigma<&2, &2, U32, c => R.Is(Ma.V(Ma.Code()), ws, u, c)>, k: Sigma<&2, &2, U32, y => R.Is(N.Back(), ws, u, y)>) -> Tr.Backs(False{}, two, d, v):
+  match h k:
+    case Tuple{+c, +hc} Tuple{+y, +e}:
+      (vs, (ws, (u, (y, (f, (r, (e, (%Equal.sym(U32, y, 0, back.if(U32.is_eq(c, 66), ws, u, c, x, y, full, hc, a, n, e, {==})) : {U32.is_ne(_, 0) == False{} : Bool}; {==}))))))))
+
+def code.some(+ws: Vs(), +u: Mm.Buffers, +full: La.Fits(ws)) -> Sigma<&2, &2, U32, c => R.Is(Ma.V(Ma.Code()), ws, u, c)>:
+  La.total(Ma.V(Ma.Code()), ws, u, {==}, full)
+
+def back.val.of(+ws: Vs(), +u: Mm.Buffers, h: Sigma<&2, &2, U32, c => R.Is(Ma.V(Ma.Code()), ws, u, c)>, k: Sigma<&2, &2, U32, z => R.Is(Ma.XH(), ws, u, z)>) -> Sigma<&2, &2, U32, y => R.Is(N.Back(), ws, u, y)>:
+  match h k:
+    case Tuple{+c, +a} Tuple{+z, +b}:
+      +p = {Me.Bit(U32.is_eq(c, 66)) : U32}
+      +q = {Me.Bit(U32.is_eq(z, 1920)) : U32}
+      (U32.and(p, q), R.bin(Sh.Bin.and{}, G.Op.is(Ma.Op.goto_one{}), Of(), ws, u, p, q, U32.and(p, q), R.bin(Sh.Bin.eq{}, Ma.V(Ma.Code()), Ma.K(66), ws, u, c, 66, p, a, {==}, {==}), R.bin(Sh.Bin.eq{}, Ma.XH(), Ma.K(1920), ws, u, z, 1920, q, b, {==}, {==}), {==}))
+
+def back.value(+ws: Vs(), +u: Mm.Buffers, +full: La.Fits(ws)) -> Sigma<&2, &2, U32, y => R.Is(N.Back(), ws, u, y)>:
+  back.val.of(ws, u, code.some(ws, u, full), La.total(Ma.XH(), ws, u, {==}, full))
+
+def back.full(+two: Nat, +d: S.Cpu, +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, f: Tr.From(two, vs, d), r: N.Turned(two, vs, v, ws, u)) -> La.Fits(ws):
+  match f r:
+    case Tuple{+f, _} Tuple{_, +run}:
+      Ov.fits.full(ws, Gt.turn.full(vs, v, ws, u, f, run))
+
+def back.at(+two: Nat, +d: S.Cpu, +v: Mm.Buffers, +vs: Vs(), +ws: Vs(), +u: Mm.Buffers, +x: U32, +f: Tr.From(two, vs, d), +r: N.Turned(two, vs, v, ws, u), +full: La.Fits(ws), +a: R.Is(N.Sure(), ws, u, x), +n: {U32.is_ne(x, 0) == True{} : Bool}) -> Tr.Backs(False{}, two, d, v):
+  back.of(two, d, v, vs, ws, u, x, f, r, full, a, n, code.some(ws, u, full), back.value(ws, u, full))
+
+# LEMMA
+def back.not(+two: Nat, +d: S.Cpu, +v: Mm.Buffers, h: Tr.Jumps(True{}, two, d, v)) -> Tr.Backs(False{}, two, d, v):
+  match h:
+    case Tuple{+vs, Tuple{+ws, Tuple{+u, Tuple{+x, Tuple{+f, Tuple{+r, Tuple{+a, +n}}}}}}}:
+      back.at(two, d, v, vs, ws, u, x, f, r, back.full(two, d, vs, v, ws, u, f, r), a, n)
+
+# No helper gives up in this turn
+# -------------------------------
+
+def poor.at(+ws: Vs(), +u: Mm.Buffers, +c: U32, +s: Springs(c), +hc: La.V(ws, Ma.Code(), c), h: Sigma<&2, &2, U32, z => R.Is(Ma.X(), ws, u, z)>) -> R.Is(N.Gives.out(), ws, u, 0):
+  match h:
+    case Tuple{+z, +e}:
+      +a = {Me.Bit(U32.is_eq(c, 57)) : U32}
+      +b = {Me.Bit(U32.is_eq(c, 43)) : U32}
+      +i = {Me.Bit(U32.is_ge(z, 64)) : U32}
+      +j = {Me.Bit(U32.is_eq(z, 8)) : U32}
+      +t = {R.bin(Sh.Bin.or{}, Ma.Ge(Ma.X(), Ma.K(64)), Ma.Eq(Ma.X(), Ma.K(8)), ws, u, i, j, U32.or(i, j), R.bin(Sh.Bin.ge{}, Ma.X(), Ma.K(64), ws, u, z, 64, i, e, {==}, {==}), R.bin(Sh.Bin.eq{}, Ma.X(), Ma.K(8), ws, u, z, 8, j, e, {==}, {==}), {==}) : R.Is(Ma.Join(Ma.Ge(Ma.X(), Ma.K(64)), Ma.Eq(Ma.X(), Ma.K(8))), ws, u, U32.or(i, j))}
+      +r = {R.bin(Sh.Bin.and{}, G.Op.is(Ma.Op.flat_get{}), Ma.Join(Ma.Ge(Ma.X(), Ma.K(64)), Ma.Eq(Ma.X(), Ma.K(8))), ws, u, b, U32.or(i, j), U32.and(b, U32.or(i, j)), R.bin(Sh.Bin.eq{}, Ma.V(Ma.Code()), Ma.K(43), ws, u, c, 43, b, hc, {==}, {==}), t, {==}) : R.Is(Ma.And(G.Op.is(Ma.Op.flat_get{}), Ma.Join(Ma.Ge(Ma.X(), Ma.K(64)), Ma.Eq(Ma.X(), Ma.K(8)))), ws, u, U32.and(b, U32.or(i, j)))}
+      +y = {U32.or(a, U32.and(b, U32.or(i, j))) : U32}
+      +o = {R.bin(Sh.Bin.or{}, G.Op.is(Ma.Op.flat_set{}), Ma.And(G.Op.is(Ma.Op.flat_get{}), Ma.Join(Ma.Ge(Ma.X(), Ma.K(64)), Ma.Eq(Ma.X(), Ma.K(8)))), ws, u, a, U32.and(b, U32.or(i, j)), y, R.bin(Sh.Bin.eq{}, Ma.V(Ma.Code()), Ma.K(57), ws, u, c, 57, a, hc, {==}, {==}), r, {==}) : R.Is(N.Gives.out(), ws, u, y)}
+      %(keeps.up(ws, u, c, y, s, hc, o) : {y == 0 : U32}) : R.Is(N.Gives.out(), ws, u, _)
+      o
+
+def poor.some(+ws: Vs(), +u: Mm.Buffers, +x: U32, +full: La.Fits(ws), +a: R.Is(N.Sure(), ws, u, x), +n: {U32.is_ne(x, 0) == True{} : Bool}, h: Sigma<&2, &2, U32, c => R.Is(Ma.V(Ma.Code()), ws, u, c)>) -> R.Is(N.Gives.out(), ws, u, 0):
+  match h:
+    case Tuple{+c, +hc}:
+      poor.at(ws, u, c, springs(ws, u, c, x, hc, a, n), hc, La.total(Ma.X(), ws, u, {==}, full))
+
+# LEMMA
+def poor.of(l: Nat, +two: Nat, +d: S.Cpu, +v: Mm.Buffers, h: Tr.Jumps(True{}, two, d, v)) -> Tr.Poor(l, two, d, v):
+  match l h:
+    case 0n _:
+      Unit{}
+    case 1n+_ Tuple{+vs, Tuple{+ws, Tuple{+u, Tuple{+x, Tuple{+f, Tuple{+r, Tuple{+a, +n}}}}}}}:
+      +full = {back.full(two, d, vs, v, ws, u, f, r) : La.Fits(ws)}
+      (vs, (ws, (u, (f, (r, poor.some(ws, u, x, full, a, n, code.some(ws, u, full)))))))
