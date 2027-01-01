@@ -73,6 +73,7 @@ ACCEPTED ALREADY (the one named makes it, judges its users, pushes it, and sends
   42 With 23: Halts.body also says that word 20 is 24 at most and word 21 is 0 (gap 3 of FIVES.txt)   INSIDE
   43 Go.Puts.law with Lc.Bound(h) and count(trees) <= top, and Few.law beside Limits.law (gaps 1 and 2 of BEHIND.txt)   BEHIND makes the text, LIMIT proves Few.law
   44 Space.like of lanes_turns also says: end r <= end r2 (gap 3 of BEHIND.txt)   agent turns
+  45 What a lane behind the first one may come to was shown before this dispatch: Near in Kind.law, Nearer in Ends, Goes and the ways (gap 1 of TOUCH.txt); Gone.sole in lanes_now (gap 3); Last in End.touch (gap 2); the deal (gap 4)   TOUCH, with lemmas near.keep, near.own, near.more, near.none
 
 THE LAWS THAT BLOCK MOST, in this order: the guard (11) and Ways.hops.law; Turns.law; Shows.at and Room.law; Done.law, Tail.law, Ends.law and Boot.law of the two modules. Whoever has sent the list and waits for the change helps there: ask main which part.
 
