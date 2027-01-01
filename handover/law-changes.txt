@@ -1155,6 +1155,12 @@ X15 (PROGRAM and proofs; no frozen law text changes) The first lane takes its wi
  V2 New law Follow.cut.law of src/Targets/Spirv/Build/proofs/lanes_follow_cut.bend, PROVEN in lanes_follow_cut_law.bend (4603 found, 0 refused). Follow.law stays as it is.
     What it says: with the same k, ts, gs, xs and m for each number j of steps of the model that is good: the j steps are a front of the way of the lane (Cuts), or the whole way and 1+i more steps behind it (Goes.on).
     Why  Ways.law takes a way that may be longer than the run of Native to the aim. Follow.law asks that the model is good to the end of the way.
+
+ V3 Kept.next.law of src/Targets/Spirv/Build/proofs/lanes_kept_next.bend, text as before, PROVEN in lanes_kept_next_law.bend (15179 found, 0 refused). For it two proven inner goals say more; no premise changed.
+    1. Mid and Ready (lane_law.bend, lane_enter.bend, seen_far/plain_lane_enter.bend), and Ends.call and Ends.pass of seen_law/lanes_block.bend and lanes_kept_rule.bend: beside the bounds of the steps that are left, which number it is: one less, or three less (Far).
+    2. Once of lane_twice.bend (in Without of lanes_block.bend): the call has at most 40 words.
+    3. Goal of lane_law.bend: when a block calls, the frames that waited stay below (Kf.Keeps). Block.law itself keeps its text.
+    Why  The two runs, with the rule and without it, each said "some next call". They are one run, so it is the same call; to show that the way over the collector has no call in the middle, one must count its steps.
  J49 Turned of src/Targets/Spirv/Build/proofs/lanes_stay_kind.bend, how the cells behind a turn belong to those before it (proofs only; the program and the frozen laws did not change): LESS IS ASKED.
     old  one Cells.step from the cells before to the cells behind, with Gone.right
     new  that (Moved), or a list of cells with one Cells.step to each next one (Steps), and nothing gone in each of them
