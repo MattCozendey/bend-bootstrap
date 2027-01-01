@@ -127,7 +127,7 @@ def laid(+y: Rt.Layout, +max: Nat, +st: Bls(), +ps: Pts(), +o: Ow.Own, fine: Nm.
 # as Block.law: z is the run
 def Law(+y: Rt.Layout, +max: Nat, +q: R.Places, +us: Words(), +ks: Spots(), +w: Nat, +x: Nat, +far: Maybe<&2, Nat>, +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +zs: Gc.Tree, +st: Bls(), +ps: Pts(), +c: Ss.Call, +n: Nat, +o: Ss.Go, +ws: Words(), +z: Nt.Res) -> Data:
   Gc.Alt(Wn.Block(Ss.Fix{y, Gc.Lim.none{}, max, st, ps}, c), Gc.Alt(Gc.And(Ss.Ends.stuck(Ss.Fix{y, Gc.Lim.none{}, max, st, ps}, Ss.Call.step(Lf.Blocks(st, ps), c), z), Bl.Ends.last(Ss.Fix{y, Gc.Lim.none{}, max, st, ps}, Bl.Where{q, us, ks, w, x, far}, Ss.Here{m, r, g, new, old}, n, o, ws, z)), Gc.Alt(Ss.Ends.more(Nat.add(3n, Gc.Steps(max)), n, z), Gc.Alt(Gc.And(Ss.Ends.memory(Ss.Fix{y, Gc.Lim.none{}, max, st, ps}, Ss.Call.step(Lf.Blocks(st, ps), c), z), Bl.Ends.last(Ss.Fix{y, Gc.Lim.none{}, max, st, ps}, Bl.Where{q, us, ks, w, x, far}, Ss.Here{m, r, g, new, old}, n, o, ws, z)),
-    Gc.Alt(Bl.Ends.call(Ss.Fix{y, Gc.Lim.none{}, max, st, ps}, Bl.Where{q, us, ks, w, x, far}, Ss.Here{m, r, g, new, old}, zs, c, n, o, ws), Bl.Ends.pass(Ss.Fix{y, Gc.Lim.none{}, max, st, ps}, Bl.Where{q, us, ks, w, x, far}, Ss.Here{m, r, g, new, old}, zs, c, n, o, ws))))))
+    Gc.Alt(Gc.And(Kf.Keeps(Lf.Blocks(st, ps), c), Bl.Ends.call(Ss.Fix{y, Gc.Lim.none{}, max, st, ps}, Bl.Where{q, us, ks, w, x, far}, Ss.Here{m, r, g, new, old}, zs, c, n, o, ws)), Bl.Ends.pass(Ss.Fix{y, Gc.Lim.none{}, max, st, ps}, Bl.Where{q, us, ks, w, x, far}, Ss.Here{m, r, g, new, old}, zs, c, n, o, ws))))))
 
 # The code of a function starts in a lane with the memory m2, with p steps left of n and with i of the watched frames
 def Mid(+y: Rt.Layout, +max: Nat, +q: R.Places, +us: Words(), +ks: Spots(), +w: Nat, +x: Nat, +far: Maybe<&2, Nat>, +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +zs: Gc.Tree, +st: Bls(), +ps: Pts(), +c: Ss.Call, +n: Nat, +o: Ss.Go, +ws: Words(), +i: Nat, +m2: Words(), +r2: Gc.Regs, +g2: Hp.Eng, +new2: Spots(), +old2: Spots(), +p: Nat, +ws2: Words()) -> Data:
@@ -375,7 +375,7 @@ def next.law(+y: Rt.Layout, +max: Nat, +q: R.Places, +us: Words(), +ks: Spots(),
     case Inr{Inl{Tuple{+e, Tuple{t, qu}}}}:
       Inr{Inl{(((Nat.add(i1, 1n), Rf.run.on(i1, 0n, Lf.Blocks(st, ps), Ss.Call.step(Lf.Blocks(st, ps), c), s, Fl.Step.stuck{}, path.run(Lf.Blocks(st, ps), i1, Ss.Call.step(Lf.Blocks(st, ps), c), s, path), Equal.trans(Fl.Step, Fl.State.step(Lf.Blocks(st, ps), s), Ss.Call.step(Lf.Blocks(st, ps), d), Fl.Step.stuck{}, step, e))), Inr{t}), qu)}}
     case Inr{Inr{k}}:
-      Inr{Inr{Inr{Inr{Inl{(i1, (s, (d, (j, (path, (step, (K.p2.fst(Th.Ends.in(s, d), Kf.Keeps(Lf.Blocks(st, ps), c), to), (fuel, k))))))))}}}}}
+      Inr{Inr{Inr{Inr{Inl{(K.p2.snd(Th.Ends.in(s, d), Kf.Keeps(Lf.Blocks(st, ps), c), to), (i1, (s, (d, (j, (path, (step, (K.p2.fst(Th.Ends.in(s, d), Kf.Keeps(Lf.Blocks(st, ps), c), to), (fuel, k)))))))))}}}}}
 
 def zero.run(+bs: Bls(), +t: Fl.Step, +u: Fl.Step, e: {t == u : Fl.Step}, h: {Fl.State.run(0n, bs, u) == u : Fl.Step}) -> {Fl.State.run(0n, bs, t) == u : Fl.Step}:
   %Equal.sym(Fl.Step, t, u, e) : {Fl.State.run(0n, bs, _) == u : Fl.Step}
@@ -648,7 +648,7 @@ def kind.law(c: Ss.Call, +y: Rt.Layout, +max: Nat, +q: R.Places, +us: Words(), +
 def Rest(+x: Ss.Fix, +p: Bl.Where, +h: Ss.Here, +zs: Gc.Tree, +c: Ss.Call, +ws: Words(), +o: Ss.Go, +n: Nat, +b: Nat) -> Data:
   Gc.Alt(Gc.And(Ss.Ends.stuck(x, Ss.Call.step(Ss.Fix.bs(x), c), Ss.Go.run(n, o, ws, Bl.Lane.state(p, h), Bl.Lane.fs(x))), Bl.Ends.last(x, p, h, n, o, ws, Ss.Go.run(n, o, ws, Bl.Lane.state(p, h), Bl.Lane.fs(x)))),
     Gc.Alt(Ss.Ends.more(b, n, Ss.Go.run(n, o, ws, Bl.Lane.state(p, h), Bl.Lane.fs(x))), Gc.Alt(Gc.And(Ss.Ends.memory(x, Ss.Call.step(Ss.Fix.bs(x), c), Ss.Go.run(n, o, ws, Bl.Lane.state(p, h), Bl.Lane.fs(x))), Bl.Ends.last(x, p, h, n, o, ws, Ss.Go.run(n, o, ws, Bl.Lane.state(p, h), Bl.Lane.fs(x)))),
-      Gc.Alt(Bl.Ends.call(x, p, h, zs, c, n, o, ws), Bl.Ends.pass(x, p, h, zs, c, n, o, ws)))))
+      Gc.Alt(Gc.And(Kf.Keeps(Ss.Fix.bs(x), c), Bl.Ends.call(x, p, h, zs, c, n, o, ws)), Bl.Ends.pass(x, p, h, zs, c, n, o, ws)))))
 
 def Goal(+x: Ss.Fix, +p: Bl.Where, +h: Ss.Here, +zs: Gc.Tree, +c: Ss.Call, +ws: Words(), +o: Ss.Go, +n: Nat, +b: Nat) -> Data:
   Gc.Alt(Wn.Block(x, c), Rest(x, p, h, zs, c, ws, o, n, b))
@@ -676,14 +676,22 @@ def open.law(x: Ss.Fix, p: Bl.Where, h: Ss.Here, +zs: Gc.Tree, +c: Ss.Call, +ws:
       none.law(y, max, q, us, ks, w, x0, far, m, r, g, new, old, zs, st, ps, c, n, o, ws, b, (%e : Nm.Fix.fine(Ss.Fix{y, _, max, st, ps}); fine), (%e : Bl.Fix.lanes(Ss.Fix{y, _, max, st, ps}); lanes), wf, goes, good,
         (%e : Bl.Lane.tight(Ss.Fix{y, _, max, st, ps}, Bl.Where{q, us, ks, w, x0, far}, Ss.Here{m, r, g, new, old}, zs); tight), all, names, suits, eb)
 
-# FACT: open.law says more than Block.law, a wrong step is in the block of the call, or is the step of the next call (Wn.Block)
-def weaker(-G: Data, +x: Ss.Fix, +c: Ss.Call, h: Gc.Alt(Wn.Block(x, c), G)) -> Gc.Alt(Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), c)), G):
+# FACT: open.law says more than Block.law, the frames that waited stay below when a block calls (Kf.Keeps), a wrong step is in the block of the call, or is the step of the next call (Wn.Block)
+def weaker(-A: Data, -B: Data, -C: Data, -D: Data, -E: Data, -F: Data, +x: Ss.Fix, +c: Ss.Call, h: Gc.Alt(Wn.Block(x, c), Gc.Alt(A, Gc.Alt(B, Gc.Alt(C, Gc.Alt(Gc.And(F, D), E)))))) -> Gc.Alt(Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), c)), Gc.Alt(A, Gc.Alt(B, Gc.Alt(C, Gc.Alt(D, E))))):
   match h:
     case Inl{w}:
       Inl{Wn.block.ends(x, c, w)}
-    case Inr{g}:
-      Inr{g}
+    case Inr{Inl{a}}:
+      Inr{Inl{a}}
+    case Inr{Inr{Inl{a}}}:
+      Inr{Inr{Inl{a}}}
+    case Inr{Inr{Inr{Inl{a}}}}:
+      Inr{Inr{Inr{Inl{a}}}}
+    case Inr{Inr{Inr{Inr{Inl{Tuple{_, a}}}}}}:
+      Inr{Inr{Inr{Inr{Inl{a}}}}}
+    case Inr{Inr{Inr{Inr{Inr{a}}}}}:
+      Inr{Inr{Inr{Inr{Inr{a}}}}}
 
 # FACT: Block.law of lanes_block.bend
 def block() -> Bl.Block.law():
-  +x => +p => +h => +zs => +c => +ws => +o => +n => +b => +fine => +lanes => +wf => +goes => +good => +tight => +all => +names => +suits => +eb => weaker(Rest(x, p, h, zs, c, ws, o, n, b), x, c, open.law(x, p, h, zs, c, ws, o, n, b, fine, lanes, wf, goes, good, tight, all, names, suits, eb))
+  +x => +p => +h => +zs => +c => +ws => +o => +n => +b => +fine => +lanes => +wf => +goes => +good => +tight => +all => +names => +suits => +eb => weaker(Gc.And(Ss.Ends.stuck(x, Ss.Call.step(Ss.Fix.bs(x), c), Ss.Go.run(n, o, ws, Bl.Lane.state(p, h), Bl.Lane.fs(x))), Bl.Ends.last(x, p, h, n, o, ws, Ss.Go.run(n, o, ws, Bl.Lane.state(p, h), Bl.Lane.fs(x)))), Ss.Ends.more(b, n, Ss.Go.run(n, o, ws, Bl.Lane.state(p, h), Bl.Lane.fs(x))), Gc.And(Ss.Ends.memory(x, Ss.Call.step(Ss.Fix.bs(x), c), Ss.Go.run(n, o, ws, Bl.Lane.state(p, h), Bl.Lane.fs(x))), Bl.Ends.last(x, p, h, n, o, ws, Ss.Go.run(n, o, ws, Bl.Lane.state(p, h), Bl.Lane.fs(x)))), Bl.Ends.call(x, p, h, zs, c, n, o, ws), Bl.Ends.pass(x, p, h, zs, c, n, o, ws), Kf.Keeps(Ss.Fix.bs(x), c), x, c, open.law(x, p, h, zs, c, ws, o, n, b, fine, lanes, wf, goes, good, tight, all, names, suits, eb))
