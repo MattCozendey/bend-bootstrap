@@ -116,6 +116,22 @@ def quiet.zero(+two: U32, +v: Mm.Buffers, h: Ln.Quiet(two, v)) -> S.Control.is(v
   (a, _) = h
   a
 
+def quiet.one(+two: U32, +v: Mm.Buffers, h: Ln.Quiet(two, v)) -> S.Control.is(v, 1, 0):
+  (_, (a, _)) = h
+  a
+
+def quiet.five(+two: U32, +v: Mm.Buffers, h: Ln.Quiet(two, v)) -> S.Control.is(v, 5, 0):
+  (_, (_, (a, _))) = h
+  a
+
+def quiet.code(+two: U32, +v: Mm.Buffers, h: Ln.Quiet(two, v)) -> {Me.Read(v, 3, 4) == Some{two} : Mu()}:
+  (_, (_, (_, d))) = h
+  d
+
+def stands.slice(+ev: I.Env, +st: I.St, +v: Mm.Buffers, h: Ln.Stands(ev, st, v)) -> Ln.Slice(I.Env.top(ev), v):
+  (s, _) = h
+  s
+
 def quiet.two(+two: Nat, +v: Mm.Buffers, h: Ln.Quiet(U32.from_nat(two), v)) -> {Me.Read(v, 3, 4) == Some{Gr.U(two)} : Mu()}:
   (_, (_, (_, d))) = h
   %Nm.u32.from(two) : {Me.Read(v, 3, 4) == Some{_} : Mu()}
