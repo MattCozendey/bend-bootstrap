@@ -1,0 +1,19 @@
+IDLE (package 4): Start.law for l >= 1, and the way `idle`
+
+GAP 1
+  LAW       Start.law of lanes_stay_ways.bend, for l >= 1 (and l = 0, by the same words)
+  TEXT      lanes_now.bend: the state between two turns, beside Lanes.now and Echo.first (Mid.on, Mid.off). New clause, the one that lanes_touch_record.bend has as Sole:
+              no two lanes that know the epoch e owe the same offer:
+              S.Yes(S.Nats.once(Ids(Echoes(Lanes.most(), bs, two, e))))
+            Echoes and Ids stand in lanes_stay_places.bend, which imports lanes_now.bend: they have to move down.
+  WHY       The text is false. lanes_idle_owes.bend (13 found, 0 refused): nobody asks for the offer 1000, its half 2 says 3 and its half 3 says 2. The lane 1 owes the half 2 a 2, the lane 2 owes the half 3 a 3.
+            Echo.now holds for both. The lane 1 echoes, and then Echo.now is false for the lane 2 (LEMMA not.two). The words are those that the code reads, not a whole state; that no other clause compares two lanes is by reading.
+  TRUE      By reading, not proven: a lane begins to owe an offer only when it worked for it (it says a value, or gives the work back). Echo.now of each other lane says that nobody works for the offer that it owes,
+            so no other lane owes this one. Echo and Epoch.see only take a lane out of the list.
+  MAKERS    Start.law; the ways that say a value or give work back (ended, quits, leaves); all others leave the word 104. A new epoch makes the list empty.
+  ALSO      The clause gives Sole.law of lanes_touch_start.bend, the open premise of Start.touch.
+
+OTHER       nothing for the way `idle`.
+MINE        for Start.law, l >= 1, after the change: the state over Echo; the facts of Law of lanes_lane_other.bend (run of Epoch.see from lanes_epoch.bend, run of Echo); Reads from its Ends; the run of Kept.code; Since.
+            The state over the clock (lanes_hush_mid.bend) and over a new epoch (lanes_renew_mid.bend) is proven.
+CLOSED      then: 1 law, Start.law for l >= 1. The way `idle` needs nothing (lanes_idle_at.bend).
