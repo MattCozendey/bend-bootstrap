@@ -88,10 +88,10 @@ def Cpu.pc(d: S.Cpu) -> U32:
     case S.Cpu{pc, _, _, _, _}:
       pc
 
-# A turn with a mark of Rt.slide or Rt.scan, or one that goes on where its instruction says (its word 3). The turn at the front of a block may go to the early copy of the block too (Go.early of ../../Machine/group.bend): there the lane
+# A turn with a mark of Rt.slide or Rt.scan, or one with the number 3, that goes on where its instruction says (its word 3). The turn at the front of a block may go to the early copy of the block too (Go.early of ../../Machine/group.bend): there the lane
 # is at a new call, and the way ends before it
 def Stays(+v: Mm.Buffers, +d: S.Cpu, +d1: S.Cpu) -> Data:
-  Gc.Alt({Mk.At(v, Cpu.pc(d)) == True{} : Bool}, Hp.Ex(U32, n => Gc.And({Me.Read(v, 3, U32.add(Cpu.pc(d), 3)) == Some{n} : Maybe<&2, U32>}, {Cpu.pc(d1) == U32.add(Cpu.pc(d), n) : U32})))
+  Gc.Alt({Mk.At(v, Cpu.pc(d)) == True{} : Bool}, Hp.Ex(U32, n => Gc.And(Gc.And({Me.Read(v, 3, U32.add(Cpu.pc(d), 1)) == Some{3} : Maybe<&2, U32>}, {Me.Read(v, 3, U32.add(Cpu.pc(d), 3)) == Some{n} : Maybe<&2, U32>}), {Cpu.pc(d1) == U32.add(Cpu.pc(d), n) : U32})))
 
 # What the host puts on the way as is what a host puts: an answer to a question, or more memory that the lanes need (N.Break.next). A turn with a mark stays
 def Hosted(as: Tr.Acts(), +waits: Bool, +most: U32, +two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
