@@ -298,12 +298,19 @@ def rests(+k: Lr.Nums, ks: S.Cells, +b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffer
       +i = Q.memory(b, r, two, v, u, m)
       (L.idle(k, b, r, two, v, u, x, m, a), (c, (p, (q, (has.memory(k, Nt.Wd.num{p}, v, u, Nat.sub(S.Space.watch(x, 0n), 1n), i, d), has.memory(k, Nt.Wd.num{q}, v, u, S.Space.watch(x, 958n), i, e))))))
 
+def own.silent(own: Maybe<&2, S.Own>, +b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +s: Q.Sim(b, r, two, v, u), h: N.Own.silent(own, v, two)) -> N.Own.silent(own, u, two):
+  match own:
+    case None{}:
+      Unit{}
+    case Some{_}:
+      Q.link(b, r, two, v, u, 104n, 0, s, {==}, {==}, h)
+
 def leaves(+g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +es: L.Entries(), +q: Nc.Beside, +fs: S.Frames(), +id: Nat, +cs: S.Cells, +p: S.Space, +b: Bool, +r: Bool, +v: Mm.Buffers, +u: Mm.Buffers, +s: Q.Sim(b, r, N.Prog.two(g), v, u), +wi: Q.Wish.lane(l, N.Prog.two(g), v, u), h: N.Lane.leaves(g, l, own, es, q, fs, id, cs, p, v)) -> N.Lane.leaves(g, l, own, es, q, fs, id, cs, p, u):
   match h:
-    case Tuple{+x, Tuple{+o, Tuple{+m, Tuple{+ns, Tuple{a1, Tuple{a2, Tuple{a3, Tuple{a4, Tuple{Tuple{a5, b1}, Tuple{a6, Tuple{Tuple{a7, Tuple{a8, a9}}, Tuple{c1, Tuple{c2, c3}}}}}}}}}}}}}:
+    case Tuple{+x, Tuple{+o, Tuple{+m, Tuple{+ns, Tuple{a1, Tuple{a2, Tuple{a3, Tuple{a4, Tuple{Tuple{a5, Tuple{b1, b2}}, Tuple{a6, Tuple{Tuple{a7, Tuple{a8, a9}}, Tuple{c1, Tuple{c2, c3}}}}}}}}}}}}}:
       +two = {N.Prog.two(g) : Nat}
       +k = Gr.U(Nat.add(S.Own.count(own), 1n+L.Len(es)))
-      (x, (o, (m, (ns, (L.held(l, N.Prog.layout(g), ns, cs, p, m, b, r, two, o, v, u, s, a1), (L.scan.same(b, r, two, o, v, u, s, a2), (L.stands(x, b, r, two, v, u, s, a3), (a4, ((Q.link(b, r, two, v, u, 17n, 4, s, {==}, {==}, a5), silent.lane(l, b, r, two, v, u, s, wi, b1)), (Q.link(b, r, two, v, u, 21n, 1, s, {==}, {==}, a6),
+      (x, (o, (m, (ns, (L.held(l, N.Prog.layout(g), ns, cs, p, m, b, r, two, o, v, u, s, a1), (L.scan.same(b, r, two, o, v, u, s, a2), (L.stands(x, b, r, two, v, u, s, a3), (a4, ((Q.link(b, r, two, v, u, 17n, 4, s, {==}, {==}, a5), (silent.lane(l, b, r, two, v, u, s, wi, b1), own.silent(own, b, r, two, v, u, s, b2))), (Q.link(b, r, two, v, u, 21n, 1, s, {==}, {==}, a6),
         ((Q.link(b, r, two, v, u, 20n, k, s, {==}, {==}, a7), (Q.link(b, r, two, v, u, 44n, k, s, {==}, {==}, a8), Q.link(b, r, two, v, u, 45n, k, s, {==}, {==}, a9))), (L.waits(b, r, two, v, u, own, es, id, s, c1), (L.space.regs(N.Prog.nums(g), p, b, r, two, v, u, s, c2), rests(N.Prog.nums(g), cs, b, r, two, v, u, p, s, c3))))))))))))))
 
 # words of control that stand in the memory: a parked place

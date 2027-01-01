@@ -27,6 +27,7 @@ import ./lanes_inside_law.bend as I
 import ./lanes_lane.bend as L
 import ./lanes_lane_call.bend as Lc
 import ./lanes_lane_ends.bend as En
+import ./lanes_grows.bend as Gg
 import ./lanes_lane_named.bend as Ln
 import ./lanes_lane_quiet.bend as Lq
 import ./lanes_main.bend as M
@@ -55,7 +56,7 @@ def Spots() -> Data:
 # --------
 
 def Front(+h: L.Here, +cs: S.Cells, +ds: S.Cells) -> Data:
-  Gc.And(Hp.Ex(Re.Recs(), rs => Re.Cells.step(N.Prog.layout(Sk.Prog(h)), L.Here.l(h), rs, Nil{}, cs, ds)), Gc.And(Hp.Ex(S.Space, s => {S.Spaces.of(N.Cells.lanes(ds), L.Here.l(h)) == Some{s} : Maybe<&2, S.Space>}), {N.Cells.notes(ds) == N.Cells.notes(cs) : Spots()}))
+  Gc.And(Hp.Ex(Re.Recs(), rs => Re.Cells.step(N.Prog.layout(Sk.Prog(h)), L.Here.l(h), rs, Nil{}, cs, ds)), Gc.And(Hp.Ex(S.Space, s => {S.Spaces.of(N.Cells.lanes(ds), L.Here.l(h)) == Some{s} : Maybe<&2, S.Space>}), Gc.And({N.Cells.notes(ds) == N.Cells.notes(cs) : Spots()}, Sk.Grows(h, cs, ds))))
 
 def Is.some(m: Maybe<&2, S.Space>) -> Bool:
   match m:
@@ -77,17 +78,17 @@ def gone.nil(l: Nat, +g: N.Prog, +gone: Spots(), +ds: S.Cells, +u: Mm.Buffers, +
     case 1n+(+i) +of Inr{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{n, _}}}}}}:
       Empty.absurd({gone == Nil{} : Spots()}, none.some(s, (%of : {_ == None{} : Maybe<&2, S.Space>}; n)))
 
-def turned.one(+h: L.Here, +u: Mm.Buffers, +w: Mm.Buffers, +cs: S.Cells, +ds: S.Cells, +es: S.Cells, +rs: Re.Recs(), +st: Re.Cells.step(N.Prog.layout(Sk.Prog(h)), L.Here.l(h), rs, Nil{}, cs, ds), +r2: Re.Recs(), +gone: Spots(), +k: Re.Cells.step(N.Prog.layout(Sk.Prog(h)), L.Here.l(h), r2, gone, ds, es), +n: {gone == Nil{} : Spots()}) -> Sk.Turned(Some{cs}, Some{es}, h, u):
-  Inr{([ds], ((rs, st), (r2, (%n : Re.Cells.step(N.Prog.layout(Sk.Prog(h)), L.Here.l(h), r2, _, ds, es); k))))}
+def turned.one(+h: L.Here, +u: Mm.Buffers, +w: Mm.Buffers, +cs: S.Cells, +ds: S.Cells, +es: S.Cells, +rs: Re.Recs(), +st: Re.Cells.step(N.Prog.layout(Sk.Prog(h)), L.Here.l(h), rs, Nil{}, cs, ds), +r2: Re.Recs(), +gone: Spots(), +k: Re.Cells.step(N.Prog.layout(Sk.Prog(h)), L.Here.l(h), r2, gone, ds, es), +n: {gone == Nil{} : Spots()}, +g1: Sk.Grows(h, cs, ds), +g2: Sk.Grows(h, ds, es)) -> Sk.Turned(Some{cs}, Some{es}, h, u):
+  Inr{([ds], ((rs, (st, g1)), (r2, ((%n : Re.Cells.step(N.Prog.layout(Sk.Prog(h)), L.Here.l(h), r2, _, ds, es); k), g2))))}
 
 def turned(v: Sk.Cells(), +h: L.Here, +u: Mm.Buffers, +w: Mm.Buffers, +cs: S.Cells, +ds: S.Cells, f: Front(h, cs, ds), t: Sk.Turned(Some{ds}, v, h, w)) -> Sk.Turned(Some{cs}, v, h, u):
   match v f t:
     case None{} _ _:
       Unit{}
-    case Some{+es} Tuple{Tuple{+rs, +st}, Tuple{Tuple{+s, +of}, _}} Inl{Tuple{+r2, Tuple{+gone, Tuple{+k, +g}}}}:
-      turned.one(h, u, w, cs, ds, es, rs, st, r2, gone, k, gone.nil(L.Here.l(h), Sk.Prog(h), gone, ds, w, s, of, g))
-    case Some{+es} Tuple{+st, _} Inr{Tuple{+ms, k}}:
-      Inr{(Con{ds, ms}, (st, k))}
+    case Some{+es} Tuple{Tuple{+rs, +st}, Tuple{Tuple{+s, +of}, Tuple{_, +g1}}} Inl{Tuple{+r2, Tuple{+gone, Tuple{+k, Tuple{+g, +g2}}}}}:
+      turned.one(h, u, w, cs, ds, es, rs, st, r2, gone, k, gone.nil(L.Here.l(h), Sk.Prog(h), gone, ds, w, s, of, g), g1, g2)
+    case Some{+es} Tuple{Tuple{+rs, +st}, Tuple{_, Tuple{_, +g1}}} Inr{Tuple{+ms, k}}:
+      Inr{(Con{ds, ms}, ((rs, (st, g1)), k))}
 
 # What comes behind it
 # --------------------
@@ -97,7 +98,7 @@ def With(+xs: Ts(), +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +ys
 
 def front.notes(+h: L.Here, +cs: S.Cells, +ds: S.Cells, f: Front(h, cs, ds)) -> {N.Cells.notes(ds) == N.Cells.notes(cs) : Spots()}:
   match f:
-    case Tuple{_, Tuple{_, e}}:
+    case Tuple{_, Tuple{_, Tuple{e, _}}}:
       e
 
 def ends(+h: L.Here, +u: Me.St, +w: Me.St, +y: Me.St, +z2: Me.St, +cs: S.Cells, +ds: S.Cells, +xs: Ts(), +ys: Ts(), +sd: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +own: Maybe<&2, S.Own>, +c: Ss.Call, +e: Ss.Call, +es: Es(), +b2: S.All, +i2: N.Far, +f: Front(h, cs, ds), +o: S.All.once(With(xs, L.Here.l(h), own, e, es, ys, sd, ck)),
@@ -176,7 +177,7 @@ def self.step(+y: Rt.Layout, +l: Nat, +rs: Re.Recs(), cs: S.Cells, ds: S.Cells, 
 def self.turned(+h: L.Here, +w: Mm.Buffers, +cs: S.Cells, +ds: S.Cells, f: Front(h, cs, ds)) -> Sk.Turned(Some{ds}, Some{ds}, h, w):
   match f:
     case Tuple{Tuple{+rs, k}, _}:
-      Inr{(Nil{}, (Nil{}, self.step(N.Prog.layout(Sk.Prog(h)), L.Here.l(h), rs, cs, ds, k)))}
+      Inr{(Nil{}, (Nil{}, (self.step(N.Prog.layout(Sk.Prog(h)), L.Here.l(h), rs, cs, ds, k), Gg.grows.same(h, ds))))}
 
 def open.with(+h: L.Here, +z: Me.St, +ds: S.Cells, +b: S.All, +i: N.Far, +w: Me.St, op: Ln.Called.open(h, z, ds, b, i, w)) -> Sk.With(Some{ds}, h, i, b, C.St.bs(w)):
   match op:

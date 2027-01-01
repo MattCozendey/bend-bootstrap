@@ -1,9 +1,7 @@
-# What the end of a lane does not touch
-# =====================================
+# What the clock of a lane does not touch
+# =======================================
 #
-# The second half of Group.end (End.law of lanes_lane.bend) writes only a few words, all of the slice of its lane l: the word of its bank, its board for the next dispatch, and for the first lane the words that all others
-# read there, and what the host reads. Near says so of the buffers before and after: each other word of each lane is the same, and the memory, the arrays and the program are. Sim says the same of what one lane sees.
-# r: whether the bank that the next dispatch reads is 1. The words of the other bank stay.
+# The start of a lane writes the clock word of its slice before all else. No clause of the state names this word. Near says so of the buffers before and after: each other word of each lane is the same, and the memory, the arrays and the program are. Sim says the same of what one lane sees. r: free.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K

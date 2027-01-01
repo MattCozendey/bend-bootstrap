@@ -67,6 +67,17 @@ def Place(-Of: So.Rel(), +h0: L.Here, +c0: Cells(), +ds: D.Deals(), +h: L.Here, 
 # The past of the lane
 # --------------------
 
+# The word with the pieces that the lanes of the other bank read. It is in the slice of the first lane, and no other lane writes it
+def Spare(+h: L.Here, +u: Mm.Buffers) -> Maybe<&2, U32>:
+  S.Link(u, L.Here.two(h), U32.add(G.At.pieces(), N.Other(L.Turn.r(L.Here.t(h)))))
+
+def Same.as(+h: L.Here, +u: Mm.Buffers, +v: Mm.Buffers) -> Data:
+  L.Either.lane(L.Here.l(h), Unit, {Spare(h, v) == Spare(h, u) : Maybe<&2, U32>})
+
+# it is in u as it was when the lane started
+def Same(+h: L.Here, +u: Mm.Buffers) -> Data:
+  Same.as(h, L.Here.bs(h), u)
+
 # e: whether the lane works on, as only then the tasks have a next one
 def Turn.tasks(e: Bool, +c: Cells(), +l: Nat, +a: S.All, +b: S.All) -> Data:
   match e:
@@ -75,23 +86,68 @@ def Turn.tasks(e: Bool, +c: Cells(), +l: Nat, +a: S.All, +b: S.All) -> Data:
     case False{}:
       Unit
 
-# one pass in which the lane decides, or some with a turn. From the cells c, the state a and the buffers u
+def Pass.tasks(e: Bool, +c: Cells(), +l: Nat, +a: S.All, +b: S.All) -> Data:
+  match e:
+    case True{}:
+      Wy.Tasked(c, l, N.All.tasks(a), N.All.tasks(b))
+    case False{}:
+      Unit
+
+# One pass in which the lane decides, or takes a task up again, or some with a turn. From the cells c, the state a and the buffers u
 def Link(+e: Bool, +h: L.Here, +c: Cells(), +a: S.All, +u: Mm.Buffers, +d: Cells(), +b: S.All) -> Data:
-  Gc.Alt(Gc.And(Wy.Moved(c, d, h, u), Wy.Tasked(c, L.Here.l(h), N.All.tasks(a), N.All.tasks(b))), Gc.And(Ki.Turned(c, d, h, u), Turn.tasks(e, c, L.Here.l(h), a, b)))
+  Gc.Alt(Gc.And(Wy.Moved(c, d, h, u), Pass.tasks(e, c, L.Here.l(h), a, b)), Gc.And(Ki.Turned(c, d, h, u), Turn.tasks(e, c, L.Here.l(h), a, b)))
+
+# A state on the way, after k links. Of the first one Began says the cells (Wy.Came)
+def On(k: Nat, +h: L.Here, +c: Cells(), +a: S.All, +u: Mm.Buffers) -> Data:
+  match k:
+    case 0n:
+      Same(h, u)
+    case 1n+_:
+      Gc.And(Same(h, u), Hp.Ex(N.Far, i => Ki.With(c, h, i, a, u)))
 
 def Links(k: Nat, +e: Bool, +h: L.Here, +c: Cells(), +a: S.All, +u: Mm.Buffers, +d: Cells(), +b: S.All, +v: Mm.Buffers) -> Data:
   match k:
     case 0n:
       Gc.And({c == d : Cells()}, Gc.And({a == b : S.All}, {u == v : Mm.Buffers}))
-    case 1n+p:
-      Hp.Ex(Cells(), m => Hp.Ex(S.All, g => Hp.Ex(Mm.Buffers, z => Gc.And(Links(p, True{}, h, c, a, u, m, g, z), Link(e, h, m, g, z, d, b)))))
+    case 1n++p:
+      Hp.Ex(Cells(), m => Hp.Ex(S.All, g => Hp.Ex(Mm.Buffers, z => Gc.And(Gc.And(Links(p, True{}, h, c, a, u, m, g, z), On(p, h, m, g, z)), Link(e, h, m, g, z, d, b)))))
 
 # y: where the lane decided, with the cells c and the saved state z
 def Past(+e: Bool, +h: L.Here, +w: Cells(), +d: Cells(), +b: S.All, +v: Mm.Buffers) -> Data:
   Hp.Ex(Me.St, y => Hp.Ex(Me.St, z => Hp.Ex(Cells(), c => Gc.And(Ch.Began(h, w, y, z, c), Hp.Ex(Nat, k => Links(k, e, h, c, L.Here.a(h), Cd.St.bs(z), d, b, v))))))
 
 def Stand(+e: Bool, -Of: So.Rel(), +h0: L.Here, +c0: Cells(), +ds: D.Deals(), +h: L.Here, +w: Cells(), +zs: Zo.Zones(), +u: Me.St, +c: Cells(), +a: S.All, +i: N.Far) -> Data:
-  Gc.And(Place(Of, h0, c0, ds, h, w, zs), Gc.And(Ki.With(c, h, i, a, Cd.St.bs(u)), Past(e, h, w, c, a, Cd.St.bs(u))))
+  Gc.And(Place(Of, h0, c0, ds, h, w, zs), Gc.And(Gc.And(Ki.With(c, h, i, a, Cd.St.bs(u)), Same(h, Cd.St.bs(u))), Past(e, h, w, c, a, Cd.St.bs(u))))
+
+# The word stays
+# --------------
+
+def Fits(+h: L.Here, +x: Me.St) -> Data:
+  M.Fits(L.Here.d(h), L.Here.two(h), M.Turn.w(L.Here.t(h)), Cd.St.bs(x))
+
+# the lane is at x, and a code of ./lanes_lane.bend that saves goes from x to u
+def Saves(+h: L.Here, +x: Me.St, +u: Me.St) -> Data:
+  Gc.And(L.Known(h, x), Gc.Alt(Gc.And({L.Does(L.Kept.code(), L.Here.n(h), x) == Some{u} : Maybe<&2, Me.St>}, Fits(h, x)), Gc.Alt(Gc.And({L.Does(L.Save.code(), L.Here.n(h), x) == Some{u} : Maybe<&2, Me.St>}, Fits(h, u)), Gc.And({L.Does(L.Left.code(), L.Here.n(h), x) == Some{u} : Maybe<&2, Me.St>}, Fits(h, u)))))
+
+def Starts(+h: L.Here, +zs: Zo.Zones(), +x: Me.St) -> Data:
+  Gc.And({Me.Code.run(Pa.Start(), L.Here.n(h), 0, 0, M.Vars(L.Here.d(h)), L.Here.bs(h)) == Some{x} : Maybe<&2, Me.St>}, Zo.Inside(T.Code.touches(Pa.Start(), L.Here.n(h), 0, 0, M.Vars(L.Here.d(h)), L.Here.bs(h)), zs))
+
+# From the buffers u to v: the first code, or passes of the lane in the zones zs, or what it saves. Two states have the same word when one saves the other, so that one goes both ways
+def Change(+h: L.Here, +zs: Zo.Zones(), +u: Mm.Buffers, +v: Mm.Buffers) -> Data:
+  Gc.Alt(Hp.Ex(Me.St, x => Gc.And(Starts(h, zs, x), Gc.And({u == L.Here.bs(h) : Mm.Buffers}, {v == Cd.St.bs(x) : Mm.Buffers}))),
+    Gc.Alt(Hp.Ex(Nat, j => Hp.Ex(Me.St, x => Hp.Ex(Me.St, y => Gc.And(Sl.Within(j, L.Here.n(h), x, y, zs), Gc.And({u == Cd.St.bs(x) : Mm.Buffers}, {v == Cd.St.bs(y) : Mm.Buffers}))))),
+      Hp.Ex(Me.St, x => Hp.Ex(Me.St, y => Gc.And(Saves(h, x, y), Gc.Alt(Gc.And({u == Cd.St.bs(x) : Mm.Buffers}, {v == Cd.St.bs(y) : Mm.Buffers}), Gc.And({u == Cd.St.bs(y) : Mm.Buffers}, {v == Cd.St.bs(x) : Mm.Buffers})))))))
+
+def Changes(k: Nat, +h: L.Here, +zs: Zo.Zones(), +u: Mm.Buffers, +v: Mm.Buffers) -> Data:
+  match k:
+    case 0n:
+      {u == v : Mm.Buffers}
+    case 1n++p:
+      Hp.Ex(Mm.Buffers, m => Gc.And(Change(h, zs, u, m), Changes(p, h, zs, m, v)))
+
+# LAW, open
+def Same.law(-Of: So.Rel()) -> Type:
+  @+h0: L.Here -> @+c0: Cells() -> @+ds: D.Deals() -> @+h: L.Here -> @+w: Cells() -> @+zs: Zo.Zones() -> Place(Of, h0, c0, ds, h, w, zs) -> @+k: Nat -> @+u: Mm.Buffers -> @+v: Mm.Buffers -> Changes(k, h, zs, u, v) -> Same.as(h, u, v)
 
 # The touches
 # -----------
@@ -107,23 +163,24 @@ def Decide.touch(-Of: So.Rel(), +q: L.Way) -> Type:
   @+h0: L.Here -> @+c0: Cells() -> @+ds: D.Deals() -> @+h: L.Here -> @+w: Cells() -> @+zs: Zo.Zones() -> @+y: Me.St -> @+u: Me.St -> @+c: Cells() -> @+p: Me.St -> @+z: Me.St -> @+b: S.All -> @+i: N.Far -> Place(Of, h0, c0, ds, h, w, zs) ->
     Ch.Began(h, w, y, u, c) -> {L.Way.of(h, y) == q : L.Way} -> L.Pass(L.Here.n(h), y, p) -> Wy.Ends(h, u, c, p, z, b, i) -> Tt.Touches(L.Here.n(h), y, zs)
 
-# what the passes of a turn touch. Knows: what the lane is at x
-def Passes.touch(-Of: So.Rel(), -Knows: L.Here -> Me.St -> Me.St -> S.All -> N.Far -> Data) -> Type:
-  @+h0: L.Here -> @+c0: Cells() -> @+ds: D.Deals() -> @+h: L.Here -> @+w: Cells() -> @+zs: Zo.Zones() -> @+x: Me.St -> @+u: Me.St -> @+c: Cells() -> @+a: S.All -> @+i: N.Far -> Stand(True{}, Of, h0, c0, ds, h, w, zs, u, c, a, i) -> Knows(h)(x)(u)(a)(i) ->
+def At.turn(+q: L.Deed, +h: L.Here, +x: Me.St, +u: Me.St, +a: S.All, +i: N.Far) -> Data:
+  Gc.And({L.Deed.of(L.Here.n(h), x) == q : L.Deed}, Gc.And(I.Works(h, x), I.New(False{}, h, x, u, a, i)))
+
+# LAW, open, of each kind. The program is right: a number of a wrong one may be any address, and then a turn reads what another lane has
+def Turn.touch(-Of: So.Rel(), +q: L.Deed) -> Type:
+  @+h0: L.Here -> @+c0: Cells() -> @+ds: D.Deals() -> @+h: L.Here -> @+w: Cells() -> @+zs: Zo.Zones() -> @+x: Me.St -> @+u: Me.St -> @+c: Cells() -> @+a: S.All -> @+i: N.Far -> M.Right(L.Here.t(h)) -> N.Means(L.Here.t(h), a) -> Stand(True{}, Of, h0, c0, ds, h, w, zs, u, c, a, i) -> At.turn(q, h, x, u, a, i) ->
     @+j: Nat -> @+y: Me.St -> @+z: Me.St -> @+b: S.All -> @+k: N.Far -> L.Turns(1n+j, L.Here.n(h), x, y) -> Ki.Ends(h, c, a, u, y, z, b, k) -> Sl.Within(1n+j, L.Here.n(h), x, y, zs)
 
-def At.turn(+q: L.Deed) -> L.Here -> Me.St -> Me.St -> S.All -> N.Far -> Data:
-  +h => +x => +u => +a => +i => Gc.And({L.Deed.of(L.Here.n(h), x) == q : L.Deed}, Gc.And(I.Works(h, x), I.New(False{}, h, x, u, a, i)))
+# what the passes touch in which the lane takes a task up again. Knows: what the lane is at x
+def Passes.touch(-Of: So.Rel(), -Knows: L.Here -> Me.St -> Me.St -> S.All -> N.Far -> Data) -> Type:
+  @+h0: L.Here -> @+c0: Cells() -> @+ds: D.Deals() -> @+h: L.Here -> @+w: Cells() -> @+zs: Zo.Zones() -> @+x: Me.St -> @+u: Me.St -> @+c: Cells() -> @+a: S.All -> @+i: N.Far -> Stand(True{}, Of, h0, c0, ds, h, w, zs, u, c, a, i) -> Knows(h)(x)(u)(a)(i) ->
+    @+j: Nat -> @+y: Me.St -> @+z: Me.St -> @+b: S.All -> @+k: N.Far -> L.Turns(1n+j, L.Here.n(h), x, y) -> Wy.Went.ends(h, c, a, u, y, z, b, k) -> Sl.Within(1n+j, L.Here.n(h), x, y, zs)
 
 def At.back() -> L.Here -> Me.St -> Me.St -> S.All -> N.Far -> Data:
   +h => +x => +u => +a => +i => Gc.And(Wy.Backs(h, x), I.New(False{}, h, x, u, a, i))
 
 def At.resume() -> L.Here -> Me.St -> Me.St -> S.All -> N.Far -> Data:
   +h => +x => +u => +a => +i => Gc.And(Wy.Resumes(h, x), Wy.Left(h, x, u, a, i))
-
-# LAW, open, of each kind
-def Turn.touch(-Of: So.Rel(), +q: L.Deed) -> Type:
-  Passes.touch(Of, At.turn(q))
 
 # LAW, open
 def Back.touch(-Of: So.Rel()) -> Type:
