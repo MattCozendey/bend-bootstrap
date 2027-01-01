@@ -296,6 +296,24 @@ J. THE FIRST LANE BEGINS AN EPOCH WHILE OTHERS WORK (src/Targets/Spirv/Build/pro
     The bound of the turns (lanes_ticks, lanes_most_turns) is the same: it counts states, and not what a turn does.
     Judged with it: the 47 files of this folder that speak of Turned, Steps, Walk, Within, Since or Track, in one book: 13566 found, 0 refused, 0 unknown. Not in it: lanes_end_law (We.Since is not defined, also without this change);
          lanes_runs and the three lane_*_way files (in work).
+ J10 Start.now (lanes_lane_call), the task of the lane at a new call, with the memory m that the lane sees: LESS IS ASKED of m. Comes.law and After.law of lanes_joins_law have the same change, and On of lanes_shows_views.
+    old  N.Stay(N.Lane.others(l, y, cs), m, mem(cs))      the bottom frame, the shown cells, the notes AND the places of all other lanes have in m the words that the state has
+    new  N.Stay(Se.Open(cs), m, mem(cs))                  Open (new, lanes_sees): the bottom frame, the shown cells, the notes
+    Why  Lane 2 wrote 5 in its new space since its call, where mem(cs) has 0. Its clause (Lane.goes.far) says so of its own memory, and a pass in the call leaves the cells of the state.
+         Lane 1 jumps: m has all words of the buffer 1, so 5. The old text wants 0 there, so it is false with more than one lane at work.
+    Comes of lanes_joins_law said Cells.next(cs, Now(cs, m, s)), the same fault: now Cells.fine of these cells only. After.law gives the cells After(h, cs, m, s): m, with the words of mem(cs) at the places of the others.
+    Cells.next and the state do not change: there the places of the others are as they were. So a turn that makes a state does not take m for it. lanes_mixed.bend, new, 1232 found, 0 refused: LEMMA next gives Cells.next and LEMMA start gives
+    Start.now for the cells with m mixed so (Cells.mix), from Task.now (new, lanes_next_call: the lane sees the memory of the cells itself). The laws of a turn that shows use both; their premise asks less too (Open).
+    Judged with it, 0 refused, found: lanes_start_saved 1475, _records_stay 572, _joins_law 5816, _joins_after 6240 (proven as before), _next_opens 3319, _shows_memory 1609, _shows_turn 2585, _shows_same 1057, and in one book _joins_opens, _last_behind,
+         _pass_behind, _own_law, _lane_quiet, _inside_clause, _quits_off 10038.
+ J11 N.Host.puts and N.Break.puts, what the host does between two dispatches: MORE IS SAID of the arrays.
+    old  Longer(v, w, 2)                          (w has all words of buffer 2 that v has)
+    new  that, and Arrays.stay(v, w)              all words of buffer 2 are those of v, those behind its end too: so the pages that come have what was behind the end
+    Why  The state says that the words behind the last array are 0 (Arrays.zero). With Longer alone the host could give new pages with any words in them. Then a new array is not 0, and Arrays.zero at the next turn is false.
+         The model of the host (with_pages of ../../Model) changes the size of a buffer only. LEMMA host of lanes_zero_host.bend, new: Arrays.zero goes over from v to w.
+    Break.reads is the old text of Break.puts. Only lanes_turn_steps.bend takes it: there a step goes from one buffer to another which reads the same, and what is behind the end is not read. So Stops of lanes_most_turns.bend, a premise, is as before.
+    Who gives it, all proven: lanes_host, lanes_asks_walk, lanes_rides, lanes_solo_serve. Judged, 0 refused, found: these 1060, 1364, 1229, 2309; lanes_most_turns 1421, _zero_host 275, _solo_came 2777, _solo_goes 2666, _scans 2781, _slides 2472, _slide_law 2770,
+         _bulk_scan 3098, _track 1357, _boots 3723, _own_notes 781, _scan_view 788; in three books the other files that use a walk (lanes_turns, _follow, _meets, _ways, _ticks, lane_group and so on): 4342, 5224, 15830.
 
 K. THE FRAME THAT A LANE HAS SAVED (src/Targets/Spirv/Build/proofs/lanes_state.bend, lanes_now.bend, lanes_first.bend, lanes_next_call.bend, lanes_joins_law.bend)
  K1 The five states in which a lane has begun its work and has saved its registers: MORE IS SAID. Lane.goes.far, Lane.leaves, Lane.comes.far, Lane.gathers.far, Halts.body of lanes_now.bend, and Solo of lanes_first.bend.
@@ -320,3 +338,15 @@ K. THE FRAME THAT A LANE HAS SAVED (src/Targets/Spirv/Build/proofs/lanes_state.b
          Counterexample, by reading: the registers of v at which the saved instruction writes old (21) or the end (14) before the call. Lane.leaves speaks of them only behind that turn (Lane.jumps: Call.at of w), so v may have any word there, and the state
          after the pass does not hold. The memory of now has no clause either: Lane.memory ties m to cs only where cells are shown. The same is needed when another lane ends the offer (Lane.gone has no task).
     Who gives it: the maker of the state, as for Space.regs: Moved of lanes_room.bend at the last turn before. The turns of others keep it (rests of lanes_rest_room), and so does the save.
+
+X1 (layer x2, lanes_x2.bend) Ahead. Before: Early of lanes_solo.bend held of the slice v of the first lane. FALSE once control has its slices: Early then says Begins, which asks Sliced (64 slices in control) of the same buffers, and v
+   ends where one slice ends. Now: Ahead is either a Way on the slice (Body and Asked of lanes_solo_host.bend, and the words behind the machines are 0), or Early on the buffers as they are.
+X2 (layer x2, lanes_x2.bend) Rest.one, First, Under. Before: one number c was both the turns to the end and the bound of the steps before the call, but a dispatch of j turns takes j off the first and only 1 off the second, so Under failed
+   after it. Now: p turns and k steps, with p + k <= c. Rest.one also says that no turn of the first module writes a word of control that is not its own (proven in lanes_may.bend).
+X3 (layer x2, lanes_x2.bend) First, before a dispatch. Before: the place of the program (Middle) was said of the buffers m as the last answer left them. Now: of the buffers that the first lane finds, for each number of turns
+   (Opened: the host has cleared the status and said how many turns come). Ahead.law says it in the same way. Not weaker: it is what the next dispatch reads.
+X4 (layer x2, lanes_x2.bend) One.like, Held. Before: after a dispatch of the first module the word 1 of control was said to be 0. That is false when the host has said "ready": then it is 1, and the many lanes come next.
+   Now: One.like says which (Word.next): a question, or the other module comes next, or neither; and that the first module asks only when control has a slice for each lane (Wide). It also says how large control is (Wa.Room).
+L. WHAT REST.LAW ASKS (src/Targets/Spirv/Build/proofs/lanes_rest.bend)
+ L1 Told.links, the links that a turn under Rest.law must not write: LESS IS ASKED, so the law gets stronger. 88 (count) is out, as 87 (full) already is: no clause of the state names it, only the own lane reads it.
+    Why  Behind a collection the turn adds 1 to the link 88 of its own lane. So Links.miss of its links could not hold, and Rest.law could not be used for a lane that fails there (Settles.law of lanes_fails_law).

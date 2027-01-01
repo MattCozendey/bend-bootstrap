@@ -28,6 +28,7 @@ import ../../../../Compiler/Select/proofs/rel.bend as Re
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../Compiler/Select/proofs/sim_then.bend as Th
 import ../../Model/shared/memory.bend as Mm
+import ../../Model/shared/shared/tree.bend as Mt
 import ../../Shader/impl.bend as Sh
 import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/impl.bend as Ma
@@ -198,6 +199,18 @@ def Status.open(+v: Mm.Buffers) -> Data:
 def Status.now(+w: Mm.Buffers, +v: Mm.Buffers) -> Data:
   Gc.Alt(S.Control.is(w, 0, 0), S.Words.both(5n, w, 0, 0n, v, 0, 0n))
 
+# all words of a buffer, those behind its end too
+def Buffer.all(m: Maybe<&2, Mm.Buffer>) -> Maybe<&2, Mt.Tree<Word(Nms.n32())>>:
+  match m:
+    case None{}:
+      None{}
+    case Some{Mm.Buffer{_, ws, _}}:
+      Some{ws}
+
+# The arrays keep all words, and may only get longer. So where they have 0 behind the last array (S.Arrays.zero), the new pages have it too
+def Arrays.stay(+v: Mm.Buffers, +w: Mm.Buffers) -> Data:
+  {Buffer.all(Mm.Buffers.at(w, 2)) == Buffer.all(Mm.Buffers.at(v, 2)) : Maybe<&2, Mt.Tree<Word(Nms.n32())>>}
+
 # what stays when the host answers, but for the first words of the machine. It was asked for nothing, or for pages: after the other questions the program is at no call (lanes_boots.bend)
 def Host.rest(+v: Mm.Buffers, +w: Mm.Buffers, +two: Nat) -> Data:
   Gc.And(Status.open(v), Gc.And(S.Words.both(3n, v, 0, 35n, w, 0, 35n), Gc.And(S.Words.both(Nat.sub(Sl.Slice.size(two), 39n), v, 0, 39n, w, 0, 39n), Gc.And(Page.puts(v, w, 34, 1), Gc.And(Page.puts(v, w, 38, 2),
@@ -206,7 +219,7 @@ def Host.rest(+v: Mm.Buffers, +w: Mm.Buffers, +two: Nat) -> Data:
 # the host changed the words 0 to 5 of control, and the memory and the arrays may have got longer. The words 34 and 38 say how many pages they have: Owner.start of
 # ../../Machine/group.bend keeps the answer there when the program had asked for them (At.asks)
 def Host.puts(+v: Mm.Buffers, +w: Mm.Buffers, +two: Nat) -> Data:
-  Gc.And(S.Words.both(28n, v, 0, 6n, w, 0, 6n), Host.rest(v, w, two))
+  Gc.And(Gc.And(S.Words.both(28n, v, 0, 6n, w, 0, 6n), Host.rest(v, w, two)), Arrays.stay(v, w))
 
 # the buffer b has p pages
 def Pages.are(+v: Mm.Buffers, +b: U32, +p: U32) -> Data:
@@ -230,9 +243,13 @@ def Answer.puts(+v: Mm.Buffers, +w: Mm.Buffers) -> Data:
   Gc.Alt(S.Control.is(v, 0, 0), Gc.And(S.Control.is(w, 5, 0), Gc.Alt(Hp.Ex(U32, b => Gc.And(S.Control.is(v, 3, b), Gc.And(Gc.Alt({b == 1 : U32}, {b == 2 : U32}), Gc.And(Pages.said(w, b), Hp.Ex(U32, p => Gc.And(S.Control.is(w, 4, p), Gc.And(S.Yes(U32.is_lt(p, 65536)), Pages.more(v, b, p)))))))),
     Gc.And(S.Control.is(w, 4, 0), Gc.And({Mm.Buffers.at(w, 1) == Mm.Buffers.at(v, 1) : Maybe<&2, Mm.Buffer>}, {Mm.Buffers.at(w, 2) == Mm.Buffers.at(v, 2) : Maybe<&2, Mm.Buffer>})))))
 
-# In the middle of a walk a dispatch may end, and the host answers before the next one starts: the end writes the place of the machine too, into the words 6 to 10, and no turn reads them
-def Break.puts(+v: Mm.Buffers, +w: Mm.Buffers, +two: Nat) -> Data:
+# In the middle of a walk a dispatch may end, and the host answers before the next one starts: the end writes the place of the machine too, into the words 6 to 10, and no turn reads them.
+# Break.reads is what the turns can read
+def Break.reads(+v: Mm.Buffers, +w: Mm.Buffers, +two: Nat) -> Data:
   Gc.And(S.Control.is(w, 0, 0), Gc.And(S.Words.both(23n, v, 0, 11n, w, 0, 11n), Gc.And(Gc.And(Answer.puts(v, w), Pages.known(v, w)), Host.rest(v, w, two))))
+
+def Break.puts(+v: Mm.Buffers, +w: Mm.Buffers, +two: Nat) -> Data:
+  Gc.And(Break.reads(v, w, two), Arrays.stay(v, w))
 
 # the words 3 to 5 of w are those of v, when an answer waits
 def Unread(+waits: Bool, +v: Mm.Buffers, +w: Mm.Buffers) -> Data:

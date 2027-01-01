@@ -32,7 +32,7 @@ def Open(+v: Mm.Buffers, +u: Mm.Buffers) -> Data:
   Gc.Alt(S.Control.is(v, 0, 4), N.Break.grown(v, u))
 
 def Answered(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
-  Gc.And(N.Break.puts(v, u, two), Open(v, u))
+  Gc.And(N.Break.reads(v, u, two), Open(v, u))
 
 def Step(+two: Nat, +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers) -> Data:
   Gc.Alt(N.Turned(two, vs, v, ws, u), Gc.Alt(N.Bulk(two, vs, v, ws, u), Gc.And({ws == vs : Vs()}, Answered(two, v, u))))
@@ -396,12 +396,12 @@ def known(+v: Mm.Buffers, +w: Mm.Buffers, +u: Mm.Buffers, +t: Mm.Buffers, +e: Sa
   (p, (q, ((are.sized(v, w, 1, p, sizes(v, w, 1, e, {==}), a), are.sized(u, t, 1, q, from.size(v, w, u, t, 1, e, {==}, f1), b)), (l, known.if(v, w, u, t, p, q, e, c0, g)))))
 
 # the answer from w to t
-def puts(+two: Nat, +v: Mm.Buffers, +w: Mm.Buffers, +u: Mm.Buffers, +t: Mm.Buffers, +e: Same(v, w), +c0: At.same(t, u, 0), +f1: From(v, w, u, t, 1), +f2: From(v, w, u, t, 2), +c3: At.same(t, w, 3), q: N.Answer.puts(w, t), h: N.Break.puts(v, u, two)) -> N.Break.puts(w, t, two):
+def puts(+two: Nat, +v: Mm.Buffers, +w: Mm.Buffers, +u: Mm.Buffers, +t: Mm.Buffers, +e: Same(v, w), +c0: At.same(t, u, 0), +f1: From(v, w, u, t, 1), +f2: From(v, w, u, t, 2), +c3: At.same(t, w, 3), q: N.Answer.puts(w, t), h: N.Break.reads(v, u, two)) -> N.Break.reads(w, t, two):
   (a, (b, ((_, k), (o, (m, (n, (p1, (p2, (l1, (l2, _)))))))))) = h
   (told(u, t, 0, 0, c0, a), (both.move(23n, v, w, u, t, 11n, 11n, e, c0, b), ((q, known(v, w, u, t, e, c0, f1, k)), (open.move(v, w, e, o), (both.move(3n, v, w, u, t, 35n, 35n, e, c0, m), (both.move(Nat.sub(Sl.Slice.size(two), 39n), v, w, u, t, 39n, 39n, e, c0, n),
     (page.puts(v, w, u, t, 34, 1, e, c0, from.size(v, w, u, t, 1, e, {==}, f1), p1), (page.puts(v, w, u, t, 38, 2, e, c0, from.size(v, w, u, t, 2, e, {==}, f2), p2), (from.longer(v, w, u, t, 1, e, {==}, f1, l1), (from.longer(v, w, u, t, 2, e, {==}, f2, l2), c3))))))))))
 
-def three(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, h: N.Break.puts(v, u, two)) -> At.same(u, v, 3):
+def three(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, h: N.Break.reads(v, u, two)) -> At.same(u, v, 3):
   (_, (_, (_, (_, (_, (_, (_, (_, (_, (_, c)))))))))) = h
   c
 
@@ -412,7 +412,7 @@ def open.same(+v: Mm.Buffers, +w: Mm.Buffers, +u: Mm.Buffers, +t: Mm.Buffers, +e
     case Inr{Tuple{o, Tuple{+p, Tuple{+q, Tuple{Tuple{a, b}, l}}}}}:
       Inr{(control(v, w, 0, 0, e, o), (p, (q, ((are.sized(v, w, 1, p, sizes(v, w, 1, e, {==}), a), are.sized(u, t, 1, q, z, b)), l))))}
 
-def moved(+two: Nat, +vs: Vs(), +ws: Vs(), +v: Mm.Buffers, +w: Mm.Buffers, +u: Mm.Buffers, +t: Mm.Buffers, +e: Same(v, w), ev: {ws == vs : Vs()}, +c0: At.same(t, u, 0), +f1: From(v, w, u, t, 1), +f2: From(v, w, u, t, 2), +c3: At.same(t, w, 3), q: N.Answer.puts(w, t), +h: N.Break.puts(v, u, two), o: Open(v, u)) -> Moves(two, vs, w, ws, u):
+def moved(+two: Nat, +vs: Vs(), +ws: Vs(), +v: Mm.Buffers, +w: Mm.Buffers, +u: Mm.Buffers, +t: Mm.Buffers, +e: Same(v, w), ev: {ws == vs : Vs()}, +c0: At.same(t, u, 0), +f1: From(v, w, u, t, 1), +f2: From(v, w, u, t, 2), +c3: At.same(t, w, 3), q: N.Answer.puts(w, t), +h: N.Break.reads(v, u, two), o: Open(v, u)) -> Moves(two, vs, w, ws, u):
   (t, (Inr{Inr{(ev, (puts(two, v, w, u, t, e, c0, f1, f2, c3, q, h), open.same(v, w, u, t, e, from.size(v, w, u, t, 1, e, {==}, f1), o)))}}, Sk.four(t, u, from.pic(v, w, u, t, 0, e, {==}, Inl{c0}), from.pic(v, w, u, t, 1, e, {==}, f1), from.pic(v, w, u, t, 2, e, {==}, f2), from.pic(v, w, u, t, 3, e, {==}, Inr{(c3, three(two, v, u, h))}))))
 
 # the host gave pages of b
@@ -442,7 +442,7 @@ def given(+v: Mm.Buffers, +w: Mm.Buffers, +u: Mm.Buffers, +t: Mm.Buffers, +e: Sa
     case Inr{Tuple{a, g}}:
       gives(v, w, u, t, e, c0, c1, c2, a, g)
 
-def grants(m: Maybe<&2, Mm.Buffer>, +two: Nat, +vs: Vs(), +ws: Vs(), +v: Mm.Buffers, +w: Mm.Buffers, +u: Mm.Buffers, +em: {Mm.Buffers.at(w, 3) == m : Maybe<&2, Mm.Buffer>}, +e: Same(v, w), ev: {ws == vs : Vs()}, g: Given(v, u), +h: N.Break.puts(v, u, two), o: Open(v, u)) -> Moves(two, vs, w, ws, u):
+def grants(m: Maybe<&2, Mm.Buffer>, +two: Nat, +vs: Vs(), +ws: Vs(), +v: Mm.Buffers, +w: Mm.Buffers, +u: Mm.Buffers, +em: {Mm.Buffers.at(w, 3) == m : Maybe<&2, Mm.Buffer>}, +e: Same(v, w), ev: {ws == vs : Vs()}, g: Given(v, u), +h: N.Break.reads(v, u, two), o: Open(v, u)) -> Moves(two, vs, w, ws, u):
   match m:
     case Some{+d}:
       +t = Mm.Buffers.with(u, 3, d)
@@ -455,7 +455,7 @@ def grants(m: Maybe<&2, Mm.Buffer>, +two: Nat, +vs: Vs(), +ws: Vs(), +v: Mm.Buff
       moved(two, vs, ws, v, w, u, u, e, ev, {==}, Inl{{==}}, Inl{{==}}, K.trans3(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(u, 3), Mm.Buffers.at(v, 3), None{}, Mm.Buffers.at(w, 3), three(two, v, u, h), nv, Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(w, 3), None{}, em)), given(v, w, u, u, e, {==}, {==}, {==}, g), h, o)
 
 # the host gave nothing
-def nothing(m: Maybe<&2, Mm.Buffer>, +two: Nat, +vs: Vs(), +ws: Vs(), +v: Mm.Buffers, +w: Mm.Buffers, +u: Mm.Buffers, +em: {Mm.Buffers.at(u, 0) == m : Maybe<&2, Mm.Buffer>}, +e: Same(v, w), ev: {ws == vs : Vs()}, a: S.Control.is(u, 5, 0), b: S.Control.is(u, 4, 0), +z1: At.same(u, v, 1), +z2: At.same(u, v, 2), +h: N.Break.puts(v, u, two), o: Open(v, u),
+def nothing(m: Maybe<&2, Mm.Buffer>, +two: Nat, +vs: Vs(), +ws: Vs(), +v: Mm.Buffers, +w: Mm.Buffers, +u: Mm.Buffers, +em: {Mm.Buffers.at(u, 0) == m : Maybe<&2, Mm.Buffer>}, +e: Same(v, w), ev: {ws == vs : Vs()}, a: S.Control.is(u, 5, 0), b: S.Control.is(u, 4, 0), +z1: At.same(u, v, 1), +z2: At.same(u, v, 2), +h: N.Break.reads(v, u, two), o: Open(v, u),
   r: {Maybe.bind(&2, Mm.Buffer, U32, m, c => Me.Read.of(c, 5)) == Some{0} : Maybe<&2, U32>}) -> Moves(two, vs, w, ws, u):
   match m:
     case Some{+d}:
@@ -467,7 +467,7 @@ def nothing(m: Maybe<&2, Mm.Buffer>, +two: Nat, +vs: Vs(), +ws: Vs(), +v: Mm.Buf
     case None{}:
       K.none.some(U32, Moves(two, vs, w, ws, u), 0, r)
 
-def answers(+two: Nat, +vs: Vs(), +ws: Vs(), +v: Mm.Buffers, +w: Mm.Buffers, +u: Mm.Buffers, +e: Same(v, w), ev: {ws == vs : Vs()}, q: N.Answer.puts(v, u), +h: N.Break.puts(v, u, two), +o: Open(v, u)) -> Moves(two, vs, w, ws, u):
+def answers(+two: Nat, +vs: Vs(), +ws: Vs(), +v: Mm.Buffers, +w: Mm.Buffers, +u: Mm.Buffers, +e: Same(v, w), ev: {ws == vs : Vs()}, q: N.Answer.puts(v, u), +h: N.Break.reads(v, u, two), +o: Open(v, u)) -> Moves(two, vs, w, ws, u):
   match q o:
     case Inl{z} Inl{o}:
       K.ft(Moves(two, vs, w, ws, u), Equal.cong(U32, Bool, x => U32.is_eq(x, 0), 0, 4, K.some.inj(U32, 0, 4, Equal.trans(Maybe<&2, U32>, Some{0}, Me.Read(v, 0, 0), Some{4}, Equal.sym(Maybe<&2, U32>, Me.Read(v, 0, 0), Some{0}, z), o))))
@@ -478,7 +478,7 @@ def answers(+two: Nat, +vs: Vs(), +ws: Vs(), +v: Mm.Buffers, +w: Mm.Buffers, +u:
     case Inr{Tuple{+a, Inr{Tuple{b, Tuple{z1, z2}}}}} +o:
       nothing(Mm.Buffers.at(u, 0), two, vs, ws, v, w, u, {==}, e, ev, a, b, z1, z2, h, o, a)
 
-def answer.of(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, h: N.Break.puts(v, u, two)) -> N.Answer.puts(v, u):
+def answer.of(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, h: N.Break.reads(v, u, two)) -> N.Answer.puts(v, u):
   (_, (_, ((q, _), _))) = h
   q
 

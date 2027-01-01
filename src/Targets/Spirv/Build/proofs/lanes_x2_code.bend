@@ -60,7 +60,7 @@ def table(+st: Pr.Blocks(), +ps: List<&2, Fs.Part>, +bs: Ld.Bs(), +ms: Lw.Marks(
   +mt = Ld.There(ms)
   +nn = Lk2.Nums(bs, True{}, mt)
   +x = Lk2.code.is(bs, True{}, code, e)
-  +d = Lc.of.code(c, bs, True{}, mt, code, o, x)
+  +d = Lc.names.code(c, bs, True{}, mt, code, o, x)
   +w = Mr.valid.host(Se.Prog(c), V.Depths(), mt, Ld.host(Tune.layout(), st, ps, ms, em), Lc.valid.ok(st, ps, k, d))
   +t = Ba.table.fits(bs, True{}, mt, c, code, Ba.in.env(c, V.Depths(), Lk2.Top(bs), Lk2.Places(bs, True{}), Lk2.Labels(bs, True{}), mt, Sv.Spirv.first(code), Ld.env(c, V.Depths(), bs, mt, code, w, o, e)),
     Ba.back.in(st, ps, d), Fr.lens(Ly.Source.here(nn, c), bs, nn, o, Fr.source.full(c, nn)), x)
@@ -70,7 +70,7 @@ def code.of(+n: Re.Nums, +top: Nat, +two: Nat, +ms: Lw.Marks(), +code: List<&2, 
   Br.Code.there(N.Prog{Fs.Prog.blocks(Fs.Prog{st, ps}), n, Tune.layout(), top, two, ms}, Ss.Fix{Tune.layout(), lim, max, st, ps}, v):
   match h:
     case Tuple{+bs, Tuple{Tuple{+e, +o}, Tuple{Tuple{+en, +em}, Tuple{+et, +ew}}}}:
-      +d = Lc.of.code(Pr.Source(Tune.layout(), st, ps), bs, True{}, Ld.There(ms), code, o, Lk2.code.is(bs, True{}, code, e))
+      +d = Lc.names.code(Pr.Source(Tune.layout(), st, ps), bs, True{}, Ld.There(ms), code, o, Lk2.code.is(bs, True{}, code, e))
       (Ld.loaded.of(bs, n, Tune.layout(), top, two, ms, code, st, ps, lim, max, V.Depths(), v, Lc.valid.ok(st, ps, k, d), s3, ((e, o), ((en, em), (et, ew)))),
         ((5, (%Equal.sym(Re.Nums, n, Lk2.Nums(bs, True{}, ms), en) : N.Back.table(_, 5, v); table(st, ps, bs, ms, code, v, k, em, e, o, s3))), {==}))
 

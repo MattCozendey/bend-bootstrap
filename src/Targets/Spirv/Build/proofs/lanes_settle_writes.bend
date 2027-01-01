@@ -1148,3 +1148,60 @@ def wrote(+vs: Xs(), +v: Mm.Buffers, +b: U32, +rl: U32, +r: U32, +n: U32, +us: X
   +k = {two(us, c) : Two(us)}
   ran(a, n, us, u, s, ar, starts(a, us, u, k, (%head.good() : Now(a, _, us, u); sound(Fw.Head(), Before(None{}), a, n, 0, 0, vs, v, Me.St{us, u}, ar, begins(vs, v, b, rl, r, h), e))),
     K.p2.fst(S.Vars.has(us, Ma.Code(), Fw.Goto()), S.Vars.has(us, Ma.XHi(), 1920), k), t)
+
+# The first lane does not fail there
+# ----------------------------------
+
+def First.start(+k: Maybe<&2, U32>, +c: Maybe<&2, U32>, +x: Maybe<&2, U32>) -> Sts():
+  [St{False{}, False{}, [Fw.Fact{G.Fail(), Some{0}}, Fw.Fact{G.Again(), Some{0}}, Fw.Fact{G.Goes(), Some{0}}, Fw.Fact{G.Taken(), None{}}, Fw.Fact{Ma.Many.var(), k}, Fw.Fact{Ma.Code(), c}, Fw.Fact{Ma.XHi(), x}, Fw.Fact{G.Me(), Some{0}}]}]
+
+def first.head() -> {Flow(Fw.Head(), First.start(None{}, None{}, None{})) == First.start(Some{0}, None{}, None{}) : Sts()}:
+  {==}
+
+def None.fails(xs: Sts()) -> Bool:
+  match xs:
+    case Nil{}:
+      True{}
+    case Con{St{_, _, +fs}, rest}:
+      Fw.Zero(Fw.Look(fs, G.Fail())) && None.fails(rest)
+
+def first.good() -> Yes(None.fails(Flow(Fw.Tail(), Merge(Flow(Jump(), First.start(Some{0}, Some{Fw.Goto()}, Some{1920})))))):
+  {==}
+
+def none.fails(xs: Sts(), +a: Amb, +s: Me.St, g: Yes(None.fails(xs)), h: Now(a, xs, C.St.vs(s), C.St.bs(s))) -> S.Vars.has(C.St.vs(s), G.Fail(), 0):
+  match xs g h:
+    case Nil{} _ e:
+      Empty.absurd(S.Vars.has(C.St.vs(s), G.Fail(), 0), e)
+    case Con{St{_, _, +fs}, +rest} +g Inl{Tuple{f, _}}:
+      Fw.look.at(fs, G.Fail(), 0, C.St.vs(s), Fw.zero.may(Fw.Look(fs, G.Fail()), K.and.l(Fw.Zero(Fw.Look(fs, G.Fail())), None.fails(rest), g)), f)
+    case Con{St{_, _, +fs}, +rest} +g Inr{r}:
+      none.fails(rest, a, s, K.and.r(Fw.Zero(Fw.Look(fs, G.Fail())), None.fails(rest), g), r)
+
+def First.rests(+vs: Xs()) -> Data:
+  Gc.And(S.Vars.has(vs, G.Fail(), 0), Gc.And(S.Vars.has(vs, G.Again(), 0), Gc.And(S.Vars.has(vs, G.Goes(), 0), Gc.And(Fw.There(vs, G.Taken()), Gc.And(Fw.There(vs, Ma.Many.var()), Gc.And(Fw.There(vs, Ma.Code()), Gc.And(Fw.There(vs, Ma.XHi()), S.Vars.has(vs, G.Me(), 0))))))))
+
+def first.begins(+a: Amb, +vs: Xs(), +v: Mm.Buffers, h: First.rests(vs)) -> Now(a, First.start(None{}, None{}, None{}), vs, v):
+  match h:
+    case Tuple{a1, Tuple{a2, Tuple{a3, Tuple{a4, Tuple{a5, Tuple{a6, Tuple{a7, a8}}}}}}}:
+      Inl{((a1, (a2, (a3, (a4, (a5, (a6, (a7, (a8, Unit{})))))))), (Inl{{==}}, Inl{{==}}))}
+
+def first.starts(+a: Amb, +us: Xs(), +u: Mm.Buffers, c: Two(us), h: Now(a, First.start(Some{0}, None{}, None{}), us, u)) -> Now(a, First.start(Some{0}, Some{Fw.Goto()}, Some{1920}), us, u):
+  match c h:
+    case _ Inr{e}:
+      Empty.absurd(Now(a, First.start(Some{0}, Some{Fw.Goto()}, Some{1920}), us, u), e)
+    case Tuple{c1, c2} Inl{Tuple{Tuple{a1, Tuple{a2, Tuple{a3, Tuple{a4, Tuple{a5, Tuple{_, Tuple{_, Tuple{a8, _}}}}}}}}, r}}:
+      Inl{((a1, (a2, (a3, (a4, (a5, (c1, (c2, (a8, Unit{})))))))), r)}
+
+def first.ran(+a: Amb, +n: U32, +us: Xs(), +u: Mm.Buffers, +s: Me.St, +ar: Amb.right(a), +h: Now(a, First.start(Some{0}, Some{Fw.Goto()}, Some{1920}), us, u), +hc: S.Vars.has(us, Ma.Code(), Fw.Goto()), r: {Me.Code.run(G.Group.slice(Gt.Group.sw()), n, 0, 0, us, u) == Some{s} : End()}) -> S.Vars.has(C.St.vs(s), G.Fail(), 0):
+  +k = U32.and(Fw.Goto(), 127)
+  +st = {First.start(Some{0}, Some{Fw.Goto()}, Some{1920}) : Sts()}
+  C.ran(S.Vars.has(C.St.vs(s), G.Fail(), 0), Me.Code.run(Fw.Cases(Ma.Ops.all()), n, k, 0, us, u), ws => ds => Me.Code.run(Fw.Tail(), n, 0, 0, ws, ds), s,
+    (%hc : {Maybe.bind(&2, U32, Me.St, Maybe.bind(&2, U32, U32, _, a => Some{U32.and(a, 127)}), z => Me.St.then(Me.Code.run(Fw.Cases(Ma.Ops.all()), n, z, 0, us, u), ws => ds => Me.Code.run(Fw.Tail(), n, 0, 0, ws, ds))) == Some{s} : End()}; r),
+    +ws => +ds => p => q => none.fails(Flow(Fw.Tail(), Merge(Flow(Jump(), st))), a, s, first.good(), sound(Fw.Tail(), Merge(Flow(Jump(), st)), a, n, 0, 0, ws, ds, s, ar, merge(Flow(Jump(), st), a, ws, ds,
+      sound(Jump(), st, a, n, k, k, us, u, Me.St{ws, ds}, ar, h, (%comes(n, us, u) : {_ == Some{Me.St{ws, ds}} : End()}; p))), q)))
+
+# LEMMA
+def first(+a: Amb, +vs: Xs(), +v: Mm.Buffers, +n: U32, +us: Xs(), +u: Mm.Buffers, +s: Me.St, +ar: Amb.right(a), +h: First.rests(vs), +e: {Me.Code.run(Fw.Head(), n, 0, 0, vs, v) == Some{Me.St{us, u}} : End()}, c: At(us), t: {Me.Code.run(G.Group.slice(Gt.Group.sw()), n, 0, 0, us, u) == Some{s} : End()}) -> S.Vars.has(C.St.vs(s), G.Fail(), 0):
+  +k = {two(us, c) : Two(us)}
+  first.ran(a, n, us, u, s, ar, first.starts(a, us, u, k, (%first.head() : Now(a, _, us, u); sound(Fw.Head(), First.start(None{}, None{}, None{}), a, n, 0, 0, vs, v, Me.St{us, u}, ar, first.begins(a, vs, v, h), e))),
+    K.p2.fst(S.Vars.has(us, Ma.Code(), Fw.Goto()), S.Vars.has(us, Ma.XHi(), 1920), k), t)

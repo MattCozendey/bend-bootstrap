@@ -98,3 +98,14 @@ def records(+l: Nat, +y: Rt.Layout, cs: S.Cells, +es: List<&2, S.Entry>, +m: H.M
   match cs st h:
     case S.Cells{+k, +ks, +ns, +ss} st1 h1:
       all(es, ks, ns, ss, P.Lanes.put(ss, l, s), m, k, parts(l, y, k, ks, ns, ss, m, st1), h1)
+
+# the same from less: the places where more than one lane looks stay
+def open.parts(+m: H.Mem(), +k: H.Mem(), +ks: H.Spots(), +ns: H.Spots(), h: Nw.Stay(Con{Se.Bottom(), List.append(&2, Gc.Spot, ks, ns)}, m, k)) -> Parts(ks, ns, m, k):
+  match h:
+    case Tuple{e, more}:
+      (e, split(ks, ns, m, k, more))
+
+def open(+l: Nat, cs: S.Cells, +es: List<&2, S.Entry>, +m: H.Mem(), +s: S.Space, st: Nw.Stay(Se.Open(cs), m, S.Cells.mem(cs)), h: S.Records.at(es, cs)) -> S.Records.at(es, Ns.Now(l, cs, m, s)):
+  match cs st h:
+    case S.Cells{+k, +ks, +ns, +ss} st1 h1:
+      all(es, ks, ns, ss, P.Lanes.put(ss, l, s), m, k, open.parts(m, k, ks, ns, st1), h1)
