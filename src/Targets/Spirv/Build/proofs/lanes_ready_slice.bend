@@ -350,7 +350,7 @@ def goes.in(+bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +
       (a1, (a2, ((stands(z, two, v, d, q, a3), ((T.status(l, two, w, v, d, status(two, v, d, q), ow, +x => a => link(two, v, d, 123n, x, q, {==}, {==}, a), a4), T.unread(last, w, v, d, an, a5)), a6)), (xs, (ys, (t, (a7, (a8, (a9, ((held(l, y, ks, cs, s, m, two, t, v, d, q, b1), scan.same(two, t, v, d, q, b2)),
         task.words(own, c, k, es, xs, ys, two, v, d, Se.Cells.seen(cs, m, ks), s, q, b3)))))))))))
 
-def mode.not(+two: Nat, +v: Mm.Buffers, +d: Mm.Buffers, +q: Sim(two, v, d), h: Hp.Ex(U32, m => Gc.And(S.Link.is(v, two, G.At.mode(), m), {U32.is_eq(m, G.Mode.many()) == False{} : Bool}))) -> Hp.Ex(U32, m => Gc.And(S.Link.is(d, two, G.At.mode(), m), {U32.is_eq(m, G.Mode.many()) == False{} : Bool})):
+def mode.not(+two: Nat, +v: Mm.Buffers, +d: Mm.Buffers, +q: Sim(two, v, d), h: Hp.Ex(U32, m => Gc.And(S.Link.is(v, two, G.At.mode(), m), {Se.Cap.of(m) == 24n : Nat}))) -> Hp.Ex(U32, m => Gc.And(S.Link.is(d, two, G.At.mode(), m), {Se.Cap.of(m) == 24n : Nat})):
   match h:
     case (+m, (a, e)):
       (m, (link(two, v, d, 49n, m, q, {==}, {==}, a), e))
