@@ -13,11 +13,16 @@ import ./lanes_open.bend as Op
 import ./lanes_real_offer.bend as Re
 import ./lanes_shown.bend as Sn
 
-def made(x: Sigma<S.All, a => N.Means(Re.Turn(), a) & N.Between.lanes(Re.Turn(), a, Re.Bs())>) -> Op.Opened(None{}, Re.Prog(), Re.Fix(), Sn.Start(), 1, 1, 4n, 4n, Re.Bs()):
+def Began(x: Sigma<S.All, a => N.Means(Re.Turn(), a) & N.Between.lanes(Re.Turn(), a, Re.Bs())>) -> Type:
+  match x:
+    case (+a, _):
+      Op.Opened(None{}, Re.Prog(), Re.Fix(), Sn.Start(), 1, 1, 4n, 4n, Re.Bs(), a)
+
+def made(x: Sigma<S.All, a => N.Means(Re.Turn(), a) & N.Between.lanes(Re.Turn(), a, Re.Bs())>) -> Began(x):
   match x:
     case (+a, (m, h)):
       Op.opens.all(None{}, Re.Prog(), Re.Fix(), Sn.Start(), 1, 1, 4n, 4n, {==}, Op.small.of(Re.Disp(), 8n, 4n, Re.Bs(), Re.fits()), {==}, a, Re.Bs(), m, h)
 
 # ALL PREMISES of Stay.law but N.Loaded, on one state
-def premises() -> Gc.And(M.Fits(Re.Disp(), 8n, 4n, Re.Bs()), M.Answered(8n, Re.Bs())) & Op.Opened(None{}, Re.Prog(), Re.Fix(), Sn.Start(), 1, 1, 4n, 4n, Re.Bs()):
+def premises() -> Gc.And(M.Fits(Re.Disp(), 8n, 4n, Re.Bs()), M.Answered(8n, Re.Bs())) & Began(Re.state()):
   ((Re.fits(), Re.answered()), made(Re.state()))
