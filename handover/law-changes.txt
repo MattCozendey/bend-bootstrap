@@ -1348,3 +1348,7 @@ J56 Meets of src/Targets/Spirv/Build/proofs/lanes_meets.bend, so Meets.law there
     Why  The old text let both be there together. Then Owner.start refuses the pieces, asks again for a word of its own, and takes its own question in the word 4 for the answer of the host: it writes a wrong count of the pages, so N.Counted is false behind it.
          Way.at(Way.owner{}) was false with it. The counterexample is lanes_owner_short.bend (the old text is Was there; with the new one these words are no state). That no other clause of the state names At.short there is by reading.
     Who shows it  the host: lanes_host.answered.of, from N.Question.now, which always said this (Cases). The readers lanes_asks.due and lanes_starts.due only skip it.
+V9 Clear.last of src/Targets/Spirv/Build/proofs/lanes_turns.bend, so Turns.law and Road.law in the conclusion (asked by inside): THE LAWS SAY MORE.
+   old  the turn to the next call is in the call, is sure when the call gives a value to a frame, and aims
+   new  also Hopped of lanes_hopped.bend: the word under the machine is a jump or a goto (62 to 66)
+   Who shows it  Turns.law (open), from Jump of lanes_hops.bend. Road.law passes it on (proven)
