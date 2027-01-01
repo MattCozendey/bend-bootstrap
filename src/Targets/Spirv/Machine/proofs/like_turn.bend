@@ -13,6 +13,8 @@ import ./together_step.bend as St
 import ./together_exp.bend as Xt
 import ./writes.bend as W
 import ./like_flow.bend as Lf
+import ./flow_facts.bend as Ff
+import ./lets.bend as Lt
 import ./like_same.bend as Sa
 import ./together_code.bend as Ct
 
@@ -68,19 +70,35 @@ def Hot.is(h: Hot, +u: U32, +k: U32) -> Bool:
     case Hot.at{w, j}:
       U32.is_eq(w, u) && U32.is_eq(j, k)
 
-# w3, w4: whether the words 3 and 4 were written
+# w3, w4: whether the words 3 and 4 were written. owes: a question may be there, and the machine was not stopped yet
 type Now is Data:
-  Now{w3: Bool, w4: Bool, hot: Hot}
+  Now{w3: Bool, w4: Bool, hot: Hot, owes: Bool}
 
-def clear(q: Now) -> Now:
+def Is.zero(e: Sh.Exp) -> Bool:
+  match e:
+    case Sh.Exp.k{k}:
+      U32.is_eq(k, 0)
+    case _:
+      False{}
+
+def Owes(run: Bool, zero: Bool, o: Bool) -> Bool:
+  match run zero:
+    case True{} True{}:
+      False{}
+    case True{} False{}:
+      True{}
+    case False{} _:
+      o
+
+def clear(q: Now, i: U32, e: Sh.Exp) -> Now:
   match q:
-    case Now{a, b, _}:
-      Now{a, b, Hot.none{}}
+    case Now{a, b, _, o}:
+      Now{a, b, Hot.none{}, Owes(U32.is_eq(i, Ma.Run()), Is.zero(e), o)}
 
 def meet(q: Now, r: Now) -> Now:
   match q r:
-    case Now{a, b, _} Now{c, d, _}:
-      Now{a && c, b && d, Hot.none{}}
+    case Now{a, b, _, o} Now{c, d, _, p}:
+      Now{a && c, b && d, Hot.none{}, o || p}
 
 def Spot.is(s: Spot, +u: U32, +k: U32) -> Bool:
   match s:
@@ -113,10 +131,10 @@ def When(b: Bool, q: Now) -> Maybe<&2, Now>:
 
 def puts.k(zero: Bool, +q: Now, +k: U32, +e: Sh.Exp) -> Maybe<&2, Now>:
   match zero q:
-    case True{} Now{+a, +b, +h}:
-      When(Calm(e) || (a && b), Now{a, b, h})
-    case False{} Now{+a, +b, +h}:
-      Some{Now{a || U32.is_eq(k, 3), b || U32.is_eq(k, 4), h}}
+    case True{} Now{+a, +b, +h, +o}:
+      When(Calm(e) || (a && b), Now{a, b, h, Bool.not(Calm(e))})
+    case False{} Now{+a, +b, +h, +o}:
+      Some{Now{a || U32.is_eq(k, 3), b || U32.is_eq(k, 4), h, o}}
 
 def Hot.next(b: Bool, +u: U32, +k: U32) -> Hot:
   match b:
@@ -127,8 +145,8 @@ def Hot.next(b: Bool, +u: U32, +k: U32) -> Hot:
 
 def puts.var(q: Now, +u: U32, +k: U32, +d: Sh.Code) -> Maybe<&2, Now>:
   match q:
-    case Now{a, b, +h}:
-      When(Hot.is(h, u, k) || Next.is(d, u, U32.add(k, 1)), Now{a, b, Hot.next(Next.is(d, u, U32.add(k, 1)), u, U32.add(k, 1))})
+    case Now{a, b, +h, o}:
+      When(Hot.is(h, u, k) || Next.is(d, u, U32.add(k, 1)), Now{a, b, Hot.next(Next.is(d, u, U32.add(k, 1)), u, U32.add(k, 1)), o})
 
 def puts.spot(s: Spot, +q: Now, +e: Sh.Exp, +d: Sh.Code) -> Maybe<&2, Now>:
   match s:
@@ -152,7 +170,7 @@ def puts(+q: Now, +b: U32, +y: Sh.Exp, +e: Sh.Exp, +d: Sh.Code) -> Maybe<&2, Now
   puts.at(Sa.Three(b), U32.is_eq(b, 0), q, y, e, d)
 
 def Start() -> Now:
-  Now{False{}, False{}, Hot.none{}}
+  Now{False{}, False{}, Hot.none{}, False{}}
 
 def turn.flow() -> {Lf.Flow(~Now, ~clear, ~puts, ~meet, Ma.Turn(), Start()) == Some{Start()} : Maybe<&2, Now>}:
   {==}
@@ -296,9 +314,13 @@ def Nope(r: Mu()) -> Bool:
     case Some{x}:
       Bool.not(U32.is_eq(x, 4))
 
-# when the machine asks for pages, the question is the same in both
-def Ask(+m: Mm.Buffers, +u: Mm.Buffers) -> Data:
-  Sa.Alt(Yes(Nope(Me.Read(m, 0, 0))), K.P2(Sa.Is(m, u, 0, 3), Sa.Is(m, u, 0, 4)))
+# the machine stopped
+def Stopped(+vs: Vs()) -> Data:
+  {Maybe.default(&2, U32, At(vs, Ma.Run()), 0) == 0 : U32}
+
+# when the machine asks for pages, the question is the same in both, and it stopped
+def Ask(+o: Bool, +vs: Vs(), +m: Mm.Buffers, +u: Mm.Buffers) -> Data:
+  Sa.Alt(Yes(Nope(Me.Read(m, 0, 0))), K.P2(If(Bool.not(o), Stopped(vs)), K.P2(Sa.Is(m, u, 0, 3), Sa.Is(m, u, 0, 4))))
 
 def Cool.at(x: Mu()) -> Data:
   match x:
@@ -316,8 +338,8 @@ def Cool(h: Hot, +vs: Vs()) -> Data:
 
 def Told(q: Now, +vs: Vs(), +m: Mm.Buffers, +u: Mm.Buffers) -> Data:
   match q:
-    case Now{+a, +b, +h}:
-      K.P2(If(a, Sa.Is(m, u, 0, 3)), K.P2(If(b, Sa.Is(m, u, 0, 4)), K.P2(Ask(m, u), Cool(h, vs))))
+    case Now{+a, +b, +h, +o}:
+      K.P2(If(a, Sa.Is(m, u, 0, 3)), K.P2(If(b, Sa.Is(m, u, 0, 4)), K.P2(Ask(o, vs, m, u), Cool(h, vs))))
 
 def Rel(pp: Pp, +q: Now, +vs: Vs(), +m: Mm.Buffers, +u: Mm.Buffers) -> Data:
   match pp:
@@ -330,15 +352,80 @@ def reads(+pp: Pp, +q: Now, +vs: Vs(), +b: U32, +i: U32, +y: U32, +m: Mm.Buffers
       (s, _) = a
       Sa.reads(r, b, i, y, m, u, s, lo, g, h)
 
-def sets(+pp: Pp, +q: Now, +vs: Vs(), +m: Mm.Buffers, +u: Mm.Buffers, +i: U32, +x: U32, a: Rel(pp, q, vs, m, u)) -> Rel(pp, clear(q), Me.With(U32, vs, i, 0, x), m, u):
+def stopped.at(x: Mu(), h: Ff.Is(x, 0)) -> {Maybe.default(&2, U32, x, 0) == 0 : U32}:
+  match x:
+    case None{}:
+      {==}
+    case Some{y}:
+      h
+
+def zero.is(e: Sh.Exp, +n: U32, +vs: Vs(), +m: Mm.Buffers, +x: U32, h: {Is.zero(e) == True{} : Bool}, f: {Me.Exp.eval(e, n, vs, m) == Some{x} : Mu()}) -> {x == 0 : U32}:
+  match e:
+    case Sh.Exp.k{+k}:
+      Equal.trans(U32, x, k, 0, Equal.sym(U32, k, x, K.some.inj(U32, k, x, f)), Q.eq.of(k, 0, h))
+    case Sh.Exp.var{_}:
+      K.ff({x == 0 : U32}, h)
+    case Sh.Exp.lane{}:
+      K.ff({x == 0 : U32}, h)
+    case Sh.Exp.at{_, _}:
+      K.ff({x == 0 : U32}, h)
+    case Sh.Exp.op{_, _, _}:
+      K.ff({x == 0 : U32}, h)
+    case Sh.Exp.ones{_}:
+      K.ff({x == 0 : U32}, h)
+    case Sh.Exp.pick{_, _, _}:
+      K.ff({x == 0 : U32}, h)
+
+def owes.set(b: Bool, c: Bool, o: Bool, +e: Sh.Exp, +n: U32, +vs: Vs(), +m: Mm.Buffers, +i: U32, +x: U32, +eb: {U32.is_eq(i, Ma.Run()) == b : Bool}, ec: {Is.zero(e) == c : Bool}, f: {Me.Exp.eval(e, n, vs, m) == Some{x} : Mu()}, a: If(Bool.not(o), Stopped(vs))) -> If(Bool.not(Owes(b, c, o)), Stopped(Me.With(U32, vs, i, 0, x))):
+  match b c o:
+    case True{} True{} _:
+      %Equal.sym(U32, i, Ma.Run(), Q.eq.of(i, Ma.Run(), eb)) : Stopped(Me.With(U32, vs, _, 0, x))
+      %Equal.sym(U32, x, 0, zero.is(e, n, vs, m, x, ec, f)) : Stopped(Me.With(U32, vs, Ma.Run(), 0, _))
+      stopped.at(At(Me.With(U32, vs, Ma.Run(), 0, 0), Ma.Run()), Ff.with.same(vs, Ma.Run(), 0, 0))
+    case True{} False{} _:
+      Unit{}
+    case False{} _ True{}:
+      Unit{}
+    case False{} _ False{}:
+      %Equal.sym(Mu(), At(Me.With(U32, vs, i, 0, x), Ma.Run()), At(vs, Ma.Run()), Lt.with.other(vs, i, Ma.Run(), 0, x, eb)) : {Maybe.default(&2, U32, _, 0) == 0 : U32}
+      a
+
+def ask.set(+b: Bool, +c: Bool, +o: Bool, +e: Sh.Exp, +n: U32, +vs: Vs(), +m: Mm.Buffers, +u: Mm.Buffers, +i: U32, +x: U32, +eb: {U32.is_eq(i, Ma.Run()) == b : Bool}, ec: {Is.zero(e) == c : Bool}, f: {Me.Exp.eval(e, n, vs, m) == Some{x} : Mu()}, a: Ask(o, vs, m, u)) -> Ask(Owes(b, c, o), Me.With(U32, vs, i, 0, x), m, u):
+  match a:
+    case Inl{h}:
+      Inl{h}
+    case Inr{Tuple{h, g}}:
+      Inr{(owes.set(b, c, o, e, n, vs, m, i, x, eb, ec, f, h), g)}
+
+def sets(+pp: Pp, +q: Now, +vs: Vs(), +m: Mm.Buffers, +u: Mm.Buffers, +i: U32, +x: U32, +e: Sh.Exp, +n: U32, f: {Me.Exp.eval(e, n, vs, m) == Some{x} : Mu()}, a: Rel(pp, q, vs, m, u)) -> Rel(pp, clear(q, i, e), Me.With(U32, vs, i, 0, x), m, u):
   match pp q:
-    case Pp{+r, +two} Now{+c, +d, +h}:
+    case Pp{+r, +two} Now{+c, +d, +h, +o}:
       (s, a1) = a
       (t, a2) = a1
       (w3, a3) = a2
       (w4, a4) = a3
       (k, _) = a4
-      (s, (t, (w3, (w4, (k, Unit{})))))
+      (s, (t, (w3, (w4, (ask.set(U32.is_eq(i, Ma.Run()), Is.zero(e), o, e, n, vs, m, u, i, x, {==}, {==}, f, k), Unit{})))))
+
+def ask.l(o: Bool, p: Bool, +vs: Vs(), +m: Mm.Buffers, +u: Mm.Buffers, a: Ask(o, vs, m, u)) -> Ask(o || p, vs, m, u):
+  match o p a:
+    case True{} _ _:
+      a
+    case False{} False{} _:
+      a
+    case False{} True{} Inl{h}:
+      Inl{h}
+    case False{} True{} Inr{Tuple{_, g}}:
+      Inr{(Unit{}, g)}
+
+def ask.r(o: Bool, p: Bool, +vs: Vs(), +m: Mm.Buffers, +u: Mm.Buffers, a: Ask(p, vs, m, u)) -> Ask(o || p, vs, m, u):
+  match o a:
+    case False{} _:
+      a
+    case True{} Inl{h}:
+      Inl{h}
+    case True{} Inr{Tuple{_, g}}:
+      Inr{(Unit{}, g)}
 
 def if.l(c: Bool, d: Bool, -A: Data, h: If(c, A)) -> If(c && d, A):
   match c d:
@@ -360,23 +447,23 @@ def if.r(c: Bool, d: Bool, -A: Data, h: If(d, A)) -> If(c && d, A):
 
 def one(+pp: Pp, +q: Now, +q2: Now, +vs: Vs(), +m: Mm.Buffers, +u: Mm.Buffers, a: Rel(pp, q, vs, m, u)) -> Rel(pp, meet(q, q2), vs, m, u):
   match pp q q2:
-    case Pp{+r, +two} Now{+c, +d, +h} Now{+c2, +d2, +h2}:
+    case Pp{+r, +two} Now{+c, +d, +h, +o} Now{+c2, +d2, +h2, +o2}:
       (s, a1) = a
       (t, a2) = a1
       (w3, a3) = a2
       (w4, a4) = a3
       (k, _) = a4
-      (s, (t, (if.l(c, c2, Sa.Is(m, u, 0, 3), w3), (if.l(d, d2, Sa.Is(m, u, 0, 4), w4), (k, Unit{})))))
+      (s, (t, (if.l(c, c2, Sa.Is(m, u, 0, 3), w3), (if.l(d, d2, Sa.Is(m, u, 0, 4), w4), (ask.l(o, o2, vs, m, u, k), Unit{})))))
 
 def other(+pp: Pp, +q2: Now, +q: Now, +vs: Vs(), +m: Mm.Buffers, +u: Mm.Buffers, a: Rel(pp, q, vs, m, u)) -> Rel(pp, meet(q2, q), vs, m, u):
   match pp q2 q:
-    case Pp{+r, +two} Now{+c2, +d2, +h2} Now{+c, +d, +h}:
+    case Pp{+r, +two} Now{+c2, +d2, +h2, +o2} Now{+c, +d, +h, +o}:
       (s, a1) = a
       (t, a2) = a1
       (w3, a3) = a2
       (w4, a4) = a3
       (k, _) = a4
-      (s, (t, (if.r(c2, c, Sa.Is(m, u, 0, 3), w3), (if.r(d2, d, Sa.Is(m, u, 0, 4), w4), (k, Unit{})))))
+      (s, (t, (if.r(c2, c, Sa.Is(m, u, 0, 3), w3), (if.r(d2, d, Sa.Is(m, u, 0, 4), w4), (ask.r(o2, o, vs, m, u, k), Unit{})))))
 # One write
 # ---------
 
@@ -410,17 +497,17 @@ def if.more(c: Bool, d: Bool, +m: Mm.Buffers, +u: Mm.Buffers, +z: Mm.Buffers, +y
     case False{} False{}:
       Unit{}
 
-def ask.put(+m: Mm.Buffers, +u: Mm.Buffers, +z: Mm.Buffers, +y: Mm.Buffers, +b: U32, +v: U32, +x: U32, +h: {Me.Write(m, b, v, x) == Some{z} : Mb()}, +g: {Me.Write(u, b, v, x) == Some{y} : Mb()}, e: {W.Apart(b, v, 0, 0) == True{} : Bool}, a: Ask(m, u)) -> Ask(z, y):
+def ask.put(+o: Bool, +vs: Vs(), +m: Mm.Buffers, +u: Mm.Buffers, +z: Mm.Buffers, +y: Mm.Buffers, +b: U32, +v: U32, +x: U32, +h: {Me.Write(m, b, v, x) == Some{z} : Mb()}, +g: {Me.Write(u, b, v, x) == Some{y} : Mb()}, e: {W.Apart(b, v, 0, 0) == True{} : Bool}, a: Ask(o, vs, m, u)) -> Ask(o, vs, z, y):
   match a:
     case Inl{f}:
       Inl{(%Equal.sym(Mu(), Me.Read(z, 0, 0), Me.Read(m, 0, 0), W.other(m, b, v, x, z, 0, 0, h, e)) : Yes(Nope(_)); f)}
-    case Inr{Tuple{w3, w4}}:
-      Inr{(is.put(m, u, z, y, b, v, x, 3, h, g, w3), is.put(m, u, z, y, b, v, x, 4, h, g, w4))}
+    case Inr{Tuple{st, Tuple{w3, w4}}}:
+      Inr{(st, (is.put(m, u, z, y, b, v, x, 3, h, g, w3), is.put(m, u, z, y, b, v, x, 4, h, g, w4)))}
 
 # a write to another buffer, or to a word that is not 0
-def told.keep(c: Bool, d: Bool, +k: Hot, +vs: Vs(), +m: Mm.Buffers, +u: Mm.Buffers, +z: Mm.Buffers, +y: Mm.Buffers, +b: U32, +v: U32, +x: U32, +h: {Me.Write(m, b, v, x) == Some{z} : Mb()}, +g: {Me.Write(u, b, v, x) == Some{y} : Mb()}, e: {W.Apart(b, v, 0, 0) == True{} : Bool}, w3: If(c, Sa.Is(m, u, 0, 3)), w4: If(d, Sa.Is(m, u, 0, 4)), a: Ask(m, u), l: Cool(k, vs)) ->
-  Told(Now{c, d, k}, vs, z, y):
-  (if.put(c, m, u, z, y, b, v, x, 3, h, g, w3), (if.put(d, m, u, z, y, b, v, x, 4, h, g, w4), (ask.put(m, u, z, y, b, v, x, h, g, e, a), l)))
+def told.keep(+o: Bool, c: Bool, d: Bool, +k: Hot, +vs: Vs(), +m: Mm.Buffers, +u: Mm.Buffers, +z: Mm.Buffers, +y: Mm.Buffers, +b: U32, +v: U32, +x: U32, +h: {Me.Write(m, b, v, x) == Some{z} : Mb()}, +g: {Me.Write(u, b, v, x) == Some{y} : Mb()}, e: {W.Apart(b, v, 0, 0) == True{} : Bool}, w3: If(c, Sa.Is(m, u, 0, 3)), w4: If(d, Sa.Is(m, u, 0, 4)), a: Ask(o, vs, m, u), l: Cool(k, vs)) ->
+  Told(Now{c, d, k, o}, vs, z, y):
+  (if.put(c, m, u, z, y, b, v, x, 3, h, g, w3), (if.put(d, m, u, z, y, b, v, x, 4, h, g, w4), (ask.put(o, vs, m, u, z, y, b, v, x, h, g, e, a), l)))
 
 def when(b: Bool, +q: Now, +q2: Now, e: {When(b, q) == Some{q2} : Maybe<&2, Now>}) -> K.P2(Yes(b), {q == q2 : Now}):
   match b:
@@ -446,36 +533,36 @@ def calm(e: Sh.Exp, +n: U32, +vs: Vs(), +m: Mm.Buffers, +x: U32, h: Yes(Calm(e))
     case Sh.Exp.pick{_, _, _}:
       K.ff(Yes(Nope(Some{x})), h)
 
-def ask.now(f: Bool, +c: Bool, +d: Bool, +m: Mm.Buffers, +u: Mm.Buffers, +z: Mm.Buffers, +y: Mm.Buffers, +x: U32, +h: {Me.Write(m, 0, 0, x) == Some{z} : Mb()}, +g: {Me.Write(u, 0, 0, x) == Some{y} : Mb()}, +e: Sh.Exp, +n: U32, +vs: Vs(), ef: {Calm(e) == f : Bool}, o: Yes(f || (c && d)), ex: {Me.Exp.eval(e, n, vs, m) == Some{x} : Mu()}, w3: If(c, Sa.Is(m, u, 0, 3)), w4: If(d, Sa.Is(m, u, 0, 4))) -> Ask(z, y):
+def ask.now(f: Bool, +c: Bool, +d: Bool, +m: Mm.Buffers, +u: Mm.Buffers, +z: Mm.Buffers, +y: Mm.Buffers, +x: U32, +h: {Me.Write(m, 0, 0, x) == Some{z} : Mb()}, +g: {Me.Write(u, 0, 0, x) == Some{y} : Mb()}, +e: Sh.Exp, +n: U32, +vs: Vs(), ef: {Calm(e) == f : Bool}, o: Yes(f || (c && d)), ex: {Me.Exp.eval(e, n, vs, m) == Some{x} : Mu()}, w3: If(c, Sa.Is(m, u, 0, 3)), w4: If(d, Sa.Is(m, u, 0, 4))) -> Ask(Bool.not(f), vs, z, y):
   match f c d:
     case True{} _ _:
       Inl{(%Equal.sym(Mu(), Me.Read(z, 0, 0), Some{x}, W.there(m, 0, 0, x, z, h)) : Yes(Nope(_)); calm(e, n, vs, m, x, ef, ex))}
     case False{} True{} True{}:
-      Inr{(is.put(m, u, z, y, 0, 0, x, 3, h, g, w3), is.put(m, u, z, y, 0, 0, x, 4, h, g, w4))}
+      Inr{(Unit{}, (is.put(m, u, z, y, 0, 0, x, 3, h, g, w3), is.put(m, u, z, y, 0, 0, x, 4, h, g, w4)))}
     case False{} False{} _:
-      K.ff(Ask(z, y), o)
+      K.ff(Ask(True{}, vs, z, y), o)
     case False{} True{} False{}:
-      K.ff(Ask(z, y), o)
+      K.ff(Ask(True{}, vs, z, y), o)
 
-def told.zero(+q2: Now, +c: Bool, +d: Bool, +k: Hot, +m: Mm.Buffers, +u: Mm.Buffers, +z: Mm.Buffers, +y: Mm.Buffers, +x: U32, +h: {Me.Write(m, 0, 0, x) == Some{z} : Mb()}, +g: {Me.Write(u, 0, 0, x) == Some{y} : Mb()}, +e: Sh.Exp, +n: U32, +vs: Vs(), f: K.P2(Yes(Calm(e) || (c && d)), {Now{c, d, k} == q2 : Now}), ex: {Me.Exp.eval(e, n, vs, m) == Some{x} : Mu()}, +w3: If(c, Sa.Is(m, u, 0, 3)), +w4: If(d, Sa.Is(m, u, 0, 4)), l: Cool(k, vs)) -> Told(q2, vs, z, y):
+def told.zero(+q2: Now, +c: Bool, +d: Bool, +k: Hot, +m: Mm.Buffers, +u: Mm.Buffers, +z: Mm.Buffers, +y: Mm.Buffers, +x: U32, +h: {Me.Write(m, 0, 0, x) == Some{z} : Mb()}, +g: {Me.Write(u, 0, 0, x) == Some{y} : Mb()}, +e: Sh.Exp, +n: U32, +vs: Vs(), f: K.P2(Yes(Calm(e) || (c && d)), {Now{c, d, k, Bool.not(Calm(e))} == q2 : Now}), ex: {Me.Exp.eval(e, n, vs, m) == Some{x} : Mu()}, +w3: If(c, Sa.Is(m, u, 0, 3)), +w4: If(d, Sa.Is(m, u, 0, 4)), l: Cool(k, vs)) -> Told(q2, vs, z, y):
   (o, e2) = f
   %e2 : Told(_, vs, z, y)
   (if.put(c, m, u, z, y, 0, 0, x, 3, h, g, w3), (if.put(d, m, u, z, y, 0, 0, x, 4, h, g, w4), (ask.now(Calm(e), c, d, m, u, z, y, x, h, g, e, n, vs, {==}, o, ex, w3, w4), l)))
 
 def told.k(o: Bool, +q: Now, +q2: Now, +m: Mm.Buffers, +u: Mm.Buffers, +z: Mm.Buffers, +y: Mm.Buffers, +v: U32, +x: U32, +h: {Me.Write(m, 0, v, x) == Some{z} : Mb()}, +g: {Me.Write(u, 0, v, x) == Some{y} : Mb()}, +e: Sh.Exp, +n: U32, +vs: Vs(), +eo: {U32.is_eq(v, 0) == o : Bool}, f: {puts.k(o, q, v, e) == Some{q2} : Maybe<&2, Now>}, ex: {Me.Exp.eval(e, n, vs, m) == Some{x} : Mu()}, a: Told(q, vs, m, u)) -> Told(q2, vs, z, y):
   match o q:
-    case True{} Now{+c, +d, +k}:
+    case True{} Now{+c, +d, +k, +ow}:
       (w3, a1) = a
       (w4, a2) = a1
       (_, l) = a2
       +ev : {v == 0 : U32} = Q.eq.of(v, 0, eo)
-      told.zero(q2, c, d, k, m, u, z, y, x, (%ev : {Me.Write(m, 0, _, x) == Some{z} : Mb()}; h), (%ev : {Me.Write(u, 0, _, x) == Some{y} : Mb()}; g), e, n, vs, when(Calm(e) || (c && d), Now{c, d, k}, q2, f), ex, w3, w4, l)
-    case False{} Now{+c, +d, +k}:
+      told.zero(q2, c, d, k, m, u, z, y, x, (%ev : {Me.Write(m, 0, _, x) == Some{z} : Mb()}; h), (%ev : {Me.Write(u, 0, _, x) == Some{y} : Mb()}; g), e, n, vs, when(Calm(e) || (c && d), Now{c, d, k, Bool.not(Calm(e))}, q2, f), ex, w3, w4, l)
+    case False{} Now{+c, +d, +k, +ow}:
       (w3, a1) = a
       (w4, a2) = a1
       (w0, l) = a2
-      %K.some.inj(Now, Now{c || U32.is_eq(v, 3), d || U32.is_eq(v, 4), k}, q2, f) : Told(_, vs, z, y)
-      (if.more(c, U32.is_eq(v, 3), m, u, z, y, v, x, 3, {==}, h, g, w3), (if.more(d, U32.is_eq(v, 4), m, u, z, y, v, x, 4, {==}, h, g, w4), (ask.put(m, u, z, y, 0, v, x, h, g, (%Equal.sym(Bool, U32.is_eq(0, v), False{}, Q.eq.sym(v, 0, False{}, eo)) : {Bool.or(Bool.not(U32.is_eq(0, 0)), Bool.not(_)) == True{} : Bool}; {==}), w0), l)))
+      %K.some.inj(Now, Now{c || U32.is_eq(v, 3), d || U32.is_eq(v, 4), k, ow}, q2, f) : Told(_, vs, z, y)
+      (if.more(c, U32.is_eq(v, 3), m, u, z, y, v, x, 3, {==}, h, g, w3), (if.more(d, U32.is_eq(v, 4), m, u, z, y, v, x, 4, {==}, h, g, w4), (ask.put(ow, vs, m, u, z, y, 0, v, x, h, g, (%Equal.sym(Bool, U32.is_eq(0, v), False{}, Q.eq.sym(v, 0, False{}, eo)) : {Bool.or(Bool.not(U32.is_eq(0, 0)), Bool.not(_)) == True{} : Bool}; {==}), w0), l)))
 # A place that the machine works out
 # ----------------------------------
 
@@ -587,21 +674,21 @@ def var.off(a: Bool, b: Bool, +s: Hot, +u: U32, +k: U32, +d: Sh.Code, +n: U32, +
     case False{} False{}:
       K.ff({U32.is_eq(0, v) == False{} : Bool}, o)
 
-def told.var.to(+q2: Now, +c: Bool, +e: Bool, +s: Hot, +u0: U32, +k: U32, +d: Sh.Code, +m: Mm.Buffers, +u: Mm.Buffers, +z: Mm.Buffers, +y: Mm.Buffers, +v: U32, +x: U32, +h: {Me.Write(m, 0, v, x) == Some{z} : Mb()}, +g: {Me.Write(u, 0, v, x) == Some{y} : Mb()}, +vs: Vs(), f: K.P2(Yes(Hot.is(s, u0, k) || Next.is(d, u0, U32.add(k, 1))), {Now{c, e, Hot.next(Next.is(d, u0, U32.add(k, 1)), u0, U32.add(k, 1))} == q2 : Now}), +ev: {Plus(At(vs, u0), k) == Some{v} : Mu()},
-  w3: If(c, Sa.Is(m, u, 0, 3)), w4: If(e, Sa.Is(m, u, 0, 4)), a: Ask(m, u), off: @o: Yes(Hot.is(s, u0, k) || Next.is(d, u0, U32.add(k, 1))) -> {U32.is_eq(0, v) == False{} : Bool}) -> Told(q2, vs, z, y):
+def told.var.to(+ow: Bool, +q2: Now, +c: Bool, +e: Bool, +s: Hot, +u0: U32, +k: U32, +d: Sh.Code, +m: Mm.Buffers, +u: Mm.Buffers, +z: Mm.Buffers, +y: Mm.Buffers, +v: U32, +x: U32, +h: {Me.Write(m, 0, v, x) == Some{z} : Mb()}, +g: {Me.Write(u, 0, v, x) == Some{y} : Mb()}, +vs: Vs(), f: K.P2(Yes(Hot.is(s, u0, k) || Next.is(d, u0, U32.add(k, 1))), {Now{c, e, Hot.next(Next.is(d, u0, U32.add(k, 1)), u0, U32.add(k, 1)), ow} == q2 : Now}), +ev: {Plus(At(vs, u0), k) == Some{v} : Mu()},
+  w3: If(c, Sa.Is(m, u, 0, 3)), w4: If(e, Sa.Is(m, u, 0, 4)), a: Ask(ow, vs, m, u), off: @o: Yes(Hot.is(s, u0, k) || Next.is(d, u0, U32.add(k, 1))) -> {U32.is_eq(0, v) == False{} : Bool}) -> Told(q2, vs, z, y):
   (o, e2) = f
   %e2 : Told(_, vs, z, y)
-  told.keep(c, e, Hot.next(Next.is(d, u0, U32.add(k, 1)), u0, U32.add(k, 1)), vs, m, u, z, y, 0, v, x, h, g, (%Equal.sym(Bool, U32.is_eq(0, v), False{}, off(o)) : {Bool.or(Bool.not(U32.is_eq(0, 0)), Bool.not(_)) == True{} : Bool}; {==}), w3, w4, a,
+  told.keep(ow, c, e, Hot.next(Next.is(d, u0, U32.add(k, 1)), u0, U32.add(k, 1)), vs, m, u, z, y, 0, v, x, h, g, (%Equal.sym(Bool, U32.is_eq(0, v), False{}, off(o)) : {Bool.or(Bool.not(U32.is_eq(0, 0)), Bool.not(_)) == True{} : Bool}; {==}), w3, w4, a,
     cool.next(Next.is(d, u0, U32.add(k, 1)), u0, k, v, vs, ev, small(m, v, Sa.wrote.in.of(m, 0, v, x, z, W.changed(m, 0, v, x, z, h)))))
 
 def told.var(q: Now, +q2: Now, +u0: U32, +k: U32, +d: Sh.Code, +n: U32, +kk: U32, +i: U32, +m: Mm.Buffers, +u: Mm.Buffers, +z: Mm.Buffers, +y: Mm.Buffers, +v: U32, +x: U32, +h: {Me.Write(m, 0, v, x) == Some{z} : Mb()}, +g: {Me.Write(u, 0, v, x) == Some{y} : Mb()}, +vs: Vs(), +ts: T.Touches(), +two: U32, f: {puts.var(q, u0, k, d) == Some{q2} : Maybe<&2, Now>}, +ev: {Plus(At(vs, u0), k) == Some{v} : Mu()}, a: Told(q, vs, m, u), +t: Xt.Subs(T.Code.touches(d, n, kk, i, vs, z), ts), +may: Yes(Ls.Touches.may(two, ts))) ->
   Told(q2, vs, z, y):
   match q:
-    case Now{+c, +e, +s}:
+    case Now{+c, +e, +s, +ow}:
       (w3, a1) = a
       (w4, a2) = a1
       (w0, +l) = a2
-      told.var.to(q2, c, e, s, u0, k, d, m, u, z, y, v, x, h, g, vs, when(Hot.is(s, u0, k) || Next.is(d, u0, U32.add(k, 1)), Now{c, e, Hot.next(Next.is(d, u0, U32.add(k, 1)), u0, U32.add(k, 1))}, q2, f), ev, w3, w4, w0,
+      told.var.to(ow, q2, c, e, s, u0, k, d, m, u, z, y, v, x, h, g, vs, when(Hot.is(s, u0, k) || Next.is(d, u0, U32.add(k, 1)), Now{c, e, Hot.next(Next.is(d, u0, U32.add(k, 1)), u0, U32.add(k, 1)), ow}, q2, f), ev, w3, w4, w0,
         o => var.off(Hot.is(s, u0, k), Next.is(d, u0, U32.add(k, 1)), s, u0, k, d, n, kk, i, vs, z, v, ts, two, {==}, {==}, o, ev, l, t, may))
 
 def told.spot(s: Spot, +q: Now, +q2: Now, +e: Sh.Exp, +d: Sh.Code, +n: U32, +kk: U32, +i: U32, +m: Mm.Buffers, +u: Mm.Buffers, +z: Mm.Buffers, +y: Mm.Buffers, +v: U32, +x: U32, +h: {Me.Write(m, 0, v, x) == Some{z} : Mb()}, +g: {Me.Write(u, 0, v, x) == Some{y} : Mb()}, +vs: Vs(), +ts: T.Touches(), +two: U32, +r: Mu(), f: {puts.spot(s, q, e, d) == Some{q2} : Maybe<&2, Now>}, mn: Means(s, r, vs), +er: {r == Some{v} : Mu()}, ex: {Me.Exp.eval(e, n, vs, m) == Some{x} : Mu()},
@@ -617,11 +704,11 @@ def told.spot(s: Spot, +q: Now, +q2: Now, +e: Sh.Exp, +d: Sh.Code, +n: U32, +kk:
 
 def told.other(q: Now, +vs: Vs(), +m: Mm.Buffers, +u: Mm.Buffers, +z: Mm.Buffers, +y: Mm.Buffers, +b: U32, +v: U32, +x: U32, +h: {Me.Write(m, b, v, x) == Some{z} : Mb()}, +g: {Me.Write(u, b, v, x) == Some{y} : Mb()}, e: {U32.is_eq(b, 0) == False{} : Bool}, a: Told(q, vs, m, u)) -> Told(q, vs, z, y):
   match q:
-    case Now{+c, +d, +k}:
+    case Now{+c, +d, +k, +ow}:
       (w3, a1) = a
       (w4, a2) = a1
       (w0, l) = a2
-      told.keep(c, d, k, vs, m, u, z, y, b, v, x, h, g, (%Equal.sym(Bool, U32.is_eq(0, b), False{}, Q.eq.sym(b, 0, False{}, e)) : {Bool.or(Bool.not(_), Bool.not(U32.is_eq(0, v))) == True{} : Bool}; {==}), w3, w4, w0, l)
+      told.keep(ow, c, d, k, vs, m, u, z, y, b, v, x, h, g, (%Equal.sym(Bool, U32.is_eq(0, b), False{}, Q.eq.sym(b, 0, False{}, e)) : {Bool.or(Bool.not(_), Bool.not(U32.is_eq(0, v))) == True{} : Bool}; {==}), w3, w4, w0, l)
 
 def told.at(c: Bool, o: Bool, +q: Now, +q2: Now, +b: U32, +yy: Sh.Exp, +e: Sh.Exp, +d: Sh.Code, +n: U32, +kk: U32, +i: U32, +m: Mm.Buffers, +u: Mm.Buffers, +z: Mm.Buffers, +y: Mm.Buffers, +v: U32, +x: U32, +h: {Me.Write(m, b, v, x) == Some{z} : Mb()}, +g: {Me.Write(u, b, v, x) == Some{y} : Mb()}, +vs: Vs(), +ts: T.Touches(), +two: U32, +eo: {U32.is_eq(b, 0) == o : Bool}, f: {puts.at(c, o, q, yy, e, d) == Some{q2} : Maybe<&2, Now>},
   ey: {Me.Exp.eval(yy, n, vs, m) == Some{v} : Mu()}, ex: {Me.Exp.eval(e, n, vs, m) == Some{x} : Mu()}, a: Told(q, vs, m, u), t: Xt.Subs(T.Code.touches(d, n, kk, i, vs, z), ts), may: Yes(Ls.Touches.may(two, ts))) -> Told(q2, vs, z, y):
