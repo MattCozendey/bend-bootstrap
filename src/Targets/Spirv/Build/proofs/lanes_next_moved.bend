@@ -30,7 +30,6 @@ import ./lanes_holds.bend as H
 import ./lanes_links.bend as Ln
 import ./lanes_next_memory.bend as Nm
 import ./lanes_now.bend as N
-import ./lanes_rest_cells_told.bend as Td
 import ./lanes_sees.bend as Se
 import ./lanes_shows_call.bend as Ca
 import ./lanes_shows_pages.bend as Pg
@@ -152,7 +151,15 @@ def half(+a: Nat, +j: Nat) -> {Nat.double(Nat.add(j, a)) == Nat.add(Nat.double(a
 def two.le(+p: Nat, +j: Nat) -> Gc.Le(2n+Nat.double(j), 2n+Nat.double(Nat.add(p, j))):
   Li.le([p, j], [], Li.E.d{Li.E.v{1n}}, Li.E.d{Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}, Unit{}, {==})
 
-def words.told(k: Nat, +j: Nat, +i: Nat, +a: Nat, +n: Lr.Nums, +ms: Lw.Marks(), +m: H.Mem(), +t: Mm.Buffers, +v: Mm.Buffers, +le: Gc.Le(Nat.double(Nat.add(k, j)), Nat.double(i)), +z: {W.Size(v, 1) == W.Size(t, 1) : Mu()}, +b: S.Words.both(Nat.double(i), t, 1, Nat.double(a), v, 1, Nat.double(a)), h: Se.Words.told(k, n, ms, m, t, Nat.add(j, a))) ->
+# only what is read counts: a helper may see more pages than at its call
+def reads(q: Maybe<&2, Nt.Wd>, +n: Lr.Nums, +ms: Lw.Marks(), +u: Mm.Buffers, +w: Mm.Buffers, +a: Nat, +e0: {Me.Read(w, 1, Ls.At(a)) == Me.Read(u, 1, Ls.At(a)) : Mu()}, +e1: {Me.Read(w, 1, U32.add(Ls.At(a), 1)) == Me.Read(u, 1, U32.add(Ls.At(a), 1)) : Mu()}, h: Se.Word.told(q, n, ms, u, a)) -> Se.Word.told(q, n, ms, w, a):
+  match q h:
+    case None{} _:
+      Unit{}
+    case Some{+w0} Tuple{+lo, Tuple{+hi, Tuple{i, Tuple{r0, r1}}}}:
+      (lo, (hi, (i, (Equal.trans(Mu(), Me.Read(w, 1, Ls.At(a)), Me.Read(u, 1, Ls.At(a)), Some{lo}, e0, r0), Equal.trans(Mu(), Me.Read(w, 1, U32.add(Ls.At(a), 1)), Me.Read(u, 1, U32.add(Ls.At(a), 1)), Some{hi}, e1, r1)))))
+
+def words.told(k: Nat, +j: Nat, +i: Nat, +a: Nat, +n: Lr.Nums, +ms: Lw.Marks(), +m: H.Mem(), +t: Mm.Buffers, +v: Mm.Buffers, +le: Gc.Le(Nat.double(Nat.add(k, j)), Nat.double(i)), +b: S.Words.both(Nat.double(i), t, 1, Nat.double(a), v, 1, Nat.double(a)), h: Se.Words.told(k, n, ms, m, t, Nat.add(j, a))) ->
   Se.Words.told(k, n, ms, m, v, Nat.add(j, a)):
   match k h:
     case 0n _:
@@ -165,25 +172,25 @@ def words.told(k: Nat, +j: Nat, +i: Nat, +a: Nat, +n: Lr.Nums, +ms: Lw.Marks(), 
       +e0 = {Equal.trans(U32, Ls.At(q), Gr.U(Nat.double(q)), Gr.U(Nat.add(Nat.double(a), d)), Ls.at.u(q), Equal.cong(Nat, U32, x => Gr.U(x), Nat.double(q), Nat.add(Nat.double(a), d), half(a, j))) : {Ls.At(q) == Gr.U(Nat.add(Nat.double(a), d)) : U32}}
       +e1 = {Equal.trans(U32, U32.add(Ls.At(q), 1), Gr.U(1n+Nat.double(q)), Gr.U(Nat.add(Nat.double(a), 1n+d)), Ec.one(q), (%Equal.sym(Nat, Nat.add(Nat.double(a), 1n+d), 1n+Nat.add(Nat.double(a), d), K.add.succ(Nat.double(a), d)) : {Gr.U(1n+Nat.double(q)) == Gr.U(_) : U32};
         Equal.cong(Nat, U32, x => Gr.U(1n+x), Nat.double(q), Nat.add(Nat.double(a), d), half(a, j)))) : {U32.add(Ls.At(q), 1) == Gr.U(Nat.add(Nat.double(a), 1n+d)) : U32}}
-      (Td.told.moved(Nt.Wds.get(m, q), n, ms, t, v, q,
-        ((%Equal.sym(U32, Ls.At(q), Gr.U(Nat.add(Nat.double(a), d)), e0) : {Me.Read(v, 1, _) == Me.Read(t, 1, _) : Mu()}; Equal.sym(Mu(), Me.Read(t, 1, Gr.U(Nat.add(Nat.double(a), d))), Me.Read(v, 1, Gr.U(Nat.add(Nat.double(a), d))), Bh.both.at(Nat.double(i), d, t, 1, Nat.double(a), v, K.le.lt(d, Nat.double(i), l0), b))), z),
-        ((%Equal.sym(U32, U32.add(Ls.At(q), 1), Gr.U(Nat.add(Nat.double(a), 1n+d)), e1) : {Me.Read(v, 1, _) == Me.Read(t, 1, _) : Mu()}; Equal.sym(Mu(), Me.Read(t, 1, Gr.U(Nat.add(Nat.double(a), 1n+d))), Me.Read(v, 1, Gr.U(Nat.add(Nat.double(a), 1n+d))), Bh.both.at(Nat.double(i), 1n+d, t, 1, Nat.double(a), v, K.le.lt(1n+d, Nat.double(i), l1), b))), z), x),
-        words.told(p, 1n+j, i, a, n, ms, m, t, v, (%Equal.sym(Nat, Nat.add(p, 1n+j), 1n+Nat.add(p, j), K.add.succ(p, j)) : Gc.Le(Nat.double(_), Nat.double(i)); le), z, b, r))
+      (reads(Nt.Wds.get(m, q), n, ms, t, v, q,
+        (%Equal.sym(U32, Ls.At(q), Gr.U(Nat.add(Nat.double(a), d)), e0) : {Me.Read(v, 1, _) == Me.Read(t, 1, _) : Mu()}; Equal.sym(Mu(), Me.Read(t, 1, Gr.U(Nat.add(Nat.double(a), d))), Me.Read(v, 1, Gr.U(Nat.add(Nat.double(a), d))), Bh.both.at(Nat.double(i), d, t, 1, Nat.double(a), v, K.le.lt(d, Nat.double(i), l0), b))),
+        (%Equal.sym(U32, U32.add(Ls.At(q), 1), Gr.U(Nat.add(Nat.double(a), 1n+d)), e1) : {Me.Read(v, 1, _) == Me.Read(t, 1, _) : Mu()}; Equal.sym(Mu(), Me.Read(t, 1, Gr.U(Nat.add(Nat.double(a), 1n+d))), Me.Read(v, 1, Gr.U(Nat.add(Nat.double(a), 1n+d))), Bh.both.at(Nat.double(i), 1n+d, t, 1, Nat.double(a), v, K.le.lt(1n+d, Nat.double(i), l1), b))), x),
+        words.told(p, 1n+j, i, a, n, ms, m, t, v, (%Equal.sym(Nat, Nat.add(p, 1n+j), 1n+Nat.add(p, j), K.add.succ(p, j)) : Gc.Le(Nat.double(_), Nat.double(i)); le), b, r))
 
 # LEMMA: the slice has the words that the buffers of the walk have in the same places
-def spots.told(ps: H.Spots(), +n: Lr.Nums, +ms: Lw.Marks(), +m: H.Mem(), +t: Mm.Buffers, +v: Mm.Buffers, +z: {W.Size(v, 1) == W.Size(t, 1) : Mu()}, b: Se.Spots.both(ps, t, v), h: Se.Spots.told(ps, n, ms, m, t)) -> Se.Spots.told(ps, n, ms, m, v):
+def spots.told(ps: H.Spots(), +n: Lr.Nums, +ms: Lw.Marks(), +m: H.Mem(), +t: Mm.Buffers, +v: Mm.Buffers, b: Se.Spots.both(ps, t, v), h: Se.Spots.told(ps, n, ms, m, t)) -> Se.Spots.told(ps, n, ms, m, v):
   match ps b h:
     case Nil{} _ _:
       Unit{}
     case Con{Gc.Spot{+a, +k}, +rest} Tuple{x, r} Tuple{w, o}:
-      (words.told(k, 0n, k, a, n, ms, m, t, v, (%Equal.sym(Nat, Nat.add(k, 0n), k, K.add.zero(k)) : Gc.Le(Nat.double(_), Nat.double(k)); K.le.refl(Nat.double(k))), z, x, w), spots.told(rest, n, ms, m, t, v, z, r, o))
+      (words.told(k, 0n, k, a, n, ms, m, t, v, (%Equal.sym(Nat, Nat.add(k, 0n), k, K.add.zero(k)) : Gc.Le(Nat.double(_), Nat.double(k)); K.le.refl(Nat.double(k))), x, w), spots.told(rest, n, ms, m, t, v, r, o))
 
 # The call
 # --------
 
 # what the walk and the slice are to each other
 def Two(+l: Nat, +two: Nat, +q: Nat, +y: Rt.Layout, +s: S.Space, +u: Mm.Buffers, +t: Mm.Buffers, +v: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(Control(two, u, v), Firsts(l, u, v)), Gc.And(Gc.And({W.Size(v, 1) == W.Size(t, 1) : Mu()}, Se.Spots.both(S.Space.spans(y, s), t, v)), Gc.And(Wa.Fits16(q), Wa.Pages(v, q))))
+  Gc.And(Gc.And(Control(two, u, v), Firsts(l, u, v)), Gc.And(Se.Spots.both(S.Space.spans(y, s), t, v), Gc.And(Wa.Fits16(q), Wa.Pages(v, q))))
 
 # what the buffers say of the two memories
 def Real(+n: Lr.Nums, +ms: Lw.Marks(), +shown: H.Spots(), +notes: H.Spots(), +m1: H.Mem(), +m0: H.Mem(), +vs: List<&2, S.Put>, +t: Mm.Buffers, +v: Mm.Buffers) -> Data:
@@ -193,9 +200,9 @@ def Real(+n: Lr.Nums, +ms: Lw.Marks(), +shown: H.Spots(), +notes: H.Spots(), +m1
 def words(+l: Nat, +two: Nat, +q: Nat, +y: Rt.Layout, +s: S.Space, +ks: H.Spots(), +shown: H.Spots(), +notes: H.Spots(), +m1: H.Mem(), +m0: H.Mem(), +vs: List<&2, S.Put>, +n: Lr.Nums, +ms: Lw.Marks(), +u: Mm.Buffers, +t: Mm.Buffers, +v: Mm.Buffers, w: Two(l, two, q, y, s, u, t, v), r: Real(n, ms, shown, notes, m1, m0, vs, t, v), h: Nm.Stood(q, y, s, ks, shown, notes, m1, m0, vs)) ->
   Lw.Words(Nm.Now(q, y, s, shown, notes, m1, m0, vs), n, ms, v, 1, 0n):
   match w r h:
-    case Tuple{_, Tuple{Tuple{+z, b}, Tuple{+fq, +pg}}} Tuple{a, +wt} Tuple{_, Tuple{_, Tuple{+li, _}}}:
+    case Tuple{_, Tuple{b, Tuple{+fq, +pg}}} Tuple{a, +wt} Tuple{_, Tuple{_, Tuple{+li, _}}}:
       +m2 = S.Puts.on(vs, m0)
-      Nm.words(q, Nm.Open(shown, notes), S.Space.spans(y, s), m1, m2, n, ms, v, fq, pg, li, a, spots.told(S.Space.spans(y, s), n, ms, m2, t, v, z, b, Se.spots.told(S.Space.spans(y, s), n, ms, m2, t, t, {==}, wt)))
+      Nm.words(q, Nm.Open(shown, notes), S.Space.spans(y, s), m1, m2, n, ms, v, fq, pg, li, a, spots.told(S.Space.spans(y, s), n, ms, m2, t, v, b, Se.spots.told(S.Space.spans(y, s), n, ms, m2, t, t, {==}, wt)))
 
 # the parts of the call that the slice says
 def Parts(+n: Lr.Nums, +l: Nat, +u: Mm.Buffers, +m: H.Mem(), +s: S.Space) -> Data:
@@ -249,4 +256,4 @@ def moved(+n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +two: Nat, +l: Nat, +c: Ss.Ca
   +et: {two == Nat.double(top) : Nat}, +wide: Gc.Le(Gc.Tree.count(Ss.Call.trees(c)), top), +b: Two(l, two, q, y, s, u, t, v), +r: Real(n, ms, shown, notes, m1, m0, vs, t, v), +d: Nm.Stood(q, y, s, ks, shown, notes, m1, m0, vs), +h: N.Call.at(n, ms, top, l, c, w, x, u, S.Cells{m0, ks, ns, ss}, s)) ->
   N.Call.at(n, ms, top, l, c, w, x, v, S.Cells{Nm.Now(q, y, s, shown, notes, m1, m0, vs), shown, notes, ss2}, s):
   moved.of(n, ms, top, two, l, c, w, x, q, y, s, ks, shown, notes, ns, ss, ss2, m1, m0, vs, u, t, v, et, wide, Nm.arrays(q, y, s, ks, shown, notes, m1, m0, vs, low(q, y, s, ks, shown, notes, m1, m0, vs, d), d), Nm.kept(q, y, s, ks, shown, notes, m1, m0, vs, d),
-    words(l, two, q, y, s, ks, shown, notes, m1, m0, vs, n, ms, u, t, v, b, r, d), first(Gc.And(Control(two, u, v), Firsts(l, u, v)), Gc.And(Gc.And({W.Size(v, 1) == W.Size(t, 1) : Mu()}, Se.Spots.both(S.Space.spans(y, s), t, v)), Gc.And(Wa.Fits16(q), Wa.Pages(v, q))), b), parts(n, ms, top, l, c, w, x, u, m0, ks, ns, ss, s, h), h)
+    words(l, two, q, y, s, ks, shown, notes, m1, m0, vs, n, ms, u, t, v, b, r, d), first(Gc.And(Control(two, u, v), Firsts(l, u, v)), Gc.And(Se.Spots.both(S.Space.spans(y, s), t, v), Gc.And(Wa.Fits16(q), Wa.Pages(v, q))), b), parts(n, ms, top, l, c, w, x, u, m0, ks, ns, ss, s, h), h)
