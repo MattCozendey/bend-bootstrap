@@ -17,6 +17,7 @@ import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../Model/shared/memory.bend as Mm
 import ../../Machine/proofs/host/model.bend as Md
 import ../../Machine/proofs/host/more.bend as Mo
+import ../../Link/proofs/asked.bend as Ad
 import ../../Link/proofs/rel.bend as Lr
 import ../../Link/proofs/ins.bend as I
 import ../../Link/proofs/ins_walk.bend as Wk
@@ -29,6 +30,7 @@ import ./lanes_block.bend as Bl
 import ./lanes_track.bend as Tr
 import ./lanes_says.bend as Sy
 import ./lanes_ways.bend as Wy
+import ./lanes_hops_flat.bend as Fa
 import ./lanes_hops_more.bend as Hm
 import ./lanes_hops.bend as Hs
 import ./lanes_framed.bend as Fd
@@ -37,12 +39,12 @@ import ./lanes_framed.bend as Fd
 # -------
 
 # as Reaches of ./lanes_hops.bend, for the same way
-def Reaches(+as0: Maybe<&2, List<&2, Nat>>, +w: Wy.Want, +group: Bool, +a: Wk.Aim, +ev: I.Env, +q: Ck.Rule, +ak: Mo.Asks, +ps: Bl.Spots(), +two: Nat, +x: Hs.Spot, +nf: Nat, +z: S.Cpu, +v: Mm.Buffers, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers) -> Data:
+def Reaches(+l: Nat, +as0: Maybe<&2, List<&2, Nat>>, +w: Wy.Want, +group: Bool, +a: Wk.Aim, +ev: I.Env, +q: Ck.Rule, +ak: Mo.Asks, +ps: Bl.Spots(), +two: Nat, +x: Hs.Spot, +nf: Nat, +z: S.Cpu, +v: Mm.Buffers, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers) -> Data:
   Hp.Ex(Tr.Acts(), bs => Hp.Ex(S.Cpu, z2 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), hs => Gc.And(Gc.And(Sy.Along(as, bs), Gc.And(Gc.Le(Wy.Turns(bs), Wy.Most(nf, ev)), Wy.Cells(List.length(&2, Tr.Act, as), bs, group, two, zh, vh))), Gc.And(Wy.Far(a, bs), Gc.And(Tr.Track(bs, two, z, v, z2, u, hs),
-    Gc.And(Gc.And(Wy.Meets(a, ev, two, z2, u), Gc.And(Hs.Hops(bs, a, q, ak, ev, two, x, z, v), Gc.And(Hs.Forked(Iq.Forks(q), hs), Fd.Ordered(as0, I.Env.n(ev), hs)))), Gc.And(Sy.Says(bs, List.length(&2, Tr.Act, as), False{}, q, ps, two, z, v), Wy.Want.gets(w, a, ev, two, z, v, bs))))))))))
+    Gc.And(Gc.And(Wy.Meets(a, ev, two, z2, u), Gc.And(Hs.Hops(bs, a, q, ak, ev, two, x, z, v), Gc.And(Hs.Forked(Iq.Forks(q), hs), Fd.Ordered(as0, I.Env.n(ev), hs)))), Gc.And(Gc.And(Sy.Says(bs, List.length(&2, Tr.Act, as), False{}, q, ps, two, z, v), Fa.Flat(l, a, Hs.Spot.st(x), bs, two, z, v)), Wy.Want.gets(w, a, ev, two, z, v, bs))))))))))
 
 def Aims.all(+l: Nat, +group: Bool, +ev: I.Env, +st: I.St, +f: Nt.Fn, +us: Bl.Words(), +c: Nt.Ins, +z: S.Cpu, +v: Mm.Buffers, +nf: Nat, +q: Ck.Rule, +ak: Mo.Asks, +ps: Bl.Spots(), +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +oks: List<&2, Bool>) -> Type:
-  @+a: Wk.Aim -> @+w: Wy.Want -> @+as0: Maybe<&2, List<&2, Nat>> -> Fd.Asked(as0, a, P.Stop{nf, f, us, I.St.nt(st, ev, oks)}, I.Env.fs(ev)) -> Wy.Want.given(w, a, l, ev, f, us, nf, I.St.nt(st, ev, oks), as) -> Wr.To(q, a, Hr.HopRun(q, nf, c, us, st, ev, oks), I.Env.fs(ev)) -> Reaches(as0, w, group, a, ev, q, ak, ps, Nat.double(I.Env.top(ev)), Hs.Spot{nf, f, us, st, oks}, nf, z, v, as, zh, vh)
+  @+a: Wk.Aim -> @+w: Wy.Want -> @+as0: Maybe<&2, List<&2, Nat>> -> Fd.Asked(as0, a, P.Stop{nf, f, us, I.St.nt(st, ev, oks)}, I.Env.fs(ev)) -> Wy.Want.given(w, a, l, ev, f, us, nf, I.St.nt(st, ev, oks), as) -> Wr.To(q, a, Hr.HopRun(q, nf, c, us, st, ev, oks), I.Env.fs(ev)) -> Ad.Asked(ak, q, Ad.Aim.left(a), nf, c, us, I.St.nt(st, ev, oks), I.Env.fs(ev)) -> Reaches(l, as0, w, group, a, ev, q, ak, ps, Nat.double(I.Env.top(ev)), Hs.Spot{nf, f, us, st, oks}, nf, z, v, as, zh, vh)
 
 # LAW, open
 def Ways.order.law() -> Type:
