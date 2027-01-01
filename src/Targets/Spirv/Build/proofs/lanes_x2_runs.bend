@@ -3,11 +3,10 @@
 #
 # Turn.out of ../group.bend calls Rt.done at the end of a turn, then Rt.alloc for the next input, then Rt.run. Ways.hops.law of ./lanes_hops.bend speaks of a run of Native that keeps a rule (./lanes_runs.bend, Kept). Here is which rule each one keeps, with no fork and with a right heap at each mark:
 #
-#   Quiet(y)   both words Two of ./lanes_done_parts.bend are shut: how many frames are watched, and the spare one. Rt.alloc never asks Rt.collect, so it does not touch them
-#   Spare(y)   the spare word alone is shut. Rt.done and Rt.run make cells, so they may ask Rt.collect, and this stores the number of the watched frames again. So that word can not be shut. It is 0, and what is stored is 0: the turns have to say this
-#              (the clause Zero in handover/gaps/X2.txt)
+#   Quiet(y)   both words Two of ./lanes_done_parts.bend are shut: how many frames are watched, and the spare one. Rt.collect stores the first one again, but none of the three calls asks Rt.collect: Rt.done goes through Rt.output, and these call Rt.strict, Rt.byte and Rt.ensure.
+#              Rt.alloc calls Rt.reserve and Rt.tidy. Rt.run goes through Rt.input up to the code of Rt.turn. So no proof has to look at the value of that word
 #
-# LEMMA alloc: Alloc.law of ./lanes_part_laws.bend from Alloc.keeps.law and Alloc.enough.law. Done.run.law and Run.run.law: the same for the two others.
+# LAWS, open: Done.run.law, Alloc.keeps.law and Alloc.enough.law, Run.run.law. LEMMA alloc: Alloc.law of ./lanes_part_laws.bend from the two in the middle. LEMMA keeps.quiet: the rule has no fork, and shuts both words.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -61,10 +60,6 @@ def Two.rule(+a: Nat, +b: Nat) -> Ck.Rule:
 
 def Quiet(+y: Rt.Layout) -> Ck.Rule:
   Two.rule(Nat.sub(Rt.Layout.start(y), 960n), Nat.sub(Rt.Layout.start(y), 1n))
-
-# only the spare word may not be stored
-def Spare(+y: Rt.Layout) -> Ck.Rule:
-  Ck.Rule{0n, Nil{}, Nil{}, [Ck.Span{Nat.sub(Rt.Layout.start(y), 1n), 1n}], Some{Nil{}}, True{}}
 
 def Most(+x: Dp.Bytes()) -> Nat:
   Pl.Fuel(x)
@@ -130,3 +125,33 @@ def alloc(keeps: Alloc.keeps.law(), enough: Alloc.enough.law()) -> Pl.Alloc.law(
   +z => +f => +x => +xs => +v => +ds => +l => +w => +us => +m => +r => +pg => +new => +old => +c => +t => +i => +g => +ro => +ho => +e =>
     +all = {(t, (i, (g, (ro, (ho, e))))) : Allocs(z, f, x, xs, v, ds, l, w, us, m, r, pg, new, old, c)}
     (Quiet(N.Prog.layout(X.Fixed.g(z))), (keeps.quiet(N.Prog.layout(X.Fixed.g(z))), (keeps(z)(f)(x)(xs)(v)(ds)(l)(w)(us)(m)(r)(pg)(new)(old)(c)(all), enough(z)(f)(x)(xs)(v)(ds)(l)(w)(us)(m)(r)(pg)(new)(old)(c)(all))))
+
+# Rt.done
+# -------
+
+def Wanted(+z: X.Fixed, +n: Nat, +ev: I.Env, +st: I.St, +us: Words(), +c: Nt.Ins) -> Type:
+  Kn.Kept(Quiet(N.Prog.layout(X.Fixed.g(z))), n, ev, st, us, c) & Pl.Enough(z, Quiet(N.Prog.layout(X.Fixed.g(z))), n, ev, st, us, c)
+
+# the turn from s on comes to its last call, with the value t, which the word list ws shows in the memory. As in Said.law
+def Dones(+z: X.Fixed, +s: Fl.Step, +t: Fl.Val, +xs: X.Bs(), +v: Mm.Buffers, +ds: List<&2, Nat>, +l: Ls.Lane(), +w: Nat, +us: Words(), +m: Words(), +r: Gc.Regs, +pg: Nat, +new: Spots(), +old: Spots(), +ws: Words(), +c: Nt.Ins) -> Data:
+  +ev = Dp.Env(X.Fixed.g(z), X.Fixed.x(z), ds)
+  Gc.And(L.Turn.at(z, s, xs), Gc.And(Hp.Ex(Nat, n => {Fl.State.run(n, X.Fixed.blocks(z), s) == Ss.Call.step(X.Fixed.blocks(z), Ss.Call.done{t}) : Fl.Step}), Gc.And(Ss.T(Fl.Val.is_term(t) && Re.Val.is_good(t, Re.Place.value{})),
+    Gc.And(Dp.Room(z, ev, l, w, us, m, r, pg, new, old, v), Gc.And(Bl.Sees.each(Re.Pair.trees(Re.Tree.of(t), Re.Frames.tree(Nil{})), m, new, old, Ls.ks(l), ws), {Wk.Code(Nt.Fn.rt{0n}, ws, I.Env.fs(ev)) == Some{c} : Maybe<&2, Nt.Ins>})))))
+
+# LAW, open, MINE
+def Done.run.law() -> Type:
+  @+z: X.Fixed -> @+s: Fl.Step -> @+t: Fl.Val -> @+xs: X.Bs() -> @+v: Mm.Buffers -> @+ds: List<&2, Nat> -> @+l: Ls.Lane() -> @+w: Nat -> @+us: Words() -> @+m: Words() -> @+r: Gc.Regs -> @+pg: Nat -> @+new: Spots() -> @+old: Spots() -> @+ws: Words() -> @+c: Nt.Ins ->
+    Dones(z, s, t, xs, v, ds, l, w, us, m, r, pg, new, old, ws, c) -> Wanted(z, Ds.Done.steps(Dp.Max(), t), Dp.Env(X.Fixed.g(z), X.Fixed.x(z), ds), I.St{m, Dl.Regs(r, us), pg}, ws, c)
+
+# Rt.run
+# ------
+
+# the input x is in the memory, at a. As in Dp.Has
+def Inputs(+z: X.Fixed, +f: Maybe<&2, Fl.Val>, +x: Dp.Bytes(), +xs: X.Bs(), +v: Mm.Buffers, +ds: List<&2, Nat>, +l: Ls.Lane(), +w: Nat, +us: Words(), +m: Words(), +r: Gc.Regs, +pg: Nat, +new: Spots(), +old: Spots(), +a: Nat) -> Data:
+  Gc.And(L.Turn.at(z, X.Start(f, x), xs), Gc.And({Sv.Spirv.input.fits(Dp.Len(x)) == True{} : Bool}, Gc.And(Ss.T(Op.Next.is_good(f)), Gc.And(Dp.Room(z, Dp.Env(X.Fixed.g(z), X.Fixed.x(z), ds), l, w, us, m, r, pg, new, old, v),
+    Dd.Input.is(Ls.at(l, r, pg), N.Prog.layout(X.Fixed.g(z)), Gc.Lim.none{}, Dp.Max(), Op.Next.tree(f), x, a, Hp.Turned.goes{[Nt.Wd.adr{a}], m, r, Dp.Eng(pg), new, old})))))
+
+# LAW, open, MINE
+def Run.run.law() -> Type:
+  @+z: X.Fixed -> @+f: Maybe<&2, Fl.Val> -> @+x: Dp.Bytes() -> @+xs: X.Bs() -> @+v: Mm.Buffers -> @+ds: List<&2, Nat> -> @+l: Ls.Lane() -> @+w: Nat -> @+us: Words() -> @+m: Words() -> @+r: Gc.Regs -> @+pg: Nat -> @+new: Spots() -> @+old: Spots() -> @+a: Nat ->
+    Inputs(z, f, x, xs, v, ds, l, w, us, m, r, pg, new, old, a) -> Wanted(z, Rw.N(x), Dp.Env(X.Fixed.g(z), X.Fixed.x(z), ds), I.St{m, Dl.Regs(r, us), pg}, Tb.Run.locals(a, Lf.Len(x)), Tb.Run.code())
