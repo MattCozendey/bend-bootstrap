@@ -132,11 +132,11 @@ def wider(+x: Nat, +p: Nat, +h: Gc.Le(x, Mn.W(p))) -> Gc.Le(1n+x, Mn.W(Nat.add(8
   K.le.trans(1n+x, 1n+Mn.W(p), Nat.add(Mn.W(8n), Mn.W(p)), h, Li.le([Mn.W(p)], [], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.a{Li.E.k{65536n}, Li.E.v{0n}}, Unit{}, {==}))
 
 # LEMMA: all places of a lane whose memory ends with the page p. sp: the spare words behind the room
-def lows(+start: Nat, +lim: Nat, +base: Nat, +old: Nat, +end: Nat, +sp: Nat, +p: Nat, +a: Gc.Le(base, start), +b: Gc.Le(start, Nat.add(sp, lim)), +c: Gc.Le(Nat.add(sp, lim), old), +d: Gc.Le(1n+old, end), +e: {end == Mn.W(p) : Nat}, +g: Gc.Le(Nat.add(8n, p), N.Pages.most())) -> Cc.Lows(Slack(), start, lim, base, old, end):
+def lows(+start: Nat, +lim: Nat, +base: Nat, +old: Nat, +end: Nat, +sp: Nat, +p: Nat, +a: Gc.Le(base, start), +b: Gc.Le(start, Nat.add(sp, lim)), +c: Gc.Le(Nat.add(sp, lim), old), +d: Gc.Le(old, end), +e: {end == Mn.W(p) : Nat}, +g: Gc.Le(Nat.add(8n, p), N.Pages.most())) -> Cc.Lows(Slack(), start, lim, base, old, end):
   +q = {Nat.add(8n, p) : Nat}
-  +ho = {(%e : Gc.Le(1n+old, _); d) : Gc.Le(1n+old, Mn.W(p))}
+  +ho = {(%e : Gc.Le(old, _); d) : Gc.Le(old, Mn.W(p))}
   +he = {(%e : Gc.Le(end, _); K.le.refl(end)) : Gc.Le(end, Mn.W(p))}
-  +oe = {K.le.trans(old, 1n+old, Mn.W(p), K.le.right(1n, old), ho) : Gc.Le(old, Mn.W(p))}
+  +oe = {ho : Gc.Le(old, Mn.W(p))}
   +hn = {K.le.trans(Nat.add(sp, lim), old, Mn.W(p), c, oe) : Gc.Le(Nat.add(sp, lim), Mn.W(p))}
   +hs = {K.le.trans(start, Nat.add(sp, lim), Mn.W(p), b, hn) : Gc.Le(start, Mn.W(p))}
   (low(start, q, wider(start, p, hs), g), (low(lim, q, wider(lim, p, K.le.trans(lim, Nat.add(sp, lim), Mn.W(p), K.le.right(sp, lim), hn)), g), (low(base, q, wider(base, p, K.le.trans(base, start, Mn.W(p), a, hs)), g), (low(old, q, wider(old, p, oe), g), (low(end, q, wider(end, p, he), g), ({==}, {==}))))))
@@ -159,7 +159,7 @@ def Space.of(+start: Nat, +lim: Nat, +base: Nat, +old: Nat, +hp: Nat, +li: Nat, 
 def made(+n: Lr.Nums, +ms: Lw.Marks(), +i: Nat, +p: U32, +c: U32, +cs: S.Cells, +start: Nat, +lim: Nat, +base: Nat, +old: Nat, +hp: Nat, +li: Nat, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +lm: Nat, +end: Nat, +next: Nt.Wd, +la: S.Lay, +vs: List<&2, U32>, +v: Mm.Buffers, +two: Nat, +me: U32, +e: U32,
   +sz: Sized(v, two), +st: J.Stands(1n+i, cs, Space.of(start, lim, base, old, hp, li, from, to, top, lm, end, next, la), v), +w: Lw.Words(S.Cells.mem(cs), n, ms, v, 1, 0n), +nu: Ec.Numbers(S.Cells.mem(cs), Space.of(start, lim, base, old, hp, li, from, to, top, lm, end, next, la)),
   +hm: S.Vars.has(vs, G.Me(), me), +nz: {U32.is_ne(me, 0) == True{} : Bool}, +r: Le.Room(vs), +kn: Le.Has.all(Fc.Known(Cd.Low8(En.Place(i, p, c)), Gr.U(N.Piece.pages(c)), Rel(two)), vs), +hd: S.Link.is(v, two, G.At.made(), U32.inc(e)), +hep: S.Link.is(v, two, G.At.epoch(), e), +id: Cc.Idle(n, v, start, lim, base, old, end, next),
-  +a: Gc.Le(base, start), +b: Gc.Le(start, Nat.add(Rt.Layout.spare(Tune.layout()), lim)), +d: Gc.Le(Nat.add(Rt.Layout.spare(Tune.layout()), lim), old), +f: Gc.Le(1n+old, end), +ee: {end == Nat.add(En.Words(c), En.Place(i, p, c)) : Nat}, +g: Gc.Le(Nat.add(8n, Nat.add(N.Piece.pages(c), En.Page(i, p, c))), N.Pages.most())) ->
+  +a: Gc.Le(base, start), +b: Gc.Le(start, Nat.add(Rt.Layout.spare(Tune.layout()), lim)), +d: Gc.Le(Nat.add(Rt.Layout.spare(Tune.layout()), lim), old), +f: Gc.Le(old, end), +ee: {end == Nat.add(En.Words(c), En.Place(i, p, c)) : Nat}, +g: Gc.Le(Nat.add(8n, Nat.add(N.Piece.pages(c), En.Page(i, p, c))), N.Pages.most())) ->
   K.P2(Em.Ran(vs, v, Cd.Low8(old), Ag.Begun(Cd.Low8(En.Place(i, p, c)), Gr.U(N.Piece.pages(c)), Rel(two), start, lim, old, v)), K.P2(E.Has(n, ms, 1n+i, Ea.With(cs, 1n+i, Shw.Space.empty(Slack(), start, lim, base, old, end, next)), Shw.Space.empty(Slack(), start, lim, base, old, end, next), Ag.Begun(Cd.Low8(En.Place(i, p, c)), Gr.U(N.Piece.pages(c)), Rel(two), start, lim, old, v)),
     Ec.Numbers(S.Cells.mem(Ea.With(cs, 1n+i, Shw.Space.empty(Slack(), start, lim, base, old, end, next))), Shw.Space.empty(Slack(), start, lim, base, old, end, next)))):
   +s = Space.of(start, lim, base, old, hp, li, from, to, top, lm, end, next, la)

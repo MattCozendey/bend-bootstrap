@@ -65,9 +65,13 @@ def olds(+vs: List<&2, U32>, +bs: Mm.Buffers, +two: Nat, +v: Mm.Buffers, +n: U32
   %Equal.sym(U32, Pt.Piece.of(cl), Gr.U(N.Piece.pages(cl)), Mn.piece.pages(cl, hc)) : {Pt.End(Gr.U(Mn.Pages(top)), Pt.Most(w, le, ep), _, cl) == S.Bytes(Mn.W(Nat.add(Mn.Nursery.pages(cl), Mn.Next(U32.to_nat(Pt.Most(w, le, ep)), N.Piece.pages(cl), Mn.Pages(top))))) : U32}
   Mn.old(Mn.Pages(top), Pt.Most(w, le, ep), N.Piece.pages(cl), cl, hc)
 
-# the most pages, and where the last word of the room is
+# the most pages, and where the last word of the room is: behind the next nursery, and behind the spare pages
 def Room(+w: U32, +cl: U32, +le: U32, +ep: U32, +top: Nat) -> Data:
-  Gc.Le(Nat.add(8n, Nat.add(Mn.Nursery.pages(cl), Mn.Next(U32.to_nat(Pt.Most(w, le, ep)), N.Piece.pages(cl), Mn.Pages(top)))), U32.to_nat(65535))
+  Gc.And(Gc.Le(Nat.add(8n, Nat.add(Mn.Nursery.pages(cl), Mn.Next(U32.to_nat(Pt.Most(w, le, ep)), N.Piece.pages(cl), Mn.Pages(top)))), U32.to_nat(65535)), Gc.Le(Nat.add(N.Spare.pages(cl), Mn.Next(U32.to_nat(Pt.Most(w, le, ep)), N.Piece.pages(cl), Mn.Pages(top))), U32.to_nat(65535)))
+
+def room.near(+w: U32, +cl: U32, +le: U32, +ep: U32, +top: Nat, ro: Room(w, cl, le, ep, top)) -> Gc.Le(Nat.add(8n, Nat.add(Mn.Nursery.pages(cl), Mn.Next(U32.to_nat(Pt.Most(w, le, ep)), N.Piece.pages(cl), Mn.Pages(top)))), U32.to_nat(65535)):
+  (a, _) = ro
+  a
 
 def one.page(q: Nat, h: Gc.Le(1n, q)) -> Gc.Le(Nt.Page.words(), Mn.W(q)):
   match q:
@@ -110,7 +114,7 @@ def Pages.next(+g: Bool, +p0: Nat, +w: U32, +cl: U32, +le: U32, +ep: U32, +top: 
   Bool.pick(Nat, g, Nat.add(Mn.Nursery.pages(cl), Mn.Next(U32.to_nat(Pt.Most(w, le, ep)), N.Piece.pages(cl), Mn.Pages(top))), p0)
 
 def q.most(+w: U32, +cl: U32, +le: U32, +ep: U32, +top: Nat, +ro: Room(w, cl, le, ep, top)) -> Gc.Le(Nat.add(Mn.Nursery.pages(cl), Mn.Next(U32.to_nat(Pt.Most(w, le, ep)), N.Piece.pages(cl), Mn.Pages(top))), U32.to_nat(65535)):
-  K.le.trans(Nat.add(Mn.Nursery.pages(cl), Mn.Next(U32.to_nat(Pt.Most(w, le, ep)), N.Piece.pages(cl), Mn.Pages(top))), Nat.add(8n, Nat.add(Mn.Nursery.pages(cl), Mn.Next(U32.to_nat(Pt.Most(w, le, ep)), N.Piece.pages(cl), Mn.Pages(top)))), U32.to_nat(65535), K.le.right(8n, Nat.add(Mn.Nursery.pages(cl), Mn.Next(U32.to_nat(Pt.Most(w, le, ep)), N.Piece.pages(cl), Mn.Pages(top)))), ro)
+  K.le.trans(Nat.add(Mn.Nursery.pages(cl), Mn.Next(U32.to_nat(Pt.Most(w, le, ep)), N.Piece.pages(cl), Mn.Pages(top))), Nat.add(8n, Nat.add(Mn.Nursery.pages(cl), Mn.Next(U32.to_nat(Pt.Most(w, le, ep)), N.Piece.pages(cl), Mn.Pages(top)))), U32.to_nat(65535), K.le.right(8n, Nat.add(Mn.Nursery.pages(cl), Mn.Next(U32.to_nat(Pt.Most(w, le, ep)), N.Piece.pages(cl), Mn.Pages(top)))), room.near(w, cl, le, ep, top, ro))
 
 def end.pick(g: Bool, +x: U32, +y: U32, +p0: Nat, +q: Nat, +ro: Gc.Le(q, U32.to_nat(65535)), +ex: {x == S.Bytes(Mn.W(q)) : U32}, +ey: {y == S.Bytes(Mn.W(p0)) : U32}) -> {Bool.pick(U32, g, O.Left(Pt.Up(x), 16n), y) == S.Bytes(Mn.W(Bool.pick(Nat, g, q, p0))) : U32}:
   match g:
