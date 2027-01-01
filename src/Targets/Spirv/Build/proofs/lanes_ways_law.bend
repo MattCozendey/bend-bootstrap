@@ -12,6 +12,7 @@ import ../../Model/shared/memory.bend as Mm
 import ../../Machine/proofs/host/model.bend as Md
 import ../../Link/proofs/rel.bend as Lr
 import ../../Link/proofs/ins.bend as I
+import ../../Link/proofs/layout.bend as Ly
 import ../../Link/proofs/ins_walk.bend as Wk
 import ../../Link/proofs/ruled_ins.bend as Iq
 import ../../Link/proofs/ruled_ins_hop.bend as Hr
@@ -37,13 +38,12 @@ def of(+l: Nat, +group: Bool, +ev: I.Env, +st: I.St, +f: Nt.Fn, +us: Bl.Words(),
   (+oks, (fair, all)) = h
   (oks, (fair, +a => +w => g => t => reaches(w, group, a, ev, q, ak, ps, Nat.double(I.Env.top(ev)), Hs.Spot{nf, f, us, st, oks}, nf, z, v, as, zh, vh, all(a)(w)(g)(t))))
 
-def asked(+l: Nat, +group: Bool, +ev: I.Env, +st: I.St, +f: Nt.Fn, +us: Bl.Words(), +c: Nt.Ins, +z: S.Cpu, +v: Mm.Buffers, +nf: Nat, +q: Ck.Rule, +ps: Bl.Spots(), +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers,
-  m: Sigma<&2, &1, Mo.Asks, ak => Hm.Follows.any(ak, q, ev)>, hops: @+ak: Mo.Asks -> Hm.Follows.any(ak, q, ev) -> Sigma<&2, &1, List<&2, Bool>, oks => Wy.Fair.all(l, ev, st, us, c, z, v, nf, q, as, oks) & Hs.Aims.all(l, group, ev, st, f, us, c, z, v, nf, q, ak, ps, as, zh, vh, oks)>) ->
-  Sigma<&2, &1, List<&2, Bool>, oks => Wy.Fair.all(l, ev, st, us, c, z, v, nf, q, as, oks) & Wy.Aims.all(l, group, ev, st, f, us, c, z, v, nf, q, ps, as, zh, vh, oks)>:
-  (+ak, mo) = m
-  of(l, group, ev, st, f, us, c, z, v, nf, q, ak, ps, as, zh, vh, hops(ak)(mo))
+# what is asked here: nothing of the words, and no start of a function
+def Plain(+q: Ck.Rule) -> Mo.Asks:
+  Mo.Asks{q, False{}, None{}, Nil{}, False{}}
 
 # LAW Ways.law, from Ways.hops.law and the law of what each turn does
 def ways(hops: Hs.Ways.hops.law(), more: Hm.Follows.law()) -> Wy.Ways.law():
   +l => +group => +ev => +st => +f => +us => +c => +z => +v => +nf => +q => +ps => +as => +zh => +vh => +hh => h1 => h2 => +h3 => h4 => +h5 => +h6 => h7 => h8 => h9 => h10 => h11 =>
-    asked(l, group, ev, st, f, us, c, z, v, nf, q, ps, as, zh, vh, more(ev)(q)(h3)(h5)(h6), +ak => mo => hops(l)(group)(ev)(st)(f)(us)(c)(z)(v)(nf)(q)(ak)(ps)(as)(zh)(vh)(hh)(h1)(h2)(h3)(h4)(h5)(h6)(h7)(h8)(h9)(h10)(h11)(mo))
+    of(l, group, ev, st, f, us, c, z, v, nf, q, Plain(q), ps, as, zh, vh, hops(l)(group)(ev)(st)(f)(us)(c)(z)(v)(nf)(q)(Plain(q))(ps)(as)(zh)(vh)(hh)(h1)(h2)(h3)(h4)(h5)(h6)(h7)(h8)(h9)(h10)(h11)(
+      more(ev)(q)(False{})(None{})(Nil{})(False{})(h3)(h5)(h6)(Hm.laid.none(Ly.Source.here(I.Env.n(ev), I.Env.c(ev)), I.Env.ps(ev)))))

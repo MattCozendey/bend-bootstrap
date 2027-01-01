@@ -319,7 +319,7 @@ def aimed(as: Tr.Acts(), +d: Ss.Call, +g: N.Prog, +z: S.Cpu, +v: Mm.Buffers, +lt
   match as lt h:
     case Nil{} lt _:
       K.ff(Mt.Aimed(Nil{}, g, z, v), lt)
-    case Con{Tr.Act.turn{}, Nil{}} _ Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{_, n}}, _}}}}}:
+    case Con{Tr.Act.turn{}, Nil{}} _ Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{_, Tuple{n, _}}}, _}}}}}:
       n
     case Con{Tr.Act.bulk{+x, +y}, Nil{}} lt _:
       K.ff(Mt.Aimed([Tr.Act.bulk{x, y}], g, z, v), lt)
