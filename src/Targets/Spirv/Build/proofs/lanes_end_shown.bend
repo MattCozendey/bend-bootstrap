@@ -248,7 +248,7 @@ def leaves.more(+two: Nat, +l: Nat, +v: Mm.Buffers, +z: Sees, +no: N.Offers.none
 
 def leaves.none(+g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +es: Le.Es(), +q: Nc.Beside, +fs: S.Frames(), +id: Nat, +cs: S.Cells, +p: S.Space, +v: Mm.Buffers, h: N.Lane.leaves(g, l, own, es, q, fs, id, cs, p, v)) -> Gc.And(S.Link.is(v, N.Prog.two(g), 17, 4), N.Offers.none(N.Prog.two(g), v)):
   match h:
-    case Tuple{_, Tuple{_, Tuple{+x, Tuple{+o, Tuple{a1, Tuple{a2, Tuple{a3, Tuple{a4, Tuple{a5, Tuple{a6, Tuple{Tuple{a7, Tuple{+a8, +a9}}, Tuple{Tuple{Tuple{+le, _}, _}, _}}}}}}}}}}}}:
+    case Tuple{_, Tuple{_, Tuple{+x, Tuple{+o, Tuple{a1, Tuple{a2, Tuple{a3, Tuple{a4, Tuple{Tuple{a5, _}, Tuple{a6, Tuple{Tuple{a7, Tuple{+a8, +a9}}, Tuple{Tuple{Tuple{+le, _}, _}, _}}}}}}}}}}}}:
       +k = {Nat.add(S.Own.count(own), 1n+L0.Len(es)) : Nat}
       (a5, none.of(k, v, N.Prog.two(g), (%Equal.sym(Nat, k, 1n+Nat.add(S.Own.count(own), L0.Len(es)), K.add.succ(S.Own.count(own), L0.Len(es))) : Gc.Le(_, 8n); le), a8, a9))
 

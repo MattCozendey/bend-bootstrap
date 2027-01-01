@@ -15,6 +15,7 @@ import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/proofs/meaning.bend as Me
+import ../../Machine/group.bend as G
 import ../../Machine/proofs/group.bend as Sl
 import ../../Machine/proofs/slice.bend as Sc
 import ../../Machine/proofs/writes.bend as W
@@ -253,8 +254,16 @@ def view(+i: Nat, +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone
         (Sn.moves(S.Space.spans(y, t), u, w, v, x, one(v, u, sv), one(x, w, sx), Sn.spans(g, l, rs, ls, gone, cs, cs2, u, w, i, t, ne, ei, k, p)), (rest(i, g, l, rs, ls, gone, cs, cs2, u, w, v, x, t, z, ne, ei, k, p, h, sv, sx),
           (program(g, l, rs, ls, gone, cs, cs2, u, w, v, x, k, sv, sx), Sn.alike(Nat.sub(Sl.Slice.links(N.Prog.two(g)), 16n), v, x, 0, 16n, e0)))))
 
+# its control is the same, and so is the mode in it
+def mode(i: Nat, +two: Nat, +v: Mm.Buffers, +w: Mm.Buffers, +x: Mm.Buffers, new: Vi.New(v, w, x)) -> Se.Mode.goes(i, v, x, two):
+  match i new:
+    case 0n Tuple{+e, _}:
+      +m => h => Equal.trans(Maybe<&2, U32>, S.Link(x, two, G.At.mode()), S.Link(v, two, G.At.mode()), Some{m}, Vi.at.read(v, x, 0, U32.add(Gr.U(Sl.Slice.links(two)), G.At.mode()), e), h)
+    case 1n+_ _:
+      Unit{}
+
 # LEMMA. So it holds what it held: Se.held.keeps
 def held(+i: Nat, +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +t: S.Space, +z: U32, +ne: No(Nat.is_eq(l, i)), +ei: Ap.Of(N.Cells.lanes(cs), i, t), +k: Sn.Known(g, l, rs, ls, gone, cs, cs2, u, w), +p: Sn.Parts(g, cs),
   +h: Memory(g, cs, u, z), +sv: Sc.Shared.same(v, u), +new: Vi.New(v, w, x), +more: Hp.Spots.more(Se.Cells.shown(cs), Se.Cells.shown(cs2)), +ks: H.Spots(), +m: H.Mem(), +b: Mm.Buffers, a: Se.Lane.held(i, N.Prog.layout(g), ks, cs, t, m, b, v, N.Prog.two(g))) -> Se.Lane.held(i, N.Prog.layout(g), ks, cs2, t, m, b, x, N.Prog.two(g)):
   Se.held.keeps(i, N.Prog.layout(g), ks, cs, cs2, t, m, b, v, x, N.Prog.two(g), a, more, fst(Hp.Spots.same(Con{Se.Bottom(), Se.Cells.shown(cs)}, S.Cells.mem(cs), S.Cells.mem(cs2)), Se.Spots.both(Con{Se.Bottom(), Se.Cells.shown(cs)}, u, w), Sn.seen(g, l, rs, ls, gone, cs, cs2, u, w, k, p)),
-    view(i, g, l, rs, ls, gone, cs, cs2, u, w, v, x, t, z, ne, ei, k, p, h, sv, new))
+    view(i, g, l, rs, ls, gone, cs, cs2, u, w, v, x, t, z, ne, ei, k, p, h, sv, new), mode(i, N.Prog.two(g), v, w, x, new))

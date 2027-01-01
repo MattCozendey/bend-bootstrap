@@ -29,6 +29,7 @@ import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Runtime/proofs/gc_mem.bend as M
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/proofs/meaning.bend as Me
+import ../../Machine/group.bend as G
 import ../../Machine/proofs/slice.bend as Sc
 import ../../Machine/proofs/group.bend as Sl
 import ../../Machine/proofs/writes.bend as W
@@ -89,9 +90,27 @@ def Lane.view(+l: Nat, +y: Rt.Layout, +ks: H.Spots(), +s: S.Space, +u: Mm.Buffer
 def Lane.memory(+ks: H.Spots(), +cs: S.Cells, +m: H.Mem()) -> Data:
   Gc.And(Hp.Spots.more(ks, Cells.shown(cs)), Hp.Spots.same(Con{Bottom(), ks}, S.Cells.mem(cs), m))
 
+# The last word of the room of the watched frames says how many fewer than 64 roots a collection of the lane keeps, and the start of each dispatch writes it. A helper keeps them all. The first lane keeps 24 fewer while it is alone: when it
+# makes pieces, and in a stop, it keeps them all, and so it does in the mode new, as it watches no frame yet
+def Cap.of(+m: U32) -> Nat:
+  Bool.pick(Nat, U32.is_eq(m, G.Mode.many()) || (U32.is_eq(m, G.Mode.stop()) || U32.is_eq(m, G.Mode.new())), 0n, 24n)
+
+def Cap.at(s: S.Space) -> U32:
+  match s:
+    case S.Space{_, _, +base, _, _, _}:
+      Gr.U(Nat.add(Nat.double(Nat.sub(base, S.Watch.words())), 1918n))
+
+# that word is the one that the lane writes in this mode. So the start of a dispatch writes what is there
+def Cap.now(l: Nat, +s: S.Space, +v: Mm.Buffers, +two: Nat) -> Data:
+  match l:
+    case 0n:
+      Hp.Ex(U32, m => Gc.And(S.Link.is(v, two, G.At.mode(), m), {Me.Read(v, 1, Cap.at(s)) == Some{U32.from_nat(Cap.of(m))} : Maybe<&2, U32>}))
+    case 1n+_:
+      {Me.Read(v, 1, Cap.at(s)) == Some{0} : Maybe<&2, U32>}
+
 # both, for a lane that goes on or leaves
 def Lane.held(+l: Nat, +y: Rt.Layout, +ks: H.Spots(), +cs: S.Cells, +s: S.Space, +m: H.Mem(), +u: Mm.Buffers, +v: Mm.Buffers, +two: Nat) -> Data:
-  Gc.And(Lane.memory(ks, cs, m), Lane.view(l, y, ks, s, u, v, two))
+  Gc.And(Gc.And(Lane.memory(ks, cs, m), Cap.now(l, s, v, two)), Lane.view(l, y, ks, s, u, v, two))
 
 # the buffer 1 has the word of the memory. Behind its end the memory says nothing: there are the pieces of lanes that have not come yet
 def Word.told(w: Maybe<&2, Nt.Wd>, +n: Lr.Nums, +ms: Lw.Marks(), +bs: Mm.Buffers, +a: Nat) -> Data:
@@ -268,12 +287,48 @@ def more.trans(+ks: H.Spots(), +shown: H.Spots(), +shown2: H.Spots(), +h: Hp.Spo
         (%Equal.sym(H.Spots(), shown, List.append(&2, Gc.Spot, js, ks), e) : {List.append(&2, Gc.Spot, as, _) == List.append(&2, Gc.Spot, List.append(&2, Gc.Spot, as, js), ks) : H.Spots()};
           Equal.sym(H.Spots(), List.append(&2, Gc.Spot, List.append(&2, Gc.Spot, as, js), ks), List.append(&2, Gc.Spot, as, List.append(&2, Gc.Spot, js, ks)), K.app.assoc(Gc.Spot, as, js, ks)))))
 
+# the mode of the lane l, which only the first lane writes
+def Mode.goes(l: Nat, +u: Mm.Buffers, +v: Mm.Buffers, +two: Nat) -> Type:
+  match l:
+    case 0n:
+      @+m: U32 -> S.Link.is(u, two, G.At.mode(), m) -> S.Link.is(v, two, G.At.mode(), m)
+    case 1n+_:
+      Unit
+
+# LEMMA. The word stays when it and the mode do
+def cap.to(l: Nat, +s: S.Space, +u: Mm.Buffers, +v: Mm.Buffers, +two: Nat, +e: {Me.Read(u, 1, Cap.at(s)) == Me.Read(v, 1, Cap.at(s)) : Maybe<&2, U32>}, md: Mode.goes(l, u, v, two), h: Cap.now(l, s, u, two)) -> Cap.now(l, s, v, two):
+  match l md h:
+    case 0n md Tuple{+m, Tuple{a, b}}:
+      (m, (md(m)(a), (%e : {_ == Some{U32.from_nat(Cap.of(m))} : Maybe<&2, U32>}; b)))
+    case 1n+_ _ h:
+      %e : {_ == Some{0} : Maybe<&2, U32>}
+      h
+
+def cap.read(+u: Mm.Buffers, +v: Mm.Buffers, +s: S.Space, +e: Sc.Buffer.same(u, v, 1)) -> {Me.Read(u, 1, Cap.at(s)) == Me.Read(v, 1, Cap.at(s)) : Maybe<&2, U32>}:
+  Equal.cong(Maybe<&2, Mm.Buffer>, Mu(), d => W.Read.at(d, Cap.at(s)), Mm.Buffers.at(u, 1), Mm.Buffers.at(v, 1), e)
+
+# the same from the whole buffer
+def cap.same(+l: Nat, +s: S.Space, +u: Mm.Buffers, +v: Mm.Buffers, +two: Nat, +e: Sc.Buffer.same(u, v, 1), md: Mode.goes(l, u, v, two), h: Cap.now(l, s, u, two)) -> Cap.now(l, s, v, two):
+  cap.to(l, s, u, v, two, cap.read(u, v, s, e), md, h)
+
+def second(+p: Mu(), +q: Mu(), +a: Mu(), +b: Mu(), X: Data, h: Gc.And({p == q : Mu()}, Gc.And({a == b : Mu()}, X))) -> {a == b : Mu()}:
+  match h:
+    case Tuple{_, Tuple{e, _}}:
+      e
+
+def cap.view(+y: Rt.Layout, s: S.Space, +u: Mm.Buffers, +v: Mm.Buffers, h: Spots.both(S.Space.spans(y, s), u, v)) -> {Me.Read(u, 1, Cap.at(s)) == Me.Read(v, 1, Cap.at(s)) : Maybe<&2, U32>}:
+  match s h:
+    case S.Space{_, _, +base, _, _, _} Tuple{w, _}:
+      +i = Nat.double(Nat.sub(base, S.Watch.words()))
+      second(Me.Read(u, 1, Gr.U(Nat.add(i, 1919n))), Me.Read(v, 1, Gr.U(Nat.add(i, 1919n))), Me.Read(u, 1, Gr.U(Nat.add(i, 1918n))), Me.Read(v, 1, Gr.U(Nat.add(i, 1918n))), S.Words.both(1918n, u, 1, i, v, 1, i), w)
+
 # LAW: others have written, from the buffers u to v and from the memory of cs to that of cs2, and have shown more. All that the lane l may see now is as it was. Then the lane still holds what it held
 def held.keeps(+l: Nat, +y: Rt.Layout, +ks: H.Spots(), +cs: S.Cells, +cs2: S.Cells, +s: S.Space, +m: H.Mem(), +t: Mm.Buffers, +u: Mm.Buffers, +v: Mm.Buffers, +two: Nat, h: Lane.held(l, y, ks, cs, s, m, t, u, two),
-  +more: Hp.Spots.more(Cells.shown(cs), Cells.shown(cs2)), g: Hp.Spots.same(Con{Bottom(), Cells.shown(cs)}, S.Cells.mem(cs), S.Cells.mem(cs2)), w: Lane.view(l, y, Cells.shown(cs), s, u, v, two)) -> Lane.held(l, y, ks, cs2, s, m, t, v, two):
+  +more: Hp.Spots.more(Cells.shown(cs), Cells.shown(cs2)), g: Hp.Spots.same(Con{Bottom(), Cells.shown(cs)}, S.Cells.mem(cs), S.Cells.mem(cs2)), +w: Lane.view(l, y, Cells.shown(cs), s, u, v, two), md: Mode.goes(l, u, v, two)) -> Lane.held(l, y, ks, cs2, s, m, t, v, two):
   match h g:
-    case Tuple{Tuple{Tuple{+js, +e}, Tuple{a0, a}}, x} Tuple{b0, b}:
-      ((more.trans(ks, Cells.shown(cs), Cells.shown(cs2), (js, e), more), same.on(Con{Bottom(), ks}, S.Cells.mem(cs), S.Cells.mem(cs2), m, (a0, a), (b0, same.end(js, ks, S.Cells.mem(cs), S.Cells.mem(cs2), (%e : Hp.Spots.same(_, S.Cells.mem(cs), S.Cells.mem(cs2)); b))))),
+    case Tuple{Tuple{Tuple{Tuple{+js, +e}, Tuple{a0, a}}, cp}, x} Tuple{b0, b}:
+      (((more.trans(ks, Cells.shown(cs), Cells.shown(cs2), (js, e), more), same.on(Con{Bottom(), ks}, S.Cells.mem(cs), S.Cells.mem(cs2), m, (a0, a), (b0, same.end(js, ks, S.Cells.mem(cs), S.Cells.mem(cs2), (%e : Hp.Spots.same(_, S.Cells.mem(cs), S.Cells.mem(cs2)); b))))),
+        cap.to(l, s, u, v, two, cap.view(y, s, u, v, K.p2.fst(Spots.both(S.Space.spans(y, s), u, v), Gc.And(Rest.both(l, s, u, v), Gc.And(Sc.Buffer.same(u, v, 3), S.Words.both(Nat.sub(Sl.Slice.links(two), 16n), u, 0, 16n, v, 0, 16n))), K.p2.snd(Spots.both(Con{Bottom(), Cells.shown(cs)}, u, v), Gc.And(Spots.both(S.Space.spans(y, s), u, v), Gc.And(Rest.both(l, s, u, v), Gc.And(Sc.Buffer.same(u, v, 3), S.Words.both(Nat.sub(Sl.Slice.links(two), 16n), u, 0, 16n, v, 0, 16n)))), w))), md, cp)),
         view.end(l, y, js, ks, s, t, u, v, two, x, (%e : Lane.view(l, y, _, s, u, v, two); w)))
 
 # The start: a lane that is at its call now
@@ -296,8 +351,8 @@ def rest.refl(l: Nat, s: S.Space, +v: Mm.Buffers, +n: U32, +e: {W.Size(v, 1) == 
 def view.refl(+l: Nat, +y: Rt.Layout, +ks: H.Spots(), +s: S.Space, +v: Mm.Buffers, +two: Nat, +n: U32, +e: {W.Size(v, 1) == Some{n} : Maybe<&2, U32>}) -> Lane.view(l, y, ks, s, v, v, two):
   (spots.refl(Con{Bottom(), ks}, v), (spots.refl(S.Space.spans(y, s), v), (rest.refl(l, s, v, n, e), ({==}, words.refl(Nat.sub(Sl.Slice.links(two), 16n), v, 0, 16n)))))
 
-def held.refl(+l: Nat, +y: Rt.Layout, +cs: S.Cells, +s: S.Space, +v: Mm.Buffers, +two: Nat, +n: U32, +e: {W.Size(v, 1) == Some{n} : Maybe<&2, U32>}) -> Lane.held(l, y, Cells.shown(cs), cs, s, S.Cells.mem(cs), v, v, two):
-  (((Nil{}, {==}), same.refl(Con{Bottom(), Cells.shown(cs)}, S.Cells.mem(cs))), view.refl(l, y, Cells.shown(cs), s, v, two, n, e))
+def held.refl(+l: Nat, +y: Rt.Layout, +cs: S.Cells, +s: S.Space, +v: Mm.Buffers, +two: Nat, +n: U32, +e: {W.Size(v, 1) == Some{n} : Maybe<&2, U32>}, cp: Cap.now(l, s, v, two)) -> Lane.held(l, y, Cells.shown(cs), cs, s, S.Cells.mem(cs), v, v, two):
+  ((((Nil{}, {==}), same.refl(Con{Bottom(), Cells.shown(cs)}, S.Cells.mem(cs))), cp), view.refl(l, y, Cells.shown(cs), s, v, two, n, e))
 
 # When the memory, the arrays and the code are the same buffers
 # --------------------------------------------------------------
@@ -330,10 +385,10 @@ def rest.moved(l: Nat, s: S.Space, +t: Mm.Buffers, +u: Mm.Buffers, +v: Mm.Buffer
 
 # control: that the words from the registers on are there too
 def held.moved(+l: Nat, +y: Rt.Layout, +ks: H.Spots(), +cs: S.Cells, +s: S.Space, +m: H.Mem(), +t: Mm.Buffers, +u: Mm.Buffers, +v: Mm.Buffers, +two: Nat, +e: Sc.Buffer.same(u, v, 1), +f: Sc.Buffer.same(u, v, 2), g: Sc.Buffer.same(u, v, 3),
-  control: S.Words.both(Nat.sub(Sl.Slice.links(two), 16n), t, 0, 16n, u, 0, 16n) -> S.Words.both(Nat.sub(Sl.Slice.links(two), 16n), t, 0, 16n, v, 0, 16n), h: Lane.held(l, y, ks, cs, s, m, t, u, two)) -> Lane.held(l, y, ks, cs, s, m, t, v, two):
+  control: S.Words.both(Nat.sub(Sl.Slice.links(two), 16n), t, 0, 16n, u, 0, 16n) -> S.Words.both(Nat.sub(Sl.Slice.links(two), 16n), t, 0, 16n, v, 0, 16n), md: Mode.goes(l, u, v, two), h: Lane.held(l, y, ks, cs, s, m, t, u, two)) -> Lane.held(l, y, ks, cs, s, m, t, v, two):
   match h:
-    case Tuple{a, Tuple{b, Tuple{c, Tuple{d, Tuple{x, z}}}}}:
-      (a, (spots.moved(Con{Bottom(), ks}, t, u, v, e, b), (spots.moved(S.Space.spans(y, s), t, u, v, e, c), (rest.moved(l, s, t, u, v, e, f, d), (buffer(t, u, v, 3, x, g), control(z))))))
+    case Tuple{Tuple{a, cp}, Tuple{b, Tuple{c, Tuple{d, Tuple{x, z}}}}}:
+      ((a, cap.to(l, s, u, v, two, cap.read(u, v, s, e), md, cp)), (spots.moved(Con{Bottom(), ks}, t, u, v, e, b), (spots.moved(S.Space.spans(y, s), t, u, v, e, c), (rest.moved(l, s, t, u, v, e, f, d), (buffer(t, u, v, 3, x, g), control(z))))))
 
 # A write in a place of others
 # ----------------------------

@@ -26,10 +26,10 @@ def Known(+e: U32, +k: U32, +me: U32, +md: U32, +a: U32, +rp: U32, +sp: U32, +rd
 
 # how many words a collection may keep, less than 64
 def Cap.exp() -> Sh.Exp:
-  G.Pick(Ma.Join(G.V(G.Me()), Ma.Join(Ma.Eq(G.V(G.Mode()), G.K(G.Mode.many())), Ma.Eq(G.V(G.Mode()), G.K(G.Mode.stop())))), G.K(0), G.K(24))
+  G.Pick(Ma.Join(G.V(G.Me()), Ma.Join(Ma.Eq(G.V(G.Mode()), G.K(G.Mode.many())), Ma.Join(Ma.Eq(G.V(G.Mode()), G.K(G.Mode.stop())), Ma.Eq(G.V(G.Mode()), G.K(G.Mode.new()))))), G.K(0), G.K(24))
 
 def Cap(+me: U32, +md: U32) -> U32:
-  Me.Pick(U32.or(me, U32.or(Me.Bit(U32.is_eq(md, G.Mode.many())), Me.Bit(U32.is_eq(md, G.Mode.stop())))), 0, 24)
+  Me.Pick(U32.or(me, U32.or(Me.Bit(U32.is_eq(md, G.Mode.many())), U32.or(Me.Bit(U32.is_eq(md, G.Mode.stop())), Me.Bit(U32.is_eq(md, G.Mode.new()))))), 0, 24)
 
 def Wrote(+e: U32, +x: U32, +z: U32, +z2: U32) -> St.Stores():
   [St.Store{1, z2, x}, St.Store{1, z, e}]

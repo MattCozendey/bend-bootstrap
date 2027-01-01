@@ -346,6 +346,39 @@ def takes.of(+bs: P.Bls(), +o: T.Offer, +fs: P.Fs(), +y: Fl.Val, g: Got(0n, bs, 
   (+k, (+ks, (+fit, l))) = g
   takes(T.Offer.beside(o), bs, fs, y, k, ks, fit, l, w)
 
+# The block of a frame that waits
+# -------------------------------
+
+def known.of(m: Maybe<&2, Fl.Block>, +bs: P.Bls(), +vs: Fl.Val, +fs: P.Fs(), n: V.Never(bs, Fl.Step.enter(m, Fl.Way.frame{}, vs, fs))) -> Hp.Ex(Fl.Block, b => {m == Some{b} : Maybe<&2, Fl.Block>}):
+  match m:
+    case Some{+b}:
+      (b, {==})
+    case None{}:
+      Empty.absurd(Hp.Ex(Fl.Block, b => {None{} == Some{b} : Maybe<&2, Fl.Block>}), n(0n)({==}))
+
+def known(f: Fl.Frame, +bs: P.Bls(), +gs: P.Fs(), h: Sigma<Fl.Val, y => V.Live(0n, bs, Fl.Step.ret(bs, y, Con{f, gs}))>) -> V.Known(bs, f):
+  match f:
+    case Fl.Frame{+g, +vs}:
+      (+y, l) = h
+      known.of(Fl.Block.find(bs, g), bs, Fl.Val.con{y, vs}, gs, l)
+
+def known.in(r: Nc.Beside, +bs: P.Bls(), +fs: P.Fs(), +f: Fl.Frame, +w: V.Waits.above(bs, T.Beside.go(r, fs), Nc.Beside.frames(r, fs), f), +k: Fl.Frame, +ks: P.Fs(), l: V.Live(1n, bs, Nc.Beside.start(r, Nc.Beside.values(r), Con{k, ks}))) -> V.Known(bs, f):
+  match r:
+    case Nc.Beside{+c, +e, _, +g, _, +zs}:
+      (+n, (+u, (+d, (+js, (+hs, (+s, +a)))))) = w
+      known(f, bs, P.On(hs, Con{k, ks}), ask.at(0n, bs, P.At(c, e, Nil{}, Con{k, ks}), n, js, f, P.On(hs, Con{k, ks}), l, stop.other(u, bs, c, e, n, d, js, f, hs, g, P.On(zs, fs), k, ks, s, a)))
+
+def known.got(+u: T.Offer, +bs: P.Bls(), +fs: P.Fs(), +f: Fl.Frame, +w: V.Waits.above(bs, T.Beside.go(T.Offer.beside(u), fs), Nc.Beside.frames(T.Offer.beside(u), fs), f), g: Got(1n, bs, u)) -> V.Known(bs, f):
+  (+k, (+ks, (_, l))) = g
+  known.in(T.Offer.beside(u), bs, fs, f, w, k, ks, l)
+
+def waited.known(+bs: P.Bls(), +s: Fl.Step, +f: Fl.Frame, l: @+k: Nat -> V.Live(k, bs, s), w: V.Waited(bs, s, f)) -> V.Known(bs, f):
+  match w:
+    case Inl{Tuple{+n, Tuple{+u, Tuple{+d, Tuple{+js, Tuple{+gs, +z}}}}}}:
+      known(f, bs, gs, ask.at(0n, bs, s, n, js, f, gs, l(1n), (u, (d, z))))
+    case Inr{Tuple{+u, Tuple{+fs, Tuple{Tuple{+k, +r}, +z}}}}:
+      known.got(u, bs, fs, f, z, real(k, 1n, bs, s, u, r, l(Need(k, 1n))))
+
 # LEMMA: a turn that is Live is right
 def live.right() -> V.Live.right():
-  +bs => +s => a => b => c => (a(0n), (+o => +r => w => wrong.not(bs, o, real.of(bs, s, o, r, b), w), +o => +fs => +y => +r => w => takes.of(bs, o, fs, y, real.of(bs, s, o, r, c), w)))
+  +bs => +s => a => b => c => d => (a(0n), (+o => +r => w => wrong.not(bs, o, real.of(bs, s, o, r, b), w), +o => +fs => +y => +r => w => takes.of(bs, o, fs, y, real.of(bs, s, o, r, c), w), +f => w => waited.known(bs, s, f, d, w)))

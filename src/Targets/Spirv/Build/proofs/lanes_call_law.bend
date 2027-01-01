@@ -280,7 +280,7 @@ def Lane(+g: N.Prog, +b: Bool, +k: Nat, +n: Nat, +size: U32, +kk: Nat, +tn: U32,
 
 # the call
 def Call(+g: N.Prog, +fx: Ss.Fix, +c: Ss.Call, +m: Ca.Words(), +x: S.Space, +hs: N.Halfs(), +y: S.Cpu, +e0: Mm.Buffers, +w: Mm.Buffers) -> Data:
-  K.P2(S.Placed(y), K.P2(Ca.Space(g, fx, m, x), K.P2(Ca.Places(g, m, x, e0), K.P2(Ca.Walk(g, c, m, x, hs, y, e0), Qu.Rides(N.Prog.two(g), e0, w)))))
+  K.P2(S.Placed(y), K.P2(Ca.Space(g, fx, m, x, e0), K.P2(Ca.Places(g, m, x, e0), K.P2(Ca.Walk(g, c, m, x, hs, y, e0), Qu.Rides(N.Prog.two(g), e0, w)))))
 
 # The save
 # --------
