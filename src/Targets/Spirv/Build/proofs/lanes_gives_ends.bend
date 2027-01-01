@@ -113,7 +113,7 @@ def sees(c: S.Cells, +id: Nat, +b: Bool) -> {Se.Cells.shown(St.Told(id, b, c)) =
 def told.of(+g: N.Prog, +k: Nat, +id: Nat, +b: Bool, +cl: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +h: La.Here, +e: {Ki.Prog(h) == g : N.Prog}, +l: {La.Here.l(h) == 1n+k : Nat}, st: Re.Step(g, 1n+k, Gt.Rc(id, b), [17], Nil{}, cl, St.Told(id, b, cl), u, w)) -> Wy.Moved(Some{cl}, Some{St.Told(id, b, cl)}, h, u):
   match st:
     case Tuple{_, Tuple{_, Tuple{x, _}}}:
-      At.moved(h, u, cl, St.Told(id, b, cl), Gt.Rc(id, b), (%Equal.sym(N.Prog, Ki.Prog(h), g, e) : Re.Cells.step(N.Prog.layout(_), La.Here.l(h), Gt.Rc(id, b), Nil{}, cl, St.Told(id, b, cl)); %Equal.sym(Nat, La.Here.l(h), 1n+k, l) : Re.Cells.step(N.Prog.layout(g), _, Gt.Rc(id, b), Nil{}, cl, St.Told(id, b, cl)); x), sees(cl, id, b))
+      At.moved(h, u, cl, St.Told(id, b, cl), Gt.Rc(id, b), (%Equal.sym(N.Prog, Ki.Prog(h), g, e) : Re.Cells.step(N.Prog.layout(_), La.Here.l(h), Gt.Rc(id, b), Nil{}, cl, St.Told(id, b, cl)); %Equal.sym(Nat, La.Here.l(h), 1n+k, l) : Re.Cells.step(N.Prog.layout(g), _, Gt.Rc(id, b), Nil{}, cl, St.Told(id, b, cl)); x), sees(cl, id, b), Inl{(%Equal.sym(Nat, La.Here.l(h), 1n+k, l) : {Nat.is_eq(_, 0n) == False{} : Bool}; {==})})
 
 def told(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +us: Mm.Buffers, +vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +cl: S.Cells, +id: Nat, +t: U32, +ds: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, h: Com(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs, cl, id, t, ds, v, w)) -> Wy.Moved(Some{cl}, Some{St.Told(id, Bool.not(c), cl)}, O.H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), cs):
   match h:

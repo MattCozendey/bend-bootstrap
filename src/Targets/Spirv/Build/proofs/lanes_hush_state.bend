@@ -1,7 +1,7 @@
-# The state stays, when the end of a lane changed only its words
-# ==============================================================
+# The state stays, when the clock of a lane is written
+# ====================================================
 #
-# The clauses of lanes_now.bend on all tasks, all records and all lanes, on top of lanes_still_lane.bend and lanes_still_task.bend. The number o of the lanes that are done is not changed here.
+# The clauses of lanes_now.bend on all tasks, all records and all lanes, on top of lanes_hush_lane.bend and lanes_hush_task.bend. The number o of the lanes that are done is not changed here.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K

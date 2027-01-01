@@ -1,7 +1,7 @@
-# The clauses of the state that say something of one task, when the end of a lane changed only its words
-# =======================================================================================================
+# The clauses of the state that say something of one task, when the clock of a lane is written
+# ============================================================================================
 #
-# As lanes_still_lane.bend, for the tasks: what a lane does that has one. l: the lane that ends; r: whether the next dispatch reads the bank 1; bs, cs: the buffers before and after.
+# As lanes_hush_lane.bend, for the tasks: what a lane does that has one. l: the lane that writes; r: whether the next dispatch reads the bank 1; bs, cs: the buffers before and after.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
