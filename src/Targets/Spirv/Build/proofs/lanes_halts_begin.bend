@@ -50,7 +50,7 @@ import ./lanes_halts_assemble.bend as As
 import ./lanes_halts_memory.bend as Om
 import ./lanes_halts_cap.bend as Cp
 import ./lanes_halts_here.bend as He
-import ./lanes_inside_clause.bend as Ic
+import ./lanes_shows_word.bend as Lsw
 import ./lanes_saves_on.bend as So
 import ./lanes_halts_same.bend as Sa
 import ./lanes_halts_check.bend as Hc
@@ -99,7 +99,7 @@ def view.low(n: Nat, +two: Nat, +v: Bs(), +bw: Bs(), +hn: Gc.Le(n, 48n), +sz: So
 # from the words that a call stands on to the real ones
 def ctl.call(+two: Nat, +u: Bs(), +v: Bs(), +bw: Bs(), +sz: So.Sized(two, v), +vw: S.View.of(bw, 0n, two, v), h: S.Words.both(Nat.sub(Gp.Slice.links(two), 16n), u, 0, 16n, v, 0, 16n)) -> Ne.Ctl(u, bw):
   +n = Nat.sub(Gp.Slice.links(two), 16n)
-  both.then(48n, 16n, bw, v, u, both.back(48n, 16n, v, bw, view.low(48n, two, v, bw, {==}, sz, vw)), both.back(48n, 16n, u, v, Nv2.less(n, 48n, u, 0, 16n, v, 0, 16n, Nv2.mono(16n, 64n, Gp.Slice.links(two), Ic.far(two, So.links.of(two, v, sz))), h)))
+  both.then(48n, 16n, bw, v, u, both.back(48n, 16n, v, bw, view.low(48n, two, v, bw, {==}, sz, vw)), both.back(48n, 16n, u, v, Nv2.less(n, 48n, u, 0, 16n, v, 0, 16n, Nv2.mono(16n, 64n, Gp.Slice.links(two), Lsw.links.low(Gp.Slice.links(two), So.links.of(two, v, sz))), h)))
 
 def space(+n: Lr.Nums, +start: Nat, +lim: Nat, +base: Nat, +od: Nat, +hp: Nat, +l: Nat, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +new: Spots(), +olds: Spots(), +v: Bs(), +u: Bs(), +e: Ne.Ctl(v, u), h: S.Space.at(n, v, Hs.First(start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds))) -> S.Space.at(n, u, Hs.First(start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds)):
   ((b1, (b2, (b3, (b4, (b5, (b6, (b7, (b8, _)))))))), (a2, (a3, (a4, (a5, a6))))) = h

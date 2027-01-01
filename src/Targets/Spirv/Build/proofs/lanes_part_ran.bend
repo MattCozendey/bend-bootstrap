@@ -72,7 +72,7 @@ def still(x: Hs.Spot, +q: Ck.Rule, +ev: I.Env, +c: Nt.Ins, +h: {Py.Calm(c) == Tr
 
 def no.gone(how: Isq.How, y: Hs.Spot, +ev: I.Env, +r: Nt.Res, h: Hs.Gone(how, y, ev, r), +s: Py.Still(r)) -> Empty:
   match how y h:
-    case Isq.How.jump{+f} Hs.Spot{+p, +g, +vs, +t, +oks} Tuple{_, +e}:
+    case Isq.How.jump{+f, _} Hs.Spot{+p, +g, +vs, +t, +oks} Tuple{_, +e}:
       (%e : Py.Still(_); s)
     case Isq.How.goto{+x, +some} Hs.Spot{+p, +g, +vs, +t, +oks} Tuple{_, +e}:
       (%e : Py.Still(_); s)
