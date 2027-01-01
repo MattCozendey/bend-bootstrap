@@ -195,7 +195,7 @@ def table.of(+n: Nat, +ds: List<&2, Bk.Def>, +small: Lc.Small(ds), +code: List<&
   +hh = Ld.host(Bg.Layout(), Ld.St(n, ds), Ld.Ps(n, ds, hs), Ld.MarksOf(n, ds, hs), {==})
   +v = Mr.valid.host(Se.Prog(c), V.Depths(), ms, hh, Lc.valid(n, ds, hs, small, ok, bs, True{}, ms, code, o, e))
   (hs, table.fits(bs, True{}, ms, c, code, in.env(c, V.Depths(), Lk2.Top(bs), Lk2.Places(bs, True{}), Lk2.Labels(bs, True{}), ms, Sv.Spirv.first(code), Ld.env(c, V.Depths(), bs, ms, code, v, o, e)),
-    back.in(Ld.St(n, ds), Ld.Ps(n, ds, hs), Lc.of.code(c, bs, True{}, ms, code, o, x)), Fr.lens(Ly.Source.here(nn, c), bs, nn, o, Fr.source.full(c, nn)), x))
+    back.in(Ld.St(n, ds), Ld.Ps(n, ds, hs), Lc.names.code(c, bs, True{}, ms, code, o, x)), Fr.lens(Ly.Source.here(nn, c), bs, nn, o, Fr.source.full(c, nn)), x))
 
 def marks.free(n: Nat, +i: Nat, +ps: Pl.Places, +ls: Lab.Labels, +ms: Re.Marks(), +ns: Re.Marks(), +v: Mm.Buffers, h: Places(n, i, Re.Nums{ps, ls, ms}, 5, v)) -> Places(n, i, Re.Nums{ps, ls, ns}, 5, v):
   match n h:
