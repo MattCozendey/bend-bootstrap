@@ -23,6 +23,7 @@ import ../../Shader/proofs/meaning.bend as Me
 import ./lanes_block.bend as Bl
 import ./lanes_done_parts.bend as Dp
 import ./lanes_done_way.bend as Dw
+import ./lanes_done_gfresh.bend as Gh
 import ./lanes_hops.bend as Hs
 import ./lanes_now.bend as N
 import ./lanes_part_hop.bend as Pp
@@ -149,15 +150,15 @@ def traps.to(+two: Nat, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +
   (+d2, (+w, (+js, (s, k)))) = h
   Dw.at(d0 => u0 => {Me.Read(u0, 0, 0) == Some{6} : Mu()}, d2, w, js, d1, u, gs, Tr.step.one(Tr.Act.turn{}, two, d, v, d2, w, js, d1, u, gs, s, t), k)
 
-def jump(a: Tr.Act, +rest: Acts(), +old: Bool, +waits: Bool, +q: Ck.Rule, +p: Dw.Part, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +gs: N.Halfs(), +e: S.Cpu, +y: Mm.Buffers, +ks: N.Halfs(), +t: Tr.Step(a, Dw.Part.two(p), d, v, d1, u, gs), z: S.Control.is(y, 0, 0), k: Tr.Track(rest, Dw.Part.two(p), d1, u, e, y, ks), s: Sy.Step.says(a, old, Sy.Is.more(rest), waits, q, Dw.Part.two(p), d, v, d1, u), fl: Pl.Flags(a, Dw.Part.two(p), d, v), n: Nops(a, Dw.Part.two(p), d, v)) ->
+def jump(a: Tr.Act, +rest: Acts(), +old: Bool, +waits: Bool, +q: Ck.Rule, +p: Dw.Part, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +gs: N.Halfs(), +e: S.Cpu, +y: Mm.Buffers, +ks: N.Halfs(), +t: Tr.Step(a, Dw.Part.two(p), d, v, d1, u, gs), +ng: {gs == Nil{} : N.Halfs()}, z: S.Control.is(y, 0, 0), k: Tr.Track(rest, Dw.Part.two(p), d1, u, e, y, ks), s: Sy.Step.says(a, old, Sy.Is.more(rest), waits, q, Dw.Part.two(p), d, v, d1, u), fl: Pl.Flags(a, Dw.Part.two(p), d, v), n: Nops(a, Dw.Part.two(p), d, v)) ->
   Dp.Jump(a, Dw.call.of(p), Dw.Part.prog(p), d, v, d1):
   match a t s fl n:
     case Tr.Act.host{_} _ _ _ _:
       Unit{}
     case Tr.Act.bulk{_, _} _ _ _ _:
       Unit{}
-    case Tr.Act.turn{} _ _ fl0 Inl{h}:
-      (fl0, Inl{h})
+    case Tr.Act.turn{} +t0 _ Tuple{fl0, fl1} Inl{h}:
+      ((fl0, Gh.fresh(Dw.Part.two(p), d, v, d1, u, gs, ng, fl1, t0)), Inl{h})
     case Tr.Act.turn{} +t0 +s0 _ Inr{h}:
       Empty.absurd(Dp.Jump(Tr.Act.turn{}, Dw.call.of(p), Dw.Part.prog(p), d, v, d1), six(rest, old, waits, q, Dw.Part.two(p), d, v, d1, u, e, y, ks, traps.to(Dw.Part.two(p), d, v, d1, u, gs, t0, h), z, k, s0))
 
@@ -222,7 +223,7 @@ def counted(+a: Tr.Act, +rest: Acts(), +waits: Bool, +two: Nat, +d: S.Cpu, +v: M
 def told(+a: Tr.Act, +rest: Acts(), +old: Nat, +waits: Bool, +b: Bool, +q: Ck.Rule, +p: Dw.Part, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +gs: N.Halfs(), +e: S.Cpu, +y: Mm.Buffers, +ks: N.Halfs(), +f: {Dw.call.of(p) == False{} : Bool}, +t: Tr.Step(a, Dw.Part.two(p), d, v, d1, u, gs), +n: {gs == Nil{} : N.Halfs()}, z: S.Control.is(y, 0, 0), k: Tr.Track(rest, Dw.Part.two(p), d1, u, e, y, ks),
   +s: Sy.Step.says(a, Sy.Is.old(old), Sy.Is.more(rest), waits, q, Dw.Part.two(p), d, v, d1, u), g: Sy.Places.same(Pj.Places(p), v, u), w: Sy.Waits(a, waits, v, u, b), l: Wy.Looks(a, Dw.Part.two(p), d, v), c: Bool.pick(Data, b, Unit, N.Counted(u)), m: Wy.Count.true(u, 38, 2), fl: Pl.Flags(a, Dw.Part.two(p), d, v), o: Nops(a, Dw.Part.two(p), d, v)) ->
   Pj.Told(a, Sy.Is.old(old), Sy.Is.more(rest), p, waits, b, d, v, d1, u):
-  (((%n : Tr.Step(a, Dw.Part.two(p), d, v, d1, u, _); t), gate(p, d, f)), ((says.all(a, Sy.Is.old(old), Sy.Is.more(rest), waits, q, Dw.Part.two(p), d, v, d1, u, s), g), (w, ((l, jumps(a, p, d, v, d1, f, jump(a, rest, Sy.Is.old(old), waits, q, p, d, v, d1, u, gs, e, y, ks, t, z, k, s, fl, o))), both(b, u, c, m)))))
+  (((%n : Tr.Step(a, Dw.Part.two(p), d, v, d1, u, _); t), gate(p, d, f)), ((says.all(a, Sy.Is.old(old), Sy.Is.more(rest), waits, q, Dw.Part.two(p), d, v, d1, u, s), g), (w, ((l, jumps(a, p, d, v, d1, f, jump(a, rest, Sy.Is.old(old), waits, q, p, d, v, d1, u, gs, e, y, ks, t, n, z, k, s, fl, o))), both(b, u, c, m)))))
 
 def last(+a0: Tr.Act, +rest: Acts(), +old: Nat, +p: Dw.Part, +waits: Bool, +b: Bool, +q: Ck.Rule, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +gs: N.Halfs(), +e: S.Cpu, +y: Mm.Buffers, +ks: N.Halfs(), -H: Data, +f: {Dw.call.of(p) == False{} : Bool}, +z: S.Control.is(y, 0, 0), +t: Tr.Step(a0, Dw.Part.two(p), d, v, d1, u, gs), +k: Tr.Track(rest, Dw.Part.two(p), d1, u, e, y, ks), +n: {gs == Nil{} : N.Halfs()},
   o: Nops(a0, Dw.Part.two(p), d, v), h: H, s1: Sy.Step.says(a0, Sy.Is.old(old), Sy.Is.more(rest), waits, q, Dw.Part.two(p), d, v, d1, u), g: Sy.Places.same(Pj.Places(p), v, u), w: Sy.Waits(a0, waits, v, u, b), s2: Sy.Says(rest, Nat.sub(old, 1n), b, q, Pj.Places(p), Dw.Part.two(p), d1, u),

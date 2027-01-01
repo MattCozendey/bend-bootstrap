@@ -190,7 +190,16 @@ def Back.touch(-Of: So.Rel()) -> Type:
 def Resume.touch(-Of: So.Rel()) -> Type:
   Passes.touch(Of, At.resume())
 
+# what the lane is at x, when it goes on from there
+def Goes.on(+h: L.Here, +x: Me.St, +u: Me.St, +a: S.All, +i: N.Far) -> Data:
+  Gc.Alt(Gc.And(I.Works(h, x), I.New(False{}, h, x, u, a, i)), Gc.Alt(At.back()(h)(x)(u)(a)(i), At.resume()(h)(x)(u)(a)(i)))
+
+# How the lane came to x, its last state: by the pass that decides, or by its last step. z: what it saves there. When its work failed, the last code writes the records of its entries, and only the state before says which ones these are
+def Last(-Of: So.Rel(), +h0: L.Here, +c0: Cells(), +ds: D.Deals(), +h: L.Here, +w: Cells(), +zs: Zo.Zones(), +x: Me.St, +z: Me.St, +b: S.All, +k: N.Far) -> Data:
+  Gc.Alt(Hp.Ex(Me.St, y => Hp.Ex(Me.St, u => Hp.Ex(Cells(), c => Gc.And(Ch.Began(h, w, y, u, c), Gc.And(L.Pass(L.Here.n(h), y, x), Wy.Ends(h, u, c, x, z, b, k)))))),
+    Hp.Ex(Me.St, y => Hp.Ex(Me.St, u => Hp.Ex(Cells(), c => Hp.Ex(S.All, a => Hp.Ex(N.Far, i => Hp.Ex(Nat, j => Gc.And(Stand(True{}, Of, h0, c0, ds, h, w, zs, u, c, a, i), Gc.And(Goes.on(h, y, u, a, i), Gc.And(L.Turns(1n+j, L.Here.n(h), y, x), Gc.Alt(Ki.Ends(h, c, a, u, x, z, b, k), Wy.Went.ends(h, c, a, u, x, z, b, k))))))))))))
+
 # LAW, open. The last code
 def End.touch(-Of: So.Rel()) -> Type:
   @+e: Bool -> @+h0: L.Here -> @+c0: Cells() -> @+ds: D.Deals() -> @+h: L.Here -> @+w: Cells() -> @+zs: Zo.Zones() -> @+x: Me.St -> @+u: Me.St -> @+c: Cells() -> @+a: S.All -> @+i: N.Far -> Stand(e, Of, h0, c0, ds, h, w, zs, u, c, a, i) ->
-    L.Stopped(L.Here.n(h), x) -> I.New(True{}, h, x, u, a, i) -> Sl.Ending(h, x, zs)
+    Last(Of, h0, c0, ds, h, w, zs, x, u, a, i) -> L.Stopped(L.Here.n(h), x) -> I.New(True{}, h, x, u, a, i) -> Sl.Ending(h, x, zs)

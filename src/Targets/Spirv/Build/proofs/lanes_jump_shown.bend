@@ -14,6 +14,7 @@ import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Select/proofs/run_flow.bend as Rf
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../Compiler/Select/proofs/lanes_fork.bend as Fo
+import ./lanes_small.bend as Sm
 import ./lanes_state.bend as T
 import ./lanes_tasks_steps.bend as G
 import ./lanes_tasks_gets.bend as I
@@ -417,24 +418,25 @@ def At.jump(+v: Fl.Val) -> Fl.State:
   Fl.State{Fl.Code.jump{Sh.H(), Nil{}}, Sh.One(v), [Fl.Frame{Sh.G(), Sh.One(v)}]}
 
 def begin() -> All.of([Sh.Task.a(Nil{})], Nil{}):
-  (Sh.shown.check(), (((Unit{}, Sh.held.a()), Unit{}), Sh.held.a()))
+  +w = {Sm.few(Sh.Bs(), Sh.Start(), Sh.Call.a(), {==}) : Sm.Small(Sh.Bs(), Sh.Start(), Sh.Call.a())}
+  (Sh.shown.check(), (((Unit{}, (Sh.held.a(), w)), Unit{}), (Sh.held.a(), w)))
 
 # the first lane makes an offer of F
 def offers() -> All.of([First(Sh.Call.a())], Nil{}):
-  Pj.jump()(Sh.Bs(), Sh.Start(), J.Jump.offers{None{}, 0n, Sh.Call.a(), Nil{}, 1n, Sh.Off(), Nil{}}, Nil{}, Nil{}, Nil{}, Ck(), right(), begin(), (Sh.fine.off(), (((Nil{}, {==}), {==}), {==})))
+  Pj.jump()(Sh.Bs(), Sh.Start(), J.Jump.offers{None{}, 0n, Sh.Call.a(), Nil{}, 1n, Sh.Off(), Nil{}}, Nil{}, Nil{}, Nil{}, Ck(), right(), begin(), (Sh.fine.off(), (((Nil{}, {==}), {==}), {==})), Unit{})
 
 # the lane 1 takes it
 def takes() -> All.of([First(Sh.Call.a()), Sh.Helper()], Nil{}):
-  Pj.jump()(Sh.Bs(), Sh.Start(), J.Jump.takes{None{}, T.Hand.runs{0n}, T.Point.call{Sh.Call.a()}, Nil{}, 1n, Sh.Off(), T.Phase.open{}, Nil{}, Nil{}, 1n}, Nil{}, Nil{}, Nil{}, Ck(), right(), offers(), ({==}, ({==}, {==})))
+  Pj.jump()(Sh.Bs(), Sh.Start(), J.Jump.takes{None{}, T.Hand.runs{0n}, T.Point.call{Sh.Call.a()}, Nil{}, 1n, Sh.Off(), T.Phase.open{}, Nil{}, Nil{}, 1n}, Nil{}, Nil{}, Nil{}, Ck(), right(), offers(), ({==}, ({==}, {==})), Unit{})
 
 # and comes to the call beside
 def enters() -> All.of([First(Sh.Call.a()), Other(Sh.Call.h(Fl.Val.opq{}))], Nil{}):
-  Pj.jump()(Sh.Bs(), Sh.Start(), J.Jump.enters{1n, Sh.Off(), Nil{}, 1n, Sh.Call.h(Fl.Val.opq{}), 1n, At.jump(Fl.Val.opq{}), Nil{}}, [First(Sh.Call.a())], Nil{}, Nil{}, Ck(), right(), takes(), (Sh.comes.off(), (({==}, ({==}, Inl{{==}})), ({==}, {==}))))
+  Pj.jump()(Sh.Bs(), Sh.Start(), J.Jump.enters{1n, Sh.Off(), Nil{}, 1n, Sh.Call.h(Fl.Val.opq{}), 1n, At.jump(Fl.Val.opq{}), Nil{}}, [First(Sh.Call.a())], Nil{}, Nil{}, Ck(), right(), takes(), (Sh.comes.off(), (({==}, ({==}, Inl{{==}})), ({==}, {==}))), Unit{})
 
 # A gave 5 to F
 def runs() -> All.of([First(Sh.Call.f()), Other(Sh.Call.h(Fl.Val.opq{}))], Nil{}):
   Pj.jump()(Sh.Bs(), Sh.Start(), J.Jump.runs{None{}, 0n, Sh.Call.a(), Sh.Call.f(), 0n, Fl.State{Fl.Code.ret{Fl.Atom.imm{Sh.Five()}}, Fl.Val.nil{}, [Sh.Fr()]}, Open(), Nil{}}, Nil{}, [Other(Sh.Call.h(Fl.Val.opq{}))], Nil{}, Ck(), right(), enters(),
-    ((({==}, (Nil{}, {==})), ({==}, Inl{{==}})), (({==}, {==}), Inl{{==}})))
+    ((({==}, (Nil{}, {==})), ({==}, Inl{{==}})), (({==}, {==}), Inl{{==}})), Unit{})
 
 # the call beside is the one that the lane 1 has: the first lane parks
 def bes.eq(n: Nat, +r: Nc.Beside, h: {Nc.Frame.beside(n, Sh.Bs(), [0n], Sh.Fr(), Sh.Five()) == Some{r} : Maybe<&2, Nc.Beside>}) -> {r == Sh.Bes(Sh.Five()) : Nc.Beside}:
@@ -450,20 +452,20 @@ def parks.of(h: J.Jump.gives(J.Jump.waits{None{}, 0n, Sh.Five(), 1n, Sh.Off(), T
   m
 
 def parks() -> All.of([Sh.Parked(), Other(Sh.Call.h(Fl.Val.opq{}))], Nil{}):
-  parks.of(Pj.jump()(Sh.Bs(), Sh.Start(), J.Jump.waits{None{}, 0n, Sh.Five(), 1n, Sh.Off(), T.Phase.open{}, Nil{}, Sh.Call.h(Sh.Five()), 1n, At.jump(Sh.Five()), Nil{}}, Nil{}, [Other(Sh.Call.h(Fl.Val.opq{}))], Nil{}, Ck(), right(), runs(), (Sh.comes.off(), (({==}, ({==}, Inl{{==}})), (({==}, {==}), {==})))))
+  parks.of(Pj.jump()(Sh.Bs(), Sh.Start(), J.Jump.waits{None{}, 0n, Sh.Five(), 1n, Sh.Off(), T.Phase.open{}, Nil{}, Sh.Call.h(Sh.Five()), 1n, At.jump(Sh.Five()), Nil{}}, Nil{}, [Other(Sh.Call.h(Fl.Val.opq{}))], Nil{}, Ck(), right(), runs(), (Sh.comes.off(), (({==}, ({==}, Inl{{==}})), (({==}, {==}), {==}))), Unit{}))
 
 # H gives 7 in the lane 1
 def gives() -> All.of([Sh.Parked(), Other(Sh.Call.g(Fl.Val.opq{}))], Nil{}):
   Pj.jump()(Sh.Bs(), Sh.Start(), J.Jump.runs{Some{T.Own{1n, Sh.Off(), Nil{}}}, 1n, Sh.Call.h(Fl.Val.opq{}), Sh.Call.g(Fl.Val.opq{}), 0n, Fl.State{Fl.Code.ret{Fl.Atom.imm{Sh.Seven()}}, Fl.Val.nil{}, [Fl.Frame{Sh.G(), Sh.One(Fl.Val.opq{})}]}, Nil{}, Nil{}}, [Sh.Parked()], Nil{}, Nil{}, Ck(), right(), parks(),
-    ((({==}, (Nil{}, {==})), ({==}, Inl{{==}})), (({==}, {==}), Inl{{==}})))
+    ((({==}, (Nil{}, {==})), ({==}, Inl{{==}})), (({==}, {==}), Inl{{==}})), Unit{})
 
 # this is the value of the offer, and the lane 1 is free
 def said() -> All.of([Sh.Parked()], [T.Said{1n, Sh.Off(), Sh.Seven()}]) & J.Lane.none([Sh.Parked()], 1n):
-  Pj.jump()(Sh.Bs(), Sh.Start(), J.Jump.said{1n, Sh.Off(), Nil{}, 1n, Sh.Seven(), Nil{}}, [Sh.Parked()], Nil{}, Nil{}, Ck(), right(), gives(), (2n, ({==}, ((Nil{}, {==}), (Nil{}, {==})))))
+  Pj.jump()(Sh.Bs(), Sh.Start(), J.Jump.said{1n, Sh.Off(), Nil{}, 1n, Sh.Seven(), Nil{}}, [Sh.Parked()], Nil{}, Nil{}, Ck(), right(), gives(), (2n, ({==}, ((Nil{}, {==}), (Nil{}, {==})))), Unit{})
 
 def gets.of(h: All.of([Sh.Parked()], [T.Said{1n, Sh.Off(), Sh.Seven()}]) & J.Lane.none([Sh.Parked()], 1n)) -> All.of([T.Task{None{}, T.Hand.runs{0n}, T.Point.call{Sh.Call.g(Sh.Five())}, Nil{}}], Nil{}) & J.Ids.none(Nil{}, 1n):
   (m, _) = h
-  Pj.jump()(Sh.Bs(), Sh.Start(), J.Jump.gets{None{}, T.Hand.parks{}, 1n, Sh.Off(), Sh.Bes(Sh.Five()), Nil{}, Nil{}, 0n, Sh.Off(), Sh.Seven(), Nil{}, Nil{}}, Nil{}, Nil{}, [T.Said{1n, Sh.Off(), Sh.Seven()}], Ck(), right(), m, ({==}, ({==}, Inr{{==}})))
+  Pj.jump()(Sh.Bs(), Sh.Start(), J.Jump.gets{None{}, T.Hand.parks{}, 1n, Sh.Off(), Sh.Bes(Sh.Five()), Nil{}, Nil{}, 0n, Sh.Off(), Sh.Seven(), Nil{}, Nil{}}, Nil{}, Nil{}, [T.Said{1n, Sh.Off(), Sh.Seven()}], Ck(), right(), m, ({==}, ({==}, Inr{{==}})), Sm.few(Sh.Bs(), Sh.Start(), Sh.Call.g(Sh.Five()), {==}))
 
 # THE FIRST LANE GOES ON WITH IT, from the frame G with 5 and 7
 def gets() -> All.of([T.Task{None{}, T.Hand.runs{0n}, T.Point.call{Sh.Call.g(Sh.Five())}, Nil{}}], Nil{}) & J.Ids.none(Nil{}, 1n):
@@ -472,4 +474,4 @@ def gets() -> All.of([T.Task{None{}, T.Hand.runs{0n}, T.Point.call{Sh.Call.g(Sh.
 # or nobody will say it: then the first lane makes the call H itself, with 5, and has no entry for it
 def again() -> All.of([T.Task{None{}, T.Hand.runs{0n}, T.Point.call{Sh.Call.h(Sh.Five())}, Nil{}}, Other(Sh.Call.h(Fl.Val.opq{}))], Nil{}):
   Pj.jump()(Sh.Bs(), Sh.Start(), J.Jump.again{None{}, T.Hand.parks{}, 1n, Sh.Off(), Sh.Bes(Sh.Five()), Nil{}, Nil{}, 0n, Sh.Call.h(Sh.Five())}, Nil{}, [Other(Sh.Call.h(Fl.Val.opq{}))], Nil{}, Ck(), right(), parks(),
-    (((1n, ({==}, (Nil{}, {==}))), ((Nil{}, {==}), (At.jump(Sh.Five()), ((0n, ({==}, (Nil{}, {==}))), Inl{{==}})))), (({==}, {==}), ({==}, Inr{{==}}))))
+    (((1n, ({==}, (Nil{}, {==}))), ((Nil{}, {==}), (At.jump(Sh.Five()), ((0n, ({==}, (Nil{}, {==}))), (Sh.Call.h(Sh.Five()), ({==}, {==})))))), (({==}, {==}), ({==}, Inr{{==}}))), Sm.few(Sh.Bs(), Sh.Start(), Sh.Call.h(Sh.Five()), {==}))

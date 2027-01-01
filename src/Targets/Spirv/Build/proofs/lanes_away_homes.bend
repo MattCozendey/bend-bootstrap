@@ -55,10 +55,13 @@ def End() -> Data:
 def Keep() -> L.Sets():
   [L.Known{G.Stage(), 0}, L.Known{G.Base(), 0}, L.Known{G.Fail(), 0}, L.Known{G.Goes(), 0}, L.Known{G.Again(), 0}, L.Known{G.Late.var(), 0}, L.Known{G.Mode(), G.Mode.many()}]
 
-def keep.of(+two: Nat, +b: Bool, +p: U32, +k: Nat, +ea: U32, +rv: U32, +q: Bool, +fr: U32, +pc: U32, +us: Xs(), h: Am.Ready(two, b, p, k, 0, ea, rv, q, fr, pc, us)) -> L.Has.all(Keep(), us):
+def keep.aged(+two: Nat, +b: Bool, +p: U32, +k: Nat, +g: Nat, +ea: U32, +rv: U32, +q: Bool, +fr: U32, +pc: U32, +us: Xs(), h: Am.Aged(two, b, p, k, g, 0, ea, rv, q, fr, pc, us)) -> L.Has.all(Keep(), us):
   match h:
     case Tuple{_, Tuple{Tuple{_, Tuple{+bb, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+lt, Tuple{_, Tuple{+fa, Tuple{+go, Tuple{+ag, _}}}}}}}}}}}}, Tuple{+sg, Tuple{_, Tuple{+mo, _}}}}}:
       (sg, (bb, (fa, (go, (ag, (lt, (mo, Unit{})))))))
+
+def keep.of(+two: Nat, +b: Bool, +p: U32, +k: Nat, +ea: U32, +rv: U32, +q: Bool, +fr: U32, +pc: U32, +us: Xs(), h: Am.Ready(two, b, p, k, 0, ea, rv, q, fr, pc, us)) -> L.Has.all(Keep(), us):
+  keep.aged(two, b, p, k, k, ea, rv, q, fr, pc, us, h)
 
 def keep.runs(o: Bool, +e: {o == False{} : Bool}, +links: Nat, +own: Nat, +us: Xs(), +r: L.Room(us), +h: L.Has.all(Keep(), us)) -> L.Has.all(Keep(), L.Puts(V.Un(P.Sets(o), P.Areas(links, own)), us)):
   match o e:
