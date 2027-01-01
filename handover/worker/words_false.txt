@@ -1,6 +1,6 @@
-Words.law of lanes_more_whole.bend is FALSE as written: three counterexamples
+Words.law of lanes_more_whole.bend is FALSE as written: four counterexamples
 ===========================================================================
-(words_case.bend: `no`, `pages` and `count` give Empty from the law; 38 found, 0 refused with our own solver, when it stands beside lanes_more_whole.bend)
+(words_case.bend: `no`, `pages`, `count` and `end` give Empty from the law; 49 found, 0 refused with our own solver, when it stands beside lanes_more_whole.bend)
 
 ONE     A HELPER WRITES A REGISTER WITH AN OPERATION THAT IS NOT `set` (clause Stays of Still)
 STATE   l = 1, two = 8, the depth 1. Blank holds: all those words are 0.
@@ -16,8 +16,12 @@ THREE   THE FIRST LANE STORES AT AN ADDRESS THAT IS NO MULTIPLE OF 8 (clause Cou
 RUN     l = 0, and the word that counts the watched frames is the word 0 of the memory (any other is the same). One turn: `store` of 7 at the address 4. It stores the halves 1 and 2, so the high half of the count is 7.
 WHY     `counts` of Turn.more asks that the high half of the value is 0. Here the low half of the value goes there.
 
+FOUR    THE FIRST LANE PUTS THE END OF THE MEMORY WHERE NO WORD OF 64 BITS STARTS (clause Ends of Still)
+RUN     l = 0. One turn: `set` of the register 14 to 2. Sy.Ends asks for the address of a word (Cc.Adr), so for a multiple of 8.
+WHY     `ends` of Turn.more asks that the end does not fall and that its high half is 0.
+
 TRUE    By reading: the value of an operation goes to a local of the frame, which is at the word 128 or behind it. A register is written by Op.set.
 
-        The address of the count is a multiple of 8.
+        The address of the count, and the end of the memory, are multiples of 8.
 
-PROPOSED  Three changes of Mo.Turn.more (Machine/proofs/host/more.bend, it belongs to WALKS): GAP 1, GAP 2 and GAP 3 of handover/gaps/WORDS.txt.
+PROPOSED  Four changes of Mo.Turn.more (Machine/proofs/host/more.bend, it belongs to WALKS): GAP 1 to GAP 4 of handover/gaps/WORDS.txt.
