@@ -1,7 +1,7 @@
 # The runs of a lane that collects, in the whole memory
 # =====================================================
 #
-# As low_seen.bend, for a lane whose piece ends before the memory does. The rule here also forbids each word behind the piece (the n9 words from the end of its pg9 pages on), but a load may see the places seen9, also a shut one, and the word 0 is free (Off). FACT lift: a run that
+# As low_seen.bend, for a lane whose piece ends before the memory does. The rule here also forbids each word behind the piece (the n9 words from the end of its pg9 pages on), but a load may see the places seen9, also a shut one, and the word 0 may be stored (Off) but not loaded. FACT lift: a run that
 # keeps the rule of low_seen.bend in a memory of no more than pg9 pages keeps this one. Made by handover/inside/wide_seen.py from low_seen.bend
 
 import Base
