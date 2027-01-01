@@ -392,7 +392,7 @@ def write.at(a: Bool, +two: Nat, +thirty: Bool, +eight: Bool, +waits: Bool, +b: 
   match a:
     case True{}:
       %Equal.sym(U32, b, 0, U3.u32.eq(b, 0, ea)) : Yes(Bool.not(Dl.Is.past(Fr(two, thirty, eight, waits), _, i)))
-      not.past(Sl.Slice.links(two), U32.to_nat(i), Re.under(two, i, f, K.and.r(Bool.not(Ls.Among([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53, 40, 41, 54, 55, 5], i)), Ls.Under(Gr.U(two), i), m)))
+      not.past(Sl.Slice.links(two), U32.to_nat(i), Re.under(two, i, f, K.and.r(Bool.not(Ls.Among([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53, 40, 41, 54, 55, 5, 64, 65], i)), Ls.Under(Gr.U(two), i), m)))
     case False{}:
       not.of(Dl.Is.past(Fr(two, thirty, eight, waits), b, i), past.no(Fr(two, thirty, eight, waits), b, i, ea))
 

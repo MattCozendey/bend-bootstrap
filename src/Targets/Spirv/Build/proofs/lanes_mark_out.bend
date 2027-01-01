@@ -189,12 +189,12 @@ def Known(+nr: Ck.Rule, +b: Bool, +ev: I.Env, +bk: Bool, +pc0: U32, +vs0: Ss.Ws(
   K.P2(K.P2(Re.Place.at(I.Env.n(ev), Wa.Fun(b), at), Ly.Lead(Wa.Fun(b), m0, at, to)), K.P2(Iq.EnvOk(nr, ev, I.Cal{bk, pc0, vs0, cs}, m0, Ma0.Depth(ev, b)), I.CodeOk(I.Env.at(ev, Wa.Fun(b)), Qt.Body(b), Cd.Out{0, Nv.Wds.length(us), Nil{}}, us, m0, U32.add(to, 1), kc, Ma0.Depth(ev, b))))
 
 def placed(+nr: Ck.Rule, +b: Bool, +ev: I.Env, +bk: Bool, +pc0: U32, +vs0: Ss.Ws(), +cs: List<&2, Fr.Saved>, +us: Ss.Ws(), +m0: Mm.Buffers, +at: U32, +to: U32, +kc: U32, +pg: Nat, +cap: Ft.Cap(Gc.Pages.most(), Lf.Words(pg)), +el: {Ma0.Len(b) == Nv.Wds.length(us) : Nat}, h: Known(nr, b, ev, bk, pc0, vs0, cs, us, m0, at, to, kc)) -> Ru.Placed(nr, b, I.Env.at(ev, Wa.Fun(b)), Fr.Saved{pc0, bk, vs0}, cs, pg, at, kc, m0, to):
-  ((+pl, +ld), (((+hm, (+pe, (_, (_, +dp)))), (_, +as)), +co)) = h
-  ((((host.in(ev, Wa.Fun(b), hm), Iw.pe.in(ev, Wa.Fun(b), m0, pe)), (dp, as)), (cap, pl)), (ld, (%Equal.sym(Nat, Ma0.Len(b), Nv.Wds.length(us), el) : Ma0.Code(I.Env.at(ev, Wa.Fun(b)), Qt.Body(b), _, m0, U32.add(to, 1), kc, Ma0.Depth(ev, b)); co)))
+  ((+pl, +ld), (((+hm, (+pe, (_, (_, +dp)))), (_, (+as, +hl))), +co)) = h
+  ((((host.in(ev, Wa.Fun(b), hm), Iw.pe.in(ev, Wa.Fun(b), m0, pe)), ((dp, hl), as)), (cap, pl)), (ld, (%Equal.sym(Nat, Ma0.Len(b), Nv.Wds.length(us), el) : Ma0.Code(I.Env.at(ev, Wa.Fun(b)), Qt.Body(b), _, m0, U32.add(to, 1), kc, Ma0.Depth(ev, b)); co)))
 
 def known.done(+nr: Ck.Rule, +b: Bool, +ev: I.Env, +bk: Bool, +pc0: U32, +vs0: Ss.Ws(), +cs: List<&2, Fr.Saved>, +us: Ss.Ws(), +m0: Mm.Buffers, +at: U32, +to: U32, +kc: U32, h: Known(nr, b, ev, bk, pc0, vs0, cs, us, m0, at, to, kc)) -> K.P2(Kq.Done(m0), Iq.Ask(nr, I.Env.fs(ev))):
-  (_, ((_, a), _)) = h
-  a
+  (_, ((_, (a, (b2, _))), _)) = h
+  (a, b2)
 
 # the word of the call, and the room of the frames
 def Frames(+ev: I.Env, +pc0: U32, +vs0: Ss.Ws(), +cs: List<&2, Fr.Saved>, +m0: Mm.Buffers) -> Data:
@@ -308,8 +308,8 @@ def body.is(b: Bool, +fs: List<&2, Nt.Fun>, +f0: Nt.Fn, +ar: Nat, +body: Nt.Ins,
       body.by(fs, Nt.Fn.rt{12n}, f0, ar, body, Nt.Fun{Nt.Fn.rt{12n}, 2n, Rl.Slide.code()}, h0, s)
 
 def runs.of(+nr: Ck.Rule, +ev: I.Env, +cl: I.Cal, +m: Mm.Buffers, +d: Nat, h: Iq.EnvOk(nr, ev, cl, m, d)) -> K.P2(Kq.Done(m), Iq.Ask(nr, I.Env.fs(ev))):
-  (_, a) = h
-  a
+  (_, (a, (b, _))) = h
+  (a, b)
 
 def runs.in(+nr: Ck.Rule, +fs: List<&2, Nt.Fun>, +m: Mm.Buffers, h: K.P2(Kq.Done(m), Iq.Ask(nr, fs))) -> Iq.Runs(fs):
   (_, (_, r)) = h

@@ -118,9 +118,9 @@ def Grown(+y: Rt.Layout, cs: S.Cells, cs2: S.Cells) -> Data:
       Gc.And(Gc.And(S.Cells.fine(y, S.Cells{m, shown, notes, ss}), S.Cells.fine(y, S.Cells{m2, shown2, notes2, ss2})), Gc.And({P.Lanes.less(ss, 0n) == P.Lanes.less(ss2, 0n) : List<&2, S.Lane>},
         Gc.And(Gc.And(Re.Notes.step(notes, notes2, Re.Own.all(ss, 0n, y)), Re.All.had(notes, notes2)), S.Wrote(m, m2, Re.Own.all(ss, 0n, y)))))
 
-# one change, in which the lane may take its piece
+# one change, in which the lane may take its piece. A lane that gives its task up says so in the record that it waits for
 def Once(+h: L.Here, +u: Mm.Buffers, +cs: S.Cells, +ds: S.Cells) -> Data:
-  Hp.Ex(List<&2, Gc.Spot>, gone => Gc.And(Re.Cells.step(N.Prog.layout(Ki.Prog(h)), L.Here.l(h), Nil{}, gone, cs, ds), Re.Gone.right(L.Here.l(h), Ki.Prog(h), gone, cs, u)))
+  Ki.Moved(h, u, cs, ds)
 
 # u: the buffers before. Only the first lane ends a stop
 def Moved(w: Cells(), z: Cells(), +h: L.Here, +u: Mm.Buffers) -> Data:
@@ -146,18 +146,24 @@ def Mine(h: S.Hand, +l: Nat) -> Data:
     case S.Hand.left{}:
       Empty
 
-# the same work, with entries that were there
+# the same work, with the offers that were there, or none. An offer may be given to another lane now
 def Again(t: S.Task, x: S.Task) -> Data:
   match t x:
     case S.Task{+own, _, _, +es} S.Task{+own2, _, _, +fs}:
-      Gc.And({own2 == own : Maybe<&2, S.Own>}, Gc.Alt({fs == es : List<&2, S.Entry>}, {fs == Nil{} : List<&2, S.Entry>}))
+      Gc.And({own2 == own : Maybe<&2, S.Own>}, Gc.Alt({S.Entries.ids(fs) == S.Entries.ids(es) : List<&2, Nat>}, {fs == Nil{} : List<&2, S.Entry>}))
+
+# the lane l said that it goes, and now it has gone: the task is left as it was
+def Gave(t: S.Task, +l: Nat, +x: S.Task) -> Data:
+  match t:
+    case S.Task{+own, +h, +p, +es}:
+      Gc.And({h == S.Hand.leaves{l} : S.Hand}, {x == S.Task{own, S.Hand.left{}, p, es} : S.Task})
 
 def Handed.one(ts: Tasks(), +l: Nat, +x: S.Task) -> Data:
   match ts:
     case Nil{}:
       Empty
     case Con{+t, rest}:
-      Gc.Alt(Gc.And(Mine(Tl.Task.hand(t), l), Gc.And(Mine(Tl.Task.hand(x), l), Again(t, x))), Handed.one(rest, l, x))
+      Gc.Alt(Gc.Alt(Gc.And(Mine(Tl.Task.hand(t), l), Gc.And(Mine(Tl.Task.hand(x), l), Again(t, x))), Gave(t, l, x)), Handed.one(rest, l, x))
 
 def Handed(us: Tasks(), +l: Nat, +ts: Tasks()) -> Data:
   match us:

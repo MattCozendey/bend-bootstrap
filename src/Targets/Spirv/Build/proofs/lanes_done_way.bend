@@ -52,7 +52,7 @@ def Extra(a: Tr.Act, p: Part, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu) -> Data:
     case Tr.Act.host{+w}:
       match p:
         case Part{_, +fr, +most, _, _}:
-          Gc.And(Fo.Answers(True{}, Gr.U(N.Pages.most()), v, w), If(fr, Wy.Fills(most, v, w)))
+          Gc.And(Gc.And(Fo.Answers(True{}, Gr.U(N.Pages.most()), v, w), N.Served.low(v, w)), If(fr, Wy.Fills(most, v, w)))
 
 def Steps(a: Tr.Act, +p: Part, +waits: Bool, +b: Bool, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers) -> Data:
   Gc.And(Hp.Ex(N.Halfs(), gs => Tr.Step(a, Part.two(p), d, v, d1, u, gs)), Gc.And(Sy.Waits(a, waits, v, u, b), Extra(a, p, d, v, d1)))
@@ -240,7 +240,7 @@ def turns.snoc(as: Tr.Acts(), +a: Tr.Act) -> {Wy.Turns(Tr.Join(as, [a])) == Nat.
 
 # old: how many steps of the way the lane has made. q: the rule of its program
 def Said(a: Tr.Act, +old: Bool, +more: Bool, +p: Part, +q: Ck.Rule, +ps: Bl.Spots(), +waits: Bool, +b: Bool, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers) -> Data:
-  Gc.And(Hp.Ex(N.Halfs(), gs => Tr.Step(a, Part.two(p), d, v, d1, u, gs)), Gc.And(Gc.And(Sy.Step.says(a, old, more, waits, q, Part.two(p), d, v, d1, u), Sy.Places.same(ps, v, u)), Gc.And(Sy.Waits(a, waits, v, u, b), Gc.And(Wy.Looks(a, Part.two(p), d, v), If(Bool.not(b), N.Counted(u))))))
+  Gc.And(Hp.Ex(N.Halfs(), gs => Tr.Step(a, Part.two(p), d, v, d1, u, gs)), Gc.And(Gc.And(Sy.Step.says(a, old, more, waits, q, Part.two(p), d, v, d1, u), Sy.Places.same(ps, v, u)), Gc.And(Sy.Waits(a, waits, v, u, b), Gc.And(Wy.Looks(a, Part.two(p), d, v), If(Bool.not(b), Dp.Both(u))))))
 
 # no start of a function of the program, when the part ends at one
 def Gate(p: Part, +d: S.Cpu) -> Data:
@@ -384,17 +384,17 @@ def Tells(+a: Tr.Act, +rest: Tr.Acts(), +old: Nat, +p: Part, +q: Ck.Rule, +ps: B
   Hp.Ex(Bool, b => Gc.And(Gc.And(Gc.And(Sy.Step.says(a, Sy.Is.old(old), Sy.Is.more(rest), waits, q, Part.two(p), d, v, d1, u), Sy.Places.same(ps, v, u)), Sy.Waits(a, waits, v, u, b)), Sy.Says(rest, Nat.sub(old, 1n), b, q, ps, Part.two(p), d1, u)))
 
 def Counts(+a: Tr.Act, +rest: Tr.Acts(), +p: Part, +waits: Bool, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers) -> Data:
-  Hp.Ex(Bool, b => Gc.And(Gc.And(Sy.Waits(a, waits, v, u, b), Wy.Looks(a, Part.two(p), d, v)), Gc.And(Bool.pick(Data, b, Unit, N.Counted(u)), Wy.Counted(rest, b, Part.two(p), d1, u))))
+  Hp.Ex(Bool, b => Gc.And(Gc.And(Sy.Waits(a, waits, v, u, b), Wy.Looks(a, Part.two(p), d, v)), Gc.And(Bool.pick(Data, b, Unit, Dp.Both(u)), Dp.Counted(rest, b, Part.two(p), d1, u))))
 
 def tells(+a: Tr.Act, +rest: Tr.Acts(), +old: Nat, +p: Part, +q: Ck.Rule, +ps: Bl.Spots(), +waits: Bool, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +gs: N.Halfs(), +s: Tr.Step(a, Part.two(p), d, v, d1, u, gs), h: Sy.Says(Con{a, rest}, old, waits, q, ps, Part.two(p), d, v)) -> Tells(a, rest, old, p, q, ps, waits, d, v, d1, u):
   (+d2, (+w, (+hs, (t, (x, (y, (+b, (z, k)))))))) = h
   at(c => m => Tells(a, rest, old, p, q, ps, waits, d, v, c, m), d2, w, hs, d1, u, gs, Tr.step.one(a, Part.two(p), d, v, d2, w, hs, d1, u, gs, t, s), (b, (((x, y), z), k)))
 
-def counts(+a: Tr.Act, +rest: Tr.Acts(), +p: Part, +waits: Bool, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +gs: N.Halfs(), +s: Tr.Step(a, Part.two(p), d, v, d1, u, gs), h: Wy.Counted(Con{a, rest}, waits, Part.two(p), d, v)) -> Counts(a, rest, p, waits, d, v, d1, u):
+def counts(+a: Tr.Act, +rest: Tr.Acts(), +p: Part, +waits: Bool, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +gs: N.Halfs(), +s: Tr.Step(a, Part.two(p), d, v, d1, u, gs), h: Dp.Counted(Con{a, rest}, waits, Part.two(p), d, v)) -> Counts(a, rest, p, waits, d, v, d1, u):
   (+d2, (+w, (+hs, (+b, ((t, x), (l, (n, k))))))) = h
   at(c => m => Counts(a, rest, p, waits, d, v, c, m), d2, w, hs, d1, u, gs, Tr.step.one(a, Part.two(p), d, v, d2, w, hs, d1, u, gs, t, s), (b, ((x, l), (n, k))))
 
-def counted.if(b: Bool, +u: Mm.Buffers, h: Bool.pick(Data, b, Unit, N.Counted(u))) -> If(Bool.not(b), N.Counted(u)):
+def counted.if(b: Bool, +u: Mm.Buffers, h: Bool.pick(Data, b, Unit, Dp.Both(u))) -> If(Bool.not(b), Dp.Both(u)):
   match b h:
     case True{} _:
       Unit{}
@@ -402,11 +402,11 @@ def counted.if(b: Bool, +u: Mm.Buffers, h: Bool.pick(Data, b, Unit, N.Counted(u)
       h0
 
 def line.con(+a: Tr.Act, +rest: Tr.Acts(), +old: Nat, +p: Part, +q: Ck.Rule, +ps: Bl.Spots(), +waits: Bool, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +gs: N.Halfs(), +e: S.Cpu, +y: Mm.Buffers, +s: Tr.Step(a, Part.two(p), d, v, d1, u, gs), x: Tells(a, rest, old, p, q, ps, waits, d, v, d1, u), c: Counts(a, rest, p, waits, d, v, d1, u), g: Gate(p, d),
-  k: @+b: Bool -> Sy.Says(rest, Nat.sub(old, 1n), b, q, ps, Part.two(p), d1, u) -> Wy.Counted(rest, b, Part.two(p), d1, u) -> Line(rest, Nat.sub(old, 1n), p, q, ps, b, d1, u, e, y)) -> Line(Con{a, rest}, old, p, q, ps, waits, d, v, e, y):
+  k: @+b: Bool -> Sy.Says(rest, Nat.sub(old, 1n), b, q, ps, Part.two(p), d1, u) -> Dp.Counted(rest, b, Part.two(p), d1, u) -> Line(rest, Nat.sub(old, 1n), p, q, ps, b, d1, u, e, y)) -> Line(Con{a, rest}, old, p, q, ps, waits, d, v, e, y):
   (+b, ((x1, +w1), x2)) = x
   (+b2, ((+w2, l), (+n, c2))) = c
   +eb = {flag.one(a, waits, v, u, b2, b, w2, w1) : {b2 == b : Bool}}
-  (d1, (u, (b, ((((gs, s), (x1, (w1, (l, (%eb : If(Bool.not(_), N.Counted(u)); counted.if(b2, u, n)))))), g), k(b, x2, (%eb : Wy.Counted(rest, _, Part.two(p), d1, u); c2))))))
+  (d1, (u, (b, ((((gs, s), (x1, (w1, (l, (%eb : If(Bool.not(_), Dp.Both(u)); counted.if(b2, u, n)))))), g), k(b, x2, (%eb : Dp.Counted(rest, _, Part.two(p), d1, u); c2))))))
 
 def st2(p: Part, +a: Tr.Act, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +gs: N.Halfs(), h: Tr.Step(a, Part.two(p), d, v, d1, u, gs)) -> Tr.Step(a, N.Prog.two(Part.prog(p)), d, v, d1, u, gs):
   match p:
@@ -414,11 +414,11 @@ def st2(p: Part, +a: Tr.Act, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffe
       h
 
 def line.go(+a: Tr.Act, +rest: Tr.Acts(), +old: Nat, +p: Part, +q: Ck.Rule, +ps: Bl.Spots(), +waits: Bool, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +gs: N.Halfs(), +e: S.Cpu, +y: Mm.Buffers, +s: Tr.Step(a, Part.two(p), d, v, d1, u, gs), x: Tells(a, rest, old, p, q, ps, waits, d, v, d1, u), c: Counts(a, rest, p, waits, d, v, d1, u), g: Gate(p, d), +f: Passed(call.of(p), a, rest, p, d1, u),
-  k: @+b: Bool -> Sy.Says(rest, Nat.sub(old, 1n), b, q, ps, Part.two(p), d1, u) -> Wy.Counted(rest, b, Part.two(p), d1, u) -> Front(rest, p, d1) -> If(call.of(p), Dp.Before(rest, Part.prog(p), d1, u)) -> Line(rest, Nat.sub(old, 1n), p, q, ps, b, d1, u, e, y)) -> Line(Con{a, rest}, old, p, q, ps, waits, d, v, e, y):
+  k: @+b: Bool -> Sy.Says(rest, Nat.sub(old, 1n), b, q, ps, Part.two(p), d1, u) -> Dp.Counted(rest, b, Part.two(p), d1, u) -> Front(rest, p, d1) -> If(call.of(p), Dp.Before(rest, Part.prog(p), d1, u)) -> Line(rest, Nat.sub(old, 1n), p, q, ps, b, d1, u, e, y)) -> Line(Con{a, rest}, old, p, q, ps, waits, d, v, e, y):
   line.con(a, rest, old, p, q, ps, waits, d, v, d1, u, gs, e, y, s, x, c, g, b => w => z => k(b, w, z, front(rest, p, d1, passed.front(call.of(p), a, rest, p, d1, u, f)), passed.rest(call.of(p), a, rest, p, d1, u, f)))
 
 # LEMMA
-def line(as: Tr.Acts(), +old: Nat, +p: Part, +q: Ck.Rule, +ps: Bl.Spots(), +waits: Bool, +d: S.Cpu, +v: Mm.Buffers, +e: S.Cpu, +y: Mm.Buffers, +hs: N.Halfs(), t: Tr.Track(as, Part.two(p), d, v, e, y, hs), s: Sy.Says(as, old, waits, q, ps, Part.two(p), d, v), c: Wy.Counted(as, waits, Part.two(p), d, v), g: Front(as, p, d), f: If(call.of(p), Dp.Before(as, Part.prog(p), d, v))) ->
+def line(as: Tr.Acts(), +old: Nat, +p: Part, +q: Ck.Rule, +ps: Bl.Spots(), +waits: Bool, +d: S.Cpu, +v: Mm.Buffers, +e: S.Cpu, +y: Mm.Buffers, +hs: N.Halfs(), t: Tr.Track(as, Part.two(p), d, v, e, y, hs), s: Sy.Says(as, old, waits, q, ps, Part.two(p), d, v), c: Dp.Counted(as, waits, Part.two(p), d, v), g: Front(as, p, d), f: If(call.of(p), Dp.Before(as, Part.prog(p), d, v))) ->
   Line(as, old, p, q, ps, waits, d, v, e, y):
   match as t s c g f:
     case Nil{} Tuple{a, Tuple{b, _}} _ _ _ _:
@@ -543,20 +543,20 @@ def nil.back(+as: Tr.Acts(), +bs: Tr.Acts(), +r: Tr.Acts(), +j: {as == Tr.Join(b
 
 def next.on(-P: (S.Cpu -> Mm.Buffers -> Type), +call: Bool, +waits: Bool, +z: X.Fixed, +n: Nat, +group: Bool, +as: Tr.Acts(), +bs: Tr.Acts(), +r: Tr.Acts(), +last: Bool, +d: S.Cpu, +v: Mm.Buffers, +e: S.Cpu, +y: Mm.Buffers, +e2: S.Cpu, +u: Mm.Buffers, +q: Ck.Rule, +m: Made(as, Part.of(z, call, waits), waits, last, d, v, e, y), +g: Gate(Part.of(z, call, waits), d),
   +j: {bs == Tr.Join(as, r) : Tr.Acts()}, +le: Gc.Le(Wy.Turns(bs), n), +c: Wy.Cells(len(as), bs, group, N.Prog.two(X.Fixed.g(z)), e, y), +t: Tr.Track(bs, N.Prog.two(X.Fixed.g(z)), d, v, e2, u, Nil{}), +b: If(call, Dp.Before(bs, X.Fixed.g(z), d, v)),
-  +co: Wy.Counted(bs, waits, N.Prog.two(X.Fixed.g(z)), d, v), +s: Sy.Says(bs, len(as), waits, q, Dp.Two(N.Prog.layout(X.Fixed.g(z))), N.Prog.two(X.Fixed.g(z)), d, v), x: P(e2)(u)) -> Next(P, Part.of(z, call, waits), group, n, as, Dp.Two(N.Prog.layout(X.Fixed.g(z))), last, e, y):
+  +co: Dp.Counted(bs, waits, N.Prog.two(X.Fixed.g(z)), d, v), +s: Sy.Says(bs, len(as), waits, q, Dp.Two(N.Prog.layout(X.Fixed.g(z))), N.Prog.two(X.Fixed.g(z)), d, v), x: P(e2)(u)) -> Next(P, Part.of(z, call, waits), group, n, as, Dp.Two(N.Prog.layout(X.Fixed.g(z))), last, e, y):
   on(P, Part.of(z, call, waits), group, n, as, r, Dp.Two(N.Prog.layout(X.Fixed.g(z))), last, q, e, y, e2, u,
     line.cut(as, r, Part.of(z, call, waits), q, Dp.Two(N.Prog.layout(X.Fixed.g(z))), waits, last, d, v, e, y, e2, u, m, (%j : Line(_, len(as), Part.of(z, call, waits), q, Dp.Two(N.Prog.layout(X.Fixed.g(z))), waits, d, v, e2, u); line(bs, len(as), Part.of(z, call, waits), q, Dp.Two(N.Prog.layout(X.Fixed.g(z))), waits, d, v, e2, u, Nil{}, t, s, co, front.of(bs, Part.of(z, call, waits), d, g), b))),
     (%j : Gc.Le(Wy.Turns(_), n); le), (%j : Wy.Cells(len(as), _, group, N.Prog.two(X.Fixed.g(z)), e, y); c), x)
 
 def next.past(-P: (S.Cpu -> Mm.Buffers -> Type), +call: Bool, +waits: Bool, +z: X.Fixed, +n: Nat, +group: Bool, +as: Tr.Acts(), +bs: Tr.Acts(), +r: Tr.Acts(), +last: Bool, +d: S.Cpu, +v: Mm.Buffers, +e: S.Cpu, +y: Mm.Buffers, +e2: S.Cpu, +u: Mm.Buffers, +q: Ck.Rule, +m: Made(as, Part.of(z, call, waits), waits, last, d, v, e, y), +g: Gate(Part.of(z, call, waits), d), no: Closed(P, Part.of(z, call, waits)),
   +j: {as == Tr.Join(bs, r) : Tr.Acts()}, +le: Gc.Le(Wy.Turns(bs), n), +c: Wy.Cells(len(as), bs, group, N.Prog.two(X.Fixed.g(z)), e, y), +t: Tr.Track(bs, N.Prog.two(X.Fixed.g(z)), d, v, e2, u, Nil{}), +b: If(call, Dp.Before(bs, X.Fixed.g(z), d, v)),
-  +co: Wy.Counted(bs, waits, N.Prog.two(X.Fixed.g(z)), d, v), +s: Sy.Says(bs, len(as), waits, q, Dp.Two(N.Prog.layout(X.Fixed.g(z))), N.Prog.two(X.Fixed.g(z)), d, v), x: P(e2)(u)) -> Next(P, Part.of(z, call, waits), group, n, as, Dp.Two(N.Prog.layout(X.Fixed.g(z))), last, e, y):
+  +co: Dp.Counted(bs, waits, N.Prog.two(X.Fixed.g(z)), d, v), +s: Sy.Says(bs, len(as), waits, q, Dp.Two(N.Prog.layout(X.Fixed.g(z))), N.Prog.two(X.Fixed.g(z)), d, v), x: P(e2)(u)) -> Next(P, Part.of(z, call, waits), group, n, as, Dp.Two(N.Prog.layout(X.Fixed.g(z))), last, e, y):
   shut.ex(r, Next(P, Part.of(z, call, waits), group, n, as, Dp.Two(N.Prog.layout(X.Fixed.g(z))), last, e, y), P(e2)(u), Part.of(z, call, waits), last, e2, u, e, y, made.cut(bs, r, Part.of(z, call, waits), waits, last, d, v, e, y, e2, u, Nil{}, t, (%j : Made(_, Part.of(z, call, waits), waits, last, d, v, e, y); m)), x, no(e2)(u),
     x1 => +f => next.on(P, call, waits, z, n, group, as, bs, Nil{}, last, d, v, e, y, e2, u, q, m, g, nil.back(as, bs, r, j, f), le, c, t, b, co, s, x1))
 
 def next.of(-P: (S.Cpu -> Mm.Buffers -> Type), +call: Bool, +waits: Bool, +z: X.Fixed, +n: Nat, +group: Bool, +as: Tr.Acts(), +bs: Tr.Acts(), +r: Tr.Acts(), +last: Bool, +d: S.Cpu, +v: Mm.Buffers, +e: S.Cpu, +y: Mm.Buffers, +e2: S.Cpu, +u: Mm.Buffers, +q: Ck.Rule, +m: Made(as, Part.of(z, call, waits), waits, last, d, v, e, y), +g: Gate(Part.of(z, call, waits), d), no: Closed(P, Part.of(z, call, waits)),
   a: Gc.Alt({as == Tr.Join(bs, r) : Tr.Acts()}, {bs == Tr.Join(as, r) : Tr.Acts()}), +le: Gc.Le(Wy.Turns(bs), n), +c: Wy.Cells(len(as), bs, group, N.Prog.two(X.Fixed.g(z)), e, y), +t: Tr.Track(bs, N.Prog.two(X.Fixed.g(z)), d, v, e2, u, Nil{}), +b: If(call, Dp.Before(bs, X.Fixed.g(z), d, v)),
-  +co: Wy.Counted(bs, waits, N.Prog.two(X.Fixed.g(z)), d, v), +s: Sy.Says(bs, len(as), waits, q, Dp.Two(N.Prog.layout(X.Fixed.g(z))), N.Prog.two(X.Fixed.g(z)), d, v), x: P(e2)(u)) -> Next(P, Part.of(z, call, waits), group, n, as, Dp.Two(N.Prog.layout(X.Fixed.g(z))), last, e, y):
+  +co: Dp.Counted(bs, waits, N.Prog.two(X.Fixed.g(z)), d, v), +s: Sy.Says(bs, len(as), waits, q, Dp.Two(N.Prog.layout(X.Fixed.g(z))), N.Prog.two(X.Fixed.g(z)), d, v), x: P(e2)(u)) -> Next(P, Part.of(z, call, waits), group, n, as, Dp.Two(N.Prog.layout(X.Fixed.g(z))), last, e, y):
   match a:
     case Inl{+j}:
       next.past(P, call, waits, z, n, group, as, bs, r, last, d, v, e, y, e2, u, q, m, g, no, j, le, c, t, b, co, s, x)
@@ -568,7 +568,7 @@ def Goes(-P: (S.Cpu -> Mm.Buffers -> Type), +call: Bool, +waits: Bool, +z: X.Fix
   +g = {X.Fixed.g(z) : N.Prog}
   +two = {N.Prog.two(g) : Nat}
   Sigma<Tr.Acts(), bs => Sigma<S.Cpu, e => Sigma<Mm.Buffers, u => Gc.And(Gc.And(Sy.Along(as, bs), Gc.And(Gc.Le(Wy.Turns(bs), n), Wy.Cells(List.length(&2, Tr.Act, as), bs, group, two, zh, vh))), Gc.And(Tr.Track(bs, two, d, v, e, u, Nil{}), Gc.And(Bool.pick(Data, call, Dp.Before(bs, g, d, v), Unit),
-    Gc.And(Wy.Counted(bs, waits, two, d, v), Hp.Ex(Ck.Rule, q => Sy.Says(bs, List.length(&2, Tr.Act, as), waits, q, Dp.Two(N.Prog.layout(g)), two, d, v)))))) & P(e)(u)>>>
+    Gc.And(Dp.Counted(bs, waits, two, d, v), Hp.Ex(Ck.Rule, q => Sy.Says(bs, List.length(&2, Tr.Act, as), waits, q, Dp.Two(N.Prog.layout(g)), two, d, v)))))) & P(e)(u)>>>
 
 def next.way(-P: (S.Cpu -> Mm.Buffers -> Type), +call: Bool, +waits: Bool, +z: X.Fixed, +n: Nat, +group: Bool, +as: Tr.Acts(), +last: Bool, +d: S.Cpu, +v: Mm.Buffers, +e: S.Cpu, +y: Mm.Buffers, +m: Made(as, Part.of(z, call, waits), waits, last, d, v, e, y), +g: Gate(Part.of(z, call, waits), d), no: Closed(P, Part.of(z, call, waits)), h: Goes(P, call, waits, z, n, group, as, d, v, e, y)) ->
   Next(P, Part.of(z, call, waits), group, n, as, Dp.Two(N.Prog.layout(X.Fixed.g(z))), last, e, y):
