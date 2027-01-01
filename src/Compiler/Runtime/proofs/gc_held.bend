@@ -6,7 +6,7 @@ import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
-import ./gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./gc_keep.bend as Kp
 
 # the word w does not point to a word between lo and hi
@@ -135,7 +135,7 @@ def ptr.quiet(-t: Nt.Cell, -d: Bool, -w: Nt.Wd, h: Sigma<Nat, a => Sigma<Bool, o
 def held.quiet(x: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +w: Nt.Wd, h: Sp.Holds(x, m, new, old, w)) -> Quiet(w):
   match x:
     case Sp.Tree.leaf{+v}:
-      plain.quiet(w, L.snd({v == w : Nt.Wd}, {Sp.Wd.is_plain(w) == True{} : Bool}, h))
+      plain.quiet(w, K.p2.snd({v == w : Nt.Wd}, {Sp.Wd.is_plain(w) == True{} : Bool}, h))
     case Sp.Tree.cell{+t, +d, +xs}:
       ptr.quiet(t, d, w, Hp.pointer(t, d, xs, m, new, old, w, h))
     case Sp.Tree.nil{}:

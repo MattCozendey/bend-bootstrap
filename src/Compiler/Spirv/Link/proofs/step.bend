@@ -10,7 +10,7 @@ import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/proofs/tail.bend as T
 import ../../Machine/proofs/step.bend as S
 import ../../Machine/proofs/writes.bend as W
-import ../../Machine/proofs/floats/linear.bend as Li
+import ../../../../Shared/proofs/lin.bend as Li
 import ../../Machine/proofs/host/model.bend as Md
 import ../../Machine/proofs/host/live.bend as Lv
 import ../../Machine/proofs/host/low.bend as Lo
@@ -141,13 +141,11 @@ def inv.low(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd
   +sp = List.length(&2, Fr.Saved, cs)
   +fp = Fr.Fp(sp, top, bank)
   +hgs_f = N.fits.le(31n, Nat.add(List.length(&2, Nt.Wd, St.State.regs(s)), 8n), 16n,
-    Li.le([List.length(&2, Nt.Wd, St.State.regs(s))], [Li.Two{Li.E.v{0n}, Li.E.k{8n}}], Li.E.a{Li.E.v{0n}, Li.E.k{8n}}, Li.E.k{16n}, (hgs, Unit{}), {==}), {==})
-  +h6f = Li.le([fp], [Li.Two{Li.E.k{64n}, Li.E.v{0n}}], Li.E.k{6n}, Li.E.v{0n}, (Fr.fp.ge64(sp, top, bank), Unit{}), {==})
-  +hend = Li.le([List.length(&2, Nt.Wd, vs), top, fp, Nat.mul(1n+sp, Nat.double(top)), Nat.mul(16n, Nat.double(top))],
-    [Li.Two{Li.E.v{0n}, Li.E.v{1n}}, Li.Two{Li.E.a{Li.E.v{2n}, Li.E.v{1n}}, Li.E.a{Li.E.k{64n}, Li.E.v{3n}}}, Li.Two{Li.E.v{3n}, Li.E.v{4n}}],
-    Li.E.a{Li.E.v{0n}, Li.E.v{2n}}, Li.E.a{Li.E.k{64n}, Li.E.v{4n}}, (hvs, (Fr.fp.end(sp, top, bank), (Fr.mul.le.l(1n+sp, 16n, Nat.double(top), hsp), Unit{}))), {==})
+    Li.le([List.length(&2, Nt.Wd, St.State.regs(s))], [Li.F{Li.V{0n}, Li.C{8n}}], Li.P{Li.V{0n}, Li.C{8n}}, Li.C{16n}, (hgs, {==})), {==})
+  +h6f = Li.le([fp], [Li.F{Li.C{64n}, Li.V{0n}}], Li.C{6n}, Li.V{0n}, (Fr.fp.ge64(sp, top, bank), {==}))
+  +hend = Li.le([List.length(&2, Nt.Wd, vs), top, fp, Nat.mul(1n+sp, Nat.double(top)), Nat.mul(16n, Nat.double(top))], [Li.F{Li.V{0n}, Li.V{1n}}, Li.F{Li.P{Li.V{2n}, Li.V{1n}}, Li.P{Li.C{64n}, Li.V{3n}}}, Li.F{Li.V{3n}, Li.V{4n}}], Li.P{Li.V{0n}, Li.V{2n}}, Li.P{Li.C{64n}, Li.V{4n}}, (hvs, (Fr.fp.end(sp, top, bank), (Fr.mul.le.l(1n+sp, 16n, Nat.double(top), hsp), {==}))))
   +hf = N.fits.le(31n, Nat.add(List.length(&2, Nt.Wd, vs), fp), Fr.Frame.end(top), hend, Fr.room.fits.end(m, top, hr))
-  +hsp16 = Li.le([sp], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{16n}}], Li.E.v{0n}, Li.E.k{16n}, (hsp, Unit{}), {==})
+  +hsp16 = Li.le([sp], [Li.F{Li.P{Li.C{1n}, Li.V{0n}}, Li.C{16n}}], Li.V{0n}, Li.C{16n}, (hsp, {==}))
   (calm2,
    (Fr.room.low(ws, m, m2, top, l, hr),
     (St.is.low(ws, n, s, m, m2, l, hgs_f, his),
@@ -172,12 +170,12 @@ def inv.put.snoc(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, 
   +k = Nat.add(List.length(&2, Nt.Wd, vs), fp)
   +hlt_end = {(%K.add.comm(fp, List.length(&2, Nt.Wd, vs)) : Li.Le(1n+_, Fr.Frame.end(top)); Fr.local.lt.end(sp, top, bank, List.length(&2, Nt.Wd, vs), hsp, hvs)) : Li.Le(1n+k, Fr.Frame.end(top))}
   +hk = Fr.room.fits(m, top, k, hr, hlt_end)
-  +hge64 = Li.le([List.length(&2, Nt.Wd, vs), fp], [Li.Two{Li.E.k{64n}, Li.E.v{1n}}], Li.E.k{64n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, (Fr.fp.ge64(sp, top, bank), Unit{}), {==})
-  +hge6 = Li.le([k], [Li.Two{Li.E.k{64n}, Li.E.v{0n}}], Li.E.k{6n}, Li.E.v{0n}, (hge64, Unit{}), {==})
-  +hge20 = Li.le([k], [Li.Two{Li.E.k{64n}, Li.E.v{0n}}], Li.E.k{20n}, Li.E.v{0n}, (hge64, Unit{}), {==})
-  +hgs_k = Li.le([List.length(&2, Nt.Wd, St.State.regs(s)), k], [Li.Two{Li.E.v{0n}, Li.E.k{8n}}, Li.Two{Li.E.k{64n}, Li.E.v{1n}}], Li.E.a{Li.E.v{0n}, Li.E.k{8n}}, Li.E.v{1n}, (hgs, (hge64, Unit{})), {==})
-  +hge_base = Li.le([Fr.Base(sp, top), fp, List.length(&2, Nt.Wd, vs)], [Li.Two{Li.E.v{0n}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.a{Li.E.v{2n}, Li.E.v{1n}}, (Fr.fp.ge.base(sp, top, bank), Unit{}), {==})
-  +hsp16 = Li.le([sp], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{16n}}], Li.E.v{0n}, Li.E.k{16n}, (hsp, Unit{}), {==})
+  +hge64 = Li.le([List.length(&2, Nt.Wd, vs), fp], [Li.F{Li.C{64n}, Li.V{1n}}], Li.C{64n}, Li.P{Li.V{0n}, Li.V{1n}}, (Fr.fp.ge64(sp, top, bank), {==}))
+  +hge6 = Li.le([k], [Li.F{Li.C{64n}, Li.V{0n}}], Li.C{6n}, Li.V{0n}, (hge64, {==}))
+  +hge20 = Li.le([k], [Li.F{Li.C{64n}, Li.V{0n}}], Li.C{20n}, Li.V{0n}, (hge64, {==}))
+  +hgs_k = Li.le([List.length(&2, Nt.Wd, St.State.regs(s)), k], [Li.F{Li.V{0n}, Li.C{8n}}, Li.F{Li.C{64n}, Li.V{1n}}], Li.P{Li.V{0n}, Li.C{8n}}, Li.V{1n}, (hgs, (hge64, {==})))
+  +hge_base = Li.le([Fr.Base(sp, top), fp, List.length(&2, Nt.Wd, vs)], [Li.F{Li.V{0n}, Li.V{1n}}], Li.V{0n}, Li.P{Li.V{2n}, Li.V{1n}}, (Fr.fp.ge.base(sp, top, bank), {==}))
+  +hsp16 = Li.le([sp], [Li.F{Li.P{Li.C{1n}, Li.V{0n}}, Li.C{16n}}], Li.V{0n}, Li.C{16n}, (hsp, {==}))
   (St.calm.put.ctl(m, k, rl, rh, m2, two, p, hk, hge6, calm),
    (Fr.room.put(m, 0, St.At(k), rl, rh, m2, top, p, hr),
     (St.is.put.ctl(m, k, rl, rh, m2, n, s, p, hk, hge20, hgs_k, his),

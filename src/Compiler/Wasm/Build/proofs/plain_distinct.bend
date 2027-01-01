@@ -16,7 +16,7 @@ import ../../../Names/impl.bend as Nm
 import ../../../Names/proof.bend as Np
 import ../../../Naive/impl.bend as Nv
 import ../../../Naive/proofs/ghost.bend as Gh
-import ../../../Naive/proofs/lin.bend as Li
+import ../../../../Shared/proofs/lin.bend as L
 import ../../../Native/impl.bend as Nt
 import ../../../Face/impl.bend as Fc
 import ../../../Select/impl.bend as Sl
@@ -74,7 +74,7 @@ def cost.len(xs: Fn.Keys()) -> {Nat.is_le(Nat.mul(8n, Lb.Len(xs)), Fk.Cost(xs)) 
     case Nil{}:
       {==}
     case Con{_, +rest}:
-      Li.lin([Lb.Len(rest), Fk.Cost(rest)], [Li.Hy{1n, Li.Ex.mul{8n, Li.Ex.v{0n}}, Li.Ex.v{1n}}], Li.Ex.mul{8n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.k{24n}, Li.Ex.v{1n}}, {==}, (cost.len(rest), {==}))
+      L.le([Lb.Len(rest), Fk.Cost(rest)], [L.F{L.M{8n, L.V{0n}}, L.V{1n}}], L.M{8n, L.P{L.C{1n}, L.V{0n}}}, L.P{L.C{24n}, L.V{1n}}, (cost.len(rest), {==}))
 
 def longs.cost(ds: List<&2, Bk.Def>) -> {Nat.is_le(Fk.Cost(Longs(ds)), Pg.Form.size.defs(ds)) == True{} : Bool}:
   match ds:
@@ -84,11 +84,7 @@ def longs.cost(ds: List<&2, Bk.Def>) -> {Nat.is_le(Fk.Cost(Longs(ds)), Pg.Form.s
       +c = Fk.Cost(Fk.Long.names(v, Longs(rest)))
       +r = Fk.Cost(Longs(rest))
       +l = List.length(&2, Word(8n), k)
-      Li.lin([c, r, Pg.Form.size.term(v), Pg.Form.size.defs(rest), l, Pg.Form.size.term(T)],
-        [Li.Hy{1n, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{1n}}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{3n}}],
-        Li.Ex.v{0n},
-        Li.Ex.add{Li.Ex.k{5n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{7n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{3n}, Li.Ex.mul{72n, Li.Ex.v{4n}}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{2n}}}}}, Li.Ex.v{3n}}},
-        {==}, (Fk.room24(v, Longs(rest)), (longs.cost(rest), {==})))
+      L.le([c, r, Pg.Form.size.term(v), Pg.Form.size.defs(rest), l, Pg.Form.size.term(T)], [L.F{L.P{L.C{3n}, L.V{0n}}, L.P{L.V{2n}, L.V{1n}}}, L.F{L.V{1n}, L.V{3n}}], L.V{0n}, L.P{L.C{5n}, L.P{L.P{L.C{7n}, L.P{L.C{3n}, L.P{L.P{L.C{3n}, L.M{72n, L.V{4n}}}, L.P{L.V{5n}, L.V{2n}}}}}, L.V{3n}}}, (Fk.room24(v, Longs(rest)), (longs.cost(rest), {==})))
 
 def cat.len(xs: La.Names(), +ys: La.Names()) -> {Lb.Len(Fk.Cat(xs, ys)) == Nat.add(Lb.Len(xs), Lb.Len(ys)) : Nat}:
   match xs:
@@ -494,12 +490,7 @@ def others(+rt: Ob.Obj, +ds: List<&2, Bk.Def>, +qs: Wa.Qs(), +a: It.All(ds, qs))
            Equal.cong(Nat, Nat, m => Nat.add(Sc.Trie.count(Ob.Place, tr), m), Lb.Len(ys), Nat.add(7n, Lb.Len(ls)), cat.len(Fk.Fixed(), ls))))
   %Equal.sym(Lk.Labels, Lk.Linked.labels(Nb.Parts.linked(rt, ps)), La.Run(os), Fi.first.labels(rt, ps)) :
     {Nat.is_le(Nat.mul(8n, Lb.Len(Lk.Labels.others(_))), Nat.add(Nat.mul(8n, Sc.Trie.count(Ob.Place, tr)), Nat.add(56n, Pg.Form.size.defs(ds)))) == True{} : Bool}
-  Li.lin([Lb.Len(js), Sc.Trie.count(Ob.Place, tr), Lb.Len(ls), Fk.Cost(ls), Pg.Form.size.defs(ds)],
-    [Li.Hy{8n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{7n}, Li.Ex.v{2n}}}},
-     Li.Hy{1n, Li.Ex.mul{8n, Li.Ex.v{2n}}, Li.Ex.v{3n}},
-     Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.v{4n}}],
-    Li.Ex.mul{8n, Li.Ex.v{0n}},
-    Li.Ex.add{Li.Ex.mul{8n, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{56n}, Li.Ex.v{4n}}},
-    {==},
-    ((%ez : {Nat.is_le(Lb.Len(js), _) == True{} : Bool}; pg),
+  L.le([Lb.Len(js), Sc.Trie.count(Ob.Place, tr), Lb.Len(ls), Fk.Cost(ls), Pg.Form.size.defs(ds)], [L.W{8n, L.V{0n}, L.P{L.V{1n}, L.P{L.C{7n}, L.V{2n}}}},
+     L.F{L.M{8n, L.V{2n}}, L.V{3n}},
+     L.F{L.V{3n}, L.V{4n}}], L.M{8n, L.V{0n}}, L.P{L.M{8n, L.V{1n}}, L.P{L.C{56n}, L.V{4n}}}, ((%ez : {Nat.is_le(Lb.Len(js), _) == True{} : Bool}; pg),
      (cost.len(ls), (longs.cost(ds), {==}))))

@@ -12,7 +12,7 @@ import ../../Flow/spec.bend as Fs
 import ../../Runtime/impl.bend as Rt
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
-import ../../Runtime/proofs/gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./rel.bend as Re
 import ./sim_spec.bend as Ss
 import ./sim_round.bend as Rd
@@ -145,7 +145,7 @@ def Turn.at(+x: Ss.Fix, +i: List<&2, Word(8n)>, +m: Nat, +n: Nat, +e: Fl.Step, +
   Gc.Alt(Gc.And({u == Nt.Turn.more{} : Nt.Turn}, Gc.Lt(n, Bound(x, i, m, e))), Gc.Alt(Gc.And({u == Nt.Turn.memory{} : Nt.Turn}, {Hp.Lim.is_none(Ss.Fix.q(x)) == True{} : Bool}), Turn.is(x, Fs.Step.turn(e), u)))
 
 def bound.open(+x: Ss.Fix, +i: List<&2, Word(8n)>, +m: Nat, +e: Fl.Step) -> Gc.Le(1n+Ri.Open.steps(Ss.Fix.max(x), i), Bound(x, i, m, e)):
-  L.lin([Ri.Open.steps(Ss.Fix.max(x), i), Rg.Bound(x, Nat.add(2n, Nat.add(m, Nat.add(m, m))), e)], L.P{L.C{1n}, L.V{0n}}, L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, Nil{}, Unit{}, {==})
+  L.le([Ri.Open.steps(Ss.Fix.max(x), i), Rg.Bound(x, Nat.add(2n, Nat.add(m, Nat.add(m, m))), e)], Nil{}, L.P{L.C{1n}, L.V{0n}}, L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, {==})
 
 def full.at(+x: Ss.Fix, +i: List<&2, Word(8n)>, +m: Nat, +n: Nat, +e: Fl.Step, +r: Nt.Res, h: Ds.Ends.full(x, r)) -> Turn.at(x, i, m, n, e, Ri.Status(r)):
   match h:
@@ -156,9 +156,7 @@ def full.at(+x: Ss.Fix, +i: List<&2, Word(8n)>, +m: Nat, +n: Nat, +e: Fl.Step, +
 def call.at(+x: Ss.Fix, +i: List<&2, Word(8n)>, +j: Nat, +n: Nat, +p: Nat, +w: Nat, +e: Fl.Step, +r: Nt.Res, le: Gc.Le(n, Nat.add(Ri.Open.steps(Ss.Fix.max(x), i), 1n+p)), +few: Gc.Le(w, Nat.add(2n, Nat.add(j, Nat.add(j, j)))), h: Rg.Goes(x, e, p, w, r)) -> Turn.at(x, i, 1n+j, n, e, Ri.Status(r)):
   match h:
     case Inl{Tuple{more, lt}}:
-      Inl{(Equal.cong(Nt.Res, Nt.Turn, z => Ri.Status(z), r, Nt.Res.more{}, more), K.le.lt(n, Bound(x, i, 1n+j, e), L.lin([n, p, w, j, Ri.Open.steps(Ss.Fix.max(x), i), Rg.Last(x, e)], L.P{L.C{1n}, L.V{0n}}, L.P{L.V{4n}, L.P{L.C{1n}, L.P{L.P{L.P{L.C{2n}, L.P{L.P{L.C{1n}, L.V{3n}}, L.P{L.P{L.C{1n}, L.V{3n}}, L.P{L.C{1n}, L.V{3n}}}}}, L.P{L.P{L.C{2n}, L.P{L.P{L.C{1n}, L.V{3n}}, L.P{L.P{L.C{1n}, L.V{3n}}, L.P{L.C{1n}, L.V{3n}}}}}, L.P{L.C{2n}, L.P{L.P{L.C{1n}, L.V{3n}}, L.P{L.P{L.C{1n}, L.V{3n}}, L.P{L.C{1n}, L.V{3n}}}}}}}, L.V{5n}}}},
-        [L.F{L.V{0n}, L.P{L.V{4n}, L.P{L.C{1n}, L.V{1n}}}}, L.F{L.P{L.C{1n}, L.V{1n}}, L.P{L.P{L.V{2n}, L.P{L.V{2n}, L.V{2n}}}, L.V{5n}}}, L.F{L.V{2n}, L.P{L.C{2n}, L.P{L.V{3n}, L.P{L.V{3n}, L.V{3n}}}}}, L.F{L.V{2n}, L.P{L.C{2n}, L.P{L.V{3n}, L.P{L.V{3n}, L.V{3n}}}}}, L.F{L.V{2n}, L.P{L.C{2n}, L.P{L.V{3n}, L.P{L.V{3n}, L.V{3n}}}}}],
-        (le, (K.lt.le(p, Rg.Bound(x, w, e), lt), (few, (few, (few, Unit{}))))), {==})))}
+      Inl{(Equal.cong(Nt.Res, Nt.Turn, z => Ri.Status(z), r, Nt.Res.more{}, more), K.le.lt(n, Bound(x, i, 1n+j, e), L.le([n, p, w, j, Ri.Open.steps(Ss.Fix.max(x), i), Rg.Last(x, e)], [L.F{L.V{0n}, L.P{L.V{4n}, L.P{L.C{1n}, L.V{1n}}}}, L.F{L.P{L.C{1n}, L.V{1n}}, L.P{L.P{L.V{2n}, L.P{L.V{2n}, L.V{2n}}}, L.V{5n}}}, L.F{L.V{2n}, L.P{L.C{2n}, L.P{L.V{3n}, L.P{L.V{3n}, L.V{3n}}}}}, L.F{L.V{2n}, L.P{L.C{2n}, L.P{L.V{3n}, L.P{L.V{3n}, L.V{3n}}}}}, L.F{L.V{2n}, L.P{L.C{2n}, L.P{L.V{3n}, L.P{L.V{3n}, L.V{3n}}}}}], L.P{L.C{1n}, L.V{0n}}, L.P{L.V{4n}, L.P{L.C{1n}, L.P{L.P{L.P{L.C{2n}, L.P{L.P{L.C{1n}, L.V{3n}}, L.P{L.P{L.C{1n}, L.V{3n}}, L.P{L.C{1n}, L.V{3n}}}}}, L.P{L.P{L.C{2n}, L.P{L.P{L.C{1n}, L.V{3n}}, L.P{L.P{L.C{1n}, L.V{3n}}, L.P{L.C{1n}, L.V{3n}}}}}, L.P{L.C{2n}, L.P{L.P{L.C{1n}, L.V{3n}}, L.P{L.P{L.C{1n}, L.V{3n}}, L.P{L.C{1n}, L.V{3n}}}}}}}, L.V{5n}}}}, (le, (K.lt.le(p, Rg.Bound(x, w, e), lt), (few, (few, (few, {==}))))))))}
     case Inr{Inl{g}}:
       full.at(x, i, 1n+j, n, e, r, g)
     case Inr{Inr{g}}:

@@ -13,7 +13,7 @@ import ../../Runtime/impl.bend as Rt
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
 import ../../Runtime/proofs/gc_mem.bend as M
-import ../../Runtime/proofs/gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ../../Runtime/proofs/gc_more.bend as Mo
 import ../../Runtime/proofs/gc_input.bend as Gi
 import ../../Runtime/proofs/arr_spec.bend as A
@@ -121,7 +121,7 @@ def begun(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: Li
 # n steps, or k less
 def run.long(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fine: Ss.Fix.fine(Ss.Fix{y, q, max, st, ps}), +n: Nat, +f: Maybe<&2, Fl.Val>, +i: List<&2, Word(8n)>, +good: Ss.T(Op.Next.is_good(f)), +fl: Nt.Wd, +few: Flat(fl, max), +a: Nat, +s: Nt.State, +w: Nt.Wd, +h: Ss.Here, b: Ts.Begun(y, q, max, fl, Op.Next.tree(f), i, h, w), +p: Nat, eq: {Ts.Turn.run(Nat.add(2n+List.length(&2, Word(8n), i), p), a, List.length(&2, Word(8n), i), s, Ss.Fix.fs(Ss.Fix{y, q, max, st, ps})) == Nt.Ins.run(p, Ts.Turn.code(), [w], Ss.Here.state(h), Ss.Fix.fs(Ss.Fix{y, q, max, st, ps})) : Nt.Res}) -> TurnOpens(Ss.Fix{y, q, max, st, ps}, f, i, Nat.add(2n+List.length(&2, Word(8n), i), p), Status(Ts.Turn.run(Nat.add(2n+List.length(&2, Word(8n), i), p), a, List.length(&2, Word(8n), i), s, Ss.Fix.fs(Ss.Fix{y, q, max, st, ps})))):
   Inr{Inr{(p, (Nt.Ins.run(p, Ts.Turn.code(), [w], Ss.Here.state(h), Ss.Fix.fs(Ss.Fix{y, q, max, st, ps})), (Equal.cong(Nt.Res, Nt.Turn, r => Status(r), Ts.Turn.run(Nat.add(2n+List.length(&2, Word(8n), i), p), a, List.length(&2, Word(8n), i), s, Ss.Fix.fs(Ss.Fix{y, q, max, st, ps})), Nt.Ins.run(p, Ts.Turn.code(), [w], Ss.Here.state(h), Ss.Fix.fs(Ss.Fix{y, q, max, st, ps})), eq),
-    (L.lin([List.length(&2, Word(8n), i), Gc.Steps(max), p], L.P{L.P{L.C{2n}, L.V{0n}}, L.V{2n}}, L.P{L.P{L.P{L.C{2n}, L.V{0n}}, L.P{L.C{1n}, L.V{1n}}}, L.V{2n}}, Nil{}, Unit{}, {==}), begun(y, q, max, st, ps, fine, p, f, i, good, fl, few, w, h, b)))))}}
+    (L.le([List.length(&2, Word(8n), i), Gc.Steps(max), p], Nil{}, L.P{L.P{L.C{2n}, L.V{0n}}, L.V{2n}}, L.P{L.P{L.P{L.C{2n}, L.V{0n}}, L.P{L.C{1n}, L.V{1n}}}, L.V{2n}}, {==}), begun(y, q, max, st, ps, fine, p, f, i, good, fl, few, w, h, b)))))}}
 
 def long.of(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fine: Ss.Fix.fine(Ss.Fix{y, q, max, st, ps}), +fs: List<&2, Nt.Fun>, +fe: {Ss.Fix.fs(Ss.Fix{y, q, max, st, ps}) == fs : List<&2, Nt.Fun>}, +n: Nat, +f: Maybe<&2, Fl.Val>, +i: List<&2, Word(8n)>, +good: Ss.T(Op.Next.is_good(f)), +fl: Nt.Wd, +few: Flat(fl, max), +a: Nat, +s: Nt.State, +w: Nt.Wd, +h: Ss.Here, b: Ts.Begun(y, q, max, fl, Op.Next.tree(f), i, h, w), +p: Nat, eq: {Ts.Turn.run(Nat.add(2n+List.length(&2, Word(8n), i), p), a, List.length(&2, Word(8n), i), s, fs) == Nt.Ins.run(p, Ts.Turn.code(), [w], Ss.Here.state(h), fs) : Nt.Res}) -> TurnOpens(Ss.Fix{y, q, max, st, ps}, f, i, Nat.add(2n+List.length(&2, Word(8n), i), p), Status(Ts.Turn.run(Nat.add(2n+List.length(&2, Word(8n), i), p), a, List.length(&2, Word(8n), i), s, fs))):
   %fe : TurnOpens(Ss.Fix{y, q, max, st, ps}, f, i, Nat.add(2n+List.length(&2, Word(8n), i), p), Status(Ts.Turn.run(Nat.add(2n+List.length(&2, Word(8n), i), p), a, List.length(&2, Word(8n), i), s, _)))

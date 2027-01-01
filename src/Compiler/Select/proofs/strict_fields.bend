@@ -17,7 +17,7 @@ import ../impl.bend as Sl
 import ../../Runtime/impl.bend as Rt
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
-import ../../Runtime/proofs/gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ../../Runtime/proofs/gc_mem.bend as M
 import ../../Runtime/proofs/gc_ops.bend as O
 import ../../Runtime/proofs/gc_fits.bend as Ft
@@ -94,13 +94,13 @@ def Fill(+x: Ss.Fix, +h: Given, +m: List<&2, Nt.Wd>, +e: Nat, +vs: Fl.Val, +u: F
 
 # the sums: the places are below 24, where the cells start
 def place.low(+l: Nat, +few: Gc.Le(1n+l, 15n)) -> Gc.Le(1n+Nat.add(l, Place()), 24n):
-  L.lin([l], L.P{L.C{1n}, L.P{L.V{0n}, L.C{8n}}}, L.C{24n}, [L.F{L.P{L.C{1n}, L.V{0n}}, L.C{15n}}], (few, Unit{}), {==})
+  L.le([l], [L.F{L.P{L.C{1n}, L.V{0n}}, L.C{15n}}], L.P{L.C{1n}, L.P{L.V{0n}, L.C{8n}}}, L.C{24n}, (few, {==}))
 
 def place.four(+l: Nat) -> Gc.Le(Nat.add(2n, Rt.Bottom.frame()), Nat.add(l, Place())):
-  L.lin([l], L.C{4n}, L.P{L.V{0n}, L.C{8n}}, Nil{}, Unit{}, {==})
+  L.le([l], Nil{}, L.C{4n}, L.P{L.V{0n}, L.C{8n}}, {==})
 
 def past.of(+hp: Nat, +a: Nat, h: Gc.Le(Nat.add(32n, hp), a)) -> Gc.Le(hp, a):
-  L.lin([hp, a], L.V{0n}, L.V{1n}, [L.F{L.P{L.C{32n}, L.V{0n}}, L.V{1n}}], (h, Unit{}), {==})
+  L.le([hp, a], [L.F{L.P{L.C{32n}, L.V{0n}}, L.V{1n}}], L.V{0n}, L.V{1n}, (h, {==}))
 
 # the cells start at 24 or later, and so does hp
 def start.low(+y: Rt.Layout, fine: Gc.Layout.fine(y)) -> Gc.Le(24n, Rt.Layout.start(y)):
@@ -131,7 +131,7 @@ def end.low(+y: Rt.Layout, +layout: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +r
   +fit = Wr.live.fit(y, q, max, r, g, new, old, live)
   +end = Gc.Regs.end(r)
   +hp = Gc.Regs.hp(r)
-  K.le.trans(24n, hp, end, hp.low(y, layout, r, new, old, fit), K.le.trans(hp, Hp.Regs.most(y, r), end, past.of(hp, Hp.Regs.most(y, r), spare), L.snd(Gc.Le(4n, end), Gc.Le(Hp.Regs.most(y, r), end), Ce.end.of(y, layout, r, new, old, fit))))
+  K.le.trans(24n, hp, end, hp.low(y, layout, r, new, old, fit), K.le.trans(hp, Hp.Regs.most(y, r), end, past.of(hp, Hp.Regs.most(y, r), spare), K.p2.snd(Gc.Le(4n, end), Gc.Le(Hp.Regs.most(y, r), end), Ce.end.of(y, layout, r, new, old, fit))))
 
 def at.end(+y: Rt.Layout, +layout: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +r: Gc.Regs, +e: Nat, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live0: Hp.Live(y, q, max, r, g, new, old), +spare: Gc.Le(Nat.add(Fl.Split.room(), Gc.Regs.hp(r)), Hp.Regs.most(y, r)), +live: Hp.Live(y, q, max, Hp.Regs.at(r, e), g, new, old)) -> Gc.Le(24n, Gc.Regs.end(Hp.Regs.at(r, e))):
   %Equal.sym(Nat, Gc.Regs.end(Hp.Regs.at(r, e)), Nat.mul(Hp.Eng.pages(g), Nt.Page.words()), Gr.live.pages(y, q, max, Hp.Regs.at(r, e), g, new, old, live)) : Gc.Le(24n, _)
@@ -150,7 +150,7 @@ def fill.at(+y: Rt.Layout, +layout: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +s
   +fit = Wr.live.fit(y, q, max, r, g, new, old, live0)
   +low = place.low(l, few)
   +ap = cells.low(y, layout, r, new, old, b, low, fit)
-  +own = Ah.put(m, new, old, [v], b, place.four(l), L.fst(Hp.Spots.apart(new, b, 1n), Hp.Spots.apart(old, b, 1n), ap), L.snd(Hp.Spots.apart(new, b, 1n), Hp.Spots.apart(old, b, 1n), ap))
+  +own = Ah.put(m, new, old, [v], b, place.four(l), K.p2.fst(Hp.Spots.apart(new, b, 1n), Hp.Spots.apart(old, b, 1n), ap), K.p2.snd(Hp.Spots.apart(new, b, 1n), Hp.Spots.apart(old, b, 1n), ap))
   +hp1 = K.le.trans(24n, Gc.Regs.hp(r), a, hp.low(y, layout, r, new, old, fit), past.of(Gc.Regs.hp(r), a, far))
   +own2 = {(own, M.put.high([v], k, m, b, a, K.le.trans(1n+b, 24n, a, low, hp1))) : Same(h, m, n)}
   +same = M.put.low([v], Gc.Tree.count(xs), m, b, Place(), (%Equal.sym(Nat, Gc.Tree.count(xs), l, Rf.tree.count(vs, good)) : Gc.Le(Nat.add(_, Place()), b); K.le.refl(b)))
@@ -401,8 +401,8 @@ def made.fill(+n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Given, +live0: Ok(
   +t = {Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, d, j, True{}} : Nt.Wd}
   +a = Nat.add(Fl.Val.length(vs), Place())
   +free = below.le(Fl.Val.length(vs), lo, few, low)
-  +top = K.le.trans(2n+j, hi, End(h), L.snd(Gc.Le(lo, j), Gc.Le(2n+j, hi), range), up)
-  +w2 = Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(2n, Nt.Mem.put([wa], m, Nat.add(Fl.Val.length(vs), Place())), j), Hp.Mem.words(2n, m, j), [wa, wb], Rl.far.words([wa], m, a, lo, hi, j, Inr{free}, L.fst(Gc.Le(lo, j), Gc.Le(2n+j, hi), range), L.snd(Gc.Le(lo, j), Gc.Le(2n+j, hi), range)), w)
+  +top = K.le.trans(2n+j, hi, End(h), K.p2.snd(Gc.Le(lo, j), Gc.Le(2n+j, hi), range), up)
+  +w2 = Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(2n, Nt.Mem.put([wa], m, Nat.add(Fl.Val.length(vs), Place())), j), Hp.Mem.words(2n, m, j), [wa, wb], Rl.far.words([wa], m, a, lo, hi, j, Inr{free}, K.p2.fst(Gc.Le(lo, j), Gc.Le(2n+j, hi), range), K.p2.snd(Gc.Le(lo, j), Gc.Le(2n+j, hi), range)), w)
   +more2 = links.next(h, Fl.Val.chain(rest), wb, m, lo, hi, [wa], a, free, same, more)
   round.go(n, x, fine, h, live0, room, k, m, e, vs, good, few, u, t, wa, pair.first(h, m, e, d, j, wa, wb, [Nt.Wd.adr{Place()}, Nt.Wd.num{Fl.Val.length(vs)}, Nt.Wd.lab{k}, Nt.Wd.num{Rf.Flag(Fl.Val.is_data.go(vs, True{}))}, Nt.Wd.num{1n}], w, top), st, wb, Rf.data.word(u, wa, tu, gu, Sv.tree.word(Re.Tree.of(u), At(h, m, e), wa, Sp.tree.value(u), ha)),
     pair.second(h, Nt.Mem.put([wa], m, Nat.add(Fl.Val.length(vs), Place())), e, d, j, wa, wb, [Nt.Wd.adr{Place()}, Nt.Wd.num{Fl.Val.length(vs)}, Nt.Wd.lab{k}, Nt.Wd.num{Rf.Flag(Fl.Val.is_data.go(vs, True{}))}, Nt.Wd.num{1n}, wa], w2, top), b, c, fields.one(x, n, t, Place(), Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), At(h, m, e), {==}, M.ne.lt(Fl.Val.length(vs), 15n, few), {==}), +p => ih(p, Nt.Mem.put([wa], m, Nat.add(Fl.Val.length(vs), Place())), wb, more2, fl2))
@@ -489,7 +489,7 @@ def at.fits(+y: Rt.Layout, r: Gc.Regs, h: Gc.Le(Nat.add(Fl.Split.room(), Gc.Regs
 
 # the sums. l: how many fields
 def fields.low(+l: Nat, +few: Gc.Le(l, 15n), +hp: Nat, +low: Gc.Le(24n, hp)) -> Gc.Le(Nat.add(l, Place()), hp):
-  L.lin([l, hp], L.P{L.V{0n}, L.C{8n}}, L.V{1n}, [L.F{L.V{0n}, L.C{15n}}, L.F{L.C{24n}, L.V{1n}}], (few, (low, Unit{})), {==})
+  L.le([l, hp], [L.F{L.V{0n}, L.C{15n}}, L.F{L.C{24n}, L.V{1n}}], L.P{L.V{0n}, L.C{8n}}, L.V{1n}, (few, (low, {==})))
 
 def gone.pair(+y: Rt.Layout, +layout: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +m0: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +a: Nat, +k: Nat, +live0: Hp.Live(y, q, max, r, g, new, old),
   +spare: Gc.Le(Nat.add(Fl.Split.room(), Gc.Regs.hp(r)), Hp.Regs.most(y, r)), +far: Gc.Le(Nat.add(Fl.Split.room(), Gc.Regs.hp(r)), a), +m: List<&2, Nt.Wd>, +same0: Same(Given{Ss.Here{m0, r, g, new, old}, a, k}, m0, m), +vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{})), +few: Gc.Le(Fl.Val.length(vs), 15n), +hl: Ah.Holds.list(Re.Val.tree(vs, True{}), m, new, old, Place()),
@@ -511,7 +511,7 @@ def gone.pair(+y: Rt.Layout, +layout: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, 
       +fit = Wr.live.fit(y, q, max, r, g, new, old, live0)
       +own = {(kn, Rl.wrote.words(m, mc, hp, hc, wr2, a, k, Inr{K.le.trans(hc, Nat.add(32n, hp), a, nd2, far)})) : Same(h, m, mc)}
       +same = Rl.wrote.words(m, mc, hp, hc, wr2, Place(), Gc.Tree.count(xs), Inl{(%Equal.sym(Nat, Gc.Tree.count(xs), Fl.Val.length(vs), Rf.tree.count(vs, good)) : Gc.Le(Nat.add(_, Place()), hp); fields.low(Fl.Val.length(vs), few, hp, hp.low(y, layout, r, new, old, fit)))})
-      +end = L.snd(Gc.Le(4n, Gc.Regs.end(r)), Gc.Le(Hp.Regs.most(y, r), Gc.Regs.end(r)), Ce.end.of(y, layout, r, new, old, fit))
+      +end = K.p2.snd(Gc.Le(4n, Gc.Regs.end(r)), Gc.Le(Hp.Regs.most(y, r), Gc.Regs.end(r)), Ce.end.of(y, layout, r, new, old, fit))
       Inr{(t, (mc, (hc, (Equal.trans(Nt.Res, r0, Nt.Res.ret{t, Hp.State.of(mc, rc, gc)}, Nt.Res.ret{t, Hp.State.of(mc, Hp.Regs.at(r, hc), g)}, e1, Rf.state.at(t, mc, rc, gc, Hp.Regs.at(r, hc), g, e4, eg)),
         ((Sh.live.in(y, q, max, st, ps, mc, Hp.Regs.at(r, hc), g, new, old, live3, Sh.live.flats(y, q, max, st, ps, mc, rc, gc, nc, oc, lc)), (same.trans(h, m0, m, mc, same0, own), Ah.keep.list(xs, m, new, old, mc, new, old, kn, Place(), same, hl))),
           ((%Rk.at.hp(r, hp) : Rl.Links(Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.lab{k2}, Fl.Val.chain(vs2)}, t, mc, new, old, _, hc); links), (%Gr.live.pages(y, q, max, r, g, new, old, live0) : Gc.Le(hc, _); K.le.trans(hc, Hp.Regs.most(y, r), Gc.Regs.end(r), most, end))))))))}

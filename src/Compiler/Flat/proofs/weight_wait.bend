@@ -8,7 +8,7 @@ import Base
 import ../../../Shared/proofs/kit.bend as K
 import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as L
 import ./bytes.bend as By
 import ./weight_place.bend as Pc
 import ./weight_spec.bend as Ws
@@ -75,13 +75,13 @@ def frame.with(y: By.Know, +z: Pc.Size, +a: Pc.Mask(), +v: Bool, +f: Cd.Code, +o
   {Nat.is_le(Nat.add(Push(y, z), Frame.of(f, y)), Nat.add(Pc.Size.pick(z, 49n, 57n, 78n), own)) == True{} : Bool}:
   match y:
     case By.Know.at{+w}:
-      Li.lin([w, Ws.Frame.cost(f, By.Know.at{6n}), own, Nat.add(27n, Nat.add(Nat.mul(4n, Tr.R(z)), Nat.mul(2n, Pc.Size.o(z)))), Tr.R(z), Pc.Size.o(z), Pc.Size.pick(z, 49n, 57n, 78n)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{7n}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{4n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}, Li.Ex.k{7n}}}, Li.Ex.v{6n}}], Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{4n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{2n}}, {==}, (i, (frame(By.Know.at{6n}, {==}), (make.some(z), {==}))))
+      L.le([w, Ws.Frame.cost(f, By.Know.at{6n}), own, Nat.add(27n, Nat.add(Nat.mul(4n, Tr.R(z)), Nat.mul(2n, Pc.Size.o(z)))), Tr.R(z), Pc.Size.o(z), Pc.Size.pick(z, 49n, 57n, 78n)], [L.F{L.V{0n}, L.C{7n}}, L.F{L.V{1n}, L.V{2n}}, L.F{L.P{L.V{3n}, L.P{L.P{L.C{4n}, L.P{L.V{4n}, L.V{5n}}}, L.C{7n}}}, L.V{6n}}], L.P{L.P{L.V{3n}, L.P{L.P{L.C{4n}, L.P{L.V{4n}, L.V{5n}}}, L.P{L.V{0n}, L.C{0n}}}}, L.V{1n}}, L.P{L.V{6n}, L.V{2n}}, (i, (frame(By.Know.at{6n}, {==}), (make.some(z), {==}))))
     case By.Know.list{_, _}:
-      Li.lin([Tr.R(z), Ws.Frame.cost(f, By.Know.at{6n}), own, Nat.add(27n, Nat.add(Nat.mul(4n, Tr.R(z)), Nat.mul(2n, Pc.Size.o(z)))), Pc.Size.o(z), Pc.Size.pick(z, 49n, 57n, 78n)], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.k{7n}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{4n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{4n}}}, Li.Ex.k{7n}}}, Li.Ex.v{5n}}], Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{4n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{4n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.k{0n}}}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{2n}}, {==}, (Tr.loc.seven(z), (frame(By.Know.at{6n}, {==}), (make.some(z), {==}))))
+      L.le([Tr.R(z), Ws.Frame.cost(f, By.Know.at{6n}), own, Nat.add(27n, Nat.add(Nat.mul(4n, Tr.R(z)), Nat.mul(2n, Pc.Size.o(z)))), Pc.Size.o(z), Pc.Size.pick(z, 49n, 57n, 78n)], [L.F{L.P{L.C{1n}, L.V{0n}}, L.C{7n}}, L.F{L.V{1n}, L.V{2n}}, L.F{L.P{L.V{3n}, L.P{L.P{L.C{4n}, L.P{L.V{0n}, L.V{4n}}}, L.C{7n}}}, L.V{5n}}], L.P{L.P{L.V{3n}, L.P{L.P{L.C{4n}, L.P{L.V{0n}, L.V{4n}}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.C{0n}}}}, L.V{1n}}, L.P{L.V{5n}, L.V{2n}}, (Tr.loc.seven(z), (frame(By.Know.at{6n}, {==}), (make.some(z), {==}))))
     case By.Know.lab{}:
       K.ff({Nat.is_le(Nat.add(Push(By.Know.lab{}, z), Frame.of(f, By.Know.lab{})), Nat.add(Pc.Size.pick(z, 49n, 57n, 78n), own)) == True{} : Bool}, i)
     case By.Know.nil{}:
-      Li.lin([Ws.Frame.cost(f, By.Know.nil{}), own, Nat.add(27n, Nat.add(Nat.mul(4n, Tr.R(z)), Nat.mul(2n, Pc.Size.o(z)))), Tr.R(z), Pc.Size.o(z), Pc.Size.pick(z, 49n, 57n, 78n)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{4n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}, Li.Ex.k{7n}}}, Li.Ex.v{5n}}], Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{0n}}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{1n}}, {==}, (frame(By.Know.nil{}, {==}), (make.some(z), {==})))
+      L.le([Ws.Frame.cost(f, By.Know.nil{}), own, Nat.add(27n, Nat.add(Nat.mul(4n, Tr.R(z)), Nat.mul(2n, Pc.Size.o(z)))), Tr.R(z), Pc.Size.o(z), Pc.Size.pick(z, 49n, 57n, 78n)], [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.V{2n}, L.P{L.P{L.C{4n}, L.P{L.V{3n}, L.V{4n}}}, L.C{7n}}}, L.V{5n}}], L.P{L.P{L.V{2n}, L.C{0n}}, L.V{0n}}, L.P{L.V{5n}, L.V{1n}}, (frame(By.Know.nil{}, {==}), (make.some(z), {==})))
     case By.Know.imm{}:
       K.ff({Nat.is_le(Nat.add(Push(By.Know.imm{}, z), Frame.of(f, By.Know.imm{})), Nat.add(Pc.Size.pick(z, 49n, 57n, 78n), own)) == True{} : Bool}, i)
 
@@ -89,7 +89,7 @@ def frame.made(a: Pc.Mask(), +y: By.Know, +z: Pc.Size, +f: Cd.Code, +own: Nat, i
   match a:
     case Nil{}:
       %Equal.sym(By.Know, y, By.Know.nil{}, i) : {Nat.is_le(Nat.add(Push(_, z), Frame.of(f, _)), Nat.add(Pc.Size.pick(z, 35n, 41n, 57n), own)) == True{} : Bool}
-      Li.lin([Ws.Frame.cost(f, By.Know.nil{}), own, Nat.add(27n, Nat.add(Nat.mul(4n, Tr.R(z)), Nat.mul(2n, Pc.Size.o(z)))), Pc.Size.pick(z, 35n, 41n, 57n)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{0n}}, Li.Ex.v{3n}}], Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{0n}}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{1n}}, {==}, (frame(By.Know.nil{}, {==}), (make.none(z), {==})))
+      L.le([Ws.Frame.cost(f, By.Know.nil{}), own, Nat.add(27n, Nat.add(Nat.mul(4n, Tr.R(z)), Nat.mul(2n, Pc.Size.o(z)))), Pc.Size.pick(z, 35n, 41n, 57n)], [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.V{2n}, L.C{0n}}, L.V{3n}}], L.P{L.P{L.V{2n}, L.C{0n}}, L.V{0n}}, L.P{L.V{3n}, L.V{1n}}, (frame(By.Know.nil{}, {==}), (make.none(z), {==})))
     case Con{+v, +a2}:
       frame.with(y, z, a2, v, f, own, i, frame)
 
@@ -123,7 +123,7 @@ def waited(+z: Pc.Size, +a: Pc.Mask(), +b: Pc.Mask(), +f: Cd.Code, +c: Cd.Code, 
   +cc = By.Caps.cost([kn], Tr.R(z), Pc.Size.o(z))
   %Equal.sym(Nat, Os.St.cost(s0, Nv.Ops.code(ops, d), Tr.R(z), Pc.Size.o(z), k), Os.St.cost(Os.Ops.st(ops, Tr.R(z), Pc.Size.o(z), s0), d, Tr.R(z), Pc.Size.o(z), k), Os.ops.cost(ops, d, Tr.R(z), Pc.Size.o(z), k, s0)) : {Nat.is_le(_, sum) == True{} : Bool}
   %Equal.sym(Os.St, Os.Ops.st(ops, Tr.R(z), Pc.Size.o(z), s0), Os.St{x, env, l}, Tr.at.st(z, [e], late, ops, n, x, env, l, more, h)) : {Nat.is_le(Os.St.cost(_, d, Tr.R(z), Pc.Size.o(z), k), sum) == True{} : Bool}
-  Li.lin([x, Pc.Cut(z, a, b), p0, cc, Frame.of(f, kn), Ws.Frame.make(a, z), own, w, Pc.Cut(z, b, a), most, k], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}, Li.Hy{1n, Li.Ex.v{7n}, Li.Ex.add{Li.Ex.v{8n}, Li.Ex.v{9n}}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{10n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{7n}}}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{8n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{10n}}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{9n}}}}, {==}, (t, (fr, (g, {==}))))
+  L.le([x, Pc.Cut(z, a, b), p0, cc, Frame.of(f, kn), Ws.Frame.make(a, z), own, w, Pc.Cut(z, b, a), most, k], [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.P{L.V{2n}, L.V{3n}}, L.V{4n}}, L.P{L.V{5n}, L.V{6n}}}, L.F{L.V{7n}, L.P{L.V{8n}, L.V{9n}}}], L.P{L.V{0n}, L.P{L.V{2n}, L.P{L.V{10n}, L.P{L.V{3n}, L.P{L.V{4n}, L.V{7n}}}}}}, L.P{L.P{L.V{1n}, L.V{8n}}, L.P{L.P{L.V{5n}, L.V{10n}}, L.P{L.V{6n}, L.V{9n}}}}, (t, (fr, (g, {==}))))
 
 # LAW
 def Ws.wait(z, a, b, f, c, e, k, late, own, most, list, frame, go):

@@ -10,7 +10,7 @@ import ../../Runtime/impl.bend as Rt
 import ../impl.bend as Sl
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
-import ../../Runtime/proofs/gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ../../Runtime/proofs/gc_write.bend as Wr
 import ../../Runtime/proofs/gc_cells.bend as Ce
 import ../../Runtime/proofs/gc_fits.bend as Ft
@@ -23,14 +23,14 @@ import ./sim_heap.bend as Sh
 # ----
 
 def le.right(+b: Nat, +a: Nat, +c: Nat, h: Gc.Le(b, a)) -> Gc.Le(Nat.add(b, c), Nat.add(a, c)):
-  L.lin([b, a, c], L.P{L.V{0n}, L.V{2n}}, L.P{L.V{1n}, L.V{2n}}, [L.F{L.V{0n}, L.V{1n}}], (h, Unit{}), {==})
+  L.le([b, a, c], [L.F{L.V{0n}, L.V{1n}}], L.P{L.V{0n}, L.V{2n}}, L.P{L.V{1n}, L.V{2n}}, (h, {==}))
 
 def room.most(+y: Rt.Layout, r: Gc.Regs, room: Gc.Regs.room(r, Sl.Row.most())) -> Gc.Le(Nat.add(Sl.Row.most(), Gc.Regs.hp(r)), Hp.Regs.most(y, r)):
   Sh.cell.most(y, r, Sl.Row.most(), room)
 
 def heap.pages(-y: Rt.Layout, -r: Gc.Regs, +g: Hp.Eng, -new: List<&2, Gc.Spot>, -old: List<&2, Gc.Spot>, h: Gc.Heap(y, Hp.State.of(Nil{}, r, g), r, new, old)) -> Gc.Le(Hp.Eng.pages(g), U32.to_nat(Gc.Pages.most())):
   (_, (_, (_, (a, b)))) = h
-  L.tr(Hp.Eng.pages(g), Hp.Eng.max(g), U32.to_nat(Gc.Pages.most()), a, Ft.upto.le(Hp.Eng.max(g), Gc.Pages.most(), b))
+  K.le.trans(Hp.Eng.pages(g), Hp.Eng.max(g), U32.to_nat(Gc.Pages.most()), a, Ft.upto.le(Hp.Eng.max(g), Gc.Pages.most(), b))
 
 def live.pages(-y: Rt.Layout, -q: Gc.Lim, -max: Nat, -r: Gc.Regs, +g: Hp.Eng, -new: List<&2, Gc.Spot>, -old: List<&2, Gc.Spot>, live: Hp.Live(y, q, max, r, g, new, old)) -> Gc.Le(Hp.Eng.pages(g), U32.to_nat(Gc.Pages.most())):
   (h, _) = live

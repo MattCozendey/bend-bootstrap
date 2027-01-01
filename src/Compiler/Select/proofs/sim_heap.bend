@@ -11,7 +11,7 @@ import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
 import ../../Runtime/proofs/gc_keep.bend as Hk
 import ../../Runtime/proofs/gc_new.bend as Hn
-import ../../Runtime/proofs/gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ../../Runtime/proofs/arr_hold.bend as Ah
 import ./sim_spec.bend as Ss
 import ../../Flow/impl.bend as Fl
@@ -57,7 +57,7 @@ def max.in(-m: List<&2, Nt.Wd>, -max: Nat, -g: Hp.Eng, +e: {Hp.Eng.max(g) == max
 def flats.in(x: Ss.Fix, -m: List<&2, Nt.Wd>, -n: List<&2, Nt.Wd>, -r: Gc.Regs, -g: Hp.Eng, -new: List<&2, Gc.Spot>, -old: List<&2, Gc.Spot>, +live: Ss.Here.live(x, Ss.Here{m, r, g, new, old}), f: Ah.Flats(n, Hp.Eng.max(g))) -> Ss.Here.live(x, Ss.Here{n, r, g, new, old}):
   match x live:
     case Ss.Fix{y, q, max, _, _} Tuple{+hl, _}:
-      (hl, max.in(n, max, g, L.snd(Gc.Lim.fits(y, q, Hp.State.of(Nil{}, r, g), r), {Hp.Eng.max(g) == max : Nat}, L.snd(Gc.Heap(y, Hp.State.of(Nil{}, r, g), r, new, old), Gc.And(Gc.Lim.fits(y, q, Hp.State.of(Nil{}, r, g), r), {Hp.Eng.max(g) == max : Nat}), hl)), f))
+      (hl, max.in(n, max, g, K.p2.snd(Gc.Lim.fits(y, q, Hp.State.of(Nil{}, r, g), r), {Hp.Eng.max(g) == max : Nat}, K.p2.snd(Gc.Heap(y, Hp.State.of(Nil{}, r, g), r, new, old), Gc.And(Gc.Lim.fits(y, q, Hp.State.of(Nil{}, r, g), r), {Hp.Eng.max(g) == max : Nat}), hl)), f))
 
 def live.in(-y: Rt.Layout, -q: Gc.Lim, -max: Nat, -st: List<&2, Fl.Block>, -ps: List<&2, Fs.Part>, -m: List<&2, Nt.Wd>, -r: Gc.Regs, -g: Hp.Eng, -new: List<&2, Gc.Spot>, -old: List<&2, Gc.Spot>,
   live: Hp.Live(y, q, max, r, g, new, old), flats: Ah.Flats(m, max)) -> Ss.Here.live(Ss.Fix{y, q, max, st, ps}, Ss.Here{m, r, g, new, old}):
@@ -102,7 +102,7 @@ def room.at(r: Gc.Regs, +s: Gc.Regs, +a: Nat, +b: Nat, +c: Nat, e: {s == Hp.Regs
 
 # what is left of the room after a words of new cells
 def sum.le(+a: Nat, +c: Nat, +b: Nat) -> Gc.Le(Nat.add(a, b), Nat.add(Nat.add(a, c), b)):
-  L.lin([a, c, b], L.P{L.V{0n}, L.V{2n}}, L.P{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, Nil{}, Unit{}, {==})
+  L.le([a, c, b], Nil{}, L.P{L.V{0n}, L.V{2n}}, L.P{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, {==})
 
 def room.sum(r: Gc.Regs, +a: Nat, +c: Nat, room: Gc.Regs.room(r, Nat.add(a, c))) -> Gc.Regs.room(r, a):
   match r:

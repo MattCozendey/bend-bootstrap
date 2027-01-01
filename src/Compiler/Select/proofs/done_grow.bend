@@ -14,7 +14,7 @@ import ../impl.bend as Sl
 import ../../Runtime/impl.bend as Rt
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
-import ../../Runtime/proofs/gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ../../Runtime/proofs/gc_mem.bend as M
 import ../../Runtime/proofs/gc_ops.bend as O
 import ../../Runtime/proofs/gc_write.bend as Wr
@@ -134,7 +134,7 @@ def need.room(+y: Rt.Layout, +fine: Gc.Layout.fine(y), q: Gc.Lim, +max: Nat, +r:
     case Gc.Lim.most{+l, +k}:
       +b = Nt.Byte.words(1n+n)
       Inr{(%Equal.sym(Nat, 1n+P.To(n, a), Nat.add(b, a), Db.place.next(n, a)) : Gc.Le(Nat.add(Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), _), Nat.mul(max, Nt.Page.words()));
-        L.tr(Nat.add(Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), Nat.add(b, a)), Nat.add(Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), Nat.add(l, a)), Nat.mul(max, Nt.Page.words()),
+        K.le.trans(Nat.add(Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), Nat.add(b, a)), Nat.add(Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), Nat.add(l, a)), Nat.mul(max, Nt.Page.words()),
           K.le.mono(Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), Nat.add(b, a), Nat.add(l, a), L.le.right(b, l, a, K.le.trans(b, 1n+n, l, words.le(1n+n), need))),
           (%free : Gc.Le(Nat.add(Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), Nat.add(l, _)), Nat.mul(max, Nt.Page.words())); Hp.free.le(y, fine, l, k, max, r, g, new, old, live))))}
 

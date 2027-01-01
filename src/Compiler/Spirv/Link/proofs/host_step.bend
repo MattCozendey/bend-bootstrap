@@ -13,7 +13,7 @@ import ../../Machine/proofs/writes.bend as W
 import ../../Machine/proofs/step.bend as S
 import ../../Machine/proofs/does.bend as D
 import ../../Machine/proofs/changes.bend as Ch
-import ../../Machine/proofs/floats/linear.bend as Li
+import ../../../../Shared/proofs/lin.bend as Li
 import ../../Machine/proofs/host/model.bend as Md
 import ../../Machine/proofs/host/live.bend as Lv
 import ../../Machine/proofs/host/low.bend as Lo
@@ -143,7 +143,7 @@ def host.serve.over.in(+c: Md.Cfg, +m: Mm.Buffers, +m1: Mm.Buffers, +ws1: List<&
     Equal.trans(Md.Cfg, Md.Steps(Nat.add(k1, 2n), c, most), Md.Step(Md.Step(Md.Steps(k1, c, most), most), most), Md.Serve(st, m5, x1, y1, Md.Rest{ts2, gs, xs, qs}, most),
       steps.add(k1, 2n, c, most), esrv)
   (Nat.add(k1, 2n), (m5, (List.append(&2, Lo.Low, ws1, List.append(&2, Lo.Low, [Lo.Low{3, x1}, Lo.Low{4, y1}, Lo.Low{0, st}], Ov.Keeps(U32.add(pc, 4), fp, alt, sp, acc))), (ts2,
-    (Li.le([k1], [Li.Two{Li.E.v{0n}, Li.E.k{1n}}], Li.E.a{Li.E.v{0n}, Li.E.k{2n}}, Li.E.k{3n}, (hk1, Unit{}), {==}),
+    (Li.le([k1], [Li.F{Li.V{0n}, Li.C{1n}}], Li.P{Li.V{0n}, Li.C{2n}}, Li.C{3n}, (hk1, {==})),
      (ec, (l05, (g5, (one5, (r5_5, (r4_5, hkept)))))))))))
 
 def host.serve.over.go(+c: Md.Cfg, +m: Mm.Buffers, +m1: Mm.Buffers, +ws1: List<&2, Lo.Low>, +k1: Nat,

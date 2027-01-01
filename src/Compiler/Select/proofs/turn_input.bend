@@ -14,7 +14,7 @@ import ../../Runtime/impl.bend as Rt
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_mem.bend as M
 import ../../Runtime/proofs/gc_heap.bend as Hp
-import ../../Runtime/proofs/gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ../../Runtime/proofs/gc_ops.bend as O
 import ../../Runtime/proofs/gc_fits.bend as Ft
 import ../../Runtime/proofs/gc_write.bend as Wr
@@ -193,9 +193,9 @@ def Bounds(+k: Nat, +wb: Nat, +a: Nat, +end: Nat) -> Data:
 def bounds.of(+k: Nat, +wb: Nat, +a: Nat, +hp: Nat, +most: Nat, +end: Nat, +room: Gc.Le(Nat.add(Nat.add(1n+k, 1n+k), hp), most), +low: Gc.Le(Nat.add(wb, a), hp), +le: Gc.Le(most, end)) -> Bounds(k, wb, a, end):
   +env = {[k, wb, a, hp, most, end] : List<&2, Nat>}
   +one = {L.P{L.C{1n}, L.V{0n}} : L.E}
-  +f1 = {L.F{L.P{L.P{one, one}, L.V{3n}}, L.V{4n}} : L.F}
-  +f2 = {L.F{L.V{4n}, L.V{5n}} : L.F}
-  (L.lin(env, L.V{0n}, L.V{5n}, [f1, f2], (room, (le, Unit{})), {==}), L.lin(env, L.P{L.V{1n}, L.V{2n}}, L.V{5n}, [f1, L.F{L.P{L.V{1n}, L.V{2n}}, L.V{3n}}, f2], (room, (low, (le, Unit{}))), {==}))
+  +f1 = {L.F{L.P{L.P{one, one}, L.V{3n}}, L.V{4n}} : L.Hy}
+  +f2 = {L.F{L.V{4n}, L.V{5n}} : L.Hy}
+  (L.le(env, [f1, f2], L.V{0n}, L.V{5n}, (room, (le, {==}))), L.le(env, [f1, L.F{L.P{L.V{1n}, L.V{2n}}, L.V{3n}}, f2], L.P{L.V{1n}, L.V{2n}}, L.V{5n}, (room, (low, (le, {==})))))
 
 # one byte less
 def one.less(+k: Nat, fits: {Nt.Nat.fits(k) == True{} : Bool}) -> {Nt.Op.run(Nt.Op.sub{}, Nt.Wd.num{1n+k}, Nt.Wd.num{1n}) == Some{Nt.Wd.num{k}} : Maybe<&2, Nt.Wd>}:
@@ -223,7 +223,7 @@ def bounds(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +fl: 
   ((+live, _), (_, (_, (_, (_, (_, (room, low))))))) = ready
   +end = Gc.Regs.end(r)
   bounds.of(k, Nt.Byte.words(By.len(bs)), a, Gc.Regs.hp(r), Hp.Regs.most(y, r), end, Sh.cell.most(y, r, Nat.add(1n+k, 1n+k), room), low,
-    L.snd(Gc.Le(4n, end), Gc.Le(Hp.Regs.most(y, r), end), Ce.end.of(y, fine, r, new, old, Wr.live.fit(y, q, max, r, g, new, old, live))))
+    K.p2.snd(Gc.Le(4n, end), Gc.Le(Hp.Regs.most(y, r), end), Ce.end.of(y, fine, r, new, old, Wr.live.fit(y, q, max, r, g, new, old, live))))
 
 def ready.live(-y: Rt.Layout, -q: Gc.Lim, -max: Nat, -fl: Nt.Wd, -z: Gc.Tree, -bs: List<&2, Word(8n)>, -a: Nat, -n: Nat, -xs: List<&2, Word(8n)>, -w: Nt.Wd, -m: List<&2, Nt.Wd>, -r: Gc.Regs, -g: Hp.Eng, -new: List<&2, Gc.Spot>, -old: List<&2, Gc.Spot>,
   ready: Ready(y, q, max, fl, z, bs, a, n, xs, w, Ss.Here{m, r, g, new, old})) -> Hp.Live(y, q, max, r, g, new, old):
@@ -252,8 +252,8 @@ def round.goes(+p: Nat, +y: Rt.Layout, +fine: Gc.Layout.fine(y), +fs: List<&2, N
   +pg = Gr.live.pages(y, q, max, r, g, new, old, live)
   +bd = bounds(y, fine, q, max, fl, z, bs, a, k, xs, w, m, r, g, new, old, ready)
   round.run(p, y, fs, linked, a, k, x, w, m, r, g, Byte.word(x, w, r), Ss.Here.state(Sh.Here.made(y, m, r, g, new, old, Byte.wds(x, w))),
-    Ft.below(k, end, En.cap.of(g, end, Gr.live.engine(y, q, max, r, g, new, old, live), pg), L.fst(Gc.Le(k, end), Gc.Le(Nat.add(Nt.Byte.words(By.len(bs)), a), end), bd)),
-    By.byte.at(k, bs, x, m, Hp.Eng.pages(g), end, a, pg, L.snd(Gc.Le(k, end), Gc.Le(Nat.add(Nt.Byte.words(By.len(bs)), a), end), bd), By.back.next(rest, x, xs), ready.words(y, q, max, fl, z, bs, a, 1n+k, xs, w, m, r, g, new, old, ready)),
+    Ft.below(k, end, En.cap.of(g, end, Gr.live.engine(y, q, max, r, g, new, old, live), pg), K.p2.fst(Gc.Le(k, end), Gc.Le(Nat.add(Nt.Byte.words(By.len(bs)), a), end), bd)),
+    By.byte.at(k, bs, x, m, Hp.Eng.pages(g), end, a, pg, K.p2.snd(Gc.Le(k, end), Gc.Le(Nat.add(Nt.Byte.words(By.len(bs)), a), end), bd), By.back.next(rest, x, xs), ready.words(y, q, max, fl, z, bs, a, 1n+k, xs, w, m, r, g, new, old, ready)),
     made.state(y, x, xs, w, q, max, m, r, g, new, old, byte.made(y, fine, q, max, fl, z, bs, a, k, x, xs, w, m, r, g, new, old, ready)))
 
 def round.step(+p: Nat, +y: Rt.Layout, +fine: Gc.Layout.fine(y), +fs: List<&2, Nt.Fun>, +linked: Gc.Funs.in(Rt.Runtime.funs.of(y), fs), +q: Gc.Lim, +max: Nat, +fl: Nt.Wd, +z: Gc.Tree, +a: Nat, +rest: List<&2, Word(8n)>, +x: Word(8n), +xs: List<&2, Word(8n)>, +w: Nt.Wd, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>,

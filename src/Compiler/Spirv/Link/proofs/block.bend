@@ -9,7 +9,7 @@ import ../../Machine/impl.bend as Ma
 import ../../Machine/proofs/fetch.bend as F
 import ../../Machine/proofs/operand.bend as O
 import ../../Machine/proofs/writes.bend as W
-import ../../Machine/proofs/floats/linear.bend as Li
+import ../../../../Shared/proofs/lin.bend as L
 import ../../Machine/proofs/floats/group.bend as Gr
 import ../../Machine/proofs/host/low.bend as Lo
 import ../../shared/word.bend as Wo
@@ -154,7 +154,7 @@ def u32.add.zero(+pc: U32) -> {U32.add(pc, 0) == pc : U32}:
 def u32.add.succ(+pc: U32, +k: Nat) -> {U32.add(U32.add(pc, 1), U32.from_nat(k)) == U32.add(pc, U32.from_nat(1n+k)) : U32}:
   %Equal.sym(U32, U32.from_nat(k), Gr.U(k), N.u32.from(k)) : {U32.add(U32.add(pc, 1), _) == U32.add(pc, U32.from_nat(1n+k)) : U32}
   %Equal.sym(U32, U32.from_nat(1n+k), Gr.U(1n+k), N.u32.from(1n+k)) : {U32.add(U32.add(pc, 1), Gr.U(k)) == U32.add(pc, _) : U32}
-  Gr.eq([k], [pc], Gr.G.a{Gr.G.a{Gr.G.v{0n}, Gr.G.k{1}}, Gr.G.n{Li.E.v{0n}}}, Gr.G.a{Gr.G.v{0n}, Gr.G.n{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}}}, {==})
+  Gr.eq([k], [pc], Gr.G.a{Gr.G.a{Gr.G.v{0n}, Gr.G.k{1}}, Gr.G.n{L.V{0n}}}, Gr.G.a{Gr.G.v{0n}, Gr.G.n{L.P{L.C{1n}, L.V{0n}}}}, {==})
 
 def code.split.of(+w: U32, +rest: List<&2, U32>, +b: List<&2, U32>, +m: Mm.Buffers, +pc: U32,
   h0: F.At(m, 3, pc, w), r: K.P2(De.Code(rest, m, U32.add(pc, 1)), De.Code(b, m, U32.add(U32.add(pc, 1), U32.from_nat(List.length(&2, U32, rest)))))) ->

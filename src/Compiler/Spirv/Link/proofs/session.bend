@@ -15,7 +15,7 @@ import ../../Shader/proofs/lane.bend as L
 import ../../Machine/impl.bend as Ma
 import ../../Machine/proofs/fetch.bend as F
 import ../../Machine/proofs/writes.bend as W
-import ../../Machine/proofs/floats/linear.bend as Li
+import ../../../../Shared/proofs/lin.bend as Li
 import ../../Machine/proofs/host/model.bend as Md
 import ../../Machine/proofs/host/law.bend as Lw
 import ../../Machine/proofs/host/over.bend as Ov
@@ -2926,7 +2926,7 @@ def turn.after.alloc.write(ok: Bool, +fb: Nat, +nf: Nat, +c_src: Rp.Source, exec
                     U32.add(U32.add(U32.add(U32.add(U32.add(U32.add(pc3, 4), 4), 4), 4), 4), 4), pc9,
                     U32.add(U32.add(U32.add(U32.add(U32.add(U32.add(kc3, 2), 2), 2), 0), 0), 2), kc9,
                     {==}, {==}, {==}, {==}, Tu.turn.bl.s3to9(n, m1, pc3, kc3, hbl3_b1))
-                  +hvc_run = Li.le([top], [Li.Two{Li.E.k{5n}, Li.E.v{0n}}], Li.E.k{3n}, Li.E.v{0n}, (htop5, Unit{}), {==})
+                  +hvc_run = Li.le([top], [Li.F{Li.C{5n}, Li.V{0n}}], Li.C{3n}, Li.V{0n}, (htop5, {==}))
                   Tu.turn.to.run.cps(SessionOut(TurnsBound(rs, fb), nf, prog, x, rs, ws_0, gs_0_r, pg_0, cfg0, gs_0, qs, most),
                     n, top, ws1, gs1, pg1, U32.to_nat(most), Nil{}, a0, bank, x, rs, at_run, cfg1, m1, pc3, kc3, 4294967295, gs_1, qs, most,
                     htop24, htop5, hgs1, hhb, hlen_fit, hpl_run, r5_1, hinv1, hbl3_c1, hat1,
@@ -2942,9 +2942,7 @@ def turn.after.alloc.write(ok: Bool, +fb: Nat, +nf: Nat, +c_src: Rp.Source, exec
                         Equal.trans(Md.Cfg, Md.Steps(Nat.add(k_pre, k_tr), cfg0, most), Md.Steps(k_tr, Md.Steps(k_pre, cfg0, most), most), Md.Steps(k_tr, cfg1, most),
                           Hs.steps.add(k_pre, k_tr, cfg0, most), Equal.cong(Md.Cfg, Md.Cfg, c => Md.Steps(k_tr, c, most), Md.Steps(k_pre, cfg0, most), cfg1, ecfg))
                       +hbp_next : L.Le(Nat.add(Nat.add(Nat.add(b_pre, 13n), fb), 15n), TurnStepBound(fb)) =
-                        Li.le([b_pre, fb], [Li.Two{Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.k{13n}, Li.E.a{Li.E.v{1n}, Li.E.k{15n}}}}, Li.E.a{Li.E.k{35n}, Li.E.a{Li.E.v{1n}, Li.E.v{1n}}}}],
-                          Li.E.a{Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.k{13n}}, Li.E.v{1n}}, Li.E.k{15n}},
-                          Li.E.a{Li.E.k{35n}, Li.E.a{Li.E.v{1n}, Li.E.v{1n}}}, (hbp_le, Unit{}), {==})
+                        Li.le([b_pre, fb], [Li.F{Li.P{Li.V{0n}, Li.P{Li.C{13n}, Li.P{Li.V{1n}, Li.C{15n}}}}, Li.P{Li.C{35n}, Li.P{Li.V{1n}, Li.V{1n}}}}], Li.P{Li.P{Li.P{Li.V{0n}, Li.C{13n}}, Li.V{1n}}, Li.C{15n}}, Li.P{Li.C{35n}, Li.P{Li.V{1n}, Li.V{1n}}}, (hbp_le, {==}))
                       turn.after.run.call(fb, nf, c_src, ds, top, ps, ls, at_turn, body_run, ws1, gs1, pg1, a0, bank, x, rs,
                         cfg0, Md.Steps(k_tr, cfg1, most), m_r, pc8, pc9, kc9, gs_0, gs_1, qs, most,
                         Nat.add(k_pre, k_tr), Nat.add(b_pre, 13n), oks_1, ws_0, gs_0_r, pg_0, htop5, hpl_turn,
@@ -3213,9 +3211,7 @@ def turn.after.alloc.call(+fb: Nat, +nf: Nat, +c_src: Rp.Source, exec_run: ExecF
         (%epc3 : Aw.At(Md.Steps(k_al, cfg_a, most), m1, _, U32.from_nat(Fr.Fp(0n, top, bank)), U32.from_nat(Fr.Alt(0n, top, bank)), 0, two, 4294967295, gs_1,
           Bool.pick(Md.Bytes(), Nat.is_eq(List.length(&2, Word(8n), x), 0n), rs, Con{x, rs}), qs); hat1_0)
       +hbp_le : L.Le(Nat.add(b_pre, Nat.add(13n, Nat.add(fb, 15n))), tb) =
-        Li.le([fb], [],
-          Li.E.a{Li.E.a{Li.E.k{7n}, Li.E.v{0n}}, Li.E.a{Li.E.k{13n}, Li.E.a{Li.E.v{0n}, Li.E.k{15n}}}},
-          Li.E.a{Li.E.k{35n}, Li.E.a{Li.E.v{0n}, Li.E.v{0n}}}, Unit{}, {==})
+        Li.le([fb], [], Li.P{Li.P{Li.C{7n}, Li.V{0n}}, Li.P{Li.C{13n}, Li.P{Li.V{0n}, Li.C{15n}}}}, Li.P{Li.C{35n}, Li.P{Li.V{0n}, Li.V{0n}}}, {==})
       turn.after.alloc.wd(w_al, fb, nf, c_src, exec_run, ds, top, ps, ls, at_turn, at_run, body_run, ws1, gs1, pg1, bank, x, rs,
         cfg0, Md.Steps(k_al, cfg_a, most), m1, pc3, kc3, gs_0, gs_1, qs, most,
         k_pre, b_pre, oks_1, ws_0, gs_0_r, pg_0, hmost_lt, htop24, htop5, hlen_fit, hpl_turn, hpl_run, hfind_run,
@@ -3292,7 +3288,7 @@ def run.turn.alloc(+fb: Nat, +nf: Nat, +c_src: Rp.Source, exec_pair: ExecPair(c_
                 hbl_t3 => hbl_t4 =>
                   hbl2 = block.cast(Tu.Turn.xs2(), n, n, m, m, U32.add(U32.add(pc, 4), 4), pc2, U32.add(U32.add(kc, 4), 0), kc2, {==}, {==}, {==}, {==}, Tu.turn.bl.s0to2(n, m, pc, kc, hbl_t1))
                   hbl3 = block.cast(Tu.Turn.xs3(), n, Re.Nums{ps, Lk.Labels.trie(ls)}, m, m, U32.add(U32.add(U32.add(pc, 4), 4), 4), pc3, U32.add(U32.add(U32.add(kc, 4), 0), 2), kc3, {==}, {==}, {==}, {==}, Tu.turn.bl.s0to3(n, m, pc, kc, hbl_t2))
-                  +hvc_alloc = Li.le([top], [Li.Two{Li.E.k{5n}, Li.E.v{0n}}], Li.E.k{2n}, Li.E.v{0n}, (htop5, Unit{}), {==})
+                  +hvc_alloc = Li.le([top], [Li.F{Li.C{5n}, Li.V{0n}}], Li.C{2n}, Li.V{0n}, (htop5, {==}))
                   Tu.turn.to.alloc.cps(SessionOut(TurnsBound(rs, fb), nf, prog, x, rs, ws, gs_r, pg, cfg, gs, qs, most),
                     n, top, ws, gs_r, pg, U32.to_nat(most), Nil{}, bank, x, rs, at_alloc, cfg, m, pc, kc, 4294967295, gs, qs, most,
                     htop24, htop5, hgs, hlen_fit, hpl_alloc, r5, hinv, hbl_t3, hat,
@@ -4072,7 +4068,7 @@ def run.ends_only.ok(ok: Bool, +fb: Nat,
                 +gs_b => +kb => +mb => _ => +s3_b => s2_b => sm1_b => sm2_b => r5_b => +hinv_b => hat_b =>
                   +sb1_b = size_most.to.bound(mb, 1, most, hmost_lt, sm1_b)
                   +hpg_le = boot.pages.le(regs, Re.Nums{ps, Lk.Labels.trie(ls)}, top, U32.mul(2, U32.from_nat(top)), U32.to_nat(most), mb, most, hinv_b, sb1_b)
-                  +htop5 = Li.le([top], [Li.Two{Li.E.k{8n}, Li.E.v{0n}}], Li.E.k{5n}, Li.E.v{0n}, (ht8, Unit{}), {==})
+                  +htop5 = Li.le([top], [Li.F{Li.C{8n}, Li.V{0n}}], Li.C{5n}, Li.V{0n}, (ht8, {==}))
                   +f0 = Lw.Long(f, turns)
                   with.session(EndsOnlyGoal(c, w, f, i, rs, m, grows, True{}, turns, k, order),
                     TurnsBound(rs, fb), f0, prog, i, rs, Nil{}, regs, Rt.Start.pages(),
@@ -4222,7 +4218,7 @@ def run.ends_when.ok(ok: Bool, +fb: Nat,
                 +gs_b => +kb => +mb => hkb => +s3_b => s2_b => sm1_b => sm2_b => r5_b => +hinv_b => hat_b =>
                   +sb1_b = size_most.to.bound(mb, 1, most, hmost_lt, sm1_b)
                   +hpg_le = boot.pages.le(regs, Re.Nums{ps, Lk.Labels.trie(ls)}, top, U32.mul(2, U32.from_nat(top)), U32.to_nat(most), mb, most, hinv_b, sb1_b)
-                  +htop5 = Li.le([top], [Li.Two{Li.E.k{8n}, Li.E.v{0n}}], Li.E.k{5n}, Li.E.v{0n}, (ht8, Unit{}), {==})
+                  +htop5 = Li.le([top], [Li.F{Li.C{8n}, Li.V{0n}}], Li.C{5n}, Li.V{0n}, (ht8, {==}))
                   with.session(EndsWhenInner(f, nf, c, w, i, rs, m, grows, True{}, turns, k, order),
                     TurnsBound(rs, fb), nf, prog, i, rs, Nil{}, regs, Rt.Start.pages(),
                     Md.Steps(kb, Md.Start(Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), turns, grows, Con{i, rs}), most), gs_b, Nil{}, most,
@@ -4525,7 +4521,7 @@ def run.enough.branch(has33: Bool, +fb: Nat,
                     Cd.Out.body(Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(top))), Lk.Fn.boot(), 0n),
                     Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Ls.Source.bodies(c), ps, Lk.Labels.trie(ls), linked, mb, elinked, bodies.len.at(regs, top, c), hcd)),
                 +gs_b => hgr_b => +kb => +mb => hkb => +s3_b => s2_b => sm1_b => sm2_b => r5_b => hinv_b => hat_b =>
-                  +htop5 = Li.le([top], [Li.Two{Li.E.k{8n}, Li.E.v{0n}}], Li.E.k{5n}, Li.E.v{0n}, (ht8, Unit{}), {==})
+                  +htop5 = Li.le([top], [Li.F{Li.C{8n}, Li.V{0n}}], Li.C{5n}, Li.V{0n}, (ht8, {==}))
                   run.enough.finish(fb, nf, c, w, Bt.EntryCode(U32.mul(2, U32.from_nat(top)), linked), regs, eregs, i, rs, m, k, grows, turns, order, gs_b, kb, ew, hlim, emost, h33_most, hgr_b, hkb, known,
                     run.turns(rs, fb, nf, c, ds, top, ps, ls, at_turn, at_alloc, at_run, body_alloc, body_run,
                       Nil{}, regs, Rt.Start.pages(), True{}, i,

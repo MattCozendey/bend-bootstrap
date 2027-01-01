@@ -9,7 +9,7 @@ import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Naive/spec.bend as Sp
 import ../../Naive/proofs/kit.bend as K
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as L
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
@@ -71,8 +71,7 @@ def body.place(+k: List<&2, Word(8n)>, +ds: List<&2, Bool>, +t: Dr.Tab, +sl: Boo
   (Equal.trans(Maybe<&2, Cd.Step>, D.Tpl.pos(Dr.Loop.body(k, ds, t, sl), E, us, gs), Some{c}, Some{R.Cx.at(x, n)}, body.pos(k, ds, t, sl, E, us, vs, gs, du, s, w, h), Equal.cong(Cd.Step, Maybe<&2, Cd.Step>, z => Some{z}, c, R.Cx.at(x, n), Equal.sym(Cd.Step, R.Cx.at(x, n), c, k0))),
     ((%Equal.sym(Nat, D.Tpl.words(Dr.Loop.body(k, ds, t, sl), E, us, gs), one, body.words(k, ds, t, sl, E, us, vs, gs, du, s, h)) : R.Held(x, n, 4n, _); m),
       (vs, (du, Wo.held.by(x, n, 4n, one, 5n, R.Gives(vs, gs), m,
-        Li.lin([Wo.all(vs), Wo.one(Ta.zip(ds, vs)), Wo.all(Sy.one(Ta.zip(ds, vs))), Sp.Frames.words(gs)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{3n}}, Li.Ex.k{4n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, Li.Ex.k{5n}}, {==},
-          (Wo.all.zip(ds, vs, s), (Wo.all.first(Ta.zip(ds, vs), Cd.Val.nil{}), {==}))))))))
+        L.le([Wo.all(vs), Wo.one(Ta.zip(ds, vs)), Wo.all(Sy.one(Ta.zip(ds, vs))), Sp.Frames.words(gs)], [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{1n}, L.V{2n}}], L.P{L.P{L.V{0n}, L.V{3n}}, L.C{4n}}, L.P{L.P{L.V{2n}, L.V{3n}}, L.C{5n}}, (Wo.all.zip(ds, vs, s), (Wo.all.first(Ta.zip(ds, vs), Cd.Val.nil{}), {==}))))))))
 
 # The table that knows the kinds
 # ------------------------------

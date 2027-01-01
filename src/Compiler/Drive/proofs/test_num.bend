@@ -10,7 +10,7 @@ import ../../../Program/impl.bend as Pg
 import ../../Code/impl.bend as Cd
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as Li
 import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
@@ -116,8 +116,7 @@ def same.tab(+t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +h: R.TabOk(t, x, 
 def few.pred(+p: Nat, -x: R.Cx, +i: Nat, +m: Nat, h: R.Few(Nt.Number.nat{1n+p}, x, i), l: R.True(Nat.is_lt(i, m))) -> R.Few(Nt.Number.nat{p}, x, m):
   (+w, a) = h
   (e, g) = a
-  (w, (e, Li.lin([w, Nat.double(p), Nat.double(i), Nat.double(m)], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}],
-    Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{3n}}, {==}, (g, Ns.double.lt(i, m, l), {==}))))
+  (w, (e, Li.le([w, Nat.double(p), Nat.double(i), Nat.double(m)], [Li.F{Li.P{Li.C{2n}, Li.V{1n}}, Li.P{Li.V{0n}, Li.V{2n}}}, Li.F{Li.P{Li.C{2n}, Li.V{2n}}, Li.V{3n}}], Li.V{1n}, Li.P{Li.V{0n}, Li.V{3n}}, (g, Ns.double.lt(i, m, l), {==}))))
 
 # the Nat q is 0, or it has a predecessor
 def nat.way(q: Nat, +one: Bool, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c, e, fs, t, o, x, env, r, n, xs, gs), +i: Nat, +g: R.Is(D.Rho.at(r, i), D.K.nat(q)), +e0: Dr.Ent, +ke: R.EntOk(e0, x, i, env, r, D.K.nat(q)), +cl: {R.Node.is_closure(Dr.Ent.node(e0)) == False{} : Bool}, +fw: R.Few(Nt.Number.nat{q}, x, i)) ->

@@ -9,7 +9,7 @@ import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
-import ./gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./gc_mem.bend as M
 import ./gc_ops.bend as O
 import ./arr_ops.bend as Ao

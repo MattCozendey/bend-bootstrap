@@ -14,7 +14,8 @@ import ../impl.bend as Nv
 import ../spec.bend as Sp
 import ../turns.bend as Nu
 import ./kit.bend as K
-import ./lin.bend as Li
+import ../../../Shared/proofs/kit.bend as Kt
+import ../../../Shared/proofs/lin.bend as L
 import ./size.bend as Si
 import ./peak.bend as Pk
 import ./eval.bend as E
@@ -307,7 +308,7 @@ def gives.no(rs: List<&2, List<&2, Word(8n)>>, -X: Type, -ds: List<&2, Bk.Def>, 
 # K ends the turns for the answers rs with the trace tr, in any number of steps for each
 # turn from N on; the turn at hand ended with T
 def Gv(+ds: List<&2, Bk.Def>, +rs: List<&2, List<&2, Word(8n)>>, +T: Nu.Turn, -tr: Sn.Session.Trace) -> Type:
-  &N: Nat -> @+x: Nat -> @+h: Li.D(N, x) -> {Nu.Book.turns(rs, T, x, ds) == Nu.Trace.end(tr) : Nt.End}
+  &N: Nat -> @+x: Nat -> @+h: L.D(N, x) -> {Nu.Book.turns(rs, T, x, ds) == Nu.Trace.end(tr) : Nt.End}
 
 # the run of K that ends with v after n steps is there after more steps too
 def more.done(+ds: List<&2, Bk.Def>, +s: Cd.Step, +v: Cd.Val, +n: Nat, +d: Nat, e: {Cd.State.run(n, Nv.Book.code(ds), s) == Cd.Step.done{v} : Cd.Step}) -> {Cd.State.run(Nat.add(n, d), Nv.Book.code(ds), s) == Cd.Step.done{v} : Cd.Step}:
@@ -334,7 +335,7 @@ def tr.end.of(t: Sn.Session.Trace, +tr: Sn.Session.Trace, +q: List<&2, Word(8n)>
       %tr.some.inj(Sn.Session.Trace.yield{Con{q, rs}}, tr, e) : {Nt.End.yield{Con{q, rs}} == Nu.Trace.end(_) : Nt.End}
       {==}
 
-def done.at(+ds: List<&2, Bk.Def>, +s: Cd.Step, +v: Cd.Val, +n: Nat, -x: Nat, h: Li.D(n, x), e: {Cd.State.run(n, Nv.Book.code(ds), s) == Cd.Step.done{v} : Cd.Step}) -> {Cd.State.run(x, Nv.Book.code(ds), s) == Cd.Step.done{v} : Cd.Step}:
+def done.at(+ds: List<&2, Bk.Def>, +s: Cd.Step, +v: Cd.Val, +n: Nat, -x: Nat, h: L.D(n, x), e: {Cd.State.run(n, Nv.Book.code(ds), s) == Cd.Step.done{v} : Cd.Step}) -> {Cd.State.run(x, Nv.Book.code(ds), s) == Cd.Step.done{v} : Cd.Step}:
   (+d, ex) = h
   %ex : {Cd.State.run(_, Nv.Book.code(ds), s) == Cd.Step.done{v} : Cd.Step}
   more.done(ds, s, v, n, d, e)
@@ -349,9 +350,9 @@ def comp.ask(+ds: List<&2, Bk.Def>, +r: List<&2, Word(8n)>, +rest: List<&2, List
   +s = Nu.Turn.start(Some{k}, ds, r)
   +kd = Nv.Book.code(ds)
   (Nat.max(n, N), x => hx =>
-    %Equal.sym(Cd.Step, Cd.State.run(x, kd, s), Cd.Step.done{v}, done.at(ds, s, v, n, x, Li.d.trans(n, Nat.max(n, N), x, Li.d.of(n, Nat.max(n, N), Pk.mx.l(n, N)), hx), e)) :
+    %Equal.sym(Cd.Step, Cd.State.run(x, kd, s), Cd.Step.done{v}, done.at(ds, s, v, n, x, L.d.trans(n, Nat.max(n, N), x, L.d.of(n, Nat.max(n, N), Pk.mx.l(n, N)), hx), e)) :
       {Nt.End.after(q, Nu.Book.turns(rest, Nu.Step.turn(_), x, ds)) == Nu.Trace.end(tr) : Nt.End}
-    %Equal.sym(Nt.End, Nu.Book.turns(rest, Nu.Val.turn(v), x, ds), Nu.Trace.end(t), f(x, Li.d.trans(N, Nat.max(n, N), x, Li.d.of(N, Nat.max(n, N), Pk.mx.r(n, N)), hx))) : {Nt.End.after(q, _) == Nu.Trace.end(tr) : Nt.End}
+    %Equal.sym(Nt.End, Nu.Book.turns(rest, Nu.Val.turn(v), x, ds), Nu.Trace.end(t), f(x, L.d.trans(N, Nat.max(n, N), x, L.d.of(N, Nat.max(n, N), Pk.mx.r(n, N)), hx))) : {Nt.End.after(q, _) == Nu.Trace.end(tr) : Nt.End}
     tr.end.of(t, tr, q, c))
 
 def comp.run(+ds: List<&2, Bk.Def>, +r: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>, +k: Cd.Val, -t: Sn.Session.Trace, +ns: List<&2, Nat>, +u: Bk.Term,
@@ -436,8 +437,8 @@ def first.end(+ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +rs: List<&2, List<
   &n: Nat -> {Nu.Book.session(n, ds, i, rs) == Nu.Trace.end(tr) : Nt.End}:
   (+N, f) = h
   +x = Nat.max(n, N)
-  (x, (%Equal.sym(Cd.Step, Sp.Book.run(x, ds, i), Cd.Step.done{v}, done.at(ds, Sp.Book.begin(ds, i), v, n, x, Li.d.of(n, x, Pk.mx.l(n, N)), e)) : {Nu.Book.turns(rs, Nu.Step.turn(_), x, ds) == Nu.Trace.end(tr) : Nt.End};
-    f(x, Li.d.of(N, x, Pk.mx.r(n, N))) : {Nu.Book.session(x, ds, i, rs) == Nu.Trace.end(tr) : Nt.End}))
+  (x, (%Equal.sym(Cd.Step, Sp.Book.run(x, ds, i), Cd.Step.done{v}, done.at(ds, Sp.Book.begin(ds, i), v, n, x, L.d.of(n, x, Pk.mx.l(n, N)), e)) : {Nu.Book.turns(rs, Nu.Step.turn(_), x, ds) == Nu.Trace.end(tr) : Nt.End};
+    f(x, L.d.of(N, x, Pk.mx.r(n, N))) : {Nu.Book.session(x, ds, i, rs) == Nu.Trace.end(tr) : Nt.End}))
 
 def first.run(+ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, +ns: List<&2, Nat>, +tr: Sn.Session.Trace, +u: Bk.Term,
   h: Sigma<&2, &2, Cd.Val, v => K.P2(Tn.Ends(ds, Cd.State.run(2n, Nv.Book.code(ds), Sp.Book.begin(ds, i)), v), Tn.Of(ds, v, u))>, g: {Sn.Session.gives.turn(ds, rs, Sn.Session.unstep(u), ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>}) ->
@@ -467,19 +468,19 @@ def Nu.session.complete(ds, i, rs, ns, tr, h):
 
 # K holds 5/2 words for each of G nodes at most
 def Hd(-w: Nat, -G: Nat) -> Data:
-  Li.Le(Nat.mul(2n, w), Nat.mul(5n, G))
+  L.Le(Nat.mul(2n, w), Nat.mul(5n, G))
 
-def hd.up(+w: Nat, +G: Nat, +H: Nat, h: Hd(w, G), g: Li.Le(G, H)) -> Hd(w, H):
-  Si.le.trans(Nat.mul(2n, w), Nat.mul(5n, G), Nat.mul(5n, H), h, Li.le.of(Nat.mul(5n, G), Nat.mul(5n, H), Li.d.mul.l(5n, G, H, Li.d.of(G, H, g))))
+def hd.up(+w: Nat, +G: Nat, +H: Nat, h: Hd(w, G), g: L.Le(G, H)) -> Hd(w, H):
+  Si.le.trans(Nat.mul(2n, w), Nat.mul(5n, G), Nat.mul(5n, H), h, L.le.times(5n, G, H, g))
 
 def hd.max(+v: Nat, +w: Nat, +G: Nat, +H: Nat, hv: Hd(v, G), hw: Hd(w, H)) -> Hd(Nat.max(v, w), Nat.max(G, H)):
   Pk.hw.max(v, w, Nat.mul(5n, Nat.max(G, H)), hd.up(v, G, Nat.max(G, H), hv, Pk.mx.l(G, H)), hd.up(w, H, Nat.max(G, H), hw, Pk.mx.r(G, H)))
 
 def hd.zero(G: Nat) -> Hd(0n, G):
-  Li.le.zero(Nat.mul(5n, G))
+  Kt.le.of_zero(Nat.mul(5n, G))
 
 # a term is at most the largest one of its run
-def largest.size(n: Nat, +ds: List<&2, Bk.Def>, +t: Bk.Term) -> Li.Le(Pg.Term.size(t), Pg.Program.largest.go(n, ds, t)):
+def largest.size(n: Nat, +ds: List<&2, Bk.Def>, +t: Bk.Term) -> L.Le(Pg.Term.size(t), Pg.Program.largest.go(n, ds, t)):
   match n:
     case 0n:
       Si.le.refl(Pg.Term.size(t))
@@ -542,18 +543,14 @@ def start.few(+ds: List<&2, Bk.Def>, +k: Cd.Val, +tk: Bk.Term, +ho: Tn.Of(ds, k,
   +wk = Sp.Val.words(k, False{})
   +wb = Sp.Val.words(Sp.Val.of(b), False{})
   hd.up(Nat.add(wk, wb), Pg.Term.size(Sn.Session.resume(tk, r)), Pg.Program.largest.go(m, ds, Sn.Session.resume(tk, r)),
-    Li.lin([wk, wb, Pg.Term.size(tk), Pg.Term.size(b)], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{3n}}}],
-      Li.Ex.mul{2n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.mul{5n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}, {==},
-      (Tn.room(ds, k, tk, ho), (Tn.room(ds, Sp.Val.of(b), b, Tn.input(ds, r)), {==}))),
+    L.le([wk, wb, Pg.Term.size(tk), Pg.Term.size(b)], [L.F{L.P{L.M{2n, L.V{0n}}, L.C{5n}}, L.M{5n, L.V{2n}}}, L.F{L.P{L.M{2n, L.V{1n}}, L.C{5n}}, L.M{5n, L.V{3n}}}], L.M{2n, L.P{L.V{0n}, L.V{1n}}}, L.M{5n, L.P{L.C{1n}, L.P{L.V{2n}, L.V{3n}}}}, (Tn.room(ds, k, tk, ho), (Tn.room(ds, Sp.Val.of(b), b, Tn.input(ds, r)), {==}))),
     largest.size(m, ds, Sn.Session.resume(tk, r)))
 
 def start.few0(+ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +m: Nat) -> Hd(Nu.Start.words(None{}, i), Pg.Program.largest.go(m, ds, Pg.Program.start(i))):
   +b = Pg.Program.bytes(i)
   +wb = Sp.Val.words(Sp.Val.of(b), False{})
   hd.up(wb, Pg.Term.size(Pg.Program.start(i)), Pg.Program.largest.go(m, ds, Pg.Program.start(i)),
-    Li.lin([wb, Pg.Term.size(b)], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{1n}}}],
-      Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.mul{5n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}}, {==},
-      (Tn.room(ds, Sp.Val.of(b), b, Tn.input(ds, i)), {==})),
+    L.le([wb, Pg.Term.size(b)], [L.F{L.P{L.M{2n, L.V{0n}}, L.C{5n}}, L.M{5n, L.V{1n}}}], L.M{2n, L.V{0n}}, L.M{5n, L.P{L.C{1n}, L.P{L.C{1n}, L.V{1n}}}}, (Tn.room(ds, Sp.Val.of(b), b, Tn.input(ds, i)), {==})),
     largest.size(m, ds, Pg.Program.start(i)))
 
 # K's end T of a turn is a request only when Eval's S is the same one
@@ -588,7 +585,7 @@ def mrel.of(+ds: List<&2, Bk.Def>, T: Nu.Turn, S: Maybe<&2, Sn.Session.Step>, h:
 def one.end(+ds: List<&2, Bk.Def>, +s: Cd.Step, +v: Cd.Val, +w: Cd.Val, +n: Nat, +m: Nat, e: {Cd.State.run(n, Nv.Book.code(ds), s) == Cd.Step.done{v} : Cd.Step}, g: {Cd.State.run(m, Nv.Book.code(ds), s) == Cd.Step.done{w} : Cd.Step}) -> {v == w : Cd.Val}:
   +x = Nat.max(n, m)
   Tn.done.inj(v, w, Equal.trans(Cd.Step, Cd.Step.done{v}, Cd.State.run(x, Nv.Book.code(ds), s), Cd.Step.done{w},
-    Equal.sym(Cd.Step, Cd.State.run(x, Nv.Book.code(ds), s), Cd.Step.done{v}, done.at(ds, s, v, n, x, Li.d.of(n, x, Pk.mx.l(n, m)), e)), done.at(ds, s, w, m, x, Li.d.of(m, x, Pk.mx.r(n, m)), g)))
+    Equal.sym(Cd.Step, Cd.State.run(x, Nv.Book.code(ds), s), Cd.Step.done{v}, done.at(ds, s, v, n, x, L.d.of(n, x, Pk.mx.l(n, m)), e)), done.at(ds, s, w, m, x, L.d.of(m, x, Pk.mx.r(n, m)), g)))
 
 # K's run from s, which ends with the value of u, is at q after n steps
 def mrel.run(+ds: List<&2, Bk.Def>, +s: Cd.Step, +u: Bk.Term, +n: Nat, q: Cd.Step, e: {Cd.State.run(n, Nv.Book.code(ds), s) == q : Cd.Step}, h: Sigma<&2, &2, Cd.Val, v => K.P2(Tn.Ends(ds, s, v), Tn.Of(ds, v, u))>) -> MRel(ds, Nu.Step.turn(q), Sn.Session.unstep(u)):

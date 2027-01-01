@@ -6,7 +6,7 @@
 
 import Base
 import ../../Naive/proofs/kit.bend as K
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as L
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
 import ../../Drive/proofs/rel.bend as R
@@ -102,7 +102,7 @@ def rev.list(a: Fl.Val, +r: Fl.Val, +h: R.True(is_list(a)), +g: R.True(is_list(r
       K.ff(R.True(is_list(r)), h)
 
 def move(+v: Nat, +b: Nat, +r: Nat, +c: Nat) -> {Nat.add(b, Nat.add(2n+Nat.add(v, r), c)) == Nat.add(2n+Nat.add(v, b), Nat.add(r, c)) : Nat}:
-  Li.lineq([v, b, r, c], Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, Li.Ex.v{3n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, {==})
+  L.eq([v, b, r, c], [], L.P{L.V{1n}, L.P{L.P{L.C{2n}, L.P{L.V{0n}, L.V{2n}}}, L.V{3n}}}, L.P{L.P{L.C{2n}, L.P{L.V{0n}, L.V{1n}}}, L.P{L.V{2n}, L.V{3n}}}, {==})
 
 def rev.cells(a: Fl.Val, +r: Fl.Val, +c: Nat) -> {Nat.add(cells(rev(a, r)), c) == Nat.add(cells(a), Nat.add(cells(r), c)) : Nat}:
   match a:
@@ -137,7 +137,7 @@ def rev.cells(a: Fl.Val, +r: Fl.Val, +c: Nat) -> {Nat.add(cells(rev(a, r)), c) =
 def list.words(+v: Nat, b: Fl.Val, h: T.Le(Fs.Val.words(b, False{}), cells(b))) -> T.Le(Fs.List.words(b, v, Fs.Val.words(b, False{})), 2n+Nat.add(v, cells(b))):
   match b:
     case Fl.Val.nil{}:
-      Li.lin([v], Nil{}, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}, {==}, {==})
+      L.le([v], Nil{}, L.V{0n}, L.P{L.C{2n}, L.P{L.V{0n}, L.C{0n}}}, {==})
     case Fl.Val.con{+x, +y}:
       T.le.add(v, v, Fs.Val.words(Fl.Val.con{x, y}, False{}), cells(Fl.Val.con{x, y}), T.le.refl(v), h)
     case Fl.Val.lab{+r0}:
@@ -228,10 +228,10 @@ def joined.at(t: Fl.Val, fs: List<&2, Fl.Frame>) -> Fl.State:
   Fl.State{Fl.Code.ret{Fl.Atom.loc{1n}}, two(Fl.Val.nil{}, t), fs}
 
 def three.le(+a: Nat, +b: Nat, +c: Nat, +a2: Nat, +b2: Nat, +c2: Nat, +f: Nat, h: T.Le(a, a2), g: T.Le(b, b2), k: T.Le(c, c2)) -> T.Le(Nat.add(Nat.add(a, Nat.add(b, Nat.add(c, 0n))), f), Nat.add(a2, Nat.add(b2, Nat.add(c2, f)))):
-  Li.lin([a, b, c, a2, b2, c2, f], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{3n}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{4n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{5n}}], Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{0n}}}}, Li.Ex.v{6n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}}, {==}, (h, (g, (k, {==}))))
+  L.le([a, b, c, a2, b2, c2, f], [L.F{L.V{0n}, L.V{3n}}, L.F{L.V{1n}, L.V{4n}}, L.F{L.V{2n}, L.V{5n}}], L.P{L.P{L.V{0n}, L.P{L.V{1n}, L.P{L.V{2n}, L.C{0n}}}}, L.V{6n}}, L.P{L.V{3n}, L.P{L.V{4n}, L.P{L.V{5n}, L.V{6n}}}}, (h, (g, (k, {==}))))
 
 def two.le(+a: Nat, +b: Nat, +a2: Nat, +b2: Nat, +f: Nat, h: T.Le(a, a2), g: T.Le(b, b2)) -> T.Le(Nat.add(Nat.add(a, Nat.add(b, 0n)), f), Nat.add(a2, Nat.add(b2, f))):
-  Li.lin([a, b, a2, b2, f], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{3n}}], Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{0n}}}, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}, {==}, (h, (g, {==})))
+  L.le([a, b, a2, b2, f], [L.F{L.V{0n}, L.V{2n}}, L.F{L.V{1n}, L.V{3n}}], L.P{L.P{L.V{0n}, L.P{L.V{1n}, L.C{0n}}}, L.V{4n}}, L.P{L.V{2n}, L.P{L.V{3n}, L.V{4n}}}, (h, (g, {==})))
 
 # Rounds
 # ------

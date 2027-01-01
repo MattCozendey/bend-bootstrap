@@ -8,7 +8,7 @@ import ../../Select/impl.bend as Sl
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
-import ./gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./gc_mem.bend as M
 import ./gc_does.bend as D
 import ./gc_ops.bend as O
@@ -78,7 +78,7 @@ def reads.from(+ds: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, h: Sp.Alt(Sp.And(A.Is
       (0n, (i, {==}))
     case Inr{i}:
       +c = A.Dir.end(ds)
-      (c, (i, pick.some(Rt.Block.first(), c, L.lin([c], L.C{1n}, L.V{0n}, [L.F{L.C{8n}, L.V{0n}}], (Am.end.low(ds), Unit{}), {==}))))
+      (c, (i, pick.some(Rt.Block.first(), c, L.le([c], [L.F{L.C{8n}, L.V{0n}}], L.C{1n}, L.V{0n}, (Am.end.low(ds), {==})))))
 
 def reads.end(+f: Nt.Wd, +some: Sp.Le(1n, A.Flat.end(f)), h: Sp.Alt(Sp.And(A.Is(Nt.Flat.ws(f), 1n, Nt.Wd.num{0n}), {Nt.Flat.pages(f) == 1n : Nat}), A.Is(Nt.Flat.ws(f), 1n, Nt.Wd.num{A.Flat.end(f)}))) -> Reads(Nt.Flat.ws(f), 1n, Nt.Page.words(), A.Flat.end(f)):
   match h:
@@ -194,8 +194,8 @@ def more.all(+q: Nat, +g: Nat, +n: Nat, +x: Nt.Wd, +y: Nt.Wd, +z: Nt.Wd, +rest: 
   +hf: {Nt.State.flat(t) == Grown(f, g) : Nt.Wd}, +hm: {Sp.State.max(t) == max : Nat}, +one: Sp.Le(1n, Nt.Flat.pages(f)), +mv: As.Moves(s, t), +is0: A.Flat.is(f, ds, max), +le: Sp.Le(Nat.add(g, Nt.Flat.pages(f)), max), +some: Sp.Le(1n, g), +steps: Sp.Le(1n+max, 1n+Nat.add(q, Nt.Flat.pages(f))), ih: Room.less(q, n, ds, max, fs)) ->
   Room.does(Rt.Room.more(g), q, Con{Nt.Wd.num{n}, Con{x, Con{y, Con{z, Con{Nt.Wd.num{A.Flat.end(f)}, rest}}}}}, t, fs, ds, max, n, s):
   +p = Nt.Flat.pages(f)
-  more.does(q, g, n, x, y, z, rest, t, f, ds, max, fs, s, hf, page.cap(Grown(f, g), Nat.add(g, p), {==}, L.tr(Nat.add(g, p), max, U32.to_nat(Sp.Pages.most()), le, most)), one, mv,
-    ih(Ao.With(t, More(f, g)), More(f, g), Ao.flat.with(t, More(f, g)), with.max(t, More(f, g), max, hm), more.is(f, g, ds, max, le, is0), L.lin([max, q, g, p], L.P{L.C{1n}, L.V{0n}}, L.P{L.V{1n}, L.P{L.V{2n}, L.V{3n}}}, [L.F{L.P{L.C{1n}, L.V{0n}}, L.P{L.C{1n}, L.P{L.V{1n}, L.V{3n}}}}, L.F{L.C{1n}, L.V{2n}}], (steps, (some, Unit{})), {==})))
+  more.does(q, g, n, x, y, z, rest, t, f, ds, max, fs, s, hf, page.cap(Grown(f, g), Nat.add(g, p), {==}, K.le.trans(Nat.add(g, p), max, U32.to_nat(Sp.Pages.most()), le, most)), one, mv,
+    ih(Ao.With(t, More(f, g)), More(f, g), Ao.flat.with(t, More(f, g)), with.max(t, More(f, g), max, hm), more.is(f, g, ds, max, le, is0), L.le([max, q, g, p], [L.F{L.P{L.C{1n}, L.V{0n}}, L.P{L.C{1n}, L.P{L.V{1n}, L.V{3n}}}}, L.F{L.C{1n}, L.V{2n}}], L.P{L.C{1n}, L.V{0n}}, L.P{L.V{1n}, L.P{L.V{2n}, L.V{3n}}}, (steps, (some, {==})))))
 
 def imm(t: Nt.State, +w: Nt.Wd, +ls: List<&2, Nt.Wd>) -> {Nt.State.exp(t, Nt.Exp.imm{w}, ls) == Some{w} : Maybe<&2, Nt.Wd>}:
   match t:
@@ -358,7 +358,7 @@ def flat.to(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +some: Sp.Le(1n, A.Flat.
   reads.end(f, some, o)
 
 def asked(+n: Nat, +from: Nat, +end: Nat, +a: Nat, +h: Sp.Le(n, a), +g: Sp.Le(from, end)) -> Sp.Le(Nat.add(n, from), Nat.add(a, Nat.add(end, end))):
-  L.lin([n, from, a, end], L.P{L.V{0n}, L.V{1n}}, L.P{L.V{2n}, L.P{L.V{3n}, L.V{3n}}}, [L.F{L.V{0n}, L.V{2n}}, L.F{L.V{1n}, L.V{3n}}], (h, (g, Unit{})), {==})
+  L.le([n, from, a, end], [L.F{L.V{0n}, L.V{2n}}, L.F{L.V{1n}, L.V{3n}}], L.P{L.V{0n}, L.V{1n}}, L.P{L.V{2n}, L.P{L.V{3n}, L.V{3n}}}, (h, (g, {==})))
 
 def head.does(+q: Nat, +n: Nat, +s: Nt.State, +f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +fs: List<&2, Nt.Fun>, +found: High.found(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +two: Sp.Le(2n, A.Flat.end(f)),
   a: Reads(Nt.Flat.ws(f), 0n, Rt.Block.first(), A.Dir.end(ds)), b: Reads(Nt.Flat.ws(f), 1n, Nt.Page.words(), A.Flat.end(f)), h: @+x: Nt.Wd -> @+z: Nt.Wd -> Room.does(Rt.Room.test(), q, Room.ls(n, x, Nt.Wd.num{A.Dir.end(ds)}, z, f, []), s, fs, ds, max, n, s)) ->
@@ -373,7 +373,7 @@ def high.run(k: Nat, +n: Nat, +ds: List<&2, A.Blk>, +max: Nat, +fs: List<&2, Nt.
   +hf: {Nt.State.flat(s) == f : Nt.Wd}, +hm: {Sp.State.max(s) == max : Nat}, +flat: A.Flat.is(f, ds, max), +steps: Sp.Le(1n+max, Nat.add(k, Nt.Flat.pages(f)))) -> High.got(ds, max, n, s, High.run(k, n, s, fs)):
   match k:
     case 0n:
-      K.ff(High.got(ds, max, n, s, High.run(0n, n, s, fs)), L.lin([max, Nt.Flat.pages(f)], L.C{1n}, L.C{0n}, [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.F{L.V{1n}, L.V{0n}}], (steps, (flat.max(f, ds, max, flat), Unit{})), {==}))
+      K.ff(High.got(ds, max, n, s, High.run(0n, n, s, fs)), L.le([max, Nt.Flat.pages(f)], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.F{L.V{1n}, L.V{0n}}], L.C{1n}, L.C{0n}, (steps, (flat.max(f, ds, max, flat), {==}))))
     case 1n+(+q):
       +from = A.Dir.end(ds)
       +end = A.Flat.end(f)

@@ -10,7 +10,7 @@ import ../../../Shader/proofs/meaning.bend as Me
 import ../../impl.bend as Ma
 import ../run.bend as R
 import ../operand.bend as O
-import ./linear.bend as Li
+import ../../../../../Shared/proofs/lin.bend as L
 import ./group.bend as Gr
 import ./digits.bend as Dg
 import ./numbers.bend as Nu
@@ -40,14 +40,14 @@ def off.fits(+c: Nat, h: {c == U32.to_nat(65536) : Nat}) -> Ne.Fits(30n, c):
   %Equal.sym(Nat, c, U32.to_nat(65536), h) : Ne.Fits(30n, _)
   off.fits.of(U32.to_nat(65536), Nu.to.fits(65536), Nu.of(65536))
 
-def sum.fits(+c: Nat, +k: Nat, +hc: {c == U32.to_nat(65536) : Nat}, l: Li.Le(k, 31n)) -> Ne.Fits(31n, Nat.add(c, k)):
+def sum.fits(+c: Nat, +k: Nat, +hc: {c == U32.to_nat(65536) : Nat}, l: L.Le(k, 31n)) -> Ne.Fits(31n, Nat.add(c, k)):
   Su.fits.sum(c, k, 30n, off.fits(c, hc), N.fits.le(30n, k, 31n, l, {==}))
 
 def off.sum(+c: Nat, +k: Nat, +e: {65536 == Gr.U(c) : U32}) -> {U32.add(65536, Gr.U(k)) == Gr.U(Nat.add(c, k)) : U32}:
   %Equal.sym(U32, 65536, Gr.U(c), e) : {U32.add(_, Gr.U(k)) == Gr.U(Nat.add(c, k)) : U32}
   Equal.sym(U32, Gr.U(Nat.add(c, k)), U32.add(Gr.U(c), Gr.U(k)), Gr.nat(c, k))
 
-def pos.at(+m: Nat, +c: Nat, +fm: Nu.Fits(m), +hc: {c == U32.to_nat(65536) : Nat}, +k: Nat, +top: Dg.Top(k, m), +le: Li.Le(1n+k, 32n)) -> {Ro.Round(0, 158, Gr.U(m)) == U32{F32.Float32.convert(N.from(32n, m))} : U32}:
+def pos.at(+m: Nat, +c: Nat, +fm: Nu.Fits(m), +hc: {c == U32.to_nat(65536) : Nat}, +k: Nat, +top: Dg.Top(k, m), +le: L.Le(1n+k, 32n)) -> {Ro.Round(0, 158, Gr.U(m)) == U32{F32.Float32.convert(N.from(32n, m))} : U32}:
   Equal.trans(U32, Ro.Round(0, 158, Gr.U(m)), U32{Ne.Near(False{}, k, m, 65536)}, U32{F32.Float32.convert(N.from(32n, m))},
     Rd.round(False{}, 65536, m, k, Nat.add(c, k), top, le, sum.fits(c, k, hc, le), off.sum(c, k, off.eq(c, hc))),
     Equal.cong(Word(32n), U32, w => U32{w}, Ne.Near(False{}, k, m, 65536), F32.Float32.convert(N.from(32n, m)),

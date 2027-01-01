@@ -14,7 +14,7 @@ import ../../Runtime/impl.bend as Rt
 import ../impl.bend as Sl
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
-import ../../Runtime/proofs/gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ../../Runtime/proofs/gc_num.bend as Nu
 import ../../Runtime/proofs/gc_mem.bend as M
 import ../../Runtime/proofs/gc_steps.bend as Gt
@@ -159,7 +159,7 @@ def end.max(+x: Ss.Fix, +h: Ss.Here, live: Ss.Here.live(x, h)) -> Gc.Le(End(h), 
 def enough.of(+m: Nat) -> Gc.Le(64n+m, Nat.add(64n, Nat.double(Nat.double(m)))):
   %Equal.sym(Nat, Nat.double(m), Nat.add(m, m), Nu.double.add(m)) : Gc.Le(64n+m, Nat.add(64n, Nat.double(_)))
   %Equal.sym(Nat, Nat.double(Nat.add(m, m)), Nat.add(Nat.add(m, m), Nat.add(m, m)), Nu.double.add(Nat.add(m, m))) : Gc.Le(64n+m, Nat.add(64n, _))
-  L.lin([m], L.P{L.C{64n}, L.V{0n}}, L.P{L.C{64n}, L.P{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{0n}, L.V{0n}}}}, Nil{}, Unit{}, {==})
+  L.le([m], Nil{}, L.P{L.C{64n}, L.V{0n}}, L.P{L.C{64n}, L.P{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{0n}, L.V{0n}}}}, {==})
 
 def enough(+x: Ss.Fix) -> Gc.Le(64n+Most(x), Nd.Enough(x)):
   enough.of(Most(x))

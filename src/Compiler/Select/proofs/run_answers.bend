@@ -10,7 +10,7 @@ import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
-import ../../Runtime/proofs/gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./spec.bend as Sp
 import ./sim_good.bend as Sg
 import ./rel.bend as Re
@@ -161,7 +161,7 @@ def input.room(+n: Nat) -> {Nat.add(Nat.double(n), Nt.Byte.words(n)) == Gc.Alloc
 
 def len.room(+n: Nat) -> Gc.Le(n, Nat.add(Nat.double(n), Nt.Byte.words(n))):
   %Equal.sym(Nat, Nat.double(n), Nat.add(n, n), double(n)) : Gc.Le(n, Nat.add(_, Nt.Byte.words(n)))
-  L.lin([n, Nt.Byte.words(n)], L.V{0n}, L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, Nil{}, Unit{}, {==})
+  L.le([n, Nt.Byte.words(n)], Nil{}, L.V{0n}, L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, {==})
 
 def known.input(q: Gc.Lim, +w: Nat, +f: Maybe<&2, Fl.Val>, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, h: Known(q, w, Con{i, rs}), few: Gc.Le(Gc.Tree.words(Op.Next.tree(f)), w)) -> Ri.Lim.input(q, f, i):
   match q h:
@@ -180,7 +180,7 @@ def next.words(f: Maybe<&2, Fl.Val>, +bs: List<&2, Fl.Block>, +i: List<&2, Word(
     case Some{+k}:
       +s = {Fs.Turn.start(Some{k}, i) : Fl.State}
       %Equal.sym(Nat, Gc.Tree.words(Re.Tree.of(k)), Fs.Val.words(k, False{}), Wo.value(k, K.and.r(Fl.Val.is_term(k), Re.Val.is_good(k, Re.Place.value{}), good))) : Gc.Le(_, w)
-      K.le.trans(Fs.Val.words(k, False{}), Fs.State.words(s), w, L.lin([Fs.Val.words(k, False{}), Fs.Val.words(Fs.Bytes.val(i), False{})], L.V{0n}, L.P{L.P{L.V{0n}, L.V{1n}}, L.C{0n}}, Nil{}, Unit{}, {==}),
+      K.le.trans(Fs.Val.words(k, False{}), Fs.State.words(s), w, L.le([Fs.Val.words(k, False{}), Fs.Val.words(Fs.Bytes.val(i), False{})], Nil{}, L.V{0n}, L.P{L.P{L.V{0n}, L.V{1n}}, L.C{0n}}, {==}),
         K.le.trans(Fs.State.words(s), Fs.Turn.words(1n+j, bs, Some{k}, i), w, Rf.max.l(Fs.State.words(s), Fs.Run.words(j, bs, Fl.State.step(bs, s))), ww))
 
 # Enough steps

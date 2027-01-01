@@ -14,7 +14,8 @@ import ../impl.bend as Nv
 import ./kit.bend as K
 import ./nodes.bend as N
 import ./mask.bend as Mk
-import ./lin.bend as Li
+import ../../../Shared/proofs/kit.bend as Kt
+import ../../../Shared/proofs/lin.bend as L
 
 def sz(t: Bk.Term) -> Nat:
   Pg.Term.size(t)
@@ -66,58 +67,57 @@ def nz(i: Nat, zs: List<&2, Nat>) -> Nat:
     case 1n+j:
       nz(j, tz(zs))
 
-def le.refl(a: Nat) -> Li.Le(a, a):
+def le.refl(a: Nat) -> L.Le(a, a):
   match a:
     case 0n:
       {==}
     case 1n+p:
       le.refl(p)
 
-def le.trans(+a: Nat, +b: Nat, +c: Nat, p: Li.Le(a, b), q: Li.Le(b, c)) -> Li.Le(a, c):
-  Li.le.of(a, c, Li.d.trans(a, b, c, Li.d.of(a, b, p), Li.d.of(b, c, q)))
+def le.trans(+a: Nat, +b: Nat, +c: Nat, p: L.Le(a, b), q: L.Le(b, c)) -> L.Le(a, c):
+  Kt.le.trans(a, b, c, p, q)
 
-def le.eq(-a: Nat, +b: Nat, e: {a == b : Nat}) -> Li.Le(a, b):
-  %Equal.sym(Nat, a, b, e) : Li.Le(_, b)
+def le.eq(-a: Nat, +b: Nat, e: {a == b : Nat}) -> L.Le(a, b):
+  %Equal.sym(Nat, a, b, e) : L.Le(_, b)
   le.refl(b)
 
-def le.add2(+a: Nat, +b: Nat, +c: Nat, +d: Nat, p: Li.Le(a, b), q: Li.Le(c, d)) -> Li.Le(Nat.add(a, c), Nat.add(b, d)):
-  Li.lin([a, b, c, d], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{3n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}, {==}, (p, q, {==}))
+def le.add2(+a: Nat, +b: Nat, +c: Nat, +d: Nat, p: L.Le(a, b), q: L.Le(c, d)) -> L.Le(Nat.add(a, c), Nat.add(b, d)):
+  L.le([a, b, c, d], [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{2n}, L.V{3n}}], L.P{L.V{0n}, L.V{2n}}, L.P{L.V{1n}, L.V{3n}}, (p, q, {==}))
 
-def bz.or(x: Bool, y: Bool, +n: Nat) -> Li.Le(bz(Bool.or(x, y), n), Nat.add(bz(x, n), bz(y, n))):
+def bz.or(x: Bool, y: Bool, +n: Nat) -> L.Le(bz(Bool.or(x, y), n), Nat.add(bz(x, n), bz(y, n))):
   match x y:
     case True{} True{}:
-      Li.le.add(n, n)
+      Kt.le.add(n, n)
     case True{} False{}:
-      Li.le.add(n, 0n)
+      Kt.le.add(n, 0n)
     case False{} True{}:
       le.refl(n)
     case False{} False{}:
       {==}
 
-def sum.or(a: List<&2, Bool>, b: List<&2, Bool>, +zs: List<&2, Nat>) -> Li.Le(msum(Nv.Mask.or(a, b), zs), Nat.add(msum(a, zs), msum(b, zs))):
+def sum.or(a: List<&2, Bool>, b: List<&2, Bool>, +zs: List<&2, Nat>) -> L.Le(msum(Nv.Mask.or(a, b), zs), Nat.add(msum(a, zs), msum(b, zs))):
   match a b:
     case Nil{} +b0:
       le.refl(msum(b0, zs))
     case Con{+x, +r} Nil{}:
-      Li.le.add(msum(Con{x, r}, zs), 0n)
+      Kt.le.add(msum(Con{x, r}, zs), 0n)
     case Con{+x, +r} Con{+y, +t}:
       +h = hz(zs)
       +w = tz(zs)
-      Li.lin([bz(Bool.or(x, y), h), bz(x, h), bz(y, h), msum(Nv.Mask.or(r, t), w), msum(r, w), msum(t, w)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}],
-        Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{5n}}}, {==}, (bz.or(x, y, h), sum.or(r, t, w), {==}))
+      L.le([bz(Bool.or(x, y), h), bz(x, h), bz(y, h), msum(Nv.Mask.or(r, t), w), msum(r, w), msum(t, w)], [L.F{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.F{L.V{3n}, L.P{L.V{4n}, L.V{5n}}}], L.P{L.V{0n}, L.V{3n}}, L.P{L.P{L.V{1n}, L.V{4n}}, L.P{L.V{2n}, L.V{5n}}}, (bz.or(x, y, h), sum.or(r, t, w), {==}))
 
 # n is room for the variables of s
 def Rm(+s: List<&2, Bool>, +zs: List<&2, Nat>, -n: Nat) -> Data:
-  Li.Le(msum(s, zs), n)
+  L.Le(msum(s, zs), n)
 
 def rm.or(+a: List<&2, Bool>, +b: List<&2, Bool>, +zs: List<&2, Nat>, +n: Nat, +m: Nat, ha: Rm(a, zs, n), hb: Rm(b, zs, m)) -> Rm(Nv.Mask.or(a, b), zs, Nat.add(n, m)):
   le.trans(msum(Nv.Mask.or(a, b), zs), Nat.add(msum(a, zs), msum(b, zs)), Nat.add(n, m), sum.or(a, b, zs), le.add2(msum(a, zs), n, msum(b, zs), m, ha, hb))
 
 def rm.l(+s: List<&2, Bool>, +zs: List<&2, Nat>, +n: Nat, +m: Nat, h: Rm(s, zs, n)) -> Rm(s, zs, Nat.add(n, m)):
-  le.trans(msum(s, zs), n, Nat.add(n, m), h, Li.le.add(n, m))
+  le.trans(msum(s, zs), n, Nat.add(n, m), h, Kt.le.add(n, m))
 
 def rm.r(+s: List<&2, Bool>, +zs: List<&2, Nat>, +n: Nat, +m: Nat, h: Rm(s, zs, m)) -> Rm(s, zs, Nat.add(n, m)):
-  Li.lin([msum(s, zs), n, m], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{2n}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, {==}, (h, {==}))
+  L.le([msum(s, zs), n, m], [L.F{L.V{0n}, L.V{2n}}], L.V{0n}, L.P{L.V{1n}, L.V{2n}}, (h, {==}))
 
 # a variable of size 0
 def rm.tail(s: List<&2, Bool>, -zs: List<&2, Nat>, -n: Nat, h: Rm(s, Con{0n, zs}, n)) -> Rm(Nv.Mask.tail(s), zs, n):
@@ -136,8 +136,8 @@ def one.nz(i: Nat, +zs: List<&2, Nat>) -> {msum(Nv.Mask.one(i), zs) == nz(i, zs)
     case 1n+j:
       one.nz(j, tz(zs))
 
-def rm.one(+i: Nat, +zs: List<&2, Nat>, -n: Nat, h: Li.Le(nz(i, zs), n)) -> Rm(Nv.Mask.one(i), zs, n):
-  %Equal.sym(Nat, msum(Nv.Mask.one(i), zs), nz(i, zs), one.nz(i, zs)) : Li.Le(_, n)
+def rm.one(+i: Nat, +zs: List<&2, Nat>, -n: Nat, h: L.Le(nz(i, zs), n)) -> Rm(Nv.Mask.one(i), zs, n):
+  %Equal.sym(Nat, msum(Nv.Mask.one(i), zs), nz(i, zs), one.nz(i, zs)) : L.Le(_, n)
   h
 
 # Codes
@@ -156,31 +156,31 @@ def rm.fun(ds: List<&2, Nv.Pend>, me: Maybe<&2, List<&2, Word(8n)>>, -dead: Bool
     case Con{_, _} _:
       h
 
-def rm.var(+i: Nat, +zs: List<&2, Nat>, t: Maybe<&2, Bool>, +n: Nat, h: Li.Le(nz(i, zs), n)) -> Rm(N.ms(Nv.Var.out(i, t)), zs, n):
+def rm.var(+i: Nat, +zs: List<&2, Nat>, t: Maybe<&2, Bool>, +n: Nat, h: L.Le(nz(i, zs), n)) -> Rm(N.ms(Nv.Var.out(i, t)), zs, n):
   match t:
     case Some{False{}}:
       rm.one(i, zs, n, h)
     case Some{True{}}:
       rm.one(i, zs, n, h)
     case None{}:
-      Li.le.zero(n)
+      Kt.le.of_zero(n)
 
 def rm.ref(-k: List<&2, Word(8n)>, g: Maybe<&2, Nv.Sig>, -zs: List<&2, Nat>, +n: Nat) -> Rm(N.ms(Nv.Ref.out(k, g)), zs, n):
   match g:
     case Some{Nv.Sig.fun{_}}:
-      Li.le.zero(n)
+      Kt.le.of_zero(n)
     case Some{Nv.Sig.run{}}:
-      Li.le.zero(n)
+      Kt.le.of_zero(n)
     case None{}:
-      Li.le.zero(n)
+      Kt.le.of_zero(n)
 
 def rm.ann(x: Nv.Out, -zs: List<&2, Nat>, -n: Nat, h: Rm(N.ms(x), zs, n)) -> Rm(N.ms(Nv.Ann.out(x)), zs, n):
   match x:
     case Nv.Out{_, _, _, _, _}:
       h
 
-def sw(+a: Nat, +n: Nat, +m: Nat, h: Li.Le(a, Nat.add(m, n))) -> Li.Le(a, Nat.add(n, m)):
-  Li.lin([a, n, m], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{1n}}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, {==}, (h, {==}))
+def sw(+a: Nat, +n: Nat, +m: Nat, h: L.Le(a, Nat.add(m, n))) -> L.Le(a, Nat.add(n, m)):
+  L.le([a, n, m], [L.F{L.V{0n}, L.P{L.V{2n}, L.V{1n}}}], L.V{0n}, L.P{L.V{1n}, L.V{2n}}, (h, {==}))
 
 def rm.let.d(has: Bool, +sf: List<&2, Bool>, -cf: Cd.Code, +sv: List<&2, Bool>, -rv: Cd.Code, +zs: List<&2, Nat>, +n: Nat, +m: Nat, hv: Rm(sv, zs, n), +hf: Rm(sf, Con{0n, zs}, m)) -> Rm(N.ms(Nv.Let.dead(has, sf, cf, sv, rv)), zs, Nat.add(n, m)):
   match has:
@@ -212,7 +212,7 @@ def rm.tup.of(c: Maybe<&2, Cd.Val>, -q: Bk.Quan, +sa: List<&2, Bool>, -ca: Cd.Co
   Rm(N.ms(Nv.Tup.out.of(c, q, sa, ca, ra, sb, cb, rb)), zs, Nat.add(n, m)):
   match c:
     case Some{_}:
-      Li.le.zero(Nat.add(n, m))
+      Kt.le.of_zero(Nat.add(n, m))
     case None{}:
       rm.or(sa, sb, zs, n, m, ha, hb)
 
@@ -242,7 +242,7 @@ def rm.needs(o: Nv.Mode, +sh: List<&2, Bool>, +sm: List<&2, Bool>, +zs: List<&2,
     case Nv.Mode.unit{}:
       rm.l(sh, zs, n, m, ha)
     case Nv.Mode.none{}:
-      Li.le.zero(Nat.add(n, m))
+      Kt.le.of_zero(Nat.add(n, m))
 
 def rm.mat(+me: Maybe<&2, List<&2, Word(8n)>>, ds: List<&2, Nv.Pend>, +o: Nv.Mode, -k: List<&2, Word(8n)>, a: Nv.Out, b: Nv.Out, +zs: List<&2, Nat>, +n: Nat, +m: Nat, ha: Rm(N.ms(a), zs, n), hb: Rm(N.ms(b), zs, m)) -> Rm(N.ms(Nv.Mat.out(me, ds, o, k, a, b)), zs, Nat.add(n, m)):
   match a b:
@@ -263,7 +263,7 @@ def rm.run(+me: Maybe<&2, List<&2, Word(8n)>>, +ds: List<&2, Nv.Pend>, +dead: Bo
     case Nv.Out{+sf, +cf, _, +af, +p} Nv.Out{+sx, +cx, +rx, _, _}:
       rm.leaf(ds, me, Nv.Call.run.out(dead, p, sf, cf, af, sx, Nv.Code.pick(dead, cx, rx)), zs, Nat.add(n, m), rm.run.p(p, dead, sf, cf, af, sx, Nv.Code.pick(dead, cx, rx), zs, n, m, hf, hx))
 
-def rm.arg(+me: Maybe<&2, List<&2, Word(8n)>>, t: Maybe<&2, Bool>, +v: Nat, +ds: List<&2, Nv.Pend>, +dead: Bool, f: Nv.Out, x: Nv.Out, +zs: List<&2, Nat>, +n: Nat, +m: Nat, hf: Rm(N.ms(f), zs, n), hx: Li.Le(nz(v, zs), m)) -> Rm(N.ms(Nv.App.out(me, Mk.cva(v, t), dead, ds, f, x)), zs, Nat.add(n, m)):
+def rm.arg(+me: Maybe<&2, List<&2, Word(8n)>>, t: Maybe<&2, Bool>, +v: Nat, +ds: List<&2, Nv.Pend>, +dead: Bool, f: Nv.Out, x: Nv.Out, +zs: List<&2, Nat>, +n: Nat, +m: Nat, hf: Rm(N.ms(f), zs, n), hx: L.Le(nz(v, zs), m)) -> Rm(N.ms(Nv.App.out(me, Mk.cva(v, t), dead, ds, f, x)), zs, Nat.add(n, m)):
   match t f:
     case Some{+b} Nv.Out{+s, +c, _, _, _}:
       %Mk.ms.arg(ds, me, Nv.Mask.or(s, Nv.Mask.one(v)), Nv.Call.arg.code(me, Some{v}, dead, s, b, ds, c)) : Rm(_, zs, Nat.add(n, m))
@@ -372,17 +372,17 @@ def pad.ge(d: Nat, i: Nat, -zs: List<&2, Nat>, h: {Nat.is_lt(i, d) == False{} : 
     case 1n+p 1n+j:
       pad.ge(p, j, zs, h)
 
-def lift.at(b: Bool, +e: List<&2, Bk.Term>, +d: Nat, +i: Nat, +h: {Nat.is_lt(i, d) == b : Bool}) -> Li.Le(nz(i, pad(d, szs(e))), sz(El.Term.lift.at(b, i, El.Term.shift(El.Env.sub(e, Nat.sub(i, d)), d, 0n)))):
+def lift.at(b: Bool, +e: List<&2, Bk.Term>, +d: Nat, +i: Nat, +h: {Nat.is_lt(i, d) == b : Bool}) -> L.Le(nz(i, pad(d, szs(e))), sz(El.Term.lift.at(b, i, El.Term.shift(El.Env.sub(e, Nat.sub(i, d)), d, 0n)))):
   match b:
     case True{}:
-      %pad.lt(d, i, szs(e), h) : Li.Le(_, 1n)
+      %pad.lt(d, i, szs(e), h) : L.Le(_, 1n)
       {==}
     case False{}:
-      %pad.ge(d, i, szs(e), h) : Li.Le(_, sz(El.Term.shift(El.Env.sub(e, Nat.sub(i, d)), d, 0n)))
-      %Equal.sym(Nat, sz(El.Term.shift(El.Env.sub(e, Nat.sub(i, d)), d, 0n)), sz(El.Env.sub(e, Nat.sub(i, d))), shift.sz(El.Env.sub(e, Nat.sub(i, d)), d, 0n)) : Li.Le(nz(Nat.sub(i, d), szs(e)), _)
+      %pad.ge(d, i, szs(e), h) : L.Le(_, sz(El.Term.shift(El.Env.sub(e, Nat.sub(i, d)), d, 0n)))
+      %Equal.sym(Nat, sz(El.Term.shift(El.Env.sub(e, Nat.sub(i, d)), d, 0n)), sz(El.Env.sub(e, Nat.sub(i, d))), shift.sz(El.Env.sub(e, Nat.sub(i, d)), d, 0n)) : L.Le(nz(Nat.sub(i, d), szs(e)), _)
       le.eq(nz(Nat.sub(i, d), szs(e)), sz(El.Env.sub(e, Nat.sub(i, d))), sub.nz(e, Nat.sub(i, d)))
 
-def lift.sz(+e: List<&2, Bk.Term>, d: Nat, +i: Nat) -> Li.Le(nz(i, pad(d, szs(e))), sz(El.Term.lift(e, d, i))):
+def lift.sz(+e: List<&2, Bk.Term>, d: Nat, +i: Nat) -> L.Le(nz(i, pad(d, szs(e))), sz(El.Term.lift(e, d, i))):
   match d:
     case 0n:
       le.eq(nz(i, szs(e)), sz(El.Env.sub(e, i)), sub.nz(e, i))
@@ -408,15 +408,15 @@ def nv(u: Bk.Term) -> Nat:
     case _:
       1n
 
-def drop(+a: Nat, +b: Nat, +c: Nat, h: Li.Le(Nat.add(a, b), c)) -> Li.Le(b, c):
-  Li.lin([a, b, c], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}], Li.Ex.v{1n}, Li.Ex.v{2n}, {==}, (h, {==}))
+def drop(+a: Nat, +b: Nat, +c: Nat, h: L.Le(Nat.add(a, b), c)) -> L.Le(b, c):
+  L.le([a, b, c], [L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}], L.V{1n}, L.V{2n}, (h, {==}))
 
-def rwt3(+a: Nat, +n: Nat, +p: Nat, +m: Nat, h: Li.Le(a, Nat.add(n, m))) -> Li.Le(a, Nat.add(n, Nat.add(p, m))):
-  Li.lin([a, n, p, m], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, {==}, (h, {==}))
+def rwt3(+a: Nat, +n: Nat, +p: Nat, +m: Nat, h: L.Le(a, Nat.add(n, m))) -> L.Le(a, Nat.add(n, Nat.add(p, m))):
+  L.le([a, n, p, m], [L.F{L.V{0n}, L.P{L.V{1n}, L.V{3n}}}], L.V{0n}, L.P{L.V{1n}, L.P{L.V{2n}, L.V{3n}}}, (h, {==}))
 
 # the code of u: the size of u, with e put in, has room for the variables that it needs
 def out.sz(u: Bk.Term, +sg: Nm.Trie<Nv.Sig>, +tn: List<&2, Bool>, +me: Maybe<&2, List<&2, Word(8n)>>, +hd: Maybe<&2, Bool>, +ds: List<&2, Nv.Pend>, +e: List<&2, Bk.Term>, +d: Nat) ->
-  Li.Le(Nat.add(nv(u), msum(N.ms(Nv.Term.out(sg, u, tn, me, hd, ds)), pad(d, szs(e)))), sz(El.Term.subst(u, e, d))):
+  L.Le(Nat.add(nv(u), msum(N.ms(Nv.Term.out(sg, u, tn, me, hd, ds)), pad(d, szs(e)))), sz(El.Term.subst(u, e, d))):
   match u:
     case Bk.Term.Var{+i}:
       rm.leaf(ds, me, Nv.Var.out(i, List.get(&2, Bool, tn, i)), pad(d, szs(e)), sz(El.Term.lift(e, d, i)), rm.var(i, pad(d, szs(e)), List.get(&2, Bool, tn, i), sz(El.Term.lift(e, d, i)), lift.sz(e, d, i)))
@@ -483,13 +483,13 @@ def out.sz(u: Bk.Term, +sg: Nm.Trie<Nv.Sig>, +tn: List<&2, Bool>, +me: Maybe<&2,
       rm.leaf(ds, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), pad(d, szs(e)), 0n, {==})
     case Bk.Term.Typ{+T}:
       +n = sz(El.Term.subst(T, e, d))
-      rm.leaf(ds, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), pad(d, szs(e)), n, Li.le.zero(n))
+      rm.leaf(ds, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), pad(d, szs(e)), n, Kt.le.of_zero(n))
     case Bk.Term.All{+q, +A, +B}:
       +n = Nat.add(sz(El.Term.subst(A, e, d)), sz(El.Term.subst(B, e, 1n+d)))
-      rm.leaf(ds, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), pad(d, szs(e)), n, Li.le.zero(n))
+      rm.leaf(ds, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), pad(d, szs(e)), n, Kt.le.of_zero(n))
     case Bk.Term.Sig{+q, +A, +B}:
       +n = Nat.add(sz(El.Term.subst(A, e, d)), sz(El.Term.subst(B, e, 1n+d)))
-      rm.leaf(ds, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), pad(d, szs(e)), n, Li.le.zero(n))
+      rm.leaf(ds, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), pad(d, szs(e)), n, Kt.le.of_zero(n))
     case Bk.Term.Eql{+a, +b, +T}:
       +n = Nat.add(sz(El.Term.subst(a, e, d)), Nat.add(sz(El.Term.subst(b, e, d)), sz(El.Term.subst(T, e, d))))
-      rm.leaf(ds, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), pad(d, szs(e)), n, Li.le.zero(n))
+      rm.leaf(ds, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), pad(d, szs(e)), n, Kt.le.of_zero(n))

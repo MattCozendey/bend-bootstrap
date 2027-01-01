@@ -12,7 +12,7 @@ import ../../Names/impl.bend as Nm
 import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
 import ../../Native/impl.bend as Nt
-import ../../Runtime/proofs/gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./few_names.bend as N
 import ./few_select.bend as S
 import ./few_flat.bend as F
@@ -38,10 +38,10 @@ def Res(o: Nv.Out, +ds: O.Pends(), +xs: N.Keys(), +cap: Nat) -> Data:
       K.P2(Good(c, xs, Nat.add(Wait(ds), cap)), K.P2(Good(r, xs, Nat.add(Wait(ds), cap)), K.P2(F.Code.only(a, xs), {Nat.is_le(Nat.add(F.Code.funs(a), F.Code.funs(a)), 1n+cap) == True{} : Bool})))
 
 def twice(+a: Nat, +b: Nat, +h: {Nat.is_le(a, b) == True{} : Bool}) -> {Nat.is_le(Nat.add(a, a), Nat.add(b, b)) == True{} : Bool}:
-  L.le.both(a, b, a, b, h, h)
+  L.le.sum(a, b, a, b, h, h)
 
 def double.le(+a: Nat, +b: Nat, +j: Nat, +cap: Nat, h: {Nat.is_le(a, b) == True{} : Bool}, g: {Nat.is_le(Nat.add(j, Nat.add(b, b)), cap) == True{} : Bool}) -> {Nat.is_le(Nat.add(j, Nat.add(a, a)), cap) == True{} : Bool}:
-  L.lin([a, b, j, cap], L.P{L.V{2n}, L.P{L.V{0n}, L.V{0n}}}, L.V{3n}, [L.F{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{1n}, L.V{1n}}}, L.F{L.P{L.V{2n}, L.P{L.V{1n}, L.V{1n}}}, L.V{3n}}], (twice(a, b, h), (g, Unit{})), {==})
+  L.le([a, b, j, cap], [L.F{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{1n}, L.V{1n}}}, L.F{L.P{L.V{2n}, L.P{L.V{1n}, L.V{1n}}}, L.V{3n}}], L.P{L.V{2n}, L.P{L.V{0n}, L.V{0n}}}, L.V{3n}, (twice(a, b, h), (g, {==})))
 
 def good(+c: Cd.Code, -xs: N.Keys(), +m: Nat, +cap: Nat, h: O.Fit(c, xs, m), g: {Nat.is_le(1n+Nat.add(m, m), cap) == True{} : Bool}) -> Good(c, xs, cap):
   (x, y) = h
@@ -62,7 +62,7 @@ def value(-s: O.Mask(), +c: Cd.Code, +ds: O.Pends(), -xs: N.Keys(), +cap: Nat, +
 def exp.good(+c: Cd.Code, -xs: N.Keys(), +m: Nat, +cap: Nat, h: O.Fit(c, xs, m), g: {Nat.is_le(3n+Nat.add(m, m), cap) == True{} : Bool}) -> Good(Cd.Code.exp{c, [Nv.Atom.e()], Cd.Code.ret{Cd.Atom.loc{1n}}}, xs, cap):
   (x, y) = h
   +f = F.Code.funs(c)
-  ((x, Unit{}), L.lin([f, m, cap], L.P{L.C{1n}, L.P{L.P{L.C{1n}, L.P{L.V{0n}, L.C{0n}}}, L.P{L.C{1n}, L.P{L.V{0n}, L.C{0n}}}}}, L.V{2n}, [L.F{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{1n}, L.V{1n}}}, L.F{L.P{L.C{3n}, L.P{L.V{1n}, L.V{1n}}}, L.V{2n}}], (twice(f, m, y), (g, Unit{})), {==}))
+  ((x, Unit{}), L.le([f, m, cap], [L.F{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{1n}, L.V{1n}}}, L.F{L.P{L.C{3n}, L.P{L.V{1n}, L.V{1n}}}, L.V{2n}}], L.P{L.C{1n}, L.P{L.P{L.C{1n}, L.P{L.V{0n}, L.C{0n}}}, L.P{L.C{1n}, L.P{L.V{0n}, L.C{0n}}}}}, L.V{2n}, (twice(f, m, y), (g, {==}))))
 
 def call(-s: O.Mask(), +c: Cd.Code, +a: Cd.Code, -p: Nv.Spine, -xs: N.Keys(), +m: Nat, +cap: Nat, +h: O.Fit(c, xs, m), +g: {Nat.is_le(3n+Nat.add(m, m), cap) == True{} : Bool}, ha: F.Code.only(a, xs), hb: {Nat.is_le(Nat.add(F.Code.funs(a), F.Code.funs(a)), 1n+cap) == True{} : Bool}) ->
   Res(Nv.Out.call(s, c, a, p), Nil{}, xs, cap):
@@ -77,7 +77,7 @@ def held.le(ds: O.Pends(), +f: Nat, +cap: Nat, h: {Nat.is_le(1n+Nat.add(f, f), c
     case Nil{}:
       h
     case Con{_, _}:
-      L.lin([f, cap], L.P{L.C{1n}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.C{1n}, L.V{0n}}}}, L.P{L.C{2n}, L.V{1n}}, [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{0n}}}, L.V{1n}}], (h, Unit{}), {==})
+      L.le([f, cap], [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{0n}}}, L.V{1n}}], L.P{L.C{1n}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.C{1n}, L.V{0n}}}}, L.P{L.C{2n}, L.V{1n}}, (h, {==}))
 
 def leaf.with(+ds: O.Pends(), +me: O.Me(), o: Nv.Out, -xs: N.Keys(), +cap: Nat, +q: S.Quans(xs), h: Res(o, Nil{}, xs, cap)) -> Res(Nv.Out.leaf.with(ds, me, o), ds, xs, cap):
   match o:
@@ -104,7 +104,7 @@ def fun.code(+dead: Bool, +c: Cd.Code, -xs: N.Keys(), -m: Nat, +q: S.Quans(xs), 
 def more.good(+c: Cd.Code, -k: N.Key(), -dead: Bool, -xs: N.Keys(), +m: Nat, +cap: Nat, h: O.Fit(c, xs, m), g: {Nat.is_le(3n+Nat.add(m, m), cap) == True{} : Bool}) -> Good(Cd.Code.more{Nv.Atom.p(), c, Cd.Code.pap{k, dead, Nv.Atom.all(), Cd.Code.ret{Cd.Atom.loc{3n}}}}, xs, cap):
   (x, y) = h
   +f = F.Code.funs(c)
-  ((x, Unit{}), L.lin([f, m, cap], L.P{L.C{1n}, L.P{L.P{L.V{0n}, L.C{0n}}, L.P{L.V{0n}, L.C{0n}}}}, L.V{2n}, [L.F{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{1n}, L.V{1n}}}, L.F{L.P{L.C{3n}, L.P{L.V{1n}, L.V{1n}}}, L.V{2n}}], (twice(f, m, y), (g, Unit{})), {==}))
+  ((x, Unit{}), L.le([f, m, cap], [L.F{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{1n}, L.V{1n}}}, L.F{L.P{L.C{3n}, L.P{L.V{1n}, L.V{1n}}}, L.V{2n}}], L.P{L.C{1n}, L.P{L.P{L.V{0n}, L.C{0n}}, L.P{L.V{0n}, L.C{0n}}}}, L.V{2n}, (twice(f, m, y), (g, {==}))))
 
 # FACT: a term that takes one
 def fun(ds: O.Pends(), me: O.Me(), +dead: Bool, -s: O.Mask(), +c: Cd.Code, -xs: N.Keys(), +m: Nat, +cap: Nat, +q: S.Quans(xs), +h: O.Fit(c, xs, m), +g: {Nat.is_le(3n+Nat.add(m, m), cap) == True{} : Bool}) -> Res(Nv.Fun.out(ds, me, dead, s, c), ds, xs, cap):
@@ -115,7 +115,7 @@ def fun(ds: O.Pends(), me: O.Me(), +dead: Bool, -s: O.Mask(), +c: Cd.Code, -xs: 
       value(s, Cd.Code.more{Nv.Atom.p(), c, Cd.Code.pap{k, dead, Nv.Atom.all(), Cd.Code.ret{Cd.Atom.loc{3n}}}}, Nil{}, xs, cap, more.good(c, k, dead, xs, m, cap, h, g))
     case Con{+d, +rest} _:
       +n = Nat.add(m, m)
-      value(s, c, Con{d, rest}, xs, cap, good(c, xs, m, 2n+cap, h, L.lin([n, cap], L.P{L.C{1n}, L.V{0n}}, L.P{L.C{2n}, L.V{1n}}, [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], (g, Unit{}), {==})))
+      value(s, c, Con{d, rest}, xs, cap, good(c, xs, m, 2n+cap, h, L.le([n, cap], [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], L.P{L.C{1n}, L.V{0n}}, L.P{L.C{2n}, L.V{1n}}, (g, {==}))))
 
 # The numbers of each kind of term
 # --------------------------------
@@ -143,24 +143,24 @@ def two.more(+w: Nat, +f: Nat, +cap: Nat, h: {Nat.is_le(1n+Nat.add(f, f), Nat.ad
               Empty.absurd({Nat.is_le(3n+Nat.add(f, f), 4n+cap) == True{} : Bool}, {(%g : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty})
 
 def mat.le(+w: Nat, +v: Nat, +a: Nat, +b: Nat, +ca: Nat, +cb: Nat, h: {Nat.is_le(1n+Nat.add(a, a), Nat.add(w, ca)) == True{} : Bool}, g: {Nat.is_le(1n+Nat.add(b, b), Nat.add(v, cb)) == True{} : Bool}, hw: {Nat.is_le(w, 2n) == True{} : Bool}, hv: {Nat.is_le(v, 2n) == True{} : Bool}) -> {Nat.is_le(3n+Nat.add(Nat.add(a, b), Nat.add(a, b)), 5n+Nat.add(ca, cb)) == True{} : Bool}:
-  L.lin([w, v, a, b, ca, cb], L.P{L.C{3n}, L.P{L.P{L.V{2n}, L.V{3n}}, L.P{L.V{2n}, L.V{3n}}}}, L.P{L.C{5n}, L.P{L.V{4n}, L.V{5n}}}, [L.F{L.P{L.C{1n}, L.P{L.V{2n}, L.V{2n}}}, L.P{L.V{0n}, L.V{4n}}}, L.F{L.P{L.C{1n}, L.P{L.V{3n}, L.V{3n}}}, L.P{L.V{1n}, L.V{5n}}}, L.F{L.V{0n}, L.C{2n}}, L.F{L.V{1n}, L.C{2n}}], (h, (g, (hw, (hv, Unit{})))), {==})
+  L.le([w, v, a, b, ca, cb], [L.F{L.P{L.C{1n}, L.P{L.V{2n}, L.V{2n}}}, L.P{L.V{0n}, L.V{4n}}}, L.F{L.P{L.C{1n}, L.P{L.V{3n}, L.V{3n}}}, L.P{L.V{1n}, L.V{5n}}}, L.F{L.V{0n}, L.C{2n}}, L.F{L.V{1n}, L.C{2n}}], L.P{L.C{3n}, L.P{L.P{L.V{2n}, L.V{3n}}, L.P{L.V{2n}, L.V{3n}}}}, L.P{L.C{5n}, L.P{L.V{4n}, L.V{5n}}}, (h, (g, (hw, (hv, {==})))))
 
 # two codes with one frame, and with two
 def let.le(+a: Nat, +b: Nat, +ca: Nat, +cb: Nat, h: {Nat.is_le(1n+Nat.add(a, a), ca) == True{} : Bool}, g: {Nat.is_le(1n+Nat.add(b, b), cb) == True{} : Bool}) -> {Nat.is_le(3n+Nat.add(1n+Nat.add(b, a), 1n+Nat.add(b, a)), 3n+Nat.add(ca, cb)) == True{} : Bool}:
-  L.lin([a, b, ca, cb], L.P{L.C{3n}, L.P{L.P{L.C{1n}, L.P{L.V{1n}, L.V{0n}}}, L.P{L.C{1n}, L.P{L.V{1n}, L.V{0n}}}}}, L.P{L.C{3n}, L.P{L.V{2n}, L.V{3n}}}, [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{0n}}}, L.V{2n}}, L.F{L.P{L.C{1n}, L.P{L.V{1n}, L.V{1n}}}, L.V{3n}}], (h, (g, Unit{})), {==})
+  L.le([a, b, ca, cb], [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{0n}}}, L.V{2n}}, L.F{L.P{L.C{1n}, L.P{L.V{1n}, L.V{1n}}}, L.V{3n}}], L.P{L.C{3n}, L.P{L.P{L.C{1n}, L.P{L.V{1n}, L.V{0n}}}, L.P{L.C{1n}, L.P{L.V{1n}, L.V{0n}}}}}, L.P{L.C{3n}, L.P{L.V{2n}, L.V{3n}}}, (h, (g, {==})))
 
 def min.le(+a: Nat, +b: Nat, +ca: Nat, +cb: Nat, h: {Nat.is_le(1n+Nat.add(a, a), ca) == True{} : Bool}, g: {Nat.is_le(1n+Nat.add(b, b), cb) == True{} : Bool}) -> {Nat.is_le(3n+Nat.add(1n+Nat.add(1n+Nat.add(0n, b), a), 1n+Nat.add(1n+Nat.add(0n, b), a)), 5n+Nat.add(ca, cb)) == True{} : Bool}:
-  L.lin([a, b, ca, cb], L.P{L.C{3n}, L.P{L.P{L.C{1n}, L.P{L.P{L.C{1n}, L.P{L.C{0n}, L.V{1n}}}, L.V{0n}}}, L.P{L.C{1n}, L.P{L.P{L.C{1n}, L.P{L.C{0n}, L.V{1n}}}, L.V{0n}}}}}, L.P{L.C{5n}, L.P{L.V{2n}, L.V{3n}}}, [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{0n}}}, L.V{2n}}, L.F{L.P{L.C{1n}, L.P{L.V{1n}, L.V{1n}}}, L.V{3n}}], (h, (g, Unit{})), {==})
+  L.le([a, b, ca, cb], [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{0n}}}, L.V{2n}}, L.F{L.P{L.C{1n}, L.P{L.V{1n}, L.V{1n}}}, L.V{3n}}], L.P{L.C{3n}, L.P{L.P{L.C{1n}, L.P{L.P{L.C{1n}, L.P{L.C{0n}, L.V{1n}}}, L.V{0n}}}, L.P{L.C{1n}, L.P{L.P{L.C{1n}, L.P{L.C{0n}, L.V{1n}}}, L.V{0n}}}}}, L.P{L.C{5n}, L.P{L.V{2n}, L.V{3n}}}, (h, (g, {==})))
 
 def tup.le(+a: Nat, +b: Nat, +ca: Nat, +cb: Nat, h: {Nat.is_le(1n+Nat.add(a, a), ca) == True{} : Bool}, g: {Nat.is_le(1n+Nat.add(b, b), cb) == True{} : Bool}) -> {Nat.is_le(1n+Nat.add(1n+Nat.add(1n+Nat.add(0n, b), a), 1n+Nat.add(1n+Nat.add(0n, b), a)), 3n+Nat.add(ca, cb)) == True{} : Bool}:
-  L.lin([a, b, ca, cb], L.P{L.C{1n}, L.P{L.P{L.C{1n}, L.P{L.P{L.C{1n}, L.P{L.C{0n}, L.V{1n}}}, L.V{0n}}}, L.P{L.C{1n}, L.P{L.P{L.C{1n}, L.P{L.C{0n}, L.V{1n}}}, L.V{0n}}}}}, L.P{L.C{3n}, L.P{L.V{2n}, L.V{3n}}}, [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{0n}}}, L.V{2n}}, L.F{L.P{L.C{1n}, L.P{L.V{1n}, L.V{1n}}}, L.V{3n}}], (h, (g, Unit{})), {==})
+  L.le([a, b, ca, cb], [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{0n}}}, L.V{2n}}, L.F{L.P{L.C{1n}, L.P{L.V{1n}, L.V{1n}}}, L.V{3n}}], L.P{L.C{1n}, L.P{L.P{L.C{1n}, L.P{L.P{L.C{1n}, L.P{L.C{0n}, L.V{1n}}}, L.V{0n}}}, L.P{L.C{1n}, L.P{L.P{L.C{1n}, L.P{L.C{0n}, L.V{1n}}}, L.V{0n}}}}}, L.P{L.C{3n}, L.P{L.V{2n}, L.V{3n}}}, (h, (g, {==})))
 
 def app.le(+f: Nat, +x: Nat, +cf: Nat, +cx: Nat, h: {Nat.is_le(1n+Nat.add(f, f), cf) == True{} : Bool}, g: {Nat.is_le(1n+Nat.add(x, x), cx) == True{} : Bool}) -> {Nat.is_le(3n+Nat.add(1n+Nat.add(1n+Nat.add(0n, x), f), 1n+Nat.add(1n+Nat.add(0n, x), f)), 9n+Nat.add(cf, cx)) == True{} : Bool}:
-  L.lin([f, x, cf, cx], L.P{L.C{3n}, L.P{L.P{L.C{1n}, L.P{L.P{L.C{1n}, L.P{L.C{0n}, L.V{1n}}}, L.V{0n}}}, L.P{L.C{1n}, L.P{L.P{L.C{1n}, L.P{L.C{0n}, L.V{1n}}}, L.V{0n}}}}}, L.P{L.C{9n}, L.P{L.V{2n}, L.V{3n}}}, [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{0n}}}, L.V{2n}}, L.F{L.P{L.C{1n}, L.P{L.V{1n}, L.V{1n}}}, L.V{3n}}], (h, (g, Unit{})), {==})
+  L.le([f, x, cf, cx], [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{0n}}}, L.V{2n}}, L.F{L.P{L.C{1n}, L.P{L.V{1n}, L.V{1n}}}, L.V{3n}}], L.P{L.C{3n}, L.P{L.P{L.C{1n}, L.P{L.P{L.C{1n}, L.P{L.C{0n}, L.V{1n}}}, L.V{0n}}}, L.P{L.C{1n}, L.P{L.P{L.C{1n}, L.P{L.C{0n}, L.V{1n}}}, L.V{0n}}}}}, L.P{L.C{9n}, L.P{L.V{2n}, L.V{3n}}}, (h, (g, {==})))
 
 # a call of a known function: the list of its arguments, and the call
 def spine.le(+a: Nat, +x: Nat, +cf: Nat, +cx: Nat, h: {Nat.is_le(Nat.add(a, a), 1n+cf) == True{} : Bool}, g: {Nat.is_le(1n+Nat.add(x, x), cx) == True{} : Bool}) -> {Nat.is_le(3n+Nat.add(3n+Nat.add(x, a), 3n+Nat.add(x, a)), 9n+Nat.add(cf, cx)) == True{} : Bool}:
-  L.lin([a, x, cf, cx], L.P{L.C{3n}, L.P{L.P{L.C{3n}, L.P{L.V{1n}, L.V{0n}}}, L.P{L.C{3n}, L.P{L.V{1n}, L.V{0n}}}}}, L.P{L.C{9n}, L.P{L.V{2n}, L.V{3n}}}, [L.F{L.P{L.V{0n}, L.V{0n}}, L.P{L.C{1n}, L.V{2n}}}, L.F{L.P{L.C{1n}, L.P{L.V{1n}, L.V{1n}}}, L.V{3n}}], (h, (g, Unit{})), {==})
+  L.le([a, x, cf, cx], [L.F{L.P{L.V{0n}, L.V{0n}}, L.P{L.C{1n}, L.V{2n}}}, L.F{L.P{L.C{1n}, L.P{L.V{1n}, L.V{1n}}}, L.V{3n}}], L.P{L.C{3n}, L.P{L.P{L.C{3n}, L.P{L.V{1n}, L.V{0n}}}, L.P{L.C{3n}, L.P{L.V{1n}, L.V{0n}}}}}, L.P{L.C{9n}, L.P{L.V{2n}, L.V{3n}}}, (h, (g, {==})))
 
 def list.le(+a: Nat, +x: Nat, +cf: Nat, +cx: Nat, h: {Nat.is_le(Nat.add(a, a), 1n+cf) == True{} : Bool}, g: {Nat.is_le(1n+Nat.add(x, x), cx) == True{} : Bool}) -> {Nat.is_le(Nat.add(2n+Nat.add(x, a), 2n+Nat.add(x, a)), 1n+Nat.add(9n, Nat.add(cf, cx))) == True{} : Bool}:
-  L.lin([a, x, cf, cx], L.P{L.P{L.C{2n}, L.P{L.V{1n}, L.V{0n}}}, L.P{L.C{2n}, L.P{L.V{1n}, L.V{0n}}}}, L.P{L.C{1n}, L.P{L.C{9n}, L.P{L.V{2n}, L.V{3n}}}}, [L.F{L.P{L.V{0n}, L.V{0n}}, L.P{L.C{1n}, L.V{2n}}}, L.F{L.P{L.C{1n}, L.P{L.V{1n}, L.V{1n}}}, L.V{3n}}], (h, (g, Unit{})), {==})
+  L.le([a, x, cf, cx], [L.F{L.P{L.V{0n}, L.V{0n}}, L.P{L.C{1n}, L.V{2n}}}, L.F{L.P{L.C{1n}, L.P{L.V{1n}, L.V{1n}}}, L.V{3n}}], L.P{L.P{L.C{2n}, L.P{L.V{1n}, L.V{0n}}}, L.P{L.C{2n}, L.P{L.V{1n}, L.V{0n}}}}, L.P{L.C{1n}, L.P{L.C{9n}, L.P{L.V{2n}, L.V{3n}}}}, (h, (g, {==})))

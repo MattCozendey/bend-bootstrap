@@ -7,7 +7,7 @@ import ../../Native/impl.bend as Nt
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
-import ./gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./gc_mem.bend as M
 import ./gc_keep.bend as Kp
 import ./gc_write.bend as Wr
@@ -187,7 +187,7 @@ def same.size(+ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +t: Nt.Cell, +v: Nt.Wd
 def words.or(+ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>, +lo: Nat, +i: Nat, o: Sp.Alt(Sp.Le(i, lo), Sp.Le(1n+lo, i)), one: He.Same(ds, es, Nt.Mem.get(m, lo), Nt.Mem.get(n, lo)), more: Sp.Le(1n+lo, i) -> He.Same(ds, es, Nt.Mem.get(m, i), Nt.Mem.get(n, i)), +le: Sp.Le(lo, i)) -> He.Same(ds, es, Nt.Mem.get(m, i), Nt.Mem.get(n, i)):
   match o:
     case Inl{g}:
-      %L.le.anti(lo, i, le, g) : He.Same(ds, es, Nt.Mem.get(m, _), Nt.Mem.get(n, _))
+      %L.le.eq(lo, i, le, g) : He.Same(ds, es, Nt.Mem.get(m, _), Nt.Mem.get(n, _))
       one
     case Inr{g}:
       more(g)
@@ -195,9 +195,9 @@ def words.or(+ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +m: List<&2, Nt.Wd>, +n
 def words.at(k: Nat, +ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>, +lo: Nat, +i: Nat, h: He.Sames(ds, es, Hp.Mem.words(k, m, lo), Hp.Mem.words(k, n, lo)), +le: Sp.Le(lo, i), +lt: Sp.Le(1n+i, Nat.add(k, lo))) -> He.Same(ds, es, Nt.Mem.get(m, i), Nt.Mem.get(n, i)):
   match k h:
     case 0n _:
-      K.ff(He.Same(ds, es, Nt.Mem.get(m, i), Nt.Mem.get(n, i)), L.lin([i, lo], L.C{1n}, L.C{0n}, [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.F{L.V{1n}, L.V{0n}}], (lt, (le, Unit{})), {==}))
+      K.ff(He.Same(ds, es, Nt.Mem.get(m, i), Nt.Mem.get(n, i)), L.le([i, lo], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.F{L.V{1n}, L.V{0n}}], L.C{1n}, L.C{0n}, (lt, (le, {==}))))
     case 1n+(+p) Tuple{one, more}:
-      words.or(ds, es, m, n, lo, i, M.le.or(i, lo), one, +g => words.at(p, ds, es, m, n, 1n+lo, i, more, g, (%Equal.sym(Nat, Nat.add(p, 1n+lo), 1n+Nat.add(p, lo), L.ring([p, lo], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, {==}, {==})) : Sp.Le(1n+i, _); lt)), le)
+      words.or(ds, es, m, n, lo, i, M.le.or(i, lo), one, +g => words.at(p, ds, es, m, n, 1n+lo, i, more, g, (%Equal.sym(Nat, Nat.add(p, 1n+lo), 1n+Nat.add(p, lo), L.eq([p, lo], [], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, {==})) : Sp.Le(1n+i, _); lt)), le)
 
 # Roots
 # -----
@@ -429,7 +429,7 @@ def frame.same(+t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +m: List<&2, Nt.Wd>, +n: Lis
   +e1: {t == Nt.Cell.frame{} : Nt.Cell}, +e2: {a == Rt.Bottom.frame() : Nat}, +e3: {Sp.Tree.count(xs) == 2n : Nat}, +ls: Sp.Holds.leaves(xs, m, a), +st: Stay(2n, m, n, Rt.Bottom.frame())) -> Became(Sp.Tree.cell{t, d, xs}, n, cs, ds, es, Sp.At.word{Nt.Wd.ptr{t, d, a, o}}):
   +s2 = {(%Equal.sym(Nat, a, Rt.Bottom.frame(), e2) : Stay(2n, m, n, _); st) : Stay(2n, m, n, a)}
   +s3 = {(%Equal.sym(Nat, Sp.Tree.count(xs), 2n, e3) : Stay(_, m, n, a); s2) : Stay(Sp.Tree.count(xs), m, n, a)}
-  +g = {L.fst({Nt.Mem.get(n, a) == Nt.Mem.get(m, a) : Nt.Wd}, Stay(1n, m, n, 1n+a), s2) : {Nt.Mem.get(n, a) == Nt.Mem.get(m, a) : Nt.Wd}}
+  +g = {K.p2.fst({Nt.Mem.get(n, a) == Nt.Mem.get(m, a) : Nt.Wd}, Stay(1n, m, n, 1n+a), s2) : {Nt.Mem.get(n, a) == Nt.Mem.get(m, a) : Nt.Wd}}
   (Sp.Tree.cell{t, d, xs}, (({==}, ({==}, ((%Equal.sym(Nt.Wd, Nt.Mem.get(n, a), Nt.Mem.get(m, a), g) : {Nt.Op.size.of(t, _) == Some{Nt.Wd.num{Sp.Tree.count(xs)}} : Maybe<&2, Nt.Wd>}; size), (some, Inr{Inr{(e1, (e2, (e3, leaves.move(xs, m, n, a, ls, s3))))}})))),
     ({==}, ({==}, leaves.same(xs, ds, es, m, a, ls)))))
 
@@ -442,8 +442,8 @@ def cell.same(+t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +m: List<&2, Nt.Wd>, +n: List
     case Inr{Inl{Tuple{+has, kids}}}:
       +c = Sp.Tree.count(xs)
       +w = {within.has(cs, lo, hi, a, c, wi, has) : Sp.And(Sp.Le(lo, a), Sp.Le(Nat.add(c, a), hi))}
-      +w1 = L.fst(Sp.Le(lo, a), Sp.Le(Nat.add(c, a), hi), w)
-      +w2 = L.snd(Sp.Le(lo, a), Sp.Le(Nat.add(c, a), hi), w)
+      +w1 = K.p2.fst(Sp.Le(lo, a), Sp.Le(Nat.add(c, a), hi), w)
+      +w2 = K.p2.snd(Sp.Le(lo, a), Sp.Le(Nat.add(c, a), hi), w)
       +one = {swept.at(ds, es, f, max, m, n, k, lo, hi, a, sw, w1, K.le.trans(1n+a, Nat.add(c, a), hi, L.le.right(1n, c, a, some), w2)) : He.Same(ds, es, Nt.Mem.get(m, a), Nt.Mem.get(n, a))}
       cell.inner(t, d, xs, n, cs, ds, es, a, o, Equal.trans(Maybe<&2, Nt.Wd>, Nt.Op.size.of(t, Nt.Mem.get(n, a)), Nt.Op.size.of(t, Nt.Mem.get(m, a)), Some{Nt.Wd.num{c}}, same.size(ds, es, t, Nt.Mem.get(m, a), Nt.Mem.get(n, a), one), size), some, has,
         ih(Sp.Spots.gen(cs, a), within.pick(Sp.Spots.below(cs, a), cs, lo, hi, wi), kids, w))
@@ -478,7 +478,7 @@ def tree.same(x: Sp.Tree, +m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>, +cs: List<&2
     case Sp.Tree.con{+z, +xs} Sp.At.list{+a} Tuple{one, more} Tuple{+la, +ah}:
       +c = Sp.Tree.count(xs)
       con.same(z, xs, n, cs, ds, es, a, tree.same(z, m, n, cs, ds, es, f, max, k, lo, hi, sw, wi, Nt.Mem.get(n, a), Sp.At.word{Nt.Mem.get(m, a)}, one, swept.at(ds, es, f, max, m, n, k, lo, hi, a, sw, la, K.le.trans(1n+a, 1n+Nat.add(c, a), hi, L.le.up(c, a), ah))),
-        tree.same(xs, m, n, cs, ds, es, f, max, k, lo, hi, sw, wi, w, Sp.At.list{1n+a}, more, (K.le.trans(lo, a, 1n+a, la, L.le.up(1n, a)), (%Equal.sym(Nat, Nat.add(c, 1n+a), 1n+Nat.add(c, a), L.ring([c, a], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, {==}, {==})) : Sp.Le(_, hi); ah))))
+        tree.same(xs, m, n, cs, ds, es, f, max, k, lo, hi, sw, wi, w, Sp.At.list{1n+a}, more, (K.le.trans(lo, a, 1n+a, la, L.le.up(1n, a)), (%Equal.sym(Nat, Nat.add(c, 1n+a), 1n+Nat.add(c, a), L.eq([c, a], [], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, {==})) : Sp.Le(_, hi); ah))))
     case Sp.Tree.leaf{_} Sp.At.list{_} h0 _:
       match h0:
     case Sp.Tree.nil{} Sp.At.word{_} h0 _:

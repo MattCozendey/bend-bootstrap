@@ -7,7 +7,7 @@ import Base
 import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ./gc_spec.bend as Sp
-import ./gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./gc_ops.bend as O
 import ./gc_fits.bend as Ft
 import ./arr_spec.bend as A
@@ -83,9 +83,9 @@ def bare.in(x: A.Blk, +b: Nat, +ws: List<&2, Nt.Wd>, fine: A.Blk.fine(x, b), in:
       +r = A.Sh.r(t)
       +hi = {Nat.add(A.Block.size(r, n), b) : Nat}
       +o = {(Inl{K.le.refl(1n+b)}, Unit{}) : Am.Out(ps, 1n+b, hi)}
-      ((fi, (fe, Unit{})), (Am.sets.same(ws, b, w), (Am.is.out(ps, ws, 1n+b, hi, 1n+b, Nt.Wd.num{n}, K.le.refl(1n+b), L.lin([Nat.mul(n, r), b], L.P{L.C{2n}, L.V{1n}}, L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, [], Unit{}, {==}), o, j),
-        (Am.is.out(ps, ws, 1n+b, hi, 2n+b, A.Sh.wd(t, b), L.lin([b], L.P{L.C{1n}, L.V{0n}}, L.P{L.C{2n}, L.V{0n}}, [], Unit{}, {==}), L.lin([Nat.mul(n, r), b], L.P{L.C{3n}, L.V{1n}}, L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, [], Unit{}, {==}), o, s),
-          Am.els.out(r, es, ps, ws, 1n+b, hi, 3n+b, L.lin([b], L.P{L.C{1n}, L.V{0n}}, L.P{L.C{3n}, L.V{0n}}, [], Unit{}, {==}), Am.els.end(r, A.Els.len(es), n, b, len.of(t, k, es, fi)), o, fe, l)))))
+      ((fi, (fe, Unit{})), (Am.sets.same(ws, b, w), (Am.is.out(ps, ws, 1n+b, hi, 1n+b, Nt.Wd.num{n}, K.le.refl(1n+b), L.le([Nat.mul(n, r), b], [], L.P{L.C{2n}, L.V{1n}}, L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, {==}), o, j),
+        (Am.is.out(ps, ws, 1n+b, hi, 2n+b, A.Sh.wd(t, b), L.le([b], [], L.P{L.C{1n}, L.V{0n}}, L.P{L.C{2n}, L.V{0n}}, {==}), L.le([Nat.mul(n, r), b], [], L.P{L.C{3n}, L.V{1n}}, L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, {==}), o, s),
+          Am.els.out(r, es, ps, ws, 1n+b, hi, 3n+b, L.le([b], [], L.P{L.C{1n}, L.V{0n}}, L.P{L.C{3n}, L.V{0n}}, {==}), Am.els.end(r, A.Els.len(es), n, b, len.of(t, k, es, fi)), o, fe, l)))))
     case A.Gap{+n} _ Tuple{_, j}:
       +w = {Nt.Wd.num{0n} : Nt.Wd}
       (Unit{}, (Am.sets.same(ws, b, w), Am.is.out([Am.Put{b, w}], ws, 1n+b, 2n+b, 1n+b, Nt.Wd.num{2n+n}, K.le.refl(1n+b), K.le.refl(2n+b), (Inl{K.le.refl(1n+b)}, Unit{}), j)))
@@ -95,8 +95,8 @@ def bare.in(x: A.Blk, +b: Nat, +ws: List<&2, Nt.Wd>, fine: A.Blk.fine(x, b), in:
       +hi = A.Ents.end(vs, b)
       +lo = Am.ents.low(vs, b)
       +o = {(Inl{K.le.refl(1n+b)}, Unit{}) : Am.Out(ps, 1n+b, hi)}
-      (fine0, (Am.sets.same(ws, b, w), (Am.is.out(ps, ws, 1n+b, hi, 1n+b, Nt.Wd.num{3n+n}, K.le.refl(1n+b), L.lin([b, hi], L.P{L.C{2n}, L.V{0n}}, L.V{1n}, [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], (lo, Unit{}), {==}), o, j),
-        (Am.is.out(ps, ws, 1n+b, hi, 2n+b, Nt.Wd.num{hi}, L.lin([b], L.P{L.C{1n}, L.V{0n}}, L.P{L.C{2n}, L.V{0n}}, [], Unit{}, {==}), lo, o, s), Am.ents.out(vs, ps, ws, 1n+b, hi, b, L.lin([b], L.P{L.C{1n}, L.V{0n}}, L.P{L.C{3n}, L.V{0n}}, [], Unit{}, {==}), K.le.refl(hi), o, l)))))
+      (fine0, (Am.sets.same(ws, b, w), (Am.is.out(ps, ws, 1n+b, hi, 1n+b, Nt.Wd.num{3n+n}, K.le.refl(1n+b), L.le([b, hi], [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], L.P{L.C{2n}, L.V{0n}}, L.V{1n}, (lo, {==})), o, j),
+        (Am.is.out(ps, ws, 1n+b, hi, 2n+b, Nt.Wd.num{hi}, L.le([b], [], L.P{L.C{1n}, L.V{0n}}, L.P{L.C{2n}, L.V{0n}}, {==}), lo, o, s), Am.ents.out(vs, ps, ws, 1n+b, hi, b, L.le([b], [], L.P{L.C{1n}, L.V{0n}}, L.P{L.C{3n}, L.V{0n}}, {==}), K.le.refl(hi), o, l)))))
 
 def Exp.first(+p: Nat, +b: Nat) -> Maybe<&2, Nt.Wd>:
   Nt.Exp.if.run(Nt.Test.run(Nt.Test.lt{}, Nt.Wd.num{p}, Nt.Wd.num{2n}), Some{Nt.Wd.num{p}}, Nt.Exp.op.run(Nt.Op.span{}, Nt.Op.run(Nt.Op.plus{}, Nt.Wd.adr{b}, Nt.Wd.num{2n}), Some{Nt.Wd.adr{0n}}))

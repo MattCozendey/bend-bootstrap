@@ -8,7 +8,7 @@ import ../../Select/impl.bend as Sl
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
-import ./gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./gc_mem.bend as M
 import ./gc_does.bend as D
 import ./gc_ops.bend as O
@@ -262,14 +262,14 @@ def push.last(+u4: Nt.State, +u6: Nt.State, +q1: Nat, +w: Nt.Wd, +i: Nat, +v: Nt
   +z = Nat.add(3n+r, q)
   +u5 = Mark(u4, 2n+c, z)
   +u7 = Mark(u6, b, q)
-  +f3 = {Ft.below(3n+r, end, cap, L.lin([r, q, end], L.P{L.C{3n}, L.V{0n}}, L.V{2n}, [L.F{L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], (hq, Unit{}), {==})) : {Nt.Nat.fits(3n+r) == True{} : Bool}}
-  +fq = {Ft.below(q, end, cap, L.lin([r, q, end], L.V{1n}, L.V{2n}, [L.F{L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], (hq, Unit{}), {==})) : {Nt.Nat.fits(q) == True{} : Bool}}
-  +fb = {Ft.below(b, end, cap, L.lin([b, end], L.V{0n}, L.V{1n}, [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], (hb, Unit{}), {==})) : {Nt.Nat.fits(b) == True{} : Bool}}
+  +f3 = {Ft.below(3n+r, end, cap, L.le([r, q, end], [L.F{L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], L.P{L.C{3n}, L.V{0n}}, L.V{2n}, (hq, {==}))) : {Nt.Nat.fits(3n+r) == True{} : Bool}}
+  +fq = {Ft.below(q, end, cap, L.le([r, q, end], [L.F{L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], L.V{1n}, L.V{2n}, (hq, {==}))) : {Nt.Nat.fits(q) == True{} : Bool}}
+  +fb = {Ft.below(b, end, cap, L.le([b, end], [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], L.V{0n}, L.V{1n}, (hb, {==}))) : {Nt.Nat.fits(b) == True{} : Bool}}
   +lr = {[Nt.Wd.num{a}, Nt.Wd.num{n}, Nt.Wd.adr{c}, Nt.Wd.num{q}, Nt.Wd.adr{x}, Nt.Wd.num{0n}, Nt.Wd.num{0n}] : List<&2, Nt.Wd>}
-  (Nt.Wd.num{z}, (u5, (free.exp(u4, r, q, l1, add.loc(u4, 5n, r, 3n, l1, {==}, f3), {==}, Ft.below(z, end, cap, hq)), (Ao.store(u4, Nt.State.flat(u4), Nt.State.exp(u4, Rt.Plus(Rt.L(9n), Rt.N(2n)), l1), 2n+c, Nt.Wd.num{z}, {==}, plus.loc(u4, 9n, c, 2n, l1, {==}, Ft.below(2n+c, end, cap, L.lin([c, end], L.P{L.C{2n}, L.V{0n}}, L.V{1n}, [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], (hc, Unit{}), {==}))), (%e4 : Sp.Le(3n+c, _); hc)),
+  (Nt.Wd.num{z}, (u5, (free.exp(u4, r, q, l1, add.loc(u4, 5n, r, 3n, l1, {==}, f3), {==}, Ft.below(z, end, cap, hq)), (Ao.store(u4, Nt.State.flat(u4), Nt.State.exp(u4, Rt.Plus(Rt.L(9n), Rt.N(2n)), l1), 2n+c, Nt.Wd.num{z}, {==}, plus.loc(u4, 9n, c, 2n, l1, {==}, Ft.below(2n+c, end, cap, L.le([c, end], [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], L.P{L.C{2n}, L.V{0n}}, L.V{1n}, (hc, {==})))), (%e4 : Sp.Le(3n+c, _); hc)),
     ([v, Nt.Wd.adr{x}, Nt.Wd.num{0n}, Nt.Wd.num{r}], (Nt.Wd.num{0n}, (u6, (exps.cons(u5, Rt.L(2n), [Rt.L(11n), Rt.N(0n), Rt.L(5n)], l1, v, [Nt.Wd.adr{x}, Nt.Wd.num{0n}, Nt.Wd.num{r}], loc.exp(u5, 2n, l1, v, {==}), exps.cons(u5, Rt.L(11n), [Rt.N(0n), Rt.L(5n)], l1, Nt.Wd.adr{x}, [Nt.Wd.num{0n}, Nt.Wd.num{r}], loc.exp(u5, 11n, l1, Nt.Wd.adr{x}, {==}), nums.exp(u5, 5n, r, l1, {==}))), (rp,
-      (Nt.Wd.num{q}, (u7, (loc.exp(u6, 10n, l2, Nt.Wd.num{q}, {==}), (Ao.store(u6, Nt.State.flat(u6), Nt.State.exp(u6, Set.b(), l2), b, Nt.Wd.num{q}, {==}, b.exp(u6, w, i, v, a, t, b, tw, lr, fb), (%e6 : Sp.Le(1n+b, _); L.lin([b, end], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], (hb, Unit{}), {==}))),
-        (Nt.Wd.arr{q, 0n, k, True{}}, (ret.exp(u7, w, q, Con{Nt.Wd.num{i}, Con{v, Con{Nt.Wd.adr{a}, Con{A.Sh.wd(t, b), Con{Nt.Wd.num{r}, Con{tw, lr}}}}}}, k, deep, Ft.eight(q, end, cap, L.lin([r, q, end], L.P{L.C{1n}, L.V{1n}}, L.V{2n}, [L.F{L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], (hq, Unit{}), {==})), adr.loc(u7, 10n, q, l2, {==}, fq), cw(u7, Con{Nt.Wd.num{i}, Con{v, Con{Nt.Wd.adr{a}, Con{A.Sh.wd(t, b), Con{Nt.Wd.num{r}, Con{tw, lr}}}}}})), {==})))))))))))))))
+      (Nt.Wd.num{q}, (u7, (loc.exp(u6, 10n, l2, Nt.Wd.num{q}, {==}), (Ao.store(u6, Nt.State.flat(u6), Nt.State.exp(u6, Set.b(), l2), b, Nt.Wd.num{q}, {==}, b.exp(u6, w, i, v, a, t, b, tw, lr, fb), (%e6 : Sp.Le(1n+b, _); L.le([b, end], [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, (hb, {==})))),
+        (Nt.Wd.arr{q, 0n, k, True{}}, (ret.exp(u7, w, q, Con{Nt.Wd.num{i}, Con{v, Con{Nt.Wd.adr{a}, Con{A.Sh.wd(t, b), Con{Nt.Wd.num{r}, Con{tw, lr}}}}}}, k, deep, Ft.eight(q, end, cap, L.le([r, q, end], [L.F{L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], L.P{L.C{1n}, L.V{1n}}, L.V{2n}, (hq, {==}))), adr.loc(u7, 10n, q, l2, {==}, fq), cw(u7, Con{Nt.Wd.num{i}, Con{v, Con{Nt.Wd.adr{a}, Con{A.Sh.wd(t, b), Con{Nt.Wd.num{r}, Con{tw, lr}}}}}})), {==})))))))))))))))
 
 # the whole code
 def push.does(+s: Nt.State, +u0: Nt.State, +u4: Nt.State, +q1: Nat, +w: Nt.Wd, +i: Nat, +v: Nt.Wd, +a: Nat, +t: A.Sh, +b: Nat, +tw: Nt.Wd, +n: Nat, +c: Nat, +q: Nat, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +o: Nt.Res, +end: Nat, +cap: Ft.Cap(Sp.Pages.most(), end), +hf: {Nt.State.flat(u0) == f : Nt.Wd}, +ef: {end == A.Flat.end(f) : Nat},
@@ -291,16 +291,16 @@ def push.does(+s: Nt.State, +u0: Nt.State, +u4: Nt.State, +q1: Nat, +w: Nt.Wd, +
   +lc = Lc(w, i, v, a, t, b, tw, n, c, Nil{})
   +lq = Lc(w, i, v, a, t, b, tw, n, c, [Nt.Wd.num{q}])
   +lx = Lc(w, i, v, a, t, b, tw, n, c, [Nt.Wd.num{q}, Nt.Wd.adr{x}])
-  +f3 = {Ft.below(3n+r, end, cap, L.lin([r, q, end], L.P{L.C{3n}, L.V{0n}}, L.V{2n}, [L.F{L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], (hq, Unit{}), {==})) : {Nt.Nat.fits(3n+r) == True{} : Bool}}
-  +fq = {Ft.below(q, end, cap, L.lin([r, q, end], L.V{1n}, L.V{2n}, [L.F{L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], (hq, Unit{}), {==})) : {Nt.Nat.fits(q) == True{} : Bool}}
-  +fb = {Ft.below(b, end, cap, L.lin([b, end], L.V{0n}, L.V{1n}, [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], (hb, Unit{}), {==})) : {Nt.Nat.fits(b) == True{} : Bool}}
-  +q3 = {L.lin([r, q, end], L.P{L.C{3n}, L.V{1n}}, L.V{2n}, [L.F{L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], (hq, Unit{}), {==}) : Sp.Le(3n+q, end)}
+  +f3 = {Ft.below(3n+r, end, cap, L.le([r, q, end], [L.F{L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], L.P{L.C{3n}, L.V{0n}}, L.V{2n}, (hq, {==}))) : {Nt.Nat.fits(3n+r) == True{} : Bool}}
+  +fq = {Ft.below(q, end, cap, L.le([r, q, end], [L.F{L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], L.V{1n}, L.V{2n}, (hq, {==}))) : {Nt.Nat.fits(q) == True{} : Bool}}
+  +fb = {Ft.below(b, end, cap, L.le([b, end], [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], L.V{0n}, L.V{1n}, (hb, {==}))) : {Nt.Nat.fits(b) == True{} : Bool}}
+  +q3 = {L.le([r, q, end], [L.F{L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], L.P{L.C{3n}, L.V{1n}}, L.V{2n}, (hq, {==})) : Sp.Le(3n+q, end)}
   ([Nt.Wd.num{3n+r}], (Nt.Wd.adr{c}, (u0, (exps.cons(s, Rt.Add(Rt.L(5n), Rt.N(3n)), Nil{}, l0, Nt.Wd.num{3n+r}, Nil{}, add.loc(s, 5n, r, 3n, l0, {==}, f3), nil.exp(s, l0)), (rl, Inr{(Ar.none.test(u0, 9n, Nt.Wd.adr{c}, False{}, lc, {==}, {==}),
-    (Nt.Wd.num{q}, (Ao.fetch(u0, f, Nt.State.exp(u0, Rt.Plus(Rt.L(9n), Rt.N(2n)), lc), 2n+c, Nt.Wd.num{q}, hf, plus.loc(u0, 9n, c, 2n, lc, {==}, Ft.below(2n+c, end, cap, L.lin([c, end], L.P{L.C{2n}, L.V{0n}}, L.V{1n}, [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], (hc, Unit{}), {==}))), (%ef : Sp.Le(3n+c, _); hc), i2),
+    (Nt.Wd.num{q}, (Ao.fetch(u0, f, Nt.State.exp(u0, Rt.Plus(Rt.L(9n), Rt.N(2n)), lc), 2n+c, Nt.Wd.num{q}, hf, plus.loc(u0, 9n, c, 2n, lc, {==}, Ft.below(2n+c, end, cap, L.le([c, end], [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], L.P{L.C{2n}, L.V{0n}}, L.V{1n}, (hc, {==})))), (%ef : Sp.Le(3n+c, _); hc), i2),
       (Nt.Wd.adr{x}, (el.exp(u0, w, i, v, a, t, b, tw, [Nt.Wd.num{a}, Nt.Wd.num{n}, Nt.Wd.adr{c}, Nt.Wd.num{q}], end, cap, hx, fb),
-        (A.Sh.wd(t, b), (s1, (loc.exp(u0, 4n, lx, A.Sh.wd(t, b), {==}), (Ao.store(u0, f, Nt.State.exp(u0, Rt.Adr(0n, Rt.L(10n)), lx), q, A.Sh.wd(t, b), hf, adr.loc(u0, 10n, q, lx, {==}, fq), (%ef : Sp.Le(1n+q, _); L.lin([q, end], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], (q3, Unit{}), {==}))),
-          (Nt.Wd.num{a}, (s2, (num.loc(s1, 3n, a, lx, {==}, fa), (Ao.store(s1, g1, Nt.State.exp(s1, Rt.Plus(Rt.Adr(0n, Rt.L(10n)), Rt.N(1n)), lx), 1n+q, Nt.Wd.num{a}, Ao.flat.with(u0, g1), adr.more(s1, 10n, q, 1n, lx, adr.loc(s1, 10n, q, lx, {==}, fq), Ft.below(1n+q, end, cap, L.lin([q, end], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], (q3, Unit{}), {==}))), (%e1 : Sp.Le(2n+q, _); L.lin([q, end], L.P{L.C{2n}, L.V{0n}}, L.V{1n}, [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], (q3, Unit{}), {==}))),
-            (Nt.Wd.num{i}, (s3, (loc.exp(s2, 1n, lx, Nt.Wd.num{i}, {==}), (Ao.store(s2, g2, Nt.State.exp(s2, Rt.Plus(Rt.Adr(0n, Rt.L(10n)), Rt.N(2n)), lx), 2n+q, Nt.Wd.num{i}, Ao.flat.with(s1, g2), adr.more(s2, 10n, q, 2n, lx, adr.loc(s2, 10n, q, lx, {==}, fq), Ft.below(2n+q, end, cap, L.lin([q, end], L.P{L.C{2n}, L.V{0n}}, L.V{1n}, [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], (q3, Unit{}), {==}))), (%e2 : Sp.Le(3n+q, _); q3)),
+        (A.Sh.wd(t, b), (s1, (loc.exp(u0, 4n, lx, A.Sh.wd(t, b), {==}), (Ao.store(u0, f, Nt.State.exp(u0, Rt.Adr(0n, Rt.L(10n)), lx), q, A.Sh.wd(t, b), hf, adr.loc(u0, 10n, q, lx, {==}, fq), (%ef : Sp.Le(1n+q, _); L.le([q, end], [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, (q3, {==})))),
+          (Nt.Wd.num{a}, (s2, (num.loc(s1, 3n, a, lx, {==}, fa), (Ao.store(s1, g1, Nt.State.exp(s1, Rt.Plus(Rt.Adr(0n, Rt.L(10n)), Rt.N(1n)), lx), 1n+q, Nt.Wd.num{a}, Ao.flat.with(u0, g1), adr.more(s1, 10n, q, 1n, lx, adr.loc(s1, 10n, q, lx, {==}, fq), Ft.below(1n+q, end, cap, L.le([q, end], [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, (q3, {==})))), (%e1 : Sp.Le(2n+q, _); L.le([q, end], [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], L.P{L.C{2n}, L.V{0n}}, L.V{1n}, (q3, {==})))),
+            (Nt.Wd.num{i}, (s3, (loc.exp(s2, 1n, lx, Nt.Wd.num{i}, {==}), (Ao.store(s2, g2, Nt.State.exp(s2, Rt.Plus(Rt.Adr(0n, Rt.L(10n)), Rt.N(2n)), lx), 2n+q, Nt.Wd.num{i}, Ao.flat.with(s1, g2), adr.more(s2, 10n, q, 2n, lx, adr.loc(s2, 10n, q, lx, {==}, fq), Ft.below(2n+q, end, cap, L.le([q, end], [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], L.P{L.C{2n}, L.V{0n}}, L.V{1n}, (q3, {==})))), (%e2 : Sp.Le(3n+q, _); q3)),
               ([Nt.Wd.adr{x}, Nt.Wd.adr{3n+q}, Nt.Wd.num{0n}, Nt.Wd.num{r}], (Nt.Wd.num{0n}, (u4, (exps.cons(s3, Rt.L(11n), [Rt.Plus(Rt.Adr(0n, Rt.L(10n)), Rt.N(3n)), Rt.N(0n), Rt.L(5n)], lx, Nt.Wd.adr{x}, [Nt.Wd.adr{3n+q}, Nt.Wd.num{0n}, Nt.Wd.num{r}], loc.exp(s3, 11n, lx, Nt.Wd.adr{x}, {==}),
                 exps.cons(s3, Rt.Plus(Rt.Adr(0n, Rt.L(10n)), Rt.N(3n)), [Rt.N(0n), Rt.L(5n)], lx, Nt.Wd.adr{3n+q}, [Nt.Wd.num{0n}, Nt.Wd.num{r}], adr.more(s3, 10n, q, 3n, lx, adr.loc(s3, 10n, q, lx, {==}, fq), Ft.below(3n+q, end, cap, q3)), nums.exp(s3, 5n, r, lx, {==}))), (rm, h))))))))))))))))))))))})))))
 
@@ -342,7 +342,7 @@ def mem.push(+f: Nt.Wd, +g1: Nt.Wd, +g: Nt.Wd, +xs: List<&2, A.Blk>, +max: Nat, 
   +r = A.Sh.r(t)
   +e = {A.Ent{t, b, A.Olds.top(us, 2n+b), i, w0} : A.Ent}
   +in = {Av.flat.dir(f, xs, max, flat) : A.Dir.in(xs, Nt.Flat.ws(f))}
-  +new = {Ad.fresh.is(xs, Nt.Flat.ws(f), in, m, vs, c, L.lin([r, q, m, c], L.P{L.C{1n}, L.V{1n}}, L.P{L.C{3n}, L.P{L.V{2n}, L.V{3n}}}, [L.F{L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, L.P{L.C{3n}, L.P{L.V{2n}, L.V{3n}}}}], (room, Unit{}), {==}), hc, t, k, es, us, b, hb, Av.linked.at(xs, xs, b, A.Blk{t, k, es, us}, flat.links(f, xs, max, flat), hb)) : A.Olds.fresh(q, us, 2n+b)}
+  +new = {Ad.fresh.is(xs, Nt.Flat.ws(f), in, m, vs, c, L.le([r, q, m, c], [L.F{L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, L.P{L.C{3n}, L.P{L.V{2n}, L.V{3n}}}}], L.P{L.C{1n}, L.V{1n}}, L.P{L.C{3n}, L.P{L.V{2n}, L.V{3n}}}, (room, {==})), hc, t, k, es, us, b, hb, Av.linked.at(xs, xs, b, A.Blk{t, k, es, us}, flat.links(f, xs, max, flat), hb)) : A.Olds.fresh(q, us, 2n+b)}
   mem.two(g1, g, xs, max, q, b, t, k, es, us, i, w0, row, h2, rv, get, lt, new, Av.enter.flat(f, g1, xs, max, c, m, vs, b, t, k, es, us, e, h1, hc, hb, (%Equal.sym(Nat, List.length(&2, Nt.Wd, w0), r, l0) : Sp.Le(Nat.add(3n+_, q), 3n+Nat.add(m, c)); room), (l0, Unit{}), flat))
 
 def set.len(+r: Nat, +w: List<&2, Nt.Wd>, h: A.Row.is(r, w)) -> {List.length(&2, Nt.Wd, w) == r : Nat}:
@@ -361,7 +361,7 @@ def arr.push(+xs: List<&2, A.Blk>, +b: Nat, +t: A.Sh, +k: Nat, +es: List<&2, A.R
   +y = {A.Els.set(es, i, row) : List<&2, A.Row()>}
   +ly = {Equal.trans(Nat, A.Els.len(y), A.Els.len(es), n, Ae.len.set(es, i, row), len) : {A.Els.len(y) == n : Nat}}
   (t, (y, ((b, (Au.Pushed(t, k, es, us, q, i, w0, row), (has, ({==}, (%Equal.sym(Bool, Nat.is_eq(q, q), True{}, K.eq.refl(q)) : {A.Pick(_, y, A.Vers.at(us, A.Els.undo(y, A.Old{q, i, w0}), 2n+b, q)) == Some{y} : Maybe<&2, List<&2, A.Row()>>}; {==}))))),
-    ((%Equal.sym(Nat, A.Els.len(y), n, ly) : Sp.Le(Nat.add(n, 0n), _); L.le.eq(Nat.add(n, 0n), n, K.add.zero(n))), (An.at.zero(k), tree.push(t, k, i, es, row, lt, len))))))
+    ((%Equal.sym(Nat, A.Els.len(y), n, ly) : Sp.Le(Nat.add(n, 0n), _); L.eq.le(Nat.add(n, 0n), n, K.add.zero(n))), (An.at.zero(k), tree.push(t, k, i, es, row, lt, len))))))
 
 # The push from the code
 # ----------------------
@@ -416,7 +416,7 @@ def push.close(+q1: Nat, +w: Nt.Wd, +i: Nat, +v: Nt.Wd, +row: List<&2, Nt.Wd>, +
   +n4 = {Equal.sym(Nat, A.Flat.end(g4), end, Aw.has.end(f0, g4, Au.Entry(e, q), h4)) : {end == A.Flat.end(g4) : Nat}}
   +n6 = {Equal.sym(Nat, A.Flat.end(g6), end, Equal.trans(Nat, A.Flat.end(g6), A.Flat.end(g5), end, Aw.has.end(g5, g6, Au.Row.puts(row, x), h6), Aw.has.end(f0, g5, Au.Logged(c, e, q), h5))) : {end == A.Flat.end(g6) : Nat}}
   pushed.of(q1, L8(w, i, v, a, t, b, tw, n), i, row, t, b, k, es, us, w0, s, fs, ds, xs, max, q, u7, lt, len,
-    push.does(s, u0, u4, q1, w, i, v, a, t, b, tw, n, c, q, f0, fs, Nt.Res.ret{Nt.Wd.arr{q, 0n, k, True{}}, u7}, end, cap, {==}, {==}, e1, e2, e3, L.lin([r, x, end], L.V{1n}, L.V{2n}, [L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}], (e4, Unit{}), {==}), fa, i2, rl, rm, push.last(u4, u6, q1, w, i, v, a, t, b, tw, n, k, c, q, fs, end, cap, n4, n6, e1, e2, e3, deep, cw, rp)),
+    push.does(s, u0, u4, q1, w, i, v, a, t, b, tw, n, c, q, f0, fs, Nt.Res.ret{Nt.Wd.arr{q, 0n, k, True{}}, u7}, end, cap, {==}, {==}, e1, e2, e3, L.le([r, x, end], [L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}], L.V{1n}, L.V{2n}, (e4, {==})), fa, i2, rl, rm, push.last(u4, u6, q1, w, i, v, a, t, b, tw, n, k, c, q, fs, end, cap, n4, n6, e1, e2, e3, deep, cw, rp)),
     As.moves.trans(s, u0, u7, mv0, As.moves.trans(u0, u4, u7, m4, As.moves.trans(u4, u5, u7, As.moves.with(u4, Ao.Wrote(g4, 2n+c, Nt.Wd.num{z})), As.moves.trans(u5, u6, u7, m6, As.moves.with(u6, Ao.Wrote(g6, b, Nt.Wd.num{q})))))), stay,
     mem.push(f0, g5, g7, xs, max, c, m, vs, b, t, k, es, us, i, w0, row, h5, h7, rv, l0, cx, bl))
 
@@ -430,29 +430,29 @@ def far.go(+c: Nat, +m: Nat, +vs: List<&2, A.Ent>, +b: Nat, +t: A.Sh, +k: Nat, +
     case Inl{Tuple{_, e}}:
       Empty.absurd(Far(A.Sh.r(t), Ag.Place(A.Sh.r(t), i, b), A.Ents.end(vs, c)), Av.not.blk(m, vs, t, k, es, us, e))
     case Inr{Inl{l}}:
-      Inr{L.lin([A.Sh.r(t), A.Ents.end(vs, c), m, c, b, Nat.mul(i, A.Sh.r(t))], L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, L.P{L.V{5n}, L.P{L.C{3n}, L.V{4n}}}, [L.F{L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, L.P{L.C{3n}, L.P{L.V{2n}, L.V{3n}}}}, L.F{L.P{L.P{L.C{3n}, L.V{2n}}, L.V{3n}}, L.V{4n}}], (room, (l, Unit{})), {==})}
+      Inr{L.le([A.Sh.r(t), A.Ents.end(vs, c), m, c, b, Nat.mul(i, A.Sh.r(t))], [L.F{L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, L.P{L.C{3n}, L.P{L.V{2n}, L.V{3n}}}}, L.F{L.P{L.P{L.C{3n}, L.V{2n}}, L.V{3n}}, L.V{4n}}], L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, L.P{L.V{5n}, L.P{L.C{3n}, L.V{4n}}}, (room, (l, {==})))}
     case Inr{Inr{l}}:
-      Inl{L.lin([Nat.add(A.Sh.r(t), Ag.Place(A.Sh.r(t), i, b)), Nat.add(A.Block.size(A.Sh.r(t), Nt.Flat.size(k)), b), c, A.Ents.end(vs, c)], L.V{0n}, L.V{3n}, [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{1n}, L.V{2n}}, L.F{L.P{L.C{3n}, L.V{2n}}, L.V{3n}}], (Au.place.end(A.Sh.r(t), i, Nt.Flat.size(k), b, lt), (l, (Am.ents.low(vs, c), Unit{}))), {==})}
+      Inl{L.le([Nat.add(A.Sh.r(t), Ag.Place(A.Sh.r(t), i, b)), Nat.add(A.Block.size(A.Sh.r(t), Nt.Flat.size(k)), b), c, A.Ents.end(vs, c)], [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{1n}, L.V{2n}}, L.F{L.P{L.C{3n}, L.V{2n}}, L.V{3n}}], L.V{0n}, L.V{3n}, (Au.place.end(A.Sh.r(t), i, Nt.Flat.size(k), b, lt), (l, (Am.ents.low(vs, c), {==}))))}
 
 def three(+q: Nat, +t: A.Sh, +b: Nat, +a: Nat, +i: Nat) -> List<&2, Am.Put>:
   [Am.Put{q, A.Sh.wd(t, b)}, Am.Put{1n+q, Nt.Wd.num{a}}, Am.Put{2n+q, Nt.Wd.num{i}}]
 
 def three.in(+q: Nat, +t: A.Sh, +b: Nat, +a: Nat, +i: Nat) -> Au.Inside(three(q, t, b, a, i), q, 3n+q):
-  ((K.le.refl(q), L.lin([q], L.P{L.C{1n}, L.V{0n}}, L.P{L.C{3n}, L.V{0n}}, [], Unit{}, {==})), ((L.lin([q], L.V{0n}, L.P{L.C{1n}, L.V{0n}}, [], Unit{}, {==}), L.lin([q], L.P{L.C{2n}, L.V{0n}}, L.P{L.C{3n}, L.V{0n}}, [], Unit{}, {==})), ((L.lin([q], L.V{0n}, L.P{L.C{2n}, L.V{0n}}, [], Unit{}, {==}), K.le.refl(3n+q)), Unit{})))
+  ((K.le.refl(q), L.le([q], [], L.P{L.C{1n}, L.V{0n}}, L.P{L.C{3n}, L.V{0n}}, {==})), ((L.le([q], [], L.V{0n}, L.P{L.C{1n}, L.V{0n}}, {==}), L.le([q], [], L.P{L.C{2n}, L.V{0n}}, L.P{L.C{3n}, L.V{0n}}, {==})), ((L.le([q], [], L.V{0n}, L.P{L.C{2n}, L.V{0n}}, {==}), K.le.refl(3n+q)), Unit{})))
 
 def far.out(+r: Nat, +x: Nat, +q: Nat, +t: A.Sh, +b: Nat, +a: Nat, +i: Nat, h: Far(r, x, q)) -> Am.Out(three(q, t, b, a, i), x, Nat.add(r, x)):
   match h:
     case Inl{l}:
       Au.out.below(three(q, t, b, a, i), q, 3n+q, x, Nat.add(r, x), l, three.in(q, t, b, a, i))
     case Inr{l}:
-      Au.out.above(three(q, t, b, a, i), q, 3n+q, x, Nat.add(r, x), L.lin([r, q, x], L.P{L.C{3n}, L.V{1n}}, L.V{2n}, [L.F{L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], (l, Unit{}), {==}), three.in(q, t, b, a, i))
+      Au.out.above(three(q, t, b, a, i), q, 3n+q, x, Nat.add(r, x), L.le([r, q, x], [L.F{L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], L.P{L.C{3n}, L.V{1n}}, L.V{2n}, (l, {==})), three.in(q, t, b, a, i))
 
 def far.move(+r: Nat, +x: Nat, +q: Nat, h: Far(r, x, q)) -> Sp.Alt(Sp.Le(Nat.add(r, x), 3n+q), Sp.Le(Nat.add(r, 3n+q), x)):
   match h:
     case Inl{l}:
-      Inl{L.lin([Nat.add(r, x), q], L.V{0n}, L.P{L.C{3n}, L.V{1n}}, [L.F{L.V{0n}, L.V{1n}}], (l, Unit{}), {==})}
+      Inl{L.le([Nat.add(r, x), q], [L.F{L.V{0n}, L.V{1n}}], L.V{0n}, L.P{L.C{3n}, L.V{1n}}, (l, {==}))}
     case Inr{l}:
-      Inr{L.lin([r, q, x], L.P{L.V{0n}, L.P{L.C{3n}, L.V{1n}}}, L.V{2n}, [L.F{L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], (l, Unit{}), {==})}
+      Inr{L.le([r, q, x], [L.F{L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], L.P{L.V{0n}, L.P{L.C{3n}, L.V{1n}}}, L.V{2n}, (l, {==}))}
 
 # the words of the chunk and of the block
 def Words(+f: Nt.Wd, +c: Nat, +vs: List<&2, A.Ent>, +t: A.Sh, +b: Nat, +i: Nat, +w0: A.Row()) -> Data:
@@ -466,7 +466,7 @@ def words.go(+f: Nt.Wd, +c: Nat, +m: Nat, +vs: List<&2, A.Ent>, +t: A.Sh, +k: Na
   +end = A.Flat.end(f)
   +ec = {ec0 : Sp.Le(Nat.add(3n+m, c), end)}
   +eb = {eb0 : Sp.Le(Nat.add(A.Block.size(r, Nt.Flat.size(k)), b), end)}
-  ((L.lin([m, c, end], L.P{L.C{3n}, L.V{1n}}, L.V{2n}, [L.F{L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], (ec, Unit{}), {==}), (L.lin([r, A.Ents.end(vs, c), m, c, end], L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, L.V{4n}, [L.F{L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, L.P{L.C{3n}, L.P{L.V{2n}, L.V{3n}}}}, L.F{L.P{L.P{L.C{3n}, L.V{2n}}, L.V{3n}}, L.V{4n}}], (room, (ec, Unit{})), {==}), (L.lin([Nat.mul(Nt.Flat.size(k), r), b, end], L.P{L.C{3n}, L.V{1n}}, L.V{2n}, [L.F{L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], (eb, Unit{}), {==}), K.le.trans(Nat.add(r, Ag.Place(r, i, b)), Nat.add(A.Block.size(r, Nt.Flat.size(k)), b), end, Au.place.end(r, i, Nt.Flat.size(k), b, lt), eb)))),
+  ((L.le([m, c, end], [L.F{L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], L.P{L.C{3n}, L.V{1n}}, L.V{2n}, (ec, {==})), (L.le([r, A.Ents.end(vs, c), m, c, end], [L.F{L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, L.P{L.C{3n}, L.P{L.V{2n}, L.V{3n}}}}, L.F{L.P{L.P{L.C{3n}, L.V{2n}}, L.V{3n}}, L.V{4n}}], L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, L.V{4n}, (room, (ec, {==}))), (L.le([Nat.mul(Nt.Flat.size(k), r), b, end], [L.F{L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], L.P{L.C{3n}, L.V{1n}}, L.V{2n}, (eb, {==})), K.le.trans(Nat.add(r, Ag.Place(r, i, b)), Nat.add(A.Block.size(r, Nt.Flat.size(k)), b), end, Au.place.end(r, i, Nt.Flat.size(k), b, lt), eb)))),
     (i2, (Ae.els.at(r, es, Nt.Flat.ws(f), 3n+b, i, w0, els, get), set.len(r, w0, Ae.fine.get(r, es, i, w0, fe, get)))))
 
 def words.of(+f: Nt.Wd, +xs: List<&2, A.Blk>, +max: Nat, +c: Nat, +m: Nat, +vs: List<&2, A.Ent>, +t: A.Sh, +k: Nat, +es: List<&2, A.Row()>, +us: List<&2, A.Old>, +b: Nat, +i: Nat, +w0: A.Row(), cx: Chunked(f, xs, max, c, m, vs, A.Sh.r(t)), bl: Block.at(xs, b, t, k, es, us, i, w0)) -> Sp.And(Words(f, c, vs, t, b, i, w0), Far(A.Sh.r(t), Ag.Place(A.Sh.r(t), i, b), A.Ents.end(vs, c))):
@@ -535,7 +535,7 @@ def push.some(+q1: Nat, +w: Nt.Wd, +i: Nat, +v: Nt.Wd, +row: List<&2, Nt.Wd>, +t
   +n3 = {Equal.trans(Nat, end, A.Flat.end(g1), A.Flat.end(g3), Aw.wrote.end(f0, q, A.Sh.wd(t, b)), Equal.trans(Nat, A.Flat.end(g1), A.Flat.end(g2), A.Flat.end(g3), Aw.wrote.end(g1, 1n+q, Nt.Wd.num{a}), Aw.wrote.end(g2, 2n+q, Nt.Wd.num{i}))) : {end == A.Flat.end(g3) : Nat}}
   push.mid(q1, w, i, v, row, t, b, tw, k, es, us, w0, s, fs, ds, max, u0, xs, m, vs, c, found, cap, ends, i2, cx, bl, stay, rv, l0, len, deep, cw, fa, mv0, val, steps, rl,
     Aw.move.run(q1, w0, x, 3n+q, 0n, r, S3(u0, f0, q, t, b, a, i), g3, fs, all.move(fs, Ac.copy.all(fs, set.copies(fs, found))), Ao.flat.with(Ao.With(Ao.With(u0, g1), g2), g3), (%n3 : Ft.Cap(Sp.Pages.most(), _); cap), Equal.trans(Nat, Nat.add(List.length(&2, Nt.Wd, w0), 0n), List.length(&2, Nt.Wd, w0), r, K.add.zero(List.length(&2, Nt.Wd, w0)), l0),
-      far.move(r, x, q, far), (%n3 : Sp.Le(Nat.add(r, x), _); ends.last(c, q, r, b, x, end, ends)), (%n3 : Sp.Le(Nat.add(r, 3n+q), _); L.lin([r, q, end], L.P{L.V{0n}, L.P{L.C{3n}, L.V{1n}}}, L.V{2n}, [L.F{L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], (ends.entry(c, q, r, b, x, end, ends), Unit{}), {==})),
+      far.move(r, x, q, far), (%n3 : Sp.Le(Nat.add(r, x), _); ends.last(c, q, r, b, x, end, ends)), (%n3 : Sp.Le(Nat.add(r, 3n+q), _); L.le([r, q, end], [L.F{L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], L.P{L.V{0n}, L.P{L.C{3n}, L.V{1n}}}, L.V{2n}, (ends.entry(c, q, r, b, x, end, ends), {==}))),
       Am.row.stay(r, w0, three(q, t, b, a, i), Nt.Flat.ws(f0), x, Nat.add(r, x), x, K.le.refl(x), K.le.refl(Nat.add(r, x)), far.out(r, x, q, t, b, a, i, far), l0, in), (%Equal.sym(Nat, List.length(&2, Nt.Wd, w0), r, l0) : Sp.Le(1n+_, q1); steps)))
 
 def push.open(+q1: Nat, +w: Nt.Wd, +i: Nat, +v: Nt.Wd, +row: List<&2, Nt.Wd>, +t: A.Sh, +b: Nat, +tw: Nt.Wd, +k: Nat, +es: List<&2, A.Row()>, +us: List<&2, A.Old>, +w0: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, +ds: List<&2, A.Blk>, +max: Nat, +u0: Nt.State, +xs: List<&2, A.Blk>, +m: Nat, +vs: List<&2, A.Ent>, +c: Nat, +found: Set.found(fs),
@@ -644,20 +644,20 @@ def zero.of(+n: Nat, s: Nat, h: Sp.Le(Nat.add(n, s), n)) -> {0n == s : Nat}:
     case 0n:
       {==}
     case 1n+(+p):
-      K.ff({0n == 1n+p : Nat}, L.lin([n, p], L.C{1n}, L.C{0n}, [L.F{L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.V{0n}}], (h, Unit{}), {==}))
+      K.ff({0n == 1n+p : Nat}, L.le([n, p], [L.F{L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.V{0n}}], L.C{1n}, L.C{0n}, (h, {==})))
 
 def log.at(q1: Nat, +r: Nat, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +found: Set.found(fs), +hm: Sp.Le(max, U32.to_nat(Sp.Pages.most())), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +hx: {Sp.State.max(s) == max : Nat}, +flat: A.Flat.is(f, ds, max), +le: Sp.Le(3n+r, 11n), +steps: Sp.Le(Ac.Steps(max), q1)) ->
   Alo.Got(ds, max, 3n+r, s, Alo.Log.run(q1, 3n+r, s, fs)):
   match q1:
     case 0n:
-      K.ff(Alo.Got(ds, max, 3n+r, s, Alo.Log.run(0n, 3n+r, s, fs)), L.lin([Ad2.Most(max)], L.C{1n}, L.C{0n}, [L.F{L.P{L.V{0n}, L.P{L.V{0n}, L.C{8n}}}, L.C{0n}}], (steps, Unit{}), {==}))
+      K.ff(Alo.Got(ds, max, 3n+r, s, Alo.Log.run(0n, 3n+r, s, fs)), L.le([Ad2.Most(max)], [L.F{L.P{L.V{0n}, L.P{L.V{0n}, L.C{8n}}}, L.C{0n}}], L.C{1n}, L.C{0n}, (steps, {==})))
     case 1n:
-      K.ff(Alo.Got(ds, max, 3n+r, s, Alo.Log.run(1n, 3n+r, s, fs)), L.lin([Ad2.Most(max)], L.C{1n}, L.C{0n}, [L.F{L.P{L.V{0n}, L.P{L.V{0n}, L.C{8n}}}, L.C{1n}}], (steps, Unit{}), {==}))
+      K.ff(Alo.Got(ds, max, 3n+r, s, Alo.Log.run(1n, 3n+r, s, fs)), L.le([Ad2.Most(max)], [L.F{L.P{L.V{0n}, L.P{L.V{0n}, L.C{8n}}}, L.C{1n}}], L.C{1n}, L.C{0n}, (steps, {==})))
     case 2n:
-      K.ff(Alo.Got(ds, max, 3n+r, s, Alo.Log.run(2n, 3n+r, s, fs)), L.lin([Ad2.Most(max)], L.C{1n}, L.C{0n}, [L.F{L.P{L.V{0n}, L.P{L.V{0n}, L.C{8n}}}, L.C{2n}}], (steps, Unit{}), {==}))
+      K.ff(Alo.Got(ds, max, 3n+r, s, Alo.Log.run(2n, 3n+r, s, fs)), L.le([Ad2.Most(max)], [L.F{L.P{L.V{0n}, L.P{L.V{0n}, L.C{8n}}}, L.C{2n}}], L.C{1n}, L.C{0n}, (steps, {==})))
     case 3n+(+q):
       Alo.log.run(q, 3n+r, ds, max, s, f, fs, set.log(fs, found), hm, hf, hx, flat, K.le.trans(3n+r, 11n, 4093n, le, Gn.lit.le(11, 4093, {==})),
-        L.lin([max, q, A.Dir.end(ds), Ad2.Most(max), A.Flat.end(f)], L.P{L.V{0n}, L.V{2n}}, L.P{L.C{1n}, L.V{1n}}, [L.F{L.P{L.V{3n}, L.P{L.V{3n}, L.C{8n}}}, L.P{L.C{3n}, L.V{1n}}}, L.F{L.V{0n}, L.V{3n}}, L.F{L.V{2n}, L.V{4n}}, L.F{L.V{4n}, L.V{3n}}], (steps, (Ac.max.most(max), (Ar.flat.end(f, ds, max, flat), (Ad2.end.most(f, ds, max, flat), Unit{})))), {==}))
+        L.le([max, q, A.Dir.end(ds), Ad2.Most(max), A.Flat.end(f)], [L.F{L.P{L.V{3n}, L.P{L.V{3n}, L.C{8n}}}, L.P{L.C{3n}, L.V{1n}}}, L.F{L.V{0n}, L.V{3n}}, L.F{L.V{2n}, L.V{4n}}, L.F{L.V{4n}, L.V{3n}}], L.P{L.V{0n}, L.V{2n}}, L.P{L.C{1n}, L.V{1n}}, (steps, (Ac.max.most(max), (Ar.flat.end(f, ds, max, flat), (Ad2.end.most(f, ds, max, flat), {==}))))))
 
 def facts.row(+t: A.Sh, +k: Nat, +i: Nat, +s0: Nat, +ea: List<&2, A.Row()>, +w: List<&2, Nt.Wd>, h: Ac.Copy.good(t, k, i, s0, ea, Some{w})) -> Sp.And(Sp.Le(1n+i, Nt.Flat.size(k)), A.Row.is(A.Sh.r(t), w)):
   (_, (a, _)) = h
@@ -677,7 +677,7 @@ def t.top(+q1: Nat, +w: Nt.Wd, +f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +i: N
   (+w0, get0) = g
   +get = {get0 : {A.Els.get(es, i) == Some{w0} : Maybe<&2, A.Row()>}}
   +r = A.Sh.r(t)
-  push.got(q1, w, i, v, row, t, b, tw, k, es, us, w0, s, fs, ds, max, found, hm, (has, (get, lt)), rv, len, deep, +u => +ls => cw.of(s, u, w, Nt.Flat.size(k), ls, cw), ft, Ft.fits.le(3n+r, 11, rs), val, L.lin([r, q1], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, [L.F{L.V{0n}, L.C{8n}}, L.F{L.C{12n}, L.V{1n}}], (rs, (An2.some.steps(max, q1, f, ds, flat, steps), Unit{})), {==}),
+  push.got(q1, w, i, v, row, t, b, tw, k, es, us, w0, s, fs, ds, max, found, hm, (has, (get, lt)), rv, len, deep, +u => +ls => cw.of(s, u, w, Nt.Flat.size(k), ls, cw), ft, Ft.fits.le(3n+r, 11, rs), val, L.le([r, q1], [L.F{L.V{0n}, L.C{8n}}, L.F{L.C{12n}, L.V{1n}}], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, (rs, (An2.some.steps(max, q1, f, ds, flat, steps), {==}))),
     log.at(q1, r, ds, max, s, f, fs, found, hm, hf, hx, flat, rs, steps))
 
 # the push when the version is the newest one of its block and the array is the whole block
@@ -693,16 +693,16 @@ def t.push(+q1: Nat, +f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +a: Nat, +s0: N
   +ro = {facts.row(t, k, i, s0, ea, row, good) : Sp.And(Sp.Le(1n+i, Nt.Flat.size(k)), A.Row.is(A.Sh.r(t), row))}
   +ee = {vers.top(us, es, p, a, ea, ev, at) : {es == ea : List<&2, A.Row()>}}
   +kj = {Equal.sym(Nat, j, k, ek) : {k == j : Nat}}
-  +lt = {(%kj : Sp.Le(1n+i, Nt.Flat.size(_)); L.fst(Sp.Le(1n+i, Nt.Flat.size(k)), A.Row.is(A.Sh.r(t), row), ro)) : Sp.Le(1n+i, n)}
+  +lt = {(%kj : Sp.Le(1n+i, Nt.Flat.size(_)); K.p2.fst(Sp.Le(1n+i, Nt.Flat.size(k)), A.Row.is(A.Sh.r(t), row), ro)) : Sp.Le(1n+i, n)}
   +le = {(%kj : Sp.Le(Nat.add(Nt.Flat.size(_), s0), A.Els.len(ea)); Ac.good.le(t, k, i, s0, ea, Some{row}, good)) : Sp.Le(Nat.add(n, s0), A.Els.len(ea))}
   +e0 = {zero.of(n, s0, (%len : Sp.Le(Nat.add(n, s0), _); %Equal.sym(List<&2, A.Row()>, es, ea, ee) : Sp.Le(Nat.add(n, s0), A.Els.len(_)); le)) : {0n == s0 : Nat}}
   +cj = {(%kj : Cw(s, w, Nt.Flat.size(_)); cw) : Cw(s, w, n)}
-  +rs = {L.snd(Sp.Le(1n, A.Sh.r(t)), Sp.Le(A.Sh.r(t), 8n), Ad2.sh.most(t, Ac.good.sh(t, k, i, s0, ea, Some{row}, good))) : Sp.Le(A.Sh.r(t), 8n)}
+  +rs = {K.p2.snd(Sp.Le(1n, A.Sh.r(t)), Sp.Le(A.Sh.r(t), 8n), Ad2.sh.most(t, Ac.good.sh(t, k, i, s0, ea, Some{row}, good))) : Sp.Le(A.Sh.r(t), 8n)}
   %ek : T(Set.push(), q1, l8(w, i, v, a, t, b, tw, j, us), s, fs, ds, max, _, Ac.Copy.tree(t, _, i, s0, ea, Some{row}))
   %e0 : T(Set.push(), q1, l8(w, i, v, a, t, b, tw, j, us), s, fs, ds, max, j, Ac.Copy.tree(t, j, i, _, ea, Some{row}))
   %ee : T(Set.push(), q1, l8(w, i, v, a, t, b, tw, j, us), s, fs, ds, max, j, Ac.Copy.tree(t, j, i, 0n, _, Some{row}))
   %ev : T(Set.push(), q1, l8(w, i, v, _, t, b, tw, j, us), s, fs, ds, max, j, Ac.Copy.tree(t, j, i, 0n, es, Some{row}))
-  t.top(q1, w, f, ds, max, i, v, row, t, b, tw, s, fs, j, es, us, found, hm, hf, hx, flat, steps, val, cj, L.snd(Sp.Le(1n+i, Nt.Flat.size(k)), A.Row.is(A.Sh.r(t), row), ro), rs, has, dj, len, ft, lt, Ae.get.some(es, i, (%Equal.sym(Nat, A.Els.len(es), n, len) : Sp.Le(1n+i, _); lt)))
+  t.top(q1, w, f, ds, max, i, v, row, t, b, tw, s, fs, j, es, us, found, hm, hf, hx, flat, steps, val, cj, K.p2.snd(Sp.Le(1n+i, Nt.Flat.size(k)), A.Row.is(A.Sh.r(t), row), ro), rs, has, dj, len, ft, lt, Ae.get.some(es, i, (%Equal.sym(Nat, A.Els.len(es), n, len) : Sp.Le(1n+i, _); lt)))
 
 def t.whole(+q1: Nat, +f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +a: Nat, +s0: Nat, +k: Nat, +uw: Bool, +i: Nat, +v: Nt.Wd, +row: List<&2, Nt.Wd>, +t: A.Sh, +b: Nat, +y: A.Blk, +ea: List<&2, A.Row()>, +tw: Nt.Wd, +s: Nt.State, +fs: List<&2, Nt.Fun>, +j: Nat, +es: List<&2, A.Row()>, +us: List<&2, A.Old>,
   +h: Facts(f, ds, max, a, s0, k, i, v, row, t, b, y, ea, s, fs, q1), +cw: Cw(s, Nt.Wd.arr{a, s0, k, uw}, Nt.Flat.size(k)), +bl: Block.of(f, ds, t, b, j, es, us, a, ea), +ev: {A.Olds.top(us, 2n+b) == a : Nat}, +dk: Sp.Le(k, Nt.Flat.depth()), +dj: Sp.Le(j, Nt.Flat.depth()), d: Ae.Known(Nat.is_eq(Nt.Flat.size(k), Nt.Flat.size(j)))) -> T(Set.whole(), q1, l8(Nt.Wd.arr{a, s0, k, uw}, i, v, a, t, b, tw, j, us), s, fs, ds, max, k, Ac.Copy.tree(t, k, i, s0, ea, Some{row})):
@@ -727,7 +727,7 @@ def t.newest(+q1: Nat, +f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +a: Nat, +s0:
       +l = Ls(w, i, v, a, t, b, tw, [Nt.Wd.num{u}])
       +hf = {facts.eq(q1, f, ds, max, a, s0, k, i, v, row, t, b, y, ea, s, fs, h) : {Nt.State.flat(s) == f : Nt.Wd}}
       t.map(Set.whole(), Set.newest(), q1, l8(w, i, v, a, t, b, tw, j, us), l, s, fs, ds, max, k, Ac.Copy.tree(t, k, i, s0, ea, Some{row}), t.whole(q1, f, ds, max, a, s0, k, uw, i, v, row, t, b, y, ea, tw, s, fs, j, es, us, h, cw, (has, (at, (dj, (len, (top, (size, (hi, ft))))))), K.eq.nat(u, a, c1), dk, dj, Ae.known(Nat.is_eq(Nt.Flat.size(k), n))),
-        +o => g => Inl{(yes(Nt.State.test(s, Nt.Test.eq{}, Rt.Adr(0n, Rt.L(7n)), Rt.L(3n), l), Nat.is_eq(u, a), True{}, newest.test(s, w, i, v, a, t, b, tw, u, ft), c1), (Nt.Wd.num{n}, (Ao.fetch(s, f, Nt.State.exp(s, Rt.Plus(Set.b(), Rt.N(1n)), l), 1n+b, Nt.Wd.num{n}, hf, size.exp(s, w, i, v, a, t, b, tw, [Nt.Wd.num{u}], Ft.below(1n+b, end, c, L.lin([b, end], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], (hi, Unit{}), {==})), Ft.below(b, end, c, L.lin([b, end], L.V{0n}, L.V{1n}, [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], (hi, Unit{}), {==}))), L.lin([b, end], L.P{L.C{2n}, L.V{0n}}, L.V{1n}, [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], (hi, Unit{}), {==}), size), g)))})
+        +o => g => Inl{(yes(Nt.State.test(s, Nt.Test.eq{}, Rt.Adr(0n, Rt.L(7n)), Rt.L(3n), l), Nat.is_eq(u, a), True{}, newest.test(s, w, i, v, a, t, b, tw, u, ft), c1), (Nt.Wd.num{n}, (Ao.fetch(s, f, Nt.State.exp(s, Rt.Plus(Set.b(), Rt.N(1n)), l), 1n+b, Nt.Wd.num{n}, hf, size.exp(s, w, i, v, a, t, b, tw, [Nt.Wd.num{u}], Ft.below(1n+b, end, c, L.le([b, end], [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, (hi, {==}))), Ft.below(b, end, c, L.le([b, end], [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], L.V{0n}, L.V{1n}, (hi, {==})))), L.le([b, end], [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], L.P{L.C{2n}, L.V{0n}}, L.V{1n}, (hi, {==})), size), g)))})
     case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, ft0}}}}}}} Inr{+c1}:
       +ft = {ft0 : {Nt.Nat.fits(A.Olds.top(us, 2n+b)) == True{} : Bool}}
       +l = Ls(Nt.Wd.arr{a, s0, k, uw}, i, v, a, t, b, tw, [Nt.Wd.num{A.Olds.top(us, 2n+b)}])
@@ -852,10 +852,10 @@ def fw.move.does(k: Nat, w: List<&2, Nt.Wd>, +j: Nat, +i: Nat, +el: Nat, +ql: Na
       +g1 = Ao.Wrote(f, x, y)
       +t1 = Ao.With(s, g1)
       +l1 = Nt.Wds.snoc(ls, y)
-      +le = {L.le.eq(1n+Nat.add(n, j), r, sum) : Sp.Le(1n+Nat.add(n, j), r)}
-      +ir = {L.lin([j, r, n], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, [L.F{L.P{L.C{1n}, L.P{L.V{2n}, L.V{0n}}}, L.V{1n}}], (le, Unit{}), {==}) : Sp.Le(1n+j, r)}
-      +ia = {L.lin([j, ea, r, end], L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{3n}, [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{2n}}, L.F{L.P{L.V{2n}, L.V{1n}}, L.V{3n}}], (ir, (top, Unit{})), {==}) : Ao.In(f, Nat.add(j, ea))}
-      +ix = {L.lin([j, 3n+qa, r, end], L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{3n}, [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{2n}}, L.F{L.P{L.V{2n}, L.V{1n}}, L.V{3n}}], (ir, (hi, Unit{})), {==}) : Ao.In(f, x)}
+      +le = {L.eq.le(1n+Nat.add(n, j), r, sum) : Sp.Le(1n+Nat.add(n, j), r)}
+      +ir = {L.le([j, r, n], [L.F{L.P{L.C{1n}, L.P{L.V{2n}, L.V{0n}}}, L.V{1n}}], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, (le, {==})) : Sp.Le(1n+j, r)}
+      +ia = {L.le([j, ea, r, end], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{2n}}, L.F{L.P{L.V{2n}, L.V{1n}}, L.V{3n}}], L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{3n}, (ir, (top, {==}))) : Ao.In(f, Nat.add(j, ea))}
+      +ix = {L.le([j, 3n+qa, r, end], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{2n}}, L.F{L.P{L.V{2n}, L.V{1n}}, L.V{3n}}], L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{3n}, (ir, (hi, {==}))) : Ao.In(f, x)}
       +fa = {Ft.below(Nat.add(j, ea), end, cap, K.le.trans(Nat.add(j, ea), 1n+Nat.add(j, ea), end, L.le.up(1n, Nat.add(j, ea)), ia)) : {Nt.Nat.fits(Nat.add(j, ea)) == True{} : Bool}}
       +fx = {Ft.below(x, end, cap, K.le.trans(x, 1n+x, end, L.le.up(1n, x), ix)) : {Nt.Nat.fits(x) == True{} : Bool}}
       +ex = {(%fw.add.three(j, qa) : {Nt.State.exp(s, Rt.Plus(Rt.L(ql), Rt.N(3n+j)), l1) == Some{Nt.Wd.adr{_}} : Maybe<&2, Nt.Wd>};
@@ -897,9 +897,9 @@ def fw.put.does(k: Nat, w: List<&2, Nt.Wd>, +j: Nat, +el: Nat, +ea: Nat, +r: Nat
       +x = Nat.add(j, ea)
       +g1 = Ao.Wrote(f, x, y)
       +t1 = Ao.With(s, g1)
-      +le = {L.le.eq(1n+Nat.add(n, j), r, sum) : Sp.Le(1n+Nat.add(n, j), r)}
-      +ir = {L.lin([j, r, n], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, [L.F{L.P{L.C{1n}, L.P{L.V{2n}, L.V{0n}}}, L.V{1n}}], (le, Unit{}), {==}) : Sp.Le(1n+j, r)}
-      +ix = {L.lin([j, ea, r, end], L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{3n}, [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{2n}}, L.F{L.P{L.V{2n}, L.V{1n}}, L.V{3n}}], (ir, (top, Unit{})), {==}) : Ao.In(f, x)}
+      +le = {L.eq.le(1n+Nat.add(n, j), r, sum) : Sp.Le(1n+Nat.add(n, j), r)}
+      +ir = {L.le([j, r, n], [L.F{L.P{L.C{1n}, L.P{L.V{2n}, L.V{0n}}}, L.V{1n}}], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, (le, {==})) : Sp.Le(1n+j, r)}
+      +ix = {L.le([j, ea, r, end], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{2n}}, L.F{L.P{L.V{2n}, L.V{1n}}, L.V{3n}}], L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{3n}, (ir, (top, {==}))) : Ao.In(f, x)}
       +fx = {Ft.below(x, end, cap, K.le.trans(x, 1n+x, end, L.le.up(1n, x), ix)) : {Nt.Nat.fits(x) == True{} : Bool}}
       +e1 = {(%Aw.wrote.end(f, x, y) : Ft.Cap(Sp.Pages.most(), _); cap) : Ft.Cap(Sp.Pages.most(), A.Flat.end(g1))}
       (y, (t1, (loc.exp(s, 7n+j, ls, y, hy), (Ao.store(s, f, Nt.State.exp(s, Rt.Plus(Rt.L(el), Rt.N(j)), ls), x, y, hf, plus.loc(s, el, ea, j, ls, he, fx), ix),
@@ -1100,20 +1100,20 @@ def fw.entry.does(+r: Nat, +q1: Nat, +w: Nt.Wd, +l0: List<&2, Nt.Wd>, +i: Nat, +
     Equal.sym(Nat, A.Flat.end(f5), A.Flat.end(Ao.Wrote(f4, 2n+c, Nt.Wd.num{z})), fw.with.end(u4, Ao.Wrote(f4, 2n+c, Nt.Wd.num{z}))))) : {end == A.Flat.end(f5) : Nat}}
   +h6 = {fw.mv.has(row, u5, f5, x, {==}) : Aw.Has(f5, Au.Row.puts(row, x), f6)}
   +eg6 = {Equal.trans(Nat, end, A.Flat.end(f5), A.Flat.end(f6), eg5, Equal.sym(Nat, A.Flat.end(f6), A.Flat.end(f5), Aw.has.end(f5, f6, Au.Row.puts(row, x), h6))) : {end == A.Flat.end(f6) : Nat}}
-  +q3 = {L.lin([r, q, end], L.P{L.C{3n}, L.V{1n}}, L.V{2n}, [L.F{L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], (hq, Unit{}), {==}) : Sp.Le(3n+q, end)}
-  +q1e = {L.lin([q, end], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], (q3, Unit{}), {==}) : Sp.Le(1n+q, end)}
-  +q2e = {L.lin([q, end], L.P{L.C{2n}, L.V{0n}}, L.V{1n}, [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], (q3, Unit{}), {==}) : Sp.Le(2n+q, end)}
-  +f2c = {Ft.below(2n+c, end, cap, L.lin([c, end], L.P{L.C{2n}, L.V{0n}}, L.V{1n}, [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], (hc, Unit{}), {==})) : {Nt.Nat.fits(2n+c) == True{} : Bool}}
-  +fb = {Ft.below(b, end, cap, L.lin([b, end], L.V{0n}, L.V{1n}, [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], (hb, Unit{}), {==})) : {Nt.Nat.fits(b) == True{} : Bool}}
+  +q3 = {L.le([r, q, end], [L.F{L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], L.P{L.C{3n}, L.V{1n}}, L.V{2n}, (hq, {==})) : Sp.Le(3n+q, end)}
+  +q1e = {L.le([q, end], [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, (q3, {==})) : Sp.Le(1n+q, end)}
+  +q2e = {L.le([q, end], [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], L.P{L.C{2n}, L.V{0n}}, L.V{1n}, (q3, {==})) : Sp.Le(2n+q, end)}
+  +f2c = {Ft.below(2n+c, end, cap, L.le([c, end], [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], L.P{L.C{2n}, L.V{0n}}, L.V{1n}, (hc, {==}))) : {Nt.Nat.fits(2n+c) == True{} : Bool}}
+  +fb = {Ft.below(b, end, cap, L.le([b, end], [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], L.V{0n}, L.V{1n}, (hb, {==}))) : {Nt.Nat.fits(b) == True{} : Bool}}
   +fq = {Ft.below(q, end, cap, K.le.trans(q, 1n+q, end, L.le.up(1n, q), q1e)) : {Nt.Nat.fits(q) == True{} : Bool}}
   +f1q = {Ft.below(1n+q, end, cap, K.le.trans(1n+q, 2n+q, end, L.le.up(1n, 1n+q), q2e)) : {Nt.Nat.fits(1n+q) == True{} : Bool}}
   +f2q = {Ft.below(2n+q, end, cap, K.le.trans(2n+q, 3n+q, end, L.le.up(1n, 2n+q), q3)) : {Nt.Nat.fits(2n+q) == True{} : Bool}}
   +fz = {Ft.below(z, end, cap, hq) : {Nt.Nat.fits(z) == True{} : Bool}}
-  +inx = {L.lin([r, x, end], L.V{1n}, L.V{2n}, [L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}], (hx, Unit{}), {==}) : Sp.Le(x, end)}
+  +inx = {L.le([r, x, end], [L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}], L.V{1n}, L.V{2n}, (hx, {==})) : Sp.Le(x, end)}
   +hi3 = {(%fw.add.three(r, q) : Sp.Le(_, end); hq) : Sp.Le(Nat.add(r, 3n+q), end)}
   +sum0 = {Equal.trans(Nat, Nat.add(List.length(&2, Nt.Wd, w0), 0n), List.length(&2, Nt.Wd, w0), r, K.add.zero(List.length(&2, Nt.Wd, w0)), l0w) : {Nat.add(List.length(&2, Nt.Wd, w0), 0n) == r : Nat}}
   +sumr = {Equal.trans(Nat, Nat.add(List.length(&2, Nt.Wd, row), 0n), List.length(&2, Nt.Wd, row), r, K.add.zero(List.length(&2, Nt.Wd, row)), lr) : {Nat.add(List.length(&2, Nt.Wd, row), 0n) == r : Nat}}
-  +b1e = {L.lin([b, end], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], (hb, Unit{}), {==}) : Sp.Le(1n+b, end)}
+  +b1e = {L.le([b, end], [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, (hb, {==})) : Sp.Le(1n+b, end)}
   +dret = {(Nt.Wd.arr{q, 0n, k, True{}}, (fw.ret.exp(u7, w, Fw.App(Nt.Wds.snoc(Nt.Wds.snoc(Nt.Wds.snoc(Nt.Wds.snoc(l0, ac), nq), ax), aq), w0), 11n+r, q, k, deep, Ft.eight(q, end, cap, q1e), ga5, cw), {==})) :
     D.Does(Nt.Ins.ret{Nt.Exp.op{Nt.Op.arr{}, Rt.L(12n+r), Rt.Block.count(Rt.L(0n))}}, q1, l5, u7, fs, Nt.Res.ret{Nt.Wd.arr{q, 0n, k, True{}}, u7})}
   +o = {Nt.Res.ret{Nt.Wd.arr{q, 0n, k, True{}}, u7} : Nt.Res}
@@ -1279,7 +1279,7 @@ def block.of(+f: Nt.Wd, +ds: List<&2, A.Blk>, +t: A.Sh, +b: Nat, +j: Nat, +es: L
   +x = {A.Blk{t, j, es, us} : A.Blk}
   +mm = {Ag.reads.memory(ds, f, rd) : Al.Memory(ds, f)}
   +in = {Al.memory.in(ds, f, mm) : A.Dir.in(ds, Nt.Flat.ws(f))}
-  (has, (at, (dj, (len, (top, (size, (L.lin([Nat.mul(Nt.Flat.size(j), A.Sh.r(t)), b, A.Flat.end(f)], L.P{L.C{3n}, L.V{1n}}, L.V{2n}, [L.F{L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], (hi, Unit{}), {==}),
+  (has, (at, (dj, (len, (top, (size, (L.le([Nat.mul(Nt.Flat.size(j), A.Sh.r(t)), b, A.Flat.end(f)], [L.F{L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], L.P{L.C{3n}, L.V{1n}}, L.V{2n}, (hi, {==})),
     Ag.top.fits(ds, f, A.Olds.top(us, 2n+b), A.Sh.wd(t, b), mm, Ag.blk.word(x, ds, Nt.Flat.ws(f), in, A.Olds.top(us, 2n+b), t, b, es, Ag.reads.linked(ds, f, b, x, rd, has), has, Al.dir.block(ds, Nt.Flat.ws(f), b, x, in, has), {==}, Ag.at.top(us, es, 2n+b))))))))))
 
 def t.test(+q1: Nat, +f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +a: Nat, +s0: Nat, +k: Nat, +uw: Bool, +i: Nat, +v: Nt.Wd, +row: List<&2, Nt.Wd>, +t: A.Sh, +b: Nat, +y: A.Blk, +ea: List<&2, A.Row()>, +tw: Nt.Wd, +s: Nt.State, +fs: List<&2, Nt.Fun>, +j: Nat, +es: List<&2, A.Row()>, +us: List<&2, A.Old>,
@@ -1294,7 +1294,7 @@ def t.test(+q1: Nat, +f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +a: Nat, +s0: N
   +l6 = Ls(w, i, v, a, t, b, tw, Nil{})
   t.map(Set.newest(), Set.test(), q1, Ls(w, i, v, a, t, b, tw, [Nt.Wd.num{u}]), l6, s, fs, ds, max, k, Ac.Copy.tree(t, k, i, s0, ea, Some{row}),
     t.newest(q1, f, ds, max, a, s0, k, uw, i, v, row, t, b, y, ea, tw, s, fs, j, es, us, h, count.w(s, a, s0, k, uw, dk), bl, dk, c, Ae.known(Nat.is_eq(u, a))),
-    +o => d => (Nt.Wd.num{u}, (Ao.fetch(s, f, Nt.State.exp(s, Set.b(), l6), b, Nt.Wd.num{u}, hf, b.exp(s, w, i, v, a, t, b, tw, Nil{}, Ft.below(b, end, c, L.lin([b, end], L.V{0n}, L.V{1n}, [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], (hi, Unit{}), {==}))), L.lin([b, end], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], (hi, Unit{}), {==}), top), d)))
+    +o => d => (Nt.Wd.num{u}, (Ao.fetch(s, f, Nt.State.exp(s, Set.b(), l6), b, Nt.Wd.num{u}, hf, b.exp(s, w, i, v, a, t, b, tw, Nil{}, Ft.below(b, end, c, L.le([b, end], [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], L.V{0n}, L.V{1n}, (hi, {==})))), L.le([b, end], [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, (hi, {==})), top), d)))
 
 def facts.mem(+q1: Nat, +f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +a: Nat, +s0: Nat, +k: Nat, +i: Nat, +v: Nt.Wd, +row: List<&2, Nt.Wd>, +t: A.Sh, +b: Nat, +y: A.Blk, +ea: List<&2, A.Row()>, +s: Nt.State, +fs: List<&2, Nt.Fun>, h: Facts(f, ds, max, a, s0, k, i, v, row, t, b, y, ea, s, fs, q1)) -> A.Flat.is(f, ds, max):
   (_, (_, (_, (_, (a1, _))))) = h
@@ -1379,16 +1379,16 @@ def fw.t.push(+q1: Nat, +f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +a: Nat, +s0
   +ro = {facts.row(t, k, i, s0, ea, row, good) : Sp.And(Sp.Le(1n+i, Nt.Flat.size(k)), A.Row.is(A.Sh.r(t), row))}
   +ee = {vers.top(us, es, p, a, ea, ev, at) : {es == ea : List<&2, A.Row()>}}
   +kj = {Equal.sym(Nat, j, k, ek) : {k == j : Nat}}
-  +lt = {(%kj : Sp.Le(1n+i, Nt.Flat.size(_)); L.fst(Sp.Le(1n+i, Nt.Flat.size(k)), A.Row.is(A.Sh.r(t), row), ro)) : Sp.Le(1n+i, n)}
+  +lt = {(%kj : Sp.Le(1n+i, Nt.Flat.size(_)); K.p2.fst(Sp.Le(1n+i, Nt.Flat.size(k)), A.Row.is(A.Sh.r(t), row), ro)) : Sp.Le(1n+i, n)}
   +le = {(%kj : Sp.Le(Nat.add(Nt.Flat.size(_), s0), A.Els.len(ea)); Ac.good.le(t, k, i, s0, ea, Some{row}, good)) : Sp.Le(Nat.add(n, s0), A.Els.len(ea))}
   +e0 = {zero.of(n, s0, (%len : Sp.Le(Nat.add(n, s0), _); %Equal.sym(List<&2, A.Row()>, es, ea, ee) : Sp.Le(Nat.add(n, s0), A.Els.len(_)); le)) : {0n == s0 : Nat}}
   +cj = {(%kj : Cw(s, w, Nt.Flat.size(_)); cw) : Cw(s, w, n)}
-  +rs = {L.snd(Sp.Le(1n, A.Sh.r(t)), Sp.Le(A.Sh.r(t), 8n), Ad2.sh.most(t, Ac.good.sh(t, k, i, s0, ea, Some{row}, good))) : Sp.Le(A.Sh.r(t), 8n)}
+  +rs = {K.p2.snd(Sp.Le(1n, A.Sh.r(t)), Sp.Le(A.Sh.r(t), 8n), Ad2.sh.most(t, Ac.good.sh(t, k, i, s0, ea, Some{row}, good))) : Sp.Le(A.Sh.r(t), 8n)}
   %ek : T(Fw.Log(A.Sh.r(t)), q1, Fw.Ls2(w, i, v, a, t, b, tw, row, A.Olds.top(us, 2n+b), Nt.Flat.size(j)), s, fs, ds, max, _, Ac.Copy.tree(t, _, i, s0, ea, Some{row}))
   %e0 : T(Fw.Log(A.Sh.r(t)), q1, Fw.Ls2(w, i, v, a, t, b, tw, row, A.Olds.top(us, 2n+b), Nt.Flat.size(j)), s, fs, ds, max, j, Ac.Copy.tree(t, j, i, _, ea, Some{row}))
   %ee : T(Fw.Log(A.Sh.r(t)), q1, Fw.Ls2(w, i, v, a, t, b, tw, row, A.Olds.top(us, 2n+b), Nt.Flat.size(j)), s, fs, ds, max, j, Ac.Copy.tree(t, j, i, 0n, _, Some{row}))
   %ev : T(Fw.Log(A.Sh.r(t)), q1, Fw.Ls2(w, i, v, _, t, b, tw, row, A.Olds.top(us, 2n+b), Nt.Flat.size(j)), s, fs, ds, max, j, Ac.Copy.tree(t, j, i, 0n, es, Some{row}))
-  fw.t.top(q1, w, f, ds, max, i, v, row, t, b, tw, s, fs, j, es, us, found, hm, hf, hx, flat, steps, cj, L.snd(Sp.Le(1n+i, Nt.Flat.size(k)), A.Row.is(A.Sh.r(t), row), ro), rs, has, dj, len, ft, lt, Ae.get.some(es, i, (%Equal.sym(Nat, A.Els.len(es), n, len) : Sp.Le(1n+i, _); lt)))
+  fw.t.top(q1, w, f, ds, max, i, v, row, t, b, tw, s, fs, j, es, us, found, hm, hf, hx, flat, steps, cj, K.p2.snd(Sp.Le(1n+i, Nt.Flat.size(k)), A.Row.is(A.Sh.r(t), row), ro), rs, has, dj, len, ft, lt, Ae.get.some(es, i, (%Equal.sym(Nat, A.Els.len(es), n, len) : Sp.Le(1n+i, _); lt)))
 
 def fw.t.whole(+q1: Nat, +f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +a: Nat, +s0: Nat, +k: Nat, +uw: Bool, +i: Nat, +v: Nt.Wd, +row: List<&2, Nt.Wd>, +t: A.Sh, +b: Nat, +y: A.Blk, +ea: List<&2, A.Row()>, +tw: Nt.Wd, +s: Nt.State, +fs: List<&2, Nt.Fun>, +j: Nat, +es: List<&2, A.Row()>, +us: List<&2, A.Old>,
   +h: Facts(f, ds, max, a, s0, k, i, v, row, t, b, y, ea, s, fs, q1), +cw: Cw(s, Nt.Wd.arr{a, s0, k, uw}, Nt.Flat.size(k)), +bl: Block.of(f, ds, t, b, j, es, us, a, ea), +ev: {A.Olds.top(us, 2n+b) == a : Nat}, +dk: Sp.Le(k, Nt.Flat.depth()), +dj: Sp.Le(j, Nt.Flat.depth()),
@@ -1423,7 +1423,7 @@ def fw.t.newest(+q1: Nat, +f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +a: Nat, +
       +l = Fw.Ls1(w, i, v, a, t, b, tw, row, u)
       +hf = {facts.eq(q1, f, ds, max, a, s0, k, i, v, row, t, b, y, ea, s, fs, h) : {Nt.State.flat(s) == f : Nt.Wd}}
       t.map(Fw.Whole(r), Fw.Newest(r), q1, Fw.Ls2(w, i, v, a, t, b, tw, row, u, n), l, s, fs, ds, max, k, Ac.Copy.tree(t, k, i, s0, ea, Some{row}), fw.t.whole(q1, f, ds, max, a, s0, k, uw, i, v, row, t, b, y, ea, tw, s, fs, j, es, us, h, cw, (has, (at, (dj, (len, (top, (size, (hi, ft))))))), K.eq.nat(u, a, c1), dk, dj, lr, Ae.known(Nat.is_eq(Nt.Flat.size(k), n))),
-        +o => g => Inl{(yes(Nt.State.test(s, Nt.Test.eq{}, Rt.Adr(0n, Rt.L(7n+r)), Rt.L(3n), l), Nat.is_eq(u, a), True{}, fw.newest.test(s, w, i, v, a, t, b, tw, row, u, r, lr, ft), c1), (Nt.Wd.num{n}, (Ao.fetch(s, f, Nt.State.exp(s, Rt.Plus(Set.b(), Rt.N(1n)), l), 1n+b, Nt.Wd.num{n}, hf, size.exp(s, w, i, v, a, t, b, tw, Nt.Wds.snoc(row, Nt.Wd.num{u}), Ft.below(1n+b, end, c, L.lin([b, end], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], (hi, Unit{}), {==})), Ft.below(b, end, c, L.lin([b, end], L.V{0n}, L.V{1n}, [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], (hi, Unit{}), {==}))), L.lin([b, end], L.P{L.C{2n}, L.V{0n}}, L.V{1n}, [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], (hi, Unit{}), {==}), size), g)))})
+        +o => g => Inl{(yes(Nt.State.test(s, Nt.Test.eq{}, Rt.Adr(0n, Rt.L(7n+r)), Rt.L(3n), l), Nat.is_eq(u, a), True{}, fw.newest.test(s, w, i, v, a, t, b, tw, row, u, r, lr, ft), c1), (Nt.Wd.num{n}, (Ao.fetch(s, f, Nt.State.exp(s, Rt.Plus(Set.b(), Rt.N(1n)), l), 1n+b, Nt.Wd.num{n}, hf, size.exp(s, w, i, v, a, t, b, tw, Nt.Wds.snoc(row, Nt.Wd.num{u}), Ft.below(1n+b, end, c, L.le([b, end], [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, (hi, {==}))), Ft.below(b, end, c, L.le([b, end], [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], L.V{0n}, L.V{1n}, (hi, {==})))), L.le([b, end], [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], L.P{L.C{2n}, L.V{0n}}, L.V{1n}, (hi, {==})), size), g)))})
     case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, ft0}}}}}}} Inr{+c1}:
       +ft = {ft0 : {Nt.Nat.fits(A.Olds.top(us, 2n+b)) == True{} : Bool}}
       +r = A.Sh.r(t)
@@ -1443,7 +1443,7 @@ def fw.t.test(+q1: Nat, +f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +a: Nat, +s0
   +l6 = Ls(w, i, v, a, t, b, tw, row)
   t.map(Fw.Newest(A.Sh.r(t)), Fw.Test(A.Sh.r(t)), q1, Fw.Ls1(w, i, v, a, t, b, tw, row, u), l6, s, fs, ds, max, k, Ac.Copy.tree(t, k, i, s0, ea, Some{row}),
     fw.t.newest(q1, f, ds, max, a, s0, k, uw, i, v, row, t, b, y, ea, tw, s, fs, j, es, us, h, count.w(s, a, s0, k, uw, dk), bl, dk, c, lr, Ae.known(Nat.is_eq(u, a))),
-    +o => d => (Nt.Wd.num{u}, (Ao.fetch(s, f, Nt.State.exp(s, Set.b(), l6), b, Nt.Wd.num{u}, hf, b.exp(s, w, i, v, a, t, b, tw, row, Ft.below(b, end, c, L.lin([b, end], L.V{0n}, L.V{1n}, [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], (hi, Unit{}), {==}))), L.lin([b, end], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], (hi, Unit{}), {==}), top), d)))
+    +o => d => (Nt.Wd.num{u}, (Ao.fetch(s, f, Nt.State.exp(s, Set.b(), l6), b, Nt.Wd.num{u}, hf, b.exp(s, w, i, v, a, t, b, tw, row, Ft.below(b, end, c, L.le([b, end], [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], L.V{0n}, L.V{1n}, (hi, {==})))), L.le([b, end], [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, (hi, {==})), top), d)))
 
 def fw.t.block(+q1: Nat, +f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +a: Nat, +s0: Nat, +k: Nat, +uw: Bool, +i: Nat, +v: Nt.Wd, +row: List<&2, Nt.Wd>, +t: A.Sh, +b: Nat, +y: A.Blk, +ea: List<&2, A.Row()>, +tw: Nt.Wd, +s: Nt.State, +fs: List<&2, Nt.Fun>, +h: Facts(f, ds, max, a, s0, k, i, v, row, t, b, y, ea, s, fs, q1), +from: Af.Source(ds, t, b, y, a, ea),
   +lr: {List.length(&2, Nt.Wd, row) == A.Sh.r(t) : Nat}) -> T(Fw.Test(A.Sh.r(t)), q1, Ls(Nt.Wd.arr{a, s0, k, uw}, i, v, a, t, b, tw, row), s, fs, ds, max, k, Ac.Copy.tree(t, k, i, s0, ea, Some{row})):
@@ -1904,8 +1904,8 @@ def set.sees(+p: Nat, +a: Nat, +s0: Nat, +k: Nat, +uw: Bool, +i: Nat, +v: Nt.Wd,
   +mm = {Ag.reads.memory(ds, f, rd) : Al.Memory(ds, f)}
   +in = {Al.memory.in(ds, f, mm) : A.Dir.in(ds, Nt.Flat.ws(f))}
   +wd = {Ag.blk.word(y, ds, Nt.Flat.ws(f), in, a, t, b, ea, Ag.reads.linked(ds, f, b, y, rd, has), has, Al.dir.block(ds, Nt.Flat.ws(f), b, y, in, has), sh, at) : Ag.Word.at(ds, Nt.Flat.ws(f), a, A.Sh.wd(t, b))}
-  set.shaped(p, a, s0, k, uw, i, v, ds, t, b, y, ea, max, s, f, fs, found, hm, hf, hx, flat, (good, (L.fst(A.Sh.fine(t), A.Els.fine(A.Sh.r(t), ea), fi), (L.snd(A.Sh.fine(t), A.Els.fine(A.Sh.r(t), ea), fi), (has, (sh, at))))), steps,
-    (L.fst(A.Is(Nt.Flat.ws(f), a, A.Sh.wd(t, b)), Al.Held(ds, a, 1n), wd), (Al.held.in(ds, f, a, 1n, 1n+a, mm, L.snd(A.Is(Nt.Flat.ws(f), a, A.Sh.wd(t, b)), Al.Held(ds, a, 1n), wd), K.le.refl(1n+a)), Ag.top.fits(ds, f, a, A.Sh.wd(t, b), mm, wd))), some, h, known)
+  set.shaped(p, a, s0, k, uw, i, v, ds, t, b, y, ea, max, s, f, fs, found, hm, hf, hx, flat, (good, (K.p2.fst(A.Sh.fine(t), A.Els.fine(A.Sh.r(t), ea), fi), (K.p2.snd(A.Sh.fine(t), A.Els.fine(A.Sh.r(t), ea), fi), (has, (sh, at))))), steps,
+    (K.p2.fst(A.Is(Nt.Flat.ws(f), a, A.Sh.wd(t, b)), Al.Held(ds, a, 1n), wd), (Al.held.in(ds, f, a, 1n, 1n+a, mm, K.p2.snd(A.Is(Nt.Flat.ws(f), a, A.Sh.wd(t, b)), Al.Held(ds, a, 1n), wd), K.le.refl(1n+a)), Ag.top.fits(ds, f, a, A.Sh.wd(t, b), mm, wd))), some, h, known)
 
 # LAW: an array with v in place of the element i. Or none: there is no memory for it, or v is no
 # element of its shape. Arrays that were there stay
@@ -1916,4 +1916,4 @@ def set.run(q: Nat, +a: Nat, +s0: Nat, +k: Nat, +uw: Bool, +i: Nat, +v: Nt.Wd, +
     case 0n:
       K.ff(An2.Made(v, ds, max, s, Set.run(0n, Nt.Wd.arr{a, s0, k, uw}, i, v, s, fs), k, An2.Act.put{i, A.Els.tree(t, k, s0, ea)}), steps)
     case 1n+(+p):
-      set.sees(p, a, s0, k, uw, i, v, ds, t, ea, max, s, f, fs, found, hm, hf, hx, flat, good, sees, steps, known.some(s, v, known), Ash.shape.run(p, v, s, fs, set.shape(fs, found), L.lin([p], L.C{10n}, L.V{0n}, [L.F{L.C{12n}, L.V{0n}}], (An2.some.steps(max, p, f, ds, flat, steps), Unit{}), {==}), known), known)
+      set.sees(p, a, s0, k, uw, i, v, ds, t, ea, max, s, f, fs, found, hm, hf, hx, flat, good, sees, steps, known.some(s, v, known), Ash.shape.run(p, v, s, fs, set.shape(fs, found), L.le([p], [L.F{L.C{12n}, L.V{0n}}], L.C{10n}, L.V{0n}, (An2.some.steps(max, p, f, ds, flat, steps), {==})), known), known)

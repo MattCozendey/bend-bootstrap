@@ -11,7 +11,7 @@ import ../../../Code/impl.bend as Cd
 import ../../../Native/impl.bend as Nt
 import ../../../Flow/impl.bend as Fl
 import ../../Link/proofs/locals.bend as Lc
-import ../../../Naive/proofs/lin.bend as Li
+import ../../../../Shared/proofs/lin.bend as L
 import ../../../Flat/impl.bend as Fa
 import ../../../Flat/proofs/bytes.bend as By
 import ./bytes_env.bend as En
@@ -170,10 +170,10 @@ def ret.few(d: Cd.Code, e: By.Ok(By.Code.is_ret(d))) -> Lt(By.Code.saves(d), 4n)
       K.ff(Lt(By.Code.saves(Cd.Code.stuck{}), 4n), e)
 
 def least.l(+a: Nat, +b: Nat, +c: Nat) -> {Nat.is_le(a, Nat.add(c, Nat.add(a, b))) == True{} : Bool}:
-  Li.lin([a, b, c], Nil{}, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, {==}, {==})
+  L.le([a, b, c], Nil{}, L.V{0n}, L.P{L.V{2n}, L.P{L.V{0n}, L.V{1n}}}, {==})
 
 def least.r(+a: Nat, +b: Nat, +c: Nat) -> {Nat.is_le(b, Nat.add(c, Nat.add(a, b))) == True{} : Bool}:
-  Li.lin([a, b, c], Nil{}, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, {==}, {==})
+  L.le([a, b, c], Nil{}, L.V{1n}, L.P{L.V{2n}, L.P{L.V{0n}, L.V{1n}}}, {==})
 
 def room(+r: Nat, few: Lt(r, 16n)) -> {Nat.is_le(Nat.add(r, 0n), 16n) == True{} : Bool}:
   %Equal.sym(Nat, Nat.add(r, 0n), r, K.add.zero(r)) : {Nat.is_le(_, 16n) == True{} : Bool}

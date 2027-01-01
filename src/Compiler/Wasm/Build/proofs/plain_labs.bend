@@ -6,7 +6,7 @@
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
-import ../../../Naive/proofs/lin.bend as Li
+import ../../../../Shared/proofs/lin.bend as L
 import ../../Object/impl.bend as Ob
 import ../../Link/impl.bend as Lk
 import ../../Link/numbers.bend as Nb
@@ -103,11 +103,11 @@ def less.all(xs: La.Names(), +ys: La.Names(), +k: La.Name(), l: S.All(La.Name(),
 def pigeon(xs: La.Names(), +ys: La.Names(), o: La.Ord(xs), h: Within(xs, ys)) -> {Nat.is_le(Len(xs), Len(ys)) == True{} : Bool}:
   match xs:
     case Nil{}:
-      Li.le.zero(Len(ys))
+      K.le.of_zero(Len(ys))
     case Con{+k, +rest}:
       (lo, +or) = o
       (hk, hr) = h
-      Li.lin([Len(rest), Len(Less(ys, k)), Len(ys)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.v{2n}, {==}, (pigeon(rest, Less(ys, k), or, less.all(rest, ys, k, S.lows(~La.Name(), ~Lk.Name.cmp, ~La.name.trans, rest, k, lo, or), hr)), (less.len(ys, k, hk), {==})))
+      L.le([Len(rest), Len(Less(ys, k)), Len(ys)], [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.C{1n}, L.V{1n}}, L.V{2n}}], L.P{L.C{1n}, L.V{0n}}, L.V{2n}, (pigeon(rest, Less(ys, k), or, less.all(rest, ys, k, S.lows(~La.Name(), ~Lk.Name.cmp, ~La.name.trans, rest, k, lo, or), hr)), (less.len(ys, k, hk), {==})))
 
 # Names in use
 # ------------
@@ -226,7 +226,7 @@ def parts.len(ps: List<&2, Nb.Part>, +r: La.Ops()) -> {Nat.is_le(List.length(&2,
       +c = Sc.Trie.count(Ob.Place, t)
       +n = List.length(&2, La.Op, r)
       +x = List.length(&2, La.Op, Fi.Parts.ops(rest, La.More(t, r)))
-      Li.lin([x, Labs(rest), c, n], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{1n}}, Li.Ex.v{3n}}, {==}, ((%Sb.ops.len(t, r) : {Nat.is_le(x, Nat.add(Labs(rest), _)) == True{} : Bool}; parts.len(rest, La.More(t, r))), {==}))
+      L.le([x, Labs(rest), c, n], [L.F{L.V{0n}, L.P{L.V{1n}, L.P{L.V{2n}, L.V{3n}}}}], L.V{0n}, L.P{L.P{L.V{2n}, L.V{1n}}, L.V{3n}}, ((%Sb.ops.len(t, r) : {Nat.is_le(x, Nat.add(Labs(rest), _)) == True{} : Bool}; parts.len(rest, La.More(t, r))), {==}))
 
 # FACT: a program with the runtime rt and the parts ps
 def others(+rt: Ob.Obj, +ps: List<&2, Nb.Part>) -> {Nat.is_le(Len(Lk.Labels.others(Lk.Linked.labels(Nb.Parts.linked(rt, ps)))), Nat.add(Sc.Trie.count(Ob.Place, Lk.Obj.labels(rt)), Labs(ps))) == True{} : Bool}:
@@ -236,4 +236,4 @@ def others(+rt: Ob.Obj, +ps: List<&2, Nb.Part>) -> {Nat.is_le(Len(Lk.Labels.othe
   +q = Fi.Parts.ops(ps, Nil{})
   +x = Len(Lk.Labels.others(La.Run(os)))
   %Equal.sym(Lk.Labels, Lk.Linked.labels(Nb.Parts.linked(rt, ps)), La.Run(os), Fi.first.labels(rt, ps)) : {Nat.is_le(Len(Lk.Labels.others(_)), Nat.add(c, Labs(ps))) == True{} : Bool}
-  Li.lin([x, c, List.length(&2, La.Op, q), Labs(ps)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.k{0n}}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}, {==}, ((%Sb.ops.len(t, q) : {Nat.is_le(x, _) == True{} : Bool}; linear(os)), (parts.len(ps, Nil{}), {==})))
+  L.le([x, c, List.length(&2, La.Op, q), Labs(ps)], [L.F{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.F{L.V{2n}, L.P{L.V{3n}, L.C{0n}}}], L.V{0n}, L.P{L.V{1n}, L.V{3n}}, ((%Sb.ops.len(t, q) : {Nat.is_le(x, _) == True{} : Bool}; linear(os)), (parts.len(ps, Nil{}), {==})))

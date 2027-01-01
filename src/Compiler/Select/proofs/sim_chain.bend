@@ -8,7 +8,7 @@ import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
 import ../../../Book/impl.bend as Bk
 import ../../Runtime/proofs/gc_spec.bend as Gc
-import ../../Runtime/proofs/gc_lin.bend as Li
+import ../../../Shared/proofs/lin.bend as L
 import ./rel.bend as Re
 import ./sim_spec.bend as Ss
 import ./sim_round.bend as Rd
@@ -75,7 +75,7 @@ def words(vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{}))) -> {Gc
       {==}
     case Fl.Val.con{+a1, +b1}:
       %Equal.sym(Nat, Gc.Tree.words(Re.Tree.of(Fl.Val.chain(b1))), Nat.add(Fl.Val.length(b1), Nat.add(Fl.Val.length(b1), Gc.Tree.words(Re.Val.tree(b1, True{})))), words(b1, K.and.r(Fl.Val.is_term(a1) && Re.Val.is_good(a1, Re.Place.value{}), Re.Val.is_good(b1, Re.Place.fields{}), good))) : {2n+Nat.add(Gc.Tree.words(Re.Tree.of(a1)), Nat.add(_, 0n)) == Nat.add(1n+Fl.Val.length(b1), Nat.add(1n+Fl.Val.length(b1), Nat.add(Gc.Tree.words(Re.Tree.of(a1)), Gc.Tree.words(Re.Val.tree(b1, True{}))))) : Nat}
-      Li.ring([Gc.Tree.words(Re.Tree.of(a1)), Fl.Val.length(b1), Gc.Tree.words(Re.Val.tree(b1, True{}))], Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.P{Li.P{Li.V{1n}, Li.P{Li.V{1n}, Li.V{2n}}}, Li.C{0n}}}}, Li.P{Li.P{Li.C{1n}, Li.V{1n}}, Li.P{Li.P{Li.C{1n}, Li.V{1n}}, Li.P{Li.V{0n}, Li.V{2n}}}}, {==}, {==})
+      L.eq([Gc.Tree.words(Re.Tree.of(a1)), Fl.Val.length(b1), Gc.Tree.words(Re.Val.tree(b1, True{}))], [], L.P{L.C{2n}, L.P{L.V{0n}, L.P{L.P{L.V{1n}, L.P{L.V{1n}, L.V{2n}}}, L.C{0n}}}}, L.P{L.P{L.C{1n}, L.V{1n}}, L.P{L.P{L.C{1n}, L.V{1n}}, L.P{L.V{0n}, L.V{2n}}}}, {==})
 
 def is_lt.le(+n: Nat, h: Ss.T(Nat.is_lt(n, 16n))) -> Gc.Le(n, 15n):
   K.lt.le(n, 16n, h)
@@ -84,7 +84,4 @@ def is_lt.le(+n: Nat, h: Ss.T(Nat.is_lt(n, 16n))) -> Gc.Le(n, 15n):
 def less(+k1: List<&2, Word(8n)>, +vs: Fl.Val, +fs: List<&2, Fl.Frame>, +good: Ss.T(Re.Val.is_good(Fl.Val.ctor{k1, vs}, Re.Place.value{}))) -> Gc.Le(Rd.Call.words(Ss.Call.eval{Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.lab{k1}, Fl.Val.chain(vs)}, fs}), Nat.add(17n, Rd.Call.words(Ss.Call.eval{Fl.Val.ctor{k1, vs}, fs}))):
   +few = K.and.l(Nat.is_lt(Fl.Val.length(vs), 16n), Re.Val.is_good(vs, Re.Place.fields{}), good)
   +flds = K.and.r(Nat.is_lt(Fl.Val.length(vs), 16n), Re.Val.is_good(vs, Re.Place.fields{}), good)
-  Li.lin([Gc.Tree.words(Re.Tree.of(Fl.Val.chain(vs))), Fl.Val.length(vs), Gc.Tree.words(Re.Val.tree(vs, True{})), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{k1, vs})), Gc.Tree.words(Re.Frames.tree(fs)), Fs.Val.words(vs, True{})], Li.P{Li.P{Li.C{2n}, Li.P{Li.C{0n}, Li.P{Li.V{0n}, Li.C{0n}}}}, Li.P{Li.V{4n}, Li.C{0n}}}, Li.P{Li.C{17n}, Li.P{Li.V{3n}, Li.P{Li.V{4n}, Li.C{0n}}}},
-    [Li.F{Li.V{0n}, Li.P{Li.V{1n}, Li.P{Li.V{1n}, Li.V{2n}}}}, Li.F{Li.P{Li.V{1n}, Li.V{5n}}, Li.V{3n}}, Li.F{Li.V{2n}, Li.V{5n}}, Li.F{Li.V{1n}, Li.C{15n}}],
-    (Li.le.eq(Gc.Tree.words(Re.Tree.of(Fl.Val.chain(vs))), Nat.add(Fl.Val.length(vs), Nat.add(Fl.Val.length(vs), Gc.Tree.words(Re.Val.tree(vs, True{})))), words(vs, flds)), (Li.eq.le(Nat.add(Fl.Val.length(vs), Fs.Val.words(vs, True{})), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{k1, vs})), Wo.value(Fl.Val.ctor{k1, vs}, good)),
-      (Li.le.eq(Gc.Tree.words(Re.Val.tree(vs, True{})), Fs.Val.words(vs, True{}), Wo.held(vs, Hk.held.of(vs, flds))), (is_lt.le(Fl.Val.length(vs), few), Unit{})))), {==})
+  L.le([Gc.Tree.words(Re.Tree.of(Fl.Val.chain(vs))), Fl.Val.length(vs), Gc.Tree.words(Re.Val.tree(vs, True{})), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{k1, vs})), Gc.Tree.words(Re.Frames.tree(fs)), Fs.Val.words(vs, True{})], [L.F{L.V{0n}, L.P{L.V{1n}, L.P{L.V{1n}, L.V{2n}}}}, L.F{L.P{L.V{1n}, L.V{5n}}, L.V{3n}}, L.F{L.V{2n}, L.V{5n}}, L.F{L.V{1n}, L.C{15n}}], L.P{L.P{L.C{2n}, L.P{L.C{0n}, L.P{L.V{0n}, L.C{0n}}}}, L.P{L.V{4n}, L.C{0n}}}, L.P{L.C{17n}, L.P{L.V{3n}, L.P{L.V{4n}, L.C{0n}}}}, (L.eq.le(Gc.Tree.words(Re.Tree.of(Fl.Val.chain(vs))), Nat.add(Fl.Val.length(vs), Nat.add(Fl.Val.length(vs), Gc.Tree.words(Re.Val.tree(vs, True{})))), words(vs, flds)), (L.le.rev(Nat.add(Fl.Val.length(vs), Fs.Val.words(vs, True{})), Gc.Tree.words(Re.Tree.of(Fl.Val.ctor{k1, vs})), Wo.value(Fl.Val.ctor{k1, vs}, good)), (L.eq.le(Gc.Tree.words(Re.Val.tree(vs, True{})), Fs.Val.words(vs, True{}), Wo.held(vs, Hk.held.of(vs, flds))), (is_lt.le(Fl.Val.length(vs), few), {==})))))

@@ -11,7 +11,7 @@ import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
 import ../../Runtime/proofs/gc_keep.bend as Hk
 import ../../Runtime/proofs/gc_mem.bend as M
-import ../../Runtime/proofs/gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./turn_bytes.bend as By
 
 # Places
@@ -78,23 +78,23 @@ def place.next(n: Nat, +a: Nat) -> {1n+Place.a(Nt.Place.of(n, a)) == Nat.add(Nt.
 def place.count(n: Nat, +a: Nat) -> Gc.Le(Nat.add(eight(a), 1n+n), eight(Place.a(Nt.Place.of(n, 1n+a)))):
   match n:
     case 0n:
-      L.lin([eight(a)], L.P{L.V{0n}, L.C{1n}}, L.P{L.C{8n}, L.V{0n}}, Nil{}, Unit{}, {==})
+      L.le([eight(a)], Nil{}, L.P{L.V{0n}, L.C{1n}}, L.P{L.C{8n}, L.V{0n}}, {==})
     case 1n:
-      L.lin([eight(a)], L.P{L.V{0n}, L.C{2n}}, L.P{L.C{8n}, L.V{0n}}, Nil{}, Unit{}, {==})
+      L.le([eight(a)], Nil{}, L.P{L.V{0n}, L.C{2n}}, L.P{L.C{8n}, L.V{0n}}, {==})
     case 2n:
-      L.lin([eight(a)], L.P{L.V{0n}, L.C{3n}}, L.P{L.C{8n}, L.V{0n}}, Nil{}, Unit{}, {==})
+      L.le([eight(a)], Nil{}, L.P{L.V{0n}, L.C{3n}}, L.P{L.C{8n}, L.V{0n}}, {==})
     case 3n:
-      L.lin([eight(a)], L.P{L.V{0n}, L.C{4n}}, L.P{L.C{8n}, L.V{0n}}, Nil{}, Unit{}, {==})
+      L.le([eight(a)], Nil{}, L.P{L.V{0n}, L.C{4n}}, L.P{L.C{8n}, L.V{0n}}, {==})
     case 4n:
-      L.lin([eight(a)], L.P{L.V{0n}, L.C{5n}}, L.P{L.C{8n}, L.V{0n}}, Nil{}, Unit{}, {==})
+      L.le([eight(a)], Nil{}, L.P{L.V{0n}, L.C{5n}}, L.P{L.C{8n}, L.V{0n}}, {==})
     case 5n:
-      L.lin([eight(a)], L.P{L.V{0n}, L.C{6n}}, L.P{L.C{8n}, L.V{0n}}, Nil{}, Unit{}, {==})
+      L.le([eight(a)], Nil{}, L.P{L.V{0n}, L.C{6n}}, L.P{L.C{8n}, L.V{0n}}, {==})
     case 6n:
-      L.lin([eight(a)], L.P{L.V{0n}, L.C{7n}}, L.P{L.C{8n}, L.V{0n}}, Nil{}, Unit{}, {==})
+      L.le([eight(a)], Nil{}, L.P{L.V{0n}, L.C{7n}}, L.P{L.C{8n}, L.V{0n}}, {==})
     case 7n:
-      L.lin([eight(a)], L.P{L.V{0n}, L.C{8n}}, L.P{L.C{8n}, L.V{0n}}, Nil{}, Unit{}, {==})
+      L.le([eight(a)], Nil{}, L.P{L.V{0n}, L.C{8n}}, L.P{L.C{8n}, L.V{0n}}, {==})
     case 8n+(+p):
-      L.lin([eight(a), p, eight(Place.a(Nt.Place.of(p, 2n+a)))], L.P{L.V{0n}, L.P{L.C{9n}, L.V{1n}}}, L.V{2n}, [L.F{L.P{L.P{L.C{8n}, L.V{0n}}, L.P{L.C{1n}, L.V{1n}}}, L.V{2n}}], (place.count(p, 1n+a), Unit{}), {==})
+      L.le([eight(a), p, eight(Place.a(Nt.Place.of(p, 2n+a)))], [L.F{L.P{L.P{L.C{8n}, L.V{0n}}, L.P{L.C{1n}, L.V{1n}}}, L.V{2n}}], L.P{L.V{0n}, L.P{L.C{9n}, L.V{1n}}}, L.V{2n}, (place.count(p, 1n+a), {==}))
 
 # One byte more
 # -------------
@@ -126,10 +126,10 @@ def put.next(+p: Nt.Place, +b: Word(8n), +m: List<&2, Nt.Wd>, +a: Nat, +w: Nt.Wd
     {Con{Nt.Mem.get(Nt.Wds.set(m, Place.a(p), r), a), Hp.Mem.words(Nt.Byte.words(By.len(xs)), Nt.Wds.set(m, Place.a(p), r), 1n+a)} == Con{w, Nt.Bytes.words(xs)} : List<&2, Nt.Wd>})):
   (+r, eh) = h
   +g = {eh : Gc.And({Nt.Raw.put(Place.i(p), Nt.Mem.get(m, Place.a(p)), b) == Some{r} : Maybe<&2, Nt.Wd>}, By.words(xs, Nt.Wds.set(m, Place.a(p), r), 1n+a))}
-  (r, (L.fst({Nt.Raw.put(Place.i(p), Nt.Mem.get(m, Place.a(p)), b) == Some{r} : Maybe<&2, Nt.Wd>}, By.words(xs, Nt.Wds.set(m, Place.a(p), r), 1n+a), g),
+  (r, (K.p2.fst({Nt.Raw.put(Place.i(p), Nt.Mem.get(m, Place.a(p)), b) == Some{r} : Maybe<&2, Nt.Wd>}, By.words(xs, Nt.Wds.set(m, Place.a(p), r), 1n+a), g),
     M.words.eq(Nt.Mem.get(Nt.Wds.set(m, Place.a(p), r), a), w, Hp.Mem.words(Nt.Byte.words(By.len(xs)), Nt.Wds.set(m, Place.a(p), r), 1n+a), Nt.Bytes.words(xs),
       Equal.trans(Nt.Wd, Nt.Mem.get(Nt.Wds.set(m, Place.a(p), r), a), Nt.Mem.get(m, a), w, M.get.other(m, Place.a(p), a, r, M.ne.gt(Place.a(p), a, past)), get),
-      L.snd({Nt.Raw.put(Place.i(p), Nt.Mem.get(m, Place.a(p)), b) == Some{r} : Maybe<&2, Nt.Wd>}, By.words(xs, Nt.Wds.set(m, Place.a(p), r), 1n+a), g))))
+      K.p2.snd({Nt.Raw.put(Place.i(p), Nt.Mem.get(m, Place.a(p)), b) == Some{r} : Maybe<&2, Nt.Wd>}, By.words(xs, Nt.Wds.set(m, Place.a(p), r), 1n+a), g))))
 
 # LEMMA: the byte b after the bytes xs, which are from the address a on
 def put.byte(xs: List<&2, Word(8n)>, +b: Word(8n), +m: List<&2, Nt.Wd>, +a: Nat, +h: By.words(xs, m, a)) -> Put(Nt.Place.of(By.len(xs), a), b, m, snoc(xs, b), a):

@@ -12,7 +12,7 @@ import ../../../Shared/proofs/sums.bend as U
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Sl
-import ../../Runtime/proofs/gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ../../Runtime/proofs/arr_tree.bend as At
 import ./walk_val.bend as W
 import ../../../Shared/proofs/u32.bend as U321
@@ -264,7 +264,7 @@ def fits.lt(+i: Nat, +n: Nat, h: Lt(i, n), f: W.Fits(n)) -> W.Fits(i):
 def rest.lt(+i: Nat, +n: Nat, +le: W.T(Nat.is_le(n, i)), h: Lt(i, Nat.double(n))) -> Lt(Nat.sub(i, n), n):
   +j = Nat.sub(i, n)
   +e = {K.le.sub(n, i, le) : {Nat.add(n, j) == i : Nat}}
-  L.le.less(n, 1n+j, n, (%Equal.sym(Nat, Nat.add(n, 1n+j), 1n+Nat.add(n, j), K.add.succ(n, j)) : W.T(Nat.is_le(_, Nat.add(n, n))); %Equal.sym(Nat, Nat.add(n, j), i, e) : W.T(Nat.is_le(1n+_, Nat.add(n, n))); %At.double.add(n) : W.T(Nat.is_le(1n+i, _)); h))
+  L.le.cancel(n, 1n+j, n, (%Equal.sym(Nat, Nat.add(n, 1n+j), 1n+Nat.add(n, j), K.add.succ(n, j)) : W.T(Nat.is_le(_, Nat.add(n, n))); %Equal.sym(Nat, Nat.add(n, j), i, e) : W.T(Nat.is_le(1n+_, Nat.add(n, n))); %At.double.add(n) : W.T(Nat.is_le(1n+i, _)); h))
 
 def z.eq(+i: Nat, +p: Nat) -> {is.low(i, 1n+p) == Nat.is_lt(i, W.Size(p)) : Bool}:
   Equal.cong(Nat, Bool, x => Nat.is_lt(i, x), Half(W.Size(1n+p)), W.Size(p), W.half.double(W.Size(p)))

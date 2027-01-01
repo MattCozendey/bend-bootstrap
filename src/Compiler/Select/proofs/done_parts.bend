@@ -14,7 +14,7 @@ import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Runtime/proofs/gc_spec.bend as Gc
-import ../../Runtime/proofs/gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./rel.bend as Re
 import ./sim_spec.bend as Ss
 import ./sim_good.bend as Sg
@@ -27,8 +27,8 @@ def Part(+f: Fl.Val, +s: Nat, +l: Nat) -> Data:
 
 def part.up(+f: Fl.Val, +s: Nat, +l: Nat, +t: Nat, +k: Nat, +hs: Gc.Le(s, t), +hl: Gc.Le(l, k), h: Part(f, s, l)) -> Part(f, t, k):
   (g, +ab) = h
-  (g, (K.le.trans(Ds.Val.size(f), s, t, L.fst(Gc.Le(Ds.Val.size(f), s), Gc.Le(Gc.Tree.words(Re.Tree.of(f)), l), ab), hs),
-    K.le.trans(Gc.Tree.words(Re.Tree.of(f)), l, k, L.snd(Gc.Le(Ds.Val.size(f), s), Gc.Le(Gc.Tree.words(Re.Tree.of(f)), l), ab), hl)))
+  (g, (K.le.trans(Ds.Val.size(f), s, t, K.p2.fst(Gc.Le(Ds.Val.size(f), s), Gc.Le(Gc.Tree.words(Re.Tree.of(f)), l), ab), hs),
+    K.le.trans(Gc.Tree.words(Re.Tree.of(f)), l, k, K.p2.snd(Gc.Le(Ds.Val.size(f), s), Gc.Le(Gc.Tree.words(Re.Tree.of(f)), l), ab), hl)))
 
 # One field, two fields
 # ---------------------
@@ -697,8 +697,8 @@ def Field(+f: Fl.Val, +v: Fl.Val) -> Data:
 
 def field.of(+f: Fl.Val, +v: Fl.Val, +s: Nat, +l: Nat, +hs: Gc.Le(1n+s, Ds.Val.size(v)), +hl: Gc.Le(1n+l, Gc.Tree.words(Re.Tree.of(v))), h: Part(f, s, l)) -> Field(f, v):
   (g, +ab) = h
-  (g, (K.le.trans(1n+Ds.Val.size(f), 1n+s, Ds.Val.size(v), L.fst(Gc.Le(Ds.Val.size(f), s), Gc.Le(Gc.Tree.words(Re.Tree.of(f)), l), ab), hs),
-    K.le.trans(1n+Gc.Tree.words(Re.Tree.of(f)), 1n+l, Gc.Tree.words(Re.Tree.of(v)), L.snd(Gc.Le(Ds.Val.size(f), s), Gc.Le(Gc.Tree.words(Re.Tree.of(f)), l), ab), hl)))
+  (g, (K.le.trans(1n+Ds.Val.size(f), 1n+s, Ds.Val.size(v), K.p2.fst(Gc.Le(Ds.Val.size(f), s), Gc.Le(Gc.Tree.words(Re.Tree.of(f)), l), ab), hs),
+    K.le.trans(1n+Gc.Tree.words(Re.Tree.of(f)), 1n+l, Gc.Tree.words(Re.Tree.of(v)), K.p2.snd(Gc.Le(Ds.Val.size(f), s), Gc.Le(Gc.Tree.words(Re.Tree.of(f)), l), ab), hl)))
 
 # the fields of the constructor vs of v, when it has two and yes
 def Fields.of(yes: Bool, vs: Fl.Val, +v: Fl.Val) -> Data:

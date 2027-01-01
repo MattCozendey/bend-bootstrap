@@ -12,7 +12,7 @@ import ../../Runtime/impl.bend as Rt
 import ../impl.bend as Sl
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
-import ../../Runtime/proofs/gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ../../Runtime/proofs/gc_does.bend as D
 import ../../Runtime/proofs/gc_num.bend as Nu
 import ../../Runtime/proofs/arr_spec.bend as A
@@ -334,10 +334,10 @@ def four(+m: Nat) -> {Nat.double(Nat.double(m)) == Nat.add(Nat.add(m, m), Nat.ad
 
 def big(+m: Nat) -> Gc.Le(Nat.add(32n, 2n+Nat.add(m, Nat.add(m, 8n))), Less(m)):
   %Equal.sym(Nat, Nat.double(Nat.double(m)), Nat.add(Nat.add(m, m), Nat.add(m, m)), four(m)) : Gc.Le(Nat.add(32n, 2n+Nat.add(m, Nat.add(m, 8n))), Nat.add(63n, _))
-  L.lin([m], L.P{L.C{32n}, L.P{L.C{2n}, L.P{L.V{0n}, L.P{L.V{0n}, L.C{8n}}}}}, L.P{L.C{63n}, L.P{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{0n}, L.V{0n}}}}, Nil{}, Unit{}, {==})
+  L.le([m], Nil{}, L.P{L.C{32n}, L.P{L.C{2n}, L.P{L.V{0n}, L.P{L.V{0n}, L.C{8n}}}}}, L.P{L.C{63n}, L.P{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{0n}, L.V{0n}}}}, {==})
 
 def Lots(+m: Nat) -> Jb.Steps(32n, 0n, Less(m)):
-  L.lin([Nat.double(Nat.double(m))], L.C{64n}, L.P{L.C{1n}, L.P{L.C{63n}, L.V{0n}}}, Nil{}, Unit{}, {==})
+  L.le([Nat.double(Nat.double(m))], Nil{}, L.C{64n}, L.P{L.C{1n}, L.P{L.C{63n}, L.V{0n}}}, {==})
 
 def all.args(+w: Nt.Wd, +a: U32, +b: U32, +u: Nt.Wd) -> {Args(w, Tn.Wn(U32.to_nat(a)), U32.to_nat(b), u) == [w, Ts.Wu(a), u, Ts.Wu(b)] : List<&2, Nt.Wd>}:
   %Ta.u.word(a) : {Args(w, Tn.Wn(U32.to_nat(a)), U32.to_nat(b), u) == [w, _, u, Ts.Wu(b)] : List<&2, Nt.Wd>}

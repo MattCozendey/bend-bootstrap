@@ -10,7 +10,7 @@ import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Naive/spec.bend as Sp
 import ../../Naive/proofs/kit.bend as K
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as L
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Dr
 import ./den.bend as D
@@ -373,10 +373,9 @@ def calls.ok(+ds: List<&2, Bool>, +c: Cd.Code, +x: R.Cx, +n: Nat, +us: Fl.Val, +
   (n, (l, ((Equal.trans(Maybe<&2, Cd.Step>, D.Tpl.pos(Dr.Def.entry(ds, c), E, us, gs), Some{Cd.Step.next{Cd.State{c, Sy.one(xs), gs}}}, Some{R.Cx.at(x, n)}, pos.ok(ds, c, E, us, vs, gs, du, s, w),
       Equal.cong(Cd.Step, Maybe<&2, Cd.Step>, z => Some{z}, Cd.Step.next{Cd.State{c, Sy.one(xs), gs}}, R.Cx.at(x, n), Equal.sym(Cd.Step, R.Cx.at(x, n), Cd.Step.next{Cd.State{c, Sy.one(xs), gs}}, k0))),
     (Wo.held.by(x, n, 2n, h, 4n, need, m,
-        Li.lin([Wo.all(vs), Wo.one(xs), f, need], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}], Li.Ex.add{Li.Ex.v{3n}, Li.Ex.k{2n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.k{4n}}, {==},
-          (fst, (words.ok(ds, c, E, us, vs, gs, du, s), {==})))),
+        L.le([Wo.all(vs), Wo.one(xs), f, need], [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{3n}, L.P{L.V{0n}, L.V{2n}}}], L.P{L.V{3n}, L.C{2n}}, L.P{L.P{L.V{1n}, L.V{2n}}, L.C{4n}}, (fst, (words.ok(ds, c, E, us, vs, gs, du, s), {==})))),
       (vs, (du, Wo.held.by(x, n, 2n, h, 5n, R.Gives(vs, gs), m,
-        Li.lin([Wo.all(vs), Wo.one(xs), f], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Ex.k{2n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.k{5n}}, {==}, (fst, {==}))))))),
+        L.le([Wo.all(vs), Wo.one(xs), f], [L.F{L.V{0n}, L.V{1n}}], L.P{L.P{L.V{0n}, L.V{2n}}, L.C{2n}}, L.P{L.P{L.V{1n}, L.V{2n}}, L.C{5n}}, (fst, {==}))))))),
     (%Equal.sym(Cd.Step, R.Cx.at(x, n), Cd.Step.next{Cd.State{c, Sy.one(xs), gs}}, k0) : R.Held(x, n, 4n, R.Step.size(_));
       Wo.held.by(x, n, 2n, h, 4n, Nat.add(Wo.all(Sy.one(xs)), f), m,
-        Li.lin([Wo.all(Sy.one(xs)), Wo.one(xs), f], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}], Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Ex.k{2n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.k{4n}}, {==}, (Wo.all.one(xs), {==})))))))
+        L.le([Wo.all(Sy.one(xs)), Wo.one(xs), f], [L.F{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}], L.P{L.P{L.V{0n}, L.V{2n}}, L.C{2n}}, L.P{L.P{L.V{1n}, L.V{2n}}, L.C{4n}}, (Wo.all.one(xs), {==})))))))

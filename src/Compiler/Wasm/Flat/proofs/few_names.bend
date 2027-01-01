@@ -8,7 +8,7 @@ import ../../../Names/impl.bend as Nm
 import ../../../Names/proof.bend as Np
 import ../../Object/impl.bend as Ob
 import ../../Link/proofs/labels_out.bend as Lo
-import ../../../Runtime/proofs/gc_lin.bend as L
+import ../../../../Shared/proofs/lin.bend as L
 import ./plain.bend as Pla
 import ../../../Flat/proofs/few_names.bend as Few
 
@@ -30,7 +30,7 @@ def hits.most(xs: Few.Keys(), +t: Tab()) -> {Nat.is_le(hits(xs, t), List.length(
     case Nil{}:
       {==}
     case Con{+x, +rest}:
-      L.le.both(Few.One(there(t, x)), 1n, hits(rest, t), List.length(&2, Few.Key(), rest), Few.one.most(there(t, x)), hits.most(rest, t))
+      L.le.sum(Few.One(there(t, x)), 1n, hits(rest, t), List.length(&2, Few.Key(), rest), Few.one.most(there(t, x)), hits.most(rest, t))
 
 # t with the name k: the other names stay
 def With(+k: Few.Key(), +q: Ob.Place, +t: Tab()) -> Tab():
@@ -53,7 +53,7 @@ def hits.up(xs: Few.Keys(), +k: Few.Key(), +q: Ob.Place, +t: Tab()) -> {Nat.is_l
     case Nil{}:
       {==}
     case Con{+x, +rest}:
-      L.le.both(Few.One(there(t, x)), Few.One(there(With(k, q, t), x)), hits(rest, t), hits(rest, With(k, q, t)), one.up(Sd.Name.is_eq(x, k), x, k, q, t, {==}), hits.up(rest, k, q, t))
+      L.le.sum(Few.One(there(t, x)), Few.One(there(With(k, q, t), x)), hits(rest, t), hits(rest, With(k, q, t)), one.up(Sd.Name.is_eq(x, k), x, k, q, t, {==}), hits.up(rest, k, q, t))
 
 def one.new(+x: Few.Key(), +k: Few.Key(), +q: Ob.Place, +t: Tab(), +e: {Sd.Name.is_eq(x, k) == True{} : Bool}, no: {there(t, k) == False{} : Bool}) -> {Nat.is_le(1n+Few.One(there(t, x)), Few.One(there(With(k, q, t), x))) == True{} : Bool}:
   %Equal.sym(Few.Key(), x, k, Np.name.eq(x, k, e)) : {Nat.is_le(1n+Few.One(there(t, _)), Few.One(there(With(k, q, t), _))) == True{} : Bool}
@@ -65,7 +65,7 @@ def hits.if(b: Bool, +x: Few.Key(), +rest: Few.Keys(), +k: Few.Key(), +q: Ob.Pla
   ih: Few.In(rest, k) -> {there(t, k) == False{} : Bool} -> {Nat.is_le(1n+hits(rest, t), hits(rest, With(k, q, t))) == True{} : Bool}) -> {Nat.is_le(1n+hits(Con{x, rest}, t), hits(Con{x, rest}, With(k, q, t))) == True{} : Bool}:
   match b:
     case True{}:
-      L.le.both(1n+Few.One(there(t, x)), Few.One(there(With(k, q, t), x)), hits(rest, t), hits(rest, With(k, q, t)), one.new(x, k, q, t, e, no), hits.up(rest, k, q, t))
+      L.le.sum(1n+Few.One(there(t, x)), Few.One(there(With(k, q, t), x)), hits(rest, t), hits(rest, With(k, q, t)), one.new(x, k, q, t, e, no), hits.up(rest, k, q, t))
     case False{}:
       Few.later(Few.One(there(t, x)), Few.One(there(With(k, q, t), x)), hits(rest, t), hits(rest, With(k, q, t)), one.up(False{}, x, k, q, t, e), ih(h, no))
 

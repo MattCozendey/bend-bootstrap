@@ -8,7 +8,7 @@ import ../../Select/impl.bend as Sl
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
-import ./gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./gc_mem.bend as Mm
 import ./gc_fits.bend as Ft
 import ./arr_spec.bend as A
@@ -199,13 +199,13 @@ def Less(+x: Sp.Tree, +y: Sp.Tree) -> Data:
 def less.cell(+t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +u: Nt.Cell, +e: Bool, +ys: Sp.Tree, h: Less(xs, ys)) -> Less(Sp.Tree.cell{t, d, xs}, Sp.Tree.cell{u, e, ys}):
   (c, +w) = h
   ({==}, (%Equal.sym(Nat, Sp.Tree.count(ys), Sp.Tree.count(xs), c) : Sp.Le(Nat.add(_, Sp.Tree.words(ys)), Nat.add(Sp.Tree.count(xs), Sp.Tree.words(xs)));
-    L.lin([Sp.Tree.count(xs), Sp.Tree.words(ys), Sp.Tree.words(xs)], L.P{L.V{0n}, L.V{1n}}, L.P{L.V{0n}, L.V{2n}}, [L.F{L.V{1n}, L.V{2n}}], (w, Unit{}), {==})))
+    L.le([Sp.Tree.count(xs), Sp.Tree.words(ys), Sp.Tree.words(xs)], [L.F{L.V{1n}, L.V{2n}}], L.P{L.V{0n}, L.V{1n}}, L.P{L.V{0n}, L.V{2n}}, (w, {==}))))
 
 def less.con(+x: Sp.Tree, +xs: Sp.Tree, +y: Sp.Tree, +ys: Sp.Tree, a: Less(x, y), b: Less(xs, ys)) -> Less(Sp.Tree.con{x, xs}, Sp.Tree.con{y, ys}):
   (_, +a1) = a
   (c, +b1) = b
   (Equal.cong(Nat, Nat, n => 1n+n, Sp.Tree.count(ys), Sp.Tree.count(xs), c),
-    L.lin([Sp.Tree.words(y), Sp.Tree.words(ys), Sp.Tree.words(x), Sp.Tree.words(xs)], L.P{L.V{0n}, L.V{1n}}, L.P{L.V{2n}, L.V{3n}}, [L.F{L.V{0n}, L.V{2n}}, L.F{L.V{1n}, L.V{3n}}], (a1, (b1, Unit{})), {==}))
+    L.le([Sp.Tree.words(y), Sp.Tree.words(ys), Sp.Tree.words(x), Sp.Tree.words(xs)], [L.F{L.V{0n}, L.V{2n}}, L.F{L.V{1n}, L.V{3n}}], L.P{L.V{0n}, L.V{1n}}, L.P{L.V{2n}, L.V{3n}}, (a1, (b1, {==}))))
 
 def rep.less(+ds: List<&2, A.Blk>, x: Sp.Tree, y: Sp.Tree, h: A.Rep(ds, x, y)) -> Less(x, y):
   match x y h:
@@ -238,7 +238,7 @@ def rep.less(+ds: List<&2, A.Blk>, x: Sp.Tree, y: Sp.Tree, h: A.Rep(ds, x, y)) -
     case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.con{+y1, +ys} e0:
       Empty.absurd(Less(Sp.Tree.cell{t, d, xs}, Sp.Tree.con{y1, ys}), e0)
     case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.arr{+a, +s, +k, +uw1701}} h0:
-      ({==}, L.lin([Sp.Tree.words(Sp.Tree.cell{t, d, xs})], L.C{0n}, L.V{0n}, [], Unit{}, {==}))
+      ({==}, L.le([Sp.Tree.words(Sp.Tree.cell{t, d, xs})], [], L.C{0n}, L.V{0n}, {==}))
     case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.ptr{+w0, +w1, +w2, +uw1702}} e0:
       Empty.absurd(Less(Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{Nt.Wd.ptr{w0, w1, w2, uw1702}}), e0)
     case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.ctor{+w0}} e0:

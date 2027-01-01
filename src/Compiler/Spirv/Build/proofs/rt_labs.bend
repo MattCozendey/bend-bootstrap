@@ -9,7 +9,7 @@ import Base
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Book/impl.bend as Bk
 import ../../../Native/impl.bend as Nt
-import ../../../Naive/proofs/lin.bend as Li
+import ../../../../Shared/proofs/lin.bend as L
 import ../../../Runtime/impl.bend as Rt
 import ../../Machine/impl.bend as Ma
 import ../../Code/impl.bend as Cd
@@ -131,9 +131,7 @@ def ws.labs.rev(a: List<&2, Cd.Word32>, +acc: List<&2, Cd.Word32>) ->
         Nat.add(Ws.labs(rest), Nat.add(W32.labs(w), Ws.labs(acc))),
         Nat.add(Nat.add(W32.labs(w), Ws.labs(rest)), Ws.labs(acc)),
         ws.labs.rev(rest, Con{w, acc}),
-        Li.lineq([W32.labs(w), Ws.labs(rest), Ws.labs(acc)],
-          Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}},
-          Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, {==}))
+        L.eq([W32.labs(w), Ws.labs(rest), Ws.labs(acc)], [], L.P{L.V{1n}, L.P{L.V{0n}, L.V{2n}}}, L.P{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, {==}))
 
 def ref.mode.labs(r: Cd.Ref, +at: U32) -> {Mode.labs(Cd.Ref.mode(r, at)) == Ref.labs(r) : Nat}:
   match r:
@@ -198,9 +196,7 @@ def instrs.words.labs(ins: List<&2, Cd.Instr>, +at: U32, +ks: List<&2, Cd.Word32
           Nat.add(Nat.add(Nat.add(W32.labs(d), Nat.add(Ref.labs(x), Ref.labs(y))), Instrs.labs(rest)), Ws.labs(ks)),
           Equal.cong(Nat, Nat, z => Nat.add(W32.labs(d), z),
             Ws.labs(Cd.Instrs.words(rest, at2, ks2)), Nat.add(Instrs.labs(rest), Nat.add(Nat.add(Ref.labs(x), Ref.labs(y)), Ws.labs(ks))), erest),
-          Li.lineq([W32.labs(d), Ref.labs(x), Ref.labs(y), Instrs.labs(rest), Ws.labs(ks)],
-            Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.v{4n}}}},
-            Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.v{3n}}, Li.Ex.v{4n}}, {==})))
+          L.eq([W32.labs(d), Ref.labs(x), Ref.labs(y), Instrs.labs(rest), Ws.labs(ks)], [], L.P{L.V{0n}, L.P{L.V{3n}, L.P{L.P{L.V{1n}, L.V{2n}}, L.V{4n}}}}, L.P{L.P{L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.V{3n}}, L.V{4n}}, {==})))
 
 def out.body.labs(o: Cd.Out, +f: Nt.Fn, +k: Nat) -> {Body.labs(Cd.Out.body(o, f, k)) == Out.labs(o) : Nat}:
   match o:
@@ -321,9 +317,7 @@ def calc.put.labs(c: Cd.Calc, +d: Nat, +r: Cd.Out) ->
           Nat.add(Nat.add(Ref.labs(x), Ref.labs(y)), Nat.add(Ref.labs(z), Out.labs(r))),
           Nat.add(Nat.add(Ref.labs(x), Nat.add(Ref.labs(y), Ref.labs(z))), Out.labs(r)),
           Equal.cong(Nat, Nat, w => Nat.add(Nat.add(Ref.labs(x), Ref.labs(y)), w), Out.labs(o1), Nat.add(Ref.labs(z), Out.labs(r)), e1),
-          Li.lineq([Ref.labs(x), Ref.labs(y), Ref.labs(z), Out.labs(r)],
-            Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}},
-            Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.v{3n}}, {==})))
+          L.eq([Ref.labs(x), Ref.labs(y), Ref.labs(z), Out.labs(r)], [], L.P{L.P{L.V{0n}, L.V{1n}}, L.P{L.V{2n}, L.V{3n}}}, L.P{L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.V{3n}}, {==})))
 
 def grow.put.labs(+b: U32, +x: Cd.Ref, +d: Nat, +t: Nat, +r: Cd.Out) ->
   {Out.labs(Cd.Grow.put(b, x, d, t, r)) == Nat.add(Nat.add(Ref.labs(x), Ref.labs(x)), Out.labs(r)) : Nat}:
@@ -372,9 +366,7 @@ def grow.put.labs(+b: U32, +x: Cd.Ref, +d: Nat, +t: Nat, +r: Cd.Out) ->
       Nat.add(Nat.add(Ref.labs(x), 0n), Nat.add(Ref.labs(x), Out.labs(r))),
       Nat.add(Nat.add(Ref.labs(x), Ref.labs(x)), Out.labs(r)),
       Equal.cong(Nat, Nat, z => Nat.add(Nat.add(Ref.labs(x), 0n), z), Out.labs(s4), Nat.add(Ref.labs(x), Out.labs(r)), es4),
-      Li.lineq([Ref.labs(x), Out.labs(r)],
-        Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}},
-        Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, {==})))
+      L.eq([Ref.labs(x), Out.labs(r)], [], L.P{L.P{L.V{0n}, L.C{0n}}, L.P{L.V{0n}, L.V{1n}}}, L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, {==})))
 
 # Arithmetic & Bool.pick helpers
 # ------------------------------
@@ -410,28 +402,28 @@ def pick.out.le(b: Bool, +a: Cd.Out, +c: Cd.Out, +bound: Nat,
       hc
 
 def le.x0(+a: Nat, +b: Nat) -> {Nat.is_le(Nat.add(a, 0n), Nat.add(Nat.add(a, a), b)) == True{} : Bool}:
-  Li.lin([a, b], Nil{}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, {==}, {==})
+  L.le([a, b], Nil{}, L.P{L.V{0n}, L.C{0n}}, L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, {==})
 
 def le.xy(+a: Nat, +b: Nat) -> {Nat.is_le(Nat.add(a, b), Nat.add(Nat.add(a, a), b)) == True{} : Bool}:
-  Li.lin([a, b], Nil{}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, {==}, {==})
+  L.le([a, b], Nil{}, L.P{L.V{0n}, L.V{1n}}, L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, {==})
 
 def le.xx(+a: Nat, +b: Nat) -> {Nat.is_le(Nat.add(a, a), Nat.add(Nat.add(a, a), b)) == True{} : Bool}:
-  Li.lin([a, b], Nil{}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, {==}, {==})
+  L.le([a, b], Nil{}, L.P{L.V{0n}, L.V{0n}}, L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, {==})
 
 def le.x00(+a: Nat, +b: Nat) -> {Nat.is_le(Nat.add(a, Nat.add(0n, 0n)), Nat.add(Nat.add(a, a), b)) == True{} : Bool}:
-  Li.lin([a, b], Nil{}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, {==}, {==})
+  L.le([a, b], Nil{}, L.P{L.V{0n}, L.P{L.C{0n}, L.C{0n}}}, L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, {==})
 
 def le.step.x0(+a: Nat, +b: Nat) -> {Nat.is_le(Nat.add(Nat.add(a, 0n), 0n), Nat.add(Nat.add(a, a), b)) == True{} : Bool}:
-  Li.lin([a, b], Nil{}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, {==}, {==})
+  L.le([a, b], Nil{}, L.P{L.P{L.V{0n}, L.C{0n}}, L.C{0n}}, L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, {==})
 
 def le.step.xy(+a: Nat, +b: Nat) -> {Nat.is_le(Nat.add(Nat.add(a, b), 0n), Nat.add(Nat.add(a, a), b)) == True{} : Bool}:
-  Li.lin([a, b], Nil{}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, {==}, {==})
+  L.le([a, b], Nil{}, L.P{L.P{L.V{0n}, L.V{1n}}, L.C{0n}}, L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, {==})
 
 def le.step.bits(+a: Nat, +b: Nat) -> {Nat.is_le(Nat.add(Nat.add(a, 0n), Nat.add(Nat.add(b, 0n), 0n)), Nat.add(Nat.add(a, a), b)) == True{} : Bool}:
-  Li.lin([a, b], Nil{}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{0n}}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, {==}, {==})
+  L.le([a, b], Nil{}, L.P{L.P{L.V{0n}, L.C{0n}}, L.P{L.P{L.V{1n}, L.C{0n}}, L.C{0n}}}, L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, {==})
 
 def le.step.lab(+a: Nat, +b: Nat) -> {Nat.is_le(Nat.add(Nat.add(a, 1n), 0n), Nat.add(1n, Nat.add(Nat.add(a, a), b))) == True{} : Bool}:
-  Li.lin([a, b], Nil{}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{1n}}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}}, {==}, {==})
+  L.le([a, b], Nil{}, L.P{L.P{L.V{0n}, L.C{1n}}, L.C{0n}}, L.P{L.C{1n}, L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}}, {==})
 
 # Linear O(size) upper bound directly on Native AST
 # -------------------------------------------------
@@ -696,13 +688,13 @@ def exp.ref.le(e: Nt.Exp) -> {Nat.is_le(Exp.ref.labs(e), Exp.labs(e)) == True{} 
           Nat.add(Exp.labs(x), Nat.add(Exp.labs(y), Nat.add(Exp.labs(a), Exp.labs(b)))))))
 
 def le.step.self(+a: Nat) -> {Nat.is_le(Nat.add(Nat.add(a, 0n), 0n), a) == True{} : Bool}:
-  Li.lin([a], Nil{}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.k{0n}}, Li.Ex.v{0n}, {==}, {==})
+  L.le([a], Nil{}, L.P{L.P{L.V{0n}, L.C{0n}}, L.C{0n}}, L.V{0n}, {==})
 
 def le.step.one(+a: Nat) -> {Nat.is_le(Nat.add(Nat.add(a, 1n), 0n), Nat.add(1n, a)) == True{} : Bool}:
-  Li.lin([a], Nil{}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{1n}}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, {==}, {==})
+  L.le([a], Nil{}, L.P{L.P{L.V{0n}, L.C{1n}}, L.C{0n}}, L.P{L.C{1n}, L.V{0n}}, {==})
 
 def le.step.zero(+a: Nat) -> {Nat.is_le(Nat.add(Nat.add(a, 0n), 0n), Nat.add(1n, a)) == True{} : Bool}:
-  Li.lin([a], Nil{}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, {==}, {==})
+  L.le([a], Nil{}, L.P{L.P{L.V{0n}, L.C{0n}}, L.C{0n}}, L.P{L.C{1n}, L.V{0n}}, {==})
 
 def special.is.labs(s: Nt.Special, +x: Cd.Ref) ->
   {Nat.is_le(Steps.labs(Cd.Special.is(s, x)), Ref.labs(x)) == True{} : Bool}:
@@ -737,20 +729,16 @@ def fields.is.some(+s0: Nt.Special, +n: Nat, +x: Cd.Ref) ->
   +st = Bool.pick(Cd.Step, Nat.is_eq(Cd.Special.count(s0), n),
     Cd.Step.hit{Ma.Op.kind{}, x, Cd.Packed()}, Cd.Step.need{Ma.Op.no{Ma.Op.kind{}}, x, Cd.Packed()})
   +hx : {Nat.is_le(Nat.add(Ref.labs(x), 0n), Ref.labs(x)) == True{} : Bool} =
-    Li.lin([Ref.labs(x)], Nil{}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.v{0n}, {==}, {==})
+    L.le([Ref.labs(x)], Nil{}, L.P{L.V{0n}, L.C{0n}}, L.V{0n}, {==})
   +hs = pick.step.le(Nat.is_eq(Cd.Special.count(s0), n),
     Cd.Step.hit{Ma.Op.kind{}, x, Cd.Packed()}, Cd.Step.need{Ma.Op.no{Ma.Op.kind{}}, x, Cd.Packed()}, Ref.labs(x), hx, hx)
-  Li.lin([Step.labs(st), Steps.labs(Cd.Count.is(n, x)), Ref.labs(x)],
-    [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{2n}}],
-    Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}, {==}, (hs, (count.is.labs(n, x), {==})))
+  L.le([Step.labs(st), Steps.labs(Cd.Count.is(n, x)), Ref.labs(x)], [L.F{L.V{0n}, L.V{2n}}, L.F{L.V{1n}, L.V{2n}}], L.P{L.V{0n}, L.V{1n}}, L.P{L.V{2n}, L.V{2n}}, (hs, (count.is.labs(n, x), {==})))
 
 def fields.is.labs(s: Nt.Special, +n: Nat, +x: Cd.Ref) ->
   {Nat.is_le(Steps.labs(Cd.Fields.is(s, n, x)), Nat.add(Ref.labs(x), Ref.labs(x))) == True{} : Bool}:
   match s:
     case Nt.Special.none{}:
-      Li.lin([Steps.labs(Cd.Count.is(n, x)), Ref.labs(x)],
-        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}],
-        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{1n}}, {==}, (count.is.labs(n, x), {==}))
+      L.le([Steps.labs(Cd.Count.is(n, x)), Ref.labs(x)], [L.F{L.V{0n}, L.V{1n}}], L.V{0n}, L.P{L.V{1n}, L.V{1n}}, (count.is.labs(n, x), {==}))
     case Nt.Special.zero{}:
       fields.is.some(Nt.Special.zero{}, n, x)
     case Nt.Special.succ{}:
@@ -796,16 +784,9 @@ def test.steps.labs(o: Nt.Test, +x: Cd.Ref, +y: Cd.Ref) ->
       +s2 : List<&2, Cd.Step> = [Cd.Step.need{Ma.Op.kind{}, x, Cd.Label(k)}]
       %Equal.sym(Nat, Steps.labs(Cd.Steps.join(s1, s2)), Nat.add(Steps.labs(s1), Steps.labs(s2)), steps.join.labs(s1, s2)) :
         {Nat.is_le(_, Nat.add(1n, Nat.add(Nat.add(Ref.labs(x), Ref.labs(x)), Ref.labs(y)))) == True{} : Bool}
-      Li.lin([Steps.labs(s1), Ref.labs(x), Ref.labs(y)],
-        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}],
-        Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{1n}}, Li.Ex.k{0n}}},
-        Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}},
-        {==}, (special.is.labs(Nt.Special.of(k), x), {==}))
+      L.le([Steps.labs(s1), Ref.labs(x), Ref.labs(y)], [L.F{L.V{0n}, L.V{1n}}], L.P{L.V{0n}, L.P{L.P{L.V{1n}, L.C{1n}}, L.C{0n}}}, L.P{L.C{1n}, L.P{L.P{L.V{1n}, L.V{1n}}, L.V{2n}}}, (special.is.labs(Nt.Special.of(k), x), {==}))
     case Nt.Test.count{+k, +n}:
-      Li.lin([Steps.labs(Cd.Fields.is(Nt.Special.of(k), n, x)), Ref.labs(x), Ref.labs(y)],
-        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{1n}}}],
-        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{1n}}, Li.Ex.v{2n}},
-        {==}, (fields.is.labs(Nt.Special.of(k), n, x), {==}))
+      L.le([Steps.labs(Cd.Fields.is(Nt.Special.of(k), n, x)), Ref.labs(x), Ref.labs(y)], [L.F{L.V{0n}, L.P{L.V{1n}, L.V{1n}}}], L.V{0n}, L.P{L.P{L.V{1n}, L.V{1n}}, L.V{2n}}, (fields.is.labs(Nt.Special.of(k), n, x), {==}))
     case Nt.Test.exact{+k, +n}:
       +s = Nt.Special.of(k)
       +p = Bool.pick(List<&2, Cd.Step>, Nat.is_eq(Cd.Special.count(s), n), Cd.Special.is(s, x), Nil{})
@@ -813,10 +794,7 @@ def test.steps.labs(o: Nt.Test, +x: Cd.Ref, +y: Cd.Ref) ->
       +hp = pick.steps.le(Nat.is_eq(Cd.Special.count(s), n), Cd.Special.is(s, x), Nil{}, Ref.labs(x), special.is.labs(s, x), K.le.of_zero(Ref.labs(x)))
       %Equal.sym(Nat, Steps.labs(Cd.Steps.join(p, c)), Nat.add(Steps.labs(p), Steps.labs(c)), steps.join.labs(p, c)) :
         {Nat.is_le(_, Nat.add(1n, Nat.add(Nat.add(Ref.labs(x), Ref.labs(x)), Ref.labs(y)))) == True{} : Bool}
-      Li.lin([Steps.labs(p), Steps.labs(c), Ref.labs(x), Ref.labs(y)],
-        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}}],
-        Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}},
-        {==}, (hp, (cell.is.labs(n, k, x), {==})))
+      L.le([Steps.labs(p), Steps.labs(c), Ref.labs(x), Ref.labs(y)], [L.F{L.V{0n}, L.V{2n}}, L.F{L.V{1n}, L.P{L.C{1n}, L.V{2n}}}], L.P{L.V{0n}, L.V{1n}}, L.P{L.C{1n}, L.P{L.P{L.V{2n}, L.V{2n}}, L.V{3n}}}, (hp, (cell.is.labs(n, k, x), {==})))
     case Nt.Test.is_pair{}:
       le.step.x0(Ref.labs(x), Ref.labs(y))
     case Nt.Test.pair{_}:
@@ -1043,9 +1021,7 @@ def field.put.some(+s0: Nt.Special, +i: Nat, +x: Cd.Ref, +d: Nat, +r: Cd.Out) ->
   %Equal.sym(Nat, Out.labs(Cd.Test(Ma.Op.kind{}, x, Cd.Packed(), Cd.Out.count(cell), c)),
     Nat.add(Nat.add(Ref.labs(x), 0n), Nat.add(Ref.labs(x), Nat.add(Ref.labs(x), Out.labs(r)))), et) :
     {Nat.is_le(_, Nat.add(Nat.mul(3n, Ref.labs(x)), Out.labs(r))) == True{} : Bool}
-  Li.lin([Ref.labs(x), Out.labs(r)], Nil{},
-    Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}},
-    Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, {==}, {==})
+  L.le([Ref.labs(x), Out.labs(r)], Nil{}, L.P{L.P{L.V{0n}, L.C{0n}}, L.P{L.V{0n}, L.P{L.V{0n}, L.V{1n}}}}, L.P{L.M{3n, L.V{0n}}, L.V{1n}}, {==})
 
 def field.put.labs(s: Nt.Special, +i: Nat, +x: Cd.Ref, +d: Nat, +r: Cd.Out) ->
   {Nat.is_le(Out.labs(Cd.Field.put(s, i, x, d, r)), Nat.add(Nat.mul(3n, Ref.labs(x)), Out.labs(r))) == True{} : Bool}:
@@ -1053,8 +1029,7 @@ def field.put.labs(s: Nt.Special, +i: Nat, +x: Cd.Ref, +d: Nat, +r: Cd.Out) ->
     case Nt.Special.none{}:
       %Equal.sym(Nat, Out.labs(Cd.Load.put(x, i, d, r)), Nat.add(Ref.labs(x), Out.labs(r)), load.put.labs(x, i, d, r)) :
         {Nat.is_le(_, Nat.add(Nat.mul(3n, Ref.labs(x)), Out.labs(r))) == True{} : Bool}
-      Li.lin([Ref.labs(x), Out.labs(r)], Nil{},
-        Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, {==}, {==})
+      L.le([Ref.labs(x), Out.labs(r)], Nil{}, L.P{L.V{0n}, L.V{1n}}, L.P{L.M{3n, L.V{0n}}, L.V{1n}}, {==})
     case Nt.Special.zero{}:
       field.put.some(Nt.Special.zero{}, i, x, d, r)
     case Nt.Special.succ{}:
@@ -1084,8 +1059,7 @@ def exp.put.labs(e: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.Out) ->
         {Nat.is_le(_, Nat.add(Wd.labs(w), Out.labs(r))) == True{} : Bool}
       %Equal.sym(Nat, Ref.labs(Cd.Wd.ref(w)), Wd.labs(w), wd.ref.labs(w)) :
         {Nat.is_le(Nat.add(Nat.add(_, 0n), Out.labs(r)), Nat.add(Wd.labs(w), Out.labs(r))) == True{} : Bool}
-      Li.lin([Wd.labs(w), Out.labs(r)], Nil{},
-        Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, {==}, {==})
+      L.le([Wd.labs(w), Out.labs(r)], Nil{}, L.P{L.P{L.V{0n}, L.C{0n}}, L.V{1n}}, L.P{L.V{0n}, L.V{1n}}, {==})
     case Nt.Exp.reg{+i}:
       %Equal.sym(Nat, Out.labs(Cd.Give(Ma.Op.move{}, Cd.Ref.reg{U32.add(8, U32.from_nat(i))}, Cd.Ref.any{}, d, r)), Out.labs(r),
         give.labs(Ma.Op.move{}, Cd.Ref.reg{U32.add(8, U32.from_nat(i))}, Cd.Ref.any{}, d, r)) :
@@ -1101,16 +1075,14 @@ def exp.put.labs(e: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.Out) ->
           {Nat.is_le(_, Nat.add(Exp.labs(x), Out.labs(r))) == True{} : Bool}
         %Equal.sym(Nat, Ref.labs(Cd.Exp.ref(Nt.Exp.load{x, i}, True{}, t)), 0n, exp.ref.labs(Nt.Exp.load{x, i}, True{}, t)) :
           {Nat.is_le(Nat.add(Nat.add(_, 0n), Out.labs(r)), Nat.add(Exp.labs(x), Out.labs(r))) == True{} : Bool}
-        Li.lin([Exp.labs(x), Out.labs(r)], Nil{}, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, {==}, {==})
+        L.le([Exp.labs(x), Out.labs(r)], Nil{}, L.V{1n}, L.P{L.V{0n}, L.V{1n}}, {==})
       +h1 : {Nat.is_le(Out.labs(o1), Nat.add(Exp.labs(x), Out.labs(r))) == True{} : Bool} =
         %Equal.sym(Nat, Out.labs(o1), Nat.add(Ref.labs(Cd.Exp.ref(x, False{}, t)), Out.labs(r)),
           load.put.labs(Cd.Exp.ref(x, False{}, t), i, d, r)) :
           {Nat.is_le(_, Nat.add(Exp.labs(x), Out.labs(r))) == True{} : Bool}
         %Equal.sym(Nat, Ref.labs(Cd.Exp.ref(x, False{}, t)), Exp.ref.labs(x), exp.ref.labs(x, False{}, t)) :
           {Nat.is_le(Nat.add(_, Out.labs(r)), Nat.add(Exp.labs(x), Out.labs(r))) == True{} : Bool}
-        Li.lin([Exp.ref.labs(x), Exp.labs(x), Out.labs(r)],
-          [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}],
-          Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, {==}, (exp.ref.le(x), {==}))
+        L.le([Exp.ref.labs(x), Exp.labs(x), Out.labs(r)], [L.F{L.V{0n}, L.V{1n}}], L.P{L.V{0n}, L.V{2n}}, L.P{L.V{1n}, L.V{2n}}, (exp.ref.le(x), {==}))
       +eo2 : {Out.labs(o2) == Out.labs(r) : Nat} = load.put.labs(Cd.Ref.local{t}, i, d, r)
       +h2 : {Nat.is_le(Out.labs(Cd.Exp.put(x, t, t, o2)), Nat.add(Exp.labs(x), Out.labs(r))) == True{} : Bool} =
         %eo2 :
@@ -1128,14 +1100,10 @@ def exp.put.labs(e: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.Out) ->
           {Nat.is_le(Out.labs(o), Nat.add(Nat.mul(3n, _), Out.labs(r))) == True{} : Bool}
         field.put.labs(Nt.Special.of(k), i, Cd.Exp.ref(x, False{}, t), d, r)
       +ht : {Nat.is_le(Out.labs(o), Nat.add(Nat.add(Exp.labs(x), Nat.mul(3n, Exp.ref.labs(x))), Out.labs(r))) == True{} : Bool} =
-        Li.lin([Out.labs(o), Exp.labs(x), Exp.ref.labs(x), Out.labs(r)],
-          [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{2n}}, Li.Ex.v{3n}}}],
-          Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.mul{3n, Li.Ex.v{2n}}}, Li.Ex.v{3n}}, {==}, (ho, {==}))
+        L.le([Out.labs(o), Exp.labs(x), Exp.ref.labs(x), Out.labs(r)], [L.F{L.V{0n}, L.P{L.M{3n, L.V{2n}}, L.V{3n}}}], L.V{0n}, L.P{L.P{L.V{1n}, L.M{3n, L.V{2n}}}, L.V{3n}}, (ho, {==}))
       +hf : {Nat.is_le(Out.labs(Cd.Exp.put(x, t, t, o)), Nat.add(Nat.add(Exp.labs(x), Nat.mul(3n, Exp.ref.labs(x))), Out.labs(r))) == True{} : Bool} =
-        Li.lin([Out.labs(Cd.Exp.put(x, t, t, o)), Out.labs(o), Exp.labs(x), Exp.ref.labs(x), Out.labs(r)],
-          [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{1n}}},
-           Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{3n}}, Li.Ex.v{4n}}}],
-          Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.mul{3n, Li.Ex.v{3n}}}, Li.Ex.v{4n}}, {==}, (exp.put.labs(x, t, t, o), (ho, {==})))
+        L.le([Out.labs(Cd.Exp.put(x, t, t, o)), Out.labs(o), Exp.labs(x), Exp.ref.labs(x), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{2n}, L.V{1n}}},
+           L.F{L.V{1n}, L.P{L.M{3n, L.V{3n}}, L.V{4n}}}], L.V{0n}, L.P{L.P{L.V{2n}, L.M{3n, L.V{3n}}}, L.V{4n}}, (exp.put.labs(x, t, t, o), (ho, {==})))
       pick.out.le(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, False{})), o, Cd.Exp.put(x, t, t, o),
         Nat.add(Nat.add(Exp.labs(x), Nat.mul(3n, Exp.ref.labs(x))), Out.labs(r)), ht, hf)
     case Nt.Exp.byte{+x, +y}:
@@ -1156,24 +1124,14 @@ def exp.put.labs(e: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.Out) ->
       +hp : {Nat.is_le(Out.labs(p), Nat.add(Exp.labs(y), Nat.add(Nat.add(Exp.ref.labs(x), Exp.ref.labs(y)), Out.labs(r)))) == True{} : Bool} =
         pick.out.le(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(y, ok)), o, Cd.Exp.put(y, u, u, o),
           Nat.add(Exp.labs(y), Nat.add(Nat.add(Exp.ref.labs(x), Exp.ref.labs(y)), Out.labs(r))),
-          Li.lin([Out.labs(o), Exp.labs(y), Exp.ref.labs(x), Exp.ref.labs(y), Out.labs(r)],
-            [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, Li.Ex.v{4n}}}],
-            Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, Li.Ex.v{4n}}}, {==}, (ho, {==})),
-          Li.lin([Out.labs(Cd.Exp.put(y, u, u, o)), Out.labs(o), Exp.labs(y), Exp.ref.labs(x), Exp.ref.labs(y), Out.labs(r)],
-            [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{1n}}},
-             Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}, Li.Ex.v{5n}}}],
-            Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}, Li.Ex.v{5n}}}, {==},
-            (exp.put.labs(y, u, u, o), (ho, {==}))))
+          L.le([Out.labs(o), Exp.labs(y), Exp.ref.labs(x), Exp.ref.labs(y), Out.labs(r)], [L.F{L.V{0n}, L.P{L.P{L.V{2n}, L.V{3n}}, L.V{4n}}}], L.V{0n}, L.P{L.V{1n}, L.P{L.P{L.V{2n}, L.V{3n}}, L.V{4n}}}, (ho, {==})),
+          L.le([Out.labs(Cd.Exp.put(y, u, u, o)), Out.labs(o), Exp.labs(y), Exp.ref.labs(x), Exp.ref.labs(y), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{2n}, L.V{1n}}},
+             L.F{L.V{1n}, L.P{L.P{L.V{3n}, L.V{4n}}, L.V{5n}}}], L.V{0n}, L.P{L.V{2n}, L.P{L.P{L.V{3n}, L.V{4n}}, L.V{5n}}}, (exp.put.labs(y, u, u, o), (ho, {==}))))
       +bnd = Nat.add(Nat.add(Exp.labs(x), Nat.add(Exp.labs(y), Nat.add(Exp.ref.labs(x), Exp.ref.labs(y)))), Out.labs(r))
       pick.out.le(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, True{})), p, Cd.Exp.put(x, t, t, p), bnd,
-        Li.lin([Out.labs(p), Exp.labs(x), Exp.labs(y), Exp.ref.labs(x), Exp.ref.labs(y), Out.labs(r)],
-          [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}, Li.Ex.v{5n}}}}],
-          Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}}, Li.Ex.v{5n}}, {==}, (hp, {==})),
-        Li.lin([Out.labs(Cd.Exp.put(x, t, t, p)), Out.labs(p), Exp.labs(x), Exp.labs(y), Exp.ref.labs(x), Exp.ref.labs(y), Out.labs(r)],
-          [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{1n}}},
-           Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}, Li.Ex.v{6n}}}}],
-          Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}}, Li.Ex.v{6n}}, {==},
-          (exp.put.labs(x, t, t, p), (hp, {==}))))
+        L.le([Out.labs(p), Exp.labs(x), Exp.labs(y), Exp.ref.labs(x), Exp.ref.labs(y), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{2n}, L.P{L.P{L.V{3n}, L.V{4n}}, L.V{5n}}}}], L.V{0n}, L.P{L.P{L.V{1n}, L.P{L.V{2n}, L.P{L.V{3n}, L.V{4n}}}}, L.V{5n}}, (hp, {==})),
+        L.le([Out.labs(Cd.Exp.put(x, t, t, p)), Out.labs(p), Exp.labs(x), Exp.labs(y), Exp.ref.labs(x), Exp.ref.labs(y), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{2n}, L.V{1n}}},
+           L.F{L.V{1n}, L.P{L.V{3n}, L.P{L.P{L.V{4n}, L.V{5n}}, L.V{6n}}}}], L.V{0n}, L.P{L.P{L.V{2n}, L.P{L.V{3n}, L.P{L.V{4n}, L.V{5n}}}}, L.V{6n}}, (exp.put.labs(x, t, t, p), (hp, {==}))))
     case Nt.Exp.op{+op, +x, +y}:
       +u = Cd.Exp.next(x, True{}, t)
       +ok = Cd.Exp.ok2(x, True{}, t)
@@ -1191,30 +1149,18 @@ def exp.put.labs(e: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.Out) ->
       +hq : {Nat.is_le(Out.labs(q), Nat.add(Nat.add(Nat.add(Exp.ref.labs(x), Exp.ref.labs(x)), Exp.ref.labs(y)), Out.labs(r))) == True{} : Bool} =
         %Equal.sym(Nat, Out.labs(q), Nat.add(Calc.labs(c), Out.labs(r)), calc.put.labs(c, d, r)) :
           {Nat.is_le(_, Nat.add(Nat.add(Nat.add(Exp.ref.labs(x), Exp.ref.labs(x)), Exp.ref.labs(y)), Out.labs(r))) == True{} : Bool}
-        Li.lin([Calc.labs(c), Exp.ref.labs(x), Exp.ref.labs(y), Out.labs(r)],
-          [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}}],
-          Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Ex.v{3n}}, {==}, (hc, {==}))
+        L.le([Calc.labs(c), Exp.ref.labs(x), Exp.ref.labs(y), Out.labs(r)], [L.F{L.V{0n}, L.P{L.P{L.V{1n}, L.V{1n}}, L.V{2n}}}], L.P{L.V{0n}, L.V{3n}}, L.P{L.P{L.P{L.V{1n}, L.V{1n}}, L.V{2n}}, L.V{3n}}, (hc, {==}))
       +bp = Nat.add(Exp.labs(y), Nat.add(Nat.add(Nat.add(Exp.ref.labs(x), Exp.ref.labs(x)), Exp.ref.labs(y)), Out.labs(r)))
       +hp : {Nat.is_le(Out.labs(p), bp) == True{} : Bool} =
         pick.out.le(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(y, ok)), q, Cd.Exp.put(y, u, u, q), bp,
-          Li.lin([Out.labs(q), Exp.labs(y), Exp.ref.labs(x), Exp.ref.labs(y), Out.labs(r)],
-            [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}, Li.Ex.v{4n}}}],
-            Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}, Li.Ex.v{4n}}}, {==}, (hq, {==})),
-          Li.lin([Out.labs(Cd.Exp.put(y, u, u, q)), Out.labs(q), Exp.labs(y), Exp.ref.labs(x), Exp.ref.labs(y), Out.labs(r)],
-            [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{1n}}},
-             Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{3n}}, Li.Ex.v{4n}}, Li.Ex.v{5n}}}],
-            Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{3n}}, Li.Ex.v{4n}}, Li.Ex.v{5n}}}, {==},
-            (exp.put.labs(y, u, u, q), (hq, {==}))))
+          L.le([Out.labs(q), Exp.labs(y), Exp.ref.labs(x), Exp.ref.labs(y), Out.labs(r)], [L.F{L.V{0n}, L.P{L.P{L.P{L.V{2n}, L.V{2n}}, L.V{3n}}, L.V{4n}}}], L.V{0n}, L.P{L.V{1n}, L.P{L.P{L.P{L.V{2n}, L.V{2n}}, L.V{3n}}, L.V{4n}}}, (hq, {==})),
+          L.le([Out.labs(Cd.Exp.put(y, u, u, q)), Out.labs(q), Exp.labs(y), Exp.ref.labs(x), Exp.ref.labs(y), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{2n}, L.V{1n}}},
+             L.F{L.V{1n}, L.P{L.P{L.P{L.V{3n}, L.V{3n}}, L.V{4n}}, L.V{5n}}}], L.V{0n}, L.P{L.V{2n}, L.P{L.P{L.P{L.V{3n}, L.V{3n}}, L.V{4n}}, L.V{5n}}}, (exp.put.labs(y, u, u, q), (hq, {==}))))
       +bnd = Nat.add(Nat.add(Exp.labs(x), Nat.add(Exp.labs(y), Nat.add(Nat.add(Exp.ref.labs(x), Exp.ref.labs(x)), Exp.ref.labs(y)))), Out.labs(r))
       pick.out.le(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, True{})), p, Cd.Exp.put(x, t, t, p), bnd,
-        Li.lin([Out.labs(p), Exp.labs(x), Exp.labs(y), Exp.ref.labs(x), Exp.ref.labs(y), Out.labs(r)],
-          [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{3n}}, Li.Ex.v{4n}}, Li.Ex.v{5n}}}}],
-          Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{3n}}, Li.Ex.v{4n}}}}, Li.Ex.v{5n}}, {==}, (hp, {==})),
-        Li.lin([Out.labs(Cd.Exp.put(x, t, t, p)), Out.labs(p), Exp.labs(x), Exp.labs(y), Exp.ref.labs(x), Exp.ref.labs(y), Out.labs(r)],
-          [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{1n}}},
-           Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{4n}}, Li.Ex.v{5n}}, Li.Ex.v{6n}}}}],
-          Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{4n}}, Li.Ex.v{5n}}}}, Li.Ex.v{6n}}, {==},
-          (exp.put.labs(x, t, t, p), (hp, {==}))))
+        L.le([Out.labs(p), Exp.labs(x), Exp.labs(y), Exp.ref.labs(x), Exp.ref.labs(y), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{2n}, L.P{L.P{L.P{L.V{3n}, L.V{3n}}, L.V{4n}}, L.V{5n}}}}], L.V{0n}, L.P{L.P{L.V{1n}, L.P{L.V{2n}, L.P{L.P{L.V{3n}, L.V{3n}}, L.V{4n}}}}, L.V{5n}}, (hp, {==})),
+        L.le([Out.labs(Cd.Exp.put(x, t, t, p)), Out.labs(p), Exp.labs(x), Exp.labs(y), Exp.ref.labs(x), Exp.ref.labs(y), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{2n}, L.V{1n}}},
+           L.F{L.V{1n}, L.P{L.V{3n}, L.P{L.P{L.P{L.V{4n}, L.V{4n}}, L.V{5n}}, L.V{6n}}}}], L.V{0n}, L.P{L.P{L.V{2n}, L.P{L.V{3n}, L.P{L.P{L.V{4n}, L.V{4n}}, L.V{5n}}}}, L.V{6n}}, (exp.put.labs(x, t, t, p), (hp, {==}))))
     case Nt.Exp.if{+op, +x, +y, +a, +b}:
       +u = Cd.Exp.next(x, True{}, t)
       +ok = Cd.Exp.ok2(x, True{}, t)
@@ -1231,10 +1177,8 @@ def exp.put.labs(e: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.Out) ->
         %go.labs(Cd.Out.count(r), m) : {Nat.is_le(Out.labs(h), Nat.add(Exp.labs(a), _)) == True{} : Bool}
         exp.put.labs(a, d, t, gm)
       +hh : {Nat.is_le(Out.labs(h), Nat.add(Exp.labs(a), Nat.add(Exp.labs(b), Out.labs(r)))) == True{} : Bool} =
-        Li.lin([Out.labs(h), Out.labs(m), Exp.labs(a), Exp.labs(b), Out.labs(r)],
-          [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{1n}}},
-           Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}],
-          Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}, {==}, (hh0, (hm, {==})))
+        L.le([Out.labs(h), Out.labs(m), Exp.labs(a), Exp.labs(b), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{2n}, L.V{1n}}},
+           L.F{L.V{1n}, L.P{L.V{3n}, L.V{4n}}}], L.V{0n}, L.P{L.V{2n}, L.P{L.V{3n}, L.V{4n}}}, (hh0, (hm, {==})))
       +hss : {Nat.is_le(Steps.labs(ss), Nat.add(Test.labs(op), Nat.add(Nat.add(Exp.ref.labs(x), Exp.ref.labs(x)), Exp.ref.labs(y)))) == True{} : Bool} =
         %exp.ref.labs(x, True{}, t) :
           {Nat.is_le(Steps.labs(ss), Nat.add(Test.labs(op), Nat.add(Nat.add(_, _), Exp.ref.labs(y)))) == True{} : Bool}
@@ -1246,41 +1190,25 @@ def exp.put.labs(e: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.Out) ->
       +hq : {Nat.is_le(Out.labs(q), bq) == True{} : Bool} =
         %Equal.sym(Nat, Out.labs(q), Nat.add(Steps.labs(ss), Out.labs(h)), steps.put.labs(ss, Cd.Out.count(h), Cd.Out.count(m), h)) :
           {Nat.is_le(_, bq) == True{} : Bool}
-        Li.lin([Steps.labs(ss), Out.labs(h), Test.labs(op), Exp.ref.labs(x), Exp.ref.labs(y), Exp.labs(a), Exp.labs(b), Out.labs(r)],
-          [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{3n}}, Li.Ex.v{4n}}}},
-           Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{7n}}}}],
-          Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}},
-          Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{3n}}, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{7n}}}}},
-          {==}, (hss, (hh, {==})))
+        L.le([Steps.labs(ss), Out.labs(h), Test.labs(op), Exp.ref.labs(x), Exp.ref.labs(y), Exp.labs(a), Exp.labs(b), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{2n}, L.P{L.P{L.V{3n}, L.V{3n}}, L.V{4n}}}},
+           L.F{L.V{1n}, L.P{L.V{5n}, L.P{L.V{6n}, L.V{7n}}}}], L.P{L.V{0n}, L.V{1n}}, L.P{L.V{2n}, L.P{L.P{L.P{L.V{3n}, L.V{3n}}, L.V{4n}}, L.P{L.V{5n}, L.P{L.V{6n}, L.V{7n}}}}}, (hss, (hh, {==})))
       +bp = Nat.add(Exp.labs(y), bq)
       +hp : {Nat.is_le(Out.labs(p), bp) == True{} : Bool} =
         pick.out.le(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(y, ok)), q, Cd.Exp.put(y, u, u, q), bp,
-          Li.lin([Out.labs(q), Exp.labs(y), bq],
-            [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{2n}}],
-            Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, {==}, (hq, {==})),
-          Li.lin([Out.labs(Cd.Exp.put(y, u, u, q)), Out.labs(q), Exp.labs(y), bq],
-            [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{1n}}},
-             Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{3n}}],
-            Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, {==}, (exp.put.labs(y, u, u, q), (hq, {==}))))
+          L.le([Out.labs(q), Exp.labs(y), bq], [L.F{L.V{0n}, L.V{2n}}], L.V{0n}, L.P{L.V{1n}, L.V{2n}}, (hq, {==})),
+          L.le([Out.labs(Cd.Exp.put(y, u, u, q)), Out.labs(q), Exp.labs(y), bq], [L.F{L.V{0n}, L.P{L.V{2n}, L.V{1n}}},
+             L.F{L.V{1n}, L.V{3n}}], L.V{0n}, L.P{L.V{2n}, L.V{3n}}, (exp.put.labs(y, u, u, q), (hq, {==}))))
       +bnd = Nat.add(Exp.labs(Nt.Exp.if{op, x, y, a, b}), Out.labs(r))
       pick.out.le(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, True{})), p, Cd.Exp.put(x, t, t, p), bnd,
-        Li.lin([Out.labs(p), Exp.labs(x), Exp.labs(y), Test.labs(op), Exp.ref.labs(x), Exp.ref.labs(y), Exp.labs(a), Exp.labs(b), Out.labs(r)],
-          [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{4n}}, Li.Ex.v{5n}}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.add{Li.Ex.v{7n}, Li.Ex.v{8n}}}}}}}],
-          Li.Ex.v{0n},
-          Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{4n}}, Li.Ex.v{5n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{7n}}}}}}, Li.Ex.v{8n}},
-          {==}, (hp, {==})),
-        Li.lin([Out.labs(Cd.Exp.put(x, t, t, p)), Out.labs(p), Exp.labs(x), Exp.labs(y), Test.labs(op), Exp.ref.labs(x), Exp.ref.labs(y), Exp.labs(a), Exp.labs(b), Out.labs(r)],
-          [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{1n}}},
-           Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{5n}}, Li.Ex.v{6n}}, Li.Ex.add{Li.Ex.v{7n}, Li.Ex.add{Li.Ex.v{8n}, Li.Ex.v{9n}}}}}}}],
-          Li.Ex.v{0n},
-          Li.Ex.add{Li.Ex.add{Li.Ex.v{4n}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{5n}}, Li.Ex.v{6n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{7n}, Li.Ex.v{8n}}}}}}, Li.Ex.v{9n}},
-          {==}, (exp.put.labs(x, t, t, p), (hp, {==}))))
+        L.le([Out.labs(p), Exp.labs(x), Exp.labs(y), Test.labs(op), Exp.ref.labs(x), Exp.ref.labs(y), Exp.labs(a), Exp.labs(b), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{2n}, L.P{L.V{3n}, L.P{L.P{L.P{L.V{4n}, L.V{4n}}, L.V{5n}}, L.P{L.V{6n}, L.P{L.V{7n}, L.V{8n}}}}}}}], L.V{0n}, L.P{L.P{L.V{3n}, L.P{L.P{L.P{L.V{4n}, L.V{4n}}, L.V{5n}}, L.P{L.V{1n}, L.P{L.V{2n}, L.P{L.V{6n}, L.V{7n}}}}}}, L.V{8n}}, (hp, {==})),
+        L.le([Out.labs(Cd.Exp.put(x, t, t, p)), Out.labs(p), Exp.labs(x), Exp.labs(y), Test.labs(op), Exp.ref.labs(x), Exp.ref.labs(y), Exp.labs(a), Exp.labs(b), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{2n}, L.V{1n}}},
+           L.F{L.V{1n}, L.P{L.V{3n}, L.P{L.V{4n}, L.P{L.P{L.P{L.V{5n}, L.V{5n}}, L.V{6n}}, L.P{L.V{7n}, L.P{L.V{8n}, L.V{9n}}}}}}}], L.V{0n}, L.P{L.P{L.V{4n}, L.P{L.P{L.P{L.V{5n}, L.V{5n}}, L.V{6n}}, L.P{L.V{2n}, L.P{L.V{3n}, L.P{L.V{7n}, L.V{8n}}}}}}, L.V{9n}}, (exp.put.labs(x, t, t, p), (hp, {==}))))
 
 def exp.need.labs(+e: Nt.Exp, +ok: Bool, +t: Nat, +r: Cd.Out) ->
   {Nat.is_le(Out.labs(Cd.Exp.need(e, ok, t, r)), Nat.add(Exp.labs(e), Out.labs(r))) == True{} : Bool}:
   pick.out.le(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(e, ok)), r, Cd.Exp.put(e, t, t, r),
     Nat.add(Exp.labs(e), Out.labs(r)),
-    Li.lin([Exp.labs(e), Out.labs(r)], Nil{}, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, {==}, {==}),
+    L.le([Exp.labs(e), Out.labs(r)], Nil{}, L.V{1n}, L.P{L.V{0n}, L.V{1n}}, {==}),
     exp.put.labs(e, t, t, r))
 
 def args.one.labs(+one: Ma.Op, +x: Nt.Exp, +i: Nat, +t: Nat, +r: Cd.Out) ->
@@ -1293,12 +1221,9 @@ def args.one.labs(+one: Ma.Op, +x: Nt.Exp, +i: Nat, +t: Nat, +r: Cd.Out) ->
   +ho : {Nat.is_le(Out.labs(o), Nat.add(Exp.ref.labs(x), Out.labs(r))) == True{} : Bool} =
     %Equal.sym(Nat, Out.labs(o), Nat.add(Nat.add(Exp.ref.labs(x), 0n), Out.labs(r)), eo) :
       {Nat.is_le(_, Nat.add(Exp.ref.labs(x), Out.labs(r))) == True{} : Bool}
-    Li.lin([Exp.ref.labs(x), Out.labs(r)], Nil{}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, {==}, {==})
-  Li.lin([Out.labs(Cd.Exp.need(x, True{}, t, o)), Out.labs(o), Exp.labs(x), Exp.ref.labs(x), Out.labs(r)],
-    [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{1n}}},
-     Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}],
-    Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, Li.Ex.v{4n}}, {==},
-    (exp.need.labs(x, True{}, t, o), (ho, {==})))
+    L.le([Exp.ref.labs(x), Out.labs(r)], Nil{}, L.P{L.P{L.V{0n}, L.C{0n}}, L.V{1n}}, L.P{L.V{0n}, L.V{1n}}, {==})
+  L.le([Out.labs(Cd.Exp.need(x, True{}, t, o)), Out.labs(o), Exp.labs(x), Exp.ref.labs(x), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{2n}, L.V{1n}}},
+     L.F{L.V{1n}, L.P{L.V{3n}, L.V{4n}}}], L.V{0n}, L.P{L.P{L.V{2n}, L.V{3n}}, L.V{4n}}, (exp.need.labs(x, True{}, t, o), (ho, {==})))
 
 def args.two.labs(+two: Ma.Op, +x: Nt.Exp, +y: Nt.Exp, +i: Nat, +t: Nat, +r: Cd.Out) ->
   {Nat.is_le(Out.labs(Cd.Args.two(two, x, y, i, t, r)), Nat.add(Exp.arg.labs(x), Nat.add(Exp.arg.labs(y), Out.labs(r)))) == True{} : Bool}:
@@ -1316,12 +1241,9 @@ def args.two.labs(+two: Ma.Op, +x: Nt.Exp, +y: Nt.Exp, +i: Nat, +t: Nat, +r: Cd.
       {Nat.is_le(_, Nat.add(Nat.add(Exp.ref.labs(x), Exp.ref.labs(y)), Out.labs(r))) == True{} : Bool}
     K.le.refl(Nat.add(Nat.add(Exp.ref.labs(x), Exp.ref.labs(y)), Out.labs(r)))
   +ny = Cd.Exp.need(y, ok, u, o)
-  Li.lin([Out.labs(Cd.Exp.need(x, True{}, t, ny)), Out.labs(ny), Out.labs(o), Exp.labs(x), Exp.ref.labs(x), Exp.labs(y), Exp.ref.labs(y), Out.labs(r)],
-    [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{1n}}},
-     Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{2n}}},
-     Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{6n}}, Li.Ex.v{7n}}}],
-    Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}, Li.Ex.v{7n}}},
-    {==}, (exp.need.labs(x, True{}, t, ny), (exp.need.labs(y, ok, u, o), (ho, {==}))))
+  L.le([Out.labs(Cd.Exp.need(x, True{}, t, ny)), Out.labs(ny), Out.labs(o), Exp.labs(x), Exp.ref.labs(x), Exp.labs(y), Exp.ref.labs(y), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{3n}, L.V{1n}}},
+     L.F{L.V{1n}, L.P{L.V{5n}, L.V{2n}}},
+     L.F{L.V{2n}, L.P{L.P{L.V{4n}, L.V{6n}}, L.V{7n}}}], L.V{0n}, L.P{L.P{L.V{3n}, L.V{4n}}, L.P{L.P{L.V{5n}, L.V{6n}}, L.V{7n}}}, (exp.need.labs(x, True{}, t, ny), (exp.need.labs(y, ok, u, o), (ho, {==}))))
 
 def jump.put.labs(es: List<&2, Nt.Exp>, +f: Cd.Word32, +i: Nat, +t: Nat, +r: Cd.Out) ->
   {Nat.is_le(Out.labs(Cd.Jump.put(es, f, i, t, r)), Nat.add(W32.labs(f), Nat.add(Exps.labs(es), Out.labs(r)))) == True{} : Bool}:
@@ -1331,8 +1253,7 @@ def jump.put.labs(es: List<&2, Nt.Exp>, +f: Cd.Word32, +i: Nat, +t: Nat, +r: Cd.
         Nat.add(Nat.add(W32.labs(f), 0n), Out.labs(r)),
         last.labs(Ma.Op.jump{}, Cd.Ref.any{}, Cd.Ref.any{}, 0n, f, r)) :
         {Nat.is_le(_, Nat.add(W32.labs(f), Out.labs(r))) == True{} : Bool}
-      Li.lin([W32.labs(f), Out.labs(r)], Nil{},
-        Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, {==}, {==})
+      L.le([W32.labs(f), Out.labs(r)], Nil{}, L.P{L.P{L.V{0n}, L.C{0n}}, L.V{1n}}, L.P{L.V{0n}, L.V{1n}}, {==})
     case Con{+x, Nil{}}:
       +o = Cd.Last(Ma.Op.jump_one{}, Cd.Exp.ref(x, False{}, t), Cd.Ref.any{}, i, f, r)
       +eo : {Out.labs(o) == Nat.add(Nat.add(W32.labs(f), Nat.add(Exp.ref.labs(x), 0n)), Out.labs(r)) : Nat} =
@@ -1342,14 +1263,9 @@ def jump.put.labs(es: List<&2, Nt.Exp>, +f: Cd.Word32, +i: Nat, +t: Nat, +r: Cd.
       +ho : {Nat.is_le(Out.labs(o), Nat.add(W32.labs(f), Nat.add(Exp.ref.labs(x), Out.labs(r)))) == True{} : Bool} =
         %Equal.sym(Nat, Out.labs(o), Nat.add(Nat.add(W32.labs(f), Nat.add(Exp.ref.labs(x), 0n)), Out.labs(r)), eo) :
           {Nat.is_le(_, Nat.add(W32.labs(f), Nat.add(Exp.ref.labs(x), Out.labs(r)))) == True{} : Bool}
-        Li.lin([W32.labs(f), Exp.ref.labs(x), Out.labs(r)], Nil{},
-          Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{0n}}}, Li.Ex.v{2n}},
-          Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, {==}, {==})
-      Li.lin([Out.labs(Cd.Exp.need(x, False{}, t, o)), Out.labs(o), W32.labs(f), Exp.labs(x), Exp.ref.labs(x), Out.labs(r)],
-        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{1n}}},
-         Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}}],
-        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}, Li.Ex.k{0n}}, Li.Ex.v{5n}}},
-        {==}, (exp.need.labs(x, False{}, t, o), (ho, {==})))
+        L.le([W32.labs(f), Exp.ref.labs(x), Out.labs(r)], Nil{}, L.P{L.P{L.V{0n}, L.P{L.V{1n}, L.C{0n}}}, L.V{2n}}, L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, {==})
+      L.le([Out.labs(Cd.Exp.need(x, False{}, t, o)), Out.labs(o), W32.labs(f), Exp.labs(x), Exp.ref.labs(x), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{3n}, L.V{1n}}},
+         L.F{L.V{1n}, L.P{L.V{2n}, L.P{L.V{4n}, L.V{5n}}}}], L.V{0n}, L.P{L.V{2n}, L.P{L.P{L.P{L.V{3n}, L.V{4n}}, L.C{0n}}, L.V{5n}}}, (exp.need.labs(x, False{}, t, o), (ho, {==})))
     case Con{+x, Con{+y, Nil{}}}:
       +u = Cd.Exp.next(x, False{}, t)
       +o = Cd.Last(Ma.Op.jump_two{}, Cd.Exp.ref(x, False{}, t), Cd.Exp.ref(y, False{}, u), i, f, r)
@@ -1362,23 +1278,15 @@ def jump.put.labs(es: List<&2, Nt.Exp>, +f: Cd.Word32, +i: Nat, +t: Nat, +r: Cd.
       +ho : {Nat.is_le(Out.labs(o), Nat.add(W32.labs(f), Nat.add(Nat.add(Exp.ref.labs(x), Exp.ref.labs(y)), Out.labs(r)))) == True{} : Bool} =
         %Equal.sym(Nat, Out.labs(o), Nat.add(Nat.add(W32.labs(f), Nat.add(Exp.ref.labs(x), Exp.ref.labs(y))), Out.labs(r)), eo) :
           {Nat.is_le(_, Nat.add(W32.labs(f), Nat.add(Nat.add(Exp.ref.labs(x), Exp.ref.labs(y)), Out.labs(r)))) == True{} : Bool}
-        Li.lin([W32.labs(f), Exp.ref.labs(x), Exp.ref.labs(y), Out.labs(r)], Nil{},
-          Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.v{3n}},
-          Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}}, {==}, {==})
+        L.le([W32.labs(f), Exp.ref.labs(x), Exp.ref.labs(y), Out.labs(r)], Nil{}, L.P{L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.V{3n}}, L.P{L.V{0n}, L.P{L.P{L.V{1n}, L.V{2n}}, L.V{3n}}}, {==})
       +ny = Cd.Exp.need(y, False{}, u, o)
-      Li.lin([Out.labs(Cd.Exp.need(x, False{}, t, ny)), Out.labs(ny), Out.labs(o), W32.labs(f), Exp.labs(x), Exp.ref.labs(x), Exp.labs(y), Exp.ref.labs(y), Out.labs(r)],
-        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{1n}}},
-         Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{2n}}},
-         Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{7n}}, Li.Ex.v{8n}}}}],
-        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{7n}}, Li.Ex.k{0n}}}, Li.Ex.v{8n}}},
-        {==}, (exp.need.labs(x, False{}, t, ny), (exp.need.labs(y, False{}, u, o), (ho, {==}))))
+      L.le([Out.labs(Cd.Exp.need(x, False{}, t, ny)), Out.labs(ny), Out.labs(o), W32.labs(f), Exp.labs(x), Exp.ref.labs(x), Exp.labs(y), Exp.ref.labs(y), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{4n}, L.V{1n}}},
+         L.F{L.V{1n}, L.P{L.V{6n}, L.V{2n}}},
+         L.F{L.V{2n}, L.P{L.V{3n}, L.P{L.P{L.V{5n}, L.V{7n}}, L.V{8n}}}}], L.V{0n}, L.P{L.V{3n}, L.P{L.P{L.P{L.V{4n}, L.V{5n}}, L.P{L.P{L.V{6n}, L.V{7n}}, L.C{0n}}}, L.V{8n}}}, (exp.need.labs(x, False{}, t, ny), (exp.need.labs(y, False{}, u, o), (ho, {==}))))
     case Con{+x, Con{+y, Con{+z, +rest}}}:
       +j = Cd.Jump.put(Con{z, rest}, f, 2n+i, t, r)
-      Li.lin([Out.labs(Cd.Args.two(Ma.Op.arg_two{}, x, y, i, t, j)), Out.labs(j), W32.labs(f), Exp.arg.labs(x), Exp.arg.labs(y), Exps.labs(Con{z, rest}), Out.labs(r)],
-        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{1n}}}},
-         Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}}],
-        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}, Li.Ex.v{6n}}},
-        {==}, (args.two.labs(Ma.Op.arg_two{}, x, y, i, t, j), (jump.put.labs(Con{z, rest}, f, 2n+i, t, r), {==})))
+      L.le([Out.labs(Cd.Args.two(Ma.Op.arg_two{}, x, y, i, t, j)), Out.labs(j), W32.labs(f), Exp.arg.labs(x), Exp.arg.labs(y), Exps.labs(Con{z, rest}), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{3n}, L.P{L.V{4n}, L.V{1n}}}},
+         L.F{L.V{1n}, L.P{L.V{2n}, L.P{L.V{5n}, L.V{6n}}}}], L.V{0n}, L.P{L.V{2n}, L.P{L.P{L.V{3n}, L.P{L.V{4n}, L.V{5n}}}, L.V{6n}}}, (args.two.labs(Ma.Op.arg_two{}, x, y, i, t, j), (jump.put.labs(Con{z, rest}, f, 2n+i, t, r), {==})))
 
 def goto.put.labs(es: List<&2, Nt.Exp>, +g: Nt.Exp, +n: Cd.Word32, +i: Nat, +t: Nat, +r: Cd.Out) ->
   {Nat.is_le(Out.labs(Cd.Goto.put(es, g, n, i, t, r)), Nat.add(W32.labs(n), Nat.add(Exp.arg.labs(g), Nat.add(Exps.labs(es), Out.labs(r))))) == True{} : Bool}:
@@ -1392,14 +1300,9 @@ def goto.put.labs(es: List<&2, Nt.Exp>, +g: Nt.Exp, +n: Cd.Word32, +i: Nat, +t: 
       +ho : {Nat.is_le(Out.labs(o), Nat.add(W32.labs(n), Nat.add(Exp.ref.labs(g), Out.labs(r)))) == True{} : Bool} =
         %Equal.sym(Nat, Out.labs(o), Nat.add(Nat.add(W32.labs(n), Nat.add(Exp.ref.labs(g), 0n)), Out.labs(r)), eo) :
           {Nat.is_le(_, Nat.add(W32.labs(n), Nat.add(Exp.ref.labs(g), Out.labs(r)))) == True{} : Bool}
-        Li.lin([W32.labs(n), Exp.ref.labs(g), Out.labs(r)], Nil{},
-          Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{0n}}}, Li.Ex.v{2n}},
-          Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, {==}, {==})
-      Li.lin([Out.labs(Cd.Exp.need(g, False{}, t, o)), Out.labs(o), W32.labs(n), Exp.labs(g), Exp.ref.labs(g), Out.labs(r)],
-        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{1n}}},
-         Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}}],
-        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}, Li.Ex.v{5n}}},
-        {==}, (exp.need.labs(g, False{}, t, o), (ho, {==})))
+        L.le([W32.labs(n), Exp.ref.labs(g), Out.labs(r)], Nil{}, L.P{L.P{L.V{0n}, L.P{L.V{1n}, L.C{0n}}}, L.V{2n}}, L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, {==})
+      L.le([Out.labs(Cd.Exp.need(g, False{}, t, o)), Out.labs(o), W32.labs(n), Exp.labs(g), Exp.ref.labs(g), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{3n}, L.V{1n}}},
+         L.F{L.V{1n}, L.P{L.V{2n}, L.P{L.V{4n}, L.V{5n}}}}], L.V{0n}, L.P{L.V{2n}, L.P{L.P{L.V{3n}, L.V{4n}}, L.V{5n}}}, (exp.need.labs(g, False{}, t, o), (ho, {==})))
     case Con{+y, Nil{}}:
       +u = Cd.Exp.next(g, False{}, t)
       +o = Cd.Last(Ma.Op.goto_one{}, Cd.Exp.ref(g, False{}, t), Cd.Exp.ref(y, False{}, u), i, n, r)
@@ -1412,30 +1315,19 @@ def goto.put.labs(es: List<&2, Nt.Exp>, +g: Nt.Exp, +n: Cd.Word32, +i: Nat, +t: 
       +ho : {Nat.is_le(Out.labs(o), Nat.add(W32.labs(n), Nat.add(Nat.add(Exp.ref.labs(g), Exp.ref.labs(y)), Out.labs(r)))) == True{} : Bool} =
         %Equal.sym(Nat, Out.labs(o), Nat.add(Nat.add(W32.labs(n), Nat.add(Exp.ref.labs(g), Exp.ref.labs(y))), Out.labs(r)), eo) :
           {Nat.is_le(_, Nat.add(W32.labs(n), Nat.add(Nat.add(Exp.ref.labs(g), Exp.ref.labs(y)), Out.labs(r)))) == True{} : Bool}
-        Li.lin([W32.labs(n), Exp.ref.labs(g), Exp.ref.labs(y), Out.labs(r)], Nil{},
-          Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.v{3n}},
-          Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}}, {==}, {==})
+        L.le([W32.labs(n), Exp.ref.labs(g), Exp.ref.labs(y), Out.labs(r)], Nil{}, L.P{L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.V{3n}}, L.P{L.V{0n}, L.P{L.P{L.V{1n}, L.V{2n}}, L.V{3n}}}, {==})
       +ny = Cd.Exp.need(y, False{}, u, o)
-      Li.lin([Out.labs(Cd.Exp.need(g, False{}, t, ny)), Out.labs(ny), Out.labs(o), W32.labs(n), Exp.labs(g), Exp.ref.labs(g), Exp.labs(y), Exp.ref.labs(y), Out.labs(r)],
-        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{1n}}},
-         Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{2n}}},
-         Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{7n}}, Li.Ex.v{8n}}}}],
-        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{7n}}, Li.Ex.k{0n}}, Li.Ex.v{8n}}}},
-        {==}, (exp.need.labs(g, False{}, t, ny), (exp.need.labs(y, False{}, u, o), (ho, {==}))))
+      L.le([Out.labs(Cd.Exp.need(g, False{}, t, ny)), Out.labs(ny), Out.labs(o), W32.labs(n), Exp.labs(g), Exp.ref.labs(g), Exp.labs(y), Exp.ref.labs(y), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{4n}, L.V{1n}}},
+         L.F{L.V{1n}, L.P{L.V{6n}, L.V{2n}}},
+         L.F{L.V{2n}, L.P{L.V{3n}, L.P{L.P{L.V{5n}, L.V{7n}}, L.V{8n}}}}], L.V{0n}, L.P{L.V{3n}, L.P{L.P{L.V{4n}, L.V{5n}}, L.P{L.P{L.P{L.V{6n}, L.V{7n}}, L.C{0n}}, L.V{8n}}}}, (exp.need.labs(g, False{}, t, ny), (exp.need.labs(y, False{}, u, o), (ho, {==}))))
     case Con{+x, Con{+y, Nil{}}}:
       +gt = Cd.Goto.put(Con{y, Nil{}}, g, n, 1n+i, t, r)
-      Li.lin([Out.labs(Cd.Args.one(Ma.Op.arg{}, x, i, t, gt)), Out.labs(gt), W32.labs(n), Exp.arg.labs(g), Exp.arg.labs(x), Exps.labs(Con{y, Nil{}}), Out.labs(r)],
-        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{1n}}},
-         Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}}}],
-        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}, Li.Ex.v{6n}}}},
-        {==}, (args.one.labs(Ma.Op.arg{}, x, i, t, gt), (goto.put.labs(Con{y, Nil{}}, g, n, 1n+i, t, r), {==})))
+      L.le([Out.labs(Cd.Args.one(Ma.Op.arg{}, x, i, t, gt)), Out.labs(gt), W32.labs(n), Exp.arg.labs(g), Exp.arg.labs(x), Exps.labs(Con{y, Nil{}}), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{4n}, L.V{1n}}},
+         L.F{L.V{1n}, L.P{L.V{2n}, L.P{L.V{3n}, L.P{L.V{5n}, L.V{6n}}}}}], L.V{0n}, L.P{L.V{2n}, L.P{L.V{3n}, L.P{L.P{L.V{4n}, L.V{5n}}, L.V{6n}}}}, (args.one.labs(Ma.Op.arg{}, x, i, t, gt), (goto.put.labs(Con{y, Nil{}}, g, n, 1n+i, t, r), {==})))
     case Con{+x, Con{+y, Con{+z, +rest}}}:
       +gt = Cd.Goto.put(Con{z, rest}, g, n, 2n+i, t, r)
-      Li.lin([Out.labs(Cd.Args.two(Ma.Op.arg_two{}, x, y, i, t, gt)), Out.labs(gt), W32.labs(n), Exp.arg.labs(g), Exp.arg.labs(x), Exp.arg.labs(y), Exps.labs(Con{z, rest}), Out.labs(r)],
-        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{1n}}}},
-         Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{7n}}}}}],
-        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{4n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}, Li.Ex.v{7n}}}},
-        {==}, (args.two.labs(Ma.Op.arg_two{}, x, y, i, t, gt), (goto.put.labs(Con{z, rest}, g, n, 2n+i, t, r), {==})))
+      L.le([Out.labs(Cd.Args.two(Ma.Op.arg_two{}, x, y, i, t, gt)), Out.labs(gt), W32.labs(n), Exp.arg.labs(g), Exp.arg.labs(x), Exp.arg.labs(y), Exps.labs(Con{z, rest}), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{4n}, L.P{L.V{5n}, L.V{1n}}}},
+         L.F{L.V{1n}, L.P{L.V{2n}, L.P{L.V{3n}, L.P{L.V{6n}, L.V{7n}}}}}], L.V{0n}, L.P{L.V{2n}, L.P{L.V{3n}, L.P{L.P{L.V{4n}, L.P{L.V{5n}, L.V{6n}}}, L.V{7n}}}}, (args.two.labs(Ma.Op.arg_two{}, x, y, i, t, gt), (goto.put.labs(Con{z, rest}, g, n, 2n+i, t, r), {==})))
 
 def call.put.labs(es: List<&2, Nt.Exp>, +f: Cd.Ref, +d: Nat, +i: Nat, +t: Nat, +r: Cd.Out) ->
   {Nat.is_le(Out.labs(Cd.Call.put(es, f, d, i, t, r)), Nat.add(Ref.labs(f), Nat.add(Exps.labs(es), Out.labs(r)))) == True{} : Bool}:
@@ -1460,25 +1352,16 @@ def call.put.labs(es: List<&2, Nt.Exp>, +f: Cd.Ref, +d: Nat, +i: Nat, +t: Nat, +
         %Equal.sym(Nat, Out.labs(o), Nat.add(Nat.add(Exp.ref.labs(x), Ref.labs(f)), Out.labs(r)), eo) :
           {Nat.is_le(_, Nat.add(Nat.add(Exp.ref.labs(x), Ref.labs(f)), Out.labs(r))) == True{} : Bool}
         K.le.refl(Nat.add(Nat.add(Exp.ref.labs(x), Ref.labs(f)), Out.labs(r)))
-      Li.lin([Out.labs(Cd.Exp.need(x, False{}, t, o)), Out.labs(o), Ref.labs(f), Exp.labs(x), Exp.ref.labs(x), Out.labs(r)],
-        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{1n}}},
-         Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{2n}}, Li.Ex.v{5n}}}],
-        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}, Li.Ex.k{0n}}, Li.Ex.v{5n}}},
-        {==}, (exp.need.labs(x, False{}, t, o), (ho, {==})))
+      L.le([Out.labs(Cd.Exp.need(x, False{}, t, o)), Out.labs(o), Ref.labs(f), Exp.labs(x), Exp.ref.labs(x), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{3n}, L.V{1n}}},
+         L.F{L.V{1n}, L.P{L.P{L.V{4n}, L.V{2n}}, L.V{5n}}}], L.V{0n}, L.P{L.V{2n}, L.P{L.P{L.P{L.V{3n}, L.V{4n}}, L.C{0n}}, L.V{5n}}}, (exp.need.labs(x, False{}, t, o), (ho, {==})))
     case Con{+x, Con{+y, Nil{}}}:
       +cl = Cd.Call.put(Con{y, Nil{}}, f, d, 1n+i, t, r)
-      Li.lin([Out.labs(Cd.Args.one(Ma.Op.call_arg{}, x, i, t, cl)), Out.labs(cl), Ref.labs(f), Exp.arg.labs(x), Exps.labs(Con{y, Nil{}}), Out.labs(r)],
-        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{1n}}},
-         Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}}],
-        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}, Li.Ex.v{5n}}},
-        {==}, (args.one.labs(Ma.Op.call_arg{}, x, i, t, cl), (call.put.labs(Con{y, Nil{}}, f, d, 1n+i, t, r), {==})))
+      L.le([Out.labs(Cd.Args.one(Ma.Op.call_arg{}, x, i, t, cl)), Out.labs(cl), Ref.labs(f), Exp.arg.labs(x), Exps.labs(Con{y, Nil{}}), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{3n}, L.V{1n}}},
+         L.F{L.V{1n}, L.P{L.V{2n}, L.P{L.V{4n}, L.V{5n}}}}], L.V{0n}, L.P{L.V{2n}, L.P{L.P{L.V{3n}, L.V{4n}}, L.V{5n}}}, (args.one.labs(Ma.Op.call_arg{}, x, i, t, cl), (call.put.labs(Con{y, Nil{}}, f, d, 1n+i, t, r), {==})))
     case Con{+x, Con{+y, Con{+z, +rest}}}:
       +cl = Cd.Call.put(Con{z, rest}, f, d, 2n+i, t, r)
-      Li.lin([Out.labs(Cd.Args.two(Ma.Op.call_arg_two{}, x, y, i, t, cl)), Out.labs(cl), Ref.labs(f), Exp.arg.labs(x), Exp.arg.labs(y), Exps.labs(Con{z, rest}), Out.labs(r)],
-        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{1n}}}},
-         Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}}],
-        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}, Li.Ex.v{6n}}},
-        {==}, (args.two.labs(Ma.Op.call_arg_two{}, x, y, i, t, cl), (call.put.labs(Con{z, rest}, f, d, 2n+i, t, r), {==})))
+      L.le([Out.labs(Cd.Args.two(Ma.Op.call_arg_two{}, x, y, i, t, cl)), Out.labs(cl), Ref.labs(f), Exp.arg.labs(x), Exp.arg.labs(y), Exps.labs(Con{z, rest}), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{3n}, L.P{L.V{4n}, L.V{1n}}}},
+         L.F{L.V{1n}, L.P{L.V{2n}, L.P{L.V{5n}, L.V{6n}}}}], L.V{0n}, L.P{L.V{2n}, L.P{L.P{L.V{3n}, L.P{L.V{4n}, L.V{5n}}}, L.V{6n}}}, (args.two.labs(Ma.Op.call_arg_two{}, x, y, i, t, cl), (call.put.labs(Con{z, rest}, f, d, 2n+i, t, r), {==})))
 
 def exps.need.labs(es: List<&2, Nt.Exp>, +t: Nat, +r: Cd.Out) ->
   {Nat.is_le(Out.labs(Cd.Exps.need(es, t, r)), Nat.add(Exps.only.labs(es), Out.labs(r))) == True{} : Bool}:
@@ -1487,11 +1370,8 @@ def exps.need.labs(es: List<&2, Nt.Exp>, +t: Nat, +r: Cd.Out) ->
       K.le.refl(Out.labs(r))
     case Con{+e, +rest}:
       +nx = Cd.Exps.need(rest, Cd.Exp.next(e, False{}, t), r)
-      Li.lin([Out.labs(Cd.Exp.need(e, False{}, t, nx)), Out.labs(nx), Exp.labs(e), Exps.only.labs(rest), Out.labs(r)],
-        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{1n}}},
-         Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}],
-        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, Li.Ex.v{4n}}, {==},
-        (exp.need.labs(e, False{}, t, nx), (exps.need.labs(rest, Cd.Exp.next(e, False{}, t), r), {==})))
+      L.le([Out.labs(Cd.Exp.need(e, False{}, t, nx)), Out.labs(nx), Exp.labs(e), Exps.only.labs(rest), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{2n}, L.V{1n}}},
+         L.F{L.V{1n}, L.P{L.V{3n}, L.V{4n}}}], L.V{0n}, L.P{L.P{L.V{2n}, L.V{3n}}, L.V{4n}}, (exp.need.labs(e, False{}, t, nx), (exps.need.labs(rest, Cd.Exp.next(e, False{}, t), r), {==})))
 
 def fields.put.labs(es: List<&2, Nt.Exp>, +i: Nat, +t: Nat, +r: Cd.Out) ->
   {Nat.is_le(Out.labs(Cd.Fields.put(es, i, t, r)), Nat.add(Exps.refs.labs(es), Out.labs(r))) == True{} : Bool}:
@@ -1518,11 +1398,7 @@ def fields.put.labs(es: List<&2, Nt.Exp>, +i: Nat, +t: Nat, +r: Cd.Out) ->
         {Nat.is_le(Nat.add(Nat.add(_, Ref.labs(Cd.Exp.ref(y, False{}, u))), Out.labs(fp)), Nat.add(Nat.add(Exp.ref.labs(x), Nat.add(Exp.ref.labs(y), Exps.refs.labs(rest))), Out.labs(r))) == True{} : Bool}
       %Equal.sym(Nat, Ref.labs(Cd.Exp.ref(y, False{}, u)), Exp.ref.labs(y), exp.ref.labs(y, False{}, u)) :
         {Nat.is_le(Nat.add(Nat.add(Exp.ref.labs(x), _), Out.labs(fp)), Nat.add(Nat.add(Exp.ref.labs(x), Nat.add(Exp.ref.labs(y), Exps.refs.labs(rest))), Out.labs(r))) == True{} : Bool}
-      Li.lin([Out.labs(fp), Exp.ref.labs(x), Exp.ref.labs(y), Exps.refs.labs(rest), Out.labs(r)],
-        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}],
-        Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.v{0n}},
-        Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, Li.Ex.v{4n}},
-        {==}, (fields.put.labs(rest, 2n+i, v, r), {==}))
+      L.le([Out.labs(fp), Exp.ref.labs(x), Exp.ref.labs(y), Exps.refs.labs(rest), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{3n}, L.V{4n}}}], L.P{L.P{L.V{1n}, L.V{2n}}, L.V{0n}}, L.P{L.P{L.V{1n}, L.P{L.V{2n}, L.V{3n}}}, L.V{4n}}, (fields.put.labs(rest, 2n+i, v, r), {==}))
 
 def exps.split(es: List<&2, Nt.Exp>) -> {Nat.add(Exps.only.labs(es), Exps.refs.labs(es)) == Exps.labs(es) : Nat}:
   match es:
@@ -1530,28 +1406,20 @@ def exps.split(es: List<&2, Nt.Exp>) -> {Nat.add(Exps.only.labs(es), Exps.refs.l
       {==}
     case Con{+e, +rest}:
       %exps.split(rest) : {Nat.add(Nat.add(Exp.labs(e), Exps.only.labs(rest)), Nat.add(Exp.ref.labs(e), Exps.refs.labs(rest))) == Nat.add(Nat.add(Exp.labs(e), Exp.ref.labs(e)), _) : Nat}
-      Li.lineq([Exp.labs(e), Exps.only.labs(rest), Exp.ref.labs(e), Exps.refs.labs(rest)],
-        Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}},
-        Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}}, {==})
+      L.eq([Exp.labs(e), Exps.only.labs(rest), Exp.ref.labs(e), Exps.refs.labs(rest)], [], L.P{L.P{L.V{0n}, L.V{1n}}, L.P{L.V{2n}, L.V{3n}}}, L.P{L.P{L.V{0n}, L.V{2n}}, L.P{L.V{1n}, L.V{3n}}}, {==})
 
 def cell.fields.gen(+es: List<&2, Nt.Exp>, +i: Nat, +r: Cd.Out) ->
   {Nat.is_le(Out.labs(Cd.Exps.need(es, i, Cd.Fields.put(es, 0n, i, r))), Nat.add(Exps.labs(es), Out.labs(r))) == True{} : Bool}:
   +fp = Cd.Fields.put(es, 0n, i, r)
   %exps.split(es) : {Nat.is_le(Out.labs(Cd.Exps.need(es, i, fp)), Nat.add(_, Out.labs(r))) == True{} : Bool}
-  Li.lin([Out.labs(Cd.Exps.need(es, i, fp)), Out.labs(fp), Exps.only.labs(es), Exps.refs.labs(es), Out.labs(r)],
-    [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{1n}}},
-     Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}],
-    Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, Li.Ex.v{4n}}, {==},
-    (exps.need.labs(es, i, fp), (fields.put.labs(es, 0n, i, r), {==})))
+  L.le([Out.labs(Cd.Exps.need(es, i, fp)), Out.labs(fp), Exps.only.labs(es), Exps.refs.labs(es), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{2n}, L.V{1n}}},
+     L.F{L.V{1n}, L.P{L.V{3n}, L.V{4n}}}], L.V{0n}, L.P{L.P{L.V{2n}, L.V{3n}}, L.V{4n}}, (exps.need.labs(es, i, fp), (fields.put.labs(es, 0n, i, r), {==})))
 
 def cell.fields.two(+x: Nt.Exp, +y: Nt.Exp, +i: Nat, +r: Cd.Out) ->
   {Nat.is_le(Out.labs(Cd.Exp.need(x, True{}, i, Cd.Exp.need(y, Cd.Exp.ok2(x, True{}, i), Cd.Exp.next(x, True{}, i),
     Cd.Put(Ma.Op.cell_two{}, Cd.Exp.ref(x, True{}, i), Cd.Exp.ref(y, Cd.Exp.ok2(x, True{}, i), Cd.Exp.next(x, True{}, i)), 0n, r)))),
     Nat.add(Exps.labs([x, y]), Out.labs(r))) == True{} : Bool}:
-  Li.lin([Out.labs(Cd.Args.two(Ma.Op.cell_two{}, x, y, 0n, i, r)), Exp.arg.labs(x), Exp.arg.labs(y), Out.labs(r)],
-    [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}],
-    Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{0n}}}, Li.Ex.v{3n}},
-    {==}, (args.two.labs(Ma.Op.cell_two{}, x, y, 0n, i, r), {==}))
+  L.le([Out.labs(Cd.Args.two(Ma.Op.cell_two{}, x, y, 0n, i, r)), Exp.arg.labs(x), Exp.arg.labs(y), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{1n}, L.P{L.V{2n}, L.V{3n}}}}], L.V{0n}, L.P{L.P{L.V{1n}, L.P{L.V{2n}, L.C{0n}}}, L.V{3n}}, (args.two.labs(Ma.Op.cell_two{}, x, y, 0n, i, r), {==}))
 
 def cell.fields.labs(ty: Nt.Cell, es: List<&2, Nt.Exp>, +i: Nat, +r: Cd.Out) ->
   {Nat.is_le(Out.labs(Cd.Cell.fields(ty, es, i, r)), Nat.add(Exps.labs(es), Out.labs(r))) == True{} : Bool}:
@@ -1572,16 +1440,11 @@ def cell.fields.labs(ty: Nt.Cell, es: List<&2, Nt.Exp>, +i: Nat, +r: Cd.Out) ->
       +ho2 : {Nat.is_le(Out.labs(o2), Nat.add(Exp.ref.labs(y), Nat.add(Exp.ref.labs(x), Out.labs(r)))) == True{} : Bool} =
         %Equal.sym(Nat, Out.labs(o2), Nat.add(Nat.add(Exp.ref.labs(y), 0n), Nat.add(Exp.ref.labs(x), Out.labs(r))), eo2) :
           {Nat.is_le(_, Nat.add(Exp.ref.labs(y), Nat.add(Exp.ref.labs(x), Out.labs(r)))) == True{} : Bool}
-        Li.lin([Exp.ref.labs(y), Exp.ref.labs(x), Out.labs(r)], Nil{},
-          Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}},
-          Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, {==}, {==})
+        L.le([Exp.ref.labs(y), Exp.ref.labs(x), Out.labs(r)], Nil{}, L.P{L.P{L.V{0n}, L.C{0n}}, L.P{L.V{1n}, L.V{2n}}}, L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, {==})
       +ny = Cd.Exp.need(y, True{}, u, o2)
-      Li.lin([Out.labs(Cd.Exp.need(x, False{}, i, ny)), Out.labs(ny), Out.labs(o2), Exp.labs(x), Exp.ref.labs(x), Exp.labs(y), Exp.ref.labs(y), Out.labs(r)],
-        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{1n}}},
-         Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{2n}}},
-         Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{7n}}}}],
-        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}, Li.Ex.k{0n}}}, Li.Ex.v{7n}},
-        {==}, (exp.need.labs(x, False{}, i, ny), (exp.need.labs(y, True{}, u, o2), (ho2, {==}))))
+      L.le([Out.labs(Cd.Exp.need(x, False{}, i, ny)), Out.labs(ny), Out.labs(o2), Exp.labs(x), Exp.ref.labs(x), Exp.labs(y), Exp.ref.labs(y), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{3n}, L.V{1n}}},
+         L.F{L.V{1n}, L.P{L.V{5n}, L.V{2n}}},
+         L.F{L.V{2n}, L.P{L.V{6n}, L.P{L.V{4n}, L.V{7n}}}}], L.V{0n}, L.P{L.P{L.P{L.V{3n}, L.V{4n}}, L.P{L.P{L.V{5n}, L.V{6n}}, L.C{0n}}}, L.V{7n}}, (exp.need.labs(x, False{}, i, ny), (exp.need.labs(y, True{}, u, o2), (ho2, {==}))))
     case Nt.Cell.pair{Bk.Quan.Q1{}} Con{+x, Con{+y, Nil{}}}:
       cell.fields.two(x, y, i, r)
     case Nt.Cell.pair{Bk.Quan.Q2{}} Con{+x, Con{+y, Nil{}}}:
@@ -1657,22 +1520,16 @@ def cell.put.labs(+t: Nt.Cell, +es: List<&2, Nt.Exp>, +n: Nat, +r: Cd.Out) ->
     %Equal.sym(Nat, Out.labs(o), Nat.add(Cell.labs(t), Out.labs(r)), eo) :
       {Nat.is_le(_, Nat.add(Cell.labs(t), Out.labs(r))) == True{} : Bool}
     K.le.refl(Nat.add(Cell.labs(t), Out.labs(r)))
-  Li.lin([Out.labs(Cd.Cell.fields(t, es, n, o)), Out.labs(o), Cell.labs(t), Exps.labs(es), Out.labs(r)],
-    [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{1n}}},
-     Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{4n}}}],
-    Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}, {==},
-    (cell.fields.labs(t, es, n, o), (ho, {==})))
+  L.le([Out.labs(Cd.Cell.fields(t, es, n, o)), Out.labs(o), Cell.labs(t), Exps.labs(es), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{3n}, L.V{1n}}},
+     L.F{L.V{1n}, L.P{L.V{2n}, L.V{4n}}}], L.V{0n}, L.P{L.V{2n}, L.P{L.V{3n}, L.V{4n}}}, (cell.fields.labs(t, es, n, o), (ho, {==})))
 
 def ins.code.labs(c: Nt.Ins, +n: Nat, +r: Cd.Out) ->
   {Nat.is_le(Out.labs(Cd.Ins.code(c, n, r)), Nat.add(Ins.labs(c), Out.labs(r))) == True{} : Bool}:
   match c:
     case Nt.Ins.let{+e, +d}:
       +cd = Cd.Ins.code(d, 1n+n, r)
-      Li.lin([Out.labs(Cd.Exp.put(e, n, n, cd)), Out.labs(cd), Exp.labs(e), Ins.labs(d), Out.labs(r)],
-        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{1n}}},
-         Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}],
-        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, Li.Ex.v{4n}}, {==},
-        (exp.put.labs(e, n, n, cd), (ins.code.labs(d, 1n+n, r), {==})))
+      L.le([Out.labs(Cd.Exp.put(e, n, n, cd)), Out.labs(cd), Exp.labs(e), Ins.labs(d), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{2n}, L.V{1n}}},
+         L.F{L.V{1n}, L.P{L.V{3n}, L.V{4n}}}], L.V{0n}, L.P{L.P{L.V{2n}, L.V{3n}}, L.V{4n}}, (exp.put.labs(e, n, n, cd), (ins.code.labs(d, 1n+n, r), {==})))
     case Nt.Ins.if{+o, +x, +y, +a, +b}:
       +u = Cd.Exp.next(x, True{}, n)
       +ok = Cd.Exp.ok2(x, True{}, n)
@@ -1695,36 +1552,22 @@ def ins.code.labs(c: Nt.Ins, +n: Nat, +r: Cd.Out) ->
         K.le.refl(Nat.add(Steps.labs(ss), Out.labs(h)))
       +hhm : {Nat.is_le(Out.labs(st), Nat.add(Test.labs(o), Nat.add(Nat.add(Nat.add(Exp.ref.labs(x), Exp.ref.labs(x)), Exp.ref.labs(y)),
         Nat.add(Ins.labs(a), Nat.add(Ins.labs(b), Out.labs(r)))))) == True{} : Bool} =
-        Li.lin([Out.labs(st), Steps.labs(ss), Out.labs(h), Out.labs(m), Test.labs(o), Exp.ref.labs(x), Exp.ref.labs(y), Ins.labs(a), Ins.labs(b), Out.labs(r)],
-          [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}},
-           Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{5n}}, Li.Ex.v{6n}}}},
-           Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{7n}, Li.Ex.v{3n}}},
-           Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{8n}, Li.Ex.v{9n}}}],
-          Li.Ex.v{0n},
-          Li.Ex.add{Li.Ex.v{4n}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{5n}}, Li.Ex.v{6n}}, Li.Ex.add{Li.Ex.v{7n}, Li.Ex.add{Li.Ex.v{8n}, Li.Ex.v{9n}}}}},
-          {==}, (hst, (hss, (ins.code.labs(a, n, m), (ins.code.labs(b, n, r), {==})))))
-      Li.lin([Out.labs(Cd.Exp.need(x, True{}, n, ny)), Out.labs(ny), Out.labs(st), Test.labs(o), Exp.ref.labs(x), Exp.ref.labs(y), Exp.labs(x), Exp.labs(y), Ins.labs(a), Ins.labs(b), Out.labs(r)],
-        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{1n}}},
-         Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{7n}, Li.Ex.v{2n}}},
-         Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{4n}}, Li.Ex.v{5n}}, Li.Ex.add{Li.Ex.v{8n}, Li.Ex.add{Li.Ex.v{9n}, Li.Ex.v{10n}}}}}}],
-        Li.Ex.v{0n},
-        Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{4n}}, Li.Ex.v{5n}}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.add{Li.Ex.v{7n}, Li.Ex.add{Li.Ex.v{8n}, Li.Ex.v{9n}}}}}}, Li.Ex.v{10n}},
-        {==}, (exp.need.labs(x, True{}, n, ny), (exp.need.labs(y, ok, u, st), (hhm, {==}))))
+        L.le([Out.labs(st), Steps.labs(ss), Out.labs(h), Out.labs(m), Test.labs(o), Exp.ref.labs(x), Exp.ref.labs(y), Ins.labs(a), Ins.labs(b), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{1n}, L.V{2n}}},
+           L.F{L.V{1n}, L.P{L.V{4n}, L.P{L.P{L.V{5n}, L.V{5n}}, L.V{6n}}}},
+           L.F{L.V{2n}, L.P{L.V{7n}, L.V{3n}}},
+           L.F{L.V{3n}, L.P{L.V{8n}, L.V{9n}}}], L.V{0n}, L.P{L.V{4n}, L.P{L.P{L.P{L.V{5n}, L.V{5n}}, L.V{6n}}, L.P{L.V{7n}, L.P{L.V{8n}, L.V{9n}}}}}, (hst, (hss, (ins.code.labs(a, n, m), (ins.code.labs(b, n, r), {==})))))
+      L.le([Out.labs(Cd.Exp.need(x, True{}, n, ny)), Out.labs(ny), Out.labs(st), Test.labs(o), Exp.ref.labs(x), Exp.ref.labs(y), Exp.labs(x), Exp.labs(y), Ins.labs(a), Ins.labs(b), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{6n}, L.V{1n}}},
+         L.F{L.V{1n}, L.P{L.V{7n}, L.V{2n}}},
+         L.F{L.V{2n}, L.P{L.V{3n}, L.P{L.P{L.P{L.V{4n}, L.V{4n}}, L.V{5n}}, L.P{L.V{8n}, L.P{L.V{9n}, L.V{10n}}}}}}], L.V{0n}, L.P{L.P{L.V{3n}, L.P{L.P{L.P{L.V{4n}, L.V{4n}}, L.V{5n}}, L.P{L.V{6n}, L.P{L.V{7n}, L.P{L.V{8n}, L.V{9n}}}}}}, L.V{10n}}, (exp.need.labs(x, True{}, n, ny), (exp.need.labs(y, ok, u, st), (hhm, {==}))))
     case Nt.Ins.cell{+t, +es, +d}:
       +cd = Cd.Ins.code(d, 1n+n, r)
-      Li.lin([Out.labs(Cd.Cell.put(t, es, n, cd)), Out.labs(cd), Cell.labs(t), Exps.labs(es), Ins.labs(d), Out.labs(r)],
-        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{1n}}}},
-         Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}],
-        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}, Li.Ex.v{5n}}, {==},
-        (cell.put.labs(t, es, n, cd), (ins.code.labs(d, 1n+n, r), {==})))
+      L.le([Out.labs(Cd.Cell.put(t, es, n, cd)), Out.labs(cd), Cell.labs(t), Exps.labs(es), Ins.labs(d), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{2n}, L.P{L.V{3n}, L.V{1n}}}},
+         L.F{L.V{1n}, L.P{L.V{4n}, L.V{5n}}}], L.V{0n}, L.P{L.P{L.V{2n}, L.P{L.V{3n}, L.V{4n}}}, L.V{5n}}, (cell.put.labs(t, es, n, cd), (ins.code.labs(d, 1n+n, r), {==})))
     case Nt.Ins.call{+u, +es, +d}:
       +cd = Cd.Ins.code(d, 1n+n, r)
       +rf : Cd.Ref = Cd.Ref.const{Cd.Word32.fn{Nt.Fn.rt{u}}, Cd.Word32.k{0}}
-      Li.lin([Out.labs(Cd.Call.put(es, rf, n, 0n, n, cd)), Out.labs(cd), Exps.labs(es), Ins.labs(d), Out.labs(r)],
-        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{1n}}},
-         Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}],
-        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, Li.Ex.v{4n}}, {==},
-        (call.put.labs(es, rf, n, 0n, n, cd), (ins.code.labs(d, 1n+n, r), {==})))
+      L.le([Out.labs(Cd.Call.put(es, rf, n, 0n, n, cd)), Out.labs(cd), Exps.labs(es), Ins.labs(d), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{2n}, L.V{1n}}},
+         L.F{L.V{1n}, L.P{L.V{3n}, L.V{4n}}}], L.V{0n}, L.P{L.P{L.V{2n}, L.V{3n}}, L.V{4n}}, (call.put.labs(es, rf, n, 0n, n, cd), (ins.code.labs(d, 1n+n, r), {==})))
     case Nt.Ins.fix{+o, +x, +y, +a, +f, +es, +d}:
       +u = Cd.Exp.next(x, True{}, n)
       +ok = Cd.Exp.ok2(x, True{}, n)
@@ -1761,27 +1604,17 @@ def ins.code.labs(c: Nt.Ins, +n: Nat, +r: Cd.Out) ->
           {Nat.is_le(_, Nat.add(Steps.labs(ss), Out.labs(h))) == True{} : Bool}
         K.le.refl(Nat.add(Steps.labs(ss), Out.labs(h)))
       +hh : {Nat.is_le(Out.labs(h), Nat.add(Exp.labs(a), Nat.add(Exps.labs(es), Nat.add(Ins.labs(d), Out.labs(r))))) == True{} : Bool} =
-        Li.lin([Out.labs(h), Out.labs(m), Out.labs(q), Exp.labs(a), Exps.labs(es), Ins.labs(d), Out.labs(r)],
-          [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{1n}}},
-           Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{2n}}},
-           Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}],
-          Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}},
-          {==}, (hh0, (hm0, (ins.code.labs(d, 1n+n, r), {==}))))
+        L.le([Out.labs(h), Out.labs(m), Out.labs(q), Exp.labs(a), Exps.labs(es), Ins.labs(d), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{3n}, L.V{1n}}},
+           L.F{L.V{1n}, L.P{L.V{4n}, L.V{2n}}},
+           L.F{L.V{2n}, L.P{L.V{5n}, L.V{6n}}}], L.V{0n}, L.P{L.V{3n}, L.P{L.V{4n}, L.P{L.V{5n}, L.V{6n}}}}, (hh0, (hm0, (ins.code.labs(d, 1n+n, r), {==}))))
       +bh = Nat.add(Exp.labs(a), Nat.add(Exps.labs(es), Nat.add(Ins.labs(d), Out.labs(r))))
       +hst2 : {Nat.is_le(Out.labs(st), Nat.add(Test.labs(o), Nat.add(Nat.add(Nat.add(Exp.ref.labs(x), Exp.ref.labs(x)), Exp.ref.labs(y)), bh))) == True{} : Bool} =
-        Li.lin([Out.labs(st), Steps.labs(ss), Out.labs(h), Test.labs(o), Exp.ref.labs(x), Exp.ref.labs(y), bh],
-          [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}},
-           Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{4n}}, Li.Ex.v{5n}}}},
-           Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{6n}}],
-          Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{4n}}, Li.Ex.v{5n}}, Li.Ex.v{6n}}},
-          {==}, (hst, (hss, (hh, {==}))))
-      Li.lin([Out.labs(Cd.Exp.need(x, True{}, n, ny)), Out.labs(ny), Out.labs(st), Test.labs(o), Exp.ref.labs(x), Exp.ref.labs(y), Exp.labs(x), Exp.labs(y), Exp.labs(a), Exps.labs(es), Ins.labs(d), Out.labs(r)],
-        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{1n}}},
-         Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{7n}, Li.Ex.v{2n}}},
-         Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{4n}}, Li.Ex.v{5n}}, Li.Ex.add{Li.Ex.v{8n}, Li.Ex.add{Li.Ex.v{9n}, Li.Ex.add{Li.Ex.v{10n}, Li.Ex.v{11n}}}}}}}],
-        Li.Ex.v{0n},
-        Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{4n}}, Li.Ex.v{5n}}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.add{Li.Ex.v{7n}, Li.Ex.add{Li.Ex.v{8n}, Li.Ex.add{Li.Ex.v{9n}, Li.Ex.v{10n}}}}}}}, Li.Ex.v{11n}},
-        {==}, (exp.need.labs(x, True{}, n, ny), (exp.need.labs(y, ok, u, st), (hst2, {==}))))
+        L.le([Out.labs(st), Steps.labs(ss), Out.labs(h), Test.labs(o), Exp.ref.labs(x), Exp.ref.labs(y), bh], [L.F{L.V{0n}, L.P{L.V{1n}, L.V{2n}}},
+           L.F{L.V{1n}, L.P{L.V{3n}, L.P{L.P{L.V{4n}, L.V{4n}}, L.V{5n}}}},
+           L.F{L.V{2n}, L.V{6n}}], L.V{0n}, L.P{L.V{3n}, L.P{L.P{L.P{L.V{4n}, L.V{4n}}, L.V{5n}}, L.V{6n}}}, (hst, (hss, (hh, {==}))))
+      L.le([Out.labs(Cd.Exp.need(x, True{}, n, ny)), Out.labs(ny), Out.labs(st), Test.labs(o), Exp.ref.labs(x), Exp.ref.labs(y), Exp.labs(x), Exp.labs(y), Exp.labs(a), Exps.labs(es), Ins.labs(d), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{6n}, L.V{1n}}},
+         L.F{L.V{1n}, L.P{L.V{7n}, L.V{2n}}},
+         L.F{L.V{2n}, L.P{L.V{3n}, L.P{L.P{L.P{L.V{4n}, L.V{4n}}, L.V{5n}}, L.P{L.V{8n}, L.P{L.V{9n}, L.P{L.V{10n}, L.V{11n}}}}}}}], L.V{0n}, L.P{L.P{L.V{3n}, L.P{L.P{L.P{L.V{4n}, L.V{4n}}, L.V{5n}}, L.P{L.V{6n}, L.P{L.V{7n}, L.P{L.V{8n}, L.P{L.V{9n}, L.V{10n}}}}}}}, L.V{11n}}, (exp.need.labs(x, True{}, n, ny), (exp.need.labs(y, ok, u, st), (hst2, {==}))))
     case Nt.Ins.store{+a, +i, +e, +d}:
       +u = Cd.Exp.next(a, False{}, n)
       +cd = Cd.Ins.code(d, n, r)
@@ -1797,13 +1630,10 @@ def ins.code.labs(c: Nt.Ins, +n: Nat, +r: Cd.Out) ->
         %Equal.sym(Nat, Out.labs(p), Nat.add(Nat.add(Exp.ref.labs(a), Exp.ref.labs(e)), Out.labs(cd)), ep) :
           {Nat.is_le(_, Nat.add(Nat.add(Exp.ref.labs(a), Exp.ref.labs(e)), Out.labs(cd))) == True{} : Bool}
         K.le.refl(Nat.add(Nat.add(Exp.ref.labs(a), Exp.ref.labs(e)), Out.labs(cd)))
-      Li.lin([Out.labs(Cd.Exp.need(a, False{}, n, ne)), Out.labs(ne), Out.labs(p), Out.labs(cd), Exp.labs(a), Exp.ref.labs(a), Exp.labs(e), Exp.ref.labs(e), Ins.labs(d), Out.labs(r)],
-        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{1n}}},
-         Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{2n}}},
-         Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{7n}}, Li.Ex.v{3n}}},
-         Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{8n}, Li.Ex.v{9n}}}],
-        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{7n}}, Li.Ex.v{8n}}}, Li.Ex.v{9n}},
-        {==}, (exp.need.labs(a, False{}, n, ne), (exp.need.labs(e, True{}, u, p), (hp, (ins.code.labs(d, n, r), {==})))))
+      L.le([Out.labs(Cd.Exp.need(a, False{}, n, ne)), Out.labs(ne), Out.labs(p), Out.labs(cd), Exp.labs(a), Exp.ref.labs(a), Exp.labs(e), Exp.ref.labs(e), Ins.labs(d), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{4n}, L.V{1n}}},
+         L.F{L.V{1n}, L.P{L.V{6n}, L.V{2n}}},
+         L.F{L.V{2n}, L.P{L.P{L.V{5n}, L.V{7n}}, L.V{3n}}},
+         L.F{L.V{3n}, L.P{L.V{8n}, L.V{9n}}}], L.V{0n}, L.P{L.P{L.P{L.V{4n}, L.V{5n}}, L.P{L.P{L.V{6n}, L.V{7n}}, L.V{8n}}}, L.V{9n}}, (exp.need.labs(a, False{}, n, ne), (exp.need.labs(e, True{}, u, p), (hp, (ins.code.labs(d, n, r), {==})))))
     case Nt.Ins.set{+i, +e, +d}:
       +cd = Cd.Ins.code(d, n, r)
       +p = Cd.Reg.put(U32.add(8, U32.from_nat(i)), Cd.Exp.ref(e, True{}, n), cd)
@@ -1815,12 +1645,9 @@ def ins.code.labs(c: Nt.Ins, +n: Nat, +r: Cd.Out) ->
         %Equal.sym(Nat, Out.labs(p), Nat.add(Exp.ref.labs(e), Out.labs(cd)), ep) :
           {Nat.is_le(_, Nat.add(Exp.ref.labs(e), Out.labs(cd))) == True{} : Bool}
         K.le.refl(Nat.add(Exp.ref.labs(e), Out.labs(cd)))
-      Li.lin([Out.labs(Cd.Exp.need(e, True{}, n, p)), Out.labs(p), Out.labs(cd), Exp.labs(e), Exp.ref.labs(e), Ins.labs(d), Out.labs(r)],
-        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{1n}}},
-         Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{2n}}},
-         Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}],
-        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}, Li.Ex.v{5n}}, Li.Ex.v{6n}},
-        {==}, (exp.need.labs(e, True{}, n, p), (hp, (ins.code.labs(d, n, r), {==}))))
+      L.le([Out.labs(Cd.Exp.need(e, True{}, n, p)), Out.labs(p), Out.labs(cd), Exp.labs(e), Exp.ref.labs(e), Ins.labs(d), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{3n}, L.V{1n}}},
+         L.F{L.V{1n}, L.P{L.V{4n}, L.V{2n}}},
+         L.F{L.V{2n}, L.P{L.V{5n}, L.V{6n}}}], L.V{0n}, L.P{L.P{L.P{L.V{3n}, L.V{4n}}, L.V{5n}}, L.V{6n}}, (exp.need.labs(e, True{}, n, p), (hp, (ins.code.labs(d, n, r), {==}))))
     case Nt.Ins.put{+a, +x, +e, +d}:
       +u = Cd.Exp.next(a, True{}, n)
       +ok = Cd.Exp.ok2(a, True{}, n)
@@ -1838,12 +1665,9 @@ def ins.code.labs(c: Nt.Ins, +n: Nat, +r: Cd.Out) ->
           {Nat.is_le(_, Nat.add(Exp.ref.labs(e), Out.labs(cd))) == True{} : Bool}
         K.le.refl(Nat.add(Exp.ref.labs(e), Out.labs(cd)))
       +hne : {Nat.is_le(Out.labs(ne), Nat.add(Exp.arg.labs(e), Nat.add(Ins.labs(d), Out.labs(r)))) == True{} : Bool} =
-        Li.lin([Out.labs(ne), Out.labs(p1), Out.labs(cd), Exp.labs(e), Exp.ref.labs(e), Ins.labs(d), Out.labs(r)],
-          [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{1n}}},
-           Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{2n}}},
-           Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}],
-          Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}},
-          {==}, (exp.need.labs(e, True{}, 1n+n, p1), (hp1, (ins.code.labs(d, n, r), {==}))))
+        L.le([Out.labs(ne), Out.labs(p1), Out.labs(cd), Exp.labs(e), Exp.ref.labs(e), Ins.labs(d), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{3n}, L.V{1n}}},
+           L.F{L.V{1n}, L.P{L.V{4n}, L.V{2n}}},
+           L.F{L.V{2n}, L.P{L.V{5n}, L.V{6n}}}], L.V{0n}, L.P{L.P{L.V{3n}, L.V{4n}}, L.P{L.V{5n}, L.V{6n}}}, (exp.need.labs(e, True{}, 1n+n, p1), (hp1, (ins.code.labs(d, n, r), {==}))))
       +eg1 : {Out.labs(g1) == Nat.add(Nat.add(Exp.ref.labs(a), Exp.ref.labs(x)), Out.labs(ne)) : Nat} =
         %exp.ref.labs(a, True{}, n) :
           {Out.labs(g1) == Nat.add(Nat.add(_, Exp.ref.labs(x)), Out.labs(ne)) : Nat}
@@ -1854,13 +1678,10 @@ def ins.code.labs(c: Nt.Ins, +n: Nat, +r: Cd.Out) ->
         %Equal.sym(Nat, Out.labs(g1), Nat.add(Nat.add(Exp.ref.labs(a), Exp.ref.labs(x)), Out.labs(ne)), eg1) :
           {Nat.is_le(_, Nat.add(Nat.add(Exp.ref.labs(a), Exp.ref.labs(x)), Out.labs(ne))) == True{} : Bool}
         K.le.refl(Nat.add(Nat.add(Exp.ref.labs(a), Exp.ref.labs(x)), Out.labs(ne)))
-      Li.lin([Out.labs(Cd.Exp.need(a, True{}, n, nx)), Out.labs(nx), Out.labs(g1), Out.labs(ne), Exp.labs(a), Exp.ref.labs(a), Exp.labs(x), Exp.ref.labs(x), Exp.arg.labs(e), Ins.labs(d), Out.labs(r)],
-        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{1n}}},
-         Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{2n}}},
-         Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{7n}}, Li.Ex.v{3n}}},
-         Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{8n}, Li.Ex.add{Li.Ex.v{9n}, Li.Ex.v{10n}}}}],
-        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{7n}}, Li.Ex.add{Li.Ex.v{8n}, Li.Ex.v{9n}}}}, Li.Ex.v{10n}},
-        {==}, (exp.need.labs(a, True{}, n, nx), (exp.need.labs(x, ok, u, g1), (hg1, (hne, {==})))))
+      L.le([Out.labs(Cd.Exp.need(a, True{}, n, nx)), Out.labs(nx), Out.labs(g1), Out.labs(ne), Exp.labs(a), Exp.ref.labs(a), Exp.labs(x), Exp.ref.labs(x), Exp.arg.labs(e), Ins.labs(d), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{4n}, L.V{1n}}},
+         L.F{L.V{1n}, L.P{L.V{6n}, L.V{2n}}},
+         L.F{L.V{2n}, L.P{L.P{L.V{5n}, L.V{7n}}, L.V{3n}}},
+         L.F{L.V{3n}, L.P{L.V{8n}, L.P{L.V{9n}, L.V{10n}}}}], L.V{0n}, L.P{L.P{L.P{L.V{4n}, L.V{5n}}, L.P{L.P{L.V{6n}, L.V{7n}}, L.P{L.V{8n}, L.V{9n}}}}, L.V{10n}}, (exp.need.labs(a, True{}, n, nx), (exp.need.labs(x, ok, u, g1), (hg1, (hne, {==})))))
     case Nt.Ins.grow{+e, +d}:
       +cd = Cd.Ins.code(d, 1n+n, r)
       +gr = Cd.Grow.put(1, Cd.Exp.ref(e, False{}, n), n, 1n+n, cd)
@@ -1872,12 +1693,9 @@ def ins.code.labs(c: Nt.Ins, +n: Nat, +r: Cd.Out) ->
         %Equal.sym(Nat, Out.labs(gr), Nat.add(Nat.add(Exp.ref.labs(e), Exp.ref.labs(e)), Out.labs(cd)), egr) :
           {Nat.is_le(_, Nat.add(Nat.add(Exp.ref.labs(e), Exp.ref.labs(e)), Out.labs(cd))) == True{} : Bool}
         K.le.refl(Nat.add(Nat.add(Exp.ref.labs(e), Exp.ref.labs(e)), Out.labs(cd)))
-      Li.lin([Out.labs(Cd.Exp.need(e, False{}, n, gr)), Out.labs(gr), Out.labs(cd), Exp.labs(e), Exp.ref.labs(e), Ins.labs(d), Out.labs(r)],
-        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{1n}}},
-         Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{4n}}, Li.Ex.v{2n}}},
-         Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}],
-        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{4n}}, Li.Ex.v{5n}}}, Li.Ex.v{6n}},
-        {==}, (exp.need.labs(e, False{}, n, gr), (hgr, (ins.code.labs(d, 1n+n, r), {==}))))
+      L.le([Out.labs(Cd.Exp.need(e, False{}, n, gr)), Out.labs(gr), Out.labs(cd), Exp.labs(e), Exp.ref.labs(e), Ins.labs(d), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{3n}, L.V{1n}}},
+         L.F{L.V{1n}, L.P{L.P{L.V{4n}, L.V{4n}}, L.V{2n}}},
+         L.F{L.V{2n}, L.P{L.V{5n}, L.V{6n}}}], L.V{0n}, L.P{L.P{L.V{3n}, L.P{L.P{L.V{4n}, L.V{4n}}, L.V{5n}}}, L.V{6n}}, (exp.need.labs(e, False{}, n, gr), (hgr, (ins.code.labs(d, 1n+n, r), {==}))))
     case Nt.Ins.flat_get{+e, +d}:
       +cd = Cd.Ins.code(d, 1n+n, r)
       +p = Cd.Give(Ma.Op.flat_get{}, Cd.Exp.ref(e, True{}, n), Cd.Ref.any{}, n, cd)
@@ -1888,13 +1706,10 @@ def ins.code.labs(c: Nt.Ins, +n: Nat, +r: Cd.Out) ->
       +hp : {Nat.is_le(Out.labs(p), Nat.add(Exp.ref.labs(e), Out.labs(cd))) == True{} : Bool} =
         %Equal.sym(Nat, Out.labs(p), Nat.add(Nat.add(Exp.ref.labs(e), 0n), Out.labs(cd)), ep) :
           {Nat.is_le(_, Nat.add(Exp.ref.labs(e), Out.labs(cd))) == True{} : Bool}
-        Li.lin([Exp.ref.labs(e), Out.labs(cd)], Nil{}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, {==}, {==})
-      Li.lin([Out.labs(Cd.Exp.need(e, True{}, n, p)), Out.labs(p), Out.labs(cd), Exp.labs(e), Exp.ref.labs(e), Ins.labs(d), Out.labs(r)],
-        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{1n}}},
-         Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{2n}}},
-         Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}],
-        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}, Li.Ex.v{5n}}, Li.Ex.v{6n}},
-        {==}, (exp.need.labs(e, True{}, n, p), (hp, (ins.code.labs(d, 1n+n, r), {==}))))
+        L.le([Exp.ref.labs(e), Out.labs(cd)], Nil{}, L.P{L.P{L.V{0n}, L.C{0n}}, L.V{1n}}, L.P{L.V{0n}, L.V{1n}}, {==})
+      L.le([Out.labs(Cd.Exp.need(e, True{}, n, p)), Out.labs(p), Out.labs(cd), Exp.labs(e), Exp.ref.labs(e), Ins.labs(d), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{3n}, L.V{1n}}},
+         L.F{L.V{1n}, L.P{L.V{4n}, L.V{2n}}},
+         L.F{L.V{2n}, L.P{L.V{5n}, L.V{6n}}}], L.V{0n}, L.P{L.P{L.P{L.V{3n}, L.V{4n}}, L.V{5n}}, L.V{6n}}, (exp.need.labs(e, True{}, n, p), (hp, (ins.code.labs(d, 1n+n, r), {==}))))
     case Nt.Ins.flat_set{+a, +e, +d}:
       +u = Cd.Exp.next(a, True{}, n)
       +ok = Cd.Exp.ok2(a, True{}, n)
@@ -1911,13 +1726,10 @@ def ins.code.labs(c: Nt.Ins, +n: Nat, +r: Cd.Out) ->
         %Equal.sym(Nat, Out.labs(p), Nat.add(Nat.add(Exp.ref.labs(a), Exp.ref.labs(e)), Out.labs(cd)), ep) :
           {Nat.is_le(_, Nat.add(Nat.add(Exp.ref.labs(a), Exp.ref.labs(e)), Out.labs(cd))) == True{} : Bool}
         K.le.refl(Nat.add(Nat.add(Exp.ref.labs(a), Exp.ref.labs(e)), Out.labs(cd)))
-      Li.lin([Out.labs(Cd.Exp.need(a, True{}, n, ne)), Out.labs(ne), Out.labs(p), Out.labs(cd), Exp.labs(a), Exp.ref.labs(a), Exp.labs(e), Exp.ref.labs(e), Ins.labs(d), Out.labs(r)],
-        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{1n}}},
-         Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{2n}}},
-         Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{7n}}, Li.Ex.v{3n}}},
-         Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{8n}, Li.Ex.v{9n}}}],
-        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{7n}}, Li.Ex.v{8n}}}, Li.Ex.v{9n}},
-        {==}, (exp.need.labs(a, True{}, n, ne), (exp.need.labs(e, ok, u, p), (hp, (ins.code.labs(d, n, r), {==})))))
+      L.le([Out.labs(Cd.Exp.need(a, True{}, n, ne)), Out.labs(ne), Out.labs(p), Out.labs(cd), Exp.labs(a), Exp.ref.labs(a), Exp.labs(e), Exp.ref.labs(e), Ins.labs(d), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{4n}, L.V{1n}}},
+         L.F{L.V{1n}, L.P{L.V{6n}, L.V{2n}}},
+         L.F{L.V{2n}, L.P{L.P{L.V{5n}, L.V{7n}}, L.V{3n}}},
+         L.F{L.V{3n}, L.P{L.V{8n}, L.V{9n}}}], L.V{0n}, L.P{L.P{L.P{L.V{4n}, L.V{5n}}, L.P{L.P{L.V{6n}, L.V{7n}}, L.V{8n}}}, L.V{9n}}, (exp.need.labs(a, True{}, n, ne), (exp.need.labs(e, ok, u, p), (hp, (ins.code.labs(d, n, r), {==})))))
     case Nt.Ins.flat_grow{+e, +d}:
       +cd = Cd.Ins.code(d, 1n+n, r)
       +gr = Cd.Grow.put(2, Cd.Exp.ref(e, False{}, n), n, 1n+n, cd)
@@ -1929,19 +1741,13 @@ def ins.code.labs(c: Nt.Ins, +n: Nat, +r: Cd.Out) ->
         %Equal.sym(Nat, Out.labs(gr), Nat.add(Nat.add(Exp.ref.labs(e), Exp.ref.labs(e)), Out.labs(cd)), egr) :
           {Nat.is_le(_, Nat.add(Nat.add(Exp.ref.labs(e), Exp.ref.labs(e)), Out.labs(cd))) == True{} : Bool}
         K.le.refl(Nat.add(Nat.add(Exp.ref.labs(e), Exp.ref.labs(e)), Out.labs(cd)))
-      Li.lin([Out.labs(Cd.Exp.need(e, False{}, n, gr)), Out.labs(gr), Out.labs(cd), Exp.labs(e), Exp.ref.labs(e), Ins.labs(d), Out.labs(r)],
-        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{1n}}},
-         Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{4n}}, Li.Ex.v{2n}}},
-         Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}],
-        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{4n}}, Li.Ex.v{5n}}}, Li.Ex.v{6n}},
-        {==}, (exp.need.labs(e, False{}, n, gr), (hgr, (ins.code.labs(d, 1n+n, r), {==}))))
+      L.le([Out.labs(Cd.Exp.need(e, False{}, n, gr)), Out.labs(gr), Out.labs(cd), Exp.labs(e), Exp.ref.labs(e), Ins.labs(d), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{3n}, L.V{1n}}},
+         L.F{L.V{1n}, L.P{L.P{L.V{4n}, L.V{4n}}, L.V{2n}}},
+         L.F{L.V{2n}, L.P{L.V{5n}, L.V{6n}}}], L.V{0n}, L.P{L.P{L.V{3n}, L.P{L.P{L.V{4n}, L.V{4n}}, L.V{5n}}}, L.V{6n}}, (exp.need.labs(e, False{}, n, gr), (hgr, (ins.code.labs(d, 1n+n, r), {==}))))
     case Nt.Ins.jump{+f, +es}:
       jump.put.labs(es, Cd.Word32.fn{f}, 0n, n, r)
     case Nt.Ins.goto{+e, +es}:
-      Li.lin([Out.labs(Cd.Goto.put(es, e, Cd.Word32.k{U32.from_nat(List.length(&2, Nt.Exp, es))}, 0n, n, r)), Exp.arg.labs(e), Exps.labs(es), Out.labs(r)],
-        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}],
-        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.v{3n}},
-        {==}, (goto.put.labs(es, e, Cd.Word32.k{U32.from_nat(List.length(&2, Nt.Exp, es))}, 0n, n, r), {==}))
+      L.le([Out.labs(Cd.Goto.put(es, e, Cd.Word32.k{U32.from_nat(List.length(&2, Nt.Exp, es))}, 0n, n, r)), Exp.arg.labs(e), Exps.labs(es), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{1n}, L.P{L.V{2n}, L.V{3n}}}}], L.V{0n}, L.P{L.P{L.V{1n}, L.V{2n}}, L.V{3n}}, (goto.put.labs(es, e, Cd.Word32.k{U32.from_nat(List.length(&2, Nt.Exp, es))}, 0n, n, r), {==}))
     case Nt.Ins.ret{+e}:
       +p = Cd.Put(Ma.Op.return{}, Cd.Exp.ref(e, True{}, n), Cd.Ref.any{}, 0n, r)
       +ep : {Out.labs(p) == Nat.add(Nat.add(Exp.ref.labs(e), 0n), Out.labs(r)) : Nat} =
@@ -1951,12 +1757,9 @@ def ins.code.labs(c: Nt.Ins, +n: Nat, +r: Cd.Out) ->
       +hp : {Nat.is_le(Out.labs(p), Nat.add(Exp.ref.labs(e), Out.labs(r))) == True{} : Bool} =
         %Equal.sym(Nat, Out.labs(p), Nat.add(Nat.add(Exp.ref.labs(e), 0n), Out.labs(r)), ep) :
           {Nat.is_le(_, Nat.add(Exp.ref.labs(e), Out.labs(r))) == True{} : Bool}
-        Li.lin([Exp.ref.labs(e), Out.labs(r)], Nil{}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, {==}, {==})
-      Li.lin([Out.labs(Cd.Exp.need(e, True{}, n, p)), Out.labs(p), Exp.labs(e), Exp.ref.labs(e), Out.labs(r)],
-        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{1n}}},
-         Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}],
-        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, Li.Ex.v{4n}},
-        {==}, (exp.need.labs(e, True{}, n, p), (hp, {==})))
+        L.le([Exp.ref.labs(e), Out.labs(r)], Nil{}, L.P{L.P{L.V{0n}, L.C{0n}}, L.V{1n}}, L.P{L.V{0n}, L.V{1n}}, {==})
+      L.le([Out.labs(Cd.Exp.need(e, True{}, n, p)), Out.labs(p), Exp.labs(e), Exp.ref.labs(e), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{2n}, L.V{1n}}},
+         L.F{L.V{1n}, L.P{L.V{3n}, L.V{4n}}}], L.V{0n}, L.P{L.P{L.V{2n}, L.V{3n}}, L.V{4n}}, (exp.need.labs(e, True{}, n, p), (hp, {==})))
     case Nt.Ins.trap{}:
       %Equal.sym(Nat, Out.labs(Cd.Host.put(6, Cd.Ref.any{}, Cd.Ref.any{}, r)), Out.labs(r),
         host.put.labs(6, Cd.Ref.any{}, Cd.Ref.any{}, r)) :
@@ -1985,10 +1788,7 @@ def funs.labs.le(fs: List<&2, Nt.Fun>) ->
         Nat.add(Body.labs(Cd.Fun.body(f)), Bodies.labs(Ls.Funs.bodies(rest, Nil{}))),
         bodies.labs.con(Cd.Fun.body(f), Ls.Funs.bodies(rest, Nil{}))) :
         {Nat.is_le(_, Nat.add(Fun.labs(f), Funs.labs(rest))) == True{} : Bool}
-      Li.lin([Body.labs(Cd.Fun.body(f)), Bodies.labs(Ls.Funs.bodies(rest, Nil{})), Fun.labs(f), Funs.labs(rest)],
-        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{3n}}],
-        Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, {==},
-        (fun.labs.le(f), (funs.labs.le(rest), {==})))
+      L.le([Body.labs(Cd.Fun.body(f)), Bodies.labs(Ls.Funs.bodies(rest, Nil{})), Fun.labs(f), Funs.labs(rest)], [L.F{L.V{0n}, L.V{2n}}, L.F{L.V{1n}, L.V{3n}}], L.P{L.V{0n}, L.V{1n}}, L.P{L.V{2n}, L.V{3n}}, (fun.labs.le(f), (funs.labs.le(rest), {==})))
 
 def rt.labs.bound(+y: Rt.Layout) ->
   {Nat.is_le(Funs.labs(Rt.Runtime.funs.of(y)), 2000n) == True{} : Bool}:

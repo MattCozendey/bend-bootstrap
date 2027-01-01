@@ -9,7 +9,7 @@ import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Shared/proofs/kit.bend as K
 import ../../Names/proof.bend as Np
-import ../../Runtime/proofs/gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 
 def Key() -> Data:
   List<&2, Word(8n)>
@@ -89,10 +89,10 @@ def one.true(b: Bool, -c: Bool, e: {c == True{} : Bool}) -> {Nat.is_le(One(b), O
   one.most(b)
 
 def later(+a: Nat, +a2: Nat, +b: Nat, +b2: Nat, h: {Nat.is_le(a, a2) == True{} : Bool}, g: {Nat.is_le(1n+b, b2) == True{} : Bool}) -> {Nat.is_le(1n+Nat.add(a, b), Nat.add(a2, b2)) == True{} : Bool}:
-  L.lin([a, a2, b, b2], L.P{L.C{1n}, L.P{L.V{0n}, L.V{2n}}}, L.P{L.V{1n}, L.V{3n}}, [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.C{1n}, L.V{2n}}, L.V{3n}}], (h, (g, Unit{})), {==})
+  L.le([a, a2, b, b2], [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.C{1n}, L.V{2n}}, L.V{3n}}], L.P{L.C{1n}, L.P{L.V{0n}, L.V{2n}}}, L.P{L.V{1n}, L.V{3n}}, (h, (g, {==})))
 
 def size.lo(+a: Nat, +a2: Nat, +b: Nat, h: {Nat.is_le(a2, 1n+a) == True{} : Bool}) -> {Nat.is_le(1n+Nat.add(a2, b), 2n+Nat.add(a, b)) == True{} : Bool}:
-  L.lin([a, a2, b], L.P{L.C{1n}, L.P{L.V{1n}, L.V{2n}}}, L.P{L.C{2n}, L.P{L.V{0n}, L.V{2n}}}, [L.F{L.V{1n}, L.P{L.C{1n}, L.V{0n}}}], (h, Unit{}), {==})
+  L.le([a, a2, b], [L.F{L.V{1n}, L.P{L.C{1n}, L.V{0n}}}], L.P{L.C{1n}, L.P{L.V{1n}, L.V{2n}}}, L.P{L.C{2n}, L.P{L.V{0n}, L.V{2n}}}, (h, {==}))
 
 def size.hi(+a: Nat, +b: Nat, +b2: Nat, h: {Nat.is_le(b2, 1n+b) == True{} : Bool}) -> {Nat.is_le(1n+Nat.add(a, b2), 2n+Nat.add(a, b)) == True{} : Bool}:
-  L.lin([a, b, b2], L.P{L.C{1n}, L.P{L.V{0n}, L.V{2n}}}, L.P{L.C{2n}, L.P{L.V{0n}, L.V{1n}}}, [L.F{L.V{2n}, L.P{L.C{1n}, L.V{1n}}}], (h, Unit{}), {==})
+  L.le([a, b, b2], [L.F{L.V{2n}, L.P{L.C{1n}, L.V{1n}}}], L.P{L.C{1n}, L.P{L.V{0n}, L.V{2n}}}, L.P{L.C{2n}, L.P{L.V{0n}, L.V{1n}}}, (h, {==}))

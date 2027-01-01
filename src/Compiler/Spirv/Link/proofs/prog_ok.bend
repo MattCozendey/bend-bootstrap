@@ -10,7 +10,7 @@ import ../../../Names/impl.bend as Nm
 import ../../../Names/proof.bend as Nmp
 import ../../../Native/impl.bend as Nt
 import ../../Machine/impl.bend as Ma
-import ../../Machine/proofs/floats/linear.bend as Li
+import ../../../../Shared/proofs/lin.bend as L
 import ../../Code/impl.bend as Cd
 import ../impl.bend as Lk
 import ./rel.bend as Re
@@ -137,7 +137,7 @@ def keys.to.places.distinct(+bs: List<&2, Cd.Body>, h: Nu.DistinctKeys(bs)) ->
 # 2. Structural bounds on Lk.Bodies.top and 24-bit Cap
 # ----------------------------------------------------
 
-def nat.le.max.l(a: Nat, b: Nat) -> Li.Le(a, Nat.max(a, b)):
+def nat.le.max.l(a: Nat, b: Nat) -> L.Le(a, Nat.max(a, b)):
   match a b:
     case 0n 0n:
       {==}
@@ -148,7 +148,7 @@ def nat.le.max.l(a: Nat, b: Nat) -> Li.Le(a, Nat.max(a, b)):
     case 1n+p 1n+q:
       nat.le.max.l(p, q)
 
-def nat.le.max.r(a: Nat, b: Nat) -> Li.Le(b, Nat.max(a, b)):
+def nat.le.max.r(a: Nat, b: Nat) -> L.Le(b, Nat.max(a, b)):
   match a b:
     case 0n _:
       K.le.refl(b)
@@ -158,7 +158,7 @@ def nat.le.max.r(a: Nat, b: Nat) -> Li.Le(b, Nat.max(a, b)):
       nat.le.max.r(p, q)
 
 # LAW: Bodies.top(bs, m) >= m
-def bodies.top.ge(bs: List<&2, Cd.Body>, +m: Nat) -> Li.Le(m, Lk.Bodies.top(bs, m)):
+def bodies.top.ge(bs: List<&2, Cd.Body>, +m: Nat) -> L.Le(m, Lk.Bodies.top(bs, m)):
   match bs:
     case Nil{}:
       K.le.refl(m)
@@ -172,7 +172,7 @@ def BodiesLocalsLe(bs: List<&2, Cd.Body>, +top: Nat) -> Data:
     case Nil{}:
       Unit
     case Con{Cd.Body{_, k, _, _}, rest}:
-      K.P2(Li.Le(k, top), BodiesLocalsLe(rest, top))
+      K.P2(L.Le(k, top), BodiesLocalsLe(rest, top))
 
 # LAW: every body in bs has locals <= Bodies.top(bs, m)
 def bodies.top.locals(bs: List<&2, Cd.Body>, +m: Nat) -> BodiesLocalsLe(bs, Lk.Bodies.top(bs, m)):
@@ -272,39 +272,39 @@ def cap.lt24.if(b: Bool, +most: U32, e: {U32.is_lt(most, 16777216) == b : Bool})
 def cap.lt24(+most: U32) -> {U32.is_lt(Cap(most), 16777216) == True{} : Bool}:
   cap.lt24.if(U32.is_lt(most, 16777216), most, {==})
 
-def nat.not.lt.le(a: Nat, b: Nat, h: {Nat.is_lt(a, b) == False{} : Bool}) -> Li.Le(b, a):
+def nat.not.lt.le(a: Nat, b: Nat, h: {Nat.is_lt(a, b) == False{} : Bool}) -> L.Le(b, a):
   match a b h:
     case _ 0n _:
       {==}
     case 0n 1n+q hf:
-      K.ft(Li.Le(1n+q, 0n), hf)
+      K.ft(L.Le(1n+q, 0n), hf)
     case 1n+p 1n++q h0:
       nat.not.lt.le(p, q, h0)
 
 def cap.le.most.if(b: Bool, +most: U32, +lo: U32, +hi: U32,
   +hlt: {U32.is_lt(lo, hi) == True{} : Bool},
   e: {U32.is_lt(most, hi) == b : Bool}) ->
-  Li.Le(U32.to_nat(Bool.pick(U32, b, most, lo)), U32.to_nat(most)):
+  L.Le(U32.to_nat(Bool.pick(U32, b, most, lo)), U32.to_nat(most)):
   match b e:
     case True{} _:
       K.le.refl(U32.to_nat(most))
     case False{} hf:
       +hnf : {Nat.is_lt(U32.to_nat(most), U32.to_nat(hi)) == False{} : Bool} =
         (%Na.lt.to(most, hi) : {_ == False{} : Bool}; hf)
-      +hge : Li.Le(U32.to_nat(hi), U32.to_nat(most)) = nat.not.lt.le(U32.to_nat(most), U32.to_nat(hi), hnf)
+      +hge : L.Le(U32.to_nat(hi), U32.to_nat(most)) = nat.not.lt.le(U32.to_nat(most), U32.to_nat(hi), hnf)
       K.le.trans(U32.to_nat(lo), U32.to_nat(hi), U32.to_nat(most),
         K.lt.weak(U32.to_nat(lo), U32.to_nat(hi), Nu.u32.lt.to_nat(lo, hi, hlt)), hge)
 
 def cap.le.most.gen(+most: U32, +lo: U32, +hi: U32, hlt: {U32.is_lt(lo, hi) == True{} : Bool}) ->
-  Li.Le(U32.to_nat(Bool.pick(U32, U32.is_lt(most, hi), most, lo)), U32.to_nat(most)):
+  L.Le(U32.to_nat(Bool.pick(U32, U32.is_lt(most, hi), most, lo)), U32.to_nat(most)):
   cap.le.most.if(U32.is_lt(most, hi), most, lo, hi, hlt, {==})
 
 # LAW: Cap(most) <= most for every U32 most
-def cap.le.most(+most: U32) -> Li.Le(U32.to_nat(Cap(most)), U32.to_nat(most)):
+def cap.le.most(+most: U32) -> L.Le(U32.to_nat(Cap(most)), U32.to_nat(most)):
   cap.le.most.gen(most, 16777215, 16777216, {==})
 
 # LAW: top <= Cap(most) implies N.fits(24n, top) == True
-def top.fits24(+top: Nat, +most: U32, +hle: Li.Le(top, U32.to_nat(Cap(most)))) -> {N.fits(24n, top) == True{} : Bool}:
+def top.fits24(+top: Nat, +most: U32, +hle: L.Le(top, U32.to_nat(Cap(most)))) -> {N.fits(24n, top) == True{} : Bool}:
   N.fits.le(24n, top, U32.to_nat(Cap(most)), hle, lt24.fits(Cap(most), cap.lt24(most)))
 
 # 3. Unpacking Lk.Bodies.code, Lk.Program.code.with, Lk.Program.code.box, Lk.Program.code
@@ -392,10 +392,10 @@ def ProgOkOf(+bs: List<&2, Cd.Body>, +all_bs: List<&2, Cd.Body>, +most: U32, +li
   +top = Lk.Bodies.top(bs, 8n)
   +ps = Lk.Places.of(all_bs, 5, Nm.Trie.empty{})
   +ls = Lk.Labels.of(all_bs, Lk.Labels.new())
-  K.P2(Li.Le(8n, top),
+  K.P2(L.Le(8n, top),
     K.P2(BodiesLocalsLe(bs, top),
       K.P2({N.fits(24n, top) == True{} : Bool},
-        K.P2(Li.Le(top, U32.to_nat(most)),
+        K.P2(L.Le(top, U32.to_nat(most)),
           K.P2({Lk.Bodies.lack(all_bs, ps) == False{} : Bool},
             K.P2({Lk.Labels.fit(ls) == True{} : Bool},
               K.P2(Nu.DistinctKeys(all_bs),
@@ -408,7 +408,7 @@ def ProgOk(regs: List<&2, Nt.Wd>, +bs: List<&2, Cd.Body>, +most: U32, +lim: U32,
   ProgOkOf(bs, Con{Cd.Out.body(Lk.Boot.out.of(regs, Lk.Frames.pages(U32.from_nat(top))), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), bs}}, most, lim, code)
 
 def program.code.fit.split(+bs: List<&2, Cd.Body>, +all_bs: List<&2, Cd.Body>, +most: U32, +lim: U32, +ws: List<&2, U32>, +code: List<&2, U32>,
-  +hle_cap: Li.Le(Lk.Bodies.top(bs, 8n), U32.to_nat(Cap(most))),
+  +hle_cap: L.Le(Lk.Bodies.top(bs, 8n), U32.to_nat(Cap(most))),
   hf: K.P2({Nat.is_le(List.length(&2, U32, ws), U32.to_nat(lim)) == True{} : Bool}, {code == ws : List<&2, U32>}),
   hbc: BodiesCodeOk(all_bs, U32.from_nat(Lk.Bodies.top(bs, 8n)), ws)) ->
   ProgOkOf(bs, all_bs, most, lim, code):
@@ -428,7 +428,7 @@ def program.code.fit.split(+bs: List<&2, Cd.Body>, +all_bs: List<&2, Cd.Body>, +
           (hlack, (hlfit, (hdist, (ecode, hlen_c))))))))
 
 def program.code.fit.of(+bs: List<&2, Cd.Body>, +all_bs: List<&2, Cd.Body>, +most: U32, +lim: U32, +code: List<&2, U32>,
-  +hle_cap: Li.Le(Lk.Bodies.top(bs, 8n), U32.to_nat(Cap(most))),
+  +hle_cap: L.Le(Lk.Bodies.top(bs, 8n), U32.to_nat(Cap(most))),
   hb: Sigma<&2, &2, List<&2, U32>, ws =>
     K.P2({Lk.Bodies.code(all_bs, U32.from_nat(Lk.Bodies.top(bs, 8n))) == Some{ws} : Maybe<&2, List<&2, U32>>},
          {Lk.Code.fit.in(ws, lim) == Some{code} : Maybe<&2, List<&2, U32>>})>) ->
@@ -440,7 +440,7 @@ def program.code.fit.of(+bs: List<&2, Cd.Body>, +all_bs: List<&2, Cd.Body>, +mos
     bodies.code.ok(all_bs, U32.from_nat(top), ws, hbc))
 
 def program.code.bind.ok(+bs: List<&2, Cd.Body>, +all_bs: List<&2, Cd.Body>, +most: U32, +lim: U32, +code: List<&2, U32>,
-  +hle_cap: Li.Le(Lk.Bodies.top(bs, 8n), U32.to_nat(Cap(most))),
+  +hle_cap: L.Le(Lk.Bodies.top(bs, 8n), U32.to_nat(Cap(most))),
   h: {Maybe.bind(&2, List<&2, U32>, List<&2, U32>, Lk.Bodies.code(all_bs, U32.from_nat(Lk.Bodies.top(bs, 8n))), ws => Lk.Code.fit.in(ws, lim)) == Some{code} : Maybe<&2, List<&2, U32>>}) ->
   ProgOkOf(bs, all_bs, most, lim, code):
   program.code.fit.of(bs, all_bs, most, lim, code, hle_cap,

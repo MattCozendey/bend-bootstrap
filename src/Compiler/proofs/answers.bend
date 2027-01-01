@@ -11,7 +11,8 @@ import ../../Program/impl.bend as Pg
 import ../../Session/impl.bend as Sn
 import ../Naive/turns.bend as Nu
 import ../Naive/proofs/kit.bend as K
-import ../Naive/proofs/lin.bend as Li
+import ../../Shared/proofs/kit.bend as Kt
+import ../../Shared/proofs/lin.bend as L
 import ../Naive/proofs/size.bend as Si
 import ../Naive/proofs/peak.bend as Pk
 import ../Naive/proofs/sessions.bend as Se
@@ -177,15 +178,15 @@ def same.run(+n: Nat, p: Nt.Program, +i: Bytes(), +rs: List<&2, Bytes()>, +max: 
 
 # eight times the room for the inputs us is at most G
 def Few(-us: List<&2, Bytes()>, -G: Nat) -> Data:
-  Li.Le(Nat.mul(8n, Fs.Inputs.room(us)), G)
+  L.Le(Nat.mul(8n, Fs.Inputs.room(us)), G)
 
 # the bytes of an input are in words
-def words.le(n: Nat) -> Li.Le(Nt.Byte.words(n), n):
+def words.le(n: Nat) -> L.Le(Nt.Byte.words(n), n):
   match n:
     case 0n:
       {==}
     case 8n+(+p):
-      Si.le.trans(Nt.Byte.words(p), p, 7n+p, words.le(p), Li.lin([p], Nil{}, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{7n}, Li.Ex.v{0n}}, {==}, {==}))
+      Si.le.trans(Nt.Byte.words(p), p, 7n+p, words.le(p), L.le([p], Nil{}, L.V{0n}, L.P{L.C{7n}, L.V{0n}}, {==}))
     case 1n:
       {==}
     case 2n:
@@ -201,54 +202,48 @@ def words.le(n: Nat) -> Li.Le(Nt.Byte.words(n), n):
     case 7n:
       {==}
 
-def double.le(n: Nat) -> Li.Le(Nat.double(n), Nat.mul(2n, n)):
+def double.le(n: Nat) -> L.Le(Nat.double(n), Nat.mul(2n, n)):
   match n:
     case 0n:
       {==}
     case 1n+(+p):
-      Li.lin([p, Nat.double(p)], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.mul{2n, Li.Ex.v{0n}}}], Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{1n}}, Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, {==}, (double.le(p), {==}))
+      L.le([p, Nat.double(p)], [L.F{L.V{1n}, L.M{2n, L.V{0n}}}], L.P{L.C{2n}, L.V{1n}}, L.M{2n, L.P{L.C{1n}, L.V{0n}}}, (double.le(p), {==}))
 
 # The terms of bytes are large
 # ----------------------------
 
-def bit.size(b: Bool) -> Li.Le(3n, Pg.Term.size(Pg.Program.bit(b))):
+def bit.size(b: Bool) -> L.Le(3n, Pg.Term.size(Pg.Program.bit(b))):
   match b:
     case True{}:
       {==}
     case False{}:
       {==}
 
-def word.size(n: Nat, w: Word(n)) -> Li.Le(Nat.mul(8n, n), Pg.Term.size(Pg.Program.word(n, w))):
+def word.size(n: Nat, w: Word(n)) -> L.Le(Nat.mul(8n, n), Pg.Term.size(Pg.Program.word(n, w))):
   match n:
     case 0n:
       {==}
     case 1n+(+p):
       match w:
         case WCon{+b, +t}:
-          Li.lin([p, Pg.Term.size(Pg.Program.word(p, t)), Pg.Term.size(Pg.Program.bit(b))], [Li.Hy{1n, Li.Ex.mul{8n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.k{3n}, Li.Ex.v{2n}}],
-            Li.Ex.mul{8n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}},
-            Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{1n}}}}}, {==}, (word.size(p, t), (bit.size(b), {==})))
+          L.le([p, Pg.Term.size(Pg.Program.word(p, t)), Pg.Term.size(Pg.Program.bit(b))], [L.F{L.M{8n, L.V{0n}}, L.V{1n}}, L.F{L.C{3n}, L.V{2n}}], L.M{8n, L.P{L.C{1n}, L.V{0n}}}, L.P{L.C{3n}, L.P{L.V{2n}, L.P{L.C{1n}, L.P{L.V{1n}, L.C{1n}}}}}, (word.size(p, t), (bit.size(b), {==})))
 
-def bytes.size(i: Bytes()) -> Li.Le(Nat.mul(24n, List.length(&2, Word(8n), i)), Pg.Term.size(Pg.Program.bytes(i))):
+def bytes.size(i: Bytes()) -> L.Le(Nat.mul(24n, List.length(&2, Word(8n), i)), Pg.Term.size(Pg.Program.bytes(i))):
   match i:
     case Nil{}:
       {==}
     case Con{+b, +rest}:
-      Li.lin([List.length(&2, Word(8n), rest), Pg.Term.size(Pg.Program.bytes(rest)), Pg.Term.size(Pg.Program.word(8n, b))], [Li.Hy{1n, Li.Ex.mul{24n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.k{64n}, Li.Ex.v{2n}}],
-        Li.Ex.mul{24n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}},
-        Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{1n}}}}}, {==}, (bytes.size(rest), (word.size(8n, b), {==})))
+      L.le([List.length(&2, Word(8n), rest), Pg.Term.size(Pg.Program.bytes(rest)), Pg.Term.size(Pg.Program.word(8n, b))], [L.F{L.M{24n, L.V{0n}}, L.V{1n}}, L.F{L.C{64n}, L.V{2n}}], L.M{24n, L.P{L.C{1n}, L.V{0n}}}, L.P{L.C{3n}, L.P{L.V{2n}, L.P{L.C{1n}, L.P{L.V{1n}, L.C{1n}}}}}, (bytes.size(rest), (word.size(8n, b), {==})))
 
-def input.few(+i: Bytes()) -> Li.Le(Nat.mul(8n, Fs.Input.room(i)), Pg.Term.size(Pg.Program.bytes(i))):
+def input.few(+i: Bytes()) -> L.Le(Nat.mul(8n, Fs.Input.room(i)), Pg.Term.size(Pg.Program.bytes(i))):
   +n = List.length(&2, Word(8n), i)
-  Li.lin([n, Nat.double(n), Nt.Byte.words(n), Pg.Term.size(Pg.Program.bytes(i))],
-    [Li.Hy{8n, Li.Ex.v{1n}, Li.Ex.mul{2n, Li.Ex.v{0n}}}, Li.Hy{8n, Li.Ex.v{2n}, Li.Ex.v{0n}}, Li.Hy{1n, Li.Ex.mul{24n, Li.Ex.v{0n}}, Li.Ex.v{3n}}],
-    Li.Ex.mul{8n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.v{3n}, {==}, (double.le(n), (words.le(n), (bytes.size(i), {==}))))
+  L.le([n, Nat.double(n), Nt.Byte.words(n), Pg.Term.size(Pg.Program.bytes(i))], [L.W{8n, L.V{1n}, L.M{2n, L.V{0n}}}, L.W{8n, L.V{2n}, L.V{0n}}, L.F{L.M{24n, L.V{0n}}, L.V{3n}}], L.M{8n, L.P{L.V{1n}, L.V{2n}}}, L.V{3n}, (double.le(n), (words.le(n), (bytes.size(i), {==}))))
 
 # the input of a turn is in its first term
-def turn.few(+n: Nat, +ds: List<&2, Bk.Def>, +f: Bk.Term, +i: Bytes()) -> Li.Le(Nat.mul(8n, Fs.Input.room(i)), Pg.Program.largest.go(n, ds, Bk.Term.App{Bk.Quan.Q1{}, f, Pg.Program.bytes(i)})):
+def turn.few(+n: Nat, +ds: List<&2, Bk.Def>, +f: Bk.Term, +i: Bytes()) -> L.Le(Nat.mul(8n, Fs.Input.room(i)), Pg.Program.largest.go(n, ds, Bk.Term.App{Bk.Quan.Q1{}, f, Pg.Program.bytes(i)})):
   +t = {Bk.Term.App{Bk.Quan.Q1{}, f, Pg.Program.bytes(i)} : Bk.Term}
   Si.le.trans(Nat.mul(8n, Fs.Input.room(i)), Pg.Term.size(t), Pg.Program.largest.go(n, ds, t),
-    Li.lin([Nat.mul(8n, Fs.Input.room(i)), Pg.Term.size(Pg.Program.bytes(i)), Pg.Term.size(f)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{1n}}}, {==}, (input.few(i), {==})), Se.largest.size(n, ds, t))
+    L.le([Nat.mul(8n, Fs.Input.room(i)), Pg.Term.size(Pg.Program.bytes(i)), Pg.Term.size(f)], [L.F{L.V{0n}, L.V{1n}}], L.V{0n}, L.P{L.C{1n}, L.P{L.V{2n}, L.V{1n}}}, (input.few(i), {==})), Se.largest.size(n, ds, t))
 
 # The turns of Eval
 # -----------------
@@ -261,16 +256,16 @@ def Kept(+ds: List<&2, Bk.Def>, +us: List<&2, Bytes()>, +st: Maybe<&2, Sn.Sessio
 def eval.halted(+o: Bytes(), +tr: Sn.Session.Trace, h: {Some{Sn.Session.Trace.halt{Nil{}, o}} == Some{tr} : Maybe<&2, Sn.Session.Trace>}) -> {Nil{} == reqs(tr) : List<&2, Bytes()>}:
   Equal.cong(Sn.Session.Trace, List<&2, Bytes()>, t => reqs(t), Sn.Session.Trace.halt{Nil{}, o}, tr, Se.tr.some.inj(Sn.Session.Trace.halt{Nil{}, o}, tr, h))
 
-def few.mx(-a: Nat, -b: Nat, -G: Nat, m: Pk.Mx<a, b>, ha: Li.Le(Nat.mul(8n, a), G), hb: Li.Le(Nat.mul(8n, b), G)) -> Li.Le(Nat.mul(8n, Nat.max(a, b)), G):
+def few.mx(-a: Nat, -b: Nat, -G: Nat, m: Pk.Mx<a, b>, ha: L.Le(Nat.mul(8n, a), G), hb: L.Le(Nat.mul(8n, b), G)) -> L.Le(Nat.mul(8n, Nat.max(a, b)), G):
   match m:
     case Pk.Mx.l{e}:
-      %e : Li.Le(Nat.mul(8n, _), G)
+      %e : L.Le(Nat.mul(8n, _), G)
       ha
     case Pk.Mx.r{e}:
-      %e : Li.Le(Nat.mul(8n, _), G)
+      %e : L.Le(Nat.mul(8n, _), G)
       hb
 
-def few.max(+a: Nat, +b: Nat, +G: Nat, +H: Nat, ha: Li.Le(Nat.mul(8n, a), G), hb: Li.Le(Nat.mul(8n, b), H)) -> Li.Le(Nat.mul(8n, Nat.max(a, b)), Nat.max(G, H)):
+def few.max(+a: Nat, +b: Nat, +G: Nat, +H: Nat, ha: L.Le(Nat.mul(8n, a), G), hb: L.Le(Nat.mul(8n, b), H)) -> L.Le(Nat.mul(8n, Nat.max(a, b)), Nat.max(G, H)):
   few.mx(a, b, Nat.max(G, H), Pk.mx(a, b), Si.le.trans(Nat.mul(8n, a), G, Nat.max(G, H), ha, Pk.mx.l(G, H)), Si.le.trans(Nat.mul(8n, b), H, Nat.max(G, H), hb, Pk.mx.r(G, H)))
 
 # the step after the answer r, which goes to k
@@ -300,7 +295,7 @@ def eval.go(rs: List<&2, Bytes()>, qs: List<&2, Bytes()>, st: Maybe<&2, Sn.Sessi
   +h: {Sn.Session.gives.turn(ds, rs, st, ns) == Some{tr} : Maybe<&2, Sn.Session.Trace>}) -> Kept(ds, used(rs, qs), st, ns, tr, Sn.Session.largest.turn(ds, rs, st, ns)):
   match rs qs st ns:
     case Nil{} _ +st0 +ns0:
-      (h, ({==}, Li.le.zero(Sn.Session.largest.turn(ds, Nil{}, st0, ns0))))
+      (h, ({==}, Kt.le.of_zero(Sn.Session.largest.turn(ds, Nil{}, st0, ns0))))
     case Con{+r, +rest} +qs0 None{} +ns0:
       Se.tr.no(Kept(ds, used(Con{r, rest}, qs0), None{}, ns0, tr, Sn.Session.largest.turn(ds, Con{r, rest}, None{}, ns0)), tr, h)
     case Con{+r, +rest} Nil{} Some{Sn.Session.Step.halt{+o}} +ns0:

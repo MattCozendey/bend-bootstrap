@@ -2,7 +2,7 @@
 # ==========================================================
 #
 # What Emit writes for an instruction is a list of pieces (Pc). Put.all gives the code, and
-# Cost.all counts its bytes as a linear expression, which Naive/proofs/lin.bend can compare. all:
+# Cost.all counts its bytes as a linear expression, which Shared/proofs/lin.bend can compare. all:
 # the code has no more bytes than that.
 
 import Base
@@ -12,7 +12,7 @@ import ../../../Native/impl.bend as Nt
 import ../../Emit/impl.bend as Em
 import ../../../Select/impl.bend as Sl
 import ../../Link/impl.bend as Lk
-import ../../../Naive/proofs/lin.bend as Li
+import ../../../../Shared/proofs/lin.bend as L
 import ../../Build/proofs/status_code.bend as Sc
 import ../../Build/proofs/status_most.bend as Sm
 import ../../../Flat/proofs/bytes.bend as By
@@ -186,60 +186,60 @@ def Put.all(ps: List<&2, Pc>, +t: U32, +w: Reg, +p: Nat, x: Is()) -> Is():
       Em.Hp.fill(Reg.hp(w, 0n), Put.all(rest, t, w, p, x))
 
 # their bytes. The numbers 0, 1 and 2 are Late, r and o
-def Cost.all(ps: List<&2, Pc>) -> Li.Ex:
+def Cost.all(ps: List<&2, Pc>) -> L.E:
   match ps:
     case Nil{}:
-      Li.Ex.k{0n}
+      L.C{0n}
     case Con{Pc.op{_}, rest}:
-      Li.Ex.add{Li.Ex.k{1n}, Cost.all(rest)}
+      L.P{L.C{1n}, Cost.all(rest)}
     case Con{Pc.i32{_}, rest}:
-      Li.Ex.add{Li.Ex.k{2n}, Cost.all(rest)}
+      L.P{L.C{2n}, Cost.all(rest)}
     case Con{Pc.i64{hi, lo}, rest}:
-      Li.Ex.add{Li.Ex.k{1n+Sc.Sleb.room(10n, hi, lo)}, Cost.all(rest)}
+      L.P{L.C{1n+Sc.Sleb.room(10n, hi, lo)}, Cost.all(rest)}
     case Con{Pc.num{_, _, n}, rest}:
-      Li.Ex.add{Li.Ex.k{1n+n}, Cost.all(rest)}
+      L.P{L.C{1n+n}, Cost.all(rest)}
     case Con{Pc.mask{m}, rest}:
-      Li.Ex.add{Li.Ex.k{1n+Sc.Mask.size(m)}, Cost.all(rest)}
+      L.P{L.C{1n+Sc.Mask.size(m)}, Cost.all(rest)}
     case Con{Pc.ctor{_, _, _}, rest}:
-      Li.Ex.add{Li.Ex.k{11n}, Cost.all(rest)}
+      L.P{L.C{11n}, Cost.all(rest)}
     case Con{Pc.kind{_}, rest}:
-      Li.Ex.add{Li.Ex.k{5n}, Cost.all(rest)}
+      L.P{L.C{5n}, Cost.all(rest)}
     case Con{Pc.word{_, n}, rest}:
-      Li.Ex.add{Li.Ex.k{n}, Cost.all(rest)}
+      L.P{L.C{n}, Cost.all(rest)}
     case Con{Pc.get{_}, rest}:
-      Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}, Cost.all(rest)}
+      L.P{L.P{L.C{1n}, L.V{1n}}, Cost.all(rest)}
     case Con{Pc.tee{_}, rest}:
-      Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}, Cost.all(rest)}
+      L.P{L.P{L.C{1n}, L.V{1n}}, Cost.all(rest)}
     case Con{Pc.bind{_, v}, rest}:
-      Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{v}}, Cost.all(rest)}
+      L.P{L.P{L.C{1n}, L.V{v}}, Cost.all(rest)}
     case Con{Pc.reg{_}, rest}:
-      Li.Ex.add{Li.Ex.k{2n}, Cost.all(rest)}
+      L.P{L.C{2n}, Cost.all(rest)}
     case Con{Pc.reg_set{_}, rest}:
-      Li.Ex.add{Li.Ex.k{2n}, Cost.all(rest)}
+      L.P{L.C{2n}, Cost.all(rest)}
     case Con{Pc.load{_, n}, rest}:
-      Li.Ex.add{Li.Ex.k{2n+n}, Cost.all(rest)}
+      L.P{L.C{2n+n}, Cost.all(rest)}
     case Con{Pc.store{_}, rest}:
-      Li.Ex.add{Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{2n}}, Cost.all(rest)}
+      L.P{L.P{L.C{2n}, L.V{2n}}, Cost.all(rest)}
     case Con{Pc.call{u}, rest}:
-      Li.Ex.add{Li.Ex.k{1n+Lk.Uleb.room(u)}, Cost.all(rest)}
+      L.P{L.C{1n+Lk.Uleb.room(u)}, Cost.all(rest)}
     case Con{Pc.jump{_, n}, rest}:
-      Li.Ex.add{Li.Ex.k{1n+n}, Cost.all(rest)}
+      L.P{L.C{1n+n}, Cost.all(rest)}
     case Con{Pc.goto{y}, rest}:
-      Li.Ex.add{Li.Ex.k{2n+Lk.Uleb.room(y)}, Cost.all(rest)}
+      L.P{L.C{2n+Lk.Uleb.room(y)}, Cost.all(rest)}
     case Con{Pc.if{a, b}, rest}:
-      Li.Ex.add{Li.Ex.add{Li.Ex.k{4n}, Li.Ex.add{Cost.all(a), Cost.all(b)}}, Cost.all(rest)}
+      L.P{L.P{L.C{4n}, L.P{Cost.all(a), Cost.all(b)}}, Cost.all(rest)}
     case Con{Pc.when{a}, rest}:
-      Li.Ex.add{Li.Ex.add{Li.Ex.k{3n}, Cost.all(a)}, Cost.all(rest)}
+      L.P{L.P{L.C{3n}, Cost.all(a)}, Cost.all(rest)}
     case Con{Pc.exp{_, v}, rest}:
-      Li.Ex.add{Li.Ex.v{v}, Cost.all(rest)}
+      L.P{L.V{v}, Cost.all(rest)}
     case Con{Pc.code{_, v}, rest}:
-      Li.Ex.add{Li.Ex.v{v}, Cost.all(rest)}
+      L.P{L.V{v}, Cost.all(rest)}
     case Con{Pc.save{}, rest}:
-      Li.Ex.add{Li.Ex.v{0n}, Cost.all(rest)}
+      L.P{L.V{0n}, Cost.all(rest)}
     case Con{Pc.back{}, rest}:
-      Li.Ex.add{Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{1n}}, Cost.all(rest)}
+      L.P{L.P{L.C{3n}, L.V{1n}}, Cost.all(rest)}
     case Con{Pc.fill{}, rest}:
-      Li.Ex.add{Li.Ex.k{0n}, Cost.all(rest)}
+      L.P{L.C{0n}, Cost.all(rest)}
 
 # what the pieces say of their numbers. env: the numbers; r: the bytes of the index of a local
 def All.ok(ps: List<&2, Pc>, +r: Nat, +o: Nat, +env: List<&2, Nat>) -> Data:
@@ -255,7 +255,7 @@ def All.ok(ps: List<&2, Pc>, +r: Nat, +o: Nat, +env: List<&2, Nat>) -> Data:
     case Con{Pc.tee{i}, rest}:
       K.P2({Nat.is_le(Lk.Uleb.room(i), r) == True{} : Bool}, All.ok(rest, r, o, env))
     case Con{Pc.bind{k, v}, rest}:
-      K.P2({Lk.Uleb.room(U32.from_nat(k)) == Li.nth(env, v) : Nat}, All.ok(rest, r, o, env))
+      K.P2({Lk.Uleb.room(U32.from_nat(k)) == L.Nth(v, env) : Nat}, All.ok(rest, r, o, env))
     case Con{Pc.load{a, n}, rest}:
       K.P2({Nat.is_le(Lk.Uleb.room(a), n) == True{} : Bool}, All.ok(rest, r, o, env))
     case Con{Pc.store{a}, rest}:
@@ -267,9 +267,9 @@ def All.ok(ps: List<&2, Pc>, +r: Nat, +o: Nat, +env: List<&2, Nat>) -> Data:
     case Con{Pc.when{a}, rest}:
       K.P2(All.ok(a, r, o, env), All.ok(rest, r, o, env))
     case Con{Pc.exp{e, v}, rest}:
-      K.P2(Cheap(e, Li.nth(env, v)), All.ok(rest, r, o, env))
+      K.P2(Cheap(e, L.Nth(v, env)), All.ok(rest, r, o, env))
     case Con{Pc.code{xs, v}, _}:
-      {Nat.is_le(Z(xs), Li.nth(env, v)) == True{} : Bool}
+      {Nat.is_le(Z(xs), L.Nth(v, env)) == True{} : Bool}
     case Con{_, rest}:
       All.ok(rest, r, o, env)
 
@@ -278,31 +278,29 @@ def All.ok(ps: List<&2, Pc>, +r: Nat, +o: Nat, +env: List<&2, Nat>) -> Data:
 
 # a code of a bytes before x
 def lead(+a: Nat, +b: Nat, +x: Nat, +c: Nat, +z: Nat, h: {Nat.is_le(a, b) == True{} : Bool}, g: {Nat.is_le(x, Nat.add(c, z)) == True{} : Bool}) -> {Nat.is_le(Nat.add(a, x), Nat.add(Nat.add(b, c), z)) == True{} : Bool}:
-  Li.lin([a, b, x, c, z], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}, Li.Ex.v{4n}}, {==}, (h, (g, {==})))
+  L.le([a, b, x, c, z], [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{2n}, L.P{L.V{3n}, L.V{4n}}}], L.P{L.V{0n}, L.V{2n}}, L.P{L.P{L.V{1n}, L.V{3n}}, L.V{4n}}, (h, (g, {==})))
 
 # two ways a and b, and then x; one way a, and then x
 def ways(+a: Nat, +ca: Nat, +b: Nat, +cb: Nat, +x: Nat, +c: Nat, +z: Nat, h: {Nat.is_le(a, Nat.add(ca, 0n)) == True{} : Bool}, i: {Nat.is_le(b, Nat.add(cb, 0n)) == True{} : Bool}, g: {Nat.is_le(x, Nat.add(c, z)) == True{} : Bool}) ->
   {Nat.is_le(2n+Nat.add(a, 1n+Nat.add(b, 1n+x)), Nat.add(Nat.add(4n+Nat.add(ca, cb), c), z)) == True{} : Bool}:
-  Li.lin([a, ca, b, cb, x, c, z], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{0n}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.k{0n}}}, Li.Hy{1n, Li.Ex.v{4n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{6n}}}],
-    Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{4n}}}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{4n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}}, Li.Ex.v{5n}}, Li.Ex.v{6n}}, {==}, (h, (i, (g, {==}))))
+  L.le([a, ca, b, cb, x, c, z], [L.F{L.V{0n}, L.P{L.V{1n}, L.C{0n}}}, L.F{L.V{2n}, L.P{L.V{3n}, L.C{0n}}}, L.F{L.V{4n}, L.P{L.V{5n}, L.V{6n}}}], L.P{L.C{2n}, L.P{L.V{0n}, L.P{L.C{1n}, L.P{L.V{2n}, L.P{L.C{1n}, L.V{4n}}}}}}, L.P{L.P{L.P{L.C{4n}, L.P{L.V{1n}, L.V{3n}}}, L.V{5n}}, L.V{6n}}, (h, (i, (g, {==}))))
 
 def way(+a: Nat, +ca: Nat, +x: Nat, +c: Nat, +z: Nat, h: {Nat.is_le(a, Nat.add(ca, 0n)) == True{} : Bool}, g: {Nat.is_le(x, Nat.add(c, z)) == True{} : Bool}) -> {Nat.is_le(2n+Nat.add(a, 1n+x), Nat.add(Nat.add(3n+ca, c), z)) == True{} : Bool}:
-  Li.lin([a, ca, x, c, z], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{0n}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}],
-    Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{1n}}, Li.Ex.v{3n}}, Li.Ex.v{4n}}, {==}, (h, (g, {==})))
+  L.le([a, ca, x, c, z], [L.F{L.V{0n}, L.P{L.V{1n}, L.C{0n}}}, L.F{L.V{2n}, L.P{L.V{3n}, L.V{4n}}}], L.P{L.C{2n}, L.P{L.V{0n}, L.P{L.C{1n}, L.V{2n}}}}, L.P{L.P{L.P{L.C{3n}, L.V{1n}}, L.V{3n}}, L.V{4n}}, (h, (g, {==})))
 
 # n bytes are enough for a before nothing: so they are before x
 def tail(+a: Nat, +n: Nat, +x: Nat, h: {Nat.is_le(Nat.add(a, 0n), n) == True{} : Bool}) -> {Nat.is_le(Nat.add(a, x), Nat.add(n, x)) == True{} : Bool}:
-  Li.lin([a, n, x], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.v{1n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, {==}, (h, {==}))
+  L.le([a, n, x], [L.F{L.P{L.V{0n}, L.C{0n}}, L.V{1n}}], L.P{L.V{0n}, L.V{2n}}, L.P{L.V{1n}, L.V{2n}}, (h, {==}))
 
 def tail.le(+a: Nat, +n: Nat, +x: Nat, h: {Nat.is_le(a, n) == True{} : Bool}) -> {Nat.is_le(3n+Nat.add(a, x), Nat.add(3n+n, x)) == True{} : Bool}:
-  Li.lin([a, n, x], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, {==}, (h, {==}))
+  L.le([a, n, x], [L.F{L.V{0n}, L.V{1n}}], L.P{L.C{3n}, L.P{L.V{0n}, L.V{2n}}}, L.P{L.P{L.C{3n}, L.V{1n}}, L.V{2n}}, (h, {==}))
 
 def goto.add(+a: Nat, +x: Nat, +c: Nat, +z: Nat, g: {Nat.is_le(x, Nat.add(c, z)) == True{} : Bool}) -> {Nat.is_le(1n+Nat.add(a, 1n+x), Nat.add(Nat.add(2n+a, c), z)) == True{} : Bool}:
-  Li.lin([a, x, c, z], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}], Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, Li.Ex.v{2n}}, Li.Ex.v{3n}}, {==}, (g, {==}))
+  L.le([a, x, c, z], [L.F{L.V{1n}, L.P{L.V{2n}, L.V{3n}}}], L.P{L.C{1n}, L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}}, L.P{L.P{L.P{L.C{2n}, L.V{0n}}, L.V{2n}}, L.V{3n}}, (g, {==}))
 
 # a code to the end
 def last(+a: Nat, +n: Nat, +c: Nat, +z: Nat, h: {Nat.is_le(a, n) == True{} : Bool}) -> {Nat.is_le(a, Nat.add(Nat.add(n, c), z)) == True{} : Bool}:
-  Li.lin([a, n, c, z], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}, {==}, (h, {==}))
+  L.le([a, n, c, z], [L.F{L.V{0n}, L.V{1n}}], L.V{0n}, L.P{L.P{L.V{1n}, L.V{2n}}, L.V{3n}}, (h, {==}))
 
 # Words
 # -----
@@ -492,10 +490,10 @@ def none(-G: Type, h: Empty) -> G:
   match h:
 
 def loc.put(+r: Nat, +n: Nat, +z: Nat, h: {Nat.is_le(1n+r, n) == True{} : Bool}) -> {Nat.is_le(1n+Nat.add(r, z), Nat.add(n, z)) == True{} : Bool}:
-  Li.lin([r, n, z], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}], Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, {==}, (h, {==}))
+  L.le([r, n, z], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}], L.P{L.C{1n}, L.P{L.V{0n}, L.V{2n}}}, L.P{L.V{1n}, L.V{2n}}, (h, {==}))
 
 def load.put(+r: Nat, +o: Nat, +n: Nat, +z: Nat, k: {Nat.is_le(o, 1n) == True{} : Bool}, g: {Nat.is_le(5n+r, n) == True{} : Bool}) -> {Nat.is_le(1n+Nat.add(r, 3n+Nat.add(o, z)), Nat.add(n, z)) == True{} : Bool}:
-  Li.lin([r, o, n, z], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.k{1n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{5n}, Li.Ex.v{0n}}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, {==}, (k, (g, {==})))
+  L.le([r, o, n, z], [L.F{L.V{1n}, L.C{1n}}, L.F{L.P{L.C{5n}, L.V{0n}}, L.V{2n}}], L.P{L.C{1n}, L.P{L.V{0n}, L.P{L.C{3n}, L.P{L.V{1n}, L.V{3n}}}}}, L.P{L.V{2n}, L.V{3n}}, (k, (g, {==})))
 
 # an array as a tree
 def five(+x: U32) -> {Nat.is_le(Lk.Uleb.room(x), 5n) == True{} : Bool}:
@@ -506,7 +504,7 @@ def tree.put(x: Nt.Exp, +n: Nat, at: Em.At, +c: Is(), h: Tree.cheap(x, n)) -> {N
     case Nt.Exp.loc{+j} Em.At{+t, _}:
       +i = Idx(j)
       +u = Lk.Uleb.room(t)
-      Li.lin([i, u, Z(c), n], [Li.Hy{4n, Li.Ex.v{1n}, Li.Ex.k{5n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{100n}, Li.Ex.mul{3n, Li.Ex.v{0n}}}, Li.Ex.v{3n}}], Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{5n}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.k{1n+Sc.Sleb.room(10n, Em.Hi(Em.Kind.u32(), Em.Flag.data()), 0)}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.k{1n+Sc.Sleb.room(10n, Em.Hi(Em.Kind.u32(), Em.Flag.data()), 1)}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.k{11n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.k{11n}, Li.Ex.k{1n}}}}}}}}}}}}}}}}}}}}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}}}}}}}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}, {==}, (five(t), (h, {==})))
+      L.le([i, u, Z(c), n], [L.W{4n, L.V{1n}, L.C{5n}}, L.F{L.P{L.C{100n}, L.M{3n, L.V{0n}}}, L.V{3n}}], L.P{L.C{1n}, L.P{L.V{0n}, L.P{L.C{6n}, L.P{L.C{2n}, L.P{L.P{L.C{1n}, L.P{L.V{0n}, L.P{L.C{3n}, L.P{L.C{1n}, L.P{L.V{1n}, L.P{L.C{1n}, L.P{L.V{1n}, L.P{L.C{1n}, L.P{L.V{1n}, L.P{L.C{5n}, L.P{L.C{0n}, L.P{L.C{0n}, L.P{L.C{1n+Sc.Sleb.room(10n, Em.Hi(Em.Kind.u32(), Em.Flag.data()), 0)}, L.P{L.C{1n}, L.P{L.C{1n+Sc.Sleb.room(10n, Em.Hi(Em.Kind.u32(), Em.Flag.data()), 1)}, L.P{L.C{1n}, L.P{L.C{2n}, L.P{L.C{11n}, L.P{L.C{1n}, L.P{L.C{11n}, L.C{1n}}}}}}}}}}}}}}}}}}}}}, L.P{L.C{1n}, L.P{L.P{L.C{1n}, L.P{L.V{0n}, L.C{0n}}}, L.P{L.C{1n}, L.V{2n}}}}}}}}}, L.P{L.V{3n}, L.V{2n}}, (five(t), (h, {==})))
     case Nt.Exp.imm{_} _:
       match h:
     case Nt.Exp.reg{_} _:
@@ -560,11 +558,11 @@ def exp.put(e: Nt.Exp, +n: Nat, +at: Em.At, +x: Is(), h: Cheap(e, n)) -> {Nat.is
       tree.put(y, n, at, x, g)
 
 def over(+a: Nat, +x: Nat) -> {Nat.is_le(x, Nat.add(a, x)) == True{} : Bool}:
-  Li.lin([a, x], Nil{}, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, {==}, {==})
+  L.le([a, x], Nil{}, L.V{1n}, L.P{L.V{0n}, L.V{1n}}, {==})
 
 # what new cells of p bytes take before a call
 def save.add(+h: Nat, +r: Nat, +q: Nat, +o: Nat, +z: Nat, e: {Nat.is_le(h, r) == True{} : Bool}, g: {Nat.is_le(q, o) == True{} : Bool}) -> {Nat.is_le(1n+Nat.add(h, 1n+Nat.add(q, 3n+z)), Nat.add(5n+Nat.add(r, o), z)) == True{} : Bool}:
-  Li.lin([h, r, q, o, z], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{3n}}], Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{4n}}}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{5n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}}, Li.Ex.v{4n}}, {==}, (e, (g, {==})))
+  L.le([h, r, q, o, z], [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{2n}, L.V{3n}}], L.P{L.C{1n}, L.P{L.V{0n}, L.P{L.C{1n}, L.P{L.V{2n}, L.P{L.C{3n}, L.V{4n}}}}}}, L.P{L.P{L.C{5n}, L.P{L.V{1n}, L.V{3n}}}, L.V{4n}}, (e, (g, {==})))
 
 def save.if(b: Bool, +h: U32, +r: Nat, +o: Nat, +p: Nat, +x: Is(), e: {Nat.is_le(Lk.Uleb.room(h), r) == True{} : Bool}, g: {Nat.is_le(Sc.Sleb.room(10n, 0, U32.from_nat(p)), o) == True{} : Bool}) -> {Nat.is_le(Z(Em.Hp.save.if(b, h, U32.from_nat(p), x)), Nat.add(5n+Nat.add(r, o), Z(x))) == True{} : Bool}:
   match b:
@@ -603,7 +601,7 @@ def fill.put(w: Reg, +x: Is()) -> {Nat.is_le(Z(Em.Hp.fill(Reg.hp(w, 0n), x)), Z(
 # ----------
 
 def front(+q: Nat, +b: Nat, +x: Nat, +c: Nat, +z: Nat, h: {Nat.is_le(q, Nat.add(b, x)) == True{} : Bool}, g: {Nat.is_le(x, Nat.add(c, z)) == True{} : Bool}) -> {Nat.is_le(q, Nat.add(Nat.add(b, c), z)) == True{} : Bool}:
-  Li.lin([q, b, x, c, z], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}, Li.Ex.v{4n}}, {==}, (h, (g, {==})))
+  L.le([q, b, x, c, z], [L.F{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.F{L.V{2n}, L.P{L.V{3n}, L.V{4n}}}], L.V{0n}, L.P{L.P{L.V{1n}, L.V{3n}}, L.V{4n}}, (h, (g, {==})))
 
 def same.le(+a: Nat, -b: Nat, e: {a == b : Nat}) -> {Nat.is_le(a, b) == True{} : Bool}:
   %e : {Nat.is_le(a, _) == True{} : Bool}
@@ -611,70 +609,70 @@ def same.le(+a: Nat, -b: Nat, e: {a == b : Nat}) -> {Nat.is_le(a, b) == True{} :
 
 # FACT: the code of the pieces has at most the bytes that they cost
 def all(ps: List<&2, Pc>, +r: Nat, +o: Nat, +late: Bool, +t: U32, +w: Reg, +p: Nat, +vs: List<&2, Nat>, +reg: Reg.ok(w, r), +some: Some(late, p), +pend: Pend(o, p), +x: Is(), ok: All.ok(ps, r, o, Con{By.Late(late, r, o), Con{r, Con{o, vs}}})) ->
-  {Nat.is_le(Z(Put.all(ps, t, w, p, x)), Nat.add(Li.ev(Cost.all(ps), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x))) == True{} : Bool}:
+  {Nat.is_le(Z(Put.all(ps, t, w, p, x)), Nat.add(L.Ev(Cost.all(ps), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x))) == True{} : Bool}:
   match ps:
     case Nil{}:
       K.le.refl(Z(x))
     case Con{Pc.op{_}, +rest}:
-      lead(1n, 1n, Z(Put.all(rest, t, w, p, x)), Li.ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), {==}, all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))
+      lead(1n, 1n, Z(Put.all(rest, t, w, p, x)), L.Ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), {==}, all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))
     case Con{Pc.i32{_}, +rest}:
-      lead(2n, 2n, Z(Put.all(rest, t, w, p, x)), Li.ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), {==}, all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))
+      lead(2n, 2n, Z(Put.all(rest, t, w, p, x)), L.Ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), {==}, all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))
     case Con{Pc.i64{+hi, +lo}, +rest}:
-      lead(1n+Sc.Sleb.room(10n, hi, lo), 1n+Sc.Sleb.room(10n, hi, lo), Z(Put.all(rest, t, w, p, x)), Li.ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), K.le.refl(1n+Sc.Sleb.room(10n, hi, lo)), all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))
+      lead(1n+Sc.Sleb.room(10n, hi, lo), 1n+Sc.Sleb.room(10n, hi, lo), Z(Put.all(rest, t, w, p, x)), L.Ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), K.le.refl(1n+Sc.Sleb.room(10n, hi, lo)), all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))
     case Con{Pc.num{+hi, +lo, +n}, +rest}:
       (g, ok2) = ok
-      lead(1n+Sc.Sleb.room(10n, hi, lo), 1n+n, Z(Put.all(rest, t, w, p, x)), Li.ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), g, all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok2))
+      lead(1n+Sc.Sleb.room(10n, hi, lo), 1n+n, Z(Put.all(rest, t, w, p, x)), L.Ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), g, all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok2))
     case Con{Pc.mask{+m}, +rest}:
-      lead(1n+Sc.Mask.size(m), 1n+Sc.Mask.size(m), Z(Put.all(rest, t, w, p, x)), Li.ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), K.le.refl(1n+Sc.Mask.size(m)), all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))
+      lead(1n+Sc.Mask.size(m), 1n+Sc.Mask.size(m), Z(Put.all(rest, t, w, p, x)), L.Ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), K.le.refl(1n+Sc.Mask.size(m)), all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))
     case Con{Pc.ctor{_, _, _}, +rest}:
-      lead(11n, 11n, Z(Put.all(rest, t, w, p, x)), Li.ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), {==}, all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))
+      lead(11n, 11n, Z(Put.all(rest, t, w, p, x)), L.Ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), {==}, all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))
     case Con{Pc.kind{_}, +rest}:
-      lead(5n, 5n, Z(Put.all(rest, t, w, p, x)), Li.ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), {==}, all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))
+      lead(5n, 5n, Z(Put.all(rest, t, w, p, x)), L.Ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), {==}, all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))
     case Con{Pc.word{+v, +n}, +rest}:
       (g, ok2) = ok
-      front(Z(Em.Wd.put(v, Put.all(rest, t, w, p, x))), n, Z(Put.all(rest, t, w, p, x)), Li.ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), wd.put(v, Put.all(rest, t, w, p, x), n, g), all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok2))
+      front(Z(Em.Wd.put(v, Put.all(rest, t, w, p, x))), n, Z(Put.all(rest, t, w, p, x)), L.Ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), wd.put(v, Put.all(rest, t, w, p, x), n, g), all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok2))
     case Con{Pc.get{+i}, +rest}:
       (g, ok2) = ok
-      lead(1n+Lk.Uleb.room(i), 1n+r, Z(Put.all(rest, t, w, p, x)), Li.ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), g, all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok2))
+      lead(1n+Lk.Uleb.room(i), 1n+r, Z(Put.all(rest, t, w, p, x)), L.Ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), g, all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok2))
     case Con{Pc.tee{+i}, +rest}:
       (g, ok2) = ok
-      lead(1n+Lk.Uleb.room(i), 1n+r, Z(Put.all(rest, t, w, p, x)), Li.ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), g, all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok2))
+      lead(1n+Lk.Uleb.room(i), 1n+r, Z(Put.all(rest, t, w, p, x)), L.Ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), g, all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok2))
     case Con{Pc.bind{+k, +v}, +rest}:
       (g, ok2) = ok
-      lead(1n+Lk.Uleb.room(U32.from_nat(k)), 1n+Li.nth(Con{By.Late(late, r, o), Con{r, Con{o, vs}}}, v), Z(Put.all(rest, t, w, p, x)), Li.ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), same.le(Lk.Uleb.room(U32.from_nat(k)), Li.nth(Con{By.Late(late, r, o), Con{r, Con{o, vs}}}, v), g), all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok2))
+      lead(1n+Lk.Uleb.room(U32.from_nat(k)), 1n+L.Nth(v, Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(Put.all(rest, t, w, p, x)), L.Ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), same.le(Lk.Uleb.room(U32.from_nat(k)), L.Nth(v, Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), g), all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok2))
     case Con{Pc.reg{_}, +rest}:
-      lead(2n, 2n, Z(Put.all(rest, t, w, p, x)), Li.ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), {==}, all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))
+      lead(2n, 2n, Z(Put.all(rest, t, w, p, x)), L.Ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), {==}, all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))
     case Con{Pc.reg_set{_}, +rest}:
-      lead(2n, 2n, Z(Put.all(rest, t, w, p, x)), Li.ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), {==}, all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))
+      lead(2n, 2n, Z(Put.all(rest, t, w, p, x)), L.Ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), {==}, all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))
     case Con{Pc.load{+a, +n}, +rest}:
       (g, ok2) = ok
-      lead(2n+Lk.Uleb.room(a), 2n+n, Z(Put.all(rest, t, w, p, x)), Li.ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), g, all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok2))
+      lead(2n+Lk.Uleb.room(a), 2n+n, Z(Put.all(rest, t, w, p, x)), L.Ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), g, all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok2))
     case Con{Pc.store{+a}, +rest}:
       (g, ok2) = ok
-      lead(2n+Lk.Uleb.room(a), 2n+o, Z(Put.all(rest, t, w, p, x)), Li.ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), g, all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok2))
+      lead(2n+Lk.Uleb.room(a), 2n+o, Z(Put.all(rest, t, w, p, x)), L.Ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), g, all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok2))
     case Con{Pc.call{+u}, +rest}:
-      lead(1n+Lk.Uleb.room(u), 1n+Lk.Uleb.room(u), Z(Put.all(rest, t, w, p, x)), Li.ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), K.le.refl(1n+Lk.Uleb.room(u)), all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))
+      lead(1n+Lk.Uleb.room(u), 1n+Lk.Uleb.room(u), Z(Put.all(rest, t, w, p, x)), L.Ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), K.le.refl(1n+Lk.Uleb.room(u)), all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))
     case Con{Pc.jump{+f, +n}, +rest}:
       (g, ok2) = ok
-      lead(1n+Sc.Fn.size(f), 1n+n, Z(Put.all(rest, t, w, p, x)), Li.ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), g, all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok2))
+      lead(1n+Sc.Fn.size(f), 1n+n, Z(Put.all(rest, t, w, p, x)), L.Ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), g, all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok2))
     case Con{Pc.goto{+y}, +rest}:
-      goto.add(Lk.Uleb.room(y), Z(Put.all(rest, t, w, p, x)), Li.ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))
+      goto.add(Lk.Uleb.room(y), Z(Put.all(rest, t, w, p, x)), L.Ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))
     case Con{Pc.if{+a, +b}, +rest}:
       (g, ok2) = ok
       (i, ok3) = ok2
-      ways(Z(Put.all(a, t, w, p, Nil{})), Li.ev(Cost.all(a), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(Put.all(b, t, w, p, Nil{})), Li.ev(Cost.all(b), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(Put.all(rest, t, w, p, x)), Li.ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x),
+      ways(Z(Put.all(a, t, w, p, Nil{})), L.Ev(Cost.all(a), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(Put.all(b, t, w, p, Nil{})), L.Ev(Cost.all(b), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(Put.all(rest, t, w, p, x)), L.Ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x),
         all(a, r, o, late, t, w, p, vs, reg, some, pend, Nil{}, g), all(b, r, o, late, t, w, p, vs, reg, some, pend, Nil{}, i), all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok3))
     case Con{Pc.when{+a}, +rest}:
       (g, ok2) = ok
-      way(Z(Put.all(a, t, w, p, Nil{})), Li.ev(Cost.all(a), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(Put.all(rest, t, w, p, x)), Li.ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), all(a, r, o, late, t, w, p, vs, reg, some, pend, Nil{}, g), all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok2))
+      way(Z(Put.all(a, t, w, p, Nil{})), L.Ev(Cost.all(a), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(Put.all(rest, t, w, p, x)), L.Ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), all(a, r, o, late, t, w, p, vs, reg, some, pend, Nil{}, g), all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok2))
     case Con{Pc.exp{+e, +v}, +rest}:
       (g, ok2) = ok
-      front(Z(Em.Exp.put(e, Here(t, w, p), Put.all(rest, t, w, p, x))), Li.nth(Con{By.Late(late, r, o), Con{r, Con{o, vs}}}, v), Z(Put.all(rest, t, w, p, x)), Li.ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), exp.put(e, Li.nth(Con{By.Late(late, r, o), Con{r, Con{o, vs}}}, v), Here(t, w, p), Put.all(rest, t, w, p, x), g), all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok2))
+      front(Z(Em.Exp.put(e, Here(t, w, p), Put.all(rest, t, w, p, x))), L.Nth(v, Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(Put.all(rest, t, w, p, x)), L.Ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), exp.put(e, L.Nth(v, Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Here(t, w, p), Put.all(rest, t, w, p, x), g), all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok2))
     case Con{Pc.code{+xs, +v}, +rest}:
-      last(Z(xs), Li.nth(Con{By.Late(late, r, o), Con{r, Con{o, vs}}}, v), Li.ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), ok)
+      last(Z(xs), L.Nth(v, Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), L.Ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), ok)
     case Con{Pc.save{}, +rest}:
-      front(Z(Em.Hp.save(Reg.hp(w, p), Put.all(rest, t, w, p, x))), By.Late(late, r, o), Z(Put.all(rest, t, w, p, x)), Li.ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), save.put(w, r, o, late, p, Put.all(rest, t, w, p, x), reg, some, pend), all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))
+      front(Z(Em.Hp.save(Reg.hp(w, p), Put.all(rest, t, w, p, x))), By.Late(late, r, o), Z(Put.all(rest, t, w, p, x)), L.Ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), save.put(w, r, o, late, p, Put.all(rest, t, w, p, x), reg, some, pend), all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))
     case Con{Pc.back{}, +rest}:
-      front(Z(Em.Hp.load(Reg.hp(w, p), Put.all(rest, t, w, p, x))), 3n+r, Z(Put.all(rest, t, w, p, x)), Li.ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), back.put(w, r, p, Put.all(rest, t, w, p, x), reg), all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))
+      front(Z(Em.Hp.load(Reg.hp(w, p), Put.all(rest, t, w, p, x))), 3n+r, Z(Put.all(rest, t, w, p, x)), L.Ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), back.put(w, r, p, Put.all(rest, t, w, p, x), reg), all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))
     case Con{Pc.fill{}, +rest}:
-      front(Z(Em.Hp.fill(Reg.hp(w, 0n), Put.all(rest, t, w, p, x))), 0n, Z(Put.all(rest, t, w, p, x)), Li.ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), fill.put(w, Put.all(rest, t, w, p, x)), all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))
+      front(Z(Em.Hp.fill(Reg.hp(w, 0n), Put.all(rest, t, w, p, x))), 0n, Z(Put.all(rest, t, w, p, x)), L.Ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), fill.put(w, Put.all(rest, t, w, p, x)), all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))

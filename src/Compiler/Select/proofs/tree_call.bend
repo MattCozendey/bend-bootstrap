@@ -11,7 +11,7 @@ import ../../Runtime/impl.bend as Rt
 import ../impl.bend as Sl
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
-import ../../Runtime/proofs/gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ../../Runtime/proofs/arr_spec.bend as A
 import ../../Runtime/proofs/arr_els.bend as Ae
 import ../../Runtime/proofs/arr_tree.bend as At
@@ -59,7 +59,7 @@ def pos(e: Nat, +n: Nat, +i: Nat, f: {N.fits(e, n) == True{} : Bool}, +lt: Tn.Lt
     case 0n:
       K.lt.zero(Gc.Le(1n, 0n), i, (%Tu.fits.zero(n, f) : {Nat.is_lt(i, _) == True{} : Bool}; lt))
     case 1n+(+p):
-      L.lin([p], L.C{1n}, L.P{L.C{1n}, L.V{0n}}, Nil{}, Unit{}, {==})
+      L.le([p], Nil{}, L.C{1n}, L.P{L.C{1n}, L.V{0n}}, {==})
 
 def Get(+j: Jb.Job, +p: Nat, +s: Nat, +k: Nat, +uw: Bool) -> List<&2, Nt.Wd>:
   [Nt.Wd.arr{p, s, k, uw}, Nt.Wd.num{Jb.J.i(j)}, Jb.J.u(j)]
@@ -93,16 +93,16 @@ def Ls(+j: Jb.Job, +w: Nt.Wd) -> List<&2, Nt.Wd>:
   Nt.Wds.snoc(Jb.Args(j), w)
 
 def le.room(+e: Nat, +r: Nat, +one: Gc.Le(1n, e)) -> Gc.Le(Nat.add(8n, r), Jb.Room(e, r)):
-  L.lin([e, r], L.P{L.C{8n}, L.V{1n}}, L.P{L.C{5n}, L.P{L.P{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{0n}, L.V{0n}}}, L.V{1n}}}, [L.F{L.C{1n}, L.V{0n}}, L.F{L.C{1n}, L.V{0n}}, L.F{L.C{1n}, L.V{0n}}, L.F{L.C{1n}, L.V{0n}}], (one, (one, (one, (one, Unit{})))), {==})
+  L.le([e, r], [L.F{L.C{1n}, L.V{0n}}, L.F{L.C{1n}, L.V{0n}}, L.F{L.C{1n}, L.V{0n}}, L.F{L.C{1n}, L.V{0n}}], L.P{L.C{8n}, L.V{1n}}, L.P{L.C{5n}, L.P{L.P{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{0n}, L.V{0n}}}, L.V{1n}}}, (one, (one, (one, (one, {==})))))
 
 def le.eight(+e: Nat, +r: Nat, +one: Gc.Le(1n, e)) -> Gc.Le(8n, Jb.Room(e, r)):
-  L.lin([e, r], L.C{8n}, L.P{L.C{5n}, L.P{L.P{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{0n}, L.V{0n}}}, L.V{1n}}}, [L.F{L.C{1n}, L.V{0n}}, L.F{L.C{1n}, L.V{0n}}, L.F{L.C{1n}, L.V{0n}}, L.F{L.C{1n}, L.V{0n}}], (one, (one, (one, (one, Unit{})))), {==})
+  L.le([e, r], [L.F{L.C{1n}, L.V{0n}}, L.F{L.C{1n}, L.V{0n}}, L.F{L.C{1n}, L.V{0n}}, L.F{L.C{1n}, L.V{0n}}], L.C{8n}, L.P{L.C{5n}, L.P{L.P{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{0n}, L.V{0n}}}, L.V{1n}}}, (one, (one, (one, (one, {==})))))
 
 def le.len(+e: Nat, +l: Nat, +q: Nat, +one: Gc.Le(1n, e), +steps: Jb.Steps(e, l, 1n+q)) -> Gc.Le(l, q):
-  L.lin([e, l, q], L.V{1n}, L.V{2n}, [L.F{L.C{1n}, L.V{0n}}, L.F{L.C{1n}, L.V{0n}}, L.F{L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, L.P{L.C{2n}, L.V{2n}}}], (one, (one, (steps, Unit{}))), {==})
+  L.le([e, l, q], [L.F{L.C{1n}, L.V{0n}}, L.F{L.C{1n}, L.V{0n}}, L.F{L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, L.P{L.C{2n}, L.V{2n}}}], L.V{1n}, L.V{2n}, (one, (one, (steps, {==}))))
 
 def le.set(+e: Nat, +m: Nat, +q: Nat, +big: Gc.Le(Nat.add(e, 2n+m), 1n+q)) -> Gc.Le(1n+m, q):
-  L.lin([e, m, q], L.P{L.C{1n}, L.V{1n}}, L.V{2n}, [L.F{L.P{L.V{0n}, L.P{L.C{2n}, L.V{1n}}}, L.P{L.C{1n}, L.V{2n}}}], (big, Unit{}), {==})
+  L.le([e, m, q], [L.F{L.P{L.V{0n}, L.P{L.C{2n}, L.V{1n}}}, L.P{L.C{1n}, L.V{2n}}}], L.P{L.C{1n}, L.V{1n}}, L.V{2n}, (big, {==}))
 
 # there is a new version, in the heap m
 def some(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +j: Jb.Job, +ok: Jb.Ok(x, j), +q: Nat, +eq: {Jb.J.q(j) == 1n+q : Nat}, +one: Gc.Le(1n, Jb.J.e(j)), +z: Fl.Val, +fz: Tk.Fine(z), +e: {Jb.J.write(j) == Some{z} : Maybe<&2, Fl.Val>}, +m: Ss.Here, +live: Ss.Here.live(x, m), +after: Ss.Here.after(0n, Jb.J.h(j), m), +a: Nat, +k: Nat, +holds: Ss.Here.holds(m, Re.Tree.of(z), Nt.Wd.arr{a, 0n, k, True{}})) ->
@@ -184,7 +184,7 @@ def at(q: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +j: Jb.Job, +ok: Jb.Ok(x, j), 
   +ew: {Jb.J.w(j) == Nt.Wd.arr{p, s, k, uw} : Nt.Wd}, +en: {Jb.J.n(j) == W.Size(k) : Nat}, +lt: Tn.Lt(Jb.J.i(j), W.Size(k)), +kept: Wx.Kept(Jb.J.y(j), Jb.J.u(j)), split: Se.Split(x, j), +eq: {Jb.J.q(j) == q : Nat}) -> Jb.Want(x, j, Tk.Run(x, q, Se.Set.code(), Jb.Args(j), Jb.J.h(j))):
   match q:
     case 0n:
-      K.ff(Jb.Want(x, j, Tk.Run(x, 0n, Se.Set.code(), Jb.Args(j), Jb.J.h(j))), L.lin([Jb.J.e(j), Ac.Steps(Ss.Fix.max(x))], L.C{1n}, L.C{0n}, [L.F{L.P{L.V{0n}, L.P{L.C{2n}, L.V{1n}}}, L.C{0n}}], ((%eq : Jb.Big(x, Jb.J.e(j), _); Jb.ok.big(x, j, ok)), Unit{}), {==}))
+      K.ff(Jb.Want(x, j, Tk.Run(x, 0n, Se.Set.code(), Jb.Args(j), Jb.J.h(j))), L.le([Jb.J.e(j), Ac.Steps(Ss.Fix.max(x))], [L.F{L.P{L.V{0n}, L.P{L.C{2n}, L.V{1n}}}, L.C{0n}}], L.C{1n}, L.C{0n}, ((%eq : Jb.Big(x, Jb.J.e(j), _); Jb.ok.big(x, j, ok)), {==})))
     case 1n+(+q1):
       +i = Jb.J.i(j)
       +y = Jb.J.y(j)

@@ -9,7 +9,8 @@ import Base
 import ../../Code/impl.bend as Cd
 import ../../Naive/spec.bend as Sp
 import ../../Naive/proofs/kit.bend as Nk
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/kit.bend as Kt
+import ../../../Shared/proofs/lin.bend as L
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Dr
 import ./den.bend as D
@@ -93,7 +94,7 @@ def sum.all(xs: Cd.Val) -> Ki.Le(sum(xs), Wo.all(xs)):
     case Cd.Val.nil{}:
       {==}
     case Cd.Val.tup{+q, +x, +y}:
-      Li.le.zero(Wo.all(Cd.Val.tup{q, x, y}))
+      Kt.le.of_zero(Wo.all(Cd.Val.tup{q, x, y}))
     case Cd.Val.lab{_}:
       {==}
     case Cd.Val.rfl{}:
@@ -101,11 +102,11 @@ def sum.all(xs: Cd.Val) -> Ki.Le(sum(xs), Wo.all(xs)):
     case Cd.Val.opq{}:
       {==}
     case Cd.Val.fun{+d, +f, +vs}:
-      Li.le.zero(Wo.all(Cd.Val.fun{d, f, vs}))
+      Kt.le.of_zero(Wo.all(Cd.Val.fun{d, f, vs}))
     case Cd.Val.exp{+f, +vs}:
-      Li.le.zero(Wo.all(Cd.Val.exp{f, vs}))
+      Kt.le.of_zero(Wo.all(Cd.Val.exp{f, vs}))
     case Cd.Val.pap{+k, +d, +vs}:
-      Li.le.zero(Wo.all(Cd.Val.pap{k, d, vs}))
+      Kt.le.of_zero(Wo.all(Cd.Val.pap{k, d, vs}))
 
 def con.le(+a: Cd.Val, +b: Cd.Val) -> Ki.Le(Nat.add(Wo.one(a), Wo.one(b)), Wo.one(Cd.Val.con{a, b})):
   %Equal.sym(Nat, Wo.one(Cd.Val.con{a, b}), Nat.add(Wo.one(a), Wo.in(b)), Wo.one.con(a, b)) : Ki.Le(Nat.add(Wo.one(a), Wo.one(b)), _)
@@ -117,7 +118,7 @@ def con.le(+a: Cd.Val, +b: Cd.Val) -> Ki.Le(Nat.add(Wo.one(a), Wo.one(b)), Wo.on
 def end.le(ok: Bool, +ws: Cd.Val, +w: Nat, h: R.Is(Cd.Val.fields.end(ok), ws)) -> Ki.Le(sum(ws), w):
   match ok:
     case True{}:
-      Sy.is.use(Cd.Val.nil{}, z => Ki.Le(sum(z), w), ws, h, Li.le.zero(w))
+      Sy.is.use(Cd.Val.nil{}, z => Ki.Le(sum(z), w), ws, h, Kt.le.of_zero(w))
     case False{}:
       Sy.no.use(Ki.Le(sum(ws), w), ws, h)
 
@@ -166,7 +167,7 @@ def Kids(e: Dr.Ent, -x: R.Cx, -r: D.Rho(), -v: Cd.Val) -> Data:
   Sigma<&2, &2, Cd.Val, ws => R.P2(R.Is(D.Syms.den(R.Cx.defs(x), r, Dr.Ent.fields(e)), ws), Ki.Le(sum(ws), Wo.one(v)))>
 
 def kids.none(+v: Cd.Val, -x: R.Cx, -r: D.Rho()) -> Sigma<&2, &2, Cd.Val, ws => R.P2(R.Is(D.Syms.den(R.Cx.defs(x), r, Nil{}), ws), Ki.Le(sum(ws), Wo.one(v)))>:
-  (Cd.Val.nil{}, ({==}, Li.le.zero(Wo.one(v))))
+  (Cd.Val.nil{}, ({==}, Kt.le.of_zero(Wo.one(v))))
 
 def kids.node(nd: Dr.Node, -at: Maybe<&2, Fl.Atom>, -so: Dr.Sort, -up: Maybe<&2, Nat>, +x: R.Cx, -env: Fl.Val, +r: D.Rho(), +v: Cd.Val, h: R.Known(nd, R.Cx.env(x), env, r, v)) -> Kids(Dr.Ent{at, nd, so, up}, x, r, v):
   match nd:
@@ -219,12 +220,11 @@ def name.le(hit: Bool, +t: Dr.Tab, +i: Nat, +j: Nat, +x: R.Cx, +env: Fl.Val, +r:
   match hit:
     case True{}:
       %Ki.some.one(Cd.Val, D.Rho.at(r, j), v, u, (%Tp.nat.eq(i, j, eh) : R.Is(D.Rho.at(r, _), v); q), a) : Ki.Le(Wo.one(v), Nat.add(Wo.one(_), sum(us)))
-      Li.le.add(Wo.one(v), sum(us))
+      Kt.le.add(Wo.one(v), sum(us))
     case False{}:
       Ki.sig.use(Cd.Val, ws => R.P2(R.Is(D.Syms.den(R.Cx.defs(x), r, Dr.Ent.fields(Dr.Tab.at(t, j))), ws), Ki.Le(sum(ws), Wo.one(u))), Ki.Le(Wo.one(v), Nat.add(Wo.one(u), sum(us))), kids.ok(Dr.Tab.at(t, j), x, j, env, r, u, T.tab.at(t, x, env, r, h, j, u, a)),
         ws => k => Ki.p2.use(R.Is(D.Syms.den(R.Cx.defs(x), r, Dr.Ent.fields(Dr.Tab.at(t, j))), ws), Ki.Le(sum(ws), Wo.one(u)), Ki.Le(Wo.one(v), Nat.add(Wo.one(u), sum(us))), k,
-          d => l => Li.lin([Wo.one(v), sum(us), sum(ws), Wo.one(u)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{3n}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{1n}}, {==},
-            ((%sum.append(us, ws) : Ki.Le(Wo.one(v), _); more(ws, e, d)), (l, {==})))))
+          d => l => L.le([Wo.one(v), sum(us), sum(ws), Wo.one(u)], [L.F{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.F{L.V{2n}, L.V{3n}}], L.V{0n}, L.P{L.V{3n}, L.V{1n}}, ((%sum.append(us, ws) : Ki.Le(Wo.one(v), _); more(ws, e, d)), (l, {==})))))
 
 # the value v of the name i is one of the values xs of ss, or a field of one
 def holds.le(n: Nat, +t: Dr.Tab, ss: List<&2, Dr.Sym>, +i: Nat, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +h: R.TabOk(t, x, env, r), +v: Cd.Val, +q: R.Is(D.Rho.at(r, i), v), +xs: Cd.Val, +e: R.True(Dr.Tab.holds(n, t, ss, i)), d: R.Is(D.Syms.den(R.Cx.defs(x), r, ss), xs)) ->
@@ -241,9 +241,7 @@ def holds.le(n: Nat, +t: Dr.Tab, ss: List<&2, Dr.Sym>, +i: Nat, +x: R.Cx, +env: 
     case 1n+(+p) Con{Dr.Sym.con{+a, +b}, +rest}:
       Sy.con.use(Cd.Atom.vals.con(D.Sym.den(R.Cx.defs(x), r, a), D.Sym.den(R.Cx.defs(x), r, b)), D.Syms.den(R.Cx.defs(x), r, rest), z => Ki.Le(Wo.one(v), sum(z)), xs, d,
         +u => +us => du => +ds => Sy.con.use(D.Sym.den(R.Cx.defs(x), r, a), D.Sym.den(R.Cx.defs(x), r, b), z => Ki.Le(Wo.one(v), Nat.add(Wo.one(z), sum(us))), u, du,
-          +ua => +ub => +da => +db => Li.lin([Wo.one(v), Wo.one(ua), Wo.one(ub), sum(us), Wo.one(Cd.Val.con{ua, ub})], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.v{4n}}],
-            Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{3n}}, {==},
-            (holds.le(p, t, Con{a, Con{b, rest}}, i, x, env, r, h, v, q, Cd.Val.con{ua, Cd.Val.con{ub, us}}, e,
+          +ua => +ub => +da => +db => L.le([Wo.one(v), Wo.one(ua), Wo.one(ub), sum(us), Wo.one(Cd.Val.con{ua, ub})], [L.F{L.V{0n}, L.P{L.V{1n}, L.P{L.V{2n}, L.V{3n}}}}, L.F{L.P{L.V{1n}, L.V{2n}}, L.V{4n}}], L.V{0n}, L.P{L.V{4n}, L.V{3n}}, (holds.le(p, t, Con{a, Con{b, rest}}, i, x, env, r, h, v, q, Cd.Val.con{ua, Cd.Val.con{ub, us}}, e,
               Sy.con.mk(D.Sym.den(R.Cx.defs(x), r, a), D.Syms.den(R.Cx.defs(x), r, Con{b, rest}), ua, Cd.Val.con{ub, us}, da, Sy.con.mk(D.Sym.den(R.Cx.defs(x), r, b), D.Syms.den(R.Cx.defs(x), r, rest), ub, us, db, ds))), (con.le(ua, ub), {==})))))
     case 1n+(+p) Con{Dr.Sym.imm{+w}, +rest}:
       Sy.con.use(D.Imm.den(R.Cx.defs(x), w), D.Syms.den(R.Cx.defs(x), r, rest), z => Ki.Le(Wo.one(v), sum(z)), xs, d,
@@ -260,7 +258,7 @@ def kept.big(+e0: List<&2, Dr.Sym>, +t: Dr.Tab, +i: Nat, +x: R.Cx, +env: Fl.Val,
   (_, w) = k3
   +all = Nat.add(Wo.all(xs), Sp.Frames.words(gs))
   (all, ((n, Ru.held.more(x, n, 4n, 4n, all, w)),
-    Ki.le.trans(Wo.one(v), sum(xs), all, holds.le(48n, t, e0, i, x, env, r, h, v, q, xs, e, d), Ki.le.trans(sum(xs), Wo.all(xs), all, sum.all(xs), Li.le.add(Wo.all(xs), Sp.Frames.words(gs))))))
+    Ki.le.trans(Wo.one(v), sum(xs), all, holds.le(48n, t, e0, i, x, env, r, h, v, q, xs, e, d), Ki.le.trans(sum(xs), Wo.all(xs), all, sum.all(xs), Kt.le.add(Wo.all(xs), Sp.Frames.words(gs))))))
 
 def holds.big(+c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, o: Dr.Mode, +i: Nat, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, h: R.StOk(Dr.St{Dr.Run.code{c, e}, fs, t, o}, x, env, r, n), +v: Cd.Val, +q: R.Is(D.Rho.at(r, i), v),
   k: R.True(Dr.St.holds(Dr.St{Dr.Run.code{c, e}, fs, t, o}, i))) -> R.P2(R.True(R.Cx.plain(x)), Do.Big(v, x)):

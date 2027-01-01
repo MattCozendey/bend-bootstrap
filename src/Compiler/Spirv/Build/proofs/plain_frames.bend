@@ -20,7 +20,7 @@ import ../../../Names/proof.bend as Np
 import ../../../Levels/impl.bend as Lv
 import ../../../Code/impl.bend as Cd0
 import ../../../Naive/impl.bend as Nv
-import ../../../Naive/proofs/lin.bend as Li
+import ../../../../Shared/proofs/lin.bend as Li
 import ../../../Native/impl.bend as Nt
 import ../../../Flow/impl.bend as Fl
 import ../../../Flow/spec.bend as Fs
@@ -83,9 +83,7 @@ def mul.le.r(k: Nat, +a: Nat, +b: Nat, +h: Le(a, b)) -> Le(Nat.mul(k, a), Nat.mu
     case 0n:
       {==}
     case 1n+(+p):
-      Li.lin([a, b, Nat.mul(p, a), Nat.mul(p, b)],
-        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{3n}}],
-        Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}, {==}, (h, (mul.le.r(p, a, b, h), {==})))
+      Li.le([a, b, Nat.mul(p, a), Nat.mul(p, b)], [Li.F{Li.V{0n}, Li.V{1n}}, Li.F{Li.V{2n}, Li.V{3n}}], Li.P{Li.V{0n}, Li.V{2n}}, Li.P{Li.V{1n}, Li.V{3n}}, (h, (mul.le.r(p, a, b, h), {==})))
 
 def max.eq.if(c: Bool, a: Nat, b: Nat, e: {Nat.is_le(a, b) == c : Bool}) ->
   {Nat.max(a, b) == Bool.pick(Nat, c, b, a) : Nat}:
@@ -149,9 +147,9 @@ def cancel.mul.step(c: Bool, +k: Nat, +a: Nat, +b: Nat, e: {Nat.is_le(a, b) == c
       +h1 : Le(1n+Nat.add(k, Nat.mul(1n+k, b)), Nat.mul(1n+k, b)) =
         K.le.trans(1n+Nat.add(k, Nat.mul(1n+k, b)), Nat.mul(1n+k, a), Nat.mul(1n+k, b),
           (%Equal.trans(Nat, Nat.mul(1n+k, 1n+b), Nat.add(Nat.mul(1n+k, 1n), Nat.mul(1n+k, b)), 1n+Nat.add(k, Nat.mul(1n+k, b)),
-              Li.mul.add.r(1n+k, 1n, b),
+              Li.mul.sum(1n+k, 1n, b),
               Equal.cong(Nat, Nat, x => Nat.add(x, Nat.mul(1n+k, b)), Nat.mul(1n+k, 1n), 1n+k, Li.mul.one(1n+k))) : Le(_, Nat.mul(1n+k, a)); hm), h)
-      K.ff(Le(a, b), Li.lin([k, Nat.mul(1n+k, b)], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{1n}}], Li.Ex.k{1n}, Li.Ex.k{0n}, {==}, (h1, {==})))
+      K.ff(Le(a, b), Li.le([k, Nat.mul(1n+k, b)], [Li.F{Li.P{Li.C{1n}, Li.P{Li.V{0n}, Li.V{1n}}}, Li.V{1n}}], Li.C{1n}, Li.C{0n}, (h1, {==})))
 
 def cancel.mul(+k: Nat, +a: Nat, +b: Nat, h: Le(Nat.mul(1n+k, a), Nat.mul(1n+k, b))) -> Le(a, b):
   cancel.mul.step(Nat.is_le(a, b), k, a, b, {==}, h)
@@ -252,9 +250,7 @@ def const.budget.go(+a: Nat, +u262: Nat, +u1051: Nat, +c: Nat,
   h2: Li.Le(Nat.mul(8n, Nat.add(24n, Nat.add(Nat.mul(2n, u262), u1051))), c)) -> Li.Le(Nat.mul(8n, a), c):
   +b = Nat.add(24n, Nat.add(Nat.mul(2n, u262), u1051))
   +hab : Li.Le(a, b) =
-    Li.lin([a, u262, u1051],
-      [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{2n}}],
-      Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{24n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.v{2n}}}, {==}, (h1, {==}))
+    Li.le([a, u262, u1051], [Li.F{Li.V{0n}, Li.V{2n}}], Li.V{0n}, Li.P{Li.C{24n}, Li.P{Li.M{2n, Li.V{1n}}, Li.V{2n}}}, (h1, {==}))
   Me.le.of(Nat.mul(8n, a), c,
     K.le.trans(Nat.mul(8n, a), Nat.mul(8n, b), c, mul.le.r(8n, a, b, Me.le.to(a, b, hab)), Me.le.to(Nat.mul(8n, b), c, h2)))
 
@@ -268,13 +264,10 @@ def big.to.frames.ineq(+S: Nat, +L: Nat, +P: Nat, +top: Nat, +C16: Nat, +Y: Nat,
   hY: Li.Le(Y, Nat.mul(8n, Z))) ->
   Li.Le(Nat.add(W, Nat.add(63n, Nat.mul(32n, top))), Z):
   +h8 : Li.Le(Nat.mul(8n, Nat.add(W, Nat.add(63n, Nat.mul(32n, top)))), Nat.mul(8n, Z)) =
-    Li.lin([S, L, P, top, C16, W, Y, Z],
-      [Li.Hy{1n, Li.Ex.mul{8n, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.add{Li.Ex.k{63n}, Li.Ex.mul{2n, Li.Ex.v{5n}}}}}, Li.Ex.v{4n}},
-       Li.Hy{16n, Li.Ex.mul{16n, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{0n}}, Li.Ex.v{5n}}},
-       Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.mul{64n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{4n}}, Li.Ex.mul{960n, Li.Ex.v{0n}}}, Li.Ex.v{6n}},
-       Li.Hy{1n, Li.Ex.v{6n}, Li.Ex.mul{8n, Li.Ex.v{7n}}}],
-      Li.Ex.mul{8n, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.add{Li.Ex.k{63n}, Li.Ex.mul{32n, Li.Ex.v{3n}}}}},
-      Li.Ex.mul{8n, Li.Ex.v{7n}}, {==}, (hconst, (htop, (hbig, (hY, {==})))))
+    Li.le([S, L, P, top, C16, W, Y, Z], [Li.F{Li.M{8n, Li.P{Li.V{5n}, Li.P{Li.C{63n}, Li.M{2n, Li.V{5n}}}}}, Li.V{4n}},
+       Li.W{16n, Li.M{16n, Li.V{3n}}, Li.P{Li.M{64n, Li.V{0n}}, Li.V{5n}}},
+       Li.F{Li.P{Li.P{Li.M{64n, Li.P{Li.V{0n}, Li.V{1n}}}, Li.V{4n}}, Li.M{960n, Li.V{0n}}}, Li.V{6n}},
+       Li.F{Li.V{6n}, Li.M{8n, Li.V{7n}}}], Li.M{8n, Li.P{Li.V{5n}, Li.P{Li.C{63n}, Li.M{32n, Li.V{3n}}}}}, Li.M{8n, Li.V{7n}}, (hconst, (htop, (hbig, (hY, {==})))))
   Me.le.of(Nat.add(W, Nat.add(63n, Nat.mul(32n, top))), Z,
     cancel.mul(7n, Nat.add(W, Nat.add(63n, Nat.mul(32n, top))), Z, Me.le.to(Nat.mul(8n, Nat.add(W, Nat.add(63n, Nat.mul(32n, top)))), Nat.mul(8n, Z), h8)))
 
@@ -312,7 +305,7 @@ def frames.pages.le(+S: Nat, +L: Nat, +m: Word(64n), +top: Nat,
      Me.le.to(Nat.add(8192n, Nat.add(63n, Nat.mul(32n, top))), Nat.mul(P, 8192n), hineq0))
   +x = Nat.add(63n, Nat.mul(32n, top))
   +hxle : Le(x, Nat.mul(8192n, P)) =
-    K.le.trans(x, Nat.add(8192n, x), Nat.mul(8192n, P), Li.lin([x, 8192n], Nil{}, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{0n}}, {==}, {==}), hineq)
+    K.le.trans(x, Nat.add(8192n, x), Nat.mul(8192n, P), Li.le([x, 8192n], Nil{}, Li.V{0n}, Li.P{Li.V{1n}, Li.V{0n}}, {==}), hineq)
   +hxfits : {N.fits(32n, x) == True{} : Bool} = N.fits.le(32n, x, Nat.mul(8192n, P), hxle, fits32.pages(m))
   +q = Q.halved(13n, x)
   +hqle1 : Le(Nat.mul(8192n, q), x) =
@@ -475,11 +468,9 @@ def exp.put.le(e: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.Out, +M: Nat,
       +h3 : TopLe(Cd.Load.put(Cd.Ref.local{t}, i, d, r), M) =
         give.le(Ma.Op.load{}, Cd.Ref.local{t}, Cd.Num(i), d, r, M, hd, hr)
       +ht : Le(Nat.mul(16n, 1n+t), M) =
-        Li.lin([t, Exp.s(x), M], [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}}, Li.Ex.v{2n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.v{2n}, {==}, (hs0, {==}))
+        Li.le([t, Exp.s(x), M], [Li.F{Li.M{16n, Li.P{Li.V{0n}, Li.P{Li.C{1n}, Li.V{1n}}}}, Li.V{2n}}], Li.M{16n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.V{2n}, (hs0, {==}))
       +hx : Le(Nat.mul(16n, Nat.add(t, Exp.s(x))), M) =
-        Li.lin([t, Exp.s(x), M], [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}}, Li.Ex.v{2n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}, {==}, (hs0, {==}))
+        Li.le([t, Exp.s(x), M], [Li.F{Li.M{16n, Li.P{Li.V{0n}, Li.P{Li.C{1n}, Li.V{1n}}}}, Li.V{2n}}], Li.M{16n, Li.P{Li.V{0n}, Li.V{1n}}}, Li.V{2n}, (hs0, {==}))
       pick.out.le(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(Nt.Exp.load{x, i}, True{})),
         Cd.Give(Ma.Op.move{}, Cd.Exp.ref(Nt.Exp.load{x, i}, True{}, t), Cd.Ref.any{}, d, r),
         Bool.pick(Cd.Out, Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, False{})), Cd.Load.put(Cd.Exp.ref(x, False{}, t), i, d, r),
@@ -492,11 +483,9 @@ def exp.put.le(e: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.Out, +M: Nat,
       +o = Cd.Field.put(Nt.Special.of(k), i, Cd.Exp.ref(x, False{}, t), d, r)
       +ho : TopLe(o, M) = field.put.le(Nt.Special.of(k), i, Cd.Exp.ref(x, False{}, t), d, r, M, hd, hr)
       +ht : Le(Nat.mul(16n, 1n+t), M) =
-        Li.lin([t, Exp.s(x), M], [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}}, Li.Ex.v{2n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.v{2n}, {==}, (hs0, {==}))
+        Li.le([t, Exp.s(x), M], [Li.F{Li.M{16n, Li.P{Li.V{0n}, Li.P{Li.C{1n}, Li.V{1n}}}}, Li.V{2n}}], Li.M{16n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.V{2n}, (hs0, {==}))
       +hx : Le(Nat.mul(16n, Nat.add(t, Exp.s(x))), M) =
-        Li.lin([t, Exp.s(x), M], [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}}, Li.Ex.v{2n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}, {==}, (hs0, {==}))
+        Li.le([t, Exp.s(x), M], [Li.F{Li.M{16n, Li.P{Li.V{0n}, Li.P{Li.C{1n}, Li.V{1n}}}}, Li.V{2n}}], Li.M{16n, Li.P{Li.V{0n}, Li.V{1n}}}, Li.V{2n}, (hs0, {==}))
       pick.out.le(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, False{})), o, Cd.Exp.put(x, t, t, o), M, ho, exp.put.le(x, t, t, o, M, ht, hx, ho))
     case Nt.Exp.byte{+x, +y} +hs0:
       +u = Cd.Exp.next(x, True{}, t)
@@ -507,29 +496,21 @@ def exp.put.le(e: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.Out, +M: Nat,
       +hmr : Le(2n+Exp.s(y), Nat.max(1n+Exp.s(x), 2n+Exp.s(y))) = le.max.r(1n+Exp.s(x), 2n+Exp.s(y))
       +hu1 : Le(u, 1n+t) = exp.next.le(x, True{}, t)
       +hu : Le(Nat.mul(16n, 1n+u), M) =
-        Li.lin([t, u, Exp.s(y), Nat.max(1n+Exp.s(x), 2n+Exp.s(y)), M],
-          [Li.Hy{16n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}},
-           Li.Hy{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{2n}}, Li.Ex.v{3n}},
-           Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{3n}}}, Li.Ex.v{4n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}, Li.Ex.v{4n}, {==}, (hu1, (hmr, (hs0, {==}))))
+        Li.le([t, u, Exp.s(y), Nat.max(1n+Exp.s(x), 2n+Exp.s(y)), M], [Li.W{16n, Li.V{1n}, Li.P{Li.C{1n}, Li.V{0n}}},
+           Li.W{16n, Li.P{Li.C{2n}, Li.V{2n}}, Li.V{3n}},
+           Li.F{Li.M{16n, Li.P{Li.V{0n}, Li.V{3n}}}, Li.V{4n}}], Li.M{16n, Li.P{Li.C{1n}, Li.V{1n}}}, Li.V{4n}, (hu1, (hmr, (hs0, {==}))))
       +hy : Le(Nat.mul(16n, Nat.add(u, Exp.s(y))), M) =
-        Li.lin([t, u, Exp.s(y), Nat.max(1n+Exp.s(x), 2n+Exp.s(y)), M],
-          [Li.Hy{16n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}},
-           Li.Hy{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{2n}}, Li.Ex.v{3n}},
-           Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{3n}}}, Li.Ex.v{4n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.v{4n}, {==}, (hu1, (hmr, (hs0, {==}))))
+        Li.le([t, u, Exp.s(y), Nat.max(1n+Exp.s(x), 2n+Exp.s(y)), M], [Li.W{16n, Li.V{1n}, Li.P{Li.C{1n}, Li.V{0n}}},
+           Li.W{16n, Li.P{Li.C{2n}, Li.V{2n}}, Li.V{3n}},
+           Li.F{Li.M{16n, Li.P{Li.V{0n}, Li.V{3n}}}, Li.V{4n}}], Li.M{16n, Li.P{Li.V{1n}, Li.V{2n}}}, Li.V{4n}, (hu1, (hmr, (hs0, {==}))))
       +p = Bool.pick(Cd.Out, Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(y, ok)), o, Cd.Exp.put(y, u, u, o))
       +hp : TopLe(p, M) = pick.out.le(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(y, ok)), o, Cd.Exp.put(y, u, u, o), M, ho, exp.put.le(y, u, u, o, M, hu, hy, ho))
       +ht : Le(Nat.mul(16n, 1n+t), M) =
-        Li.lin([t, Exp.s(x), Nat.max(1n+Exp.s(x), 2n+Exp.s(y)), M],
-          [Li.Hy{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}, Li.Ex.v{2n}},
-           Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, Li.Ex.v{3n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.v{3n}, {==}, (hml, (hs0, {==})))
+        Li.le([t, Exp.s(x), Nat.max(1n+Exp.s(x), 2n+Exp.s(y)), M], [Li.W{16n, Li.P{Li.C{1n}, Li.V{1n}}, Li.V{2n}},
+           Li.F{Li.M{16n, Li.P{Li.V{0n}, Li.V{2n}}}, Li.V{3n}}], Li.M{16n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.V{3n}, (hml, (hs0, {==})))
       +hx : Le(Nat.mul(16n, Nat.add(t, Exp.s(x))), M) =
-        Li.lin([t, Exp.s(x), Nat.max(1n+Exp.s(x), 2n+Exp.s(y)), M],
-          [Li.Hy{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}, Li.Ex.v{2n}},
-           Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, Li.Ex.v{3n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{3n}, {==}, (hml, (hs0, {==})))
+        Li.le([t, Exp.s(x), Nat.max(1n+Exp.s(x), 2n+Exp.s(y)), M], [Li.W{16n, Li.P{Li.C{1n}, Li.V{1n}}, Li.V{2n}},
+           Li.F{Li.M{16n, Li.P{Li.V{0n}, Li.V{2n}}}, Li.V{3n}}], Li.M{16n, Li.P{Li.V{0n}, Li.V{1n}}}, Li.V{3n}, (hml, (hs0, {==})))
       pick.out.le(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, True{})), p, Cd.Exp.put(x, t, t, p), M, hp, exp.put.le(x, t, t, p, M, ht, hx, hp))
     case Nt.Exp.op{+op, +x, +y} +hs0:
       +u = Cd.Exp.next(x, True{}, t)
@@ -540,29 +521,21 @@ def exp.put.le(e: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.Out, +M: Nat,
       +hmr : Le(2n+Exp.s(y), Nat.max(1n+Exp.s(x), 2n+Exp.s(y))) = le.max.r(1n+Exp.s(x), 2n+Exp.s(y))
       +hu1 : Le(u, 1n+t) = exp.next.le(x, True{}, t)
       +hu : Le(Nat.mul(16n, 1n+u), M) =
-        Li.lin([t, u, Exp.s(y), Nat.max(1n+Exp.s(x), 2n+Exp.s(y)), M],
-          [Li.Hy{16n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}},
-           Li.Hy{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{2n}}, Li.Ex.v{3n}},
-           Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{3n}}}, Li.Ex.v{4n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}, Li.Ex.v{4n}, {==}, (hu1, (hmr, (hs0, {==}))))
+        Li.le([t, u, Exp.s(y), Nat.max(1n+Exp.s(x), 2n+Exp.s(y)), M], [Li.W{16n, Li.V{1n}, Li.P{Li.C{1n}, Li.V{0n}}},
+           Li.W{16n, Li.P{Li.C{2n}, Li.V{2n}}, Li.V{3n}},
+           Li.F{Li.M{16n, Li.P{Li.V{0n}, Li.V{3n}}}, Li.V{4n}}], Li.M{16n, Li.P{Li.C{1n}, Li.V{1n}}}, Li.V{4n}, (hu1, (hmr, (hs0, {==}))))
       +hy : Le(Nat.mul(16n, Nat.add(u, Exp.s(y))), M) =
-        Li.lin([t, u, Exp.s(y), Nat.max(1n+Exp.s(x), 2n+Exp.s(y)), M],
-          [Li.Hy{16n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}},
-           Li.Hy{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{2n}}, Li.Ex.v{3n}},
-           Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{3n}}}, Li.Ex.v{4n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.v{4n}, {==}, (hu1, (hmr, (hs0, {==}))))
+        Li.le([t, u, Exp.s(y), Nat.max(1n+Exp.s(x), 2n+Exp.s(y)), M], [Li.W{16n, Li.V{1n}, Li.P{Li.C{1n}, Li.V{0n}}},
+           Li.W{16n, Li.P{Li.C{2n}, Li.V{2n}}, Li.V{3n}},
+           Li.F{Li.M{16n, Li.P{Li.V{0n}, Li.V{3n}}}, Li.V{4n}}], Li.M{16n, Li.P{Li.V{1n}, Li.V{2n}}}, Li.V{4n}, (hu1, (hmr, (hs0, {==}))))
       +p = Bool.pick(Cd.Out, Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(y, ok)), q, Cd.Exp.put(y, u, u, q))
       +hp : TopLe(p, M) = pick.out.le(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(y, ok)), q, Cd.Exp.put(y, u, u, q), M, hq, exp.put.le(y, u, u, q, M, hu, hy, hq))
       +ht : Le(Nat.mul(16n, 1n+t), M) =
-        Li.lin([t, Exp.s(x), Nat.max(1n+Exp.s(x), 2n+Exp.s(y)), M],
-          [Li.Hy{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}, Li.Ex.v{2n}},
-           Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, Li.Ex.v{3n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.v{3n}, {==}, (hml, (hs0, {==})))
+        Li.le([t, Exp.s(x), Nat.max(1n+Exp.s(x), 2n+Exp.s(y)), M], [Li.W{16n, Li.P{Li.C{1n}, Li.V{1n}}, Li.V{2n}},
+           Li.F{Li.M{16n, Li.P{Li.V{0n}, Li.V{2n}}}, Li.V{3n}}], Li.M{16n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.V{3n}, (hml, (hs0, {==})))
       +hx : Le(Nat.mul(16n, Nat.add(t, Exp.s(x))), M) =
-        Li.lin([t, Exp.s(x), Nat.max(1n+Exp.s(x), 2n+Exp.s(y)), M],
-          [Li.Hy{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}, Li.Ex.v{2n}},
-           Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, Li.Ex.v{3n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{3n}, {==}, (hml, (hs0, {==})))
+        Li.le([t, Exp.s(x), Nat.max(1n+Exp.s(x), 2n+Exp.s(y)), M], [Li.W{16n, Li.P{Li.C{1n}, Li.V{1n}}, Li.V{2n}},
+           Li.F{Li.M{16n, Li.P{Li.V{0n}, Li.V{2n}}}, Li.V{3n}}], Li.M{16n, Li.P{Li.V{0n}, Li.V{1n}}}, Li.V{3n}, (hml, (hs0, {==})))
       pick.out.le(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, True{})), p, Cd.Exp.put(x, t, t, p), M, hp, exp.put.le(x, t, t, p, M, ht, hx, hp))
     case Nt.Exp.if{+op, +x, +y, +a, +b} +hs0:
       +sxy = Nat.max(1n+Exp.s(x), 2n+Exp.s(y))
@@ -578,37 +551,29 @@ def exp.put.le(e: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.Out, +M: Nat,
       +ok = Cd.Exp.ok2(x, True{}, t)
       +m = Cd.Exp.put(b, d, t, r)
       +hm : TopLe(m, M) = exp.put.le(b, d, t, r, M, hd,
-        Li.lin([t, Exp.s(b), sall, M], [Li.Hy{16n, Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, Li.Ex.v{3n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{3n}, {==}, (hsb, (hs0, {==}))), hr)
+        Li.le([t, Exp.s(b), sall, M], [Li.W{16n, Li.V{1n}, Li.V{2n}}, Li.F{Li.M{16n, Li.P{Li.V{0n}, Li.V{2n}}}, Li.V{3n}}], Li.M{16n, Li.P{Li.V{0n}, Li.V{1n}}}, Li.V{3n}, (hsb, (hs0, {==}))), hr)
       +mg = Cd.Go(Cd.Out.count(r), m)
       +hmg : TopLe(mg, M) = out.ins.le(m, Cd.Instr{Ma.Op.go{}, Cd.Ref.any{}, Cd.Ref.any{}, 0, Cd.Far(Cd.Out.count(r), m)}, M, hm)
       +h = Cd.Exp.put(a, d, t, mg)
       +hh : TopLe(h, M) = exp.put.le(a, d, t, mg, M, hd,
-        Li.lin([t, Exp.s(a), sall, M], [Li.Hy{16n, Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, Li.Ex.v{3n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{3n}, {==}, (hsa, (hs0, {==}))), hmg)
+        Li.le([t, Exp.s(a), sall, M], [Li.W{16n, Li.V{1n}, Li.V{2n}}, Li.F{Li.M{16n, Li.P{Li.V{0n}, Li.V{2n}}}, Li.V{3n}}], Li.M{16n, Li.P{Li.V{0n}, Li.V{1n}}}, Li.V{3n}, (hsa, (hs0, {==}))), hmg)
       +q = Cd.Steps.put(Cd.Test.steps(op, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u)), Cd.Out.count(h), Cd.Out.count(m), h)
       +hq : TopLe(q, M) = steps.put.le(Cd.Test.steps(op, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u)), Cd.Out.count(h), Cd.Out.count(m), h, M, hh)
       +hu1 : Le(u, 1n+t) = exp.next.le(x, True{}, t)
       +hu : Le(Nat.mul(16n, 1n+u), M) =
-        Li.lin([t, u, Exp.s(y), sall, M],
-          [Li.Hy{16n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}},
-           Li.Hy{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{2n}}, Li.Ex.v{3n}},
-           Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{3n}}}, Li.Ex.v{4n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}, Li.Ex.v{4n}, {==}, (hu1, (hsy, (hs0, {==}))))
+        Li.le([t, u, Exp.s(y), sall, M], [Li.W{16n, Li.V{1n}, Li.P{Li.C{1n}, Li.V{0n}}},
+           Li.W{16n, Li.P{Li.C{2n}, Li.V{2n}}, Li.V{3n}},
+           Li.F{Li.M{16n, Li.P{Li.V{0n}, Li.V{3n}}}, Li.V{4n}}], Li.M{16n, Li.P{Li.C{1n}, Li.V{1n}}}, Li.V{4n}, (hu1, (hsy, (hs0, {==}))))
       +hy : Le(Nat.mul(16n, Nat.add(u, Exp.s(y))), M) =
-        Li.lin([t, u, Exp.s(y), sall, M],
-          [Li.Hy{16n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}},
-           Li.Hy{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{2n}}, Li.Ex.v{3n}},
-           Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{3n}}}, Li.Ex.v{4n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.v{4n}, {==}, (hu1, (hsy, (hs0, {==}))))
+        Li.le([t, u, Exp.s(y), sall, M], [Li.W{16n, Li.V{1n}, Li.P{Li.C{1n}, Li.V{0n}}},
+           Li.W{16n, Li.P{Li.C{2n}, Li.V{2n}}, Li.V{3n}},
+           Li.F{Li.M{16n, Li.P{Li.V{0n}, Li.V{3n}}}, Li.V{4n}}], Li.M{16n, Li.P{Li.V{1n}, Li.V{2n}}}, Li.V{4n}, (hu1, (hsy, (hs0, {==}))))
       +p = Bool.pick(Cd.Out, Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(y, ok)), q, Cd.Exp.put(y, u, u, q))
       +hp : TopLe(p, M) = pick.out.le(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(y, ok)), q, Cd.Exp.put(y, u, u, q), M, hq, exp.put.le(y, u, u, q, M, hu, hy, hq))
       +ht : Le(Nat.mul(16n, 1n+t), M) =
-        Li.lin([t, Exp.s(x), sall, M], [Li.Hy{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, Li.Ex.v{3n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.v{3n}, {==}, (hsx, (hs0, {==})))
+        Li.le([t, Exp.s(x), sall, M], [Li.W{16n, Li.P{Li.C{1n}, Li.V{1n}}, Li.V{2n}}, Li.F{Li.M{16n, Li.P{Li.V{0n}, Li.V{2n}}}, Li.V{3n}}], Li.M{16n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.V{3n}, (hsx, (hs0, {==})))
       +hx : Le(Nat.mul(16n, Nat.add(t, Exp.s(x))), M) =
-        Li.lin([t, Exp.s(x), sall, M], [Li.Hy{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, Li.Ex.v{3n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{3n}, {==}, (hsx, (hs0, {==})))
+        Li.le([t, Exp.s(x), sall, M], [Li.W{16n, Li.P{Li.C{1n}, Li.V{1n}}, Li.V{2n}}, Li.F{Li.M{16n, Li.P{Li.V{0n}, Li.V{2n}}}, Li.V{3n}}], Li.M{16n, Li.P{Li.V{0n}, Li.V{1n}}}, Li.V{3n}, (hsx, (hs0, {==})))
       pick.out.le(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, True{})), p, Cd.Exp.put(x, t, t, p), M, hp, exp.put.le(x, t, t, p, M, ht, hx, hp))
 
 def exp.need.le(e: Nt.Exp, +ok: Bool, +t: Nat, +r: Cd.Out, +M: Nat,
@@ -623,29 +588,23 @@ def exp.need.le(e: Nt.Exp, +ok: Bool, +t: Nat, +r: Cd.Out, +M: Nat,
       hr
     case Nt.Exp.load{+x, +i} +hs0:
       +ht : Le(Nat.mul(16n, 1n+t), M) =
-        Li.lin([t, Exp.s(x), M], [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}}, Li.Ex.v{2n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.v{2n}, {==}, (hs0, {==}))
+        Li.le([t, Exp.s(x), M], [Li.F{Li.M{16n, Li.P{Li.V{0n}, Li.P{Li.C{1n}, Li.V{1n}}}}, Li.V{2n}}], Li.M{16n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.V{2n}, (hs0, {==}))
       pick.out.le(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(Nt.Exp.load{x, i}, ok)), r, Cd.Exp.put(Nt.Exp.load{x, i}, t, t, r), M, hr, exp.put.le(Nt.Exp.load{x, i}, t, t, r, M, ht, hs0, hr))
     case Nt.Exp.field{+k, +x, +i} +hs0:
       +ht : Le(Nat.mul(16n, 1n+t), M) =
-        Li.lin([t, Exp.s(x), M], [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}}, Li.Ex.v{2n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.v{2n}, {==}, (hs0, {==}))
+        Li.le([t, Exp.s(x), M], [Li.F{Li.M{16n, Li.P{Li.V{0n}, Li.P{Li.C{1n}, Li.V{1n}}}}, Li.V{2n}}], Li.M{16n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.V{2n}, (hs0, {==}))
       exp.put.le(Nt.Exp.field{k, x, i}, t, t, r, M, ht, hs0, hr)
     case Nt.Exp.byte{+x, +y} +hs0:
       +hml : Le(1n+Exp.s(x), Nat.max(1n+Exp.s(x), 2n+Exp.s(y))) = le.max.l(1n+Exp.s(x), 2n+Exp.s(y))
       +ht : Le(Nat.mul(16n, 1n+t), M) =
-        Li.lin([t, Exp.s(x), Nat.max(1n+Exp.s(x), 2n+Exp.s(y)), M],
-          [Li.Hy{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}, Li.Ex.v{2n}},
-           Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, Li.Ex.v{3n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.v{3n}, {==}, (hml, (hs0, {==})))
+        Li.le([t, Exp.s(x), Nat.max(1n+Exp.s(x), 2n+Exp.s(y)), M], [Li.W{16n, Li.P{Li.C{1n}, Li.V{1n}}, Li.V{2n}},
+           Li.F{Li.M{16n, Li.P{Li.V{0n}, Li.V{2n}}}, Li.V{3n}}], Li.M{16n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.V{3n}, (hml, (hs0, {==})))
       exp.put.le(Nt.Exp.byte{x, y}, t, t, r, M, ht, hs0, hr)
     case Nt.Exp.op{+op, +x, +y} +hs0:
       +hml : Le(1n+Exp.s(x), Nat.max(1n+Exp.s(x), 2n+Exp.s(y))) = le.max.l(1n+Exp.s(x), 2n+Exp.s(y))
       +ht : Le(Nat.mul(16n, 1n+t), M) =
-        Li.lin([t, Exp.s(x), Nat.max(1n+Exp.s(x), 2n+Exp.s(y)), M],
-          [Li.Hy{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}, Li.Ex.v{2n}},
-           Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, Li.Ex.v{3n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.v{3n}, {==}, (hml, (hs0, {==})))
+        Li.le([t, Exp.s(x), Nat.max(1n+Exp.s(x), 2n+Exp.s(y)), M], [Li.W{16n, Li.P{Li.C{1n}, Li.V{1n}}, Li.V{2n}},
+           Li.F{Li.M{16n, Li.P{Li.V{0n}, Li.V{2n}}}, Li.V{3n}}], Li.M{16n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.V{3n}, (hml, (hs0, {==})))
       exp.put.le(Nt.Exp.op{op, x, y}, t, t, r, M, ht, hs0, hr)
     case Nt.Exp.if{+op, +x, +y, +a, +b} +hs0:
       +sxy = Nat.max(1n+Exp.s(x), 2n+Exp.s(y))
@@ -653,10 +612,8 @@ def exp.need.le(e: Nt.Exp, +ok: Bool, +t: Nat, +r: Cd.Out, +M: Nat,
       +sall = Nat.max(sxy, sab)
       +hsx : Le(1n+Exp.s(x), sall) = K.le.trans(1n+Exp.s(x), sxy, sall, le.max.l(1n+Exp.s(x), 2n+Exp.s(y)), le.max.l(sxy, sab))
       +ht : Le(Nat.mul(16n, 1n+t), M) =
-        Li.lin([t, Exp.s(x), sall, M],
-          [Li.Hy{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}, Li.Ex.v{2n}},
-           Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, Li.Ex.v{3n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.v{3n}, {==}, (hsx, (hs0, {==})))
+        Li.le([t, Exp.s(x), sall, M], [Li.W{16n, Li.P{Li.C{1n}, Li.V{1n}}, Li.V{2n}},
+           Li.F{Li.M{16n, Li.P{Li.V{0n}, Li.V{2n}}}, Li.V{3n}}], Li.M{16n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.V{3n}, (hsx, (hs0, {==})))
       exp.put.le(Nt.Exp.if{op, x, y, a, b}, t, t, r, M, ht, hs0, hr)
 
 def AllS1(es: List<&2, Nt.Exp>) -> Data:
@@ -679,9 +636,7 @@ def exp.need.s1(+e: Nt.Exp, +ok: Bool, +t: Nat, +r: Cd.Out, +M: Nat,
   ht: Le(Nat.mul(16n, 1n+t), M),
   hr: TopLe(r, M)) -> TopLe(Cd.Exp.need(e, ok, t, r), M):
   exp.need.le(e, ok, t, r, M,
-    Li.lin([t, Exp.s(e), M],
-      [Li.Hy{16n, Li.Ex.v{1n}, Li.Ex.k{1n}}, Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.v{2n}}],
-      Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}, {==}, (he, (ht, {==}))), hr)
+    Li.le([t, Exp.s(e), M], [Li.W{16n, Li.V{1n}, Li.C{1n}}, Li.F{Li.M{16n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.V{2n}}], Li.M{16n, Li.P{Li.V{0n}, Li.V{1n}}}, Li.V{2n}, (he, (ht, {==}))), hr)
 
 def args.one.le(+one: Ma.Op, +x: Nt.Exp, +i: Nat, +t: Nat, +r: Cd.Out, +M: Nat,
   hx: Le(Exp.s(x), 1n), ht: Le(Nat.mul(16n, 1n+t), M), hr: TopLe(r, M)) -> TopLe(Cd.Args.one(one, x, i, t, r), M):
@@ -694,11 +649,9 @@ def args.two.le(+two: Ma.Op, +x: Nt.Exp, +y: Nt.Exp, +i: Nat, +t: Nat, +r: Cd.Ou
   +ok = Cd.Exp.ok2(x, True{}, t)
   +hu1 : Le(u, 1n+t) = exp.next.le(x, True{}, t)
   +ht1 : Le(Nat.mul(16n, 1n+t), M) =
-    Li.lin([t, M], [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}}],
-      Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}, {==}, (ht, {==}))
+    Li.le([t, M], [Li.F{Li.M{16n, Li.P{Li.C{2n}, Li.V{0n}}}, Li.V{1n}}], Li.M{16n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.V{1n}, (ht, {==}))
   +hu : Le(Nat.mul(16n, 1n+u), M) =
-    Li.lin([t, u, M], [Li.Hy{16n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.v{2n}}],
-      Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}, {==}, (hu1, (ht, {==})))
+    Li.le([t, u, M], [Li.W{16n, Li.V{1n}, Li.P{Li.C{1n}, Li.V{0n}}}, Li.F{Li.M{16n, Li.P{Li.C{2n}, Li.V{0n}}}, Li.V{2n}}], Li.M{16n, Li.P{Li.C{1n}, Li.V{1n}}}, Li.V{2n}, (hu1, (ht, {==})))
   exp.need.s1(x, True{}, t, Cd.Exp.need(y, ok, u, Cd.Put(two, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u), i, r)), M, hx, ht1,
     exp.need.s1(y, ok, u, Cd.Put(two, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u), i, r), M, hy, hu,
       out.ins.le(r, Cd.Instr{two, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u), 0, Cd.Word32.k{U32.from_nat(i)}}, M, hr)))
@@ -711,8 +664,7 @@ def jump.put.le(es: List<&2, Nt.Exp>, +f: Cd.Word32, +i: Nat, +t: Nat, +r: Cd.Ou
     case Con{+x, Nil{}} hp:
       (hx, _) = hp
       +ht1 : Le(Nat.mul(16n, 1n+t), M) =
-        Li.lin([t, M], [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}, {==}, (ht, {==}))
+        Li.le([t, M], [Li.F{Li.M{16n, Li.P{Li.C{2n}, Li.V{0n}}}, Li.V{1n}}], Li.M{16n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.V{1n}, (ht, {==}))
       exp.need.s1(x, False{}, t, Cd.Last(Ma.Op.jump_one{}, Cd.Exp.ref(x, False{}, t), Cd.Ref.any{}, i, f, r), M, hx, ht1,
         out.ins.le(r, Cd.Instr{Ma.Op.jump_one{}, Cd.Exp.ref(x, False{}, t), Cd.Ref.any{}, U32.from_nat(i), f}, M, hr))
     case Con{+x, Con{+y, Nil{}}} hp:
@@ -721,11 +673,9 @@ def jump.put.le(es: List<&2, Nt.Exp>, +f: Cd.Word32, +i: Nat, +t: Nat, +r: Cd.Ou
       +u = Cd.Exp.next(x, False{}, t)
       +hu1 : Le(u, 1n+t) = exp.next.le(x, False{}, t)
       +ht1 : Le(Nat.mul(16n, 1n+t), M) =
-        Li.lin([t, M], [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}, {==}, (ht, {==}))
+        Li.le([t, M], [Li.F{Li.M{16n, Li.P{Li.C{2n}, Li.V{0n}}}, Li.V{1n}}], Li.M{16n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.V{1n}, (ht, {==}))
       +hu : Le(Nat.mul(16n, 1n+u), M) =
-        Li.lin([t, u, M], [Li.Hy{16n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.v{2n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}, {==}, (hu1, (ht, {==})))
+        Li.le([t, u, M], [Li.W{16n, Li.V{1n}, Li.P{Li.C{1n}, Li.V{0n}}}, Li.F{Li.M{16n, Li.P{Li.C{2n}, Li.V{0n}}}, Li.V{2n}}], Li.M{16n, Li.P{Li.C{1n}, Li.V{1n}}}, Li.V{2n}, (hu1, (ht, {==})))
       exp.need.s1(x, False{}, t, Cd.Exp.need(y, False{}, u, Cd.Last(Ma.Op.jump_two{}, Cd.Exp.ref(x, False{}, t), Cd.Exp.ref(y, False{}, u), i, f, r)), M, hx, ht1,
         exp.need.s1(y, False{}, u, Cd.Last(Ma.Op.jump_two{}, Cd.Exp.ref(x, False{}, t), Cd.Exp.ref(y, False{}, u), i, f, r), M, hy, hu,
           out.ins.le(r, Cd.Instr{Ma.Op.jump_two{}, Cd.Exp.ref(x, False{}, t), Cd.Exp.ref(y, False{}, u), U32.from_nat(i), f}, M, hr)))
@@ -740,27 +690,23 @@ def goto.put.le(es: List<&2, Nt.Exp>, +g: Nt.Exp, +n: Cd.Word32, +i: Nat, +t: Na
   match es hes:
     case Nil{} _:
       exp.need.le(g, False{}, t, Cd.Last(Ma.Op.goto{}, Cd.Exp.ref(g, False{}, t), Cd.Ref.any{}, 0n, n, r), M,
-        Li.lin([t, Exp.s(g), M], [Li.Hy{16n, Li.Ex.v{1n}, Li.Ex.k{2n}}, Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.v{2n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}, {==}, (hg, (ht, {==}))),
+        Li.le([t, Exp.s(g), M], [Li.W{16n, Li.V{1n}, Li.C{2n}}, Li.F{Li.M{16n, Li.P{Li.C{2n}, Li.V{0n}}}, Li.V{2n}}], Li.M{16n, Li.P{Li.V{0n}, Li.V{1n}}}, Li.V{2n}, (hg, (ht, {==}))),
         out.ins.le(r, Cd.Instr{Ma.Op.goto{}, Cd.Exp.ref(g, False{}, t), Cd.Ref.any{}, U32.from_nat(0n), n}, M, hr))
     case Con{+y, Nil{}} hp:
       (hy, _) = hp
       +u = Cd.Exp.next(g, False{}, t)
       +hu1 : Le(u, 1n+t) = exp.next.le(g, False{}, t)
       +hu : Le(Nat.mul(16n, 1n+u), M) =
-        Li.lin([t, u, M], [Li.Hy{16n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.v{2n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}, {==}, (hu1, (ht, {==})))
+        Li.le([t, u, M], [Li.W{16n, Li.V{1n}, Li.P{Li.C{1n}, Li.V{0n}}}, Li.F{Li.M{16n, Li.P{Li.C{2n}, Li.V{0n}}}, Li.V{2n}}], Li.M{16n, Li.P{Li.C{1n}, Li.V{1n}}}, Li.V{2n}, (hu1, (ht, {==})))
       exp.need.le(g, False{}, t, Cd.Exp.need(y, False{}, u, Cd.Last(Ma.Op.goto_one{}, Cd.Exp.ref(g, False{}, t), Cd.Exp.ref(y, False{}, u), i, n, r)), M,
-        Li.lin([t, Exp.s(g), M], [Li.Hy{16n, Li.Ex.v{1n}, Li.Ex.k{2n}}, Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.v{2n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}, {==}, (hg, (ht, {==}))),
+        Li.le([t, Exp.s(g), M], [Li.W{16n, Li.V{1n}, Li.C{2n}}, Li.F{Li.M{16n, Li.P{Li.C{2n}, Li.V{0n}}}, Li.V{2n}}], Li.M{16n, Li.P{Li.V{0n}, Li.V{1n}}}, Li.V{2n}, (hg, (ht, {==}))),
         exp.need.s1(y, False{}, u, Cd.Last(Ma.Op.goto_one{}, Cd.Exp.ref(g, False{}, t), Cd.Exp.ref(y, False{}, u), i, n, r), M, hy, hu,
           out.ins.le(r, Cd.Instr{Ma.Op.goto_one{}, Cd.Exp.ref(g, False{}, t), Cd.Exp.ref(y, False{}, u), U32.from_nat(i), n}, M, hr)))
     case Con{+x, Con{+y, Nil{}}} hp:
       (hx, hyu) = hp
       (hy, _) = hyu
       +ht1 : Le(Nat.mul(16n, 1n+t), M) =
-        Li.lin([t, M], [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}, {==}, (ht, {==}))
+        Li.le([t, M], [Li.F{Li.M{16n, Li.P{Li.C{2n}, Li.V{0n}}}, Li.V{1n}}], Li.M{16n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.V{1n}, (ht, {==}))
       args.one.le(Ma.Op.arg{}, x, i, t, Cd.Goto.put([y], g, n, 1n+i, t, r), M, hx, ht1,
         goto.put.le([y], g, n, 1n+i, t, r, M, hg, (hy, Unit{}), ht, hr))
     case Con{+x, Con{+y, Con{+z, +rest}}} hp:
@@ -780,8 +726,7 @@ def call.put.le(es: List<&2, Nt.Exp>, +f: Cd.Ref, +d: Nat, +i: Nat, +t: Nat, +r:
       (hx, _) = hp
       +l = Cd.Last(Ma.Op.call_one{}, Cd.Exp.ref(x, False{}, t), f, i, Cd.Word32.k{U32.from_nat(d)}, r)
       +ht1 : Le(Nat.mul(16n, 1n+t), M) =
-        Li.lin([t, M], [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}, {==}, (ht, {==}))
+        Li.le([t, M], [Li.F{Li.M{16n, Li.P{Li.C{2n}, Li.V{0n}}}, Li.V{1n}}], Li.M{16n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.V{1n}, (ht, {==}))
       +hl : TopLe(Cd.Out.uses(l, d), M) =
         (%Equal.sym(Nat, Out.top(Cd.Out.uses(l, d)), Nat.max(1n+d, Out.top(l)), out.uses.top(l, d)) : Le(Nat.mul(16n, _), M);
          mul.max.le(1n+d, Out.top(l), M, hd, out.ins.le(r, Cd.Instr{Ma.Op.call_one{}, Cd.Exp.ref(x, False{}, t), f, U32.from_nat(i), Cd.Word32.k{U32.from_nat(d)}}, M, hr)))
@@ -790,8 +735,7 @@ def call.put.le(es: List<&2, Nt.Exp>, +f: Cd.Ref, +d: Nat, +i: Nat, +t: Nat, +r:
       (hx, hyu) = hp
       (hy, _) = hyu
       +ht1 : Le(Nat.mul(16n, 1n+t), M) =
-        Li.lin([t, M], [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}, {==}, (ht, {==}))
+        Li.le([t, M], [Li.F{Li.M{16n, Li.P{Li.C{2n}, Li.V{0n}}}, Li.V{1n}}], Li.M{16n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.V{1n}, (ht, {==}))
       args.one.le(Ma.Op.call_arg{}, x, i, t, Cd.Call.put([y], f, d, 1n+i, t, r), M, hx, ht1,
         call.put.le([y], f, d, 1n+i, t, r, M, (hy, Unit{}), hd, ht, hr))
     case Con{+x, Con{+y, Con{+z, +rest}}} hp:
@@ -822,14 +766,10 @@ def exps.need.le(es: List<&2, Nt.Exp>, +t: Nat, +r: Cd.Out, +M: Nat,
       +u = Cd.Exp.next(e, False{}, t)
       +hu1 : Le(u, 1n+t) = exp.next.le(e, False{}, t)
       +ht1 : Le(Nat.mul(16n, 1n+t), M) =
-        Li.lin([t, List.length(&2, Nt.Exp, rest), M],
-          [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}}, Li.Ex.v{2n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.v{2n}, {==}, (hl, {==}))
+        Li.le([t, List.length(&2, Nt.Exp, rest), M], [Li.F{Li.M{16n, Li.P{Li.V{0n}, Li.P{Li.C{1n}, Li.V{1n}}}}, Li.V{2n}}], Li.M{16n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.V{2n}, (hl, {==}))
       +hul : Le(Nat.mul(16n, Nat.add(u, List.length(&2, Nt.Exp, rest))), M) =
-        Li.lin([t, u, List.length(&2, Nt.Exp, rest), M],
-          [Li.Hy{16n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}},
-           Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}}}, Li.Ex.v{3n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.v{3n}, {==}, (hu1, (hl, {==})))
+        Li.le([t, u, List.length(&2, Nt.Exp, rest), M], [Li.W{16n, Li.V{1n}, Li.P{Li.C{1n}, Li.V{0n}}},
+           Li.F{Li.M{16n, Li.P{Li.V{0n}, Li.P{Li.C{1n}, Li.V{2n}}}}, Li.V{3n}}], Li.M{16n, Li.P{Li.V{1n}, Li.V{2n}}}, Li.V{3n}, (hu1, (hl, {==})))
       exp.need.s1(e, False{}, t, Cd.Exps.need(rest, u, r), M, he, ht1, exps.need.le(rest, u, r, M, hrest, hul, hr))
 
 def cell.fields.two(+x: Nt.Exp, +y: Nt.Exp, +n: Nat, +r: Cd.Out, +M: Nat,
@@ -840,11 +780,9 @@ def cell.fields.two(+x: Nt.Exp, +y: Nt.Exp, +n: Nat, +r: Cd.Out, +M: Nat,
   +ok = Cd.Exp.ok2(x, True{}, n)
   +hu1 : Le(u, 1n+n) = exp.next.le(x, True{}, n)
   +hn1 : Le(Nat.mul(16n, 1n+n), M) =
-    Li.lin([n, M], [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{2n}}}, Li.Ex.v{1n}}],
-      Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}, {==}, (hl, {==}))
+    Li.le([n, M], [Li.F{Li.M{16n, Li.P{Li.V{0n}, Li.C{2n}}}, Li.V{1n}}], Li.M{16n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.V{1n}, (hl, {==}))
   +hu : Le(Nat.mul(16n, 1n+u), M) =
-    Li.lin([n, u, M], [Li.Hy{16n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{2n}}}, Li.Ex.v{2n}}],
-      Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}, {==}, (hu1, (hl, {==})))
+    Li.le([n, u, M], [Li.W{16n, Li.V{1n}, Li.P{Li.C{1n}, Li.V{0n}}}, Li.F{Li.M{16n, Li.P{Li.V{0n}, Li.C{2n}}}, Li.V{2n}}], Li.M{16n, Li.P{Li.C{1n}, Li.V{1n}}}, Li.V{2n}, (hu1, (hl, {==})))
   +p = Cd.Put(Ma.Op.cell_two{}, Cd.Exp.ref(x, True{}, n), Cd.Exp.ref(y, ok, u), 0n, r)
   +hp : TopLe(p, M) = out.ins.le(r, Cd.Instr{Ma.Op.cell_two{}, Cd.Exp.ref(x, True{}, n), Cd.Exp.ref(y, ok, u), 0, Cd.Word32.k{U32.from_nat(0n)}}, M, hr)
   exp.need.s1(x, True{}, n, Cd.Exp.need(y, ok, u, p), M, hx, hn1, exp.need.s1(y, ok, u, p, M, hy, hu, hp))
@@ -858,11 +796,9 @@ def cell.fields.le(t: Nt.Cell, es: List<&2, Nt.Exp>, +n: Nat, +r: Cd.Out, +M: Na
       +u = Cd.Exp.next(x, False{}, n)
       +hu1 : Le(u, 1n+n) = exp.next.le(x, False{}, n)
       +hn1 : Le(Nat.mul(16n, 1n+n), M) =
-        Li.lin([n, M], [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{2n}}}, Li.Ex.v{1n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}, {==}, (hl, {==}))
+        Li.le([n, M], [Li.F{Li.M{16n, Li.P{Li.V{0n}, Li.C{2n}}}, Li.V{1n}}], Li.M{16n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.V{1n}, (hl, {==}))
       +hu : Le(Nat.mul(16n, 1n+u), M) =
-        Li.lin([n, u, M], [Li.Hy{16n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{2n}}}, Li.Ex.v{2n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}, {==}, (hu1, (hl, {==})))
+        Li.le([n, u, M], [Li.W{16n, Li.V{1n}, Li.P{Li.C{1n}, Li.V{0n}}}, Li.F{Li.M{16n, Li.P{Li.V{0n}, Li.C{2n}}}, Li.V{2n}}], Li.M{16n, Li.P{Li.C{1n}, Li.V{1n}}}, Li.V{2n}, (hu1, (hl, {==})))
       +p1 = Cd.Put(Ma.Op.store{}, Cd.Ref.reg{8}, Cd.Exp.ref(x, False{}, n), 0n, r)
       +hp1 : TopLe(p1, M) = out.ins.le(r, Cd.Instr{Ma.Op.store{}, Cd.Ref.reg{8}, Cd.Exp.ref(x, False{}, n), 0, Cd.Word32.k{U32.from_nat(0n)}}, M, hr)
       +p2 = Cd.Put(Ma.Op.cell{}, Cd.Exp.ref(y, True{}, u), Cd.Ref.any{}, 1n, p1)
@@ -934,8 +870,7 @@ def ins.fix.any(+o: Nt.Test, +x: Nt.Exp, +a: Nt.Exp, +f: Nat, +es: List<&2, Nt.E
   +ok = Cd.Exp.ok2(x, True{}, n)
   +q = Cd.Ins.code(d, 1n+n, r)
   +hn1 : Le(Nat.mul(16n, 1n+n), M) =
-    Li.lin([n, M], [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}}],
-      Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}, {==}, (hn2, {==}))
+    Li.le([n, M], [Li.F{Li.M{16n, Li.P{Li.C{2n}, Li.V{0n}}}, Li.V{1n}}], Li.M{16n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.V{1n}, (hn2, {==}))
   +p1 = Cd.Put(Ma.Op.return{}, Cd.Wd.ref(Nt.Status.none()), Cd.Ref.any{}, 0n, q)
   +hp1 : TopLe(p1, M) = out.ins.le(q, Cd.Instr{Ma.Op.return{}, Cd.Wd.ref(Nt.Status.none()), Cd.Ref.any{}, 0, Cd.Word32.k{U32.from_nat(0n)}}, M, hd)
   +t1 = Cd.Test(Ma.Op.eq{}, Cd.Ref.local{n}, Cd.None64(), Cd.Out.count(q), p1)
@@ -946,8 +881,7 @@ def ins.fix.any(+o: Nt.Test, +x: Nt.Exp, +a: Nt.Exp, +f: Nat, +es: List<&2, Nt.E
   +hmg : TopLe(mg, M) = out.ins.le(m, Cd.Instr{Ma.Op.go{}, Cd.Ref.any{}, Cd.Ref.any{}, 0, Cd.Far(Cd.Out.count(q), m)}, M, hm)
   +h = Cd.Exp.put(a, n, n, mg)
   +hh : TopLe(h, M) = exp.put.le(a, n, n, mg, M, hn1,
-    Li.lin([n, Exp.s(a), M], [Li.Hy{16n, Li.Ex.v{1n}, Li.Ex.k{1n}}, Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.v{2n}}],
-      Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}, {==}, (ha, (hn1, {==}))), hmg)
+    Li.le([n, Exp.s(a), M], [Li.W{16n, Li.V{1n}, Li.C{1n}}, Li.F{Li.M{16n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.V{2n}}], Li.M{16n, Li.P{Li.V{0n}, Li.V{1n}}}, Li.V{2n}, (ha, (hn1, {==}))), hmg)
   +hst : TopLe(Cd.Steps.put(Cd.Test.steps(o, Cd.Exp.ref(x, True{}, n), Cd.Exp.ref(Sl.Exp.any(), ok, u)), Cd.Out.count(h), Cd.Out.count(m), h), M) =
     steps.put.le(Cd.Test.steps(o, Cd.Exp.ref(x, True{}, n), Cd.Exp.ref(Sl.Exp.any(), ok, u)), Cd.Out.count(h), Cd.Out.count(m), h, M, hh)
   exp.need.s1(x, True{}, n, Cd.Steps.put(Cd.Test.steps(o, Cd.Exp.ref(x, True{}, n), Cd.Exp.ref(Sl.Exp.any(), ok, u)), Cd.Out.count(h), Cd.Out.count(m), h), M, hx, hn1, hst)
@@ -1135,8 +1069,7 @@ def ins.app.other(+d: Bool, +f0: Nt.Exp, +x: Nt.Exp, +k: Nt.Exp, +n: Nat, +r: Cd
   +hf: Le(Exp.s(f0), 1n), hx: Le(Exp.s(x), 1n), hk: Le(Exp.s(k), 1n), +hn2: Le(Nat.mul(16n, 2n+n), M), hr: TopLe(r, M)) ->
   TopLe(Cd.Ins.code(Nt.Ins.if{Nt.Test.fun{}, f0, Sl.Exp.any(), Nt.Ins.goto{Sl.Exp.code(f0), Sl.Call.words(d, f0, x, k)}, Sl.Ins.stuck()}, n, r), M):
   ins.if.any(Nt.Test.fun{}, f0, Nt.Ins.goto{Sl.Exp.code(f0), Sl.Call.words(d, f0, x, k)}, Sl.Ins.stuck(), n, r, M,
-    Li.lin([n, Exp.s(f0), M], [Li.Hy{16n, Li.Ex.v{1n}, Li.Ex.k{1n}}, Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.v{2n}}],
-      Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}, {==}, (hf, (hn2, {==}))),
+    Li.le([n, Exp.s(f0), M], [Li.W{16n, Li.V{1n}, Li.C{1n}}, Li.F{Li.M{16n, Li.P{Li.C{2n}, Li.V{0n}}}, Li.V{2n}}], Li.M{16n, Li.P{Li.V{0n}, Li.V{1n}}}, Li.V{2n}, (hf, (hn2, {==}))),
     +r2 => hr2 => goto.put.le(Sl.Call.words(d, f0, x, k), Sl.Exp.code(f0), Cd.Word32.k{U32.from_nat(List.length(&2, Nt.Exp, Sl.Call.words(d, f0, x, k)))}, 0n, n, r2, M,
       exp.code.s2(f0, hf), call.words.s1(d, f0, x, k, hf, hx, hk), hn2, hr2),
     ins.stuck.le(n, r, M, hr))
@@ -1215,8 +1148,7 @@ def ins.eval.le(+e: Nt.Exp, +k: Nt.Exp, +n: Nat, +r: Cd.Out, +M: Nat,
   +he: Le(Exp.s(e), 1n), +hk: Le(Exp.s(k), 1n), +hn2: Le(Nat.mul(16n, 2n+n), M), hr: TopLe(r, M)) ->
   TopLe(Cd.Ins.code(Sl.Ins.eval(e, k), n, r), M):
   +hxe : Le(Nat.mul(16n, Nat.add(n, Exp.s(e))), M) =
-    Li.lin([n, Exp.s(e), M], [Li.Hy{16n, Li.Ex.v{1n}, Li.Ex.k{1n}}, Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.v{2n}}],
-      Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}, {==}, (he, (hn2, {==})))
+    Li.le([n, Exp.s(e), M], [Li.W{16n, Li.V{1n}, Li.C{1n}}, Li.F{Li.M{16n, Li.P{Li.C{2n}, Li.V{0n}}}, Li.V{2n}}], Li.M{16n, Li.P{Li.V{0n}, Li.V{1n}}}, Li.V{2n}, (he, (hn2, {==})))
   ins.if.any(Nt.Test.data{}, e, Sl.Ins.give(e, k),
     Nt.Ins.if{Nt.Test.exp{}, e, Sl.Exp.any(), Nt.Ins.goto{Sl.Exp.code(e), [e, k]}, Nt.Ins.jump{Nt.Fn.rt{Sl.Rt.eval()}, [e, k]}}, n, r, M,
     hxe,
@@ -1232,18 +1164,15 @@ def hold.cell.le(es: List<&2, Nt.Exp>, +w: Nt.Wd, +t: Nt.Cell, +f: Nt.Fn, +c: Nt
   match es hes hlen:
     case Nil{} _ _:
       +hn1 : Le(Nat.mul(16n, 1n+n), M) =
-        Li.lin([n, M], [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}, {==}, (hn2, {==}))
+        Li.le([n, M], [Li.F{Li.M{16n, Li.P{Li.C{2n}, Li.V{0n}}}, Li.V{1n}}], Li.M{16n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.V{1n}, (hn2, {==}))
       give.le(Ma.Op.move{}, Cd.Wd.ref(w), Cd.Ref.any{}, n, Cd.Ins.code(c, 1n+n, r), M, hn1, hc)
     case Con{+e, Nil{}} hp _:
       (he, _) = hp
       +hn1 : Le(Nat.mul(16n, 1n+n), M) =
-        Li.lin([n, M], [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}, {==}, (hn2, {==}))
+        Li.le([n, M], [Li.F{Li.M{16n, Li.P{Li.C{2n}, Li.V{0n}}}, Li.V{1n}}], Li.M{16n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.V{1n}, (hn2, {==}))
       +cs : List<&2, Nt.Exp> = Con{Nt.Exp.imm{Nt.Wd.hdr{2n, f}}, Con{e, Nil{}}}
       cell.put.le(t, cs, n, Cd.Ins.code(c, 1n+n, r), M, ({==}, (he, Unit{})), hn1,
-        Li.lin([n, M], [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{2n}}}, Li.Ex.v{1n}, {==}, (hn2, {==})), hc)
+        Li.le([n, M], [Li.F{Li.M{16n, Li.P{Li.C{2n}, Li.V{0n}}}, Li.V{1n}}], Li.M{16n, Li.P{Li.V{0n}, Li.C{2n}}}, Li.V{1n}, (hn2, {==})), hc)
     case Con{+e, Con{+e2, +rest}} _ hl:
       K.ff(TopLe(Cd.Ins.code(Sl.Hold.cell(Con{e, Con{e2, rest}}, w, t, f, c), n, r), M), hl)
 
@@ -1255,16 +1184,13 @@ def ins.fields.le(m: Nat, +k: List<&2, Word(8n)>, +l: Nat, +i: Nat, +c: Nt.Ins, 
       hc0
     case 1n+(+p) +hnm0 hc0:
       +hn1 : Le(Nat.mul(16n, 1n+n), M) =
-        Li.lin([p, n, M], [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}, {==}, (hnm0, {==}))
+        Li.le([p, n, M], [Li.F{Li.M{16n, Li.P{Li.P{Li.C{1n}, Li.V{0n}}, Li.V{1n}}}, Li.V{2n}}], Li.M{16n, Li.P{Li.C{1n}, Li.V{1n}}}, Li.V{2n}, (hnm0, {==}))
       +hpm : Le(Nat.mul(16n, Nat.add(p, 1n+n)), M) =
-        Li.lin([p, n, M], [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}}, Li.Ex.v{2n}, {==}, (hnm0, {==}))
+        Li.le([p, n, M], [Li.F{Li.M{16n, Li.P{Li.P{Li.C{1n}, Li.V{0n}}, Li.V{1n}}}, Li.V{2n}}], Li.M{16n, Li.P{Li.V{0n}, Li.P{Li.C{1n}, Li.V{1n}}}}, Li.V{2n}, (hnm0, {==}))
       +hcp : TopLe(Cd.Ins.code(c, Nat.add(p, 1n+n), r), M) =
         (%Equal.sym(Nat, Nat.add(p, 1n+n), 1n+Nat.add(p, n), K.add.succ(p, n)) : TopLe(Cd.Ins.code(c, _, r), M); hc0)
       exp.put.le(Nt.Exp.field{k, Nt.Exp.loc{l}, i}, n, n, Cd.Ins.code(Sl.Ins.fields(p, k, Nt.Exp.loc{l}, 1n+i, c), 1n+n, r), M, hn1,
-        Li.lin([n, M], [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{1n}}}, Li.Ex.v{1n}, {==}, (hn1, {==})),
+        Li.le([n, M], [Li.F{Li.M{16n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.V{1n}}], Li.M{16n, Li.P{Li.V{0n}, Li.C{1n}}}, Li.V{1n}, (hn1, {==})),
         ins.fields.le(p, k, l, 1n+i, c, 1n+n, r, M, hpm, hcp))
 
 def arm.ins.le(only: Bool, +k: List<&2, Word(8n)>, +r0: Nat, +e: Nt.Exp, +h: Nt.Ins, +o: Nt.Ins, +m: Nt.Ins, +n: Nat, +r: Cd.Out, +M: Nat,
@@ -1276,13 +1202,11 @@ def arm.ins.le(only: Bool, +k: List<&2, Word(8n)>, +r0: Nat, +e: Nt.Exp, +h: Nt.
   match only:
     case True{}:
       +hxe : Le(Nat.mul(16n, Nat.add(n, Exp.s(e))), M) =
-        Li.lin([n, Exp.s(e), M], [Li.Hy{16n, Li.Ex.v{1n}, Li.Ex.k{3n}}, Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{0n}}}, Li.Ex.v{2n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}, {==}, (he, (hn3, {==})))
+        Li.le([n, Exp.s(e), M], [Li.W{16n, Li.V{1n}, Li.C{3n}}, Li.F{Li.M{16n, Li.P{Li.C{3n}, Li.V{0n}}}, Li.V{2n}}], Li.M{16n, Li.P{Li.V{0n}, Li.V{1n}}}, Li.V{2n}, (he, (hn3, {==})))
       ins.if.any(Nt.Test.exact{k, r0}, e, h, m, n, r, M, hxe, hh, hm)
     case False{}:
       +hxe : Le(Nat.mul(16n, Nat.add(n, Exp.s(e))), M) =
-        Li.lin([n, Exp.s(e), M], [Li.Hy{16n, Li.Ex.v{1n}, Li.Ex.k{3n}}, Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{0n}}}, Li.Ex.v{2n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}, {==}, (he, (hn3, {==})))
+        Li.le([n, Exp.s(e), M], [Li.W{16n, Li.V{1n}, Li.C{3n}}, Li.F{Li.M{16n, Li.P{Li.C{3n}, Li.V{0n}}}, Li.V{2n}}], Li.M{16n, Li.P{Li.V{0n}, Li.V{1n}}}, Li.V{2n}, (he, (hn3, {==})))
       ins.if.any(Nt.Test.ctor{k}, e, Nt.Ins.if{Nt.Test.count{k, r0}, e, Sl.Exp.any(), h, o}, m, n, r, M, hxe,
         +r2 => hr2 => ins.if.any(Nt.Test.count{k, r0}, e, h, o, n, r2, M, hxe, hh, ho(r2, hr2)), hm)
 
@@ -1341,8 +1265,7 @@ def fun.of.le(m: Nat, +f: Nt.Fn, +n: Nat, +c: Nt.Ins, +M: Nat,
       +hst : TopLe(Cd.Steps.put(Cd.Test.steps(Nt.Test.lt{}, Cd.Ref.reg{U32.add(8, U32.from_nat(Nt.Reg.lim()))}, Cd.Ref.local{n}), Cd.Out.count(h_out), Cd.Out.count(m_out), h_out), M) =
         steps.put.le(Cd.Test.steps(Nt.Test.lt{}, Cd.Ref.reg{U32.add(8, U32.from_nat(Nt.Reg.lim()))}, Cd.Ref.local{n}), Cd.Out.count(h_out), Cd.Out.count(m_out), h_out, M, hh)
       exp.need.le(cond, True{}, n, Cd.Steps.put(Cd.Test.steps(Nt.Test.lt{}, Cd.Ref.reg{U32.add(8, U32.from_nat(Nt.Reg.lim()))}, Cd.Ref.local{n}), Cd.Out.count(h_out), Cd.Out.count(m_out), h_out), M,
-        Li.lin([n, M], [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{2n}}}, Li.Ex.v{1n}, {==}, (hn2, {==})), hst)
+        Li.le([n, M], [Li.F{Li.M{16n, Li.P{Li.C{2n}, Li.V{0n}}}, Li.V{1n}}], Li.M{16n, Li.P{Li.V{0n}, Li.C{2n}}}, Li.V{1n}, (hn2, {==})), hst)
 
 def gen.fun.le(g: Sl.Gen, +f: Nt.Fn, +n: Nat, +M: Nat,
   hn2: Le(Nat.mul(16n, 2n+n), M),
@@ -2250,8 +2173,7 @@ def wrap.con.own(acc: List<&2, Fl.Atom>, +k_fn: Nt.Fn, +p: Fl.Atom, +m: Nat, +se
       +r => hr =>
         jump.put.le(Sl.Atom.exps.then(senv, [p], [k]), Cd.Word32.fn{k_fn}, 0n, n_loc, r, M,
           (atom.exp.s1(senv, p, hsenv), (hk, Unit{})),
-          Li.lin([n_loc, M], [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.k{2n}}}, Li.Ex.v{1n}}],
-            Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}, {==}, (hM0, {==})), hr)
+          Li.le([n_loc, M], [Li.F{Li.M{16n, Li.P{Li.P{Li.V{0n}, Li.C{0n}}, Li.C{2n}}}, Li.V{1n}}], Li.M{16n, Li.P{Li.C{2n}, Li.V{0n}}}, Li.V{1n}, (hM0, {==})), hr)
     case Con{+a, +rest} +hM0:
       +r => hr =>
         (%Equal.sym(Nt.Ins, gen.c(Sl.Code.gen(Fl.Code.op{Fl.Op.con{a, p}, WrapCon(rest, k_fn, Fl.Atom.loc{m}, 1n+m)}, senv, k, n_loc)),
@@ -2260,14 +2182,11 @@ def wrap.con.own(acc: List<&2, Fl.Atom>, +k_fn: Nt.Fn, +p: Fl.Atom, +m: Nat, +se
          call.put.le([Sl.Atom.exp(senv, a), Sl.Atom.exp(senv, p)], Cd.Ref.const{Cd.Word32.fn{Nt.Fn.rt{Sl.Rt.cons()}}, Cd.Word32.k{0}}, n_loc, 0n, n_loc,
            Cd.Ins.code(gen.c(Sl.Code.gen(WrapCon(rest, k_fn, Fl.Atom.loc{m}, 1n+m), Sl.Env.snoc(senv, Nt.Exp.loc{n_loc}), k, 1n+n_loc)), 1n+n_loc, r), M,
            (atom.exp.s1(senv, a, hsenv), (atom.exp.s1(senv, p, hsenv), Unit{})),
-           Li.lin([n_loc, List.length(&2, Fl.Atom, rest), M], [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}, Li.Ex.k{2n}}}, Li.Ex.v{2n}}],
-             Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.v{2n}, {==}, (hM0, {==})),
-           Li.lin([n_loc, List.length(&2, Fl.Atom, rest), M], [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}, Li.Ex.k{2n}}}, Li.Ex.v{2n}}],
-             Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.v{2n}, {==}, (hM0, {==})),
+           Li.le([n_loc, List.length(&2, Fl.Atom, rest), M], [Li.F{Li.M{16n, Li.P{Li.P{Li.V{0n}, Li.P{Li.C{1n}, Li.V{1n}}}, Li.C{2n}}}, Li.V{2n}}], Li.M{16n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.V{2n}, (hM0, {==})),
+           Li.le([n_loc, List.length(&2, Fl.Atom, rest), M], [Li.F{Li.M{16n, Li.P{Li.P{Li.V{0n}, Li.P{Li.C{1n}, Li.V{1n}}}, Li.C{2n}}}, Li.V{2n}}], Li.M{16n, Li.P{Li.C{2n}, Li.V{0n}}}, Li.V{2n}, (hM0, {==})),
            wrap.con.own(rest, k_fn, Fl.Atom.loc{m}, 1n+m, Sl.Env.snoc(senv, Nt.Exp.loc{n_loc}), k, 1n+n_loc, M,
              env.snoc.s1(senv, Nt.Exp.loc{n_loc}, hsenv, {==}), hk,
-             Li.lin([n_loc, List.length(&2, Fl.Atom, rest), M], [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}, Li.Ex.k{2n}}}, Li.Ex.v{2n}}],
-               Li.Ex.mul{16n, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.k{2n}}}, Li.Ex.v{2n}, {==}, (hM0, {==})), r, hr)))
+             Li.le([n_loc, List.length(&2, Fl.Atom, rest), M], [Li.F{Li.M{16n, Li.P{Li.P{Li.V{0n}, Li.P{Li.C{1n}, Li.V{1n}}}, Li.C{2n}}}, Li.V{2n}}], Li.M{16n, Li.P{Li.P{Li.P{Li.C{1n}, Li.V{0n}}, Li.V{1n}}, Li.C{2n}}}, Li.V{2n}, (hM0, {==})), r, hr)))
 
 def atoms.list.own.go(as: List<&2, Fl.Atom>, +acc: List<&2, Fl.Atom>, +n_fl: Nat, +k_fn: Nt.Fn, +senv: Sl.Env, +k: Nt.Exp, +n_loc: Nat, +M: Nat,
   +hsenv: EnvS(senv), +hk: Le(Exp.s(k), 1n),
@@ -2276,32 +2195,24 @@ def atoms.list.own.go(as: List<&2, Fl.Atom>, +acc: List<&2, Fl.Atom>, +n_fl: Nat
   match as hM:
     case Nil{} hM0:
       wrap.con.own(acc, k_fn, Fl.Atom.imm{Fl.Val.nil{}}, n_fl, senv, k, n_loc, M, hsenv, hk,
-        Li.lin([n_loc, List.length(&2, Fl.Atom, acc), M], [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.v{1n}}, Li.Ex.k{2n}}}, Li.Ex.v{2n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.k{2n}}}, Li.Ex.v{2n}, {==}, (hM0, {==})))
+        Li.le([n_loc, List.length(&2, Fl.Atom, acc), M], [Li.F{Li.M{16n, Li.P{Li.P{Li.P{Li.V{0n}, Li.C{0n}}, Li.V{1n}}, Li.C{2n}}}, Li.V{2n}}], Li.M{16n, Li.P{Li.P{Li.V{0n}, Li.V{1n}}, Li.C{2n}}}, Li.V{2n}, (hM0, {==})))
     case Con{+a, +rest} hM0:
       atoms.list.own.go(rest, Con{a, acc}, n_fl, k_fn, senv, k, n_loc, M, hsenv, hk,
-        Li.lin([n_loc, List.length(&2, Fl.Atom, rest), List.length(&2, Fl.Atom, acc), M],
-          [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}, Li.Ex.k{2n}}}, Li.Ex.v{3n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}}, Li.Ex.k{2n}}}, Li.Ex.v{3n}, {==}, (hM0, {==})))
+        Li.le([n_loc, List.length(&2, Fl.Atom, rest), List.length(&2, Fl.Atom, acc), M], [Li.F{Li.M{16n, Li.P{Li.P{Li.P{Li.V{0n}, Li.P{Li.C{1n}, Li.V{1n}}}, Li.V{2n}}, Li.C{2n}}}, Li.V{3n}}], Li.M{16n, Li.P{Li.P{Li.P{Li.V{0n}, Li.V{1n}}, Li.P{Li.C{1n}, Li.V{2n}}}, Li.C{2n}}}, Li.V{3n}, (hM0, {==})))
 
 def atoms.list.own.step(+as: List<&2, Fl.Atom>, +n_fl: Nat, +k_fn: Nt.Fn, +senv: Sl.Env, +k: Nt.Exp, +n_loc: Nat, +M: Nat,
   +hsenv: EnvS(senv), +hk: Le(Exp.s(k), 1n),
   hM: Le(Nat.mul(16n, Nat.add(Nat.add(n_loc, List.length(&2, Fl.Atom, as)), 2n)), M)) ->
   CodeGenLe(Fa.Atoms.list(as, n_fl, p => m => Fl.Code.jump{k_fn, [p]}), senv, k, n_loc, M):
   atoms.list.own.go(as, Nil{}, n_fl, k_fn, senv, k, n_loc, M, hsenv, hk,
-    Li.lin([n_loc, List.length(&2, Fl.Atom, as), M],
-      [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.k{2n}}}, Li.Ex.v{2n}}],
-      Li.Ex.mul{16n, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.k{0n}}, Li.Ex.k{2n}}}, Li.Ex.v{2n}, {==}, (hM, {==})))
+    Li.le([n_loc, List.length(&2, Fl.Atom, as), M], [Li.F{Li.M{16n, Li.P{Li.P{Li.V{0n}, Li.V{1n}}, Li.C{2n}}}, Li.V{2n}}], Li.M{16n, Li.P{Li.P{Li.P{Li.V{0n}, Li.V{1n}}, Li.C{0n}}, Li.C{2n}}}, Li.V{2n}, (hM, {==})))
 
 def args.cost.ge(as: List<&2, Cd0.Atom>, +kenv: List<&2, By.Know>) -> Le(Nat.mul(16n, List.length(&2, Cd0.Atom, as)), By.Args.cost(as, kenv, 5n)):
   match as:
     case Nil{}:
       {==}
     case Con{+a, +rest}:
-      Li.lin([List.length(&2, Cd0.Atom, rest), By.Atom.price(a, kenv, 5n), By.Args.cost(rest, kenv, 5n)],
-        [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.v{2n}}],
-        Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}},
-        Li.Ex.add{Li.Ex.k{22n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, {==}, (args.cost.ge(rest, kenv), {==}))
+      Li.le([List.length(&2, Cd0.Atom, rest), By.Atom.price(a, kenv, 5n), By.Args.cost(rest, kenv, 5n)], [Li.F{Li.M{16n, Li.V{0n}}, Li.V{2n}}], Li.M{16n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.P{Li.C{22n}, Li.P{Li.V{1n}, Li.V{2n}}}, (args.cost.ge(rest, kenv), {==}))
 
 def atoms.flat.len(+fenv: Fa.Env(), as: List<&2, Cd0.Atom>) -> {List.length(&2, Fl.Atom, Fa.Atoms.flat(fenv, as)) == List.length(&2, Cd0.Atom, as) : Nat}:
   match as:
@@ -2336,9 +2247,7 @@ def lit.tup.own(x: Maybe<&2, Fl.Val>, +q: Bk.Quan, +a: Cd0.Val, +b: Cd0.Val, +n_
   match x:
     case Some{+w}:
       hgo(Fl.Atom.imm{w}, n_fl, senv, n_loc, hsenv,
-        Li.lin([n_loc, By.Lit.cost(a, 5n, 5n), By.Lit.cost(b, 5n, 5n), extra, M],
-          [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{2n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{103n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.v{3n}}}, Li.Ex.v{4n}}],
-          Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{2n}}}, Li.Ex.v{3n}}, Li.Ex.v{4n}, {==}, (hM0, {==})))
+        Li.le([n_loc, By.Lit.cost(a, 5n, 5n), By.Lit.cost(b, 5n, 5n), extra, M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{2n}}}, Li.P{Li.P{Li.C{103n}, Li.P{Li.V{1n}, Li.V{2n}}}, Li.V{3n}}}, Li.V{4n}}], Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{2n}}}, Li.V{3n}}, Li.V{4n}, (hM0, {==})))
     case None{}:
       ih_ab(hgo)
 
@@ -2380,27 +2289,19 @@ def lit.code.own(v: Cd0.Val, +n_fl: Nat, +lk: LitK, +senv: Sl.Env, +k: Nt.Exp, +
                  cell.put.le(Nt.Cell.pair{q}, [Sl.Atom.exp(senv3, x), Sl.Atom.exp(senv3, y)], nl3,
                    Cd.Ins.code(gen.c(Sl.Code.gen(LitK.app(lk, Fl.Atom.loc{n3}, 1n+n3), Sl.Env.snoc(senv3, Nt.Exp.loc{nl3}), k, 1n+nl3)), 1n+nl3, r), M,
                    (atom.exp.s1(senv3, x, hsenv3), (atom.exp.s1(senv3, y, hsenv3), Unit{})),
-                   Li.lin([nl3, extra, M], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{2n}}}, Li.Ex.add{Li.Ex.k{103n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}],
-                     Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.v{2n}, {==}, (hM3, {==})),
-                   Li.lin([nl3, extra, M], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{2n}}}, Li.Ex.add{Li.Ex.k{103n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}],
-                     Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{2n}}}, Li.Ex.v{2n}, {==}, (hM3, {==})),
+                   Li.le([nl3, extra, M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{2n}}}, Li.P{Li.C{103n}, Li.V{1n}}}, Li.V{2n}}], Li.M{16n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.V{2n}, (hM3, {==})),
+                   Li.le([nl3, extra, M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{2n}}}, Li.P{Li.C{103n}, Li.V{1n}}}, Li.V{2n}}], Li.M{16n, Li.P{Li.V{0n}, Li.C{2n}}}, Li.V{2n}, (hM3, {==})),
                    hgo0(Fl.Atom.loc{n3}, 1n+n3, Sl.Env.snoc(senv3, Nt.Exp.loc{nl3}), 1n+nl3, env.snoc.s1(senv3, Nt.Exp.loc{nl3}, hsenv3, {==}),
-                     Li.lin([nl3, extra, M], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{2n}}}, Li.Ex.add{Li.Ex.k{103n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}],
-                       Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.k{2n}}}, Li.Ex.v{1n}}, Li.Ex.v{2n}, {==}, (hM3, {==})), r, hr))),
-              Li.lin([nl2, By.Lit.cost(b, 5n, 5n), extra, M],
-                [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{2n}}}, Li.Ex.add{Li.Ex.k{103n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.v{3n}}],
-                Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{2n}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{103n}, Li.Ex.v{2n}}}}, Li.Ex.v{3n}, {==}, (hM2, {==}))),
-          Li.lin([n_loc, By.Lit.cost(a, 5n, 5n), By.Lit.cost(b, 5n, 5n), extra, M],
-            [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{2n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{103n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.v{3n}}}, Li.Ex.v{4n}}],
-            Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{2n}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{103n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}}, Li.Ex.v{4n}, {==}, (hM0, {==}))))
+                     Li.le([nl3, extra, M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{2n}}}, Li.P{Li.C{103n}, Li.V{1n}}}, Li.V{2n}}], Li.P{Li.M{16n, Li.P{Li.P{Li.C{1n}, Li.V{0n}}, Li.C{2n}}}, Li.V{1n}}, Li.V{2n}, (hM3, {==})), r, hr))),
+              Li.le([nl2, By.Lit.cost(b, 5n, 5n), extra, M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{2n}}}, Li.P{Li.C{103n}, Li.P{Li.V{1n}, Li.V{2n}}}}, Li.V{3n}}], Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{2n}}}, Li.P{Li.V{1n}, Li.P{Li.C{103n}, Li.V{2n}}}}, Li.V{3n}, (hM2, {==}))),
+          Li.le([n_loc, By.Lit.cost(a, 5n, 5n), By.Lit.cost(b, 5n, 5n), extra, M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{2n}}}, Li.P{Li.P{Li.C{103n}, Li.P{Li.V{1n}, Li.V{2n}}}, Li.V{3n}}}, Li.V{4n}}], Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{2n}}}, Li.P{Li.V{1n}, Li.P{Li.C{103n}, Li.P{Li.V{2n}, Li.V{3n}}}}}, Li.V{4n}, (hM0, {==}))))
 
 def lets.cost.ge(n: Nat) -> Le(Nat.mul(16n, n), By.Lets.cost(n, 5n)):
   match n:
     case 0n:
       {==}
     case 1n+(+p):
-      Li.lin([p, By.Lets.cost(p, 5n)], [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.v{1n}}],
-        Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.k{79n}, Li.Ex.v{1n}}, {==}, (lets.cost.ge(p), {==}))
+      Li.le([p, By.Lets.cost(p, 5n)], [Li.F{Li.M{16n, Li.V{0n}}, Li.V{1n}}], Li.M{16n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.P{Li.C{79n}, Li.V{1n}}, (lets.cost.ge(p), {==}))
 
 def TreeCostIs1000(t: Sl.Tree, +u: Sl.Tree) -> Data:
   match t:
@@ -2483,19 +2384,15 @@ def arm.gen.let(+sp0: Nt.Special, +r0: Nat, +j: List<&2, Word(8n)>, +n_loc: Nat,
        Equal.cong(Nat, Nat, x => Nat.add(r0, x), Env.n(senv1), 1n+n_fl, hnfl1)))
   hih : CodeGenLe(ch, senv2, k, Nat.add(r0, n1), M) =
     ih(senv2, Nat.add(r0, n1), env.with.s1(Sl.Exp.locs(r0, n1, Nil{}), senv1, exp.locs.s1(r0, n1, Nil{}, Unit{}), hsenv1), hn2,
-      Li.lin([n_loc, r0, By.Lets.cost(r0, 5n), By.Tree.cost(Sl.Tree.named(j)), cost_h, M],
-        [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.v{1n}}, Li.Ex.v{2n}},
-         Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{130n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, Li.Ex.v{4n}}}, Li.Ex.v{5n}}],
-        Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.k{6n}}}, Li.Ex.v{4n}}, Li.Ex.v{5n}, {==}, (lets.cost.ge(r0), (hM0, {==}))))
+      Li.le([n_loc, r0, By.Lets.cost(r0, 5n), By.Tree.cost(Sl.Tree.named(j)), cost_h, M], [Li.F{Li.M{16n, Li.V{1n}}, Li.V{2n}},
+         Li.F{Li.P{Li.M{16n, Li.P{Li.P{Li.C{1n}, Li.V{0n}}, Li.C{6n}}}, Li.P{Li.P{Li.C{130n}, Li.P{Li.V{2n}, Li.V{3n}}}, Li.V{4n}}}, Li.V{5n}}], Li.P{Li.M{16n, Li.P{Li.P{Li.V{1n}, Li.P{Li.C{1n}, Li.V{0n}}}, Li.C{6n}}}, Li.V{4n}}, Li.V{5n}, (lets.cost.ge(r0), (hM0, {==}))))
   +r => hr =>
     (%Equal.sym(Nt.Ins, gen.c(Sl.Gen.with(Sl.Code.gen(ch, senv2, k, Nat.add(r0, n1)), 0n, c => Sl.Ins.fields(r0, j, Nt.Exp.loc{n_loc}, 0n, c))),
       Sl.Ins.fields(r0, j, Nt.Exp.loc{n_loc}, 0n, gen.c(Sl.Code.gen(ch, senv2, k, Nat.add(r0, n1)))),
       gen.with.c(Sl.Code.gen(ch, senv2, k, Nat.add(r0, n1)), 0n, c => Sl.Ins.fields(r0, j, Nt.Exp.loc{n_loc}, 0n, c))) : TopLe(Cd.Ins.code(_, n1, r), M);
      ins.fields.le(r0, j, n_loc, 0n, gen.c(Sl.Code.gen(ch, senv2, k, Nat.add(r0, n1))), n1, r, M,
-       Li.lin([n_loc, r0, By.Lets.cost(r0, 5n), By.Tree.cost(Sl.Tree.named(j)), cost_h, M],
-         [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.v{1n}}, Li.Ex.v{2n}},
-          Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{130n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, Li.Ex.v{4n}}}, Li.Ex.v{5n}}],
-         Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}}, Li.Ex.v{5n}, {==}, (lets.cost.ge(r0), (hM0, {==}))),
+       Li.le([n_loc, r0, By.Lets.cost(r0, 5n), By.Tree.cost(Sl.Tree.named(j)), cost_h, M], [Li.F{Li.M{16n, Li.V{1n}}, Li.V{2n}},
+          Li.F{Li.P{Li.M{16n, Li.P{Li.P{Li.C{1n}, Li.V{0n}}, Li.C{6n}}}, Li.P{Li.P{Li.C{130n}, Li.P{Li.V{2n}, Li.V{3n}}}, Li.V{4n}}}, Li.V{5n}}], Li.M{16n, Li.P{Li.V{1n}, Li.P{Li.C{1n}, Li.V{0n}}}}, Li.V{5n}, (lets.cost.ge(r0), (hM0, {==}))),
        hih(r, hr)))
 
 def arm.gen.none(sp: Nt.Special, +r0: Nat, +j: List<&2, Word(8n)>, +n_loc: Nat, +senv1: Sl.Env, +k: Nt.Exp, +n_fl: Nat, +M: Nat, +ch: Fl.Code, +cost_h: Nat,
@@ -2514,9 +2411,7 @@ def arm.gen.none(sp: Nt.Special, +r0: Nat, +j: List<&2, Word(8n)>, +n_loc: Nat, 
           (%Equal.sym(Nat, List.length(&2, Nt.Exp, Sl.Exp.loads(r0, n_loc, 0n)), r0, exp.loads.len(r0, n_loc, 0n)) : {Nat.add(_, Env.n(senv1)) == Nat.add(r0, 1n+n_fl) : Nat};
            Equal.cong(Nat, Nat, x => Nat.add(r0, x), Env.n(senv1), 1n+n_fl, hnfl1)))
       ih(senv2, n1, env.with.s1(Sl.Exp.loads(r0, n_loc, 0n), senv1, exp.loads.s1(r0, n_loc, 0n), hsenv1), hn2,
-        Li.lin([n_loc, By.Tree.cost(Sl.Tree.named(j)), cost_h, M],
-          [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{130n}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}}, Li.Ex.v{3n}}],
-          Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.k{6n}}}, Li.Ex.v{2n}}, Li.Ex.v{3n}, {==}, (hM0, {==})))
+        Li.le([n_loc, By.Tree.cost(Sl.Tree.named(j)), cost_h, M], [Li.F{Li.P{Li.M{16n, Li.P{Li.P{Li.C{1n}, Li.V{0n}}, Li.C{6n}}}, Li.P{Li.P{Li.C{130n}, Li.P{Li.C{0n}, Li.V{1n}}}, Li.V{2n}}}, Li.V{3n}}], Li.P{Li.M{16n, Li.P{Li.P{Li.C{1n}, Li.V{0n}}, Li.C{6n}}}, Li.V{2n}}, Li.V{3n}, (hM0, {==})))
     case Nt.Special.zero{} hM0:
       arm.gen.let(Nt.Special.zero{}, r0, j, n_loc, senv1, k, n_fl, M, ch, cost_h, hsenv1, hnfl1, hM0, ih)
     case Nt.Special.succ{} hM0:
@@ -2563,10 +2458,7 @@ def arm.gen.own(+sp: Nt.Special, t: Sl.Tree, +r0: Nat, +j: List<&2, Word(8n)>, +
          Equal.trans(Nat, Env.n(senv2), 2n+Env.n(senv1), 2n+(1n+n_fl), env.with.n([Nt.Exp.loc{n1}, Nt.Exp.loc{1n+n1}], senv1), Equal.cong(Nat, Nat, x => 2n+x, Env.n(senv1), 1n+n_fl, hnfl1)))
       hih : CodeGenLe(ch, senv2, k, 2n+n1, M) =
         ih(senv2, 2n+n1, env.with.s1([Nt.Exp.loc{n1}, Nt.Exp.loc{1n+n1}], senv1, ({==}, ({==}, Unit{})), hsenv1), hn2,
-          Li.lin([n_loc, By.Fields.cost(sp, r0, 5n), cost_h, M],
-            [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{130n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{1000n}}}, Li.Ex.v{2n}}}, Li.Ex.v{3n}}],
-            Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{0n}}, Li.Ex.k{6n}}}, Li.Ex.v{2n}}, Li.Ex.v{3n}, {==},
-            ((%etc : Le(Nat.add(Nat.mul(16n, Nat.add(1n+n_loc, 6n)), Nat.add(Nat.add(130n, Nat.add(By.Fields.cost(sp, r0, 5n), _)), cost_h)), M); hM0), {==})))
+          Li.le([n_loc, By.Fields.cost(sp, r0, 5n), cost_h, M], [Li.F{Li.P{Li.M{16n, Li.P{Li.P{Li.C{1n}, Li.V{0n}}, Li.C{6n}}}, Li.P{Li.P{Li.C{130n}, Li.P{Li.V{1n}, Li.C{1000n}}}, Li.V{2n}}}, Li.V{3n}}], Li.P{Li.M{16n, Li.P{Li.P{Li.C{3n}, Li.V{0n}}, Li.C{6n}}}, Li.V{2n}}, Li.V{3n}, ((%etc : Le(Nat.add(Nat.mul(16n, Nat.add(1n+n_loc, 6n)), Nat.add(Nat.add(130n, Nat.add(By.Fields.cost(sp, r0, 5n), _)), cost_h)), M); hM0), {==})))
       +r => hr =>
         (%Equal.sym(Sl.Gen, Sl.Arm.gen(Sl.Fields.of(sp), Sl.Tree.node{}, r0, j, Nt.Exp.loc{n_loc}, 1n+n_loc, senv1, env2 => n2 => Sl.Code.gen(ch, env2, k, n2)),
           Sl.Gen.with(Sl.Code.gen(ch, senv2, k, 2n+n1), 0n, c => Nt.Ins.let{Sl.Exp.half(n_loc, True{}), Nt.Ins.let{Sl.Exp.half(n_loc, False{}), c}}),
@@ -2576,19 +2468,11 @@ def arm.gen.own(+sp: Nt.Special, t: Sl.Tree, +r0: Nat, +j: List<&2, Word(8n)>, +
           gen.with.c(Sl.Code.gen(ch, senv2, k, 2n+n1), 0n, c => Nt.Ins.let{Sl.Exp.half(n_loc, True{}), Nt.Ins.let{Sl.Exp.half(n_loc, False{}), c}})) : TopLe(Cd.Ins.code(_, n1, r), M);
          exp.put.le(Sl.Exp.half(n_loc, True{}), n1, n1,
            Cd.Ins.code(Nt.Ins.let{Sl.Exp.half(n_loc, False{}), gen.c(Sl.Code.gen(ch, senv2, k, 2n+n1))}, 1n+n1, r), M,
-           Li.lin([n_loc, By.Fields.cost(sp, r0, 5n), By.Tree.cost(Sl.Tree.named(j)), cost_h, M],
-             [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{130n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.v{3n}}}, Li.Ex.v{4n}}],
-             Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.v{4n}, {==}, (hM0, {==})),
-           Li.lin([n_loc, By.Fields.cost(sp, r0, 5n), By.Tree.cost(Sl.Tree.named(j)), cost_h, M],
-             [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{130n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.v{3n}}}, Li.Ex.v{4n}}],
-             Li.Ex.mul{16n, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.k{2n}}}, Li.Ex.v{4n}, {==}, (hM0, {==})),
+           Li.le([n_loc, By.Fields.cost(sp, r0, 5n), By.Tree.cost(Sl.Tree.named(j)), cost_h, M], [Li.F{Li.P{Li.M{16n, Li.P{Li.P{Li.C{1n}, Li.V{0n}}, Li.C{6n}}}, Li.P{Li.P{Li.C{130n}, Li.P{Li.V{1n}, Li.V{2n}}}, Li.V{3n}}}, Li.V{4n}}], Li.M{16n, Li.P{Li.C{2n}, Li.V{0n}}}, Li.V{4n}, (hM0, {==})),
+           Li.le([n_loc, By.Fields.cost(sp, r0, 5n), By.Tree.cost(Sl.Tree.named(j)), cost_h, M], [Li.F{Li.P{Li.M{16n, Li.P{Li.P{Li.C{1n}, Li.V{0n}}, Li.C{6n}}}, Li.P{Li.P{Li.C{130n}, Li.P{Li.V{1n}, Li.V{2n}}}, Li.V{3n}}}, Li.V{4n}}], Li.M{16n, Li.P{Li.P{Li.C{1n}, Li.V{0n}}, Li.C{2n}}}, Li.V{4n}, (hM0, {==})),
            exp.put.le(Sl.Exp.half(n_loc, False{}), 1n+n1, 1n+n1, Cd.Ins.code(gen.c(Sl.Code.gen(ch, senv2, k, 2n+n1)), 2n+n1, r), M,
-             Li.lin([n_loc, By.Fields.cost(sp, r0, 5n), By.Tree.cost(Sl.Tree.named(j)), cost_h, M],
-               [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{130n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.v{3n}}}, Li.Ex.v{4n}}],
-               Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{0n}}}, Li.Ex.v{4n}, {==}, (hM0, {==})),
-             Li.lin([n_loc, By.Fields.cost(sp, r0, 5n), By.Tree.cost(Sl.Tree.named(j)), cost_h, M],
-               [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{130n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.v{3n}}}, Li.Ex.v{4n}}],
-               Li.Ex.mul{16n, Li.Ex.add{Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, Li.Ex.k{2n}}}, Li.Ex.v{4n}, {==}, (hM0, {==})),
+             Li.le([n_loc, By.Fields.cost(sp, r0, 5n), By.Tree.cost(Sl.Tree.named(j)), cost_h, M], [Li.F{Li.P{Li.M{16n, Li.P{Li.P{Li.C{1n}, Li.V{0n}}, Li.C{6n}}}, Li.P{Li.P{Li.C{130n}, Li.P{Li.V{1n}, Li.V{2n}}}, Li.V{3n}}}, Li.V{4n}}], Li.M{16n, Li.P{Li.C{3n}, Li.V{0n}}}, Li.V{4n}, (hM0, {==})),
+             Li.le([n_loc, By.Fields.cost(sp, r0, 5n), By.Tree.cost(Sl.Tree.named(j)), cost_h, M], [Li.F{Li.P{Li.M{16n, Li.P{Li.P{Li.C{1n}, Li.V{0n}}, Li.C{6n}}}, Li.P{Li.P{Li.C{130n}, Li.P{Li.V{1n}, Li.V{2n}}}, Li.V{3n}}}, Li.V{4n}}], Li.M{16n, Li.P{Li.P{Li.C{2n}, Li.V{0n}}, Li.C{2n}}}, Li.V{4n}, (hM0, {==})),
              hih(r, hr))))
     case Sl.Tree.leaf{} etc er1 +hM0:
       +n1 : Nat = 1n+n_loc
@@ -2598,10 +2482,7 @@ def arm.gen.own(+sp: Nt.Special, t: Sl.Tree, +r0: Nat, +j: List<&2, Word(8n)>, +
          Equal.trans(Nat, Env.n(senv2), 1n+Env.n(senv1), 1n+(1n+n_fl), env.snoc.n(senv1, Nt.Exp.loc{n1}), Equal.cong(Nat, Nat, x => 1n+x, Env.n(senv1), 1n+n_fl, hnfl1)))
       hih : CodeGenLe(ch, senv2, k, 1n+n1, M) =
         ih(senv2, 1n+n1, env.snoc.s1(senv1, Nt.Exp.loc{n1}, hsenv1, {==}), hn2,
-          Li.lin([n_loc, By.Fields.cost(sp, r0, 5n), cost_h, M],
-            [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{130n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{1000n}}}, Li.Ex.v{2n}}}, Li.Ex.v{3n}}],
-            Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, Li.Ex.k{6n}}}, Li.Ex.v{2n}}, Li.Ex.v{3n}, {==},
-            ((%etc : Le(Nat.add(Nat.mul(16n, Nat.add(1n+n_loc, 6n)), Nat.add(Nat.add(130n, Nat.add(By.Fields.cost(sp, r0, 5n), _)), cost_h)), M); hM0), {==})))
+          Li.le([n_loc, By.Fields.cost(sp, r0, 5n), cost_h, M], [Li.F{Li.P{Li.M{16n, Li.P{Li.P{Li.C{1n}, Li.V{0n}}, Li.C{6n}}}, Li.P{Li.P{Li.C{130n}, Li.P{Li.V{1n}, Li.C{1000n}}}, Li.V{2n}}}, Li.V{3n}}], Li.P{Li.M{16n, Li.P{Li.P{Li.C{2n}, Li.V{0n}}, Li.C{6n}}}, Li.V{2n}}, Li.V{3n}, ((%etc : Le(Nat.add(Nat.mul(16n, Nat.add(1n+n_loc, 6n)), Nat.add(Nat.add(130n, Nat.add(By.Fields.cost(sp, r0, 5n), _)), cost_h)), M); hM0), {==})))
       +r => hr =>
         (%Equal.sym(Sl.Gen, Sl.Arm.gen(Sl.Fields.of(sp), Sl.Tree.leaf{}, r0, j, Nt.Exp.loc{n_loc}, 1n+n_loc, senv1, env2 => n2 => Sl.Code.gen(ch, env2, k, n2)),
           Sl.Gen.with(Sl.Code.gen(ch, senv2, k, 1n+n1), Sl.Row.most(), c => Nt.Ins.fix{Nt.Test.ptr{}, Nt.Exp.loc{n_loc}, Sl.Exp.any(), Nt.Exp.load{Nt.Exp.loc{n_loc}, 0n}, Sl.Rt.leaf(), [Nt.Exp.loc{n_loc}], c}),
@@ -2611,9 +2492,7 @@ def arm.gen.own(+sp: Nt.Special, t: Sl.Tree, +r0: Nat, +j: List<&2, Word(8n)>, +
           gen.with.c(Sl.Code.gen(ch, senv2, k, 1n+n1), Sl.Row.most(), c => Nt.Ins.fix{Nt.Test.ptr{}, Nt.Exp.loc{n_loc}, Sl.Exp.any(), Nt.Exp.load{Nt.Exp.loc{n_loc}, 0n}, Sl.Rt.leaf(), [Nt.Exp.loc{n_loc}], c})) : TopLe(Cd.Ins.code(_, n1, r), M);
          ins.fix.any(Nt.Test.ptr{}, Nt.Exp.loc{n_loc}, Nt.Exp.load{Nt.Exp.loc{n_loc}, 0n}, Sl.Rt.leaf(), [Nt.Exp.loc{n_loc}], gen.c(Sl.Code.gen(ch, senv2, k, 1n+n1)), n1, r, M,
            {==}, {==}, ({==}, Unit{}),
-           Li.lin([n_loc, By.Fields.cost(sp, r0, 5n), By.Tree.cost(Sl.Tree.named(j)), cost_h, M],
-             [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{130n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.v{3n}}}, Li.Ex.v{4n}}],
-             Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}}, Li.Ex.v{4n}, {==}, (hM0, {==})),
+           Li.le([n_loc, By.Fields.cost(sp, r0, 5n), By.Tree.cost(Sl.Tree.named(j)), cost_h, M], [Li.F{Li.P{Li.M{16n, Li.P{Li.P{Li.C{1n}, Li.V{0n}}, Li.C{6n}}}, Li.P{Li.P{Li.C{130n}, Li.P{Li.V{1n}, Li.V{2n}}}, Li.V{3n}}}, Li.V{4n}}], Li.M{16n, Li.P{Li.C{2n}, Li.P{Li.C{1n}, Li.V{0n}}}}, Li.V{4n}, (hM0, {==})),
            hih(r, hr)))
     case Sl.Tree.none{} _ _ hM0:
       arm.gen.none(sp, r0, j, n_loc, senv1, k, n_fl, M, ch, cost_h, hsenv1, hnfl1, hM0, ih)
@@ -2626,9 +2505,7 @@ def call.code.own(xs: Maybe<&2, List<&2, Fl.Atom>>, +j: List<&2, Word(8n)>, +as:
       +r => hr =>
         jump.put.le(Sl.Atom.exps.then(senv, xs0, [k]), Cd.Word32.fn{Nt.Fn.call(j)}, 0n, n_loc, r, M,
           all.s1.app(Sl.Atom.exps(senv, xs0), [k], atom.exps.s1(senv, xs0, hsenv), (hk, Unit{})),
-          Li.lin([n_loc, List.length(&2, Fl.Atom, as), M],
-            [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.k{2n}}}, Li.Ex.v{2n}}],
-            Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.v{2n}, {==}, (hM, {==})), hr)
+          Li.le([n_loc, List.length(&2, Fl.Atom, as), M], [Li.F{Li.M{16n, Li.P{Li.P{Li.V{0n}, Li.V{1n}}, Li.C{2n}}}, Li.V{2n}}], Li.M{16n, Li.P{Li.C{2n}, Li.V{0n}}}, Li.V{2n}, (hM, {==})), hr)
     case None{}:
       atoms.list.own.step(as, n_fl, Nt.Fn.tree(j), senv, k, n_loc, M, hsenv, hk, hM)
 
@@ -2663,12 +2540,9 @@ def push.own(cap: Fa.Caps, +o: Fa.Place, body: List<&2, Fl.Atom> -> Nat -> Fa.Fl
                cell.put.le(Nt.Cell.frame{}, Con{Nt.Exp.imm{Nt.Wd.hdr{Nat.add(2n, List.length(&2, Fl.Atom, cas)), f}}, Con{k, Sl.Atom.exps(senv, cas)}}, n_loc,
                  Cd.Ins.code(gen.c(Sl.Code.gen(Flat.c(Fa.Code.flat(d, o, fenv, n_fl, bs2, u2)), senv, Nt.Exp.loc{n_loc}, 1n+n_loc)), 1n+n_loc, r), M,
                  ({==}, (hk, atom.exps.s1(senv, cas, hsenv))),
-                 Li.lin([n_loc, M], [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{3n}}}, Li.Ex.v{1n}}],
-                   Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}, {==}, (hn3, {==})),
+                 Li.le([n_loc, M], [Li.F{Li.M{16n, Li.P{Li.V{0n}, Li.C{3n}}}, Li.V{1n}}], Li.M{16n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.V{1n}, (hn3, {==})),
                  (%Equal.sym(Nat, List.length(&2, Nt.Exp, Sl.Atom.exps(senv, cas)), List.length(&2, Fl.Atom, cas), atom.exps.len(senv, cas)) : Le(Nat.mul(16n, Nat.add(n_loc, 2n+_)), M);
-                  Li.lin([n_loc, List.length(&2, Fl.Atom, cas), M],
-                    [Li.Hy{16n, Li.Ex.v{1n}, Li.Ex.k{1n}}, Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{3n}}}, Li.Ex.v{2n}}],
-                    Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{1n}}}}, Li.Ex.v{2n}, {==}, (hl, (hn3, {==})))),
+                  Li.le([n_loc, List.length(&2, Fl.Atom, cas), M], [Li.W{16n, Li.V{1n}, Li.C{1n}}, Li.F{Li.M{16n, Li.P{Li.V{0n}, Li.C{3n}}}, Li.V{2n}}], Li.M{16n, Li.P{Li.V{0n}, Li.P{Li.C{2n}, Li.V{1n}}}}, Li.V{2n}, (hl, (hn3, {==})))),
                  hrest(bs2, u2, r, hr)))))
 
 def clo.hold.own(cas: List<&2, Fl.Atom>, +cn: Nat, +fn_f: Nt.Fn, +o: Fa.Place, +n_fl: Nat, +bs2: List<&2, Fl.Block>, +u2: Nat,
@@ -2686,10 +2560,7 @@ def clo.hold.own(cas: List<&2, Fl.Atom>, +cn: Nat, +fn_f: Nt.Fn, +o: Fa.Place, +
   match cas elen hcn1 hM:
     case Nil{} e0 _ hM0:
       +hM1 : Le(Nat.add(Nat.mul(16n, Nat.add(n_loc, 6n)), By.Code.cost(d, 5n, 5n, By.Env.with(kenv, [By.Know.imm{}]), kk, late)), M) =
-        Li.lin([n_loc, bf, By.Code.cost(d, 5n, 5n, By.Env.with(kenv, [By.Know.imm{}]), kk, late), M],
-          [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.v{3n}}],
-          Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.v{2n}}, Li.Ex.v{3n}, {==},
-          ((%Equal.sym(Nat, 0n, cn, e0) : Le(Nat.add(Nat.mul(16n, Nat.add(n_loc, 6n)), Nat.add(By.Hold.cost(_, 5n, 5n, xs), Nat.add(bf, By.Code.cost(d, 5n, 5n, By.Env.with(kenv, [By.Hold.know(_, 5n)]), kk, By.Hold.late(_, late))))), M); hM0), {==}))
+        Li.le([n_loc, bf, By.Code.cost(d, 5n, 5n, By.Env.with(kenv, [By.Know.imm{}]), kk, late), M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.P{Li.C{0n}, Li.P{Li.V{1n}, Li.V{2n}}}}, Li.V{3n}}], Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.V{2n}}, Li.V{3n}, ((%Equal.sym(Nat, 0n, cn, e0) : Le(Nat.add(Nat.mul(16n, Nat.add(n_loc, 6n)), Nat.add(By.Hold.cost(_, 5n, 5n, xs), Nat.add(bf, By.Code.cost(d, 5n, 5n, By.Env.with(kenv, [By.Hold.know(_, 5n)]), kk, By.Hold.late(_, late))))), M); hM0), {==}))
       ih_d(Fa.Env.push(fenv, Fa.Sym.atom{Fl.Atom.imm{Fl.Val.fun{fn_f, Fl.Val.nil{}}}}), By.Env.with(kenv, [By.Know.imm{}]), n_fl, bs2, u2, late, senv, n_loc,
         match.env.push(fenv, kenv, Fa.Sym.atom{Fl.Atom.imm{Fl.Val.fun{fn_f, Fl.Val.nil{}}}}, By.Know.imm{}, henv, Unit{}), hsenv, hnfl, hM1)
     case Con{+a0, +crest} +e1 h1 hM0:
@@ -2701,9 +2572,7 @@ def clo.hold.own(cas: List<&2, Fl.Atom>, +cn: Nat, +fn_f: Nt.Fn, +o: Fa.Place, +
         ih_d(Fa.Env.push(fenv, Fa.Sym.atom{Fl.Atom.loc{n_fl}}), By.Env.with(kenv, [By.Know.loc(5n)]), 1n+n_fl, bs2, u2, True{}, senv2, 1n+n_loc,
           match.env.push(fenv, kenv, Fa.Sym.atom{Fl.Atom.loc{n_fl}}, By.Know.loc(5n), henv, Unit{}),
           env.snoc.s1(senv, Nt.Exp.loc{n_loc}, hsenv, {==}), Equal.trans(Nat, Env.n(senv2), 1n+Env.n(senv), 1n+n_fl, env.snoc.n(senv, Nt.Exp.loc{n_loc}), Equal.cong(Nat, Nat, x => 1n+x, Env.n(senv), n_fl, hnfl)),
-          Li.lin([n_loc, By.Caps.cost(xs, 5n, 5n), bf, By.Code.cost(d, 5n, 5n, By.Env.with(kenv, [By.Know.loc(5n)]), kk, True{}), M],
-            [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{43n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}, Li.Ex.v{4n}}],
-            Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.k{6n}}}, Li.Ex.v{3n}}, Li.Ex.v{4n}, {==}, (hM1, {==})))
+          Li.le([n_loc, By.Caps.cost(xs, 5n, 5n), bf, By.Code.cost(d, 5n, 5n, By.Env.with(kenv, [By.Know.loc(5n)]), kk, True{}), M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.P{Li.P{Li.C{43n}, Li.V{1n}}, Li.P{Li.V{2n}, Li.V{3n}}}}, Li.V{4n}}], Li.P{Li.M{16n, Li.P{Li.P{Li.C{1n}, Li.V{0n}}, Li.C{6n}}}, Li.V{3n}}, Li.V{4n}, (hM1, {==})))
       +op : Fl.Op = Fl.Op.fun{fn_f, Con{a0, crest}}
       +hlen1 : Le(List.length(&2, Nt.Exp, Sl.Atom.exps(senv, Con{a0, crest})), 1n) =
         (%Equal.sym(Nat, List.length(&2, Nt.Exp, Sl.Atom.exps(senv, Con{a0, crest})), 1n+m0, atom.exps.len(senv, Con{a0, crest})) : Le(_, 1n);
@@ -2716,9 +2585,7 @@ def clo.hold.own(cas: List<&2, Fl.Atom>, +cn: Nat, +fn_f: Nt.Fn, +o: Fa.Place, +
            hold.cell.le(Sl.Atom.exps(senv, Con{a0, crest}), Nt.Wd.fun{fn_f}, Nt.Cell.fun{}, fn_f,
              gen.c(Sl.Code.gen(Flat.c(Fa.Code.flat(d, o, Fa.Env.push(fenv, Fa.Sym.atom{Fl.Atom.loc{n_fl}}), 1n+n_fl, bs2, u2)), senv2, k, 1n+n_loc)), n_loc, r, M,
              atom.exps.s1(senv, Con{a0, crest}, hsenv), hlen1,
-             Li.lin([n_loc, By.Caps.cost(xs, 5n, 5n), bf, By.Code.cost(d, 5n, 5n, By.Env.with(kenv, [By.Know.loc(5n)]), kk, True{}), M],
-               [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{43n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}, Li.Ex.v{4n}}],
-               Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.v{4n}, {==}, (hM1, {==})),
+             Li.le([n_loc, By.Caps.cost(xs, 5n, 5n), bf, By.Code.cost(d, 5n, 5n, By.Env.with(kenv, [By.Know.loc(5n)]), kk, True{}), M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.P{Li.P{Li.C{43n}, Li.V{1n}}, Li.P{Li.V{2n}, Li.V{3n}}}}, Li.V{4n}}], Li.M{16n, Li.P{Li.C{2n}, Li.V{0n}}}, Li.V{4n}, (hM1, {==})),
              hd(r, hr))))
 
 def clo.own(cap: Fa.Caps, +o: Fa.Place, +q: Bool, +n_fl: Nat, body: List<&2, Fl.Atom> -> Nat -> Fa.Flat,
@@ -2755,10 +2622,7 @@ def exp.hold.own(cas: List<&2, Fl.Atom>, +cn: Nat, +fn_f: Nt.Fn, +o: Fa.Place, +
   match cas elen hcn1 hM:
     case Nil{} e0 _ hM0:
       +hM1 : Le(Nat.add(Nat.mul(16n, Nat.add(n_loc, 6n)), By.Code.cost(d, 5n, 5n, By.Env.with(kenv, [By.Know.imm{}]), kk, late)), M) =
-        Li.lin([n_loc, bf, By.Code.cost(d, 5n, 5n, By.Env.with(kenv, [By.Know.imm{}]), kk, late), M],
-          [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.v{3n}}],
-          Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.v{2n}}, Li.Ex.v{3n}, {==},
-          ((%Equal.sym(Nat, 0n, cn, e0) : Le(Nat.add(Nat.mul(16n, Nat.add(n_loc, 6n)), Nat.add(By.Hold.cost(_, 5n, 5n, xs), Nat.add(bf, By.Code.cost(d, 5n, 5n, By.Env.with(kenv, [By.Hold.know(_, 5n)]), kk, By.Hold.late(_, late))))), M); hM0), {==}))
+        Li.le([n_loc, bf, By.Code.cost(d, 5n, 5n, By.Env.with(kenv, [By.Know.imm{}]), kk, late), M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.P{Li.C{0n}, Li.P{Li.V{1n}, Li.V{2n}}}}, Li.V{3n}}], Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.V{2n}}, Li.V{3n}, ((%Equal.sym(Nat, 0n, cn, e0) : Le(Nat.add(Nat.mul(16n, Nat.add(n_loc, 6n)), Nat.add(By.Hold.cost(_, 5n, 5n, xs), Nat.add(bf, By.Code.cost(d, 5n, 5n, By.Env.with(kenv, [By.Hold.know(_, 5n)]), kk, By.Hold.late(_, late))))), M); hM0), {==}))
       ih_d(Fa.Env.push(fenv, Fa.Sym.atom{Fl.Atom.imm{Fl.Val.exp{fn_f, Fl.Val.nil{}}}}), By.Env.with(kenv, [By.Know.imm{}]), n_fl, bs2, u2, late, senv, n_loc,
         match.env.push(fenv, kenv, Fa.Sym.atom{Fl.Atom.imm{Fl.Val.exp{fn_f, Fl.Val.nil{}}}}, By.Know.imm{}, henv, Unit{}), hsenv, hnfl, hM1)
     case Con{+a0, +crest} +e1 h1 hM0:
@@ -2770,9 +2634,7 @@ def exp.hold.own(cas: List<&2, Fl.Atom>, +cn: Nat, +fn_f: Nt.Fn, +o: Fa.Place, +
         ih_d(Fa.Env.push(fenv, Fa.Sym.atom{Fl.Atom.loc{n_fl}}), By.Env.with(kenv, [By.Know.loc(5n)]), 1n+n_fl, bs2, u2, True{}, senv2, 1n+n_loc,
           match.env.push(fenv, kenv, Fa.Sym.atom{Fl.Atom.loc{n_fl}}, By.Know.loc(5n), henv, Unit{}),
           env.snoc.s1(senv, Nt.Exp.loc{n_loc}, hsenv, {==}), Equal.trans(Nat, Env.n(senv2), 1n+Env.n(senv), 1n+n_fl, env.snoc.n(senv, Nt.Exp.loc{n_loc}), Equal.cong(Nat, Nat, x => 1n+x, Env.n(senv), n_fl, hnfl)),
-          Li.lin([n_loc, By.Caps.cost(xs, 5n, 5n), bf, By.Code.cost(d, 5n, 5n, By.Env.with(kenv, [By.Know.loc(5n)]), kk, True{}), M],
-            [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{43n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}, Li.Ex.v{4n}}],
-            Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.k{6n}}}, Li.Ex.v{3n}}, Li.Ex.v{4n}, {==}, (hM1, {==})))
+          Li.le([n_loc, By.Caps.cost(xs, 5n, 5n), bf, By.Code.cost(d, 5n, 5n, By.Env.with(kenv, [By.Know.loc(5n)]), kk, True{}), M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.P{Li.P{Li.C{43n}, Li.V{1n}}, Li.P{Li.V{2n}, Li.V{3n}}}}, Li.V{4n}}], Li.P{Li.M{16n, Li.P{Li.P{Li.C{1n}, Li.V{0n}}, Li.C{6n}}}, Li.V{3n}}, Li.V{4n}, (hM1, {==})))
       +op : Fl.Op = Fl.Op.exp{fn_f, Con{a0, crest}}
       +hlen1 : Le(List.length(&2, Nt.Exp, Sl.Atom.exps(senv, Con{a0, crest})), 1n) =
         (%Equal.sym(Nat, List.length(&2, Nt.Exp, Sl.Atom.exps(senv, Con{a0, crest})), 1n+m0, atom.exps.len(senv, Con{a0, crest})) : Le(_, 1n);
@@ -2785,9 +2647,7 @@ def exp.hold.own(cas: List<&2, Fl.Atom>, +cn: Nat, +fn_f: Nt.Fn, +o: Fa.Place, +
            hold.cell.le(Sl.Atom.exps(senv, Con{a0, crest}), Nt.Wd.exp{fn_f}, Nt.Cell.exp{}, fn_f,
              gen.c(Sl.Code.gen(Flat.c(Fa.Code.flat(d, o, Fa.Env.push(fenv, Fa.Sym.atom{Fl.Atom.loc{n_fl}}), 1n+n_fl, bs2, u2)), senv2, k, 1n+n_loc)), n_loc, r, M,
              atom.exps.s1(senv, Con{a0, crest}, hsenv), hlen1,
-             Li.lin([n_loc, By.Caps.cost(xs, 5n, 5n), bf, By.Code.cost(d, 5n, 5n, By.Env.with(kenv, [By.Know.loc(5n)]), kk, True{}), M],
-               [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{43n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}, Li.Ex.v{4n}}],
-               Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.v{4n}, {==}, (hM1, {==})),
+             Li.le([n_loc, By.Caps.cost(xs, 5n, 5n), bf, By.Code.cost(d, 5n, 5n, By.Env.with(kenv, [By.Know.loc(5n)]), kk, True{}), M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.P{Li.P{Li.C{43n}, Li.V{1n}}, Li.P{Li.V{2n}, Li.V{3n}}}}, Li.V{4n}}], Li.M{16n, Li.P{Li.C{2n}, Li.V{0n}}}, Li.V{4n}, (hM1, {==})),
              hd(r, hr))))
 
 def exp.own(cap: Fa.Caps, +o: Fa.Place, +n_fl: Nat, body: List<&2, Fl.Atom> -> Nat -> Fa.Flat,
@@ -2836,9 +2696,7 @@ def open.own.atom(+a0: Fl.Atom, +w: Nat, +d: Cd0.Code, +o: Fa.Place, +fenv: Fa.E
     ih_d(fenv2, By.Env.with(kenv, [By.Know.loc(5n), By.Know.loc(5n)]), 2n+n_fl, False{}, senv2, 2n+n_loc,
       match.env.push2(fenv, kenv, Fa.Sym.atom{Fl.Atom.loc{n_fl}}, Fa.Sym.atom{Fl.Atom.loc{1n+n_fl}}, By.Know.loc(5n), By.Know.loc(5n), henv, Unit{}, Unit{}),
       env.with.s1(Sl.Exp.locs(2n, n_loc, Nil{}), senv, exp.locs.s1(2n, n_loc, Nil{}, Unit{}), hsenv), hn2,
-      Li.lin([n_loc, By.Late(late, 5n, 5n), w, By.Code.cost(d, 5n, 5n, By.Env.with(kenv, [By.Know.loc(5n), By.Know.loc(5n)]), kk, False{}), M],
-        [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.k{32n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{2n}}, Li.Ex.v{3n}}}}}, Li.Ex.v{4n}}],
-        Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, Li.Ex.k{6n}}}, Li.Ex.v{3n}}, Li.Ex.v{4n}, {==}, (hM0, {==})))
+      Li.le([n_loc, By.Late(late, 5n, 5n), w, By.Code.cost(d, 5n, 5n, By.Env.with(kenv, [By.Know.loc(5n), By.Know.loc(5n)]), kk, False{}), M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.P{Li.C{32n}, Li.P{Li.V{1n}, Li.P{Li.M{2n, Li.V{2n}}, Li.V{3n}}}}}, Li.V{4n}}], Li.P{Li.M{16n, Li.P{Li.P{Li.C{2n}, Li.V{0n}}, Li.C{6n}}}, Li.V{3n}}, Li.V{4n}, (hM0, {==})))
   +e0 = Sl.Atom.exp(senv, a0)
   +he0 : Le(Exp.s(e0), 1n) = atom.exp.s1(senv, a0, hsenv)
   flat.with.own(Fa.Code.flat(d, o, fenv2, 2n+n_fl, bs, u), c3 => Fl.Code.open{a0, c3}, senv, k, n_loc, M,
@@ -2849,21 +2707,13 @@ def open.own.atom(+a0: Fl.Atom, +w: Nat, +d: Cd0.Code, +o: Fa.Place, +fenv: Fa.E
        call.put.le([e0], Cd.Ref.const{Cd.Word32.fn{Nt.Fn.rt{Sl.Rt.head()}}, Cd.Word32.k{0}}, n_loc, 0n, n_loc,
          Cd.Ins.code(Nt.Ins.call{Sl.Rt.tail(), [e0], gen.c(Sl.Code.gen(Flat.c(Fa.Code.flat(d, o, fenv2, 2n+n_fl, bs, u)), senv2, k, 2n+n_loc))}, 1n+n_loc, r), M,
          (he0, Unit{}),
-         Li.lin([n_loc, By.Late(late, 5n, 5n), w, By.Code.cost(d, 5n, 5n, By.Env.with(kenv, [By.Know.loc(5n), By.Know.loc(5n)]), kk, False{}), M],
-           [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.k{32n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{2n}}, Li.Ex.v{3n}}}}}, Li.Ex.v{4n}}],
-           Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.v{4n}, {==}, (hM0, {==})),
-         Li.lin([n_loc, By.Late(late, 5n, 5n), w, By.Code.cost(d, 5n, 5n, By.Env.with(kenv, [By.Know.loc(5n), By.Know.loc(5n)]), kk, False{}), M],
-           [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.k{32n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{2n}}, Li.Ex.v{3n}}}}}, Li.Ex.v{4n}}],
-           Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.v{4n}, {==}, (hM0, {==})),
+         Li.le([n_loc, By.Late(late, 5n, 5n), w, By.Code.cost(d, 5n, 5n, By.Env.with(kenv, [By.Know.loc(5n), By.Know.loc(5n)]), kk, False{}), M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.P{Li.C{32n}, Li.P{Li.V{1n}, Li.P{Li.M{2n, Li.V{2n}}, Li.V{3n}}}}}, Li.V{4n}}], Li.M{16n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.V{4n}, (hM0, {==})),
+         Li.le([n_loc, By.Late(late, 5n, 5n), w, By.Code.cost(d, 5n, 5n, By.Env.with(kenv, [By.Know.loc(5n), By.Know.loc(5n)]), kk, False{}), M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.P{Li.C{32n}, Li.P{Li.V{1n}, Li.P{Li.M{2n, Li.V{2n}}, Li.V{3n}}}}}, Li.V{4n}}], Li.M{16n, Li.P{Li.C{2n}, Li.V{0n}}}, Li.V{4n}, (hM0, {==})),
          call.put.le([e0], Cd.Ref.const{Cd.Word32.fn{Nt.Fn.rt{Sl.Rt.tail()}}, Cd.Word32.k{0}}, 1n+n_loc, 0n, 1n+n_loc,
            Cd.Ins.code(gen.c(Sl.Code.gen(Flat.c(Fa.Code.flat(d, o, fenv2, 2n+n_fl, bs, u)), senv2, k, 2n+n_loc)), 2n+n_loc, r), M,
            (he0, Unit{}),
-           Li.lin([n_loc, By.Late(late, 5n, 5n), w, By.Code.cost(d, 5n, 5n, By.Env.with(kenv, [By.Know.loc(5n), By.Know.loc(5n)]), kk, False{}), M],
-             [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.k{32n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{2n}}, Li.Ex.v{3n}}}}}, Li.Ex.v{4n}}],
-             Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.v{4n}, {==}, (hM0, {==})),
-           Li.lin([n_loc, By.Late(late, 5n, 5n), w, By.Code.cost(d, 5n, 5n, By.Env.with(kenv, [By.Know.loc(5n), By.Know.loc(5n)]), kk, False{}), M],
-             [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.k{32n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{2n}}, Li.Ex.v{3n}}}}}, Li.Ex.v{4n}}],
-             Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{0n}}}, Li.Ex.v{4n}, {==}, (hM0, {==})),
+           Li.le([n_loc, By.Late(late, 5n, 5n), w, By.Code.cost(d, 5n, 5n, By.Env.with(kenv, [By.Know.loc(5n), By.Know.loc(5n)]), kk, False{}), M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.P{Li.C{32n}, Li.P{Li.V{1n}, Li.P{Li.M{2n, Li.V{2n}}, Li.V{3n}}}}}, Li.V{4n}}], Li.M{16n, Li.P{Li.C{2n}, Li.V{0n}}}, Li.V{4n}, (hM0, {==})),
+           Li.le([n_loc, By.Late(late, 5n, 5n), w, By.Code.cost(d, 5n, 5n, By.Env.with(kenv, [By.Know.loc(5n), By.Know.loc(5n)]), kk, False{}), M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.P{Li.C{32n}, Li.P{Li.V{1n}, Li.P{Li.M{2n, Li.V{2n}}, Li.V{3n}}}}}, Li.V{4n}}], Li.M{16n, Li.P{Li.C{3n}, Li.V{0n}}}, Li.V{4n}, (hM0, {==})),
            hd(r, hr)))))
 
 def open.own(s: Fa.Sym, ka: By.Know, +d: Cd0.Code, +o: Fa.Place, +fenv: Fa.Env(), +kenv: List<&2, By.Know>, +n_fl: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +kk: Nat, +late: Bool,
@@ -2910,8 +2760,7 @@ def split.code.own(stored: Bool, +q: Bool, +x: Fl.Atom, +c3: Fl.Code, +senv: Sl.
       +hex : Le(Exp.s(ex), 1n) = atom.exp.s1(senv, x, hsenv)
       +senv2 = Sl.Env.with(Sl.Exp.loads(2n, n_loc, 0n), senv)
       +hn1 : Le(Nat.mul(16n, 1n+n_loc), M) =
-        Li.lin([n_loc, M], [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}, {==}, (hn2, {==}))
+        Li.le([n_loc, M], [Li.F{Li.M{16n, Li.P{Li.C{2n}, Li.V{0n}}}, Li.V{1n}}], Li.M{16n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.V{1n}, (hn2, {==}))
       +r => hr =>
         (%Equal.sym(Nt.Ins, gen.c(Sl.Code.gen(Fl.Code.pair{q, x, c3}, senv, k, n_loc)),
           Nt.Ins.let{ex, Nt.Ins.if{Sl.Test.first(q), Nt.Exp.loc{n_loc}, Sl.Exp.any(), gen.c(Sl.Code.gen(c3, senv2, k, 1n+n_loc)), Sl.Ins.stuck()}},
@@ -2919,19 +2768,16 @@ def split.code.own(stored: Bool, +q: Bool, +x: Fl.Atom, +c3: Fl.Code, +senv: Sl.
          exp.put.le(ex, n_loc, n_loc,
            Cd.Ins.code(Nt.Ins.if{Sl.Test.first(q), Nt.Exp.loc{n_loc}, Sl.Exp.any(), gen.c(Sl.Code.gen(c3, senv2, k, 1n+n_loc)), Sl.Ins.stuck()}, 1n+n_loc, r), M,
            hn1,
-           Li.lin([n_loc, Exp.s(ex), M], [Li.Hy{16n, Li.Ex.v{1n}, Li.Ex.k{1n}}, Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.v{2n}}],
-             Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}, {==}, (hex, (hn1, {==}))),
+           Li.le([n_loc, Exp.s(ex), M], [Li.W{16n, Li.V{1n}, Li.C{1n}}, Li.F{Li.M{16n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.V{2n}}], Li.M{16n, Li.P{Li.V{0n}, Li.V{1n}}}, Li.V{2n}, (hex, (hn1, {==}))),
            ins.if.any(Sl.Test.first(q), Nt.Exp.loc{n_loc}, gen.c(Sl.Code.gen(c3, senv2, k, 1n+n_loc)), Sl.Ins.stuck(), 1n+n_loc, r, M,
-             Li.lin([n_loc, M], [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}}],
-               Li.Ex.mul{16n, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.k{0n}}}, Li.Ex.v{1n}, {==}, (hn1, {==})),
+             Li.le([n_loc, M], [Li.F{Li.M{16n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.V{1n}}], Li.M{16n, Li.P{Li.P{Li.C{1n}, Li.V{0n}}, Li.C{0n}}}, Li.V{1n}, (hn1, {==})),
              hc, ins.stuck.le(1n+n_loc, r, M, hr))))
     case False{}:
       +ex = Sl.Atom.exp(senv, x)
       +hex : Le(Exp.s(ex), 1n) = atom.exp.s1(senv, x, hsenv)
       +senv2 = Sl.Env.with(Sl.Exp.loads(2n, n_loc, 0n), senv)
       +hn1 : Le(Nat.mul(16n, 1n+n_loc), M) =
-        Li.lin([n_loc, M], [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}, {==}, (hn2, {==}))
+        Li.le([n_loc, M], [Li.F{Li.M{16n, Li.P{Li.C{2n}, Li.V{0n}}}, Li.V{1n}}], Li.M{16n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.V{1n}, (hn2, {==}))
       +r => hr =>
         (%Equal.sym(Nt.Ins, gen.c(Sl.Code.gen(Fl.Code.split{q, x, c3}, senv, k, n_loc)),
           Sl.Ins.pair(ex, Nt.Ins.if{Sl.Test.first(q), Nt.Exp.loc{n_loc}, Sl.Exp.any(), gen.c(Sl.Code.gen(c3, senv2, k, 1n+n_loc)), Sl.Ins.stuck()}),
@@ -2940,8 +2786,7 @@ def split.code.own(stored: Bool, +q: Bool, +x: Fl.Atom, +c3: Fl.Code, +senv: Sl.
            Nt.Ins.if{Sl.Test.first(q), Nt.Exp.loc{n_loc}, Sl.Exp.any(), gen.c(Sl.Code.gen(c3, senv2, k, 1n+n_loc)), Sl.Ins.stuck()}, n_loc, r, M,
            hex, hex, (hex, Unit{}), hn2,
            ins.if.any(Sl.Test.first(q), Nt.Exp.loc{n_loc}, gen.c(Sl.Code.gen(c3, senv2, k, 1n+n_loc)), Sl.Ins.stuck(), 1n+n_loc, r, M,
-             Li.lin([n_loc, M], [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}}],
-               Li.Ex.mul{16n, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.k{0n}}}, Li.Ex.v{1n}, {==}, (hn1, {==})),
+             Li.le([n_loc, M], [Li.F{Li.M{16n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.V{1n}}], Li.M{16n, Li.P{Li.P{Li.C{1n}, Li.V{0n}}, Li.C{0n}}}, Li.V{1n}, (hn1, {==})),
              hc, ins.stuck.le(1n+n_loc, r, M, hr))))
 
 def split.own(x: Fl.Atom, +q: Bool, +d: Cd0.Code, +o: Fa.Place, +fenv: Fa.Env(), +kenv: List<&2, By.Know>, +n_fl: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +kk: Nat,
@@ -2957,9 +2802,7 @@ def split.own(x: Fl.Atom, +q: Bool, +d: Cd0.Code, +o: Fa.Place, +fenv: Fa.Env(),
       flat.with.own(Fa.Code.flat(d, o, Fa.Env.levels(2n, n_fl, fenv), 2n+n_fl, bs, u), c3 => Fa.Split.code(q, Fl.Atom.loc{j}, n_fl, c3), senv, k, n_loc, M,
         split.code.own(Fa.Code.needs_pair(Flat.c(Fa.Code.flat(d, o, Fa.Env.levels(2n, n_fl, fenv), 2n+n_fl, bs, u)), n_fl, 8n), q, Fl.Atom.loc{j},
           Flat.c(Fa.Code.flat(d, o, Fa.Env.levels(2n, n_fl, fenv), 2n+n_fl, bs, u)), senv, k, n_loc, M, hsenv,
-          Li.lin([n_loc, pa, By.Code.cost(d, 5n, 5n, By.Env.with(kenv, [By.Know.load(5n), By.Know.load(5n)]), kk, False{}), M],
-            [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.k{71n}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{1n}}, Li.Ex.v{2n}}}}, Li.Ex.v{3n}}],
-            Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.v{3n}, {==}, (hM0, {==})), hd))
+          Li.le([n_loc, pa, By.Code.cost(d, 5n, 5n, By.Env.with(kenv, [By.Know.load(5n), By.Know.load(5n)]), kk, False{}), M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.P{Li.C{71n}, Li.P{Li.M{3n, Li.V{1n}}, Li.V{2n}}}}, Li.V{3n}}], Li.M{16n, Li.P{Li.C{2n}, Li.V{0n}}}, Li.V{3n}, (hM0, {==})), hd))
 
 def unpair.own(x: Fl.Atom, +d: Cd0.Code, +o: Fa.Place, +fenv: Fa.Env(), +kenv: List<&2, By.Know>, +n_fl: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +kk: Nat,
   +senv: Sl.Env, +k: Nt.Exp, +n_loc: Nat, +M: Nat, +pa: Nat,
@@ -2982,17 +2825,11 @@ def unpair.own(x: Fl.Atom, +d: Cd0.Code, +o: Fa.Place, +fenv: Fa.Env(), +kenv: L
            ins.fix.any(Nt.Test.is_pair{}, ex, ex, Sl.Rt.split(), [ex],
              Nt.Ins.let{Sl.Exp.flag(Nt.Exp.loc{n_loc}), gen.c(Sl.Code.gen(Flat.c(Fa.Code.flat(d, o, Fa.Env.levels(3n, n_fl, fenv), 3n+n_fl, bs, u)), senv2, k, 2n+n_loc))}, n_loc, r, M,
              hex, hex, (hex, Unit{}),
-             Li.lin([n_loc, pa, By.Code.cost(d, 5n, 5n, By.Env.with(kenv, [By.Know.loc(5n), By.Know.load(5n), By.Know.load(5n)]), kk, False{}), M],
-               [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.k{88n}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{1n}}, Li.Ex.v{2n}}}}, Li.Ex.v{3n}}],
-               Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.v{3n}, {==}, (hM0, {==})),
+             Li.le([n_loc, pa, By.Code.cost(d, 5n, 5n, By.Env.with(kenv, [By.Know.loc(5n), By.Know.load(5n), By.Know.load(5n)]), kk, False{}), M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.P{Li.C{88n}, Li.P{Li.M{3n, Li.V{1n}}, Li.V{2n}}}}, Li.V{3n}}], Li.M{16n, Li.P{Li.C{2n}, Li.V{0n}}}, Li.V{3n}, (hM0, {==})),
              exp.put.le(Sl.Exp.flag(Nt.Exp.loc{n_loc}), 1n+n_loc, 1n+n_loc,
                Cd.Ins.code(gen.c(Sl.Code.gen(Flat.c(Fa.Code.flat(d, o, Fa.Env.levels(3n, n_fl, fenv), 3n+n_fl, bs, u)), senv2, k, 2n+n_loc)), 2n+n_loc, r), M,
-               Li.lin([n_loc, pa, By.Code.cost(d, 5n, 5n, By.Env.with(kenv, [By.Know.loc(5n), By.Know.load(5n), By.Know.load(5n)]), kk, False{}), M],
-                 [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.k{88n}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{1n}}, Li.Ex.v{2n}}}}, Li.Ex.v{3n}}],
-                 Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.v{3n}, {==}, (hM0, {==})),
-               Li.lin([n_loc, pa, By.Code.cost(d, 5n, 5n, By.Env.with(kenv, [By.Know.loc(5n), By.Know.load(5n), By.Know.load(5n)]), kk, False{}), M],
-                 [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.k{88n}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{1n}}, Li.Ex.v{2n}}}}, Li.Ex.v{3n}}],
-                 Li.Ex.mul{16n, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.k{2n}}}, Li.Ex.v{3n}, {==}, (hM0, {==})),
+               Li.le([n_loc, pa, By.Code.cost(d, 5n, 5n, By.Env.with(kenv, [By.Know.loc(5n), By.Know.load(5n), By.Know.load(5n)]), kk, False{}), M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.P{Li.C{88n}, Li.P{Li.M{3n, Li.V{1n}}, Li.V{2n}}}}, Li.V{3n}}], Li.M{16n, Li.P{Li.C{2n}, Li.V{0n}}}, Li.V{3n}, (hM0, {==})),
+               Li.le([n_loc, pa, By.Code.cost(d, 5n, 5n, By.Env.with(kenv, [By.Know.loc(5n), By.Know.load(5n), By.Know.load(5n)]), kk, False{}), M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.P{Li.C{88n}, Li.P{Li.M{3n, Li.V{1n}}, Li.V{2n}}}}, Li.V{3n}}], Li.M{16n, Li.P{Li.P{Li.C{1n}, Li.V{0n}}, Li.C{2n}}}, Li.V{3n}, (hM0, {==})),
                hd(r, hr)))))
 
 def flat.if.own(ok: Bool, r1: Unit -> Fa.Flat, r2: Unit -> Fa.Flat, +senv: Sl.Env, +k: Nt.Exp, +n_loc: Nat, +M: Nat,
@@ -3018,9 +2855,7 @@ def test.data.own(x: Fl.Atom, +d: Cd0.Code, +o: Fa.Place, +fenv: Fa.Env(), +kenv
       +ex = Sl.Atom.exp(senv, Fl.Atom.loc{j})
       +hex : Le(Exp.s(ex), 1n) = atom.exp.s1(senv, Fl.Atom.loc{j}, hsenv)
       +hxe : Le(Nat.mul(16n, Nat.add(n_loc, Exp.s(ex))), M) =
-        Li.lin([n_loc, Exp.s(ex), By.Code.cost(d, 5n, 5n, kenv, kk, late), M],
-          [Li.Hy{16n, Li.Ex.v{1n}, Li.Ex.k{1n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.v{2n}}, Li.Ex.v{3n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{3n}, {==}, (hex, (hMd, {==})))
+        Li.le([n_loc, Exp.s(ex), By.Code.cost(d, 5n, 5n, kenv, kk, late), M], [Li.W{16n, Li.V{1n}, Li.C{1n}}, Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.V{2n}}, Li.V{3n}}], Li.M{16n, Li.P{Li.V{0n}, Li.V{1n}}}, Li.V{3n}, (hex, (hMd, {==})))
       flat.with.own(Fa.Code.flat(d, o, fenv, n_fl, bs, u), c3 => Fl.Code.data{Fl.Atom.loc{j}, c3}, senv, k, n_loc, M,
         +r => hr =>
           (%Equal.sym(Nt.Ins, gen.c(Sl.Code.gen(Fl.Code.data{Fl.Atom.loc{j}, Flat.c(Fa.Code.flat(d, o, fenv, n_fl, bs, u))}, senv, k, n_loc)),
@@ -3041,9 +2876,7 @@ def test.rfl.own(x: Fl.Atom, +d: Cd0.Code, +o: Fa.Place, +fenv: Fa.Env(), +kenv:
       +ex = Sl.Atom.exp(senv, Fl.Atom.loc{j})
       +hex : Le(Exp.s(ex), 1n) = atom.exp.s1(senv, Fl.Atom.loc{j}, hsenv)
       +hxe : Le(Nat.mul(16n, Nat.add(n_loc, Exp.s(ex))), M) =
-        Li.lin([n_loc, Exp.s(ex), By.Code.cost(d, 5n, 5n, kenv, kk, late), M],
-          [Li.Hy{16n, Li.Ex.v{1n}, Li.Ex.k{1n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.v{2n}}, Li.Ex.v{3n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{3n}, {==}, (hex, (hMd, {==})))
+        Li.le([n_loc, Exp.s(ex), By.Code.cost(d, 5n, 5n, kenv, kk, late), M], [Li.W{16n, Li.V{1n}, Li.C{1n}}, Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.V{2n}}, Li.V{3n}}], Li.M{16n, Li.P{Li.V{0n}, Li.V{1n}}}, Li.V{3n}, (hex, (hMd, {==})))
       flat.with.own(Fa.Code.flat(d, o, fenv, n_fl, bs, u), c3 => Fl.Code.rfl{Fl.Atom.loc{j}, c3}, senv, k, n_loc, M,
         +r => hr =>
           (%Equal.sym(Nt.Ins, gen.c(Sl.Code.gen(Fl.Code.rfl{Fl.Atom.loc{j}, Flat.c(Fa.Code.flat(d, o, fenv, n_fl, bs, u))}, senv, k, n_loc)),
@@ -3061,19 +2894,14 @@ def mat.own.loc(+idx: Nat, +w: Nat, +j: List<&2, Word(8n)>, +h: Cd0.Code, +m: Cd
   +ch = By.Code.cost(h, 5n, 5n, kenv, kk, late)
   +cm = By.Code.cost(m, 5n, 5n, kenv, kk, late)
   +hMh : Le(Nat.add(Nat.mul(16n, Nat.add(n_loc, 6n)), ch), M) =
-    Li.lin([n_loc, By.Late(late, 5n, 5n), w, ch, cm, M],
-      [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.k{25n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}}}}, Li.Ex.v{5n}}],
-      Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.v{3n}}, Li.Ex.v{5n}, {==}, (hM1, {==}))
+    Li.le([n_loc, By.Late(late, 5n, 5n), w, ch, cm, M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.P{Li.C{25n}, Li.P{Li.V{1n}, Li.P{Li.M{2n, Li.V{2n}}, Li.P{Li.V{3n}, Li.V{4n}}}}}}, Li.V{5n}}], Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.V{3n}}, Li.V{5n}, (hM1, {==}))
   +hMm : Le(Nat.add(Nat.mul(16n, Nat.add(n_loc, 6n)), cm), M) =
-    Li.lin([n_loc, By.Late(late, 5n, 5n), w, ch, cm, M],
-      [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.k{25n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}}}}, Li.Ex.v{5n}}],
-      Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.v{4n}}, Li.Ex.v{5n}, {==}, (hM1, {==}))
+    Li.le([n_loc, By.Late(late, 5n, 5n), w, ch, cm, M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.P{Li.C{25n}, Li.P{Li.V{1n}, Li.P{Li.M{2n, Li.V{2n}}, Li.P{Li.V{3n}, Li.V{4n}}}}}}, Li.V{5n}}], Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.V{4n}}, Li.V{5n}, (hM1, {==}))
   hh0 : CodeGenLe(Flat.c(Fa.Code.flat(h, o, fenv, n_fl, bs, u)), senv, k, n_loc, M) = ih_h(hMh)
   +ex = Sl.Atom.exp(senv, Fl.Atom.loc{idx})
   +hex : Le(Exp.s(ex), 1n) = atom.exp.s1(senv, Fl.Atom.loc{idx}, hsenv)
   +hxe : Le(Nat.mul(16n, Nat.add(n_loc, Exp.s(ex))), M) =
-    Li.lin([n_loc, Exp.s(ex), ch, M], [Li.Hy{16n, Li.Ex.v{1n}, Li.Ex.k{1n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.v{2n}}, Li.Ex.v{3n}}],
-      Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{3n}, {==}, (hex, (hMh, {==})))
+    Li.le([n_loc, Exp.s(ex), ch, M], [Li.W{16n, Li.V{1n}, Li.C{1n}}, Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.V{2n}}, Li.V{3n}}], Li.M{16n, Li.P{Li.V{0n}, Li.V{1n}}}, Li.V{3n}, (hex, (hMh, {==})))
   flat.or.own(Fa.Code.flat(h, o, fenv, n_fl, bs, u), bs2 => u2 => Fa.Code.flat(m, o, fenv, n_fl, bs2, u2),
     fch => fcm => Fl.Code.mat{Fl.Atom.loc{idx}, j, fch, fcm}, senv, k, n_loc, M,
     +fch => +bs2 => +u2 => eh =>
@@ -3115,13 +2943,9 @@ def mat.own(x: Fl.Atom, ka: By.Know, +j: List<&2, Word(8n)>, +h: Cd0.Code, +m: C
       +ch = By.Code.cost(h, 5n, 5n, kenv, kk, late)
       +cm = By.Code.cost(m, 5n, 5n, kenv, kk, late)
       +hMh : Le(Nat.add(Nat.mul(16n, Nat.add(n_loc, 6n)), ch), M) =
-        Li.lin([n_loc, By.Late(late, 5n, 5n), ch, cm, M],
-          [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.k{25n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}}}, Li.Ex.v{4n}}],
-          Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.v{2n}}, Li.Ex.v{4n}, {==}, (hM1, {==}))
+        Li.le([n_loc, By.Late(late, 5n, 5n), ch, cm, M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.P{Li.C{25n}, Li.P{Li.V{1n}, Li.P{Li.C{16n}, Li.P{Li.V{2n}, Li.V{3n}}}}}}, Li.V{4n}}], Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.V{2n}}, Li.V{4n}, (hM1, {==}))
       +hMm : Le(Nat.add(Nat.mul(16n, Nat.add(n_loc, 6n)), cm), M) =
-        Li.lin([n_loc, By.Late(late, 5n, 5n), ch, cm, M],
-          [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.k{25n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}}}, Li.Ex.v{4n}}],
-          Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.v{3n}}, Li.Ex.v{4n}, {==}, (hM1, {==}))
+        Li.le([n_loc, By.Late(late, 5n, 5n), ch, cm, M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.P{Li.C{25n}, Li.P{Li.V{1n}, Li.P{Li.C{16n}, Li.P{Li.V{2n}, Li.V{3n}}}}}}, Li.V{4n}}], Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.V{3n}}, Li.V{4n}, (hM1, {==}))
       flat.if.own(Sd.Name.is_eq(j2, j), z => Fa.Code.flat(h, o, fenv, n_fl, bs, u), z => Fa.Code.flat(m, o, fenv, n_fl, bs, u), senv, k, n_loc, M,
         ih_h(hMh), ih_m(bs, u, hMm))
     case Fl.Atom.imm{Fl.Val.rfl{}} By.Know.imm{} _ _:
@@ -3184,19 +3008,14 @@ def more.own.both(+a0: Fl.Atom, +w: Nat, +h: Cd0.Code, +m: Cd0.Code, +o: Fa.Plac
   +ch = By.Code.cost(h, 5n, 5n, kenv, kk, late)
   +cm = By.Code.cost(m, 5n, 5n, kenv, kk, late)
   +hMh : Le(Nat.add(Nat.mul(16n, Nat.add(n_loc, 6n)), ch), M) =
-    Li.lin([n_loc, w, ch, cm, M],
-      [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.k{13n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}}, Li.Ex.v{4n}}],
-      Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.v{2n}}, Li.Ex.v{4n}, {==}, (hM1, {==}))
+    Li.le([n_loc, w, ch, cm, M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.P{Li.C{13n}, Li.P{Li.V{1n}, Li.P{Li.V{2n}, Li.V{3n}}}}}, Li.V{4n}}], Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.V{2n}}, Li.V{4n}, (hM1, {==}))
   +hMm : Le(Nat.add(Nat.mul(16n, Nat.add(n_loc, 6n)), cm), M) =
-    Li.lin([n_loc, w, ch, cm, M],
-      [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.k{13n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}}, Li.Ex.v{4n}}],
-      Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.v{3n}}, Li.Ex.v{4n}, {==}, (hM1, {==}))
+    Li.le([n_loc, w, ch, cm, M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.P{Li.C{13n}, Li.P{Li.V{1n}, Li.P{Li.V{2n}, Li.V{3n}}}}}, Li.V{4n}}], Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.V{3n}}, Li.V{4n}, (hM1, {==}))
   hh0 : CodeGenLe(Flat.c(Fa.Code.flat(h, o, fenv, n_fl, bs, u)), senv, k, n_loc, M) = ih_h(hMh)
   +ex = Sl.Atom.exp(senv, a0)
   +hex : Le(Exp.s(ex), 1n) = atom.exp.s1(senv, a0, hsenv)
   +hxe : Le(Nat.mul(16n, Nat.add(n_loc, Exp.s(ex))), M) =
-    Li.lin([n_loc, Exp.s(ex), ch, M], [Li.Hy{16n, Li.Ex.v{1n}, Li.Ex.k{1n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.v{2n}}, Li.Ex.v{3n}}],
-      Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{3n}, {==}, (hex, (hMh, {==})))
+    Li.le([n_loc, Exp.s(ex), ch, M], [Li.W{16n, Li.V{1n}, Li.C{1n}}, Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.V{2n}}, Li.V{3n}}], Li.M{16n, Li.P{Li.V{0n}, Li.V{1n}}}, Li.V{3n}, (hex, (hMh, {==})))
   flat.or.own(Fa.Code.flat(h, o, fenv, n_fl, bs, u), bs2 => u2 => Fa.Code.flat(m, o, fenv, n_fl, bs2, u2),
     fch => fcm => Fl.Code.more{a0, fch, fcm}, senv, k, n_loc, M,
     +fch => +bs2 => +u2 => eh =>
@@ -3226,9 +3045,7 @@ def more.own(s: Fa.Sym, ka: By.Know, +h: Cd0.Code, +m: Cd0.Code, +o: Fa.Place, +
       +ch = By.Code.cost(h, 5n, 5n, kenv, kk, late)
       +cm = By.Code.cost(m, 5n, 5n, kenv, kk, late)
       ih_m(bs, u,
-        Li.lin([n_loc, ch, cm, M],
-          [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.k{13n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}}, Li.Ex.v{3n}}],
-          Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.v{2n}}, Li.Ex.v{3n}, {==}, (hM1, {==})))
+        Li.le([n_loc, ch, cm, M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.P{Li.C{13n}, Li.P{Li.C{8n}, Li.P{Li.V{1n}, Li.V{2n}}}}}, Li.V{3n}}], Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.V{2n}}, Li.V{3n}, (hM1, {==})))
     case Fa.Sym.atom{Fl.Atom.loc{+idx}} By.Know.at{+w} _ hM1:
       more.own.both(Fl.Atom.loc{idx}, w, h, m, o, fenv, kenv, n_fl, bs, u, kk, late, senv, k, n_loc, M, hsenv, hM1, ih_h, ih_m)
     case Fa.Sym.atom{Fl.Atom.imm{Fl.Val.lab{+j}}} By.Know.lab{} _ hM1:
@@ -3323,21 +3140,13 @@ def case.own(x: Fl.Atom, +j: List<&2, Word(8n)>, +r0: Nat, +h: Cd0.Code, +m: Cd0
       +fc = By.Fields.cost(Nt.Special.of(j), r0, 5n)
       +tc = By.Tree.cost(Sl.Tree.named(j))
       +hMh : Le(Nat.add(Nat.mul(16n, Nat.add(n1, 6n)), Nat.add(Nat.add(130n, Nat.add(fc, tc)), ch)), M) =
-        Li.lin([n_loc, pa, fc, tc, ch, cm, M],
-          [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.k{146n}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}}}}, Li.Ex.v{6n}}],
-          Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{130n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, Li.Ex.v{4n}}}, Li.Ex.v{6n}, {==}, (hM0, {==}))
+        Li.le([n_loc, pa, fc, tc, ch, cm, M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.P{Li.C{146n}, Li.P{Li.M{3n, Li.V{1n}}, Li.P{Li.P{Li.V{2n}, Li.V{3n}}, Li.P{Li.V{4n}, Li.V{5n}}}}}}, Li.V{6n}}], Li.P{Li.M{16n, Li.P{Li.P{Li.C{1n}, Li.V{0n}}, Li.C{6n}}}, Li.P{Li.P{Li.C{130n}, Li.P{Li.V{2n}, Li.V{3n}}}, Li.V{4n}}}, Li.V{6n}, (hM0, {==}))
       +hMm : Le(Nat.add(Nat.mul(16n, Nat.add(n1, 6n)), cm), M) =
-        Li.lin([n_loc, pa, fc, tc, ch, cm, M],
-          [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.k{146n}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}}}}, Li.Ex.v{6n}}],
-          Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.k{6n}}}, Li.Ex.v{5n}}, Li.Ex.v{6n}, {==}, (hM0, {==}))
+        Li.le([n_loc, pa, fc, tc, ch, cm, M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.P{Li.C{146n}, Li.P{Li.M{3n, Li.V{1n}}, Li.P{Li.P{Li.V{2n}, Li.V{3n}}, Li.P{Li.V{4n}, Li.V{5n}}}}}}, Li.V{6n}}], Li.P{Li.M{16n, Li.P{Li.P{Li.C{1n}, Li.V{0n}}, Li.C{6n}}}, Li.V{5n}}, Li.V{6n}, (hM0, {==}))
       +hn2 : Le(Nat.mul(16n, 2n+n_loc), M) =
-        Li.lin([n_loc, pa, fc, tc, ch, cm, M],
-          [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.k{146n}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}}}}, Li.Ex.v{6n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.v{6n}, {==}, (hM0, {==}))
+        Li.le([n_loc, pa, fc, tc, ch, cm, M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.P{Li.C{146n}, Li.P{Li.M{3n, Li.V{1n}}, Li.P{Li.P{Li.V{2n}, Li.V{3n}}, Li.P{Li.V{4n}, Li.V{5n}}}}}}, Li.V{6n}}], Li.M{16n, Li.P{Li.C{2n}, Li.V{0n}}}, Li.V{6n}, (hM0, {==}))
       +hn4 : Le(Nat.mul(16n, 3n+n1), M) =
-        Li.lin([n_loc, pa, fc, tc, ch, cm, M],
-          [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.k{146n}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}}}}, Li.Ex.v{6n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}}, Li.Ex.v{6n}, {==}, (hM0, {==}))
+        Li.le([n_loc, pa, fc, tc, ch, cm, M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.P{Li.C{146n}, Li.P{Li.M{3n, Li.V{1n}}, Li.P{Li.P{Li.V{2n}, Li.V{3n}}, Li.P{Li.V{4n}, Li.V{5n}}}}}}, Li.V{6n}}], Li.M{16n, Li.P{Li.C{3n}, Li.P{Li.C{1n}, Li.V{0n}}}}, Li.V{6n}, (hM0, {==}))
       flat.or.own(Fa.Code.flat(h, o, Fa.Env.levels(r0, 1n+n_fl, fenv), Nat.add(r0, 1n+n_fl), bs, u),
         bs2 => u2 => Fa.Code.flat(m, o, fenv, 1n+n_fl, bs2, u2),
         fch => fcm => Fl.Code.norm{Fl.Atom.loc{idx}, Fl.Code.arm{Fl.Atom.loc{n_fl}, j, r0, fch, Fl.Code.stuck{}, fcm}},
@@ -3386,74 +3195,51 @@ def code.flat.own(c: Cd0.Code, +o: Fa.Place, +fenv: Fa.Env(), +kenv: List<&2, By
       +r => hr =>
         ins.give.le(Sl.Atom.exp(senv, Fa.Atom.flat(fenv, a)), k, n_loc, r, M,
           atom.exp.s1(senv, Fa.Atom.flat(fenv, a), hsenv), hk,
-          Li.lin([n_loc, By.Code.cost(Cd0.Code.ret{a}, 5n, 5n, kenv, kk, late), M],
-            [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}],
-            Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.v{2n}, {==}, (hM0, {==})), hr)
+          Li.le([n_loc, By.Code.cost(Cd0.Code.ret{a}, 5n, 5n, kenv, kk, late), M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.V{1n}}, Li.V{2n}}], Li.M{16n, Li.P{Li.C{2n}, Li.V{0n}}}, Li.V{2n}, (hM0, {==})), hr)
     case Cd0.Code.lit{+v} _ hM0:
       lit.code.own(v, n_fl, LitK.ret{}, senv, k, n_loc, 0n, M, hsenv, hk,
         +a => +m => +senv2 => +n2 => hsenv2 => hn2 => +r => hr =>
           ins.give.le(Sl.Atom.exp(senv2, a), k, n2, r, M, atom.exp.s1(senv2, a, hsenv2), hk,
-            Li.lin([n2, M], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{2n}}}, Li.Ex.k{0n}}, Li.Ex.v{1n}}],
-              Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}, {==}, (hn2, {==})), hr),
-        Li.lin([n_loc, kk, By.Lit.cost(v, 5n, 5n), M],
-          [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.k{31n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.v{2n}}}}, Li.Ex.v{3n}}],
-          Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{2n}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{0n}}}, Li.Ex.v{3n}, {==}, (hM0, {==})))
+            Li.le([n2, M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{2n}}}, Li.C{0n}}, Li.V{1n}}], Li.M{16n, Li.P{Li.C{2n}, Li.V{0n}}}, Li.V{1n}, (hn2, {==})), hr),
+        Li.le([n_loc, kk, By.Lit.cost(v, 5n, 5n), M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.P{Li.C{31n}, Li.P{Li.M{2n, Li.V{1n}}, Li.V{2n}}}}, Li.V{3n}}], Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{2n}}}, Li.P{Li.V{2n}, Li.C{0n}}}, Li.V{3n}, (hM0, {==})))
     case Cd0.Code.eval{+a} _ hM0:
       +r => hr =>
         ins.eval.le(Sl.Atom.exp(senv, Fa.Atom.flat(fenv, a)), k, n_loc, r, M,
           atom.exp.s1(senv, Fa.Atom.flat(fenv, a), hsenv), hk,
-          Li.lin([n_loc, By.Code.cost(Cd0.Code.eval{a}, 5n, 5n, kenv, kk, late), M],
-            [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}],
-            Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.v{2n}, {==}, (hM0, {==})), hr)
+          Li.le([n_loc, By.Code.cost(Cd0.Code.eval{a}, 5n, 5n, kenv, kk, late), M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.V{1n}}, Li.V{2n}}], Li.M{16n, Li.P{Li.C{2n}, Li.V{0n}}}, Li.V{2n}, (hM0, {==})), hr)
     case Cd0.Code.app{+d, +f, +x} _ hM0:
       +r => hr =>
         ins.app.le(d, Sl.Atom.exp(senv, Fa.Atom.flat(fenv, f)), Sl.Atom.exp(senv, Fa.Atom.flat(fenv, x)), k, n_loc, r, M,
           atom.exp.s1(senv, Fa.Atom.flat(fenv, f), hsenv), atom.exp.s1(senv, Fa.Atom.flat(fenv, x), hsenv), hk,
-          Li.lin([n_loc, By.Code.cost(Cd0.Code.app{d, f, x}, 5n, 5n, kenv, kk, late), M],
-            [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}],
-            Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.v{2n}, {==}, (hM0, {==})), hr)
+          Li.le([n_loc, By.Code.cost(Cd0.Code.app{d, f, x}, 5n, 5n, kenv, kk, late), M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.V{1n}}, Li.V{2n}}], Li.M{16n, Li.P{Li.C{2n}, Li.V{0n}}}, Li.V{2n}, (hM0, {==})), hr)
     case Cd0.Code.apply{+t, +f, +p} _ hM0:
       +r => hr =>
         jump.put.le([Sl.Atom.exp(senv, Fa.Atom.flat(fenv, f)), Sl.Atom.exp(senv, Fa.Atom.flat(fenv, p)), k], Cd.Word32.fn{Nt.Fn.rt{Sl.Rt.apply(t)}}, 0n, n_loc, r, M,
           (atom.exp.s1(senv, Fa.Atom.flat(fenv, f), hsenv), (atom.exp.s1(senv, Fa.Atom.flat(fenv, p), hsenv), (hk, Unit{}))),
-          Li.lin([n_loc, By.Code.cost(Cd0.Code.apply{t, f, p}, 5n, 5n, kenv, kk, late), M],
-            [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}],
-            Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.v{2n}, {==}, (hM0, {==})), hr)
+          Li.le([n_loc, By.Code.cost(Cd0.Code.apply{t, f, p}, 5n, 5n, kenv, kk, late), M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.V{1n}}, Li.V{2n}}], Li.M{16n, Li.P{Li.C{2n}, Li.V{0n}}}, Li.V{2n}, (hM0, {==})), hr)
     case Cd0.Code.jump{+j} _ hM0:
       +r => hr =>
         jump.put.le([k], Cd.Word32.fn{Nt.Fn.call(j)}, 0n, n_loc, r, M, (hk, Unit{}),
-          Li.lin([n_loc, By.Code.cost(Cd0.Code.jump{j}, 5n, 5n, kenv, kk, late), M],
-            [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}],
-            Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.v{2n}, {==}, (hM0, {==})), hr)
+          Li.le([n_loc, By.Code.cost(Cd0.Code.jump{j}, 5n, 5n, kenv, kk, late), M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.V{1n}}, Li.V{2n}}], Li.M{16n, Li.P{Li.C{2n}, Li.V{0n}}}, Li.V{2n}, (hM0, {==})), hr)
     case Cd0.Code.min{+a, +b} _ +hM0:
       +r => hr =>
         call.put.le([Sl.Atom.exp(senv, Fa.Atom.flat(fenv, a)), Sl.Atom.exp(senv, Fa.Atom.flat(fenv, b))],
           Cd.Ref.const{Cd.Word32.fn{Nt.Fn.rt{Sl.Rt.min()}}, Cd.Word32.k{0}}, n_loc, 0n, n_loc,
           Cd.Ins.code(Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{n_loc}, Sl.Exp.any(), Sl.Ins.stuck(), Sl.Ins.give(Nt.Exp.loc{n_loc}, k)}, 1n+n_loc, r), M,
           (atom.exp.s1(senv, Fa.Atom.flat(fenv, a), hsenv), (atom.exp.s1(senv, Fa.Atom.flat(fenv, b), hsenv), Unit{})),
-          Li.lin([n_loc, By.Code.cost(Cd0.Code.min{a, b}, 5n, 5n, kenv, kk, late), M],
-            [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}],
-            Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.v{2n}, {==}, (hM0, {==})),
-          Li.lin([n_loc, By.Code.cost(Cd0.Code.min{a, b}, 5n, 5n, kenv, kk, late), M],
-            [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}],
-            Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.v{2n}, {==}, (hM0, {==})),
+          Li.le([n_loc, By.Code.cost(Cd0.Code.min{a, b}, 5n, 5n, kenv, kk, late), M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.V{1n}}, Li.V{2n}}], Li.M{16n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.V{2n}, (hM0, {==})),
+          Li.le([n_loc, By.Code.cost(Cd0.Code.min{a, b}, 5n, 5n, kenv, kk, late), M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.V{1n}}, Li.V{2n}}], Li.M{16n, Li.P{Li.C{2n}, Li.V{0n}}}, Li.V{2n}, (hM0, {==})),
           ins.if.any(Nt.Test.none{}, Nt.Exp.loc{n_loc}, Sl.Ins.stuck(), Sl.Ins.give(Nt.Exp.loc{n_loc}, k), 1n+n_loc, r, M,
-            Li.lin([n_loc, By.Code.cost(Cd0.Code.min{a, b}, 5n, 5n, kenv, kk, late), M],
-              [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}],
-              Li.Ex.mul{16n, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.k{0n}}}, Li.Ex.v{2n}, {==}, (hM0, {==})),
+            Li.le([n_loc, By.Code.cost(Cd0.Code.min{a, b}, 5n, 5n, kenv, kk, late), M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.V{1n}}, Li.V{2n}}], Li.M{16n, Li.P{Li.P{Li.C{1n}, Li.V{0n}}, Li.C{0n}}}, Li.V{2n}, (hM0, {==})),
             +r2 => hr2 => ins.stuck.le(1n+n_loc, r2, M, hr2),
             ins.give.le(Nt.Exp.loc{n_loc}, k, 1n+n_loc, r, M, {==}, hk,
-              Li.lin([n_loc, By.Code.cost(Cd0.Code.min{a, b}, 5n, 5n, kenv, kk, late), M],
-                [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}],
-                Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}}, Li.Ex.v{2n}, {==}, (hM0, {==})), hr)))
+              Li.le([n_loc, By.Code.cost(Cd0.Code.min{a, b}, 5n, 5n, kenv, kk, late), M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.V{1n}}, Li.V{2n}}], Li.M{16n, Li.P{Li.C{2n}, Li.P{Li.C{1n}, Li.V{0n}}}}, Li.V{2n}, (hM0, {==})), hr)))
     case Cd0.Code.call{+j, +as} _ hM0:
       +xs = Fa.Atoms.flat(fenv, as)
       call.code.own(Fa.Atoms.fit(Fa.Place.args(o, j), xs), j, xs, n_fl, senv, k, n_loc, M, hsenv, hk,
         (%Equal.sym(Nat, List.length(&2, Fl.Atom, xs), List.length(&2, Cd0.Atom, as), atoms.flat.len(fenv, as)) : Le(Nat.mul(16n, Nat.add(Nat.add(n_loc, _), 2n)), M);
-         Li.lin([n_loc, List.length(&2, Cd0.Atom, as), By.Late(late, 5n, 5n), kk, By.Args.cost(as, kenv, 5n), M],
-           [Li.Hy{1n, Li.Ex.mul{16n, Li.Ex.v{1n}}, Li.Ex.v{4n}},
-            Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.k{13n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}}}, Li.Ex.v{5n}}],
-           Li.Ex.mul{16n, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.k{2n}}}, Li.Ex.v{5n}, {==}, (args.cost.ge(as, kenv), (hM0, {==})))))
+         Li.le([n_loc, List.length(&2, Cd0.Atom, as), By.Late(late, 5n, 5n), kk, By.Args.cost(as, kenv, 5n), M], [Li.F{Li.M{16n, Li.V{1n}}, Li.V{4n}},
+            Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.P{Li.C{13n}, Li.P{Li.V{2n}, Li.P{Li.V{3n}, Li.V{4n}}}}}, Li.V{5n}}], Li.M{16n, Li.P{Li.P{Li.V{0n}, Li.V{1n}}, Li.C{2n}}}, Li.V{5n}, (args.cost.ge(as, kenv), (hM0, {==})))))
     case Cd0.Code.push{+f, +as, +d} hp +hM0:
       (hp1, hp2) = hp
       (hone, _) = hp1
@@ -3467,13 +3253,9 @@ def code.flat.own(c: Cd0.Code, +o: Fa.Place, +fenv: Fa.Env(), +kenv: List<&2, By
         senv, k, n_loc, M, hsenv, hk,
         (%Equal.sym(Nat, List.length(&2, Fl.Atom, CapsAs(cap)), By.Caps.count(xs), K.p2.fst({List.length(&2, Fl.Atom, CapsAs(cap)) == By.Caps.count(xs) : Nat}, MatchAtoms(CapsEnv(cap), fe), hcap)) : Le(_, 1n);
          K.le.trans(By.Caps.count(xs), List.length(&2, Cd0.Atom, as), 1n, caps.count.le(as, kenv), K.lt.le(List.length(&2, Cd0.Atom, as), 2n, hone))),
-        Li.lin([n_loc, kk, By.Caps.cost(xs, 5n, 5n), bf, By.Code.cost(d, 5n, 5n, kenv, 6n, True{}), M],
-          [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.k{57n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}}}}, Li.Ex.v{5n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{3n}}}, Li.Ex.v{5n}, {==}, (hM0, {==})),
+        Li.le([n_loc, kk, By.Caps.cost(xs, 5n, 5n), bf, By.Code.cost(d, 5n, 5n, kenv, 6n, True{}), M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.P{Li.C{57n}, Li.P{Li.V{1n}, Li.P{Li.V{2n}, Li.P{Li.V{3n}, Li.V{4n}}}}}}, Li.V{5n}}], Li.M{16n, Li.P{Li.V{0n}, Li.C{3n}}}, Li.V{5n}, (hM0, {==})),
         +bs2 => +u2 => code.flat.own(d, o, fenv, kenv, n_fl, bs2, u2, 6n, True{}, senv, Nt.Exp.loc{n_loc}, 1n+n_loc, M, hs_d, henv, hsenv, hnfl, {==},
-          Li.lin([n_loc, kk, By.Caps.cost(xs, 5n, 5n), bf, By.Code.cost(d, 5n, 5n, kenv, 6n, True{}), M],
-            [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.k{57n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}}}}, Li.Ex.v{5n}}],
-            Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.k{6n}}}, Li.Ex.v{4n}}, Li.Ex.v{5n}, {==}, (hM0, {==}))))
+          Li.le([n_loc, kk, By.Caps.cost(xs, 5n, 5n), bf, By.Code.cost(d, 5n, 5n, kenv, 6n, True{}), M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.P{Li.C{57n}, Li.P{Li.V{1n}, Li.P{Li.V{2n}, Li.P{Li.V{3n}, Li.V{4n}}}}}}, Li.V{5n}}], Li.P{Li.M{16n, Li.P{Li.P{Li.C{1n}, Li.V{0n}}, Li.C{6n}}}, Li.V{4n}}, Li.V{5n}, (hM0, {==}))))
     case Cd0.Code.clo{+q, +f, +as, +d} hp hM0:
       (hp1, _) = hp
       (hone, hret) = hp1
@@ -3514,9 +3296,7 @@ def code.flat.own(c: Cd0.Code, +o: Fa.Place, +fenv: Fa.Env(), +kenv: List<&2, By
         code.flat.own(d, o, Fa.Env.level(fenv, n_fl), By.Env.with(kenv, [By.Know.loc(5n)]), 1n+n_fl, bs, u, kk, True{}, senv2, k, 1n+n_loc, M,
           is_ret.slim(d, hret), match.env.push(fenv, kenv, Fa.Sym.atom{Fl.Atom.loc{n_fl}}, By.Know.loc(5n), henv, Unit{}),
           env.snoc.s1(senv, Nt.Exp.loc{n_loc}, hsenv, {==}), Equal.trans(Nat, Env.n(senv2), 1n+Env.n(senv), 1n+n_fl, env.snoc.n(senv, Nt.Exp.loc{n_loc}), Equal.cong(Nat, Nat, x => 1n+x, Env.n(senv), n_fl, hnfl)), hk,
-          Li.lin([n_loc, By.Atom.price(a, kenv, 5n), By.Code.cost(d, 5n, 5n, By.Env.with(kenv, [By.Know.loc(5n)]), kk, True{}), M],
-            [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.k{57n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.v{3n}}],
-            Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.k{6n}}}, Li.Ex.v{2n}}, Li.Ex.v{3n}, {==}, (hM0, {==})))
+          Li.le([n_loc, By.Atom.price(a, kenv, 5n), By.Code.cost(d, 5n, 5n, By.Env.with(kenv, [By.Know.loc(5n)]), kk, True{}), M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.P{Li.C{57n}, Li.P{Li.V{1n}, Li.V{2n}}}}, Li.V{3n}}], Li.P{Li.M{16n, Li.P{Li.P{Li.C{1n}, Li.V{0n}}, Li.C{6n}}}, Li.V{2n}}, Li.V{3n}, (hM0, {==})))
       +op : Fl.Op = Fl.Op.fun{Fa.Fn.pap(j, q), [Fa.Atom.flat(fenv, a)]}
       flat.with.own(Fa.Code.flat(d, o, Fa.Env.level(fenv, n_fl), 1n+n_fl, bs, u), c3 => Fl.Code.op{op, c3}, senv, k, n_loc, M,
         +r => hr =>
@@ -3526,9 +3306,7 @@ def code.flat.own(c: Cd0.Code, +o: Fa.Place, +fenv: Fa.Env(), +kenv: List<&2, By
            hold.cell.le([Sl.Atom.exp(senv, Fa.Atom.flat(fenv, a))], Nt.Wd.fun{Fa.Fn.pap(j, q)}, Nt.Cell.fun{}, Fa.Fn.pap(j, q),
              gen.c(Sl.Code.gen(Flat.c(Fa.Code.flat(d, o, Fa.Env.level(fenv, n_fl), 1n+n_fl, bs, u)), senv2, k, 1n+n_loc)), n_loc, r, M,
              (atom.exp.s1(senv, Fa.Atom.flat(fenv, a), hsenv), Unit{}), {==},
-             Li.lin([n_loc, By.Atom.price(a, kenv, 5n), By.Code.cost(d, 5n, 5n, By.Env.with(kenv, [By.Know.loc(5n)]), kk, True{}), M],
-               [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.k{57n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.v{3n}}],
-               Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.v{3n}, {==}, (hM0, {==})),
+             Li.le([n_loc, By.Atom.price(a, kenv, 5n), By.Code.cost(d, 5n, 5n, By.Env.with(kenv, [By.Know.loc(5n)]), kk, True{}), M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.P{Li.C{57n}, Li.P{Li.V{1n}, Li.V{2n}}}}, Li.V{3n}}], Li.M{16n, Li.P{Li.C{2n}, Li.V{0n}}}, Li.V{3n}, (hM0, {==})),
              hd(r, hr))))
     case Cd0.Code.tup{+q, +a, +b, +d} hret +hM0:
       +senv2 = Sl.Env.snoc(senv, Nt.Exp.loc{n_loc})
@@ -3536,9 +3314,7 @@ def code.flat.own(c: Cd0.Code, +o: Fa.Place, +fenv: Fa.Env(), +kenv: List<&2, By
         code.flat.own(d, o, Fa.Env.level(fenv, n_fl), By.Env.with(kenv, [By.Know.loc(5n)]), 1n+n_fl, bs, u, kk, True{}, senv2, k, 1n+n_loc, M,
           is_ret.slim(d, hret), match.env.push(fenv, kenv, Fa.Sym.atom{Fl.Atom.loc{n_fl}}, By.Know.loc(5n), henv, Unit{}),
           env.snoc.s1(senv, Nt.Exp.loc{n_loc}, hsenv, {==}), Equal.trans(Nat, Env.n(senv2), 1n+Env.n(senv), 1n+n_fl, env.snoc.n(senv, Nt.Exp.loc{n_loc}), Equal.cong(Nat, Nat, x => 1n+x, Env.n(senv), n_fl, hnfl)), hk,
-          Li.lin([n_loc, By.Atom.price(a, kenv, 5n), By.Atom.price(b, kenv, 5n), By.Code.cost(d, 5n, 5n, By.Env.with(kenv, [By.Know.loc(5n)]), kk, True{}), M],
-            [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.k{87n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}}, Li.Ex.v{4n}}],
-            Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.k{6n}}}, Li.Ex.v{3n}}, Li.Ex.v{4n}, {==}, (hM0, {==})))
+          Li.le([n_loc, By.Atom.price(a, kenv, 5n), By.Atom.price(b, kenv, 5n), By.Code.cost(d, 5n, 5n, By.Env.with(kenv, [By.Know.loc(5n)]), kk, True{}), M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.P{Li.C{87n}, Li.P{Li.V{1n}, Li.P{Li.V{2n}, Li.V{3n}}}}}, Li.V{4n}}], Li.P{Li.M{16n, Li.P{Li.P{Li.C{1n}, Li.V{0n}}, Li.C{6n}}}, Li.V{3n}}, Li.V{4n}, (hM0, {==})))
       +op : Fl.Op = Fl.Op.tup{q, Fa.Atom.flat(fenv, a), Fa.Atom.flat(fenv, b)}
       flat.with.own(Fa.Code.flat(d, o, Fa.Env.level(fenv, n_fl), 1n+n_fl, bs, u), c3 => Fl.Code.op{op, c3}, senv, k, n_loc, M,
         +r => hr =>
@@ -3548,12 +3324,8 @@ def code.flat.own(c: Cd0.Code, +o: Fa.Place, +fenv: Fa.Env(), +kenv: List<&2, By
            cell.put.le(Nt.Cell.pair{q}, [Sl.Atom.exp(senv, Fa.Atom.flat(fenv, a)), Sl.Atom.exp(senv, Fa.Atom.flat(fenv, b))], n_loc,
              Cd.Ins.code(gen.c(Sl.Code.gen(Flat.c(Fa.Code.flat(d, o, Fa.Env.level(fenv, n_fl), 1n+n_fl, bs, u)), senv2, k, 1n+n_loc)), 1n+n_loc, r), M,
              (atom.exp.s1(senv, Fa.Atom.flat(fenv, a), hsenv), (atom.exp.s1(senv, Fa.Atom.flat(fenv, b), hsenv), Unit{})),
-             Li.lin([n_loc, By.Code.cost(Cd0.Code.tup{q, a, b, d}, 5n, 5n, kenv, kk, late), M],
-               [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}],
-               Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.v{2n}, {==}, (hM0, {==})),
-             Li.lin([n_loc, By.Code.cost(Cd0.Code.tup{q, a, b, d}, 5n, 5n, kenv, kk, late), M],
-               [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}],
-               Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{2n}}}, Li.Ex.v{2n}, {==}, (hM0, {==})),
+             Li.le([n_loc, By.Code.cost(Cd0.Code.tup{q, a, b, d}, 5n, 5n, kenv, kk, late), M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.V{1n}}, Li.V{2n}}], Li.M{16n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.V{2n}, (hM0, {==})),
+             Li.le([n_loc, By.Code.cost(Cd0.Code.tup{q, a, b, d}, 5n, 5n, kenv, kk, late), M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.V{1n}}, Li.V{2n}}], Li.M{16n, Li.P{Li.V{0n}, Li.C{2n}}}, Li.V{2n}, (hM0, {==})),
              hd(r, hr))))
     case Cd0.Code.con{+a, +b, +d} hs_d +hM0:
       +sx = Fa.Env.sym(fenv, a)
@@ -3564,9 +3336,7 @@ def code.flat.own(c: Cd0.Code, +o: Fa.Place, +fenv: Fa.Env(), +kenv: List<&2, By
         code.flat.own(d, o, Fa.Env.push(fenv, Fa.Sym.list{n_fl, sx, sy}), By.Env.with(kenv, [klist]), 1n+n_fl, bs, u, kk, False{}, senv2, k, 1n+n_loc, M,
           hs_d, match.env.push(fenv, kenv, Fa.Sym.list{n_fl, sx, sy}, klist, henv, (match.env.sym(fenv, kenv, a, henv), match.env.sym(fenv, kenv, b, henv))),
           env.snoc.s1(senv, Nt.Exp.loc{n_loc}, hsenv, {==}), Equal.trans(Nat, Env.n(senv2), 1n+Env.n(senv), 1n+n_fl, env.snoc.n(senv, Nt.Exp.loc{n_loc}), Equal.cong(Nat, Nat, x => 1n+x, Env.n(senv), n_fl, hnfl)), hk,
-          Li.lin([n_loc, By.Late(late, 5n, 5n), By.Atom.price(a, kenv, 5n), By.Atom.price(b, kenv, 5n), By.Code.cost(d, 5n, 5n, By.Env.with(kenv, [klist]), kk, False{}), M],
-            [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}}}}, Li.Ex.v{5n}}],
-            Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.k{6n}}}, Li.Ex.v{4n}}, Li.Ex.v{5n}, {==}, (hM0, {==})))
+          Li.le([n_loc, By.Late(late, 5n, 5n), By.Atom.price(a, kenv, 5n), By.Atom.price(b, kenv, 5n), By.Code.cost(d, 5n, 5n, By.Env.with(kenv, [klist]), kk, False{}), M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.P{Li.C{16n}, Li.P{Li.V{1n}, Li.P{Li.V{2n}, Li.P{Li.V{3n}, Li.V{4n}}}}}}, Li.V{5n}}], Li.P{Li.M{16n, Li.P{Li.P{Li.C{1n}, Li.V{0n}}, Li.C{6n}}}, Li.V{4n}}, Li.V{5n}, (hM0, {==})))
       +op : Fl.Op = Fl.Op.con{Fa.Sym.at(sx), Fa.Sym.at(sy)}
       flat.with.own(Fa.Code.flat(d, o, Fa.Env.push(fenv, Fa.Sym.list{n_fl, sx, sy}), 1n+n_fl, bs, u), c3 => Fl.Code.op{op, c3}, senv, k, n_loc, M,
         +r => hr =>
@@ -3576,12 +3346,8 @@ def code.flat.own(c: Cd0.Code, +o: Fa.Place, +fenv: Fa.Env(), +kenv: List<&2, By
            call.put.le([Sl.Atom.exp(senv, Fa.Sym.at(sx)), Sl.Atom.exp(senv, Fa.Sym.at(sy))], Cd.Ref.const{Cd.Word32.fn{Nt.Fn.rt{Sl.Rt.cons()}}, Cd.Word32.k{0}}, n_loc, 0n, n_loc,
              Cd.Ins.code(gen.c(Sl.Code.gen(Flat.c(Fa.Code.flat(d, o, Fa.Env.push(fenv, Fa.Sym.list{n_fl, sx, sy}), 1n+n_fl, bs, u)), senv2, k, 1n+n_loc)), 1n+n_loc, r), M,
              (atom.exp.s1(senv, Fa.Sym.at(sx), hsenv), (atom.exp.s1(senv, Fa.Sym.at(sy), hsenv), Unit{})),
-             Li.lin([n_loc, By.Code.cost(Cd0.Code.con{a, b, d}, 5n, 5n, kenv, kk, late), M],
-               [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}],
-               Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.v{2n}, {==}, (hM0, {==})),
-             Li.lin([n_loc, By.Code.cost(Cd0.Code.con{a, b, d}, 5n, 5n, kenv, kk, late), M],
-               [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}],
-               Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.v{2n}, {==}, (hM0, {==})),
+             Li.le([n_loc, By.Code.cost(Cd0.Code.con{a, b, d}, 5n, 5n, kenv, kk, late), M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.V{1n}}, Li.V{2n}}], Li.M{16n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.V{2n}, (hM0, {==})),
+             Li.le([n_loc, By.Code.cost(Cd0.Code.con{a, b, d}, 5n, 5n, kenv, kk, late), M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.V{1n}}, Li.V{2n}}], Li.M{16n, Li.P{Li.C{2n}, Li.V{0n}}}, Li.V{2n}, (hM0, {==})),
              hd(r, hr))))
     case Cd0.Code.open{+a, +d} hs_d hM0:
       open.own(Fa.Env.sym(fenv, a), By.Atom.know(a, kenv), d, o, fenv, kenv, n_fl, bs, u, kk, late, senv, k, n_loc, M,
@@ -3596,9 +3362,7 @@ def code.flat.own(c: Cd0.Code, +o: Fa.Place, +fenv: Fa.Env(), +kenv: List<&2, By
       hd : CodeGenLe(Flat.c(Fa.Code.flat(d, o, Fa.Env.levels(2n, n_fl, fenv), 2n+n_fl, bs, u)), senv2, k, 1n+n_loc, M) =
         code.flat.own(d, o, Fa.Env.levels(2n, n_fl, fenv), By.Env.with(kenv, [By.Know.load(5n), By.Know.load(5n)]), 2n+n_fl, bs, u, kk, False{}, senv2, k, 1n+n_loc, M,
           hs_d, match.env.levels(2n, n_fl, fenv, kenv, 5n, henv), env.with.s1(Sl.Exp.loads(2n, n_loc, 0n), senv, exp.loads.s1(2n, n_loc, 0n), hsenv), hn2, hk,
-          Li.lin([n_loc, pa, By.Code.cost(d, 5n, 5n, By.Env.with(kenv, [By.Know.load(5n), By.Know.load(5n)]), kk, False{}), M],
-            [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.k{71n}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{1n}}, Li.Ex.v{2n}}}}, Li.Ex.v{3n}}],
-            Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.k{6n}}}, Li.Ex.v{2n}}, Li.Ex.v{3n}, {==}, (hM0, {==})))
+          Li.le([n_loc, pa, By.Code.cost(d, 5n, 5n, By.Env.with(kenv, [By.Know.load(5n), By.Know.load(5n)]), kk, False{}), M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.P{Li.C{71n}, Li.P{Li.M{3n, Li.V{1n}}, Li.V{2n}}}}, Li.V{3n}}], Li.P{Li.M{16n, Li.P{Li.P{Li.C{1n}, Li.V{0n}}, Li.C{6n}}}, Li.V{2n}}, Li.V{3n}, (hM0, {==})))
       split.own(Fa.Atom.flat(fenv, a), q, d, o, fenv, kenv, n_fl, bs, u, kk, senv, k, n_loc, M, pa, hsenv, hM0, hd)
     case Cd0.Code.unpair{+a, +d} hs_d +hM0:
       +senv2 = Sl.Env.with(Con{Nt.Exp.loc{1n+n_loc}, Sl.Exp.loads(2n, n_loc, 0n)}, senv)
@@ -3613,22 +3377,16 @@ def code.flat.own(c: Cd0.Code, +o: Fa.Place, +fenv: Fa.Env(), +kenv: List<&2, By
       hd : CodeGenLe(Flat.c(Fa.Code.flat(d, o, Fa.Env.levels(3n, n_fl, fenv), 3n+n_fl, bs, u)), senv2, k, 2n+n_loc, M) =
         code.flat.own(d, o, Fa.Env.levels(3n, n_fl, fenv), By.Env.with(kenv, [By.Know.loc(5n), By.Know.load(5n), By.Know.load(5n)]), 3n+n_fl, bs, u, kk, False{}, senv2, k, 2n+n_loc, M,
           hs_d, he3, env.with.s1(Con{Nt.Exp.loc{1n+n_loc}, Sl.Exp.loads(2n, n_loc, 0n)}, senv, ({==}, exp.loads.s1(2n, n_loc, 0n)), hsenv), hn2, hk,
-          Li.lin([n_loc, pa, By.Code.cost(d, 5n, 5n, By.Env.with(kenv, [By.Know.loc(5n), By.Know.load(5n), By.Know.load(5n)]), kk, False{}), M],
-            [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.k{88n}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{1n}}, Li.Ex.v{2n}}}}, Li.Ex.v{3n}}],
-            Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, Li.Ex.k{6n}}}, Li.Ex.v{2n}}, Li.Ex.v{3n}, {==}, (hM0, {==})))
+          Li.le([n_loc, pa, By.Code.cost(d, 5n, 5n, By.Env.with(kenv, [By.Know.loc(5n), By.Know.load(5n), By.Know.load(5n)]), kk, False{}), M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.P{Li.C{88n}, Li.P{Li.M{3n, Li.V{1n}}, Li.V{2n}}}}, Li.V{3n}}], Li.P{Li.M{16n, Li.P{Li.P{Li.C{2n}, Li.V{0n}}, Li.C{6n}}}, Li.V{2n}}, Li.V{3n}, (hM0, {==})))
       unpair.own(Fa.Atom.flat(fenv, a), d, o, fenv, kenv, n_fl, bs, u, kk, senv, k, n_loc, M, pa, hsenv, hM0, hd)
     case Cd0.Code.data{+a, +d} hs_d hM0:
       +hMd : Le(Nat.add(Nat.mul(16n, Nat.add(n_loc, 6n)), By.Code.cost(d, 5n, 5n, kenv, kk, late)), M) =
-        Li.lin([n_loc, By.Late(late, 5n, 5n), By.Atom.price(a, kenv, 5n), By.Code.cost(d, 5n, 5n, kenv, kk, late), M],
-          [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.k{13n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}}, Li.Ex.v{4n}}],
-          Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.v{3n}}, Li.Ex.v{4n}, {==}, (hM0, {==}))
+        Li.le([n_loc, By.Late(late, 5n, 5n), By.Atom.price(a, kenv, 5n), By.Code.cost(d, 5n, 5n, kenv, kk, late), M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.P{Li.C{13n}, Li.P{Li.V{1n}, Li.P{Li.V{2n}, Li.V{3n}}}}}, Li.V{4n}}], Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.V{3n}}, Li.V{4n}, (hM0, {==}))
       test.data.own(Fa.Atom.flat(fenv, a), d, o, fenv, kenv, n_fl, bs, u, kk, late, senv, k, n_loc, M,
         hsenv, hMd, code.flat.own(d, o, fenv, kenv, n_fl, bs, u, kk, late, senv, k, n_loc, M, hs_d, henv, hsenv, hnfl, hk, hMd))
     case Cd0.Code.rfl{+a, +d} hs_d hM0:
       +hMd : Le(Nat.add(Nat.mul(16n, Nat.add(n_loc, 6n)), By.Code.cost(d, 5n, 5n, kenv, kk, late)), M) =
-        Li.lin([n_loc, By.Late(late, 5n, 5n), By.Atom.price(a, kenv, 5n), By.Code.cost(d, 5n, 5n, kenv, kk, late), M],
-          [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.add{Li.Ex.k{14n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}}, Li.Ex.v{4n}}],
-          Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.v{3n}}, Li.Ex.v{4n}, {==}, (hM0, {==}))
+        Li.le([n_loc, By.Late(late, 5n, 5n), By.Atom.price(a, kenv, 5n), By.Code.cost(d, 5n, 5n, kenv, kk, late), M], [Li.F{Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.P{Li.C{14n}, Li.P{Li.V{1n}, Li.P{Li.V{2n}, Li.V{3n}}}}}, Li.V{4n}}], Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.V{3n}}, Li.V{4n}, (hM0, {==}))
       test.rfl.own(Fa.Atom.flat(fenv, a), d, o, fenv, kenv, n_fl, bs, u, kk, late, senv, k, n_loc, M,
         hsenv, hMd, code.flat.own(d, o, fenv, kenv, n_fl, bs, u, kk, late, senv, k, n_loc, M, hs_d, henv, hsenv, hnfl, hk, hMd))
     case Cd0.Code.mat{+a, +j, +h, +m} hp hM0:
@@ -3730,7 +3488,7 @@ def sub.le.add(a: Nat, b: Nat) -> Le(a, Nat.add(Nat.sub(a, b), b)):
 
 def fun.cost.x(+nw: Nat, +x: Nat, +m: Nat, +y: Nat) -> Le(x, By.Fun.cost(nw, x, m, y)):
   K.le.trans(x, Nat.add(42n, Nat.add(Nat.mul(2n, nw), x)), By.Fun.cost(nw, x, m, y),
-    Li.lin([nw, x], Nil{}, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{42n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.v{1n}}}, {==}, {==}),
+    Li.le([nw, x], Nil{}, Li.V{1n}, Li.P{Li.C{42n}, Li.P{Li.M{2n, Li.V{0n}}, Li.V{1n}}}, {==}),
     le.max.l(Nat.add(42n, Nat.add(Nat.mul(2n, nw), x)), Nat.max(Nat.sub(Nat.add(47n, Nat.add(Nat.mul(2n, nw), m)), 123n), Nat.sub(Nat.add(61n, Nat.add(Nat.mul(2n, nw), y)), 5000n))))
 
 def fun.cost.y(+nw: Nat, +x: Nat, +m: Nat, +y: Nat) -> Le(y, Nat.add(By.Fun.cost(nw, x, m, y), 5000n)):
@@ -3741,10 +3499,8 @@ def fun.cost.y(+nw: Nat, +x: Nat, +m: Nat, +y: Nat) -> Le(y, Nat.add(By.Fun.cost
       le.max.r(Nat.sub(Nat.add(47n, Nat.add(Nat.mul(2n, nw), m)), 123n), s),
       le.max.r(Nat.add(42n, Nat.add(Nat.mul(2n, nw), x)), Nat.max(Nat.sub(Nat.add(47n, Nat.add(Nat.mul(2n, nw), m)), 123n), s)))
   +ha : Le(a, Nat.add(s, 5000n)) = sub.le.add(a, 5000n)
-  Li.lin([nw, y, s, By.Fun.cost(nw, x, m, y)],
-    [Li.Hy{1n, Li.Ex.add{Li.Ex.k{61n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{5000n}}},
-     Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{3n}}],
-    Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.k{5000n}}, {==}, (ha, (hs, {==})))
+  Li.le([nw, y, s, By.Fun.cost(nw, x, m, y)], [Li.F{Li.P{Li.C{61n}, Li.P{Li.M{2n, Li.V{0n}}, Li.V{1n}}}, Li.P{Li.V{2n}, Li.C{5000n}}},
+     Li.F{Li.V{2n}, Li.V{3n}}], Li.V{1n}, Li.P{Li.V{3n}, Li.C{5000n}}, (ha, (hs, {==})))
 
 def fun.words.le4(q: Bool) -> Le(Sl.Fun.words(q), 4n):
   match q:
@@ -3778,11 +3534,9 @@ def block.fun.own(w: Fl.Way, +fn_f: Nt.Fn, +m: Nat, +fc: Fl.Code, +M: Nat,
       +senv = Sl.Env.of(Sl.Held.env(m, Nt.Exp.loc{1n}, 0n, 1n))
       +hnl4 : Le(nl, 4n) = fun.words.le4(q)
       +hnl2 : Le(Nat.mul(16n, 2n+nl), M) =
-        Li.lin([nl, M], [Li.Hy{16n, Li.Ex.v{0n}, Li.Ex.k{4n}}, Li.Hy{1n, Li.Ex.k{5200n}, Li.Ex.v{1n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}, {==}, (hnl4, (h5200, {==})))
+        Li.le([nl, M], [Li.W{16n, Li.V{0n}, Li.C{4n}}, Li.F{Li.C{5200n}, Li.V{1n}}], Li.M{16n, Li.P{Li.C{2n}, Li.V{0n}}}, Li.V{1n}, (hnl4, (h5200, {==})))
       +hr : TopLe(Cd.Out{0, nl, Nil{}}, M) =
-        Li.lin([nl, M], [Li.Hy{16n, Li.Ex.v{0n}, Li.Ex.k{4n}}, Li.Hy{1n, Li.Ex.k{5200n}, Li.Ex.v{1n}}],
-          Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.v{1n}, {==}, (hnl4, (h5200, {==})))
+        Li.le([nl, M], [Li.W{16n, Li.V{0n}, Li.C{4n}}, Li.F{Li.C{5200n}, Li.V{1n}}], Li.M{16n, Li.V{0n}}, Li.V{1n}, (hnl4, (h5200, {==})))
       +hn : {Env.n(senv) == m : Nat} =
         Equal.trans(Nat, Env.n(senv), Nat.add(List.length(&2, Nt.Exp, Sl.Held.env(m, Nt.Exp.loc{1n}, 0n, 1n)), 0n), m,
           env.with.n(Sl.Held.env(m, Nt.Exp.loc{1n}, 0n, 1n), Sl.Env{0n, Nil{}}),
@@ -3828,19 +3582,16 @@ def child.block.gen(+f: Cd0.Code, +o: Fa.Place, +w: Fl.Way, +fenv: Fa.Env(), +fe
   +fcost = By.Fun.cost(nw, xf, mf, yf)
   +hfM : Le(Nat.add(fcost, 5200n), M) = (%heq : Le(Nat.add(_, 5200n), M); hbf)
   +hxM : Le(Nat.add(xf, 5200n), M) =
-    Li.lin([xf, fcost, M], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{5200n}}, Li.Ex.v{2n}}],
-      Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{5200n}}, Li.Ex.v{2n}, {==}, (fun.cost.x(nw, xf, mf, yf), (hfM, {==})))
+    Li.le([xf, fcost, M], [Li.F{Li.V{0n}, Li.V{1n}}, Li.F{Li.P{Li.V{1n}, Li.C{5200n}}, Li.V{2n}}], Li.P{Li.V{0n}, Li.C{5200n}}, Li.V{2n}, (fun.cost.x(nw, xf, mf, yf), (hfM, {==})))
   +h5200 : Le(5200n, M) =
-    Li.lin([fcost, M], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{5200n}}, Li.Ex.v{1n}}], Li.Ex.k{5200n}, Li.Ex.v{1n}, {==}, (hfM, {==}))
+    Li.le([fcost, M], [Li.F{Li.P{Li.V{0n}, Li.C{5200n}}, Li.V{1n}}], Li.C{5200n}, Li.V{1n}, (hfM, {==}))
   +hown : Le(Nat.mul(16n, BlockTop(Fl.Block{Fa.Place.fn(o, Flat.u(Fa.Code.flat(f, o, fenv, m_fl, bs, u))), w, m_fl, Flat.c(Fa.Code.flat(f, o, fenv, m_fl, bs, u))})), M) =
     block.fun.own(w, Fa.Place.fn(o, Flat.u(Fa.Code.flat(f, o, fenv, m_fl, bs, u))), m_fl, Flat.c(Fa.Code.flat(f, o, fenv, m_fl, bs, u)), M, hw,
       +senv => +k => +n_loc => hsenv => hnfl => hk => hnl4 =>
         code.flat.own(f, o, fenv, fe, m_fl, bs, u, kf, False{}, senv, k, n_loc, M, hs_f, hfe, hsenv, hnfl, hk,
-          Li.lin([n_loc, yf, fcost, M],
-            [Li.Hy{16n, Li.Ex.v{0n}, Li.Ex.k{4n}},
-             Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{5000n}}},
-             Li.Hy{1n, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{5200n}}, Li.Ex.v{3n}}],
-            Li.Ex.add{Li.Ex.mul{16n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{6n}}}, Li.Ex.v{1n}}, Li.Ex.v{3n}, {==}, (hnl4, (fun.cost.y(nw, xf, mf, yf), (hfM, {==}))))),
+          Li.le([n_loc, yf, fcost, M], [Li.W{16n, Li.V{0n}, Li.C{4n}},
+             Li.F{Li.V{1n}, Li.P{Li.V{2n}, Li.C{5000n}}},
+             Li.F{Li.P{Li.V{2n}, Li.C{5200n}}, Li.V{3n}}], Li.P{Li.M{16n, Li.P{Li.V{0n}, Li.C{6n}}}, Li.V{1n}}, Li.V{3n}, (hnl4, (fun.cost.y(nw, xf, mf, yf), (hfM, {==}))))),
       h5200)
   (hown, ih_f(M, hxM, hbs))
 
@@ -3856,8 +3607,7 @@ def child.block.con3(c3: Cd0.Code, +a: Cd0.Atom, +b: Cd0.Atom, +c: Cd0.Atom, +d:
     case Cd0.Code.stuck{} _ hbf0 _:
       +f_bad : Cd0.Code = Cd0.Code.con{a, b, Cd0.Code.con{c, d, Cd0.Code.cut{as, Cd0.Code.stuck{}}}}
       +h5200 : Le(5200n, M) =
-        Li.lin([By.Block.cost(f_bad, fe, nw, kf, By.Code.cost(f_bad, 1n, 2n, fe, kf, False{}), By.Code.cost(f_bad, 2n, 3n, fe, kf, False{}), By.Code.cost(f_bad, 5n, 5n, fe, kf, False{})), M],
-          [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{5200n}}, Li.Ex.v{1n}}], Li.Ex.k{5200n}, Li.Ex.v{1n}, {==}, (hbf0, {==}))
+        Li.le([By.Block.cost(f_bad, fe, nw, kf, By.Code.cost(f_bad, 1n, 2n, fe, kf, False{}), By.Code.cost(f_bad, 2n, 3n, fe, kf, False{}), By.Code.cost(f_bad, 5n, 5n, fe, kf, False{})), M], [Li.F{Li.P{Li.V{0n}, Li.C{5200n}}, Li.V{1n}}], Li.C{5200n}, Li.V{1n}, (hbf0, {==}))
       (block.fun.own(w, Fa.Place.fn(o, u), m_fl, Fl.Code.stuck{}, M, hw,
         +senv => +k => +n_loc => _ => _ => _ => _ => +r => hr => ins.stuck.le(n_loc, r, M, hr), h5200), hbs)
     case Cd0.Code.ret{+x0} hs0 hbf0 ih0:
@@ -4033,44 +3783,35 @@ def child.block.ok(f: Cd0.Code, +o: Fa.Place, +w: Fl.Way, +fenv: Fa.Env(), +fe: 
   match f hs_f hbf ih_f:
     case Cd0.Code.apply{+t, +fa, +p} _ hbf0 _:
       +h5200 : Le(5200n, M) =
-        Li.lin([By.Block.cost(Cd0.Code.apply{t, fa, p}, fe, nw, kf, By.Code.cost(Cd0.Code.apply{t, fa, p}, 1n, 2n, fe, kf, False{}), By.Code.cost(Cd0.Code.apply{t, fa, p}, 2n, 3n, fe, kf, False{}), By.Code.cost(Cd0.Code.apply{t, fa, p}, 5n, 5n, fe, kf, False{})), M],
-          [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{5200n}}, Li.Ex.v{1n}}], Li.Ex.k{5200n}, Li.Ex.v{1n}, {==}, (hbf0, {==}))
+        Li.le([By.Block.cost(Cd0.Code.apply{t, fa, p}, fe, nw, kf, By.Code.cost(Cd0.Code.apply{t, fa, p}, 1n, 2n, fe, kf, False{}), By.Code.cost(Cd0.Code.apply{t, fa, p}, 2n, 3n, fe, kf, False{}), By.Code.cost(Cd0.Code.apply{t, fa, p}, 5n, 5n, fe, kf, False{})), M], [Li.F{Li.P{Li.V{0n}, Li.C{5200n}}, Li.V{1n}}], Li.C{5200n}, Li.V{1n}, (hbf0, {==}))
       (block.fun.own(w, Fa.Place.fn(o, u), m_fl, Fl.Code.apply{t, Fa.Atom.flat(fenv, fa), Fa.Atom.flat(fenv, p)}, M, hw,
         +senv => +k => +n_loc => +hsenv => _ => +hk => +hnl4 => +r => hr =>
           jump.put.le([Sl.Atom.exp(senv, Fa.Atom.flat(fenv, fa)), Sl.Atom.exp(senv, Fa.Atom.flat(fenv, p)), k], Cd.Word32.fn{Nt.Fn.rt{Sl.Rt.apply(t)}}, 0n, n_loc, r, M,
             (atom.exp.s1(senv, Fa.Atom.flat(fenv, fa), hsenv), (atom.exp.s1(senv, Fa.Atom.flat(fenv, p), hsenv), (hk, Unit{}))),
-            Li.lin([n_loc, M], [Li.Hy{16n, Li.Ex.v{0n}, Li.Ex.k{4n}}, Li.Hy{1n, Li.Ex.k{5200n}, Li.Ex.v{1n}}],
-              Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}, {==}, (hnl4, (h5200, {==}))), hr), h5200), hbs)
+            Li.le([n_loc, M], [Li.W{16n, Li.V{0n}, Li.C{4n}}, Li.F{Li.C{5200n}, Li.V{1n}}], Li.M{16n, Li.P{Li.C{2n}, Li.V{0n}}}, Li.V{1n}, (hnl4, (h5200, {==}))), hr), h5200), hbs)
     case Cd0.Code.min{+a, +b} _ hbf0 _:
       +h5200 : Le(5200n, M) =
-        Li.lin([By.Block.cost(Cd0.Code.min{a, b}, fe, nw, kf, By.Code.cost(Cd0.Code.min{a, b}, 1n, 2n, fe, kf, False{}), By.Code.cost(Cd0.Code.min{a, b}, 2n, 3n, fe, kf, False{}), By.Code.cost(Cd0.Code.min{a, b}, 5n, 5n, fe, kf, False{})), M],
-          [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{5200n}}, Li.Ex.v{1n}}], Li.Ex.k{5200n}, Li.Ex.v{1n}, {==}, (hbf0, {==}))
+        Li.le([By.Block.cost(Cd0.Code.min{a, b}, fe, nw, kf, By.Code.cost(Cd0.Code.min{a, b}, 1n, 2n, fe, kf, False{}), By.Code.cost(Cd0.Code.min{a, b}, 2n, 3n, fe, kf, False{}), By.Code.cost(Cd0.Code.min{a, b}, 5n, 5n, fe, kf, False{})), M], [Li.F{Li.P{Li.V{0n}, Li.C{5200n}}, Li.V{1n}}], Li.C{5200n}, Li.V{1n}, (hbf0, {==}))
       (block.fun.own(w, Fa.Place.fn(o, u), m_fl, Fl.Code.min{Fa.Atom.flat(fenv, a), Fa.Atom.flat(fenv, b)}, M, hw,
         +senv => +k => +n_loc => +hsenv => _ => +hk => +hnl4 => +r => hr =>
           call.put.le([Sl.Atom.exp(senv, Fa.Atom.flat(fenv, a)), Sl.Atom.exp(senv, Fa.Atom.flat(fenv, b))], Cd.Ref.const{Cd.Word32.fn{Nt.Fn.rt{Sl.Rt.min()}}, Cd.Word32.k{0}}, n_loc, 0n, n_loc,
             Cd.Ins.code(Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{n_loc}, Sl.Exp.any(), Sl.Ins.stuck(), Sl.Ins.give(Nt.Exp.loc{n_loc}, k)}, 1n+n_loc, r), M,
             (atom.exp.s1(senv, Fa.Atom.flat(fenv, a), hsenv), (atom.exp.s1(senv, Fa.Atom.flat(fenv, b), hsenv), Unit{})),
-            Li.lin([n_loc, M], [Li.Hy{16n, Li.Ex.v{0n}, Li.Ex.k{4n}}, Li.Hy{1n, Li.Ex.k{5200n}, Li.Ex.v{1n}}],
-              Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}, {==}, (hnl4, (h5200, {==}))),
-            Li.lin([n_loc, M], [Li.Hy{16n, Li.Ex.v{0n}, Li.Ex.k{4n}}, Li.Hy{1n, Li.Ex.k{5200n}, Li.Ex.v{1n}}],
-              Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}, {==}, (hnl4, (h5200, {==}))),
+            Li.le([n_loc, M], [Li.W{16n, Li.V{0n}, Li.C{4n}}, Li.F{Li.C{5200n}, Li.V{1n}}], Li.M{16n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.V{1n}, (hnl4, (h5200, {==}))),
+            Li.le([n_loc, M], [Li.W{16n, Li.V{0n}, Li.C{4n}}, Li.F{Li.C{5200n}, Li.V{1n}}], Li.M{16n, Li.P{Li.C{2n}, Li.V{0n}}}, Li.V{1n}, (hnl4, (h5200, {==}))),
             ins.if.any(Nt.Test.none{}, Nt.Exp.loc{n_loc}, Sl.Ins.stuck(), Sl.Ins.give(Nt.Exp.loc{n_loc}, k), 1n+n_loc, r, M,
-              Li.lin([n_loc, M], [Li.Hy{16n, Li.Ex.v{0n}, Li.Ex.k{4n}}, Li.Hy{1n, Li.Ex.k{5200n}, Li.Ex.v{1n}}],
-                Li.Ex.mul{16n, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.k{0n}}}, Li.Ex.v{1n}, {==}, (hnl4, (h5200, {==}))),
+              Li.le([n_loc, M], [Li.W{16n, Li.V{0n}, Li.C{4n}}, Li.F{Li.C{5200n}, Li.V{1n}}], Li.M{16n, Li.P{Li.P{Li.C{1n}, Li.V{0n}}, Li.C{0n}}}, Li.V{1n}, (hnl4, (h5200, {==}))),
               +r2 => hr2 => ins.stuck.le(1n+n_loc, r2, M, hr2),
               ins.give.le(Nt.Exp.loc{n_loc}, k, 1n+n_loc, r, M, {==}, hk,
-                Li.lin([n_loc, M], [Li.Hy{16n, Li.Ex.v{0n}, Li.Ex.k{4n}}, Li.Hy{1n, Li.Ex.k{5200n}, Li.Ex.v{1n}}],
-                  Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}}, Li.Ex.v{1n}, {==}, (hnl4, (h5200, {==}))), hr))), h5200), hbs)
+                Li.le([n_loc, M], [Li.W{16n, Li.V{0n}, Li.C{4n}}, Li.F{Li.C{5200n}, Li.V{1n}}], Li.M{16n, Li.P{Li.C{2n}, Li.P{Li.C{1n}, Li.V{0n}}}}, Li.V{1n}, (hnl4, (h5200, {==}))), hr))), h5200), hbs)
     case Cd0.Code.app{+d, +fa, +x} _ hbf0 _:
       +h5200 : Le(5200n, M) =
-        Li.lin([By.Block.cost(Cd0.Code.app{d, fa, x}, fe, nw, kf, By.Code.cost(Cd0.Code.app{d, fa, x}, 1n, 2n, fe, kf, False{}), By.Code.cost(Cd0.Code.app{d, fa, x}, 2n, 3n, fe, kf, False{}), By.Code.cost(Cd0.Code.app{d, fa, x}, 5n, 5n, fe, kf, False{})), M],
-          [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{5200n}}, Li.Ex.v{1n}}], Li.Ex.k{5200n}, Li.Ex.v{1n}, {==}, (hbf0, {==}))
+        Li.le([By.Block.cost(Cd0.Code.app{d, fa, x}, fe, nw, kf, By.Code.cost(Cd0.Code.app{d, fa, x}, 1n, 2n, fe, kf, False{}), By.Code.cost(Cd0.Code.app{d, fa, x}, 2n, 3n, fe, kf, False{}), By.Code.cost(Cd0.Code.app{d, fa, x}, 5n, 5n, fe, kf, False{})), M], [Li.F{Li.P{Li.V{0n}, Li.C{5200n}}, Li.V{1n}}], Li.C{5200n}, Li.V{1n}, (hbf0, {==}))
       (block.fun.own(w, Fa.Place.fn(o, u), m_fl, Fl.Code.app{d, Fa.Atom.flat(fenv, fa), Fa.Atom.flat(fenv, x)}, M, hw,
         +senv => +k => +n_loc => +hsenv => _ => +hk => +hnl4 => +r => hr =>
           ins.app.le(d, Sl.Atom.exp(senv, Fa.Atom.flat(fenv, fa)), Sl.Atom.exp(senv, Fa.Atom.flat(fenv, x)), k, n_loc, r, M,
             atom.exp.s1(senv, Fa.Atom.flat(fenv, fa), hsenv), atom.exp.s1(senv, Fa.Atom.flat(fenv, x), hsenv), hk,
-            Li.lin([n_loc, M], [Li.Hy{16n, Li.Ex.v{0n}, Li.Ex.k{4n}}, Li.Hy{1n, Li.Ex.k{5200n}, Li.Ex.v{1n}}],
-              Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}, {==}, (hnl4, (h5200, {==}))), hr), h5200), hbs)
+            Li.le([n_loc, M], [Li.W{16n, Li.V{0n}, Li.C{4n}}, Li.F{Li.C{5200n}, Li.V{1n}}], Li.M{16n, Li.P{Li.C{2n}, Li.V{0n}}}, Li.V{1n}, (hnl4, (h5200, {==}))), hr), h5200), hbs)
     case Cd0.Code.con{+a, +b, +c1} hs0 hbf0 ih0:
       child.block.con1(c1, a, b, o, w, fenv, fe, m_fl, bs, u, nw, kf, M, hw, hs0, hfe, hbs, hbf0, ih0)
     case Cd0.Code.ret{+x0} hs0 hbf0 ih0:
@@ -4241,9 +3982,7 @@ def open.kids.atom(+a0: Fl.Atom, +w: Nat, +d: Cd0.Code, +o: Fa.Place, +fenv: Fa.
   %Equal.sym(List<&2, Fl.Block>, Flat.bs(Fa.Flat.with(rf, c3 => Fl.Code.open{a0, c3})), Flat.bs(rf), flat.with.bs(rf, c3 => Fl.Code.open{a0, c3})) : BlocksLe(_, M)
   ih_d(fenv2, By.Env.with(kenv, [By.Know.loc(1n), By.Know.loc(1n)]), 2n+n_fl, False{},
     match.env.push2(fenv, kenv, Fa.Sym.atom{Fl.Atom.loc{n_fl}}, Fa.Sym.atom{Fl.Atom.loc{1n+n_fl}}, By.Know.loc(1n), By.Know.loc(1n), henv, Unit{}, Unit{}),
-    Li.lin([By.Late(late, 1n, 2n), w, By.Code.cost(d, 1n, 2n, By.Env.with(kenv, [By.Know.loc(1n), By.Know.loc(1n)]), kk, False{}), M],
-      [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.v{2n}}}}, Li.Ex.k{5200n}}, Li.Ex.v{3n}}],
-      Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{5200n}}, Li.Ex.v{3n}, {==}, (hM0, {==})))
+    Li.le([By.Late(late, 1n, 2n), w, By.Code.cost(d, 1n, 2n, By.Env.with(kenv, [By.Know.loc(1n), By.Know.loc(1n)]), kk, False{}), M], [Li.F{Li.P{Li.P{Li.C{16n}, Li.P{Li.V{0n}, Li.P{Li.M{2n, Li.V{1n}}, Li.V{2n}}}}, Li.C{5200n}}, Li.V{3n}}], Li.P{Li.V{2n}, Li.C{5200n}}, Li.V{3n}, (hM0, {==})))
 
 def open.kids(s: Fa.Sym, ka: By.Know, +d: Cd0.Code, +o: Fa.Place, +fenv: Fa.Env(), +kenv: List<&2, By.Know>, +n_fl: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +kk: Nat, +late: Bool, +M: Nat,
   hsk: MatchSym(s, ka), henv: MatchEnv(fenv, kenv),
@@ -4284,13 +4023,9 @@ def mat.kids.loc(+idx: Nat, +w: Nat, +j: List<&2, Word(8n)>, +h: Cd0.Code, +m: C
   +ch = By.Code.cost(h, 1n, 2n, kenv, kk, late)
   +cm = By.Code.cost(m, 1n, 2n, kenv, kk, late)
   +hMh : Le(Nat.add(ch, 5200n), M) =
-    Li.lin([By.Late(late, 1n, 2n), w, ch, cm, M],
-      [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{25n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}}, Li.Ex.k{5200n}}, Li.Ex.v{4n}}],
-      Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{5200n}}, Li.Ex.v{4n}, {==}, (hM1, {==}))
+    Li.le([By.Late(late, 1n, 2n), w, ch, cm, M], [Li.F{Li.P{Li.P{Li.C{25n}, Li.P{Li.V{0n}, Li.P{Li.M{2n, Li.V{1n}}, Li.P{Li.V{2n}, Li.V{3n}}}}}, Li.C{5200n}}, Li.V{4n}}], Li.P{Li.V{2n}, Li.C{5200n}}, Li.V{4n}, (hM1, {==}))
   +hMm : Le(Nat.add(cm, 5200n), M) =
-    Li.lin([By.Late(late, 1n, 2n), w, ch, cm, M],
-      [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{25n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}}, Li.Ex.k{5200n}}, Li.Ex.v{4n}}],
-      Li.Ex.add{Li.Ex.v{3n}, Li.Ex.k{5200n}}, Li.Ex.v{4n}, {==}, (hM1, {==}))
+    Li.le([By.Late(late, 1n, 2n), w, ch, cm, M], [Li.F{Li.P{Li.P{Li.C{25n}, Li.P{Li.V{0n}, Li.P{Li.M{2n, Li.V{1n}}, Li.P{Li.V{2n}, Li.V{3n}}}}}, Li.C{5200n}}, Li.V{4n}}], Li.P{Li.V{3n}, Li.C{5200n}}, Li.V{4n}, (hM1, {==}))
   flat.or.kids(Fa.Code.flat(h, o, fenv, n_fl, bs, u), bs2 => u2 => Fa.Code.flat(m, o, fenv, n_fl, bs2, u2), fch => fcm => Fl.Code.mat{Fl.Atom.loc{idx}, j, fch, fcm}, M,
     ih_h(hMh), +bs2 => +u2 => hbs2 => ih_m(bs2, u2, hbs2, hMm))
 
@@ -4307,11 +4042,9 @@ def mat.kids(x: Fl.Atom, ka: By.Know, +j: List<&2, Word(8n)>, +h: Cd0.Code, +m: 
       +ch = By.Code.cost(h, 1n, 2n, kenv, kk, late)
       +cm = By.Code.cost(m, 1n, 2n, kenv, kk, late)
       +hMh : Le(Nat.add(ch, 5200n), M) =
-        Li.lin([ch, Nat.max(ch, cm), M], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{5200n}}, Li.Ex.v{2n}}],
-          Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{5200n}}, Li.Ex.v{2n}, {==}, (le.max.l(ch, cm), (hM1, {==})))
+        Li.le([ch, Nat.max(ch, cm), M], [Li.F{Li.V{0n}, Li.V{1n}}, Li.F{Li.P{Li.V{1n}, Li.C{5200n}}, Li.V{2n}}], Li.P{Li.V{0n}, Li.C{5200n}}, Li.V{2n}, (le.max.l(ch, cm), (hM1, {==})))
       +hMm : Le(Nat.add(cm, 5200n), M) =
-        Li.lin([cm, Nat.max(ch, cm), M], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{5200n}}, Li.Ex.v{2n}}],
-          Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{5200n}}, Li.Ex.v{2n}, {==}, (le.max.r(ch, cm), (hM1, {==})))
+        Li.le([cm, Nat.max(ch, cm), M], [Li.F{Li.V{0n}, Li.V{1n}}, Li.F{Li.P{Li.V{1n}, Li.C{5200n}}, Li.V{2n}}], Li.P{Li.V{0n}, Li.C{5200n}}, Li.V{2n}, (le.max.r(ch, cm), (hM1, {==})))
       flat.if.kids(Sd.Name.is_eq(j2, j), z => Fa.Code.flat(h, o, fenv, n_fl, bs, u), z => Fa.Code.flat(m, o, fenv, n_fl, bs, u), M,
         ih_h(hMh), ih_m(bs, u, hbs, hMm))
     case Fl.Atom.imm{Fl.Val.nil{}} By.Know.nil{} _ _:
@@ -4320,13 +4053,9 @@ def mat.kids(x: Fl.Atom, ka: By.Know, +j: List<&2, Word(8n)>, +h: Cd0.Code, +m: 
       +ch = By.Code.cost(h, 1n, 2n, kenv, kk, late)
       +cm = By.Code.cost(m, 1n, 2n, kenv, kk, late)
       +hMh : Le(Nat.add(ch, 5200n), M) =
-        Li.lin([By.Late(late, 1n, 2n), ch, cm, M],
-          [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{25n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}}, Li.Ex.k{5200n}}, Li.Ex.v{3n}}],
-          Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{5200n}}, Li.Ex.v{3n}, {==}, (hM1, {==}))
+        Li.le([By.Late(late, 1n, 2n), ch, cm, M], [Li.F{Li.P{Li.P{Li.C{25n}, Li.P{Li.V{0n}, Li.P{Li.C{16n}, Li.P{Li.V{1n}, Li.V{2n}}}}}, Li.C{5200n}}, Li.V{3n}}], Li.P{Li.V{1n}, Li.C{5200n}}, Li.V{3n}, (hM1, {==}))
       +hMm : Le(Nat.add(cm, 5200n), M) =
-        Li.lin([By.Late(late, 1n, 2n), ch, cm, M],
-          [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{25n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}}, Li.Ex.k{5200n}}, Li.Ex.v{3n}}],
-          Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{5200n}}, Li.Ex.v{3n}, {==}, (hM1, {==}))
+        Li.le([By.Late(late, 1n, 2n), ch, cm, M], [Li.F{Li.P{Li.P{Li.C{25n}, Li.P{Li.V{0n}, Li.P{Li.C{16n}, Li.P{Li.V{1n}, Li.V{2n}}}}}, Li.C{5200n}}, Li.V{3n}}], Li.P{Li.V{2n}, Li.C{5200n}}, Li.V{3n}, (hM1, {==}))
       flat.if.kids(Sd.Name.is_eq(j2, j), z => Fa.Code.flat(h, o, fenv, n_fl, bs, u), z => Fa.Code.flat(m, o, fenv, n_fl, bs, u), M,
         ih_h(hMh), ih_m(bs, u, hbs, hMm))
     case Fl.Atom.imm{Fl.Val.rfl{}} By.Know.imm{} _ _:
@@ -4387,13 +4116,9 @@ def more.kids.both(+a0: Fl.Atom, +w: Nat, +h: Cd0.Code, +m: Cd0.Code, +o: Fa.Pla
   +ch = By.Code.cost(h, 1n, 2n, kenv, kk, late)
   +cm = By.Code.cost(m, 1n, 2n, kenv, kk, late)
   +hMh : Le(Nat.add(ch, 5200n), M) =
-    Li.lin([w, ch, cm, M],
-      [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{13n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.k{5200n}}, Li.Ex.v{3n}}],
-      Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{5200n}}, Li.Ex.v{3n}, {==}, (hM1, {==}))
+    Li.le([w, ch, cm, M], [Li.F{Li.P{Li.P{Li.C{13n}, Li.P{Li.V{0n}, Li.P{Li.V{1n}, Li.V{2n}}}}, Li.C{5200n}}, Li.V{3n}}], Li.P{Li.V{1n}, Li.C{5200n}}, Li.V{3n}, (hM1, {==}))
   +hMm : Le(Nat.add(cm, 5200n), M) =
-    Li.lin([w, ch, cm, M],
-      [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{13n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.k{5200n}}, Li.Ex.v{3n}}],
-      Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{5200n}}, Li.Ex.v{3n}, {==}, (hM1, {==}))
+    Li.le([w, ch, cm, M], [Li.F{Li.P{Li.P{Li.C{13n}, Li.P{Li.V{0n}, Li.P{Li.V{1n}, Li.V{2n}}}}, Li.C{5200n}}, Li.V{3n}}], Li.P{Li.V{2n}, Li.C{5200n}}, Li.V{3n}, (hM1, {==}))
   flat.or.kids(Fa.Code.flat(h, o, fenv, n_fl, bs, u), bs2 => u2 => Fa.Code.flat(m, o, fenv, n_fl, bs2, u2), fch => fcm => Fl.Code.more{a0, fch, fcm}, M,
     ih_h(hMh), +bs2 => +u2 => hbs2 => ih_m(bs2, u2, hbs2, hMm))
 
@@ -4413,9 +4138,7 @@ def more.kids(s: Fa.Sym, ka: By.Know, +h: Cd0.Code, +m: Cd0.Code, +o: Fa.Place, 
       +ch = By.Code.cost(h, 1n, 2n, kenv, kk, late)
       +cm = By.Code.cost(m, 1n, 2n, kenv, kk, late)
       ih_m(bs, u, hbs,
-        Li.lin([ch, cm, M],
-          [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{13n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.k{5200n}}, Li.Ex.v{2n}}],
-          Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{5200n}}, Li.Ex.v{2n}, {==}, (hM1, {==})))
+        Li.le([ch, cm, M], [Li.F{Li.P{Li.P{Li.C{13n}, Li.P{Li.C{8n}, Li.P{Li.V{0n}, Li.V{1n}}}}, Li.C{5200n}}, Li.V{2n}}], Li.P{Li.V{1n}, Li.C{5200n}}, Li.V{2n}, (hM1, {==})))
     case Fa.Sym.atom{Fl.Atom.loc{+idx}} By.Know.at{+w} _ hM1:
       more.kids.both(Fl.Atom.loc{idx}, w, h, m, o, fenv, kenv, n_fl, bs, u, kk, late, M, hM1, ih_h, ih_m)
     case Fa.Sym.atom{Fl.Atom.imm{Fl.Val.lab{+j}}} By.Know.lab{} _ hM1:
@@ -4515,13 +4238,9 @@ def code.flat.kids(c: Cd0.Code, +o: Fa.Place, +fenv: Fa.Env(), +kenv: List<&2, B
       +bf = By.Block.cost(f, fe, 2n, 6n, By.Code.cost(f, 1n, 2n, fe, 6n, False{}), By.Code.cost(f, 2n, 3n, fe, 6n, False{}), By.Code.cost(f, 5n, 5n, fe, 6n, False{}))
       +cd = By.Code.cost(d, 1n, 2n, kenv, 2n, True{})
       +hbf : Le(Nat.add(bf, 5200n), M) =
-        Li.lin([kk, By.Caps.cost(xs, 1n, 2n), bf, cd, M],
-          [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{35n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}}, Li.Ex.k{5200n}}, Li.Ex.v{4n}}],
-          Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{5200n}}, Li.Ex.v{4n}, {==}, (hM0, {==}))
+        Li.le([kk, By.Caps.cost(xs, 1n, 2n), bf, cd, M], [Li.F{Li.P{Li.P{Li.C{35n}, Li.P{Li.V{0n}, Li.P{Li.V{1n}, Li.P{Li.V{2n}, Li.V{3n}}}}}, Li.C{5200n}}, Li.V{4n}}], Li.P{Li.V{2n}, Li.C{5200n}}, Li.V{4n}, (hM0, {==}))
       +hcd : Le(Nat.add(cd, 5200n), M) =
-        Li.lin([kk, By.Caps.cost(xs, 1n, 2n), bf, cd, M],
-          [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{35n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}}, Li.Ex.k{5200n}}, Li.Ex.v{4n}}],
-          Li.Ex.add{Li.Ex.v{3n}, Li.Ex.k{5200n}}, Li.Ex.v{4n}, {==}, (hM0, {==}))
+        Li.le([kk, By.Caps.cost(xs, 1n, 2n), bf, cd, M], [Li.F{Li.P{Li.P{Li.C{35n}, Li.P{Li.V{0n}, Li.P{Li.V{1n}, Li.P{Li.V{2n}, Li.V{3n}}}}}, Li.C{5200n}}, Li.V{4n}}], Li.P{Li.V{3n}, Li.C{5200n}}, Li.V{4n}, (hM0, {==}))
       push.kids(cap, o, f, d, fenv, kenv, fe, n_fl, bs, u, M, hs_f,
         K.p2.snd({List.length(&2, Fl.Atom, CapsAs(cap)) == By.Caps.count(xs) : Nat}, MatchAtoms(CapsEnv(cap), fe), hcap),
         hbs, hbf,
@@ -4538,13 +4257,9 @@ def code.flat.kids(c: Cd0.Code, +o: Fa.Place, +fenv: Fa.Env(), +kenv: List<&2, B
       +bf = By.Block.cost(f, fe, By.Fun.words(q), 2n, By.Code.cost(f, 1n, 2n, fe, 2n, False{}), By.Code.cost(f, 2n, 3n, fe, 2n, False{}), By.Code.cost(f, 5n, 5n, fe, 2n, False{}))
       +cd = By.Code.cost(d, 1n, 2n, By.Env.with(kenv, [By.Hold.know(cn, 1n)]), kk, By.Hold.late(cn, late))
       +hbf : Le(Nat.add(bf, 5200n), M) =
-        Li.lin([By.Hold.cost(cn, 1n, 2n, xs), bf, cd, M],
-          [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.k{5200n}}, Li.Ex.v{3n}}],
-          Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{5200n}}, Li.Ex.v{3n}, {==}, (hM0, {==}))
+        Li.le([By.Hold.cost(cn, 1n, 2n, xs), bf, cd, M], [Li.F{Li.P{Li.P{Li.V{0n}, Li.P{Li.V{1n}, Li.V{2n}}}, Li.C{5200n}}, Li.V{3n}}], Li.P{Li.V{1n}, Li.C{5200n}}, Li.V{3n}, (hM0, {==}))
       +hcd : Le(Nat.add(cd, 5200n), M) =
-        Li.lin([By.Hold.cost(cn, 1n, 2n, xs), bf, cd, M],
-          [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.k{5200n}}, Li.Ex.v{3n}}],
-          Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{5200n}}, Li.Ex.v{3n}, {==}, (hM0, {==}))
+        Li.le([By.Hold.cost(cn, 1n, 2n, xs), bf, cd, M], [Li.F{Li.P{Li.P{Li.V{0n}, Li.P{Li.V{1n}, Li.V{2n}}}, Li.C{5200n}}, Li.V{3n}}], Li.P{Li.V{2n}, Li.C{5200n}}, Li.V{3n}, (hM0, {==}))
       +hs_d = is_ret.slim(d, hret)
       clo.kids(cap, o, q, f, d, fenv, kenv, fe, cn, n_fl, bs, u, kk, late, M, hs_f, henv, hcap, hbs, hbf, hcd,
         +cenv => +m => +M2 => hfe => hM2 => hbs2 => code.flat.kids(f, o, Fa.Env.of(cenv), fe, m, bs, u, 2n, False{}, M2, hs_f, hfe, hbs2, hM2),
@@ -4560,13 +4275,9 @@ def code.flat.kids(c: Cd0.Code, +o: Fa.Place, +fenv: Fa.Env(), +kenv: List<&2, B
       +bf = By.Block.cost(f, fe, 2n, 2n, By.Code.cost(f, 1n, 2n, fe, 2n, False{}), By.Code.cost(f, 2n, 3n, fe, 2n, False{}), By.Code.cost(f, 5n, 5n, fe, 2n, False{}))
       +cd = By.Code.cost(d, 1n, 2n, By.Env.with(kenv, [By.Hold.know(cn, 1n)]), kk, By.Hold.late(cn, late))
       +hbf : Le(Nat.add(bf, 5200n), M) =
-        Li.lin([By.Hold.cost(cn, 1n, 2n, xs), bf, cd, M],
-          [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.k{5200n}}, Li.Ex.v{3n}}],
-          Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{5200n}}, Li.Ex.v{3n}, {==}, (hM0, {==}))
+        Li.le([By.Hold.cost(cn, 1n, 2n, xs), bf, cd, M], [Li.F{Li.P{Li.P{Li.V{0n}, Li.P{Li.V{1n}, Li.V{2n}}}, Li.C{5200n}}, Li.V{3n}}], Li.P{Li.V{1n}, Li.C{5200n}}, Li.V{3n}, (hM0, {==}))
       +hcd : Le(Nat.add(cd, 5200n), M) =
-        Li.lin([By.Hold.cost(cn, 1n, 2n, xs), bf, cd, M],
-          [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.k{5200n}}, Li.Ex.v{3n}}],
-          Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{5200n}}, Li.Ex.v{3n}, {==}, (hM0, {==}))
+        Li.le([By.Hold.cost(cn, 1n, 2n, xs), bf, cd, M], [Li.F{Li.P{Li.P{Li.V{0n}, Li.P{Li.V{1n}, Li.V{2n}}}, Li.C{5200n}}, Li.V{3n}}], Li.P{Li.V{2n}, Li.C{5200n}}, Li.V{3n}, (hM0, {==}))
       +hs_d = is_ret.slim(d, hret)
       exp.kids(cap, o, f, d, fenv, kenv, fe, cn, n_fl, bs, u, kk, late, M, hs_f, henv, hcap, hbs, hbf, hcd,
         +cenv => +m => +M2 => hfe => hM2 => hbs2 => code.flat.kids(f, o, Fa.Env.of(cenv), fe, m, bs, u, 2n, False{}, M2, hs_f, hfe, hbs2, hM2),
@@ -4577,18 +4288,14 @@ def code.flat.kids(c: Cd0.Code, +o: Fa.Place, +fenv: Fa.Env(), +kenv: List<&2, B
         flat.with.bs(rf, c3 => Fl.Code.op{Fl.Op.fun{Fa.Fn.pap(j, q), [Fa.Atom.flat(fenv, a)]}, c3})) : BlocksLe(_, M)
       code.flat.kids(d, o, Fa.Env.level(fenv, n_fl), By.Env.with(kenv, [By.Know.loc(1n)]), 1n+n_fl, bs, u, kk, True{}, M,
         is_ret.slim(d, hret), match.env.push(fenv, kenv, Fa.Sym.atom{Fl.Atom.loc{n_fl}}, By.Know.loc(1n), henv, Unit{}), hbs,
-        Li.lin([By.Atom.price(a, kenv, 1n), By.Code.cost(d, 1n, 2n, By.Env.with(kenv, [By.Know.loc(1n)]), kk, True{}), M],
-          [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{35n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.k{5200n}}, Li.Ex.v{2n}}],
-          Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{5200n}}, Li.Ex.v{2n}, {==}, (hM0, {==})))
+        Li.le([By.Atom.price(a, kenv, 1n), By.Code.cost(d, 1n, 2n, By.Env.with(kenv, [By.Know.loc(1n)]), kk, True{}), M], [Li.F{Li.P{Li.P{Li.C{35n}, Li.P{Li.V{0n}, Li.V{1n}}}, Li.C{5200n}}, Li.V{2n}}], Li.P{Li.V{1n}, Li.C{5200n}}, Li.V{2n}, (hM0, {==})))
     case Cd0.Code.tup{+q, +a, +b, +d} hret +hM0:
       +rf = Fa.Code.flat(d, o, Fa.Env.level(fenv, n_fl), 1n+n_fl, bs, u)
       %Equal.sym(List<&2, Fl.Block>, Flat.bs(Fa.Flat.with(rf, c3 => Fl.Code.op{Fl.Op.tup{q, Fa.Atom.flat(fenv, a), Fa.Atom.flat(fenv, b)}, c3})), Flat.bs(rf),
         flat.with.bs(rf, c3 => Fl.Code.op{Fl.Op.tup{q, Fa.Atom.flat(fenv, a), Fa.Atom.flat(fenv, b)}, c3})) : BlocksLe(_, M)
       code.flat.kids(d, o, Fa.Env.level(fenv, n_fl), By.Env.with(kenv, [By.Know.loc(1n)]), 1n+n_fl, bs, u, kk, True{}, M,
         is_ret.slim(d, hret), match.env.push(fenv, kenv, Fa.Sym.atom{Fl.Atom.loc{n_fl}}, By.Know.loc(1n), henv, Unit{}), hbs,
-        Li.lin([By.Atom.price(a, kenv, 1n), By.Atom.price(b, kenv, 1n), By.Code.cost(d, 1n, 2n, By.Env.with(kenv, [By.Know.loc(1n)]), kk, True{}), M],
-          [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{51n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.k{5200n}}, Li.Ex.v{3n}}],
-          Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{5200n}}, Li.Ex.v{3n}, {==}, (hM0, {==})))
+        Li.le([By.Atom.price(a, kenv, 1n), By.Atom.price(b, kenv, 1n), By.Code.cost(d, 1n, 2n, By.Env.with(kenv, [By.Know.loc(1n)]), kk, True{}), M], [Li.F{Li.P{Li.P{Li.C{51n}, Li.P{Li.V{0n}, Li.P{Li.V{1n}, Li.V{2n}}}}, Li.C{5200n}}, Li.V{3n}}], Li.P{Li.V{2n}, Li.C{5200n}}, Li.V{3n}, (hM0, {==})))
     case Cd0.Code.con{+a, +b, +d} hs_d +hM0:
       +sx = Fa.Env.sym(fenv, a)
       +sy = Fa.Env.sym(fenv, b)
@@ -4598,9 +4305,7 @@ def code.flat.kids(c: Cd0.Code, +o: Fa.Place, +fenv: Fa.Env(), +kenv: List<&2, B
         flat.with.bs(rf, c3 => Fl.Code.op{Fl.Op.con{Fa.Sym.at(sx), Fa.Sym.at(sy)}, c3})) : BlocksLe(_, M)
       code.flat.kids(d, o, Fa.Env.push(fenv, Fa.Sym.list{n_fl, sx, sy}), By.Env.with(kenv, [klist]), 1n+n_fl, bs, u, kk, False{}, M,
         hs_d, match.env.push(fenv, kenv, Fa.Sym.list{n_fl, sx, sy}, klist, henv, (match.env.sym(fenv, kenv, a, henv), match.env.sym(fenv, kenv, b, henv))), hbs,
-        Li.lin([By.Late(late, 1n, 2n), By.Atom.price(a, kenv, 1n), By.Atom.price(b, kenv, 1n), By.Code.cost(d, 1n, 2n, By.Env.with(kenv, [klist]), kk, False{}), M],
-          [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{8n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}}, Li.Ex.k{5200n}}, Li.Ex.v{4n}}],
-          Li.Ex.add{Li.Ex.v{3n}, Li.Ex.k{5200n}}, Li.Ex.v{4n}, {==}, (hM0, {==})))
+        Li.le([By.Late(late, 1n, 2n), By.Atom.price(a, kenv, 1n), By.Atom.price(b, kenv, 1n), By.Code.cost(d, 1n, 2n, By.Env.with(kenv, [klist]), kk, False{}), M], [Li.F{Li.P{Li.P{Li.C{8n}, Li.P{Li.V{0n}, Li.P{Li.V{1n}, Li.P{Li.V{2n}, Li.V{3n}}}}}, Li.C{5200n}}, Li.V{4n}}], Li.P{Li.V{3n}, Li.C{5200n}}, Li.V{4n}, (hM0, {==})))
     case Cd0.Code.open{+a, +d} hs_d hM0:
       open.kids(Fa.Env.sym(fenv, a), By.Atom.know(a, kenv), d, o, fenv, kenv, n_fl, bs, u, kk, late, M, match.env.sym(fenv, kenv, a, henv), henv, hM0,
         +fenv2 => +kenv2 => +n_fl2 => +late2 => henv2 => hM2 => code.flat.kids(d, o, fenv2, kenv2, n_fl2, bs, u, kk, late2, M, hs_d, henv2, hbs, hM2))
@@ -4610,9 +4315,7 @@ def code.flat.kids(c: Cd0.Code, +o: Fa.Place, +fenv: Fa.Env(), +kenv: List<&2, B
           flat.with.bs(Fa.Code.flat(d, o, Fa.Env.levels(2n, n_fl, fenv), 2n+n_fl, bs, u), c3 => Fa.Split.code(q, Fa.Atom.flat(fenv, a), n_fl, c3))) : BlocksLe(_, M);
          code.flat.kids(d, o, Fa.Env.levels(2n, n_fl, fenv), By.Env.with(kenv, [By.Know.load(1n), By.Know.load(1n)]), 2n+n_fl, bs, u, kk, False{}, M,
            hs_d, match.env.levels(2n, n_fl, fenv, kenv, 1n, henv), hbs,
-           Li.lin([By.Atom.price(a, kenv, 1n), By.Code.cost(d, 1n, 2n, By.Env.with(kenv, [By.Know.load(1n), By.Know.load(1n)]), kk, False{}), M],
-             [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{51n}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{0n}}, Li.Ex.v{1n}}}, Li.Ex.k{5200n}}, Li.Ex.v{2n}}],
-             Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{5200n}}, Li.Ex.v{2n}, {==}, (hM0, {==})))))
+           Li.le([By.Atom.price(a, kenv, 1n), By.Code.cost(d, 1n, 2n, By.Env.with(kenv, [By.Know.load(1n), By.Know.load(1n)]), kk, False{}), M], [Li.F{Li.P{Li.P{Li.C{51n}, Li.P{Li.M{3n, Li.V{0n}}, Li.V{1n}}}, Li.C{5200n}}, Li.V{2n}}], Li.P{Li.V{1n}, Li.C{5200n}}, Li.V{2n}, (hM0, {==})))))
     case Cd0.Code.unpair{+a, +d} hs_d hM0:
       +he1 = match.env.push(fenv, kenv, Fa.Sym.atom{Fl.Atom.loc{n_fl}}, By.Know.loc(1n), henv, Unit{})
       +he3 : MatchEnv(Fa.Env.levels(3n, n_fl, fenv), By.Env.with(kenv, [By.Know.loc(1n), By.Know.load(1n), By.Know.load(1n)])) =
@@ -4624,21 +4327,15 @@ def code.flat.kids(c: Cd0.Code, +o: Fa.Place, +fenv: Fa.Env(), +kenv: List<&2, B
           flat.with.bs(Fa.Code.flat(d, o, Fa.Env.levels(3n, n_fl, fenv), 3n+n_fl, bs, u), c3 => Fl.Code.unpair{Fa.Atom.flat(fenv, a), c3})) : BlocksLe(_, M);
          code.flat.kids(d, o, Fa.Env.levels(3n, n_fl, fenv), By.Env.with(kenv, [By.Know.loc(1n), By.Know.load(1n), By.Know.load(1n)]), 3n+n_fl, bs, u, kk, False{}, M,
            hs_d, he3, hbs,
-           Li.lin([By.Atom.price(a, kenv, 1n), By.Code.cost(d, 1n, 2n, By.Env.with(kenv, [By.Know.loc(1n), By.Know.load(1n), By.Know.load(1n)]), kk, False{}), M],
-             [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{64n}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{0n}}, Li.Ex.v{1n}}}, Li.Ex.k{5200n}}, Li.Ex.v{2n}}],
-             Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{5200n}}, Li.Ex.v{2n}, {==}, (hM0, {==})))))
+           Li.le([By.Atom.price(a, kenv, 1n), By.Code.cost(d, 1n, 2n, By.Env.with(kenv, [By.Know.loc(1n), By.Know.load(1n), By.Know.load(1n)]), kk, False{}), M], [Li.F{Li.P{Li.P{Li.C{64n}, Li.P{Li.M{3n, Li.V{0n}}, Li.V{1n}}}, Li.C{5200n}}, Li.V{2n}}], Li.P{Li.V{1n}, Li.C{5200n}}, Li.V{2n}, (hM0, {==})))))
     case Cd0.Code.data{+a, +d} hs_d hM0:
       test.kids(Fa.Atom.flat(fenv, a), v => Fl.Val.is_data(v), bs, u, z => Fa.Code.flat(d, o, fenv, n_fl, bs, u), c3 => Fl.Code.data{Fa.Atom.flat(fenv, a), c3}, M, hbs,
         code.flat.kids(d, o, fenv, kenv, n_fl, bs, u, kk, late, M, hs_d, henv, hbs,
-          Li.lin([By.Late(late, 1n, 2n), By.Atom.price(a, kenv, 1n), By.Code.cost(d, 1n, 2n, kenv, kk, late), M],
-            [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{13n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.k{5200n}}, Li.Ex.v{3n}}],
-            Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{5200n}}, Li.Ex.v{3n}, {==}, (hM0, {==}))))
+          Li.le([By.Late(late, 1n, 2n), By.Atom.price(a, kenv, 1n), By.Code.cost(d, 1n, 2n, kenv, kk, late), M], [Li.F{Li.P{Li.P{Li.C{13n}, Li.P{Li.V{0n}, Li.P{Li.V{1n}, Li.V{2n}}}}, Li.C{5200n}}, Li.V{3n}}], Li.P{Li.V{2n}, Li.C{5200n}}, Li.V{3n}, (hM0, {==}))))
     case Cd0.Code.rfl{+a, +d} hs_d hM0:
       test.kids(Fa.Atom.flat(fenv, a), v => Fa.Val.is_rfl(v), bs, u, z => Fa.Code.flat(d, o, fenv, n_fl, bs, u), c3 => Fl.Code.rfl{Fa.Atom.flat(fenv, a), c3}, M, hbs,
         code.flat.kids(d, o, fenv, kenv, n_fl, bs, u, kk, late, M, hs_d, henv, hbs,
-          Li.lin([By.Late(late, 1n, 2n), By.Atom.price(a, kenv, 1n), By.Code.cost(d, 1n, 2n, kenv, kk, late), M],
-            [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{14n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.k{5200n}}, Li.Ex.v{3n}}],
-            Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{5200n}}, Li.Ex.v{3n}, {==}, (hM0, {==}))))
+          Li.le([By.Late(late, 1n, 2n), By.Atom.price(a, kenv, 1n), By.Code.cost(d, 1n, 2n, kenv, kk, late), M], [Li.F{Li.P{Li.P{Li.C{14n}, Li.P{Li.V{0n}, Li.P{Li.V{1n}, Li.V{2n}}}}, Li.C{5200n}}, Li.V{3n}}], Li.P{Li.V{2n}, Li.C{5200n}}, Li.V{3n}, (hM0, {==}))))
     case Cd0.Code.mat{+a, +j, +h, +m} hp hM0:
       (hs_h, hs_m) = hp
       mat.kids(Fa.Atom.flat(fenv, a), By.Atom.know(a, kenv), j, h, m, o, fenv, kenv, n_fl, bs, u, kk, late, M,
@@ -4657,13 +4354,9 @@ def code.flat.kids(c: Cd0.Code, +o: Fa.Place, +fenv: Fa.Env(), +kenv: List<&2, B
       +ch = By.Code.cost(h, 1n, 2n, By.Env.with(kenv, By.Loads.know(r0, 1n)), kk, False{})
       +cm = By.Code.cost(m, 1n, 2n, kenv, kk, False{})
       +hMh : Le(Nat.add(ch, 5200n), M) =
-        Li.lin([By.Atom.price(a, kenv, 1n), By.Fields.cost(Nt.Special.of(j), r0, 1n), By.Tree.cost(Sl.Tree.named(j)), ch, cm, M],
-          [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{106n}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}}}, Li.Ex.k{5200n}}, Li.Ex.v{5n}}],
-          Li.Ex.add{Li.Ex.v{3n}, Li.Ex.k{5200n}}, Li.Ex.v{5n}, {==}, (hM0, {==}))
+        Li.le([By.Atom.price(a, kenv, 1n), By.Fields.cost(Nt.Special.of(j), r0, 1n), By.Tree.cost(Sl.Tree.named(j)), ch, cm, M], [Li.F{Li.P{Li.P{Li.C{106n}, Li.P{Li.M{3n, Li.V{0n}}, Li.P{Li.P{Li.V{1n}, Li.V{2n}}, Li.P{Li.V{3n}, Li.V{4n}}}}}, Li.C{5200n}}, Li.V{5n}}], Li.P{Li.V{3n}, Li.C{5200n}}, Li.V{5n}, (hM0, {==}))
       +hMm : Le(Nat.add(cm, 5200n), M) =
-        Li.lin([By.Atom.price(a, kenv, 1n), By.Fields.cost(Nt.Special.of(j), r0, 1n), By.Tree.cost(Sl.Tree.named(j)), ch, cm, M],
-          [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{106n}, Li.Ex.add{Li.Ex.mul{3n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}}}, Li.Ex.k{5200n}}, Li.Ex.v{5n}}],
-          Li.Ex.add{Li.Ex.v{4n}, Li.Ex.k{5200n}}, Li.Ex.v{5n}, {==}, (hM0, {==}))
+        Li.le([By.Atom.price(a, kenv, 1n), By.Fields.cost(Nt.Special.of(j), r0, 1n), By.Tree.cost(Sl.Tree.named(j)), ch, cm, M], [Li.F{Li.P{Li.P{Li.C{106n}, Li.P{Li.M{3n, Li.V{0n}}, Li.P{Li.P{Li.V{1n}, Li.V{2n}}, Li.P{Li.V{3n}, Li.V{4n}}}}}, Li.C{5200n}}, Li.V{5n}}], Li.P{Li.V{4n}, Li.C{5200n}}, Li.V{5n}, (hM0, {==}))
       apart.kids(Fa.Atom.flat(fenv, a), bs, u, z => Fa.Flat.or(Fa.Code.flat(h, o, Fa.Env.levels(r0, 1n+n_fl, fenv), Nat.add(r0, 1n+n_fl), bs, u), bs2 => u2 => Fa.Code.flat(m, o, fenv, 1n+n_fl, bs2, u2),
         fch => fcm => Fl.Code.norm{Fa.Atom.flat(fenv, a), Fl.Code.arm{Fl.Atom.loc{n_fl}, j, r0, fch, Fl.Code.stuck{}, fcm}}), M, hbs,
         flat.or.kids(Fa.Code.flat(h, o, Fa.Env.levels(r0, 1n+n_fl, fenv), Nat.add(r0, 1n+n_fl), bs, u), bs2 => u2 => Fa.Code.flat(m, o, fenv, 1n+n_fl, bs2, u2),
@@ -4691,17 +4384,11 @@ def fun.term.cost.lin(z: Pc.Size, o: Nv.Out, +k: List<&2, Word(8n)>, +v: Bk.Term
      Nat.add(Nat.mul(64n, Pg.Form.size.term(v)), 210n)):
   match z o hc:
     case Pc.Size.small{} Nv.Out{+s, +c, _, _, _} hc0:
-      Li.lin([Pc.Path.pay(True{}, Te.count(v), Pc.Size.small{}), By.Code.cost(c, 1n, 2n, [By.Know.nil{}, By.Know.at{2n}, By.Know.at{2n}], 2n, False{}), Pc.Charge(s), Pg.Form.size.term(v)],
-        [Li.Hy{1n, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{3n}}, Li.Ex.k{494n}}}],
-        Li.Ex.v{1n}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{3n}}, Li.Ex.k{210n}}, {==}, (hc0, {==}))
+      Li.le([Pc.Path.pay(True{}, Te.count(v), Pc.Size.small{}), By.Code.cost(c, 1n, 2n, [By.Know.nil{}, By.Know.at{2n}, By.Know.at{2n}], 2n, False{}), Pc.Charge(s), Pg.Form.size.term(v)], [Li.F{Li.P{Li.C{320n}, Li.P{Li.P{Li.V{0n}, Li.C{0n}}, Li.P{Li.V{1n}, Li.V{2n}}}}, Li.P{Li.M{64n, Li.V{3n}}, Li.C{494n}}}], Li.V{1n}, Li.P{Li.M{64n, Li.V{3n}}, Li.C{210n}}, (hc0, {==}))
     case Pc.Size.mid{} Nv.Out{+s, +c, _, _, _} hc0:
-      Li.lin([Pc.Path.pay(True{}, Te.count(v), Pc.Size.mid{}), By.Code.cost(c, 2n, 3n, [By.Know.nil{}, By.Know.at{2n}, By.Know.at{2n}], 2n, False{}), Pc.Charge(s), Pg.Form.size.term(v)],
-        [Li.Hy{1n, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{3n}}, Li.Ex.k{528n}}}],
-        Li.Ex.v{1n}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{3n}}, Li.Ex.k{210n}}, {==}, (hc0, {==}))
+      Li.le([Pc.Path.pay(True{}, Te.count(v), Pc.Size.mid{}), By.Code.cost(c, 2n, 3n, [By.Know.nil{}, By.Know.at{2n}, By.Know.at{2n}], 2n, False{}), Pc.Charge(s), Pg.Form.size.term(v)], [Li.F{Li.P{Li.C{320n}, Li.P{Li.P{Li.V{0n}, Li.C{0n}}, Li.P{Li.V{1n}, Li.V{2n}}}}, Li.P{Li.M{64n, Li.V{3n}}, Li.C{528n}}}], Li.V{1n}, Li.P{Li.M{64n, Li.V{3n}}, Li.C{210n}}, (hc0, {==}))
     case Pc.Size.large{} Nv.Out{+s, +c, _, _, _} hc0:
-      Li.lin([Pc.Path.pay(True{}, Te.count(v), Pc.Size.large{}), By.Code.cost(c, 5n, 5n, [By.Know.nil{}, By.Know.at{2n}, By.Know.at{2n}], 2n, False{}), Pc.Charge(s), Pg.Form.size.term(v)],
-        [Li.Hy{1n, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{3n}}, Li.Ex.k{419n}}}],
-        Li.Ex.v{1n}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{3n}}, Li.Ex.k{210n}}, {==}, (hc0, {==}))
+      Li.le([Pc.Path.pay(True{}, Te.count(v), Pc.Size.large{}), By.Code.cost(c, 5n, 5n, [By.Know.nil{}, By.Know.at{2n}, By.Know.at{2n}], 2n, False{}), Pc.Charge(s), Pg.Form.size.term(v)], [Li.F{Li.P{Li.C{320n}, Li.P{Li.P{Li.V{0n}, Li.C{0n}}, Li.P{Li.V{1n}, Li.V{2n}}}}, Li.P{Li.M{64n, Li.V{3n}}, Li.C{419n}}}], Li.V{1n}, Li.P{Li.M{64n, Li.V{3n}}, Li.C{210n}}, (hc0, {==}))
 
 def fun.term.cost(+sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>, +v: Bk.Term, +z: Pc.Size) ->
   Le(By.Code.cost(Nv.Out.code(Nv.Term.out(sg, v, Nil{}, Some{k}, None{}, [Nv.Pend.arg{False{}}])), Pc.Size.r(z), Pc.Size.o(z), [By.Know.nil{}, By.Know.at{2n}, By.Know.at{2n}], 2n, False{}),
@@ -4718,17 +4405,11 @@ def run.term.cost.lin(z: Pc.Size, o: Nv.Out, +k: List<&2, Word(8n)>, +v: Bk.Term
      Nat.add(Nat.mul(64n, Pg.Form.size.term(v)), 214n)):
   match z o hc:
     case Pc.Size.small{} Nv.Out{+s, +c, _, _, _} hc0:
-      Li.lin([By.Code.cost(c, 1n, 2n, [By.Know.nil{}, By.Know.nil{}, By.Know.nil{}], 2n, False{}), Pc.Charge(s), Pg.Form.size.term(v)],
-        [Li.Hy{1n, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{2n}}, Li.Ex.k{396n}}}],
-        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{2n}}, Li.Ex.k{214n}}, {==}, (hc0, {==}))
+      Li.le([By.Code.cost(c, 1n, 2n, [By.Know.nil{}, By.Know.nil{}, By.Know.nil{}], 2n, False{}), Pc.Charge(s), Pg.Form.size.term(v)], [Li.F{Li.P{Li.C{320n}, Li.P{Li.C{0n}, Li.P{Li.V{0n}, Li.V{1n}}}}, Li.P{Li.M{64n, Li.V{2n}}, Li.C{396n}}}], Li.V{0n}, Li.P{Li.M{64n, Li.V{2n}}, Li.C{214n}}, (hc0, {==}))
     case Pc.Size.mid{} Nv.Out{+s, +c, _, _, _} hc0:
-      Li.lin([By.Code.cost(c, 2n, 3n, [By.Know.nil{}, By.Know.nil{}, By.Know.nil{}], 2n, False{}), Pc.Charge(s), Pg.Form.size.term(v)],
-        [Li.Hy{1n, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{2n}}, Li.Ex.k{406n}}}],
-        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{2n}}, Li.Ex.k{214n}}, {==}, (hc0, {==}))
+      Li.le([By.Code.cost(c, 2n, 3n, [By.Know.nil{}, By.Know.nil{}, By.Know.nil{}], 2n, False{}), Pc.Charge(s), Pg.Form.size.term(v)], [Li.F{Li.P{Li.C{320n}, Li.P{Li.C{0n}, Li.P{Li.V{0n}, Li.V{1n}}}}, Li.P{Li.M{64n, Li.V{2n}}, Li.C{406n}}}], Li.V{0n}, Li.P{Li.M{64n, Li.V{2n}}, Li.C{214n}}, (hc0, {==}))
     case Pc.Size.large{} Nv.Out{+s, +c, _, _, _} hc0:
-      Li.lin([By.Code.cost(c, 5n, 5n, [By.Know.nil{}, By.Know.nil{}, By.Know.nil{}], 2n, False{}), Pc.Charge(s), Pg.Form.size.term(v)],
-        [Li.Hy{1n, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{2n}}, Li.Ex.k{534n}}}],
-        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{2n}}, Li.Ex.k{214n}}, {==}, (hc0, {==}))
+      Li.le([By.Code.cost(c, 5n, 5n, [By.Know.nil{}, By.Know.nil{}, By.Know.nil{}], 2n, False{}), Pc.Charge(s), Pg.Form.size.term(v)], [Li.F{Li.P{Li.C{320n}, Li.P{Li.C{0n}, Li.P{Li.V{0n}, Li.V{1n}}}}, Li.P{Li.M{64n, Li.V{2n}}, Li.C{534n}}}], Li.V{0n}, Li.P{Li.M{64n, Li.V{2n}}, Li.C{214n}}, (hc0, {==}))
 
 def run.term.cost(+sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>, +v: Bk.Term, +z: Pc.Size) ->
   Le(By.Code.cost(Nv.Out.code(Nv.Term.out(sg, v, Nil{}, Some{k}, None{}, Nil{})), Pc.Size.r(z), Pc.Size.o(z), [By.Know.nil{}, By.Know.nil{}, By.Know.nil{}], 2n, False{}),
@@ -4801,20 +4482,16 @@ def args.zip.len(ds: List<&2, Bool>, xs: List<&2, Fl.Atom>) -> Le(List.length(&2
     case Con{_, +ds2} Nil{}:
       le.zero(Nat.mul(2n, 1n+List.length(&2, Bool, ds2)))
     case Con{_, +ds2} Con{_, +xs2}:
-      Li.lin([List.length(&2, Fl.Atom, Fa.Args.zip(ds2, xs2)), List.length(&2, Bool, ds2)],
-        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.mul{2n, Li.Ex.v{1n}}}],
-        Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}, {==}, (args.zip.len(ds2, xs2), {==}))
+      Li.le([List.length(&2, Fl.Atom, Fa.Args.zip(ds2, xs2)), List.length(&2, Bool, ds2)], [Li.F{Li.V{0n}, Li.M{2n, Li.V{1n}}}], Li.P{Li.C{2n}, Li.V{0n}}, Li.M{2n, Li.P{Li.C{1n}, Li.V{1n}}}, (args.zip.len(ds2, xs2), {==}))
 
 def args.code.le(+k: List<&2, Word(8n)>, +ds: List<&2, Bool>, +xs: List<&2, Fl.Atom>, +n_fl: Nat, +senv: Sl.Env, +kf: Nt.Exp, +n_loc: Nat, +M: Nat,
   hsenv: EnvS(senv), hkf: Le(Exp.s(kf), 1n), hds: Le(List.length(&2, Bool, ds), 19n), hnl: Le(n_loc, 20n), h8192: Le(8192n, M)) ->
   CodeGenLe(Fa.Args.code(k, ds, xs, n_fl), senv, kf, n_loc, M):
   atoms.list.own.step(Fa.Args.zip(ds, xs), n_fl, Nt.Fn.tree(k), senv, kf, n_loc, M, hsenv, hkf,
-    Li.lin([n_loc, List.length(&2, Fl.Atom, Fa.Args.zip(ds, xs)), List.length(&2, Bool, ds), M],
-      [Li.Hy{16n, Li.Ex.v{0n}, Li.Ex.k{20n}},
-       Li.Hy{16n, Li.Ex.v{1n}, Li.Ex.mul{2n, Li.Ex.v{2n}}},
-       Li.Hy{32n, Li.Ex.v{2n}, Li.Ex.k{19n}},
-       Li.Hy{1n, Li.Ex.k{8192n}, Li.Ex.v{3n}}],
-      Li.Ex.mul{16n, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.k{2n}}}, Li.Ex.v{3n}, {==}, (hnl, (args.zip.len(ds, xs), (hds, (h8192, {==}))))))
+    Li.le([n_loc, List.length(&2, Fl.Atom, Fa.Args.zip(ds, xs)), List.length(&2, Bool, ds), M], [Li.W{16n, Li.V{0n}, Li.C{20n}},
+       Li.W{16n, Li.V{1n}, Li.M{2n, Li.V{2n}}},
+       Li.W{32n, Li.V{2n}, Li.C{19n}},
+       Li.F{Li.C{8192n}, Li.V{3n}}], Li.M{16n, Li.P{Li.P{Li.V{0n}, Li.V{1n}}, Li.C{2n}}}, Li.V{3n}, (hnl, (args.zip.len(ds, xs), (hds, (h8192, {==}))))))
 
 def val.code.le(last: Bool, +k: List<&2, Word(8n)>, +i: Nat, +all: List<&2, Bool>, +senv: Sl.Env, +nl: Nat, +M: Nat,
   hsenv: EnvS(senv), hnl4: Le(nl, 4n), hall: Le(List.length(&2, Bool, all), 19n), h8192: Le(8192n, M)) ->
@@ -4824,8 +4501,7 @@ def val.code.le(last: Bool, +k: List<&2, Word(8n)>, +i: Nat, +all: List<&2, Bool
       +r => hr =>
         jump.put.le(Sl.Atom.exps.then(senv, Fa.Vals.atoms(i), [Nt.Exp.loc{2n}]), Cd.Word32.fn{Nt.Fn.call(k)}, 0n, nl, r, M,
           all.s1.app(Sl.Atom.exps(senv, Fa.Vals.atoms(i)), [Nt.Exp.loc{2n}], atom.exps.s1(senv, Fa.Vals.atoms(i), hsenv), ({==}, Unit{})),
-          Li.lin([nl, M], [Li.Hy{16n, Li.Ex.v{0n}, Li.Ex.k{4n}}, Li.Hy{1n, Li.Ex.k{8192n}, Li.Ex.v{1n}}],
-            Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}, {==}, (hnl4, (h8192, {==}))), hr)
+          Li.le([nl, M], [Li.W{16n, Li.V{0n}, Li.C{4n}}, Li.F{Li.C{8192n}, Li.V{1n}}], Li.M{16n, Li.P{Li.C{2n}, Li.V{0n}}}, Li.V{1n}, (hnl4, (h8192, {==}))), hr)
     case False{}:
       args.code.le(k, all, Fa.Vals.atoms(i), 1n+i, senv, Nt.Exp.loc{2n}, nl, M, hsenv, {==}, hall, K.le.trans(nl, 4n, 20n, hnl4, {==}), h8192)
 
@@ -4840,11 +4516,9 @@ def vals.blocks.le(ds: List<&2, Bool>, +k: List<&2, Word(8n)>, +i: Nat, +all: Li
       +senv = Sl.Env.of(Sl.Held.env(1n+i, Nt.Exp.loc{1n}, 0n, 1n))
       +hsenv : EnvS(senv) = env.with.s1(Sl.Held.env(1n+i, Nt.Exp.loc{1n}, 0n, 1n), Sl.Env{0n, Nil{}}, held.env.s1(1n+i, Nt.Exp.loc{1n}, 0n, 1n, {==}), Unit{})
       +hnl2 : Le(Nat.mul(16n, 2n+nl), M) =
-        Li.lin([nl, M], [Li.Hy{16n, Li.Ex.v{0n}, Li.Ex.k{4n}}, Li.Hy{1n, Li.Ex.k{8192n}, Li.Ex.v{1n}}],
-          Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}, {==}, (hnl4, (h8192, {==})))
+        Li.le([nl, M], [Li.W{16n, Li.V{0n}, Li.C{4n}}, Li.F{Li.C{8192n}, Li.V{1n}}], Li.M{16n, Li.P{Li.C{2n}, Li.V{0n}}}, Li.V{1n}, (hnl4, (h8192, {==})))
       +hr : TopLe(Cd.Out{0, nl, Nil{}}, M) =
-        Li.lin([nl, M], [Li.Hy{16n, Li.Ex.v{0n}, Li.Ex.k{4n}}, Li.Hy{1n, Li.Ex.k{8192n}, Li.Ex.v{1n}}],
-          Li.Ex.mul{16n, Li.Ex.v{0n}}, Li.Ex.v{1n}, {==}, (hnl4, (h8192, {==})))
+        Li.le([nl, M], [Li.W{16n, Li.V{0n}, Li.C{4n}}, Li.F{Li.C{8192n}, Li.V{1n}}], Li.M{16n, Li.V{0n}}, Li.V{1n}, (hnl4, (h8192, {==})))
       +hb : Le(Nat.mul(16n, BlockTop(Fl.Block{Nt.Fn.value(k, i), Fl.Way.fun{d}, 1n+i, Fa.Val.code(Fa.Bools.is_nil(rest), k, i, all)})), M) =
         gen.fun.le(Sl.Code.gen(Fa.Val.code(Fa.Bools.is_nil(rest), k, i, all), senv, Nt.Exp.loc{2n}, nl), Nt.Fn.value(k, i), nl, M, hnl2,
           val.code.le(Fa.Bools.is_nil(rest), k, i, all, senv, nl, M, hsenv, hnl4, hall, h8192, Cd.Out{0, nl, Nil{}}, hr))
@@ -4905,7 +4579,7 @@ def side.blocks.le(s: Nt.Side, g: Nv.Sig, +fd: Bool, +sg: Nm.Trie<Nv.Sig>, +ns: 
   match s g:
     case Nt.Side.call{} Nv.Sig.fun{+n_ar}:
       +M = Nat.add(Nat.mul(64n, S), 8192n)
-      +h8192 : Le(8192n, M) = Li.lin([S], Nil{}, Li.Ex.k{8192n}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{0n}}, Li.Ex.k{8192n}}, {==}, {==})
+      +h8192 : Le(8192n, M) = Li.le([S], Nil{}, Li.C{8192n}, Li.P{Li.M{64n, Li.V{0n}}, Li.C{8192n}}, {==})
       +c0 : Cd0.Code = Cd0.Code.cut{[Cd0.Atom.nil{}, Cd0.Atom.loc{0n}, Cd0.Atom.loc{0n}], Nv.Out.code(Nv.Term.out(sg, v, Nil{}, Some{k}, None{}, [Nv.Pend.arg{False{}}]))}
       %Equal.sym(Cd0.Def, Who.Def.with(fd, Cd0.Def.fun{k, Nv.Term.is_dead_fun(v), c0}), Cd0.Def.fun{k, Nv.Term.is_dead_fun(v), Who.Code.with(fd, c0)}, def.with.fun(fd, k, Nv.Term.is_dead_fun(v), c0)) :
         BlocksLe(Fa.Def.call(ns, ds0, _), M)
@@ -4914,14 +4588,14 @@ def side.blocks.le(s: Nt.Side, g: Nv.Sig, +fd: Bool, +sg: Nm.Trie<Nv.Sig>, +ns: 
       +hsenv : EnvS(senv) = env.with.s1(Sl.Exp.locs(n, 0n, Nil{}), Sl.Env{0n, Nil{}}, exp.locs.s1(n, 0n, Nil{}, Unit{}), Unit{})
       +hn20 : Le(1n+n, 20n) = hds0
       +hn2 : Le(Nat.mul(16n, 2n+(1n+n)), M) =
-        Li.lin([n, S], [Li.Hy{16n, Li.Ex.v{0n}, Li.Ex.k{19n}}], Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{1n}}, Li.Ex.k{8192n}}, {==}, (hds0, {==}))
+        Li.le([n, S], [Li.W{16n, Li.V{0n}, Li.C{19n}}], Li.M{16n, Li.P{Li.C{3n}, Li.V{0n}}}, Li.P{Li.M{64n, Li.V{1n}}, Li.C{8192n}}, (hds0, {==}))
       +hr : TopLe(Cd.Out{0, 1n+n, Nil{}}, M) =
-        Li.lin([n, S], [Li.Hy{16n, Li.Ex.v{0n}, Li.Ex.k{19n}}], Li.Ex.mul{16n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{1n}}, Li.Ex.k{8192n}}, {==}, (hds0, {==}))
+        Li.le([n, S], [Li.W{16n, Li.V{0n}, Li.C{19n}}], Li.M{16n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.P{Li.M{64n, Li.V{1n}}, Li.C{8192n}}, (hds0, {==}))
       (gen.fun.le(Sl.Code.gen(Fa.Args.code(k, ds0, Fa.Atoms.levels(n, 0n), n), senv, Nt.Exp.loc{n}, 1n+n), Nt.Fn.call(k), 1n+n, M, hn2,
         args.code.le(k, ds0, Fa.Atoms.levels(n, 0n), n, senv, Nt.Exp.loc{n}, 1n+n, M, hsenv, {==}, hds0, hn20, h8192, Cd.Out{0, 1n+n, Nil{}}, hr)), Unit{})
     case Nt.Side.call{} Nv.Sig.run{}:
       +M = Nat.add(Nat.mul(64n, S), 8192n)
-      +h8192 : Le(8192n, M) = Li.lin([S], Nil{}, Li.Ex.k{8192n}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{0n}}, Li.Ex.k{8192n}}, {==}, {==})
+      +h8192 : Le(8192n, M) = Li.le([S], Nil{}, Li.C{8192n}, Li.P{Li.M{64n, Li.V{0n}}, Li.C{8192n}}, {==})
       +c0 : Cd0.Code = Cd0.Code.cut{[Cd0.Atom.nil{}, Cd0.Atom.nil{}, Cd0.Atom.nil{}], Nv.Out.code(Nv.Term.out(sg, v, Nil{}, Some{k}, None{}, Nil{}))}
       +cw = Who.Code.with(fd, c0)
       %Equal.sym(Cd0.Def, Who.Def.with(fd, Cd0.Def.run{k, c0}), Cd0.Def.run{k, cw}, def.with.run(fd, k, c0)) :
@@ -4942,23 +4616,19 @@ def side.blocks.le(s: Nt.Side, g: Nv.Sig, +fd: Bool, +sg: Nm.Trie<Nv.Sig>, +ns: 
           K.le.trans(48n, 8192n, M, {==}, h8192),
           code.flat.own(cw, pl, fenv, [By.Know.nil{}], 0n, Nil{}, 1n, 2n, False{}, Sl.Env{0n, Nil{}}, Nt.Exp.loc{0n}, 1n, M,
             hslim, henv, Unit{}, {==}, {==},
-            Li.lin([By.Code.cost(cw, 5n, 5n, [By.Know.nil{}], 2n, False{}), Pg.Form.size.term(v), S],
-              [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{1n}}, Li.Ex.k{214n}}}, Li.Hy{64n, Li.Ex.v{1n}, Li.Ex.v{2n}}],
-              Li.Ex.add{Li.Ex.k{112n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{2n}}, Li.Ex.k{8192n}}, {==}, (hc5, (hvS, {==}))),
+            Li.le([By.Code.cost(cw, 5n, 5n, [By.Know.nil{}], 2n, False{}), Pg.Form.size.term(v), S], [Li.F{Li.V{0n}, Li.P{Li.M{64n, Li.V{1n}}, Li.C{214n}}}, Li.W{64n, Li.V{1n}, Li.V{2n}}], Li.P{Li.C{112n}, Li.V{0n}}, Li.P{Li.M{64n, Li.V{2n}}, Li.C{8192n}}, (hc5, (hvS, {==}))),
             Cd.Out{0, 1n, Nil{}}, K.le.trans(16n, 8192n, M, {==}, h8192)))
       +hkids : BlocksLe(Flat.bs(rf), M) =
         code.flat.kids(cw, pl, fenv, [By.Know.nil{}], 0n, Nil{}, 1n, 2n, False{}, M, hslim, henv, Unit{},
-          Li.lin([By.Code.cost(cw, 1n, 2n, [By.Know.nil{}], 2n, False{}), Pg.Form.size.term(v), S],
-            [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{1n}}, Li.Ex.k{214n}}}, Li.Hy{64n, Li.Ex.v{1n}, Li.Ex.v{2n}}],
-            Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{5200n}}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{2n}}, Li.Ex.k{8192n}}, {==}, (hc1, (hvS, {==}))))
+          Li.le([By.Code.cost(cw, 1n, 2n, [By.Know.nil{}], 2n, False{}), Pg.Form.size.term(v), S], [Li.F{Li.V{0n}, Li.P{Li.M{64n, Li.V{1n}}, Li.C{214n}}}, Li.W{64n, Li.V{1n}, Li.V{2n}}], Li.P{Li.V{0n}, Li.C{5200n}}, Li.P{Li.M{64n, Li.V{2n}}, Li.C{8192n}}, (hc1, (hvS, {==}))))
       flat.blocks.le(rf, Nt.Fn.call(k), 0n, Nil{}, M, hmain, hkids, Unit{})
     case Nt.Side.value{} +g0:
       +M = Nat.add(Nat.mul(64n, S), 8192n)
-      +h8192 : Le(8192n, M) = Li.lin([S], Nil{}, Li.Ex.k{8192n}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{0n}}, Li.Ex.k{8192n}}, {==}, {==})
+      +h8192 : Le(8192n, M) = Li.le([S], Nil{}, Li.C{8192n}, Li.P{Li.M{64n, Li.V{0n}}, Li.C{8192n}}, {==})
       vals.blocks.le(ds0, Cd0.Def.name(Who.Def.with(fd, Nv.Def.code.of(g0, sg, k, v))), 0n, ds0, M, hds0, h8192)
     case Nt.Side.tree{} Nv.Sig.fun{+n_ar}:
       +M = Nat.add(Nat.mul(64n, S), 8192n)
-      +h8192 : Le(8192n, M) = Li.lin([S], Nil{}, Li.Ex.k{8192n}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{0n}}, Li.Ex.k{8192n}}, {==}, {==})
+      +h8192 : Le(8192n, M) = Li.le([S], Nil{}, Li.C{8192n}, Li.P{Li.M{64n, Li.V{0n}}, Li.C{8192n}}, {==})
       +c0 : Cd0.Code = Cd0.Code.cut{[Cd0.Atom.nil{}, Cd0.Atom.loc{0n}, Cd0.Atom.loc{0n}], Nv.Out.code(Nv.Term.out(sg, v, Nil{}, Some{k}, None{}, [Nv.Pend.arg{False{}}]))}
       +cw = Who.Code.with(fd, c0)
       %Equal.sym(Cd0.Def, Who.Def.with(fd, Cd0.Def.fun{k, Nv.Term.is_dead_fun(v), c0}), Cd0.Def.fun{k, Nv.Term.is_dead_fun(v), cw}, def.with.fun(fd, k, Nv.Term.is_dead_fun(v), c0)) :
@@ -4980,15 +4650,11 @@ def side.blocks.le(s: Nt.Side, g: Nv.Sig, +fd: Bool, +sg: Nm.Trie<Nv.Sig>, +ns: 
           K.le.trans(64n, 8192n, M, {==}, h8192),
           code.flat.own(cw, pl, fenv, [By.Know.at{2n}], 1n, Nil{}, 4n, 2n, False{}, senv, Nt.Exp.loc{1n}, 2n, M,
             hslim, henv, ({==}, Unit{}), {==}, {==},
-            Li.lin([By.Code.cost(cw, 5n, 5n, [By.Know.at{2n}], 2n, False{}), Pg.Form.size.term(v), S],
-              [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{1n}}, Li.Ex.k{210n}}}, Li.Hy{64n, Li.Ex.v{1n}, Li.Ex.v{2n}}],
-              Li.Ex.add{Li.Ex.k{128n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{2n}}, Li.Ex.k{8192n}}, {==}, (hc5, (hvS, {==}))),
+            Li.le([By.Code.cost(cw, 5n, 5n, [By.Know.at{2n}], 2n, False{}), Pg.Form.size.term(v), S], [Li.F{Li.V{0n}, Li.P{Li.M{64n, Li.V{1n}}, Li.C{210n}}}, Li.W{64n, Li.V{1n}, Li.V{2n}}], Li.P{Li.C{128n}, Li.V{0n}}, Li.P{Li.M{64n, Li.V{2n}}, Li.C{8192n}}, (hc5, (hvS, {==}))),
             Cd.Out{0, 2n, Nil{}}, K.le.trans(32n, 8192n, M, {==}, h8192)))
       +hkids : BlocksLe(Flat.bs(rf), M) =
         code.flat.kids(cw, pl, fenv, [By.Know.at{2n}], 1n, Nil{}, 4n, 2n, False{}, M, hslim, henv, Unit{},
-          Li.lin([By.Code.cost(cw, 1n, 2n, [By.Know.at{2n}], 2n, False{}), Pg.Form.size.term(v), S],
-            [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{1n}}, Li.Ex.k{210n}}}, Li.Hy{64n, Li.Ex.v{1n}, Li.Ex.v{2n}}],
-            Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{5200n}}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{2n}}, Li.Ex.k{8192n}}, {==}, (hc1, (hvS, {==}))))
+          Li.le([By.Code.cost(cw, 1n, 2n, [By.Know.at{2n}], 2n, False{}), Pg.Form.size.term(v), S], [Li.F{Li.V{0n}, Li.P{Li.M{64n, Li.V{1n}}, Li.C{210n}}}, Li.W{64n, Li.V{1n}, Li.V{2n}}], Li.P{Li.V{0n}, Li.C{5200n}}, Li.P{Li.M{64n, Li.V{2n}}, Li.C{8192n}}, (hc1, (hvS, {==}))))
       +hthen : BlocksLe([Fa.Block.pap(k, False{}), Fa.Block.pap(k, True{}), Fl.Block{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Way.frame{}, 1n, Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}}], M) =
         (K.le.trans(Nat.mul(16n, BlockTop(Fa.Block.pap(k, False{}))), 8192n, M, block.pap.top(k, False{}), h8192),
           (K.le.trans(Nat.mul(16n, BlockTop(Fa.Block.pap(k, True{}))), 8192n, M, block.pap.top(k, True{}), h8192),
@@ -5134,14 +4800,12 @@ def MaybeSizeLe(m: Maybe<&2, Bk.Def>, S: Nat) -> Data:
 def def.core.size(d0: Bk.Def, +rest: List<&2, Bk.Def>) -> Le(Pg.Form.size.term(Pl.Def.term(Bd.Def.core(d0))), Pg.Form.size.defs(Con{d0, rest})):
   match d0:
     case Bk.Def{+k, +T, +v, _}:
-      Li.lin([Pg.Form.size.name(k), Pg.Form.size.term(T), Pg.Form.size.term(v), Pg.Form.size.defs(rest)], Nil{},
-        Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{5n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{7n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}}, Li.Ex.v{3n}}}, {==}, {==})
+      Li.le([Pg.Form.size.name(k), Pg.Form.size.term(T), Pg.Form.size.term(v), Pg.Form.size.defs(rest)], Nil{}, Li.V{2n}, Li.P{Li.C{5n}, Li.P{Li.P{Li.C{7n}, Li.P{Li.C{3n}, Li.P{Li.V{0n}, Li.P{Li.V{1n}, Li.V{2n}}}}}, Li.V{3n}}}, {==})
 
 def defs.tail.size(d0: Bk.Def, +rest: List<&2, Bk.Def>) -> Le(Pg.Form.size.defs(rest), Pg.Form.size.defs(Con{d0, rest})):
   match d0:
     case Bk.Def{+k, +T, +v, _}:
-      Li.lin([Pg.Form.size.name(k), Pg.Form.size.term(T), Pg.Form.size.term(v), Pg.Form.size.defs(rest)], Nil{},
-        Li.Ex.v{3n}, Li.Ex.add{Li.Ex.k{5n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{7n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}}, Li.Ex.v{3n}}}, {==}, {==})
+      Li.le([Pg.Form.size.name(k), Pg.Form.size.term(T), Pg.Form.size.term(v), Pg.Form.size.defs(rest)], Nil{}, Li.V{3n}, Li.P{Li.C{5n}, Li.P{Li.P{Li.C{7n}, Li.P{Li.C{3n}, Li.P{Li.V{0n}, Li.P{Li.V{1n}, Li.V{2n}}}}}, Li.V{3n}}}, {==})
 
 def maybe.size.mono(m: Maybe<&2, Bk.Def>, +a: Nat, +b: Nat, h: MaybeSizeLe(m, a), hab: Le(a, b)) -> MaybeSizeLe(m, b):
   match m h:
@@ -5288,7 +4952,7 @@ def start.bodies.le(+sg: Nm.Trie<Nv.Sig>, +ifs: Nm.Trie<Bd.Iface>, +fd: Bool, +S
   +raw = K.p2.snd(Le(8n, 64n), BodiesLe.raw(Ls.Funs.bodies(Sl.Blocks.each(bs), Nil{}), 64n),
     bodies.le.top(Ls.Funs.bodies(Sl.Blocks.each(bs), Nil{}), 8n, 64n, start.ref.top(Nm.Trie.get(Nv.Sig, Pg.Program.name.main(), sg), ns)))
   bodies.raw.to.le(Ls.Funs.bodies(Sl.Blocks.each(bs), Nil{}), 64n, M, raw,
-    Li.lin([S], Nil{}, Li.Ex.k{1024n}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{0n}}, Li.Ex.k{8192n}}, {==}, {==}))
+    Li.le([S], Nil{}, Li.C{1024n}, Li.P{Li.M{64n, Li.V{0n}}, Li.C{8192n}}, {==}))
 
 def base.bodies.le(+rs: List<&2, Nt.Fun>, +sg: Nm.Trie<Nv.Sig>, +ifs: Nm.Trie<Bd.Iface>, +fd: Bool, +S: Nat,
   hrt0: Le(Lk.Bodies.top(Ls.Funs.bodies(rs, Nil{}), 8n), 64n)) ->
@@ -5300,7 +4964,7 @@ def base.bodies.le(+rs: List<&2, Nt.Fun>, +sg: Nm.Trie<Nv.Sig>, +ifs: Nm.Trie<Bd
     bodies.le.top(Ls.Funs.bodies(rs, Nil{}), 8n, 64n, hrt0))
   +hrt : BodiesLe(Ls.Funs.bodies(rs, Nil{}), M) =
     bodies.raw.to.le(Ls.Funs.bodies(rs, Nil{}), 64n, M, raw,
-      Li.lin([S], Nil{}, Li.Ex.k{1024n}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{0n}}, Li.Ex.k{8192n}}, {==}, {==}))
+      Li.le([S], Nil{}, Li.C{1024n}, Li.P{Li.M{64n, Li.V{0n}}, Li.C{8192n}}, {==}))
   bodies.le.app(Ls.Funs.bodies(rs, Nil{}), st, M, hrt, start.bodies.le(sg, ifs, fd, S))
 
 def source.top.le.of(+rs: List<&2, Nt.Fun>, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>,
@@ -5317,7 +4981,7 @@ def source.top.le.of(+rs: List<&2, Nt.Fun>, +ds: List<&2, Bk.Def>, +hs: List<&2,
   +bs = Ls.Parts.bodies(Ss.Parts.native(Bup.Homes.parts(hs, t, Bd.Known{0n, sg, ifs, fd})), base)
   +hbs : BodiesLe(bs, M) =
     parts.bodies.le(hs, ds, sg, ifs, fd, t, base, {==}, base.bodies.le(rs, sg, ifs, fd, S, hrt0))
-  bodies.top.le(bs, 8n, M, Li.lin([S], Nil{}, Li.Ex.k{128n}, Li.Ex.add{Li.Ex.mul{64n, Li.Ex.v{0n}}, Li.Ex.k{8192n}}, {==}, {==}), hbs)
+  bodies.top.le(bs, 8n, M, Li.le([S], Nil{}, Li.C{128n}, Li.P{Li.M{64n, Li.V{0n}}, Li.C{8192n}}, {==}), hbs)
 
 def prog.source.eq(+ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>) ->
   {Ss.Prog.source(Bup.Book.prog(0n, ds, hs)) == Rup.Source{Rt.Runtime.funs.of(Rt.Layout.main()), Sl.Home.funs(Bup.Start.blocks(Bd.Known.of(0n, ds))), Ss.Parts.native(Bup.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))} : Rup.Source}:

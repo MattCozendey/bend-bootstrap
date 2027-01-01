@@ -12,7 +12,8 @@ import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
 import ../../Naive/proofs/kit.bend as Nk
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/kit.bend as Kt
+import ../../../Shared/proofs/lin.bend as Li
 import ../../../Shared/proofs/limits.bend as Lm
 import ../impl.bend as Dr
 import ./den.bend as D
@@ -64,7 +65,7 @@ def ever.less(+x: R.Cx, +w: Nat, +v: Nat, h: R.Ever(x, w), l: Li.Le(v, w)) -> R.
   (first, h2) = h1
   (+u, h3) = h2
   (a, le) = h3
-  (n, (first, (u, (a, Li.lin([v, w, u], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.v{2n}}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.v{2n}}, {==}, (l, le, {==}))))))
+  (n, (first, (u, (a, Li.le([v, w, u], [Li.F{Li.V{0n}, Li.V{1n}}, Li.F{Li.V{1n}, Li.P{Li.C{8n}, Li.V{2n}}}], Li.V{0n}, Li.P{Li.C{8n}, Li.V{2n}}, (l, le, {==}))))))
 
 def gt.of(a: Nat, b: Nat, h: {Nat.is_le(a, b) == False{} : Bool}) -> Li.Le(1n+b, a):
   match a:
@@ -77,7 +78,7 @@ def gt.of(a: Nat, b: Nat, h: {Nat.is_le(a, b) == False{} : Bool}) -> Li.Le(1n+b,
     case 1n+ap:
       match b:
         case 0n:
-          Li.le.zero(ap)
+          Kt.le.of_zero(ap)
         case 1n+bp:
           gt.of(ap, bp, h)
 
@@ -108,9 +109,7 @@ def ever.big(fits: Bool, +n: Nat, +x: R.Cx, +i: Nat, +m: Nat, f: R.Few(Nt.Number
     case False{}:
       (+w, f1) = f
       (a, le) = f1
-      ever.less(x, w, n, a, Li.lin([n, Nat.double(n), w, Nat.double(i), Nat.double(m)],
-        [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{3n}}, Li.Ex.v{4n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{4n}}, Li.Ex.v{0n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}],
-        Li.Ex.v{0n}, Li.Ex.v{2n}, {==}, (le, (S.double.lt(i, m, l), (fits.gt(Nat.is_le(n, Nat.double(m)), n, Nat.double(m), {==}, sh, e), (double.two(n), {==}))))))
+      ever.less(x, w, n, a, Li.le([n, Nat.double(n), w, Nat.double(i), Nat.double(m)], [Li.F{Li.V{1n}, Li.P{Li.V{2n}, Li.V{3n}}}, Li.F{Li.P{Li.C{2n}, Li.V{3n}}, Li.V{4n}}, Li.F{Li.P{Li.C{1n}, Li.V{4n}}, Li.V{0n}}, Li.F{Li.P{Li.V{0n}, Li.V{0n}}, Li.V{1n}}], Li.V{0n}, Li.V{2n}, (le, (S.double.lt(i, m, l), (fits.gt(Nat.is_le(n, Nat.double(m)), n, Nat.double(m), {==}, sh, e), (double.two(n), {==}))))))
 
 # a Nat with the name i, in a table of the m names that is short, was held when no word
 # holds it

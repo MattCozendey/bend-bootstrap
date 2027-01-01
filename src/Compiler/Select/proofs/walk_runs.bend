@@ -10,7 +10,7 @@ import ../../Flow/impl.bend as Fl
 import ../impl.bend as Sl
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
-import ../../Runtime/proofs/gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ../../Runtime/proofs/gc_steps.bend as Gt
 import ../../Runtime/proofs/gc_num.bend as Nu
 import ../../Runtime/proofs/arr_spec.bend as A
@@ -42,13 +42,13 @@ import ./sim_row.bend as Sw
 def big.of(+m: Nat) -> Gc.Le(1n+Nat.add(m, Nat.add(m, 8n)), Nat.add(64n, Nat.double(Nat.double(m)))):
   %Equal.sym(Nat, Nat.double(m), Nat.add(m, m), Nu.double.add(m)) : Gc.Le(1n+Nat.add(m, Nat.add(m, 8n)), Nat.add(64n, Nat.double(_)))
   %Equal.sym(Nat, Nat.double(Nat.add(m, m)), Nat.add(Nat.add(m, m), Nat.add(m, m)), Nu.double.add(Nat.add(m, m))) : Gc.Le(1n+Nat.add(m, Nat.add(m, 8n)), Nat.add(64n, _))
-  L.lin([m], L.P{L.C{1n}, L.P{L.V{0n}, L.P{L.V{0n}, L.C{8n}}}}, L.P{L.C{64n}, L.P{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{0n}, L.V{0n}}}}, Nil{}, Unit{}, {==})
+  L.le([m], Nil{}, L.P{L.C{1n}, L.P{L.V{0n}, L.P{L.V{0n}, L.C{8n}}}}, L.P{L.C{64n}, L.P{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{0n}, L.V{0n}}}}, {==})
 
 def big(+x: Ss.Fix) -> Gc.Le(1n+Ac.Steps(Ss.Fix.max(x)), Nd.Enough(x)):
   big.of(Nat.mul(Ss.Fix.max(x), Nt.Page.words()))
 
 def big.less(+x: Ss.Fix) -> Gc.Le(Ac.Steps(Ss.Fix.max(x)), Nd.Enough(x)):
-  L.lin([Ac.Steps(Ss.Fix.max(x)), Nd.Enough(x)], L.V{0n}, L.V{1n}, [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}], (big(x), Unit{}), {==})
+  L.le([Ac.Steps(Ss.Fix.max(x)), Nd.Enough(x)], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}], L.V{0n}, L.V{1n}, (big(x), {==}))
 
 # the facts of the memory of arrays
 def flat.now(+x: Ss.Fix, +h: Ss.Here, +ds: List<&2, A.Blk>, f: Nd.Flats(x, h, ds)) -> A.Flat.is(Nt.State.flat(Ss.Here.state(h)), ds, Ss.Fix.max(x)):

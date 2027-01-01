@@ -8,7 +8,7 @@ import ../../../../../Shared/proofs/numop.bend as Q
 import ../../../../../Shared/proofs/word.bend as W
 import ../../../../../Shared/proofs/divide.bend as Dv
 import ../../../../../Shared/proofs/sums.bend as Su
-import ./linear.bend as Li
+import ../../../../../Shared/proofs/lin.bend as L
 import ./group.bend as Gr
 import ./digits.bend as Dg
 import ./numbers.bend as Nu
@@ -46,7 +46,7 @@ def nat.lt(c: Cmp, h: {Cmp.is_lt(c) == True{} : Bool}) -> {c == LT{} : Cmp}:
       K.ff({GT{} == LT{} : Cmp}, h)
 
 # below the infinity
-def under(+m: Nat, +h: Li.Le(1n+Q.halved(23n, m), 255n)) -> {U32.is_lt(Gr.U(m), 2139095041) == True{} : Bool}:
+def under(+m: Nat, +h: L.Le(1n+Q.halved(23n, m), 255n)) -> {U32.is_lt(Gr.U(m), 2139095041) == True{} : Bool}:
   %Fi.join(23n, 9n, m, 0n) : {U32.is_lt(U32{_}, 2139095041) == True{} : Bool}
   %Equal.sym(Cmp, Word.cmp(32n, W.cat(23n, 9n, N.from(23n, m), N.from(9n, Q.halved(23n, m))), W.cat(23n, 9n, N.from(23n, 1n), N.from(9n, 255n))), W.seq(Word.cmp(9n, N.from(9n, Q.halved(23n, m)), N.from(9n, 255n)), Word.cmp(23n, N.from(23n, m), N.from(23n, 1n))),
       W.cmp.cat(23n, 9n, N.from(23n, m), N.from(23n, 1n), N.from(9n, Q.halved(23n, m)), N.from(9n, 255n))) :
@@ -63,10 +63,10 @@ def number.of(+w: Word(32n), h: {U32.is_lt(U32.and(U32{w}, 2147483647), 21390950
   %Equal.sym(Bool, U32.is_lt(U32.and(U32{w}, 2147483647), 2139095041), True{}, h) : {F32.Float32.canon.if(w, _) == w : Word(32n)}
   {==}
 
-def number(+s: Bool, +m: Nat, +h: Li.Le(1n+Q.halved(23n, m), 255n)) -> Number(Fi.Float(s, m)):
+def number(+s: Bool, +m: Nat, +h: L.Le(1n+Q.halved(23n, m), 255n)) -> Number(Fi.Float(s, m)):
   number.of(Fi.Float(s, m),
     (%Equal.sym(Word(32n), Word.and(32n, Fi.Float(s, m), Sd.Word.cat(31n, 1n, W.ones(31n), WCon{False{}, WNil{}})), Sd.Word.pad(31n, 1n, N.from(31n, m)), mask(31n, N.from(31n, m), s)) : {U32.is_lt(U32{_}, 2139095041) == True{} : Bool};
-     %Equal.sym(Word(32n), Sd.Word.pad(31n, 1n, N.from(31n, m)), N.from(32n, m), N.pad(m, 31n, 1n, Dg.fits.halved(23n, 8n, m, N.fits.le(8n, Q.halved(23n, m), 255n, Li.le([Q.halved(23n, m)], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{255n}}], Li.E.v{0n}, Li.E.k{255n}, (h, Unit{}), {==}), {==})))) : {U32.is_lt(U32{_}, 2139095041) == True{} : Bool};
+     %Equal.sym(Word(32n), Sd.Word.pad(31n, 1n, N.from(31n, m)), N.from(32n, m), N.pad(m, 31n, 1n, Dg.fits.halved(23n, 8n, m, N.fits.le(8n, Q.halved(23n, m), 255n, L.le([Q.halved(23n, m)], [L.F{L.P{L.C{1n}, L.V{0n}}, L.C{255n}}], L.V{0n}, L.C{255n}, (h, {==})), {==})))) : {U32.is_lt(U32{_}, 2139095041) == True{} : Bool};
      under(m, h) : {U32.is_lt(U32.and(U32{Fi.Float(s, m)}, 2147483647), 2139095041) == True{} : Bool}))
 
 def number.inf(s: Bool) -> Number(Fi.Inf(s)):
@@ -82,8 +82,8 @@ def number.if(c: Bool, +s: Bool, +m: Nat, +y: Nat, +e: Dg.Eq(Q.halved(23n, m), y
       number.inf(s)
     case False{}:
       number(s, m,
-        (%Equal.sym(Nat, Q.halved(23n, m), y, e) : Li.Le(1n+_, 255n);
-         Dv.le.less(254n, y, (%Dv.ge.le(y, 255n) : {_ == False{} : Bool}; %Nu.ge(y, 255n, fy, {==}) : {_ == False{} : Bool}; g : {Nat.is_le(255n, y) == False{} : Bool})) : Li.Le(1n+Q.halved(23n, m), 255n)))
+        (%Equal.sym(Nat, Q.halved(23n, m), y, e) : L.Le(1n+_, 255n);
+         Dv.le.less(254n, y, (%Dv.ge.le(y, 255n) : {_ == False{} : Bool}; %Nu.ge(y, 255n, fy, {==}) : {_ == False{} : Bool}; g : {Nat.is_le(255n, y) == False{} : Bool})) : L.Le(1n+Q.halved(23n, m), 255n)))
 
 def number.done(+s: Bool, +b: Nat, +t: Nat, +h: Ne.Fits(26n, t), +fb: Ne.Fits(31n, b)) -> Number(Fi.Done(s, b, t)):
   number.if(U32.is_ge(Gr.U(Nat.add(b, Q.halved(23n, Fi.Keep(t)))), 255), s, Nat.add(Q.times2(23n, b), Fi.Keep(t)), Nat.add(b, Q.halved(23n, Fi.Keep(t))), Dg.halved.sum(23n, b, Fi.Keep(t)),
@@ -98,10 +98,10 @@ def number.of.if(o: Bool, +s: Bool, +t: Nat, +x: Nat, +c: Nat, +fx: Ne.Fits(31n,
       %Equal.sym(Fi.Bits(), Fi.Final(s, t, Gr.U(Nat.add(Nat.sub(x, c), c)), U32.max(Gr.U(Nat.add(Nat.sub(x, c), c)), 65410)), Fi.Done(s, Nat.sub(x, c), t), Fi.normal(s, t, Nat.sub(x, c), c, ht, hc, Nu.small(31n, Nat.add(Nat.sub(x, c), c), {==}, fs))) : Number(_)
       number.done(s, Nat.sub(x, c), t, ht, N.fits.add(31n, Nat.sub(x, c), c, fs))
     case True{}:
-      +l = {K.lt.le(x, c, z) : Li.Le(1n+x, c)}
+      +l = {K.lt.le(x, c, z) : L.Le(1n+x, c)}
       +e = {Rd.sum.is(x, Nat.sub(c, x), c, K.le.sub(x, c, K.lt.weak(x, c, z))) : {Nat.add(Nat.sub(c, x), x) == c : Nat}}
       %Equal.sym(Fi.Bits(), Fi.Final(s, t, Gr.U(x), U32.max(Gr.U(x), 65410)), Fi.Done(s, 0n, Dg.Lose(Bool.pick(Nat, Nat.is_lt(Nat.sub(c, x), 26n), Nat.sub(c, x), 26n), t)),
-        Fi.less(s, t, x, Nat.sub(c, x), c, ht, hc, Nu.small(31n, c, {==}, fc), e, Li.le([Nat.sub(c, x), x, c], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{1n}}, Li.E.v{2n}}, Li.Two{Li.E.v{2n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}], Li.E.k{1n}, Li.E.v{0n}, (l, (Li.eq.le(Li.Ev(Li.E.v{2n}, [Nat.sub(c, x), x, c]), Li.Ev(Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, [Nat.sub(c, x), x, c]), Li.flip(Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, Li.E.v{2n}, [Nat.sub(c, x), x, c], e)), Unit{})), {==}))) : Number(_)
+        Fi.less(s, t, x, Nat.sub(c, x), c, ht, hc, Nu.small(31n, c, {==}, fc), e, L.le([Nat.sub(c, x), x, c], [L.F{L.P{L.C{1n}, L.V{1n}}, L.V{2n}}, L.F{L.V{2n}, L.P{L.V{0n}, L.V{1n}}}], L.C{1n}, L.V{0n}, (l, (L.eq.le(L.Ev(L.V{2n}, [Nat.sub(c, x), x, c]), L.Ev(L.P{L.V{0n}, L.V{1n}}, [Nat.sub(c, x), x, c]), L.flip(L.P{L.V{0n}, L.V{1n}}, L.V{2n}, [Nat.sub(c, x), x, c], e)), {==}))))) : Number(_)
       number.done(s, 0n, Dg.Lose(Bool.pick(Nat, Nat.is_lt(Nat.sub(c, x), 26n), Nat.sub(c, x), 26n), t), Ne.lose.fits(Bool.pick(Nat, Nat.is_lt(Nat.sub(c, x), 26n), Nat.sub(c, x), 26n), 25n, t, ht), {==})
 
 # The 26 digits of a number
@@ -118,7 +118,7 @@ def number.near(+s: Bool, +k: Nat, +g: Nat, +q: U32, +x: Nat, +h: Dg.Top(k, g), 
   +l = {Rd.c.fits(c, {==}) : Ne.Fits(31n, c)}
   +i = {Rd.is.c(c, {==}) : {65410 == Gr.U(c) : U32}}
   %Equal.sym(Fi.Bits(), Ne.Near(s, k, g, q), Fi.Final(s, Digits(k, g), Gr.U(x), U32.max(Gr.U(x), 65410)), Fi.final.x(s, Digits(k, g), x, U32.sub(U32.add(q, Gr.U(k)), 25),
-    (%e : {U32.add(U32.sub(U32.add(q, Gr.U(k)), 25), 25) == _ : U32}; Gr.eq([k], [q], Gr.G.a{Gr.G.s{Gr.G.a{Gr.G.v{0n}, Gr.G.n{Li.E.v{0n}}}, Gr.G.k{25}}, Gr.G.k{25}}, Gr.G.a{Gr.G.v{0n}, Gr.G.n{Li.E.v{0n}}}, {==}) : {U32.add(U32.sub(U32.add(q, Gr.U(k)), 25), 25) == Gr.U(x) : U32}))) : Number(_)
+    (%e : {U32.add(U32.sub(U32.add(q, Gr.U(k)), 25), 25) == _ : U32}; Gr.eq([k], [q], Gr.G.a{Gr.G.s{Gr.G.a{Gr.G.v{0n}, Gr.G.n{L.V{0n}}}, Gr.G.k{25}}, Gr.G.k{25}}, Gr.G.a{Gr.G.v{0n}, Gr.G.n{L.V{0n}}}, {==}) : {U32.add(U32.sub(U32.add(q, Gr.U(k)), 25), 25) == Gr.U(x) : U32}))) : Number(_)
   number.of.if(Nat.is_lt(x, c), s, Digits(k, g), x, c, fx, l, i, Dg.fits.of(25n, Digits(k, g), digits.top(k, g, h)), {==})
 
 # The definition
@@ -133,7 +133,7 @@ def Num(+v: Nat, +s: Bool, +g: Nat, +q: U32) -> Fl.Float.Class<1n+v>:
 def number.same(+w: Word(32n), h: Number(w)) -> {U32{F32.Float32.canon(w)} == U32{w} : U32}:
   Equal.cong(Word(32n), U32, v => U32{v}, F32.Float32.canon(w), w, h)
 
-def out.num(+v: Nat, +s: Bool, +g: Nat, +q: U32, +k: Nat, +x: Nat, +h: Dg.Top(k, g), +f: Ne.Fits(1n+v, g), +l: Li.Le(k, v), +fx: Ne.Fits(31n, x), +e: {U32.add(q, Gr.U(k)) == Gr.U(x) : U32}) ->
+def out.num(+v: Nat, +s: Bool, +g: Nat, +q: U32, +k: Nat, +x: Nat, +h: Dg.Top(k, g), +f: Ne.Fits(1n+v, g), +l: L.Le(k, v), +fx: Ne.Fits(31n, x), +e: {U32.add(q, Gr.U(k)) == Gr.U(x) : U32}) ->
   {Out(1n+v, Num(v, s, g, q)) == U32{Ne.Near(s, k, g, q)} : U32}:
   %Equal.sym(Word(32n), Fl.Float.round(23n, 8n, 1n+v, Fl.Float.Real{s, N.from(1n+v, g), q}), Ne.Near(s, k, g, q), Ne.round(v, s, g, q, k, h, f, l)) : {U32{F32.Float32.canon(_)} == U32{Ne.Near(s, k, g, q)} : U32}
   number.same(Ne.Near(s, k, g, q), number.near(s, k, g, q, x, h, fx, e))
@@ -177,8 +177,8 @@ def near.same(+s: Bool, +k: Nat, +g: Nat, +q: U32, +j: Nat, +m: Nat, +p: U32, a:
   {==}
 
 # FACT: the machine rounds the digits m with the exponent fe as the definition does the digits g with q
-def meet(+v: Nat, +s: Bool, +g: Nat, +q: U32, +k: Nat, +x: Nat, +m: Nat, +fe: U32, +j: Nat, +h: Dg.Top(k, g), +f: Ne.Fits(1n+v, g), +l: Li.Le(k, v), +fx: Ne.Fits(31n, x), +e: {U32.add(q, Gr.U(k)) == Gr.U(x) : U32},
-    +hm: Dg.Top(j, m), +lm: Li.Le(j, 31n), +em: {U32.add(U32.add(fe, 65378), Gr.U(j)) == Gr.U(x) : U32}, +d: Dg.Eq(Digits(k, g), Digits(j, m))) ->
+def meet(+v: Nat, +s: Bool, +g: Nat, +q: U32, +k: Nat, +x: Nat, +m: Nat, +fe: U32, +j: Nat, +h: Dg.Top(k, g), +f: Ne.Fits(1n+v, g), +l: L.Le(k, v), +fx: Ne.Fits(31n, x), +e: {U32.add(q, Gr.U(k)) == Gr.U(x) : U32},
+    +hm: Dg.Top(j, m), +lm: L.Le(j, 31n), +em: {U32.add(U32.add(fe, 65378), Gr.U(j)) == Gr.U(x) : U32}, +d: Dg.Eq(Digits(k, g), Digits(j, m))) ->
   {Ro.Round(Ro.Sign(s), fe, Gr.U(m)) == Out(1n+v, Num(v, s, g, q)) : U32}:
   %Equal.sym(U32, Out(1n+v, Num(v, s, g, q)), U32{Ne.Near(s, k, g, q)}, out.num(v, s, g, q, k, x, h, f, l, fx, e)) : {Ro.Round(Ro.Sign(s), fe, Gr.U(m)) == _ : U32}
   %Equal.sym(Ne.Bits(), Ne.Near(s, k, g, q), Ne.Near(s, j, m, U32.add(fe, 65378)), near.same(s, k, g, q, j, m, U32.add(fe, 65378), d,

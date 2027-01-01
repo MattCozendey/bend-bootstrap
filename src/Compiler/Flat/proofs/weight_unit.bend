@@ -8,7 +8,7 @@ import Base
 import ../../../Shared/proofs/kit.bend as K
 import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as L
 import ./weight_nums.bend as Nu
 import ./bytes.bend as By
 import ./weight_place.bend as Pc
@@ -32,17 +32,17 @@ def way(path: Bool, on: Bool, z: Pc.Size, +i: Nat, +m: Nat, +t: Bool, +rest: Ma.
   {Nat.is_le(Nat.add(Pc.Path.pay(path, m, z), Ma.Big(on, z)), Nat.add(576n, Nat.add(Pc.Pot(Con{Nv.Pend.fields{0n, t}, rest}, me, path, s, z), Pc.Path.pay(on, i, z)))) == True{} : Bool}:
   match path on z:
     case True{} True{} Pc.Size.small{}:
-      Li.lin([m, i], [Li.Hy{278n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}], Li.Ex.add{Li.Ex.mul{278n, Li.Ex.v{0n}}, Li.Ex.k{588n}}, Li.Ex.add{Li.Ex.k{576n}, Li.Ex.add{Li.Ex.k{422n}, Li.Ex.mul{278n, Li.Ex.v{1n}}}}, {==}, (h, {==}))
+      L.le([m, i], [L.W{278n, L.V{0n}, L.P{L.C{1n}, L.V{1n}}}], L.P{L.M{278n, L.V{0n}}, L.C{588n}}, L.P{L.C{576n}, L.P{L.C{422n}, L.M{278n, L.V{1n}}}}, (h, {==}))
     case True{} True{} Pc.Size.mid{}:
-      Li.lin([m, i], [Li.Hy{273n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}], Li.Ex.add{Li.Ex.mul{273n, Li.Ex.v{0n}}, Li.Ex.k{630n}}, Li.Ex.add{Li.Ex.k{576n}, Li.Ex.add{Li.Ex.k{422n}, Li.Ex.mul{273n, Li.Ex.v{1n}}}}, {==}, (h, {==}))
+      L.le([m, i], [L.W{273n, L.V{0n}, L.P{L.C{1n}, L.V{1n}}}], L.P{L.M{273n, L.V{0n}}, L.C{630n}}, L.P{L.C{576n}, L.P{L.C{422n}, L.M{273n, L.V{1n}}}}, (h, {==}))
     case True{} True{} Pc.Size.large{}:
-      Li.lin([m, i], [Li.Hy{12n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}], Li.Ex.add{Li.Ex.mul{12n, Li.Ex.v{0n}}, Li.Ex.k{539n}}, Li.Ex.add{Li.Ex.k{576n}, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.mul{12n, Li.Ex.v{1n}}}}, {==}, (h, {==}))
+      L.le([m, i], [L.W{12n, L.V{0n}, L.P{L.C{1n}, L.V{1n}}}], L.P{L.M{12n, L.V{0n}}, L.C{539n}}, L.P{L.C{576n}, L.P{L.C{320n}, L.M{12n, L.V{1n}}}}, (h, {==}))
     case True{} False{} Pc.Size.small{}:
-      Li.lin([m], [Li.Hy{278n, Li.Ex.v{0n}, Li.Ex.k{1n}}], Li.Ex.add{Li.Ex.mul{278n, Li.Ex.v{0n}}, Li.Ex.k{396n}}, Li.Ex.add{Li.Ex.k{576n}, Li.Ex.add{Li.Ex.k{422n}, Li.Ex.k{0n}}}, {==}, (h, {==}))
+      L.le([m], [L.W{278n, L.V{0n}, L.C{1n}}], L.P{L.M{278n, L.V{0n}}, L.C{396n}}, L.P{L.C{576n}, L.P{L.C{422n}, L.C{0n}}}, (h, {==}))
     case True{} False{} Pc.Size.mid{}:
-      Li.lin([m], [Li.Hy{273n, Li.Ex.v{0n}, Li.Ex.k{1n}}], Li.Ex.add{Li.Ex.mul{273n, Li.Ex.v{0n}}, Li.Ex.k{406n}}, Li.Ex.add{Li.Ex.k{576n}, Li.Ex.add{Li.Ex.k{422n}, Li.Ex.k{0n}}}, {==}, (h, {==}))
+      L.le([m], [L.W{273n, L.V{0n}, L.C{1n}}], L.P{L.M{273n, L.V{0n}}, L.C{406n}}, L.P{L.C{576n}, L.P{L.C{422n}, L.C{0n}}}, (h, {==}))
     case True{} False{} Pc.Size.large{}:
-      Li.lin([m], [Li.Hy{12n, Li.Ex.v{0n}, Li.Ex.k{1n}}], Li.Ex.add{Li.Ex.mul{12n, Li.Ex.v{0n}}, Li.Ex.k{534n}}, Li.Ex.add{Li.Ex.k{576n}, Li.Ex.add{Li.Ex.k{320n}, Li.Ex.k{0n}}}, {==}, (h, {==}))
+      L.le([m], [L.W{12n, L.V{0n}, L.C{1n}}], L.P{L.M{12n, L.V{0n}}, L.C{534n}}, L.P{L.C{576n}, L.P{L.C{320n}, L.C{0n}}}, (h, {==}))
     case False{} True{} +z0:
       K.ff({Nat.is_le(Nat.add(Pc.Path.pay(False{}, m, z0), Ma.Big(True{}, z0)), Nat.add(576n, Nat.add(Pc.Pot(Con{Nv.Pend.fields{0n, t}, rest}, me, False{}, s, z0), Pc.Path.pay(True{}, i, z0)))) == True{} : Bool}, h)
     case False{} False{} Pc.Size.small{}:
@@ -59,7 +59,7 @@ def own(+z: Pc.Size, +me: Pc.Me(), +t: Bool, +rest: Ma.Pends(), +path: Bool, +on
   +x = Pc.Cost(c, z, Pc.Env.of(rest, me, e, p, a), k, False{})
   %Equal.sym(Nat, Pc.Cost(Nv.Code.enter(rest, me, Cd.Atom.loc{0n}, Cd.Atom.loc{1n}, c), z, [e, p, a], k, False{}), x, Tr.enter.cost(rest, me, Cd.Atom.loc{0n}, Cd.Atom.loc{1n}, c, Pc.Size.r(z), Pc.Size.o(z), [e, p, a], Nil{}, k, False{}, Ma.olds(rest, me, Cd.Atom.loc{1n}, 3n, {==}))) :
     {Nat.is_le(Nat.add(Nat.add(320n, Nat.add(Pc.Path.pay(path, m, z), Pc.Charge(s))), _), Nat.add(Nat.add(576n, w), Pc.Pot(Con{Nv.Pend.fields{0n, t}, rest}, me, path, s, z))) == True{} : Bool}
-  Li.lin([Pc.Path.pay(on, i, z), Pc.Fields.pay(rest, z), x, Pc.Charge(s), w, Pc.Pot(rest, me, on, s, z), Ma.Big(on, z), Pc.Path.pay(path, m, z), Pc.Pot(Con{Nv.Pend.fields{0n, t}, rest}, me, path, s, z)], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}, Li.Hy{1n, Li.Ex.v{5n}, Li.Ex.v{6n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{7n}, Li.Ex.v{6n}}, Li.Ex.add{Li.Ex.k{Nu.n576()}, Li.Ex.add{Li.Ex.v{8n}, Li.Ex.v{0n}}}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n320()}, Li.Ex.add{Li.Ex.v{7n}, Li.Ex.v{3n}}}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{Nu.n576()}, Li.Ex.v{4n}}, Li.Ex.v{8n}}, {==}, (hit(e, p, a, k, False{}, Ma.place(rest, me, on, s, e, p, a, k, z, ie, ip, Pc.a.to(path, on, a, z, ha, K.p2.fst(Pc.Ok(Bool.or(Bool.not(on), path)), Pc.Ok(Bool.or(Bool.not(False{}), path)), Ma.pays.on(path, on, False{}, i, 0n, m, pays))), hk)), (Ma.big.most(rest, me, on, s, z, ok, Ma.on.ok(path, on, False{}, i, 0n, m, me, pays, tree)), (way(path, on, z, i, m, t, rest, me, s, pays), {==}))))
+  L.le([Pc.Path.pay(on, i, z), Pc.Fields.pay(rest, z), x, Pc.Charge(s), w, Pc.Pot(rest, me, on, s, z), Ma.Big(on, z), Pc.Path.pay(path, m, z), Pc.Pot(Con{Nv.Pend.fields{0n, t}, rest}, me, path, s, z)], [L.F{L.P{L.C{Nu.n320()}, L.P{L.P{L.V{0n}, L.V{1n}}, L.P{L.V{2n}, L.V{3n}}}}, L.P{L.V{4n}, L.V{5n}}}, L.F{L.V{5n}, L.V{6n}}, L.F{L.P{L.V{7n}, L.V{6n}}, L.P{L.C{Nu.n576()}, L.P{L.V{8n}, L.V{0n}}}}], L.P{L.P{L.C{Nu.n320()}, L.P{L.V{7n}, L.V{3n}}}, L.V{2n}}, L.P{L.P{L.C{Nu.n576()}, L.V{4n}}, L.V{8n}}, (hit(e, p, a, k, False{}, Ma.place(rest, me, on, s, e, p, a, k, z, ie, ip, Pc.a.to(path, on, a, z, ha, K.p2.fst(Pc.Ok(Bool.or(Bool.not(on), path)), Pc.Ok(Bool.or(Bool.not(False{}), path)), Ma.pays.on(path, on, False{}, i, 0n, m, pays))), hk)), (Ma.big.most(rest, me, on, s, z, ok, Ma.on.ok(path, on, False{}, i, 0n, m, me, pays, tree)), (way(path, on, z, i, m, t, rest, me, s, pays), {==}))))
 
 # LAW
 def Ws.unit(z, ds, me, fs, k, path, on, i, m, raw, h, d, w, pends, tree, pays, hit):

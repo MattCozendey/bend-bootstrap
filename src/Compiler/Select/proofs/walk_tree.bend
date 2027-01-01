@@ -11,7 +11,7 @@ import ../../Flow/impl.bend as Fl
 import ../impl.bend as Sl
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
-import ../../Runtime/proofs/gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ../../Runtime/proofs/arr_spec.bend as A
 import ../../Runtime/proofs/arr_tree.bend as At
 import ./rel.bend as Re
@@ -267,7 +267,7 @@ def At(+v: Fl.Val, +w: Gc.Tree) -> Data:
 def back.add(+i: Nat, +n: Nat, +s: Nat, le: Ss.T(Nat.is_le(n, i))) -> {Nat.add(Nat.sub(i, n), Nat.add(n, s)) == Nat.add(i, s) : Nat}:
   +j = Nat.sub(i, n)
   %K.le.sub(n, i, le) : {Nat.add(j, Nat.add(n, s)) == Nat.add(_, s) : Nat}
-  L.ring([j, n, s], L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.P{L.P{L.V{1n}, L.V{0n}}, L.V{2n}}, {==}, {==})
+  L.eq([j, n, s], [], L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.P{L.P{L.V{1n}, L.V{0n}}, L.V{2n}}, {==})
 
 def at.half(b: Bool, +i: Nat, +n: Nat, +sh: A.Sh, +s: Nat, +es: List<&2, A.Row()>, +x: Fl.Val, +y: Fl.Val, +eb: {Nat.is_lt(i, n) == b : Bool}, +lt: Wf.Lt(i, Nat.double(n)), low: Wf.Lt(i, n) -> At(x, A.Row.tree(sh, A.Row.or(A.Els.get(es, Nat.add(i, s))))), high: Wf.Lt(Nat.sub(i, n), n) -> At(y, A.Row.tree(sh, A.Row.or(A.Els.get(es, Nat.add(Nat.sub(i, n), Nat.add(n, s))))))) -> At(W.At.if(b, x, y), A.Row.tree(sh, A.Row.or(A.Els.get(es, Nat.add(i, s))))):
   match b:

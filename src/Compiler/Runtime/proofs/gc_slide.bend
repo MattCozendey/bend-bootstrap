@@ -7,7 +7,7 @@ import ../../Native/impl.bend as Nt
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
-import ./gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./gc_mem.bend as M
 import ./gc_does.bend as D
 import ./gc_ops.bend as O
@@ -190,15 +190,15 @@ def slide.run(k: Nat, n: Nat, +x: Nat, +i: Nat, +j: Nat, +m: List<&2, Nt.Wd>, +h
       K.ff({Slide(0n, i, j, m, Sp.Regs{hp, lim, from, Nt.Wd.adr{to}, top, full, en, next}, g, fs) ==
         Nt.Res.ret{Nt.Wd.num{0n}, Hp.State.of(Nt.Mem.put(Shift.words(x, to, Hp.Mem.words(n0, m, i)), m, j), Sp.Regs{hp, lim, from, Nt.Wd.adr{to}, top, full, en, next}, g)} : Nt.Res}, fuel)
     case 1n+(+q) 0n:
-      slide.end(q, i, j, m, hp, lim, from, to, top, full, en, next, g, fs, found, L.eq.le(top, i, sum))
+      slide.end(q, i, j, m, hp, lim, from, to, top, full, en, next, g, fs, found, L.le.rev(top, i, sum))
     case 1n+(+q) 1n+(+p):
       +r = {Sp.Regs{hp, lim, from, Nt.Wd.adr{to}, top, full, en, next} : Sp.Regs}
       +w = Nt.Mem.get(m, i)
       +v = Shift.word(x, to, w)
       +m2 = Nt.Wds.set(m, j, v)
       +same = M.words.high(p, m, j, v, 1n+i, ji)
-      +hw = L.fst(Slides.word(x, to, top, w), Slides(p, x, to, top, m, 1n+i), h)
-      +ht = L.snd(Slides.word(x, to, top, w), Slides(p, x, to, top, m, 1n+i), h)
+      +hw = K.p2.fst(Slides.word(x, to, top, w), Slides(p, x, to, top, m, 1n+i), h)
+      +ht = K.p2.snd(Slides.word(x, to, top, w), Slides(p, x, to, top, m, 1n+i), h)
       +lt = {(%sum : Sp.Le(1n+i, _); L.le.up(p, i)) : Sp.Le(1n+i, top)}
       Equal.trans(Nt.Res, Slide(1n+q, i, j, m, r, g, fs), Slide(q, 1n+i, 1n+j, m2, r, g, fs), Nt.Res.ret{Nt.Wd.num{0n}, Hp.State.of(Nt.Mem.put(Shift.words(x, to, Hp.Mem.words(p, m, 1n+i)), m2, 1n+j), r, g)},
         slide.step(q, x, i, j, m, hp, lim, from, to, top, full, en, next, g, fs, found, end, e, c, two, lt, te, ji, dx, xt, tt, hw),

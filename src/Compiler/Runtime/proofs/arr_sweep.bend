@@ -8,7 +8,7 @@ import ../../Select/impl.bend as Sl
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
-import ./gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./gc_mem.bend as M
 import ./gc_does.bend as D
 import ./gc_ops.bend as O
@@ -69,7 +69,7 @@ def ups.len(ds: List<&2, A.Blk>, +acc: List<&2, A.Blk>) -> {Wa.Up.len(Ups(ds, ac
     case Con{+x, +rest}:
       +n = Wa.Up.len(rest)
       +a = Wa.Up.len(acc)
-      Equal.trans(Nat, Wa.Up.len(Ups(rest, Con{x, acc})), Nat.add(n, 1n+a), 1n+Nat.add(n, a), ups.len(rest, Con{x, acc}), L.ring([n, a], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, {==}, {==}))
+      Equal.trans(Nat, Wa.Up.len(Ups(rest, Con{x, acc})), Nat.add(n, 1n+a), 1n+Nat.add(n, a), ups.len(rest, Con{x, acc}), L.eq([n, a], [], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, {==}))
 
 def kept.up(+x: A.Blk, +rest: List<&2, A.Blk>, +acc: List<&2, A.Blk>, +es: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +e: Nat, h: Sp.And(Wa.Keep(rest, es, ws, e), Wa.Up.kept(Con{x, acc}, A.Dir.end(rest), es, ws, e))) -> Sp.And(Wa.Keep(Con{x, rest}, es, ws, e), Wa.Up.kept(acc, A.Dir.end(Con{x, rest}), es, ws, e)):
   (k, (a, more)) = h
@@ -167,7 +167,7 @@ def newest.named(+ds: List<&2, A.Blk>, +f: Nt.Wd, +ws: List<&2, Nt.Wd>, +rd: Ag.
   +a = A.Olds.top(us, 2n+b)
   +wd = {newest.word(ds, f, ws, rd, in, b, t, m, eb, us, has) : Ag.Word.at(ds, ws, a, A.Sh.wd(t, b))}
   +y = {A.Blk{t, m, eb, us} : A.Blk}
-  (L.fst(A.Is(ws, a, A.Sh.wd(t, b)), Al.Held(ds, a, 1n), wd), (Al.held.high(ds, a, 1n, L.snd(A.Is(ws, a, A.Sh.wd(t, b)), Al.Held(ds, a, 1n), wd)),
+  (K.p2.fst(A.Is(ws, a, A.Sh.wd(t, b)), Al.Held(ds, a, 1n), wd), (Al.held.high(ds, a, 1n, K.p2.snd(A.Is(ws, a, A.Sh.wd(t, b)), Al.Held(ds, a, 1n), wd)),
     K.le.trans(3n+b, Nat.add(A.Blk.size(y), b), A.Dir.end(ds), Ase.size.head(t, Nt.Flat.size(m), b), Al.has.low(ds, b, y, has))))
 
 # the scan can read the words after Rt.tidy.heal
@@ -204,7 +204,7 @@ def tops.len(+d0: List<&2, A.Blk>, +ds: List<&2, A.Blk>, vs: List<&2, Nt.Wd>, ns
 def saved.arr(+d0: List<&2, A.Blk>, +ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +f: Nt.Wd, +ws: List<&2, Nt.Wd>, +rd: Ag.Reads(ds, f), +in: A.Dir.in(ds, ws), +keep: Wa.Keep(ds, es, ws, A.Dir.end(ds)), +c: Nat, +j: Nat, +k: Nat, +z: Sp.Tree, +u: A.Sh, +b2: Nat, +at: A.Is(ws, c, A.Sh.wd(u, b2)), +one: A.Is(ws, Nat.add(Mk.Group(b2), A.Dir.end(ds)), Nt.Wd.num{1n}), h: He.Newest(ds, c, j, k, z)) -> A.Arr(es, 2n+b2, j, k, z):
   (+b, (+t, (+m, (+eb, (+us, (+ec, (+has, more))))))) = h
   +nm = {newest.named(ds, f, ws, rd, in, c, b, t, m, eb, us, ec, has) : Mk.Named(ws, A.Dir.end(ds), c, t, b)}
-  +bb = {sh.same(t, u, b, b2, A.At(ws, c), L.fst(A.Is(ws, c, A.Sh.wd(t, b)), Sp.And(Sp.Le(1n+c, A.Dir.end(ds)), Sp.Le(3n+b, A.Dir.end(ds))), nm), at) : {b == b2 : Nat}}
+  +bb = {sh.same(t, u, b, b2, A.At(ws, c), K.p2.fst(A.Is(ws, c, A.Sh.wd(t, b)), Sp.And(Sp.Le(1n+c, A.Dir.end(ds)), Sp.Le(3n+b, A.Dir.end(ds))), nm), at) : {b == b2 : Nat}}
   +one2 = {(%Equal.sym(Nat, b, b2, bb) : A.Is(ws, Nat.add(Mk.Group(_), A.Dir.end(ds)), Nt.Wd.num{1n}); one) : A.Is(ws, Nat.add(Mk.Group(b), A.Dir.end(ds)), Nt.Wd.num{1n})}
   +y = {A.Blk{t, m, eb, us} : A.Blk}
   %bb : A.Arr(es, 2n+_, j, k, z)
@@ -373,7 +373,7 @@ def dir.five(+f: Nt.Wd, +ds: List<&2, A.Blk>, +in: A.Dir.in(ds, Ws3(f))) -> A.Di
 
 def fuel(+n: Nat, +q: Nat, +le: Sp.Le(1n+n, q)) -> {Nat.add(n, 1n+Nat.sub(q, 1n+n)) == q : Nat}:
   +j = Nat.sub(q, 1n+n)
-  Equal.trans(Nat, Nat.add(n, 1n+j), 1n+Nat.add(n, j), q, L.ring([n, j], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, {==}, {==}), K.le.sub(1n+n, q, le))
+  Equal.trans(Nat, Nat.add(n, 1n+j), 1n+Nat.add(n, j), q, L.eq([n, j], [], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, {==}), K.le.sub(1n+n, q, le))
 
 def clear.at(+n: Nat, +q: Nat, +j: Nat, +ej: {Nat.add(n, 1n+j) == q : Nat}, +x: Nat, +s: Nt.State, +ws: List<&2, Nt.Wd>, +pg: Nat, +fs: List<&2, Nt.Fun>, +found: Mk.Clear.found(fs), +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), Nat.mul(pg, Nt.Page.words())), +hi: Sp.Le(Nat.add(n, x), Nat.mul(pg, Nt.Page.words()))) ->
   Mk.Cleared(n, x, ws, pg, s, Mk.Clear.run(q, x, Nat.add(n, x), s, fs)):
@@ -401,7 +401,7 @@ def two.empty(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +h: A.Flat.is(f, ds, m
   Agp.named.is(f, ds, max, 0n, 0n, Inl{(Agp.named.two(Nt.Flat.ws(f), 0n, 0n), Am.sets.same(Nt.Flat.sets(Nt.Flat.ws(f), 2n, Nt.Wd.num{0n}), 3n, Nt.Wd.num{0n}))}, h)
 
 def stand.of(+ds: List<&2, A.Blk>, +e: Nat, +ps: List<&2, Am.Put>, +ws: List<&2, Nt.Wd>, +pg: Nat, +max: Nat, +ee: {A.Dir.end(ds) == e : Nat}, +in: A.Dir.in(ds, ws), +low: Wa.Low(ws, pg, max), +out: Am.Out(ps, 0n, e), bits: Mk.Bits(Need(e), Am.Puts(ps, ws), e)) -> Wa.Stand(Ups(ds, Nil{}), 8n, 8n, e, 0n, 0n, Nil{}, Am.Puts(ps, ws), pg, max):
-  +le = {L.le.eq(A.Dir.end(ds), e, ee) : Sp.Le(A.Dir.end(ds), e)}
+  +le = {L.eq.le(A.Dir.end(ds), e, ee) : Sp.Le(A.Dir.end(ds), e)}
   +e8 = {K.le.trans(8n, A.Dir.end(ds), e, Am.end.low(ds), le) : Sp.Le(8n, e)}
   ((Unit{}, ({==}, Inl{{==}})), ((Inl{{==}}, K.le.of_zero(Nat.mul(pg, Nt.Page.words()))),
     (ups.in(ds, Nil{}, Am.Puts(ps, ws), Am.dir.out(ds, ps, ws, Am.out.less(ps, 0n, e, 8n, A.Dir.end(ds), {==}, le, out), in), Unit{}), (bits, (
@@ -414,7 +414,7 @@ def len.end(ds: List<&2, A.Blk>) -> Sp.Le(Nat.add(Wa.Up.len(ds), Wa.Up.len(ds)),
       {==}
     case Con{+x, +rest}:
       +n = Wa.Up.len(rest)
-      L.lin([n, A.Dir.end(rest), A.Blk.size(x)], L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.C{1n}, L.V{0n}}}, L.P{L.V{2n}, L.V{1n}}, [L.F{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, L.F{L.C{2n}, L.V{2n}}], (len.end(rest), (Agp.size.two(x), Unit{})), {==})
+      L.le([n, A.Dir.end(rest), A.Blk.size(x)], [L.F{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, L.F{L.C{2n}, L.V{2n}}], L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.C{1n}, L.V{0n}}}, L.P{L.V{2n}, L.V{1n}}, (len.end(rest), (Agp.size.two(x), {==})))
 
 def group.le(+e: Nat) -> Sp.Le(Mk.Group(e), e):
   +a1 = Nt.Nat.half(e)
@@ -428,8 +428,7 @@ def group.le(+e: Nat) -> Sp.Le(Mk.Group(e), e):
 # the steps of the walk: n blocks, and then as many as the marks g of one block
 def walk.steps(+n: Nat, +m: Nat, +g: Nat, +e: Nat, +q: Nat, +j: Nat, +ej: {Nat.add(n, 1n+j) == q : Nat}, +em: {n == m : Nat}, +hm: Sp.Le(Nat.add(m, m), e), +hg: Sp.Le(g, e), +hq: Sp.Le(4n+Nat.add(e, e), q)) -> Sp.Le(1n+g, j):
   %Equal.sym(Nat, n, m, em) : Sp.Le(1n+g, j)
-  L.lin([n, m, g, e, q, j], L.P{L.C{1n}, L.V{2n}}, L.V{5n}, [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.V{1n}, L.V{1n}}, L.V{3n}}, L.F{L.V{2n}, L.V{3n}}, L.F{L.P{L.C{4n}, L.P{L.V{3n}, L.V{3n}}}, L.V{4n}}, L.F{L.V{4n}, L.P{L.V{0n}, L.P{L.C{1n}, L.V{5n}}}}],
-    (L.le.eq(n, m, em), (hm, (hg, (hq, (L.eq.le(q, Nat.add(n, 1n+j), ej), Unit{}))))), {==})
+  L.le([n, m, g, e, q, j], [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.V{1n}, L.V{1n}}, L.V{3n}}, L.F{L.V{2n}, L.V{3n}}, L.F{L.P{L.C{4n}, L.P{L.V{3n}, L.V{3n}}}, L.V{4n}}, L.F{L.V{4n}, L.P{L.V{0n}, L.P{L.C{1n}, L.V{5n}}}}], L.P{L.C{1n}, L.V{2n}}, L.V{5n}, (L.eq.le(n, m, em), (hm, (hg, (hq, (L.le.rev(q, Nat.add(n, 1n+j), ej), {==}))))))
 
 def half.lt(+n: Nat) -> Sp.Le(1n+Nt.Nat.half(2n+n), 2n+n):
   Mk.half.le(n)
@@ -443,7 +442,7 @@ def rest.le(+a: Nat) -> Sp.Le(Nt.Nat.half(Nt.Nat.half(Nt.Nat.half(Nt.Nat.half(Nt
   K.le.trans(a5, a4, a, Mk.half.le(a4), K.le.trans(a4, a3, a, Mk.half.le(a3), K.le.trans(a3, a2, a, Mk.half.le(a2), K.le.trans(a2, a1, a, Mk.half.le(a1), Mk.half.le(a)))))
 
 def need.steps(+g: Nat, +e: Nat, +le: Sp.Le(g, e)) -> Sp.Le(2n+g, 4n+Nat.add(e, e)):
-  L.lin([g, e], L.P{L.C{2n}, L.V{0n}}, L.P{L.C{4n}, L.P{L.V{1n}, L.V{1n}}}, [L.F{L.V{0n}, L.V{1n}}], (le, Unit{}), {==})
+  L.le([g, e], [L.F{L.V{0n}, L.V{1n}}], L.P{L.C{2n}, L.V{0n}}, L.P{L.C{4n}, L.P{L.V{1n}, L.V{1n}}}, (le, {==}))
 
 # a directory has more words than marks
 def need.le(e: Nat, le: Sp.Le(8n, e)) -> Sp.Le(Need(e), e):
@@ -567,7 +566,7 @@ def sweep.walk(+y: Rt.Layout, +z: Nat, +q: Nat, +o: Nat, +tp: Nat, +max: Nat, +d
   +m = Wa.Up.len(ds)
   +em = {Equal.trans(Nat, n, Nat.add(m, 0n), m, ups.len(ds, Nil{}), K.add.zero(m)) : {n == m : Nat}}
   +hm = {len.end(ds) : Sp.Le(Nat.add(m, m), e)}
-  +nq = {(%Equal.sym(Nat, n, m, em) : Sp.Le(1n+_, q); L.lin([m, e, q], L.P{L.C{1n}, L.V{0n}}, L.V{2n}, [L.F{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, L.F{L.P{L.C{4n}, L.P{L.V{1n}, L.V{1n}}}, L.V{2n}}], (hm, (hq, Unit{})), {==})) : Sp.Le(1n+n, q)}
+  +nq = {(%Equal.sym(Nat, n, m, em) : Sp.Le(1n+_, q); L.le([m, e, q], [L.F{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, L.F{L.P{L.C{4n}, L.P{L.V{1n}, L.V{1n}}}, L.V{2n}}], L.P{L.C{1n}, L.V{0n}}, L.V{2n}, (hm, (hq, {==})))) : Sp.Le(1n+n, q)}
   +ej = fuel(n, q, nq)
   +ws5 = Am.Puts(ps, Ws5(f))
   +pg = Nt.Flat.pages(f)
@@ -662,7 +661,7 @@ def sweep.high(+y: Rt.Layout, +z: Nat, +q: Nat, +o: Nat, +tp: Nat, +pages: Nat, 
       +f2 = Nt.State.flat(u)
       +c2 = {As.flat.cap(f2, ds, max, hm, is0) : Ft.Cap(Sp.Pages.most(), A.Flat.end(f2))}
       +et2 = {Ar.flat.end(f2, ds, max, is0) : Sp.Le(e, A.Flat.end(f2))}
-      +hq = {L.lin([e, A.Flat.end(f2), Ad2.Most(max), q], L.P{L.C{4n}, L.P{L.V{0n}, L.V{0n}}}, L.V{3n}, [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{1n}, L.V{2n}}, L.F{L.V{0n}, L.V{1n}}, L.F{L.V{1n}, L.V{2n}}, L.F{L.P{L.V{2n}, L.P{L.V{2n}, L.C{8n}}}, L.V{3n}}], (et2, (Ad2.end.most(f2, ds, max, is0), (et2, (Ad2.end.most(f2, ds, max, is0), (steps, Unit{}))))), {==}) : Sp.Le(4n+Nat.add(e, e), q)}
+      +hq = {L.le([e, A.Flat.end(f2), Ad2.Most(max), q], [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{1n}, L.V{2n}}, L.F{L.V{0n}, L.V{1n}}, L.F{L.V{1n}, L.V{2n}}, L.F{L.P{L.V{2n}, L.P{L.V{2n}, L.C{8n}}}, L.V{3n}}], L.P{L.C{4n}, L.P{L.V{0n}, L.V{0n}}}, L.V{3n}, (et2, (Ad2.end.most(f2, ds, max, is0), (et2, (Ad2.end.most(f2, ds, max, is0), (steps, {==})))))) : Sp.Le(4n+Nat.add(e, e), q)}
       +hi = {(%yes : {Ar.High.run(q, Need(e), t, fs) == Nt.Res.ret{_, u} : Nt.Res}; er) : {Ar.High.run(q, Need(e), t, fs) == Nt.Res.ret{Nt.Wd.num{e}, u} : Nt.Res}}
       +su = {Ah.shift.trans(o, s, t, u, sh, Ah.shift.of(o, t, u, mv)) : Ah.Shift(o, s, u)}
       sweep.marks(y, z, q, o, tp, pages, max, d0, ds, vs, us, s, u, Sweep.run(1n+q, s, fs), fs, found, hm, is0, (room, (c2, hq)), tops, ready.moves(q, o, tp, pages, us, t, u, mv, ready), su, top.shift(o, s, u, tp, su, tt), fz, ot, ft,
@@ -687,7 +686,7 @@ def sweep.healed(+y: Rt.Layout, +z: Nat, +q: Nat, +o: Nat, +tp: Nat, +pages: Nat
       +et = {Ar.flat.end(f, es, max, is1) : Sp.Le(e, A.Flat.end(f))}
       +nt = {K.le.trans(Need(e), e, A.Flat.end(f), need.le(e, Am.end.low(es)), et) : Sp.Le(Need(e), A.Flat.end(f))}
       +i1 = {(%Equal.sym(Nt.Wd, Nt.State.flat(s1), f1, Ao.flat.with(s, f1)) : A.Is(Nt.Flat.ws(_), 0n, Nt.Wd.num{A.Dir.end(ds)}); Am.is.out([Am.Put{4n, Nt.Wd.num{Ft.Words(z)}}], ws, 0n, 1n, 0n, Nt.Wd.num{A.Dir.end(ds)}, {==}, {==}, (Inr{{==}}, Unit{}), i0)) : A.Is(Nt.Flat.ws(Nt.State.flat(s1)), 0n, Nt.Wd.num{A.Dir.end(ds)})}
-      +xx = {K.le.trans(1n+max, 1n+Ad2.Most(max), q, Ac.max.most(max), L.lin([Ad2.Most(max), q], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, [L.F{L.P{L.V{0n}, L.P{L.V{0n}, L.C{8n}}}, L.V{1n}}], (steps, Unit{}), {==})) : Sp.Le(1n+max, q)}
+      +xx = {K.le.trans(1n+max, 1n+Ad2.Most(max), q, Ac.max.most(max), L.le([Ad2.Most(max), q], [L.F{L.P{L.V{0n}, L.P{L.V{0n}, L.C{8n}}}, L.V{1n}}], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, (steps, {==}))) : Sp.Le(1n+max, q)}
       sweep.high(y, z, q, o, tp, pages, max, ds, es, vs, us, s, ws, pg, t, fs, found, hm, steps, fz, ot, ft, eo, hf, t8, tt, (%eo : {He.Heal.run(q, _, tp, s1, fs) == Nt.Res.ret{Nt.Wd.num{0n}, t} : Nt.Res}; er), ends.some(s1, t, ds, es, i1, gr, ends.of(es, f, max, is1)), is1, tops,
         ((%en : {Hp.Mem.words(_, Sp.State.mem(t), 2n+o) == us : List<&2, Nt.Wd>}; wd), ((%en : {Nat.add(_, 2n+o) == tp : Nat}; ey), (Equal.trans(Nat, Ah.State.pages(t), Ah.State.pages(s1), pages, Ah.shift.pages(o, s1, t, sh), ep), (Ft.cap.of(Sp.Pages.most(), pages, pp), (hy, (%en : Sp.Le(1n+_, q); hv)))))),
         Ah.shift.trans(o, s, s1, t, Ah.shift.of(o, s, s1, As.moves.with(s, f1)), sh), et, c, nt,
@@ -725,11 +724,11 @@ def sweep.run(+y: Rt.Layout, +z: Nat, +q: Nat, +o: Nat, +tp: Nat, +pages: Nat, +
   +hq = {hq0 : Sp.Le(Nat.add(M.len(vs), 1n+Ac.Steps(max)), q)}
   +eo = {eo0 : {2n+o == Rt.Layout.old(y) : Nat}}
   +n = M.len(vs)
-  +hv = {L.lin([n, Ac.Steps(max), q], L.P{L.C{1n}, L.V{0n}}, L.V{2n}, [L.F{L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.V{2n}}], (hq, Unit{}), {==}) : Sp.Le(1n+n, q)}
+  +hv = {L.le([n, Ac.Steps(max), q], [L.F{L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.V{2n}}], L.P{L.C{1n}, L.V{0n}}, L.V{2n}, (hq, {==})) : Sp.Le(1n+n, q)}
   +j = Nat.sub(q, 1n+n)
   +ej = {fuel(n, q, hv) : {Nat.add(n, 1n+j) == q : Nat}}
   +cy = {Ft.cap.of(Sp.Pages.most(), pages, pp) : Ft.Cap(Sp.Pages.most(), Nat.mul(pages, Nt.Page.words()))}
   +h1 = {firsts.is(vs, o, tp, pages, max, ds, s, ws, pg, z, fz, hf, heaps) : He.Heaps(vs, o, tp, pages, max, ds, First(s, ws, pg, z))}
-  sweep.healed(y, z, q, o, tp, pages, max, ds, vs, s, ws, pg, fs, found, hm, L.lin([n, Ac.Steps(max), q], L.V{1n}, L.V{2n}, [L.F{L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.V{2n}}], (hq, Unit{}), {==}), hv, pp, hy, fz, heaps.old(vs, o, tp, pages, max, ds, s, Rt.Layout.old(y), eo, heaps), Ft.below(tp, Nat.mul(pages, Nt.Page.words()), cy, hy), eo, hf, i0, (%hf : Sp.Le(8n, A.Flat.end(_)); heaps.top(vs, o, tp, pages, max, ds, s, heaps)), tt, found.high(y, z, fs, found), heaps.len(vs, o, tp, pages, max, ds, First(s, ws, pg, z), h1), heaps.pages(vs, o, tp, pages, max, ds, First(s, ws, pg, z), h1), heaps.max(vs, o, tp, pages, max, ds, First(s, ws, pg, z), h1),
-    heal.at(vs, ds, q, j, ej, o, tp, pages, max, First(s, ws, pg, z), fs, L.fst(He.Heal.found(fs), Sp.And(Ar.High.found(fs), Sp.And(Mk.Clear.found(fs), Sp.And(Mk.Scan.found(fs), Wa.Walk.found(y, z, fs)))), L.snd({Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.tidy.sweep()}) == Some{Rt.Fun.tidy.sweep(y, z)} : Maybe<&2, Nt.Fun>}, Sp.And(He.Heal.found(fs), Sp.And(Ar.High.found(fs), Sp.And(Mk.Clear.found(fs), Sp.And(Mk.Scan.found(fs), Wa.Walk.found(y, z, fs))))), found)), hm, cy, hy,
-      L.lin([n, Ac.Steps(max), q, j], L.V{1n}, L.V{3n}, [L.F{L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.V{2n}}, L.F{L.V{2n}, L.P{L.V{0n}, L.P{L.C{1n}, L.V{3n}}}}], (hq, (L.eq.le(q, Nat.add(n, 1n+j), ej), Unit{})), {==}), fines, h1))
+  sweep.healed(y, z, q, o, tp, pages, max, ds, vs, s, ws, pg, fs, found, hm, L.le([n, Ac.Steps(max), q], [L.F{L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.V{2n}}], L.V{1n}, L.V{2n}, (hq, {==})), hv, pp, hy, fz, heaps.old(vs, o, tp, pages, max, ds, s, Rt.Layout.old(y), eo, heaps), Ft.below(tp, Nat.mul(pages, Nt.Page.words()), cy, hy), eo, hf, i0, (%hf : Sp.Le(8n, A.Flat.end(_)); heaps.top(vs, o, tp, pages, max, ds, s, heaps)), tt, found.high(y, z, fs, found), heaps.len(vs, o, tp, pages, max, ds, First(s, ws, pg, z), h1), heaps.pages(vs, o, tp, pages, max, ds, First(s, ws, pg, z), h1), heaps.max(vs, o, tp, pages, max, ds, First(s, ws, pg, z), h1),
+    heal.at(vs, ds, q, j, ej, o, tp, pages, max, First(s, ws, pg, z), fs, K.p2.fst(He.Heal.found(fs), Sp.And(Ar.High.found(fs), Sp.And(Mk.Clear.found(fs), Sp.And(Mk.Scan.found(fs), Wa.Walk.found(y, z, fs)))), K.p2.snd({Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.tidy.sweep()}) == Some{Rt.Fun.tidy.sweep(y, z)} : Maybe<&2, Nt.Fun>}, Sp.And(He.Heal.found(fs), Sp.And(Ar.High.found(fs), Sp.And(Mk.Clear.found(fs), Sp.And(Mk.Scan.found(fs), Wa.Walk.found(y, z, fs))))), found)), hm, cy, hy,
+      L.le([n, Ac.Steps(max), q, j], [L.F{L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.V{2n}}, L.F{L.V{2n}, L.P{L.V{0n}, L.P{L.C{1n}, L.V{3n}}}}], L.V{1n}, L.V{3n}, (hq, (L.le.rev(q, Nat.add(n, 1n+j), ej), {==}))), fines, h1))

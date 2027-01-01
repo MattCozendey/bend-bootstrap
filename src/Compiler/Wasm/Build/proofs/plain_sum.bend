@@ -8,7 +8,7 @@
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
-import ../../../Naive/proofs/lin.bend as Li
+import ../../../../Shared/proofs/lin.bend as Li
 import ../../../Native/impl.bend as Nt
 import ../../Object/impl.bend as Ob
 import ../../Link/impl.bend as Lk
@@ -74,21 +74,21 @@ def then.sum(~V: Lk.Func -> Nat, xs: Fns(), +ys: Fns()) -> {Nat.is_le(Fs(~V, Ti.
     case Nil{}:
       K.le.refl(Fs(~V, ys))
     case Con{+x, +rest}:
-      Li.lin([Fs(~V, Ti.Then(rest, ys)), Fs(~V, rest), Fs(~V, ys), V(x)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}], Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, {==}, (then.sum(~V, rest, ys), {==}))
+      Li.le([Fs(~V, Ti.Then(rest, ys)), Fs(~V, rest), Fs(~V, ys), V(x)], [Li.F{Li.V{0n}, Li.P{Li.V{1n}, Li.V{2n}}}], Li.P{Li.V{3n}, Li.V{0n}}, Li.P{Li.P{Li.V{3n}, Li.V{1n}}, Li.V{2n}}, (then.sum(~V, rest, ys), {==}))
 
 def then.more(~V: Lk.Func -> Nat, xs: Fns(), +ys: Fns()) -> {Nat.is_le(Nat.add(Fs(~V, xs), Fs(~V, ys)), Fs(~V, Ti.Then(xs, ys))) == True{} : Bool}:
   match xs:
     case Nil{}:
       K.le.refl(Fs(~V, ys))
     case Con{+x, +rest}:
-      Li.lin([Fs(~V, rest), Fs(~V, ys), Fs(~V, Ti.Then(rest, ys)), V(x)], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}, {==}, (then.more(~V, rest, ys), {==}))
+      Li.le([Fs(~V, rest), Fs(~V, ys), Fs(~V, Ti.Then(rest, ys)), V(x)], [Li.F{Li.P{Li.V{0n}, Li.V{1n}}, Li.V{2n}}], Li.P{Li.P{Li.V{3n}, Li.V{0n}}, Li.V{1n}}, Li.P{Li.V{3n}, Li.V{2n}}, (then.more(~V, rest, ys), {==}))
 
 def slot.next(~V: Lk.Func -> Nat, x: Lk.Slot, +f: Lk.Func, +xr: L.Ss(), +yr: L.Ss(), h: {Nat.is_le(Ss(~V, yr), Nat.add(V(f), Ss(~V, xr))) == True{} : Bool}) -> {Nat.is_le(Ss(~V, Con{x, yr}), Nat.add(V(f), Ss(~V, Con{x, xr}))) == True{} : Bool}:
   match x:
     case Lk.Slot.free{}:
       h
     case Lk.Slot.fn{+g}:
-      Li.lin([Ss(~V, yr), V(f), Ss(~V, xr), V(g)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}], Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}}, {==}, (h, {==}))
+      Li.le([Ss(~V, yr), V(f), Ss(~V, xr), V(g)], [Li.F{Li.V{0n}, Li.P{Li.V{1n}, Li.V{2n}}}], Li.P{Li.V{3n}, Li.V{0n}}, Li.P{Li.V{1n}, Li.P{Li.V{3n}, Li.V{2n}}}, (h, {==}))
 
 # f in a free slot
 def into.sum(~V: Lk.Func -> Nat, xs: L.Ss(), ys: L.Ss(), +f: Lk.Func, h: C.Into(f, xs, ys)) -> {Nat.is_le(Ss(~V, ys), Nat.add(V(f), Ss(~V, xs))) == True{} : Bool}:
@@ -134,19 +134,19 @@ def lay.if(~V: Lk.Func -> Nat, +f: Lk.Func, +rest: Fns(), +w: Nat, +fs: Fns(), +
       +x = Page.sum(~V, Lk.Page.lay(rest, w, fs, t, os))
       +y = Ss(~V, Lk.Cells.slots(w, t, Nil{}))
       %Equal.sym(Lk.Page, g, Lk.Page.lay(rest, w, fs, t, os), e) : {Nat.is_le(Page.sum(~V, _), Nat.add(a, Nat.add(b, Nat.add(V(f), c)))) == True{} : Bool}
-      Li.lin([x, y, b, c, V(f), a], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{3n}}}}, {==}, (ih(t, os), (into.sum(~V, Lk.Cells.slots(w, cs, Nil{}), Lk.Cells.slots(w, t, Nil{}), f, i), {==})))
+      Li.le([x, y, b, c, V(f), a], [Li.F{Li.V{0n}, Li.P{Li.V{1n}, Li.P{Li.V{2n}, Li.V{3n}}}}, Li.F{Li.V{1n}, Li.P{Li.V{4n}, Li.V{5n}}}], Li.V{0n}, Li.P{Li.V{5n}, Li.P{Li.V{2n}, Li.P{Li.V{4n}, Li.V{3n}}}}, (ih(t, os), (into.sum(~V, Lk.Cells.slots(w, cs, Nil{}), Lk.Cells.slots(w, t, Nil{}), f, i), {==})))
     case Inr{e}:
       +a = Ss(~V, Lk.Cells.slots(w, cs, Nil{}))
       +b = Fs(~V, os)
       +c = Fs(~V, rest)
       +x = Page.sum(~V, Lk.Page.lay(rest, w, fs, cs, Con{f, os}))
       %Equal.sym(Lk.Page, g, Lk.Page.lay(rest, w, fs, cs, Con{f, os}), e) : {Nat.is_le(Page.sum(~V, _), Nat.add(a, Nat.add(b, Nat.add(V(f), c)))) == True{} : Bool}
-      Li.lin([x, a, V(f), b, c], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, Li.Ex.v{4n}}}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{4n}}}}, {==}, (ih(cs, Con{f, os}), {==}))
+      Li.le([x, a, V(f), b, c], [Li.F{Li.V{0n}, Li.P{Li.V{1n}, Li.P{Li.P{Li.V{2n}, Li.V{3n}}, Li.V{4n}}}}], Li.V{0n}, Li.P{Li.V{1n}, Li.P{Li.V{3n}, Li.P{Li.V{2n}, Li.V{4n}}}}, (ih(cs, Con{f, os}), {==}))
 
 def lay(~V: Lk.Func -> Nat, gs: Fns(), +w: Nat, +fs: Fns(), +cs: Lk.Cells, +os: Fns()) -> {Nat.is_le(Page.sum(~V, Lk.Page.lay(gs, w, fs, cs, os)), Nat.add(Ss(~V, Lk.Cells.slots(w, cs, Nil{})), Nat.add(Fs(~V, os), Fs(~V, gs)))) == True{} : Bool}:
   match gs:
     case Nil{}:
-      Li.lin([Ss(~V, Lk.Cells.slots(w, cs, Nil{})), Fs(~V, os)], Nil{}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{0n}}}, {==}, {==})
+      Li.le([Ss(~V, Lk.Cells.slots(w, cs, Nil{})), Fs(~V, os)], Nil{}, Li.P{Li.V{0n}, Li.V{1n}}, Li.P{Li.V{0n}, Li.P{Li.V{1n}, Li.C{0n}}}, {==})
     case Con{+f, +rest}:
       lay.if(~V, f, rest, w, fs, cs, os, Lk.Page.lay(Con{f, rest}, w, fs, cs, os), C.step(f, rest, w, fs, cs, os), t => ps => lay(~V, rest, w, fs, t, ps))
 
@@ -163,7 +163,7 @@ def page(~V: Lk.Func -> Nat, +fs: Fns(), +w: Nat) -> {Nat.is_le(Nat.add(Ss(~V, L
   +x = Page.sum(~V, g)
   +z = Ss(~V, Lk.Cells.slots(w, Lk.Cells.free{}, Nil{}))
   %page.is(~V, g) : {Nat.is_le(_, Fs(~V, fs)) == True{} : Bool}
-  Li.lin([x, z, Fs(~V, fs)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.v{2n}}}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.k{0n}}], Li.Ex.v{0n}, Li.Ex.v{2n}, {==}, (lay(~V, fs, w, fs, Lk.Cells.free{}, Nil{}), (free.sum(~V, w, Nil{}), {==})))
+  Li.le([x, z, Fs(~V, fs)], [Li.F{Li.V{0n}, Li.P{Li.V{1n}, Li.P{Li.C{0n}, Li.V{2n}}}}, Li.F{Li.V{1n}, Li.C{0n}}], Li.V{0n}, Li.V{2n}, (lay(~V, fs, w, fs, Lk.Cells.free{}, Nil{}), (free.sum(~V, w, Nil{}), {==})))
 
 # A tree of pages
 # ---------------
@@ -172,14 +172,14 @@ def leaf(~V: Lk.Func -> Nat, n: Nat, +fs: Fns(), +a: Nat, +y: Lk.Layout, +deep: 
   {Nat.is_le(Nat.add(Ps(~V, P.Of(0n, Lk.Pages.leaf(n, fs, L.U(a), y, deep), a, y, r)), Fs(~V, Ti.Plain(Lk.Pages.leaf(n, fs, L.U(a), y, deep)))), Nat.add(Fs(~V, Lk.Pages.funcs(Lk.Pages.leaf(n, fs, L.U(a), y, deep))), Ps(~V, r))) == True{} : Bool}:
   match n:
     case 0n:
-      Li.lin([Ps(~V, r)], Nil{}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.v{0n}}, {==}, {==})
+      Li.le([Ps(~V, r)], Nil{}, Li.P{Li.V{0n}, Li.C{0n}}, Li.P{Li.C{0n}, Li.V{0n}}, {==})
     case 1n+_:
       +w = Lk.Layout.places(y)
       +g = Lk.Page.of(fs, w)
       +s = Ss(~V, Lk.Page.slots(g))
       +o = Fs(~V, Lk.Page.over(g))
       %Equal.sym(Fns(), Lk.Page.funcs(g), fs, R.of.funcs(fs, w)) : {Nat.is_le(Nat.add(Nat.add(s, Ps(~V, r)), o), Nat.add(Fs(~V, _), Ps(~V, r))) == True{} : Bool}
-      Li.lin([s, o, Fs(~V, fs), Ps(~V, r)], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{3n}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, {==}, (page(~V, fs, w), {==}))
+      Li.le([s, o, Fs(~V, fs), Ps(~V, r)], [Li.F{Li.P{Li.V{0n}, Li.V{1n}}, Li.V{2n}}], Li.P{Li.P{Li.V{0n}, Li.V{3n}}, Li.V{1n}}, Li.P{Li.V{2n}, Li.V{3n}}, (page(~V, fs, w), {==}))
 
 def tree(~V: Lk.Func -> Nat, d: Nat, +n: Nat, +a: Nat, +y: Lk.Layout, +deep: Nat, +t: Lk.Pages, +r: P.Ps(), +g: R.Good(d, n, a, y, deep, t)) -> {Nat.is_le(Nat.add(Ps(~V, P.Of(d, t, a, y, r)), Fs(~V, Ti.Plain(t))), Nat.add(Fs(~V, Ti.Flat(d, t)), Ps(~V, r))) == True{} : Bool}:
   match d:
@@ -202,14 +202,14 @@ def tree(~V: Lk.Func -> Nat, d: Nat, +n: Nat, +a: Nat, +y: Lk.Layout, +deep: Nat
       +f2 = Fs(~V, Ti.Then(Ti.Flat(e, lo), Ti.Flat(e, hi)))
       %Equal.sym(P.Ps(), P.Of(1n+e, t, a, y, r), P.Of(e, lo, a, y, s), P.node.parts(e, n, a, y, deep, t, r, q)) : {Nat.is_le(Nat.add(Ps(~V, _), Fs(~V, Ti.Plain(t))), Nat.add(Fs(~V, Ti.Flat(1n+e, t)), u)) == True{} : Bool}
       %Equal.sym(Fns(), Ti.Plain(t), Ti.Then(Ti.Plain(lo), Ti.Plain(hi)), Ti.plain.node(t, q)) : {Nat.is_le(Nat.add(x, Fs(~V, _)), Nat.add(Fs(~V, Ti.Flat(1n+e, t)), u)) == True{} : Bool}
-      Li.lin([p2, pl, ph, fl, fh, f2, x, z, u], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}, Li.Ex.v{5n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{7n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{7n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{8n}}}], Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{8n}}, {==}, (then.sum(~V, Ti.Plain(lo), Ti.Plain(hi)), (then.more(~V, Ti.Flat(e, lo), Ti.Flat(e, hi)), (tree(~V, e, n, a, y, deep, lo, s, Ti.good.lo(e, n, a, y, deep, t, g)), (tree(~V, e, Nat.sub(n, Lk.Pages.half(e)), Nat.add(a, R.Two(e)), y, deep, hi, r, Ti.good.hi(e, n, a, y, deep, t, g)), {==})))))
+      Li.le([p2, pl, ph, fl, fh, f2, x, z, u], [Li.F{Li.V{0n}, Li.P{Li.V{1n}, Li.V{2n}}}, Li.F{Li.P{Li.V{3n}, Li.V{4n}}, Li.V{5n}}, Li.F{Li.P{Li.V{6n}, Li.V{1n}}, Li.P{Li.V{3n}, Li.V{7n}}}, Li.F{Li.P{Li.V{7n}, Li.V{2n}}, Li.P{Li.V{4n}, Li.V{8n}}}], Li.P{Li.V{6n}, Li.V{0n}}, Li.P{Li.V{5n}, Li.V{8n}}, (then.sum(~V, Ti.Plain(lo), Ti.Plain(hi)), (then.more(~V, Ti.Flat(e, lo), Ti.Flat(e, hi)), (tree(~V, e, n, a, y, deep, lo, s, Ti.good.lo(e, n, a, y, deep, t, g)), (tree(~V, e, Nat.sub(n, Lk.Pages.half(e)), Nat.add(a, R.Two(e)), y, deep, hi, r, Ti.good.hi(e, n, a, y, deep, t, g)), {==})))))
 
 def slots.sum(~V: Lk.Func -> Nat, fs: Fns(), +r: L.Ss()) -> {Nat.is_le(Ss(~V, Lk.Funcs.slots(fs, r)), Nat.add(Fs(~V, fs), Ss(~V, r))) == True{} : Bool}:
   match fs:
     case Nil{}:
       K.le.refl(Ss(~V, r))
     case Con{+f, +rest}:
-      Li.lin([Ss(~V, Lk.Funcs.slots(rest, r)), Fs(~V, rest), Ss(~V, r), V(f)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}], Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, {==}, (slots.sum(~V, rest, r), {==}))
+      Li.le([Ss(~V, Lk.Funcs.slots(rest, r)), Fs(~V, rest), Ss(~V, r), V(f)], [Li.F{Li.V{0n}, Li.P{Li.V{1n}, Li.V{2n}}}], Li.P{Li.V{3n}, Li.V{0n}}, Li.P{Li.P{Li.V{3n}, Li.V{1n}}, Li.V{2n}}, (slots.sum(~V, rest, r), {==}))
 
 # Each function once
 # ------------------
@@ -265,7 +265,7 @@ def rem.if(~V: Lk.Func -> Nat, b: Bool, -g: G.Reg(), +x: Lk.Func, +y: Lk.Func, +
       %now.same(g, x, y, hx, hy, E.is.eq(Lk.Func.cmp(x, y), eb)) : {Nat.is_le(Nat.add(V(x), Fs(~V, rest)), Nat.add(V(_), Fs(~V, rest))) == True{} : Bool}
       K.le.refl(Nat.add(V(x), Fs(~V, rest)))
     case False{}:
-      Li.lin([V(x), Fs(~V, more), Fs(~V, rest), V(y)], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}, {==}, (ih(e), {==}))
+      Li.le([V(x), Fs(~V, more), Fs(~V, rest), V(y)], [Li.F{Li.P{Li.V{0n}, Li.V{1n}}, Li.V{2n}}], Li.P{Li.V{0n}, Li.P{Li.V{3n}, Li.V{1n}}}, Li.P{Li.V{3n}, Li.V{2n}}, (ih(e), {==}))
 
 # fs has x, and what is there without it
 def rem(~V: Lk.Func -> Nat, fs: Fns(), -g: G.Reg(), +x: Lk.Func, +k: Nat, e: {Mn.Of(fs, x) == 1n+k : Nat}, +hx: Pg.Now(g, x), a: Nows(g, fs)) -> {Nat.is_le(Nat.add(V(x), Fs(~V, Mn.Rem(fs, x))), Fs(~V, fs)) == True{} : Bool}:
@@ -280,13 +280,13 @@ def rem(~V: Lk.Func -> Nat, fs: Fns(), -g: G.Reg(), +x: Lk.Func, +k: Nat, e: {Mn
 def perm(~V: Lk.Func -> Nat, xs: Fns(), +ys: Fns(), -g: G.Reg(), h: Mn.Same(xs, ys, xs), a: Nows(g, xs), +b: Nows(g, ys)) -> {Nat.is_le(Fs(~V, xs), Fs(~V, ys)) == True{} : Bool}:
   match xs:
     case Nil{}:
-      Li.le.zero(Fs(~V, ys))
+      K.le.of_zero(Fs(~V, ys))
     case Con{+x, +rest}:
       (hx, hr) = h
       (+ax, ar) = a
       +e = {Equal.trans(Nat, Mn.Of(ys, x), Mn.Of(Con{x, rest}, x), 1n+Mn.Of(rest, x), Equal.sym(Nat, Mn.Of(Con{x, rest}, x), Mn.Of(ys, x), hx), Mn.self.of(x, rest)) : {Mn.Of(ys, x) == 1n+Mn.Of(rest, x) : Nat}}
       +zs = Mn.Rem(ys, x)
-      Li.lin([Fs(~V, rest), Fs(~V, zs), V(x), Fs(~V, ys)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{1n}}, Li.Ex.v{3n}}], Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{0n}}, Li.Ex.v{3n}, {==}, (perm(~V, rest, zs, g, Mn.less.all(rest, x, rest, ys, Mn.Of(rest, x), e, hr), ar, nows.rem(g, ys, x, b)), (rem(~V, ys, g, x, Mn.Of(rest, x), e, ax, b), {==})))
+      Li.le([Fs(~V, rest), Fs(~V, zs), V(x), Fs(~V, ys)], [Li.F{Li.V{0n}, Li.V{1n}}, Li.F{Li.P{Li.V{2n}, Li.V{1n}}, Li.V{3n}}], Li.P{Li.V{2n}, Li.V{0n}}, Li.V{3n}, (perm(~V, rest, zs, g, Mn.less.all(rest, x, rest, ys, Mn.Of(rest, x), e, hr), ar, nows.rem(g, ys, x, b)), (rem(~V, ys, g, x, Mn.Of(rest, x), e, ax, b), {==})))
 
 # The objects
 # -----------
@@ -296,7 +296,7 @@ def fns.sum(~V: Lk.Func -> Nat, bs: List<&2, Ob.Body>, +h: Nt.Home, +u: Nat, +r:
     case Nil{}:
       K.le.refl(Fs(~V, r))
     case Con{+b, +rest}:
-      Li.lin([Fs(~V, F.Fns.of(rest, h, 1n+u, r)), Fs(~V, F.Fns.of(rest, h, 1n+u, Nil{})), Fs(~V, r), V(F.Fn(h, u, b))], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}], Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, {==}, (fns.sum(~V, rest, h, 1n+u, r), {==}))
+      Li.le([Fs(~V, F.Fns.of(rest, h, 1n+u, r)), Fs(~V, F.Fns.of(rest, h, 1n+u, Nil{})), Fs(~V, r), V(F.Fn(h, u, b))], [Li.F{Li.V{0n}, Li.P{Li.V{1n}, Li.V{2n}}}], Li.P{Li.V{3n}, Li.V{0n}}, Li.P{Li.P{Li.V{3n}, Li.V{1n}}, Li.V{2n}}, (fns.sum(~V, rest, h, 1n+u, r), {==}))
 
 def funcs.sum(~V: Lk.Func -> Nat, gs: G.Reg()) -> {Nat.is_le(Fs(~V, Mn.Funcs(gs)), Homes(~V, gs)) == True{} : Bool}:
   match gs:
@@ -305,7 +305,7 @@ def funcs.sum(~V: Lk.Func -> Nat, gs: G.Reg()) -> {Nat.is_le(Fs(~V, Mn.Funcs(gs)
     case Con{Nb.Part{+h, +o}, +rest}:
       +r = Mn.Funcs(rest)
       %Equal.sym(Fns(), Lk.Maybe.funcs(h, Some{o}, r), F.Fns.of(Lk.Obj.bodies(o), h, 0n, r), Mn.funcs.is(h, o, r)) : {Nat.is_le(Fs(~V, _), Nat.add(Home(~V, h, o), Homes(~V, rest))) == True{} : Bool}
-      Li.lin([Fs(~V, F.Fns.of(Lk.Obj.bodies(o), h, 0n, r)), Home(~V, h, o), Fs(~V, r), Homes(~V, rest)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{3n}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}, {==}, (fns.sum(~V, Lk.Obj.bodies(o), h, 0n, r), (funcs.sum(~V, rest), {==})))
+      Li.le([Fs(~V, F.Fns.of(Lk.Obj.bodies(o), h, 0n, r)), Home(~V, h, o), Fs(~V, r), Homes(~V, rest)], [Li.F{Li.V{0n}, Li.P{Li.V{1n}, Li.V{2n}}}, Li.F{Li.V{2n}, Li.V{3n}}], Li.V{0n}, Li.P{Li.V{1n}, Li.V{3n}}, (fns.sum(~V, Lk.Obj.bodies(o), h, 0n, r), (funcs.sum(~V, rest), {==})))
 
 def set.if(~V: Lk.Func -> Nat, c: Cmp, +h: Nt.Home, +o: Ob.Obj, +i: Nt.Home, +q: Ob.Obj, +rest: G.Reg(), +more: G.Reg(), ih: {Nat.is_le(Homes(~V, more), Nat.add(Home(~V, h, o), Homes(~V, rest))) == True{} : Bool}) ->
   {Nat.is_le(Homes(~V, Lk.Sorted.set.if(Nb.Part, c, Nb.Part{h, o}, Nb.Part{i, q}, rest, u => more)), Nat.add(Home(~V, h, o), Nat.add(Home(~V, i, q), Homes(~V, rest)))) == True{} : Bool}:
@@ -313,9 +313,9 @@ def set.if(~V: Lk.Func -> Nat, c: Cmp, +h: Nt.Home, +o: Ob.Obj, +i: Nt.Home, +q:
     case LT{}:
       K.le.refl(Nat.add(Home(~V, h, o), Nat.add(Home(~V, i, q), Homes(~V, rest))))
     case EQ{}:
-      Li.lin([Home(~V, h, o), Homes(~V, rest), Home(~V, i, q)], Nil{}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{1n}}}, {==}, {==})
+      Li.le([Home(~V, h, o), Homes(~V, rest), Home(~V, i, q)], Nil{}, Li.P{Li.V{0n}, Li.V{1n}}, Li.P{Li.V{0n}, Li.P{Li.V{2n}, Li.V{1n}}}, {==})
     case GT{}:
-      Li.lin([Homes(~V, more), Home(~V, h, o), Homes(~V, rest), Home(~V, i, q)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}], Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}}, {==}, (ih, {==}))
+      Li.le([Homes(~V, more), Home(~V, h, o), Homes(~V, rest), Home(~V, i, q)], [Li.F{Li.V{0n}, Li.P{Li.V{1n}, Li.V{2n}}}], Li.P{Li.V{3n}, Li.V{0n}}, Li.P{Li.V{1n}, Li.P{Li.V{3n}, Li.V{2n}}}, (ih, {==}))
 
 def set(~V: Lk.Func -> Nat, g: G.Reg(), +h: Nt.Home, +o: Ob.Obj) -> {Nat.is_le(Homes(~V, G.Reg.set(g, h, o)), Nat.add(Home(~V, h, o), Homes(~V, g))) == True{} : Bool}:
   match g:
@@ -332,7 +332,7 @@ def reg(~V: Lk.Func -> Nat, ps: List<&2, Nb.Part>, +g: G.Reg()) -> {Nat.is_le(Ho
     case Con{Nb.Part{+h, +o}, +rest}:
       +k = G.Reg.set(g, h, o)
       +x = Homes(~V, G.Reg.edits(Nb.Parts.edits(rest), k))
-      Li.lin([x, Homes(~V, rest), Homes(~V, k), Home(~V, h, o), Homes(~V, g)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{1n}}, Li.Ex.v{4n}}, {==}, (reg(~V, rest, k), (set(~V, g, h, o), {==})))
+      Li.le([x, Homes(~V, rest), Homes(~V, k), Home(~V, h, o), Homes(~V, g)], [Li.F{Li.V{0n}, Li.P{Li.V{1n}, Li.V{2n}}}, Li.F{Li.V{2n}, Li.P{Li.V{3n}, Li.V{4n}}}], Li.V{0n}, Li.P{Li.P{Li.V{3n}, Li.V{1n}}, Li.V{4n}}, (reg(~V, rest, k), (set(~V, g, h, o), {==})))
 
 # The program
 # -----------
@@ -342,13 +342,13 @@ def over(~V: Lk.Func -> Nat, +deep: Nat, +l: Lk.Linked, +g: W.Good(deep, l)) -> 
   +os = Lk.Pages.over(Lk.Linked.pages(l), Nil{})
   %K.app.nil(Lk.Func, t) : {Nat.is_le(Ps(~V, [Lk.Linked.over(l)]), Fs(~V, _)) == True{} : Bool}
   %Ti.over(deep, W.Wide(l), 0n, P.Lay(W.End(l), W.W(l)), deep, Lk.Linked.pages(l), Nil{}, g) : {Nat.is_le(Ps(~V, [Lk.Linked.over(l)]), Fs(~V, _)) == True{} : Bool}
-  Li.lin([Ss(~V, Lk.Funcs.slots(os, Nil{})), Fs(~V, os)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{0n}}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.v{1n}, {==}, (slots.sum(~V, os, Nil{}), {==}))
+  Li.le([Ss(~V, Lk.Funcs.slots(os, Nil{})), Fs(~V, os)], [Li.F{Li.V{0n}, Li.P{Li.V{1n}, Li.C{0n}}}], Li.P{Li.V{0n}, Li.C{0n}}, Li.V{1n}, (slots.sum(~V, os, Nil{}), {==}))
 
 def tail.of(~V: Lk.Func -> Nat, +deep: Nat, +g: G.Reg(), +l: Lk.Linked, +gi: G.Is(g), +dp: Hs.Deep(deep), +good: W.Good(deep, l), +s: St.Sound(deep, deep, g, Lk.Linked.width(l), 0n, Lk.Linked.pages(l)), +w: St.Whole(g, deep, Lk.Linked.width(l), Lk.Linked.pages(l))) -> {Nat.is_le(Ps(~V, W.Tail(deep, l)), Homes(~V, g)) == True{} : Bool}:
   +t = Lk.Linked.pages(l)
   +o = {[Lk.Linked.over(l)] : P.Ps()}
   +b = Lk.Linked.width(l)
-  Li.lin([Ps(~V, W.Tail(deep, l)), Fs(~V, Ti.Plain(t)), Fs(~V, Ti.Flat(deep, t)), Ps(~V, o), Fs(~V, Mn.Funcs(g)), Homes(~V, g)], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{4n}}, Li.Hy{1n, Li.Ex.v{4n}, Li.Ex.v{5n}}], Li.Ex.v{0n}, Li.Ex.v{5n}, {==}, (tree(~V, deep, W.Wide(l), 0n, P.Lay(W.End(l), W.W(l)), deep, t, o, good), (over(~V, deep, l, good), (perm(~V, Ti.Flat(deep, t), Mn.Funcs(g), g, Mn.once.all(Ti.Flat(deep, t), deep, g, b, t, gi, dp, s, w, Mn.flat.now(deep, deep, g, b, 0n, t, s)), nows.of(g, Ti.Flat(deep, t), Mn.flat.now(deep, deep, g, b, 0n, t, s)), nows.of(g, Mn.Funcs(g), Mn.all.now(g, gi))), (funcs.sum(~V, g), {==})))))
+  Li.le([Ps(~V, W.Tail(deep, l)), Fs(~V, Ti.Plain(t)), Fs(~V, Ti.Flat(deep, t)), Ps(~V, o), Fs(~V, Mn.Funcs(g)), Homes(~V, g)], [Li.F{Li.P{Li.V{0n}, Li.V{1n}}, Li.P{Li.V{2n}, Li.V{3n}}}, Li.F{Li.V{3n}, Li.V{1n}}, Li.F{Li.V{2n}, Li.V{4n}}, Li.F{Li.V{4n}, Li.V{5n}}], Li.V{0n}, Li.V{5n}, (tree(~V, deep, W.Wide(l), 0n, P.Lay(W.End(l), W.W(l)), deep, t, o, good), (over(~V, deep, l, good), (perm(~V, Ti.Flat(deep, t), Mn.Funcs(g), g, Mn.once.all(Ti.Flat(deep, t), deep, g, b, t, gi, dp, s, w, Mn.flat.now(deep, deep, g, b, 0n, t, s)), nows.of(g, Ti.Flat(deep, t), Mn.flat.now(deep, deep, g, b, 0n, t, s)), nows.of(g, Mn.Funcs(g), Mn.all.now(g, gi))), (funcs.sum(~V, g), {==})))))
 
 # FACT: a measure of all functions but the runtime's is at most that of the homes g
 def tail(~V: Lk.Func -> Nat, +deep: Nat, +g: G.Reg(), +l: Lk.Linked, +gi: G.Is(g), +dp: Hs.Deep(deep), p: St.Paged(deep, g, l)) -> {Nat.is_le(Ps(~V, W.Tail(deep, l)), Homes(~V, g)) == True{} : Bool}:
@@ -360,4 +360,4 @@ def tail(~V: Lk.Func -> Nat, +deep: Nat, +g: G.Reg(), +l: Lk.Linked, +gi: G.Is(g
 # FACT: and at most that of the parts ps that the program is made of
 def parts(~V: Lk.Func -> Nat, +deep: Nat, +ps: List<&2, Nb.Part>, +l: Lk.Linked, +dp: Hs.Deep(deep), p: St.Paged(deep, St.Homes.of(ps), l)) -> {Nat.is_le(Ps(~V, W.Tail(deep, l)), Homes(~V, ps)) == True{} : Bool}:
   +g = St.Homes.of(ps)
-  Li.lin([Ps(~V, W.Tail(deep, l)), Homes(~V, g), Homes(~V, ps)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{0n}}}], Li.Ex.v{0n}, Li.Ex.v{2n}, {==}, (tail(~V, deep, g, l, G.edits.is(Nb.Parts.edits(ps), Nil{}, Unit{}), dp, p), (reg(~V, ps, Nil{}), {==})))
+  Li.le([Ps(~V, W.Tail(deep, l)), Homes(~V, g), Homes(~V, ps)], [Li.F{Li.V{0n}, Li.V{1n}}, Li.F{Li.V{1n}, Li.P{Li.V{2n}, Li.C{0n}}}], Li.V{0n}, Li.V{2n}, (tail(~V, deep, g, l, G.edits.is(Nb.Parts.edits(ps), Nil{}, Unit{}), dp, p), (reg(~V, ps, Nil{}), {==})))

@@ -17,7 +17,8 @@ import ./nodes.bend as N
 import ./nodes4.bend as L
 import ./kit.bend as K
 import ./ghost.bend as Gh
-import ./lin.bend as Li
+import ../../../Shared/proofs/kit.bend as Kt
+import ../../../Shared/proofs/lin.bend as Li
 import ./size.bend as Sz
 
 def w(v: Cd.Val) -> Nat:
@@ -36,21 +37,21 @@ def ew.one(v: Cd.Val) -> Li.Le(ew(P.en1(v)), 1n+w(v)):
     case Cd.Val.nil{}:
       {==}
     case Cd.Val.lab{+y0}:
-      Li.lin([w(Cd.Val.lab{y0})], Nil{}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, {==}, {==})
+      Li.le([w(Cd.Val.lab{y0})], Nil{}, Li.P{Li.C{1n}, Li.P{Li.V{0n}, Li.C{0n}}}, Li.P{Li.C{1n}, Li.V{0n}}, {==})
     case Cd.Val.rfl{}:
-      Li.lin([w(Cd.Val.rfl{})], Nil{}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, {==}, {==})
+      Li.le([w(Cd.Val.rfl{})], Nil{}, Li.P{Li.C{1n}, Li.P{Li.V{0n}, Li.C{0n}}}, Li.P{Li.C{1n}, Li.V{0n}}, {==})
     case Cd.Val.opq{}:
-      Li.lin([w(Cd.Val.opq{})], Nil{}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, {==}, {==})
+      Li.le([w(Cd.Val.opq{})], Nil{}, Li.P{Li.C{1n}, Li.P{Li.V{0n}, Li.C{0n}}}, Li.P{Li.C{1n}, Li.V{0n}}, {==})
     case Cd.Val.tup{+y0, +y1, +y2}:
-      Li.lin([w(Cd.Val.tup{y0, y1, y2})], Nil{}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, {==}, {==})
+      Li.le([w(Cd.Val.tup{y0, y1, y2})], Nil{}, Li.P{Li.C{1n}, Li.P{Li.V{0n}, Li.C{0n}}}, Li.P{Li.C{1n}, Li.V{0n}}, {==})
     case Cd.Val.fun{+y0, +y1, +y2}:
-      Li.lin([w(Cd.Val.fun{y0, y1, y2})], Nil{}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, {==}, {==})
+      Li.le([w(Cd.Val.fun{y0, y1, y2})], Nil{}, Li.P{Li.C{1n}, Li.P{Li.V{0n}, Li.C{0n}}}, Li.P{Li.C{1n}, Li.V{0n}}, {==})
     case Cd.Val.exp{+y0, +y1}:
-      Li.lin([w(Cd.Val.exp{y0, y1})], Nil{}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, {==}, {==})
+      Li.le([w(Cd.Val.exp{y0, y1})], Nil{}, Li.P{Li.C{1n}, Li.P{Li.V{0n}, Li.C{0n}}}, Li.P{Li.C{1n}, Li.V{0n}}, {==})
     case Cd.Val.pap{+y0, +y1, +y2}:
-      Li.lin([w(Cd.Val.pap{y0, y1, y2})], Nil{}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, {==}, {==})
+      Li.le([w(Cd.Val.pap{y0, y1, y2})], Nil{}, Li.P{Li.C{1n}, Li.P{Li.V{0n}, Li.C{0n}}}, Li.P{Li.C{1n}, Li.V{0n}}, {==})
     case Cd.Val.con{+y0, +y1}:
-      Li.lin([w(Cd.Val.con{y0, y1})], Nil{}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, {==}, {==})
+      Li.le([w(Cd.Val.con{y0, y1})], Nil{}, Li.P{Li.C{1n}, Li.P{Li.V{0n}, Li.C{0n}}}, Li.P{Li.C{1n}, Li.V{0n}}, {==})
 
 # Lists of values
 # ---------------
@@ -80,23 +81,23 @@ def Lb(b: Cd.Val, -m: Nat) -> Data:
 def lb.con(+h: Cd.Val, r: Cd.Val, +z: Nat, +m: Nat, p: Li.Le(Nat.add(Nat.mul(2n, w(h)), 5n), Nat.mul(5n, z)), q: Lb(r, m)) -> Lb(Cd.Val.con{h, r}, Nat.add(z, m)):
   match r:
     case Cd.Val.nil{}:
-      Li.lin([w(h), z, m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{1n}}}], Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, {==}, (p, {==}))
+      Li.le([w(h), z, m], [Li.F{Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.V{1n}}}], Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.P{Li.V{1n}, Li.V{2n}}}, (p, {==}))
     case Cd.Val.lab{+y0}:
-      Li.lin([w(h), w(Cd.Val.lab{y0}), z, m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{3n}}}], Li.Ex.add{Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, {==}, (p, q, {==}))
+      Li.le([w(h), w(Cd.Val.lab{y0}), z, m], [Li.F{Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.V{2n}}}, Li.F{Li.P{Li.M{2n, Li.V{1n}}, Li.C{5n}}, Li.M{5n, Li.V{3n}}}], Li.P{Li.M{2n, Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}}, Li.C{5n}}, Li.M{5n, Li.P{Li.V{2n}, Li.V{3n}}}, (p, q, {==}))
     case Cd.Val.rfl{}:
-      Li.lin([w(h), w(Cd.Val.rfl{}), z, m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{3n}}}], Li.Ex.add{Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, {==}, (p, q, {==}))
+      Li.le([w(h), w(Cd.Val.rfl{}), z, m], [Li.F{Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.V{2n}}}, Li.F{Li.P{Li.M{2n, Li.V{1n}}, Li.C{5n}}, Li.M{5n, Li.V{3n}}}], Li.P{Li.M{2n, Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}}, Li.C{5n}}, Li.M{5n, Li.P{Li.V{2n}, Li.V{3n}}}, (p, q, {==}))
     case Cd.Val.opq{}:
-      Li.lin([w(h), w(Cd.Val.opq{}), z, m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{3n}}}], Li.Ex.add{Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, {==}, (p, q, {==}))
+      Li.le([w(h), w(Cd.Val.opq{}), z, m], [Li.F{Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.V{2n}}}, Li.F{Li.P{Li.M{2n, Li.V{1n}}, Li.C{5n}}, Li.M{5n, Li.V{3n}}}], Li.P{Li.M{2n, Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}}, Li.C{5n}}, Li.M{5n, Li.P{Li.V{2n}, Li.V{3n}}}, (p, q, {==}))
     case Cd.Val.tup{+y0, +y1, +y2}:
-      Li.lin([w(h), w(Cd.Val.tup{y0, y1, y2}), z, m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{3n}}}], Li.Ex.add{Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, {==}, (p, q, {==}))
+      Li.le([w(h), w(Cd.Val.tup{y0, y1, y2}), z, m], [Li.F{Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.V{2n}}}, Li.F{Li.P{Li.M{2n, Li.V{1n}}, Li.C{5n}}, Li.M{5n, Li.V{3n}}}], Li.P{Li.M{2n, Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}}, Li.C{5n}}, Li.M{5n, Li.P{Li.V{2n}, Li.V{3n}}}, (p, q, {==}))
     case Cd.Val.fun{+y0, +y1, +y2}:
-      Li.lin([w(h), w(Cd.Val.fun{y0, y1, y2}), z, m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{3n}}}], Li.Ex.add{Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, {==}, (p, q, {==}))
+      Li.le([w(h), w(Cd.Val.fun{y0, y1, y2}), z, m], [Li.F{Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.V{2n}}}, Li.F{Li.P{Li.M{2n, Li.V{1n}}, Li.C{5n}}, Li.M{5n, Li.V{3n}}}], Li.P{Li.M{2n, Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}}, Li.C{5n}}, Li.M{5n, Li.P{Li.V{2n}, Li.V{3n}}}, (p, q, {==}))
     case Cd.Val.exp{+y0, +y1}:
-      Li.lin([w(h), w(Cd.Val.exp{y0, y1}), z, m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{3n}}}], Li.Ex.add{Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, {==}, (p, q, {==}))
+      Li.le([w(h), w(Cd.Val.exp{y0, y1}), z, m], [Li.F{Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.V{2n}}}, Li.F{Li.P{Li.M{2n, Li.V{1n}}, Li.C{5n}}, Li.M{5n, Li.V{3n}}}], Li.P{Li.M{2n, Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}}, Li.C{5n}}, Li.M{5n, Li.P{Li.V{2n}, Li.V{3n}}}, (p, q, {==}))
     case Cd.Val.pap{+y0, +y1, +y2}:
-      Li.lin([w(h), w(Cd.Val.pap{y0, y1, y2}), z, m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{3n}}}], Li.Ex.add{Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, {==}, (p, q, {==}))
+      Li.le([w(h), w(Cd.Val.pap{y0, y1, y2}), z, m], [Li.F{Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.V{2n}}}, Li.F{Li.P{Li.M{2n, Li.V{1n}}, Li.C{5n}}, Li.M{5n, Li.V{3n}}}], Li.P{Li.M{2n, Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}}, Li.C{5n}}, Li.M{5n, Li.P{Li.V{2n}, Li.V{3n}}}, (p, q, {==}))
     case Cd.Val.con{+y0, +y1}:
-      Li.lin([w(h), w(Cd.Val.con{y0, y1}), z, m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{3n}}}], Li.Ex.add{Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, {==}, (p, q, {==}))
+      Li.le([w(h), w(Cd.Val.con{y0, y1}), z, m], [Li.F{Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.V{2n}}}, Li.F{Li.P{Li.M{2n, Li.V{1n}}, Li.C{5n}}, Li.M{5n, Li.V{3n}}}], Li.P{Li.M{2n, Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}}, Li.C{5n}}, Li.M{5n, Li.P{Li.V{2n}, Li.V{3n}}}, (p, q, {==}))
 
 def lb.if(b: Bool, +h: Cd.Val, +r: Cd.Val, +z: Nat, +m: Nat, p: Li.Le(Nat.add(Nat.mul(2n, w(h)), 5n), Nat.mul(5n, z)), q: Lb(r, m)) -> Lb(P.pick.if(b, h, r), Nat.add(Sz.bz(b, z), m)):
   match b:
@@ -109,44 +110,44 @@ def lb.if(b: Bool, +h: Cd.Val, +r: Cd.Val, +z: Nat, +m: Nat, p: Li.Le(Nat.add(Na
 def lb.cell(b: Cd.Val, +m: Nat, q: Lb(b, m)) -> Li.Le(Nat.mul(2n, Sp.Cell.words(ew(P.en1(b)))), Nat.mul(5n, m)):
   match b:
     case Cd.Val.nil{}:
-      Li.le.zero(Nat.mul(5n, m))
+      Kt.le.of_zero(Nat.mul(5n, m))
     case Cd.Val.lab{+y0}:
-      Li.lin([w(Cd.Val.lab{y0}), m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{1n}}}], Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}}, Li.Ex.mul{5n, Li.Ex.v{1n}}, {==}, (q, {==}))
+      Li.le([w(Cd.Val.lab{y0}), m], [Li.F{Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.V{1n}}}], Li.M{2n, Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.C{0n}}}}, Li.M{5n, Li.V{1n}}, (q, {==}))
     case Cd.Val.rfl{}:
-      Li.lin([w(Cd.Val.rfl{}), m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{1n}}}], Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}}, Li.Ex.mul{5n, Li.Ex.v{1n}}, {==}, (q, {==}))
+      Li.le([w(Cd.Val.rfl{}), m], [Li.F{Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.V{1n}}}], Li.M{2n, Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.C{0n}}}}, Li.M{5n, Li.V{1n}}, (q, {==}))
     case Cd.Val.opq{}:
-      Li.lin([w(Cd.Val.opq{}), m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{1n}}}], Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}}, Li.Ex.mul{5n, Li.Ex.v{1n}}, {==}, (q, {==}))
+      Li.le([w(Cd.Val.opq{}), m], [Li.F{Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.V{1n}}}], Li.M{2n, Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.C{0n}}}}, Li.M{5n, Li.V{1n}}, (q, {==}))
     case Cd.Val.tup{+y0, +y1, +y2}:
-      Li.lin([w(Cd.Val.tup{y0, y1, y2}), m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{1n}}}], Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}}, Li.Ex.mul{5n, Li.Ex.v{1n}}, {==}, (q, {==}))
+      Li.le([w(Cd.Val.tup{y0, y1, y2}), m], [Li.F{Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.V{1n}}}], Li.M{2n, Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.C{0n}}}}, Li.M{5n, Li.V{1n}}, (q, {==}))
     case Cd.Val.fun{+y0, +y1, +y2}:
-      Li.lin([w(Cd.Val.fun{y0, y1, y2}), m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{1n}}}], Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}}, Li.Ex.mul{5n, Li.Ex.v{1n}}, {==}, (q, {==}))
+      Li.le([w(Cd.Val.fun{y0, y1, y2}), m], [Li.F{Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.V{1n}}}], Li.M{2n, Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.C{0n}}}}, Li.M{5n, Li.V{1n}}, (q, {==}))
     case Cd.Val.exp{+y0, +y1}:
-      Li.lin([w(Cd.Val.exp{y0, y1}), m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{1n}}}], Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}}, Li.Ex.mul{5n, Li.Ex.v{1n}}, {==}, (q, {==}))
+      Li.le([w(Cd.Val.exp{y0, y1}), m], [Li.F{Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.V{1n}}}], Li.M{2n, Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.C{0n}}}}, Li.M{5n, Li.V{1n}}, (q, {==}))
     case Cd.Val.pap{+y0, +y1, +y2}:
-      Li.lin([w(Cd.Val.pap{y0, y1, y2}), m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{1n}}}], Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}}, Li.Ex.mul{5n, Li.Ex.v{1n}}, {==}, (q, {==}))
+      Li.le([w(Cd.Val.pap{y0, y1, y2}), m], [Li.F{Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.V{1n}}}], Li.M{2n, Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.C{0n}}}}, Li.M{5n, Li.V{1n}}, (q, {==}))
     case Cd.Val.con{+y0, +y1}:
-      Li.lin([w(Cd.Val.con{y0, y1}), m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{1n}}}], Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}}, Li.Ex.mul{5n, Li.Ex.v{1n}}, {==}, (q, {==}))
+      Li.le([w(Cd.Val.con{y0, y1}), m], [Li.F{Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.V{1n}}}], Li.M{2n, Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.C{0n}}}}, Li.M{5n, Li.V{1n}}, (q, {==}))
 
 def lb.env(b: Cd.Val, +m: Nat, q: Lb(b, m)) -> Li.Le(Nat.mul(2n, ew(P.en1(b))), Nat.mul(5n, m)):
   match b:
     case Cd.Val.nil{}:
-      Li.le.zero(Nat.mul(5n, m))
+      Kt.le.of_zero(Nat.mul(5n, m))
     case Cd.Val.lab{+y0}:
-      Li.lin([w(Cd.Val.lab{y0}), m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{1n}}}], Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}}, Li.Ex.mul{5n, Li.Ex.v{1n}}, {==}, (q, {==}))
+      Li.le([w(Cd.Val.lab{y0}), m], [Li.F{Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.V{1n}}}], Li.M{2n, Li.P{Li.C{1n}, Li.P{Li.V{0n}, Li.C{0n}}}}, Li.M{5n, Li.V{1n}}, (q, {==}))
     case Cd.Val.rfl{}:
-      Li.lin([w(Cd.Val.rfl{}), m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{1n}}}], Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}}, Li.Ex.mul{5n, Li.Ex.v{1n}}, {==}, (q, {==}))
+      Li.le([w(Cd.Val.rfl{}), m], [Li.F{Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.V{1n}}}], Li.M{2n, Li.P{Li.C{1n}, Li.P{Li.V{0n}, Li.C{0n}}}}, Li.M{5n, Li.V{1n}}, (q, {==}))
     case Cd.Val.opq{}:
-      Li.lin([w(Cd.Val.opq{}), m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{1n}}}], Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}}, Li.Ex.mul{5n, Li.Ex.v{1n}}, {==}, (q, {==}))
+      Li.le([w(Cd.Val.opq{}), m], [Li.F{Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.V{1n}}}], Li.M{2n, Li.P{Li.C{1n}, Li.P{Li.V{0n}, Li.C{0n}}}}, Li.M{5n, Li.V{1n}}, (q, {==}))
     case Cd.Val.tup{+y0, +y1, +y2}:
-      Li.lin([w(Cd.Val.tup{y0, y1, y2}), m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{1n}}}], Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}}, Li.Ex.mul{5n, Li.Ex.v{1n}}, {==}, (q, {==}))
+      Li.le([w(Cd.Val.tup{y0, y1, y2}), m], [Li.F{Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.V{1n}}}], Li.M{2n, Li.P{Li.C{1n}, Li.P{Li.V{0n}, Li.C{0n}}}}, Li.M{5n, Li.V{1n}}, (q, {==}))
     case Cd.Val.fun{+y0, +y1, +y2}:
-      Li.lin([w(Cd.Val.fun{y0, y1, y2}), m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{1n}}}], Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}}, Li.Ex.mul{5n, Li.Ex.v{1n}}, {==}, (q, {==}))
+      Li.le([w(Cd.Val.fun{y0, y1, y2}), m], [Li.F{Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.V{1n}}}], Li.M{2n, Li.P{Li.C{1n}, Li.P{Li.V{0n}, Li.C{0n}}}}, Li.M{5n, Li.V{1n}}, (q, {==}))
     case Cd.Val.exp{+y0, +y1}:
-      Li.lin([w(Cd.Val.exp{y0, y1}), m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{1n}}}], Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}}, Li.Ex.mul{5n, Li.Ex.v{1n}}, {==}, (q, {==}))
+      Li.le([w(Cd.Val.exp{y0, y1}), m], [Li.F{Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.V{1n}}}], Li.M{2n, Li.P{Li.C{1n}, Li.P{Li.V{0n}, Li.C{0n}}}}, Li.M{5n, Li.V{1n}}, (q, {==}))
     case Cd.Val.pap{+y0, +y1, +y2}:
-      Li.lin([w(Cd.Val.pap{y0, y1, y2}), m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{1n}}}], Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}}, Li.Ex.mul{5n, Li.Ex.v{1n}}, {==}, (q, {==}))
+      Li.le([w(Cd.Val.pap{y0, y1, y2}), m], [Li.F{Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.V{1n}}}], Li.M{2n, Li.P{Li.C{1n}, Li.P{Li.V{0n}, Li.C{0n}}}}, Li.M{5n, Li.V{1n}}, (q, {==}))
     case Cd.Val.con{+y0, +y1}:
-      Li.lin([w(Cd.Val.con{y0, y1}), m], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{1n}}}], Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}}, Li.Ex.mul{5n, Li.Ex.v{1n}}, {==}, (q, {==}))
+      Li.le([w(Cd.Val.con{y0, y1}), m], [Li.F{Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.V{1n}}}], Li.M{2n, Li.P{Li.C{1n}, Li.P{Li.V{0n}, Li.C{0n}}}}, Li.M{5n, Li.V{1n}}, (q, {==}))
 
 # Environments
 # ------------
@@ -256,23 +257,23 @@ def app.w(l: Cd.Val, +f: Cd.Val, +x: Cd.Val) -> Li.Le(w(Cd.Val.append(l, Cd.Val.
       +a = Cd.Val.append(r, Cd.Val.con{f, Cd.Val.con{x, Cd.Val.nil{}}})
       %Equal.sym(Nat, w(Cd.Val.con{z, a}), 2n+Nat.add(w(z), w(a)), w.app(z, r, f, x)) : Li.Le(_, Nat.add(pw(Cd.Val.con{z, r}), 2n+Nat.add(w(f), w(x))))
       %Equal.sym(Nat, pw(Cd.Val.con{z, r}), Nat.add(2n+w(z), pw(r)), pw.con(z, r)) : Li.Le(2n+Nat.add(w(z), w(a)), Nat.add(_, 2n+Nat.add(w(f), w(x))))
-      Li.lin([w(z), w(a), pw(r), w(f), w(x)], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}}}], Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}}, {==}, (app.w(r, f, x), {==}))
+      Li.le([w(z), w(a), pw(r), w(f), w(x)], [Li.F{Li.V{1n}, Li.P{Li.V{2n}, Li.P{Li.C{2n}, Li.P{Li.V{3n}, Li.V{4n}}}}}], Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.P{Li.P{Li.C{2n}, Li.V{0n}}, Li.V{2n}}, Li.P{Li.C{2n}, Li.P{Li.V{3n}, Li.V{4n}}}}, (app.w(r, f, x), {==}))
     case Cd.Val.lab{+y0}:
-      Li.lin([pw(Cd.Val.lab{y0}), w(f), w(x)], Nil{}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, {==}, {==})
+      Li.le([pw(Cd.Val.lab{y0}), w(f), w(x)], Nil{}, Li.P{Li.C{2n}, Li.P{Li.V{1n}, Li.V{2n}}}, Li.P{Li.V{0n}, Li.P{Li.C{2n}, Li.P{Li.V{1n}, Li.V{2n}}}}, {==})
     case Cd.Val.rfl{}:
-      Li.lin([pw(Cd.Val.rfl{}), w(f), w(x)], Nil{}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, {==}, {==})
+      Li.le([pw(Cd.Val.rfl{}), w(f), w(x)], Nil{}, Li.P{Li.C{2n}, Li.P{Li.V{1n}, Li.V{2n}}}, Li.P{Li.V{0n}, Li.P{Li.C{2n}, Li.P{Li.V{1n}, Li.V{2n}}}}, {==})
     case Cd.Val.opq{}:
-      Li.lin([pw(Cd.Val.opq{}), w(f), w(x)], Nil{}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, {==}, {==})
+      Li.le([pw(Cd.Val.opq{}), w(f), w(x)], Nil{}, Li.P{Li.C{2n}, Li.P{Li.V{1n}, Li.V{2n}}}, Li.P{Li.V{0n}, Li.P{Li.C{2n}, Li.P{Li.V{1n}, Li.V{2n}}}}, {==})
     case Cd.Val.tup{+y0, +y1, +y2}:
-      Li.lin([pw(Cd.Val.tup{y0, y1, y2}), w(f), w(x)], Nil{}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, {==}, {==})
+      Li.le([pw(Cd.Val.tup{y0, y1, y2}), w(f), w(x)], Nil{}, Li.P{Li.C{2n}, Li.P{Li.V{1n}, Li.V{2n}}}, Li.P{Li.V{0n}, Li.P{Li.C{2n}, Li.P{Li.V{1n}, Li.V{2n}}}}, {==})
     case Cd.Val.fun{+y0, +y1, +y2}:
-      Li.lin([pw(Cd.Val.fun{y0, y1, y2}), w(f), w(x)], Nil{}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, {==}, {==})
+      Li.le([pw(Cd.Val.fun{y0, y1, y2}), w(f), w(x)], Nil{}, Li.P{Li.C{2n}, Li.P{Li.V{1n}, Li.V{2n}}}, Li.P{Li.V{0n}, Li.P{Li.C{2n}, Li.P{Li.V{1n}, Li.V{2n}}}}, {==})
     case Cd.Val.exp{+y0, +y1}:
-      Li.lin([pw(Cd.Val.exp{y0, y1}), w(f), w(x)], Nil{}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, {==}, {==})
+      Li.le([pw(Cd.Val.exp{y0, y1}), w(f), w(x)], Nil{}, Li.P{Li.C{2n}, Li.P{Li.V{1n}, Li.V{2n}}}, Li.P{Li.V{0n}, Li.P{Li.C{2n}, Li.P{Li.V{1n}, Li.V{2n}}}}, {==})
     case Cd.Val.pap{+y0, +y1, +y2}:
-      Li.lin([pw(Cd.Val.pap{y0, y1, y2}), w(f), w(x)], Nil{}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, {==}, {==})
+      Li.le([pw(Cd.Val.pap{y0, y1, y2}), w(f), w(x)], Nil{}, Li.P{Li.C{2n}, Li.P{Li.V{1n}, Li.V{2n}}}, Li.P{Li.V{0n}, Li.P{Li.C{2n}, Li.P{Li.V{1n}, Li.V{2n}}}}, {==})
     case Cd.Val.nil{}:
-      Li.lin([pw(Cd.Val.nil{}), w(f), w(x)], Nil{}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, {==}, {==})
+      Li.le([pw(Cd.Val.nil{}), w(f), w(x)], Nil{}, Li.P{Li.C{2n}, Li.P{Li.V{1n}, Li.V{2n}}}, Li.P{Li.V{0n}, Li.P{Li.C{2n}, Li.P{Li.V{1n}, Li.V{2n}}}}, {==})
 
 def pw.app(l: Cd.Val, +f: Cd.Val, +x: Cd.Val) -> {pw(Cd.Val.append(l, Cd.Val.con{f, Cd.Val.con{x, Cd.Val.nil{}}})) == 2n+w(Cd.Val.append(l, Cd.Val.con{f, Cd.Val.con{x, Cd.Val.nil{}}})) : Nat}:
   match l:
@@ -300,7 +301,7 @@ def args.go(+d: Bool, +l: Cd.Val, +x: Cd.Val, +s: Nat, +z: Nat, ih: Li.Le(Nat.ad
   Li.Le(Nat.add(Nat.mul(2n, pw(Cd.Val.append(l, N.ar(d, x, Cd.Val.nil{})))), 5n), Nat.mul(5n, 1n+Nat.add(s, z))):
   +a = Cd.Val.append(l, N.ar(d, x, Cd.Val.nil{}))
   %Equal.sym(Nat, pw(a), 2n+w(a), pw.app(l, N.fl(d), x)) : Li.Le(Nat.add(Nat.mul(2n, _), 5n), Nat.mul(5n, 1n+Nat.add(s, z)))
-  Li.lin([w(a), pw(l), w(x), s, z], [Li.Hy{2n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.v{2n}}}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{3n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{2n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{4n}}}], Li.Ex.add{Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}}, {==}, (app.w(l, N.fl(d), x), ih, h, {==}))
+  Li.le([w(a), pw(l), w(x), s, z], [Li.W{2n, Li.V{0n}, Li.P{Li.V{1n}, Li.P{Li.C{2n}, Li.P{Li.C{0n}, Li.V{2n}}}}}, Li.F{Li.P{Li.M{2n, Li.V{1n}}, Li.C{5n}}, Li.M{5n, Li.V{3n}}}, Li.F{Li.P{Li.M{2n, Li.V{2n}}, Li.C{5n}}, Li.M{5n, Li.V{4n}}}], Li.P{Li.M{2n, Li.P{Li.C{2n}, Li.V{0n}}}, Li.C{5n}}, Li.M{5n, Li.P{Li.C{1n}, Li.P{Li.V{3n}, Li.V{4n}}}}, (app.w(l, N.fl(d), x), ih, h, {==}))
 
 # a partial application of k
 def args.pw(xs: Gh.G, +sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>, h: An(xs, sg)) -> Li.Le(Nat.add(Nat.mul(2n, pw(Gh.vl(sg, xs))), 5n), Nat.mul(5n, Sz.sz(Gh.rt(Gh.xa(xs), k)))):
@@ -337,21 +338,21 @@ def list.pw(l: Cd.Val) -> Li.Le(w(l), pw(l)):
     case Cd.Val.nil{}:
       {==}
     case Cd.Val.lab{+y0}:
-      Li.lin([w(Cd.Val.lab{y0})], Nil{}, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, {==}, {==})
+      Li.le([w(Cd.Val.lab{y0})], Nil{}, Li.V{0n}, Li.P{Li.C{2n}, Li.V{0n}}, {==})
     case Cd.Val.rfl{}:
-      Li.lin([w(Cd.Val.rfl{})], Nil{}, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, {==}, {==})
+      Li.le([w(Cd.Val.rfl{})], Nil{}, Li.V{0n}, Li.P{Li.C{2n}, Li.V{0n}}, {==})
     case Cd.Val.opq{}:
-      Li.lin([w(Cd.Val.opq{})], Nil{}, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, {==}, {==})
+      Li.le([w(Cd.Val.opq{})], Nil{}, Li.V{0n}, Li.P{Li.C{2n}, Li.V{0n}}, {==})
     case Cd.Val.tup{+y0, +y1, +y2}:
-      Li.lin([w(Cd.Val.tup{y0, y1, y2})], Nil{}, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, {==}, {==})
+      Li.le([w(Cd.Val.tup{y0, y1, y2})], Nil{}, Li.V{0n}, Li.P{Li.C{2n}, Li.V{0n}}, {==})
     case Cd.Val.fun{+y0, +y1, +y2}:
-      Li.lin([w(Cd.Val.fun{y0, y1, y2})], Nil{}, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, {==}, {==})
+      Li.le([w(Cd.Val.fun{y0, y1, y2})], Nil{}, Li.V{0n}, Li.P{Li.C{2n}, Li.V{0n}}, {==})
     case Cd.Val.exp{+y0, +y1}:
-      Li.lin([w(Cd.Val.exp{y0, y1})], Nil{}, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, {==}, {==})
+      Li.le([w(Cd.Val.exp{y0, y1})], Nil{}, Li.V{0n}, Li.P{Li.C{2n}, Li.V{0n}}, {==})
     case Cd.Val.pap{+y0, +y1, +y2}:
-      Li.lin([w(Cd.Val.pap{y0, y1, y2})], Nil{}, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, {==}, {==})
+      Li.le([w(Cd.Val.pap{y0, y1, y2})], Nil{}, Li.V{0n}, Li.P{Li.C{2n}, Li.V{0n}}, {==})
     case Cd.Val.con{+y0, +y1}:
-      Li.lin([w(Cd.Val.con{y0, y1})], Nil{}, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, {==}, {==})
+      Li.le([w(Cd.Val.con{y0, y1})], Nil{}, Li.V{0n}, Li.P{Li.C{2n}, Li.V{0n}}, {==})
 
 # Values
 # ------
@@ -359,43 +360,43 @@ def list.pw(l: Cd.Val) -> Li.Le(w(l), pw(l)):
 def sz.pos(t: Bk.Term) -> Li.Le(1n, Sz.sz(t)):
   match t:
     case Bk.Term.Var{+z0}:
-      Li.le.zero(0n)
+      Kt.le.of_zero(0n)
     case Bk.Term.Ref{+z0}:
-      Li.le.zero(0n)
+      Kt.le.of_zero(0n)
     case Bk.Term.Ann{+z0, +z1}:
-      Li.le.zero(Nat.add(Sz.sz(z0), Sz.sz(z1)))
+      Kt.le.of_zero(Nat.add(Sz.sz(z0), Sz.sz(z1)))
     case Bk.Term.Let{+z0, +z1, +z2}:
-      Li.le.zero(Nat.add(Sz.sz(z1), Sz.sz(z2)))
+      Kt.le.of_zero(Nat.add(Sz.sz(z1), Sz.sz(z2)))
     case Bk.Term.Typ{+z0}:
-      Li.le.zero(Sz.sz(z0))
+      Kt.le.of_zero(Sz.sz(z0))
     case Bk.Term.Min{+z0, +z1}:
-      Li.le.zero(Nat.add(Sz.sz(z0), Sz.sz(z1)))
+      Kt.le.of_zero(Nat.add(Sz.sz(z0), Sz.sz(z1)))
     case Bk.Term.All{+z0, +z1, +z2}:
-      Li.le.zero(Nat.add(Sz.sz(z1), Sz.sz(z2)))
+      Kt.le.of_zero(Nat.add(Sz.sz(z1), Sz.sz(z2)))
     case Bk.Term.Lam{+z0, +z1}:
-      Li.le.zero(Sz.sz(z1))
+      Kt.le.of_zero(Sz.sz(z1))
     case Bk.Term.App{+z0, +z1, +z2}:
-      Li.le.zero(Nat.add(Sz.sz(z1), Sz.sz(z2)))
+      Kt.le.of_zero(Nat.add(Sz.sz(z1), Sz.sz(z2)))
     case Bk.Term.Sig{+z0, +z1, +z2}:
-      Li.le.zero(Nat.add(Sz.sz(z1), Sz.sz(z2)))
+      Kt.le.of_zero(Nat.add(Sz.sz(z1), Sz.sz(z2)))
     case Bk.Term.Tup{+z0, +z1, +z2}:
-      Li.le.zero(Nat.add(Sz.sz(z1), Sz.sz(z2)))
+      Kt.le.of_zero(Nat.add(Sz.sz(z1), Sz.sz(z2)))
     case Bk.Term.Prj{+z0}:
-      Li.le.zero(Sz.sz(z0))
+      Kt.le.of_zero(Sz.sz(z0))
     case Bk.Term.Enu{+z0}:
-      Li.le.zero(0n)
+      Kt.le.of_zero(0n)
     case Bk.Term.Lab{+z0}:
-      Li.le.zero(0n)
+      Kt.le.of_zero(0n)
     case Bk.Term.Mat{+z0, +z1, +z2}:
-      Li.le.zero(Nat.add(Sz.sz(z1), Sz.sz(z2)))
+      Kt.le.of_zero(Nat.add(Sz.sz(z1), Sz.sz(z2)))
     case Bk.Term.Efq{}:
-      Li.le.zero(0n)
+      Kt.le.of_zero(0n)
     case Bk.Term.Eql{+z0, +z1, +z2}:
-      Li.le.zero(Nat.add(Sz.sz(z0), Nat.add(Sz.sz(z1), Sz.sz(z2))))
+      Kt.le.of_zero(Nat.add(Sz.sz(z0), Nat.add(Sz.sz(z1), Sz.sz(z2))))
     case Bk.Term.Rfl{}:
-      Li.le.zero(0n)
+      Kt.le.of_zero(0n)
     case Bk.Term.Rwt{+z0, +z1, +z2}:
-      Li.le.zero(Nat.add(Sz.sz(z0), Nat.add(Sz.sz(z1), Sz.sz(z2))))
+      Kt.le.of_zero(Nat.add(Sz.sz(z0), Nat.add(Sz.sz(z1), Sz.sz(z2))))
 
 def nv.takes(u: Bk.Term, h: {El.Term.takes(u) == True{} : Bool}) -> {Sz.nv(u) == 1n : Nat}:
   match u:
@@ -486,7 +487,7 @@ def cap(+u: Bk.Term, +sg: Nm.Trie<Nv.Sig>, +es: Gh.G, +me: Maybe<&2, List<&2, Wo
   +m = Sz.msum(s, Sz.szs(Gh.te(es)))
   +b = P.pick(s, Gh.val(sg, es))
   +nd = {(%e : Li.Le(Nat.add(_, m), Sz.sz(El.Term.subst(u, Gh.te(es), 0n))); Sz.out.sz(u, sg, Gh.tns(es), me, None{}, ds, Gh.te(es), 0n) : Li.Le(1n+m, Sz.sz(El.Term.subst(u, Gh.te(es), 0n)))) : Li.Le(1n+m, Sz.sz(El.Term.subst(u, Gh.te(es), 0n)))}
-  Li.lin([Sp.Cell.words(ew(P.en1(b))), m, Sz.sz(El.Term.subst(u, Gh.te(es), 0n))], [Li.Hy{1n, Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.mul{5n, Li.Ex.v{1n}}}, Li.Hy{5n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{2n}}, {==}, (lb.cell(b, m, pick.lb(s, es, sg, h)), nd, {==}))
+  Li.le([Sp.Cell.words(ew(P.en1(b))), m, Sz.sz(El.Term.subst(u, Gh.te(es), 0n))], [Li.F{Li.M{2n, Li.V{0n}}, Li.M{5n, Li.V{1n}}}, Li.W{5n, Li.P{Li.C{1n}, Li.V{1n}}, Li.V{2n}}], Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.V{2n}}, (lb.cell(b, m, pick.lb(s, es, sg, h)), nd, {==}))
 
 def Wg(g: Gh.G, m: Gh.Md, +sg: Nm.Trie<Nv.Sig>) -> Data:
   match m:
@@ -500,10 +501,10 @@ def Wg(g: Gh.G, m: Gh.Md, +sg: Nm.Trie<Nv.Sig>) -> Data:
 def wg(g: Gh.G, m: Gh.Md, +ds: List<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>, h: Gh.wfm(g, m, ds)) -> Wg(g, m, sg):
   match g m:
     case Gh.G.opq{+t} Gh.Md.val{}:
-      Li.lin([Sz.sz(t)], [Li.Hy{5n, Li.Ex.k{1n}, Li.Ex.v{0n}}], Li.Ex.k{5n}, Li.Ex.mul{5n, Li.Ex.v{0n}}, {==}, (sz.pos(t), {==}))
+      Li.le([Sz.sz(t)], [Li.W{5n, Li.C{1n}, Li.V{0n}}], Li.C{5n}, Li.M{5n, Li.V{0n}}, (sz.pos(t), {==}))
     case Gh.G.tup{+q, +a, +b} Gh.Md.val{}:
       (ha, hb) = h
-      Li.lin([w(Gh.val(sg, a)), w(Gh.val(sg, b)), Sz.sz(Gh.tm(a)), Sz.sz(Gh.tm(b))], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{3n}}}], Li.Ex.add{Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}, {==}, (wg(a, Gh.Md.val{}, ds, sg, ha), wg(b, Gh.Md.val{}, ds, sg, hb), {==}))
+      Li.le([w(Gh.val(sg, a)), w(Gh.val(sg, b)), Sz.sz(Gh.tm(a)), Sz.sz(Gh.tm(b))], [Li.F{Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.V{2n}}}, Li.F{Li.P{Li.M{2n, Li.V{1n}}, Li.C{5n}}, Li.M{5n, Li.V{3n}}}], Li.P{Li.M{2n, Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}}, Li.C{5n}}, Li.M{5n, Li.P{Li.C{1n}, Li.P{Li.V{2n}, Li.V{3n}}}}, (wg(a, Gh.Md.val{}, ds, sg, ha), wg(b, Gh.Md.val{}, ds, sg, hb), {==}))
     case Gh.G.fun{+u, +es} Gh.Md.val{}:
       (hu, hs) = h
       cap(u, sg, es, None{}, L.arg0(), wg(es, Gh.Md.env{}, ds, sg, hs), nv.takes(u, hu))

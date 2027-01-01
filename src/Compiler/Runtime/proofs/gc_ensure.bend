@@ -7,7 +7,7 @@ import ../../Native/impl.bend as Nt
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
-import ./gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./gc_mem.bend as M
 import ./gc_does.bend as D
 import ./gc_ops.bend as O
@@ -96,7 +96,7 @@ def end.up(+n: Nat, +end: Nat, +pages: Nat, pg: {end == Nat.mul(pages, Nt.Page.w
 
 def cap.up(+n: Nat, +end: Nat, +max: Nat, e: {end == Nat.mul(n, Nt.Page.words()) : Nat}, +le: Sp.Le(n, max), +most: Sp.Le(max, U32.to_nat(Sp.Pages.most()))) -> Ft.Cap(Sp.Pages.most(), end):
   %Equal.sym(Nat, end, Nat.mul(n, Nt.Page.words()), e) : Ft.Cap(Sp.Pages.most(), _)
-  Ft.cap.of(Sp.Pages.most(), n, L.tr(n, max, U32.to_nat(Sp.Pages.most()), le, most))
+  Ft.cap.of(Sp.Pages.most(), n, K.le.trans(n, max, U32.to_nat(Sp.Pages.most()), le, most))
 
 # One try
 # -------
@@ -289,7 +289,7 @@ def tried(+n: Nat, +pages: Nat, +max: Nat, oks: List<&2, Bool>, +m: List<&2, Nt.
       ([False{}], (rest, ({==}, Inr{(Inl{{==}}, grow.no(m, r, n, pages, max, rest, t))})))
 
 def fuel.up(+q: Nat, +pages: Nat, +n: Nat, +max: Nat, +some: Sp.Le(1n, n), +fuel: Sp.Le(2n+max, 1n+Nat.add(q, pages))) -> Sp.Le(2n+max, Nat.add(q, Nat.add(n, pages))):
-  L.lin([q, pages, n, max], L.P{L.C{2n}, L.V{3n}}, L.P{L.V{0n}, L.P{L.V{2n}, L.V{1n}}}, [L.F{L.P{L.C{2n}, L.V{3n}}, L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}}, L.F{L.C{1n}, L.V{2n}}], (fuel, (some, Unit{})), {==})
+  L.le([q, pages, n, max], [L.F{L.P{L.C{2n}, L.V{3n}}, L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}}, L.F{L.C{1n}, L.V{2n}}], L.P{L.C{2n}, L.V{3n}}, L.P{L.V{0n}, L.P{L.V{2n}, L.V{1n}}}, (fuel, (some, {==})))
 
 # the registers after a grow of n pages
 def Up(+n: Nat, +r: Sp.Regs) -> Sp.Regs:

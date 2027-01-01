@@ -12,7 +12,7 @@ import ../../Names/impl.bend as Nm
 import ../../Names/proof.bend as Np
 import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as L
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
@@ -919,7 +919,7 @@ def plain.low(+fd: Bool, +s: Nt.Side, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info
       +g = Nv.Sig.of(takes, Nv.Term.arity(v))
       +c = Nv.Def.code.of(g, sg, k, v)
       Pr.side.low(s, Def.with(fd, c), Fc.Def.args(takes, v), ns, most, asks.with(fd, c, most, Pr.def.asks(g, sg, k, v, most, hm)), Si.args.few(takes, v),
-        Li.lin([C.Term.words(v), most], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{128n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}], Li.Ex.k{76n}, Li.Ex.v{1n}, {==}, (hm, {==})))
+        L.le([C.Term.words(v), most], [L.F{L.P{L.C{128n}, L.V{0n}}, L.V{1n}}], L.C{76n}, L.V{1n}, (hm, {==})))
 
 def room(+fd: Bool, +s: Nt.Side, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +d: Bk.Def) ->
   {Nat.is_le(Fs.Blocks.room(Blocks(fd, s, sg, ns, d)), Pl.Room.bound(d)) == True{} : Bool}:

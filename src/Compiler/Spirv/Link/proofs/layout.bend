@@ -7,7 +7,7 @@ import ../../../Names/impl.bend as Nm
 import ../../../Native/impl.bend as Nt
 import ../../Machine/impl.bend as Ma
 import ../../Machine/proofs/fetch.bend as F
-import ../../Machine/proofs/floats/linear.bend as Li
+import ../../../../Shared/proofs/lin.bend as L
 import ../../Machine/proofs/floats/group.bend as Gr
 import ../../Machine/proofs/floats/numbers.bend as Nu
 import ../../Code/impl.bend as Cd
@@ -71,25 +71,25 @@ def mode.words.len(r: Cd.Ref, +at: U32, +tl: List<&2, Cd.Word32>) ->
     case Cd.Ref.local{_}:
       %Equal.sym(U32, U32.from_nat(List.length(&2, Cd.Word32, tl)), Gr.U(List.length(&2, Cd.Word32, tl)), N.u32.from(List.length(&2, Cd.Word32, tl))) :
         {_ == U32.add(0, _) : U32}
-      Gr.eq([List.length(&2, Cd.Word32, tl)], [], Gr.G.n{Li.E.v{0n}}, Gr.G.a{Gr.G.k{0}, Gr.G.n{Li.E.v{0n}}}, {==})
+      Gr.eq([List.length(&2, Cd.Word32, tl)], [], Gr.G.n{L.V{0n}}, Gr.G.a{Gr.G.k{0}, Gr.G.n{L.V{0n}}}, {==})
     case Cd.Ref.const{_, _}:
       %Equal.sym(U32, U32.from_nat(List.length(&2, Cd.Word32, tl)), Gr.U(List.length(&2, Cd.Word32, tl)), N.u32.from(List.length(&2, Cd.Word32, tl))) :
         {U32.from_nat(2n+List.length(&2, Cd.Word32, tl)) == U32.add(2, _) : U32}
       %Equal.sym(U32, U32.from_nat(2n+List.length(&2, Cd.Word32, tl)), Gr.U(2n+List.length(&2, Cd.Word32, tl)), N.u32.from(2n+List.length(&2, Cd.Word32, tl))) :
         {_ == U32.add(2, Gr.U(List.length(&2, Cd.Word32, tl))) : U32}
-      Gr.eq([List.length(&2, Cd.Word32, tl)], [], Gr.G.n{Li.E.a{Li.E.k{2n}, Li.E.v{0n}}}, Gr.G.a{Gr.G.k{2}, Gr.G.n{Li.E.v{0n}}}, {==})
+      Gr.eq([List.length(&2, Cd.Word32, tl)], [], Gr.G.n{L.P{L.C{2n}, L.V{0n}}}, Gr.G.a{Gr.G.k{2}, Gr.G.n{L.V{0n}}}, {==})
     case Cd.Ref.cell{_, _}:
       %Equal.sym(U32, U32.from_nat(List.length(&2, Cd.Word32, tl)), Gr.U(List.length(&2, Cd.Word32, tl)), N.u32.from(List.length(&2, Cd.Word32, tl))) :
         {_ == U32.add(0, _) : U32}
-      Gr.eq([List.length(&2, Cd.Word32, tl)], [], Gr.G.n{Li.E.v{0n}}, Gr.G.a{Gr.G.k{0}, Gr.G.n{Li.E.v{0n}}}, {==})
+      Gr.eq([List.length(&2, Cd.Word32, tl)], [], Gr.G.n{L.V{0n}}, Gr.G.a{Gr.G.k{0}, Gr.G.n{L.V{0n}}}, {==})
     case Cd.Ref.reg{_}:
       %Equal.sym(U32, U32.from_nat(List.length(&2, Cd.Word32, tl)), Gr.U(List.length(&2, Cd.Word32, tl)), N.u32.from(List.length(&2, Cd.Word32, tl))) :
         {_ == U32.add(0, _) : U32}
-      Gr.eq([List.length(&2, Cd.Word32, tl)], [], Gr.G.n{Li.E.v{0n}}, Gr.G.a{Gr.G.k{0}, Gr.G.n{Li.E.v{0n}}}, {==})
+      Gr.eq([List.length(&2, Cd.Word32, tl)], [], Gr.G.n{L.V{0n}}, Gr.G.a{Gr.G.k{0}, Gr.G.n{L.V{0n}}}, {==})
     case Cd.Ref.any{}:
       %Equal.sym(U32, U32.from_nat(List.length(&2, Cd.Word32, tl)), Gr.U(List.length(&2, Cd.Word32, tl)), N.u32.from(List.length(&2, Cd.Word32, tl))) :
         {_ == U32.add(0, _) : U32}
-      Gr.eq([List.length(&2, Cd.Word32, tl)], [], Gr.G.n{Li.E.v{0n}}, Gr.G.a{Gr.G.k{0}, Gr.G.n{Li.E.v{0n}}}, {==})
+      Gr.eq([List.length(&2, Cd.Word32, tl)], [], Gr.G.n{L.V{0n}}, Gr.G.a{Gr.G.k{0}, Gr.G.n{L.V{0n}}}, {==})
 
 def four.u32(+k: Nat) -> {U32.shln(U32.from_nat(k), 2n) == Gr.U(Q.times2(2n, k)) : U32}:
   %Equal.sym(U32, U32.from_nat(k), Gr.U(k), N.u32.from(k)) : {U32.shln(_, 2n) == Gr.U(Q.times2(2n, k)) : U32}
@@ -102,7 +102,7 @@ def four.succ(+k: Nat) -> {U32.shln(U32.from_nat(1n+k), 2n) == U32.add(4, U32.sh
   %Q.times2.out(0n, 1n+k) : {Gr.U(Nat.double(_)) == U32.add(4, Gr.U(Q.times2(2n, k))) : U32}
   %Q.times2.out(1n, k) : {Gr.U(Nat.double(Nat.double(1n+k))) == U32.add(4, Gr.U(_)) : U32}
   %Q.times2.out(0n, k) : {Gr.U(Nat.double(Nat.double(1n+k))) == U32.add(4, Gr.U(Nat.double(_))) : U32}
-  Gr.eq([Nat.double(Nat.double(k))], [], Gr.G.n{Li.E.a{Li.E.k{4n}, Li.E.v{0n}}}, Gr.G.a{Gr.G.k{4}, Gr.G.n{Li.E.v{0n}}}, {==})
+  Gr.eq([Nat.double(Nat.double(k))], [], Gr.G.n{L.P{L.C{4n}, L.V{0n}}}, Gr.G.a{Gr.G.k{4}, Gr.G.n{L.V{0n}}}, {==})
 
 # Instrs.words -> Bl.Block
 # ------------------------

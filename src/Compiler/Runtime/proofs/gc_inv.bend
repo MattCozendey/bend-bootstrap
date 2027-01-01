@@ -6,7 +6,7 @@ import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
-import ./gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./gc_mem.bend as M
 import ./gc_keep.bend as Kp
 import ./gc_write.bend as Wr
@@ -179,7 +179,7 @@ def Zone.in(z: Zone, +a: Nat) -> Data:
 def order(+lo: Nat, +hi: Nat, +at: Nat, +i: Nat, +j: Nat, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, a: Sp.Le(4n, lo), f: Sp.Spots.fit(new, lo, hi), +g: Sp.And(Sp.Le(hi, at), Sm.Spots.out(old, lo, hi, at)), +e: {Nat.add(j, at) == i : Nat}) ->
   Sp.And(Sp.Le(4n, i), Sp.And(Sp.Le(hi, i), Sp.Le(at, i))):
   +b = Wr.fit.le(new, lo, hi, f)
-  +c = L.fst(Sp.Le(hi, at), Sm.Spots.out(old, lo, hi, at), g)
+  +c = K.p2.fst(Sp.Le(hi, at), Sm.Spots.out(old, lo, hi, at), g)
   +d = {(%e : Sp.Le(at, _); L.le.up(j, at)) : Sp.Le(at, i)}
   (K.le.trans(4n, lo, i, a, K.le.trans(lo, hi, i, b, K.le.trans(hi, at, i, c, d))), (K.le.trans(hi, at, i, c, d), d))
 
@@ -201,7 +201,7 @@ def parts.at(q: Sp.Tree, c: Nat, -xs: Sp.Tree, le: Sp.Le(1n+c, Sp.Tree.count(q))
 
 # no word waits when the scan is at the end
 def none(-G: Type, +i: Nat, +top: Nat, +n: {i == top : Nat}, +lt: Sp.Le(1n+i, top)) -> G:
-  K.ff(G, L.lin([i, top], L.C{1n}, L.C{0n}, [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.F{L.V{1n}, L.V{0n}}], (lt, (L.eq.le(top, i, n), Unit{})), {==}))
+  K.ff(G, L.le([i, top], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.F{L.V{1n}, L.V{0n}}], L.C{1n}, L.C{0n}, (lt, (L.le.rev(top, i, n), {==}))))
 
 # the scan goes on after the word at i
 def skip(z: Zone, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: List<&2, Sp.Spot>, +i: Nat, +j: Nat, q: Sp.Tree, es: List<&2, Bool>, +zs: Sp.Tree, +inv: Inv(z, Phase{h, m, top, ns, i, j, q, es, zs}), +lt: Sp.Le(1n+i, top),
@@ -224,7 +224,7 @@ def skip(z: Zone, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: List
 # a write past all cells but the new ones
 def keeps.past(+lo: Nat, +hi: Nat, +at: Nat, +m: List<&2, Nt.Wd>, +old: List<&2, Sp.Spot>, +vs: List<&2, Nt.Wd>, +i: Nat, +fo: Sp.And(Sp.Le(hi, at), Sm.Spots.out(old, lo, hi, at)), four: Sp.Le(4n, i), le: Sp.Le(at, i)) ->
   Hp.Keeps(m, Nil{}, old, Nt.Mem.put(vs, m, i), Nil{}, old):
-  Hp.put(m, Nil{}, old, vs, i, four, Unit{}, Sm.out.apart(old, lo, hi, at, L.snd(Sp.Le(hi, at), Sm.Spots.out(old, lo, hi, at), fo), i, List.length(&2, Nt.Wd, vs), le))
+  Hp.put(m, Nil{}, old, vs, i, four, Unit{}, Sm.out.apart(old, lo, hi, at, K.p2.snd(Sp.Le(hi, at), Sm.Spots.out(old, lo, hi, at), fo), i, List.length(&2, Nt.Wd, vs), le))
 
 def kept.past(+lo: Nat, +hi: Nat, +at: Nat, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +old: List<&2, Sp.Spot>, +fl: Nt.Wd, +vs: List<&2, Nt.Wd>, +i: Nat, +fo: Sp.And(Sp.Le(hi, at), Sm.Spots.out(old, lo, hi, at)), +four: Sp.Le(4n, i), le: Sp.Le(at, i), k: Kept(h, old, m, fl)) ->
   Kept(h, old, Nt.Mem.put(vs, m, i), fl):
@@ -241,9 +241,9 @@ def early(z: Zone, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: Lis
       +m2 = Nt.Wds.set(m, b, v)
       +ord = order(lo, hi, at, i, j, new, old, four, fn, fo, e)
       +ib = L.le.up(c, i)
-      +o1 = K.le.trans(4n, i, b, L.fst(Sp.Le(4n, i), Sp.And(Sp.Le(hi, i), Sp.Le(at, i)), ord), ib)
-      +o2 = K.le.trans(hi, i, b, L.fst(Sp.Le(hi, i), Sp.Le(at, i), L.snd(Sp.Le(4n, i), Sp.And(Sp.Le(hi, i), Sp.Le(at, i)), ord)), ib)
-      +o3 = K.le.trans(at, i, b, L.snd(Sp.Le(hi, i), Sp.Le(at, i), L.snd(Sp.Le(4n, i), Sp.And(Sp.Le(hi, i), Sp.Le(at, i)), ord)), ib)
+      +o1 = K.le.trans(4n, i, b, K.p2.fst(Sp.Le(4n, i), Sp.And(Sp.Le(hi, i), Sp.Le(at, i)), ord), ib)
+      +o2 = K.le.trans(hi, i, b, K.p2.fst(Sp.Le(hi, i), Sp.Le(at, i), K.p2.snd(Sp.Le(4n, i), Sp.And(Sp.Le(hi, i), Sp.Le(at, i)), ord)), ib)
+      +o3 = K.le.trans(at, i, b, K.p2.snd(Sp.Le(hi, i), Sp.Le(at, i), K.p2.snd(Sp.Le(4n, i), Sp.And(Sp.Le(hi, i), Sp.Le(at, i)), ord)), ib)
       +bt = K.le.trans(b, 1n+b, top, K.le.succ(b, b, K.le.refl(b)), lt)
       +to = {(%Equal.sym(Nat, Nat.add(j, at), i, e) : Sp.Le(_, b); ib) : Sp.Le(Nat.add(j, at), b)}
       +mv2 = W.moves.words(j, lo, hi, m2, h, at, m, at, h, at, m2, at, {==}, M.words.low(j, m, b, v, at, to), Mk.moves.put(j, lo, hi, m, h, at, m, at, [v], b, o2, mv))

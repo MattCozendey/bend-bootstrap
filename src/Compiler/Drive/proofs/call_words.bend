@@ -5,7 +5,8 @@ import Base
 import ../../Code/impl.bend as Cd
 import ../../Naive/spec.bend as Sp
 import ../../Naive/proofs/kit.bend as K
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/kit.bend as Kt
+import ../../../Shared/proofs/lin.bend as L
 import ../../Naive/proofs/nodes.bend as N
 import ./rel.bend as R
 import ./code_kit.bend as Ki
@@ -30,8 +31,7 @@ def in(+v: Cd.Val) -> Nat:
 def held.by(-x: R.Cx, -n: Nat, +c: Nat, +w: Nat, +d: Nat, +v: Nat, h: R.Held(x, n, c, w), l: Ki.Le(Nat.add(v, c), Nat.add(w, d))) -> R.Held(x, n, d, v):
   match h:
     case (b, (+u, (a, le))):
-      (b, (u, (a, Li.lin([w, v, c, d, u], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{4n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{3n}}}],
-        Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}, {==}, (le, (l, {==}))))))
+      (b, (u, (a, L.le([w, v, c, d, u], [L.F{L.V{0n}, L.P{L.V{2n}, L.V{4n}}}, L.F{L.P{L.V{1n}, L.V{2n}}, L.P{L.V{0n}, L.V{3n}}}], L.V{1n}, L.P{L.V{3n}, L.V{4n}}, (le, (l, {==}))))))
 
 # Values
 # ------
@@ -117,8 +117,7 @@ def snoc.le(vs: Cd.Val, +d: Bool, +y: Cd.Val) -> Ki.Le(one(Cd.Val.append(vs, N.a
       +zs = {Cd.Val.append(b, N.ar(d, y, Cd.Val.nil{})) : Cd.Val}
       %Equal.sym(Nat, one(Cd.Val.append(Cd.Val.con{a, b}, N.ar(d, y, Cd.Val.nil{}))), 2n+Nat.add(one(a), one(zs)), snoc.con(a, b, d, y)) : Ki.Le(_, 2n+Nat.add(2n+one(Cd.Val.con{a, b}), one(y)))
       %Equal.sym(Nat, one(Cd.Val.con{a, b}), Nat.add(one(a), in(b)), one.con(a, b)) : Ki.Le(2n+Nat.add(one(a), one(zs)), 2n+Nat.add(2n+_, one(y)))
-      Li.lin([one(a), one(zs), in(b), one(y)], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}],
-        Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, Li.Ex.v{3n}}}, {==}, (snoc.le(b, d, y), {==}))
+      L.le([one(a), one(zs), in(b), one(y)], [L.F{L.V{1n}, L.P{L.C{2n}, L.P{L.V{2n}, L.V{3n}}}}], L.P{L.C{2n}, L.P{L.V{0n}, L.V{1n}}}, L.P{L.C{2n}, L.P{L.P{L.C{2n}, L.P{L.V{0n}, L.V{2n}}}, L.V{3n}}}, (snoc.le(b, d, y), {==}))
     case Cd.Val.tup{+q, +a, +b}:
       Ki.le.after(in(Cd.Val.tup{q, a, b}), one(y))
     case Cd.Val.lab{+k}:
@@ -144,8 +143,7 @@ def snoc.ge(vs: Cd.Val, p: R.True(Ta.proper(vs)), +d: Bool, +y: Cd.Val) -> Ki.Le
       +zs = {Cd.Val.append(b, N.ar(d, y, Cd.Val.nil{})) : Cd.Val}
       %Equal.sym(Nat, one(Cd.Val.append(Cd.Val.con{a, b}, N.ar(d, y, Cd.Val.nil{}))), 2n+Nat.add(one(a), one(zs)), snoc.con(a, b, d, y)) : Ki.Le(2n+Nat.add(2n+one(Cd.Val.con{a, b}), one(y)), _)
       %Equal.sym(Nat, one(Cd.Val.con{a, b}), Nat.add(one(a), in(b)), one.con(a, b)) : Ki.Le(2n+Nat.add(2n+_, one(y)), 2n+Nat.add(one(a), one(zs)))
-      Li.lin([one(a), one(zs), in(b), one(y)], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, Li.Ex.v{1n}}],
-        Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, Li.Ex.v{3n}}}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, {==}, (snoc.ge(b, p, d, y), {==}))
+      L.le([one(a), one(zs), in(b), one(y)], [L.F{L.P{L.C{2n}, L.P{L.V{2n}, L.V{3n}}}, L.V{1n}}], L.P{L.C{2n}, L.P{L.P{L.C{2n}, L.P{L.V{0n}, L.V{2n}}}, L.V{3n}}}, L.P{L.C{2n}, L.P{L.V{0n}, L.V{1n}}}, (snoc.ge(b, p, d, y), {==}))
     case Cd.Val.tup{+q, +a, +b}:
       K.ff(Ki.Le(2n+Nat.add(in(Cd.Val.tup{q, a, b}), one(y)), one(N.ar(d, y, Cd.Val.nil{}))), p)
     case Cd.Val.lab{+k}:
@@ -210,23 +208,23 @@ def entry.rest(a: Cd.Val, +n: Nat, +r: Nat) -> Ki.Le(r, Sp.Entry.words(a, n, r))
 def entry.one(a: Cd.Val, +r: Nat) -> Ki.Le(one(a), Sp.Entry.words(a, one(a), r)):
   match a:
     case Cd.Val.nil{}:
-      Li.le.zero(r)
+      Kt.le.of_zero(r)
     case Cd.Val.tup{+q, +x, +y}:
-      Ki.le.up(one(Cd.Val.tup{q, x, y}), Nat.add(one(Cd.Val.tup{q, x, y}), r), Li.le.add(one(Cd.Val.tup{q, x, y}), r))
+      Ki.le.up(one(Cd.Val.tup{q, x, y}), Nat.add(one(Cd.Val.tup{q, x, y}), r), Kt.le.add(one(Cd.Val.tup{q, x, y}), r))
     case Cd.Val.lab{+k}:
-      Ki.le.up(one(Cd.Val.lab{k}), Nat.add(one(Cd.Val.lab{k}), r), Li.le.add(one(Cd.Val.lab{k}), r))
+      Ki.le.up(one(Cd.Val.lab{k}), Nat.add(one(Cd.Val.lab{k}), r), Kt.le.add(one(Cd.Val.lab{k}), r))
     case Cd.Val.rfl{}:
-      Ki.le.up(one(Cd.Val.rfl{}), Nat.add(one(Cd.Val.rfl{}), r), Li.le.add(one(Cd.Val.rfl{}), r))
+      Ki.le.up(one(Cd.Val.rfl{}), Nat.add(one(Cd.Val.rfl{}), r), Kt.le.add(one(Cd.Val.rfl{}), r))
     case Cd.Val.opq{}:
-      Ki.le.up(one(Cd.Val.opq{}), Nat.add(one(Cd.Val.opq{}), r), Li.le.add(one(Cd.Val.opq{}), r))
+      Ki.le.up(one(Cd.Val.opq{}), Nat.add(one(Cd.Val.opq{}), r), Kt.le.add(one(Cd.Val.opq{}), r))
     case Cd.Val.fun{+e, +f, +us}:
-      Ki.le.up(one(Cd.Val.fun{e, f, us}), Nat.add(one(Cd.Val.fun{e, f, us}), r), Li.le.add(one(Cd.Val.fun{e, f, us}), r))
+      Ki.le.up(one(Cd.Val.fun{e, f, us}), Nat.add(one(Cd.Val.fun{e, f, us}), r), Kt.le.add(one(Cd.Val.fun{e, f, us}), r))
     case Cd.Val.exp{+f, +us}:
-      Ki.le.up(one(Cd.Val.exp{f, us}), Nat.add(one(Cd.Val.exp{f, us}), r), Li.le.add(one(Cd.Val.exp{f, us}), r))
+      Ki.le.up(one(Cd.Val.exp{f, us}), Nat.add(one(Cd.Val.exp{f, us}), r), Kt.le.add(one(Cd.Val.exp{f, us}), r))
     case Cd.Val.pap{+k, +e, +us}:
-      Ki.le.up(one(Cd.Val.pap{k, e, us}), Nat.add(one(Cd.Val.pap{k, e, us}), r), Li.le.add(one(Cd.Val.pap{k, e, us}), r))
+      Ki.le.up(one(Cd.Val.pap{k, e, us}), Nat.add(one(Cd.Val.pap{k, e, us}), r), Kt.le.add(one(Cd.Val.pap{k, e, us}), r))
     case Cd.Val.con{+x, +y}:
-      Ki.le.up(one(Cd.Val.con{x, y}), Nat.add(one(Cd.Val.con{x, y}), r), Li.le.add(one(Cd.Val.con{x, y}), r))
+      Ki.le.up(one(Cd.Val.con{x, y}), Nat.add(one(Cd.Val.con{x, y}), r), Kt.le.add(one(Cd.Val.con{x, y}), r))
 
 # the first value of a list, and the others
 def all.first(+x: Cd.Val, +ys: Cd.Val) -> Ki.Le(one(x), all(Cd.Val.con{x, ys})):
@@ -251,8 +249,7 @@ def all.zip(ds: List<&2, Bool>, vs: Cd.Val, s: Ta.Same(ds, vs)) -> Ki.Le(all(vs)
     case Con{+d, +rest} Cd.Val.con{+x, +ys}:
       +zs = Ta.zip(rest, ys)
       %Equal.sym(Nat, one(N.ar(d, x, zs)), 2n+Nat.add(one(x), in(zs)), zip.con(d, x, zs)) : Ki.Le(all(Cd.Val.con{x, ys}), _)
-      Li.lin([all(Cd.Val.con{x, ys}), one(x), all(ys), one(zs), in(zs)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{3n}}, Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.v{4n}}],
-        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{4n}}}, {==}, (entry.le(x, one(x), all(ys)), (all.zip(rest, ys, s), (one.in(zs), {==}))))
+      L.le([all(Cd.Val.con{x, ys}), one(x), all(ys), one(zs), in(zs)], [L.F{L.V{0n}, L.P{L.C{1n}, L.P{L.V{1n}, L.V{2n}}}}, L.F{L.V{2n}, L.V{3n}}, L.F{L.V{3n}, L.V{4n}}], L.V{0n}, L.P{L.C{2n}, L.P{L.V{1n}, L.V{4n}}}, (entry.le(x, one(x), all(ys)), (all.zip(rest, ys, s), (one.in(zs), {==}))))
     case Nil{} Cd.Val.tup{_, _, _}:
       Empty.absurd(Ki.Le(all(vs), one(Ta.zip(ds, vs))), s)
     case Nil{} Cd.Val.lab{_}:

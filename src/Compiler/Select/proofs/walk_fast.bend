@@ -13,7 +13,7 @@ import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
-import ../../Runtime/proofs/gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ../../Runtime/proofs/arr_spec.bend as A
 import ../../Runtime/proofs/arr_tree.bend as At
 import ../../Runtime/proofs/arr_num.bend as An2
@@ -95,7 +95,7 @@ def open(+x: Ss.Fix, +h: Ss.Here, +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds), 
 # -----------------------
 
 def in.len(+j: Nat, +n: Nat, +s: Nat, +l: Nat, lt: Wf.Lt(j, n), len: Gc.Le(Nat.add(n, s), l)) -> Gc.Le(1n+Nat.add(j, s), l):
-  L.lin([j, n, s, l], L.P{L.C{1n}, L.P{L.V{0n}, L.V{2n}}}, L.V{3n}, [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.F{L.P{L.V{1n}, L.V{2n}}, L.V{3n}}], (lt, (len, Unit{})), {==})
+  L.le([j, n, s, l], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.F{L.P{L.V{1n}, L.V{2n}}, L.V{3n}}], L.P{L.C{1n}, L.P{L.V{0n}, L.V{2n}}}, L.V{3n}, (lt, (len, {==})))
 
 # Get
 # ---

@@ -12,7 +12,7 @@ import ../../../Native/impl.bend as Nt
 import ../../../Flow/impl.bend as Fl
 import ../../Link/impl.bend as Lk
 import ../../../Select/impl.bend as Sl
-import ../../../Naive/proofs/lin.bend as Li
+import ../../../../Shared/proofs/lin.bend as Li
 import ../../../Flat/impl.bend as Fa
 import ../../../Flat/proofs/run_levels.bend as L
 import ../../../Flat/proofs/bytes.bend as By
@@ -209,10 +209,10 @@ def words.loads(q: Nat, +l: Nat, +i: Nat, +r: Nat, few: {Nat.is_le(Nat.add(q, i)
       (En.near.load(l, i, r, Ca.few.i(p, i, g)), words.loads(p, l, 1n+i, r, (%Equal.sym(Nat, Nat.add(p, 1n+i), 1n+Nat.add(p, i), K.add.succ(p, i)) : {Nat.is_le(_, 16n) == True{} : Bool}; g : {Nat.is_le(Nat.add(p, 1n+i), 16n) == True{} : Bool})))
 
 def less.four(+r: Nat) -> {Nat.is_le(1n+r, 5n+r) == True{} : Bool}:
-  Li.lin([r], Nil{}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{5n}, Li.Ex.v{0n}}, {==}, {==})
+  Li.le([r], Nil{}, Li.P{Li.C{1n}, Li.V{0n}}, Li.P{Li.C{5n}, Li.V{0n}}, {==})
 
 def more.i(+p: Nat, +i: Nat) -> {Nat.is_le(i, Nat.add(p, i)) == True{} : Bool}:
-  Li.lin([p, i], Nil{}, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, {==}, {==})
+  Li.le([p, i], Nil{}, Li.V{1n}, Li.P{Li.V{0n}, Li.V{1n}}, {==})
 
 # a local that is set costs less than a load
 def near.set(+i: Nat, +l: Nat, +r: Nat, h: Lt(i, l)) -> En.Near(Nt.Exp.loc{i}, 5n+r, l, r):

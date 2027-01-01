@@ -8,7 +8,7 @@ import ../../Select/impl.bend as Sl
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
-import ./gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./gc_mem.bend as M
 import ./gc_does.bend as D
 import ./gc_ops.bend as O
@@ -54,9 +54,9 @@ def le.go(+k: Nat, +j: Nat, +h: Sp.Le(Nt.Flat.size(k), Nt.Flat.size(j)), d: Sp.A
     case Inr{+l}:
       +n = Nt.Flat.size(j)
       +m = {K.le.trans(Nt.Flat.size(1n+j), Nt.Flat.size(k), n, Ad2.size.mono(1n+j, k, l), h) : Sp.Le(Nt.Flat.size(1n+j), n)}
-      +e = {L.le.eq(Nat.add(n, n), Nt.Flat.size(1n+j), Equal.sym(Nat, Nt.Flat.size(1n+j), Nat.add(n, n), At.double.add(n))) : Sp.Le(Nat.add(n, n), Nt.Flat.size(1n+j))}
+      +e = {L.eq.le(Nat.add(n, n), Nt.Flat.size(1n+j), Equal.sym(Nat, Nt.Flat.size(1n+j), Nat.add(n, n), At.double.add(n))) : Sp.Le(Nat.add(n, n), Nt.Flat.size(1n+j))}
       +two = Nt.Flat.size(1n+j)
-      K.ff(Sp.Le(k, j), L.lin([n, two], L.C{1n}, L.C{0n}, [L.F{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, L.F{L.V{1n}, L.V{0n}}, L.F{L.C{1n}, L.V{0n}}], (e, (m, (At.size.some(j), Unit{}))), {==}))
+      K.ff(Sp.Le(k, j), L.le([n, two], [L.F{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, L.F{L.V{1n}, L.V{0n}}, L.F{L.C{1n}, L.V{0n}}], L.C{1n}, L.C{0n}, (e, (m, (At.size.some(j), {==})))))
 
 def le.of(+k: Nat, +j: Nat, +h: Sp.Le(Nt.Flat.size(k), Nt.Flat.size(j))) -> Sp.Le(k, j):
   le.go(k, j, h, M.le.or(k, j))
@@ -64,7 +64,7 @@ def le.of(+k: Nat, +j: Nat, +h: Sp.Le(Nt.Flat.size(k), Nt.Flat.size(j))) -> Sp.L
 def lt.go(+k: Nat, +d: Nat, +h: Sp.Le(1n+Nt.Flat.size(k), Nt.Flat.size(d)), o: Sp.Alt(Sp.Le(d, k), Sp.Le(1n+k, d))) -> Sp.Le(1n+k, d):
   match o:
     case Inl{+l}:
-      K.ff(Sp.Le(1n+k, d), L.lin([Nt.Flat.size(k), Nt.Flat.size(d)], L.C{1n}, L.C{0n}, [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.F{L.V{1n}, L.V{0n}}], (h, (Ad2.size.mono(d, k, l), Unit{})), {==}))
+      K.ff(Sp.Le(1n+k, d), L.le([Nt.Flat.size(k), Nt.Flat.size(d)], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.F{L.V{1n}, L.V{0n}}], L.C{1n}, L.C{0n}, (h, (Ad2.size.mono(d, k, l), {==}))))
     case Inr{l}:
       l
 
@@ -341,4 +341,4 @@ def leaf.run(+q: Nat, +a: Nat, +o: Nat, +ou: Bool, +z: Sp.Tree, +ds: List<&2, A.
   %Equal.sym(Sp.Tree, z, A.Els.tree(t, 0n, o, ea), e) : Leafs(s, Leaf.run(1n+q, w, s, fs), _)
   leaf.of(t, ea, o, s, r, Leaf.run(1n+q, w, s, fs), Ace.dir.fine(ds, Nt.Flat.ws(f), a, t, ea, Av.flat.dir(f, ds, max, flat), sees),
     D.fun.run(Rt.Fun.leaf(), q, [w], s, fs, r, ff, {==}, ([w, Nt.Wd.num{0n}], (leaf.args(s, w), {==}))),
-    Ace.get.run(q, a, o, 0n, ou, 0n, ds, t, ea, max, s, fs, fg, As.flat.cap(f, ds, max, hm, flat), flat, sees, le, room, L.lin([A.Flat.end(f), q, Ad2.Most(max)], L.P{L.C{10n}, L.V{0n}}, L.V{1n}, [L.F{L.P{L.C{10n}, L.V{2n}}, L.V{1n}}, L.F{L.V{0n}, L.V{2n}}], (steps, (Ad2.end.most(f, ds, max, flat), Unit{})), {==})))
+    Ace.get.run(q, a, o, 0n, ou, 0n, ds, t, ea, max, s, fs, fg, As.flat.cap(f, ds, max, hm, flat), flat, sees, le, room, L.le([A.Flat.end(f), q, Ad2.Most(max)], [L.F{L.P{L.C{10n}, L.V{2n}}, L.V{1n}}, L.F{L.V{0n}, L.V{2n}}], L.P{L.C{10n}, L.V{0n}}, L.V{1n}, (steps, (Ad2.end.most(f, ds, max, flat), {==})))))

@@ -9,7 +9,7 @@ import Base
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/numop.bend as Q
-import ../../../Naive/proofs/lin.bend as Li
+import ../../../../Shared/proofs/lin.bend as Li
 import ../../../Native/impl.bend as Nt
 import ../../Object/impl.bend as Ob
 import ../../Link/impl.bend as Lk
@@ -36,9 +36,9 @@ import ../../Flat/proofs/plain.bend as Pla
 def half.mono(a: Nat, b: Nat, h: {Nat.is_le(a, b) == True{} : Bool}) -> {Nat.is_le(Q.half(a), Q.half(b)) == True{} : Bool}:
   match a b:
     case 0n +c:
-      Li.le.zero(Q.half(c))
+      K.le.of_zero(Q.half(c))
     case 1n+0n +c:
-      Li.le.zero(Q.half(c))
+      K.le.of_zero(Q.half(c))
     case 1n+(1n+_) 0n:
       K.ff({Nat.is_le(Q.half(a), Q.half(0n)) == True{} : Bool}, h)
     case 1n+(1n+_) 1n+0n:
@@ -47,7 +47,7 @@ def half.mono(a: Nat, b: Nat, h: {Nat.is_le(a, b) == True{} : Bool}) -> {Nat.is_
       half.mono(c, d, h)
 
 def le.next(+a: Nat) -> {Nat.is_le(a, 1n+a) == True{} : Bool}:
-  Li.lin([a], Nil{}, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, {==}, {==})
+  Li.le([a], Nil{}, Li.V{0n}, Li.P{Li.C{1n}, Li.V{0n}}, {==})
 
 def half.add(a: Nat, +b: Nat) -> {Nat.is_le(Nat.add(Q.half(a), Q.half(b)), Q.half(Nat.add(a, b))) == True{} : Bool}:
   match a:
@@ -103,9 +103,9 @@ def uleb.two(+m: Nat, h: {N.fits(14n, m) == True{} : Bool}) -> {Nat.is_le(Lk.Ule
 def body.if(q: Nat, +m: Nat, e: {Q.halved(14n, m) == q : Nat}) -> {Nat.is_le(Nat.add(Nat.mul(4n, Lk.Sized.room(m)), 19n), Nat.add(Nat.mul(4n, 7n+m), Nat.mul(11n, q))) == True{} : Bool}:
   match q:
     case 0n:
-      Li.lin([Lk.Uleb.room(U32.from_nat(m)), m], [Li.Hy{4n, Li.Ex.v{0n}, Li.Ex.k{2n}}], Li.Ex.add{Li.Ex.mul{4n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.k{19n}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{7n}, Li.Ex.v{1n}}}, Li.Ex.mul{11n, Li.Ex.k{0n}}}, {==}, (uleb.two(m, Fo.zero.fits(14n, m, e)), {==}))
+      Li.le([Lk.Uleb.room(U32.from_nat(m)), m], [Li.W{4n, Li.V{0n}, Li.C{2n}}], Li.P{Li.M{4n, Li.P{Li.V{0n}, Li.V{1n}}}, Li.C{19n}}, Li.P{Li.M{4n, Li.P{Li.C{7n}, Li.V{1n}}}, Li.M{11n, Li.C{0n}}}, (uleb.two(m, Fo.zero.fits(14n, m, e)), {==}))
     case 1n++j:
-      Li.lin([Lk.Uleb.room(U32.from_nat(m)), m, j], [Li.Hy{4n, Li.Ex.v{0n}, Li.Ex.k{5n}}], Li.Ex.add{Li.Ex.mul{4n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.k{19n}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{7n}, Li.Ex.v{1n}}}, Li.Ex.mul{11n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}}}, {==}, (Sm.room.le(5n, U32.from_nat(m)), {==}))
+      Li.le([Lk.Uleb.room(U32.from_nat(m)), m, j], [Li.W{4n, Li.V{0n}, Li.C{5n}}], Li.P{Li.M{4n, Li.P{Li.V{0n}, Li.V{1n}}}, Li.C{19n}}, Li.P{Li.M{4n, Li.P{Li.C{7n}, Li.V{1n}}}, Li.M{11n, Li.P{Li.C{1n}, Li.V{2n}}}}, (Sm.room.le(5n, U32.from_nat(m)), {==}))
 
 # The functions of an object
 # --------------------------
@@ -132,7 +132,7 @@ def bodies(bs: Bs()) -> {Nat.is_le(Nat.add(Nat.mul(4n, So.Bodies.room(bs)), Nat.
       +k = Large(Nat.add(7n+m, l))
       +a = Large(m)
       +b = Large(l)
-      Li.lin([x, m, a, r, c, l, b, k], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.k{19n}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{7n}, Li.Ex.v{1n}}}, Li.Ex.mul{11n, Li.Ex.v{2n}}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{3n}}, Li.Ex.mul{19n, Li.Ex.v{4n}}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{5n}}, Li.Ex.mul{11n, Li.Ex.v{6n}}}}, Li.Hy{11n, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{6n}}, Li.Ex.v{7n}}], Li.Ex.add{Li.Ex.mul{4n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{3n}}}, Li.Ex.mul{19n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{4n}}}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.add{Li.Ex.add{Li.Ex.k{7n}, Li.Ex.v{1n}}, Li.Ex.v{5n}}}, Li.Ex.mul{11n, Li.Ex.v{7n}}}, {==}, (body.if(Q.halved(14n, m), m, {==}), (bodies(rest), (K.le.trans(Nat.add(a, b), Large(Nat.add(m, l)), k, halved.add(14n, m, l), halved.mono(14n, Nat.add(m, l), Nat.add(7n+m, l), Li.lin([m, l], Nil{}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{7n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, {==}, {==}))), {==}))))
+      Li.le([x, m, a, r, c, l, b, k], [Li.F{Li.P{Li.M{4n, Li.V{0n}}, Li.C{19n}}, Li.P{Li.M{4n, Li.P{Li.C{7n}, Li.V{1n}}}, Li.M{11n, Li.V{2n}}}}, Li.F{Li.P{Li.M{4n, Li.V{3n}}, Li.M{19n, Li.V{4n}}}, Li.P{Li.M{4n, Li.V{5n}}, Li.M{11n, Li.V{6n}}}}, Li.W{11n, Li.P{Li.V{2n}, Li.V{6n}}, Li.V{7n}}], Li.P{Li.M{4n, Li.P{Li.V{0n}, Li.V{3n}}}, Li.M{19n, Li.P{Li.C{1n}, Li.V{4n}}}}, Li.P{Li.M{4n, Li.P{Li.P{Li.C{7n}, Li.V{1n}}, Li.V{5n}}}, Li.M{11n, Li.V{7n}}}, (body.if(Q.halved(14n, m), m, {==}), (bodies(rest), (K.le.trans(Nat.add(a, b), Large(Nat.add(m, l)), k, halved.add(14n, m, l), halved.mono(14n, Nat.add(m, l), Nat.add(7n+m, l), Li.le([m, l], Nil{}, Li.P{Li.V{0n}, Li.V{1n}}, Li.P{Li.P{Li.C{7n}, Li.V{0n}}, Li.V{1n}}, {==}))), {==}))))
 
 # The objects of a program
 # ------------------------
@@ -188,7 +188,7 @@ def parts(ps: List<&2, Nb.Part>) -> {Nat.is_le(Nat.add(Nat.mul(4n, Ps.Homes(~Roo
       +b = Large(l)
       +k = Large(Nat.add(m, l))
       %Equal.sym(Nat, Ps.Home(~Room, h, o), x, home.room(h, o)) : {Nat.is_le(Nat.add(Nat.mul(4n, Nat.add(_, r)), Nat.mul(19n, Nat.add(c, d))), Nat.add(Nat.mul(4n, Nat.add(m, l)), Nat.mul(11n, k))) == True{} : Bool}
-      Li.lin([x, c, m, a, r, d, l, b, k], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.mul{19n, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{2n}}, Li.Ex.mul{11n, Li.Ex.v{3n}}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{4n}}, Li.Ex.mul{19n, Li.Ex.v{5n}}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{6n}}, Li.Ex.mul{11n, Li.Ex.v{7n}}}}, Li.Hy{11n, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{7n}}, Li.Ex.v{8n}}], Li.Ex.add{Li.Ex.mul{4n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{4n}}}, Li.Ex.mul{19n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{5n}}}}, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{6n}}}, Li.Ex.mul{11n, Li.Ex.v{8n}}}, {==}, (obj(o), (parts(rest), (halved.add(14n, m, l), {==}))))
+      Li.le([x, c, m, a, r, d, l, b, k], [Li.F{Li.P{Li.M{4n, Li.V{0n}}, Li.M{19n, Li.V{1n}}}, Li.P{Li.M{4n, Li.V{2n}}, Li.M{11n, Li.V{3n}}}}, Li.F{Li.P{Li.M{4n, Li.V{4n}}, Li.M{19n, Li.V{5n}}}, Li.P{Li.M{4n, Li.V{6n}}, Li.M{11n, Li.V{7n}}}}, Li.W{11n, Li.P{Li.V{3n}, Li.V{7n}}, Li.V{8n}}], Li.P{Li.M{4n, Li.P{Li.V{0n}, Li.V{4n}}}, Li.M{19n, Li.P{Li.V{1n}, Li.V{5n}}}}, Li.P{Li.M{4n, Li.P{Li.V{2n}, Li.V{6n}}}, Li.M{11n, Li.V{8n}}}, (obj(o), (parts(rest), (halved.add(14n, m, l), {==}))))
 
 # All numbers
 # -----------
@@ -198,9 +198,9 @@ def slots(ss: L.Ss()) -> {Nat.is_le(Nat.add(Lk.Slots.size(ss), Nat.mul(4n, L.Fil
     case Nil{}:
       {==}
     case Con{Lk.Slot.free{}, +rest}:
-      Li.lin([Lk.Slots.size(rest), L.Fill(rest), Ps.Ss(~Room, rest), L.Len(rest)], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.mul{4n, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.mul{4n, Li.Ex.v{3n}}}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{4n}, Li.Ex.v{0n}}, Li.Ex.mul{4n, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{3n}}}}, {==}, (slots(rest), {==}))
+      Li.le([Lk.Slots.size(rest), L.Fill(rest), Ps.Ss(~Room, rest), L.Len(rest)], [Li.F{Li.P{Li.V{0n}, Li.M{4n, Li.V{1n}}}, Li.P{Li.V{2n}, Li.M{4n, Li.V{3n}}}}], Li.P{Li.P{Li.C{4n}, Li.V{0n}}, Li.M{4n, Li.V{1n}}}, Li.P{Li.V{2n}, Li.M{4n, Li.P{Li.C{1n}, Li.V{3n}}}}, (slots(rest), {==}))
     case Con{Lk.Slot.fn{Lk.Func{_, _, _, _, _, _, +w, _}}, +rest}:
-      Li.lin([Lk.Slots.size(rest), L.Fill(rest), Ps.Ss(~Room, rest), L.Len(rest), w], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.mul{4n, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.mul{4n, Li.Ex.v{3n}}}}], Li.Ex.add{Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{0n}}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{2n}}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{3n}}}}, {==}, (slots(rest), {==}))
+      Li.le([Lk.Slots.size(rest), L.Fill(rest), Ps.Ss(~Room, rest), L.Len(rest), w], [Li.F{Li.P{Li.V{0n}, Li.M{4n, Li.V{1n}}}, Li.P{Li.V{2n}, Li.M{4n, Li.V{3n}}}}], Li.P{Li.P{Li.V{4n}, Li.V{0n}}, Li.M{4n, Li.P{Li.C{1n}, Li.V{1n}}}}, Li.P{Li.P{Li.V{4n}, Li.V{2n}}, Li.M{4n, Li.P{Li.C{1n}, Li.V{3n}}}}, (slots(rest), {==}))
 
 def size.plus(a: Lk.Sum, b: Lk.Sum) -> {M.Size(P.Plus(a, b)) == Nat.add(M.Size(a), M.Size(b)) : Nat}:
   match a b:
@@ -216,4 +216,4 @@ def sum(ps: P.Ps()) -> {Nat.is_le(Nat.add(M.Size(P.Sum(ps)), Nat.mul(4n, P.Fill(
       +s = Lk.Slots.size(ss)
       +t = M.Size(P.Sum(rest))
       %Equal.sym(Nat, M.Size(P.Plus(Lk.Slots.sum(ss, i), P.Sum(rest))), Nat.add(s, t), size.plus(Lk.Slots.sum(ss, i), P.Sum(rest))) : {Nat.is_le(Nat.add(_, Nat.mul(4n, Nat.add(L.Fill(ss), P.Fill(rest)))), Nat.add(Nat.add(Ps.Ss(~Room, ss), Ps.Ps(~Room, rest)), Nat.mul(4n, Nat.add(L.Len(ss), P.Total(rest))))) == True{} : Bool}
-      Li.lin([s, L.Fill(ss), Ps.Ss(~Room, ss), L.Len(ss), t, P.Fill(rest), Ps.Ps(~Room, rest), P.Total(rest)], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.mul{4n, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.mul{4n, Li.Ex.v{3n}}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.mul{4n, Li.Ex.v{5n}}}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.mul{4n, Li.Ex.v{7n}}}}], Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{4n}}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{5n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{6n}}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{7n}}}}, {==}, (slots(ss), (sum(rest), {==})))
+      Li.le([s, L.Fill(ss), Ps.Ss(~Room, ss), L.Len(ss), t, P.Fill(rest), Ps.Ps(~Room, rest), P.Total(rest)], [Li.F{Li.P{Li.V{0n}, Li.M{4n, Li.V{1n}}}, Li.P{Li.V{2n}, Li.M{4n, Li.V{3n}}}}, Li.F{Li.P{Li.V{4n}, Li.M{4n, Li.V{5n}}}, Li.P{Li.V{6n}, Li.M{4n, Li.V{7n}}}}], Li.P{Li.P{Li.V{0n}, Li.V{4n}}, Li.M{4n, Li.P{Li.V{1n}, Li.V{5n}}}}, Li.P{Li.P{Li.V{2n}, Li.V{6n}}, Li.M{4n, Li.P{Li.V{3n}, Li.V{7n}}}}, (slots(ss), (sum(rest), {==})))

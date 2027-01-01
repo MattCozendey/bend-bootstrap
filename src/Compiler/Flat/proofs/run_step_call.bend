@@ -14,7 +14,7 @@ import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Naive/impl.bend as Nv
 import ../../Naive/spec.bend as Sp
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as L
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
@@ -371,8 +371,7 @@ def fit.end(+p: Fs.Prog, +x: R.Cx, +n0: Nat, +q: Nat, +k: List<&2, Word(8n)>, +d
 def tree.held(+x: R.Cx, +m: Nat, +j: Cd.Val, +kf: List<&2, Cd.Frame>, h: R.Held(x, m, 0n, R.Hands(j, kf))) -> R.Held(x, m, 4n, R.Gives(Tr.list(j), kf)):
   match h:
     case Tuple{+first, Tuple{+u, Tuple{a, b}}}:
-      (first, (u, (a, Li.lin([Sp.Val.words(j, False{}), Sp.Frames.words(kf), R.Gives(Tr.list(j), kf), u],
-        [Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{1n}}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{3n}}], Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.v{3n}}, {==}, (Tr.list.le(j, kf), (b, {==}))))))
+      (first, (u, (a, L.le([Sp.Val.words(j, False{}), Sp.Frames.words(kf), R.Gives(Tr.list(j), kf), u], [L.F{L.V{2n}, L.P{L.V{0n}, L.P{L.C{2n}, L.V{1n}}}}, L.F{L.P{L.V{0n}, L.V{1n}}, L.V{3n}}], L.V{2n}, L.P{L.C{4n}, L.V{3n}}, (Tr.list.le(j, kf), (b, {==}))))))
 
 def tree.near(+p: Fs.Prog, +x: R.Cx, +n0: Nat, +q: Nat, +k: List<&2, Word(8n)>, +c: Cd.Code, +env: Fl.Val, +a: Fl.Atom, +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, +j: Cd.Val, +m: Nat, l: R.True(Nat.is_lt(n0, m)), t: Tr.Zero(R.Cx.env(x), k, c), b: N.Below(R.Cx.env(x), False{}, fs, kf),
   lg: R.True(D.Val.is_long(1n, j)), e: Tr.At.code(x, m, c, j, kf), hd: R.Held(x, m, 0n, R.Hands(j, kf)), h: Sigma<&2, &2, Fl.Val, v => R.P2({Fl.Atom.val(env, a) == Some{v} : Maybe<&2, Fl.Val>}, R.Is(D.Val.den(R.Cx.env(x), v), j))>) ->

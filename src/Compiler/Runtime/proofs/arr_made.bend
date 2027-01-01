@@ -6,7 +6,7 @@ import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
-import ./gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./gc_fits.bend as Ft
 import ./arr_spec.bend as A
 import ./arr_mem.bend as Am
@@ -69,7 +69,7 @@ def whole.arr(+xs: List<&2, A.Blk>, +a: Nat, +k: Nat, +z: Sp.Tree, h: Whole(xs, 
   (+b, (+t, (+es, (ea, (has, ((_, (_, (+len, _))), ez)))))) = h
   +n = Nt.Flat.size(k)
   %Equal.sym(Nat, a, 2n+b, ea) : A.Arr(xs, _, 0n, k, z)
-  (t, (es, (sees.new(t, k, es, b, xs, has), ((%Equal.sym(Nat, A.Els.len(es), n, len) : Sp.Le(Nat.add(n, 0n), _); L.le.eq(Nat.add(n, 0n), n, K.add.zero(n))), (An.at.zero(k), ez)))))
+  (t, (es, (sees.new(t, k, es, b, xs, has), ((%Equal.sym(Nat, A.Els.len(es), n, len) : Sp.Le(Nat.add(n, 0n), _); L.eq.le(Nat.add(n, 0n), n, K.add.zero(n))), (An.at.zero(k), ez)))))
 
 def born.gives(+ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +r: Nt.Res, +k: Nat, +z: Sp.Tree, h: Born(ds, max, s, r, k, z)) -> Gives(ds, max, s, r, k, z):
   (+a, (+t, (+xs, (e, (mv, (is0, (st, w))))))) = h
@@ -121,7 +121,7 @@ def cut.fine(+r: Nat, n: Nat, +s: Nat, +es: List<&2, A.Row()>, +f: A.Els.fine(r,
       Unit{}
     case 1n+(+q):
       +len = A.Els.len(es)
-      (row.fine(r, es, s, f, Ae.get.some(es, s, L.lin([s, len, q], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, [L.F{L.P{L.P{L.C{1n}, L.V{2n}}, L.V{0n}}, L.V{1n}}], (le, Unit{}), {==}))), cut.fine(r, q, 1n+s, es, f, L.lin([q, s, len], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.V{2n}, [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], (le, Unit{}), {==})))
+      (row.fine(r, es, s, f, Ae.get.some(es, s, L.le([s, len, q], [L.F{L.P{L.P{L.C{1n}, L.V{2n}}, L.V{0n}}, L.V{1n}}], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, (le, {==})))), cut.fine(r, q, 1n+s, es, f, L.le([q, s, len], [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.V{2n}, (le, {==}))))
 
 # Numbers
 # -------
@@ -144,7 +144,7 @@ def rows.le(n: Nat, +r: Nat, +c: Nat, +h: Sp.Le(r, c)) -> Sp.Le(Nat.mul(n, r), N
     case 0n:
       {==}
     case 1n+(+p):
-      L.lin([r, c, Nat.mul(p, r), Nat.mul(p, c)], L.P{L.V{0n}, L.V{2n}}, L.P{L.V{1n}, L.V{3n}}, [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{2n}, L.V{3n}}], (h, (rows.le(p, r, c, h), Unit{})), {==})
+      L.le([r, c, Nat.mul(p, r), Nat.mul(p, c)], [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{2n}, L.V{3n}}], L.P{L.V{0n}, L.V{2n}}, L.P{L.V{1n}, L.V{3n}}, (h, (rows.le(p, r, c, h), {==})))
 
 def four.times(n: Nat) -> {Nat.mul(n, 16n) == Gn.Nat.twice(4n, n) : Nat}:
   match n:
@@ -160,7 +160,7 @@ def ask.le(+r: Nat, +n: Nat, +x: Nat, +few: Sp.Le(r, 8n), +h: Sp.Le(1n+n, x)) ->
   %four.times(x) : Sp.Le(A.Block.size(r, n), Nat.add(_, _))
   +b = {rows.le(n, r, 16n, K.le.trans(r, 8n, 16n, few, {==})) : Sp.Le(Nat.mul(n, r), Nat.mul(n, 16n))}
   +d = {Am.mul.le(1n+n, x, 16n, h) : Sp.Le(Nat.mul(1n+n, 16n), Nat.mul(x, 16n))}
-  L.lin([Nat.mul(n, r), Nat.mul(n, 16n), Nat.mul(x, 16n)], L.P{L.C{3n}, L.V{0n}}, L.P{L.V{2n}, L.V{2n}}, [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.C{16n}, L.V{1n}}, L.V{2n}}], (b, (d, Unit{})), {==})
+  L.le([Nat.mul(n, r), Nat.mul(n, 16n), Nat.mul(x, 16n)], [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.C{16n}, L.V{1n}}, L.V{2n}}], L.P{L.C{3n}, L.V{0n}}, L.P{L.V{2n}, L.V{2n}}, (b, (d, {==})))
 
 def small(+k: Nat, +d: Nat, +x: U32, +y: U32, h: Sp.Le(k, d), e: {U32.to_nat(x) == Nt.Flat.size(d) : Nat}, c: {H.carry(1, x) == False{} : Bool}, g: {U32.add(1, x) == y : U32}) -> Sp.Le(1n+Nt.Flat.size(k), U32.to_nat(y)):
   %g : Sp.Le(1n+Nt.Flat.size(k), U32.to_nat(_))
@@ -202,4 +202,4 @@ def sh.most(+t: A.Sh, h: A.Sh.fine(t)) -> Sp.And(Sp.Le(1n, A.Sh.r(t)), Sp.Le(A.S
       x
 
 def ask(+t: A.Sh, +k: Nat, +sh: A.Sh.fine(t), +deep: Sp.Le(k, Nt.Flat.depth())) -> Sp.Le(A.Block.size(A.Sh.r(t), Nt.Flat.size(k)), U32.to_nat(Sp.Ask.most())):
-  ask.of(A.Sh.r(t), Nt.Flat.size(k), 8388609, Sp.Ask.most(), L.snd(Sp.Le(1n, A.Sh.r(t)), Sp.Le(A.Sh.r(t), 8n), sh.most(t, sh)), ask.fits(), ask.most(), small(k, 23n, 8388608, 8388609, deep, four.nat(), five.carry(), five()))
+  ask.of(A.Sh.r(t), Nt.Flat.size(k), 8388609, Sp.Ask.most(), K.p2.snd(Sp.Le(1n, A.Sh.r(t)), Sp.Le(A.Sh.r(t), 8n), sh.most(t, sh)), ask.fits(), ask.most(), small(k, 23n, 8388608, 8388609, deep, four.nat(), five.carry(), five()))

@@ -10,7 +10,7 @@ import ../../Flow/spec.bend as Fs
 import ../impl.bend as Sl
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
-import ../../Runtime/proofs/gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ../../Runtime/proofs/gc_mem.bend as M
 import ../../Runtime/proofs/gc_new.bend as Gn
 import ../../Runtime/proofs/gc_steps.bend as Gt
@@ -65,7 +65,7 @@ def Enough(+x: Ss.Fix) -> Nat:
 def few.most(+m: Nat) -> Gc.Le(Nat.add(m, Nat.add(m, 8n)), Nat.add(2n, Nat.add(61n, Nat.double(Nat.double(m))))):
   %Equal.sym(Nat, Nat.double(m), Nat.add(m, m), Nu.double.add(m)) : Gc.Le(Nat.add(m, Nat.add(m, 8n)), Nat.add(2n, Nat.add(61n, Nat.double(_))))
   %Equal.sym(Nat, Nat.double(Nat.add(m, m)), Nat.add(Nat.add(m, m), Nat.add(m, m)), Nu.double.add(Nat.add(m, m))) : Gc.Le(Nat.add(m, Nat.add(m, 8n)), Nat.add(2n, Nat.add(61n, _)))
-  L.lin([m], L.P{L.V{0n}, L.P{L.V{0n}, L.C{8n}}}, L.P{L.C{2n}, L.P{L.C{61n}, L.P{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{0n}, L.V{0n}}}}}, Nil{}, Unit{}, {==})
+  L.le([m], Nil{}, L.P{L.V{0n}, L.P{L.V{0n}, L.C{8n}}}, L.P{L.C{2n}, L.P{L.C{61n}, L.P{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{0n}, L.V{0n}}}}}, {==})
 
 def few.steps(+x: Ss.Fix) -> Gc.Le(Ac.Steps(Ss.Fix.max(x)), 2n+Few(x)):
   few.most(Nat.mul(Ss.Fix.max(x), Nt.Page.words()))
@@ -386,7 +386,7 @@ def Leaf.steps(+x: Ss.Fix) -> Nat:
 def leaf.most(+m: Nat) -> Gc.Le(10n+m, Nat.add(10n, Nat.double(Nat.double(m)))):
   %Equal.sym(Nat, Nat.double(m), Nat.add(m, m), Nu.double.add(m)) : Gc.Le(10n+m, Nat.add(10n, Nat.double(_)))
   %Equal.sym(Nat, Nat.double(Nat.add(m, m)), Nat.add(Nat.add(m, m), Nat.add(m, m)), Nu.double.add(Nat.add(m, m))) : Gc.Le(10n+m, Nat.add(10n, _))
-  L.lin([m], L.P{L.C{10n}, L.V{0n}}, L.P{L.C{10n}, L.P{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{0n}, L.V{0n}}}}, Nil{}, Unit{}, {==})
+  L.le([m], Nil{}, L.P{L.C{10n}, L.V{0n}}, L.P{L.C{10n}, L.P{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{0n}, L.V{0n}}}}, {==})
 
 def leaf.steps(+x: Ss.Fix) -> Gc.Le(10n+Am.Most(Ss.Fix.max(x)), Nat.add(10n, Ss.Far(x))):
   leaf.most(Nat.mul(Ss.Fix.max(x), Nt.Page.words()))
@@ -500,7 +500,7 @@ def stays.reads(+h: Ss.Here, t: A.Sh, +v: List<&2, Nt.Wd>, sh: A.Sh.fine(t), row
       %Equal.sym(Nt.Res, o, Nt.Res.ret{A.Row.head(v), Ss.Here.state(h)}, e) : Stays(h, _)
       stays.self(h, A.Row.head(v))
     case A.Sh{+k, +n, True{}} Tuple{+len, _} Tuple{+w, Tuple{+u, Tuple{c, er}}}:
-      +hi = L.snd(Gc.Le(1n, n), Gc.Le(n, Sl.Row.most()), Sw.row.shape(k, n, sh))
+      +hi = K.p2.snd(Gc.Le(1n, n), Gc.Le(n, Sl.Row.most()), Sw.row.shape(k, n, sh))
       %Equal.sym(Nt.Res, o, Nt.Res.ret{w, u}, er) : Stays(h, _)
       stays.cell(h, Nt.Cell.ctor{k, n}, v, (%Equal.sym(Nat, List.length(&2, Nt.Wd, v), n, len) : Gc.Le(_, Sl.Row.most()); hi), w, u, c)
 

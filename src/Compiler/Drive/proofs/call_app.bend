@@ -6,7 +6,7 @@ import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Naive/spec.bend as Sp
 import ../../Naive/proofs/kit.bend as K
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as L
 import ../../Naive/proofs/ctx.bend as Cc
 import ../../Naive/proofs/nodes.bend as N
 import ../../Native/impl.bend as Nt
@@ -230,8 +230,7 @@ def pap.when(b: Bool, +cx: Dr.Ctx, +d: Bool, +e: Bool, +f: Dr.Sym, +y: Dr.Sym, +
       (+k0, m) = s3
       +xs = Cd.Val.append(ws, Arg(d, v))
       +fw = Sp.Frames.words(gs)
-      +m2 = {Wo.held.by(x, n, 0n, Nat.add(Nat.add(Wo.in(ws), Wo.one(v)), fw), 2n, R.Hands(xs, gs), m, Li.lin([Wo.one(xs), Wo.in(ws), Wo.one(v), fw], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}],
-        Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{3n}}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}, Li.Ex.k{2n}}, {==}, (Wo.snoc.le(ws, d, v), {==}))) : R.Held(x, n, 2n, R.Hands(xs, gs))}
+      +m2 = {Wo.held.by(x, n, 0n, Nat.add(Nat.add(Wo.in(ws), Wo.one(v)), fw), 2n, R.Hands(xs, gs), m, L.le([Wo.one(xs), Wo.in(ws), Wo.one(v), fw], [L.F{L.V{0n}, L.P{L.C{2n}, L.P{L.V{1n}, L.V{2n}}}}], L.P{L.P{L.V{0n}, L.V{3n}}, L.C{0n}}, L.P{L.P{L.P{L.V{1n}, L.V{2n}}, L.V{3n}}, L.C{2n}}, (Wo.snoc.le(ws, d, v), {==}))) : R.Held(x, n, 2n, R.Hands(xs, gs))}
       St.ok.use(Dr.Run.app{d, f, y}, fs, t, o, x, env, r, n, R.Act.is(Dr.St.args.as(cx, Dr.St{Dr.Run.app{d, f, y}, fs, t, o}, k, p2), x, env), h,
         tb => _ => went => _ => tk => pl => Ca.args.ok(cx, k, p2, fs, t, o, x, env, r, n, Cs.st.args(k, p2, fs, t, o, x, env, r, n, tb, gs, a, xs, b2,
           Equal.trans(Cd.Step, R.Cx.at(x, n), Cd.Step.app(R.Cx.defs(x), d, Cd.Val.pap{k, e, ws}, v, gs), Cd.Step.call(Cd.Def.find(R.Cx.defs(x), k), xs, gs), k0, pap.yes(d, e, R.Cx.defs(x), k, ws, v, gs, eb)), went, m2, tk, pl), own, kn, w))
@@ -258,8 +257,7 @@ def snoc.all(us: Cd.Val, +v: Cd.Val) -> Ki.Le(Wo.all(Cd.Val.snoc(us, v)), Nat.ad
       +e0 = Sp.Entry.words(a, Wo.one(a), 0n)
       %Equal.sym(Nat, Wo.all(Cd.Val.snoc(Cd.Val.con{a, b}, v)), Nat.add(e0, Wo.all(Cd.Val.snoc(b, v))), W.entry.add(a, Wo.one(a), Wo.all(Cd.Val.snoc(b, v)))) : Ki.Le(_, Nat.add(Wo.all(Cd.Val.con{a, b}), 1n+Wo.one(v)))
       %Equal.sym(Nat, Wo.all(Cd.Val.con{a, b}), Nat.add(e0, Wo.all(b)), W.entry.add(a, Wo.one(a), Wo.all(b))) : Ki.Le(Nat.add(e0, Wo.all(Cd.Val.snoc(b, v))), Nat.add(_, 1n+Wo.one(v)))
-      Li.lin([e0, Wo.all(Cd.Val.snoc(b, v)), Wo.all(b), Wo.one(v)], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{3n}}}}],
-        Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{3n}}}, {==}, (snoc.all(b, v), {==}))
+      L.le([e0, Wo.all(Cd.Val.snoc(b, v)), Wo.all(b), Wo.one(v)], [L.F{L.V{1n}, L.P{L.V{2n}, L.P{L.C{1n}, L.V{3n}}}}], L.P{L.V{0n}, L.V{1n}}, L.P{L.P{L.V{0n}, L.V{2n}}, L.P{L.C{1n}, L.V{3n}}}, (snoc.all(b, v), {==}))
     case Cd.Val.tup{+q, +a, +b}:
       snoc.one(Wo.all(Cd.Val.tup{q, a, b}), v)
     case Cd.Val.lab{+k}:
@@ -314,8 +312,7 @@ def fun.when(b: Bool, +d: Bool, +e: Bool, +c: Cd.Code, +vs: List<&2, Dr.Sym>, +f
       +es = Cd.Val.snoc(us, v)
       +w = Wo.one(Cd.Val.fun{e, c, us})
       +m2 = {Wo.held.by(x, n, 0n, Nat.add(Nat.add(w, Wo.one(v)), fw), 4n, R.Gives(es, gs), m,
-        Li.lin([Wo.all(es), Wo.all(us), Wo.one(v), fw, w], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{4n}}],
-          Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{3n}}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}, Li.Ex.k{4n}}, {==}, (snoc.all(us, v), (cell.le(Wo.all(us)), {==})))) : R.Held(x, n, 4n, R.Gives(es, gs))}
+        L.le([Wo.all(es), Wo.all(us), Wo.one(v), fw, w], [L.F{L.V{0n}, L.P{L.V{1n}, L.P{L.C{1n}, L.V{2n}}}}, L.F{L.V{1n}, L.V{4n}}], L.P{L.P{L.V{0n}, L.V{3n}}, L.C{0n}}, L.P{L.P{L.P{L.V{4n}, L.V{2n}}, L.V{3n}}, L.C{4n}}, (snoc.all(us, v), (cell.le(Wo.all(us)), {==})))) : R.Held(x, n, 4n, R.Gives(es, gs))}
       St.ok.use(Dr.Run.app{d, f, y}, fs, t, o, x, env, r, n, R.Right(Dr.St.enter(Dr.St{Dr.Run.app{d, f, y}, fs, t, o}, c, Dr.Syms.snoc(vs, y)), x, env), h,
         tb => _ => went => _ => tk => pl => (r, (n, Cs.enter.ok(Dr.Run.app{d, f, y}, c, Dr.Syms.snoc(vs, y), fs, t, o, x, env, r, n, tb, gs, a, es, Sy.syms.snoc(vs, y, R.Cx.defs(x), r, us, v, dv, dy),
           Equal.trans(Cd.Step, R.Cx.at(x, n), Cd.Step.app(R.Cx.defs(x), d, Cd.Val.fun{e, c, us}, v, gs), Cd.Step.next{Cd.State{c, es, gs}}, k0, fun.yes(d, e, R.Cx.defs(x), c, us, v, gs, eb)), went, m2, tk, pl))))

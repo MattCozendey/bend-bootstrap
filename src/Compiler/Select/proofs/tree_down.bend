@@ -14,7 +14,7 @@ import ../../Runtime/impl.bend as Rt
 import ../impl.bend as Sl
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
-import ../../Runtime/proofs/gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ../../Runtime/proofs/arr_spec.bend as A
 import ../../Runtime/proofs/arr_els.bend as Ae
 import ../../Runtime/proofs/arr_tree.bend as At
@@ -96,14 +96,14 @@ def leaf.tree(+h: Ss.Here, +y: Fl.Val, +fy: Tk.Fine(y), +u: Nt.Wd, +hy: Ss.Here.
   Sc.ctor.tree(Sl.Name.leaf(), Leaf.list(y), [u], 1n, {==}, {==}, Sa.all.data(h, Leaf.list(y), [u], leaf.list(y, fy), all.one(h, y, u, hy)))
 
 def one.not(q: Nat, +e: Nat, +l: Nat, +pos: Gc.Le(1n, e), steps: Jb.Steps(e, l, q)) -> Gc.Le(1n+l, q):
-  L.lin([e, l, q], L.P{L.C{1n}, L.V{1n}}, L.V{2n}, [L.F{L.C{1n}, L.V{0n}}, L.F{L.C{1n}, L.V{0n}}, L.F{L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, L.P{L.C{1n}, L.V{2n}}}], (pos, (pos, (steps, Unit{}))), {==})
+  L.le([e, l, q], [L.F{L.C{1n}, L.V{0n}}, L.F{L.C{1n}, L.V{0n}}, L.F{L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, L.P{L.C{1n}, L.V{2n}}}], L.P{L.C{1n}, L.V{1n}}, L.V{2n}, (pos, (pos, (steps, {==}))))
 
 # room for a words and for the way back
 def room.back(+a: Nat, +e: Nat, +r: Nat, +pos: Gc.Le(1n, e), +le: Gc.Le(a, 9n)) -> Gc.Le(Nat.add(a, r), Jb.Room(e, r)):
-  L.lin([a, e, r], L.P{L.V{0n}, L.V{2n}}, L.P{L.C{5n}, L.P{L.P{L.P{L.V{1n}, L.V{1n}}, L.P{L.V{1n}, L.V{1n}}}, L.V{2n}}}, [L.F{L.C{1n}, L.V{1n}}, L.F{L.C{1n}, L.V{1n}}, L.F{L.C{1n}, L.V{1n}}, L.F{L.C{1n}, L.V{1n}}, L.F{L.V{0n}, L.C{9n}}], (pos, (pos, (pos, (pos, (le, Unit{}))))), {==})
+  L.le([a, e, r], [L.F{L.C{1n}, L.V{1n}}, L.F{L.C{1n}, L.V{1n}}, L.F{L.C{1n}, L.V{1n}}, L.F{L.C{1n}, L.V{1n}}, L.F{L.V{0n}, L.C{9n}}], L.P{L.V{0n}, L.V{2n}}, L.P{L.C{5n}, L.P{L.P{L.P{L.V{1n}, L.V{1n}}, L.P{L.V{1n}, L.V{1n}}}, L.V{2n}}}, (pos, (pos, (pos, (pos, (le, {==}))))))
 
 def room.any(+a: Nat, +e: Nat, +r: Nat, +pos: Gc.Le(1n, e), +le: Gc.Le(a, 9n)) -> Gc.Le(a, Jb.Room(e, r)):
-  L.lin([a, e, r], L.V{0n}, L.P{L.C{5n}, L.P{L.P{L.P{L.V{1n}, L.V{1n}}, L.P{L.V{1n}, L.V{1n}}}, L.V{2n}}}, [L.F{L.C{1n}, L.V{1n}}, L.F{L.C{1n}, L.V{1n}}, L.F{L.C{1n}, L.V{1n}}, L.F{L.C{1n}, L.V{1n}}, L.F{L.V{0n}, L.C{9n}}], (pos, (pos, (pos, (pos, (le, Unit{}))))), {==})
+  L.le([a, e, r], [L.F{L.C{1n}, L.V{1n}}, L.F{L.C{1n}, L.V{1n}}, L.F{L.C{1n}, L.V{1n}}, L.F{L.C{1n}, L.V{1n}}, L.F{L.V{0n}, L.C{9n}}], L.V{0n}, L.P{L.C{5n}, L.P{L.P{L.P{L.V{1n}, L.V{1n}}, L.P{L.V{1n}, L.V{1n}}}, L.V{2n}}}, (pos, (pos, (pos, (pos, (le, {==}))))))
 
 def leaf.up(+x: Ss.Fix, +j: Jb.Job, +l: Nat, +ls: List<&2, Nt.Wd>, +w: Nt.Wd, +k: Ss.Here, +g1: {Nt.Wds.get(Nt.Wds.snoc(ls, w), l) == Some{w} : Maybe<&2, Nt.Wd>}, +g4: {Nt.Wds.get(Nt.Wds.snoc(ls, w), 4n) == Some{Jb.J.p(j)} : Maybe<&2, Nt.Wd>}, q: Nat, +pos: Gc.Le(1n+Tup.Path.len(Jb.J.ps(j)), q),
   go: @+q1: Nat -> Gc.Le(Tup.Path.len(Jb.J.ps(j)), q1) -> Jb.Want(x, j, Ss.Helper.run(x, q1, Rt.Rt.tree.up(), [w, Jb.J.p(j)], k))) -> Jb.Want(x, j, Tk.Run(x, q, Rt.Go(Rt.Rt.tree.up(), [Rt.L(l), Rt.L(4n)]), Nt.Wds.snoc(ls, w), k)):
@@ -216,7 +216,7 @@ def write.side(+b: Bool, +a: Fl.Val, +c: Fl.Val, +n: Nat, +i: Nat, +y: Fl.Val, +
 
 def room.half(+e: Nat, +p: Nat, +r: Nat, +ee: {e == 1n+p : Nat}) -> Gc.Le(Nat.add(2n, Jb.Room(p, 2n+r)), Jb.Room(e, r)):
   %Equal.sym(Nat, e, 1n+p, ee) : Gc.Le(Nat.add(2n, Jb.Room(p, 2n+r)), Jb.Room(_, r))
-  L.lin([p, r], L.P{L.C{2n}, L.P{L.C{5n}, L.P{L.P{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{0n}, L.V{0n}}}, L.P{L.C{2n}, L.V{1n}}}}}, L.P{L.C{5n}, L.P{L.P{L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.C{1n}, L.V{0n}}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.C{1n}, L.V{0n}}}}, L.V{1n}}}, Nil{}, Unit{}, {==})
+  L.le([p, r], Nil{}, L.P{L.C{2n}, L.P{L.C{5n}, L.P{L.P{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{0n}, L.V{0n}}}, L.P{L.C{2n}, L.V{1n}}}}}, L.P{L.C{5n}, L.P{L.P{L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.C{1n}, L.V{0n}}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.C{1n}, L.V{0n}}}}, L.V{1n}}}, {==})
 
 # what the smaller array gives, the larger one gives
 def half.gives(+x: Ss.Fix, +j: Jb.Job, +b: Bool, +a: Fl.Val, +c: Fl.Val, +d: Bool, +wa: Nt.Wd, +p: Nt.Wd, +e: Nat, +q: Nat, +k: Ss.Here, +r: Nt.Res, +ev: {Jb.J.v(j) == W.Node(a, c) : Fl.Val}, +ee: {Jb.J.e(j) == 1n+e : Nat}, +e1: {Fl.Half.is(Jb.J.n(j), Nt.Nat.half(Jb.J.n(j))) == True{} : Bool}, +eb: {Nat.is_lt(Jb.J.i(j), Nt.Nat.half(Jb.J.n(j))) == b : Bool}, +after: Ss.Here.after(2n, Jb.J.h(j), k), g: Jb.Want(x, Half(j, b, a, c, d, wa, p, e, q, k), r)) -> Jb.Want(x, j, r):
@@ -229,10 +229,10 @@ def half.gives(+x: Ss.Fix, +j: Jb.Job, +b: Bool, +a: Fl.Val, +c: Fl.Val, +d: Boo
   Jb.finds.after(x, 2n, Jb.Room(e, 2n+Tup.Path.room(ps)), Jb.J.room(j), Jb.J.h(j), k, Tup.Plug.maybe(Con{Tup.Step{b, d, Tk.Side(Not(b), a, c)}, ps}, o), r, after, room.half(Jb.J.e(j), e, Tup.Path.room(ps), ee), g)
 
 def next.steps(+e: Nat, +p: Nat, +l: Nat, +q: Nat, +ee: {e == 1n+p : Nat}, +s: Jb.Steps(e, l, 1n+q)) -> Jb.Steps(p, 1n+l, q):
-  L.lin([p, l, q], L.P{L.P{L.V{0n}, L.V{0n}}, L.P{L.C{1n}, L.V{1n}}}, L.P{L.C{1n}, L.V{2n}}, [L.F{L.P{L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.C{1n}, L.V{0n}}}, L.V{1n}}, L.P{L.C{2n}, L.V{2n}}}], ((%ee : Jb.Steps(_, l, 1n+q); s), Unit{}), {==})
+  L.le([p, l, q], [L.F{L.P{L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.C{1n}, L.V{0n}}}, L.V{1n}}, L.P{L.C{2n}, L.V{2n}}}], L.P{L.P{L.V{0n}, L.V{0n}}, L.P{L.C{1n}, L.V{1n}}}, L.P{L.C{1n}, L.V{2n}}, ((%ee : Jb.Steps(_, l, 1n+q); s), {==}))
 
 def next.big(+x: Ss.Fix, +e: Nat, +p: Nat, +q: Nat, +ee: {e == 1n+p : Nat}, +s: Jb.Big(x, e, 1n+q)) -> Jb.Big(x, p, q):
-  L.lin([p, 2n+Ac.Steps(Ss.Fix.max(x)), q], L.P{L.V{0n}, L.V{1n}}, L.V{2n}, [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.P{L.C{1n}, L.V{2n}}}], ((%ee : Jb.Big(x, _, 1n+q); s), Unit{}), {==})
+  L.le([p, 2n+Ac.Steps(Ss.Fix.max(x)), q], [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.P{L.C{1n}, L.V{2n}}}], L.P{L.V{0n}, L.V{1n}}, L.V{2n}, ((%ee : Jb.Big(x, _, 1n+q); s), {==}))
 
 def half.ok(+x: Ss.Fix, +j: Jb.Job, +ok: Jb.Ok(x, j), +b: Bool, +a: Fl.Val, +c: Fl.Val, +fa: Tk.Fine(Tk.Side(b, a, c)), +fo: Tk.Fine(Tk.Side(Not(b), a, c)), +d: Bool, +wa: Nt.Wd, +p: Nt.Wd, +e: Nat, +q: Nat, +k: Ss.Here, +ee: {Jb.J.e(j) == 1n+e : Nat}, +eq: {Jb.J.q(j) == 1n+q : Nat}, +live: Ss.Here.live(x, k), +after: Ss.Here.after(2n, Jb.J.h(j), k), +ha: Ss.Here.holds(k, Re.Tree.of(Tk.Side(b, a, c)), wa), +hp: Ss.Here.holds(k, Tup.Path.tree(Con{Tup.Step{b, d, Tk.Side(Not(b), a, c)}, Jb.J.ps(j)}), p)) -> Jb.Ok(x, Half(j, b, a, c, d, wa, p, e, q, k)):
   +n = Jb.J.n(j)
@@ -350,10 +350,10 @@ def Later(+x: Ss.Fix, +j: Jb.Job, +t: Bool, +z: Nt.Wd, +ep: Nt.Exp, +v: Fl.Val) 
 
 def pos.of(+e: Nat, +p: Nat, +ee: {e == 1n+p : Nat}) -> Gc.Le(1n, e):
   %Equal.sym(Nat, e, 1n+p, ee) : Gc.Le(1n, _)
-  L.lin([p], L.C{1n}, L.P{L.C{1n}, L.V{0n}}, Nil{}, Unit{}, {==})
+  L.le([p], Nil{}, L.C{1n}, L.P{L.C{1n}, L.V{0n}}, {==})
 
 def pos.steps(+x: Ss.Fix, +e: Nat, +q: Nat, +big: Jb.Big(x, e, q)) -> Gc.Le(1n, q):
-  L.lin([e, Ac.Steps(Ss.Fix.max(x)), q], L.C{1n}, L.V{2n}, [L.F{L.P{L.V{0n}, L.P{L.C{2n}, L.V{1n}}}, L.V{2n}}], (big, Unit{}), {==})
+  L.le([e, Ac.Steps(Ss.Fix.max(x)), q], [L.F{L.P{L.V{0n}, L.P{L.C{2n}, L.V{1n}}}, L.V{2n}}], L.C{1n}, L.V{2n}, (big, {==}))
 
 def side.made(+x: Ss.Fix, +j: Jb.Job, +ok: Jb.Ok(x, j), +b: Bool, +a: Fl.Val, +c: Fl.Val, +fa: Tk.Fine(Tk.Side(b, a, c)), +fo: Tk.Fine(Tk.Side(Not(b), a, c)), +ev: {Jb.J.v(j) == W.Node(a, c) : Fl.Val}, +e1: {Fl.Half.is(Jb.J.n(j), Nt.Nat.half(Jb.J.n(j))) == True{} : Bool}, +eb: {Nat.is_lt(Jb.J.i(j), Nt.Nat.half(Jb.J.n(j))) == b : Bool},
   +t: Bool, +z: Nt.Wd, +ep: Nt.Exp, +eo: Nt.Exp, +wo: Nt.Wd, +go: Tk.Exp.is(Jb.J.h(j), eo, At1(j, t, z), wo), part: Later(x, j, t, z, ep, Tk.Side(b, a, c)), +e: Nat, +ee: {Jb.J.e(j) == 1n+e : Nat}, ih: Below(1n+e, x),

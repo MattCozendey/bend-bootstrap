@@ -7,7 +7,7 @@ import ../../Native/impl.bend as Nt
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
-import ./gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./gc_mem.bend as M
 import ./gc_keep.bend as Kp
 import ./gc_ops.bend as O
@@ -20,7 +20,7 @@ def fit.le(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, h: Sp.Spots.fit(ps, lo, hi
     case Nil{} h0:
       h0
     case Con{Sp.Spot{+a, +n}, rest} Tuple{_, Tuple{le, t}}:
-      L.lin([lo, a, n, hi], L.V{0n}, L.V{3n}, [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.V{2n}, L.V{1n}}, L.V{3n}}], (fit.le(rest, lo, a, t), (le, Unit{})), {==})
+      L.le([lo, a, n, hi], [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.V{2n}, L.V{1n}}, L.V{3n}}], L.V{0n}, L.V{3n}, (fit.le(rest, lo, a, t), (le, {==})))
 
 # the cells fit up to a higher address
 def fit.up(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +top: Nat, h: Sp.Spots.fit(ps, lo, hi), le: Sp.Le(hi, top)) -> Sp.Spots.fit(ps, lo, top):
@@ -40,17 +40,17 @@ def has.fit(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +a: Nat, +k: Nat, h: Sp.S
       %f : Sp.And(Sp.Le(1n, _), Sp.And(Sp.Le(lo, b), Sp.Le(Nat.add(_, b), hi)))
       (some, (fit.le(rest, lo, b, t), le))
     case Con{Sp.Spot{+b, +j}, rest} Tuple{_, Tuple{+le, t}} Inr{g0}:
-      has.fit(rest, lo, hi, a, k, fit.up(rest, lo, b, hi, t, L.lin([j, b, hi], L.V{1n}, L.V{2n}, [L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}], (le, Unit{}), {==})), g0)
+      has.fit(rest, lo, hi, a, k, fit.up(rest, lo, b, hi, t, L.le([j, b, hi], [L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}], L.V{1n}, L.V{2n}, (le, {==}))), g0)
 
 def has.end(+ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +a: Nat, +k: Nat, h: Sp.Spots.fit(ps, lo, hi), g: Sp.Spots.has(ps, a, k)) -> Sp.Le(Nat.add(k, a), hi):
-  L.snd(Sp.Le(lo, a), Sp.Le(Nat.add(k, a), hi), L.snd(Sp.Le(1n, k), Sp.And(Sp.Le(lo, a), Sp.Le(Nat.add(k, a), hi)), has.fit(ps, lo, hi, a, k, h, g)))
+  K.p2.snd(Sp.Le(lo, a), Sp.Le(Nat.add(k, a), hi), K.p2.snd(Sp.Le(1n, k), Sp.And(Sp.Le(lo, a), Sp.Le(Nat.add(k, a), hi)), has.fit(ps, lo, hi, a, k, h, g)))
 
 def has.start(+ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +a: Nat, +k: Nat, h: Sp.Spots.fit(ps, lo, hi), g: Sp.Spots.has(ps, a, k)) -> Sp.Le(lo, a):
-  L.fst(Sp.Le(lo, a), Sp.Le(Nat.add(k, a), hi), L.snd(Sp.Le(1n, k), Sp.And(Sp.Le(lo, a), Sp.Le(Nat.add(k, a), hi)), has.fit(ps, lo, hi, a, k, h, g)))
+  K.p2.fst(Sp.Le(lo, a), Sp.Le(Nat.add(k, a), hi), K.p2.snd(Sp.Le(1n, k), Sp.And(Sp.Le(lo, a), Sp.Le(Nat.add(k, a), hi)), has.fit(ps, lo, hi, a, k, h, g)))
 
 # its first word is below hi
 def has.below(+ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +a: Nat, +k: Nat, +h: Sp.Spots.fit(ps, lo, hi), +g: Sp.Spots.has(ps, a, k)) -> Sp.Le(1n+a, hi):
-  K.le.trans(1n+a, Nat.add(k, a), hi, L.le.right(1n, k, a, L.fst(Sp.Le(1n, k), Sp.And(Sp.Le(lo, a), Sp.Le(Nat.add(k, a), hi)), has.fit(ps, lo, hi, a, k, h, g))), has.end(ps, lo, hi, a, k, h, g))
+  K.le.trans(1n+a, Nat.add(k, a), hi, L.le.right(1n, k, a, K.p2.fst(Sp.Le(1n, k), Sp.And(Sp.Le(lo, a), Sp.Le(Nat.add(k, a), hi)), has.fit(ps, lo, hi, a, k, h, g))), has.end(ps, lo, hi, a, k, h, g))
 
 def Hp.apart.below(ps, lo, hi, fit, a, n, le):
   match ps fit:
@@ -65,7 +65,7 @@ def Hp.apart.above(ps, lo, hi, fit, a, n, le):
       Unit{}
     case Con{Sp.Spot{+b, +k}, +rest} Tuple{_, Tuple{+g, +t}}:
       (Inr{K.le.trans(Nat.add(k, b), hi, a, g, le)}, Hp.apart.above(rest, lo, b, t, a, n,
-        L.lin([k, b, hi, a], L.V{1n}, L.V{3n}, [L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.F{L.V{2n}, L.V{3n}}], (g, (le, Unit{})), {==})))
+        L.le([k, b, hi, a], [L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.F{L.V{2n}, L.V{3n}}], L.V{1n}, L.V{3n}, (g, (le, {==})))))
 
 # The old space
 # -------------
@@ -93,7 +93,7 @@ def aged.from(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +b: Nat, h: Sp.Spots.ag
       (fit.le(rest, lo, a, f), e)
     case Con{Sp.Spot{+a, 1n+(+n)}, +rest} Tuple{e, f}:
       +r = aged.from(rest, lo, a, b, f)
-      (L.fst(Sp.Le(lo, b), Sp.Le(b, a), r), K.le.trans(b, a, hi, L.snd(Sp.Le(lo, b), Sp.Le(b, a), r), K.le.trans(a, Nat.add(1n+n, a), hi, L.le.up(1n+n, a), e)))
+      (K.p2.fst(Sp.Le(lo, b), Sp.Le(b, a), r), K.le.trans(b, a, hi, K.p2.snd(Sp.Le(lo, b), Sp.Le(b, a), r), K.le.trans(a, Nat.add(1n+n, a), hi, L.le.up(1n+n, a), e)))
 
 def aged.up(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +b: Nat, +top: Nat, h: Sp.Spots.aged(ps, lo, hi, b), +t: Sp.Le(hi, top)) -> Sp.Spots.aged(ps, lo, top, b):
   match ps h:
@@ -138,7 +138,7 @@ def aged.has(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +b: Nat, +a: Nat, +k: Na
       (aged.le(rest, lo, c, b, f), e)
     case Con{Sp.Spot{+c, 1n+(+n)}, +rest} Tuple{+e, f} Inr{t}:
       +r = aged.has(rest, lo, c, b, a, k, some, f, t)
-      (L.fst(Sp.Le(lo, a), Sp.Le(Nat.add(k, a), c), r), K.le.trans(Nat.add(k, a), c, hi, L.snd(Sp.Le(lo, a), Sp.Le(Nat.add(k, a), c), r), K.le.trans(c, Nat.add(1n+n, c), hi, L.le.up(1n+n, c), e)))
+      (K.p2.fst(Sp.Le(lo, a), Sp.Le(Nat.add(k, a), c), r), K.le.trans(Nat.add(k, a), c, hi, K.p2.snd(Sp.Le(lo, a), Sp.Le(Nat.add(k, a), c), r), K.le.trans(c, Nat.add(1n+n, c), hi, L.le.up(1n+n, c), e)))
 
 def mark.below(+ps: List<&2, Sp.Spot>, +lo: Nat, +c: Nat, +f: Sp.Spots.fit(ps, lo, c), +a: Nat, +n: Nat, +t: Sp.Le(Nat.add(n, a), lo)) -> Hp.Spots.apart(Con{Sp.Spot{c, 0n}, ps}, a, n):
   (Inl{K.le.trans(Nat.add(n, a), lo, c, t, fit.le(ps, lo, c, f))}, Hp.apart.below(ps, lo, c, f, a, n, t))
@@ -216,7 +216,7 @@ def old.above(+from: Nt.Wd, -to: Nt.Wd, +ps: List<&2, Sp.Spot>, +lo: Nat, +hi: N
   aged.above(ps, lo, hi, Sp.Wd.place(from), old.aged(from, to, ps, lo, hi, h), a, n, t)
 
 def old.has(+from: Nt.Wd, -to: Nt.Wd, +ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, h: Sp.Regs.aged(from, to, ps, lo, hi), +a: Nat, +k: Nat, +some: Sp.Le(1n, k), g: Sp.Spots.has(ps, a, k)) -> Sp.Le(Nat.add(k, a), hi):
-  L.snd(Sp.Le(lo, a), Sp.Le(Nat.add(k, a), hi), aged.has(ps, lo, hi, Sp.Wd.place(from), a, k, some, old.aged(from, to, ps, lo, hi, h), g))
+  K.p2.snd(Sp.Le(lo, a), Sp.Le(Nat.add(k, a), hi), aged.has(ps, lo, hi, Sp.Wd.place(from), a, k, some, old.aged(from, to, ps, lo, hi, h), g))
 
 def below.con(k: Nat, +ps: List<&2, Sp.Spot>, -a: Nat, some: Sp.Le(1n, k), e: {Sp.Spots.below(ps, a) == False{} : Bool}) -> {Sp.Spots.below(Con{Sp.Spot{a, k}, ps}, a) == False{} : Bool}:
   match k:
@@ -229,7 +229,7 @@ def below.con(k: Nat, +ps: List<&2, Sp.Spot>, -a: Nat, some: Sp.Le(1n, k), e: {S
 def gen.new(+from: Nt.Wd, -to: Nt.Wd, +ps: List<&2, Sp.Spot>, +lo: Nat, +a: Nat, +k: Nat, some: Sp.Le(1n, k), h: Sp.Regs.aged(from, to, ps, lo, a)) -> {Sp.Spots.gen(Con{Sp.Spot{a, k}, ps}, a) == Con{Sp.Spot{a, k}, ps} : List<&2, Sp.Spot>}:
   +b = Sp.Wd.place(from)
   +g = {old.aged(from, to, ps, lo, a, h) : Sp.Spots.aged(ps, lo, a, b)}
-  gen.all(Con{Sp.Spot{a, k}, ps}, a, below.con(k, ps, a, some, aged.young(ps, lo, a, b, g, a, L.snd(Sp.Le(lo, b), Sp.Le(b, a), aged.from(ps, lo, a, b, g)))))
+  gen.all(Con{Sp.Spot{a, k}, ps}, a, below.con(k, ps, a, some, aged.young(ps, lo, a, b, g, a, K.p2.snd(Sp.Le(lo, b), Sp.Le(b, a), aged.from(ps, lo, a, b, g)))))
 
 # Writes
 # ------
@@ -265,11 +265,10 @@ def nums(+y: Rt.Layout, fine: Sp.Layout.fine(y)) -> Nums(Rt.Layout.start(y), Rt.
 # space's start
 def lim.eq(+y: Rt.Layout, fine: Sp.Layout.fine(y)) -> {Nat.add(Rt.Layout.spare(y), Rt.Layout.lim(y)) == Rt.Layout.old(y) : Nat}:
   (_, (_, (c, _))) = fine
-  K.le.sub(Rt.Layout.spare(y), Rt.Layout.old(y), L.lin([Rt.Layout.start(y), Rt.Layout.nursery(y), Rt.Layout.spare(y)], L.V{2n}, L.P{L.V{0n}, L.V{1n}}, [L.F{L.V{2n}, L.V{1n}}], (c, Unit{}), {==}))
+  K.le.sub(Rt.Layout.spare(y), Rt.Layout.old(y), L.le([Rt.Layout.start(y), Rt.Layout.nursery(y), Rt.Layout.spare(y)], [L.F{L.V{2n}, L.V{1n}}], L.V{2n}, L.P{L.V{0n}, L.V{1n}}, (c, {==})))
 
 def lim.lt(+y: Rt.Layout, +fine: Sp.Layout.fine(y)) -> Sp.Le(1n+Rt.Layout.lim(y), Rt.Layout.old(y)):
-  L.lin([Rt.Layout.spare(y), Rt.Layout.lim(y), Rt.Layout.old(y)], L.P{L.C{1n}, L.V{1n}}, L.V{2n}, [L.F{L.C{1n}, L.V{0n}}, L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}],
-    (fine.some(y, fine), (L.le.eq(Nat.add(Rt.Layout.spare(y), Rt.Layout.lim(y)), Rt.Layout.old(y), lim.eq(y, fine)), Unit{})), {==})
+  L.le([Rt.Layout.spare(y), Rt.Layout.lim(y), Rt.Layout.old(y)], [L.F{L.C{1n}, L.V{0n}}, L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}], L.P{L.C{1n}, L.V{1n}}, L.V{2n}, (fine.some(y, fine), (L.eq.le(Nat.add(Rt.Layout.spare(y), Rt.Layout.lim(y)), Rt.Layout.old(y), lim.eq(y, fine)), {==})))
 
 # Registers
 # ---------

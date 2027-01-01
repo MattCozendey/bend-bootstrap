@@ -7,7 +7,7 @@ import ../../Native/impl.bend as Nt
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
-import ./gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./gc_does.bend as D
 import ./gc_ops.bend as O
 
@@ -91,8 +91,8 @@ def saves(vs: List<&2, Nt.Wd>, +q: Nat, +j: Nat, +i: Nat, +c: Nt.Ins, +ls: List<
       D.adr.to(Nt.Wd.plus(Nt.Wds.get(ls, j), i), b, b0 => Nt.Res.word(Nt.Wds.get(ls, i), w0 => Nt.Res.state(Nt.State.store(Hp.State.of(m, r, g), b0, w0), s2 => Nt.Ins.run(1n+q, d, ls, s2, fs))), res,
         (%Equal.sym(Maybe<&2, Nt.Wd>, Nt.Wds.get(ls, j), Some{Nt.Wd.adr{a}}, at) : {Nt.Wd.plus(_, i) == Some{b} : Maybe<&2, Nat>}; {==} : {Nt.Wd.plus(Nt.Wds.get(ls, j), i) == Some{b} : Maybe<&2, Nat>}),
         D.word.to(Nt.Wds.get(ls, i), w, w0 => Nt.Res.state(Nt.State.store(Hp.State.of(m, r, g), b, w0), s2 => Nt.Ins.run(1n+q, d, ls, s2, fs)), res, e,
-          D.state.to(Nt.State.store(Hp.State.of(m, r, g), b, w), Hp.State.of(m2, r, g), s2 => Nt.Ins.run(1n+q, d, ls, s2, fs), res, O.store(m, r, g, end, b, w, pg, L.lin([n, b, end], L.P{L.C{1n}, L.V{1n}}, L.V{2n}, [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], (le, Unit{}), {==}), K.le.trans(2n, a, b, two, L.le.up(i, a))),
-            saves(rest, q, j, 1n+i, c, ls, m2, r, g, fs, a, end, pg, at, t, L.lin([n, b, end], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.V{2n}, [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], (le, Unit{}), {==}), two))))
+          D.state.to(Nt.State.store(Hp.State.of(m, r, g), b, w), Hp.State.of(m2, r, g), s2 => Nt.Ins.run(1n+q, d, ls, s2, fs), res, O.store(m, r, g, end, b, w, pg, L.le([n, b, end], [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], L.P{L.C{1n}, L.V{1n}}, L.V{2n}, (le, {==})), K.le.trans(2n, a, b, two, L.le.up(i, a))),
+            saves(rest, q, j, 1n+i, c, ls, m2, r, g, fs, a, end, pg, at, t, L.le([n, b, end], [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.V{2n}, (le, {==})), two))))
 
 # Loads
 # -----
@@ -111,6 +111,6 @@ def loads(n: Nat, +j: Nat, +i: Nat, +ls: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +
       +b = Nat.add(i, a)
       cons.to(Nt.Exp.load.run(m, Hp.Eng.pages(g), Nt.Wds.get(ls, j), i), Nt.State.exps(Hp.State.of(m, r, g), Rt.Exp.loads(p, Rt.L(j), 1n+i), ls), Nt.Mem.get(m, b), Hp.Mem.words(p, m, 1n+b),
         (%Equal.sym(Maybe<&2, Nt.Wd>, Nt.Wds.get(ls, j), Some{Nt.Wd.adr{a}}, at) : {Nt.Exp.load.run(m, Hp.Eng.pages(g), _, i) == Some{Nt.Mem.get(m, b)} : Maybe<&2, Nt.Wd>};
-          O.load(m, Hp.Eng.pages(g), end, a, i, pg, L.lin([p, b, end], L.P{L.C{1n}, L.V{1n}}, L.V{2n}, [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], (le, Unit{}), {==}))
+          O.load(m, Hp.Eng.pages(g), end, a, i, pg, L.le([p, b, end], [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], L.P{L.C{1n}, L.V{1n}}, L.V{2n}, (le, {==})))
           : {Nt.Exp.load.run(m, Hp.Eng.pages(g), Nt.Wds.get(ls, j), i) == Some{Nt.Mem.get(m, b)} : Maybe<&2, Nt.Wd>}),
-        loads(p, j, 1n+i, ls, m, r, g, a, end, pg, at, L.lin([p, b, end], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.V{2n}, [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], (le, Unit{}), {==})))
+        loads(p, j, 1n+i, ls, m, r, g, a, end, pg, at, L.le([p, b, end], [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.V{2n}, (le, {==}))))

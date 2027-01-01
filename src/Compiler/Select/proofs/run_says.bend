@@ -11,7 +11,7 @@ import ../../Flow/spec.bend as Fs
 import ../../Runtime/impl.bend as Rt
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
-import ../../Runtime/proofs/gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./sim_spec.bend as Ss
 import ./sim_round.bend as Rd
 import ./done_spec.bend as Ds

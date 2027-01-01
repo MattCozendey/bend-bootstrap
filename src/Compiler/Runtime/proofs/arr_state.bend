@@ -5,7 +5,8 @@ import Base
 import ../../Native/impl.bend as Nt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
-import ./gc_lin.bend as L
+import ../../../Shared/proofs/kit.bend as Kt
+import ../../../Shared/proofs/lin.bend as L
 import ./gc_fits.bend as Ft
 import ./arr_spec.bend as A
 import ./arr_ops.bend as Ao
@@ -92,4 +93,4 @@ def flat.cap(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +most: Sp.Le(max, U32.t
   +pages = Nt.Flat.pages(f)
   +e = {{==} : {Nat.mul(pages, Nt.Page.words()) == A.Flat.end(f) : Nat}}
   %e : Ft.Cap(Sp.Pages.most(), _)
-  Ft.cap.of(Sp.Pages.most(), pages, L.tr(pages, max, U32.to_nat(Sp.Pages.most()), le, most))
+  Ft.cap.of(Sp.Pages.most(), pages, Kt.le.trans(pages, max, U32.to_nat(Sp.Pages.most()), le, most))

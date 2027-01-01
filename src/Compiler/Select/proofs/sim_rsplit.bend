@@ -26,7 +26,7 @@ import ./sim_makes.bend as Mk
 import ./sim_rkit.bend as Rk
 import ./sim_take.bend as Tk
 import ../../../Shared/shared.bend as Sd
-import ../../Runtime/proofs/gc_lin.bend as Li
+import ../../../Shared/proofs/lin.bend as L
 import ./sim_good.bend as Sg
 import ./sim_atoms.bend as Sa
 import ./sim_call.bend as Sc

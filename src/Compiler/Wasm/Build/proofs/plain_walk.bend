@@ -12,7 +12,7 @@ import ../../../../Shared/proofs/kit.bend as K
 import ../../../Names/impl.bend as Nm
 import ../../../Names/proof.bend as Np
 import ../../../Naive/impl.bend as Nv
-import ../../../Naive/proofs/lin.bend as Li
+import ../../../../Shared/proofs/lin.bend as L
 import ../../../Native/impl.bend as Nt
 import ../../../Flow/impl.bend as Fl
 import ../../../Face/impl.bend as Fc
@@ -117,12 +117,12 @@ def none(qs: Qs(), +g: Nt.Home, +a: Nat, h: {H.Items.find(qs, g) == None{} : May
     case Con{H.Item{+s, +k, +v}, +rest}:
       +b = Nt.Home.is_eq(Nt.Home.def{s, k}, g)
       +n = {E.none.ne(b, v, H.Items.find(rest, g), h) : K.P2({b == False{} : Bool}, {H.Items.find(rest, g) == None{} : Maybe<&2, Bui.Seen>})}
-      Li.lin([Pick(b, a), At(g, a, rest)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.k{0n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.k{0n}, {==}, (pick.no(b, a, K.p2.fst({b == False{} : Bool}, {H.Items.find(rest, g) == None{} : Maybe<&2, Bui.Seen>}, n)), (none(rest, g, a, K.p2.snd({b == False{} : Bool}, {H.Items.find(rest, g) == None{} : Maybe<&2, Bui.Seen>}, n)), {==})))
+      L.le([Pick(b, a), At(g, a, rest)], [L.F{L.V{0n}, L.C{0n}}, L.F{L.V{1n}, L.C{0n}}], L.P{L.V{0n}, L.V{1n}}, L.C{0n}, (pick.no(b, a, K.p2.fst({b == False{} : Bool}, {H.Items.find(rest, g) == None{} : Maybe<&2, Bui.Seen>}, n)), (none(rest, g, a, K.p2.snd({b == False{} : Bool}, {H.Items.find(rest, g) == None{} : Maybe<&2, Bui.Seen>}, n)), {==})))
 
 def once.if(b: Bool, +s: Nt.Side, +k: Key(), +g: Nt.Home, +a: Nat, +rest: Qs(), eb: {Nt.Home.is_eq(Nt.Home.def{s, k}, g) == b : Bool}, n: {H.Items.find(rest, Nt.Home.def{s, k}) == None{} : Maybe<&2, Bui.Seen>}, ih: {Nat.is_le(At(g, a, rest), a) == True{} : Bool}) -> {Nat.is_le(Nat.add(Pick(b, a), At(g, a, rest)), a) == True{} : Bool}:
   match b:
     case True{}:
-      Li.lin([At(g, a, rest), a], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{0n}}], Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{0n}}, Li.Ex.v{1n}, {==}, (none(rest, g, a, (%H.home.eq(Nt.Home.def{s, k}, g, eb) : {H.Items.find(rest, _) == None{} : Maybe<&2, Bui.Seen>}; n)), {==}))
+      L.le([At(g, a, rest), a], [L.F{L.V{0n}, L.C{0n}}], L.P{L.V{1n}, L.V{0n}}, L.V{1n}, (none(rest, g, a, (%H.home.eq(Nt.Home.def{s, k}, g, eb) : {H.Items.find(rest, _) == None{} : Maybe<&2, Bui.Seen>}; n)), {==}))
     case False{}:
       ih
 
@@ -130,7 +130,7 @@ def once.if(b: Bool, +s: Nt.Side, +k: Key(), +g: Nt.Home, +a: Nat, +rest: Qs(), 
 def once(qs: Qs(), +g: Nt.Home, +a: Nat, o: E.Once(qs)) -> {Nat.is_le(At(g, a, qs), a) == True{} : Bool}:
   match qs:
     case Nil{}:
-      Li.le.zero(a)
+      K.le.of_zero(a)
     case Con{H.Item{+s, +k, _}, +rest}:
       (n, r) = o
       once.if(Nt.Home.is_eq(Nt.Home.def{s, k}, g), s, k, g, a, rest, {==}, n, once(rest, g, a, r))
@@ -155,13 +155,13 @@ def own(s: Nt.Side, +k: Key(), +a: Nat, +b: Nat, +c: Nat) -> {Nat.is_le(Side.of(
   match s:
     case Nt.Side.call{}:
       %Equal.sym(Bool, Eq(Nt.Side.call{}, Nt.Side.call{}, k, k), True{}, H.home.refl(Nt.Home.def{Nt.Side.call{}, k})) : {Nat.is_le(a, Nat.add(Pick(_, a), Nat.add(Pick(Eq(Nt.Side.call{}, Nt.Side.value{}, k, k), b), Pick(Eq(Nt.Side.call{}, Nt.Side.tree{}, k, k), c)))) == True{} : Bool}
-      Li.lin([a, Pick(Eq(Nt.Side.call{}, Nt.Side.value{}, k, k), b), Pick(Eq(Nt.Side.call{}, Nt.Side.tree{}, k, k), c)], Nil{}, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, {==}, {==})
+      L.le([a, Pick(Eq(Nt.Side.call{}, Nt.Side.value{}, k, k), b), Pick(Eq(Nt.Side.call{}, Nt.Side.tree{}, k, k), c)], Nil{}, L.V{0n}, L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, {==})
     case Nt.Side.value{}:
       %Equal.sym(Bool, Eq(Nt.Side.value{}, Nt.Side.value{}, k, k), True{}, H.home.refl(Nt.Home.def{Nt.Side.value{}, k})) : {Nat.is_le(b, Nat.add(Pick(Eq(Nt.Side.value{}, Nt.Side.call{}, k, k), a), Nat.add(Pick(_, b), Pick(Eq(Nt.Side.value{}, Nt.Side.tree{}, k, k), c)))) == True{} : Bool}
-      Li.lin([b, Pick(Eq(Nt.Side.value{}, Nt.Side.call{}, k, k), a), Pick(Eq(Nt.Side.value{}, Nt.Side.tree{}, k, k), c)], Nil{}, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, {==}, {==})
+      L.le([b, Pick(Eq(Nt.Side.value{}, Nt.Side.call{}, k, k), a), Pick(Eq(Nt.Side.value{}, Nt.Side.tree{}, k, k), c)], Nil{}, L.V{0n}, L.P{L.V{1n}, L.P{L.V{0n}, L.V{2n}}}, {==})
     case Nt.Side.tree{}:
       %Equal.sym(Bool, Eq(Nt.Side.tree{}, Nt.Side.tree{}, k, k), True{}, H.home.refl(Nt.Home.def{Nt.Side.tree{}, k})) : {Nat.is_le(c, Nat.add(Pick(Eq(Nt.Side.tree{}, Nt.Side.call{}, k, k), a), Nat.add(Pick(Eq(Nt.Side.tree{}, Nt.Side.value{}, k, k), b), Pick(_, c)))) == True{} : Bool}
-      Li.lin([c, Pick(Eq(Nt.Side.tree{}, Nt.Side.call{}, k, k), a), Pick(Eq(Nt.Side.tree{}, Nt.Side.value{}, k, k), b)], Nil{}, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{0n}}}, {==}, {==})
+      L.le([c, Pick(Eq(Nt.Side.tree{}, Nt.Side.call{}, k, k), a), Pick(Eq(Nt.Side.tree{}, Nt.Side.value{}, k, k), b)], Nil{}, L.V{0n}, L.P{L.V{1n}, L.P{L.V{2n}, L.V{0n}}}, {==})
 
 def side.of(~Z: Bk.Def -> Ob.Obj -> Nat, s: Nt.Side, +all: List<&2, Bk.Def>, +d: Bk.Def) -> {Of(~Z, all, s, d) == Side.of(s, Of(~Z, all, Nt.Side.call{}, d), Of(~Z, all, Nt.Side.value{}, d), Of(~Z, all, Nt.Side.tree{}, d)) : Nat}:
   match s:
@@ -184,11 +184,11 @@ def step.if(~Z: Bk.Def -> Ob.Obj -> Nat, b: Bool, +all: List<&2, Bk.Def>, +s: Nt
       +x = Of(~Z, all, s, d)
       %Np.name.eq(k, j, eb) : {Nat.is_le(One(~Z, all, s, Nm.Trie.get(Bk.Def, k, Nm.Trie.set(Bk.Def, _, Some{d}, t))), Nat.add(Now(~Z, all, s, k, _, d), r)) == True{} : Bool}
       %Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Nm.Trie.set(Bk.Def, k, Some{d}, t)), Some{d}, Np.get.same(Bk.Def, k, Some{d}, t)) : {Nat.is_le(One(~Z, all, s, _), Nat.add(Now(~Z, all, s, k, k, d), r)) == True{} : Bool}
-      Li.lin([x, Now(~Z, all, s, k, k, d), r], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, {==}, ((%Equal.sym(Nat, x, Side.of(s, Of(~Z, all, Nt.Side.call{}, d), Of(~Z, all, Nt.Side.value{}, d), Of(~Z, all, Nt.Side.tree{}, d)), side.of(~Z, s, all, d)) : {Nat.is_le(_, Now(~Z, all, s, k, k, d)) == True{} : Bool};
+      L.le([x, Now(~Z, all, s, k, k, d), r], [L.F{L.V{0n}, L.V{1n}}], L.V{0n}, L.P{L.V{1n}, L.V{2n}}, ((%Equal.sym(Nat, x, Side.of(s, Of(~Z, all, Nt.Side.call{}, d), Of(~Z, all, Nt.Side.value{}, d), Of(~Z, all, Nt.Side.tree{}, d)), side.of(~Z, s, all, d)) : {Nat.is_le(_, Now(~Z, all, s, k, k, d)) == True{} : Bool};
         own(s, k, Of(~Z, all, Nt.Side.call{}, d), Of(~Z, all, Nt.Side.value{}, d), Of(~Z, all, Nt.Side.tree{}, d))), {==}))
     case False{}:
       %Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Nm.Trie.set(Bk.Def, j, Some{d}, t)), Nm.Trie.get(Bk.Def, k, t), Np.get.other(Bk.Def, k, j, Some{d}, t, eb)) : {Nat.is_le(One(~Z, all, s, _), Nat.add(Now(~Z, all, s, k, j, d), One(~Z, all, s, Nm.Trie.get(Bk.Def, k, t)))) == True{} : Bool}
-      Li.lin([One(~Z, all, s, Nm.Trie.get(Bk.Def, k, t)), Now(~Z, all, s, k, j, d)], Nil{}, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{0n}}, {==}, {==})
+      L.le([One(~Z, all, s, Nm.Trie.get(Bk.Def, k, t)), Now(~Z, all, s, k, j, d)], Nil{}, L.V{0n}, L.P{L.V{1n}, L.V{0n}}, {==})
 
 def step(~Z: Bk.Def -> Ob.Obj -> Nat, qs: Qs(), +all: List<&2, Bk.Def>, +j: Key(), +d: Bk.Def, +t: Nm.Trie<Bk.Def>) ->
   {Nat.is_le(Items(~Z, all, qs, Nm.Trie.set(Bk.Def, j, Some{d}, t)), Nat.add(Nat.add(At(Nt.Home.def{Nt.Side.call{}, j}, Of(~Z, all, Nt.Side.call{}, d), qs), Nat.add(At(Nt.Home.def{Nt.Side.value{}, j}, Of(~Z, all, Nt.Side.value{}, d), qs), At(Nt.Home.def{Nt.Side.tree{}, j}, Of(~Z, all, Nt.Side.tree{}, d), qs))), Items(~Z, all, qs, t))) == True{} : Bool}:
@@ -210,7 +210,7 @@ def step(~Z: Bk.Def -> Ob.Obj -> Nat, qs: Qs(), +all: List<&2, Bk.Def>, +j: Key(
       +y = One(~Z, all, s, Nm.Trie.get(Bk.Def, k, t))
       +p = Items(~Z, all, rest, u)
       +q = Items(~Z, all, rest, t)
-      Li.lin([x, a1, b1, c1, y, p, a2, b2, c2, q], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, Li.Ex.v{4n}}}, Li.Hy{1n, Li.Ex.v{5n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{6n}, Li.Ex.add{Li.Ex.v{7n}, Li.Ex.v{8n}}}, Li.Ex.v{9n}}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{5n}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{6n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{7n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{8n}}}}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{9n}}}, {==}, (step.if(~Z, Sd.Name.is_eq(k, j), all, s, k, j, d, t, {==}), (step(~Z, rest, all, j, d, t), {==})))
+      L.le([x, a1, b1, c1, y, p, a2, b2, c2, q], [L.F{L.V{0n}, L.P{L.P{L.V{1n}, L.P{L.V{2n}, L.V{3n}}}, L.V{4n}}}, L.F{L.V{5n}, L.P{L.P{L.V{6n}, L.P{L.V{7n}, L.V{8n}}}, L.V{9n}}}], L.P{L.V{0n}, L.V{5n}}, L.P{L.P{L.P{L.V{1n}, L.V{6n}}, L.P{L.P{L.V{2n}, L.V{7n}}, L.P{L.V{3n}, L.V{8n}}}}, L.P{L.V{4n}, L.V{9n}}}, (step.if(~Z, Sd.Name.is_eq(k, j), all, s, k, j, d, t, {==}), (step(~Z, rest, all, j, d, t), {==})))
 
 def empty(~Z: Bk.Def -> Ob.Obj -> Nat, qs: Qs(), +all: List<&2, Bk.Def>) -> {Nat.is_le(Items(~Z, all, qs, Nm.Trie.empty{}), 0n) == True{} : Bool}:
   match qs:
@@ -236,4 +236,4 @@ def book(~Z: Bk.Def -> Ob.Obj -> Nat, ds: List<&2, Bk.Def>, +all: List<&2, Bk.De
       +c2 = At(Nt.Home.def{Nt.Side.tree{}, j}, c, qs)
       +x = Items(~Z, all, qs, Nm.Trie.set(Bk.Def, j, Some{d}, t))
       +y = Items(~Z, all, qs, t)
-      Li.lin([x, a2, b2, c2, y, a, b, c, Defs(~Z, all, rest)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, Li.Ex.v{4n}}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{5n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{6n}}, Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.v{7n}}, Li.Hy{1n, Li.Ex.v{4n}, Li.Ex.v{8n}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{5n}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{7n}}}, Li.Ex.v{8n}}, {==}, (step(~Z, qs, all, j, d, t), (once(qs, Nt.Home.def{Nt.Side.call{}, j}, a, o), (once(qs, Nt.Home.def{Nt.Side.value{}, j}, b, o), (once(qs, Nt.Home.def{Nt.Side.tree{}, j}, c, o), (book(~Z, rest, all, qs, o), {==}))))))
+      L.le([x, a2, b2, c2, y, a, b, c, Defs(~Z, all, rest)], [L.F{L.V{0n}, L.P{L.P{L.V{1n}, L.P{L.V{2n}, L.V{3n}}}, L.V{4n}}}, L.F{L.V{1n}, L.V{5n}}, L.F{L.V{2n}, L.V{6n}}, L.F{L.V{3n}, L.V{7n}}, L.F{L.V{4n}, L.V{8n}}], L.V{0n}, L.P{L.P{L.V{5n}, L.P{L.V{6n}, L.V{7n}}}, L.V{8n}}, (step(~Z, qs, all, j, d, t), (once(qs, Nt.Home.def{Nt.Side.call{}, j}, a, o), (once(qs, Nt.Home.def{Nt.Side.value{}, j}, b, o), (once(qs, Nt.Home.def{Nt.Side.tree{}, j}, c, o), (book(~Z, rest, all, qs, o), {==}))))))

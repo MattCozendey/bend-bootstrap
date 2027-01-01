@@ -8,7 +8,7 @@ import ../../Select/impl.bend as Sl
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
-import ./gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./gc_does.bend as D
 import ./gc_held.bend as Hd
 import ./gc_ops.bend as O
@@ -36,8 +36,8 @@ def place.exp(+eb: Maybe<&2, Nt.Wd>, +er: Maybe<&2, Nt.Wd>, +ej: Maybe<&2, Nt.Wd
   {Nt.Exp.op.run(Nt.Op.plus{}, Nt.Exp.op.run(Nt.Op.plus{}, eb, Some{Nt.Wd.num{3n}}), Nt.Exp.op.run(Nt.Op.mul{}, er, ej)) == Some{Nt.Wd.adr{Place(r, j, b)}} : Maybe<&2, Nt.Wd>}:
   +x = Nat.mul(j, r)
   Ao.op.at(Nt.Op.plus{}, Nt.Exp.op.run(Nt.Op.plus{}, eb, Some{Nt.Wd.num{3n}}), Nt.Exp.op.run(Nt.Op.mul{}, er, ej), Nt.Wd.adr{3n+b}, Nt.Wd.num{x}, Some{Nt.Wd.adr{Place(r, j, b)}},
-    Ao.op.at(Nt.Op.plus{}, eb, Some{Nt.Wd.num{3n}}, Nt.Wd.adr{b}, Nt.Wd.num{3n}, Some{Nt.Wd.adr{3n+b}}, hb, {==}, Ao.plus(b, 3n, 3n+b, {==}, Ft.below(3n+b, end, c, L.lin([b, end, x], L.P{L.C{3n}, L.V{0n}}, L.V{1n}, [L.F{L.P{L.V{2n}, L.P{L.C{3n}, L.V{0n}}}, L.V{1n}}], (in, Unit{}), {==})))),
-    Ao.op.at(Nt.Op.mul{}, er, ej, Nt.Wd.num{r}, Nt.Wd.num{j}, Some{Nt.Wd.num{x}}, hr, hj, Ao.mul(r, j, Ft.below(x, end, c, L.lin([b, end, x], L.V{2n}, L.V{1n}, [L.F{L.P{L.V{2n}, L.P{L.C{3n}, L.V{0n}}}, L.V{1n}}], (in, Unit{}), {==})))),
+    Ao.op.at(Nt.Op.plus{}, eb, Some{Nt.Wd.num{3n}}, Nt.Wd.adr{b}, Nt.Wd.num{3n}, Some{Nt.Wd.adr{3n+b}}, hb, {==}, Ao.plus(b, 3n, 3n+b, {==}, Ft.below(3n+b, end, c, L.le([b, end, x], [L.F{L.P{L.V{2n}, L.P{L.C{3n}, L.V{0n}}}, L.V{1n}}], L.P{L.C{3n}, L.V{0n}}, L.V{1n}, (in, {==}))))),
+    Ao.op.at(Nt.Op.mul{}, er, ej, Nt.Wd.num{r}, Nt.Wd.num{j}, Some{Nt.Wd.num{x}}, hr, hj, Ao.mul(r, j, Ft.below(x, end, c, L.le([b, end, x], [L.F{L.P{L.V{2n}, L.P{L.C{3n}, L.V{0n}}}, L.V{1n}}], L.V{2n}, L.V{1n}, (in, {==}))))),
     Ao.plus(3n+b, x, Place(r, j, b), {==}, Ft.below(Place(r, j, b), end, c, in)))
 
 # what the shape t of the block at b gives
@@ -75,10 +75,10 @@ def find.go(+k: Nat, +a: Nat, +t: A.Sh, +b: Nat, +j: Nat, +q: Nat, s: Nt.State, 
       +r = A.Sh.r(t)
       +x = Place(r, j, b)
       +tw = A.Sh.wd(t, b)
-      +hb = {sh.adr(t, b, Ft.below(b, end, c, L.lin([b, end, Nat.mul(j, r)], L.V{0n}, L.V{1n}, [L.F{L.P{L.V{2n}, L.P{L.C{3n}, L.V{0n}}}, L.V{1n}}], (in, Unit{}), {==}))) : {Nt.Op.run(Nt.Op.adr{}, tw, Hd.any()) == Some{Nt.Wd.adr{b}} : Maybe<&2, Nt.Wd>}}
+      +hb = {sh.adr(t, b, Ft.below(b, end, c, L.le([b, end, Nat.mul(j, r)], [L.F{L.P{L.V{2n}, L.P{L.C{3n}, L.V{0n}}}, L.V{1n}}], L.V{0n}, L.V{1n}, (in, {==})))) : {Nt.Op.run(Nt.Op.adr{}, tw, Hd.any()) == Some{Nt.Wd.adr{b}} : Maybe<&2, Nt.Wd>}}
       D.fun.run(Rt.Fun.array.find(), k, [Nt.Wd.adr{a}, tw, Nt.Wd.num{j}], s1, fs, u, found, {==},
         (Nt.Wd.adr{x}, (place.exp(Nt.Op.run(Nt.Op.adr{}, tw, Hd.any()), Nt.Op.run(Nt.Op.size{}, Hd.any(), tw), Some{Nt.Wd.num{j}}, r, b, j, hb, sh.size(t, b, Ft.below(r, end, c, fr)), {==}, end, c, in),
-          (Nt.Wd.num{q}, (Ao.fetch(s1, f, Nt.Op.run(Nt.Op.adr{}, tw, Hd.any()), b, Nt.Wd.num{q}, {==}, hb, (%Equal.sym(Nat, A.Flat.end(f), end, ee) : Sp.Le(1n+b, _); L.lin([b, end, Nat.mul(j, r)], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, [L.F{L.P{L.V{2n}, L.P{L.C{3n}, L.V{0n}}}, L.V{1n}}], (in, Unit{}), {==})), top),
+          (Nt.Wd.num{q}, (Ao.fetch(s1, f, Nt.Op.run(Nt.Op.adr{}, tw, Hd.any()), b, Nt.Wd.num{q}, {==}, hb, (%Equal.sym(Nat, A.Flat.end(f), end, ee) : Sp.Le(1n+b, _); L.le([b, end, Nat.mul(j, r)], [L.F{L.P{L.V{2n}, L.P{L.C{3n}, L.V{0n}}}, L.V{1n}}], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, (in, {==}))), top),
             Inl{(Al.is.at(q, a, True{}, fit, e), (Nt.Wd.adr{x}, ({==}, g)))})))))
     case Nt.State{+mm, +gs, +pages, +max, +oks} Inr{Tuple{e, g}}:
       +s1 = {Nt.State{mm, gs, pages, max, oks} : Nt.State}
@@ -86,10 +86,10 @@ def find.go(+k: Nat, +a: Nat, +t: A.Sh, +b: Nat, +j: Nat, +q: Nat, s: Nt.State, 
       +r = A.Sh.r(t)
       +x = Place(r, j, b)
       +tw = A.Sh.wd(t, b)
-      +hb = {sh.adr(t, b, Ft.below(b, end, c, L.lin([b, end, Nat.mul(j, r)], L.V{0n}, L.V{1n}, [L.F{L.P{L.V{2n}, L.P{L.C{3n}, L.V{0n}}}, L.V{1n}}], (in, Unit{}), {==}))) : {Nt.Op.run(Nt.Op.adr{}, tw, Hd.any()) == Some{Nt.Wd.adr{b}} : Maybe<&2, Nt.Wd>}}
+      +hb = {sh.adr(t, b, Ft.below(b, end, c, L.le([b, end, Nat.mul(j, r)], [L.F{L.P{L.V{2n}, L.P{L.C{3n}, L.V{0n}}}, L.V{1n}}], L.V{0n}, L.V{1n}, (in, {==})))) : {Nt.Op.run(Nt.Op.adr{}, tw, Hd.any()) == Some{Nt.Wd.adr{b}} : Maybe<&2, Nt.Wd>}}
       D.fun.run(Rt.Fun.array.find(), k, [Nt.Wd.adr{a}, tw, Nt.Wd.num{j}], s1, fs, u, found, {==},
         (Nt.Wd.adr{x}, (place.exp(Nt.Op.run(Nt.Op.adr{}, tw, Hd.any()), Nt.Op.run(Nt.Op.size{}, Hd.any(), tw), Some{Nt.Wd.num{j}}, r, b, j, hb, sh.size(t, b, Ft.below(r, end, c, fr)), {==}, end, c, in),
-          (Nt.Wd.num{q}, (Ao.fetch(s1, f, Nt.Op.run(Nt.Op.adr{}, tw, Hd.any()), b, Nt.Wd.num{q}, {==}, hb, (%Equal.sym(Nat, A.Flat.end(f), end, ee) : Sp.Le(1n+b, _); L.lin([b, end, Nat.mul(j, r)], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, [L.F{L.P{L.V{2n}, L.P{L.C{3n}, L.V{0n}}}, L.V{1n}}], (in, Unit{}), {==})), top),
+          (Nt.Wd.num{q}, (Ao.fetch(s1, f, Nt.Op.run(Nt.Op.adr{}, tw, Hd.any()), b, Nt.Wd.num{q}, {==}, hb, (%Equal.sym(Nat, A.Flat.end(f), end, ee) : Sp.Le(1n+b, _); L.le([b, end, Nat.mul(j, r)], [L.F{L.P{L.V{2n}, L.P{L.C{3n}, L.V{0n}}}, L.V{1n}}], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, (in, {==}))), top),
             Inr{(Al.is.at(q, a, False{}, fit, e), ([Nt.Wd.adr{a}, Nt.Wd.num{q}, Nt.Wd.num{j}, Nt.Wd.adr{x}], ({==}, g)))})))))
 
 # there are fewer versions than words
@@ -98,7 +98,7 @@ def ents.len(vs: List<&2, A.Ent>, +b: Nat) -> Sp.Le(Nat.add(A.Ents.len(vs), 3n+b
     case Nil{}:
       K.le.refl(3n+b)
     case Con{A.Ent{_, _, _, _, +w}, +rest}:
-      L.lin([A.Ents.len(rest), b, A.Ents.end(rest, b), List.length(&2, Nt.Wd, w)], L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.C{3n}, L.V{1n}}}, L.P{L.P{L.C{3n}, L.V{3n}}, L.V{2n}}, [L.F{L.P{L.V{0n}, L.P{L.C{3n}, L.V{1n}}}, L.V{2n}}], (ents.len(rest, b), Unit{}), {==})
+      L.le([A.Ents.len(rest), b, A.Ents.end(rest, b), List.length(&2, Nt.Wd, w)], [L.F{L.P{L.V{0n}, L.P{L.C{3n}, L.V{1n}}}, L.V{2n}}], L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.C{3n}, L.V{1n}}}, L.P{L.P{L.C{3n}, L.V{3n}}, L.V{2n}}, (ents.len(rest, b), {==}))
 
 def blk.logs(x: A.Blk, +b: Nat, fine: A.Blk.fine(x, b)) -> Sp.Le(A.Blk.logs(x), A.Blk.size(x)):
   match x:
@@ -107,14 +107,14 @@ def blk.logs(x: A.Blk, +b: Nat, fine: A.Blk.fine(x, b)) -> Sp.Le(A.Blk.logs(x), 
     case A.Gap{+n}:
       K.le.of_zero(2n+n)
     case A.Log{+n, +vs}:
-      L.lin([A.Ents.len(vs), A.Ents.end(vs, b), n, b], L.V{0n}, L.P{L.C{3n}, L.V{2n}}, [L.F{L.P{L.V{0n}, L.P{L.C{3n}, L.V{3n}}}, L.V{1n}}, L.F{L.V{1n}, L.P{L.C{3n}, L.P{L.V{2n}, L.V{3n}}}}], (ents.len(vs, b), (L.fst(Sp.Le(A.Ents.end(vs, b), 3n+Nat.add(n, b)), A.Ents.fine(vs), fine), Unit{})), {==})
+      L.le([A.Ents.len(vs), A.Ents.end(vs, b), n, b], [L.F{L.P{L.V{0n}, L.P{L.C{3n}, L.V{3n}}}, L.V{1n}}, L.F{L.V{1n}, L.P{L.C{3n}, L.P{L.V{2n}, L.V{3n}}}}], L.V{0n}, L.P{L.C{3n}, L.V{2n}}, (ents.len(vs, b), (K.p2.fst(Sp.Le(A.Ents.end(vs, b), 3n+Nat.add(n, b)), A.Ents.fine(vs), fine), {==})))
 
 def dir.ents(ds: List<&2, A.Blk>, -ws: List<&2, Nt.Wd>, in: A.Dir.in(ds, ws)) -> Sp.Le(Nat.add(A.Dir.ents(ds), 8n), A.Dir.end(ds)):
   match ds in:
     case Nil{} _:
       {==}
     case Con{+x, +rest} Tuple{Tuple{f, _}, more}:
-      L.lin([A.Blk.logs(x), A.Dir.ents(rest), A.Blk.size(x), A.Dir.end(rest)], L.P{L.P{L.V{0n}, L.V{1n}}, L.C{8n}}, L.P{L.V{2n}, L.V{3n}}, [L.F{L.V{0n}, L.V{2n}}, L.F{L.P{L.V{1n}, L.C{8n}}, L.V{3n}}], (blk.logs(x, A.Dir.end(rest), f), (dir.ents(rest, ws, more), Unit{})), {==})
+      L.le([A.Blk.logs(x), A.Dir.ents(rest), A.Blk.size(x), A.Dir.end(rest)], [L.F{L.V{0n}, L.V{2n}}, L.F{L.P{L.V{1n}, L.C{8n}}, L.V{3n}}], L.P{L.P{L.V{0n}, L.V{1n}}, L.C{8n}}, L.P{L.V{2n}, L.V{3n}}, (blk.logs(x, A.Dir.end(rest), f), (dir.ents(rest, ws, more), {==})))
 
 def dir.vers(ds: List<&2, A.Blk>, +b: Nat, +x: A.Blk, has: A.Dir.has(ds, b, x)) -> Sp.Le(A.Blk.vers(x), A.Dir.vers(ds)):
   match ds has:
@@ -122,7 +122,7 @@ def dir.vers(ds: List<&2, A.Blk>, +b: Nat, +x: A.Blk, has: A.Dir.has(ds, b, x)) 
       Empty.absurd(Sp.Le(A.Blk.vers(x), 0n), e)
     case Con{+y, +rest} Inl{Tuple{_, g}}:
       %g : Sp.Le(A.Blk.vers(_), Nat.add(A.Blk.vers(y), A.Dir.vers(rest)))
-      L.lin([A.Blk.vers(y), A.Dir.vers(rest)], L.V{0n}, L.P{L.V{0n}, L.V{1n}}, [], Unit{}, {==})
+      L.le([A.Blk.vers(y), A.Dir.vers(rest)], [], L.V{0n}, L.P{L.V{0n}, L.V{1n}}, {==})
     case Con{+y, +rest} Inr{h}:
       K.le.trans(A.Blk.vers(x), A.Dir.vers(rest), Nat.add(A.Blk.vers(y), A.Dir.vers(rest)), dir.vers(rest, b, x, h), L.le.up(A.Blk.vers(y), A.Dir.vers(rest)))
 
@@ -155,7 +155,7 @@ def Word.at(+ds: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +a: Nat, +w: Nt.Wd) -> D
 
 def ent.word(+ds: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +t: A.Sh, +b: Nat, +p: Nat, +j: Nat, +w: A.Row(), +a: Nat, h: Sp.And(A.Ent.in(A.Ent{t, b, p, j, w}, ws, a), Al.Held(ds, a, 3n+List.length(&2, Nt.Wd, w)))) -> Word.at(ds, ws, a, A.Sh.wd(t, b)):
   ((i, _), held) = h
-  (i, Al.held.less(ds, a, 3n+List.length(&2, Nt.Wd, w), a, 1n, K.le.refl(a), L.lin([a, List.length(&2, Nt.Wd, w)], L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{3n}, L.V{1n}}, L.V{0n}}, [], Unit{}, {==}), held))
+  (i, Al.held.less(ds, a, 3n+List.length(&2, Nt.Wd, w), a, 1n, K.le.refl(a), L.le([a, List.length(&2, Nt.Wd, w)], [], L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{3n}, L.V{1n}}, L.V{0n}}, {==}), held))
 
 def vers.word.first(+ds: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +w: Nt.Wd, +p: Nat, +a: Nat, +es: List<&2, A.Row()>, +ea: List<&2, A.Row()>, h: Sp.And({p == a : Nat}, {es == ea : List<&2, A.Row()>}), g: Word.at(ds, ws, p, w)) -> Word.at(ds, ws, a, w):
   (e, _) = h
@@ -185,7 +185,7 @@ def blk.word(x: A.Blk, +ds: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +in: A.Dir.in
     case A.Blk{+u, +kb, +es, +us} l Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{s, _}}}}, _}:
       +n = Nat.mul(Nt.Flat.size(kb), A.Sh.r(u))
       %sh : Word.at(ds, ws, a, A.Sh.wd(_, b))
-      vers.word(us, ds, ws, in, u, b, es, a, ea, l, (s, Al.held.less(ds, b, 3n+n, 2n+b, 1n, L.lin([b], L.V{0n}, L.P{L.C{2n}, L.V{0n}}, [], Unit{}, {==}), L.lin([b, n], L.P{L.C{3n}, L.V{0n}}, L.P{L.P{L.C{3n}, L.V{1n}}, L.V{0n}}, [], Unit{}, {==}), held.block(ds, b, u, kb, es, us, has))), at)
+      vers.word(us, ds, ws, in, u, b, es, a, ea, l, (s, Al.held.less(ds, b, 3n+n, 2n+b, 1n, L.le([b], [], L.V{0n}, L.P{L.C{2n}, L.V{0n}}, {==}), L.le([b, n], [], L.P{L.C{3n}, L.V{0n}}, L.P{L.P{L.C{3n}, L.V{1n}}, L.V{0n}}, {==}), held.block(ds, b, u, kb, es, us, has))), at)
     case A.Gap{_} _ _:
       K.none.some(List<&2, A.Row()>, Word.at(ds, ws, a, A.Sh.wd(t, b)), ea, at)
     case A.Log{_, _} _ _:
@@ -240,7 +240,7 @@ def reads.linked(+ds: List<&2, A.Blk>, -f: Nt.Wd, +b: Nat, +x: A.Blk, m: Reads(d
 # a block has fewer versions than the memory has words
 def reads.few(+ds: List<&2, A.Blk>, +f: Nt.Wd, +b: Nat, +x: A.Blk, m: Reads(ds, f), +has: A.Dir.has(ds, b, x)) -> Sp.Le(1n+A.Blk.vers(x), A.Flat.end(f)):
   ((in, (up, _)), (_, few)) = m
-  L.lin([A.Blk.vers(x), A.Dir.vers(ds), A.Dir.ents(ds), A.Dir.end(ds), A.Flat.end(f)], L.P{L.C{1n}, L.V{0n}}, L.V{4n}, [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{1n}, L.V{2n}}, L.F{L.P{L.V{2n}, L.C{8n}}, L.V{3n}}, L.F{L.V{3n}, L.V{4n}}], (dir.vers(ds, b, x, has), (few, (dir.ents(ds, Nt.Flat.ws(f), in), (up, Unit{})))), {==})
+  L.le([A.Blk.vers(x), A.Dir.vers(ds), A.Dir.ents(ds), A.Dir.end(ds), A.Flat.end(f)], [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{1n}, L.V{2n}}, L.F{L.P{L.V{2n}, L.C{8n}}, L.V{3n}}, L.F{L.V{3n}, L.V{4n}}], L.P{L.C{1n}, L.V{0n}}, L.V{4n}, (dir.vers(ds, b, x, has), (few, (dir.ents(ds, Nt.Flat.ws(f), in), (up, {==})))))
 
 # the newest version is in the memory
 def top.fits(+ds: List<&2, A.Blk>, +f: Nt.Wd, +a: Nat, +w: Nt.Wd, +m: Al.Memory(ds, f), h: Word.at(ds, Nt.Flat.ws(f), a, w)) -> {Nt.Nat.fits(a) == True{} : Bool}:
@@ -274,12 +274,12 @@ def find.el(+k: Nat, +ds: List<&2, A.Blk>, +a: Nat, +t: A.Sh, +j: Nat, +b: Nat, 
   +links = {reads.linked(ds, f, b, blk, m, has) : A.Olds.linked(t, us, b, ds)}
   +jn = {(%fine.len(t, kb, es, us, b, fine) : Sp.Le(1n+j, _); Ae.get.lt(es, j, w, get)) : Sp.Le(1n+j, n)}
   +whole = {held.block(ds, b, t, kb, es, us, has) : Al.Held(ds, b, 3n+Nat.mul(n, r))}
-  +held = {Al.held.less(ds, b, 3n+Nat.mul(n, r), x, r, L.lin([b, Nat.mul(j, r)], L.V{0n}, L.P{L.V{1n}, L.P{L.C{3n}, L.V{0n}}}, [], Unit{}, {==}), Au.place.end(r, j, n, b, jn), whole) : Al.Held(ds, x, r)}
+  +held = {Al.held.less(ds, b, 3n+Nat.mul(n, r), x, r, L.le([b, Nat.mul(j, r)], [], L.V{0n}, L.P{L.V{1n}, L.P{L.C{3n}, L.V{0n}}}, {==}), Au.place.end(r, j, n, b, jn), whole) : Al.Held(ds, x, r)}
   +here = {(Ae.els.at(r, es, Nt.Flat.ws(f), 3n+b, j, w, els, get), held) : Al.Row.at(ds, r, w, f, x)}
   +in = {Al.held.in(ds, f, x, r, x, mm, held, L.le.up(r, x)) : Sp.Le(x, A.Flat.end(f))}
-  +fr = {Al.held.in(ds, f, x, r, r, mm, held, L.lin([r, x], L.V{0n}, L.P{L.V{0n}, L.V{1n}}, [], Unit{}, {==})) : Sp.Le(r, A.Flat.end(f))}
+  +fr = {Al.held.in(ds, f, x, r, r, mm, held, L.le([r, x], [], L.V{0n}, L.P{L.V{0n}, L.V{1n}}, {==})) : Sp.Le(r, A.Flat.end(f))}
   +cap = {memory.cap(ds, f, mm) : Ft.Cap(Sp.Pages.most(), A.Flat.end(f))}
-  +fitb = {Al.held.fits(ds, f, b, 3n+Nat.mul(n, r), 2n+b, mm, whole, L.lin([b, Nat.mul(n, r)], L.P{L.C{2n}, L.V{0n}}, L.P{L.P{L.C{3n}, L.V{1n}}, L.V{0n}}, [], Unit{}, {==})) : {Nt.Nat.fits(2n+b) == True{} : Bool}}
+  +fitb = {Al.held.fits(ds, f, b, 3n+Nat.mul(n, r), 2n+b, mm, whole, L.le([b, Nat.mul(n, r)], [], L.P{L.C{2n}, L.V{0n}}, L.P{L.P{L.C{3n}, L.V{1n}}, L.V{0n}}, {==})) : {Nt.Nat.fits(2n+b) == True{} : Bool}}
   +fitt = {top.fits(ds, f, A.Olds.top(us, 2n+b), A.Sh.wd(t, b), mm, blk.word(blk, ds, Nt.Flat.ws(f), Al.memory.in(ds, f, mm), A.Olds.top(us, 2n+b), t, b, es, links, has, Al.dir.block(ds, Nt.Flat.ws(f), b, blk, Al.memory.in(ds, f, mm), has), {==}, at.top(us, es, 2n+b))) : {Nt.Nat.fits(A.Olds.top(us, 2n+b)) == True{} : Bool}}
   find.case(k, ds, a, t, j, b, es, us, ea, w, s, fs, ff, cap, in, fr, fitt, top, at, get, here,
     Al.look(k, us, ds, t, b, es, a, ea, j, w, x, s, fs, fo2, mm, fitb, links, fo, K.le.trans(1n+A.Olds.len(us), A.Flat.end(f), k, reads.few(ds, f, b, blk, m, has), steps), at, get, here), Ae.known(Nat.is_eq(A.Olds.top(us, 2n+b), a)))

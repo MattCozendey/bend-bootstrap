@@ -17,7 +17,7 @@ import ../../../Names/impl.bend as Nm
 import ../../../Names/proof.bend as Np
 import ../../../Code/impl.bend as Cd0
 import ../../../Naive/impl.bend as Nv
-import ../../../Naive/proofs/lin.bend as Li
+import ../../../../Shared/proofs/lin.bend as L
 import ../../../Native/impl.bend as Nt
 import ../../../Flow/impl.bend as Fl
 import ../../../Flow/spec.bend as Fs
@@ -93,10 +93,7 @@ def miss.le(xs: N.Keys(), +t: Nm.Trie<U32>) -> {Nat.is_le(Miss(xs, t), M.Len(xs)
       {==}
     case Con{+x, +rest}:
       +b = Maybe.is_some(&2, U32, Nm.Trie.get(U32, x, t))
-      Li.lin([Bool.pick(Nat, b, 0n, 1n), Miss(rest, t), M.Len(rest)],
-        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{1n}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{2n}}],
-        Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}, {==},
-        (pick.le1(b), (miss.le(rest, t), {==})))
+      L.le([Bool.pick(Nat, b, 0n, 1n), Miss(rest, t), M.Len(rest)], [L.F{L.V{0n}, L.C{1n}}, L.F{L.V{1n}, L.V{2n}}], L.P{L.V{0n}, L.V{1n}}, L.P{L.C{1n}, L.V{2n}}, (pick.le1(b), (miss.le(rest, t), {==})))
 
 def pick.le(b: Bool) -> {Nat.is_le(0n, Bool.pick(Nat, b, 0n, 1n)) == True{} : Bool}:
   match b:
@@ -131,12 +128,9 @@ def miss.set.le(xs: N.Keys(), +t: Nm.Trie<U32>, +k: N.Key(), +v: U32) ->
       {==}
     case Con{+x, +rest}:
       +t2 = Nm.Trie.set(U32, k, Some{v}, t)
-      Li.lin([Bool.pick(Nat, Maybe.is_some(&2, U32, Nm.Trie.get(U32, x, t2)), 0n, 1n),
+      L.le([Bool.pick(Nat, Maybe.is_some(&2, U32, Nm.Trie.get(U32, x, t2)), 0n, 1n),
               Bool.pick(Nat, Maybe.is_some(&2, U32, Nm.Trie.get(U32, x, t)), 0n, 1n),
-              Miss(rest, t2), Miss(rest, t)],
-        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{3n}}],
-        Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}, {==},
-        (miss.set.one(Sd.Name.is_eq(x, k), x, k, v, t, {==}), (miss.set.le(rest, t, k, v), {==})))
+              Miss(rest, t2), Miss(rest, t)], [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{2n}, L.V{3n}}], L.P{L.V{0n}, L.V{2n}}, L.P{L.V{1n}, L.V{3n}}, (miss.set.one(Sd.Name.is_eq(x, k), x, k, v, t, {==}), (miss.set.le(rest, t, k, v), {==})))
 
 def miss.set.if(eq: Bool, +x: N.Key(), +rest: N.Keys(), +t: Nm.Trie<U32>, +k: N.Key(), +v: U32,
   heq: {Sd.Name.is_eq(x, k) == eq : Bool},
@@ -162,12 +156,9 @@ def miss.set.if(eq: Bool, +x: N.Key(), +rest: N.Keys(), +t: Nm.Trie<U32>, +k: N.
       +t2 = Nm.Trie.set(U32, k, Some{v}, t)
       +h1 = miss.set.one(False{}, x, k, v, t, heq)
       +h2 = ih(hin)
-      Li.lin([Bool.pick(Nat, Maybe.is_some(&2, U32, Nm.Trie.get(U32, x, t2)), 0n, 1n),
+      L.le([Bool.pick(Nat, Maybe.is_some(&2, U32, Nm.Trie.get(U32, x, t2)), 0n, 1n),
               Bool.pick(Nat, Maybe.is_some(&2, U32, Nm.Trie.get(U32, x, t)), 0n, 1n),
-              Miss(rest, t2), Miss(rest, t)],
-        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}],
-        Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}, {==},
-        (h1, (h2, {==})))
+              Miss(rest, t2), Miss(rest, t)], [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.C{1n}, L.V{2n}}, L.V{3n}}], L.P{L.C{1n}, L.P{L.V{0n}, L.V{2n}}}, L.P{L.V{1n}, L.V{3n}}, (h1, (h2, {==})))
 
 def miss.set(xs: N.Keys(), +t: Nm.Trie<U32>, +k: N.Key(), +v: U32,
   hin: N.In(xs, k), +hnone: {Nm.Trie.get(U32, k, t) == None{} : Maybe<&2, U32>}) ->
@@ -201,20 +192,14 @@ def labels.add.inv(old: Maybe<&2, U32>, +xs: N.Keys(), +bound: Nat, +lim: U32, +
     case None{} enone:
       +hn_lt : {Nat.is_lt(U32.to_nat(n), U32.to_nat(lim)) == True{} : Bool} =
         K.le.lt(U32.to_nat(n), U32.to_nat(lim),
-          Li.lin([U32.to_nat(n), Miss(xs, t), bound, U32.to_nat(lim)],
-            [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}},
-             Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}],
-            Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.v{3n}, {==},
-            (hinv, (K.lt.le(bound, U32.to_nat(lim), hlim), {==}))))
+          L.le([U32.to_nat(n), Miss(xs, t), bound, U32.to_nat(lim)], [L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}},
+             L.F{L.P{L.C{1n}, L.V{2n}}, L.V{3n}}], L.P{L.C{1n}, L.V{0n}}, L.V{3n}, (hinv, (K.lt.le(bound, U32.to_nat(lim), hlim), {==}))))
       +einc = Ta.inc.to(n, lim, u32.lt.of(n, lim, hn_lt))
       +t2 = Nm.Trie.set(U32, k, Some{n}, t)
       %Equal.sym(Nat, U32.to_nat(U32.inc(n)), 1n+U32.to_nat(n), einc) :
         {Nat.is_le(Nat.add(_, Miss(xs, t2)), bound) == True{} : Bool}
-      Li.lin([U32.to_nat(n), Miss(xs, t2), Miss(xs, t), bound],
-        [Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}, Li.Ex.v{2n}},
-         Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}],
-        Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.v{3n}, {==},
-        (miss.set(xs, t, k, n, hin, enone), (hinv, {==})))
+      L.le([U32.to_nat(n), Miss(xs, t2), Miss(xs, t), bound], [L.F{L.P{L.C{1n}, L.V{1n}}, L.V{2n}},
+         L.F{L.P{L.V{0n}, L.V{2n}}, L.V{3n}}], L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.V{3n}, (miss.set(xs, t, k, n, hin, enone), (hinv, {==})))
 
 def labels.with.inv(+xs: N.Keys(), +bound: Nat, +lim: U32, ls: Lk.Labels, +k: N.Key(),
   hlim: {Nat.is_lt(bound, U32.to_nat(lim)) == True{} : Bool},
@@ -282,17 +267,13 @@ def inv.done(xs: N.Keys(), +bound: Nat, ls: Lk.Labels, hinv: Inv(xs, bound, ls))
   {Nat.is_le(Labels.len(ls), bound) == True{} : Bool}:
   match ls hinv:
     case Lk.Labels{+t, +n} h:
-      Li.lin([U32.to_nat(n), Miss(xs, t), bound],
-        [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}],
-        Li.Ex.v{0n}, Li.Ex.v{2n}, {==}, (h, {==}))
+      L.le([U32.to_nat(n), Miss(xs, t), bound], [L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}], L.V{0n}, L.V{2n}, (h, {==}))
 
 def inv.init(+xs: N.Keys(), +bound: Nat, ls: Lk.Labels,
   hle: {Nat.is_le(Nat.add(Labels.len(ls), M.Len(xs)), bound) == True{} : Bool}) -> Inv(xs, bound, ls):
   match ls hle:
     case Lk.Labels{+t, +n} h:
-      Li.lin([U32.to_nat(n), Miss(xs, t), M.Len(xs), bound],
-        [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}],
-        Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{3n}, {==}, (miss.le(xs, t), (h, {==})))
+      L.le([U32.to_nat(n), Miss(xs, t), M.Len(xs), bound], [L.F{L.V{1n}, L.V{2n}}, L.F{L.P{L.V{0n}, L.V{2n}}, L.V{3n}}], L.P{L.V{0n}, L.V{1n}}, L.V{3n}, (miss.le(xs, t), (h, {==})))
 
 # Step lemma: bodies naming only labels in xs raise Labels.len by at most Len(xs)
 def labels.of.only(+bs: List<&2, Cd.Body>, +ls: Lk.Labels, +xs: N.Keys(), +bound: Nat, +lim: U32,
@@ -352,34 +333,21 @@ def labels.words.count(ws: List<&2, Cd.Word32>, +ls: Lk.Labels, +bound: Nat, +li
   {Nat.is_le(Labels.len(Lk.Labels.words(ws, ls)), bound) == True{} : Bool}:
   match ws hle:
     case Nil{} h:
-      Li.lin([Labels.len(ls), bound], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.v{1n}}],
-        Li.Ex.v{0n}, Li.Ex.v{1n}, {==}, (h, {==}))
+      L.le([Labels.len(ls), bound], [L.F{L.P{L.V{0n}, L.C{0n}}, L.V{1n}}], L.V{0n}, L.V{1n}, (h, {==}))
     case Con{Cd.Word32.label{+k}, +rest} +h:
       +hlt = K.le.lt(Labels.len(ls), U32.to_nat(lim),
-        Li.lin([Labels.len(ls), Ws.labs(rest), bound, U32.to_nat(lim)],
-          [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}},
-           Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}],
-          Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.v{3n}, {==},
-          (h, (K.lt.le(bound, U32.to_nat(lim), hlim), {==}))))
+        L.le([Labels.len(ls), Ws.labs(rest), bound, U32.to_nat(lim)], [L.F{L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.V{2n}},
+           L.F{L.P{L.C{1n}, L.V{2n}}, L.V{3n}}], L.P{L.C{1n}, L.V{0n}}, L.V{3n}, (h, (K.lt.le(bound, U32.to_nat(lim), hlim), {==}))))
       labels.words.count(rest, Lk.Labels.with(ls, k), bound, lim, hlim,
-        Li.lin([Labels.len(Lk.Labels.with(ls, k)), Labels.len(ls), Ws.labs(rest), bound],
-          [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}},
-           Li.Hy{1n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}}, Li.Ex.v{3n}}],
-          Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Ex.v{3n}, {==},
-          (labels.with.one(ls, k, lim, hlt), (h, {==}))))
+        L.le([Labels.len(Lk.Labels.with(ls, k)), Labels.len(ls), Ws.labs(rest), bound], [L.F{L.V{0n}, L.P{L.C{1n}, L.V{1n}}},
+           L.F{L.P{L.V{1n}, L.P{L.C{1n}, L.V{2n}}}, L.V{3n}}], L.P{L.V{0n}, L.V{2n}}, L.V{3n}, (labels.with.one(ls, k, lim, hlt), (h, {==}))))
     case Con{Cd.Word32.high{+k, _}, +rest} +h:
       +hlt = K.le.lt(Labels.len(ls), U32.to_nat(lim),
-        Li.lin([Labels.len(ls), Ws.labs(rest), bound, U32.to_nat(lim)],
-          [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}},
-           Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}],
-          Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.v{3n}, {==},
-          (h, (K.lt.le(bound, U32.to_nat(lim), hlim), {==}))))
+        L.le([Labels.len(ls), Ws.labs(rest), bound, U32.to_nat(lim)], [L.F{L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.V{2n}},
+           L.F{L.P{L.C{1n}, L.V{2n}}, L.V{3n}}], L.P{L.C{1n}, L.V{0n}}, L.V{3n}, (h, (K.lt.le(bound, U32.to_nat(lim), hlim), {==}))))
       labels.words.count(rest, Lk.Labels.with(ls, k), bound, lim, hlim,
-        Li.lin([Labels.len(Lk.Labels.with(ls, k)), Labels.len(ls), Ws.labs(rest), bound],
-          [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}},
-           Li.Hy{1n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}}, Li.Ex.v{3n}}],
-          Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Ex.v{3n}, {==},
-          (labels.with.one(ls, k, lim, hlt), (h, {==}))))
+        L.le([Labels.len(Lk.Labels.with(ls, k)), Labels.len(ls), Ws.labs(rest), bound], [L.F{L.V{0n}, L.P{L.C{1n}, L.V{1n}}},
+           L.F{L.P{L.V{1n}, L.P{L.C{1n}, L.V{2n}}}, L.V{3n}}], L.P{L.V{0n}, L.V{2n}}, L.V{3n}, (labels.with.one(ls, k, lim, hlt), (h, {==}))))
     case Con{Cd.Word32.k{_}, +rest} h:
       labels.words.count(rest, ls, bound, lim, hlim, h)
     case Con{Cd.Word32.fn{_}, +rest} h:
@@ -391,23 +359,17 @@ def labels.of.count(bs: List<&2, Cd.Body>, +ls: Lk.Labels, +bound: Nat, +lim: U3
   {Nat.is_le(Labels.len(Lk.Labels.of(bs, ls)), bound) == True{} : Bool}:
   match bs hle:
     case Nil{} h:
-      Li.lin([Labels.len(ls), bound], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.v{1n}}],
-        Li.Ex.v{0n}, Li.Ex.v{1n}, {==}, (h, {==}))
+      L.le([Labels.len(ls), bound], [L.F{L.P{L.V{0n}, L.C{0n}}, L.V{1n}}], L.V{0n}, L.V{1n}, (h, {==}))
     case Con{Cd.Body{_, _, _, +ws}, +rest} +h:
       +b1 = Nat.add(Labels.len(ls), Ws.labs(ws))
       +hlim1 : {Nat.is_lt(b1, U32.to_nat(lim)) == True{} : Bool} =
         K.le.lt(b1, U32.to_nat(lim),
-          Li.lin([Labels.len(ls), Ws.labs(ws), Bodies.labs(rest), bound, U32.to_nat(lim)],
-            [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.v{3n}},
-             Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{3n}}, Li.Ex.v{4n}}],
-            Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{4n}, {==},
-            (h, (K.lt.le(bound, U32.to_nat(lim), hlim), {==}))))
+          L.le([Labels.len(ls), Ws.labs(ws), Bodies.labs(rest), bound, U32.to_nat(lim)], [L.F{L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.V{3n}},
+             L.F{L.P{L.C{1n}, L.V{3n}}, L.V{4n}}], L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{4n}, (h, (K.lt.le(bound, U32.to_nat(lim), hlim), {==}))))
       +hw = labels.words.count(ws, ls, b1, lim, hlim1, K.le.refl(b1))
       labels.of.count(rest, Lk.Labels.words(ws, ls), bound, lim, hlim,
-        Li.lin([Labels.len(Lk.Labels.words(ws, ls)), Labels.len(ls), Ws.labs(ws), Bodies.labs(rest), bound],
-          [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}},
-           Li.Hy{1n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, Li.Ex.v{4n}}],
-          Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{3n}}, Li.Ex.v{4n}, {==}, (hw, (h, {==}))))
+        L.le([Labels.len(Lk.Labels.words(ws, ls)), Labels.len(ls), Ws.labs(ws), Bodies.labs(rest), bound], [L.F{L.V{0n}, L.P{L.V{1n}, L.V{2n}}},
+           L.F{L.P{L.V{1n}, L.P{L.V{2n}, L.V{3n}}}, L.V{4n}}], L.P{L.V{0n}, L.V{3n}}, L.V{4n}, (hw, (h, {==}))))
 
 def labels.of.app(xs: List<&2, Cd.Body>, +ys: List<&2, Cd.Body>, +ls: Lk.Labels) ->
   {Lk.Labels.of(List.append(&2, Cd.Body, xs, ys), ls) == Lk.Labels.of(ys, Lk.Labels.of(xs, ls)) : Lk.Labels}:
@@ -2265,18 +2227,14 @@ def def.three.le.of(takes: Bool, +k: N.Key(), +T1: Bk.Term, +v: Bk.Term, +o: Boo
       +l = M.Len(M.Term.names(v, Nil{}))
       +s = M.Size(v)
       +n = Pl.Def.nodes(Bk.Def{k, T1, v, o})
-      Li.lin([l, s, n],
-        [Li.Hy{1n, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{0n}}},
-         Li.Hy{1n, Li.Ex.add{Li.Ex.k{21n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}],
-        Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}}}, Li.Ex.v{2n}, {==}, (M.room(v, Nil{}), (M.nodes(k, T1, v, o), {==})))
+      L.le([l, s, n], [L.F{L.P{L.C{3n}, L.P{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{0n}, L.V{0n}}}}, L.P{L.V{1n}, L.C{0n}}},
+         L.F{L.P{L.C{21n}, L.V{1n}}, L.V{2n}}], L.M{4n, L.P{L.C{2n}, L.P{L.C{2n}, L.P{L.C{2n}, L.V{0n}}}}}, L.V{2n}, (M.room(v, Nil{}), (M.nodes(k, T1, v, o), {==})))
     case False{}:
       +l = M.Len(M.Term.names(v, Nil{}))
       +s = M.Size(v)
       +n = Pl.Def.nodes(Bk.Def{k, T1, v, o})
-      Li.lin([l, s, n],
-        [Li.Hy{1n, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{0n}}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{0n}}},
-         Li.Hy{1n, Li.Ex.add{Li.Ex.k{21n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}],
-        Li.Ex.mul{4n, Li.Ex.add{Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.k{0n}}}}, Li.Ex.v{2n}, {==}, (M.room(v, Nil{}), (M.nodes(k, T1, v, o), {==})))
+      L.le([l, s, n], [L.F{L.P{L.C{3n}, L.P{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{0n}, L.V{0n}}}}, L.P{L.V{1n}, L.C{0n}}},
+         L.F{L.P{L.C{21n}, L.V{1n}}, L.V{2n}}], L.M{4n, L.P{L.P{L.C{2n}, L.V{0n}}, L.P{L.C{2n}, L.C{0n}}}}, L.V{2n}, (M.room(v, Nil{}), (M.nodes(k, T1, v, o), {==})))
 
 def def.three.le(d: Bk.Def) -> {Nat.is_le(Nat.mul(4n, Three.budget(d)), Pl.Def.nodes(d)) == True{} : Bool}:
   match d:
@@ -2294,12 +2252,8 @@ def defs.budget.le(ds: List<&2, Bk.Def>) ->
       +b = Defs.budget(rest)
       +r = Pg.Form.size.defs(rest)
       +x = Nat.add(Pg.Form.size.name(k), Nat.add(Pg.Form.size.term(T1), Pg.Form.size.term(v)))
-      Li.lin([a, b, r, x],
-        [Li.Hy{1n, Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{12n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.k{3n}}}},
-         Li.Hy{1n, Li.Ex.mul{4n, Li.Ex.v{1n}}, Li.Ex.v{2n}}],
-        Li.Ex.mul{4n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}},
-        Li.Ex.add{Li.Ex.k{15n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}}, {==},
-        (def.three.le(d0), (defs.budget.le(rest), {==})))
+      L.le([a, b, r, x], [L.F{L.M{4n, L.V{0n}}, L.P{L.C{12n}, L.P{L.V{3n}, L.C{3n}}}},
+         L.F{L.M{4n, L.V{1n}}, L.V{2n}}], L.M{4n, L.P{L.V{0n}, L.V{1n}}}, L.P{L.C{15n}, L.P{L.V{3n}, L.V{2n}}}, (def.three.le(d0), (defs.budget.le(rest), {==})))
 
 # Filtering homes with key k0 out of hs
 def Rem(hs: List<&2, Nt.Home>, +k0: N.Key()) -> List<&2, Nt.Home>:
@@ -2417,8 +2371,7 @@ def split.side.go(s: Nt.Side, +k0: N.Key(), +d0: Bk.Def, +t: Nm.Trie<Bk.Def>, +r
       +wt = M.Len(Side.keys(Nt.Side.tree{}, d0))
       +h = ih(False{}, bv, bt, (hn, (has.ok.tail(bv, Nt.Home.def{Nt.Side.call{}, k0}, rest, Nt.Home.def{Nt.Side.value{}, k0}, hv), has.ok.tail(bt, Nt.Home.def{Nt.Side.call{}, k0}, rest, Nt.Home.def{Nt.Side.tree{}, k0}, ht))))
       +av = Nat.add(Bool.pick(Nat, bv, wv, 0n), Bool.pick(Nat, bt, wt, 0n))
-      Li.lin([wc, r, av, m], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}}],
-        Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}, {==}, (h, {==}))
+      L.le([wc, r, av, m], [L.F{L.V{1n}, L.P{L.P{L.C{0n}, L.V{2n}}, L.V{3n}}}], L.P{L.V{0n}, L.V{1n}}, L.P{L.P{L.V{0n}, L.V{2n}}, L.V{3n}}, (h, {==}))
     case Nt.Side.call{} False{} _ _ hcf _ _:
       +r = Homes.budget(rest, Nm.Trie.set(Bk.Def, k0, Some{d0}, t))
       +m = Homes.budget(Rem(rest, k0), t)
@@ -2436,8 +2389,7 @@ def split.side.go(s: Nt.Side, +k0: N.Key(), +d0: Bk.Def, +t: Nm.Trie<Bk.Def>, +r
       +h = ih(bc, False{}, bt, (has.ok.tail(bc, Nt.Home.def{Nt.Side.value{}, k0}, rest, Nt.Home.def{Nt.Side.call{}, k0}, hc), (hn, has.ok.tail(bt, Nt.Home.def{Nt.Side.value{}, k0}, rest, Nt.Home.def{Nt.Side.tree{}, k0}, ht))))
       +ac = Bool.pick(Nat, bc, wc, 0n)
       +at = Bool.pick(Nat, bt, wt, 0n)
-      Li.lin([wv, r, ac, at, m], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.v{3n}}}, Li.Ex.v{4n}}}],
-        Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{3n}}}, Li.Ex.v{4n}}, {==}, (h, {==}))
+      L.le([wv, r, ac, at, m], [L.F{L.V{1n}, L.P{L.P{L.V{2n}, L.P{L.C{0n}, L.V{3n}}}, L.V{4n}}}], L.P{L.V{0n}, L.V{1n}}, L.P{L.P{L.V{2n}, L.P{L.V{0n}, L.V{3n}}}, L.V{4n}}, (h, {==}))
     case Nt.Side.value{} _ False{} _ _ hvf _:
       +r = Homes.budget(rest, Nm.Trie.set(Bk.Def, k0, Some{d0}, t))
       +m = Homes.budget(Rem(rest, k0), t)
@@ -2455,8 +2407,7 @@ def split.side.go(s: Nt.Side, +k0: N.Key(), +d0: Bk.Def, +t: Nm.Trie<Bk.Def>, +r
       +h = ih(bc, bv, False{}, (has.ok.tail(bc, Nt.Home.def{Nt.Side.tree{}, k0}, rest, Nt.Home.def{Nt.Side.call{}, k0}, hc), (has.ok.tail(bv, Nt.Home.def{Nt.Side.tree{}, k0}, rest, Nt.Home.def{Nt.Side.value{}, k0}, hv), hn)))
       +ac = Bool.pick(Nat, bc, wc, 0n)
       +av = Bool.pick(Nat, bv, wv, 0n)
-      Li.lin([wt, r, ac, av, m], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.k{0n}}}, Li.Ex.v{4n}}}],
-        Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{0n}}}, Li.Ex.v{4n}}, {==}, (h, {==}))
+      L.le([wt, r, ac, av, m], [L.F{L.V{1n}, L.P{L.P{L.V{2n}, L.P{L.V{3n}, L.C{0n}}}, L.V{4n}}}], L.P{L.V{0n}, L.V{1n}}, L.P{L.P{L.V{2n}, L.P{L.V{3n}, L.V{0n}}}, L.V{4n}}, (h, {==}))
     case Nt.Side.tree{} _ _ False{} _ _ htf:
       +r = Homes.budget(rest, Nm.Trie.set(Bk.Def, k0, Some{d0}, t))
       +m = Homes.budget(Rem(rest, k0), t)
@@ -2503,9 +2454,7 @@ def homes.budget.set.if(eq: Bool, +s: Nt.Side, +k: N.Key(), +rest: List<&2, Nt.H
                    Nat.add(Avail(bc, bv, bt, d0), Nat.add(Home.budget(Nt.Home.def{s, k}, t), Homes.budget(Rem(rest, k0), t)))) == True{} : Bool}
       +w = Home.budget(Nt.Home.def{s, k}, t)
       +h = ih(bc, bv, bt, has.ok.drop(Nt.Home.def{s, k}, rest, k0, bc, bv, bt, ho))
-      Li.lin([w, Homes.budget(rest, Nm.Trie.set(Bk.Def, k0, Some{d0}, t)), Avail(bc, bv, bt, d0), Homes.budget(Rem(rest, k0), t)],
-        [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}],
-        Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{3n}}}, {==}, (h, {==}))
+      L.le([w, Homes.budget(rest, Nm.Trie.set(Bk.Def, k0, Some{d0}, t)), Avail(bc, bv, bt, d0), Homes.budget(Rem(rest, k0), t)], [L.F{L.V{1n}, L.P{L.V{2n}, L.V{3n}}}], L.P{L.V{0n}, L.V{1n}}, L.P{L.V{2n}, L.P{L.V{0n}, L.V{3n}}}, (h, {==}))
 
 def homes.budget.set(hs: List<&2, Nt.Home>, +k0: N.Key(), +d0: Bk.Def, +t: Nm.Trie<Bk.Def>,
   +bc: Bool, +bv: Bool, +bt: Bool,
@@ -2514,7 +2463,7 @@ def homes.budget.set(hs: List<&2, Nt.Home>, +k0: N.Key(), +d0: Bk.Def, +t: Nm.Tr
   {Nat.is_le(Homes.budget(hs, Nm.Trie.set(Bk.Def, k0, Some{d0}, t)), Nat.add(Avail(bc, bv, bt, d0), Homes.budget(Rem(hs, k0), t))) == True{} : Bool}:
   match hs once:
     case Nil{} _:
-      Li.le.zero(Nat.add(Avail(bc, bv, bt, d0), 0n))
+      K.le.of_zero(Nat.add(Avail(bc, bv, bt, d0), 0n))
     case Con{Nt.Home.rt{}, +rest} h0:
       +hr = K.and.r(Bool.not(Bp.Homes.has(rest, Nt.Home.rt{})), Bp.Homes.are_once(rest), h0)
       homes.budget.set(rest, k0, d0, t, bc, bv, bt, hr, has.ok.drop(Nt.Home.rt{}, rest, k0, bc, bv, bt, ho))
@@ -2551,9 +2500,7 @@ def homes.budget.le(ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>,
       +h1 = homes.budget.set(hs, k0, c0, Bd.Defs.of(rest), True{}, True{}, True{}, once, (Unit{}, (Unit{}, Unit{})))
       +h2 = homes.budget.le(rest, Rem(hs, k0), rem.once(hs, k0, once))
       %core.three(d0) : {Nat.is_le(Homes.budget(hs, Bd.Defs.of(Con{d0, rest})), Nat.add(_, Defs.budget(rest))) == True{} : Bool}
-      Li.lin([Homes.budget(hs, Nm.Trie.set(Bk.Def, k0, Some{c0}, Bd.Defs.of(rest))), Three.budget(c0), Homes.budget(Rem(hs, k0), Bd.Defs.of(rest)), Defs.budget(rest)],
-        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{3n}}],
-        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}, {==}, (h1, (h2, {==})))
+      L.le([Homes.budget(hs, Nm.Trie.set(Bk.Def, k0, Some{c0}, Bd.Defs.of(rest))), Three.budget(c0), Homes.budget(Rem(hs, k0), Bd.Defs.of(rest)), Defs.budget(rest)], [L.F{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.F{L.V{2n}, L.V{3n}}], L.V{0n}, L.P{L.V{1n}, L.V{3n}}, (h1, (h2, {==})))
 
 # Labels.of over Parts.bodies bounded by Homes.budget
 # ---------------------------------------------------
@@ -2585,11 +2532,8 @@ def parts.step(m: Maybe<&2, Bk.Def>, +s: Nt.Side, +k: N.Key(), +sg: Nm.Trie<Nv.S
       +b1 = Nat.add(Labels.len(ls), M.Len(xs))
       +hlim1 : {Nat.is_lt(b1, U32.to_nat(lim)) == True{} : Bool} =
         K.le.lt(b1, U32.to_nat(lim),
-          Li.lin([Labels.len(ls), M.Len(xs), rb, bound, U32.to_nat(lim)],
-            [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.v{3n}},
-             Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{3n}}, Li.Ex.v{4n}}],
-            Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{4n}, {==},
-            (h, (K.lt.le(bound, U32.to_nat(lim), hlim), {==}))))
+          L.le([Labels.len(ls), M.Len(xs), rb, bound, U32.to_nat(lim)], [L.F{L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.V{3n}},
+             L.F{L.P{L.C{1n}, L.V{3n}}, L.V{4n}}], L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{4n}, (h, (K.lt.le(bound, U32.to_nat(lim), hlim), {==}))))
       +h1 = labels.of.only(bs1, ls, xs, b1, lim, hlim1, def.bodies.only(sg, ifs, fd, s, d0), K.le.refl(b1))
       +eapp = Equal.trans(Lk.Labels,
         Lk.Labels.of(Ls.Funs.bodies(fs, bs2), ls),
@@ -2600,10 +2544,8 @@ def parts.step(m: Maybe<&2, Bk.Def>, +s: Nt.Side, +k: N.Key(), +sg: Nm.Trie<Nv.S
       %Equal.sym(Lk.Labels, Lk.Labels.of(Ls.Funs.bodies(fs, bs2), ls), Lk.Labels.of(bs2, Lk.Labels.of(bs1, ls)), eapp) :
         {Nat.is_le(Labels.len(_), bound) == True{} : Bool}
       ih(Lk.Labels.of(bs1, ls),
-        Li.lin([Labels.len(Lk.Labels.of(bs1, ls)), Labels.len(ls), M.Len(xs), rb, bound],
-          [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}},
-           Li.Hy{1n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}, Li.Ex.v{4n}}],
-          Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{3n}}, Li.Ex.v{4n}, {==}, (h1, (h, {==}))))
+        L.le([Labels.len(Lk.Labels.of(bs1, ls)), Labels.len(ls), M.Len(xs), rb, bound], [L.F{L.V{0n}, L.P{L.V{1n}, L.V{2n}}},
+           L.F{L.P{L.V{1n}, L.P{L.V{2n}, L.V{3n}}}, L.V{4n}}], L.P{L.V{0n}, L.V{3n}}, L.V{4n}, (h1, (h, {==}))))
 
 def parts.labs.le(hs: List<&2, Nt.Home>, +t: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +ifs: Nm.Trie<Bd.Iface>, +fd: Bool,
   +base: List<&2, Cd.Body>, +ls: Lk.Labels, +bound: Nat, +bb: Nat, +lim: U32,
@@ -2619,9 +2561,7 @@ def parts.labs.le(hs: List<&2, Nt.Home>, +t: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Si
     case Con{Nt.Home.def{+s, +k}, +rest} h:
       +rb = Nat.add(Homes.budget(rest, t), bb)
       +h2 : {Nat.is_le(Nat.add(Labels.len(ls), Nat.add(Home.budget(Nt.Home.def{s, k}, t), rb)), bound) == True{} : Bool} =
-        Li.lin([Labels.len(ls), Home.budget(Nt.Home.def{s, k}, t), Homes.budget(rest, t), bb, bound],
-          [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}}, Li.Ex.v{4n}}],
-          Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}, Li.Ex.v{4n}, {==}, (h, {==}))
+        L.le([Labels.len(ls), Home.budget(Nt.Home.def{s, k}, t), Homes.budget(rest, t), bb, bound], [L.F{L.P{L.V{0n}, L.P{L.P{L.V{1n}, L.V{2n}}, L.V{3n}}}, L.V{4n}}], L.P{L.V{0n}, L.P{L.V{1n}, L.P{L.V{2n}, L.V{3n}}}}, L.V{4n}, (h, {==}))
       parts.step(Nm.Trie.get(Bk.Def, k, t), s, k, sg, ifs, fd, Bp.Homes.parts(rest, t, Bd.Known{0n, sg, ifs, fd}), base, ls, bound, rb, lim, hlim, h2,
         +ls2 => hl2 => parts.labs.le(rest, t, sg, ifs, fd, base, ls2, bound, bb, lim, hlim, hbase, hl2))
 
@@ -2647,7 +2587,7 @@ def start.bodies.only(+sg: Nm.Trie<Nv.Sig>, +ifs: Nm.Trie<Bd.Iface>, +fd: Bool) 
     K.p2.fst(S.Blocks.only(bs, Nil{}), {Nat.is_le(C.Len(bs), 1n+Nat.add(0n, F.Code.funs(c))) == True{} : Bool},
       D.blocks(Fa.Code.flat(c, Fa.Place{Nt.Home.rt{}, ns}, Fa.Env.of([Fl.Atom.loc{0n}]), 1n, Nil{}, 1n+Rt.Rt.start()), Nt.Fn.rt{Rt.Rt.start()}, 1n, Nil{}, Nil{}, F.Code.funs(c), 0n,
         C.flat(c, Nt.Home.rt{}, ns, Fa.Env.of([Fl.Atom.loc{0n}]), 1n, Nil{}, 1n+Rt.Rt.start(), Nil{}, 0n, F.Code.funs(c), hc, F.env.of([Fl.Atom.loc{0n}], Nil{}, (Unit{}, Unit{})), (Unit{}, {==}),
-          Li.lin([F.Code.funs(c)], Nil{}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.v{0n}, {==}, {==})),
+          L.le([F.Code.funs(c)], Nil{}, L.P{L.V{0n}, L.C{0n}}, L.V{0n}, {==})),
         (Unit{}, {==})))
   %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(bs), Sl.Blocks.each(bs), Pe.start(Rt.Rt.start(), ns, c)) :
     Bodies.only(Ls.Funs.bodies(_, Nil{}), Nil{})
@@ -2743,11 +2683,8 @@ def cancel4.lt.if(c: Bool, +a: Nat, +b: Nat, ec: {Nat.is_lt(a, b) == c : Bool},
       e
     case False{} e:
       K.ff({Nat.is_lt(a, b) == True{} : Bool},
-        Li.lin([a, b],
-          [Li.Hy{4n, Li.Ex.v{1n}, Li.Ex.v{0n}},
-           Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.mul{4n, Li.Ex.v{0n}}}, Li.Ex.mul{4n, Li.Ex.v{1n}}}],
-          Li.Ex.k{1n}, Li.Ex.k{0n}, {==},
-          (K.lt.not(a, b, e), (K.lt.le(Nat.mul(4n, a), Nat.mul(4n, b), h), {==}))))
+        L.le([a, b], [L.W{4n, L.V{1n}, L.V{0n}},
+           L.F{L.P{L.C{1n}, L.M{4n, L.V{0n}}}, L.M{4n, L.V{1n}}}], L.C{1n}, L.C{0n}, (K.lt.not(a, b, e), (K.lt.le(Nat.mul(4n, a), Nat.mul(4n, b), h), {==}))))
 
 def cancel4.lt(+a: Nat, +b: Nat, h: {Nat.is_lt(Nat.mul(4n, a), Nat.mul(4n, b)) == True{} : Bool}) ->
   {Nat.is_lt(a, b) == True{} : Bool}:
@@ -2764,14 +2701,10 @@ def bound.lt.of(+a: U32, +b: U32, +c: U32, +d: U32, +lim: U32, +s: Nat, +x: Nat,
   +h4x : {Nat.is_lt(Nat.mul(4n, Nat.add(66n, Nat.add(x, 2000n))), Nat.mul(4n, U32.to_nat(lim))) == True{} : Bool} =
     %Equal.sym(Nat, Nat.mul(4n, U32.to_nat(lim)), U32.to_nat(d), hmul) : {Nat.is_lt(Nat.mul(4n, Nat.add(66n, Nat.add(x, 2000n))), _) == True{} : Bool}
     K.le.lt(Nat.mul(4n, Nat.add(66n, Nat.add(x, 2000n))), U32.to_nat(d),
-      Li.lin([x, s, U32.to_nat(b), U32.to_nat(c), U32.to_nat(d)],
-        [Li.Hy{1n, Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}},
-         Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{2n}},
-         Li.Hy{1n, Li.Ex.add{Li.Ex.k{8264n}, Li.Ex.v{2n}}, Li.Ex.v{3n}},
-         Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{3n}}, Li.Ex.v{4n}}],
-        Li.Ex.add{Li.Ex.k{1n}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{66n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{2000n}}}}},
-        Li.Ex.v{4n}, {==},
-        (h4, (hs, ((%ea : {Nat.is_le(Nat.add(_, U32.to_nat(b)), U32.to_nat(c)) == True{} : Bool};
+      L.le([x, s, U32.to_nat(b), U32.to_nat(c), U32.to_nat(d)], [L.F{L.M{4n, L.V{0n}}, L.V{1n}},
+         L.F{L.V{1n}, L.V{2n}},
+         L.F{L.P{L.C{8264n}, L.V{2n}}, L.V{3n}},
+         L.F{L.P{L.C{1n}, L.V{3n}}, L.V{4n}}], L.P{L.C{1n}, L.M{4n, L.P{L.C{66n}, L.P{L.V{0n}, L.C{2000n}}}}}, L.V{4n}, (h4, (hs, ((%ea : {Nat.is_le(Nat.add(_, U32.to_nat(b)), U32.to_nat(c)) == True{} : Bool};
           %hadd : {Nat.is_le(Nat.add(U32.to_nat(a), U32.to_nat(b)), _) == True{} : Bool}; K.le.refl(Nat.add(U32.to_nat(a), U32.to_nat(b)))),
           (K.lt.le(U32.to_nat(c), U32.to_nat(d), Q.lt.nat(c, d, hlt)), {==}))))))
   cancel4.lt(Nat.add(66n, Nat.add(x, 2000n)), U32.to_nat(lim), h4x)
@@ -2788,9 +2721,7 @@ def labels.fit.of(ls: Lk.Labels, +bound: Nat, +lim: U32,
   match ls hle:
     case Lk.Labels{_, +n} h:
       u32.lt.of(n, lim, K.le.lt(U32.to_nat(n), U32.to_nat(lim),
-        Li.lin([U32.to_nat(n), bound, U32.to_nat(lim)],
-          [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}],
-          Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.v{2n}, {==}, (h, (K.lt.le(bound, U32.to_nat(lim), hlim), {==})))))
+        L.le([U32.to_nat(n), bound, U32.to_nat(lim)], [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.C{1n}, L.V{1n}}, L.V{2n}}], L.P{L.C{1n}, L.V{0n}}, L.V{2n}, (h, (K.lt.le(bound, U32.to_nat(lim), hlim), {==})))))
 
 # Main theorems (abstracting Rt.Layout, Start.regs, and U32 limits)
 # -----------------------------------------------------------------
@@ -2811,12 +2742,9 @@ def base.labs.le.of(+rs: List<&2, Nt.Fun>, +sg: Nm.Trie<Nv.Sig>, +ifs: Nm.Trie<B
   %Equal.sym(Lk.Labels, Lk.Labels.of(Ls.Funs.bodies(rs, st), ls0), Lk.Labels.of(st, Lk.Labels.of(bs_rt, ls0)), eapp) :
     {Nat.is_le(Labels.len(_), bound) == True{} : Bool}
   +hrt = labels.of.count(bs_rt, ls0, bound, lim, hlim,
-    Li.lin([Labels.len(ls0), Bodies.labs(bs_rt), bound, 2000n],
-      [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{3n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{3n}}, Li.Ex.v{2n}}],
-      Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}, {==}, (hrt_le, (hle, {==}))))
+    L.le([Labels.len(ls0), Bodies.labs(bs_rt), bound, 2000n], [L.F{L.V{1n}, L.V{3n}}, L.F{L.P{L.V{0n}, L.V{3n}}, L.V{2n}}], L.P{L.V{0n}, L.V{1n}}, L.V{2n}, (hrt_le, (hle, {==}))))
   labels.of.only(st, Lk.Labels.of(bs_rt, ls0), Nil{}, bound, lim, hlim, start.bodies.only(sg, ifs, fd),
-    Li.lin([Labels.len(Lk.Labels.of(bs_rt, ls0)), bound],
-      [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.v{1n}, {==}, (hrt, {==})))
+    L.le([Labels.len(Lk.Labels.of(bs_rt, ls0)), bound], [L.F{L.V{0n}, L.V{1n}}], L.P{L.V{0n}, L.C{0n}}, L.V{1n}, (hrt, {==})))
 
 def base.labs.le(+y: Rt.Layout, +sg: Nm.Trie<Nv.Sig>, +ifs: Nm.Trie<Bd.Iface>, +fd: Bool, +ls0: Lk.Labels, +bound: Nat, +lim: U32,
   +hlim: {Nat.is_lt(bound, U32.to_nat(lim)) == True{} : Bool},
@@ -2843,16 +2771,14 @@ def two.bodies.fit(+b1: Cd.Body, +b2: Cd.Body, +bs0: List<&2, Cd.Body>, +bound: 
   +ls2 = Lk.Labels.of([b2], ls1)
   +hlim66 : {Nat.is_lt(66n, U32.to_nat(lim)) == True{} : Bool} =
     K.le.lt(66n, U32.to_nat(lim),
-      Li.lin([bound, U32.to_nat(lim)],
-        [Li.Hy{1n, Li.Ex.k{66n}, Li.Ex.v{0n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}],
-        Li.Ex.k{67n}, Li.Ex.v{1n}, {==}, (h66, (K.lt.le(bound, U32.to_nat(lim), hlim), {==}))))
+      L.le([bound, U32.to_nat(lim)], [L.F{L.C{66n}, L.V{0n}}, L.F{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}], L.C{67n}, L.V{1n}, (h66, (K.lt.le(bound, U32.to_nat(lim), hlim), {==}))))
   +hl1 : {Nat.is_le(Labels.len(ls1), 66n) == True{} : Bool} =
     labels.of.count([b1], Lk.Labels.new(), 66n, lim, hlim66,
       (%Equal.sym(Nat, Bodies.labs([b1]), 0n, hb1) : {Nat.is_le(Nat.add(66n, _), 66n) == True{} : Bool}; {==}))
   +hl2 : {Nat.is_le(Labels.len(ls2), 66n) == True{} : Bool} =
     labels.of.count([b2], ls1, 66n, lim, hlim66,
       (%Equal.sym(Nat, Bodies.labs([b2]), 0n, hb2) : {Nat.is_le(Nat.add(Labels.len(ls1), _), 66n) == True{} : Bool};
-       Li.lin([Labels.len(ls1)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{66n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.k{66n}, {==}, (hl1, {==}))))
+       L.le([Labels.len(ls1)], [L.F{L.V{0n}, L.C{66n}}], L.P{L.V{0n}, L.C{0n}}, L.C{66n}, (hl1, {==}))))
   +els = Equal.trans(Lk.Labels,
     Lk.Labels.of(Con{b1, Con{b2, bs0}}, Lk.Labels.new()),
     Lk.Labels.of(Con{b2, bs0}, ls1),
@@ -2887,12 +2813,10 @@ def source.labs.kn(+b1: Cd.Body, +b2: Cd.Body, +y: Rt.Layout,
   +hb = Homes.budget(hs, t)
   +bound = Nat.add(66n, Nat.add(hb, 2000n))
   +h4 : {Nat.is_le(Nat.mul(4n, hb), Pg.Form.size.defs(ds)) == True{} : Bool} =
-    Li.lin([hb, Defs.budget(ds), Pg.Form.size.defs(ds)],
-      [Li.Hy{4n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.mul{4n, Li.Ex.v{1n}}, Li.Ex.v{2n}}],
-      Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{2n}, {==}, (homes.budget.le(ds, hs, once), (defs.budget.le(ds), {==})))
+    L.le([hb, Defs.budget(ds), Pg.Form.size.defs(ds)], [L.W{4n, L.V{0n}, L.V{1n}}, L.F{L.M{4n, L.V{1n}}, L.V{2n}}], L.M{4n, L.V{0n}}, L.V{2n}, (homes.budget.le(ds, hs, once), (defs.budget.le(ds), {==})))
   +hlim = bound.lt.of(a, b, c, d, lim, Pg.Form.size.defs(ds), hb, ea, h4, few, hadd, hlt, hmul)
   +h66 : {Nat.is_le(66n, bound) == True{} : Bool} =
-    Li.lin([hb], Nil{}, Li.Ex.k{66n}, Li.Ex.add{Li.Ex.k{66n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{2000n}}}, {==}, {==})
+    L.le([hb], Nil{}, L.C{66n}, L.P{L.C{66n}, L.P{L.V{0n}, L.C{2000n}}}, {==})
   +base = Ls.Funs.bodies(Rt.Runtime.funs.of(y), Ls.Funs.bodies(Sl.Home.funs(Bp.Start.blocks(Bd.Known{0n, sg, ifs, fd})), Nil{}))
   +bs0 = Ls.Parts.bodies(Ss.Parts.native(Bp.Homes.parts(hs, t, Bd.Known{0n, sg, ifs, fd})), base)
   %Equal.sym(Bd.Known, kn, Bd.Known{0n, sg, ifs, fd}, ekn) :
@@ -2900,8 +2824,7 @@ def source.labs.kn(+b1: Cd.Body, +b2: Cd.Body, +y: Rt.Layout,
   two.bodies.fit(b1, b2, bs0, bound, lim, hb1, hb2, hlim, h66,
     +ls2 => hl2 => parts.labs.le(hs, t, sg, ifs, fd, base, ls2, bound, 2000n, lim, hlim,
       +ls0 => hl0 => base.labs.le(y, sg, ifs, fd, ls0, bound, lim, hlim, hl0),
-      Li.lin([Labels.len(ls2), hb], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.k{66n}}],
-        Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{2000n}}}, Li.Ex.add{Li.Ex.k{66n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{2000n}}}, {==}, (hl2, {==}))))
+      L.le([Labels.len(ls2), hb], [L.F{L.V{0n}, L.C{66n}}], L.P{L.V{0n}, L.P{L.V{1n}, L.C{2000n}}}, L.P{L.C{66n}, L.P{L.V{1n}, L.C{2000n}}}, (hl2, {==}))))
 
 def source.labs.at(+r0: Nat, +r1: Nat, +r2: Nat, +r3: Nat, +r4: Nat, +r5: Nat, +r6: Nat, +y: Rt.Layout,
   +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +pages: U32,

@@ -9,7 +9,7 @@ import ../../../Shared/shared.bend as Sd
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Naive/proofs/kit.bend as K
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as L
 import ../../Native/impl.bend as Nt
 import ../../Native/proofs/calc.bend as Nc
 import ../../Flow/impl.bend as Fl
@@ -184,9 +184,7 @@ def few.ok(z: Nt.Number, -x: R.Cx, +i: Nat, h: Big(D.K.num(z), x)) -> R.Few(z, x
       (+w, p) = h
       (e, l) = p
       +d = Nat.double(n)
-      (w, (e, Li.lin([d, Nat.double(d), Wo.one(D.K.nat(n)), w, Nat.double(i)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{3n}}],
-        Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}, {==},
-        (le.double(d), ((%Vw.nat.size(n) : Ki.Le(_, Wo.one(D.K.nat(n))); Ki.le.refl(Wo.one(D.K.nat(n)))), (l, {==}))))))
+      (w, (e, L.le([d, Nat.double(d), Wo.one(D.K.nat(n)), w, Nat.double(i)], [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.C{2n}, L.V{1n}}, L.V{2n}}, L.F{L.V{2n}, L.V{3n}}], L.V{0n}, L.P{L.V{3n}, L.V{4n}}, (le.double(d), ((%Vw.nat.size(n) : Ki.Le(_, Wo.one(D.K.nat(n))); Ki.le.refl(Wo.one(D.K.nat(n)))), (l, {==}))))))
     case Nt.Number.u32{_}:
       Unit{}
     case Nt.Number.word{_, _}:
@@ -519,12 +517,12 @@ def num.term(z: Nt.Number) -> R.True(Ks.Val.is_term(D.K.num(z))):
 def big.fst(+u: Cd.Val, +w: Cd.Val, -x: R.Cx, h: Big(Nu.Pair.of(u, w), x)) -> Big(u, x):
   (+n, p) = h
   (e, l) = p
-  (n, (e, Li.lin([Wo.one(u), Wo.one(w), n], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{0n}}}}}, Li.Ex.v{2n}}], Li.Ex.v{0n}, Li.Ex.v{2n}, {==}, (l, {==}))))
+  (n, (e, L.le([Wo.one(u), Wo.one(w), n], [L.F{L.P{L.C{4n}, L.P{L.V{0n}, L.P{L.C{2n}, L.P{L.V{1n}, L.C{0n}}}}}, L.V{2n}}], L.V{0n}, L.V{2n}, (l, {==}))))
 
 def big.snd(+u: Cd.Val, +w: Cd.Val, -x: R.Cx, h: Big(Nu.Pair.of(u, w), x)) -> Big(w, x):
   (+n, p) = h
   (e, l) = p
-  (n, (e, Li.lin([Wo.one(u), Wo.one(w), n], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{0n}}}}}, Li.Ex.v{2n}}], Li.Ex.v{1n}, Li.Ex.v{2n}, {==}, (l, {==}))))
+  (n, (e, L.le([Wo.one(u), Wo.one(w), n], [L.F{L.P{L.C{4n}, L.P{L.V{0n}, L.P{L.C{2n}, L.P{L.V{1n}, L.C{0n}}}}}, L.V{2n}}], L.V{1n}, L.V{2n}, (l, {==}))))
 
 # a number looks the same once the result has a name
 def prim.keeps(m: Maybe<&2, Fl.Val>, +t: Dr.Tab, +p: Nt.Prim, +s1: Dr.Sym, +s2: Dr.Sym, +s: Dr.Sym, -x: R.Cx, -env: Fl.Val, +r: D.Rho(), h: R.TabOk(t, x, env, r), -a: Nt.Number, n: Num(t, s, x, r, a)) ->

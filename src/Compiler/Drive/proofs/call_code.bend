@@ -6,7 +6,7 @@ import ../../../Shared/shared.bend as Sd
 import ../../Code/impl.bend as Cd
 import ../../Naive/spec.bend as Sp
 import ../../Naive/proofs/kit.bend as K
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as L
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Dr
 import ./den.bend as D
@@ -115,7 +115,7 @@ def list.words(+q: List<&2, Word(8n)>, +v: Cd.Val, +qs: Cd.Val) -> {Wo.one(Cd.Va
 
 def rest.few(+qs: Cd.Val, +q: List<&2, Word(8n)>, +v: Cd.Val, +f: Nat) -> Ki.Le(Nat.add(Wo.one(v), f), Nat.add(Wo.one(Cd.Val.con{Cd.Val.lab{q}, Cd.Val.con{v, qs}}), f)):
   %Equal.sym(Nat, Wo.one(Cd.Val.con{Cd.Val.lab{q}, Cd.Val.con{v, qs}}), 2n+Nat.add(Wo.one(v), Wo.in(qs)), list.words(q, v, qs)) : Ki.Le(Nat.add(Wo.one(v), f), Nat.add(_, f))
-  Li.lin([Wo.one(v), f, Wo.in(qs)], Nil{}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, Li.Ex.v{1n}}, {==}, {==})
+  L.le([Wo.one(v), f, Wo.in(qs)], Nil{}, L.P{L.V{0n}, L.V{1n}}, L.P{L.P{L.C{2n}, L.P{L.V{0n}, L.V{2n}}}, L.V{1n}}, {==})
 
 # a value and the rest of a list, in a frame, have at most as many words as the list
 def rest.words(-t1: Bool, qs: Cd.Val, +q: List<&2, Word(8n)>, +v: Cd.Val, +gs: List<&2, Cd.Frame>) ->
@@ -125,8 +125,7 @@ def rest.words(-t1: Bool, qs: Cd.Val, +q: List<&2, Word(8n)>, +v: Cd.Val, +gs: L
       +z = {Cd.Val.con{a, b} : Cd.Val}
       +f = Sp.Frames.words(gs)
       %Equal.sym(Nat, Wo.one(Cd.Val.con{Cd.Val.lab{q}, Cd.Val.con{v, z}}), 2n+Nat.add(Wo.one(v), Wo.in(z)), list.words(q, v, z)) : Ki.Le(Nat.add(Wo.one(v), 2n+Nat.add(Wo.all(Sy.one(z)), f)), Nat.add(_, f))
-      Li.lin([Wo.one(v), Wo.all(Sy.one(z)), Wo.one(z), f], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}}],
-        Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{2n}}}}, Li.Ex.v{3n}}, {==}, (Wo.all.one(z), {==}))
+      L.le([Wo.one(v), Wo.all(Sy.one(z)), Wo.one(z), f], [L.F{L.V{1n}, L.P{L.C{1n}, L.V{2n}}}], L.P{L.V{0n}, L.P{L.C{2n}, L.P{L.V{1n}, L.V{3n}}}}, L.P{L.P{L.C{2n}, L.P{L.V{0n}, L.P{L.C{2n}, L.V{2n}}}}, L.V{3n}}, (Wo.all.one(z), {==}))
     case Cd.Val.tup{+q0, +a, +b}:
       rest.few(Cd.Val.tup{q0, a, b}, q, v, Sp.Frames.words(gs))
     case Cd.Val.lab{+k}:
@@ -172,8 +171,7 @@ def first.call(+cx: Dr.Ctx, +d: Bool, +t1: Bool, +f0: Dr.Sym, +y: Dr.Sym, +p: Dr
   Ki.p4.use(R.TabOk(t, x, env, r), R.Went(Dr.Mode.goes(o2), x, 1n+n), R.Tasks(St.tasks(o2), r), {Dr.Mode.has_plain(o2) == R.Cx.plain(x) : Bool}, R.Act.is(Dr.St.call(cx, Dr.St{Dr.Run.app{d, f0, y}, fs2, t, o2}, d, f0, y), x, env), fr,
     tb => went => tk => pl => Ap.call.ok(cx, d, f0, y, fs2, t, o2, x, env, r, 1n+n, Cs.st.app(d, f0, y, fs2, t, o2, x, env, r, 1n+n, tb, gs2, rest.below(p, t1, fs, t, x, env, r, tb, gs, a, qs, dq), u, du, v, dv, k, went,
       Wo.held.by(x, 1n+n, 0n, Nat.add(Nat.add(Wo.one(u), l), Sp.Frames.words(gs)), 0n, Nat.add(Nat.add(Wo.one(u), Wo.one(v)), Sp.Frames.words(gs2)), m,
-        Li.lin([Wo.one(u), Wo.one(v), Sp.Frames.words(gs2), l, Sp.Frames.words(gs)], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}],
-          Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{3n}}, Li.Ex.v{4n}}, Li.Ex.k{0n}}, {==}, (rest.words(t1, qs, q, v, gs), {==}))), tk, pl), own, kc, w))
+        L.le([Wo.one(u), Wo.one(v), Sp.Frames.words(gs2), l, Sp.Frames.words(gs)], [L.F{L.P{L.V{1n}, L.V{2n}}, L.P{L.V{3n}, L.V{4n}}}], L.P{L.P{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.C{0n}}, L.P{L.P{L.P{L.V{0n}, L.V{3n}}, L.V{4n}}, L.C{0n}}, (rest.words(t1, qs, q, v, gs), {==}))), tk, pl), own, kc, w))
 
 # the same when the argument runs first
 def first.eval(+f0: Dr.Sym, +y: Dr.Sym, +p: Dr.Sym, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, fr: Framed(t, o, x, env, r, n), +gs: List<&2, Cd.Frame>, +a: St.Below(fs, x, r, gs),
@@ -212,7 +210,7 @@ def none.ok(+c: Cd.Code, +e: List<&2, Dr.Sym>, +f0: Dr.Sym, +fs: List<&2, Dr.Fr>
   (tk, pl) = n2
   A.ret.ok(x, Dr.Run.code{c, e}, fs, t, Dr.Mode.moved(o), f0, env, r, 1n+n, St.st.val(f0, fs, t, Dr.Mode.moved(o), x, env, r, 1n+n, tb, gs, a, u, du, k, went,
     Wo.held.by(x, 1n+n, 0n, Nat.add(Nat.add(Wo.one(u), 0n), Sp.Frames.words(gs)), 4n, R.Hands(u, gs), m,
-      Li.lin([Wo.one(u), Sp.Frames.words(gs)], Nil{}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.v{1n}}, Li.Ex.k{4n}}, {==}, {==})), tk, pl))
+      L.le([Wo.one(u), Sp.Frames.words(gs)], Nil{}, L.P{L.P{L.V{0n}, L.V{1n}}, L.C{0n}}, L.P{L.P{L.P{L.V{0n}, L.C{0n}}, L.V{1n}}, L.C{4n}}, {==})), tk, pl))
 
 # p0: the list of the arguments, which is ps
 def apply.ok(p0: Dr.Sym, +t1: Bool, +c: Cd.Code, +e: List<&2, Dr.Sym>, +cx: Dr.Ctx, +f0: Dr.Sym, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +nx: Ju.Next(t, o, x, env, r, n), +gs: List<&2, Cd.Frame>, +a: St.Below(fs, x, r, gs),

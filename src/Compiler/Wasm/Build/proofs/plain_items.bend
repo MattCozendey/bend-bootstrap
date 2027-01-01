@@ -14,7 +14,7 @@ import ../../../Names/impl.bend as Nm
 import ../../../Code/impl.bend as Cd
 import ../../../Naive/impl.bend as Nv
 import ../../../Naive/proofs/ghost.bend as Gh
-import ../../../Naive/proofs/lin.bend as Li
+import ../../../../Shared/proofs/lin.bend as L
 import ../../../Native/impl.bend as Nt
 import ../../../Flow/impl.bend as Fl
 import ../../../Flat/impl.bend as Fa
@@ -137,7 +137,7 @@ def load(qs: Wa.Qs(), +ds: List<&2, Bk.Def>, +r: List<&2, Nb.Part>, h: All(ds, q
       +q = Wa.Items(~De.Load, ds, rest, Bd.Defs.of(ds))
       +y = Wa.One(~De.Load, ds, s, Get(ds, k))
       +m = {Pla.Obj.load(o) : Nat}
-      Li.lin([p, q, m, Sz.Load(r), y], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{4n}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{1n}}, Li.Ex.v{3n}}, {==}, (load(rest, ds, Con{Nb.Part{Nt.Home.def{s, k}, o}, r}, a), (load.if(Gh.bod(El.Book.get(ds, k)), ds, s, k, o, x), {==})))
+      L.le([p, q, m, Sz.Load(r), y], [L.F{L.V{0n}, L.P{L.V{1n}, L.P{L.V{2n}, L.V{3n}}}}, L.F{L.V{2n}, L.V{4n}}], L.V{0n}, L.P{L.P{L.V{4n}, L.V{1n}}, L.V{3n}}, (load(rest, ds, Con{Nb.Part{Nt.Home.def{s, k}, o}, r}, a), (load.if(Gh.bod(El.Book.get(ds, k)), ds, s, k, o, x), {==})))
 
 def funs.if(q: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +s: Nt.Side, +k: Wa.Key(), +o: Ob.Obj, x: Its.if(q, ds, s, k, o)) -> {Nat.is_le(Lk.Obj.count(o), Wa.One(~De.Funs, ds, s, Get(ds, k))) == True{} : Bool}:
   match q:
@@ -160,7 +160,7 @@ def funs(qs: Wa.Qs(), +ds: List<&2, Bk.Def>, +r: List<&2, Nb.Part>, h: All(ds, q
       +q = Wa.Items(~De.Funs, ds, rest, Bd.Defs.of(ds))
       +y = Wa.One(~De.Funs, ds, s, Get(ds, k))
       +m = {Lk.Obj.count(o) : Nat}
-      Li.lin([p, q, m, Sz.Count(r), y], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{4n}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{1n}}, Li.Ex.v{3n}}, {==}, (funs(rest, ds, Con{Nb.Part{Nt.Home.def{s, k}, o}, r}, a), (funs.if(Gh.bod(El.Book.get(ds, k)), ds, s, k, o, x), {==})))
+      L.le([p, q, m, Sz.Count(r), y], [L.F{L.V{0n}, L.P{L.V{1n}, L.P{L.V{2n}, L.V{3n}}}}, L.F{L.V{2n}, L.V{4n}}], L.V{0n}, L.P{L.P{L.V{4n}, L.V{1n}}, L.V{3n}}, (funs(rest, ds, Con{Nb.Part{Nt.Home.def{s, k}, o}, r}, a), (funs.if(Gh.bod(El.Book.get(ds, k)), ds, s, k, o, x), {==})))
 
 def labs.if(q: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +s: Nt.Side, +k: Wa.Key(), +o: Ob.Obj, x: Its.if(q, ds, s, k, o)) -> {Nat.is_le(Sc.Trie.count(Ob.Place, Lk.Obj.labels(o)), Wa.One(~De.Labs, ds, s, Get(ds, k))) == True{} : Bool}:
   match q:
@@ -183,7 +183,7 @@ def labs(qs: Wa.Qs(), +ds: List<&2, Bk.Def>, +r: List<&2, Nb.Part>, h: All(ds, q
       +q = Wa.Items(~De.Labs, ds, rest, Bd.Defs.of(ds))
       +y = Wa.One(~De.Labs, ds, s, Get(ds, k))
       +m = {Sc.Trie.count(Ob.Place, Lk.Obj.labels(o)) : Nat}
-      Li.lin([p, q, m, Lb.Labs(r), y], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{4n}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{1n}}, Li.Ex.v{3n}}, {==}, (labs(rest, ds, Con{Nb.Part{Nt.Home.def{s, k}, o}, r}, a), (labs.if(Gh.bod(El.Book.get(ds, k)), ds, s, k, o, x), {==})))
+      L.le([p, q, m, Lb.Labs(r), y], [L.F{L.V{0n}, L.P{L.V{1n}, L.P{L.V{2n}, L.V{3n}}}}, L.F{L.V{2n}, L.V{4n}}], L.V{0n}, L.P{L.P{L.V{4n}, L.V{1n}}, L.V{3n}}, (labs(rest, ds, Con{Nb.Part{Nt.Home.def{s, k}, o}, r}, a), (labs.if(Gh.bod(El.Book.get(ds, k)), ds, s, k, o, x), {==})))
 
 def long.if(q: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +s: Nt.Side, +k: Wa.Key(), +o: Ob.Obj, x: Its.if(q, ds, s, k, o)) -> {Nat.is_le(12n+List.length(&2, Word(8n), k), Wa.One(~De.Long, ds, s, Get(ds, k))) == True{} : Bool}:
   match q:
@@ -206,7 +206,7 @@ def long(qs: Wa.Qs(), +ds: List<&2, Bk.Def>, +r: List<&2, Nb.Part>, h: All(ds, q
       +q = Wa.Items(~De.Long, ds, rest, Bd.Defs.of(ds))
       +y = Wa.One(~De.Long, ds, s, Get(ds, k))
       +m = {12n+List.length(&2, Word(8n), k) : Nat}
-      Li.lin([p, q, m, Na.Names(r), y], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{4n}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{1n}}, Li.Ex.v{3n}}, {==}, (long(rest, ds, Con{Nb.Part{Nt.Home.def{s, k}, o}, r}, a), (long.if(Gh.bod(El.Book.get(ds, k)), ds, s, k, o, x), {==})))
+      L.le([p, q, m, Na.Names(r), y], [L.F{L.V{0n}, L.P{L.V{1n}, L.P{L.V{2n}, L.V{3n}}}}, L.F{L.V{2n}, L.V{4n}}], L.V{0n}, L.P{L.P{L.V{4n}, L.V{1n}}, L.V{3n}}, (long(rest, ds, Con{Nb.Part{Nt.Home.def{s, k}, o}, r}, a), (long.if(Gh.bod(El.Book.get(ds, k)), ds, s, k, o, x), {==})))
 
 # Types
 # -----
@@ -257,10 +257,10 @@ def fit(+ds: List<&2, Bk.Def>, +qs: Wa.Qs(), +o: E.Once(qs), +a: All(ds, qs)) ->
   +n = Pg.Form.size.defs(ds)
   +ps = Wb.Items.parts(qs, Nil{})
   +t = Bd.Defs.of(ds)
-  (Li.lin([Sz.Load(ps), Wa.Items(~De.Load, ds, qs, t), Wa.Defs(~De.Load, ds, ds), n], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{0n}}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.mul{64n, Li.Ex.v{3n}}}], Li.Ex.v{0n}, Li.Ex.mul{64n, Li.Ex.v{3n}}, {==}, (load(qs, ds, Nil{}, a), (Wa.book(~De.Load, ds, ds, qs, o), (De.load.all(ds, ds), {==})))),
-    (Li.lin([Sz.Count(ps), Wa.Items(~De.Funs, ds, qs, t), Wa.Defs(~De.Funs, ds, ds), n], [Li.Hy{2n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{0n}}}, Li.Hy{2n, Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.mul{2n, Li.Ex.v{2n}}, Li.Ex.v{3n}}], Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.v{3n}, {==}, (funs(qs, ds, Nil{}, a), (Wa.book(~De.Funs, ds, ds, qs, o), (De.funs.all(ds, ds), {==})))),
-      (Li.lin([Lb.Labs(ps), Wa.Items(~De.Labs, ds, qs, t), Wa.Defs(~De.Labs, ds, ds), n], [Li.Hy{4n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{0n}}}, Li.Hy{4n, Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.mul{4n, Li.Ex.v{2n}}, Li.Ex.v{3n}}], Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{3n}, {==}, (labs(qs, ds, Nil{}, a), (Wa.book(~De.Labs, ds, ds, qs, o), (De.labs.all(ds, ds), {==})))),
-        (Li.lin([Na.Names(ps), Wa.Items(~De.Long, ds, qs, t), Wa.Defs(~De.Long, ds, ds), n], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{0n}}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.mul{2n, Li.Ex.v{3n}}}], Li.Ex.v{0n}, Li.Ex.mul{2n, Li.Ex.v{3n}}, {==}, (long(qs, ds, Nil{}, a), (Wa.book(~De.Long, ds, ds, qs, o), (De.long.all(ds, ds), {==})))),
+  (L.le([Sz.Load(ps), Wa.Items(~De.Load, ds, qs, t), Wa.Defs(~De.Load, ds, ds), n], [L.F{L.V{0n}, L.P{L.V{1n}, L.C{0n}}}, L.F{L.V{1n}, L.V{2n}}, L.F{L.V{2n}, L.M{64n, L.V{3n}}}], L.V{0n}, L.M{64n, L.V{3n}}, (load(qs, ds, Nil{}, a), (Wa.book(~De.Load, ds, ds, qs, o), (De.load.all(ds, ds), {==})))),
+    (L.le([Sz.Count(ps), Wa.Items(~De.Funs, ds, qs, t), Wa.Defs(~De.Funs, ds, ds), n], [L.W{2n, L.V{0n}, L.P{L.V{1n}, L.C{0n}}}, L.W{2n, L.V{1n}, L.V{2n}}, L.F{L.M{2n, L.V{2n}}, L.V{3n}}], L.M{2n, L.V{0n}}, L.V{3n}, (funs(qs, ds, Nil{}, a), (Wa.book(~De.Funs, ds, ds, qs, o), (De.funs.all(ds, ds), {==})))),
+      (L.le([Lb.Labs(ps), Wa.Items(~De.Labs, ds, qs, t), Wa.Defs(~De.Labs, ds, ds), n], [L.W{4n, L.V{0n}, L.P{L.V{1n}, L.C{0n}}}, L.W{4n, L.V{1n}, L.V{2n}}, L.F{L.M{4n, L.V{2n}}, L.V{3n}}], L.M{4n, L.V{0n}}, L.V{3n}, (labs(qs, ds, Nil{}, a), (Wa.book(~De.Labs, ds, ds, qs, o), (De.labs.all(ds, ds), {==})))),
+        (L.le([Na.Names(ps), Wa.Items(~De.Long, ds, qs, t), Wa.Defs(~De.Long, ds, ds), n], [L.F{L.V{0n}, L.P{L.V{1n}, L.C{0n}}}, L.F{L.V{1n}, L.V{2n}}, L.F{L.V{2n}, L.M{2n, L.V{3n}}}], L.V{0n}, L.M{2n, L.V{3n}}, (long(qs, ds, Nil{}, a), (Wa.book(~De.Long, ds, ds, qs, o), (De.long.all(ds, ds), {==})))),
           (lows(qs, ds, Nil{}, a, Unit{}), defs(qs, Nil{}, Unit{}))))))
 
 # One by one

@@ -11,7 +11,7 @@ import ../../Flow/impl.bend as Fl
 import ../../Runtime/impl.bend as Rt
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
-import ../../Runtime/proofs/gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ../../Runtime/proofs/gc_write.bend as Wr
 import ../../Runtime/proofs/gc_new.bend as Gn
 import ../../Runtime/proofs/gc_grow.bend as Gr
@@ -336,8 +336,8 @@ def cells.in(n: Nat, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +end: Nat, +e
     case 0n:
       Unit{}
     case 1n+(+p):
-      +lt = {L.lin([a, p, end], L.P{L.C{1n}, L.V{0n}}, L.V{2n}, [L.F{L.P{L.C{1n}, L.P{L.V{1n}, L.V{0n}}}, L.V{2n}}], (le, Unit{}), {==}) : Gc.Le(1n+a, end)}
-      ((Ft.below(a, end, c, L.lin([a, end], L.V{0n}, L.V{1n}, [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}], (lt, Unit{}), {==})),
+      +lt = {L.le([a, p, end], [L.F{L.P{L.C{1n}, L.P{L.V{1n}, L.V{0n}}}, L.V{2n}}], L.P{L.C{1n}, L.V{0n}}, L.V{2n}, (le, {==})) : Gc.Le(1n+a, end)}
+      ((Ft.below(a, end, c, L.le([a, end], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}], L.V{0n}, L.V{1n}, (lt, {==}))),
         (%Equal.sym(Bool, Nt.Mem.has(a, Hp.Eng.pages(g)), True{}, Ce.has.end(a, end, Hp.Eng.pages(g), e, lt)) : {Nt.Mem.load.if(_, m, a) == Some{Nt.Mem.get(m, a)} : Maybe<&2, Nt.Wd>}; {==})),
         cells.in(p, m, r, g, end, e, c, 1n+a, (%Equal.sym(Nat, Nat.add(p, 1n+a), 1n+Nat.add(p, a), K.add.succ(p, a)) : Gc.Le(_, end); le)))
 
@@ -380,7 +380,7 @@ def new.two(+y: Rt.Layout, +fine: Gc.Layout.fine(y), r: Gc.Regs, new: List<&2, G
 
 def aged.two(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +from: Nt.Wd, -to: Nt.Wd, +old: List<&2, Gc.Spot>, +hi: Nat, h: Gc.Regs.aged(from, to, old, Rt.Layout.old(y), hi), +a: Nat, +k: Nat, +some: Gc.Le(1n, k), has: Gc.Spots.has(old, a, k)) -> Gc.Le(2n, a):
   (_, (_, g)) = h
-  old.two(y, fine, a, L.fst(Gc.Le(Rt.Layout.old(y), a), Gc.Le(Nat.add(k, a), hi), Wr.aged.has(old, Rt.Layout.old(y), hi, Gc.Wd.place(from), a, k, some, g, has)))
+  old.two(y, fine, a, K.p2.fst(Gc.Le(Rt.Layout.old(y), a), Gc.Le(Nat.add(k, a), hi), Wr.aged.has(old, Rt.Layout.old(y), hi, Gc.Wd.place(from), a, k, some, g, has)))
 
 def old.start(+y: Rt.Layout, +fine: Gc.Layout.fine(y), r: Gc.Regs, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +fit: Gc.Regs.fit(y, r, new, old), +a: Nat, +k: Nat, +some: Gc.Le(1n, k), has: Gc.Spots.has(old, a, k)) -> Gc.Le(2n, a):
   match r fit:
@@ -597,20 +597,20 @@ def val.inner(v: Fl.Val) -> Inner(Re.Tree.of(v)):
 # the memory ends where a word can say
 def end.cap(-y: Rt.Layout, -q: Gc.Lim, -max: Nat, -r: Gc.Regs, +g: Hp.Eng, -new: List<&2, Gc.Spot>, -old: List<&2, Gc.Spot>, live: Hp.Live(y, q, max, r, g, new, old)) -> Ft.Cap(Gc.Pages.most(), Nat.mul(Hp.Eng.pages(g), Nt.Page.words())):
   ((_, (_, (_, (le, h)))), _) = live
-  Ft.cap.of(Gc.Pages.most(), Hp.Eng.pages(g), L.tr(Hp.Eng.pages(g), Hp.Eng.max(g), U32.to_nat(Gc.Pages.most()), le, Ft.upto.le(Hp.Eng.max(g), Gc.Pages.most(), h)))
+  Ft.cap.of(Gc.Pages.most(), Hp.Eng.pages(g), K.le.trans(Hp.Eng.pages(g), Hp.Eng.max(g), U32.to_nat(Gc.Pages.most()), le, Ft.upto.le(Hp.Eng.max(g), Gc.Pages.most(), h)))
 
 def inside.of(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Hp.Live(y, q, max, r, g, new, old), +t: Nt.Cell, +d: Bool, +xs: Gc.Tree, +k: List<&2, Word(8n)>, +n: Nat, +e: Bool, +a: Nat,
   +inner: Inner(Gc.Tree.cell{t, d, xs}), h: Open(y, m, r, t, d, xs, k, n, e, a)) -> Ash.Inside(Hp.State.of(m, r, g), Nt.Cell.ctor{k, n}, a):
   (+et, (_, (+ds, (len, (+some, (+pl, says)))))) = h
-  +two = {L.fst(Gc.Le(2n, a), Gc.Le(Nat.add(n, a), Gc.Regs.end(r)), pl) : Gc.Le(2n, a)}
-  +le = {L.snd(Gc.Le(2n, a), Gc.Le(Nat.add(n, a), Gc.Regs.end(r)), pl) : Gc.Le(Nat.add(n, a), Gc.Regs.end(r))}
+  +two = {K.p2.fst(Gc.Le(2n, a), Gc.Le(Nat.add(n, a), Gc.Regs.end(r)), pl) : Gc.Le(2n, a)}
+  +le = {K.p2.snd(Gc.Le(2n, a), Gc.Le(Nat.add(n, a), Gc.Regs.end(r)), pl) : Gc.Le(Nat.add(n, a), Gc.Regs.end(r))}
   +end = {Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}
   +cap = {end.cap(y, q, max, r, g, new, old, live) : Ft.Cap(Gc.Pages.most(), end)}
   +pg = Gr.live.pages(y, q, max, r, g, new, old, live)
   +le1 = {(%pg : Gc.Le(Nat.add(n, a), _); le) : Gc.Le(Nat.add(n, a), end)}
   +ws = {(%et : Inner(Gc.Tree.cell{_, d, xs}); inner) : Wholes(xs)}
-  (Hp.Mem.words(n, m, a), ((some, Ft.below(n, end, cap, L.lin([n, a, end], L.V{0n}, L.V{2n}, [L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}], (le1, Unit{}), {==}))), (len,
-    ((two, Ft.below(a, end, cap, L.lin([n, a, end], L.V{1n}, L.V{2n}, [L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}], (le1, Unit{}), {==}))),
+  (Hp.Mem.words(n, m, a), ((some, Ft.below(n, end, cap, L.le([n, a, end], [L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}], L.V{0n}, L.V{2n}, (le1, {==})))), (len,
+    ((two, Ft.below(a, end, cap, L.le([n, a, end], [L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}], L.V{1n}, L.V{2n}, (le1, {==})))),
       (cells.in(n, m, r, g, end, {==}, cap, a, le1), says.values(ds, xs, Hp.Mem.words(n, m, a), ws, says))))))
 
 # no leaf is a pointer
@@ -676,7 +676,7 @@ def row.of(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Gc.Reg
   h: Open(y, m, r, t, d, xs, k, n, True{}, a)) -> {Gc.Tree.cell{t, d, xs} == A.Row.tree(A.Sh{k, n, True{}}, w) : Gc.Tree}:
   (+lw, +sc) = row
   (et, (ed, (+ds, (+len, (_, (pl, says)))))) = h
-  +le = {L.snd(Gc.Le(2n, a), Gc.Le(Nat.add(n, a), Gc.Regs.end(r)), pl) : Gc.Le(Nat.add(n, a), Gc.Regs.end(r))}
+  +le = {K.p2.snd(Gc.Le(2n, a), Gc.Le(Nat.add(n, a), Gc.Regs.end(r)), pl) : Gc.Le(Nat.add(n, a), Gc.Regs.end(r))}
   +end = {Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}
   +cap = {end.cap(y, q, max, r, g, new, old, live) : Ft.Cap(Gc.Pages.most(), end)}
   +pg = Gr.live.pages(y, q, max, r, g, new, old, live)
