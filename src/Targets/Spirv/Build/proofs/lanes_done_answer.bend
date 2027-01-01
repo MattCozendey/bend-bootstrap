@@ -125,7 +125,7 @@ def close(+two: Nat, +free: Bool, +most: U32, +x: Maybe<&2, Nat>, +m: Mm.Buffers
   +v = {Fr.Given(u, a, q, d) : Mm.Buffers}
   +w = {Sv.Spirv.with_control(v, 4, q) : Mm.Buffers}
   +m2 = {Gi.Way(m, a, q, d) : Mm.Buffers}
-  +pt = {K.p2.fst(N.Break.puts(m, m2, two), Fo.Answers(True{}, Bg.Most(), m, m2), ho) : N.Break.puts(m, m2, two)}
+  +pt = {K.p2.fst(N.Break.puts(m, m2, two), N.Served.low(m, m2), K.p2.fst(Gc.And(N.Break.puts(m, m2, two), N.Served.low(m, m2)), Fo.Answers(True{}, Bg.Most(), m, m2), ho)) : N.Break.puts(m, m2, two)}
   +g2 = {ground.host(two, m, m2, pt, p1, p2, g) : Ds.Ground(m2)}
   (a, (y, (w, (m2, (((la, l0), ((p, pu), (u3, u4))), ((Fr.grow(d, u, a, p, y, q, x, most, la, ed, page.of(u, a, p, d, lp, ed, pu), eq), zero.before(w, Ds.zero.of(two, True{}, True{}, m2, Gi.Real(u, a, q, d), g2, bd))),
     ((ho, fl), ((g2, zero.host(two, m, m2, pt)), bd))))))))
