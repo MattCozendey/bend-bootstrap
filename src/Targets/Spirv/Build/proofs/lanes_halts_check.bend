@@ -7,7 +7,6 @@
 import Base
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Compiler/Native/impl.bend as Nt
-import ../../../../Compiler/Native/proofs/view.bend as Nv
 import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
@@ -125,7 +124,7 @@ def start.past(+start: Nat, +lim: Nat, +base: Nat, +od: Nat, +r: Gc.Regs, +ly: S
   ((a, _), _) = h
   a
 
-def made.at(+g: N.Prog, +q: Ss.Fix, +m: Mem(), +c: Mem(), +shown: Spots(), +notes: Spots(), +ss: Lanes(), +v: Mm.Buffers, +mo: U32, +d: Ss.Call, +b: Nat, +far: Nat, +nb: Mn.Near(b), +bf: Gc.Le(b, far), +ln: Gc.Le(far, Nv.Wds.length(m)), +wm: Lw.Words(m, N.Prog.nums(g), N.Prog.marks(g), v, 1, 0n),
+def made.at(+g: N.Prog, +q: Ss.Fix, +m: Mem(), +c: Mem(), +shown: Spots(), +notes: Spots(), +ss: Lanes(), +v: Mm.Buffers, +mo: U32, +d: Ss.Call, +b: Nat, +far: Nat, +nb: Mn.Near(b), +bf: Gc.Le(b, far), +ln: Om.Reaches(v, far), +wm: Lw.Words(m, N.Prog.nums(g), N.Prog.marks(g), v, 1, 0n),
   +st: Rs.Parts(shown, notes, m, c), +at: N.Check.at(g, q, S.Cells{c, shown, notes, ss}, v, Some{d}, b), +kp: N.Check.kept(N.Prog.layout(g), Some{d}, b, mo, S.Cells{c, shown, notes, ss}), ho: N.Hole.now(v, N.Prog.two(g), b, mo, S.Cells{c, shown, notes, ss}), la: S.Link.is(v, N.Prog.two(g), G.At.last(), 0),
   re: N.Root.rests(ss, N.Prog.layout(g), N.Prog.two(g), v, mo, Some{d}, b), ro: N.Root.room(Some{d}, ss, N.Prog.layout(g), N.Prog.two(g), v, b), to: Told(g, c, v, b)) -> Made(g, q, m, c, shown, notes, ss, v, mo, d):
   (+lw, (+sk, _)) = st
@@ -139,7 +138,7 @@ def made.at(+g: N.Prog, +q: Ss.Fix, +m: Mem(), +c: Mem(), +shown: Spots(), +note
   +ob = {Gt.held.old(g, q, c, v, d, b, hd) : Gc.Le(old, b)}
   +kb = {E.part.le(old, t, b, le, ob, M.le.or(old, t)) : Gc.Le(Nat.add(k, old), b)}
   +nw = {Om.spot(2n, Rt.Bottom.frame(), m, c, old, k, lw) : {Hp.Mem.words(2n, o, Rt.Bottom.frame()) == Hp.Mem.words(2n, c, Rt.Bottom.frame()) : Mem()}}
-  (k, (Om.words(m, c, old, k, N.Prog.nums(g), N.Prog.marks(g), v, K.le.trans(Nat.add(k, old), b, Nv.Wds.length(m), kb, K.le.trans(b, far, Nv.Wds.length(m), bf, ln)), wm, wt),
+  (k, (Om.words.to(m, c, old, k, far, N.Prog.nums(g), N.Prog.marks(g), v, K.le.trans(Nat.add(k, old), b, far, kb, bf), ln, wm, wt),
     ((b, (E.check(g, q, o, shown, notes, ss, v, d, b, held(g, q, m, c, v, d, b, t, lt, le, nb, lw, hd)), (kept(y, d, b, mo, c, o, shown, notes, ss, Rs.same(shown, o, c, Om.stay(shown, m, c, old, k, sk)), nw, kp), (ho, (la, (re, (ro, told(g, d, m, c, shown, notes, ss, v, mo, b, t, lt, le, wt)))))))),
       Gt.past.less(ss, Nat.add(k, old), b, kb, pa))))
 
@@ -148,7 +147,7 @@ def past.of(+y: Rt.Layout, +d: Ss.Call, +b: Nat, +mo: U32, +c: Mem(), +shown: Sp
   a
 
 # LEMMA
-def made(+g: N.Prog, +q: Ss.Fix, +m: Mem(), +c: Mem(), +shown: Spots(), +notes: Spots(), +start: Nat, +lim: Nat, +base: Nat, +od: Nat, +r: Gc.Regs, +ly: S.Lay, +rest: Lanes(), +v: Mm.Buffers, +mo: U32, +d: Ss.Call, +ns: Mn.Near(start), +ln: Gc.Le(start, Nv.Wds.length(m)), +wm: Lw.Words(m, N.Prog.nums(g), N.Prog.marks(g), v, 1, 0n),
+def made(+g: N.Prog, +q: Ss.Fix, +m: Mem(), +c: Mem(), +shown: Spots(), +notes: Spots(), +start: Nat, +lim: Nat, +base: Nat, +od: Nat, +r: Gc.Regs, +ly: S.Lay, +rest: Lanes(), +v: Mm.Buffers, +mo: U32, +d: Ss.Call, +ns: Mn.Near(start), +ln: Om.Reaches(v, start), +wm: Lw.Words(m, N.Prog.nums(g), N.Prog.marks(g), v, 1, 0n),
   +st: N.Stay(Con{Se.Bottom(), List.append(&2, Gc.Spot, shown, notes)}, m, c), h: N.Check.now(g, q, S.Cells{c, shown, notes, Con{S.Lane{0n, S.Space{start, lim, base, od, r, ly}}, rest}}, v, mo, Some{d})) -> Made(g, q, m, c, shown, notes, Con{S.Lane{0n, S.Space{start, lim, base, od, r, ly}}, rest}, v, mo, d):
   (+b, (+at, (+kp, (ho, (la, (re, (ro, to))))))) = h
   +ss = {Con{S.Lane{0n, S.Space{start, lim, base, od, r, ly}}, rest} : Lanes()}
