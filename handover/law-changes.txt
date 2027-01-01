@@ -1689,4 +1689,4 @@ R19 Step.says of src/Targets/Spirv/Build/proofs/lanes_says.bend (inner; proofs o
     Why  A call at the depth 0 saves in the words 64 and 65 where it comes back to. Turn.out calls Rt.alloc and Rt.run at the depth 0, so Takes.law and First.law of lanes_done_parts.bend were false with the old text.
     Who needs that the words stay  nobody at the depth 0: from the first call of a turn on the depth is 1 or more, and there the rule is the old one. Each user takes the weaker rule now (LEMMA may.first).
     Gone  lanes_part_start.bend, which said that the old text is false.
-    Judged  the 128 files whose defs reach Step.says or a changed def: 0 refused.
+    Judged  the 128 files whose defs reach Step.says or a changed def, over several states of the base: 0 refused. UNFINISHED after the last merge of the base: of the users that it changed, only lanes_behind_goes, lanes_behind_clean, lanes_boots and lanes_behind_jump are judged again there (0 refused). lanes_behind_free has no result (too much memory).

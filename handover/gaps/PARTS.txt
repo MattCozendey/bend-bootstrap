@@ -53,3 +53,8 @@ MINE
   By reading, not as closed terms. What broke is in the list above; for the last three the premises say enough (S.Arrays.at, N.Rested, and the rule lets a lane store the word 0).
 
 When OTHER, NO OWNER and MINE hold and the numbers are made, 4 laws close: Said.law, Takes.law, First.law and Done.behind.law.
+
+STATE OF THE WORK (stopped here, UNFINISHED)
+  Open: all the premises under MINE. None of them is begun.
+  Judged before the last merge of the base, 0 refused: lanes_part_op, asks, asks_goes, asks_law, back, behind, call, ran, step, turn, whole. Not judged again after it.
+  Number 19: see R19 of handover/law-changes.txt for what is not judged again.
