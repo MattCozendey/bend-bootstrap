@@ -293,8 +293,8 @@ def exit.on(q: Tr.Acts(), +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +zh: S.Cpu, +vh
       exit.on(rest, g, d1, y, zh, vh, o, h)
     case Con{Tr.Act.bulk{+d3, +w}, +rest} Tuple{+d1, Tuple{+y, Tuple{+gs, Tuple{s, _}}}}:
       Ov.exit.bulk(N.Exits(zh, vh), N.Prog.two(g), d, v, d1, y, gs, d3, w, x, s)
-    case Con{Tr.Act.host{+w}, +rest} Tuple{+d1, Tuple{+y, Tuple{+gs, Tuple{Tuple{Tuple{+a, _}, s}, Tuple{_, h}}}}}:
-      exit.on(rest, g, d1, y, zh, vh, Ov.exit.host(d1, v, y, Ov.host.code(v, y, N.Prog.two(g), s), (%Equal.sym(S.Cpu, d1, d, a) : N.Exits(_, v); x)), h)
+    case Con{Tr.Act.host{+w}, +rest} Tuple{+d1, Tuple{+y, Tuple{+gs, Tuple{Tuple{Tuple{+a, _}, +s}, Tuple{_, h}}}}}:
+      exit.on(rest, g, d1, y, zh, vh, Ov.exit.host(d1, v, y, Ov.host.code(v, y, N.Prog.two(g), s), Ov.host.open(v, y, N.Prog.two(g), s), (%Equal.sym(S.Cpu, d1, d, a) : N.Exits(_, v); x)), h)
 
 def ret.on(q: Tr.Acts(), +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +zh: S.Cpu, +vh: Mm.Buffers, r: Ov.Ret(d, v), h: Ov.Ups(q, N.Prog.two(g), d, v, zh, vh)) -> Over(zh, vh):
   match q h:

@@ -889,3 +889,15 @@ S. OFFERS THAT HAVE NO CALL BESIDE (src/Targets/Spirv/Build/proofs, proofs only)
     Why  Next.law counts the turn that does this return, and a walk goes on only from the word 0. The end comes from the machine after its steps, and there a question of the program may still be open: then the answer of the
          host is one more step of the same way, and the end is behind it.
     Who gives it: Turns.law. Who uses it: the step to the next call (Ca.Next.law).
+
+ W18 N.Exits of src/Targets/Spirv/Build/proofs/lanes_now.bend: the machine is behind the run of the program, on its way to say the status to the host (proofs only; the program did not change). It was FALSE of the last turn.
+    old  the machine is in no call, and the instruction at its place is a load, a test, or one for the host
+    new  that, or it is in no call and the word 0 is 5
+    Why  when there is no more memory, the last instruction of Turn.out says 5 to the host. Behind it there is no instruction of Turn.out: there the next function begins (Rt.done), with the number of its words, 2, which is the number of another
+         operation. So Next.law was false of this turn. No turn starts from the status 5, so nothing else changes.
+    Who gives it: Past.law of lanes_solo_result.bend. Who uses it: the walk of the first lane (N.Rests).
+
+ W19 Next.law and Stepped of src/Targets/Spirv/Build/proofs/lanes_solo_call.bend: MORE IS SAID.
+    old  one turn behind a call leaves a status, and the machine is in the call or at the next one
+    new  the same, and with the status 6 the turn of the program that starts at s is stuck in Flow too (Six)
+    Why  the end of a dispatch has to say it (X.Asked.by of lanes_x2.bend).

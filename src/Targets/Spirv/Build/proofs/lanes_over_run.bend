@@ -168,9 +168,22 @@ def turn.keeps(+vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +pc: U32, +
     Equal.trans(R.End(), R.Then(R.Run(Ks.Turn.head(), 0, 0, vs, v), Ks.Turn.sw(), 0, 0), R.Run(Ma.Turn(), 0, 0, vs, v), Some{Me.St{ws, u}}, Equal.sym(R.End(), R.Run(Ma.Turn(), 0, 0, vs, v), R.Then(R.Run(Ks.Turn.head(), 0, 0, vs, v), Ks.Turn.sw(), 0, 0), Ts.turn.split(vs, v)), run),
     +xs => +y => +h => +q => sw.keeps(xs, y, ws, u, n, (%Equal.sym(U32, n, U32.and(k, 127), Ce.u32.and.assoc(k, 255, 127)) : Nums(_); e), La.stays(Ks.Turn.head(), 0, 0, Ma.Sp(), 0, vs, v, xs, y, {==}, h, hs), code.is(xs, y, U32.and(k, 255), head.code(vs, v, pc, k, xs, y, fits.full(vs, full), hp, r, h)), q))
 
+# no status is two
+def five.not(-X: Type, +v: Mm.Buffers, +q: U32, +n: {U32.is_eq(5, q) == False{} : Bool}, +a: S.Control.is(v, 0, 5), +b: S.Control.is(v, 0, q)) -> X:
+  K.ft(X, (%Equal.sym(U32, 5, q, K.some.inj(U32, 5, q, Equal.trans(Mu(), Some{5}, Me.Read(v, 0, 0), Some{q}, Equal.sym(Mu(), Me.Read(v, 0, 0), Some{5}, a), b))) : {U32.is_eq(5, _) == False{} : Bool}; n))
+
+def five.open(-X: Type, +v: Mm.Buffers, +a: S.Control.is(v, 0, 5), h: N.Status.open(v)) -> X:
+  match h:
+    case Inl{+b}:
+      five.not(X, v, 0, {==}, a, b)
+    case Inr{+b}:
+      five.not(X, v, 4, {==}, a, b)
+
 def exit.turn(+two: Nat, d: S.Cpu, +v: Mm.Buffers, d2: S.Cpu, +u: Mm.Buffers, +gs: N.Halfs(), h: N.Exits(d, v), s: Tr.Step(Tr.Act.turn{}, two, d, v, d2, u, gs)) -> Below(d2):
   match d d2 h s:
-    case S.Cpu{+pc, +fp, +alt, +sp, +acc} S.Cpu{+p2, +f2, +a2, +s2, +c2} Tuple{+e1, Tuple{+k, Tuple{+r, +e}}} Tuple{+vs, Tuple{+ws, Tuple{Tuple{+full, Tuple{Tuple{+a, Tuple{_, Tuple{_, Tuple{+b, _}}}}, _}}, Tuple{Tuple{_, +run}, Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{+c, _}}}}, _}}}}}:
+    case S.Cpu{_, _, _, _, _} S.Cpu{+p2, +f2, +a2, +s2, +c2} Tuple{_, Inl{+o}} Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{Tuple{+z, _}, _}, _}}}}:
+      five.not(Below(S.Cpu{p2, f2, a2, s2, c2}), v, 0, {==}, o, z)
+    case S.Cpu{+pc, +fp, +alt, +sp, +acc} S.Cpu{+p2, +f2, +a2, +s2, +c2} Tuple{+e1, Inr{Tuple{+k, Tuple{+r, +e}}}} Tuple{+vs, Tuple{+ws, Tuple{Tuple{+full, Tuple{Tuple{+a, Tuple{_, Tuple{_, Tuple{+b, _}}}}, _}}, Tuple{Tuple{_, +run}, Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{+c, _}}}}, _}}}}}:
       Tr.at.one(s2, 0, Me.At(U32, ws, Ma.Sp(), 0), c, turn.keeps(vs, v, ws, u, pc, k, full, a, (%e1 : La.V(vs, Ma.Sp(), _); b), r, e, run))
 
 def exit.far(-X: Type, +k: U32, +n: U32, +ne: {U32.is_eq(Ma.Op.number(Ma.Op.go{}), n) == False{} : Bool}, +nn: {U32.is_eq(n, n) == True{} : Bool}, +e: {U32.and(k, 127) == n : U32}, +m: {U32.and(k, 127) == Ma.Op.number(Ma.Op.go{}) : U32}) -> X:
@@ -187,7 +200,9 @@ def exit.marked(-X: Type, +k: U32, e: N.Exits.op(k), +m: {U32.and(k, 127) == Ma.
 
 def exit.bulk(-X: Type, +two: Nat, d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +u: Mm.Buffers, +gs: N.Halfs(), +d3: S.Cpu, +w: Mm.Buffers, h: N.Exits(d, v), s: Tr.Step(Tr.Act.bulk{d3, w}, two, d, v, d2, u, gs)) -> X:
   match d h s:
-    case S.Cpu{+pc, +fp, +alt, +sp, +acc} Tuple{_, Tuple{+k, Tuple{+r, +e}}} Tuple{_, Tuple{+vs, Tuple{+ws, Tuple{Tuple{_, Tuple{Tuple{+a, _}, _}}, Tuple{Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{+p2, Tuple{+k2, Tuple{+a2, Tuple{+r2, Tuple{+m, _}}}}}}, _}}}, _}}}}}:
+    case S.Cpu{_, _, _, _, _} Tuple{_, Inl{+o}} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{_, Tuple{Tuple{+z, _}, _}}}, _}}}}}:
+      five.not(X, v, 0, {==}, o, z)
+    case S.Cpu{+pc, +fp, +alt, +sp, +acc} Tuple{_, Inr{Tuple{+k, Tuple{+r, +e}}}} Tuple{_, Tuple{+vs, Tuple{+ws, Tuple{Tuple{_, Tuple{Tuple{+a, _}, _}}, Tuple{Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{+p2, Tuple{+k2, Tuple{+a2, Tuple{+r2, Tuple{+m, _}}}}}}, _}}}, _}}}}}:
       +ep = {Tr.at.one(p2, pc, Me.At(U32, vs, Ma.Pc(), 0), a2, a) : {p2 == pc : U32}}
       +ek = {Tr.at.one(k2, k, Me.Read(v, 3, pc), (%ep : {Me.Read(v, 3, _) == Some{k2} : Mu()}; r2), r) : {k2 == k : U32}}
       exit.marked(X, k, e, (%ek : {U32.and(_, 127) == Ma.Op.number(Ma.Op.go{}) : U32}; m))
@@ -200,10 +215,12 @@ def ret.host(d: S.Cpu, +v: Mm.Buffers, +w: Mm.Buffers, +e3: {Mm.Buffers.at(w, 3)
     case S.Cpu{+pc, _, _, _, _} Tuple{e1, Tuple{+k, Tuple{+r, e}}}:
       (e1, (k, (Bk.told(w, v, pc, k, e3, r), e)))
 
-def exit.host(d: S.Cpu, +v: Mm.Buffers, +w: Mm.Buffers, +e3: {Mm.Buffers.at(w, 3) == Mm.Buffers.at(v, 3) : Maybe<&2, Mm.Buffer>}, h: N.Exits(d, v)) -> N.Exits(d, w):
+def exit.host(d: S.Cpu, +v: Mm.Buffers, +w: Mm.Buffers, +e3: {Mm.Buffers.at(w, 3) == Mm.Buffers.at(v, 3) : Maybe<&2, Mm.Buffer>}, +op: N.Status.open(v), h: N.Exits(d, v)) -> N.Exits(d, w):
   match d h:
-    case S.Cpu{+pc, _, _, _, _} Tuple{e1, Tuple{+k, Tuple{+r, e}}}:
-      (e1, (k, (Bk.told(w, v, pc, k, e3, r), e)))
+    case S.Cpu{+pc, _, _, +sp, _} Tuple{+e1, Inl{+o}}:
+      five.open(Gc.And({sp == 0 : U32}, Gc.Alt(S.Control.is(w, 0, 5), Hp.Ex(U32, k => Gc.And({Me.Read(w, 3, pc) == Some{k} : Mu()}, N.Exits.op(k))))), v, o, op)
+    case S.Cpu{+pc, _, _, _, _} Tuple{e1, Inr{Tuple{+k, Tuple{+r, e}}}}:
+      (e1, Inr{(k, (Bk.told(w, v, pc, k, e3, r), e))})
 
 def host.code(+v: Mm.Buffers, +w: Mm.Buffers, +two: Nat, h: N.Break.puts(v, w, two)) -> {Mm.Buffers.at(w, 3) == Mm.Buffers.at(v, 3) : Maybe<&2, Mm.Buffer>}:
   match h:
@@ -309,8 +326,8 @@ def exit.not(q: Tr.Acts(), -X: Type, +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +zh:
       exit.not(rest, X, g, d1, y, zh, vh, z2, u, o, h, st, en)
     case Con{Tr.Act.bulk{+d3, +w}, +rest} Tuple{+d1, Tuple{+y, Tuple{+gs, Tuple{s, _}}}}:
       exit.bulk(X, N.Prog.two(g), d, v, d1, y, gs, d3, w, x, s)
-    case Con{Tr.Act.host{+w}, +rest} Tuple{+d1, Tuple{+y, Tuple{+gs, Tuple{Tuple{Tuple{+a, _}, s}, Tuple{_, h}}}}}:
-      exit.not(rest, X, g, d1, y, zh, vh, z2, u, exit.host(d1, v, y, host.code(v, y, N.Prog.two(g), s), (%Equal.sym(S.Cpu, d1, d, a) : N.Exits(_, v); x)), h, st, en)
+    case Con{Tr.Act.host{+w}, +rest} Tuple{+d1, Tuple{+y, Tuple{+gs, Tuple{Tuple{Tuple{+a, _}, +s}, Tuple{_, h}}}}}:
+      exit.not(rest, X, g, d1, y, zh, vh, z2, u, exit.host(d1, v, y, host.code(v, y, N.Prog.two(g), s), host.open(v, y, N.Prog.two(g), s), (%Equal.sym(S.Cpu, d1, d, a) : N.Exits(_, v); x)), h, st, en)
 
 def ret.not(q: Tr.Acts(), -X: Type, +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +zh: S.Cpu, +vh: Mm.Buffers, +z2: S.Cpu, +u: Mm.Buffers, r: Ret(d, v), h: Ups(q, N.Prog.two(g), d, v, zh, vh), +st: Tr.Step(Tr.Act.turn{}, N.Prog.two(g), zh, vh, z2, u, Nil{}), +en: {N.Enters(g, z2) == True{} : Bool}) -> X:
   match q h:
