@@ -448,6 +448,12 @@ J14 (Turns.law) Arrives at the next call and Ends at an end before it (lanes_tur
     c) Next.call, Next.end and what they use are those of lanes_block.bend. lanes_turns.bend had a second copy, with the same text.
     d) Call of lanes_road.bend: the lane comes to the next call, or a collection was on the way (Returned). After a collection it may have fewer watched frames, and then Next is false.
     Judged: lanes_there 1459, lanes_road_law (LEMMA road: Road.law from Turns.law, Kept.next.law and Done.law) 4031 found, 0 refused, 0 unknown.
+ J28 Hop of lanes_meets.bend, Ends.call of seen_law/lanes_block.bend, lanes_kept_rule.bend and lanes_kept_next.bend, Round of seen/sim_round.bend and kept_ends.bend: MORE IS SAID.
+    new  Keeps(bs, c) of src/Compiler/Select/proofs/sim_below.bend, new: the step of the call c has the frames below c, and maybe some above them.
+       Why  The state says what the lane noted on top of the frames of its call (N.Noted.fine, T.Entries.fine). For c = eval of a value that is there, the step gives the value to the top frame, and that frame is gone. The lane does this by a pass
+            (Goes.over), never by Flow steps to a state (Goes), and the text did not say so.
+       Who gives it: next of seen/sim_rkit.bend (the two states that it has hold one frame above those of c), and block.there of seen_law/lane_law.bend (a block starts on the frames of c).
+    Judged: seen/sim_rcall 2519, seen/sim_reval 2480, kept_ends 1314, lanes_road_law 3820, lanes_kept_next 1776, lanes_next_way 988 found, 0 refused, 0 unknown. seen_law/lane_law and lanes_kept_rule: the 17 and 20 defs that were refused before, no other.
 
 K. THE FRAME THAT A LANE HAS SAVED (src/Targets/Spirv/Build/proofs/lanes_state.bend, lanes_now.bend, lanes_first.bend, lanes_next_call.bend, lanes_joins_law.bend)
  K1 The five states in which a lane has begun its work and has saved its registers: MORE IS SAID. Lane.goes.far, Lane.leaves, Lane.comes.far, Lane.gathers.far, Halts.body of lanes_now.bend, and Solo of lanes_first.bend.

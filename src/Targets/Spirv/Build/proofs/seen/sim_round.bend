@@ -8,13 +8,14 @@ import ../../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../../Compiler/Native/impl.bend as Nt
 import ../../../../../Compiler/Runtime/proofs/own_heap.bend as Ow
 import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
+import ../../../../../Compiler/Select/proofs/sim_below.bend as Be
 import ../lane/sim_spec.bend as Ss9Q
 import ../lane/since.bend as NwQ
 import ../lane/sim_end.bend as Sn9Q
 
 def Round(+own9: Ow.Own, +gs: Cl.Funs(), +h0: Ss.Here, +x: Ss.Fix, +b: Nat, +k: Nat, +n: Nat, +c: Ss.Call, +r: Nt.Res) -> Data:
   Gc.Alt(Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), c)), Gc.Alt(Ss9Q.Ends.stuck(gs, x, Ss.Call.step(Ss.Fix.bs(x), c), r), Gc.Alt(Ss.Ends.more(b, n, r),
-    Gc.Alt(Ss9Q0.Ends.memory(own9, gs, x, Ss.Call.step(Ss.Fix.bs(x), c), r), Gc.Alt(Me0.Round.next(own9, gs, h0, x, k, n, Ss.Call.step(Ss.Fix.bs(x), c), r), Me0.Round.pass(own9, gs, h0, x, k, n, c, r))))))
+    Gc.Alt(Ss9Q0.Ends.memory(own9, gs, x, Ss.Call.step(Ss.Fix.bs(x), c), r), Gc.Alt(Gc.And(Be.Keeps(Ss.Fix.bs(x), c), Me0.Round.next(own9, gs, h0, x, k, n, Ss.Call.step(Ss.Fix.bs(x), c), r)), Me0.Round.pass(own9, gs, h0, x, k, n, c, r))))))
 
 def since(+own9: Ow.Own, +gs: Cl.Funs(), +h: Ss.Here, +i: Ss.Here, +x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, -c: Ss.Call, -r: Nt.Res, s: NwQ.Since(own9, x, h, i), e: Round(own9, gs, i, x, b, k, n, c, r)) -> Round(own9, gs, h, x, b, k, n, c, r):
   match e:
@@ -26,7 +27,7 @@ def since(+own9: Ow.Own, +gs: Cl.Funs(), +h: Ss.Here, +i: Ss.Here, +x: Ss.Fix, -
       Inr{Inr{Inl{g}}}
     case Inr{Inr{Inr{Inl{g}}}}:
       Inr{Inr{Inr{Inl{g}}}}
-    case Inr{Inr{Inr{Inr{Inl{(+j, (+u, (+d, (+p, (e1, (e2, (e3, (e4, (l, g)))))))))}}}}}:
-      Inr{Inr{Inr{Inr{Inl{(j, (u, (d, (p, (e1, (e2, (e3, (e4, (l, Sn9Q.call.since(own9, gs, h, i, x, d, p, r, s, g))))))))))}}}}}
+    case Inr{Inr{Inr{Inr{Inl{(ke, (+j, (+u, (+d, (+p, (e1, (e2, (e3, (e4, (l, g))))))))))}}}}}:
+      Inr{Inr{Inr{Inr{Inl{(ke, (j, (u, (d, (p, (e1, (e2, (e3, (e4, (l, Sn9Q.call.since(own9, gs, h, i, x, d, p, r, s, g)))))))))))}}}}}
     case Inr{Inr{Inr{Inr{Inr{(+d, (+p, (e1, (e2, (e3, (e4, (l, g)))))))}}}}}:
       Inr{Inr{Inr{Inr{Inr{(d, (p, (e1, (e2, (e3, (e4, (l, Sn9Q.call.since(own9, gs, h, i, x, d, p, r, s, g))))))))}}}}}

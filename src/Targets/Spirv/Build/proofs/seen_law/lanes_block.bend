@@ -8,6 +8,7 @@ import ../../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../../Compiler/Native/impl.bend as Nt
 import ../../../../../Compiler/Native/proofs/passes.bend as Ps
 import ../../../../../Compiler/Select/proofs/sim_spec.bend as Ss
+import ../../../../../Compiler/Select/proofs/sim_below.bend as Be
 import ../../../../../Compiler/Runtime/proofs/lane_collect.bend as Lc
 import ../../../../../Compiler/Flow/impl.bend as Fl
 import ../../../../../Compiler/Select/proofs/sim_round.bend as Rd
@@ -27,7 +28,7 @@ def Is.next(+own9: Gv9.Wide, +x: Ss.Fix, +p: Me0.Where, +h: Ss.Here, +zs: Gc.Tre
 
 def Ends.call(+own9: Gv9.Wide, +x: Ss.Fix, +p: Me0.Where, +h: Ss.Here, +zs: Gc.Tree, +c: Ss.Call, +n: Nat, +o: Ss.Go, +ws: Me0.Words()) -> Data:
   Hp.Ex(Nat, i => Hp.Ex(Fl.State, s => Hp.Ex(Ss.Call, d => Hp.Ex(Nat, j => Gc.And(Ss.Path(i, Ss.Fix.bs(x), Ss.Call.step(Ss.Fix.bs(x), c), s), Gc.And({Fl.State.step(Ss.Fix.bs(x), s) == Ss.Call.step(Ss.Fix.bs(x), d) : Fl.Step},
-    Gc.And(Th.Ends.in(s, d), Gc.And(Rd.Fuel(n, 3n, j), Is.next(own9, x, p, h, zs, c, d, j, n, o, ws)))))))))
+    Gc.And(Gc.And(Th.Ends.in(s, d), Be.Keeps(Ss.Fix.bs(x), c)), Gc.And(Rd.Fuel(n, 3n, j), Is.next(own9, x, p, h, zs, c, d, j, n, o, ws)))))))))
 
 def Ends.pass(+own9: Gv9.Wide, +x: Ss.Fix, +p: Me0.Where, +h: Ss.Here, +zs: Gc.Tree, +c: Ss.Call, +n: Nat, +o: Ss.Go, +ws: Me0.Words()) -> Data:
   Hp.Ex(Ss.Call, d => Hp.Ex(Nat, j => Gc.And({Ss.Call.step(Ss.Fix.bs(x), c) == Ss.Call.step(Ss.Fix.bs(x), d) : Fl.Step}, Gc.And(Th.Goes.over(c, d), Gc.And(Gc.Lt(Rd.Call.rank(d), Rd.Call.rank(c)),
