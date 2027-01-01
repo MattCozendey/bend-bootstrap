@@ -16,6 +16,7 @@ import ../../Machine/proofs/host/sure.bend as Su
 import ../../Machine/proofs/host/mark.bend as Mk
 import ../../Machine/proofs/host/turns.bend as Tu
 import ../../Machine/proofs/host/low.bend as Lo
+import ../../Machine/proofs/may_loose.bend as Ls
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_track.bend as Tr
@@ -236,11 +237,17 @@ def Full(+us: Tr.Vs(), +most: U32) -> Tr.Vs():
 def Sees(+us: Tr.Vs(), +m: Mm.Buffers, +r: Md.Rest, +most: U32) -> Mm.Buffers:
   Su.Turn.sees(Full(us, most), m, r, most)
 
+# What the model sees in front of a turn is like the lane. When the turn does not read the word 34, how many pages there are, the lane may say another number there than the model: the lane got pages
+# of its own, and nobody wrote the number of them, while the model writes it with the pages that it takes.
+def Sights(+two: Nat, +most: U32, +vs: Tr.Vs(), +m: Mm.Buffers, +v: Mm.Buffers) -> Data:
+  Hp.Ex(Mm.Buffers, y => Gc.And(Gc.Alt({y == v : Mm.Buffers}, Hp.Ex(U32, x => Gc.And({y == Sv.Spirv.with_control(v, 34, x) : Mm.Buffers}, {Ls.Touches.pages(Turn.touches(vs, v)) == False{} : Bool}))), Alike(two, most, False{}, m, y)))
+
+
 # The turn of the model c with the variables us, which gives the variables ws and the buffers m2, and the one of the lane from v to d1 and u. The model does it on its buffers with the pages that come before it (Su.Turn.sees). Both
 # turns start with the same variables, touch the same words and give the same variables: so their forks are the same too (N.Turn.half looks at no buffer)
 def Turn.both(+two: Nat, +most: U32, +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers) -> Data:
   Hp.Ex(Tr.Vs(), us => Hp.Ex(Mm.Buffers, m => Hp.Ex(Nat, b => Hp.Ex(Md.Rest, r => Hp.Ex(Tr.Vs(), ws => Hp.Ex(Mm.Buffers, m2 => Gc.And(Gc.And({c == Md.Cfg.on{us, m, 1n+b, r} : Md.Cfg}, {Mk.Step(c, most) == Su.Shut(Su.Short(us, most), Md.Cfg.on{ws, m2, b, r}) : Md.Cfg}),
-    Gc.And(Gc.And(Tr.From(two, Full(us, most), d), S.Vars.cpu(ws, d1)), Gc.And(Gc.And(N.Turned(two, Full(us, most), Sees(us, m, r, most), ws, m2), N.Turned(two, Full(us, most), v, ws, u)), Gc.And(Alike(two, most, False{}, Sees(us, m, r, most), v),
+    Gc.And(Gc.And(Tr.From(two, Full(us, most), d), S.Vars.cpu(ws, d1)), Gc.And(Gc.And(N.Turned(two, Full(us, most), Sees(us, m, r, most), ws, m2), N.Turned(two, Full(us, most), v, ws, u)), Gc.And(Sights(two, most, Full(us, most), Sees(us, m, r, most), v),
       {Turn.touches(Full(us, most), v) == Turn.touches(Full(us, most), Sees(us, m, r, most)) : T.Touches()}))))))))))
 
 def Bulk.touches(+vs: Tr.Vs(), +v: Mm.Buffers) -> T.Touches():

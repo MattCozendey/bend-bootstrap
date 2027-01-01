@@ -653,7 +653,7 @@ def Space.fit(+y: Rt.Layout, s: Space) -> Data:
         Gc.And({l == lim : Nat}, Gc.And(Gc.Spots.fit(new, start, hp), Gc.And(Gc.Le(hp, Nat.add(Rt.Layout.spare(y), lim)),
           Gc.And(Gc.Regs.aged(from, to, olds, old, top), Gc.Le(top, end))))),
         Gc.And({Nat.is_eq(l, lim) == False{} : Bool}, Gc.And(Gc.Le(start, Nat.add(Rt.Layout.spare(y), lim)), Gc.And(Gc.Le(old, l), Gc.And({new == Nil{} : List<&2, Gc.Spot>}, Gc.And(Gc.Regs.aged(from, to, olds, old, hp),
-          Gc.And(Gc.Le(hp, Nat.add(Rt.Layout.spare(y), l)), Gc.Le(Nat.add(Rt.Layout.spare(y), l), end)))))))))
+          Gc.And(Gc.Le(hp, Nat.add(Rt.Layout.spare(y), l)), Gc.And(Gc.Le(Nat.add(Rt.Layout.spare(y), l), end), Gc.Le(top, end))))))))))
 
 # at a call there are no words past the room: only a function takes some of the spare ones
 def Space.is_tight(s: Space) -> Data:
