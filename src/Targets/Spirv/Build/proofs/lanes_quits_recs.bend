@@ -321,6 +321,36 @@ def none.else(+zs: Fw.Tasks(), +id: Nat, +o: S.Offer, +fs: S.Frames(), +l: Nat, 
   no.of(S.Nats.has(S.Tasks.owns(Re.Tasks.but(Bef(zs, id, o, fs, l, p, es, ys), l)), id), (%Equal.sym(Fw.Tasks(), Re.Tasks.but(Bef(zs, id, o, fs, l, p, es, ys), l), Re.Tasks.but(js, l), Ft.buts(zs, id, o, fs, l, p, es, ys)) : Yes(Bool.not(S.Nats.has(S.Tasks.owns(_), id)));
     Fw.none(S.Tasks.owns(Re.Tasks.but(js, l)), S.Tasks.owns(js), id, K.p2.fst(Fw.Fewer(S.Tasks.owns(Re.Tasks.but(js, l)), S.Tasks.owns(js)), Fw.Fewer(S.Tasks.wants(Re.Tasks.but(js, l)), S.Tasks.wants(js)), but(js, l)), Gu.no.owner(zs, id, o, fs, S.Hand.runs{l}, p, es, ys, vs, k))))
 
+# the half that the lane leaves 3 in is the other half of its answer
+def back(+b: U32, +w: Mm.Buffers, +id: Nat, h: Qn.Bank(b), n: S.Note.is(w, id, U32.add(2, J.Other(b)), 3)) -> S.Note.is(w, id, U32.sub(5, U32.add(2, b)), 3):
+  match h:
+    case Inl{+e}:
+      %Equal.sym(U32, b, 0, e) : S.Note.is(w, id, U32.sub(5, U32.add(2, _)), 3)
+      (%e : S.Note.is(w, id, U32.add(2, J.Other(_)), 3); n)
+    case Inr{+e}:
+      %Equal.sym(U32, b, 1, e) : S.Note.is(w, id, U32.sub(5, U32.add(2, _)), 3)
+      (%e : S.Note.is(w, id, U32.add(2, J.Other(_)), 3); n)
+
+def works(es: Es(), +b: U32, +w: Mm.Buffers, +owns: Nats(), +h: Qn.Bank(b)) -> Rr.Works(Marks(es, b, w), owns):
+  match es:
+    case Nil{}:
+      Unit{}
+    case Con{S.Entry.closed{_, _}, +rest}:
+      works(rest, b, w, owns, h)
+    case Con{S.Entry{_, _, _, _}, +rest}:
+      (Inr{not.low(b, h)}, works(rest, b, w, owns, h))
+
+def off.right(b: Bool, h: Yes(Bool.or(b, False{}))) -> Yes(b):
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      h
+
+def own.it(+zs: Fw.Tasks(), +id: Nat, +o: S.Offer, +fs: S.Frames(), +l: Nat, +p: S.Point, +es: Es(), +ys: Fw.Tasks()) -> Yes(S.Nats.has(S.Tasks.owns(Bef(zs, id, o, fs, l, p, es, ys)), id)):
+  +ow = S.Tasks.owns(Bef(zs, id, o, fs, l, p, es, ys))
+  off.right(S.Nats.has(ow, id), (%Gu.has.app(ow, Nil{}, id) : Yes(_); Gu.owned(zs, id, o, fs, S.Hand.runs{l}, p, es, ys, Nil{})))
+
 # LEMMA
 def right(+zs: Fw.Tasks(), +id: Nat, +o: S.Offer, +fs: S.Frames(), +l: Nat, +p: S.Point, +es: Es(), +ys: Fw.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +b: U32, +w: Mm.Buffers, +u: Mm.Buffers, +h: Qn.Bank(b), +k: Ls2.Once(Ls2.On(S.Tasks.owns(Bef(zs, id, o, fs, l, p, es, ys)), S.Said.ids(ss))),
   +n: {S.Nats.has(S.Said.ids(ss), id) == False{} : Bool}, rq: N.Records.quiet(S.Tasks.wants(Bef(zs, id, o, fs, l, p, es, ys)), S.Said.ids(ss), u), +t: N.Turn, fo: N.Fresh.one(t, 1n+l, S.Tasks.owns(Bef(zs, id, o, fs, l, p, es, ys)), w, id)) -> Ra.Recs.right(Recs(id, es, b, w), l, S.All{Bef(zs, id, o, fs, l, p, es, ys), ss, ck}, u, t, w):
@@ -329,5 +359,6 @@ def right(+zs: Fw.Tasks(), +id: Nat, +o: S.Offer, +fs: S.Frames(), +l: Nat, +p: 
   +said = {S.Said.ids(ss) : Nats()}
   +i = U32.add(2, J.Other(b))
   ((neither(S.Tasks.owns(less), S.Tasks.wants(less), id, u, i, none.else(zs, id, o, fs, l, p, es, ys, said, k), wanted(S.Nats.has(S.Tasks.wants(less), id), ts, l, said, u, id, i, {==}, n, two(b, h), rq)), harmless(es, b, w, List.append(&2, Nat, S.Tasks.owns(less), S.Tasks.wants(less)), u, h)),
-    ((Inl{Gu.owned(zs, id, o, fs, S.Hand.runs{l}, p, es, ys, List.append(&2, Nat, S.Tasks.wants(ts), said))}, known(es, b, w, List.append(&2, Nat, S.Tasks.owns(ts), List.append(&2, Nat, S.Tasks.wants(ts), said)), h)),
+    (((Inl{Gu.owned(zs, id, o, fs, S.Hand.runs{l}, p, es, ys, List.append(&2, Nat, S.Tasks.wants(ts), said))}, known(es, b, w, List.append(&2, Nat, S.Tasks.owns(ts), List.append(&2, Nat, S.Tasks.wants(ts), said)), h)),
+      (Inl{own.it(zs, id, o, fs, l, p, es, ys)}, works(es, b, w, S.Tasks.owns(ts), h))),
       marked(id, i, es, b, w, said, S.Tasks.wants(ts), List.append(&2, Nat, S.Tasks.owns(ts), N.Tasks.open(ts)), t, 1n+l, S.Tasks.owns(ts), w, h, fo, three.own(id, i, Marks(es, b, w), said, S.Tasks.wants(ts), List.append(&2, Nat, S.Tasks.owns(ts), N.Tasks.open(ts)), n, two(b, h), three(es, b, w, said, S.Tasks.wants(ts), List.append(&2, Nat, S.Tasks.owns(ts), N.Tasks.open(ts)), h)))))
