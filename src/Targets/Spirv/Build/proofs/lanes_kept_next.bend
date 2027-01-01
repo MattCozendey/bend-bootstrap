@@ -5,6 +5,7 @@
 # Nexts.all and Quits.all of lanes_turns.bend ask. With b steps or more the run comes to the next call or to an end, so the case of too few steps is not here
 
 import Base
+import ./wrong_near.bend as Wn
 import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Native/proofs/checked.bend as Ck
 import ../../../../Compiler/Flow/impl.bend as Fl
@@ -38,7 +39,7 @@ def Ends.pass(+q: Ck.Rule, +x: Ss.Fix, +p: Bl.Where, +h: Ss.Here, +zs: Gc.Tree, 
 
 # z: the run
 def Goal(+q: Ck.Rule, +x: Ss.Fix, +p: Bl.Where, +h: Ss.Here, +zs: Gc.Tree, +c: Ss.Call, +ws: Bl.Words(), +o: Ss.Go, +n: Nat, +z: Nt.Res) -> Data:
-  Gc.Alt(Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), c)), Gc.Alt(Gc.And(Ss.Ends.stuck(x, Ss.Call.step(Ss.Fix.bs(x), c), z), Ends.last(q, x, p, h, n, o, ws, z)),
+  Gc.Alt(Wn.Block(x, c), Gc.Alt(Gc.And(Ss.Ends.stuck(x, Ss.Call.step(Ss.Fix.bs(x), c), z), Ends.last(q, x, p, h, n, o, ws, z)),
     Gc.Alt(Gc.And(Ss.Ends.memory(x, Ss.Call.step(Ss.Fix.bs(x), c), z), Ends.last(q, x, p, h, n, o, ws, z)), Gc.Alt(Ends.call(q, x, p, h, zs, c, n, o, ws), Ends.pass(q, x, p, h, zs, c, n, o, ws)))))
 
 # THE LAW

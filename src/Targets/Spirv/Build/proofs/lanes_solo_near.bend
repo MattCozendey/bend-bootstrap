@@ -34,7 +34,7 @@ def T() -> Tr.Act:
   Tr.Act.turn{}
 
 def Wrong(+x: Ss.Fix, +c: Mt.Pose) -> Data:
-  Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), Mt.Pose.call(c)))
+  Mt.Near(x, c)
 
 # The way does not come to a next call before it ends
 # ---------------------------------------------------
@@ -59,7 +59,7 @@ def wrong.of(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +cs: S.Cells, +d: Mt.
     case _ Inl{en}:
       K.ft(Wrong(x, c), Equal.trans(Bool, True{}, N.Enters(g, zb), False{}, Equal.sym(Bool, N.Enters(g, zb), True{}, en), no))
     case Tuple{b, _} Inr{+w}:
-      Mt.wrong.lift(x, c, d, (%e : Mt.Blocks(1n, _, c, d); b), Rl.wrong.at(x, N.Prog.blocks(g), Mt.Pose.call(d), e, w))
+      Mt.near.one(x, N.Prog.blocks(g), c, d, e, b, w)
 
 def call.not(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +bs: Tr.Acts(), +r: Tr.Acts(), +d: Mt.Pose, +zb: S.Cpu, +ub: Mm.Buffers, +hb: N.Halfs(), +e: {N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()}, +j: {as == Tr.Join(bs, r) : Tr.Acts()}, +lt: {Tr.Ends.turn(bs) == True{} : Bool},
   +t: Tr.Track(bs, N.Prog.two(g), z, v, zb, ub, hb), +i: Tr.In(as, g, z, v, zh, vh, hh), h: Gc.Alt(Mt.Next(1n, g, x, l, c, cs, d, zb, ub, hb), Mt.Returned(bs, g, z, v))) -> Wrong(x, c):
@@ -212,7 +212,7 @@ def stood.not(-X: Data, +g: N.Prog, +x: Ss.Fix, +c: Mt.Pose, +z1: S.Cpu, +e: {N.
     case Inl{en}:
       K.ft(Gc.Alt(Wrong(x, c), X), Equal.trans(Bool, True{}, N.Enters(g, z1), False{}, Equal.sym(Bool, N.Enters(g, z1), True{}, en), no))
     case Inr{+w}:
-      Inl{Rl.wrong.at(x, N.Prog.blocks(g), Mt.Pose.call(c), e, w)}
+      Inl{Rl.wrong.at(x, N.Prog.blocks(g), c, e, w)}
 
 def kept.again(+g: N.Prog, +x: Ss.Fix, +l: Nat, +d: Ss.Call, +kw: Nt.Wd, +m0: Bl.Words(), +s: S.Space, +zs: Gc.Tree, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +y: S.Cpu, +w: Mm.Buffers, +gs: N.Halfs(), +p: Bl.Where, +i: Nat, +o: Ss.Go, +b1: Tr.Acts(), +d0: S.Cpu, +v0: Mm.Buffers, +z1: S.Cpu, +v1: Mm.Buffers, +m: Bl.Words(), +s1: S.Space, +e: Hp.Eng, +us: Bl.Words(),
   +eb: {N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()}, +t: Tr.Track(as, N.Prog.two(g), z, v, zh, vh, hh), +n: Tr.In(as, g, z, v, zh, vh, hh), +st: Tr.Step(T(), N.Prog.two(g), zh, vh, y, w, gs), +t1: Tr.Track(b1, N.Prog.two(g), z, v, d0, v0, Nil{}), +s2: Tr.Step(T(), N.Prog.two(g), d0, v0, z1, v1, Nil{}), +sd: Gc.And(Tu.Stands(g, x, l, d, z1, v1, S.Cells.with(cs, m), s1, p, e, Lc.take(i, zs), us, o), Tu.Fresh(g, d, v1)),
@@ -257,7 +257,7 @@ def Turned(+q: Ck.Rule, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pos
 
 def alone.not(+g: N.Prog, +zh: S.Cpu, +vh: Mm.Buffers, +y: S.Cpu, h: Tu.Alone(g, zh, vh, y), b: Tr.Backs(False{}, N.Prog.two(g), zh, vh)) -> {N.Enters(g, y) == False{} : Bool}:
   match h:
-    case Inl{o}:
+    case Inl{Tuple{+o, _}}:
       o
     case Inr{k}:
       Tr.backs.not({N.Enters(g, y) == False{} : Bool}, N.Prog.two(g), zh, vh, k, b)

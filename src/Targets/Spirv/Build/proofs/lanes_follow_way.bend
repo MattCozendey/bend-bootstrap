@@ -16,6 +16,7 @@ import ./lanes_now.bend as N
 import ./lanes_track.bend as Tr
 import ./lanes_follow.bend as F
 import ./lanes_like.bend as Li
+import ./lanes_follow_paged.bend as Pd
 
 # The way of a lane beside the steps of the model, one act at a time
 # ==================================================================
@@ -144,7 +145,7 @@ def Tail.at(+gr: Bool, +two: Nat, +most: U32, +n: Nat, +d: S.Cpu, +v: Mm.Buffers
   Sigma<&2, &1, Word(16n), h => Sigma<&2, &1, Md.Bytes(), xs => @+q: Qr.Rule -> @+i: Nat -> @+us: Vs() -> @+m: Mm.Buffers -> @+x: List<&2, Word(8n)> -> @+qs: Md.Bytes() -> Tail.to(gr, two, most, n, d, v, h, xs, q, i, us, m, x, qs)>>
 
 def Tail.law() -> Type:
-  @+gr: Bool -> @+two: Nat -> @+most: U32 -> @+n: Nat -> @+d: S.Cpu -> @+v: Mm.Buffers -> Env(two, most, n) -> Tail.at(gr, two, most, n, d, v)
+  @+gr: Bool -> @+two: Nat -> @+most: U32 -> @+n: Nat -> @+d: S.Cpu -> @+v: Mm.Buffers -> Env(two, most, n) -> F.Paged(Md.Has.host(most), two, v) -> Tail.at(gr, two, most, n, d, v)
 
 # The way of the lane
 # -------------------
@@ -641,30 +642,30 @@ def same.walk(st: Bool, +as: Tr.Acts(), +two: Nat, +most: U32, +d: S.Cpu, +v: Mm
       h
 
 # LEMMA
-def way(as: Tr.Acts(), +gr: Bool, +st: Bool, +two: Nat, +most: U32, +n: Nat, +x: List<&2, Word(8n)>, +qs: Md.Bytes(), +waits: Bool, +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +e: Env(two, most, n), l: Laws(as), h: Walk(as, two, most, Wt(st, waits), d, v, d2, w)) -> Way(gr, st, as, two, most, n, x, qs, waits, d, v, d2, w):
+def way(as: Tr.Acts(), +gr: Bool, +st: Bool, +two: Nat, +most: U32, +n: Nat, +x: List<&2, Word(8n)>, +qs: Md.Bytes(), +waits: Bool, +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +e: Env(two, most, n), +pg: F.Paged(Md.Has.host(most), two, v), l: Laws(as), h: Walk(as, two, most, Wt(st, waits), d, v, d2, w)) -> Way(gr, st, as, two, most, n, x, qs, waits, d, v, d2, w):
   match as l h:
     case Nil{} t h0:
       (a, b) = h0
-      way.nil(gr, st, two, most, n, x, qs, waits, d, v, d2, w, a, b, t(gr)(two)(most)(n)(d)(v)(e))
+      way.nil(gr, st, two, most, n, x, qs, waits, d, v, d2, w, a, b, t(gr)(two)(most)(n)(d)(v)(e)(pg))
     case Con{Tr.Act.turn{}, +rest} l0 h0:
       (p, ls) = l0
       (+d1, h1) = h0
       (+u, h2) = h1
       (+ks, h3) = h2
       (+tr, hr) = h3
-      way.turn(gr, st, rest, two, most, n, x, qs, waits, d, v, d2, w, d1, u, ks, e, tr, p, way(rest, gr, True{}, two, most, n, x, qs, False{}, d1, u, d2, w, e, ls, hr))
+      way.turn(gr, st, rest, two, most, n, x, qs, waits, d, v, d2, w, d1, u, ks, e, tr, p, way(rest, gr, True{}, two, most, n, x, qs, False{}, d1, u, d2, w, e, Pd.turn(Md.Has.host(most), two, d, v, d1, u, ks, pg, tr), ls, hr))
     case Con{Tr.Act.bulk{+d1, +u}, +rest} l0 h0:
       (p, ls) = l0
       (+tr, h1) = h0
       (+sy, hr) = h1
-      way.mark(gr, st, rest, two, most, n, x, qs, waits, d, v, d2, w, d1, u, e, tr, sy, p, way(rest, gr, Bool.not(Mk.At(v, F.Cpu.pc(d))), two, most, n, x, qs, False{}, d1, u, d2, w, e, ls, same.walk(Bool.not(Mk.At(v, F.Cpu.pc(d))), rest, two, most, d1, u, d2, w, hr)))
+      way.mark(gr, st, rest, two, most, n, x, qs, waits, d, v, d2, w, d1, u, e, tr, sy, p, way(rest, gr, Bool.not(Mk.At(v, F.Cpu.pc(d))), two, most, n, x, qs, False{}, d1, u, d2, w, e, Pd.bulk(Md.Has.host(most), two, d, v, d1, u, pg, tr), ls, same.walk(Bool.not(Mk.At(v, F.Cpu.pc(d))), rest, two, most, d1, u, d2, w, hr)))
     case Con{Tr.Act.host{+u}, +rest} l0 h0:
       (p, ls) = l0
       (+b, h1) = h0
       (h2, h3) = h1
       (nx, +an) = h2
       (+bp, hr) = h3
-      way.puts(gr, st, rest, two, most, n, x, qs, waits, d, v, d2, w, u, b, e, bp, an, nx, p, way(rest, gr, False{}, two, most, n, x, qs, b, d, u, d2, w, e, ls, hr))
+      way.puts(gr, st, rest, two, most, n, x, qs, waits, d, v, d2, w, u, b, e, bp, an, nx, p, way(rest, gr, False{}, two, most, n, x, qs, b, d, u, d2, w, e, Pd.host(Md.Has.host(most), most, two, v, u, pg, bp, an), ls, hr))
 # The whole way
 # -------------
 
@@ -695,10 +696,15 @@ def ends.of(+gr: Bool, +two: Nat, +most: U32, +n: Nat, +d: S.Cpu, +v: Mm.Buffers
   (+xs, h) = f3
   (k, (ts, (gs, (xs, (m, (bg, +q => +i => +ok => h(q)(i)(Fresh(two, d))(m)(rdy)(ok)))))))
 
+def paged.of(+two: Nat, +most: U32, +v: Mm.Buffers, h: F.Starts(two, most, v)) -> F.Paged(Md.Has.host(most), two, v):
+  (_, h1) = h
+  (p, _) = h1
+  p
+
 def ends(+gr: Bool, +two: Nat, +most: U32, +d: S.Cpu, +v: Mm.Buffers, +as: Tr.Acts(), +d2: S.Cpu, +w: Mm.Buffers, +x: List<&2, Word(8n)>, +qs: Md.Bytes(), +e2: {U32.to_nat(Gr.U(two)) == two : Nat}, +ep: {Md.Plain(most) == False{} : Bool}, +st: F.Starts(two, most, v), +h: Walk(as, two, most, False{}, d, v, d2, w),
   start: Start.law(), l: Laws(as), a: Sigma<&2, &2, Nat, n => {n == U32.to_nat(1073741824) : Nat}>) -> Ends(gr, two, most, d, v, as, d2, w, x, qs):
   (+n, +e) = a
-  ends.of(gr, two, most, n, d, v, as, d2, w, x, qs, start(two)(most)(n)(d)(v)(as)(d2)(w)((e2, (ep, e)))(st)(h), way(as, gr, False{}, two, most, n, x, qs, False{}, d, v, d2, w, (e2, (ep, e)), l, h))
+  ends.of(gr, two, most, n, d, v, as, d2, w, x, qs, start(two)(most)(n)(d)(v)(as)(d2)(w)((e2, (ep, e)))(st)(h), way(as, gr, False{}, two, most, n, x, qs, False{}, d, v, d2, w, (e2, (ep, e)), paged.of(two, most, v, st), l, h))
 
 # LEMMA. Follow.law from the laws of its acts
 def follow(start: Start.law(), laws: @+as: Tr.Acts() -> Laws(as)) -> F.Follow.law():

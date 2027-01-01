@@ -85,12 +85,17 @@ def three(+w: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, a: S.Words.both(3n, w,
     case Tuple{a5, Tuple{a4, Tuple{a3, _}}} Tuple{b5, Tuple{b4, Tuple{b3, _}}}:
       (Equal.trans(Mu(), Me.Read(w, 0, 5), Me.Read(v, 0, 5), Me.Read(u, 0, 5), a5, b5), (Equal.trans(Mu(), Me.Read(w, 0, 4), Me.Read(v, 0, 4), Me.Read(u, 0, 4), a4, b4), (Equal.trans(Mu(), Me.Read(w, 0, 3), Me.Read(v, 0, 3), Me.Read(u, 0, 3), a3, b3), Unit{})))
 
+def zeroth(+v: Mm.Buffers, +u: Mm.Buffers, h: S.Words.both(6n, v, 0, 0n, u, 0, 0n)) -> {Me.Read(v, 0, 0) == Me.Read(u, 0, 0) : Mu()}:
+  match h:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{a, _}}}}}}:
+      a
+
 def unread(+last: Bool, +two: Nat, +vs: Vs(), +w: Mm.Buffers, +v: Mm.Buffers, +sz: So.Sized(two, v), h: N.Unread(last, w, v)) -> N.Unread(last, w, So.Out(two, vs, v)):
   match h:
     case Inl{a}:
       Inl{a}
-    case Inr{b}:
-      Inr{three(w, v, So.Out(two, vs, v), b, six(two, vs, v, sz))}
+    case Inr{Tuple{b, c}}:
+      Inr{(three(w, v, So.Out(two, vs, v), b, six(two, vs, v, sz)), N.unasked.same(w, v, So.Out(two, vs, v), Equal.sym(Mu(), Me.Read(v, 0, 0), Me.Read(So.Out(two, vs, v), 0, 0), zeroth(v, So.Out(two, vs, v), six(two, vs, v, sz))), c))}
 
 def held(+l: Nat, +y: Rt.Layout, +ks: Ah.Spots(), +cs: S.Cells, +s: S.Space, +m: Ah.Wds(), +t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +two: Nat, se: Nc.Sees(two, v, u), md: Se.Mode.goes(l, v, u, two), h: Se.Lane.held(l, y, ks, cs, s, m, t, v, two)) -> Se.Lane.held(l, y, ks, cs, s, m, t, u, two):
   match se:

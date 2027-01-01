@@ -225,7 +225,7 @@ def control(+two: Nat, +last: Bool, +i: U32, +w: Mm.Buffers, +t: Mm.Buffers, +v:
       among(Nat.sub(Links(two), 16n), 16n, 0, i, t, v, g, a)
     case Inr{Inl{Tuple{+e, _}}} Inl{+f}:
       K.ft(Is(t, v, 0, i), Equal.trans(Bool, True{}, last, False{}, Equal.sym(Bool, last, True{}, e), f))
-    case Inr{Inl{Tuple{+e, g}}} Inr{h}:
+    case Inr{Inl{Tuple{+e, g}}} Inr{Tuple{h, _}}:
       Equal.trans(Mu(), Me.Read(t, 0, i), Me.Read(w, 0, i), Me.Read(v, 0, i), Equal.sym(Mu(), Me.Read(w, 0, i), Me.Read(t, 0, i), wt), among(3n, 3n, 0, i, w, v, g, h))
     case Inr{Inr{g}} _:
       among(4n, Nat.add(Links(two), 96n), 0, i, t, v, g, b)

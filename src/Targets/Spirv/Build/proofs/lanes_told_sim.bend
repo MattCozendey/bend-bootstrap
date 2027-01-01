@@ -135,7 +135,7 @@ def answer(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +s: Sim(two, v, u), +i: Ma
   +a = {same(two, v, u, 5n, {==}, low.of(two, 5n, {==}), s) : Q.Same.at(u, v, 5n)}
   +b = {same(two, v, u, 4n, {==}, low.of(two, 4n, {==}), s) : Q.Same.at(u, v, 4n)}
   +c = {same(two, v, u, 3n, {==}, low.of(two, 3n, {==}), s) : Q.Same.at(u, v, 3n)}
-  (Inl{(Equal.sym(Maybe<&2, U32>, Me.Read(u, 0, 5), Me.Read(v, 0, 5), a), (Equal.sym(Maybe<&2, U32>, Me.Read(u, 0, 4), Me.Read(v, 0, 4), b), (Equal.sym(Maybe<&2, U32>, Me.Read(u, 0, 3), Me.Read(v, 0, 3), c), Unit{})))}, T.own.same(l, two, v, u, same(two, v, u, 0n, {==}, low.of(two, 0n, {==}), s)))
+  (Inl{((Equal.sym(Maybe<&2, U32>, Me.Read(u, 0, 5), Me.Read(v, 0, 5), a), (Equal.sym(Maybe<&2, U32>, Me.Read(u, 0, 4), Me.Read(v, 0, 4), b), (Equal.sym(Maybe<&2, U32>, Me.Read(u, 0, 3), Me.Read(v, 0, 3), c), Unit{}))), same(two, v, u, 0n, {==}, low.of(two, 0n, {==}), s))}, T.own.same(l, two, v, u, same(two, v, u, 0n, {==}, low.of(two, 0n, {==}), s)))
 
 # The clauses on the slice
 # ------------------------
