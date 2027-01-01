@@ -616,6 +616,8 @@ W. THE WAYS IN WHICH A LANE DECIDES (src/Targets/Spirv/Build/proofs/lanes_lane.b
  W8 Turns.law (lanes_turns.bend, open): Again, in the result, says MORE: no return from a collection came before this one on the way to the next call (Never(b1)). Before, it spoke of the last return only.
     Why  The state at a return is known only there. A lane that comes back from a collection begins a new walk at once, so each return must be known, not only the last one.
     Held Rt.collect makes room for the words that the function asked for, so the function does not collect twice at one call.
+ W9 Road.law (lanes_road.bend, a lemma of lanes_road_law.bend) and its premise Done.law: MORE IS SAID. Call and End say the collections on the way (Ways: none, or one, and how the lane stood behind it), and End says why the run ended (Why: Flow is stuck there, or there is no memory).
+    Why  A lane without watched frames goes on from the place behind a collection, and the status 6 of the first module means that Flow is stuck. Turns.law and Kept.next.law say both, and Road.law forgot them.
 
 O. LEMMAS THAT DO NOT HOLD AT A MARK (rt 11 and rt 12, the scan and the slide). No main law and nothing in frozen/ changed, and the program did not change.
  O1 kept and kept.if of src/Compiler/Runtime/proofs/own_kept.bend. Before: the checked run is not wrong. Now: the checked run is not Bad, so it is not wrong and has not too few steps.
