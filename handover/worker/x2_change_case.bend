@@ -2,8 +2,8 @@
 # without this leaf, and no premise of Change.law reads the tree: a word without a leaf is 0 too
 
 import Base
-import ../../src/Targets/Spirv/src/Shared/proofs/kit.bend as K
-import ../../src/Targets/Spirv/src/Compiler/Runtime/proofs/gc_heap.bend as Hp
+import ../../src/Shared/proofs/kit.bend as K
+import ../../src/Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../src/Targets/Spirv/Model/impl.bend as Sv
 import ../../src/Targets/Spirv/Model/shared/memory.bend as Mm
 import ../../src/Targets/Spirv/Model/shared/shared/tree.bend as Tr
@@ -13,7 +13,7 @@ import ../../src/Targets/Spirv/Machine/proofs/writes.bend as W
 import ../../src/Targets/Spirv/Machine/proofs/together_writes.bend as Tw
 import ../../src/Targets/Spirv/Machine/proofs/host/one.bend as On
 import ../../src/Targets/Spirv/Machine/proofs/host/settle.bend as Se
-import ../../src/Targets/Spirv/src/Targets/Spirv/Build/proofs/lanes_rides.bend as Ri
+import ../../src/Targets/Spirv/Build/proofs/lanes_rides.bend as Ri
 
 def MB() -> Data:
   Maybe<&2, Mm.Buffer>
