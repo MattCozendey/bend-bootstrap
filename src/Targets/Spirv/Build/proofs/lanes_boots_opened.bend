@@ -8,6 +8,7 @@ import ./lanes_boots_run.bend as Br
 import ./lanes_boots_opening.bend as Og
 import ./lanes_boots_given.bend as Gi
 import ./lanes_boots_pass.bend as Bp
+import ./lanes_idle_ready.bend as Rd
 import ./lanes_main.bend as M
 import ../../Machine/proofs/writes.bend as W
 import ../../Machine/proofs/together.bend as T
@@ -41,12 +42,19 @@ import ./lanes_state.bend as S
 import ./lanes_links.bend as Ln
 import ./lanes_boots_decide.bend as De
 import ./lanes_boots_start.bend as Bs
+import ../../../../Shared/proofs/num.bend as Nu
+import ../../../../Shared/proofs/nums.bend as Nm
 import ../../Machine/proofs/slot_view.bend as Sw
 import ./lanes_idle_clock.bend as Ck
 import ../../Machine/proofs/width_text.bend as Wt
 import ../../Machine/proofs/banks_text.bend as Bn
 import ./lanes_boots_words.bend as Bw
 import ./lanes_idle_lane.bend as I
+
+def fits32(+bs: Mm.Buffers, +two: Nat, +z: U32, f: Rd.Fit(bs, two, z)) -> Cs.Fits(two):
+  match f:
+    case Tuple{_, Tuple{+le, +g}}:
+      Nu.fits.more(Nm.n30(), 2n, Nat.add(Nat.mul(64n, Sl.Slice.size(two)), 64n), Nu.fits.le(Nm.n30(), Nat.add(Nat.mul(64n, Sl.Slice.size(two)), 64n), U32.to_nat(z), le, g))
 
 def Xs() -> Data:
   List<&2, U32>
