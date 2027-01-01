@@ -288,8 +288,8 @@ def won(off: Ro.Off.law(), +i: N.Far, +g: N.Prog, +q: Ss.Fix, +s0: Fl.Step, +r: 
         join(off, i, g, q, s0, r, e0, wd, j, w0, t, xs, zs, id, o, fs, c, es, ss, ck, m, shown, notes, sl, s, e, nx, vu, u, ys, ds, v, us, y, w, p, k, c0, ob, ev, go1, tk1, ha, bf, la))))
 
 def off.cut(off: Ro.Off.law(), room: Ro2.Room.law(), +i: N.Far, +d: M.Disp, +g: N.Prog, +q: Ss.Fix, +s0: Fl.Step, +r: U32, +e0: U32, +wd: Nat, +j: Nat, +w0: Nat, +ts: Tasks(), +ss: Saids(), +ck: Maybe<&2, Ss.Call>, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +sl: Lanes(),
-  +vs: Vs(), +bs: Mm.Buffers, +yv: Vs(), +u: Mm.Buffers, +ys: Vs(), +ds: Mm.Buffers, +p: U32, +k: U32, +c0: U32, +hw: Gc.Le(wd, 64n), +h0: Gc.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)), ld: Qa.Loads(g), +ev: Qa.Env(d, N.Prog.two(g), 1n+j, r, wd, vs, bs, yv, u, ys, ds), fi: S.All.fine(N.Prog.blocks(g), s0, S.All{ts, ss, ck}), +ho: Qh.Rest(N.Turn{g, q, s0, r, e0, wd}, 1n+j, w0, u),
-  ha: Has(g, S.All{ts, ss, ck}, S.Cells{m, shown, notes, sl}, u), bf: Fs.But.off(Some{i}, N.Turn{g, q, s0, r, e0, wd}, 1n+j, w0, S.All{ts, ss, ck}, S.Cells{m, shown, notes, sl}, u, p, k, c0), la: Re.Own.lane(N.Turn{g, q, s0, r, e0, wd}, g, e0, 2n+j, ts, S.Said.ids(ss), S.Cells{m, shown, notes, sl}, u, p, k, c0, j),
+  +vs: Vs(), +bs: Mm.Buffers, +yv: Vs(), +u: Mm.Buffers, +ys: Vs(), +ds: Mm.Buffers, +p: U32, +k: U32, +c0: U32, +hw: Gc.Le(wd, 64n), +h0: Gc.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)), ld: Qa.Loads(g), +ev: Qa.Env(d, N.Prog.two(g), 1n+j, r, wd, vs, bs, yv, u, ys, ds), +ho: Qh.Asked(N.Turn{g, q, s0, r, e0, wd}, 1n+j, w0, S.All{ts, ss, ck}, u),
+  +ha: Has(g, S.All{ts, ss, ck}, S.Cells{m, shown, notes, sl}, u), bf: Fs.But.off(Some{i}, N.Turn{g, q, s0, r, e0, wd}, 1n+j, w0, S.All{ts, ss, ck}, S.Cells{m, shown, notes, sl}, u, p, k, c0), la: Re.Own.lane(N.Turn{g, q, s0, r, e0, wd}, g, e0, 2n+j, ts, S.Said.ids(ss), S.Cells{m, shown, notes, sl}, u, p, k, c0, j),
   cu: Qg.Cut(None{}, g, e0, 1n+j, S.Said.ids(ss), S.Cells{m, shown, notes, sl}, u, ts)) -> Qa.Out(i, N.Turn{g, q, s0, r, e0, wd}, N.Prog.two(g), 1n+j, w0, ts, ss, ck, u, ys, ds):
   match cu:
     case Tuple{+t, Tuple{+xs, Tuple{+zs, Tuple{S.Own{+id, +o, +fs}, Tuple{+c, Tuple{+es, Tuple{+e, +go}}}}}}}:
@@ -300,33 +300,33 @@ def off.cut(off: Ro.Off.law(), room: Ro2.Room.law(), +i: N.Far, +d: M.Disp, +g: 
       +us = {Q.Bef(t, xs, Rt.Work(S.Own{id, o, fs}, l, c, es), zs) : Tasks()}
       +h1 = {(%e : Has(g, S.All{_, ss, ck}, cs, u); ha) : Has(g, S.All{us, ss, ck}, cs, u)}
       +sz = {Qa.sizes(d, two, l, r, wd, vs, bs, yv, u, ys, ds, ev) : Qa.Sized(l, two, u)}
-      Qa.out(i, t0, two, l, w0, ts, t, xs, zs, id, o, fs, c, es, ss, ck, u, ys, ds, e,
-        won(off, i, g, q, s0, r, e0, wd, j, w0, t, xs, zs, id, o, fs, c, es, ss, ck, m, shown, notes, sl, u, ys, ds, p, k, c0, envs(g, j, r, wd, w0, u, hw, h0, hr, ld, sz), sz, Lo.once.after(N.Prog.blocks(g), s0, t, xs, Rt.Work(S.Own{id, o, fs}, l, c, es), zs, ss, ck, (%e : S.All.fine(N.Prog.blocks(g), s0, S.All{_, ss, ck}); fi)),
+      Qa.out(i, t0, two, l, w0, ts, t, xs, zs, id, o, fs, c, es, ss, ck, u, ys, ds, e, Lo.fst(S.All.once(S.All{ts, ss, ck}), N.Noted(N.Numbers(S.All{ts, ss, ck}), notes), once.of(g, S.All{ts, ss, ck}, cs, u, ha)),
+        won(off, i, g, q, s0, r, e0, wd, j, w0, t, xs, zs, id, o, fs, c, es, ss, ck, m, shown, notes, sl, u, ys, ds, p, k, c0, envs(g, j, r, wd, w0, u, hw, h0, hr, ld, sz), sz, Qa.gone(t, xs, Rt.Work(S.Own{id, o, fs}, l, c, es), zs, ss, ck, Lo.fst(S.All.once(S.All{us, ss, ck}), N.Noted(N.Numbers(S.All{us, ss, ck}), notes), once.of(g, S.All{us, ss, ck}, cs, u, h1))),
           Qa.done(None{}, d, g, l, r, hr, wd, vs, bs, yv, u, ys, ds, cs, id, o, fs, c, es, ev, told(g, l, Con{t, xs}, id, o, fs, S.Point.call{c}, es, zs, ss, ck, cs, u, h1), Qt.mine(None{}, g, e0, l, S.Said.ids(ss), cs, u, S.Own{id, o, fs}, c, es, go)),
-          got(room, g, q, e0, j, S.Own{id, o, fs}, c, es, S.Said.ids(ss), S.All{us, ss, ck}, cs, u, h1, go), ho, h1,
+          got(room, g, q, e0, j, S.Own{id, o, fs}, c, es, S.Said.ids(ss), S.All{us, ss, ck}, cs, u, h1, go), Qh.asked(g, q, s0, r, e0, wd, l, w0, t, xs, Rt.Work(S.Own{id, o, fs}, l, c, es), zs, ss, ck, u, (%e : Qh.Asked(t0, l, w0, S.All{_, ss, ck}, u); ho)), h1,
           (%e : Fs.But.off(Some{i}, t0, l, w0, S.All{_, ss, ck}, cs, u, p, k, c0); bf), (%e : Re.Own.lane(t0, g, e0, 2n+j, _, S.Said.ids(ss), cs, u, p, k, c0, j); la)))
 
 def off.cells(off: Ro.Off.law(), room: Ro2.Room.law(), +i: N.Far, +d: M.Disp, +g: N.Prog, +q: Ss.Fix, +s0: Fl.Step, +r: U32, +e0: U32, +wd: Nat, +j: Nat, +w0: Nat, +ts: Tasks(), +ss: Saids(), +ck: Maybe<&2, Ss.Call>, cs: S.Cells,
-  +vs: Vs(), +bs: Mm.Buffers, +yv: Vs(), +u: Mm.Buffers, +ys: Vs(), +ds: Mm.Buffers, +p: U32, +k: U32, +c0: U32, +hw: Gc.Le(wd, 64n), +h0: Gc.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)), ld: Qa.Loads(g), +ev: Qa.Env(d, N.Prog.two(g), 1n+j, r, wd, vs, bs, yv, u, ys, ds), fi: S.All.fine(N.Prog.blocks(g), s0, S.All{ts, ss, ck}), +ho: Qh.Rest(N.Turn{g, q, s0, r, e0, wd}, 1n+j, w0, u),
+  +vs: Vs(), +bs: Mm.Buffers, +yv: Vs(), +u: Mm.Buffers, +ys: Vs(), +ds: Mm.Buffers, +p: U32, +k: U32, +c0: U32, +hw: Gc.Le(wd, 64n), +h0: Gc.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)), ld: Qa.Loads(g), +ev: Qa.Env(d, N.Prog.two(g), 1n+j, r, wd, vs, bs, yv, u, ys, ds), +ho: Qh.Asked(N.Turn{g, q, s0, r, e0, wd}, 1n+j, w0, S.All{ts, ss, ck}, u),
   ha: Has(g, S.All{ts, ss, ck}, cs, u), bf: Fs.But.off(Some{i}, N.Turn{g, q, s0, r, e0, wd}, 1n+j, w0, S.All{ts, ss, ck}, cs, u, p, k, c0), la: Re.Own.lane(N.Turn{g, q, s0, r, e0, wd}, g, e0, 2n+j, ts, S.Said.ids(ss), cs, u, p, k, c0, j), hi: Rt.Hit(None{}, g, e0, 1n+j, S.Said.ids(ss), cs, u, S.Tasks.rest(ts))) ->
     Qa.Out(i, N.Turn{g, q, s0, r, e0, wd}, N.Prog.two(g), 1n+j, w0, ts, ss, ck, u, ys, ds):
   match cs ha bf la hi:
     case S.Cells{+m, +shown, +notes, +sl} ha bf la hi:
-      off.cut(off, room, i, d, g, q, s0, r, e0, wd, j, w0, ts, ss, ck, m, shown, notes, sl, vs, bs, yv, u, ys, ds, p, k, c0, hw, h0, hr, ld, ev, fi, ho, ha, bf, la, cut.rest(g, e0, 1n+j, S.Said.ids(ss), S.Cells{m, shown, notes, sl}, u, ts, hi))
+      off.cut(off, room, i, d, g, q, s0, r, e0, wd, j, w0, ts, ss, ck, m, shown, notes, sl, vs, bs, yv, u, ys, ds, p, k, c0, hw, h0, hr, ld, ev, ho, ha, bf, la, cut.rest(g, e0, 1n+j, S.Said.ids(ss), S.Cells{m, shown, notes, sl}, u, ts, hi))
 
 def off.parts(rule: Ro.Off.law(), room: Ro2.Room.law(), +i: N.Far, +d: M.Disp, +g: N.Prog, +q: Ss.Fix, +s0: Fl.Step, +r: U32, +e0: U32, +wd: Nat, +j: Nat, +w0: Nat, +ts: Tasks(), +ss: Saids(), +ck: Maybe<&2, Ss.Call>, +cs: S.Cells,
-  +vs: Vs(), +bs: Mm.Buffers, +yv: Vs(), +u: Mm.Buffers, +ys: Vs(), +ds: Mm.Buffers, +hw: Gc.Le(wd, 64n), +h0: Gc.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)), ld: Qa.Loads(g), +ev: Qa.Env(d, N.Prog.two(g), 1n+j, r, wd, vs, bs, yv, u, ys, ds), fi: S.All.fine(N.Prog.blocks(g), s0, S.All{ts, ss, ck}), +ho: Qh.Rest(N.Turn{g, q, s0, r, e0, wd}, 1n+j, w0, u),
+  +vs: Vs(), +bs: Mm.Buffers, +yv: Vs(), +u: Mm.Buffers, +ys: Vs(), +ds: Mm.Buffers, +hw: Gc.Le(wd, 64n), +h0: Gc.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)), ld: Qa.Loads(g), +ev: Qa.Env(d, N.Prog.two(g), 1n+j, r, wd, vs, bs, yv, u, ys, ds), +ho: Qh.Asked(N.Turn{g, q, s0, r, e0, wd}, 1n+j, w0, S.All{ts, ss, ck}, u),
   ha: Has(g, S.All{ts, ss, ck}, cs, u), hi: Rt.Hit(None{}, g, e0, 1n+j, S.Said.ids(ss), cs, u, S.Tasks.rest(ts)), pa: Jo.Parts(Some{i}, N.Turn{g, q, s0, r, e0, wd}, j, w0, S.All{ts, ss, ck}, u, cs)) -> Qa.Out(i, N.Turn{g, q, s0, r, e0, wd}, N.Prog.two(g), 1n+j, w0, ts, ss, ck, u, ys, ds):
   match pa:
     case Tuple{+p, Tuple{+k, Tuple{+c0, Tuple{bf, la}}}}:
-      off.cells(rule, room, i, d, g, q, s0, r, e0, wd, j, w0, ts, ss, ck, cs, vs, bs, yv, u, ys, ds, p, k, c0, hw, h0, hr, ld, ev, fi, ho, ha, bf, la, hi)
+      off.cells(rule, room, i, d, g, q, s0, r, e0, wd, j, w0, ts, ss, ck, cs, vs, bs, yv, u, ys, ds, p, k, c0, hw, h0, hr, ld, ev, ho, ha, bf, la, hi)
 
 def part(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +j: Nat, +w0: Nat, +a: S.All, +cs: S.Cells, +u: Mm.Buffers, +hl: Gc.Le(2n+j, 64n), h: Lc.Off.with(Some{i}, N.Turn{g, q, s, r, e, wd}, 1n+j, w0, a, u, cs)) -> Jo.Parts(Some{i}, N.Turn{g, q, s, r, e, wd}, j, w0, a, u, cs):
   Jo.parts(Some{i}, g, q, s, r, e, wd, j, w0, a, u, cs, hl, h)
 
 # LEMMA
 def off(rule: Ro.Off.law(), room: Ro2.Room.law(), +i: N.Far, +d: M.Disp, +g: N.Prog, +q: Ss.Fix, +s0: Fl.Step, +r: U32, +e0: U32, +wd: Nat, +j: Nat, +w0: Nat, +ts: Tasks(), +ss: Saids(), +ck: Maybe<&2, Ss.Call>,
-  +vs: Vs(), +bs: Mm.Buffers, +yv: Vs(), +u: Mm.Buffers, +ys: Vs(), +ds: Mm.Buffers, +hw: Gc.Le(wd, 64n), +h0: Gc.Le(w0, 64n), ld: Qa.Loads(g), +ev: Qa.Env(d, N.Prog.two(g), 1n+j, r, wd, vs, bs, yv, u, ys, ds), fi: S.All.fine(N.Prog.blocks(g), s0, S.All{ts, ss, ck}), +ho: Qh.Rest(N.Turn{g, q, s0, r, e0, wd}, 1n+j, w0, u),
+  +vs: Vs(), +bs: Mm.Buffers, +yv: Vs(), +u: Mm.Buffers, +ys: Vs(), +ds: Mm.Buffers, +hw: Gc.Le(wd, 64n), +h0: Gc.Le(w0, 64n), ld: Qa.Loads(g), +ev: Qa.Env(d, N.Prog.two(g), 1n+j, r, wd, vs, bs, yv, u, ys, ds), +ho: Qh.Asked(N.Turn{g, q, s0, r, e0, wd}, 1n+j, w0, S.All{ts, ss, ck}, u),
   +ep: N.Lane.link(u, N.Prog.two(g), 1n+j, G.At.epoch(), e0), h: L.Open.off.far(Some{i}, N.Turn{g, q, s0, r, e0, wd}, 1n+j, w0, S.All{ts, ss, ck}, u)) -> Qa.Out(i, N.Turn{g, q, s0, r, e0, wd}, N.Prog.two(g), 1n+j, w0, ts, ss, ck, u, ys, ds):
   match h:
     case Tuple{+cs, Tuple{+p0, Tuple{+k0, Tuple{+c0, Tuple{+ot, Tuple{+x1, Tuple{+x2, Tuple{+x3, Tuple{Tuple{+hr, +x4}, +x5}}}}}}}}}:
@@ -334,6 +334,6 @@ def off(rule: Ro.Off.law(), room: Ro2.Room.law(), +i: N.Far, +d: M.Disp, +g: N.P
       +a = {S.All{ts, ss, ck} : S.All}
       +sz = {Qa.sizes(d, two, 1n+j, r, wd, vs, bs, yv, u, ys, ds, ev) : Qa.Sized(1n+j, two, u)}
       +hl = {Lo.fst(Gc.Le(2n+j, 64n), Gc.And(Re.Room(two), Gc.And(Et.Longs(two, u), M.Whole(u, 1))), sz) : Gc.Le(2n+j, 64n)}
-      off.parts(rule, room, i, d, g, q, s0, r, e0, wd, j, w0, ts, ss, ck, cs, vs, bs, yv, u, ys, ds, hw, h0, hr, ld, ev, fi, ho, has(i, g, q, s0, r, e0, wd, 1n+j, w0, a, u, cs, p0, k0, c0, ot),
+      off.parts(rule, room, i, d, g, q, s0, r, e0, wd, j, w0, ts, ss, ck, cs, vs, bs, yv, u, ys, ds, hw, h0, hr, ld, ev, ho, has(i, g, q, s0, r, e0, wd, 1n+j, w0, a, u, cs, p0, k0, c0, ot),
         Rt.off(g, q, s0, r, e0, wd, j, a, cs, u, p0, k0, c0, hl, Qa.small.of(1n+j, two, u, sz), Qa.works(d, two, 1n+j, r, hr, wd, vs, bs, yv, u, ys, ds, ev), ep, ot),
         part(i, g, q, s0, r, e0, wd, j, w0, a, cs, u, hl, (p0, (k0, (c0, (ot, (x1, (x2, (x3, ((hr, x4), x5))))))))))

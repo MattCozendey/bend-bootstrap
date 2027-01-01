@@ -242,3 +242,14 @@ def sized(+l: Nat, +g: N.Prog, +cs: S.Cells, +rs: Re.Recs(), +ks: List<&2, U32>,
   +zs = Re.Zones(g, l, cs, rs, Qz.Links(), Nil{})
   +kp = {keep(l, g, cs, rs, ks, u, w, h) : Sa.Keeps(zs, u, w)}
   ((Rr.size.keeps(zs, u, w, 0, kp, {==}), (Rr.size.keeps(zs, u, w, 1, kp, {==}), (Rr.size.keeps(zs, u, w, 2, kp, {==}), Rr.size.keeps(zs, u, w, 3, kp, {==})))), (V.program(g, l, rs, Qz.Links(), Nil{}, cs, u, w, kp), count(l, g, cs, rs, ks, u, w, h)))
+
+# What the state says before the task is known: the question and its fit
+def Asked(t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers) -> Data:
+  match t:
+    case N.Turn{+g, +q, +s, +r, +e, +wd}:
+      Gc.And(Gc.And(L.Either.lane(l, L.Question.open(bs, N.Prog.two(g)), N.Question.now(bs, N.Prog.two(g))), N.Asks.fit(a, bs)), Gc.And(L.Either.lane(l, Unit, N.Lane.link(bs, N.Prog.two(g), l, G.At.epoch(), e)), Gc.And(Gc.Le(w0, N.Lanes.most()), N.Loaded(N.Turn{g, q, s, r, e, wd}, bs))))
+
+def asked(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +w0: Nat, +t: S.Task, +xs: List<&2, S.Task>, +w: S.Task, +ys: List<&2, S.Task>, +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +u: Mm.Buffers, h: Asked(N.Turn{g, q, s, r, e, wd}, l, w0, S.All{Con{t, List.append(&2, S.Task, xs, Con{w, ys})}, ss, ck}, u)) -> Rest(N.Turn{g, q, s, r, e, wd}, l, w0, u):
+  match h:
+    case Tuple{Tuple{a, f}, b}:
+      ((a, fit(t, xs, w, ys, ss, ck, u, f)), b)
