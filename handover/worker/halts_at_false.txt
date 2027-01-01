@@ -1,0 +1,28 @@
+Halts.at of lanes_lane_named.bend is FALSE as written: a counterexample
+=======================================================================
+(The step of the machine is judged: LEMMA rest of lanes_halts_test.bend, 21 found, 0 refused. The state around it is read from the definitions. It is no closed state: it is made from any state that the law is meant for.)
+
+WHY     Called.at says nothing of the operation that z is behind (Ma.Code, Ma.Ok, Ma.Pc). Halt puts the place of the collection in Ma.Next, and the end of the pass comes after that.
+        When the operation is a test that holds (number 0 to 5), Ma.Tested puts Pc + PD in Next again. So the place of the collection is lost.
+
+STATE   Take z0 of the first lane, with w0 = its saved state, for which each premise holds and G.Again is 1. Let a be Next of z0. z is z0 with
+          Ma.Code 0 (Op.eq), Ma.Ok 0, Ma.Pc = a - PD, and the values of the jump are in the frame already, as the end of the pass of z0 writes them.
+        The premises hold for z, with the same w, ds, b and i:
+          Called.runs   the test holds, so the lane goes on at Pc + PD = a, as from z0. It gives no value, and they are there already. Save writes the same words.
+          Called.vars   no clause names Code, Ok or Pc; none reads a word of the frames of buffer 0. To, PD, Many, KF, Fp are the same (Slot). Looks.by: Again is 1.
+          Called.grown, Called.open   they ask z only for KF (Place).
+          Known.fn, Due   they read Goes, Taken, Fail, Aside, Wish, Join and Left.
+
+CASE    LEMMA rest: whatever Lc.Due.code does, Pc behind the rest of the pass is Pc + PD of z, so it is a, the place of the function of the call. Save writes it as the word 6.
+        Halt also wrote the epoch e + 1 and the mode stop. So no form of Over is left:
+          None, and Some with On.with    ask the link epoch == e.
+          Some with Off.with             Root.stood.far asks the mode off, or Halts.first.far. That one has 0 steps: Steps.on(0n) and Cpu.stands say that the saved pc is that of Halted.at, the word
+                                         of the collection for len(ws) words, plus 1. a is the word of a function of the program.
+
+        In the program this can not be: Goes is set only by a jump. Only the law text does not say it.
+
+PROPOSED  One fact more in Called.vars of lanes_lane_named.bend (beside Lc.Slot): the operation is no test,
+            {L.Is(Ma.Lt(Ma.And(G.V(Ma.Code()), G.K(127)), G.K(6)), L.Here.n(h), z) == False{} : Bool}
+          or the same as one premise more of Halts.at (then halts.of and Lc.Halts.law need it too).
+          Who shows it: the turn is a jump (Sprung of lanes_sprung.bend, in lanes_behind_goes.bend and lanes_behind_slot.bend). Shows.at, which is proven, does not need it: Show leaves Next.
+          With the fact, Tested leaves Next, and the plan for Halts.at goes on as it is.

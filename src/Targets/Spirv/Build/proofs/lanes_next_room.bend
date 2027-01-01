@@ -82,7 +82,7 @@ def pages(l: Nat, p: Bl.Where, +x: Ss.Fix, +s: S.Space, +m: Words(), +g: Hp.Eng,
   match l p h t:
     case 0n +p0 Tuple{Tuple{+q, Tuple{+le, Tuple{o, Tuple{e, _}}}}, _} t0:
       (q, (o, (e, (%Equal.sym(Nat, N.Space.last(s), Nat.mul(Hp.Eng.pages(g), Nt.Page.words()), last(x, p0, s, m, g, zs, t0)) : Gc.Le(_, Dp.Total(q)); (%Dp.total(q) : Gc.Le(Nat.mul(Hp.Eng.pages(g), Nt.Page.words()), _); Gl.le.mul(Hp.Eng.pages(g), q, Nt.Page.words(), le))))))
-    case 1n+(+j) Bl.Where{_, _, _, _, _, Some{+n}} Tuple{+u, Tuple{Tuple{+o, e}, _}} _:
+    case 1n+(+j) Bl.Where{_, _, _, _, _, Some{+n}} Tuple{_, Tuple{+u, Tuple{Tuple{+o, e}, _}}} _:
       helper(j, s, v, u, o, e)
     case 1n+(+j) Bl.Where{_, _, _, _, _, None{}} h _:
       Empty.absurd(Hp.Ex(Nat, q => Paged(1n+j, s, v, q)), h)
