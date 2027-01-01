@@ -33,6 +33,7 @@ import ./lanes_solo_first.bend as Fs
 import ./lanes_solo_call.bend as Ca
 import ./lanes_solo_came.bend as Cm
 import ./lanes_main.bend as Mn
+import ../../Machine/proofs/writes.bend as W
 import ./lanes_rides.bend as Ri
 
 # The loop
@@ -197,10 +198,6 @@ def ends(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +m: Nat, +cs: Mm.Buffers, +n: Nat
     case Inr{h}:
       Inr{(v, ((v0u, (t, sh)), past.from(g, fx, s, Fs.Works(m, cs), Tn.Loop(n, vs, u), v, u, e, h)))}
 
-def came.zero(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +y: S.Cpu, +v: Mm.Buffers, h: B.Came(True{}, g, fx, s, y, v)) -> S.Control.is(v, 0, 0):
-  ((st, _), _) = h
-  st
-
 # the lane comes to a call in this dispatch, or is behind one
 def behind(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +m: Nat, +cs: Mm.Buffers, +ws: B.Vars(), +y: S.Cpu, +v: Mm.Buffers, +u: Mm.Buffers, +i: U32, +n: Nat, +fw: A.Fits(N.Prog.two(g)), +e: {Fs.Works(m, cs) == Tn.Loop(n, ws, u) : Tn.Mst()}, rn: B.Runs(ws, N.Prog.two(g), y, i), le: Gc.Le(1n+U32.to_nat(i), n),
   +vw: S.View.of(u, 0n, N.Prog.two(g), v), t: Fr.Tail(N.Prog.two(g), cs, u), +sh: Fs.Shares(v, cs), st: S.Control.is(v, 0, 0), uses: Ca.Uses(n, g, s), x: Ca.Stands(g, fx, s, y, v)) -> Lasts(g, fx, s, m, cs, u):
@@ -232,8 +229,8 @@ def comes.home(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +y: S.Cpu, +v: Mm.Buffers, 
 
 # LAW. uses: of the law of a turn, for each number of them: the steps since the call and the passes that are left
 def comes(+o: B.Says, +g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +r: U32, +w0: Nat, +m: Nat, +cs: Mm.Buffers, uses: @+n: Nat -> Ca.Uses(n, g, s), co: B.Code.there(g, fx, cs), wh: Mn.Whole(cs, 2), +fw: A.Fits(N.Prog.two(g)), h: Fs.Comes(o, g, fx, s, r, w0, m, cs)) -> Sigma<Mm.Buffers, u => Lasts(g, fx, s, m, cs, u)>:
-  (+ws, (+y, (+v, (+u, (+i, (+n, ((+e, ((rn, le), (((+vw, (+t, +sh)), _), (mm, _)))), a))))))) = h
-  (u, arrives.of(g, fx, s, m, cs, ws, y, v, u, i, n, uses, fw, e, rn, le, vw, t, sh, came.zero(g, fx, s, y, v, a), comes.home(g, fx, s, y, v, fw, home(g, fx, v, u, cs, vw, co, sh, mm, wh), a)))
+  (+ws, (+y, (+v, (+u, (+i, (+n, ((+e, ((rn, le), (((+vw, (+t, +sh)), _), (mm, _)))), ((+st, rg), a)))))))) = h
+  (u, arrives.of(g, fx, s, m, cs, ws, y, v, u, i, n, uses, fw, e, rn, le, vw, t, sh, st, comes.home(g, fx, s, y, v, fw, home(g, fx, v, u, cs, vw, co, sh, mm, wh), ((st, rg), a))))
 
 # A dispatch that begins behind a call
 # ------------------------------------
