@@ -571,12 +571,12 @@ def Main(+c: Ss.Call, +es: List<&2, S.Entry>, +ys: W.Tasks(), +ss: List<&2, S.Sa
   All(Nil{}, Runs(0n, None{}, c, es), ys, ss, ck)
 
 def More(+bl: S.Blocks(), +two: Nat, +n: Nat, +a: S.All, +r: Nat, +b: S.All, +q: Nat, +v: Mm.Buffers) -> Data:
-  Gc.Alt(Gc.Le(1n, n), W.Lex(W.Place(two, a, v), W.Place(two, b, v), Gc.Alt(W.Jobs.fell(bl, a, W.Lost(a, v), b, W.Lost(b, v)), W.Lex(W.After(two, a, r, v), W.After(two, b, q, v), W.No()))))
+  Gc.Alt(W.Ran(n, a, b), W.Lex(W.Place(two, a, v), W.Place(two, b, v), Gc.Alt(W.Jobs.fell(bl, a, W.Lost(a, v), b, W.Lost(b, v)), W.Lex(W.After(two, a, r, v), W.After(two, b, q, v), W.No()))))
 
 def main.more(+bl: S.Blocks(), +two: Nat, +n: Nat, +c: Ss.Call, +e: Ss.Call, +es: List<&2, S.Entry>, +ys: W.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +r: Nat, +q: Nat, +v: Mm.Buffers, h: Less(n, c, e)) -> More(bl, two, n, Main(c, es, ys, ss, ck), r, Main(e, es, ys, ss, ck), q, v):
   match h:
     case Inl{l}:
-      Inl{l}
+      Inl{Inl{l}}
     case Inr{p}:
       Inr{Sl.lex.same(W.Place(two, Main(c, es, ys, ss, ck), v), Gc.Alt(W.Jobs.fell(bl, Main(c, es, ys, ss, ck), W.Lost(Main(c, es, ys, ss, ck), v), Main(e, es, ys, ss, ck), W.Lost(Main(e, es, ys, ss, ck), v)), W.Lex(W.After(two, Main(c, es, ys, ss, ck), r, v), W.After(two, Main(e, es, ys, ss, ck), q, v), W.No())),
         Inr{Inr{({==}, Inl{p})}})}

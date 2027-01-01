@@ -1652,6 +1652,37 @@ I1 Four texts of the state between two turns and of the walk (inner; proofs only
        PREMISE Stuck.law of lanes_next_turn.bend, OPEN: `next` takes it beside Road.law. Next.law is the same but for There.
        PREMISE Stuck.behind.law of lanes_behind_last.bend, OPEN: the same with the rule of lanes_kept_behind.bend, for a call that does not collect. The first lane needs neither: it gives up nowhere (`no.stuck` of lanes_solo_road.bend).
    Not in yet  number 5 of the list (Cells.moved of lanes_meets.bend). It is needed for one case: exactly one new frame on the frames that waited, with the function and the values of the watched one. LEMMA strict of lanes_place_fresh.bend gives the other cases. It comes behind number 34 of the round, which makes Frames.new where the run of Native is proven.
+ COUNTED (package 19, number 24 of the round) N.Counted and Question.now of src/Targets/Spirv/Build/proofs/lanes_now.bend, Question.open of lanes_lane.bend, Turn.law and Came of lanes_boots.bend (inner; proofs only; the program and the frozen laws did not change; the main agent said yes): THE TEXT OF N.Counted WAS FALSE in one place (X2 3). REPAIRED by way 1 of X2 3.
+    1  N.Counted
+       old  the word 34 of control is p, p < 65536, and the memory has exactly p pages of 16384 words.
+       new  the word 34 is p, p < 65536, the memory has q pages of 16384 words, q < 65536, and p is no more than q.
+       Why  X2 3: a collection of the first module asks for memory, the host gives it, and the module of many lanes may come before the program writes the word 34. LEMMA stale of lanes_x2_ask_stale.bend: N.Counted holds there now.
+    2  Question.now says also (Question.pages): At.short is not 2 and the mode is not asked, or the word 34 is exactly the number of pages (Pages.exact).
+       Why  when the first lane asks for its own memory, a refusal must say that there is no memory. With an old word 34 that does not follow from N.Counted any more. The program keeps this, by reading: At.short is not 0 only behind a growth by this lane, which writes the word 34.
+       Question.words is the old text, without this clause.
+    3  Question.open says the same for the start of a turn (Question.pages.first): At.short is not 1, and the mode is not asked and not many, or the word 34 is exact. In the mode many the first lane may find in its turn that it is short, and then it sets At.short to 1.
+    4  Turn.law of lanes_boots.bend gives Question.words always, and Question.now only when the call came. Before the call, the word 34 may be old in the mode none or new.
+    5  Came of lanes_boots.bend, and First.goal of lanes_done_parts.bend with the same triple, say also (Short.exact): At.short is not 1, or the word 34 is exact.
+    Judged  see the commit.
+
+ WA1 Three clauses more for the first lane, which Wants.at of src/Targets/Spirv/Build/proofs/lanes_lane_named.bend needs (proofs only; the program and the frozen laws did not change; the main agent said yes to the first one).
+    1. Root.now of lanes_now.bend and Root.quiet of lanes_boots.bend: MORE IS SAID.
+    old  nothing of the word At.less, but in the mode asked
+    new  and N.Less.now: the word At.less is there and is at most 6
+    Why  Pieces.most shifts 63 by this word, and a shift by 33 is one by 1. Counterexample (less of lanes_wants_false.bend): the mode is none and the word is 33. The lane asks the host, and Asked.now wants at most 5.
+    The program writes the word at one place only, Pieces.answer in the mode asked: 6 - ones(At.many), so at most 6. A boot and the start of a program find 0 or the word as it was.
+    2. Starts of lanes_lane_call.bend: MORE IS SAID.
+    old  the lane is at the start of a call e
+    new  and e is not the end of the program (Live)
+    Why  Counterexample (done of lanes_wants_false.bend): e is done and the variable Aged is 1. So Soon holds, the lane asks the host, and Done.mode lets in no such mode. No jump goes to done: who shows Starts had Live already (lanes_behind_opens.bend).
+    The clause "Aged is at most Ent" was the first idea. It does not hold there: Pop lowers Ent in the same turn, and only Top, at the end, cuts Aged.
+    3. Starts of lanes_lane_call.bend: MORE IS SAID.
+    old  the number i of the first lane is any one that N.Far has
+    new  for the first lane it is N.Far.on{0n, False{}} (Begun)
+    Why  With i = gathers{n, False{}}, n > 0, the lane that gets ready to collect would begin again at gathers{0n, False{}}, and the measure Left would grow. Read from the texts; it is no closed counterexample. Who shows Starts uses Nc.Far.next, which is this number.
+    With 2 and 3, Place.law of lanes_more_roomy.bend (inner, open) says both too: they are in the state before, where its Lc.Place comes from.
+   Not in yet  number 5 of the list (Cells.moved of lanes_meets.bend). It is needed for one case: exactly one new frame on the frames that waited, with the function and the values of the watched one. LEMMA same.len of lanes_place_one.bend gives the other cases: one cell holds one number of frames. It comes behind number 34 of the round, which makes Frames.new where the run of Native is proven.
+
 R19 Step.says of src/Targets/Spirv/Build/proofs/lanes_says.bend (inner; proofs only; the program and the frozen laws did not change; number 19 of handover/worker/round.txt): LESS IS SAID of a turn at the depth 0.
     old  a turn touches in control only what Touches.may of ../../Machine/proofs/may_loose.bend allows. It may not write the words 64 and 65.
     new  this rule; or sp of the machine before the turn is 0, and the turn keeps the rule Touches.may of ../../Machine/proofs/may_first.bend, which is the same without 64 and 65 (def May of lanes_says.bend).
