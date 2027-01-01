@@ -289,10 +289,10 @@ def class.in(+two: Nat, +l: Nat, +k: Nat, +b: Bool, +w: U32, +code: Nat, +arr: N
 
 # the state in which a lane may say a word again: no write came before it, or those with which it takes a new epoch
 def Went(+two: Nat, +l: Nat, +pb: U32, +b: Bool, +n: U32, +bs: Mm.Buffers, +cs: Mm.Buffers) -> Data:
-  Gc.Alt({cs == bs : Mm.Buffers}, Hp.Ex(Vs(), ws => Hp.Ex(Vs(), us => Gc.And(St.Vals(F3(two, l, pb, b), ws), {St.Run(Sl(G.Epoch.see()), n, ws, bs) == Some{Me.St{us, cs}} : St.Mst()}))))
+  Gc.Alt(Gc.And({l == 0n : Nat}, {cs == bs : Mm.Buffers}), Hp.Ex(Vs(), ws => Hp.Ex(Vs(), us => Gc.And(St.Vals(F3(two, l, pb, b), ws), {St.Run(Sl(G.Epoch.see()), n, ws, bs) == Some{Me.St{us, cs}} : St.Mst()}))))
 
 def Echoes(+two: Nat, +l: Nat, +pb: U32, +b: Bool, +n: U32, +bs: Mm.Buffers, +zs: Zo.Zones()) -> Type:
-  @+us: Vs() -> @+cs: Mm.Buffers -> St.Vals(F3(two, l, pb, b), us) -> Went(two, l, pb, b, n, bs, cs) -> Zo.Inside(St.Of(Sl(G.Echo()), n, us, cs), zs)
+  @+us: Vs() -> @+cs: Mm.Buffers -> St.Vals(F3(two, l, pb, b), us) -> Went(two, l, pb, b, n, bs, cs) -> @+rn: Hp.Ex(Me.St, m => {St.Run(Sl(G.Echo()), n, us, cs) == Some{m} : St.Mst()}) -> Zo.Inside(St.Of(Sl(G.Echo()), n, us, cs), zs)
 
 def lane.of(+two: Nat, +l: Nat, +pb: U32, +b: Bool, +vs: Vs(), h: St.Vals(F3(two, l, pb, b), vs)) -> Pl.Lane(l, two, vs):
   match h:
@@ -316,11 +316,18 @@ def bank.of(+two: Nat, +l: Nat, +pb: U32, +b: Bool, +vs: Vs(), h: St.Vals(F3(two
     case Tuple{+a, _}:
       (bank.is(Me.At(U32, vs, G.Bank(), 0), Me.Bit(b), a), Unit{})
 
+def ran.first(m: St.Mst(), -f: Vs() -> Mm.Buffers -> St.Mst(), +x: Me.St, h: {Me.St.then(m, f) == Some{x} : St.Mst()}) -> Hp.Ex(Me.St, y => {m == Some{y} : St.Mst()}):
+  match m:
+    case None{}:
+      K.none.some(Me.St, Hp.Ex(Me.St, y => {None{} == Some{y} : St.Mst()}), x, h)
+    case Some{+y}:
+      (y, {==})
+
 def rest.in(+two: Nat, +l: Nat, +pb: U32, +b: Bool, +w: U32, +code: Nat, +arr: Nat, +xs: Dd.Places(), +n: U32, +bs: Mm.Buffers, +x: Me.St, +a: St.Here(two, l, b, w, code, arr, xs), +hx: St.Vals(F3(two, l, pb, b), Cd.St.vs(x)), e: Echoes(two, l, pb, b, n, bs, Bz.Zs(two, l, b, w, code, arr, xs)),
   +us: Vs(), +cs: Mm.Buffers, +r: {St.Run(Sl(Y.Rest()), n, us, cs) == Some{x} : St.Mst()}, g: Went(two, l, pb, b, n, bs, cs)) -> Zo.Inside(St.Of(Sl(Y.Rest()), n, us, cs), Bz.Zs(two, l, b, w, code, arr, xs)):
   +k = {G.When(G.V(G.T()), G.Board.begin()) : Sh.Code}
   +hu = St.ran.back(F3(two, l, pb, b), Sl(Y.Rest()), n, us, cs, x, r, {==}, hx)
-  St.seq(Sl(G.Echo()), Sl(k), n, us, cs, x, Bz.Zs(two, l, b, w, code, arr, xs), r, e(us)(cs)(hu)(g), +us2 => +cs2 => +p => +q =>
+  St.seq(Sl(G.Echo()), Sl(k), n, us, cs, x, Bz.Zs(two, l, b, w, code, arr, xs), r, e(us)(cs)(hu)(g)(ran.first(St.Run(Sl(G.Echo()), n, us, cs), us2 => cs2 => St.Run(Sl(k), n, us2, cs2), x, r)), +us2 => +cs2 => +p => +q =>
     +h2 = St.ran.back(F3(two, l, pb, b), Sl(k), n, us2, cs2, x, q, {==}, hx)
     St.flowed(Sl(k), Bk(b), two, l, b, w, code, arr, xs, n, us2, cs2, a, lane.of(two, l, pb, b, us2, h2), bank.of(two, l, pb, b, us2, h2), {==}, begin.open(l, two, b, w)))
 
@@ -380,7 +387,7 @@ def if.in(l: Nat, +two: Nat, +pb: U32, +b: Bool, +w: U32, +code: Nat, +arr: Nat,
     case 0n +a +hx +hv _ e:
       St.taken(G.V(G.Me()), Sl(Fs.Other()), Sl(Fs.First()), Sl(Y.Rest()), n, vs, bs, x, Zn(two, 0n, b, w, code, arr, xs), r, Unit{}, Gr.U(0n), me.of(two, 0n, pb, vs, hv), False{}, {==}, +us => +cs => +p => +g =>
         (St.flowed(Sl(Fs.First()), Nil{}, two, 0n, b, w, code, arr, xs, n, vs, bs, a, lane.two(two, 0n, pb, vs, hv), Unit{}, {==}, first.open(two, b, w)),
-          rest.in(two, 0n, pb, b, w, code, arr, xs, n, bs, x, a, hx, e, us, cs, g, Inl{Bo.calm(Sl(Fs.First()), n, 0, 0, vs, bs, Me.St{us, cs}, p, {==})})))
+          rest.in(two, 0n, pb, b, w, code, arr, xs, n, bs, x, a, hx, e, us, cs, g, Inl{({==}, Bo.calm(Sl(Fs.First()), n, 0, 0, vs, bs, Me.St{us, cs}, p, {==}))})))
     case 1n+(+i) +a +hx +hv Tuple{+nz, +cl} e:
       St.taken(G.V(G.Me()), Sl(Fs.Other()), Sl(Fs.First()), Sl(Y.Rest()), n, vs, bs, x, Zn(two, 1n+i, b, w, code, arr, xs), r, Unit{}, Gr.U(1n+i), me.of(two, 1n+i, pb, vs, hv), True{}, nz, +us => +cs => +p => +g =>
         +hu = St.ran.back(F3(two, 1n+i, pb, b), Sl(Y.Rest()), n, us, cs, x, g, {==}, hx)

@@ -5,6 +5,7 @@
 # Below: bs, v: the buffers and what the lane sees in them when it decides; ds: the buffers after Kept.code; u: a view of the lane in ds. m, shown, notes, ss: the cells of the state.
 
 import Base
+import ../../../../Compiler/Runtime/proofs/gc_lin.bend as L
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/lin.bend as Li
 import ../../../../Shared/proofs/nat.bend as Na
@@ -135,15 +136,25 @@ def class.of(+c: U32, +h: Gc.Le(U32.to_nat(c), 3n)) -> Mn.Class(c):
 
 # the bounds that the state has
 def Numbers(+i: Nat, +p: U32, +k: U32, +c: U32) -> Data:
-  Gc.And(Gc.And(Gc.Le(1n+i, U32.to_nat(k)), Gc.And(Gc.Le(U32.to_nat(k), 63n), Gc.Le(U32.to_nat(c), 3n))), Gc.Le(Nat.add(8n, Nat.add(Nat.mul(U32.to_nat(k), N.Piece.pages(c)), U32.to_nat(p))), U32.to_nat(65535)))
+  Gc.And(Gc.And(Gc.Le(1n+i, U32.to_nat(k)), Gc.And(Gc.Le(U32.to_nat(k), 63n), Gc.Le(U32.to_nat(c), 3n))), Gc.Le(Nat.add(N.Spare.pages(c), Nat.add(Nat.mul(U32.to_nat(k), N.Piece.pages(c)), U32.to_nat(p))), U32.to_nat(65535)))
 
 def small(+p: U32, +k: U32, +c: U32, +hp: Gc.Le(U32.to_nat(p), U32.to_nat(65535)), +hk: Gc.Le(U32.to_nat(k), 63n), +hc: Gc.Le(U32.to_nat(c), 3n)) -> En.Small(p, k, c):
   (Nu.fits.le(Nm.n16(), U32.to_nat(p), U32.to_nat(65535), hp, {==}), (Nu.fits.le(8n, U32.to_nat(k), 63n, hk, {==}), class.of(c, hc)))
 
+def spare.of(+c: U32, h: Gc.And(Gc.Le(Nat.add(8n, Mn.Nursery.pages(c)), Mn.Spare(c)), Gc.Le(Mn.Spare(c), 160n))) -> Gc.Le(8n, N.Spare.pages(c)):
+  (+a, _) = h
+  K.le.trans(8n, Nat.add(8n, Mn.Nursery.pages(c)), N.Spare.pages(c), K.le.add(8n, Mn.Nursery.pages(c)), a)
+
+# the spare pages are 8 and more
+def spare.more(+c: U32, +h: Mn.Class(c)) -> Gc.Le(8n, N.Spare.pages(c)):
+  spare.of(c, Mn.spare.room(c, h))
+
 def numbers(+i: Nat, +p: U32, +k: U32, +c: U32, h: Numbers(i, p, k, c)) -> Es3.Pieces(i, p, k, c):
-  ((+a, (+b, +c3)), +pm) = h
+  ((+a, (+b, +c3)), +pw) = h
   +x = Nat.mul(U32.to_nat(k), N.Piece.pages(c))
   +y = U32.to_nat(p)
+  +sp = {spare.more(c, class.of(c, c3)) : Gc.Le(8n, N.Spare.pages(c))}
+  +pm = {K.le.trans(Nat.add(8n, Nat.add(x, y)), Nat.add(N.Spare.pages(c), Nat.add(x, y)), U32.to_nat(65535), L.le.both(8n, N.Spare.pages(c), Nat.add(x, y), Nat.add(x, y), sp, K.le.refl(Nat.add(x, y))), pw) : Gc.Le(Nat.add(8n, Nat.add(x, y)), U32.to_nat(65535))}
   +hp = {K.le.trans(y, Nat.add(8n, Nat.add(x, y)), U32.to_nat(65535), K.le.trans(y, Nat.add(x, y), Nat.add(8n, Nat.add(x, y)), K.le.right(x, y), K.le.right(8n, Nat.add(x, y))), pm) : Gc.Le(y, U32.to_nat(65535))}
   (small(p, k, c, hp, b, c3), (a, (K.le.trans(1n+i, U32.to_nat(k), 63n, a, b), K.le.trans(Nat.add(8n, Nat.add(x, y)), U32.to_nat(65535), N.Pages.most(), pm, {==}))))
 
@@ -191,7 +202,7 @@ def pieced(+y: Rt.Layout, +s: S.Space, +i: Nat, +p: U32, +c: U32, +ey: {y == Tun
   %ey : N.Piece.has(N.Piece.spot(i, p, c), S.Space.spans(_, s), N.Space.last(s))
   h
 
-def old.one(s: S.Space, h: Gc.Le(1n+N.Space.old(s), N.Space.last(s))) -> Gc.Le(1n+Ap.Space.old(s), N.Space.last(s)):
+def old.one(s: S.Space, h: Gc.Le(N.Space.old(s), N.Space.last(s))) -> Gc.Le(Ap.Space.old(s), N.Space.last(s)):
   match s h:
     case S.Space{_, _, _, _, _, _} a:
       a

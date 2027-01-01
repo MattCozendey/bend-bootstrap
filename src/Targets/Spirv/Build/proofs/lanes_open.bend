@@ -218,12 +218,12 @@ def echo(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Na
         Inl{(ne, Inl{(%Equal.sym(T.Nats(), N.Tasks.open(V.With(t, gs, rest)), N.Tasks.open(Con{t, rest}), V.open.with(t, gs, rest)) : S.Yes(Bool.not(S.Nats.has(_, id))); z)})}))))))))}
     case Inr{(+id, (_, (_, (_, (_, (_, (_, (_, Inl{(_, Inr{z})}))))))))}:
       Empty.absurd(N.Echo.now(N.Turn{g, q, s, r, e, w}, 0n, N.Prog.two(g), v, bs, notes, V.With(t, gs, rest), vs), T.taken.none(g, q, s, N.Other(r), e, w0, bs, id, z))
-    case Inr{(+id, (+i, (+x, (a, (c, (d, (n, (o, Inr{Inl{+z}}))))))))}:
-      Inr{(id, (i, (x, (a, (c, (d, (n, (owns.old(t, gs, rest, id, old.is(S.Nats.has(S.Tasks.owns(V.News(gs)), id), gs, Con{t, rest}, vs, xs, cs, bs, two, b, hi, id, {==}, f, Inr{z}), o), Inr{Inl{z}}))))))))}
-    case Inr{(+id, (+i, (+x, (a, (c, (d, (n, (o, Inr{Inr{+z}}))))))))}:
+    case Inr{(+id, (+i, (+x, (a, (c, (d, (n, (o, Inr{(k2, Inl{+z})}))))))))}:
+      Inr{(id, (i, (x, (a, (c, (d, (n, (owns.old(t, gs, rest, id, old.is(S.Nats.has(S.Tasks.owns(V.News(gs)), id), gs, Con{t, rest}, vs, xs, cs, bs, two, b, hi, id, {==}, f, Inr{z}), o), Inr{(k2, Inl{z})}))))))))}
+    case Inr{(+id, (+i, (+x, (a, (c, (d, (n, (o, Inr{(k2, Inr{+z})}))))))))}:
       +op = T.open.none(Con{t, rest}, id, K.not.t(S.Nats.has(S.Tasks.wants(Con{t, rest}), id), z))
       Inr{(id, (i, (x, (a, (c, (d, (n, (owns.old(t, gs, rest, id, old.is(S.Nats.has(S.Tasks.owns(V.News(gs)), id), gs, Con{t, rest}, vs, xs, cs, bs, two, b, hi, id, {==}, f, Inl{op}), o),
-        Inr{Inr{(%Equal.sym(T.Nats(), S.Tasks.wants(V.With(t, gs, rest)), S.Tasks.wants(Con{t, rest}), V.wants.with(t, gs, rest)) : S.Yes(Bool.not(S.Nats.has(_, id))); z)}}))))))))}
+        Inr{(k2, Inr{(%Equal.sym(T.Nats(), S.Tasks.wants(V.With(t, gs, rest)), S.Tasks.wants(Con{t, rest}), V.wants.with(t, gs, rest)) : S.Yes(Bool.not(S.Nats.has(_, id))); z)})}))))))))}
 
 def busy(+x: Bool, +y: Bool, +f: Gc.Alt({x == False{} : Bool}, S.Yes(y)), -A: Data, h: Gc.Alt(S.Yes(x), A)) -> Gc.Alt(S.Yes(y), A):
   match f h:
@@ -785,12 +785,15 @@ def echo.first(w0: Nat, +bs: Mm.Buffers, +two: Nat, +r: U32, o: Gc.Le(1n, w0), +
     case 1n+_ _ Inr{(+id, a)}:
       Inr{(id, (%back(r, h2) : S.Link.is(bs, two, G.At.echo(), U32.add(S.Bytes(id), U32.shln(U32.add(2, _), 2n))); a))}
 
+def below(+s: Nat, +n: Nat, +p: Nat) -> Gc.Le(p, Nat.add(s, Nat.add(n, p))):
+  K.le.trans(p, Nat.add(n, p), Nat.add(s, Nat.add(n, p)), K.le.right(n, p), K.le.right(s, Nat.add(n, p)))
+
 # what the first lane said of the pieces
 def pieces(+bs: Mm.Buffers, +two: Nat, +b: U32, +m: U32, +p: U32, +k: U32, +c: U32, +cs: S.Cells, +w: S.Link.is(bs, two, U32.add(G.At.pieces(), b), N.Pieces.word(m, p, k, c)), h: N.Pieces.are(bs, two, m, p, k, c, cs), +rn: N.Root.now(bs, two)) -> N.Read.pieces(bs, two, b, p, k, c, cs):
   match h:
     case Inl{(+e, (_, (_, (+l, (le, k63)))))}:
       +n = Nat.mul(U32.to_nat(k), N.Piece.pages(c))
-      Inl{((%e : S.Link.is(bs, two, U32.add(G.At.pieces(), b), N.Pieces.word(_, p, k, c)); w), (K.le.trans(U32.to_nat(p), Nat.add(8n, Nat.add(n, U32.to_nat(p))), U32.to_nat(65535), K.le.right(Nat.add(8n, n), U32.to_nat(p)), le), (k63, Rd.class.same(bs, two, c, l, rn))))}
+      Inl{((%e : S.Link.is(bs, two, U32.add(G.At.pieces(), b), N.Pieces.word(_, p, k, c)); w), (K.le.trans(U32.to_nat(p), Nat.add(N.Spare.pages(c), Nat.add(n, U32.to_nat(p))), U32.to_nat(65535), below(N.Spare.pages(c), n, U32.to_nat(p)), le), (k63, Rd.class.same(bs, two, c, l, rn))))}
     case Inr{(+ne, (_, al))}:
       Inr{((%ne : S.Link.is(bs, two, U32.add(G.At.pieces(), b), Bool.pick(U32, _, U32.or(p, U32.or(U32.shln(k, 16n), U32.shln(c, 24n))), 0)); w), al)}
 

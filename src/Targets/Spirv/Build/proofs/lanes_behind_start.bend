@@ -175,7 +175,7 @@ def on(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +i: N.Fa
 def most(+j: Nat, h: Gc.Le(2n+j, 64n)) -> Gc.Le(1n+j, Nat.sub(N.Lanes.most(), 1n)):
   h
 
-def off.has(+y: Rt.Layout, +j: Nat, +p: U32, +k: U32, +c: U32, +sp: S.Space, h: Of.Has(y, j, p, k, c, sp)) -> Gc.Le(1n+N.Space.old(sp), N.Space.last(sp)):
+def off.has(+y: Rt.Layout, +j: Nat, +p: U32, +k: U32, +c: U32, +sp: S.Space, h: Of.Has(y, j, p, k, c, sp)) -> Gc.Le(N.Space.old(sp), N.Space.last(sp)):
   (_, (_, a)) = h
   a
 
@@ -196,7 +196,7 @@ def still(g: N.Prog, cs: S.Cells, +j: Nat, +s: S.Space, +c: Ss.Call, +k: Nt.Wd, 
   match g cs fa of mr wa a t:
     case N.Prog{+bs, +ns, +y, +top, +tw, +ms} S.Cells{+m0, +shown, +notes, +ss} +fa +of +mr wa +a t:
       +cs = {S.Cells{m0, shown, notes, ss} : S.Cells}
-      +pl = {(L0.fst(S.Cells.fine(y, cs), Gc.And(N.Spaces.order(ss, y), Gc.And(Hp.Ex(Nat, b => N.Others.stood(y, b, cs)), Gc.And(Gc.And(Of.Paged(s), Gc.Le(1n+N.Space.old(s), N.Space.last(s))), {y == Tn.layout() : Rt.Layout}))), fa), (of, Hp2.shown.more(ks, cs, m, mr))) : Hf.Placed(y, ss, 1n+j, s, ks, shown, notes, m0)}
+      +pl = {(L0.fst(S.Cells.fine(y, cs), Gc.And(N.Spaces.order(ss, y), Gc.And(Hp.Ex(Nat, b => N.Others.stood(y, b, cs)), Gc.And(Gc.And(Of.Paged(s), Gc.Le(N.Space.old(s), N.Space.last(s))), {y == Tn.layout() : Rt.Layout}))), fa), (of, Hp2.shown.more(ks, cs, m, mr))) : Hf.Placed(y, ss, 1n+j, s, ks, shown, notes, m0)}
       Hp2.still.of(bs, ns, y, top, tw, ms, m0, shown, notes, ss, j, s, c, k, z, u, m, ks, own, es, xs, ys, w, two, Of.layout.of(y, cs, s, fa), pl, Hf.kept(y, ss, 1n+j, s, ks, shown, notes, m0, m, pl), mr, wa, a, Hp2.good(bs, c, t),
         Hf.call.bare(ns, ms, top, j, c, k, z, u, m, ks, notes, ss, s, a))
 

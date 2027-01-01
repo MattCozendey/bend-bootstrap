@@ -71,7 +71,7 @@ def Lanes() -> Data:
 
 def free(+two: Nat, +ks: List<&2, U32>, +b: U32, +e: V.No(U32.is_eq(b, 0)), +e1: V.No(U32.is_eq(b, 1))) -> V.Free(Qh.Zones(0n, two, ks), b):
   V.free.app(Jk.Thin(Jk.Start(0n, two), two), List.append(&2, Zo.Zone, Wo.Moved(Qh.Four(), Nat.add(Jk.Start(0n, two), Sl.Slice.links(two))), Wi.Cells(ks)), b, (e, (e, (e, (e, (e, (e, (e, (e, (e, Unit{}))))))))),
-    V.free.app(Wo.Moved(Qh.Four(), Nat.add(Jk.Start(0n, two), Sl.Slice.links(two))), Wi.Cells(ks), b, (e, (e, (e, (e, (e, Unit{}))))), Wi.free.cells(ks, b, e1)))
+    V.free.app(Wo.Moved(Qh.Four(), Nat.add(Jk.Start(0n, two), Sl.Slice.links(two))), Wi.Cells(ks), b, (e, (e, (e, (e, (e, (e, (e, (e, (e, (e, (e, (e, (e, Unit{}))))))))))))), Wi.free.cells(ks, b, e1)))
 
 def through(+two: Nat, +ks: List<&2, U32>, +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +b: U32, +e: V.No(U32.is_eq(b, 0)), +e1: V.No(U32.is_eq(b, 1)), +k: {Sc.Buffer.is_known(b) == True{} : Bool}, +kp: Sa.Keeps(Qh.Zones(0n, two, ks), u, w), a: Sc.Buffer.same(v, u, b), d: Sc.Buffer.same(x, w, b)) -> Sc.Buffer.same(v, x, b):
   Hd.through(u, w, v, x, b, a, V.whole(Qh.Zones(0n, two, ks), u, w, b, free(two, ks, b, e, e1), kp, k), d)
@@ -91,7 +91,7 @@ def highs(+y: Rt.Layout, +s: S.Space, +e: Nat, +nx: Nt.Wd, +v: Mm.Buffers, +x: M
   match h:
     case Tuple{p, q}:
       +t = Ro2.Grown(s, e, nx)
-      +sa = {Rs.grown.same(s, e, nx) : Go.Same(s, t)}
+      +sa = {Jp.based(s, t, Rs.grown.same(s, e, nx)) : Jp.Based(s, t)}
       %Equal.sym(Nat, S.Space.watch(t, 0n), S.Space.watch(s, 0n), Jp.watch(s, t, 0n, sa)) : Gc.And({Me.Read(x, 1, U32.add(Ls.At(Nat.sub(_, 1n)), 1)) == Some{0} : Mu()}, {Me.Read(x, 1, U32.add(Ls.At(S.Space.watch(t, 958n)), 1)) == Some{0} : Mu()})
       %Equal.sym(Nat, S.Space.watch(t, 958n), S.Space.watch(s, 958n), Jp.watch(s, t, 958n, sa)) : Gc.And({Me.Read(x, 1, U32.add(Ls.At(Nat.sub(S.Space.watch(s, 0n), 1n)), 1)) == Some{0} : Mu()}, {Me.Read(x, 1, U32.add(Ls.At(_), 1)) == Some{0} : Mu()})
       (upper(s, v, x, 0n, {==}, Nat.sub(S.Space.watch(s, 0n), 1n), Ro2.first.is(y, s, b), f, p), upper(s, v, x, 959n, {==}, S.Space.watch(s, 958n), Ro2.second.is(y, s, b), f, q))
@@ -127,7 +127,7 @@ def root(+g: N.Prog, +rs: Re.Recs(), +ks: List<&2, U32>, +m: H.Mem(), +shown: H.
       (Ta.record(g, 0n, rs, Qz.Links(), Nil{}, m, shown, notes, ss, k, shown, notes, s2, u, w, ids, hs, id, S.Offer.frame(o), fs, h, iz, a1),
         (Ta.records(es, g, 0n, rs, Qz.Links(), Nil{}, m, shown, notes, ss, k, shown, notes, s2, u, w, ids, hs, h, ie, a2), (x, (vx, (t, (Ef.of(ss, 0n, t),
           Jp.view(g, 0n, rs, Qz.Links(), Nil{}, m, shown, notes, ss, k, shown, notes, s2, u, w, said, id, r, fs, es, s, t, v, x, wo, ev, ex, through(two, ks, u, w, v, x, 2, {==}, {==}, {==}, th, Hd.two(v, u, sv), Hd.two(x, w, sx)), through(two, ks, u, w, v, x, 3, {==}, {==}, {==}, th, Hd.three(v, u, sv), Hd.three(x, w, sx)),
-            links(two, ks, u, w, v, x, (({==}, ro), (th, (vv, vx)))), Rs.grown.same(s, e, nx), highs(y, s, e, nx, v, x, b, f, Jq.highs.of(g, es, r, fs, id, said, cs, s, v, a)), a)))))))
+            links(two, ks, u, w, v, x, (({==}, ro), (th, (vv, vx)))), Jp.based(s, t, Rs.grown.same(s, e, nx)), highs(y, s, e, nx, v, x, b, f, Jq.highs.of(g, es, r, fs, id, said, cs, s, v, a)), a)))))))
 
 # LEMMA
 def parks(+g: N.Prog, +rs: Re.Recs(), +ks: List<&2, U32>, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: Lanes(), +s: S.Space, +e: Nat, +nx: Nt.Wd, +u: Mm.Buffers, +w: Mm.Buffers, +x: Mm.Buffers, +vx: S.View.of(w, 0n, N.Prog.two(g), x), own: Maybe<&2, S.Own>, p: S.Point, +es: List<&2, S.Entry>, +said: Nats(),

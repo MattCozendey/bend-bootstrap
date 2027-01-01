@@ -6,9 +6,9 @@
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
+import ../../../../Shared/proofs/numop.bend as Q
 import ../../../../Shared/proofs/divide.bend as Dv
 import ../../../../Compiler/Native/impl.bend as Nt
-import ../../../../Compiler/Native/proofs/view.bend as Nv
 import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
@@ -23,7 +23,7 @@ import ../../Link/proofs/rel.bend as Lr
 import ../../Model/shared/memory.bend as Mm
 import ./lanes_words.bend as Lw
 import ./lanes_now.bend as N
-import ./lanes_enter_had.bend as Ha
+import ./lanes_watch.bend as Wa
 
 def Mem() -> Data:
   List<&2, Nt.Wd>
@@ -35,18 +35,27 @@ def Over(+m: Mem(), +c: Mem(), +o: Nat, +k: Nat) -> Mem():
 # The buffer
 # ----------
 
-def put.words(vs: Mem(), +a: Nat, +m: Mem(), +n: Lr.Nums, +ms: Lw.Marks(), +v: Mm.Buffers, +le: Gc.Le(Nat.add(List.length(&2, Nt.Wd, vs), a), Nv.Wds.length(m)), +h: Lw.Words(m, n, ms, v, 1, 0n), g: Lw.Words(vs, n, ms, v, 1, a)) -> Lw.Words(Nt.Mem.put(vs, m, a), n, ms, v, 1, 0n):
+# the memory has the words below far
+def Reaches(+v: Mm.Buffers, +far: Nat) -> Data:
+  Hp.Ex(Nat, q => Gc.And(Wa.Fits16(q), Gc.And(Wa.Pages(v, q), Gc.Le(far, Q.times2(13n, q)))))
+
+def put.words(vs: Mem(), +a: Nat, +m: Mem(), +n: Lr.Nums, +ms: Lw.Marks(), +v: Mm.Buffers, +q: Nat, +fq: Wa.Fits16(q), +pg: Wa.Pages(v, q), +le: Gc.Le(Nat.add(List.length(&2, Nt.Wd, vs), a), Q.times2(13n, q)), +h: Lw.Words(m, n, ms, v, 1, 0n), g: Lw.Words(vs, n, ms, v, 1, a)) -> Lw.Words(Nt.Mem.put(vs, m, a), n, ms, v, 1, 0n):
   match vs g:
     case Nil{} _:
       h
     case Con{+w, +rest} Tuple{+x, r}:
-      +l1 = {(%Equal.sym(Nat, Nat.add(List.length(&2, Nt.Wd, rest), 1n+a), 1n+Nat.add(List.length(&2, Nt.Wd, rest), a), K.add.succ(List.length(&2, Nt.Wd, rest), a)) : Gc.Le(_, Nv.Wds.length(m)); le) : Gc.Le(Nat.add(List.length(&2, Nt.Wd, rest), 1n+a), Nv.Wds.length(m))}
-      put.words(rest, 1n+a, Nt.Wds.set(m, a, w), n, ms, v, Ha.set.long(m, a, Nat.add(List.length(&2, Nt.Wd, rest), 1n+a), w, l1),
-        Ha.set.words(m, a, 0n, w, n, ms, v, K.le.trans(1n+a, Nat.add(List.length(&2, Nt.Wd, rest), 1n+a), Nv.Wds.length(m), L.le.up(List.length(&2, Nt.Wd, rest), 1n+a), l1), h, (%Equal.sym(Nat, Nat.add(a, 0n), a, K.add.zero(a)) : Lw.Has(n, ms, w, v, 1, _); x)), r)
+      +l1 = {(%Equal.sym(Nat, Nat.add(List.length(&2, Nt.Wd, rest), 1n+a), 1n+Nat.add(List.length(&2, Nt.Wd, rest), a), K.add.succ(List.length(&2, Nt.Wd, rest), a)) : Gc.Le(_, Q.times2(13n, q)); le) : Gc.Le(Nat.add(List.length(&2, Nt.Wd, rest), 1n+a), Q.times2(13n, q))}
+      put.words(rest, 1n+a, Nt.Wds.set(m, a, w), n, ms, v, q, fq, pg, l1,
+        Wa.put(m, a, n, ms, Nil{}, v, q, w, Unit{}, fq, pg, Unit{}, K.le.trans(1n+a, Nat.add(List.length(&2, Nt.Wd, rest), 1n+a), Q.times2(13n, q), L.le.up(List.length(&2, Nt.Wd, rest), 1n+a), l1), x, h), r)
+
+def words.to(+m: Mem(), +c: Mem(), +o: Nat, +k: Nat, +far: Nat, +n: Lr.Nums, +ms: Lw.Marks(), +v: Mm.Buffers, +kf: Gc.Le(Nat.add(k, o), far), r: Reaches(v, far), +h: Lw.Words(m, n, ms, v, 1, 0n), g: Lw.Words(Hp.Mem.words(k, c, o), n, ms, v, 1, o)) -> Lw.Words(Over(m, c, o, k), n, ms, v, 1, 0n):
+  match r:
+    case Tuple{+q, Tuple{+fq, Tuple{+pg, +le}}}:
+      put.words(Hp.Mem.words(k, c, o), o, m, n, ms, v, q, fq, pg, (%Equal.sym(Nat, List.length(&2, Nt.Wd, Hp.Mem.words(k, c, o)), k, Gl.len.words(k, c, o)) : Gc.Le(Nat.add(_, o), Q.times2(13n, q)); K.le.trans(Nat.add(k, o), far, Q.times2(13n, q), kf, le)), h, g)
 
 # LEMMA
-def words(+m: Mem(), +c: Mem(), +o: Nat, +k: Nat, +n: Lr.Nums, +ms: Lw.Marks(), +v: Mm.Buffers, +le: Gc.Le(Nat.add(k, o), Nv.Wds.length(m)), +h: Lw.Words(m, n, ms, v, 1, 0n), g: Lw.Words(Hp.Mem.words(k, c, o), n, ms, v, 1, o)) -> Lw.Words(Over(m, c, o, k), n, ms, v, 1, 0n):
-  put.words(Hp.Mem.words(k, c, o), o, m, n, ms, v, (%Equal.sym(Nat, List.length(&2, Nt.Wd, Hp.Mem.words(k, c, o)), k, Gl.len.words(k, c, o)) : Gc.Le(Nat.add(_, o), Nv.Wds.length(m)); le), h, g)
+def words(+m: Mem(), +c: Mem(), +o: Nat, +k: Nat, +n: Lr.Nums, +ms: Lw.Marks(), +v: Mm.Buffers, +r: Reaches(v, Nat.add(k, o)), +h: Lw.Words(m, n, ms, v, 1, 0n), g: Lw.Words(Hp.Mem.words(k, c, o), n, ms, v, 1, o)) -> Lw.Words(Over(m, c, o, k), n, ms, v, 1, 0n):
+  words.to(m, c, o, k, Nat.add(k, o), n, ms, v, K.le.refl(Nat.add(k, o)), r, h, g)
 
 # One word
 # --------
