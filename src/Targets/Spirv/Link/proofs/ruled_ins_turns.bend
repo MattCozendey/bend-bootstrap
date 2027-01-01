@@ -71,9 +71,9 @@ def steps(+nr: Ck.Rule, +k: Nat, +ev: I.Env, +vs: Hw.Vs(), +v: Mm.Buffers, +b: N
   +e = {(%hx : {Sure.Steps(Iq.Host(nr), k, Hw.Start(vs, v, b, ts, gs, I.Env.qs(ev)), I.Env.most(ev)) == Md.Cfg.on{ws, w, b2, Md.Rest{ts2, gs2, _, I.Env.qs(ev)}} : Md.Cfg}; h) :
     {Sure.Steps(Iq.Host(nr), k, Hw.Start(vs, v, b, ts, gs, I.Env.qs(ev)), I.Env.most(ev)) == Hw.Start(ws, w, b2, ts2, gs2, I.Env.qs(ev)) : Md.Cfg}}
   ((b2, (ts2, (gs2, e))), Own.asked.only(I.Env.most(ev), K.P2(Hw.Walk(k, vs, v, I.Env.most(ev), ws, w), K.P2({May.Steps.may(k, Hw.Start(vs, v, b, ts, gs, I.Env.qs(ev)), I.Env.most(ev)) == True{} : Bool}, {Kt.Steps.kept(Iq.Host(nr), k, Hw.Start(vs, v, b, ts, gs, I.Env.qs(ev)), I.Env.most(ev)) == True{} : Bool})),
-    +pl => (Hw.walk(k, I.Env.most(ev), vs, v, b, ts, gs, I.Env.qs(ev), ws, w, b2, ts2, gs2, May.free(k, Hw.Start(vs, v, b, ts, gs, I.Env.qs(ev)), I.Env.most(ev), pl, Hw.Start(ws, w, b2, ts2, gs2, I.Env.qs(ev)), {==}, Kt.sure(Iq.Host(nr), k, Hw.Start(vs, v, b, ts, gs, I.Env.qs(ev)), I.Env.most(ev), pl, Hw.Start(ws, w, b2, ts2, gs2, I.Env.qs(ev)), {==}, e))),
-      (May.sure.may(k, Hw.Start(vs, v, b, ts, gs, I.Env.qs(ev)), I.Env.most(ev), pl, (%Equal.sym(Md.Cfg, Sl0.Steps(k, Hw.Start(vs, v, b, ts, gs, I.Env.qs(ev)), I.Env.most(ev)), Hw.Start(ws, w, b2, ts2, gs2, I.Env.qs(ev)), Kt.sure(Iq.Host(nr), k, Hw.Start(vs, v, b, ts, gs, I.Env.qs(ev)), I.Env.most(ev), pl, Hw.Start(ws, w, b2, ts2, gs2, I.Env.qs(ev)), {==}, e)) : May.Sound(_); {==})),
-        Kt.kept(Iq.Host(nr), k, Hw.Start(vs, v, b, ts, gs, I.Env.qs(ev)), I.Env.most(ev), pl, (%Equal.sym(Md.Cfg, Sure.Steps(Iq.Host(nr), k, Hw.Start(vs, v, b, ts, gs, I.Env.qs(ev)), I.Env.most(ev)), Hw.Start(ws, w, b2, ts2, gs2, I.Env.qs(ev)), e) : May.Sound(_); {==}))))))
+    +pl => (Hw.walk(k, I.Env.most(ev), vs, v, b, ts, gs, I.Env.qs(ev), ws, w, b2, ts2, gs2, May.free(k, Hw.Start(vs, v, b, ts, gs, I.Env.qs(ev)), I.Env.most(ev), pl, Hw.Start(ws, w, b2, ts2, gs2, I.Env.qs(ev)), {==}, Kt.sure(Iq.Host(nr), k, Hw.Start(vs, v, b, ts, gs, I.Env.qs(ev)), I.Env.most(ev), Hw.Start(ws, w, b2, ts2, gs2, I.Env.qs(ev)), {==}, e))),
+      (May.sure.may(k, Hw.Start(vs, v, b, ts, gs, I.Env.qs(ev)), I.Env.most(ev), pl, (%Equal.sym(Md.Cfg, Sl0.Steps(k, Hw.Start(vs, v, b, ts, gs, I.Env.qs(ev)), I.Env.most(ev)), Hw.Start(ws, w, b2, ts2, gs2, I.Env.qs(ev)), Kt.sure(Iq.Host(nr), k, Hw.Start(vs, v, b, ts, gs, I.Env.qs(ev)), I.Env.most(ev), Hw.Start(ws, w, b2, ts2, gs2, I.Env.qs(ev)), {==}, e)) : May.Sound(_); {==})),
+        Kt.kept(Iq.Host(nr), k, Hw.Start(vs, v, b, ts, gs, I.Env.qs(ev)), I.Env.most(ev), (%Equal.sym(Md.Cfg, Sure.Steps(Iq.Host(nr), k, Hw.Start(vs, v, b, ts, gs, I.Env.qs(ev)), I.Env.most(ev)), Hw.Start(ws, w, b2, ts2, gs2, I.Env.qs(ev)), e) : May.Sound(_); {==}))))))
 
 def ends.stop(+nr: Ck.Rule, +f: Nt.Fn, +us: List<&2, Nt.Wd>, +st: I.St, +ev: I.Env, +vs: Hw.Vs(), +v: Mm.Buffers, +b: Nat, +ts: Own.Rounds(), +gs: Own.Grants(), +hx: {I.Env.xs(ev) == Nil{} : Md.Bytes()}, h: Wkq.Reached(nr, f, us, ev, st, Own.Begin(ev, vs, v, b, ts, gs))) ->
   Sigma<&2, &2, Nat, k => K.P2(L.Le(1n, k), Comes(nr, k, vs, v, b, ts, gs, f, us, ev, st))>:
@@ -90,7 +90,7 @@ def trap.walk(+nr: Ck.Rule, r: Md.Rest, +j: Nat, +ev: I.Env, +vs: Hw.Vs(), +v: M
   match r:
     case Md.Rest{+t2, +g2, +x2, +q2}:
       +c : Md.Cfg = Md.Cfg.on{ws, w, b2, Md.Rest{t2, g2, x2, q2}}
-      Hw.walk.to(j, I.Env.most(ev), c, {==}, ws, w, {==}, {==}, vs, v, b, ts, gs, I.Env.qs(ev), May.free(j, Hw.Start(vs, v, b, ts, gs, I.Env.qs(ev)), I.Env.most(ev), pl, c, {==}, Kt.sure(Iq.Host(nr), j, Hw.Start(vs, v, b, ts, gs, I.Env.qs(ev)), I.Env.most(ev), pl, c, {==}, on)), hq)
+      Hw.walk.to(j, I.Env.most(ev), c, {==}, ws, w, {==}, {==}, vs, v, b, ts, gs, I.Env.qs(ev), May.free(j, Hw.Start(vs, v, b, ts, gs, I.Env.qs(ev)), I.Env.most(ev), pl, c, {==}, Kt.sure(Iq.Host(nr), j, Hw.Start(vs, v, b, ts, gs, I.Env.qs(ev)), I.Env.most(ev), c, {==}, on)), hq)
 
 def ends.trap(+nr: Ck.Rule, +ev: I.Env, +vs: Hw.Vs(), +v: Mm.Buffers, +b: Nat, +ts: Own.Rounds(), +gs: Own.Grants(), +hx: {I.Env.xs(ev) == Nil{} : Md.Bytes()}, h: Wkq.Failed(nr, ev, Own.Begin(ev, vs, v, b, ts, gs))) -> Sigma<&2, &2, Nat, k => Fails(nr, k, vs, v, b, ts, gs, ev)>:
   (+k, ((+j, (+ws, (+w, (+b2, (+r, (+ek, (+hq, +on))))))), +fin)) = h
@@ -99,7 +99,7 @@ def ends.trap(+nr: Ck.Rule, +ev: I.Env, +vs: Hw.Vs(), +v: Mm.Buffers, +b: Nat, +
   +stop : Md.Cfg = Md.Cfg.end{Oc.Outcome.no_result{}}
   +last = {(%on : {Sure.Step(Iq.Host(nr), _, most) == stop : Md.Cfg}; (%Spq.steps.succ(Iq.Host(nr), j, c0, most) : {_ == stop : Md.Cfg}; (%ek : {Sure.Steps(Iq.Host(nr), _, c0, most) == stop : Md.Cfg}; fin))) : {Sure.Step(Iq.Host(nr), Md.Cfg.on{ws, w, b2, r}, most) == stop : Md.Cfg}}
   (j, (ws, (w, (b2, (r, ((on, last), Own.asked.only(most, K.P2(Hw.Walk(j, vs, v, most, ws, w), K.P2({Md.Step(Md.Cfg.on{ws, w, b2, r}, most) == stop : Md.Cfg}, {Kt.Steps.kept(Iq.Host(nr), j, Hw.Start(vs, v, b, ts, gs, I.Env.qs(ev)), most) == True{} : Bool})),
-    +pl => (trap.walk(nr, r, j, ev, vs, v, b, ts, gs, ws, w, b2, pl, hq, on), (May.free(1n, Md.Cfg.on{ws, w, b2, r}, most, pl, stop, {==}, Kt.sure(Iq.Host(nr), 1n, Md.Cfg.on{ws, w, b2, r}, most, pl, stop, {==}, last)), Kt.kept(Iq.Host(nr), j, c0, most, pl, (%Equal.sym(Md.Cfg, Sure.Steps(Iq.Host(nr), j, c0, most), Md.Cfg.on{ws, w, b2, r}, on) : May.Sound(_); {==})))))))))))
+    +pl => (trap.walk(nr, r, j, ev, vs, v, b, ts, gs, ws, w, b2, pl, hq, on), (May.free(1n, Md.Cfg.on{ws, w, b2, r}, most, pl, stop, {==}, Kt.sure(Iq.Host(nr), 1n, Md.Cfg.on{ws, w, b2, r}, most, stop, {==}, last)), Kt.kept(Iq.Host(nr), j, c0, most, (%Equal.sym(Md.Cfg, Sure.Steps(Iq.Host(nr), j, c0, most), Md.Cfg.on{ws, w, b2, r}, on) : May.Sound(_); {==})))))))))))
 
 def ends(+nr: Ck.Rule, a: Wk.Aim, +ev: I.Env, +vs: Hw.Vs(), +v: Mm.Buffers, +b: Nat, +ts: Own.Rounds(), +gs: Own.Grants(), +hx: {I.Env.xs(ev) == Nil{} : Md.Bytes()}, h: Wkq.Got(nr, a, ev, Own.Begin(ev, vs, v, b, ts, gs))) -> Ends(nr, a, vs, v, b, ts, gs, ev):
   match a:

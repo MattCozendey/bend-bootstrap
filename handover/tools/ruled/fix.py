@@ -283,18 +283,18 @@ D_='Hw.Start(ws, w, b2, ts2, gs2, I.Env.qs(ev))'
 ON='Md.Cfg.on{ws, w, b2, Md.Rest{ts2, gs2, I.Env.xs(ev), I.Env.qs(ev)}}'
 HO='Iq.Host(nr)'; MO='I.Env.most(ev)'; MAY='{May.Steps.may(k, '+ST+', '+MO+') == True{} : Bool}'
 def sound(steps,d,e): return '(%Equal.sym(Md.Cfg, '+steps+', '+d+', '+e+') : May.Sound(_); {==})'
-def same(k,c,m,d,e): return f'Kt.sure({HO}, {k}, {c}, {m}, pl, {d}, {{==}}, {e})'
+def same(k,c,m,d,e): return f'Kt.sure({HO}, {k}, {c}, {m}, {d}, {{==}}, {e})'
 POST[('ins_turns','steps')]=swap((MAY+')','K.P2('+MAY+', '+KEPT%('k','I.Env.qs(ev)',MO)+'))'),
  ('pl, '+D_+', {==}, e)','pl, '+D_+', {==}, '+same('k',ST,MO,D_,'e')+')'),
  ('      May.sure.may(k,','      (May.sure.may(k,'),
- (sound('Sure.Steps('+HO+', k, '+ST+', '+MO+')',D_,'e')+')))',sound('Sl0.Steps(k, '+ST+', '+MO+')',D_,same('k',ST,MO,D_,'e'))+'),\n        Kt.kept('+HO+', k, '+ST+', '+MO+', pl, '+sound('Sure.Steps('+HO+', k, '+ST+', '+MO+')',D_,'e')+'))))'))
+ (sound('Sure.Steps('+HO+', k, '+ST+', '+MO+')',D_,'e')+')))',sound('Sl0.Steps(k, '+ST+', '+MO+')',D_,same('k',ST,MO,D_,'e'))+'),\n        Kt.kept('+HO+', k, '+ST+', '+MO+', '+sound('Sure.Steps('+HO+', k, '+ST+', '+MO+')',D_,'e')+'))))'))
 END='{Md.Step(%s, most) == stop : Md.Cfg}'
 def kept_end(c,k,b): return 'K.P2('+END%c+', '+(KEPT%(k,'I.Env.qs(ev)','most')).replace('Hw.Start(vs, v, b,','Hw.Start(vs, v, '+b+',')+')'
 POST[('ins_turns','Lost')]=swap((END%'Md.Cfg.on{ws, m, b, r}',kept_end('Md.Cfg.on{ws, m, b, r}','k','b0')))
 POST[('ins_turns','trap.walk')]=swap(('pl, c, {==}, on)','pl, c, {==}, '+same('j',ST,MO,'c','on')+')'))
 CO='Md.Cfg.on{ws, w, b2, r}'
 POST[('ins_turns','ends.trap')]=swap((END%CO,kept_end(CO,'j','b')),
- ('May.free(1n, '+CO+', most, pl, stop, {==}, last)','(May.free(1n, '+CO+', most, pl, stop, {==}, '+same('1n',CO,'most','stop','last')+'), Kt.kept('+HO+', j, c0, most, pl, '+sound('Sure.Steps('+HO+', j, c0, most)',CO,'on')+'))'))
+ ('May.free(1n, '+CO+', most, pl, stop, {==}, last)','(May.free(1n, '+CO+', most, pl, stop, {==}, '+same('1n',CO,'most','stop','last')+'), Kt.kept('+HO+', j, c0, most, '+sound('Sure.Steps('+HO+', j, c0, most)',CO,'on')+'))'))
 
 # The end of a dispatch asks as it should (Asks.fine of host/rule.bend): nz says it with no question open. A question to the host has it as the premise gap
 GAP=[('host_step',k) for k in ('host.serve.over','host.serve.woke','host.serve')]
