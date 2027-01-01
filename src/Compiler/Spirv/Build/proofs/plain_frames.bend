@@ -9,7 +9,6 @@
 import Base
 import ../../../../Shared/shared.bend as Sd
 import ../../../../Shared/proofs/kit.bend as K
-import ../../../../Shared/proofs/half.bend as H
 import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/numop.bend as Q
 import ../../../../Shared/proofs/sums.bend as U
@@ -1307,9 +1306,6 @@ def gen.or3.c(g: Sl.Gen, h: Sl.Gen, i: Sl.Gen, f: Nt.Ins -> Nt.Ins -> Nt.Ins -> 
     case Sl.Gen{_, _} Sl.Gen{_, _} Sl.Gen{_, _}:
       {==}
 
-def body.of.top(+f: Nt.Fn, +top: Nat, +ws: List<&2, Cd.Word32>) -> {Body.top(Cd.Body.of(f, top, ws)) == top : Nat}:
-  {==}
-
 def out.body.top(o: Cd.Out, +f: Nt.Fn, +k: Nat) -> {Body.top(Cd.Out.body(o, f, k)) == Out.top(o) : Nat}:
   match o:
     case Cd.Out{_, _, _}:
@@ -1493,17 +1489,6 @@ def list.get.past(-A: Data, xs: List<&2, A>, i: Nat, h: {Nat.is_le(List.length(&
       K.ff({Some{x} == None{} : Maybe<&2, A>}, h0)
     case Con{_, +rest} 1n+(+j) h0:
       list.get.past(A, rest, j, h0)
-
-def ge.ne.succ(n: Nat, i: Nat, hge: Le(n, i), hne: {Nat.is_eq(i, n) == False{} : Bool}) -> Le(1n+n, i):
-  match n i hge hne:
-    case 0n 0n _ h0:
-      K.ft(Le(1n, 0n), h0)
-    case 0n 1n+j _ _:
-      le.zero(j)
-    case 1n+(+p) 0n h0 _:
-      K.ff(Le(2n+p, 0n), h0)
-    case 1n+p 1n+j h0 h1:
-      ge.ne.succ(p, j, h0, h1)
 
 def lv.len.push(-A: Data, l: Lv.Levels<A>, +x: A) -> {Levels.len(A, Lv.Levels.push(A, l, x)) == 1n+Levels.len(A, l) : Nat}:
   match l:
@@ -3676,8 +3661,6 @@ def code.flat.own(c: Cd0.Code, +o: Fa.Place, +fenv: Fa.Env(), +kenv: List<&2, By
       code.flat.own(d, o, Fa.Env.cut(as, fenv, Lv.Levels.none(Fa.Sym)), By.Atoms.know(as, kenv), n_fl, bs, u, kk, late, senv, k, n_loc, M,
         hs_d, match.env.cut(as, fenv, kenv, henv), hsenv, hnfl, hk, hM0)
 
-
-
 # Claim 2: all child blocks created by Code.flat satisfy 16 * BlockTop(b) <= M (r=1, o=2)
 # ---------------------------------------------------------------------------------------
 
@@ -4138,17 +4121,6 @@ def flat.block.kids(r: Fa.Flat, +o: Fa.Place, +w: Fl.Way, +n: Nat, next: Nt.Fn -
   match r h1:
     case Fa.Flat{+c, +bs, +u} h10:
       hnext(Fa.Place.fn(o, u), Con{Fl.Block{Fa.Place.fn(o, u), w, n, c}, bs}, 1n+u, h10)
-
-def flat.hold.kids(cas: List<&2, Fl.Atom>, +w_val: Fl.Val, +op: Fl.Op, +n_fl: Nat, rest: Fl.Atom -> Nat -> Fa.Flat, +M: Nat,
-  h0: BlocksLe(Flat.bs(rest(Fl.Atom.imm{w_val}, n_fl)), M),
-  h1: BlocksLe(Flat.bs(rest(Fl.Atom.loc{n_fl}, 1n+n_fl)), M)) ->
-  BlocksLe(Flat.bs(Fa.Flat.hold(cas, w_val, op, n_fl, rest)), M):
-  match cas:
-    case Nil{}:
-      h0
-    case Con{_, _}:
-      %Equal.sym(List<&2, Fl.Block>, Flat.bs(Fa.Flat.with(rest(Fl.Atom.loc{n_fl}, 1n+n_fl), c => Fl.Code.op{op, c})), Flat.bs(rest(Fl.Atom.loc{n_fl}, 1n+n_fl)), flat.with.bs(rest(Fl.Atom.loc{n_fl}, 1n+n_fl), c => Fl.Code.op{op, c})) : BlocksLe(_, M)
-      h1
 
 def apart.kids(x: Fl.Atom, +bs: List<&2, Fl.Block>, +u: Nat, r: Unit -> Fa.Flat, +M: Nat,
   hbs: BlocksLe(bs, M), hr: BlocksLe(Flat.bs(r(Unit{})), M)) -> BlocksLe(Flat.bs(Fa.Flat.apart(x, bs, u, r)), M):
@@ -5096,14 +5068,6 @@ def bodies.top.le(bs: List<&2, Cd.Body>, +m: Nat, +M: Nat, hm: Le(Nat.mul(16n, m
     case Con{Cd.Body{_, +k, _, _}, +rest} hp:
       (hk, hr) = hp
       bodies.top.le(rest, Nat.max(k, m), M, mul.max.le(k, m, M, hk, hm), hr)
-
-def bodies.top.app(bs: List<&2, Cd.Body>, +cs: List<&2, Cd.Body>, +m: Nat) ->
-  {Lk.Bodies.top(List.append(&2, Cd.Body, bs, cs), m) == Lk.Bodies.top(cs, Lk.Bodies.top(bs, m)) : Nat}:
-  match bs:
-    case Nil{}:
-      {==}
-    case Con{Cd.Body{_, +k, _, _}, +rest}:
-      bodies.top.app(rest, cs, Nat.max(k, m))
 
 def funs.bodies.app(fs: List<&2, Nt.Fun>, +r: List<&2, Cd.Body>) ->
   {Ls.Funs.bodies(fs, r) == List.append(&2, Cd.Body, Ls.Funs.bodies(fs, Nil{}), r) : List<&2, Cd.Body>}:
