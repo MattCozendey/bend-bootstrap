@@ -712,6 +712,11 @@ T10 Both and Counted in the four part laws (lanes_done_parts.bend, open): MORE I
     new  also: the word 38 is the number of pages of the buffer 2
     Why  The program asks the host for more pages of the arrays by that word. With any other number in it the answer of the host is not the one that the way has.
     Who gives it: the start of the program, each answer of the host, and the turns, which write neither word.
+T11 First.goal of lanes_done_parts.bend (the end of the last part, behind Done.law; open): MORE IS SAID.
+    old  the first lane arrives at the first call of the next turn (B.Arrives)
+    new  also: it stands at the first word of a function, at the depth 1 (N.Enters)
+    Why  The way ends there. Before of the same law says that no step but the last one comes to such a word, and nothing said that the last one does. Then the way could go on behind its end.
+    Who gives it: First.law itself, from the jump of the call into the function table.
 
 W. THE WAYS IN WHICH A LANE DECIDES (src/Targets/Spirv/Build/proofs/lanes_lane.bend, lanes_lane_proof.bend, lanes_stay_lane.bend). The program did not change.
  W1 L.Decided, the end of the pass in which a lane decides: ONE MORE CASE, and with it one more open law.
@@ -1218,3 +1223,13 @@ X15 (PROGRAM and proofs; no frozen law text changes) The first lane takes its wi
     new  and N.Served.low (Puts): no host writes the word 1, and the word 5 is 0 behind it
     Why  Goes.on says what the model ADDS behind the way of the lane, and nothing said that its answers leave the word 1. Begins at the next function asks it (Stands of Link/proofs/lane_start.bend), so Ways.hops.law could not follow.
     The premise costs nothing: Sy.Hosted of lanes_says.bend has N.Served.low already.
+
+ J52 Leads.law(q) and Free.law of src/Targets/Spirv/Build/proofs/lanes_behind_goes.bend (inner, open laws; proofs only): LEADS IS SPLIT, FREE SAYS MORE.
+    old  Leads.law: the lane is not at the enter of its own offer, and the head of its turn runs on its view and says a jump that is sure. Free.law had that head as a premise
+    new  Leads.law: not at the enter, and the word at pc is a jump (Sprung). Heads.law: when the head runs, the jump is sure. Free.law has Sprung as its premise
+    Why  That the head runs on the view needs Free.law (the head must read no free place), so the old cut went round in a circle. With the word alone the walk has its turn there, and from that the whole turn of the lane runs (LEMMAs led and head.of of lanes_behind_lead.bend).
+
+V5 F.Alike, F.Free and F.Par of src/Targets/Spirv/Build/proofs/lanes_follow.bend, so Follow.law and Follow.cut.law in the conclusion (the premise Starts has only {x == x} more): THE LAWS SAY MORE.
+   old  Alike: the arrays have the same size, and the words of the longer one behind it are not said. The words 46 to 49 may differ. A turn says Turn.both, an answer says Lots
+   new  Alike: also the same words in the arrays, behind the end too. The words 46 to 49 are the same. A turn says also Heeds: it is the first one of its dispatch exactly when an answer waits. An answer says also Fed: the model has as many pages of the memory as the lane behind it
+   Why  Begins at the next function (lanes_ways.bend) asks FlatZero and St.Is of the lane, and the true numbers of pages. All four were in Sim, Ready and Paid already.

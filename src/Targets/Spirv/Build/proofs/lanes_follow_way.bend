@@ -117,7 +117,7 @@ def End.law() -> Type:
 def Ask.at(+two: Nat, +most: U32, +n: Nat, +d: S.Cpu, +v: Mm.Buffers, +w: Mm.Buffers) -> Type:
   Sigma<&2, &1, Maybe<&2, Nat>, y => @+q: Qr.Rule -> @+hs: Li.Hs() -> @+us: Vs() -> @+m: Mm.Buffers -> @+ts: Rs() -> @+gs: Grants() -> @+xs: Md.Bytes() -> @+x: List<&2, Word(8n)> -> @+qs: Md.Bytes() -> @+g: Word(16n) -> @+b: Bool -> Stopped(two, most, n, Con{w, hs}, us, m, d, v) ->
       Good(Qr.Step(q, On(us, m, 0n, Con{Rd(g, b), ts}, Con{y, gs}, xs, Con{x, qs}), most)) -> K.P2(Same(q, On(us, m, 0n, Con{Rd(g, b), ts}, Con{y, gs}, xs, Con{x, qs}), most),
-        K.P2(F.Over(On(us, m, 0n, Con{Rd(g, b), ts}, Con{y, gs}, xs, Con{x, qs}), 4), To.ready(two, most, n, True{}, hs, On(us, m, 0n, Con{Rd(g, b), ts}, Con{y, gs}, xs, Con{x, qs}), ts, gs, xs, Con{x, qs}, d, w)))>
+        K.P2(F.Over(On(us, m, 0n, Con{Rd(g, b), ts}, Con{y, gs}, xs, Con{x, qs}), 4), K.P2(F.Fed(most, Mk.Step(On(us, m, 0n, Con{Rd(g, b), ts}, Con{y, gs}, xs, Con{x, qs}), most), v, w), To.ready(two, most, n, True{}, hs, On(us, m, 0n, Con{Rd(g, b), ts}, Con{y, gs}, xs, Con{x, qs}), ts, gs, xs, Con{x, qs}, d, w))))>
 
 def Ask.law() -> Type:
   @+two: Nat -> @+most: U32 -> @+n: Nat -> @+d: S.Cpu -> @+v: Mm.Buffers -> @+w: Mm.Buffers -> Env(two, most, n) -> S.Control.is(v, 0, 4) -> N.Break.puts(v, w, two) -> F.Answers(Md.Has.host(most), most, v, w) ->
@@ -339,6 +339,14 @@ def ready.meets(+two: Nat, +most: U32, +n: Nat, +waits: Bool, +hs: Li.Hs(), +us:
   (s, _) = h1
   (f, Li.alike(two, most, n, waits, hs, m, v, s))
 
+# the first turn of a dispatch is the one behind an answer
+def ready.heeds(+two: Nat, +most: U32, +n: Nat, +waits: Bool, +hs: Li.Hs(), +us: Vs(), +m: Mm.Buffers, +d: S.Cpu, +v: Mm.Buffers, +b: Nat, +r: Md.Rest, h: Ready(two, most, n, waits, hs, us, m, d, v)) -> F.Heeds(waits, Md.Cfg.on{us, m, b, r}):
+  (_, h1) = h
+  (_, h2) = h1
+  (_, h3) = h2
+  (_, h4) = h3
+  h4
+
 def stopped.meets(+two: Nat, +most: U32, +n: Nat, +hs: Li.Hs(), +us: Vs(), +m: Mm.Buffers, +d: S.Cpu, +v: Mm.Buffers, +b: Nat, +r: Md.Rest, h: Stopped(two, most, n, hs, us, m, d, v)) -> F.Meets(two, most, False{}, Md.Cfg.on{us, m, b, r}, d, v):
   (f, h1) = h
   (s, _) = h1
@@ -370,7 +378,8 @@ def turn.step(+gr: Bool, +two: Nat, +most: U32, +n: Nat, +x: List<&2, Word(8n)>,
   (+m2, l4) = l3
   (+e, +st) = l4
   +me = {ready.meets(two, most, n, waits, Hosts(as), us, m, d, v, 1n, Md.Rest{Con{Rd(g, False{}), ts}, gs, xs, Con{x, qs}}, rdy) : F.Meets(two, most, waits, On(us, m, 1n, Con{Rd(g, False{}), ts}, gs, xs, Con{x, qs}), d, v)}
-  push.act(gr, F.Side.turn{}, Tr.Act.turn{}, k, i, On(us, m, 1n, Con{Rd(g, False{}), ts}, gs, xs, Con{x, qs}), two, most, waits, False{}, as, d, v, d1, u, d2, w, +ss => {==}, +ss => {==}, +ss => +last => +c3 => p => (me, (d1, (u, (bo, p)))), +bs => h => (d1, (u, (ks, (tr, h)))),
+  +hd = {ready.heeds(two, most, n, waits, Hosts(as), us, m, d, v, 1n, Md.Rest{Con{Rd(g, False{}), ts}, gs, xs, Con{x, qs}}, rdy) : F.Heeds(waits, On(us, m, 1n, Con{Rd(g, False{}), ts}, gs, xs, Con{x, qs}))}
+  push.act(gr, F.Side.turn{}, Tr.Act.turn{}, k, i, On(us, m, 1n, Con{Rd(g, False{}), ts}, gs, xs, Con{x, qs}), two, most, waits, False{}, as, d, v, d1, u, d2, w, +ss => {==}, +ss => {==}, +ss => +last => +c3 => p => (me, (d1, (u, ((bo, hd), p)))), +bs => h => (d1, (u, (ks, (tr, h)))),
     step.goes(gr, k, i, On(us, m, 1n, Con{Rd(g, False{}), ts}, gs, xs, Con{x, qs}), On(us2, m2, 0n, Con{Rd(g, False{}), ts}, gs, xs, Con{x, qs}), two, most, False{}, as, d1, u, d2, w, e, f(us2)(m2)(g)(False{})(st)(good.next(q, Nat.add(k, i), On(us, m, 1n, Con{Rd(g, False{}), ts}, gs, xs, Con{x, qs}), On(us2, m2, 0n, Con{Rd(g, False{}), ts}, gs, xs, Con{x, qs}), most, sm, e, ok))))
 
 def front.step(+gr: Bool, +two: Nat, +most: U32, +n: Nat, +x: List<&2, Word(8n)>, +qs: Md.Bytes(), +as: Tr.Acts(), +waits: Bool, +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +k: Nat, +i: Nat, +q: Qr.Rule, +ts: Rs(), +gs: Grants(), +xs: Md.Bytes(), +us: Vs(), +m: Mm.Buffers, +g: Word(16n), +sy: F.Stays(v, d, d1), +rdy: Ready(two, most, n, waits, Hosts(as), us, m, d, v), +ok: Good(Qr.Steps(q, 1n+Nat.add(k, i), On(us, m, 1n, Con{Rd(g, False{}), ts}, gs, xs, Con{x, qs}), most)),
@@ -409,15 +418,16 @@ def end.step(+gr: Bool, +two: Nat, +most: U32, +n: Nat, +x: List<&2, Word(8n)>, 
   push.end(gr, k, i, On(us, m, 0n, Con{Rd(g, b), ts}, gs, xs, Con{x, qs}), two, most, False{}, as, d, v, d2, w, me, bo, step.goes(gr, k, i, On(us, m, 0n, Con{Rd(g, b), ts}, gs, xs, Con{x, qs}), On(us2, m2, 1n, ts, gs, xs, Con{x, qs}), two, most, False{}, as, d, v, d2, w, e, f(us2)(m2)(st)(good.next(q, Nat.add(k, i), On(us, m, 0n, Con{Rd(g, b), ts}, gs, xs, Con{x, qs}), On(us2, m2, 1n, ts, gs, xs, Con{x, qs}), most, sm, e, ok))))
 
 def ask.step(+gr: Bool, +two: Nat, +most: U32, +n: Nat, +x: List<&2, Word(8n)>, +qs: Md.Bytes(), +as: Tr.Acts(), +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +u: Mm.Buffers, +k: Nat, +i: Nat, +q: Qr.Rule, +ts: Rs(), +gs: Grants(), +xs: Md.Bytes(), +us: Vs(), +m: Mm.Buffers, +y: Maybe<&2, Nat>, +g: Word(16n), +b: Bool, +rdy: Stopped(two, most, n, Con{u, Hosts(as)}, us, m, d, v), +ok: Good(Qr.Steps(q, 1n+Nat.add(k, i), On(us, m, 0n, Con{Rd(g, b), ts}, Con{y, gs}, xs, Con{x, qs}), most)), +cl: S.Control.is(v, 0, 4), +bp: N.Break.puts(v, u, two),
-  +an: F.Puts(Md.Has.host(most), most, v, u), l: K.P2(Same(q, On(us, m, 0n, Con{Rd(g, b), ts}, Con{y, gs}, xs, Con{x, qs}), most), K.P2(F.Over(On(us, m, 0n, Con{Rd(g, b), ts}, Con{y, gs}, xs, Con{x, qs}), 4), To.ready(two, most, n, True{}, Hosts(as), On(us, m, 0n, Con{Rd(g, b), ts}, Con{y, gs}, xs, Con{x, qs}), ts, gs, xs, Con{x, qs}, d, u))),
+  +an: F.Puts(Md.Has.host(most), most, v, u), l: K.P2(Same(q, On(us, m, 0n, Con{Rd(g, b), ts}, Con{y, gs}, xs, Con{x, qs}), most), K.P2(F.Over(On(us, m, 0n, Con{Rd(g, b), ts}, Con{y, gs}, xs, Con{x, qs}), 4), K.P2(F.Fed(most, Mk.Step(On(us, m, 0n, Con{Rd(g, b), ts}, Con{y, gs}, xs, Con{x, qs}), most), v, u), To.ready(two, most, n, True{}, Hosts(as), On(us, m, 0n, Con{Rd(g, b), ts}, Con{y, gs}, xs, Con{x, qs}), ts, gs, xs, Con{x, qs}, d, u)))),
   f: @+us: Vs() -> @+m: Mm.Buffers -> Ready(two, most, n, True{}, Hosts(as), us, m, d, u) -> Good(Qr.Steps(q, Nat.add(k, i), On(us, m, 1n, ts, gs, xs, Con{x, qs}), most)) -> Goes(gr, k, i, On(us, m, 1n, ts, gs, xs, Con{x, qs}), two, most, True{}, as, d, u, d2, w)) -> Goes(gr, 1n+k, i, On(us, m, 0n, Con{Rd(g, b), ts}, Con{y, gs}, xs, Con{x, qs}), two, most, False{}, Con{Tr.Act.host{u}, as}, d, v, d2, w):
   (+sm, l1) = l
-  (+bo, l2) = l1
+  (+bo, l1a) = l1
+  (+fd, l2) = l1a
   (+us2, l3) = l2
   (+m2, l4) = l3
   (+e, +st) = l4
   +me = {stopped.meets(two, most, n, Con{u, Hosts(as)}, us, m, d, v, 0n, Md.Rest{Con{Rd(g, b), ts}, Con{y, gs}, xs, Con{x, qs}}, rdy) : F.Meets(two, most, False{}, On(us, m, 0n, Con{Rd(g, b), ts}, Con{y, gs}, xs, Con{x, qs}), d, v)}
-  push.act(gr, F.Side.ask{u, False{}}, Tr.Act.host{u}, k, i, On(us, m, 0n, Con{Rd(g, b), ts}, Con{y, gs}, xs, Con{x, qs}), two, most, False{}, True{}, as, d, v, d, u, d2, w, +ss => {==}, +ss => {==}, +ss => +last => +c3 => p => (me, ((bo, cl), ((bp, Unit{}), p))), +bs => h => (True{}, ((Inl{(cl, {==})}, an), h)),
+  push.act(gr, F.Side.ask{u, False{}}, Tr.Act.host{u}, k, i, On(us, m, 0n, Con{Rd(g, b), ts}, Con{y, gs}, xs, Con{x, qs}), two, most, False{}, True{}, as, d, v, d, u, d2, w, +ss => {==}, +ss => {==}, +ss => +last => +c3 => p => (me, ((bo, cl), ((bp, (Unit{}, fd)), p))), +bs => h => (True{}, ((Inl{(cl, {==})}, an), h)),
     step.goes(gr, k, i, On(us, m, 0n, Con{Rd(g, b), ts}, Con{y, gs}, xs, Con{x, qs}), On(us2, m2, 1n, ts, gs, xs, Con{x, qs}), two, most, True{}, as, d, u, d2, w, e, f(us2)(m2)(st)(good.next(q, Nat.add(k, i), On(us, m, 0n, Con{Rd(g, b), ts}, Con{y, gs}, xs, Con{x, qs}), On(us2, m2, 1n, ts, gs, xs, Con{x, qs}), most, sm, e, ok))))
 
 # The induction
