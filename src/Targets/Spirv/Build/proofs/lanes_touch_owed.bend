@@ -39,7 +39,6 @@ import ./lanes_gone_owner.bend as Go
 import ./lanes_echo_touched.bend as Et
 import ./lanes_stay_deal.bend as De
 import ./lanes_stay_places.bend as Pl
-import ./lanes_sole.bend as Ec
 import ./lanes_touch_record.bend as Re
 
 def Yes(b: Bool) -> Data:
@@ -77,12 +76,12 @@ def three(+id: Nat, +h: Mn.Near(1n+id)) -> Yes(Nu.fits(Nm.n32(), Nat.add(Nat.dou
   Nu.fits.le(Nm.n32(), Nat.add(Nat.double(id), 3n), Nat.add(3n, Mn.T(3n, id)), (%K.add.comm(3n, Nat.double(id)) : Gc.Le(_, Nat.add(3n, Mn.T(3n, id))); K.le.mono(3n, Nat.double(id), Mn.T(3n, id), up(id))), Re.fits.more(3n, id, h, {==}))
 
 def said(+t: N.Turn, +a: S.All, +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +k: U32, +c: U32, +code: Nat, +arr: Nat, +ds: D.Deals(), +l: Nat, +id: Nat, +z: Bool, +f: De.Shaped(t, code, arr, Pl.Places.on(t, a, cs, bs, p, k, c), ds), +hl: Yes(Nat.is_lt(l, 64n)),
-  +ec: Yes(Ec.Echo.is(bs, M.Turn.two(t), Pl.Turn.e(t), l)), +pl: {Ec.Place(U32.sub(Ec.Link(bs, M.Turn.two(t), l, G.At.echo()), 8)) == id : Nat}, +o: Re.Sole(bs, M.Turn.two(t), Pl.Turn.e(t)), +nt: Gc.Spots.has(N.Cells.notes(cs), id, S.Record.words()),
+  +ec: Yes(Pl.Echo.is(bs, M.Turn.two(t), Pl.Turn.e(t), l)), +pl: {Pl.Place(U32.sub(Pl.Link(bs, M.Turn.two(t), l, G.At.echo()), 8)) == id : Nat}, +o: Re.Sole(bs, M.Turn.two(t), Pl.Turn.e(t)), +nt: Gc.Spots.has(N.Cells.notes(cs), id, S.Record.words()),
   +ow: {S.Nats.has(S.Tasks.owns(N.All.tasks(a)), id) == False{} : Bool}, +nr: Mn.Near(1n+id), +x: Yes(Bool.xor(z, De.Bank(t)))) -> Yes(Zo.Zones.have(D.Zones(l, ds), T.Touch{True{}, 1, Et.Aims(id, z)})):
   +ts = N.All.tasks(a)
   +sd = S.Said.ids(N.All.said(a))
   +two = M.Turn.two(t)
-  +es = Ec.Echoes(N.Lanes.most(), bs, two, Pl.Turn.e(t))
+  +es = Pl.Echoes(N.Lanes.most(), bs, two, Pl.Turn.e(t))
   +gs = Pl.Gones(N.Lanes.most(), bs, two, Pl.Turn.e(t))
   +u = {T.Touch{True{}, 1, Et.Aims(id, z)} : T.Touch}
   +v = Pl.Else(Pl.Leaves.of(Pl.Waits.of(ts, id)), Pl.Find(gs, id))
@@ -100,12 +99,12 @@ def two.of(+i: U32, h: Gc.Alt({i == 2 : U32}, {i == 3 : U32})) -> Hp.Ex(Bool, z 
       (True{}, e)
 
 # a word that the board tells
-def told(+bs: Mm.Buffers, +two: Nat, +l: Nat, +i: U32, +x: U32, +h: Bt.Slot.is(bs, two, l, U32.to_nat(i), x)) -> {Ec.Link(bs, two, l, i) == x : U32}:
+def told(+bs: Mm.Buffers, +two: Nat, +l: Nat, +i: U32, +x: U32, +h: Bt.Slot.is(bs, two, l, U32.to_nat(i), x)) -> {Pl.Link(bs, two, l, i) == x : U32}:
   Equal.cong(Mu(), U32, m => Maybe.default(&2, U32, m, 0), Bt.Slot(bs, two, l, U32.to_nat(i)), Some{x}, h)
 
-def echo.is(+bs: Mm.Buffers, +two: Nat, +e: U32, +l: Nat, +x: U32, +he: Bt.Slot.is(bs, two, l, 47n, e), +hx: Bt.Slot.is(bs, two, l, 104n, x), +nz: Yes(U32.is_ne(x, 0))) -> Yes(Ec.Echo.is(bs, two, e, l)):
-  %Equal.sym(U32, Ec.Link(bs, two, l, 47), e, told(bs, two, l, 47, e, he)) : Yes(Bool.and(U32.is_eq(_, e), U32.is_ne(Ec.Link(bs, two, l, 104), 0)))
-  %Equal.sym(U32, Ec.Link(bs, two, l, 104), x, told(bs, two, l, 104, x, hx)) : Yes(Bool.and(U32.is_eq(e, e), U32.is_ne(_, 0)))
+def echo.is(+bs: Mm.Buffers, +two: Nat, +e: U32, +l: Nat, +x: U32, +he: Bt.Slot.is(bs, two, l, 47n, e), +hx: Bt.Slot.is(bs, two, l, 104n, x), +nz: Yes(U32.is_ne(x, 0))) -> Yes(Pl.Echo.is(bs, two, e, l)):
+  %Equal.sym(U32, Pl.Link(bs, two, l, 47), e, told(bs, two, l, 47, e, he)) : Yes(Bool.and(U32.is_eq(_, e), U32.is_ne(Pl.Link(bs, two, l, 104), 0)))
+  %Equal.sym(U32, Pl.Link(bs, two, l, 104), x, told(bs, two, l, 104, x, hx)) : Yes(Bool.and(U32.is_eq(e, e), U32.is_ne(_, 0)))
   K.and.i(U32.is_eq(e, e), U32.is_ne(x, 0), Q.eq.same(e), nz)
 
 def slot.same(+bs: Mm.Buffers, +two: Nat, +l: Nat, +i: Nat, +x: U32, +y: U32, +a: Bt.Slot.is(bs, two, l, i, x), +b: Bt.Slot.is(bs, two, l, i, y)) -> {x == y : U32}:
@@ -122,7 +121,7 @@ def owed.at(+t: N.Turn, +a: S.All, +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +k: U
       %Equal.sym(U32, j, Gr.U(Re.Is(id, z)), ej) : Yes(Zo.Zones.have(D.Zones(l, ds), T.Touch{True{}, 1, _}))
       %Equal.sym(U32, Gr.U(Re.Is(id, z)), Et.Aims(id, z), Re.aims(z, id)) : Yes(Zo.Zones.have(D.Zones(l, ds), T.Touch{True{}, 1, _}))
       said(t, a, cs, bs, p, k, c, code, arr, ds, l, id, z, f, hl, echo.is(bs, M.Turn.two(t), Pl.Turn.e(t), l, x, he, hx, nz),
-        (%Equal.sym(U32, Ec.Link(bs, M.Turn.two(t), l, 104), x, told(bs, M.Turn.two(t), l, 104, x, hx)) : {Ec.Place(U32.sub(_, 8)) == id : Nat}; (%Equal.sym(U32, x, Cp.Owed(id, Me.Bit(z)), ex) : {Ec.Place(U32.sub(_, 8)) == id : Nat}; Re.place(z, id, nr))),
+        (%Equal.sym(U32, Pl.Link(bs, M.Turn.two(t), l, 104), x, told(bs, M.Turn.two(t), l, 104, x, hx)) : {Pl.Place(U32.sub(_, 8)) == id : Nat}; (%Equal.sym(U32, x, Cp.Owed(id, Me.Bit(z)), ex) : {Pl.Place(U32.sub(_, 8)) == id : Nat}; Re.place(z, id, nr))),
         o, nt, K.not.t(S.Nats.has(S.Tasks.owns(N.All.tasks(a)), id), ow), nr,
         Re.other(z, De.Bank(t), (%Re.bank(z, id) : Yes(U32.is_ne(_, Me.Bit(De.Bank(t)))); (%ej : Yes(U32.is_ne(U32.and(_, 1), Me.Bit(De.Bank(t)))); hb))))
 

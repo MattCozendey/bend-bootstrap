@@ -81,7 +81,7 @@ def Noted(ids: Re.Nats(), +cs: S.Cells) -> Data:
 # LAW: saids.law of ./lanes_rest_saids.bend. The values
 def Saids.law() -> Type:
   @+g: N.Prog -> @+q: Ss.Fix -> @+s: Fl.Step -> @+r: U32 -> @+e: U32 -> @+wd: Nat -> @+l: Nat -> @+rs: Re.Recs() -> @+ls: List<&2, U32> -> @+gone: Re.Spots() -> @+cs: S.Cells -> @+cs2: S.Cells -> @+u: Mm.Buffers -> @+w: Mm.Buffers -> @+st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w) ->
-    @+ss: List<&2, S.Said> -> @+o: Nat -> Gc.Le(1n+l, o) -> S.Yes(U32.is_lt(r, 2)) -> N.Cells.real(N.Prog.layout(g), u, cs) -> Noted(S.Said.ids(ss), cs) -> Noted(S.Said.ids(ss), cs2) -> Values(rs, S.Said.ids(ss)) -> Re.Echo.over(g, l, rs, ls, u, w) -> N.Saids.now(ss, N.Turn{g, q, s, r, e, wd}, o, cs, u) -> N.Saids.now(ss, N.Turn{g, q, s, r, e, wd}, o, cs2, w)
+    @+ss: List<&2, S.Said> -> @+o: Nat -> Gc.Le(1n+l, o) -> S.Yes(U32.is_lt(r, 2)) -> N.Cells.real(N.Prog.layout(g), u, cs) -> Noted(S.Said.ids(ss), cs) -> Noted(S.Said.ids(ss), cs2) -> Values(rs, S.Said.ids(ss)) -> Re.Echo.over(g, l, ls, u) -> N.Saids.each(ss, N.Turn{g, q, s, r, e, wd}, o, cs, u) -> N.Saids.each(ss, N.Turn{g, q, s, r, e, wd}, o, cs2, w)
 
 # LAW: quiet.law of ./lanes_rest_flags.bend. The records without a value
 def Quiet.law() -> Type:
@@ -101,5 +101,5 @@ def Flags.law() -> Type:
 # LAW: fresh.law of ./lanes_rest_fresh.bend. The offers that have no result yet
 def Fresh.law() -> Type:
   @+g: N.Prog -> @+q: Ss.Fix -> @+s: Fl.Step -> @+r: U32 -> @+e: U32 -> @+wd: Nat -> @+l: Nat -> @+rs: Re.Recs() -> @+ls: List<&2, U32> -> @+gone: Re.Spots() -> @+cs: S.Cells -> @+cs2: S.Cells -> @+u: Mm.Buffers -> @+w: Mm.Buffers -> @+st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w) ->
-    @+ids: Re.Nats() -> @+owns: Re.Nats() -> @+o: Nat -> Gc.Le(1n+l, o) -> Gc.Le(wd, 64n) -> S.Yes(U32.is_lt(r, 2)) -> Re.Links.boards(ls) -> N.Cells.real(N.Prog.layout(g), u, cs) -> Noted(ids, cs) -> Noted(ids, cs2) -> Re.Echo.over(g, l, rs, ls, u, w) ->
+    @+ids: Re.Nats() -> @+owns: Re.Nats() -> @+o: Nat -> Gc.Le(1n+l, o) -> Gc.Le(wd, 64n) -> S.Yes(U32.is_lt(r, 2)) -> Re.Links.boards(ls) -> N.Cells.real(N.Prog.layout(g), u, cs) -> Noted(ids, cs) -> Noted(ids, cs2) -> Re.Echo.over(g, l, ls, u) ->
       Freshes(rs, ids, N.Turn{g, q, s, r, e, wd}, o, owns, w) -> N.Fresh.now(ids, N.Turn{g, q, s, r, e, wd}, o, owns, u) -> N.Fresh.now(ids, N.Turn{g, q, s, r, e, wd}, o, owns, w)

@@ -130,11 +130,11 @@ def Turn.of(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat) -> N
 def others(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +l: Nat, +n: Nat, +ts: T.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +k: U32, +c: U32,
   h: N.Others.now.far(ix, N.Turn{g, q, s, r, e, w}, 1n+l, Gv.All.give(l, n, S.All{ts, ss, ck}), C.Less(l, ts), cs, bs, p, k, c)) -> Al.Others.but(ix, N.Turn{g, q, s, r, e, w}, l, Gv.All.give(l, n, S.All{ts, ss, ck}), Gv.Tasks.give(l, n, ts), cs, bs, p, k, c):
   match h:
-    case Tuple{a, Tuple{tk, Tuple{sa, Tuple{rc, Tuple{Tuple{ec, sl}, la}}}}}:
+    case Tuple{a, Tuple{tk, Tuple{sa, Tuple{rc, Tuple{ec, la}}}}}:
       +t = {N.Turn{g, q, s, r, e, w} : N.Turn}
       +vs = {S.Said.ids(ss) : T.Nats()}
       +us = {Gv.Tasks.give(l, n, ts) : T.Tasks()}
-      (a, (tasks(ts, ix, t, 1n+l, l, n, vs, cs, bs, tk), (sa, (rc, ((not.first(l, N.Echo.now(t, 1n+l, N.Prog.two(g), bs, bs, N.Cells.notes(cs), us, vs), ec), sl), Ot.forget(Nat.sub(N.Lanes.most(), 1n), l, t, g, e, 1n+l, us, vs, cs, bs, p, k, c, la))))))
+      (a, (tasks(ts, ix, t, 1n+l, l, n, vs, cs, bs, tk), (sa, (rc, (not.first(l, N.Echo.now(t, 1n+l, N.Prog.two(g), bs, bs, N.Cells.notes(cs), us, vs), ec), Ot.forget(Nat.sub(N.Lanes.most(), 1n), l, t, g, e, 1n+l, us, vs, cs, bs, p, k, c, la))))))
 
 def Out(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +l: Nat, +b: S.All, +cs: S.Cells, +bs: Mm.Buffers, +m: U32, +p: U32, +k: U32, +c: U32) -> Data:
   Gc.And(Al.Body.but(ix, N.Turn{g, q, s, r, e, w}, l, b, cs, bs, m, p, k, c), Al.Reads(N.Turn{g, q, s, r, e, w}, l, w0, b, cs, bs, m, p, k, c))

@@ -280,7 +280,7 @@ def lanes.of(+t: N.Turn, +g: N.Prog, +e: U32, +o: Nat, +d: Fl.Val, +m: List<&2, 
 
 def settled(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +d: Fl.Val, +bs: Mm.Buffers, h: N.Works.now(N.Turn{g, q, s, r, e, w}, Over(d), bs)) -> Settled(g, r, e, w, bs):
   match h:
-    case Tuple{S.Cells{+mm, +shown, +notes, +ss}, Tuple{+m, Tuple{+p, Tuple{+k, Tuple{+c, Tuple{Tuple{Tuple{_, Tuple{+ts, Tuple{_, Tuple{_, Tuple{Tuple{+ec, _}, +ls}}}}}, Tuple{_, Tuple{Tuple{+mo, Tuple{+dm, _}}, Tuple{Tuple{Tuple{+b, Tuple{+ca, Tuple{Tuple{+no, Tuple{+e1, +e2}}, Tuple{+ho, Tuple{+la, _}}}}}, _}, Tuple{Tuple{Tuple{+ep, Tuple{_, Tuple{+cl, +us}}}, _}, Tuple{+hm, Tuple{+pc, +lt}}}}}}}, Tuple{+fs, Tuple{+ba, _}}}}}}}}:
+    case Tuple{S.Cells{+mm, +shown, +notes, +ss}, Tuple{+m, Tuple{+p, Tuple{+k, Tuple{+c, Tuple{Tuple{Tuple{_, Tuple{+ts, Tuple{_, Tuple{_, Tuple{+ec, +ls}}}}}, Tuple{_, Tuple{Tuple{+mo, Tuple{+dm, _}}, Tuple{Tuple{Tuple{+b, Tuple{+ca, Tuple{Tuple{+no, Tuple{+e1, +e2}}, Tuple{+ho, Tuple{+la, _}}}}}, _}, Tuple{Tuple{Tuple{+ep, Tuple{_, Tuple{+cl, +us}}}, _}, Tuple{+hm, Tuple{+pc, +lt}}}}}}}, Tuple{+fs, Tuple{+ba, _}}}}}}}}:
       +two = N.Prog.two(g)
       ((lanes.of(N.Turn{g, q, s, r, e, w}, g, e, w, d, mm, shown, notes, ss, bs, p, k, c, e2, alone.of(bs, two, m, p, k, c, S.Cells{mm, shown, notes, ss}, no, pc), ls), boards.of(two, bs, r, e, d, w, m, no, mo)),
         ((firsts.of(bs, two, r, e, w, m, p, k, c, no, fs), ba), (task.rest(g, q, s, r, e, w, w, d, S.Cells{mm, shown, notes, ss}, bs, ts),

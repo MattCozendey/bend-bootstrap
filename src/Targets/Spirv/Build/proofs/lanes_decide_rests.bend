@@ -55,7 +55,7 @@ def held(+g: N.Prog, +cs: S.Cells, +u: Mm.Buffers, h: Cells(g, cs, u)) -> Eh.Hel
 
 # what the pass wrote: u before it, w after the save
 def Wrote(+g: N.Prog, +l: Nat, +ls: List<&2, U32>, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(Gc.Le(1n+l, 64n), Re.Room(N.Prog.two(g))), Gc.And(Sa.Keeps(Re.Zones(g, l, cs, Nil{}, ls, Nil{}), u, w), Gc.And(Re.Links.fine(ls), Gc.And(Re.Links.miss(ls), Gc.And(Re.Echo.over(g, l, Nil{}, ls, u, w), Re.Memory.fits(u))))))
+  Gc.And(Gc.And(Gc.Le(1n+l, 64n), Re.Room(N.Prog.two(g))), Gc.And(Sa.Keeps(Re.Zones(g, l, cs, Nil{}, ls, Nil{}), u, w), Gc.And(Re.Links.fine(ls), Gc.And(Re.Links.miss(ls), Gc.And(Re.Echo.still(ls), Re.Memory.fits(u))))))
 
 def step(+g: N.Prog, +l: Nat, +ls: List<&2, U32>, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, c: Cells(g, cs, u), k: Wrote(g, l, ls, cs, u, w)) -> Re.Step(g, l, Nil{}, ls, Nil{}, cs, cs, u, w):
   match c k:
@@ -68,7 +68,7 @@ def missed(+g: N.Prog, +l: Nat, +ls: List<&2, U32>, +cs: S.Cells, +u: Mm.Buffers
     case Tuple{_, Tuple{_, Tuple{_, Tuple{a, _}}}}:
       a
 
-def over(+g: N.Prog, +l: Nat, +ls: List<&2, U32>, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, k: Wrote(g, l, ls, cs, u, w)) -> Re.Echo.over(g, l, Nil{}, ls, u, w):
+def over(+g: N.Prog, +l: Nat, +ls: List<&2, U32>, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, k: Wrote(g, l, ls, cs, u, w)) -> Re.Echo.still(ls):
   match k:
     case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{a, _}}}}}:
       a
@@ -115,7 +115,7 @@ def join(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e
   match sn h:
     case Tuple{+ce, +no} Tuple{hb, hd}:
       +ids = {Rm.ids(a, cs, no) : Al.Ids.noted(a, cs)}
-      Rj.rest.but()(ix)(g)(q)(s)(r)(e)(wd)(l)(Nil{})(ls)(Nil{})(cs)(cs)(u)(w)(a)(w0)(m)(p)(k)(c)(hw)(h0)(hr)(step(g, l, ls, cs, u, w, ce, wr))(missed(g, l, ls, cs, u, w, wr))(bf)(over(g, l, ls, cs, u, w, wr))((Unit{}, ((Unit{}, Unit{}), (Unit{}, (Unit{}, Unit{})))))(ids)(ids)(told(g, cs, w))(Inl{{==}})(alone(l, g, q, r, cs, u, w, m, N.All.check(a), fi))(check(l, g, q, cs, w, m, N.All.check(a), fi))(hb)(hd)
+      Rj.rest.but()(ix)(g)(q)(s)(r)(e)(wd)(l)(Nil{})(ls)(Nil{})(cs)(cs)(u)(w)(a)(w0)(m)(p)(k)(c)(hw)(h0)(hr)(step(g, l, ls, cs, u, w, ce, wr))(missed(g, l, ls, cs, u, w, wr))(bf)(Inl{over(g, l, ls, cs, u, w, wr)})((Unit{}, ((Unit{}, Unit{}), (Unit{}, (Unit{}, Unit{})))))(ids)(ids)(told(g, cs, w))(Inl{{==}})(alone(l, g, q, r, cs, u, w, m, N.All.check(a), fi))(check(l, g, q, cs, w, m, N.All.check(a), fi))(hb)(hd)
 
 # LEMMA
 def stays(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +w0: Nat, +l: Nat, +a: S.All, +ls: List<&2, U32>, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +m: U32, +p: U32, +k: U32, +c: U32, +hw: Gc.Le(wd, 64n), +h0: Gc.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +wr: Wrote(g, l, ls, cs, u, w),

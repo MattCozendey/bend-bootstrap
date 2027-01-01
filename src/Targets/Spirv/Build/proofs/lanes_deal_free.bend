@@ -204,9 +204,9 @@ def fresh.flags(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, 
 def not.lost(+fr: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +a: S.All, +cs: S.Cells, +bs: Mm.Buffers, +m: U32, +p: U32, +k: U32, +c: U32, +sm: Sw.Small(N.Prog.two(g)), +wh: M.Whole(bs, 1), h: N.Body.far(fr, N.Turn{g, q, s, r, e, w}, w, a, cs, bs, m, p, k, c), +id: Nat,
   +op: S.Yes(S.Nats.has(N.Tasks.open(N.All.tasks(a)), id)), +sa: No(S.Nats.has(S.Said.ids(N.All.said(a)), id))) -> {W.Is.lost(bs, id) == False{} : Bool}:
   match h:
-    case Tuple{Tuple{Tuple{Tuple{_, Tuple{+rl, _}}, _}, Tuple{_, Tuple{_, Tuple{Tuple{Tuple{_, +nt}, Tuple{_, Tuple{_, +fh}}}, Tuple{Tuple{+ec, _}, +la}}}}}, _}:
+    case Tuple{Tuple{Tuple{Tuple{_, Tuple{+rl, _}}, _}, Tuple{_, Tuple{_, Tuple{Tuple{Tuple{_, +nt}, Tuple{_, Tuple{_, +fh}}}, +ln}}}}, _}:
       fresh.flags(g, q, s, r, e, w, bs, id, S.Tasks.owns(N.All.tasks(a)), cs, N.All.tasks(a), S.Said.ids(N.All.said(a)), p, k, c, sm, rl, wh, Cp.near.open(a, cs, N.Prog.layout(g), bs, id, (nt, (rl, wh)), op),
-        (op, (Cp.wants.if(S.Nats.has(S.Tasks.wants(N.All.tasks(a)), id), N.All.tasks(a), id, {==}, op), sa)), (ec, la),
+        (op, (Cp.wants.if(S.Nats.has(S.Tasks.wants(N.All.tasks(a)), id), N.All.tasks(a), id, {==}, op), sa)), ln,
         Fw.fresh.at(L.On(S.Tasks.owns(N.All.tasks(a)), N.Tasks.open(N.All.tasks(a))), N.Turn{g, q, s, r, e, w}, w, S.Tasks.owns(N.All.tasks(a)), bs, id, fh, Cp.has.right(S.Tasks.owns(N.All.tasks(a)), N.Tasks.open(N.All.tasks(a)), id, op)))
 
 # Each offer that is dealt

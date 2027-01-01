@@ -30,7 +30,6 @@ import ../../Machine/proofs/dispatch_deal.bend as Dd
 import ../../Machine/proofs/lane_spots.bend as Sp
 import ../../Machine/proofs/board_text.bend as Bt
 import ./lanes_state.bend as S
-import ./lanes_sole.bend as Ec
 import ./lanes_now.bend as N
 import ./lanes_main.bend as M
 import ./lanes_main_proof.bend as Mp
@@ -148,12 +147,26 @@ def Leaves.of(m: Maybe<&2, S.Task>) -> Nat:
 # The lanes that come late
 # ------------------------
 
-def Find(xs: Ec.Lates(), +id: Nat) -> Nat:
+# the lane l has still to write in the record id, or has the place id
+type Late is Data:
+  Late{id: Nat, l: Nat}
+
+def Lates() -> Data:
+  List<&2, Late>
+
+def Find(xs: Lates(), +id: Nat) -> Nat:
   match xs:
     case Nil{}:
       0n
-    case Con{Ec.Late{+x, +l}, rest}:
+    case Con{Late{+x, +l}, rest}:
       Bool.pick(Nat, Nat.is_eq(id, x), 1n+l, Find(rest, id))
+
+def Ids(xs: Lates()) -> Nats():
+  match xs:
+    case Nil{}:
+      Nil{}
+    case Con{Late{x, _}, rest}:
+      Con{x, Ids(rest)}
 
 def Else(a: Nat, b: Nat) -> Nat:
   match a:
@@ -162,23 +175,42 @@ def Else(a: Nat, b: Nat) -> Nat:
     case 1n+l:
       1n+l
 
-# a lane of the epoch e that leaves: its last entry is the offer that it waits for
-def Gone.is(+bs: Mm.Buffers, +two: Nat, +e: U32, +l: Nat) -> Bool:
-  Bool.and(U32.is_eq(Ec.Link(bs, two, l, G.At.epoch()), e), U32.is_eq(Ec.Link(bs, two, l, 17), 4))
+# the word i behind the machine of the lane l
+def Link(+bs: Mm.Buffers, +two: Nat, +l: Nat, +i: U32) -> U32:
+  Maybe.default(&2, U32, Bt.Slot(bs, two, l, U32.to_nat(i)), 0)
 
-def Gones(n: Nat, +bs: Mm.Buffers, +two: Nat, +e: U32) -> Ec.Lates():
+# the place whose address in bytes is x, or up to 7 more
+def Place(+x: U32) -> Nat:
+  U32.to_nat(U32.shrn(x, 3n))
+
+# a lane of the epoch e that has an echo: the address of the word i of the record, where i is 2 or 3
+def Echo.is(+bs: Mm.Buffers, +two: Nat, +e: U32, +l: Nat) -> Bool:
+  Bool.and(U32.is_eq(Link(bs, two, l, G.At.epoch()), e), U32.is_ne(Link(bs, two, l, G.At.echo()), 0))
+
+def Echoes(n: Nat, +bs: Mm.Buffers, +two: Nat, +e: U32) -> Lates():
   match n:
     case 0n:
       Nil{}
     case 1n++l:
-      Bool.pick(Ec.Lates(), Gone.is(bs, two, e, l), Con{Ec.Late{Ec.Place(Ec.Link(bs, two, l, U32.add(62, U32.shln(Ec.Link(bs, two, l, 20), 1n)))), l}, Gones(l, bs, two, e)}, Gones(l, bs, two, e))
+      Bool.pick(Lates(), Echo.is(bs, two, e, l), Con{Late{Place(U32.sub(Link(bs, two, l, G.At.echo()), 8)), l}, Echoes(l, bs, two, e)}, Echoes(l, bs, two, e))
+
+# a lane of the epoch e that leaves: its last entry is the offer that it waits for
+def Gone.is(+bs: Mm.Buffers, +two: Nat, +e: U32, +l: Nat) -> Bool:
+  Bool.and(U32.is_eq(Link(bs, two, l, G.At.epoch()), e), U32.is_eq(Link(bs, two, l, 17), 4))
+
+def Gones(n: Nat, +bs: Mm.Buffers, +two: Nat, +e: U32) -> Lates():
+  match n:
+    case 0n:
+      Nil{}
+    case 1n++l:
+      Bool.pick(Lates(), Gone.is(bs, two, e, l), Con{Late{Place(Link(bs, two, l, U32.add(62, U32.shln(Link(bs, two, l, 20), 1n)))), l}, Gones(l, bs, two, e)}, Gones(l, bs, two, e))
 
 # Which lane has a note
 # ---------------------
 
 # x: what counts of the state
 type Notes is Data:
-  Notes{ts: Tasks(), said: Nats(), echoes: Ec.Lates(), gones: Ec.Lates(), places: Ec.Lates()}
+  Notes{ts: Tasks(), said: Nats(), echoes: Lates(), gones: Lates(), places: Lates()}
 
 def Record(x: Notes, +b: Bool, +id: Nat) -> C.Parts():
   match x:
@@ -211,12 +243,12 @@ def Spot.start(s: Gc.Spot) -> Nat:
       a
 
 # the pieces of the lanes from 1 to n. p, c: the first page and the class
-def Pieces(n: Nat, +p: U32, +c: U32) -> Ec.Lates():
+def Pieces(n: Nat, +p: U32, +c: U32) -> Lates():
   match n:
     case 0n:
       Nil{}
     case 1n++i:
-      Con{Ec.Late{Spot.start(N.Piece.spot(i, p, c)), 1n+i}, Pieces(i, p, c)}
+      Con{Late{Spot.start(N.Piece.spot(i, p, c)), 1n+i}, Pieces(i, p, c)}
 
 # The words in no place
 # ---------------------
@@ -267,7 +299,7 @@ def Turn.y(t: N.Turn) -> Rt.Layout:
 # the note where the first lane has parked its place is its own
 def Late.notes(+t: N.Turn, +a: S.All, +bs: Mm.Buffers, +p: U32, +k: U32, +c: U32) -> Notes:
   +two = M.Turn.two(t)
-  Notes{N.All.tasks(a), S.Said.ids(N.All.said(a)), Ec.Echoes(N.Lanes.most(), bs, two, Turn.e(t)), Gones(N.Lanes.most(), bs, two, Turn.e(t)), Con{Ec.Late{Ec.Place(Ec.Link(bs, two, 0n, G.At.park())), 0n}, Pieces(U32.to_nat(k), p, c)}}
+  Notes{N.All.tasks(a), S.Said.ids(N.All.said(a)), Echoes(N.Lanes.most(), bs, two, Turn.e(t)), Gones(N.Lanes.most(), bs, two, Turn.e(t)), Con{Late{Place(Link(bs, two, 0n, G.At.park())), 0n}, Pieces(U32.to_nat(k), p, c)}}
 
 def Places.cells(+y: Rt.Layout, +b: Bool, +x: Notes, cs: S.Cells, +n: Nat, +p: U32, +k: U32, +c: U32) -> Dd.Places():
   match cs:

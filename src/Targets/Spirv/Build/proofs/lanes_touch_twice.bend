@@ -1,7 +1,7 @@
-# The state lets two lanes owe the same word
-# ==========================================
+# The old state let two lanes owe the same word
+# =============================================
 #
-# A counterexample for Start.touch of ./lanes_stay_mine.bend, as the state is now. The offer 1000 has a value, and both halves of its record say 2. The lanes 1 and 2 both still owe the half 2 of this record. N.Echo.now lets each of them through (owes), and no clause
+# A counterexample for Start.touch of ./lanes_stay_mine.bend, as the state was before the clause Sole of ./lanes_sole.bend. The offer 1000 has a value, and both halves of its record say 2. The lanes 1 and 2 both still owe the half 2 of this record. N.Echo.now lets each of them through (owes), and no other clause
 # compares two lanes. Both write the word 2002 in the first code of a dispatch (writes). A deal gives a word to one lane, so the lane 1 is out of its zones (both, by the places of ./lanes_stay_places.bend), and no other deal can help. These are the words that the code reads, not
 # a whole state. That no other clause of the state looks at two lanes that owe is by reading.
 #
@@ -24,7 +24,6 @@ import ./lanes_jumps_real.bend as Jr
 import ./lanes_now.bend as N
 import ./lanes_state.bend as S
 import ./lanes_stay_places.bend as Pc
-import ./lanes_sole.bend as Ec
 
 # two is 8: a slice has 512 words, and the links of the lane l start at 512 l + 384
 def Bs() -> Mm.Buffers:
@@ -38,7 +37,7 @@ def View(+epoch: U32) -> Mm.Buffers:
 def owes(+t: N.Turn, +two: Nat) -> Gc.And(N.Echo.now(t, 0n, 8n, View(7), Bs(), [Gc.Spot{1000n, 6n}], Nil{}, [1000n]), {Me.Read(View(7), 0, 488) == Me.Read(Bs(), 0, 1000) : Maybe<&2, U32>}):
   (Inr{(1000n, (2, (2, ({==}, ({==}, ((Inl{{==}}, {==}), (Inl{({==}, {==})}, ({==}, Inr{({==}, Inl{{==}})}))))))))}, {==})
 
-def link(l: Bool, i: Bool) -> {Ec.Link(Bs(), 8n, Bool.pick(Nat, l, 1n, 2n), Bool.pick(U32, i, 47, 104)) == Bool.pick(U32, i, 7, 8008) : U32}:
+def link(l: Bool, i: Bool) -> {Pc.Link(Bs(), 8n, Bool.pick(Nat, l, 1n, 2n), Bool.pick(U32, i, 47, 104)) == Bool.pick(U32, i, 7, 8008) : U32}:
   match l i:
     case True{} True{}:
       {==}
@@ -66,7 +65,7 @@ def writes() -> Gc.And({Writes(Says(1n), 2002) == True{} : Bool}, {Writes(Says(2
   ({==}, {==})
 
 def Zs(+l: Nat) -> Zo.Zones():
-  D.Zones(l, C.Row(Pc.Record(Pc.Notes{Nil{}, [1000n], Ec.Echoes(64n, Bs(), 8n, 7), Nil{}, Nil{}}, True{}, 1000n), 1, 2000n))
+  D.Zones(l, C.Row(Pc.Record(Pc.Notes{Nil{}, [1000n], Pc.Echoes(64n, Bs(), 8n, 7), Nil{}, Nil{}}, True{}, 1000n), 1, 2000n))
 
 def both() -> Gc.And({Zo.Zones.have(Zs(2n), T.Touch{True{}, 1, 2002}) == True{} : Bool}, {Zo.Zones.have(Zs(1n), T.Touch{True{}, 1, 2002}) == False{} : Bool}):
   ({==}, {==})

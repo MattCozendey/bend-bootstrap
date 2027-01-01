@@ -26,7 +26,7 @@ def Xs() -> Data:
 
 def others(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +o: Nat, +a: S.All, +us: Re.Tasks(), +cl: S.Cells, +cs: Mm.Buffers, +p: U32, +n: U32, +z: U32, +i1: Nat, +b: Bool, +x: U32, +sm: Sw.Small(N.Prog.two(g)), +wh: M.Whole(cs, 1), +sp: Gc.Spots.has(N.Cells.notes(cl), i1, S.Record.words()), +hw: S.Note.is(cs, i1, U32.add(2, Me.Bit(b)), x), +nx: {U32.is_eq(x, 0) == False{} : Bool}, h: N.Others.now.far(ix, N.Turn{g, q, s, r, e, wd}, o, a, us, cl, cs, p, n, z)) -> {S.Nats.has(S.Tasks.owns(N.All.tasks(a)), i1) == False{} : Bool}:
   match h:
-    case Tuple{Tuple{Tuple{_, Tuple{+re, _}}, _}, Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{_, Tuple{_, +fr}}}, Tuple{Tuple{+ec, _}, +la}}}}}:
+    case Tuple{Tuple{Tuple{_, Tuple{+re, _}}, _}, Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{_, Tuple{_, +fr}}}, Tuple{+ec, +la}}}}}:
       Oo.not.owned(g, q, s, r, e, wd, o, cs, i1, b, x, cl, N.All.tasks(a), S.Said.ids(N.All.said(a)), p, n, z, sm, re, wh, Df.near.note(cl, N.Prog.layout(g), cs, i1, re, wh, sp), hw, nx, ec, la, fr)
 
 def owned(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +us: Mm.Buffers, +vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +b: Bool, +cl: S.Cells, +i1: Nat, +x: U32, +sm: Sw.Small(N.Prog.two(g)), +wh: M.Whole(cs, 1), +sp: Gc.Spots.has(N.Cells.notes(cl), i1, S.Record.words()), +hw: S.Note.is(cs, i1, U32.add(2, Me.Bit(Bool.not(c))), x), +nx: {U32.is_eq(x, 0) == False{} : Bool}, h: Ca.Mode(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs, b, cl)) -> {S.Nats.has(S.Tasks.owns(N.All.tasks(a)), i1) == False{} : Bool}:

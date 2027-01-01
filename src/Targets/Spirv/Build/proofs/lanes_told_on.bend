@@ -95,7 +95,7 @@ def room(+g: N.Prog, +l: Nat, +cs: S.Cells, +li: Bool, +u: Mm.Buffers, +w: Mm.Bu
 def slot(l: Nat, +nr: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +a: S.All, +cs: S.Cells, +li: Bool, +u: Mm.Buffers, +w: Mm.Buffers, +m: U32, +p: U32, +k: U32, +c: U32, +hw: Gc.Le(wd, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +wr: Le.Wrote(g, l, cs, li, u, w), +sd: Is.Steady(l, N.Prog.two(g), u, w), +bu: S.Yes(S.Nats.has(S.Tasks.lanes(N.All.tasks(a)), l)),
   h: L.Body.far(nr, N.Turn{g, q, s, r, e, wd}, l, a, cs, u, m, p, k, c)) -> Al.Slot.own(l, N.Turn{g, q, s, r, e, wd}, g, e, a, cs, w, r, m, p, k, c):
   match l wr sd bu h:
-    case 0n +wr +sd +bu Tuple{Tuple{Tuple{Tuple{+fn, Tuple{+rl, _}}, _}, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{ec, _}, _}}}}}, Tuple{_, Tuple{Tuple{_, Tuple{_, Tuple{nw, _}}}, Tuple{_, Tuple{Tuple{_, Tuple{_, fi}}, Tuple{+lm, _}}}}}}:
+    case 0n +wr +sd +bu Tuple{Tuple{Tuple{Tuple{+fn, Tuple{+rl, _}}, _}, Tuple{_, Tuple{_, Tuple{_, Tuple{ec, _}}}}}, Tuple{_, Tuple{Tuple{_, Tuple{_, Tuple{nw, _}}}, Tuple{_, Tuple{Tuple{_, Tuple{_, fi}}, Tuple{+lm, _}}}}}}:
       +two = N.Prog.two(g)
       +e4 = {first(g, cs, li, u, w, G.At.echo(), {==}, Is.free(li, G.At.echo(), {==}, {==}), wr) : Is.Link.same(two, u, w, G.At.echo())}
       ((Le.echo(g, 0n, cs, li, u, w, q, s, r, e, wd, 1n, {==}, hw, hr, (rl, fn), wr, N.All.tasks(a), S.Said.ids(N.All.said(a)), two, u, w, e4, first(g, cs, li, u, w, U32.inc(G.At.echo()), {==}, Is.free(li, U32.inc(G.At.echo()), {==}, {==}), wr), ec), Inl{bu}), (new(g, cs, li, u, w, m, wr, lm, sd, nw), Le.echo.first(two, u, w, r, e4, fi)))
@@ -112,12 +112,12 @@ def miss(li: Bool) -> Re.Links.miss([Is.Li(li)]):
     case False{}:
       ({==}, Unit{})
 
-def over(li: Bool, +g: N.Prog, +l: Nat, +u: Mm.Buffers, +w: Mm.Buffers) -> Re.Echo.over(g, l, Nil{}, [Is.Li(li)], u, w):
+def over(li: Bool) -> Re.Echo.still([Is.Li(li)]):
   match li:
     case True{}:
-      Inl{({==}, ({==}, {==}))}
+      ({==}, ({==}, {==}))
     case False{}:
-      Inl{({==}, ({==}, {==}))}
+      ({==}, ({==}, {==}))
 
 def fst(-A: Data, -B: Data, h: Gc.And(A, B)) -> A:
   (a, _) = h
@@ -129,7 +129,7 @@ def snd(-A: Data, -B: Data, h: Gc.And(A, B)) -> B:
 
 def dr(+g: N.Prog, +l: Nat, +cs: S.Cells, +li: Bool, +u: Mm.Buffers, +w: Mm.Buffers, h: Le.Wrote(g, l, cs, li, u, w)) -> Dr.Wrote(g, l, [Is.Li(li)], cs, u, w):
   (a, (k, (f, _))) = h
-  (a, (k, (fst(Re.Links.fine([Is.Li(li)]), Re.Links.boards([Is.Li(li)]), Le.fine(li)), (miss(li), (over(li, g, l, u, w), f)))))
+  (a, (k, (fst(Re.Links.fine([Is.Li(li)]), Re.Links.boards([Is.Li(li)]), Le.fine(li)), (miss(li), (over(li), f)))))
 
 def alone(l: Nat, +g: N.Prog, +r: U32, +cs: S.Cells, +u: Mm.Buffers, h: Hp.Ex(S.Space, s => {S.Spaces.of(N.Cells.lanes(cs), l) == Some{s} : Maybe<&2, S.Space>})) -> Ro.Alone.right(l, g, r, Nil{}, cs, cs, u):
   match l:
@@ -156,7 +156,7 @@ def reads(+nr: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +
   (+fi, (+re, (+od, (+fw, (_, (+no, +me)))))) = has
   +st = {Dr.step(g, l, [Is.Li(li)], cs, u, w, (fi, (re, (od, fw))), dr(g, l, cs, li, u, w, wr)) : Re.Step(g, l, Nil{}, [Is.Li(li)], Nil{}, cs, cs, u, w)}
   +ids = {Rm.ids(a, cs, no) : Al.Ids.noted(a, cs)}
-  Rj.rest()(nr)(g)(q)(s)(r)(e)(wd)(l)(Nil{})([Is.Li(li)])(Nil{})(cs)(cs)(u)(w)(a)(w0)(m)(p)(k)(c)(hw)(h0)(hr)(st)(miss(li))(bf)(over(li, g, l, u, w))((Unit{}, ((Unit{}, Unit{}), (Unit{}, (Unit{}, Unit{})))))(ids)(ids)(Dr.told(g, cs, w))(Inl{{==}})(alone(l, g, r, cs, u, sp))(check(l, g, li, q, cs, u, w, m, N.All.check(a), st, lo, re, up, me))(body)(rd)
+  Rj.rest()(nr)(g)(q)(s)(r)(e)(wd)(l)(Nil{})([Is.Li(li)])(Nil{})(cs)(cs)(u)(w)(a)(w0)(m)(p)(k)(c)(hw)(h0)(hr)(st)(miss(li))(bf)(Inl{over(li)})((Unit{}, ((Unit{}, Unit{}), (Unit{}, (Unit{}, Unit{})))))(ids)(ids)(Dr.told(g, cs, w))(Inl{{==}})(alone(l, g, r, cs, u, sp))(check(l, g, li, q, cs, u, w, m, N.All.check(a), st, lo, re, up, me))(body)(rd)
 
 def self(+a: S.All, +l: Nat) -> Al.Alike(a, a, l):
   ((({==}, {==}), (({==}, {==}), ({==}, ({==}, {==})))), +j => {==})

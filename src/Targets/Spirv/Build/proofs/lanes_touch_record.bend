@@ -32,7 +32,6 @@ import ./lanes_puts_late.bend as Pu
 import ./lanes_echo_touched.bend as Et
 import ./lanes_stay_deal.bend as De
 import ./lanes_stay_places.bend as Pl
-import ./lanes_sole.bend as Ec
 import ./lanes_touch_own.bend as Ow
 
 def Yes(b: Bool) -> Data:
@@ -98,7 +97,7 @@ def fits.more(+a: Nat, +id: Nat, +h: Mn.Near(1n+id), +l: Gc.Le(a, 12n)) -> Mn.Fi
   +i = {K.le.trans(id, 1n+id, Mn.T(13n, U32.to_nat(65535)), K.le.succ(id, id, K.le.refl(id)), h) : Mn.Near(id)}
   Nu.fits.le(Nm.n32(), Nat.add(a, t), Nat.add(t, U32.to_nat(65535)), (%K.add.comm(t, a) : Gc.Le(_, Nat.add(t, U32.to_nat(65535))); K.le.mono(t, a, U32.to_nat(65535), K.le.trans(a, 12n, U32.to_nat(65535), l, {==}))), Mn.near.fits(id, i))
 
-def place.of(+n: Nat, +id: Nat, +e: {Q.halved(3n, n) == id : Nat}, +f: Mn.Fits(n), +g: Mn.Fits(id)) -> {Ec.Place(Gr.U(n)) == id : Nat}:
+def place.of(+n: Nat, +id: Nat, +e: {Q.halved(3n, n) == id : Nat}, +f: Mn.Fits(n), +g: Mn.Fits(id)) -> {Pl.Place(Gr.U(n)) == id : Nat}:
   %Equal.sym(U32, U32.shrn(Gr.U(n), 3n), Gr.U(Q.halved(3n, n)), Mn.right(3n, n, f)) : {U32.to_nat(_) == id : Nat}
   %Equal.sym(Nat, Q.halved(3n, n), id, e) : {U32.to_nat(Gr.U(_)) == id : Nat}
   Et.number(id, g)
@@ -107,15 +106,15 @@ def id.fits(+id: Nat, +h: Mn.Near(1n+id)) -> Mn.Fits(id):
   Nu.fits.le(Nm.n32(), id, Nat.add(0n, Mn.T(3n, id)), (%Mn.eight(id) : Gc.Le(id, _); K.le.add(id, Nat.mul(7n, id))), fits.more(0n, id, h, {==}))
 
 # the record that the word says
-def place(z: Bool, +id: Nat, +h: Mn.Near(1n+id)) -> {Ec.Place(U32.sub(Cp.Owed(id, Me.Bit(z)), 8)) == id : Nat}:
+def place(z: Bool, +id: Nat, +h: Mn.Near(1n+id)) -> {Pl.Place(U32.sub(Cp.Owed(id, Me.Bit(z)), 8)) == id : Nat}:
   match z:
     case False{}:
-      %Equal.sym(U32, Cp.Owed(id, Me.Bit(False{})), Gr.U(Nat.add(8n, Mn.T(3n, id))), owed.word(False{}, id)) : {Ec.Place(U32.sub(_, 8)) == id : Nat}
-      %Equal.sym(U32, U32.sub(Gr.U(Nat.add(8n, Mn.T(3n, id))), 8), Gr.U(Mn.T(3n, id)), less(Mn.T(3n, id))) : {Ec.Place(_) == id : Nat}
+      %Equal.sym(U32, Cp.Owed(id, Me.Bit(False{})), Gr.U(Nat.add(8n, Mn.T(3n, id))), owed.word(False{}, id)) : {Pl.Place(U32.sub(_, 8)) == id : Nat}
+      %Equal.sym(U32, U32.sub(Gr.U(Nat.add(8n, Mn.T(3n, id))), 8), Gr.U(Mn.T(3n, id)), less(Mn.T(3n, id))) : {Pl.Place(_) == id : Nat}
       place.of(Mn.T(3n, id), id, third(False{}, id), fits.more(0n, id, h, {==}), id.fits(id, h))
     case True{}:
-      %Equal.sym(U32, Cp.Owed(id, Me.Bit(True{})), Gr.U(Nat.add(12n, Mn.T(3n, id))), owed.word(True{}, id)) : {Ec.Place(U32.sub(_, 8)) == id : Nat}
-      %Equal.sym(U32, U32.sub(Gr.U(Nat.add(8n, Nat.add(4n, Mn.T(3n, id)))), 8), Gr.U(Nat.add(4n, Mn.T(3n, id))), less(Nat.add(4n, Mn.T(3n, id)))) : {Ec.Place(_) == id : Nat}
+      %Equal.sym(U32, Cp.Owed(id, Me.Bit(True{})), Gr.U(Nat.add(12n, Mn.T(3n, id))), owed.word(True{}, id)) : {Pl.Place(U32.sub(_, 8)) == id : Nat}
+      %Equal.sym(U32, U32.sub(Gr.U(Nat.add(8n, Nat.add(4n, Mn.T(3n, id)))), 8), Gr.U(Nat.add(4n, Mn.T(3n, id))), less(Nat.add(4n, Mn.T(3n, id)))) : {Pl.Place(_) == id : Nat}
       place.of(Nat.add(4n, Mn.T(3n, id)), id, third(True{}, id), fits.more(4n, id, h, {==}), id.fits(id, h))
 
 def more.low(z: Bool) -> Gc.Le(More(z), 12n):
@@ -188,78 +187,78 @@ def other(z: Bool, b: Bool, h: {U32.is_ne(Bool.to_u32(z), Me.Bit(b)) == True{} :
 # The list of the lanes that owe
 # ------------------------------
 
-# no two lanes owe the same offer, of the state (N.Others.now.far). It is asked of the state before the first lane (./lanes_touch_twice.bend says why)
+# no two lanes owe the same offer. It is asked of the state before the first lane (./lanes_touch_twice.bend says why)
 def Sole(+bs: Mm.Buffers, +two: Nat, +e: U32) -> Data:
-  Ec.Sole(N.Lanes.most(), bs, two, e)
+  Yes(S.Nats.once(Pl.Ids(Pl.Echoes(N.Lanes.most(), bs, two, e))))
 
-def Has(xs: Ec.Lates(), +id: Nat, +l: Nat) -> Data:
+def Has(xs: Pl.Lates(), +id: Nat, +l: Nat) -> Data:
   match xs:
     case Nil{}:
       Empty
     case Con{x, rest}:
-      Gc.Alt({x == Ec.Late{id, l} : Ec.Late}, Has(rest, id, l))
+      Gc.Alt({x == Pl.Late{id, l} : Pl.Late}, Has(rest, id, l))
 
-def Id(x: Ec.Late) -> Nat:
+def Id(x: Pl.Late) -> Nat:
   match x:
-    case Ec.Late{id, _}:
+    case Pl.Late{id, _}:
       id
 
-def late.id(+x: Nat, +k: Nat, +id: Nat, +l: Nat, e: {Ec.Late{x, k} == Ec.Late{id, l} : Ec.Late}) -> {x == id : Nat}:
-  Equal.cong(Ec.Late, Nat, Id, Ec.Late{x, k}, Ec.Late{id, l}, e)
+def late.id(+x: Nat, +k: Nat, +id: Nat, +l: Nat, e: {Pl.Late{x, k} == Pl.Late{id, l} : Pl.Late}) -> {x == id : Nat}:
+  Equal.cong(Pl.Late, Nat, Id, Pl.Late{x, k}, Pl.Late{id, l}, e)
 
-def has.ids(xs: Ec.Lates(), +id: Nat, +l: Nat, h: Has(xs, id, l)) -> Yes(S.Nats.has(Ec.Ids(xs), id)):
+def has.ids(xs: Pl.Lates(), +id: Nat, +l: Nat, h: Has(xs, id, l)) -> Yes(S.Nats.has(Pl.Ids(xs), id)):
   match xs h:
     case Nil{} h:
       Empty.absurd(Yes(False{}), h)
-    case Con{Ec.Late{+x, +k}, +rest} Inl{+e}:
-      Bo.or.l(Nat.is_eq(id, x), S.Nats.has(Ec.Ids(rest), id), (%Equal.sym(Nat, x, id, late.id(x, k, id, l, e)) : Yes(Nat.is_eq(id, _)); K.eq.refl(id)))
-    case Con{Ec.Late{+x, +k}, +rest} Inr{h}:
-      Bo.or.r(Nat.is_eq(id, x), S.Nats.has(Ec.Ids(rest), id), has.ids(rest, id, l, h))
+    case Con{Pl.Late{+x, +k}, +rest} Inl{+e}:
+      Bo.or.l(Nat.is_eq(id, x), S.Nats.has(Pl.Ids(rest), id), (%Equal.sym(Nat, x, id, late.id(x, k, id, l, e)) : Yes(Nat.is_eq(id, _)); K.eq.refl(id)))
+    case Con{Pl.Late{+x, +k}, +rest} Inr{h}:
+      Bo.or.r(Nat.is_eq(id, x), S.Nats.has(Pl.Ids(rest), id), has.ids(rest, id, l, h))
 
-def Lane(x: Ec.Late) -> Nat:
+def Lane(x: Pl.Late) -> Nat:
   match x:
-    case Ec.Late{_, l}:
+    case Pl.Late{_, l}:
       l
 
-def late.lane(+x: Nat, +k: Nat, +id: Nat, +l: Nat, e: {Ec.Late{x, k} == Ec.Late{id, l} : Ec.Late}) -> {k == l : Nat}:
-  Equal.cong(Ec.Late, Nat, Lane, Ec.Late{x, k}, Ec.Late{id, l}, e)
+def late.lane(+x: Nat, +k: Nat, +id: Nat, +l: Nat, e: {Pl.Late{x, k} == Pl.Late{id, l} : Pl.Late}) -> {k == l : Nat}:
+  Equal.cong(Pl.Late, Nat, Lane, Pl.Late{x, k}, Pl.Late{id, l}, e)
 
-def find.else(c: Bool, +x: Nat, +k: Nat, +rest: Ec.Lates(), +id: Nat, +l: Nat, +e: {Nat.is_eq(id, x) == c : Bool}, +o: Yes(Bool.not(S.Nats.has(Ec.Ids(rest), x))), +h: Has(rest, id, l), g: {Pl.Find(rest, id) == 1n+l : Nat}) -> {Bool.pick(Nat, c, 1n+k, Pl.Find(rest, id)) == 1n+l : Nat}:
+def find.else(c: Bool, +x: Nat, +k: Nat, +rest: Pl.Lates(), +id: Nat, +l: Nat, +e: {Nat.is_eq(id, x) == c : Bool}, +o: Yes(Bool.not(S.Nats.has(Pl.Ids(rest), x))), +h: Has(rest, id, l), g: {Pl.Find(rest, id) == 1n+l : Nat}) -> {Bool.pick(Nat, c, 1n+k, Pl.Find(rest, id)) == 1n+l : Nat}:
   match c:
     case False{}:
       g
     case True{}:
-      K.ff({1n+k == 1n+l : Nat}, Equal.trans(Bool, False{}, S.Nats.has(Ec.Ids(rest), x), True{}, Equal.sym(Bool, S.Nats.has(Ec.Ids(rest), x), False{}, K.not.t(S.Nats.has(Ec.Ids(rest), x), o)), (%K.eq.nat(id, x, e) : Yes(S.Nats.has(Ec.Ids(rest), _)); has.ids(rest, id, l, h))))
+      K.ff({1n+k == 1n+l : Nat}, Equal.trans(Bool, False{}, S.Nats.has(Pl.Ids(rest), x), True{}, Equal.sym(Bool, S.Nats.has(Pl.Ids(rest), x), False{}, K.not.t(S.Nats.has(Pl.Ids(rest), x), o)), (%K.eq.nat(id, x, e) : Yes(S.Nats.has(Pl.Ids(rest), _)); has.ids(rest, id, l, h))))
 
-def find(xs: Ec.Lates(), +id: Nat, +l: Nat, h: Has(xs, id, l), +o: Yes(S.Nats.once(Ec.Ids(xs)))) -> {Pl.Find(xs, id) == 1n+l : Nat}:
+def find(xs: Pl.Lates(), +id: Nat, +l: Nat, h: Has(xs, id, l), +o: Yes(S.Nats.once(Pl.Ids(xs)))) -> {Pl.Find(xs, id) == 1n+l : Nat}:
   match xs h:
     case Nil{} h:
       Empty.absurd({0n == 1n+l : Nat}, h)
-    case Con{Ec.Late{+x, +k}, +rest} Inl{+e}:
+    case Con{Pl.Late{+x, +k}, +rest} Inl{+e}:
       %Equal.sym(Nat, x, id, late.id(x, k, id, l, e)) : {Bool.pick(Nat, Nat.is_eq(id, _), 1n+k, Pl.Find(rest, id)) == 1n+l : Nat}
       %Equal.sym(Bool, Nat.is_eq(id, id), True{}, K.eq.refl(id)) : {Bool.pick(Nat, _, 1n+k, Pl.Find(rest, id)) == 1n+l : Nat}
       Equal.cong(Nat, Nat, n => 1n+n, k, l, late.lane(x, k, id, l, e))
-    case Con{Ec.Late{+x, +k}, +rest} Inr{+h}:
-      +os = Ec.Ids(rest)
+    case Con{Pl.Late{+x, +k}, +rest} Inr{+h}:
+      +os = Pl.Ids(rest)
       find.else(Nat.is_eq(id, x), x, k, rest, id, l, {==}, K.and.l(Bool.not(S.Nats.has(os, x)), S.Nats.once(os), o), h, find(rest, id, l, h, K.and.r(Bool.not(S.Nats.has(os, x)), S.Nats.once(os), o)))
 
-def more.if(c: Bool, +x: Ec.Late, +rest: Ec.Lates(), +id: Nat, +l: Nat, h: Has(rest, id, l)) -> Has(Bool.pick(Ec.Lates(), c, Con{x, rest}, rest), id, l):
+def more.if(c: Bool, +x: Pl.Late, +rest: Pl.Lates(), +id: Nat, +l: Nat, h: Has(rest, id, l)) -> Has(Bool.pick(Pl.Lates(), c, Con{x, rest}, rest), id, l):
   match c:
     case True{}:
       Inr{h}
     case False{}:
       h
 
-def listed.if(q: Bool, +n: Nat, +bs: Mm.Buffers, +two: Nat, +e: U32, +id: Nat, +l: Nat, +eq: {Nat.is_eq(l, n) == q : Bool}, +lt: Yes(Nat.is_lt(l, 1n+n)), +ow: Yes(Ec.Echo.is(bs, two, e, l)), +pl: {Ec.Place(U32.sub(Ec.Link(bs, two, l, G.At.echo()), 8)) == id : Nat}, go: @g: Yes(Nat.is_lt(l, n)) -> Has(Ec.Echoes(n, bs, two, e), id, l)) -> Has(Ec.Echoes(1n+n, bs, two, e), id, l):
+def listed.if(q: Bool, +n: Nat, +bs: Mm.Buffers, +two: Nat, +e: U32, +id: Nat, +l: Nat, +eq: {Nat.is_eq(l, n) == q : Bool}, +lt: Yes(Nat.is_lt(l, 1n+n)), +ow: Yes(Pl.Echo.is(bs, two, e, l)), +pl: {Pl.Place(U32.sub(Pl.Link(bs, two, l, G.At.echo()), 8)) == id : Nat}, go: @g: Yes(Nat.is_lt(l, n)) -> Has(Pl.Echoes(n, bs, two, e), id, l)) -> Has(Pl.Echoes(1n+n, bs, two, e), id, l):
   match q:
     case True{}:
-      %K.eq.nat(l, n, eq) : Has(Ec.Echoes(1n+_, bs, two, e), id, l)
-      %Equal.sym(Bool, Ec.Echo.is(bs, two, e, l), True{}, ow) : Has(Bool.pick(Ec.Lates(), _, Con{Ec.Late{Ec.Place(U32.sub(Ec.Link(bs, two, l, G.At.echo()), 8)), l}, Ec.Echoes(l, bs, two, e)}, Ec.Echoes(l, bs, two, e)), id, l)
-      Inl{Equal.cong(Nat, Ec.Late, i => Ec.Late{i, l}, Ec.Place(U32.sub(Ec.Link(bs, two, l, G.At.echo()), 8)), id, pl)}
+      %K.eq.nat(l, n, eq) : Has(Pl.Echoes(1n+_, bs, two, e), id, l)
+      %Equal.sym(Bool, Pl.Echo.is(bs, two, e, l), True{}, ow) : Has(Bool.pick(Pl.Lates(), _, Con{Pl.Late{Pl.Place(U32.sub(Pl.Link(bs, two, l, G.At.echo()), 8)), l}, Pl.Echoes(l, bs, two, e)}, Pl.Echoes(l, bs, two, e)), id, l)
+      Inl{Equal.cong(Nat, Pl.Late, i => Pl.Late{i, l}, Pl.Place(U32.sub(Pl.Link(bs, two, l, G.At.echo()), 8)), id, pl)}
     case False{}:
-      more.if(Ec.Echo.is(bs, two, e, n), Ec.Late{Ec.Place(U32.sub(Ec.Link(bs, two, n, G.At.echo()), 8)), n}, Ec.Echoes(n, bs, two, e), id, l, go(K.lt.before(l, n, lt, eq)))
+      more.if(Pl.Echo.is(bs, two, e, n), Pl.Late{Pl.Place(U32.sub(Pl.Link(bs, two, n, G.At.echo()), 8)), n}, Pl.Echoes(n, bs, two, e), id, l, go(K.lt.before(l, n, lt, eq)))
 
-def listed(n: Nat, +bs: Mm.Buffers, +two: Nat, +e: U32, +id: Nat, +l: Nat, +lt: Yes(Nat.is_lt(l, n)), +ow: Yes(Ec.Echo.is(bs, two, e, l)), +pl: {Ec.Place(U32.sub(Ec.Link(bs, two, l, G.At.echo()), 8)) == id : Nat}) -> Has(Ec.Echoes(n, bs, two, e), id, l):
+def listed(n: Nat, +bs: Mm.Buffers, +two: Nat, +e: U32, +id: Nat, +l: Nat, +lt: Yes(Nat.is_lt(l, n)), +ow: Yes(Pl.Echo.is(bs, two, e, l)), +pl: {Pl.Place(U32.sub(Pl.Link(bs, two, l, G.At.echo()), 8)) == id : Nat}) -> Has(Pl.Echoes(n, bs, two, e), id, l):
   match n:
     case 0n:
       K.lt.zero(Empty, l, lt)

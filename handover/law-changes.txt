@@ -1573,6 +1573,13 @@ X2 6  lanes_x2_ask.bend, Steps.law: one more premise, Ze.Zeros(m) (behind the en
     new  .. -> Fix.fine(x) -> Fix.lanes(x) -> Marked(q) -> Shut(ps, q) -> Given(..) -> ..
     Why  With a limit in x (Gc.Lim) the run of Native collects when the words alive are over it, and the machine does not know this limit. So the text asked for a way that no machine makes. Fix.fine gives that the names of the functions are apart. Not run as a counterexample.
     Users  Road.law only (lanes_road_law.bend 3898 found, 0 refused). Its text is the same.
+ J60 N.Saids.now of src/Targets/Spirv/Build/proofs/lanes_now.bend, a clause of the state between two turns (proofs only; the program and the frozen laws did not change; the main agent said yes): THE STATE SAYS MORE.
+    old  each value that a lane said is there (now N.Saids.each)
+    new  the same, and no two lanes owe a half of the same record (Sole of lanes_sole.bend)
+    Why  The old text let two lanes owe the same word. Both write it in the first code of the next dispatch, and a deal gives a word to one lane: Start.touch of lanes_stay_mine.bend was false. The counterexample is lanes_touch_twice.bend.
+    Who shows it  lanes_sole_rest.state: a lane owes a new word only for an offer that it works for, and N.Echo.now of each other lane says that nobody works for what it owes. In the first state nobody owes.
+    Also  Rest.law and Buts.law of lanes_rest_all.bend and Off.law of lanes_rest_off.bend ask Re.Echo.right (lanes_rest.bend) in place of Re.Echo.over: a turn that gives the lane something to say also gives the record, and that the lane worked for it. lanes_quits_on.owes shows it.
+         lanes_sole_places.to gives the text of TOUCH (Sole of lanes_touch_record.bend).
 R1 N.Piece.now of src/Targets/Spirv/Build/proofs/lanes_now.bend, and the same text in lanes_rest_others.bend (the state between passes; proofs only; the program and the frozen laws did not change; number 6 of handover/worker/round.txt): LESS IS SAID.
    old  1 + Space.old(s) <= Space.last(s): a piece has a word behind the old space of its lane
    new  Space.old(s) <= Space.last(s)
@@ -1645,14 +1652,3 @@ I1 Four texts of the state between two turns and of the walk (inner; proofs only
        PREMISE Stuck.law of lanes_next_turn.bend, OPEN: `next` takes it beside Road.law. Next.law is the same but for There.
        PREMISE Stuck.behind.law of lanes_behind_last.bend, OPEN: the same with the rule of lanes_kept_behind.bend, for a call that does not collect. The first lane needs neither: it gives up nowhere (`no.stuck` of lanes_solo_road.bend).
    Not in yet  number 5 of the list (Cells.moved of lanes_meets.bend). It is needed for one case: exactly one new frame on the frames that waited, with the function and the values of the watched one. LEMMA strict of lanes_place_fresh.bend gives the other cases. It comes behind number 34 of the round, which makes Frames.new where the run of Native is proven.
-J60 N.Others.now.far of src/Targets/Spirv/Build/proofs/lanes_now.bend, a clause of the state between two turns, and the copies of it: Others.but (lanes_rest_all.bend), Lanes.but (lanes_fewer_state.bend), Heads (lanes_more_on.bend). Number 21 of handover/worker/round.txt. Proofs only; the program and the frozen laws did not change: THE STATE SAYS MORE.
-    old  Echo.now of the first lane, and Lanes.now of the others: each lane that has an echo says of it alone what it is
-    new  and Ec.Sole(Lanes.most(), bs, two, e) of lanes_sole.bend: no two lanes of the epoch e have an echo of the same record
-    Why  Start.law for a lane l >= 1 is false without it. Counterexample (lanes_idle_owes.bend): two lanes owe the two halves of one record with the words 2 and 3, each one right for itself (Echo.now). The first one writes its word, and then the other one reads a record of which both halves have a value.
-    Why it holds  Read once more, for two lanes at the same time: an echo begins only in Say (Finish with 2, a turn that fails with 3), and it names the record id of the own work of the lane. That is owned once (All.once). Each other lane that owes names a record that nobody owns (Echo.now). Echo and Forget only put 0.
-         A new epoch leaves the clock of each other lane behind, so it does not count until Forget has put 0.
-    Re.Echo.over (lanes_rest.bend), what a turn says of its own echo, has to say it: it takes the records rs and the buffers w after the turn too. Who had nothing to say: has nothing to say now, or the half 2 or 3 of a record of which rs has a half 2 or 3 (Echo.new).
-    Who shows it  lanes_sole_none.bend (a state without notes; for lanes_first, lanes_call_open, lanes_close), lanes_sole_step.bend (the turn of one lane, for all that use lanes_rest_join), lanes_grow_state.bend (the host gives a larger memory), owes of lanes_quits_on.bend (a lane that gives up its work).
-         OWNER shows it in Start.law for l = 0.
-    Who uses it  Start.law for l >= 1 (IDLE), and Sole.law of TOUCH follows from it.
-    Judged  @@

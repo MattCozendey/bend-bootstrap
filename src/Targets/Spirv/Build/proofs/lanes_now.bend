@@ -57,7 +57,7 @@ import ../../../../Compiler/Runtime/proofs/lane_stopped.bend as Sd
 import ./lanes_memory.bend as Em
 import ./lanes_holds.bend as Ho
 import ./lanes_state.bend as S
-import ./lanes_sole.bend as Ec
+import ./lanes_sole.bend as Ow
 import ./lanes_apart.bend as Ap
 import ./lanes_clean_code.bend as Cc
 import ./lanes_fresh_code.bend as Fc
@@ -159,12 +159,18 @@ def Said.now(t: Turn, +o: Nat, cs: S.Cells, +bs: Mm.Buffers, x: S.Said) -> Data:
     case Turn{+g, _, _, +r, +e, _} S.Cells{+m, +shown, _, _} S.Said{+id, _, +y}:
       Gc.And(Word.comes(bs, Prog.two(g), e, o, id, U32.add(2, r), 2), Gc.And(Word.comes(bs, Prog.two(g), e, 0n, id, U32.add(2, Other(r)), 2), S.Holds.shown(m, shown, Re.Tree.of(y), Nat.add(2n, id))))
 
-def Saids.now(ss: List<&2, S.Said>, +t: Turn, +o: Nat, +cs: S.Cells, +bs: Mm.Buffers) -> Data:
+def Saids.each(ss: List<&2, S.Said>, +t: Turn, +o: Nat, +cs: S.Cells, +bs: Mm.Buffers) -> Data:
   match ss:
     case Nil{}:
       Unit
     case Con{x, rest}:
-      Gc.And(Said.now(t, o, cs, bs, x), Saids.now(rest, t, o, cs, bs))
+      Gc.And(Said.now(t, o, cs, bs, x), Saids.each(rest, t, o, cs, bs))
+
+# the values, and no two lanes owe a half of the same record (./lanes_sole.bend)
+def Saids.now(+ss: List<&2, S.Said>, t: Turn, +o: Nat, +cs: S.Cells, +bs: Mm.Buffers) -> Data:
+  match t:
+    case Turn{+g, +q, +s, +r, +e, +w}:
+      Gc.And(Ow.Sole(bs, Prog.two(g), e), Saids.each(ss, Turn{g, q, s, r, e, w}, o, cs, bs))
 
 def Record.quiet(+bs: Mm.Buffers, +id: Nat) -> Data:
   Gc.And(Word.quiet(bs, id, 2), Word.quiet(bs, id, 3))
@@ -1683,7 +1689,7 @@ def Others.now.far(+i: Maybe<&2, Far>, t: Turn, +o: Nat, +a: S.All, +us: List<&2
         Gc.And(Gc.And(Gc.And(Records.quiet(S.Tasks.wants(All.tasks(a)), S.Said.ids(All.said(a)), bs), Noted(Numbers(a), Cells.notes(cs))), Gc.And(Opens.now(Tasks.open(All.tasks(a)), Turn{g, q, s, r, e, w}, o, List.append(&2, Nat, S.Tasks.owns(All.tasks(a)), S.Said.ids(All.said(a))), bs),
             Gc.And(Flags.now(List.append(&2, Nat, S.Tasks.owns(All.tasks(a)), Tasks.open(All.tasks(a))), Tasks.lefts(All.tasks(a)), bs),
               Fresh.now(List.append(&2, Nat, S.Tasks.owns(All.tasks(a)), Tasks.open(All.tasks(a))), Turn{g, q, s, r, e, w}, o, S.Tasks.owns(All.tasks(a)), bs)))),
-          Gc.And(Gc.And(Echo.now(Turn{g, q, s, r, e, w}, o, Prog.two(g), bs, bs, Cells.notes(cs), All.tasks(a), S.Said.ids(All.said(a))), Ec.Sole(Lanes.most(), bs, Prog.two(g), e)), Lanes.now(Nat.sub(Lanes.most(), 1n), Turn{g, q, s, r, e, w}, g, e, o, All.tasks(a), S.Said.ids(All.said(a)), cs, bs, p, k, c))))))
+          Gc.And(Echo.now(Turn{g, q, s, r, e, w}, o, Prog.two(g), bs, bs, Cells.notes(cs), All.tasks(a), S.Said.ids(All.said(a))), Lanes.now(Nat.sub(Lanes.most(), 1n), Turn{g, q, s, r, e, w}, g, e, o, All.tasks(a), S.Said.ids(All.said(a)), cs, bs, p, k, c))))))
 
 def Others.now(t: Turn, +o: Nat, +a: S.All, +us: List<&2, S.Task>, +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +k: U32, +c: U32) -> Data:
   Others.now.far(None{}, t, o, a, us, cs, bs, p, k, c)
