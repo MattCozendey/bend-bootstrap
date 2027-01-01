@@ -188,10 +188,19 @@ def wants.flat(+two: Nat, +b: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: M
     case Inr{(+f, (v, ne))}:
       Inr{(f, (En.var.after(0n, two, b, vs, bs, ws, cs, G.Flat(), f, e, {==}, v), ne))}
 
+def wants.wishing(+two: Nat, +b: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +e: En.Ended(0n, two, b, vs, bs, ws, cs), a: L.Wishing(Me.St{vs, bs})) -> L.Wishing(Me.St{ws, cs}):
+  match a:
+    case Inl{h}:
+      Inl{En.var.after(0n, two, b, vs, bs, ws, cs, G.Mode(), G.Mode.many(), e, {==}, h)}
+    case Inr{Inl{h}}:
+      Inr{Inl{En.var.after(0n, two, b, vs, bs, ws, cs, G.Wish(), 0, e, {==}, h)}}
+    case Inr{Inr{h}}:
+      Inr{Inr{En.var.after(0n, two, b, vs, bs, ws, cs, G.Wish(), 2, e, {==}, h)}}
+
 def wants.after(l: Nat, +two: Nat, +b: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +e: En.Ended(l, two, b, vs, bs, ws, cs), w: L.Wants(l, two, Me.St{vs, bs})) -> L.Wants(l, two, Me.St{ws, cs}):
   match l w:
-    case 0n Tuple{a, Tuple{c, d}}:
-      (wants.offers(two, b, vs, bs, ws, cs, e, a), (wants.stop(two, b, vs, bs, ws, cs, e, c), wants.flat(two, b, vs, bs, ws, cs, e, d)))
+    case 0n Tuple{a, Tuple{c, Tuple{d, w}}}:
+      (wants.offers(two, b, vs, bs, ws, cs, e, a), (wants.stop(two, b, vs, bs, ws, cs, e, c), (wants.flat(two, b, vs, bs, ws, cs, e, d), wants.wishing(two, b, vs, bs, ws, cs, e, w))))
     case 1n+(+p) Tuple{a, c}:
       (En.var.after(1n+p, two, b, vs, bs, ws, cs, G.Wish(), 0, e, {==}, a), En.var.after(1n+p, two, b, vs, bs, ws, cs, G.Flat(), 0, e, {==}, c))
 

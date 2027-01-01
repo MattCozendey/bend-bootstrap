@@ -319,26 +319,27 @@ def top.run(+l: Nat, +two: Nat, +c: Nat, +t: U32, +us: Vs(), +bs: Bs(), +ws: Vs(
 # ---------------
 
 # a code c on the view, from vs, as the lane ran it from bs to us, ds
-def Ran(+c: Sh.Code, +t: U32, +vs: Vs(), +bs: Bs(), +us: Vs(), +ds: Bs(), +u: Bs()) -> Data:
-  Hp.Ex(La.Two, p => Gc.And(Gc.And(St.There(La.Puts(p, t), bs), {ds == St.After(La.Puts(p, t), bs) : Bs()}), Gc.And(La.Sets(La.Late.vars(), vs, us), Gc.And(St.There(La.Puts(p, t), u), Lv.Ran(c, 0, vs, u, us, St.After(La.Puts(p, t), u))))))
+def Ran(+c: Sh.Code, +t: U32, +vs: Vs(), +bs: Bs(), +us: Vs(), +ds: Bs(), +v: Bs(), +u: Bs()) -> Data:
+  Hp.Ex(La.Two, p => Gc.And(Gc.And(St.There(La.Puts(p, t), bs), {ds == St.After(La.Puts(p, t), bs) : Bs()}), Gc.And(La.Sets(La.Late.vars(), vs, us), Gc.And(Gc.And(St.There(La.Puts(p, t), u), Lv.Ran(c, 0, vs, u, us, St.After(La.Puts(p, t), u))), Gc.And(St.There(La.Puts(p, t), v), Lv.Ran(c, 0, vs, v, us, St.After(La.Puts(p, t), v)))))))
 
-def top.close(+l: Nat, +two: Nat, +c: Nat, +t: U32, +us: Vs(), +bs: Bs(), +ws: Vs(), +cs: Bs(), +v: Bs(), +u: Bs(), +x: U32, +y: U32, +h: Has(l, two, c, t, us, bs), +b: Before(l, two, c, t, v, u, bs, ws), +i1: W.In(bs, 1, J1(t)), +i2: W.In(St.Do(bs, 1, J1(t), x), 1, J2(t)), +hx: Tw.Is(us, G.Ent(), x), +hy: {Lv.Eval(Tw.Keeps(), Gr.U(l), us, bs) == Some{y} : Mu()},
-  +r: Lv.Ran(Tw.Seven(), Gr.U(l), us, Two(bs, t, x, y), ws, cs), k: La.Left(La.Late.vars(), us, Two(bs, t, x, y), ws, cs)) -> Ran(G.Top(), t, us, bs, ws, cs, u):
+def top.close(+l: Nat, +two: Nat, +c: Nat, +t: U32, +us: Vs(), +bs: Bs(), +ws: Vs(), +cs: Bs(), +v: Bs(), +u: Bs(), +x: U32, +y: U32, +h: Has(l, two, c, t, us, bs), +b: Before(l, two, c, t, v, u, bs, ws), +b0: Before(l, two, c, t, v, v, bs, ws), +i1: W.In(bs, 1, J1(t)), +i2: W.In(St.Do(bs, 1, J1(t), x), 1, J2(t)), +hx: Tw.Is(us, G.Ent(), x), +hy: {Lv.Eval(Tw.Keeps(), Gr.U(l), us, bs) == Some{y} : Mu()},
+  +r: Lv.Ran(Tw.Seven(), Gr.U(l), us, Two(bs, t, x, y), ws, cs), k: La.Left(La.Late.vars(), us, Two(bs, t, x, y), ws, cs)) -> Ran(G.Top(), t, us, bs, ws, cs, v, u):
   (_, (_, (_, (+e, _)))) = b
+  (_, (_, (_, (+e0, _)))) = b0
   (+g, +s) = k
   +j2 = {W.in.move(St.Do(bs, 1, J1(t), x), bs, 1, J2(t), Equal.sym(Mu(), W.Size(St.Do(bs, 1, J1(t), x), 1), W.Size(bs, 1), St.do.size(bs, 1, J1(t), x, 1, i1)), i2) : W.In(bs, 1, J2(t))}
   +tb = {(j2, (i1, Unit{})) : St.There(La.Puts(La.Two.both{x, y}, t), bs)}
-  (La.Two.both{x, y}, ((tb, g), (s, (Qu.there.both(La.Two.both{x, y}, t, u, bs, e, tb), top.run(l, two, c, t, us, bs, ws, cs, v, u, x, y, h, b, i1, j2, hx, hy, r)))))
+  (La.Two.both{x, y}, ((tb, g), (s, ((Qu.there.both(La.Two.both{x, y}, t, u, bs, e, tb), top.run(l, two, c, t, us, bs, ws, cs, v, u, x, y, h, b, i1, j2, hx, hy, r)), (Qu.there.both(La.Two.both{x, y}, t, v, bs, e0, tb), top.run(l, two, c, t, us, bs, ws, cs, v, v, x, y, h, b0, i1, j2, hx, hy, r))))))
 
 def has.ent(+l: Nat, +two: Nat, +c: Nat, +t: U32, +us: Vs(), +bs: Bs(), h: Has(l, two, c, t, us, bs)) -> {Lv.Eval(Tw.First(), Gr.U(l), us, bs) == Some{t} : Mu()}:
   (_, (_, e)) = h
   e
 
-def top.last(+l: Nat, +two: Nat, +c: Nat, +t: U32, +us: Vs(), +bs: Bs(), +es: Bs(), +ws: Vs(), +cs: Bs(), +v: Bs(), +u: Bs(), +x: U32, +y: U32, +h: Has(l, two, c, t, us, bs), +b: Before(l, two, c, t, v, u, bs, ws), +hx: Tw.Is(us, G.Ent(), x), +i1: W.In(bs, 1, J1(t)), +hy: {Lv.Eval(Tw.Keeps(), Gr.U(l), us, bs) == Some{y} : Mu()}, a: Gc.And(W.In(St.Do(bs, 1, J1(t), x), 1, J2(t)), {es == Two(bs, t, x, y) : Bs()}), +r: Lv.Ran(Tw.Seven(), Gr.U(l), us, es, ws, cs)) -> Ran(G.Top(), t, us, bs, ws, cs, u):
+def top.last(+l: Nat, +two: Nat, +c: Nat, +t: U32, +us: Vs(), +bs: Bs(), +es: Bs(), +ws: Vs(), +cs: Bs(), +v: Bs(), +u: Bs(), +x: U32, +y: U32, +h: Has(l, two, c, t, us, bs), +b: Before(l, two, c, t, v, u, bs, ws), +b0: Before(l, two, c, t, v, v, bs, ws), +hx: Tw.Is(us, G.Ent(), x), +i1: W.In(bs, 1, J1(t)), +hy: {Lv.Eval(Tw.Keeps(), Gr.U(l), us, bs) == Some{y} : Mu()}, a: Gc.And(W.In(St.Do(bs, 1, J1(t), x), 1, J2(t)), {es == Two(bs, t, x, y) : Bs()}), +r: Lv.Ran(Tw.Seven(), Gr.U(l), us, es, ws, cs)) -> Ran(G.Top(), t, us, bs, ws, cs, v, u):
   (+i2, +e) = a
-  top.close(l, two, c, t, us, bs, ws, cs, v, u, x, y, h, b, i1, i2, hx, hy, (%e : Lv.Ran(Tw.Seven(), Gr.U(l), us, _, ws, cs); r), La.sets(Tw.Seven(), La.Late.vars(), {==})(Gr.U(l))(us)(Two(bs, t, x, y))(ws)(cs)((%e : Lv.Ran(Tw.Seven(), Gr.U(l), us, _, ws, cs); r)))
+  top.close(l, two, c, t, us, bs, ws, cs, v, u, x, y, h, b, b0, i1, i2, hx, hy, (%e : Lv.Ran(Tw.Seven(), Gr.U(l), us, _, ws, cs); r), La.sets(Tw.Seven(), La.Late.vars(), {==})(Gr.U(l))(us)(Two(bs, t, x, y))(ws)(cs)((%e : Lv.Ran(Tw.Seven(), Gr.U(l), us, _, ws, cs); r)))
 
-def top.two(+l: Nat, +two: Nat, +c: Nat, +t: U32, +us: Vs(), +bs: Bs(), +ds: Bs(), +ws: Vs(), +cs: Bs(), +v: Bs(), +u: Bs(), +x: U32, +h: Has(l, two, c, t, us, bs), +b: Before(l, two, c, t, v, u, bs, ws), +hx: Tw.Is(us, G.Ent(), x), a: Gc.And(W.In(bs, 1, J1(t)), {ds == St.Do(bs, 1, J1(t), x) : Bs()}), r: Lv.Wrote(1, Tw.Place(2), Tw.Keeps(), Tw.Seven(), Gr.U(l), us, ds, ws, cs)) -> Ran(G.Top(), t, us, bs, ws, cs, u):
+def top.two(+l: Nat, +two: Nat, +c: Nat, +t: U32, +us: Vs(), +bs: Bs(), +ds: Bs(), +ws: Vs(), +cs: Bs(), +v: Bs(), +u: Bs(), +x: U32, +h: Has(l, two, c, t, us, bs), +b: Before(l, two, c, t, v, u, bs, ws), +b0: Before(l, two, c, t, v, v, bs, ws), +hx: Tw.Is(us, G.Ent(), x), a: Gc.And(W.In(bs, 1, J1(t)), {ds == St.Do(bs, 1, J1(t), x) : Bs()}), r: Lv.Wrote(1, Tw.Place(2), Tw.Keeps(), Tw.Seven(), Gr.U(l), us, ds, ws, cs)) -> Ran(G.Top(), t, us, bs, ws, cs, v, u):
   match a r:
     case Tuple{+i1, +e1} Tuple{+j, Tuple{+y, Tuple{+es, Tuple{+vj, Tuple{+vy, Tuple{+w, +r}}}}}}:
       +d = {St.Do(bs, 1, J1(t), x) : Bs()}
@@ -346,18 +347,18 @@ def top.two(+l: Nat, +two: Nat, +c: Nat, +t: U32, +us: Vs(), +bs: Bs(), +ds: Bs(
       +vj2 = {(%e1 : {Lv.Eval(Tw.Place(2), Gr.U(l), us, _) == Some{j} : Mu()}; vj) : {Lv.Eval(Tw.Place(2), Gr.U(l), us, d) == Some{j} : Mu()}}
       +e2 = {Tw.same(Lv.Eval(Tw.Place(2), Gr.U(l), us, d), j, J2(t), vj2, La.place(t, 2, Gr.U(l), us, d, f1)) : {j == J2(t) : U32}}
       +w2 = {(%e2 : {Me.Write(d, 1, _, y) == Some{es} : Maybe<&2, Bs()>}; (%e1 : {Me.Write(_, 1, j, y) == Some{es} : Maybe<&2, Bs()>}; w)) : {Me.Write(d, 1, J2(t), y) == Some{es} : Maybe<&2, Bs()>}}
-      top.last(l, two, c, t, us, bs, es, ws, cs, v, u, x, y, h, b, hx, i1, vy, La.do.of(d, 1, J2(t), y, es, w2), r)
+      top.last(l, two, c, t, us, bs, es, ws, cs, v, u, x, y, h, b, b0, hx, i1, vy, La.do.of(d, 1, J2(t), y, es, w2), r)
 
-def top.one(+l: Nat, +two: Nat, +c: Nat, +t: U32, +us: Vs(), +bs: Bs(), +ws: Vs(), +cs: Bs(), +v: Bs(), +u: Bs(), +h: Has(l, two, c, t, us, bs), +b: Before(l, two, c, t, v, u, bs, ws), r: Lv.Wrote(1, Tw.Place(1920), G.V(G.Ent()), Ma.Put(1, Tw.Place(2), Tw.Keeps(), Tw.Seven()), Gr.U(l), us, bs, ws, cs)) -> Ran(G.Top(), t, us, bs, ws, cs, u):
+def top.one(+l: Nat, +two: Nat, +c: Nat, +t: U32, +us: Vs(), +bs: Bs(), +ws: Vs(), +cs: Bs(), +v: Bs(), +u: Bs(), +h: Has(l, two, c, t, us, bs), +b: Before(l, two, c, t, v, u, bs, ws), +b0: Before(l, two, c, t, v, v, bs, ws), r: Lv.Wrote(1, Tw.Place(1920), G.V(G.Ent()), Ma.Put(1, Tw.Place(2), Tw.Keeps(), Tw.Seven()), Gr.U(l), us, bs, ws, cs)) -> Ran(G.Top(), t, us, bs, ws, cs, v, u):
   match r:
     case (+j, (+x, (+ds, (+vj, (+vx, (+w, +r)))))):
       +e = {Tw.same(Lv.Eval(Tw.Place(1920), Gr.U(l), us, bs), j, J1(t), vj, La.place(t, 1920, Gr.U(l), us, bs, has.ent(l, two, c, t, us, bs, h))) : {j == J1(t) : U32}}
       +g = {(%e : {Me.Write(bs, 1, _, x) == Some{ds} : Maybe<&2, Bs()>}; w) : {Me.Write(bs, 1, J1(t), x) == Some{ds} : Maybe<&2, Bs()>}}
-      top.two(l, two, c, t, us, bs, ds, ws, cs, v, u, x, h, b, vx, La.do.of(bs, 1, J1(t), x, ds, g), Lv.wrote(1, Tw.Place(2), Tw.Keeps(), Tw.Seven(), Gr.U(l), us, ds, ws, cs, r))
+      top.two(l, two, c, t, us, bs, ds, ws, cs, v, u, x, h, b, b0, vx, La.do.of(bs, 1, J1(t), x, ds, g), Lv.wrote(1, Tw.Place(2), Tw.Keeps(), Tw.Seven(), Gr.U(l), us, ds, ws, cs, r))
 
 # LEMMA
-def top(+l: Nat, +two: Nat, +c: Nat, +t: U32, +us: Vs(), +bs: Bs(), +ws: Vs(), +cs: Bs(), +v: Bs(), +u: Bs(), +h: Has(l, two, c, t, us, bs), +b: Before(l, two, c, t, v, u, bs, ws), r: Lv.Ran(Tw.Top(), Gr.U(l), us, bs, ws, cs)) -> Ran(G.Top(), t, us, bs, ws, cs, u):
-  top.one(l, two, c, t, us, bs, ws, cs, v, u, h, b, Lv.wrote(1, Tw.Place(1920), G.V(G.Ent()), Ma.Put(1, Tw.Place(2), Tw.Keeps(), Tw.Seven()), Gr.U(l), us, bs, ws, cs, r))
+def top(+l: Nat, +two: Nat, +c: Nat, +t: U32, +us: Vs(), +bs: Bs(), +ws: Vs(), +cs: Bs(), +v: Bs(), +u: Bs(), +h: Has(l, two, c, t, us, bs), +b: Before(l, two, c, t, v, u, bs, ws), +b0: Before(l, two, c, t, v, v, bs, ws), r: Lv.Ran(Tw.Top(), Gr.U(l), us, bs, ws, cs)) -> Ran(G.Top(), t, us, bs, ws, cs, v, u):
+  top.one(l, two, c, t, us, bs, ws, cs, v, u, h, b, b0, Lv.wrote(1, Tw.Place(1920), G.V(G.Ent()), Ma.Put(1, Tw.Place(2), Tw.Keeps(), Tw.Seven()), Gr.U(l), us, bs, ws, cs, r))
 
 # Top.late
 # --------
@@ -372,36 +373,38 @@ def sets.pre(+vs: Vs(), +us: Vs(), s: La.Sets(La.Late.vars(), Again0(vs), us)) -
   La.sets.trans(La.Late.vars(), vs, Again0(vs), us, La.sets.trans(La.Late.vars(), vs, Bare(vs), Again0(vs), La.sets.one(La.Late.vars(), vs, G.Goes(), 0, {==}), La.sets.one(La.Late.vars(), Bare(vs), G.Again(), 0, {==})), s)
 
 # on the view from the variables with the mark cleared
-def Late(+t: U32, +vs: Vs(), +bs: Bs(), +us: Vs(), +ds: Bs(), +u: Bs()) -> Data:
-  Hp.Ex(La.Two, p => Gc.And(Gc.And(St.There(La.Puts(p, t), bs), {ds == St.After(La.Puts(p, t), bs) : Bs()}), Gc.And(La.Sets(La.Late.vars(), vs, us), Gc.And(St.There(La.Puts(p, t), u), Lv.Ran(G.Top.late(), 0, Bare(vs), u, us, St.After(La.Puts(p, t), u))))))
+def Late(+t: U32, +vs: Vs(), +bs: Bs(), +us: Vs(), +ds: Bs(), +v: Bs(), +u: Bs()) -> Data:
+  Hp.Ex(La.Two, p => Gc.And(Gc.And(St.There(La.Puts(p, t), bs), {ds == St.After(La.Puts(p, t), bs) : Bs()}), Gc.And(La.Sets(La.Late.vars(), vs, us), Gc.And(Gc.And(St.There(La.Puts(p, t), u), Lv.Ran(G.Top.late(), 0, Bare(vs), u, us, St.After(La.Puts(p, t), u))), Gc.And(St.There(La.Puts(p, t), v), Lv.Ran(G.Top.late(), 0, Bare(vs), v, us, St.After(La.Puts(p, t), v)))))))
 
-def late.top(+l: Nat, +two: Nat, +c: Nat, +t: U32, +vs: Vs(), +bs: Bs(), +us: Vs(), +ds: Bs(), +v: Bs(), +u: Bs(), +h: Has(l, two, c, t, vs, bs), +b: Before(l, two, c, t, v, u, bs, us), s: Tw.Step(G.Again(), G.K(0), Tw.Top(), Gr.U(l), Bare(vs), bs, us, ds)) -> Ran(G.Top(), t, Again0(vs), bs, us, ds, u):
+def late.top(+l: Nat, +two: Nat, +c: Nat, +t: U32, +vs: Vs(), +bs: Bs(), +us: Vs(), +ds: Bs(), +v: Bs(), +u: Bs(), +h: Has(l, two, c, t, vs, bs), +b: Before(l, two, c, t, v, u, bs, us), +b0: Before(l, two, c, t, v, v, bs, us), s: Tw.Step(G.Again(), G.K(0), Tw.Top(), Gr.U(l), Bare(vs), bs, us, ds)) -> Ran(G.Top(), t, Again0(vs), bs, us, ds, v, u):
   match s:
     case (+x, (+e, +r)):
-      top(l, two, c, t, Again0(vs), bs, us, ds, v, u, has.set(l, two, c, t, Bare(vs), bs, G.Again(), 0, {==}, {==}, {==}, {==}, has.set(l, two, c, t, vs, bs, G.Goes(), 0, {==}, {==}, {==}, {==}, h)), b,
+      top(l, two, c, t, Again0(vs), bs, us, ds, v, u, has.set(l, two, c, t, Bare(vs), bs, G.Again(), 0, {==}, {==}, {==}, {==}, has.set(l, two, c, t, vs, bs, G.Goes(), 0, {==}, {==}, {==}, {==}, h)), b, b0,
         (%Equal.sym(U32, 0, x, K.some.inj(U32, 0, x, e)) : Lv.Ran(Tw.Top(), Gr.U(l), Me.With(U32, Bare(vs), G.Again(), 0, _), bs, us, ds); r))
 
-def late.yes(+t: U32, +vs: Vs(), +bs: Bs(), +us: Vs(), +ds: Bs(), +u: Bs(), +x: U32, +ex: {Lv.Eval(G.V(G.Again()), 0, Bare(vs), u) == Some{x} : Mu()}, +q: {U32.is_ne(x, 0) == True{} : Bool}, r: Ran(G.Top(), t, Again0(vs), bs, us, ds, u)) -> Late(t, vs, bs, us, ds, u):
+def late.yes(+t: U32, +vs: Vs(), +bs: Bs(), +us: Vs(), +ds: Bs(), +v: Bs(), +u: Bs(), +x: U32, +ex: {Lv.Eval(G.V(G.Again()), 0, Bare(vs), u) == Some{x} : Mu()}, +q: {U32.is_ne(x, 0) == True{} : Bool}, r: Ran(G.Top(), t, Again0(vs), bs, us, ds, v, u)) -> Late(t, vs, bs, us, ds, v, u):
   match r:
-    case (+p, (a, (s, (b, +r)))):
+    case (+p, (a, (s, ((b, +r), (b0, +r0))))):
       +w = {St.After(La.Puts(p, t), u) : Bs()}
-      (p, (a, (sets.pre(vs, us, s), (b, when.yes(G.V(G.Again()), Ma.Let(G.Again(), G.K(0), G.Top()), Bare(vs), u, us, w, x, ex, q, set.run(G.Again(), G.K(0), G.Top(), Bare(vs), u, us, w, 0, {==}, r))))))
+      +w0 = {St.After(La.Puts(p, t), v) : Bs()}
+      (p, (a, (sets.pre(vs, us, s), ((b, when.yes(G.V(G.Again()), Ma.Let(G.Again(), G.K(0), G.Top()), Bare(vs), u, us, w, x, ex, q, set.run(G.Again(), G.K(0), G.Top(), Bare(vs), u, us, w, 0, {==}, r))), (b0, when.yes(G.V(G.Again()), Ma.Let(G.Again(), G.K(0), G.Top()), Bare(vs), v, us, w0, x, ex, q, set.run(G.Again(), G.K(0), G.Top(), Bare(vs), v, us, w0, 0, {==}, r0)))))))
 
-def late.arm(q: Bool, +l: Nat, +two: Nat, +c: Nat, +t: U32, +vs: Vs(), +bs: Bs(), +us: Vs(), +ds: Bs(), +v: Bs(), +u: Bs(), +x: U32, +h: Has(l, two, c, t, vs, bs), +b: Before(l, two, c, t, v, u, bs, us), +ex: {Lv.Eval(G.V(G.Again()), 0, Bare(vs), u) == Some{x} : Mu()}, +e: {U32.is_ne(x, 0) == q : Bool}, +r: {Lv.Arm(q, Ma.Let(G.Again(), G.K(0), Tw.Top()), Ma.End(), Gr.U(l), Bare(vs), bs) == Some{Me.St{us, ds}} : End()}) -> Late(t, vs, bs, us, ds, u):
+def late.arm(q: Bool, +l: Nat, +two: Nat, +c: Nat, +t: U32, +vs: Vs(), +bs: Bs(), +us: Vs(), +ds: Bs(), +v: Bs(), +u: Bs(), +x: U32, +h: Has(l, two, c, t, vs, bs), +b: Before(l, two, c, t, v, u, bs, us), +b0: Before(l, two, c, t, v, v, bs, us), +ex: {Lv.Eval(G.V(G.Again()), 0, Bare(vs), u) == Some{x} : Mu()}, +e: {U32.is_ne(x, 0) == q : Bool}, +r: {Lv.Arm(q, Ma.Let(G.Again(), G.K(0), Tw.Top()), Ma.End(), Gr.U(l), Bare(vs), bs) == Some{Me.St{us, ds}} : End()}) -> Late(t, vs, bs, us, ds, v, u):
   match q:
     case True{}:
-      late.yes(t, vs, bs, us, ds, u, x, ex, e, late.top(l, two, c, t, vs, bs, us, ds, v, u, h, b, Tw.set.split(G.Again(), G.K(0), Tw.Top(), Gr.U(l), Bare(vs), bs, us, ds, r)))
+      late.yes(t, vs, bs, us, ds, v, u, x, ex, e, late.top(l, two, c, t, vs, bs, us, ds, v, u, h, b, b0, Tw.set.split(G.Again(), G.K(0), Tw.Top(), Gr.U(l), Bare(vs), bs, us, ds, r)))
     case False{}:
-      (La.Two.none{}, ((Unit{}, Equal.sym(Bs(), bs, ds, Lv.end.bs(Bare(vs), bs, us, ds, r))), ((%Lv.end.vs(Bare(vs), bs, us, ds, r) : La.Sets(La.Late.vars(), vs, _); La.sets.one(La.Late.vars(), vs, G.Goes(), 0, {==})), (Unit{},
-        (%Lv.end.vs(Bare(vs), bs, us, ds, r) : Lv.Ran(G.Top.late(), 0, Bare(vs), u, _, u); when.no(G.V(G.Again()), Ma.Let(G.Again(), G.K(0), G.Top()), Bare(vs), u, x, ex, e))))))
+      (La.Two.none{}, ((Unit{}, Equal.sym(Bs(), bs, ds, Lv.end.bs(Bare(vs), bs, us, ds, r))), ((%Lv.end.vs(Bare(vs), bs, us, ds, r) : La.Sets(La.Late.vars(), vs, _); La.sets.one(La.Late.vars(), vs, G.Goes(), 0, {==})), ((Unit{},
+        (%Lv.end.vs(Bare(vs), bs, us, ds, r) : Lv.Ran(G.Top.late(), 0, Bare(vs), u, _, u); when.no(G.V(G.Again()), Ma.Let(G.Again(), G.K(0), G.Top()), Bare(vs), u, x, ex, e))), (Unit{},
+        (%Lv.end.vs(Bare(vs), bs, us, ds, r) : Lv.Ran(G.Top.late(), 0, Bare(vs), v, _, v); when.no(G.V(G.Again()), Ma.Let(G.Again(), G.K(0), G.Top()), Bare(vs), v, x, ex, e)))))))
 
-def late.if(+l: Nat, +two: Nat, +c: Nat, +t: U32, +vs: Vs(), +bs: Bs(), +us: Vs(), +ds: Bs(), +v: Bs(), +u: Bs(), +h: Has(l, two, c, t, vs, bs), +b: Before(l, two, c, t, v, u, bs, us), r: Lv.Chose(G.V(G.Again()), Ma.Let(G.Again(), G.K(0), Tw.Top()), Ma.End(), Ma.End(), Gr.U(l), Bare(vs), bs, us, ds)) -> Late(t, vs, bs, us, ds, u):
+def late.if(+l: Nat, +two: Nat, +c: Nat, +t: U32, +vs: Vs(), +bs: Bs(), +us: Vs(), +ds: Bs(), +v: Bs(), +u: Bs(), +h: Has(l, two, c, t, vs, bs), +b: Before(l, two, c, t, v, u, bs, us), +b0: Before(l, two, c, t, v, v, bs, us), r: Lv.Chose(G.V(G.Again()), Ma.Let(G.Again(), G.K(0), Tw.Top()), Ma.End(), Ma.End(), Gr.U(l), Bare(vs), bs, us, ds)) -> Late(t, vs, bs, us, ds, v, u):
   match r:
     case (+x, (+ys, (+es, (+ex, (+a, +r))))):
       +k1 = Lv.end.vs(ys, es, us, ds, r)
       +k2 = Lv.end.bs(ys, es, us, ds, r)
-      late.arm(U32.is_ne(x, 0), l, two, c, t, vs, bs, us, ds, v, u, x, h, b, ex, {==}, (%k1 : {Lv.Arm(U32.is_ne(x, 0), Ma.Let(G.Again(), G.K(0), Tw.Top()), Ma.End(), Gr.U(l), Bare(vs), bs) == Some{Me.St{_, ds}} : End()}; (%k2 : {Lv.Arm(U32.is_ne(x, 0), Ma.Let(G.Again(), G.K(0), Tw.Top()), Ma.End(), Gr.U(l), Bare(vs), bs) == Some{Me.St{ys, _}} : End()}; a)))
+      late.arm(U32.is_ne(x, 0), l, two, c, t, vs, bs, us, ds, v, u, x, h, b, b0, ex, {==}, (%k1 : {Lv.Arm(U32.is_ne(x, 0), Ma.Let(G.Again(), G.K(0), Tw.Top()), Ma.End(), Gr.U(l), Bare(vs), bs) == Some{Me.St{_, ds}} : End()}; (%k2 : {Lv.Arm(U32.is_ne(x, 0), Ma.Let(G.Again(), G.K(0), Tw.Top()), Ma.End(), Gr.U(l), Bare(vs), bs) == Some{Me.St{ys, _}} : End()}; a)))
 
 # LEMMA. With the mark cleared, as La.late
-def late(+l: Nat, +two: Nat, +c: Nat, +t: U32, +vs: Vs(), +bs: Bs(), +us: Vs(), +ds: Bs(), +v: Bs(), +u: Bs(), +h: Has(l, two, c, t, vs, bs), +b: Before(l, two, c, t, v, u, bs, us), r: Lv.Ran(Pe.Late(), Gr.U(l), Bare(vs), bs, us, ds)) -> Late(t, vs, bs, us, ds, u):
-  late.if(l, two, c, t, vs, bs, us, ds, v, u, h, b, Lv.chose(G.V(G.Again()), Ma.Let(G.Again(), G.K(0), Tw.Top()), Ma.End(), Ma.End(), Gr.U(l), Bare(vs), bs, us, ds, r))
+def late(+l: Nat, +two: Nat, +c: Nat, +t: U32, +vs: Vs(), +bs: Bs(), +us: Vs(), +ds: Bs(), +v: Bs(), +u: Bs(), +h: Has(l, two, c, t, vs, bs), +b: Before(l, two, c, t, v, u, bs, us), +b0: Before(l, two, c, t, v, v, bs, us), r: Lv.Ran(Pe.Late(), Gr.U(l), Bare(vs), bs, us, ds)) -> Late(t, vs, bs, us, ds, v, u):
+  late.if(l, two, c, t, vs, bs, us, ds, v, u, h, b, b0, Lv.chose(G.V(G.Again()), Ma.Let(G.Again(), G.K(0), Tw.Top()), Ma.End(), Ma.End(), Gr.U(l), Bare(vs), bs, us, ds, r))

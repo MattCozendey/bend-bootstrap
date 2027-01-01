@@ -122,7 +122,7 @@ def quiet.fine(+q: Er.Rep, +two: Nat, +r: Bool, +z: Mm.Buffers, +e: U32, +ee: {S
 
 def halts.none(+g: N.Prog, +q0: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +v: Mm.Buffers, h: N.Halts.at(g, q0, c, ck, v)) -> Gc.And(S.Link.is(v, N.Prog.two(g), G.At.park(), 0), N.Offers.none(N.Prog.two(g), v)):
   match h:
-    case (_, (_, (_, (_, (_, (_, (_, (_, (_, ((_, (_, (p, (a, b)))), _)))))))))):
+    case (_, (_, (_, (_, (_, (_, (_, (_, (_, ((_, (_, (p, (a, (b, _))))), _)))))))))):
       (p, Sh.none.of(0n, v, N.Prog.two(g), {==}, a, b))
 
 def halts.fine(+q: Er.Rep, +two: Nat, +v: Mm.Buffers, h: Gc.And(S.Link.is(v, two, G.At.park(), 0), N.Offers.none(two, v)), s: Gc.And(Sh.Has(v, two, Sh.Rep.sees(q)), Sh.Place(0n, v, two, Sh.Rep.sees(q)))) -> Ta.Fine(Sh.Rep.sees(q), Nil{}):

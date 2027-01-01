@@ -694,3 +694,12 @@ G. WHAT A LANE DID WHEN IT SHOWS ITS CALLS BEHIND A JUMP (src/Targets/Spirv/Buil
     new  the word 1 of the real control is 0, so the module that asks goes on itself.
     Why  Counterexample: status 7, word 3 = 1, word 49 = 1, the words 47 and 48 kept, and word 1 = 5. Wa.Asked leaves the word 1 free, so Held was true of it. The host answers 7 with a dispatch, which takes the module by the word 1, and there is no module 5: the run is bad.
     Who gives it: LEMMA left of lanes_x2_once.bend (same.if). The module asks only when the word of the next module is 0 (Wa.Is.asking).
+
+H. THE NUMBER OF THE EPOCH (src/Targets/Spirv/Build/proofs). The program did not change.
+ H1 N.Body, N.Stop.body, N.Mid.off, N.Halts.body (lanes_now.bend), and L.Body, L.Open.off, L.Open.stop (lanes_lane.bend), Root.quiet (lanes_boots.bend): MORE IS SAID.
+    old  e < 4294967294, and after a stop also inc(e) < 4294967294
+    new  between two stops e < Epoch.top(mode, checkpoint): 4294967288 with pieces, 4294967289 with a checkpoint and no pieces, 4294967292 without one. In a stop e < 4294967292, and Epoch.stops says the tight bound for each value of At.last, and that the
+         checkpoint is still there.
+    Why  Works.law has to give Epoch.few of the next turn: inc(e2) < 4294967294, where e2 can be inc(e). The old state says only inc(e) < 4294967294, so with e = 4294967292 a stop was allowed in the text and Works.law was false.
+         The machine makes no pieces from 4294967288 on (Pieces.most of group.bend), and after that a turn has at most three more stops.
+    Who gives it: a turn that keeps the mode and the checkpoint passes it on. Halts.law and the turns that change the mode show it, with the lemmas of lanes_epoch_top.bend.

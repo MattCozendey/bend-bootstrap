@@ -226,7 +226,7 @@ def used.of(+v: Mm.Buffers, +two: Nat, +m: U32, +hm: S.Link.is(v, two, G.At.mode
 
 # what the whole control says of the first lane. u: its view
 def Firm(+two: Nat, +e: U32, +bs: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(S.Link.is(bs, two, G.At.echo(), 0), Gc.And(Hp.Ex(U32, m => Gc.And(S.Link.is(bs, two, G.At.mode(), m), Br.Calm.mode(m))), Gc.And(S.Link.is(bs, two, G.At.epoch(), e), S.Yes(U32.is_lt(e, 4294967294))))),
+  Gc.And(Gc.And(S.Link.is(bs, two, G.At.echo(), 0), Gc.And(Hp.Ex(U32, m => Gc.And(S.Link.is(bs, two, G.At.mode(), m), Br.Calm.mode(m))), Gc.And(S.Link.is(bs, two, G.At.epoch(), e), S.Yes(U32.is_lt(e, N.Epoch.end()))))),
     Gc.And(Hp.Ex(U32, c => Gc.And(S.Link.is(bs, two, G.At.class(), c), S.Yes(U32.is_lt(c, 4)))), Gc.And(S.Link.is(bs, two, G.At.ground(), 0), Gc.And(S.Link.is(bs, two, G.At.hole(), 0), Gc.And(S.Link.is(bs, two, G.At.last(), 0), Used(two, bs))))))
 
 def class.to(+two: Nat, +u: Mm.Buffers, +bs: Mm.Buffers, +uw: S.View.of(bs, 0n, two, u), h: Hp.Ex(U32, c => Gc.And(S.Link.is(bs, two, G.At.class(), c), S.Yes(U32.is_lt(c, 4))))) -> Hp.Ex(U32, c => Gc.And(S.Link.is(u, two, G.At.class(), c), S.Yes(U32.is_lt(c, 4)))):
