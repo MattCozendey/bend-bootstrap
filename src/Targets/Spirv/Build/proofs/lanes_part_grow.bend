@@ -46,7 +46,7 @@ def Yes(b: Bool) -> Data:
 # The clauses
 # -----------
 
-def puts.of(+two: Nat, +v: Mm.Buffers, +w: Mm.Buffers, h: Ps.Grow(two, v, w)) -> N.Break.puts(v, w, two):
+def grow.puts(+two: Nat, +v: Mm.Buffers, +w: Mm.Buffers, h: Ps.Grow(two, v, w)) -> N.Break.puts(v, w, two):
   match h:
     case Tuple{Tuple{+p, _}, _}:
       p
@@ -166,7 +166,7 @@ def memory.at(+v: Mm.Buffers, +w: Mm.Buffers, +z: S.Control.is(v, 0, 0), +p: U32
     case Inr{Tuple{Inr{Tuple{Tuple{f, _}, _}}, _}}:
       four(Memory(v, w), v, z, f)
 
-def memory(+two: Nat, +v: Mm.Buffers, +w: Mm.Buffers, h: Ps.Grow(two, v, w)) -> Memory(v, w):
+def grow.memory(+two: Nat, +v: Mm.Buffers, +w: Mm.Buffers, h: Ps.Grow(two, v, w)) -> Memory(v, w):
   match h:
     case Tuple{Tuple{_, Tuple{+z, Tuple{+p, Tuple{+q, Tuple{Tuple{+a, +b}, +l}}}}}, Tuple{Tuple{_, Tuple{_, Tuple{+p1, Tuple{+q1, Tuple{Tuple{+a1, +b1}, x}}}}}, _}}:
       memory.at(v, w, z, p, q, a, b, l, p1, q1, a1, b1, Gr.U(N.Pages.most()), x)
@@ -178,15 +178,38 @@ def arrays.at(+v: Mm.Buffers, +w: Mm.Buffers, +z: S.Control.is(v, 0, 0), h: Gc.A
     case Inr{x}:
       x
 
-def arrays(+two: Nat, +v: Mm.Buffers, +w: Mm.Buffers, h: Ps.Grow(two, v, w)) -> Gc.And(Fo.Size.same(v, w, 2), Fo.Word.same(v, w, 38)):
+def grow.arrays(+two: Nat, +v: Mm.Buffers, +w: Mm.Buffers, h: Ps.Grow(two, v, w)) -> Gc.And(Fo.Size.same(v, w, 2), Fo.Word.same(v, w, 38)):
   match h:
     case Tuple{Tuple{_, Tuple{+z, _}}, Tuple{Tuple{_, Tuple{x, _}}, _}}:
       arrays.at(v, w, z, x)
 
-def low(+two: Nat, +v: Mm.Buffers, +w: Mm.Buffers, h: Ps.Grow(two, v, w)) -> N.Served.low(v, w):
+def grow.low(+two: Nat, +v: Mm.Buffers, +w: Mm.Buffers, h: Ps.Grow(two, v, w)) -> N.Served.low(v, w):
   match h:
     case Tuple{_, Tuple{_, +a}}:
       a
+
+# THE RELATION. What the host does between two turns, or what it does with its answer: the program sees the same memory, and it may be longer
+def Move(+two: Nat, +v: Mm.Buffers, +w: Mm.Buffers) -> Data:
+  Gc.And(N.Break.puts(v, w, two), Gc.And(Memory(v, w), Gc.And(Gc.And(Fo.Size.same(v, w, 2), Fo.Word.same(v, w, 38)), N.Served.low(v, w))))
+
+def move(+two: Nat, +v: Mm.Buffers, +w: Mm.Buffers, +h: Ps.Grow(two, v, w)) -> Move(two, v, w):
+  (grow.puts(two, v, w, h), (grow.memory(two, v, w, h), (grow.arrays(two, v, w, h), grow.low(two, v, w, h))))
+
+def puts.of(+two: Nat, +v: Mm.Buffers, +w: Mm.Buffers, h: Move(two, v, w)) -> N.Break.puts(v, w, two):
+  (a, _) = h
+  a
+
+def memory(+two: Nat, +v: Mm.Buffers, +w: Mm.Buffers, h: Move(two, v, w)) -> Memory(v, w):
+  (_, (a, _)) = h
+  a
+
+def arrays(+two: Nat, +v: Mm.Buffers, +w: Mm.Buffers, h: Move(two, v, w)) -> Gc.And(Fo.Size.same(v, w, 2), Fo.Word.same(v, w, 38)):
+  (_, (_, (a, _))) = h
+  a
+
+def low(+two: Nat, +v: Mm.Buffers, +w: Mm.Buffers, h: Move(two, v, w)) -> N.Served.low(v, w):
+  (_, (_, (_, a))) = h
+  a
 
 # The registers
 # -------------
@@ -497,11 +520,11 @@ def word34(+v: Mm.Buffers, +w: Mm.Buffers, m: Memory(v, w)) -> Hp.Ex(U32, q => S
   (_, (+q, (_, (_, r)))) = m
   (q, r)
 
-def facts(+two: Nat, +v: Mm.Buffers, +w: Mm.Buffers, +o: One(two, v), +h: Ps.Grow(two, v, w)) -> Facts(two, v, w):
+def facts(+two: Nat, +v: Mm.Buffers, +w: Mm.Buffers, +o: One(two, v), +h: Move(two, v, w)) -> Facts(two, v, w):
   +p = puts.of(two, v, w, h)
   (p, (o, (word34(v, w, memory(two, v, w, h)), (keep.mid(two, v, w, p), same38(v, w, arrays(two, v, w, h))))))
 
-def quiet(+two: Nat, +tw: U32, +v: Mm.Buffers, +w: Mm.Buffers, +h: Ps.Grow(two, v, w), +l: N.Served.low(v, w), q: Lt.Quiet(tw, v)) -> Lt.Quiet(tw, w):
+def quiet(+two: Nat, +tw: U32, +v: Mm.Buffers, +w: Mm.Buffers, +h: Move(two, v, w), +l: N.Served.low(v, w), q: Lt.Quiet(tw, v)) -> Lt.Quiet(tw, w):
   (+a, +b) = l
   (_, (r1, (_, r4))) = q
   (zero(two, v, w, puts.of(two, v, w, h)), (Equal.trans(Mu(), Me.Read(w, 0, 1), Me.Read(v, 0, 1), Some{0}, a, r1), (b, Equal.trans(Mu(), Me.Read(w, 3, 4), Me.Read(v, 3, 4), Some{tw}, Sc.host.code(v, w, two, 4, puts.of(two, v, w, h)), r4))))
@@ -510,7 +533,7 @@ def arrays.on(+two: Nat, +n: Lr.Nums, +a: Nt.Wd, +v: Mm.Buffers, +w: Mm.Buffers,
   (x, c) = h
   (cells.long(Nt.Flat.ws(a), n, v, w, 0n, l, x), Ls.counts.own(Lr.Nums.has_host(n), hh, w, 2, Nms.n18(), Nt.Flat.pages(a), counts.arrays(two, v, w, Nt.Flat.pages(a), f, s, Ls.counts.mine(Lr.Nums.has_host(n), hh, v, 2, Nms.n18(), Nt.Flat.pages(a), c))))
 
-def state(+two: Nat, +n: Lr.Nums, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +p: Nat, +most: U32, +v: Mm.Buffers, +w: Mm.Buffers, +hh: {Lr.Nums.has_host(n) == True{} : Bool}, +e: {most == Md.Unasked() : U32}, +f: Facts(two, v, w), +h: Ps.Grow(two, v, w),
+def state(+two: Nat, +n: Lr.Nums, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +p: Nat, +most: U32, +v: Mm.Buffers, +w: Mm.Buffers, +hh: {Lr.Nums.has_host(n) == True{} : Bool}, +e: {most == Md.Unasked() : U32}, +f: Facts(two, v, w), +h: Move(two, v, w),
   x: K.P2(K.P2(Ls.Words(gs, n, v, 0, 8n), K.P2(Ls.Words(ws, n, v, 1, 0n), K.P2(Ls.Counts(Lr.Nums.has_host(n), v, 1, Nms.n16(), p), Ls.Arrays(Nt.Mem.get(ws, Nt.Flat.at()), n, v)))), K.P2(Ce.FlatZero(v, Nv.Wds.length(Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at())))),
     K.P2(Gw.SizeBound(v, 1, most), K.P2(Gw.SizeBound(v, 2, most), K.P2(Li.Le(1n, p), Ls.Regs(gs))))))) ->
   K.P2(K.P2(Ls.Words(gs, n, w, 0, 8n), K.P2(Ls.Words(ws, n, w, 1, 0n), K.P2(Ls.Counts(Lr.Nums.has_host(n), w, 1, Nms.n16(), p), Ls.Arrays(Nt.Mem.get(ws, Nt.Flat.at()), n, w)))), K.P2(Ce.FlatZero(w, Nv.Wds.length(Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at())))),
@@ -523,12 +546,12 @@ def state(+two: Nat, +n: Lr.Nums, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +p
     (zero.of(Mm.Buffers.at(v, 2), Mm.Buffers.at(w, 2), Nat.double(Nv.Wds.length(Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at())))), stay(two, v, w, g), z),
       (wide.more(most, v, w, e, memory(two, v, w, h)), (wide.same(2, most, v, w, s, s2), (l1, (le, gp))))))
 
-def one.still(+two: Nat, +v: Mm.Buffers, +w: Mm.Buffers, +h: Ps.Grow(two, v, w), x: One(two, v)) -> One(two, w):
+def one.still(+two: Nat, +v: Mm.Buffers, +w: Mm.Buffers, +h: Move(two, v, w), x: One(two, v)) -> One(two, w):
   (a, b) = x
   (Equal.trans(Mu(), W.Size(w, 0), W.Size(v, 0), Some{Gr.U(Sl.Slice.size(two))}, size0(two, v, w, puts.of(two, v, w, h)), a), b)
 
 # LEMMA
-def stands(+ev: I.Env, st: I.St, +v: Mm.Buffers, +w: Mm.Buffers, +hh: {Lr.Nums.has_host(I.Env.n(ev)) == True{} : Bool}, +e: {I.Env.most(ev) == Md.Unasked() : U32}, +h: Ps.Grow(Nat.double(I.Env.top(ev)), v, w), x: Lt.Stands(ev, st, v)) -> Lt.Stands(ev, st, w):
+def stands(+ev: I.Env, st: I.St, +v: Mm.Buffers, +w: Mm.Buffers, +hh: {Lr.Nums.has_host(I.Env.n(ev)) == True{} : Bool}, +e: {I.Env.most(ev) == Md.Unasked() : U32}, +h: Move(Nat.double(I.Env.top(ev)), v, w), x: Lt.Stands(ev, st, v)) -> Lt.Stands(ev, st, w):
   match st x:
     case I.St{+ws, +gs, +p} Tuple{+sl, Tuple{q, s}}:
       +two = Nat.double(I.Env.top(ev))
