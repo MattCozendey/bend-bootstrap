@@ -339,7 +339,7 @@ def Arg.arrays(o: O.Mode, +zo: Ck.Rule, -a: U32, +e: U32, -pc: U32, -fp: U32, -m
 
 # what the operation of a turn does, wherever the turn is
 def Does(+zo: Ck.Rule, +n: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32) -> Type:
-  Sigma<&2, &1, Qu.Is(n), _ => @+two: U32 -> @+pc: U32 -> @+fp: U32 -> @+alt: U32 -> @+sp: U32 -> @+acc: U32 -> @+e: U32 -> @+d: U32 -> @+m: Mm.Buffers -> Rl.Mem(zo, n, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m)>
+  Sigma<&2, &1, Rl.Is(n), _ => @+two: U32 -> @+pc: U32 -> @+fp: U32 -> @+alt: U32 -> @+sp: U32 -> @+acc: U32 -> @+e: U32 -> @+d: U32 -> @+m: Mm.Buffers -> Rl.Mem(zo, n, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m)>
 
 # the operation op, on what the operands x and y give
 def Seen(+ru: Rl.Rule, +op: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32) -> Type:
@@ -347,12 +347,12 @@ def Seen(+ru: Rl.Rule, +op: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +xl: U32, +xh: U32, +
 
 def seen(+ru: Rl.Rule, +op: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +o: Plain(op)) -> Seen(ru, op, x, y, xl, xh, yl, yh):
   +x1 => +x2 => +y1 => +y2 => _ => _ =>
-    (K.p2.fst(Qu.Is(Ma.Op.number(op)), Mz.Yes(Mz.Chain(Ma.Ops.cases(Ma.Ops.all()), U32.and(Ma.Op.number(op), 127), 0)), o),
-     +two => +pc => +fp => +alt => +sp => +acc => +e => +d => +m => Rl.still(Rl.Rule.zo(ru), Ma.Op.number(op), two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, K.p2.snd(Qu.Is(Ma.Op.number(op)), Mz.Yes(Mz.Chain(Ma.Ops.cases(Ma.Ops.all()), U32.and(Ma.Op.number(op), 127), 0)), o)))
+    (K.p2.fst(Rl.Is(Ma.Op.number(op)), Mz.Yes(Mz.Chain(Ma.Ops.cases(Ma.Ops.all()), U32.and(Ma.Op.number(op), 127), 0)), o),
+     +two => +pc => +fp => +alt => +sp => +acc => +e => +d => +m => Rl.still(Rl.Rule.zo(ru), Ma.Op.number(op), two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, K.p2.snd(Rl.Is(Ma.Op.number(op)), Mz.Yes(Mz.Chain(Ma.Ops.cases(Ma.Ops.all()), U32.and(Ma.Op.number(op), 127), 0)), o)))
 
 def fine(+ru: Rl.Rule, +n: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e: U32, +d: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +i: Mt.Ins(Rl.Rule.zo(ru), m, pc, fp, n, e, d, x1, x2, y1, y2), q: Does(Rl.Rule.zo(ru), n, x1, x2, y1, y2)) -> Rl.Fine(ru, two, pc, fp, alt, sp, acc, m):
   (+o, h) = q
-  Rl.fine.ins(ru, n, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, i, o, h(two)(pc)(fp)(alt)(sp)(acc)(e)(d)(m))
+  Rl.fine.ins(ru, n, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, i, Rl.free(Rl.Rule.zo(ru), two, m, pc, fp, n, e, d, x1, x2, y1, y2, Mt.ins.got(Rl.Rule.zo(ru), m, pc, fp, n, e, d, x1, x2, y1, y2, i), o), Rl.cell.not(n, o), h(two)(pc)(fp)(alt)(sp)(acc)(e)(d)(m))
 
 # the test Ma.Op.lt and the one that is not
 def less(+ru: Rl.Rule, +neg: Bool, +b: Bool, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e: U32, +d: U32, +i: Mt.Ins(Rl.Rule.zo(ru), m, pc, fp, Ts.Test(1, neg), e, d, x1, x2, y1, y2),

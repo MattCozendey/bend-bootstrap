@@ -11,7 +11,7 @@ def Fn.run(+own9: Gv9.Low, +p: Nat, +f: Nt.Fn, +ws: Me0.Wds(), +s: Nt.State, +fs
 
 # the same where no mark may be
 def Fn.at(+own9: Gv9.Low, +p: Nat, f: Nt.Fn, +ws: Me0.Wds(), +s: Nt.State, +fs: Me0.Fs()) -> Nt.Res:
-  Nt.Res.code(Nt.Fun.code(Ck.Plain.find(fs, f), List.length(&2, Nt.Wd, ws)), c => Gv9.Ins.run(own9, p, c, ws, s, fs))
+  Nt.Res.code(Nt.Fun.code(Ck.Plain.find(Gv9.rule(own9), fs, f), List.length(&2, Nt.Wd, ws)), c => Gv9.Ins.run(own9, p, c, ws, s, fs))
 
 def Passes(+own9: Gv9.Low, n: Nat, c: Nt.Ins, +ls: Me0.Wds(), +s: Nt.State, +fs: Me0.Fs(), +g: Me0.Stop) -> Data:
   match n c:
@@ -37,13 +37,13 @@ def Passes(+own9: Gv9.Low, n: Nat, c: Nt.Ins, +ls: Me0.Wds(), +s: Nt.State, +fs:
       Me0.In.num(Gv9.State.exp(own9, s, e, ls), k => Me0.In.made(Nt.State.flat.grow(s, k), w => s2 => Passes(own9, n0, d, Nt.Wds.snoc(ls, w), s2, fs, g)))
     case 0n Nt.Ins.call{_, _, _}:
       Empty
-    case 1n+(+p) Nt.Ins.call{f, es, +d}:
-      Me0.In.words(Gv9.State.exps(own9, s, es, ls), +ws => Me0.In.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), +b => Me0.In.then(Gv9.Go(own9, p, Nt.Fn.rt{u}, b, ws, s, fs), w => s2 => Passes(own9, 1n+p, d, Nt.Wds.snoc(ls, w), s2, fs, g))))
+    case 1n+(+p) Nt.Ins.call{+f, es, +d}:
+      Me0.In.words(Gv9.State.exps(own9, s, es, ls), +ws => Me0.In.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), +b => Me0.In.then(Gv9.Go(own9, p, Nt.Fn.rt{f}, b, ws, s, fs), w => s2 => Passes(own9, 1n+p, d, Nt.Wds.snoc(ls, w), s2, fs, g))))
     case 0n Nt.Ins.fix{o, x, y, a, _, _, d}:
       Me0.In.fix(Gv9.State.test(own9, s, o, x, y, ls), Gv9.State.exp(own9, s, a, ls), w => Passes(own9, 0n, d, Nt.Wds.snoc(ls, w), s, fs, g), u => Empty)
     case 1n+(+p) Nt.Ins.fix{o, x, y, a, f, es, +d}:
       Me0.In.fix(Gv9.State.test(own9, s, o, x, y, ls), Gv9.State.exp(own9, s, a, ls), w => Passes(own9, 1n+p, d, Nt.Wds.snoc(ls, w), s, fs, g), u =>
-        Me0.In.words(Gv9.State.exps(own9, s, es, ls), +ws => Me0.In.code(Nt.Fun.code(Ck.Plain.find(fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Me0.In.need(Gv9.Ins.run(own9, p, b, ws, s, fs), w => s2 => Passes(own9, 1n+p, d, Nt.Wds.snoc(ls, w), s2, fs, g)))))
+        Me0.In.words(Gv9.State.exps(own9, s, es, ls), +ws => Me0.In.code(Nt.Fun.code(Ck.Plain.find(Gv9.rule(own9), fs, Nt.Fn.rt{f}), List.length(&2, Nt.Wd, ws)), b => Me0.In.need(Gv9.Ins.run(own9, p, b, ws, s, fs), w => s2 => Passes(own9, 1n+p, d, Nt.Wds.snoc(ls, w), s2, fs, g)))))
     case 0n Nt.Ins.jump{_, _}:
       Empty
     case 1n+(+p) Nt.Ins.jump{+f, es}:
