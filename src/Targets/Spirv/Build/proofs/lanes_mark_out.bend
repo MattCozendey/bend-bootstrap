@@ -324,25 +324,35 @@ def mark.at(+nr: Ck.Rule, +hp: Nat, +p: Nat, +ev: I.Env, +cs: List<&2, Fr.Saved>
     K.le.trans(Bd.Most(I.Env.fs(ev)), hp, Iq.CalBound(hp, p, I.Env.fs(ev)), ly, K.le.right(I.MaxFunBound.go(I.Env.fs(ev), Iq.BoundPrev(hp, p, I.Env.fs(ev))), hp)),
     runs.of(nr, ev, I.Cal{bank, pc0, vs, cs}, m0, Ma0.Depth(ev, b), eo), ((pl, ld), (eo, co2)), pl, h)
 
-def mark.b(+nr: Ck.Rule, +hp: Nat, +p: Nat, +ev: I.Env, +cl: I.Cal, +bank: Bool, +vs: Ss.Ws(), st: I.St, mc: I.Mch, +b: Bool, +ly: Li.Le(Bd.Most(I.Env.fs(ev)), hp)) -> Iq.GoMark(nr, hp, p, ev, cl, bank, vs, st, mc, Wa.Num(b)):
+# GoMark of ../../Link/proofs/ruled_ins.bend and of ../../Link/proofs/ruled_ins_hop.bend: ss are the frames under the one of the caller
+def Go(+nr: Ck.Rule, +hp: Nat, +p: Nat, +ev: I.Env, +ss: List<&2, Fr.Saved>, +bank: Bool, +vs: Ss.Ws(), +st: I.St, +mc: I.Mch, +u: Nat) -> Type:
+  {Ly.Fn.is_bulk(Nt.Fn.rt{u}) == True{} : Bool} -> @+us: Ss.Ws() -> @+body: Nt.Ins -> @+at: U32 -> @+to: U32 -> @+pc0: U32 -> @+k1: Nat -> @+m0: Mm.Buffers -> @+kc: U32 -> @+f0: Nt.Fn -> @+ar: Nat ->
+    {Nt.Fun.find(I.Env.fs(ev), Nt.Fn.rt{u}) == Some{Nt.Fun{f0, ar, body}} : Maybe<&2, Nt.Fun>} -> Re.Place.at(I.Env.n(ev), Nt.Fn.rt{u}, at) -> Ly.Lead(Nt.Fn.rt{u}, m0, at, to) ->
+    Iq.EnvOk(nr, ev, I.Cal{bank, pc0, vs, ss}, m0, Nt.Fn.depth(Nt.Fn.rt{u}, I.Env.ds(ev))) ->
+    I.CodeOk(I.Env.at(ev, Nt.Fn.rt{u}), body, Cd.Out{0, Nv.Wds.length(us), Nil{}}, us, m0, U32.add(to, 1), kc, Nt.Fn.depth(Nt.Fn.rt{u}, I.Env.ds(ev))) ->
+    I.SI(ev, I.Cal{bank, pc0, vs, ss}, False{}, us, st, m0) ->
+    I.AtF(ev, I.Cal{bank, pc0, vs, ss}, False{}, Iq.Mch.step0(nr, mc, ev, k1, m0), U32.add(at, 1)) ->
+    Iq.MarkOut(nr, Iq.CalBound(hp, p, I.Env.fs(ev)), p, ev, I.Cal{bank, pc0, vs, ss}, u, body, us, st, Iq.Mch.step0(nr, mc, ev, k1, m0))
+
+def mark.b(+nr: Ck.Rule, +hp: Nat, +p: Nat, +ev: I.Env, +ss: List<&2, Fr.Saved>, +bank: Bool, +vs: Ss.Ws(), st: I.St, mc: I.Mch, +b: Bool, +ly: Li.Le(Bd.Most(I.Env.fs(ev)), hp)) -> Go(nr, hp, p, ev, ss, bank, vs, st, mc, Wa.Num(b)):
   match st mc:
     case I.St{+m, +gs, +pg} I.Mch{+c, +m9, +gg}:
       eb => +us => +body => +at => +to => +pc0 => +k1 => +m0 => +kc => +f0 => +ar => hf => +pl => +ld => +eo => +co => +si => +ah =>
-        mark.at(nr, hp, p, ev, I.Cal.saved(cl), bank, vs, m, gs, pg, Qr.Steps(Iq.Host(nr), k1, c, I.Env.most(ev)), gg, b, ly, us, body, at, to, pc0, m0, kc, body.is(b, I.Env.fs(ev), f0, ar, body, runs.in(nr, I.Env.fs(ev), m0, runs.of(nr, ev, I.Cal{bank, pc0, vs, I.Cal.saved(cl)}, m0, Ma0.Depth(ev, b), eo)), hf), pl, ld, eo, co, (si, ah))
+        mark.at(nr, hp, p, ev, ss, bank, vs, m, gs, pg, Qr.Steps(Iq.Host(nr), k1, c, I.Env.most(ev)), gg, b, ly, us, body, at, to, pc0, m0, kc, body.is(b, I.Env.fs(ev), f0, ar, body, runs.in(nr, I.Env.fs(ev), m0, runs.of(nr, ev, I.Cal{bank, pc0, vs, ss}, m0, Ma0.Depth(ev, b), eo)), hf), pl, ld, eo, co, (si, ah))
 
-def mark.of(+nr: Ck.Rule, +hp: Nat, +p: Nat, +ev: I.Env, +cl: I.Cal, +bank: Bool, +vs: Ss.Ws(), +st: I.St, +mc: I.Mch, +u: Nat, +ly: Li.Le(Bd.Most(I.Env.fs(ev)), hp), h: Hp.Ex(Bool, b => {u == Wa.Num(b) : Nat})) -> Iq.GoMark(nr, hp, p, ev, cl, bank, vs, st, mc, u):
+def mark.of(+nr: Ck.Rule, +hp: Nat, +p: Nat, +ev: I.Env, +ss: List<&2, Fr.Saved>, +bank: Bool, +vs: Ss.Ws(), +st: I.St, +mc: I.Mch, +u: Nat, +ly: Li.Le(Bd.Most(I.Env.fs(ev)), hp), h: Hp.Ex(Bool, b => {u == Wa.Num(b) : Nat})) -> Go(nr, hp, p, ev, ss, bank, vs, st, mc, u):
   (+b, +e) = h
-  %Equal.sym(Nat, u, Wa.Num(b), e) : Iq.GoMark(nr, hp, p, ev, cl, bank, vs, st, mc, _)
-  mark.b(nr, hp, p, ev, cl, bank, vs, st, mc, b, ly)
+  %Equal.sym(Nat, u, Wa.Num(b), e) : Go(nr, hp, p, ev, ss, bank, vs, st, mc, _)
+  mark.b(nr, hp, p, ev, ss, bank, vs, st, mc, b, ly)
 
-def mark.or(+nr: Ck.Rule, +hp: Nat, +p: Nat, +ev: I.Env, +cl: I.Cal, +bank: Bool, +vs: Ss.Ws(), +st: I.St, +mc: I.Mch, +u: Nat, +ly: Li.Le(Bd.Most(I.Env.fs(ev)), hp), h: Gc.Alt(Hp.Ex(Bool, b => {u == Wa.Num(b) : Nat}), {Ly.Fn.is_bulk(Nt.Fn.rt{u}) == False{} : Bool})) -> Iq.GoMark(nr, hp, p, ev, cl, bank, vs, st, mc, u):
+def mark.or(+nr: Ck.Rule, +hp: Nat, +p: Nat, +ev: I.Env, +ss: List<&2, Fr.Saved>, +bank: Bool, +vs: Ss.Ws(), +st: I.St, +mc: I.Mch, +u: Nat, +ly: Li.Le(Bd.Most(I.Env.fs(ev)), hp), h: Gc.Alt(Hp.Ex(Bool, b => {u == Wa.Num(b) : Nat}), {Ly.Fn.is_bulk(Nt.Fn.rt{u}) == False{} : Bool})) -> Go(nr, hp, p, ev, ss, bank, vs, st, mc, u):
   match h:
     case Inl{a}:
-      mark.of(nr, hp, p, ev, cl, bank, vs, st, mc, u, ly, a)
+      mark.of(nr, hp, p, ev, ss, bank, vs, st, mc, u, ly, a)
     case Inr{n}:
       +eb => +us => +body => +at => +to => +pc0 => +k1 => +m0 => +kc => +f0 => +ar => hf => +pl => +ld => +eo => +co => +si => +ah =>
-        K.ft(Iq.MarkOut(nr, Iq.CalBound(hp, p, I.Env.fs(ev)), p, ev, I.Cal.push(cl, pc0, bank, vs), u, body, us, st, Iq.Mch.step0(nr, mc, ev, k1, m0)), Equal.trans(Bool, True{}, Ly.Fn.is_bulk(Nt.Fn.rt{u}), False{}, Equal.sym(Bool, Ly.Fn.is_bulk(Nt.Fn.rt{u}), True{}, eb), n))
+        K.ft(Iq.MarkOut(nr, Iq.CalBound(hp, p, I.Env.fs(ev)), p, ev, I.Cal{bank, pc0, vs, ss}, u, body, us, st, Iq.Mch.step0(nr, mc, ev, k1, m0)), Equal.trans(Bool, True{}, Ly.Fn.is_bulk(Nt.Fn.rt{u}), False{}, Equal.sym(Bool, Ly.Fn.is_bulk(Nt.Fn.rt{u}), True{}, eb), n))
 
 # LEMMA: hp bounds the steps of a marked call
-def mark(+nr: Ck.Rule, +hp: Nat, +p: Nat, +ev: I.Env, +cl: I.Cal, +bank: Bool, +vs: Ss.Ws(), +st: I.St, +mc: I.Mch, +u: Nat, +ly: Li.Le(Bd.Most(I.Env.fs(ev)), hp)) -> Iq.GoMark(nr, hp, p, ev, cl, bank, vs, st, mc, u):
-  mark.or(nr, hp, p, ev, cl, bank, vs, st, mc, u, ly, which(u))
+def mark(+nr: Ck.Rule, +hp: Nat, +p: Nat, +ev: I.Env, +ss: List<&2, Fr.Saved>, +bank: Bool, +vs: Ss.Ws(), +st: I.St, +mc: I.Mch, +u: Nat, +ly: Li.Le(Bd.Most(I.Env.fs(ev)), hp)) -> Go(nr, hp, p, ev, ss, bank, vs, st, mc, u):
+  mark.or(nr, hp, p, ev, ss, bank, vs, st, mc, u, ly, which(u))

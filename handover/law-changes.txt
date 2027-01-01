@@ -854,6 +854,12 @@ G. WHAT A LANE DID WHEN IT SHOWS ITS CALLS BEHIND A JUMP (src/Targets/Spirv/Buil
     new  the same, and k is the number of this function (Bulk.number of Build/group.bend)
     Why  The turn that makes many steps of the collector at once reads this number. With "at most 3" the mark of Rt.scan could say Rt.slide.
     Who gives it: LEMMA bulk.code of fronts.bend, from the code of the linker.
+ O13 Way and Lost of src/Targets/Spirv/Link/proofs/ruled_ins_turns.bend (lemmas, proofs only; the program did not change): OTHER STEPS.
+    old  with a driver that is not plain, the steps of the way are steps of the model without marks (Hw.Walk, May.Steps.may)
+    new  they are steps of Machine/proofs/host/mark.bend, for each driver, and each one keeps the rule (Steps.kept)
+    Why  The rule asks about the marks, and then a step at a mark moves many cells at once. The model without marks does no such step, so the old text was false for a run with a marked call.
+    And `follows` has the premise Fit in place of Env.pe: no cell of the heap is half moved at the start, and the program has the functions that a mark stands for (O11, Fresh of Ways.law).
+    Who uses it: nobody now. Ways.law takes the walk (ruled_ins_walk.bend) and Follow.law.
 
 H. THE NUMBER OF THE EPOCH (src/Targets/Spirv/Build/proofs). The program did not change.
  H1 N.Body, N.Stop.body, N.Mid.off, N.Halts.body (lanes_now.bend), and L.Body, L.Open.off, L.Open.stop (lanes_lane.bend), Root.quiet (lanes_boots.bend): MORE IS SAID.
