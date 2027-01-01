@@ -329,4 +329,4 @@ def sees.if(ok: Bool, +m: Mm.Buffers, +g: Nat, +most: U32) -> Code.same(m, Bool.
 
 # LEMMA
 def sees.code(+vs: List<&2, U32>, +m: Mm.Buffers, +r: Md.Rest, +most: U32) -> Code.same(m, Su.Turn.sees(vs, m, r, most)):
-  sees.if(Su.Looks(vs, m) && Md.Gives(most), m, Su.Gift(m, Su.Asks(vs, m), r), most)
+  sees.if(Su.Looks(vs, m) && Md.Gives(most), m, Su.Gift(m, Su.Blind(vs, m), r), most)

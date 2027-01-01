@@ -131,6 +131,10 @@ def Asks.of(s: Maybe<&2, Me.St>) -> Bool:
 def Asks(+vs: List<&2, U32>, +m: Mm.Buffers) -> Bool:
   Asks.of(Me.Code.run(Ma.Turn(), 0, 0, 0, vs, m))
 
+# It asks, and does not read how many pages there are. A turn that reads the number m has there may ask, and the same turn does not when it finds the right one (Turn.dry): so for a turn that reads it, the number is that for a reader
+def Blind(+vs: List<&2, U32>, +m: Mm.Buffers) -> Bool:
+  Asks(vs, m) && Bool.not(Ls.Touches.pages(Turn.touches(vs, m)))
+
 # a turn that looks how many pages there are
 def Looks(+vs: List<&2, U32>, +m: Mm.Buffers) -> Bool:
   Ls.Touches.pages(Turn.touches(vs, m)) || Asks(vs, m)
@@ -171,7 +175,7 @@ def Turn.fits(+vs: List<&2, U32>, +m: Mm.Buffers, +u: Mm.Buffers, +most: U32) ->
 
 # the buffers of the turn
 def Turn.sees(+vs: List<&2, U32>, +m: Mm.Buffers, +r: M.Rest, +most: U32) -> Mm.Buffers:
-  Bool.pick(Mm.Buffers, Looks(vs, m) && M.Gives(most), Given(m, Gift(m, Asks(vs, m), r), most), m)
+  Bool.pick(Mm.Buffers, Looks(vs, m) && M.Gives(most), Given(m, Gift(m, Blind(vs, m), r), most), m)
 
 # each turn of theirs
 def touches.or(+ts: T.Touches(), +two: U32, +y: Bool, a: Bool, b: Bool, +e: {Pg.Touches.may(two, ts) == a : Bool}, +f: {Ar.Touches.may(two, ts) == b : Bool}, h: {(a || (b || (An.Touches.may(two, ts) && y))) == True{} : Bool}) -> {Ls.Touches.may(two, ts) == True{} : Bool}:
