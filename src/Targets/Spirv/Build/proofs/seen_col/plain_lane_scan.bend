@@ -2,7 +2,6 @@
 
 import Base
 import ../../../../../Compiler/Runtime/proofs/lane_scan.bend as Me0
-import ./plain_gc_scan.bend as Sc0
 import ../../../../../Compiler/Runtime/proofs/gc_look.bend as Lk
 import ../../../../../Compiler/Native/impl.bend as Nt
 import ../../../../../Compiler/Runtime/proofs/gc_spec.bend as Sp
@@ -23,13 +22,13 @@ import ../../../../../Compiler/Runtime/proofs/gc_marks.bend as Mk
 import ../../../../../Compiler/Runtime/proofs/gc_sim.bend as Sm
 
 def mem.same(+own9: Gv9.Low, v: Lk.Env, +lo: Nat, +hi: Nat, +at: Nat, +base: Nat, +ens: Nat, +ys: Me0.Spots(), +old: Me0.Spots(), +old2: Me0.Spots(), +xs: Sp.Tree, +k: Nat, +m: List<&2, Nt.Wd>, +m2: List<&2, Nt.Wd>, +top: Nat, +m3: List<&2, Nt.Wd>, +top3: Nat,
-  a: {Sc0.Scan(own9, v, Me0.Zone(lo, hi, at, base, ens, ys, old, xs, m), k, at, m, base) == Nt.Res.ret{Nt.Wd.num{0n}, Lk.Env.state(v, Me0.Zone(lo, hi, at, base, ens, ys, old, xs, m), m2, top)} : Nt.Res},
-  b: {Sc0.Scan(own9, v, Me0.Zone(lo, hi, at, base, ens, ys, old2, xs, m), k, at, m, base) == Nt.Res.ret{Nt.Wd.num{0n}, Lk.Env.state(v, Me0.Zone(lo, hi, at, base, ens, ys, old2, xs, m), m3, top3)} : Nt.Res}) -> {m3 == m2 : List<&2, Nt.Wd>}:
+  a: {Al0.Scan(own9, v, Me0.Zone(lo, hi, at, base, ens, ys, old, xs, m), k, at, m, base) == Nt.Res.ret{Nt.Wd.num{0n}, Lk.Env.state(v, Me0.Zone(lo, hi, at, base, ens, ys, old, xs, m), m2, top)} : Nt.Res},
+  b: {Al0.Scan(own9, v, Me0.Zone(lo, hi, at, base, ens, ys, old2, xs, m), k, at, m, base) == Nt.Res.ret{Nt.Wd.num{0n}, Lk.Env.state(v, Me0.Zone(lo, hi, at, base, ens, ys, old2, xs, m), m3, top3)} : Nt.Res}) -> {m3 == m2 : List<&2, Nt.Wd>}:
   match v:
     case Lk.Env{+hp, +lim, +full, +en, +next, +g, +fs, +end}:
       +v0 = {Lk.Env{hp, lim, full, en, next, g, fs, end} : Lk.Env}
       +z = Me0.Zone(lo, hi, at, base, ens, ys, old, xs, m)
-      +r = Sc0.Scan(own9, v0, z, k, at, m, base)
+      +r = Al0.Scan(own9, v0, z, k, at, m, base)
       Equal.trans(List<&2, Nt.Wd>, m3, Me0.Res.mem(r), m2, Equal.sym(List<&2, Nt.Wd>, Me0.Res.mem(r), m3, Equal.cong(Nt.Res, List<&2, Nt.Wd>, x => Me0.Res.mem(x), r, Nt.Res.ret{Nt.Wd.num{0n}, Lk.Env.state(v0, z, m3, top3)}, b)),
         Equal.cong(Nt.Res, List<&2, Nt.Wd>, x => Me0.Res.mem(x), r, Nt.Res.ret{Nt.Wd.num{0n}, Lk.Env.state(v0, z, m2, top)}, a))
 
@@ -37,7 +36,7 @@ def Lane.scan(+own9: Gv9.Low, +k: Nat, +v: Lk.Env, +z: In.Zone, +m: List<&2, Nt.
   Sp0.Fn.run(own9, k, Nt.Fn.rt{Rt.Rt.scan()}, [Nt.Wd.adr{at}], Lr.State.wide(Lk.Env.state(v, z, m, top), us), gs)
 
 def lane.run(+own9: Gv9.Low, v: Lk.Env, z: In.Zone, +k: Nat, +m: List<&2, Nt.Wd>, +top: Nat, +at: Nat, +y: Rt.Layout, +q: Lr.Places, +us: List<&2, Nt.Wd>, +placed: Lr.Placed(us, q), +gs: List<&2, Nt.Fun>, +base: Lr.Entries(Lb.Base.funs(), y, q, Lb.Base.funs(), Lk.Env.fs(v), gs)) ->
-  {Lane.scan(own9, k, v, z, m, top, at, us, gs) == Lr.Res.wide(Sc0.Scan(own9, v, z, k, at, m, top), us) : Nt.Res}:
+  {Lane.scan(own9, k, v, z, m, top, at, us, gs) == Lr.Res.wide(Al0.Scan(own9, v, z, k, at, m, top), us) : Nt.Res}:
   match v z:
     case Lk.Env{+hp, +lim, +full, +en, +next, +g, +fs, +end} In.Zone{+lo, +hi, _, _, _, _, _, _, _, _}:
       Lr0.same(own9, 11n, k, [Nt.Wd.adr{at}], Hp.State.of(m, Sp.Regs{hp, lim, Nt.Wd.adr{lo}, Nt.Wd.adr{hi}, top, full, en, next}, g), {==}, y, q, us, placed, Lb.Base.funs(), fs, gs, base, {==})
@@ -55,8 +54,8 @@ def scanned.of(+own9: Gv9.Low, +k: Nat, +v: Lk.Env, +lo: Nat, +hi: Nat, +at: Nat
   (_, (_, (_, (_, (_, (_, (_, (keep, _)))))))) = new3
   +z = Me0.Zone(lo, hi, at, base, ens, ys, Kp.app(own, js), xs, m)
   +e = mem.same(own9, v, lo, hi, at, base, ens, ys, Kp.app(own, js), Kp.app(own, ks), xs, k, m, m2, top, m3, top3, run, run3)
-  (js, (some, (m2, (top, (ns, (zs, (Equal.trans(Nt.Res, Lane.scan(own9, k, v, z, m, base, at, us, gs), Lr.Res.wide(Sc0.Scan(own9, v, z, k, at, m, base), us), Nt.Res.ret{Nt.Wd.num{0n}, Lr.State.wide(Lk.Env.state(v, z, m2, top), us)}, lane.run(own9, v, z, k, m, base, at, y, q, us, placed, gs, funs),
-      Equal.cong(Nt.Res, Nt.Res, r => Lr.Res.wide(r, us), Sc0.Scan(own9, v, z, k, at, m, base), Nt.Res.ret{Nt.Wd.num{0n}, Lk.Env.state(v, z, m2, top)}, run)),
+  (js, (some, (m2, (top, (ns, (zs, (Equal.trans(Nt.Res, Lane.scan(own9, k, v, z, m, base, at, us, gs), Lr.Res.wide(Al0.Scan(own9, v, z, k, at, m, base), us), Nt.Res.ret{Nt.Wd.num{0n}, Lr.State.wide(Lk.Env.state(v, z, m2, top), us)}, lane.run(own9, v, z, k, m, base, at, y, q, us, placed, gs, funs),
+      Equal.cong(Nt.Res, Nt.Res, r => Lr.Res.wide(r, us), Al0.Scan(own9, v, z, k, at, m, base), Nt.Res.ret{Nt.Wd.num{0n}, Lk.Env.state(v, z, m2, top)}, run)),
     (new, ((%e : Sh.Stays(ks, m, _); Me0.keeps.right(own, ks, m, m3, keep) : Sh.Stays(ks, m, m2)), le)))))))))
 
 def scan.go(+own9: Gv9.Low, +k: Nat, +v: Lk.Env, +lo: Nat, +hi: Nat, +at: Nat, +base: Nat, +ens: Nat, +ys: Me0.Spots(), +own: Me0.Spots(), +ks: Me0.Spots(), +xs: Sp.Tree, +m: List<&2, Nt.Wd>, +y: Rt.Layout, +q: Lr.Places, +us: List<&2, Nt.Wd>, +placed: Lr.Placed(us, q), +gs: List<&2, Nt.Fun>,
