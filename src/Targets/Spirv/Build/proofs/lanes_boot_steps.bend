@@ -3,8 +3,8 @@
 #
 # For Boot.law of ./lanes_done_boot.bend. The program is at a Place of its start. Here says what is there. Each turn and each answer of the host goes from one place to the next one, and a dispatch may end between any two of them.
 import Base
-import ../../../../Shared/proofs/kit.bend as K
-import ../../../../Compiler/Native/impl.bend as Nt
+import ../../../../Shared/proofs/num.bend as Nm
+import ../../../../Shared/proofs/nums.bend as Nu
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../Model/impl.bend as Sv
@@ -13,6 +13,7 @@ import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/impl.bend as Ma
 import ../../Machine/group.bend as G
 import ../../Machine/proofs/writes.bend as W
+import ../../Machine/proofs/host/low.bend as Lo
 import ../../Machine/proofs/host/model.bend as Md
 import ../../Code/impl.bend as Cd
 import ../../Link/impl.bend as Lk
@@ -129,34 +130,40 @@ def Blank.words(n: Nat, +v: Mm.Buffers, +b: U32) -> Data:
 def Blank(+v: Mm.Buffers, +b: U32) -> Data:
   Hp.Ex(U32, n => Gc.And({W.Size(v, b) == Some{n} : Maybe<&2, U32>}, Blank.words(U32.to_nat(n), v, b)))
 
-# the words 46 to 49 may change between two dispatches (So.Near)
+# the words 46 to 49, of the registers 23 and 24, may change between two dispatches (So.Near)
+def Is.loose(+i: Nat) -> Bool:
+  Nat.is_eq(i, 23n) || Nat.is_eq(i, 24n)
+
+# as Held of ../../Link/proofs/boot_line.bend, but for those
 def Regs(rs: List<&2, Ln.Reg>, +v: Mm.Buffers) -> Data:
   match rs:
     case Nil{}:
       Unit
-    case Con{Ln.Reg{+i, lo, hi}, rest}:
-      Bool.pick(Data, Nat.is_eq(i, 23n) || Nat.is_eq(i, 24n), Regs(rest, v), Gc.And(W.Holds(v, 0, Sl.At(i), lo, hi), Regs(rest, v)))
+    case Con{Ln.Reg{+i, +lo, +hi}, rest}:
+      Gc.And(Gc.And({Nm.fits(Nu.n31(), i) == True{} : Bool}, Gc.And(Gc.Le(6n, i), Bool.pick(Data, Is.loose(i), Unit, W.Holds(v, 0, Sl.At(i), lo, hi)))), Regs(rest, v))
 
 def Means(+s: Ln.State, +v: Mm.Buffers) -> Data:
   Gc.And(Ln.Sizes(s, v), Regs(Ln.State.rs(s), v))
 
-# the steps from ds and s on come to ds2 and s2, with answers as the driver gives them
-def Goes(ds: Dos(), +z: X.Fixed, +s: Ln.State, xs: Ln.Grants(), +ds2: Dos(), +s2: Ln.State) -> Data:
-  match ds xs:
-    case Nil{} _:
-      Gc.And({ds2 == Nil{} : Dos()}, {s2 == s : Ln.State})
-    case Con{Ln.Do.ask{+b, +req}, +rest} Nil{}:
-      Gc.And({ds2 == Con{Ln.Do.ask{b, req}, rest} : Dos()}, {s2 == s : Ln.State})
-    case Con{Ln.Do.ask{+b, +req}, +rest} Con{+x, xs}:
-      Gc.And(B.Driver.gives(X.Fixed.driver(z), x), Goes(rest, z, Answered(z, b, req, s, x), xs, ds2, s2))
-    case Con{Ln.Do.less{+k, +on}, +rest} +xs:
-      Gc.Alt(Gc.And({ds2 == Con{Ln.Do.less{k, on}, rest} : Dos()}, {s2 == s : Ln.State}),
-        Gc.Alt(Gc.And(Gc.And({U32.is_lt(Ln.State.ans(s), k) == True{} : Bool}, {on == True{} : Bool}), Gc.And({ds2 == Nil{} : Dos()}, {s2 == s : Ln.State})),
+# the steps end here
+def Halts(+ds: Dos(), +s: Ln.State, +xs: Ln.Grants(), +ds2: Dos(), +s2: Ln.State) -> Data:
+  Gc.And({xs == Nil{} : Ln.Grants()}, Gc.And({ds2 == ds : Dos()}, {s2 == s : Ln.State}))
+
+# the steps from ds and s on come to ds2 and s2, with the answers xs as the driver gives them
+def Goes(ds: Dos(), +z: X.Fixed, +s: Ln.State, +xs: Ln.Grants(), +ds2: Dos(), +s2: Ln.State) -> Data:
+  match ds:
+    case Nil{}:
+      Halts(Nil{}, s, xs, ds2, s2)
+    case Con{Ln.Do.ask{+b, +req}, +rest}:
+      Gc.Alt(Halts(Con{Ln.Do.ask{b, req}, rest}, s, xs, ds2, s2), Hp.Ex(Maybe<&2, Nat>, x => Hp.Ex(Ln.Grants(), ys => Gc.And(Gc.And({xs == Con{x, ys} : Ln.Grants()}, B.Driver.gives(X.Fixed.driver(z), x)), Goes(rest, z, Answered(z, b, req, s, x), ys, ds2, s2)))))
+    case Con{Ln.Do.less{+k, +on}, +rest}:
+      Gc.Alt(Halts(Con{Ln.Do.less{k, on}, rest}, s, xs, ds2, s2),
+        Gc.Alt(Gc.And(Gc.And({U32.is_lt(Ln.State.ans(s), k) == True{} : Bool}, {on == True{} : Bool}), Halts(Nil{}, s, xs, ds2, s2)),
           Gc.And({U32.is_lt(Ln.State.ans(s), k) == False{} : Bool}, Goes(rest, z, s, xs, ds2, s2))))
-    case Con{Ln.Do.set{+i, +x}, +rest} +xs:
-      Gc.Alt(Gc.And({ds2 == Con{Ln.Do.set{i, x}, rest} : Dos()}, {s2 == s : Ln.State}), Goes(rest, z, Ln.State.put(s, i, Re.Lo(Nums(z), x), Re.Hi(Nums(z), x)), xs, ds2, s2))
-    case Con{Ln.Do.said{+i}, +rest} +xs:
-      Gc.Alt(Gc.And({ds2 == Con{Ln.Do.said{i}, rest} : Dos()}, {s2 == s : Ln.State}), Goes(rest, z, Ln.State.put(s, i, Ln.State.ans(s), 0), xs, ds2, s2))
+    case Con{Ln.Do.set{+i, +x}, +rest}:
+      Gc.Alt(Halts(Con{Ln.Do.set{i, x}, rest}, s, xs, ds2, s2), Goes(rest, z, Ln.State.put(s, i, Re.Lo(Nums(z), x), Re.Hi(Nums(z), x)), xs, ds2, s2))
+    case Con{Ln.Do.said{+i}, +rest}:
+      Gc.Alt(Halts(Con{Ln.Do.said{i}, rest}, s, xs, ds2, s2), Goes(rest, z, Ln.State.put(s, i, Ln.State.ans(s), 0), xs, ds2, s2))
 
 def Reached(+z: X.Fixed, +ds: Dos(), +s: Ln.State) -> Data:
   Hp.Ex(Ln.Grants(), xs => Goes(Steps(z), z, Start(), xs, ds, s))
@@ -210,7 +217,7 @@ def Clear(+two: Nat, +v: Mm.Buffers) -> Data:
 # at each place: the program, and buffers that nobody has written yet
 def Common(+z: X.Fixed, +q: U32, +v: Mm.Buffers) -> Data:
   Gc.And(Gc.And(S.Control.is(v, 0, q), Gc.And(S.Control.is(v, 1, 0), S.Control.is(v, 5, 0))), Gc.And(Gc.And({Mm.Buffers.at(v, 3) == Mm.Buffers.at(Sv.Spirv.first(O.Fixed.code(z)), 3) : Maybe<&2, Mm.Buffer>}, Gc.And(Blank(v, 1), Blank(v, 2))),
-    Gc.And(Gc.And(Clear(Two(z), v), Ze.Zeros(v)), So.Early.count(v))))
+    Gc.And(Gc.And(Clear(Two(z), v), Gc.And(Ze.Zeros(v), Lo.Big(v))), So.Early.count(v))))
 
 def Here(+z: X.Fixed, +p: Place, +zc: S.Cpu, +v: Mm.Buffers) -> Data:
   Gc.And(Gc.And(Common(z, Place.status(p), v), S.Placed(zc)), Spot(z, p, zc, v))

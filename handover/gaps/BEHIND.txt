@@ -1,0 +1,64 @@
+GAPS OF BEHIND (package 13): Trap.law and Halt.law of calls, notes, joins, pops, skips; Leads, Heads, Puts and Rest of calls and notes
+====================================================================================================================================
+P = src/Targets/Spirv/Build/proofs. Go = lanes_behind_goes.bend.
+
+WRITTEN WHOLE, from named premises, 0 refused:
+  lanes_calls_puts.bend    Go.Puts.law(calls)         Late, Bounds, Count, Named, Told
+  lanes_behind_trap.bend   Go.Trap.law(q), each q     Ro2.Room.law, Site.law(q), Alone.law(q)
+  lanes_halt_laws.bend     St.Halt.law(q), each q     Next.law(q), Kind.law(q, way) for four ways (by INSIDE; I give the ways of my five kinds)
+Leads.law and Heads.law of calls and notes are proven. Rest.law of joins and pops too.
+NOT YET WRITTEN WHOLE: Puts.law(notes), Rest.law(calls), Rest.law(notes). They were only read for gaps.
+The clauses below were accepted by our solver as defs in a scratch file (not kept). That the old texts are too weak, and TRUE, is read in the code and the texts, not proven.
+
+GAP 1  THE LANE IS ONE OF THE DISPATCH
+  LAW     Go.Puts.law(calls), through Late.law of lanes_behind_late.bend, which has the premise Lc.Bound(h). The same for the other kinds that use Late.law in Puts.law.
+  TEXT    lanes_behind_goes.bend, Puts.law: behind Bg.Ground(..) one more premise
+            Lc.Bound(St.H(N.Turn{N.Prog{bl, nu, y, top, two, mk}, q, s0, r, e0, wd}, d, l, w0, most, a0, j0, b0))
+  WHY     Puts.law speaks of each h with Ground, and Ground does not say 1 + l <= wd. So it cannot ask Late.law.
+  TRUE    LEMMA begun of lanes_behind_goes.bend has it (bd), as Trap.law does, and passes it on.
+  MAKERS  begun only. The proofs of Puts.law take one argument more.
+
+GAP 2  THE WORDS OF THE NEXT CALL FIT A FRAME
+  LAW     Go.Puts.law, all kinds (Bn.Frames in Pu.Named)
+  TEXT    lanes_behind_goes.bend, Puts.law: one more premise
+            Gc.Le(Gc.Tree.count(Ss.Call.trees(e)), top)
+  WHY     LEMMA turn of lanes_wide.bend gives this, or that the next step of the call is wrong. Puts.law has no Never, so it cannot refute the second case.
+  TRUE    begun has Right, so it has Never: a wrong step is refuted there.
+  MAKERS  LIMIT, beside Limits.law: it has Never, Bound, Here and Next, so the same premises give it. A law of its own (Few.law) with the premises of Limits.law and this goal; begun gives it to Puts.law.
+
+GAP 3  THE END OF THE MEMORY DOES NOT GO BACK
+  LAW     Go.Puts.law, all kinds: Sp.Later(l, s, s2) in Bn.Frames (for the first lane, N.Space.last(s) <= N.Space.last(s2))
+  TEXT    lanes_turns.bend, Space.like, one clause more; r and r2 are the registers, which the old text drops:
+            case S.Space{+start, +lim, +base, +old, +r, _} S.Space{+start2, +lim2, +base2, +old2, +r2, _}:
+              Gc.And({start2 == start : Nat}, Gc.And({lim2 == lim : Nat}, Gc.And({base2 == base : Nat}, Gc.And({old2 == old : Nat}, Gc.Le(Gc.Regs.end(r), Gc.Regs.end(r2))))))
+  WHY     The old text fixes four places and says nothing of the registers. A space s2 with the same places and a smaller end is allowed.
+  TRUE    Pages never go away: grown.pages of Select/proofs/own/last.bend and of Runtime/proofs/lane_alloc.bend. The end of a helper stays.
+  MAKERS  Turns.law. Files that build Space.like: lanes_behind_jump, lanes_next_way, lanes_solo_result, lanes_solo_near, lanes_solo_next, lanes_turns_whole, lanes_road_law, lanes_next_cells.
+
+CHANGE IN A FILE OF MINE, NO SHARED TEXT
+  A JUMP THAT NOTES A FORK. Go.Puts.law(notes) is false when Note() of Machine/group.bend runs in the jump: Shown says that the count behind is the old one, and Note writes one entry more, its two watch words and the count.
+  This happens: with Join 1 a fork that is pushed is not noted, and a later goto under it, with Join 0, notes it.
+  Firm of lanes_behind_firm.bend gets "&& Still(L.Deed.of(n, x), n, x)": Still(notes) says that the condition of Note() is 0 in the variables Kd.Keys, and Still of each other kind is True. Then such a turn belongs to Rest.law(notes), where I show it.
+  Users that read Firm get a repair by me. Nobody needs to wait for it.
+
+CHECKED BY READING, NO GAP
+  Count of entries at most 24: N.Notes.kept has it now.
+  Trap.law: LEMMA falls.of does not use L.Bounds, so Ground is enough.
+  An entry of joins, pops and skips: Offer.fine says that its block is there.
+  Rest.law: I found no missing clause, but the proof is not written, so this is the weakest line of this file.
+
+FOR OTHERS
+  Trap.law(halts) for HALTS, and Trap.law for each kind of BEHIND2: use LEMMA trap of lanes_behind_trap.bend. What is left for the kind is Site.law(q): the pass up to its stop.
+  The kinds wants and shows write records before they stop, so Law.Fell may not hold for them. Not tried.
+
+PREMISES OTHER
+  Go.Free.law (WATCHED)   Go.Limits.law and Few.law of gap 2 (LIMIT)   Ro2.Room.law (room)   Nx.Next.law, Mt.Meets.law (base)   Ln.Halts.at, Ln.Wants.at, Ln.Shows.at
+  Late.law of lanes_behind_late.bend (BEHIND2)   Next.law(q) of lanes_halt_laws.bend for my five kinds (INSIDE)
+  Taken from the list of the round: 20 (Watch is the low half of the last watched frame; without it Named of calls is open when the own frame gets its value), and 31 (Under).
+
+PREMISES MINE
+  calls   Count.law, Named.law, Told.law                  (Bounds.law goes away with gap 1)
+  notes   the same three, the note of a fork, Rest.law     calls   Rest.law
+  all five kinds   Site.law(q), Alone.law(q); Kind.law(q, runs | bulks | asks | backs)
+
+HOW MANY CLOSE: 14 laws are open (5 Trap, 5 Halt, 2 Puts, 2 Rest). 11 stand whole now and close when the premises above hold. 3 are still to be written whole.
