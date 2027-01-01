@@ -155,7 +155,7 @@ def keep(+v1: Mm.Buffers, +v2: Mm.Buffers, +i: U32, +x: U32, +w: {Me.Write(v1, 0
   (Sc.buffer.keep(v1, 0, i, x, v2, 1, {==}, w), (Sc.buffer.keep(v1, 0, i, x, v2, 2, {==}, w), Sc.buffer.keep(v1, 0, i, x, v2, 3, {==}, w)))
 
 # LEMMA
-def sim(+two: Nat, +vs: Xs(), +v1: Mm.Buffers, +v2: Mm.Buffers, +s: So.Sized(two, v2), +h: Vals(two, vs, v2), +w: {Me.Write(v1, 0, Gt.Lk17(two), 0) == Some{v2} : Maybe<&2, Mm.Buffers>}) -> Gs.Sim(two, v1, So.Out(two, vs, v2)):
+def sim(+two: Nat, +vs: Xs(), +v1: Mm.Buffers, +v2: Mm.Buffers, +s: So.Sized(two, v2), +h: Vals(two, vs, v2), +w: {Me.Write(v1, 0, Gt.Lk17(two), 0) == Some{v2} : Maybe<&2, Mm.Buffers>}) -> Gc.And(Gs.Sim(two, v1, So.Out(two, vs, v2)), Sc.Shared.same(So.Out(two, vs, v2), v1)):
   (words(Ko.Size(two), two, vs, v1, v2, s, h, w, K.le.refl(Ko.Size(two))), Sv.shared.then(So.Out(two, vs, v2), v2, v1, Rs.shared(two, v2, So.Out(two, vs, v2), Ns.sees(two, vs, v2, s)), keep(v1, v2, Gt.Lk17(two), 0, w)))
 
 # The save
@@ -163,7 +163,7 @@ def sim(+two: Nat, +vs: Xs(), +v1: Mm.Buffers, +v2: Mm.Buffers, +s: So.Sized(two
 
 # the lane waits for nobody, and has nothing to do. cs: the memory of the state then
 def Freed(+two: Nat, +l: Nat, +v1: Mm.Buffers, +cs: Mm.Buffers) -> Data:
-  Hp.Ex(Mm.Buffers, x => Gc.And(S.View.of(cs, l, two, x), Gc.And(Gs.Sim(two, v1, x), Gc.And(S.Link.is(x, two, 17, 0), Gc.And(S.Link.is(x, two, 44, 0), S.Link.is(x, two, 45, 0))))))
+  Hp.Ex(Mm.Buffers, x => Gc.And(S.View.of(cs, l, two, x), Gc.And(Gc.And(Gs.Sim(two, v1, x), Sc.Shared.same(x, v1)), Gc.And(S.Link.is(x, two, 17, 0), Gc.And(S.Link.is(x, two, 44, 0), S.Link.is(x, two, 45, 0))))))
 
 def None(+zs: Xs()) -> Data:
   Gc.And(S.Vars.has(zs, G.Fc(), 0), S.Vars.has(zs, G.Ripe(), 0))

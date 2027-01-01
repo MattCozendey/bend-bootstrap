@@ -1,7 +1,7 @@
 # The slice of a lane that gave its work up, after its save
 # ========================================================
 #
-# As ./lanes_rests_slice.bend, and the words 17, 20, 21, 44 and 45 of the links can be others too: the lane wrote 17, and it remembers none of what it waited for. LEMMA piece: the piece of a lane that has no task then. Room: what the room of
+# As ./lanes_rests_slice.bend, and the words 17, 20, 21, 44 and 45 of the links can be others too: the lane wrote 17, and it remembers none of what it waited for. Sim speaks of its slice alone. Room: what the room of
 # a lane without work says.
 
 import Base
@@ -46,7 +46,7 @@ def Words(n: Nat, +links: Nat, +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
       Gc.And(One.sim(links, v, u, p), Words(p, links, v, u))
 
 def Sim(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
-  Gc.And(Words(Sl.Slice.size(two), Sl.Slice.links(two), v, u), Sc.Shared.same(u, v))
+  Words(Sl.Slice.size(two), Sl.Slice.links(two), v, u)
 
 def word.of(+links: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +p: Nat, +nl: {Is.loose(links, p) == False{} : Bool}, h: One.sim(links, v, u, p)) -> Q.Same.at(u, v, p):
   match h:
@@ -71,9 +71,7 @@ def words(n: Nat, +p: Nat, +links: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +h: {Nat
       words.if(Nat.is_eq(p, n), n, p, links, v, u, {==}, h, x, g => words(n, p, links, v, u, g, rest))
 
 def same(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +p: Nat, +hp: {Nat.is_lt(p, Sl.Slice.size(two)) == True{} : Bool}, +nl: {Is.loose(Sl.Slice.links(two), p) == False{} : Bool}, h: Sim(two, v, u)) -> Q.Same.at(u, v, p):
-  match h:
-    case Tuple{w, _}:
-      word.of(Sl.Slice.links(two), v, u, p, nl, words(Sl.Slice.size(two), p, Sl.Slice.links(two), v, u, hp, w))
+  word.of(Sl.Slice.links(two), v, u, p, nl, words(Sl.Slice.size(two), p, Sl.Slice.links(two), v, u, hp, h))
 
 def link.loose(+two: Nat, +q: Nat, +nl: {Is.link(q) == False{} : Bool}) -> {Is.loose(Sl.Slice.links(two), Nat.add(Sl.Slice.links(two), q)) == False{} : Bool}:
   +z = Sl.Slice.links(two)
@@ -89,16 +87,6 @@ def link(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +q: Nat, +x: U32, +s: Sim(tw
 
 def control(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +p: Nat, +x: U32, +s: Sim(two, v, u), +hp: Gc.Le(1n+p, 128n), +nl: {Is.loose(Sl.Slice.links(two), p) == False{} : Bool}, h: S.Control.is(v, Gr.U(p), x)) -> S.Control.is(u, Gr.U(p), x):
   Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, Gr.U(p)), Me.Read(v, 0, Gr.U(p)), Some{x}, same(two, v, u, p, Q.first.lt(two, p, hp), nl, s), h)
-
-def shared(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, s: Sim(two, v, u)) -> Sc.Shared.same(u, v):
-  match s:
-    case Tuple{_, e}:
-      e
-
-def memory(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, s: Sim(two, v, u)) -> {Mm.Buffers.at(u, 1) == Mm.Buffers.at(v, 1) : Maybe<&2, Mm.Buffer>}:
-  match s:
-    case Tuple{_, Tuple{e, _}}:
-      e
 
 def made(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +e: U32, +s: Sim(two, v, u), h: N.Made.before(v, two, e)) -> N.Made.before(u, two, e):
   match h:
@@ -149,10 +137,9 @@ def blank(+k: Lr.Nums, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +w: Nt.Wd, +m:
     case (h1, (h2, (h3, h4))):
       (has(k, w, two, v, u, 15n, 30n, {==}, {==}, m, {==}, {==}, {==}, h1), (has(k, Nt.Wd.num{0n}, two, v, u, 22n, 44n, {==}, {==}, m, {==}, {==}, {==}, h2), (blank.low(two, v, u, m, h3), blank.high(two, v, u, m, h4))))
 
-def rests(+k: Lr.Nums, ks: S.Cells, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +x: S.Space, +m: Sim(two, v, u), h: N.Room.rests(k, ks, v, x)) -> N.Room.rests(k, ks, u, x):
-  match ks h:
-    case S.Cells{_, _, _, _} Tuple{a, Tuple{c, Tuple{+p, Tuple{+q, Tuple{d, e}}}}}:
-      +i = memory(two, v, u, m)
+def rests(+k: Lr.Nums, ks: S.Cells, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +x: S.Space, +m: Sim(two, v, u), sh: Sc.Shared.same(u, v), h: N.Room.rests(k, ks, v, x)) -> N.Room.rests(k, ks, u, x):
+  match ks sh h:
+    case S.Cells{_, _, _, _} Tuple{+i, _} Tuple{a, Tuple{c, Tuple{+p, Tuple{+q, Tuple{d, e}}}}}:
       (idle(k, two, v, u, x, m, a), (c, (p, (q, (T.has.memory(k, Nt.Wd.num{p}, v, u, Nat.sub(S.Space.watch(x, 0n), 1n), i, d), T.has.memory(k, Nt.Wd.num{q}, v, u, S.Space.watch(x, 958n), i, e))))))
 
 def full(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +m: Sim(two, v, u), h: N.Full.right(two, v)) -> N.Full.right(two, u):
@@ -181,11 +168,3 @@ def piece.room(+g: N.Prog, +i: Nat, +ks: S.Cells, +v: Mm.Buffers, +busy: Bool, +
       K.ff(N.Room.rests(N.Prog.nums(g), ks, v, x), (%no : {_ == True{} : Bool}; b))
     case Inr{c} Inl{b}:
       room.of(g, i, ks, v, x, a, c)
-
-# LEMMA
-def piece(+g: N.Prog, +e: U32, +i: Nat, ks: S.Cells, +bs: Mm.Buffers, +cs: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +p: U32, +k: U32, +c: U32, +busy: Bool, +m: Sim(N.Prog.two(g), v, u), r: Gc.Alt({busy == False{} : Bool}, Room(g, i, ks, v)), h: N.Piece.now(g, e, i, ks, bs, v, p, k, c, busy)) -> N.Piece.now(g, e, i, ks, cs, u, p, k, c, False{}):
-  match ks r h:
-    case S.Cells{+s1, +s2, +s3, +s4} r Inl{Tuple{Tuple{a, l}, Tuple{+x, Tuple{+a1, Tuple{a2, Tuple{Tuple{a4, o4}, a3}}}}}}:
-      Inl{((link(N.Prog.two(g), v, u, 86n, U32.inc(e), m, {==}, {==}, a), l), (x, (a1, (a2, ((control(N.Prog.two(g), v, u, 42n, S.Bytes(N.Space.old(x)), m, {==}, {==}, a4), o4), Inr{rests(N.Prog.nums(g), S.Cells{s1, s2, s3, s4}, N.Prog.two(g), v, u, x, m, piece.room(g, i, S.Cells{s1, s2, s3, s4}, v, busy, x, a1, r, a3))})))))}
-    case S.Cells{_, _, _, _} r Inr{Tuple{a, a1}}:
-      Inr{(made(N.Prog.two(g), v, u, e, m, a), a1)}
