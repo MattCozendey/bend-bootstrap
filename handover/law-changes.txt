@@ -1298,3 +1298,9 @@ J55 Collects.go and Halts.body of src/Targets/Spirv/Build/proofs/lanes_now.bend,
     new  Collects.go: a step of the host says also Served(0n, v, u), a turn with a Bulk also Bulk.stays, as Within.go and Since.go have it. Halts.body: the way of the stop is Collects.on
     Why  The old text let a host answer 0 pages to the first lane. The next turn then writes 0 to the word 34, and the count of pages is false: Halt.law(plain) and Gathers.law were false (handover/worker/halt_false.txt). With Steps.on a stop could go on behind the return of its collection
     Who shows it  an answer of the host: lanes_grow_goes.bend and lanes_grow_halt.bend (proven). The start of a stop has 0 steps. A turn of a stop shows Gathering, and a Bulk shows Bulk.stays: Halt.law(q) and Gathers.law(q) (open)
+
+V8 Engine.is of src/Targets/Spirv/Build/proofs/lanes_turns.bend, so Given of Turns.law and of Road.law, for a lane other than the first one (proofs only; the main agent said yes): THE LAWS ASK MORE. The old text is not shown false.
+   old  the memory has the pages of the piece
+   new  also the most pages of the engine are N.Pages.all() (65535) or less. For the first lane they are 65535 already
+   Why  Ways.law speaks of such a lane by the word 65536 + max; for max = 65536 this is the word of a host that gives pages, and Ways.law says nothing of it. Layouts allow 65536 (Engine of gc_ensure.bend)
+   Who gives it  nobody calls these laws for such a lane yet; the Fix of a state has 65535 pages (Big of lanes_stands_now.bend)
