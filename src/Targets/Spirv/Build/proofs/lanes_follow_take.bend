@@ -22,6 +22,7 @@ import ../../Machine/proofs/may_loose.bend as Ls
 import ../../Machine/proofs/may_answer.bend as An
 import ../../Machine/proofs/may_pages.bend as Pg
 import ../../Machine/proofs/may_arrays.bend as Ar
+import ../../Machine/proofs/may_start.bend as Bo
 import ../../Machine/proofs/like_same.bend as Sa
 import ../../Machine/proofs/host/low.bend as Lo
 import ../../Machine/proofs/host/model.bend as Md
@@ -79,14 +80,21 @@ def pg.touch(t: T.Touch, +two: U32, h: Yes(Pg.Touch.may(two, t))) -> Off(Fn.Touc
     case T.Touch{True{}, _, _} _:
       {==}
     case T.Touch{False{}, +b, +i} h0:
-      no.touch(U32.is_eq(b, 0), Ls.Among([2, 6, 7, 8, 9, 10, 0, 11, 12, 13, 14, 15], i), i, inner(U32.is_eq(b, 0), Bool.not(Ls.Among([1, 3, 46, 47, 48, 49], i)), Bool.not(Ls.Among([4, 5, 2, 6, 7, 8, 9, 10, 0, 11, 12, 13, 14, 15], i)), Bool.not(U32.is_eq(38, i)), Pg.Under(two, i), h0))
+      no.touch(U32.is_eq(b, 0), Ls.Among([2, 6, 7, 8, 9, 10, 0, 11, 12, 13, 14, 15, 52, 53], i), i, inner(U32.is_eq(b, 0), Bool.not(Ls.Among([1, 3, 46, 47, 48, 49], i)), Bool.not(Ls.Among([4, 5, 2, 6, 7, 8, 9, 10, 0, 11, 12, 13, 14, 15, 52, 53], i)), Bool.not(U32.is_eq(38, i)), Pg.Under(two, i), h0))
 
 def ar.touch(t: T.Touch, +two: U32, h: Yes(Ar.Touch.may(two, t))) -> Off(Fn.Touch.answers(t)):
   match t h:
     case T.Touch{True{}, _, _} _:
       {==}
     case T.Touch{False{}, +b, +i} h0:
-      no.touch(U32.is_eq(b, 0), Ls.Among([2, 6, 7, 8, 9, 10, 0, 11, 12, 13, 14, 15], i), i, inner(U32.is_eq(b, 0), Bool.not(Ls.Among([1, 3, 46, 47, 48, 49], i)), Bool.not(Ls.Among([4, 5, 2, 6, 7, 8, 9, 10, 0, 11, 12, 13, 14, 15], i)), Bool.not(U32.is_eq(34, i)), Ar.Under(two, i), h0))
+      no.touch(U32.is_eq(b, 0), Ls.Among([2, 6, 7, 8, 9, 10, 0, 11, 12, 13, 14, 15, 52, 53], i), i, inner(U32.is_eq(b, 0), Bool.not(Ls.Among([1, 3, 46, 47, 48, 49], i)), Bool.not(Ls.Among([4, 5, 2, 6, 7, 8, 9, 10, 0, 11, 12, 13, 14, 15, 52, 53], i)), Bool.not(U32.is_eq(34, i)), Ar.Under(two, i), h0))
+
+def bo.touch(t: T.Touch, +two: U32, h: Yes(Bo.Touch.may(two, t))) -> Off(Fn.Touch.answers(t)):
+  match t h:
+    case T.Touch{True{}, _, _} _:
+      {==}
+    case T.Touch{False{}, +b, +i} h0:
+      no.touch(U32.is_eq(b, 0), Ls.Among([2, 6, 7, 8, 9, 10, 0, 11, 12, 13, 14, 15, 52, 53], i), i, inner(U32.is_eq(b, 0), Bool.not(Ls.Among([1, 3, 46, 47, 48, 49], i)), Bool.not(Ls.Among([4, 5, 2, 6, 7, 8, 9, 10, 0, 11, 12, 13, 14, 15, 52, 53], i)), Bool.not(U32.is_eq(34, i)) && Bool.not(U32.is_eq(38, i)), Bo.Under(two, i), h0))
 
 def or.off(a: Bool, -b: Bool, h: Off(a), g: Off(b)) -> Off(a || b):
   match a:
@@ -109,6 +117,13 @@ def ar.none(ts: T.Touches(), +two: U32, +h: Yes(Ar.Touches.may(two, ts))) -> Off
     case Con{+t, +rest}:
       or.off(Fn.Touch.answers(t), Fn.Answers(rest), ar.touch(t, two, K.and.l(Ar.Touch.may(two, t), Ar.Touches.may(two, rest), h)), ar.none(rest, two, K.and.r(Ar.Touch.may(two, t), Ar.Touches.may(two, rest), h)))
 
+def bo.none(ts: T.Touches(), +two: U32, +h: Yes(Bo.Touches.may(two, ts))) -> Off(Fn.Answers(ts)):
+  match ts:
+    case Nil{}:
+      {==}
+    case Con{+t, +rest}:
+      or.off(Fn.Touch.answers(t), Fn.Answers(rest), bo.touch(t, two, K.and.l(Bo.Touch.may(two, t), Bo.Touches.may(two, rest), h)), bo.none(rest, two, K.and.r(Bo.Touch.may(two, t), Bo.Touches.may(two, rest), h)))
+
 def first.if(waits: Bool, +us: Tr.Vs(), n: S.Vars.has(us, Ma.Next(), Bool.pick(U32, waits, 0, 1)), h: Yes(Su.First(us))) -> Yes(waits):
   match waits:
     case True{}:
@@ -123,21 +138,23 @@ def or.no(a: Bool, h: Yes(a || False{})) -> Yes(a):
     case False{}:
       h
 
-def reads.if(a: Bool, b: Bool, +waits: Bool, +us: Tr.Vs(), +two: U32, +ts: T.Touches(), +c: Bool, +ea: {Pg.Touches.may(two, ts) == a : Bool}, +eb: {Ar.Touches.may(two, ts) == b : Bool}, n: S.Vars.has(us, Ma.Next(), Bool.pick(U32, waits, 0, 1)), h: Yes(a || (b || (c && (Su.First(us) || False{}))))) -> Sa.Alt(Yes(waits), Off(Fn.Answers(ts))):
-  match a b:
-    case True{} _:
+def reads.if(a: Bool, b: Bool, d: Bool, +waits: Bool, +us: Tr.Vs(), +two: U32, +ts: T.Touches(), +ea: {Pg.Touches.may(two, ts) == a : Bool}, +eb: {Ar.Touches.may(two, ts) == b : Bool}, n: S.Vars.has(us, Ma.Next(), Bool.pick(U32, waits, 0, 1)), +ed: {(An.Touches.may(two, ts) && (Su.First(us) || False{})) == d : Bool}, h: Yes(a || (b || (d || Bo.Touches.may(two, ts))))) -> Sa.Alt(Yes(waits), Off(Fn.Answers(ts))):
+  match a b d:
+    case True{} _ _:
       Inr{pg.none(ts, two, ea)}
-    case False{} True{}:
+    case False{} True{} _:
       Inr{ar.none(ts, two, eb)}
-    case False{} False{}:
-      Inl{first.if(waits, us, n, or.no(Su.First(us), K.and.r(c, Su.First(us) || False{}, h)))}
+    case False{} False{} True{}:
+      Inl{first.if(waits, us, n, or.no(Su.First(us), K.and.r(An.Touches.may(two, ts), Su.First(us) || False{}, ed)))}
+    case False{} False{} False{}:
+      Inr{bo.none(ts, two, h)}
 
 def Rest(+g: Word(16n), +b: Bool, +ts: Su.Rounds(), +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +x: List<&2, Word(8n)>, +qs: Md.Bytes()) -> Md.Rest:
   Md.Rest{Con{Sv.Spirv.Round{0n, g, b}, ts}, gs, xs, Con{x, qs}}
 
 # LEMMA
 def reads(+waits: Bool, +us: Tr.Vs(), +two: Nat, +m: Mm.Buffers, +g: Word(16n), +b: Bool, +ts: Su.Rounds(), +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +x: List<&2, Word(8n)>, +qs: Md.Bytes(), t: {Su.Turn.two(us) == Gr.U(two) : U32}, n: S.Vars.has(us, Ma.Next(), Bool.pick(U32, waits, 0, 1)), h: Yes(Su.Turn.may(us, m, Rest(g, b, ts, gs, xs, x, qs)))) -> Sa.Alt(Yes(waits), Off(Fn.Answers(F.Turn.touches(us, m)))):
-  reads.if(Pg.Touches.may(Su.Turn.two(us), Su.Turn.touches(us, m)), Ar.Touches.may(Su.Turn.two(us), Su.Turn.touches(us, m)), waits, us, Su.Turn.two(us), Su.Turn.touches(us, m), An.Touches.may(Su.Turn.two(us), Su.Turn.touches(us, m)), {==}, {==}, n, h)
+  reads.if(Pg.Touches.may(Su.Turn.two(us), Su.Turn.touches(us, m)), Ar.Touches.may(Su.Turn.two(us), Su.Turn.touches(us, m)), An.Touches.may(Su.Turn.two(us), Su.Turn.touches(us, m)) && (Su.First(us) || False{}), waits, us, Su.Turn.two(us), Su.Turn.touches(us, m), {==}, {==}, n, {==}, h)
 
 # The pages of the round
 # ----------------------

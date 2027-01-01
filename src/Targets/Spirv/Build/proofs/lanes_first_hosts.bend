@@ -14,6 +14,7 @@ import ../../../../Shared/proofs/u32.bend as Qu
 import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/proofs/meaning.bend as Me
+import ../../Machine/group.bend as G
 import ../../Machine/proofs/group.bend as Sl
 import ../../Machine/proofs/known_writes.bend as Kw
 import ../../Machine/proofs/slice.bend as Sc
@@ -205,6 +206,10 @@ def slices(n: Nat, +r: Bool, +two: Nat, +k: Mm.Buffers, +u: Mm.Buffers, +hs: Put
     case 1n+(+i):
       ((words(Sl.Slice.size(two), i, r, two, k, u, hs, sm, f, hn, K.le.refl(Sl.Slice.size(two)), o, h), status(i, two, k, u, hs, f, hn, o, h, st)), slices(i, r, two, k, u, hs, sm, f, K.le.trans(i, 1n+i, 64n, K.le.right(1n, i), hn), o, h, st))
 
+# the host does not write At.short
+def wish(+hs: Puts(), +two: Nat, +k: Mm.Buffers, +u: Mm.Buffers, +f: Free(Gr.U(Nat.add(Sl.Slice.links(two), 89n))), +o: Ws.All.host(hs), +h: {Kw.Puts(hs, k) == Some{u} : Mb()}) -> Q.Wish(two, k, u):
+  Inl{(%Gr.nat(Sl.Slice.links(two), 89n) : {Me.Read(u, 0, _) == Me.Read(k, 0, _) : Maybe<&2, U32>}; kept(hs, k, u, Gr.U(Nat.add(Sl.Slice.links(two), 89n)), f, o, h))}
+
 # LAW. st: the words of the question are as they were, or nothing was asked for, and perhaps the lane asks now
 def near(+hs: Puts(), +r: Bool, +two: Nat, +k: Mm.Buffers, +u: Mm.Buffers, +sm: Sw.Small(two), +f: Fa.Fit(two), +o: Ws.All.host(hs), +h: {Kw.Puts(hs, k) == Some{u} : Mb()}, +st: Q.Status(k, u, 0n)) -> Q.Near(0n, r, two, k, u):
-  (size(hs, k, u, h), ((buffer(hs, k, u, 1, {==}, o, h), (buffer(hs, k, u, 2, {==}, o, h), buffer(hs, k, u, 3, {==}, o, h))), slices(64n, r, two, k, u, hs, sm, f, {==}, o, h, st)))
+  (size(hs, k, u, h), ((buffer(hs, k, u, 1, {==}, o, h), (buffer(hs, k, u, 2, {==}, o, h), buffer(hs, k, u, 3, {==}, o, h))), (slices(64n, r, two, k, u, hs, sm, f, {==}, o, h, st), wish(hs, two, k, u, free.first(Nat.add(Sl.Slice.links(two), 89n), small(two, Nat.add(Sl.Slice.links(two), 89n), Sl.link.word(two, 89n, {==}), sm), Q.host.no(two, 89n)), o, h))))

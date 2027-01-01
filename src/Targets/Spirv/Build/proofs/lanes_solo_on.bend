@@ -52,7 +52,7 @@ def runs(+ws: B.Vars(), +two: Nat, +y: S.Cpu, +i: U32, +n: Nat, +le: Gc.Le(U32.t
   match h:
     case Tuple{f, Tuple{cpu, Tuple{t, Inl{Tuple{+on, Tuple{run, left}}}}}}:
       Inl{(U32.sub(i, 1), ((f, (cpu, (t, (run, left)))), (%Tn.pred(i, on) : Gc.Le(_, n); le)))}
-    case Tuple{f, Tuple{cpu, Tuple{_, Inr{Tuple{_, off}}}}}:
+    case Tuple{f, Tuple{cpu, Tuple{_, Inr{off}}}}:
       Inr{((f, cpu), off)}
 
 # the turn ended in this dispatch, at the last call: the machine is there, with n passes of the loop l left. The same words stay as in Halted
@@ -94,7 +94,7 @@ def went.on(+m: Nat, +g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +i: U32, +vs: B.Vars(
       +i0 : {U32.is_lt(0, i) == True{} : Bool} = K.and.r(U32.is_eq(q, 0), U32.is_lt(0, i), on)
       lift(g, fx, s, m, vs, v, cs, ws, w, cs1, Tn.loop.step(m, vs, cs, ws, cs1, r, e1), Tn.same.turn(N.Prog.two(g), vs, v, ws, w, e, b), wi, Tn.like.turn(vs, cs, ws, cs1, e1), t,
         go(U32.sub(i, 1))(ws)(y)(w)(cs1)((%Tn.pred(i, i0) : Gc.Le(_, m); le))((f, (cpu, (two, (run, left)))))(v1)((%q0 : S.Control.is(w, 0, _); st))(n))
-    case Tuple{f, Tuple{cpu, Tuple{_, Inr{Tuple{_, off}}}}}:
+    case Tuple{f, Tuple{cpu, Tuple{_, Inr{off}}}}:
       Inl{(ws, (y, (w, (cs1, (q, ((Equal.trans(Tn.Mst(), Tn.Loop(1n+m, vs, cs), Tn.Loop(m, ws, cs1), Some{Me.St{ws, cs1}}, Tn.loop.step(m, vs, cs, ws, cs1, r, e1), Tn.loop.stop(m, ws, cs1, off)),
         (cpu, ((st, pg), ((Tn.same.turn(N.Prog.two(g), vs, v, ws, w, e, b), wi), (v1, t))))), n))))))}
 
@@ -122,18 +122,18 @@ def turn.on(+m: Nat, +g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +i: U32, +vs: B.Vars(
   went(m, g, fx, s, i, vs, v, cs, le, r, ws, y, w, cs1, q, e, e1, v1, t, ran, st, b, pg, wi, n, go)
 
 def turn(+m: Nat, +g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +i: U32, +vs: B.Vars(), +v: Mm.Buffers, +cs: Mm.Buffers, +fw: A.Fits(N.Prog.two(g)), +le: Gc.Le(U32.to_nat(i), m), +r: S.Vars.has(vs, Ma.Run(), 1), +view: S.View.of(cs, 0n, N.Prog.two(g), v), go: Rest(m, g, fx, s), h: Ca.Stepped(g, fx, s, i, vs, v)) -> After(g, fx, s, 1n+m, vs, v, cs):
-  (+ws, (+y, (+w, (+q, ((+e, (ran, (+st, (+b, (_, (pg, +wi)))))), n))))) = h
+  (+ws, (+y, (+w, (+q, (((+e, (ran, (+st, (+b, (_, (pg, +wi)))))), _), n))))) = h
   turn.on(m, g, fx, s, i, vs, v, cs, le, r, ws, y, w, q, e, ran, st, b, pg, wi, n, go, Ft.both(Ma.Turn(), N.Prog.two(g), vs, v, cs, ws, w, fw, Sc.turn.local(), view, e, b))
 
 # LEMMA. m: the most passes that are left
-def turns(m: Nat, +g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +i: U32, +vs: B.Vars(), +z: S.Cpu, +v: Mm.Buffers, +cs: Mm.Buffers, uses: Ca.Uses(m, g, s), +fw: A.Fits(N.Prog.two(g)), +le: Gc.Le(1n+U32.to_nat(i), m), +runs: B.Runs(vs, N.Prog.two(g), z, i), +view: S.View.of(cs, 0n, N.Prog.two(g), v), +st: S.Control.is(v, 0, 0), n: Ca.Stands(g, fx, s, z, v)) ->
+def turns(m: Nat, +g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +i: U32, +vs: B.Vars(), +z: S.Cpu, +v: Mm.Buffers, +cs: Mm.Buffers, uses: Ca.Uses(m, g, fx, s), +fw: A.Fits(N.Prog.two(g)), +le: Gc.Le(1n+U32.to_nat(i), m), +runs: B.Runs(vs, N.Prog.two(g), z, i), +view: S.View.of(cs, 0n, N.Prog.two(g), v), +st: S.Control.is(v, 0, 0), n: Ca.Stands(g, fx, s, z, v)) ->
   After(g, fx, s, m, vs, v, cs):
   match m uses:
     case 0n _:
       K.ff(After(g, fx, s, 0n, vs, v, cs), le)
-    case 1n++p Tuple{Tuple{nx, never}, more}:
+    case 1n++p Tuple{Tuple{nx, Tuple{never, +bd}}, more}:
       turn(p, g, fx, s, i, vs, v, cs, fw, le, Tn.runs.on(vs, N.Prog.two(g), z, i, runs), view, +i2 => +us => +y => +w => +ds => +l2 => +r2 => +v2 => +s2 => n2 => turns(p, g, fx, s, i2, us, y, w, ds, more, fw, l2, r2, v2, s2, n2),
-        Ca.step(nx, g, fx, s, z, v, vs, i, fw, never, n, st, runs))
+        Ca.step(nx, g, fx, s, z, v, vs, i, fw, never, bd, n, st, runs))
 
 # The end of the dispatch
 # -----------------------
@@ -204,10 +204,10 @@ def came.zero(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +y: S.Cpu, +v: Mm.Buffers, h
 
 # the lane comes to a call in this dispatch, or is behind one
 def behind(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +m: Nat, +cs: Mm.Buffers, +ws: B.Vars(), +y: S.Cpu, +v: Mm.Buffers, +u: Mm.Buffers, +i: U32, +n: Nat, +fw: A.Fits(N.Prog.two(g)), +e: {Fs.Works(m, cs) == Tn.Loop(n, ws, u) : Tn.Mst()}, rn: B.Runs(ws, N.Prog.two(g), y, i), le: Gc.Le(1n+U32.to_nat(i), n),
-  +vw: S.View.of(u, 0n, N.Prog.two(g), v), t: Fr.Tail(N.Prog.two(g), cs, u), +sh: Fs.Shares(v, cs), st: S.Control.is(v, 0, 0), uses: Ca.Uses(n, g, s), x: Ca.Stands(g, fx, s, y, v)) -> Lasts(g, fx, s, m, cs, u):
+  +vw: S.View.of(u, 0n, N.Prog.two(g), v), t: Fr.Tail(N.Prog.two(g), cs, u), +sh: Fs.Shares(v, cs), st: S.Control.is(v, 0, 0), uses: Ca.Uses(n, g, fx, s), x: Ca.Stands(g, fx, s, y, v)) -> Lasts(g, fx, s, m, cs, u):
   ends(g, fx, s, m, cs, n, ws, v, u, fw, e, t, vw, sh, turns(n, g, fx, s, i, ws, y, v, u, uses, fw, le, rn, vw, st, x))
 
-def arrives.of(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +m: Nat, +cs: Mm.Buffers, +ws: B.Vars(), +y: S.Cpu, +v: Mm.Buffers, +u: Mm.Buffers, +i: U32, +n: Nat, uses: @+k: Nat -> Ca.Uses(k, g, s), +fw: A.Fits(N.Prog.two(g)), +e: {Fs.Works(m, cs) == Tn.Loop(n, ws, u) : Tn.Mst()}, +rn: B.Runs(ws, N.Prog.two(g), y, i), +le: Gc.Le(1n+U32.to_nat(i), n),
+def arrives.of(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +m: Nat, +cs: Mm.Buffers, +ws: B.Vars(), +y: S.Cpu, +v: Mm.Buffers, +u: Mm.Buffers, +i: U32, +n: Nat, uses: @+k: Nat -> Ca.Uses(k, g, fx, s), +fw: A.Fits(N.Prog.two(g)), +e: {Fs.Works(m, cs) == Tn.Loop(n, ws, u) : Tn.Mst()}, +rn: B.Runs(ws, N.Prog.two(g), y, i), +le: Gc.Le(1n+U32.to_nat(i), n),
   +vw: S.View.of(u, 0n, N.Prog.two(g), v), +t: Fr.Tail(N.Prog.two(g), cs, u), +sh: Fs.Shares(v, cs), +st: S.Control.is(v, 0, 0), h: Gc.Alt(Ca.Stands(g, fx, s, y, v), Ca.Over(g, fx, s, y, v))) -> Lasts(g, fx, s, m, cs, u):
   match h:
     case Inl{x}:
@@ -232,13 +232,13 @@ def comes.home(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +y: S.Cpu, +v: Mm.Buffers, 
   (st, c) = a
   (st, Cm.came(g, fx, s, y, v, fw, co, m, c))
 
-def arrives(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +m: Nat, +cs: Mm.Buffers, +ws: B.Vars(), +y: S.Cpu, +v: Mm.Buffers, +u: Mm.Buffers, +i: U32, +n: Nat, uses: @+k: Nat -> Ca.Uses(k, g, s), +fw: A.Fits(N.Prog.two(g)), +e: {Fs.Works(m, cs) == Tn.Loop(n, ws, u) : Tn.Mst()}, +rn: B.Runs(ws, N.Prog.two(g), y, i), +le: Gc.Le(1n+U32.to_nat(i), n),
+def arrives(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +m: Nat, +cs: Mm.Buffers, +ws: B.Vars(), +y: S.Cpu, +v: Mm.Buffers, +u: Mm.Buffers, +i: U32, +n: Nat, uses: @+k: Nat -> Ca.Uses(k, g, fx, s), +fw: A.Fits(N.Prog.two(g)), +e: {Fs.Works(m, cs) == Tn.Loop(n, ws, u) : Tn.Mst()}, +rn: B.Runs(ws, N.Prog.two(g), y, i), +le: Gc.Le(1n+U32.to_nat(i), n),
   +vw: S.View.of(u, 0n, N.Prog.two(g), v), +t: Fr.Tail(N.Prog.two(g), cs, u), +sh: Fs.Shares(v, cs), h: S.Control.is(v, 0, 0) & Gc.Alt(Ca.Stands(g, fx, s, y, v), Ca.Over(g, fx, s, y, v))) -> Lasts(g, fx, s, m, cs, u):
   (+st, x) = h
   arrives.of(g, fx, s, m, cs, ws, y, v, u, i, n, uses, fw, e, rn, le, vw, t, sh, st, x)
 
 # LAW. uses: of the law of a turn, for each number of them: the steps since the call and the passes that are left
-def comes(+o: B.Says, +g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +r: U32, +w0: Nat, +m: Nat, +cs: Mm.Buffers, uses: @+n: Nat -> Ca.Uses(n, g, s), co: B.Code.there(g, fx, cs), wh: Mn.Whole(cs, 2), +fw: A.Fits(N.Prog.two(g)), h: Fs.Comes(o, g, fx, s, r, w0, m, cs)) -> Sigma<Mm.Buffers, u => Lasts(g, fx, s, m, cs, u)>:
+def comes(+o: B.Says, +g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +r: U32, +w0: Nat, +m: Nat, +cs: Mm.Buffers, uses: @+n: Nat -> Ca.Uses(n, g, fx, s), co: B.Code.there(g, fx, cs), wh: Mn.Whole(cs, 2), +fw: A.Fits(N.Prog.two(g)), h: Fs.Comes(o, g, fx, s, r, w0, m, cs)) -> Sigma<Mm.Buffers, u => Lasts(g, fx, s, m, cs, u)>:
   (+ws, (+y, (+v, (+u, (+i, (+n, ((+e, ((rn, le), (((+vw, (+t, +sh)), _), (mm, _)))), a))))))) = h
   (u, arrives(g, fx, s, m, cs, ws, y, v, u, i, n, uses, fw, e, rn, le, vw, t, sh, comes.home(g, fx, s, y, v, fw, home(g, fx, v, u, cs, vw, co, sh, mm, wh), came.zero(g, fx, s, y, v, a))))
 
@@ -257,7 +257,7 @@ def placed(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers, h: C
   p
 
 # LAW. n: the turns after the first one, as the host wrote them
-def starts(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +m: Nat, +cs: Mm.Buffers, +n: U32, uses: @+i: Nat -> Ca.Uses(i, g, s), +fw: A.Fits(N.Prog.two(g)), +le: Gc.Le(1n+U32.to_nat(n), m), r2: S.Control.is(cs, 2, n), r4: {Me.Read(cs, 3, 4) == Some{Gr.U(N.Prog.two(g))} : Ca.Mu()}, h: Waits(g, fx, s, cs)) -> Lasts(g, fx, s, m, cs, cs):
+def starts(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +m: Nat, +cs: Mm.Buffers, +n: U32, uses: @+i: Nat -> Ca.Uses(i, g, fx, s), +fw: A.Fits(N.Prog.two(g)), +le: Gc.Le(1n+U32.to_nat(n), m), r2: S.Control.is(cs, 2, n), r4: {Me.Read(cs, 3, 4) == Some{Gr.U(N.Prog.two(g))} : Ca.Mu()}, h: Waits(g, fx, s, cs)) -> Lasts(g, fx, s, m, cs, cs):
   (+z, (+v, (+x, (sd, (+vw, +st))))) = h
   +two = N.Prog.two(g)
   arrives.of(g, fx, s, m, cs, Fs.Vs(z, two, n), z, v, cs, n, m, uses, fw, Fs.works(m, cs, Fs.Vs(z, two, n), Fs.start(z, two, n, v, cs, fw, vw, sd, placed(g, fx, s, z, v, x), r2, r4)), Fs.runs(z, two, n), le, vw, tail.refl(two, cs), Fs.shares.view(two, v, cs, vw), st, Inl{x})

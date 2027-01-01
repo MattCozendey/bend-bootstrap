@@ -1,4 +1,6 @@
 import Base
+import ../../../../Shared/proofs/nums.bend as Nu
+import ../../../../Shared/proofs/num.bend as Nm
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Shared/proofs/u32_group.bend as Gr
@@ -88,10 +90,10 @@ def Cpu.pc(d: S.Cpu) -> U32:
     case S.Cpu{pc, _, _, _, _}:
       pc
 
-# A turn with a mark of Rt.slide or Rt.scan, or one that goes on where its instruction says (its word 3). The turn at the front of a block may go to the early copy of the block too (Go.early of ../../Machine/group.bend): there the lane
+# A turn with a mark of Rt.slide or Rt.scan, or one with the number 3, that goes on where its instruction says (its word 3). The turn at the front of a block may go to the early copy of the block too (Go.early of ../../Machine/group.bend): there the lane
 # is at a new call, and the way ends before it
 def Stays(+v: Mm.Buffers, +d: S.Cpu, +d1: S.Cpu) -> Data:
-  Gc.Alt({Mk.At(v, Cpu.pc(d)) == True{} : Bool}, Hp.Ex(U32, n => Gc.And({Me.Read(v, 3, U32.add(Cpu.pc(d), 3)) == Some{n} : Maybe<&2, U32>}, {Cpu.pc(d1) == U32.add(Cpu.pc(d), n) : U32})))
+  Gc.Alt({Mk.At(v, Cpu.pc(d)) == True{} : Bool}, Hp.Ex(U32, n => Gc.And(Gc.And(Gc.And({Me.Read(v, 3, Cpu.pc(d)) == Some{189} : Maybe<&2, U32>}, {Me.Read(v, 3, U32.add(Cpu.pc(d), 1)) == Some{3} : Maybe<&2, U32>}), {Me.Read(v, 3, U32.add(Cpu.pc(d), 3)) == Some{n} : Maybe<&2, U32>}), {Cpu.pc(d1) == U32.add(Cpu.pc(d), n) : U32})))
 
 # What the host puts on the way as is what a host puts: an answer to a question, or more memory that the lanes need (N.Break.next). A turn with a mark stays
 def Hosted(as: Tr.Acts(), +waits: Bool, +most: U32, +two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
@@ -333,9 +335,21 @@ def From(+d: S.Cpu, +two: Nat, +m: Mm.Buffers, +ts: Su.Rounds(), +gs: List<&2, M
 def Begin(+v: Mm.Buffers, +m: Mm.Buffers) -> Data:
   Gc.And({Mm.Buffers.at(m, 0) == Mm.Buffers.at(Sv.Spirv.with_control(v, 1, 0), 0) : Maybe<&2, Mm.Buffer>}, Gc.And({Mm.Buffers.at(m, 3) == Mm.Buffers.at(v, 3) : Maybe<&2, Mm.Buffer>}, Gc.And(Gc.And(Size.same(v, m, 1), N.Longer(v, m, 1)), Gc.And(Size.same(v, m, 2), N.Longer(v, m, 2)))))
 
+# the memory has whole pages, and so have the arrays where a host may give more of them: a question for pages counts in pages
+def Paged.at(host: Bool, +v: Mm.Buffers) -> Data:
+  match host:
+    case True{}:
+      Gc.And(Hp.Ex(U32, p => Pages(v, 1, p)), Hp.Ex(U32, p => Pages(v, 2, p)))
+    case False{}:
+      Gc.And(Hp.Ex(U32, p => Pages(v, 1, p)), Hp.Ex(U32, n => {W.Size(v, 2) == Some{n} : Maybe<&2, U32>}))
+
+# and the words of a slice have numbers
+def Paged(+host: Bool, +two: Nat, +v: Mm.Buffers) -> Data:
+  Gc.And({Nm.fits(Nu.n32(), Sl.Slice.size(two)) == True{} : Bool}, Paged.at(host, v))
+
 # where the way starts: the program has asked for nothing, and the code says in its word 4 how large the frames are. Lo.Big: control has more than 127 words
 def Starts(+two: Nat, +most: U32, +v: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(S.Control.is(v, 0, 0), Gc.And(Lo.Big(v), {Me.Read(v, 3, 4) == Some{Gr.U(two)} : Maybe<&2, U32>})), Alike(two, most, False{}, v, v))
+  Gc.And(Gc.And(S.Control.is(v, 0, 0), Gc.And(Lo.Big(v), {Me.Read(v, 3, 4) == Some{Gr.U(two)} : Maybe<&2, U32>})), Gc.And(Paged(Md.Has.host(most), two, v), Alike(two, most, False{}, v, v)))
 
 def Is.end(c: Md.Cfg) -> Bool:
   match c:
@@ -350,7 +364,7 @@ def Goes.on(+group: Bool, +k: Nat, +i: Nat, +a: Md.Cfg, +two: Nat, +most: U32, +
     Hp.Ex(Sides(), bs => Hp.Ex(Nat, j => Hp.Ex(Bool, b => Hp.Ex(S.Cpu, d3 => Hp.Ex(Mm.Buffers, u => Gc.And(Gc.And({Model.steps(bs) == j : Nat}, Gc.And(Quiet(bs), First(group, bs, two, d2, w))), Gc.And(Par(bs, two, most, last, b, Mk.Steps(k, a, most), d2, w, Mk.Steps(Nat.add(k, j), a, most), d3, u),
       Gc.And(Hosted(List.append(&2, Tr.Act, as, Lane.acts(bs)), False{}, most, two, d, v), Gc.Alt({j == i : Nat}, Gc.And(Gc.Lt(j, i), Gc.Alt({Is.end(Mk.Steps(1n+Nat.add(k, j), a, most)) == True{} : Bool}, Over(Mk.Steps(Nat.add(k, j), a, most), 3))))))))))))))))
 
-# LAW, open. x: the requests that the program has said, at least one. As long as no step of the model goes bad under a rule q: that is what Link/proofs shows, for each choice of ts, gs and xs. These and k depend on the way of the lane
+# LAW, proven in ./lanes_follow_law.bend. x: the requests that the program has said, at least one. As long as no step of the model goes bad under a rule q: that is what Link/proofs shows, for each choice of ts, gs and xs. These and k depend on the way of the lane
 # only, and not on i: so the number of steps to the next call may be found for them. The way itself is i = 0. most: Host.of the lane, or any other number but that of a plain host: such a host gives no pages unasked, and a lane
 # that is alone needs no such law
 def Follow.law() -> Type:

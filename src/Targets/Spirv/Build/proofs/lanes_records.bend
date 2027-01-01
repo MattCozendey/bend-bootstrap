@@ -88,30 +88,58 @@ def room.le(+a: Nat, +k: Nat, +sz: Nat, +h: Room(a, sz), +l: Gc.Le(1n+k, 12n)) -
 def room.start(+a: Nat, +sz: Nat, +h: Room(a, sz)) -> Gc.Le(Nat.double(a), sz):
   K.le.trans(Nat.double(a), Nat.add(Nat.double(a), 12n), sz, K.le.add(Nat.double(a), 12n), h)
 
-def room.ne(+a: Nat, +k: Nat, +m: Nat, +sz: Nat, +f: {N.fits(Nu.n30(), sz) == True{} : Bool}, +h: Room(a, sz), +l: Gc.Le(1n+k, 12n), le: Gc.Le(1n+m, Nat.double(a))) -> {Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(k)), Gr.U(m))) == True{} : Bool}:
+# the word m is before the record, or behind it
+def Sd(+m: Nat, +a: Nat) -> Data:
+  Gc.Alt(Gc.Le(1n+m, Nat.double(a)), Gc.And(Gc.Le(Nat.double(Nat.add(6n, a)), m), Pc.Fits(m)))
+
+def room.ne.low(+a: Nat, +k: Nat, +m: Nat, +sz: Nat, +f: {N.fits(Nu.n30(), sz) == True{} : Bool}, +h: Room(a, sz), +l: Gc.Le(1n+k, 12n), le: Gc.Le(1n+m, Nat.double(a))) -> {Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(k)), Gr.U(m))) == True{} : Bool}:
   +p = Nat.add(Nat.double(a), k)
   %Equal.sym(Bool, U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(k)), Gr.U(m)), False{}, spot.ne(a, k, m, fits.at(a, sz, f, room.start(a, sz, h)), fits.wide(p, N.fits.le(Nu.n30(), p, sz, K.le.trans(p, 1n+p, sz, Li.le([p], [], Li.E.v{0n}, Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Unit{}, {==}), room.le(a, k, sz, h, l)), f)), le)) : {Bool.not(_) == True{} : Bool}
   {==}
+
+def room.ne.up(+a: Nat, +k: Nat, +m: Nat, +sz: Nat, +f: {N.fits(Nu.n30(), sz) == True{} : Bool}, +h: Room(a, sz), +l: Gc.Le(1n+k, 12n), +le: Gc.Le(Nat.double(Nat.add(6n, a)), m), +fm: Pc.Fits(m)) -> {Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(k)), Gr.U(m))) == True{} : Bool}:
+  +p = Nat.add(Nat.double(a), k)
+  %Equal.sym(U32, Rc.Spot(S.Bytes(a), Gr.U(k)), Gr.U(p), spot(a, k, fits.at(a, sz, f, room.start(a, sz, h)))) : {Bool.not(U32.is_eq(_, Gr.U(m))) == True{} : Bool}
+  %Equal.sym(Bool, U32.is_eq(Gr.U(p), Gr.U(m)), False{}, Vw.u.ne.if(U32.is_eq(Gr.U(p), Gr.U(m)), p, m, fits.wide(p, N.fits.le(Nu.n30(), p, sz, K.le.trans(p, 1n+p, sz, Li.le([p], [], Li.E.v{0n}, Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Unit{}, {==}), room.le(a, k, sz, h, l)), f)), fm,
+    K.le.lt(p, m, Li.le([a, k, m], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{1n}}, Li.E.k{12n}}, Li.Two{Li.E.d{Li.E.a{Li.E.k{6n}, Li.E.v{0n}}}, Li.E.v{2n}}], Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.d{Li.E.v{0n}}, Li.E.v{1n}}}, Li.E.v{2n}, (l, (le, Unit{})), {==})), {==})) : {Bool.not(_) == True{} : Bool}
+  {==}
+
+def room.ne(+a: Nat, +k: Nat, +m: Nat, +sz: Nat, +f: {N.fits(Nu.n30(), sz) == True{} : Bool}, +h: Room(a, sz), +l: Gc.Le(1n+k, 12n), o: Sd(m, a)) -> {Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(k)), Gr.U(m))) == True{} : Bool}:
+  match o:
+    case Inl{le}:
+      room.ne.low(a, k, m, sz, f, h, l, le)
+    case Inr{Tuple{+le, +fm}}:
+      room.ne.up(a, k, m, sz, f, h, l, le, fm)
 
 def room.in(+bs: Mm.Buffers, +a: Nat, +k: Nat, +sz: Nat, +g: Big(bs, sz), +f: {N.fits(Nu.n30(), sz) == True{} : Bool}, +h: Room(a, sz), +l: Gc.Le(1n+k, 12n)) -> W.In(bs, 1, Rc.Spot(S.Bytes(a), Gr.U(k))):
   %Equal.sym(U32, Rc.Spot(S.Bytes(a), Gr.U(k)), Gr.U(Nat.add(Nat.double(a), k)), spot(a, k, fits.at(a, sz, f, room.start(a, sz, h)))) : W.In(bs, 1, _)
   in.mem(bs, sz, Nat.add(Nat.double(a), k), g, room.le(a, k, sz, h, l))
 
 
-def not.flags(+a: Nat, +m: Nat, +sz: Nat, +f: {N.fits(Nu.n30(), sz) == True{} : Bool}, +h: Room(a, sz), +le: Gc.Le(1n+m, Nat.double(a))) -> {St.Not(Rc.Flags0(S.Bytes(a)), 1, Gr.U(m)) == True{} : Bool}:
+def not.flags(+a: Nat, +m: Nat, +sz: Nat, +f: {N.fits(Nu.n30(), sz) == True{} : Bool}, +h: Room(a, sz), +le: Sd(m, a)) -> {St.Not(Rc.Flags0(S.Bytes(a)), 1, Gr.U(m)) == True{} : Bool}:
   K.and.i(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(10n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(9n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(7n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(6n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(3n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(2n)), Gr.U(m))), True{}))))), room.ne(a, 10n, m, sz, f, h, {==}, le), K.and.i(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(9n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(7n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(6n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(3n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(2n)), Gr.U(m))), True{})))), room.ne(a, 9n, m, sz, f, h, {==}, le), K.and.i(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(7n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(6n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(3n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(2n)), Gr.U(m))), True{}))), room.ne(a, 7n, m, sz, f, h, {==}, le), K.and.i(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(6n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(3n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(2n)), Gr.U(m))), True{})), room.ne(a, 6n, m, sz, f, h, {==}, le), K.and.i(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(3n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(2n)), Gr.U(m))), True{}), room.ne(a, 3n, m, sz, f, h, {==}, le), K.and.i(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(2n)), Gr.U(m))), True{}, room.ne(a, 2n, m, sz, f, h, {==}, le), {==}))))))
 
-def not.name(+a: Nat, +m: Nat, +sz: Nat, +f: {N.fits(Nu.n30(), sz) == True{} : Bool}, +h: Room(a, sz), +le: Gc.Le(1n+m, Nat.double(a)), +fl: U32) -> {St.Not(Con{St.Store{1, Rc.Spot(S.Bytes(a), 0), fl}, Rc.Flags0(S.Bytes(a))}, 1, Gr.U(m)) == True{} : Bool}:
+def not.name(+a: Nat, +m: Nat, +sz: Nat, +f: {N.fits(Nu.n30(), sz) == True{} : Bool}, +h: Room(a, sz), +le: Sd(m, a), +fl: U32) -> {St.Not(Con{St.Store{1, Rc.Spot(S.Bytes(a), 0), fl}, Rc.Flags0(S.Bytes(a))}, 1, Gr.U(m)) == True{} : Bool}:
   K.and.i(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(0n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(10n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(9n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(7n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(6n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(3n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(2n)), Gr.U(m))), True{})))))), room.ne(a, 0n, m, sz, f, h, {==}, le), K.and.i(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(10n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(9n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(7n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(6n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(3n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(2n)), Gr.U(m))), True{}))))), room.ne(a, 10n, m, sz, f, h, {==}, le), K.and.i(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(9n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(7n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(6n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(3n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(2n)), Gr.U(m))), True{})))), room.ne(a, 9n, m, sz, f, h, {==}, le), K.and.i(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(7n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(6n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(3n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(2n)), Gr.U(m))), True{}))), room.ne(a, 7n, m, sz, f, h, {==}, le), K.and.i(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(6n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(3n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(2n)), Gr.U(m))), True{})), room.ne(a, 6n, m, sz, f, h, {==}, le), K.and.i(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(3n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(2n)), Gr.U(m))), True{}), room.ne(a, 3n, m, sz, f, h, {==}, le), K.and.i(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(2n)), Gr.U(m))), True{}, room.ne(a, 2n, m, sz, f, h, {==}, le), {==})))))))
 
-# all writes of one record
-def not.recs(r: Bool, k: Bool, +rel: U32, +i: U32, +fl: U32, +fh: U32, +a: Nat, +m: Nat, +sz: Nat, +f: {N.fits(Nu.n30(), sz) == True{} : Bool}, +h: Room(a, sz), +le: Gc.Le(1n+m, Nat.double(a))) -> {St.Not(Rc.Recs(r, k, rel, i, S.Bytes(a), fl, fh), 1, Gr.U(m)) == True{} : Bool}:
+# the same, when there is a record
+def Clear(r: Bool, k: Bool, +m: Nat, +a: Nat) -> Data:
   match r k:
-    case False{} _:
-      {==}
-    case True{} False{}:
-      {==}
     case True{} True{}:
+      Sd(m, a)
+    case False{} _:
+      Unit
+    case True{} False{}:
+      Unit
+
+# all writes of one record
+def not.recs(r: Bool, k: Bool, +rel: U32, +i: U32, +fl: U32, +fh: U32, +a: Nat, +m: Nat, +sz: Nat, +f: {N.fits(Nu.n30(), sz) == True{} : Bool}, +h: Room(a, sz), o: Clear(r, k, m, a)) -> {St.Not(Rc.Recs(r, k, rel, i, S.Bytes(a), fl, fh), 1, Gr.U(m)) == True{} : Bool}:
+  match r k o:
+    case False{} _ _:
+      {==}
+    case True{} False{} _:
+      {==}
+    case True{} True{} +le:
       K.and.i(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(1n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(0n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(10n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(9n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(7n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(6n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(3n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(2n)), Gr.U(m))), True{}))))))), room.ne(a, 1n, m, sz, f, h, {==}, le), K.and.i(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(0n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(10n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(9n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(7n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(6n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(3n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(2n)), Gr.U(m))), True{})))))), room.ne(a, 0n, m, sz, f, h, {==}, le), K.and.i(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(10n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(9n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(7n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(6n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(3n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(2n)), Gr.U(m))), True{}))))), room.ne(a, 10n, m, sz, f, h, {==}, le), K.and.i(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(9n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(7n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(6n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(3n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(2n)), Gr.U(m))), True{})))), room.ne(a, 9n, m, sz, f, h, {==}, le), K.and.i(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(7n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(6n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(3n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(2n)), Gr.U(m))), True{}))), room.ne(a, 7n, m, sz, f, h, {==}, le), K.and.i(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(6n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(3n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(2n)), Gr.U(m))), True{})), room.ne(a, 6n, m, sz, f, h, {==}, le), K.and.i(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(3n)), Gr.U(m))), Bool.and(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(2n)), Gr.U(m))), True{}), room.ne(a, 3n, m, sz, f, h, {==}, le), K.and.i(Bool.not(U32.is_eq(Rc.Spot(S.Bytes(a), Gr.U(2n)), Gr.U(m))), True{}, room.ne(a, 2n, m, sz, f, h, {==}, le), {==}))))))))
 
 # The entries
@@ -174,13 +202,17 @@ def Code(es: Ones(), +i: U32) -> Sh.Code:
 def Word.is(+cs: St.Stores(), +bs: Mm.Buffers, +m: Nat, +x: U32) -> Data:
   {St.Get(cs, bs, 1, Gr.U(m)) == Some{x} : Maybe<&2, U32>}
 
+# the word c lies before a0, or behind all records: they have 48 words at most
+def Aside(+c: Nat, +a0: Nat) -> Data:
+  Gc.Alt(Gc.Le(1n+c, Nat.double(a0)), Gc.And(Gc.Le(Nat.double(Nat.add(48n, a0)), c), Pc.Fits(c)))
+
 def Finds(e: One, +i: U32, +ba: U32, +cs: St.Stores(), +bs: Mm.Buffers, +a0: Nat) -> Data:
   match e:
     case One{False{}, _, _, _, _, _, _}:
       Unit
     case One{True{}, +k, +m, +c, +fl, +fh, +fw}:
       K.P2(K.P2({Rc.Root(ba, i) == Gr.U(m) : U32}, K.P2({U32.add(O.Right(fl, 2n), 1) == Gr.U(c) : U32}, {Rc.Waits(fw) == k : Bool})),
-        K.P2(K.P2(Gc.Le(1n+Nat.add(m, 1n), Nat.double(a0)), Gc.Le(1n+c, Nat.double(a0))), K.P2(Word.is(cs, bs, m, fl), K.P2(Word.is(cs, bs, Nat.add(m, 1n), fh), Word.is(cs, bs, c, fw)))))
+        K.P2(K.P2(Gc.Le(1n+Nat.add(m, 1n), Nat.double(a0)), Aside(c, a0)), K.P2(Word.is(cs, bs, m, fl), K.P2(Word.is(cs, bs, Nat.add(m, 1n), fh), Word.is(cs, bs, c, fw)))))
 
 def One.r(e: One) -> Bool:
   match e:
@@ -211,28 +243,39 @@ def le.one(+m: Nat, +a0: Nat, +le: Gc.Le(1n+Nat.add(m, 1n), Nat.double(a0))) -> 
 # What a record keeps
 # -------------------
 
-def word.kept(+e: One, +rel: U32, +i: U32, +a: Nat, +a0: Nat, +sz: Nat, +cs: St.Stores(), +bs: Mm.Buffers, +m: Nat, +x: U32, +f: {N.fits(Nu.n30(), sz) == True{} : Bool}, +h: Room(a, sz), +l0: Gc.Le(a0, a), +le: Gc.Le(1n+m, Nat.double(a0)), w: Word.is(cs, bs, m, x)) ->
+def clear(r: Bool, k: Bool, +c: Nat, +a: Nat, +a0: Nat, +l0: Gc.Le(a0, a), +l3: Gc.Le(Bool.pick(Nat, Bool.and(r, k), Nat.add(6n, a), a), Nat.add(48n, a0)), o: Aside(c, a0)) -> Clear(r, k, c, a):
+  match r k o:
+    case False{} _ _:
+      Unit{}
+    case True{} False{} _:
+      Unit{}
+    case True{} True{} Inl{+le}:
+      Inl{before(c, a0, a, l0, le)}
+    case True{} True{} Inr{Tuple{+le, +fc}}:
+      Inr{(Li.le([a, a0, c], [Li.Two{Li.E.a{Li.E.k{6n}, Li.E.v{0n}}, Li.E.a{Li.E.k{48n}, Li.E.v{1n}}}, Li.Two{Li.E.a{Li.E.k{6n}, Li.E.v{0n}}, Li.E.a{Li.E.k{48n}, Li.E.v{1n}}}, Li.Two{Li.E.d{Li.E.a{Li.E.k{48n}, Li.E.v{1n}}}, Li.E.v{2n}}], Li.E.d{Li.E.a{Li.E.k{6n}, Li.E.v{0n}}}, Li.E.v{2n}, (l3, (l3, (le, Unit{}))), {==}), fc)}
+
+def word.kept(+e: One, +rel: U32, +i: U32, +a: Nat, +a0: Nat, +sz: Nat, +cs: St.Stores(), +bs: Mm.Buffers, +m: Nat, +x: U32, +f: {N.fits(Nu.n30(), sz) == True{} : Bool}, +h: Room(a, sz), +l0: Gc.Le(a0, a), +l3: Gc.Le(Next(e, a), Nat.add(48n, a0)), +le: Aside(m, a0), w: Word.is(cs, bs, m, x)) ->
   Word.is(Kn.Over(One.recs(e, rel, i, a), cs), bs, m, x):
   match e:
     case One{+r, +k, _, _, +fl, +fh, _}:
       Equal.trans(Maybe<&2, U32>, St.Get(Kn.Over(Rc.Recs(r, k, rel, i, S.Bytes(a), fl, fh), cs), bs, 1, Gr.U(m)), St.Get(cs, bs, 1, Gr.U(m)), Some{x},
-        Kn.not.over(Rc.Recs(r, k, rel, i, S.Bytes(a), fl, fh), cs, bs, 1, Gr.U(m), not.recs(r, k, rel, i, fl, fh, a, m, sz, f, h, before(m, a0, a, l0, le))), w)
+        Kn.not.over(Rc.Recs(r, k, rel, i, S.Bytes(a), fl, fh), cs, bs, 1, Gr.U(m), not.recs(r, k, rel, i, fl, fh, a, m, sz, f, h, clear(r, k, m, a, a0, l0, l3, le))), w)
 
-def finds.kept(d: One, +e: One, +rel: U32, +i: U32, +j: U32, +a: Nat, +a0: Nat, +sz: Nat, +ba: U32, +cs: St.Stores(), +bs: Mm.Buffers, +f: {N.fits(Nu.n30(), sz) == True{} : Bool}, +h: Room(a, sz), +l0: Gc.Le(a0, a), w: Finds(d, j, ba, cs, bs, a0)) ->
+def finds.kept(d: One, +e: One, +rel: U32, +i: U32, +j: U32, +a: Nat, +a0: Nat, +sz: Nat, +ba: U32, +cs: St.Stores(), +bs: Mm.Buffers, +f: {N.fits(Nu.n30(), sz) == True{} : Bool}, +h: Room(a, sz), +l0: Gc.Le(a0, a), +l3: Gc.Le(Next(e, a), Nat.add(48n, a0)), w: Finds(d, j, ba, cs, bs, a0)) ->
   Finds(d, j, ba, Kn.Over(One.recs(e, rel, i, a), cs), bs, a0):
   match d w:
     case One{False{}, _, _, _, _, _, _} _:
       Unit{}
     case One{True{}, _, +m, +c, +fl, +fh, +fw} Tuple{q, Tuple{Tuple{+l1, +l2}, Tuple{x, Tuple{y, z}}}}:
-      (q, ((l1, l2), (word.kept(e, rel, i, a, a0, sz, cs, bs, m, fl, f, h, l0, le.one(m, a0, l1), x), (word.kept(e, rel, i, a, a0, sz, cs, bs, Nat.add(m, 1n), fh, f, h, l0, l1, y), word.kept(e, rel, i, a, a0, sz, cs, bs, c, fw, f, h, l0, l2, z)))))
+      (q, ((l1, l2), (word.kept(e, rel, i, a, a0, sz, cs, bs, m, fl, f, h, l0, l3, Inl{le.one(m, a0, l1)}, x), (word.kept(e, rel, i, a, a0, sz, cs, bs, Nat.add(m, 1n), fh, f, h, l0, l3, Inl{l1}, y), word.kept(e, rel, i, a, a0, sz, cs, bs, c, fw, f, h, l0, l3, l2, z)))))
 
-def found.kept(ds: Ones(), +e: One, +rel: U32, +i: U32, +j: U32, +a: Nat, +a0: Nat, +sz: Nat, +ri: U32, +en: U32, +ba: U32, +cs: St.Stores(), +bs: Mm.Buffers, +f: {N.fits(Nu.n30(), sz) == True{} : Bool}, +h: Room(a, sz), +l0: Gc.Le(a0, a), w: Found(ds, j, ri, en, ba, cs, bs, a0)) ->
+def found.kept(ds: Ones(), +e: One, +rel: U32, +i: U32, +j: U32, +a: Nat, +a0: Nat, +sz: Nat, +ri: U32, +en: U32, +ba: U32, +cs: St.Stores(), +bs: Mm.Buffers, +f: {N.fits(Nu.n30(), sz) == True{} : Bool}, +h: Room(a, sz), +l0: Gc.Le(a0, a), +l3: Gc.Le(Next(e, a), Nat.add(48n, a0)), w: Found(ds, j, ri, en, ba, cs, bs, a0)) ->
   Found(ds, j, ri, en, ba, Kn.Over(One.recs(e, rel, i, a), cs), bs, a0):
   match ds w:
     case Nil{} _:
       Unit{}
     case Con{+d, rest} Tuple{Tuple{g, x}, t}:
-      ((g, finds.kept(d, e, rel, i, j, a, a0, sz, ba, cs, bs, f, h, l0, x)), found.kept(rest, e, rel, i, U32.inc(j), a, a0, sz, ri, en, ba, cs, bs, f, h, l0, t))
+      ((g, finds.kept(d, e, rel, i, j, a, a0, sz, ba, cs, bs, f, h, l0, l3, x)), found.kept(rest, e, rel, i, U32.inc(j), a, a0, sz, ri, en, ba, cs, bs, f, h, l0, l3, t))
 
 def six(+a: Nat) -> {Nat.mul(8n, Nat.add(6n, a)) == Nat.add(Nat.mul(8n, a), 48n) : Nat}:
   %K.add.comm(48n, Nat.mul(8n, a)) : {Nat.mul(8n, Nat.add(6n, a)) == _ : Nat}
@@ -312,7 +355,7 @@ def named(r: Bool, +k: Bool, +i: U32, +ba: U32, +cs: St.Stores(), +bs: Mm.Buffer
       +up = Gr.nat(m, 1n)
       %Equal.sym(U32, Rc.Root(ba, i), Gr.U(m), e1) : Rc.Named(True{}, k, cs, bs, S.Bytes(a), _, fl, fh, fw)
       ((x, ((%up : {St.Get(cs, bs, 1, _) == Some{fh} : Maybe<&2, U32>}; y), (%Equal.sym(U32, U32.add(O.Right(fl, 2n), 1), Gr.U(c), e2) : {St.Get(cs, bs, 1, _) == Some{fw} : Maybe<&2, U32>}; z))),
-        ((not.flags(a, m, sz, f, h, before(m, a0, a, l0, le.one(m, a0, l1))), (%up : {St.Not(Con{St.Store{1, Rc.Spot(S.Bytes(a), 0), fl}, Rc.Flags0(S.Bytes(a))}, 1, _) == True{} : Bool}; not.name(a, Nat.add(m, 1n), sz, f, h, before(Nat.add(m, 1n), a0, a, l0, l1), fl))), e3))
+        ((not.flags(a, m, sz, f, h, Inl{before(m, a0, a, l0, le.one(m, a0, l1))}), (%up : {St.Not(Con{St.Store{1, Rc.Spot(S.Bytes(a), 0), fl}, Rc.Flags0(S.Bytes(a))}, 1, _) == True{} : Bool}; not.name(a, Nat.add(m, 1n), sz, f, h, Inl{before(Nat.add(m, 1n), a0, a, l0, l1)}, fl))), e3))
 
 def one(+e: One, +n: U32, +us: Le.Sets(), +vs: List<&2, U32>, +cs: St.Stores(), +bs: Mm.Buffers, +rel: U32, +i: U32, +ri: U32, +en: U32, +ba: U32, +a: Nat, +a0: Nat, +sz: Nat, +fi: Kn.Fine(Kn.At{n, us, vs, cs, bs}), +ro: Rc.Rooms(bs, rel, i, S.Bytes(a)), +o: Rc.Off(rel, i),
   +er: Kn.Ev(Kn.At{n, us, vs, cs, bs}, G.V(G.Rel()), rel), +e1: Kn.Ev(Kn.At{n, us, vs, cs, bs}, G.V(G.Ripe()), ri), +e2: Kn.Ev(Kn.At{n, us, vs, cs, bs}, G.V(G.Ent()), en), +h16: Kn.Reads(Kn.At{n, us, vs, cs, bs}, 0, 16, S.Bytes(a)), +h54: Kn.Reads(Kn.At{n, us, vs, cs, bs}, 0, 54, ba), +g: {Rc.Range(i, ri, en) == One.r(e) : Bool},
@@ -321,8 +364,15 @@ def one(+e: One, +n: U32, +us: Le.Sets(), +vs: List<&2, U32>, +cs: St.Stores(), 
     case One{+r, +k, +m, +c, +fl, +fh, +fw}:
       Rc.record(r, k, n, us, vs, cs, bs, rel, i, ri, en, ba, S.Bytes(a), fl, fh, fw, fi, ro, o, er, e1, e2, h16, h54, g, named(r, k, i, ba, cs, bs, a, a0, sz, m, c, fl, fh, fw, f, h, l0, w))
 
+def end.up(es: Ones(), +a: Nat, +a0: Nat, +h: Gc.Le(a0, a)) -> Gc.Le(a0, All.end(es, a)):
+  match es:
+    case Nil{}:
+      h
+    case Con{+e, +rest}:
+      end.up(rest, Next(e, a), a0, next.up(e, a, a0, h))
+
 # LAW: the records of all entries
-def all(es: Ones(), +n: U32, +us: Le.Sets(), +vs: List<&2, U32>, +cs: St.Stores(), +bs: Mm.Buffers, +rel: U32, +i: U32, +ri: U32, +en: U32, +ba: U32, +a: Nat, +a0: Nat, +sz: Nat, +g: Big(bs, sz), +f: {N.fits(Nu.n30(), sz) == True{} : Bool}, +i16: W.In(bs, 0, 16), +l0: Gc.Le(a0, a), +fi: Kn.Fine(Kn.At{n, us, vs, cs, bs}),
+def all(es: Ones(), +n: U32, +us: Le.Sets(), +vs: List<&2, U32>, +cs: St.Stores(), +bs: Mm.Buffers, +rel: U32, +i: U32, +ri: U32, +en: U32, +ba: U32, +a: Nat, +a0: Nat, +sz: Nat, +g: Big(bs, sz), +f: {N.fits(Nu.n30(), sz) == True{} : Bool}, +i16: W.In(bs, 0, 16), +l0: Gc.Le(a0, a), +l3: Gc.Le(All.end(es, a), Nat.add(48n, a0)), +fi: Kn.Fine(Kn.At{n, us, vs, cs, bs}),
   +er: Kn.Ev(Kn.At{n, us, vs, cs, bs}, G.V(G.Rel()), rel), +e1: Kn.Ev(Kn.At{n, us, vs, cs, bs}, G.V(G.Ripe()), ri), +e2: Kn.Ev(Kn.At{n, us, vs, cs, bs}, G.V(G.Ent()), en), +h16: Kn.Reads(Kn.At{n, us, vs, cs, bs}, 0, 16, S.Bytes(a)), +h54: Kn.Reads(Kn.At{n, us, vs, cs, bs}, 0, 54, ba),
   sl: Slots(es, i, rel, bs, a, sz), fo: Found(es, i, ri, en, ba, cs, bs, a0)) -> Kn.Does(Code(es, i), Kn.At{n, us, vs, cs, bs}, Kn.At{n, All.vars(es, ba, i, us), vs, All(es, rel, i, a, cs), bs}):
   match es fi sl fo:
@@ -334,9 +384,9 @@ def all(es: Ones(), +n: U32, +us: Le.Sets(), +vs: List<&2, U32>, +cs: St.Stores(
       +us1 = One.vars(e, ba, i, us)
       Kn.seq(G.Record(i), Code(rest, U32.inc(i)), n, vs, bs, us, cs, us1, cs1, Kn.At{n, All.vars(rest, ba, U32.inc(i), us1), vs, All(rest, rel, U32.inc(i), Next(e, a), cs1), bs},
         one(e, n, us, vs, cs, bs, rel, i, ri, en, ba, a, a0, sz, (r, (ok, t)), ro, o, er, e1, e2, h16, h54, q, f, h, l0, w),
-        all(rest, n, us1, vs, cs1, bs, rel, U32.inc(i), ri, en, ba, Next(e, a), a0, sz, g, f, i16, next.up(e, a, a0, l0), (r, (one.ok(e, ba, i, us, ok), Sc.there.over(One.recs(e, rel, i, a), cs, bs, one.there(e, bs, rel, i, a, ro), t))),
+        all(rest, n, us1, vs, cs1, bs, rel, U32.inc(i), ri, en, ba, Next(e, a), a0, sz, g, f, i16, next.up(e, a, a0, l0), l3, (r, (one.ok(e, ba, i, us, ok), Sc.there.over(One.recs(e, rel, i, a), cs, bs, one.there(e, bs, rel, i, a, ro), t))),
           var.kept(e, n, us, vs, cs, cs1, bs, ba, i, G.Rel(), rel, {==}, er), var.kept(e, n, us, vs, cs, cs1, bs, ba, i, G.Ripe(), ri, {==}, e1), var.kept(e, n, us, vs, cs, cs1, bs, ba, i, G.Ent(), en, {==}, e2), hp.kept(e, rel, i, a, cs, bs, o, h16), reg.kept(e, rel, i, a, cs, bs, ba, o, h54),
-          sr, found.kept(rest, e, rel, i, U32.inc(i), a, a0, sz, ri, en, ba, cs, bs, f, h, l0, wr)))
+          sr, found.kept(rest, e, rel, i, U32.inc(i), a, a0, sz, ri, en, ba, cs, bs, f, h, l0, K.le.trans(Next(e, a), All.end(rest, Next(e, a)), Nat.add(48n, a0), end.up(rest, Next(e, a), Next(e, a), K.le.refl(Next(e, a))), l3), wr)))
 
 # eight of them are the row of records that Jumps runs
 def eight.is(+e0: One, +e1: One, +e2: One, +e3: One, +e4: One, +e5: One, +e6: One, +e7: One) -> {G.Each(~(i => G.Record(i)), G.Entries(), 0) == Code([e0, e1, e2, e3, e4, e5, e6, e7], 0) : Sh.Code}:

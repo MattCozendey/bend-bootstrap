@@ -36,10 +36,10 @@ import ./lanes_boots_host.bend as Bh
 
 # As B.Near, but the words 46 to 49 may change: Wait.shader counts its dispatches there and keeps the words 4 and 5 while it asks, and no program reads them
 def Near(+keep: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
-  Gc.And({Me.Read(v, 0, 0) == Me.Read(u, 0, 0) : Maybe<&2, U32>}, Gc.And(Gc.Alt({keep == False{} : Bool}, Gc.And(S.Words.both(2n, v, 0, 3n, u, 0, 3n), S.Control.is(u, 5, 0))),
+  Gc.And({Me.Read(v, 0, 0) == Me.Read(u, 0, 0) : Maybe<&2, U32>}, Gc.And(Gc.Alt({keep == False{} : Bool}, Gc.And(S.Words.both(2n, v, 0, 3n, u, 0, 3n), Gc.And(S.Control.is(u, 5, 0), B.Same.size(v, u, 1)))),
     Gc.And(Gc.And(S.Words.both(18n, v, 0, 16n, u, 0, 16n), Gc.And(S.Words.both(3n, v, 0, 35n, u, 0, 35n), Gc.And(S.Words.both(7n, v, 0, 39n, u, 0, 39n), S.Words.both(Nat.sub(Sl.Slice.links(two), 50n), v, 0, 50n, u, 0, 50n)))),
-      Gc.And(Gc.And(B.Pages.near(v, u, 34, 1), B.Pages.near(v, u, 38, 2)), Gc.And(S.Words.both(4n, v, 0, Nat.add(Sl.Slice.links(two), 96n), u, 0, Nat.add(Sl.Slice.links(two), 96n)),
-        Gc.And(B.Memory.near(v, u), Gc.And(B.Grown(v, u, 2), {Mm.Buffers.at(v, 3) == Mm.Buffers.at(u, 3) : Maybe<&2, Mm.Buffer>})))))))
+      Gc.And(Gc.And(B.Memory.pages(Unit, v, u), B.Pages.near(v, u, 38, 2)), Gc.And(S.Words.both(4n, v, 0, Nat.add(Sl.Slice.links(two), 96n), u, 0, Nat.add(Sl.Slice.links(two), 96n)),
+        Gc.And(B.Memory.near(two, v, u), Gc.And(B.Grown(v, u, 2), {Mm.Buffers.at(v, 3) == Mm.Buffers.at(u, 3) : Maybe<&2, Mm.Buffer>})))))))
 
 # The way
 # -------
@@ -191,11 +191,20 @@ def part(n: Nat, +m: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +i: Nat, +j: Nat, +le:
       ((%Equal.sym(Nat, Nat.add(Nat.add(i, j), p), Nat.add(i, Nat.add(j, p)), K.add.assoc(i, j, p)) : {Me.Read(v, 0, Gr.U(_)) == Me.Read(u, 0, Gr.U(_)) : Maybe<&2, U32>};
         Bh.both.at(m, Nat.add(j, p), v, 0, i, u, K.le.lt(Nat.add(j, p), m, l), w)), part(p, m, v, u, i, j, K.lt.weak(Nat.add(j, p), m, K.le.lt(Nat.add(j, p), m, l)), w))
 
+def pages(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, h: B.Memory.pages(B.Told.all(two, v), v, u)) -> B.Memory.pages(Unit, v, u):
+  match h:
+    case Inl{+a}:
+      Inl{a}
+    case Inr{Tuple{+e, Inl{Tuple{+s, _}}}}:
+      Inr{(e, Inl{(s, Unit{})})}
+    case Inr{Tuple{+e, Inr{+o}}}:
+      Inr{(e, Inr{o})}
+
 # LEMMA: the lanes change less between two steps
 def near(+keep: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, n: B.Near(keep, two, v, u)) -> Near(keep, two, v, u):
-  (a, (b, ((c1, (c2, +c3)), r))) = n
+  (a, (b, ((c1, (c2, +c3)), ((p1, p2), r)))) = n
   +m = Nat.sub(Sl.Slice.links(two), 39n)
-  (a, (b, ((c1, (c2, (part(7n, m, v, u, 39n, 0n, {==}, c3), part(Nat.sub(Sl.Slice.links(two), 50n), m, v, u, 39n, 11n, K.le.refl(m), c3)))), r)))
+  (a, (b, ((c1, (c2, (part(7n, m, v, u, 39n, 0n, {==}, c3), part(Nat.sub(Sl.Slice.links(two), 50n), m, v, u, 39n, 11n, K.le.refl(m), c3)))), ((pages(two, v, u, p1), p2), r))))
 
 def Goes(+p: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step) -> B.Later():
   keep => o => xs => z => v => Way(p, d, g, fx, s, keep, o, xs, z, v)

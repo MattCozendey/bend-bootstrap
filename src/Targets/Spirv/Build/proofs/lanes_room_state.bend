@@ -115,13 +115,19 @@ def regs.go(+y: Rt.Layout, +q: Ss.Fix, +ck: Maybe<&2, Ss.Call>, +l: Nat, +r: Gc.
     case Tuple{+c, k}:
       Inr{(p, Inr{(%Equal.sym(Maybe<&2, Ss.Call>, ck, Some{c}, k) : Em.First(q, _, r2); Unit{})})}
 
+def spares.some(+y: Rt.Layout, +ck: Maybe<&2, Ss.Call>, +m: H.Mem(), +m2: H.Mem(), h: Some.call(ck)) -> Tu.Spares(ck, y, m, m2):
+  match h:
+    case Tuple{+c, k}:
+      %Equal.sym(Maybe<&2, Ss.Call>, ck, Some{c}, k) : Tu.Spares(_, y, m, m2)
+      Unit{}
+
 # LEMMA: the clause on the memory, for the cells behind the turn. u and w: the buffers around the records of the lane, bs: any
-def memory(+g: N.Prog, +q: Ss.Fix, +rs: Re.Recs(), +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: Lanes(), +l: Nat, +s: S.Space, +e: Nat, +nx: Nt.Wd, +u: Mm.Buffers, +w: Mm.Buffers, +bs: Mm.Buffers, +mo: U32, +ck: Maybe<&2, Ss.Call>, +lay: Gc.Layout.fine(N.Prog.layout(g)), +of: Ap.Of(ss, l, s), hk: Some.call(ck),
+def memory(+g: N.Prog, +q: Ss.Fix, +rs: Re.Recs(), +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: Lanes(), +l: Nat, +s: S.Space, +e: Nat, +nx: Nt.Wd, +u: Mm.Buffers, +w: Mm.Buffers, +bs: Mm.Buffers, +mo: U32, +ck: Maybe<&2, Ss.Call>, +lay: Gc.Layout.fine(N.Prog.layout(g)), +of: Ap.Of(ss, l, s), +hk: Some.call(ck),
   pa: Mg.Paged(N.Prog.layout(g), Go.Space.regs(Ro2.Grown(s, e, nx))), +h: S.Cells.fine(N.Prog.layout(g), S.Cells{m, shown, notes, ss}), r: Re.Recs.now(rs, S.Cells{m, shown, notes, ss}, u, w), now: N.Memory.now(g, q, S.Cells{m, shown, notes, ss}, bs, mo, ck)) -> N.Memory.now(g, q, Ro2.Now(rs, S.Cells{m, shown, notes, ss}, l, s, e, nx), bs, mo, ck):
   +y = N.Prog.layout(g)
   +s2 = Ro2.Grown(s, e, nx)
   Go.called(g, q, l, m, shown, notes, ss, S.Puts.on(To.Puts(rs), S.Puts.on(Ro2.Zeros(Ro2.First(s)), m)), notes, s, s2, 0n, bs, bs, mo, ck, lay, h, of, grown.same(s, e, nx), regs.go(y, q, ck, l, Go.Space.regs(s), Go.Space.regs(s2), hk, pa),
-    wrote(y, rs, S.Cells{m, shown, notes, ss}, u, w, m, l, s, r), Go.had.refl(notes), Gs.links.refl(Tu.Marks(), bs, N.Prog.two(g)), Gs.quiet.refl(y, notes, ss, bs), now)
+    wrote(y, rs, S.Cells{m, shown, notes, ss}, u, w, m, l, s, r), Go.had.refl(notes), spares.some(y, ck, m, S.Puts.on(To.Puts(rs), S.Puts.on(Ro2.Zeros(Ro2.First(s)), m)), hk), Gs.links.refl(Tu.Marks(), bs, N.Prog.two(g)), Gs.quiet.refl(y, notes, ss, bs), now)
 
 # The pages
 # ---------
@@ -191,7 +197,7 @@ def moved(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +m: H.Mem(), 
       +li = {Rm.sames(E.Marks(), g, l, rs, ls, Nil{}, cs, cs2, u, w, st, mi, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))), Rm.held.somes(g, q, m, u, c, b, hd)) : E.Links.same(E.Marks(), u, w, N.Prog.two(g))}
       (b, (E.check(g, q, m, shown, ns, ss, w, c, b, E.stays(g, q, m, m, u, w, c, b, Nil{}, li, up, Unit{}, Unit{}, (Nil{}, ({==}, Unit{})), hd)),
         (k, ((n, (Wo.first(g, l, rs, ls, Nil{}, cs, cs2, u, w, st, mi, G.At.hole(), S.Bytes(n), {==}, hl), hh)), (Wo.first(g, l, rs, ls, Nil{}, cs, cs2, u, w, st, mi, G.At.last(), 0, {==}, la), (Rm.rests.link(ss, g, l, rs, ls, Nil{}, cs, cs2, u, w, st, mi, mo, Some{c}, b, rs1), (Rm.room.link(ss, g, l, rs, ls, Nil{}, cs, cs2, u, w, st, mi, c, b, rm),
-          Tu.told.go(g, c, m, shown, ns, ss, m, shown, ns, ss, u, w, b, to, Tu.link.top(u, w, N.Prog.two(g), li), Rm.region.of(g, l, rs, ls, Nil{}, m, shown, ns, ss, cs2, u, w, c, b, mo, Rm.step.last(g, l, rs, ls, Nil{}, m, shown, ns, ss, cs2, u, w, st), Tu.held.old(g, q, m, u, c, b, hd), He.known(g, l, rs, ls, Nil{}, cs, cs2, u, w, st, re), k), {==}))))))))
+          Tu.told.go(g, c, m, shown, ns, ss, m, shown, ns, ss, u, w, mo, b, to, Tu.link.top(u, w, N.Prog.two(g), li), Rm.region.of(g, l, rs, ls, Nil{}, m, shown, ns, ss, cs2, u, w, c, b, mo, Rm.step.last(g, l, rs, ls, Nil{}, m, shown, ns, ss, cs2, u, w, st), Tu.held.old(g, q, m, u, c, b, hd), He.known(g, l, rs, ls, Nil{}, cs, cs2, u, w, st, re), k), {==}))))))))
 
 def moved.now(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +m: H.Mem(), +shown: H.Spots(), +ns: H.Spots(), +ss: Lanes(), +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +st: Re.Step(g, l, rs, ls, Nil{}, S.Cells{m, shown, ns, ss}, cs2, u, w), +mi: Re.Links.miss(ls), +re: N.Cells.real(N.Prog.layout(g), u, S.Cells{m, shown, ns, ss}), up: E.Ends.up(u, w), +q: Ss.Fix, +mo: U32, +ck: Maybe<&2, Ss.Call>, hk: Some.call(ck), +h: N.Memory.now(g, q, S.Cells{m, shown, ns, ss}, u, mo, ck)) -> N.Memory.now(g, q, S.Cells{m, shown, ns, ss}, w, mo, ck):
   match hk:

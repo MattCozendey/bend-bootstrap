@@ -32,23 +32,23 @@ import ./lanes_lane.bend as La
 
 # those of Back.go: Words of back_text.bend
 type Olds is Data:
-  Olds{la: U32, pk: U32, so: U32, wk: U32, ep: U32, md: U32, gd: U32, ho: U32, ec: U32, us: U32, fu: U32, aw: U32, b0: U32, b1: U32, b2: U32, b3: U32, b4: U32, b5: U32, st: U32, sa: U32, li: U32, r16: U32, r18: U32, sl: U32, ol: U32, ga: U32, r20: U32, r22: U32, r23: U32, r24: U32, r26: U32, r27: U32, f0: U32, f1: U32, f2: U32, f3: U32}
+  Olds{qs: U32, la: U32, pk: U32, so: U32, wk: U32, ep: U32, md: U32, gd: U32, ho: U32, ec: U32, us: U32, fu: U32, aw: U32, b0: U32, b1: U32, b2: U32, b3: U32, b4: U32, b5: U32, st: U32, sa: U32, li: U32, r16: U32, r18: U32, sl: U32, ol: U32, ga: U32, r20: U32, r22: U32, r23: U32, r24: U32, r26: U32, r27: U32, f0: U32, f1: U32, f2: U32, f3: U32}
 
 def Words(o: Olds) -> V.Cells():
   match o:
-    case Olds{+la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
-      Y.Words(la, pk, so, wk, ep, md, gd, ho, ec, us, fu, aw, b0, b1, b2, b3, b4, b5, st, sa, li, r16, r18, sl, ol, ga, r20, r22, r23, r24, r26, r27, f0, f1, f2, f3)
+    case Olds{+qs, +la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
+      Y.Words(qs, la, pk, so, wk, ep, md, gd, ho, ec, us, fu, aw, b0, b1, b2, b3, b4, b5, st, sa, li, r16, r18, sl, ol, ga, r20, r22, r23, r24, r26, r27, f0, f1, f2, f3)
 
 # and after it
 def Words.back(o: Olds) -> V.Cells():
   match o:
-    case Olds{+la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
-      Y.Words(0, 0, 0, 0, U32.add(ep, 1), G.Mode.off(), 0, 0, 0, 0, 0, 0, b0, b1, b2, b3, b4, b5, U32.add(st, 1), G.Start.bytes(), G.Lim.bytes(), G.Start.bytes(), G.Lim.bytes(), G.Old.bytes(), G.Old.bytes(), 0, b2, b3, 0, b4, b5, 0, b0, 0, b1, 1920)
+    case Olds{+qs, +la, +pk, +so, +wk, +ep, +md, +gd, +ho, +ec, +us, +fu, +aw, +b0, +b1, +b2, +b3, +b4, +b5, +st, +sa, +li, +r16, +r18, +sl, +ol, +ga, +r20, +r22, +r23, +r24, +r26, +r27, +f0, +f1, +f2, +f3}:
+      Y.Words(0, 0, 0, 0, 0, U32.add(ep, 1), G.Mode.off(), 0, 0, 0, 0, 0, 0, b0, b1, b2, b3, b4, b5, U32.add(st, 1), G.Start.bytes(), G.Lim.bytes(), G.Start.bytes(), G.Lim.bytes(), G.Old.bytes(), G.Old.bytes(), 0, b2, b3, 0, b4, b5, 0, b0, 0, b1, 1920)
 
 # the function of the call
 def Olds.fn(o: Olds) -> U32:
   match o:
-    case Olds{_, _, _, _, _, _, _, _, _, _, _, _, _, b1, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}:
+    case Olds{_, _, _, _, _, _, _, _, _, _, _, _, _, _, b1, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}:
       b1
 
 # as Areas of back_text.bend, and 3: the first words of the memory, where the collector finds how many entries there are (128) and how many words it may keep (2046)

@@ -85,7 +85,7 @@ def runs(+ix: Far(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: 
 # who leaves has the word 4
 def four(+g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +es: Le.Es(), +r: Nc.Beside, +fs: S.Frames(), +id: Nat, +cs: S.Cells, +p: S.Space, +v: Mm.Buffers, h: N.Lane.leaves(g, l, own, es, r, fs, id, cs, p, v)) -> S.Link.is(v, N.Prog.two(g), 17, 4):
   match h:
-    case (_, (_, (_, (_, (_, (_, (_, (_, (a, _))))))))):
+    case (_, (_, (_, (_, (_, (_, (_, (_, ((a, _), _))))))))):
       a
 
 def leaves.at(-P: Type, +g: N.Prog, +b: U32, +e: U32, +l: Nat, +own: Maybe<&2, S.Own>, pt: S.Point, +es: Le.Es(), +said: Le.Ids(), +cs: S.Cells, +yb: Mm.Buffers, +sm: Sw.Small(N.Prog.two(g)), +w: Works.word(l, N.Prog.two(g), yb), h: N.Task.leaves(g, b, e, said, cs, yb, S.Task{own, S.Hand.leaves{l}, pt, es})) -> P:

@@ -53,7 +53,7 @@ def Rests.law() -> Type:
 
 # the law of one turn behind a call, for any number of turns
 def Uses.law() -> Type:
-  @+z: X.Fixed -> @+s: Fl.Step -> L.Legal(z, s) -> @+n: Nat -> Ca.Uses(n, X.Fixed.g(z), s)
+  @+z: X.Fixed -> @+s: Fl.Step -> L.Legal(z, s) -> @+n: Nat -> Ca.Uses(n, X.Fixed.g(z), X.Fixed.x(z), s)
 
 # The counts
 # ----------
@@ -228,7 +228,7 @@ def counts.then(left: Maybe<&2, Nat>, +c: Maybe<&2, Nat>, +z: X.Fixed, +s: Fl.St
 def Ran(+z: X.Fixed, +b: Bool, +c: Maybe<&2, Nat>, +p: Nat, +o: B.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers) -> Type:
   Sigma<Nat, k => X.Under(c, p, k) & Ov.Out(z, b, k, o, s, xs, m, cs)>
 
-def ran(+z: X.Fixed, +b: Bool, +c: Maybe<&2, Nat>, +p: Nat, +o: B.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, +n: U32, uses: @+i: Nat -> Ca.Uses(i, X.Fixed.g(z), s), +co: B.Code.there(X.Fixed.g(z), X.Fixed.x(z), cs), +sz: Ov.Sized(z, cs), lw: Ov.Once(o, z, s, xs), +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +le: Gc.Le(1n+U32.to_nat(n), m), r2: S.Control.is(cs, 2, n),
+def ran(+z: X.Fixed, +b: Bool, +c: Maybe<&2, Nat>, +p: Nat, +o: B.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, +n: U32, uses: @+i: Nat -> Ca.Uses(i, X.Fixed.g(z), X.Fixed.x(z), s), +co: B.Code.there(X.Fixed.g(z), X.Fixed.x(z), cs), +sz: Ov.Sized(z, cs), lw: Ov.Once(o, z, s, xs), +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +le: Gc.Le(1n+U32.to_nat(n), m), r2: S.Control.is(cs, 2, n),
   r4: {Me.Read(cs, 3, 4) == Some{Gr.U(N.Prog.two(X.Fixed.g(z)))} : MU()}, h: X.Middle(True{}, b, c, p, z, o, s, xs, cs)) -> Ran(z, b, c, p, o, s, xs, m, cs):
   match uses lw h:
     case fu w Inl{Tuple{+k, Tuple{u, Inl{Tuple{+wd, x}}}}}:

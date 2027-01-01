@@ -254,7 +254,7 @@ def told() -> Se.Cells.told(Nums(), Marks(), Bs(), Cs()):
 # THE STATE: all that Arrives says
 def arrives() -> B.Arrives(Ro.Prog(), Ro.Fix(), Begin(), Ro.Cpu(6), Bs()):
   (Call(), ((0n, {==}), (Unit{}, (({==}, {==}), (at(0, 0, {==}), ((at(480, 0, {==}), at(481, 0, {==})), (Mem(), (Root(), (Ro.Bottom(),
-    (call(), ((cells(), (places(), told())), ((order(), ({==}, (24n, ({==}, ({==}, {==}))))), (((18n, ({==}, ({==}, {==}))), ({==}, Unit{})), (({==}, (Nil{}, (Unit{}, Unit{}))), ({==}, ({==}, {==}))))))))))))))))
+    (call(), ((cells(), (places(), told())), ((order(), (({==}, (0n, ({==}, ({==}, {==})))), (0, (at(433, 0, {==}), ({==}, {==}))))), (((18n, ({==}, ({==}, {==}))), ({==}, Unit{})), (({==}, (Nil{}, (Unit{}, Unit{}))), ({==}, ({==}, {==}))))))))))))))))
 
 # and it came there with no step since then
 def came() -> B.Came(True{}, Ro.Prog(), Ro.Fix(), Begin(), Ro.Cpu(6), Bs()):

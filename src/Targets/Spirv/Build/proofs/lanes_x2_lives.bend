@@ -43,6 +43,7 @@ import ./lanes_four.bend as R
 import ./lanes_x2.bend as X
 import ./lanes_x2_one.bend as O
 import ./lanes_x2_reserve.bend as Rv
+import ./lanes_bound.bend as Bo
 import ./lanes_x2_laws.bend as L
 
 # The session with the answers that it uses
@@ -142,7 +143,7 @@ def limit.join(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +i: T.Byt
       +us = {An.used(rs, An.reqs(tr)) : X.Bs()}
       +l = {Fs.Flow.words(k, p, i, us) : Nat}
       +m = {Nat.max(Fs.Prog.room(p, i, us), U32.to_nat(262144)) : Nat}
-      Tuple{Rm.Bounds(l, m), Tuple{l, Tuple{m, Tuple{{==}, Tuple{(%Equal.sym(Nat, U32.to_nat(Sv.Spirv.most(pages)), Ls.Pages(pages), Dp.most.to_nat(pages)) : Gc.And(Gc.Lim.grants(Tune.layout(), Rm.Bounds(l, m), _, Nil{}), Rv.Leaves(Rm.Bounds(l, m), _)); Tuple{Rm.grants(~Lyt.memory, l, m, Ls.Pages(pages), big), Rv.room(l, m, Ls.Pages(pages), more)}),
+      Tuple{Rm.Bounds(l, m), Tuple{l, Tuple{m, Tuple{{==}, Tuple{(%Equal.sym(Nat, U32.to_nat(Sv.Spirv.most(pages)), Ls.Pages(pages), Dp.most.to_nat(pages)) : Gc.And(Gc.Lim.grants(Tune.layout(), Rm.Bounds(l, m), _, Nil{}), Bo.Leaves(Rm.Bounds(l, m), _)); Tuple{Rm.grants(~Lyt.memory, l, m, Ls.Pages(pages), big), Rv.room(l, m, Ls.Pages(pages), more)}),
         lives(X.Joined(n, ds, hs), i, rs, b, tr, l, m, Equal.trans(Nt.End, Fs.Flow.run(b, X.Joined(n, ds, hs), i, us), Fs.Flow.run(k, p, i, us), Nu.Trace.end(tr), g, e), w, Be.room(~Tune.limits(), p, i, us))}}}}}
 
 def limit.at(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hk: Pr.Homes.are_ok(~Tune.limits(), n, ds, hs), +ok: {Fs.Prog.is_ok(R.Prog(n, ds, hs)) == True{} : Bool}, +i: T.Bytes(), +rs: X.Bs(), +pages: Word(64n), +ns: List<&2, Nat>, +tr: Se3.Session.Trace,

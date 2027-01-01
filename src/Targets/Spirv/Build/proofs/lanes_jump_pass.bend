@@ -20,6 +20,7 @@ import ../../../../Compiler/Flow/spec.bend as Fs
 import ./lanes_state.bend as T
 import ./lanes_tasks_above.bend as B
 import ./lanes_tasks_entries.bend as E
+import ./lanes_blank.bend as Bl
 import ./lanes_tasks_steps.bend as G
 import ./lanes_offer_real.bend as Of
 import ./lanes_jump_tasks.bend as J
@@ -344,7 +345,7 @@ def entries(es: J.Entries(), +n: Nat, +bs: P.Bls(), +s: Fl.Step, +c: Ss.Call, +d
       (l, (e, r)) = h
       (l, (entry(x, bs, s, c, d, a, b, e), entries(rest, T.Entry.depth(x), bs, s, c, d, a, b, r)))
 
-def comes.if(+bs: P.Bls(), +o: T.Offer, +fs: P.Fs(), +c: Ss.Call, +d: Ss.Call, +a: {Ss.Call.step(bs, c) == Ss.Call.step(bs, d) : Fl.Step}, +b: P.Over(T.Call.frames(d), T.Call.frames(c)), +n: {J.Call.gives(c) == False{} : Bool}, f: T.Offer.fine(bs, o),
+def comes.if(+bs: P.Bls(), +o: T.Offer, +fs: P.Fs(), +c: Ss.Call, +d: Ss.Call, +a: {Ss.Call.step(bs, c) == Ss.Call.step(bs, d) : Fl.Step}, +b: P.Over(T.Call.frames(d), T.Call.frames(c)), +n: {J.Call.gives(c) == False{} : Bool}, f: T.Offer.comes(bs, o),
   h: Either<{T.Point.call{c} == T.Point.call{T.Offer.enter(o, fs)} : T.Point}, T.Comes.above(bs, T.Beside.go(T.Offer.beside(o), fs), Ss.Call.step(bs, c), Nc.Beside.frames(T.Offer.beside(o), fs)) & T.On(T.Call.frames(c), Nc.Beside.frames(T.Offer.beside(o), fs))>) -> G.OwnIn(bs, o, fs, T.Point.call{d}):
   match h:
     case Inl{+e}:
@@ -362,7 +363,7 @@ def comes(own: Maybe<&2, T.Own>, +bs: P.Bls(), +s: Fl.Step, +c: Ss.Call, +d: Ss.
       %a : T.Comes(bs, s, _)
       h
     case Some{T.Own{_, +o, +fs}}:
-      comes.some(bs, o, fs, c, d, a, b, n, h)
+      Inr{comes.some(bs, o, fs, c, d, a, b, n, Bl.works(bs, o, fs, T.Point.call{c}, +z => Fi.gives.bare(bs, o, fs, c, n, z), h))}
 
 # FACT: the task is as fine at d
 def fine(+bs: P.Bls(), +s: Fl.Step, +own: Maybe<&2, T.Own>, +l: Nat, +c: Ss.Call, +d: Ss.Call, +es: J.Entries(), k: T.Task.fine(bs, s, T.Task{own, T.Hand.runs{l}, T.Point.call{c}, es}), +a: {Ss.Call.step(bs, c) == Ss.Call.step(bs, d) : Fl.Step},

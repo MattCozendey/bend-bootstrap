@@ -211,7 +211,7 @@ def mats(+two: Nat, +n: Nat, +hs: L.Hs(), +m: Mm.Buffers, +z: Mm.Buffers, +w: Mm
 def sim(+host: Bool, +two: Nat, +n: Nat, +hs: L.Hs(), +x: U32, +m: Mm.Buffers, +v: Mm.Buffers, +z: Mm.Buffers, +w: Mm.Buffers, +as: {F.Asked(v) == True{} : Bool}, k: Keep(Sl.Slice.size(two), m, z), z0: S.Control.is(z, 0, 0), z4: S.Control.is(z, 4, x), z5: S.Control.is(z, 5, 0),
   w4: S.Control.is(w, 4, x), w5: S.Control.is(w, 5, 0), e1: F.Word.same(m, z, 1), +s0: F.Size.same(m, z, 0), a3: {Mm.Buffers.at(z, 3) == Mm.Buffers.at(m, 3) : Mbu()}, t1: {Sa.Words.of(Mm.Buffers.at(z, 1)) == Sa.Words.of(Mm.Buffers.at(m, 1)) : Sa.Ws()},
   t2: {Sa.Words.of(Mm.Buffers.at(z, 2)) == Sa.Words.of(Mm.Buffers.at(m, 2)) : Sa.Ws()}, pg: F.Pages.like(host, z, w), l1: Sa.Less(z, w, 1), l2: Sa.Less(z, w, 2), p: N.Break.puts(v, w, two), h: L.Sim(host, two, n, False{}, Con{w, hs}, m, v)) -> L.Sim(host, two, n, True{}, hs, z, w):
-  (p0, st) = p
+  (p0, sq) = p
   (+y, p1) = p0
   (w1, p2) = p1
   (_, p3) = p2
@@ -222,6 +222,7 @@ def sim(+host: Bool, +two: Nat, +n: Nat, +hs: L.Hs(), +x: U32, +m: Mm.Buffers, +
   (_, p8) = p7
   (+g1, p9) = p8
   (+g2, b3) = p9
+  (st, _) = sq
   (ws, h1) = h
   (_, h2) = h1
   (mt, +fx) = h2

@@ -121,9 +121,9 @@ def less(x: U32) -> {U32.is_lt(0, x) == U32.is_ne(x, 0) : Bool}:
 # The end of the turn
 # -------------------
 
-# the operation left the status q in control, and the variables ys: the machine runs on when q is 0
+# the operation left the status q in control, and the variables ys: the machine runs on with the status 0, or it stops
 def Fits(+ys: Vs(), +q: U32) -> Data:
-  Gc.Alt(Gc.And({q == 0 : U32}, S.Vars.has(ys, Ma.Run(), 1)), Gc.And({U32.is_eq(q, 0) == False{} : Bool}, S.Vars.has(ys, Ma.Run(), 0)))
+  Gc.Alt(Gc.And({q == 0 : U32}, S.Vars.has(ys, Ma.Run(), 1)), S.Vars.has(ys, Ma.Run(), 0))
 
 # more: there were turns left, l of them
 def Ends(more: Bool, +l: U32, +r: U32, +ws: Vs()) -> Data:
@@ -164,12 +164,12 @@ def ends(+l: U32, +r: U32, +ys: Vs(), +y: Mm.Buffers, +z: Me.St, +hl: S.Vars.has
   ends.of(l, r, ys, z, hl, hr, Pc.comes(2n, Ma.Tested(Ks.Turn.tail()), 0, 0, 0, [Ma.Left(), Ma.Run()], ys, ys, y, z, h, {==}, To.kept.all([Ma.Left(), Ma.Run()], ys)))
 
 def ran.zero(more: Bool, +l: U32, +ws: Vs(), +e: {U32.is_ne(l, 0) == more : Bool}, h: Ends(more, l, 1, ws)) ->
-  Gc.Alt(Gc.And(S.Yes(U32.is_eq(0, 0) && U32.is_lt(0, l)), Gc.And(S.Vars.has(ws, Ma.Run(), 1), S.Vars.has(ws, Ma.Left(), U32.sub(l, 1)))), Gc.And(S.Yes(Bool.not(U32.is_eq(0, 0) && U32.is_lt(0, l))), S.Vars.has(ws, Ma.Run(), 0))):
+  Gc.Alt(Gc.And(S.Yes(U32.is_eq(0, 0) && U32.is_lt(0, l)), Gc.And(S.Vars.has(ws, Ma.Run(), 1), S.Vars.has(ws, Ma.Left(), U32.sub(l, 1)))), S.Vars.has(ws, Ma.Run(), 0)):
   match more:
     case True{}:
       Inl{(Equal.trans(Bool, U32.is_lt(0, l), U32.is_ne(l, 0), True{}, less(l), e), h)}
     case False{}:
-      Inr{((%Equal.sym(Bool, U32.is_lt(0, l), False{}, Equal.trans(Bool, U32.is_lt(0, l), U32.is_ne(l, 0), False{}, less(l), e)) : S.Yes(Bool.not(_)); {==}), h)}
+      Inr{h}
 
 def ends.run(more: Bool, +l: U32, +ws: Vs(), h: Ends(more, l, 0, ws)) -> S.Vars.has(ws, Ma.Run(), 0):
   match more h:
@@ -178,18 +178,18 @@ def ends.run(more: Bool, +l: U32, +ws: Vs(), h: Ends(more, l, 0, ws)) -> S.Vars.
     case False{} r:
       r
 
-def ran.stop(+l: U32, +q: U32, +ws: Vs(), +n: {U32.is_eq(q, 0) == False{} : Bool}, h: Ends(U32.is_ne(l, 0), l, 0, ws)) ->
-  Gc.Alt(Gc.And(S.Yes(U32.is_eq(q, 0) && U32.is_lt(0, l)), Gc.And(S.Vars.has(ws, Ma.Run(), 1), S.Vars.has(ws, Ma.Left(), U32.sub(l, 1)))), Gc.And(S.Yes(Bool.not(U32.is_eq(q, 0) && U32.is_lt(0, l))), S.Vars.has(ws, Ma.Run(), 0))):
-  Inr{((%Equal.sym(Bool, U32.is_eq(q, 0), False{}, n) : S.Yes(Bool.not(_ && U32.is_lt(0, l))); {==}), ends.run(U32.is_ne(l, 0), l, ws, h))}
+def ran.stop(+l: U32, +q: U32, +ws: Vs(), h: Ends(U32.is_ne(l, 0), l, 0, ws)) ->
+  Gc.Alt(Gc.And(S.Yes(U32.is_eq(q, 0) && U32.is_lt(0, l)), Gc.And(S.Vars.has(ws, Ma.Run(), 1), S.Vars.has(ws, Ma.Left(), U32.sub(l, 1)))), S.Vars.has(ws, Ma.Run(), 0)):
+  Inr{ends.run(U32.is_ne(l, 0), l, ws, h)}
 
 def ran.of(+l: U32, +q: U32, +ys: Vs(), +y: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +hl: S.Vars.has(ys, Ma.Left(), l), f: Fits(ys, q), +h: Pc.Ran(Ma.Tested(Ks.Turn.tail()), 0, 0, 0, ys, y, Me.St{ws, u})) ->
-  Gc.Alt(Gc.And(S.Yes(U32.is_eq(q, 0) && U32.is_lt(0, l)), Gc.And(S.Vars.has(ws, Ma.Run(), 1), S.Vars.has(ws, Ma.Left(), U32.sub(l, 1)))), Gc.And(S.Yes(Bool.not(U32.is_eq(q, 0) && U32.is_lt(0, l))), S.Vars.has(ws, Ma.Run(), 0))):
+  Gc.Alt(Gc.And(S.Yes(U32.is_eq(q, 0) && U32.is_lt(0, l)), Gc.And(S.Vars.has(ws, Ma.Run(), 1), S.Vars.has(ws, Ma.Left(), U32.sub(l, 1)))), S.Vars.has(ws, Ma.Run(), 0)):
   match f:
     case Inl{Tuple{+e, +r}}:
-      %Equal.sym(U32, q, 0, e) : Gc.Alt(Gc.And(S.Yes(U32.is_eq(_, 0) && U32.is_lt(0, l)), Gc.And(S.Vars.has(ws, Ma.Run(), 1), S.Vars.has(ws, Ma.Left(), U32.sub(l, 1)))), Gc.And(S.Yes(Bool.not(U32.is_eq(_, 0) && U32.is_lt(0, l))), S.Vars.has(ws, Ma.Run(), 0)))
+      %Equal.sym(U32, q, 0, e) : Gc.Alt(Gc.And(S.Yes(U32.is_eq(_, 0) && U32.is_lt(0, l)), Gc.And(S.Vars.has(ws, Ma.Run(), 1), S.Vars.has(ws, Ma.Left(), U32.sub(l, 1)))), S.Vars.has(ws, Ma.Run(), 0))
       ran.zero(U32.is_ne(l, 0), l, ws, {==}, ends(l, 1, ys, y, Me.St{ws, u}, hl, r, h))
-    case Inr{Tuple{+n, +r}}:
-      ran.stop(l, q, ws, n, ends(l, 0, ys, y, Me.St{ws, u}, hl, r, h))
+    case Inr{+r}:
+      ran.stop(l, q, ws, ends(l, 0, ys, y, Me.St{ws, u}, hl, r, h))
 
 # What the operations leave
 # -------------------------
@@ -251,7 +251,7 @@ def Mid.number(m: Gt.Mid) -> U32:
       k
 
 def mid.run(m: Gt.Mid, +vs: Vs(), +v: Mm.Buffers, +l: U32, +hl: S.Vars.has(vs, Ma.Left(), l), +q: U32, f: Fits(Mid.after(m), q), +ws: Vs(), +u: Mm.Buffers, mid: Gt.Mid.is(vs, v, m), +run: Gt.Runs(Ma.Turn(), 0, 0, vs, v, ws, u)) ->
-  Gc.Alt(Gc.And(S.Yes(U32.is_eq(q, 0) && U32.is_lt(0, l)), Gc.And(S.Vars.has(ws, Ma.Run(), 1), S.Vars.has(ws, Ma.Left(), U32.sub(l, 1)))), Gc.And(S.Yes(Bool.not(U32.is_eq(q, 0) && U32.is_lt(0, l))), S.Vars.has(ws, Ma.Run(), 0))):
+  Gc.Alt(Gc.And(S.Yes(U32.is_eq(q, 0) && U32.is_lt(0, l)), Gc.And(S.Vars.has(ws, Ma.Run(), 1), S.Vars.has(ws, Ma.Left(), U32.sub(l, 1)))), S.Vars.has(ws, Ma.Run(), 0)):
   match m f mid:
     case Gt.Mid{+k, +xs, +y, +ys, +z} g Tuple{+h, Tuple{+e, +c}}:
       +hx = {left.one(vs, xs, Ma.Left(), l, To.kept(Ks.Turn.head(), 0, 0, 0, [Ma.Left()], vs, vs, v, Me.St{xs, y}, h, {==}, To.kept.all([Ma.Left()], vs)), hl) : S.Vars.has(xs, Ma.Left(), l)}

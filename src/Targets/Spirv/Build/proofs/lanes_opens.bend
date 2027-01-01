@@ -42,13 +42,12 @@ def ends(js: Fs(), vs: Fs(), +f: Fl.Frame, +fs: Fs(), +gs: Fs(), +l: L.Le(L.Len(
 # ---------
 
 def Open(+bl: S.Blocks(), +f: Fl.Frame, +b: Nc.Beside, +p: S.Point, +fs: Fs(), +gs: Fs()) -> Data:
-  Gc.And(Hp.Ex(Nat, k => {Nc.Frame.beside(k, bl, [0n], f, Fl.Val.opq{}) == Some{b} : Maybe<&2, Nc.Beside>}), Gc.And(Hp.Ex(Fs(), us => {S.Point.stay(p) == L.On(us, Con{f, fs}) : Fs()}), Ends(fs, gs)))
+  Gc.And(S.Offer.fine(bl, S.Offer{f, b}), Gc.And(Hp.Ex(Fs(), us => {S.Point.stay(p) == L.On(us, Con{f, fs}) : Fs()}), Ends(fs, gs)))
 
 def open.at(+bl: S.Blocks(), +f: Fl.Frame, +b: Nc.Beside, +p: S.Point, +fs: Fs(), +gs: Fs(), l: L.Le(L.Len(gs), L.Len(fs)), o: S.Offer.fine(bl, S.Offer{f, b}), st: S.On(S.Point.stay(p), Con{f, fs}), g: Ends(S.Point.stay(p), gs)) -> Open(bl, f, b, p, fs, gs):
-  (+k, x) = o
   (+js, +e) = st
   (+vs, +d) = g
-  ((k, x), ((js, e), ends(js, vs, f, fs, gs, l, Equal.trans(Fs(), L.On(js, Con{f, fs}), S.Point.stay(p), L.On(vs, gs), Equal.sym(Fs(), S.Point.stay(p), L.On(js, Con{f, fs}), e), d))))
+  (o, ((js, e), ends(js, vs, f, fs, gs, l, Equal.trans(Fs(), L.On(js, Con{f, fs}), S.Point.stay(p), L.On(vs, gs), Equal.sym(Fs(), S.Point.stay(p), L.On(js, Con{f, fs}), e), d))))
 
 def deep.self(r: Nc.Beside, +fs: Fs()) -> L.Le(L.Len(fs), L.Len(Nc.Beside.frames(r, fs))):
   match r:
@@ -99,13 +98,20 @@ def begun.above(+bl: S.Blocks(), +id: Nat, +o: S.Offer, +fs: Fs(), +p: S.Point, 
       (+us, e) = y
       (us, e)
 
+def begun.own(+bl: S.Blocks(), +id: Nat, +o: S.Offer, +fs: Fs(), +p: S.Point, b: W.Point.begun(Some{S.Own{id, o, fs}}, p), h: Either<Gc.And(S.Offer.blank(bl, o), {p == S.Point.call{S.Offer.enter(o, fs)} : S.Point}), S.Offer.comes(bl, o) & Either<{p == S.Point.call{S.Offer.enter(o, fs)} : S.Point}, Some.above(bl, o, fs, p)>>) ->
+  Ends(S.Point.stay(p), Nc.Beside.frames(S.Offer.beside(o), fs)):
+  match h:
+    case Inl{Tuple{_, e}}:
+      C.new.begun(o, Ends(S.Point.stay(p), Nc.Beside.frames(S.Offer.beside(o), fs)), id, fs, p, b, e)
+    case Inr{Tuple{_, x}}:
+      begun.above(bl, id, o, fs, p, b, x)
+
 def own.above(own: Maybe<&2, S.Own>, +bl: S.Blocks(), +s: Fl.Step, +p: S.Point, b: W.Point.begun(own, p), h: S.Task.comes(bl, s, own, p)) -> Ends(S.Point.stay(p), W.Own.frames(own)):
   match own:
     case None{}:
       (S.Point.stay(p), nil.on(S.Point.stay(p)))
     case Some{S.Own{+id, +o, +fs}}:
-      (_, x) = h
-      begun.above(bl, id, o, fs, p, b, x)
+      begun.own(bl, id, o, fs, p, b, h)
 
 def own.deep(own: Maybe<&2, S.Own>) -> L.Le(L.Len(W.Own.frames(own)), S.Own.depth(own)):
   match own:

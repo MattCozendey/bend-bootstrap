@@ -109,7 +109,7 @@ def memory(+g: N.Prog, +q: Ss.Fix, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spo
   now: N.Memory.now(g, q, S.Cells{m, shown, notes, ss}, bs, mo, ck)) -> N.Memory.now(g, q, Now(m, shown, notes, ss, l, s2), bs, mo, ck):
   match sh:
     case Tuple{+sa, Tuple{+rg, _}}:
-      Go.called(g, q, l, m, shown, notes, ss, m, notes, s, s2, 0n, bs, bs, mo, ck, lay, h, of, sa, rg, wrote.none(m, Tu.Own(N.Prog.layout(g), l, s, notes, 0n)), Go.had.refl(notes), Gs.links.refl(Tu.Marks(), bs, N.Prog.two(g)), Gs.quiet.refl(N.Prog.layout(g), notes, ss, bs), now)
+      Go.called(g, q, l, m, shown, notes, ss, m, notes, s, s2, 0n, bs, bs, mo, ck, lay, h, of, sa, rg, wrote.none(m, Tu.Own(N.Prog.layout(g), l, s, notes, 0n)), Go.had.refl(notes), Tu.spares.refl(ck, N.Prog.layout(g), m), Gs.links.refl(Tu.Marks(), bs, N.Prog.two(g)), Gs.quiet.refl(N.Prog.layout(g), notes, ss, bs), now)
 
 # a lane with a place of its own is there in the mode of the checkpoint only
 def Called(l: Nat, +ck: Maybe<&2, Ss.Call>) -> Data:
@@ -134,10 +134,10 @@ def grows.lane(l: Nat, +g: N.Prog, +q: Ss.Fix, +m: H.Mem(), +shown: H.Spots(), +
 def moved(+g: N.Prog, +l: Nat, +ls: List<&2, U32>, +m: H.Mem(), +shown: H.Spots(), +ns: H.Spots(), +ss: Lanes(), +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +st: Re.Step(g, l, Nil{}, ls, Nil{}, S.Cells{m, shown, ns, ss}, cs2, u, w), +mi: Re.Links.miss(ls), +re: N.Cells.real(N.Prog.layout(g), u, S.Cells{m, shown, ns, ss}), up: E.Ends.up(u, w), +q: Ss.Fix, +mo: U32, ck: Maybe<&2, Ss.Call>,
   h: N.Check.now(g, q, S.Cells{m, shown, ns, ss}, u, mo, ck)) -> N.Check.now(g, q, S.Cells{m, shown, ns, ss}, w, mo, ck):
   match ck h:
-    case None{} Tuple{+b, Tuple{+a, Tuple{k, Tuple{Tuple{+n, Tuple{hl, hh}}, Tuple{la, Tuple{rs1, _}}}}}}:
+    case None{} Tuple{+b, Tuple{+a, Tuple{k, Tuple{Tuple{+n, Tuple{hl, hh}}, Tuple{la, Tuple{rs1, Tuple{_, to}}}}}}}:
       +cs = {S.Cells{m, shown, ns, ss} : S.Cells}
       (b, (Tu.none.at(g, q, cs, cs, u, w, b, Rm.same(g, l, Nil{}, ls, Nil{}, cs, cs2, u, w, st, mi, G.At.ground(), 0, {==}, Rm.none.link(g, q, cs, u, b, a)), a), (k, ((n, (Wo.first(g, l, Nil{}, ls, Nil{}, cs, cs2, u, w, st, mi, G.At.hole(), S.Bytes(n), {==}, hl), hh)),
-        (Wo.first(g, l, Nil{}, ls, Nil{}, cs, cs2, u, w, st, mi, G.At.last(), 0, {==}, la), (Rm.rests.link(ss, g, l, Nil{}, ls, Nil{}, cs, cs2, u, w, st, mi, mo, None{}, b, rs1), (Unit{}, Unit{})))))))
+        (Wo.first(g, l, Nil{}, ls, Nil{}, cs, cs2, u, w, st, mi, G.At.last(), 0, {==}, la), (Rm.rests.link(ss, g, l, Nil{}, ls, Nil{}, cs, cs2, u, w, st, mi, mo, None{}, b, rs1), (Unit{}, Tu.spares.told(g, m, shown, ns, ss, m, shown, ns, ss, u, w, mo, b, Tu.spares.refl(None{}, N.Prog.layout(g), m), to))))))))
     case Some{+c} h:
       Rs.moved(g, l, Nil{}, ls, m, shown, ns, ss, cs2, u, w, st, mi, re, up, q, mo, c, h)
 

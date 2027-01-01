@@ -97,14 +97,14 @@ put('exp_wits','ref.match.det',('Tuple{ap1, ot1}','Tuple{ap1, Tuple{ot1, _}}'),(
 put('lead','ins',('(ax, ay)','((ax, Unit{}), (ay, Unit{}))'))
 
 # The words of the memory that a turn stores: each lemma from the turn up to the step of the instruction has hz, that the rule allows it
-OK='{Ck.Put.ok('+ZO+', %s) == True{} : Bool}'; ALL='{Ck.Puts.ok('+ZO+', h, %s) == True{} : Bool}'
+OK='{Ck.Put.ok('+ZO+', %s) == True{} : Bool}'; BY='{Ck.Byte.ok('+ZO+', b) == True{} : Bool}'; ALL='{Ck.Puts.ok('+ZO+', h, %s) == True{} : Bool}'
 STORES={}
-for t,l in {OK%'b':'store.body.put store.body.cnt store.body ins.store.of ins.store put.byte.body.fin put.byte.body.of put.byte.body.cnt put.byte.body ins.put.byte.of ins.put.byte',
+for t,l in {OK%'b':'store.body.put store.body.cnt store.body ins.store.of ins.store',BY:'put.byte.body.fin put.byte.body.of put.byte.body.cnt put.byte.body ins.put.byte.of ins.put.byte',
  OK%'Nat.add(i, h)':'cell.body.of cell.body.cnt cell.body cell.step',
  '{(Ck.Put.ok('+ZO+', Nat.add(i, h)) && Ck.Put.ok('+ZO+', 1n+Nat.add(i, h))) == True{} : Bool}':'cell_two.body.of2 cell_two.body.of1 cell_two.body.cnt cell_two.body cell_two.step',
  ALL%'Nat.add(Nv.Wds.length(vals), i)':'fields.put.step',ALL%'Nv.Wds.length(vals)':'cell.general.step',ALL%'2n':'cell.q0.step cell.q0.step.of'}.items():
     for k in l.split(): STORES[('cells',k)]=t
-for t,l in {OK%'b':'step.store step.put',ALL%'2n':'step.cell.two.step2 step.cell.two.step1 step.cell.two step.cell.two.dispatch step.cell.q0.step2 step.cell.q0.step1 step.cell.q0',
+for t,l in {OK%'b':'step.store',BY:'step.put',ALL%'2n':'step.cell.two.step2 step.cell.two.step1 step.cell.two step.cell.two.dispatch step.cell.q0.step2 step.cell.q0.step1 step.cell.q0',
  ALL%'Nv.Wds.length(vals)':'step.cell.gen.fin step.cell.gen.of step.cell.gen step.cell'}.items():
     for k in l.split(): STORES[('ins_step',k)]=t
 TWO='Tz.puts.two('+ZO+', h, 0n, 0n, hz)'; P0='Ck.Put.ok('+ZO+', h)'; P1='Ck.Put.ok('+ZO+', 1n+h)'

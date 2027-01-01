@@ -16,6 +16,9 @@ import ../../Model/shared/memory.bend as Mm
 import ../../Link/proofs/rel.bend as Re
 import ../../Link/proofs/contracts.bend as Ic
 import ../impl.bend as Bui
+import ../../Link/impl.bend as Lk
+import ../../Link/proofs/block.bend as Bl
+import ../../Link/proofs/turn.bend as Tu
 import ./lanes_bodies.bend as Lb
 import ./lanes_homes.bend as Lh
 import ./lanes_words.bend as Lw
@@ -53,10 +56,14 @@ def Homes(ps: List<&2, Fs.Part>, +y: Rt.Layout, +st: Blocks()) -> List<&2, Lb.Ho
 def Marks(+y: Rt.Layout, +st: Blocks(), +ps: List<&2, Fs.Part>) -> Lw.Marks():
   Lb.Homes.marks(Homes(ps, y, st))
 
+# The function Turn.out of the linker is no function of the program. It calls the program, and it says the status of the result to the host
+def Turn.in(+n: Re.Nums, +v: Mm.Buffers) -> Data:
+  Hp.Ex(U32, at => Gc.And(Re.Place.at(n, Lk.Fn.turn(), at), Bl.Block(Tu.Out.xs(Lk.Turn.out()), n, v, U32.add(at, 1), U32.add(U32.add(at, 1), 76))))
+
 # The first mark says only that the program has marks: then a jump of a def to a def has its own (Marks.on of ../../Link/proofs/rel.bend). Which function it names is not looked at: each body puts its own in front.
 # v has the program of q: blocks: all its blocks; n: the places and labels, with its marks ms; top: the words of a frame, two: of both frames of a depth
 def Loaded(q: Ss.Fix, +blocks: Blocks(), +n: Re.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +v: Mm.Buffers) -> Data:
   match q:
     case Ss.Fix{+x, +lim, +max, +st, +ps}:
       Gc.And(Gc.And({x == y : Rt.Layout}, {blocks == Ss.Fix.bs(Ss.Fix{x, lim, max, st, ps}) : Blocks()}), Gc.And(Gc.And({ms == Marks(y, st, ps) : Lw.Marks()}, {n == Lw.Marked(n, ms) : Re.Nums}),
-        Gc.And({two == Nat.double(top) : Nat}, Hp.Ex(List<&2, Nat>, ds => Ic.ProgEnv(Source(y, st, ps), ds, top, Lw.Nums.ps(n), Lw.Nums.ls(n), Con{Re.Mark.at{Nt.Fn.rt{0n}}, ms}, v)))))
+        Gc.And(Gc.And({two == Nat.double(top) : Nat}, Turn.in(n, v)), Hp.Ex(List<&2, Nat>, ds => Ic.ProgEnv(Source(y, st, ps), ds, top, Lw.Nums.ps(n), Lw.Nums.ls(n), Con{Re.Mark.at{Nt.Fn.rt{0n}}, ms}, v)))))

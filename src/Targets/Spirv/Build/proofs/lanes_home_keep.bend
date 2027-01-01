@@ -132,7 +132,7 @@ def arrays.v(+ds: Mm.Buffers, +two: Nat, +nn: Lr.Nums, +f: Nt.Wd, +lg: Hk.Long(t
 def ground(+flat: Bool, +vs: List<&2, U32>, +bs: Mm.Buffers, +two: Nat, +n: U32, +tb: U32, +k: U32, +z: U32, +le: U32, +cs: Mm.Buffers, +ds: Mm.Buffers, +nn: Lr.Nums, +tp: Nat, +h: Hk.Ready(flat, vs, bs, two, n, tb, k, z, le), +r: Hk.Runs(flat, vs, bs, two, n, tb, k, z, le, cs, ds), +al: V.All(H2.All(H2.Saves.end(two, z), H2.Words.back(Hk.Olds.of(bs, two))), H2.Areas(Ln.Halves(two), two), 0, ds), +lg: Hk.Long(two, ds), x: N.Ground.frame(0n, nn, tp, bs)) -> N.Ground.frame(0n, nn, tp, Vw.View(ds, two)):
   match x:
     case (+t, (+bank, (pl, (a, b)))):
-      (t, (bank, (pl, (Vw.ctl(ds, two, 64n, U32.add(t, 37), {==}, lg, Rg.ctl.on(flat, vs, bs, two, n, tb, k, z, le, 64, cs, ds, U32.add(t, 37), {==}, {==}, {==}, h, r, a)), Vw.ctl(ds, two, 65n, Gr.U(Fr.Fp(0n, tp, bank)), {==}, lg, Rg.ctl.on(flat, vs, bs, two, n, tb, k, z, le, 65, cs, ds, Gr.U(Fr.Fp(0n, tp, bank)), {==}, {==}, {==}, h, r, b))))))
+      (t, (bank, (pl, (Vw.ctl(ds, two, 64n, U32.add(t, 33), {==}, lg, Rg.ctl.on(flat, vs, bs, two, n, tb, k, z, le, 64, cs, ds, U32.add(t, 33), {==}, {==}, {==}, h, r, a)), Vw.ctl(ds, two, 65n, Gr.U(Fr.Fp(0n, tp, bank)), {==}, lg, Rg.ctl.on(flat, vs, bs, two, n, tb, k, z, le, 65, cs, ds, Gr.U(Fr.Fp(0n, tp, bank)), {==}, {==}, {==}, h, r, b))))))
 
 # a word of the code
 def code(+bs: Mm.Buffers, +ds: Mm.Buffers, +two: Nat, +lg: Hk.Long(two, ds), +i: U32, +x: U32, +e3: {Mm.Buffers.at(ds, 3) == Mm.Buffers.at(bs, 3) : Maybe<&2, Mm.Buffer>}, h: {Me.Read(bs, 3, i) == Some{x} : Maybe<&2, U32>}) -> {Me.Read(Vw.View(ds, two), 3, i) == Some{x} : Maybe<&2, U32>}:

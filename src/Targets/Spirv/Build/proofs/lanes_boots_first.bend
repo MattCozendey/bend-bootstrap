@@ -124,7 +124,7 @@ def low.in(+two: Nat, +j: Nat, +h: Gc.Le(1n+j, 128n)) -> Gc.Le(1n+j, Sl.Slice.si
   K.le.trans(1n+j, Sl.Slice.links(two), Sl.Slice.size(two), Ne.low.le(two, 1n+j, h), Ne.links.start(two))
 
 # the first word of the watched frames
-def count.first(+two: Nat, +b: Bool, +q: Bool, +tn: U32, +w: U32, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +gv: Bs.Vals, +vs: Vs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +ws: Vs(), +ds: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +a: {Mm.Buffers.at(v, 1) == Mm.Buffers.at(bs, 1) : Maybe<&2, Mm.Buffer>}, +c: {Mm.Buffers.at(u, 1) == Mm.Buffers.at(ds, 1) : Maybe<&2, Mm.Buffer>}, +h: Ne.Sees(two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds), +c1: {Me.Read(v, 1, 128) == Some{0} : Maybe<&2, U32>}, t: Ne.Way(cs, ds, v)) -> {Me.Read(u, 1, 128) == Some{0} : Maybe<&2, U32>}:
+def count.first(+two: Nat, +b: Bool, +q: Bool, +tn: U32, +w: U32, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +gv: Bs.Vals, +vs: Vs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +ws: Vs(), +ds: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +a: {Mm.Buffers.at(v, 1) == Mm.Buffers.at(bs, 1) : Maybe<&2, Mm.Buffer>}, +c: {Mm.Buffers.at(u, 1) == Mm.Buffers.at(ds, 1) : Maybe<&2, Mm.Buffer>}, +h: Ne.Sees(two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds), +c1: {Me.Read(v, 1, 128) == Some{0} : Maybe<&2, U32>}, t: Ne.Way(q, cs, ds, v)) -> {Me.Read(u, 1, 128) == Some{0} : Maybe<&2, U32>}:
   match t:
     case Inl{+y}:
       %Ne.far.view(v, u, bs, ds, 1, 128, a, c, Ne.other(two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, 1, 128, {==}, Inl{y}, h)) : {_ == Some{0} : Maybe<&2, U32>}
@@ -132,7 +132,7 @@ def count.first(+two: Nat, +b: Bool, +q: Bool, +tn: U32, +w: U32, +pc: U32, +kp:
     case Inr{Tuple{_, Tuple{_, Tuple{+d1, _}}}}:
       Ne.of.u(u, ds, 128, 0, c, d1)
 
-def count.of(+two: Nat, +b: Bool, +q: Bool, +tn: U32, +w: U32, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +gv: Bs.Vals, +vs: Vs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +ws: Vs(), +ds: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +vw: S.View.of(bs, 0n, two, v), +uw: S.View.of(ds, 0n, two, u), +h: Ne.Sees(two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds), +t: Ne.Way(cs, ds, v), sv: Ne.Shared(v, bs), su: Ne.Shared(u, ds), cz: B.Count.zero(v)) -> B.Count.zero(u):
+def count.of(+two: Nat, +b: Bool, +q: Bool, +tn: U32, +w: U32, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +gv: Bs.Vals, +vs: Vs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +ws: Vs(), +ds: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +vw: S.View.of(bs, 0n, two, v), +uw: S.View.of(ds, 0n, two, u), +h: Ne.Sees(two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds), +t: Ne.Way(q, cs, ds, v), sv: Ne.Shared(v, bs), su: Ne.Shared(u, ds), cz: B.Count.zero(v)) -> B.Count.zero(u):
   match sv su cz:
     case _ _ Inl{+y}:
       Inl{(%ctl(two, b, q, tn, w, pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, v, u, vw, uw, 40n, low.in(two, 40n, {==}), low(two, 40n, {==}, {==}, {==}), h) : {_ == Some{0} : Maybe<&2, U32>}; y)}
@@ -154,7 +154,7 @@ def Heard(+two: Nat, +u: Mm.Buffers) -> Data:
 def in.u(+two: Nat, +u: Mm.Buffers, +ds: Mm.Buffers, +i: Nat, +x: U32, +hi: Gc.Le(1n+i, 128n), +uw: S.View.of(ds, 0n, two, u), h: S.Link.is(ds, two, Gr.U(i), x)) -> S.Link.is(u, two, Gr.U(i), x):
   Ne.control.link(two, u, i, x, Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, Gr.U(Nat.add(Sl.Slice.links(two), i))), Me.Read(ds, 0, Gr.U(Nat.add(Sl.Slice.links(two), i))), Some{x}, Ft.inside(u, ds, Sl.Slice.size(two), Nat.add(Sl.Slice.links(two), i), K.le.lt(Nat.add(Sl.Slice.links(two), i), Sl.Slice.size(two), Sl.link.word(two, i, hi)), uw), Ne.link.control(two, ds, i, x, h)))
 
-def heard(+two: Nat, +u: Mm.Buffers, +cs: Mm.Buffers, +ds: Mm.Buffers, +uw: S.View.of(ds, 0n, two, u), h: K.P2(Bs.Watched(cs, ds), Bs.Said(two, cs, ds))) -> Heard(two, u):
+def heard(+two: Nat, +q: Bool, +u: Mm.Buffers, +cs: Mm.Buffers, +ds: Mm.Buffers, +uw: S.View.of(ds, 0n, two, u), h: K.P2(Bs.Watched(q, cs, ds), Bs.Said(two, cs, ds))) -> Heard(two, u):
   match h:
     case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+y, Tuple{+s2, Tuple{+z, +o}}}}}}}:
       (in.u(two, u, ds, 123n, 0, {==}, uw, y), (s2, (in.u(two, u, ds, 89n, s2, {==}, uw, z), o)))
@@ -317,10 +317,10 @@ def by.vars(+two: Nat, +b: Bool, +e: U32, +n: Nat, +size: U32, +kk: Nat, +w: Nat
       +o = Sl.Slice.links(two)
       +fs = Ne.sees.fits(two, b, q, tn, Gr.U(Wt.Wide(n)), pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, hs)
       +put = Ne.sees.put(two, b, q, tn, Gr.U(Wt.Wide(n)), pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, hs)
-      +wy = Ne.way(cs, ds, v, two, Ne.of.cs(two, v, bs, cs, 40n, {==}, fs, {==}, {==}, vw, put), cz, sd)
-      +hd = heard(two, u, cs, ds, uw, sd)
+      +wy = Ne.way(q, cs, ds, v, two, Ne.of.cs(two, v, bs, cs, 40n, {==}, fs, {==}, {==}, vw, put), cz, sd)
+      +hd = heard(two, q, u, cs, ds, uw, sd)
       (q, (tn, (xs, (more, (u, (ds, (p, (run.of(n, size, kk, p, bs, vs, cs, ws, Bl.All(xs, more), ds, ek, e, run, g), ((need.of(q, tn, two, kk, p, ek, K.p2.snd(S.Control.is(bs, 2, tn), Gc.Le(M.Passes(tn, two), kk), hp)), (ek, K.p2.fst(S.Control.is(bs, 2, tn), Gc.Le(M.Passes(tn, two), kk), hp))),
-        (((ru, (id, (mode.calm(q), lnk(two, b, q, tn, Gr.U(Wt.Wide(n)), pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, v, u, vw, uw, 49n, De.Md(q), {==}, Ne.still.link(two, 49n, {==}, {==}, {==}), hs, hm)))),
+        (((ru, (id, (mode.calm(q), (lnk(two, b, q, tn, Gr.U(Wt.Wide(n)), pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, v, u, vw, uw, 49n, De.Md(q), {==}, Ne.still.link(two, 49n, {==}, {==}, {==}), hs, hm), K.p2.snd(S.Link.is(u, two, G.At.asks(), 0), B.Short.is(two, u, False{}), hd))))),
           (((%ctl(two, b, q, tn, Gr.U(Wt.Wide(n)), pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, v, u, vw, uw, 0n, low.in(two, 0n, {==}), low(two, 0n, {==}, {==}, {==}), hs) : {_ == Some{0} : Maybe<&2, U32>}; st0), K.p2.fst(S.Link.is(u, two, G.At.asks(), 0), Sigma<&2, &2, U32, s2 => K.P2(S.Link.is(u, two, G.At.short(), s2), {U32.is_eq(s2, 2) == False{} : Bool})>, hd)),
             ((uw, ba), (count.of(two, b, q, tn, Gr.U(Wt.Wide(n)), pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, v, u, vw, uw, hs, wy, Op.shared(two, bs, v, vw), Op.shared(two, ds, u, uw), cz), kept.of(two, b, q, tn, Gr.U(Wt.Wide(n)), pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, v, u, keep, vw, uw, hs, ke))))),
         (Ne.near(two, b, q, tn, Gr.U(Wt.Wide(n)), pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, v, u, keep, vw, uw, as, sh, ke, cz, mem, arrays.fit(two, w, n, size, kk, bs, fw), hs), (Ne.links(two, b, q, tn, Gr.U(Wt.Wide(n)), pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, v, u, vw, uw, hs), (slices(64n, two, b, q, tn, Gr.U(Wt.Wide(n)), pc, kp, ax, sp, ac, gv, vs, bs, cs, ws, ds, {==}, f30, hs),

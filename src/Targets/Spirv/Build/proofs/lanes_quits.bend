@@ -16,15 +16,13 @@ import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/proofs/meaning.bend as Me
-import ../../Machine/impl.bend as Ma
-import ../../Machine/proofs/group_turn.bend as Gt
-import ../../Machine/proofs/ks.bend as Ks
-import ../../Machine/proofs/run.bend as Mr
+import ../../Machine/proofs/step.bend as Ms
 import ../../Link/proofs/rel.bend as Lr
 import ../../../../Shared/proofs/u32_group.bend as Gr
 import ./lanes_block.bend as Bl
 import ./lanes_now.bend as N
 import ./lanes_state.bend as S
+import ./lanes_placed.bend as Pd
 import ./lanes_words.bend as Lw
 
 # r is the end of a function that comes to no other call. t: whether it may be a trap
@@ -49,14 +47,13 @@ def End.arrays(+l: Nat, +m: Bl.Words(), r: Nt.Res) -> Data:
 def Returns(+n: Lr.Nums, +two: Nat, z: S.Cpu, +u: Mm.Buffers, +w: Nt.Wd) -> Data:
   match z:
     case S.Cpu{+pc, +fp, +alt, +sp, +acc}:
-      Hp.Ex(Gt.Vars(), xs => Hp.Ex(U32, lo => Hp.Ex(U32, hi => Gc.And({sp == 1 : U32}, Gc.And(Gt.Runs(Ks.Turn.head(), 0, 0, S.Cpu.vars(S.Cpu{pc, fp, alt, sp, acc}, Gr.U(two)), u, xs, u),
-        Gc.And(Mr.Is(Ma.And(Ma.V(Ma.Code()), Ma.K(127)), xs, u, 69), Gc.And(Mr.Is(Ma.X(), xs, u, lo), Gc.And(Mr.Is(Ma.XH(), xs, u, hi), Lr.Is(n, w, lo, hi)))))))))
+      Hp.Ex(U32, e => Hp.Ex(U32, d => Hp.Ex(U32, lo => Hp.Ex(U32, hi => Hp.Ex(U32, yl => Hp.Ex(U32, yh => Gc.And({sp == 1 : U32}, Gc.And(Ms.Ins(Gr.U(two), u, pc, fp, 69, e, d, lo, hi, yl, yh), Lr.Is(n, w, lo, hi)))))))))
 
-# where the machine is at the end r
-def Quits(+n: Lr.Nums, +two: Nat, +z: S.Cpu, +u: Mm.Buffers, r: Nt.Res) -> Data:
+# where the machine is at the end r. Before a return the lane asks for nothing: the turn that comes next does that return, and the frame 0 says where it goes
+def Quits(+g: N.Prog, +l: Nat, +z: S.Cpu, +u: Mm.Buffers, r: Nt.Res) -> Data:
   match r:
     case Nt.Res.ret{+w, _}:
-      Returns(n, two, z, u, w)
+      Gc.And(Gc.And(S.Control.is(u, 0, 0), N.Ground.frame(l, N.Prog.nums(g), Pd.Top(g), u)), Returns(N.Prog.nums(g), N.Prog.two(g), z, u, w))
     case Nt.Res.trap{}:
       {Me.Read(u, 0, 0) == Some{6} : Maybe<&2, U32>}
     case _:
@@ -76,4 +73,4 @@ def Quits.law() -> Type:
       Bl.Lane.tight(x, p, Bl.Space.here(s, S.Cells.mem(cs), e), zs) -> Bl.Lane.all(p, Bl.Space.here(s, S.Cells.mem(cs), e), Ss.Call.trees(c), ws) -> {Ss.Go.fn(o) == Some{Ss.Call.fn(c)} : Maybe<&2, Nt.Fn>} -> {Ss.Go.suits(o, c) == True{} : Bool} ->
         {r == Ss.Go.run(n, o, ws, Bl.Lane.state(p, Bl.Space.here(s, S.Cells.mem(cs), e)), Bl.Lane.fs(x)) : Nt.Res} -> Is.end(r, l) -> End.arrays(l, S.Cells.mem(cs), r) ->
           Hp.Ex(Nat, i => Hp.Ex(S.Cpu, z2 => Hp.Ex(Mm.Buffers, u => Hp.Ex(Bl.Words(), m => Hp.Ex(N.Halfs(), hs => Gc.And(N.Walk(i, N.Prog.two(g), z, v, z2, u, hs),
-            Gc.And(Quits(N.Prog.nums(g), N.Prog.two(g), z2, u, r), Gc.And(Memory.is(g, m, u), N.Stay(N.Lane.others(l, N.Prog.layout(g), cs), m, S.Cells.mem(cs))))))))))
+            Gc.And(Quits(g, l, z2, u, r), Gc.And(Memory.is(g, m, u), N.Stay(N.Lane.others(l, N.Prog.layout(g), cs), m, S.Cells.mem(cs))))))))))

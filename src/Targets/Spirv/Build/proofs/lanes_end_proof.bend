@@ -98,8 +98,11 @@ def own.which(-G: Type, +bs: T.Blocks(), +o: T.Offer, +fs: T.Frames(), +v: Fl.Va
       beside.none(G, T.Offer.beside(o), fs, z)
 
 def own.not(-G: Type, +bs: T.Blocks(), +s: Fl.Step, +id: Nat, +o: T.Offer, +fs: T.Frames(), +v: Fl.Val, h: T.Task.comes(bs, s, Some{T.Own{id, o, fs}}, T.Point.call{Ss.Call.done{v}})) -> G:
-  (_, w) = h
-  own.which(G, bs, o, fs, v, w)
+  match h:
+    case Inl{Tuple{_, q}}:
+      own.which(G, bs, o, fs, v, Inl{q})
+    case Inr{Tuple{_, w}}:
+      own.which(G, bs, o, fs, v, w)
 
 # The place of the task
 # ---------------------

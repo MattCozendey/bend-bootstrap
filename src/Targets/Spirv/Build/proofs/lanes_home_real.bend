@@ -76,8 +76,12 @@ def Space() -> S.Space:
 def Cell() -> H.Mem():
   [Ro.Done(), Ro.Bottom()]
 
+# the way back ends in the mode off
+def Kept() -> Nt.Wd:
+  Nt.Wd.num{24n}
+
 def Rest() -> H.Mem():
-  Con{Nt.Wd.num{0n}, Ro.Raws(958n, Con{Ro.Kept(), Ro.Raws(U32.to_nat(262144), Cell())})}
+  Con{Nt.Wd.num{0n}, Ro.Raws(958n, Con{Kept(), Ro.Raws(U32.to_nat(262144), Cell())})}
 
 def Mem() -> H.Mem():
   Ro.Raws(2n, Con{Ro.Done(), Con{Nt.Wd.none{}, Ro.Raws(60n, Rest())}})
@@ -115,7 +119,7 @@ def Two(+a: U32, +w: Nt.Wd) -> List<&2, Jr.Spot>:
   [Jr.Spot{U32.shln(a, 1n), Ro.Lo(w)}, Jr.Spot{U32.add(U32.shln(a, 1n), 1), Ro.Hi(w)}]
 
 def Cells() -> Mm.Buffer:
-  Mm.Buffer{1638400, Jr.Words(List.append(&2, Jr.Spot, Two(2, Ro.Done()), List.append(&2, Jr.Spot, Two(3, Nt.Wd.none{}), List.append(&2, Jr.Spot, Two(1023, Ro.Kept()), List.append(&2, Jr.Spot, Two(263168, Ro.Done()), Two(263169, Ro.Bottom())))))), Tr.Tree.none{}}
+  Mm.Buffer{1638400, Jr.Words(List.append(&2, Jr.Spot, Two(2, Ro.Done()), List.append(&2, Jr.Spot, Two(3, Nt.Wd.none{}), List.append(&2, Jr.Spot, Two(1023, Kept()), List.append(&2, Jr.Spot, Two(263168, Ro.Done()), Two(263169, Ro.Bottom())))))), Tr.Tree.none{}}
 
 # the registers, the machine at pc with the frames 72 and 76, one call deep, the two locals, and the epoch 2
 def Control() -> Mm.Buffer:
@@ -169,7 +173,7 @@ def words.cell() -> words(Cell(), U32.to_nat(263168)):
   ((Ro.Lo(Ro.Done()), (Ro.Hi(Ro.Done()), ((Nt.Fn.rt{0n}, (({==}, {==}), ({==}, {==}))), (reads(1, Ls.At(U32.to_nat(263168)), Ro.Lo(Ro.Done()), {==}), reads(1, U32.add(Ls.At(U32.to_nat(263168)), 1), Ro.Hi(Ro.Done()), {==}))))), ((Ro.Lo(Ro.Bottom()), (Ro.Hi(Ro.Bottom()), ((({==}, Unit{}), ({==}, {==})), (reads(1, Ls.At(U32.to_nat(263169)), Ro.Lo(Ro.Bottom()), {==}), reads(1, U32.add(Ls.At(U32.to_nat(263169)), 1), Ro.Hi(Ro.Bottom()), {==}))))), Unit{}))
 
 def words.rest() -> words(Rest(), 64n):
-  ((Ro.Lo(Nt.Wd.num{0n}), (Ro.Hi(Nt.Wd.num{0n}), ((({==}, Unit{}), ({==}, {==})), (reads(1, Ls.At(64n), Ro.Lo(Nt.Wd.num{0n}), {==}), reads(1, U32.add(Ls.At(64n), 1), Ro.Hi(Nt.Wd.num{0n}), {==}))))), fill(958n, 65n, Con{Ro.Kept(), Ro.Raws(U32.to_nat(262144), Cell())}, {==}, ((Ro.Lo(Ro.Kept()), (Ro.Hi(Ro.Kept()), ((({==}, Unit{}), ({==}, {==})), (reads(1, Ls.At(1023n), Ro.Lo(Ro.Kept()), {==}), reads(1, U32.add(Ls.At(1023n), 1), Ro.Hi(Ro.Kept()), {==}))))), fill(U32.to_nat(262144), 1024n, Cell(), {==}, words.cell()))))
+  ((Ro.Lo(Nt.Wd.num{0n}), (Ro.Hi(Nt.Wd.num{0n}), ((({==}, Unit{}), ({==}, {==})), (reads(1, Ls.At(64n), Ro.Lo(Nt.Wd.num{0n}), {==}), reads(1, U32.add(Ls.At(64n), 1), Ro.Hi(Nt.Wd.num{0n}), {==}))))), fill(958n, 65n, Con{Kept(), Ro.Raws(U32.to_nat(262144), Cell())}, {==}, ((Ro.Lo(Kept()), (Ro.Hi(Kept()), ((({==}, Unit{}), ({==}, {==})), (reads(1, Ls.At(1023n), Ro.Lo(Kept()), {==}), reads(1, U32.add(Ls.At(1023n), 1), Ro.Hi(Kept()), {==}))))), fill(U32.to_nat(262144), 1024n, Cell(), {==}, words.cell()))))
 
 def memory() -> words(Mem(), 0n):
   fill(2n, 0n, Con{Ro.Done(), Con{Nt.Wd.none{}, Ro.Raws(60n, Rest())}}, {==}, ((Ro.Lo(Ro.Done()), (Ro.Hi(Ro.Done()), ((Nt.Fn.rt{0n}, (({==}, {==}), ({==}, {==}))), (reads(1, Ls.At(2n), Ro.Lo(Ro.Done()), {==}), reads(1, U32.add(Ls.At(2n), 1), Ro.Hi(Ro.Done()), {==}))))), ((Ro.Lo(Nt.Wd.none{}), (Ro.Hi(Nt.Wd.none{}), ((({==}, Unit{}), ({==}, {==})), (reads(1, Ls.At(3n), Ro.Lo(Nt.Wd.none{}), {==}), reads(1, U32.add(Ls.At(3n), 1), Ro.Hi(Nt.Wd.none{}), {==}))))), fill(60n, 4n, Rest(), {==}, words.rest()))))

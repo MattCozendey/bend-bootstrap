@@ -258,7 +258,7 @@ def answer(waits: Bool, +m: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +o4: L.W
       (Inl{{==}}, Inl{{==}})
     case True{} x4 x5 Inl{e}:
       K.ft(K.P2(L.Wd(L.Pt{m, w, False{}, True{}}, 4), L.Wd(L.Pt{m, w, False{}, True{}}, 5)), e)
-    case True{} x4 x5 Inr{Tuple{a, Tuple{b, _}}}:
+    case True{} x4 x5 Inr{Tuple{Tuple{a, Tuple{b, _}}, _}}:
       (Inr{held(False{}, m, v, w, 4, {==}, x4, b)}, Inr{held(False{}, m, v, w, 5, {==}, x5, a)})
 
 def talks(+waits: Bool, +m: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +o0: L.Wd(L.Pt{m, v, False{}, waits}, 0), +z: S.Control.is(v, 0, 0), +y: S.Control.is(w, 0, 0), a: K.P2(L.Wd(L.Pt{m, w, False{}, waits}, 4), L.Wd(L.Pt{m, w, False{}, waits}, 5))) -> Lw.Talks(Lw.Four{m, v, m, w, False{}, waits, False{}, waits}):
@@ -313,7 +313,7 @@ def even.no(host: Bool, +m: Mm.Buffers, +w: Mm.Buffers, e: {F.Asked(w) == False{
 # LEMMA. The model makes no step
 def rest(+host: Bool, +most: U32, +two: Nat, +n: Nat, +waits: Bool, +hs: L.Hs(), +m: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +z: S.Control.is(v, 0, 0), u: N.Unread(waits, v, w), p: N.Break.puts(v, w, two), a: F.Answers(host, most, v, w), h: L.Sim(host, two, n, waits, Con{w, hs}, m, v)) ->
   L.Sim(host, two, n, waits, hs, m, w):
-  (p0, st) = p
+  (p0, sq) = p
   (+y, p1) = p0
   (w1, p2) = p1
   (_, p3) = p2
@@ -324,6 +324,7 @@ def rest(+host: Bool, +most: U32, +two: Nat, +n: Nat, +waits: Bool, +hs: L.Hs(),
   (_, p8) = p7
   (+g1, p9) = p8
   (+g2, b3) = p9
+  (st, _) = sq
   (ws, h1) = h
   (pe, h2) = h1
   (pg, _) = pe

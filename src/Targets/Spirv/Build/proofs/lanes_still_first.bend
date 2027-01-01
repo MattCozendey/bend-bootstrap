@@ -262,10 +262,10 @@ def room(ck: Maybe<&2, Ss.Call>, ss: List<&2, S.Lane>, +y: Rt.Layout, +b: Bool, 
     case None{} _ _:
       Unit{}
 
-def told.check(ck: Maybe<&2, Ss.Call>, g: N.Prog, ks: S.Cells, +b: Bool, +r: Bool, +v: Mm.Buffers, +u: Mm.Buffers, +e: Nat, +m: Q.Sim(b, r, N.Prog.two(g), v, u), h: N.Check.told(ck, g, ks, v, e)) -> N.Check.told(ck, g, ks, u, e):
+def told.check(ck: Maybe<&2, Ss.Call>, g: N.Prog, ks: S.Cells, +b: Bool, +r: Bool, +v: Mm.Buffers, +u: Mm.Buffers, +mo: U32, +e: Nat, +m: Q.Sim(b, r, N.Prog.two(g), v, u), h: N.Check.told(ck, g, ks, v, mo, e)) -> N.Check.told(ck, g, ks, u, mo, e):
   match ck g ks m h:
-    case None{} _ _ _ _:
-      Unit{}
+    case None{} N.Prog{_, _, _, _, _, _} S.Cells{_, _, _, _} _ h0:
+      h0
     case Some{_} N.Prog{_, +n, +y, _, +two, +ms} S.Cells{+k, _, _, _} +m Tuple{+t, Tuple{a, Tuple{c, d}}}:
       (t, (Q.link(b, r, two, v, u, 62n, S.Bytes(t), m, {==}, {==}, a), (c, Co.words1(Hp.Mem.words(Nat.sub(t, Rt.Layout.old(y)), k, Rt.Layout.old(y)), v, u, Q.memory(b, r, two, v, u, m), Lw.Marked(n, ms), Rt.Layout.old(y), d))))
 
@@ -287,7 +287,7 @@ def asked(+b: Bool, +r: Bool, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +z: U32
 def memory(+g: N.Prog, +q: Ss.Fix, +ks: S.Cells, +b: Bool, +r: Bool, +v: Mm.Buffers, +u: Mm.Buffers, +z: U32, +ck: Maybe<&2, Ss.Call>, +m: Q.Sim(b, r, N.Prog.two(g), v, u), h: N.Memory.now(g, q, ks, v, z, ck)) -> N.Memory.now(g, q, ks, u, z, ck):
   match h:
     case ((+e, (a1, (a2, (a3, (a4, (a5, (a6, a7))))))), c):
-      ((e, (check.at(g, q, ks, b, r, v, u, ck, e, m, a1), (a2, (hole(b, r, N.Prog.two(g), v, u, e, z, ks, m, a3), (Q.link(b, r, N.Prog.two(g), v, u, 127n, 0, m, {==}, {==}, a4), (rests(N.Cells.lanes(ks), N.Prog.layout(g), b, r, N.Prog.two(g), v, u, z, ck, e, m, a5), (room(ck, N.Cells.lanes(ks), N.Prog.layout(g), b, r, N.Prog.two(g), v, u, e, m, a6), told.check(ck, g, ks, b, r, v, u, e, m, a7)))))))), c)
+      ((e, (check.at(g, q, ks, b, r, v, u, ck, e, m, a1), (a2, (hole(b, r, N.Prog.two(g), v, u, e, z, ks, m, a3), (Q.link(b, r, N.Prog.two(g), v, u, 127n, 0, m, {==}, {==}, a4), (rests(N.Cells.lanes(ks), N.Prog.layout(g), b, r, N.Prog.two(g), v, u, z, ck, e, m, a5), (room(ck, N.Cells.lanes(ks), N.Prog.layout(g), b, r, N.Prog.two(g), v, u, e, m, a6), told.check(ck, g, ks, b, r, v, u, z, e, m, a7)))))))), c)
 
 # A stop
 # ------

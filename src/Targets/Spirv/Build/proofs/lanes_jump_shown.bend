@@ -18,6 +18,8 @@ import ./lanes_state.bend as T
 import ./lanes_tasks_steps.bend as G
 import ./lanes_tasks_gets.bend as I
 import ./lanes_live.bend as V
+import ./lanes_live_proof.bend as Lp
+import ../../../../Compiler/Select/proofs/sim_path.bend as Pa
 import ./lanes_shown.bend as Sh
 import ./lanes_wrong.bend as Wr
 import ./lanes_jump_tasks.bend as J
@@ -276,8 +278,122 @@ def beside.takes(+o: T.Offer, h: Is.h(T.Offer.beside(o))) -> Wr.Takes(Sh.Bs(), o
   %Equal.sym(Nc.Beside, T.Offer.beside(o), Nc.Beside{Fl.Code.jump{Sh.H(), Nil{}}, e, [0n], Fl.Frame{Sh.G(), Sh.One(Fl.Val.opq{})}, [0n, 1n], Nil{}}, q) : {Rf.is_next(Fl.Step.ret(Sh.Bs(), Fl.Val.opq{}, [I.frame(_)])) == True{} : Bool}
   {==}
 
+# each frame that waits goes on
+type Sta is Data:
+  Sta.a{}
+  Sta.f{}
+  Sta.g{}
+
+def Sta.step(a: Sta) -> Fl.Step:
+  match a:
+    case Sta.a{}:
+      Sh.Start()
+    case Sta.f{}:
+      Fl.Step.ret(Sh.Bs(), Sh.Five(), [Sh.Fr()])
+    case Sta.g{}:
+      Fl.Step.ret(Sh.Bs(), Sh.Seven(), [Fl.Frame{Sh.G(), Sh.One(Sh.Five())}])
+
+def Left(t: Fl.Step) -> T.Frames():
+  match t:
+    case Fl.Step.next{u}:
+      Maybe.default(&2, T.Frames(), Maybe.map(&2, Ss.Call, T.Frames(), d => T.Call.frames(d), Ss.Tail.call(u)), Nil{})
+    case _:
+      Nil{}
+
+def left(+t: Fl.Step, +n: Nat, +u: Fl.State, +d: Ss.Call, +js: T.Frames(), +f: Fl.Frame, +gs: T.Frames(), h: V.Stops(Sh.Bs(), t, n, u, d, js, f, gs)) -> {Left(Fl.State.run(n, Sh.Bs(), t)) == Pa.On(js, Con{f, gs}) : T.Frames()}:
+  (+e, (+q, +j)) = h
+  %Equal.sym(Fl.Step, Fl.State.run(n, Sh.Bs(), t), Fl.Step.next{u}, e) : {Left(_) == Pa.On(js, Con{f, gs}) : T.Frames()}
+  %Equal.sym(Maybe<&2, Ss.Call>, Ss.Tail.call(u), Some{d}, q) : {Maybe.default(&2, T.Frames(), Maybe.map(&2, Ss.Call, T.Frames(), z => T.Call.frames(z), _), Nil{}) == Pa.On(js, Con{f, gs}) : T.Frames()}
+  j
+
+def is_nil(fs: T.Frames()) -> Bool:
+  match fs:
+    case Nil{}:
+      True{}
+    case Con{_, _}:
+      False{}
+
+def nil.not(-X: Type, js: T.Frames(), +f: Fl.Frame, +gs: T.Frames(), h: {Nil{} == Pa.On(js, Con{f, gs}) : T.Frames()}) -> X:
+  match js:
+    case Nil{}:
+      K.ft(X, Equal.cong(T.Frames(), Bool, z => is_nil(z), Nil{}, Con{f, gs}, h))
+    case Con{+j, +rest}:
+      K.ft(X, Equal.cong(T.Frames(), Bool, z => is_nil(z), Nil{}, Con{j, Pa.On(rest, Con{f, gs})}, h))
+
+def tail(fs: T.Frames()) -> T.Frames():
+  match fs:
+    case Nil{}:
+      Nil{}
+    case Con{_, rest}:
+      rest
+
+# only the frame g waits
+def one(js: T.Frames(), +g: Fl.Frame, +f: Fl.Frame, +gs: T.Frames(), +m: Nat, +y: Fl.Val, h: {[g] == Pa.On(js, Con{f, gs}) : T.Frames()}, l: V.Live(m, Sh.Bs(), Fl.Step.ret(Sh.Bs(), y, [g]))) -> Sigma<Fl.Val, y => V.Live(m, Sh.Bs(), Fl.Step.ret(Sh.Bs(), y, Con{f, gs}))>:
+  match js:
+    case Nil{}:
+      (y, (%h : V.Live(m, Sh.Bs(), Fl.Step.ret(Sh.Bs(), y, _)); l))
+    case Con{+j, +rest}:
+      nil.not(Sigma<Fl.Val, y => V.Live(m, Sh.Bs(), Fl.Step.ret(Sh.Bs(), y, Con{f, gs}))>, rest, f, gs, Equal.cong(T.Frames(), T.Frames(), z => tail(z), [g], Con{j, Pa.On(rest, Con{f, gs})}, h))
+
+def On.goes(+m: Nat, +f: Fl.Frame, +gs: T.Frames()) -> Type:
+  Sigma<Fl.Val, y => V.Live(m, Sh.Bs(), Fl.Step.ret(Sh.Bs(), y, Con{f, gs}))>
+
+def waits.g(n: Nat, +m: Nat, +js: T.Frames(), +f: Fl.Frame, +gs: T.Frames(), h: {Left(Fl.State.run(n, Sh.Bs(), Sta.step(Sta.g{}))) == Pa.On(js, Con{f, gs}) : T.Frames()}) -> On.goes(m, f, gs):
+  match n:
+    case 0n:
+      nil.not(On.goes(m, f, gs), js, f, gs, h)
+    case 1n+0n:
+      nil.not(On.goes(m, f, gs), js, f, gs, h)
+    case 1n+1n+_:
+      nil.not(On.goes(m, f, gs), js, f, gs, h)
+
+def waits.f(n: Nat, +m: Nat, +js: T.Frames(), +f: Fl.Frame, +gs: T.Frames(), h: {Left(Fl.State.run(n, Sh.Bs(), Sta.step(Sta.f{}))) == Pa.On(js, Con{f, gs}) : T.Frames()}, l: @+a: Sta -> V.Live(m, Sh.Bs(), Sta.step(a))) -> On.goes(m, f, gs):
+  match n:
+    case 0n:
+      nil.not(On.goes(m, f, gs), js, f, gs, h)
+    case 1n+0n:
+      one(js, Fl.Frame{Sh.G(), Sh.One(Sh.Five())}, f, gs, m, Sh.Seven(), h, l(Sta.g{}))
+    case 1n+1n+0n:
+      one(js, Fl.Frame{Sh.G(), Sh.One(Sh.Five())}, f, gs, m, Sh.Seven(), h, l(Sta.g{}))
+    case 1n+1n+1n+(+k):
+      waits.g(k, m, js, f, gs, h)
+
+def waits.a(n: Nat, +m: Nat, +js: T.Frames(), +f: Fl.Frame, +gs: T.Frames(), h: {Left(Fl.State.run(n, Sh.Bs(), Sta.step(Sta.a{}))) == Pa.On(js, Con{f, gs}) : T.Frames()}, l: @+a: Sta -> V.Live(m, Sh.Bs(), Sta.step(a))) -> On.goes(m, f, gs):
+  match n:
+    case 0n:
+      one(js, Sh.Fr(), f, gs, m, Sh.Five(), h, l(Sta.f{}))
+    case 1n+(+k):
+      waits.f(k, m, js, f, gs, h, l)
+
+def alive.ends(a: Sta, +n: Nat, q: {Fl.State.run(n, Sh.Bs(), Sta.step(a)) == Fl.Step.wrong{} : Fl.Step}) -> Empty:
+  match a:
+    case Sta.a{}:
+      ends.not(5n, n, Sta.step(Sta.a{}), Sh.Seven(), {==}, q)
+    case Sta.f{}:
+      ends.not(4n, n, Sta.step(Sta.f{}), Sh.Seven(), {==}, q)
+    case Sta.g{}:
+      ends.not(1n, n, Sta.step(Sta.g{}), Sh.Seven(), {==}, q)
+
+def alive.ask(a: Sta, k: V.Ask, +m: Nat, l: @+a: Sta -> V.Live(m, Sh.Bs(), Sta.step(a))) -> V.Tells(Sh.Bs(), Sta.step(a), k, +f => +gs => On.goes(m, f, gs)):
+  match a k:
+    case +a0 V.Ask.wrong{+n}:
+      q => alive.ends(a0, n, q)
+    case Sta.a{} V.Ask.waits{+n, +u, +d, +js, +f, +gs}:
+      h => waits.a(n, m, js, f, gs, left(Sta.step(Sta.a{}), n, u, d, js, f, gs, h), l)
+    case Sta.f{} V.Ask.waits{+n, +u, +d, +js, +f, +gs}:
+      h => waits.f(n, m, js, f, gs, left(Sta.step(Sta.f{}), n, u, d, js, f, gs, h), l)
+    case Sta.g{} V.Ask.waits{+n, +u, +d, +js, +f, +gs}:
+      h => waits.g(n, m, js, f, gs, left(Sta.step(Sta.g{}), n, u, d, js, f, gs, h))
+
+def alive(k: Nat, +a: Sta) -> V.Live(k, Sh.Bs(), Sta.step(a)):
+  match k:
+    case 0n:
+      +n => q => alive.ends(a, n, q)
+    case 1n+(+m):
+      +q => alive.ask(a, q, m, +b => alive(m, b))
+
 def right() -> V.Right(Sh.Bs(), Sh.Start()):
-  (+n => q => ends.not(5n, n, Sh.Start(), Sh.Seven(), {==}, q), (+o => r => w => beside.not(T.Offer.beside(o), real.h(o, r), w), +o => +fs => +y => r => _ => beside.takes(o, real.h(o, r))))
+  (+n => q => ends.not(5n, n, Sh.Start(), Sh.Seven(), {==}, q), (+o => r => w => beside.not(T.Offer.beside(o), real.h(o, r), w), +o => +fs => +y => r => _ => beside.takes(o, real.h(o, r)), +f => w => Lp.waited.known(Sh.Bs(), Sh.Start(), f, +k => alive(k, Sta.a{}), w)))
 
 # One jump after another
 # ----------------------
@@ -305,7 +421,7 @@ def begin() -> All.of([Sh.Task.a(Nil{})], Nil{}):
 
 # the first lane makes an offer of F
 def offers() -> All.of([First(Sh.Call.a())], Nil{}):
-  Pj.jump()(Sh.Bs(), Sh.Start(), J.Jump.offers{None{}, 0n, Sh.Call.a(), Nil{}, 1n, Sh.Off(), Nil{}}, Nil{}, Nil{}, Nil{}, Ck(), right(), begin(), ((1n, {==}), (((Nil{}, {==}), {==}), {==})))
+  Pj.jump()(Sh.Bs(), Sh.Start(), J.Jump.offers{None{}, 0n, Sh.Call.a(), Nil{}, 1n, Sh.Off(), Nil{}}, Nil{}, Nil{}, Nil{}, Ck(), right(), begin(), (Sh.fine.off(), (((Nil{}, {==}), {==}), {==})))
 
 # the lane 1 takes it
 def takes() -> All.of([First(Sh.Call.a()), Sh.Helper()], Nil{}):
@@ -313,12 +429,12 @@ def takes() -> All.of([First(Sh.Call.a()), Sh.Helper()], Nil{}):
 
 # and comes to the call beside
 def enters() -> All.of([First(Sh.Call.a()), Other(Sh.Call.h(Fl.Val.opq{}))], Nil{}):
-  Pj.jump()(Sh.Bs(), Sh.Start(), J.Jump.enters{1n, Sh.Off(), Nil{}, 1n, Sh.Call.h(Fl.Val.opq{}), 1n, At.jump(Fl.Val.opq{}), Nil{}}, [First(Sh.Call.a())], Nil{}, Nil{}, Ck(), right(), takes(), (({==}, ({==}, Inl{{==}})), {==}))
+  Pj.jump()(Sh.Bs(), Sh.Start(), J.Jump.enters{1n, Sh.Off(), Nil{}, 1n, Sh.Call.h(Fl.Val.opq{}), 1n, At.jump(Fl.Val.opq{}), Nil{}}, [First(Sh.Call.a())], Nil{}, Nil{}, Ck(), right(), takes(), (Sh.comes.off(), (({==}, ({==}, Inl{{==}})), ({==}, {==}))))
 
 # A gave 5 to F
 def runs() -> All.of([First(Sh.Call.f()), Other(Sh.Call.h(Fl.Val.opq{}))], Nil{}):
   Pj.jump()(Sh.Bs(), Sh.Start(), J.Jump.runs{None{}, 0n, Sh.Call.a(), Sh.Call.f(), 0n, Fl.State{Fl.Code.ret{Fl.Atom.imm{Sh.Five()}}, Fl.Val.nil{}, [Sh.Fr()]}, Open(), Nil{}}, Nil{}, [Other(Sh.Call.h(Fl.Val.opq{}))], Nil{}, Ck(), right(), enters(),
-    ((({==}, (Nil{}, {==})), ({==}, Inl{{==}})), ({==}, Inl{{==}})))
+    ((({==}, (Nil{}, {==})), ({==}, Inl{{==}})), (({==}, {==}), Inl{{==}})))
 
 # the call beside is the one that the lane 1 has: the first lane parks
 def bes.eq(n: Nat, +r: Nc.Beside, h: {Nc.Frame.beside(n, Sh.Bs(), [0n], Sh.Fr(), Sh.Five()) == Some{r} : Maybe<&2, Nc.Beside>}) -> {r == Sh.Bes(Sh.Five()) : Nc.Beside}:
@@ -334,12 +450,12 @@ def parks.of(h: J.Jump.gives(J.Jump.waits{None{}, 0n, Sh.Five(), 1n, Sh.Off(), T
   m
 
 def parks() -> All.of([Sh.Parked(), Other(Sh.Call.h(Fl.Val.opq{}))], Nil{}):
-  parks.of(Pj.jump()(Sh.Bs(), Sh.Start(), J.Jump.waits{None{}, 0n, Sh.Five(), 1n, Sh.Off(), T.Phase.open{}, Nil{}, Sh.Call.h(Sh.Five()), 1n, At.jump(Sh.Five()), Nil{}}, Nil{}, [Other(Sh.Call.h(Fl.Val.opq{}))], Nil{}, Ck(), right(), runs(), (({==}, ({==}, Inl{{==}})), ({==}, {==}))))
+  parks.of(Pj.jump()(Sh.Bs(), Sh.Start(), J.Jump.waits{None{}, 0n, Sh.Five(), 1n, Sh.Off(), T.Phase.open{}, Nil{}, Sh.Call.h(Sh.Five()), 1n, At.jump(Sh.Five()), Nil{}}, Nil{}, [Other(Sh.Call.h(Fl.Val.opq{}))], Nil{}, Ck(), right(), runs(), (Sh.comes.off(), (({==}, ({==}, Inl{{==}})), (({==}, {==}), {==})))))
 
 # H gives 7 in the lane 1
 def gives() -> All.of([Sh.Parked(), Other(Sh.Call.g(Fl.Val.opq{}))], Nil{}):
   Pj.jump()(Sh.Bs(), Sh.Start(), J.Jump.runs{Some{T.Own{1n, Sh.Off(), Nil{}}}, 1n, Sh.Call.h(Fl.Val.opq{}), Sh.Call.g(Fl.Val.opq{}), 0n, Fl.State{Fl.Code.ret{Fl.Atom.imm{Sh.Seven()}}, Fl.Val.nil{}, [Fl.Frame{Sh.G(), Sh.One(Fl.Val.opq{})}]}, Nil{}, Nil{}}, [Sh.Parked()], Nil{}, Nil{}, Ck(), right(), parks(),
-    ((({==}, (Nil{}, {==})), ({==}, Inl{{==}})), ({==}, Inl{{==}})))
+    ((({==}, (Nil{}, {==})), ({==}, Inl{{==}})), (({==}, {==}), Inl{{==}})))
 
 # this is the value of the offer, and the lane 1 is free
 def said() -> All.of([Sh.Parked()], [T.Said{1n, Sh.Off(), Sh.Seven()}]) & J.Lane.none([Sh.Parked()], 1n):
@@ -356,4 +472,4 @@ def gets() -> All.of([T.Task{None{}, T.Hand.runs{0n}, T.Point.call{Sh.Call.g(Sh.
 # or nobody will say it: then the first lane makes the call H itself, with 5, and has no entry for it
 def again() -> All.of([T.Task{None{}, T.Hand.runs{0n}, T.Point.call{Sh.Call.h(Sh.Five())}, Nil{}}, Other(Sh.Call.h(Fl.Val.opq{}))], Nil{}):
   Pj.jump()(Sh.Bs(), Sh.Start(), J.Jump.again{None{}, T.Hand.parks{}, 1n, Sh.Off(), Sh.Bes(Sh.Five()), Nil{}, Nil{}, 0n, Sh.Call.h(Sh.Five())}, Nil{}, [Other(Sh.Call.h(Fl.Val.opq{}))], Nil{}, Ck(), right(), parks(),
-    (((1n, ({==}, (Nil{}, {==}))), ((Nil{}, {==}), (At.jump(Sh.Five()), ((0n, ({==}, (Nil{}, {==}))), Inl{{==}})))), ({==}, ({==}, Inr{{==}}))))
+    (((1n, ({==}, (Nil{}, {==}))), ((Nil{}, {==}), (At.jump(Sh.Five()), ((0n, ({==}, (Nil{}, {==}))), Inl{{==}})))), (({==}, {==}), ({==}, Inr{{==}}))))

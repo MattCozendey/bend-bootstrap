@@ -469,7 +469,7 @@ def s.store(+o: Ck.Rule, +s: Nt.State, +a: Nat, +w: Nt.Wd) -> Un(Nt.State, Ck.St
 def s.put.of(+o: Ck.Rule, w: Maybe<&2, Nt.Wd>, +s: Nt.State, +a: Nat) -> Un(Nt.State, Ck.State.put.of(o, w, s, a), Nt.State.put.of(w, s, a)):
   match w:
     case Some{+x}:
-      s.store(o, s, a, x)
+      pick(Nt.State, Ck.Byte.ok(o, a), Nt.State.store(s, a, x))
     case None{}:
       Inl{{==}}
 

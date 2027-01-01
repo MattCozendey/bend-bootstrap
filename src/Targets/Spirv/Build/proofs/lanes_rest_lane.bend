@@ -16,6 +16,7 @@ import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/proofs/meaning.bend as Me
+import ../../Machine/proofs/writes.bend as Wr
 import ../../Machine/group.bend as G
 import ../../Machine/proofs/group.bend as Sl
 import ../../Machine/proofs/slice.bend as Sc
@@ -43,6 +44,19 @@ def control(+v: Mm.Buffers, +x: Mm.Buffers, +i: U32, +k: U32, +e: Ctl(v, x), h: 
 
 def link(+v: Mm.Buffers, +x: Mm.Buffers, +two: Nat, +i: U32, +k: U32, +e: Ctl(v, x), h: S.Link.is(v, two, i, k)) -> S.Link.is(x, two, i, k):
   Equal.trans(Mu(), S.Link(x, two, i), S.Link(v, two, i), Some{k}, Vi.at.read(v, x, 0, U32.add(Gr.U(Sl.Slice.links(two)), i), e), h)
+
+# nothing is asked and nothing is wished
+def silent(+two: Nat, +v: Mm.Buffers, +x: Mm.Buffers, +e: Ctl(v, x), h: N.Silent(v, two)) -> N.Silent(x, two):
+  match h:
+    case ((+m, (a, n)), (s, k)):
+      ((m, (link(v, x, two, G.At.mode(), m, e, a), n)), (link(v, x, two, G.At.short(), 0, e, s), link(v, x, two, G.At.asks(), 0, e, k)))
+
+def silent.lane(l: Nat, +two: Nat, +v: Mm.Buffers, +x: Mm.Buffers, +e: Ctl(v, x), h: N.Silent.lane(l, v, two)) -> N.Silent.lane(l, x, two):
+  match l h:
+    case 0n h:
+      silent(two, v, x, e, h)
+    case 1n+_ _:
+      Unit{}
 
 def right(n: Nat, +t: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +b: U32, +i: Nat, +e: Sc.Buffer.same(x, v, b), h: S.Words.both(n, t, b, i, v, b, i)) -> S.Words.both(n, t, b, i, x, b, i):
   match n h:
@@ -124,8 +138,8 @@ def unread(+last: Bool, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +e: Ctl(
   match h:
     case Inl{a}:
       Inl{a}
-    case Inr{a}:
-      Inr{right(3n, w, v, x, 0, 3n, e, a)}
+    case Inr{Tuple{a, c}}:
+      Inr{(right(3n, w, v, x, 0, 3n, e, a), N.unasked.same(w, v, x, Equal.cong(Maybe<&2, Mm.Buffer>, Maybe<&2, U32>, m => Wr.Read.at(m, 0), Mm.Buffers.at(x, 0), Mm.Buffers.at(v, 0), e), c))}
 
 # What the lane does
 # ------------------
@@ -198,8 +212,8 @@ def leaves(+g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +es: Es(), +q: Nc.Beside
   h: N.Lane.leaves(g, l, own, es, q, fs, id, S.Cells{n, sh, ns, ss}, p, v), h2: @+ks: H.Spots() -> @+m: H.Mem() -> @+t: Mm.Buffers -> Se.Lane.held(l, N.Prog.layout(g), ks, S.Cells{n, sh, ns, ss}, p, m, t, v, N.Prog.two(g)) -> Se.Lane.held(l, N.Prog.layout(g), ks, S.Cells{n2, sh2, ns2, ss2}, p, m, t, x, N.Prog.two(g)), h3: N.Room.rests(N.Prog.nums(g), S.Cells{n, sh, ns, ss}, v, p) -> N.Room.rests(N.Prog.nums(g), S.Cells{n2, sh2, ns2, ss2}, x, p)) ->
   N.Lane.leaves(g, l, own, es, q, fs, id, S.Cells{n2, sh2, ns2, ss2}, p, x):
   match h:
-    case Tuple{+a, Tuple{+u, Tuple{+m, Tuple{+ks, Tuple{b1, Tuple{b2, Tuple{a3, Tuple{a4, Tuple{l1, Tuple{l2, Tuple{Tuple{l3, Tuple{l4, l5}}, Tuple{l6, Tuple{l7, l8}}}}}}}}}}}}}:
+    case Tuple{+a, Tuple{+u, Tuple{+m, Tuple{+ks, Tuple{b1, Tuple{b2, Tuple{a3, Tuple{a4, Tuple{Tuple{l1, l0}, Tuple{l2, Tuple{Tuple{l3, Tuple{l4, l5}}, Tuple{l6, Tuple{l7, l8}}}}}}}}}}}}}:
       +two = N.Prog.two(g)
       +k = Gr.U(Nat.add(S.Own.count(own), 1n+List.length(&2, S.Entry, es)))
       (a, (u, (m, (ks, (h2(ks)(m)(u)(b1), (right(4n, u, v, x, 0, Nat.add(Sl.Slice.links(two), 96n), e, b2), (stands(a, v, x, e, a3), (jumps(g, l, own, es, q, fs, a, u, m, ks, ns, ss, ns2, ss2, p, a4),
-        (link(v, x, two, 17, 4, e, l1), (link(v, x, two, 21, 1, e, l2), ((link(v, x, two, 20, k, e, l3), (link(v, x, two, 44, k, e, l4), link(v, x, two, 45, k, e, l5))), (waits(two, own, es, id, v, x, e, l6), (space.regs(N.Prog.nums(g), p, v, x, e, l7), h3(l8))))))))))))))
+        ((link(v, x, two, 17, 4, e, l1), silent.lane(l, two, v, x, e, l0)), (link(v, x, two, 21, 1, e, l2), ((link(v, x, two, 20, k, e, l3), (link(v, x, two, 44, k, e, l4), link(v, x, two, 45, k, e, l5))), (waits(two, own, es, id, v, x, e, l6), (space.regs(N.Prog.nums(g), p, v, x, e, l7), h3(l8))))))))))))))
