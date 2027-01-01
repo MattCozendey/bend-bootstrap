@@ -8,15 +8,11 @@ import Base
 import ../shared.bend as Sd
 import ../../Compiler/Naive/proofs/lin.bend as Li
 import ./kit.bend as K
-import ./word.bend as W
 import ./half.bend as H
 import ./num.bend as N
 import ./numop.bend as Q
 import ./sums.bend as U
 import ./double.bend as Dou
-
-def Le(-a: Nat, -b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
 
 # Nat.divmod
 # ----------
