@@ -1547,3 +1547,13 @@ Q10 Backs of src/Targets/Spirv/Build/proofs/lanes_lane.bend and of lanes_stay_wa
     Repaired  lanes_null_land.bend and lanes_null_lands.bend read a word of Knows out of Backs: LEMMAS sound.back and fail.back.
     Judged    every file whose defs reach a changed one: lanes_lane 127, _stay_ways 59, _away_law 20, _after_at 31, _dispatch_down 24, _ended_law 9, _enter_decides 7, _lane_proof 38, _left_law 43, _left_read_law 23, _left_top 1, _null_agree 12, _null_chain 19, _null_kept 30, _null_land 47, _null_lands 34,
               _stay_all 40, _stay_dispatch 33, _stay_lane 48, _stay_laws 65, _stay_mine 28, _x2_down 35: 0 refused, 0 unknown.
+ E2 N.Lanes.now of src/Targets/Spirv/Build/proofs/lanes_now.bend (and the same text in Rd.One, Re.Own.lane and the other copies of it), a clause of the state between two turns (proofs only; the program and the frozen laws did not change; the main agent said yes): THE STATE SAYS MORE.
+    old  the slice v of a helper: Status.right(v) and Fc.Blank(n, v, 0)
+    new  Status.right(v) and Fc.Helper(n, v) of lanes_fresh_code.bend: Fc.Blank as before, and Fc.Clear(v): the words 57, 64, 65 and 32 to 39 are 0
+    Why  enters makes the machine of a helper. Call.at then asks for Highs.zero, and for Ground.frame (64, 65, 32, 34, 36, 38 are 0), and no turn of this way writes them. Without the clause the way `enters` of After.law was false (handover/worker/enters_false.txt).
+    It is for each helper, not only for one without work: a lane that an end of the dispatch stopped in its work begins the next epoch without work, and then nothing else says these words. It is not in Fc.Blank: the first lane uses Fc.Blank too (Room.idle), and its words 32 to 39 are not 0.
+    Two premises that nobody has proven yet say more with it
+         Pt.Slot of lanes_pops_turn.bend (for joins and the last return): the value goes to a word from 66 on (was: from 64 on).
+         Frame of lanes_behind_stays.bend: each word that the turn writes in its frames is from 66 on (was: from 64 on).
+         By reading both are so: 64 and 65 are the word 0 of the frame 0, which says where its return goes, and no turn gives a value there.
+    Also  More.law of lanes_inside_more.bend (open) says more, as Is.Named of lanes_inside_slice.bend and lanes_told_slice.bend have the eleven words too.
