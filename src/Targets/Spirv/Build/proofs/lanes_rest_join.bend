@@ -26,6 +26,7 @@ import ./lanes_rest_opens.bend as Op
 import ./lanes_rest_flags.bend as Fg
 import ./lanes_rest_saids.bend as Sd
 import ./lanes_rest_boards.bend as Bo
+import ./lanes_calm.bend as Cm
 import ./lanes_rest_due.bend as Du
 import ./lanes_rest_lines.bend as Li
 import ./lanes_rest_first.bend as Fi
@@ -301,7 +302,7 @@ def forget(+nr: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, 
       +ts = {N.All.tasks(a) : Re.Tasks()}
       +vs = {S.Said.ids(N.All.said(a)) : Re.Nats()}
       ((o1, (but(nr, ts, l, t, 1n+l, vs, cs, u, tk), (sa, (rc, (not.first(l, N.Echo.now(t, 1n+l, N.Prog.two(g), u, u, N.Cells.notes(cs), ts, vs), ec), Ot.forget(Nat.sub(N.Lanes.most(), 1n), l, t, g, e, 1n+l, ts, vs, cs, u, p, k, c, la)))))),
-        (b1, ((b3, (b4, (not.first(l, N.New.now(u, N.Prog.two(g), m), bn), b5))), (b6, ((b7, not.first(l, Gc.And(N.Root.idle(g, ts, cs, u), N.Echo.first(1n, u, N.Prog.two(g), r)), b8)), b9)))))
+        (b1, ((Cm.forget(l, u, N.Prog.two(g), r, e, ts, l, m, b3), (b4, (not.first(l, N.New.now(u, N.Prog.two(g), m), bn), b5))), (b6, ((b7, not.first(l, Gc.And(N.Root.idle(g, ts, cs, u), N.Echo.first(1n, u, N.Prog.two(g), r)), b8)), b9)))))
 
 # LAW
 def rest.but() -> Al.Buts.law():

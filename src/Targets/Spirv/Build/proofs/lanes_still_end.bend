@@ -20,6 +20,7 @@ import ./lanes_lane.bend as Ln
 import ./lanes_still.bend as Q
 import ./lanes_still_state.bend as A
 import ./lanes_still_first.bend as F
+import ./lanes_calm.bend as Cm
 import ./lanes_still_loaded.bend as Lo
 import ./lanes_still_lines.bend as Li
 import ./lanes_still_off.bend as Of
@@ -71,14 +72,34 @@ def pages(l: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +e: U32
       +z = K.sub.zero(i)
       (t, F.pages(i, 1n+i, r, two, bs, cs, r, e, ks, p, k, c, n, K.le.trans(1n+i, 2n+i, 64n, K.le.succ(1n+i, 1n+i, K.le.refl(1n+i)), hl), Inr{K.le.refl(1n+i)}, (%z : N.Boards.pages(_, bs, two, Me.Bit(r), e, ks, p, k, c); h)))
 
+def still.no(r: Bool, +q: Nat, a: {Q.Is.link(True{}, q) == False{} : Bool}, b: {Q.Is.link(False{}, q) == False{} : Bool}) -> {Q.Is.link(r, q) == False{} : Bool}:
+  match r:
+    case True{}:
+      a
+    case False{}:
+      b
+
+# an end writes neither the epoch of a lane, nor 17, nor 104: so all lanes stay calm, the lane l too
+def calms(k: Nat, +l: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +e: U32, +n: A.Ended(l, r, two, bs, cs), +hk: Gc.Le(1n+k, 64n), h: N.Lanes.calm(k, 0n, bs, two, e)) -> N.Lanes.calm(k, 0n, cs, two, e):
+  match k hk h:
+    case 0n _ _:
+      Unit{}
+    case 1n++p +hk Tuple{Inl{a}, _}:
+      K.ff(N.Lanes.calm(1n+p, 0n, cs, two, e), a)
+    case 1n++p +hk Tuple{Inr{a}, d}:
+      +lt = {K.le.lt(1n+p, 64n, hk) : {Nat.is_lt(1n+p, 64n) == True{} : Bool}}
+      (Inr{Cm.lane(bs, cs, two, e, 1n+p, +x => b => A.lane.link(l, r, two, bs, cs, 1n+p, 47n, x, n, lt, {==}, Q.loose.no(Nat.is_eq(1n+p, l), Q.Is.link(r, 47n), still.no(r, 47n, {==}, {==})), b),
+        b => A.lane.link(l, r, two, bs, cs, 1n+p, 17n, 0, n, lt, {==}, Q.loose.no(Nat.is_eq(1n+p, l), Q.Is.link(r, 17n), still.no(r, 17n, {==}, {==})), b), b => A.lane.link(l, r, two, bs, cs, 1n+p, 104n, 0, n, lt, {==}, Q.loose.no(Nat.is_eq(1n+p, l), Q.Is.link(r, 104n), still.no(r, 104n, {==}, {==})), b), a)},
+        calms(p, l, r, two, bs, cs, e, n, K.le.trans(1n+p, 2n+p, 64n, K.le.succ(1n+p, 1n+p, K.le.refl(1n+p)), hk), d))
+
 def mode(+l: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +e: U32, +ts: A.Tasks(), +m: U32, +n: A.Ended(l, r, two, bs, cs), +hl: Gc.Le(l, 64n), t: Gc.Alt({m == G.Mode.many() : U32}, N.Board.quiet(cs, two, Me.Bit(r), e, l)), h: N.Mode.now(bs, two, Me.Bit(r), e, ts, l, m)) -> N.Mode.now(cs, two, Me.Bit(r), e, ts, 1n+l, m):
   match t h:
     case Inl{a} _:
       Inl{a}
     case Inr{_} Inl{a}:
       Inl{a}
-    case Inr{t} Inr{Tuple{a, c}}:
-      Inr{(a, (t, F.quiets(l, l, r, two, bs, cs, r, e, n, hl, Inr{K.le.refl(l)}, c)))}
+    case Inr{t} Inr{Tuple{a, Tuple{c, d}}}:
+      Inr{(a, ((t, F.quiets(l, l, r, two, bs, cs, r, e, n, hl, Inr{K.le.refl(l)}, c)), calms(63n, l, r, two, bs, cs, e, n, {==}, d)))}
 
 def firsts(+l: Nat, +r: Bool, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +e: U32, +w: Nat, +m: U32, +p: U32, +k: U32, +c: U32, +n: A.Ended(l, r, two, bs, cs), t: Gc.Alt(Gc.Le(1n, l), N.Firsts(cs, two, Me.Bit(r), e, w, m, p, k, c)), h: N.Said.first(l, N.Firsts(bs, two, Me.Bit(r), e, w, m, p, k, c))) -> N.Said.first(1n+l, N.Firsts(cs, two, Me.Bit(r), e, w, m, p, k, c)):
   match t h:

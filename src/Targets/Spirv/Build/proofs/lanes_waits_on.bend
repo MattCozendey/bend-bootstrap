@@ -115,12 +115,12 @@ def once.of(+i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, 
 
 def join(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +us: Mm.Buffers, +vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +cl: S.Cells, +m: U32, +p: U32, +n: U32, +z: U32, +xs: Xs(), +w: Mm.Buffers, +l64: Gc.Le(2n+k, 64n), +w64: Gc.Le(wd, 64n), +h0: Gc.Le(w0, 64n), +lt: S.Yes(U32.is_lt(Me.Bit(c), 2)), +ro: Re.Room(N.Prog.two(g)), +sm: Sw.Small(N.Prog.two(g)), +mf: Re.Memory.fits(cs),
   +vx: Hp.Ex(Mm.Buffers, v => S.View.of(cs, 1n+k, N.Prog.two(g), v)), +on: S.All.once(a), +mv: Mw.Moved(N.Prog.two(g), 1n+k, cs, w), +kp: F.Keep(g, k, cl, cs, w), ow: @+i: Nat -> Own(g, q, s, c, e, wd, k, a, j, cl, w, i), m1: N.Means(O.T(g, q, s, c, e, wd), a), +ho: O.Home(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs),
-  h: Tu.Begun(Some{j}, g, q, s, Me.Bit(c), e, wd, w0, k, a, cl, cs, m, p, n, z, xs)) -> La.After.open(True{}, O.H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), w):
+  +ca: Tu.Calm(m, cs, N.Prog.two(g), e, k), h: Tu.Begun(Some{j}, g, q, s, Me.Bit(c), e, wd, w0, k, a, cl, cs, m, p, n, z, xs)) -> La.After.open(True{}, O.H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), w):
   match h:
     case Tuple{+out, +one}:
       +i = As.Gives(xs, 1n+k)
       O.opens(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs, i, w, sm, vx, on, mv, F.rest(g, k, cl, cs, w, ro, kp, mv),
-        Inl{Tu.closes(Some{j}, g, q, s, Me.Bit(c), e, wd, w0, k, Tu.Given(xs, k, a), cl, cs, w, m, p, n, z, l64, w64, h0, lt, ro, kp, mf, mv, one, own.of(g, q, s, c, e, wd, k, a, j, cl, w, i, ow(i)), out)}, m1, ho)
+        Inl{Tu.closes(Some{j}, g, q, s, Me.Bit(c), e, wd, w0, k, Tu.Given(xs, k, a), cl, cs, w, m, p, n, z, l64, w64, h0, lt, ro, kp, mf, mv, one, own.of(g, q, s, c, e, wd, k, a, j, cl, w, i, ow(i)), ca, out)}, m1, ho)
 
 # the boards of the last dispatch
 def boards(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +us: Mm.Buffers, +vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +cl: S.Cells, +m: U32, +p: U32, +n: U32, +z: U32, +w: Mm.Buffers, +hw: Gc.Le(2n+k, wd), +w64: Gc.Le(wd, 64n), +h0: Gc.Le(w0, 64n), +lt: S.Yes(U32.is_lt(Me.Bit(c), 2)), +ro: Re.Room(N.Prog.two(g)), +sm: Sw.Small(N.Prog.two(g)), +wh: M.Whole(cs, 1),
@@ -130,6 +130,7 @@ def boards(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d:
   match h:
     case Tuple{+xs, +xb}:
       join(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs, cl, m, p, n, z, xs, w, K.le.trans(2n+k, wd, 64n, hw, w64), w64, h0, lt, ro, sm, Qo.fits(cs, Nl.pages(cs, wh)), vx, once.of(Some{j}, g, q, s, Me.Bit(c), e, wd, 1n+k, a, N.All.tasks(a), cl, cs, p, n, z, ot), mv, kp, ow, m1, ho,
+        Tu.calm(Some{j}, g, q, s, Me.Bit(c), e, wd, k, a, cl, cs, m, p, n, z, K.le.trans(2n+k, wd, 64n, hw, w64), hb),
         Tu.begun(Some{j}, g, q, s, Me.Bit(c), e, wd, w0, k, a, cl, cs, m, p, n, z, xs, ((hw, w64), (lt, (wh, sm))), qu, xb, ot, hb, rd, dl, rp, fi, ba))
 
 def others(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +l: Nat, +a: S.All, +ix: Maybe<&2, N.Far>, +cs: S.Cells, +bs: Mm.Buffers, +m: U32, +p: U32, +n: U32, +z: U32, h: N.Body.far(ix, N.Turn{g, q, s, r, e, w}, l, a, cs, bs, m, p, n, z)) -> N.Others.now.far(ix, N.Turn{g, q, s, r, e, w}, l, a, N.All.tasks(a), cs, bs, p, n, z):
