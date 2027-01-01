@@ -60,6 +60,7 @@ import ../../../../Compiler/Runtime/proofs/arr_hold.bend as Ah
 import ./lanes_apart.bend as Ap
 import ./lanes_main.bend as M
 import ../../../../Compiler/Select/proofs/rel.bend as Re
+import ../../Link/proofs/grow.bend as Gw
 import ../../../../Shared/proofs/double.bend as D
 import ./lanes_make_memory.bend as Mq
 
@@ -132,13 +133,13 @@ def Called(+bk: S.Blocks(), +nn: Lr.Nums, +y: Rt.Layout, +tp: Nat, +two: Nat, +m
   Hp.Ex(Words(), ws => Gc.And(Frame(nn, tp, kk, x, u, ws), Gc.And({k == N.Call.word(kk, ws) : Nt.Wd}, As.Call.have(y, m, c, ks, notes, start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds, nn, ms, kk, ws, es, xs, Cp.Out(He.Cap(base), bw)))))
 
 def zeroed(+m: Words(), +n: Lr.Nums, +ms: Lw.Marks(), +v: Bs(), +bw: Bs(), +base: Nat, +q: Nat, +fq: Wa.Fits16(q), +pg: Wa.Pages(bw, q), +le: Gc.Le(1n+He.Cap(base), Q.times2(13n, q)), +e: Sc.Buffer.same(bw, v, 1), h: Lw.Words(m, n, ms, v, 1, 0n)) -> Lw.Words(He.Zero(m, base), n, ms, Cp.Out(He.Cap(base), bw), 1, 0n):
-  Nn.word(m, n, ms, bw, He.Cap(base), q, 0, 0, Nt.Wd.num{0n}, le, fq, pg, ({==}, {==}), Hz.words(m, Lw.Marked(n, ms), 1, 0n, v, bw, e, h))
+  Nn.word(m, n, ms, bw, He.Cap(base), q, 0, 0, Nt.Wd.num{0n}, le, fq, pg, Gw.num.is(Lw.Marked(n, ms), 0n, {==}), Hz.words(m, Lw.Marked(n, ms), 1, 0n, v, bw, e, h))
 
 # LEMMA. v: what the first lane sees of bw
 def called(+bk: S.Blocks(), +nn: Lr.Nums, +y: Rt.Layout, +tp: Nat, +two: Nat, +ms: Lw.Marks(), +c: Words(), +ks: Spots(), +notes: Spots(), +rest: Lanes(), +start: Nat, +lim: Nat, +base: Nat, +od: Nat, +hp: Nat, +l: Nat, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +new: Spots(), +olds: Spots(), +kk: Ss.Call, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +m: Words(), +k: Nt.Wd, +x: S.Cpu, +u: Bs(), +bw: Bs(), +v: Bs(), +q: Nat, +sq: Dp.Small(q), +fq: Wa.Fits16(q), +pg: Wa.Pages(bw, q), +la: Gc.Le(1n+He.Cap(base), start), +sz: So.Sized(two, v), +vw: S.View.of(bw, 0n, two, v), +t: Cp.Can(He.Cap(base), bw), +good: Ss.T(Ss.Call.is_good(kk)), +re: N.Cells.real(y, bw, S.Cells{Nil{}, ks, notes, Con{S.Lane{0n, Hs.First(start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds)}, rest}}),
-  st: N.Stay(Con{Se.Bottom(), List.append(&2, Gc.Spot, ks, notes)}, m, c), h: Nc.At.start(N.Prog{bk, nn, y, tp, two, ms}, 0n, None{}, kk, es, xs, S.Cells{c, ks, notes, Con{S.Lane{0n, Hs.First(start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds)}, rest}}, Hs.First(start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds), m, ks, k, x, u, v)) -> Called(bk, nn, y, tp, two, ms, c, ks, notes, rest, start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds, kk, es, xs, m, k, S.Cpu{pc, fp, alt, sp, acc}, u, bw):
+  st: N.Stay(Con{Se.Bottom(), List.append(&2, Gc.Spot, ks, notes)}, m, c), h: Nc.At.start(N.Prog{bk, nn, y, tp, two, ms}, 0n, None{}, kk, es, xs, S.Cells{c, ks, notes, Con{S.Lane{0n, Hs.First(start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds)}, rest}}, Hs.First(start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds), m, ks, k, x, u, v)) -> Called(bk, nn, y, tp, two, ms, c, ks, notes, rest, start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds, kk, es, xs, m, k, x, u, bw):
   match x h:
-    case S.Cpu{+pc, +fp, +alt, +sp, +acc} Tuple{Tuple{_, Tuple{_, Tuple{Tuple{+e1, Tuple{+e2, +e3}}, Tuple{+lows, _}}}}, Tuple{Tuple{+bank, Tuple{+at, Tuple{+ws, Tuple{+regs, Tuple{+pl, Tuple{+ep, Tuple{+fw, Tuple{Tuple{+ew, +ho}, Tuple{+wm, Tuple{+spa, Tuple{Tuple{_, Tuple{+hz, _}}, Tuple{+ar, Tuple{+fl, _}}}}}}}}}}}}, Tuple{_, Tuple{+nf, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+rn, +wt}}}}}}}}}}}:
+    case S.Cpu{+pc, +fp, +alt, +sp, +acc} Tuple{Tuple{_, Tuple{_, Tuple{Tuple{+e1, Tuple{+e2, +e3}}, Tuple{+lows, _}}}}, Tuple{Tuple{+bank, Tuple{+at, Tuple{+ws, Tuple{+regs, Tuple{+pl, Tuple{+ep, Tuple{+fw, Tuple{Tuple{+ew, +ho}, Tuple{+wm, Tuple{+spa, Tuple{Tuple{_, Tuple{+hz, _}}, Tuple{+ar, Tuple{+fl, _}}}}}}}}}}}}}, Tuple{_, Tuple{+nf, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+rn, +wt}}}}}}}}}}:
       +bu = Cp.Out(He.Cap(base), bw)
       +sin = {start.in(y, ks, notes, rest, start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds, q, fq, bw, pg, re) : Gc.Le(start, Q.times2(13n, q))}
       +cu = {Be.ctl.call(two, u, v, bw, sz, vw, lows) : Ne.Ctl(u, bw)}
