@@ -1246,3 +1246,9 @@ V5 F.Alike, F.Free and F.Par of src/Targets/Spirv/Build/proofs/lanes_follow.bend
    old  Alike: the arrays have the same size, and the words of the longer one behind it are not said. The words 46 to 49 may differ. A turn says Turn.both, an answer says Lots
    new  Alike: also the same words in the arrays, behind the end too. The words 46 to 49 are the same. A turn says also Heeds: it is the first one of its dispatch exactly when an answer waits. An answer says also Fed: the model has as many pages of the memory as the lane behind it
    Why  Begins at the next function (lanes_ways.bend) asks FlatZero and St.Is of the lane, and the true numbers of pages. All four were in Sim, Ready and Paid already.
+
+ B2 Kinds gets, collected, lates and learns of src/Targets/Spirv/Build/proofs/lanes_behind_law.bend (inner, open laws; proofs only): THEY GO ANOTHER WAY. No law text changed.
+    old  Turn.law of the four kinds from Leads.law, Heads.law and Puts.law of lanes_behind_goes.bend
+    new  each has its own Open.law(q) of lanes_behind_ground.bend, as beside and adopts
+    Why  gets: the lane is at the enter of its own offer (against Leads.law), and the pass took a value, so no known function is entered (against Puts.law). collected: its jump is never sure (against Heads.law). Shown in lanes_behind_cases.bend.
+         lates with an entry and learns: the same fault of Puts.law, read from the code, not shown.
