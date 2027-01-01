@@ -148,6 +148,14 @@ def bond.longer(+two: Nat, +keep: Bool, +last: Bool, +m: Mm.Buffers, +u: Mm.Buff
   (_, (((lo, _), _), _)) = h
   lo
 
+def bond.size(+two: Nat, +keep: Bool, +last: Bool, +m: Mm.Buffers, +u: Mm.Buffers, h: Ne.Bond(two, Ds.Base(), keep, last, m, u)) -> B.Same.size(m, u, 1):
+  (_, ((_, s), _)) = h
+  s
+
+def moves.size(+m: Mm.Buffers, +g: Mm.Buffers, h: Moves(m, g)) -> Size(g, m, 1):
+  (_, (_, s)) = h
+  s
+
 # LEMMA
 def served(+two: Nat, +m: Mm.Buffers, +u: Mm.Buffers, +f: Ac.Fits(two), +b: Lo.Big(m), +bd: Ne.Bond(two, Ds.Base(), True{}, False{}, m, u)) -> Ne.Bond(two, Ds.Base(), False{}, False{}, B.Served(m), B.Served(u)):
   +bu = {bond.big(two, True{}, False{}, m, u, bd) : Lo.Big(u)}
