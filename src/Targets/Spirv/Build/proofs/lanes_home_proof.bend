@@ -92,7 +92,7 @@ def goes(+bb: S.Blocks(), +nn: Lr.Nums, +tp: Nat, +two: Nat, +ms: Lw.Marks(), +q
   match lv cm:
     case Tuple{(+sv, (+st, +sc)), ((+z0, (+z1, (+z2, (+z3, (+z4, (+z5, (+z6, (+z7, (+z8, (+z9, (+z10, (+z11, (+z12, _))))))))))))), (+ep, (+cl, (+ro, (+mo, +rk)))))} Tuple{+j, (+k, +way)}:
       (Unit{}, (v, (vw, (ep, ((z0, (z1, (0, (z3, (Unit{}, {==}))))), (Hm.Space(Tu.layout(), from, to, top, full, end, next, olds), ({==}, Inr{Inl{(({==}, ({==}, {==})), (x, (v, (j, (k, ((sv, ((Ro.both.self(Nat.double(List.length(&2, Nt.Wd, m)), v, 1, 0n), ({==}, ({==}, Ro.both.self(Nat.sub(Sl.Slice.links(two), 16n), v, 0, 16n)))), (Ro.both.self(4n, v, 0, Nat.add(Sl.Slice.links(two), 96n)), (st, ((G.Mode.off(), (mo, {==})), (((G.Mode.off(), (mo, {==})), (z11, z12)), z2)))))), (((sc, Qr.size(bs, 0n, two, v, vw)), way), (rk,
-        ((Nil{}, (Nil{}, ({==}, ({==}, (Unit{}, ({==}, (z6, (0, (z7, Inl{{==}}))))))))), (z4, (Unit{}, (Unit{}, (Inr{(z5, ({==}, Np.spares(c)))}, (ro, Unit{}))))))))))))))}})))))))
+        ((Nil{}, (Nil{}, ({==}, ({==}, (Unit{}, ({==}, (z6, (0, (z7, Inl{{==}}))))))))), (z4, (Unit{}, (Unit{}, ((Inr{(z5, ({==}, Np.spares(c)))}, Inl{z5}), (ro, Unit{}))))))))))))))}})))))))
 
 def pages.of(+e0: Nat, +end: Nat, +bs: Mm.Buffers, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +next: Nt.Wd, +olds: H.Spots(), h: Hp.Ex(Nat, p => Gc.And({end == Nat.mul(p, N.Page.words()) : Nat}, Gc.And(Gc.Le(Rt.Layout.pages(Tu.layout()), p), Gc.Le(p, N.Pages.most())))), te: Gc.Le(top, end)) -> N.Spaces.pages([S.Lane{0n, Hm.Space(Tu.layout(), from, to, top, full, end, next, olds)}], Tu.layout()):
   (h, (te, Unit{}))
