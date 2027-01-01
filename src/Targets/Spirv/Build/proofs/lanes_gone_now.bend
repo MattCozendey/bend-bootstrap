@@ -33,6 +33,7 @@ import ./lanes_left_facts.bend as Fa
 import ./lanes_left_law.bend as Ll
 import ./lanes_left_starts.bend as Lc
 import ./lanes_links.bend as Ln
+import ./lanes_lost.bend as Lo
 import ./lanes_main.bend as M
 import ./lanes_now.bend as N
 import ./lanes_rest.bend as Re
@@ -114,6 +115,14 @@ def known(+l: Nat, +two: Nat, +tn: U32, +b: Bool, +p: U32, +fc: Nat, +rv: U32, +
   match h:
     case Tuple{+a1, Tuple{+a2, Tuple{+a3, Tuple{+a4, Tuple{+a5, Tuple{+a6, Tuple{+b1, Tuple{+b2, Tuple{+b3, Tuple{+b4, Tuple{+b5, Tuple{+c1, Tuple{+c2, Tuple{+c3, _}}}}}}}}}}}}}}:
       (a5, (b1, (c2, (c1, (hf, (a1, b3))))))
+
+def places(+l: Nat, +two: Nat, +tn: U32, +b: Bool, +p: U32, +fc: Nat, +rv: U32, +vs: Xs(), +ys: Xs(), h: L.Has.all(Gp.Stay(l, two, tn, b, p, fc, rv, vs), ys)) -> Gc.And(L.Has.all(Lv.Where(l, two, tn), ys), Gc.And(L.Has.all(Kn.Lent(l, b, p), ys), Bt.Vars.has(ys, G.Vars(), Ns.D(vs, G.Vars())))):
+  Lo.fst(Gc.And(L.Has.all(Lv.Where(l, two, tn), ys), Gc.And(L.Has.all(Kn.Lent(l, b, p), ys), Bt.Vars.has(ys, G.Vars(), Ns.D(vs, G.Vars())))), Gc.And(Bt.Vars.has(ys, G.Ready(), rv), Bt.Vars.has(ys, G.Fc(), Gr.U(fc))), sorts(l, two, tn, b, p, fc, rv, vs, ys, h))
+
+def vars(+l: Nat, +two: Nat, +tn: U32, +b: Bool, +p: U32, +fc: Nat, +rv: U32, +vs: Xs(), +ys: Xs(), h: L.Has.all(Gp.Stay(l, two, tn, b, p, fc, rv, vs), ys)) -> Bt.Vars.has(ys, G.Vars(), Ns.D(vs, G.Vars())):
+  match h:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+c3, _}}}}}}}}}}}}}}:
+      c3
 
 def room(+vs: Xs(), +ys: Xs(), +h: Bt.Vars.has(ys, G.Vars(), Ns.D(vs, G.Vars()))) -> L.Room(ys):
   Le.room(ys, Rr2.far(U32.to_nat(G.Vars()), ys, G.Vars(), 0, Ns.D(vs, G.Vars()), {==}, h))
