@@ -91,23 +91,38 @@ def load.of(+o: Ck.Rule, +m: Words(), +pages: Nat, +w: Nt.Wd, +i: Nat, +r: Maybe
   %Equal.sym(Bool, Ck.Ok(o, Ck.Adr(w, i)), True{}, may.of(o, Ck.Adr(w, i), free.one(o, Ck.Adr(w, i), h), one)) : {Bool.pick(Maybe<&2, Nt.Wd>, _, Nt.Mem.load(m, pages, w, i), None{}) == r : Maybe<&2, Nt.Wd>}
   e
 
-def load(+o: Ck.Rule, +m: Words(), +pages: Nat, +end: Nat, +a: Nat, +i: Nat, e: {end == Nat.mul(pages, Nt.Page.words()) : Nat}, h: Sp.Le(1n+Nat.add(i, a), end), +two: Sp.Le(2n, Nat.add(i, a)), +f: Free(o, Nat.add(i, a), 1n)) ->
+def load(+o: Ck.Rule, +m: Words(), +pages: Nat, +end: Nat, +a: Nat, +i: Nat, e: Sp.Le(end, Nat.mul(pages, Nt.Page.words())), h: Sp.Le(1n+Nat.add(i, a), end), +two: Sp.Le(2n, Nat.add(i, a)), +f: Free(o, Nat.add(i, a), 1n)) ->
   {Ck.Mem.load(o, m, pages, Nt.Wd.adr{a}, i) == Some{Nt.Mem.get(m, Nat.add(i, a))} : Maybe<&2, Nt.Wd>}:
-  load.of(o, m, pages, Nt.Wd.adr{a}, i, Some{Nt.Mem.get(m, Nat.add(i, a))}, K.le.trans(1n, 2n, Nat.add(i, a), {==}, two), f, O.load(m, pages, end, a, i, e, h))
+  load.of(o, m, pages, Nt.Wd.adr{a}, i, Some{Nt.Mem.get(m, Nat.add(i, a))}, K.le.trans(1n, 2n, Nat.add(i, a), {==}, two), f, O.load(m, pages, Nat.mul(pages, Nt.Page.words()), a, i, {==}, K.le.trans(1n+Nat.add(i, a), end, Nat.mul(pages, Nt.Page.words()), h, e)))
 
-def load.ptr(+o: Ck.Rule, +m: Words(), +pages: Nat, +end: Nat, +t: Nt.Cell, +d: Bool, +a: Nat, +x: Bool, +i: Nat, e: {end == Nat.mul(pages, Nt.Page.words()) : Nat}, h: Sp.Le(1n+Nat.add(i, a), end), +two: Sp.Le(2n, Nat.add(i, a)), +f: Free(o, Nat.add(i, a), 1n)) ->
+def load.ptr(+o: Ck.Rule, +m: Words(), +pages: Nat, +end: Nat, +t: Nt.Cell, +d: Bool, +a: Nat, +x: Bool, +i: Nat, e: Sp.Le(end, Nat.mul(pages, Nt.Page.words())), h: Sp.Le(1n+Nat.add(i, a), end), +two: Sp.Le(2n, Nat.add(i, a)), +f: Free(o, Nat.add(i, a), 1n)) ->
   {Ck.Mem.load(o, m, pages, Nt.Wd.ptr{t, d, a, x}, i) == Some{Nt.Mem.get(m, Nat.add(i, a))} : Maybe<&2, Nt.Wd>}:
-  load.of(o, m, pages, Nt.Wd.ptr{t, d, a, x}, i, Some{Nt.Mem.get(m, Nat.add(i, a))}, K.le.trans(1n, 2n, Nat.add(i, a), {==}, two), f, O.load.ptr(m, pages, end, t, d, a, x, i, e, h))
+  load.of(o, m, pages, Nt.Wd.ptr{t, d, a, x}, i, Some{Nt.Mem.get(m, Nat.add(i, a))}, K.le.trans(1n, 2n, Nat.add(i, a), {==}, two), f, O.load.ptr(m, pages, Nat.mul(pages, Nt.Page.words()), t, d, a, x, i, {==}, K.le.trans(1n+Nat.add(i, a), end, Nat.mul(pages, Nt.Page.words()), h, e)))
 
-def store.raw(+m: Words(), +gs: Words(), +pg: Nat, +max: Nat, +oks: List<&2, Bool>, +end: Nat, +a: Nat, +w: Nt.Wd, e: {end == Nat.mul(pg, Nt.Page.words()) : Nat}, h: Sp.Le(1n+a, end), two: Sp.Le(2n, a)) ->
+def store.raw(+m: Words(), +gs: Words(), +pg: Nat, +max: Nat, +oks: List<&2, Bool>, +end: Nat, +a: Nat, +w: Nt.Wd, e: Sp.Le(end, Nat.mul(pg, Nt.Page.words())), h: Sp.Le(1n+a, end), two: Sp.Le(2n, a)) ->
   {Nt.State.store(Nt.State{m, gs, pg, max, oks}, a, w) == Some{Nt.State{Nt.Wds.set(m, a, w), gs, pg, max, oks}} : Maybe<&2, Nt.State>}:
-  %Equal.sym(Bool, Nt.Mem.has(a, pg), True{}, K.le.lt(a, Nat.mul(pg, Nt.Page.words()), (%e : Sp.Le(1n+a, _); h : Sp.Le(1n+a, Nat.mul(pg, Nt.Page.words()))))) :
+  %Equal.sym(Bool, Nt.Mem.has(a, pg), True{}, K.le.lt(a, Nat.mul(pg, Nt.Page.words()), K.le.trans(1n+a, end, Nat.mul(pg, Nt.Page.words()), h, e))) :
     {Nt.State.store.if(_ && Bool.not(Nat.is_eq(a, Nt.Flat.at())), a, w, m, gs, pg, max, oks) == Some{Nt.State{Nt.Wds.set(m, a, w), gs, pg, max, oks}} : Maybe<&2, Nt.State>}
   %Equal.sym(Bool, Nat.is_eq(a, Nt.Flat.at()), False{}, O.not.flat(a, two)) :
     {Nt.State.store.if(Bool.not(_), a, w, m, gs, pg, max, oks) == Some{Nt.State{Nt.Wds.set(m, a, w), gs, pg, max, oks}} : Maybe<&2, Nt.State>}
   {==}
 
-def store(+o: Ck.Rule, +m: Words(), +r: Regs, +g: Hp.Eng, +end: Nat, +a: Nat, +w: Nt.Wd, e: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, h: Sp.Le(1n+a, end), +two: Sp.Le(2n, a), +f: Free(o, a, 1n)) ->
+def store(+o: Ck.Rule, +m: Words(), +r: Regs, +g: Hp.Eng, +end: Nat, +a: Nat, +w: Nt.Wd, e: Sp.Le(end, Nat.mul(Hp.Eng.pages(g), Nt.Page.words())), h: Sp.Le(1n+a, end), +two: Sp.Le(2n, a), +f: Free(o, a, 1n)) ->
   {Ck.State.store(o, State.of(m, r, g), a, w) == Some{State.of(Nt.Wds.set(m, a, w), r, g)} : Maybe<&2, Nt.State>}:
   %Equal.sym(Bool, Ck.Put.ok(o, a), True{}, free.one(o, a, f)) : {Bool.pick(Maybe<&2, Nt.State>, _, Nt.State.store(State.of(m, r, g), a, w), None{}) == Some{State.of(Nt.Wds.set(m, a, w), r, g)} : Maybe<&2, Nt.State>}
   store.raw(m, Regs.words(r), Hp.Eng.pages(g), Hp.Eng.max(g), Hp.Eng.oks(g), end, a, w, e, h, two)
+
+# the words from lo on, up to hi
+def Span(+o: Ck.Rule, +lo: Nat, +hi: Nat) -> Data:
+  Free(o, lo, Nat.sub(hi, lo))
+
+# LEMMA: n of them, from a on
+def span.at(+o: Ck.Rule, +lo: Nat, +hi: Nat, +a: Nat, +n: Nat, +h: Span(o, lo, hi), +l: Sp.Le(lo, a), +t: Sp.Le(Nat.add(n, a), hi)) -> Free(o, a, n):
+  +i = Nat.sub(a, lo)
+  +ea = {K.le.sub(lo, a, l) : {Nat.add(lo, i) == a : Nat}}
+  +ei = {Equal.trans(Nat, Nat.add(i, lo), Nat.add(lo, i), a, K.add.comm(i, lo), ea) : {Nat.add(i, lo) == a : Nat}}
+  +eh = {K.le.sub(lo, hi, K.le.trans(lo, a, hi, l, K.le.trans(a, Nat.add(n, a), hi, K.le.right(n, a), t))) : {Nat.add(lo, Nat.sub(hi, lo)) == hi : Nat}}
+  +t2 = {(%Equal.sym(Nat, Nat.add(lo, Nat.add(i, n)), Nat.add(n, a), Equal.trans(Nat, Nat.add(lo, Nat.add(i, n)), Nat.add(Nat.add(lo, i), n), Nat.add(n, a), Equal.sym(Nat, Nat.add(Nat.add(lo, i), n), Nat.add(lo, Nat.add(i, n)), K.add.assoc(lo, i, n)), (%Equal.sym(Nat, Nat.add(lo, i), a, ea) : {Nat.add(_, n) == Nat.add(n, a) : Nat}; K.add.comm(a, n)))) : Sp.Le(_, Nat.add(lo, Nat.sub(hi, lo)));
+    %Equal.sym(Nat, Nat.add(lo, Nat.sub(hi, lo)), hi, eh) : Sp.Le(Nat.add(n, a), _); t) : Sp.Le(Nat.add(lo, Nat.add(i, n)), Nat.add(lo, Nat.sub(hi, lo)))}
+  %ei : Free(o, _, n)
+  cut(o, lo, Nat.sub(hi, lo), i, n, L.le.less(lo, Nat.add(i, n), Nat.sub(hi, lo), t2), h)

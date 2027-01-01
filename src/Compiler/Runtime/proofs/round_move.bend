@@ -24,7 +24,7 @@ import ./gc_move.bend as Me0
 import ./round_copy.bend as Cp1
 
 def move.old(+rl: Ck.Rule, +q: Nat, +t: Nt.Cell, +d: Bool, +o: Bool, +a: Nat, +b: Nat, +m: List<&2, Nt.Wd>, +r: Rk.Regs, +g: Hp.Eng, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.move()}) == Some{Rt.Fun.move()} : Maybe<&2, Nt.Fun>},
-  +end: Nat, +e: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +c: Ft.Cap(Sp.Pages.most(), end), +mark: {Nt.Mem.get(m, a) == Nt.Wd.fwd{b} : Nt.Wd}, +la: Sp.Le(1n+a, end), +lb: Sp.Le(1n+b, end), +low9: Sp.Le(2n, a), +fl9: Rk.Free(rl, a, 1n)) ->
+  +end: Nat, +e: Sp.Le(end, Nat.mul(Hp.Eng.pages(g), Nt.Page.words())), +c: Ft.Cap(Sp.Pages.most(), end), +mark: {Nt.Mem.get(m, a) == Nt.Wd.fwd{b} : Nt.Wd}, +la: Sp.Le(1n+a, end), +lb: Sp.Le(1n+b, end), +low9: Sp.Le(2n, a), +fl9: Rk.Free(rl, a, 1n)) ->
   {D0.Fn.run(rl, 1n+q, Nt.Fn.rt{Rt.Rt.move()}, [Nt.Wd.ptr{t, d, a, o}], Rk.State.of(m, r, g), fs) == Nt.Res.ret{Nt.Wd.ptr{t, d, b, o}, Rk.State.of(m, r, g)} : Nt.Res}:
   D0.fun.run(rl, Rt.Fun.move(), q, [Nt.Wd.ptr{t, d, a, o}], Rk.State.of(m, r, g), fs, Nt.Res.ret{Nt.Wd.ptr{t, d, b, o}, Rk.State.of(m, r, g)}, found, {==},
     (Nt.Wd.fwd{b}, (Equal.trans(Maybe<&2, Nt.Wd>, Ck.Mem.load(rl, m, Hp.Eng.pages(g), Nt.Wd.ptr{t, d, a, o}, 0n), Some{Nt.Mem.get(m, a)}, Some{Nt.Wd.fwd{b}}, Rk.load.ptr(rl, m, Hp.Eng.pages(g), end, t, d, a, o, 0n, e, la, low9, fl9), O.some(Nt.Wd, Nt.Mem.get(m, a), Nt.Wd.fwd{b}, mark)),
@@ -36,7 +36,7 @@ def Rest(+rl: Ck.Rule, +j: Nat, +i: Nat, +p: Nat, +q: Nat, +m: List<&2, Nt.Wd>, 
     Nt.Res.ret{Nt.Wd.ptr{t, d, b, o}, Rk.State.of(Cp.Copied(p, m, Nat.add(i, a), Nat.add(i, b)), r, g)})
 
 def rest.call(+rl: Ck.Rule, +p: Nat, +q: Nat, +m: List<&2, Nt.Wd>, +r: Rk.Regs, +g: Hp.Eng, +fs: List<&2, Nt.Fun>, +copy: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.copy()}) == Some{Rt.Fun.copy()} : Maybe<&2, Nt.Fun>}, +t: Nt.Cell, +d: Bool, +o: Bool, +a: Nat, +b: Nat, +v: Nt.Wd, +end: Nat,
-  +e: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +c: Ft.Cap(Sp.Pages.most(), end), +fine: Cp.Fine(p, 4n+a, 4n+b, end), +two: Sp.Le(2n, b), h: Sp.Le(1n+p, q), +low9: Sp.Le(2n, a), +fr9: Rk.Free(rl, 4n+b, p), +fl9: Rk.Free(rl, 4n+a, p)) -> Rest(rl, 0n, 4n, p, q, m, r, g, fs, t, d, o, a, b, v, 4n+p):
+  +e: Sp.Le(end, Nat.mul(Hp.Eng.pages(g), Nt.Page.words())), +c: Ft.Cap(Sp.Pages.most(), end), +fine: Cp.Fine(p, 4n+a, 4n+b, end), +two: Sp.Le(2n, b), h: Sp.Le(1n+p, q), +low9: Sp.Le(2n, a), +fr9: Rk.Free(rl, 4n+b, p), +fl9: Rk.Free(rl, 4n+a, p)) -> Rest(rl, 0n, 4n, p, q, m, r, g, fs, t, d, o, a, b, v, 4n+p):
   +w = {Nt.Wd.ptr{t, d, a, o} : Nt.Wd}
   +le = L.fst(Sp.Le(Nat.add(p, 4n+a), 4n+b), Sp.Le(Nat.add(p, 4n+b), end), fine)
   +hi = L.snd(Sp.Le(Nat.add(p, 4n+a), 4n+b), Sp.Le(Nat.add(p, 4n+b), end), fine)
@@ -49,7 +49,7 @@ def rest.call(+rl: Ck.Rule, +p: Nat, +q: Nat, +m: List<&2, Nt.Wd>, +r: Rk.Regs, 
       (Cp1.copy.run(rl, q, p, m, r, g, fs, copy, 4n+a, 4n+b, end, e, c, fine, K.le.trans(2n, b, 4n+b, two, L.le.up(4n, b)), h, K.le.trans(2n, a, 4n+a, low9, L.le.up(4n, a)), fr9, fl9), (Nt.Wd.ptr{t, d, b, o}, ({==}, {==})))))))
 
 def rest.run(+rl: Ck.Rule, j: Nat, +i: Nat, p: Nat, +q: Nat, +m: List<&2, Nt.Wd>, +r: Rk.Regs, +g: Hp.Eng, +fs: List<&2, Nt.Fun>, +copy: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.copy()}) == Some{Rt.Fun.copy()} : Maybe<&2, Nt.Fun>}, +t: Nt.Cell, +d: Bool, +o: Bool, +a: Nat, +b: Nat, +v: Nt.Wd,
-  +end: Nat, +e: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +c: Ft.Cap(Sp.Pages.most(), end), +fine: Cp.Fine(p, Nat.add(i, a), Nat.add(i, b), end), +two: Sp.Le(2n, b), +four: {Nat.add(j, i) == 4n : Nat}, +h: Sp.Le(1n+p, q), +low9: Sp.Le(2n, a), +fr9: Rk.Free(rl, Nat.add(i, b), p), +fl9: Rk.Free(rl, Nat.add(i, a), p)) -> Rest(rl, j, i, p, q, m, r, g, fs, t, d, o, a, b, v, Nat.add(i, p)):
+  +end: Nat, +e: Sp.Le(end, Nat.mul(Hp.Eng.pages(g), Nt.Page.words())), +c: Ft.Cap(Sp.Pages.most(), end), +fine: Cp.Fine(p, Nat.add(i, a), Nat.add(i, b), end), +two: Sp.Le(2n, b), +four: {Nat.add(j, i) == 4n : Nat}, +h: Sp.Le(1n+p, q), +low9: Sp.Le(2n, a), +fr9: Rk.Free(rl, Nat.add(i, b), p), +fl9: Rk.Free(rl, Nat.add(i, a), p)) -> Rest(rl, j, i, p, q, m, r, g, fs, t, d, o, a, b, v, Nat.add(i, p)):
   match j p:
     case 0n +p0:
       %Equal.sym(Nat, i, 4n, four) : Rest(rl, 0n, _, p0, q, m, r, g, fs, t, d, o, a, b, v, Nat.add(_, p0))
@@ -77,7 +77,7 @@ def rest.run(+rl: Ck.Rule, j: Nat, +i: Nat, p: Nat, +q: Nat, +m: List<&2, Nt.Wd>
 
 def move.new(+rl: Ck.Rule, +q: Nat, +t: Nt.Cell, +d: Bool, +o: Bool, +a: Nat, +p: Nat, +m: List<&2, Nt.Wd>, +hp: Nt.Wd, +lim: Nt.Wd, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +us: List<&2, Nt.Wd>, +g: Hp.Eng, +fs: List<&2, Nt.Fun>,
   +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.move()}) == Some{Rt.Fun.move()} : Maybe<&2, Nt.Fun>}, +copy: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.copy()}) == Some{Rt.Fun.copy()} : Maybe<&2, Nt.Fun>},
-  +end: Nat, +e: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +c: Ft.Cap(Sp.Pages.most(), end),
+  +end: Nat, +e: Sp.Le(end, Nat.mul(Hp.Eng.pages(g), Nt.Page.words())), +c: Ft.Cap(Sp.Pages.most(), end),
   +quiet: {Nt.Test.run(Nt.Test.fwd{}, Nt.Mem.get(m, a), Me0.any()) == Some{False{}} : Maybe<&2, Bool>}, +size: {Nt.Op.size.of(t, Nt.Mem.get(m, a)) == Some{Nt.Wd.num{1n+p}} : Maybe<&2, Nt.Wd>},
   +le: Sp.Le(1n+Nat.add(p, a), top), +hi: Sp.Le(1n+Nat.add(p, top), end), +two: Sp.Le(2n, a), +h: Sp.Le(1n+p, q), +fr9: Rk.Free(rl, top, 1n+p), +fl9: Rk.Free(rl, a, 1n+p)) ->
   {D0.Fn.run(rl, 1n+q, Nt.Fn.rt{Rt.Rt.move()}, [Nt.Wd.ptr{t, d, a, o}], Rk.State.of(m, Rk.Regs{hp, lim, from, to, top, us}, g), fs) ==
@@ -112,7 +112,7 @@ def move.new(+rl: Ck.Rule, +q: Nat, +t: Nt.Cell, +d: Bool, +o: Bool, +a: Nat, +p
 
 def move.cell(+rl: Ck.Rule, +q: Nat, +t: Nt.Cell, +d: Bool, +o: Bool, +a: Nat, k: Nat, +m: List<&2, Nt.Wd>, +hp: Nt.Wd, +lim: Nt.Wd, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +us: List<&2, Nt.Wd>, +g: Hp.Eng, +fs: List<&2, Nt.Fun>,
   +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.move()}) == Some{Rt.Fun.move()} : Maybe<&2, Nt.Fun>}, +copy: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.copy()}) == Some{Rt.Fun.copy()} : Maybe<&2, Nt.Fun>},
-  +end: Nat, +e: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +c: Ft.Cap(Sp.Pages.most(), end),
+  +end: Nat, +e: Sp.Le(end, Nat.mul(Hp.Eng.pages(g), Nt.Page.words())), +c: Ft.Cap(Sp.Pages.most(), end),
   +quiet: {Nt.Test.run(Nt.Test.fwd{}, Nt.Mem.get(m, a), Me0.any()) == Some{False{}} : Maybe<&2, Bool>}, +size: {Nt.Op.size.of(t, Nt.Mem.get(m, a)) == Some{Nt.Wd.num{k}} : Maybe<&2, Nt.Wd>}, +some: Sp.Le(1n, k),
   +le: Sp.Le(Nat.add(k, a), top), +hi: Sp.Le(Nat.add(k, top), end), +two: Sp.Le(2n, a), +h: Sp.Le(k, q), +fr9: Rk.Free(rl, top, k), +fa9: Rk.Free(rl, a, k)) ->
   {D0.Fn.run(rl, 1n+q, Nt.Fn.rt{Rt.Rt.move()}, [Nt.Wd.ptr{t, d, a, o}], Rk.State.of(m, Rk.Regs{hp, lim, from, to, top, us}, g), fs) ==
