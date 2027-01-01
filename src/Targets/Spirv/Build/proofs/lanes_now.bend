@@ -57,6 +57,7 @@ import ../../../../Compiler/Runtime/proofs/lane_stopped.bend as Sd
 import ./lanes_memory.bend as Em
 import ./lanes_holds.bend as Ho
 import ./lanes_state.bend as S
+import ./lanes_sole.bend as Ow
 import ./lanes_apart.bend as Ap
 import ./lanes_clean_code.bend as Cc
 import ./lanes_fresh_code.bend as Fc
@@ -158,12 +159,18 @@ def Said.now(t: Turn, +o: Nat, cs: S.Cells, +bs: Mm.Buffers, x: S.Said) -> Data:
     case Turn{+g, _, _, +r, +e, _} S.Cells{+m, +shown, _, _} S.Said{+id, _, +y}:
       Gc.And(Word.comes(bs, Prog.two(g), e, o, id, U32.add(2, r), 2), Gc.And(Word.comes(bs, Prog.two(g), e, 0n, id, U32.add(2, Other(r)), 2), S.Holds.shown(m, shown, Re.Tree.of(y), Nat.add(2n, id))))
 
-def Saids.now(ss: List<&2, S.Said>, +t: Turn, +o: Nat, +cs: S.Cells, +bs: Mm.Buffers) -> Data:
+def Saids.each(ss: List<&2, S.Said>, +t: Turn, +o: Nat, +cs: S.Cells, +bs: Mm.Buffers) -> Data:
   match ss:
     case Nil{}:
       Unit
     case Con{x, rest}:
-      Gc.And(Said.now(t, o, cs, bs, x), Saids.now(rest, t, o, cs, bs))
+      Gc.And(Said.now(t, o, cs, bs, x), Saids.each(rest, t, o, cs, bs))
+
+# the values, and no two lanes owe a half of the same record (./lanes_sole.bend)
+def Saids.now(+ss: List<&2, S.Said>, t: Turn, +o: Nat, +cs: S.Cells, +bs: Mm.Buffers) -> Data:
+  match t:
+    case Turn{+g, +q, +s, +r, +e, +w}:
+      Gc.And(Ow.Sole(bs, Prog.two(g), e), Saids.each(ss, Turn{g, q, s, r, e, w}, o, cs, bs))
 
 def Record.quiet(+bs: Mm.Buffers, +id: Nat) -> Data:
   Gc.And(Word.quiet(bs, id, 2), Word.quiet(bs, id, 3))
