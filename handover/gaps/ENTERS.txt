@@ -10,10 +10,11 @@ NEW CLAUSES
           The slack is in the bound because the major collection sets full to top + half + slack. base and not old, because old moves when a lane shows a tree.
     TRUE  By the numbers, not by a proof: a piece of class 3 has 8 pages, the slack 8, and the spare pages of that class are 20 (Pieces.are).
     MAKERS  The shows turns (lanes_shows_call, _join, _after, _lane, _top) and lanes_next_moved are repaired. enters must show it from Pieces.are: not done.
-    JUDGED 0 refused with the last text: lanes_shows_call, _join, _after, _top, _lane, lanes_next_moved, lanes_arrives_real, lanes_loads_proof, lanes_walks_start, lanes_x2_ask_call
+    JUDGED 0 refused with the last text: lanes_shows_call, _join, _after, _top, _lane, lanes_next_moved, lanes_loads_proof, lanes_walks_start, lanes_x2_ask_call
           (all but _lane and lanes_x2_ask_call were judged before the last merge of the base).
+    REFUSED after the last merge: lanes_done_arrive: call, and lanes_arrives_real: arrives (this one was repaired for 41 and had 0 refused before the merge). Not compared with the base.
     CHANGED, NOT JUDGED: lanes_real_offer, lanes_sure_real.
-    NOT LOOKED AT: lanes_home_real (line 207 and on), lanes_halt_enter_real, lanes_owner_real may need the new part. The sweep of the 586 files that reach Call.at did not end.
+    NOT LOOKED AT: lanes_home_real (line 207 and on), lanes_halt_enter_real, lanes_owner_real may need the new part. The sweep of the 586 files that reach Call.at stopped at 14.
     NO ENTRY in handover/law-changes.txt yet.
     FOR WALKS: the slack of the layout of the program must be <= Slack(); no text says it now. base <= old is also needed, to go from base to old.
 
@@ -33,5 +34,6 @@ Way.at(works)
 NOT written whole. Its parts are proven: lanes_works_way, _task, _start, _board, _marks, _pass. It will take Room.law of P/lanes_room.bend. Its gaps are not known.
 
 REFUSED ON THE BASE TOO, NOT FROM 41
-  lanes_first: goes, and lanes_turns_whole: by.code (seen on the base before the last merge, not judged after it)
+  lanes_turns_whole: by.code (seen on the base before the last merge, not judged after it)
+  lanes_first: goes was refused before the last merge; it holds after it
   lanes_x2_ask_solo: goes was refused in my tree; not compared with the base
