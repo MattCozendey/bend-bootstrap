@@ -127,9 +127,9 @@ def not.under(a: Bool, +b: Bool, +c: Bool, h: Yes(Bool.not(a || (b || c)))) -> Y
 def zero.may(k: Bool, +i: U32, +two: U32, h: Yes(My.Touch.may(two, T.Touch{k, 0, i}))) -> Yes(Wa.Touch.is_fine(T.Touch{k, 0, i}, Wa.Asks())):
   match k h:
     case True{} h0:
-      (%among(Wa.Asks.own(), i) : Yes(Bool.not(_)); K.and.l(Bool.not(My.Among(Wa.Asks.own(), i)), U32.is_lt(i, 128) || U32.is_lt(i, My.End(two)), h0))
+      (%among(Wa.Asks.own(), i) : Yes(Bool.not(_)); My.drop.two([1, 46, 47, 48, 49], i, K.and.l(Bool.not(My.Among([1, 46, 47, 48, 49, 2], i)), U32.is_lt(i, 128) || U32.is_lt(i, My.End(two)), h0)))
     case False{} h0:
-      (%among(Wa.Asks(), i) : Yes(Bool.not(_)); not.under(U32.is_eq(1, i), U32.is_eq(3, i), My.Among([46, 47, 48, 49], i), h0))
+      (%among(Wa.Asks(), i) : Yes(Bool.not(_)); not.under(U32.is_eq(1, i), U32.is_eq(3, i), My.Among([46, 47, 48, 49], i), K.and.l(Bool.not(My.Among([1, 3, 46, 47, 48, 49], i)), Bool.not(My.Among([2, 6, 7, 8, 9, 10, 0, 11, 12, 13, 14, 15], i)), K.and.l(My.Reads(i), My.Under(two, i), h0))))
 
 def touch.may(z: Bool, k: Bool, +w: Word(Nu.n32()), +i: U32, +two: U32, +e: {Sr.Zero(Nu.n32(), w) == z : Bool}, +h: Yes(My.Touch.may(two, T.Touch{k, U32{w}, i}))) -> Yes(Wa.Touch.is_fine(T.Touch{k, U32{w}, i}, Wa.Asks())):
   match z:
