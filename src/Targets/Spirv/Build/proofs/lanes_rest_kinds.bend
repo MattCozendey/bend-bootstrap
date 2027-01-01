@@ -177,9 +177,9 @@ def ctl(+v: Mm.Buffers, +w: Mm.Buffers, +x: Mm.Buffers, h: Vi.New(v, w, x)) -> L
     case Tuple{e, _}:
       e
 
-# That there are not many lanes, as the first lane has it in v
+# That the first lane keeps 24 roots fewer, as it has it in v: so there are not many lanes
 def Mode.few(+two: Nat, +v: Mm.Buffers) -> Data:
-  Hp.Ex(U32, m => Gc.And(S.Link.is(v, two, G.At.mode(), m), {U32.is_eq(m, G.Mode.many()) == False{} : Bool}))
+  Hp.Ex(U32, m => Gc.And(S.Link.is(v, two, G.At.mode(), m), {Se.Cap.of(m) == 24n : Nat}))
 
 def room.fits(+two: Nat, +h: Re.Room(two)) -> S.Yes(Nm.fits(Nu.n32(), Sl.Slice.size(two))):
   Nm.fits.le(Nu.n32(), Sl.Slice.size(two), Nat.mul(64n, Sl.Slice.size(two)), K.le.add(Sl.Slice.size(two), Nat.mul(63n, Sl.Slice.size(two))), Vi.fits(two, h))
@@ -188,7 +188,7 @@ def room.fits(+two: Nat, +h: Re.Room(two)) -> S.Yes(Nm.fits(Nu.n32(), Sl.Slice.s
 def few.no(+two: Nat, +u: Mm.Buffers, +v: Mm.Buffers, +f: S.Yes(Nm.fits(Nu.n32(), Sl.Slice.size(two))), y: S.View.of(u, 0n, two, v), a: S.Link.is(u, two, G.At.mode(), G.Mode.many()), h: Mode.few(two, v)) -> Empty:
   match h:
     case Tuple{+m, Tuple{+e, +n}}:
-      K.ft(Empty, (%Equal.sym(U32, G.Mode.many(), m, K.some.inj(U32, G.Mode.many(), m, Equal.trans(Maybe<&2, U32>, Some{G.Mode.many()}, S.Link(v, two, G.At.mode()), Some{m}, Equal.sym(Maybe<&2, U32>, S.Link(v, two, G.At.mode()), Some{G.Mode.many()}, Sw.slot.link(u, 0n, two, v, 49n, G.Mode.many(), f, {==}, y, Sw.first.slot(u, two, 49n, G.Mode.many(), a))), e))) : {U32.is_eq(_, G.Mode.many()) == False{} : Bool}; n))
+      K.ff(Empty, Equal.cong(Nat, Bool, z => Nat.is_eq(z, 24n), 0n, 24n, (%Equal.sym(U32, G.Mode.many(), m, K.some.inj(U32, G.Mode.many(), m, Equal.trans(Maybe<&2, U32>, Some{G.Mode.many()}, S.Link(v, two, G.At.mode()), Some{m}, Equal.sym(Maybe<&2, U32>, S.Link(v, two, G.At.mode()), Some{G.Mode.many()}, Sw.slot.link(u, 0n, two, v, 49n, G.Mode.many(), f, {==}, y, Sw.first.slot(u, two, 49n, G.Mode.many(), a))), e))) : {Se.Cap.of(_) == 24n : Nat}; n)))
 
 def room.of(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +m: H.Mem(), +shown: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +k: H.Mem(), +shown2: H.Spots(), +ns2: H.Spots(), +ss2: List<&2, S.Lane>, +u: Mm.Buffers, +w: Mm.Buffers, h: Ta.Setting(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w)) -> Re.Room(N.Prog.two(g)):
   match h:

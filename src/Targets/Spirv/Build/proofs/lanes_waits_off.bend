@@ -123,7 +123,7 @@ def off(+i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: 
   match ha:
     case Tuple{+ce, Tuple{_, +no}}:
       +ids = {Rm.ids(b, cs, no) : Al.Ids.noted(b, cs)}
-      Of.off()(i)(g)(q)(s)(r)(e)(wd)(k)(Nil{})(Nil{})(Nil{})(cs)(cs)(u)(w)(b)(w0)(p)(m)(c)(hw)(h0)(hr)(Dr.step(g, 1n+k, Nil{}, cs, u, w, ce, wr))(Unit{})(Inl{({==}, ({==}, {==}))})((Unit{}, (Unit{}, (Unit{}, (Unit{}, Unit{})))))(ids)(ids)(Dr.told(g, cs, w))(grew(k, g, q, cs))(Inl{{==}})(Inl{{==}})(on)(h)
+      Of.off()(i)(g)(q)(s)(r)(e)(wd)(k)(Nil{})(Nil{})(Nil{})(cs)(cs)(u)(w)(b)(w0)(p)(m)(c)(hw)(h0)(hr)(Dr.step(g, 1n+k, Nil{}, cs, u, w, ce, wr))(Unit{})(Inl{({==}, ({==}, {==}))})((Unit{}, ((Unit{}, Unit{}), (Unit{}, (Unit{}, Unit{})))))(ids)(ids)(Dr.told(g, cs, w))(grew(k, g, q, cs))(Inl{{==}})(Inl{{==}})(on)(h)
 
 def own.as(ts: Re.Tasks(), +l: Nat, +t: N.Turn, +said: Re.Nats(), +cs: S.Cells, +w: Mm.Buffers, h: Al.Tasks.own(None{}, ts, l, t, said, cs, w)) -> Fs.Tasks.own(ts, None{}, l, t, said, cs, w):
   match ts h:
@@ -140,4 +140,4 @@ def closes(+i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +
       +b = {Gv.All.give(1n+k, n, S.All{Con{t0, ts}, ss, ck}) : S.All}
       +wr = {Tu.wrote(g, k, cs, u, w, l64, ro, kp, mf) : Dr.Wrote(g, 1n+k, Nil{}, cs, u, w)}
       Jo.close(i, g, q, s, r, e, wd, k, w0, Gv.Task.give(1n+k, n, t0), Gv.Tasks.give(1n+k, n, ts), Gv.Tasks.give(1n+k, n, ts), ss, ck, cs, w, p, m, c, Io.less(Gv.Task.give(1n+k, n, t0), Gv.Tasks.give(1n+k, n, ts), ss, ck, k, on), own.as(Gv.Tasks.give(1n+k, n, ts), 1n+k, N.Turn{g, q, s, r, e, wd}, S.Said.ids(ss), cs, w, ow),
-        Mw.slot(g, q, s, r, e, wd, k, cs, u, w, hw, hr, (kp, (ro, (Unit{}, Unit{}))), N.All.tasks(b), S.Said.ids(ss), p, m, c, mv, la), off(i, g, q, s, r, e, wd, w0, k, b, cs, u, w, p, m, c, hw, h0, hr, wr, on, ha, bo))
+        Mw.slot(g, q, s, r, e, wd, k, cs, u, w, hw, hr, Io.held.of(g, b, cs, u, ha), (kp, (ro, (Unit{}, Unit{}))), N.All.tasks(b), S.Said.ids(ss), p, m, c, mv, la), off(i, g, q, s, r, e, wd, w0, k, b, cs, u, w, p, m, c, hw, h0, hr, wr, on, ha, bo))

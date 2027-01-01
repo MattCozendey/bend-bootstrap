@@ -232,14 +232,111 @@ def at.said(o: Br.Says, +p: Nat, +start: Bool, +z: X.Fixed, +s: Fl.Step, +x: S.C
 def at.pages(+y: Maybe<&2, Nat>, +o: Br.Says, +p: Nat, +start: Bool, +z: X.Fixed, +s: Fl.Step, +x: S.Cpu, +m: Mm.Buffers, +xs: X.Bs(), +qs: X.Bs(), +hm: S.Yes(U32.is_lt(X.Fixed.most(z), 65536)), +gv: Br.Driver.gives(X.Fixed.driver(z), y), h: At(p, start, z, s, o, x, m, xs, X.Asking.pages{y})) -> Told(1n+p, start, z, s, o, x, m, xs, qs, X.Asking.pages{y}):
   (Unit{}, pages(p, start, z, s, o, x, m, xs, qs, y, hm, h(y)(gv)))
 
-def at(q: X.Asking, +o: Br.Says, +p: Nat, +start: Bool, +z: X.Fixed, +s: Fl.Step, +x: S.Cpu, +m: Mm.Buffers, +xs: X.Bs(), +qs: X.Bs(), +hm: S.Yes(U32.is_lt(X.Fixed.most(z), 65536)), +c: So.Early.count(m), gv: Br.Driver.gives(X.Fixed.driver(z), Do.Grant(q)), first: Told(1n+p, start, z, s, o, x, m, xs, qs, X.Asking.none{}), h: At(p, start, z, s, o, x, m, xs, q)) ->
-  Told(1n+p, start, z, s, o, x, m, xs, qs, q):
-  match q gv h:
-    case X.Asking.none{} _ _:
-      first
-    case X.Asking.input{} _ g:
-      at.input(o, p, start, z, s, x, m, xs, qs, g)
-    case X.Asking.said{} _ g:
-      at.said(o, p, start, z, s, x, m, xs, qs, c, g)
-    case X.Asking.pages{+y} +gy g:
-      at.pages(y, o, p, start, z, s, x, m, xs, qs, hm, gy, g)
+# one step of Early, without the slices
+def Deed(+p: Nat, +start: Bool, +z: X.Fixed, +s: Fl.Step, +keep: Bool, +o: Br.Says, +xs: X.Bs(), +x: S.Cpu, +m: Mm.Buffers) -> Type:
+  Gc.And(S.Control.is(m, G.Wait.wide(), 0), S.Placed(x)) & (@+u: Mm.Buffers -> So.Near(keep, N.Prog.two(X.Fixed.g(z)), m, u) -> So.Early.at(Later(p, start, z, s), X.Fixed.driver(z), X.Fixed.g(z), X.Fixed.x(z), s, xs, x, u, Br.Status(u), o))
+
+def deed(+p: Nat, +start: Bool, +z: X.Fixed, +s: Fl.Step, +keep: Bool, +o: Br.Says, +xs: X.Bs(), +x: S.Cpu, +m: Mm.Buffers, +q: X.Asking, +cq: {Sv.Spirv.control(m, 0) == X.Asking.status(q) : U32}, +five: S.Control.is(m, 5, 0), h: Deed(p, start, z, s, keep, o, xs, x, m)) -> At(p, start, z, s, o, x, m, xs, q):
+  (_, f) = h
+  %cq : So.Early.at(Later(p, start, z, s), X.Fixed.driver(z), X.Fixed.g(z), X.Fixed.x(z), s, xs, x, m, U32.to_nat(_), o)
+  f(m)(Sh.near.refl(keep, N.Prog.two(X.Fixed.g(z)), m, five))
+
+# LEMMA: what the host does, and the program behind it
+def does(q: X.Asking, +o: Br.Says, +p: Nat, +start: Bool, +z: X.Fixed, +s: Fl.Step, +keep: Bool, +x: S.Cpu, +m: Mm.Buffers, +xs: X.Bs(), +qs: X.Bs(), +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +hm: S.Yes(U32.is_lt(X.Fixed.most(z), 65536)), +i: W.In(m, 0, 0), +st: S.Control.is(m, 0, Sv.Spirv.control(m, 0)), +c: So.Early.count(m), +five: S.Control.is(m, 5, 0),
+  cq: {Sv.Spirv.control(m, 0) == X.Asking.status(q) : U32}, gv: Br.Driver.gives(X.Fixed.driver(z), Do.Grant(q)), h: Deed(p, start, z, s, keep, o, xs, x, m)) -> Told(1n+p, start, z, s, o, x, m, xs, qs, q):
+  match q cq gv h:
+    case X.Asking.none{} +e _ g:
+      (Unit{}, none(1n+p, start, z, s, keep, o, xs, x, m, fw, (%e : S.Control.is(m, 0, _); st), i, c, Inr{g}))
+    case X.Asking.input{} +e _ g:
+      at.input(o, p, start, z, s, x, m, xs, qs, deed(p, start, z, s, keep, o, xs, x, m, X.Asking.input{}, e, five, g))
+    case X.Asking.said{} +e _ g:
+      at.said(o, p, start, z, s, x, m, xs, qs, c, deed(p, start, z, s, keep, o, xs, x, m, X.Asking.said{}, e, five, g))
+    case X.Asking.pages{+y} +e +gy g:
+      at.pages(y, o, p, start, z, s, x, m, xs, qs, hm, gy, deed(p, start, z, s, keep, o, xs, x, m, X.Asking.pages{y}, e, five, g))
+
+# The lanes begin
+# ---------------
+
+def saved.of(+two: Nat, x: S.Cpu, +m: Mm.Buffers, +v: Mm.Buffers, +vw: S.View.of(m, 0n, two, v), h: S.Cpu.saved(x, m)) -> S.Cpu.saved(x, v):
+  match x h:
+    case S.Cpu{+pc, +fp, +alt, +sp, +acc} g:
+      Bm.saved.view(two, pc, fp, alt, sp, acc, m, v, vw, g)
+
+def status.of(+m: Mm.Buffers, h: Sigma<&2, &2, U32, x => {Me.Read(m, 0, 0) == Some{x} : MU()}>) -> Hp.Ex(U32, q => S.Control.is(m, 0, q)):
+  (+q, +r) = h
+  (q, r)
+
+def status(+m: Mm.Buffers, h: W.In(m, 0, 0)) -> Hp.Ex(U32, q => S.Control.is(m, 0, q)):
+  status.of(m, Ce.buf.in.read(m, 0, 0, h))
+
+def asked.at(+k: Nat, +z: X.Fixed, +s: Fl.Step, +o: Br.Says, +xs: X.Bs(), +x: S.Cpu, +m: Mm.Buffers, +q: U32, +cq: S.Control.is(m, 0, q), +sv: S.Cpu.saved(x, m), +fine: Hp.Ex(U32, n => Fi.Fine(m, N.Prog.two(X.Fixed.g(z)), n)), +be: Fi.Behind(m, N.Prog.two(X.Fixed.g(z))), +five: S.Control.is(m, 5, 0), +c: Br.Count.zero(m), +me: Br.Memory(m),
+  h: So.Way(k, X.Fixed.driver(z), X.Fixed.g(z), X.Fixed.x(z), s, X.Nonzero(Sv.Spirv.control(m, 0)), o, xs, x, Fi.Slice(m, 0n, N.Prog.two(X.Fixed.g(z))))) -> X.Ahead.way(False{}, k, X.Fixed.driver(z), o, X.Fixed.g(z), X.Fixed.x(z), s, xs, m):
+  +two = N.Prog.two(X.Fixed.g(z))
+  +v = Fi.Slice(m, 0n, two)
+  +vw = {Zs.view(m, two, fine) : S.View.of(m, 0n, two, v)}
+  +sh = Mo.shared(two, v, m, vw)
+  +cv = {Mo.word(two, v, m, 0n, q, vw, {==}, cq) : S.Control.is(v, 0, q)}
+  (v, (x, (((vw, saved.of(two, x, m, v, vw, sv)), ((Zs.blank(v, two, Zs.zeros(m, two, fine, be)), Zs.rest(X.Fixed.g(z), m, fine, be)), (((q, cv), Mo.five(two, v, m, vw, five)), (Mo.memory(v, m, sh, me), Mo.count(two, v, m, vw, sh, c))))),
+    (%Equal.trans(U32, Sv.Spirv.control(m, 0), q, Sv.Spirv.control(v, 0), Bh.control(m, 0, q, cq), Equal.sym(U32, Sv.Spirv.control(v, 0), q, Bh.control(v, 0, q, cv))) : So.Way(k, X.Fixed.driver(z), X.Fixed.g(z), X.Fixed.x(z), s, Bh.Keep(_), o, xs, x, v); h))))
+
+# LEMMA: the program has got the slices, and no call was there yet
+def begins(start: Bool, +k: Nat, +z: X.Fixed, +s: Fl.Step, +o: Br.Says, +xs: X.Bs(), +x: S.Cpu, +m: Mm.Buffers, +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +q: U32, +cq: S.Control.is(m, 0, q), +sv: S.Cpu.saved(x, m), +five: S.Control.is(m, 5, 0), b: X.Blanks(start, X.Fixed.g(z), m),
+  h: So.Begins.if(start, k, X.Fixed.driver(z), X.Fixed.g(z), X.Fixed.x(z), s, X.Nonzero(Sv.Spirv.control(m, 0)), o, xs, x, m)) -> X.Slices(N.Prog.two(X.Fixed.g(z)), m) & X.Ahead.way(False{}, k, X.Fixed.driver(z), o, X.Fixed.g(z), X.Fixed.x(z), s, xs, m):
+  match start b h:
+    case True{} +bl Tuple{Tuple{Tuple{+c, +sl}, +me}, w}:
+      +two = N.Prog.two(X.Fixed.g(z))
+      +fine = {Ea.fine(two, m, fw, sl) : Hp.Ex(U32, n => Fi.Fine(m, two, n))}
+      +be = {Ea.behind(X.Fixed.g(z), m, bl, fine) : Fi.Behind(m, two)}
+      (((fine, sl), be), asked.at(k, z, s, o, xs, x, m, q, cq, sv, fine, be, five, c, me, w(Fi.Slice(m, 0n, two))(Zs.view(m, two, fine))))
+    case False{} _ no:
+      Empty.absurd(X.Slices(N.Prog.two(X.Fixed.g(z)), m) & X.Ahead.way(False{}, k, X.Fixed.driver(z), o, X.Fixed.g(z), X.Fixed.x(z), s, xs, m), no)
+
+# The next dispatch finds the program
+# -----------------------------------
+
+def move.at(+m: Mm.Buffers, +u: Mm.Buffers, +j: U32, +x: U32, +n: U32, +s: {W.Size(m, 0) == Some{n} : MU()}, +r: S.Yes(U32.is_le(16384, n)), +l: S.Yes(U32.is_lt(j, 16384)), +g: Gs.Grown(m, j, u), c: S.Control.is(m, j, x)) -> S.Control.is(u, j, x):
+  Equal.trans(MU(), Me.Read(u, 0, j), Me.Read(m, 0, j), Some{x}, Equal.sym(MU(), Me.Read(m, 0, j), Me.Read(u, 0, j), Gs.same(m, j, u, n, s, Q.lt.le.trans(j, 16384, n, l, r), g)), c)
+
+def move(+m: Mm.Buffers, +u: Mm.Buffers, +j: U32, +x: U32, +l: S.Yes(U32.is_lt(j, 16384)), +fi: Pg.First(m), +g: Gs.Grown(m, j, u), +c: S.Control.is(m, j, x)) -> S.Control.is(u, j, x):
+  (+n, (+s, (+r, _))) = fi
+  move.at(m, u, j, x, n, s, r, l, g, c)
+
+def word(+q: X.Asking, +m: Mm.Buffers, +most: U32, +m1: Mm.Buffers, +n: Nat, +h: Gs.Serves(q, m, most, m1), +fi: Pg.First(m), +j: U32, +x: U32, +f: St.Far(j), +l: S.Yes(U32.is_lt(j, 16384)), +c: S.Control.is(m, j, x)) -> S.Control.is(Md.Ready(m1, n), j, x):
+  move(m, Md.Ready(m1, n), j, x, l, fi, Gs.ready(q, m, most, m1, n, j, f, h), c)
+
+def saved.on(x: S.Cpu, +q: X.Asking, +m: Mm.Buffers, +most: U32, +m1: Mm.Buffers, +n: Nat, +h: Gs.Serves(q, m, most, m1), +fi: Pg.First(m), c: S.Cpu.saved(x, m)) -> S.Cpu.saved(x, Md.Ready(m1, n)):
+  match x c:
+    case S.Cpu{+pc, +fp, +alt, +sp, +acc} Tuple{+a, Tuple{+b, Tuple{+d, Tuple{+e, +f}}}}:
+      (word(q, m, most, m1, n, h, fi, 6, pc, {==}, {==}, a), (word(q, m, most, m1, n, h, fi, 7, fp, {==}, {==}, b), (word(q, m, most, m1, n, h, fi, 8, alt, {==}, {==}, d), (word(q, m, most, m1, n, h, fi, 9, sp, {==}, {==}, e), word(q, m, most, m1, n, h, fi, 10, acc, {==}, {==}, f)))))
+
+def zero(+u: Mm.Buffers, +t: Nat, +fi: Pg.First(u)) -> S.Control.is(Md.Ready(u, t), 0, 0):
+  +w = Sv.Spirv.with_control(u, 0, 0)
+  +f1 = {Pg.first.at(u, w, Hf.size(u, 0, 0), fi) : Pg.First(w)}
+  Equal.trans(MU(), Me.Read(Md.Ready(u, t), 0, 0), Me.Read(w, 0, 0), Some{0}, Wh.kept(w, 2, U32.from_nat(t), 0, in.at(w, 2, {==}, f1), {==}), W.there(u, 0, 0, 0, w, Wh.puts(u, 0, 0, in.at(u, 0, {==}, fi))))
+
+def count(+two: Nat, +u: Mm.Buffers, +t: Nat, +f: A.Fits(two), +fi: Pg.First(u), c: So.Early.count(u)) -> So.Early.count(Md.Ready(u, t)):
+  +w = Sv.Spirv.with_control(u, 0, 0)
+  +f1 = {Pg.first.at(u, w, Hf.size(u, 0, 0), fi) : Pg.First(w)}
+  Tw.early.count(two, w, Md.Ready(u, t), far(two, f, w, 2, U32.from_nat(t), {==}, in.at(w, 2, {==}, f1)), beside(w, 2, U32.from_nat(t)), Tw.early.count(two, u, w, far(two, f, u, 0, 0, {==}, in.at(u, 0, {==}, fi)), beside(u, 0, 0), c))
+
+def turns(+j: Nat, +start: Bool, +z: X.Fixed, +s: Fl.Step, +keep: Bool, +o: Br.Says, +xs: X.Bs(), +x: S.Cpu, +u: Mm.Buffers, +t: Nat, +f: A.Fits(N.Prog.two(X.Fixed.g(z))), +fi: Pg.First(u), h: Early(j, start, z, s, keep, o, xs, x, Br.Served(u))) -> Early(j, start, z, s, keep, o, xs, x, Md.Ready(u, t)):
+  +w = Sv.Spirv.with_control(u, 0, 0)
+  +f1 = {Pg.first.at(u, w, Hf.size(u, 0, 0), fi) : Pg.First(w)}
+  Tw.early(j, start, X.Fixed.driver(z), X.Fixed.g(z), X.Fixed.x(z), s, keep, o, xs, x, w, Md.Ready(u, t), f, Hf.size(w, 2, U32.from_nat(t)), turns.twin(keep, N.Prog.two(X.Fixed.g(z)), f, w, U32.from_nat(t), in.at(w, 2, {==}, f1)), h)
+
+# the state behind the answer
+def Next(+k: Nat, +z: X.Fixed, +b: Bool, +o: Br.Says, +s: Fl.Step, +xs1: X.Bs(), +m1: Mm.Buffers) -> Type:
+  @+n: Nat -> Sigma<Nat, j => Gc.Le(j, k) & X.Ahead(True{}, b, j, z, o, s, xs1, Md.Ready(m1, n))>
+
+# what stays in control: no slices, the registers, the word 5, and nothing behind the machines
+def Stays(+start: Bool, +b: Bool, +z: X.Fixed, +x: S.Cpu, +m: Mm.Buffers) -> Data:
+  Gc.And(Gc.And(S.Control.is(m, G.Wait.wide(), 0), {b == False{} : Bool}), Gc.And(S.Cpu.saved(x, m), Gc.And(S.Control.is(m, 5, 0), Gc.And(X.Blanks(start, X.Fixed.g(z), m), Ze.Zeros(m)))))
+
+def next(+k: Nat, +z: X.Fixed, +b: Bool, +o: Br.Says, +s: Fl.Step, +xs1: X.Bs(), +m: Mm.Buffers, +m1: Mm.Buffers, +q: X.Asking, +start: Bool, +x: S.Cpu, +n: Nat, +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +sv: Gs.Serves(q, m, X.Fixed.most(z), m1), +fi: Pg.First(m), +st: Stays(start, b, z, x, m), h: On(k, start, z, s, o, x, xs1, m1)) ->
+  Sigma<Nat, j => Gc.Le(j, k) & X.Ahead(True{}, b, j, z, o, s, xs1, Md.Ready(m1, n))>:
+  ((+wi, +bf), (+r, (+five, (+bl, +zm)))) = st
+  (+c, (+j, (+le, (+keep, e)))) = h
+  +most = X.Fixed.most(z)
+  +f1 = {Gs.first(q, m, most, m1, sv) : Pg.First(m1)}
+  (j, (le, Inr{(x, (keep, (start, ((((word(q, m, most, m1, n, sv, fi, G.Wait.wide(), 0, {==}, {==}, wi), bf), (Inl{saved.on(x, q, m, most, m1, n, sv, fi, r)}, zero(m1, n, f1))), (word(q, m, most, m1, n, sv, fi, 5, 0, {==}, {==}, five), (count(N.Prog.two(X.Fixed.g(z)), m1, n, fw, f1, c), Bl.blanks(start, X.Fixed.g(z), q, m, most, m1, n, zm, sv, bl)))),
+    turns(j, start, z, s, keep, o, xs1, x, m1, n, fw, f1, e)))))}))

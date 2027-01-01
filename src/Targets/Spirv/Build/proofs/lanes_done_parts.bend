@@ -184,8 +184,15 @@ def Runs() -> Nat:
 def Again() -> Nat:
   15n
 
+# the last place of the start of a program, Boot.out of ../group.bend: the jump to the start of Turn.out. It has the number 99, as Turn.out has fewer places
+def Enter() -> Nat:
+  99n
+
+def Enter.code() -> List<&2, Cd.Instr>:
+  Tn.Out.xs(Cd.Jump.put(Nil{}, Cd.Word32.fn{Lk.Fn.turn()}, 0n, 0n, Lk.Stop(5, Lk.End())))
+
 def Turn.code(+i: Nat) -> List<&2, Cd.Instr>:
-  List.drop(&2, Cd.Instr, Tn.Out.xs(Lk.Turn.out()), i)
+  Bool.pick(List<&2, Cd.Instr>, Nat.is_eq(i, Enter()), Enter.code(), List.drop(&2, Cd.Instr, Tn.Out.xs(Lk.Turn.out()), i))
 
 # the lane goes on in Turn.out, behind i instructions, with the locals ws and the state st of Native
 def Code.at(+ev: I.Env, +i: Nat, +ws: Words(), +st: I.St, +d: S.Cpu, +v: Mm.Buffers) -> Data:
@@ -201,9 +208,9 @@ def Rests(+z: X.Fixed, +f: Maybe<&2, Fl.Val>, +i: Nat, +d: S.Cpu, +v: Mm.Buffers
   Gc.And(Ss.T(Op.Next.is_good(f)), Hp.Ex(List<&2, Nat>, ds => Hp.Ex(Ls.Lane(), l => Hp.Ex(Nat, w => Hp.Ex(Words(), us => Hp.Ex(Words(), m => Hp.Ex(Gc.Regs, r => Hp.Ex(Nat, pg => Hp.Ex(List<&2, Gc.Spot>, new => Hp.Ex(List<&2, Gc.Spot>, old =>
     Gc.And(Calm(z, Env(X.Fixed.g(z), X.Fixed.x(z), ds), i, Nil{}, us, m, r, pg, d, v), Gc.And(Room(z, Env(X.Fixed.g(z), X.Fixed.x(z), ds), l, w, us, m, r, pg, new, old, v), Ow.Holds(Ls.own(l), Op.Next.tree(f), m, new, old, Gc.Regs.next(r))))))))))))))
 
-# BEFORE THE QUESTION for an input: at the start of Turn.out, or behind the question 3, before the jump to that start
+# BEFORE THE QUESTION for an input: at the start of Turn.out, or before a jump to it. That is behind the question 3, or at the end of the start of a program
 def Wants(+z: X.Fixed, +f: Maybe<&2, Fl.Val>, +d: S.Cpu, +v: Mm.Buffers) -> Data:
-  Gc.Alt(Rests(z, f, 0n, d, v), Rests(z, f, Again(), d, v))
+  Gc.Alt(Rests(z, f, 0n, d, v), Gc.Alt(Rests(z, f, Again(), d, v), Rests(z, f, Enter(), d, v)))
 
 # THE HOST HAS SAID how many bytes the input x has
 def Told(+z: X.Fixed, +f: Maybe<&2, Fl.Val>, +x: Bytes(), +d: S.Cpu, +v: Mm.Buffers) -> Data:
