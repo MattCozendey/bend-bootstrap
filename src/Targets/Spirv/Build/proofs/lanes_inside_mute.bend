@@ -806,7 +806,7 @@ def quit.end(+n: U32, +vs: Vs(), +v: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +
   +x = {Me.St{vs, bs} : Me.St}
   +z = {Me.St{ws, cs} : Me.St}
   +lz = {(%V.from(G.Group.pass(), n, x, z, x, e) : Tl.Long(_); Tl.len(G.Group.pass(), n, x, l)) : Tl.Long(Me.St{ws, cs})}
-  +no = no.is(L.Is(G.V(G.Fail()), n, L.From(L.Does(G.Group.pass(), n, x), x)), L.Deed.fails{}, L.Deed.op(n, L.From(L.Does(L.Fetch.code(), n, x), x)), {==}, mu)
+  +no = no.is(L.Is(G.V(G.Fail()), n, L.From(L.Does(G.Group.pass(), n, x), x)), L.Deed.fails{}, L.Deed.ran(n, L.Does(L.Fetch.code(), n, x)), {==}, mu)
   K.ft(Empty, Equal.trans(Bool, True{}, L.Is(G.V(G.Fail()), n, z), False{}, Equal.sym(Bool, L.Is(G.V(G.Fail()), n, z), True{}, V.said(G.V(G.Fail()), n, ws, y, cs, start, size, 1, lz, {==}, se, hf)),
     (%V.from(G.Group.pass(), n, x, z, x, e) : No(L.Is(G.V(G.Fail()), n, _)); no)))
 
@@ -817,10 +817,11 @@ def quit.of(+n: U32, +vm: Vs(), +more: Vs(), +v: Mm.Buffers, +bs: Mm.Buffers, +s
   quit.end(n, Gt.Lane.vars(vm, more), v, bs, start, size, ws, y, l, hf, V.does(G.Group.pass(), n, Gt.Lane.vars(vm, more), v, bs, ws, y, start, size, Gt.pass.local(), se, quit.turn(vm, more, v, k, xs, y, ws, full, st, h, a, ca, f)), mu)
 
 # the kind of the operation alone
-def fetched(+n: U32, +x: Me.St, mu: Mute(L.Deed.of(n, x))) -> Mute(L.Deed.op(n, L.From(L.Does(L.Fetch.code(), n, x), x))):
+def fetched(+n: U32, +x: Me.St, +y: Me.St, +e: {L.Does(L.Fetch.code(), n, x) == Some{y} : Maybe<&2, Me.St>}, mu: Mute(L.Deed.of(n, x))) -> Mute(L.Deed.op(n, y)):
   +b = L.Is(G.V(G.Fail()), n, L.From(L.Run(Pa.Pass(), n, x), x))
-  +d = L.Deed.op(n, L.From(L.Does(L.Fetch.code(), n, x), x))
-  +m = {mu : Mute(L.Deed.pick(L.Is(G.V(G.Fail()), n, L.From(L.Run(Pa.Pass(), n, x), x)), L.Deed.fails{}, L.Deed.op(n, L.From(L.Does(L.Fetch.code(), n, x), x))))}
+  +d = L.Deed.ran(n, L.Does(L.Fetch.code(), n, x))
+  +m = {mu : Mute(L.Deed.pick(L.Is(G.V(G.Fail()), n, L.From(L.Run(Pa.Pass(), n, x), x)), L.Deed.fails{}, L.Deed.ran(n, L.Does(L.Fetch.code(), n, x))))}
+  %e : Mute(L.Deed.ran(n, _))
   second(b, L.Deed.fails{}, d, no.is(b, L.Deed.fails{}, d, {==}, m), m)
 
 def Mid.frames(m: Gt.Mid) -> Data:
@@ -872,7 +873,7 @@ def mute.at(+n: U32, +vm: Vs(), +more: Vs(), +v: Mm.Buffers, +bs: Mm.Buffers, +b
   +lw = {Equal.trans(Nat, List.length(&2, U32, ws), List.length(&2, U32, us), Nat.add(U32.to_nat(G.Vars()), 2n), (%c1 : T.Same(us, _); T.same(Ma.Ops.cases(Ma.Ops.all()), 0, k, 0, us, y)), l1) : {List.length(&2, U32, Gt.Lane.vars(ys, more)) == Nat.add(U32.to_nat(G.Vars()), 2n) : Nat}}
   +g1 = Gt.own(xs, more, G.Goes(), 0, f1, {==}, g0)
   all(k, ws, z, n, us, y, b1, start, size, w, ((s1, l1), (g1, Gt.own(xs, more, G.Vars(), w, f1, {==}, hw))), a1, c1, T.room(ws, lw), frames.wide(k, xs, more, y, fr),
-    (%V.from(L.Fetch.code(), n, x, Me.St{us, b1}, x, e) : Mute(L.Deed.op(n, _)); fetched(n, x, mu)),
+    fetched(n, x, Me.St{us, b1}, e, mu),
     +b => r => quit.of(n, vm, more, v, bs, start, size, k, xs, y, full, st, se, l, h, a1, fell(us, y, k, r1, g1, Gt.own(xs, more, G.Again(), 0, f1, {==}, a0), many(Gt.Lane.vars(vm, more), v, us, y, T.room(Gt.Lane.vars(vm, more), l), Gt.wide.run(Ks.Turn.head(), 0, 0, vm, more, v, xs, y, {==}, full, h)), a1, K.not.t(U32.is_lt(k, 6), K.and.l(Bool.not(U32.is_lt(k, 6)), U32.is_lt(k, 71), b)), K.and.r(Bool.not(U32.is_lt(k, 6)), U32.is_lt(k, 71), b)), mu, r))
 
 def mute.of(+n: U32, +vm: Vs(), +more: Vs(), +v: Mm.Buffers, +bs: Mm.Buffers, +start: U32, +size: Nat, +w: U32, +k: U32, +xs: Vs(), +y: Mm.Buffers, +ys: Vs(), +z: Mm.Buffers, +se: V.Sees(Gt.Lane.vars(vm, more), v, bs, start, size), +l: Tl.Long(Me.St{Gt.Lane.vars(vm, more), bs}), +full: Gt.Full(vm),

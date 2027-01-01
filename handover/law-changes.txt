@@ -1179,3 +1179,8 @@ X15 (PROGRAM and proofs; no frozen law text changes) The first lane takes its wi
  F9 The counts of the lane shader, src/Targets/Spirv/Machine/proofs/took_cut.bend and took_real.bend (closed numbers, inner; not from X22: they were refused on 7ec10b280 too, after an earlier change of the program).
     Each of the four pieces has 4 steps more: bd.top 120 (116), bd.decide 2527 (2523), bd.walk 445 (441), bd.ready 1095 (1091). So a turn has at most 5886 (5882), and the weights Real are 812, 2548, 5895, 1095 (812, 2544, 5891, 1091).
     What rests on them did not change its text: the bound 81921 of group_long.bend still holds.
+
+ J51 L.Deed.of of src/Targets/Spirv/Build/proofs/lanes_lane.bend, the kind of a turn of a lane (proofs only; the program and the frozen laws did not change; the main agent said yes): THE KIND SAYS MORE.
+    old  Deed.op of From(Does(Fetch.code)). When the fetch does not run, From gives the lane back as it was, so the kind came from the word Code of the turn before
+    new  Deed.ran: plain when the fetch does not run, else Deed.op of the lane behind the fetch, as before
+    Why  A lane could have the kind of a jump with no instruction there. Then each owner of a kind had to show that the fetch runs. Now only the owner of plain shows it, and for each other kind it is known. Read from the texts; it is no closed counterexample.
