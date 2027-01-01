@@ -153,6 +153,21 @@ def End.aim(+a: Wk.Aim, r: Nt.Res) -> Data:
     case _:
       Empty
 
+# the clause that Ways.order.law needs (gap 6): where the run of Native comes to the next call, its arrays are those of the start, or a turn of the way writes the arrays or finds none there (Gives.out is not 0)
+def Writes(bs: Tr.Acts(), +two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
+  match bs:
+    case Nil{}:
+      Empty
+    case Con{+a, rest}:
+      Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), gs => Gc.And(Tr.Step(a, two, d, v, d1, u, gs), Gc.Alt(Gc.And({a == Tr.Act.turn{} : Tr.Act}, Tu.Gives.up(two, d, v)), Writes(rest, two, d1, u))))))
+
+def Flat(l: Nat, a: Wk.Aim, +st: I.St, +bs: Tr.Acts(), +two: Nat, +z: S.Cpu, +v: Mm.Buffers) -> Data:
+  match l a:
+    case 1n+_ Wk.Aim.stop{Ps.Stop{_, _, _, Nt.State{+m, _, _, _, _}}}:
+      Gc.Alt({Nt.Mem.get(m, Nt.Flat.at()) == Nt.Mem.get(I.St.ws(st), Nt.Flat.at()) : Nt.Wd}, Writes(bs, two, z, v))
+    case _ _:
+      Unit
+
 # The premises
 # ------------
 
@@ -193,7 +208,7 @@ def Quit.law() -> Type:
 def Cut.law() -> Type:
   @+q: Ck.Rule -> @+ps: Bl.Spots() -> @+g: N.Prog -> @+x: Ss.Fix -> @+l: Nat -> @+c: Ss.Call -> @+z: S.Cpu -> @+v: Mm.Buffers -> @+cs: S.Cells -> @+s: S.Space -> @+p: Bl.Where -> @+e: Hp.Eng -> @+zs: Gc.Tree -> @+ws: Bl.Words() -> @+o: Ss.Go -> @+n: Nat -> @+as: Tr.Acts() -> @+oks: List<&2, Bool> -> @+ds: List<&2, Nat> -> @+ak: Mo.Asks -> @+a: Wk.Aim -> @+bs: Tr.Acts() -> @+z2: S.Cpu -> @+u: Mm.Buffers -> @+hs: N.Halfs() -> @+d: Maybe<&2, Ss.Call> -> @+i: Nat -> Ctx(q, ps, g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks, ds) -> Gc.Lt(0n, l) -> Tu.Clear(bs, d, g, z, v) -> Tu.Whole(g, x, l, c, z, v, cs, s, p, zs, i, o, bs) -> Steps(q, ps, g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks, ds, ak, a, bs, z2, u, hs) -> Gc.Alt(Held(bs, N.Prog.two(g), z, v), Ends(q, ps, g, x, l, c, z, v, cs, s, p, zs, o, n, as, None{}))
 
-# STATE: without such a turn the arrays of Native stay
+# STATE (gap 6): without such a turn the arrays of Native stay. It follows from Flat below, when Ways.order.law has it
 def Flat.law() -> Type:
   @+q: Ck.Rule -> @+ps: Bl.Spots() -> @+g: N.Prog -> @+x: Ss.Fix -> @+l: Nat -> @+c: Ss.Call -> @+z: S.Cpu -> @+v: Mm.Buffers -> @+cs: S.Cells -> @+s: S.Space -> @+p: Bl.Where -> @+e: Hp.Eng -> @+zs: Gc.Tree -> @+ws: Bl.Words() -> @+o: Ss.Go -> @+n: Nat -> @+as: Tr.Acts() -> @+oks: List<&2, Bool> -> @+ds: List<&2, Nat> -> @+ak: Mo.Asks -> @+d: Ss.Call -> @+j: Nat -> @+o2: Ss.Go -> @+vs: Bl.Words() -> @+k: Ss.Here -> @+i: Nat -> @+bs: Tr.Acts() -> @+z2: S.Cpu -> @+u: Mm.Buffers -> @+hs: N.Halfs() -> Ctx(q, ps, g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks, ds) -> Gc.Lt(0n, l) -> Bl.Calls.at(x, p, Bl.Space.here(s, S.Cells.mem(cs), Tu.Eng.with(e, oks)), zs, d, j, o2, vs, k, i, n, o, ws) -> Bl.Calls.at(x, Shown(p, cs), Bl.Space.here(s, S.Cells.mem(cs), Tu.Eng.with(e, oks)), zs, d, j, o2, vs, k, i, n, o, ws) -> Steps(q, ps, g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks, ds, ak, Wk.Aim.stop{Ps.Stop{j, Ss.Call.fn(d), vs, Bl.Lane.state(p, k)}}, bs, z2, u, hs) -> Held(bs, N.Prog.two(g), z, v) -> Bl.Same.arrays(l, Bl.Space.here(s, S.Cells.mem(cs), e), k)
 
