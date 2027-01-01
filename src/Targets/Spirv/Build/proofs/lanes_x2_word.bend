@@ -89,7 +89,7 @@ def two(+z: X.Fixed, +m: Mm.Buffers, +t: Nat, f: X.Fixed.fine(z), +c: X.Coded(z,
 
 # LEMMA. Buf of lanes_x2_once.bend is the real control, and m the one of the machine with one lane
 def turns(+bs: Mm.Buffers, +ts: X.Rounds(), +b: Bool, +m: Mm.Buffers, h: X.One.like(True{}, b, O.Buf(bs, ts), m)) -> S.Control.is(Md.Ready(m, O.Turns(ts)), 2, U32.from_nat(O.Turns(ts))):
-  (+size, (+rm, (+n0, (+a, (+st, _))))) = h
+  (_, (+size, ((+rm, _), (+n0, (+a, (+st, _)))))) = h
   +r = {Md.Ready(m, O.Turns(ts)) : Mm.Buffers}
   Fh.turns(size, m, O.Turns(ts), rm, K.p2.snd({W.Size(O.Buf(bs, ts), 0) == Some{Gr.U(size)} : MU()}, {W.Size(r, 0) == Some{Gr.U(size)} : MU()}, O.sizes(a, O.Buf(bs, ts), r, size, O.start(size, rm, a, bs, ts, m, n0, st))))
 

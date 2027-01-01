@@ -28,6 +28,7 @@ import ../../Machine/proofs/host/model.bend as Md
 import ../../Machine/proofs/host/one.bend as On
 import ../../Machine/proofs/host/proof.bend as Pf
 import ../../tuning.bend as Tune
+import ./lanes_control_zero.bend as Ze
 import ./lanes_state.bend as S
 import ./lanes_boots.bend as Br
 import ./lanes_four.bend as R
@@ -87,10 +88,17 @@ def zero(+code: List<&2, U32>, +t: U32, +i: U32, +e: {Me.Read(Sv.Spirv.first(cod
 def fresh(+code: List<&2, U32>, +n: Nat) -> {Wh.Host.next(Sv.Spirv.first(code), U32.from_nat(n)) == Mm.Buffers.settle(On.Fresh(Sv.Spirv.first(code), n)) : Mm.Buffers}:
   (%Pf.first(code) : {Md.Ready(_, n) == Mm.Buffers.settle(On.Fresh(Sv.Spirv.first(code), n)) : Mm.Buffers}; On.ready(Sv.Spirv.first(code), n))
 
+def next.zero(+code: List<&2, U32>, +n: Nat) -> Ze.Zeros(Wh.Host.next(Sv.Spirv.first(code), U32.from_nat(n))):
+  +m = Sv.Spirv.first(code)
+  +m1 = {Sv.Spirv.with_control(m, 0, 0) : Mm.Buffers}
+  +h0 = {Wh.puts(m, 0, 0, Wa.room.in(m, 0n, Size(), room(), size(code), {==}, {==}, {==})) : {Me.Write(m, 0, 0, 0) == Some{m1} : Maybe<&2, Mm.Buffers>}}
+  +s1 = {Equal.trans(Maybe<&2, U32>, W.Size(m1, 0), W.Size(m, 0), Some{Gr.U(Size())}, W.size(m, 0, 0, 0, m1, 0, h0), size(code)) : {W.Size(m1, 0) == Some{Gr.U(Size())} : Maybe<&2, U32>}}
+  Ze.write(m1, 0, 2, U32.from_nat(n), Wh.Host.next(m, U32.from_nat(n)), Wh.puts(m1, 2, U32.from_nat(n), Wa.room.in(m1, 2n, Size(), room(), s1, {==}, {==}, {==})), Ze.write(m, 0, 0, 0, m1, h0, Ze.first(code)))
+
 def like(+code: List<&2, U32>, +n: Nat) -> X.One.like(True{}, False{}, Mm.Buffers.settle(On.Fresh(Sv.Spirv.first(code), n)), Sv.Spirv.first(code)):
   +w = Wh.Host.next(Sv.Spirv.first(code), U32.from_nat(n))
   %fresh(code, n) : X.One.like(True{}, False{}, _, Sv.Spirv.first(code))
-  (Size(), (room(), (n, (False{}, ((like.refl(w, Size(), Wa.Asks(), next.size(Sv.Spirv.first(code), U32.from_nat(n), size(code))), zero(code, U32.from_nat(n), G.Wait.asked(), {==}, {==}, {==})), Unit{})))))
+  ((next.zero(code, n), Ze.first(code)), (Size(), ((room(), ({==}, {==})), (n, (False{}, ((like.refl(w, Size(), Wa.Asks(), next.size(Sv.Spirv.first(code), U32.from_nat(n), size(code))), zero(code, U32.from_nat(n), G.Wait.asked(), {==}, {==}, {==})), Unit{}))))))
 
 def module(+code: List<&2, U32>, +n: Nat) -> S.Control.is(Mm.Buffers.settle(On.Fresh(Sv.Spirv.first(code), n)), 1, 0):
   %fresh(code, n) : S.Control.is(_, 1, 0)

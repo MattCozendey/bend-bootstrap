@@ -590,3 +590,8 @@ O. LEMMAS THAT DO NOT HOLD AT A MARK (rt 11 and rt 12, the scan and the slide). 
     Why  Counterexample: j = 10, i = 20, top = 25, and the word 16 is shut. The plain run writes 10 to 14, and the mark asks for all places from 10 to 24 (Rt.writes of bulk_mark.bend), so the checked run is wrong. And Slide.right asks for 1 <= to.
     Who gives it: slid of plain_lane_whole.bend, from the same facts as before.
  O6 seen_col/plain_lane_regs.bend: run, same.wide and same have the text that they had. The lemmas between them speak of the run at a call (Go) and of Plain.find at a jump. mark_wide.bend (new): what a mark does is the same with more registers.
+
+X11 One.like of lanes_x2.bend (the state of the first module: the real buffers against those of the machine with one lane): MORE IS SAID.
+    new  behind the end of control both have only 0 in the tree of its words (Zeros of lanes_control_zero.bend), and control has whole pages
+    Why  The program of one lane may ask for pages of control at its start. Then the new words of both must be the same. Nothing said what the tree has behind the end: put a 5 there on one side, and the two differ behind the answer.
+    Who gives it: the start (Spirv.first has control with no words), each run of a module (LEMMA run of lanes_control_zero.bend), each answer of the host (lanes_x2_both.bend).

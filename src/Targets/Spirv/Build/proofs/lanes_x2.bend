@@ -65,6 +65,8 @@ import ./lanes_x2_enough.bend as En
 import ./lanes_rank.bend as Rk
 import ./lanes_most_turns.bend as Tn
 import ./lanes_went.bend as We
+import ../../Model/proofs/up.bend as Up
+import ./lanes_control_zero.bend as Ze
 
 def Bs() -> Data:
   List<&2, T.Bytes()>
@@ -528,13 +530,21 @@ def Word.said(a: Bool, +b: Bool, +bs: Mm.Buffers) -> Data:
 def Word.next(+b: Bool, +bs: Mm.Buffers, +m: Mm.Buffers, +size: Nat) -> Data:
   Gc.Alt(Gc.And(Wa.Asked(bs, m, size), Wide(m)), Gc.And(Gc.And(Wa.Like(bs, m, size, Wa.Asks()), Wa.Has(bs, G.Wait.asked(), 0)), Gc.Alt(Wa.Has(bs, 1, 0), Gc.And(Wa.Has(bs, 1, 1), {b == True{} : Bool}))))
 
+# the size of control: at least the 64 words of a question, and whole pages
+def Whole.pages(+size: Nat) -> Data:
+  Gc.And(Wa.Room(size), Up.Paged(Gr.U(size)))
+
 # bs, without marks, against m. Before a dispatch the host has cleared the status and said how many turns come: n, less 1
-def One.like(said: Bool, +b: Bool, +bs: Mm.Buffers, +m: Mm.Buffers) -> Data:
+def One.near(said: Bool, +b: Bool, +bs: Mm.Buffers, +m: Mm.Buffers) -> Data:
   match said:
     case True{}:
-      Hp.Ex(Nat, size => Gc.And(Wa.Room(size), Hp.Ex(Nat, n => Hp.Ex(Bool, a => Gc.And(Wa.Start(bs, Md.Ready(m, n), size, a), Word.said(a, b, bs))))))
+      Hp.Ex(Nat, size => Gc.And(Whole.pages(size), Hp.Ex(Nat, n => Hp.Ex(Bool, a => Gc.And(Wa.Start(bs, Md.Ready(m, n), size, a), Word.said(a, b, bs))))))
     case False{}:
-      Hp.Ex(Nat, size => Gc.And(Wa.Room(size), Word.next(b, bs, m, size)))
+      Hp.Ex(Nat, size => Gc.And(Whole.pages(size), Word.next(b, bs, m, size)))
+
+# and in both the words behind the end of control are 0, so a longer control has 0 there
+def One.like(+said: Bool, +b: Bool, +bs: Mm.Buffers, +m: Mm.Buffers) -> Data:
+  Gc.And(Gc.And(Ze.Zeros(bs), Ze.Zeros(m)), One.near(said, b, bs, m))
 
 # p turns and k steps are not more than c. Each dispatch takes one of both at least
 def Under(c: Maybe<&2, Nat>, +p: Nat, +k: Nat) -> Data:
