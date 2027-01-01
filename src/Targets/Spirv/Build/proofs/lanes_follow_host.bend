@@ -14,6 +14,7 @@ import ../../Model/shared/memory.bend as Mm
 import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/impl.bend as Ma
 import ../../Machine/proofs/run.bend as R
+import ../../Machine/proofs/group.bend as Sl
 import ../../Machine/proofs/together.bend as T
 import ../../Machine/proofs/may_loose.bend as Ls
 import ../../Machine/proofs/may_pages.bend as Pg
@@ -146,3 +147,122 @@ def hat(+two: Nat, +vs: Tr.Vs(), +us: Tr.Vs(), +m: Mm.Buffers, +v: Mm.Buffers, +
   %Ft.sees.yes(us, m, Round(vs, v, ts, gs, xs, c, qs), most, el, eg) : Fh.Hatted(two, m, _, Bool.pick(U32, Fb.Wish(vs, v, q), q, x))
   %goal.is(vs, v, q, x, Fb.pv(v, q, pv), Lo.control(v, 34, x, v4)) : Fh.Hatted(two, m, Su.Given(m, Su.Gift(m, Su.Blind(us, m), Ft.Rest(Fh.Half(_), False{}, ts, gs, xs, c, qs)), most), Bool.pick(U32, Fb.Wish(vs, v, q), q, x))
   Ft.hatted.of(two, m, most, p, Bool.pick(U32, Fb.Wish(vs, v, q), q, x), Su.Blind(us, m), False{}, ts, gs, xs, c, qs, eg, pick.lt(Fb.Wish(vs, v, q), q, x, lt.pages(v, 1, q, pv), Q.le.lt.trans(x, q, 65536, l2, lt.pages(v, 1, q, pv))), pick.le(Fb.Wish(vs, v, q), p, q, x, l, l1), bg, pm, m4, m5, Gt.there(m, 1, p, pm))
+
+def Out(+host: Bool, +two: Nat, +most: U32, +n: Nat, +hs: L.Hs(), +us: Tr.Vs(), +z: Mm.Buffers, +v: Mm.Buffers, +ws: Tr.Vs(), +m2: Mm.Buffers) -> Data:
+  K.P2(S.Control.is(z, 0, 0), Fb.Out(host, two, most, n, hs, us, z, v, ws, m2))
+
+def near.zero(+two: Nat, +n: Nat, +waits: Bool, +hs: L.Hs(), +z: Mm.Buffers, +v: Mm.Buffers, b: Fn.Near(two, n, waits, hs, z, v)) -> S.Control.is(z, 0, 0):
+  (_, b1) = b
+  (_, b2) = b1
+  (_, b3) = b2
+  (a, _) = b3
+  a
+
+def hat.zero(+two: Nat, +m: Mm.Buffers, +z: Mm.Buffers, +q: U32, h: Fh.Hatted(two, m, z, q), m0: S.Control.is(m, 0, 0)) -> S.Control.is(z, 0, 0):
+  (a, _) = h
+  Equal.trans(Mu(), Me.Read(z, 0, 0), Me.Read(m, 0, 0), Some{0}, Fh.wo.not(m, z, 0, {==}, Sa.all.at(~Fh.Pr, ~Fh.Wo, Fh.Pr{m, z}, Sl.Slice.size(two), 0, a, {==})), m0)
+
+def like.parts(+z: Mm.Buffers, +v: Mm.Buffers, h: F.Pages.like(True{}, z, v)) -> K.P2(F.Size.same(z, v, 2), Fb.Rel38(z, v)):
+  (a, _) = h
+  a
+
+def looks.go(+two: Nat, +most: U32, +n: Nat, +waits: Bool, +hs: L.Hs(), +vs: Tr.Vs(), +us: Tr.Vs(), +d: S.Cpu, +f: Tr.From(two, vs, d), +g: Tr.From(two, us, d), +m: Mm.Buffers, +z: Mm.Buffers, +v: Mm.Buffers, +ws: Tr.Vs(), +m2: Mm.Buffers, +ts: Su.Rounds(), +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +c: List<&2, Word(8n)>, +qs: Md.Bytes(),
+  +eh: {Md.Has.host(most) == True{} : Bool}, +eg: Yes(Md.Gives(most)), +el: Yes(Su.Looks(us, m)), +ez: {Su.Turn.sees(us, m, Round(vs, v, ts, gs, xs, c, qs), most) == z : Mm.Buffers}, +bn: Fn.Near(two, n, waits, hs, m, v), +v0: S.Control.is(v, 0, 0), sp: K.P2(F.Size.same(m, v, 2), Fb.Rel38(m, v)), t: Fb.Tell(m, v), ru: Rule(two, most, waits, us, z, ws, m2), +dry: Fb.Dry(us, z, ws, m2)) -> Out(True{}, two, most, n, hs, us, z, v, ws, m2):
+  (+s2, +h8) = sp
+  (+p, t1) = t
+  (+q, t2) = t1
+  (+x, t3) = t2
+  (ta, tb) = t3
+  (+pm, ta1) = ta
+  (+m4, +m5) = ta1
+  (tc, te) = tb
+  (+pv, +v4) = tc
+  (+l, tf) = te
+  (+l1, +l2) = tf
+  +hz = {(%ez : Fh.Hatted(two, m, _, Bool.pick(U32, Fb.Wish(vs, v, q), q, x)); hat(two, vs, us, m, v, most, ts, gs, xs, c, qs, eg, el, big.m(two, n, waits, hs, m, v, bn), p, q, x, pm, m4, m5, pv, v4, l, l1, l2)) : Fh.Hatted(two, m, z, Bool.pick(U32, Fb.Wish(vs, v, q), q, x))}
+  (hat.zero(two, m, z, Bool.pick(U32, Fb.Wish(vs, v, q), q, x), hz, near.zero(two, n, waits, hs, m, v, bn)), go(Fb.Wish(vs, v, q), two, most, n, waits, hs, vs, us, d, f, g, m, z, v, ws, m2, q, x, {==}, eh, eg, bn, v0, v4, l2, pv, s2, h8, hz, ru, dry))
+
+def told.of(a: Bool, b: Bool, +t: Bool, +p: Bool, +y: Bool, ea: Yes(a), eb: Yes(b), h: Yes(Bool.not(a && b) || (t && (p && y)))) -> K.P2(Yes(t), Yes(y)):
+  match a b:
+    case True{} True{}:
+      +k = {h : Yes(t && (p && y))}
+      (K.and.l(t, p && y, k), K.and.r(p, y, K.and.r(t, p && y, k)))
+    case True{} False{}:
+      K.ff(K.P2(Yes(t), Yes(y)), eb)
+    case False{} _:
+      K.ff(K.P2(Yes(t), Yes(y)), ea)
+
+def looks.in(+two: Nat, +most: U32, +n: Nat, +waits: Bool, +hs: L.Hs(), +vs: Tr.Vs(), +us: Tr.Vs(), +d: S.Cpu, +f: Tr.From(two, vs, d), +g: Tr.From(two, us, d), +m: Mm.Buffers, +z: Mm.Buffers, +v: Mm.Buffers, +ws: Tr.Vs(), +m2: Mm.Buffers, +ts: Su.Rounds(), +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +c: List<&2, Word(8n)>, +qs: Md.Bytes(),
+  +eh: {Md.Has.host(most) == True{} : Bool}, +eg: Yes(Md.Gives(most)), +el: Yes(Su.Looks(us, m)), +ez: {Su.Turn.sees(us, m, Round(vs, v, ts, gs, xs, c, qs), most) == z : Mm.Buffers}, +bn: Fn.Near(two, n, waits, hs, m, v), +v0: S.Control.is(v, 0, 0), +pg: F.Pages.like(True{}, m, v), ru: Rule(two, most, waits, us, z, ws, m2), +run: Fb.Turned(us, z, ws, m2), t: K.P2(Yes(Su.Told(m)), Yes(Su.Turn.dry(us, z, most)))) -> Out(True{}, two, most, n, hs, us, z, v, ws, m2):
+  (a, b) = t
+  looks.go(two, most, n, waits, hs, vs, us, d, f, g, m, z, v, ws, m2, ts, gs, xs, c, qs, eh, eg, el, ez, bn, v0, like.parts(m, v, pg), Fb.tell(m, v, big.m(two, n, waits, hs, m, v, bn), v0, pg, a), ru, dry.of(us, z, ws, m2, most, run, eg, b))
+
+# A turn that does not look: the pages wait, and the model and the lane go on as they are
+# ---------------------------------------------------------------------------------------
+
+def no.asks(+us: Tr.Vs(), +z: Mm.Buffers, +ws: Tr.Vs(), +m2: Mm.Buffers, +run: Fb.Turned(us, z, ws, m2), no: Off(Su.Asks(us, z)), +q: Yes(Su.Asks.of(Some{Me.St{ws, m2}}))) -> Empty:
+  K.ft(Empty, Equal.trans(Bool, True{}, Su.Asks.of(Some{Me.St{ws, m2}}), False{}, Equal.sym(Bool, Su.Asks.of(Some{Me.St{ws, m2}}), True{}, q), (%run : Off(Su.Asks.of(_)); no)))
+
+def quiet(+two: Nat, +most: U32, +n: Nat, +waits: Bool, +hs: L.Hs(), +us: Tr.Vs(), +z: Mm.Buffers, +v: Mm.Buffers, +ws: Tr.Vs(), +m2: Mm.Buffers, +eh: {Md.Has.host(most) == True{} : Bool}, +eg: Yes(Md.Gives(most)), +bn: Fn.Near(two, n, waits, hs, z, v), +v0: S.Control.is(v, 0, 0), +pg: F.Pages.like(True{}, z, v), sp: K.P2(F.Size.same(z, v, 2), Fb.Rel38(z, v)), ru: Rule(two, most, waits, us, z, ws, m2), +run: Fb.Turned(us, z, ws, m2), no: K.P2(Off(Ls.Touches.pages(F.Turn.touches(us, z))), Off(Su.Asks(us, z)))) -> Out(True{}, two, most, n, hs, us, z, v, ws, m2):
+  (s2, h8) = sp
+  (a, +b) = no
+  (near.zero(two, n, waits, hs, z, v, bn), Fb.still(two, most, n, waits, hs, us, z, v, ws, m2, eh, bn, v0, pg, +q => no.asks(us, z, ws, m2, run, b, q), Fb.known.goes(two, n, waits, hs, us, z, v, ws, m2, known(two, most, n, waits, hs, us, z, v, ws, m2, eg, bn, s2, h8, ru), Inr{a})))
+
+# A host that gives no pages
+# --------------------------
+
+def ctl.same(+z: Mm.Buffers, +v: Mm.Buffers, +m2: Mm.Buffers, +u: Mm.Buffers, +i: U32, c: Sa.Ctl(Fb.V(z, v, m2, u), i), h: F.Word.same(z, v, i)) -> F.Word.same(m2, u, i):
+  match c:
+    case Inl{s}:
+      Equal.sym(Mu(), Me.Read(m2, 0, i), Me.Read(u, 0, i), s)
+    case Inr{Tuple{a, b}}:
+      Fb.after.same(z, v, m2, u, i, a, b, h)
+
+def ctls.same(+z: Mm.Buffers, +v: Mm.Buffers, +m2: Mm.Buffers, +u: Mm.Buffers, c: K.P2(Sa.Ctl(Fb.V(z, v, m2, u), 34), Sa.Ctl(Fb.V(z, v, m2, u), 38)), h: F.Pages.like(False{}, z, v)) -> F.Pages.like(False{}, m2, u):
+  (a, b) = c
+  (x, y) = h
+  (ctl.same(z, v, m2, u, 34, a, x), ctl.same(z, v, m2, u, 38, b, y))
+
+def bare.in(+two: Nat, +most: U32, +n: Nat, +waits: Bool, +hs: L.Hs(), +us: Tr.Vs(), +z: Mm.Buffers, +v: Mm.Buffers, +ws: Tr.Vs(), +m2: Mm.Buffers, +eh: {Md.Has.host(most) == False{} : Bool}, +bn: Fn.Near(two, n, waits, hs, z, v), +pg: F.Pages.like(False{}, z, v), g: Fn.Goes(two, n, hs, z, v, us, ws, m2)) -> Out(False{}, two, most, n, hs, us, z, v, ws, m2):
+  (+u, g1) = g
+  (r, g2) = g1
+  (t, +p) = g2
+  (near.zero(two, n, waits, hs, z, v, bn), (u, (r, (t, (Fb.sim.of(False{}, two, n, hs, z, v, ws, m2, u, p, ctls.same(z, v, m2, u, Fb.post.ctl(two, n, hs, z, v, ws, m2, u, p), pg), Unit{}), Fb.sights.same(two, most, n, waits, hs, us, z, v, bn, (%Equal.sym(Bool, Md.Has.host(most), False{}, eh) : F.Pages.like(_, z, v); pg)))))))
+
+def bare(+two: Nat, +most: U32, +n: Nat, +waits: Bool, +hs: L.Hs(), +us: Tr.Vs(), +z: Mm.Buffers, +v: Mm.Buffers, +ws: Tr.Vs(), +m2: Mm.Buffers, +eh: {Md.Has.host(most) == False{} : Bool}, +bn: Fn.Near(two, n, waits, hs, z, v), +pg: F.Pages.like(False{}, z, v), ru: Rule(two, most, waits, us, z, ws, m2)) -> Out(False{}, two, most, n, hs, us, z, v, ws, m2):
+  (+a, r1) = ru
+  (+r, r2) = r1
+  (rd, _) = r2
+  bare.in(two, most, n, waits, hs, us, z, v, ws, m2, eh, bn, pg, Fn.goes(two, n, waits, hs, z, v, us, ws, m2, bn, a, (rd, (Inl{Equal.sym(Mu(), Me.Read(v, 0, 34), Me.Read(z, 0, 34), K.p2.fst(F.Word.same(z, v, 34), F.Word.same(z, v, 38), pg))}, Inl{Equal.sym(Mu(), Me.Read(v, 0, 38), Me.Read(z, 0, 38), K.p2.snd(F.Word.same(z, v, 34), F.Word.same(z, v, 38), pg))})), r))
+
+# Each host
+# ---------
+
+def host.is(+most: U32, +b: Bool, ep: Off(Md.Plain(most)), eg: {Md.Gives(most) == b : Bool}) -> {Md.Has.host(most) == b : Bool}:
+  %Equal.sym(Bool, Md.Plain(most), False{}, ep) : {(_ || Md.Gives(most)) == b : Bool}
+  eg
+
+def sees.bare(+us: Tr.Vs(), +m: Mm.Buffers, +r: Md.Rest, +most: U32, e: Off(Md.Gives(most))) -> {m == Su.Turn.sees(us, m, r, most) : Mm.Buffers}:
+  %Equal.sym(Bool, Md.Gives(most), False{}, e) : {m == Bool.pick(Mm.Buffers, Su.Looks(us, m) && _, Su.Given(m, Su.Gift(m, Su.Blind(us, m), r), most), m) : Mm.Buffers}
+  %Equal.sym(Bool, Su.Looks(us, m) && False{}, False{}, K.and.f(Su.Looks(us, m))) : {m == Bool.pick(Mm.Buffers, _, Su.Given(m, Su.Gift(m, Su.Blind(us, m), r), most), m) : Mm.Buffers}
+  {==}
+
+def host.if(gv: Bool, lk: Bool, +two: Nat, +most: U32, +n: Nat, +waits: Bool, +hs: L.Hs(), +vs: Tr.Vs(), +us: Tr.Vs(), +d: S.Cpu, +f: Tr.From(two, vs, d), +g: Tr.From(two, us, d), +m: Mm.Buffers, +z: Mm.Buffers, +v: Mm.Buffers, +ws: Tr.Vs(), +m2: Mm.Buffers, +ts: Su.Rounds(), +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +c: List<&2, Word(8n)>, +qs: Md.Bytes(),
+  +eg: {Md.Gives(most) == gv : Bool}, +el: {Su.Looks(us, m) == lk : Bool}, +eh: {Md.Has.host(most) == gv : Bool}, +ez: {Su.Turn.sees(us, m, Round(vs, v, ts, gs, xs, c, qs), most) == z : Mm.Buffers}, +bn: Fn.Near(two, n, waits, hs, m, v), +v0: S.Control.is(v, 0, 0), +pg: F.Pages.like(gv, m, v), +ru: Rule(two, most, waits, us, z, ws, m2), +fit: Yes(Su.Turn.told(us, m, z, most))) -> Out(gv, two, most, n, hs, us, z, v, ws, m2):
+  match gv lk:
+    case True{} True{}:
+      looks.in(two, most, n, waits, hs, vs, us, d, f, g, m, z, v, ws, m2, ts, gs, xs, c, qs, eh, eg, el, ez, bn, v0, pg, ru, rule.run(two, most, waits, us, z, ws, m2, ru), told.of(Su.Looks(us, m), Md.Gives(most), Su.Told(m), Pg.Touches.may(Su.Turn.two(us), Su.Turn.touches(us, z)), Su.Turn.dry(us, z, most), el, eg, fit))
+    case True{} False{}:
+      +e = {Equal.trans(Mm.Buffers, m, Su.Turn.sees(us, m, Round(vs, v, ts, gs, xs, c, qs), most), z, Ft.sees.no(us, m, Round(vs, v, ts, gs, xs, c, qs), most, el), ez) : {m == z : Mm.Buffers}}
+      +pz = {(%e : F.Pages.like(True{}, _, v); pg) : F.Pages.like(True{}, z, v)}
+      quiet(two, most, n, waits, hs, us, z, v, ws, m2, eh, eg, (%e : Fn.Near(two, n, waits, hs, _, v); bn), v0, pz, like.parts(z, v, pz), ru, rule.run(two, most, waits, us, z, ws, m2, ru), or.offs(Ls.Touches.pages(F.Turn.touches(us, z)), Su.Asks(us, z), (%e : Off(Su.Looks(us, _)); el)))
+    case False{} _:
+      +e = {Equal.trans(Mm.Buffers, m, Su.Turn.sees(us, m, Round(vs, v, ts, gs, xs, c, qs), most), z, sees.bare(us, m, Round(vs, v, ts, gs, xs, c, qs), most, eg), ez) : {m == z : Mm.Buffers}}
+      bare(two, most, n, waits, hs, us, z, v, ws, m2, eh, (%e : Fn.Near(two, n, waits, hs, _, v); bn), (%e : F.Pages.like(False{}, _, v); pg), ru)
+
+# LEMMA
+def host(+two: Nat, +most: U32, +n: Nat, +waits: Bool, +hs: L.Hs(), +vs: Tr.Vs(), +us: Tr.Vs(), +d: S.Cpu, +f: Tr.From(two, vs, d), +g: Tr.From(two, us, d), +m: Mm.Buffers, +z: Mm.Buffers, +v: Mm.Buffers, +ws: Tr.Vs(), +m2: Mm.Buffers, +ts: Su.Rounds(), +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +c: List<&2, Word(8n)>, +qs: Md.Bytes(),
+  ep: Off(Md.Plain(most)), +ez: {Su.Turn.sees(us, m, Round(vs, v, ts, gs, xs, c, qs), most) == z : Mm.Buffers}, +bn: Fn.Near(two, n, waits, hs, m, v), +v0: S.Control.is(v, 0, 0), +pg: F.Pages.like(Md.Has.host(most), m, v), +ru: Rule(two, most, waits, us, z, ws, m2), +fit: Yes(Su.Turn.told(us, m, z, most))) -> Out(Md.Has.host(most), two, most, n, hs, us, z, v, ws, m2):
+  +eh = {host.is(most, Md.Gives(most), ep, {==}) : {Md.Has.host(most) == Md.Gives(most) : Bool}}
+  %Equal.sym(Bool, Md.Has.host(most), Md.Gives(most), eh) : Out(_, two, most, n, hs, us, z, v, ws, m2)
+  host.if(Md.Gives(most), Su.Looks(us, m), two, most, n, waits, hs, vs, us, d, f, g, m, z, v, ws, m2, ts, gs, xs, c, qs, {==}, {==}, eh, ez, bn, v0, (%eh : F.Pages.like(_, m, v); pg), ru, fit)

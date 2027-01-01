@@ -1819,12 +1819,28 @@ def Lines(n: Nat, +l: Nat, +bs: Mm.Buffers, +two: Nat, +b: U32, +e: U32) -> Data
 def Echo.first(o: Nat, +bs: Mm.Buffers, +two: Nat, +r: U32) -> Data:
   Gc.Alt(S.Link.is(bs, two, G.At.echo(), 0), Hp.Ex(Nat, id => S.Link.is(bs, two, G.At.echo(), U32.add(S.Bytes(id), U32.shln(U32.add(2, Bool.pick(U32, Nat.is_eq(o, 0n), r, Other(r))), 2n)))))
 
+# THE NUMBER OF THE EPOCH. It must not come round, so no pieces are made when it is 4294967288 or more (Pieces.most of ../../Machine/group.bend). After that a turn has at most three more stops. end: every epoch of a turn is before it
+def Epoch.end() -> U32:
+  4294967292
+
+# before which number the epoch is between two stops: with pieces no stop came yet. Without them, but with a checkpoint, one came. m: the mode
+def Epoch.top(+m: U32, ck: Maybe<&2, Ss.Call>) -> U32:
+  match ck:
+    case None{}:
+      Epoch.end()
+    case Some{_}:
+      Bool.pick(U32, U32.is_eq(m, G.Mode.many()), 4294967288, 4294967289)
+
+# and in a stop, where the word At.last says x: the last stop of the turn, 1, can come after another one, 2. The checkpoint is there until the last one ends
+def Epoch.stops(+v: Mm.Buffers, +two: Nat) -> Data:
+  Hp.Ex(U32, e => Hp.Ex(U32, x => Gc.And(S.Link.is(v, two, G.At.epoch(), e), Gc.And(S.Link.is(v, two, G.At.last(), x), Gc.And(S.Yes(U32.is_lt(e, Bool.pick(U32, U32.is_eq(x, 0), 4294967289, Bool.pick(U32, U32.is_eq(x, 1), 4294967291, 4294967290)))), Hp.Ex(U32, a => Gc.And(S.Link.is(v, two, G.At.ground(), a), {U32.is_eq(a, 0) == False{} : Bool})))))))
+
 # All but the banks of the first lane
 def Body.far(+i: Maybe<&2, Far>, t: Turn, +o: Nat, +a: S.All, +cs: S.Cells, +bs: Mm.Buffers, +m: U32, +p: U32, +k: U32, +c: U32) -> Data:
   match t:
     case Turn{+g, +q, +s, +r, +e, +w}:
       Gc.And(Others.now.far(i, Turn{g, q, s, r, e, w}, o, a, All.tasks(a), cs, bs, p, k, c), Gc.And(Gc.And(Gc.And(Boards.now(o, bs, Prog.two(g), r, e, All.tasks(a)), Lines(o, 0n, bs, Prog.two(g), r, e)), Boards.pages(Nat.sub(o, 1n), bs, Prog.two(g), r, e, cs, p, k, c)), Gc.And(Gc.And(Mode.now(bs, Prog.two(g), r, e, All.tasks(a), o, m), Gc.And(Done.mode(All.tasks(a), m), Gc.And(New.now(bs, Prog.two(g), m), Asked.now(bs, Prog.two(g), m)))), Gc.And(Memory.now(g, q, cs, bs, m, All.check(a)),
-        Gc.And(Gc.And(Gc.And(S.Link.is(bs, Prog.two(g), G.At.epoch(), e), Root.now(bs, Prog.two(g))), Gc.And(Root.idle(g, All.tasks(a), cs, bs), Echo.first(o, bs, Prog.two(g), r))), Gc.And(S.Link.is(bs, Prog.two(g), G.At.mode(), m), Gc.And(Pieces.are(bs, Prog.two(g), m, p, k, c, cs), S.Yes(U32.is_lt(e, 4294967294)))))))))
+        Gc.And(Gc.And(Gc.And(S.Link.is(bs, Prog.two(g), G.At.epoch(), e), Root.now(bs, Prog.two(g))), Gc.And(Root.idle(g, All.tasks(a), cs, bs), Echo.first(o, bs, Prog.two(g), r))), Gc.And(S.Link.is(bs, Prog.two(g), G.At.mode(), m), Gc.And(Pieces.are(bs, Prog.two(g), m, p, k, c, cs), S.Yes(U32.is_lt(e, Epoch.top(m, All.check(a)))))))))))
 
 def Body(t: Turn, +o: Nat, +a: S.All, +cs: S.Cells, +bs: Mm.Buffers, +m: U32, +p: U32, +k: U32, +c: U32) -> Data:
   Body.far(None{}, t, o, a, cs, bs, m, p, k, c)
@@ -1929,7 +1945,7 @@ def Halted.held(+j: Nat, +ps: List<&2, Gc.Spot>, +w: Mm.Buffers, +v: Mm.Buffers,
 
 # the first lane in a stop of the program at the call c, on its slice v
 def Halts.body(+g: Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +v: Mm.Buffers, +x: S.Cpu, +z: S.Cpu, +u: Mm.Buffers, +w: Mm.Buffers, +j: Nat, +last: Bool, +ps: List<&2, Gc.Spot>) -> Data:
-  Gc.And(Gc.And(Scan.none(u, Prog.two(g)), Halted.at(g, q, c, ck, x, u, ps)), Gc.And(Steps.on(j, Prog.two(g), x, u, z, w, last), Gc.And(Gc.And(S.Cpu.stands(z, v), Gc.And(Gc.And(Status.now(0n, Prog.two(g), w, v), Unread(last, w, v)), Gc.And(S.Link.is(v, Prog.two(g), G.At.park(), 0), Gc.And(S.Link.is(v, Prog.two(g), 44, 0), S.Link.is(v, Prog.two(g), 45, 0))))), Gc.And(Halted.held(j, ps, w, v, Prog.two(g)), Scan.same(w, v, Prog.two(g))))))
+  Gc.And(Gc.And(Scan.none(u, Prog.two(g)), Halted.at(g, q, c, ck, x, u, ps)), Gc.And(Steps.on(j, Prog.two(g), x, u, z, w, last), Gc.And(Gc.And(S.Cpu.stands(z, v), Gc.And(Gc.And(Status.now(0n, Prog.two(g), w, v), Unread(last, w, v)), Gc.And(S.Link.is(v, Prog.two(g), G.At.park(), 0), Gc.And(S.Link.is(v, Prog.two(g), 44, 0), Gc.And(S.Link.is(v, Prog.two(g), 45, 0), Epoch.stops(v, Prog.two(g))))))), Gc.And(Halted.held(j, ps, w, v, Prog.two(g)), Scan.same(w, v, Prog.two(g))))))
 
 def Halts.at.far(+i: Maybe<&2, Far>, +g: Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +v: Mm.Buffers) -> Data:
   Hp.Ex(S.Cpu, x => Hp.Ex(S.Cpu, z => Hp.Ex(Mm.Buffers, u => Hp.Ex(Mm.Buffers, w => Hp.Ex(Nat, j => Hp.Ex(Bool, last => Hp.Ex(List<&2, Gc.Spot>, ps => Asked(i, 0n, Far.on{j, last}, Halts.body(g, q, c, ck, v, x, z, u, w, j, last, ps)))))))))
@@ -1955,7 +1971,7 @@ def Stop.body.far(+i: Maybe<&2, Far>, t: Turn, +o: Nat, +a: S.All, +bs: Mm.Buffe
     case Turn{+g, +q, +s, +r, +e, +w}:
       Gc.And(Hp.Ex(Ss.Call, c => Hp.Ex(Maybe<&2, Ss.Call>, ck => Gc.And({a == Alone(c, ck) : S.All}, Hp.Ex(Mm.Buffers, v => Gc.And(S.View.of(bs, 0n, Prog.two(g), v), Halts.at.far(i, g, q, c, ck, v)))))),
         Gc.And(Lanes.now(Nat.sub(Lanes.most(), 1n), Turn{g, q, s, r, e, w}, g, e, o, Nil{}, Nil{}, S.Cells{Nil{}, Nil{}, Nil{}, Nil{}}, bs, 0, 0, 0), Gc.And(Boards.quiet(o, bs, Prog.two(g), r, e),
-          Gc.And(Gc.And(S.Link.is(bs, Prog.two(g), G.At.epoch(), e), Root.now(bs, Prog.two(g))), Gc.And(S.Link.is(bs, Prog.two(g), G.At.mode(), G.Mode.stop()), S.Yes(U32.is_lt(e, 4294967294)))))))
+          Gc.And(Gc.And(S.Link.is(bs, Prog.two(g), G.At.epoch(), e), Root.now(bs, Prog.two(g))), Gc.And(S.Link.is(bs, Prog.two(g), G.At.mode(), G.Mode.stop()), S.Yes(U32.is_lt(e, Epoch.end())))))))
 
 def Stop.body(t: Turn, +o: Nat, +a: S.All, +bs: Mm.Buffers) -> Data:
   Stop.body.far(None{}, t, o, a, bs)
@@ -2175,7 +2191,7 @@ def Mid.off.far(+i: Maybe<&2, Far>, t: Turn, +o: Nat, +w0: Nat, +a: S.All, +bs: 
     case Turn{+g, +q, +s, +r, +e, +w}:
       Hp.Ex(S.Cells, cs => Hp.Ex(U32, p => Hp.Ex(U32, k => Hp.Ex(U32, c =>
         Gc.And(Gc.Le(1n, o), Gc.And(Others.now(Turn{g, q, s, r, e, w}, o, a, S.Tasks.rest(All.tasks(a)), cs, bs, p, k, c), Gc.And(Gc.And(Boards.known(Nat.sub(o, 1n), bs, Prog.two(g), r, e), Board.quiet(bs, Prog.two(g), r, U32.inc(e), 0n)), Gc.And(Gc.And(Read.now(Turn{g, q, s, r, e, w}, o, w0, All.tasks(a), bs), Gc.And(Deal.now(Turn{g, q, s, r, e, w}, o, w0, All.tasks(a), cs, bs), Old.pieces(bs, Prog.two(g), Other(r), p, k, c, cs))),
-          Gc.And(Root.stood.far(i, g, q, r, e, a, cs, bs), Gc.And(Gc.And(S.Link.is(bs, Prog.two(g), G.At.epoch(), U32.inc(e)), Root.now(bs, Prog.two(g))), Gc.And(Firsts(bs, Prog.two(g), r, U32.inc(e), w, 0, 0, 0, 0), Gc.And(Banks.now(bs, Prog.two(g), r, o, w), Gc.And(S.Yes(U32.is_lt(e, 4294967294)), S.Yes(U32.is_lt(U32.inc(e), 4294967294)))))))))))))))
+          Gc.And(Root.stood.far(i, g, q, r, e, a, cs, bs), Gc.And(Gc.And(S.Link.is(bs, Prog.two(g), G.At.epoch(), U32.inc(e)), Root.now(bs, Prog.two(g))), Gc.And(Firsts(bs, Prog.two(g), r, U32.inc(e), w, 0, 0, 0, 0), Gc.And(Banks.now(bs, Prog.two(g), r, o, w), Gc.And(S.Yes(U32.is_lt(e, 4294967294)), S.Yes(U32.is_lt(U32.inc(e), Epoch.end())))))))))))))))
 
 def Mid.off(t: Turn, +o: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers) -> Data:
   Mid.off.far(None{}, t, o, w0, a, bs)

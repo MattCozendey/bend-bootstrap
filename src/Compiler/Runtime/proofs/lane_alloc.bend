@@ -221,7 +221,7 @@ def most.end(+y: Rt.Layout, +q: R.Places, r: Sp.Regs, +new: Spots(), +old: Spots
     case Sp.Regs{+hp, +lim, +from, +to, +top, _, +end, _} Inl{Tuple{+e, Tuple{_, Tuple{_, Tuple{fo, te}}}}}:
       %Equal.sym(Nat, lim, Lm.Lim(q), e) : Sp.Le(Nat.add(Rt.Layout.spare(y), _), end)
       K.le.trans(Nat.add(Rt.Layout.spare(y), Lm.Lim(q)), Lm.Old(q), end, bo, K.le.trans(Lm.Old(q), top, end, Wr.old.le(from, to, old, Lm.Old(q), top, fo), te))
-    case Sp.Regs{_, _, _, _, _, _, _, _} Inr{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, te}}}}}}}:
+    case Sp.Regs{_, _, _, _, _, _, _, _} Inr{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{te, _}}}}}}}}:
       te
 
 # the young part and the list are in the memory

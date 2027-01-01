@@ -54,7 +54,7 @@ def Gathered(+own9: Gv9.Low, +k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, 
 
 def Gathers(+own9: Gv9.Low, +k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: Me0.Spots(), +fs: List<&2, Nt.Fun>, +major: Nt.Fun, +us: Me0.Words(), +xs: Sp.Tree, +a: Nat) -> Type:
   @+known: Me0.Known(y, q, lq, fs, major, us, ks, xs, a) -> @+r: Nat -> @+m: Me0.Words() -> @+v: Nat -> @+b: Nat -> @+c: Nat -> @+hp: Nat -> @+full: Nat -> @+end: Nat -> @+next: Nt.Wd -> @+g: Hp.Eng -> @+new: Me0.Spots() -> @+old: Me0.Spots() ->
-    @+before: Before(own9, k, y, q, lq, fl, dn, ks, xs, r, m, v, b, c, hp, full, end, g, new, old) -> @mj: Majors(own9, k, y, q, lq, fl, dn, ks, Lm.Was{m, r, Nat.add(Mk.Size(new), Mk.Size(old))}, fs, us, xs, a, r, c, full, next, g) ->
+    @+before: Before(own9, k, y, q, lq, fl, dn, ks, xs, r, m, v, b, c, hp, full, end, g, new, old) -> @+sk9: Gv9.Kin(Gv9.Low.shut(own9), ks, 0n, hp, Lm.Old(q)) -> @mj: Majors(own9, k, y, q, lq, fl, dn, ks, Lm.Was{m, r, Nat.add(Mk.Size(new), Mk.Size(old))}, fs, us, xs, a, r, c, full, next, g) ->
       Gathered(own9, 3n+k, y, q, lq, fl, dn, ks, fs, us, xs, a, r, v, m, Me0.Gather.regs(q, b, c, hp, Nat.add(Sp.Tree.count(xs), r), full, end, next), g)
 
 def Ends(+own9: Gv9.Low, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: Me0.Spots(), +was: Lm.Was, +g: Hp.Eng, +xs: Sp.Tree, +a: Nat, +vs: Me0.Words(), +c: Nt.Ins, +k: Nat, +ls: Me0.Words(), +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Data:
@@ -202,7 +202,7 @@ def after(+own9: Gv9.Low, +k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +fl
           Lm.asked.room(y, lq, a, top, full, end, asks, K.le.trans(1n+top, v, full, lt, vf))))
 
 def scanned(+own9: Gv9.Low, +k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: Me0.Spots(), +fs: List<&2, Nt.Fun>, +major: Nt.Fun, +us: Me0.Words(), +xs: Sp.Tree, +a: Nat, +known: Me0.Known(y, q, lq, fs, major, us, ks, xs, a), +r: Nat, +m: Me0.Words(), +v: Nat, +b: Nat, +c: Nat, +hp: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng, +new: Me0.Spots(), +old: Me0.Spots(),
-  +before: Before(own9, k, y, q, lq, fl, dn, ks, xs, r, m, v, b, c, hp, full, end, g, new, old), +sk9: Sh.Sub(Gv9.Low.shut(own9), ks)) ->
+  +before: Before(own9, k, y, q, lq, fl, dn, ks, xs, r, m, v, b, c, hp, full, end, g, new, old), +sk9: Gv9.Kin(Gv9.Low.shut(own9), ks, 0n, hp, Lm.Old(q))) ->
   Lc0.Scanned(own9, 2n+k, Me0.Scan.env(y, q, hp, full, end, next, g), Lm.Start(q), hp, r, Nat.add(Sp.Tree.count(xs), r), Me0.Need(new, Sp.Tree.count(xs), r), new, old, ks, xs, m, us, fs):
   (_, (+linked, (_, (+placed, (_, (_, (+ck, _))))))) = known
   ((+pg, (+ok, (+enough, _))), ((+four, (+fn, (+fo, +ho))), (+ee, (_, (_, (+hx, (_, (_, +fk)))))))) = before
@@ -222,7 +222,7 @@ def scanned(+own9: Gv9.Low, +k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +
   Lc0.scan.lane(own9, 2n+k, Me0.Scan.env(y, q, hp, full, end, next, g), lo, hp, r, Nat.add(n, r), e1, new, old, ks, xs, m, y, q, us, placed, fs, Lb.base(y, q, f0, fs, Lm.Room.fun(y), major, self, linked),
     (pg, (En.cap.of(g, end, ok, pg), (Fu.scan(y, f0, self), (Fu.move(y, f0, self), (Fu.copy(y, f0, self), Fu.follow(y, f0, self)))))), four, fn, hr, L.le.up(n, r),
     Sm.far.of(old, lo, hp, r, e1, Yo.aged.over(old, o, r, b, fo, lo, hp, r, ho, K.le.refl(r))), Me0.far.less(ks, lo, hp, o, r, Me0.Most(g), e1, or, K.le.trans(e1, end, Me0.Most(g), e2, most), fk), ck, {==}, hx,
-    K.le.refl(e1), (e2, fuel), sk9)
+    K.le.refl(e1), (e2, fuel), Gv9.kin.less(Gv9.Low.shut(own9), ks, 0n, hp, o, 0n, hp, r, K.le.refl(0n), K.le.refl(hp), or, sk9))
 
 def gathered(+own9: Gv9.Low, +z: Nat, +k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: Me0.Spots(), +fs: List<&2, Nt.Fun>, +us: Me0.Words(), +xs: Sp.Tree, +a: Nat, +r: Nat, +m: Me0.Words(), +v: Nat, +b: Nat, +c: Nat, +hp: Nat, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.gather()}) == Some{Me0.Gather.fun(y)} : Maybe<&2, Nt.Fun>},
   es: {Nt.Wds.get(us, 4n) == Some{Nt.Wd.adr{Lm.Start(q)}} : Maybe<&2, Nt.Wd>}, +m2: Me0.Words(), +top2: Nat, +run: {Sp0.Fn.run(own9, k, Nt.Fn.rt{Rt.Rt.scan()}, [Nt.Wd.adr{r}], Me0.Past(q, us, m, hp, top, full, end, next, g), fs) == Nt.Res.ret{Nt.Wd.num{0n}, Me0.Past(q, us, m2, hp, top2, full, end, next, g)} : Nt.Res},
@@ -251,6 +251,6 @@ def gather.of(+own9: Gv9.Low, +k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim,
   gathered(own9, Nat.add(Mk.Size(new), Mk.Size(old)), 2n+k, y, q, lq, fl, dn, ks, fs, us, xs, a, r, m, v, b, c, hp, Nat.add(n, r), full, end, next, g, Me0.found.gather(y, fs, major, linked), Me0.get.start(us, q, placed), m2, top, run,
     after(own9, k, y, q, lq, fl, dn, ks, Lm.Was{m, r, Nat.add(Mk.Size(new), Mk.Size(old))}, fs, major, us, xs, a, known, r, m2, v, b, c, hp, top, full, end, next, g, cs, held, seen, wh, K.le.trans(top, Me0.Reach(q, hp, n, r), end, te, ee), Nat.sub(hp, Lm.Start(q)), (rt, (Me0.few.of(lq, y, q, hp, al, ho, st), te)), vf, mj, Mm.le.or(v, top)))
 
-def gather.lane(+own9: Gv9.Low, +k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: Me0.Spots(), +fs: List<&2, Nt.Fun>, +major: Nt.Fun, +us: Me0.Words(), +xs: Sp.Tree, +a: Nat, +sk9: Sh.Sub(Gv9.Low.shut(own9), ks)) -> Gathers(own9, k, y, q, lq, fl, dn, ks, fs, major, us, xs, a):
-  +known => +r => +m => +v => +b => +c => +hp => +full => +end => +next => +g => +new => +old => +before => mj =>
+def gather.lane(+own9: Gv9.Low, +k: Nat, +y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +ks: Me0.Spots(), +fs: List<&2, Nt.Fun>, +major: Nt.Fun, +us: Me0.Words(), +xs: Sp.Tree, +a: Nat) -> Gathers(own9, k, y, q, lq, fl, dn, ks, fs, major, us, xs, a):
+  +known => +r => +m => +v => +b => +c => +hp => +full => +end => +next => +g => +new => +old => +before => +sk9 => mj =>
     gather.of(own9, k, y, q, lq, fl, dn, ks, fs, major, us, xs, a, known, r, m, v, b, c, hp, full, end, next, g, new, old, before, mj, scanned(own9, k, y, q, lq, fl, dn, ks, fs, major, us, xs, a, known, r, m, v, b, c, hp, full, end, next, g, new, old, before, sk9))

@@ -91,7 +91,7 @@ def along.of(+ev: I.Env, +z: S.Cpu, +v: Mm.Buffers, +as: Tr.Acts(), +n: Nat, +us
   (oks, (Unit{}, go))
 
 # from Ways.law
-def along(all: Wy.Ways.law(), +ev: I.Env, +z: S.Cpu, +v: Mm.Buffers, +as: Tr.Acts(), +n: Nat, +f: Nt.Fn, +us: Words(), +c: Nt.Ins, +st: I.St, m: Ru.Made(ev, st, f, us, c, z, v, as)) -> Follows(Begin.along{ev, z, v, as}, n, us, c, st):
+def along(all: Wy.Ways.law(), +ev: I.Env, +z: S.Cpu, +v: Mm.Buffers, +as: Tr.Acts(), +n: Nat, +f: Nt.Fn, +us: Words(), +c: Nt.Ins, +st: I.St, m: Ru.Made(n, ev, st, f, us, c, z, v, as)) -> Follows(Begin.along{ev, z, v, as}, n, us, c, st):
   along.of(ev, z, v, as, n, us, c, st, Ru.way(all, n, ev, st, f, us, c, z, v, as, m))
 
 # as DsN.Ended, with the registers us of the lane behind the first eight
@@ -195,6 +195,6 @@ def ends(+ev: I.Env, +hm: {Md.Has.host(I.Env.most(ev)) == Lr9.Nums.has_host(I.En
 def ends.along(all: Wy.Ways.law(), +ev: I.Env, +z: S.Cpu, +v0: Mm.Buffers, +as: Tr.Acts(), +y: Rt.Layout, +fine: Gc.Layout.fine(y), +wide: Rv.Wide(y), +max: Nat, +em: {max == Md.Max(I.Env.most(ev)) : Nat},
   +q: R.Places, +us: Words(), +ks: He.Spots(), +w: Nat, +x: Nat, +m: Words(), +r: Gc.Regs, +pg: Nat, +new: He.Spots(), +old: He.Spots(), +zs: Gc.Tree, +low: Gc.Le(Nu.n24(), w), +side: Side(y, max, q, us, ks, w, x, m, r, pg, Nil{}, new, old, zs), +linked: Gc.Funs.in(W.Funs(y), I.Env.fs(ev)), +v: Fl.Val,
   +good: Ss.T(Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{})), +ws: Words(), +seen: Bl.Sees.each(Re.Pair.trees(Re.Tree.of(v), Re.Frames.tree(Nil{})), m, new, old, ks, ws), +c: Nt.Ins, +e: {Wk.Code(Nt.Fn.rt{0n}, ws, I.Env.fs(ev)) == Some{c} : Maybe<&2, Nt.Ins>},
-  made: Ru.Made(ev, I.St{m, Regs(r, us), pg}, Nt.Fn.rt{0n}, ws, c, z, v0, as)) -> Out(Begin.along{ev, z, v0, as}, y, max, q, us, ks, w, m, pg, v):
+  made: Ru.Made(Ds.Done.steps(max, v), ev, I.St{m, Regs(r, us), pg}, Nt.Fn.rt{0n}, ws, c, z, v0, as)) -> Out(Begin.along{ev, z, v0, as}, y, max, q, us, ks, w, m, pg, v):
   +n = Ds.Done.steps(max, v)
   out.of(Begin.along{ev, z, v0, as}, y, fine, wide, max, em, q, us, ks, w, x, m, r, pg, new, old, zs, low, side, linked, n, v, K.le.refl(n), good, ws, seen, c, e, along(all, ev, z, v0, as, n, Nt.Fn.rt{0n}, ws, c, I.St{m, Regs(r, us), pg}, made))

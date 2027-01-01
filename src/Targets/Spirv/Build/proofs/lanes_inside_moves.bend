@@ -175,11 +175,11 @@ def flat.other(+p: Nat, +hl: Gc.Le(2n+p, 64n), +vm: Vs(), +more: Vs(), +ws: Vs()
 def wants(l: Nat, +two: Nat, +hl: Gc.Le(1n+l, 64n), +vm: Vs(), +more: Vs(), +ws: Vs(), +own2: Vs(), +bs: Mm.Buffers, +ds: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +f: Gt.Full(vm), +g: Gt.Full(ws), +r: Le.Room(Gt.Lane.vars(vm, more)), +j: J.Sets(Gt.Lane.vars(vm, more), Gt.Lane.vars(ws, own2), Js()),
   ps: Ko.Passed(l, two, Gt.Lane.vars(vm, more), bs, Gt.Lane.vars(ws, own2), ds, v, w), +li: Il.Links(two, v, w), +rs: Td.Rooms(more, own2, v, w, Gr.U(l)), h: L.Wants(l, two, Me.St{Gt.Lane.vars(vm, more), bs})) -> L.Wants(l, two, Me.St{Gt.Lane.vars(ws, own2), ds}):
   match l ps h:
-    case 0n +ps Tuple{a, Tuple{b, c}}:
+    case 0n +ps Tuple{a, Tuple{b, Tuple{c, d}}}:
       +x = {Me.St{Gt.Lane.vars(vm, more), bs} : Me.St}
       +y = {Me.St{Gt.Lane.vars(ws, own2), ds} : Me.St}
       (Kn.alt.var(x, y, Js(), G.Allowed(), 0, G.Mode(), G.Mode.many(), r, j, {==}, {==}, a), (Kn.wish(two, x, y, Js(), r, j, {==}, {==}, Il.ground(two, Gt.Lane.vars(vm, more), bs, Gt.Lane.vars(ws, own2), ds, v, w, li, ps), b),
-        flat.of(vm, more, ws, own2, bs, ds, v, w, 0, f, g, r, shared(Gt.Lane.vars(vm, more), v, bs, Ko.Start(0n, two), Ko.Size(two), Il.before(0n, two, Gt.Lane.vars(vm, more), bs, Gt.Lane.vars(ws, own2), ds, v, w, ps)), shared(Gt.Lane.vars(ws, own2), w, ds, Ko.Start(0n, two), Ko.Size(two), Il.after(0n, two, Gt.Lane.vars(vm, more), bs, Gt.Lane.vars(ws, own2), ds, v, w, ps)), rs, c)))
+        (flat.of(vm, more, ws, own2, bs, ds, v, w, 0, f, g, r, shared(Gt.Lane.vars(vm, more), v, bs, Ko.Start(0n, two), Ko.Size(two), Il.before(0n, two, Gt.Lane.vars(vm, more), bs, Gt.Lane.vars(ws, own2), ds, v, w, ps)), shared(Gt.Lane.vars(ws, own2), w, ds, Ko.Start(0n, two), Ko.Size(two), Il.after(0n, two, Gt.Lane.vars(vm, more), bs, Gt.Lane.vars(ws, own2), ds, v, w, ps)), rs, c), Kn.wishing(x, y, Js(), r, j, {==}, {==}, d))))
     case 1n+(+p) _ Tuple{a, b}:
       (T.sets.stay(Gt.Lane.vars(vm, more), Gt.Lane.vars(ws, own2), Js(), G.Wish(), 0, r, {==}, j, a), flat.other(p, hl, vm, more, ws, own2, ds, v, w, f, g, rs, b))
 
