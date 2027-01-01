@@ -1,11 +1,4 @@
-GOOD: Good.law of lanes_hops_law.bend (found by reading, 2027-01-01)
+GOOD: Good.law of lanes_hops_law.bend. CLOSED (lanes_hops_good.bend, no premise left, no text changed).
 
-PLAN    Cut(1+j) gives Cuts (the step j is on the way as: Wy.Gives has Fills there) or Goes.on (the step j is on the way as, or behind it in bs: Quiet has lots there; the arms
-        with an end are Unit in Gave.at, the arm with a request is shut by `none`). At the step j the side of the Par is ask: turn (Heeds: Run is 1), bulk (Cfg.mark is false at Run 0),
-        front (N.Bulk has the status 0, and Alike has the word 0) and end (status 0) cannot be at Over(c, 4). At ask: the words 3 and 4 of model and lane are the same (Free is False
-        behind a question), Pages.like and Fed give the pages of the memory, Size.same those of the arrays, Pages.known that the pages do not go back. Cap is 65535 (Plain is False, Has.host).
-GAP     The buffer of the question. Fills and Lots name the buffer b of the word 3 of the lane, and Gave.at needs Pages(m, b, p) of the model. For b = 1 and b = 2 that is above.
-        For b = 0 the model has the control of one slice, whose size is no number of pages: no p exists, and Gave.at is false for such a state. Nothing in Good.law says b is 1 or 2:
-        Answer.puts lets the host answer 0 and change nothing, with any word 3. The model's own guard says it (Asks.pages in Asks.of of host/rule.bend, status 4), but Good.law has no Path.
-TEXT    one of: Fills of lanes_ways.bend says Gc.Alt({b == 1}, {b == 2}) beside Control(v, 3, b) (its makers show it from Answer.puts, first case, or from the guard);
-        or Good.law takes Hl.Path, whose steps keep the rule (Step.kept, Guard, Asks.fine).
+The buffer of a question for pages is 1 or 2: not from the lane, but from the model. Gave has the premise that the steps under Iq.Hop do not go bad, so each step keeps
+the rule (Kt.kept), and at the end of a dispatch with the status 4 the guard needs Asks.pages (Asks.of of ../../Machine/proofs/host/rule.bend).

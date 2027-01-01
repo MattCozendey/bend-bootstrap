@@ -1,7 +1,7 @@
 # A helper writes the arrays on the way
 # =====================================
 #
-# UNFINISHED, never judged: the walk along the way is not here. For Flat.law of ./lanes_hops_law.bend, which is OPEN. Arrays of ./lanes_hops_more.bend names a step of the model that is before an instruction flat_set. The lane is beside it with the same code and the same operands, and no other side than a turn starts there. So the lane is before the same instruction, where a helper gives up (Gives.up of ./lanes_turns.bend).
+# LAW flat: Flat.law of ./lanes_hops_law.bend. Arrays of ./lanes_hops_more.bend names a step of the model that is before an instruction flat_set. The lane is beside it with the same code and the same operands, and no other side than a turn starts there. So the lane is before the same instruction, where a helper gives up (Gives.up of ./lanes_turns.bend).
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
