@@ -74,10 +74,10 @@ def behind(+g: N.Prog, +cs: Mm.Buffers, h: X.Blanks(True{}, g, cs), f: Hp.Ex(U32
 # control has the slices at cs2, so it had them at the start
 def wide(+g: N.Prog, +cs: Mm.Buffers, +cs2: Mm.Buffers, +fw: A.Fits(N.Prog.two(g)), +e: Es.Same(N.Prog.two(g), cs, cs2), +bl: X.Blanks(True{}, g, cs), +sl: So.Sliced(N.Prog.two(g), cs2)) -> Ov.Wide(N.Prog.two(g), cs):
   +f = {fine(N.Prog.two(g), cs, fw, sliced.back(N.Prog.two(g), cs, cs2, e, sl)) : Hp.Ex(U32, n => Fi.Fine(cs, N.Prog.two(g), n))}
-  (f, behind(g, cs, bl, f))
+  ((f, sliced.back(N.Prog.two(g), cs, cs2, e, sl)), behind(g, cs, bl, f))
 
 def rest(+g: N.Prog, +cs: Mm.Buffers, h: Ov.Wide(N.Prog.two(g), cs)) -> A.Rest(g, 0, 0, 1n, cs):
-  (f, b) = h
+  ((f, _), b) = h
   Ze.rest(g, cs, f, b)
 
 # the words of the first lane at cs2

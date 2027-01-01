@@ -91,7 +91,7 @@ def ended(+z: X.Fixed, +b: Bool, +k: Nat, +o: Br.Says, +s: Fl.Step, +xs: X.Bs(),
 
 # control has the slices of all lanes, and nothing is behind the machines
 def Wide(+two: Nat, +cs: Mm.Buffers) -> Data:
-  Gc.And(Hp.Ex(U32, n => Fi.Fine(cs, two, n)), Fi.Behind(cs, two))
+  X.Slices(two, cs)
 
 def size(+u: Mm.Buffers, +w: Mm.Buffers, +e: {Mz.Sizes(w) == Mz.Sizes(u) : Tr.Tree<U32>}) -> {W.Size(w, 0) == W.Size(u, 0) : MU()}:
   Equal.trans(MU(), W.Size(w, 0), Tr.Tree.get(U32, Mz.Sizes(w), 0), W.Size(u, 0), Equal.sym(MU(), Tr.Tree.get(U32, Mz.Sizes(w), 0), W.Size(w, 0), Mz.size.at(w, 0)),
@@ -102,8 +102,8 @@ def sizes(+m: Nat, +cs: Mm.Buffers, +ws: Br.Vars(), +u: Mm.Buffers, +e: {Fs.Run(
 
 def wide(+two: Nat, +cs: Mm.Buffers, +u: Mm.Buffers, +e: {W.Size(u, 0) == W.Size(cs, 0) : MU()}, +t: Fr.Tail(two, cs, u), h: Wide(two, cs)) -> Wide(two, u):
   match h:
-    case Tuple{Tuple{+n, Tuple{s, l}}, b}:
-      ((n, (Equal.trans(MU(), W.Size(u, 0), W.Size(cs, 0), Some{n}, e, s), l)), Sst.blank(two, cs, u, t, b))
+    case Tuple{Tuple{Tuple{+n, Tuple{s, l}}, Tuple{+n2, Tuple{s2, l2}}}, b}:
+      (((n, (Equal.trans(MU(), W.Size(u, 0), W.Size(cs, 0), Some{n}, e, s), l)), (n2, (Equal.trans(MU(), W.Size(u, 0), W.Size(cs, 0), Some{n2}, e, s2), l2))), Sst.blank(two, cs, u, t, b))
 
 # THE LAW
 # -------
@@ -146,7 +146,7 @@ def sized(+z: X.Fixed, +v: Mm.Buffers, +cs: Mm.Buffers, h: Sized(z, cs), sh: Fs.
 # --------------------------
 
 def rest(+g: N.Prog, +cs: Mm.Buffers, h: Wide(N.Prog.two(g), cs)) -> A.Rest(g, 0, 0, 1n, cs):
-  (f, b) = h
+  ((f, _), b) = h
   Ze.rest(g, cs, f, b)
 
 # the words of the first lane at cs2, some time in the dispatch
