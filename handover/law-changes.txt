@@ -1454,3 +1454,9 @@ J57 Root.parks of src/Targets/Spirv/Build/proofs/lanes_now.bend, the parked plac
     Who shows it  the lane that gives its work back writes the other half first (lanes_quits_recs.back); for all other lanes it stays (lanes_echo_half.stay, calm, quiet).
     Also  Recs.right of lanes_rest_all.bend (a premise of Rest.law, Rest.but.law and Off.law, what a turn must give of the records that it writes) asks one more thing: a half 2 or 3 that the turn writes is of an offer that somebody works for (Rr.Works of lanes_rest_records.bend). lanes_quits_recs.right shows it, and lanes_flag_others.works for the halves 6 and 7.
          La.Lanes.law, La.Buts.law and La.Echo.law of lanes_rest_lanes.bend ask the same, and La.Echo.law that the cells are in the memory. Free.law of lanes_given_up.bend asks that the other half is 3. All their users are repaired.
+J57 N.Lane.comes.far of src/Targets/Spirv/Build/proofs/lanes_now.bend, so the states Lane.comes, Root.walk.far and Task.goes.far, and with them Comes of lanes_inside_before.bend (the state; proofs only; the program and the frozen laws did not change; the main agent said yes): THE STATE SAYS MORE.
+   old  the first lane on its way back to a call is not in the mode many
+   new  it is in a mode in which a collection keeps 24 roots fewer (Se.Cap.of of the mode is 24): not many, not stop, not new
+   Why  At the call (Far.to{0n}) the turn is the first of the program, and a lane that made no turn from its call has Cap.now: the word of the kept roots is the one of its mode. With a checkpoint nothing in the state said that the mode is not stop.
+   Who shows it  Back.go of src/Targets/Spirv/Machine/group.bend writes the mode off when the way back begins (by reading), and every def that gives this state from another one carries the mode as before.
+   Who uses it  LEMMA first of lanes_walks_first.bend (First.law, so Comes.law, for the kinds plain and arrays)
