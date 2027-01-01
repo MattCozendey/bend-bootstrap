@@ -1,8 +1,8 @@
 # Two functions with one key
 # ==========================
 #
-# The machine knows a function by its key (Fn.key of ../../Link/impl.bend), which has 24 bits of its number. Want.alone of ./lanes_ways.bend asks that the run comes to none of fns, and fns is any list: so with the function 16777221 in it
-# the run may come to the function 5. There the lane is at the start of one of fns (Enters), and Want.clear says that it is not. FACT apart, FACT enters.
+# The machine knows a function by its key (Fn.key of ../../Link/impl.bend), which has 24 bits of its number. So a list fns with the function 16777221 has the key of the function 5, and when the run comes to this one, the lane is at the start of one of fns (Enters), which Native
+# does not say. FACT apart, FACT enters. For this Want.alone of ./lanes_ways.bend asks that the program has each of fns, and that no other function of it has the same place.
 
 import Base
 import ../../../../Compiler/Native/impl.bend as Nt
