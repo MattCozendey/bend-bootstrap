@@ -531,6 +531,14 @@ J35 Kr.Rule of lanes_kept_rule.bend once more, and so Road.law, Next.law and Mee
  J36 Root.stood.far of lanes_now.bend and of lanes_lane.bend says Others.stood in place of Others.past: also old(y) <= b, and N.Shown.real of the shown cells (each has a word and is behind the start of the old space).
     Why: in the state off a helper goes on in its call, and its value may name a shown cell. The state said only 4 <= a of such a cell, and the walk needs 32 <= a (Lc.Past). A shown cell at the word 4 was not shut out.
     Who gives it: the turn of the first lane that stops the others has both (Check.kept says Shown.real, held.old of lanes_ground_turn.bend says old(y) <= b; without a checkpoint nothing is shown and b is old(y)). Rest keeps it: LEMMA others of lanes_rest_off_stood.bend.
+ J41 Starts of src/Targets/Spirv/Build/proofs/lanes_follow.bend, a premise of Follow.law (proofs only, nothing in frozen/; the program did not change): ONE MORE PART, Paged.
+    old  the status is 0, the code is there and its word 4 is two, and the lane is like itself
+    new  and Paged(host, two, v): the numbers of the words of a slice fit in 32 bits, and the memory has a whole number of pages, below 65536. With a host the arrays have one too; without a host there is an array buffer
+    Why  Follow.law was false without it. Run: a lane without a host, a memory of 5 words, status 0. Its turns come to a question for one page (0 = 4, 3 = 1, 4 = 1, 5 = 0). The model answers 0 and goes on, so the lane has to go on too, with an answer of the host
+         (Side.ask, N.Break.puts). N.Pages.known in it says that the memory has p * 16384 words: 5 is no such number. The same with a host and arrays of 5 words.
+    The fit: with two near 2^32 the size of a slice is small as a number of 32 bits, and N.Host.rest compares the word 2^32 + 4, which is the word 4, the answer: a question would then have no answer but y itself.
+    Is it true: Given of lanes_turns.bend says that the size of a slice fits in 30 bits, and both numbers of pages for the first lane, and Helper.far of lanes_now.bend the one of the memory for a helper. The way keeps it: LEMMAS turn, bulk, host of lanes_follow_paged.bend.
+    Who shows Starts shows Paged too.
 
 K. THE FRAME THAT A LANE HAS SAVED (src/Targets/Spirv/Build/proofs/lanes_state.bend, lanes_now.bend, lanes_first.bend, lanes_next_call.bend, lanes_joins_law.bend)
  K1 The five states in which a lane has begun its work and has saved its registers: MORE IS SAID. Lane.goes.far, Lane.leaves, Lane.comes.far, Lane.gathers.far, Halts.body of lanes_now.bend, and Solo of lanes_first.bend.
@@ -655,6 +663,11 @@ T6 N.Check.told (lanes_now.bend), B.Arrives (lanes_boots.bend), Ca.Space (lanes_
          The program did not change. It writes 24 there already: Top of Machine/group.bend, the way home, and the first image.
     New  Spares (lanes_ground_turn.bend) is a premise of Turn.law, Keeps.law and Memory.law: a turn of the lane leaves this word as it is when there is no checkpoint. Premise spare of lanes_first.bend (first, state, works): the first image has it.
          N.Lane.others (lanes_now.bend) has this word too: what a turn of a lane leaves as it is (N.Stay). So each law that gives N.Stay also says that no block writes the word, in both modules.
+T7 B.Ran (lanes_boots.bend), what the variables of the machine say behind a turn: LESS IS SAID.
+    old  the machine runs on, the status is 0 and there was a turn more; or Run is 0, and then the status is not 0 or there was no turn more
+    now  the same first case; or Run is 0, and nothing more
+    Why  Counterexample: the operation `host` writes its own number as the status and stops. The number can be 0, and the dispatch can have turns left. Then the machine stops, and the next dispatch goes on. The old text said that this can not be, and no check of a program asks it.
+    Who uses it: nobody used the part that is gone (lanes_boots_loop, lanes_solo_early, lanes_solo_on, lanes_solo_turns). lane_group.bend makes the new text. The program did not change.
 
 X4, more (layer x2) One.like has the cases Word.said, Word.next and Unused: when the host has said "ready", the word 1 is 1 and control is as `Unused` says.
 X5 (layer x2) First. Before: First held Rest.one, all that is left of the turn. Now it holds Way and Fixed.enough, how the module came here, and rest of lanes_x2_rest.bend makes the other from it. Asked has the status 6 too, with Stuck: a program whose turn ends with no result.
@@ -821,6 +834,9 @@ R. THE PASSES BETWEEN TWO STATES OF A LANE (src/Targets/Spirv/Build/proofs, proo
     LEMMA turns of lanes_lane_proof.bend: these passes are passes (L.Passes).
 X11 lanes_x2.bend, X.Work: before a dispatch (said = True) the state also says how it came (X.Heard): the buffers that the last dispatch left, with the same S.All, and the answer of the host to them. Why: with a free driver a dispatch must not end with the status 5. The walk of the first lane keeps the answers of the host, and nothing said that a "no" of a free driver means more than the most pages. L.Answer is now X.Given, L.Turn.s is X.Turn.s.
 X12 lanes_x2_laws.bend, Memory.law (new): with a free driver no dispatch ends with the status 5. Works.law needs it: X.Asked.by lets the status 5 stand only for a driver that is not free, and nothing below said so. It was a part of Works.law before, without a name. Works.law follows from it and Turns.law of lanes_x2_down.bend (the laws of the lanes).
+X14 N.Unread of lanes_now.bend (proofs only; part of the state, nothing in frozen/): MORE IS SAID.
+    new  when an answer of the host waits for the program, no other question is there (N.Unasked): the status is 0, or that of the walk
+    Why  The first lane also asks for pages of its own, after its turns (Owner.end). Its request writes the words 3 and 4. Were an answer waiting there that no turn has read, the host would put the answer to this request in its place, and the walk of the program would show an answer that its question cannot have. So Works.host.law (X2) did not follow from the state. The program never does it: each dispatch of a lane that works has one turn at least, and that turn reads the answer. Ended.Answer already had this premise (no answer waits, or the words stay); now these words have the status with them.
 
 S. OFFERS THAT HAVE NO CALL BESIDE (src/Targets/Spirv/Build/proofs, proofs only). The program did not change.
  S1 S.Offer.fine of lanes_state.bend, what the state says of the offer of an entry or of a task: ONE CASE MORE. With it Lc.Shows.law can hold.

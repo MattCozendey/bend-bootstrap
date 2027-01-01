@@ -331,7 +331,7 @@ def went(+rm: Lp.Room, +p: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.St
       +i0 : {U32.is_lt(0, i) == True{} : Bool} = K.and.r(U32.is_eq(q, 0), U32.is_lt(0, i), on)
       lift(rm, p, 1n+p, d, g, fx, s, o, xs, 1n+m, vs, u, cs, m, All(ws, ys), w, ds, K.le.succ(p, p, K.le.refl(p)), K.le.succ(m, m, K.le.refl(m)), e, nr, held,
         go(m)(U32.sub(i, 1))(md)(ws)(ys)(y)(w)(ds)(St.Asked(q))(less(N.Prog.two(g), md, i, m, i0, le))((((f, (cpu, (n, (run, left)))), (idle, mode)), (((%q0 : S.Control.is(w, 0, _); st), asks.none(N.Prog.two(g), w, (%q0 : B.Asks.open(N.Prog.two(g), w, _); asks))), ((v, based(vs, All(ws, ys), base, kp)), (c, Inl{(%Equal.sym(U32, q, 0, q0) : {St.Asked(_) == False{} : Bool}; {==})})))))(sn)(Lp.sized.same(rm, cs, ds, ez, sz))(road))
-    case +hd Tuple{+f, Tuple{+cpu, Tuple{+n, Inr{Tuple{_, +off}}}}}:
+    case +hd Tuple{+f, Tuple{+cpu, Tuple{+n, Inr{+off}}}}:
       Inl{(ws, (ys, (y, (w, (ds, (q, (md, (p, (((Equal.trans(Mst(), Bp.Loop(1n+m, vs, cs), Bp.Loop(m, All(ws, ys), ds), Some{Me.St{All(ws, ys), ds}}, e, Bp.stop(m, All(ws, ys), ds, Gt.at.app(ws, ys, Ma.Run(), 0, 0, off))), Lp.ended(Lp.Zs(N.Prog.two(g), rm), 1n+m, vs, cs, m, All(ws, ys), ds, Gt.at.app(ws, ys, Ma.Run(), 0, 0, off), nr)),
         ((f, (cpu, n)), (hd, ((st, asks), ((idle, mode), (c, K.le.refl(1n+p))))))), road)))))))))}
 

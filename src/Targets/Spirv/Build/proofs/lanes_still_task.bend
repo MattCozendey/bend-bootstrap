@@ -133,9 +133,9 @@ def status(l: Nat, +two: Nat, +w: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, s:
     case 0n Inr{Tuple{+z, Inr{+b}}} o h:
       Inl{(walk.zero(two, w, v, z, h), Inr{(b, k(0)(asks.none(two, v, u, z, b, o)))})}
 
-# The words 3 to 5 of the machine, where an answer of the host stands until a turn reads it
+# The words 3 to 5 of the machine, where an answer of the host stands until a turn reads it, and the status
 def Reads(+v: Mm.Buffers, +u: Mm.Buffers) -> Data:
-  S.Words.both(3n, v, 0, 3n, u, 0, 3n)
+  Gc.And(S.Words.both(3n, v, 0, 3n, u, 0, 3n), {Me.Read(u, 0, 0) == Me.Read(v, 0, 0) : Maybe<&2, U32>})
 
 def three(n: Nat, +w: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, a: S.Words.both(n, w, 0, 3n, v, 0, 3n), e: S.Words.both(n, v, 0, 3n, u, 0, 3n)) -> S.Words.both(n, w, 0, 3n, u, 0, 3n):
   match n a e:
@@ -172,8 +172,8 @@ def unread(+last: Bool, +w: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, e: Gc.Al
       Inl{a}
     case Inr{d} Inr{_}:
       Inl{d}
-    case Inl{e} Inr{a}:
-      Inr{three(3n, w, v, u, a, e)}
+    case Inl{Tuple{e, o}} Inr{Tuple{a, c}}:
+      Inr{(three(3n, w, v, u, a, e), N.unasked.same(w, v, u, o, c))}
 
 # What the lane does
 # ------------------

@@ -158,10 +158,10 @@ def Full(+xs: Vars(), +n: U32) -> Data:
 def Runs(+vs: Vars(), +two: Nat, +z: S.Cpu, +i: U32) -> Data:
   Gc.And(Full(vs, Ma.Vars.count()), Gc.And(S.Vars.cpu(vs, z), Gc.And(S.Vars.has(vs, Ma.Two(), Gr.U(two)), Gc.And(S.Vars.has(vs, Ma.Run(), 1), S.Vars.has(vs, Ma.Left(), i)))))
 
-# and after a turn that left the status q: it runs on when q is 0 and there is a turn more
+# and after a turn that left the status q: when the machine runs on, q is 0 and there was a turn more. It may also stop with the status 0, and the next dispatch goes on
 def Ran(+ws: Vars(), +two: Nat, +z: S.Cpu, +i: U32, +q: U32) -> Data:
   Gc.And(Full(ws, Ma.Vars.count()), Gc.And(S.Vars.cpu(ws, z), Gc.And(S.Vars.has(ws, Ma.Two(), Gr.U(two)),
-    Gc.Alt(Gc.And(S.Yes(U32.is_eq(q, 0) && U32.is_lt(0, i)), Gc.And(S.Vars.has(ws, Ma.Run(), 1), S.Vars.has(ws, Ma.Left(), U32.sub(i, 1)))), Gc.And(S.Yes(Bool.not(U32.is_eq(q, 0) && U32.is_lt(0, i))), S.Vars.has(ws, Ma.Run(), 0))))))
+    Gc.Alt(Gc.And(S.Yes(U32.is_eq(q, 0) && U32.is_lt(0, i)), Gc.And(S.Vars.has(ws, Ma.Run(), 1), S.Vars.has(ws, Ma.Left(), U32.sub(i, 1)))), S.Vars.has(ws, Ma.Run(), 0)))))
 
 # The word At.asks is 0 before a turn. After it the word says which buffer is to grow, when the question is for pages
 def Asks.open(+two: Nat, +u: Mm.Buffers, +q: U32) -> Data:
