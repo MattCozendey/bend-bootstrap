@@ -66,6 +66,7 @@ ACCEPTED ALREADY (the one named makes it, judges its users, pushes it, and sends
   35 End of lanes_road: a bound on the turns (gap 6 of TURNS.txt)   agent tail, with Done.law of lanes_road_law
   36 Stops of lanes_most_turns by the step of N.Within.go (gap 7 of TURNS.txt)   agent turns
   37 So.Early.near in So.Early (handover/gaps/BOOT.txt); Near and Way stay   BOOT, with lanes_x2_over, lanes_x2_early, lanes_x2_ask_early, lanes_x2_ask_twin, lanes_solo_early
+  38 Far.on{again, n, last} with Roomed, and the new numbers of Left and Top in lanes_went (gap 1 of BEHIND2.txt); Learns with Late.there (gap 2)   BEHIND2
 
 THE LAWS THAT BLOCK MOST, in this order: the guard (11) and Ways.hops.law; Turns.law; Shows.at and Room.law; Done.law, Tail.law, Ends.law and Boot.law of the two modules. Whoever has sent the list and waits for the change helps there: ask main which part.
 
