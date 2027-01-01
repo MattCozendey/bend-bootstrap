@@ -1283,3 +1283,8 @@ X2 1 Alone.run of src/Targets/Spirv/Build/proofs/lanes_ways.bend, so Want.alone 
     Why  Clear asks that the turn to g is the return of the collector. With the number alone it may be another turn, and then both laws are false: handover/worker/x2-alone.txt, three cases
     Same A premise of Ways.law got stronger. Its user has the new facts: Tw.Twice of lane_twice.bend says them now, and its proof (lane_twice_ask.bend) had them already. That ws is not empty the user shows from the block of g, which has the word of its frame
     Proofs asked and twice of lane_twice_ask.bend, twice.near of lanes_kept_next_law.bend.
+
+V7 Clear.last of src/Targets/Spirv/Build/proofs/lanes_turns.bend, so Turns.law and Road.law in the conclusion, and Arrived of lanes_meets.bend, so First.law there (J54, asked by joins): THE LAWS SAY MORE.
+   old  the turn to the next call is in the call, and it is a sure jump when the call gives a value to a frame
+   new  also Aimed of lanes_aims.bend, for each call: when the turn is a sure jump, its values lie in the words of the function that it enters, and a frame has room for these words
+   Who shows it  Turns.law (open). Road.law and First.law of lanes_meets.bend pass it on (proven)

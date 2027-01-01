@@ -1,110 +1,200 @@
-# What Top finds when a lane that left works again
-# ================================================
+# The first lane is back: the end of the last pass
+# =================================================
 #
-# Top of ../../Machine/group.bend writes two words of the memory: how many entries the lane has, and how many fewer than 64 roots a collection keeps. LEMMA tops: the lane that left has written the same two values when it took its last entry (Room.count of ./lanes_now.bend, Cap.now of ./lanes_sees.bend).
-# So the pass changes no value there. Top: as Top of ./lanes_left_reads.bend, with these values.
+# Top behind Clean (lanes_back_clean.bend). LEMMA ended: the run of the whole last pass, with the watched frame and its phase. So the state Waiting (lanes_waiting.bend) can be read from it.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
-import ../../../../Shared/proofs/num.bend as Nu
-import ../../../../Shared/proofs/nums.bend as Nm
+import ../../../../Shared/proofs/lin.bend as Li
+import ../../../../Shared/proofs/num.bend as N
+import ../../../../Shared/proofs/nums.bend as Nu
 import ../../../../Shared/proofs/u32_group.bend as Gr
-import ../../../../Compiler/Native/calls.bend as Nc
+import ../../Model/shared/memory.bend as Mm
+import ../../Shader/impl.bend as Sh
+import ../../Shader/proofs/meaning.bend as Me
+import ../../Machine/impl.bend as Ma
+import ../../Machine/group.bend as G
+import ../../Machine/proofs/group.bend as Sl
+import ../../Machine/proofs/lets.bend as Le
+import ../../Machine/proofs/writes.bend as W
+import ../../Machine/proofs/park_among.bend as Am
+import ../../Machine/proofs/park_away.bend as Aw
+import ../../Machine/proofs/park_back.bend as Bk
+import ../../Machine/proofs/park_home.bend as Ho
+import ../../Machine/proofs/park_kept.bend as Pt
+import ../../Machine/proofs/park_out.bend as Po
+import ../../Machine/proofs/park_pass.bend as Pp
+import ../../Machine/proofs/park_regs.bend as Re
+import ../../Machine/proofs/park_round.bend as Ro
+import ../../Machine/proofs/park_rows.bend as Pr
+import ../../Machine/proofs/park_show.bend as Sw
+import ../../Machine/proofs/park_top.bend as Tq
+import ../../Machine/proofs/park_turn.bend as Tu
+import ../../Machine/proofs/park_twin.bend as Tw
+import ../../Machine/proofs/park_whole.bend as Pk
+import ../../Machine/proofs/park_words.bend as Pw
+import ../../Machine/proofs/passes_count.bend as Pc
+import ../../Machine/proofs/passes_step.bend as Ps
 import ../../../../Compiler/Native/impl.bend as Nt
-import ../../../../Compiler/Runtime/impl.bend as Rt
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
-import ../../Model/shared/memory.bend as Mm
-import ../../Shader/proofs/meaning.bend as Me
-import ../../Machine/group.bend as G
-import ../../Machine/proofs/areas.bend as A
-import ../../Machine/proofs/areas_eval.bend as V
-import ../../Machine/proofs/slot_view.bend as Sw
-import ../../Machine/proofs/start_text.bend as Y
-import ../../Machine/proofs/top_text.bend as To
-import ../../Link/proofs/ins_step.bend as Is
+import ../../Machine/proofs/stores.bend as St
 import ../../Link/proofs/rel.bend as Lr
-import ../../Link/proofs/state.bend as Ls
-import ./lanes_goes_forks.bend as Gf
-import ./lanes_left_again.bend as La
-import ./lanes_left_reads.bend as Ld
-import ./lanes_left_watch.bend as Wa
-import ./lanes_links.bend as Ln
-import ./lanes_main.bend as M
-import ./lanes_make_numbers.bend as Mn
-import ./lanes_make_places.bend as Mp
-import ./lanes_noted_left.bend as Nd
-import ./lanes_now.bend as N
-import ./lanes_rest_notes.bend as Rn
-import ./lanes_sees.bend as Se
+import ../../Code/impl.bend as Cd
 import ./lanes_state.bend as S
-import ./lanes_takes_on.bend as Tk
+import ./lanes_jumps.bend as J
+import ./lanes_show.bend as Shw
+import ./lanes_watch.bend as Wa
+import ./lanes_note_law.bend as Nl
+import ./lanes_stack.bend as Sk
+import ./lanes_clean_code.bend as Cc
+import ./lanes_atop.bend as At
+import ./lanes_back_last.bend as La
+import ./lanes_back_clean.bend as Cn
+import ./lanes_back_place.bend as Bp
+import ./lanes_enter_control.bend as Ec
+import ./lanes_top.bend as Tp
+import ./lanes_steps.bend as T
 
-def Mu() -> Data:
+def Vals() -> Data:
+  List<&2, U32>
+
+def MU() -> Data:
   Maybe<&2, U32>
 
-# The two words in the slice
-# --------------------------
+# The buffers
+# -----------
 
-# n: the entries
-def Two(+n: Nat, +v: Mm.Buffers, s: S.Space) -> Data:
-  match s:
-    case S.Space{_, _, +base, _, _, _}:
-      Gc.And({Me.Read(v, 1, Gr.U(Nat.add(Nat.double(Nat.sub(base, 960n)), 0n))) == Some{U32.from_nat(n)} : Mu()}, {Me.Read(v, 1, Gr.U(Nat.add(Nat.double(Nat.sub(base, 960n)), 1918n))) == Some{0} : Mu()})
+# before Clean, and behind it
+def Placed(+p: Nat, +two: Nat, +a: Nat, +b: Nat, +v: Mm.Buffers) -> Mm.Buffers:
+  La.Placed(p, two, a, Sk.Slots(b), v)
 
-def count(+n: Lr.Nums, +k: Nat, +u: Mm.Buffers, +base: Nat, +f: Gc.Le(960n, base), h: Ls.Has(n, Nt.Wd.num{k}, u, 1, Nat.sub(Nat.add(Nat.sub(base, 959n), 0n), 1n))) -> {Me.Read(u, 1, Gr.U(Nat.add(Nat.double(Nat.sub(base, 960n)), 0n))) == Some{U32.from_nat(k)} : Mu()}:
-  match h:
-    case (+lo, (+hi, (+r, (+x, _)))):
-      +a = Nat.sub(base, 960n)
-      %Equal.sym(Nat, Nat.add(Nat.double(a), 0n), Nat.double(a), K.add.zero(Nat.double(a))) : {Me.Read(u, 1, Gr.U(_)) == Some{U32.from_nat(k)} : Mu()}
-      %Ls.at.u(a) : {Me.Read(u, 1, _) == Some{U32.from_nat(k)} : Mu()}
-      %Gf.watch.base(base, f) : {Me.Read(u, 1, Ls.At(_)) == Some{U32.from_nat(k)} : Mu()}
-      %Is.wd.num.lo(n, k, lo, hi, r) : {Me.Read(u, 1, Ls.At(Nat.sub(Nat.add(Nat.sub(base, 959n), 0n), 1n))) == Some{_} : Mu()}
-      x
+def Cleaned(+p: Nat, +two: Nat, +a: Nat, +b: Nat, +start: Nat, +lim: Nat, +old: Nat, +v: Mm.Buffers) -> Mm.Buffers:
+  Cn.Cleaned(two, start, lim, old, Placed(p, two, a, b, v))
 
-def two.of(+n: Lr.Nums, +y: Rt.Layout, +i: Nat, +l: Nat, +two: Nat, +ks: List<&2, Gc.Spot>, +cs: S.Cells, +m: List<&2, Nt.Wd>, +u: Mm.Buffers, +v: Mm.Buffers, s: S.Space, +q: Nat, p: Wa.Placed(q, s), h: Se.Lane.held(1n+l, y, ks, cs, s, m, u, v, two), c: N.Room.count(n, i, u, s)) -> Two(i, v, s):
-  match s p h c:
-    case S.Space{+start, +lim, +base, +old, +rr, +yy} Tuple{Tuple{+a4, _}, _} Tuple{Tuple{_, +cap}, Tuple{_, Tuple{Tuple{+w, _}, _}}} +c:
-      +a = Nat.sub(base, 960n)
-      (Equal.trans(Mu(), Me.Read(v, 1, Gr.U(Nat.add(Nat.double(a), 0n))), Me.Read(u, 1, Gr.U(Nat.add(Nat.double(a), 0n))), Some{U32.from_nat(i)}, Equal.sym(Mu(), Me.Read(u, 1, Gr.U(Nat.add(Nat.double(a), 0n))), Me.Read(v, 1, Gr.U(Nat.add(Nat.double(a), 0n))), Rn.pick(1920n, 0n, u, v, Nat.double(a), {==}, w)),
-        count(n, i, u, base, Wa.under(base, 960n, K.le.trans(1n, 4n, a, {==}, a4)), c)), cap)
+# the memory of the lane then
+def Space(+k0: Nat, +start: Nat, +lim: Nat, +b: Nat, +old: Nat, +end: Nat, +next: Nt.Wd) -> S.Space:
+  Shw.Space.empty(k0, start, lim, Nat.add(960n, b), old, end, next)
 
-# LEMMA
-def two(+g: N.Prog, +k: Nat, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +r: Nc.Beside, +fs: S.Frames(), +id: Nat, +cs: S.Cells, +s: S.Space, +v: Mm.Buffers, +q: Nat, +p: Wa.Placed(q, s), h: N.Lane.leaves(g, 1n+k, own, es, r, fs, id, cs, s, v)) -> Two(Nat.add(S.Own.count(own), 1n+List.length(&2, S.Entry, es)), v, s):
-  match h:
-    case Tuple{_, Tuple{+u, Tuple{+m, Tuple{+ks, Tuple{+b1, Tuple{_, Tuple{_, Tuple{Tuple{_, +c}, _}}}}}}}}:
-      two.of(N.Prog.nums(g), N.Prog.layout(g), Nat.add(S.Own.count(own), 1n+List.length(&2, S.Entry, es)), k, N.Prog.two(g), ks, cs, m, u, v, s, q, p, b1, c)
+# the lane before Clean
+def slice(+two: Nat, +vm: Vals(), +g: Mm.Buffers, +rv: Le.Room(vm), +hr: S.Vars.has(vm, G.Rel(), Cn.Rel(two)), +sl: Po.Slice(two, g), +h4: {Me.Read(g, 3, 4) == Some{Gr.U(two)} : MU()}) -> Sw.Slice(two, vm, g):
+  (({==}, rv), ((Unit{}, (hr, Unit{})), (sl, h4)))
 
-# What Top reads
-# --------------
+def returned.ents(+two: Nat, +a: Nat, +r: Nat, +xs: Le.Sets(), +u: Mm.Buffers, +m: Mm.Buffers, h: Ho.Returned(two, a, r, xs, u, m)) -> Am.Both(16n, m, 1, Pr.Note1(two, a), u, 0, Pr.Ent0(two)):
+  ((_, x), _) = h
+  x
 
-def Tops(+k: Nat, +two: Nat, +j: Nat, +cs: Mm.Buffers, +v: Mm.Buffers) -> Data:
-  Hp.Ex(U32, sa => Hp.Ex(Nat, a => Hp.Ex(A.Val, wa => Hp.Ex(A.Val, ph => Gc.And({Me.Read(v, 0, G.Reg.start()) == Some{sa} : Mu()}, Ld.Top(k, two, j, cs, sa, La.Tops{a, U32.from_nat(1n+j), 0, wa, ph}))))))
+# the entries behind Clean are those that the lane had when it parked
+def entries(+p: Nat, +two: Nat, +a: Nat, +b: Nat, +k: Nat, +rs: U32, +fp: U32, +al: U32, +ac: U32, +pc: U32, +u: Mm.Buffers, +v: Mm.Buffers, +gd: Ho.Ground(two, a, Nat.add(960n, b), Sk.Slots(b), v), +pl: Aw.Place(two, a, Sk.Slots(b), Pk.Eight(k, Gr.U(k), Gr.U(k), rs, fp, al, ac, pc), u, v), +en: Ro.Ends(p, two), +vm: Vals(), +ws: Vals(), +c: Mm.Buffers, +hs: Sw.Slice(two, vm, Placed(p, two, a, b, v)),
+  +e: {Me.Code.run(G.Clean(), 0, 0, 0, vm, Placed(p, two, a, b, v)) == Some{Me.St{ws, c}} : Maybe<&2, Me.St>}) -> Am.Both(16n, c, 0, Pr.Ent0(two), u, 0, Pr.Ent0(two)):
+  +r = Sk.Slots(b)
+  +hm = {Ho.ground.memory(two, a, Nat.add(960n, b), r, v, gd) : Pk.Memory(two, a, r, v)}
+  +m = La.Framed(p, two, a, v)
+  +mm = {La.framed.memory(p, two, a, r, v, hm) : Pk.Memory(two, a, r, m)}
+  +g = Placed(p, two, a, b, v)
+  +xs = {Pk.Eight(k, Gr.U(k), Gr.U(k), rs, fp, al, ac, pc) : Le.Sets()}
+  +rt = {Ho.returned(p, two, a, r, xs, u, v, m, Pk.eight.fill(k, Gr.U(k), Gr.U(k), rs, fp, al, ac, pc), La.rooms(two, a, r, v, hm), La.size.of(two, a, r, v, hm), en, pl, Am.near.refl(two, a, m)) : Ho.Returned(two, a, r, xs, u, m)}
+  Am.both.trans(16n, c, 0, Pr.Ent0(two), g, 0, Pr.Ent0(two), u, 0, Pr.Ent0(two), Ho.cleaned.ents(16n, 0, two, vm, g, ws, c, e, hs, {==}, {==}),
+    Am.both.trans(16n, g, 0, Pr.Ent0(two), m, 1, Pr.Note1(two, a), u, 0, Pr.Ent0(two), Ho.again.ents(16n, two, a, r, m, mm, Ho.away.of(two, a, Nat.add(960n, b), r, Ho.ground.note(two, a, Nat.add(960n, b), r, v, gd)), {==}), returned.ents(two, a, r, xs, u, m, rt)))
 
-def note(+two: Nat, +l: Nat, +a: Nat, +i: Nat, +x: U32, +cs: Mm.Buffers, +v: Mm.Buffers, +vw: S.View.of(cs, l, two, v), +h: {Me.Read(v, 1, Gr.U(Nat.add(Nat.double(a), i))) == Some{x} : Mu()}) -> S.Note.is(cs, a, Gr.U(i), x):
-  %Equal.sym(U32, Ls.At(a), Gr.U(Nat.double(a)), Ls.at.u(a)) : {Me.Read(cs, 1, U32.add(_, Gr.U(i))) == Some{x} : Mu()}
-  %Gr.nat(Nat.double(a), i) : {Me.Read(cs, 1, _) == Some{x} : Mu()}
-  Tk.other(v, cs, l, two, Gr.U(Nat.add(Nat.double(a), i)), x, vw, h)
+# Top
+# ---
 
-def all(+k: Nat, +two: Nat, +j: Nat, +a: Nat, +cs: Mm.Buffers, +v: Mm.Buffers, +sa: U32, +hs: {Me.Read(v, 0, 40) == Some{sa} : Mu()}, +nz: {U32.is_ne(sa, 0) == True{} : Bool}, +ft: A.Areas.fine(To.Areas(Y.Halves(two), a)), +hb: V.Holds(0n, G.Reg.base(), A.Real(A.Ptr{2n, 1920}, To.Areas(Y.Halves(two), a)), To.Areas(Y.Halves(two), a), Ln.Start(1n+k, two), cs),
-    +e0: S.Note.is(cs, a, 0, U32.from_nat(1n+j)), +e1: S.Note.is(cs, a, 1918, 0), hl: Wa.Last.words(two, a, j, Ln.Start(1n+k, two), cs)) -> Tops(k, two, j, cs, v):
-  match hl:
-    case Tuple{+wa, Tuple{+ph, +la}}:
-      (sa, (a, (wa, (ph, (hs, (ft, (nz, (hb, (Wa.hold(a, two, Ln.Start(1n+k, two), 0, U32.from_nat(1n+j), cs, e0, {==}), (Wa.hold(a, two, Ln.Start(1n+k, two), 1918, 0, cs, e1, {==}), la))))))))))
+# the phase of the last entry, 1 + j entries in all
+def phase(+two: Nat, +j: Nat, +u: Mm.Buffers, +c: Mm.Buffers, +lj: Gc.Le(1n+j, 8n), en: Am.Both(16n, c, 0, Pr.Ent0(two), u, 0, Pr.Ent0(two)), +h: S.Link.is(u, two, Gr.U(Nat.add(65n, Nat.double(j))), 5)) -> S.Link.is(c, two, Gr.U(Nat.add(65n, Nat.double(j))), 5):
+  +i = Nat.add(65n, Nat.double(j))
+  +ei = {Li.lineq([two, j], Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{128n}, Li.Ex.mul{32n, Li.Ex.v{0n}}}, Li.Ex.k{64n}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.mul{2n, Li.Ex.v{1n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{128n}, Li.Ex.mul{32n, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.k{65n}, Li.Ex.mul{2n, Li.Ex.v{1n}}}}, {==}) : {Nat.add(Pr.Ent0(two), 1n+Nat.mul(2n, j)) == Po.L(two, Nat.add(65n, Nat.mul(2n, j))) : Nat}}
+  +es = {(%Equal.sym(Nat, Nat.double(j), Nat.mul(2n, j), Bp.twice(j)) : {Nat.add(Pr.Ent0(two), 1n+Nat.mul(2n, j)) == Po.L(two, Nat.add(65n, _)) : Nat}; ei) : {Nat.add(Pr.Ent0(two), 1n+Nat.mul(2n, j)) == Po.L(two, i) : Nat}}
+  +x = {(%es : {Me.Read(c, 0, Gr.U(_)) == Me.Read(u, 0, Gr.U(_)) : MU()}; Am.both.at(16n, 1n+Nat.mul(2n, j), c, 0, Pr.Ent0(two), u, 0, Pr.Ent0(two), en, Li.lin([j], [Li.Hy{2n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.k{8n}}], Li.Ex.add{Li.Ex.k{2n}, Li.Ex.mul{2n, Li.Ex.v{0n}}}, Li.Ex.k{16n}, {==}, (lj, {==})))) : {Me.Read(c, 0, Gr.U(Po.L(two, i))) == Me.Read(u, 0, Gr.U(Po.L(two, i))) : MU()}}
+  %Equal.sym(U32, U32.add(Cn.Rel(two), Gr.U(i)), Gr.U(Po.L(two, i)), Cn.link(two, i)) : {Me.Read(c, 0, _) == Some{5} : MU()}
+  Equal.trans(MU(), Me.Read(c, 0, Gr.U(Po.L(two, i))), Me.Read(u, 0, Gr.U(Po.L(two, i))), Some{5}, x, (%Cn.link(two, i) : {Me.Read(u, 0, _) == Some{5} : MU()}; h))
 
-def reads.of(s: S.Space, +k: Nat, +two: Nat, +j: Nat, +n: Lr.Nums, +cs: Mm.Buffers, +v: Mm.Buffers, +q: Nat, +z: Nd.Sized(cs, q), +lt: {Nat.is_lt(q, Nm.n65536()) == True{} : Bool}, +sm: Sw.Small(two), +vw: S.View.of(cs, 1n+k, two, v), +h8: Gc.Le(1n+j, 8n), p: Wa.Placed(q, s), r: Wa.Regs(n, v, s), t: Two(1n+j, v, s)) -> Tops(k, two, j, cs, v):
-  match s p r t:
-    case S.Space{+start, +lim, +base, +old, +rr, +yy} Tuple{Tuple{+a4, +le}, Tuple{+s4, +sl}} Tuple{+hs, +hb} Tuple{+t0, +t1}:
-      +a = Nat.sub(base, 960n)
-      all(k, two, j, a, cs, v, S.Bytes(start), Mp.low(n, start, v, 20n, hs), Wa.far(start, q, lt, s4, sl), Wa.three(two, a, Ln.fine(two, sm), Wa.fits(a, q, lt, a4, le)), Wa.base.at(two, 1n+k, a, base, cs, v, sm, vw, Wa.back(base, a4), Mp.low(n, base, v, 27n, hb)),
-        note(two, 1n+k, a, 0n, U32.from_nat(1n+j), cs, v, vw, t0), note(two, 1n+k, a, 1918n, 0, cs, v, vw, t1), Wa.last(two, k, a, j, v, cs, sm, vw, h8, Wa.word(cs, a, Nat.add(2n, Nat.double(j)), q, le, Wa.even(j, h8), z)))
+def size1(+v: Mm.Buffers, +m: Mm.Buffers, h: Am.Kin(v, m)) -> {W.Size(m, 1) == W.Size(v, 1) : MU()}:
+  (_, (x, _)) = h
+  x
 
-def sized(+g: N.Prog, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +r: Nc.Beside, +fs: S.Frames(), +id: Nat, +cl: S.Cells, +k: Nat, +j: Nat, +s: S.Space, +cs: Mm.Buffers, +v: Mm.Buffers, +sm: Sw.Small(N.Prog.two(g)), +vw: S.View.of(cs, 1n+k, N.Prog.two(g), v), +h8: Gc.Le(1n+j, 8n), +h: N.Cells.real(N.Prog.layout(g), cs, cl), +e: {S.Spaces.of(N.Cells.lanes(cl), 1n+k) == Some{s} : Maybe<&2, S.Space>}, +rg: Wa.Regs(N.Prog.nums(g), v, s), +ej: {Nat.add(S.Own.count(own), 1n+List.length(&2, S.Entry, es)) == 1n+j : Nat}, ll: N.Lane.leaves(g, 1n+k, own, es, r, fs, id, cl, s, v), z: Hp.Ex(Nat, q => Nd.Sized(cs, q))) -> Tops(k, N.Prog.two(g), j, cs, v):
-  match z:
-    case Tuple{+q, Tuple{+sz, +lt}}:
-      +p = {Wa.placed(N.Prog.layout(g), cl, cs, 1n+k, s, q, (sz, lt), h, e) : Wa.Placed(q, s)}
-      reads.of(s, k, N.Prog.two(g), j, N.Prog.nums(g), cs, v, q, (sz, lt), lt, sm, vw, h8, p, rg, (%ej : Two(_, v, s); two(g, k, own, es, r, fs, id, cl, s, v, q, p, ll)))
+def pages(+p: Nat, +two: Nat, +a: Nat, +b: Nat, +start: Nat, +lim: Nat, +old: Nat, +v: Mm.Buffers, +q: Nat, +hm: Pk.Memory(two, a, Sk.Slots(b), v), +sl: Po.Slice(two, Placed(p, two, a, b, v)), +pg: Wa.Pages(v, q)) -> Wa.Pages(Cleaned(p, two, a, b, start, lim, old, v), q):
+  +m = La.Framed(p, two, a, v)
+  +g = Placed(p, two, a, b, v)
+  Ec.pages(Cn.Stores(two, start, lim, old), g, q, Cn.there(two, start, lim, old, g, sl),
+    Equal.trans(MU(), W.Size(g, 1), W.Size(m, 1), Some{U32.mul(U32.from_nat(q), 16384)}, Ho.again.size(two, a, Sk.Slots(b), m, La.framed.memory(p, two, a, Sk.Slots(b), v, hm), 1), Equal.trans(MU(), W.Size(m, 1), W.Size(v, 1), Some{U32.mul(U32.from_nat(q), 16384)}, size1(v, m, La.kin(p, two, a, Sk.Slots(b), v, hm)), pg)))
 
-# LEMMA. cl: the cells of the state, and s the memory of the lane 1 + k, which has 1 + j entries
-def tops(+g: N.Prog, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +r: Nc.Beside, +fs: S.Frames(), +id: Nat, +cl: S.Cells, +k: Nat, +j: Nat, +s: S.Space, +cs: Mm.Buffers, +v: Mm.Buffers, +sm: Sw.Small(N.Prog.two(g)), +vw: S.View.of(cs, 1n+k, N.Prog.two(g), v), +h8: Gc.Le(1n+j, 8n), +h: N.Cells.real(N.Prog.layout(g), cs, cl), +wh: M.Whole(cs, 1), +e: {S.Spaces.of(N.Cells.lanes(cl), 1n+k) == Some{s} : Maybe<&2, S.Space>}, +rg: Wa.Regs(N.Prog.nums(g), v, s), +ej: {Nat.add(S.Own.count(own), 1n+List.length(&2, S.Entry, es)) == 1n+j : Nat}, ll: N.Lane.leaves(g, 1n+k, own, es, r, fs, id, cl, s, v)) -> Tops(k, N.Prog.two(g), j, cs, v):
-  sized(g, own, es, r, fs, id, cl, k, j, s, cs, v, sm, vw, h8, h, e, rg, ej, ll, Nd.pages(cs, wh))
+def room0(+p: Nat, +two: Nat, +a: Nat, +b: Nat, +v: Mm.Buffers, +hm: Pk.Memory(two, a, Sk.Slots(b), v)) -> Po.Slice(two, Placed(p, two, a, b, v)):
+  +m = La.Framed(p, two, a, v)
+  +mm = {La.framed.memory(p, two, a, Sk.Slots(b), v, hm) : Pk.Memory(two, a, Sk.Slots(b), m)}
+  Am.room.kin(m, Placed(p, two, a, b, v), 0, Sl.Slice.size(two), Ho.again.size(two, a, Sk.Slots(b), m, mm, 0), Pk.slice.of(two, a, Sk.Slots(b), m, mm))
+
+def table(+p: Nat, +two: Nat, +a: Nat, +b: Nat, +v: Mm.Buffers, +gd: Ho.Ground(two, a, Nat.add(960n, b), Sk.Slots(b), v)) -> {Me.Read(Placed(p, two, a, b, v), 3, 4) == Some{Gr.U(two)} : MU()}:
+  +m = La.Framed(p, two, a, v)
+  +hm = {Ho.ground.memory(two, a, Nat.add(960n, b), Sk.Slots(b), v, gd) : Pk.Memory(two, a, Sk.Slots(b), v)}
+  +gm = {La.ground(p, two, a, Nat.add(960n, b), Sk.Slots(b), v, gd) : Ho.Ground(two, a, Nat.add(960n, b), Sk.Slots(b), m)}
+  Equal.trans(MU(), Me.Read(Placed(p, two, a, b, v), 3, 4), Me.Read(m, 3, 4), Some{Gr.U(two)}, Ho.again.table(two, a, Sk.Slots(b), m, La.framed.memory(p, two, a, Sk.Slots(b), v, hm)),
+    K.p2.snd(Tq.Tops(two, Nat.add(960n, b), Sk.Slots(b), m), {Me.Read(m, 3, 4) == Some{Gr.U(two)} : MU()}, Ho.ground.tops(two, a, Nat.add(960n, b), Sk.Slots(b), m, gm)))
+
+# the variables behind Clean: ws are those that the last pass found
+def Vars(+p: Nat, +two: Nat, +k: Nat, +rs: U32, +fp: U32, +al: U32, +ac: U32, +pc: U32, +old: Nat, +ws: Vals()) -> Vals():
+  Cn.Vars(two, old, La.Vars(p, two, k, rs, fp, al, ac, pc, ws))
+
+# WHAT THE LAST PASS COMES TO. zs: the variables, us: those that Top sets
+def Ended(+p: Nat, +two: Nat, +a: Nat, +b: Nat, +j: Nat, +start: Nat, +lim: Nat, +old: Nat, +s: S.Space, +n: Lr.Nums, +v: Mm.Buffers, +ws: Vals(), +w: Mm.Buffers, +xs: Vals()) -> Data:
+  +c = Cleaned(p, two, a, b, start, lim, old, v)
+  +ds = {At.Cs(xs, b, 1n+j) : St.Stores()}
+  Hp.Ex(Le.Sets(), us => Gc.And({Me.Code.run(G.Park.pass(), 0, 0, 0, ws, w) == Some{Me.St{Le.Puts(us, xs), St.After(ds, c)}} : Maybe<&2, Me.St>}, Gc.And(Gc.And(Le.Yes(Le.Sets.ok(us)), Le.Yes(Le.Sets.of(us, J.Top.vars()))),
+    Gc.And(Gc.And(Gc.And(S.Vars.has(Le.Puts(us, xs), G.Fc(), Gr.U(1n+j)), S.Vars.has(Le.Puts(us, xs), G.Ripe(), Tp.Min(Gr.U(1n+j), T.D(xs, G.Ripe())))), J.Last(1n+j, 1n+j, Le.Puts(us, xs), St.After(ds, c), two, s)), S.Space.at(n, c, s)))))
+
+def ended.of(+p: Nat, +two: Nat, +a: Nat, +b: Nat, +j: Nat, +start: Nat, +lim: Nat, +old: Nat, +s: S.Space, +n: Lr.Nums, +v: Mm.Buffers, +ws: Vals(), +w: Mm.Buffers, +vm: Vals(), +xs: Vals(), +run: {Me.Code.run(G.Park.pass(), 0, 0, 0, ws, w) == Me.Code.run(Bk.Last(), 0, 0, 0, vm, Placed(p, two, a, b, v)) : Maybe<&2, Me.St>},
+  +cl: {Me.Code.run(G.Clean(), 0, 0, 0, vm, Placed(p, two, a, b, v)) == Some{Me.St{xs, Cleaned(p, two, a, b, start, lim, old, v)}} : Maybe<&2, Me.St>}, +sp: S.Space.at(n, Cleaned(p, two, a, b, start, lim, old, v), s), h: At.Run(xs, Cleaned(p, two, a, b, start, lim, old, v), two, s, 1n+j, 1n+j, At.Cs(xs, b, 1n+j))) -> Ended(p, two, a, b, j, start, lim, old, s, n, v, ws, w, xs):
+  (+us, (+top, (ok, (of, (fc, (rp, last)))))) = h
+  +c = Cleaned(p, two, a, b, start, lim, old, v)
+  +g = Placed(p, two, a, b, v)
+  +e = {Some{Me.St{Le.Puts(us, xs), St.After(At.Cs(xs, b, 1n+j), c)}} : Maybe<&2, Me.St>}
+  (us, (Equal.trans(Maybe<&2, Me.St>, Me.Code.run(G.Park.pass(), 0, 0, 0, ws, w), Me.Code.run(Bk.Last(), 0, 0, 0, vm, g), e, run, Equal.trans(Maybe<&2, Me.St>, Me.Code.run(Bk.Last(), 0, 0, 0, vm, g), Me.Code.run(G.Top(), 0, 0, 0, xs, c), e, Le.seq(G.Clean(), G.Top(), 0, vm, g, xs, c, cl), top)),
+    ((ok, of), (((fc, rp), last), sp))))
+
+# the last pass begins with ws and w: t and ew say how it was reached (Am.passes, lanes_park_slice.bend)
+def Begins(+p: Nat, +two: Nat, +a: Nat, +us: Le.Sets(), +v: Mm.Buffers, +c1: Nat, +ws: Vals(), +w: Mm.Buffers) -> Data:
+  K.P2(Am.At(p, False{}, two, a, us, 0n, v, v, c1, ws, w), K.P2({w == Pp.Moved(Ro.Words(p), False{}, two, a, 0n, v) : Mm.Buffers}, K.P2(Le.Has.all(Ho.Turning(two), ws), Le.Room(ws))))
+
+def Fresh(+k0: Nat, +start: Nat, +lim: Nat, +old: Nat, +end: Nat, +next: Nt.Wd) -> Gc.Regs:
+  Shw.Regs.slack(Nat.add(k0, old), start, lim, old, end, next)
+
+def topped(+p: Nat, +two: Nat, +a: Nat, +b: Nat, +j: Nat, +rs: U32, +fp: U32, +al: U32, +ac: U32, +pc: U32, +u: Mm.Buffers, +v: Mm.Buffers, +ws: Vals(), +w: Mm.Buffers, +vm: Vals(), +k0: Nat, +start: Nat, +lim: Nat, +old: Nat, +end: Nat, +next: Nt.Wd, +n: Lr.Nums, +q: Nat, +fq: Wa.Fits16(q), +pg: Wa.Pages(v, q), +le: Nl.Long(b, q), +lj: Gc.Le(1n+j, 8n),
+  +gd: Ho.Ground(two, a, Nat.add(960n, b), Sk.Slots(b), v), +pl: Aw.Place(two, a, Sk.Slots(b), Pk.Eight(1n+j, Gr.U(1n+j), Gr.U(1n+j), rs, fp, al, ac, pc), u, v), +en: Ro.Ends(p, two), +hl: S.Link.is(u, two, Gr.U(Nat.add(65n, Nat.double(j))), 5), +rv: Le.Room(vm), +hr: S.Vars.has(vm, G.Rel(), Cn.Rel(two)), +he: S.Vars.has(vm, G.Ent(), Gr.U(1n+j)), +hf: S.Vars.has(vm, G.Fc(), Gr.U(1n+j)),
+  +run: {Me.Code.run(G.Park.pass(), 0, 0, 0, ws, w) == Me.Code.run(Bk.Last(), 0, 0, 0, vm, Placed(p, two, a, b, v)) : Maybe<&2, Me.St>}, h: K.P2({Me.Code.run(G.Clean(), 0, 0, 0, vm, Placed(p, two, a, b, v)) == Some{Me.St{Cn.Vars(two, old, vm), Cleaned(p, two, a, b, start, lim, old, v)}} : Maybe<&2, Me.St>}, S.Space.at(n, Cleaned(p, two, a, b, start, lim, old, v), Space(k0, start, lim, b, old, end, next)))) ->
+  Ended(p, two, a, b, j, start, lim, old, Space(k0, start, lim, b, old, end, next), n, v, ws, w, Cn.Vars(two, old, vm)):
+  (+cl, +sp) = h
+  +hm = {Ho.ground.memory(two, a, Nat.add(960n, b), Sk.Slots(b), v, gd) : Pk.Memory(two, a, Sk.Slots(b), v)}
+  +g = Placed(p, two, a, b, v)
+  +c = Cleaned(p, two, a, b, start, lim, old, v)
+  +xs = Cn.Vars(two, old, vm)
+  +zs = {Cc.Frozen.vars(Cd.Low8(old), Cc.Known(Cn.Rel(two))) : Le.Sets()}
+  +sl = {room0(p, two, a, b, v, hm) : Po.Slice(two, g)}
+  +hs = {slice(two, vm, g, rv, hr, sl, table(p, two, a, b, v, gd)) : Sw.Slice(two, vm, g)}
+  +es = {entries(p, two, a, b, 1n+j, rs, fp, al, ac, pc, u, v, gd, pl, en, vm, xs, c, hs, cl) : Am.Both(16n, c, 0, Pr.Ent0(two), u, 0, Pr.Ent0(two))}
+  ended.of(p, two, a, b, j, start, lim, old, Space(k0, start, lim, b, old, end, next), n, v, ws, w, vm, xs, run, cl, sp,
+    At.top(1n+j, 1n+j, 1n+j, xs, c, n, two, start, lim, b, old, Fresh(k0, start, lim, old, end, next), S.Lay{Nil{}, Nil{}}, q, Le.room.puts(zs, vm, rv), K.le.trans(1n+j, 8n, 24n, lj, {==}), Inl{({==}, K.le.refl(1n+j))}, fq, pages(p, two, a, b, start, lim, old, v, q, hm, sl, pg), le,
+      Le.knows(zs, vm, G.Ent(), Gr.U(1n+j), rv, {==}, he), Le.knows(zs, vm, G.Fc(), Gr.U(1n+j), rv, {==}, hf), Le.knows(zs, vm, G.Rel(), Cn.Rel(two), rv, {==}, {==}), sp, Inl{(K.eq.refl(1n+j), (5, phase(two, j, u, c, lj, es, hl)))}))
+
+def ents.of(+j: Nat, +rs: U32, +vm: Vals(), h: Le.Has.all(Tq.Four(Gr.U(1n+j), Gr.U(1n+j), Gr.U(1n+j), rs), vm)) -> S.Vars.has(vm, G.Ent(), Gr.U(1n+j)):
+  (x, _) = h
+  x
+
+def fcs.of(+j: Nat, +rs: U32, +vm: Vals(), h: Le.Has.all(Tq.Four(Gr.U(1n+j), Gr.U(1n+j), Gr.U(1n+j), rs), vm)) -> S.Vars.has(vm, G.Fc(), Gr.U(1n+j)):
+  (_, (x, _)) = h
+  x
+
+# LEMMA ended. 1 + j: how many entries the lane has, with the last one; k0: as in Cn.clean
+def ended(+p: Nat, +two: Nat, +a: Nat, +b: Nat, +j: Nat, +rs: U32, +fp: U32, +al: U32, +ac: U32, +pc: U32, +u: Mm.Buffers, +vs: Vals(), +v: Mm.Buffers, +us: Le.Sets(), +c1: Nat, +ws: Vals(), +w: Mm.Buffers, +k0: Nat, +start: Nat, +lim: Nat, +old: Nat, +end: Nat, +next: Nt.Wd, +n: Lr.Nums, +q: Nat, +fq: Wa.Fits16(q), +pg: Wa.Pages(v, q), +le: Nl.Long(b, q), +lj: Gc.Le(1n+j, 8n),
+  +h: La.Back(p, two, a, Nat.add(960n, b), Sk.Slots(b), 1n+j, rs, fp, al, ac, pc, u, vs, v), t: Begins(p, two, a, us, v, c1, ws, w), +hl: S.Link.is(u, two, Gr.U(Nat.add(65n, Nat.double(j))), 5), +ek: {Cd.Low8(k0) == Cc.Slack8() : U32}, +ls: Cc.Lows(k0, start, lim, Nat.add(960n, b), old, end), +id: Cc.Idle(n, v, start, lim, Nat.add(960n, b), old, end, next)) ->
+  Ended(p, two, a, b, j, start, lim, old, Space(k0, start, lim, b, old, end, next), n, v, ws, w, Vars(p, two, 1n+j, rs, fp, al, ac, pc, old, ws)):
+  (_, ((+pl, _), (+gd, (_, +en)))) = h
+  (+at, (+ew, (+hu, +rw))) = t
+  +hm = {Ho.ground.memory(two, a, Nat.add(960n, b), Sk.Slots(b), v, gd) : Pk.Memory(two, a, Sk.Slots(b), v)}
+  +vm = La.Vars(p, two, 1n+j, rs, fp, al, ac, pc, ws)
+  +hv = {Ho.home.vars(two, Ro.Words(p), 1n+j, Gr.U(1n+j), Gr.U(1n+j), rs, fp, al, ac, pc, ws, rw, hu) : K.P2(Le.Room(vm), K.P2(Le.Has.all(Tq.Four(Gr.U(1n+j), Gr.U(1n+j), Gr.U(1n+j), rs), vm), Le.Has.all(Ho.Back.vars(two, 1n+j, Gr.U(1n+j), Gr.U(1n+j), rs, fp, al, ac, pc), vm)))}
+  +h2 = {K.p2.snd(Le.Room(vm), K.P2(Le.Has.all(Tq.Four(Gr.U(1n+j), Gr.U(1n+j), Gr.U(1n+j), rs), vm), Le.Has.all(Ho.Back.vars(two, 1n+j, Gr.U(1n+j), Gr.U(1n+j), rs, fp, al, ac, pc), vm)), hv) : K.P2(Le.Has.all(Tq.Four(Gr.U(1n+j), Gr.U(1n+j), Gr.U(1n+j), rs), vm), Le.Has.all(Ho.Back.vars(two, 1n+j, Gr.U(1n+j), Gr.U(1n+j), rs, fp, al, ac, pc), vm))}
+  +rv = {K.p2.fst(Le.Room(vm), K.P2(Le.Has.all(Tq.Four(Gr.U(1n+j), Gr.U(1n+j), Gr.U(1n+j), rs), vm), Le.Has.all(Ho.Back.vars(two, 1n+j, Gr.U(1n+j), Gr.U(1n+j), rs, fp, al, ac, pc), vm)), hv) : Le.Room(vm)}
+  +hr = {Ho.rel.back(two, 1n+j, Gr.U(1n+j), Gr.U(1n+j), rs, fp, al, ac, pc, vm, K.p2.snd(Le.Has.all(Tq.Four(Gr.U(1n+j), Gr.U(1n+j), Gr.U(1n+j), rs), vm), Le.Has.all(Ho.Back.vars(two, 1n+j, Gr.U(1n+j), Gr.U(1n+j), rs, fp, al, ac, pc), vm), h2)) : S.Vars.has(vm, G.Rel(), Cn.Rel(two))}
+  +h4 = {K.p2.fst(Le.Has.all(Tq.Four(Gr.U(1n+j), Gr.U(1n+j), Gr.U(1n+j), rs), vm), Le.Has.all(Ho.Back.vars(two, 1n+j, Gr.U(1n+j), Gr.U(1n+j), rs, fp, al, ac, pc), vm), h2) : Le.Has.all(Tq.Four(Gr.U(1n+j), Gr.U(1n+j), Gr.U(1n+j), rs), vm)}
+  topped(p, two, a, b, j, rs, fp, al, ac, pc, u, v, ws, w, vm, k0, start, lim, old, end, next, n, q, fq, pg, le, lj, gd, pl, en, hl, rv, hr, ents.of(j, rs, vm, h4), fcs.of(j, rs, vm, h4), La.run(p, two, a, Nat.add(960n, b), Sk.Slots(b), 1n+j, rs, fp, al, ac, pc, u, vs, v, us, c1, ws, w, h, at, ew, hu),
+    Cn.clean(n, two, k0, vm, Placed(p, two, a, b, v), start, lim, Nat.add(960n, b), old, end, next, rv, hr, room0(p, two, a, b, v, hm), ek, ls, Cn.idle(p, two, a, Sk.Slots(b), v, hm, n, start, lim, Nat.add(960n, b), old, end, next, id)))
