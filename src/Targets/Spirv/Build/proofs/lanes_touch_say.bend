@@ -415,17 +415,214 @@ def says.same(+two: Nat, +l: Nat, +b: Bool, +bs: Mm.Buffers, +cs: Mm.Buffers, +z
     case Inr{+e}:
       +w => +j => +p => +g => +z => +o => K.ff(Yes(Zo.Zones.have(zs, T.Touch{True{}, 1, j})), (%Equal.sym(U32, 0, w, K.some.inj(U32, 0, w, Equal.trans(Mu(), Some{0}, Me.Read(cs, 0, Spot(Bs(two, l), Rl(two))), Some{w}, Equal.sym(Mu(), Me.Read(cs, 0, Spot(Bs(two, l), Rl(two))), Some{0}, e), p))) : {U32.is_ne(_, 0) == True{} : Bool}; z))
 
-def went.same(+two: Nat, +l: Nat, +pb: U32, +b: Bool, +n: U32, +bs: Mm.Buffers, +cs: Mm.Buffers, h: Fi.Went(two, l, pb, b, n, bs, cs)) -> Same(Bs(two, l), Rl(two), Me.Read(bs, 0, Spot(Bs(two, l), Rl(two))), cs):
+# The epoch that the lane knows
+# -----------------------------
+
+def Is.it(m: Mu()) -> Bool:
+  match m:
+    case None{}:
+      False{}
+    case Some{d}:
+      U32.is_eq(d, 104)
+
+def Sure(t: Sh.Exp) -> Bool:
+  match t:
+    case Sh.Exp.k{c}:
+      U32.is_ne(c, 0)
+    case _:
+      False{}
+
+# the code surely leaves 0 in the own word
+def Clears(c: Sh.Code) -> Bool:
+  match c:
+    case Sh.Code.set{+u, _, d}:
+      Bool.and(To.Other(u, Ends()), Clears(d))
+    case Sh.Code.put{+b, +at, +e, +d}:
+      U32.is_eq(b, 0) && (Clears(d) || ((Is.it(Place(at)) && Zero(e)) && Quiet(d)))
+    case Sh.Code.if{t, +a, _, d}:
+      Sure(t) && ((Clears(a) && Quiet(a)) && Quiet(d))
+    case _:
+      False{}
+
+def it.some(m: Mu(), h: Yes(Is.it(m))) -> {m == Some{104} : Mu()}:
+  match m:
+    case None{}:
+      K.ff({None{} == Some{104} : Mu()}, h)
+    case Some{+d}:
+      %Q.eq.of(d, 104, h) : {Some{d} == Some{_} : Mu()}
+      {==}
+
+def none.same(+s: U32, +r: U32, +cs: Mm.Buffers, h: Same(s, r, Some{0}, cs)) -> {Me.Read(cs, 0, Spot(s, r)) == Some{0} : Mu()}:
   match h:
-    case Inl{+e}:
-      %Equal.sym(Mm.Buffers, cs, bs, e) : Same(Bs(two, l), Rl(two), Me.Read(bs, 0, Spot(Bs(two, l), Rl(two))), _)
-      Inl{{==}}
-    case Inr{Tuple{+ws, Tuple{+us, Tuple{+hv, +r}}}}:
-      +s = Bs(two, l)
-      +t = Rl(two)
-      +m = Me.Read(bs, 0, Spot(s, t))
-      K.p2.fst(Same(s, t, m, cs), St.Vals(Lane(s, t), us), quiet(Fi.Sl(G.Epoch.see()), n, s, t, m, ws, bs, Me.St{us, cs}, r, see(), Inl{{==}}, K.p2.snd({Me.At(U32, ws, G.Bank(), 0) == Some{Me.Bit(b)} : Mu()}, St.Vals(Lane(s, t), ws), lane.vals(two, l, pb, b, ws, hv))))
+    case Inl{e}:
+      e
+    case Inr{e}:
+      e
+
+def put.it(+at: Sh.Exp, +e: Sh.Exp, +s: U32, +r: U32, +n: U32, +vs: Vs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +j: U32, +x: U32, +hv: St.Vals(Lane(s, r), vs), +ha: {Me.Exp.eval(at, n, vs, bs) == Some{j} : Mu()}, +he: {Me.Exp.eval(e, n, vs, bs) == Some{x} : Mu()}, +wr: {Me.Write(bs, 0, j, x) == Some{cs} : Maybe<&2, Mm.Buffers>}, +h: Yes(Is.it(Place(at)) && Zero(e))) -> Same(s, r, Some{0}, cs):
+  +i = Spot(s, r)
+  +ej = {K.some.inj(U32, j, i, Equal.trans(Mu(), Some{j}, Me.Exp.eval(Here(104), n, vs, bs), Some{i}, Equal.sym(Mu(), Me.Exp.eval(Here(104), n, vs, bs), Some{j}, (%place.of(Cs.Strip(at, G.Base()), at, 104, {==}, it.some(Place(at), K.and.l(Is.it(Place(at)), Zero(e), h))) : {Me.Exp.eval(_, n, vs, bs) == Some{j} : Mu()}; ha)), at.value(104, s, r, n, vs, bs, hv))) : {j == i : U32}}
+  Inl{(%zero.is(e, x, n, vs, bs, K.and.r(Is.it(Place(at)), Zero(e), h), he) : {Me.Read(cs, 0, Spot(s, r)) == Some{_} : Mu()};
+    Wr.there(bs, 0, i, x, cs, (%ej : {Me.Write(bs, 0, _, x) == Some{cs} : Maybe<&2, Mm.Buffers>}; wr)))}
+
+def sure(t: Sh.Exp, +n: U32, +vs: Vs(), +bs: Mm.Buffers, +v: U32, h: Yes(Sure(t)), e: {Me.Exp.eval(t, n, vs, bs) == Some{v} : Mu()}) -> {U32.is_ne(v, 0) == True{} : Bool}:
+  match t:
+    case Sh.Exp.k{+c}:
+      %K.some.inj(U32, c, v, e) : {U32.is_ne(_, 0) == True{} : Bool}
+      h
+    case Sh.Exp.var{_}:
+      K.ff({U32.is_ne(v, 0) == True{} : Bool}, h)
+    case Sh.Exp.lane{}:
+      K.ff({U32.is_ne(v, 0) == True{} : Bool}, h)
+    case Sh.Exp.at{_, _}:
+      K.ff({U32.is_ne(v, 0) == True{} : Bool}, h)
+    case Sh.Exp.op{_, _, _}:
+      K.ff({U32.is_ne(v, 0) == True{} : Bool}, h)
+    case Sh.Exp.ones{_}:
+      K.ff({U32.is_ne(v, 0) == True{} : Bool}, h)
+    case Sh.Exp.pick{_, _, _}:
+      K.ff({U32.is_ne(v, 0) == True{} : Bool}, h)
+
+def taken(+a: St.Mst(), +b: St.Mst(), +v: U32, +x: Me.St, +e: {U32.is_ne(v, 0) == True{} : Bool}, h: {St.Arm(v, a, b) == Some{x} : St.Mst()}) -> {a == Some{x} : St.Mst()}:
+  %e : {Bool.pick(St.Mst(), _, a, b) == Some{x} : St.Mst()}
+  h
+
+# what is behind the two parts
+def clears.on(+s: U32, +r: U32, +m: Mu(), +us: Vs(), +cs: Mm.Buffers, +x: Me.St, h: Same(s, r, Some{0}, cs), g: Went(s, r, m, Me.St{us, cs}), k: @+w: Same(s, r, Some{0}, cs) -> @+g: St.Vals(Lane(s, r), us) -> Went(s, r, Some{0}, x)) -> Same(s, r, Some{0}, Cd.St.bs(x)):
+  match g:
+    case Tuple{_, +g}:
+      K.p2.fst(Same(s, r, Some{0}, Cd.St.bs(x)), St.Vals(Lane(s, r), Cd.St.vs(x)), k(h)(g))
 
 # LEMMA
-def echo.in(+two: Nat, +l: Nat, +pb: U32, +b: Bool, +w: U32, +code: Nat, +arr: Nat, +xs: Dd.Places(), +n: U32, +bs: Mm.Buffers, +a: St.Here(two, l, b, w, code, arr, xs), s: Says(two, l, b, bs, Bz.Zs(two, l, b, w, code, arr, xs))) -> Fi.Echoes(two, l, pb, b, n, bs, Bz.Zs(two, l, b, w, code, arr, xs)):
-  +us => +cs => +hv => g => say.at(two, l, b, w, code, arr, xs, n, us, cs, a, Fi.lane.of(two, l, pb, b, us, hv), lane.vals(two, l, pb, b, us, hv), says.same(two, l, b, bs, cs, Bz.Zs(two, l, b, w, code, arr, xs), went.same(two, l, pb, b, n, bs, cs, g), s))
+def clears(c: Sh.Code, +n: U32, +s: U32, +r: U32, +vs: Vs(), +bs: Mm.Buffers, +x: Me.St, h: {St.Run(c, n, vs, bs) == Some{x} : St.Mst()}, +o: Yes(Clears(c)), +hv: St.Vals(Lane(s, r), vs)) -> Same(s, r, Some{0}, Cd.St.bs(x)):
+  match c:
+    case Sh.Code.end{}:
+      K.ff(Same(s, r, Some{0}, Cd.St.bs(x)), o)
+    case Sh.Code.set{+u, +e, +d}:
+      X.given(U32, Me.St, Same(s, r, Some{0}, Cd.St.bs(x)), Me.Exp.eval(e, n, vs, bs), v => St.Run(d, n, Me.With(U32, vs, u, 0, v), bs), x, h, +v => _ => q =>
+        clears(d, n, s, r, Me.With(U32, vs, u, 0, v), bs, x, q, K.and.r(To.Other(u, Ends()), Clears(d), o), St.vals.forth(Lane(s, r), vs, Me.With(U32, vs, u, 0, v), To.kept.set(Ends(), vs, vs, u, v, K.and.l(To.Other(u, Ends()), Clears(d), o), To.kept.all(Ends(), vs)), hv)))
+    case Sh.Code.put{+b, +at, +e, +d}:
+      +A = Is.it(Place(at)) && Zero(e)
+      +P = Clears(d) || (A && Quiet(d))
+      X.given(U32, Me.St, Same(s, r, Some{0}, Cd.St.bs(x)), Me.Exp.eval(at, n, vs, bs), +j => Maybe.bind(&2, U32, Me.St, Me.Exp.eval(e, n, vs, bs), v => Maybe.bind(&2, Mm.Buffers, Me.St, Me.Write(bs, b, j, v), cs => St.Run(d, n, vs, cs))), x, h, +j => +ha => q =>
+        X.given(U32, Me.St, Same(s, r, Some{0}, Cd.St.bs(x)), Me.Exp.eval(e, n, vs, bs), v => Maybe.bind(&2, Mm.Buffers, Me.St, Me.Write(bs, b, j, v), cs => St.Run(d, n, vs, cs)), x, q, +v => +he => q2 =>
+          X.given(Mm.Buffers, Me.St, Same(s, r, Some{0}, Cd.St.bs(x)), Me.Write(bs, b, j, v), cs => St.Run(d, n, vs, cs), x, q2, +cs => +wr => +q3 =>
+            Bs.or.case(Clears(d), A && Quiet(d), Same(s, r, Some{0}, Cd.St.bs(x)), K.and.r(U32.is_eq(b, 0), P, o), g => clears(d, n, s, r, vs, cs, x, q3, g, hv), +g =>
+              K.p2.fst(Same(s, r, Some{0}, Cd.St.bs(x)), St.Vals(Lane(s, r), Cd.St.vs(x)), quiet(d, n, s, r, Some{0}, vs, cs, x, q3, K.and.r(A, Quiet(d), g),
+                put.it(at, e, s, r, n, vs, bs, cs, j, v, hv, ha, he, (%Q.eq.of(b, 0, K.and.l(U32.is_eq(b, 0), P, o)) : {Me.Write(bs, _, j, v) == Some{cs} : Maybe<&2, Mm.Buffers>}; wr), K.and.l(A, Quiet(d), g)), hv))))))
+    case Sh.Code.if{+t, +a, +b, +d}:
+      +o1 = {K.and.r(Sure(t), (Clears(a) && Quiet(a)) && Quiet(d), o) : Yes((Clears(a) && Quiet(a)) && Quiet(d))}
+      +o2 = {K.and.l(Clears(a) && Quiet(a), Quiet(d), o1) : Yes(Clears(a) && Quiet(a))}
+      X.given(U32, Me.St, Same(s, r, Some{0}, Cd.St.bs(x)), Me.Exp.eval(t, n, vs, bs), v => Me.St.then(St.Arm(v, St.Run(a, n, vs, bs), St.Run(b, n, vs, bs)), us => cs => St.Run(d, n, us, cs)), x, h, +v => +he => q =>
+        Cd.ran(Same(s, r, Some{0}, Cd.St.bs(x)), St.Arm(v, St.Run(a, n, vs, bs), St.Run(b, n, vs, bs)), us => cs => St.Run(d, n, us, cs), x, q, +us => +cs => +p2 => +q2 =>
+          +p3 = taken(St.Run(a, n, vs, bs), St.Run(b, n, vs, bs), v, Me.St{us, cs}, sure(t, n, vs, bs, v, K.and.l(Sure(t), (Clears(a) && Quiet(a)) && Quiet(d), o), he), p2)
+          clears.on(s, r, Me.Read(bs, 0, Spot(s, r)), us, cs, x, clears(a, n, s, r, vs, bs, Me.St{us, cs}, p3, K.and.l(Clears(a), Quiet(a), o2), hv), quiet(a, n, s, r, Me.Read(bs, 0, Spot(s, r)), vs, bs, Me.St{us, cs}, p3, K.and.r(Clears(a), Quiet(a), o2), Inl{{==}}, hv),
+            +w => +g => quiet(d, n, s, r, Some{0}, us, cs, x, q2, K.and.r(Clears(a) && Quiet(a), Quiet(d), o1), w, g))))
+    case Sh.Code.switch{_, _, _}:
+      K.ff(Same(s, r, Some{0}, Cd.St.bs(x)), o)
+    case Sh.Code.case{_, _}:
+      K.ff(Same(s, r, Some{0}, Cd.St.bs(x)), o)
+
+def New() -> Sh.Code:
+  Fi.Sl(G.Hold(G.K(G.At.epoch()), G.V(G.T()), G.Hold(G.K(G.At.follow()), G.K(0), G.Hold(G.K(G.At.copy()), G.K(0), G.Hold(G.K(G.At.full()), G.K(0), Ma.Let(G.Ent(), G.K(0), G.Seq(G.Forget(), G.Hold(G.K(17), G.K(0), Ma.End()))))))))
+
+# the epoch of the bank, in the slice of the first lane
+def Told.exp() -> Sh.Exp:
+  Sh.Exp.at{0, Ma.Add(G.V(G.Base()), Ma.Add(G.V(G.Rel()), Ma.Sub(Ma.Add(G.K(G.At.epochs()), G.V(G.Bank())), G.V(G.Base()))))}
+
+def see.text() -> {Fi.Sl(G.Epoch.see()) == Ma.Let(G.T(), Told.exp(), G.When(Ma.Ne(G.V(G.T()), Mine(47)), New())) : Sh.Code}:
+  {==}
+
+def First.at(+s: U32, +r: U32, +b: Bool) -> U32:
+  U32.add(s, U32.add(r, U32.sub(U32.add(50, Me.Bit(b)), s)))
+
+# the lane knows the epoch that the bank says
+def Knows(+s: U32, +r: U32, +b: Bool, +bs: Mm.Buffers) -> Data:
+  Hp.Ex(U32, t => Gc.And({Me.Read(bs, 0, U32.add(s, U32.add(r, 47))) == Some{t} : Mu()}, {Me.Read(bs, 0, First.at(s, r, b)) == Some{t} : Mu()}))
+
+def Hears(+two: Nat, +l: Nat, +b: Bool, +bs: Mm.Buffers) -> Data:
+  Gc.Alt({l == 0n : Nat}, Knows(Bs(two, l), Rl(two), b, bs))
+
+# behind the code: nothing is owed, or all is as it was and the lane knows the epoch
+def Seen(+s: U32, +r: U32, +b: Bool, +bs: Mm.Buffers, +cs: Mm.Buffers) -> Data:
+  Gc.Alt({Me.Read(cs, 0, Spot(s, r)) == Some{0} : Mu()}, Gc.And({cs == bs : Mm.Buffers}, Knows(s, r, b, bs)))
+
+def told.eval(+s: U32, +r: U32, +b: Bool, +n: U32, +vs: Vs(), +bs: Mm.Buffers, h: St.Vals(Lane(s, r), vs), +hb: {Me.At(U32, vs, G.Bank(), 0) == Some{Me.Bit(b)} : Mu()}) -> {Me.Exp.eval(Told.exp(), n, vs, bs) == Me.Read(bs, 0, First.at(s, r, b)) : Mu()}:
+  match h:
+    case Tuple{+hs, Tuple{+hr, _}}:
+      +at = {Ma.Add(G.V(G.Base()), Ma.Add(G.V(G.Rel()), Ma.Sub(Ma.Add(G.K(G.At.epochs()), G.V(G.Bank())), G.V(G.Base())))) : Sh.Exp}
+      +e1 = Fi.two(Sh.Bin.add{}, G.K(G.At.epochs()), G.V(G.Bank()), n, vs, bs, 50, Me.Bit(b), {==}, hb)
+      +e2 = Fi.two(Sh.Bin.sub{}, Ma.Add(G.K(G.At.epochs()), G.V(G.Bank())), G.V(G.Base()), n, vs, bs, U32.add(50, Me.Bit(b)), s, e1, hs)
+      +e3 = Fi.two(Sh.Bin.add{}, G.V(G.Rel()), Ma.Sub(Ma.Add(G.K(G.At.epochs()), G.V(G.Bank())), G.V(G.Base())), n, vs, bs, r, U32.sub(U32.add(50, Me.Bit(b)), s), hr, e2)
+      +e4 = {Fi.two(Sh.Bin.add{}, G.V(G.Base()), Ma.Add(G.V(G.Rel()), Ma.Sub(Ma.Add(G.K(G.At.epochs()), G.V(G.Bank())), G.V(G.Base()))), n, vs, bs, s, U32.add(r, U32.sub(U32.add(50, Me.Bit(b)), s)), hs, e3) : {Me.Exp.eval(at, n, vs, bs) == Some{First.at(s, r, b)} : Mu()}}
+      %Equal.sym(Mu(), Me.Exp.eval(at, n, vs, bs), Some{First.at(s, r, b)}, e4) : {Maybe.bind(&2, U32, U32, _, j => Me.Read(bs, 0, j)) == Me.Read(bs, 0, First.at(s, r, b)) : Mu()}
+      {==}
+
+def not.off(a: Bool, h: {Bool.not(a) == False{} : Bool}) -> {a == True{} : Bool}:
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      K.ft({False{} == True{} : Bool}, h)
+
+def ne.same(q: Bool, +x: U32, +y: U32, +v: U32, e: {U32.is_ne(x, y) == q : Bool}, g: {Me.Bit(q) == v : U32}, h: {U32.is_ne(v, 0) == False{} : Bool}) -> {U32.is_ne(x, y) == False{} : Bool}:
+  match q:
+    case False{}:
+      e
+    case True{}:
+      K.ft({U32.is_ne(x, y) == False{} : Bool}, (%Equal.sym(U32, 1, v, g) : {U32.is_ne(_, 0) == False{} : Bool}; h))
+
+def see.arm(q: Bool, +v: U32, +t: U32, +y: U32, +s: U32, +r: U32, +b: Bool, +n: U32, +us: Vs(), +bs: Mm.Buffers, +x: Me.St, +e: {U32.is_ne(v, 0) == q : Bool}, h: {Bool.pick(St.Mst(), q, St.Run(New(), n, us, bs), Some{Me.St{us, bs}}) == Some{x} : St.Mst()}, +hv: St.Vals(Lane(s, r), us), +ht: {Me.Read(bs, 0, First.at(s, r, b)) == Some{t} : Mu()}, +hy: {Me.Read(bs, 0, U32.add(s, U32.add(r, 47))) == Some{y} : Mu()}, +g: {Me.Bit(U32.is_ne(t, y)) == v : U32}) -> Seen(s, r, b, bs, Cd.St.bs(x)):
+  match q:
+    case True{}:
+      Inl{none.same(s, r, Cd.St.bs(x), clears(New(), n, s, r, us, bs, x, h, {==}, hv))}
+    case False{}:
+      %K.some.inj(Me.St, Me.St{us, bs}, x, h) : Seen(s, r, b, bs, Cd.St.bs(_))
+      Inr{({==}, (t, ((%Equal.sym(U32, t, y, Q.eq.of(t, y, not.off(U32.is_eq(t, y), ne.same(U32.is_ne(t, y), t, y, v, {==}, g, e)))) : {Me.Read(bs, 0, U32.add(s, U32.add(r, 47))) == Some{_} : Mu()}; hy), ht)))}
+
+def set.it(m: Mu(), +a: U32, +t: U32, p: {m == Some{a} : Mu()}, h: Fa.Is(m, t)) -> {a == t : U32}:
+  match m p:
+    case None{} p:
+      K.none.some(U32, {a == t : U32}, a, p)
+    case Some{+c} p:
+      Equal.trans(U32, a, c, t, Equal.sym(U32, c, a, K.some.inj(U32, c, a, p)), h)
+
+def then.same(m: St.Mst(), +x: Me.St, h: {Me.St.then(m, ws => cs => Some{Me.St{ws, cs}}) == Some{x} : St.Mst()}) -> {m == Some{x} : St.Mst()}:
+  match m:
+    case None{}:
+      h
+    case Some{Me.St{+ws, +cs}}:
+      h
+
+def see.ran(+s: U32, +r: U32, +b: Bool, +n: U32, +vs: Vs(), +bs: Mm.Buffers, +x: Me.St, h: {St.Run(Fi.Sl(G.Epoch.see()), n, vs, bs) == Some{x} : St.Mst()}, +hv: St.Vals(Lane(s, r), vs), +hb: {Me.At(U32, vs, G.Bank(), 0) == Some{Me.Bit(b)} : Mu()}) -> Seen(s, r, b, bs, Cd.St.bs(x)):
+  +rest = {G.When(Ma.Ne(G.V(G.T()), Mine(47)), New()) : Sh.Code}
+  X.given(U32, Me.St, Seen(s, r, b, bs, Cd.St.bs(x)), Me.Exp.eval(Told.exp(), n, vs, bs), t => St.Run(rest, n, Me.With(U32, vs, G.T(), 0, t), bs), x, h, +t => +ht => q =>
+    +us = Me.With(U32, vs, G.T(), 0, t)
+    +hu = {St.vals.forth(Lane(s, r), vs, us, To.kept.set(Ends(), vs, vs, G.T(), t, {==}, To.kept.all(Ends(), vs)), hv) : St.Vals(Lane(s, r), us)}
+    X.given(U32, Me.St, Seen(s, r, b, bs, Cd.St.bs(x)), Me.Exp.eval(Ma.Ne(G.V(G.T()), Mine(47)), n, us, bs), v => Me.St.then(St.Arm(v, St.Run(New(), n, us, bs), Some{Me.St{us, bs}}), ws => cs => Some{Me.St{ws, cs}}), x, q, +v => +hh => q2 =>
+      inv(Seen(s, r, b, bs, Cd.St.bs(x)), Sh.Bin.ne{}, G.V(G.T()), Mine(47), n, us, bs, v, hh, +a => +y => +pa => +py => +g =>
+        see.arm(U32.is_ne(v, 0), v, t, y, s, r, b, n, us, bs, x, {==}, then.same(St.Arm(v, St.Run(New(), n, us, bs), Some{Me.St{us, bs}}), x, q2), hu,
+          Equal.trans(Mu(), Me.Read(bs, 0, First.at(s, r, b)), Me.Exp.eval(Told.exp(), n, vs, bs), Some{t}, Equal.sym(Mu(), Me.Exp.eval(Told.exp(), n, vs, bs), Me.Read(bs, 0, First.at(s, r, b)), told.eval(s, r, b, n, vs, bs, hv, hb)), ht),
+          Equal.trans(Mu(), Me.Read(bs, 0, U32.add(s, U32.add(r, 47))), Me.Exp.eval(Mine(47), n, us, bs), Some{y}, Equal.sym(Mu(), Me.Exp.eval(Mine(47), n, us, bs), Me.Read(bs, 0, U32.add(s, U32.add(r, 47))), mine(47, s, r, n, us, bs, hu)), py),
+          (%set.it(Me.At(U32, us, G.T(), 0), a, t, pa, Fa.with.same(vs, G.T(), 0, t)) : {Me.Bit(U32.is_ne(_, y)) == v : U32}; K.some.inj(U32, Me.Bit(U32.is_ne(a, y)), v, g))))))
+
+def seen.says(+two: Nat, +l: Nat, +b: Bool, +bs: Mm.Buffers, +cs: Mm.Buffers, +zs: Zo.Zones(), h: Seen(Bs(two, l), Rl(two), b, bs, cs), s: @+k: Hears(two, l, b, bs) -> Says(two, l, b, bs, zs)) -> Says(two, l, b, cs, zs):
+  match h:
+    case Inl{+e}:
+      +w => +j => +p => +g => +z => +o => K.ff(Yes(Zo.Zones.have(zs, T.Touch{True{}, 1, j})), (%Equal.sym(U32, 0, w, K.some.inj(U32, 0, w, Equal.trans(Mu(), Some{0}, Me.Read(cs, 0, Spot(Bs(two, l), Rl(two))), Some{w}, Equal.sym(Mu(), Me.Read(cs, 0, Spot(Bs(two, l), Rl(two))), Some{0}, e), p))) : {U32.is_ne(_, 0) == True{} : Bool}; z))
+    case Inr{Tuple{+e, +k}}:
+      %Equal.sym(Mm.Buffers, cs, bs, e) : Says(two, l, b, _, zs)
+      s(Inr{k})
+
+def went.says(+two: Nat, +l: Nat, +pb: U32, +b: Bool, +n: U32, +bs: Mm.Buffers, +cs: Mm.Buffers, +zs: Zo.Zones(), h: Fi.Went(two, l, pb, b, n, bs, cs), s: @+k: Hears(two, l, b, bs) -> Says(two, l, b, bs, zs)) -> Says(two, l, b, cs, zs):
+  match h:
+    case Inl{Tuple{+z, +e}}:
+      %Equal.sym(Mm.Buffers, cs, bs, e) : Says(two, l, b, _, zs)
+      s(Inl{z})
+    case Inr{Tuple{+ws, Tuple{+us, Tuple{+hv, +r}}}}:
+      +v = lane.vals(two, l, pb, b, ws, hv)
+      seen.says(two, l, b, bs, cs, zs, see.ran(Bs(two, l), Rl(two), b, n, ws, bs, Me.St{us, cs}, r, K.p2.snd({Me.At(U32, ws, G.Bank(), 0) == Some{Me.Bit(b)} : Mu()}, St.Vals(Lane(Bs(two, l), Rl(two)), ws), v), K.p2.fst({Me.At(U32, ws, G.Bank(), 0) == Some{Me.Bit(b)} : Mu()}, St.Vals(Lane(Bs(two, l), Rl(two)), ws), v)), s)
+
+# LEMMA
+def echo.in(+two: Nat, +l: Nat, +pb: U32, +b: Bool, +w: U32, +code: Nat, +arr: Nat, +xs: Dd.Places(), +n: U32, +bs: Mm.Buffers, +a: St.Here(two, l, b, w, code, arr, xs), s: @+k: Hears(two, l, b, bs) -> Says(two, l, b, bs, Bz.Zs(two, l, b, w, code, arr, xs))) -> Fi.Echoes(two, l, pb, b, n, bs, Bz.Zs(two, l, b, w, code, arr, xs)):
+  +us => +cs => +hv => g => say.at(two, l, b, w, code, arr, xs, n, us, cs, a, Fi.lane.of(two, l, pb, b, us, hv), lane.vals(two, l, pb, b, us, hv), went.says(two, l, pb, b, n, bs, cs, Bz.Zs(two, l, b, w, code, arr, xs), g, s))

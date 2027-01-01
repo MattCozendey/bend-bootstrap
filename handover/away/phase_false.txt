@@ -1,0 +1,19 @@
+Way.at(Way.away) of lanes_stay_ways.bend and Runs.law of lanes_away_law.bend are FALSE as written, where the first lane goes back
+================================================================================================================================
+(Judged: LEMMA leaves of lanes_away_phase.bend, 4 found, 0 refused: Park.look leaves Ent, Fc and Phase as they were. The rest is read from the definitions. It is no closed state.)
+
+WHY     Backs asks for Knows, and Knows has Stays(Phase.code): the variable Phase is the word 1 of the last entry when Ent is not 0 and Ent is Fc, and 0 else. Home of lanes_away_law.bend asks the same (Ag.Still, in Ran).
+        Only Top sets Phase. In the pass in which the lane decides, Top is in the last part (Dt.Last), and that part runs only at the stage 0. A lane that goes back has the stage 11. So Phase is the one from before the pass.
+        What a lane has when it decides (Reads: Fresh, Known, Loaded, ..) says nothing of Phase.
+
+CASE 1  handover/away/table.txt, line 2. Any state of the law with the links 17, 44 and 45 at 0, and a word in the record that the program waits for. Put 1 in the variable Phase.
+        Each premise still holds, for none names Phase. The lane goes back, and Phase is 1 behind the pass. Fc is 0, so Phase.code puts 0 there. No other end fits: the stage is 11 and Run is 1.
+CASE 2  line 9: 17 is 1, the work is needed, Wish is 1, all entries are offered (Ent is Fc, not 0), and the word 1 of the last one is not 0. Phase is 0 before the pass, as in a new dispatch.
+        Phase is 0 behind it, and Phase.code puts that word there. So "Phase is 0" in Fresh would not be enough.
+
+NOT A FAULT OF THE SHADER   Nobody reads Phase at the stage 11: Park.pass brings the frames back, and its last step calls Top, which sets Phase.
+
+PROPOSED  (1) Backs of lanes_stay_ways.bend and of lanes_lane.bend: Knows without the clause Stays(Phase.code). One way: Knows.base with all the other clauses, Knows = Knows.base and Stays(Phase.code), Backs has Knows.base.
+          (2) lanes_away_law.bend: Ag.Still(Phase.code) goes from Ran to Turns, the lane that works.
+          Back.at gets a weaker premise by it. By reading, its proof does not need the clause: see the last step of Park.pass.
+        Works, Over and Resumes have the same text as now.
