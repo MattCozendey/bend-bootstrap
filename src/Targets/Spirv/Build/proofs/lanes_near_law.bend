@@ -82,7 +82,7 @@ def May(+two: Nat, +vs: Vs(), +cs: Mm.Buffers) -> Data:
 def Next.may.law() -> Type:
   @+h: L.Here -> @+x: Me.St -> {L.Here.l(h) == 0n : Nat} -> M.Right(L.Here.t(h)) -> Lp.In(h) -> L.Bounds(h) -> L.Works(h, x) -> L.Works(h, x) & May(L.Here.two(h), C.St.vs(x), C.St.bs(x))
 
-# LAW, open. When the first lane is done, it offers at most 8 entries, or its last code takes them away
+# LAW (./lanes_last_may.bend). When the first lane is done, it offers at most 8 entries, or its last code takes them away
 def Last.may.law() -> Type:
   @+h: L.Here -> @+x: Me.St -> {L.Here.l(h) == 0n : Nat} -> L.Over(h, x) -> L.Over(h, x) & Gc.Alt(Low(C.St.vs(x), G.Fc()), Ed.Dropped(C.St.vs(x), C.St.bs(x)))
 

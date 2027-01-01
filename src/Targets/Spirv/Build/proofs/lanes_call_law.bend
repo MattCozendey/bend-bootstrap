@@ -81,6 +81,7 @@ import ./lanes_call_ends.bend as Ce
 import ./lanes_call_quiet.bend as Cq
 import ./lanes_boots_opened.bend as Ot
 import ./lanes_near_law.bend as Nl
+import ./lanes_last_may.bend as Lm
 import ./lanes_boots_laps.bend as Lps
 import ../../Machine/proofs/zones.bend as Zo
 import ../../Machine/proofs/together.bend as Tg
@@ -530,6 +531,6 @@ def joined(beh: Behind.law(), mays: @+k: Nat -> Nl.May.copies(k), last: Nl.Last.
         Cs.saved(tw, zs, w, ds, f30, bas, vw, quiet(g, b, k, tn, md, zs, w, rz, sz, st, ow, fi)))
 
 # LAW
-def call.law(beh: Behind.law(), mays: @+k: Nat -> Nl.May.copies(k), last: Nl.Last.may.law(), copies: @+k: Nat -> L.Turn.copies(k)) -> Mi.Call.law():
+def call.law(beh: Behind.law(), mays: @+k: Nat -> Nl.May.copies(k), copies: @+k: Nat -> L.Turn.copies(k)) -> Mi.Call.law():
   +g => +fx => +s => +b => +e => +k => +n => +size => +kk => +w0 => +k0 => +d => +o => +xs => +bs => +v => right => few => there => +p => +vs => +u => +cs => +tn => be => q => h =>
-    joined(beh, mays, last, copies, g, fx, s, b, e, k, n, size, kk, w0, k0, d, o, xs, bs, v, right, few, there, p, vs, u, cs, tn, be, q, h)
+    joined(beh, mays, Lm.last.may.law(), copies, g, fx, s, b, e, k, n, size, kk, w0, k0, d, o, xs, bs, v, right, few, there, p, vs, u, cs, tn, be, q, h)
