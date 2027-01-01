@@ -41,6 +41,10 @@ import ./lanes_shows_ends.bend as Ed
 import ./lanes_shows_runs.bend as Ru
 import ./lanes_shows_word.bend as Wd
 import ./lanes_shows_again.bend as Ag
+import ./lanes_shows_near.bend as Nr
+import ./lanes_told_sim.bend as R
+import ./lanes_shows_count.bend as Cu
+import ../../Machine/proofs/pass_end.bend as Pe
 
 def Vs() -> Data:
   List<&2, U32>
@@ -129,3 +133,28 @@ def pair.end(+d: Sh.Code, +l: Nat, +two: Nat, +j: Nat, +vs: Vs(), +v: Bs(), +bs:
       pair.close(d, l, two, j, vs, v, bs, ws, us, cs, m, m2, ds, es, out.sized(two, ws, m, q1), eo, td, re, Ru.view.of(l, two, vs, v, bs, se), Ru.view.of(l, two, vs, u, ds, sd),
         saved.is(Lc.Quiet.code(), l, two, vs, v, bs, ws, m, cs, xs, us, rs, saved(Lc.Quiet.code(), l, two, vs, v, bs, ws, m, cs, {==}, se, rv, r, q1, sm)),
         saved(G.Seq(d, Lc.Quiet.code()), l, two, vs, v, bs, ws, m2, es, ok, se, Ag.seq(d, Lc.Quiet.code(), vs, v, vs, u, ws, m2, rd, ru), does.seq(d, Lc.Quiet.code(), Gr.U(l), vs, bs, vs, ds, ws, es, ed, re), q2, s2))
+
+def pair.does(+d: Sh.Code, +l: Nat, +two: Nat, +j: Nat, +vs: Vs(), +v: Bs(), +bs: Bs(), +ws: Vs(), +us: Bs(), +cs: Bs(), +xs: Vs(), +m: Bs(), +m2: Bs(), +ld: {Sc.Code.is_local(d) == True{} : Bool}, +ok: {Sc.Code.is_local(G.Seq(G.Seq(d, Lc.Quiet.code()), L.Save.code())) == True{} : Bool}, +eo: {So.Out(two, ws, m2) == Wd.Told(two, j, 1, So.Out(two, ws, m)) : Bs()}, +se: V.Sees(vs, v, bs, Ko.Start(l, two), Ko.Size(two)),
+  +r: {L.Does(Lc.Quiet.code(), Gr.U(l), Me.St{vs, bs}) == Some{Me.St{ws, cs}} : Ms()}, +rs: {L.Does(L.Save.code(), Gr.U(l), Me.St{ws, cs}) == Some{Me.St{xs, us}} : Ms()}, +sm: V.Sees(ws, m, cs, Ko.Start(l, two), Ko.Size(two)), +q1: So.Quiet(two, ws, m, 0), +q2: So.Quiet(two, ws, m2, 0), +rd: J.Runs(d, vs, v, vs, Wd.Told(two, j, 1, v)),
+  +ru: J.Runs(Lc.Quiet.code(), vs, Wd.Told(two, j, 1, v), ws, m2), +rv: J.Runs(Lc.Quiet.code(), vs, v, ws, m), h: V.Ended(d, Gr.U(l), vs, bs, vs, Wd.Told(two, j, 1, v), Ko.Start(l, two), Ko.Size(two))) -> Doubles(d, l, two, j, vs, v, bs, ws, us):
+  match h:
+    case Tuple{+ds, Tuple{+ed, +sd}}:
+      pair.end(d, l, two, j, vs, v, bs, ws, us, cs, xs, m, m2, ds, ok, eo, (ld, (se, (rd, ed))), se, sd, r, rs, sm, q1, q2, ru, rv, V.does(Lc.Quiet.code(), Gr.U(l), vs, Wd.Told(two, j, 1, v), ds, ws, m2, Ko.Start(l, two), Ko.Size(two), {==}, sd, ru))
+
+def pair.runs(+d: Sh.Code, +l: Nat, +two: Nat, +b: Nat, +j: Nat, +f: Nat, +i: Nat, +t: U32, +vs: Vs(), +v: Bs(), +bs: Bs(), +ws: Vs(), +cs: Bs(), +xs: Vs(), +us: Bs(), +tj: Wd.Tells(j), +ld: {Sc.Code.is_local(d) == True{} : Bool}, +ok: {Sc.Code.is_local(G.Seq(G.Seq(d, Lc.Quiet.code()), L.Save.code())) == True{} : Bool}, +hf: {T.D(ws, G.Fc()) == Gr.U(f) : U32}, +lf: Gc.Le(f, 8n), +rw: Le.Room(ws), +fw: Tw.Is(ws, G.Fail(), 0), +pw: Gc.And(Tw.Is(ws, G.Base(), Gr.U(En.At(l, two))), Tw.Is(ws, G.Rel(), Gr.U(Ed.Lk(two)))),
+  +r: {L.Does(Lc.Quiet.code(), Gr.U(l), Me.St{vs, bs}) == Some{Me.St{ws, cs}} : Ms()}, +rs: {L.Does(L.Save.code(), Gr.U(l), Me.St{ws, cs}) == Some{Me.St{xs, us}} : Ms()}, +rd: J.Runs(d, vs, v, vs, Wd.Told(two, j, 1, v)), h: Ed.Here(l, two, b, vs, bs, v, i, t), k: Ru.Runs(l, two, t, i, vs, v, Wd.Told(two, j, 1, v), ws, cs)) -> Doubles(d, l, two, j, vs, v, bs, ws, us):
+  match pw h k:
+    case Tuple{+hb, +hr} Tuple{Tuple{+se, Tuple{+sz, Tuple{+f32, +f30}}}, Tuple{_, Tuple{Tuple{+lo, _}, Tuple{+s0, _}}}} Tuple{+p, Tuple{+g, Tuple{+zs, Tuple{Tuple{Tuple{+tp, +tg}, Tuple{+tq, +th}}, Tuple{+wi, Tuple{_, Tuple{+vw, Tuple{+ru, +rv}}}}}}}}:
+      +u = {Wd.Told(two, j, 1, v) : Bs()}
+      +sm = {(f32, f30) : Sw.Small(two)}
+      +z0 = {R.control(two, v, u, 0n, 0, Nr.sim(two, j, v, tj, sm, sz), {==}, R.low.of(two, 0n, {==}), s0) : S.Control.is(u, 0, 0)}
+      pair.does(d, l, two, j, vs, v, bs, ws, us, cs, xs, Ed.Last(p, g, t, i, v), Ed.Last(p, g, t, i, u), ld, ok, Wd.out(two, ws, p, g, t, i, v, j, 1, f, hf, lf, f30, sz, tj, lo, wi, tp, tg), se, r, rs, (f32, (hb, vw)),
+        last.quiet(two, ws, t, i, p, g, v, sm, sz, rw, fw, hr, lo, wi, s0, tp, tg), last.quiet(two, ws, t, i, p, g, u, sm, Nr.sized(two, j, v, tj, sz), rw, fw, hr, lo, wi, z0, tq, th), rd, ru, rv, V.does(d, Gr.U(l), vs, v, bs, vs, u, Ko.Start(l, two), Ko.Size(two), ld, se, rd))
+
+# LEMMA. c: how many frames the lane watches
+def pair(+d: Sh.Code, +l: Nat, +two: Nat, +b: Nat, +j: Nat, +c: Nat, +i: Nat, +t: U32, +vs: Vs(), +v: Bs(), +bs: Bs(), +ws: Vs(), +cs: Bs(), +xs: Vs(), +us: Bs(), +tj: Wd.Tells(j), +ld: {Sc.Code.is_local(d) == True{} : Bool}, +ok: {Sc.Code.is_local(G.Seq(G.Seq(d, Lc.Quiet.code()), L.Save.code())) == True{} : Bool}, fc: Cu.Few(ws), +e: En.Ended(l, two, b, vs, bs, ws, cs), +fa: Tw.Is(vs, G.Fail(), 0),
+  +he: Tw.Is(vs, G.Ent(), Gr.U(c)), +lc: Gc.Le(c, 24n), +r: {L.Does(Lc.Quiet.code(), Gr.U(l), Me.St{vs, bs}) == Some{Me.St{ws, cs}} : Ms()}, +rs: {L.Does(L.Save.code(), Gr.U(l), Me.St{ws, cs}) == Some{Me.St{xs, us}} : Ms()}, +rd: J.Runs(d, vs, v, vs, Wd.Told(two, j, 1, v)), +h: Ed.Here(l, two, b, vs, bs, v, i, t)) -> Doubles(d, l, two, j, vs, v, bs, ws, us):
+  match fc e h:
+    case Tuple{+f, Tuple{+hf, Tuple{+ff, +lf}}} Tuple{_, Tuple{_, Tuple{_, Tuple{_, +rn}}}} Tuple{_, Tuple{Tuple{+rm, _}, Tuple{Tuple{_, +ai}, _}}}:
+      pair.runs(d, l, two, b, j, f, i, t, vs, v, bs, ws, cs, xs, us, tj, ld, ok, hf, lf, Pe.room(Pe.End(), Gr.U(l), vs, bs, ws, cs, rm, rn), En.var.after(l, two, b, vs, bs, ws, cs, G.Fail(), 0, e, {==}, fa), Ed.placed.base(l, two, b, ws, En.placed.after(l, two, b, vs, bs, ws, cs, e)), r, rs, rd, h,
+        Ru.runs(l, two, c, f, t, i, vs, v, Wd.Told(two, j, 1, v), bs, ws, cs, rm, ai, ff, lf, Nr.near(l, two, b, c, j, t, i, vs, v, bs, tj, he, lc, h), rn))
