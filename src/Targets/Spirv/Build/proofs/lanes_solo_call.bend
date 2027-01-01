@@ -140,7 +140,7 @@ def Places(g: N.Prog, +m: Words(), +x: S.Space, +v: Mm.Buffers) -> Data:
 def Space(g: N.Prog, +fx: Ss.Fix, +m: Words(), +x: S.Space) -> Data:
   match g:
     case N.Prog{_, _, +y, _, _, _}:
-      Gc.And(S.Cells.fine(y, B.One(m, x)), Gc.And(Gc.And(N.Spaces.order([S.Lane{0n, x}], y), N.Room.now(m, x, 0n)), Gc.And(N.Spaces.pages([S.Lane{0n, x}], y), Gc.And(N.Root.limits([S.Lane{0n, x}], y, fx, None{}), N.Rested(y, None{}, 0n, 0, x)))))
+      Gc.And(S.Cells.fine(y, B.One(m, x)), Gc.And(Gc.And(N.Spaces.order([S.Lane{0n, x}], y), Gc.And(N.Room.now(m, x, 0n), N.Spare.kept(y, m))), Gc.And(N.Spaces.pages([S.Lane{0n, x}], y), Gc.And(N.Root.limits([S.Lane{0n, x}], y, fx, None{}), N.Rested(y, None{}, 0n, 0, x)))))
 
 # the turn is not over at c. At Call.done the machine asks the host, and behind the input it comes to the first call of the next turn: that is no way in the call, and no way to a call of this turn
 def Live(c: Ss.Call) -> Data:

@@ -147,20 +147,20 @@ def limits(ss: List<&2, S.Lane>, ts: List<&2, S.Lane>, +y: Rt.Layout, +q: Ss.Fix
 
 def Memory.law() -> Type:
   @+g: N.Prog -> @+q: Ss.Fix -> @+l: Nat -> @+m: H.Mem() -> @+shown: H.Spots() -> @+notes: H.Spots() -> @+ss: List<&2, S.Lane> -> @+m2: H.Mem() -> @+shown2: H.Spots() -> @+notes2: H.Spots() -> @+ss2: List<&2, S.Lane> -> @+v: Mm.Buffers -> @+w: Mm.Buffers -> @+mo: U32 -> @+ck: Maybe<&2, Ss.Call> ->
-    Gc.Layout.fine(N.Prog.layout(g)) -> S.Cells.fine(N.Prog.layout(g), S.Cells{m, shown, notes, ss}) -> (@+lo: Nat -> Tu.Goes(N.Prog.layout(g), l, lo, mo, m, shown, notes, ss, m2, shown2, notes2, ss2)) -> Grows(N.Prog.layout(g), q, ck, ss, ss2) -> E.Links.same(Tu.Marks(), v, w, N.Prog.two(g)) -> Tu.Quiet(N.Prog.layout(g), notes, ss, v, w) ->
+    Gc.Layout.fine(N.Prog.layout(g)) -> S.Cells.fine(N.Prog.layout(g), S.Cells{m, shown, notes, ss}) -> (@+lo: Nat -> Tu.Goes(N.Prog.layout(g), l, lo, mo, m, shown, notes, ss, m2, shown2, notes2, ss2)) -> Grows(N.Prog.layout(g), q, ck, ss, ss2) -> Tu.Spares(ck, N.Prog.layout(g), m, m2) -> E.Links.same(Tu.Marks(), v, w, N.Prog.two(g)) -> Tu.Quiet(N.Prog.layout(g), notes, ss, v, w) ->
       N.Memory.now(g, q, S.Cells{m, shown, notes, ss}, v, mo, ck) -> N.Memory.now(g, q, S.Cells{m2, shown2, notes2, ss2}, w, mo, ck)
 
 def memory.go(+g: N.Prog, +q: Ss.Fix, +l: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +m2: H.Mem(), +shown2: H.Spots(), +notes2: H.Spots(), +ss2: List<&2, S.Lane>, +v: Mm.Buffers, +w: Mm.Buffers, +mo: U32, +ck: Maybe<&2, Ss.Call>, +fine: Gc.Layout.fine(N.Prog.layout(g)),
-  +cells: S.Cells.fine(N.Prog.layout(g), S.Cells{m, shown, notes, ss}), go: @+lo: Nat -> Tu.Goes(N.Prog.layout(g), l, lo, mo, m, shown, notes, ss, m2, shown2, notes2, ss2), gr: Grows(N.Prog.layout(g), q, ck, ss, ss2), li: E.Links.same(Tu.Marks(), v, w, N.Prog.two(g)), qu: Tu.Quiet(N.Prog.layout(g), notes, ss, v, w),
+  +cells: S.Cells.fine(N.Prog.layout(g), S.Cells{m, shown, notes, ss}), go: @+lo: Nat -> Tu.Goes(N.Prog.layout(g), l, lo, mo, m, shown, notes, ss, m2, shown2, notes2, ss2), gr: Grows(N.Prog.layout(g), q, ck, ss, ss2), sp: Tu.Spares(ck, N.Prog.layout(g), m, m2), li: E.Links.same(Tu.Marks(), v, w, N.Prog.two(g)), qu: Tu.Quiet(N.Prog.layout(g), notes, ss, v, w),
   h: N.Memory.now(g, q, S.Cells{m, shown, notes, ss}, v, mo, ck)) -> N.Memory.now(g, q, S.Cells{m2, shown2, notes2, ss2}, w, mo, ck):
   match gr h:
     case Tuple{p, r} Tuple{c, Tuple{+a, b}}:
-      (Tu.keeps()(g)(q)(l)(m)(shown)(notes)(ss)(m2)(shown2)(notes2)(ss2)(v)(w)(mo)(ck)(fine)(cells)(go)(li)(qu)(c), (pages(ss2, ss, N.Prog.layout(g), a, p), limits(ss, ss2, N.Prog.layout(g), q, ck, r, b)))
+      (Tu.keeps()(g)(q)(l)(m)(shown)(notes)(ss)(m2)(shown2)(notes2)(ss2)(v)(w)(mo)(ck)(fine)(cells)(go)(sp)(li)(qu)(c), (pages(ss2, ss, N.Prog.layout(g), a, p), limits(ss, ss2, N.Prog.layout(g), q, ck, r, b)))
 
 # LEMMA: a turn that does no more than Goes and Grows keeps the memory of the state
 def memory() -> Memory.law():
-  +g => +q => +l => +m => +shown => +notes => +ss => +m2 => +shown2 => +notes2 => +ss2 => +v => +w => +mo => +ck => +fine => +cells => go => gr => li => qu => h =>
-    memory.go(g, q, l, m, shown, notes, ss, m2, shown2, notes2, ss2, v, w, mo, ck, fine, cells, go, gr, li, qu, h)
+  +g => +q => +l => +m => +shown => +notes => +ss => +m2 => +shown2 => +notes2 => +ss2 => +v => +w => +mo => +ck => +fine => +cells => go => gr => sp => li => qu => h =>
+    memory.go(g, q, l, m, shown, notes, ss, m2, shown2, notes2, ss2, v, w, mo, ck, fine, cells, go, gr, sp, li, qu, h)
 
 # A turn without a collection
 # ---------------------------

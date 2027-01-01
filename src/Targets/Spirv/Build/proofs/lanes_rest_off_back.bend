@@ -145,13 +145,15 @@ def ground(+g0: N.Prog, +g1: N.Prog, +q: Ss.Fix, +n: H.Mem(), +s: S.Space, +o: N
     case N.Prog{_, _, _, _, _, _} f _ h:
       f(h)
 
-def check.none(g: N.Prog, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +o: Nat, h: N.Check.told(None{}, g, cs, u, o)) -> N.Check.told(None{}, g, cs, w, o):
-  Unit{}
+def check.none(g: N.Prog, cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +o: Nat, h: N.Check.told(None{}, g, cs, u, o)) -> N.Check.told(None{}, g, cs, w, o):
+  match g cs h:
+    case N.Prog{_, _, _, _, _, _} S.Cells{_, _, _, _} h0:
+      h0
 
 def memory(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +m: H.Mem(), +shown: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +k: H.Mem(), +shown2: H.Spots(), +ns2: H.Spots(), +ss2: List<&2, S.Lane>, +u: Mm.Buffers, +w: Mm.Buffers, +b: Nat, +q: Ss.Fix, +n: H.Mem(), +s: S.Space, +t: St.Turn(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, b), h: N.Memory.now(g, q, Only(n, s), u, G.Mode.off(), None{})) -> N.Memory.now(g, q, Only(n, s), w, G.Mode.off(), None{}):
   match h:
-    case Tuple{Tuple{+o, Tuple{a1, Tuple{a2, Tuple{a3, Tuple{a4, Tuple{a5, _}}}}}}, c}:
-      ((o, (ground(g, g, q, n, s, o, u, w, z => link(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, b, G.At.ground(), 0, {==}, t, z), {==}, a1), (a2, (hole(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, b, n, s, o, t, a3), (link(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, b, G.At.last(), 0, {==}, t, a4), (rests(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, b, s, o, t, a5), (Unit{}, Unit{}))))))), c)
+    case Tuple{Tuple{+o, Tuple{a1, Tuple{a2, Tuple{a3, Tuple{a4, Tuple{a5, Tuple{_, a6}}}}}}}, c}:
+      ((o, (ground(g, g, q, n, s, o, u, w, z => link(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, b, G.At.ground(), 0, {==}, t, z), {==}, a1), (a2, (hole(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, b, n, s, o, t, a3), (link(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, b, G.At.last(), 0, {==}, t, a4), (rests(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, b, s, o, t, a5), (Unit{}, check.none(g, Only(n, s), u, w, o, a6)))))))), c)
 
 def bottom(+ps: H.Spots(), +u: Mm.Buffers, +w: Mm.Buffers, h: Se.Spots.both(Con{Se.Bottom(), ps}, u, w)) -> Se.Spots.both([Se.Bottom()], u, w):
   match h:
@@ -187,7 +189,11 @@ def last(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spot
     case Tuple{_, Tuple{_, Tuple{Tuple{Tuple{f, _}, _}, _}}}:
       Rm.last(N.Prog.layout(g), m, shown, ns, ss, f)
 
-def forms(+i: Far(), +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +m: H.Mem(), +shown: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +k: H.Mem(), +shown2: H.Spots(), +ns2: H.Spots(), +ss2: List<&2, S.Lane>, +u: Mm.Buffers, +w: Mm.Buffers, +q: Ss.Fix, +r: U32, +e: U32, +a: S.All, +b: Nat, +hr: S.Yes(U32.is_lt(r, 2)), +nz: No(Nat.is_eq(0n, l)), +st: Re.Step(g, l, rs, ls, gone, S.Cells{m, shown, ns, ss}, S.Cells{k, shown2, ns2, ss2}, u, w), +mi: Re.Links.miss(ls), +ot: N.Others.past(N.Prog.layout(g), b, S.Cells{k, shown2, ns2, ss2}), +t: St.Turn(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, b),
+def others.past(+y: Rt.Layout, +b: Nat, +cs: S.Cells, h: N.Others.stood(y, b, cs)) -> N.Others.past(y, b, cs):
+  (a, _) = h
+  a
+
+def forms(+i: Far(), +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +m: H.Mem(), +shown: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +k: H.Mem(), +shown2: H.Spots(), +ns2: H.Spots(), +ss2: List<&2, S.Lane>, +u: Mm.Buffers, +w: Mm.Buffers, +q: Ss.Fix, +r: U32, +e: U32, +a: S.All, +b: Nat, +hr: S.Yes(U32.is_lt(r, 2)), +nz: No(Nat.is_eq(0n, l)), +st: Re.Step(g, l, rs, ls, gone, S.Cells{m, shown, ns, ss}, S.Cells{k, shown2, ns2, ss2}, u, w), +mi: Re.Links.miss(ls), +ot: N.Others.stood(N.Prog.layout(g), b, S.Cells{k, shown2, ns2, ss2}), +t: St.Turn(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, b),
   h: Gc.Alt(Hp.Ex(Ss.Call, c => Gc.And({N.All.halt(a) == N.Alone(c, N.All.check(a)) : S.All}, Gc.And(St.Halted(i, g, q, c, N.All.check(a), b, S.Cells{m, shown, ns, ss}, u), S.Link.is(u, N.Prog.two(g), G.At.mode(), G.Mode.stop())))),
     Hp.Ex(Ss.Call, c => Gc.And({S.All.back(a) == N.Alone(c, None{}) : S.All}, Gc.And({N.All.check(a) == Some{c} : Maybe<&2, Ss.Call>}, Gc.And(Gc.And(N.Root.aside.far(i, g, q, U32.inc(e), c, b, u), Gc.And(N.Board.now(u, N.Prog.two(g), r, U32.inc(e), N.All.tasks(N.Alone(c, None{})), 0n), N.Lined(u, N.Prog.two(g), r, U32.inc(e), 0n))), S.Link.is(u, N.Prog.two(g), G.At.mode(), G.Mode.off())))))))
   -> N.Root.stood.far(i, g, q, r, e, a, S.Cells{k, shown2, ns2, ss2}, w):
@@ -201,4 +207,4 @@ def forms(+i: Far(), +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +g
 def program(+i: Far(), +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), cs: S.Cells, cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +q: Ss.Fix, +r: U32, +e: U32, +a: S.All, +hr: S.Yes(U32.is_lt(r, 2)), +ne: No(Nat.is_eq(l, 0n)), +nz: No(Nat.is_eq(0n, l)), +st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +mi: Re.Links.miss(ls), +c1: P.Cover(Re.Own.spans(N.Cells.lanes(cs2), l, N.Prog.layout(g)), Ap.app(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g)), gone)), +re: N.Cells.real(N.Prog.layout(g), u, cs), h: N.Root.stood.far(i, g, q, r, e, a, cs, u)) -> N.Root.stood.far(i, g, q, r, e, a, cs2, w):
   match cs cs2 st c1 re h:
     case S.Cells{+m, +shown, +ns, +ss} S.Cells{+k, +shown2, +ns2, +ss2} +st +c1 +re Tuple{+b, Tuple{+ot, f}}:
-      forms(i, g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, q, r, e, a, b, hr, nz, st, mi, St.past(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, b, ne, nz, c1, ot, st), turn(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, b, ne, nz, st, re, last(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, st), ot, Hd.known(g, l, rs, ls, gone, S.Cells{m, shown, ns, ss}, S.Cells{k, shown2, ns2, ss2}, u, w, st, re)), f)
+      forms(i, g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, q, r, e, a, b, hr, nz, st, mi, St.others(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, b, ne, nz, c1, ot, st), turn(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, b, ne, nz, st, re, last(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, st), others.past(N.Prog.layout(g), b, S.Cells{m, shown, ns, ss}, ot), Hd.known(g, l, rs, ls, gone, S.Cells{m, shown, ns, ss}, S.Cells{k, shown2, ns2, ss2}, u, w, st, re)), f)

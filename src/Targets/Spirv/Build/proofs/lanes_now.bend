@@ -551,9 +551,9 @@ def Lane.apart(+l: Nat, +y: Rt.Layout, c: S.Cells) -> List<&2, Gc.Spot>:
     case S.Cells{_, +shown, +notes, +ss}:
       List.append(&2, Gc.Spot, shown, List.append(&2, Gc.Spot, notes, S.Spaces.spans(P.Lanes.less(ss, l), y)))
 
-# and with the bottom frame
+# and with the bottom frame, and the word Spare.kept: no block writes it, only the turns that note a fork or take a value away
 def Lane.others(+l: Nat, +y: Rt.Layout, +c: S.Cells) -> List<&2, Gc.Spot>:
-  Con{Gc.Spot{2n, 2n}, Lane.apart(l, y, c)}
+  Con{Gc.Spot{2n, 2n}, Con{Gc.Spot{Nat.sub(Rt.Layout.start(y), 1n), 1n}, Lane.apart(l, y, c)}}
 
 def Words.last(ws: List<&2, Nt.Wd>, w: Nt.Wd) -> Nt.Wd:
   match ws:
@@ -1723,11 +1723,15 @@ def Root.room(ck: Maybe<&2, Ss.Call>, ss: List<&2, S.Lane>, +y: Rt.Layout, +two:
     case _ _:
       Unit
 
-# the buffer has the words of the checkpoint, from the old space of one lane up to its top t: the way back reads the words of its call there
+# The last word before the first nursery of one lane: with the first lane alone a collection keeps 40 frames, 24 fewer than 64. In the modes many and stop it is 0, and there is a checkpoint then
+def Spare.kept(+y: Rt.Layout, +m: List<&2, Nt.Wd>) -> Data:
+  {Nt.Mem.get(m, Nat.sub(Rt.Layout.start(y), 1n)) == Nt.Wd.num{24n} : Nt.Wd}
+
+# the buffer has the words of the checkpoint, from the old space of one lane up to its top t: the way back reads the words of its call there. Without a checkpoint: Spare.kept
 def Check.told(ck: Maybe<&2, Ss.Call>, g: Prog, cs: S.Cells, +v: Mm.Buffers, +b: Nat) -> Data:
   match ck g cs:
-    case None{} _ _:
-      Unit
+    case None{} Prog{_, _, +y, _, _, _} S.Cells{+m, _, _, _}:
+      Spare.kept(y, m)
     case Some{_} Prog{_, +n, +y, _, +two, +ms} S.Cells{+m, _, _, _}:
       Hp.Ex(Nat, t => Gc.And(S.Link.is(v, two, U32.add(G.At.back(), 4), S.Bytes(t)), Gc.And(Gc.Le(t, b), Lw.Words(Hp.Mem.words(Nat.sub(t, Rt.Layout.old(y)), m, Rt.Layout.old(y)), n, ms, v, 1, Rt.Layout.old(y)))))
 
@@ -2172,9 +2176,13 @@ def Root.walk.far(+i: Maybe<&2, Far>, +g: Prog, +e: U32, +c: Ss.Call, +cs: S.Cel
 def Root.aside.far(+i: Maybe<&2, Far>, +g: Prog, +q: Ss.Fix, +e: U32, +c: Ss.Call, +b: Nat, +bs: Mm.Buffers) -> Data:
   Hp.Ex(List<&2, Nt.Wd>, m => Hp.Ex(S.Space, x => Gc.And(Gc.And(Gc.Le(List.length(&2, Nt.Wd, m), b), P.Cover(Space.cells(x), [Check.place(Prog.layout(g), b)])), Root.back.at(g, q, c, bs, m, x, Root.walk.far(i, g, e, c, S.Cells{m, Nil{}, Nil{}, [S.Lane{0n, x}]}, x, bs)))))
 
+# the others begin behind b, and b is not before the old space of one lane. The shown cells are behind its start: a helper that goes on in its call still names them
+def Others.stood(+y: Rt.Layout, +b: Nat, +cs: S.Cells) -> Data:
+  Gc.And(Others.past(y, b, cs), Gc.And(Gc.Le(Rt.Layout.old(y), b), Shown.real(Se.Cells.shown(cs), y)))
+
 # as Root.new, while others still work on the cells cs
 def Root.stood.far(+i: Maybe<&2, Far>, +g: Prog, +q: Ss.Fix, +r: U32, +e: U32, +a: S.All, +cs: S.Cells, +bs: Mm.Buffers) -> Data:
-  Hp.Ex(Nat, b => Gc.And(Others.past(Prog.layout(g), b, cs), Gc.Alt(Hp.Ex(Ss.Call, c => Gc.And({All.halt(a) == Alone(c, All.check(a)) : S.All}, Gc.And(Hp.Ex(Mm.Buffers, v => Gc.And(S.View.of(bs, 0n, Prog.two(g), v), Halts.first.far(i, g, q, c, All.check(a), b, cs, v))), S.Link.is(bs, Prog.two(g), G.At.mode(), G.Mode.stop())))),
+  Hp.Ex(Nat, b => Gc.And(Others.stood(Prog.layout(g), b, cs), Gc.Alt(Hp.Ex(Ss.Call, c => Gc.And({All.halt(a) == Alone(c, All.check(a)) : S.All}, Gc.And(Hp.Ex(Mm.Buffers, v => Gc.And(S.View.of(bs, 0n, Prog.two(g), v), Halts.first.far(i, g, q, c, All.check(a), b, cs, v))), S.Link.is(bs, Prog.two(g), G.At.mode(), G.Mode.stop())))),
     Hp.Ex(Ss.Call, c => Gc.And({S.All.back(a) == Alone(c, None{}) : S.All}, Gc.And({All.check(a) == Some{c} : Maybe<&2, Ss.Call>}, Gc.And(Gc.And(Root.aside.far(i, g, q, U32.inc(e), c, b, bs), Gc.And(Board.now(bs, Prog.two(g), r, U32.inc(e), All.tasks(Alone(c, None{})), 0n), Lined(bs, Prog.two(g), r, U32.inc(e), 0n))), S.Link.is(bs, Prog.two(g), G.At.mode(), G.Mode.off()))))))))
 
 # the lanes from 1 to k wrote their boards in the epoch e

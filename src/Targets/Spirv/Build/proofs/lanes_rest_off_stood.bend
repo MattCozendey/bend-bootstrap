@@ -104,6 +104,24 @@ def past(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spot
       +op = own.past(ss, l, y, b, m, shown, ns, nz, z1, h)
       Pa.others.past(l, ne, y, b, gone, m, shown, ns, ss, k, shown2, ns2, ss2, z1, Pa.led(y, shown2, ns2, ss2, la2), e, c1, gp, notes.past(ns, ns2, Re.New.places(ss, l, y, gone), b, Pa.app.past(Re.Own.room(ss, l, y), gone, b, rest.past(Re.Own.spans(ss, l, y), b, op), gp), q, ne2), h)
 
+# what the turn shows is in places that it had
+def real(js: H.Spots(), +ps: H.Spots(), +shown: H.Spots(), +y: Rt.Layout, +b: Nat, +old: Gc.Le(Rt.Layout.old(y), b), h: Re.Shown.new(js, ps), +p: N.Notes.past(ps, b), s: N.Shown.real(shown, y)) -> N.Shown.real(Ap.app(js, shown), y):
+  match js h:
+    case Nil{} _:
+      s
+    case Con{Gc.Spot{+a, +n}, +rest} Tuple{Tuple{o, i}, t}:
+      ((o, K.le.trans(Rt.Layout.old(y), b, a, old, Pa.in.past(ps, b, a, n, p, i))), real(rest, ps, shown, y, b, old, t, p, s))
+
+# LEMMA
+def others(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +m: H.Mem(), +shown: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +k: H.Mem(), +shown2: H.Spots(), +ns2: H.Spots(), +ss2: List<&2, S.Lane>, +u: Mm.Buffers, +w: Mm.Buffers, +b: Nat, +ne: No(Nat.is_eq(l, 0n)), +nz: No(Nat.is_eq(0n, l)), +c1: P.Cover(Re.Own.spans(ss2, l, N.Prog.layout(g)), Ap.app(Re.Own.spans(ss, l, N.Prog.layout(g)), gone)), h: N.Others.stood(N.Prog.layout(g), b, S.Cells{m, shown, ns, ss}), +st: Re.Step(g, l, rs, ls, gone, S.Cells{m, shown, ns, ss}, S.Cells{k, shown2, ns2, ss2}, u, w)) -> N.Others.stood(N.Prog.layout(g), b, S.Cells{k, shown2, ns2, ss2}):
+  match h st:
+    case Tuple{+h, Tuple{+old, +re}} Tuple{_, Tuple{_, Tuple{Tuple{Tuple{Tuple{_, Tuple{+la, _}}, _}, Tuple{Tuple{Tuple{+js, Tuple{+es, +nw}}, _}, Tuple{Tuple{_, Tuple{+had, _}}, _}}}, _}}}:
+      +y = N.Prog.layout(g)
+      +z1 = Pa.led(y, shown, ns, ss, la)
+      +gp = Pa.had.past(gone, ns, b, had, first(y, m, shown, ns, ss, b, h, z1))
+      (past(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, b, ne, nz, c1, h, st), (old, (%Equal.sym(H.Spots(), shown2, Ap.app(js, shown), es) : N.Shown.real(_, y);
+        real(js, Re.New.places(ss, l, y, gone), shown, y, b, old, nw, Pa.app.past(Re.Own.room(ss, l, y), gone, b, rest.past(Re.Own.spans(ss, l, y), b, own.past(ss, l, y, b, m, shown, ns, nz, z1, h)), gp), re))))
+
 # The program stops
 # -----------------
 

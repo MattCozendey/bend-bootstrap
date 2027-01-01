@@ -4,7 +4,7 @@
 # These are the runs of ../../Native/impl.bend with one difference: a load has no word, and a store or a new cell is wrong, outside of the places of the lane. For a program (Own.all) every place is one of its own.
 # So a run here that has a result is the same run there, and each word that it loads, stores or makes is in one of these places. They are said by the address alone:
 #
-#   LOADS (Ok)       the lane's own words, the shown cells ks, the bottom frame, the word 0
+#   LOADS (Ok)       the lane's own words, the shown cells ks, the bottom frame; never the word 0
 #   STORES (Put.ok)  the lane's own words, and no shown cell; the word 0, where an end with no memory leaves the result of the turn
 #
 # The lane's own words (Mine) begin where its nursery does, and none is in the places ts: those are apart from the nursery with its spare words and from the old space (Kept of own_heap.bend). So ts can have

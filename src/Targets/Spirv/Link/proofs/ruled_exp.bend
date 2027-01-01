@@ -61,6 +61,7 @@ import ../../Machine/proofs/may_memory.bend as Mz
 import ../../Machine/proofs/op_memory.bend as Mo
 import ./touch.bend as Tz
 import ./exp.bend as Own
+import ./ruled_keep.bend as Kq
 
 # Generated from exp.bend by handover/tools/ruled/gen.py: the same lemmas for steps that keep the rule ru (../../Machine/proofs/host/rule.bend)
 
@@ -524,7 +525,7 @@ def PutExact(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs:
   +pc2 = Own.JumpTarget(pc, Cd.Out.count(o), Cd.Out.count(r))
   Sigma<&2, &2, Nat, k => Sigma<&2, &2, Mm.Buffers, m2 => Sigma<&2, &2, U32, kc2 =>
     K.P2(L.Le(k, budget),
-      K.P2(Bl.Same3(m, m2),
+      K.P2(Kq.Same3(m, m2),
         K.P2(Own.SameMem(sp, top, bank, m, m2),
           K.P2(Own.SameRegs(m, m2),
             K.P2(Own.KeepOther(t, d, m, m2, fp),
@@ -541,7 +542,7 @@ def PutRes(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: L
   +pc2 = Own.JumpTarget(pc, Cd.Out.count(o), Cd.Out.count(r))
   Sigma<&2, &2, Nat, k => Sigma<&2, &2, Mm.Buffers, m2 => Sigma<&2, &2, U32, kc2 =>
     K.P2(L.Le(k, budget),
-      K.P2(Bl.Same3(m, m2),
+      K.P2(Kq.Same3(m, m2),
         K.P2(Own.SameMem(sp, top, bank, m, m2),
           K.P2(Own.SameRegs(m, m2),
             K.P2(Own.KeepOther(t, d, m, m2, fp),
@@ -573,7 +574,7 @@ def give.step.pack(+ru: Qr.Rule, +op: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +d: Nat, +r
   +rl: U32, +rh: U32,
   +c: Md.Cfg, +k: Nat, +m: Mm.Buffers, +m3: Mm.Buffers, +pc: U32, +acc: U32,
   +io: Sp.Streams, +most: U32,
-  +hk: L.Le(k, 1n), +s3: Bl.Same3(m, m3), +s1: Own.SameMem(Fr.Depth(cs), top, bank, m, m3), +sr: Own.SameRegs(m, m3),
+  +hk: L.Le(k, 1n), +s3: Kq.Same3(m, m3), +s1: Own.SameMem(Fr.Depth(cs), top, bank, m, m3), +sr: Own.SameRegs(m, m3),
   +ko: Own.KeepOther(top, d, m, m3, Fr.Fp(Fr.Depth(cs), top, bank)),
   hi3: Sp.Inv(n, top, two, s, vs, cs, bank, m3),
   hh3: W.Holds(m3, 0, St.At(Nat.add(d, Fr.Fp(Fr.Depth(cs), top, bank))), rl, rh),
@@ -601,7 +602,7 @@ def give.step.put(+ru: Qr.Rule, +op: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +d: Nat, +r:
   +xl: U32, +xh: U32, +yl: U32, +yh: U32, oo: Qo.Seen(ru, op, x, y, xl, xh, yl, yh), +rl: U32, +rh: U32,
   +c: Md.Cfg, +k: Nat, +m: Mm.Buffers, +m2: Mm.Buffers, +ws: List<&2, Lo.Low>, +pc: U32, +kc: U32, +acc: U32,
   +left: U32, +b: Nat, +ts: List<&2, Sv.Spirv.Round>, +io: Sp.Streams, +most: U32,
-  +hk: L.Le(k, 1n), +s3_1: Bl.Same3(m, m2), +s1_1: Own.SameMem(Fr.Depth(cs), top, bank, m, m2), +sr_1: Own.SameRegs(m, m2),
+  +hk: L.Le(k, 1n), +s3_1: Kq.Same3(m, m2), +s1_1: Own.SameMem(Fr.Depth(cs), top, bank, m, m2), +sr_1: Own.SameRegs(m, m2),
   +kb_1: Own.KeepBelow(top, m, m2, Fr.Fp(Fr.Depth(cs), top, bank)),
   +lw: Lo.Lows(ws, m, m2),
   +bounds: Sp.ScratchBounds(St.State.regs(s), vs, cs, d, top),
@@ -636,8 +637,8 @@ def give.step.put(+ru: Qr.Rule, +op: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +d: Nat, +r:
   +at3 = Qr.going(ru, Sure.Steps(ru, k, c, most), left, two, pc, U32.from_nat(fp), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), acc, m2, U32.add(pc, 4), U32.from_nat(fp), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), acc, m3, b, ts, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most, up,
     (Qo.fine(ru, Ma.Op.number(op), two, pc, U32.from_nat(fp), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), acc, ee, U32.from_nat(d), x1, x2, y1, y2, m2, ins, oo(x1)(x2)(y1)(y2)(vx)(vy)),
       fturn(ws)(m2)(x1)(x2)(y1)(y2)(lw)(vx)(vy)(two)(pc)(U32.from_nat(fp))(U32.from_nat(Fr.Alt(sp, top, bank)))(U32.from_nat(sp))(acc)(ee)(U32.from_nat(d))(m3)(Qr.ins.plain(two, Qr.Rule.zo(ru), m2, pc, U32.from_nat(fp), Ma.Op.number(op), ee, U32.from_nat(d), x1, x2, y1, y2, ins))(hp2)(Ms.local.puts(m2, top, two, sp, bank, d, Sp.inv.r4(n, top, two, s, vs, cs, bank, m2, hi2), Sp.inv.room(n, top, two, s, vs, cs, bank, m2, hi2), hsp, hd))))
-  +s3_2 = Bl.same3.put(m2, 0, St.At(Nat.add(d, fp)), rl, rh, m3, hp, {==})
-  +s3 = Bf.trans(3, m3, m2, m, s3_2, s3_1)
+  +s3_2 = Kq.local(n, top, two, s, vs, cs, bank, d, m2, rl, rh, m3, hp, hi2, hsp, hd)
+  +s3 = Kq.trans(m3, m2, m, s3_2, s3_1)
   +hr2 = Sp.inv.room(n, top, two, s, vs, cs, bank, m2, hi2)
   +s1 = Own.same_mem.trans(sp, top, bank, m, m2, m3, s1_1, Own.same_mem.put(m2, m3, sp, top, bank, d, rl, rh, hp, hr2, hsp, hd))
   +hfd = Fr.room.fits(m2, top, Nat.add(d, fp), hr2, hlt_end)
@@ -649,7 +650,7 @@ def give.step.put(+ru: Qr.Rule, +op: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +d: Nat, +r:
   +hh3 = W.puts.there(m2, 0, St.At(Nat.add(d, fp)), rl, rh, m3, St.at.ne.next(Nat.add(d, fp), hfd), hp)
   give.step.pack(ru, op, x, y, d, r, n, top, two, s, vs, cs, bank, rl, rh, c, k, m, m3, pc, acc, io, most,
     hk, s3, s1, sr, ko, hi3, hh3, at3,
-    Own.peel.give(op, x, y, d, r)(n)(m3)(pc)(kc)(Bl.block.same3(Own.Out.xs(Cd.Give(op, x, y, d, r)), n, m, m3, pc, kc, s3, hb)))
+    Own.peel.give(op, x, y, d, r)(n)(m3)(pc)(kc)(Kq.block(Own.Out.xs(Cd.Give(op, x, y, d, r)), n, m, m3, pc, kc, s3, hb)))
 
 def give.step.woke(+ru: Qr.Rule, +op: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +d: Nat, +r: Cd.Out,
   +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
@@ -680,7 +681,7 @@ def give.step.woke(+ru: Qr.Rule, +op: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +d: Nat, +r
   +hr = Sp.inv.room(n, top, two, s, vs, cs, bank, m, hi)
   +sp = Fr.Depth(cs)
   +fp = Fr.Fp(sp, top, bank)
-  +s3_1 = Bl.same3.low(ws, m, m2, lw)
+  +s3_1 = Kq.low(ws, m, m2, lw)
   +s1_1 = Own.same_mem.low(ws, m, m2, sp, top, bank, lw, er5, hr, hsp)
   +sr_1 = Own.same_regs.low(ws, m, m2, lw)
   +kb_1 = Own.keep.low(ws, m, m2, sp, top, bank, lw, hr, hsp)
@@ -690,7 +691,7 @@ def give.step.woke(+ru: Qr.Rule, +op: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +d: Nat, +r
   +rmx2 = ref.match.low(ru, x, n, ws, m, m2, sp, top, bank, xl, xh, lw, hr, hsp, rbx, rmx)
   +rmy2 = ref.match.low(ru, y, n, ws, m, m2, sp, top, bank, yl, yh, lw, hr, hsp, rby, rmy)
   +o = Cd.Give(op, x, y, d, r)
-  +hb2 = Bl.block.same3(Own.Out.xs(o), n, m, m2, pc, kc, s3_1, hb)
+  +hb2 = Kq.block(Own.Out.xs(o), n, m, m2, pc, kc, s3_1, hb)
   +hb2_c : Bl.Block(Con{Cd.Instr{op, x, y, 0, Cd.Word32.k{U32.from_nat(d)}}, Own.Out.xs(r)}, n, m2, pc, kc) =
     (%Equal.trans(List<&2, Cd.Instr>, Own.Out.xs(o), Own.Out.xs(Cd.Put(op, x, y, d, r)), Con{Cd.Instr{op, x, y, 0, Cd.Word32.k{U32.from_nat(d)}}, Own.Out.xs(r)},
       Own.out.xs.uses(Cd.Put(op, x, y, d, r), d), Own.out.xs.ins(r, Cd.Instr{op, x, y, 0, Cd.Word32.k{U32.from_nat(d)}})) : Bl.Block(_, n, m2, pc, kc); hb2)
@@ -755,7 +756,7 @@ def JumpRes(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: 
   +fp = Fr.Fp(sp, top, bank)
   Sigma<&2, &2, Nat, k => Sigma<&2, &2, Mm.Buffers, m2 =>
     K.P2(L.Le(k, budget),
-      K.P2(Bl.Same3(m, m2),
+      K.P2(Kq.Same3(m, m2),
         K.P2(Own.SameMem(sp, top, bank, m, m2),
           K.P2(Own.SameRegs(m, m2),
             K.P2(Own.KeepBelow(top, m, m2, fp),
@@ -766,7 +767,7 @@ def go.step.dec(+ru: Qr.Rule, +k_tgt: U32, +r: Cd.Out,
   +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +c: Md.Cfg, +k: Nat, +m: Mm.Buffers, +m2: Mm.Buffers, +pc: U32, +acc: U32,
   +left: U32, +b: Nat, +ts: List<&2, Sv.Spirv.Round>, +io: Sp.Streams, +most: U32,
-  +hk: L.Le(k, 1n), +s3: Bl.Same3(m, m2), +s1: Own.SameMem(Fr.Depth(cs), top, bank, m, m2), +sr: Own.SameRegs(m, m2),
+  +hk: L.Le(k, 1n), +s3: Kq.Same3(m, m2), +s1: Own.SameMem(Fr.Depth(cs), top, bank, m, m2), +sr: Own.SameRegs(m, m2),
   +kb: Own.KeepBelow(top, m, m2, Fr.Fp(Fr.Depth(cs), top, bank)),
   hi2: Sp.Inv(n, top, two, s, vs, cs, bank, m2),
   up: Aw.Up(Sure.Steps(ru, k, c, most), m2, left, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Alt(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Depth(cs)), two, acc, b, Sp.Rest(ts, io)),
@@ -816,13 +817,13 @@ def go.step.woke(+ru: Qr.Rule, +k_tgt: U32, +r: Cd.Out,
   +hr = Sp.inv.room(n, top, two, s, vs, cs, bank, m, hi)
   +sp = Fr.Depth(cs)
   +fp = Fr.Fp(sp, top, bank)
-  +s3 = Bl.same3.low(ws, m, m2, lw)
+  +s3 = Kq.low(ws, m, m2, lw)
   +s1 = Own.same_mem.low(ws, m, m2, sp, top, bank, lw, er5, hr, hsp)
   +sr = Own.same_regs.low(ws, m, m2, lw)
   +kb = Own.keep.low(ws, m, m2, sp, top, bank, lw, hr, hsp)
   +hi2 = Sp.inv.low(n, top, two, s, vs, cs, bank, ws, m, m2, lw, hgs, hvs, hsp, calm2, hi)
   +o = Cd.Go(k_tgt, r)
-  +hb2 = Bl.block.same3(Own.Out.xs(o), n, m, m2, pc, kc, s3, hb)
+  +hb2 = Kq.block(Own.Out.xs(o), n, m, m2, pc, kc, s3, hb)
   +hb2_c : Bl.Block(Con{Cd.Instr{Ma.Op.go{}, Cd.Ref.any{}, Cd.Ref.any{}, 0, Cd.Far(k_tgt, r)}, Own.Out.xs(r)}, n, m2, pc, kc) =
     (%Own.out.xs.ins(r, Cd.Instr{Ma.Op.go{}, Cd.Ref.any{}, Cd.Ref.any{}, 0, Cd.Far(k_tgt, r)}) : Bl.Block(_, n, m2, pc, kc); hb2)
   go.step.dec(ru, k_tgt, r, n, top, two, s, vs, cs, bank, c, k, m, m2, pc, acc, left, b, ts, io, most,
@@ -853,7 +854,7 @@ def test.step.dec(+ru: Qr.Rule, +to: Own.TestOp, +x: Cd.Ref, +y: Cd.Ref, +k_tgt:
   +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +c: Md.Cfg, +k: Nat, +m: Mm.Buffers, +m2: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32,
   +left: U32, +b: Nat, +ts: List<&2, Sv.Spirv.Round>, +io: Sp.Streams, +most: U32,
-  +hk: L.Le(k, 1n), +s3: Bl.Same3(m, m2), +s1: Own.SameMem(Fr.Depth(cs), top, bank, m, m2), +sr: Own.SameRegs(m, m2),
+  +hk: L.Le(k, 1n), +s3: Kq.Same3(m, m2), +s1: Own.SameMem(Fr.Depth(cs), top, bank, m, m2), +sr: Own.SameRegs(m, m2),
   +kb: Own.KeepBelow(top, m, m2, Fr.Fp(Fr.Depth(cs), top, bank)),
   +heval: {Own.TestOp.eval(to, xl, xh, yl, yh) == res : Bool},
   +nax: Own.NotAny(x), +nay: Own.NotAny(y),
@@ -925,7 +926,7 @@ def test.step.woke(+ru: Qr.Rule, +to: Own.TestOp, +x: Cd.Ref, +y: Cd.Ref, +k_tgt
   +hr = Sp.inv.room(n, top, two, s, vs, cs, bank, m, hi)
   +sp = Fr.Depth(cs)
   +fp = Fr.Fp(sp, top, bank)
-  +s3 = Bl.same3.low(ws, m, m2, lw)
+  +s3 = Kq.low(ws, m, m2, lw)
   +s1 = Own.same_mem.low(ws, m, m2, sp, top, bank, lw, er5, hr, hsp)
   +sr = Own.same_regs.low(ws, m, m2, lw)
   +kb = Own.keep.low(ws, m, m2, sp, top, bank, lw, hr, hsp)
@@ -933,7 +934,7 @@ def test.step.woke(+ru: Qr.Rule, +to: Own.TestOp, +x: Cd.Ref, +y: Cd.Ref, +k_tgt
   +rmx2 = ref.match.low(ru, x, n, ws, m, m2, sp, top, bank, xl, xh, lw, hr, hsp, rbx, rmx)
   +rmy2 = ref.match.low(ru, y, n, ws, m, m2, sp, top, bank, yl, yh, lw, hr, hsp, rby, rmy)
   +o = Cd.Test(Own.TestOp.op(to), x, y, k_tgt, r)
-  +hb2 = Bl.block.same3(Own.Out.xs(o), n, m, m2, pc, kc, s3, hb)
+  +hb2 = Kq.block(Own.Out.xs(o), n, m, m2, pc, kc, s3, hb)
   +hb2_c : Bl.Block(Con{Cd.Instr{Own.TestOp.op(to), x, y, 0, Cd.Far(k_tgt, r)}, Own.Out.xs(r)}, n, m2, pc, kc) =
     (%Own.out.xs.ins(r, Cd.Instr{Own.TestOp.op(to), x, y, 0, Cd.Far(k_tgt, r)}) : Bl.Block(_, n, m2, pc, kc); hb2)
   test.step.dec(ru, to, x, y, k_tgt, r, res, n, top, two, s, vs, cs, bank, xl, xh, yl, yh, c, k, m, m2, pc, kc, acc, left, b, ts, io, most,
@@ -1034,7 +1035,7 @@ def steps.add(+ru: Qr.Rule, a: Nat, +b: Nat, +c: Md.Cfg, +most: U32) -> {Sure.St
 def jump.seq.of(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +pc2: U32, +b1: Nat, +b2: Nat, +c: Md.Cfg, +k1: Nat, +m: Mm.Buffers, +m1: Mm.Buffers, +acc: U32,
   +io: Sp.Streams, +most: U32,
-  +hk1: L.Le(k1, b1), +s3_1: Bl.Same3(m, m1), +s1_1: Own.SameMem(Fr.Depth(cs), top, bank, m, m1), +sr_1: Own.SameRegs(m, m1),
+  +hk1: L.Le(k1, b1), +s3_1: Kq.Same3(m, m1), +s1_1: Own.SameMem(Fr.Depth(cs), top, bank, m, m1), +sr_1: Own.SameRegs(m, m1),
   +kb_1: Own.KeepBelow(top, m, m1, Fr.Fp(Fr.Depth(cs), top, bank)),
   r2: JumpRes(ru, n, top, two, s, vs, cs, bank, pc2, b2, Sure.Steps(ru, k1, c, most), m1, acc, io, most)) ->
   JumpRes(ru, n, top, two, s, vs, cs, bank, pc2, Nat.add(b1, b2), c, m, acc, io, most):
@@ -1050,7 +1051,7 @@ def jump.seq.of(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +
   +fp = Fr.Fp(sp, top, bank)
   (Nat.add(k1, k2), (m2,
     (Li.le([k1, b1, k2, b2], [Li.Two{Li.E.v{0n}, Li.E.v{1n}}, Li.Two{Li.E.v{2n}, Li.E.v{3n}}], Li.E.a{Li.E.v{0n}, Li.E.v{2n}}, Li.E.a{Li.E.v{1n}, Li.E.v{3n}}, (hk1, (hk2, Unit{})), {==}),
-     (Bf.trans(3, m2, m1, m, s3_2, s3_1),
+     (Kq.trans(m2, m1, m, s3_2, s3_1),
       (Own.same_mem.trans(sp, top, bank, m, m1, m2, s1_1, s1_2),
        (Own.same_regs.trans(m, m1, m2, sr_1, sr_2),
         (Own.keep.below.trans(top, m, m1, m2, fp, kb_1, kb_2),
@@ -1062,7 +1063,7 @@ def jump.seq(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs:
   +pc1: U32, +pc2: U32, +b1: Nat, +b2: Nat, +c: Md.Cfg, +m: Mm.Buffers, +acc: U32, +io: Sp.Streams, +most: U32,
   r1: JumpRes(ru, n, top, two, s, vs, cs, bank, pc1, b1, c, m, acc, io, most),
   f2: @+k1: Nat -> @+m1: Mm.Buffers ->
-    Bl.Same3(m, m1) -> Own.Same1(m, m1) -> Own.SameRegs(m, m1) -> Own.KeepBelow(top, m, m1, Fr.Fp(Fr.Depth(cs), top, bank)) ->
+    Kq.Same3(m, m1) -> Own.Same1(m, m1) -> Own.SameRegs(m, m1) -> Own.KeepBelow(top, m, m1, Fr.Fp(Fr.Depth(cs), top, bank)) ->
     Sp.Inv(n, top, two, s, vs, cs, bank, m1) ->
     Sp.InFrame(Sure.Steps(ru, k1, c, most), m1, pc1, Fr.Depth(cs), top, bank, two, acc, io) ->
     JumpRes(ru, n, top, two, s, vs, cs, bank, pc2, b2, Sure.Steps(ru, k1, c, most), m1, acc, io, most)) ->
@@ -1109,7 +1110,7 @@ def steps.put(+ru: Qr.Rule, ss: List<&2, Cd.Step>, +h: U32, +k_tgt: U32, +r: Cd.
         (%Equal.sym(Bool, res, True{}, et) : {Own.JumpTarget(pc, Cd.Out.count(r), Bool.pick(U32, _, h, k_tgt)) == pc : U32};
          %Equal.sym(U32, h, Cd.Out.count(r), eh) : {Own.JumpTarget(pc, Cd.Out.count(r), _) == pc : U32};
          Own.jump.refl(pc, Cd.Out.count(r)))
-      (0n, (m, ({==}, ({==}, (Own.same_mem.refl(sp, top, bank, m), (Own.same_regs.refl(m), (Own.keep.refl(top, m, fp), (hi,
+      (0n, (m, ({==}, (Kq.refl(m), (Own.same_mem.refl(sp, top, bank, m), (Own.same_regs.refl(m), (Own.keep.refl(top, m, fp), (hi,
         (%Equal.sym(U32, Own.JumpTarget(pc, Cd.Out.count(r), Bool.pick(U32, res, h, k_tgt)), pc, epc) :
           Sp.At(c, m, _, U32.from_nat(fp), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), two, acc, io); at)))))))))
     case Con{Cd.Step.need{+op, +x, +y}, +rest} Tuple{True{}, Tuple{Tuple{+to, Tuple{+xl, Tuple{+xh, Tuple{+yl, Tuple{+yh, Tuple{+eo, Tuple{+hev1t, Tuple{+nax, Tuple{+nay, Tuple{+hc, Tuple{+rbx, Tuple{+rby, Tuple{rmx, rmy}}}}}}}}}}}}}, hrest_t}} +hb0:
@@ -1126,7 +1127,7 @@ def steps.put(+ru: Qr.Rule, ss: List<&2, Cd.Step>, +h: U32, +k_tgt: U32, +r: Cd.
          Own.jump.step(pc, Cd.Out.count(rs), Bool.pick(U32, res, h, k_tgt)))
       jump.seq(ru, n, top, two, s, vs, cs, bank, U32.add(pc, 4), Own.JumpTarget(pc, Cd.Out.count(cur), Bool.pick(U32, res, h, k_tgt)), 2n, Nat.double(List.length(&2, Cd.Step, rest)), c, m, acc, io, most, r1,
         +k1 => +m1 => s3_1 => s1_1 => sr_1 => kb_1 => hi1 => at1 =>
-          +hb_cur1 = Bl.block.same3(Own.Out.xs(cur), n, m, m1, pc, kc, s3_1, hb0)
+          +hb_cur1 = Kq.block(Own.Out.xs(cur), n, m, m1, pc, kc, s3_1, hb0)
           +hb_c1 : Bl.Block(Con{Cd.Instr{op, x, y, 0, Cd.Far(k_tgt, rs)}, Own.Out.xs(rs)}, n, m1, pc, kc) =
             (%Own.out.xs.ins(rs, Cd.Instr{op, x, y, 0, Cd.Far(k_tgt, rs)}) : Bl.Block(_, n, m1, pc, kc); hb_cur1)
           +hb_rs1 = Own.block.ins.tail(op, x, y, 0, Cd.Far(k_tgt, rs), rs, n, m1, pc, kc, hb_c1)
@@ -1178,7 +1179,7 @@ def steps.put(+ru: Qr.Rule, ss: List<&2, Cd.Step>, +h: U32, +k_tgt: U32, +r: Cd.
          Own.jump.step(pc, Cd.Out.count(rs), Bool.pick(U32, res, h, k_tgt)))
       jump.seq(ru, n, top, two, s, vs, cs, bank, U32.add(pc, 4), Own.JumpTarget(pc, Cd.Out.count(cur), Bool.pick(U32, res, h, k_tgt)), 2n, Nat.double(List.length(&2, Cd.Step, rest)), c, m, acc, io, most, r1,
         +k1 => +m1 => s3_1 => s1_1 => sr_1 => kb_1 => hi1 => at1 =>
-          +hb_cur1 = Bl.block.same3(Own.Out.xs(cur), n, m, m1, pc, kc, s3_1, hb0)
+          +hb_cur1 = Kq.block(Own.Out.xs(cur), n, m, m1, pc, kc, s3_1, hb0)
           +hb_c1 : Bl.Block(Con{Cd.Instr{Ma.Op.no{op}, x, y, 0, Cd.Far(h, rs)}, Own.Out.xs(rs)}, n, m1, pc, kc) =
             (%Own.out.xs.ins(rs, Cd.Instr{Ma.Op.no{op}, x, y, 0, Cd.Far(h, rs)}) : Bl.Block(_, n, m1, pc, kc); hb_cur1)
           +hb_rs1 = Own.block.ins.tail(Ma.Op.no{op}, x, y, 0, Cd.Far(h, rs), rs, n, m1, pc, kc, hb_c1)
@@ -1219,7 +1220,7 @@ def put.narrow(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +v
 def put_exact.seq.put.of(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +w: Nt.Wd, +d: Nat, +t: Nat, +r1: Cd.Out, +r2: Cd.Out, +o: Cd.Out, +b1: Nat, +b2: Nat,
   +c: Md.Cfg, +k1: Nat, +m: Mm.Buffers, +m1: Mm.Buffers, +pc: U32, +acc: U32, +io: Sp.Streams, +most: U32,
-  +hk1: L.Le(k1, b1), +s3_1: Bl.Same3(m, m1), +s1_1: Own.SameMem(Fr.Depth(cs), top, bank, m, m1), +sr_1: Own.SameRegs(m, m1),
+  +hk1: L.Le(k1, b1), +s3_1: Kq.Same3(m, m1), +s1_1: Own.SameMem(Fr.Depth(cs), top, bank, m, m1), +sr_1: Own.SameRegs(m, m1),
   +ko_1: Own.KeepOther(t, d, m, m1, Fr.Fp(Fr.Depth(cs), top, bank)),
   p2: PutRes(ru, n, top, two, s, vs, cs, bank, w, d, t, r2, r1, b2, Sure.Steps(ru, k1, c, most), m1, Own.JumpTarget(pc, Cd.Out.count(o), Cd.Out.count(r1)), acc, io, most)) ->
   PutRes(ru, n, top, two, s, vs, cs, bank, w, d, t, r2, o, Nat.add(b1, b2), c, m, pc, acc, io, most):
@@ -1239,7 +1240,7 @@ def put_exact.seq.put.of(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt
   +et = Own.jump.trans(pc, Cd.Out.count(o), Cd.Out.count(r1), Cd.Out.count(r2))
   (Nat.add(k1, k2), (m2, (kc2,
     (Li.le([k1, b1, k2, b2], [Li.Two{Li.E.v{0n}, Li.E.v{1n}}, Li.Two{Li.E.v{2n}, Li.E.v{3n}}], Li.E.a{Li.E.v{0n}, Li.E.v{2n}}, Li.E.a{Li.E.v{1n}, Li.E.v{3n}}, (hk1, (hk2, Unit{})), {==}),
-     (Bf.trans(3, m2, m1, m, s3_2, s3_1),
+     (Kq.trans(m2, m1, m, s3_2, s3_1),
       (Own.same_mem.trans(sp, top, bank, m, m1, m2, s1_1, s1_2),
        (Own.same_regs.trans(m, m1, m2, sr_1, sr_2),
         (Own.keep.other.trans(t, d, m, m1, m2, fp, ko_1, ko_2),
@@ -1255,7 +1256,7 @@ def put_exact.seq.put(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.St
   +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +acc: U32, +io: Sp.Streams, +most: U32,
   p1: PutExact(ru, n, top, two, s, vs, cs, bank, ml, mh, d, t, r1, o, b1, c, m, pc, acc, io, most),
   f2: @+k1: Nat -> @+m1: Mm.Buffers -> @+kc1: U32 ->
-    Bl.Same3(m, m1) -> Own.Same1(m, m1) -> Own.SameRegs(m, m1) -> Own.KeepOther(t, d, m, m1, Fr.Fp(Fr.Depth(cs), top, bank)) ->
+    Kq.Same3(m, m1) -> Own.Same1(m, m1) -> Own.SameRegs(m, m1) -> Own.KeepOther(t, d, m, m1, Fr.Fp(Fr.Depth(cs), top, bank)) ->
     Sp.Inv(n, top, two, s, vs, cs, bank, m1) ->
     W.Holds(m1, 0, St.At(Nat.add(d, Fr.Fp(Fr.Depth(cs), top, bank))), ml, mh) ->
     Bl.Block(Own.Out.xs(r1), n, m1, Own.JumpTarget(pc, Cd.Out.count(o), Cd.Out.count(r1)), kc1) ->
@@ -1282,7 +1283,7 @@ def jump.then.put(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State,
   +ht: Li.Le(t, top),
   jr: JumpRes(ru, n, top, two, s, vs, cs, bank, Own.JumpTarget(pc, Cd.Out.count(o), Cd.Out.count(o1)), b1, c, m, acc, io, most),
   f2: @+k1: Nat -> @+m1: Mm.Buffers ->
-    Bl.Same3(m, m1) -> Own.Same1(m, m1) -> Own.SameRegs(m, m1) -> Own.KeepBelow(top, m, m1, Fr.Fp(Fr.Depth(cs), top, bank)) ->
+    Kq.Same3(m, m1) -> Own.Same1(m, m1) -> Own.SameRegs(m, m1) -> Own.KeepBelow(top, m, m1, Fr.Fp(Fr.Depth(cs), top, bank)) ->
     Sp.Inv(n, top, two, s, vs, cs, bank, m1) ->
     Sp.InFrame(Sure.Steps(ru, k1, c, most), m1, Own.JumpTarget(pc, Cd.Out.count(o), Cd.Out.count(o1)), Fr.Depth(cs), top, bank, two, acc, io) ->
     PutRes(ru, n, top, two, s, vs, cs, bank, w, d, t, r, o1, b2, Sure.Steps(ru, k1, c, most), m1, Own.JumpTarget(pc, Cd.Out.count(o), Cd.Out.count(o1)), acc, io, most)) ->
@@ -1305,7 +1306,7 @@ def put.then.jump.pack(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.S
   +c: Md.Cfg, +k1: Nat, +k2: Nat, +m: Mm.Buffers, +m2: Mm.Buffers, +pc: U32, +acc: U32,
   +io: Sp.Streams, +most: U32,
   +hk1: L.Le(k1, b1), +hk2: L.Le(k2, b2),
-  +s3: Bl.Same3(m, m2), +s1: Own.SameMem(Fr.Depth(cs), top, bank, m, m2), +sr: Own.SameRegs(m, m2),
+  +s3: Kq.Same3(m, m2), +s1: Own.SameMem(Fr.Depth(cs), top, bank, m, m2), +sr: Own.SameRegs(m, m2),
   +ko: Own.KeepOther(t, d, m, m2, Fr.Fp(Fr.Depth(cs), top, bank)),
   hi2: Sp.Inv(n, top, two, s, vs, cs, bank, m2),
   hhas2: St.Has(n, w, m2, 0, Nat.add(d, Fr.Fp(Fr.Depth(cs), top, bank))),
@@ -1326,7 +1327,7 @@ def put.then.jump.of(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.Sta
   +c: Md.Cfg, +k1: Nat, +m: Mm.Buffers, +m1: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32,
   +io: Sp.Streams, +most: U32,
   +hd: Li.Le(1n+d, top), +ht: Li.Le(t, top),
-  +hk1: L.Le(k1, b1), +s3_1: Bl.Same3(m, m1), +s1_1: Own.SameMem(Fr.Depth(cs), top, bank, m, m1), +sr_1: Own.SameRegs(m, m1),
+  +hk1: L.Le(k1, b1), +s3_1: Kq.Same3(m, m1), +s1_1: Own.SameMem(Fr.Depth(cs), top, bank, m, m1), +sr_1: Own.SameRegs(m, m1),
   +ko_1: Own.KeepOther(t, d, m, m1, Fr.Fp(Fr.Depth(cs), top, bank)),
   hhas1: St.Has(n, w, m1, 0, Nat.add(d, Fr.Fp(Fr.Depth(cs), top, bank))),
   hb: Bl.Block(Own.Out.xs(o), n, m, pc, kc),
@@ -1343,13 +1344,13 @@ def put.then.jump.of(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.Sta
   (hi2, at2) = j7
   +sp = Fr.Depth(cs)
   +fp = Fr.Fp(sp, top, bank)
-  +s3 = Bf.trans(3, m2, m1, m, s3_2, s3_1)
+  +s3 = Kq.trans(m2, m1, m, s3_2, s3_1)
   +s1 = Own.same_mem.trans(sp, top, bank, m, m1, m2, s1_1, s1_2)
   +sr = Own.same_regs.trans(m, m1, m2, sr_1, sr_2)
   +ko = Own.keep.other.trans(t, d, m, m1, m2, fp, ko_1, Own.keep.below.to.other(t, d, m1, m2, fp, Own.keep.below.mono(t, top, m1, m2, fp, ht, kb_2)))
   +hhas2 = Own.has.same_slot(n, w, m1, m2, 0, Nat.add(d, fp), Own.keep.below.at(top, d, m1, m2, fp, hd, kb_2), hhas1)
   put.then.jump.pack(ru, n, top, two, s, vs, cs, bank, w, d, t, r, o, b1, b2, c, k1, k2, m, m2, pc, acc, io, most,
-    hk1, hk2, s3, s1, sr, ko, hi2, hhas2, at2, po(n)(m2)(pc)(kc)(Bl.block.same3(Own.Out.xs(o), n, m, m2, pc, kc, s3, hb)))
+    hk1, hk2, s3, s1, sr, ko, hi2, hhas2, at2, po(n)(m2)(pc)(kc)(Kq.block(Own.Out.xs(o), n, m, m2, pc, kc, s3, hb)))
 
 def put.then.jump(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +w: Nt.Wd, +d: Nat, +t: Nat, +g: Cd.Out, +r: Cd.Out, +o: Cd.Out, +b1: Nat, +b2: Nat,
@@ -1752,7 +1753,7 @@ def field.put.packed(+ru: Qr.Rule, +s0: Nt.Special, +i: Nat, +xr: Cd.Ref, +d: Na
   +res : PutRes(ru, n, top, two, s, vs, cs, bank, w, d, top, r, o, 6n, c, m, pc, acc, io, most) =
     jump.then.put(ru, n, top, two, s, vs, cs, bank, w, d, top, cp, r, o, 2n, 4n, c, m, pc, acc, io, most, K.le.refl(top), j1,
       +k1 => +m1 => s3_1 => s1_1 => sr_1 => kb_1 => hi1 => at1 =>
-        +hb_o1 = Bl.block.same3(Own.Out.xs(o), n, m, m1, pc, kc, s3_1, hb0)
+        +hb_o1 = Kq.block(Own.Out.xs(o), n, m, m1, pc, kc, s3_1, hb0)
         +hb_c1 : Bl.Block(Con{Cd.Instr{Ma.Op.kind{}, xr, Cd.Packed(), 0, Cd.Far(Cd.Out.count(cell), cp)}, Own.Out.xs(cp)}, n, m1, pc, kc) =
           (%Own.out.xs.ins(cp, Cd.Instr{Ma.Op.kind{}, xr, Cd.Packed(), 0, Cd.Far(Cd.Out.count(cell), cp)}) : Bl.Block(_, n, m1, pc, kc); hb_o1)
         +kc1 = U32.add(kc, Bl.Mode.consts(Cd.Ref.mode(xr, U32.sub(kc, pc)), Cd.Ref.mode(Cd.Packed(), U32.add(U32.sub(kc, pc), Cd.Mode.size(Cd.Ref.mode(xr, U32.sub(kc, pc)))))))
@@ -1827,7 +1828,7 @@ def field.put.ptr.sp(+ru: Qr.Rule, +s0: Nt.Special, +i: Nat, +xr: Cd.Ref, +d: Na
       +k1 => +m1 => s3_1 => s1_1 => sr_1 => kb_1 => hi1 => at1 =>
         peel_cell = Own.peel.trans(o, cp, cell, Own.peel.test(Ma.Op.kind{}, xr, Cd.Packed(), Cd.Out.count(cell), cp),
           Own.peel.trans(cp, g, cell, Own.peel.calc(Cd.Special.field(s0, i, xr), d, g), Own.peel.go(Cd.Out.count(r), cell)))
-        +pl = peel_cell(n)(m1)(pc)(kc)(Bl.block.same3(Own.Out.xs(o), n, m, m1, pc, kc, s3_1, hb0))
+        +pl = peel_cell(n)(m1)(pc)(kc)(Kq.block(Own.Out.xs(o), n, m, m1, pc, kc, s3_1, hb0))
         +rmx1 = ref.match.keep_below(ru, xr, n, m, m1, fp, top, xl, xh, s1_1, sr_1, kb_1, rbx, rmx)
         field.put.ptr.load(ru, xr, i, d, r, Own.JumpTarget(pc, Cd.Out.count(o), Cd.Out.count(cell)), n, top, two, ws, gs, pg, cap, oks, vs, cs, bank,
           Nt.Wd.ptr{Nt.Cell.ctor{k0, cm}, dd, a, u}, w, xl, xh, Sure.Steps(ru, k1, c, most), m1, acc, io, most,
@@ -2291,7 +2292,7 @@ def NeedRes(+ru: Qr.Rule, +e: Nt.Exp, +ok: Bool, +t: Nat, +r: Cd.Out,
   Sigma<&2, &2, U32, el =>
   Sigma<&2, &2, U32, eh =>
     K.P2(L.Le(k, budget),
-      K.P2(Bl.Same3(m, m1),
+      K.P2(Kq.Same3(m, m1),
         K.P2(Own.SameMem(sp, top, bank, m, m1),
           K.P2(Own.SameRegs(m, m1),
             K.P2(Own.KeepBelow(t, m, m1, fp),
@@ -2345,7 +2346,7 @@ def need.of_put.some(+ru: Qr.Rule, +e: Nt.Exp, +ok: Bool, +t: Nat, +r: Cd.Out, +
   +eu_s = Equal.sym(Nat, Cd.Exp.next(e, ok, t), t, eu)
   +eo_s = Equal.sym(Cd.Out, Cd.Exp.need(e, ok, t, r), r, eo)
   (0n, (m, (kc, (el, (eh,
-    (K.le.of_zero(budget), ({==}, (Own.same_mem.refl(sp, top, bank, m), (Own.same_regs.refl(m), (Own.keep.refl(t, m, fp), (hi, (rew,
+    (K.le.of_zero(budget), (Kq.refl(m), (Own.same_mem.refl(sp, top, bank, m), (Own.same_regs.refl(m), (Own.keep.refl(t, m, fp), (hi, (rew,
       ((%erf_s : RefMatch(ru, _, n, m, fp, el, eh); rm),
        ((%erf_s : Own.RefBound(_, Cd.Exp.next(e, ok, t)); %eu_s : Own.RefBound(rf, _); rb_t),
         ((%erf_s : Own.NotAny(_); na),
@@ -2362,7 +2363,7 @@ def need.of_put.none.pack(+ru: Qr.Rule, +e: Nt.Exp, +ok: Bool, +t: Nat, +r: Cd.O
   +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +ew: Nt.Wd, +budget: Nat, +c: Md.Cfg, +k: Nat, +m: Mm.Buffers, +m1: Mm.Buffers, +pc: U32, +kc1: U32, +acc: U32,
   +io: Sp.Streams, +most: U32,
-  +hk: L.Le(k, budget), +s3: Bl.Same3(m, m1), +s1: Own.SameMem(Fr.Depth(cs), top, bank, m, m1), +sr: Own.SameRegs(m, m1),
+  +hk: L.Le(k, budget), +s3: Kq.Same3(m, m1), +s1: Own.SameMem(Fr.Depth(cs), top, bank, m, m1), +sr: Own.SameRegs(m, m1),
   +kb: Own.KeepBelow(t, m, m1, Fr.Fp(Fr.Depth(cs), top, bank)),
   +ht1: Li.Le(1n+t, top), +htop_r: Li.Le(Own.Out.top(r), top),
   +ep: {Cd.Exp.place(e, ok) == None{} : Maybe<&2, Cd.Ref>},
@@ -2486,7 +2487,7 @@ def need.seq.put(+ru: Qr.Rule, +e: Nt.Exp, +ok: Bool, +t: Nat, +t_out: Nat, +d: 
   +hle_out: Li.Le(t_out, t),
   nr: NeedRes(ru, e, ok, t, p, n, top, two, s, vs, cs, bank, ew, b1, c, m, pc, acc, io, most),
   f2: @+k1: Nat -> @+m1: Mm.Buffers -> @+kc1: U32 -> @+el: U32 -> @+eh: U32 ->
-    Bl.Same3(m, m1) -> Own.Same1(m, m1) -> Own.SameRegs(m, m1) ->
+    Kq.Same3(m, m1) -> Own.Same1(m, m1) -> Own.SameRegs(m, m1) ->
     Own.KeepBelow(t, m, m1, Fr.Fp(Fr.Depth(cs), top, bank)) ->
     Sp.Inv(n, top, two, s, vs, cs, bank, m1) ->
     Re.Is(n, ew, el, eh) ->
@@ -2925,7 +2926,7 @@ def exp.put.if.branch(+ru: Qr.Rule, res: Bool, +ss: List<&2, Cd.Step>, +a: Nt.Ex
       +pr = jump.then.put(ru, n, top, two, s, vs, cs, bank, w, d, t, h0, r, q0, 4n, Nat.add(Own.Exp.budget(a), 2n), c, m, pc, acc, io, most, ht_top, j1,
         +k1 => +m1 => s3_1 => _ => _ => _ => hi1 => at1 =>
           +pc1 = Own.JumpTarget(pc, Cd.Out.count(q0), Cd.Out.count(h0))
-          +pl = Own.peel.steps(ss, Cd.Out.count(h0), Cd.Out.count(m0), h0)(n)(m1)(pc)(kc)(Bl.block.same3(Own.Out.xs(q0), n, m, m1, pc, kc, s3_1, hb))
+          +pl = Own.peel.steps(ss, Cd.Out.count(h0), Cd.Out.count(m0), h0)(n)(m1)(pc)(kc)(Kq.block(Own.Out.xs(q0), n, m, m1, pc, kc, s3_1, hb))
           exp.put.if.peel_true(ru, a, b, d, t, r, pc1, n, top, two, s, vs, cs, bank, w, Sure.Steps(ru, k1, c, most), m1, acc, io, most,
             hgs, hvs_d, ht_top, hd, hsp, pl, +kc1 => hbh1 => fa0({==})(k1)(m1)(kc1)(htop_h)(hi1)(hbh1)(at1)))
       +hle_b = Li.le([Own.Exp.budget(a), Nat.max(Own.Exp.budget(a), Own.Exp.budget(b))], [Li.Two{Li.E.v{0n}, Li.E.v{1n}}],
@@ -2949,7 +2950,7 @@ def exp.put.if.branch(+ru: Qr.Rule, res: Bool, +ss: List<&2, Cd.Step>, +a: Nt.Ex
           +pc1 = Own.JumpTarget(pc, Cd.Out.count(q0), Cd.Out.count(m0))
           peel_m = Own.peel.trans(q0, h0, m0, Own.peel.steps(ss, Cd.Out.count(h0), Cd.Out.count(m0), h0),
             Own.peel.trans(h0, g0, m0, Own.peel.exp(a, d, t, g0), Own.peel.go(Cd.Out.count(r), m0)))
-          +pl = peel_m(n)(m1)(pc)(kc)(Bl.block.same3(Own.Out.xs(q0), n, m, m1, pc, kc, s3_1, hb))
+          +pl = peel_m(n)(m1)(pc)(kc)(Kq.block(Own.Out.xs(q0), n, m, m1, pc, kc, s3_1, hb))
           exp.put.if.peel_false(ru, b, d, t, r, pc1, n, top, two, s, vs, cs, bank, w, Sure.Steps(ru, k1, c, most), m1, acc, io, most,
             pl, +kc1 => hbm1 => fb0({==})(k1)(m1)(kc1)(htop_m)(hi1)(hbm1)(at1)))
       +hle_b = Li.le([Own.Exp.budget(b), Nat.max(Own.Exp.budget(a), Own.Exp.budget(b))], [Li.Two{Li.E.v{0n}, Li.E.v{1n}}],

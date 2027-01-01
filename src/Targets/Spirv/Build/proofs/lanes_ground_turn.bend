@@ -149,10 +149,31 @@ def Quiet(+y: Rt.Layout, +notes: H.Spots(), +ss: List<&2, S.Lane>, +v: Mm.Buffer
 def Marks() -> List<&2, U32>:
   Con{G.At.class(), Con{G.At.hole(), Con{G.At.last(), E.Marks()}}}
 
+# without a checkpoint the word N.Spare.kept stays. With one the first lane may be at work with the others, and then it is another
+def Spares(ck: Maybe<&2, Ss.Call>, +y: Rt.Layout, +m: H.Mem(), +m2: H.Mem()) -> Data:
+  match ck:
+    case None{}:
+      {Nt.Mem.get(m2, Nat.sub(Rt.Layout.start(y), 1n)) == Nt.Mem.get(m, Nat.sub(Rt.Layout.start(y), 1n)) : Nt.Wd}
+    case Some{_}:
+      Unit
+
+def spares.refl(ck: Maybe<&2, Ss.Call>, +y: Rt.Layout, +m: H.Mem()) -> Spares(ck, y, m, m):
+  match ck:
+    case None{}:
+      {==}
+    case Some{_}:
+      Unit{}
+
+def spares.told(g: N.Prog, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +m2: H.Mem(), +shown2: H.Spots(), +notes2: H.Spots(), +ss2: List<&2, S.Lane>, +v: Mm.Buffers, +w: Mm.Buffers, +b: Nat, sp: Spares(None{}, N.Prog.layout(g), m, m2), h: N.Check.told(None{}, g, S.Cells{m, shown, notes, ss}, v, b)) ->
+  N.Check.told(None{}, g, S.Cells{m2, shown2, notes2, ss2}, w, b):
+  match g sp h:
+    case N.Prog{_, _, +y, _, _, _} sp0 h0:
+      Equal.trans(Nt.Wd, Nt.Mem.get(m2, Nat.sub(Rt.Layout.start(y), 1n)), Nt.Mem.get(m, Nat.sub(Rt.Layout.start(y), 1n)), Nt.Wd.num{24n}, sp0, h0)
+
 # LAW: a turn that does no more than this keeps the checkpoint. lo: any word behind the hole; with a lane that comes, the word where the pieces start
 def Turn.law() -> Type:
   @+g: N.Prog -> @+q: Ss.Fix -> @+l: Nat -> @+lo: Nat -> @+m: H.Mem() -> @+shown: H.Spots() -> @+notes: H.Spots() -> @+ss: List<&2, S.Lane> -> @+m2: H.Mem() -> @+shown2: H.Spots() -> @+notes2: H.Spots() -> @+ss2: List<&2, S.Lane> -> @+v: Mm.Buffers -> @+w: Mm.Buffers -> @+mo: U32 -> @+ck: Maybe<&2, Ss.Call> -> @+b: Nat -> @+n: Nat ->
-    Gc.Layout.fine(N.Prog.layout(g)) -> S.Cells.fine(N.Prog.layout(g), S.Cells{m, shown, notes, ss}) -> Gc.Le(Nat.add(n, b), lo) -> Goes(N.Prog.layout(g), l, lo, mo, m, shown, notes, ss, m2, shown2, notes2, ss2) -> E.Links.same(Marks(), v, w, N.Prog.two(g)) -> Quiet(N.Prog.layout(g), notes, ss, v, w) ->
+    Gc.Layout.fine(N.Prog.layout(g)) -> S.Cells.fine(N.Prog.layout(g), S.Cells{m, shown, notes, ss}) -> Gc.Le(Nat.add(n, b), lo) -> Goes(N.Prog.layout(g), l, lo, mo, m, shown, notes, ss, m2, shown2, notes2, ss2) -> Spares(ck, N.Prog.layout(g), m, m2) -> E.Links.same(Marks(), v, w, N.Prog.two(g)) -> Quiet(N.Prog.layout(g), notes, ss, v, w) ->
       Checked(g, q, m, shown, notes, ss, v, mo, ck, b, n) -> Checked(g, q, m2, shown2, notes2, ss2, w, mo, ck, b, n)
 
 # Places
@@ -609,43 +630,43 @@ def room.go(ck: Maybe<&2, Ss.Call>, ss: List<&2, S.Lane>, ts: List<&2, S.Lane>, 
       (c, (E.link.move(v, w, two, G.At.class(), c, e, k), K.le.trans(Nat.add(N.Nursery.words(c), b), Nat.add(Rt.Layout.spare(y), lim), Nat.add(Rt.Layout.spare(y), lim2), r, K.le.mono(Rt.Layout.spare(y), lim, lim2, l))))
 
 def turn.of(+g: N.Prog, +q: Ss.Fix, +l: Nat, +lo: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +sh: H.Spots(), +notes2: H.Spots(), +ss2: List<&2, S.Lane>, +v: Mm.Buffers, +w: Mm.Buffers, +mo: U32, ck: Maybe<&2, Ss.Call>, +b: Nat, +n: Nat, +s: S.Space, +k: Nat, +vs: List<&2, S.Put>,
-  +fine: Gc.Layout.fine(N.Prog.layout(g)), +f: Fine(N.Prog.layout(g), shown, notes, ss), +nl: Gc.Le(Nat.add(n, b), lo), +e: Ap.Of(ss, l, s), +gv: S.Puts.in(vs, Own(N.Prog.layout(g), l, s, notes, k)), +ns: News(sh, ss, lo), +ng: Notes.go(notes2, notes, ss, lo), +lg: Lanes.go(ss2, ss, lo), +tg: Tails.go(ss2, ss, lo), +ri: Rises(ss, ss2), +st: Lone(mo, shown, Ap.app(sh, shown), notes, notes2, ss, ss2), li: E.Links.same(Marks(), v, w, N.Prog.two(g)), qu: Quiet(N.Prog.layout(g), notes, ss, v, w),
+  +fine: Gc.Layout.fine(N.Prog.layout(g)), +f: Fine(N.Prog.layout(g), shown, notes, ss), +nl: Gc.Le(Nat.add(n, b), lo), +e: Ap.Of(ss, l, s), +gv: S.Puts.in(vs, Own(N.Prog.layout(g), l, s, notes, k)), +ns: News(sh, ss, lo), +ng: Notes.go(notes2, notes, ss, lo), +lg: Lanes.go(ss2, ss, lo), +tg: Tails.go(ss2, ss, lo), +ri: Rises(ss, ss2), +st: Lone(mo, shown, Ap.app(sh, shown), notes, notes2, ss, ss2), sp: Spares(ck, N.Prog.layout(g), m, S.Puts.on(vs, m)), li: E.Links.same(Marks(), v, w, N.Prog.two(g)), qu: Quiet(N.Prog.layout(g), notes, ss, v, w),
   h: Checked(g, q, m, shown, notes, ss, v, mo, ck, b, n)) -> Checked(g, q, S.Puts.on(vs, m), Ap.app(sh, shown), notes2, ss2, w, mo, ck, b, n):
-  match ck li qu h:
-    case None{} Tuple{+lc, Tuple{+lh, Tuple{+ll, Tuple{+l0, _}}}} _ Tuple{a, Tuple{kp, Tuple{ho, Tuple{la, Tuple{re, Tuple{rm, to}}}}}}:
+  match ck sp li qu h:
+    case None{} sp0 Tuple{+lc, Tuple{+lh, Tuple{+ll, Tuple{+l0, _}}}} _ Tuple{a, Tuple{kp, Tuple{ho, Tuple{la, Tuple{re, Tuple{rm, to}}}}}}:
       (none.at(g, q, S.Cells{m, shown, notes, ss}, S.Cells{S.Puts.on(vs, m), Ap.app(sh, shown), notes2, ss2}, v, w, b, l0, a), (none.shown(mo, shown, Ap.app(sh, shown), notes, notes2, ss, ss2, st, kp), (hole.go(v, w, N.Prog.two(g), b, n, mo, lo, sh, shown, notes, ss, notes2, ss2, nl, ns, ng, lg, lh, ho),
-        (E.link.move(v, w, N.Prog.two(g), G.At.last(), 0, ll, la), (rests.go(ss, ss2, N.Prog.layout(g), N.Prog.two(g), v, w, mo, None{}, b, lc, lone.still(mo, shown, Ap.app(sh, shown), notes, notes2, ss, ss2, st), re), (Unit{}, Unit{}))))))
-    case Some{+c} Tuple{+lc, Tuple{+lh, Tuple{+ll, +l0}}} Tuple{qw, up} Tuple{a, Tuple{+kp, Tuple{ho, Tuple{la, Tuple{re, Tuple{rm, to}}}}}}:
+        (E.link.move(v, w, N.Prog.two(g), G.At.last(), 0, ll, la), (rests.go(ss, ss2, N.Prog.layout(g), N.Prog.two(g), v, w, mo, None{}, b, lc, lone.still(mo, shown, Ap.app(sh, shown), notes, notes2, ss, ss2, st), re), (Unit{}, spares.told(g, m, shown, notes, ss, S.Puts.on(vs, m), Ap.app(sh, shown), notes2, ss2, v, w, b, sp0, to)))))))
+    case Some{+c} _ Tuple{+lc, Tuple{+lh, Tuple{+ll, +l0}}} Tuple{qw, up} Tuple{a, Tuple{+kp, Tuple{ho, Tuple{la, Tuple{re, Tuple{rm, to}}}}}}:
       +hd = E.held(g, q, m, shown, notes, ss, v, c, b, a)
       some.end(g, q, m, shown, notes, ss, S.Puts.on(vs, m), Ap.app(sh, shown), notes2, ss2, v, w, mo, c, b, n, to, link.top(v, w, N.Prog.two(g), l0), region(N.Prog.layout(g), c, b, mo, m, shown, notes, ss, v, w, qw, kp), hole.go(v, w, N.Prog.two(g), b, n, mo, lo, sh, shown, notes, ss, notes2, ss2, nl, ns, ng, lg, lh, ho),
         (E.link.move(v, w, N.Prog.two(g), G.At.last(), 0, ll, la), (rests.go(ss, ss2, N.Prog.layout(g), N.Prog.two(g), v, w, mo, Some{c}, b, lc, lone.still(mo, shown, Ap.app(sh, shown), notes, notes2, ss, ss2, st), re), room.go(Some{c}, ss, ss2, N.Prog.layout(g), N.Prog.two(g), v, w, b, lc, ri, rm))),
         some.go(g, q, l, lo, m, shown, notes, ss, sh, notes2, ss2, v, w, mo, c, b, s, k, vs, fine, K.le.trans(b, Nat.add(n, b), lo, K.le.right(n, b), nl), e, gv, ns, ng, lg, tg, l0, up, f, kp, held.old(g, q, m, v, c, b, hd), hd))
 
 def turn.go(+g: N.Prog, +q: Ss.Fix, +l: Nat, +lo: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +m2: H.Mem(), +shown2: H.Spots(), +notes2: H.Spots(), +ss2: List<&2, S.Lane>, +v: Mm.Buffers, +w: Mm.Buffers, +mo: U32, +ck: Maybe<&2, Ss.Call>, +b: Nat, +n: Nat,
-  +fine: Gc.Layout.fine(N.Prog.layout(g)), +f: Fine(N.Prog.layout(g), shown, notes, ss), +nl: Gc.Le(Nat.add(n, b), lo), go: Goes(N.Prog.layout(g), l, lo, mo, m, shown, notes, ss, m2, shown2, notes2, ss2), li: E.Links.same(Marks(), v, w, N.Prog.two(g)), qu: Quiet(N.Prog.layout(g), notes, ss, v, w),
+  +fine: Gc.Layout.fine(N.Prog.layout(g)), +f: Fine(N.Prog.layout(g), shown, notes, ss), +nl: Gc.Le(Nat.add(n, b), lo), go: Goes(N.Prog.layout(g), l, lo, mo, m, shown, notes, ss, m2, shown2, notes2, ss2), sp: Spares(ck, N.Prog.layout(g), m, m2), li: E.Links.same(Marks(), v, w, N.Prog.two(g)), qu: Quiet(N.Prog.layout(g), notes, ss, v, w),
   h: Checked(g, q, m, shown, notes, ss, v, mo, ck, b, n)) -> Checked(g, q, m2, shown2, notes2, ss2, w, mo, ck, b, n):
   ((+s, (+k, (+e, (+vs, (+em, +gv))))), ((+sh, (+es, +ns)), (+ng, ((+lg, +tg), (+ri, +st))))) = go
   %Equal.sym(H.Mem(), m2, S.Puts.on(vs, m), em) : Checked(g, q, _, shown2, notes2, ss2, w, mo, ck, b, n)
   %Equal.sym(H.Spots(), shown2, Ap.app(sh, shown), es) : Checked(g, q, S.Puts.on(vs, m), _, notes2, ss2, w, mo, ck, b, n)
-  turn.of(g, q, l, lo, m, shown, notes, ss, sh, notes2, ss2, v, w, mo, ck, b, n, s, k, vs, fine, f, nl, e, gv, ns, ng, lg, tg, ri, (%es : Lone(mo, shown, _, notes, notes2, ss, ss2); st), li, qu, h)
+  turn.of(g, q, l, lo, m, shown, notes, ss, sh, notes2, ss2, v, w, mo, ck, b, n, s, k, vs, fine, f, nl, e, gv, ns, ng, lg, tg, ri, (%es : Lone(mo, shown, _, notes, notes2, ss, ss2); st), (%em : Spares(ck, N.Prog.layout(g), m, _); sp), li, qu, h)
 
 def turn() -> Turn.law():
-  +g => +q => +l => +lo => +m => +shown => +notes => +ss => +m2 => +shown2 => +notes2 => +ss2 => +v => +w => +mo => +ck => +b => +n => +fine => +cells => +nl => go => li => qu => h =>
-    turn.go(g, q, l, lo, m, shown, notes, ss, m2, shown2, notes2, ss2, v, w, mo, ck, b, n, fine, fine.of(N.Prog.layout(g), m, shown, notes, ss, cells), nl, go, li, qu, h)
+  +g => +q => +l => +lo => +m => +shown => +notes => +ss => +m2 => +shown2 => +notes2 => +ss2 => +v => +w => +mo => +ck => +b => +n => +fine => +cells => +nl => go => sp => li => qu => h =>
+    turn.go(g, q, l, lo, m, shown, notes, ss, m2, shown2, notes2, ss2, v, w, mo, ck, b, n, fine, fine.of(N.Prog.layout(g), m, shown, notes, ss, cells), nl, go, sp, li, qu, h)
 
 # LAW: the same for the text of the state. No lane comes in this turn: so what it does (Goes) holds for each word lo
 def Keeps.law() -> Type:
   @+g: N.Prog -> @+q: Ss.Fix -> @+l: Nat -> @+m: H.Mem() -> @+shown: H.Spots() -> @+notes: H.Spots() -> @+ss: List<&2, S.Lane> -> @+m2: H.Mem() -> @+shown2: H.Spots() -> @+notes2: H.Spots() -> @+ss2: List<&2, S.Lane> -> @+v: Mm.Buffers -> @+w: Mm.Buffers -> @+mo: U32 -> @+ck: Maybe<&2, Ss.Call> ->
-    Gc.Layout.fine(N.Prog.layout(g)) -> S.Cells.fine(N.Prog.layout(g), S.Cells{m, shown, notes, ss}) -> (@+lo: Nat -> Goes(N.Prog.layout(g), l, lo, mo, m, shown, notes, ss, m2, shown2, notes2, ss2)) -> E.Links.same(Marks(), v, w, N.Prog.two(g)) -> Quiet(N.Prog.layout(g), notes, ss, v, w) ->
+    Gc.Layout.fine(N.Prog.layout(g)) -> S.Cells.fine(N.Prog.layout(g), S.Cells{m, shown, notes, ss}) -> (@+lo: Nat -> Goes(N.Prog.layout(g), l, lo, mo, m, shown, notes, ss, m2, shown2, notes2, ss2)) -> Spares(ck, N.Prog.layout(g), m, m2) -> E.Links.same(Marks(), v, w, N.Prog.two(g)) -> Quiet(N.Prog.layout(g), notes, ss, v, w) ->
       N.Check.now(g, q, S.Cells{m, shown, notes, ss}, v, mo, ck) -> N.Check.now(g, q, S.Cells{m2, shown2, notes2, ss2}, w, mo, ck)
 
 def keeps.go(+g: N.Prog, +q: Ss.Fix, +l: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +m2: H.Mem(), +shown2: H.Spots(), +notes2: H.Spots(), +ss2: List<&2, S.Lane>, +v: Mm.Buffers, +w: Mm.Buffers, +mo: U32, +ck: Maybe<&2, Ss.Call>, +fine: Gc.Layout.fine(N.Prog.layout(g)),
-  +cells: S.Cells.fine(N.Prog.layout(g), S.Cells{m, shown, notes, ss}), go: @+lo: Nat -> Goes(N.Prog.layout(g), l, lo, mo, m, shown, notes, ss, m2, shown2, notes2, ss2), li: E.Links.same(Marks(), v, w, N.Prog.two(g)), qu: Quiet(N.Prog.layout(g), notes, ss, v, w), h: N.Check.now(g, q, S.Cells{m, shown, notes, ss}, v, mo, ck)) ->
+  +cells: S.Cells.fine(N.Prog.layout(g), S.Cells{m, shown, notes, ss}), go: @+lo: Nat -> Goes(N.Prog.layout(g), l, lo, mo, m, shown, notes, ss, m2, shown2, notes2, ss2), sp: Spares(ck, N.Prog.layout(g), m, m2), li: E.Links.same(Marks(), v, w, N.Prog.two(g)), qu: Quiet(N.Prog.layout(g), notes, ss, v, w), h: N.Check.now(g, q, S.Cells{m, shown, notes, ss}, v, mo, ck)) ->
   N.Check.now(g, q, S.Cells{m2, shown2, notes2, ss2}, w, mo, ck):
   match h:
     case Tuple{+b, Tuple{a, Tuple{k, Tuple{Tuple{+n, Tuple{hl, hh}}, r}}}}:
-      now(g, q, m2, shown2, notes2, ss2, w, mo, ck, b, n, turn()(g)(q)(l)(Nat.add(n, b))(m)(shown)(notes)(ss)(m2)(shown2)(notes2)(ss2)(v)(w)(mo)(ck)(b)(n)(fine)(cells)(K.le.refl(Nat.add(n, b)))(go(Nat.add(n, b)))(li)(qu)((a, (k, ((hl, hh), r)))))
+      now(g, q, m2, shown2, notes2, ss2, w, mo, ck, b, n, turn()(g)(q)(l)(Nat.add(n, b))(m)(shown)(notes)(ss)(m2)(shown2)(notes2)(ss2)(v)(w)(mo)(ck)(b)(n)(fine)(cells)(K.le.refl(Nat.add(n, b)))(go(Nat.add(n, b)))(sp)(li)(qu)((a, (k, ((hl, hh), r)))))
 
 def keeps() -> Keeps.law():
-  +g => +q => +l => +m => +shown => +notes => +ss => +m2 => +shown2 => +notes2 => +ss2 => +v => +w => +mo => +ck => +fine => +cells => go => li => qu => h =>
-    keeps.go(g, q, l, m, shown, notes, ss, m2, shown2, notes2, ss2, v, w, mo, ck, fine, cells, go, li, qu, h)
+  +g => +q => +l => +m => +shown => +notes => +ss => +m2 => +shown2 => +notes2 => +ss2 => +v => +w => +mo => +ck => +fine => +cells => go => sp => li => qu => h =>
+    keeps.go(g, q, l, m, shown, notes, ss, m2, shown2, notes2, ss2, v, w, mo, ck, fine, cells, go, sp, li, qu, h)

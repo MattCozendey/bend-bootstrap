@@ -27,6 +27,7 @@ import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ./lanes_state.bend as S
 import ./lanes_own.bend as Ow
+import ./lanes_blank.bend as Bl
 import ./lanes_table.bend as T
 import ./lanes_went.bend as W
 
@@ -170,8 +171,12 @@ def runs.on(+bs: Bs(), b: Nc.Beside, +fs: Fs(), +fs2: Fs(), +c: Nat, +q: Cc.Free
       (st, Lb.other(c, bs, d, e, hs, q, e, e, A.same.refl(hs, e), A.same.refl(hs, e), Fl.Frame{g, vs}, L.On(js, fs), Fl.Frame{g, vs}, L.On(js, fs2), st, l))
 
 # the work for the offer o from the enter of its frame on: a step to come to b
-def Offer.steps(+bs: Bs(), +o: S.Offer, +w: Nat) -> Data:
+def Offer.ends(+bs: Bs(), +o: S.Offer, +w: Nat) -> Data:
   K.P2(Cc.Free(S.Offer.beside(o)), Sigma<&2, &2, Nat, c => K.P2({w == 1n+c : Nat}, Runs(bs, S.Offer.beside(o), Nil{}, c))>)
+
+# A blank offer has no work: whoever takes it stays at the enter of the frame till it gives the offer up
+def Offer.steps(+bs: Bs(), +o: S.Offer, +w: Nat) -> Data:
+  Either<&2, &2, S.Offer.blank(bs, o), Offer.ends(bs, o, w)>
 
 # and its cost. At the enter of a frame no go is left
 def Offer.costs(+bs: Bs(), +o: S.Offer, +w: Nat) -> Data:
@@ -325,11 +330,12 @@ def went.from(+bs: Bs(), +id: Nat, +o: S.Offer, +fs: Fs(), +s: Fl.Step, +q: S.Po
   (+st, l) = h
   went.on(bs, id, o, fs, s, q, n, m, c, c0, st, bg, r, le, L.move(m, c0, s, bs, Nc.Beside.frames(S.Offer.beside(o), fs), st, l, u))
 
-def went.first(+bs: Bs(), +id: Nat, +o: S.Offer, +fs: Fs(), +p: S.Point, +q: S.Point, +n: Nat, +m: Nat, +c: Nat, j: Work(bs, Some{S.Own{id, o, fs}}, p, c), nw: Now(Some{S.Own{id, o, fs}}, q, n), pe: {p == S.Point.call{S.Offer.enter(o, fs)} : S.Point}, en: {n == 1n+m : Nat},
+def went.first(+bs: Bs(), +id: Nat, +o: S.Offer, +fs: Fs(), +p: S.Point, +q: S.Point, +n: Nat, +m: Nat, +c: Nat, +cm: S.Offer.comes(bs, o), j: Work(bs, Some{S.Own{id, o, fs}}, p, c), nw: Now(Some{S.Own{id, o, fs}}, q, n), pe: {p == S.Point.call{S.Offer.enter(o, fs)} : S.Point}, en: {n == 1n+m : Nat},
   r: {Fl.State.run(m, bs, S.Beside.go(S.Offer.beside(o), fs)) == S.Point.step(bs, q) : Fl.Step}, h: Ss.Above(Nat.sub(m, 1n), bs, S.Beside.go(S.Offer.beside(o), fs), Nc.Beside.frames(S.Offer.beside(o), fs))) -> Nexts(bs, Some{S.Own{id, o, fs}}, q, n, c):
   match j:
-    case Inl{x}:
-      (_, (+fr, (+c0, (+ec, ru)))) = x
+    case Inl{Tuple{_, Inl{+z}}}:
+      Empty.absurd(Nexts(bs, Some{S.Own{id, o, fs}}, q, n, c), Bl.never(bs, o, z, cm))
+    case Inl{Tuple{_, Inr{Tuple{+fr, Tuple{+c0, Tuple{+ec, ru}}}}}}:
       went.from(bs, id, o, fs, S.Beside.go(S.Offer.beside(o), fs), q, n, m, c, c0, runs.on(bs, S.Offer.beside(o), Nil{}, fs, c0, fr, ru), now.begun(Some{S.Own{id, o, fs}}, q, n, (%Equal.sym(Nat, n, 1n+m, en) : T.Le(1n, _); K.le.of_zero(m)), nw), r, +i => e => one.more(m, i, c0, c, ec, e),
         stays.of(m, S.Beside.go(S.Offer.beside(o), fs), bs, Nc.Beside.frames(S.Offer.beside(o), fs), h))
     case Inr{x}:
@@ -358,8 +364,8 @@ def work.went(+bs: Bs(), own: Maybe<&2, S.Own>, +p: S.Point, +q: S.Point, +n: Na
       (l, (r, a)) = x
       went.later(bs, id, o, fs, p, q, n, c, j, nw, l, r, a)
     case Some{S.Own{+id, +o, +fs}} Inr{Inr{x}}:
-      (pe, (+m, (en, (r, a)))) = x
-      went.first(bs, id, o, fs, p, q, n, m, c, j, nw, pe, en, r, a)
+      ((cm, pe), (+m, (en, (r, a)))) = x
+      went.first(bs, id, o, fs, p, q, n, m, c, cm, j, nw, pe, en, r, a)
 
 # the cost of a job after n steps
 def Next(+bs: Bs(), +own: Maybe<&2, S.Own>, +q: S.Point, +n: Nat, +w: Nat) -> Data:
@@ -460,7 +466,7 @@ def three.le(+a: Nat, +b: Nat, +l: T.Le(a, b)) -> T.Le(Three(a), Three(b)):
 
 def cheap.of(+bs: Bs(), +f: Fl.Frame, +b: Nc.Beside, +k: Nat, +q: Cc.Free(b), h: Lo.Costs(bs, b, Nil{}, k)) -> Cheap(bs, S.Offer{f, b}, Three(k)):
   (+c, (l, (st, le))) = h
-  (Three(1n+c), (three.le(1n+c, k, l), (1n+c, ({==}, (q, (c, ({==}, (st, le))))))))
+  (Three(1n+c), (three.le(1n+c, k, l), (1n+c, ({==}, Inr{(q, (c, ({==}, (st, le))))}))))
 
 def offer.at(+bs: Bs(), f: Fl.Frame, +b: Nc.Beside, +k0: Nat, +k: Nat, +gs: Fs(), +s: Fl.Step, +js: Fs(), +us: Fs(), +o: L.Starts(bs, gs), +found: {Nc.Frame.beside(k0, bs, [0n], f, Fl.Val.opq{}) == Some{b} : Maybe<&2, Nc.Beside>}, z: Stands(bs, s, L.On(js, Con{f, L.On(us, gs)})),
   h: L.Left(bs, gs, s, k)) -> Cheap(bs, S.Offer{f, b}, Three(k)):
@@ -476,6 +482,17 @@ def offer.new(+bs: Bs(), +f: Fl.Frame, +b: Nc.Beside, +k: Nat, +gs: Fs(), +p: S.
   (+js, +e) = st
   (+us, +x) = lo
   offer.at(bs, f, b, k0, k, gs, S.Point.step(bs, p), js, us, o, g, (%x : Stands(bs, S.Point.step(bs, p), L.On(js, Con{f, _})); (%e : Stands(bs, S.Point.step(bs, p), _); point.stands(p, bs))), h)
+
+def cheap.blank(+bs: Bs(), +o: S.Offer, +k: Nat, +z: S.Offer.blank(bs, o)) -> Cheap(bs, o, k):
+  (0n, (K.le.of_zero(k), (0n, ({==}, Inl{z}))))
+
+def offer.any(+bs: Bs(), +f: Fl.Frame, +b: Nc.Beside, +k: Nat, +gs: Fs(), +p: S.Point, +fs: Fs(), +o: L.Starts(bs, gs), +h: L.Left(bs, gs, S.Point.step(bs, p), k), found: S.Offer.fine(bs, S.Offer{f, b}),
+  st: Hp.Ex(Fs(), us => {S.Point.stay(p) == L.On(us, Con{f, fs}) : Fs()}), lo: Hp.Ex(Fs(), us => {fs == L.On(us, gs) : Fs()})) -> Cheap(bs, S.Offer{f, b}, Three(k)):
+  match found:
+    case Inl{x}:
+      offer.new(bs, f, b, k, gs, p, fs, o, h, x, st, lo)
+    case Inr{+z}:
+      cheap.blank(bs, S.Offer{f, b}, Three(k), z)
 
 # Rows for all open offers of es: each has steps enough in the table t
 def Named.in(xs: W.Names(), +bs: Bs(), +t: T.Rows()) -> Data:
@@ -545,7 +562,7 @@ def news(es: List<&2, S.Entry>, n: Nat, +bs: Bs(), +had: W.Nats(), +gs: Fs(), +p
       (Nil{}, (Unit{}, Unit{}))
     case Con{S.Entry{+id, S.Offer{+f, +b}, S.Phase.open{}, +fs}, +rest} 1n+(+m):
       ((a, (s, u)), r) = op
-      news.if(S.Nats.has(had, id), W.Entries.free(rest, had), bs, m, Three(k), id, S.Offer{f, b}, offer.new(bs, f, b, k, gs, p, fs, o, h, a, s, u), news(rest, m, bs, had, gs, p, k, o, h, l, r))
+      news.if(S.Nats.has(had, id), W.Entries.free(rest, had), bs, m, Three(k), id, S.Offer{f, b}, offer.any(bs, f, b, k, gs, p, fs, o, h, a, s, u), news(rest, m, bs, had, gs, p, k, o, h, l, r))
     case Con{S.Entry{+id, +x, S.Phase.given{}, +fs}, +rest} 1n+(+m):
       news.skip(W.Entries.free(rest, had), bs, m, Three(k), news(rest, m, bs, had, gs, p, k, o, h, l, op))
     case Con{S.Entry{+id, +x, S.Phase.self{+r}, +fs}, +rest} 1n+(+m):

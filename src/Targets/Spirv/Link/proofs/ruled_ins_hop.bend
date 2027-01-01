@@ -41,6 +41,7 @@ import ../../../../Compiler/Native/proofs/checked_hop.bend as Hoc
 import ../../../../Compiler/Native/proofs/checked_at.bend as Cat
 import ../../../../Compiler/Native/proofs/checked.bend as Ck
 import ./ins_hop.bend as Own
+import ./ruled_keep.bend as Kq
 
 # Generated from ins_hop.bend by handover/tools/ruled/gen.py: the same lemmas for steps that keep the rule ru (../../Machine/proofs/host/rule.bend)
 
@@ -84,7 +85,7 @@ def HopEnd(+nr: Ck.Rule, +bound: Nat, +nf: Nat, +ev: I.Env, +cl: Own.Cal, +body:
         K.P2(L.Le(k, bound),
           K.P2(Gw.GrantsKept(I.Mch.gs(mc), gs2),
             K.P2(Ic.OpenAllTrue(Md.Says(I.Env.most(ev)), I.Mch.gs(mc), oks),
-              K.P2(Bl.Same3(I.Mch.m(mc), m2), K.P2(Own.Spent(w_out, nf, k), There(nr, w_out, ev, cl, I.St{ws2, gs_r2, pg2}, m2, gs2, Sure.Steps(Iq.Host(nr), k, I.Mch.cfg(mc), I.Env.most(ev)))))))),
+              K.P2(Kq.Same3(I.Mch.m(mc), m2), K.P2(Own.Spent(w_out, nf, k), There(nr, w_out, ev, cl, I.St{ws2, gs_r2, pg2}, m2, gs2, Sure.Steps(Iq.Host(nr), k, I.Mch.cfg(mc), I.Env.most(ev)))))))),
         @+tail: List<&2, Bool> ->
           {HopRun(nr, nf, body, vs, st, ev, List.append(&2, Bool, oks, tail)) ==
            Nt.Res.ret{w_out, Nt.State{ws2, gs_r2, pg2, Md.Max(I.Env.most(ev)), tail}} : Nt.Res})>>>>>>>
@@ -109,7 +110,7 @@ def ExecOut(+nr: Ck.Rule, +bound: Nat, +nf: Nat, +ev: I.Env, +cl: Own.Cal, +body
 
 def with.step5(+nr: Ck.Rule, +b: Nat, +ev: I.Env, +cl: Own.Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: I.St, +r: Cd.Out, +mc: I.Mch, R: Type,
   st5: Step5R(nr, b, ev, cl, bank, vs, st, r, mc),
-  k: @+k1: Nat -> @+m1: Mm.Buffers -> @+pc1: U32 -> @+kc1: U32 -> L.Le(k1, b) -> Bl.Same3(I.Mch.m(mc), m1) ->
+  k: @+k1: Nat -> @+m1: Mm.Buffers -> @+pc1: U32 -> @+kc1: U32 -> L.Le(k1, b) -> Kq.Same3(I.Mch.m(mc), m1) ->
     I.Blk(ev, r, m1, pc1, kc1) -> Own.SI(ev, cl, bank, vs, st, m1) -> Own.AtF(ev, cl, bank, Iq.Mch.step0(nr, mc, ev, k1, m1), pc1) -> R) -> R:
   (+k1, (+m1, (+pc1, (+kc1, (+hk1, (+s3_1, (hb1, (hsi1, at1)))))))) = st5
   k(k1)(m1)(pc1)(kc1)(hk1)(s3_1)(hb1)(hsi1)(at1)
@@ -118,7 +119,7 @@ def with.call5(+nr: Ck.Rule, +b: Nat, +ev: I.Env, +cl: Own.Cal, +bank: Bool, +vs
   +at_f: U32, +d0: Cd.Out, +mc: I.Mch, R: Type,
   co: Isq.CallOut5(Iq.Host(nr), b, I.Env.n(ev), I.Env.top(ev), I.St.ws(st), I.St.gs_r(st), I.St.pg(st), vs, ws_args, Own.Cal.saved(cl), bank, at_f, Nv.Wds.length(vs), d0,
     I.Mch.cfg(mc), I.Mch.m(mc), 4294967295, Sp.Streams{I.Mch.gs(mc), I.Env.xs(ev), I.Env.qs(ev)}, I.Env.most(ev)),
-  k: @+k1: Nat -> @+m1: Mm.Buffers -> @+pc_c: U32 -> @+kc_a: U32 -> L.Le(1n, k1) -> L.Le(k1, b) -> Bl.Same3(I.Mch.m(mc), m1) ->
+  k: @+k1: Nat -> @+m1: Mm.Buffers -> @+pc_c: U32 -> @+kc_a: U32 -> L.Le(1n, k1) -> L.Le(k1, b) -> Kq.Same3(I.Mch.m(mc), m1) ->
     I.Dat(Own.Cal.push(cl, pc_c, bank, vs), m1) ->
     I.Blk(ev, d0, m1, U32.add(pc_c, 4), kc_a) ->
     I.SI(ev, Own.Cal.push(cl, pc_c, bank, vs), False{}, ws_args, st, m1) ->
@@ -129,7 +130,7 @@ def with.call5(+nr: Ck.Rule, +b: Nat, +ev: I.Env, +cl: Own.Cal, +bank: Bool, +vs
 def with.jump5(+nr: Ck.Rule, +b: Nat, +ev: I.Env, +cl: Own.Cal, +bank: Bool, +ws_args: List<&2, Nt.Wd>, +st: I.St, +at_f: U32, +mc: I.Mch, R: Type,
   jo: Isq.JumpOut5(Iq.Host(nr), b, I.Env.n(ev), I.Env.top(ev), I.Env.two(ev), I.St.ws(st), I.St.gs_r(st), I.St.pg(st), ws_args, Own.Cal.saved(cl), bank, at_f,
     I.Mch.cfg(mc), I.Mch.m(mc), 4294967295, Sp.Streams{I.Mch.gs(mc), I.Env.xs(ev), I.Env.qs(ev)}, I.Env.most(ev)),
-  k: @+k1: Nat -> @+m1: Mm.Buffers -> L.Le(1n, k1) -> L.Le(k1, b) -> Bl.Same3(I.Mch.m(mc), m1) ->
+  k: @+k1: Nat -> @+m1: Mm.Buffers -> L.Le(1n, k1) -> L.Le(k1, b) -> Kq.Same3(I.Mch.m(mc), m1) ->
     Own.SI(ev, cl, Bool.not(bank), ws_args, st, m1) ->
     Own.AtF(ev, cl, Bool.not(bank), Iq.Mch.step0(nr, mc, ev, k1, m1), U32.add(at_f, 1)) -> R) -> R:
   (+k1, (+m1, (+hge1, (+hk1, (+s3_1, (hsi_1, at_1)))))) = jo
@@ -180,7 +181,7 @@ def out.trap(+nr: Ck.Rule, +b1: Nat, +bound: Nat, +nf: Nat, +ev: I.Env, +cl: Own
   (Nil{}, Inr{Inr{Inl{(Is.open_all_true.nil(I.Env.most(ev), I.Mch.gs(mc)), (et, (k, (K.le.trans(k, b1, bound, hk, hle), hend))))}}})
 
 def out.end(+nr: Ck.Rule, +b1: Nat, +bound: Nat, +nf: Nat, +ev: I.Env, +cl: Own.Cal, +body: Nt.Ins, +vs: List<&2, Nt.Wd>, +st: I.St, +mc: I.Mch, +w_out: Nt.Wd, +k: Nat, +m2: Mm.Buffers,
-  +hle: L.Le(b1, bound), +hk: L.Le(k, b1), s3: Bl.Same3(I.Mch.m(mc), m2),
+  +hle: L.Le(b1, bound), +hk: L.Le(k, b1), s3: Kq.Same3(I.Mch.m(mc), m2),
   er: @+tail: List<&2, Bool> -> {HopRun(nr, nf, body, vs, st, ev, tail) == Nt.Res.ret{w_out, I.St.nt(st, ev, tail)} : Nt.Res},
   sp: Own.Spent(w_out, nf, k), th: There(nr, w_out, ev, cl, I.St{I.St.ws(st), I.St.gs_r(st), I.St.pg(st)}, m2, I.Mch.gs(mc), Sure.Steps(Iq.Host(nr), k, I.Mch.cfg(mc), I.Env.most(ev)))) ->
   ExecOut(nr, bound, nf, ev, cl, body, vs, st, mc):
@@ -189,7 +190,7 @@ def out.end(+nr: Ck.Rule, +b1: Nat, +bound: Nat, +nf: Nat, +ev: I.Env, +cl: Own.
      er))))))))}}})
 
 def Arrives(+nr: Ck.Rule, +b: Nat, +w: Nt.Wd, +ev: I.Env, +cl: Own.Cal, +st: I.St, +mc: I.Mch) -> Data:
-  Sigma<&2, &2, Nat, k => Sigma<&2, &2, Mm.Buffers, m1 => K.P2(L.Le(k, b), K.P2(Bl.Same3(I.Mch.m(mc), m1), Before(nr, w, ev, cl, I.St{I.St.ws(st), I.St.gs_r(st), I.St.pg(st)}, m1, I.Mch.gs(mc), Sure.Steps(Iq.Host(nr), k, I.Mch.cfg(mc), I.Env.most(ev)))))>>
+  Sigma<&2, &2, Nat, k => Sigma<&2, &2, Mm.Buffers, m1 => K.P2(L.Le(k, b), K.P2(Kq.Same3(I.Mch.m(mc), m1), Before(nr, w, ev, cl, I.St{I.St.ws(st), I.St.gs_r(st), I.St.pg(st)}, m1, I.Mch.gs(mc), Sure.Steps(Iq.Host(nr), k, I.Mch.cfg(mc), I.Env.most(ev)))))>>
 
 def ret.before(+nr: Ck.Rule, +ev: I.Env, +cl: Own.Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: I.St, +mc: I.Mch, +pc: U32, +e: Nt.Exp, +we: Nt.Wd, +t: Nat, +r: Cd.Out,
   +hsp: Li.Le(2n+Own.Cal.sp(cl), Nu.n16()), +hsi: Own.SI(ev, cl, bank, vs, st, I.Mch.m(mc)),
@@ -213,7 +214,7 @@ def NoneRes(+nr: Ck.Rule, b: Bool, +ev: I.Env, +cl: Own.Cal, +bank: Bool, +vs: L
     case False{}:
       Step5R(nr, 2n, ev, cl, bank, Nt.Wds.snoc(vs, w), st, q0, mc)
 
-def none.true(+nr: Ck.Rule, +ev: I.Env, +cl: Own.Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +w: Nt.Wd, +st: I.St, +mc: I.Mch, +q0: Cd.Out, +pc1: U32, +k1: Nat, +m1: Mm.Buffers, +hk1: L.Le(k1, 2n), +s3_1: Bl.Same3(I.Mch.m(mc), m1), +hsi1: Own.SI(ev, cl, bank, Nt.Wds.snoc(vs, w), st, m1),
+def none.true(+nr: Ck.Rule, +ev: I.Env, +cl: Own.Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +w: Nt.Wd, +st: I.St, +mc: I.Mch, +q0: Cd.Out, +pc1: U32, +k1: Nat, +m1: Mm.Buffers, +hk1: L.Le(k1, 2n), +s3_1: Kq.Same3(I.Mch.m(mc), m1), +hsi1: Own.SI(ev, cl, bank, Nt.Wds.snoc(vs, w), st, m1),
   at1: Own.AtF(ev, cl, bank, Iq.Mch.step0(nr, mc, ev, k1, m1), pc1), peel: Sigma<&2, &2, U32, kc1 => I.Blk(ev, I.FixP1(q0), m1, pc1, kc1)>) -> Arrives(nr, 4n, Nt.Status.none(), ev, cl, st, mc):
   (+kc1, hbp1) = peel
   +n = I.Env.n(ev)
@@ -224,7 +225,7 @@ def none.true(+nr: Ck.Rule, +ev: I.Env, +cl: Own.Cal, +bank: Bool, +vs: List<&2,
     (2, (0, (rnone, (Equal.sym(U32, Re.Number(n, Cd.Word32.k{2}), 2, Ex.number.k(n, 2)), Equal.sym(U32, Re.Number(n, Cd.Word32.k{0}), 0, Ex.number.k(n, 0))))))
   (k1, (m1, (K.le.trans(k1, 2n, 4n, hk1, {==}), (s3_1, (bank, (Nt.Wds.snoc(vs, w), (pc1, (kc1, (Cd.Wd.ref(Nt.Status.none()), (Ex.Out.xs(q0), (hsi1, (hbp1a, (he_none, at1)))))))))))))
 
-def none.false(+nr: Ck.Rule, +ev: I.Env, +cl: Own.Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: I.St, +mc: I.Mch, +q0: Cd.Out, +pc1: U32, +k1: Nat, +m1: Mm.Buffers, +hk1: L.Le(k1, 2n), +s3_1: Bl.Same3(I.Mch.m(mc), m1), +hsi1: Own.SI(ev, cl, bank, vs, st, m1),
+def none.false(+nr: Ck.Rule, +ev: I.Env, +cl: Own.Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: I.St, +mc: I.Mch, +q0: Cd.Out, +pc1: U32, +k1: Nat, +m1: Mm.Buffers, +hk1: L.Le(k1, 2n), +s3_1: Kq.Same3(I.Mch.m(mc), m1), +hsi1: Own.SI(ev, cl, bank, vs, st, m1),
   at1: Own.AtF(ev, cl, bank, Iq.Mch.step0(nr, mc, ev, k1, m1), pc1), peel: Sigma<&2, &2, U32, kc1 => I.Blk(ev, q0, m1, pc1, kc1)>) -> Step5R(nr, 2n, ev, cl, bank, vs, st, q0, mc):
   (+kc1, hbq1) = peel
   (k1, (m1, (pc1, (kc1, (hk1, (s3_1, (hbq1, (hsi1, at1))))))))
@@ -240,14 +241,14 @@ def none.split(+nr: Ck.Rule, b: Bool, +ev: I.Env, +cl: Own.Cal, +bank: Bool, +vs
       +tr = I.FixTr(t, q0)
       none.true(nr, ev, cl, bank, vs, w, st, mc, q0, Ex.JumpTarget(pc, Cd.Out.count(tr), Cd.Out.count(I.FixP1(q0))), k1, m1, hk1, s3_1,
         Is.state_inv.of_exp(I.Env.n(ev), I.Env.top(ev), I.Env.two(ev), I.St.ws(st), I.St.gs_r(st), I.St.pg(st), Md.Max(I.Env.most(ev)), Nt.Wds.snoc(vs, w), Nt.Wds.snoc(vs, w), Own.Cal.saved(cl), bank, I.Mch.m(mc), m1, I.Env.most(ev), sm1, hi1, hsi), at1,
-        Ex.peel.test(Ma.Op.eq{}, Cd.Ref.local{t}, Cd.None64(), Cd.Out.count(q0), I.FixP1(q0))(I.Env.n(ev))(m1)(pc)(kc)(Bl.block.same3(Ex.Out.xs(tr), I.Env.n(ev), I.Mch.m(mc), m1, pc, kc, s3_1, hb)))
+        Ex.peel.test(Ma.Op.eq{}, Cd.Ref.local{t}, Cd.None64(), Cd.Out.count(q0), I.FixP1(q0))(I.Env.n(ev))(m1)(pc)(kc)(Kq.block(Ex.Out.xs(tr), I.Env.n(ev), I.Mch.m(mc), m1, pc, kc, s3_1, hb)))
     case False{} Tuple{+k1, Tuple{+m1, Tuple{+hk1, Tuple{+s3_1, Tuple{sm1, Tuple{_, Tuple{_, Tuple{hi1, at1}}}}}}}}:
       +t = Nv.Wds.length(vs)
       +tr = I.FixTr(t, q0)
       none.false(nr, ev, cl, bank, Nt.Wds.snoc(vs, w), st, mc, q0, Ex.JumpTarget(pc, Cd.Out.count(tr), Cd.Out.count(q0)), k1, m1, hk1, s3_1,
         Is.state_inv.of_exp(I.Env.n(ev), I.Env.top(ev), I.Env.two(ev), I.St.ws(st), I.St.gs_r(st), I.St.pg(st), Md.Max(I.Env.most(ev)), Nt.Wds.snoc(vs, w), Nt.Wds.snoc(vs, w), Own.Cal.saved(cl), bank, I.Mch.m(mc), m1, I.Env.most(ev), sm1, hi1, hsi), at1,
         Ex.peel.trans(tr, I.FixP1(q0), q0, Ex.peel.test(Ma.Op.eq{}, Cd.Ref.local{t}, Cd.None64(), Cd.Out.count(q0), I.FixP1(q0)), Ex.peel.put(Ma.Op.return{}, Cd.Wd.ref(Nt.Status.none()), Cd.Ref.any{}, 0n, q0))(I.Env.n(ev))(m1)(pc)(kc)(
-          Bl.block.same3(Ex.Out.xs(tr), I.Env.n(ev), I.Mch.m(mc), m1, pc, kc, s3_1, hb)))
+          Kq.block(Ex.Out.xs(tr), I.Env.n(ev), I.Mch.m(mc), m1, pc, kc, s3_1, hb)))
 
 def none.check(+nr: Ck.Rule, +b: Bool, +ev: I.Env, +cl: Own.Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +w: Nt.Wd, +st: I.St, +q0: Cd.Out, +mc: I.Mch, +pc: U32, +kc: U32,
   +hvs_top: Li.Le(1n+Nv.Wds.length(vs), I.Env.top(ev)), +hsp: Li.Le(2n+Own.Cal.sp(cl), Nu.n16()), +hbool: Ln.Bools(Ex.Nums.ls(I.Env.n(ev))), +hu: Ln.Inj(Ex.Nums.ls(I.Env.n(ev))),
@@ -276,7 +277,7 @@ def none.check(+nr: Ck.Rule, +b: Bool, +ev: I.Env, +cl: Own.Cal, +bank: Bool, +v
 def out.lift_ex(+nr: Ck.Rule, +b1: Nat, +b2: Nat, +bound: Nat, +nf: Nat, +nf2: Nat, +ev: I.Env, +cl: Own.Cal,
   +body: Nt.Ins, +body2: Nt.Ins, +vs: List<&2, Nt.Wd>, +vs2: List<&2, Nt.Wd>,
   +st: I.St, +st2: I.St, +mc: I.Mch, +k1: Nat, +m1: Mm.Buffers, +gs1: List<&2, Maybe<&2, Nat>>, +oks1: List<&2, Bool>,
-  +hle: L.Le(Nat.add(b1, b2), bound), +hk1: L.Le(k1, b1), +s3_1: Bl.Same3(I.Mch.m(mc), m1),
+  +hle: L.Le(Nat.add(b1, b2), bound), +hk1: L.Le(k1, b1), +s3_1: Kq.Same3(I.Mch.m(mc), m1),
   +hmore: L.Le(nf, Nat.add(k1, nf2)), +enf: {nf == nf2 : Nat},
   +hgr1: Gw.GrantsKept(I.Mch.gs(mc), gs1), +ho1: Ic.OpenAllTrue(Md.Says(I.Env.most(ev)), I.Mch.gs(mc), oks1),
   erun: @+tail: List<&2, Bool> ->
@@ -309,7 +310,7 @@ def out.lift_ex(+nr: Ck.Rule, +b1: Nat, +b2: Nat, +bound: Nat, +nf: Nat, +nf2: N
         ((K.le.trans(Nat.add(k1, k2), Nat.add(b1, b2), bound, Ct.le.add(k1, b1, k2, b2, hk1, hk2), hle),
           (Ss.grants.kept.trans(I.Mch.gs(mc), gs1, gs2, hgr1, hgr2),
            (I.open_all.app(I.Env.most(ev), I.Mch.gs(mc), gs1, oks1, oks2, hgr1, ho1, ho2),
-            (I.same3.trans(I.Mch.m(mc), m1, m2, s3_2, s3_1),
+            (Kq.then(I.Mch.m(mc), m1, m2, s3_2, s3_1),
              (Own.spent.add(w_out, nf, nf2, k1, k2, hmore, enf, hs2), (%Equal.sym(Md.Cfg, Sure.Steps(Iq.Host(nr), Nat.add(k1, k2), I.Mch.cfg(mc), I.Env.most(ev)),
                 Sure.Steps(Iq.Host(nr), k2, Sure.Steps(Iq.Host(nr), k1, I.Mch.cfg(mc), I.Env.most(ev)), I.Env.most(ev)), Hsq.steps.add(Iq.Host(nr), k1, k2, I.Mch.cfg(mc), I.Env.most(ev))) :
                 There(nr, w_out, ev, cl, I.St{ws3, gs_r3, pg3}, m2, gs2, _);
@@ -327,7 +328,7 @@ def out.lift_ex(+nr: Ck.Rule, +b1: Nat, +b2: Nat, +bound: Nat, +nf: Nat, +nf2: N
 def out.lift(+nr: Ck.Rule, +b1: Nat, +b2: Nat, +bound: Nat, +nf: Nat, +nf2: Nat, +ev: I.Env, +cl: Own.Cal,
   +body: Nt.Ins, +body2: Nt.Ins, +vs: List<&2, Nt.Wd>, +vs2: List<&2, Nt.Wd>,
   +st: I.St, +st2: I.St, +mc: I.Mch, +k1: Nat, +m1: Mm.Buffers,
-  +hle: L.Le(Nat.add(b1, b2), bound), +hk1: L.Le(k1, b1), +s3_1: Bl.Same3(I.Mch.m(mc), m1),
+  +hle: L.Le(Nat.add(b1, b2), bound), +hk1: L.Le(k1, b1), +s3_1: Kq.Same3(I.Mch.m(mc), m1),
   +hmore: L.Le(nf, Nat.add(k1, nf2)), +enf: {nf == nf2 : Nat},
   erun: @+oks: List<&2, Bool> -> {HopRun(nr, nf, body, vs, st, ev, oks) == HopRun(nr, nf2, body2, vs2, st2, ev, oks) : Nt.Res},
   sub: ExecOut(nr, b2, nf2, ev, cl, body2, vs2, st2, Iq.Mch.step0(nr, mc, ev, k1, m1))) ->
@@ -338,7 +339,7 @@ def out.lift(+nr: Ck.Rule, +b1: Nat, +b2: Nat, +bound: Nat, +nf: Nat, +nf2: Nat,
 def out.lift_grow(+nr: Ck.Rule, +b1: Nat, +b2: Nat, +bound: Nat, +nf: Nat, +ev: I.Env, +cl: Own.Cal,
   +body: Nt.Ins, +body2: Nt.Ins, +vs: List<&2, Nt.Wd>, +vs2: List<&2, Nt.Wd>,
   +st: I.St, +st2: I.St, +mc: I.Mch, +k1: Nat, +m1: Mm.Buffers, +gs1: List<&2, Maybe<&2, Nat>>, +oks1: List<&2, Bool>,
-  +hle: L.Le(Nat.add(b1, b2), bound), +hk1: L.Le(k1, b1), +s3_1: Bl.Same3(I.Mch.m(mc), m1),
+  +hle: L.Le(Nat.add(b1, b2), bound), +hk1: L.Le(k1, b1), +s3_1: Kq.Same3(I.Mch.m(mc), m1),
   +hgr1: Gw.GrantsKept(I.Mch.gs(mc), gs1), +ho1: Ic.OpenAllTrue(Md.Says(I.Env.most(ev)), I.Mch.gs(mc), oks1),
   erun: @+tail: List<&2, Bool> -> {HopRun(nr, nf, body, vs, st, ev, List.append(&2, Bool, oks1, tail)) == HopRun(nr, nf, body2, vs2, st2, ev, tail) : Nt.Res},
   sub: ExecOut(nr, b2, nf, ev, cl, body2, vs2, st2, Iq.Mch.step(nr, mc, ev, k1, m1, gs1))) ->
@@ -349,13 +350,13 @@ def out.lift_grow(+nr: Ck.Rule, +b1: Nat, +b2: Nat, +bound: Nat, +nf: Nat, +ev: 
 def out.chain_call(+nr: Ck.Rule, +b1: Nat, +b_cal: Nat, +b_d: Nat, +bound: Nat, +p: Nat, +ev: I.Env, +cl: Own.Cal, +bank: Bool,
   +body: Nt.Ins, +body_f: Nt.Ins, +d_ins: Nt.Ins,
   +vs: List<&2, Nt.Wd>, +vs_args: List<&2, Nt.Wd>, +st: I.St, +pc_call: U32, +mc: I.Mch, +k1: Nat, +m1: Mm.Buffers,
-  +hle: L.Le(Nat.add(b1, Nat.add(b_cal, b_d)), bound), +hge1: L.Le(1n, k1), +hk1: L.Le(k1, b1), +s3_1: Bl.Same3(I.Mch.m(mc), m1),
+  +hle: L.Le(Nat.add(b1, Nat.add(b_cal, b_d)), bound), +hge1: L.Le(1n, k1), +hk1: L.Le(k1, b1), +s3_1: Kq.Same3(I.Mch.m(mc), m1),
   erun: @+oks: List<&2, Bool> ->
     {HopRun(nr, 1n+p, body, vs, st, ev, oks) ==
      Nt.Res.then(Iq.InsRun(nr, p, body_f, vs_args, st, ev, oks), w => s2 => Hoc.run(nr, 1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, I.Env.fs(ev))) : Nt.Res},
   sub_f: Iq.ExecOut(nr, b_cal, p, ev, Own.Cal.push(cl, pc_call, bank, vs), body_f, vs_args, st, Iq.Mch.step0(nr, mc, ev, k1, m1)),
   cont_d: @+w_out: Nt.Wd -> @+st2: I.St -> @+k2: Nat -> @+m2: Mm.Buffers -> @+gs2: List<&2, Maybe<&2, Nat>> ->
-    Bl.Same3(m1, m2) -> Own.SI(ev, cl, bank, Nt.Wds.snoc(vs, w_out), st2, m2) ->
+    Kq.Same3(m1, m2) -> Own.SI(ev, cl, bank, Nt.Wds.snoc(vs, w_out), st2, m2) ->
     Own.AtF(ev, cl, bank, Iq.Mch.step(nr, Iq.Mch.step0(nr, mc, ev, k1, m1), ev, k2, m2, gs2), U32.add(pc_call, 4)) ->
     ExecOut(nr, b_d, 1n+p, ev, cl, d_ins, Nt.Wds.snoc(vs, w_out), st2, Iq.Mch.step(nr, Iq.Mch.step0(nr, mc, ev, k1, m1), ev, k2, m2, gs2))) ->
   ExecOut(nr, bound, 1n+p, ev, cl, body, vs, st, mc):
@@ -398,7 +399,7 @@ def out.chain_call(+nr: Ck.Rule, +b1: Nat, +b_cal: Nat, +b_d: Nat, +bound: Nat, 
       +hle_d = K.le.trans(Nat.add(Nat.add(b1, b_cal), b_d), Nat.add(b1, Nat.add(b_cal, b_d)), bound,
         Li.le([b1, b_cal, b_d], [], Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, Li.E.v{2n}}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.v{2n}}}, Unit{}, {==}), hle)
       out.lift_grow(nr, Nat.add(b1, b_cal), b_d, bound, 1n+p, ev, cl, body, d_ins, vs, Nt.Wds.snoc(vs, w_out), st, st2, mc, k12, m2, gs2, oks1,
-        hle_d, Ct.le.add(k1, b1, k2, b_cal, hk1, hk2), I.same3.trans(I.Mch.m(mc), m1, m2, s3_2, s3_1), hgr1, ho1,
+        hle_d, Ct.le.add(k1, b1, k2, b_cal, hk1, hk2), Kq.then(I.Mch.m(mc), m1, m2, s3_2, s3_1), hgr1, ho1,
         +tail => Equal.trans(Nt.Res, HopRun(nr, 1n+p, body, vs, st, ev, List.append(&2, Bool, oks1, tail)),
           Nt.Res.then(Iq.InsRun(nr, p, body_f, vs_args, st, ev, List.append(&2, Bool, oks1, tail)), w => s2 => Hoc.run(nr, 1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, I.Env.fs(ev))),
           HopRun(nr, 1n+p, d_ins, Nt.Wds.snoc(vs, w_out), st2, ev, tail), erun(List.append(&2, Bool, oks1, tail)),
@@ -407,7 +408,7 @@ def out.chain_call(+nr: Ck.Rule, +b1: Nat, +b_cal: Nat, +b_d: Nat, +bound: Nat, 
         sub_d2)
 
 def with.arrives(+nr: Ck.Rule, +b: Nat, +w: Nt.Wd, +ev: I.Env, +cl: Own.Cal, +st: I.St, +mc: I.Mch, R: Type, h: Arrives(nr, b, w, ev, cl, st, mc),
-  k: @+k1: Nat -> @+m1: Mm.Buffers -> L.Le(k1, b) -> Bl.Same3(I.Mch.m(mc), m1) -> Before(nr, w, ev, cl, I.St{I.St.ws(st), I.St.gs_r(st), I.St.pg(st)}, m1, I.Mch.gs(mc), Sure.Steps(Iq.Host(nr), k1, I.Mch.cfg(mc), I.Env.most(ev))) -> R) -> R:
+  k: @+k1: Nat -> @+m1: Mm.Buffers -> L.Le(k1, b) -> Kq.Same3(I.Mch.m(mc), m1) -> Before(nr, w, ev, cl, I.St{I.St.ws(st), I.St.gs_r(st), I.St.pg(st)}, m1, I.Mch.gs(mc), Sure.Steps(Iq.Host(nr), k1, I.Mch.cfg(mc), I.Env.most(ev))) -> R) -> R:
   (+k1, (+m1, (hk, (s3, b1)))) = h
   k(k1)(m1)(hk)(s3)(b1)
 
@@ -418,7 +419,7 @@ def out.chain_fix.ret_check(+nr: Ck.Rule, tb: Maybe<&2, Bool>,
   +pc_call: U32, +kc_tr: U32, +mc: I.Mch, +k1: Nat, +k2: Nat, +m2: Mm.Buffers, +gs2: List<&2, Maybe<&2, Nat>>, +oks1: List<&2, Bool>,
   +etb: {Nt.Test.run(Nt.Test.none{}, w_out, w_out) == tb : Maybe<&2, Bool>},
   +hle: L.Le(Nat.add(b1, Nat.add(b_cal, Nat.add(4n, b_d))), bound),
-  +hk12: L.Le(Nat.add(k1, k2), Nat.add(b1, b_cal)), +s3_12: Bl.Same3(I.Mch.m(mc), m2),
+  +hk12: L.Le(Nat.add(k1, k2), Nat.add(b1, b_cal)), +s3_12: Kq.Same3(I.Mch.m(mc), m2),
   +hgr1: Gw.GrantsKept(I.Mch.gs(mc), gs2), +ho1: Ic.OpenAllTrue(Md.Says(I.Env.most(ev)), I.Mch.gs(mc), oks1),
   +hvs_top: Li.Le(1n+Nv.Wds.length(vs), I.Env.top(ev)),
   +hsp: Li.Le(2n+Own.Cal.sp(cl), Nu.n16()),
@@ -432,7 +433,7 @@ def out.chain_fix.ret_check(+nr: Ck.Rule, tb: Maybe<&2, Bool>,
   er_f: @+tail: List<&2, Bool> ->
     {Iq.InsRun(nr, p, body_f, vs_args, st, ev, List.append(&2, Bool, oks1, tail)) == Nt.Res.ret{w_out, I.St.nt(st2, ev, tail)} : Nt.Res},
   cont_d: @+k3: Nat -> @+m3: Mm.Buffers -> @+pc3: U32 -> @+kc3: U32 ->
-    Bl.Same3(m2, m3) -> Own.SI(ev, cl, bank, Nt.Wds.snoc(vs, w_out), st2, m3) -> I.Blk(ev, q0, m3, pc3, kc3) ->
+    Kq.Same3(m2, m3) -> Own.SI(ev, cl, bank, Nt.Wds.snoc(vs, w_out), st2, m3) -> I.Blk(ev, q0, m3, pc3, kc3) ->
     Own.AtF(ev, cl, bank, Iq.Mch.step(nr, Iq.Mch.step(nr, Iq.Mch.step0(nr, mc, ev, k1, m2), ev, k2, m2, gs2), ev, k3, m3, gs2), pc3) ->
     ExecOut(nr, b_d, 1n+p, ev, cl, d_ins, Nt.Wds.snoc(vs, w_out), st2, Iq.Mch.step(nr, Iq.Mch.step(nr, Iq.Mch.step0(nr, mc, ev, k1, m2), ev, k2, m2, gs2), ev, k3, m3, gs2))) ->
   ExecOut(nr, bound, 1n+p, ev, cl, body, vs, st, mc):
@@ -458,7 +459,7 @@ def out.chain_fix.ret_check(+nr: Ck.Rule, tb: Maybe<&2, Bool>,
             Li.le([k12, b1, b_cal, k3, b_d], [Li.Two{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.v{2n}}}, Li.Two{Li.E.v{3n}, Li.E.k{4n}}],
               Li.E.a{Li.E.v{0n}, Li.E.v{3n}}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.v{2n}, Li.E.a{Li.E.k{4n}, Li.E.v{4n}}}}, (hk12, (hk3, Unit{})), {==}), hle)
           (oks1, Inr{Inr{Inr{(Nt.Wd.flat{Con{Nt.Status.none(), Nil{}}, 0n}, (I.St.ws(st2), (I.St.gs_r(st2), (I.St.pg(st2), (Nat.add(k12, k3), (m3, (gs2,
-            ((hk_tot, (hgr1, (ho1, (I.same3.trans(I.Mch.m(mc), m2, m3, s3_3, s3_12),
+            ((hk_tot, (hgr1, (ho1, (Kq.then(I.Mch.m(mc), m2, m3, s3_3, s3_12),
               (Unit{}, (%Equal.sym(Md.Cfg, Sure.Steps(Iq.Host(nr), Nat.add(k12, k3), I.Mch.cfg(mc), I.Env.most(ev)),
                  Sure.Steps(Iq.Host(nr), k3, Sure.Steps(Iq.Host(nr), k2, Sure.Steps(Iq.Host(nr), k1, I.Mch.cfg(mc), I.Env.most(ev)), I.Env.most(ev)), I.Env.most(ev)),
                  Iq.steps.add2(nr, k1, k2, k3, I.Mch.cfg(mc), I.Env.most(ev))) :
@@ -489,7 +490,7 @@ def out.chain_fix.ret_check(+nr: Ck.Rule, tb: Maybe<&2, Bool>,
               Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.k{4n}, Li.E.v{2n}}}}, Unit{}, {==}), hle)
           out.lift_grow(nr, Nat.add(Nat.add(b1, b_cal), 4n), b_d, bound, 1n+p, ev, cl, body, d_ins, vs, Nt.Wds.snoc(vs, w_out), st, st2, mc, k123, m3, gs2, oks1,
             hle_d, Ct.le.add(Nat.add(k1, k2), Nat.add(b1, b_cal), k3, 4n, hk12, K.le.trans(k3, 2n, 4n, hk3, {==})),
-            I.same3.trans(I.Mch.m(mc), m2, m3, s3_3, s3_12), hgr1, ho1,
+            Kq.then(I.Mch.m(mc), m2, m3, s3_3, s3_12), hgr1, ho1,
             +tail => K.trans3(Nt.Res, HopRun(nr, 1n+p, body, vs, st, ev, List.append(&2, Bool, oks1, tail)),
               Ho.need(Iq.InsRun(nr, p, body_f, vs_args, st, ev, List.append(&2, Bool, oks1, tail)), w => s2 => Hoc.run(nr, 1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, I.Env.fs(ev))),
               Ho.need.if(Nt.Test.run(Nt.Test.none{}, w_out, w_out), w_out, I.St.nt(st2, ev, tail), w => s2 => Hoc.run(nr, 1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, I.Env.fs(ev))),
@@ -504,7 +505,7 @@ def out.chain_fix(+nr: Ck.Rule, +b1: Nat, +b_cal: Nat, +b_d: Nat, +bound: Nat, +
   +body: Nt.Ins, +body_f: Nt.Ins, +d_ins: Nt.Ins, +q0: Cd.Out,
   +vs: List<&2, Nt.Wd>, +vs_args: List<&2, Nt.Wd>, +st: I.St, +pc_call: U32, +kc_tr: U32, +mc: I.Mch, +k1: Nat, +m1: Mm.Buffers,
   +hle: L.Le(Nat.add(b1, Nat.add(b_cal, Nat.add(4n, b_d))), bound),
-  +hge1: L.Le(1n, k1), +hk1: L.Le(k1, b1), +s3_1: Bl.Same3(I.Mch.m(mc), m1),
+  +hge1: L.Le(1n, k1), +hk1: L.Le(k1, b1), +s3_1: Kq.Same3(I.Mch.m(mc), m1),
   +hvs_top: Li.Le(1n+Nv.Wds.length(vs), I.Env.top(ev)),
   +hsp: Li.Le(2n+Own.Cal.sp(cl), Nu.n16()), +hbool: Ln.Bools(Ex.Nums.ls(I.Env.n(ev))), +hu: Ln.Inj(Ex.Nums.ls(I.Env.n(ev))),
   hb_tr1: I.Blk(ev, I.FixTr(Nv.Wds.length(vs), q0), m1, U32.add(pc_call, 4), kc_tr),
@@ -513,7 +514,7 @@ def out.chain_fix(+nr: Ck.Rule, +b1: Nat, +b_cal: Nat, +b_d: Nat, +bound: Nat, +
      Ho.need(Iq.InsRun(nr, p, body_f, vs_args, st, ev, oks), w => s2 => Hoc.run(nr, 1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, I.Env.fs(ev))) : Nt.Res},
   sub_f: Iq.ExecOut(nr, b_cal, p, ev, Own.Cal.push(cl, pc_call, bank, vs), body_f, vs_args, st, Iq.Mch.step0(nr, mc, ev, k1, m1)),
   cont_d: @+w_out: Nt.Wd -> @+st2: I.St -> @+k2: Nat -> @+k3: Nat -> @+m2: Mm.Buffers -> @+m3: Mm.Buffers -> @+pc3: U32 -> @+kc3: U32 -> @+gs2: List<&2, Maybe<&2, Nat>> ->
-    Bl.Same3(m1, m2) -> Bl.Same3(m2, m3) -> Own.SI(ev, cl, bank, Nt.Wds.snoc(vs, w_out), st2, m3) -> I.Blk(ev, q0, m3, pc3, kc3) ->
+    Kq.Same3(m1, m2) -> Kq.Same3(m2, m3) -> Own.SI(ev, cl, bank, Nt.Wds.snoc(vs, w_out), st2, m3) -> I.Blk(ev, q0, m3, pc3, kc3) ->
     Own.AtF(ev, cl, bank, Iq.Mch.step(nr, Iq.Mch.step(nr, Iq.Mch.step0(nr, mc, ev, k1, m1), ev, k2, m2, gs2), ev, k3, m3, gs2), pc3) ->
     ExecOut(nr, b_d, 1n+p, ev, cl, d_ins, Nt.Wds.snoc(vs, w_out), st2, Iq.Mch.step(nr, Iq.Mch.step(nr, Iq.Mch.step0(nr, mc, ev, k1, m1), ev, k2, m2, gs2), ev, k3, m3, gs2))) ->
   ExecOut(nr, bound, 1n+p, ev, cl, body, vs, st, mc):
@@ -551,15 +552,15 @@ def out.chain_fix(+nr: Ck.Rule, +b1: Nat, +b_cal: Nat, +b_d: Nat, +bound: Nat, +
       out.chain_fix.ret_check(nr, Nt.Test.run(Nt.Test.none{}, w_out, w_out),
         b1, b_cal, b_d, bound, p, ev, cl, bank, body, body_f, d_ins, q0, vs, vs_args, st, st2, w_out,
         pc_call, kc_tr, mc, k1, k2, m2, gs2, oks1, {==}, hle, Ct.le.add(k1, b1, k2, b_cal, hk1, hk2),
-        I.same3.trans(I.Mch.m(mc), m1, m2, s3_2, s3_1), hgr1, ho1, hvs_top, hsp, hbool, hu,
+        Kq.then(I.Mch.m(mc), m1, m2, s3_2, s3_1), hgr1, ho1, hvs_top, hsp, hbool, hu,
         hsi2,
-        Bl.block.same3(Ex.Out.xs(I.FixTr(Nv.Wds.length(vs), q0)), I.Env.n(ev), m1, m2, U32.add(pc_call, 4), kc_tr, s3_2, hb_tr1),
+        Kq.block(Ex.Out.xs(I.FixTr(Nv.Wds.length(vs), q0)), I.Env.n(ev), m1, m2, U32.add(pc_call, 4), kc_tr, s3_2, hb_tr1),
         at2, erun, er_f,
         +k3 => +m3 => +pc3 => +kc3 => s3_3 => hsi3 => hb3 => at3 => cont_d(w_out)(st2)(k2)(k3)(m2)(m3)(pc3)(kc3)(gs2)(s3_2)(s3_3)(hsi3)(hb3)(at3))
 
 def exec.step_go.peel(+nr: Ck.Rule, +q0: Cd.Out, +m0: Cd.Out, +ev: I.Env, +cl: Own.Cal, +bank: Bool,
   +vs: List<&2, Nt.Wd>, +st: I.St, +mc: I.Mch, +pc: U32, +k: Nat, +m1: Mm.Buffers,
-  +hk: L.Le(k, 2n), +s3: Bl.Same3(I.Mch.m(mc), m1), +hsi1: Own.SI(ev, cl, bank, vs, st, m1),
+  +hk: L.Le(k, 2n), +s3: Kq.Same3(I.Mch.m(mc), m1), +hsi1: Own.SI(ev, cl, bank, vs, st, m1),
   at1: Own.AtF(ev, cl, bank, Iq.Mch.step0(nr, mc, ev, k, m1), Ex.JumpTarget(pc, Cd.Out.count(Cd.Go(Cd.Out.count(q0), m0)), Cd.Out.count(q0))),
   peel: Sigma<&2, &2, U32, kc1 => I.Blk(ev, q0, m1, Ex.JumpTarget(pc, Cd.Out.count(Cd.Go(Cd.Out.count(q0), m0)), Cd.Out.count(q0)), kc1)>) ->
   Step5R(nr, 2n, ev, cl, bank, vs, st, q0, mc):
@@ -578,7 +579,7 @@ def exec.step_go.of(+nr: Ck.Rule, +q0: Cd.Out, +m0: Cd.Out, +ev: I.Env, +cl: Own
   +go_o = Cd.Go(Cd.Out.count(q0), m0)
   +hsi1 = Is.state_inv.of_exp(I.Env.n(ev), I.Env.top(ev), I.Env.two(ev), I.St.ws(st), I.St.gs_r(st), I.St.pg(st), Md.Max(I.Env.most(ev)),
     vs, vs, Own.Cal.saved(cl), bank, I.Mch.m(mc), m1, I.Env.most(ev), sm, hi1, hsi)
-  +hb1 = Bl.block.same3(Ex.Out.xs(go_o), I.Env.n(ev), I.Mch.m(mc), m1, pc, kc, s3, hb)
+  +hb1 = Kq.block(Ex.Out.xs(go_o), I.Env.n(ev), I.Mch.m(mc), m1, pc, kc, s3, hb)
   exec.step_go.peel(nr, q0, m0, ev, cl, bank, vs, st, mc, pc, k, m1, hk, s3, hsi1, at1,
     Ex.peel.trans(go_o, m0, q0, Ex.peel.go(Cd.Out.count(q0), m0), pmq)(I.Env.n(ev))(m1)(pc)(kc)(hb1))
 
@@ -601,7 +602,7 @@ def step5.to_out(+nr: Ck.Rule, +b1: Nat, +b2: Nat, +bound: Nat, +nf: Nat, +ev: I
   erun: @+oks: List<&2, Bool> -> {HopRun(nr, nf, body, vs, st, ev, oks) == HopRun(nr, nf, body2, vs2, st2, ev, oks) : Nt.Res},
   st5: Step5R(nr, b1, ev, cl, bank, vs2, st2, r, mc),
   go: @+k1: Nat -> @+m1: Mm.Buffers -> @+pc1: U32 -> @+kc1: U32 ->
-    Bl.Same3(I.Mch.m(mc), m1) -> I.Blk(ev, r, m1, pc1, kc1) -> Own.SI(ev, cl, bank, vs2, st2, m1) ->
+    Kq.Same3(I.Mch.m(mc), m1) -> I.Blk(ev, r, m1, pc1, kc1) -> Own.SI(ev, cl, bank, vs2, st2, m1) ->
     Own.AtF(ev, cl, bank, Iq.Mch.step0(nr, mc, ev, k1, m1), pc1) ->
     ExecOut(nr, b2, nf, ev, cl, body2, vs2, st2, Iq.Mch.step0(nr, mc, ev, k1, m1))) ->
   ExecOut(nr, bound, nf, ev, cl, body, vs, st, mc):
@@ -713,13 +714,13 @@ def ins.run.fix.true(+nr: Ck.Rule, nf: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp,
 
 def GoSnoc(+nr: Ck.Rule, +nf: Nat, +d_ins: Nt.Ins, +r: Cd.Out, +ev: I.Env, +cl: Own.Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +mc: I.Mch) -> Type:
   @+w: Nt.Wd -> @+st2: I.St -> @+k1: Nat -> @+m1: Mm.Buffers -> @+pc1: U32 -> @+kc1: U32 -> @+gs1: List<&2, Maybe<&2, Nat>> ->
-    Bl.Same3(I.Mch.m(mc), m1) -> I.PostCode(ev, d_ins, r, Nt.Wds.snoc(vs, w), m1, pc1, kc1) ->
+    Kq.Same3(I.Mch.m(mc), m1) -> I.PostCode(ev, d_ins, r, Nt.Wds.snoc(vs, w), m1, pc1, kc1) ->
     Own.SI(ev, cl, bank, Nt.Wds.snoc(vs, w), st2, m1) -> Own.AtF(ev, cl, bank, Iq.Mch.step(nr, mc, ev, k1, m1, gs1), pc1) ->
     ExecOut(nr, I.InsBound(nf, d_ins, I.Env.fs(ev)), nf, ev, cl, d_ins, Nt.Wds.snoc(vs, w), st2, Iq.Mch.step(nr, mc, ev, k1, m1, gs1))
 
 def GoSame(+nr: Ck.Rule, +nf: Nat, +d_ins: Nt.Ins, +r: Cd.Out, +ev: I.Env, +cl: Own.Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +mc: I.Mch) -> Type:
   @+st2: I.St -> @+k1: Nat -> @+m1: Mm.Buffers -> @+pc1: U32 -> @+kc1: U32 ->
-    Bl.Same3(I.Mch.m(mc), m1) -> I.PostOut(ev, Cd.Ins.code(d_ins, Nv.Wds.length(vs), r), m1, pc1, kc1) ->
+    Kq.Same3(I.Mch.m(mc), m1) -> I.PostOut(ev, Cd.Ins.code(d_ins, Nv.Wds.length(vs), r), m1, pc1, kc1) ->
     Own.SI(ev, cl, bank, vs, st2, m1) -> Own.AtF(ev, cl, bank, Iq.Mch.step0(nr, mc, ev, k1, m1), pc1) ->
     ExecOut(nr, I.InsBound(nf, d_ins, I.Env.fs(ev)), nf, ev, cl, d_ins, vs, st2, Iq.Mch.step0(nr, mc, ev, k1, m1))
 
@@ -1696,7 +1697,7 @@ def exec.call.arity(+nr: Ck.Rule, ok: Bool, +p: Nat, +u: Nat, +es: List<&2, Nt.E
   at: Own.AtF(ev, cl, bank, mc, pc),
   go_callee: GoCallee(nr, p, ev, cl, bank, vs, st, mc, u),
   go_d: @+w_out: Nt.Wd -> @+st2: I.St -> @+k1: Nat -> @+k2: Nat -> @+m2: Mm.Buffers -> @+pc_c: U32 -> @+kc_a: U32 -> @+gs2: List<&2, Maybe<&2, Nat>> ->
-    Bl.Same3(I.Mch.m(mc), m2) -> I.PostCode(ev, d_ins, r, Nt.Wds.snoc(vs, w_out), m2, U32.add(pc_c, 4), kc_a) ->
+    Kq.Same3(I.Mch.m(mc), m2) -> I.PostCode(ev, d_ins, r, Nt.Wds.snoc(vs, w_out), m2, U32.add(pc_c, 4), kc_a) ->
     Own.SI(ev, cl, bank, Nt.Wds.snoc(vs, w_out), st2, m2) ->
     Own.AtF(ev, cl, bank, Iq.Mch.step(nr, Iq.Mch.step0(nr, mc, ev, k1, m2), ev, k2, m2, gs2), U32.add(pc_c, 4)) ->
     ExecOut(nr, I.InsBound(1n+p, d_ins, I.Env.fs(ev)), 1n+p, ev, cl, d_ins, Nt.Wds.snoc(vs, w_out), st2, Iq.Mch.step(nr, Iq.Mch.step0(nr, mc, ev, k1, m2), ev, k2, m2, gs2))) ->
@@ -1778,9 +1779,9 @@ def exec.call.arity(+nr: Ck.Rule, ok: Bool, +p: Nat, +u: Nat, +es: List<&2, Nt.E
                     Nat.is_eq(ar, Nv.Wds.length(ws_args)), True{}, et)),
                 sub_f,
                 +w_out => +st2 => +k2 => +m2 => +gs2 => +s3_2 => hsi2 => at2 =>
-                  go_d(w_out)(st2)(k1)(k2)(m2)(pc_c)(kc_a)(gs2)(I.same3.trans(I.Mch.m(mc), m1, m2, s3_2, s3_1))(
+                  go_d(w_out)(st2)(k1)(k2)(m2)(pc_c)(kc_a)(gs2)(Kq.then(I.Mch.m(mc), m1, m2, s3_2, s3_1))(
                     I.post.snoc(ev, d_ins, r, vs, w_out, m2, U32.add(pc_c, 4), kc_a, hvs1, ht_d0, hiw_d0,
-                      Bl.block.same3(Ex.Out.xs(d0), I.Env.n(ev), m1, m2, U32.add(pc_c, 4), kc_a, s3_2, hbd_1)))(hsi2)(at2))))
+                      Kq.block(Ex.Out.xs(d0), I.Env.n(ev), m1, m2, U32.add(pc_c, 4), kc_a, s3_2, hbd_1)))(hsi2)(at2))))
 
 def exec.call.find(+nr: Ck.Rule, mf: Maybe<&2, Nt.Fun>, +p: Nat, +u: Nat, +es: List<&2, Nt.Exp>, +d_ins: Nt.Ins, +r: Cd.Out,
   +ws_args: List<&2, Nt.Wd>, +ev: I.Env, +cl: Own.Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: I.St, +mc: I.Mch, +pc: U32, +kc: U32, +d: Nat,
@@ -1795,7 +1796,7 @@ def exec.call.find(+nr: Ck.Rule, mf: Maybe<&2, Nt.Fun>, +p: Nat, +u: Nat, +es: L
   hb: I.Blk(ev, Cd.Ins.code(Nt.Ins.call{u, es, d_ins}, Nv.Wds.length(vs), r), I.Mch.m(mc), pc, kc),
   at: Own.AtF(ev, cl, bank, mc, pc), go_callee: GoCallee(nr, p, ev, cl, bank, vs, st, mc, u),
   go_d: @+w_out: Nt.Wd -> @+st2: I.St -> @+k1: Nat -> @+k2: Nat -> @+m2: Mm.Buffers -> @+pc_c: U32 -> @+kc_a: U32 -> @+gs2: List<&2, Maybe<&2, Nat>> ->
-    Bl.Same3(I.Mch.m(mc), m2) -> I.PostCode(ev, d_ins, r, Nt.Wds.snoc(vs, w_out), m2, U32.add(pc_c, 4), kc_a) ->
+    Kq.Same3(I.Mch.m(mc), m2) -> I.PostCode(ev, d_ins, r, Nt.Wds.snoc(vs, w_out), m2, U32.add(pc_c, 4), kc_a) ->
     Own.SI(ev, cl, bank, Nt.Wds.snoc(vs, w_out), st2, m2) ->
     Own.AtF(ev, cl, bank, Iq.Mch.step(nr, Iq.Mch.step0(nr, mc, ev, k1, m2), ev, k2, m2, gs2), U32.add(pc_c, 4)) ->
     ExecOut(nr, I.InsBound(1n+p, d_ins, I.Env.fs(ev)), 1n+p, ev, cl, d_ins, Nt.Wds.snoc(vs, w_out), st2, Iq.Mch.step(nr, Iq.Mch.step0(nr, mc, ev, k1, m2), ev, k2, m2, gs2))) ->
@@ -1826,7 +1827,7 @@ def exec.call.of(+nr: Ck.Rule, mws: Maybe<&2, List<&2, Nt.Wd>>, +p: Nat, +u: Nat
   hb: I.Blk(ev, Cd.Ins.code(Nt.Ins.call{u, es, d_ins}, Nv.Wds.length(vs), r), I.Mch.m(mc), pc, kc),
   at: Own.AtF(ev, cl, bank, mc, pc), go_callee: GoCallee(nr, p, ev, cl, bank, vs, st, mc, u),
   go_d: @+w_out: Nt.Wd -> @+st2: I.St -> @+k1: Nat -> @+k2: Nat -> @+m2: Mm.Buffers -> @+pc_c: U32 -> @+kc_a: U32 -> @+gs2: List<&2, Maybe<&2, Nat>> ->
-    Bl.Same3(I.Mch.m(mc), m2) -> I.PostCode(ev, d_ins, r, Nt.Wds.snoc(vs, w_out), m2, U32.add(pc_c, 4), kc_a) ->
+    Kq.Same3(I.Mch.m(mc), m2) -> I.PostCode(ev, d_ins, r, Nt.Wds.snoc(vs, w_out), m2, U32.add(pc_c, 4), kc_a) ->
     Own.SI(ev, cl, bank, Nt.Wds.snoc(vs, w_out), st2, m2) ->
     Own.AtF(ev, cl, bank, Iq.Mch.step(nr, Iq.Mch.step0(nr, mc, ev, k1, m2), ev, k2, m2, gs2), U32.add(pc_c, 4)) ->
     ExecOut(nr, I.InsBound(1n+p, d_ins, I.Env.fs(ev)), 1n+p, ev, cl, d_ins, Nt.Wds.snoc(vs, w_out), st2, Iq.Mch.step(nr, Iq.Mch.step0(nr, mc, ev, k1, m2), ev, k2, m2, gs2))) ->
@@ -1843,7 +1844,7 @@ def exec.call.of(+nr: Ck.Rule, mws: Maybe<&2, List<&2, Nt.Wd>>, +p: Nat, +u: Nat
 def exec.fix.true(+nr: Ck.Rule, ma: Maybe<&2, Nt.Wd>, +nf: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +a: Nt.Exp, +u: Nat, +es: List<&2, Nt.Exp>, +d_ins: Nt.Ins, +r: Cd.Out,
   +ev: I.Env, +cl: Own.Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: I.St, +mc: I.Mch, +k_t: Nat, +m_t: Mm.Buffers, +pc_t: U32, +kc_t: U32, +d: Nat,
   ema: {Iq.ExpRun(nr, a, vs, st) == ma : Maybe<&2, Nt.Wd>},
-  +hk_t: L.Le(k_t, Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(y), 4n))), +s3_t: Bl.Same3(I.Mch.m(mc), m_t),
+  +hk_t: L.Le(k_t, Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(y), 4n))), +s3_t: Kq.Same3(I.Mch.m(mc), m_t),
   +et_st: {Iq.TestRun(nr, o, x, y, vs, st) == Some{True{}} : Maybe<&2, Bool>},
   +eo: Own.EnvOk(ev, cl, I.Mch.m(mc), d), +hvs_top: Li.Le(Nv.Wds.length(vs), I.Env.top(ev)),
   +hva: {Va.Exp.is_valid(a, Nv.Wds.length(vs)) == True{} : Bool},
@@ -1889,7 +1890,7 @@ def exec.fix.true(+nr: Ck.Rule, ma: Maybe<&2, Nt.Wd>, +nf: Nat, +o: Nt.Test, +x:
               I.snoc.valid_le(vs, wa, I.Env.top(ev), hvs1), Own.env_ok.top1(ev, cl, I.Mch.m(mc), d, eo), hsp, Is.oe.peel(m0, q0, I.fix.oe.m_q(u, es, t, q0)), hsi_a, hb_a, at_a),
             +k_g => +m_g => +pc_g => +kc_g => +hk_g => +s3_g => hb_g => hsi_g => at_g =>
               +k_all = Nat.add(Nat.add(k_t, k_a), k_g)
-              +s3_all = I.same3.trans(I.Mch.m(mc), m_a, m_g, s3_g, I.same3.trans(I.Mch.m(mc), m_t, m_a, s3_a, s3_t))
+              +s3_all = Kq.then(I.Mch.m(mc), m_a, m_g, s3_g, Kq.then(I.Mch.m(mc), m_t, m_a, s3_a, s3_t))
               +bt = Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(y), 4n))
               +ba2 = Nat.add(Ex.Exp.budget(a), 2n)
               +b_cal = Nat.add(Nat.add(Ct.Exps.budget(es), 2n), Nat.add(I.FnBoundPrev(nf, I.Env.fs(ev)), 4n))
@@ -1915,7 +1916,7 @@ def exec.fix.true(+nr: Ck.Rule, ma: Maybe<&2, Nt.Wd>, +nf: Nat, +o: Nt.Test, +x:
 
 def FixFalseGoD(+nr: Ck.Rule, +p: Nat, +d_ins: Nt.Ins, +r: Cd.Out, +ev: I.Env, +cl: Own.Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +mc: I.Mch, +k_t: Nat) -> Type:
   @+w_out: Nt.Wd -> @+st2: I.St -> @+k1: Nat -> @+k2: Nat -> @+k3: Nat -> @+m3: Mm.Buffers -> @+pc3: U32 -> @+kc3: U32 -> @+gs2: List<&2, Maybe<&2, Nat>> ->
-    Bl.Same3(I.Mch.m(mc), m3) -> I.PostCode(ev, d_ins, r, Nt.Wds.snoc(vs, w_out), m3, pc3, kc3) ->
+    Kq.Same3(I.Mch.m(mc), m3) -> I.PostCode(ev, d_ins, r, Nt.Wds.snoc(vs, w_out), m3, pc3, kc3) ->
     Own.SI(ev, cl, bank, Nt.Wds.snoc(vs, w_out), st2, m3) ->
     Own.AtF(ev, cl, bank, Iq.Mch.step(nr, Iq.Mch.step(nr, Iq.Mch.step(nr, Iq.Mch.step0(nr, mc, ev, k_t, m3), ev, k1, m3, I.Mch.gs(mc)), ev, k2, m3, gs2), ev, k3, m3, gs2), pc3) ->
     ExecOut(nr, I.InsBound(1n+p, d_ins, I.Env.fs(ev)), 1n+p, ev, cl, d_ins, Nt.Wds.snoc(vs, w_out), st2,
@@ -1925,7 +1926,7 @@ def exec.fix.false.arity(+nr: Ck.Rule, ok: Bool, +p: Nat, +o: Nt.Test, +x: Nt.Ex
   +ws_args: List<&2, Nt.Wd>, +f0: Nt.Fn, +ar: Nat, +body_f: Nt.Ins,
   +ev: I.Env, +cl: Own.Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: I.St, +mc: I.Mch, +k_t: Nat, +m_t: Mm.Buffers, +pc_t: U32, +kc_t: U32, +d: Nat,
   eok: {Nat.is_eq(ar, Nv.Wds.length(ws_args)) == ok : Bool},
-  +hk_t: L.Le(k_t, Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(y), 4n))), +s3_t: Bl.Same3(I.Mch.m(mc), m_t),
+  +hk_t: L.Le(k_t, Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(y), 4n))), +s3_t: Kq.Same3(I.Mch.m(mc), m_t),
   +ef_st: {Iq.TestRun(nr, o, x, y, vs, st) == Some{False{}} : Maybe<&2, Bool>},
   +evws: {Iq.ExpsRun(nr, es, vs, st) == Some{ws_args} : Maybe<&2, List<&2, Nt.Wd>>},
   +hfind: {Ck.Plain.find(nr, I.Env.fs(ev), Nt.Fn.rt{u}) == Some{Nt.Fun{f0, ar, body_f}} : Maybe<&2, Nt.Fun>},
@@ -2039,7 +2040,7 @@ def exec.fix.false.arity(+nr: Ck.Rule, ok: Bool, +p: Nat, +o: Nt.Test, +x: Nt.Ex
                 sub_f,
                 +w_out => +st2 => +k2 => +k3 => +m2 => +m3 => +pc3 => +kc3 => +gs2 => s3_2 => s3_3 => hsi3 => hb3 => at3 =>
                   go_d(w_out)(st2)(k1)(k2)(k3)(m3)(pc3)(kc3)(gs2)(
-                    I.same3.trans(I.Mch.m(mc), m2, m3, s3_3, I.same3.trans(I.Mch.m(mc), m1, m2, s3_2, I.same3.trans(I.Mch.m(mc), m_t, m1, s3_1, s3_t))))(
+                    Kq.then(I.Mch.m(mc), m2, m3, s3_3, Kq.then(I.Mch.m(mc), m1, m2, s3_2, Kq.then(I.Mch.m(mc), m_t, m1, s3_1, s3_t))))(
                     I.post.snoc(ev, d_ins, r, vs, w_out, m3, pc3, kc3, hvs1, ht_q0, hiw_q0, hb3))(hsi3)(at3))
               out.lift(nr, bt, b_rem, I.InsBound(1n+p, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, I.Env.fs(ev)), 1n+p, 1n+p, ev, cl,
                 Nt.Ins.fix{o, x, y, a, u, es, d_ins}, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, vs, vs, st, st, mc, k_t, m_t,
@@ -2050,7 +2051,7 @@ def exec.fix.false.arity(+nr: Ck.Rule, ok: Bool, +p: Nat, +o: Nt.Test, +x: Nt.Ex
 def exec.fix.false.find(+nr: Ck.Rule, mf: Maybe<&2, Nt.Fun>, +p: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +a: Nt.Exp, +u: Nat, +es: List<&2, Nt.Exp>, +d_ins: Nt.Ins, +r: Cd.Out,
   +ws_args: List<&2, Nt.Wd>, +ev: I.Env, +cl: Own.Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: I.St, +mc: I.Mch, +k_t: Nat, +m_t: Mm.Buffers, +pc_t: U32, +kc_t: U32, +d: Nat,
   emf: {Ck.Plain.find(nr, I.Env.fs(ev), Nt.Fn.rt{u}) == mf : Maybe<&2, Nt.Fun>},
-  +hk_t: L.Le(k_t, Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(y), 4n))), +s3_t: Bl.Same3(I.Mch.m(mc), m_t),
+  +hk_t: L.Le(k_t, Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(y), 4n))), +s3_t: Kq.Same3(I.Mch.m(mc), m_t),
   +ef_st: {Iq.TestRun(nr, o, x, y, vs, st) == Some{False{}} : Maybe<&2, Bool>},
   +evws: {Iq.ExpsRun(nr, es, vs, st) == Some{ws_args} : Maybe<&2, List<&2, Nt.Wd>>},
   +eo_t: Own.EnvOk(ev, cl, m_t, d), +hvs_top: Li.Le(Nv.Wds.length(vs), I.Env.top(ev)),
@@ -2085,7 +2086,7 @@ def exec.fix.false.find(+nr: Ck.Rule, mf: Maybe<&2, Nt.Fun>, +p: Nat, +o: Nt.Tes
 def exec.fix.false.exps(+nr: Ck.Rule, mws: Maybe<&2, List<&2, Nt.Wd>>, +p: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +a: Nt.Exp, +u: Nat, +es: List<&2, Nt.Exp>, +d_ins: Nt.Ins, +r: Cd.Out,
   +ev: I.Env, +cl: Own.Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: I.St, +mc: I.Mch, +k_t: Nat, +m_t: Mm.Buffers, +pc_t: U32, +kc_t: U32, +d: Nat,
   emws: {Iq.ExpsRun(nr, es, vs, st) == mws : Maybe<&2, List<&2, Nt.Wd>>},
-  +hk_t: L.Le(k_t, Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(y), 4n))), +s3_t: Bl.Same3(I.Mch.m(mc), m_t),
+  +hk_t: L.Le(k_t, Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(y), 4n))), +s3_t: Kq.Same3(I.Mch.m(mc), m_t),
   +ef_st: {Iq.TestRun(nr, o, x, y, vs, st) == Some{False{}} : Maybe<&2, Bool>},
   +eo_t: Own.EnvOk(ev, cl, m_t, d), +hvs_top: Li.Le(Nv.Wds.length(vs), I.Env.top(ev)),
   +hves: {Va.Exp.all_valid(es, Nv.Wds.length(vs)) == True{} : Bool},
@@ -2116,7 +2117,7 @@ def exec.fix.false.exps(+nr: Ck.Rule, mws: Maybe<&2, List<&2, Nt.Wd>>, +p: Nat, 
 def GoFixFalse(+nr: Ck.Rule, +nf: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +a: Nt.Exp, +u: Nat, +es: List<&2, Nt.Exp>, +d_ins: Nt.Ins, +r: Cd.Out,
   +ev: I.Env, +cl: Own.Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: I.St, +mc: I.Mch, +d: Nat) -> Type:
   @+p: Nat -> {nf == 1n+p : Nat} -> @+k_t: Nat -> @+m_t: Mm.Buffers -> @+pc_t: U32 -> @+kc_t: U32 ->
-    L.Le(k_t, Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(y), 4n))) -> Bl.Same3(I.Mch.m(mc), m_t) ->
+    L.Le(k_t, Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(y), 4n))) -> Kq.Same3(I.Mch.m(mc), m_t) ->
     {Iq.TestRun(nr, o, x, y, vs, st) == Some{False{}} : Maybe<&2, Bool>} -> Own.EnvOk(ev, cl, m_t, d) ->
     I.PostOut(ev, I.FixM0(u, es, Nv.Wds.length(vs), Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r)), m_t, pc_t, kc_t) ->
     Own.SI(ev, cl, bank, vs, st, m_t) -> Own.AtF(ev, cl, bank, Iq.Mch.step0(nr, mc, ev, k_t, m_t), pc_t) ->

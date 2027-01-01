@@ -95,7 +95,7 @@ def first.marks(+v: Mm.Buffers, +u: Mm.Buffers, +bs: Mm.Buffers, +bs2: Mm.Buffer
 
 # for all buffers bs2 of all lanes after the turn, and notes that were there: the memory of the state holds with m2
 def Saves(+g: N.Prog, +q: Ss.Fix, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +bs: Mm.Buffers, +mo: U32, +ck: Maybe<&2, Ss.Call>, +m2: H.Mem()) -> Type:
-  @+bs2: Mm.Buffers -> @+notes2: H.Spots() -> Tu.Had(notes2, notes) -> E.Links.same(Tu.Marks(), bs, bs2, N.Prog.two(g)) -> Tu.Quiet(N.Prog.layout(g), notes, ss, bs, bs2) -> N.Memory.now(g, q, S.Cells{m, shown, notes, ss}, bs, mo, ck) -> N.Memory.now(g, q, S.Cells{m2, shown, notes2, ss}, bs2, mo, ck)
+  @+bs2: Mm.Buffers -> @+notes2: H.Spots() -> Tu.Had(notes2, notes) -> Tu.Spares(ck, N.Prog.layout(g), m, m2) -> E.Links.same(Tu.Marks(), bs, bs2, N.Prog.two(g)) -> Tu.Quiet(N.Prog.layout(g), notes, ss, bs, bs2) -> N.Memory.now(g, q, S.Cells{m, shown, notes, ss}, bs, mo, ck) -> N.Memory.now(g, q, S.Cells{m2, shown, notes2, ss}, bs2, mo, ck)
 
 # what the lane stands on, in the words of the state
 def stood(+y: Rt.Layout, +ey: {y == Tune.layout() : Rt.Layout}, +l: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +s: S.Space, +v: Mm.Buffers, h: J.Stands(l, S.Cells{m, shown, notes, ss}, s, v)) -> Gc.And(S.Cells.fine(y, S.Cells{m, shown, notes, ss}), Ap.Of(ss, l, s)):
@@ -107,7 +107,7 @@ def saves(+g: N.Prog, +q: Ss.Fix, +l: Nat, +m: H.Mem(), +shown: H.Spots(), +note
   +w: S.Wrote(m, m2, Tu.Own(N.Prog.layout(g), l, s, notes, 0n))) -> Saves(g, q, m, shown, notes, ss, bs, mo, ck, m2):
   match st:
     case (+c, +e):
-      +bs2 => +notes2 => +hn => li => qu => h => Go.within(g, q, l, m, shown, notes, ss, m2, notes2, s, 0n, bs, bs2, mo, ck, fine, c, e, w, hn, li, qu, h)
+      +bs2 => +notes2 => +hn => sp => li => qu => h => Go.within(g, q, l, m, shown, notes, ss, m2, notes2, s, 0n, bs, bs2, mo, ck, fine, c, e, w, hn, sp, li, qu, h)
 
 def popped.own(+y: Rt.Layout, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +l: Nat, +s: S.Space, +m2: H.Mem(), +es: List<&2, S.Entry>, +v: Mm.Buffers, st: Gc.And(S.Cells.fine(y, S.Cells{m, shown, notes, ss}), Ap.Of(ss, l, s)), +kp: J.Kept(es, notes, v), w: S.Wrote(m, m2, Con{J.Watch.spot(s), J.Told.spots(es)})) -> S.Wrote(m, m2, Tu.Own(y, l, s, notes, 0n)):
   (+c, +e) = st

@@ -40,6 +40,7 @@ import ../../Machine/proofs/turn_memory.bend as Mt
 import ../../Machine/proofs/may_memory.bend as Mz
 import ../../Machine/proofs/op_memory.bend as Mo
 import ./control.bend as Own
+import ./ruled_keep.bend as Kq
 
 # Generated from control.bend by handover/tools/ruled/gen.py: the same lemmas for steps that keep the rule ru (../../Machine/proofs/host/rule.bend)
 
@@ -415,7 +416,7 @@ def GoStep(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: L
   +sp = Fr.Depth(cs)
   Sigma<&2, &2, Nat, k => Sigma<&2, &2, Mm.Buffers, m2 =>
     K.P2(L.Le(k, 2n),
-      K.P2(Bl.Same3(m, m2),
+      K.P2(Kq.Same3(m, m2),
         K.P2(Own.Same125(m, m2),
           K.P2(Sp.Inv(n, top, two, s, vs, cs, bank, m2),
             Sp.InFrame(Sure.Steps(ru, k, c, most), m2, pc2, sp, top, bank, two, acc, io)))))>>
@@ -458,10 +459,10 @@ def goto.wrong.woke(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +sp: Nat, +
   TrapStep(ru, c, Sp.replies(io), most):
   (+k, (+m2, (+ws, (+left, (+b, (+ts, (+hk, (+lw, ((+g2, _), up))))))))) = wk
   +fp = Fr.Fp(sp, top, bank)
-  +s3 = Bl.same3.low(ws, m, m2, lw)
+  +s3 = Kq.low(ws, m, m2, lw)
   +hg2 = ref.val.low(ru, two, g, ws, n, place, gh, m, m2, fp, lw, hg)
-  +hat2 = Equal.trans(Maybe<&2, U32>, Me.Read(m2, 3, place), Me.Read(m, 3, place), Some{f_arity}, Bl.same3.read(m, m2, place, s3), hat)
-  +hb2 = Bl.block.same3(Con{Cd.Instr{Ma.Op.goto{}, g, Cd.Ref.any{}, 0, Cd.Word32.k{arity}}, rest}, n, m, m2, pc, kc, s3, hb)
+  +hat2 = Equal.trans(Maybe<&2, U32>, Me.Read(m2, 3, place), Me.Read(m, 3, place), Some{f_arity}, Kq.read(m, m2, place, s3), hat)
+  +hb2 = Kq.block(Con{Cd.Instr{Ma.Op.goto{}, g, Cd.Ref.any{}, 0, Cd.Word32.k{arity}}, rest}, n, m, m2, pc, kc, s3, hb)
   +at = U32.sub(kc, pc)
   +ee_eq = H.u32.zero.or(De.Mode.e(Cd.Ref.mode(g, at)))
   +he0 : {N.fits(Nms.n20(), U32.to_nat(U32.or(0, De.Mode.e(Cd.Ref.mode(g, at))))) == True{} : Bool} =
@@ -508,11 +509,11 @@ def goto_one.wrong.woke(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +sp: Na
   (+k, (+m2, (+ws, (+left, (+b, (+ts, (+hk, (+lw, ((+g2, _), up))))))))) = wk
   +fp = Fr.Fp(sp, top, bank)
   +alt = Fr.Alt(sp, top, bank)
-  +s3 = Bl.same3.low(ws, m, m2, lw)
+  +s3 = Kq.low(ws, m, m2, lw)
   +hg2 = ref.val.low(ru, two, g, ws, n, place, gh, m, m2, fp, lw, hg)
   +hy2 = ref.val.low(ru, two, y, ws, n, yl, yh, m, m2, fp, lw, hy)
-  +hat2 = Equal.trans(Maybe<&2, U32>, Me.Read(m2, 3, place), Me.Read(m, 3, place), Some{f_arity}, Bl.same3.read(m, m2, place, s3), hat)
-  +hb2 = Bl.block.same3(Con{Cd.Instr{Ma.Op.goto_one{}, g, y, U32.from_nat(i), Cd.Word32.k{arity}}, rest}, n, m, m2, pc, kc, s3, hb)
+  +hat2 = Equal.trans(Maybe<&2, U32>, Me.Read(m2, 3, place), Me.Read(m, 3, place), Some{f_arity}, Kq.read(m, m2, place, s3), hat)
+  +hb2 = Kq.block(Con{Cd.Instr{Ma.Op.goto_one{}, g, y, U32.from_nat(i), Cd.Word32.k{arity}}, rest}, n, m, m2, pc, kc, s3, hb)
   +ins0 = block.ins.xy.nc(ru, two, Ma.Op.goto_one{}, g, y, U32.from_nat(i), Cd.Word32.k{arity}, rest, n, m2, pc, kc, fp, place, gh, yl, yh, hg_nc, hy_nc, Own.fits20.from_nat(i, hfi), hg2, hy2, hb2)
   +en = Own.number.k(n, arity)
   +ins = {(%en : Mt.Ins(two, Qr.Rule.zo(ru), m2, pc, U32.from_nat(fp), 66, U32.from_nat(i), _, place, gh, yl, yh); ins0) :
@@ -584,8 +585,8 @@ def trap.woke(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +sp: Nat, +bank: 
   TrapStep(ru, c, Sp.replies(io), most):
   (+k, (+m2, (+ws, (+left, (+b, (+ts, (+hk, (+lw, ((+g2, _), up))))))))) = wk
   +fp = Fr.Fp(sp, top, bank)
-  +s3 = Bl.same3.low(ws, m, m2, lw)
-  +hb2 = Bl.block.same3(Con{Cd.Instr{Ma.Op.host{}, Cd.Ref.any{}, Cd.Ref.any{}, 0, Cd.Word32.k{6}}, rest}, n, m, m2, pc, kc, s3, hb)
+  +s3 = Kq.low(ws, m, m2, lw)
+  +hb2 = Kq.block(Con{Cd.Instr{Ma.Op.host{}, Cd.Ref.any{}, Cd.Ref.any{}, 0, Cd.Word32.k{6}}, rest}, n, m, m2, pc, kc, s3, hb)
   +hins0 = block.ins.none(ru, two, Ma.Op.host{}, 0, Cd.Word32.k{6}, rest, n, m2, pc, kc, fp, {==}, hb2)
   +en = Own.number.k(n, 6)
   +hins = {(%en : Sigma<&2, &2, U32, xl => Sigma<&2, &2, U32, xh => Sigma<&2, &2, U32, yl => Sigma<&2, &2, U32, yh => Mt.Ins(two, Qr.Rule.zo(ru), m2, pc, U32.from_nat(fp), 70, 0, _, xl, xh, yl, yh)>>>>; hins0) :

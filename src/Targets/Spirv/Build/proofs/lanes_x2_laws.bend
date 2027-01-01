@@ -29,6 +29,7 @@ import ../../Machine/proofs/host/one.bend as On
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_main.bend as M
+import ./lanes_main_proof.bend as Mp
 import ./lanes_boots.bend as Br
 import ./lanes_loop.bend as Lo
 import ./lanes_x2.bend as X
@@ -96,6 +97,23 @@ def Works.goes(+z: X.Fixed, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +d: M.Disp, 
 # LAW, X1 as X2 wants it. The premises up to Starts are those of M.X1.law
 def Works.law() -> Type:
   @+z: X.Fixed -> @+s: Fl.Step -> @+r: U32 -> @+e: U32 -> @+w: Nat -> @+d: M.Disp -> @+w0: Nat -> @+c: Maybe<&2, Nat> -> @+bs: Mm.Buffers -> @+ls: Od.Lanes() -> @+k: Ln.Code -> @+m: Nat -> @+order: List<&2, Nat> -> Works.goes(z, s, r, e, w, d, w0, c, bs, ls, k, m, order)
+
+# The lanes end in u one after the other, and the first one does not say that it has no memory left. But a driver with limits may have none
+def Quiet(free: Bool, x: Maybe<&2, Mm.Buffers>) -> Data:
+  match x:
+    case None{}:
+      Unit
+    case Some{+u}:
+      Gc.Alt({free == False{} : Bool}, Hp.Ex(U32, q => Gc.And(S.Control.is(u, 0, q), {U32.is_eq(q, 5) == False{} : Bool})))
+
+def Memory.goes(+z: X.Fixed, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +d: M.Disp, +w0: Nat, +a: S.All, +bs: Mm.Buffers) -> Type:
+  +t0 = {M.Turn.last(X.Turn.of(z, s, r, e, w), w0) : N.Turn}
+  Legal(z, s) -> X.Lanes.fine(w0) -> N.Means(t0, a) -> Gc.And(N.Between(t0, a, bs), X.Heard(True{}, z, t0, a, bs)) -> M.Fits(d, X.Fixed.two(z), w, bs) -> M.Answered(X.Fixed.two(z), bs) -> Gc.And(Kept(z, bs), Epoch.few(e)) ->
+    N.Means(t0, a) & Quiet(X.Run.free(X.Fixed.run(z)), Mp.Runs(M.Disp.n(d), 0n, d, bs))
+
+# LAW, lanesways: with a free driver no dispatch ends for want of memory (status 5). Such a driver says no only to what is more than the most pages (X.Heard). The program stays in its limit (Bound.law), so it is a leap that it says no to, and then the program asks for 16 pages, and they are there
+def Memory.law() -> Type:
+  @+z: X.Fixed -> @+s: Fl.Step -> @+r: U32 -> @+e: U32 -> @+w: Nat -> @+d: M.Disp -> @+w0: Nat -> @+a: S.All -> @+bs: Mm.Buffers -> Memory.goes(z, s, r, e, w, d, w0, a, bs)
 
 # The host
 # --------

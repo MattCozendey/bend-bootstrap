@@ -120,9 +120,9 @@ def fits(+bs: Mm.Buffers, +two: Nat, +z: U32, h: Fi.Fine(bs, two, z)) -> A.Fits(
 def state(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +bs: Mm.Buffers, +z: U32, +k: U32, +fine: Fi.Fine(Mm.Buffers.settle(bs), N.Prog.two(g), z), +behind: Fi.Behind(Mm.Buffers.settle(bs), N.Prog.two(g)), +sk: {W.Size(Mm.Buffers.settle(bs), 1) == Some{k} : Mu()}, +loaded: N.Loaded(N.Turn{g, fx, s, 0, 0, 1n}, Mm.Buffers.settle(bs)),
   h: On.Waits(g, fx, s, Mm.Buffers.settle(bs))) -> N.State(N.Turn{g, fx, s, 0, 0, 1n}, bs):
   match g h:
-    case N.Prog{+ps, +n, +y, +top, +two, +ms} Tuple{+d, Tuple{+v, Tuple{Tuple{_, Tuple{pz, Tuple{+c, Tuple{+m, Tuple{+x, Tuple{+hs, Tuple{+e, Tuple{Tuple{Tuple{Tuple{+i, comes}, Tuple{held, Tuple{+good, _}}}, Tuple{Tuple{+room, Tuple{Tuple{+order, +watch}, Tuple{+pages, Tuple{+limits, +rested}}}}, Tuple{pl, wk}}}, +rd}}}}}}}}, Tuple{sd, Tuple{+vw, +st}}}}}:
+    case N.Prog{+ps, +n, +y, +top, +two, +ms} Tuple{+d, Tuple{+v, Tuple{Tuple{_, Tuple{pz, Tuple{+c, Tuple{+m, Tuple{+x, Tuple{+hs, Tuple{+e, Tuple{Tuple{Tuple{Tuple{+i, comes}, Tuple{held, Tuple{+good, _}}}, Tuple{Tuple{+room, Tuple{Tuple{+order, Tuple{+watch, +spare}}, Tuple{+pages, Tuple{+limits, +rested}}}}, Tuple{pl, wk}}}, +rd}}}}}}}}, Tuple{sd, Tuple{+vw, +st}}}}}:
       +us = Mm.Buffers.settle(bs)
-      Fi.state(ps, n, y, top, two, ms, fx, s, c, m, x, v, bs, (i, comes), good, held, room, places(N.Prog{ps, n, y, top, two, ms}, m, x, v, us, one(v, us, two, vw), places(N.Prog{ps, n, y, top, two, ms}, m, x, e, v, Ri.one(two, e, v, rd), pl)), order, pages, limits, rested, vw,
+      Fi.state(ps, n, y, top, two, ms, fx, s, c, m, x, v, bs, (i, comes), good, held, room, places(N.Prog{ps, n, y, top, two, ms}, m, x, v, us, one(v, us, two, vw), places(N.Prog{ps, n, y, top, two, ms}, m, x, e, v, Ri.one(two, e, v, rd), pl)), order, pages, limits, rested, spare, vw,
         Fi.zero.slice(128n, 0n, us, two, v, vw, behind, {==}, {==}), Fi.zero.first(128n, us, two, behind, {==}), Fi.silent(63n, us, two, z, fine, behind, {==}),
         solo(ps, n, y, top, two, ms, c, m, x, hs, d, e, v, k, size.view(v, us, two, k, vw, sk), st, (sd, pz), watch, fits(us, two, z, fine), rd, wk), loaded,
         Inl{(0, (A.view.read(v, us, two, 0, 0, fits(us, two, z, fine), vw, st), Inl{{==}}))})

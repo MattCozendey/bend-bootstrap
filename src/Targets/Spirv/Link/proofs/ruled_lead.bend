@@ -44,6 +44,7 @@ import ./ruled_ins_step.bend as Isq
 import ../../Machine/proofs/host/rule.bend as Qr
 import ../../Machine/proofs/turn_memory.bend as Mt
 import ./lead.bend as Own
+import ./ruled_keep.bend as Kq
 
 # The lemmas of ./lead.bend for steps that keep the rule ru (../../Machine/proofs/host/rule.bend)
 #
@@ -127,13 +128,13 @@ def free.front(+m: Mm.Buffers, +two: U32, +pc: U32, +d: U32, h: Ly.Skip(3n, d, m
 # the state behind the turn, with Keeps
 def GoKeep(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +pc2: U32, -c: Md.Cfg, +m: Mm.Buffers, +acc: U32, -io: Sp.Streams, -most: U32) -> Data:
-  Sigma<&2, &2, Nat, k => Sigma<&2, &2, Mm.Buffers, m2 => K.P2(Keeps(two, m, m2), K.P2(L.Le(k, 2n), K.P2(Bl.Same3(m, m2), K.P2(Ct.Same125(m, m2), K.P2(Sp.Inv(n, top, two, s, vs, cs, bank, m2),
+  Sigma<&2, &2, Nat, k => Sigma<&2, &2, Mm.Buffers, m2 => K.P2(Keeps(two, m, m2), K.P2(L.Le(k, 2n), K.P2(Kq.Same3(m, m2), K.P2(Ct.Same125(m, m2), K.P2(Sp.Inv(n, top, two, s, vs, cs, bank, m2),
     Sp.InFrame(Sure.Steps(ru, k, c, most), m2, pc2, Fr.Depth(cs), top, bank, two, acc, io))))))>>
 
 # JumpOut5 and CallOut5 of ./ruled_ins_step.bend, with Done
 def JumpDone(+ru: Qr.Rule, +bound: Nat, +n: Re.Nums, +top: Nat, +two: U32, +ws_m: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat, +ws_out: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool, +place: U32,
   -c: Md.Cfg, +m: Mm.Buffers, +acc: U32, -io: Sp.Streams, +most: U32) -> Data:
-  Sigma<&2, &2, Nat, k => Sigma<&2, &2, Mm.Buffers, m2 => K.P2(Done(two, m2), K.P2(L.Le(1n, k), K.P2(L.Le(k, bound), K.P2(Bl.Same3(m, m2), K.P2(Ic.StateInv(n, top, two, ws_m, gs_r, pg, Md.Max(most), ws_out, cs, Bool.not(bank), m2, most),
+  Sigma<&2, &2, Nat, k => Sigma<&2, &2, Mm.Buffers, m2 => K.P2(Done(two, m2), K.P2(L.Le(1n, k), K.P2(L.Le(k, bound), K.P2(Kq.Same3(m, m2), K.P2(Ic.StateInv(n, top, two, ws_m, gs_r, pg, Md.Max(most), ws_out, cs, Bool.not(bank), m2, most),
     Sp.InFrame(Sure.Steps(ru, k, c, most), m2, U32.add(place, 1), Fr.Depth(cs), top, Bool.not(bank), two, acc, io))))))>>
 
 def CallDone(+ru: Qr.Rule, +bound: Nat, +n: Re.Nums, +top: Nat, +ws_m: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat, +vs: List<&2, Nt.Wd>, +ws_out: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool, +place: U32, +d: Nat, +r: Cd.Out,
@@ -141,7 +142,7 @@ def CallDone(+ru: Qr.Rule, +bound: Nat, +n: Re.Nums, +top: Nat, +ws_m: List<&2, 
   +sp = Fr.Depth(cs)
   +two = U32.from_nat(Nat.double(top))
   Sigma<&2, &2, Nat, k => Sigma<&2, &2, Mm.Buffers, m2 => Sigma<&2, &2, U32, pc_call => Sigma<&2, &2, U32, kc_after =>
-    K.P2(Done(two, m2), K.P2(L.Le(1n, k), K.P2(L.Le(k, bound), K.P2(Bl.Same3(m, m2), K.P2(F.At(m2, 3, U32.add(pc_call, 3), U32.from_nat(d)), K.P2(Bl.Block(Ex.Out.xs(r), n, m2, U32.add(pc_call, 4), kc_after),
+    K.P2(Done(two, m2), K.P2(L.Le(1n, k), K.P2(L.Le(k, bound), K.P2(Kq.Same3(m, m2), K.P2(F.At(m2, 3, U32.add(pc_call, 3), U32.from_nat(d)), K.P2(Bl.Block(Ex.Out.xs(r), n, m2, U32.add(pc_call, 4), kc_after),
       K.P2(Ic.StateInv(n, top, two, ws_m, gs_r, pg, Md.Max(most), ws_out, Con{Fr.Saved{pc_call, bank, vs}, cs}, False{}, m2, most),
         Sp.At(Sure.Steps(ru, k, c, most), m2, U32.add(place, 1), U32.from_nat(Fr.Fp(1n+sp, top, False{})), U32.from_nat(Fr.Alt(1n+sp, top, False{})), U32.from_nat(1n+sp), two, acc, io))))))))>>>>
 
@@ -175,7 +176,7 @@ def ins(+ru: Qr.Rule, +two: U32, +i: Nat, +d: U32, +m: Mm.Buffers, +pc: U32, +fp
 
 def exec(+ru: Qr.Rule, +d: U32, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +c: Md.Cfg, +k: Nat, +m: Mm.Buffers, +m2: Mm.Buffers, +pc: U32, +acc: U32, +left: U32, +b: Nat, +ts: List<&2, Sv.Spirv.Round>, +io: Sp.Streams, +most: U32,
-  +kp: Keeps(two, m, m2), +fr: Qr.Free(two, m2, pc), +hk: L.Le(k, 1n), +s3: Bl.Same3(m, m2), +s125: Ct.Same125(m, m2), hi2: Sp.Inv(n, top, two, s, vs, cs, bank, m2),
+  +kp: Keeps(two, m, m2), +fr: Qr.Free(two, m2, pc), +hk: L.Le(k, 1n), +s3: Kq.Same3(m, m2), +s125: Ct.Same125(m, m2), hi2: Sp.Inv(n, top, two, s, vs, cs, bank, m2),
   up: Aw.Up(Sure.Steps(ru, k, c, most), m2, left, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Alt(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Depth(cs)), two, acc, b, Sp.Rest(ts, io)),
   hi: Reads(ru, two, d, m2, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)))) ->
   GoKeep(ru, n, top, two, s, vs, cs, bank, U32.add(pc, d), c, m, acc, io, most):
@@ -197,14 +198,14 @@ def woke(+ru: Qr.Rule, +i: Nat, +d: U32, +n: Re.Nums, +top: Nat, +two: U32, +s: 
   GoKeep(ru, n, top, two, s, vs, cs, bank, U32.add(pc, d), c, m, acc, io, most):
   (+hgs, (+hvs, +hsp)) = bounds
   (+k, (+m2, (+ws, (+left, (+b, (+ts, (+hk, (+lw, (calm2, (+er5, up)))))))))) = wk
-  +s3 = Bl.same3.low(ws, m, m2, lw)
+  +s3 = Kq.low(ws, m, m2, lw)
   +sp = Fr.Depth(cs)
   +i2 = Sp.inv.low(n, top, two, s, vs, cs, bank, ws, m, m2, lw, hgs, hvs, hsp, calm2, hi)
   +r4 = Sp.inv.r4(n, top, two, s, vs, cs, bank, m2, i2)
   +r2 = Fr.room.low(ws, m, m2, top, lw, hr)
   +kp = keeps.low(ws, m, m2, top, two, lw, Sp.inv.r4(n, top, two, s, vs, cs, bank, m, hi), hr)
   exec(ru, d, n, top, two, s, vs, cs, bank, c, k, m, m2, pc, acc, left, b, ts, io, most, kp, free.low(ws, m, m2, two, pc, lw, kp, fr), hk, s3, Ct.same125.low(ws, m, m2, lw, er5),
-    i2, up, ins(ru, two, i, d, m2, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), Own.skip.same3(i, d, m, m2, pc, s3, hf),
+    i2, up, ins(ru, two, i, d, m2, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), Kq.skip(i, d, m, m2, pc, s3, hf),
       slot(ru, two, m2, top, sp, bank, i, pc, r4, r2, hsp, hi4), slot(ru, two, m2, top, sp, bank, 0n, pc, r4, r2, hsp, Own.one(i, top, hi4))))
 
 def step(+ru: Qr.Rule, +i: Nat, +d: U32, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
@@ -218,14 +219,14 @@ def step(+ru: Qr.Rule, +i: Nat, +d: U32, +n: Re.Nums, +top: Nat, +two: U32, +s: 
     Exq.wake.same5(ru, c, m, pc, U32.from_nat(Fr.Fp(sp, top, bank)), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), two, acc, io, most, calm, Fr.fp.ne0(m, sp, top, bank, hr, hsp, Own.one(i, top, hi4)), at))
 
 def jump.go(+ru: Qr.Rule, +d: U32, +b: Nat, +n: Re.Nums, +top: Nat, +two: U32, +ws_m: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat, +ws_out: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool, +at: U32,
-  +c: Md.Cfg, +m: Mm.Buffers, +m1: Mm.Buffers, +acc: U32, +io: Sp.Streams, +most: U32, +k1: Nat, +w1: Done(two, m1), +hge: L.Le(1n, k1), +hk: L.Le(k1, b), +s3: Bl.Same3(m, m1),
+  +c: Md.Cfg, +m: Mm.Buffers, +m1: Mm.Buffers, +acc: U32, +io: Sp.Streams, +most: U32, +k1: Nat, +w1: Done(two, m1), +hge: L.Le(1n, k1), +hk: L.Le(k1, b), +s3: Kq.Same3(m, m1),
   +si: Ic.StateInv(n, top, two, ws_m, gs_r, pg, U32.to_nat(most), ws_out, cs, Bool.not(bank), m1, most),
   h: GoKeep(ru, n, top, two, Nt.State{ws_m, gs_r, pg, U32.to_nat(most), Nil{}}, ws_out, cs, Bool.not(bank), U32.add(U32.add(at, 1), d), Sure.Steps(ru, k1, c, most), m1, acc, io, most)) ->
   JumpDone(ru, Nat.add(b, 2n), n, top, two, ws_m, gs_r, pg, ws_out, cs, bank, U32.add(at, d), c, m, acc, io, most):
   (+k2, (+m2, (+kp, (+hk2, (+s3_2, (s125, (hi2, at2))))))) = h
   (Nat.add(k1, k2), (m2, (done.keeps(two, m1, m2, kp, w1),
     (Li.le([k1, k2], [Li.Two{Li.E.k{1n}, Li.E.v{0n}}], Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, (hge, Unit{}), {==}),
-      (Ct.le.add(k1, b, k2, 2n, hk, hk2), (Bf.trans(3, m2, m1, m, s3_2, s3),
+      (Ct.le.add(k1, b, k2, 2n, hk, hk2), (Kq.trans(m2, m1, m, s3_2, s3),
         (Is.state_inv.of_same125(n, top, two, ws_m, gs_r, pg, U32.to_nat(most), ws_out, ws_out, cs, cs, Bool.not(bank), Bool.not(bank), m1, m2, most, s125, hi2, si),
           (%Equal.sym(Md.Cfg, Sure.Steps(ru, Nat.add(k1, k2), c, most), Sure.Steps(ru, k2, Sure.Steps(ru, k1, c, most), most), Hsq.steps.add(ru, k1, k2, c, most)) :
               Sp.InFrame(_, m2, U32.add(U32.add(at, d), 1), Fr.Depth(cs), top, Bool.not(bank), two, acc, io);
@@ -237,7 +238,7 @@ def jump.on(+ru: Qr.Rule, +d: U32, +b: Nat, +n: Re.Nums, +top: Nat, +two: U32, +
   h: JumpDone(ru, b, n, top, two, ws_m, gs_r, pg, ws_out, cs, bank, at, c, m, acc, io, most)) ->
   JumpDone(ru, Nat.add(b, 2n), n, top, two, ws_m, gs_r, pg, ws_out, cs, bank, U32.add(at, d), c, m, acc, io, most):
   (+k1, (+m1, (+w1, (+hge, (+hk, (+s3, (+si, at1))))))) = h
-  +sk = Own.skip.same3(3n, d, m, m1, U32.add(at, 1), s3, hf)
+  +sk = Kq.skip(3n, d, m, m1, U32.add(at, 1), s3, hf)
   jump.go(ru, d, b, n, top, two, ws_m, gs_r, pg, ws_out, cs, bank, at, c, m, m1, acc, io, most, k1, w1, hge, hk, s3, si,
     step(ru, 3n, d, n, top, two, Nt.State{ws_m, gs_r, pg, U32.to_nat(most), Nil{}}, ws_out, cs, Bool.not(bank), Sure.Steps(ru, k1, c, most), m1, U32.add(at, 1), acc, io, most, hi4,
       Ic.state_inv.gs8(n, top, two, ws_m, gs_r, pg, U32.to_nat(most), ws_out, cs, Bool.not(bank), m1, most, si), hvs, hsp,
@@ -258,7 +259,7 @@ def jump(+ru: Qr.Rule, +f: Nt.Fn, +to: U32, +b: Nat, +n: Re.Nums, +top: Nat, +tw
       K.ft(JumpDone(ru, Nat.add(b, 2n), n, top, two, ws_m, gs_r, pg, ws_out, cs, bank, to, c, m, acc, io, most), Equal.trans(Bool, True{}, Ly.Fn.is_bulk(f), False{}, Equal.sym(Bool, Ly.Fn.is_bulk(f), True{}, eb), hb))
 
 def call.go(+ru: Qr.Rule, +d: U32, +b: Nat, +n: Re.Nums, +top: Nat, +ws_m: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat, +vs: List<&2, Nt.Wd>, +ws_out: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool, +at: U32, +ar: Nat, +r: Cd.Out,
-  +c: Md.Cfg, +m: Mm.Buffers, +m1: Mm.Buffers, +acc: U32, +io: Sp.Streams, +most: U32, +k1: Nat, +pc: U32, +kc: U32, +w1: Done(U32.from_nat(Nat.double(top)), m1), +hge: L.Le(1n, k1), +hk: L.Le(k1, b), +s3: Bl.Same3(m, m1),
+  +c: Md.Cfg, +m: Mm.Buffers, +m1: Mm.Buffers, +acc: U32, +io: Sp.Streams, +most: U32, +k1: Nat, +pc: U32, +kc: U32, +w1: Done(U32.from_nat(Nat.double(top)), m1), +hge: L.Le(1n, k1), +hk: L.Le(k1, b), +s3: Kq.Same3(m, m1),
   +hd: F.At(m1, 3, U32.add(pc, 3), U32.from_nat(ar)), hb: Bl.Block(Ex.Out.xs(r), n, m1, U32.add(pc, 4), kc),
   +si: Ic.StateInv(n, top, U32.from_nat(Nat.double(top)), ws_m, gs_r, pg, U32.to_nat(most), ws_out, Con{Fr.Saved{pc, bank, vs}, cs}, False{}, m1, most),
   h: GoKeep(ru, n, top, U32.from_nat(Nat.double(top)), Nt.State{ws_m, gs_r, pg, U32.to_nat(most), Nil{}}, ws_out, Con{Fr.Saved{pc, bank, vs}, cs}, False{}, U32.add(U32.add(at, 1), d), Sure.Steps(ru, k1, c, most), m1, acc, io, most)) ->
@@ -268,8 +269,8 @@ def call.go(+ru: Qr.Rule, +d: U32, +b: Nat, +n: Re.Nums, +top: Nat, +ws_m: List<
   +c2 = {Con{Fr.Saved{pc, bank, vs}, cs} : List<&2, Fr.Saved>}
   (Nat.add(k1, k2), (m2, (pc, (kc, (done.keeps(two, m1, m2, kp, w1),
     (Li.le([k1, k2], [Li.Two{Li.E.k{1n}, Li.E.v{0n}}], Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, (hge, Unit{}), {==}),
-      (Ct.le.add(k1, b, k2, 2n, hk, hk2), (Bf.trans(3, m2, m1, m, s3_2, s3),
-        (Own.at.same3(m1, m2, U32.add(pc, 3), U32.from_nat(ar), s3_2, hd), (Bl.block.same3(Ex.Out.xs(r), n, m1, m2, U32.add(pc, 4), kc, s3_2, hb),
+      (Ct.le.add(k1, b, k2, 2n, hk, hk2), (Kq.trans(m2, m1, m, s3_2, s3),
+        (Kq.at(m1, m2, U32.add(pc, 3), U32.from_nat(ar), s3_2, hd), (Kq.block(Ex.Out.xs(r), n, m1, m2, U32.add(pc, 4), kc, s3_2, hb),
           (Is.state_inv.of_same125(n, top, two, ws_m, gs_r, pg, U32.to_nat(most), ws_out, ws_out, c2, c2, False{}, False{}, m1, m2, most, s125, hi2, si),
             (%Equal.sym(Md.Cfg, Sure.Steps(ru, Nat.add(k1, k2), c, most), Sure.Steps(ru, k2, Sure.Steps(ru, k1, c, most), most), Hsq.steps.add(ru, k1, k2, c, most)) :
                 Sp.InFrame(_, m2, U32.add(U32.add(at, d), 1), Fr.Depth(c2), top, False{}, two, acc, io);
@@ -282,7 +283,7 @@ def call.on(+ru: Qr.Rule, +d: U32, +b: Nat, +n: Re.Nums, +top: Nat, +ws_m: List<
   CallDone(ru, Nat.add(b, 2n), n, top, ws_m, gs_r, pg, vs, ws_out, cs, bank, U32.add(at, d), ar, r, c, m, acc, io, most):
   (+k1, (+m1, (+pc, (+kc, (+w1, (+hge, (+hk, (+s3, (+hd, (hb, (+si, at1))))))))))) = h
   +two = U32.from_nat(Nat.double(top))
-  +sk = Own.skip.same3(3n, d, m, m1, U32.add(at, 1), s3, hf)
+  +sk = Kq.skip(3n, d, m, m1, U32.add(at, 1), s3, hf)
   +c2 = {Con{Fr.Saved{pc, bank, vs}, cs} : List<&2, Fr.Saved>}
   call.go(ru, d, b, n, top, ws_m, gs_r, pg, vs, ws_out, cs, bank, at, ar, r, c, m, m1, acc, io, most, k1, pc, kc, w1, hge, hk, s3, hd, hb, si,
     step(ru, 3n, d, n, top, two, Nt.State{ws_m, gs_r, pg, U32.to_nat(most), Nil{}}, ws_out, c2, False{}, Sure.Steps(ru, k1, c, most), m1, U32.add(at, 1), acc, io, most, hi4,
