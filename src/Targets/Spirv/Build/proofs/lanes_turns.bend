@@ -253,12 +253,6 @@ def Calm(as: Tr.Acts(), +all: Bool, +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +hs: 
 # The machine is in its call
 # --------------------------
 
-# the machine is in the call, or in a call of the runtime from there
-def Above(d: S.Cpu) -> Data:
-  match d:
-    case S.Cpu{_, _, _, +sp, _}:
-      {U32.is_eq(sp, 0) == False{} : Bool}
-
 # ALONE: the machine d1 behind a turn from d is at no start of a function of the program, or the turn came back from a collection
 def Alone(+g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu) -> Data:
   Gc.Alt({N.Enters(g, d1) == False{} : Bool}, Tr.Backs(True{}, N.Prog.two(g), d, v))
@@ -275,7 +269,7 @@ def Gives(c: Ss.Call) -> Bool:
 def Clear.last(e: Maybe<&2, Ss.Call>, +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu) -> Data:
   match e:
     case Some{+c}:
-      Gc.And(Above(d1), Gc.Alt({Gives(c) == False{} : Bool}, Tr.Jumps(True{}, N.Prog.two(g), d, v)))
+      Gc.And(N.Above(d1), Gc.Alt({Gives(c) == False{} : Bool}, Tr.Jumps(True{}, N.Prog.two(g), d, v)))
     case None{}:
       Alone(g, d, v, d1)
 
@@ -284,7 +278,7 @@ def Clear.at(a: Tr.Act, rest: Tr.Acts(), +e: Maybe<&2, Ss.Call>, +g: N.Prog, +d:
     case Tr.Act.turn{} Nil{}:
       Clear.last(e, g, d, v, d1)
     case Tr.Act.turn{} Con{_, _}:
-      Gc.And(Alone(g, d, v, d1), Above(d1))
+      Gc.And(Alone(g, d, v, d1), N.Above(d1))
     case _ _:
       Unit
 
@@ -349,6 +343,25 @@ def Again(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffer
 def Whole(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +zs: Gc.Tree, +i: Nat, +o: Ss.Go, +bs: Tr.Acts()) -> Data:
   Gc.Alt(Gc.And(Gc.Le(Gc.Tree.count(zs), i), Never(bs, N.Prog.two(g), z, v)), Again(g, x, l, c, z, v, cs, s, p, Lc.take(i, zs), o, bs))
 
+def Hosts(as: Tr.Acts()) -> Data:
+  match as:
+    case Nil{}:
+      Unit
+    case Con{Tr.Act.host{_}, rest}:
+      Hosts(rest)
+    case Con{Tr.Act.turn{}, _}:
+      Empty
+    case Con{Tr.Act.bulk{_, _}, _}:
+      Empty
+
+# No turn of the lane goes on from the place bs where a helper gives up (r is None): the schedule as that it made (Poor of ./lanes_says.bend) ends before it, or there, but for what the host puts
+def Behind(r: Maybe<&2, Nt.Res>, +as: Tr.Acts(), +bs: Tr.Acts()) -> Data:
+  match r:
+    case Some{_}:
+      Unit
+    case None{}:
+      Hp.Ex(Tr.Acts(), q => Gc.Alt({bs == List.append(&2, Tr.Act, as, q) : Tr.Acts()}, Gc.And({as == List.append(&2, Tr.Act, bs, q) : Tr.Acts()}, Hosts(q))))
+
 # The law
 # -------
 
@@ -359,7 +372,7 @@ def Arrives(+next: Bool, +near: Bool, +q: Ck.Rule, +ps: Bl.Spots(), +g: N.Prog, 
 
 # near: no call was on the way at all. Or it comes to the end r of the run, or with no r to the place where a helper gives up. No step at all when the code of c is only this return. next: there is no call before
 def Ends(+next: Bool, +near: Bool, +q: Ck.Rule, +ps: Bl.Spots(), +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +zs: Gc.Tree, +o: Ss.Go, +as: Tr.Acts(), +r: Maybe<&2, Nt.Res>) -> Data:
-  Hp.Ex(Tr.Acts(), bs => Hp.Ex(S.Cpu, z2 => Hp.Ex(Mm.Buffers, u => Hp.Ex(Bl.Words(), m => Hp.Ex(N.Halfs(), hs => Gc.And(Sy.Along(as, bs), Gc.And(Tr.Track(bs, N.Prog.two(g), z, v, z2, u, hs),
+  Hp.Ex(Tr.Acts(), bs => Hp.Ex(S.Cpu, z2 => Hp.Ex(Mm.Buffers, u => Hp.Ex(Bl.Words(), m => Hp.Ex(N.Halfs(), hs => Gc.And(Gc.And(Sy.Along(as, bs), Behind(r, as, bs)), Gc.And(Tr.Track(bs, N.Prog.two(g), z, v, z2, u, hs),
     Gc.And(Stops(N.Prog.nums(g), N.Prog.two(g), z2, u, r), Gc.And(Gc.And(Qt.Memory.is(g, m, u), N.Scan.none(u, N.Prog.two(g))), Gc.And(Bool.pick(Data, next, Gc.And(Gc.And(Gc.And(Calm(bs, True{}, g, z, v, Nil{}), Bool.pick(Data, near, Clear(bs, None{}, g, z, v), Unit)), Hp.Ex(Nat, i => Whole(g, x, l, c, z, v, cs, s, p, zs, i, o, bs))), Sy.Says(bs, List.length(&2, Tr.Act, as), False{}, q, ps, N.Prog.two(g), z, v)), Unit), N.Stay(N.Lane.others(l, N.Prog.layout(g), cs), m, S.Cells.mem(cs))))))))))))
 
 def Comes.all(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +e: Hp.Eng, +zs: Gc.Tree, +ws: Bl.Words(), +o: Ss.Go, +n: Nat, +as: Tr.Acts(), +oks: List<&2, Bool>) -> Type:

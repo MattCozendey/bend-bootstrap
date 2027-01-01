@@ -430,6 +430,13 @@ J14 (Turns.law) Arrives at the next call and Ends at an end before it (lanes_tur
     e) A helper (l >= 1): when the nearest call, or the end, has an array that the run made, the machine comes to Gives.up: it is before flat_set, or before flat_get of a word that a helper does not have (the tests of Alone and Arrays of group.bend). At a trap it is at word 0 of control == 6, or it gave up before.
        The same Calm, Clear, Whole and Says are said of this way. Before, the law said nothing of these three.
     Judged: lanes_turns 3064, lanes_meets with _next_way, _turns_real and _kept_next 3867 found, 0 refused, 0 unknown. Turns.law is open.
+ J26 N.Inside and N.Passes of lanes_now.bend (so N.Since), Hosted of lanes_says.bend, First.law and Meets.law of lanes_meets.bend, Ends of lanes_turns.bend: A HELPER THAT GIVES UP MAKES NO TURN.
+    a) N.Since and Hosted say of each turn of a helper (l >= 1) that its instruction is none at which it gives up (N.Poor, N.Gives.out: the tests of Alone and Arrays of group.bend). Of the first lane nothing is said.
+    b) First.law and Meets.law ask the same of the one turn more (Tr.Poor). A jump gives it from its instruction.
+    c) Ends of Turns.law says for an end with no r (the helper gives up): the schedule as ends before that place, or there but for what the host puts (Behind).
+       Why  A turn of the walk is a turn of the plain machine, and that one writes the arrays. So the old walk of a helper could go on through flat_set, where the lane machine stops, and come to the next call with an array. There no Next of First.law holds: Same.arrays is false. Found by reading.
+       Who gives it: a), F1 from the kind of the turn, and the first module for l = 0 (nothing to show). c), Turns.law (open) from a).
+    Judged: lanes_since, lanes_track, lanes_hosted, lanes_meets, lanes_sure_real, lanes_solo_call, lanes_turns found, 0 refused; lanes_road (First.law from Road.law) 3379 found, 0 refused, 0 unknown.
 
 K. THE FRAME THAT A LANE HAS SAVED (src/Targets/Spirv/Build/proofs/lanes_state.bend, lanes_now.bend, lanes_first.bend, lanes_next_call.bend, lanes_joins_law.bend)
  K1 The five states in which a lane has begun its work and has saved its registers: MORE IS SAID. Lane.goes.far, Lane.leaves, Lane.comes.far, Lane.gathers.far, Halts.body of lanes_now.bend, and Solo of lanes_first.bend.
