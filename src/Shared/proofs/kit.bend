@@ -149,6 +149,17 @@ def Maybe.or_else(-A: Data, m: Maybe<&2, A>, d: A) -> A:
 def none.some(-A: Data, -G: Type, -x: A, h: {None{} == Some{x} : Maybe<&2, A>}) -> G:
   ff(G, Equal.cong(Maybe<&2, A>, Bool, m => Maybe.is(A, m), None{}, Some{x}, h))
 
+# P holds for what m has
+def All(-A: Data, m: Maybe<&2, A>, P: A -> Type) -> Type:
+  match m:
+    case Some{x}:
+      P(x)
+    case None{}:
+      Unit
+
+def all.get(-A: Data, +m: Maybe<&2, A>, +x: A, -P: A -> Type, e: {m == Some{x} : Maybe<&2, A>}, h: All(A, m, P)) -> P(x):
+  {%e : All(A, _, P); h : All(A, Some{x}, P)}
+
 def some.inj(-A: Data, +x: A, -y: A, h: {Some{x} == Some{y} : Maybe<&2, A>}) -> {x == y : A}:
   Equal.cong(Maybe<&2, A>, A, m => Maybe.or_else(A, m, x), Some{x}, Some{y}, h)
 
