@@ -20,6 +20,7 @@ import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_main.bend as M
 import ./lanes_lane.bend as L
+import ./lanes_open_now.bend as On
 import ./lanes_went.bend as We
 import ./lanes_boots.bend as B
 import ./lanes_first.bend as Fi
@@ -53,8 +54,17 @@ def near(+most: Nat, +j: Nat, +la: Bool) -> We.Near(most, N.Far.on{j, la}):
 def went(+t: N.Turn, +two: Nat, +a: S.All, +r: Nat, +us: Mm.Buffers) -> L.Went.now(False{}, t, 0n, We.Seen(two, a, us), r, us, We.Seen(two, a, us), r, us):
   Inr{(Nil{}, ({==}, ({==}, ({==}, {==}))))}
 
+def asked(+t: N.Turn, +w0: Nat, +c: Ss.Call, +j: Nat, +la: Bool, +us: Mm.Buffers, o: L.Open.far(Some{N.Far.on{j, la}}, t, 0n, w0, N.Alone(c, None{}), us)) -> L.Question.open(us, N.Turn.two(t)):
+  match o:
+    case Tuple{Tuple{_, Tuple{q, _}}, _}:
+      q
+
 def after(+t: N.Turn, +d: M.Disp, +w0: Nat, +most: Nat, +c: Ss.Call, +j: Nat, +la: Bool, +us: Mm.Buffers, m: N.Means(t, N.Alone(c, None{})), +o: L.Open.far(Some{N.Far.on{j, la}}, t, 0n, w0, N.Alone(c, None{}), us), +f: M.Fits(d, M.Turn.two(t), M.Turn.w(t), us)) -> L.After.open(False{}, Here(t, d, w0, most, c, j, la, us), us):
-  (N.Alone(c, None{}), (N.Far.on{j, la}, (m, (o, (f, (({==}, ({==}, ({==}, {==}))), ((near(most, j, la), Unit{}), went(t, M.Turn.two(t), N.Alone(c, None{}), We.Left(most, N.Far.on{j, la}), us))))))))
+  +two = {M.Turn.two(t) : Nat}
+  +r = {We.Left(most, N.Far.on{j, la}) : Nat}
+  +e = {On.none(two, us, asked(t, w0, c, j, la, us, o)) : {N.Started(two, us) == us : Mm.Buffers}}
+  (N.Alone(c, None{}), (N.Far.on{j, la}, (m, (o, (f, (({==}, ({==}, ({==}, {==}))), ((near(most, j, la), Unit{}),
+    (%Equal.sym(Mm.Buffers, N.Started(two, us), us, e) : L.Went.now(False{}, t, 0n, We.Seen(two, N.Alone(c, None{}), _), r, _, We.Seen(two, N.Alone(c, None{}), us), r, us); went(t, two, N.Alone(c, None{}), r, us)))))))))
 
 def known(+h: L.Here, +x: Me.St, k: L.Knows(h, x)) -> Gc.And(L.Known(h, x), L.Stays(L.Lo.code(L.Here.l(h)), L.Here.n(h), x)):
   match k:

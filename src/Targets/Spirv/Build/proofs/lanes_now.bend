@@ -619,6 +619,10 @@ def Calm(+v: Mm.Buffers) -> Data:
 def Pages.most() -> Nat:
   U32.to_nat(Gc.Pages.most())
 
+# the most pages that a buffer has: its size in bytes is a U32
+def Pages.all() -> Nat:
+  U32.to_nat(65535)
+
 # the high half of the register that a stop or a new space writes in part. Those of to and full may be 1: the old space may end near 4 GB
 def Highs.zero(+v: Mm.Buffers) -> Data:
   S.Control.is(v, 57, 0)

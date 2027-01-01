@@ -166,8 +166,12 @@ def code.words(+ev: I.Env, +c: Nt.Ins, +t: Nat, +us: Ss.Ws(), +m: Mm.Buffers, +p
 def Depth(+ev: I.Env, +b: Bool) -> Nat:
   Nt.Fn.depth(Nt.Fn.rt{Wa.Num(b)}, I.Env.ds(ev))
 
+# of the program, and of the frames
+def Told(+nr: Ck.Rule, +b: Bool, +ev: I.Env, +cs: List<&2, Fr.Saved>, +m0: Mm.Buffers) -> Data:
+  K.P2(K.P2({Md.Has.host(I.Env.most(ev)) == Re.Nums.has_host(I.Env.n(ev)) : Bool}, I.Env.pe(ev, m0)), K.P2(Li.Le(Nat.add(Depth(ev, b), 1n+List.length(&2, Fr.Saved, cs)), 15n), Iq.Ask(nr, I.Env.fs(ev))))
+
 def Fixed(+nr: Ck.Rule, +b: Bool, +ev: I.Env, +x: Fr.Saved, +cs: List<&2, Fr.Saved>, +pg: Nat, +at: U32, +kc: U32, +m0: Mm.Buffers) -> Data:
-  K.P2(K.P2(K.P2({Md.Has.host(I.Env.most(ev)) == Re.Nums.has_host(I.Env.n(ev)) : Bool}, I.Env.pe(ev, m0)), K.P2(Li.Le(Nat.add(Depth(ev, b), 1n+List.length(&2, Fr.Saved, cs)), 15n), Iq.Ask(nr, I.Env.fs(ev)))),
+  K.P2(Told(nr, b, ev, cs, m0),
     K.P2(K.P2(Ft.Cap(Gc.Pages.most(), Lf.Words(pg)), Re.Place.at(I.Env.n(ev), Nt.Fn.rt{Wa.Num(b)}, at)),
       K.P2(Sigma<&2, &2, Nat, i => K.P2(K.P2(Li.Le(i, 3n), {Bg.Bulk.number(Nt.Fn.rt{Wa.Num(b)}) == U32.from_nat(i) : U32}), Ly.Skip(i, 4, m0, U32.add(at, 1)))>, Code(ev, Qt.Body(b), Len(b), m0, U32.add(U32.add(at, 1), 4), kc, Depth(ev, b)))))
 
@@ -181,16 +185,24 @@ def clean(b: Bool) -> {Hq.Clean(Qt.Body(b)) == True{} : Bool}:
 # One round of the machine
 # ------------------------
 
+def goes.at(+nr: Ck.Rule, +b: Bool, +ev: I.Env, +x: Fr.Saved, +cs: List<&2, Fr.Saved>, +pg: Nat, +pc: U32, +kc: U32, +m0: Mm.Buffers, +e: Bm.Entry, +k: Nat, +v: Mm.Buffers, +gg: List<&2, Maybe<&2, Nat>>, +c: Md.Cfg, +bank: Bool, +us: Ss.Ws(), +m: Ss.Ws(), +gs: Ss.Ws(),
+  fa: Told(nr, b, ev, cs, m0), +co: Code(ev, Qt.Body(b), Len(b), m0, pc, kc, Depth(ev, b)), +s3: Bl.Same3(m0, v), +no: N.Scan.none(v, Nat.double(I.Env.top(ev))), +ho: Bsc.Held(I.Env.top(ev), v), +hsi: H.SI(ev, H.Cal{x, cs}, bank, us, I.St{m, gs, pg}, v), +el: {Len(b) == Nv.Wds.length(us) : Nat},
+  rd: @+oks: List<&2, Bool> -> Mr.Round(nr, Wa.Num(b), k, pg, Md.Max(I.Env.most(ev)), oks, e, 2n+Nat.add(Bm.Many(Lf.Words(pg)), 1n+Lf.Words(pg)), Hoc.run(nr, 3n+Nat.add(Bm.Many(Lf.Words(pg)), 1n+Lf.Words(pg)), Qt.Body(b), us, Mr.St(m, gs, pg, Md.Max(I.Env.most(ev)), oks), I.Env.fs(ev))),
+  at4: H.AtF(ev, H.Cal{x, cs}, bank, I.Mch{c, v, gg}, pc)) ->
+  Bo.Ran(nr, b, ev, H.Cal{x, cs}, k, pg, e, Iq.InsBound(0n, 3n+Nat.add(Bm.Many(Lf.Words(pg)), 1n+Lf.Words(pg)), Qt.Body(b), I.Env.fs(ev)), I.Mch{c, v, gg}):
+  ((+hm, +pe), (+hd, (+am, +rn))) = fa
+  +hr = Sp.inv.room(I.Env.n(ev), I.Env.top(ev), U32.from_nat(Nat.double(I.Env.top(ev))), Nt.State{m, gs, pg, Md.Max(I.Env.most(ev)), Nil{}}, us, Con{x, cs}, bank, v, Ic.state_inv.inv(I.Env.n(ev), I.Env.top(ev), U32.from_nat(Nat.double(I.Env.top(ev))), m, gs, pg, Md.Max(I.Env.most(ev)), us, Con{x, cs}, bank, v, I.Env.most(ev), hsi))
+  Bo.ran(nr, b, ev, H.Cal{x, cs}, k, pg, e, Iq.InsBound(0n, 3n+Nat.add(Bm.Many(Lf.Words(pg)), 1n+Lf.Words(pg)), Qt.Body(b), I.Env.fs(ev)), Nat.add(Bm.Many(Lf.Words(pg)), 1n+Lf.Words(pg)), us, m, gs, I.Mch{c, v, gg}, rd,
+    Hq.exec.none(nr, 0n, 3n+Nat.add(Bm.Many(Lf.Words(pg)), 1n+Lf.Words(pg)), Qt.Body(b), Cd.Out{0, Nv.Wds.length(us), Nil{}}, ev, H.Cal{x, cs}, bank, us, I.St{m, gs, pg}, I.Mch{c, v, gg}, pc, kc, Depth(ev, b),
+      Iq.kins.has(I.Env.fs(ev), rn), ((hm, (Sn.prog_env.same3(I.Env.c(ev), I.Env.ds(ev), I.Env.top(ev), I.Env.ps(ev), I.Env.ls(ev), I.Env.ms(ev), m0, v, s3, pe), hd)), (Wh.done(I.Env.top(ev), v, hr, ho, no), (am, rn))),
+      code.words(ev, Qt.Body(b), Len(b), us, v, pc, kc, Depth(ev, b), el, code.same(ev, Qt.Body(b), Len(b), m0, v, pc, kc, Depth(ev, b), s3, co)),
+      hsi, at4, clean(b)))
+
 # LEMMA
 def goes(+nr: Ck.Rule, +b: Bool, +ev: I.Env, +x: Fr.Saved, +cs: List<&2, Fr.Saved>, +pg: Nat, +at: U32, +kc: U32, +m0: Mm.Buffers, +e: Bm.Entry, +k: Nat, +v: Mm.Buffers, +gg: List<&2, Maybe<&2, Nat>>, +c: Md.Cfg, +bank: Bool, +us: Ss.Ws(), +m: Ss.Ws(), +gs: Ss.Ws(),
   fx: Fixed(nr, b, ev, x, cs, pg, at, kc, m0), +s3: Bl.Same3(m0, v), +no: N.Scan.none(v, Nat.double(I.Env.top(ev))), +ho: Bsc.Held(I.Env.top(ev), v), +hsi: H.SI(ev, H.Cal{x, cs}, bank, us, I.St{m, gs, pg}, v), +el: {Len(b) == Nv.Wds.length(us) : Nat},
   rd: @+oks: List<&2, Bool> -> Mr.Round(nr, Wa.Num(b), k, pg, Md.Max(I.Env.most(ev)), oks, e, 2n+Nat.add(Bm.Many(Lf.Words(pg)), 1n+Lf.Words(pg)), Hoc.run(nr, 3n+Nat.add(Bm.Many(Lf.Words(pg)), 1n+Lf.Words(pg)), Qt.Body(b), us, Mr.St(m, gs, pg, Md.Max(I.Env.most(ev)), oks), I.Env.fs(ev))),
   at4: H.AtF(ev, H.Cal{x, cs}, bank, I.Mch{c, v, gg}, U32.add(U32.add(at, 1), 4))) ->
   Bo.Ran(nr, b, ev, H.Cal{x, cs}, k, pg, e, Iq.InsBound(0n, 3n+Nat.add(Bm.Many(Lf.Words(pg)), 1n+Lf.Words(pg)), Qt.Body(b), I.Env.fs(ev)), I.Mch{c, v, gg}):
-  (((+hm, +pe), (+hd, (+am, +rn))), (_, (_, +co))) = fx
-  +hr = Sp.inv.room(I.Env.n(ev), I.Env.top(ev), U32.from_nat(Nat.double(I.Env.top(ev))), Nt.State{m, gs, pg, Md.Max(I.Env.most(ev)), Nil{}}, us, Con{x, cs}, bank, v, Ic.state_inv.inv(I.Env.n(ev), I.Env.top(ev), U32.from_nat(Nat.double(I.Env.top(ev))), m, gs, pg, Md.Max(I.Env.most(ev)), us, Con{x, cs}, bank, v, I.Env.most(ev), hsi))
-  Bo.ran(nr, b, ev, H.Cal{x, cs}, k, pg, e, Iq.InsBound(0n, 3n+Nat.add(Bm.Many(Lf.Words(pg)), 1n+Lf.Words(pg)), Qt.Body(b), I.Env.fs(ev)), Nat.add(Bm.Many(Lf.Words(pg)), 1n+Lf.Words(pg)), us, m, gs, I.Mch{c, v, gg}, rd,
-    Hq.exec.none(nr, 0n, 3n+Nat.add(Bm.Many(Lf.Words(pg)), 1n+Lf.Words(pg)), Qt.Body(b), Cd.Out{0, Nv.Wds.length(us), Nil{}}, ev, H.Cal{x, cs}, bank, us, I.St{m, gs, pg}, I.Mch{c, v, gg}, U32.add(U32.add(at, 1), 4), kc, Depth(ev, b),
-      Iq.kins.has(I.Env.fs(ev), rn), ((hm, (Sn.prog_env.same3(I.Env.c(ev), I.Env.ds(ev), I.Env.top(ev), I.Env.ps(ev), I.Env.ls(ev), I.Env.ms(ev), m0, v, s3, pe), hd)), (Wh.done(I.Env.top(ev), v, hr, ho, no), (am, rn))),
-      code.words(ev, Qt.Body(b), Len(b), us, v, U32.add(U32.add(at, 1), 4), kc, Depth(ev, b), el, code.same(ev, Qt.Body(b), Len(b), m0, v, U32.add(U32.add(at, 1), 4), kc, Depth(ev, b), s3, co)),
-      hsi, at4, clean(b)))
+  (+fa, (_, (_, +co))) = fx
+  goes.at(nr, b, ev, x, cs, pg, U32.add(U32.add(at, 1), 4), kc, m0, e, k, v, gg, c, bank, us, m, gs, fa, co, s3, no, ho, hsi, el, rd, at4)

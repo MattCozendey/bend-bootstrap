@@ -71,7 +71,7 @@ def arrays(g: N.Prog, +c: Ss.Call, +k: Nt.Wd, z: S.Cpu, +u: Mm.Buffers, cs: S.Ce
 def first(+g: N.Prog, +x: Ss.Fix, +cs: S.Cells, +v: Mm.Buffers, +mo: U32, +p: U32, +kk: U32, +cl: U32, +ck: Maybe<&2, Ss.Call>, +q: Ss.Fix, +s: S.Space, +c: Ss.Call, +k: Nt.Wd, +z: S.Cpu, +u: Mm.Buffers, +m: Words(), +ks: Spots(), +own: Maybe<&2, S.Own>, +es: Lp(), +xs: List<&2, S.Noted>, +ys: N.Halfs(), +w: Mm.Buffers,
   +fa: No.Facts(g, q, cs, v, mo, p, kk, cl, ck), +of: {S.Spaces.of(N.Cells.lanes(cs), 0n) == Some{s} : Maybe<&2, S.Space>}, +t: S.Call.suits(N.Prog.blocks(g), c), +h: Tu.Prog.has(g, x, v), +fi: Nn.Fix.fine(x), +e: Sl.Same(v, u), +r: {Me.Read(v, 3, 4) == Some{Gr.U(N.Prog.two(g))} : Maybe<&2, U32>}, +f: {Nu.fits(Nl.n30(), Gp.Slice.size(N.Prog.two(g))) == True{} : Bool},
   +ca: N.Calls.in(u, N.Prog.two(g)), +me: Se.Lane.memory(ks, cs, m), +wa: N.Task.words(own, c, k, es, xs, ys, w, N.Prog.two(g), Se.Cells.seen(cs, m, ks), s), +a: N.Prog.calls(g, 0n, c, k, z, u, Se.Cells.seen(cs, m, ks), s)) -> Stands(g, x, cs, 0n, s, c, k, z, u, ks, own, es, xs, ys, w, m):
-  ((me, (wa, a)), (N.Pages.most(), Ht.first(g, x, cs, v, mo, p, kk, cl, ck, q, s, c, k, z, u, m, ks, own, es, xs, ys, w, N.Prog.two(g), fa, of, Hp2.shown.more(ks, cs, m, me), wa, a,
+  ((me, (wa, a)), (N.Pages.all(), Ht.first(g, x, cs, v, mo, p, kk, cl, ck, q, s, c, k, z, u, m, ks, own, es, xs, ys, w, N.Prog.two(g), fa, of, Hp2.shown.more(ks, cs, m, me), wa, a,
     Sl.first(g, x, v, u, m, s, h, e, r, f, ca, arrays(g, c, k, z, u, cs, m, ks, s, a)), Sl.few(g, x, v, h, fi), fi, L.fst(N.Scan.none(u, N.Prog.two(g)), {W.Size(u, 0) == Some{Gr.U(Gp.Slice.size(N.Prog.two(g)))} : Maybe<&2, U32>}, ca), t)))
 
 # the memory that the lane l has at its call

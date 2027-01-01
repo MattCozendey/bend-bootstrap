@@ -145,13 +145,13 @@ def parked() -> T.Task.fine(Bs(), Start(), Parked()):
 
 # the value of H, on all frames
 def said() -> T.Said.one(Bs(), Off(), Seven()):
-  (comes.off(), (+f => +fs => (2n, {==}), {==}))
+  (comes.off(), ((Nil{}, (Fl.Code.ret{Fl.Atom.loc{0n}}, ({==}, (2n, ({==}, ((Nil{}, {==}), (Nil{}, {==}))))))), {==}))
 
 def shown.said() -> Either<Tk.Task.wrong(Bs(), Start(), Some{T.Own{1n, Off(), Nil{}}}), T.Said.one(Bs(), Off(), Seven())>:
   Td.said()(Bs(), Start(), 1n, Off(), Nil{}, 1n, Seven(), Nil{}, (2n, ({==}, ((Nil{}, {==}), (Nil{}, {==})))), (Inr{(comes.off(), Inr{((2n, ({==}, ((Nil{}, {==}), (Nil{}, {==})))), (Nil{}, {==}))})}, (({==}, {==}), Unit{})))
 
 def shown.gets() -> Either<Tk.Task.wrong(Bs(), Start(), None{}), T.Task.fine(Bs(), Start(), T.Task{None{}, T.Hand.runs{0n}, T.Point.call{Call.g(Five())}, Nil{}})>:
-  Tg.gets()(Bs(), Start(), None{}, T.Hand.parks{}, 1n, Off(), Bes(Five()), Nil{}, Nil{}, 0n, Seven(), parked(), said())
+  Td.gets()(Bs(), Start(), None{}, T.Hand.parks{}, 1n, Off(), Bes(Five()), Nil{}, Nil{}, 0n, Seven(), parked(), said())
 
 def shown.alone() -> T.Task.fine(Bs(), Start(), T.Task{None{}, T.Hand.runs{0n}, T.Point.call{Call.h(Five())}, [T.Entry{1n, Off(), T.Phase.self{Bes(Five())}, Nil{}}]}):
   Tg.alone()(Bs(), Start(), None{}, T.Hand.parks{}, 1n, Off(), Bes(Five()), Nil{}, Nil{}, Call.h(Five()), parked(), ({==}, {==}), (1n, ({==}, (Nil{}, {==}))), (Nil{}, {==}))

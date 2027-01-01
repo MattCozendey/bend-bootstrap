@@ -41,9 +41,9 @@ def Lanes(ss: List<&2, S.Lane>, +y: Rt.Layout) -> Dd.Places():
     case Con{S.Lane{l, s}, rest}:
       And(Whole(S.Space.spans(y, s), 1n+l), Lanes(rest, y))
 
-# the bottom frame: only the word 1, of the arrays, is written, and only by the first lane
+# the bottom frame: only the first lane writes there, the word 0 (where a program leaves its output) and the word 1 (of the arrays), and no other lane touches these two
 def Low() -> Dd.Place:
-  Dd.Place{S.Low.words(), [C.Part{2n, 0n}, C.Part{2n, 1n}, C.Part{4n, 0n}]}
+  Dd.Place{S.Low.words(), [C.Part{2n, 1n}, C.Part{2n, 1n}, C.Part{4n, 0n}]}
 
 # ns: the notes, with their parts
 def Places(+y: Rt.Layout, shown: List<&2, Gc.Spot>, ns: Dd.Places(), ss: List<&2, S.Lane>) -> Dd.Places():

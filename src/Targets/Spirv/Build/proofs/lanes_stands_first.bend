@@ -72,18 +72,6 @@ def kept.of(+n: Lr.Nums, +v: Mm.Buffers, +two: Nat, +start: Nat, +lim: Nat, +bas
 # Pages
 # -----
 
-def mul.inj(a: Nat, b: Nat, +k: Nat, +pos: Gc.Le(1n, k), e: {Nat.mul(a, k) == Nat.mul(b, k) : Nat}) -> {a == b : Nat}:
-  match a b:
-    case 0n 0n:
-      {==}
-    case 0n 1n+(+q):
-      K.ff({0n == 1n+q : Nat}, K.le.trans(1n, k, 0n, pos, (%Equal.sym(Nat, 0n, Nat.add(k, Nat.mul(q, k)), e) : Gc.Le(k, _); (%K.add.comm(Nat.mul(q, k), k) : Gc.Le(k, _); K.le.right(Nat.mul(q, k), k)))))
-    case 1n+(+p) 0n:
-      K.ff({1n+p == 0n : Nat}, K.le.trans(1n, k, 0n, pos, (%e : Gc.Le(k, _); (%K.add.comm(Nat.mul(p, k), k) : Gc.Le(k, _); K.le.right(Nat.mul(p, k), k)))))
-    case 1n+(+p) 1n+(+q):
-      Equal.cong(Nat, Nat, x => 1n+x, p, q, mul.inj(p, q, k, pos, Li.cancel(k, Nat.mul(p, k), Nat.mul(q, k),
-        (%K.add.comm(k, Nat.mul(p, k)) : {_ == Nat.add(Nat.mul(q, k), k) : Nat}; %K.add.comm(k, Nat.mul(q, k)) : {Nat.add(k, Nat.mul(p, k)) == _ : Nat}; e))))
-
 # The function
 # ------------
 
@@ -134,17 +122,47 @@ def pages.same(+y: Rt.Layout, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, 
   h: Bl.Lane.tight(Ss.Fix{y, Gc.Lim.none{}, max, st, ps}, p, Ss.Here{m, r, Hp.Eng{pg, max, oks}, new, olds}, zs)) -> {n == pg : Nat}:
   match p h:
     case Bl.Where{_, _, _, _, _, _} Tuple{_, Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{end, _}}}}, _}}:
-      mul.inj(n, pg, Nt.Page.words(), {==}, Equal.trans(Nat, Nat.mul(n, Nt.Page.words()), Gc.Regs.end(r), Nat.mul(pg, Nt.Page.words()), Equal.sym(Nat, Gc.Regs.end(r), Nat.mul(n, Nt.Page.words()), e), end))
+      Lc.mul.inj(n, pg, Nt.Page.words(), {==}, Equal.trans(Nat, Nat.mul(n, Nt.Page.words()), Gc.Regs.end(r), Nat.mul(pg, Nt.Page.words()), Equal.sym(Nat, Gc.Regs.end(r), Nat.mul(n, Nt.Page.words()), e), end))
 
 # what the call says of the arrays in the memory, and of the room of the lane
+# no more pages than a buffer has: those of the memory, and those of the arrays
+def sized(+h: Bool, +v: Mm.Buffers, +b: U32, +i: Nat, +p: Nat, c: St.Counts(h, v, b, i, p)) -> Gc.Le(p, N.Pages.all()):
+  (+q, (le, (l, _))) = c
+  K.le.trans(p, q, N.Pages.all(), le, Lc.q.most(q, l))
+
+def FewM(+m: Words()) -> Data:
+  Gc.Le(Nt.Flat.pages(Nt.Mem.get(m, Nt.Flat.at())), N.Pages.all())
+
+def Space.regs(s: S.Space) -> Gc.Regs:
+  match s:
+    case S.Space{_, _, _, _, r, _}:
+      r
+
+def FewS(+s: S.Space) -> Data:
+  Hp.Ex(Nat, q => Gc.And({Gc.Regs.end(Space.regs(s)) == Nat.mul(q, Nt.Page.words()) : Nat}, Gc.Le(q, N.Pages.all())))
+
+def Few(+m: Words(), +s: S.Space) -> Data:
+  Gc.And(FewM(m), FewS(s))
+
+def few.ends(+n: Lr.Nums, +v: Mm.Buffers, +m: Words(), +s: S.Space, h: S.Arrays.at(0n, n, v, m, s)) ->
+  Few(m, s):
+  match s h:
+    case S.Space{_, _, _, _, _, _} Tuple{Tuple{Tuple{_, c}, _}, Tuple{+p, Tuple{e, d}}}:
+      (sized(Lr.Nums.has_host(n), v, 2, 18n, Nt.Flat.pages(Nt.Mem.get(m, Nt.Flat.at())), c), (p, (e, sized(True{}, v, 1, 16n, p, d))))
+
+def flats(+m: Words(), +f: Gc.Le(Nt.Flat.pages(Nt.Mem.get(m, Nt.Flat.at())), N.Pages.all()), h: Ah.Flats(m, N.Pages.most())) -> Ah.Flats(m, N.Pages.all()):
+  (+ds, (a, (b, (c, (d, (e, _)))))) = h
+  (ds, (a, (b, (c, (d, (e, f))))))
+
 def looks(+n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +c: Ss.Call, +k: Nt.Wd, z: S.Cpu, +v: Mm.Buffers, +m: Words(), +shown: Spots(), +notes: Spots(), +ss: List<&2, S.Lane>, +s: S.Space, a: N.Call.at(n, ms, top, 0n, c, k, z, v, S.Cells{m, shown, notes, ss}, s)) ->
-  Gc.And(Ah.Flats(m, N.Pages.most()), S.Space.is_tight(s)):
+  Gc.And(Ah.Flats(m, N.Pages.all()), Gc.And(S.Space.is_tight(s), FewS(s))):
   match z a:
-    case S.Cpu{_, _, _, _, _} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{t, _}, Tuple{_, Tuple{f, _}}}}}}}}}}}}}:
-      (f, t)
+    case S.Cpu{_, _, _, _, _} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{t, _}, Tuple{+ar, Tuple{f, _}}}}}}}}}}}}}:
+      +fe = {few.ends(n, v, m, s, ar) : Few(m, s)}
+      (flats(m, L.fst(FewM(m), FewS(s), fe), f), (t, L.snd(FewM(m), FewS(s), fe)))
 
 # for a space in the form Home
-def home.of(+bs: S.Blocks(), +ns: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +max: Nat, +em: {max == N.Pages.most() : Nat}, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +c: Ss.Call, +k: Nt.Wd, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Mm.Buffers,
+def home.of(+bs: S.Blocks(), +ns: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +max: Nat, +em: {max == N.Pages.all() : Nat}, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +c: Ss.Call, +k: Nt.Wd, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Mm.Buffers,
   +start: Nat, +lim: Nat, +w: Nat, +old: Nat, +r: Gc.Regs, +new: Spots(), +olds: Spots(), +m: Words(), +shown: Spots(), +notes: Spots(), +rest: List<&2, S.Lane>, +zs: Gc.Tree, +n: Nat,
   +eb: {bs == Ss.Fix.bs(Ss.Fix{y, Gc.Lim.none{}, max, st, ps}) : S.Blocks()}, sl: Slice(N.Prog{bs, ns, y, top, two, ms}, Ss.Fix{y, Gc.Lim.none{}, max, st, ps}, v, m),
   +a: N.Prog.calls(N.Prog{bs, ns, y, top, two, ms}, 0n, c, k, S.Cpu{pc, fp, alt, sp, acc}, v, S.Cells{m, shown, notes, Lc.Lanes(Lc.Home(start, lim, w, old, r, new, olds), rest)}, Lc.Home(start, lim, w, old, r, new, olds)), tg: Lc.Called(y, max, st, ps, start, lim, w, old, r, new, olds, m, shown, notes, rest, Nil{}, zs), gz: Good(zs)) ->
@@ -157,7 +175,7 @@ def home.of(+bs: S.Blocks(), +ns: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, 
   (Lc.Place(y, start, lim, w, old, shown, notes, rest, x), (Hp.Eng{pg, max, Nil{}}, (ws, (Go.of(c), ((ew, (few, (Unit{}, gz))), (k, (eb, ((a, (bank, (cp, wds))), (({==}, ({==}, (K.add.comm(w, 960n), (few, Inl{({==}, {==})})))), (tg2, (Lc.words(Ss.Call.trees(c), m, new, olds, shown, Ap.app(notes, S.Spaces.spans(rest, y)), ws, alls), (go.of(c), (has, (((%pages.same(y, max, st, ps, Lc.Place(y, start, lim, w, old, shown, notes, rest, x), m, r, pg, Nil{}, new, olds, zs, q, eq, tg2) : St.Counts(True{}, v, 1, Nu.n16(), _); cnt), em), (kept.of(ns, v, two, start, lim, Nat.add(960n, w), old, sz, fits.wide(Sc.Slice.size(two), f30), h20, h21, h22, h25, h27, h28), (sz, bf2))))))))))))))))
 
 # LEMMA, for a space in the form Home. n: how many frames the lane watches, zs: their trees
-def home(+bs: S.Blocks(), +ns: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +max: Nat, +em: {max == N.Pages.most() : Nat}, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +c: Ss.Call, +k: Nt.Wd, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Mm.Buffers,
+def home(+bs: S.Blocks(), +ns: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +max: Nat, +em: {max == N.Pages.all() : Nat}, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +c: Ss.Call, +k: Nt.Wd, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Mm.Buffers,
   +start: Nat, +lim: Nat, +w: Nat, +old: Nat, +r: Gc.Regs, +new: Spots(), +olds: Spots(), +m: Words(), +shown: Spots(), +notes: Spots(), +rest: List<&2, S.Lane>, +zs: Gc.Tree, +n: Nat,
   +past: Lc.Past(Lc.All(y, shown, notes, Lc.Home(start, lim, w, old, r, new, olds), rest), 32n), +more: Gc.Le(1n+Rt.Layout.start(y), old), +fine: S.Cells.fine(y, S.Cells{m, shown, notes, Lc.Lanes(Lc.Home(start, lim, w, old, r, new, olds), rest)}),
   +order: N.Spaces.order(Lc.Lanes(Lc.Home(start, lim, w, old, r, new, olds), rest), y), +pages: N.Spaces.pages(Lc.Lanes(Lc.Home(start, lim, w, old, r, new, olds), rest), y), +room: N.Room.now(m, Lc.Home(start, lim, w, old, r, new, olds), n),
@@ -165,6 +183,7 @@ def home(+bs: S.Blocks(), +ns: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms
   +a: N.Prog.calls(N.Prog{bs, ns, y, top, two, ms}, 0n, c, k, S.Cpu{pc, fp, alt, sp, acc}, v, S.Cells{m, shown, notes, Lc.Lanes(Lc.Home(start, lim, w, old, r, new, olds), rest)}, Lc.Home(start, lim, w, old, r, new, olds)), +gz: Good(zs)) ->
   Here(N.Prog{bs, ns, y, top, two, ms}, Ss.Fix{y, Gc.Lim.none{}, max, st, ps}, c, S.Cpu{pc, fp, alt, sp, acc}, v, S.Cells{m, shown, notes, Lc.Lanes(Lc.Home(start, lim, w, old, r, new, olds), rest)}, Lc.Home(start, lim, w, old, r, new, olds), k, zs):
   +s = Lc.Home(start, lim, w, old, r, new, olds)
-  +ft = {looks(ns, ms, top, c, k, S.Cpu{pc, fp, alt, sp, acc}, v, m, shown, notes, Lc.Lanes(s, rest), s, a) : Gc.And(Ah.Flats(m, N.Pages.most()), S.Space.is_tight(s))}
+  +ft = {looks(ns, ms, top, c, k, S.Cpu{pc, fp, alt, sp, acc}, v, m, shown, notes, Lc.Lanes(s, rest), s, a) : Gc.And(Ah.Flats(m, N.Pages.all()), Gc.And(S.Space.is_tight(s), FewS(s)))}
+  +ft2 = {L.snd(Ah.Flats(m, N.Pages.all()), Gc.And(S.Space.is_tight(s), FewS(s)), ft) : Gc.And(S.Space.is_tight(s), FewS(s))}
   home.of(bs, ns, y, top, two, ms, max, em, st, ps, c, k, pc, fp, alt, sp, acc, v, start, lim, w, old, r, new, olds, m, shown, notes, rest, zs, n, eb, sl, a, Lc.called(y, max, em, st, ps, start, lim, w, old, r, new, olds, m, shown, notes, rest, Nil{}, zs, n, past, more, fine, order, pages,
-    L.fst(Ah.Flats(m, N.Pages.most()), S.Space.is_tight(s), ft), L.snd(Ah.Flats(m, N.Pages.most()), S.Space.is_tight(s), ft), room, seen), gz)
+    L.snd(S.Space.is_tight(s), FewS(s), ft2), L.fst(Ah.Flats(m, N.Pages.all()), Gc.And(S.Space.is_tight(s), FewS(s)), ft), L.fst(S.Space.is_tight(s), FewS(s), ft2), room, seen), gz)

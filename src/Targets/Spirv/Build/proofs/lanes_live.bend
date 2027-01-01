@@ -80,11 +80,40 @@ def Known(+bs: T.Blocks(), f: Fl.Frame) -> Data:
       Hp.Ex(Fl.Block, b => {Fl.Block.find(bs, g) == Some{b} : Maybe<&2, Fl.Block>})
 
 # The program is right, as J.Right, but for its third part: only when the call beside gives a value y, its frame has to take one. A program whose call beside is stuck need not have
-# the block of this frame. The last part: it has the block of each frame that waits where a block ends
+# the block of this frame
 def Right(+bs: T.Blocks(), +s: Fl.Step) -> Type:
   Never(bs, s) & (@+o: T.Offer -> Real(bs, s, o) -> Fo.Beside.is_wrong(bs, T.Offer.beside(o)) -> Empty) &
-    (@+o: T.Offer -> @+fs: P.Fs() -> @+y: Fl.Val -> Real(bs, s, o) -> T.Comes(bs, T.Beside.go(T.Offer.beside(o), fs), Fl.Step.ret(bs, y, Nc.Beside.frames(T.Offer.beside(o), fs))) -> Wr.Takes(bs, o)) & (@+f: Fl.Frame -> Waited(bs, s, f) -> Known(bs, f))
+    (@+o: T.Offer -> @+fs: P.Fs() -> @+y: Fl.Val -> Real(bs, s, o) -> T.Comes(bs, T.Beside.go(T.Offer.beside(o), fs), Fl.Step.ret(bs, y, Nc.Beside.frames(T.Offer.beside(o), fs))) -> Wr.Takes(bs, o))
+
+# The program has the block of each frame that waits where a block ends. It speaks of a list of frames, since a lane asks for all its new offers, and the fact is used once
+def Waited.all(+bs: T.Blocks(), +s: Fl.Step, fs: P.Fs()) -> Data:
+  match fs:
+    case Nil{}:
+      Unit
+    case Con{+f, more}:
+      Gc.And(Waited(bs, s, f), Waited.all(bs, s, more))
+
+def Known.all(+bs: T.Blocks(), fs: P.Fs()) -> Data:
+  match fs:
+    case Nil{}:
+      Unit
+    case Con{+f, more}:
+      Gc.And(Known(bs, f), Known.all(bs, more))
+
+def Knows(+bs: T.Blocks(), +s: Fl.Step) -> Type:
+  @+fs: P.Fs() -> Waited.all(bs, s, fs) -> Known.all(bs, fs)
 
 # THE STATEMENT. Each part of Right needs the premise once
 def Live.right() -> Type:
-  @+bs: T.Blocks() -> @+s: Fl.Step -> (@+k: Nat -> Live(k, bs, s)) -> (@+k: Nat -> Live(k, bs, s)) -> (@+k: Nat -> Live(k, bs, s)) -> (@+k: Nat -> Live(k, bs, s)) -> Right(bs, s)
+  @+bs: T.Blocks() -> @+s: Fl.Step -> (@+k: Nat -> Live(k, bs, s)) -> (@+k: Nat -> Live(k, bs, s)) -> (@+k: Nat -> Live(k, bs, s)) -> Right(bs, s)
+
+# and Knows once for each frame
+def Lives(n: Nat, +bs: T.Blocks(), +s: Fl.Step) -> Type:
+  match n:
+    case 0n:
+      Unit
+    case 1n+m:
+      (@+k: Nat -> Live(k, bs, s)) & Lives(m, bs, s)
+
+def Live.knows() -> Type:
+  @+bs: T.Blocks() -> @+s: Fl.Step -> (@+n: Nat -> Lives(n, bs, s)) -> Knows(bs, s)

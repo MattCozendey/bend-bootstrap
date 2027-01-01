@@ -114,6 +114,18 @@ def gives(b: Nc.Beside, +bs: P.Bls(), +y: Fl.Val, +fs: P.Fs(), +d: Fl.Code, +t: 
       (+n, (+q, +a)) = u
       +f => +gs => gives.run(n, bs, c, e, y, g, P.On(js, fs), d, t, a, q, f, gs)
 
+# the state says this of one place of frames
+def gives.of(+b: Nc.Beside, +bs: P.Bls(), +y: Fl.Val, h: T.Said.gives(bs, b, y)) -> Nc.Beside.gives(bs, b, y):
+  (+fs, (+d, (+t, u))) = h
+  gives(b, bs, y, fs, d, t, u)
+
+def all.of(+bs: P.Bls(), +o: T.Offer, +y: Fl.Val, v: T.Said.one(bs, o, y)) -> I.On.all(bs, o, y):
+  (f, (w, a)) = v
+  (f, (gives.of(T.Offer.beside(o), bs, y, w), a))
+
+def gets() -> S.Gets.fine():
+  +bs => +s => +own => +h => +id => +o => +r => +fs => +es => +l => +y => k => v => I.gets.whole(bs, s, own, h, id, o, r, fs, es, l, y, k, all.of(bs, o, y, v))
+
 # THE VALUE OF THE OWN WORK
 # -------------------------
 
@@ -126,7 +138,7 @@ def said.or(+bs: P.Bls(), +o: T.Offer, +fs: P.Fs(), +y: Fl.Val, f: T.Offer.comes
     case Inl{+h}:
       Inl{lost.wrong(T.Offer.beside(o), bs, y, fs, h, u)}
     case Inr{Tuple{+d, +t}}:
-      Inr{(f, (gives(T.Offer.beside(o), bs, y, fs, d, t, u), a))}
+      Inr{(f, ((fs, (d, (t, u))), a))}
 
 def value.good(b: Nc.Beside, +y: Fl.Val, +fs: P.Fs(), h: {Ss.Call.is_good(Ss.Give.call(y, Nc.Beside.frames(b, fs))) == True{} : Bool}) -> {Re.Val.is_good(y, Re.Place.value{}) == True{} : Bool}:
   match b:

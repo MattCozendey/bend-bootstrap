@@ -1,7 +1,7 @@
 # The steps of a marked call, as a number
 # =======================================
 #
-# The loop of ./lanes_mark_loop.bend gives a marked call at most Cost steps. LEMMA cost.most: that and the two steps of the return are at most Marked.most of ./lanes_ways.bend, for a memory of at most Pages.most() pages.
+# The loop of ./lanes_mark_loop.bend gives a marked call at most Cost steps. LEMMA cost.most: that and the two steps of the return are at most Most, for a memory of at most Pages.most() pages.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -25,7 +25,15 @@ import ../../Link/proofs/ruled_ins.bend as Iq
 import ./lanes_bulk_left.bend as Lf
 import ./lanes_mark_quit.bend as Qt
 import ./lanes_mark_loop.bend as Lo
-import ./lanes_ways.bend as Wy
+
+# the largest word
+def Top() -> Nat:
+  U32.to_nat(4294967295)
+
+# a marked call makes at most a word of rounds. A round is a run of fewer than Top() steps of Native, or the turns that move a word of cells
+def Most(+fs: List<&2, Nt.Fun>) -> Nat:
+  +w = Top()
+  Nat.mul(Nat.add(Iq.BoundPrev(0n, w, fs), w), w)
 
 # A longer bound of a call gives a longer bound of the code
 # ---------------------------------------------------------
@@ -134,10 +142,10 @@ def Nums(+X: Nat, +T: Nat, +W: Nat) -> Data:
 def high(+a: Nat, +b: Nat, +c: Nat, +h: Li.Le(1n+a, b), +g: Li.Le(1n+b, c)) -> Li.Le(Nat.add(a, 2n), c):
   Li.le([a, b, c], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}, Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{1n}}, Li.E.v{2n}}], Li.E.a{Li.E.v{0n}, Li.E.k{2n}}, Li.E.v{2n}, (h, (g, Unit{})), {==})
 
-def nums() -> Nums(U32.to_nat(536870912), U32.to_nat(1073741824), Wy.Top()):
+def nums() -> Nums(U32.to_nat(536870912), U32.to_nat(1073741824), Top()):
   +y = U32.to_nat(2147483648)
   +e = {M.lit.twice(1n, 1073741824, {==}) : {y == Nat.double(U32.to_nat(1073741824)) : Nat}}
-  ((%e : Li.Le(Nat.add(_, 2n), Wy.Top()); high(y, U32.to_nat(2147483649), Wy.Top(), lit.up(2147483648, 2147483649, {==}), lit.up(2147483649, 4294967295, {==}))), (M.lit.twice(1n, 536870912, {==}), {==}))
+  ((%e : Li.Le(Nat.add(_, 2n), Top()); high(y, U32.to_nat(2147483649), Top(), lit.up(2147483648, 2147483649, {==}), lit.up(2147483649, 4294967295, {==}))), (M.lit.twice(1n, 536870912, {==}), {==}))
 
 def words(+pg: Nat, c: Ft.Cap(Gc.Pages.most(), Lf.Words(pg))) -> Li.Le(Lf.Words(pg), U32.to_nat(536870912)):
   Ft.cap.le(Gc.Pages.most(), Lf.Words(pg), {==}, c)
@@ -157,12 +165,12 @@ def room(+X: Nat, +T: Nat, +W: Nat, n: Nums(X, T, W)) -> Li.Le(Nat.add(Nat.doubl
   a
 
 # LEMMA
-def cost.most(+b: Bool, +pg: Nat, +fs: List<&2, Nt.Fun>, +k: Nat, +z: Nat, +c: Ft.Cap(Gc.Pages.most(), Lf.Words(pg)), +rn: Iq.Runs(fs), +lk: Li.Le(k, Bm.Many(Lf.Words(pg))), +lz: Li.Le(1n+z, U32.to_nat(1073741824))) -> Li.Le(Nat.add(Lo.Cost(U32.to_nat(1073741824), Lo.Bound(b, pg, fs), k, z), 2n), Wy.Marked.most(fs)):
+def cost.most(+b: Bool, +pg: Nat, +fs: List<&2, Nt.Fun>, +k: Nat, +z: Nat, +c: Ft.Cap(Gc.Pages.most(), Lf.Words(pg)), +rn: Iq.Runs(fs), +lk: Li.Le(k, Bm.Many(Lf.Words(pg))), +lz: Li.Le(1n+z, U32.to_nat(1073741824))) -> Li.Le(Nat.add(Lo.Cost(U32.to_nat(1073741824), Lo.Bound(b, pg, fs), k, z), 2n), Most(fs)):
   +T = U32.to_nat(1073741824)
   +X = U32.to_nat(536870912)
   +w = Lf.Words(pg)
   +n = {3n+Nat.add(Bm.Many(w), 1n+w) : Nat}
-  +W = Wy.Top()
+  +W = Top()
   +P = Iq.BoundPrev(0n, W, fs)
   sum(T, Lo.Bound(b, pg, fs), P, W, k, z, K.le.trans(Lo.Bound(b, pg, fs), Iq.BoundPrev(0n, 1n+n, fs), P, body.up(b, n, fs, rn), prev.up(1n+n, W, 0n, fs, depth(X, T, W, w, words(pg, c), nums()))),
     room(X, T, W, nums()), K.le.trans(z, 1n+z, T, K.le.succ(z, z, K.le.refl(z)), lz), count(X, T, W, w, k, words(pg, c), lk, nums()))

@@ -166,7 +166,7 @@ def gets.if(+bs: P.Bls(), +s: Fl.Step, +own: Maybe<&2, T.Own>, +id: Nat, +o: T.O
     case Inr{Tuple{+d, +t}}:
       Inr{I.gets.on(bs, s, own, id, o, r, fs, es, l, y, m, e, g, a, I.got(fs, r, bs, T.Offer.beside(o), y, d, q, t, like, w))}
 
-def gets.with(+bs: P.Bls(), +s: Fl.Step, +own: Maybe<&2, T.Own>, +id: Nat, +o: T.Offer, +r: Nc.Beside, +fs: P.Fs(), +es: List<&2, T.Entry>, +l: Nat, +y: Fl.Val, +m: I.Mine(own, bs, s, r, fs), e: I.Lows(es, T.Own.depth(own), bs, T.Task.start(bs, s, own), T.Point.waits{id, o, r, fs}), k: I.Suits(bs, o, r, fs), v: T.Said.one(bs, o, y)) ->
+def gets.with(+bs: P.Bls(), +s: Fl.Step, +own: Maybe<&2, T.Own>, +id: Nat, +o: T.Offer, +r: Nc.Beside, +fs: P.Fs(), +es: List<&2, T.Entry>, +l: Nat, +y: Fl.Val, +m: I.Mine(own, bs, s, r, fs), e: I.Lows(es, T.Own.depth(own), bs, T.Task.start(bs, s, own), T.Point.waits{id, o, r, fs}), k: I.Suits(bs, o, r, fs), v: I.On.all(bs, o, y)) ->
   Either<Wrong(bs, s, own), T.Task.fine(bs, s, T.Task{own, T.Hand.runs{l}, T.Point.call{Ss.Give.call(y, Nc.Beside.frames(r, fs))}, es})>:
   (f, (like, g)) = k
   (_, (w, a)) = v
@@ -175,7 +175,7 @@ def gets.with(+bs: P.Bls(), +s: Fl.Step, +own: Maybe<&2, T.Own>, +id: Nat, +o: T
 def gets.whole(+bs: P.Bls(), +s: Fl.Step, +own: Maybe<&2, T.Own>, +h: T.Hand, +id: Nat, +o: T.Offer, +r: Nc.Beside, +fs: P.Fs(), +es: List<&2, T.Entry>, +l: Nat, +y: Fl.Val, k: T.Task.fine(bs, s, T.Task{own, h, T.Point.waits{id, o, r, fs}, es}), v: T.Said.one(bs, o, y)) ->
   Either<Wrong(bs, s, own), T.Task.fine(bs, s, T.Task{own, T.Hand.runs{l}, T.Point.call{Ss.Give.call(y, Nc.Beside.frames(r, fs))}, es})>:
   (a, (b, c)) = k
-  gets.with(bs, s, own, id, o, r, fs, es, l, y, I.mine.of(own, bs, s, id, o, r, fs, a), I.lows(es, T.Own.depth(own), bs, T.Task.start(bs, s, own), T.Point.waits{id, o, r, fs}, c), I.suits.of(h, bs, id, o, r, fs, b), v)
+  gets.with(bs, s, own, id, o, r, fs, es, l, y, I.mine.of(own, bs, s, id, o, r, fs, a), I.lows(es, T.Own.depth(own), bs, T.Task.start(bs, s, own), T.Point.waits{id, o, r, fs}, c), I.suits.of(h, bs, id, o, r, fs, b), Td.all.of(bs, o, y, v))
 
 # The own work gives a value: the frame of its call beside takes one, so it is fine
 # ---------------------------------------------------------------------------------
@@ -209,7 +209,7 @@ def said.or(+bs: P.Bls(), +o: T.Offer, +fs: P.Fs(), +y: Fl.Val, f: T.Offer.comes
     case Inl{+h}:
       Empty.absurd(T.Said.one(bs, o, y), lost.not(I.frame(T.Offer.beside(o)), bs, y, Fl.Val.opq{}, h, t0))
     case Inr{Tuple{+d, +t}}:
-      (f, (Td.gives(T.Offer.beside(o), bs, y, fs, d, t, u), a))
+      (f, ((fs, (d, (t, u))), a))
 
 def said.parts(+bs: P.Bls(), +o: T.Offer, +fs: P.Fs(), +y: Fl.Val, +t0: Takes(bs, o), w: T.Comes.above(bs, T.Beside.go(T.Offer.beside(o), fs), Ss.Call.step(bs, Ss.Give.call(y, Nc.Beside.frames(T.Offer.beside(o), fs))), Nc.Beside.frames(T.Offer.beside(o), fs)),
   +g: T.Call.suits(bs, Ss.Give.call(y, Nc.Beside.frames(T.Offer.beside(o), fs))), k: Bl.Works(bs, o, fs, T.Point.call{Ss.Give.call(y, Nc.Beside.frames(T.Offer.beside(o), fs))})) -> T.Said.one(bs, o, y):
