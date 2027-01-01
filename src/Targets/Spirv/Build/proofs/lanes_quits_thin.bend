@@ -33,7 +33,7 @@ import ./lanes_joins_count.bend as Jc
 import ./lanes_joins_keeps.bend as Jk
 import ./lanes_save_keeps.bend as Sk
 import ./lanes_turn_keeps.bend as Tk
-import ./lanes_fail_writes.bend as Fw
+import ./lanes_quits_wide.bend as Wi
 import ./lanes_saves_writes.bend as Sw
 import ./lanes_quits_keeps.bend as Qk
 
@@ -43,34 +43,17 @@ def Yes(b: Bool) -> Data:
 def No(b: Bool) -> Data:
   {b == False{} : Bool}
 
-# one zone for each word of a record
-def Cells(ks: List<&2, U32>) -> Zo.Zones():
-  match ks:
-    case Nil{}:
-      Nil{}
-    case Con{+j, rest}:
-      Con{Zo.Zone{True{}, 1, U32.to_nat(j), 1n}, Cells(rest)}
-
 def Four() -> Zo.Zones():
-  [Sa.One.word(87n), Sa.One.word(104n), Sa.One.word(105n), Sa.One.word(17n)]
+  [Sa.One.word(87n), Sa.One.word(104n), Sa.One.word(105n), Sa.One.word(17n), Sa.One.word(88n)]
 
 def Zones(+l: Nat, +two: Nat, +ks: List<&2, U32>) -> Zo.Zones():
-  List.append(&2, Zo.Zone, Jk.Thin(Jk.Start(l, two), two), List.append(&2, Zo.Zone, Wo.Moved(Four(), Nat.add(Jk.Start(l, two), Sl.Slice.links(two))), Cells(ks)))
+  List.append(&2, Zo.Zone, Jk.Thin(Jk.Start(l, two), two), List.append(&2, Zo.Zone, Wo.Moved(Four(), Nat.add(Jk.Start(l, two), Sl.Slice.links(two))), Wi.Cells(ks)))
 
 # The words that it writes are in the zones
 # -----------------------------------------
 
-def cells.of(ks: List<&2, U32>, +xs: Zo.Zones()) -> Tk.Cells.in(ks, List.append(&2, Zo.Zone, xs, Cells(ks))):
-  match ks:
-    case Nil{}:
-      Unit{}
-    case Con{+j, +rest}:
-      +z = {Zo.Zone{True{}, 1, U32.to_nat(j), 1n} : Zo.Zone}
-      (Oz.have(List.append(&2, Zo.Zone, xs, Cells(Con{j, rest})), z, Tt2.Touch{True{}, 1, j}, Oz.right(xs, Cells(Con{j, rest}), z, Inl{{==}}), Oz.one.in(1, U32.to_nat(j), j, {==}, {==})),
-        (%K.app.assoc(Zo.Zone, xs, [z], Cells(rest)) : Tk.Cells.in(rest, _); cells.of(rest, List.append(&2, Zo.Zone, xs, [z]))))
-
 def cells(+l: Nat, +two: Nat, +ks: List<&2, U32>) -> Tk.Cells.in(ks, Zones(l, two, ks)):
-  cells.of(ks, List.append(&2, Zo.Zone, Jk.Thin(Jk.Start(l, two), two), Wo.Moved(Four(), Nat.add(Jk.Start(l, two), Sl.Slice.links(two)))))
+  Wi.cells.of(ks, List.append(&2, Zo.Zone, Jk.Thin(Jk.Start(l, two), two), Wo.Moved(Four(), Nat.add(Jk.Start(l, two), Sl.Slice.links(two)))))
 
 def saved(+l: Nat, +two: Nat, +ks: List<&2, U32>, +hl: Gc.Le(1n+l, 64n), +ro: Re.Room(two)) -> Sk.Spots.in(Sk.Saved(), Zones(l, two, ks), Ko.Start(l, two), Ko.Rel(two)):
   +zs = Zones(l, two, ks)
@@ -80,25 +63,22 @@ def control(+l: Nat, +two: Nat, +ks: List<&2, U32>, +hl: Gc.Le(1n+l, 64n), +ro: 
   +zs = Zones(l, two, ks)
   (Jk.link(l, two, zs, 104, 104n, {==}, {==}, hl, ro, Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inl{{==}}}}}}}}}}}}), (Jk.link(l, two, zs, 105, 105n, {==}, {==}, hl, ro, Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inl{{==}}}}}}}}}}}}}), (Jk.link(l, two, zs, 17, 17n, {==}, {==}, hl, ro, Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inl{{==}}}}}}}}}}}}}}), saved(l, two, ks, hl, ro))))
 
+# the words of the turn, and those of the save
+def Ls(+ps: List<&2, U32>, +ks: List<&2, U32>) -> List<&2, U32>:
+  List.append(&2, U32, ps, ks)
+
 # LEMMA
-def keeps(+l: Nat, +two: Nat, +ks: List<&2, U32>, +vs: List<&2, U32>, +bs: Mm.Buffers, +vb: Mm.Buffers, +u: Me.St, +ws: List<&2, U32>, +ds: Mm.Buffers, +v: Mm.Buffers, +us: List<&2, U32>, +y: Mm.Buffers, +w: Mm.Buffers, +hl: Gc.Le(1n+l, 64n), +ro: Re.Room(two), +r: Le.Room(vs), +s: Ov.Sees(vs, vb, bs, Ko.Start(l, two), Sl.Slice.size(two)), +h: S.Vars.has(vs, G.Rel(), Ko.Rel(two)), +e: {L.Does(L.Save.code(), Gr.U(l), Me.St{vs, bs}) == Some{u} : Maybe<&2, Me.St>}, +c: Jk.Calm(vs, vb),
-  t1: Sa.From(Fw.Words(Ko.Start(l, two), Ko.Rel(two)), bs, ds), t2: Tk.Turn(L.Save.code(), Gr.U(l), ws, v, ds, us, y, w, Ko.Start(l, two), Sl.Slice.size(two)), wr: J.Writes(v, y, Sw.Words(Sw.Calm(two), two), ks)) -> Sa.Keeps(Zones(l, two, ks), C.St.bs(u), w):
-  +zs = {Zones(l, two, ks) : Zo.Zones()}
-  Qk.keeps(Gr.U(l), ws, v, ds, us, y, w, Ko.Start(l, two), Sl.Slice.size(two), Ko.Rel(two), Sw.Words(Sw.Calm(two), two), ks, zs, bs, C.St.bs(u), {==}, Jk.link(l, two, zs, 87, 87n, {==}, {==}, hl, ro, Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inl{{==}}}}}}}}}}}),
-    control(l, two, ks, hl, ro), cells(l, two, ks), Jk.one(l, two, zs, vs, bs, u, vb, saved(l, two, ks, hl, ro), r, s, h, e, c), t1, t2, wr)
+def keeps(+l: Nat, +two: Nat, +ps: List<&2, U32>, +ks: List<&2, U32>, +vs: List<&2, U32>, +bs: Mm.Buffers, +vb: Mm.Buffers, +u: Me.St, +ws: List<&2, U32>, +ds: Mm.Buffers, +v: Mm.Buffers, +us: List<&2, U32>, +y: Mm.Buffers, +w: Mm.Buffers, +hl: Gc.Le(1n+l, 64n), +ro: Re.Room(two), +r: Le.Room(vs), +s: Ov.Sees(vs, vb, bs, Ko.Start(l, two), Sl.Slice.size(two)), +h: S.Vars.has(vs, G.Rel(), Ko.Rel(two)), +e: {L.Does(L.Save.code(), Gr.U(l), Me.St{vs, bs}) == Some{u} : Maybe<&2, Me.St>}, +c: Jk.Calm(vs, vb),
+  t1: Sa.From(Wi.Words(Ko.Start(l, two), Ko.Rel(two), ps), bs, ds), t2: Tk.Turn(L.Save.code(), Gr.U(l), ws, v, ds, us, y, w, Ko.Start(l, two), Sl.Slice.size(two)), wr: J.Writes(v, y, Sw.Words(Sw.Calm(two), two), ks)) -> Sa.Keeps(Zones(l, two, Ls(ps, ks)), C.St.bs(u), w):
+  +zs = {Zones(l, two, Ls(ps, ks)) : Zo.Zones()}
+  Qk.keeps(Gr.U(l), ws, v, ds, us, y, w, Ko.Start(l, two), Sl.Slice.size(two), Ko.Rel(two), ps, Sw.Words(Sw.Calm(two), two), ks, zs, bs, C.St.bs(u), {==}, (Jk.link(l, two, zs, 87, 87n, {==}, {==}, hl, ro, Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inl{{==}}}}}}}}}}}), (Jk.link(l, two, zs, 88, 88n, {==}, {==}, hl, ro, Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inr{Inl{{==}}}}}}}}}}}}}}}), Wi.cells.fst(ps, ks, zs, cells(l, two, Ls(ps, ks))))),
+    control(l, two, Ls(ps, ks), hl, ro), Wi.cells.snd(ps, ks, zs, cells(l, two, Ls(ps, ks))), Jk.one(l, two, zs, vs, bs, u, vb, saved(l, two, Ls(ps, ks), hl, ro), r, s, h, e, c), t1, t2, wr)
 
 # The words that it leaves
 # ------------------------
 
-def cells.no(ks: List<&2, U32>, +j: U32) -> No(Tt.Writes(Cells(ks), 0, j)):
-  match ks:
-    case Nil{}:
-      {==}
-    case Con{_, +rest}:
-      cells.no(rest, j)
-
 def out(+two: Nat, +ks: List<&2, U32>, +j: U32, +a: No(Tt.Writes(Jk.Thin(0n, two), 0, j)), +b: No(Tt.Writes(Wo.Moved(Four(), Sl.Slice.links(two)), 0, j))) -> No(Tt.Writes(Zones(0n, two, ks), 0, j)):
-  Wo.app(Jk.Thin(0n, two), List.append(&2, Zo.Zone, Wo.Moved(Four(), Sl.Slice.links(two)), Cells(ks)), Wo.At0(j), a, Wo.app(Wo.Moved(Four(), Sl.Slice.links(two)), Cells(ks), Wo.At0(j), b, cells.no(ks, j)))
+  Wo.app(Jk.Thin(0n, two), List.append(&2, Zo.Zone, Wo.Moved(Four(), Sl.Slice.links(two)), Wi.Cells(ks)), Wo.At0(j), a, Wo.app(Wo.Moved(Four(), Sl.Slice.links(two)), Wi.Cells(ks), Wo.At0(j), b, Wi.cells.no(ks, j)))
 
 # LEMMA
 def word(+two: Nat, +ks: List<&2, U32>, +u: Mm.Buffers, +w: Mm.Buffers, +j: U32, +a: No(Tt.Writes(Jk.Thin(0n, two), 0, j)), +b: No(Tt.Writes(Wo.Moved(Four(), Sl.Slice.links(two)), 0, j)), +k: Sa.Keeps(Zones(0n, two, ks), u, w)) -> {Me.Read(w, 0, j) == Me.Read(u, 0, j) : Maybe<&2, U32>}:
