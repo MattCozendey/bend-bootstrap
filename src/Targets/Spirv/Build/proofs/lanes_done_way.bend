@@ -52,7 +52,7 @@ def Extra(a: Tr.Act, p: Part, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu) -> Data:
     case Tr.Act.host{+w}:
       match p:
         case Part{_, +fr, +most, _, _}:
-          Gc.And(Fo.Answers(True{}, Gr.U(N.Pages.most()), v, w), If(fr, Wy.Fills(most, v, w)))
+          Gc.And(Gc.And(Fo.Answers(True{}, Gr.U(N.Pages.most()), v, w), N.Served.low(v, w)), If(fr, Wy.Fills(most, v, w)))
 
 def Steps(a: Tr.Act, +p: Part, +waits: Bool, +b: Bool, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers) -> Data:
   Gc.And(Hp.Ex(N.Halfs(), gs => Tr.Step(a, Part.two(p), d, v, d1, u, gs)), Gc.And(Sy.Waits(a, waits, v, u, b), Extra(a, p, d, v, d1)))

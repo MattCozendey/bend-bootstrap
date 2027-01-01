@@ -866,6 +866,12 @@ G. WHAT A LANE DID WHEN IT SHOWS ITS CALLS BEHIND A JUMP (src/Targets/Spirv/Buil
     Why  The rule asks about the marks, and then a step at a mark moves many cells at once. The model without marks does no such step, so the old text was false for a run with a marked call.
     And `follows` has the premise Fit in place of Env.pe: no cell of the heap is half moved at the start, and the program has the functions that a mark stands for (O11, Fresh of Ways.law).
     Who uses it: nobody now. Ways.law takes the walk (ruled_ins_walk.bend) and Follow.law.
+ O14 N.Served of src/Targets/Spirv/Build/proofs/lanes_now.bend, and with it the host step of Hosted of lanes_says.bend (proofs only; the program did not change): MORE IS SAID.
+    old  what a host serves said nothing about the word 1 of control, and about the word 5 only where pages were granted
+    new  Served.low: for each lane the word 1 stays and the word 5 is 0. Hosted says the same of each host step on a way
+    Why  Ways.law, Ways.hops.law and Turns.law were false without it. Counterexample: the way is one host step in front of the first turn, with status 0; the memory gets one page longer, and the words 1 and 5
+         of the new control are 7. Break.puts, Break.next and the old Served hold. No turn writes the word 1, so at the end of the way it is still 7, and the state behind it (Quiet: the words 0, 1 and 5 are 0) is false.
+    Who proves it: the answer of the host (lanes_solo_serve.bend), the ghost (lanes_grow_break.bend), a helper that asks (lanes_asks_walk.bend), the same seen from a slice (lanes_rides.bend). No premise is new.
 
 H. THE NUMBER OF THE EPOCH (src/Targets/Spirv/Build/proofs). The program did not change.
  H1 N.Body, N.Stop.body, N.Mid.off, N.Halts.body (lanes_now.bend), and L.Body, L.Open.off, L.Open.stop (lanes_lane.bend), Root.quiet (lanes_boots.bend): MORE IS SAID.

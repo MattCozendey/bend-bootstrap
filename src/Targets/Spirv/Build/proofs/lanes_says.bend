@@ -68,7 +68,7 @@ def Hosted(as: Tr.Acts(), +waits: Bool, +l: Nat, +two: Nat, +d: S.Cpu, +v: Mm.Bu
     case Nil{}:
       Unit
     case Con{Tr.Act.host{+w}, rest}:
-      Hp.Ex(Bool, b => Gc.And(Gc.And(N.Break.next(waits, v, w, b), Fo.Answers(Is.first(l), Gr.U(N.Pages.most()), v, w)), Hosted(rest, b, l, two, d, w)))
+      Hp.Ex(Bool, b => Gc.And(Gc.And(N.Break.next(waits, v, w, b), Gc.And(Fo.Answers(Is.first(l), Gr.U(N.Pages.most()), v, w), N.Served.low(v, w))), Hosted(rest, b, l, two, d, w)))
     case Con{Tr.Act.turn{}, rest}:
       Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), gs => Gc.And(Gc.And(Tr.Step(Tr.Act.turn{}, two, d, v, d1, u, gs), Tr.Poor(l, two, d, v)), Hosted(rest, False{}, l, two, d1, u)))))
     case Con{Tr.Act.bulk{+d1, +u}, rest}:
@@ -227,9 +227,9 @@ def memory(+v: Mm.Buffers, +w: Mm.Buffers, h: N.Served.memory(v, w)) -> Hp.Ex(U3
 # LEMMA
 def answers(l: Nat, +v: Mm.Buffers, +w: Mm.Buffers, h: N.Served(l, v, w)) -> Fo.Answers(Is.first(l), Gr.U(N.Pages.most()), v, w):
   match l h:
-    case 0n Tuple{a, Tuple{b, m}}:
+    case 0n Tuple{_, Tuple{a, Tuple{b, m}}}:
       (asked(v, w, a), (b, memory(v, w, m)))
-    case 1n+_ h0:
+    case 1n+_ Tuple{_, h0}:
       h0
 
 # The watched words
