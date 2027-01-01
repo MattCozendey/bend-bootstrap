@@ -583,3 +583,14 @@ O. LEMMAS THAT DO NOT HOLD AT A MARK (rt 11 and rt 12, the scan and the slide). 
     Who gives it: head.no of lane_enter.bend. The program has the scan and the slide under their names, their code does not begin with the question for room, and that of a function with a head does. So goes.eq and goes.pass have the same premises as before.
  O3 Gone, for the same reason; nothing used them: go and fun (seen/own_tree_kit.bend), fn.run (seen/plain_rt_kit.bend), fix.ret, fix.none and fix.more (seen/sim_call.bend), gives and part.runs (seen/own_rt_list.bend), fun.code (plain_gc_steps.bend of seen_col and seen_far).
     The same names with free. before them say it for a function without a mark.
+
+G. WHAT A LANE DID WHEN IT SHOWS ITS CALLS BEHIND A JUMP (src/Targets/Spirv/Build/proofs). The program did not change.
+ G1 Called.by of lanes_lane_call.bend, the state behind the operation of a jump: MORE IS SAID, and with it Behind.law (open, of the owners of the jumps) has to give more. Halts.law, Wants.law and Shows.law take more, and give the same.
+    old  Went from the start of the turn to the state that the lane would save if nothing more came in this pass
+    new  beside it Grown (lanes_grown.bend): Went also to this state with any more offers ds of the lane's task, and with any words v that count as the saved ones do (Counts), where each lost offer stays lost. The offers are as W.Task.new
+         wants them: 8 at most, and the open ones wait on the frames of the task.
+    Why  Counterexample to Shows.law with the old text, by reading: Show runs in the pass of the jump and makes new offers. W.Task.went allows new offers only in the step in which the task itself went on. But that step is inside of the old
+         Went, and ends at the state without them; a step from there to the state with them has n = 0. So L.Goal was false for each lane that offers a call.
+    Who gives it: LEMMA next of lanes_grown_next.bend, from the steps of the task (Stepped), with the premises of `next` of lanes_went_next.bend. LEMMA behind puts it behind what the lane did before, and LEMMA gone is for the way back to a checkpoint.
+ G2 is TEXT 1, of W.Task.went (lanes_went.bend): a call that goes over into another one has n = 0 (Goes.over), and may have new offers too. Counterexample: a lane starts its dispatch at Rt.eval with a call that it noted before. Its first jump
+    goes over to Rt.apply, Soon holds as few turns are left, and Show offers the noted call. That text and its rank are written by who owns them.
