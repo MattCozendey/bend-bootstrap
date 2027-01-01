@@ -70,7 +70,7 @@ def One(+m: List<&2, Nt.Wd>, +x: S.Space) -> S.Cells:
 # THE LANE of the view v RUNS the program alone: some steps ago it was at the call c, with the memory m. As N.Lane.goes without the words that only many lanes have
 def Solo(+ps: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +c: Ss.Call, +m: List<&2, Nt.Wd>, +s: S.Space, +v: Mm.Buffers) -> Data:
   Hp.Ex(S.Cpu, x => Hp.Ex(S.Cpu, z => Hp.Ex(Mm.Buffers, u => Hp.Ex(Mm.Buffers, w => Hp.Ex(List<&2, Nt.Wd>, k => Hp.Ex(Nat, j => Hp.Ex(N.Halfs(), hs => Hp.Ex(Nt.Wd, a => Hp.Ex(Bool, last =>
-    Gc.And(Gc.And(N.Scan.none(u, two), N.Call.at(n, ms, top, 0n, c, a, x, u, Se.Cells.seen(One(m, s), k, Nil{}), s)), Gc.And(N.Since(j, 0n, N.Prog{ps, n, y, top, two, ms}, x, u, z, w, last, hs), Gc.And(Gc.And(S.Cpu.stands(z, v), Gc.And(Gc.And(S.Control.is(w, 0, 0), S.Control.is(v, 0, 0)), N.Unread(last, w, v))), Gc.And(Gc.And(Se.Lane.held(0n, y, Nil{}, One(m, s), s, k, w, v, two), N.Scan.same(w, v, two)), N.Room.now(k, s, 0n))))))))))))))
+    Gc.And(Gc.And(N.Calls.in(u, two), N.Call.at(n, ms, top, 0n, c, a, x, u, Se.Cells.seen(One(m, s), k, Nil{}), s)), Gc.And(N.Since(j, 0n, N.Prog{ps, n, y, top, two, ms}, x, u, z, w, last, hs), Gc.And(Gc.And(S.Cpu.stands(z, v), Gc.And(Gc.And(S.Control.is(w, 0, 0), S.Control.is(v, 0, 0)), N.Unread(last, w, v))), Gc.And(Gc.And(Se.Lane.held(0n, y, Nil{}, One(m, s), s, k, w, v, two), N.Scan.same(w, v, two)), N.Room.now(k, s, 0n))))))))))))))
 
 # Words that are 0
 # ----------------

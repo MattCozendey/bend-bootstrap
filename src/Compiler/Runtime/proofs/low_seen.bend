@@ -1,7 +1,7 @@
 # A run in words from a place on
 # ==============================
 #
-# The runs of ../../Native/proofs/checked.bend with the rule that no word before 4n+w9 is loaded, stored or made, and none of the places ks9 is stored. A collection of a lane is such a run, from the list of watched frames on (../../../Targets/Spirv/Build/proofs/seen_col).
+# The runs of ../../Native/proofs/checked.bend with the rule that no word before 4n+w9 is loaded, stored or made, and none of the places ks9 is loaded or stored. A collection of a lane is such a run, from the list of watched frames on (../../../Targets/Spirv/Build/proofs/seen_col).
 
 import Base
 import ../../../Shared/proofs/kit.bend as K
@@ -202,7 +202,7 @@ def outside(+own9: Low, +x: Nat, +nk: Free(own9, x, 1n)) -> {Bool.not(Ck.In(Os.S
 # a free word from there on may be loaded, and stored
 def may(+own9: Low, +x: Nat, +h: Sp.Le(Lo(own9), x), +nk: Free(own9, x, 1n)) -> {Ck.Ok(rule(own9), x) == True{} : Bool}:
   +a = Bool.not(Ck.In(Os.Spans.of(Low.shut(own9)), x))
-  or.one(Nat.is_le(Lo(own9), x) && a, and.two(Nat.is_le(Lo(own9), x), a, h, outside(own9, x, nk)))
+  or.one(Nat.is_le(Lo(own9), x) && (Nat.is_le(1n, x) && a), and.two(Nat.is_le(Lo(own9), x), Nat.is_le(1n, x) && a, h, and.two(Nat.is_le(1n, x), a, K.le.trans(1n, Lo(own9), x, K.le.of_zero(3n+Low.first(own9)), h), outside(own9, x, nk))))
 
 def put(+own9: Low, +x: Nat, +h: Sp.Le(Lo(own9), x), +nk: Free(own9, x, 1n)) -> {Ck.Put.ok(rule(own9), x) == True{} : Bool}:
   +a = Bool.not(Ck.In(Os.Spans.of(Low.shut(own9)), x))
@@ -297,37 +297,54 @@ def four(+own9: Low, +x: Nat, +h: Sp.Le(Lo(own9), x)) -> Sp.Le(4n, x):
 #
 # ks: the places where a lane never writes
 
-# the n words from b on are after c and after e, and end at o
-def Mid(+c: Nat, +e: Nat, +o: Nat, +b: Nat, +n: Nat) -> Data:
-  Sp.And(Sp.Le(c, b), Sp.And(Sp.Le(e, b), Sp.Le(Nat.add(n, b), o)))
+# the n words from b on are after c, end at o, and do not meet the words from sn to e
+def Mid(+c: Nat, +sn: Nat, +e: Nat, +o: Nat, +b: Nat, +n: Nat) -> Data:
+  Sp.And(Sp.Le(c, b), Sp.And(Sp.Le(Nat.add(n, b), o), Sp.Alt(Sp.Le(Nat.add(n, b), sn), Sp.Le(e, b))))
 
-# each of js is one of ks, or it is between the nursery and the old space. c: where the watched frames end. e: where the nursery ends. o: where the old space starts
-def Kin(js: List<&2, Sp.Spot>, +ks: List<&2, Sp.Spot>, +c: Nat, +e: Nat, +o: Nat) -> Data:
+# each of js is one of ks, or it is between the watched frames and the nursery, or between the nursery and the old space. c: where the watched frames end. sn: where the nursery starts. e: where it ends. o: where the old space starts
+def Kin(js: List<&2, Sp.Spot>, +ks: List<&2, Sp.Spot>, +c: Nat, +sn: Nat, +e: Nat, +o: Nat) -> Data:
   match js:
     case Nil{}:
       Unit
     case Con{Sp.Spot{+b, +n}, rest}:
-      Sp.And(Sp.Alt(Sp.Spots.has(ks, b, n), Mid(c, e, o, b, n)), Kin(rest, ks, c, e, o))
+      Sp.And(Sp.Alt(Sp.Spots.has(ks, b, n), Mid(c, sn, e, o, b, n)), Kin(rest, ks, c, sn, e, o))
 
-def mid.less(+c: Nat, +e: Nat, +o: Nat, +c2: Nat, +e2: Nat, +o2: Nat, +b: Nat, +n: Nat, +hc: Sp.Le(c2, c), +he: Sp.Le(e2, e), +ho: Sp.Le(o, o2), h: Mid(c, e, o, b, n)) -> Mid(c2, e2, o2, b, n):
-  (+x, (+y, +z)) = h
-  (K.le.trans(c2, c, b, hc, x), (K.le.trans(e2, e, b, he, y), K.le.trans(Nat.add(n, b), o, o2, z, ho)))
+def side.less(+sn: Nat, +e: Nat, +e2: Nat, +b: Nat, +n: Nat, +he: Sp.Le(e2, e), h: Sp.Alt(Sp.Le(Nat.add(n, b), sn), Sp.Le(e, b))) -> Sp.Alt(Sp.Le(Nat.add(n, b), sn), Sp.Le(e2, b)):
+  match h:
+    case Inl{g}:
+      Inl{g}
+    case Inr{g}:
+      Inr{K.le.trans(e2, e, b, he, g)}
 
-def kin.less(js: List<&2, Sp.Spot>, +ks: List<&2, Sp.Spot>, +c: Nat, +e: Nat, +o: Nat, +c2: Nat, +e2: Nat, +o2: Nat, +hc: Sp.Le(c2, c), +he: Sp.Le(e2, e), +ho: Sp.Le(o, o2), h: Kin(js, ks, c, e, o)) -> Kin(js, ks, c2, e2, o2):
+def mid.less(+c: Nat, +sn: Nat, +e: Nat, +o: Nat, +c2: Nat, +e2: Nat, +o2: Nat, +b: Nat, +n: Nat, +hc: Sp.Le(c2, c), +he: Sp.Le(e2, e), +ho: Sp.Le(o, o2), h: Mid(c, sn, e, o, b, n)) -> Mid(c2, sn, e2, o2, b, n):
+  (+x, (+z, y)) = h
+  (K.le.trans(c2, c, b, hc, x), (K.le.trans(Nat.add(n, b), o, o2, z, ho), side.less(sn, e, e2, b, n, he, y)))
+
+def kin.less(js: List<&2, Sp.Spot>, +ks: List<&2, Sp.Spot>, +c: Nat, +sn: Nat, +e: Nat, +o: Nat, +c2: Nat, +e2: Nat, +o2: Nat, +hc: Sp.Le(c2, c), +he: Sp.Le(e2, e), +ho: Sp.Le(o, o2), h: Kin(js, ks, c, sn, e, o)) -> Kin(js, ks, c2, sn, e2, o2):
   match js h:
     case Nil{} _:
       Unit{}
     case Con{Sp.Spot{+b, +n}, +rest} Tuple{Inl{+g}, t}:
-      (Inl{g}, kin.less(rest, ks, c, e, o, c2, e2, o2, hc, he, ho, t))
-    case Con{Sp.Spot{+b, +n}, +rest} Tuple{Inr{+g}, t}:
-      (Inr{mid.less(c, e, o, c2, e2, o2, b, n, hc, he, ho, g)}, kin.less(rest, ks, c, e, o, c2, e2, o2, hc, he, ho, t))
+      (Inl{g}, kin.less(rest, ks, c, sn, e, o, c2, e2, o2, hc, he, ho, t))
+    case Con{Sp.Spot{+b, +n}, +rest} Tuple{Inr{g}, t}:
+      (Inr{mid.less(c, sn, e, o, c2, e2, o2, b, n, hc, he, ho, g)}, kin.less(rest, ks, c, sn, e, o, c2, e2, o2, hc, he, ho, t))
 
-def kin.sub(js: List<&2, Sp.Spot>, +ks: List<&2, Sp.Spot>, +c: Nat, +e: Nat, +o: Nat, h: Sh.Sub(js, ks)) -> Kin(js, ks, c, e, o):
+# where nothing but the old space counts
+def kin.old(js: List<&2, Sp.Spot>, +ks: List<&2, Sp.Spot>, +c: Nat, +sn: Nat, +e: Nat, +o: Nat, h: Kin(js, ks, c, sn, e, o)) -> Kin(js, ks, 0n, 0n, 0n, o):
+  match js h:
+    case Nil{} _:
+      Unit{}
+    case Con{Sp.Spot{+b, +n}, +rest} Tuple{Inl{+g}, t}:
+      (Inl{g}, kin.old(rest, ks, c, sn, e, o, t))
+    case Con{Sp.Spot{+b, +n}, +rest} Tuple{Inr{Tuple{_, Tuple{z, _}}}, t}:
+      (Inr{(K.le.of_zero(b), (z, Inr{K.le.of_zero(b)}))}, kin.old(rest, ks, c, sn, e, o, t))
+
+def kin.sub(js: List<&2, Sp.Spot>, +ks: List<&2, Sp.Spot>, +c: Nat, +sn: Nat, +e: Nat, +o: Nat, h: Sh.Sub(js, ks)) -> Kin(js, ks, c, sn, e, o):
   match js h:
     case Nil{} _:
       Unit{}
     case Con{Sp.Spot{+b, +n}, +rest} Tuple{g, t}:
-      (Inl{g}, kin.sub(rest, ks, c, e, o, t))
+      (Inl{g}, kin.sub(rest, ks, c, sn, e, o, t))
 
 def has.right(ps: List<&2, Sp.Spot>, +ks: List<&2, Sp.Spot>, +b: Nat, +n: Nat, g: Sp.Spots.has(ks, b, n)) -> Sp.Spots.has(Kp.app(ps, ks), b, n):
   match ps:
@@ -336,14 +353,14 @@ def has.right(ps: List<&2, Sp.Spot>, +ks: List<&2, Sp.Spot>, +b: Nat, +n: Nat, g
     case Con{Sp.Spot{_, _}, rest}:
       Inr{has.right(rest, ks, b, n, g)}
 
-def kin.right(js: List<&2, Sp.Spot>, +ps: List<&2, Sp.Spot>, +ks: List<&2, Sp.Spot>, +c: Nat, +e: Nat, +o: Nat, h: Kin(js, ks, c, e, o)) -> Kin(js, Kp.app(ps, ks), c, e, o):
+def kin.right(js: List<&2, Sp.Spot>, +ps: List<&2, Sp.Spot>, +ks: List<&2, Sp.Spot>, +c: Nat, +sn: Nat, +e: Nat, +o: Nat, h: Kin(js, ks, c, sn, e, o)) -> Kin(js, Kp.app(ps, ks), c, sn, e, o):
   match js h:
     case Nil{} _:
       Unit{}
     case Con{Sp.Spot{+b, +n}, +rest} Tuple{Inl{g}, t}:
-      (Inl{has.right(ps, ks, b, n, g)}, kin.right(rest, ps, ks, c, e, o, t))
+      (Inl{has.right(ps, ks, b, n, g)}, kin.right(rest, ps, ks, c, sn, e, o, t))
     case Con{Sp.Spot{+b, +n}, +rest} Tuple{Inr{g}, t}:
-      (Inr{g}, kin.right(rest, ps, ks, c, e, o, t))
+      (Inr{g}, kin.right(rest, ps, ks, c, sn, e, o, t))
 
 def apart.one(+a: Nat, +n: Nat, ks: List<&2, Sp.Spot>, +b: Nat, +k: Nat, h: Hp.Spots.apart(ks, a, n), g: Sp.Spots.has(ks, b, k)) -> Sp.Alt(Sp.Le(Nat.add(n, a), b), Sp.Le(Nat.add(k, b), a)):
   match ks h g:
@@ -356,14 +373,14 @@ def apart.one(+a: Nat, +n: Nat, ks: List<&2, Sp.Spot>, +b: Nat, +k: Nat, h: Hp.S
     case Con{_, rest} Tuple{_, r} Inr{z}:
       apart.one(a, n, rest, b, k, r, z)
 
-def apart.kin(js: List<&2, Sp.Spot>, +ks: List<&2, Sp.Spot>, +c: Nat, +e: Nat, +o: Nat, +a: Nat, +n: Nat, +h: Hp.Spots.apart(ks, a, n), +ac: Sp.Le(Nat.add(n, a), c), s: Kin(js, ks, c, e, o)) -> Hp.Spots.apart(js, a, n):
+def apart.kin(js: List<&2, Sp.Spot>, +ks: List<&2, Sp.Spot>, +c: Nat, +sn: Nat, +e: Nat, +o: Nat, +a: Nat, +n: Nat, +h: Hp.Spots.apart(ks, a, n), +ac: Sp.Le(Nat.add(n, a), c), s: Kin(js, ks, c, sn, e, o)) -> Hp.Spots.apart(js, a, n):
   match js s:
     case Nil{} _:
       Unit{}
     case Con{Sp.Spot{+b, +k}, +rest} Tuple{Inl{g}, t}:
-      (apart.one(a, n, ks, b, k, h, g), apart.kin(rest, ks, c, e, o, a, n, h, ac, t))
+      (apart.one(a, n, ks, b, k, h, g), apart.kin(rest, ks, c, sn, e, o, a, n, h, ac, t))
     case Con{Sp.Spot{+b, +k}, +rest} Tuple{Inr{Tuple{+g, _}}, t}:
-      (Inl{K.le.trans(Nat.add(n, a), c, b, ac, g)}, apart.kin(rest, ks, c, e, o, a, n, h, ac, t))
+      (Inl{K.le.trans(Nat.add(n, a), c, b, ac, g)}, apart.kin(rest, ks, c, sn, e, o, a, n, h, ac, t))
 
 def far.one(+lo: Nat, +hi: Nat, +at: Nat, +ens: Nat, ks: List<&2, Sp.Spot>, +b: Nat, +k: Nat, h: Sm.Spots.far(ks, lo, hi, at, ens), g: Sp.Spots.has(ks, b, k)) -> Sm.Spots.far(Con{Sp.Spot{b, k}, Nil{}}, lo, hi, at, ens):
   match ks h g:
@@ -381,43 +398,45 @@ def far.join(+b: Nat, +k: Nat, +rest: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +at
   (x, (y, g))
 
 # a scan of a nursery that ends before the words between, and of an old space behind them
-def far.kin(js: List<&2, Sp.Spot>, +ks: List<&2, Sp.Spot>, +c: Nat, +e: Nat, +o: Nat, +lo: Nat, +hi: Nat, +at: Nat, +ens: Nat, +he: Sp.Le(hi, e), +ho: Sp.Le(o, at), +h: Sm.Spots.far(ks, lo, hi, at, ens), s: Kin(js, ks, c, e, o)) -> Sm.Spots.far(js, lo, hi, at, ens):
+def far.kin(js: List<&2, Sp.Spot>, +ks: List<&2, Sp.Spot>, +c: Nat, +sn: Nat, +e: Nat, +o: Nat, +lo: Nat, +hi: Nat, +at: Nat, +ens: Nat, +hs: Sp.Le(sn, lo), +he: Sp.Le(hi, e), +ho: Sp.Le(o, at), +h: Sm.Spots.far(ks, lo, hi, at, ens), s: Kin(js, ks, c, sn, e, o)) -> Sm.Spots.far(js, lo, hi, at, ens):
   match js s:
     case Nil{} _:
       Unit{}
     case Con{Sp.Spot{+b, +k}, +rest} Tuple{Inl{g}, t}:
-      far.join(b, k, rest, lo, hi, at, ens, far.one(lo, hi, at, ens, ks, b, k, h, g), far.kin(rest, ks, c, e, o, lo, hi, at, ens, he, ho, h, t))
-    case Con{Sp.Spot{+b, +k}, +rest} Tuple{Inr{Tuple{_, Tuple{+g, +l}}}, t}:
-      far.join(b, k, rest, lo, hi, at, ens, (Inr{K.le.trans(hi, e, b, he, g)}, (Inl{K.le.trans(Nat.add(k, b), o, at, l, ho)}, Unit{})), far.kin(rest, ks, c, e, o, lo, hi, at, ens, he, ho, h, t))
+      far.join(b, k, rest, lo, hi, at, ens, far.one(lo, hi, at, ens, ks, b, k, h, g), far.kin(rest, ks, c, sn, e, o, lo, hi, at, ens, hs, he, ho, h, t))
+    case Con{Sp.Spot{+b, +k}, +rest} Tuple{Inr{Tuple{_, Tuple{+l, Inl{+g}}}}, t}:
+      far.join(b, k, rest, lo, hi, at, ens, (Inl{K.le.trans(Nat.add(k, b), sn, lo, g, hs)}, (Inl{K.le.trans(Nat.add(k, b), o, at, l, ho)}, Unit{})), far.kin(rest, ks, c, sn, e, o, lo, hi, at, ens, hs, he, ho, h, t))
+    case Con{Sp.Spot{+b, +k}, +rest} Tuple{Inr{Tuple{_, Tuple{+l, Inr{+g}}}}, t}:
+      far.join(b, k, rest, lo, hi, at, ens, (Inr{K.le.trans(hi, e, b, he, g)}, (Inl{K.le.trans(Nat.add(k, b), o, at, l, ho)}, Unit{})), far.kin(rest, ks, c, sn, e, o, lo, hi, at, ens, hs, he, ho, h, t))
 
-def outside.kin(js: List<&2, Sp.Spot>, +ks: List<&2, Sp.Spot>, +c: Nat, +e: Nat, +o: Nat, +lo: Nat, +hi: Nat, +ho: Sp.Le(o, lo), +h: W.Outside(ks, lo, hi), s: Kin(js, ks, c, e, o)) -> W.Outside(js, lo, hi):
+def outside.kin(js: List<&2, Sp.Spot>, +ks: List<&2, Sp.Spot>, +c: Nat, +sn: Nat, +e: Nat, +o: Nat, +lo: Nat, +hi: Nat, +ho: Sp.Le(o, lo), +h: W.Outside(ks, lo, hi), s: Kin(js, ks, c, sn, e, o)) -> W.Outside(js, lo, hi):
   match js s:
     case Nil{} _:
       Unit{}
     case Con{Sp.Spot{+b, +k}, +rest} Tuple{Inl{g}, t}:
-      (W.outside.has(ks, lo, hi, b, k, h, g), outside.kin(rest, ks, c, e, o, lo, hi, ho, h, t))
-    case Con{Sp.Spot{+b, +k}, +rest} Tuple{Inr{Tuple{_, Tuple{_, +l}}}, t}:
-      (Inl{K.le.trans(Nat.add(k, b), o, lo, l, ho)}, outside.kin(rest, ks, c, e, o, lo, hi, ho, h, t))
+      (W.outside.has(ks, lo, hi, b, k, h, g), outside.kin(rest, ks, c, sn, e, o, lo, hi, ho, h, t))
+    case Con{Sp.Spot{+b, +k}, +rest} Tuple{Inr{Tuple{_, Tuple{+l, _}}}, t}:
+      (Inl{K.le.trans(Nat.add(k, b), o, lo, l, ho)}, outside.kin(rest, ks, c, sn, e, o, lo, hi, ho, h, t))
 
-def lane.watch(+own9: Low, +ks: List<&2, Sp.Spot>, +w: Nat, +e: Nat, +o: Nat, +a: Nat, +n: Nat, +ak: Hp.Spots.apart(ks, w, Rl.Watch.back()), +sk9: Kin(Low.shut(own9), ks, Nat.add(Rl.Watch.back(), w), e, o), +wa: Sp.Le(w, a), +le: Sp.Le(Nat.add(n, a), Nat.add(Rl.Watch.back(), w))) -> Free(own9, a, n):
-  apart.kin(Low.shut(own9), ks, Nat.add(Rl.Watch.back(), w), e, o, a, n, Ro.apart.part(ks, w, Rl.Watch.back(), a, n, ak, wa, le), le, sk9)
+def lane.watch(+own9: Low, +ks: List<&2, Sp.Spot>, +w: Nat, +sn: Nat, +e: Nat, +o: Nat, +a: Nat, +n: Nat, +ak: Hp.Spots.apart(ks, w, Rl.Watch.back()), +sk9: Kin(Low.shut(own9), ks, Nat.add(Rl.Watch.back(), w), sn, e, o), +wa: Sp.Le(w, a), +le: Sp.Le(Nat.add(n, a), Nat.add(Rl.Watch.back(), w))) -> Free(own9, a, n):
+  apart.kin(Low.shut(own9), ks, Nat.add(Rl.Watch.back(), w), sn, e, o, a, n, Ro.apart.part(ks, w, Rl.Watch.back(), a, n, ak, wa, le), le, sk9)
 
-def lane.watched(+own9: Low, +ks: List<&2, Sp.Spot>, +w: Nat, +e: Nat, +o: Nat, +ak: Hp.Spots.apart(ks, w, Rl.Watch.back()), +sk9: Kin(Low.shut(own9), ks, Nat.add(Rl.Watch.back(), w), e, o)) -> Free(own9, w, Rl.Watch.back()):
-  lane.watch(own9, ks, w, e, o, w, Rl.Watch.back(), ak, sk9, K.le.refl(w), K.le.refl(Nat.add(Rl.Watch.back(), w)))
+def lane.watched(+own9: Low, +ks: List<&2, Sp.Spot>, +w: Nat, +sn: Nat, +e: Nat, +o: Nat, +ak: Hp.Spots.apart(ks, w, Rl.Watch.back()), +sk9: Kin(Low.shut(own9), ks, Nat.add(Rl.Watch.back(), w), sn, e, o)) -> Free(own9, w, Rl.Watch.back()):
+  lane.watch(own9, ks, w, sn, e, o, w, Rl.Watch.back(), ak, sk9, K.le.refl(w), K.le.refl(Nat.add(Rl.Watch.back(), w)))
 
-def lane.count(+own9: Low, +ks: List<&2, Sp.Spot>, +w: Nat, +e: Nat, +o: Nat, +ak: Hp.Spots.apart(ks, w, Rl.Watch.back()), +sk9: Kin(Low.shut(own9), ks, Nat.add(Rl.Watch.back(), w), e, o)) -> Free(own9, w, 1n):
-  lane.watch(own9, ks, w, e, o, w, 1n, ak, sk9, K.le.refl(w), L.le.right(1n, Rl.Watch.back(), w, {==}))
+def lane.count(+own9: Low, +ks: List<&2, Sp.Spot>, +w: Nat, +sn: Nat, +e: Nat, +o: Nat, +ak: Hp.Spots.apart(ks, w, Rl.Watch.back()), +sk9: Kin(Low.shut(own9), ks, Nat.add(Rl.Watch.back(), w), sn, e, o)) -> Free(own9, w, 1n):
+  lane.watch(own9, ks, w, sn, e, o, w, 1n, ak, sk9, K.le.refl(w), L.le.right(1n, Rl.Watch.back(), w, {==}))
 
-def lane.back(+own9: Low, +ks: List<&2, Sp.Spot>, +w: Nat, +e: Nat, +o: Nat, +j: Nat, +st: Nat, +js: Sp.Le(j, 64n), +base: Sp.Le(Nat.add(Rl.Watch.back(), w), st), +ak: Hp.Spots.apart(ks, w, Rl.Watch.back()), +sk9: Kin(Low.shut(own9), ks, Nat.add(Rl.Watch.back(), w), e, o)) -> Free(own9, 1n+w, j):
-  lane.watch(own9, ks, w, e, o, 1n+w, j, ak, sk9, L.le.up(1n, w), K.le.trans(Nat.add(j, 1n+w), Nat.add(959n, w), Nat.add(Rl.Watch.back(), w), Ro.watch.end(w, j, st, js, base), L.le.up(1n, Nat.add(959n, w))))
+def lane.back(+own9: Low, +ks: List<&2, Sp.Spot>, +w: Nat, +sn: Nat, +e: Nat, +o: Nat, +j: Nat, +st: Nat, +js: Sp.Le(j, 64n), +base: Sp.Le(Nat.add(Rl.Watch.back(), w), st), +ak: Hp.Spots.apart(ks, w, Rl.Watch.back()), +sk9: Kin(Low.shut(own9), ks, Nat.add(Rl.Watch.back(), w), sn, e, o)) -> Free(own9, 1n+w, j):
+  lane.watch(own9, ks, w, sn, e, o, 1n+w, j, ak, sk9, L.le.up(1n, w), K.le.trans(Nat.add(j, 1n+w), Nat.add(959n, w), Nat.add(Rl.Watch.back(), w), Ro.watch.end(w, j, st, js, base), L.le.up(1n, Nat.add(959n, w))))
 
 def lane.most(+g: Hp.Eng, +h: Hp.Eng, +end: Nat, +gr: Ne.Grown(g, h), +ok: Ne.Engine(h), +pg: {end == Nat.mul(Hp.Eng.pages(h), Nt.Page.words()) : Nat}) -> Sp.Le(end, G.Most(g)):
   %Lcd.most.eq(g, h, gr) : Sp.Le(end, _)
   Rm.end.most(h, end, ok, pg)
 
-def lane.out(+own9: Low, +ks: List<&2, Sp.Spot>, +c: Nat, +e: Nat, +o: Nat, +hi: Nat, +a: Nat, +n: Nat, +out: W.Outside(ks, o, hi), +sk9: Kin(Low.shut(own9), ks, c, e, o), +oa: Sp.Le(o, a), +le: Sp.Le(Nat.add(n, a), hi)) -> Free(own9, a, n):
+def lane.out(+own9: Low, +ks: List<&2, Sp.Spot>, +c: Nat, +sn: Nat, +e: Nat, +o: Nat, +hi: Nat, +a: Nat, +n: Nat, +out: W.Outside(ks, o, hi), +sk9: Kin(Low.shut(own9), ks, c, sn, e, o), +oa: Sp.Le(o, a), +le: Sp.Le(Nat.add(n, a), hi)) -> Free(own9, a, n):
   +t = Nat.add(n, a)
-  far.high(Low.shut(own9), a, t, a, t, a, n, K.le.refl(a), K.le.refl(t), W.outside.far(Low.shut(own9), o, hi, a, t, a, t, outside.kin(Low.shut(own9), ks, c, e, o, o, hi, K.le.refl(o), out, sk9), oa, oa, le, le))
+  far.high(Low.shut(own9), a, t, a, t, a, n, K.le.refl(a), K.le.refl(t), W.outside.far(Low.shut(own9), o, hi, a, t, a, t, outside.kin(Low.shut(own9), ks, c, sn, e, o, o, hi, K.le.refl(o), out, sk9), oa, oa, le, le))
 
 def high.out(ks: List<&2, Sp.Spot>, +st: Nat, +e: Nat, +o: Nat, +most: Nat, h: Sm.Spots.far(ks, st, e, o, most)) -> W.Outside(ks, o, most):
   match ks h:
@@ -426,10 +445,10 @@ def high.out(ks: List<&2, Sp.Spot>, +st: Nat, +e: Nat, +o: Nat, +most: Nat, h: S
     case Con{Sp.Spot{+b, +k}, +rest} Tuple{_, Tuple{y, r}}:
       (y, high.out(rest, st, e, o, most, r))
 
-def lane.high(+own9: Low, +ks: List<&2, Sp.Spot>, +c: Nat, +e: Nat, +st: Nat, +o: Nat, +most: Nat, +a: Nat, +n: Nat, far: Hp.Ex(Nat, e => Sm.Spots.far(ks, st, e, o, most)), +sk9: Kin(Low.shut(own9), ks, c, e, o), +oa: Sp.Le(o, a), +le: Sp.Le(Nat.add(n, a), most)) -> Free(own9, a, n):
+def lane.high(+own9: Low, +ks: List<&2, Sp.Spot>, +c: Nat, +sn: Nat, +e: Nat, +st: Nat, +o: Nat, +most: Nat, +a: Nat, +n: Nat, far: Hp.Ex(Nat, e => Sm.Spots.far(ks, st, e, o, most)), +sk9: Kin(Low.shut(own9), ks, c, sn, e, o), +oa: Sp.Le(o, a), +le: Sp.Le(Nat.add(n, a), most)) -> Free(own9, a, n):
   match far:
     case Tuple{+t, +f}:
-      lane.out(own9, ks, c, e, o, most, a, n, high.out(ks, st, t, o, most, f), sk9, oa, le)
+      lane.out(own9, ks, c, sn, e, o, most, a, n, high.out(ks, st, t, o, most, f), sk9, oa, le)
 
 def till.out(ps: List<&2, Sp.Spot>, +o: Nat, +hi: Nat, h: W.Outside(ps, o, hi)) -> Till.of(ps, o, hi):
   match ps h:
@@ -440,8 +459,8 @@ def till.out(ps: List<&2, Sp.Spot>, +o: Nat, +hi: Nat, h: W.Outside(ps, o, hi)) 
     case Con{Sp.Spot{+b, +k}, +rest} Tuple{Inr{Tuple{_, Tuple{+l, _}}}, r}:
       (Inl{l}, till.out(rest, o, hi, r))
 
-def lane.till(+own9: Low, +ks: List<&2, Sp.Spot>, +c: Nat, +e: Nat, +o: Nat, +hi: Nat, +out: W.Outside(ks, o, hi), +sk9: Kin(Low.shut(own9), ks, c, e, o)) -> Till(own9, o, hi):
-  till.out(Low.shut(own9), o, hi, outside.kin(Low.shut(own9), ks, c, e, o, o, hi, K.le.refl(o), out, sk9))
+def lane.till(+own9: Low, +ks: List<&2, Sp.Spot>, +c: Nat, +sn: Nat, +e: Nat, +o: Nat, +hi: Nat, +out: W.Outside(ks, o, hi), +sk9: Kin(Low.shut(own9), ks, c, sn, e, o)) -> Till(own9, o, hi):
+  till.out(Low.shut(own9), o, hi, outside.kin(Low.shut(own9), ks, c, sn, e, o, o, hi, K.le.refl(o), out, sk9))
 
 # LEMMAS: a load and a store there are those of ../../Native/impl.bend
 def load.of(+own9: Low, +m: Words(), +pages: Nat, +w: Nt.Wd, +i: Nat, +r: Maybe<&2, Nt.Wd>, +h: Sp.Le(Lo(own9), Ck.Adr(w, i)), +nk: Free(own9, Ck.Adr(w, i), 1n), e: {Nt.Mem.load(m, pages, w, i) == r : Maybe<&2, Nt.Wd>}) -> {Mem.load(own9, m, pages, w, i) == r : Maybe<&2, Nt.Wd>}:

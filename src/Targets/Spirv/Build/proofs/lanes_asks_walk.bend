@@ -191,6 +191,12 @@ def answer(+two: Nat, +v: Mm.Buffers, +b: Both, +n1: U32, +n2: U32, +fits: Pc.Fi
     (Inl{Equal.sym(Mu(), Me.Read(w, 0, 34), Me.Read(u, 0, 34), word(v, b, 28n, {==}, h))}, (Inl{Equal.sym(Mu(), Me.Read(w, 0, 38), Me.Read(u, 0, 38), word(v, b, 32n, {==}, h))},
       (longer(w, u, v, 1, U32.mul(n1, 16384), size.of(v, n1, s1), buffers(v, b, 1, {==}, h)), (longer(w, u, v, 2, n2, s2, buffers(v, b, 2, {==}, h)), Equal.sym(MB(), Mm.Buffers.at(w, 3), Mm.Buffers.at(u, 3), meet(w, u, v, 3, buffers(v, b, 3, {==}, h))))))))))))), Equal.cong(MB(), Maybe<&2, Mt.Tree<Word(Nm.n32())>>, m => N.Buffer.all(m), Mm.Buffers.at(u, 2), Mm.Buffers.at(w, 2), meet.back(w, u, v, 2, buffers(v, b, 2, {==}, h))))
 
+# the answer is the one that a helper gets (Served of lanes_now.bend, for each lane but the first one)
+def served(+v: Mm.Buffers, +b: Both, +h: Both.is(v, b)) -> N.Served(1n, Both.w(b), Both.u(b)):
+  +w = Both.w(b)
+  +u = Both.u(b)
+  (Inr{(nothing(v, b, h), five(v, b, h))}, (Equal.sym(Mu(), Me.Read(w, 0, 34), Me.Read(u, 0, 34), word(v, b, 28n, {==}, h)), Equal.sym(Mu(), Me.Read(w, 0, 38), Me.Read(u, 0, 38), word(v, b, 32n, {==}, h))))
+
 # Both ends are at the same place
 # -------------------------------
 
@@ -252,7 +258,7 @@ def asked.a3(+v: Mm.Buffers, +x: U32, +y: U32, +i0: W.In(v, 0, 0), +i4: W.In(v, 
 # the lane goes from vs and v to ls and u in one pass; the machine goes from there to ws and w, and asks; the host answers with u; and both are at the next instruction nx
 def Steps(+two: Nat, +vs: Gt.Vars(), +more: Gt.Vars(), +v: Mm.Buffers, +c: S.Cpu) -> Data:
   Hp.Ex(Gt.Vars(), ls => Hp.Ex(Mm.Buffers, u => Hp.Ex(Gt.Vars(), ws => Hp.Ex(Mm.Buffers, w => Hp.Ex(U32, nx =>
-    Gc.And(Gc.And(Gt.Runs(G.Group.pass(), 0, 0, Gt.Lane.vars(vs, more), v, Gt.Lane.vars(ls, more), u), S.Vars.cpu(ls, Then(c, nx))), Gc.And(Gc.And(N.Turned(two, vs, v, ws, w), S.Vars.cpu(ws, Then(c, nx))), N.Break.puts(w, u, two))))))))
+    Gc.And(Gc.And(Gt.Runs(G.Group.pass(), 0, 0, Gt.Lane.vars(vs, more), v, Gt.Lane.vars(ls, more), u), S.Vars.cpu(ls, Then(c, nx))), Gc.And(Gc.And(N.Turned(two, vs, v, ws, w), S.Vars.cpu(ws, Then(c, nx))), Gc.And(N.Break.puts(w, u, two), N.Served(1n, w, u)))))))))
 
 def steps.of(+two: Nat, +vs: Gt.Vars(), +more: Gt.Vars(), +v: Mm.Buffers, +xs: Gt.Vars(), +c: S.Cpu, +l: U32, +n1: U32, +n2: U32, +nx: U32, +le: U32, +x: U32, +y: U32, +a3: Mm.Buffers, +a4: Mm.Buffers, +w: Mm.Buffers, +u5: Mm.Buffers, +u: Mm.Buffers, +full: Gt.Full(vs), +cp: S.Vars.cpu(vs, c),
   +goes: Gt.Own(more, G.Goes(), 0), +again: Gt.Own(more, G.Again(), 0), +stage: Gt.Own(more, G.Stage(), 0), +me: Gt.Own(more, G.Me(), l), +nz: {U32.is_ne(l, 0) == True{} : Bool}, +h: Gt.Runs(Ks.Turn.head(), 0, 0, vs, v, xs, v), +a: At.Code.is(xs, v), +d: R.Is(Ma.V(Ma.PD()), xs, v, 4),
@@ -260,7 +266,7 @@ def steps.of(+two: Nat, +vs: Gt.Vars(), +more: Gt.Vars(), +v: Mm.Buffers, +xs: G
   +q: Both.is(v, Both{x, y, a3, a4, w, u5, u})) -> Steps(two, vs, more, v, c):
   ((+w3, (+w4, +w0)), (+z4, +z5)) = q
   (At.Last(xs, nx, le), (u, (At.Last(At.Stopped(xs), nx, le), (w, (nx, ((At.lane(vs, more, v, xs, u5, u, l, nx, le, full, goes, again, stage, me, nz, h, a, d, n, e, z4, z5), lane.at(vs, v, xs, nx, le, c, h, cp)),
-    ((((z, mk), At.machine(vs, v, xs, x, y, a3, a4, w, nx, le, full, h, a, d, n, e, hx, hy, w3, w4, w0)), machine.at(vs, v, xs, nx, le, c, h, cp)), answer(two, v, Both{x, y, a3, a4, w, u5, u}, n1, n2, fits, z, s1, s2, ((w3, (w4, w0)), (z4, z5))))))))))
+    ((((z, mk), At.machine(vs, v, xs, x, y, a3, a4, w, nx, le, full, h, a, d, n, e, hx, hy, w3, w4, w0)), machine.at(vs, v, xs, nx, le, c, h, cp)), answer(two, v, Both{x, y, a3, a4, w, u5, u}, n1, n2, fits, z, s1, s2, ((w3, (w4, w0)), (z4, z5))), served(v, Both{x, y, a3, a4, w, u5, u}, ((w3, (w4, w0)), (z4, z5))))))))))
 
 def Some.at(+xs: Gt.Vars(), +i: U32) -> Data:
   Sigma<&2, &2, U32, x => {Me.At(U32, xs, i, 0) == Some{x} : Mu()}>

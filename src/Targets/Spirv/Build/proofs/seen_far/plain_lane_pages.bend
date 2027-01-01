@@ -341,7 +341,7 @@ def store.next(+own9: Gv9.Wide, +s: Nt.State, +a: Nat, +w: Nt.Wd, +p: Nat, +q: N
 def put.of(+own9: Gv9.Wide, w: Maybe<&2, Nt.Wd>, +s: Nt.State, +a: Nat, +p: Nat, +q: Nat, +le: Sp.Le(p, q), f: Me0.Full(s, p)) -> Me0.Next.maybe(Gv9.State.put.of(own9, w, Me0.State.paged(s, q), a), Gv9.State.put.of(own9, w, s, a), q, p):
   match w:
     case Some{+x}:
-      store.next(own9, s, a, x, p, q, le, f)
+      pick.next(own9, Ck.Byte.ok(Gv9.rule(own9), a), Nt.State.store(Me0.State.paged(s, q), a, x), Nt.State.store(s, a, x), q, p, Me0.store.next(s, a, x, p, q, le, f))
     case None{}:
       Unit{}
 

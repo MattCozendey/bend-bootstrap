@@ -169,6 +169,12 @@ def stored(+nr: Ck.Rule, +ok: Bool, +b: Nat, +w: Nt.Wd, +ws: List<&2, Nt.Wd>, +g
   Equal.cong(Maybe<&2, Nt.State>, Nt.Res, z => Nt.Res.state(z, f), Ck.State.store(nr, Nt.State{ws, gs, pg, max, oks}, b, w), Nt.State.store.if(Ck.Put.ok(nr, b) && Has(b, pg), b, w, ws, gs, pg, max, oks),
     stored.and(Ck.Put.ok(nr, b), Has(b, pg), b, w, ws, gs, pg, max, oks))
 
+def stored.byte(+nr: Ck.Rule, +ok: Bool, +b: Nat, +w: Nt.Wd, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +max: Nat, +oks: List<&2, Bool>, -f: Nt.State -> Nt.Res, +e: {Ck.Byte.ok(nr, b) && Has(b, pg) == ok : Bool}) ->
+  {Nt.Res.state(Ck.State.byte(nr, Nt.State{ws, gs, pg, max, oks}, b, w), f) == Nt.Res.state(Nt.State.store.if(ok, b, w, ws, gs, pg, max, oks), f) : Nt.Res}:
+  %e : {Nt.Res.state(Ck.State.byte(nr, Nt.State{ws, gs, pg, max, oks}, b, w), f) == Nt.Res.state(Nt.State.store.if(_, b, w, ws, gs, pg, max, oks), f) : Nt.Res}
+  Equal.cong(Maybe<&2, Nt.State>, Nt.Res, z => Nt.Res.state(z, f), Ck.State.byte(nr, Nt.State{ws, gs, pg, max, oks}, b, w), Nt.State.store.if(Ck.Byte.ok(nr, b) && Has(b, pg), b, w, ws, gs, pg, max, oks),
+    stored.and(Ck.Byte.ok(nr, b), Has(b, pg), b, w, ws, gs, pg, max, oks))
+
 def made.and(q: Bool, +k: Bool, +ct: Nt.Cell, +vals: List<&2, Nt.Wd>, +h: Nat, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +max: Nat, +oks: List<&2, Bool>) ->
   {Bool.pick(Nt.Made, q, Nt.State.cell.if(k, ct, vals, h, ws, gs, pg, max, oks), Nt.Made.wrong{}) == Nt.State.cell.if(q && k, ct, vals, h, ws, gs, pg, max, oks) : Nt.Made}:
   match q:
@@ -265,6 +271,8 @@ def ins_text(m,k,p):
     p=re.sub(r'(?<![\w.])Ss\.(Call(?:Wrong|More|Trap))\(',IQ+r'\1(nr, ',p)
     p=re.sub(r'(?<![\w.])Nt\.Ins\.run\(','Ck.Ins.run(nr, ',p)
     p=re.sub(r'(?<![\w.])Nt\.State\.(exps?|test|store|put|put\.of|cell)\(',r'Ck.State.\1(nr, ',p)
+    if k.startswith('exec.put.'): # a byte: the word is read first
+        p=p.replace('Ck.Put.ok(nr','Ck.Byte.ok(nr').replace('Ck.State.store(nr','Ck.State.byte(nr').replace('stored(nr','stored.byte(nr')
     p=re.sub(r'(?<![\w.])Nt\.Exp\.(runs?)\(',r'Ck.Exp.\1(nr, ',p)
     return p.replace('CELL(','Nt.State.cell(')
 
