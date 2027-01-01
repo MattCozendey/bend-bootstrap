@@ -235,12 +235,17 @@ def close(+p: Nat, +vs: Vs(), +cs: Mm.Buffers, +n: Nat, +zs: Vs(), +ds: Mm.Buffe
   %Equal.sym(Mst(), Bp.Loop(p, vs, cs), Some{y}, Equal.trans(Mst(), Bp.Loop(p, vs, cs), Bp.Loop(n, zs, ds), Some{y}, a, b)) : {Me.St.then(_, as => bs => Me.Code.run(Il.Close(), 0, 0, 0, as, bs)) == Some{r} : Mst()}
   closed(y, r, c)
 
-def called(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +b: Bool, +e: U32, +k: Nat, +n: Nat, +size: U32, +kk: Nat, +w0: Nat, +k0: Nat, +d: B.Driver, +o: B.Says, +xs: Mo.Bytes(), +p: Nat, +vs: Vs(), +cs: Mm.Buffers, +m: Nat, +zs: Vs(), +ds: Mm.Buffers, +y: Me.St, +r: Me.St, +most: Nat, +c: Ss.Call, +j: Nat, +la: Bool, +us: Mm.Buffers,
-  +eo: {o == B.Says.has{} : B.Says}, +a: {Bp.Loop(p, vs, cs) == Bp.Loop(m, zs, ds) : Mst()}, +h1: {Lp.Loop(m, 0, Me.St{zs, ds}) == Some{y} : Mst()}, +h2: {L.Run(L.End(), 0, y) == Some{r} : Mst()}, h: L.After(Cw.Here(N.Turn{g, fx, s, Me.Bit(Bool.not(b)), e, Bn.Pow(k)}, M.Disp{n, size, kk}, w0, most, c, j, la, us), C.St.bs(r))) ->
-  Mi.Called(g, fx, s, b, e, k, n, size, kk, w0, k0, d, o, xs, p, vs, cs):
+def comes.of(+g: N.Prog, +s: Fl.Step, +c: Ss.Call, h: Ca.Called(g, s, c)) -> Hp.Ex(Nat, n => {Fl.State.run(n, N.Prog.blocks(g), s) == Ss.Call.step(N.Prog.blocks(g), c) : Fl.Step}):
+  match h:
+    case Tuple{+a, _}:
+      a
+
+def called(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +b: Bool, +e: U32, +k: Nat, +n: Nat, +size: U32, +kk: Nat, +w0: Nat, +k0: Nat, +d: B.Driver, +o: B.Says, +xs: Mo.Bytes(), +p: Nat, +vs: Vs(), +cs: Mm.Buffers, +m: Nat, +zs: Vs(), +ds: Mm.Buffers, +y: Me.St, +r: Me.St, +th: Hp.Ex(Nat, t => Tn.Big(t)), +c: Ss.Call, +j: Nat, +la: Bool, +us: Mm.Buffers,
+  +cal: Ca.Called(g, s, c), +eo: {o == B.Says.has{} : B.Says}, +a: {Bp.Loop(p, vs, cs) == Bp.Loop(m, zs, ds) : Mst()}, +h1: {Lp.Loop(m, 0, Me.St{zs, ds}) == Some{y} : Mst()}, +h2: {L.Run(L.End(), 0, y) == Some{r} : Mst()}, h: L.After(Cw.Here(N.Turn{g, fx, s, Me.Bit(Bool.not(b)), e, Bn.Pow(k)}, M.Disp{n, size, kk}, w0, Tu.Calls(th), c, j, la, us), C.St.bs(r))) ->
+  Mi.Called(th, g, fx, s, b, e, k, n, size, kk, w0, k0, d, o, xs, p, vs, cs):
   match r h:
-    case Me.St{+xv, +us2} Tuple{+a2, Tuple{+i, Tuple{me, Tuple{+wi, Tuple{+ft, _}}}}}:
-      (xv, (us2, (close(p, vs, cs, m, zs, ds, y, Me.St{xv, us2}, a, h1, h2), (eo, ((a2, (me, Fp.within(Some{i}, N.Turn{g, fx, s, Me.Bit(Bool.not(b)), e, Bn.Pow(k)}, 1n, w0, a2, us2, wi))), ft)))))
+    case Me.St{+xv, +us2} Tuple{+a2, Tuple{+i, Tuple{me, Tuple{+wi, Tuple{+ft, Tuple{_, Tuple{+ne, +mo}}}}}}}:
+      (xv, (us2, (close(p, vs, cs, m, zs, ds, y, Me.St{xv, us2}, a, h1, h2), (eo, ((c, (j, (la, (us, (a2, (i, (me, (comes.of(g, s, c, cal), (wi, (ne, mo)))))))))), ft)))))
 
 # What is known where the lane is at the call
 # -------------------------------------------
@@ -393,19 +398,19 @@ def ends.run(+m: Nat, +zs: Vs(), +ds: Mm.Buffers, y: Me.St, +z: Me.St, +h1: {Lp.
       h2
 
 # the end of the dispatch, behind the walk
-def finish(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +b: Bool, +e: U32, +k: Nat, +n: Nat, +size: U32, +kk: Nat, +w0: Nat, +k0: Nat, +d: B.Driver, +o: B.Says, +xs: Mo.Bytes(), +p: Nat, +vs: Vs(), +cs: Mm.Buffers, +m: Nat, +zs: Vs(), +ds: Mm.Buffers, +y: Me.St, +most: Nat, +c: Ss.Call, +j: Nat, +la: Bool, +us: Mm.Buffers,
-  +eo: {o == B.Says.has{} : B.Says}, +a: {Bp.Loop(p, vs, cs) == Bp.Loop(m, zs, ds) : Mst()}, near: Nl.Stays(Ot.Zs(N.Prog.two(g), ds, b, Bn.Pow(k)), m, zs, ds), +h1: {Lp.Loop(m, 0, Me.St{zs, ds}) == Some{y} : Mst()}, r: L.Rests(Cw.Here(N.Turn{g, fx, s, Me.Bit(Bool.not(b)), e, Bn.Pow(k)}, M.Disp{n, size, kk}, w0, most, c, j, la, us), y)) ->
-  Zo.Inside(Ot.Tail(m, zs, ds), Ot.Zs(N.Prog.two(g), ds, b, Bn.Pow(k))) & Mi.Called(g, fx, s, b, e, k, n, size, kk, w0, k0, d, o, xs, p, vs, cs):
+def finish(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +b: Bool, +e: U32, +k: Nat, +n: Nat, +size: U32, +kk: Nat, +w0: Nat, +k0: Nat, +d: B.Driver, +o: B.Says, +xs: Mo.Bytes(), +p: Nat, +vs: Vs(), +cs: Mm.Buffers, +m: Nat, +zs: Vs(), +ds: Mm.Buffers, +y: Me.St, +th: Hp.Ex(Nat, t => Tn.Big(t)), +c: Ss.Call, +j: Nat, +la: Bool, +us: Mm.Buffers,
+  +cal: Ca.Called(g, s, c), +eo: {o == B.Says.has{} : B.Says}, +a: {Bp.Loop(p, vs, cs) == Bp.Loop(m, zs, ds) : Mst()}, near: Nl.Stays(Ot.Zs(N.Prog.two(g), ds, b, Bn.Pow(k)), m, zs, ds), +h1: {Lp.Loop(m, 0, Me.St{zs, ds}) == Some{y} : Mst()}, r: L.Rests(Cw.Here(N.Turn{g, fx, s, Me.Bit(Bool.not(b)), e, Bn.Pow(k)}, M.Disp{n, size, kk}, w0, Tu.Calls(th), c, j, la, us), y)) ->
+  Zo.Inside(Ot.Tail(m, zs, ds), Ot.Zs(N.Prog.two(g), ds, b, Bn.Pow(k))) & Mi.Called(th, g, fx, s, b, e, k, n, size, kk, w0, k0, d, o, xs, p, vs, cs):
   match r:
     case Tuple{+r1, Tuple{+h2, h}}:
-      (near(r1)(ends.run(m, zs, ds, y, r1, h1, h2)), called(g, fx, s, b, e, k, n, size, kk, w0, k0, d, o, xs, p, vs, cs, m, zs, ds, y, r1, most, c, j, la, us, eo, a, h1, h2, h))
+      (near(r1)(ends.run(m, zs, ds, y, r1, h1, h2)), called(g, fx, s, b, e, k, n, size, kk, w0, k0, d, o, xs, p, vs, cs, m, zs, ds, y, r1, th, c, j, la, us, cal, eo, a, h1, h2, h))
 
-def walked(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +b: Bool, +e: U32, +k: Nat, +n: Nat, +size: U32, +kk: Nat, +w0: Nat, +k0: Nat, +d: B.Driver, +o: B.Says, +xs: Mo.Bytes(), +p: Nat, +vs: Vs(), +cs: Mm.Buffers, +m: Nat, +zs: Vs(), +ds: Mm.Buffers, +most: Nat, +c: Ss.Call, +j: Nat, +la: Bool, +us: Mm.Buffers, +p1: Gc.Le(1n, Bn.Pow(k)),
-  +eo: {o == B.Says.has{} : B.Says}, +a: {Bp.Loop(p, vs, cs) == Bp.Loop(m, zs, ds) : Mst()}, near: Nl.Stays(Ot.Zs(N.Prog.two(g), ds, b, Bn.Pow(k)), m, zs, ds), x: Sigma<&2, &1, Me.St, y => {Lp.Loop(m, 0, Me.St{zs, ds}) == Some{y} : Mst()} & L.Saved(True{}, Cw.Here(N.Turn{g, fx, s, Me.Bit(Bool.not(b)), e, Bn.Pow(k)}, M.Disp{n, size, kk}, w0, most, c, j, la, us), y)>) ->
-  Zo.Inside(Ot.Tail(m, zs, ds), Ot.Zs(N.Prog.two(g), ds, b, Bn.Pow(k))) & Mi.Called(g, fx, s, b, e, k, n, size, kk, w0, k0, d, o, xs, p, vs, cs):
+def walked(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +b: Bool, +e: U32, +k: Nat, +n: Nat, +size: U32, +kk: Nat, +w0: Nat, +k0: Nat, +d: B.Driver, +o: B.Says, +xs: Mo.Bytes(), +p: Nat, +vs: Vs(), +cs: Mm.Buffers, +m: Nat, +zs: Vs(), +ds: Mm.Buffers, +th: Hp.Ex(Nat, t => Tn.Big(t)), +c: Ss.Call, +j: Nat, +la: Bool, +us: Mm.Buffers, +p1: Gc.Le(1n, Bn.Pow(k)),
+  +cal: Ca.Called(g, s, c), +eo: {o == B.Says.has{} : B.Says}, +a: {Bp.Loop(p, vs, cs) == Bp.Loop(m, zs, ds) : Mst()}, near: Nl.Stays(Ot.Zs(N.Prog.two(g), ds, b, Bn.Pow(k)), m, zs, ds), x: Sigma<&2, &1, Me.St, y => {Lp.Loop(m, 0, Me.St{zs, ds}) == Some{y} : Mst()} & L.Saved(True{}, Cw.Here(N.Turn{g, fx, s, Me.Bit(Bool.not(b)), e, Bn.Pow(k)}, M.Disp{n, size, kk}, w0, Tu.Calls(th), c, j, la, us), y)>) ->
+  Zo.Inside(Ot.Tail(m, zs, ds), Ot.Zs(N.Prog.two(g), ds, b, Bn.Pow(k))) & Mi.Called(th, g, fx, s, b, e, k, n, size, kk, w0, k0, d, o, xs, p, vs, cs):
   match x:
     case Tuple{+y, Tuple{+h1, sv}}:
-      finish(g, fx, s, b, e, k, n, size, kk, w0, k0, d, o, xs, p, vs, cs, m, zs, ds, y, most, c, j, la, us, eo, a, near, h1, En.end.law()(Cw.Here(N.Turn{g, fx, s, Me.Bit(Bool.not(b)), e, Bn.Pow(k)}, M.Disp{n, size, kk}, w0, most, c, j, la, us))(y)(p1)(sv))
+      finish(g, fx, s, b, e, k, n, size, kk, w0, k0, d, o, xs, p, vs, cs, m, zs, ds, y, th, c, j, la, us, cal, eo, a, near, h1, En.end.law()(Cw.Here(N.Turn{g, fx, s, Me.Bit(Bool.not(b)), e, Bn.Pow(k)}, M.Disp{n, size, kk}, w0, Tu.Calls(th), c, j, la, us))(y)(p1)(sv))
 
 # The law
 # -------
@@ -446,32 +451,32 @@ def same.kept(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +b: Bool, +e: U32, +k: Nat, 
     case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+a, _}}}}}}}}:
       a
 
-def near.walked(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +b: Bool, +e: U32, +k: Nat, +n: Nat, +size: U32, +kk: Nat, +w0: Nat, +k0: Nat, +d: B.Driver, +o: B.Says, +xs: Mo.Bytes(), +p: Nat, +vs: Vs(), +cs: Mm.Buffers, +m: Nat, +bs: Mm.Buffers, +zs: Vs(), +ds: Mm.Buffers,
-  +a: {Bp.Loop(p, vs, cs) == Bp.Loop(m, zs, ds) : Mst()}, +sa: Mi.Same(bs, ds), +ne: Lps.Near(Ot.Zs(N.Prog.two(g), bs, b, Bn.Pow(k)), p, vs, cs, m, zs, ds), h: Zo.Inside(Ot.Tail(m, zs, ds), Ot.Zs(N.Prog.two(g), ds, b, Bn.Pow(k))) & Mi.Called(g, fx, s, b, e, k, n, size, kk, w0, k0, d, o, xs, p, vs, cs)) -> Zo.Inside(Ot.Tail(p, vs, cs), Ot.Zs(N.Prog.two(g), bs, b, Bn.Pow(k))) & Mi.Called(g, fx, s, b, e, k, n, size, kk, w0, k0, d, o, xs, p, vs, cs):
+def near.walked(+th: Hp.Ex(Nat, t => Tn.Big(t)), +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +b: Bool, +e: U32, +k: Nat, +n: Nat, +size: U32, +kk: Nat, +w0: Nat, +k0: Nat, +d: B.Driver, +o: B.Says, +xs: Mo.Bytes(), +p: Nat, +vs: Vs(), +cs: Mm.Buffers, +m: Nat, +bs: Mm.Buffers, +zs: Vs(), +ds: Mm.Buffers,
+  +a: {Bp.Loop(p, vs, cs) == Bp.Loop(m, zs, ds) : Mst()}, +sa: Mi.Same(bs, ds), +ne: Lps.Near(Ot.Zs(N.Prog.two(g), bs, b, Bn.Pow(k)), p, vs, cs, m, zs, ds), h: Zo.Inside(Ot.Tail(m, zs, ds), Ot.Zs(N.Prog.two(g), ds, b, Bn.Pow(k))) & Mi.Called(th, g, fx, s, b, e, k, n, size, kk, w0, k0, d, o, xs, p, vs, cs)) -> Zo.Inside(Ot.Tail(p, vs, cs), Ot.Zs(N.Prog.two(g), bs, b, Bn.Pow(k))) & Mi.Called(th, g, fx, s, b, e, k, n, size, kk, w0, k0, d, o, xs, p, vs, cs):
   match h:
     case Tuple{+i, c}:
       (tail.near(Ot.Zs(N.Prog.two(g), bs, b, Bn.Pow(k)), p, vs, cs, m, zs, ds, a, ne, zones.same(N.Prog.two(g), bs, ds, b, Bn.Pow(k), Ot.Tail(m, zs, ds), sa, i)), c)
 
-def walk.ends(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +b: Bool, +e: U32, +k: Nat, +n: Nat, +size: U32, +kk: Nat, +w0: Nat, +k0: Nat, +d: B.Driver, +o: B.Says, +xs: Mo.Bytes(), +p: Nat, +vs: Vs(), +cs: Mm.Buffers, +m: Nat, +bs: Mm.Buffers, +zs: Vs(), +ds: Mm.Buffers, +most: Nat, +c: Ss.Call, +j: Nat, +la: Bool, +us: Mm.Buffers, +p1: Gc.Le(1n, Bn.Pow(k)),
-  +eo: {o == B.Says.has{} : B.Says}, +a: {Bp.Loop(p, vs, cs) == Bp.Loop(m, zs, ds) : Mst()}, +sa: Mi.Same(bs, ds), +ne: Lps.Near(Ot.Zs(N.Prog.two(g), bs, b, Bn.Pow(k)), p, vs, cs, m, zs, ds), fine: Lp.Fine(m, 0, Me.St{zs, ds}) -> S.Yes(Maybe.is_some(&2, Me.St, Lp.Loop(m, 0, Me.St{zs, ds}))), h: Nl.Goes(Cw.Here(N.Turn{g, fx, s, Me.Bit(Bool.not(b)), e, Bn.Pow(k)}, M.Disp{n, size, kk}, w0, most, c, j, la, us), Ot.Zs(N.Prog.two(g), ds, b, Bn.Pow(k)), m, zs, ds)) -> Zo.Inside(Ot.Tail(p, vs, cs), Ot.Zs(N.Prog.two(g), bs, b, Bn.Pow(k))) & Mi.Called(g, fx, s, b, e, k, n, size, kk, w0, k0, d, o, xs, p, vs, cs):
+def walk.ends(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +b: Bool, +e: U32, +k: Nat, +n: Nat, +size: U32, +kk: Nat, +w0: Nat, +k0: Nat, +d: B.Driver, +o: B.Says, +xs: Mo.Bytes(), +p: Nat, +vs: Vs(), +cs: Mm.Buffers, +m: Nat, +bs: Mm.Buffers, +zs: Vs(), +ds: Mm.Buffers, +th: Hp.Ex(Nat, t => Tn.Big(t)), +c: Ss.Call, +j: Nat, +la: Bool, +us: Mm.Buffers, +p1: Gc.Le(1n, Bn.Pow(k)),
+  +cal: Ca.Called(g, s, c), +eo: {o == B.Says.has{} : B.Says}, +a: {Bp.Loop(p, vs, cs) == Bp.Loop(m, zs, ds) : Mst()}, +sa: Mi.Same(bs, ds), +ne: Lps.Near(Ot.Zs(N.Prog.two(g), bs, b, Bn.Pow(k)), p, vs, cs, m, zs, ds), fine: Lp.Fine(m, 0, Me.St{zs, ds}) -> S.Yes(Maybe.is_some(&2, Me.St, Lp.Loop(m, 0, Me.St{zs, ds}))), h: Nl.Goes(Cw.Here(N.Turn{g, fx, s, Me.Bit(Bool.not(b)), e, Bn.Pow(k)}, M.Disp{n, size, kk}, w0, Tu.Calls(th), c, j, la, us), Ot.Zs(N.Prog.two(g), ds, b, Bn.Pow(k)), m, zs, ds)) -> Zo.Inside(Ot.Tail(p, vs, cs), Ot.Zs(N.Prog.two(g), bs, b, Bn.Pow(k))) & Mi.Called(th, g, fx, s, b, e, k, n, size, kk, w0, k0, d, o, xs, p, vs, cs):
   match h:
     case Tuple{near, out}:
-      near.walked(g, fx, s, b, e, k, n, size, kk, w0, k0, d, o, xs, p, vs, cs, m, bs, zs, ds, a, sa, ne, walked(g, fx, s, b, e, k, n, size, kk, w0, k0, d, o, xs, p, vs, cs, m, zs, ds, most, c, j, la, us, p1, eo, a, near, Lp.ended(m, Cw.Here(N.Turn{g, fx, s, Me.Bit(Bool.not(b)), e, Bn.Pow(k)}, M.Disp{n, size, kk}, w0, most, c, j, la, us), Me.St{zs, ds}, fine, out)))
+      near.walked(th, g, fx, s, b, e, k, n, size, kk, w0, k0, d, o, xs, p, vs, cs, m, bs, zs, ds, a, sa, ne, walked(g, fx, s, b, e, k, n, size, kk, w0, k0, d, o, xs, p, vs, cs, m, zs, ds, th, c, j, la, us, p1, cal, eo, a, near, Lp.ended(m, Cw.Here(N.Turn{g, fx, s, Me.Bit(Bool.not(b)), e, Bn.Pow(k)}, M.Disp{n, size, kk}, w0, Tu.Calls(th), c, j, la, us), Me.St{zs, ds}, fine, out)))
 
 def walk(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +b: Bool, +e: U32, +k: Nat, +n: Nat, +size: U32, +kk: Nat, +w0: Nat, +k0: Nat, +d: B.Driver, +o: B.Says, +xs: Mo.Bytes(), +p: Nat, +vs: Vs(), +cs: Mm.Buffers, +m: Nat, +tn: U32, +md: U32, +i: U32, +sh: U32, +c: Ss.Call, +y: S.Cpu, +bs: Mm.Buffers, +zs: Vs(), +w: Mm.Buffers, +ds: Mm.Buffers, +us: Mm.Buffers, +ws: Vs(),
   +p1: Gc.Le(1n, Bn.Pow(k)), +p64: Gc.Le(Bn.Pow(k), N.Lanes.most()), +eo: {o == B.Says.has{} : B.Says}, +a: {Bp.Loop(p, vs, cs) == Bp.Loop(m, zs, ds) : Mst()}, +le: Gc.Le(1n+Bl.Left(N.Prog.two(g), i), m), +r: {Me.Code.run(G.Group.slice(L.Save.code()), 0, 0, 0, zs, ds) == Some{Me.St{ws, us}} : Mst()}, +fd: M.Fits(M.Disp{n, size, kk}, N.Prog.two(g), Bn.Pow(k), ds), +su: Mi.Same(ds, us),
   +qk: Kept(g, fx, s, b, e, k, n, size, kk, w0, tn, bs, w, ds), +ql: Lane(g, b, k, n, size, kk, tn, md, i, sh, y, zs, w, ds), +cal: Ca.Called(g, s, c), +ne: Lps.Near(Ot.Zs(N.Prog.two(g), bs, b, Bn.Pow(k)), p, vs, cs, m, zs, ds), mays: Nl.May.copies(2n+m), last: Nl.Last.may.law(), copies: L.Turn.copies(1n+m), right2: L.Rights(2n+m, N.Turn{g, fx, s, Me.Bit(Bool.not(b)), e, Bn.Pow(k)}), right: L.Rights(1n+m, N.Turn{g, fx, s, Me.Bit(Bool.not(b)), e, Bn.Pow(k)}), t: Hp.Ex(Nat, t => Tn.Big(t)), st: Ld.State(g, fx, s, b, e, k, w0, c, us)) ->
-  Zo.Inside(Ot.Tail(p, vs, cs), Ot.Zs(N.Prog.two(g), bs, b, Bn.Pow(k))) & Mi.Called(g, fx, s, b, e, k, n, size, kk, w0, k0, d, o, xs, p, vs, cs):
+  Zo.Inside(Ot.Tail(p, vs, cs), Ot.Zs(N.Prog.two(g), bs, b, Bn.Pow(k))) & Mi.Called(t, g, fx, s, b, e, k, n, size, kk, w0, k0, d, o, xs, p, vs, cs):
   match t st:
     case Tuple{+t1, +big} Tuple{+j, Tuple{+la, +op}}:
       +most = Tn.Most(t1)
-      walk.ends(g, fx, s, b, e, k, n, size, kk, w0, k0, d, o, xs, p, vs, cs, m, bs, zs, ds, most, c, j, la, us, p1, eo, a, same.kept(g, fx, s, b, e, k, n, size, kk, w0, tn, bs, w, ds, qk), ne, ends(g, b, k, n, size, kk, tn, md, i, sh, y, zs, w, ds, m, le, fd, ql),
+      walk.ends(g, fx, s, b, e, k, n, size, kk, w0, k0, d, o, xs, p, vs, cs, m, bs, zs, ds, (t1, big), c, j, la, us, p1, cal, eo, a, same.kept(g, fx, s, b, e, k, n, size, kk, w0, tn, bs, w, ds, qk), ne, ends(g, b, k, n, size, kk, tn, md, i, sh, y, zs, w, ds, m, le, fd, ql),
         Nl.from(m, Cw.Here(N.Turn{g, fx, s, Me.Bit(Bool.not(b)), e, Bn.Pow(k)}, M.Disp{n, size, kk}, w0, most, c, j, la, us), b, k, n, size, kk, zs, ds, {==}, {==}, Nl.same.bit(b), {==}, p1, (t1, (big, {==})), p64, fd, copies, mays, last, right, right2, Nl.knows(Cw.Here(N.Turn{g, fx, s, Me.Bit(Bool.not(b)), e, Bn.Pow(k)}, M.Disp{n, size, kk}, w0, most, c, j, la, us), zs, ds, works(g, fx, s, b, e, k, n, size, kk, w0, tn, md, i, sh, c, y, bs, zs, w, ds, us, ws, most, j, la, r, Mi.fits.after(n, size, kk, N.Prog.two(g), Bn.Pow(k), ds, us, su, fd), qk, ql, cal, op))))
 
 def lands(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +b: Bool, +e: U32, +k: Nat, +n: Nat, +size: U32, +kk: Nat, +w0: Nat, +k0: Nat, +d: B.Driver, +o: B.Says, +xs: Mo.Bytes(), +p: Nat, +vs: Vs(), +cs: Mm.Buffers, +m: Nat, +tn: U32, +md: U32, +i: U32, +sh: U32, +y: S.Cpu, +bs: Mm.Buffers, +zs: Vs(), +w: Mm.Buffers, +ds: Mm.Buffers, +ws: Vs(),
   +p1: Gc.Le(1n, Bn.Pow(k)), +p64: Gc.Le(Bn.Pow(k), N.Lanes.most()), +sz: So.Sized(N.Prog.two(g), w), +vw: S.View.of(ds, 0n, N.Prog.two(g), w), +eo: {o == B.Says.has{} : B.Says}, +a: {Bp.Loop(p, vs, cs) == Bp.Loop(m, zs, ds) : Mst()}, +le: Gc.Le(1n+Bl.Left(N.Prog.two(g), i), m), +fd: M.Fits(M.Disp{n, size, kk}, N.Prog.two(g), Bn.Pow(k), ds),
   +qk: Kept(g, fx, s, b, e, k, n, size, kk, w0, tn, bs, w, ds), +ql: Lane(g, b, k, n, size, kk, tn, md, i, sh, y, zs, w, ds), +ne: Lps.Near(Ot.Zs(N.Prog.two(g), bs, b, Bn.Pow(k)), p, vs, cs, m, zs, ds), mays: Nl.May.copies(2n+m), last: Nl.Last.may.law(), copies: L.Turn.copies(1n+m), right2: L.Rights(2n+m, N.Turn{g, fx, s, Me.Bit(Bool.not(b)), e, Bn.Pow(k)}), right: L.Rights(1n+m, N.Turn{g, fx, s, Me.Bit(Bool.not(b)), e, Bn.Pow(k)}), st: Ca.Stood(g, fx, s, y, w),
-  sv: Bp.Both(N.Prog.two(g), Me.Code.run(G.Group.slice(L.Save.code()), 0, 0, 0, zs, ds), ds, ws, So.Out(N.Prog.two(g), zs, w))) -> Zo.Inside(Ot.Tail(p, vs, cs), Ot.Zs(N.Prog.two(g), bs, b, Bn.Pow(k))) & Mi.Called(g, fx, s, b, e, k, n, size, kk, w0, k0, d, o, xs, p, vs, cs):
+  sv: Bp.Both(N.Prog.two(g), Me.Code.run(G.Group.slice(L.Save.code()), 0, 0, 0, zs, ds), ds, ws, So.Out(N.Prog.two(g), zs, w))) -> Zo.Inside(Ot.Tail(p, vs, cs), Ot.Zs(N.Prog.two(g), bs, b, Bn.Pow(k))) & Mi.Called(Tn.big(), g, fx, s, b, e, k, n, size, kk, w0, k0, d, o, xs, p, vs, cs):
   match st sv:
     case Tuple{+pz, Tuple{+c, Tuple{+mm, Tuple{+x, Tuple{+hs, Tuple{+e0, Tuple{Tuple{+cal, Tuple{+sp, Tuple{+pl, +wk}}}, +rd}}}}}}} Tuple{+us, Tuple{+r, Tuple{+uw, +s2}}}:
       +su = {save.same(N.Prog.two(g), zs, w, ds, us, ws, sz, vw, uw, r) : Mi.Same(ds, us)}
@@ -505,7 +510,7 @@ def code.at(+two: Nat, +bs: Mm.Buffers, +ds: Mm.Buffers, +w: Mm.Buffers, v: S.Vi
 
 # from what the start says (Begun) and where the turns stopped (Came)
 def joined(beh: Behind.law(), mays: @+k: Nat -> Nl.May.copies(k), last: Nl.Last.may.law(), copies: @+k: Nat -> L.Turn.copies(k), +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +b: Bool, +e: U32, +k: Nat, +n: Nat, +size: U32, +kk: Nat, +w0: Nat, +k0: Nat, +d: B.Driver, +o: B.Says, +xs: Mo.Bytes(), +bs: Mm.Buffers, +v: Mm.Buffers, right: Tu.Twice(3n+kk, N.Turn{g, fx, s, Me.Bit(Bool.not(b)), e, Bn.Pow(k)}),
-  +fw: M.Few(N.Prog.two(g), bs), +co: B.Code.there(g, fx, bs), +p: Nat, +vs: Vs(), +u: Mm.Buffers, +cs: Mm.Buffers, +tn: U32, be: Mi.Begun(g, fx, s, b, e, k, n, size, kk, w0, tn, bs, v, vs, u, cs), q: K.P2({1n+p == kk : Nat}, S.Control.is(bs, 2, tn)), h: Bl.Came(Ot.Rm(bs, b, Bn.Pow(k)), g, fx, s, o, p, vs, u, cs)) -> Zo.Inside(Ot.Tail(p, vs, cs), Ot.Zs(N.Prog.two(g), bs, b, Bn.Pow(k))) & Mi.Called(g, fx, s, b, e, k, n, size, kk, w0, k0, d, o, xs, p, vs, cs):
+  +fw: M.Few(N.Prog.two(g), bs), +co: B.Code.there(g, fx, bs), +p: Nat, +vs: Vs(), +u: Mm.Buffers, +cs: Mm.Buffers, +tn: U32, be: Mi.Begun(g, fx, s, b, e, k, n, size, kk, w0, tn, bs, v, vs, u, cs), q: K.P2({1n+p == kk : Nat}, S.Control.is(bs, 2, tn)), h: Bl.Came(Ot.Rm(bs, b, Bn.Pow(k)), g, fx, s, o, p, vs, u, cs)) -> Zo.Inside(Ot.Tail(p, vs, cs), Ot.Zs(N.Prog.two(g), bs, b, Bn.Pow(k))) & Mi.Called(Tn.big(), g, fx, s, b, e, k, n, size, kk, w0, k0, d, o, xs, p, vs, cs):
   match right be q h:
     case Tuple{Tuple{_, rest2}, Tuple{r0, rest}} Tuple{+lk, Tuple{+sl0, Tuple{+lv, Tuple{Tuple{_, Tuple{+sh, Tuple{+hsu, +nsh}}}, Tuple{+sa0, Tuple{Tuple{+rm, +lg}, Tuple{Tuple{+vb, +vu}, Tuple{+par, Tuple{+bef, +fb}}}}}}}}} Tuple{+ek, +h2}
       Tuple{+ws, Tuple{+ys, Tuple{+y, Tuple{+w, Tuple{+ds, Tuple{+i, Tuple{+md, Tuple{+m, Tuple{Tuple{Tuple{+lo, +ne}, Tuple{Tuple{+le, +lm}, Tuple{Tuple{Tuple{+vw, +sl1}, Tuple{+sp, Tuple{Tuple{+kn, +shp}, Tuple{+hst, +ln}}}}, Tuple{Tuple{Tuple{Tuple{+f, Tuple{+cp, Tuple{+h2s, Tuple{+hr, +hl}}}}, Tuple{+id, Tuple{+cm, Tuple{+hm, _}}}}, Tuple{Tuple{+st, +as}, Tuple{Tuple{_, +bas}, _}}}, Tuple{+eo, +sn}}}}}, Tuple{Tuple{s0, Tuple{+cn, +rt}}, more}}}}}}}}}}:
