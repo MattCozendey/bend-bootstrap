@@ -13,7 +13,6 @@ import ../../../../Shared/proofs/kit.bend as K
 import ../../Link/proofs/ins.bend as I
 import ../../Link/proofs/ins_walk.bend as Wk
 import ../../Link/proofs/ruled_ins_step.bend as Isq
-import ../../Link/proofs/ruled_ins_walk.bend as Wr
 import ../../Machine/impl.bend as Ma
 import ../../Machine/proofs/host/rule.bend as Ru
 import ../../Machine/proofs/together.bend as To
@@ -43,13 +42,27 @@ def Acts() -> Data:
   Tr.Acts()
 
 # The code of the function has no jump
-def Quiet(+x: Hs.Spot, +q: Ck.Rule, +ev: I.Env) -> Data:
-  Hp.Ex(Nt.Ins, c => Gc.And(Hs.Spot.code(x, c, q, ev), {Py.Calm(c) == True{} : Bool}))
+def Quiet(x: Hs.Spot, +ev: I.Env) -> Data:
+  match x:
+    case Hs.Spot{_, +f, +us, _, _}:
+      Hp.Ex(Nt.Ins, c => Gc.And({Wk.Code(f, us, I.Env.fs(ev)) == Some{c} : Maybe<&2, Nt.Ins>}, {Py.Calm(c) == True{} : Bool}))
 
-def code.one(x: Hs.Spot, +q: Ck.Rule, +ev: I.Env, +c: Nt.Ins, +b: Nt.Ins, h: Hs.Spot.code(x, c, q, ev), k: Hs.Spot.code(x, b, q, ev)) -> {c == b : Nt.Ins}:
-  match x h k:
-    case Hs.Spot{_, +f, +us, _, _} +h1 +k1:
-      Equal.cong(Maybe<&2, Nt.Ins>, Nt.Ins, y => Maybe.default(&2, Nt.Ins, y, Nt.Ins.trap{}), Some{c}, Some{b}, Equal.trans(Maybe<&2, Nt.Ins>, Some{c}, Wr.Code(q, f, us, I.Env.fs(ev)), Some{b}, Equal.sym(Maybe<&2, Nt.Ins>, Wr.Code(q, f, us, I.Env.fs(ev)), Some{c}, h1), k1))
+def plain.if(m: Bool, +x: Maybe<&2, Nt.Fun>, +n: Nat, +c: Nt.Ins, h: {Nt.Fun.code(Bool.pick(Maybe<&2, Nt.Fun>, m, None{}, x), n) == Some{c} : Maybe<&2, Nt.Ins>}) -> {Nt.Fun.code(x, n) == Some{c} : Maybe<&2, Nt.Ins>}:
+  match m:
+    case True{}:
+      K.ff({Nt.Fun.code(x, n) == Some{c} : Maybe<&2, Nt.Ins>}, Equal.cong(Maybe<&2, Nt.Ins>, Bool, y => Maybe.is_some(&2, Nt.Ins, y), None{}, Some{c}, h))
+    case False{}:
+      h
+
+def calm.at(+a: Maybe<&2, Nt.Ins>, +c: Nt.Ins, +h: {a == Some{c} : Maybe<&2, Nt.Ins>}, z: Hp.Ex(Nt.Ins, b => Gc.And({a == Some{b} : Maybe<&2, Nt.Ins>}, {Py.Calm(b) == True{} : Bool}))) -> {Py.Calm(c) == True{} : Bool}:
+  (+b, (k, e)) = z
+  %Equal.sym(Nt.Ins, c, b, Equal.cong(Maybe<&2, Nt.Ins>, Nt.Ins, y => Maybe.default(&2, Nt.Ins, y, Nt.Ins.trap{}), Some{c}, Some{b}, Equal.trans(Maybe<&2, Nt.Ins>, Some{c}, a, Some{b}, Equal.sym(Maybe<&2, Nt.Ins>, a, Some{c}, h), k))) : {Py.Calm(_) == True{} : Bool}
+  e
+
+def calm(x: Hs.Spot, +q: Ck.Rule, +ev: I.Env, +c: Nt.Ins, h: Hs.Spot.code(x, c, q, ev), z: Quiet(x, ev)) -> {Py.Calm(c) == True{} : Bool}:
+  match x h z:
+    case Hs.Spot{_, +f, +us, _, _} h1 z1:
+      calm.at(Wk.Code(f, us, I.Env.fs(ev)), c, plain.if(Ck.Marked(q, f), Nt.Fun.find(I.Env.fs(ev), f), List.length(&2, Nt.Wd, us), c, h1), z1)
 
 def still(x: Hs.Spot, +q: Ck.Rule, +ev: I.Env, +c: Nt.Ins, +h: {Py.Calm(c) == True{} : Bool}) -> Py.Still(Hs.Spot.tags(x, c, q, ev)):
   match x:
@@ -63,9 +76,8 @@ def no.gone(how: Isq.How, y: Hs.Spot, +ev: I.Env, +r: Nt.Res, h: Hs.Gone(how, y,
     case Isq.How.goto{+x} Hs.Spot{+p, +g, +vs, +t, +oks} +e:
       (%e : Py.Still(_); s)
 
-def no.jump(+x: Hs.Spot, +q: Ck.Rule, +ev: I.Env, +how: Isq.How, +y: Hs.Spot, +c: Nt.Ins, z: Quiet(x, q, ev), +k: Hs.Spot.code(x, c, q, ev), g: Hs.Gone(how, y, ev, Hs.Spot.tags(x, c, q, ev))) -> Empty:
-  (+b, (+h, +e)) = z
-  no.gone(how, y, ev, Hs.Spot.tags(x, c, q, ev), g, still(x, q, ev, c, (%Equal.sym(Nt.Ins, c, b, code.one(x, q, ev, c, b, k, h)) : {Py.Calm(_) == True{} : Bool}; e)))
+def no.jump(+x: Hs.Spot, +q: Ck.Rule, +ev: I.Env, +how: Isq.How, +y: Hs.Spot, +c: Nt.Ins, z: Quiet(x, ev), +k: Hs.Spot.code(x, c, q, ev), g: Hs.Gone(how, y, ev, Hs.Spot.tags(x, c, q, ev))) -> Empty:
+  no.gone(how, y, ev, Hs.Spot.tags(x, c, q, ev), g, still(x, q, ev, c, calm(x, q, ev, c, k, z)))
 
 # What each line says, at the end that the track has
 # --------------------------------------------------
@@ -86,7 +98,7 @@ def hops.turn(+rest: Acts(), +a: Wk.Aim, +q: Ck.Rule, +ev: I.Env, +two: Nat, +x:
   (+js, s1) = s
   Dw.at(d0 => u0 => Pl.Hops(rest, a, q, ev, two, x, d0, u0), d2, w, js, d1, u, gs, Tr.step.one(Tr.Act.turn{}, two, d, v, d2, w, js, d1, u, gs, s1, t), h)
 
-def hops.to(a0: Tr.Act, +rest: Acts(), +a: Wk.Aim, +q: Ck.Rule, +ev: I.Env, +two: Nat, +x: Hs.Spot, +z: Quiet(x, q, ev), +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +gs: N.Halfs(), t: Tr.Step(a0, two, d, v, d1, u, gs), h: Pl.Hops(Con{a0, rest}, a, q, ev, two, x, d, v)) -> Gc.And(Nops(a0, two, d, v), Pl.Hops(rest, a, q, ev, two, x, d1, u)):
+def hops.to(a0: Tr.Act, +rest: Acts(), +a: Wk.Aim, +q: Ck.Rule, +ev: I.Env, +two: Nat, +x: Hs.Spot, +z: Quiet(x, ev), +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +gs: N.Halfs(), t: Tr.Step(a0, two, d, v, d1, u, gs), h: Pl.Hops(Con{a0, rest}, a, q, ev, two, x, d, v)) -> Gc.And(Nops(a0, two, d, v), Pl.Hops(rest, a, q, ev, two, x, d1, u)):
   match a0 t h:
     case Tr.Act.host{+w} Tuple{Tuple{+e, Tuple{+g, _}}, _} h0:
       (Unit{}, (%Equal.sym(S.Cpu, d1, d, e) : Pl.Hops(rest, a, q, ev, two, x, _, u); (%Equal.sym(Mm.Buffers, u, w, g) : Pl.Hops(rest, a, q, ev, two, x, d, _); h0)))
@@ -232,7 +244,7 @@ def step(+a0: Tr.Act, +rest: Acts(), +old: Nat, +p: Dw.Part, +waits: Bool, +q: C
   last(a0, rest, old, p, waits, b, q, d, v, d1, u, gs, e, y, ks, H, f, z, t, k, n, o, h1, s1, g, w, s2, counted(a0, rest, waits, Dw.Part.two(p), d, v, d1, u, b, w, c), m1, m2, ih(b))
 
 # LEMMA. y: the end of the way, where the word 0 is 0
-def ran(as: Acts(), +old: Nat, +p: Dw.Part, +waits: Bool, +q: Ck.Rule, +a: Wk.Aim, +ev: I.Env, +x: Hs.Spot, +d: S.Cpu, +v: Mm.Buffers, +e: S.Cpu, +y: Mm.Buffers, +hs: N.Halfs(), +f: {Dw.call.of(p) == False{} : Bool}, +i: Quiet(x, q, ev), +z: S.Control.is(y, 0, 0), +n: {hs == Nil{} : N.Halfs()},
+def ran(as: Acts(), +old: Nat, +p: Dw.Part, +waits: Bool, +q: Ck.Rule, +a: Wk.Aim, +ev: I.Env, +x: Hs.Spot, +d: S.Cpu, +v: Mm.Buffers, +e: S.Cpu, +y: Mm.Buffers, +hs: N.Halfs(), +f: {Dw.call.of(p) == False{} : Bool}, +i: Quiet(x, ev), +z: S.Control.is(y, 0, 0), +n: {hs == Nil{} : N.Halfs()},
   t: Tr.Track(as, Dw.Part.two(p), d, v, e, y, hs), h: Pl.Hops(as, a, q, ev, Dw.Part.two(p), x, d, v), s: Sy.Says(as, old, waits, q, Pj.Places(p), Dw.Part.two(p), d, v), c: Wy.Counted(as, waits, Dw.Part.two(p), d, v), m: Pl.Arrays(as, Dw.Part.two(p), d, v)) -> Goes(as, old, p, waits, d, v, e, y):
   match as t h s c m:
     case Nil{} Tuple{r, Tuple{g, _}} _ _ _ _:
@@ -241,3 +253,25 @@ def ran(as: Acts(), +old: Nat, +p: Dw.Part, +waits: Bool, +q: Ck.Rule, +a: Wk.Ai
       step(a0, rest, old, p, waits, q, d, v, d1, u, gs, e, y, ks, Pl.Hops(rest, a, q, ev, Dw.Part.two(p), x, d1, u), f, z, t0, k, fst.none(gs, ks, cat.none(gs, ks, Equal.trans(N.Halfs(), Nil{}, hs, Tr.Cat(gs, ks), Equal.sym(N.Halfs(), hs, Nil{}, n), j))), hops.to(a0, rest, a, q, ev, Dw.Part.two(p), x, i, d, v, d1, u, gs, t0, h0),
         says.to(a0, rest, old, waits, q, Pj.Places(p), Dw.Part.two(p), d, v, d1, u, gs, t0, s0), counts.to(a0, rest, waits, Dw.Part.two(p), d, v, d1, u, gs, t0, c0), arrays.to(a0, rest, Dw.Part.two(p), d, v, d1, u, gs, t0, m0),
         +b => h1 => s1 => c1 => m1 => ran(rest, Nat.sub(old, 1n), p, b, q, a, ev, x, d1, u, e, y, ks, f, i, z, snd.none(gs, ks, cat.none(gs, ks, Equal.trans(N.Halfs(), Nil{}, hs, Tr.Cat(gs, ks), Equal.sym(N.Halfs(), hs, Nil{}, n), j))), k, h1, s1, c1, m1))
+
+# Whether an answer waits at its end
+# ----------------------------------
+
+def one.at(+rest: Acts(), +two: Nat, +d2: S.Cpu, +u2: Mm.Buffers, +c: Bool, +d1: S.Cpu, +u: Mm.Buffers, +b: Bool, o: Dw.One(d2, u2, c, d1, u, b), k: Pl.Heard(rest, c, two, d2, u2)) -> Pl.Heard(rest, b, two, d1, u):
+  (+x, (+z, +y)) = o
+  %x : Pl.Heard(rest, b, two, _, u)
+  %z : Pl.Heard(rest, b, two, d2, _)
+  %y : Pl.Heard(rest, _, two, d2, u2)
+  k
+
+def flag.at(+a: Tr.Act, +rest: Acts(), +two: Nat, +waits: Bool, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +b: Bool, s: Tr.Step(a, two, d, v, d1, u, Nil{}), w: Sy.Waits(a, waits, v, u, b), h: Pl.Heard(Con{a, rest}, waits, two, d, v)) -> Pl.Heard(rest, b, two, d1, u):
+  (+d2, (+u2, (+js, (+c, ((t, g), k))))) = h
+  one.at(rest, two, d2, u2, c, d1, u, b, Dw.one(a, two, waits, d, v, d2, u2, c, d1, u, b, (js, t), (Nil{}, s), g, w), k)
+
+# LEMMA
+def heard(as: Acts(), +old: Nat, +p: Dw.Part, +waits: Bool, +last: Bool, +d: S.Cpu, +v: Mm.Buffers, +e: S.Cpu, +y: Mm.Buffers, h: Pj.Ran(as, old, p, waits, last, d, v, e, y), k: Pl.Heard(as, waits, Dw.Part.two(p), d, v)) -> {last == False{} : Bool}:
+  match as h k:
+    case Nil{} Tuple{_, Tuple{_, g}} k0:
+      Equal.trans(Bool, last, waits, False{}, g, k0)
+    case Con{+a, +rest} Tuple{+d1, Tuple{+u, Tuple{+b, Tuple{Tuple{Tuple{s, _}, Tuple{_, Tuple{w, _}}}, more}}}} k0:
+      heard(rest, Nat.sub(old, 1n), p, b, last, d1, u, e, y, more, flag.at(a, rest, Dw.Part.two(p), waits, d, v, d1, u, b, s, w, k0))
