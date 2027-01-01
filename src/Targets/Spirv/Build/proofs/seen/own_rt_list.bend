@@ -1,6 +1,7 @@
 # rt_list.bend, for runs that load only what the lane sees (Compiler/Runtime/proofs/own_seen.bend). Made by handover/inside/seen.py
 
 import Base
+import ../../../../../Compiler/Native/proofs/checked.bend as Ck
 import ../../../../../Compiler/Runtime/proofs/own_seen.bend as Gv9
 import ./own_sim_spec.bend as SsQ0
 import ./plain_gc_spec.bend as Gc0
@@ -34,6 +35,13 @@ def gives(+own9: Ow.Own, +x: Ss.Fix, +n: Nat, +u: Nat, +e: Nt.Exp, +w: Nt.Wd, +v
   +fs = Ss.Fix.fs(x)
   Equal.trans(Nt.Res, Gc0.Fn.run(own9, n, Nt.Fn.rt{u}, [w], SsQ.Here.state(own9, h), fs), Gv9.Ins.run(own9, n, Nt.Ins.ret{e}, [w], SsQ.Here.state(own9, h), fs), Nt.Res.ret{v, SsQ.Here.state(own9, h)},
     Rk0.fn.run(own9, n, Nt.Fn.rt{u}, 1n, Nt.Ins.ret{e}, [w], SsQ.Here.state(own9, h), fs, found, {==}), Sr0.run.ret(own9, n, e, [w], SsQ.Here.state(own9, h), fs, v, g))
+
+# the same for a function without a mark
+def free.gives(+own9: Ow.Own, +x: Ss.Fix, +n: Nat, +u: Nat, +e: Nt.Exp, +w: Nt.Wd, +v: Nt.Wd, +h: Ss.Here, found: {Nt.Fun.find(Ss.Fix.fs(x), Nt.Fn.rt{u}) == Some{Nt.Fun{Nt.Fn.rt{u}, 1n, Nt.Ins.ret{e}}} : Maybe<&2, Nt.Fun>},
+  g: {Gv9.State.exp(own9, SsQ.Here.state(own9, h), e, [w]) == Some{v} : Maybe<&2, Nt.Wd>}, no: {Ck.Is.bulk(Nt.Fn.rt{u}) == False{} : Bool}) -> {SsQ0.Helper.run(own9, x, n, u, [w], h) == Nt.Res.ret{v, SsQ.Here.state(own9, h)} : Nt.Res}:
+  +fs = Ss.Fix.fs(x)
+  Equal.trans(Nt.Res, Gc0.Fn.run(own9, n, Nt.Fn.rt{u}, [w], SsQ.Here.state(own9, h), fs), Gv9.Ins.run(own9, n, Nt.Ins.ret{e}, [w], SsQ.Here.state(own9, h), fs), Nt.Res.ret{v, SsQ.Here.state(own9, h)},
+    Rk0.free.run(own9, n, Nt.Fn.rt{u}, 1n, Nt.Ins.ret{e}, [w], SsQ.Here.state(own9, h), fs, found, {==}, no), Sr0.run.ret(own9, n, e, [w], SsQ.Here.state(own9, h), fs, v, g))
 
 def one.part(+own9: Ow.Own, +h: Ss.Here, +a: Fl.Val, +w: Nt.Wd, term: Ss.T(Fl.Val.is_term(a)), +i: Nat, +c: Nt.Exp, e: Hp.Ex(Sv.Ad, j => {w == Sv.Tree.word(Re.Tree.of(a), j) : Nt.Wd})) ->
   {Gv9.State.exp(own9, SsQ.Here.state(own9, h), Me9.Part(i, c), [w]) == Gv9.State.exp(own9, SsQ.Here.state(own9, h), c, [w]) : Maybe<&2, Nt.Wd>}:
@@ -85,11 +93,17 @@ def part.runs(+own9: Ow.Own, +x: Ss.Fix, +n: Nat, +u: Nat, +i: Nat, +c: Nt.Exp, 
   (+v, (e, hv)) = g
   (v, (gives(own9, x, n, u, Me9.Part(i, c), w, v, h, found, e), hv))
 
+# the same for a function without a mark
+def free.part.runs(+own9: Ow.Own, +x: Ss.Fix, +n: Nat, +u: Nat, +i: Nat, +c: Nt.Exp, +w: Nt.Wd, +h: Ss.Here, -z: Gc.Tree, found: {Nt.Fun.find(Ss.Fix.fs(x), Nt.Fn.rt{u}) == Some{Nt.Fun{Nt.Fn.rt{u}, 1n, Nt.Ins.ret{Me9.Part(i, c)}}} : Maybe<&2, Nt.Fun>}, g: Got(own9, h, i, c, w, z), no: {Ck.Is.bulk(Nt.Fn.rt{u}) == False{} : Bool}) ->
+  Sigma<Nt.Wd, v => Gc.And({SsQ0.Helper.run(own9, x, n, u, [w], h) == Nt.Res.ret{v, SsQ.Here.state(own9, h)} : Nt.Res}, SsQ.Here.holds(own9, h, z, v))>:
+  (+v, (e, hv)) = g
+  (v, (free.gives(own9, x, n, u, Me9.Part(i, c), w, v, h, found, e, no), hv))
+
 def SsQ0.head(own9, x, fine, h, live, a, b, term, w, holds, n):
-  part.runs(own9, x, n, Sl.Rt.head(), 0n, Rt.L(0n), w, h, Re.Tree.of(a), Me9.head.found(x), head.got(own9, x, fine, h, live, a, b, term, w, holds, Rk.list.case(b, Re.Tree.of(a), Re.Tree.of(b))))
+  free.part.runs(own9, x, n, Sl.Rt.head(), 0n, Rt.L(0n), w, h, Re.Tree.of(a), Me9.head.found(x), head.got(own9, x, fine, h, live, a, b, term, w, holds, Rk.list.case(b, Re.Tree.of(a), Re.Tree.of(b))), {==})
 
 def SsQ0.tail(own9, x, fine, h, live, a, b, term, w, holds, n):
-  part.runs(own9, x, n, Sl.Rt.tail(), 1n, Rt.W(Nt.Wd.nil{}), w, h, Re.Tree.of(b), Me9.tail.found(x), tail.got(own9, x, fine, h, live, a, b, term, w, holds, Rk.list.case(b, Re.Tree.of(a), Re.Tree.of(b))))
+  free.part.runs(own9, x, n, Sl.Rt.tail(), 1n, Rt.W(Nt.Wd.nil{}), w, h, Re.Tree.of(b), Me9.tail.found(x), tail.got(own9, x, fine, h, live, a, b, term, w, holds, Rk.list.case(b, Re.Tree.of(a), Re.Tree.of(b))), {==})
 
 def cons.test(+own9: Ow.Own, +n: Nat, +b: Bool, +h: Ss.Here, +v: Nt.Wd, +w: Nt.Wd, +fs: List<&2, Nt.Fun>, t: {Nt.Test.run(Nt.Test.nil{}, w, Nt.Wd.none{}) == Some{b} : Maybe<&2, Bool>}) ->
   {Gv9.Ins.run(own9, n, Me9.Cons.code(), [v, w], SsQ.Here.state(own9, h), fs) == Gv9.Ins.run(own9, n, Sr.Pick(b, Nt.Ins.ret{Rt.L(0n)}, Me9.Cons.cell()), [v, w], SsQ.Here.state(own9, h), fs) : Nt.Res}:
@@ -116,7 +130,7 @@ def cons.run(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Her
   +good: Ss.T(Re.Val.is_good(b, Re.Place.value{})), e: Hp.Ex(Sv.Ad, j => {w == Sv.Tree.word(Re.Tree.of(b), j) : Nt.Wd})) -> SsQ.Gives(own9, x, 2n, h, Re.Tree.of(Fl.Val.con{a, b}), SsQ0.Helper.run(own9, x, n, Sl.Rt.cons(), [v, w], h)):
   (+j, ew) = e
   RkQ.gives.eq(own9, x, 2n, h, Re.Tree.of(Fl.Val.con{a, b}), SsQ0.Helper.run(own9, x, n, Sl.Rt.cons(), [v, w], h), Gv9.Ins.run(own9, n, Me9.Cons.code(), [v, w], SsQ.Here.state(own9, h), Ss.Fix.fs(x)),
-    Rk0.fn.run(own9, n, Nt.Fn.rt{Sl.Rt.cons()}, 2n, Me9.Cons.code(), [v, w], SsQ.Here.state(own9, h), Ss.Fix.fs(x), Me9.cons.found(x), {==}), cons.of(own9, x, fine, h, live, room, a, b, v, w, one, two, n, j, ew, Me9.end.case(b, j, Re.Tree.of(a), Re.Tree.of(b), good)))
+    Rk0.free.run(own9, n, Nt.Fn.rt{Sl.Rt.cons()}, 2n, Me9.Cons.code(), [v, w], SsQ.Here.state(own9, h), Ss.Fix.fs(x), Me9.cons.found(x), {==}, {==}), cons.of(own9, x, fine, h, live, room, a, b, v, w, one, two, n, j, ew, Me9.end.case(b, j, Re.Tree.of(a), Re.Tree.of(b), good)))
 
 def SsQ0.cons(own9, x, fine, h, live, room, a, b, good, v, w, one, two, n):
   cons.run(own9, x, fine, h, live, room, a, b, v, w, one, two, n, K.and.r(Fl.Val.is_term(a) && Re.Val.is_good(a, Re.Place.value{}), Re.Val.is_good(b, Re.Place.value{}), good), SvQ.tree.word(own9, Re.Tree.of(b), h, w, Sp.tree.value(b), two))
