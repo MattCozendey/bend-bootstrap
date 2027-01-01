@@ -126,7 +126,7 @@ def cases(+n9: Nat, +p: Nat, +q: Ck.Rule, +last: Bool, +g: N.Prog, +x: Ss.Fix, +
 # PREMISE: the call c of a lane asks for more words than there are. So it goes to the collector and starts again. A lane that did so since c and noted a fork is past the run of c, or this run is wrong
 def Asks.law() -> Type:
   @+n9: Nat -> @+last: Bool -> @+g: N.Prog -> @+x: Ss.Fix -> @+l: Nat -> @+c: Ss.Call -> @+z: S.Cpu -> @+v: Mm.Buffers -> @+cs: S.Cells -> @+s: S.Space -> @+p: Bl.Where -> @+e: Hp.Eng -> @+zs: Gc.Tree -> @+ws: Bl.Words() -> @+o: Ss.Go -> @+as: Tr.Acts() -> @+zh: S.Cpu -> @+vh: Mm.Buffers -> @+hh: N.Halfs() ->
-    Nm.Fix.fine(x) -> Bl.Fix.lanes(x) -> Bl.Where.fine(p, zs) -> {Ss.Call.is_good(c) == True{} : Bool} -> {Bh.Asks(Bh.Call.room(Ss.Fix.bs(x), c), Bh.Here.regs(Rw.Now(s, cs, e, Nil{}))) == True{} : Bool} -> Tu.Given(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, as, zh, vh, hh) -> Tr.On(as, g, z, v, zh, vh, hh) -> S.Control.is(vh, 0, 0) ->
+    Nm.Fix.fine(x) -> Bl.Fix.lanes(x) -> Bl.Where.fine(p, zs) -> {Ss.Call.is_good(c) == True{} : Bool} -> {Bh.Asks(Bh.Call.room(Ss.Fix.bs(x), c), Bh.Here.regs(Rw.Now(s, cs, e, Nil{}))) == True{} : Bool} -> Tu.Given(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, as, zh, vh, hh) -> Tr.On(as, g, z, v, zh, vh, hh) -> S.Control.is(vh, 0, 0) -> Nx.Know(last, g, x, l, z, v, as, zh, vh, hh) ->
       Gc.Alt(Mt.Near(x, Mt.Pose{c, N.Call.word(c, ws), S.Cells.mem(cs), s, zs}), Gc.Alt({hh == Nil{} : N.Halfs()}, Nx.There(Kb.Rule(n9, x, p), last, g, x, l, Mt.Pose{c, N.Call.word(c, ws), S.Cells.mem(cs), s, zs}, cs, zh, vh)))
 
 # PREMISE: Stuck.law of ./lanes_next_turn.bend with the rule of ./lanes_kept_behind.bend, for a call that does not collect
@@ -166,7 +166,7 @@ def at.if(b: Bool, +n9: Nat, +p: Nat, laws: Laws(), +last: Bool, +g: N.Prog, +x:
   +q: {Bh.Asks(Bh.Call.room(Ss.Fix.bs(x), d), Bh.Here.regs(Rw.Now(s, cs, e, Nil{}))) == b : Bool}) -> Fd(n9, last, g, x, l, Mt.Pose{d, N.Call.word(d, ws), S.Cells.mem(cs), s, zs}, zh, vh, hh):
   match b laws q:
     case True{} Tuple{_, Tuple{_, Tuple{asks, _}}} q:
-      asked(n9, last, g, x, l, Mt.Pose{d, N.Call.word(d, ws), S.Cells.mem(cs), s, zs}, cs, p0, zh, vh, hh, eb, asks(n9)(last)(g)(x)(l)(d)(z)(v)(cs)(s)(p0)(e)(zs)(ws)(o)(as)(zh)(vh)(hh)(fi)(la)(wf)(gd)(q)(gi)(on)(st))
+      asked(n9, last, g, x, l, Mt.Pose{d, N.Call.word(d, ws), S.Cells.mem(cs), s, zs}, cs, p0, zh, vh, hh, eb, asks(n9)(last)(g)(x)(l)(d)(z)(v)(cs)(s)(p0)(e)(zs)(ws)(o)(as)(zh)(vh)(hh)(fi)(la)(wf)(gd)(q)(gi)(on)(st)(kn))
     case False{} Tuple{turns, Tuple{done, Tuple{_, stuck}}} +q:
       cases(n9, p, Kb.Rule(n9, x, p0), last, g, x, l, Mt.Pose{d, N.Call.word(d, ws), S.Cells.mem(cs), s, zs}, z, v, cs, as, zh, vh, hh, le, f, place(n9, last, g, x, l, Mt.Pose{d, N.Call.word(d, ws), S.Cells.mem(cs), s, zs}, cs, p0, zh, vh, hh, eb), kn, stuck(n9)(last)(g)(x)(l)(d)(z)(v)(cs)(s)(p0)(e)(zs)(ws)(o)(as)(zh)(vh)(hh)(fi)(la)(wf)(gd)(q)(gi)(fl)(st), Br.by.call(turns, done, n9, Nil{}, g, x, l, d, z, v, cs, s, p0, e, zs, ws, o, as, zh, vh, hh, fi, la, wf, {==}, gd, q, gi))
 

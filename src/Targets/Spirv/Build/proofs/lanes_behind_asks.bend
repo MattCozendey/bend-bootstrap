@@ -12,6 +12,7 @@ import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Runtime/proofs/lane_collect.bend as Lc
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../Model/shared/memory.bend as Mm
+import ../../../../Compiler/Native/proofs/checked.bend as Ck
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_block.bend as Bl
@@ -36,11 +37,18 @@ def T() -> Tr.Act:
 def Asked(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +zs: Gc.Tree, +as: Tr.Acts()) -> Data:
   Hp.Ex(Tr.Acts(), bs => Hp.Ex(Bl.Where, p => Hp.Ex(Nat, i => Hp.Ex(Ss.Go, o => Gc.And(Sy.Along(as, bs), Tu.Again(g, x, l, c, z, v, cs, s, p, Lc.take(i, zs), o, bs))))))
 
+# or the run ends first, with no word or with no lane, and no fork is noted up to there
+def Short(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +as: Tr.Acts()) -> Data:
+  Hp.Ex(Tr.Acts(), bs => Hp.Ex(S.Cpu, z2 => Hp.Ex(Mm.Buffers, u => Hp.Ex(Maybe<&2, Nt.Res>, r => Gc.And(Gc.And(Sy.Along(as, bs), Tu.Behind(r, as, bs)), Gc.And(Tr.Track(bs, N.Prog.two(g), z, v, z2, u, Nil{}), Gc.And(Tu.Stops(g, l, z2, u, r), Rl.Why(l, x, c, r))))))))
+
+def Comes(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +zs: Gc.Tree, +as: Tr.Acts()) -> Data:
+  Gc.Alt(Asked(g, x, l, c, z, v, cs, s, zs, as), Short(g, x, l, c, z, v, as))
+
 # PREMISE
 def Asked.law() -> Type:
   @+n9: Nat -> @+last: Bool -> @+g: N.Prog -> @+x: Ss.Fix -> @+l: Nat -> @+c: Ss.Call -> @+z: S.Cpu -> @+v: Mm.Buffers -> @+cs: S.Cells -> @+s: S.Space -> @+p: Bl.Where -> @+e: Hp.Eng -> @+zs: Gc.Tree -> @+ws: Bl.Words() -> @+o: Ss.Go -> @+as: Tr.Acts() -> @+zh: S.Cpu -> @+vh: Mm.Buffers -> @+hh: N.Halfs() ->
     Nm.Fix.fine(x) -> Bl.Fix.lanes(x) -> Bl.Where.fine(p, zs) -> {Ss.Call.is_good(c) == True{} : Bool} -> {Bh.Asks(Bh.Call.room(Ss.Fix.bs(x), c), Bh.Here.regs(Rw.Now(s, cs, e, Nil{}))) == True{} : Bool} -> Tu.Given(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, as, zh, vh, hh) ->
-      Gc.Alt(Mt.Near(x, Mt.Pose{c, N.Call.word(c, ws), S.Cells.mem(cs), s, zs}), Asked(g, x, l, c, z, v, cs, s, zs, as))
+      Gc.Alt(Mt.Near(x, Mt.Pose{c, N.Call.word(c, ws), S.Cells.mem(cs), s, zs}), Comes(g, x, l, c, z, v, cs, s, zs, as))
 
 # Up to the collection
 # --------------------
@@ -161,14 +169,73 @@ def out(-A: Data, -B: Data, -C: Data, h: Gc.Alt(A, B)) -> Gc.Alt(A, Gc.Alt(B, C)
     case Inr{h}:
       Inr{Inl{h}}
 
-def by(-C: Data, +n9: Nat, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +e: Hp.Eng, +zs: Gc.Tree, +ws: Bl.Words(), +o: Ss.Go, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), gi: Tu.Given(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, as, zh, vh, hh), on: Tr.On(as, g, z, v, zh, vh, hh), h: Gc.Alt(Mt.Near(x, Mt.Pose{c, N.Call.word(c, ws), S.Cells.mem(cs), s, zs}), Asked(g, x, l, c, z, v, cs, s, zs, as))) -> Gc.Alt(Mt.Near(x, Mt.Pose{c, N.Call.word(c, ws), S.Cells.mem(cs), s, zs}), Gc.Alt({hh == Nil{} : N.Halfs()}, C)):
+# Where the run ends first
+# ------------------------
+
+def first.at(+p: N.Halfs(), +gs: N.Halfs(), +ks: N.Halfs(), +e: {Nil{} == Tr.Cat(gs, ks) : N.Halfs()}, +o: {gs == p : N.Halfs()}) -> {Nil{} == p : N.Halfs()}:
+  +e1 = {one({gs == Nil{} : N.Halfs()}, {ks == Nil{} : N.Halfs()}, cat.nil(gs, ks, e)) : {gs == Nil{} : N.Halfs()}}
+  %o : {Nil{} == _ : N.Halfs()}
+  Equal.sym(N.Halfs(), gs, Nil{}, e1)
+
+def rest.at(+gs: N.Halfs(), +ks: N.Halfs(), +e: {Nil{} == Tr.Cat(gs, ks) : N.Halfs()}) -> {ks == Nil{} : N.Halfs()}:
+  two({gs == Nil{} : N.Halfs()}, {ks == Nil{} : N.Halfs()}, cat.nil(gs, ks, e))
+
+# the steps of a host note none
+def host.none(r: Tr.Acts(), +two: Nat, +z: S.Cpu, +v: Mm.Buffers, +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), ho: Tu.Hosts(r), t: Tr.Track(r, two, z, v, zh, vh, hh)) -> {hh == Nil{} : N.Halfs()}:
+  match r ho t:
+    case Nil{} _ Tuple{_, Tuple{_, +e}}:
+      e
+    case Con{Tr.Act.host{+w}, +q} ho Tuple{+d, Tuple{+u, Tuple{+gs, Tuple{+ks, Tuple{Tuple{Tuple{_, Tuple{_, +n}}, _}, Tuple{+e, t}}}}}}:
+      cat.first(hh, gs, ks, e, Equal.sym(N.Halfs(), gs, Nil{}, n), host.none(q, two, d, u, zh, vh, ks, ho, t))
+    case Con{Tr.Act.turn{}, _} ho _:
+      Empty.absurd({hh == Nil{} : N.Halfs()}, ho)
+    case Con{Tr.Act.bulk{_, _}, _} ho _:
+      Empty.absurd({hh == Nil{} : N.Halfs()}, ho)
+
+# two ways with the same start: one of them notes none
+def less.none(as: Tr.Acts(), +r: Tr.Acts(), +two: Nat, +z: S.Cpu, +v: Mm.Buffers, +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +z2: S.Cpu, +u: Mm.Buffers, t: Tr.Track(as, two, z, v, zh, vh, hh), k: Tr.Track(Tr.Join(as, r), two, z, v, z2, u, Nil{})) -> {hh == Nil{} : N.Halfs()}:
+  match as t k:
+    case Nil{} Tuple{_, Tuple{_, +e}} _:
+      e
+    case Con{+a, +q} Tuple{+d, Tuple{+y, Tuple{+gs, Tuple{+ks, Tuple{+s, Tuple{+e, t}}}}}} Tuple{+d1, Tuple{+y1, Tuple{+g1, Tuple{+k1, Tuple{+s1, Tuple{+e1, k}}}}}}:
+      +o = Tr.step.one(a, two, z, v, d1, y1, g1, d, y, gs, s1, s)
+      cat.first(hh, gs, ks, e, first.at(gs, g1, k1, e1, one.last(d1, y1, g1, d, y, gs, o)), less.none(q, r, two, d, y, zh, vh, ks, z2, u, t, (%rest.at(g1, k1, e1) : Tr.Track(Tr.Join(q, r), two, d, y, z2, u, _); Nx.track.at(Tr.Join(q, r), two, d1, y1, g1, d, y, gs, z2, u, k1, o, k))))
+
+def more.none(bs: Tr.Acts(), +r: Tr.Acts(), +two: Nat, +z: S.Cpu, +v: Mm.Buffers, +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +z2: S.Cpu, +u: Mm.Buffers, ho: Tu.Hosts(r), t: Tr.Track(Tr.Join(bs, r), two, z, v, zh, vh, hh), k: Tr.Track(bs, two, z, v, z2, u, Nil{})) -> {hh == Nil{} : N.Halfs()}:
+  match bs t k:
+    case Nil{} t _:
+      host.none(r, two, z, v, zh, vh, hh, ho, t)
+    case Con{+a, +q} Tuple{+d, Tuple{+y, Tuple{+gs, Tuple{+ks, Tuple{+s, Tuple{+e, t}}}}}} Tuple{+d1, Tuple{+y1, Tuple{+g1, Tuple{+k1, Tuple{+s1, Tuple{+e1, k}}}}}}:
+      +o = Tr.step.one(a, two, z, v, d1, y1, g1, d, y, gs, s1, s)
+      cat.first(hh, gs, ks, e, first.at(gs, g1, k1, e1, one.last(d1, y1, g1, d, y, gs, o)), more.none(q, r, two, d, y, zh, vh, ks, z2, u, ho, t, (%rest.at(g1, k1, e1) : Tr.Track(q, two, d, y, z2, u, _); Nx.track.at(q, two, d1, y1, g1, d, y, gs, z2, u, k1, o, k))))
+
+def short.at(r: Maybe<&2, Nt.Res>, +rl: Ck.Rule, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +bs: Tr.Acts(), +z2: S.Cpu, +u: Mm.Buffers, t: Tr.Track(as, N.Prog.two(g), z, v, zh, vh, hh), +k: Tr.Track(bs, N.Prog.two(g), z, v, z2, u, Nil{}),
+  e: Tu.Stops(g, l, z2, u, r), +y: Rl.Why(l, x, Mt.Pose.call(c), r), kn: Nx.Know(last, g, x, l, z, v, as, zh, vh, hh), a: Sy.Along(as, bs), b: Tu.Behind(r, as, bs)) -> Gc.Alt({hh == Nil{} : N.Halfs()}, Nx.There(rl, last, g, x, l, c, cs, zh, vh)):
+  match r e y a b:
+    case Some{+w} e +y Tuple{+q, Inl{+j}} _:
+      Inr{Nx.end.past(w, rl, last, g, x, l, c, z, v, cs, as, zh, vh, hh, bs, q, z2, u, Nil{}, j, k, y, e, kn)}
+    case Some{+w} _ +y Tuple{+q, Inr{+j}} _:
+      Inl{less.none(as, q, N.Prog.two(g), z, v, zh, vh, hh, z2, u, t, (%j : Tr.Track(_, N.Prog.two(g), z, v, z2, u, Nil{}); k))}
+    case None{} _ +y _ Tuple{+q, Inl{+j}}:
+      Inl{less.none(as, q, N.Prog.two(g), z, v, zh, vh, hh, z2, u, t, (%j : Tr.Track(_, N.Prog.two(g), z, v, z2, u, Nil{}); k))}
+    case None{} _ +y _ Tuple{+q, Inr{Tuple{+j, ho}}}:
+      Inl{more.none(bs, q, N.Prog.two(g), z, v, zh, vh, hh, z2, u, ho, (%j : Tr.Track(_, N.Prog.two(g), z, v, zh, vh, hh); t), k)}
+
+def short(+rl: Ck.Rule, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), t: Tr.Track(as, N.Prog.two(g), z, v, zh, vh, hh), kn: Nx.Know(last, g, x, l, z, v, as, zh, vh, hh), h: Short(g, x, l, Mt.Pose.call(c), z, v, as)) -> Gc.Alt({hh == Nil{} : N.Halfs()}, Nx.There(rl, last, g, x, l, c, cs, zh, vh)):
+  match h:
+    case Tuple{+bs, Tuple{+z2, Tuple{+u, Tuple{+r, Tuple{Tuple{a, b}, Tuple{+k, Tuple{e, +y}}}}}}}:
+      short.at(r, rl, last, g, x, l, c, z, v, cs, as, zh, vh, hh, bs, z2, u, t, k, e, y, kn, a, b)
+
+def by(+n9: Nat, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +e: Hp.Eng, +zs: Gc.Tree, +ws: Bl.Words(), +o: Ss.Go, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), gi: Tu.Given(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, as, zh, vh, hh), on: Tr.On(as, g, z, v, zh, vh, hh), kn: Nx.Know(last, g, x, l, z, v, as, zh, vh, hh), h: Gc.Alt(Mt.Near(x, Mt.Pose{c, N.Call.word(c, ws), S.Cells.mem(cs), s, zs}), Comes(g, x, l, c, z, v, cs, s, zs, as))) -> Gc.Alt(Mt.Near(x, Mt.Pose{c, N.Call.word(c, ws), S.Cells.mem(cs), s, zs}), Gc.Alt({hh == Nil{} : N.Halfs()}, Nx.There(Kb.Rule(n9, x, p), last, g, x, l, Mt.Pose{c, N.Call.word(c, ws), S.Cells.mem(cs), s, zs}, cs, zh, vh))):
   match gi h:
     case _ Inl{h}:
       Inl{h}
-    case Tuple{Tuple{Tuple{_, Tuple{+bl, _}}, _}, _} Inr{h}:
-      out(Mt.Near(x, Mt.Pose{c, N.Call.word(c, ws), S.Cells.mem(cs), s, zs}), {hh == Nil{} : N.Halfs()}, C, again(x, g, l, c, N.Call.word(c, ws), S.Cells.mem(cs), s, zs, as, z, v, cs, zh, vh, hh, bl, on, h))
+    case Tuple{Tuple{Tuple{_, Tuple{+bl, _}}, _}, _} Inr{Inl{h}}:
+      out(Mt.Near(x, Mt.Pose{c, N.Call.word(c, ws), S.Cells.mem(cs), s, zs}), {hh == Nil{} : N.Halfs()}, Nx.There(Kb.Rule(n9, x, p), last, g, x, l, Mt.Pose{c, N.Call.word(c, ws), S.Cells.mem(cs), s, zs}, cs, zh, vh), again(x, g, l, c, N.Call.word(c, ws), S.Cells.mem(cs), s, zs, as, z, v, cs, zh, vh, hh, bl, on, h))
+    case _ Inr{Inr{h}}:
+      Inr{short(Kb.Rule(n9, x, p), last, g, x, l, Mt.Pose{c, N.Call.word(c, ws), S.Cells.mem(cs), s, zs}, z, v, cs, as, zh, vh, hh, Tr.on.track(as, g, z, v, zh, vh, hh, on), kn, h)}
 
 # LEMMA
 def asks(asked: Asked.law()) -> Ls.Asks.law():
-  +n9 => +last => +g => +x => +l => +c => +z => +v => +cs => +s => +p => +e => +zs => +ws => +o => +as => +zh => +vh => +hh => +fi => +la => +wf => +gd => +q => +gi => +on => +ct =>
-    by(Nx.There(Kb.Rule(n9, x, p), last, g, x, l, Mt.Pose{c, N.Call.word(c, ws), S.Cells.mem(cs), s, zs}, cs, zh, vh), n9, g, x, l, c, z, v, cs, s, p, e, zs, ws, o, as, zh, vh, hh, gi, on, asked(n9)(last)(g)(x)(l)(c)(z)(v)(cs)(s)(p)(e)(zs)(ws)(o)(as)(zh)(vh)(hh)(fi)(la)(wf)(gd)(q)(gi))
+  +n9 => +last => +g => +x => +l => +c => +z => +v => +cs => +s => +p => +e => +zs => +ws => +o => +as => +zh => +vh => +hh => +fi => +la => +wf => +gd => +q => +gi => +on => +ct => +kn =>
+    by(n9, last, g, x, l, c, z, v, cs, s, p, e, zs, ws, o, as, zh, vh, hh, gi, on, kn, asked(n9)(last)(g)(x)(l)(c)(z)(v)(cs)(s)(p)(e)(zs)(ws)(o)(as)(zh)(vh)(hh)(fi)(la)(wf)(gd)(q)(gi))
