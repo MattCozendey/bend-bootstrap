@@ -21,6 +21,7 @@ import ./lanes_now.bend as N
 import ./lanes_words.bend as Lw
 import ./lanes_holds.bend as H
 import ./lanes_sees.bend as Se
+import ./lanes_next_call.bend as Nc
 
 # the variables that a walk starts with say where the machine is
 def vars(x: S.Cpu, +two: U32) -> S.Vars.cpu(S.Cpu.vars(x, two), x):
@@ -34,10 +35,10 @@ def Behind(+two: Nat, +u: Mm.Buffers, +v: Mm.Buffers) -> Data:
 # LAW. The save leaves the memory, the arrays and the code (e1, e2, e3), the machine from its registers on (cb) and what is left of a scan (sc)
 def goes(+bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +s: S.Space, +u: Mm.Buffers, +v: Mm.Buffers, +x: S.Cpu, +k: Nt.Wd, +z: U32,
   a: N.Call.at(n, ms, top, l, c, k, x, u, S.Cells{m, shown, notes, ss}, s), sz: {W.Size(u, 1) == Some{z} : Maybe<&2, U32>}, cp: Se.Cap.now(l, s, u, two), md: Se.Mode.goes(l, u, v, two), +e1: Sc.Buffer.same(u, v, 1), +e2: Sc.Buffer.same(u, v, 2), e3: Sc.Buffer.same(u, v, 3), cb: Behind(two, u, v), sc: N.Scan.same(u, v, two),
-  q: N.Calls.in(u, two), d: S.Cpu.stands(x, v), d0: N.Status.now(l, two, u, v), d1: N.Arrays.none(l, u), fa: N.Helper.far(l, y, u, shown, s), w: N.Task.words(own, c, k, es, Nil{}, Nil{}, v, two, S.Cells{m, shown, notes, ss}, s)) ->
+  q: N.Calls.in(u, two), d: S.Cpu.stands(x, v), d0: N.Status.now(l, two, u, v), d1: N.Arrays.none(l, u), fa: N.Helper.far(l, y, u, shown, s), +w: N.Task.words(own, c, k, es, Nil{}, Nil{}, v, two, S.Cells{m, shown, notes, ss}, s)) ->
   N.Lane.goes(N.Prog{bs, n, y, top, two, ms}, l, own, c, es, S.Cells{m, shown, notes, ss}, s, v):
   +cs = {S.Cells{m, shown, notes, ss} : S.Cells}
-  (x, (x, (u, (u, (m, (shown, (0n, (Nil{}, (k, (False{}, (((q, fa), a), (({==}, ({==}, (vars(x, Gr.U(two)), {==}))), ((d, ((d0, Inl{{==}}), d1)), (Nil{}, (Nil{}, (u, (Unit{}, ((Nil{}, {==}), ({==},
+  (x, (x, (u, (u, (m, (shown, (0n, (Nil{}, (k, (False{}, (((q, fa), a), (({==}, ({==}, (vars(x, Gr.U(two)), {==}))), ((d, ((d0, Inl{{==}}), d1)), (Nil{}, (Nil{}, (u, (Unit{}, ((Nil{}, {==}), (({==}, Nc.room(S.Cells{m, shown, notes, ss}, own, c, k, es, Nil{}, v, two, m, shown, s, w)),
     ((Se.held.moved(l, y, shown, cs, s, m, u, u, v, two, e1, e2, e3, _ => cb, md, Se.held.refl(l, y, cs, s, u, two, z, sz, cp)), sc), w))))))))))))))))))))
 
 # the lane reads 0 in place of the arrays at its call, as Call.at says

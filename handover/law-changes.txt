@@ -1412,6 +1412,12 @@ J57 Jumped of src/Targets/Spirv/Build/proofs/lanes_behind_jump.bend, Came of lan
     Why  The old text let both be there together. Then Owner.start refuses the pieces, asks again for a word of its own, and takes its own question in the word 4 for the answer of the host: it writes a wrong count of the pages, so N.Counted is false behind it.
          Way.at(Way.owner{}) was false with it. The counterexample is lanes_owner_short.bend (the old text is Was there; with the new one these words are no state). That no other clause of the state names At.short there is by reading.
     Who shows it  the host: lanes_host.answered.of, from N.Question.now, which always said this (Cases). The readers lanes_asks.due and lanes_starts.due only skip it.
+
+ E1 Notes.kept of src/Targets/Spirv/Build/proofs/lanes_now.bend (the state between passes; proofs only; the program and the frozen laws did not change; the main agent said yes): THE STATE SAYS MORE.
+    old  the slice w of the walk, with the forks ys noted behind n others, is t
+    new  also: n and the number of ys are 24 or less together
+    Why  Way.at(Way.works{}) was false without it: the words of the slice for an entry from 24 on are those of other things, so a lane with too many notes reads a wrong board
+    Who shows it  a call has no notes yet, and Room.now says it of n (lanes_next_call.bend, LEMMA room). A note is made when Ent is below 24 (Few of lanes_behind_now.bend). Kept of lanes_walk_turn.bend carries it through a turn, puts.to of lanes_grow_walk.bend asks for it
 J58 N.Lane.comes.far of src/Targets/Spirv/Build/proofs/lanes_now.bend, so the states Lane.comes, Root.walk.far and Task.goes.far, and with them Comes of lanes_inside_before.bend (the state; proofs only; the program and the frozen laws did not change; the main agent said yes): THE STATE SAYS MORE.
    old  the first lane on its way back to a call is not in the mode many
    new  it is in a mode in which a collection keeps 24 roots fewer (Se.Cap.of of the mode is 24): not many, not stop, not new
