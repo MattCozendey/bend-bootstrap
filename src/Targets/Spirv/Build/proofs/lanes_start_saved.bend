@@ -259,7 +259,7 @@ def tracked(+own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Note
     case S.Cells{_, _, _, _} Tuple{+k, Tuple{Tuple{_, Tuple{_, Tuple{a, Tuple{b, _}}}}, Tuple{_, Tuple{c, Tuple{d, _}}}}}:
       (k, ((a, b), (c, d)))
 
-def words(+own: Maybe<&2, S.Own>, +e: Ss.Call, +k: Nt.Wd, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +two: Nat, +vs: Vs(), +v: Mm.Buffers, +l: Nat, cs: S.Cells, +m: H.Mem(), +s: S.Space, +sz: So.Sized(two, v), c: Counts(own, es, xs, two, vs, v), h: Tracked(own, es, xs, vs, v, two), j: Nw.Join.now(Out(two, vs, v), two, e, S.Call.is_own(own, e), Frames(own, e, es, xs)), t: Stands(own, e, es, xs, cs, m, s, k)) ->
+def words(+own: Maybe<&2, S.Own>, +e: Ss.Call, +k: Nt.Wd, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +two: Nat, +vs: Vs(), +v: Mm.Buffers, +l: Nat, cs: S.Cells, +m: H.Mem(), +s: S.Space, +sz: So.Sized(two, v), c: Counts(own, es, xs, two, vs, v), h: Tracked(own, es, xs, vs, v, two), j: Gc.And(Nw.Join.now(Out(two, vs, v), two, e, S.Call.is_own(own, e), Frames(own, e, es, xs)), Nw.Join.given(Out(two, vs, v), two, es)), t: Stands(own, e, es, xs, cs, m, s, k)) ->
   Nw.Task.words(own, e, k, es, xs, Nil{}, Out(two, vs, v), two, Now(l, cs, m, s), s):
   match cs c h t:
     case S.Cells{_, _, _, _} Tuple{+h8, Tuple{+cm, +no}} Tuple{+i, Tuple{Tuple{+he, cd}, Tuple{ow, of}}} Tuple{wa, Tuple{ro, _}}:
@@ -325,14 +325,14 @@ def cap(+l: Nat, +s: S.Space, +two: Nat, +vs: Vs(), +v: Mm.Buffers, +z: So.Sized
 def Turned(+g: Nw.Prog, +ep: U32, +said: List<&2, Nat>, +cs: S.Cells, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +m: H.Mem(), +s: S.Space, +k: Nt.Wd, +z: S.Cpu, +ws: Vs(), +w: Mm.Buffers) -> Data:
   +two = Nw.Prog.two(g)
   Gc.And(Gc.And(Nw.Prog.calls(g, l, e, k, z, w, S.Cells.with(cs, m), s), Gc.And(Gc.And(S.Vars.cpu(ws, z), S.Placed(z)), Gc.And(Nw.Scan.none(w, two), Se.Cap.now(l, s, w, two)))), Gc.And(Gc.And(Links(two, w, ep, l, own, es, said, T.D(ws, G.Ready())), Stands(own, e, es, xs, cs, m, s, k)),
-    Gc.And(Gc.And(Counts(own, es, xs, two, ws, w), Tracked(own, es, xs, ws, w, two)), Gc.And(S.Records.at(es, Now(l, cs, m, s)), Nw.Join.now(Out(two, ws, w), two, e, S.Call.is_own(own, e), Frames(own, e, es, xs))))))
+    Gc.And(Gc.And(Counts(own, es, xs, two, ws, w), Tracked(own, es, xs, ws, w, two)), Gc.And(S.Records.at(es, Now(l, cs, m, s)), Gc.And(Nw.Join.now(Out(two, ws, w), two, e, S.Call.is_own(own, e), Frames(own, e, es, xs)), Nw.Join.given(Out(two, ws, w), two, es))))))
 
 def size.in(+two: Nat, +v: Mm.Buffers, s: So.Sized(two, v)) -> {W.Size(v, 0) == Some{Gr.U(Ko.Size(two))} : Maybe<&2, U32>}:
   (_, a) = s
   a
 
 def at.start(g: Nw.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +cs: S.Cells, +m: H.Mem(), +s: S.Space, +k: Nt.Wd, +z: S.Cpu, +ws: Vs(), +w: Mm.Buffers, +sz: So.Sized(Nw.Prog.two(g), w), a: Nw.Prog.calls(g, l, e, k, z, w, S.Cells.with(cs, m), s), b: Gc.And(S.Vars.cpu(ws, z), S.Placed(z)), d: Gc.And(Nw.Scan.none(w, Nw.Prog.two(g)), Se.Cap.now(l, s, w, Nw.Prog.two(g))), +t: Stands(own, e, es, xs, cs, m, s, k),
-  c: Counts(own, es, xs, Nw.Prog.two(g), ws, w), r: Tracked(own, es, xs, ws, w, Nw.Prog.two(g)), j: Nw.Join.now(Out(Nw.Prog.two(g), ws, w), Nw.Prog.two(g), e, S.Call.is_own(own, e), Frames(own, e, es, xs))) -> Nx.At.start(g, l, own, e, es, xs, Now(l, cs, m, s), s, m, Se.Cells.shown(cs), k, z, w, Out(Nw.Prog.two(g), ws, w)):
+  c: Counts(own, es, xs, Nw.Prog.two(g), ws, w), r: Tracked(own, es, xs, ws, w, Nw.Prog.two(g)), j: Gc.And(Nw.Join.now(Out(Nw.Prog.two(g), ws, w), Nw.Prog.two(g), e, S.Call.is_own(own, e), Frames(own, e, es, xs)), Nw.Join.given(Out(Nw.Prog.two(g), ws, w), Nw.Prog.two(g), es))) -> Nx.At.start(g, l, own, e, es, xs, Now(l, cs, m, s), s, m, Se.Cells.shown(cs), k, z, w, Out(Nw.Prog.two(g), ws, w)):
   match g a d c r j:
     case Nw.Prog{_, +n, _, +top, +two, +ms} a Tuple{sn, cp} c r j:
       %Equal.sym(S.Cells, Se.Cells.seen(Now(l, cs, m, s), m, Se.Cells.shown(cs)), Now(l, cs, m, s), seen(l, cs, m, s)) :

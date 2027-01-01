@@ -1,0 +1,37 @@
+WATCHED (package 12)
+
+HOLDS ALREADY
+  The watched clause in Is.next of seen_law/lanes_block.bend, lanes_kept_rule.bend and lanes_kept_next_law.bend; one turn of Hops (LEMMA jump of lanes_hops_jump.bend); Again, Native side (open.law of seen_law/again_law.bend).
+  Number 1 of the round is in the base and is what I needed.
+
+THE WHOLE LAW: lanes_behind_free.bend, LEMMA frees(rs) -> Goal(n9), 27 found, 0 refused.
+  Goal is Free.law of lanes_behind_goes.bend with GAP 1. rs gives Turns.law, Done.behind.law and Asks.law as often as they are used: the way may go through more calls than one.
+  lanes_behind_last.bend: LEMMA walk, 25 found, 0 refused.   lanes_behind_clean.bend: 32 found, 0 refused.   lanes_behind_alike.bend (two runs from the same place touch the same words): 35 found, 0 refused.
+
+GAP 1, STATE
+  LAW     Free.law (lanes_behind_goes.bend)
+  TEXT    behind Sp.Sprung(zh, Qs.At(l, two, bs)), in place of  FREE & FREE  (the two Wk.Free that stand there now):
+            Liv.Right(bl, s0) -> N.Means(TURN, Nc.With(tx, Nc.Runs(l, own, c, es), ty, sd, ck)) -> (FREE & FREE) & (Liv.Right(bl, s0) & N.Means(TURN, Nc.With(tx, Nc.Runs(l, own, c, es), ty, sd, ck)))
+          TURN is N.Turn{N.Prog{bl, nu, y, top, two, mk}, q, s0, r, e0, wd}. Exact text: Goal of lanes_behind_free.bend.
+  WHY     The run of c may be wrong (Mt.Near) as far as the premises of today say. Then no law speaks of the way behind c, and nothing says what the turn touches. Too weak to use; I have no counterexample.
+  TRUE    No change of the state or the program. Each place that uses Free.law has both premises. They can be used one time only, so the law gives them back.
+  MAKERS  Two places use it: begun of lanes_behind_goes.bend and begun of lanes_behind_own.bend. There lead.by loses its arguments ri and me, free(..) gets them as its last two, and the last argument of lead.by has the new type: its first match takes ri and me from it.
+          All other files only hand Free.law on.
+
+GAP 2 of JOINS.txt (Under in place of Low) fits here
+  Low is used in one thing only: Bo.wrong of lanes_behind_open.bend, that the run of c is not wrong. With a Bo.wrong that takes Under, my file changes the type of one argument and nothing else. I do not prove Bo.wrong for Under: it is part of Led.law of JOINS.
+
+PREMISES
+  OTHER
+    Turns.law           TURNS. I use lanes_turns.bend as it stands. Turns.new.law (GAP 2 of TURNS.txt) asks for more; I have not yet checked that walk has all of it at each call.
+    Ways.order.law      ORDER, older: for Asks.law below.
+    Next.law, by lanes_behind_road.bend (Road.law for the wide rule), 19 found, 0 refused.
+    Number 10 (Around): for Asks.law below.
+  MINE, or PARTS
+    Done.behind.law     lanes_behind_road.bend: Done.law for the wide rule Kb.Rule in place of Kr.Rule. If PARTS proves Done.law for any rule that shuts what Kr.Rule shuts, it is the same proof. Else I do it behind theirs.
+  MINE
+    Asks.law            lanes_behind_last.bend: the call c asks for more words than there are. So it goes to the collector and stands at c again. Before that there is no fork, and a way that is quiet (Tr.On) does not go past that return: its last turn is the marked return (Turn.back 1).
+                        Tried to break it by reading: a call with no words (there is none: each call has its frame as its last word); still no room behind the collection (the run stops, and it does not come to c a second time); no watched frames; a block that is wrong (the law says Near then); the first lane with a question to the host (Tr.On goes over the steps of the host).
+                        None breaks it. Not proven.
+
+CLOSED when GAP 1, OTHER and MINE hold: Free.law, the last law of the package.

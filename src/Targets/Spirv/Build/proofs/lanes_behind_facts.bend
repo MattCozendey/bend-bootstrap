@@ -177,8 +177,8 @@ def control(g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +u: 
 
 def whole(+u: Mm.Buffers, h: N.Counted(u)) -> Hw.Whole(u):
   match h:
-    case Tuple{+p, Tuple{+n, Tuple{_, Tuple{+sz, Tuple{lt, +en}}}}}:
-      (p, (lt, (%en : {W.Size(u, 1) == Some{_} : Mu()}; sz)))
+    case Tuple{_, Tuple{+n, Tuple{_, Tuple{+sz, Tuple{_, Tuple{+q, Tuple{Tuple{lt, +en}, _}}}}}}}:
+      (q, (lt, (%en : {W.Size(u, 1) == Some{_} : Mu()}; sz)))
 
 def Numbers(+g: N.Prog, +r: U32, +wd: Nat, +l: Nat, +w0: Nat, +u: Mm.Buffers) -> Data:
   Gc.And(Gc.And(Ofc.Bound(g, r, wd, l, w0, u), Hw.Whole(u)), Gc.And(Gc.Layout.fine(N.Prog.layout(g)), N.Counted(u)))
