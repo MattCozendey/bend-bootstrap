@@ -14,6 +14,7 @@ import ../../Model/shared/memory.bend as Mm
 import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/group.bend as G
 import ../../Machine/proofs/group.bend as Sl
+import ../../Machine/proofs/host/low.bend as Lo
 import ../../Machine/proofs/writes.bend as W
 import ./lanes_boot_puts.bend as Pu
 import ./lanes_boot_steps.bend as Bs
@@ -70,10 +71,14 @@ def says(+js: List<&2, U32>, +v: Mm.Buffers, +w: Mm.Buffers, +i: U32, +x: U32, +
   %Pu.word(js, v, w, i, p, a) : {_ == Some{x} : Mu()}
   h
 
+def big(+js: List<&2, U32>, +v: Mm.Buffers, +w: Mm.Buffers, +p: Pu.Puts(js, v, w), h: Lo.Big(v)) -> Lo.Big(w):
+  (+n, (e, l)) = h
+  (n, ((%Pu.size(js, v, w, 0, p) : {_ == Some{n} : Mu()}; e), l))
+
 # the status and the count come from the turn itself
 def common(+z: X.Fixed, +q: U32, +q2: U32, +js: List<&2, U32>, +v: Mm.Buffers, +w: Mm.Buffers, +fine: X.Fixed.fine(z), +p: Pu.Puts(js, v, w), +a1: S.Yes(Pu.Away(js, 1)), +a5: S.Yes(Pu.Away(js, 5)), st: S.Control.is(w, 0, q2), co: So.Early.count(w), h: Bs.Common(z, q, v)) -> Bs.Common(z, q2, w):
-  ((_, (one, five)), ((prog, (b1, b2)), ((cl, ze), _))) = h
+  ((_, (one, five)), ((prog, (b1, b2)), ((cl, (ze, bi)), _))) = h
   +x1 = {Pu.beside(js, v, w, 1, {==}, p) : {Mm.Buffers.at(v, 1) == Mm.Buffers.at(w, 1) : MB()}}
   +x2 = {Pu.beside(js, v, w, 2, {==}, p) : {Mm.Buffers.at(v, 2) == Mm.Buffers.at(w, 2) : MB()}}
   ((st, (says(js, v, w, 1, 0, a1, p, one), says(js, v, w, 5, 0, a5, p, five))), (((%Pu.beside(js, v, w, 3, {==}, p) : {_ == Mm.Buffers.at(Sv.Spirv.first(O.Fixed.code(z)), 3) : MB()}; prog), (blank(v, w, 1, x1, b1), blank(v, w, 2, x2, b2))),
-    ((clear(js, v, w, Bs.Two(z), Wo.fits(z, fine), p, cl), Pu.zeros(js, v, w, p, ze)), co)))
+    ((clear(js, v, w, Bs.Two(z), Wo.fits(z, fine), p, cl), (Pu.zeros(js, v, w, p, ze), big(js, v, w, p, bi))), co)))
