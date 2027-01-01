@@ -304,9 +304,21 @@ def Own(+two: Nat, +b: U32, +keep: Bool, +last: Bool, +v: Mm.Buffers) -> Data:
 def Asked(+keep: Bool, +m: Mm.Buffers, +v: Mm.Buffers) -> Data:
   Gc.Alt({keep == False{} : Bool}, S.Words.both(2n, m, 0, 3n, v, 0, 3n))
 
-# the counts of pages: as on the way, or the true ones
+# the word 34 says fewer pages than there are
+def Less(+m: Mm.Buffers) -> Data:
+  Hp.Ex(U32, x => Hp.Ex(U32, p => Gc.And(S.Control.is(m, 34, x), Gc.And(N.Pages.are(m, 1, p), Yes(U32.is_lt(x, p))))))
+
+# and here no more than that
+def Told(+m: Mm.Buffers) -> Data:
+  Hp.Ex(U32, x => Hp.Ex(U32, p => Gc.And(S.Control.is(m, 34, x), Gc.And(N.Pages.are(m, 1, p), Yes(U32.is_le(x, p))))))
+
+# the word 34 is as on the way, or it is the true number. Or both say too little, and then no turn reads it
+def Memory.said(+m: Mm.Buffers, +v: Mm.Buffers) -> Data:
+  Gc.Alt({Me.Read(m, 0, 34) == Me.Read(v, 0, 34) : Mu()}, Gc.Alt(B.Pages.all(v, 34, 1), Gc.And(Less(m), Told(v))))
+
+# the counts of pages
 def Counts(+m: Mm.Buffers, +v: Mm.Buffers) -> Data:
-  Gc.And(B.Pages.near(m, v, 34, 1), B.Pages.near(m, v, 38, 2))
+  Gc.And(Memory.said(m, v), B.Pages.near(m, v, 38, 2))
 
 def Buffers(+m: Mm.Buffers, +v: Mm.Buffers) -> Data:
   Gc.And(N.Longer(m, v, 1), Gc.And(Dl.Whole(m, v, 2), Dl.Whole(m, v, 3)))
@@ -351,12 +363,29 @@ def count.near(+m: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +i: U32, +c: U32,
     case Inr{x}:
       Inr{x}
 
-def count.memory(+m: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +s: B.Same.size(v, u, 1), h: B.Memory.pages(Unit, v, u), a: B.Pages.near(m, v, 34, 1)) -> B.Pages.near(m, u, 34, 1):
+def all.move(+v: Mm.Buffers, +u: Mm.Buffers, +i: U32, +c: U32, +s: B.Same.size(v, u, c), +e: {Me.Read(v, 0, i) == Me.Read(u, 0, i) : Mu()}, a: B.Pages.all(v, i, c)) -> B.Pages.all(u, i, c):
+  (y, (x, (l, z))) = a
+  (y, ((%e : {_ == Some{y} : Mu()}; x), (l, Equal.trans(Mu(), W.Size(u, c), W.Size(v, c), Some{U32.mul(y, 16384)}, s, z))))
+
+def told.move(+v: Mm.Buffers, +u: Mm.Buffers, +s: B.Same.size(v, u, 1), +e: {Me.Read(v, 0, 34) == Me.Read(u, 0, 34) : Mu()}, a: Told(v)) -> Told(u):
+  (x, (p, (h, ((l, z), le)))) = a
+  (x, (p, ((%e : {_ == Some{x} : Mu()}; h), ((l, Equal.trans(Mu(), W.Size(u, 1), W.Size(v, 1), Some{U32.mul(p, 16384)}, s, z)), le))))
+
+def said.same(+m: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +s: B.Same.size(v, u, 1), +e: {Me.Read(v, 0, 34) == Me.Read(u, 0, 34) : Mu()}, a: Memory.said(m, v)) -> Memory.said(m, u):
+  match a:
+    case Inl{x}:
+      Inl{Equal.trans(Mu(), Me.Read(m, 0, 34), Me.Read(v, 0, 34), Me.Read(u, 0, 34), x, e)}
+    case Inr{Inl{x}}:
+      Inr{Inl{all.move(v, u, 34, 1, s, e, x)}}
+    case Inr{Inr{Tuple{l, c}}}:
+      Inr{Inr{(l, told.move(v, u, s, e, c))}}
+
+def count.memory(+m: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +s: B.Same.size(v, u, 1), h: B.Memory.pages(Unit, v, u), a: Memory.said(m, v)) -> Memory.said(m, u):
   match h:
     case Inl{x}:
-      Inr{x}
+      Inr{Inl{x}}
     case Inr{Tuple{e, _}}:
-      count.same(m, v, u, 34, 1, s, e, a)
+      said.same(m, v, u, s, e, a)
 
 def whole.size(+v: Mm.Buffers, +u: Mm.Buffers, +c: U32, +e: Dl.Whole(v, u, c)) -> B.Same.size(v, u, c):
   Equal.sym(Mu(), W.Size(v, c), W.Size(u, c), Equal.cong(Maybe<&2, Mm.Buffer>, Mu(), x => W.Size.of(x), Mm.Buffers.at(v, c), Mm.Buffers.at(u, c), e))
