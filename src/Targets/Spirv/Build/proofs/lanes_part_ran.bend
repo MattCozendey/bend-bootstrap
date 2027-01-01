@@ -14,6 +14,7 @@ import ../../Link/proofs/ins.bend as I
 import ../../Link/proofs/ins_walk.bend as Wk
 import ../../Link/proofs/ruled_ins_step.bend as Isq
 import ../../Machine/impl.bend as Ma
+import ../../Machine/proofs/host/more.bend as Mo
 import ../../Machine/proofs/host/rule.bend as Ru
 import ../../Machine/proofs/together.bend as To
 import ../../Model/shared/memory.bend as Mm
@@ -22,7 +23,6 @@ import ./lanes_block.bend as Bl
 import ./lanes_done_parts.bend as Dp
 import ./lanes_done_way.bend as Dw
 import ./lanes_hops.bend as Hs
-import ./lanes_hops_kind.bend as Hk
 import ./lanes_now.bend as N
 import ./lanes_part_hop.bend as Pp
 import ./lanes_part_join.bend as Pj
@@ -89,25 +89,25 @@ def Nops(a: Tr.Act, +two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
     case _:
       Unit
 
-def inside.step(+q: Ck.Rule, +two: Nat, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, h: Hk.Inside(q, two, d, v, d1, u)) -> Hp.Ex(N.Halfs(), gs => Tr.Step(Tr.Act.turn{}, two, d, v, d1, u, gs)):
+def inside.step(+q: Ck.Rule, +ak: Mo.Asks, +two: Nat, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, h: Hs.Inside(q, ak, two, d, v, d1, u)) -> Hp.Ex(N.Halfs(), gs => Tr.Step(Tr.Act.turn{}, two, d, v, d1, u, gs)):
   match h:
-    case Tuple{+us, Tuple{+m, Tuple{+ws, Tuple{Tuple{Tuple{Tuple{+f, +w}, Tuple{Tuple{_, +t}, _}}, _}, _}}}}:
+    case Tuple{+us, Tuple{+m, Tuple{+ws, Tuple{Tuple{Tuple{+f, +w}, Tuple{Tuple{_, +t}, _}}, _}}}}:
       (N.Turn.half(ws, u), (us, (ws, (f, (t, (w, {==}))))))
 
-def hops.turn(+rest: Acts(), +a: Wk.Aim, +q: Ck.Rule, +ev: I.Env, +two: Nat, +x: Hs.Spot, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +gs: N.Halfs(), +d2: S.Cpu, +w: Mm.Buffers, +t: Tr.Step(Tr.Act.turn{}, two, d, v, d1, u, gs), s: Hp.Ex(N.Halfs(), js => Tr.Step(Tr.Act.turn{}, two, d, v, d2, w, js)), h: Pl.Hops(rest, a, q, ev, two, x, d2, w)) -> Pl.Hops(rest, a, q, ev, two, x, d1, u):
+def hops.turn(+rest: Acts(), +a: Wk.Aim, +q: Ck.Rule, +ak: Mo.Asks, +ev: I.Env, +two: Nat, +x: Hs.Spot, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +gs: N.Halfs(), +d2: S.Cpu, +w: Mm.Buffers, +t: Tr.Step(Tr.Act.turn{}, two, d, v, d1, u, gs), s: Hp.Ex(N.Halfs(), js => Tr.Step(Tr.Act.turn{}, two, d, v, d2, w, js)), h: Hs.Hops(rest, a, q, ak, ev, two, x, d2, w)) -> Hs.Hops(rest, a, q, ak, ev, two, x, d1, u):
   (+js, s1) = s
-  Dw.at(d0 => u0 => Pl.Hops(rest, a, q, ev, two, x, d0, u0), d2, w, js, d1, u, gs, Tr.step.one(Tr.Act.turn{}, two, d, v, d2, w, js, d1, u, gs, s1, t), h)
+  Dw.at(d0 => u0 => Hs.Hops(rest, a, q, ak, ev, two, x, d0, u0), d2, w, js, d1, u, gs, Tr.step.one(Tr.Act.turn{}, two, d, v, d2, w, js, d1, u, gs, s1, t), h)
 
-def hops.to(a0: Tr.Act, +rest: Acts(), +a: Wk.Aim, +q: Ck.Rule, +ev: I.Env, +two: Nat, +x: Hs.Spot, +z: Quiet(x, ev), +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +gs: N.Halfs(), t: Tr.Step(a0, two, d, v, d1, u, gs), h: Pl.Hops(Con{a0, rest}, a, q, ev, two, x, d, v)) -> Gc.And(Nops(a0, two, d, v), Pl.Hops(rest, a, q, ev, two, x, d1, u)):
+def hops.to(a0: Tr.Act, +rest: Acts(), +a: Wk.Aim, +q: Ck.Rule, +ak: Mo.Asks, +ev: I.Env, +two: Nat, +x: Hs.Spot, +z: Quiet(x, ev), +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +gs: N.Halfs(), t: Tr.Step(a0, two, d, v, d1, u, gs), h: Hs.Hops(Con{a0, rest}, a, q, ak, ev, two, x, d, v)) -> Gc.And(Nops(a0, two, d, v), Hs.Hops(rest, a, q, ak, ev, two, x, d1, u)):
   match a0 t h:
     case Tr.Act.host{+w} Tuple{Tuple{+e, Tuple{+g, _}}, _} h0:
-      (Unit{}, (%Equal.sym(S.Cpu, d1, d, e) : Pl.Hops(rest, a, q, ev, two, x, _, u); (%Equal.sym(Mm.Buffers, u, w, g) : Pl.Hops(rest, a, q, ev, two, x, d, _); h0)))
+      (Unit{}, (%Equal.sym(S.Cpu, d1, d, e) : Hs.Hops(rest, a, q, ak, ev, two, x, _, u); (%Equal.sym(Mm.Buffers, u, w, g) : Hs.Hops(rest, a, q, ak, ev, two, x, d, _); h0)))
     case Tr.Act.bulk{+d3, +w} Tuple{Tuple{+e, Tuple{+g, _}}, _} h0:
-      (Unit{}, (%Equal.sym(S.Cpu, d1, d3, e) : Pl.Hops(rest, a, q, ev, two, x, _, u); (%Equal.sym(Mm.Buffers, u, w, g) : Pl.Hops(rest, a, q, ev, two, x, d3, _); h0)))
+      (Unit{}, (%Equal.sym(S.Cpu, d1, d3, e) : Hs.Hops(rest, a, q, ak, ev, two, x, _, u); (%Equal.sym(Mm.Buffers, u, w, g) : Hs.Hops(rest, a, q, ak, ev, two, x, d3, _); h0)))
     case Tr.Act.turn{} +t0 Tuple{+d2, Tuple{+w, Inl{Tuple{+i, k}}}}:
-      (Pp.plain(q, two, d, v, d2, w, i), hops.turn(rest, a, q, ev, two, x, d, v, d1, u, gs, d2, w, t0, inside.step(q, two, d, v, d2, w, i), k))
+      (Pp.plain(q, ak, two, d, v, d2, w, i), hops.turn(rest, a, q, ak, ev, two, x, d, v, d1, u, gs, d2, w, t0, inside.step(q, ak, two, d, v, d2, w, i), k))
     case Tr.Act.turn{} _ Tuple{+d2, Tuple{+w, Inr{Tuple{+how, Tuple{+y, Tuple{+c, Tuple{Tuple{+k, g}, _}}}}}}}:
-      Empty.absurd(Gc.And(Gc.Alt(Dp.Plain(two, d, v), Tu.Traps(two, d, v)), Pl.Hops(rest, a, q, ev, two, x, d1, u)), no.jump(x, q, ev, how, y, c, z, k, g))
+      Empty.absurd(Gc.And(Gc.Alt(Dp.Plain(two, d, v), Tu.Traps(two, d, v)), Hs.Hops(rest, a, q, ak, ev, two, x, d1, u)), no.jump(x, q, ev, how, y, c, z, k, g))
 
 def SaysTo(+a: Tr.Act, +rest: Acts(), +old: Nat, +waits: Bool, +q: Ck.Rule, +ps: Bl.Spots(), +two: Nat, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers) -> Data:
   Gc.And(Sy.Step.says(a, Sy.Is.old(old), Sy.Is.more(rest), waits, q, two, d, v, d1, u), Gc.And(Sy.Places.same(ps, v, u), Hp.Ex(Bool, b => Gc.And(Sy.Waits(a, waits, v, u, b), Sy.Says(rest, Nat.sub(old, 1n), b, q, ps, two, d1, u)))))
@@ -244,15 +244,15 @@ def step(+a0: Tr.Act, +rest: Acts(), +old: Nat, +p: Dw.Part, +waits: Bool, +q: C
   last(a0, rest, old, p, waits, b, q, d, v, d1, u, gs, e, y, ks, H, f, z, t, k, n, o, h1, s1, g, w, s2, counted(a0, rest, waits, Dw.Part.two(p), d, v, d1, u, b, w, c), m1, m2, ih(b))
 
 # LEMMA. y: the end of the way, where the word 0 is 0
-def ran(as: Acts(), +old: Nat, +p: Dw.Part, +waits: Bool, +q: Ck.Rule, +a: Wk.Aim, +ev: I.Env, +x: Hs.Spot, +d: S.Cpu, +v: Mm.Buffers, +e: S.Cpu, +y: Mm.Buffers, +hs: N.Halfs(), +f: {Dw.call.of(p) == False{} : Bool}, +i: Quiet(x, ev), +z: S.Control.is(y, 0, 0), +n: {hs == Nil{} : N.Halfs()},
-  t: Tr.Track(as, Dw.Part.two(p), d, v, e, y, hs), h: Pl.Hops(as, a, q, ev, Dw.Part.two(p), x, d, v), s: Sy.Says(as, old, waits, q, Pj.Places(p), Dw.Part.two(p), d, v), c: Wy.Counted(as, waits, Dw.Part.two(p), d, v), m: Pl.Arrays(as, Dw.Part.two(p), d, v)) -> Goes(as, old, p, waits, d, v, e, y):
+def ran(as: Acts(), +old: Nat, +p: Dw.Part, +waits: Bool, +q: Ck.Rule, +ak: Mo.Asks, +a: Wk.Aim, +ev: I.Env, +x: Hs.Spot, +d: S.Cpu, +v: Mm.Buffers, +e: S.Cpu, +y: Mm.Buffers, +hs: N.Halfs(), +f: {Dw.call.of(p) == False{} : Bool}, +i: Quiet(x, ev), +z: S.Control.is(y, 0, 0), +n: {hs == Nil{} : N.Halfs()},
+  t: Tr.Track(as, Dw.Part.two(p), d, v, e, y, hs), h: Hs.Hops(as, a, q, ak, ev, Dw.Part.two(p), x, d, v), s: Sy.Says(as, old, waits, q, Pj.Places(p), Dw.Part.two(p), d, v), c: Wy.Counted(as, waits, Dw.Part.two(p), d, v), m: Pl.Arrays(as, Dw.Part.two(p), d, v)) -> Goes(as, old, p, waits, d, v, e, y):
   match as t h s c m:
     case Nil{} Tuple{r, Tuple{g, _}} _ _ _ _:
       (waits, (r, (g, {==})))
     case Con{+a0, +rest} Tuple{+d1, Tuple{+u, Tuple{+gs, Tuple{+ks, Tuple{+t0, Tuple{+j, +k}}}}}} h0 s0 c0 m0:
-      step(a0, rest, old, p, waits, q, d, v, d1, u, gs, e, y, ks, Pl.Hops(rest, a, q, ev, Dw.Part.two(p), x, d1, u), f, z, t0, k, fst.none(gs, ks, cat.none(gs, ks, Equal.trans(N.Halfs(), Nil{}, hs, Tr.Cat(gs, ks), Equal.sym(N.Halfs(), hs, Nil{}, n), j))), hops.to(a0, rest, a, q, ev, Dw.Part.two(p), x, i, d, v, d1, u, gs, t0, h0),
+      step(a0, rest, old, p, waits, q, d, v, d1, u, gs, e, y, ks, Hs.Hops(rest, a, q, ak, ev, Dw.Part.two(p), x, d1, u), f, z, t0, k, fst.none(gs, ks, cat.none(gs, ks, Equal.trans(N.Halfs(), Nil{}, hs, Tr.Cat(gs, ks), Equal.sym(N.Halfs(), hs, Nil{}, n), j))), hops.to(a0, rest, a, q, ak, ev, Dw.Part.two(p), x, i, d, v, d1, u, gs, t0, h0),
         says.to(a0, rest, old, waits, q, Pj.Places(p), Dw.Part.two(p), d, v, d1, u, gs, t0, s0), counts.to(a0, rest, waits, Dw.Part.two(p), d, v, d1, u, gs, t0, c0), arrays.to(a0, rest, Dw.Part.two(p), d, v, d1, u, gs, t0, m0),
-        +b => h1 => s1 => c1 => m1 => ran(rest, Nat.sub(old, 1n), p, b, q, a, ev, x, d1, u, e, y, ks, f, i, z, snd.none(gs, ks, cat.none(gs, ks, Equal.trans(N.Halfs(), Nil{}, hs, Tr.Cat(gs, ks), Equal.sym(N.Halfs(), hs, Nil{}, n), j))), k, h1, s1, c1, m1))
+        +b => h1 => s1 => c1 => m1 => ran(rest, Nat.sub(old, 1n), p, b, q, ak, a, ev, x, d1, u, e, y, ks, f, i, z, snd.none(gs, ks, cat.none(gs, ks, Equal.trans(N.Halfs(), Nil{}, hs, Tr.Cat(gs, ks), Equal.sym(N.Halfs(), hs, Nil{}, n), j))), k, h1, s1, c1, m1))
 
 # Whether an answer waits at its end
 # ----------------------------------
