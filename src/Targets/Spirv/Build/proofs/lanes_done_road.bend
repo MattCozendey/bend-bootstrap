@@ -58,7 +58,7 @@ def input.on(-P: B.Later(), -Q: B.Later(), c: Carry(P, Q), xs: Md.Bytes(), +z: S
 
 def Given(-P: B.Later(), +d: B.Driver, +x: Maybe<&2, Nat>, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers) -> Type:
   Sigma<U32, a => Sigma<U32, n => Sigma<Mm.Buffers, w =>
-    Gc.And(Gc.And(S.Yes(U32.is_lt(0, a)), B.Asked(u, a, n)), Gc.And({Sv.Spirv.grow(u, a, n, x, B.Driver.most(d)) == Some{w} : Maybe<&2, Mm.Buffers>}, B.Count.zero(w))) & P(True{})(o)(xs)(z)(B.Served(w))>>>
+    Gc.And(Gc.And(Gc.And(S.Yes(U32.is_lt(0, a)), B.Whole(u, a)), B.Asked(u, a, n)), Gc.And({Sv.Spirv.grow(u, a, n, x, B.Driver.most(d)) == Some{w} : Maybe<&2, Mm.Buffers>}, B.Count.zero(w))) & P(True{})(o)(xs)(z)(B.Served(w))>>>
 
 def given.on(-P: B.Later(), -Q: B.Later(), c: Carry(P, Q), +d: B.Driver, +x: Maybe<&2, Nat>, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, h: Given(P, d, x, o, xs, z, u)) -> Given(Q, d, x, o, xs, z, u):
   (+a, +n, +w, good, p) = h

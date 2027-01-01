@@ -75,7 +75,7 @@ def parts.one(+ks: H.Spots(), +ns: H.Spots(), +rs: H.Spots(), +m: H.Mem(), +k: H
 
 def parts(+l: Nat, +y: Rt.Layout, +k: H.Mem(), +ks: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +m: H.Mem(), h: Nw.Stay(Nw.Lane.others(l, y, S.Cells{k, ks, ns, ss}), m, k)) -> Parts(ks, ns, m, k):
   match h:
-    case Tuple{e, more}:
+    case Tuple{e, Tuple{_, more}}:
       +rs = S.Spaces.spans(P.Lanes.less(ss, l), y)
       parts.one(ks, ns, rs, m, k, e, split(ks, List.append(&2, Gc.Spot, ns, rs), m, k, more))
 

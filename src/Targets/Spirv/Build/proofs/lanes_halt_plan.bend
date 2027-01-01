@@ -67,7 +67,7 @@ def nears(+y: Rt.Layout, +start: Nat, +lim: Nat, +base: Nat, +od: Nat, +hp: Nat,
       +nh = Hn.near.up(hp, Nat.add(Rt.Layout.spare(y), lim), hl, nw)
       +nl = Hn.near.up(lim, Nat.add(Rt.Layout.spare(y), lim), L.le.up(Rt.Layout.spare(y), lim), nw)
       (nh, ((%Equal.sym(Nat, l, lim, el) : Mn.Near(_); nl), (Hn.near.up(start, hp, Hi.fit.le(new, start, hp, fn), nh), (nl, no))))
-    case Tuple{_, Inr{Tuple{_, Tuple{+sl, Tuple{+ol, Tuple{_, Tuple{_, Tuple{+hs, +se}}}}}}}}:
+    case Tuple{_, Inr{Tuple{_, Tuple{+sl, Tuple{+ol, Tuple{_, Tuple{_, Tuple{+hs, Tuple{+se, _}}}}}}}}}:
       +nk = Hn.near.up(Nat.add(Rt.Layout.spare(y), l), end, se, ne)
       +nl = Hn.near.up(l, Nat.add(Rt.Layout.spare(y), l), L.le.up(Rt.Layout.spare(y), l), nk)
       +no = Hn.near.up(od, l, ol, nl)

@@ -121,6 +121,26 @@ def Passes(j: Nat, +n: U32, +x: Me.St, +y: Me.St) -> Data:
     case 1n+i:
       Hp.Ex(Me.St, z => Gc.And(Pass(n, x, z), Passes(i, n, z, y)))
 
+# the lane is on a walk of several passes: to its parked place (10) or back from it (11), or over the frames that are there, to find its entries (12). Such a pass is no turn
+def Walks(+x: Me.St) -> Data:
+  Gc.Alt(Var(x, G.Stage(), 10), Gc.Alt(Var(x, G.Stage(), 11), Var(x, G.Stage(), 12)))
+
+# j passes from x to y, and none of them is a turn
+def Between(j: Nat, +n: U32, +x: Me.St, +y: Me.St) -> Data:
+  match j:
+    case 0n:
+      {x == y : Me.St}
+    case 1n+i:
+      Hp.Ex(Me.St, z => Gc.And(Gc.And(Walks(x), Pass(n, x, z)), Between(i, n, z, y)))
+
+# j passes from x to y, where only the first one may be a turn
+def Turns(j: Nat, +n: U32, +x: Me.St, +y: Me.St) -> Data:
+  match j:
+    case 0n:
+      {x == y : Me.St}
+    case 1n+i:
+      Hp.Ex(Me.St, z => Gc.And(Pass(n, x, z), Between(i, n, z, y)))
+
 # the loop has ended
 def Stopped(+n: U32, +x: Me.St) -> Data:
   {Me.Exp.eval(Pa.Test(), n, C.St.vs(x), C.St.bs(x)) == Some{0} : Maybe<&2, U32>}
@@ -176,12 +196,16 @@ def Known(+h: Here, +x: Me.St) -> Data:
   Gc.And(Holds(Fixed.code(), Here.n(h), x), Gc.And(Stays(Words.code(Here.l(h)), Here.n(h), x), Gc.And(Var(x, G.Bank(), N.Other(Turn.r(Here.t(h)))),
     Gc.And(Var(x, G.Vars(), Gr.U(M.Turn.w(Here.t(h)))), {List.length(&2, U32, C.St.vs(x)) == List.length(&2, U32, M.Vars(Here.d(h))) : Nat}))))
 
+# only in the mode many a stop is wanted that need not come at once, and need not be the last one
+def Wishing(+x: Me.St) -> Data:
+  Gc.Alt(Var(x, G.Mode(), G.Mode.many()), Gc.Alt(Var(x, G.Wish(), 0), Var(x, G.Wish(), 2)))
+
 # the first lane offers calls only with pieces, wants a stop and pushes frames in time only with a checkpoint, and knows whether there are arrays. A lane that works for an offer has none
 def Wants(l: Nat, +two: Nat, +x: Me.St) -> Data:
   match l:
     case 0n:
       Gc.And(Gc.Alt(Var(x, G.Allowed(), 0), Var(x, G.Mode(), G.Mode.many())), Gc.And(Gc.Alt(Gc.And(Var(x, G.Wish(), 0), Var(x, G.Early.var(), 0)), Hp.Ex(U32, a => Gc.And(S.Link.is(C.St.bs(x), two, G.At.ground(), a), {U32.is_eq(a, 0) == False{} : Bool}))),
-        Gc.Alt({Me.Read(C.St.bs(x), 2, 0) == Some{0} : Maybe<&2, U32>}, Hp.Ex(U32, f => Gc.And(Var(x, G.Flat(), f), {U32.is_eq(f, 0) == False{} : Bool})))))
+        Gc.And(Gc.Alt({Me.Read(C.St.bs(x), 2, 0) == Some{0} : Maybe<&2, U32>}, Hp.Ex(U32, f => Gc.And(Var(x, G.Flat(), f), {U32.is_eq(f, 0) == False{} : Bool}))), Wishing(x))))
     case 1n+_:
       Gc.And(Var(x, G.Wish(), 0), Var(x, G.Flat(), 0))
 
@@ -275,7 +299,7 @@ def Body.far(+i: Maybe<&2, N.Far>, t: N.Turn, +l: Nat, +a: S.All, +cs: S.Cells, 
     case N.Turn{+g, +q, +s, +r, +e, +w}:
       Gc.And(N.Others.now.far(i, N.Turn{g, q, s, r, e, w}, 1n+l, a, N.All.tasks(a), cs, bs, p, k, c), Gc.And(Gc.And(Gc.And(N.Boards.now(l, bs, N.Prog.two(g), r, e, N.All.tasks(a)), N.Lines(l, 0n, bs, N.Prog.two(g), r, e)), N.Boards.pages(Nat.sub(l, 1n), bs, N.Prog.two(g), r, e, cs, p, k, c)),
         Gc.And(Gc.And(N.Mode.now(bs, N.Prog.two(g), r, e, N.All.tasks(a), l, m), Gc.And(N.Done.mode(N.All.tasks(a), m), Gc.And(N.New.now(bs, N.Prog.two(g), m), N.Asked.now(bs, N.Prog.two(g), m)))), Gc.And(N.Memory.now(g, q, cs, bs, m, N.All.check(a)),
-          Gc.And(Gc.And(Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.epoch(), e), N.Root.now(bs, N.Prog.two(g))), Gc.And(N.Root.idle(g, N.All.tasks(a), cs, bs), N.Echo.first(1n, bs, N.Prog.two(g), r))), Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.mode(), m), Gc.And(N.Pieces.are(bs, N.Prog.two(g), m, p, k, c, cs), S.Yes(U32.is_lt(e, 4294967294)))))))))
+          Gc.And(Gc.And(Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.epoch(), e), N.Root.now(bs, N.Prog.two(g))), Gc.And(N.Root.idle(g, N.All.tasks(a), cs, bs), N.Echo.first(1n, bs, N.Prog.two(g), r))), Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.mode(), m), Gc.And(N.Pieces.are(bs, N.Prog.two(g), m, p, k, c, cs), S.Yes(U32.is_lt(e, N.Epoch.top(m, N.All.check(a)))))))))))
 
 def Body(t: N.Turn, +l: Nat, +a: S.All, +cs: S.Cells, +bs: Mm.Buffers, +m: U32, +p: U32, +k: U32, +c: U32) -> Data:
   Body.far(None{}, t, l, a, cs, bs, m, p, k, c)
@@ -301,7 +325,7 @@ def Root.new(+g: N.Prog, +q: Ss.Fix, +e: U32, +a: S.All, +bs: Mm.Buffers) -> Dat
 
 # as N.Root.stood, for the first lane that did not write its board yet
 def Root.stood.far(+i: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +e: U32, +a: S.All, +cs: S.Cells, +bs: Mm.Buffers) -> Data:
-  Hp.Ex(Nat, b => Gc.And(N.Others.past(N.Prog.layout(g), b, cs), Gc.Alt(Hp.Ex(Ss.Call, c => Gc.And({N.All.halt(a) == N.Alone(c, N.All.check(a)) : S.All}, Gc.And(Hp.Ex(Mm.Buffers, v => Gc.And(S.View.of(bs, 0n, N.Prog.two(g), v), N.Halts.first.far(i, g, q, c, N.All.check(a), b, cs, v))), S.Link.is(bs, N.Prog.two(g), G.At.mode(), G.Mode.stop())))),
+  Hp.Ex(Nat, b => Gc.And(N.Others.stood(N.Prog.layout(g), b, cs), Gc.Alt(Hp.Ex(Ss.Call, c => Gc.And({N.All.halt(a) == N.Alone(c, N.All.check(a)) : S.All}, Gc.And(Hp.Ex(Mm.Buffers, v => Gc.And(S.View.of(bs, 0n, N.Prog.two(g), v), N.Halts.first.far(i, g, q, c, N.All.check(a), b, cs, v))), S.Link.is(bs, N.Prog.two(g), G.At.mode(), G.Mode.stop())))),
     Hp.Ex(Ss.Call, c => Gc.And({S.All.back(a) == N.Alone(c, None{}) : S.All}, Gc.And({N.All.check(a) == Some{c} : Maybe<&2, Ss.Call>}, Gc.And(N.Root.aside.far(i, g, q, U32.inc(e), c, b, bs), S.Link.is(bs, N.Prog.two(g), G.At.mode(), G.Mode.off()))))))))
 
 # as N.Mid.off
@@ -311,7 +335,7 @@ def Open.off.far(+i: Maybe<&2, N.Far>, t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, 
       Hp.Ex(S.Cells, cs => Hp.Ex(U32, p => Hp.Ex(U32, k => Hp.Ex(U32, c =>
         Gc.And(N.Others.now(N.Turn{g, q, s, r, e, w}, 1n+l, a, S.Tasks.rest(N.All.tasks(a)), cs, bs, p, k, c), Gc.And(Gc.And(N.Read.now(N.Turn{g, q, s, r, e, w}, 1n+l, w0, N.All.tasks(a), bs), Gc.And(N.Deal.now(N.Turn{g, q, s, r, e, w}, 1n+l, w0, N.All.tasks(a), cs, bs), N.Old.pieces(bs, N.Prog.two(g), N.Other(r), p, k, c, cs))),
           Gc.And(Either.lane(l, Root.stood.far(i, g, q, e, a, cs, bs), Gc.And(N.Root.stood.far(i, g, q, r, e, a, cs, bs), Gc.And(Gc.And(N.Boards.known(Nat.sub(l, 1n), bs, N.Prog.two(g), r, e), N.Board.quiet(bs, N.Prog.two(g), r, U32.inc(e), 0n)), N.Firsts(bs, N.Prog.two(g), r, U32.inc(e), w, 0, 0, 0, 0)))),
-            Gc.And(Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.epoch(), U32.inc(e)), N.Root.now(bs, N.Prog.two(g))), Gc.And(N.Banks.now(bs, N.Prog.two(g), r, l, w), Gc.And(S.Yes(U32.is_lt(e, 4294967294)), S.Yes(U32.is_lt(U32.inc(e), 4294967294))))))))))))
+            Gc.And(Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.epoch(), U32.inc(e)), N.Root.now(bs, N.Prog.two(g))), Gc.And(N.Banks.now(bs, N.Prog.two(g), r, l, w), Gc.And(S.Yes(U32.is_lt(e, 4294967294)), S.Yes(U32.is_lt(U32.inc(e), N.Epoch.end()))))))))))))
 
 def Open.off(t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers) -> Data:
   Open.off.far(None{}, t, l, w0, a, bs)
@@ -322,7 +346,7 @@ def Open.stop.far(+i: Maybe<&2, N.Far>, t: N.Turn, +l: Nat, +w0: Nat, +a: S.All,
     case N.Turn{+g, +q, +s, +r, +e, +w}:
       Gc.And(Hp.Ex(Ss.Call, c => Hp.Ex(Maybe<&2, Ss.Call>, ck => Gc.And({a == N.Alone(c, ck) : S.All}, Hp.Ex(Mm.Buffers, v => Gc.And(S.View.of(bs, 0n, N.Prog.two(g), v), N.Halts.at.far(i, g, q, c, ck, v)))))),
         Gc.And(N.Lanes.now(Nat.sub(N.Lanes.most(), 1n), N.Turn{g, q, s, r, e, w}, g, e, 1n+l, Nil{}, Nil{}, S.Cells{Nil{}, Nil{}, Nil{}, Nil{}}, bs, 0, 0, 0), Gc.And(N.Boards.quiet(l, bs, N.Prog.two(g), r, e),
-          Gc.And(Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.epoch(), e), N.Root.now(bs, N.Prog.two(g))), Gc.And(Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.mode(), G.Mode.stop()), S.Yes(U32.is_lt(e, 4294967294))),
+          Gc.And(Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.epoch(), e), N.Root.now(bs, N.Prog.two(g))), Gc.And(Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.mode(), G.Mode.stop()), S.Yes(U32.is_lt(e, N.Epoch.end()))),
             Gc.And(Gc.And(N.Firsts(bs, N.Prog.two(g), N.Other(r), e, w0, G.Mode.stop(), 0, 0, 0), N.Boards.quiet(w0, bs, N.Prog.two(g), N.Other(r), e)), Gc.And(N.Said.first(l, N.Firsts(bs, N.Prog.two(g), r, e, w, G.Mode.stop(), 0, 0, 0)), N.Banks.now(bs, N.Prog.two(g), r, l, w))))))))
 
 def Open.stop(t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers) -> Data:
@@ -463,9 +487,9 @@ def OneOf(-A: Type, -B: Type) -> Type:
 def Goal(+h: Here, +y: Me.St) -> Type:
   OneOf(Works(h, y), Over(h, y))
 
-# one pass or more, and then the lane works on, or it is done
+# one pass or more, of which only the first one may be a turn, and then the lane works on, or it is done
 def Goes(+h: Here, +x: Me.St) -> Type:
-  Sigma<&2, &1, Nat, j => Sigma<&2, &1, Me.St, y => Passes(1n+j, Here.n(h), x, y) & Goal(h, y)>>
+  Sigma<&2, &1, Nat, j => Sigma<&2, &1, Me.St, y => Turns(1n+j, Here.n(h), x, y) & Goal(h, y)>>
 
 # LAW, open. The end of a lane gives the state.
 def End.law() -> Type:

@@ -457,11 +457,67 @@ J14 (Turns.law) Arrives at the next call and Ends at an end before it (lanes_tur
             (Goes.over), never by Flow steps to a state (Goes), and the text did not say so.
        Who gives it: next of seen/sim_rkit.bend (the two states that it has hold one frame above those of c), and block.there of seen_law/lane_law.bend (a block starts on the frames of c).
     Judged: seen/sim_rcall 2519, seen/sim_reval 2480, kept_ends 1314, lanes_road_law 3820, lanes_kept_next 1776, lanes_next_way 988 found, 0 refused, 0 unknown. seen_law/lane_law and lanes_kept_rule: the 17 and 20 defs that were refused before, no other.
+ J29 Goal of lanes_kept_rule.bend (kept: what a run from a call may come to, with the rule kept): LESS IS SAID when there are fewer than b steps.
+    old  the run has too few steps, and n < b
+    new  n < b
+       Why  kept goes through the run that keeps the rule. That run goes through a mark twice (O1), so it can have too few steps where the run itself has enough. No counterexample for the functions of the runtime: it is only that nothing proves it, and nothing uses it.
+            Kept.next.law, the only user, has b <= n, so it never takes this case. Block.law of lanes_block.bend is as before.
+    With it, and no main law: the run of seen_law/sim_spec.bend begins where no mark may be (Fn.at), as the walk of checked_leg.bend does. fn.run, wd.run, go.run, trap.of, trap.at, leg.hits, begins, start, rt.law and bl.law of seen_law ask that the function has no mark (as O2).
+       Who gives it: LEMMA block.no of seen_law/marks.bend (new) for a block of a program for lanes, and the names of eval, apply, call and done.
+    Judged: lanes_kept_rule 12473, lanes_kept_next 1776, lanes_road_law 3820 found, 0 refused, 0 unknown.
+ J21 Fits of src/Compiler/Runtime/proofs/lane_collect.bend and Space.fit of lanes_state.bend (where the cells and the registers of a lane are): MORE IS SAID of a lane with the room at the end of its old space.
+    new  the old space ends before the memory of the lane does (top <= end). The form of the nursery said it already.
+       Why  N.Regs.ends asks it of each lane at its call, and nothing gave it after a collection that leaves the lane its room.
+       Who gives it: the end of a collection (fits.of of lane_back.bend, from Topped: top <= hp); all else does not change top, and the memory only grows.
+    Judged: lane_law 11740, lanes_kept_rule 12473, lanes_next_done 4303, lanes_halt_* lanes_shows_* lanes_stands_* lanes_enter_* in one book 6739, alone_law lanes_joins_law lanes_road_law and 10 more in one book 18477 found, 0 refused, 0 unknown.
  J30 Stops of lanes_turns.bend, so Ends of Turns.law and of Road.law (proofs only, nothing in frozen/; the program did not change): MORE IS SAID of the place where a helper gives up.
     old  case None{}: Gives.up(two, z, u), the machine is before an instruction of an array at which a helper gives up
     new  Gc.And(Gives.up(two, z, u), N.Above(z)): and its depth there is not 0
     Why  A walk has to know that the lane is in its call still, and Clear says it only behind each turn but the last. It is no part of Clear.last(None{}): that is also for the end r of the run, where the return makes the depth 0.
     Is it true: the instruction is one that the run of Native comes to before its next call or its end, and only the return at the depth 1 makes the depth 0. Open until Turns.law is proven.
+ J32 The state at the call where a lane began (Lane.goes.far, Lane.comes.far, Lane.gathers.far of lanes_now.bend; with it Solo of lanes_first.bend, Walk of lanes_solo_call.bend, At.start of lanes_next_call.bend): MORE IS SAID.
+    old  no scan is open there
+    new  no scan is open there, and control has the size of one slice (Calls.in of lanes_now.bend)
+       Why  Stands of the walk asks for the size of control at the call. The state had it only for the buffers of now, and the host's answers in between do not say that they leave the size.
+       Who gives it: each maker has the view of the slice at the call (Qr.size of lanes_quits_run.bend), or Buffers.fit; the stores of a turn leave all sizes (after.size of stores.bend).
+    J30 needs no text: that the program has few blocks for its start is LEMMA few of lanes_here_slice.bend, from Loaded and few of lanes_few.bend.
+ J31 Kr.Rule of lanes_kept_rule.bend (Wd of kept_here.bend, the rule of a lane from a call to the next one), so Road.law, Next.law and Meets.law: MORE IS SAID. Proofs only, nothing in frozen/; the program did not change.
+    old  a lane loads and stores no word below its first one and no word behind its piece, and stores in no shown cell. The words between its nursery (with its spare words) and its old space were allowed for both.
+    new  these words are not loaded and not stored either. In the run of the collector (low_seen.bend, wide_seen.bend) a place that is shut is no longer loaded; a shown cell may be loaded as before, by a block and not by the collector.
+    Why  The first lane has other things in this span, and the heap of its own words (Ts of kept_here.bend) did not name it. So Cells.own for a turn of its walk did not follow: another lane may change these words, and the rule said that the lane may read them.
+         By the text of the collector: its gaps register is 0 and its slide register is the old space for a lane in an epoch (Place of lane_collect.bend, words 6 and 12), so it works in the nursery and from the old space on.
+    Who gives it: the proofs of the collector, seen_col and seen_far. Given of plain_lane_collected.bend says also that the old space does not move down; collect.of has the same places before and after.
+    Judged: low_seen 1070, wide_seen 1209, seen_col/plain_lane_enter 5740, seen_far/plain_lane_enter 6031, kept_here 1046, seen_law/lane_law 12347, seen_law/lanes_block 1663, lanes_kept_rule 12495, lanes_kept_next 1780, lanes_road_law 3828, lanes_next_turn 3513,
+         lanes_meets 3323, lanes_here_state 3269, lanes_since_flag 1279 found, 0 refused, 0 unknown.
+ J33 Kr.Rule of lanes_kept_rule.bend once more, and so Road.law, Next.law and Meets.law: MORE IS SAID, in the same way as J31. Proofs only, nothing in frozen/; the program did not change.
+    old  the words between the watched frames of a lane and its nursery could be loaded and stored.
+    new  they are not loaded and not stored. First of kept_here.bend is this span. It is empty for a lane whose nursery starts where its frames end.
+    Why  The places of a state (N.Spaces.order) say only that the frames end at or before the nursery. For a first lane that was stopped, the nursery starts behind its old words and the pieces of the helpers are in front of it. A helper may change these words, so the rule must not let the first lane read them.
+    Who gives it: the proofs of the collector as before. Kin of low_seen.bend has the start of the nursery as one parameter more.
+    Judged: kept_here with low_seen and wide_seen 2086, the 17 files of seen_col and seen_far that change 4604 and 6279, seen_law/lane_law with seen_law/up and lanes_block 13187, lanes_kept_rule with lanes_kept_next, lanes_road_law and lanes_meets 14331 found, 0 refused, 0 unknown.
+ J34 Alone of lanes_turns.bend (each turn of a way but the one to the next call), so Turns.law, Road.law and Next.law: MORE IS SAID. Proofs only, nothing in frozen/; the program did not change.
+    old  the machine behind the turn is at no start of a function of the program, or the turn came back from a collection
+    new  the same, and in the first case Unsure: the turn was no jump that is sure (Tr.Jumps(False)), or the machine behind it is not at the depth 1, or the turn trapped
+       Why  A lane knows of its jump only the instruction: a goto_one, or a jump with the mark. The laws said that a value for a frame comes by such a jump, and not that such a jump comes to the start of a function.
+            So Meets.law could not be used for a jump, as it asks for Enters.
+       Is it true: by reading. Op.mark of Build/group.bend marks only a jump to a function of a def, and N.Fns has these. A goto_one at the depth 1 goes to the function of a frame, or back from a collection. Below the first function of the call,
+            the code of the runtime has jumps of its own. A jump to a code that is not there stops with a 6. Open until Turns.law is proven.
+ J33 Kr.Rule of lanes_kept_rule.bend once more, and so Road.law, Next.law and Meets.law: MORE IS SAID, in the same way as J31. Proofs only, nothing in frozen/; the program did not change.
+    old  the words between the watched frames of a lane and its nursery could be loaded and stored.
+    new  they are not loaded and not stored. First of kept_here.bend is this span. It is empty for a lane whose nursery starts where its frames end.
+    Why  The places of a state (N.Spaces.order) say only that the frames end at or before the nursery. For a first lane that was stopped, the nursery starts behind its old words and the pieces of the helpers are in front of it. A helper may change these words, so the rule must not let the first lane read them.
+    Who gives it: the proofs of the collector as before. Kin of low_seen.bend has the start of the nursery as one parameter more.
+    Judged: kept_here with low_seen and wide_seen 2086, the 17 files of seen_col and seen_far that change 4604 and 6279, seen_law/lane_law with seen_law/up and lanes_block 13187, lanes_kept_rule with lanes_kept_next, lanes_road_law and lanes_meets 14331 found, 0 refused, 0 unknown.
+J35 Kr.Rule of lanes_kept_rule.bend once more, and so Road.law, Next.law and Meets.law: MORE IS SAID, in the same way as J31 and J33. Proofs only, nothing in frozen/; the program did not change.
+    old  a lane could load the word 0 of its buffer.
+    new  it never loads it. It may still store it: a turn with no memory left does that. A store of one byte reads its word first, so it counts as a load: no byte store touches the word 0.
+         Ok of src/Compiler/Native/proofs/checked.bend has Past0(marks, x); Byte.ok and State.byte are new and State.put.of uses them. Put.ok, Puts.ok and State.store stay. marks is True only for the rules of a lane, so every rule without marks says what it said.
+    Why  The word 0 is the result of a turn, and all lanes store it. Under the old rule a lane could read what another lane had stored there, so the walk of the lane alone and its walk among the others could differ.
+    Who gives it: the proofs of the collector and of the code as before: the nursery of a lane starts at 1 or later, the cells it sees lie behind, and past.hp of own_seen.bend gives it for a word behind the heap.
+         The ruled_* files were written again with handover/tools/ruled/gen.py (fix.py and touch.py have the byte store as its own case).
+    Judged: the files of Compiler 3164, touch with ruled_cells 3045, ruled_ins_step 7610, Machine 1639, the folder noted 8122, seen 4401 and 4338, seen_col 4608, seen_col with seen_far 6289, kept_here with kept_ends and lane_* 11982, seen_far with seen_law 12368, the lanes_* files that use them 19982, 4055 and 3515, and lanes_kept_rule with lanes_kept_next, lanes_road_law and lanes_meets 14346 found, 0 refused, 0 unknown.
+         ruled_ins_walk with ruled_ins_turns: 8691 found, 14 refused; the same 14 are refused without this change (the arity of a call or jump, and led.on, steps, trap.walk, ends.trap that use it).
+
  J40 Vars.may of src/Targets/Spirv/Machine/proofs/host/rule.bend, the rule of the guarded steps, so Follow.law and the ruled lemmas of Link (proofs only, nothing in frozen/; the program did not change): ONE MORE CLAUSE, Counts.
     old  a turn is at no mark with cells, leaves no cell half moved, and touches only the words of the memory that the rule allows
     new  and Counts(vs, u): a turn that may read the answer (may_answer.bend) writes the word 34, how many pages the memory has, only when the word 38, how many pages the arrays have, is below 65536. Behind a question for the arrays
@@ -472,6 +528,15 @@ J14 (Turns.law) Arrives at the next call and Ends at an end before it (lanes_tur
     Who gives it: put.tells of Link/proofs/ruled_grow.bend (the program writes 34 behind a question for the memory, and 38 behind one for the arrays). FirstTurns of rule.bend asks for Tells now: the turn that begins the run in a
          ruled Boot needs tells.word (38 is below 65536) or tells.counted (the turn does not write 34).
     Judged: rule 1645, ruled_grow 3130, lanes_follow_any 2714, touch with ruled_ins_step and ruled_cells 7684 found, 0 refused, 0 unknown.
+ J36 Root.stood.far of lanes_now.bend and of lanes_lane.bend says Others.stood in place of Others.past: also old(y) <= b, and N.Shown.real of the shown cells (each has a word and is behind the start of the old space).
+    Why: in the state off a helper goes on in its call, and its value may name a shown cell. The state said only 4 <= a of such a cell, and the walk needs 32 <= a (Lc.Past). A shown cell at the word 4 was not shut out.
+    Who gives it: the turn of the first lane that stops the others has both (Check.kept says Shown.real, held.old of lanes_ground_turn.bend says old(y) <= b; without a checkpoint nothing is shown and b is old(y)). Rest keeps it: LEMMA others of lanes_rest_off_stood.bend.
+ J37 The first case of Goal of lanes_kept_next.bend and lanes_kept_rule.bend (so Kept.next.law), and so Road.law, First.law, Meets.law, Next.law (Found), He.At and Wrong of lanes_solo_near.bend: MORE IS SAID. Proofs only, nothing in the compiler.
+    old  Ss.Ends.wrong of the step of c: a run of c is wrong at some time
+    new  Goal: Wn.Block(x, c) of wrong_near.bend: the step of c is wrong, or Flow comes to a wrong step in the block of c and took no frame below c. The laws over more blocks: Mt.Near(x, c), the lane comes from c by n blocks to a call d with Block(x, d)
+    Why  the old case is true in a good state of a helper: its run goes on behind the value of its call beside, in the frame of the offer, and there the other value is the hole (opq), on which a match is wrong. So the laws said nothing for a helper,
+         and Goes.law and Behind.law could not use them.
+    Proven again with the new text: seen/, seen_law/lane_law.bend (open.law), kept_ends.bend, lanes_kept_rule.bend. Mt.near.ends gives the old case back, for a lane with no hole (V.Never).
  J41 Starts of src/Targets/Spirv/Build/proofs/lanes_follow.bend, a premise of Follow.law (proofs only, nothing in frozen/; the program did not change): ONE MORE PART, Paged.
     old  the status is 0, the code is there and its word 4 is two, and the lane is like itself
     new  and Paged(host, two, v): the numbers of the words of a slice fit in 32 bits, and the memory has a whole number of pages, below 65536. With a host the arrays have one too; without a host there is an array buffer
@@ -516,6 +581,8 @@ X4 (layer x2, lanes_x2.bend) One.like, Held. Before: after a dispatch of the fir
 L. WHAT REST.LAW ASKS (src/Targets/Spirv/Build/proofs/lanes_rest.bend)
  L1 Told.links, the links that a turn under Rest.law must not write: LESS IS ASKED, so the law gets stronger. 88 (count) is out, as 87 (full) already is: no clause of the state names it, only the own lane reads it.
     Why  Behind a collection the turn adds 1 to the link 88 of its own lane. So Links.miss of its links could not hold, and Rest.law could not be used for a lane that fails there (Settles.law of lanes_fails_law).
+ L2 Told.links without 89 (short): LESS IS ASKED, as in L1. No clause of Body.far, Reads, Others or Mode.now names it. Only the question to the host does (Question.open, Question.now), and Rest.law does not conclude that: each owner proves it.
+    Why  Without room the first lane writes 1 in its link 89 (G.Short), so Rest.law could not be used for that turn (Shows.law).
 M. THE LANES THAT HAVE NO WORK, WHEN THE PROGRAM IS ALONE (src/Targets/Spirv/Build/proofs/lanes_now.bend, lanes_rest_all.bend, lanes_rest_boards.bend, lanes_rest_whole.bend)
  M1 N.Mode.now, in each mode but the one with many lanes: MORE IS SAID.
     old  are_one(ts) & has(lanes ts, 0) & Boards.quiet(o, e)
@@ -573,6 +640,40 @@ T. THE LAST CALL OF A TURN (src/Targets/Spirv/Build/proofs). Done.law was false 
     Why  Nothing said that the program is in buffer 3: put there a jump to itself, and no road goes on. Nor that the word 34 is right, that w <= 64, or that the buffers have whole pages: the word 34 := 65535 makes Br.Came false.
          With a free driver, xs was any list: one input of 2^32 - 1 bytes needs more than 65535 pages, and a free driver has no end with the status 5. T1 was the other reason.
     Br.Done.law of lanes_boots.bend is false in the same ways, but for the free driver. Only `last` of lanes_boots_last.bend takes it, and nothing takes that, so both are out of the chain and are as they were.
+ T3 Br.Pages.near, Br.Pages.said, Br.Memory.near, Br.Grown, Br.Road.pages (lanes_boots.bend): MORE IS SAID of the sizes behind the other dispatch and behind an answer. Road.law, Host.law and the Near of all roads take it.
+    1. Pages.near and Pages.said say that the word y for the pages of the memory is less than 65536, beside that the memory has U32.mul(y, 16384) words.
+       Why  Counterexample: the memory has p pages, and the other dispatch leaves the word y = p + 2^18. U32.mul(y, 16384) is p * 16384 again, so the old Near held. But Grow.put compares with y: it does not ask for the pages that an input of more than p pages needs. The machine then asks the
+            host to write the input behind the end of the memory. The host has no such words (Spirv.put is None), and Road.input is false.
+    2. Memory.near and Grown say that a buffer that got longer has whole pages, less than 65536 of them (Sized: the size is as before, or Whole).
+       Why  A buffer of 65535 pages and one word more kept the old text. The next question for pages there has no answer with less than 65536 pages.
+    3. Road.pages says that the buffer that the program asks pages for has whole pages (Whole). Host.law gives Pages.said for the buffer 2 too, and Boots says nothing of its size.
+       Who gives it: N.Pages.are of the state. Early.pages of lanes_solo.bend is as it was: it is for the memory, and there Memory says it.
+ T4 Br.Near (lanes_boots.bend) and So.Near (lanes_solo.bend): MORE IS SAID of the pages behind the other dispatch. Every road (Br.Road, So.Way, So.Early) goes on from such buffers, so the roads have more to go on.
+    1. The word 34, the pages of the memory.
+       old  Pages.near: it is the true number, or it is as it was. (As it was: also when the memory got longer.)
+       new  Memory.pages: it is the true number; or it is as it was, and the memory is as long as it was, for a reason (Told.all: the first lane did not ask for itself, or the answer was not more than the word 34. So.Near has no reason);
+            or it is as it was, and it says more pages than the memory has (Over).
+       Why  Counterexample: a free driver. The memory has p pages, the other dispatch lets it grow to 2p and leaves the word 34 at p. The machine asks for p + 1 pages, which are there, and the free driver says no. The road then ends with the status 5, and Road.at does not allow it.
+       True The start of a dispatch writes the word 34 when the first lane asked for itself and the answer is more (Owner.start of Machine/group.bend). No one else lets the memory grow between two turns of the first lane.
+    2. Grown: a buffer that is not the same has the same size as before, and its first words. Old: it may be longer (Sized). The word 38, the pages of the arrays, was allowed to keep its old number there, with the same counterexample.
+    3. A road that waits for an answer (keep = True): the memory is as long as it was. Old: nothing of its size.
+    Who gives it: lanes_boots_start (Memory.stays), lanes_boots_near, and At of lanes_boots_loop.bend, which now says that the first lane does not ask for itself behind the start of a dispatch (Moded).
+ T5 Takes.law, First.law, Said.law and Asks.law (lanes_done_parts.bend, open): the form of all four, Way.
+    1. waits is a parameter of Way. It is True in Takes.law and First.law: the host has just answered.
+       Why  Counterexample: behind the answer for an input the first instruction of Turn.out is `move Reg.answer() -> local 0`. So the first turn reads the word 4 of control, and Says with waits = False allows no turn to read it.
+    2. A premise: no two answers of the host are side by side (Single of lanes_ways.bend). With it the way says that the program reads true counts of pages (Counted). Without it that is false: the memory gets longer while an answer waits, and the program writes the old number.
+    3. MORE IS SAID: which turn comes next at a mark (Cells of lanes_ways.bend, for both modules), and that the bytes of a question or an input are behind the base of the first lane, or there are none (Past): the start of a dispatch writes the spare word in front of it.
+T6 N.Check.told (lanes_now.bend), B.Arrives (lanes_boots.bend), Ca.Space (lanes_solo_call.bend): MORE IS SAID of the last word before the nursery of the first lane (word 2046, N.Spare.kept). Where the mode is neither many nor stop it is 24.
+    Why  A collection reads this word (Watch.most of Compiler/Runtime/lanes.bend): it is how many frames the collection keeps. The state said only that it is 24 or less. So the run of the lane without others, which has 24 there, and the real one could keep another number of frames, and then they are not the same run. Done.law could not be proven from that.
+    What The state of a dispatch without a checkpoint says it, and the place where the first lane comes to a call alone, in both modules. With a checkpoint (modes many and stop) nothing is said, for the word is 0 there.
+         The program did not change. It writes 24 there already: Top of Machine/group.bend, the way home, and the first image.
+    New  Spares (lanes_ground_turn.bend) is a premise of Turn.law, Keeps.law and Memory.law: a turn of the lane leaves this word as it is when there is no checkpoint. Premise spare of lanes_first.bend (first, state, works): the first image has it.
+         N.Lane.others (lanes_now.bend) has this word too: what a turn of a lane leaves as it is (N.Stay). So each law that gives N.Stay also says that no block writes the word, in both modules.
+T7 B.Ran (lanes_boots.bend), what the variables of the machine say behind a turn: LESS IS SAID.
+    old  the machine runs on, the status is 0 and there was a turn more; or Run is 0, and then the status is not 0 or there was no turn more
+    now  the same first case; or Run is 0, and nothing more
+    Why  Counterexample: the operation `host` writes its own number as the status and stops. The number can be 0, and the dispatch can have turns left. Then the machine stops, and the next dispatch goes on. The old text said that this can not be, and no check of a program asks it.
+    Who uses it: nobody used the part that is gone (lanes_boots_loop, lanes_solo_early, lanes_solo_on, lanes_solo_turns). lane_group.bend makes the new text. The program did not change.
 
 X4, more (layer x2) One.like has the cases Word.said, Word.next and Unused: when the host has said "ready", the word 1 is 1 and control is as `Unused` says.
 X5 (layer x2) First. Before: First held Rest.one, all that is left of the turn. Now it holds Way and Fixed.enough, how the module came here, and rest of lanes_x2_rest.bend makes the other from it. Asked has the status 6 too, with Stuck: a program whose turn ends with no result.
@@ -623,6 +724,37 @@ W. THE WAYS IN WHICH A LANE DECIDES (src/Targets/Spirv/Build/proofs/lanes_lane.b
  W6 B.Came (lanes_boots.bend) for the first module (plain): MORE IS SAID of the way to the call. Before: some turns may come between the call and the place where the lane is. Now: none, only one answer of the host, and no turn reads what it wrote (Mute). For the lanes the text means the same.
     Why  Each step of a way of the first module is one turn, and the way ends at the call itself. With turns between them the last call of the turn of the program could be passed, and no law says what comes behind it.
          The host gives memory that nobody asked for only when the lanes want it (Break.grown), and the first module has no lanes.
+ W7 Behind.law (lanes_call_law.bend, open): the result is Stands OR Over; before it was Stands.
+    Why  Counterexample: a way that ends at Call.done. Stands says since W4 that the turn is not over (Live).
+    Held Call.law needs only what the two have in common (Stood of lanes_solo_call.bend).
+ W8 Turns.law (lanes_turns.bend, open): Again, in the result, says MORE: no return from a collection came before this one on the way to the next call (Never(b1)). Before, it spoke of the last return only.
+    Why  The state at a return is known only there. A lane that comes back from a collection begins a new walk at once, so each return must be known, not only the last one.
+    Held Rt.collect makes room for the words that the function asked for, so the function does not collect twice at one call.
+ W9 Road.law (lanes_road.bend, a lemma of lanes_road_law.bend) and its premise Done.law: MORE IS SAID. Call and End say the collections on the way (Ways: none, or one, and how the lane stood behind it), and End says why the run ended (Why: Flow is stuck there, or there is no memory).
+    Why  A lane without watched frames goes on from the place behind a collection, and the status 6 of the first module means that Flow is stuck. Turns.law and Kept.next.law say both, and Road.law forgot them.
+ W10 N.Inside and N.Passes (lanes_now.bend), so also Next.law, Turn.law and each state with a walk. FALSE TEXT. Before: behind each turn of the walk the machine is not at the depth 0 (Above). Now: Above, or the machine is at the depth 0 and
+         the next instruction is a load, a test whether two words are the same, or the status for the host (Within.call, Exits).
+    Why  Counterexample: a program that needs more memory than the driver gives. Rt.collect then returns the status 5 at the depth 1. The machine comes to the depth 0 and makes two loads and some tests (Turn.out of src/Targets/Spirv/Link/impl.bend)
+         before the host reads the status. A dispatch can end between these turns with the status 0, and the lane is then in no state. A program that is stuck (status 6) does the same.
+    Held First.law (lanes_meets.bend): none of these instructions calls a function, so no walk goes from there to the start of a function (exit.not of lanes_over_run.bend).
+
+W11 Ca.Next.law of lanes_solo_call.bend (open), by the walk behind a call (Walk, Stays) and by Alone.
+    a) The walk of the first module is Goes: N.Within.go in place of N.Since, and no scan is open at its two ends. MORE IS KNOWN for the law, and the state gives it: the first module makes no turn in bulk and comes to no function of the program between two calls. Stays says
+       N.Rests in place of N.Above: LESS IS ASKED (the last turns of a run, as in W10).
+    b) Ri.Blind (lanes_rides.bend): MORE IS SAID of a turn. It touches none of the words 1 and 46 to 49 of control either. They are for the host: it counts in them in the real buffers, and the model has 0 there. True by may_loose (../../Machine/proofs).
+    c) Each turn of the walk says that it is Blind (Unseen), so that the same walk can be made on buffers where the host wrote these words.
+
+ W12 M.Right of lanes_main.bend, Ca.Next.law of lanes_solo_call.bend (open) and Behind.law of lanes_call_law.bend (open): ONE MORE PREMISE, Bo.Bound of lanes_bound.bend: the state says no limit, or the program stays in the limit that it says
+      (at most l words live in the turn, no block asks for more than m0, and the driver has the memory for it: Bo.Limited). FALSE TEXT of Next.law and of each law that has M.Right and gives a state again.
+    Why  Counterexample: the limit with l = 0 and m0 = 0, and a program that builds a long list. The registers of the first lane leave the limit at a collection, and the state of the next call says that they are in it (Root.limits of lanes_now.bend).
+         V.Right says only that the program does not go wrong.
+    Who gives it: Legal of lanes_x2_laws.bend. X.Limited of lanes_x2.bend (a clause of Source, so of Fixed.fine) has the same limit for the whole session. Bound.law there is the one new open premise.
+    Moved Limited, Lives and Ends from lanes_solo_enough.bend, and Leaves from lanes_x2_reserve.bend, to lanes_bound.bend, with the same text.
+ W13 Keeps.law of lanes_limit.bend: NEW, open. The registers of the first lane have the limit again at the next call (no checkpoint). One law for the module of one lane and for that of many.
+    Why  Nothing said it. Next.law of the first module needs it, and so does each way of lanes_lane.bend by which the first lane comes to a call.
+ W14 Code.there of lanes_boots.bend (in the premises of Boots.law, of Ca.Next.law and of Behind.law): ONE MORE FACT of the program in buffer 3: its word 4 is two, the words of two frames (Me.Read(bs, 3, 4) == Some{Gr.U(two)}).
+    Why  Given of lanes_turns.bend (Buffers.fit) asks for it at each call, and nothing said it for the module of one lane. In the module of many M.Fits said it.
+    Who gives it: lanes_x2_code.bend proves it for each linked program (made of lanes_x2_word.bend). No new open premise.
 
 O. LEMMAS THAT DO NOT HOLD AT A MARK (rt 11 and rt 12, the scan and the slide). No main law and nothing in frozen/ changed, and the program did not change.
  O1 kept and kept.if of src/Compiler/Runtime/proofs/own_kept.bend. Before: the checked run is not wrong. Now: the checked run is not Bad, so it is not wrong and has not too few steps.
@@ -666,3 +798,71 @@ G. WHAT A LANE DID WHEN IT SHOWS ITS CALLS BEHIND A JUMP (src/Targets/Spirv/Buil
     jump and call: two more premises, that the function is not rt 11 or rt 12 and that no collection is half done (Done). Done holds behind them too (JumpDone, CallDone).
     Why  Counterexample: the word at pc is the mark of the scan or of the slide (189), and a collection is half done. Then the rule does the whole scan or slide in one step (Mk.Sure.Step), and the next place is not pc + d with the same state.
     Who gives it: the callers in ruled_ins.bend and its parts know that the collection is done. A call of rt 11 or rt 12 has a step of its own there.
+ O9 Word.next of lanes_x2.bend (the state of the first module after a dispatch, in One.like of Held): MORE IS SAID in the question case. In no frozen law text by name; First.host.law (open) has it as a premise, through Held.
+    new  the word 1 of the real control is 0, so the module that asks goes on itself.
+    Why  Counterexample: status 7, word 3 = 1, word 49 = 1, the words 47 and 48 kept, and word 1 = 5. Wa.Asked leaves the word 1 free, so Held was true of it. The host answers 7 with a dispatch, which takes the module by the word 1, and there is no module 5: the run is bad.
+    Who gives it: LEMMA left of lanes_x2_once.bend (same.if). The module asks only when the word of the next module is 0 (Wa.Is.asking).
+ O10 Ways.law of lanes_ways.bend (open: a statement without a proof, and a premise of the files of the runtime; nothing in frozen/). THREE PREMISES MORE, AND MORE IS SAID.
+    Premises  a) The rule q has marks (Marked). Counterexample without it: with Rule.all the run of Native goes through the plain code of Rt.scan on a heap that is not right and ends, and the lane makes the turns with the cells there, which do something else (scan_apart.bend).
+              b) Md.Plain(most) is False, as in Follow.law.  c) group: which module goes on behind the steps that the lane has made. It is a choice, and both are allowed.
+    Each aim  The way has no more turns than Marks * FnBound(nf, fs). The first turn behind `as` is at no mark or is the one with the cells (group), or it is the plain one unless a cell is half moved (no group).
+    On wish   (Want) The lane comes to no start of the functions fns when the run of Native does not (Alone.run; Clear as in Turns.law). For the first lane, when no two answers of the host come side by side: a turn that reads how many pages there are finds the true number, and the
+              word 34 never says too many. Counterexample without Single: the program asks, the host answers q1, and while this answer waits the memory grows unasked to q2; then the program writes q1 in the word 34.
+    The oks   For the first lane, when the host gives what it has (Gives): Fair of Compiler/Native/proofs/checked_grows.bend, at each grow of k pages in a state with pg, also inside calls: a no comes only when most < pg + 2k. It is 2k and not k, since the host may have given pages
+              that the program has not counted yet. An aim at Rt.ensure would say nothing: it is only called, and an aim is a function that comes by a jump.
+    Who pays: FACT way of lanes_runs.bend has the premise that the run of Native keeps a rule with marks (Kept, in Made), and with it ends.along, allocs.along and first.along. The checked runs of Rt.done, Rt.alloc and Rt.run give it. OPEN.
+
+H. THE NUMBER OF THE EPOCH (src/Targets/Spirv/Build/proofs). The program did not change.
+ H1 N.Body, N.Stop.body, N.Mid.off, N.Halts.body (lanes_now.bend), and L.Body, L.Open.off, L.Open.stop (lanes_lane.bend), Root.quiet (lanes_boots.bend): MORE IS SAID.
+    old  e < 4294967294, and after a stop also inc(e) < 4294967294
+    new  between two stops e < Epoch.top(mode, checkpoint): 4294967288 with pieces, 4294967289 with a checkpoint and no pieces, 4294967292 without one. In a stop e < 4294967292, and Epoch.stops says the tight bound for each value of At.last, and that the
+         checkpoint is still there.
+    Why  Works.law has to give Epoch.few of the next turn: inc(e2) < 4294967294, where e2 can be inc(e). The old state says only inc(e) < 4294967294, so with e = 4294967292 a stop was allowed in the text and Works.law was false.
+         The machine makes no pieces from 4294967288 on (Pieces.most of group.bend), and after that a turn has at most three more stops.
+    Who gives it: a turn that keeps the mode and the checkpoint passes it on. Halts.law and the turns that change the mode show it, with the lemmas of lanes_epoch_top.bend.
+Q. WHAT THE LANES TOUCH IN A DISPATCH OF THE STOP BETWEEN TWO CALLS (src/Targets/Spirv/Build/proofs, proofs only). The program did not change.
+ Q1 Apart.law and Word.law of lanes_boots_turn.bend are GONE, and First.law gives their part (First.own). Boots.turn keeps its text.
+    old  from B.Boots alone: no two of the lanes touch one word (Apart.law), and nobody writes the word 1 of control (Word.law)
+    now  First.law also gives: all that the first lane touches is in its part of the deal (the program, the arrays, the memory and its own words of control). The other lanes have LAW share of lanes_idle_share.bend. LEMMA each joins both to no race.
+    Why  As they stood they said it for the first lane from B.Boots without M.Right. So they were about a program that goes wrong, and nothing bounds what its instructions touch. Found by reading, not by a closed term.
+ Q2 First.law of lanes_boots_turn.bend and Call.law of lanes_boots_mids.bend take M.Rights twice (Twice): one for the run, and one for what the run touches. It is the same fact; a function can be used once only.
+    Who gives it: LEMMA right of lanes_x2_legal.bend makes M.Right as often as it is asked.
+ Q3 Call.law of lanes_boots_mids.bend also says that the passes from the first turn on, and the last code, stay in the first lane's part of the deal.
+    Who gives it: lanes_call_law.bend, from the open Call.stay.law there, which is about the lane from the turn of the call on.
+ Q4 B.Turned and B.Looked of lanes_boots.bend also say which words of control the turn and the look for forks touch (Touching). Boots.law has to show it with each turn.
+
+R. THE PASSES BETWEEN TWO STATES OF A LANE (src/Targets/Spirv/Build/proofs, proofs only). The program did not change.
+ R1 L.Goes of lanes_lane.bend, which Turn.law of each kind, Back.law and Resume.law give: MORE IS SAID.
+    old  some passes, and then the lane works on, or it is done
+    now  the same, and each pass after the first one starts at the Stage 10, 11 or 12 (the way to the parked place, the way back, the walk over the frames for the entries). So only the first one may be a turn.
+    Why  Call.stay.law of lanes_call_law.bend says what the lane touches in all its passes. Of a turn between two states nothing was known.
+    Who gives it: with one pass there is nothing to show, and the term is as before. Turn.law of learns and parks, and Back.law, have the stage of their passes already.
+    LEMMA turns of lanes_lane_proof.bend: these passes are passes (L.Passes).
+X11 lanes_x2.bend, X.Work: before a dispatch (said = True) the state also says how it came (X.Heard): the buffers that the last dispatch left, with the same S.All, and the answer of the host to them. Why: with a free driver a dispatch must not end with the status 5. The walk of the first lane keeps the answers of the host, and nothing said that a "no" of a free driver means more than the most pages. L.Answer is now X.Given, L.Turn.s is X.Turn.s.
+X12 lanes_x2_laws.bend, Memory.law (new): with a free driver no dispatch ends with the status 5. Works.law needs it: X.Asked.by lets the status 5 stand only for a driver that is not free, and nothing below said so. It was a part of Works.law before, without a name. Works.law follows from it and Turns.law of lanes_x2_down.bend (the laws of the lanes).
+X14 N.Unread of lanes_now.bend (proofs only; part of the state, nothing in frozen/): MORE IS SAID.
+    new  when an answer of the host waits for the program, no other question is there (N.Unasked): the status is 0, or that of the walk
+    Why  The first lane also asks for pages of its own, after its turns (Owner.end). Its request writes the words 3 and 4. Were an answer waiting there that no turn has read, the host would put the answer to this request in its place, and the walk of the program would show an answer that its question cannot have. So Works.host.law (X2) did not follow from the state. The program never does it: each dispatch of a lane that works has one turn at least, and that turn reads the answer. Ended.Answer already had this premise (no answer waits, or the words stay); now these words have the status with them.
+
+S. OFFERS THAT HAVE NO CALL BESIDE (src/Targets/Spirv/Build/proofs, proofs only). The program did not change.
+ S1 S.Offer.fine of lanes_state.bend, what the state says of the offer of an entry or of a task: ONE CASE MORE. With it Lc.Shows.law can hold.
+    old  the code of the frame f comes to the call b beside it
+    new  that (S.Offer.comes), or the offer is blank (S.Offer.blank): the block of f is quiet and comes to no call beside, and b is a fixed value in its place (S.Offer.none)
+    Why  Counterexample to Shows.law with the old text (lanes_shows_blank.bend): the compiler sets the flag for the whole block of f, and with some values of f this block comes to no call beside. Show makes a record for it all the same,
+         and no entry of the state could speak of this record. A flag for each value is no way out: programs would lose forks.
+    Who gives it: LEMMA Quiet.choice of lanes_quiet_choice.bend says for each frame with the flag which case it is.
+ S2 Where the old fact was needed, the state keeps it: a task that waits for an offer (S.Point.suits), an entry whose call the lane makes itself (Phase.self), a value that is said (S.Said.one), and a helper behind the enter of its frame (S.Task.comes)
+    ask S.Offer.comes. A helper with a blank offer can only be at the enter of the frame, till it gives the offer up. lanes_blank.bend says what a blank offer cannot be.
+ S3 The steps of the tasks (lanes_tasks.bend, lanes_jump_tasks.bend): Waits.fine, Jump.waits and Jump.enters ask S.Offer.comes of their offer, and so does the case "at the enter" of Own.low. MORE IS ASKED of who waits or enters.
+    Who gives it: the walk of the lane, which has come to the call beside.
+ S4 Wrong of lanes_wrong.bend and Own.real of lanes_offer_real.bend: Wrong says also that the offer comes to its call. Own.real says of the work of a helper only that the frame of its offer waits in the program or in the work for a real
+    offer (Waited of lanes_live.bend), and with S.Offer.comes that gives the old text (waited.real). Real and Right are as before.
+ S5 Point.went and Entries.open of lanes_went.bend: the case of a helper that comes from the enter to its call beside says S.Offer.comes too, and the open offers of a task are S.Offer.fine. Rank is as before: a blank offer costs nothing
+    (lanes_costs.bend), as its helper does no step of Flow.
+
+ J42 Quits of src/Targets/Spirv/Build/proofs/lanes_quits.bend, where the machine is at the end of a run, in Turns.law (proofs only; the program did not change): MORE IS SAID.
+    old  at the end `ret` the machine is before a return with this status, in no call
+    new  the same, and the word 0 is 0 there
+    Why  Next.law counts the turn that does this return, and a walk goes on only from the word 0. The end comes from the machine after its steps, and there a question of the program may still be open: then the answer of the
+         host is one more step of the same way, and the end is behind it.
+    Who gives it: Turns.law. Who uses it: the step to the next call (Ca.Next.law).

@@ -84,8 +84,8 @@ def fit.up(+y: Rt.Layout, s: S.Space, +e: Nat, +nx: Nt.Wd, le: Gc.Le(N.Space.las
   match s le h:
     case S.Space{+start, +lim, +base, +old, Gc.Regs{+hp, +l, +from, +to, +top, _, +end, _}, S.Lay{+new, +olds}} le Tuple{b, Inl{(a, (c, (d, (f, g))))}}:
       (b, Inl{(a, (c, (d, (f, K.le.trans(top, end, e, g, le)))))})
-    case S.Space{+start, +lim, +base, +old, Gc.Regs{+hp, +l, +from, +to, +top, _, +end, _}, S.Lay{+new, +olds}} le Tuple{b, Inr{(a, (c, (d, (f, (g, (i, j))))))}}:
-      (b, Inr{(a, (c, (d, (f, (g, (i, K.le.trans(Nat.add(Rt.Layout.spare(y), l), end, e, j, le)))))))})
+    case S.Space{+start, +lim, +base, +old, Gc.Regs{+hp, +l, +from, +to, +top, _, +end, _}, S.Lay{+new, +olds}} +le Tuple{b, Inr{(a, (c, (d, (f, (g, (i, (j, z)))))))}}:
+      (b, Inr{(a, (c, (d, (f, (g, (i, (K.le.trans(Nat.add(Rt.Layout.spare(y), l), end, e, j, le), K.le.trans(top, end, e, z, le))))))))})
 
 def order.up(+y: Rt.Layout, s: S.Space, +e: Nat, +nx: Nt.Wd, h: Es.Order(y, s)) -> Es.Order(y, Grown(s, e, nx)):
   match s h:

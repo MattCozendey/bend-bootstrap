@@ -43,17 +43,34 @@ def Among(as: List<&2, Nat>, +x: Nat) -> Bool:
     case Con{a, rest}:
       Nat.is_eq(a, x) || Among(rest, x)
 
+# the word 0 is the result of a turn: a lane (marks) may store it, but it never loads it
+def Past0(marks: Bool, +x: Nat) -> Bool:
+  match marks:
+    case True{}:
+      Nat.is_le(1n, x)
+    case False{}:
+      True{}
+
+def Rule.past0(o: Rule, +x: Nat) -> Bool:
+  match o:
+    case Rule{_, _, _, _, _, marks}:
+      Past0(marks, x)
+
 # the word x may be loaded
 def Ok(o: Rule, +x: Nat) -> Bool:
   match o:
-    case Rule{lo, seen, off, _, _, _}:
-      (Nat.is_le(lo, x) && Bool.not(In(off, x))) || In(seen, x)
+    case Rule{lo, seen, off, _, _, marks}:
+      (Nat.is_le(lo, x) && (Past0(marks, x) && Bool.not(In(off, x)))) || In(seen, x)
 
 # the word x may be stored
 def Put.ok(o: Rule, +x: Nat) -> Bool:
   match o:
     case Rule{lo, _, off, shut, _, _}:
       Nat.is_le(lo, x) && (Bool.not(In(off, x)) && Bool.not(In(shut, x)))
+
+# one byte of the word x may be stored: the word is read first
+def Byte.ok(+o: Rule, +x: Nat) -> Bool:
+  Rule.past0(o, x) && Put.ok(o, x)
 
 # n words from a on
 def Puts.ok(+o: Rule, +a: Nat, n: Nat) -> Bool:
@@ -158,10 +175,14 @@ def State.test(+own9: Rule, +s: Nt.State, o: Nt.Test, x: Nt.Exp, y: Nt.Exp, +ls:
 def State.store(+own9: Rule, +s: Nt.State, +a: Nat, +w: Nt.Wd) -> Maybe<&2, Nt.State>:
   Bool.pick(Maybe<&2, Nt.State>, Put.ok(own9, a), Nt.State.store(s, a, w), None{})
 
+# the word at a gets w, which has one byte of its own
+def State.byte(+own9: Rule, +s: Nt.State, +a: Nat, +w: Nt.Wd) -> Maybe<&2, Nt.State>:
+  Bool.pick(Maybe<&2, Nt.State>, Byte.ok(own9, a), Nt.State.store(s, a, w), None{})
+
 def State.put.of(+own9: Rule, w: Maybe<&2, Nt.Wd>, +s: Nt.State, +a: Nat) -> Maybe<&2, Nt.State>:
   match w:
     case Some{+x}:
-      State.store(own9, s, a, x)
+      State.byte(own9, s, a, x)
     case None{}:
       None{}
 

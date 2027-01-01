@@ -66,7 +66,7 @@ def Root.but(t: N.Turn, +l: Nat, +a: S.All, +cs: S.Cells, +bs: Mm.Buffers, +m: U
   match t:
     case N.Turn{+g, +q, _, +r, +e, _}:
       Gc.And(Gc.And(N.Done.mode(N.All.tasks(a), m), N.Memory.now(g, q, cs, bs, m, N.All.check(a))), Gc.And(Gc.And(Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.epoch(), e), N.Root.now(bs, N.Prog.two(g))), Gc.And(Not.first(l, N.Root.idle(g, N.All.tasks(a), cs, bs)), Not.first(l, N.Echo.first(1n, bs, N.Prog.two(g), r)))),
-        Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.mode(), m), Gc.And(N.Pieces.are(bs, N.Prog.two(g), m, p, k, c, cs), S.Yes(U32.is_lt(e, 4294967294))))))
+        Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.mode(), m), Gc.And(N.Pieces.are(bs, N.Prog.two(g), m, p, k, c, cs), S.Yes(U32.is_lt(e, N.Epoch.top(m, N.All.check(a))))))))
 
 def Reads.but(t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +cs: S.Cells, +bs: Mm.Buffers, +m: U32, +p: U32, +k: U32, +c: U32) -> Data:
   match t:
@@ -208,7 +208,7 @@ def close(+i: Far(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd:
   re: Gc.And(Gc.And(N.Records.quiet(S.Tasks.wants(us), S.Said.ids(ss), bs), N.Noted(N.Numbers(S.All{us, ss, ck}), N.Cells.notes(cs))), Gc.And(N.Opens.now(N.Tasks.open(us), N.Turn{g, q, s, r, e, wd}, 1n+l, List.append(&2, Nat, S.Tasks.owns(us), S.Said.ids(ss)), bs), Gc.And(N.Flags.now(List.append(&2, Nat, S.Tasks.owns(us), N.Tasks.open(us)), N.Tasks.lefts(us), bs), N.Fresh.now(List.append(&2, Nat, S.Tasks.owns(us), N.Tasks.open(us)), N.Turn{g, q, s, r, e, wd}, 1n+l, S.Tasks.owns(us), bs)))),
   hd: Gc.And(Gc.And(N.Echo.now(N.Turn{g, q, s, r, e, wd}, 1n+l, N.Prog.two(g), bs, bs, N.Cells.notes(cs), us, S.Said.ids(ss)), N.Lanes.now(Nat.sub(N.Lanes.most(), 1n), N.Turn{g, q, s, r, e, wd}, g, e, 1n+l, us, S.Said.ids(ss), cs, bs, p, k, c)), Gc.And(N.Root.idle(g, us, cs, bs), N.Echo.first(1n, bs, N.Prog.two(g), r))),
   bo: Gc.And(Gc.And(N.Boards.now(l, bs, N.Prog.two(g), r, e, us), N.Lines(l, 0n, bs, N.Prog.two(g), r, e)), N.Boards.pages(Nat.sub(l, 1n), bs, N.Prog.two(g), r, e, cs, p, k, c)), me: Gc.And(N.Done.mode(us, G.Mode.many()), N.Memory.now(g, q, cs, bs, G.Mode.many(), ck)),
-  ro: Gc.And(Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.epoch(), e), N.Root.now(bs, N.Prog.two(g))), Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.mode(), G.Mode.many()), Gc.And(N.Pieces.are(bs, N.Prog.two(g), G.Mode.many(), p, k, c, cs), S.Yes(U32.is_lt(e, 4294967294))))),
+  ro: Gc.And(Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.epoch(), e), N.Root.now(bs, N.Prog.two(g))), Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.mode(), G.Mode.many()), Gc.And(N.Pieces.are(bs, N.Prog.two(g), G.Mode.many(), p, k, c, cs), S.Yes(U32.is_lt(e, N.Epoch.top(G.Mode.many(), ck)))))),
   rd: Gc.And(N.Read.now(N.Turn{g, q, s, r, e, wd}, 1n+l, w0, us, bs), Gc.And(N.Deal.now(N.Turn{g, q, s, r, e, wd}, 1n+l, w0, us, cs, bs), Gc.And(L.Heard.now(l, bs, N.Prog.two(g), wd, cs, G.Mode.many(), p, k, c), N.Read.pieces(bs, N.Prog.two(g), N.Other(r), p, k, c, cs)))), la: Gc.And(N.Said.first(l, N.Firsts(bs, N.Prog.two(g), r, e, wd, G.Mode.many(), p, k, c)), N.Banks.now(bs, N.Prog.two(g), r, l, wd))) ->
   L.Open.on.far(i, N.Turn{g, q, s, r, e, wd}, l, w0, S.All{us, ss, ck}, bs):
   match h1 re hd me ro rd:
@@ -235,7 +235,7 @@ def Off.but(t: N.Turn, +l: Nat, +w0: Nat, +ts: Re.Tasks(), +cs: S.Cells, +bs: Mm
     case N.Turn{+g, +q, +s, +r, +e, +w}:
       Gc.And(Gc.And(N.Read.now(N.Turn{g, q, s, r, e, w}, 1n+l, w0, ts, bs), Gc.And(N.Deal.now(N.Turn{g, q, s, r, e, w}, 1n+l, w0, ts, cs, bs), N.Old.pieces(bs, N.Prog.two(g), N.Other(r), p, k, c, cs))),
         Gc.And(Gc.And(Gc.And(N.Boards.known(Nat.sub(l, 1n), bs, N.Prog.two(g), r, e), N.Board.quiet(bs, N.Prog.two(g), r, U32.inc(e), 0n)), N.Firsts(bs, N.Prog.two(g), r, U32.inc(e), w, 0, 0, 0, 0)),
-          Gc.And(Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.epoch(), U32.inc(e)), N.Root.now(bs, N.Prog.two(g))), Gc.And(N.Banks.now(bs, N.Prog.two(g), r, l, w), Gc.And(S.Yes(U32.is_lt(e, 4294967294)), S.Yes(U32.is_lt(U32.inc(e), 4294967294)))))))
+          Gc.And(Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.epoch(), U32.inc(e)), N.Root.now(bs, N.Prog.two(g))), Gc.And(N.Banks.now(bs, N.Prog.two(g), r, l, w), Gc.And(S.Yes(U32.is_lt(e, 4294967294)), S.Yes(U32.is_lt(U32.inc(e), N.Epoch.end())))))))
 
 def Program(+i: Far(), t: N.Turn, +a: S.All, +cs: S.Cells, +bs: Mm.Buffers) -> Data:
   match t:

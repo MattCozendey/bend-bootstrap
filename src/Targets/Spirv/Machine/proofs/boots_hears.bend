@@ -109,9 +109,25 @@ def asks(k: Y.Ask, +two: Nat, +q: Bool, +r4: U32, +al: U32, +tw: U32, +sh: U32) 
     case Y.Ask.flat{}:
       {==}
 
+# the count al of the pages stays: the lane did not ask for itself, or the answer r4 is no more
+def Stays(+sh: U32, +r4: U32, +al: U32) -> Data:
+  Either<&2, &2, {U32.is_eq(sh, 2) == False{} : Bool}, {U32.is_lt(al, r4) == False{} : Bool}>
+
+# a2: the count after that
+def Pages.now(+sh: U32, +r4: U32, +al: U32, +a2: U32) -> Data:
+  Either<&2, &2, K.P2({a2 == al : U32}, Stays(sh, r4, al)), K.P2({U32.is_eq(sh, 2) == True{} : Bool}, {a2 == r4 : U32})>
+
+# no more pages than there are
+def less.no(b: Bool, h: {U32.is_ne(Me.Bit(b), 0) == False{} : Bool}) -> {b == False{} : Bool}:
+  match b:
+    case True{}:
+      h
+    case False{}:
+      {==}
+
 # after the answer for the program and the one for the lane itself
 def Heard(+c: Sh.Code, +two: Nat, +vs: Vs(), +bs: Mm.Buffers, +r4: U32, +al: U32, +tw: U32, +sh: U32, +i: U32, +j: U32) -> Data:
-  Sigma<&2, &2, Mm.Buffers, cs => Sigma<&2, &2, U32, a2 => Sigma<&2, &2, U32, s2 => K.P2({T.Code(c, 0, vs, bs) == Some{Me.St{vs, cs}} : Mst()}, K.P2(V.All(Words(r4, a2, tw, 0, s2), Rs(two), 0, cs), K.P2(K.P2({U32.is_eq(s2, 2) == False{} : Bool}, Either<&2, &2, {a2 == al : U32}, K.P2({U32.is_eq(sh, 2) == True{} : Bool}, {a2 == r4 : U32})>),
+  Sigma<&2, &2, Mm.Buffers, cs => Sigma<&2, &2, U32, a2 => Sigma<&2, &2, U32, s2 => K.P2({T.Code(c, 0, vs, bs) == Some{Me.St{vs, cs}} : Mst()}, K.P2(V.All(Words(r4, a2, tw, 0, s2), Rs(two), 0, cs), K.P2(K.P2({U32.is_eq(s2, 2) == False{} : Bool}, Pages.now(sh, r4, al, a2)),
     K.P2(R.Miss(Words(r4, a2, tw, 0, s2), Rs(two), 0, i, j), C.Kept(bs, cs, i, j)))))>>>
 
 def shorts.more(+two: Nat, +q: Bool, +vs: Vs(), +bs: Mm.Buffers, +r4: U32, +al: U32, +tw: U32, +sh: U32, +i: U32, +j: U32, +e: {T.Code(Shorts(), 0, vs, bs) == T.Code(More(), 0, vs, bs) : Mst()}, +eh: {U32.is_eq(sh, 2) == True{} : Bool}, h: Sigma<&2, &2, Mm.Buffers, cs => Ran(More(), two, q, vs, bs, cs, Words(r4, r4, tw, 0, 0), i, j)>) -> Heard(Shorts(), two, vs, bs, r4, al, tw, sh, i, j):
@@ -119,10 +135,10 @@ def shorts.more(+two: Nat, +q: Bool, +vs: Vs(), +bs: Mm.Buffers, +r4: U32, +al: 
     case Tuple{+cs, Tuple{+run, Tuple{+a, Tuple{+m, +k}}}}:
       (cs, (r4, (0, (Equal.trans(Mst(), T.Code(Shorts(), 0, vs, bs), T.Code(More(), 0, vs, bs), Some{Me.St{vs, cs}}, e, run), (a, (({==}, Inr{(eh, {==})}), (m, k)))))))
 
-def shorts.none(+two: Nat, +q: Bool, +vs: Vs(), +bs: Mm.Buffers, +r4: U32, +al: U32, +tw: U32, +sh: U32, +i: U32, +j: U32, +e: {T.Code(Shorts(), 0, vs, bs) == T.Code(None(), 0, vs, bs) : Mst()}, h: Sigma<&2, &2, Mm.Buffers, cs => Ran(None(), two, q, vs, bs, cs, Words(r4, al, tw, 0, 3), i, j)>) -> Heard(Shorts(), two, vs, bs, r4, al, tw, sh, i, j):
+def shorts.none(+two: Nat, +q: Bool, +vs: Vs(), +bs: Mm.Buffers, +r4: U32, +al: U32, +tw: U32, +sh: U32, +i: U32, +j: U32, +e: {T.Code(Shorts(), 0, vs, bs) == T.Code(None(), 0, vs, bs) : Mst()}, +no: {U32.is_lt(al, r4) == False{} : Bool}, h: Sigma<&2, &2, Mm.Buffers, cs => Ran(None(), two, q, vs, bs, cs, Words(r4, al, tw, 0, 3), i, j)>) -> Heard(Shorts(), two, vs, bs, r4, al, tw, sh, i, j):
   match h:
     case Tuple{+cs, Tuple{+run, Tuple{+a, Tuple{+m, +k}}}}:
-      (cs, (al, (3, (Equal.trans(Mst(), T.Code(Shorts(), 0, vs, bs), T.Code(None(), 0, vs, bs), Some{Me.St{vs, cs}}, e, run), (a, (({==}, Inl{{==}}), (m, k)))))))
+      (cs, (al, (3, (Equal.trans(Mst(), T.Code(Shorts(), 0, vs, bs), T.Code(None(), 0, vs, bs), Some{Me.St{vs, cs}}, e, run), (a, (({==}, Inl{({==}, Inr{no})}), (m, k)))))))
 
 def shorts.if(l: Bool, +two: Nat, +q: Bool, +vs: Vs(), +bs: Mm.Buffers, +r4: U32, +al: U32, +tw: U32, +sh: U32, +i: U32, +j: U32, +fi: A.Areas.fine(Rs(two)), +r: L.Room(vs), +ha: L.Has.all(V.Un(Facts(q), Rs(two)), vs), +aw: V.All(Words(r4, al, tw, 0, sh), Rs(two), 0, bs), +mi: R.Miss(Words(r4, al, tw, 0, sh), Rs(two), 0, i, j), +eh: {U32.is_eq(sh, 2) == True{} : Bool}, +el: {U32.is_ne(Me.Bit(U32.is_lt(al, r4)), 0) == l : Bool},
   +e: {T.Code(Shorts(), 0, vs, bs) == T.Code(Bool.pick(Sh.Code, U32.is_ne(Me.Bit(U32.is_lt(al, r4)), 0), More(), None()), 0, vs, bs) : Mst()}) -> Heard(Shorts(), two, vs, bs, r4, al, tw, sh, i, j):
@@ -130,7 +146,7 @@ def shorts.if(l: Bool, +two: Nat, +q: Bool, +vs: Vs(), +bs: Mm.Buffers, +r4: U32
     case True{}:
       shorts.more(two, q, vs, bs, r4, al, tw, sh, i, j, (%el : {T.Code(Shorts(), 0, vs, bs) == T.Code(Bool.pick(Sh.Code, _, More(), None()), 0, vs, bs) : Mst()}; e), eh, goes(More(), two, q, vs, bs, Words(r4, al, tw, 0, sh), Words(r4, r4, tw, 0, 0), i, j, fi, r, ha, aw, mi, {==}))
     case False{}:
-      shorts.none(two, q, vs, bs, r4, al, tw, sh, i, j, (%el : {T.Code(Shorts(), 0, vs, bs) == T.Code(Bool.pick(Sh.Code, _, More(), None()), 0, vs, bs) : Mst()}; e), goes(None(), two, q, vs, bs, Words(r4, al, tw, 0, sh), Words(r4, al, tw, 0, 3), i, j, fi, r, ha, aw, mi, {==}))
+      shorts.none(two, q, vs, bs, r4, al, tw, sh, i, j, (%el : {T.Code(Shorts(), 0, vs, bs) == T.Code(Bool.pick(Sh.Code, _, More(), None()), 0, vs, bs) : Mst()}; e), less.no(U32.is_lt(al, r4), el), goes(None(), two, q, vs, bs, Words(r4, al, tw, 0, sh), Words(r4, al, tw, 0, 3), i, j, fi, r, ha, aw, mi, {==}))
 
 def same(+c: Sh.Code, +d: Sh.Code, +two: Nat, +vs: Vs(), +bs: Mm.Buffers, +r4: U32, +al: U32, +tw: U32, +sh: U32, +i: U32, +j: U32, +e: {T.Code(c, 0, vs, bs) == T.Code(d, 0, vs, bs) : Mst()}, h: Heard(d, two, vs, bs, r4, al, tw, sh, i, j)) -> Heard(c, two, vs, bs, r4, al, tw, sh, i, j):
   match h:
@@ -144,7 +160,7 @@ def short.if(z: Bool, +two: Nat, +q: Bool, +vs: Vs(), +bs: Mm.Buffers, +r4: U32,
       same(Short(), Shorts(), two, vs, bs, r4, al, tw, sh, i, j, (%ez : {T.Code(Short(), 0, vs, bs) == T.Code(Bool.pick(Sh.Code, _, Shorts(), Ma.End()), 0, vs, bs) : Mst()}; e),
         shorts.if(U32.is_ne(Me.Bit(U32.is_lt(al, r4)), 0), two, q, vs, bs, r4, al, tw, sh, i, j, fi, r, ha, aw, mi, ez, {==}, T.ask(Ma.Lt(G.Reg(G.Pages.all()), Sh.Exp.at{0, G.K(4)}), More(), None(), 0, Nil{}, vs, Facts(q), Words(r4, al, tw, 0, sh), bs, Rs(two), 0, A.Num{Me.Bit(U32.is_lt(al, r4))}, r, fi, sure(two, q, vs, Words(r4, al, tw, 0, sh), bs, ha, aw), {==})))
     case False{}:
-      (bs, (al, (sh, ((%ez : {T.Code(Short(), 0, vs, bs) == T.Code(Bool.pick(Sh.Code, _, Shorts(), Ma.End()), 0, vs, bs) : Mst()}; e), (aw, ((ez, Inl{{==}}), (mi, ({==}, {==}))))))))
+      (bs, (al, (sh, ((%ez : {T.Code(Short(), 0, vs, bs) == T.Code(Bool.pick(Sh.Code, _, Shorts(), Ma.End()), 0, vs, bs) : Mst()}; e), (aw, ((ez, Inl{({==}, Inl{ez})}), (mi, ({==}, {==}))))))))
 
 def short(+two: Nat, +q: Bool, +vs: Vs(), +bs: Mm.Buffers, +r4: U32, +al: U32, +tw: U32, +sh: U32, +i: U32, +j: U32, +fi: A.Areas.fine(Rs(two)), +r: L.Room(vs), +ha: L.Has.all(V.Un(Facts(q), Rs(two)), vs), +aw: V.All(Words(r4, al, tw, 0, sh), Rs(two), 0, bs), +mi: R.Miss(Words(r4, al, tw, 0, sh), Rs(two), 0, i, j)) -> Heard(Short(), two, vs, bs, r4, al, tw, sh, i, j):
   short.if(U32.is_eq(sh, 2), two, q, vs, bs, r4, al, tw, sh, i, j, fi, r, ha, aw, mi, {==}, Ws.when(Ma.Eq(G.M(G.K(G.At.short())), G.K(2)), Shorts(), 0, vs, bs, Me.Bit(U32.is_eq(sh, 2)), U32.is_eq(sh, 2),
@@ -184,7 +200,7 @@ def next(+a: Sh.Code, +b: Sh.Code, +vs: Vs(), +bs: Mm.Buffers, +cs: Mm.Buffers, 
 
 # WHAT IS IN CONTROL AFTER IT. a2, s2: the pages of the memory, and At.short
 def Told(+two: Nat, +vs: Vs(), +bs: Mm.Buffers, +k: Y.Ask, +r4: U32, +al: U32, +tw: U32, +sh: U32, +i: U32, +j: U32) -> Data:
-  Sigma<&2, &2, Mm.Buffers, cs => Sigma<&2, &2, U32, a2 => Sigma<&2, &2, U32, s2 => K.P2({T.Code(G.Owner.start(), 0, vs, bs) == Some{Me.St{Me.With(U32, vs, G.Allowed(), 0, 0), cs}} : Mst()}, K.P2(V.All(Words(r4, a2, Two(k, r4, tw), 0, s2), Rs(two), 0, cs), K.P2(K.P2({U32.is_eq(s2, 2) == False{} : Bool}, Either<&2, &2, {a2 == All(k, r4, al) : U32}, K.P2({U32.is_eq(sh, 2) == True{} : Bool}, {a2 == r4 : U32})>), C.Kept(bs, cs, i, j))))>>>
+  Sigma<&2, &2, Mm.Buffers, cs => Sigma<&2, &2, U32, a2 => Sigma<&2, &2, U32, s2 => K.P2({T.Code(G.Owner.start(), 0, vs, bs) == Some{Me.St{Me.With(U32, vs, G.Allowed(), 0, 0), cs}} : Mst()}, K.P2(V.All(Words(r4, a2, Two(k, r4, tw), 0, s2), Rs(two), 0, cs), K.P2(K.P2({U32.is_eq(s2, 2) == False{} : Bool}, Pages.now(sh, r4, All(k, r4, al), a2)), C.Kept(bs, cs, i, j))))>>>
 
 def told.of(+two: Nat, +q: Bool, +vs: Vs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +k: Y.Ask, +r4: U32, +al: U32, +tw: U32, +sh: U32, +i: U32, +j: U32, +fi: A.Areas.fine(Rs(two)), +r: L.Room(vs), +ha: L.Has.all(V.Un(Facts(q), Rs(two)), vs), +e: {T.Code(Y.Asks(), 0, vs, bs) == Some{Me.St{vs, cs}} : Mst()}, +kp: C.Kept(bs, cs, i, j), h: Heard(Short(), two, vs, cs, r4, All(k, r4, al), Two(k, r4, tw), sh, i, j)) -> Told(two, vs, bs, k, r4, al, tw, sh, i, j):
   match kp h:

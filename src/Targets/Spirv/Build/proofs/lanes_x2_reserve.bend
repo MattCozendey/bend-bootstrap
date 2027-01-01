@@ -32,6 +32,7 @@ import ../../proofs/layout_proof.bend as Lyt
 import ../../Model/impl.bend as Sv
 import ../../Link/proofs/boot.bend as Bt
 import ../../tuning.bend as Tune
+import ./lanes_bound.bend as Bo
 import ../../../../Shared/proofs/order_inc.bend as Oi
 import ../../../shared/proofs/word.bend as Wp
 import ../../../../Shared/proofs/nat.bend as Na
@@ -100,21 +101,13 @@ def Free() -> Nat:
 def free.is() -> {Nat.mul(16n, Nt.Page.words()) == Free() : Nat}:
   {==}
 
-# the limit q leaves 16 pages of the most that there are
-def Leaves(q: Gc.Lim, +max: Nat) -> Data:
-  match q:
-    case Gc.Lim.none{}:
-      Unit
-    case Gc.Lim.most{+l, +m}:
-      Gc.Le(Nat.add(Gc.Need.words(Tune.layout(), l, m), Nat.mul(16n, Nt.Page.words())), Nat.mul(max, Nt.Page.words()))
-
 def leaves.of(+y: Rt.Layout, +w: Nat, +r: Nat, +a: Nat, +f: Nat, +k: Nat, +z: Nat, big: Gc.Le(Ss.Need.words(w, r, k), z), few: Gc.Le(Gc.Need.fixed(y), a), le: Gc.Le(Nat.add(Nms.n178(), Nat.add(a, f)), k)) -> Gc.Le(Nat.add(Gc.Need.words(y, Nat.add(Nms.n36(), w), Nat.add(Nms.n35(), r)), f), z):
   L.lin([w, r, k, z, Gc.Need.fixed(y), a, f],
     L.P{L.P{L.P{L.P{L.C{Nms.n36()}, L.V{0n}}, L.P{L.P{L.C{Nms.n36()}, L.V{0n}}, L.P{L.P{L.C{Nms.n36()}, L.V{0n}}, L.C{0n}}}}, L.P{L.P{L.P{L.C{Nms.n35()}, L.V{1n}}, L.P{L.P{L.C{Nms.n35()}, L.V{1n}}, L.C{0n}}}, L.V{4n}}}, L.V{6n}}, L.V{3n},
     [L.F{L.P{L.P{L.V{0n}, L.P{L.V{0n}, L.P{L.V{0n}, L.C{0n}}}}, L.P{L.P{L.V{1n}, L.P{L.V{1n}, L.C{0n}}}, L.V{2n}}}, L.V{3n}}, L.F{L.V{4n}, L.V{5n}}, L.F{L.P{L.C{Nms.n178()}, L.P{L.V{5n}, L.V{6n}}}, L.V{2n}}], (big, (few, (le, Unit{}))), {==})
 
 # LAW room: what a run needs, with the larger constant, leaves the reserve
-def room(+w: Nat, +r: Nat, +max: Nat, big: Gc.Le(Ss.Need.words(w, r, Fixed()), Nat.mul(max, Nt.Page.words()))) -> Leaves(Rm.Bounds(w, r), max):
+def room(+w: Nat, +r: Nat, +max: Nat, big: Gc.Le(Ss.Need.words(w, r, Fixed()), Nat.mul(max, Nt.Page.words()))) -> Bo.Leaves(Rm.Bounds(w, r), max):
   leaves.of(Tune.layout(), w, r, U32.to_nat(1050000), Nat.mul(16n, Nt.Page.words()), Fixed(), Nat.mul(max, Nt.Page.words()), big, Lm.Memory.bound(Lyt.memory(Unit{})), fixed.le())
 
 # The host

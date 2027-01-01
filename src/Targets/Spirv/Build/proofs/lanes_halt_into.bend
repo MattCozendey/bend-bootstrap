@@ -284,7 +284,7 @@ def fits(+y: Rt.Layout, +ks: Spots(), +new: Spots(), +old: Spots(), +gs: Spots()
       +bb = {(%Equal.trans(Bool, Eq(l, lim), Eq(lim, lim), True{}, Equal.cong(Nat, Bool, n => Eq(n, lim), l, lim, el), K.eq.refl(lim)) : Behind(ks, old, gs, o, Top.of(_, hp, top), start, w); b) : Behind(ks, old, gs, o, top, start, w)}
       fits.at(y, ks, new, old, gs, start, lim, o, z, hp, l, top, end, next, w, hp, top, Inl{(el, ({==}, {==}))}, fn, hl, K.le.trans(hp, od, top, ho, dt), K.le.trans(z, od, top, zo, dt), te,
         K.le.trans(o, start, top, os, K.le.trans(start, hp, top, sh, K.le.trans(hp, od, top, ho, dt))), sh, wide, bb)
-    case Tuple{_, Inr{Tuple{+ne, Tuple{+sl, Tuple{_, Tuple{+en, Tuple{Tuple{_, Tuple{_, ag}}, Tuple{+hs, +se}}}}}}}}:
+    case Tuple{_, Inr{Tuple{+ne, Tuple{+sl, Tuple{_, Tuple{+en, Tuple{Tuple{_, Tuple{_, ag}}, Tuple{+hs, Tuple{+se, _}}}}}}}}}:
       +dt = aged.le(old, od, hp, Gc.Wd.place(from), ag)
       +so = K.le.trans(start, Nat.add(Rt.Layout.spare(y), lim), od, sl, sp)
       +st = K.le.trans(start, od, hp, so, dt)

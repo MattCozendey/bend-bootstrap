@@ -41,6 +41,8 @@ import ./lanes_solo_answer.bend as An
 import ./lanes_solo_on.bend as On
 import ./lanes_main.bend as Mn
 import ../../Model/proofs/pages.bend as Pg
+import ./lanes_slide_law.bend as Slw
+import ./lanes_scan_state.bend as Sst
 
 def Mu() -> Data:
   Maybe<&2, U32>
@@ -73,13 +75,16 @@ def same.of(g: N.Prog, +m: Ca.Words(), +x: S.Space, +e: Mm.Buffers, +w: Mm.Buffe
     case N.Prog{_, +n, +y, _, _, +ms} Tuple{+a, _} Tuple{r, t}:
       (Ca.real(y, B.One(m, x), e, w, Equal.cong(MB(), Mu(), d => W.Size.of(d), Mm.Buffers.at(w, 1), Mm.Buffers.at(e, 1), Equal.sym(MB(), Mm.Buffers.at(e, 1), Mm.Buffers.at(w, 1), a)), r), Se.cells.same(n, ms, e, w, B.One(m, x), a, t))
 
-def walk(+g: N.Prog, +c: Ss.Call, +m: Ca.Words(), +x: S.Space, +hs: N.Halfs(), +z: S.Cpu, +e: Mm.Buffers, +u: Mm.Buffers, +p: N.Break.puts(e, u, N.Prog.two(g)), +sv: N.Served(0n, e, u), +st: S.Control.is(e, 0, 4), h: Ca.Walk(g, c, m, x, hs, z, e)) -> Ca.Walk(g, c, m, x, hs, z, u):
-  (+x0, (+u0, (+k, (+j, (+la, (r, n)))))) = h
-  (x0, (u0, (k, (1n+j, (True{}, (r, Br.walk(j, False{}, la, 0n, g, S.Cpu.vars(x0, Gr.U(N.Prog.two(g))), u0, z, e, hs, u, True{}, p, Inl{(st, {==})}, sv, n)))))))
+def lim(+two: Nat, +f: A.Fits(two)) -> Sst.Lim(two):
+  Nm.fits.le(Nu.n32(), 99n+Sl.Slice.links(two), Sl.Slice.size(two), (%K.add.comm(Sl.Slice.links(two), 29n) : Gc.Le(Sl.Slice.links(two), _); K.le.add(Sl.Slice.links(two), 29n)), A.size.fits(two, f))
+
+def walk(+g: N.Prog, +fw: A.Fits(N.Prog.two(g)), +c: Ss.Call, +m: Ca.Words(), +x: S.Space, +hs: N.Halfs(), +z: S.Cpu, +e: Mm.Buffers, +u: Mm.Buffers, +p: N.Break.puts(e, u, N.Prog.two(g)), +sv: N.Served(0n, e, u), +st: S.Control.is(e, 0, 4), h: Ca.Walk(g, c, m, x, hs, z, e)) -> Ca.Walk(g, c, m, x, hs, z, u):
+  (sc, (+x0, (+u0, (+k, (+j, (+la, (r, n))))))) = h
+  (Slw.none.host(N.Prog.two(g), e, u, lim(N.Prog.two(g), fw), sc, p), (x0, (u0, (k, (1n+j, (True{}, (r, Ca.goes.host(j, False{}, la, g, S.Cpu.vars(x0, Gr.U(N.Prog.two(g))), u0, z, e, hs, u, True{}, p, Inl{(st, {==})}, sv, n))))))))
 
 def stands.walk(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +w: Mm.Buffers, +u: Mm.Buffers, +fw: A.Fits(N.Prog.two(g)), +p: N.Break.puts(w, u, N.Prog.two(g)), +sv: N.Served(0n, w, u), +st: S.Control.is(w, 0, 4), l: Br.Longer(w, u), +gr: An.Grows(w, u, 1), h: Ca.Stands.walk(g, fx, s, z, w)) -> Ca.Stands.walk(g, fx, s, z, u):
   (pl, (+c, (+m, (+x, (+hs, (+e, ((a, (b, (o, k))), +rd))))))) = h
-  (pl, (c, (m, (x, (hs, (u, ((a, (b, (places(g, m, x, w, u, l, gr, same.of(g, m, x, e, w, Ri.at(N.Prog.two(g), e, w, rd), o)), walk(g, c, m, x, hs, z, e, u, Ri.breaks(N.Prog.two(g), e, w, u, fw, rd, p), Ri.served(N.Prog.two(g), e, w, u, rd, sv), Ri.high(N.Prog.two(g), e, w, 0n, 4, {==}, {==}, rd, st), k)))), Inl{{==}})))))))
+  (pl, (c, (m, (x, (hs, (u, ((a, (b, (places(g, m, x, w, u, l, gr, same.of(g, m, x, e, w, Ri.at(N.Prog.two(g), e, w, rd), o)), walk(g, fw, c, m, x, hs, z, e, u, Ri.breaks(N.Prog.two(g), e, w, u, fw, rd, p), Ri.served(N.Prog.two(g), e, w, u, rd, sv), Ri.high(N.Prog.two(g), e, w, 0n, 4, {==}, {==}, rd, st), k)))), Inl{{==}})))))))
 
 def quiet.walk(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +w: Mm.Buffers, +u: Mm.Buffers, +fw: A.Fits(N.Prog.two(g)), q: Qu.Rides(N.Prog.two(g), w, u), h: Ca.Stands.walk(g, fx, s, z, w)) -> Ca.Stands.walk(g, fx, s, z, u):
   (pl, (+c, (+m, (+x, (+hs, (+e, (a, rd))))))) = h

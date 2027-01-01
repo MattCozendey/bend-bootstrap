@@ -12,6 +12,8 @@ import ../../Machine/group.bend as G
 import ../../Machine/proofs/writes.bend as W
 import ../../Link/proofs/rel.bend as Lr
 import ../../tuning.bend as Tu
+import ./lanes_spares.bend as Np
+import ./lanes_quits_run.bend as Qr
 import ./lanes_state.bend as S
 import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../Machine/proofs/group.bend as Sl
@@ -89,8 +91,8 @@ def layout.of(q: Ss.Fix, r: Gc.Regs, g: Hp.Eng, +m: H.Mem(), +olds: H.Spots(), e
 def goes(+bb: S.Blocks(), +nn: Lr.Nums, +tp: Nat, +two: Nat, +ms: Lw.Marks(), +q: Ss.Fix, +c: Ss.Call, +m: H.Mem(), +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +e0: Nat, +next0: Nt.Wd, +g0: Hp.Eng, +end: Nat, +next: Nt.Wd, +olds: H.Spots(), +e: U32, +x: S.Cpu, +v: Mm.Buffers, +bs: Mm.Buffers, +vw: S.View.of(bs, 0n, two, v), lv: Hm.Leaves(nn, two, e, m, Hm.Space(Tu.layout(), from, to, top, full, end, next, olds), x, v), cm: Hm.Comes(nn, ms, tp, two, c, m, Hm.Space(Tu.layout(), from, to, top, full, end, next, olds), x, v)) -> N.Task.goes(N.Prog{bb, nn, Tu.layout(), tp, two, ms}, e, Nil{}, Hm.Cells(m, Hm.Space(Tu.layout(), from, to, top, full, end, next, olds)), bs, S.Task{None{}, S.Hand.runs{0n}, S.Point.call{c}, Nil{}}):
   match lv cm:
     case Tuple{(+sv, (+st, +sc)), ((+z0, (+z1, (+z2, (+z3, (+z4, (+z5, (+z6, (+z7, (+z8, (+z9, (+z10, _))))))))))), (+ep, (+cl, (+ro, (+mo, +rk)))))} Tuple{+j, (+k, +way)}:
-      (Unit{}, (v, (vw, (ep, ((z0, (z1, (0, (z3, (Unit{}, {==}))))), (Hm.Space(Tu.layout(), from, to, top, full, end, next, olds), ({==}, Inr{Inl{(({==}, ({==}, {==})), (x, (v, (j, (k, ((sv, ((Ro.both.self(Nat.double(List.length(&2, Nt.Wd, m)), v, 1, 0n), ({==}, ({==}, Ro.both.self(Nat.sub(Sl.Slice.links(two), 16n), v, 0, 16n)))), (Ro.both.self(4n, v, 0, Nat.add(Sl.Slice.links(two), 96n)), (st, (G.Mode.off(), (mo, {==})))))), ((sc, way), (rk,
-        ((Nil{}, (Nil{}, ({==}, ({==}, (Unit{}, ({==}, (z6, (0, (z7, Inl{{==}}))))))))), (z4, (Unit{}, (Unit{}, (Inr{(z5, {==})}, (ro, Unit{}))))))))))))))}})))))))
+      (Unit{}, (v, (vw, (ep, ((z0, (z1, (0, (z3, (Unit{}, {==}))))), (Hm.Space(Tu.layout(), from, to, top, full, end, next, olds), ({==}, Inr{Inl{(({==}, ({==}, {==})), (x, (v, (j, (k, ((sv, ((Ro.both.self(Nat.double(List.length(&2, Nt.Wd, m)), v, 1, 0n), ({==}, ({==}, Ro.both.self(Nat.sub(Sl.Slice.links(two), 16n), v, 0, 16n)))), (Ro.both.self(4n, v, 0, Nat.add(Sl.Slice.links(two), 96n)), (st, (G.Mode.off(), (mo, {==})))))), (((sc, Qr.size(bs, 0n, two, v, vw)), way), (rk,
+        ((Nil{}, (Nil{}, ({==}, ({==}, (Unit{}, ({==}, (z6, (0, (z7, Inl{{==}}))))))))), (z4, (Unit{}, (Unit{}, (Inr{(z5, ({==}, Np.spares(c)))}, (ro, Unit{}))))))))))))))}})))))))
 
 def pages.of(+e0: Nat, +end: Nat, +bs: Mm.Buffers, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +next: Nt.Wd, +olds: H.Spots(), h: Hp.Ex(Nat, p => Gc.And({end == Nat.mul(p, N.Page.words()) : Nat}, Gc.And(Gc.Le(Rt.Layout.pages(Tu.layout()), p), Gc.Le(p, N.Pages.most())))), te: Gc.Le(top, end)) -> N.Spaces.pages([S.Lane{0n, Hm.Space(Tu.layout(), from, to, top, full, end, next, olds)}], Tu.layout()):
   (h, (te, Unit{}))
@@ -103,8 +105,8 @@ def class.of(+two: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +from: Nt.Wd, +to: Nt.W
 # LEMMA: there is no checkpoint
 def memory(+bb: S.Blocks(), +nn: Lr.Nums, +tp: Nat, +two: Nat, +ms: Lw.Marks(), +q: Ss.Fix, +c: Ss.Call, +m: H.Mem(), +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +e0: Nat, +next0: Nt.Wd, +g0: Hp.Eng, +end: Nat, +next: Nt.Wd, +olds: H.Spots(), +e: U32, +x: S.Cpu, +v: Mm.Buffers, +bs: Mm.Buffers, +f: Boa.Fits(two), +vw: S.View.of(bs, 0n, two, v), +ey: {E.Fix.layout(q) == Tu.layout() : Rt.Layout}, was: Hm.Was(q, Tu.layout(), m, from, to, top, full, e0, next0, g0, end, olds, bs), lv: Hm.Leaves(nn, two, e, m, Hm.Space(Tu.layout(), from, to, top, full, end, next, olds), x, v)) -> N.Memory.now(N.Prog{bb, nn, Tu.layout(), tp, two, ms}, q, Hm.Cells(m, Hm.Space(Tu.layout(), from, to, top, full, end, next, olds)), bs, G.Mode.off(), None{}):
   match was lv:
-    case Tuple{+t, (+le, (+pg, _))} Tuple{_, ((_, (_, (_, (_, (_, (_, (_, (_, (+z8, (+z9, (+z10, _))))))))))), (_, (+cl, _)))}:
-      ((0n, (link.on(two, v, bs, G.At.ground(), 0, f, vw, z8), (({==}, ({==}, {==})), ((0n, (link.on(two, v, bs, G.At.hole(), 0, f, vw, z9), Inl{{==}})), (link.on(two, v, bs, G.At.last(), 0, f, vw, z10), class.of(two, v, bs, from, to, top, full, end, next, olds, f, vw, cl), (Unit{}, Unit{})))))),
+    case Tuple{+t, (+le, (+pg, _))} Tuple{_, ((_, (_, (_, (_, (_, (_, (_, (_, (+z8, (+z9, (+z10, _))))))))))), (_, (+cl, (_, (_, +kp)))))}:
+      ((0n, (link.on(two, v, bs, G.At.ground(), 0, f, vw, z8), (({==}, ({==}, {==})), ((0n, (link.on(two, v, bs, G.At.hole(), 0, f, vw, z9), Inl{{==}})), (link.on(two, v, bs, G.At.last(), 0, f, vw, z10), class.of(two, v, bs, from, to, top, full, end, next, olds, f, vw, cl), (Unit{}, kp)))))),
         (pages.of(e0, end, bs, from, to, top, full, next, olds, pg, top.end(from, to, top, e0, end, olds, le, fit.of(from, to, top, full, e0, next0, olds, layout.of(q, Hm.Regs(Tu.layout(), from, to, top, full, e0, next0), g0, m, olds, ey, t)))), ({==}, Em.first.back(q, Ss.Here{m, Hm.Regs(Tu.layout(), from, to, top, full, e0, next0), g0, Nil{}, olds}, Rt.Layout.start(Tu.layout()), Rt.Layout.lim(Tu.layout()), from, to, top, full, e0, next0, end, next, le, {==}, t))))
 
 def echo.of(+nn: Lr.Nums, +two: Nat, +e: U32, +m: H.Mem(), +s: S.Space, +x: S.Cpu, +v: Mm.Buffers, +bs: Mm.Buffers, +f: Boa.Fits(two), +vw: S.View.of(bs, 0n, two, v), h: Hm.Leaves(nn, two, e, m, s, x, v)) -> S.Link.is(bs, two, G.At.echo(), 0):

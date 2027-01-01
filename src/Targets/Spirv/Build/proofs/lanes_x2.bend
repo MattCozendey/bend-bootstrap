@@ -60,7 +60,7 @@ import ./lanes_loop.bend as Lo
 import ./lanes_host_starts.bend as Hs
 import ./lanes_linked_prog.bend as Lp
 import ./lanes_done_steps.bend as Dn
-import ./lanes_x2_reserve.bend as Rv
+import ./lanes_bound.bend as Bo
 import ./lanes_x2_enough.bend as En
 import ./lanes_rank.bend as Rk
 import ./lanes_most_turns.bend as Tn
@@ -312,7 +312,7 @@ def Lives(+q: Fs.Prog, +i: T.Bytes(), +rs: Bs(), +l: Nat, +m: Nat) -> Data:
 def Limited(free: Bool, +lim: Gc.Lim, +q: Fs.Prog, +i: T.Bytes(), +rs: Bs(), +pages: Word(64n)) -> Data:
   match free:
     case True{}:
-      Hp.Ex(Nat, l => Hp.Ex(Nat, m => Gc.And({lim == Rm.Bounds(l, m) : Gc.Lim}, Gc.And(Gc.And(Gc.Lim.grants(Tune.layout(), lim, U32.to_nat(Sv.Spirv.most(pages)), Nil{}), Rv.Leaves(lim, U32.to_nat(Sv.Spirv.most(pages)))), Lives(q, i, rs, l, m)))))
+      Hp.Ex(Nat, l => Hp.Ex(Nat, m => Gc.And({lim == Rm.Bounds(l, m) : Gc.Lim}, Gc.And(Gc.And(Gc.Lim.grants(Tune.layout(), lim, U32.to_nat(Sv.Spirv.most(pages)), Nil{}), Bo.Leaves(lim, U32.to_nat(Sv.Spirv.most(pages)))), Lives(q, i, rs, l, m)))))
     case False{}:
       {lim == Gc.Lim.none{} : Gc.Lim}
 
@@ -526,9 +526,9 @@ def Word.said(a: Bool, +b: Bool, +bs: Mm.Buffers) -> Data:
     case False{}:
       Unit
 
-# after a dispatch: a question, or the other module comes next (b), or neither
+# after a dispatch: a question, or the other module comes next (b), or neither. The one that asks goes on itself (word 1)
 def Word.next(+b: Bool, +bs: Mm.Buffers, +m: Mm.Buffers, +size: Nat) -> Data:
-  Gc.Alt(Gc.And(Wa.Asked(bs, m, size), Wide(m)), Gc.And(Gc.And(Wa.Like(bs, m, size, Wa.Asks()), Wa.Has(bs, G.Wait.asked(), 0)), Gc.Alt(Wa.Has(bs, 1, 0), Gc.And(Wa.Has(bs, 1, 1), {b == True{} : Bool}))))
+  Gc.Alt(Gc.And(Wa.Asked(bs, m, size), Gc.And(Wide(m), Wa.Has(bs, 1, 0))), Gc.And(Gc.And(Wa.Like(bs, m, size, Wa.Asks()), Wa.Has(bs, G.Wait.asked(), 0)), Gc.Alt(Wa.Has(bs, 1, 0), Gc.And(Wa.Has(bs, 1, 1), {b == True{} : Bool}))))
 
 # the size of control: at least the 64 words of a question, and whole pages
 def Whole.pages(+size: Nat) -> Data:
@@ -565,10 +565,6 @@ def Kept.by(said: Bool, +keep: Bool, +v: Mm.Buffers) -> Data:
     case False{}:
       {keep == Nonzero(Sv.Spirv.control(v, 0)) : Bool}
 
-# control has the slices of all lanes, and the words behind the machine of each are 0; or the driver refused the slices, and the program stays in the first module (so not b)
-def Unused(+b: Bool, +g: N.Prog, +m: Mm.Buffers) -> Data:
-  Gc.Alt(Gc.And(Hp.Ex(U32, z => Fi.Fine(m, N.Prog.two(g), z)), Fi.Behind(m, N.Prog.two(g))), Gc.And(S.Control.is(m, G.Wait.wide(), 0), {b == False{} : Bool}))
-
 def Blank.if(start: Bool, +n: Nat, +lo: Nat, +m: Mm.Buffers) -> Data:
   match start:
     case True{}:
@@ -579,6 +575,14 @@ def Blank.if(start: Bool, +n: Nat, +lo: Nat, +m: Mm.Buffers) -> Data:
 # the words of control behind the machine of the first lane are 0, as many as there are. Control has one page from the start on, so all registers. start: before the first call of the first turn; later no lane begins without the slices, and nobody asks for these words
 def Blanks(+start: Bool, +g: N.Prog, +m: Mm.Buffers) -> Data:
   Hp.Ex(U32, n => Gc.And({W.Size(m, 0) == Some{n} : Maybe<&2, U32>}, Gc.And(Gc.Le(128n, U32.to_nat(n)), Blank.if(start, U32.to_nat(n), Sl.Slice.links(N.Prog.two(g)), m))))
+
+# control has a slice for each lane, the counts behind them, and nothing behind the machines
+def Slices(+two: Nat, +m: Mm.Buffers) -> Data:
+  Gc.And(Gc.And(Hp.Ex(U32, n => Fi.Fine(m, two, n)), So.Sliced(two, m)), Fi.Behind(m, two))
+
+# control has the slices of all lanes, and the words behind the machine of each are 0; or the driver refused the slices, and the program stays in the first module (so not b). Control has its first page then
+def Unused(+b: Bool, +g: N.Prog, +m: Mm.Buffers) -> Data:
+  Gc.Alt(Slices(N.Prog.two(g), m), Gc.And(Gc.And(S.Control.is(m, G.Wait.wide(), 0), {b == False{} : Bool}), Blanks(False{}, g, m)))
 
 # the first lane goes on with the registers x. It finds them in control; or it is the first dispatch of all, where the word of the frame is 0 and the machine has its own first values (Machine.resume of ../../Machine/impl.bend): then the start of the dispatch gives x
 def Wakes(said: Bool, +x: S.Cpu, +two: Nat, +m: Mm.Buffers) -> Data:
@@ -602,7 +606,7 @@ def Ahead.early(+said: Bool, +b: Bool, +k: Nat, +d: Br.Driver, +o: Br.Says, +g: 
 
 # before the first call of the turn at s: the first lane is on a Way, or control has no slices for all lanes yet. Then the module does not change, and the host may never give them; when it does, a Way begins
 def Ahead(+said: Bool, +b: Bool, +k: Nat, +z: Fixed, +o: Br.Says, +s: Fl.Step, +xs: Bs(), +m: Mm.Buffers) -> Type:
-  Either<(Gc.And(Hp.Ex(U32, n => Fi.Fine(m, N.Prog.two(Fixed.g(z)), n)), Fi.Behind(m, N.Prog.two(Fixed.g(z)))) & Ahead.way(said, k, Fixed.driver(z), o, Fixed.g(z), Fixed.x(z), s, xs, m)), Ahead.early(said, b, k, Fixed.driver(z), o, Fixed.g(z), Fixed.x(z), s, xs, m)>
+  Either<(Slices(N.Prog.two(Fixed.g(z)), m) & Ahead.way(said, k, Fixed.driver(z), o, Fixed.g(z), Fixed.x(z), s, xs, m)), Ahead.early(said, b, k, Fixed.driver(z), o, Fixed.g(z), Fixed.x(z), s, xs, m)>
 
 # behind a call of the turn at s, as lanes_solo_on.bend has it: Waits when the host has answered, and Halts when a dispatch ended. No lane but the first one did anything: `first` of lanes_first.bend begins the module of many lanes here
 def Behind(said: Bool, +b: Bool, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +m: Mm.Buffers) -> Data:
@@ -665,10 +669,6 @@ def Ranked(c: Maybe<&2, Nat>, +z: Fixed, +t: N.Turn, +a: S.All, +bs: Mm.Buffers)
       Rank(t, a, bs, n)
     case None{}:
       Unit
-
-# all lanes at work: N.State, and the rank of the same a
-def Work(+z: Fixed, +t: N.Turn, +bs: Mm.Buffers, +c: Maybe<&2, Nat>) -> Type:
-  Sigma<S.All, a => N.Means(t, a) & Gc.And(N.Between(t, a, Mm.Buffers.settle(bs)), Ranked(c, z, t, a, Mm.Buffers.settle(bs)))>
 
 # how many dispatches a turn takes at most that ends in b steps of Flow
 def Cap(+m: Size, +b: Nat) -> Nat:
@@ -799,6 +799,28 @@ def Pos.at(w: Pos) -> Place:
     case Pos{p, _, _, _, _, _, _, _, _, _, _, _, _, _}:
       p
 
+# the buffers w that the host goes on with, for the status q: the same, or those with more pages
+def Given(+q: U32, +bs: Mm.Buffers, +x: Maybe<&2, Nat>, +most: U32, +w: Mm.Buffers) -> Data:
+  Gc.Alt(Gc.And({q == 0 : U32}, {w == bs : Mm.Buffers}), Gc.And({q == 4 : U32}, {Sv.Spirv.grow(bs, Sv.Spirv.control(bs, 3), Sv.Spirv.control(bs, 4), x, most) == Some{w} : Maybe<&2, Mm.Buffers>}))
+
+def Turn.s(t: N.Turn) -> Fl.Step:
+  match t:
+    case N.Turn{_, _, s, _, _, _}:
+      s
+
+# HOW THE STATE CAME BEFORE A DISPATCH: u is what the last one left, with the same a, and the host of z answered. So a driver with all memory said no only to what is more than the most, and a run that needs no more than the limit has no end for want of memory (Memory.law of ./lanes_x2_laws.bend)
+def Heard(said: Bool, +z: Fixed, +t: N.Turn, +a: S.All, +bs: Mm.Buffers) -> Data:
+  match said:
+    case False{}:
+      Unit
+    case True{}:
+      Hp.Ex(Mm.Buffers, u => Hp.Ex(Maybe<&2, Nat>, x => Hp.Ex(Nat, n => Hp.Ex(Mm.Buffers, v => Gc.And(Gc.And(N.Between(t, a, Mm.Buffers.settle(u)), Asked(z, Turn.s(t), Mm.Buffers.settle(u))),
+        Gc.And(Gc.And(Br.Driver.gives(Fixed.driver(z), x), Given(Sv.Spirv.control(u, 0), u, x, Fixed.most(z), v)), {bs == Mm.Buffers.settle(On.Fresh(v, n)) : Mm.Buffers}))))))
+
+# all lanes at work: N.State, and the rank of the same a
+def Work(+said: Bool, +z: Fixed, +t: N.Turn, +bs: Mm.Buffers, +c: Maybe<&2, Nat>) -> Type:
+  Sigma<S.All, a => N.Means(t, a) & Gc.And(Gc.And(N.Between(t, a, Mm.Buffers.settle(bs)), Ranked(c, z, t, a, Mm.Buffers.settle(bs))), Heard(said, z, t, a, Mm.Buffers.settle(bs)))>
+
 def Place.holds(p: Place, +said: Bool, +z: Fixed, +w: Pos, +bs: Mm.Buffers) -> Type:
   match p:
     case Place.first{+o, +c}:
@@ -806,7 +828,7 @@ def Place.holds(p: Place, +said: Bool, +z: Fixed, +w: Pos, +bs: Mm.Buffers) -> T
     case Place.boots{+o, +k}:
       Br.Boots(said, k, Fixed.driver(z), o, Pos.turn(z, w), Pos.xs(w), bs) & Sized(z, Mm.Buffers.settle(bs))
     case Place.works{+c}:
-      Work(z, Pos.turn(z, w), bs, c) & Gc.And(Sized(z, Mm.Buffers.settle(bs)), Asks(said, z, Pos.s(w), Mm.Buffers.settle(bs)))
+      Work(said, z, Pos.turn(z, w), bs, c) & Gc.And(Sized(z, Mm.Buffers.settle(bs)), Asks(said, z, Pos.s(w), Mm.Buffers.settle(bs)))
 
 # WHAT HOLDS OF THE BUFFERS bs. said: the host has answered, and the next dispatch may begin. Else a dispatch just ended
 def Held(+said: Bool, +z: Fixed, +w: Pos, +bs: Mm.Buffers) -> Type:

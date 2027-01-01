@@ -75,6 +75,6 @@ def quiet.refl(+y: Rt.Layout, +notes: H.Spots(), +ss: List<&2, S.Lane>, +v: Mm.B
   (untouched.refl(y, notes, ss, v), ends.refl(v))
 
 # LEMMA: the first step leaves the memory m1, and the second one, from there, leaves m2
-def twice(+g: N.Prog, +q: Ss.Fix, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +bs: Mm.Buffers, +mo: U32, +ck: Maybe<&2, Ss.Call>, +m1: H.Mem(), +m2: H.Mem(), a: Gr.Saves(g, q, m, shown, notes, ss, bs, mo, ck, m1), c: Gr.Saves(g, q, m1, shown, notes, ss, bs, mo, ck, m2)) -> Gr.Saves(g, q, m, shown, notes, ss, bs, mo, ck, m2):
-  +bs2 => +notes2 => +hn => li => qu => h =>
-    c(bs2)(notes2)(hn)(li)(qu)(a(bs)(notes)(Go.had.refl(notes))(links.refl(Tu.Marks(), bs, N.Prog.two(g)))(quiet.refl(N.Prog.layout(g), notes, ss, bs))(h))
+def twice(+g: N.Prog, +q: Ss.Fix, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +bs: Mm.Buffers, +mo: U32, +ck: Maybe<&2, Ss.Call>, +m1: H.Mem(), +m2: H.Mem(), p: Tu.Spares(ck, N.Prog.layout(g), m, m1), r: Tu.Spares(ck, N.Prog.layout(g), m1, m2), a: Gr.Saves(g, q, m, shown, notes, ss, bs, mo, ck, m1), c: Gr.Saves(g, q, m1, shown, notes, ss, bs, mo, ck, m2)) -> Gr.Saves(g, q, m, shown, notes, ss, bs, mo, ck, m2):
+  +bs2 => +notes2 => +hn => _ => li => qu => h =>
+    c(bs2)(notes2)(hn)(r)(li)(qu)(a(bs)(notes)(Go.had.refl(notes))(p)(links.refl(Tu.Marks(), bs, N.Prog.two(g)))(quiet.refl(N.Prog.layout(g), notes, ss, bs))(h))

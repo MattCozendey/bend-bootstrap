@@ -209,9 +209,23 @@ def Calm(as: Tr.Acts(), +all: Bool, +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +hs: 
 # The machine is in its call
 # --------------------------
 
-# ALONE: the machine d1 behind a turn from d is at no start of a function of the program, or the turn came back from a collection
+# the turn from d trapped
+def Traps(+two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
+  Hp.Ex(S.Cpu, d2 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), gs => Gc.And(Tr.Step(Tr.Act.turn{}, two, d, v, d2, u, gs), {Me.Read(u, 0, 0) == Some{6} : Maybe<&2, U32>}))))
+
+# the machine is not at the depth 1
+def Deep(d: S.Cpu) -> Data:
+  match d:
+    case S.Cpu{_, _, _, +sp, _}:
+      {U32.is_eq(sp, 1) == False{} : Bool}
+
+# the turn from d to d1 was no jump that is sure: such a jump at the depth 1 comes to the start of a function, or it traps
+def Unsure(+two: Nat, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu) -> Data:
+  Gc.Alt(Deep(d1), Gc.Alt(Tr.Jumps(False{}, two, d, v), Traps(two, d, v)))
+
+# ALONE: the machine d1 behind a turn from d is at no start of a function of the program, and the turn was no jump that is sure; or the turn came back from a collection
 def Alone(+g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu) -> Data:
-  Gc.Alt({N.Enters(g, d1) == False{} : Bool}, Tr.Backs(True{}, N.Prog.two(g), d, v))
+  Gc.Alt(Gc.And({N.Enters(g, d1) == False{} : Bool}, Unsure(N.Prog.two(g), d, v, d1)), Tr.Backs(True{}, N.Prog.two(g), d, v))
 
 # the call gives a value to a frame that waits
 def Gives(c: Ss.Call) -> Bool:
@@ -287,13 +301,13 @@ def Never(as: Tr.Acts(), +two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
     case Con{+a, rest}:
       Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), gs => Gc.And(Tr.Step(a, two, d, v, d1, u, gs), Gc.And(Never.at(a, two, d, v, d1, u), Never(rest, two, d1, u))))))
 
-# the last return from a collection on the way bs. Behind it the lane stands at its call c again, with the words us, in the memory and the space after the collection, and the trees zs are those of the watched frames that the
+# the one return from a collection on the way bs: the function asked for some words, and Rt.collect makes room for them, so it does not ask twice. Behind it the lane stands at its call c again, with the words us, in the memory and the space after the collection, and the trees zs are those of the watched frames that the
 # collection kept. It pushed no fork before. The notes and what is shown are those of cs
 def Again(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +zs: Gc.Tree, +o: Ss.Go, +bs: Tr.Acts()) -> Data:
   Hp.Ex(Tr.Acts(), b1 => Hp.Ex(Tr.Acts(), b2 => Hp.Ex(S.Cpu, d0 => Hp.Ex(Mm.Buffers, v0 => Hp.Ex(S.Cpu, z1 => Hp.Ex(Mm.Buffers, v1 => Hp.Ex(Bl.Words(), m => Hp.Ex(S.Space, s1 => Hp.Ex(Hp.Eng, e => Hp.Ex(Bl.Words(), us =>
     Gc.And({bs == List.append(&2, Tr.Act, b1, Con{Tr.Act.turn{}, b2}) : Tr.Acts()}, Gc.And(Gc.And(Tr.Track(b1, N.Prog.two(g), z, v, d0, v0, Nil{}), Gc.And(Tr.Step(Tr.Act.turn{}, N.Prog.two(g), d0, v0, z1, v1, Nil{}), Turn.back(N.Prog.two(g), d0, v0, z1, v1, 1))),
       Gc.And(Gc.And(Stands(g, x, l, c, z1, v1, S.Cells.with(cs, m), s1, p, e, zs, us, o), Fresh(g, c, v1)), Gc.And(Gc.And(Space.like(s, s1), Sy.Watch.holds(zs, m, S.Space.lay(s1), Sy.Cells.shown(cs), S.Space.watch(s1, 0n))),
-        Gc.And(N.Stay(N.Lane.others(l, N.Prog.layout(g), cs), m, S.Cells.mem(cs)), Never(b2, N.Prog.two(g), z1, v1))))))))))))))))
+        Gc.And(N.Stay(N.Lane.others(l, N.Prog.layout(g), cs), m, S.Cells.mem(cs)), Gc.And(Never(b1, N.Prog.two(g), z, v), Never(b2, N.Prog.two(g), z1, v1)))))))))))))))))
 
 # either no collection was on the way, and the lane has all its watched frames, or it stood at c again with the first i of them
 def Whole(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +zs: Gc.Tree, +i: Nat, +o: Ss.Go, +bs: Tr.Acts()) -> Data:

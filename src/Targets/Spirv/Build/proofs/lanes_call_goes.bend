@@ -112,8 +112,8 @@ def scanned(+e: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +two: Nat, s: Nx.See
       Se.words.trans(4n, e, w, v, 0, Nat.add(Sl.Slice.links(two), 96n), h, d)
 
 # e: the buffers of the walk, w: what the lane sees before the save. k: how many words the memory has
-def goes(g: N.Prog, +c: Ss.Call, +m: Ca.Words(), +x: S.Space, +hs: N.Halfs(), +z: S.Cpu, +vs: Vs(), +e: Mm.Buffers, +w: Mm.Buffers, +k: U32, +s1: {W.Size(w, 1) == Some{k} : Mu()}, +st: S.Control.is(w, 0, 0), +cp: S.Vars.cpu(vs, z), +pz: S.Placed(z), +room: N.Room.now(m, x, 0n),
-  +f: A.Fits(N.Prog.two(g)), +rd: Qu.Rides(N.Prog.two(g), e, w), +sz: So.Sized(N.Prog.two(g), w), b: Blank(N.Prog.two(g), So.Out(N.Prog.two(g), vs, w)), h: Ca.Walk(g, c, m, x, hs, z, e)) -> Goes(g, c, m, x, So.Out(N.Prog.two(g), vs, w)):
+def goes.of(g: N.Prog, +c: Ss.Call, +m: Ca.Words(), +x: S.Space, +hs: N.Halfs(), +z: S.Cpu, +vs: Vs(), +e: Mm.Buffers, +w: Mm.Buffers, +k: U32, +s1: {W.Size(w, 1) == Some{k} : Mu()}, +st: S.Control.is(w, 0, 0), +cp: S.Vars.cpu(vs, z), +pz: S.Placed(z), +room: N.Room.now(m, x, 0n),
+  +f: A.Fits(N.Prog.two(g)), +rd: Qu.Rides(N.Prog.two(g), e, w), +sz: So.Sized(N.Prog.two(g), w), b: Blank(N.Prog.two(g), So.Out(N.Prog.two(g), vs, w)), h: Ca.Walked(g, c, m, x, hs, z, e)) -> Goes(g, c, m, x, So.Out(N.Prog.two(g), vs, w)):
   match g b h:
     case N.Prog{+ps, +n, +y, +top, +two, +ms} Tuple{+l20, Tuple{+l21, Tuple{+l44, Tuple{+l45, +l103}}}} Tuple{+x0, Tuple{+u, Tuple{+a, Tuple{+j, Tuple{+la, Tuple{Tuple{+r, +r2}, +wk}}}}}}:
       +v = So.Out(two, vs, w)
@@ -123,6 +123,10 @@ def goes(g: N.Prog, +c: Ss.Call, +m: Ca.Words(), +x: S.Space, +hs: N.Halfs(), +z
       +scan = {scanned(e, w, v, two, sees, Ss2.scan(two, e, w, f, rd)) : N.Scan.same(e, So.Out(two, vs, w), two)}
       (j, (la, (x0, (z, (u, (e, (m, (Nil{}, (j, (hs, (a, (la, ({==}, (((r, Unit{}), r2), (wk, ((Sa.machine.on(z, two, vs, w, sz, (cp, pz)), ((Inl{(Ri.high(two, e, w, 0n, 0, {==}, {==}, rd, st), Inl{Equal.trans(Mu(), Me.Read(So.Out(two, vs, w), 0, 0), Me.Read(w, 0, 0), Some{0}, Equal.sym(Mu(), Me.Read(w, 0, 0), Me.Read(So.Out(two, vs, w), 0, 0), low(two, vs, w, 0n, sz, {==}, {==})), st)})}, Inr{three(two, vs, e, w, sz, Ri.three(two, e, w, rd))}), Unit{})),
         (Nil{}, (Nil{}, (e, (Unit{}, ((hs, {==}), (Inl{{==}}, ((lane, scan), (count, (l20, (Unit{}, (Unit{}, (Inr{(l21, ({==}, Np.spares(c)))}, (room, Unit{})))))))))))))))))))))))))))))
+
+def goes(+g: N.Prog, +c: Ss.Call, +m: Ca.Words(), +x: S.Space, +hs: N.Halfs(), +z: S.Cpu, +vs: Vs(), +e: Mm.Buffers, +w: Mm.Buffers, +k: U32, +s1: {W.Size(w, 1) == Some{k} : Mu()}, +st: S.Control.is(w, 0, 0), +cp: S.Vars.cpu(vs, z), +pz: S.Placed(z), +room: N.Room.now(m, x, 0n),
+  +f: A.Fits(N.Prog.two(g)), +rd: Qu.Rides(N.Prog.two(g), e, w), +sz: So.Sized(N.Prog.two(g), w), b: Blank(N.Prog.two(g), So.Out(N.Prog.two(g), vs, w)), h: Ca.Walk(g, c, m, x, hs, z, e)) -> Goes(g, c, m, x, So.Out(N.Prog.two(g), vs, w)):
+  goes.of(g, c, m, x, hs, z, vs, e, w, k, s1, st, cp, pz, room, f, rd, sz, b, Ca.walk.since(g, c, m, x, hs, z, e, h))
 
 # The task
 # --------

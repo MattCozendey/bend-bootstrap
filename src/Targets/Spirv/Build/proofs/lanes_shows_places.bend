@@ -109,7 +109,7 @@ def shows(b: Bool, +q: Bool, +g: Bool, +l: Nat, +y: Rt.Layout, +t: Nat, +m: H.Me
       same.no(S.Cells.fine(y, S.Cells{m, H.Show.of(S.Lay{new, olds}, shown), Ap.app(ns, notes), P.Lanes.put(ss, l, Ss.Showed(False{}, q, g, t, p, start, lim, tp, en, base, np, next))}), S.Bytes(lim), (%el : {U32.is_eq(S.Bytes(_), S.Bytes(lim)) == False{} : Bool}; eb))
     case True{} eb Tuple{_, Inr{Tuple{ne, _}}}:
       K.ff(S.Cells.fine(y, S.Cells{m, H.Show.of(S.Lay{new, olds}, shown), Ap.app(ns, notes), P.Lanes.put(ss, l, Ss.Showed(True{}, q, g, t, p, start, lim, tp, en, base, np, next))}), Equal.trans(Bool, False{}, U32.is_eq(S.Bytes(lr), S.Bytes(lim)), True{}, Equal.sym(Bool, U32.is_eq(S.Bytes(lr), S.Bytes(lim)), False{}, bytes.side(lr, lim, hl, hm, side(lr, lim, ne))), eb))
-    case False{} _ Tuple{+low, Inr{Tuple{_, Tuple{+ns0, Tuple{_, Tuple{+en0, Tuple{Tuple{_, Tuple{_, +fo}}, Tuple{_, +te}}}}}}}}:
+    case False{} _ Tuple{+low, Inr{Tuple{_, Tuple{+ns0, Tuple{_, Tuple{+en0, Tuple{Tuple{_, Tuple{_, +fo}}, Tuple{_, Tuple{+te, _}}}}}}}}}:
       %Equal.sym(H.Spots(), new, Nil{}, en0) : S.Cells.fine(y, S.Cells{m, H.Show.of(S.Lay{_, olds}, shown), Ap.app(ns, notes), P.Lanes.put(ss, l, Ss.Showed(False{}, q, g, t, p, start, lim, tp, en, base, np, next))})
       in.room(q, g, l, y, t, m, shown, notes, ss, start, lim, base, old, hp, lr, fr, to, tp, full, en, next, olds, p, ns, np,
         (%en0 : Ap.Of(ss, l, S.Space{start, lim, base, old, Gc.Regs{hp, lr, Nt.Wd.adr{fr}, to, tp, full, en, next}, S.Lay{_, olds}}); e), fine, sp, h4, bs, od, ti, fs, le, sn, f, own, low, ns0, fo, te)

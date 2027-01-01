@@ -134,7 +134,7 @@ def none(j: Nat, +a: Bool, +la: Bool, +l: Nat, +g: N.Prog, +two: U32, +vs: W.Var
 def More.some(+l: Nat, +two: U32, +d: S.Cpu, +w: Mm.Buffers, +d2: S.Cpu, +w2: Mm.Buffers, +gs: N.Halfs()) -> Type:
   @+us: W.Vars() -> @+fu: Gt.Full(us) -> @b: S.Vars.cpu(us, d) -> @+tu: W.Two.is(us, two) -> Hp.Ex(W.Vars(), ws => Gc.And(W.Turns.to(us, w, ws, w2), Gc.And(S.Vars.cpu(ws, d2), Gc.And({N.Turn.half(ws, w2) == gs : N.Halfs()}, N.Poor(l, ws, w2)))))
 
-def more.last(+a: Bool, +l: Nat, +g: N.Prog, +vs: W.Vars(), +v: Mm.Buffers, +q: Gc.And(S.Control.is(v, 0, 0), N.Turn.may(Tw(g), vs, v)), +d2: S.Cpu, +w2: Mm.Buffers, +gs: N.Halfs(), +o: N.Rests(g, d2),
+def more.last(+a: Bool, +l: Nat, +g: N.Prog, +vs: W.Vars(), +v: Mm.Buffers, +q: Gc.And(S.Control.is(v, 0, 0), N.Turn.may(Tw(g), vs, v)), +d2: S.Cpu, +w2: Mm.Buffers, +gs: N.Halfs(), +o: N.Rests(g, d2, w2),
   h: Hp.Ex(W.Vars(), ws => Gc.And(W.Turns.to(vs, v, ws, w2), Gc.And(S.Vars.cpu(ws, d2), Gc.And({N.Turn.half(ws, w2) == gs : N.Halfs()}, N.Poor(l, ws, w2)))))) -> N.Within.go(1n, a, False{}, l, g, vs, v, d2, w2, gs):
   (+ws, h1) = h
   (r, h2) = h1
@@ -142,7 +142,7 @@ def more.last(+a: Bool, +l: Nat, +g: N.Prog, +vs: W.Vars(), +v: Mm.Buffers, +q: 
   (+e, po) = h3
   Inl{(ws, (w2, (Nil{}, (((q, r), (po, (d2, (c, o)))), (Equal.trans(N.Halfs(), gs, N.Turn.half(ws, w2), List.append(&2, N.Half, N.Turn.half(ws, w2), Nil{}), Equal.sym(N.Halfs(), N.Turn.half(ws, w2), gs, e), W.app.nil(N.Turn.half(ws, w2))), ({==}, ({==}, (c, {==}))))))))}
 
-def more.within(j: Nat, +a: Bool, +la: Bool, +l: Nat, +g: N.Prog, +two: U32, +vs: W.Vars(), +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs(), +d2: S.Cpu, +w2: Mm.Buffers, +gs: N.Halfs(), +full: Gt.Full(vs), +t: W.Two.is(vs, two), +o: N.Rests(g, d2),
+def more.within(j: Nat, +a: Bool, +la: Bool, +l: Nat, +g: N.Prog, +two: U32, +vs: W.Vars(), +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs(), +d2: S.Cpu, +w2: Mm.Buffers, +gs: N.Halfs(), +full: Gt.Full(vs), +t: W.Two.is(vs, two), +o: N.Rests(g, d2, w2),
   +q: S.Control.is(w, 0, 0), h: N.Within.go(j, a, la, l, g, vs, v, d, w, hs), +pl: W.May(Tw(g), d, w), f: More.some(l, two, d, w, d2, w2, gs)) -> N.Within.go(1n+j, a, False{}, l, g, vs, v, d2, w2, List.append(&2, N.Half, hs, gs)):
   match j h:
     case 0n Tuple{+e, Tuple{+e2, Tuple{+c, _}}}:
@@ -159,7 +159,7 @@ def more.within(j: Nat, +a: Bool, +la: Bool, +l: Nat, +g: N.Prog, +two: U32, +vs
       Inr{Inr{(u, (a2, (b, more.within(k, a2, la, l, g, two, vs, u, d, w, hs, d2, w2, gs, full, t, o, q, rest, pl, f))))}}
 
 # LEMMA. The turn comes to no function of the program: it may have a fork, whatever there was before
-def more.may(j: Nat, +a: Bool, +la: Bool, +l: Nat, +g: N.Prog, +two: U32, +vs: W.Vars(), +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs(), +d2: S.Cpu, +w2: Mm.Buffers, +gs: N.Halfs(), +full: Gt.Full(vs), +t: W.Two.is(vs, two), +o: N.Rests(g, d2),
+def more.may(j: Nat, +a: Bool, +la: Bool, +l: Nat, +g: N.Prog, +two: U32, +vs: W.Vars(), +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs(), +d2: S.Cpu, +w2: Mm.Buffers, +gs: N.Halfs(), +full: Gt.Full(vs), +t: W.Two.is(vs, two), +o: N.Rests(g, d2, w2),
   +q: S.Control.is(w, 0, 0), h: N.Since.go(j, a, la, l, g, vs, v, d, w, hs), +pl: W.May(Tw(g), d, w), f: More.some(l, two, d, w, d2, w2, gs)) -> N.Since.go(1n+j, a, False{}, l, g, vs, v, d2, w2, List.append(&2, N.Half, hs, gs)):
   match j h:
     case 0n h0:
@@ -174,6 +174,6 @@ def more.may(j: Nat, +a: Bool, +la: Bool, +l: Nat, +g: N.Prog, +two: U32, +vs: W
     case 1n+(+k) Inr{Inr{Inr{Tuple{+u, Tuple{+a2, Tuple{b, rest}}}}}}:
       Inr{Inr{Inr{(u, (a2, (b, more.may(k, a2, la, l, g, two, vs, u, d, w, hs, d2, w2, gs, full, t, o, q, rest, pl, f))))}}}
 
-def more(j: Nat, +a: Bool, +la: Bool, +l: Nat, +g: N.Prog, +two: U32, +vs: W.Vars(), +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs(), +d2: S.Cpu, +w2: Mm.Buffers, +gs: N.Halfs(), +full: Gt.Full(vs), +t: W.Two.is(vs, two), +o: N.Rests(g, d2),
+def more(j: Nat, +a: Bool, +la: Bool, +l: Nat, +g: N.Prog, +two: U32, +vs: W.Vars(), +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs(), +d2: S.Cpu, +w2: Mm.Buffers, +gs: N.Halfs(), +full: Gt.Full(vs), +t: W.Two.is(vs, two), +o: N.Rests(g, d2, w2),
   +q: S.Control.is(w, 0, 0), h: N.Since.go(j, a, la, l, g, vs, v, d, w, hs), +pl: W.Plain(d, w), f: More.some(l, two, d, w, d2, w2, gs)) -> N.Since.go(1n+j, a, False{}, l, g, vs, v, d2, w2, List.append(&2, N.Half, hs, gs)):
   more.may(j, a, la, l, g, two, vs, v, d, w, hs, d2, w2, gs, full, t, o, q, h, Inl{pl}, f)

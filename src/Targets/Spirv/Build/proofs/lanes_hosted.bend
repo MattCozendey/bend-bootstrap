@@ -123,13 +123,13 @@ def In(+as: Tr.Acts(), +a: Bool, +l: Nat, +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers,
 def On(+as: Tr.Acts(), +a: Bool, +l: Nat, +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs()) -> Data:
   Gc.And(Tr.On(as, g, d, v, d2, w, hs), Sy.Hosted(as, a, l, N.Prog.two(g), d, v))
 
-def in.con(+a: Tr.Act, +wt: Bool, +b: Bool, +l: Nat, +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +gs: N.Halfs(), +ks: N.Halfs(), +d2: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs(), s: Tr.Step(a, N.Prog.two(g), d, v, d1, u, gs), o: Tr.Out(a, g, d1), e: {hs == Tr.Cat(gs, ks) : N.Halfs()}, n: Next(a, wt, b, l, N.Prog.two(g), d, v, d1, u),
+def in.con(+a: Tr.Act, +wt: Bool, +b: Bool, +l: Nat, +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +gs: N.Halfs(), +ks: N.Halfs(), +d2: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs(), s: Tr.Step(a, N.Prog.two(g), d, v, d1, u, gs), o: Tr.Out(a, g, d1, u), e: {hs == Tr.Cat(gs, ks) : N.Halfs()}, n: Next(a, wt, b, l, N.Prog.two(g), d, v, d1, u),
   r: Hp.Ex(Tr.Acts(), as => In(as, b, l, g, d1, u, d2, w, ks))) -> Hp.Ex(Tr.Acts(), as => In(as, wt, l, g, d, v, d2, w, hs)):
   match r:
     case Tuple{+as, Tuple{h, k}}:
       (Con{a, as}, ((d1, (u, (gs, (ks, ((s, o), (e, h)))))), con(a, as, wt, b, l, N.Prog.two(g), d, v, d1, u, n, k)))
 
-def on.con(+a: Tr.Act, +wt: Bool, +b: Bool, +l: Nat, +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs(), s: Tr.Step(a, N.Prog.two(g), d, v, d1, u, Nil{}), k: Tr.Calm(a, g, d, v, d1), n: Next(a, wt, b, l, N.Prog.two(g), d, v, d1, u),
+def on.con(+a: Tr.Act, +wt: Bool, +b: Bool, +l: Nat, +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs(), s: Tr.Step(a, N.Prog.two(g), d, v, d1, u, Nil{}), k: Tr.Calm(a, g, d, v, d1, u), n: Next(a, wt, b, l, N.Prog.two(g), d, v, d1, u),
   r: Hp.Ex(Tr.Acts(), as => On(as, b, l, g, d1, u, d2, w, hs))) -> Hp.Ex(Tr.Acts(), as => On(as, wt, l, g, d, v, d2, w, hs)):
   match r:
     case Tuple{+as, Tuple{h, q}}:
