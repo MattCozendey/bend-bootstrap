@@ -255,10 +255,3 @@ def ends(+fx: Ex.Wasm.Fixed, +c: Cfg, +e: End, +s: Ex.Wasm.Store, +cs: List<&2, 
   (+k, h) = p
   (h1, h2) = h
   ends.wide(fx, c, e, s, cs, k, a, ends.go(k, fx, c, e, s, cs, hc, h1), K.le.trans(k, Nat.add(k, b), a, K.le.add(k, b), h2))
-
-def step.last(j: Nat, -fx: Ex.Wasm.Fixed, -c: Cfg) -> {Cfg.steps(1n+j, fx, c) == Cfg.step(fx, Cfg.steps(j, fx, c)) : Cfg}:
-  match j:
-    case 0n:
-      {==}
-    case 1n+p:
-      step.last(p, fx, Cfg.step(fx, c))
