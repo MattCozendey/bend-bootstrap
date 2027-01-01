@@ -66,7 +66,7 @@ def at(qs: List<&2, U32>, +q: U32, +two: Nat, +v: Bs(), +u: Bs(), s: Same(qs, tw
 
 # those that the task reads
 def Links() -> List<&2, U32>:
-  [47, 17, 119, 104, 103, 102, 44, 45, 20, 21, 96, 97, 98, 99, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79]
+  [47, 17, 49, 119, 104, 103, 102, 44, 45, 20, 21, 96, 97, 98, 99, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79]
 
 def Ls(+two: Nat, +v: Bs(), +u: Bs()) -> Data:
   Same(Links(), two, v, u)
@@ -196,11 +196,23 @@ def stands(+x: S.Cpu, +v: Bs(), +u: Bs(), f: Five(v, u), h: S.Cpu.stands(x, v)) 
     case Tuple{h1, h2}:
       (saved(x, v, u, f, h1), h2)
 
+def mode.goes(l: Nat, +two: Nat, +v: Bs(), +u: Bs(), +ls: Ls(two, v, u)) -> Se.Mode.goes(l, v, u, two):
+  match l:
+    case 0n:
+      +m => h => link(G.At.mode(), m, two, v, u, ls, {==}, h)
+    case 1n+_:
+      Unit{}
+
+def same.one(+two: Nat, +v: Bs(), +u: Bs(), h: Nc.Sees(two, v, u)) -> Sc.Buffer.same(v, u, 1):
+  match h:
+    case Tuple{Tuple{e, _}, _}:
+      e
+
 def start(g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +cs: S.Cells, +s: S.Space, +m: H.Mem(), +k: Nt.Wd, +x: S.Cpu, +t: Bs(), +v: Bs(), +u: Bs(), +ls: Ls(N.Prog.two(g), v, u), +f: Five(v, u), +se: Nc.Sees(N.Prog.two(g), v, u), h: Nc.At.start(g, l, own, e, es, xs, cs, s, m, Se.Cells.shown(cs), k, x, t, v)) ->
   Nc.At.start(g, l, own, e, es, xs, cs, s, m, Se.Cells.shown(cs), k, x, t, u):
   match g h:
-    case N.Prog{_, +n, _, +top, +two, +ms} Tuple{Tuple{sn, Tuple{c, sc}}, Tuple{call, Tuple{me, Tuple{nf, w}}}}:
-      ((sn, (stands(x, v, u, f, c), Sb.trans(l, two, t, v, u, sc, Nc.seen(l, two, v, u, se)))), (call, (me, (nf, words(own, e, k, es, xs, two, v, u, Se.Cells.seen(cs, m, Se.Cells.shown(cs)), s, ls, w)))))
+    case N.Prog{_, +n, _, +top, +two, +ms} Tuple{Tuple{sn, Tuple{c, sc}}, Tuple{call, Tuple{Tuple{me, cp}, Tuple{nf, w}}}}:
+      ((sn, (stands(x, v, u, f, c), Sb.trans(l, two, t, v, u, sc, Nc.seen(l, two, v, u, se)))), (call, ((me, Se.cap.same(l, s, v, u, two, same.one(two, v, u, se), mode.goes(l, two, v, u, ls), cp)), (nf, words(own, e, k, es, xs, two, v, u, Se.Cells.seen(cs, m, Se.Cells.shown(cs)), s, ls, w)))))
 
 # LAW
 def on(+g: N.Prog, +ep: U32, +said: List<&2, Nat>, +cs: S.Cells, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, +v: Bs(), +u: Bs(), +ls: Ls(N.Prog.two(g), v, u), +f: Five(v, u), +se: Nc.Sees(N.Prog.two(g), v, u), h: Vi.On(g, ep, said, cs, l, own, e, es, v)) -> Vi.On(g, ep, said, cs, l, own, e, es, u):

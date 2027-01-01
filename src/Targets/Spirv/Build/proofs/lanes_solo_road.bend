@@ -221,7 +221,7 @@ def Parts(+g: N.Prog, +fx: Ss.Fix, +v: Mm.Buffers) -> Data:
   Gc.And(Tu.Prog.has(g, fx, v), Gc.And({Me.Read(v, 3, 4) == Some{Gr.U(N.Prog.two(g))} : Maybe<&2, U32>}, Gc.And({N.Prog.layout(g) == Tn.layout() : Rt.Layout}, Ss.Fix.fine(fx))))
 
 def stood.with(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +c: Ss.Call, +k: Nt.Wd, +m: Words(), +x: S.Space, +hs: N.Halfs(), +x0: S.Cpu, +u: Mm.Buffers, +z: S.Cpu, +v: Mm.Buffers, +j: Nat, +la: Bool, nv: V.Never(N.Prog.blocks(g), s), fw: Ac.Fits(N.Prog.two(g)), co: B.Code.there(g, fx, v), +st: S.Control.is(v, 0, 0),
-  run: Hp.Ex(Nat, n => {Fl.State.run(n, N.Prog.blocks(g), s) == Ss.Call.step(N.Prog.blocks(g), c) : Fl.Step}), suits: S.Call.suits(N.Prog.blocks(g), c), sp: Ca.Space(g, fx, m, x), +cin: N.Calls.in(u, N.Prog.two(g)), +cl: N.Prog.calls(g, 0n, c, k, x0, u, B.One(m, x), x), +go: Ca.Goes(j, g, x0, u, z, v, la, hs), pr: Parts(g, fx, v)) -> Stays(g, fx, c, m, x, hs, z, v):
+  run: Hp.Ex(Nat, n => {Fl.State.run(n, N.Prog.blocks(g), s) == Ss.Call.step(N.Prog.blocks(g), c) : Fl.Step}), suits: S.Call.suits(N.Prog.blocks(g), c), sp: Ca.Space(g, fx, m, x, v), +cin: N.Calls.in(u, N.Prog.two(g)), +cl: N.Prog.calls(g, 0n, c, k, x0, u, B.One(m, x), x), +go: Ca.Goes(j, g, x0, u, z, v, la, hs), pr: Parts(g, fx, v)) -> Stays(g, fx, c, m, x, hs, z, v):
   (+has, (+r4, (_, +fi))) = pr
   stood.way(g, fx, c, k, m, x, hs, x0, u, z, v, blocks(g, fx, v, has), st,
     stood.here(g, fx, s, c, k, m, x, x0, u, blocks(g, fx, v, has), nv, run,

@@ -137,7 +137,7 @@ def moved(+g: N.Prog, +l: Nat, +ls: List<&2, U32>, +m: H.Mem(), +shown: H.Spots(
     case None{} Tuple{+b, Tuple{+a, Tuple{k, Tuple{Tuple{+n, Tuple{hl, hh}}, Tuple{la, Tuple{rs1, Tuple{_, to}}}}}}}:
       +cs = {S.Cells{m, shown, ns, ss} : S.Cells}
       (b, (Tu.none.at(g, q, cs, cs, u, w, b, Rm.same(g, l, Nil{}, ls, Nil{}, cs, cs2, u, w, st, mi, G.At.ground(), 0, {==}, Rm.none.link(g, q, cs, u, b, a)), a), (k, ((n, (Wo.first(g, l, Nil{}, ls, Nil{}, cs, cs2, u, w, st, mi, G.At.hole(), S.Bytes(n), {==}, hl), hh)),
-        (Wo.first(g, l, Nil{}, ls, Nil{}, cs, cs2, u, w, st, mi, G.At.last(), 0, {==}, la), (Rm.rests.link(ss, g, l, Nil{}, ls, Nil{}, cs, cs2, u, w, st, mi, mo, None{}, b, rs1), (Unit{}, Tu.spares.told(g, m, shown, ns, ss, m, shown, ns, ss, u, w, b, Tu.spares.refl(None{}, N.Prog.layout(g), m), to))))))))
+        (Wo.first(g, l, Nil{}, ls, Nil{}, cs, cs2, u, w, st, mi, G.At.last(), 0, {==}, la), (Rm.rests.link(ss, g, l, Nil{}, ls, Nil{}, cs, cs2, u, w, st, mi, mo, None{}, b, rs1), (Unit{}, Tu.spares.told(g, m, shown, ns, ss, m, shown, ns, ss, u, w, mo, b, Tu.spares.refl(None{}, N.Prog.layout(g), m), to))))))))
     case Some{+c} h:
       Rs.moved(g, l, Nil{}, ls, m, shown, ns, ss, cs2, u, w, st, mi, re, up, q, mo, c, h)
 

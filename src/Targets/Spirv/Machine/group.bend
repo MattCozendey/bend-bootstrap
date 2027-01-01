@@ -638,7 +638,7 @@ def Entry.done(i: Sh.Exp) -> Sh.Exp:
 
 # what the last entry is, after a change of them; the collector reads how many there are, and how many words it may keep (Compiler/Runtime/lanes.bend)
 def Top() -> Sh.Code:
-  Ma.Put(1, Ma.Sub(Ma.Shr(Reg(Reg.base()), 2), K(1920)), V(Ent()), Ma.Put(1, Ma.Sub(Ma.Shr(Reg(Reg.base()), 2), K(2)), Pick(Ma.Join(V(Me()), Ma.Join(Ma.Eq(V(Mode()), K(Mode.many())), Ma.Eq(V(Mode()), K(Mode.stop())))), K(0), K(24)), Ma.Let(Aged(), Pick(Ma.Lt(V(Ent()), V(Aged())), V(Ent()), V(Aged())), Ma.Let(Fc(), Pick(Ma.Lt(V(Ent()), V(Fc())), V(Ent()), V(Fc())), Ma.Let(Ripe(), Pick(Ma.Lt(V(Ent()), V(Ripe())), V(Ent()), V(Ripe())),
+  Ma.Put(1, Ma.Sub(Ma.Shr(Reg(Reg.base()), 2), K(1920)), V(Ent()), Ma.Put(1, Ma.Sub(Ma.Shr(Reg(Reg.base()), 2), K(2)), Pick(Ma.Join(V(Me()), Ma.Join(Ma.Eq(V(Mode()), K(Mode.many())), Ma.Join(Ma.Eq(V(Mode()), K(Mode.stop())), Ma.Eq(V(Mode()), K(Mode.new()))))), K(0), K(24)), Ma.Let(Aged(), Pick(Ma.Lt(V(Ent()), V(Aged())), V(Ent()), V(Aged())), Ma.Let(Fc(), Pick(Ma.Lt(V(Ent()), V(Fc())), V(Ent()), V(Fc())), Ma.Let(Ripe(), Pick(Ma.Lt(V(Ent()), V(Ripe())), V(Ent()), V(Ripe())),
     Ma.Let(Spec(), Ma.Or0(Ma.Ge(V(Ent()), V(Spec())), V(Spec())), Ma.Let(Ready(), Ma.And(V(Ready()), Ma.Sub(Ma.Shift(Sh.Bin.shl{}, K(1), Pick(Ma.Lt(V(Ent()), K(8)), V(Ent()), K(8))), K(1))),
     Ma.Let(Watch(), None32(), Ma.Let(Phase(), K(0), When(V(Ent()), Ma.Let(Watch(), Sh.Exp.at{1, Root(Ma.Sub(V(Ent()), K(1)))},
       When(Ma.Eq(V(Ent()), V(Fc())), Ma.Let(Phase(), M(Last(1)), Ma.End())))))))))))))

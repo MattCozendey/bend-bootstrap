@@ -330,7 +330,7 @@ def named.same(+f: Nt.Fn, +f2: Nt.Fn, +o: Ss.Go, a: {Ss.Go.fn(o) == Some{f} : Ma
 def has.not(+n9: Nat, +ps: Bl.Spots(), +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +e: Hp.Eng, +zs: Gc.Tree, +ws: Bl.Words(), +o: Ss.Go, +n: Nat, +as: Tr.Acts(), +oks: List<&2, Bool>, +bl: {N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()}, +f: Nt.Fn, +ef: {f == Ss.Call.fn(c) : Nt.Fn}, +no: {Nt.Fun.code(Nt.Fun.find(Bl.Lane.fs(x), f), List.length(&2, Nt.Wd, ws)) == None{} : Maybe<&2, Nt.Ins>}, h: Gc.Alt({Ss.Call.step(Ss.Fix.bs(x), c) == Fl.Step.wrong{} : Fl.Step}, Nx.Has(Bl.Lane.fs(x), Ss.Call.fn(c), ws))) -> Rl.Road(Kr.Rule(n9, x, p), ps, g, x, l, Mt.Pose{c, N.Call.word(c, ws), S.Cells.mem(cs), s, zs}, z, v, cs, as):
   match h:
     case Inl{w}:
-      Inl{(0n, (Mt.Pose{c, N.Call.word(c, ws), S.Cells.mem(cs), s, zs}, ({==}, Inl{w})))}
+      Inl{(0n, (Mt.Pose{c, N.Call.word(c, ws), S.Cells.mem(cs), s, zs}, ({==}, (Inl{{==}}, Inl{w}))))}
     case Inr{Tuple{+b, +y}}:
       K.none.some(Nt.Ins, Rl.Road(Kr.Rule(n9, x, p), ps, g, x, l, Mt.Pose{c, N.Call.word(c, ws), S.Cells.mem(cs), s, zs}, z, v, cs, as), b, {Equal.trans(Maybe<&2, Nt.Ins>, None{}, Nt.Fun.code(Nt.Fun.find(Bl.Lane.fs(x), f), List.length(&2, Nt.Wd, ws)), Some{b}, Equal.sym(Maybe<&2, Nt.Ins>, Nt.Fun.code(Nt.Fun.find(Bl.Lane.fs(x), f), List.length(&2, Nt.Wd, ws)), None{}, no),
         (%Equal.sym(Nt.Fn, f, Ss.Call.fn(c), ef) : {Nt.Fun.code(Nt.Fun.find(Bl.Lane.fs(x), _), List.length(&2, Nt.Wd, ws)) == Some{b} : Maybe<&2, Nt.Ins>}; y)) : {None{} == Some{b} : Maybe<&2, Nt.Ins>}})
@@ -365,7 +365,7 @@ def split(+n9: Nat, +ps: Bl.Spots(), +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Cal
   h: Kn.Goal(Kr.Rule(n9, x, p), x, p, Now(s, cs, e, oks), zs, c, ws, o, n, Run.of(x, p, Now(s, cs, e, oks), n, o, ws))) -> Rl.Road(Kr.Rule(n9, x, p), ps, g, x, l, Mt.Pose{c, N.Call.word(c, ws), S.Cells.mem(cs), s, zs}, z, v, cs, as):
   match h:
     case Inl{w}:
-      Inl{(0n, (Mt.Pose{c, N.Call.word(c, ws), S.Cells.mem(cs), s, zs}, ({==}, w)))}
+      Inl{(0n, (Mt.Pose{c, N.Call.word(c, ws), S.Cells.mem(cs), s, zs}, ({==}, (Inl{{==}}, w))))}
     case Inr{Inl{Tuple{Tuple{+st, +r}, e9}}}:
       last.any(n9, ps, g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks, fi, la, wf, bl, wi, sh, gd, th, al, nm, qnear, qhelp, Run.of(x, p, Now(s, cs, e, oks), n, o, ws), {==}, stuck.end(Run.of(x, p, Now(s, cs, e, oks), n, o, ws), r), why.of(l, x, c, Run.of(x, p, Now(s, cs, e, oks), n, o, ws), Inl{(st, r)}), e9)
     case Inr{Inr{Inl{Tuple{Tuple{+r, +li}, e9}}}}:

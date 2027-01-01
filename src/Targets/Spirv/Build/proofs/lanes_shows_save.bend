@@ -19,6 +19,7 @@ import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/group.bend as G
 import ../../Machine/proofs/group.bend as Sl
 import ../../Machine/proofs/writes.bend as W
+import ../../Machine/proofs/slice.bend as Sc
 import ../../Machine/proofs/stores.bend as St
 import ../../Link/proofs/rel.bend as Lr
 import ./lanes_state.bend as S
@@ -26,6 +27,7 @@ import ./lanes_now.bend as N
 import ./lanes_words.bend as Lw
 import ./lanes_watch.bend as Wa
 import ./lanes_holds.bend as H
+import ./lanes_topped_cap.bend as Tc
 import ./lanes_sees.bend as Se
 import ./lanes_records_links.bend as Rl
 import ./lanes_save_sees.bend as Sv
@@ -100,7 +102,13 @@ def place(own: Maybe<&2, S.Own>, +u: Mm.Buffers, +v: Mm.Buffers, +e: Wa.Same0(u,
     case Some{_}:
       Wa.link0(u, v, e, two, G.At.echo(), 0, h)
 
-# LAW. ds: the cells after Top. bs2: the buffers of all lanes, in which the lane has v. ub: the buffers in which the lane came to its call, with the same writes
+# LAW start. ds: the cells after Top. bs2: the buffers of all lanes, in which the lane has v. ub: the buffers in which the lane came to its call, with the same writes
+def buffer1(+two: Nat, +u: Mm.Buffers, +v: Mm.Buffers, h: Nc.Sees(two, u, v)) -> Sc.Buffer.same(u, v, 1):
+  match h:
+    case Tuple{Tuple{e, _}, _}:
+      e
+
+# cx: how many words a collection may keep, as Top wrote it
 def start(+bp: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +ep: U32, +said: List<&2, Nat>, +bs2: Mm.Buffers, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ssp.Call, +w: Nt.Wd, +es: Ta.Entries(), +zs: Ta.Noteds(), +k: H.Mem(), +k2: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +s: S.Space,
   +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +ripe: U32, +ent: U32, +jn: U32, +spec: U32, +fc: U32, +ready: U32, +u: Mm.Buffers, +cs: St.Stores(), +ub: Mm.Buffers, +kl: Rl.Links(Sl.Slice.links(two)), +tc: St.There(cs, u), +n0: S.Yes(Wa.None0(cs)),
   +t0: St.There(Sv.Writes(Sl.Slice.links(two), pc, fp, alt, sp, acc, ripe, ent, jn, spec, fc, ready, Nil{}), u), +t1: St.There(Sv.Writes(Sl.Slice.links(two), pc, fp, alt, sp, acc, ripe, ent, jn, spec, fc, ready, Nil{}), St.After(cs, u)), +sc: N.Calls.in(ub, two), +se: Nc.Seen(l, two, ub, St.After(cs, u)),
@@ -109,7 +117,8 @@ def start(+bp: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms
   +pl: N.Own.place(own, St.After(Sv.Writes(Sl.Slice.links(two), pc, fp, alt, sp, acc, ripe, ent, jn, spec, fc, ready, Nil{}), u), two), +rd: N.Ready.of(St.After(Sv.Writes(Sl.Slice.links(two), pc, fp, alt, sp, acc, ripe, ent, jn, spec, fc, ready, Nil{}), u), two, own, es, said),
   +view: S.View.of(bs2, l, two, St.After(Sv.Writes(Sl.Slice.links(two), pc, fp, alt, sp, acc, ripe, ent, jn, spec, fc, ready, Nil{}), St.After(cs, u))), +recs: S.Records.at(es, S.Cells{k2, shown, notes, ss}), +of: {S.Spaces.of(ss, l) == Some{s} : Maybe<&2, S.Space>},
   +room: N.Room.now(k2, s, N.Task.count(own, es, zs)), +watch: N.Watched.at(S.Watched.own(own, S.Call.is_own(own, c), S.Watched.entries(es, S.Watched.noted(zs))), k2, S.Space.lay(s), shown, S.Space.watch(s, 0n), w, List.length(&2, Fl.Frame, S.Call.frames(c))),
-  +h: N.Task.words(own, c, w, es, zs, Nil{}, St.After(Sv.Writes(Sl.Slice.links(two), pc, fp, alt, sp, acc, ripe, ent, jn, spec, fc, ready, Nil{}), u), two, S.Cells{k, shown, notes, ss}, s)) ->
+  +h: N.Task.words(own, c, w, es, zs, Nil{}, St.After(Sv.Writes(Sl.Slice.links(two), pc, fp, alt, sp, acc, ripe, ent, jn, spec, fc, ready, Nil{}), u), two, S.Cells{k, shown, notes, ss}, s),
+  +cx: Nat, +rc: {Me.Read(St.After(cs, u), 1, Se.Cap.at(s)) == Some{U32.from_nat(cx)} : Maybe<&2, U32>}, +cm: Tc.Says(l, cx, St.After(Sv.Writes(Sl.Slice.links(two), pc, fp, alt, sp, acc, ripe, ent, jn, spec, fc, ready, Nil{}), u), two)) ->
   Nc.Task.now(N.Prog{bp, n, y, top, two, ms}, ep, said, S.Cells{k2, shown, notes, ss}, bs2, l, own, c, es):
   (+rs, (+lr, +rn)) = rd
   +lk = Sl.Slice.links(two)
@@ -122,4 +131,4 @@ def start(+bp: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms
   +ds = {S.Cells{k2, shown, notes, ss} : S.Cells}
   (recs, (v, (view, (Wa.link0(v0, v, f, two, G.At.epoch(), ep, l47), ((Wa.link0(v0, v, f, two, 17, S.Doing(l, own), l17), (place(own, v0, v, f, two, pl), (rs, (Wa.link0(v0, v, f, two, G.At.ready(), rs, lr), rn)))),
     (s, (of, (zs, (w, (S.Cpu{pc, fp, alt, sp, acc}, (ub, ((sc, ((Sv.cpu(lk, pc, fp, alt, sp, acc, ripe, ent, jn, spec, fc, ready, Nil{}, x, kl, t1), pla), Sb.trans(l, two, ub, x, v, se, Nc.seen(l, two, x, v, Sv.sees(two, pc, fp, alt, sp, acc, ripe, ent, jn, spec, fc, ready, Nil{}, x, kl, Unit{}, t1))))),
-      (call, ((Gk.more.refl(shown), Gk.same.refl(Con{Se.Bottom(), shown}, k2)), (nf, words(own, c, w, es, zs, v0, v, f, two, k, k2, shown, notes, ss, s, room, watch, h))))))))))))))))
+      (call, (((Gk.more.refl(shown), Gk.same.refl(Con{Se.Bottom(), shown}, k2)), Tc.goes(l, s, cx, x, v0, v, two, buffer1(two, x, v, Sv.sees(two, pc, fp, alt, sp, acc, ripe, ent, jn, spec, fc, ready, Nil{}, x, kl, Unit{}, t1)), f, rc, cm)), (nf, words(own, c, w, es, zs, v0, v, f, two, k, k2, shown, notes, ss, s, room, watch, h))))))))))))))))

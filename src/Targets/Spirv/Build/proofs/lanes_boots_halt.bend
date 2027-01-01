@@ -350,6 +350,14 @@ def bulk(+two: Nat, +b: Bool, +e: U32, +q: U32, +md: U32, +tn: U32, +lf: U32, +k
   Ne.in.view(4n, two, w1, u2, ds, zs, Nat.add(Sl.Slice.links(two), 96n), (%Equal.sym(Nat, Nat.add(Nat.add(Sl.Slice.links(two), 96n), 4n), Nat.add(Sl.Slice.links(two), 100n), K.add.assoc(Sl.Slice.links(two), 96n, 4n)) : Gc.Le(_, Sl.Slice.size(two)); Ne.links.le(two, 100n, {==})), vw, uw,
     (bulk.word(two, b, e, q, md, tn, lf, k, pc, fp, alt, spp, acc, vs, ds, r, w, c, zs, 96n, 3n, {==}, Cl.free(b, r, 99n, {==}, {==}), own.no(b, 99n, {==}, {==}), h), (bulk.word(two, b, e, q, md, tn, lf, k, pc, fp, alt, spp, acc, vs, ds, r, w, c, zs, 96n, 2n, {==}, Cl.free(b, r, 98n, {==}, {==}), own.no(b, 98n, {==}, {==}), h), (bulk.word(two, b, e, q, md, tn, lf, k, pc, fp, alt, spp, acc, vs, ds, r, w, c, zs, 96n, 1n, {==}, Cl.free(b, r, 97n, {==}, {==}), own.no(b, 97n, {==}, {==}), h), (bulk.word(two, b, e, q, md, tn, lf, k, pc, fp, alt, spp, acc, vs, ds, r, w, c, zs, 96n, 0n, {==}, Cl.free(b, r, 96n, {==}, {==}), own.no(b, 96n, {==}, {==}), h), Unit{})))))
 
+def mode.le(+two: Nat) -> Gc.Le(Nat.add(Nat.add(Sl.Slice.links(two), 49n), 1n), Sl.Slice.size(two)):
+  %Equal.sym(Nat, Nat.add(Nat.add(Sl.Slice.links(two), 49n), 1n), Nat.add(Sl.Slice.links(two), 50n), K.add.assoc(Sl.Slice.links(two), 49n, 1n)) : Gc.Le(_, Sl.Slice.size(two))
+  Ne.links.le(two, 50n, {==})
+
+# the word of the mode
+def mode(+two: Nat, +b: Bool, +e: U32, +q: U32, +md: U32, +tn: U32, +lf: U32, +k: Nat, +pc: U32, +fp: U32, +alt: U32, +spp: U32, +acc: U32, +vs: Vs(), +ds: Mm.Buffers, +r: En.Old, +w: Of.Words, +c: Mm.Buffers, +zs: Mm.Buffers, +w1: Mm.Buffers, +u2: Mm.Buffers, +vw: S.View.of(ds, 0n, two, w1), +uw: S.View.of(zs, 0n, two, u2), +h: En.Whole(two, b, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs)) -> S.Words.both(1n, w1, 0, Nat.add(Sl.Slice.links(two), 49n), u2, 0, Nat.add(Sl.Slice.links(two), 49n)):
+  Ne.in.view(1n, two, w1, u2, ds, zs, Nat.add(Sl.Slice.links(two), 49n), mode.le(two), vw, uw, (bulk.word(two, b, e, q, md, tn, lf, k, pc, fp, alt, spp, acc, vs, ds, r, w, c, zs, 49n, 0n, {==}, Cl.free(b, r, 49n, {==}, {==}), own.no(b, 49n, {==}, {==}), h), Unit{}))
+
 # a word of the first five, in the views
 def low.word(+two: Nat, +ds: Mm.Buffers, +zs: Mm.Buffers, +w1: Mm.Buffers, +u2: Mm.Buffers, +vw: S.View.of(ds, 0n, two, w1), +uw: S.View.of(zs, 0n, two, u2), +p: Nat, +hp: Gc.Le(1n+p, 128n), +e: Ne.Reads(ds, zs, p)) -> Ne.Reads(w1, u2, p):
   +z = Sl.Slice.size(two)
@@ -371,13 +379,13 @@ def buffers.view(+w1: Mm.Buffers, +u2: Mm.Buffers, +ds: Mm.Buffers, +zs: Mm.Buff
 def Body(+two: Nat, +w1: Mm.Buffers, +u2: Mm.Buffers) -> Data:
   +o = Sl.Slice.links(two)
   K.P2(K.P2(S.Words.both(18n, w1, 0, 16n, u2, 0, 16n), K.P2(S.Words.both(3n, w1, 0, 35n, u2, 0, 35n), S.Words.both(Nat.sub(o, 39n), w1, 0, 39n, u2, 0, 39n))), K.P2(K.P2({Me.Read(w1, 0, 34) == Me.Read(u2, 0, 34) : Maybe<&2, U32>}, {Me.Read(w1, 0, 38) == Me.Read(u2, 0, 38) : Maybe<&2, U32>}),
-    K.P2(S.Words.both(4n, w1, 0, Nat.add(o, 96n), u2, 0, Nat.add(o, 96n)), Ne.Shared(w1, u2))))
+    K.P2(K.P2(S.Words.both(4n, w1, 0, Nat.add(o, 96n), u2, 0, Nat.add(o, 96n)), S.Words.both(1n, w1, 0, Nat.add(o, 49n), u2, 0, Nat.add(o, 49n))), Ne.Shared(w1, u2))))
 
 def body(+two: Nat, +b: Bool, +e: U32, +q: U32, +md: U32, +tn: U32, +lf: U32, +k: Nat, +pc: U32, +fp: U32, +alt: U32, +spp: U32, +acc: U32, +vs: Vs(), +ds: Mm.Buffers, +r: En.Old, +w: Of.Words, +c: Mm.Buffers, +zs: Mm.Buffers, +w1: Mm.Buffers, +u2: Mm.Buffers, +vw: S.View.of(ds, 0n, two, w1), +uw: S.View.of(zs, 0n, two, u2), +h: En.Whole(two, b, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs)) -> Body(two, w1, u2):
   +o = Sl.Slice.links(two)
   ((low.view(18n, two, b, e, q, md, tn, lf, k, pc, fp, alt, spp, acc, vs, ds, r, w, c, zs, w1, u2, vw, uw, 16n, {==}, Ne.low.le(two, 34n, {==}), h), (low.view(3n, two, b, e, q, md, tn, lf, k, pc, fp, alt, spp, acc, vs, ds, r, w, c, zs, w1, u2, vw, uw, 35n, {==}, Ne.low.le(two, 38n, {==}), h), low.view(Nat.sub(o, 39n), two, b, e, q, md, tn, lf, k, pc, fp, alt, spp, acc, vs, ds, r, w, c, zs, w1, u2, vw, uw, 39n, {==}, Ne.rest.le(two), h))),
     ((low.word(two, ds, zs, w1, u2, vw, uw, 34n, {==}, En.stays.low(two, b, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs, 34n, {==}, Ne.low.le(two, 35n, {==}), h)), low.word(two, ds, zs, w1, u2, vw, uw, 38n, {==}, En.stays.low(two, b, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs, 38n, {==}, Ne.low.le(two, 39n, {==}), h))),
-      (bulk(two, b, e, q, md, tn, lf, k, pc, fp, alt, spp, acc, vs, ds, r, w, c, zs, w1, u2, vw, uw, h), buffers.view(w1, u2, ds, zs, Op.shared(two, ds, w1, vw), Op.shared(two, zs, u2, uw), En.buffers(two, b, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs, h)))))
+      ((bulk(two, b, e, q, md, tn, lf, k, pc, fp, alt, spp, acc, vs, ds, r, w, c, zs, w1, u2, vw, uw, h), mode(two, b, e, q, md, tn, lf, k, pc, fp, alt, spp, acc, vs, ds, r, w, c, zs, w1, u2, vw, uw, h)), buffers.view(w1, u2, ds, zs, Op.shared(two, ds, w1, vw), Op.shared(two, zs, u2, uw), En.buffers(two, b, r, vs, ds, Of.Vals{md, tn, lf, 0, 0}, k, w, c, zs, h)))))
 
 # the status is 0 again
 def zero.ok(+two: Nat, +zs: Mm.Buffers, +u2: Mm.Buffers, +fs: Bw.Fits(Sl.Slice.size(two)), uw: S.View.of(zs, 0n, two, u2)) -> Act.Act.fine(Hh.Zero(), u2):
@@ -407,16 +415,16 @@ def bulk.le(+two: Nat) -> Gc.Le(Nat.add(Nat.add(Sl.Slice.links(two), 96n), 4n), 
 
 def body.served(+two: Nat, +w1: Mm.Buffers, +u2: Mm.Buffers, +fs: Bw.Fits(Sl.Slice.size(two)), +fine: Act.Act.fine(Hh.Zero(), u2), h: Body(two, w1, u2)) -> Body(two, w1, B.Served(u2)):
   match h:
-    case Tuple{Tuple{+a1, Tuple{+a2, +a3}}, Tuple{Tuple{+a4, +a5}, Tuple{+a6, Tuple{+s1, Tuple{+s2, +s3}}}}}:
+    case Tuple{Tuple{+a1, Tuple{+a2, +a3}}, Tuple{Tuple{+a4, +a5}, Tuple{Tuple{+a6, +a7}, Tuple{+s1, Tuple{+s2, +s3}}}}}:
       +o = Sl.Slice.links(two)
       ((served.both(18n, two, w1, u2, 16n, {==}, Bf.low.in(two, 33n, {==}), fs, fine, a1), (served.both(3n, two, w1, u2, 35n, {==}, Bf.low.in(two, 37n, {==}), fs, fine, a2), served.both(Nat.sub(o, 39n), two, w1, u2, 39n, {==}, K.le.trans(Nat.add(39n, Nat.sub(o, 39n)), o, Sl.Slice.size(two), Ne.rest.le(two), Ne.links.start(two)), fs, fine, a3))),
         ((Equal.trans(Maybe<&2, U32>, Me.Read(w1, 0, 34), Me.Read(u2, 0, 34), Me.Read(B.Served(u2), 0, 34), a4, served(u2, 34n, {==}, {==}, fine)), Equal.trans(Maybe<&2, U32>, Me.Read(w1, 0, 38), Me.Read(u2, 0, 38), Me.Read(B.Served(u2), 0, 38), a5, served(u2, 38n, {==}, {==}, fine))),
-          (served.both(4n, two, w1, u2, Nat.add(o, 96n), K.le.trans(5n, o, Nat.add(o, 96n), Ne.low.le(two, 5n, {==}), K.le.add(o, 96n)), bulk.le(two), fs, fine, a6), (served.buffer(w1, u2, 1, {==}, s1), (served.buffer(w1, u2, 2, {==}, s2), served.buffer(w1, u2, 3, {==}, s3))))))
+          ((served.both(4n, two, w1, u2, Nat.add(o, 96n), K.le.trans(5n, o, Nat.add(o, 96n), Ne.low.le(two, 5n, {==}), K.le.add(o, 96n)), bulk.le(two), fs, fine, a6), served.both(1n, two, w1, u2, Nat.add(o, 49n), K.le.trans(5n, o, Nat.add(o, 49n), Ne.low.le(two, 5n, {==}), K.le.add(o, 49n)), mode.le(two), fs, fine, a7)), (served.buffer(w1, u2, 1, {==}, s1), (served.buffer(w1, u2, 2, {==}, s2), served.buffer(w1, u2, 3, {==}, s3))))))
 
 def step.of(+keep: Bool, +two: Nat, +w1: Mm.Buffers, +u2: Mm.Buffers, +e0: {Me.Read(w1, 0, 0) == Me.Read(u2, 0, 0) : Maybe<&2, U32>}, +k: Gc.Alt({keep == False{} : Bool}, S.Words.both(2n, w1, 0, 3n, u2, 0, 3n)), h: Body(two, w1, u2)) -> Rod.Step(keep, two, w1, u2):
   match h:
-    case Tuple{+a, Tuple{+c, Tuple{+d, +s}}}:
-      (e0, (k, (a, (c, (d, s)))))
+    case Tuple{+a, Tuple{+c, Tuple{Tuple{+d, +m}, +s}}}:
+      (e0, (k, (a, (c, ((d, Hh.mode.same(two, w1, u2, m)), s)))))
 
 # The root after the turn
 # -----------------------
