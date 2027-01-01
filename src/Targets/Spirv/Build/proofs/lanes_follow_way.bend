@@ -145,7 +145,7 @@ def Tail.at(+gr: Bool, +two: Nat, +most: U32, +n: Nat, +d: S.Cpu, +v: Mm.Buffers
   Sigma<&2, &1, Word(16n), h => Sigma<&2, &1, Md.Bytes(), xs => @+q: Qr.Rule -> @+i: Nat -> @+us: Vs() -> @+m: Mm.Buffers -> @+x: List<&2, Word(8n)> -> @+qs: Md.Bytes() -> Tail.to(gr, two, most, n, d, v, h, xs, q, i, us, m, x, qs)>>
 
 def Tail.law() -> Type:
-  @+gr: Bool -> @+two: Nat -> @+most: U32 -> @+n: Nat -> @+d: S.Cpu -> @+v: Mm.Buffers -> Env(two, most, n) -> F.Paged(Md.Has.host(most), v) -> Tail.at(gr, two, most, n, d, v)
+  @+gr: Bool -> @+two: Nat -> @+most: U32 -> @+n: Nat -> @+d: S.Cpu -> @+v: Mm.Buffers -> Env(two, most, n) -> F.Paged(Md.Has.host(most), two, v) -> Tail.at(gr, two, most, n, d, v)
 
 # The way of the lane
 # -------------------
@@ -642,7 +642,7 @@ def same.walk(st: Bool, +as: Tr.Acts(), +two: Nat, +most: U32, +d: S.Cpu, +v: Mm
       h
 
 # LEMMA
-def way(as: Tr.Acts(), +gr: Bool, +st: Bool, +two: Nat, +most: U32, +n: Nat, +x: List<&2, Word(8n)>, +qs: Md.Bytes(), +waits: Bool, +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +e: Env(two, most, n), +pg: F.Paged(Md.Has.host(most), v), l: Laws(as), h: Walk(as, two, most, Wt(st, waits), d, v, d2, w)) -> Way(gr, st, as, two, most, n, x, qs, waits, d, v, d2, w):
+def way(as: Tr.Acts(), +gr: Bool, +st: Bool, +two: Nat, +most: U32, +n: Nat, +x: List<&2, Word(8n)>, +qs: Md.Bytes(), +waits: Bool, +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +e: Env(two, most, n), +pg: F.Paged(Md.Has.host(most), two, v), l: Laws(as), h: Walk(as, two, most, Wt(st, waits), d, v, d2, w)) -> Way(gr, st, as, two, most, n, x, qs, waits, d, v, d2, w):
   match as l h:
     case Nil{} t h0:
       (a, b) = h0
@@ -696,7 +696,7 @@ def ends.of(+gr: Bool, +two: Nat, +most: U32, +n: Nat, +d: S.Cpu, +v: Mm.Buffers
   (+xs, h) = f3
   (k, (ts, (gs, (xs, (m, (bg, +q => +i => +ok => h(q)(i)(Fresh(two, d))(m)(rdy)(ok)))))))
 
-def paged.of(+two: Nat, +most: U32, +v: Mm.Buffers, h: F.Starts(two, most, v)) -> F.Paged(Md.Has.host(most), v):
+def paged.of(+two: Nat, +most: U32, +v: Mm.Buffers, h: F.Starts(two, most, v)) -> F.Paged(Md.Has.host(most), two, v):
   (_, h1) = h
   (p, _) = h1
   p
