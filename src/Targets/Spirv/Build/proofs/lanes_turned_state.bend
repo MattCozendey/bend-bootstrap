@@ -16,6 +16,7 @@ import ../../Model/shared/memory.bend as Mm
 import ./lanes_fewer.bend as Fw
 import ./lanes_fewer_state.bend as Fs
 import ./lanes_lane.bend as L
+import ./lanes_lane_call.bend as Lc
 import ./lanes_now.bend as N
 import ./lanes_rest.bend as Re
 import ./lanes_rest_boards.bend as Bo
@@ -266,7 +267,7 @@ def done.mode(ts: T.Ts(), +l: Nat, +m: U32, h: N.Done.mode(ts, m)) -> N.Done.mod
 # ---------
 
 def turned(+i: Fs.Far(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +j: Nat, +w0: Nat, +ts: Re.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +k: U32, +c: U32, +on: S.All.once(S.All{ts, ss, ck}), ly: T.Only(ts, 1n+j), ow: Own(ts, i, 1n+j, N.Turn{g, q, s, r, e, wd}, 2n+j, S.Said.ids(ss), cs, bs),
-  so: Fs.Slot.own(1n+j, N.Turn{g, q, s, r, e, wd}, S.All{T.Tasks(1n+j, ts), ss, ck}, cs, bs, p, k, c), h: Fs.But(i, N.Turn{g, q, s, r, e, wd}, 1n+j, w0, S.All{ts, ss, ck}, cs, bs, G.Mode.many(), p, k, c)) -> L.Open.on.far(i, N.Turn{g, q, s, r, e, wd}, 1n+j, w0, S.All{T.Tasks(1n+j, ts), ss, ck}, bs):
+  so: Fs.Slot.own(1n+j, N.Turn{g, q, s, r, e, wd}, S.All{T.Tasks(1n+j, ts), ss, ck}, cs, bs, p, k, c), h: Fs.But(i, N.Turn{g, q, s, r, e, wd}, 1n+j, w0, S.All{ts, ss, ck}, cs, bs, G.Mode.many(), p, k, c)) -> Lc.On.with(i, N.Turn{g, q, s, r, e, wd}, 1n+j, w0, S.All{T.Tasks(1n+j, ts), ss, ck}, bs, cs):
   match h:
     case Tuple{Tuple{c1, c2}, Tuple{ta, Tuple{Tuple{sa, re}, Tuple{Tuple{ec, la}, Tuple{Tuple{Tuple{b1, b2}, b3}, Tuple{Tuple{Tuple{dm, me}, Tuple{Tuple{r1, Tuple{r2, r3}}, r4}}, Tuple{Tuple{x1, Tuple{x2, x3}}, x4}}}}}}}:
       +l = {1n+j : Nat}
@@ -278,13 +279,13 @@ def turned(+i: Fs.Far(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, 
 
 def turned.off(+i: Fs.Far(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +j: Nat, +w0: Nat, +t0: S.Task, +xs: Re.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +k: U32, +c: U32,
   +on: S.All.once(S.All{Con{t0, xs}, ss, ck}), +ze: {T.Task(1n+j, t0) == t0 : S.Task}, ly: T.Only(xs, 1n+j), ow: Own(xs, None{}, 1n+j, N.Turn{g, q, s, r, e, wd}, 2n+j, S.Said.ids(ss), cs, bs), so: Fs.Slot.own(1n+j, N.Turn{g, q, s, r, e, wd}, S.All{T.Tasks(1n+j, Con{t0, xs}), ss, ck}, cs, bs, p, k, c),
-  h: Fs.But.off(i, N.Turn{g, q, s, r, e, wd}, 1n+j, w0, S.All{Con{t0, xs}, ss, ck}, cs, bs, p, k, c)) -> L.Open.off.far(i, N.Turn{g, q, s, r, e, wd}, 1n+j, w0, S.All{T.Tasks(1n+j, Con{t0, xs}), ss, ck}, bs):
+  h: Fs.But.off(i, N.Turn{g, q, s, r, e, wd}, 1n+j, w0, S.All{Con{t0, xs}, ss, ck}, cs, bs, p, k, c)) -> Lc.Off.with(i, N.Turn{g, q, s, r, e, wd}, 1n+j, w0, S.All{T.Tasks(1n+j, Con{t0, xs}), ss, ck}, bs, cs):
   match h:
     case Tuple{Tuple{c1, Tuple{c2, c3}}, Tuple{ta, Tuple{Tuple{sa, re}, Tuple{Tuple{ec, la}, Tuple{Tuple{Tuple{x1, Tuple{x2, x3}}, Tuple{z1, z2}}, pr}}}}}:
       +t = {N.Turn{g, q, s, r, e, wd} : N.Turn}
       +ts = {Con{t0, xs} : Re.Tasks()}
       +l = {1n+j : Nat}
       +f = {few(ts, l) : Fw.Few(ts, T.Tasks(l, ts))}
-      (cs, (p, (k, (c, (((c1, ((c2, c3), T.once(ts, ss, ck, l, on))), (tasks(xs, None{}, j, t, 2n+j, S.Said.ids(ss), cs, bs, ly, ow, ta), (sa, (Fs.records(g, q, s, r, e, wd, 1n+j, ts, T.Tasks(l, ts), ss, ck, cs, bs, f, fewer(ts, l, ss, ck), T.lefts(ts, l), re), (Fs.echo.old(1n+j, ts, T.Tasks(l, ts), f, t, N.Prog.two(g), bs, N.Cells.notes(cs), S.Said.ids(ss), ec),
+      (p, (k, (c, (((c1, ((c2, c3), T.once(ts, ss, ck, l, on))), (tasks(xs, None{}, j, t, 2n+j, S.Said.ids(ss), cs, bs, ly, ow, ta), (sa, (Fs.records(g, q, s, r, e, wd, 1n+j, ts, T.Tasks(l, ts), ss, ck, cs, bs, f, fewer(ts, l, ss, ck), T.lefts(ts, l), re), (Fs.echo.old(1n+j, ts, T.Tasks(l, ts), f, t, N.Prog.two(g), bs, N.Cells.notes(cs), S.Said.ids(ss), ec),
         Ot.fill(Nat.sub(N.Lanes.most(), 1n), t, g, e, j, T.Tasks(l, ts), S.Said.ids(ss), 2n+j, cs, bs, p, k, c, lanes(Nat.sub(N.Lanes.most(), 1n), ts, 1n+j, f, t, g, e, 2n+j, S.Said.ids(ss), cs, bs, p, k, c, la), so)))))),
-          ((read(g, q, s, r, e, wd, 1n+j, w0, ts, bs, x1), (deal(g, q, s, r, e, wd, 1n+j, w0, ts, cs, bs, x2), x3)), (((%Equal.sym(S.Task, T.Task(l, t0), t0, ze) : N.Root.stood.far(i, g, q, r, e, S.All{Con{_, T.Tasks(l, xs)}, ss, ck}, cs, bs); Fs.program(i, g, q, r, e, t0, xs, T.Tasks(l, xs), ss, ck, cs, bs, pr)), z1), z2)))))))
+          ((read(g, q, s, r, e, wd, 1n+j, w0, ts, bs, x1), (deal(g, q, s, r, e, wd, 1n+j, w0, ts, cs, bs, x2), x3)), (((%Equal.sym(S.Task, T.Task(l, t0), t0, ze) : N.Root.stood.far(i, g, q, r, e, S.All{Con{_, T.Tasks(l, xs)}, ss, ck}, cs, bs); Fs.program(i, g, q, r, e, t0, xs, T.Tasks(l, xs), ss, ck, cs, bs, pr)), z1), z2))))))

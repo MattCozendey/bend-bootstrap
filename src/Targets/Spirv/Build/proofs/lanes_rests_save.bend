@@ -71,7 +71,7 @@ def far.cpu(+two: Nat, +p: Nat, +a: Link(two, p), h: Gc.And({Nat.is_eq(p, 7n) ||
 def far.of(+two: Nat, +p: Nat, h: Gc.And({W.Is.link(Nat.sub(p, So.Lk(two))) == False{} : Bool}, {W.Is.cpu(p) == False{} : Bool})) -> Far(two, p):
   match h:
     case Tuple{+a, +b}:
-      far.cpu(two, p, or.no(R.Is.loose(So.Lk(two), p), Nat.is_eq(Nat.sub(p, So.Lk(two)), 22n), a), or.no(Nat.is_eq(p, 7n) || Nat.is_eq(p, 8n), Nat.is_eq(p, 10n), b))
+      far.cpu(two, p, (a, K.p2.snd({Nat.is_eq(Nat.sub(p, So.Lk(two)), 103n) == False{} : Bool}, {Nat.is_eq(Nat.sub(p, So.Lk(two)), 22n) == False{} : Bool}, or.no(Nat.is_eq(Nat.sub(p, So.Lk(two)), 103n), Nat.is_eq(Nat.sub(p, So.Lk(two)), 22n), a))), or.no(Nat.is_eq(p, 7n) || Nat.is_eq(p, 8n), Nat.is_eq(p, 10n), b))
 
 def eq.refl(n: Nat) -> {Nat.is_eq(n, n) == True{} : Bool}:
   match n:

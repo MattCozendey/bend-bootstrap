@@ -19,10 +19,12 @@ import ../../Machine/proofs/assign.bend as As
 import ../../Machine/proofs/group.bend as Sg
 import ../../Machine/proofs/slice.bend as Sc
 import ../../Machine/proofs/slot_view.bend as Sw
+import ./lanes_after_at.bend as At
 import ./lanes_boots.bend as Bo
 import ./lanes_give.bend as Gv
 import ./lanes_kept_same.bend as Ks
 import ./lanes_lane.bend as La
+import ./lanes_lane_call.bend as Lc
 import ./lanes_left_decided.bend as De
 import ./lanes_left_shared.bend as Sh
 import ./lanes_main.bend as M
@@ -32,6 +34,7 @@ import ./lanes_rests_first.bend as F
 import ./lanes_rests_slot.bend as Mw
 import ./lanes_rests_went.bend as Wn
 import ./lanes_state.bend as S
+import ./lanes_stay_ways.bend as Wy
 import ./lanes_still.bend as Q
 import ./lanes_still_end.bend as Se
 import ./lanes_waits_turn.bend as Tu
@@ -107,14 +110,23 @@ def asks(-p: Data, +two: Nat, +a: S.All, +k: Nat, +n: Nat, +w: Mm.Buffers, h: N.
 # The state after it
 # ------------------
 
-def Kinds(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +k: Nat, +w0: Nat, +b: S.All, +j: N.Far, +w: Mm.Buffers) -> Data:
-  Gc.Alt(La.Open.on.far(Some{j}, T(g, q, s, c, e, wd), 1n+k, w0, b, w), Gc.Alt(La.Open.off.far(Some{j}, T(g, q, s, c, e, wd), 1n+k, w0, b, w), La.Open.stop.far(Some{j}, T(g, q, s, c, e, wd), 1n+k, w0, b, w)))
+# ds: the cells
+def Kinds(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +k: Nat, +w0: Nat, +b: S.All, +j: N.Far, +w: Mm.Buffers, +ds: S.Cells) -> Data:
+  Gc.Alt(Lc.On.with(Some{j}, T(g, q, s, c, e, wd), 1n+k, w0, b, w, ds), Lc.Off.with(Some{j}, T(g, q, s, c, e, wd), 1n+k, w0, b, w, ds))
 
-def far(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +k: Nat, +w0: Nat, +a: S.All, +j: N.Far, +n: Nat, +cs: Mm.Buffers, +w: Mm.Buffers, +h0: Gc.Le(w0, 64n), +ep: N.Lane.link(w, N.Prog.two(g), 1n+k, G.At.epoch(), e), +ld: N.Loaded(T(g, q, s, c, e, wd), cs), +qs: N.Question.now(cs, N.Prog.two(g)), +ak: N.Asks.fit(N.Stuck(g, s), N.Prog.two(g), a, cs), r: F.Rest(N.Prog.two(g), cs, w), +st: Kinds(g, q, s, c, e, wd, k, w0, Gv.All.give(1n+k, n, a), j, w)) ->
+def kinds(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +k: Nat, +w0: Nat, +b: S.All, +j: N.Far, +w: Mm.Buffers, +ds: S.Cells, h: Kinds(g, q, s, c, e, wd, k, w0, b, j, w, ds)) ->
+  Gc.Alt(La.Open.on.far(Some{j}, T(g, q, s, c, e, wd), 1n+k, w0, b, w), Gc.Alt(La.Open.off.far(Some{j}, T(g, q, s, c, e, wd), 1n+k, w0, b, w), La.Open.stop.far(Some{j}, T(g, q, s, c, e, wd), 1n+k, w0, b, w))):
+  match h:
+    case Inl{x}:
+      Inl{(ds, x)}
+    case Inr{x}:
+      Inr{Inl{(ds, x)}}
+
+def far(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +k: Nat, +w0: Nat, +a: S.All, +j: N.Far, +n: Nat, +cs: Mm.Buffers, +w: Mm.Buffers, +ds: S.Cells, +h0: Gc.Le(w0, 64n), +ep: N.Lane.link(w, N.Prog.two(g), 1n+k, G.At.epoch(), e), +ld: N.Loaded(T(g, q, s, c, e, wd), cs), +qs: N.Question.now(cs, N.Prog.two(g)), +ak: N.Asks.fit(N.Stuck(g, s), N.Prog.two(g), a, cs), r: F.Rest(N.Prog.two(g), cs, w), +st: Kinds(g, q, s, c, e, wd, k, w0, Gv.All.give(1n+k, n, a), j, w, ds)) ->
   La.Open.far(Some{j}, T(g, q, s, c, e, wd), 1n+k, w0, Gv.All.give(1n+k, n, a), w):
   match r:
     case Tuple{+m, Tuple{_, +sh}}:
-      ((st, (Se.question(False{}, N.Prog.two(g), cs, w, m, qs), asks(N.Stuck(g, s), N.Prog.two(g), a, k, n, w, Se.fit(N.Stuck(g, s), False{}, N.Prog.two(g), cs, w, a, m, ak)))), (ep, (h0, F.loaded(g, q, s, Me.Bit(c), e, wd, cs, w, m, sh, ld))))
+      ((kinds(g, q, s, c, e, wd, k, w0, Gv.All.give(1n+k, n, a), j, w, ds, st), (Se.question(False{}, N.Prog.two(g), cs, w, m, qs), asks(N.Stuck(g, s), N.Prog.two(g), a, k, n, w, Se.fit(N.Stuck(g, s), False{}, N.Prog.two(g), cs, w, a, m, ak)))), (ep, (h0, F.loaded(g, q, s, Me.Bit(c), e, wd, cs, w, m, sh, ld))))
 
 def fits(+d: M.Disp, +two: Nat, +wd: Nat, +cs: Mm.Buffers, +w: Mm.Buffers, r: F.Rest(two, cs, w), h: M.Fits(d, two, wd, cs)) -> M.Fits(d, two, wd, w):
   match r:
@@ -129,17 +141,17 @@ def went(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M
     case Tuple{+m, Tuple{+z, +sh}}:
       Wn.since(True{}, H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), 1n+k, n, cs, w, {==}, on, F.still(N.Prog.two(g), cs, w, m, sh), F.short(N.Prog.two(g), cs, w, r), F.sizes(cs, w, z, sh), si)
 
-def join(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +us: Mm.Buffers, +n: Nat, +w: Mm.Buffers, m: N.Means(T(g, q, s, c, e, wd), a), fa: La.Open.far(Some{j}, T(g, q, s, c, e, wd), 1n+k, w0, Gv.All.give(1n+k, n, a), w), fi: M.Fits(d, N.Prog.two(g), wd, w), nr: We.Near(most, j), l: Left(g, q, s, c, e, wd, d, k, w0, most, a, j, us, n, w)) -> La.After.open(True{}, H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), w):
+def join(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +us: Mm.Buffers, +n: Nat, +w: Mm.Buffers, +cl: S.Cells, +ds: S.Cells, +cs: Mm.Buffers, +st: Kinds(g, q, s, c, e, wd, k, w0, Gv.All.give(1n+k, n, a), j, w, ds), +mc: Wy.Moved(Some{cl}, Some{ds}, H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), cs), m: N.Means(T(g, q, s, c, e, wd), a), fa: La.Open.far(Some{j}, T(g, q, s, c, e, wd), 1n+k, w0, Gv.All.give(1n+k, n, a), w), fi: M.Fits(d, N.Prog.two(g), wd, w), nr: We.Near(most, j), l: Left(g, q, s, c, e, wd, d, k, w0, most, a, j, us, n, w)) -> At.After(True{}, H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), Some{cl}, cs, w):
   match l:
     case Tuple{sz, we}:
-      (Gv.All.give(1n+k, n, a), (j, (Gv.means(T(g, q, s, c, e, wd), a, 1n+k, n, m), (fa, (fi, (sz, ((nr, Unit{}), we)))))))
+      (Gv.All.give(1n+k, n, a), (j, (Gv.means(T(g, q, s, c, e, wd), a, 1n+k, n, m), ((fa, (fi, (sz, ((nr, Unit{}), we)))), (Some{ds}, ((st, mc), At.gives(a, cl, 1n+k, n)))))))
 
 # LEMMA. n: how many of its offers are given
-def opens(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +us: Mm.Buffers, +vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +n: Nat, +w: Mm.Buffers, +sm: Sw.Small(N.Prog.two(g)), +vx: Hp.Ex(Mm.Buffers, v => S.View.of(cs, 1n+k, N.Prog.two(g), v)), +on: S.All.once(a), +mv: Mw.Moved(N.Prog.two(g), 1n+k, cs, w), +r: F.Rest(N.Prog.two(g), cs, w), +st: Kinds(g, q, s, c, e, wd, k, w0, Gv.All.give(1n+k, n, a), j, w),
-  m: N.Means(T(g, q, s, c, e, wd), a), h: Home(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs)) -> La.After.open(True{}, H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), w):
+def opens(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +us: Mm.Buffers, +vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +n: Nat, +w: Mm.Buffers, +cl: S.Cells, +ds: S.Cells, +mc: Wy.Moved(Some{cl}, Some{ds}, H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), cs), +sm: Sw.Small(N.Prog.two(g)), +vx: Hp.Ex(Mm.Buffers, v => S.View.of(cs, 1n+k, N.Prog.two(g), v)), +on: S.All.once(a), +mv: Mw.Moved(N.Prog.two(g), 1n+k, cs, w), +r: F.Rest(N.Prog.two(g), cs, w), +st: Kinds(g, q, s, c, e, wd, k, w0, Gv.All.give(1n+k, n, a), j, w, ds),
+  m: N.Means(T(g, q, s, c, e, wd), a), h: Home(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs)) -> At.After(True{}, H(g, q, s, c, e, wd, d, k, w0, most, a, j, us), Some{cl}, cs, w):
   match h:
     case Tuple{Tuple{_, +h0}, Tuple{+fi, Tuple{+tw, Tuple{_, Tuple{+ep, Tuple{+nr, Tuple{+si, Tuple{+ld, Tuple{+qs, +ak}}}}}}}}}:
       +two = N.Prog.two(g)
       +ks = {K.p2.fst(Ks.Same(cs, bs), Sc.Shared.same(cs, bs), tw) : Ks.Same(cs, bs)}
-      join(g, q, s, c, e, wd, d, k, w0, most, a, j, us, n, w, m, far(g, q, s, c, e, wd, k, w0, a, j, n, cs, w, h0, epoch(two, 1n+k, e, cs, w, mv, Sh.link(two, 1n+k, bs, cs, 47n, G.At.epoch(), e, sm, ks, {==}, {==}, vx, ep)), ld, qs, ak, r, st),
+      join(g, q, s, c, e, wd, d, k, w0, most, a, j, us, n, w, cl, ds, cs, st, mc, m, far(g, q, s, c, e, wd, k, w0, a, j, n, cs, w, ds, h0, epoch(two, 1n+k, e, cs, w, mv, Sh.link(two, 1n+k, bs, cs, 47n, G.At.epoch(), e, sm, ks, {==}, {==}, vx, ep)), ld, qs, ak, r, st),
         fits(d, two, wd, cs, w, r, fits.cs(d, two, wd, bs, cs, tw, fi)), nr, went(g, q, s, c, e, wd, d, k, w0, most, a, j, us, n, cs, w, on, r, r, si))

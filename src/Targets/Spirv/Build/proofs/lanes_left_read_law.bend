@@ -34,6 +34,7 @@ import ./lanes_main.bend as M
 import ./lanes_now.bend as N
 import ./lanes_reads.bend as Lr
 import ./lanes_state.bend as S
+import ./lanes_stay_ways.bend as Wz
 
 # Reads.law
 # =========
@@ -184,5 +185,5 @@ def reads() -> Ll.Reads.law():
   +h => +x => +le => +way => +sn => go(h, x, le, (way, sn))
 
 # LEMMA. Decide.law of this way, from the two named premises and the state after the pass
-def leaves(after: Ll.After.law()) -> La.Decide.law(La.Way.leaves{}):
+def leaves(after: Ll.After.law()) -> Wz.Way.at(La.Way.leaves{}):
   Ll.leaves(reads(), after)
