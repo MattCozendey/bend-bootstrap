@@ -46,4 +46,4 @@ def of(+l: Nat, +group: Bool, +ev: I.Env, +st: I.St, +f: Nt.Fn, +us: Bl.Words(),
 def ways(hops: Hs.Ways.hops.law(), more: Hm.Follows.law()) -> Wy.Ways.law():
   +l => +group => +ev => +st => +f => +us => +c => +z => +v => +nf => +q => +ps => +as => +zh => +vh => +hh => h1 => h2 => +h3 => h4 => +h5 => +h6 => h7 => h8 => h9 => h10 => h11 =>
     of(l, group, ev, st, f, us, c, z, v, nf, q, ps, as, zh, vh, hops(l)(group)(ev)(st)(f)(us)(c)(z)(v)(nf)(q)(Plain(q))(ps)(as)(zh)(vh)(hh)(h1)(h2)(h3)(h4)(h5)(h6)(h7)(h8)(h9)(h10)(h11)(
-      more(ev)(q)(False{})(None{})(Nil{})(False{})(h3)(h5)(h6)(Hm.laid.none(Ly.Source.here(I.Env.n(ev), I.Env.c(ev)), I.Env.ps(ev)))))
+      more(ev)(q)(False{})(None{})(Nil{})(False{})(h3)(h5)(h6)(Hm.laid.none(Ly.Source.here(I.Env.n(ev), I.Env.c(ev)), I.Env.ps(ev)))({==}))({==}))
