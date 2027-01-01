@@ -316,7 +316,8 @@ J. THE FIRST LANE BEGINS AN EPOCH WHILE OTHERS WORK (src/Targets/Spirv/Build/pro
          _bulk_scan 3098, _track 1357, _boots 3723, _own_notes 781, _scan_view 788; in three books the other files that use a walk (lanes_turns, _follow, _meets, _ways, _ticks, lane_group and so on): 4342, 5224, 15830.
  J12 B.Came (lanes_boots), the lane is at a call or behind one: MORE IS SAID of the buffers.
     old  Came(..) = the state is 0 & (some steps back, the lane was at the call)
-    new  Came(..) = (the state is 0 & Counted(v)) & (some steps back, the lane was at the call)        Counted (lanes_now): the word 34 of control says no more pages than the buffer 1 has.
+    new  Came(..) = (the state is 0 & Counted(v) & Regs.there(v)) & (some steps back, the lane was at the call)        Counted (lanes_now): the word 34 of control says no more pages than the buffer 1 has.
+         Regs.there: the program has its registers, so the word 40 is not 0. Tops.stay says it of each turn before the call; when the call comes in the first turn of a dispatch, nothing said it.
     Why  After a dispatch in which the call comes, N.Loaded says Counted, and nothing gave it. By reading: take a state at a call, with no turn behind it, and put 65535 into the word 34. Each premise of Turn.law and First.law stays
          (Arrives, Near, Fits, Code.there, Before read other words), and N.Loaded is false after the dispatch.
     Is it so in the machine? By reading: a turn writes the word 34 only with the answer of the host, which is the number of pages that there are then, and the memory does not get shorter. Done.law must give it at the call.

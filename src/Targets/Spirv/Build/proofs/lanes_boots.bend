@@ -184,9 +184,12 @@ def Acts.fine(as: Tr.Acts(), +plain: Bool, host: Bool) -> Bool:
 
 # r: the steps since then. Where the host writes something on this way, it is a step of a walk, or no turn reads it (Next of ./lanes_unasked.bend)
 #
-# The word 34 says no more pages than there are (N.Counted). The state at the call says nothing of that word, and after the dispatch N.Loaded does
+# The word 34 says no more pages than there are (N.Counted): the state at the call says nothing of that word, and after the dispatch N.Loaded does. And the program has its registers (Regs.there), as Tops.stay below says of the turns before the call
+def Regs.there(+v: Mm.Buffers) -> Data:
+  Hp.Ex(U32, a => Gc.And(S.Control.is(v, G.Reg.start(), a), {U32.is_eq(a, 0) == False{} : Bool}))
+
 def Came(+plain: Bool, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers) -> Type:
-  Gc.And(S.Control.is(v, 0, 0), N.Counted(v)) & Sigma<S.Cpu, z0 => Sigma<Mm.Buffers, v0 => Gc.And(S.Placed(z0), Hp.Ex(Tr.Acts(), r => Hp.Ex(N.Halfs(), hs => Gc.And({Acts.fine(r, plain, False{}) == True{} : Bool}, Qu.Track(r, N.Prog.two(g), z0, v0, z, v, hs))))) & Arrives(g, fx, s, z0, v0)>>
+  Gc.And(S.Control.is(v, 0, 0), Gc.And(N.Counted(v), Regs.there(v))) & Sigma<S.Cpu, z0 => Sigma<Mm.Buffers, v0 => Gc.And(S.Placed(z0), Hp.Ex(Tr.Acts(), r => Hp.Ex(N.Halfs(), hs => Gc.And({Acts.fine(r, plain, False{}) == True{} : Bool}, Qu.Track(r, N.Prog.two(g), z0, v0, z, v, hs))))) & Arrives(g, fx, s, z0, v0)>>
 
 # The road
 # --------
@@ -246,7 +249,7 @@ def Flat.stay(+more: Vars(), +v: Mm.Buffers, +ys: Vars(), +u: Mm.Buffers) -> Dat
 def Tops.stay(o: Says, +more: Vars(), +v: Mm.Buffers, +ys: Vars(), +u: Mm.Buffers) -> Data:
   match o:
     case Says.has{}:
-      Gc.And(Hp.Ex(U32, a => Gc.And(S.Control.is(v, G.Reg.start(), a), {U32.is_eq(a, 0) == False{} : Bool})), Gc.And(Gc.And(Own.same(more, ys, G.Ready()), Gc.And(Own.same(more, ys, G.Allowed()), Own.same(more, ys, G.Phase()))),
+      Gc.And(Regs.there(v), Gc.And(Gc.And(Own.same(more, ys, G.Ready()), Gc.And(Own.same(more, ys, G.Allowed()), Own.same(more, ys, G.Phase()))),
         Gc.And(Gc.And(Own.same(more, ys, G.Piece()), Own.same(more, ys, G.Watch())), Flat.stay(more, v, ys, u))))
     case _:
       Unit
