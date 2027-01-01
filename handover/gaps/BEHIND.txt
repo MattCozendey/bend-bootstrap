@@ -58,3 +58,11 @@ PREMISES MINE
   all five kinds   Site.law(q), Alone.law(q); Kind.law(q, runs | bulks | asks | backs)
 
 HOW MANY CLOSE: 14 laws are open (5 Trap, 5 Halt, 2 Puts, 2 Rest). All 14 stand whole now and close when the premises above hold.
+
+STATE AT THE STOP (UNFINISHED)
+  JUDGED, 0 refused, after number 43: lanes_behind_goes 57, lanes_behind_nest 9, lanes_behind_chained 13, lanes_calls_vars 23, lanes_calls_puts 19, lanes_puts_whole 7, lanes_behind_law 11, lanes_named_parts 10.
+  NOT JUDGED after number 43 and after the change of Firm (the check was stopped): lanes_behind_trap, lanes_firm_leads, lanes_behind_leads, lanes_halts_kind, lanes_halts_open, lanes_joins_top, lanes_behind_less, lanes_behind_own, lanes_behind_free, lanes_inside_call,
+    lanes_behind_cases, lanes_behind_count, lanes_behind_after, lanes_gives_open, lanes_beside_open, lanes_passes_open, lanes_rest_firm.
+  Named.law of calls: LEMMA named of lanes_named_parts.bend gives it from the words of the task. OPEN: the file that joins it to Named.law of lanes_calls_puts.bend (the Join variable is 0: lanes_calls_turn.bend; Later: like.far of lanes_behind_jump.bend; There: Fresh of Here in Met), and two facts of the next call e:
+    Live(e) and is_own(own, e) == False. WHY: the mark of a sure goto says that YL is not Watch and not the bottom. They need that YL is the low half of the word of the frame that gets the value (Turn.law of lanes_place_watch.bend, INSIDE) and that Watch is the low half of the last watched one (number 20).
+  Then, in this order: Told.law of calls; Runs.law, Named.law, Told.law of notes; the premises of Rest.law of calls and notes; Site.law, Alone.law, Kind.law for Halt.law and Trap.law.
