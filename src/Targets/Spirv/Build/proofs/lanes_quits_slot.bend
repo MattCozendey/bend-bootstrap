@@ -103,7 +103,7 @@ def piece(+g: N.Prog, +n0: U32, +j: Nat, +rs: Re.Recs(), +m: H.Mem(), +shown: H.
 # what the pass and the save left
 def Laid(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +s: S.Space, +u: Mm.Buffers, +w: Mm.Buffers) -> Data:
   Gc.And(Gc.And(Gc.Le(S.Watch.words(), Rt.Layout.start(N.Prog.layout(g))), Gc.And(Gc.Le(1n+l, 64n), Re.Room(N.Prog.two(g)))), Gc.And(Ap.Of(ss, l, s), Gc.And(S.Cells.fine(N.Prog.layout(g), S.Cells{m, shown, notes, ss}), Gc.And(N.Cells.real(N.Prog.layout(g), u, S.Cells{m, shown, notes, ss}),
-    Gc.And(Re.Recs.now(rs, S.Cells{m, shown, notes, ss}, u, w), Sa.Keeps(Re.Zones(g, l, Qo.Bare(m, shown, notes), rs, Qz.Links(), Nil{}), u, w))))))
+    Gc.And(Re.Recs.now(rs, S.Cells{m, shown, notes, ss}, u, w), Ro2.Counts(N.Prog.nums(g), w, s))))))
 
 # the room of the lane, from Moved of ./lanes_room.bend: vu is what it saw before the pass
 def Had(+g: N.Prog, +s: S.Space, +e: Nat, +nx: Nt.Wd, +vu: Mm.Buffers) -> Data:
@@ -114,10 +114,10 @@ def first(+g: N.Prog, +rs: Re.Recs(), +m: H.Mem(), +shown: H.Spots(), +notes: H.
   +a: S.View.of(u, 0n, N.Prog.two(g), vu), +vy: S.View.of(w, 0n, N.Prog.two(g), y), +th: Qi.Keeps(0n, N.Prog.two(g), Sw2.Notes(es, b, id), u, w), +lf: Sw2.Left(Sw2.Calm(N.Prog.two(g)), v, y, N.Prog.two(g), id, es, b), ha: Had(g, s, e, nx, vu), st: Laid(g, 0n, rs, m, shown, notes, ss, s, u, w)) ->
   Q.Slot(0n, g, n0, b, id, Ro2.Now(rs, S.Cells{m, shown, notes, ss}, 0n, s, e, nx), w, p, k, c):
   match ha st:
-    case Tuple{+ii, +co} Tuple{Tuple{+ws, Tuple{+hl, +ro}}, Tuple{+of, Tuple{+fi, Tuple{+re, Tuple{+r, +kb}}}}}:
+    case Tuple{+ii, _} Tuple{Tuple{+ws, Tuple{+hl, +ro}}, Tuple{+of, Tuple{+fi, Tuple{+re, Tuple{+r, +co}}}}}:
       +two = N.Prog.two(g)
       (says.first(y, w, two, id, b, vy, says(v, y, two, id, es, b, lf)), (Ro2.Grown(s, e, nx), (Ro2.there(rs, S.Cells{m, shown, notes, ss}, 0n, s, e, nx),
-        Qo.rests.first(g, rs, m, shown, notes, ss, s, Sw2.Notes(es, b, id), u, w, vu, y, ws, of, fi, re, r, kb, a, vy, ((hl, ro), (th, (a, vy))), e, nx, ii, co))))
+        Qo.rests.first(g, rs, m, shown, notes, ss, s, Sw2.Notes(es, b, id), u, w, vu, y, ws, of, fi, re, r, a, vy, ((hl, ro), (th, (a, vy))), e, nx, ii, co))))
 
 def other.of(+g: N.Prog, +j: Nat, +rs: Re.Recs(), +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +s: S.Space, +e: Nat, +nx: Nt.Wd, +t: N.Turn, +o: Nat, +n0: U32, +id: Nat, +es: Es(), +b: U32, +ts: List<&2, S.Task>, +sd: List<&2, Nat>, +u: Mm.Buffers, +ds: Mm.Buffers, +w: Mm.Buffers, +vu: Mm.Buffers, +vo: Mm.Buffers, +v: Mm.Buffers, +y: Mm.Buffers, +p: U32, +k: U32, +c: U32,
   +en: Ro2.Ends(1n+j, s, e), +sm: Sw.Small(N.Prog.two(g)), +a: S.View.of(u, 1n+j, N.Prog.two(g), vu), +ao: S.View.of(u, 1n+j, N.Prog.two(g), vo), +vd: S.View.of(ds, 1n+j, N.Prog.two(g), v), +vy: S.View.of(w, 1n+j, N.Prog.two(g), y), +th: Qi.Keeps(1n+j, N.Prog.two(g), Sw2.Notes(es, b, id), u, w), +lf: Sw2.Left(Sw2.Calm(N.Prog.two(g)), v, y, N.Prog.two(g), id, es, b),
@@ -126,11 +126,11 @@ def other.of(+g: N.Prog, +j: Nat, +rs: Re.Recs(), +m: H.Mem(), +shown: H.Spots()
     Gc.And(S.Link.is(vo, N.Prog.two(g), G.At.epoch(), n0), N.Lane.has(t, g, n0, o, ts, sd, S.Cells{m, shown, notes, ss}, u, vo, p, k, c, j)))) ->
   Q.Slot(1n+j, g, n0, b, id, Ro2.Now(rs, S.Cells{m, shown, notes, ss}, 1n+j, s, e, nx), w, p, k, c):
   match ha st al:
-    case Tuple{+ii, +co} Tuple{Tuple{+ws, Tuple{+hl, +ro}}, Tuple{+of, Tuple{+fi, Tuple{+re, Tuple{+r, +kb}}}}} Inr{Tuple{+eo, Tuple{+fu, Tuple{_, Tuple{_, +pc}}}}}:
+    case Tuple{+ii, _} Tuple{Tuple{+ws, Tuple{+hl, +ro}}, Tuple{+of, Tuple{+fi, Tuple{+re, Tuple{+r, +co}}}}} Inr{Tuple{+eo, Tuple{+fu, Tuple{_, Tuple{_, +pc}}}}}:
       +two = N.Prog.two(g)
       +ks = Sw2.Notes(es, b, id)
       +vs = {((hl, ro), (th, (ao, vy))) : Qi.Views(1n+j, two, ks, u, w, vo, y)}
-      +rr = {Qo.rests(g, 1n+j, rs, m, shown, notes, ss, s, ks, u, w, vu, y, ws, of, fi, re, r, kb, a, vy, ((hl, ro), (th, (a, vy))), e, nx, ii, co) : N.Room.rests(N.Prog.nums(g), Ro2.Now(rs, S.Cells{m, shown, notes, ss}, 1n+j, s, e, nx), y, Ro2.Grown(s, e, nx))}
+      +rr = {Qo.rests(g, 1n+j, rs, m, shown, notes, ss, s, ks, u, w, vu, y, ws, of, fi, re, r, a, vy, ((hl, ro), (th, (a, vy))), e, nx, ii, co) : N.Room.rests(N.Prog.nums(g), Ro2.Now(rs, S.Cells{m, shown, notes, ss}, 1n+j, s, e, nx), y, Ro2.Grown(s, e, nx))}
       (y, ((vy, (Qi.status(1n+j, two, ks, u, w, vo, y, vs, sr), Qi.blank(1n+j, two, ks, u, w, vo, y, N.Prog.nums(g), Nt.Wd.raw{Nil{}}, vs, bl))), (Qi.links(1n+j, two, ks, u, w, vo, y, G.At.epoch(), n0, {==}, {==}, {==}, vs, eo),
         (Qi.full(1n+j, two, u, vo, ds, v, y, ks, sm, ao, vd, writes(v, y, two, id, es, b, lf), bt, fu), (says(v, y, two, id, es, b, lf),
           piece(g, n0, j, rs, m, shown, notes, ss, s, e, nx, ks, u, w, vo, y, p, k, c, S.Nats.has(S.Tasks.lanes(ts), 1n+j), of, kept(j, s, e, nx, en), vs, rr, pc))))))
