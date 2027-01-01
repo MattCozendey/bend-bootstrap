@@ -120,3 +120,76 @@ def unread(+a: U32, +k: U32, +t: Nat, +w: Mm.Buffers, +v: Mm.Buffers, +d: Mm.Buf
         (join(x, y, 4, k, B.four(a, k, t, w, d, e, pa, f, B.has.le(w, 4n, 38n, {==}, {==}, {==}, hw)), lane.four(a, k, t, v, pa, g, B.has.le(v, 4n, 38n, {==}, {==}, {==}, hv))),
           (word(a, k, t, w, v, d, e, 3, ({==}, ({==}, {==})), {==}, pa, f, g, hw, hv, c3), Unit{}))),
         Inl{lane.zero(a, k, t, v, g, B.has.le(v, 0n, 38n, {==}, {==}, {==}, hv))})}
+
+# The step
+# --------
+
+def Ghost(+a: U32, +k: U32, +t: Nat, +w: Mm.Buffers, +d: Mm.Buffer, +e: Mm.Buffer) -> Mm.Buffers:
+  B.G(a, k, t, w, d, e)
+
+# the walk may go on so
+def Ahead(+two: Nat, +w: Mm.Buffers, +g: Mm.Buffers, +la: Bool, +next: Bool) -> Data:
+  Gc.And(N.Break.puts(w, g, two), Gc.And(N.Break.next(la, w, g, next), N.Served(0n, w, g)))
+
+def Went.at(+ps: O.Ps(), +old: Nat, +two: Nat, +x: H.Act, +tt: Nat, +w: Mm.Buffers, +t: Mm.Buffers, +v: Mm.Buffers, +la: Bool, +next: Bool, +d: Mm.Buffer, +e: Mm.Buffer, +t2: Mm.Buffers) -> Data:
+  Gc.And(Ahead(two, w, Gh.Ghost(x, tt, w, d, e), la, next), Gc.And(Gc.And(N.Status.first(two, Gh.Ghost(x, tt, w, d, e), Gh.Up(x, tt, v)), N.Unread(next, Gh.Ghost(x, tt, w, d, e), Gh.Up(x, tt, v))), Gc.And(Wk.Mem(ps, x, tt, w, d, e, Gh.Up(x, tt, v), t, t2), Bo.Bond(ps, old, two, Gh.Ghost(x, tt, w, d, e), t2, Gh.Up(x, tt, v)))))
+
+def Went(+ps: O.Ps(), +old: Nat, +two: Nat, +x: H.Act, +tt: Nat, +w: Mm.Buffers, +t: Mm.Buffers, +v: Mm.Buffers, +la: Bool, +next: Bool) -> Data:
+  Hp.Ex(Mm.Buffer, d => Hp.Ex(Mm.Buffer, e => Hp.Ex(Mm.Buffers, t2 => Went.at(ps, old, two, x, tt, w, t, v, la, next, d, e, t2))))
+
+# The same notes, and what is shared then
+# ---------------------------------------
+
+def none(+m: Nat, +old: Nat, h: {Nat.is_le(old, m) == False{} : Bool}) -> {Nat.sub(m, old) == 0n : Nat}:
+  match m old:
+    case 0n 0n:
+      {==}
+    case 0n 1n++_:
+      {==}
+    case 1n++a 0n:
+      K.ft({1n+a == 0n : Nat}, h)
+    case 1n++a 1n++b:
+      none(a, b, h)
+
+def old.if(q: Bool, +ps: O.Ps(), +old: Nat, +m: U32, +n: U32, +x: H.Act, +tt: Nat, +w: Mm.Buffers, +d: Mm.Buffer, +e: Mm.Buffer, +v: Mm.Buffers, +u: Mm.Buffers, +t: Mm.Buffers, +t2: Mm.Buffers, +h: Wk.Mem(ps, x, tt, w, d, e, u, t, t2), +gr: Q.Grows(v, u, 1), +sm: {W.Size(t, 1) == Some{n} : Mu()}, +sv: {W.Size(v, 1) == Some{n} : Mu()}, +s: S.Words.both(Nat.sub(U32.to_nat(n), old), t, 1, old, v, 1, old), +eq: {Nat.is_le(old, U32.to_nat(m)) == q : Bool}) ->
+  S.Words.both(Nat.sub(U32.to_nat(m), old), t2, 1, old, u, 1, old):
+  match q eq:
+    case True{} +eq:
+      Wk.old(Nat.sub(U32.to_nat(m), old), old, n, ps, x, tt, w, d, e, v, u, t, t2, h, gr, sm, sv, (%Equal.sym(Nat, Nat.add(old, Nat.sub(U32.to_nat(m), old)), U32.to_nat(m), K.le.sub(old, U32.to_nat(m), eq)) : S.Yes(Nu.fits(Nm.n32(), _)); B.small(m)), s)
+    case False{} +eq:
+      %Equal.sym(Nat, Nat.sub(U32.to_nat(m), old), 0n, none(U32.to_nat(m), old, eq)) : S.Words.both(_, t2, 1, old, u, 1, old)
+      Unit{}
+
+# the sizes and the words of the memory
+def grown(+ps: O.Ps(), +old: Nat, +a: U32, +k: U32, +tt: Nat, +w: Mm.Buffers, +d: Mm.Buffer, +e: Mm.Buffer, +v: Mm.Buffers, +t: Mm.Buffers, +t2: Mm.Buffers, +h: Wk.Mem(ps, Act(a, k), tt, w, d, e, Up(a, k, tt, v), t, t2), +gr: Q.Grows(v, Up(a, k, tt, v), 1), +o: Gh.Ones(ps), +p2: {O.Puts(ps, B.G(a, k, tt, w, d, e)) == Some{t2} : O.Ms()}, +eu: {Mm.Buffers.at(Up(a, k, tt, v), 1) == Some{e} : MB()},
+  x: Hp.Ex(U32, n => Gc.And({W.Size(t, 1) == Some{n} : Mu()}, Gc.And({W.Size(v, 1) == Some{n} : Mu()}, S.Words.both(Nat.sub(U32.to_nat(n), old), t, 1, old, v, 1, old))))) ->
+  Hp.Ex(U32, n => Gc.And({W.Size(t2, 1) == Some{n} : Mu()}, Gc.And({W.Size(Up(a, k, tt, v), 1) == Some{n} : Mu()}, S.Words.both(Nat.sub(U32.to_nat(n), old), t2, 1, old, Up(a, k, tt, v), 1, old)))):
+  match x:
+    case Tuple{+n, Tuple{+sm, Tuple{+sv, +s}}}:
+      +m = {Mm.Buffer.size(e) : U32}
+      (m, (Equal.trans(Mu(), W.Size(t2, 1), W.Size(B.G(a, k, tt, w, d, e), 1), Some{m}, Gh.long(ps, B.G(a, k, tt, w, d, e), t2, 1, o, p2), B.size.one(a, k, tt, w, d, e)), (B.size.d(Up(a, k, tt, v), e, eu),
+        old.if(Nat.is_le(old, U32.to_nat(m)), ps, old, m, n, Act(a, k), tt, w, d, e, v, Up(a, k, tt, v), t, t2, h, gr, sm, sv, s, {==}))))
+
+def links.fit(+two: Nat, +fs: S.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two)))) -> S.Yes(Nu.fits(Nm.n32(), Nat.add(16n, Nat.sub(Sl.Slice.links(two), 16n)))):
+  Nu.fits.le(Nm.n32(), Nat.add(16n, Nat.sub(Sl.Slice.links(two), 16n)), Sl.Slice.size(two), K.le.trans(Nat.add(16n, Nat.sub(Sl.Slice.links(two), 16n)), Sl.Slice.links(two), Sl.Slice.size(two), L.rest(two), L.after(two)), fs)
+
+def scan.fit(+two: Nat, +fs: S.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two)))) -> S.Yes(Nu.fits(Nm.n32(), Nat.add(Nat.add(Sl.Slice.links(two), 96n), 4n))):
+  %Equal.sym(Nat, Nat.add(Nat.add(Sl.Slice.links(two), 96n), 4n), Nat.add(Sl.Slice.links(two), 100n), K.add.assoc(Sl.Slice.links(two), 96n, 4n)) : S.Yes(Nu.fits(Nm.n32(), _))
+  Bo.links.lt(two, 100n, fs, {==})
+
+def scan.far(+two: Nat) -> Gc.Le(16n, Nat.add(Sl.Slice.links(two), 96n)):
+  %K.add.comm(96n, Sl.Slice.links(two)) : Gc.Le(16n, _)
+  K.le.trans(16n, 96n, Nat.add(96n, Sl.Slice.links(two)), {==}, K.le.add(96n, Sl.Slice.links(two)))
+
+# LEMMA: what the clauses say of the lane and its walk, they say after the answer
+def bond(+ps: O.Ps(), +old: Nat, +two: Nat, +a: U32, +k: U32, +tt: Nat, +w: Mm.Buffers, +d: Mm.Buffer, +e: Mm.Buffer, +v: Mm.Buffers, +t: Mm.Buffers, +t2: Mm.Buffers, +fs: S.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), +h: Wk.Mem(ps, Act(a, k), tt, w, d, e, Up(a, k, tt, v), t, t2), +gr: Q.Grows(v, Up(a, k, tt, v), 1), +b: Both(a, k, w, v), +p2: {O.Puts(ps, B.G(a, k, tt, w, d, e)) == Some{t2} : O.Ms()}, +eu: {Mm.Buffers.at(Up(a, k, tt, v), 1) == Some{e} : MB()}, x: Bo.Bond(ps, old, two, w, t, v)) ->
+  Bo.Bond(ps, old, two, B.G(a, k, tt, w, d, e), t2, Up(a, k, tt, v)):
+  match x:
+    case Tuple{Tuple{+o, +p}, Tuple{Tuple{+e2, +m}, Tuple{Tuple{+e3, +ws}, +sc}}}:
+      +g = {B.G(a, k, tt, w, d, e) : Mm.Buffers}
+      +u = {Up(a, k, tt, v) : Mm.Buffers}
+      +z1 = {Gh.keep(ps, w, t, 0, o, {==}, p) : {Mm.Buffers.at(t, 0) == Mm.Buffers.at(w, 0) : MB()}}
+      +z2 = {Gh.keep(ps, g, t2, 0, o, {==}, p2) : {Mm.Buffers.at(t2, 0) == Mm.Buffers.at(g, 0) : MB()}}
+      ((o, p2), ((Equal.trans(MB(), Mm.Buffers.at(t2, 2), Mm.Buffers.at(g, 2), Mm.Buffers.at(u, 2), Gh.keep(ps, g, t2, 2, o, {==}, p2), Gh.both(Act(a, k), tt, w, v, d, e, 2, {==}, {==}, Bo.same.at(ps, w, t, v, 2, {==}, o, p, e2))), grown(ps, old, a, k, tt, w, d, e, v, t, t2, h, gr, o, p2, eu, m)),
+        ((Equal.trans(MB(), Mm.Buffers.at(t2, 3), Mm.Buffers.at(g, 3), Mm.Buffers.at(u, 3), Gh.keep(ps, g, t2, 3, o, {==}, p2), Gh.both(Act(a, k), tt, w, v, d, e, 3, {==}, {==}, Bo.same.at(ps, w, t, v, 3, {==}, o, p, e3))), words(Nat.sub(Sl.Slice.links(two), 16n), 16n, a, k, tt, w, v, d, e, t, t2, links.fit(two, fs), {==}, b, z1, z2, ws)),
+          words(4n, Nat.add(Sl.Slice.links(two), 96n), a, k, tt, w, v, d, e, t, t2, scan.fit(two, fs), scan.far(two), b, z1, z2, sc))))
