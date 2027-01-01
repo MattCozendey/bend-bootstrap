@@ -195,4 +195,4 @@ def alike(+two: Nat, +most: U32, +n: Nat, +waits: Bool, +hs: Hs(), +m: Mm.Buffer
   (_, fx3) = fx2
   (_, fx4) = fx3
   (_, +en) = fx4
-  (sz, (like(Sl.Slice.size(two), F.Asked(v), waits, m, v, w), (pg, (longer.one.of(m, v, n, hs, ms, l1, en, l1), (longer.two.of(m, v, ws, l2, l2), Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(m, 3), Mm.Buffers.at(v, 3), b3))))))
+  (sz, (like(Sl.Slice.size(two), F.Asked(v), waits, m, v, w), (pg, (longer.one.of(m, v, n, hs, ms, l1, en, l1), (longer.two.of(m, v, ws, l2, l2), (Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(m, 3), Mm.Buffers.at(v, 3), b3), ws))))))
