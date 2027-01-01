@@ -16,6 +16,7 @@ import ../../Machine/proofs/host/sure.bend as Su
 import ../../Machine/proofs/host/mark.bend as Mk
 import ../../Machine/proofs/host/turns.bend as Tu
 import ../../Machine/proofs/host/low.bend as Lo
+import ../../Machine/proofs/may_loose.bend as Ls
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_track.bend as Tr
@@ -136,14 +137,18 @@ def Words.like(n: Nat, +asked: Bool, +waits: Bool, +m: Mm.Buffers, +v: Mm.Buffer
     case 1n++p:
       Gc.And(Gc.Alt({Free(Gr.U(p), asked, waits) == True{} : Bool}, Word.same(m, v, Gr.U(p))), Words.like(p, asked, waits, m, v))
 
+# behind a question for pages no turn of the model may read the word that counts them, until the program writes it (Stale of ../../Machine/proofs/host/sure.bend)
+def Untold(+m: Mm.Buffers, +i: U32) -> Data:
+  S.Control.is(m, i, 65536)
+
 # With a host, the lane has no fewer pages of the memory than the model. Its word 34 is the one of the model, or a number of pages between the two: so a program that finds the number of its pages in the model finds that of the lane
 # after the model gave as many. While the lane asks for more, the word is not said: the answer comes before a turn that reads it. The arrays have as many pages in both, and the word 38 of the lane says how many, or it is the one of the
-# model. Without a host both words are the same
+# model, or no turn of the model may read it (Untold). Without a host both words are the same
 def Pages.like(host: Bool, +m: Mm.Buffers, +v: Mm.Buffers) -> Data:
   match host:
     case True{}:
-      Gc.And(Gc.And(Size.same(m, v, 2), Gc.Alt(Word.same(m, v, 38), Hp.Ex(U32, x => Gc.And(Pages(v, 2, x), S.Control.is(v, 38, x))))), Hp.Ex(U32, p => Hp.Ex(U32, q => Gc.And({U32.is_le(p, q) == True{} : Bool}, Gc.And(Gc.And(Pages(m, 1, p), Pages(v, 1, q)),
-        Gc.Alt(Word.same(m, v, 34), Gc.Alt(Wants(v), Hp.Ex(U32, z => Gc.And(S.Control.is(v, 34, z), Gc.And({U32.is_le(p, z) == True{} : Bool}, {U32.is_le(z, q) == True{} : Bool}))))))))))
+      Gc.And(Gc.And(Size.same(m, v, 2), Gc.Alt(Word.same(m, v, 38), Gc.Alt(Hp.Ex(U32, x => Gc.And(Pages(v, 2, x), S.Control.is(v, 38, x))), Untold(m, 38)))), Hp.Ex(U32, p => Hp.Ex(U32, q => Gc.And({U32.is_le(p, q) == True{} : Bool}, Gc.And(Gc.And(Pages(m, 1, p), Pages(v, 1, q)),
+        Gc.Alt(Word.same(m, v, 34), Gc.Alt(Wants(v), Gc.Alt(Hp.Ex(U32, z => Gc.And(S.Control.is(v, 34, z), Gc.And({U32.is_le(p, z) == True{} : Bool}, {U32.is_le(z, q) == True{} : Bool}))), Untold(m, 34)))))))))
     case False{}:
       Gc.And(Word.same(m, v, 34), Word.same(m, v, 38))
 
@@ -232,11 +237,17 @@ def Full(+us: Tr.Vs(), +most: U32) -> Tr.Vs():
 def Sees(+us: Tr.Vs(), +m: Mm.Buffers, +r: Md.Rest, +most: U32) -> Mm.Buffers:
   Su.Turn.sees(Full(us, most), m, r, most)
 
+# What the model sees in front of a turn is like the lane. When the turn does not read the word 34, how many pages there are, the lane may say another number there than the model: the lane got pages
+# of its own, and nobody wrote the number of them, while the model writes it with the pages that it takes.
+def Sights(+two: Nat, +most: U32, +vs: Tr.Vs(), +m: Mm.Buffers, +v: Mm.Buffers) -> Data:
+  Hp.Ex(Mm.Buffers, y => Gc.And(Gc.Alt({y == v : Mm.Buffers}, Hp.Ex(U32, x => Gc.And({y == Sv.Spirv.with_control(v, 34, x) : Mm.Buffers}, {Ls.Touches.pages(Turn.touches(vs, v)) == False{} : Bool}))), Alike(two, most, False{}, m, y)))
+
+
 # The turn of the model c with the variables us, which gives the variables ws and the buffers m2, and the one of the lane from v to d1 and u. The model does it on its buffers with the pages that come before it (Su.Turn.sees). Both
 # turns start with the same variables, touch the same words and give the same variables: so their forks are the same too (N.Turn.half looks at no buffer)
 def Turn.both(+two: Nat, +most: U32, +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers) -> Data:
   Hp.Ex(Tr.Vs(), us => Hp.Ex(Mm.Buffers, m => Hp.Ex(Nat, b => Hp.Ex(Md.Rest, r => Hp.Ex(Tr.Vs(), ws => Hp.Ex(Mm.Buffers, m2 => Gc.And(Gc.And({c == Md.Cfg.on{us, m, 1n+b, r} : Md.Cfg}, {Mk.Step(c, most) == Su.Shut(Su.Short(us, most), Md.Cfg.on{ws, m2, b, r}) : Md.Cfg}),
-    Gc.And(Gc.And(Tr.From(two, Full(us, most), d), S.Vars.cpu(ws, d1)), Gc.And(Gc.And(N.Turned(two, Full(us, most), Sees(us, m, r, most), ws, m2), N.Turned(two, Full(us, most), v, ws, u)), Gc.And(Alike(two, most, False{}, Sees(us, m, r, most), v),
+    Gc.And(Gc.And(Tr.From(two, Full(us, most), d), S.Vars.cpu(ws, d1)), Gc.And(Gc.And(N.Turned(two, Full(us, most), Sees(us, m, r, most), ws, m2), N.Turned(two, Full(us, most), v, ws, u)), Gc.And(Sights(two, most, Full(us, most), Sees(us, m, r, most), v),
       {Turn.touches(Full(us, most), v) == Turn.touches(Full(us, most), Sees(us, m, r, most)) : T.Touches()}))))))))))
 
 def Bulk.touches(+vs: Tr.Vs(), +v: Mm.Buffers) -> T.Touches():

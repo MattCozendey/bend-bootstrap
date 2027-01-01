@@ -145,8 +145,10 @@ def fits.of(+y: Rt.Layout, +q: R.Places, r: Sp.Regs, +cs: Spots(), +so: Sp.Le(Lm
   match r t h:
     case Sp.Regs{_, _, _, _, _, _, _, _} _ Inl{g}:
       Inl{g}
-    case Sp.Regs{_, _, _, _, _, _, _, _} _ Inr{Tuple{Inl{Tuple{ne, hs}}, g}}:
-      Inr{(ne, (hs, g))}
+    case Sp.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next} Tuple{_, Inl{e}} Inr{Tuple{Inl{Tuple{+ne, _}}, _}}:
+      K.ft(C.Fits(y, q, Sp.Regs{hp, lim, from, to, top, full, end, next}, Nil{}, cs), Equal.trans(Bool, True{}, Nat.is_eq(lim, Lm.Lim(q)), False{}, (%Equal.sym(Nat, lim, Lm.Lim(q), e) : {True{} == Nat.is_eq(_, Lm.Lim(q)) : Bool}; Equal.sym(Bool, Nat.is_eq(Lm.Lim(q), Lm.Lim(q)), True{}, K.eq.refl(Lm.Lim(q)))), ne))
+    case Sp.Regs{+hp, +lim, +from, +to, +top, _, +end, _} Tuple{_, Inr{+tp}} Inr{Tuple{Inl{Tuple{ne, hs}}, Tuple{ol, Tuple{en, Tuple{fo, Tuple{+x, +te}}}}}}:
+      Inr{(ne, (hs, (ol, (en, (fo, (x, (te, K.le.trans(top, hp, end, tp, K.le.trans(hp, Nat.add(Rt.Layout.spare(y), lim), end, x, te)))))))))}
     case Sp.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next} Tuple{ag, _} Inr{Tuple{Inr{+lt}, _}}:
       Sm.no.both(C.Fits(y, q, Sp.Regs{hp, lim, from, to, top, full, end, next}, Nil{}, cs), top, Lm.Start(q), lt, K.le.trans(Lm.Start(q), Lm.Old(q), top, so, Wr.old.le(from, to, cs, Lm.Old(q), top, ag)))
 

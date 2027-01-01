@@ -134,7 +134,7 @@ def value.good(b: Nc.Beside, +y: Fl.Val, +fs: P.Fs(), h: {Ss.Call.is_good(Ss.Giv
 
 def said.whole(+bs: P.Bls(), +s: Fl.Step, +id: Nat, +o: T.Offer, +fs: P.Fs(), +l: Nat, +y: Fl.Val, +es: List<&2, T.Entry>, w: T.Comes.above(bs, T.Beside.go(T.Offer.beside(o), fs), Ss.Call.step(bs, Ss.Give.call(y, Nc.Beside.frames(T.Offer.beside(o), fs))), Nc.Beside.frames(T.Offer.beside(o), fs)),
   k: T.Task.fine(bs, s, T.Task{Some{T.Own{id, o, fs}}, T.Hand.runs{l}, T.Point.call{Ss.Give.call(y, Nc.Beside.frames(T.Offer.beside(o), fs))}, es})) -> Either<T.Comes(bs, T.Beside.go(T.Offer.beside(o), fs), Fl.Step.wrong{}), T.Said.one(bs, o, y)>:
-  ((f, _), (g, _)) = k
+  ((f, _), ((g, _), _)) = k
   said.or(bs, o, fs, y, f, value.good(T.Offer.beside(o), y, fs, g), E.up.of(bs, T.Beside.go(T.Offer.beside(o), fs), Fl.Step.ret(bs, y, Nc.Beside.frames(T.Offer.beside(o), fs)), Nc.Beside.frames(T.Offer.beside(o), fs),
     (%C.give.step(bs, y, Nc.Beside.frames(T.Offer.beside(o), fs)) : T.Comes.above(bs, T.Beside.go(T.Offer.beside(o), fs), _, Nc.Beside.frames(T.Offer.beside(o), fs)); w)), I.takes.or(bs, y, I.frame(T.Offer.beside(o))))
 

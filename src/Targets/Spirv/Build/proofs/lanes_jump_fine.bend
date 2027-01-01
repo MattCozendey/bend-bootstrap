@@ -27,6 +27,7 @@ import ./lanes_tasks_waits.bend as H
 import ./lanes_tasks_gets.bend as I
 import ./lanes_far.bend as Fr
 import ./lanes_jump_tasks.bend as J
+import ./lanes_there_gives.bend as Gv
 
 # The frames of a call, and those that wait while its block runs
 # --------------------------------------------------------------
@@ -546,26 +547,26 @@ def past.len(+own: Maybe<&2, T.Own>, +bs: P.Bls(), +c: Ss.Call, +es: J.Entries()
     case Inr{Inr{+w}}:
       past.first(more, J.Entries.deep(es, T.Own.depth(own)), T.Call.frames(c), S.Call.rest(bs, c), t, b, w)
 
-def runs.low(+bs: P.Bls(), +s: Fl.Step, +own: Maybe<&2, T.Own>, +l: Nat, +c: Ss.Call, +d: Ss.Call, +i: Nat, +u: Fl.State, +es: J.Entries(), a: T.Task.comes(bs, s, own, T.Point.call{c}), +o: Owned(own, T.Point.call{c}), +g0: {Ss.Call.is_good(c) == True{} : Bool}, b: T.Entries.fine(es, bs, T.Task.start(bs, s, own), T.Point.call{c}, T.Own.depth(own)),
-  +h: Fr.Far(bs, i, u, Ss.Call.step(bs, c), d), +g: {Ss.Call.is_good(d) == True{} : Bool}, +t: Sits(T.Call.frames(c), S.Call.rest(bs, c)), w: LowIn(es, T.Own.depth(own), S.Call.rest(bs, c))) -> T.Task.fine(bs, s, T.Task{own, T.Hand.runs{l}, T.Point.call{d}, es}):
+def runs.low(+bs: P.Bls(), +s: Fl.Step, +own: Maybe<&2, T.Own>, +l: Nat, +c: Ss.Call, +d: Ss.Call, +i: Nat, +u: Fl.State, +es: J.Entries(), a: T.Task.comes(bs, s, own, T.Point.call{c}), +o: Owned(own, T.Point.call{c}), +g0: T.Call.suits(bs, c), b: T.Entries.fine(es, bs, T.Task.start(bs, s, own), T.Point.call{c}, T.Own.depth(own)),
+  +h: Fr.Far(bs, i, u, Ss.Call.step(bs, c), d), +g: T.Call.suits(bs, d), +t: Sits(T.Call.frames(c), S.Call.rest(bs, c)), w: LowIn(es, T.Own.depth(own), S.Call.rest(bs, c))) -> T.Task.fine(bs, s, T.Task{own, T.Hand.runs{l}, T.Point.call{d}, es}):
   (+m, e) = w
   Fr.goes.with(bs, s, own, l, c, d, es, i, u, (a, (g0, b)), h, g, own.on(own, bs, c, t, m, o), e)
 
-def runs.nest(+bs: P.Bls(), +s: Fl.Step, +own: Maybe<&2, T.Own>, +l: Nat, +c: Ss.Call, +d: Ss.Call, +i: Nat, +u: Fl.State, +es: J.Entries(), +more: J.Entries(), a: T.Task.comes(bs, s, own, T.Point.call{c}), +o: Owned(own, T.Point.call{c}), +g0: {Ss.Call.is_good(c) == True{} : Bool},
+def runs.nest(+bs: P.Bls(), +s: Fl.Step, +own: Maybe<&2, T.Own>, +l: Nat, +c: Ss.Call, +d: Ss.Call, +i: Nat, +u: Fl.State, +es: J.Entries(), +more: J.Entries(), a: T.Task.comes(bs, s, own, T.Point.call{c}), +o: Owned(own, T.Point.call{c}), +g0: T.Call.suits(bs, c),
   b: T.Entries.fine(List.append(&2, T.Entry, es, more), bs, T.Task.start(bs, s, own), T.Point.call{c}, T.Own.depth(own)), n: Gc.And(Nest(es, T.Own.depth(own), T.Call.frames(c)), Nest(more, J.Entries.deep(es, T.Own.depth(own)), T.Call.frames(c))),
-  +t: Sits(T.Call.frames(c), S.Call.rest(bs, c)), +h: Fr.Far(bs, i, u, Ss.Call.step(bs, c), d), +g: {Ss.Call.is_good(d) == True{} : Bool}, p: J.Runs.past(bs, own, c, es, more)) -> T.Task.fine(bs, s, T.Task{own, T.Hand.runs{l}, T.Point.call{d}, es}):
+  +t: Sits(T.Call.frames(c), S.Call.rest(bs, c)), +h: Fr.Far(bs, i, u, Ss.Call.step(bs, c), d), +g: T.Call.suits(bs, d), p: J.Runs.past(bs, own, c, es, more)) -> T.Task.fine(bs, s, T.Task{own, T.Hand.runs{l}, T.Point.call{d}, es}):
   (+n1, n2) = n
   runs.low(bs, s, own, l, c, d, i, u, es, a, o, g0, first.part(es, more, T.Own.depth(own), bs, T.Task.start(bs, s, own), T.Point.call{c}, b), h, g, t,
     low(es, T.Own.depth(own), T.Call.frames(c), S.Call.rest(bs, c), t, past.len(own, bs, c, es, more, t, o, n1, n2, p), n1))
 
-def runs.parts(+bs: P.Bls(), +s: Fl.Step, +own: Maybe<&2, T.Own>, +l: Nat, +c: Ss.Call, +d: Ss.Call, +i: Nat, +u: Fl.State, +es: J.Entries(), +more: J.Entries(), a: T.Task.comes(bs, s, own, T.Point.call{c}) & Owned(own, T.Point.call{c}), +g0: {Ss.Call.is_good(c) == True{} : Bool},
-  b: Nested(List.append(&2, T.Entry, es, more), T.Own.depth(own), bs, T.Task.start(bs, s, own), T.Point.call{c}), +h: Fr.Far(bs, i, u, Ss.Call.step(bs, c), d), +g: {Ss.Call.is_good(d) == True{} : Bool}, p: J.Runs.past(bs, own, c, es, more)) -> T.Task.fine(bs, s, T.Task{own, T.Hand.runs{l}, T.Point.call{d}, es}):
+def runs.parts(+bs: P.Bls(), +s: Fl.Step, +own: Maybe<&2, T.Own>, +l: Nat, +c: Ss.Call, +d: Ss.Call, +i: Nat, +u: Fl.State, +es: J.Entries(), +more: J.Entries(), a: T.Task.comes(bs, s, own, T.Point.call{c}) & Owned(own, T.Point.call{c}), +g0: T.Call.suits(bs, c),
+  b: Nested(List.append(&2, T.Entry, es, more), T.Own.depth(own), bs, T.Task.start(bs, s, own), T.Point.call{c}), +h: Fr.Far(bs, i, u, Ss.Call.step(bs, c), d), +g: T.Call.suits(bs, d), p: J.Runs.past(bs, own, c, es, more)) -> T.Task.fine(bs, s, T.Task{own, T.Hand.runs{l}, T.Point.call{d}, es}):
   (a0, o) = a
   (b0, n) = b
   runs.nest(bs, s, own, l, c, d, i, u, es, more, a0, o, g0, b0, nest.first(es, more, T.Own.depth(own), T.Call.frames(c), n), sit(c, bs, far.next(bs, i, u, Ss.Call.step(bs, c), d, h)), h, g, p)
 
 def runs(+bs: P.Bls(), +s: Fl.Step, +own: Maybe<&2, T.Own>, +l: Nat, +c: Ss.Call, +d: Ss.Call, +i: Nat, +u: Fl.State, +es: J.Entries(), +more: J.Entries(), k: T.Task.fine(bs, s, T.Task{own, T.Hand.runs{l}, T.Point.call{c}, List.append(&2, T.Entry, es, more)}),
-  h: Gc.And(Fr.Far(bs, i, u, Ss.Call.step(bs, c), d), Gc.And({Ss.Call.is_good(d) == True{} : Bool}, J.Runs.past(bs, own, c, es, more)))) -> T.Task.fine(bs, s, T.Task{own, T.Hand.runs{l}, T.Point.call{d}, es}):
+  h: Gc.And(Fr.Far(bs, i, u, Ss.Call.step(bs, c), d), Gc.And(T.Call.suits(bs, d), J.Runs.past(bs, own, c, es, more)))) -> T.Task.fine(bs, s, T.Task{own, T.Hand.runs{l}, T.Point.call{d}, es}):
   (a, (g0, b)) = k
   (h0, (g, p)) = h
   runs.parts(bs, s, own, l, c, d, i, u, es, more, owned(own, bs, s, T.Point.call{c}, a), g0, nested(List.append(&2, T.Entry, es, more), T.Own.depth(own), bs, T.Task.start(bs, s, own), T.Point.call{c}, b), h0, g, p)
@@ -628,7 +629,7 @@ def values(+bs: P.Bls(), +s: Fl.Step, +own: Maybe<&2, T.Own>, +l: Nat, +c: Ss.Ca
   (+q, (n, g)) = h
   +a = {Equal.trans(Fl.Step, Ss.Call.step(bs, c), Fl.Step.ret(bs, v, T.Call.frames(c)), Ss.Call.step(bs, Ss.Give.call(v, T.Call.frames(c))), q, Equal.sym(Fl.Step, Ss.Call.step(bs, Ss.Give.call(v, T.Call.frames(c))), Fl.Step.ret(bs, v, T.Call.frames(c)), C.give.step(bs, v, T.Call.frames(c)))) : {Ss.Call.step(bs, c) == Ss.Call.step(bs, Ss.Give.call(v, T.Call.frames(c))) : Fl.Step}}
   +b = {Equal.sym(P.Fs(), T.Call.frames(Ss.Give.call(v, T.Call.frames(c))), T.Call.frames(c), B.give.frames(v, T.Call.frames(c))) : {T.Call.frames(c) == T.Call.frames(Ss.Give.call(v, T.Call.frames(c))) : P.Fs()}}
-  (comes.same(own, bs, s, c, T.Point.call{Ss.Give.call(v, T.Call.frames(c))}, a, b, n, x), (g, entries.same(es, T.Own.depth(own), bs, T.Task.start(bs, s, own), T.Point.call{c}, T.Point.call{Ss.Give.call(v, T.Call.frames(c))}, a, b, e)))
+  (comes.same(own, bs, s, c, T.Point.call{Ss.Give.call(v, T.Call.frames(c))}, a, b, n, x), (Gv.suits(bs, v, T.Call.frames(c), g), entries.same(es, T.Own.depth(own), bs, T.Task.start(bs, s, own), T.Point.call{c}, T.Point.call{Ss.Give.call(v, T.Call.frames(c))}, a, b, e)))
 
 # THE OWN WORK COMES TO ITS CALL BESIDE
 # -------------------------------------
@@ -643,8 +644,8 @@ def enters.low(es: J.Entries(), +n: Nat, +f: Fl.Frame, +fs: P.Fs(), +ws: P.Fs(),
       E.no.longer(S.Entries.low(Con{x, rest}, ws), E.Len(fs), K.le.trans(1n+E.Len(fs), n, E.Len(fs), m, K.le.trans(n, E.Len(T.Entry.under(x)), E.Len(fs), a, E.le.down(E.Len(T.Entry.under(x)), E.Len(fs),
         K.le.trans(1n+E.Len(T.Entry.under(x)), T.Entry.depth(x), 1n+E.Len(fs), E.under.depth(x), E.depth.fits(x, Con{f, fs}, b))))))
 
-def enters.with(+bs: P.Bls(), +s: Fl.Step, +id: Nat, +o: T.Offer, +fs: P.Fs(), +l: Nat, +d: Ss.Call, +i: Nat, +u: Fl.State, +es: J.Entries(), a: T.Task.comes(bs, s, Some{T.Own{id, o, fs}}, T.Point.call{T.Offer.enter(o, fs)}), +g0: {Ss.Call.is_good(T.Offer.enter(o, fs)) == True{} : Bool},
-  b: Nested(es, E.Len(Nc.Beside.frames(T.Offer.beside(o), fs)), bs, Ss.Call.step(bs, T.Offer.enter(o, fs)), T.Point.call{T.Offer.enter(o, fs)}), +h: G.Jump(bs, i, u, Ss.Call.step(bs, T.Offer.enter(o, fs)), d), +g: {Ss.Call.is_good(d) == True{} : Bool}) ->
+def enters.with(+bs: P.Bls(), +s: Fl.Step, +id: Nat, +o: T.Offer, +fs: P.Fs(), +l: Nat, +d: Ss.Call, +i: Nat, +u: Fl.State, +es: J.Entries(), a: T.Task.comes(bs, s, Some{T.Own{id, o, fs}}, T.Point.call{T.Offer.enter(o, fs)}), +g0: T.Call.suits(bs, T.Offer.enter(o, fs)),
+  b: Nested(es, E.Len(Nc.Beside.frames(T.Offer.beside(o), fs)), bs, Ss.Call.step(bs, T.Offer.enter(o, fs)), T.Point.call{T.Offer.enter(o, fs)}), +h: G.Jump(bs, i, u, Ss.Call.step(bs, T.Offer.enter(o, fs)), d), +g: T.Call.suits(bs, d)) ->
   T.Task.fine(bs, s, T.Task{Some{T.Own{id, o, fs}}, T.Hand.runs{l}, T.Point.call{d}, es}):
   (e, n) = b
   G.goes.with(bs, s, Some{T.Own{id, o, fs}}, l, T.Offer.enter(o, fs), d, es, i, u, (a, (g0, e)), h, g, Inl{{==}},
@@ -655,7 +656,7 @@ def hop.of(+bs: P.Bls(), +i: Nat, +u: Fl.State, +c: Ss.Call, +d: Ss.Call, h: J.H
   (g, (t, e))
 
 def enters(+bs: P.Bls(), +s: Fl.Step, +id: Nat, +o: T.Offer, +fs: P.Fs(), +l: Nat, +d: Ss.Call, +i: Nat, +u: Fl.State, +es: J.Entries(), k: T.Task.fine(bs, s, T.Task{Some{T.Own{id, o, fs}}, T.Hand.runs{l}, T.Point.call{T.Offer.enter(o, fs)}, es}),
-  h: Gc.And(J.Hop(bs, i, u, T.Offer.enter(o, fs), d), {Ss.Call.is_good(d) == True{} : Bool})) -> T.Task.fine(bs, s, T.Task{Some{T.Own{id, o, fs}}, T.Hand.runs{l}, T.Point.call{d}, es}):
+  h: Gc.And(J.Hop(bs, i, u, T.Offer.enter(o, fs), d), T.Call.suits(bs, d))) -> T.Task.fine(bs, s, T.Task{Some{T.Own{id, o, fs}}, T.Hand.runs{l}, T.Point.call{d}, es}):
   (a, (g0, b)) = k
   (h0, g) = h
   enters.with(bs, s, id, o, fs, l, d, i, u, es, a, g0, nested(es, E.Len(Nc.Beside.frames(T.Offer.beside(o), fs)), bs, Ss.Call.step(bs, T.Offer.enter(o, fs)), T.Point.call{T.Offer.enter(o, fs)}, b), G.jump.of(bs, i, u, T.Offer.enter(o, fs), d, hop.of(bs, i, u, T.Offer.enter(o, fs), d, h0)), g)

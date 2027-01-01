@@ -155,8 +155,8 @@ def Same(+y: Rt.Layout, s: S.Space) -> Data:
 def Tight(+hp: Nat, +start: Nat, +lim: Nat, +old: Nat, +top: Nat, +end: Nat, +sp: Nat, +from: Nt.Wd, +to: Nt.Wd, +new: Spots(), +olds: Spots(), +l: Nat) -> Data:
   Gc.And({l == lim : Nat}, Gc.And(Gc.Spots.fit(new, start, hp), Gc.And(Gc.Le(hp, Nat.add(sp, lim)), Gc.And(Gc.Regs.aged(from, to, olds, old, top), Gc.Le(top, end)))))
 
-def Grown(+hp: Nat, +start: Nat, +lim: Nat, +old: Nat, +end: Nat, +sp: Nat, +from: Nt.Wd, +to: Nt.Wd, +new: Spots(), +olds: Spots(), +l: Nat) -> Data:
-  Gc.And({Nat.is_eq(l, lim) == False{} : Bool}, Gc.And(Gc.Le(start, Nat.add(sp, lim)), Gc.And(Gc.Le(old, l), Gc.And({new == Nil{} : Spots()}, Gc.And(Gc.Regs.aged(from, to, olds, old, hp), Gc.And(Gc.Le(hp, Nat.add(sp, l)), Gc.Le(Nat.add(sp, l), end)))))))
+def Grown(+hp: Nat, +start: Nat, +lim: Nat, +old: Nat, +top: Nat, +end: Nat, +sp: Nat, +from: Nt.Wd, +to: Nt.Wd, +new: Spots(), +olds: Spots(), +l: Nat) -> Data:
+  Gc.And({Nat.is_eq(l, lim) == False{} : Bool}, Gc.And(Gc.Le(start, Nat.add(sp, lim)), Gc.And(Gc.Le(old, l), Gc.And({new == Nil{} : Spots()}, Gc.And(Gc.Regs.aged(from, to, olds, old, hp), Gc.And(Gc.Le(hp, Nat.add(sp, l)), Gc.And(Gc.Le(Nat.add(sp, l), end), Gc.Le(top, end))))))))
 
 def Two.fit(+start: Nat, +lim: Nat, +old: Nat, +end: Nat, +sp: Nat) -> Data:
   Gc.And(Gc.Le(start, Nat.add(sp, lim)), Gc.Le(old, end))
@@ -169,16 +169,16 @@ def tight(+hp: Nat, +start: Nat, +lim: Nat, +old: Nat, +top: Nat, +end: Nat, +sp
   (_, (f, (g, (k, j)))) = h
   (K.le.trans(start, hp, Nat.add(sp, lim), Ap.fit.le(new, start, hp, f), g), K.le.trans(old, top, end, aged(from, to, olds, old, top, k), j))
 
-def grown(+hp: Nat, +start: Nat, +lim: Nat, +old: Nat, +end: Nat, +sp: Nat, +from: Nt.Wd, +to: Nt.Wd, +new: Spots(), +olds: Spots(), +l: Nat, h: Grown(hp, start, lim, old, end, sp, from, to, new, olds, l)) -> Two.fit(start, lim, old, end, sp):
-  (_, (f, (g, (_, (_, (_, j)))))) = h
+def grown(+hp: Nat, +start: Nat, +lim: Nat, +old: Nat, +top: Nat, +end: Nat, +sp: Nat, +from: Nt.Wd, +to: Nt.Wd, +new: Spots(), +olds: Spots(), +l: Nat, h: Grown(hp, start, lim, old, top, end, sp, from, to, new, olds, l)) -> Two.fit(start, lim, old, end, sp):
+  (_, (f, (g, (_, (_, (_, (j, _))))))) = h
   (f, K.le.trans(old, l, end, g, K.le.trans(l, Nat.add(sp, l), end, K.le.right(sp, l), j)))
 
-def both(+hp: Nat, +start: Nat, +lim: Nat, +old: Nat, +top: Nat, +end: Nat, +sp: Nat, +from: Nt.Wd, +to: Nt.Wd, +new: Spots(), +olds: Spots(), +l: Nat, h: Gc.Alt(Tight(hp, start, lim, old, top, end, sp, from, to, new, olds, l), Grown(hp, start, lim, old, end, sp, from, to, new, olds, l))) -> Two.fit(start, lim, old, end, sp):
+def both(+hp: Nat, +start: Nat, +lim: Nat, +old: Nat, +top: Nat, +end: Nat, +sp: Nat, +from: Nt.Wd, +to: Nt.Wd, +new: Spots(), +olds: Spots(), +l: Nat, h: Gc.Alt(Tight(hp, start, lim, old, top, end, sp, from, to, new, olds, l), Grown(hp, start, lim, old, top, end, sp, from, to, new, olds, l))) -> Two.fit(start, lim, old, end, sp):
   match h:
     case Inl{x}:
       tight(hp, start, lim, old, top, end, sp, from, to, new, olds, l, x)
     case Inr{x}:
-      grown(hp, start, lim, old, end, sp, from, to, new, olds, l, x)
+      grown(hp, start, lim, old, top, end, sp, from, to, new, olds, l, x)
 
 def places(+y: Rt.Layout, s: S.Space, h: S.Space.fit(y, s)) -> Same(y, s):
   match s h:

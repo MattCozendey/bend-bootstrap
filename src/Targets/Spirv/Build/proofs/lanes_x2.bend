@@ -65,6 +65,8 @@ import ./lanes_x2_enough.bend as En
 import ./lanes_rank.bend as Rk
 import ./lanes_most_turns.bend as Tn
 import ./lanes_went.bend as We
+import ../../Model/proofs/up.bend as Up
+import ./lanes_control_zero.bend as Ze
 
 def Bs() -> Data:
   List<&2, T.Bytes()>
@@ -524,17 +526,25 @@ def Word.said(a: Bool, +b: Bool, +bs: Mm.Buffers) -> Data:
     case False{}:
       Unit
 
-# after a dispatch: a question, or the other module comes next (b), or neither
+# after a dispatch: a question, or the other module comes next (b), or neither. The one that asks goes on itself (word 1)
 def Word.next(+b: Bool, +bs: Mm.Buffers, +m: Mm.Buffers, +size: Nat) -> Data:
-  Gc.Alt(Gc.And(Wa.Asked(bs, m, size), Wide(m)), Gc.And(Gc.And(Wa.Like(bs, m, size, Wa.Asks()), Wa.Has(bs, G.Wait.asked(), 0)), Gc.Alt(Wa.Has(bs, 1, 0), Gc.And(Wa.Has(bs, 1, 1), {b == True{} : Bool}))))
+  Gc.Alt(Gc.And(Wa.Asked(bs, m, size), Gc.And(Wide(m), Wa.Has(bs, 1, 0))), Gc.And(Gc.And(Wa.Like(bs, m, size, Wa.Asks()), Wa.Has(bs, G.Wait.asked(), 0)), Gc.Alt(Wa.Has(bs, 1, 0), Gc.And(Wa.Has(bs, 1, 1), {b == True{} : Bool}))))
+
+# the size of control: at least the 64 words of a question, and whole pages
+def Whole.pages(+size: Nat) -> Data:
+  Gc.And(Wa.Room(size), Up.Paged(Gr.U(size)))
 
 # bs, without marks, against m. Before a dispatch the host has cleared the status and said how many turns come: n, less 1
-def One.like(said: Bool, +b: Bool, +bs: Mm.Buffers, +m: Mm.Buffers) -> Data:
+def One.near(said: Bool, +b: Bool, +bs: Mm.Buffers, +m: Mm.Buffers) -> Data:
   match said:
     case True{}:
-      Hp.Ex(Nat, size => Gc.And(Wa.Room(size), Hp.Ex(Nat, n => Hp.Ex(Bool, a => Gc.And(Wa.Start(bs, Md.Ready(m, n), size, a), Word.said(a, b, bs))))))
+      Hp.Ex(Nat, size => Gc.And(Whole.pages(size), Hp.Ex(Nat, n => Hp.Ex(Bool, a => Gc.And(Wa.Start(bs, Md.Ready(m, n), size, a), Word.said(a, b, bs))))))
     case False{}:
-      Hp.Ex(Nat, size => Gc.And(Wa.Room(size), Word.next(b, bs, m, size)))
+      Hp.Ex(Nat, size => Gc.And(Whole.pages(size), Word.next(b, bs, m, size)))
+
+# and in both the words behind the end of control are 0, so a longer control has 0 there
+def One.like(+said: Bool, +b: Bool, +bs: Mm.Buffers, +m: Mm.Buffers) -> Data:
+  Gc.And(Gc.And(Ze.Zeros(bs), Ze.Zeros(m)), One.near(said, b, bs, m))
 
 # p turns and k steps are not more than c. Each dispatch takes one of both at least
 def Under(c: Maybe<&2, Nat>, +p: Nat, +k: Nat) -> Data:
@@ -555,13 +565,20 @@ def Kept.by(said: Bool, +keep: Bool, +v: Mm.Buffers) -> Data:
     case False{}:
       {keep == Nonzero(Sv.Spirv.control(v, 0)) : Bool}
 
-# control has the slices of all lanes, and the words behind the machine of each are 0; or the driver refused the slices, and the program stays in the first module (so not b)
-def Unused(+b: Bool, +g: N.Prog, +m: Mm.Buffers) -> Data:
-  Gc.Alt(Gc.And(Hp.Ex(U32, z => Fi.Fine(m, N.Prog.two(g), z)), Fi.Behind(m, N.Prog.two(g))), Gc.And(S.Control.is(m, G.Wait.wide(), 0), {b == False{} : Bool}))
+def Blank.if(start: Bool, +n: Nat, +lo: Nat, +m: Mm.Buffers) -> Data:
+  match start:
+    case True{}:
+      Fi.Blank(n, lo, m)
+    case False{}:
+      Unit
 
-# the words of control behind the machine of the first lane are 0, as many as there are. Control has one page from the start on, so all registers
-def Blanks(+g: N.Prog, +m: Mm.Buffers) -> Data:
-  Hp.Ex(U32, n => Gc.And({W.Size(m, 0) == Some{n} : Maybe<&2, U32>}, Gc.And(Gc.Le(128n, U32.to_nat(n)), Fi.Blank(U32.to_nat(n), Sl.Slice.links(N.Prog.two(g)), m))))
+# the words of control behind the machine of the first lane are 0, as many as there are. Control has one page from the start on, so all registers. start: before the first call of the first turn; later no lane begins without the slices, and nobody asks for these words
+def Blanks(+start: Bool, +g: N.Prog, +m: Mm.Buffers) -> Data:
+  Hp.Ex(U32, n => Gc.And({W.Size(m, 0) == Some{n} : Maybe<&2, U32>}, Gc.And(Gc.Le(128n, U32.to_nat(n)), Blank.if(start, U32.to_nat(n), Sl.Slice.links(N.Prog.two(g)), m))))
+
+# control has the slices of all lanes, and the words behind the machine of each are 0; or the driver refused the slices, and the program stays in the first module (so not b). Control has its first page then
+def Unused(+b: Bool, +g: N.Prog, +m: Mm.Buffers) -> Data:
+  Gc.Alt(Gc.And(Hp.Ex(U32, z => Fi.Fine(m, N.Prog.two(g), z)), Fi.Behind(m, N.Prog.two(g))), Gc.And(Gc.And(S.Control.is(m, G.Wait.wide(), 0), {b == False{} : Bool}), Blanks(False{}, g, m)))
 
 # the first lane goes on with the registers x. It finds them in control; or it is the first dispatch of all, where the word of the frame is 0 and the machine has its own first values (Machine.resume of ../../Machine/impl.bend): then the start of the dispatch gives x
 def Wakes(said: Bool, +x: S.Cpu, +two: Nat, +m: Mm.Buffers) -> Data:
@@ -581,7 +598,7 @@ def Ahead.way(said: Bool, +k: Nat, +d: Br.Driver, +o: Br.Says, +g: N.Prog, +q: S
 
 # control is as the program of one lane has it, and has no slices for all lanes yet
 def Ahead.early(+said: Bool, +b: Bool, +k: Nat, +d: Br.Driver, +o: Br.Says, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +xs: Bs(), +m: Mm.Buffers) -> Type:
-  Sigma<S.Cpu, x => Sigma<Bool, keep => Gc.And(Gc.And(Gc.And(S.Control.is(m, G.Wait.wide(), 0), {b == False{} : Bool}), Gc.And(Wakes(said, x, N.Prog.two(g), m), Kept.by(said, keep, m))), Gc.And(Br.Kept(keep, m), Gc.And(So.Early.count(m), Blanks(g, m)))) & So.Early(k, d, g, q, s, keep, o, xs, x, m)>>
+  Sigma<S.Cpu, x => Sigma<Bool, keep => Sigma<Bool, start => Gc.And(Gc.And(Gc.And(S.Control.is(m, G.Wait.wide(), 0), {b == False{} : Bool}), Gc.And(Wakes(said, x, N.Prog.two(g), m), Kept.by(said, keep, m))), Gc.And(Br.Kept(keep, m), Gc.And(So.Early.count(m), Blanks(start, g, m)))) & So.Early(k, start, d, g, q, s, keep, o, xs, x, m)>>>
 
 # before the first call of the turn at s: the first lane is on a Way, or control has no slices for all lanes yet. Then the module does not change, and the host may never give them; when it does, a Way begins
 def Ahead(+said: Bool, +b: Bool, +k: Nat, +z: Fixed, +o: Br.Says, +s: Fl.Step, +xs: Bs(), +m: Mm.Buffers) -> Type:

@@ -36,19 +36,35 @@ def T() -> Tr.Act:
 # The law
 # -------
 
+# the collections on the way bs: none, or one, and how the lane stood behind it
+def Ways(+g: N.Prog, +x: Ss.Fix, +l: Nat, c: Mt.Pose, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +bs: Tr.Acts()) -> Data:
+  match c:
+    case Mt.Pose{+d, _, _, +s, +zs}:
+      Hp.Ex(Bl.Where, p => Hp.Ex(Nat, i => Hp.Ex(Ss.Go, o => Tu.Whole(g, x, l, d, z, v, cs, s, p, zs, i, o, bs))))
+
+# Why the run ends with r before the next call: Flow is stuck there, or there is no memory. At the last call of a turn it just ends
+def Why(+x: Ss.Fix, c: Ss.Call, r: Maybe<&2, Nt.Res>) -> Data:
+  match c r:
+    case Ss.Call.done{_} _:
+      Unit
+    case _ None{}:
+      Unit
+    case +d Some{+w}:
+      Gc.Alt(Ss.Ends.stuck(x, Ss.Call.step(Ss.Fix.bs(x), d), w), Ss.Ends.memory(x, Ss.Call.step(Ss.Fix.bs(x), d), w))
+
 # along the steps as, or longer, the lane comes to the next call d. Clear: no start of a function is on the way, and to give a value to a frame, the last turn is a jump that is sure. Says: what each step touches.
 # Or a collection was on the way: then the lane may have fewer watched frames at d (Kept of ./lanes_block.bend), and a walk of the state has none (N.Passes)
 def Call(+q: Ck.Rule, +ps: Bl.Spots(), +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +as: Tr.Acts()) -> Data:
   Hp.Ex(Tr.Acts(), bs => Hp.Ex(Mt.Pose, d => Hp.Ex(S.Cpu, z2 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), hs => Gc.And(Gc.And(Sy.Along(as, bs), {Tr.Ends.turn(bs) == True{} : Bool}), Gc.And(Tr.Track(bs, N.Prog.two(g), z, v, z2, u, hs),
-    Gc.And(Tu.Clear(bs, Some{Mt.Pose.call(d)}, g, z, v), Gc.And(Gc.Alt(Mt.Next(1n, g, x, l, c, cs, d, z2, u, hs), Mt.Returned(bs, g, z, v)), Sy.Says(bs, List.length(&2, Tr.Act, as), False{}, q, ps, N.Prog.two(g), z, v))))))))))
+    Gc.And(Tu.Clear(bs, Some{Mt.Pose.call(d)}, g, z, v), Gc.And(Gc.And(Gc.Alt(Mt.Next(1n, g, x, l, c, cs, d, z2, u, hs), Mt.Returned(bs, g, z, v)), Ways(g, x, l, c, z, v, cs, bs)), Sy.Says(bs, List.length(&2, Tr.Act, as), False{}, q, ps, N.Prog.two(g), z, v))))))))))
 
 # or to the end r of the run, or to the place where a helper gives up (r is None)
-def End(+q: Ck.Rule, +ps: Bl.Spots(), +g: N.Prog, +z: S.Cpu, +v: Mm.Buffers, +as: Tr.Acts()) -> Data:
+def End(+q: Ck.Rule, +ps: Bl.Spots(), +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +as: Tr.Acts()) -> Data:
   Hp.Ex(Tr.Acts(), bs => Hp.Ex(S.Cpu, z2 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), hs => Hp.Ex(Maybe<&2, Nt.Res>, r => Gc.And(Gc.And(Sy.Along(as, bs), Tu.Behind(r, as, bs)), Gc.And(Tr.Track(bs, N.Prog.two(g), z, v, z2, u, hs),
-    Gc.And(Tu.Stops(N.Prog.nums(g), N.Prog.two(g), z2, u, r), Gc.And(Tu.Clear(bs, None{}, g, z, v), Sy.Says(bs, List.length(&2, Tr.Act, as), False{}, q, ps, N.Prog.two(g), z, v))))))))))
+    Gc.And(Tu.Stops(N.Prog.nums(g), N.Prog.two(g), z2, u, r), Gc.And(Gc.And(Tu.Clear(bs, None{}, g, z, v), Gc.And(Ways(g, x, l, c, z, v, cs, bs), Why(x, Mt.Pose.call(c), r))), Sy.Says(bs, List.length(&2, Tr.Act, as), False{}, q, ps, N.Prog.two(g), z, v))))))))))
 
 def Road(+q: Ck.Rule, +ps: Bl.Spots(), +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +as: Tr.Acts()) -> Data:
-  Gc.Alt(Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), Mt.Pose.call(c))), Gc.Alt(Call(q, ps, g, x, l, c, z, v, cs, as), End(q, ps, g, z, v, as)))
+  Gc.Alt(Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), Mt.Pose.call(c))), Gc.Alt(Call(q, ps, g, x, l, c, z, v, cs, as), End(q, ps, g, x, l, c, z, v, cs, as)))
 
 # PREMISE. n9, ps: as in ./lanes_kept_rule.bend and Turns.law
 def Road.law() -> Type:
@@ -326,11 +342,11 @@ def meet(+q: Ck.Rule, +ps: Bl.Spots(), +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.P
   match h:
     case Inl{w}:
       Inl{w}
-    case Inr{Inl{Tuple{+bs, Tuple{+d, Tuple{+z2, Tuple{+u, Tuple{+hs, Tuple{Tuple{Tuple{+r, a}, +lt}, Tuple{+tr, Tuple{+al, Tuple{Inl{+nx}, _}}}}}}}}}}}:
+    case Inr{Inl{Tuple{+bs, Tuple{+d, Tuple{+z2, Tuple{+u, Tuple{+hs, Tuple{Tuple{Tuple{+r, a}, +lt}, Tuple{+tr, Tuple{+al, Tuple{Tuple{Inl{+nx}, _}, _}}}}}}}}}}}:
       call(g, x, l, c, z, v, cs, as, zh, vh, hh, zn, un, bs, r, d, z2, u, hs, e, lt, tr, al, ended(bs, Mt.Pose.call(d), good.of(g, x, l, c, cs, d, z2, u, hs, nx), g, z, v, lt, al), nx, Tr.on.track(as, g, z, v, zh, vh, hh, t), st, en, a)
-    case Inr{Inl{Tuple{+bs, Tuple{+d, Tuple{+z2, Tuple{+u, Tuple{+hs, Tuple{Tuple{Tuple{+r, a}, _}, Tuple{_, Tuple{+al, Tuple{Inr{+k}, _}}}}}}}}}}}:
+    case Inr{Inl{Tuple{+bs, Tuple{+d, Tuple{+z2, Tuple{+u, Tuple{+hs, Tuple{Tuple{Tuple{+r, a}, _}, Tuple{_, Tuple{+al, Tuple{Tuple{Inr{+k}, _}, _}}}}}}}}}}}:
       Inr{Inl{back(g, z, v, as, zh, vh, hh, zn, un, bs, r, Mt.Pose.call(d), al, k, Tr.on.track(as, g, z, v, zh, vh, hh, t), st, en, a)}}
-    case Inr{Inr{Tuple{+bs, Tuple{+z2, Tuple{+u, Tuple{+hs, Tuple{+w, Tuple{Tuple{Tuple{+r, a}, b}, Tuple{+tr, Tuple{y, Tuple{+al, _}}}}}}}}}}}:
+    case Inr{Inr{Tuple{+bs, Tuple{+z2, Tuple{+u, Tuple{+hs, Tuple{+w, Tuple{Tuple{Tuple{+r, a}, b}, Tuple{+tr, Tuple{y, Tuple{Tuple{+al, _}, _}}}}}}}}}}}:
       ends(w, g, x, l, c, z, v, cs, as, zh, vh, hh, zn, un, bs, r, z2, u, hs, tr, y, al, t, st, en, a, b)
 
 def same.of(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +e: Hp.Eng, +zs: Gc.Tree, +ws: Bl.Words(), +o: Ss.Go, h: Tu.Stands(g, x, l, c, z, v, cs, s, p, e, zs, ws, o)) -> {N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()}:

@@ -57,9 +57,17 @@ def Vars() -> Data:
 # What may change behind the machine's back
 # -----------------------------------------
 
-# the word i of control says how many pages the buffer b has: as many as before, or all that there are now
+# the buffer b has whole pages, fewer than 2^16
+def Whole(+v: Mm.Buffers, +b: U32) -> Data:
+  Hp.Ex(U32, n => Gc.And({W.Size(v, b) == Some{n} : Maybe<&2, U32>}, Up.Paged(n)))
+
+# the buffer b is as long as before, or it has whole pages
+def Sized(+v: Mm.Buffers, +u: Mm.Buffers, +b: U32) -> Data:
+  Gc.Alt({W.Size(u, b) == W.Size(v, b) : Maybe<&2, U32>}, Whole(u, b))
+
+# the word i of control says how many pages the buffer b has: as many as before, or all that there are now, fewer than 2^16
 def Pages.near(+v: Mm.Buffers, +u: Mm.Buffers, +i: U32, +b: U32) -> Data:
-  Gc.Alt({Me.Read(v, 0, i) == Me.Read(u, 0, i) : Maybe<&2, U32>}, Hp.Ex(U32, y => Gc.And(S.Control.is(u, i, y), {W.Size(u, b) == Some{U32.mul(y, 16384)} : Maybe<&2, U32>})))
+  Gc.Alt({Me.Read(v, 0, i) == Me.Read(u, 0, i) : Maybe<&2, U32>}, Hp.Ex(U32, y => Gc.And(S.Control.is(u, i, y), Gc.And(S.Yes(U32.is_lt(y, 65536)), {W.Size(u, b) == Some{U32.mul(y, 16384)} : Maybe<&2, U32>}))))
 
 # The word of the memory that says how many of its roots a collection may keep, two words before the base of the first lane. At the start of a dispatch it gets the number of the mode none
 def Spare.is(+v: Mm.Buffers, +i: U32) -> Data:
@@ -78,11 +86,11 @@ def Memory.words(n: Nat, +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
 
 # the memory has all that it had
 def Memory.near(+v: Mm.Buffers, +u: Mm.Buffers) -> Data:
-  Gc.Alt({Mm.Buffers.at(v, 1) == Mm.Buffers.at(u, 1) : Maybe<&2, Mm.Buffer>}, Hp.Ex(U32, n => Gc.And({W.Size(v, 1) == Some{n} : Maybe<&2, U32>}, Memory.words(U32.to_nat(n), v, u))))
+  Gc.Alt({Mm.Buffers.at(v, 1) == Mm.Buffers.at(u, 1) : Maybe<&2, Mm.Buffer>}, Hp.Ex(U32, n => Gc.And({W.Size(v, 1) == Some{n} : Maybe<&2, U32>}, Gc.And(Sized(v, u, 1), Memory.words(U32.to_nat(n), v, u)))))
 
 # the buffer b has all that it had
 def Grown(+v: Mm.Buffers, +u: Mm.Buffers, +b: U32) -> Data:
-  Gc.Alt({Mm.Buffers.at(v, b) == Mm.Buffers.at(u, b) : Maybe<&2, Mm.Buffer>}, N.Longer(v, u, b))
+  Gc.Alt({Mm.Buffers.at(v, b) == Mm.Buffers.at(u, b) : Maybe<&2, Mm.Buffer>}, Gc.And(Sized(v, u, b), N.Longer(v, u, b)))
 
 # From the end of a turn to the start of the next one, in the slice of the first lane: v at the end, u at the start. The same are the status, the registers, the frames, the program, the four words of the
 # collector in bulk, and all that the memory and the arrays had, but for one word (Spare.is). The words 34 and 38 are the pages that both have. keep: a question of the program is open, or its answer is not read yet. Then the words of
@@ -155,16 +163,16 @@ def One(+m: List<&2, Nt.Wd>, +x: S.Space) -> S.Cells:
 def Arrives(g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers) -> Type:
   match g:
     case N.Prog{+bs, +n, +y, +top, +two, +ms}:
-      Sigma<Ss.Call, c => S.Comes(bs, s, Ss.Call.step(bs, c)) & Of.Held(S.Call.frames(c), None{}, bs, s) & {Ss.Call.is_good(c) == True{} : Bool} & S.Control.is(v, 0, 0) & Gc.And(N.Scan.none(v, two), Hp.Ex(List<&2, Nt.Wd>, m => Hp.Ex(S.Space, x => Hp.Ex(Nt.Wd, w =>
+      Sigma<Ss.Call, c => S.Comes(bs, s, Ss.Call.step(bs, c)) & Of.Held(S.Call.frames(c), None{}, bs, s) & S.Call.suits(bs, c) & S.Control.is(v, 0, 0) & Gc.And(N.Scan.none(v, two), Hp.Ex(List<&2, Nt.Wd>, m => Hp.Ex(S.Space, x => Hp.Ex(Nt.Wd, w =>
         Gc.And(N.Prog.calls(N.Prog{bs, n, y, top, two, ms}, 0n, c, w, z, v, One(m, x), x), Gc.And(Gc.And(S.Cells.fine(y, One(m, x)), Gc.And(N.Cells.real(y, v, One(m, x)), Se.Cells.told(n, ms, v, One(m, x)))), Gc.And(Gc.And(N.Spaces.order([S.Lane{0n, x}], y), N.Room.now(m, x, 0n)),
           Gc.And(N.Spaces.pages([S.Lane{0n, x}], y), Gc.And(N.Root.limits([S.Lane{0n, x}], y, fx, None{}), N.Rested(y, None{}, 0n, 0, x))))))))))>
 
 # The link does not say that the machine is at the call for the first time: for each schedule there is some way to a call, and that of another schedule may end before the place where the lane is by now (rolecall). So the road says that the
-# lane was at a call some steps ago, or none. Two answers of the host do not follow each other: what is written between two turns is one. plain: no turn moves more than one word of the memory, as in the first module
+# lane was at a call some steps ago, or none. Two answers of the host do not follow each other: what is written between two turns is one. plain: the first module. There each step of a way is one turn, and the way ends at the call itself, so only an answer of the host may come between
 def Act.fine(a: Tr.Act, plain: Bool, host: Bool) -> Bool:
   match a:
     case Tr.Act.turn{}:
-      True{}
+      Bool.not(plain)
     case Tr.Act.bulk{_, _}:
       Bool.not(plain)
     case Tr.Act.host{_}:
@@ -191,8 +199,16 @@ def Acts.fine(as: Tr.Acts(), +plain: Bool, host: Bool) -> Bool:
 def Regs.there(+v: Mm.Buffers) -> Data:
   Hp.Ex(U32, a => Gc.And(S.Control.is(v, G.Reg.start(), a), {U32.is_eq(a, 0) == False{} : Bool}))
 
+# In the first module no lane wants memory for the others, so behind a call, where the program has asked nothing, the host gives none: no turn reads what it writes there
+def Mute(plain: Bool, +two: Nat, +v0: Mm.Buffers, +v: Mm.Buffers) -> Data:
+  match plain:
+    case True{}:
+      Qu.Rides(two, v0, v)
+    case False{}:
+      Unit
+
 def Came(+plain: Bool, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers) -> Type:
-  Gc.And(S.Control.is(v, 0, 0), Gc.And(N.Counted(v), Regs.there(v))) & Sigma<S.Cpu, z0 => Sigma<Mm.Buffers, v0 => Gc.And(S.Placed(z0), Hp.Ex(Tr.Acts(), r => Hp.Ex(N.Halfs(), hs => Gc.And({Acts.fine(r, plain, False{}) == True{} : Bool}, Qu.Track(r, N.Prog.two(g), z0, v0, z, v, hs))))) & Arrives(g, fx, s, z0, v0)>>
+  Gc.And(S.Control.is(v, 0, 0), Gc.And(N.Counted(v), Regs.there(v))) & Sigma<S.Cpu, z0 => Sigma<Mm.Buffers, v0 => Gc.And(S.Placed(z0), Hp.Ex(Tr.Acts(), r => Hp.Ex(N.Halfs(), hs => Gc.And(Gc.And({Acts.fine(r, plain, False{}) == True{} : Bool}, Mute(plain, N.Prog.two(g), v0, v)), Qu.Track(r, N.Prog.two(g), z0, v0, z, v, hs))))) & Arrives(g, fx, s, z0, v0)>>
 
 # The road
 # --------
@@ -294,10 +310,10 @@ def Road.input(-P: Later(), xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers) -> Type:
       {Sv.Spirv.input.fits(List.length(&2, Word(8n), x)) == True{} : Bool} -> Sigma<U32, a => Sigma<U32, n => Sigma<Mm.Buffers, w =>
         Gc.And(Asked(u, a, n), Gc.And({Sv.Spirv.put(u, a, n, x) == Some{w} : Maybe<&2, Mm.Buffers>}, Count.zero(w))) & P(True{}, Wants(x, n), Inputs(x, n, rest), z, Served(w))>>>
 
-# the next step is the host's answer with pages, or without them, for the memory (1) or the arrays (2). x: what the driver gives
+# the next step is the host's answer with pages, or without them, for the memory (1) or the arrays (2), which has whole pages. x: what the driver gives
 def Road.pages(-P: Later(), +d: Driver, +o: Says, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers) -> Type:
   @+x: Maybe<&2, Nat> -> Driver.gives(d, x) -> Sigma<U32, a => Sigma<U32, n => Sigma<Mm.Buffers, w =>
-    Gc.And(Gc.And(S.Yes(U32.is_lt(0, a)), Asked(u, a, n)), Gc.And({Sv.Spirv.grow(u, a, n, x, Driver.most(d)) == Some{w} : Maybe<&2, Mm.Buffers>}, Count.zero(w))) & P(True{}, o, xs, z, Served(w))>>>
+    Gc.And(Gc.And(Gc.And(S.Yes(U32.is_lt(0, a)), Whole(u, a)), Asked(u, a, n)), Gc.And({Sv.Spirv.grow(u, a, n, x, Driver.most(d)) == Some{w} : Maybe<&2, Mm.Buffers>}, Count.zero(w))) & P(True{}, o, xs, z, Served(w))>>>
 
 # the question is these bytes
 def Saying(+u: Mm.Buffers, +x: List<&2, Word(8n)>) -> Data:
@@ -343,7 +359,7 @@ def Road(k: Nat, +d: Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +keep: Bool, 
 
 # the memory has whole pages, fewer than 2^16
 def Memory(+v: Mm.Buffers) -> Data:
-  Hp.Ex(U32, n => Gc.And({W.Size(v, 1) == Some{n} : Maybe<&2, U32>}, Up.Paged(n)))
+  Whole(v, 1)
 
 # The words of the first lane for itself: no work, no entries, no parked place, nothing to say (At.echo, which the start of a dispatch would write into the memory), no checkpoint, nothing heard of pieces, one of the two modes, and the epoch e
 def Root.quiet(+two: Nat, +e: U32, +v: Mm.Buffers) -> Data:
@@ -351,9 +367,9 @@ def Root.quiet(+two: Nat, +e: U32, +v: Mm.Buffers) -> Data:
     Gc.And(Gc.And(Gc.And(S.Link.is(v, two, G.At.park(), 0), S.Link.is(v, two, G.At.echo(), 0)), Gc.And(Hp.Ex(U32, m => Gc.And(S.Link.is(v, two, G.At.mode(), m), Calm.mode(m))), Gc.And(S.Link.is(v, two, G.At.epoch(), e), S.Yes(U32.is_lt(e, 4294967294))))),
       Gc.And(Hp.Ex(U32, c => Gc.And(S.Link.is(v, two, G.At.class(), c), S.Yes(U32.is_lt(c, 4)))), Gc.And(S.Link.is(v, two, G.At.ground(), 0), Gc.And(S.Link.is(v, two, G.At.hole(), 0), Gc.And(S.Link.is(v, two, G.At.last(), 0), Gc.And(S.Link.is(v, two, G.At.used(), 0), S.Link.is(v, two, G.At.away.now(), 0))))))))
 
-# the word 4 says how many pages the buffer b has: the answer of the host
+# the word 4 says how many pages the buffer b has, fewer than 2^16: the answer of the host
 def Pages.said(+v: Mm.Buffers, +b: U32) -> Data:
-  Hp.Ex(U32, p => Gc.And(S.Control.is(v, 4, p), {W.Size(v, b) == Some{U32.mul(p, 16384)} : Maybe<&2, U32>}))
+  Hp.Ex(U32, p => Gc.And(S.Control.is(v, 4, p), Gc.And(S.Yes(U32.is_lt(p, 65536)), {W.Size(v, b) == Some{U32.mul(p, 16384)} : Maybe<&2, U32>})))
 
 # where the answer goes that the first lane waits for: the host has given it, or it is asked for
 def Asks.said(+two: Nat, +v: Mm.Buffers) -> Data:

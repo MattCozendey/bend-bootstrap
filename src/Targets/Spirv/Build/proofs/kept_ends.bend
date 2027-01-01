@@ -19,6 +19,7 @@ import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Runtime/proofs/own_heap.bend as Ow
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
+import ../../../../Compiler/Select/proofs/sim_below.bend as Be
 import ../../../../Compiler/Select/proofs/own/sim_spec.bend as SsQ
 import ./lane/sim_spec.bend as Ss9Q
 import ./lane/sim_round.bend as Rd9Q
@@ -235,7 +236,7 @@ def ends.up(+o1: Ck.Rule, +o2: Ck.Rule, +mo: Cm.More(o1, o2), +o: Ow.Own, +gs: C
 
 def Round(+nr: Ck.Rule, +o: Ow.Own, +gs: Cl.Funs(), +h0: Ss.Here, +x: Ss.Fix, +b: Nat, +k: Nat, +n: Nat, +c: Ss.Call, +r: Nt.Res) -> Data:
   Gc.Alt(Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), c)), Gc.Alt(Ss9Q.Ends.stuck(gs, x, Ss.Call.step(Ss.Fix.bs(x), c), r), Gc.Alt(Ss.Ends.more(b, n, r),
-    Gc.Alt(Ends.memory(nr, gs, x, Ss.Call.step(Ss.Fix.bs(x), c), r), Gc.Alt(Rd9Q.Round.next(o, gs, h0, x, k, n, Ss.Call.step(Ss.Fix.bs(x), c), r), Rd9Q.Round.pass(o, gs, h0, x, k, n, c, r))))))
+    Gc.Alt(Ends.memory(nr, gs, x, Ss.Call.step(Ss.Fix.bs(x), c), r), Gc.Alt(Gc.And(Be.Keeps(Ss.Fix.bs(x), c), Rd9Q.Round.next(o, gs, h0, x, k, n, Ss.Call.step(Ss.Fix.bs(x), c), r)), Rd9Q.Round.pass(o, gs, h0, x, k, n, c, r))))))
 
 # with a rule that allows more
 def round.more(+o1: Ck.Rule, +o2: Ck.Rule, +mo: Cm.More(o1, o2), +o: Ow.Own, +gs: Cl.Funs(), +h0: Ss.Here, +x: Ss.Fix, +b: Nat, +k: Nat, +n: Nat, +c: Ss.Call, +r: Nt.Res, h: Round(o1, o, gs, h0, x, b, k, n, c, r)) -> Round(o2, o, gs, h0, x, b, k, n, c, r):
@@ -264,7 +265,7 @@ def round.wrong(+nr: Ck.Rule, +o: Ow.Own, +gs: Cl.Funs(), +h0: Ss.Here, +x: Ss.F
       no(Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), c)), Nt.Res.more{}, {==}, e)
     case Inr{Inr{Inr{Inl{Tuple{Tuple{+s, e}, _}}}}}:
       no(Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), c)), Nt.Res.ret{Nt.Status.memory(), s}, {==}, e)
-    case Inr{Inr{Inr{Inr{Inl{Tuple{+i, Tuple{+s, Tuple{+d, Tuple{+p, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, g}}}}}}}}}}}}}}:
+    case Inr{Inr{Inr{Inr{Inl{Tuple{_, Tuple{+i, Tuple{+s, Tuple{+d, Tuple{+p, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, g}}}}}}}}}}}}}}}:
       call.no(o, gs, h0, x, d, p, Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), c)), g)
     case Inr{Inr{Inr{Inr{Inr{Tuple{+d, Tuple{+p, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, g}}}}}}}}}}}}:
       call.no(o, gs, h0, x, d, p, Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), c)), g)

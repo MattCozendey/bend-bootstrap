@@ -43,7 +43,7 @@ import ./lanes_road.bend as Rl
 def Done.law() -> Type:
   @+n9: Nat -> @+ps: Bl.Spots() -> @+g: N.Prog -> @+x: Ss.Fix -> @+l: Nat -> @+b: Fl.Val -> @+z: S.Cpu -> @+v: Mm.Buffers -> @+cs: S.Cells -> @+s: S.Space -> @+p: Bl.Where -> @+e: Hp.Eng -> @+zs: Gc.Tree -> @+ws: Bl.Words() -> @+o: Ss.Go ->
     @+as: Tr.Acts() -> @+zh: S.Cpu -> @+vh: Mm.Buffers -> @+hh: N.Halfs() -> Nm.Fix.fine(x) -> Bl.Fix.lanes(x) -> Bl.Where.fine(p, zs) -> {Ss.Call.is_good(Ss.Call.done{b}) == True{} : Bool} -> {Sy.Shut(ps, Kr.Rule(n9, x, p)) == True{} : Bool} ->
-      Tu.Given(g, x, l, Ss.Call.done{b}, z, v, cs, s, p, e, zs, ws, o, as, zh, vh, hh) -> Rl.End(Kr.Rule(n9, x, p), ps, g, z, v, as)
+      Tu.Given(g, x, l, Ss.Call.done{b}, z, v, cs, s, p, e, zs, ws, o, as, zh, vh, hh) -> Rl.End(Kr.Rule(n9, x, p), ps, g, x, l, Mt.Pose{Ss.Call.done{b}, N.Call.word(Ss.Call.done{b}, ws), S.Cells.mem(cs), s, zs}, z, v, cs, as)
 
 # The run
 # -------
@@ -220,13 +220,13 @@ def again(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffer
 def wrong.road(+n9: Nat, +ps: Bl.Spots(), +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +e: Hp.Eng, +zs: Gc.Tree, +ws: Bl.Words(), +o: Ss.Go, +n: Nat, +as: Tr.Acts(), +oks: List<&2, Bool>, +bl: {N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()}, w: {Ss.Call.step(N.Prog.blocks(g), c) == Fl.Step.wrong{} : Fl.Step}) -> Rl.Road(Kr.Rule(n9, x, p), ps, g, x, l, Mt.Pose{c, N.Call.word(c, ws), S.Cells.mem(cs), s, zs}, z, v, cs, as):
   Inl{(0n, (%bl : {Ss.Call.step(_, c) == Fl.Step.wrong{} : Fl.Step}; w))}
 
-def whole.road(+n9: Nat, +ps: Bl.Spots(), +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +e: Hp.Eng, +zs: Gc.Tree, +ws: Bl.Words(), +o: Ss.Go, +n: Nat, +as: Tr.Acts(), +oks: List<&2, Bool>, +fi: Nm.Fix.fine(x), +la: Bl.Fix.lanes(x), +wf: Bl.Where.fine(p, zs), +bl: {N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()}, +wi: Bl.Where.is(l, N.Prog.layout(g), cs, s, p), +bs: Tr.Acts(), +d: Mt.Pose, +z2: S.Cpu, +u: Mm.Buffers, +hs: N.Halfs(), a: Gc.And(Sy.Along(as, bs), {Tr.Ends.turn(bs) == True{} : Bool}), t: Tr.Track(bs, N.Prog.two(g), z, v, z2, u, hs), cl: Tu.Clear(bs, Some{Mt.Pose.call(d)}, g, z, v), sy: Sy.Says(bs, List.length(&2, Tr.Act, as), False{}, Kr.Rule(n9, x, p), ps, N.Prog.two(g), z, v),
+def whole.road(+n9: Nat, +ps: Bl.Spots(), +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +e: Hp.Eng, +zs: Gc.Tree, +ws: Bl.Words(), +o: Ss.Go, +n: Nat, +as: Tr.Acts(), +oks: List<&2, Bool>, +fi: Nm.Fix.fine(x), +la: Bl.Fix.lanes(x), +wf: Bl.Where.fine(p, zs), +bl: {N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()}, +wi: Bl.Where.is(l, N.Prog.layout(g), cs, s, p), +bs: Tr.Acts(), +d: Mt.Pose, +z2: S.Cpu, +u: Mm.Buffers, +hs: N.Halfs(), a: Gc.And(Sy.Along(as, bs), {Tr.Ends.turn(bs) == True{} : Bool}), t: Tr.Track(bs, N.Prog.two(g), z, v, z2, u, hs), cl: Tu.Clear(bs, Some{Mt.Pose.call(d)}, g, z, v), wy: Rl.Ways(g, x, l, Mt.Pose{c, N.Call.word(c, ws), S.Cells.mem(cs), s, zs}, z, v, cs, bs), sy: Sy.Says(bs, List.length(&2, Tr.Act, as), False{}, Kr.Rule(n9, x, p), ps, N.Prog.two(g), z, v),
   h: Gc.Alt({Ss.Call.step(N.Prog.blocks(g), c) == Fl.Step.wrong{} : Fl.Step}, Gc.Alt(Mt.Next(1n, g, x, l, Mt.Pose{c, N.Call.word(c, ws), S.Cells.mem(cs), s, zs}, cs, d, z2, u, hs), Mt.Returned(bs, g, z, v)))) -> Rl.Road(Kr.Rule(n9, x, p), ps, g, x, l, Mt.Pose{c, N.Call.word(c, ws), S.Cells.mem(cs), s, zs}, z, v, cs, as):
   match h:
     case Inl{w}:
       wrong.road(n9, ps, g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks, bl, w)
     case Inr{h}:
-      Inr{Inl{(bs, (d, (z2, (u, (hs, (a, (t, (cl, (h, sy)))))))))}}
+      Inr{Inl{(bs, (d, (z2, (u, (hs, (a, (t, (cl, ((h, wy), sy)))))))))}}
 
 def back.or(-A: Data, -B: Data, -C: Data, h: Gc.Alt(A, C)) -> Gc.Alt(A, Gc.Alt(B, C)):
   match h:
@@ -247,27 +247,53 @@ def next.road(+n9: Nat, +ps: Bl.Spots(), +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss
 
 def arrives.road(+n9: Nat, +ps: Bl.Spots(), +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +e: Hp.Eng, +zs: Gc.Tree, +ws: Bl.Words(), +o: Ss.Go, +n: Nat, +as: Tr.Acts(), +oks: List<&2, Bool>, +fi: Nm.Fix.fine(x), +la: Bl.Fix.lanes(x), +wf: Bl.Where.fine(p, zs), +bl: {N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()}, +wi: Bl.Where.is(l, N.Prog.layout(g), cs, s, p), +d: Ss.Call, +j: Nat, +o2: Ss.Go, +vs: Bl.Words(), +k: Ss.Here, +i: Nat, ho: Mt.Hop(N.Prog.blocks(g), c, d), ke: Bl.Kept(p, c, zs, i), cm: Bl.Cells.same(p, Now(s, cs, e, oks), i, c, ws, d, vs, k), ca: Bl.Calls.at(x, p, Now(s, cs, e, oks), zs, d, j, o2, vs, k, i, n, o, ws), h: Tu.Arrives(True{}, True{}, Kr.Rule(n9, x, p), ps, g, x, l, z, v, cs, s, p, zs, i, c, o, as, d, vs, k)) -> Rl.Road(Kr.Rule(n9, x, p), ps, g, x, l, Mt.Pose{c, N.Call.word(c, ws), S.Cells.mem(cs), s, zs}, z, v, cs, as):
   match h:
-    case Tuple{+bs, Tuple{+z2, Tuple{+u, Tuple{+m, Tuple{+s2, Tuple{+w2, Tuple{+hs, Tuple{al, Tuple{Tuple{_, Tuple{lt, fr}}, Tuple{t, Tuple{Tuple{Tuple{cl, Tuple{Tuple{wa, ew}, li}}, Tuple{Tuple{ek, wh}, Tuple{ph, Tuple{en, ft}}}}, Tuple{Tuple{Tuple{fo, wo}, Tuple{Tuple{_, cr}, sy}}, st}}}}}}}}}}}}:
-      whole.road(n9, ps, g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks, fi, la, wf, bl, wi, bs, Mt.Pose{d, w2, m, s2, zs}, z2, u, hs, (al, lt), t, cr, sy, next.road(n9, ps, g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks, fi, la, wf, bl, wi, d, j, o2, vs, k, i, ho, ke, cm, ca, bs, z2, u, m, s2, w2, hs, fr, cl, wa, ew, li, ek, wh, ph, en, ft, fo, st, wo))
+    case Tuple{+bs, Tuple{+z2, Tuple{+u, Tuple{+m, Tuple{+s2, Tuple{+w2, Tuple{+hs, Tuple{al, Tuple{Tuple{_, Tuple{lt, fr}}, Tuple{t, Tuple{Tuple{Tuple{cl, Tuple{Tuple{wa, ew}, li}}, Tuple{Tuple{ek, wh}, Tuple{ph, Tuple{en, ft}}}}, Tuple{Tuple{Tuple{fo, +wo}, Tuple{Tuple{_, cr}, sy}}, st}}}}}}}}}}}}:
+      whole.road(n9, ps, g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks, fi, la, wf, bl, wi, bs, Mt.Pose{d, w2, m, s2, zs}, z2, u, hs, (al, lt), t, cr, (p, (i, (o, wo))), sy, next.road(n9, ps, g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks, fi, la, wf, bl, wi, d, j, o2, vs, k, i, ho, ke, cm, ca, bs, z2, u, m, s2, w2, hs, fr, cl, wa, ew, li, ek, wh, ph, en, ft, fo, st, wo))
 
-def ends.road(+n9: Nat, +ps: Bl.Spots(), +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +e: Hp.Eng, +zs: Gc.Tree, +ws: Bl.Words(), +o: Ss.Go, +n: Nat, +as: Tr.Acts(), +oks: List<&2, Bool>, +r: Maybe<&2, Nt.Res>, h: Tu.Ends(True{}, True{}, Kr.Rule(n9, x, p), ps, g, x, l, c, z, v, cs, s, p, zs, o, as, r)) -> Rl.Road(Kr.Rule(n9, x, p), ps, g, x, l, Mt.Pose{c, N.Call.word(c, ws), S.Cells.mem(cs), s, zs}, z, v, cs, as):
+def ends.road(+n9: Nat, +ps: Bl.Spots(), +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +e: Hp.Eng, +zs: Gc.Tree, +ws: Bl.Words(), +o: Ss.Go, +n: Nat, +as: Tr.Acts(), +oks: List<&2, Bool>, +r: Maybe<&2, Nt.Res>, wy: Rl.Why(x, c, r), h: Tu.Ends(True{}, True{}, Kr.Rule(n9, x, p), ps, g, x, l, c, z, v, cs, s, p, zs, o, as, r)) -> Rl.Road(Kr.Rule(n9, x, p), ps, g, x, l, Mt.Pose{c, N.Call.word(c, ws), S.Cells.mem(cs), s, zs}, z, v, cs, as):
   match h:
-    case Tuple{+bs, Tuple{+z2, Tuple{+u, Tuple{_, Tuple{+hs, Tuple{al, Tuple{t, Tuple{q, Tuple{_, Tuple{Tuple{Tuple{Tuple{_, cr}, _}, sy}, _}}}}}}}}}}:
-      Inr{Inr{(bs, (z2, (u, (hs, (r, (al, (t, (q, (cr, sy)))))))))}}
+    case Tuple{+bs, Tuple{+z2, Tuple{+u, Tuple{_, Tuple{+hs, Tuple{al, Tuple{t, Tuple{q, Tuple{_, Tuple{Tuple{Tuple{Tuple{_, cr}, Tuple{+i, wh}}, sy}, _}}}}}}}}}}:
+      Inr{Inr{(bs, (z2, (u, (hs, (r, (al, (t, (q, ((cr, ((p, (i, (o, wh))), wy)), sy)))))))))}}
 
-def both.ends(+n9: Nat, +ps: Bl.Spots(), +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +e: Hp.Eng, +zs: Gc.Tree, +ws: Bl.Words(), +o: Ss.Go, +n: Nat, +as: Tr.Acts(), +oks: List<&2, Bool>, +r: Nt.Res, h: Gc.Alt(Tu.Ends(True{}, True{}, Kr.Rule(n9, x, p), ps, g, x, l, c, z, v, cs, s, p, zs, o, as, Some{r}), Tu.Ends(True{}, True{}, Kr.Rule(n9, x, p), ps, g, x, l, c, z, v, cs, s, p, zs, o, as, None{}))) -> Rl.Road(Kr.Rule(n9, x, p), ps, g, x, l, Mt.Pose{c, N.Call.word(c, ws), S.Cells.mem(cs), s, zs}, z, v, cs, as):
+def why.none(+x: Ss.Fix, c: Ss.Call) -> Rl.Why(x, c, None{}):
+  match c:
+    case Ss.Call.done{_}:
+      Unit{}
+    case Ss.Call.block{_, _, _, _}:
+      Unit{}
+    case Ss.Call.eval{_, _}:
+      Unit{}
+    case Ss.Call.apply{_, _, _, _}:
+      Unit{}
+    case Ss.Call.call{_, _, _, _, _}:
+      Unit{}
+
+def why.of(+x: Ss.Fix, c: Ss.Call, +r: Nt.Res, h: Gc.Alt(Ss.Ends.stuck(x, Ss.Call.step(Ss.Fix.bs(x), c), r), Ss.Ends.memory(x, Ss.Call.step(Ss.Fix.bs(x), c), r))) -> Rl.Why(x, c, Some{r}):
+  match c h:
+    case Ss.Call.done{_} _:
+      Unit{}
+    case Ss.Call.block{_, _, _, _} h:
+      h
+    case Ss.Call.eval{_, _} h:
+      h
+    case Ss.Call.apply{_, _, _, _} h:
+      h
+    case Ss.Call.call{_, _, _, _, _} h:
+      h
+
+def both.ends(+n9: Nat, +ps: Bl.Spots(), +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +e: Hp.Eng, +zs: Gc.Tree, +ws: Bl.Words(), +o: Ss.Go, +n: Nat, +as: Tr.Acts(), +oks: List<&2, Bool>, +r: Nt.Res, wy: Rl.Why(x, c, Some{r}), h: Gc.Alt(Tu.Ends(True{}, True{}, Kr.Rule(n9, x, p), ps, g, x, l, c, z, v, cs, s, p, zs, o, as, Some{r}), Tu.Ends(True{}, True{}, Kr.Rule(n9, x, p), ps, g, x, l, c, z, v, cs, s, p, zs, o, as, None{}))) -> Rl.Road(Kr.Rule(n9, x, p), ps, g, x, l, Mt.Pose{c, N.Call.word(c, ws), S.Cells.mem(cs), s, zs}, z, v, cs, as):
   match h:
     case Inl{h}:
-      ends.road(n9, ps, g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks, Some{r}, h)
+      ends.road(n9, ps, g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks, Some{r}, wy, h)
     case Inr{h}:
-      ends.road(n9, ps, g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks, None{}, h)
+      ends.road(n9, ps, g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks, None{}, why.none(x, c), h)
 
 def both.calls(+n9: Nat, +ps: Bl.Spots(), +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +e: Hp.Eng, +zs: Gc.Tree, +ws: Bl.Words(), +o: Ss.Go, +n: Nat, +as: Tr.Acts(), +oks: List<&2, Bool>, +fi: Nm.Fix.fine(x), +la: Bl.Fix.lanes(x), +wf: Bl.Where.fine(p, zs), +bl: {N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()}, +wi: Bl.Where.is(l, N.Prog.layout(g), cs, s, p), +d: Ss.Call, +j: Nat, +o2: Ss.Go, +vs: Bl.Words(), +k: Ss.Here, +i: Nat, ho: Mt.Hop(N.Prog.blocks(g), c, d), ke: Bl.Kept(p, c, zs, i), cm: Bl.Cells.same(p, Now(s, cs, e, oks), i, c, ws, d, vs, k), ca: Bl.Calls.at(x, p, Now(s, cs, e, oks), zs, d, j, o2, vs, k, i, n, o, ws), h: Gc.Alt(Tu.Arrives(True{}, True{}, Kr.Rule(n9, x, p), ps, g, x, l, z, v, cs, s, p, zs, i, c, o, as, d, vs, k), Tu.Ends(True{}, True{}, Kr.Rule(n9, x, p), ps, g, x, l, c, z, v, cs, s, p, zs, o, as, None{}))) -> Rl.Road(Kr.Rule(n9, x, p), ps, g, x, l, Mt.Pose{c, N.Call.word(c, ws), S.Cells.mem(cs), s, zs}, z, v, cs, as):
   match h:
     case Inl{h}:
       arrives.road(n9, ps, g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks, fi, la, wf, bl, wi, d, j, o2, vs, k, i, ho, ke, cm, ca, h)
     case Inr{h}:
-      ends.road(n9, ps, g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks, None{}, h)
+      ends.road(n9, ps, g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks, None{}, why.none(x, c), h)
 
 # The next call and the end, of the first lane and of a helper
 # ------------------------------------------------------------
@@ -303,12 +329,12 @@ def calls.any(+n9: Nat, +ps: Bl.Spots(), +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss
     case Inr{l1}:
       both.calls(n9, ps, g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks, fi, la, wf, bl, wi, d, j, o2, vs, k, i, ho, ke, cm, ca, help(Kr.Rule(n9, x, p))(ps)(d)(j)(o2)(vs)(k)(i)(l1)(lt)(ca)(nc)(nr)(gk)(sh))
 
-def quits.any(+n9: Nat, +ps: Bl.Spots(), +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +e: Hp.Eng, +zs: Gc.Tree, +ws: Bl.Words(), +o: Ss.Go, +n: Nat, +as: Tr.Acts(), +oks: List<&2, Bool>, +sh: {Sy.Shut(ps, Kr.Rule(n9, x, p)) == True{} : Bool}, near: Tu.Quits.near(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks), help: Tu.Helper.ends(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks), +r: Nt.Res, +er: {r == Run.of(x, p, Now(s, cs, e, oks), n, o, ws) : Nt.Res}, +ie: Qt.Is.end(r, 0n), ne: Bl.Next.end(x, p, Now(s, cs, e, oks), n, o, ws, r), ke: Kr.Ends.kept(Kr.Rule(n9, x, p), x, p, Now(s, cs, e, oks), n, o, ws, r), nr: Tu.Near.end(x, p, Now(s, cs, e, oks), n, o, ws, r), h: Gc.Alt({l == 0n : Nat}, Gc.Lt(0n, l))) -> Rl.Road(Kr.Rule(n9, x, p), ps, g, x, l, Mt.Pose{c, N.Call.word(c, ws), S.Cells.mem(cs), s, zs}, z, v, cs, as):
+def quits.any(+n9: Nat, +ps: Bl.Spots(), +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +e: Hp.Eng, +zs: Gc.Tree, +ws: Bl.Words(), +o: Ss.Go, +n: Nat, +as: Tr.Acts(), +oks: List<&2, Bool>, +sh: {Sy.Shut(ps, Kr.Rule(n9, x, p)) == True{} : Bool}, near: Tu.Quits.near(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks), help: Tu.Helper.ends(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks), +r: Nt.Res, +er: {r == Run.of(x, p, Now(s, cs, e, oks), n, o, ws) : Nt.Res}, +ie: Qt.Is.end(r, 0n), wy: Rl.Why(x, c, Some{r}), ne: Bl.Next.end(x, p, Now(s, cs, e, oks), n, o, ws, r), ke: Kr.Ends.kept(Kr.Rule(n9, x, p), x, p, Now(s, cs, e, oks), n, o, ws, r), nr: Tu.Near.end(x, p, Now(s, cs, e, oks), n, o, ws, r), h: Gc.Alt({l == 0n : Nat}, Gc.Lt(0n, l))) -> Rl.Road(Kr.Rule(n9, x, p), ps, g, x, l, Mt.Pose{c, N.Call.word(c, ws), S.Cells.mem(cs), s, zs}, z, v, cs, as):
   match h:
     case Inl{+e0}:
-      ends.road(n9, ps, g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks, Some{r}, near(Kr.Rule(n9, x, p))(ps)(r)(er)(ne)(nr)(ke)(sh)(%Equal.sym(Nat, l, 0n, e0) : Qt.Is.end(r, _); ie)(%Equal.sym(Nat, l, 0n, e0) : Qt.End.arrays(_, S.Cells.mem(cs), r); arrays.first(S.Cells.mem(cs), r)))
+      ends.road(n9, ps, g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks, Some{r}, wy, near(Kr.Rule(n9, x, p))(ps)(r)(er)(ne)(nr)(ke)(sh)(%Equal.sym(Nat, l, 0n, e0) : Qt.Is.end(r, _); ie)(%Equal.sym(Nat, l, 0n, e0) : Qt.End.arrays(_, S.Cells.mem(cs), r); arrays.first(S.Cells.mem(cs), r)))
     case Inr{l1}:
-      both.ends(n9, ps, g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks, r, help(Kr.Rule(n9, x, p))(ps)(r)(l1)(er)(ne)(nr)(ke)(sh)(ie))
+      both.ends(n9, ps, g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks, r, wy, help(Kr.Rule(n9, x, p))(ps)(r)(l1)(er)(ne)(nr)(ke)(sh)(ie))
 
 def named.same(+f: Nt.Fn, +f2: Nt.Fn, +o: Ss.Go, a: {Ss.Go.fn(o) == Some{f} : Maybe<&2, Nt.Fn>}, b: {Ss.Go.fn(o) == Some{f2} : Maybe<&2, Nt.Fn>}) -> {f == f2 : Nt.Fn}:
   K.some.inj(Nt.Fn, f, f2, Equal.trans(Maybe<&2, Nt.Fn>, Some{f}, Ss.Go.fn(o), Some{f2}, Equal.sym(Maybe<&2, Nt.Fn>, Ss.Go.fn(o), Some{f}, a), b))
@@ -322,12 +348,12 @@ def has.not(+n9: Nat, +ps: Bl.Spots(), +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.C
       K.none.some(Nt.Ins, Rl.Road(Kr.Rule(n9, x, p), ps, g, x, l, Mt.Pose{c, N.Call.word(c, ws), S.Cells.mem(cs), s, zs}, z, v, cs, as), b, {Equal.trans(Maybe<&2, Nt.Ins>, None{}, Nt.Fun.code(Nt.Fun.find(Bl.Lane.fs(x), f), List.length(&2, Nt.Wd, ws)), Some{b}, Equal.sym(Maybe<&2, Nt.Ins>, Nt.Fun.code(Nt.Fun.find(Bl.Lane.fs(x), f), List.length(&2, Nt.Wd, ws)), None{}, no),
         (%Equal.sym(Nt.Fn, f, Ss.Call.fn(c), ef) : {Nt.Fun.code(Nt.Fun.find(Bl.Lane.fs(x), _), List.length(&2, Nt.Wd, ws)) == Some{b} : Maybe<&2, Nt.Ins>}; y)) : {None{} == Some{b} : Maybe<&2, Nt.Ins>}})
 
-def last.any(+n9: Nat, +ps: Bl.Spots(), +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +e: Hp.Eng, +zs: Gc.Tree, +ws: Bl.Words(), +o: Ss.Go, +n: Nat, +as: Tr.Acts(), +oks: List<&2, Bool>, +fi: Nm.Fix.fine(x), +la: Bl.Fix.lanes(x), +wf: Bl.Where.fine(p, zs), +bl: {N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()}, +wi: Bl.Where.is(l, N.Prog.layout(g), cs, s, p), +sh: {Sy.Shut(ps, Kr.Rule(n9, x, p)) == True{} : Bool}, +gd: {Ss.Call.is_good(c) == True{} : Bool}, +th: Tu.There(N.Prog.blocks(g), c), +al: Bl.Lane.all(p, Now(s, cs, e, oks), Ss.Call.trees(c), ws), +nm: {Ss.Go.fn(o) == Some{Ss.Call.fn(c)} : Maybe<&2, Nt.Fn>}, near: Tu.Quits.near(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks), help: Tu.Helper.ends(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks), +r: Nt.Res, +er: {r == Run.of(x, p, Now(s, cs, e, oks), n, o, ws) : Nt.Res}, +ie: Qt.Is.end(r, 0n), h: Kn.Ends.last(Kr.Rule(n9, x, p), x, p, Now(s, cs, e, oks), n, o, ws, r)) -> Rl.Road(Kr.Rule(n9, x, p), ps, g, x, l, Mt.Pose{c, N.Call.word(c, ws), S.Cells.mem(cs), s, zs}, z, v, cs, as):
+def last.any(+n9: Nat, +ps: Bl.Spots(), +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +e: Hp.Eng, +zs: Gc.Tree, +ws: Bl.Words(), +o: Ss.Go, +n: Nat, +as: Tr.Acts(), +oks: List<&2, Bool>, +fi: Nm.Fix.fine(x), +la: Bl.Fix.lanes(x), +wf: Bl.Where.fine(p, zs), +bl: {N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()}, +wi: Bl.Where.is(l, N.Prog.layout(g), cs, s, p), +sh: {Sy.Shut(ps, Kr.Rule(n9, x, p)) == True{} : Bool}, +gd: {Ss.Call.is_good(c) == True{} : Bool}, +th: S.There(N.Prog.blocks(g), c), +al: Bl.Lane.all(p, Now(s, cs, e, oks), Ss.Call.trees(c), ws), +nm: {Ss.Go.fn(o) == Some{Ss.Call.fn(c)} : Maybe<&2, Nt.Fn>}, near: Tu.Quits.near(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks), help: Tu.Helper.ends(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks), +r: Nt.Res, +er: {r == Run.of(x, p, Now(s, cs, e, oks), n, o, ws) : Nt.Res}, +ie: Qt.Is.end(r, 0n), wy: Rl.Why(x, c, Some{r}), h: Kn.Ends.last(Kr.Rule(n9, x, p), x, p, Now(s, cs, e, oks), n, o, ws, r)) -> Rl.Road(Kr.Rule(n9, x, p), ps, g, x, l, Mt.Pose{c, N.Call.word(c, ws), S.Cells.mem(cs), s, zs}, z, v, cs, as):
   match h:
     case Inl{Tuple{ne, Tuple{ke, nr}}}:
-      quits.any(n9, ps, g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks, sh, near, help, r, er, ie, ne, ke, nr, zero.or(l))
+      quits.any(n9, ps, g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks, sh, near, help, r, er, ie, wy, ne, ke, nr, zero.or(l))
     case Inr{Tuple{+f, Tuple{+nf, +no}}}:
-      has.not(n9, ps, g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks, bl, f, named.same(f, Ss.Call.fn(c), o, nf, nm), no, Te.code(x, p, Now(s, cs, e, oks), c, ws, fi, la, gd, al, (%bl : Tu.There(_, c); th)))
+      has.not(n9, ps, g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks, bl, f, named.same(f, Ss.Call.fn(c), o, nf, nm), no, Te.code(x, p, Now(s, cs, e, oks), c, ws, fi, la, gd, al, (%bl : S.There(_, c); th)))
 
 def stuck.end(+r: Nt.Res, h: Gc.Alt(Hp.Ex(Nt.State, s => {r == Nt.Res.ret{Nt.Status.none(), s} : Nt.Res}), {r == Nt.Res.trap{} : Nt.Res})) -> Qt.Is.end(r, 0n):
   match h:
@@ -348,24 +374,24 @@ def next.any(+n9: Nat, +ps: Bl.Spots(), +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.
     case Tuple{+lt, _} Tuple{+o2, Tuple{+vs, Tuple{+k, Tuple{+i, Tuple{Tuple{ke, Tuple{cm, nc}}, Tuple{+ca, Tuple{gk, nr}}}}}}}:
       calls.any(n9, ps, g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks, fi, la, wf, bl, wi, sh, near, help, d, j, lt, ho, o2, vs, k, i, ke, cm, nc, ca, gk, nr, zero.or(l))
 
-def split(+n9: Nat, +ps: Bl.Spots(), +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +e: Hp.Eng, +zs: Gc.Tree, +ws: Bl.Words(), +o: Ss.Go, +n: Nat, +as: Tr.Acts(), +oks: List<&2, Bool>, +fi: Nm.Fix.fine(x), +la: Bl.Fix.lanes(x), +wf: Bl.Where.fine(p, zs), +bl: {N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()}, +wi: Bl.Where.is(l, N.Prog.layout(g), cs, s, p), +sh: {Sy.Shut(ps, Kr.Rule(n9, x, p)) == True{} : Bool}, +gd: {Ss.Call.is_good(c) == True{} : Bool}, +th: Tu.There(N.Prog.blocks(g), c), +al: Bl.Lane.all(p, Now(s, cs, e, oks), Ss.Call.trees(c), ws), +nm: {Ss.Go.fn(o) == Some{Ss.Call.fn(c)} : Maybe<&2, Nt.Fn>}, near: Tu.Nexts.near(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks), help: Tu.Helper.calls(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks), qnear: Tu.Quits.near(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks), qhelp: Tu.Helper.ends(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks),
+def split(+n9: Nat, +ps: Bl.Spots(), +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +e: Hp.Eng, +zs: Gc.Tree, +ws: Bl.Words(), +o: Ss.Go, +n: Nat, +as: Tr.Acts(), +oks: List<&2, Bool>, +fi: Nm.Fix.fine(x), +la: Bl.Fix.lanes(x), +wf: Bl.Where.fine(p, zs), +bl: {N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()}, +wi: Bl.Where.is(l, N.Prog.layout(g), cs, s, p), +sh: {Sy.Shut(ps, Kr.Rule(n9, x, p)) == True{} : Bool}, +gd: {Ss.Call.is_good(c) == True{} : Bool}, +th: S.There(N.Prog.blocks(g), c), +al: Bl.Lane.all(p, Now(s, cs, e, oks), Ss.Call.trees(c), ws), +nm: {Ss.Go.fn(o) == Some{Ss.Call.fn(c)} : Maybe<&2, Nt.Fn>}, near: Tu.Nexts.near(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks), help: Tu.Helper.calls(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks), qnear: Tu.Quits.near(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks), qhelp: Tu.Helper.ends(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks),
   h: Kn.Goal(Kr.Rule(n9, x, p), x, p, Now(s, cs, e, oks), zs, c, ws, o, n, Run.of(x, p, Now(s, cs, e, oks), n, o, ws))) -> Rl.Road(Kr.Rule(n9, x, p), ps, g, x, l, Mt.Pose{c, N.Call.word(c, ws), S.Cells.mem(cs), s, zs}, z, v, cs, as):
   match h:
     case Inl{w}:
       Inl{w}
-    case Inr{Inl{Tuple{Tuple{_, r}, e9}}}:
-      last.any(n9, ps, g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks, fi, la, wf, bl, wi, sh, gd, th, al, nm, qnear, qhelp, Run.of(x, p, Now(s, cs, e, oks), n, o, ws), {==}, stuck.end(Run.of(x, p, Now(s, cs, e, oks), n, o, ws), r), e9)
-    case Inr{Inr{Inl{Tuple{Tuple{r, _}, e9}}}}:
-      last.any(n9, ps, g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks, fi, la, wf, bl, wi, sh, gd, th, al, nm, qnear, qhelp, Run.of(x, p, Now(s, cs, e, oks), n, o, ws), {==}, memory.end(Run.of(x, p, Now(s, cs, e, oks), n, o, ws), r), e9)
-    case Inr{Inr{Inr{Inl{Tuple{+i, Tuple{+u, Tuple{+d, Tuple{+j, Tuple{pa, Tuple{st, Tuple{ei, Tuple{fu, nx}}}}}}}}}}}}:
-      next.any(n9, ps, g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks, fi, la, wf, bl, wi, sh, near, help, d, j, fu, (%Equal.sym(S.Blocks(), N.Prog.blocks(g), Ss.Fix.bs(x), bl) : Mt.Hop(_, c, d); Inl{(i, (u, (pa, (st, ei))))}), nx)
+    case Inr{Inl{Tuple{Tuple{+st, +r}, e9}}}:
+      last.any(n9, ps, g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks, fi, la, wf, bl, wi, sh, gd, th, al, nm, qnear, qhelp, Run.of(x, p, Now(s, cs, e, oks), n, o, ws), {==}, stuck.end(Run.of(x, p, Now(s, cs, e, oks), n, o, ws), r), why.of(x, c, Run.of(x, p, Now(s, cs, e, oks), n, o, ws), Inl{(st, r)}), e9)
+    case Inr{Inr{Inl{Tuple{Tuple{+r, +li}, e9}}}}:
+      last.any(n9, ps, g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks, fi, la, wf, bl, wi, sh, gd, th, al, nm, qnear, qhelp, Run.of(x, p, Now(s, cs, e, oks), n, o, ws), {==}, memory.end(Run.of(x, p, Now(s, cs, e, oks), n, o, ws), r), why.of(x, c, Run.of(x, p, Now(s, cs, e, oks), n, o, ws), Inr{(r, li)}), e9)
+    case Inr{Inr{Inr{Inl{Tuple{+i, Tuple{+u, Tuple{+d, Tuple{+j, Tuple{pa, Tuple{st, Tuple{Tuple{ei, ke}, Tuple{fu, nx}}}}}}}}}}}}:
+      next.any(n9, ps, g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks, fi, la, wf, bl, wi, sh, near, help, d, j, fu, (%Equal.sym(S.Blocks(), N.Prog.blocks(g), Ss.Fix.bs(x), bl) : Mt.Hop(_, c, d); Inl{(i, (u, ((pa, (st, ei)), ke)))}), nx)
     case Inr{Inr{Inr{Inr{Tuple{+d, Tuple{+j, Tuple{st, Tuple{ov, Tuple{_, Tuple{fu, nx}}}}}}}}}}:
       next.any(n9, ps, g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks, fi, la, wf, bl, wi, sh, near, help, d, j, fu, (%Equal.sym(S.Blocks(), N.Prog.blocks(g), Ss.Fix.bs(x), bl) : Mt.Hop(_, c, d); Inr{(st, ov)}), nx)
 
 def Turned(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +e: Hp.Eng, +zs: Gc.Tree, +ws: Bl.Words(), +o: Ss.Go, +n: Nat, +as: Tr.Acts()) -> Type:
   Sigma<&2, &1, List<&2, Bool>, oks => Tu.Comes.all(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks) & (Tu.Nexts.all(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks) & (Tu.Ends.all(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks) & (Tu.Quits.all(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks) & (Tu.Helper.calls(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks) & (Tu.Helper.ends(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks) & (Tu.Nexts.near(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks) & Tu.Quits.near(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks)))))))>
 
-def turned(next: Kn.Kept.next.law(), +n9: Nat, +ps: Bl.Spots(), +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +e: Hp.Eng, +zs: Gc.Tree, +ws: Bl.Words(), +o: Ss.Go, +as: Tr.Acts(), +fi: Nm.Fix.fine(x), +la: Bl.Fix.lanes(x), +wf: Bl.Where.fine(p, zs), +bl: {N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()}, +wi: Bl.Where.is(l, N.Prog.layout(g), cs, s, p), +sh: {Sy.Shut(ps, Kr.Rule(n9, x, p)) == True{} : Bool}, +go: Ss.T(Rd.Call.goes(c)), +gd: {Ss.Call.is_good(c) == True{} : Bool}, +th: Tu.There(N.Prog.blocks(g), c), +ti: Bl.Lane.tight(x, p, Bl.Space.here(s, S.Cells.mem(cs), e), zs), +al: Bl.Lane.all(p, Bl.Space.here(s, S.Cells.mem(cs), e), Ss.Call.trees(c), ws),
+def turned(next: Kn.Kept.next.law(), +n9: Nat, +ps: Bl.Spots(), +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +e: Hp.Eng, +zs: Gc.Tree, +ws: Bl.Words(), +o: Ss.Go, +as: Tr.Acts(), +fi: Nm.Fix.fine(x), +la: Bl.Fix.lanes(x), +wf: Bl.Where.fine(p, zs), +bl: {N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()}, +wi: Bl.Where.is(l, N.Prog.layout(g), cs, s, p), +sh: {Sy.Shut(ps, Kr.Rule(n9, x, p)) == True{} : Bool}, +go: Ss.T(Rd.Call.goes(c)), +gd: {Ss.Call.is_good(c) == True{} : Bool}, +th: S.There(N.Prog.blocks(g), c), +ti: Bl.Lane.tight(x, p, Bl.Space.here(s, S.Cells.mem(cs), e), zs), +al: Bl.Lane.all(p, Bl.Space.here(s, S.Cells.mem(cs), e), Ss.Call.trees(c), ws),
   +nm: {Ss.Go.fn(o) == Some{Ss.Call.fn(c)} : Maybe<&2, Nt.Fn>}, +su: {Ss.Go.suits(o, c) == True{} : Bool}, h: Turned(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, Steps(x), as)) -> Rl.Road(Kr.Rule(n9, x, p), ps, g, x, l, Mt.Pose{c, N.Call.word(c, ws), S.Cells.mem(cs), s, zs}, z, v, cs, as):
   match h:
     case Tuple{+oks, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{help, Tuple{qhelp, Tuple{near, qnear}}}}}}}}:

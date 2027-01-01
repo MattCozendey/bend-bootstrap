@@ -15,6 +15,7 @@ import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
+import ../../../../Compiler/Select/proofs/sim_below.bend as Be
 import ../../../../Compiler/Select/proofs/sim_then.bend as Th
 import ../../Model/shared/memory.bend as Mm
 import ../../../../Shared/proofs/u32_group.bend as Gr
@@ -44,7 +45,7 @@ def Goes(+bs: S.Blocks(), +i: Nat, +u: Fl.State, +s: Fl.Step, +d: Ss.Call) -> Da
 # or c goes over into d, and Flow stands where it was: as Ends.pass there. Rt.eval, Rt.apply and Rt.call do this, also when Rt.eval gives a value that is there to a frame. That is a new call for the lane, since the frame has its
 # value then
 def Hop(+bs: S.Blocks(), +c: Ss.Call, +d: Ss.Call) -> Data:
-  Gc.Alt(Hp.Ex(Nat, i => Hp.Ex(Fl.State, u => Goes(bs, i, u, Ss.Call.step(bs, c), d))), Gc.And({Ss.Call.step(bs, c) == Ss.Call.step(bs, d) : Fl.Step}, Th.Goes.over(c, d)))
+  Gc.Alt(Hp.Ex(Nat, i => Hp.Ex(Fl.State, u => Gc.And(Goes(bs, i, u, Ss.Call.step(bs, c), d), Be.Keeps(bs, c)))), Gc.And({Ss.Call.step(bs, c) == Ss.Call.step(bs, d) : Fl.Step}, Th.Goes.over(c, d)))
 
 # A lane at the start of the call c: w is the word of its frames in the memory m, s its space, and its watched frames hold the trees zs
 type Pose is Data:
@@ -321,7 +322,7 @@ def deep.con(+n: Nat, +bs: S.Blocks(), +c: Pose, +d: Pose, +k: Nat, +t: {Takes(P
 
 def wrong.lift(+x: Ss.Fix, +c: Pose, +d: Pose, h: Blocks(1n, Ss.Fix.bs(x), c, d), w: Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), Pose.call(d)))) -> Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), Pose.call(c))):
   match h w:
-    case Tuple{+f, Tuple{Tuple{Inl{Tuple{+i, Tuple{+u, Tuple{Tuple{+p0, _}, Tuple{+s, _}}}}}, _}, Tuple{_, +q}}} Tuple{+k, +r}:
+    case Tuple{+f, Tuple{Tuple{Inl{Tuple{+i, Tuple{+u, Tuple{Tuple{Tuple{+p0, _}, Tuple{+s, _}}, _}}}}, _}, Tuple{_, +q}}} Tuple{+k, +r}:
       +bs = Ss.Fix.bs(x)
       (Nat.add(i, 1n+k), Equal.trans(Fl.Step, Fl.State.run(Nat.add(i, 1n+k), bs, Ss.Call.step(bs, Pose.call(c))), Fl.State.run(k, bs, Ss.Call.step(bs, Pose.call(f))), Fl.Step.wrong{}, Rf.run.on(i, k, bs, Ss.Call.step(bs, Pose.call(c)), u, Ss.Call.step(bs, Pose.call(f)), p0, s),
         (%Equal.sym(Pose, f, d, q) : {Fl.State.run(k, bs, Ss.Call.step(bs, Pose.call(_))) == Fl.Step.wrong{} : Fl.Step}; r)))

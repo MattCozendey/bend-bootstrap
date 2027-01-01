@@ -209,7 +209,7 @@ def hand.both(h: T.Hand, +v: Fl.Val, +es: List<&2, T.Entry>, +ys: S.Tasks(), +bs
   Gc.And({h == T.Hand.runs{0n} : T.Hand}, Is(Fl.Val.is_term(v))):
   match h:
     case T.Hand.runs{+l}:
-      (Equal.cong(Nat, T.Hand, z => T.Hand.runs{z}, l, 0n, a), K.and.l(Fl.Val.is_term(v), Re.Val.is_good(v, Re.Place.value{}), b))
+      (Equal.cong(Nat, T.Hand, z => T.Hand.runs{z}, l, 0n, a), K.and.l(Fl.Val.is_term(v), Re.Val.is_good(v, Re.Place.value{}), K.p2.fst({Ss.Call.is_good(Ss.Call.done{v}) == True{} : Bool}, Unit, b)))
     case T.Hand.parks{}:
       Empty.absurd(Gc.And({T.Hand.parks{} == T.Hand.runs{0n} : T.Hand}, Is(Fl.Val.is_term(v))), b)
     case T.Hand.leaves{+l}:

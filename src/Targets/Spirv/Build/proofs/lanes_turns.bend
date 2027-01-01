@@ -116,26 +116,9 @@ def Stands(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffe
   Hp.Ex(Nt.Wd, w => Gc.And({N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()}, Gc.And(Gc.And(N.Prog.calls(g, l, c, w, z, v, cs, s), Words.at(g, z, v, ws)), Gc.And(Bl.Where.is(l, N.Prog.layout(g), cs, s, p), Gc.And(Bl.Lane.tight(x, p, Bl.Space.here(s, S.Cells.mem(cs), e), zs),
     Gc.And(Bl.Lane.all(p, Bl.Space.here(s, S.Cells.mem(cs), e), Ss.Call.trees(c), ws), Gc.And(Gc.And({Ss.Go.fn(o) == Some{Ss.Call.fn(c)} : Maybe<&2, Nt.Fn>}, {Ss.Go.suits(o, c) == True{} : Bool}), Gc.And(Prog.has(g, x, v), Gc.And(Engine.is(l, p, v, e), Fits(l, g, p, v, S.Cells.mem(cs)))))))))))
 
-# Flow stops at s with no value
-def Is.stuck(s: Fl.Step) -> Bool:
-  match s:
-    case Fl.Step.stuck{}:
-      True{}
-    case _:
-      False{}
-
-# THERE: the function of the call c takes as many words as c has. Flow is stuck where a function gets its argument in the other way (Fl.Way.fun), and its code in Native takes another number of words: the jump stops with a 6, so no lane is at such a call.
-# A call of the runtime has always its function
-def There(+bs: S.Blocks(), c: Ss.Call) -> Data:
-  match c:
-    case Ss.Call.block{+f, +w, +vs, +fs}:
-      {Is.stuck(Ss.Call.step(bs, Ss.Call.block{f, w, vs, fs})) == False{} : Bool}
-    case _:
-      Unit
-
 # c is no function with a mark, it is there, and no scan is open: as Fresh of ./lanes_ways.bend, for the function of a call
 def Fresh(+g: N.Prog, +c: Ss.Call, +v: Mm.Buffers) -> Data:
-  Gc.And(Gc.And({Ly.Fn.is_bulk(Ss.Call.fn(c)) == False{} : Bool}, There(N.Prog.blocks(g), c)), N.Scan.none(v, N.Prog.two(g)))
+  Gc.And(Gc.And({Ly.Fn.is_bulk(Ss.Call.fn(c)) == False{} : Bool}, S.There(N.Prog.blocks(g), c)), N.Scan.none(v, N.Prog.two(g)))
 
 # The next call, in Native
 # ------------------------
@@ -304,13 +287,13 @@ def Never(as: Tr.Acts(), +two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
     case Con{+a, rest}:
       Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), gs => Gc.And(Tr.Step(a, two, d, v, d1, u, gs), Gc.And(Never.at(a, two, d, v, d1, u), Never(rest, two, d1, u))))))
 
-# the last return from a collection on the way bs. Behind it the lane stands at its call c again, with the words us, in the memory and the space after the collection, and the trees zs are those of the watched frames that the
+# the one return from a collection on the way bs: the function asked for some words, and Rt.collect makes room for them, so it does not ask twice. Behind it the lane stands at its call c again, with the words us, in the memory and the space after the collection, and the trees zs are those of the watched frames that the
 # collection kept. It pushed no fork before. The notes and what is shown are those of cs
 def Again(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +zs: Gc.Tree, +o: Ss.Go, +bs: Tr.Acts()) -> Data:
   Hp.Ex(Tr.Acts(), b1 => Hp.Ex(Tr.Acts(), b2 => Hp.Ex(S.Cpu, d0 => Hp.Ex(Mm.Buffers, v0 => Hp.Ex(S.Cpu, z1 => Hp.Ex(Mm.Buffers, v1 => Hp.Ex(Bl.Words(), m => Hp.Ex(S.Space, s1 => Hp.Ex(Hp.Eng, e => Hp.Ex(Bl.Words(), us =>
     Gc.And({bs == List.append(&2, Tr.Act, b1, Con{Tr.Act.turn{}, b2}) : Tr.Acts()}, Gc.And(Gc.And(Tr.Track(b1, N.Prog.two(g), z, v, d0, v0, Nil{}), Gc.And(Tr.Step(Tr.Act.turn{}, N.Prog.two(g), d0, v0, z1, v1, Nil{}), Turn.back(N.Prog.two(g), d0, v0, z1, v1, 1))),
       Gc.And(Gc.And(Stands(g, x, l, c, z1, v1, S.Cells.with(cs, m), s1, p, e, zs, us, o), Fresh(g, c, v1)), Gc.And(Gc.And(Space.like(s, s1), Sy.Watch.holds(zs, m, S.Space.lay(s1), Sy.Cells.shown(cs), S.Space.watch(s1, 0n))),
-        Gc.And(N.Stay(N.Lane.others(l, N.Prog.layout(g), cs), m, S.Cells.mem(cs)), Never(b2, N.Prog.two(g), z1, v1))))))))))))))))
+        Gc.And(N.Stay(N.Lane.others(l, N.Prog.layout(g), cs), m, S.Cells.mem(cs)), Gc.And(Never(b1, N.Prog.two(g), z, v), Never(b2, N.Prog.two(g), z1, v1)))))))))))))))))
 
 # either no collection was on the way, and the lane has all its watched frames, or it stood at c again with the first i of them
 def Whole(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +zs: Gc.Tree, +i: Nat, +o: Ss.Go, +bs: Tr.Acts()) -> Data:

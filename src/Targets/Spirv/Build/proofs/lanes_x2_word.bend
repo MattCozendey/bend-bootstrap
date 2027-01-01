@@ -87,9 +87,15 @@ def two(+z: X.Fixed, +m: Mm.Buffers, +t: Nat, f: X.Fixed.fine(z), +c: X.Coded(z,
       kept(Sv.Spirv.with_control(m, 0, 0), 2, U32.from_nat(t), n, kept(m, 0, 0, n, Equal.trans(MU(), Me.Read(m, 3, 4), Me.Read(Sv.Spirv.first(X.Made.code(X.Fixed.m(z))), 3, 4), Some{Gr.U(n)},
         Equal.cong(Maybe<&2, Mm.Buffer>, MU(), b => Maybe.bind(&2, Mm.Buffer, U32, b, c => Me.Read.of(c, 4)), Mm.Buffers.at(m, 3), Mm.Buffers.at(Sv.Spirv.first(X.Made.code(X.Fixed.m(z))), 3), c), linked(X.Run.q(X.Fixed.run(z)), X.Fixed.g(z), X.Made.code(X.Fixed.m(z)), lk))))
 
+# LEMMA. The program is there when the host has written its two words
+def coded(+z: X.Fixed, +m: Mm.Buffers, +t: Nat, c: X.Coded(z, m)) -> X.Coded(z, Md.Ready(m, t)):
+  +u = Sv.Spirv.with_control(m, 0, 0)
+  Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(Md.Ready(m, t), 3), Mm.Buffers.at(m, 3), Mm.Buffers.at(Sv.Spirv.first(X.Made.code(X.Fixed.m(z))), 3),
+    Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(Md.Ready(m, t), 3), Mm.Buffers.at(u, 3), Mm.Buffers.at(m, 3), Bh.other(u, 2, U32.from_nat(t), 3, {==}), Bh.other(m, 0, 0, 3, {==})), c)
+
 # LEMMA. Buf of lanes_x2_once.bend is the real control, and m the one of the machine with one lane
 def turns(+bs: Mm.Buffers, +ts: X.Rounds(), +b: Bool, +m: Mm.Buffers, h: X.One.like(True{}, b, O.Buf(bs, ts), m)) -> S.Control.is(Md.Ready(m, O.Turns(ts)), 2, U32.from_nat(O.Turns(ts))):
-  (+size, (+rm, (+n0, (+a, (+st, _))))) = h
+  (_, (+size, ((+rm, _), (+n0, (+a, (+st, _)))))) = h
   +r = {Md.Ready(m, O.Turns(ts)) : Mm.Buffers}
   Fh.turns(size, m, O.Turns(ts), rm, K.p2.snd({W.Size(O.Buf(bs, ts), 0) == Some{Gr.U(size)} : MU()}, {W.Size(r, 0) == Some{Gr.U(size)} : MU()}, O.sizes(a, O.Buf(bs, ts), r, size, O.start(size, rm, a, bs, ts, m, n0, st))))
 

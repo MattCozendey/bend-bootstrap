@@ -56,7 +56,7 @@ def free.if(b: Bool, +g: Nat, +es: List<&2, S.Entry>, +had: W.Nats()) -> W.All.i
 def task(u: S.Task, +l: Nat, +g: Nat, +bl: S.Blocks(), +had: W.Nats()) -> W.Task.went(bl, had, had, u, Gv.Task.give(l, g, u), 0n):
   match u:
     case S.Task{+own, S.Hand.runs{+k}, +p, +es}:
-      ({==}, (St.point.stays(own, bl, p), Inr{({==}, free.if(Nat.is_eq(k, l), g, es, had))}))
+      ({==}, (St.point.stays(own, bl, p), Inr{({==}, Inl{(K.le.refl(W.Point.passes(p)), free.if(Nat.is_eq(k, l), g, es, had))})}))
     case S.Task{+own, S.Hand.leaves{+k}, +p, +es}:
       St.stays(S.Task{own, S.Hand.leaves{k}, p, es}, bl, had, had, Sl.grown.all(had))
     case S.Task{+own, S.Hand.left{}, +p, +es}:
