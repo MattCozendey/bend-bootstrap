@@ -110,7 +110,7 @@ def still(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: N
   +k: Sa.Keeps(Qz.Zones(g, l, cs, id, es, b, w), u, w), +vy: S.View.of(w, l, N.Prog.two(g), y), +lf: Sw.Left(Sw.Calm(N.Prog.two(g)), v, y, N.Prog.two(g), id, es, b)) -> N.Fresh.one(N.Turn{g, q, s, r, e, wd}, 1n+l, owns, w, id):
   +two = N.Prog.two(g)
   Inr{Inr{(U32.add(2, b), (3, (half(b, hb), waits(Sw.Calm(two), v, y, w, l, two, e, id, es, b, vy, hl,
-    Wo.lane.view(l, two, G.At.epoch(), e, u, w, Td.small(two, ro), {==}, Wo.read.if(True{}, g, l, Qr.Recs(id, es, b, w), Qz.Links(), Nil{}, cs, u, w, l, G.At.epoch(), K.eq.refl(l), {==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))), Qz.fine(), ro, hl, k), (vu, (vw, ep))), lf))))}}
+    Wo.lane.view(l, two, G.At.epoch(), e, u, w, Td.small(two, ro), {==}, Wo.read.if(True{}, g, l, Qr.Recs(id, es, b, w), Qz.Links(), Nil{}, cs, u, w, l, G.At.epoch(), K.eq.refl(l), {==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))))), Qz.fine(), ro, hl, k), (vu, (vw, ep))), lf))))}}
 
 # The parts of the move
 # ---------------------
@@ -123,7 +123,7 @@ def back(l: Nat, +g: N.Prog, +rs: Re.Recs(), +cs: S.Cells, +u: Mm.Buffers, h: S.
       Inr{Inr{h}}
 
 def miss() -> Re.Links.miss(Qz.Links()):
-  ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))
+  ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))))
 
 def ends.low(+g: N.Prog, +j: Nat, +rs: Re.Recs(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +p: Nat, +ro: Re.Room(N.Prog.two(g)), +hp: Gc.Le(1n+p, Sl.Slice.size(N.Prog.two(g))), k: Sa.Keeps(Re.Zones(g, 1n+j, cs, rs, Qz.Links(), Nil{}), u, w)) -> {Me.Read(w, 0, Gr.U(p)) == Me.Read(u, 0, Gr.U(p)) : Maybe<&2, U32>}:
   Equal.sym(Maybe<&2, U32>, Me.Read(u, 0, Gr.U(p)), Me.Read(w, 0, Gr.U(p)), Qu.word(g, 1n+j, rs, Qz.Links(), Nil{}, cs, u, w, p, Qz.fine(), ro, {==}, hp, k))

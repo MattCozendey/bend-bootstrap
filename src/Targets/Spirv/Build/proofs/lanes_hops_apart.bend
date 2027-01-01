@@ -219,7 +219,7 @@ def how(w: Isq.How, +n: Lr.Nums, +two: U32, +zo: Ck.Rule, +m: Mm.Buffers, +pc: U
   match w i:
     case Isq.How.jump{+f} Tuple{+o, Tuple{+e, Tuple{+xl, Tuple{+xh, Tuple{+yl, Tuple{+yh, Tuple{+ho, +j}}}}}}}:
       to(o, f, Lr.Marks.on(Lr.Nums.marks(n)), ho, number(two, zo, m, pc, fp, Ma.Op.number(Lr.Op.here(n, o, f)), e, Lr.Number(n, f), xl, xh, yl, yh, r, j))
-    case Isq.How.goto{_} Tuple{+op, Tuple{+e, Tuple{+d, Tuple{+xl, Tuple{+xh, Tuple{+yl, Tuple{+yh, Tuple{+ho, Tuple{_, +j}}}}}}}}}:
+    case Isq.How.goto{_, _} Tuple{+op, Tuple{+e, Tuple{+d, Tuple{+xl, Tuple{+xh, Tuple{+yl, Tuple{+yh, Tuple{Tuple{+ho, _}, Tuple{_, +j}}}}}}}}}:
       goto(op, ho, number(two, zo, m, pc, fp, op, e, d, xl, xh, yl, yh, r, j))
 
 # The walk of the lane there
