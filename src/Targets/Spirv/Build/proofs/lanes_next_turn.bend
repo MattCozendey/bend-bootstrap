@@ -7,7 +7,8 @@
 #   Step      the machine makes a turn from there: what it touches and leaves, and where it comes to
 #   Bulk      a turn with a mark
 #   Ret       the machine is before the return at the depth 1: the run has its end
-#   Gave      a helper gives up there
+#   Exits     it is behind this return, on its way to say the status to the host (Exits of ./lanes_now.bend)
+#   Gave      a helper gives up there, in its call
 #
 # LEMMA next.
 import Base
@@ -70,10 +71,14 @@ def Bulk(+g: N.Prog, +zh: S.Cpu, +vh: Mm.Buffers) -> Data:
 
 # a helper gave up at z2 and u, and the host put something since then
 def Gave(+g: N.Prog, +zh: S.Cpu, +vh: Mm.Buffers) -> Data:
-  Hp.Ex(Tr.Acts(), q => Hp.Ex(S.Cpu, z2 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), ks => Gc.And(Tu.Hosts(q), Gc.And(Tr.Track(q, N.Prog.two(g), z2, u, zh, vh, ks), Tu.Gives.up(N.Prog.two(g), z2, u)))))))
+  Hp.Ex(Tr.Acts(), q => Hp.Ex(S.Cpu, z2 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), ks => Gc.And(Tu.Hosts(q), Gc.And(Tr.Track(q, N.Prog.two(g), z2, u, zh, vh, ks), Gc.And(Tu.Gives.up(N.Prog.two(g), z2, u), N.Above(z2))))))))
+
+# the run has its end there, or had it
+def Past(+zh: S.Cpu, +vh: Mm.Buffers) -> Data:
+  Gc.Alt(Ov.Ret(zh, vh), N.Exits(zh, vh))
 
 def There(+q: Ck.Rule, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +d: Mt.Pose, +cs: S.Cells, +zh: S.Cpu, +vh: Mm.Buffers) -> Data:
-  Gc.Alt(Gc.Alt(Step(q, last, g, x, l, d, cs, zh, vh), Bulk(g, zh, vh)), Gc.Alt(Ov.Ret(zh, vh), Gave(g, zh, vh)))
+  Gc.Alt(Gc.Alt(Step(q, last, g, x, l, d, cs, zh, vh), Bulk(g, zh, vh)), Gc.Alt(Past(zh, vh), Gave(g, zh, vh)))
 
 def Pose.space(d: Mt.Pose) -> S.Space:
   match d:
@@ -189,7 +194,7 @@ def returned.cut(as: Tr.Acts(), +r: Tr.Acts(), +g: N.Prog, +z: S.Cpu, +v: Mm.Buf
       %Equal.sym(Mm.Buffers, vh, v, b) : Mt.Returned(r, g, z, _)
       h
     case Con{+a, +rest} Inl{Tuple{+d1, Tuple{+u, Tuple{+gs, Tuple{+ks, Tuple{Tuple{+s, o}, Tuple{_, i}}}}}}} Inl{k}:
-      Mt.back.at(a, Mt.Returned(r, g, zh, vh), g, z, v, d1, u, gs, s, k, Mt.out.calm(a, g, z, v, d1, o))
+      Mt.back.at(a, Mt.Returned(r, g, zh, vh), g, z, v, d1, u, gs, s, k, Mt.out.calm(a, g, z, v, d1, u, o))
     case Con{+a, +rest} Inr{Tuple{+d1, Tuple{+u, Tuple{Tuple{+s, o}, i}}}} Inl{k}:
       Mt.back.at(a, Mt.Returned(r, g, zh, vh), g, z, v, d1, u, Nil{}, s, k, o)
     case Con{+a, +rest} Inl{Tuple{+d1, Tuple{+u, Tuple{+gs, Tuple{+ks, Tuple{Tuple{+s, _}, Tuple{_, i}}}}}}} Inr{Tuple{+d2, Tuple{+u2, Tuple{+gs2, Tuple{s2, k}}}}}:
@@ -272,16 +277,33 @@ def onward(a: Tr.Act, +r: Tr.Acts(), +f: Maybe<&2, Mt.Pose>, +q: Ck.Rule, +last:
 # The end is behind the lane
 # --------------------------
 
-def ret.on(q: Tr.Acts(), +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +zh: S.Cpu, +vh: Mm.Buffers, r: Ov.Ret(d, v), h: Ov.Ups(q, N.Prog.two(g), d, v, zh, vh)) -> Ov.Ret(zh, vh):
+def exit.on(q: Tr.Acts(), +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +zh: S.Cpu, +vh: Mm.Buffers, x: N.Exits(d, v), h: Ov.Ups(q, N.Prog.two(g), d, v, zh, vh)) -> N.Exits(zh, vh):
   match q h:
     case Nil{} Tuple{+a, +b}:
-      %Equal.sym(S.Cpu, zh, d, a) : Ov.Ret(_, vh)
-      %Equal.sym(Mm.Buffers, vh, v, b) : Ov.Ret(d, _)
-      r
-    case Con{Tr.Act.turn{}, +rest} Tuple{+d1, Tuple{+y, Tuple{+gs, Tuple{s, Tuple{o, _}}}}}:
-      Ov.below.not(Ov.Ret(zh, vh), d1, Ov.ret.turn(N.Prog.two(g), d, v, d1, y, gs, r, s), o)
+      %Equal.sym(S.Cpu, zh, d, a) : N.Exits(_, vh)
+      %Equal.sym(Mm.Buffers, vh, v, b) : N.Exits(d, _)
+      x
+    case Con{Tr.Act.turn{}, +rest} Tuple{+d1, Tuple{+y, Tuple{+gs, Tuple{s, Tuple{Inl{o}, _}}}}}:
+      Ov.below.not(N.Exits(zh, vh), d1, Ov.exit.turn(N.Prog.two(g), d, v, d1, y, gs, x, s), o)
+    case Con{Tr.Act.turn{}, +rest} Tuple{+d1, Tuple{+y, Tuple{+gs, Tuple{_, Tuple{Inr{o}, h}}}}}:
+      exit.on(rest, g, d1, y, zh, vh, o, h)
     case Con{Tr.Act.bulk{+d3, +w}, +rest} Tuple{+d1, Tuple{+y, Tuple{+gs, Tuple{s, _}}}}:
-      Ov.ret.bulk(Ov.Ret(zh, vh), N.Prog.two(g), d, v, d1, y, gs, d3, w, r, s)
+      Ov.exit.bulk(N.Exits(zh, vh), N.Prog.two(g), d, v, d1, y, gs, d3, w, x, s)
+    case Con{Tr.Act.host{+w}, +rest} Tuple{+d1, Tuple{+y, Tuple{+gs, Tuple{Tuple{Tuple{+a, _}, s}, Tuple{_, h}}}}}:
+      exit.on(rest, g, d1, y, zh, vh, Ov.exit.host(d1, v, y, Ov.host.code(v, y, N.Prog.two(g), s), (%Equal.sym(S.Cpu, d1, d, a) : N.Exits(_, v); x)), h)
+
+def ret.on(q: Tr.Acts(), +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +zh: S.Cpu, +vh: Mm.Buffers, r: Ov.Ret(d, v), h: Ov.Ups(q, N.Prog.two(g), d, v, zh, vh)) -> Past(zh, vh):
+  match q h:
+    case Nil{} Tuple{+a, +b}:
+      %Equal.sym(S.Cpu, zh, d, a) : Past(_, vh)
+      %Equal.sym(Mm.Buffers, vh, v, b) : Past(d, _)
+      Inl{r}
+    case Con{Tr.Act.turn{}, +rest} Tuple{+d1, Tuple{+y, Tuple{+gs, Tuple{s, Tuple{Inl{o}, _}}}}}:
+      Ov.below.not(Past(zh, vh), d1, Ov.ret.turn(N.Prog.two(g), d, v, d1, y, gs, r, s), o)
+    case Con{Tr.Act.turn{}, +rest} Tuple{+d1, Tuple{+y, Tuple{+gs, Tuple{_, Tuple{Inr{o}, h}}}}}:
+      Inr{exit.on(rest, g, d1, y, zh, vh, o, h)}
+    case Con{Tr.Act.bulk{+d3, +w}, +rest} Tuple{+d1, Tuple{+y, Tuple{+gs, Tuple{s, _}}}}:
+      Ov.ret.bulk(Past(zh, vh), N.Prog.two(g), d, v, d1, y, gs, d3, w, r, s)
     case Con{Tr.Act.host{+w}, +rest} Tuple{+d1, Tuple{+y, Tuple{+gs, Tuple{Tuple{Tuple{+a, _}, s}, Tuple{_, h}}}}}:
       ret.on(rest, g, d1, y, zh, vh, Ov.ret.host(d1, v, y, Ov.host.code(v, y, N.Prog.two(g), s), (%Equal.sym(S.Cpu, d1, d, a) : Ov.Ret(_, v); r)), h)
 
@@ -432,12 +454,12 @@ def end.past(+w: Nt.Res, +q: Ck.Rule, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: N
     case Tuple{Tuple{_, +o}, Tuple{Tuple{+on, _}, _}}:
       past(w, r, q, last, g, x, l, c, cs, z2, u, zh, vh, o, e, Ov.ups.cut(bs, r, N.Prog.two(g), z, v, z2, u, hs, zh, vh, tr, (%j : Ov.Ups(_, N.Prog.two(g), z, v, zh, vh); Ov.ups.on(as, g, z, v, zh, vh, hh, on))))
 
-def gave.of(+g: N.Prog, +q: Tr.Acts(), +z2: S.Cpu, +u: Mm.Buffers, +zh: S.Cpu, +vh: Mm.Buffers, ho: Tu.Hosts(q), y: Tu.Gives.up(N.Prog.two(g), z2, u), h: Hp.Ex(N.Halfs(), ks => Tr.Track(q, N.Prog.two(g), z2, u, zh, vh, ks))) -> Gave(g, zh, vh):
+def gave.of(+g: N.Prog, +q: Tr.Acts(), +z2: S.Cpu, +u: Mm.Buffers, +zh: S.Cpu, +vh: Mm.Buffers, ho: Tu.Hosts(q), y: Gc.And(Tu.Gives.up(N.Prog.two(g), z2, u), N.Above(z2)), h: Hp.Ex(N.Halfs(), ks => Tr.Track(q, N.Prog.two(g), z2, u, zh, vh, ks))) -> Gave(g, zh, vh):
   match h:
     case Tuple{+ks, t}:
       (q, (z2, (u, (ks, (ho, (t, y))))))
 
-def end.gave(+q: Ck.Rule, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +bs: Tr.Acts(), +r: Tr.Acts(), +z2: S.Cpu, +u: Mm.Buffers, +hs: N.Halfs(), +j: {as == Tr.Join(bs, r) : Tr.Acts()}, ho: Tu.Hosts(r), +tr: Tr.Track(bs, N.Prog.two(g), z, v, z2, u, hs), e: Tu.Gives.up(N.Prog.two(g), z2, u), kn: Know(last, g, x, l, z, v, as, zh, vh, hh)) ->
+def end.gave(+q: Ck.Rule, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +bs: Tr.Acts(), +r: Tr.Acts(), +z2: S.Cpu, +u: Mm.Buffers, +hs: N.Halfs(), +j: {as == Tr.Join(bs, r) : Tr.Acts()}, ho: Tu.Hosts(r), +tr: Tr.Track(bs, N.Prog.two(g), z, v, z2, u, hs), e: Gc.And(Tu.Gives.up(N.Prog.two(g), z2, u), N.Above(z2)), kn: Know(last, g, x, l, z, v, as, zh, vh, hh)) ->
   There(q, last, g, x, l, c, cs, zh, vh):
   match kn:
     case Tuple{_, Tuple{Tuple{+on, _}, _}}:
@@ -472,11 +494,11 @@ def cases(+p: Nat, +q: Ck.Rule, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c
   match h:
     case Inl{w}:
       Inl{w}
-    case Inr{Inl{Tuple{+bs, Tuple{+d, Tuple{+z2, Tuple{+u, Tuple{+hs, Tuple{Tuple{Tuple{+r, Inl{+j}}, +lt}, Tuple{+tr, Tuple{+al, Tuple{nx, _}}}}}}}}}}}:
+    case Inr{Inl{Tuple{+bs, Tuple{+d, Tuple{+z2, Tuple{+u, Tuple{+hs, Tuple{Tuple{Tuple{+r, Inl{+j}}, +lt}, Tuple{+tr, Tuple{+al, Tuple{Tuple{nx, _}, _}}}}}}}}}}}:
       call.past(p, last, g, x, l, c, z, v, cs, as, zh, vh, hh, bs, r, d, z2, u, hs, j, le, lt, tr, al, nx, f, kn)
-    case Inr{Inl{Tuple{+bs, Tuple{+d, Tuple{+z2, Tuple{+u, Tuple{+hs, Tuple{Tuple{Tuple{+r, Inr{+j}}, +lt}, Tuple{+tr, Tuple{+al, Tuple{nx, s}}}}}}}}}}}:
+    case Inr{Inl{Tuple{+bs, Tuple{+d, Tuple{+z2, Tuple{+u, Tuple{+hs, Tuple{Tuple{Tuple{+r, Inr{+j}}, +lt}, Tuple{+tr, Tuple{+al, Tuple{Tuple{nx, _}, s}}}}}}}}}}}:
       call.more(r, p, q, last, g, x, l, c, z, v, cs, as, zh, vh, hh, bs, d, z2, u, hs, j, le, lt, tr, al, nx, s, f, pl, kn)
-    case Inr{Inr{Tuple{+bs, Tuple{+z2, Tuple{+u, Tuple{+hs, Tuple{+w, Tuple{Tuple{Tuple{+r, a}, b}, Tuple{+tr, Tuple{y, Tuple{+al, s}}}}}}}}}}}:
+    case Inr{Inr{Tuple{+bs, Tuple{+z2, Tuple{+u, Tuple{+hs, Tuple{+w, Tuple{Tuple{Tuple{+r, a}, b}, Tuple{+tr, Tuple{y, Tuple{Tuple{+al, _}, s}}}}}}}}}}}:
       Inr{pl(end(w, r, q, last, g, x, l, c, z, v, cs, as, zh, vh, hh, bs, z2, u, hs, tr, y, al, s, kn, a, b))}
 
 def where.of(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +e: Hp.Eng, +zs: Gc.Tree, +ws: Bl.Words(), +o: Ss.Go, h: Tu.Stands(g, x, l, c, z, v, cs, s, p, e, zs, ws, o)) -> Bl.Where.is(l, N.Prog.layout(g), cs, s, p):

@@ -209,8 +209,8 @@ def tight(+y: Rt.Layout, +st: List<&2, Fl.Block>, +bps: List<&2, Fs.Part>, +star
 # --------------------
 
 # as in ./lanes_meets.bend: Stands of ./lanes_turns.bend, for some place, engine, trees, words and function
-def Here(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space) -> Data:
-  Hp.Ex(Bl.Where, p => Hp.Ex(Hp.Eng, e => Hp.Ex(Gc.Tree, zs => Hp.Ex(Bl.Words(), ws => Hp.Ex(Ss.Go, o => Tu.Stands(g, x, l, c, z, v, cs, s, p, e, zs, ws, o))))))
+def Here(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +k: Nt.Wd, +zs: Gc.Tree) -> Data:
+  Hp.Ex(Bl.Where, p => Hp.Ex(Hp.Eng, e => Hp.Ex(Bl.Words(), ws => Hp.Ex(Ss.Go, o => Gc.And(Gc.And({k == N.Call.word(c, ws) : Nt.Wd}, Bl.Where.fine(p, zs)), Tu.Stands(g, x, l, c, z, v, cs, s, p, e, zs, ws, o))))))
 
 # A PREMISE, for the slice u of the lane 1 + j at its call, in the memory m
 def Slice(+g: N.Prog, +x: Ss.Fix, +j: Nat, +u: Mm.Buffers, +m: Words()) -> Data:
@@ -224,14 +224,21 @@ def looks(+n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +l: Nat, +c: Ss.Call, +k: Nt.
       (f, t)
 
 # the parts of the call, and the place of the lane
+def small(+q: U32, h: {U32.is_lt(q, 65536) == True{} : Bool}) -> Dp.Small(U32.to_nat(q)):
+  Q.lt.nat(q, 65536, h)
+
+def far.small(+u: Mm.Buffers, +q: U32, pq: Fo.Pages(u, 1, q)) -> Gc.Le(U32.to_nat(q), U32.to_nat(Gc.Pages.most())):
+  (h, _) = pq
+  K.le.trans(U32.to_nat(q), 1n+U32.to_nat(q), U32.to_nat(65536), K.le.right(1n, U32.to_nat(q)), K.lt.le(U32.to_nat(q), U32.to_nat(65536), Q.lt.nat(q, 65536, h)))
+
 def home.of(+bs: S.Blocks(), +ns: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +st: List<&2, Fl.Block>, +bps: List<&2, Fs.Part>, +j: Nat, +c: Ss.Call, +k: Nt.Wd, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +u: Mm.Buffers, +start: Nat, +lim: Nat, +w: Nat, +old: Nat, +r: Gc.Regs, +new: Spots(), +olds: Spots(), +m: Words(), +ks: Spots(), +notes: Spots(), +ss: Lanes(), +x: Nat, +pg: Nat, +q: U32, +zs: Gc.Tree,
   +eb: {bs == Ss.Fix.bs(Ss.Fix{y, Gc.Lim.none{}, pg, st, bps}) : S.Blocks()}, +few: Gc.Le(x, 24n), +pq: Fo.Pages(u, 1, q), sl: Slice(N.Prog{bs, ns, y, top, two, ms}, Ss.Fix{y, Gc.Lim.none{}, pg, st, bps}, j, u, m),
-  +a: N.Prog.calls(N.Prog{bs, ns, y, top, two, ms}, 1n+j, c, k, S.Cpu{pc, fp, alt, sp, acc}, u, S.Cells{m, ks, notes, ss}, Lc.Home(start, lim, w, old, r, new, olds)), tg: Bl.Lane.tight(Ss.Fix{y, Gc.Lim.none{}, pg, st, bps}, Where(start, lim, w, old, Ap.app(ks, Ap.app(notes, P.Spans(P.Lanes.less(ss, 1n+j), y))), x, U32.to_nat(q)), Ss.Here{m, r, Hp.Eng{pg, pg, Nil{}}, new, olds}, zs)) ->
-  Here(N.Prog{bs, ns, y, top, two, ms}, Ss.Fix{y, Gc.Lim.none{}, pg, st, bps}, 1n+j, c, S.Cpu{pc, fp, alt, sp, acc}, u, S.Cells{m, ks, notes, ss}, Lc.Home(start, lim, w, old, r, new, olds)):
+  +a: N.Prog.calls(N.Prog{bs, ns, y, top, two, ms}, 1n+j, c, k, S.Cpu{pc, fp, alt, sp, acc}, u, S.Cells{m, ks, notes, ss}, Lc.Home(start, lim, w, old, r, new, olds)), tg: Bl.Lane.tight(Ss.Fix{y, Gc.Lim.none{}, pg, st, bps}, Where(start, lim, w, old, Ap.app(ks, Ap.app(notes, P.Spans(P.Lanes.less(ss, 1n+j), y))), x, U32.to_nat(q)), Ss.Here{m, r, Hp.Eng{pg, pg, Nil{}}, new, olds}, zs), gz: Fi.Good(zs)) ->
+  Here(N.Prog{bs, ns, y, top, two, ms}, Ss.Fix{y, Gc.Lim.none{}, pg, st, bps}, 1n+j, c, S.Cpu{pc, fp, alt, sp, acc}, u, S.Cells{m, ks, notes, ss}, Lc.Home(start, lim, w, old, r, new, olds), k, zs):
   (has, ((+sz, bf2), _)) = sl
-  (+bank, (_, (+ws, ((_, cp), (_, (_, (wds, ((_, alls), (_, ((_, (h20, (h21, (h22, (h25, h27))))), ((_, (_, h28)), _))))))))))) = a
+  (+bank, (_, (+ws, ((_, cp), (_, (_, (wds, ((+ew, alls), (_, ((_, (h20, (h21, (h22, (h25, h27))))), ((_, (_, h28)), _))))))))))) = a
   +f30 = {L.snd({W.Size(u, 0) == Some{Gr.U(Sc.Slice.size(two))} : Maybe<&2, U32>}, {Nm.fits(Nu.n30(), Sc.Slice.size(two)) == True{} : Bool}, sz) : {Nm.fits(Nu.n30(), Sc.Slice.size(two)) == True{} : Bool}}
-  (Where(start, lim, w, old, Ap.app(ks, Ap.app(notes, P.Spans(P.Lanes.less(ss, 1n+j), y))), x, U32.to_nat(q)), (Hp.Eng{pg, pg, Nil{}}, (zs, (ws, (Fi.Go.of(c), (k, (eb, ((a, (bank, (cp, wds))), (({==}, ({==}, (K.add.comm(w, 960n), (few, Inr{(K.le.of_zero(j), (U32.to_nat(q), {==}))})))),
+  (Where(start, lim, w, old, Ap.app(ks, Ap.app(notes, P.Spans(P.Lanes.less(ss, 1n+j), y))), x, U32.to_nat(q)), (Hp.Eng{pg, pg, Nil{}}, (ws, (Fi.Go.of(c), ((ew, (few, (far.small(u, q, pq), gz))), (k, (eb, ((a, (bank, (cp, wds))), (({==}, ({==}, (K.add.comm(w, 960n), (few, Inr{(K.le.of_zero(j), (U32.to_nat(q), {==}))})))),
     (tg, (Lc.words(Ss.Call.trees(c), m, new, olds, ks, Ap.app(notes, P.Spans(P.Lanes.less(ss, 1n+j), y)), ws, alls), (Fi.go.of(c), (has, ((q, (pq, K.le.refl(U32.to_nat(q)))),
       (Fi.kept.of(ns, u, two, start, lim, Nat.add(960n, w), old, sz, Fi.fits.wide(Sc.Slice.size(two), f30), h20, h21, h22, h25, h27, h28), (sz, bf2))))))))))))))))
 
@@ -253,9 +260,6 @@ def pages.le(p: Nat, q: Nat, +b: Nat, +some: Gc.Le(1n, b), h: Gc.Le(Nat.mul(p, b
       K.ff(Gc.Le(1n+p0, 0n), K.le.trans(1n, b, 0n, some, K.le.trans(b, Nat.add(b, Nat.mul(p0, b)), 0n, K.le.add(b, Nat.mul(p0, b)), h)))
     case 1n+(+p0) 1n+(+q0):
       pages.le(p0, q0, b, some, peel(b, Nat.mul(p0, b), Nat.mul(q0, b), h))
-
-def small(+q: U32, h: {U32.is_lt(q, 65536) == True{} : Bool}) -> Dp.Small(U32.to_nat(q)):
-  Q.lt.nat(q, 65536, h)
 
 def total.fits(+q: Nat, +lq: Dp.Small(q)) -> {Nt.Nat.fits(Total(q)) == True{} : Bool}:
   %Equal.sym(Nat, Total(q), Dp.Total(q), Dp.total(q)) : {Nt.Nat.fits(_) == True{} : Bool}
@@ -288,9 +292,9 @@ def bare(+g: N.Prog, +x: Ss.Fix, +j: Nat, +u: Mm.Buffers, +m: Words(), h: Slice(
 
 def stands.home(+bs: S.Blocks(), +ns: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +st: List<&2, Fl.Block>, +bps: List<&2, Fs.Part>, +j: Nat, +c: Ss.Call, +k: Nt.Wd, z: S.Cpu, +u: Mm.Buffers, +start: Nat, +lim: Nat, +w: Nat, +old: Nat, +r: Gc.Regs, +new: Spots(), +olds: Spots(), +m: Words(), +ks: Spots(), +notes: Spots(), +ss: Lanes(), +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +q: U32,
   +eb: {bs == Ss.Fix.bs(Ss.Fix{y, Gc.Lim.none{}, 0n, st, bps}) : S.Blocks()}, +sl: Slice(N.Prog{bs, ns, y, top, two, ms}, Ss.Fix{y, Gc.Lim.none{}, 0n, st, bps}, j, u, m), +pq: Fo.Pages(u, 1, q), ot: Others(y, j, ks, notes, ss, q),
-  h: Own(bs, ns, y, top, two, ms, st, bps, j, c, k, z, u, m, ks, notes, ss, own, es, xs, q, Lc.Home(start, lim, w, old, r, new, olds))) -> Hp.Ex(Nat, pg => Here(N.Prog{bs, ns, y, top, two, ms}, Ss.Fix{y, Gc.Lim.none{}, pg, st, bps}, 1n+j, c, z, u, S.Cells{m, ks, notes, ss}, Lc.Home(start, lim, w, old, r, new, olds))):
+  h: Own(bs, ns, y, top, two, ms, st, bps, j, c, k, z, u, m, ks, notes, ss, own, es, xs, q, Lc.Home(start, lim, w, old, r, new, olds))) -> Hp.Ex(Nat, pg => Here(N.Prog{bs, ns, y, top, two, ms}, Ss.Fix{y, Gc.Lim.none{}, pg, st, bps}, 1n+j, c, z, u, S.Cells{m, ks, notes, ss}, Lc.Home(start, lim, w, old, r, new, olds), k, Wt.Trees(No.Kinds(own, c, es, xs)))):
   match z ot h:
-    case S.Cpu{+pc, +fp, +alt, +sp, +acc} Tuple{+pa, +wi} Tuple{Tuple{+fit, Tuple{Tuple{+bo, +so}, Tuple{+pg, Tuple{+end, Tuple{+f1, +f2}}}}}, Tuple{+more, Tuple{Tuple{Tuple{+pw, _}, +wo}, Tuple{+ap, Tuple{Tuple{Tuple{+ra, Tuple{+x, Tuple{+rb, Tuple{+few, _}}}}, +wt}, +a}}}}}:
+    case S.Cpu{+pc, +fp, +alt, +sp, +acc} Tuple{+pa, +wi} Tuple{Tuple{+fit, Tuple{Tuple{+bo, +so}, Tuple{+pg, Tuple{+end, Tuple{+f1, +f2}}}}}, Tuple{+more, Tuple{Tuple{Tuple{+pw, _}, +wo}, Tuple{+ap, Tuple{Tuple{Tuple{+ra, Tuple{+x, Tuple{+rb, Tuple{+few, +rn}}}}, +wt}, +a}}}}}:
       +ps = Ap.app(ks, Ap.app(notes, P.Spans(P.Lanes.less(ss, 1n+j), y)))
       +tq = Total(U32.to_nat(q))
       +ft = {looks(ns, ms, top, 1n+j, c, k, S.Cpu{pc, fp, alt, sp, acc}, u, m, ks, notes, ss, Lc.Home(start, lim, w, old, r, new, olds), a) : Gc.And(Ah.Flats(m, N.Pages.most()), S.Space.is_tight(Lc.Home(start, lim, w, old, r, new, olds)))}
@@ -298,7 +302,7 @@ def stands.home(+bs: S.Blocks(), +ns: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: N
       (pg, home.of(bs, ns, y, top, two, ms, st, bps, j, c, k, pc, fp, alt, sp, acc, u, start, lim, w, old, r, new, olds, m, ks, notes, ss, x, pg, q, Wt.Trees(No.Kinds(own, c, es, xs)), eb, few, pq, sl, a,
         tight(y, st, bps, start, lim, w, old, r, new, olds, m, ps, x, pg, U32.to_nat(q), Wt.Trees(No.Kinds(own, c, es, xs)), N.Task.count(own, es, xs), fit, end, f1, f2, pages.le(pg, U32.to_nat(q), Nt.Page.words(), {==}, (%end : Gc.Le(_, tq); ei)), total.fits(U32.to_nat(q), small(q, L.fst({U32.is_lt(q, 65536) == True{} : Bool}, {W.Size(u, 1) == Some{U32.mul(q, 16384)} : Maybe<&2, U32>}, pq))),
           (%K.sub.add(960n, w) : Gc.Le(32n, _); pw), bo, so, more, pa, wi, three(y, start, lim, w, old, r, new, olds, ps, ap), L.fst(Ah.Flats(m, N.Pages.most()), S.Space.is_tight(Lc.Home(start, lim, w, old, r, new, olds)), ft), bare(N.Prog{bs, ns, y, top, two, ms}, Ss.Fix{y, Gc.Lim.none{}, 0n, st, bps}, j, u, m, sl), L.snd(Ah.Flats(m, N.Pages.most()), S.Space.is_tight(Lc.Home(start, lim, w, old, r, new, olds)), ft), ra, rb,
-          No.seen.of(own, c, k, es, xs, m, ks, Ap.app(notes, P.Spans(P.Lanes.less(ss, 1n+j), y)), w, new, olds, (%K.add.zero(1n+w) : N.Watched.at(No.Kinds(own, c, es, xs), m, S.Lay{new, olds}, ks, _, k, List.length(&2, Fl.Frame, S.Call.frames(c))); wt)))))
+          No.seen.of(own, c, k, es, xs, m, ks, Ap.app(notes, P.Spans(P.Lanes.less(ss, 1n+j), y)), w, new, olds, (%K.add.zero(1n+w) : N.Watched.at(No.Kinds(own, c, es, xs), m, S.Lay{new, olds}, ks, _, k, List.length(&2, Fl.Frame, S.Call.frames(c))); wt))), No.good.now(own, c, es, xs, m, Lc.Home(start, lim, w, old, r, new, olds), (ra, (x, (rb, (few, rn)))))))
 
 def base.of(+y: Rt.Layout, +start: Nat, +lim: Nat, +base: Nat, +old: Nat, +r: Gc.Regs, +la: S.Lay, wd: Sh2.Wide(y), h: Per(y, S.Space{start, lim, base, old, r, la})) -> {Nat.add(960n, Nat.sub(base, 960n)) == base : Nat}:
   match r la wd h:
@@ -310,11 +314,11 @@ def per.own(+bs: S.Blocks(), +ns: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, 
   a
 
 def stands.at(+bs: S.Blocks(), +ns: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +st: List<&2, Fl.Block>, +bps: List<&2, Fs.Part>, +j: Nat, +c: Ss.Call, +k: Nt.Wd, +z: S.Cpu, +u: Mm.Buffers, +m: Words(), +ks: Spots(), +notes: Spots(), +ss: Lanes(), +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +q: U32, s: S.Space, +wd: Sh2.Wide(y),
-  +eb: {bs == Ss.Fix.bs(Ss.Fix{y, Gc.Lim.none{}, 0n, st, bps}) : S.Blocks()}, +sl: Slice(N.Prog{bs, ns, y, top, two, ms}, Ss.Fix{y, Gc.Lim.none{}, 0n, st, bps}, j, u, m), +pq: Fo.Pages(u, 1, q), ot: Others(y, j, ks, notes, ss, q), h: Own(bs, ns, y, top, two, ms, st, bps, j, c, k, z, u, m, ks, notes, ss, own, es, xs, q, s)) -> Hp.Ex(Nat, pg => Here(N.Prog{bs, ns, y, top, two, ms}, Ss.Fix{y, Gc.Lim.none{}, pg, st, bps}, 1n+j, c, z, u, S.Cells{m, ks, notes, ss}, s)):
+  +eb: {bs == Ss.Fix.bs(Ss.Fix{y, Gc.Lim.none{}, 0n, st, bps}) : S.Blocks()}, +sl: Slice(N.Prog{bs, ns, y, top, two, ms}, Ss.Fix{y, Gc.Lim.none{}, 0n, st, bps}, j, u, m), +pq: Fo.Pages(u, 1, q), ot: Others(y, j, ks, notes, ss, q), h: Own(bs, ns, y, top, two, ms, st, bps, j, c, k, z, u, m, ks, notes, ss, own, es, xs, q, s)) -> Hp.Ex(Nat, pg => Here(N.Prog{bs, ns, y, top, two, ms}, Ss.Fix{y, Gc.Lim.none{}, pg, st, bps}, 1n+j, c, z, u, S.Cells{m, ks, notes, ss}, s, k, Wt.Trees(No.Kinds(own, c, es, xs)))):
   match s h:
     case S.Space{+start, +lim, +base, +old, +r, S.Lay{+new, +olds}} +h:
       +e = {base.of(y, start, lim, base, old, r, S.Lay{new, olds}, wd, per.own(bs, ns, y, top, two, ms, st, bps, j, c, k, z, u, m, ks, notes, ss, own, es, xs, q, S.Space{start, lim, base, old, r, S.Lay{new, olds}}, h)) : {Nat.add(960n, Nat.sub(base, 960n)) == base : Nat}}
-      %e : Hp.Ex(Nat, pg => Here(N.Prog{bs, ns, y, top, two, ms}, Ss.Fix{y, Gc.Lim.none{}, pg, st, bps}, 1n+j, c, z, u, S.Cells{m, ks, notes, ss}, S.Space{start, lim, _, old, r, S.Lay{new, olds}}))
+      %e : Hp.Ex(Nat, pg => Here(N.Prog{bs, ns, y, top, two, ms}, Ss.Fix{y, Gc.Lim.none{}, pg, st, bps}, 1n+j, c, z, u, S.Cells{m, ks, notes, ss}, S.Space{start, lim, _, old, r, S.Lay{new, olds}}, k, Wt.Trees(No.Kinds(own, c, es, xs))))
       stands.home(bs, ns, y, top, two, ms, st, bps, j, c, k, z, u, start, lim, Nat.sub(base, 960n), old, r, new, olds, m, ks, notes, ss, own, es, xs, q, eb, sl, pq, ot,
         (%Equal.sym(Nat, Nat.add(960n, Nat.sub(base, 960n)), base, e) : Own(bs, ns, y, top, two, ms, st, bps, j, c, k, z, u, m, ks, notes, ss, own, es, xs, q, S.Space{start, lim, _, old, r, S.Lay{new, olds}}); h))
 
@@ -427,7 +431,7 @@ def Then(cs: S.Cells, +y: Rt.Layout, +j: Nat, +m: Words(), +ks: Spots(), +t: Nat
 
 def fixed(+bs: S.Blocks(), +ns: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +st: List<&2, Fl.Block>, +bps: List<&2, Fs.Part>, +j: Nat, +c: Ss.Call, +k: Nt.Wd, +z: S.Cpu, +u: Mm.Buffers, +v: Mm.Buffers, +m0: Words(), +shown: Spots(), +m: Words(), +ks: Spots(), +notes: Spots(), +ss: Lanes(), +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +s: S.Space, +sq: Ss.Fix, +mo: U32, +p: U32, +kk: U32, +cl: U32, +ck: Maybe<&2, Ss.Call>,
   fa: No.Facts(N.Prog{bs, ns, y, top, two, ms}, sq, S.Cells{m0, shown, notes, ss}, v, mo, p, kk, cl, ck), he: N.Helper.far(1n+j, y, u, ks, s), +of: Ap.Of(ss, 1n+j, s), +mr: Hp.Spots.more(ks, shown), wa: No.Watches(own, c, k, es, xs, m, ks, s), a: N.Prog.calls(N.Prog{bs, ns, y, top, two, ms}, 1n+j, c, k, z, u, S.Cells{m, ks, notes, ss}, s),
-  +eb: {bs == Ss.Fix.bs(Ss.Fix{y, Gc.Lim.none{}, 0n, st, bps}) : S.Blocks()}, +sl: Slice(N.Prog{bs, ns, y, top, two, ms}, Ss.Fix{y, Gc.Lim.none{}, 0n, st, bps}, j, u, m)) -> Hp.Ex(Nat, t => Hp.Ex(Nat, pg => Here(N.Prog{bs, ns, y, top, two, ms}, Ss.Fix{y, Gc.Lim.none{}, pg, st, bps}, 1n+j, c, z, u, Then(S.Cells{m0, shown, notes, ss}, y, j, m, ks, t), s))):
+  +eb: {bs == Ss.Fix.bs(Ss.Fix{y, Gc.Lim.none{}, 0n, st, bps}) : S.Blocks()}, +sl: Slice(N.Prog{bs, ns, y, top, two, ms}, Ss.Fix{y, Gc.Lim.none{}, 0n, st, bps}, j, u, m)) -> Hp.Ex(Nat, t => Hp.Ex(Nat, pg => Here(N.Prog{bs, ns, y, top, two, ms}, Ss.Fix{y, Gc.Lim.none{}, pg, st, bps}, 1n+j, c, z, u, Then(S.Cells{m0, shown, notes, ss}, y, j, m, ks, t), s, k, Wt.Trees(No.Kinds(own, c, es, xs))))):
   (+fi, (od, ((+cn, (pg, _)), (+pi, +ly)))) = fa
   ((+q, +pq), +hi) = he
   +g = {N.Prog{bs, ns, y, top, two, ms} : N.Prog}
@@ -456,11 +460,11 @@ def same.of(+bs: S.Blocks(), +ns: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, 
 def stands(g: N.Prog, x: Ss.Fix, cs: S.Cells, +j: Nat, +v: Mm.Buffers, +mo: U32, +p: U32, +kk: U32, +cl: U32, +ck: Maybe<&2, Ss.Call>, +sq: Ss.Fix, +s: S.Space, +c: Ss.Call, +k: Nt.Wd, +z: S.Cpu, +u: Mm.Buffers, +m: Words(), +ks: Spots(),
   +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +ys: N.Halfs(), +w: Mm.Buffers, +two: Nat,
   fa: No.Facts(g, sq, cs, v, mo, p, kk, cl, ck), he: N.Helper.far(1n+j, N.Prog.layout(g), u, ks, s), of: {S.Spaces.of(N.Cells.lanes(cs), 1n+j) == Some{s} : Maybe<&2, S.Space>}, mr: Hp.Spots.more(ks, Se.Cells.shown(cs)), wa: N.Task.words(own, c, k, es, xs, ys, w, two, Se.Cells.seen(cs, m, ks), s),
-  a: N.Prog.calls(g, 1n+j, c, k, z, u, Se.Cells.seen(cs, m, ks), s), sl: Slice(g, With(x, 0n), j, u, m)) -> Hp.Ex(Nat, t => Hp.Ex(Nat, pg => Here(g, With(x, pg), 1n+j, c, z, u, Then(cs, N.Prog.layout(g), j, m, ks, t), s))):
+  a: N.Prog.calls(g, 1n+j, c, k, z, u, Se.Cells.seen(cs, m, ks), s), sl: Slice(g, With(x, 0n), j, u, m)) -> Hp.Ex(Nat, t => Hp.Ex(Nat, pg => Here(g, With(x, pg), 1n+j, c, z, u, Then(cs, N.Prog.layout(g), j, m, ks, t), s, k, Wt.Trees(No.Kinds(own, c, es, xs))))):
   match g x cs fa he of mr wa a sl:
     case N.Prog{+bs, +ns, +y, +top, +tw, +ms} Ss.Fix{+y2, _, _, +st, +ps} S.Cells{+m0, +shown, +notes, +ss} fa he +of +mr wa a +sl:
       +r = {same.of(bs, ns, y, top, tw, ms, Ss.Fix{y2, Gc.Lim.none{}, 0n, st, ps}, j, u, m, sl) : Gc.And({y2 == y : Rt.Layout}, {bs == Ss.Fix.bs(Ss.Fix{y2, Gc.Lim.none{}, 0n, st, ps}) : S.Blocks()})}
       +e = {L.fst({y2 == y : Rt.Layout}, {bs == Ss.Fix.bs(Ss.Fix{y2, Gc.Lim.none{}, 0n, st, ps}) : S.Blocks()}, r) : {y2 == y : Rt.Layout}}
-      %Equal.sym(Rt.Layout, y2, y, e) : Hp.Ex(Nat, t => Hp.Ex(Nat, pg => Here(N.Prog{bs, ns, y, top, tw, ms}, Ss.Fix{_, Gc.Lim.none{}, pg, st, ps}, 1n+j, c, z, u, Then(S.Cells{m0, shown, notes, ss}, y, j, m, ks, t), s)))
+      %Equal.sym(Rt.Layout, y2, y, e) : Hp.Ex(Nat, t => Hp.Ex(Nat, pg => Here(N.Prog{bs, ns, y, top, tw, ms}, Ss.Fix{_, Gc.Lim.none{}, pg, st, ps}, 1n+j, c, z, u, Then(S.Cells{m0, shown, notes, ss}, y, j, m, ks, t), s, k, Wt.Trees(No.Kinds(own, c, es, xs)))))
       fixed(bs, ns, y, top, tw, ms, st, ps, j, c, k, z, u, v, m0, shown, m, ks, notes, ss, own, es, xs, s, sq, mo, p, kk, cl, ck, fa, he, of, mr, No.watches(own, c, k, es, xs, ys, w, two, m, ks, notes, ss, s, wa), a,
         L.snd({y2 == y : Rt.Layout}, {bs == Ss.Fix.bs(Ss.Fix{y2, Gc.Lim.none{}, 0n, st, ps}) : S.Blocks()}, r), (%e : Slice(N.Prog{bs, ns, y, top, tw, ms}, Ss.Fix{_, Gc.Lim.none{}, 0n, st, ps}, j, u, m); sl))

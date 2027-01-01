@@ -21,6 +21,7 @@ import ../../Machine/proofs/group.bend as Sl
 import ../../Machine/proofs/writes.bend as W
 import ../../Machine/proofs/together.bend as T
 import ../../Machine/proofs/turn_same.bend as Ts
+import ../../Machine/proofs/group_turn.bend as Gv
 import ../../Machine/proofs/may_loose.bend as Ls
 import ../../Machine/proofs/like_same.bend as Sa
 import ../../Machine/proofs/like_turn.bend as Lt
@@ -36,6 +37,7 @@ import ./lanes_like.bend as L
 import ./lanes_like_free.bend as Fr
 import ./lanes_like_rest.bend as Lr
 import ./lanes_follow_gave.bend as Fv
+import ./lanes_follow_grant.bend as Gt
 import ./lanes_follow_near.bend as Fn
 import ./lanes_follow_hat.bend as Fh
 
@@ -418,3 +420,176 @@ def still(+two: Nat, +most: U32, +n: Nat, +waits: Bool, +hs: L.Hs(), +us: Tr.Vs(
   (t, +p) = g2
   (u, (r, (t, (sim.of(True{}, two, n, hs, z, v, ws, m2, u, p, pages.sizes(z, v, m2, u, v0, post.sizes(two, n, hs, z, v, ws, m2, u, p), post.ctl(two, n, hs, z, v, ws, m2, u, p), pg), even.quiet(Su.Question(u), ws, m2, u, {==}, post.bigs(two, n, hs, z, v, ws, m2, u, p), post.ask(two, n, hs, z, v, ws, m2, u, p), c)),
     sights.same(two, most, n, waits, hs, us, z, v, b, (%Equal.sym(Bool, Md.Has.host(most), True{}, eh) : F.Pages.like(_, z, v); pg))))))
+
+# The number that the round says
+# ------------------------------
+
+def Pv.of(a: Mbu()) -> U32:
+  match a:
+    case None{}:
+      0
+    case Some{d}:
+      Sv.Spirv.pages(d)
+
+def Pv(+v: Mm.Buffers) -> U32:
+  Pv.of(Mm.Buffers.at(v, 1))
+
+def pv.of(+v: Mm.Buffers, +q: U32, h: Gt.There(v, 1, q)) -> {Pv(v) == q : U32}:
+  (+d, h1) = h
+  (a, b) = h1
+  %Equal.sym(Mbu(), Mm.Buffers.at(v, 1), Some{d}, a) : {Pv.of(_) == q : U32}
+  b
+
+def pv(+v: Mm.Buffers, +q: U32, h: F.Pages(v, 1, q)) -> {Pv(v) == q : U32}:
+  pv.of(v, q, Gt.there(v, 1, q, h))
+
+def Answer(e: R.End()) -> Bool:
+  match e:
+    case Some{Me.St{_, +u}}:
+      Su.Question(u)
+    case None{}:
+      False{}
+
+# whether the lane asks when its word 34 is q
+def Wish(+vs: Tr.Vs(), +v: Mm.Buffers, +q: U32) -> Bool:
+  Answer(R.Run(Ma.Turn(), 0, 0, vs, Fh.With(v, q)))
+
+def Goal(+vs: Tr.Vs(), +v: Mm.Buffers) -> U32:
+  Bool.pick(U32, Wish(vs, v, Pv(v)), Pv(v), Sv.Spirv.control(v, 34))
+
+def moved.of(+vs: Tr.Vs(), +y: Mm.Buffers, +ws: Tr.Vs(), +u: Mm.Buffers, h: Ts.Same(Tr.More(), R.Run(Ma.Turn(), 0, 0, vs, y), Me.St{ws, u})) -> {Answer(R.Run(Ma.Turn(), 0, 0, vs, y)) == Su.Question(u) : Bool}:
+  match h:
+    case Tuple{+xs, Tuple{r, _}}:
+      %Equal.sym(R.End(), R.Run(Ma.Turn(), 0, 0, vs, y), Some{Me.St{xs, u}}, r) : {Answer(_) == Su.Question(u) : Bool}
+      {==}
+
+def agree(+two: Nat, +vs: Tr.Vs(), +us: Tr.Vs(), +d: S.Cpu, f: Tr.From(two, vs, d), g: Tr.From(two, us, d)) -> {Ts.Only(vs, Ts.Kept()) == Ts.Only(us, Ts.Kept()) : Tr.Vs()}:
+  (f1, f2) = f
+  (c1, t1) = f2
+  (g1, g2) = g
+  (c2, t2) = g2
+  Wm.agree(vs, us, d, Gr.U(two), f1, g1, c1, c2, t1, t2)
+
+def full.of(+two: Nat, +vs: Tr.Vs(), +d: S.Cpu, f: Tr.From(two, vs, d)) -> Gv.Full(vs):
+  (a, _) = f
+  a
+
+# LEMMA
+def moved(+two: Nat, +vs: Tr.Vs(), +us: Tr.Vs(), +d: S.Cpu, +f: Tr.From(two, vs, d), +g: Tr.From(two, us, d), +y: Mm.Buffers, +ws: Tr.Vs(), +u: Mm.Buffers, run: Turned(us, y, ws, u)) -> {Answer(R.Run(Ma.Turn(), 0, 0, vs, y)) == Su.Question(u) : Bool}:
+  moved.of(vs, y, ws, u, Tr.turn.all(us, vs, y, Me.St{ws, u}, agree(two, us, vs, d, g, f), full.of(two, us, d, g), full.of(two, vs, d, f), run))
+
+# the lane that has the pages in the word 34 too asks when the model does
+def wish.at(+two: Nat, +n: Nat, +hs: L.Hs(), +vs: Tr.Vs(), +us: Tr.Vs(), +d: S.Cpu, +f: Tr.From(two, vs, d), +g: Tr.From(two, us, d), +z: Mm.Buffers, +v: Mm.Buffers, +q: U32, +ws: Tr.Vs(), +m2: Mm.Buffers, k: Yes(Su.Asks.of(Some{Me.St{ws, m2}})), h: Fn.Goes(two, n, hs, z, Fh.With(v, q), us, ws, m2)) -> Yes(Wish(vs, v, q)):
+  (+u, h1) = h
+  (r, h2) = h1
+  (_, +p) = h2
+  Equal.trans(Bool, Wish(vs, v, q), Su.Question(u), True{}, moved(two, vs, us, d, f, g, Fh.With(v, q), ws, u, r), asked.to(u, both.lane(ws, m2, u, there.ask(ws, m2, u, post.bigs(two, n, hs, z, Fh.With(v, q), ws, m2, u, p), post.ask(two, n, hs, z, Fh.With(v, q), ws, m2, u, p), k))))
+
+def wish.back(+two: Nat, +n: Nat, +hs: L.Hs(), +vs: Tr.Vs(), +us: Tr.Vs(), +d: S.Cpu, +f: Tr.From(two, vs, d), +g: Tr.From(two, us, d), +z: Mm.Buffers, +v: Mm.Buffers, +q: U32, +ws: Tr.Vs(), +m2: Mm.Buffers, k: Yes(Wish(vs, v, q)), h: Fn.Goes(two, n, hs, z, Fh.With(v, q), us, ws, m2)) -> Yes(Su.Asks.of(Some{Me.St{ws, m2}})):
+  (+u, h1) = h
+  (r, h2) = h1
+  (_, +p) = h2
+  both.asks(ws, m2, u, back.ask(ws, m2, u, post.bigs(two, n, hs, z, Fh.With(v, q), ws, m2, u, p), post.ask(two, n, hs, z, Fh.With(v, q), ws, m2, u, p), Equal.trans(Bool, Su.Question(u), Wish(vs, v, q), True{}, Equal.sym(Bool, Wish(vs, v, q), Su.Question(u), moved(two, vs, us, d, f, g, Fh.With(v, q), ws, u, r)), k)))
+
+# the two with other pages
+def wrote(+v: Mm.Buffers, +q: U32, b: Lo.Big(v)) -> Fv.Wrote(v, 34, q, Fh.With(v, q)):
+  Lo.wrote(v, 34, q, b, {==})
+
+def other.word(+v: Mm.Buffers, +q: U32, +i: U32, +n: Off(U32.is_eq(i, 34)), w: Fv.Wrote(v, 34, q, Fh.With(v, q))) -> Sa.Is(Fh.With(v, q), v, 0, i):
+  W.other(v, 0, 34, q, Fh.With(v, q), 0, i, w, Fv.apart(34, i, n))
+
+def rel38.with(+z: Mm.Buffers, +v: Mm.Buffers, +q: U32, +w: Fv.Wrote(v, 34, q, Fh.With(v, q)), h: Rel38(z, v)) -> Rel38(z, Fh.With(v, q)):
+  match h:
+    case Inl{e}:
+      Inl{Equal.trans(Mu(), Me.Read(Fh.With(v, q), 0, 38), Me.Read(v, 0, 38), Me.Read(z, 0, 38), other.word(v, q, 38, {==}, w), e)}
+    case Inr{Inl{Tuple{+x, Tuple{p, e}}}}:
+      Inr{Inl{(x, (Lr.pages.move(v, Fh.With(v, q), 2, x, p, W.size(v, 0, 34, q, Fh.With(v, q), 2, w)), Equal.trans(Mu(), Me.Read(Fh.With(v, q), 0, 38), Me.Read(v, 0, 38), Some{x}, other.word(v, q, 38, {==}, w), e)))}}
+    case Inr{Inr{e}}:
+      Inr{Inr{e}}
+
+def like.with(+z: Mm.Buffers, +v: Mm.Buffers, +q: U32, +w: Fv.Wrote(v, 34, q, Fh.With(v, q)), z4: S.Control.is(z, 34, q), pz: F.Pages(z, 1, q), pv: F.Pages(v, 1, q), s2: F.Size.same(z, v, 2), h: Rel38(z, v)) -> F.Pages.like(True{}, z, Fh.With(v, q)):
+  ((Equal.trans(Mu(), W.Size(Fh.With(v, q), 2), W.Size(v, 2), W.Size(z, 2), W.size(v, 0, 34, q, Fh.With(v, q), 2, w), s2), rel38.with(z, v, q, w, h)), (q, (q, (Lr.le.same(q), ((pz, Lr.pages.move(v, Fh.With(v, q), 1, q, pv, W.size(v, 0, 34, q, Fh.With(v, q), 1, w))), Inl{Equal.trans(Mu(), Me.Read(Fh.With(v, q), 0, 34), Some{q}, Me.Read(z, 0, 34), W.there(v, 0, 34, q, Fh.With(v, q), w), Equal.sym(Mu(), Me.Read(z, 0, 34), Some{q}, z4))})))))
+
+def like.same(+z: Mm.Buffers, +v: Mm.Buffers, +x: U32, +q: U32, +l: Yes(U32.is_le(x, q)), z4: S.Control.is(z, 34, x), v4: S.Control.is(v, 34, x), pz: F.Pages(z, 1, x), pv: F.Pages(v, 1, q), s2: F.Size.same(z, v, 2), h: Rel38(z, v)) -> F.Pages.like(True{}, z, v):
+  ((s2, h), (x, (q, (l, ((pz, pv), Inl{Equal.trans(Mu(), Me.Read(v, 0, 34), Some{x}, Me.Read(z, 0, 34), v4, Equal.sym(Mu(), Me.Read(z, 0, 34), Some{x}, z4))})))))
+
+def open38.with(+ts: T.Touches(), +z: Mm.Buffers, +v: Mm.Buffers, +q: U32, +w: Fv.Wrote(v, 34, q, Fh.With(v, q)), h: Sa.Alt(Sa.Is(z, v, 0, 38), Off(Ls.Touches.arrays(ts)))) -> Sa.Alt(Sa.Is(z, Fh.With(v, q), 0, 38), Off(Ls.Touches.arrays(ts))):
+  match h:
+    case Inl{e}:
+      Inl{Equal.trans(Mu(), Me.Read(z, 0, 38), Me.Read(v, 0, 38), Me.Read(Fh.With(v, q), 0, 38), e, Equal.sym(Mu(), Me.Read(Fh.With(v, q), 0, 38), Me.Read(v, 0, 38), other.word(v, q, 38, {==}, w)))}
+    case Inr{e}:
+      Inr{e}
+
+# the facts of the turn of the model, for both numbers
+def Known(+two: Nat, +n: Nat, +waits: Bool, +hs: L.Hs(), +us: Tr.Vs(), +z: Mm.Buffers, +v: Mm.Buffers, +ws: Tr.Vs(), +m2: Mm.Buffers) -> Data:
+  K.P2(Fn.Near(two, n, waits, hs, z, v), K.P2(Yes(Ls.Touches.may(Gr.U(two), F.Turn.touches(us, z))), K.P2(Turned(us, z, ws, m2), K.P2(Sa.Alt(Yes(waits), Off(Fn.Answers(F.Turn.touches(us, z)))), Sa.Alt(Sa.Is(z, v, 0, 38), Off(Ls.Touches.arrays(F.Turn.touches(us, z))))))))
+
+def known.goes(+two: Nat, +n: Nat, +waits: Bool, +hs: L.Hs(), +us: Tr.Vs(), +z: Mm.Buffers, +v: Mm.Buffers, +ws: Tr.Vs(), +m2: Mm.Buffers, k: Known(two, n, waits, hs, us, z, v, ws, m2), o: Sa.Alt(Sa.Is(z, v, 0, 34), Off(Ls.Touches.pages(F.Turn.touches(us, z))))) -> Fn.Goes(two, n, hs, z, v, us, ws, m2):
+  (b, k1) = k
+  (m, k2) = k1
+  (r, k3) = k2
+  (a, c) = k3
+  Fn.goes(two, n, waits, hs, z, v, us, ws, m2, b, m, (a, (o, c)), r)
+
+def known.with(+two: Nat, +n: Nat, +waits: Bool, +hs: L.Hs(), +us: Tr.Vs(), +z: Mm.Buffers, +v: Mm.Buffers, +ws: Tr.Vs(), +m2: Mm.Buffers, +q: U32, +w: Fv.Wrote(v, 34, q, Fh.With(v, q)), k: Known(two, n, waits, hs, us, z, v, ws, m2)) -> Known(two, n, waits, hs, us, z, Fh.With(v, q), ws, m2):
+  (b, k1) = k
+  (m, k2) = k1
+  (r, k3) = k2
+  (a, c) = k3
+  (Fh.put(two, n, waits, hs, z, v, q, w, b), (m, (r, (a, open38.with(F.Turn.touches(us, z), z, v, q, w, c)))))
+
+def known.near(+two: Nat, +n: Nat, +waits: Bool, +hs: L.Hs(), +us: Tr.Vs(), +z: Mm.Buffers, +v: Mm.Buffers, +ws: Tr.Vs(), +m2: Mm.Buffers, k: Known(two, n, waits, hs, us, z, v, ws, m2)) -> Fn.Near(two, n, waits, hs, z, v):
+  (b, _) = k
+  b
+
+# no turn asks and reads the word 34 (Turn.dry)
+def Dry(+us: Tr.Vs(), +z: Mm.Buffers, +ws: Tr.Vs(), +m2: Mm.Buffers) -> Data:
+  Sa.Alt(Off(Su.Asks.of(Some{Me.St{ws, m2}})), Off(Ls.Touches.pages(F.Turn.touches(us, z))))
+
+def dry.use(+us: Tr.Vs(), +z: Mm.Buffers, +ws: Tr.Vs(), +m2: Mm.Buffers, h: Dry(us, z, ws, m2), +a: Yes(Su.Asks.of(Some{Me.St{ws, m2}}))) -> Off(Ls.Touches.pages(F.Turn.touches(us, z))):
+  match h:
+    case Inl{e}:
+      K.ft(Off(Ls.Touches.pages(F.Turn.touches(us, z))), Equal.trans(Bool, True{}, Su.Asks.of(Some{Me.St{ws, m2}}), False{}, Equal.sym(Bool, Su.Asks.of(Some{Me.St{ws, m2}}), True{}, a), e))
+    case Inr{e}:
+      e
+
+# The lane does not ask: the number is its word 34
+def calm(+two: Nat, +most: U32, +n: Nat, +waits: Bool, +hs: L.Hs(), +vs: Tr.Vs(), +us: Tr.Vs(), +d: S.Cpu, +f: Tr.From(two, vs, d), +g: Tr.From(two, us, d), +z: Mm.Buffers, +v: Mm.Buffers, +ws: Tr.Vs(), +m2: Mm.Buffers, +q: U32, +x: U32, +eh: {Md.Has.host(most) == True{} : Bool}, +k: Known(two, n, waits, hs, us, z, v, ws, m2), +v0: S.Control.is(v, 0, 0), +w: Fv.Wrote(v, 34, q, Fh.With(v, q)),
+  +l: Yes(U32.is_le(x, q)), +z4: S.Control.is(z, 34, x), +v4: S.Control.is(v, 34, x), pz: F.Pages(z, 1, x), pv: F.Pages(v, 1, q), s2: F.Size.same(z, v, 2), h8: Rel38(z, v), +dry: Dry(us, z, ws, m2), +no: Off(Wish(vs, v, q))) -> Out(True{}, two, most, n, hs, us, z, v, ws, m2):
+  still(two, most, n, waits, hs, us, z, v, ws, m2, eh, known.near(two, n, waits, hs, us, z, v, ws, m2, k), v0, like.same(z, v, x, q, l, z4, v4, pz, pv, s2, h8), +a => K.ft(Empty, Equal.trans(Bool, True{}, Wish(vs, v, q), False{}, Equal.sym(Bool, Wish(vs, v, q), True{}, wish.at(two, n, hs, vs, us, d, f, g, z, v, q, ws, m2, a, known.goes(two, n, waits, hs, us, z, Fh.With(v, q), ws, m2, known.with(two, n, waits, hs, us, z, v, ws, m2, q, w, k), Inr{dry.use(us, z, ws, m2, dry, a)}))), no)),
+    known.goes(two, n, waits, hs, us, z, v, ws, m2, k, Inl{Equal.trans(Mu(), Me.Read(z, 0, 34), Some{x}, Me.Read(v, 0, 34), z4, Equal.sym(Mu(), Me.Read(v, 0, 34), Some{x}, v4))}))
+
+def pages.both(+z: Mm.Buffers, +v: Mm.Buffers, +m2: Mm.Buffers, +u: Mm.Buffers, +q: U32, s: K.P2(Sa.Sizes(z, m2), Sa.Sizes(v, u)), c: K.P2(Sa.Ctl(V(z, v, m2, u), 34), Sa.Ctl(V(z, v, m2, u), 38)), s2: F.Size.same(z, v, 2), r: Rel38(z, v), pz: F.Pages(z, 1, q), pv: F.Pages(v, 1, q), w: F.Wants(u)) -> F.Pages.like(True{}, m2, u):
+  (a, b) = s
+  (_, c8) = c
+  pages.ask(z, v, m2, u, q, a, b, c8, s2, r, pz, pv, w)
+
+def even.both(+z: Mm.Buffers, +v: Mm.Buffers, +m2: Mm.Buffers, +u: Mm.Buffers, s: K.P2(Sa.Sizes(z, m2), Sa.Sizes(v, u)), e: F.Size.same(z, v, 1)) -> L.Even(True{}, m2, u):
+  (a, b) = s
+  (_, a0) = a
+  (a1, _) = a0
+  (_, b0) = b
+  (b1, _) = b0
+  Inl{size.after(z, v, m2, u, 1, a1, b1, e)}
+
+def size.pages(+z: Mm.Buffers, +v: Mm.Buffers, +q: U32, h: F.Pages(z, 1, q), g: F.Pages(v, 1, q)) -> F.Size.same(z, v, 1):
+  (_, a) = h
+  (_, c) = g
+  Equal.trans(Mu(), W.Size(v, 1), Some{U32.mul(q, 16384)}, W.Size(z, 1), c, Equal.sym(Mu(), W.Size(z, 1), Some{U32.mul(q, 16384)}, a))
+
+def asks.go(+two: Nat, +most: U32, +n: Nat, +waits: Bool, +hs: L.Hs(), +us: Tr.Vs(), +z: Mm.Buffers, +v: Mm.Buffers, +ws: Tr.Vs(), +m2: Mm.Buffers, +q: U32, +w: Fv.Wrote(v, 34, q, Fh.With(v, q)), b: Fn.Near(two, n, waits, hs, z, Fh.With(v, q)), pg: F.Pages.like(Md.Has.host(most), z, Fh.With(v, q)), +pz: F.Pages(z, 1, q), +pv: F.Pages(v, 1, q), s2: F.Size.same(z, v, 2), h8: Rel38(z, v), +a: Yes(Su.Asks.of(Some{Me.St{ws, m2}})), +off: Off(Ls.Touches.pages(F.Turn.touches(us, z))), g: Fn.Goes(two, n, hs, z, v, us, ws, m2)) -> Out(True{}, two, most, n, hs, us, z, v, ws, m2):
+  (+u, g1) = g
+  (r, g2) = g1
+  (+t, +p) = g2
+  +s = {post.sizes(two, n, hs, z, v, ws, m2, u, p) : K.P2(Sa.Sizes(z, m2), Sa.Sizes(v, u))}
+  (u, (r, (t, (sim.of(True{}, two, n, hs, z, v, ws, m2, u, p, pages.both(z, v, m2, u, q, s, post.ctl(two, n, hs, z, v, ws, m2, u, p), s2, h8, pz, pv, both.lane(ws, m2, u, there.ask(ws, m2, u, post.bigs(two, n, hs, z, v, ws, m2, u, p), post.ask(two, n, hs, z, v, ws, m2, u, p), a))), even.both(z, v, m2, u, s, size.pages(z, v, q, pz, pv))),
+    (Fh.With(v, q), (Inr{(q, ({==}, (%Equal.sym(T.Touches(), F.Turn.touches(us, v), F.Turn.touches(us, z), t) : Off(Ls.Touches.pages(_)); off)))}, alike(two, most, n, waits, hs, z, Fh.With(v, q), b, pg)))))))
+
+# The lane asks: the number is that of its pages
+def asks(+two: Nat, +most: U32, +n: Nat, +waits: Bool, +hs: L.Hs(), +vs: Tr.Vs(), +us: Tr.Vs(), +d: S.Cpu, +f: Tr.From(two, vs, d), +g: Tr.From(two, us, d), +z: Mm.Buffers, +v: Mm.Buffers, +ws: Tr.Vs(), +m2: Mm.Buffers, +q: U32, +eh: {Md.Has.host(most) == True{} : Bool}, +k: Known(two, n, waits, hs, us, z, v, ws, m2), +w: Fv.Wrote(v, 34, q, Fh.With(v, q)),
+  +z4: S.Control.is(z, 34, q), +pz: F.Pages(z, 1, q), +pv: F.Pages(v, 1, q), +s2: F.Size.same(z, v, 2), +h8: Rel38(z, v), +dry: Dry(us, z, ws, m2), yes: Yes(Wish(vs, v, q))) -> Out(True{}, two, most, n, hs, us, z, v, ws, m2):
+  +v2 = Fh.With(v, q)
+  +k2 = {known.with(two, n, waits, hs, us, z, v, ws, m2, q, w, k) : Known(two, n, waits, hs, us, z, v2, ws, m2)}
+  +a = {wish.back(two, n, hs, vs, us, d, f, g, z, v, q, ws, m2, yes, known.goes(two, n, waits, hs, us, z, v2, ws, m2, k2, Inl{Equal.trans(Mu(), Me.Read(z, 0, 34), Some{q}, Me.Read(v2, 0, 34), z4, Equal.sym(Mu(), Me.Read(v2, 0, 34), Some{q}, W.there(v, 0, 34, q, v2, w)))})) : Yes(Su.Asks.of(Some{Me.St{ws, m2}}))}
+  +off = {dry.use(us, z, ws, m2, dry, a) : Off(Ls.Touches.pages(F.Turn.touches(us, z)))}
+  asks.go(two, most, n, waits, hs, us, z, v, ws, m2, q, w, known.near(two, n, waits, hs, us, z, v2, ws, m2, k2), (%Equal.sym(Bool, Md.Has.host(most), True{}, eh) : F.Pages.like(_, z, v2); like.with(z, v, q, w, z4, pz, pv, s2, h8)), pz, pv, s2, h8, a, off, known.goes(two, n, waits, hs, us, z, v, ws, m2, k, Inr{off}))

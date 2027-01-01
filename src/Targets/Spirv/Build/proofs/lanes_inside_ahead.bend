@@ -99,7 +99,7 @@ def Goes.on(g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +es: Es(), +cs: S.Cells,
 def Comes.on(g: N.Prog, +c: Ss.Call, +k: Nt.Wd, +cs: S.Cells, +s: S.Space, +j: Nat, +x: S.Cpu, +u: Mm.Buffers, +vs: Vs(), +v: Mm.Buffers) -> Data:
   match g:
     case N.Prog{_, +n, _, +top, +two, +ms}:
-      Gc.And(Gc.And(Machine(x, vs), Gc.And(N.Loads.same(S.Cells.mem(cs), u, v, two), Gc.And(N.Scan.same(u, v, two), S.Control.is(u, 0, 0)))), Gc.And(N.Scan.none(u, two), N.Loads.way(j, n, ms, top, two, c, k, x, u, cs, s)))
+      Gc.And(Gc.And(Machine(x, vs), Gc.And(N.Loads.same(S.Cells.mem(cs), u, v, two), Gc.And(N.Scan.same(u, v, two), S.Control.is(u, 0, 0)))), Gc.And(N.Calls.in(u, two), N.Loads.way(j, n, ms, top, two, c, k, x, u, cs, s)))
 
 def Gathers.on(g: N.Prog, +cs: S.Cells, +s: S.Space, +x: S.Cpu, +u: Mm.Buffers, +m: Wds(), +ks: Spots(), +j: Nat, +z: S.Cpu, +w: Mm.Buffers, +last: Bool, +vs: Vs(), +v: Mm.Buffers) -> Data:
   match g:
@@ -176,7 +176,7 @@ def Count.is(l: Nat, +i: N.Far, +f: N.Far) -> Data:
 def Start.is(g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +k: Nt.Wd, +cs: S.Cells, +s: S.Space, at: At) -> Data:
   match g at:
     case N.Prog{_, +n, +y, +top, +two, +ms} At{+x, +u, +m, +ks, +hs, +xs, +ys}:
-      Gc.And(Gc.And(Gc.And(N.Scan.none(u, two), N.Helper.far(l, y, u, ks, s)), N.Call.at(n, ms, top, l, c, k, x, u, Se.Cells.seen(cs, m, ks), s)), Gc.And(N.Noted.fine(xs, c, N.Entries.deep(es, S.Own.depth(own))), N.Halves.start(ys, hs)))
+      Gc.And(Gc.And(Gc.And(N.Calls.in(u, two), N.Helper.far(l, y, u, ks, s)), N.Call.at(n, ms, top, l, c, k, x, u, Se.Cells.seen(cs, m, ks), s)), Gc.And(N.Noted.fine(xs, c, N.Entries.deep(es, S.Own.depth(own))), N.Halves.start(ys, hs)))
 
 def Forks(at: At, +gs: N.Halfs()) -> At:
   match at:
@@ -234,7 +234,7 @@ def Comes.law(+q: L.Deed) -> Type:
 def Before.call(g: N.Prog, +c: Ss.Call, +es: Es(), +k: Nt.Wd, +cs: S.Cells, +s: S.Space, +x0: S.Cpu, +x: S.Cpu, +u: Mm.Buffers, +m: Wds(), +ks: Spots()) -> Data:
   match g:
     case N.Prog{_, +n, _, +top, +two, +ms}:
-      Gc.And(N.Scan.none(u, two), Gc.And(N.Call.at(n, ms, top, 0n, c, k, x0, u, Se.Cells.seen(cs, m, ks), s), N.Gathers.at(n, top, c, x0, x, u)))
+      Gc.And(N.Calls.in(u, two), Gc.And(N.Call.at(n, ms, top, 0n, c, k, x0, u, Se.Cells.seen(cs, m, ks), s), N.Gathers.at(n, top, c, x0, x, u)))
 
 # a collection leaves the word of the arrays 0
 def Gathered(+g: N.Prog, +cs: S.Cells, +s: S.Space, +x: S.Cpu, +u: Mm.Buffers, +m: Wds(), +ks: Spots(), +j: Nat, +vs: Vs(), +more: Vs(), +v: Mm.Buffers) -> Type:

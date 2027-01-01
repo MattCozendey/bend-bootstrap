@@ -102,7 +102,7 @@ def words(+n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +l: Nat, +c: Ss.Call, +w: Nt.
       r
 
 def done(+bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +x: Ss.Fix, +l: Nat, +m9: H.Mem(), +ks: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +e: Ss.Call, +w: Nt.Wd, +m0: H.Mem(), +s2: S.Space, +zs: Gc.Tree, +z: S.Cpu, +u: Mm.Buffers, +t: Mm.Buffers, +xs: Nw.Lists(), +ys: N.Halfs(), +hs: N.Halfs(), +kd: Nat,
-  +p: Bl.Where, +g: Hp.Eng, +few: Gc.Le(Nw.Many(xs), 24n), +ca: N.Call.at(n, ms, top, l, e, w, z, u, S.Cells{m0, ks, ns, ss}, s2), sn: N.Scan.none(u, two), an: N.Arrays.none(l, u), fk: Bl.Forks.at(hs, n, e, m0, w, kd), st: N.Halves.start(ys, hs), kp: N.Notes.kept(ys, Nw.Many(xs), s2, u, t),
+  +p: Bl.Where, +g: Hp.Eng, +few: Gc.Le(Nw.Many(xs), 24n), +ca: N.Call.at(n, ms, top, l, e, w, z, u, S.Cells{m0, ks, ns, ss}, s2), sn: N.Calls.in(u, two), an: N.Arrays.none(l, u), fk: Bl.Forks.at(hs, n, e, m0, w, kd), st: N.Halves.start(ys, hs), kp: N.Notes.kept(ys, Nw.Many(xs), s2, u, t),
   +po: Wy.Posed(xs, Me.Pose{e, w, m0, s2, zs}), ho: Sy.Watch.holds(zs, m0, S.Space.lay(s2), ks, S.Space.watch(s2, 0n)), +wi: Bl.Where.is(l, y, S.Cells{m0, ks, ns, ss}, s2, p), +ti: Bl.Lane.tight(x, p, Bl.Space.here(s2, m0, g), zs), pg: Hp.Ex(Nat, q => Ro.Paged(l, s2, u, q)), lo: Gc.And(Gc.Le(S.Watch.words(), Wy.Base(s2)), Gc.Le(Wy.Base(s2), Nv.Wds.length(m0)))) ->
   Hp.Ex(Nat, q0 => Done(N.Prog{bs, n, y, top, two, ms}, l, S.Cells{m9, ks, ns, ss}, Me.Pose{e, w, m0, s2, zs}, z, u, t, xs, ys, hs, kd, q0)):
   match po pg lo:
@@ -117,8 +117,8 @@ def here(+bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms:
   few: Gc.Le(Nw.Many(xs), 24n), an: N.Arrays.none(l, u), fk: Bl.Forks.at(hs, n, e, m0, w, kd), st: N.Halves.start(ys, hs), kp: N.Notes.kept(ys, Nw.Many(xs), s2, u, t), po: Wy.Posed(xs, Me.Pose{e, w, m0, s2, zs}), h: Me.Here(N.Prog{bs, n, y, top, two, ms}, x, l, Me.Pose{e, w, m0, s2, zs}, z, u, S.Cells{m0, ks, ns, ss})) ->
   Hp.Ex(Nat, q0 => Done(N.Prog{bs, n, y, top, two, ms}, l, S.Cells{m9, ks, ns, ss}, Me.Pose{e, w, m0, s2, zs}, z, u, t, xs, ys, hs, kd, q0)):
   match h:
-    case Tuple{_, Tuple{ho, Tuple{Tuple{_, Tuple{Tuple{_, sn}, _}}, Tuple{+p, Tuple{+g, Tuple{+us, Tuple{+o, Tuple{Tuple{ca, _}, Tuple{_, Tuple{_, Tuple{_, Tuple{+wi, Tuple{+ti, Tuple{_, Tuple{_, Tuple{_, Tuple{en, _}}}}}}}}}}}}}}}}}:
-      done(bs, n, y, top, two, ms, x, l, m9, ks, ns, ss, e, w, m0, s2, zs, z, u, t, xs, ys, hs, kd, p, g, few, ca, sn, an, fk, st, kp, po, ho, wi, ti, Ro.pages(l, p, x, s2, m0, g, zs, u, en, ti), long(x, p, s2, l, y, S.Cells{m0, ks, ns, ss}, m0, g, zs, wi, ti))
+    case Tuple{_, Tuple{ho, Tuple{Tuple{_, Tuple{Tuple{_, sn}, _}}, Tuple{+p, Tuple{+g, Tuple{+us, Tuple{+o, Tuple{Tuple{ca, _}, Tuple{_, Tuple{_, Tuple{_, Tuple{+wi, Tuple{+ti, Tuple{_, Tuple{_, Tuple{_, Tuple{en, Tuple{_, Tuple{Tuple{cz, _}, _}}}}}}}}}}}}}}}}}}}:
+      done(bs, n, y, top, two, ms, x, l, m9, ks, ns, ss, e, w, m0, s2, zs, z, u, t, xs, ys, hs, kd, p, g, few, ca, (sn, cz), an, fk, st, kp, po, ho, wi, ti, Ro.pages(l, p, x, s2, m0, g, zs, u, en, ti), long(x, p, s2, l, y, S.Cells{m0, ks, ns, ss}, m0, g, zs, wi, ti))
 
 def with(+bs: S.Blocks(), cs: S.Cells, d: Me.Pose, +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +x: Ss.Fix, +l: Nat, +z: S.Cpu, +u: Mm.Buffers, +t: Mm.Buffers, +xs: Nw.Lists(), +ys: N.Halfs(), +hs: N.Halfs(), +k: Nat, +kd: Nat, lk: Gc.Le(kd, k),
   few: Gc.Le(Nw.Many(xs), 24n), an: N.Arrays.none(l, u), st: N.Halves.start(ys, hs), kp: N.Notes.kept(ys, Nw.Many(xs), Pose.space(d), u, t), po: Wy.Posed(xs, d), h: Me.At(N.Prog{bs, n, y, top, two, ms}, x, l, cs, d, z, u, hs, k)) ->

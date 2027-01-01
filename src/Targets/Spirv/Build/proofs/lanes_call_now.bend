@@ -34,7 +34,7 @@ def Behind(+two: Nat, +u: Mm.Buffers, +v: Mm.Buffers) -> Data:
 # LAW. The save leaves the memory, the arrays and the code (e1, e2, e3), the machine from its registers on (cb) and what is left of a scan (sc)
 def goes(+bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +s: S.Space, +u: Mm.Buffers, +v: Mm.Buffers, +x: S.Cpu, +k: Nt.Wd, +z: U32,
   a: N.Call.at(n, ms, top, l, c, k, x, u, S.Cells{m, shown, notes, ss}, s), sz: {W.Size(u, 1) == Some{z} : Maybe<&2, U32>}, +e1: Sc.Buffer.same(u, v, 1), +e2: Sc.Buffer.same(u, v, 2), e3: Sc.Buffer.same(u, v, 3), cb: Behind(two, u, v), sc: N.Scan.same(u, v, two),
-  q: N.Scan.none(u, two), d: S.Cpu.stands(x, v), d0: N.Status.now(l, two, u, v), d1: N.Arrays.none(l, u), fa: N.Helper.far(l, y, u, shown, s), w: N.Task.words(own, c, k, es, Nil{}, Nil{}, v, two, S.Cells{m, shown, notes, ss}, s)) ->
+  q: N.Calls.in(u, two), d: S.Cpu.stands(x, v), d0: N.Status.now(l, two, u, v), d1: N.Arrays.none(l, u), fa: N.Helper.far(l, y, u, shown, s), w: N.Task.words(own, c, k, es, Nil{}, Nil{}, v, two, S.Cells{m, shown, notes, ss}, s)) ->
   N.Lane.goes(N.Prog{bs, n, y, top, two, ms}, l, own, c, es, S.Cells{m, shown, notes, ss}, s, v):
   +cs = {S.Cells{m, shown, notes, ss} : S.Cells}
   (x, (x, (u, (u, (m, (shown, (0n, (Nil{}, (k, (False{}, (((q, fa), a), (({==}, ({==}, (vars(x, Gr.U(two)), {==}))), ((d, ((d0, Inl{{==}}), d1)), (Nil{}, (Nil{}, (u, (Unit{}, ((Nil{}, {==}), (Inl{{==}},
