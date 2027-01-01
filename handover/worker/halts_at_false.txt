@@ -26,3 +26,5 @@ PROPOSED  One fact more in Called.vars of lanes_lane_named.bend (beside Lc.Slot)
           or the same as one premise more of Halts.at (then halts.of and Lc.Halts.law need it too).
           Who shows it: the turn is a jump (Sprung of lanes_sprung.bend, in lanes_behind_goes.bend and lanes_behind_slot.bend). Shows.at, which is proven, does not need it: Show leaves Next.
           With the fact, Tested leaves Next, and the plan for Halts.at goes on as it is.
+
+DONE      The fact is in Slot of lanes_lane_call.bend (Untested), so in Called.vars, Called.by and Vars of lanes_behind_put.bend: entry H2 of handover/law-changes.txt.

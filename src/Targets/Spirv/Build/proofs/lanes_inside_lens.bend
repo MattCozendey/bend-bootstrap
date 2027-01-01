@@ -26,6 +26,7 @@ import ./lanes_rest.bend as Re
 import ./lanes_rest_all.bend as Al
 import ./lanes_rest_echo.bend as Rec
 import ./lanes_rest_others.bend as Ro
+import ./lanes_echo_half.bend as Eh
 import ./lanes_rest_real.bend as Rr
 import ./lanes_inside_slice.bend as Is
 
@@ -60,14 +61,14 @@ def views(+g: N.Prog, +l: Nat, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +v:
 # The slice of a lane
 # -------------------
 
-def echo(+g: N.Prog, +l: Nat, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +o: Nat, +ho: Gc.Le(1n+l, o), +hw: Gc.Le(wd, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +k: Wrote(g, l, cs, u, w), +ts: Re.Tasks(), +said: Nats(), +notes: Re.Spots(), +two: Nat, +v: Mm.Buffers, +x: Mm.Buffers,
-  +e4: Is.Link.same(two, v, x, G.At.echo()), +e5: Is.Link.same(two, v, x, U32.inc(G.At.echo())), h: N.Echo.now(N.Turn{g, q, s, r, e, wd}, o, two, v, u, notes, ts, said)) -> N.Echo.now(N.Turn{g, q, s, r, e, wd}, o, two, x, w, notes, ts, said):
+def echo(+g: N.Prog, +l: Nat, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +o: Nat, +ho: Gc.Le(1n+l, o), +hw: Gc.Le(wd, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +he: Eh.Held(g, u, cs), +k: Wrote(g, l, cs, u, w), +ts: Re.Tasks(), +said: Nats(), +two: Nat, +v: Mm.Buffers, +x: Mm.Buffers,
+  +e4: Is.Link.same(two, v, x, G.At.echo()), +e5: Is.Link.same(two, v, x, U32.inc(G.At.echo())), h: N.Echo.now(N.Turn{g, q, s, r, e, wd}, o, two, v, u, N.Cells.notes(cs), ts, said)) -> N.Echo.now(N.Turn{g, q, s, r, e, wd}, o, two, x, w, N.Cells.notes(cs), ts, said):
   match h:
     case Inl{a}:
       Inl{Equal.trans(Mu(), S.Link(x, two, G.At.echo()), S.Link(v, two, G.At.echo()), Some{0}, e4, a)}
-    case Inr{Tuple{+id, Tuple{+i, Tuple{+y, Tuple{a, Tuple{b, Tuple{c, Tuple{n, Tuple{d, z}}}}}}}}}:
-      Inr{(id, (i, (y, (Equal.trans(Mu(), S.Link(x, two, G.At.echo()), S.Link(v, two, G.At.echo()), Some{U32.add(S.Bytes(id), U32.shln(i, 2n))}, e4, a), (Equal.trans(Mu(), S.Link(x, two, U32.inc(G.At.echo())), S.Link(v, two, U32.inc(G.At.echo())), Some{y}, e5, b), (c, (n, (d,
-        Ro.last(g, l, Nil{}, Nil{}, Nil{}, cs, cs, u, w, q, s, r, e, wd, o, ho, hw, hr, id, buf(g, l, cs, u, w, k), ts, {y == 3 : U32}, Gc.Alt(S.Yes(S.Nats.has(said, id)), S.Yes(Bool.not(S.Nats.has(S.Tasks.wants(ts), id)))), z)))))))))}
+    case Inr{Tuple{+id, Tuple{+i, Tuple{+y, Tuple{a, Tuple{b, Tuple{c, Tuple{+n, Tuple{d, z}}}}}}}}}:
+      Inr{(id, (i, (y, (Equal.trans(Mu(), S.Link(x, two, G.At.echo()), S.Link(v, two, G.At.echo()), Some{U32.add(S.Bytes(id), U32.shln(i, 2n))}, e4, a), (Equal.trans(Mu(), S.Link(x, two, U32.inc(G.At.echo())), S.Link(v, two, U32.inc(G.At.echo())), Some{y}, e5, b), (Eh.quiet(g, l, Nil{}, cs, u, w, id, i, y, Ro.buf.keeps(g, l, Nil{}, Nil{}, Nil{}, cs, cs, u, w, buf(g, l, cs, u, w, k)), he, n, c), (n, (d,
+        Ro.last(g, l, Nil{}, Nil{}, Nil{}, cs, cs, u, w, q, s, r, e, wd, o, ho, hw, hr, id, buf(g, l, cs, u, w, k), ts, Gc.And({y == 3 : U32}, S.Yes(Bool.not(S.Nats.has(said, id)))), Gc.And({y == 2 : U32}, Gc.Alt(S.Yes(S.Nats.has(said, id)), S.Yes(Bool.not(S.Nats.has(S.Tasks.wants(ts), id))))), z)))))))))}
 
 def echo.first(+two: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +r: U32, +e4: Is.Link.same(two, u, w, G.At.echo()), h: N.Echo.first(1n, u, two, r)) -> N.Echo.first(1n, w, two, r):
   match h:
@@ -92,27 +93,27 @@ def Says(+t: N.Turn, +g: N.Prog, +e: U32, +i: Nat, +ts: Re.Tasks(), +said: Nats(
   Gc.Alt(Gc.And(Hp.Ex(U32, z => Gc.And(S.Link.is(v, N.Prog.two(g), G.At.epoch(), z), S.Yes(U32.is_lt(z, e)))), Gc.And(N.Made.before(v, N.Prog.two(g), e), N.Piece.free(i, cs, p, n, c))),
     Gc.And(S.Link.is(v, N.Prog.two(g), G.At.epoch(), e), N.Lane.has(t, g, e, 2n+i, ts, said, cs, bs, v, p, n, c, i)))
 
-def lane.at(+g: N.Prog, +i: Nat, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +hw: Gc.Le(wd, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +k: Wrote(g, 1n+i, cs, u, w), +ts: Re.Tasks(), +said: Nats(), +p: U32, +n: U32, +c: U32, +bu: S.Yes(S.Nats.has(S.Tasks.lanes(ts), 1n+i)),
+def lane.at(+g: N.Prog, +i: Nat, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +hw: Gc.Le(wd, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +he: Eh.Held(g, u, cs), +k: Wrote(g, 1n+i, cs, u, w), +ts: Re.Tasks(), +said: Nats(), +p: U32, +n: U32, +c: U32, +bu: S.Yes(S.Nats.has(S.Tasks.lanes(ts), 1n+i)),
   +v: Mm.Buffers, +x: Mm.Buffers, +vw: Is.Views(g, 1n+i, cs, u, w, v, x), +rs: Is.Regs(Is.Named(), v, x), h: Says(N.Turn{g, q, s, r, e, wd}, g, e, i, ts, said, cs, u, v, p, n, c)) -> Says(N.Turn{g, q, s, r, e, wd}, g, e, i, ts, said, cs, w, x, p, n, c):
   match h:
     case Inl{Tuple{Tuple{+z, Tuple{a, b}}, Tuple{m, f}}}:
       Inl{((z, (Is.links(g, 1n+i, cs, u, w, v, x, G.At.epoch(), z, {==}, {==}, vw, a), b)), (before(g, 1n+i, cs, u, w, v, x, e, vw, m), f))}
     case Inr{Tuple{ep, Tuple{fr, Tuple{ec, Tuple{_, pc}}}}}:
       Inr{(Is.links(g, 1n+i, cs, u, w, v, x, G.At.epoch(), e, {==}, {==}, vw, ep), (Is.full(g, 1n+i, cs, u, w, v, x, vw, fr),
-        (echo(g, 1n+i, cs, u, w, q, s, r, e, wd, 2n+i, K.le.refl(2n+i), hw, hr, k, ts, said, N.Cells.notes(cs), N.Prog.two(g), v, x, Is.link(g, 1n+i, cs, u, w, v, x, G.At.echo(), {==}, {==}, vw), Is.link(g, 1n+i, cs, u, w, v, x, U32.inc(G.At.echo()), {==}, {==}, vw), ec),
+        (echo(g, 1n+i, cs, u, w, q, s, r, e, wd, 2n+i, K.le.refl(2n+i), hw, hr, he, k, ts, said, N.Prog.two(g), v, x, Is.link(g, 1n+i, cs, u, w, v, x, G.At.echo(), {==}, {==}, vw), Is.link(g, 1n+i, cs, u, w, v, x, U32.inc(G.At.echo()), {==}, {==}, vw), ec),
           (Inl{bu}, piece(g, e, i, cs, u, w, v, x, p, n, c, S.Nats.has(S.Tasks.lanes(ts), 1n+i), bu, vw, rs, pc)))))}
 
-def lane.with(+g: N.Prog, +i: Nat, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +hw: Gc.Le(wd, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +k: Wrote(g, 1n+i, cs, u, w), +sd: Is.Steady(1n+i, N.Prog.two(g), u, w), +ts: Re.Tasks(), +said: Nats(), +p: U32, +n: U32, +c: U32, +bu: S.Yes(S.Nats.has(S.Tasks.lanes(ts), 1n+i)),
+def lane.with(+g: N.Prog, +i: Nat, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +hw: Gc.Le(wd, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +he: Eh.Held(g, u, cs), +k: Wrote(g, 1n+i, cs, u, w), +sd: Is.Steady(1n+i, N.Prog.two(g), u, w), +ts: Re.Tasks(), +said: Nats(), +p: U32, +n: U32, +c: U32, +bu: S.Yes(S.Nats.has(S.Tasks.lanes(ts), 1n+i)),
   +v: Mm.Buffers, +vo: S.View.of(u, 1n+i, N.Prog.two(g), v), sr: N.Status.right(v), bl: Fc.Blank(N.Prog.nums(g), v, Nt.Wd.raw{Nil{}}), h: Says(N.Turn{g, q, s, r, e, wd}, g, e, i, ts, said, cs, u, v, p, n, c), y: Hp.Ex(Mm.Buffers, x => S.View.of(w, 1n+i, N.Prog.two(g), x))) ->
     Re.Own.lane(N.Turn{g, q, s, r, e, wd}, g, e, 2n+i, ts, said, cs, w, p, n, c, i):
   (+x, +y1) = y
   +vw = {views(g, 1n+i, cs, u, w, v, x, k, vo, y1) : Is.Views(g, 1n+i, cs, u, w, v, x)}
   +rs = {Is.regs(g, i, cs, u, w, v, x, vw, sd) : Is.Regs(Is.Named(), v, x)}
-  (x, ((y1, (Is.status(g, 1n+i, cs, u, w, v, x, vw, sr), Is.blank(N.Prog.nums(g), Nt.Wd.raw{Nil{}}, v, x, rs, bl))), lane.at(g, i, cs, u, w, q, s, r, e, wd, hw, hr, k, ts, said, p, n, c, bu, v, x, vw, rs, h)))
+  (x, ((y1, (Is.status(g, 1n+i, cs, u, w, v, x, vw, sr), Is.blank(N.Prog.nums(g), Nt.Wd.raw{Nil{}}, v, x, rs, bl))), lane.at(g, i, cs, u, w, q, s, r, e, wd, hw, hr, he, k, ts, said, p, n, c, bu, v, x, vw, rs, h)))
 
 # LEMMA
-def lane(+g: N.Prog, +i: Nat, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +hw: Gc.Le(wd, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +k: Wrote(g, 1n+i, cs, u, w), +sd: Is.Steady(1n+i, N.Prog.two(g), u, w), +ts: Re.Tasks(), +said: Nats(), +p: U32, +n: U32, +c: U32, +bu: S.Yes(S.Nats.has(S.Tasks.lanes(ts), 1n+i)),
+def lane(+g: N.Prog, +i: Nat, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +hw: Gc.Le(wd, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +he: Eh.Held(g, u, cs), +k: Wrote(g, 1n+i, cs, u, w), +sd: Is.Steady(1n+i, N.Prog.two(g), u, w), +ts: Re.Tasks(), +said: Nats(), +p: U32, +n: U32, +c: U32, +bu: S.Yes(S.Nats.has(S.Tasks.lanes(ts), 1n+i)),
   h: Re.Own.lane(N.Turn{g, q, s, r, e, wd}, g, e, 2n+i, ts, said, cs, u, p, n, c, i)) -> Re.Own.lane(N.Turn{g, q, s, r, e, wd}, g, e, 2n+i, ts, said, cs, w, p, n, c, i):
   match h:
     case Tuple{+v, Tuple{Tuple{+vo, Tuple{sr, bl}}, z}}:
-      lane.with(g, i, cs, u, w, q, s, r, e, wd, hw, hr, k, sd, ts, said, p, n, c, bu, v, vo, sr, bl, z, view(g, 1n+i, cs, u, w, v, k, vo))
+      lane.with(g, i, cs, u, w, q, s, r, e, wd, hw, hr, he, k, sd, ts, said, p, n, c, bu, v, vo, sr, bl, z, view(g, 1n+i, cs, u, w, v, k, vo))

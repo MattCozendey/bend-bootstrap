@@ -107,19 +107,6 @@ def within(j: Nat, +a: Bool, +la: Bool, +l: Nat, +g: N.Prog, +vs: List<&2, U32>,
     case 1n+(+k) Inr{Inr{Tuple{+u, Tuple{+b, Tuple{Tuple{t, _}, rest}}}}}:
       then(v, u, w, Ca.host.code(N.Prog.two(g), v, u, t), within(k, b, la, l, g, vs, u, d, w, hs, rest))
 
-def since(j: Nat, +a: Bool, +la: Bool, +l: Nat, +g: N.Prog, +vs: List<&2, U32>, +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs(), h: N.Since.go(j, a, la, l, g, vs, v, d, w, hs)) -> Same(v, w):
-  match j h:
-    case 0n h:
-      within(0n, a, la, l, g, vs, v, d, w, hs, h)
-    case 1n+(+k) Inl{h}:
-      within(1n+k, a, la, l, g, vs, v, d, w, hs, h)
-    case 1n+(+k) Inr{Inl{Tuple{+ws, Tuple{+u, Tuple{Tuple{t, _}, rest}}}}}:
-      then(v, u, w, turned(N.Prog.two(g), vs, v, ws, u, t), since(k, False{}, la, l, g, ws, u, d, w, hs, rest))
-    case 1n+(+k) Inr{Inr{Inl{Tuple{+ws, Tuple{+u, Tuple{Tuple{t, _}, rest}}}}}}:
-      then(v, u, w, bulk(N.Prog.two(g), vs, v, ws, u, t), since(k, False{}, la, l, g, ws, u, d, w, hs, rest))
-    case 1n+(+k) Inr{Inr{Inr{Tuple{+u, Tuple{+b, Tuple{Tuple{t, _}, rest}}}}}}:
-      then(v, u, w, Ca.host.code(N.Prog.two(g), v, u, t), since(k, b, la, l, g, vs, u, d, w, hs, rest))
-
 def noted.of(+w: Mm.Buffers, +t: Mm.Buffers, +ys: N.Halfs(), +n: Nat, +s: S.Space, h: Hp.Ex(O.Ps(), ps => Gc.And(Wt.Kept(ys, n, s, ps), {O.Puts(ps, w) == Some{t} : O.Ms()}))) -> Same(w, t):
   (+ps, (k, e)) = h
   Jo.puts(ps, w, t, 3, {==}, e, Jo.ones.kept(ys, n, s, ps, k))
@@ -133,7 +120,7 @@ def viewed(+l: Nat, +y: Rt.Layout, +ks: List<&2, Gc.Spot>, +cs: S.Cells, +s: S.S
 
 # LEMMA. u: the buffers at the call, v: those of now
 def back(+j: Nat, +la: Bool, +l: Nat, +g: N.Prog, +x: S.Cpu, +u: Mm.Buffers, +z: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs(), +ys: N.Halfs(), +n: Nat, +s: S.Space, +t: Mm.Buffers, +y: Rt.Layout, +ks: List<&2, Gc.Spot>, +cs: S.Cells, +m: Words(), +v: Mm.Buffers, +two: Nat, a: N.Since(j, l, g, x, u, z, w, la, hs), b: N.Notes.kept(ys, n, s, w, t), c: Se.Lane.held(l, y, ks, cs, s, m, t, v, two)) -> Same(v, u):
-  Equal.sym(Mb(), Mm.Buffers.at(v, 3), Mm.Buffers.at(u, 3), then(u, t, v, then(u, w, t, since(j, False{}, la, l, g, S.Cpu.vars(x, Gr.U(N.Prog.two(g))), u, z, w, hs, a), noted(w, t, ys, n, s, b)), Equal.sym(Mb(), Mm.Buffers.at(t, 3), Mm.Buffers.at(v, 3), viewed(l, y, ks, cs, s, m, t, v, two, c))))
+  Equal.sym(Mb(), Mm.Buffers.at(v, 3), Mm.Buffers.at(u, 3), then(u, t, v, then(u, w, t, within(j, False{}, la, l, g, S.Cpu.vars(x, Gr.U(N.Prog.two(g))), u, z, w, hs, a), noted(w, t, ys, n, s, b)), Equal.sym(Mb(), Mm.Buffers.at(t, 3), Mm.Buffers.at(v, 3), viewed(l, y, ks, cs, s, m, t, v, two, c))))
 
 # The program
 # -----------

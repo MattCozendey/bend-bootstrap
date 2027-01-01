@@ -211,7 +211,7 @@ def came(+z: X.Fixed, +b: Bool, +k: Nat, +o: B.Says, +s: Fl.Step, +xs: X.Bs(), +
   +vw = {Mo.view(cs2, two, fw, ro) : S.View.of(cs2, 0n, two, w)}
   +sh = {shares(two, cs, cs2, w, e, vw) : Fs.Shares(w, cs)}
   comes(z, b, k, o, s, xs, m, cs, fw, start, bl, sz, ends.early(z, s, xs, lw(has)), cs2, Es.size(two, cs, cs2, e), has, wi, five, bf, Son.arrives(X.Fixed.g(z), X.Fixed.x(z), s, m, cs, ws, y, w, cs2, i, n, uses, fw, Equal.trans(Mst(), Fs.Works(m, cs), Tn.Loop(m, vs, cs), Tn.Loop(n, ws, cs2), Fs.works(m, cs, vs, a), l), rn, le, vw, Mo.tail(two, cs, cs2, fw, e), sh,
-    Son.comes.home(X.Fixed.g(z), X.Fixed.x(z), s, y, w, fw, Son.home(X.Fixed.g(z), X.Fixed.x(z), w, cs2, cs, vw, co, sh, Mo.memory(w, cs2, Mo.shared(two, w, cs2, vw), mem), Tw.arrays(z, cs, sz)), Son.came.zero(X.Fixed.g(z), X.Fixed.x(z), s, y, w, f(w)(vw)))))
+    Son.comes.home(X.Fixed.g(z), X.Fixed.x(z), s, y, w, fw, Son.home(X.Fixed.g(z), X.Fixed.x(z), w, cs2, cs, vw, co, sh, Mo.memory(w, cs2, Mo.shared(two, w, cs2, vw), mem), Tw.arrays(z, cs, sz)), Son.five(cs2, w, Son.viewed(two, w, cs2, vw), five), Son.came.zero(X.Fixed.g(z), X.Fixed.x(z), s, y, w, f(w)(vw)))))
 
 # The loop
 # --------
