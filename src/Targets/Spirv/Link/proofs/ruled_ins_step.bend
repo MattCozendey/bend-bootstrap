@@ -3588,7 +3588,7 @@ def step.set(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: 
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +i: Nat, +e: Nt.Exp, +w: Nt.Wd, +r: Cd.Out, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32,
   +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, +nv: Nat,
-  +hi8: {Va.Reg.is_valid(i) == True{} : Bool}, +htop: Li.Le(1n, top), +hvs_top: Li.Le(Nv.Wds.length(vs), top),
+  +hi8: {Va.Reg.is_set(i) == True{} : Bool}, +htop: Li.Le(1n, top), +hvs_top: Li.Le(Nv.Wds.length(vs), top),
   +htop_o: Li.Le(Ex.Out.top(Cd.Exp.need(e, True{}, Nv.Wds.length(vs), Cd.Reg.put(U32.add(8, U32.from_nat(i)), Cd.Exp.ref(e, True{}, Nv.Wds.length(vs)), r))), top),
   +hsp: Li.Le(1n+Fr.Depth(cs), Nu.n16()),
   +hbool: Ln.Bools(Ex.Nums.ls(n)), +hu: Ln.Inj(Ex.Nums.ls(n)),
@@ -3619,7 +3619,7 @@ def step.set(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: 
        +hgs8 = Own.si5.gs8(e5, f5, m1, hsi1)
        step5.of_cells(ru, Ex.Exp.budget(e), 2n, Nat.add(Ex.Exp.budget(e), 2n), n, top, ws, ws, gs_r, Nt.Wds.set(gs_r, i, w), pg, vs, vs, cs, bank, r, c, k1, m, m1,
          U32.add(pc1, 4), Own.InsKc(re, Cd.Ref.any{}, pc1, kc1), acc, Sp.Streams{gs, xs, qs}, most,
-         K.le.refl(Nat.add(Ex.Exp.budget(e), 2n)), hk1, s3_1, {==}, Ce.regs.set(gs_r, i, w, hgs8, hi8), hsi1,
+         K.le.refl(Nat.add(Ex.Exp.budget(e), 2n)), hk1, s3_1, {==}, Ce.regs.set(gs_r, i, w, hgs8, Va.set.valid(i, hi8)), hsi1,
          Own.block.tail(Ma.Op.set{}, re, Cd.Ref.any{}, 0, Cd.Word32.k{dk}, Ex.Out.xs(r), n, m1, pc1, kc1, hb1a),
          Ceq.ins.set(ru, n, top, Own.Env5.two(e5), ws, gs_r, pg, Md.Max(most), Nil{}, vs, cs, bank, i, w, Own.InsE(re, Cd.Ref.any{}, pc1, kc1), xl, xh, Own.InsW0(Ma.Op.set{}, re, pc1, kc1), Own.InsW1(re, pc1, kc1),
            Sure.Steps(ru, k1, c, most), m1, pc1, acc, gs, xs, qs, most, hi8, hgs8, hvs_top, hsp, htop, rw, Own.si5.inv5(e5, f5, m1, hsi1), at1,

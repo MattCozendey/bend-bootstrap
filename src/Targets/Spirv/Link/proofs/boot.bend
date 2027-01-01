@@ -1494,6 +1494,7 @@ def slot.puts(+two: U32, +i: Nat, +lo: Li.Le(8n, i), +hi: Li.Le(i, Nms.n19())) -
   Ms.answer.low(two, i,
     Ms.pages.low(i, Li.le([i], [Li.Two{Li.E.k{8n}, Li.E.v{0n}}], Li.E.k{8n}, Li.E.v{0n}, (lo, Unit{}), {==}),
       Li.le([i], [Li.Two{Li.E.v{0n}, Li.E.k{Nms.n19()}}], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{23n}, (hi, Unit{}), {==})),
+    Ms.stays.low(i, hi),
     Li.le([i], [Li.Two{Li.E.v{0n}, Li.E.k{Nms.n19()}}], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{64n}, (hi, Unit{}), {==}))
 
 # a register that the program may write: it is not a word that the machine itself keeps, and it is in the first page
@@ -1519,7 +1520,7 @@ def ins.start(+two: U32, -m: Mm.Buffers, -pc: U32, -fp: U32, -n: U32, -e: U32, -
 
 # a word that most turns may write, a turn of the start may write
 def start.word(+two: U32, +i: U32, h: My.Yes(My.Writes(two, i))) -> My.Yes(Mst.Writes(two, i)):
-  Ls.under(Bool.not(Ls.Among([1, 34, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53], i)), Bool.not(Ls.Among([1, 34, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10], i)), Ls.Under(two, i), +g => Mw.shorter([1, 34, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10], [52, 53], i, g), h)
+  Ls.under(Bool.not(Ls.Among([1, 34, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53, 40, 41, 54, 55], i)), Bool.not(Ls.Among([1, 34, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10], i)), Ls.Under(two, i), +g => Mw.shorter([1, 34, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10], [52, 53, 40, 41, 54, 55], i, g), h)
 
 def start.puts(+two: U32, +i: U32, +h: My.Yes(My.Puts(two, i))) -> My.Yes(Mst.Puts(two, i)):
   K.and.i(Mst.Writes(two, i), Mst.Writes(two, U32.add(i, 1)), start.word(two, i, K.and.l(My.Writes(two, i), My.Writes(two, U32.add(i, 1)), h)), start.word(two, U32.add(i, 1), K.and.r(My.Writes(two, i), My.Writes(two, U32.add(i, 1)), h)))
@@ -1531,7 +1532,7 @@ def Slot.free(+two: U32, +i: Nat) -> Data:
 
 def slot.free.low(+two: U32, +i: Nat, +hi_lo: Li.Le(8n, i), +hi_hi: Li.Le(1n+i, 17n)) -> Slot.free(two, i):
   +hi = Li.le([i], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{17n}}], Li.E.v{0n}, Li.E.k{Nms.n19()}, (hi_hi, Unit{}), {==})
-  (N.fits.le(Nms.n31(), i, Nms.n19(), hi, {==}), (start.puts(two, St.At(i), Ms.puts.low(two, i, Ms.loads.first(i, hi_lo, hi_hi), Li.le([i], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{17n}}], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{64n}, (hi_hi, Unit{}), {==}))),
+  (N.fits.le(Nms.n31(), i, Nms.n19(), hi, {==}), (start.puts(two, St.At(i), Ms.puts.low(two, i, Ms.loads.first(i, hi_lo, hi_hi), Ms.stays.low(i, K.le.trans(1n+i, 17n, 20n, hi_hi, {==})), Li.le([i], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{17n}}], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{64n}, (hi_hi, Unit{}), {==}))),
     (ctl.slot.lt0(i, hi), ctl.slot.lt1(i, hi))))
 
 def slot.good.low(+two: U32, +i: Nat, +hi_lo: Li.Le(8n, i), +hi_hi: Li.Le(i, Nms.n19())) -> Slot.good(two, i):

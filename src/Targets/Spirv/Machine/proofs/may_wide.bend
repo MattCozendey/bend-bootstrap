@@ -49,7 +49,7 @@ def wide.touch(+two: U32, t: T.Touch, h: Yes(Ls.Touch.may(two, t))) -> Yes(Touch
     case T.Touch{False{}, _, _} h0:
       h0
     case T.Touch{True{}, +b, +i} h0:
-      Ls.by(Bool.not(U32.is_eq(b, 0)), Ls.Writes(two, i), Writes(two, i), +g => Ls.under(Bool.not(Ls.Among([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53], i)), Bool.not(Ls.Among([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10], i)), Ls.Under(two, i), +g0 => shorter([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10], [52, 53], i, g0), g), h0)
+      Ls.by(Bool.not(U32.is_eq(b, 0)), Ls.Writes(two, i), Writes(two, i), +g => Ls.under(Bool.not(Ls.Among([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53, 40, 41, 54, 55], i)), Bool.not(Ls.Among([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10], i)), Ls.Under(two, i), +g0 => shorter([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10], [52, 53, 40, 41, 54, 55], i, g0), g), h0)
 
 def wide(ts: T.Touches(), +two: U32, +h: Yes(Ls.Touches.may(two, ts))) -> Yes(Touches.may(two, ts)):
   match ts:
