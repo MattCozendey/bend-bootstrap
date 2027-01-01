@@ -56,22 +56,22 @@ def place(+two: Nat, +i: U32, +hi: Gc.Le(1n+U32.to_nat(i), 128n), +ro: Re.Room(t
 def two.end(+two: Nat) -> Gc.Le(Nat.add(64n, Nat.sub(Sl.Slice.links(two), 64n)), Sl.Slice.links(two)):
   Li.le([Nat.mul(32n, two)], Nil{}, Li.E.a{Li.E.k{64n}, Li.E.a{Li.E.k{64n}, Li.E.v{0n}}}, Li.E.a{Li.E.k{128n}, Li.E.v{0n}}, Unit{}, {==})
 
-def thin.no(+two: Nat, +i: U32, +j: U32, +e: {U32.to_nat(j) == Nat.add(Sl.Slice.links(two), U32.to_nat(i)) : Nat}, +h: S.Yes(Re.Told.has(Re.Told.links(), i))) -> No(Tt.Writes(Jk.Thin(0n, two), 0, j)):
+def thin.no(+two: Nat, +i: U32, +j: U32, +e: {U32.to_nat(j) == Nat.add(Sl.Slice.links(two), U32.to_nat(i)) : Nat}, +h: S.Yes(Wo.Good(Wo.Rel(), i))) -> No(Tt.Writes(Jk.Thin(0n, two), 0, j)):
   +c = Sl.Slice.links(two)
   +z = {[Zo.Zone{True{}, 0, 6n, 5n}, Zo.Zone{True{}, 0, 64n, Nat.sub(Sl.Slice.links(two), 64n)}] : Zo.Zones()}
-  Wo.app(z, Wo.Moved(Wo.Rel(), c), Wo.At0(j), V.out(z, j, 0n, c, (Inr{({==}, K.le.trans(11n, 128n, c, {==}, K.le.add(128n, Nat.mul(32n, two))))}, (Inr{({==}, two.end(two))}, Unit{})), Inr{(%Equal.sym(Nat, U32.to_nat(j), Nat.add(c, U32.to_nat(i)), e) : Gc.Le(c, _); K.le.add(c, U32.to_nat(i)))}), Wo.moved(Wo.Rel(), c, i, j, e, Wo.told.rel(i, h)))
+  Wo.app(z, Wo.Moved(Wo.Rel(), c), Wo.At0(j), V.out(z, j, 0n, c, (Inr{({==}, K.le.trans(11n, 128n, c, {==}, K.le.add(128n, Nat.mul(32n, two))))}, (Inr{({==}, two.end(two))}, Unit{})), Inr{(%Equal.sym(Nat, U32.to_nat(j), Nat.add(c, U32.to_nat(i)), e) : Gc.Le(c, _); K.le.add(c, U32.to_nat(i)))}), Wo.moved(Wo.Rel(), c, i, j, e, Wo.good.rel(i, h)))
 
 # LEMMA
-def link(l: Nat, +g: N.Prog, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +i: U32, +hl: Gc.Le(1n+l, 64n), +ro: Re.Room(N.Prog.two(g)), +h: S.Yes(Re.Told.has(Re.Told.links(), i)), k: Stays(g, l, cs, u, w)) -> Ws.Keeps(N.Prog.two(g), u, w, i):
+def link(l: Nat, +g: N.Prog, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +i: U32, +hl: Gc.Le(1n+l, 64n), +ro: Re.Room(N.Prog.two(g)), +h: S.Yes(Wo.Good(Wo.Rel(), i)), k: Stays(g, l, cs, u, w)) -> Ws.Keeps(N.Prog.two(g), u, w, i):
   match l k:
     case 0n Tuple{a, _}:
       +two = N.Prog.two(g)
       +j = {U32.add(Gr.U(Sl.Slice.links(two)), i) : U32}
-      Equal.sym(Mu(), Me.Read(w, 0, j), Me.Read(u, 0, j), V.same.read(u, w, 0, j, Pl.keeps(Jk.Thin(0n, two), u, w, 0, j, thin.no(two, i, j, place(two, i, Wo.told.low(i, h), ro), h), a, {==})))
+      Equal.sym(Mu(), Me.Read(w, 0, j), Me.Read(u, 0, j), V.same.read(u, w, 0, j, Pl.keeps(Jk.Thin(0n, two), u, w, 0, j, thin.no(two, i, j, place(two, i, Wo.good.low(i, h), ro), h), a, {==})))
     case 1n+(+m) Tuple{_, b}:
       +two = N.Prog.two(g)
       (%Equal.sym(U32, U32.add(Gr.U(Sl.Slice.links(two)), i), Gr.U(Nat.add(Sl.Slice.links(two), U32.to_nat(i))), Wo.link.nat(two, i)) : {Me.Read(u, 0, _) == Me.Read(w, 0, _) : Mu()};
-        Qu.word(g, 1n+m, Nil{}, Nil{}, Nil{}, cs, u, w, Nat.add(Sl.Slice.links(two), U32.to_nat(i)), Unit{}, ro, {==}, Sx.in.slice(two, U32.to_nat(i), Wo.told.low(i, h)), b))
+        Qu.word(g, 1n+m, Nil{}, Nil{}, Nil{}, cs, u, w, Nat.add(Sl.Slice.links(two), U32.to_nat(i)), Unit{}, ro, {==}, Sx.in.slice(two, U32.to_nat(i), Wo.good.low(i, h)), b))
 
 def pages(l: Nat, +g: N.Prog, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +ro: Re.Room(N.Prog.two(g)), k: Stays(g, l, cs, u, w)) -> {Me.Read(u, 0, G.Pages.all()) == Me.Read(w, 0, G.Pages.all()) : Mu()}:
   match l k:

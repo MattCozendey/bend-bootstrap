@@ -125,7 +125,7 @@ def marked.of(+ids: Nats(), +y0: Rl.Layout, +m: H.Mem(), +shown: H.Spots(), +not
 def Mu() -> Data:
   Maybe<&2, U32>
 
-def link.first(+two: Nat, +ks: List<&2, U32>, +u: Mm.Buffers, +w: Mm.Buffers, +i: U32, +ro: Re.Room(two), +h: S.Yes(Re.Told.has(Re.Told.links(), i)), +o: Qh.No(Zo.Zones.have(Qh.Four(), Wo.At0(i))), +k: Sa.Keeps(Qh.Zones(0n, two, ks), u, w)) -> Lo.Link.same(two, u, w, i):
+def link.first(+two: Nat, +ks: List<&2, U32>, +u: Mm.Buffers, +w: Mm.Buffers, +i: U32, +ro: Re.Room(two), +h: S.Yes(Wo.Good(Wo.Rel(), i)), +o: Qh.No(Zo.Zones.have(Qh.Four(), Wo.At0(i))), +k: Sa.Keeps(Qh.Zones(0n, two, ks), u, w)) -> Lo.Link.same(two, u, w, i):
   Equal.sym(Mu(), S.Link(w, two, i), S.Link(u, two, i), Qh.link(two, ks, u, w, i, ro, h, o, k))
 
 def quiet(l: Nat, +g: N.Prog, +rs: Re.Recs(), +cs: S.Cells, +ks: List<&2, U32>, +u: Mm.Buffers, +w: Mm.Buffers, +ro: Re.Room(N.Prog.two(g)), +k: Sa.Keeps(Re.Zones(g, l, cs, rs, Qz.Links(), Nil{}), u, w), +t: Qs.Thin(l, N.Prog.two(g), ks, u, w)) -> Gc.And(Lo.Quiet(N.Prog.two(g), u, w), Lo.Link.same(N.Prog.two(g), u, w, G.At.ground())):

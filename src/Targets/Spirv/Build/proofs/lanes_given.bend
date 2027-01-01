@@ -199,7 +199,7 @@ def make.new(+bs: S.Blocks(), +s: Fl.Step, +own: Maybe<&2, S.Own>, +p: S.Point, 
   ((a, b), y) = w
   (Ts.new.with(o, bs, s, id, fs, l, a, Ts.good.over(S.Point.stay(p), Con{S.Offer.frame(o), fs}, g, Ab.on.over(S.Point.stay(p), Con{S.Offer.frame(o), fs}, b))), Of.new()(bs)(s)(l)(id)(o)(fs)(Of.parts(own, bs, s, p, o, fs, n, y, r)))
 
-def gives.join(+bs: S.Blocks(), +s: Fl.Step, +own: Maybe<&2, S.Own>, +j: Nat, +c0: Ss.Call, +es: T.Entries(), +l: Nat, +id: Nat, +o: S.Offer, +fs: S.Frames(), +g: {Ss.Call.is_good(c0) == True{} : Bool}, c1: S.Task.comes(bs, s, own, S.Point.call{c0}), e: S.Entries.fine(es, bs, S.Task.start(bs, s, own), S.Point.call{c0}, S.Own.depth(own)) & Waiting(bs, S.Point.call{c0}, o, fs, S.Own.depth(own)), +r: Gc.And(Of.Own.real(bs, s, own), Of.Held(Of.Point.all(S.Point.call{c0}), own, bs, s))) ->
+def gives.join(+bs: S.Blocks(), +s: Fl.Step, +own: Maybe<&2, S.Own>, +j: Nat, +c0: Ss.Call, +es: T.Entries(), +l: Nat, +id: Nat, +o: S.Offer, +fs: S.Frames(), +g: S.Call.suits(bs, c0), c1: S.Task.comes(bs, s, own, S.Point.call{c0}), e: S.Entries.fine(es, bs, S.Task.start(bs, s, own), S.Point.call{c0}, S.Own.depth(own)) & Waiting(bs, S.Point.call{c0}, o, fs, S.Own.depth(own)), +r: Gc.And(Of.Own.real(bs, s, own), Of.Held(Of.Point.all(S.Point.call{c0}), own, bs, s))) ->
   (S.Task.fine(bs, s, S.Task{own, S.Hand.runs{j}, S.Point.call{c0}, es}) & Gc.And(Of.Own.real(bs, s, own), Of.Held(Of.Point.all(S.Point.call{c0}), own, bs, s))) & New(bs, s, l, id, o, fs):
   (e1, (+n, w)) = e
   (((c1, (g, e1)), r), make.new(bs, s, own, S.Point.call{c0}, l, id, o, fs, n, Ts.suits.good(S.Point.call{c0}, S.Hand.runs{j}, bs, g), entry.two(o, bs, Con{S.Offer.frame(o), fs}, S.Point.call{c0}, w), r))

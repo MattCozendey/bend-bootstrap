@@ -76,7 +76,7 @@ def Hand.is_away(h: T.Hand) -> Bool:
 # A CALL GOES ON BY FLOW
 def Goes.on() -> Type:
   @+bs: T.Blocks() -> @+s: Fl.Step -> @+own: Maybe<&2, T.Own> -> @+l: Nat -> @+c: Ss.Call -> @+d: Ss.Call -> @+es: List<&2, T.Entry> -> @+i: Nat -> @+u: Fl.State ->
-    T.Task.fine(bs, s, T.Task{own, T.Hand.runs{l}, T.Point.call{c}, es}) -> Hop(bs, i, u, c, d) -> {Ss.Call.is_good(d) == True{} : Bool} -> Own.low(bs, own, c) -> Entries.low(es, Call.rest(bs, c)) ->
+    T.Task.fine(bs, s, T.Task{own, T.Hand.runs{l}, T.Point.call{c}, es}) -> Hop(bs, i, u, c, d) -> T.Call.suits(bs, d) -> Own.low(bs, own, c) -> Entries.low(es, Call.rest(bs, c)) ->
       T.Task.fine(bs, s, T.Task.with(T.Task{own, T.Hand.runs{l}, T.Point.call{c}, es}, T.Hand.runs{l}, T.Point.call{d}, es))
 
 # all entries but the last one are low when a value comes back to the frame of the last one
@@ -93,7 +93,7 @@ def Waits.fine() -> Type:
   @+bs: T.Blocks() -> @+s: Fl.Step -> @+own: Maybe<&2, T.Own> -> @+l: Nat -> @+x: Fl.Val -> @+fs: T.Frames() -> @+es: List<&2, T.Entry> -> @+id: Nat -> @+o: T.Offer -> @+p: T.Phase -> @+i: Nat -> @+u: Fl.State -> @+d: Ss.Call -> @+h: T.Hand ->
     {Phase.is_self(p) == False{} : Bool} -> {Hand.is_away(h) == True{} : Bool} ->
     T.Task.fine(bs, s, T.Task{own, T.Hand.runs{l}, T.Point.call{Ss.Give.call(x, Con{T.Offer.frame(o), fs})}, List.append(&2, T.Entry, es, [T.Entry{id, o, p, fs}])}) ->
-    Hop(bs, i, u, Ss.Give.call(x, Con{T.Offer.frame(o), fs}), d) -> {Ss.Call.is_good(d) == True{} : Bool} ->
+    Hop(bs, i, u, Ss.Give.call(x, Con{T.Offer.frame(o), fs}), d) -> T.Call.suits(bs, d) ->
       Either<Task.wrong(bs, s, own), Sigma<Nc.Beside, r =>
         T.Task.fine(bs, s, T.Task.waits(T.Task{own, T.Hand.runs{l}, T.Point.call{Ss.Give.call(x, Con{T.Offer.frame(o), fs})}, List.append(&2, T.Entry, es, [T.Entry{id, o, p, fs}])}, id, o, r, fs, h)) &
           T.Comes.above(bs, T.Beside.go(r, fs), Ss.Call.step(bs, d), Nc.Beside.frames(r, fs)) & T.On(T.Call.frames(d), Nc.Beside.frames(r, fs)) &
@@ -108,7 +108,7 @@ def Gets.fine() -> Type:
 # THE FIRST LANE RUNS THE CALL BESIDE ITSELF, and is at the call d in it
 def Alone.fine() -> Type:
   @+bs: T.Blocks() -> @+s: Fl.Step -> @+own: Maybe<&2, T.Own> -> @+h: T.Hand -> @+id: Nat -> @+o: T.Offer -> @+r: Nc.Beside -> @+fs: T.Frames() -> @+es: List<&2, T.Entry> -> @+d: Ss.Call ->
-    T.Task.fine(bs, s, T.Task{own, h, T.Point.waits{id, o, r, fs}, es}) -> {Ss.Call.is_good(d) == True{} : Bool} ->
+    T.Task.fine(bs, s, T.Task{own, h, T.Point.waits{id, o, r, fs}, es}) -> T.Call.suits(bs, d) ->
     T.Comes.above(bs, T.Beside.go(r, fs), Ss.Call.step(bs, d), Nc.Beside.frames(r, fs)) -> T.On(T.Call.frames(d), Nc.Beside.frames(r, fs)) ->
       T.Task.fine(bs, s, T.Task.with(T.Task.alone(T.Task{own, h, T.Point.waits{id, o, r, fs}, es}), T.Hand.runs{0n}, T.Point.call{d}, List.append(&2, T.Entry, es, [T.Entry{id, o, T.Phase.self{r}, fs}])))
 

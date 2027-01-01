@@ -366,7 +366,7 @@ def comes(own: Maybe<&2, T.Own>, +bs: P.Bls(), +s: Fl.Step, +c: Ss.Call, +d: Ss.
 
 # FACT: the task is as fine at d
 def fine(+bs: P.Bls(), +s: Fl.Step, +own: Maybe<&2, T.Own>, +l: Nat, +c: Ss.Call, +d: Ss.Call, +es: J.Entries(), k: T.Task.fine(bs, s, T.Task{own, T.Hand.runs{l}, T.Point.call{c}, es}), +a: {Ss.Call.step(bs, c) == Ss.Call.step(bs, d) : Fl.Step},
-  +b: P.Over(T.Call.frames(d), T.Call.frames(c)), +n: {J.Call.gives(c) == False{} : Bool}, g: {Ss.Call.is_good(d) == True{} : Bool}) -> T.Task.fine(bs, s, T.Task{own, T.Hand.runs{l}, T.Point.call{d}, es}):
+  +b: P.Over(T.Call.frames(d), T.Call.frames(c)), +n: {J.Call.gives(c) == False{} : Bool}, g: T.Call.suits(bs, d)) -> T.Task.fine(bs, s, T.Task{own, T.Hand.runs{l}, T.Point.call{d}, es}):
   (x, (_, e)) = k
   (comes(own, bs, s, c, d, a, b, n, x), (g, entries(es, T.Own.depth(own), bs, T.Task.start(bs, s, own), c, d, a, b, e)))
 

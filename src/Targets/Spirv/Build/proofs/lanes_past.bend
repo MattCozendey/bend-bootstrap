@@ -740,15 +740,15 @@ def Made(+bs: T.Blocks(), +own: Maybe<&2, T.Own>, +l: Nat, +c: Ss.Call, +d: Ss.C
   Hp.Ex(J.Jump, k => Gc.And({J.Jump.task(k) == T.Task{own, T.Hand.runs{l}, T.Point.call{c}, es} : T.Task}, Gc.And(Which(k, own, l, c, d, i, u, es, as), Asks(k, bs))))
 
 def made.runs(+bs: T.Blocks(), +own: Maybe<&2, T.Own>, +l: Nat, +c: Ss.Call, +d: Ss.Call, +i: Nat, +u: Fl.State, +es: J.Entries(), +as: J.Entries(), +more: J.Entries(), +e: {es == List.append(&2, T.Entry, as, more) : J.Entries()},
-  +far: Fr.Far(bs, i, u, Ss.Call.step(bs, c), d), +gd: {Ss.Call.is_good(d) == True{} : Bool}, +p: J.Runs.past(bs, own, c, as, more)) -> Made(bs, own, l, c, d, i, u, es, as):
+  +far: Fr.Far(bs, i, u, Ss.Call.step(bs, c), d), +gd: T.Call.suits(bs, d), +p: J.Runs.past(bs, own, c, as, more)) -> Made(bs, own, l, c, d, i, u, es, as):
   (J.Jump.runs{own, l, c, d, i, u, as, more}, (Equal.cong(J.Entries(), T.Task, z => T.Task{own, T.Hand.runs{l}, T.Point.call{c}, z}, List.append(&2, T.Entry, as, more), es, Equal.sym(J.Entries(), es, List.append(&2, T.Entry, as, more), e)),
     (Inl{(more, {==})}, (far, (gd, p)))))
 
-def made.left(+bs: T.Blocks(), +own: Maybe<&2, T.Own>, +l: Nat, +c: Ss.Call, +d: Ss.Call, +i: Nat, +u: Fl.State, +es: J.Entries(), +as: J.Entries(), +far: Fr.Far(bs, i, u, Ss.Call.step(bs, c), d), +gd: {Ss.Call.is_good(d) == True{} : Bool}, h: Left(bs, own, c, es, as)) -> Made(bs, own, l, c, d, i, u, es, as):
+def made.left(+bs: T.Blocks(), +own: Maybe<&2, T.Own>, +l: Nat, +c: Ss.Call, +d: Ss.Call, +i: Nat, +u: Fl.State, +es: J.Entries(), +as: J.Entries(), +far: Fr.Far(bs, i, u, Ss.Call.step(bs, c), d), +gd: T.Call.suits(bs, d), h: Left(bs, own, c, es, as)) -> Made(bs, own, l, c, d, i, u, es, as):
   (+more, (+e, +p)) = h
   made.runs(bs, own, l, c, d, i, u, es, as, more, e, far, gd, p)
 
-def made.frees(+bs: T.Blocks(), +own: Maybe<&2, T.Own>, +l: Nat, +c: Ss.Call, +d: Ss.Call, +i: Nat, +u: Fl.State, +es: J.Entries(), +far: Fr.Far(bs, i, u, Ss.Call.step(bs, c), d), +gd: {Ss.Call.is_good(d) == True{} : Bool}, +no: {J.Call.gives(c) == False{} : Bool},
+def made.frees(+bs: T.Blocks(), +own: Maybe<&2, T.Own>, +l: Nat, +c: Ss.Call, +d: Ss.Call, +i: Nat, +u: Fl.State, +es: J.Entries(), +far: Fr.Far(bs, i, u, Ss.Call.step(bs, c), d), +gd: T.Call.suits(bs, d), +no: {J.Call.gives(c) == False{} : Bool},
   h: Gc.Alt(J.Runs.past(bs, own, c, es, Nil{}), Hp.Ex(Fl.Val, v => Gc.And({Ss.Call.step(bs, c) == Fl.Step.ret(bs, v, T.Call.frames(c)) : Fl.Step}, {Ss.Call.is_good(Ss.Give.call(v, T.Call.frames(c))) == True{} : Bool})))) -> Made(bs, own, l, c, d, i, u, es, es):
   match h:
     case Inl{+p}:
@@ -758,7 +758,7 @@ def made.frees(+bs: T.Blocks(), +own: Maybe<&2, T.Own>, +l: Nat, +c: Ss.Call, +d
 
 def made.at(+bs: T.Blocks(), +own: Maybe<&2, T.Own>, +l: Nat, +c: Ss.Call, +d: Ss.Call, +i: Nat, +u: Fl.State, +es: J.Entries(), +xs: List<&2, T.Noted>, +as: J.Entries(), +ys: List<&2, T.Noted>, +t: Nt.Cell, +dd: Bool, +a: Nat, +o: Bool, +n: Lr.Nums, +ms: Lw.Marks(), +vs: List<&2, U32>, +v: Mm.Buffers,
   +two: Nat, +cs: T.Cells, +s: T.Space, +nest: F.Nest(es, T.Own.depth(own), T.Call.frames(c)), +up: Up(xs, J.Entries.deep(es, T.Own.depth(own))), +g: At(own, c, Nt.Wd.ptr{t, dd, a, o}, es, xs, cs, s), +mw: Lw.Words(T.Cells.mem(cs), n, ms, v, 1, 0n), +ok: {Ss.Call.is_good(c) == True{} : Bool},
-  +far: Fr.Far(bs, i, u, Ss.Call.step(bs, c), d), +gd: {Ss.Call.is_good(d) == True{} : Bool}, h: Did(own, c, Nt.Wd.ptr{t, dd, a, o}, es, xs, as, ys, n, vs, v, two, s)) -> Made(bs, own, l, c, d, i, u, es, as):
+  +far: Fr.Far(bs, i, u, Ss.Call.step(bs, c), d), +gd: T.Call.suits(bs, d), h: Did(own, c, Nt.Wd.ptr{t, dd, a, o}, es, xs, as, ys, n, vs, v, two, s)) -> Made(bs, own, l, c, d, i, u, es, as):
   match h:
     case Inl{Tuple{+e, +no}}:
       %Equal.sym(J.Entries(), as, es, e) : Made(bs, own, l, c, d, i, u, es, _)
@@ -773,7 +773,7 @@ def made.at(+bs: T.Blocks(), +own: Maybe<&2, T.Own>, +l: Nat, +c: Ss.Call, +d: S
 # (F.nested gives it from Entries.fine). c does not enter the frame of the own work: that is Jump.enters
 def jump(+bs: T.Blocks(), +own: Maybe<&2, T.Own>, +l: Nat, +c: Ss.Call, +d: Ss.Call, +i: Nat, +u: Fl.State, +es: J.Entries(), +xs: List<&2, T.Noted>, +as: J.Entries(), +ys: List<&2, T.Noted>, +hs: N.Halfs(), +t: Nt.Cell, +dd: Bool, +a: Nat, +o: Bool, +n: Lr.Nums, +ms: Lw.Marks(), +vs: List<&2, U32>,
   +v0: Mm.Buffers, +v: Mm.Buffers, +two: Nat, +cs: T.Cells, +s: T.Space, words: N.Task.words(own, c, Nt.Wd.ptr{t, dd, a, o}, es, xs, hs, v0, two, cs, s), +hole: {T.Call.is_own(own, c) == False{} : Bool}, +nest: F.Nest(es, T.Own.depth(own), T.Call.frames(c)), +fine: N.Noted.fine(xs, c, N.Entries.deep(es, T.Own.depth(own))),
-  +mw: Lw.Words(T.Cells.mem(cs), n, ms, v, 1, 0n), +ok: {Ss.Call.is_good(c) == True{} : Bool}, +far: Fr.Far(bs, i, u, Ss.Call.step(bs, c), d), +gd: {Ss.Call.is_good(d) == True{} : Bool}, h: Did(own, c, Nt.Wd.ptr{t, dd, a, o}, es, xs, as, ys, n, vs, v, two, s)) -> Made(bs, own, l, c, d, i, u, es, as):
+  +mw: Lw.Words(T.Cells.mem(cs), n, ms, v, 1, 0n), +ok: {Ss.Call.is_good(c) == True{} : Bool}, +far: Fr.Far(bs, i, u, Ss.Call.step(bs, c), d), +gd: T.Call.suits(bs, d), h: Did(own, c, Nt.Wd.ptr{t, dd, a, o}, es, xs, as, ys, n, vs, v, two, s)) -> Made(bs, own, l, c, d, i, u, es, as):
   made.at(bs, own, l, c, d, i, u, es, xs, as, ys, t, dd, a, o, n, ms, vs, v, two, cs, s, nest, up.of(xs, c, J.Entries.deep(es, T.Own.depth(own)), fine), at(own, c, Nt.Wd.ptr{t, dd, a, o}, es, xs, hs, v0, two, cs, s, hole, words), mw, ok, far, gd, h)
 
 # the other tasks and values do not count

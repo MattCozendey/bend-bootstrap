@@ -22,6 +22,7 @@ import ./lanes_tasks.bend as S
 import ./lanes_tasks_ways.bend as W
 import ./lanes_tasks_above.bend as B
 import ./lanes_tasks_entries.bend as E
+import ./lanes_there_gives.bend as Gv
 
 # A hop
 # -----
@@ -159,7 +160,7 @@ def comes.on(own: Maybe<&2, T.Own>, +bs: P.Bls(), +s: Fl.Step, +i: Nat, +u: Fl.S
 
 # A CALL GOES ON BY FLOW
 def goes.with(+bs: P.Bls(), +s: Fl.Step, +own: Maybe<&2, T.Own>, +l: Nat, +c: Ss.Call, +d: Ss.Call, +es: List<&2, T.Entry>, +i: Nat, +u: Fl.State, k: T.Task.fine(bs, s, T.Task{own, T.Hand.runs{l}, T.Point.call{c}, es}), +h: Jump(bs, i, u, Ss.Call.step(bs, c), d),
-  +g: {Ss.Call.is_good(d) == True{} : Bool}, o: S.Own.low(bs, own, c), w: S.Entries.low(es, S.Call.rest(bs, c))) -> T.Task.fine(bs, s, T.Task{own, T.Hand.runs{l}, T.Point.call{d}, es}):
+  +g: T.Call.suits(bs, d), o: S.Own.low(bs, own, c), w: S.Entries.low(es, S.Call.rest(bs, c))) -> T.Task.fine(bs, s, T.Task{own, T.Hand.runs{l}, T.Point.call{d}, es}):
   (a, (_, b)) = k
   (comes.on(own, bs, s, i, u, c, d, a, o, h), (g, E.entries.on(es, T.Own.depth(own), bs, T.Task.start(bs, s, own), T.Point.call{c}, T.Point.call{d}, S.Call.rest(bs, c), b, w,
     jump.zero(bs, i, u, Ss.Call.step(bs, c), d, S.Call.rest(bs, c), h, E.over.refl(S.Call.rest(bs, c))), jump.up(bs, i, u, Ss.Call.step(bs, c), d, S.Call.rest(bs, c), h, E.over.refl(S.Call.rest(bs, c))),
@@ -259,7 +260,7 @@ def waits.good(+bs: P.Bls(), +o: T.Offer, +r: Nc.Beside, +fs: P.Fs(), k: T.Offer
 def suits.good(p: T.Point, h: T.Hand, +bs: P.Bls(), k: T.Point.suits(bs, p, h)) -> Good(T.Point.stay(p)):
   match p h:
     case T.Point.call{+c} T.Hand.runs{_}:
-      good.frames(c, k)
+      good.frames(c, K.p2.fst({Ss.Call.is_good(c) == True{} : Bool}, T.There(bs, c), k))
     case T.Point.call{+c} T.Hand.parks{}:
       Empty.absurd(Good(T.Call.frames(c)), k)
     case T.Point.call{+c} T.Hand.leaves{_}:
@@ -287,7 +288,7 @@ def mid(es: List<&2, T.Entry>, +n: Nat, +bs: P.Bls(), +s: Fl.Step, +p: T.Point, 
 def new.with(o: T.Offer, +bs: P.Bls(), +s: Fl.Step, +id: Nat, +fs: P.Fs(), +l: Nat, a: T.Offer.fine(bs, o), g: Good(Con{T.Offer.frame(o), fs})) -> T.Task.fine(bs, s, T.Task.new(id, o, fs, l)):
   match o:
     case T.Offer{+f, +b}:
-      ((a, Inl{{==}}), (give.good(Fl.Val.opq{}, f, fs, {==}, g), Unit{}))
+      ((a, Inl{{==}}), (Gv.suits(bs, Fl.Val.opq{}, Con{f, fs}, give.good(Fl.Val.opq{}, f, fs, {==}, g)), Unit{}))
 
 def new.of(p: T.Phase, +bs: P.Bls(), +s0: Fl.Step, +s: Fl.Step, +q: T.Point, +id: Nat, +o: T.Offer, +fs: P.Fs(), +l: Nat, w: {S.Phase.is_self(p) == False{} : Bool}, +g: Good(T.Point.stay(q)), h: T.Entry.fine(bs, s0, q, T.Entry{id, o, p, fs})) -> T.Task.fine(bs, s, T.Task.new(id, o, fs, l)):
   match p:

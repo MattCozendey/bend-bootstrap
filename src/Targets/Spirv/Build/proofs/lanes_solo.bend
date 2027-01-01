@@ -217,8 +217,8 @@ def input.of(+p: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.
   (a, (n, (w, (y, r(True{})(B.Wants(x, n))(B.Inputs(x, n, rest))(z)(B.Served(w))(f)))))
 
 def pages.of(+p: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, +x: Maybe<&2, Nat>, r: Next(p, d, g, fx, s),
-  h: Sigma<U32, a => Sigma<U32, n => Sigma<Mm.Buffers, w => Gc.And(Gc.And(S.Yes(U32.is_lt(0, a)), B.Asked(u, a, n)), Gc.And({Sv.Spirv.grow(u, a, n, x, B.Driver.most(d)) == Some{w} : Maybe<&2, Mm.Buffers>}, B.Count.zero(w))) & Way(p, d, g, fx, s, True{}, o, xs, z, B.Served(w))>>>) ->
-  Sigma<U32, a => Sigma<U32, n => Sigma<Mm.Buffers, w => Gc.And(Gc.And(S.Yes(U32.is_lt(0, a)), B.Asked(u, a, n)), Gc.And({Sv.Spirv.grow(u, a, n, x, B.Driver.most(d)) == Some{w} : Maybe<&2, Mm.Buffers>}, B.Count.zero(w))) & B.Road(p, d, g, fx, s, True{}, o, xs, z, B.Served(w))>>>:
+  h: Sigma<U32, a => Sigma<U32, n => Sigma<Mm.Buffers, w => Gc.And(Gc.And(Gc.And(S.Yes(U32.is_lt(0, a)), B.Whole(u, a)), B.Asked(u, a, n)), Gc.And({Sv.Spirv.grow(u, a, n, x, B.Driver.most(d)) == Some{w} : Maybe<&2, Mm.Buffers>}, B.Count.zero(w))) & Way(p, d, g, fx, s, True{}, o, xs, z, B.Served(w))>>>) ->
+  Sigma<U32, a => Sigma<U32, n => Sigma<Mm.Buffers, w => Gc.And(Gc.And(Gc.And(S.Yes(U32.is_lt(0, a)), B.Whole(u, a)), B.Asked(u, a, n)), Gc.And({Sv.Spirv.grow(u, a, n, x, B.Driver.most(d)) == Some{w} : Maybe<&2, Mm.Buffers>}, B.Count.zero(w))) & B.Road(p, d, g, fx, s, True{}, o, xs, z, B.Served(w))>>>:
   (+a, (+n, (+w, (y, f)))) = h
   (a, (n, (w, (y, r(True{})(o)(xs)(z)(B.Served(w))(f)))))
 
@@ -246,8 +246,8 @@ def acts.loose(as: Tk.Acts(), +h: Bool, +e: {B.Acts.fine(as, True{}, h) == True{
       K.and.i(B.Act.fine(a, False{}, h), B.Acts.fine(rest, False{}, B.Act.hosts(a)), act.loose(a, h, K.and.l(B.Act.fine(a, True{}, h), B.Acts.fine(rest, True{}, B.Act.hosts(a)), e)), acts.loose(rest, B.Act.hosts(a), K.and.r(B.Act.fine(a, True{}, h), B.Acts.fine(rest, True{}, B.Act.hosts(a)), e)))
 
 def came.loose(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers, h: B.Came(True{}, g, fx, s, z, v)) -> B.Came(False{}, g, fx, s, z, v):
-  (st, (+z0, (+v0, ((pl, (+r, (+hs, (+e, t)))), a)))) = h
-  (st, (z0, (v0, ((pl, (r, (hs, (acts.loose(r, False{}, e), t)))), a))))
+  (st, (+z0, (+v0, ((pl, (+r, (+hs, ((+e, _), t)))), a)))) = h
+  (st, (z0, (v0, ((pl, (r, (hs, ((acts.loose(r, False{}, e), Unit{}), t)))), a))))
 
 def by.start(+p: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, h: At(p, d, g, fx, s, xs, z, u, 0n, B.Says.has{})) -> To(p, d, g, fx, s, xs, z, u, 0n, B.Says.has{}):
   match h:
