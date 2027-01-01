@@ -126,22 +126,28 @@ def step.eq(+us: Tr.Vs(), +m: Mm.Buffers, +r: Md.Rest, +most: U32, +h1: S.Vars.h
 # -------------------------------
 
 def guard.both(+q: Qr.Rule, +us: Tr.Vs(), +m: Mm.Buffers, +r: Md.Rest, +most: U32, +d: Md.Cfg, +h1: S.Vars.has(us, Ma.Run(), 1), h: Yes(Qr.Guard(q, Md.Cfg.on{us, m, 1n, r}, d, most))) ->
-  Yes((Mk.Sure.of(F.Sees(us, m, r, most), Mk.Two.of(F.Full(us, most)), Me.At(U32, F.Full(us, most), Ma.Pc(), 0)) && Mz.Touches.may(Qr.Rule.zo(q), T.Code.touches(Ma.Turn(), 0, 0, 0, F.Full(us, most), F.Sees(us, m, r, most)))) && Qr.Owns(F.Full(us, most), F.Sees(us, m, r, most))):
+  Yes((Mk.Sure.of(F.Sees(us, m, r, most), Mk.Two.of(F.Full(us, most)), Me.At(U32, F.Full(us, most), Ma.Pc(), 0)) && Qr.Mem.may(q, F.Full(us, most), F.Sees(us, m, r, most))) && Qr.Owns(F.Full(us, most), F.Sees(us, m, r, most))):
   +vs = F.Full(us, most)
   +z = F.Sees(us, m, r, most)
   +k = {(%h1 : Yes(Qr.Run.fine(_, Qr.Asks.fine(us, m), Qr.Vars.may(q, Mk.Chosen(us, m, r), vs, z), q, d)); h) : Yes(Qr.Vars.may(q, Mk.Chosen(us, m, r), vs, z) && Qr.Cfg.fine(q, d))}
   +k2 = {K.and.l(Qr.Vars.may(q, Mk.Chosen(us, m, r), vs, z), Qr.Cfg.fine(q, d), k) : Yes(Qr.Vars.may(q, Mk.Chosen(us, m, r), vs, z))}
-  K.and.r(Bool.not(Mk.Vars.mark(vs, z) && Mk.Chosen(us, m, r)), (Mk.Sure.of(z, Mk.Two.of(vs), Me.At(U32, vs, Ma.Pc(), 0)) && Mz.Touches.may(Qr.Rule.zo(q), T.Code.touches(Ma.Turn(), 0, 0, 0, vs, z))) && Qr.Owns(vs, z), k2)
+  K.and.r(Bool.not(Mk.Vars.mark(vs, z) && Mk.Chosen(us, m, r)), (Mk.Sure.of(z, Mk.Two.of(vs), Me.At(U32, vs, Ma.Pc(), 0)) && Qr.Mem.may(q, vs, z)) && Qr.Owns(vs, z), k2)
 
 def guard.may(+q: Qr.Rule, +us: Tr.Vs(), +m: Mm.Buffers, +r: Md.Rest, +most: U32, +d: Md.Cfg, +h1: S.Vars.has(us, Ma.Run(), 1), h: Yes(Qr.Guard(q, Md.Cfg.on{us, m, 1n, r}, d, most))) -> Yes(Mk.Sure.of(F.Sees(us, m, r, most), Mk.Two.of(F.Full(us, most)), Me.At(U32, F.Full(us, most), Ma.Pc(), 0))):
   +vs = F.Full(us, most)
   +z = F.Sees(us, m, r, most)
-  K.and.l(Mk.Sure.of(z, Mk.Two.of(vs), Me.At(U32, vs, Ma.Pc(), 0)), Mz.Touches.may(Qr.Rule.zo(q), T.Code.touches(Ma.Turn(), 0, 0, 0, vs, z)), K.and.l(Mk.Sure.of(z, Mk.Two.of(vs), Me.At(U32, vs, Ma.Pc(), 0)) && Mz.Touches.may(Qr.Rule.zo(q), T.Code.touches(Ma.Turn(), 0, 0, 0, vs, z)), Qr.Owns(vs, z), guard.both(q, us, m, r, most, d, h1, h)))
+  K.and.l(Mk.Sure.of(z, Mk.Two.of(vs), Me.At(U32, vs, Ma.Pc(), 0)), Qr.Mem.may(q, vs, z), K.and.l(Mk.Sure.of(z, Mk.Two.of(vs), Me.At(U32, vs, Ma.Pc(), 0)) && Qr.Mem.may(q, vs, z), Qr.Owns(vs, z), guard.both(q, us, m, r, most, d, h1, h)))
+
+# LEMMA: the turn goes to no function, or it is deep, or the machine ends there, or the rule lets it
+def guard.hops(+q: Qr.Rule, +us: Tr.Vs(), +m: Mm.Buffers, +r: Md.Rest, +most: U32, +d: Md.Cfg, +h1: S.Vars.has(us, Ma.Run(), 1), h: Yes(Qr.Guard(q, Md.Cfg.on{us, m, 1n, r}, d, most))) -> Yes(Qr.Hop.may(q, F.Full(us, most), F.Sees(us, m, r, most))):
+  +vs = F.Full(us, most)
+  +z = F.Sees(us, m, r, most)
+  K.and.r(Mz.Touches.may(Qr.Rule.zo(q), T.Code.touches(Ma.Turn(), 0, 0, 0, vs, z)), Qr.Hop.may(q, vs, z), K.and.r(Mk.Sure.of(z, Mk.Two.of(vs), Me.At(U32, vs, Ma.Pc(), 0)), Qr.Mem.may(q, vs, z), K.and.l(Mk.Sure.of(z, Mk.Two.of(vs), Me.At(U32, vs, Ma.Pc(), 0)) && Qr.Mem.may(q, vs, z), Qr.Owns(vs, z), guard.both(q, us, m, r, most, d, h1, h))))
 
 def guard.owns(+q: Qr.Rule, +us: Tr.Vs(), +m: Mm.Buffers, +r: Md.Rest, +most: U32, +d: Md.Cfg, +h1: S.Vars.has(us, Ma.Run(), 1), h: Yes(Qr.Guard(q, Md.Cfg.on{us, m, 1n, r}, d, most))) -> Yes(Qr.Owns(F.Full(us, most), F.Sees(us, m, r, most))):
   +vs = F.Full(us, most)
   +z = F.Sees(us, m, r, most)
-  K.and.r(Mk.Sure.of(z, Mk.Two.of(vs), Me.At(U32, vs, Ma.Pc(), 0)) && Mz.Touches.may(Qr.Rule.zo(q), T.Code.touches(Ma.Turn(), 0, 0, 0, vs, z)), Qr.Owns(vs, z), guard.both(q, us, m, r, most, d, h1, h))
+  K.and.r(Mk.Sure.of(z, Mk.Two.of(vs), Me.At(U32, vs, Ma.Pc(), 0)) && Qr.Mem.may(q, vs, z), Qr.Owns(vs, z), guard.both(q, us, m, r, most, d, h1, h))
 
 def guard.counts(+q: Qr.Rule, +us: Tr.Vs(), +m: Mm.Buffers, +r: Md.Rest, +most: U32, +d: Md.Cfg, +h1: S.Vars.has(us, Ma.Run(), 1), h: Yes(Qr.Guard(q, Md.Cfg.on{us, m, 1n, r}, d, most))) -> Yes(Qr.Counts(F.Full(us, most), F.Sees(us, m, r, most))):
   +vs = F.Full(us, most)

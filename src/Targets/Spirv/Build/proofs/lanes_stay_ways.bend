@@ -146,18 +146,24 @@ def Mine(h: S.Hand, +l: Nat) -> Data:
     case S.Hand.left{}:
       Empty
 
-# the same work, with entries that were there
+# the same work, with the offers that were there, or none. An offer may be given to another lane now
 def Again(t: S.Task, x: S.Task) -> Data:
   match t x:
     case S.Task{+own, _, _, +es} S.Task{+own2, _, _, +fs}:
-      Gc.And({own2 == own : Maybe<&2, S.Own>}, Gc.Alt({fs == es : List<&2, S.Entry>}, {fs == Nil{} : List<&2, S.Entry>}))
+      Gc.And({own2 == own : Maybe<&2, S.Own>}, Gc.Alt({S.Entries.ids(fs) == S.Entries.ids(es) : List<&2, Nat>}, {fs == Nil{} : List<&2, S.Entry>}))
+
+# the lane l said that it goes, and now it has gone: the task is left as it was
+def Gave(t: S.Task, +l: Nat, +x: S.Task) -> Data:
+  match t:
+    case S.Task{+own, +h, +p, +es}:
+      Gc.And({h == S.Hand.leaves{l} : S.Hand}, {x == S.Task{own, S.Hand.left{}, p, es} : S.Task})
 
 def Handed.one(ts: Tasks(), +l: Nat, +x: S.Task) -> Data:
   match ts:
     case Nil{}:
       Empty
     case Con{+t, rest}:
-      Gc.Alt(Gc.And(Mine(Tl.Task.hand(t), l), Gc.And(Mine(Tl.Task.hand(x), l), Again(t, x))), Handed.one(rest, l, x))
+      Gc.Alt(Gc.Alt(Gc.And(Mine(Tl.Task.hand(t), l), Gc.And(Mine(Tl.Task.hand(x), l), Again(t, x))), Gave(t, l, x)), Handed.one(rest, l, x))
 
 def Handed(us: Tasks(), +l: Nat, +ts: Tasks()) -> Data:
   match us:
