@@ -193,3 +193,121 @@ def bond(+ps: O.Ps(), +old: Nat, +two: Nat, +a: U32, +k: U32, +tt: Nat, +w: Mm.B
       ((o, p2), ((Equal.trans(MB(), Mm.Buffers.at(t2, 2), Mm.Buffers.at(g, 2), Mm.Buffers.at(u, 2), Gh.keep(ps, g, t2, 2, o, {==}, p2), Gh.both(Act(a, k), tt, w, v, d, e, 2, {==}, {==}, Bo.same.at(ps, w, t, v, 2, {==}, o, p, e2))), grown(ps, old, a, k, tt, w, d, e, v, t, t2, h, gr, o, p2, eu, m)),
         ((Equal.trans(MB(), Mm.Buffers.at(t2, 3), Mm.Buffers.at(g, 3), Mm.Buffers.at(u, 3), Gh.keep(ps, g, t2, 3, o, {==}, p2), Gh.both(Act(a, k), tt, w, v, d, e, 3, {==}, {==}, Bo.same.at(ps, w, t, v, 3, {==}, o, p, e3))), words(Nat.sub(Sl.Slice.links(two), 16n), 16n, a, k, tt, w, v, d, e, t, t2, links.fit(two, fs), {==}, b, z1, z2, ws)),
           words(4n, Nat.add(Sl.Slice.links(two), 96n), a, k, tt, w, v, d, e, t, t2, scan.fit(two, fs), scan.far(two), b, z1, z2, sc))))
+
+# The notes can be put on g
+# -------------------------
+
+def wider(+a: U32, +k: U32, +tt: Nat, +w: Mm.Buffers, +d: Mm.Buffer, +e: Mm.Buffer, +dw: {Mm.Buffers.at(w, 1) == Some{d} : MB()}, +le: Gc.Le(U32.to_nat(Mm.Buffer.size(d)), U32.to_nat(Mm.Buffer.size(e)))) -> Gh.Wider(w, B.G(a, k, tt, w, d, e)):
+  (Mm.Buffer.size(d), (Mm.Buffer.size(e), ((B.size.d(w, d, dw), B.size.one(a, k, tt, w, d, e)), le)))
+
+def went.put(+ps: O.Ps(), +old: Nat, +two: Nat, +a: U32, +k: U32, +tt: Nat, +w: Mm.Buffers, +d: Mm.Buffer, +e: Mm.Buffer, +v: Mm.Buffers, +t: Mm.Buffers, +la: Bool, +next: Bool, +fs: S.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), +gr: Q.Grows(v, Up(a, k, tt, v), 1), +b: Both(a, k, w, v), +o: Gh.Ones(ps), +p: {O.Puts(ps, w) == Some{t} : O.Ms()}, +m: Bo.Two(w, Up(a, k, tt, v), d, e), +x: Bo.Bond(ps, old, two, w, t, v), +ah: Ahead(two, w, B.G(a, k, tt, w, d, e), la, next), +un: N.Unread(next, B.G(a, k, tt, w, d, e), Up(a, k, tt, v)),
+  c: Gh.Puts.some(ps, B.G(a, k, tt, w, d, e))) -> Went(ps, old, two, Act(a, k), tt, w, t, v, la, next):
+  match m c:
+    case Tuple{Tuple{+dw, +eu}, +y} Tuple{+t2, +p2}:
+      +h = {((dw, eu), (y, (o, (p, p2)))) : Wk.Mem(ps, Act(a, k), tt, w, d, e, Up(a, k, tt, v), t, t2)}
+      (d, (e, (t2, (ah, ((status(a, k, tt, two, w, v, d, e, b), un), (h, bond(ps, old, two, a, k, tt, w, d, e, v, t, t2, fs, h, gr, b, p2, eu, x)))))))
+
+# LEMMA
+def went(+ps: O.Ps(), +old: Nat, +two: Nat, +a: U32, +k: U32, +tt: Nat, +w: Mm.Buffers, +d: Mm.Buffer, +e: Mm.Buffer, +v: Mm.Buffers, +t: Mm.Buffers, +la: Bool, +next: Bool, +fs: S.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), +gr: Q.Grows(v, Up(a, k, tt, v), 1), +b: Both(a, k, w, v), +ah: Ahead(two, w, B.G(a, k, tt, w, d, e), la, next), +un: N.Unread(next, B.G(a, k, tt, w, d, e), Up(a, k, tt, v)), m: Bo.Two(w, Up(a, k, tt, v), d, e), x: Bo.Bond(ps, old, two, w, t, v)) -> Went(ps, old, two, Act(a, k), tt, w, t, v, la, next):
+  match m x:
+    case Tuple{Tuple{+dw, +eu}, Tuple{+sh, +le}} Tuple{Tuple{+o, +p}, +y}:
+      went.put(ps, old, two, a, k, tt, w, d, e, v, t, la, next, fs, gr, b, o, p, ((dw, eu), (sh, le)), ((o, p), y), ah, un, Gh.can(ps, w, B.G(a, k, tt, w, d, e), t, o, wider(a, k, tt, w, d, e, dw, le), p))
+
+# The program asked
+# -----------------
+
+def Said(+a: U32, +k: U32, +tt: Nat, +two: Nat, +w: Mm.Buffers, +v: Mm.Buffers, +d: Mm.Buffer, +e: Mm.Buffer) -> Data:
+  Gc.And(Gc.And(H.Fine(v, Act(a, k)), Bo.Two(w, Up(a, k, tt, v), d, e)), Gc.And(Gc.And(S.Control.is(v, 3, a), S.Link.is(v, two, G.At.asks(), a)), N.Pages.more(v, a, k)))
+
+def lane.has(+two: Nat, +v: Mm.Buffers, +x: U32, +fs: S.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), h: S.Link.is(v, two, G.At.asks(), x)) -> H.Has(v, 38):
+  Bo.lane.has(two, v, x, 38n, fs, K.le.trans(38n, Bo.far.at(two), Nat.add(Sl.Slice.links(two), 123n), Bo.first.le(two), Bo.far.le(two)), h)
+
+# no fewer than before
+def more.le(+w: Mm.Buffers, +a: U32, +k: U32, m: N.Pages.more(w, a, k)) -> Hp.Ex(U32, p => Gc.And(N.Pages.are(w, a, p), S.Yes(U32.is_le(p, k)))):
+  match m:
+    case Tuple{_, Tuple{+p, Tuple{_, Tuple{x, Inl{e}}}}}:
+      (p, (x, (%e : S.Yes(U32.is_le(p, _)); %Equal.sym(Bool, U32.is_le(p, p), Nat.is_le(U32.to_nat(p), U32.to_nat(p)), Na.le.to(p, p)) : S.Yes(_); K.le.refl(U32.to_nat(p)))))
+    case Tuple{+y, Tuple{+p, Tuple{_, Tuple{x, Inr{l}}}}}:
+      (p, (x, (%Equal.sym(Bool, U32.is_le(p, k), Nat.is_le(U32.to_nat(p), U32.to_nat(k)), Na.le.to(p, k)) : S.Yes(_); K.le.trans(U32.to_nat(p), Nat.add(U32.to_nat(p), U32.to_nat(y)), U32.to_nat(k), K.le.add(U32.to_nat(p), U32.to_nat(y)), l))))
+
+def step.one(+k: U32, +tt: Nat, +two: Nat, +w: Mm.Buffers, +d: Mm.Buffer, +e: Mm.Buffer, +fs: S.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), +h: B.Here(1, k, two, w, d, e), +as: B.Asked(1, k, w), +se: {Mm.Buffer.size(e) == U32.mul(k, 16384) : U32}, x: Hp.Ex(U32, p => Gc.And(N.Pages.are(w, 1, p), S.Yes(U32.is_le(p, k))))) -> B.Step(1, k, tt, two, w, d, e):
+  match x:
+    case Tuple{+p, Tuple{+pw, +lp}}:
+      B.one(k, tt, two, w, d, e, p, fs, h, as, se, pw, lp)
+
+def step.two(+k: U32, +tt: Nat, +two: Nat, +w: Mm.Buffers, +d: Mm.Buffer, +e: Mm.Buffer, +fs: S.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), +h: B.Here(2, k, two, w, d, e), +w0: S.Control.is(w, 0, 4), +w3: S.Control.is(w, 3, 2), +m: N.Pages.more(w, 2, k), +dw: {Mm.Buffers.at(w, 1) == Some{d} : MB()}, +se: {Mm.Buffer.size(e) == Mm.Buffer.size(d) : U32}, x: Hp.Ex(U32, p => N.Pages.are(w, 1, p))) -> B.Step(2, k, tt, two, w, d, e):
+  match x:
+    case Tuple{+p, +pw}:
+      B.two(k, tt, two, w, d, e, p, fs, h, Inr{(w0, (w3, m))}, w0, w3, dw, se, pw)
+
+def ahead(+two: Nat, +w: Mm.Buffers, +g: Mm.Buffers, +la: Bool, +next: Bool, n: N.Break.next(la, w, g, next), s: Gc.And(N.Break.puts(w, g, two), N.Served(0n, w, g))) -> Ahead(two, w, g, la, next):
+  match s:
+    case Tuple{p, v}:
+      (p, (n, v))
+
+# what every question brings: k is a count, and the buffers of the lane are whole
+def Here(+ps: O.Ps(), +old: Nat, +two: Nat, +k: U32, +w: Mm.Buffers, +t: Mm.Buffers, +v: Mm.Buffers) -> Data:
+  Gc.And(Gc.And(S.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), Bo.Bond(ps, old, two, w, t, v)), Gc.And(S.Yes(U32.is_lt(k, 65536)), Gc.And(H.Whole(v, 1), H.Whole(v, 2))))
+
+def said.one(+ps: O.Ps(), +old: Nat, +two: Nat, +k: U32, +tt: Nat, +w: Mm.Buffers, +d: Mm.Buffer, +e: Mm.Buffer, +v: Mm.Buffers, +t: Mm.Buffers, +la: Bool, +v0: S.Control.is(v, 0, 4), +v5: S.Control.is(v, 5, 0), +s5: Bo.Same5(w, v), +gr: Q.Grows(v, Up(1, k, tt, v), 1), z: Here(ps, old, two, k, w, t, v), y: Said(1, k, tt, two, w, v, d, e)) -> Went(ps, old, two, Act(1, k), tt, w, t, v, la, True{}):
+  match z y:
+    case Tuple{Tuple{+fs, +x}, Tuple{+lk, Tuple{_, +h2}}} Tuple{Tuple{+f, Tuple{Tuple{+dw, +eu}, +y}}, Tuple{Tuple{+v3, +as}, +m}}:
+      +tw = {((dw, eu), y) : Bo.Two(w, Up(1, k, tt, v), d, e)}
+      +hv = {lane.has(two, v, 1, fs, as) : H.Has(v, 38)}
+      +q = {Bo.asked.said(ps, old, two, w, t, v, 1, k, Inl{{==}}, x, v0, v3, m, s5) : Gc.And(S.Control.is(w, 0, 4), Gc.And(S.Control.is(w, 3, 1), N.Pages.more(w, 1, k)))}
+      +b = {(Inl{{==}}, ((Bo.fine(ps, old, two, w, t, v, 1, k, x, f), f), (Bo.walk.has(ps, old, two, w, t, v, 1, fs, x, as), hv))) : Both(1, k, w, v)}
+      went(ps, old, two, 1, k, tt, w, d, e, v, t, la, True{}, fs, gr, b,
+        ahead(two, w, B.G(1, k, tt, w, d, e), la, True{}, B.next.said(la, w, B.G(1, k, tt, w, d, e), K.p2.fst(S.Control.is(w, 0, 4), Gc.And(S.Control.is(w, 3, 1), N.Pages.more(w, 1, k)), q)),
+          step.one(k, tt, two, w, d, e, fs, Bo.here(ps, old, two, w, t, v, Up(1, k, tt, v), 1, k, 1, d, e, fs, x, Inl{{==}}, f, lk, h2, as, tw), Inr{q}, Bo.new.one(k, tt, v, e, f, B.has.le(v, 4n, 38n, {==}, {==}, {==}, hv), eu),
+            more.le(w, 1, k, K.p2.snd(S.Control.is(w, 3, 1), N.Pages.more(w, 1, k), K.p2.snd(S.Control.is(w, 0, 4), Gc.And(S.Control.is(w, 3, 1), N.Pages.more(w, 1, k)), q))))),
+        unread(1, k, tt, w, v, d, e, Bo.word.three(w, v, s5), v5, b), tw, x)
+
+def walk.pages(+ps: O.Ps(), +old: Nat, +two: Nat, +w: Mm.Buffers, +t: Mm.Buffers, +v: Mm.Buffers, +x: Bo.Bond(ps, old, two, w, t, v), h: Hp.Ex(U32, p => N.Pages.are(v, 1, p))) -> Hp.Ex(U32, p => N.Pages.are(w, 1, p)):
+  match h:
+    case Tuple{+p, +pv}:
+      (p, Bo.are(ps, old, two, w, t, v, 1, p, Inl{{==}}, x, pv))
+
+def said.two(+ps: O.Ps(), +old: Nat, +two: Nat, +k: U32, +tt: Nat, +w: Mm.Buffers, +d: Mm.Buffer, +e: Mm.Buffer, +v: Mm.Buffers, +t: Mm.Buffers, +la: Bool, +v0: S.Control.is(v, 0, 4), +v5: S.Control.is(v, 5, 0), +s5: Bo.Same5(w, v), +gr: Q.Grows(v, Up(2, k, tt, v), 1), z: Here(ps, old, two, k, w, t, v), y: Said(2, k, tt, two, w, v, d, e)) -> Went(ps, old, two, Act(2, k), tt, w, t, v, la, True{}):
+  match z y:
+    case Tuple{Tuple{+fs, +x}, Tuple{+lk, Tuple{+h1, +h2}}} Tuple{Tuple{+f, Tuple{Tuple{+dw, +eu}, +y}}, Tuple{Tuple{+v3, +as}, +m}}:
+      +tw = {((dw, eu), y) : Bo.Two(w, Up(2, k, tt, v), d, e)}
+      +hv = {lane.has(two, v, 2, fs, as) : H.Has(v, 38)}
+      +q = {Bo.asked.said(ps, old, two, w, t, v, 2, k, Inr{{==}}, x, v0, v3, m, s5) : Gc.And(S.Control.is(w, 0, 4), Gc.And(S.Control.is(w, 3, 2), N.Pages.more(w, 2, k)))}
+      +q0 = {K.p2.fst(S.Control.is(w, 0, 4), Gc.And(S.Control.is(w, 3, 2), N.Pages.more(w, 2, k)), q) : S.Control.is(w, 0, 4)}
+      +q1 = {K.p2.snd(S.Control.is(w, 0, 4), Gc.And(S.Control.is(w, 3, 2), N.Pages.more(w, 2, k)), q) : Gc.And(S.Control.is(w, 3, 2), N.Pages.more(w, 2, k))}
+      +b = {(Inr{{==}}, ((Bo.fine(ps, old, two, w, t, v, 2, k, x, f), f), (Bo.walk.has(ps, old, two, w, t, v, 2, fs, x, as), hv))) : Both(2, k, w, v)}
+      went(ps, old, two, 2, k, tt, w, d, e, v, t, la, True{}, fs, gr, b,
+        ahead(two, w, B.G(2, k, tt, w, d, e), la, True{}, B.next.said(la, w, B.G(2, k, tt, w, d, e), q0),
+          step.two(k, tt, two, w, d, e, fs, Bo.here(ps, old, two, w, t, v, Up(2, k, tt, v), 2, k, 2, d, e, fs, x, Inr{{==}}, f, lk, h2, as, tw), q0, K.p2.fst(S.Control.is(w, 3, 2), N.Pages.more(w, 2, k), q1), K.p2.snd(S.Control.is(w, 3, 2), N.Pages.more(w, 2, k), q1), dw, Bo.new.two(ps, old, two, w, t, k, tt, v, d, e, x, dw, eu),
+            walk.pages(ps, old, two, w, t, v, x, Bo.whole.pages(v, 1, h1)))),
+        unread(2, k, tt, w, v, d, e, Bo.word.three(w, v, s5), v5, b), tw, x)
+
+# LEMMA: the answer to the program
+def said.of(+a: U32, +ps: O.Ps(), +old: Nat, +two: Nat, +k: U32, +tt: Nat, +w: Mm.Buffers, +d: Mm.Buffer, +e: Mm.Buffer, +v: Mm.Buffers, +t: Mm.Buffers, +la: Bool, pa: H.Place(a), +v0: S.Control.is(v, 0, 4), +v5: S.Control.is(v, 5, 0), +s5: Bo.Same5(w, v), +gr: Q.Grows(v, Up(a, k, tt, v), 1), +z: Here(ps, old, two, k, w, t, v), +y: Said(a, k, tt, two, w, v, d, e)) -> Went(ps, old, two, Act(a, k), tt, w, t, v, la, True{}):
+  match pa:
+    case Inl{+q}:
+      %Equal.sym(U32, a, 1, q) : Went(ps, old, two, Act(_, k), tt, w, t, v, la, True{})
+      said.one(ps, old, two, k, tt, w, d, e, v, t, la, v0, v5, s5, (%q : Q.Grows(v, Up(_, k, tt, v), 1); gr), z, (%q : Said(_, k, tt, two, w, v, d, e); y))
+    case Inr{+q}:
+      %Equal.sym(U32, a, 2, q) : Went(ps, old, two, Act(_, k), tt, w, t, v, la, True{})
+      said.two(ps, old, two, k, tt, w, d, e, v, t, la, v0, v5, s5, (%q : Q.Grows(v, Up(_, k, tt, v), 1); gr), z, (%q : Said(_, k, tt, two, w, v, d, e); y))
+
+# The lane asked for itself
+# -------------------------
+
+def lt.le(+p: U32, +k: U32, h: S.Yes(U32.is_lt(p, k))) -> S.Yes(U32.is_le(p, k)):
+  %Equal.sym(Bool, U32.is_le(p, k), Nat.is_le(U32.to_nat(p), U32.to_nat(k)), Na.le.to(p, k)) : S.Yes(_)
+  K.lt.weak(U32.to_nat(p), U32.to_nat(k), (%Na.lt.to(p, k) : S.Yes(_); h))
+
+# LEMMA: then the walk asks for nothing, and has more pages in the next step
+def more.of(+ps: O.Ps(), +old: Nat, +two: Nat, +k: U32, +tt: Nat, +w: Mm.Buffers, +d: Mm.Buffer, +e: Mm.Buffer, +v: Mm.Buffers, +t: Mm.Buffers, +f: H.Fine(v, Act(1, k)), +as: S.Link.is(v, two, G.At.asks(), 0), +w0: S.Control.is(w, 0, 0), +gr: Q.Grows(v, Up(1, k, tt, v), 1), z: Here(ps, old, two, k, w, t, v), y: Bo.Two(w, Up(1, k, tt, v), d, e), q: Hp.Ex(U32, p => Gc.And(N.Pages.are(v, 1, p), S.Yes(U32.is_lt(p, k))))) -> Went(ps, old, two, Act(1, k), tt, w, t, v, False{}, False{}):
+  match z y q:
+    case Tuple{Tuple{+fs, +x}, Tuple{+lk, Tuple{_, +h2}}} Tuple{Tuple{+dw, +eu}, +y} Tuple{+p, Tuple{+pv, +lt}}:
+      +tw = {((dw, eu), y) : Bo.Two(w, Up(1, k, tt, v), d, e)}
+      +hv = {lane.has(two, v, 0, fs, as) : H.Has(v, 38)}
+      +b = {(Inl{{==}}, ((Bo.fine(ps, old, two, w, t, v, 1, k, x, f), f), (Bo.walk.has(ps, old, two, w, t, v, 0, fs, x, as), hv))) : Both(1, k, w, v)}
+      +se = {Bo.new.one(k, tt, v, e, f, B.has.le(v, 4n, 38n, {==}, {==}, {==}, hv), eu) : {Mm.Buffer.size(e) == U32.mul(k, 16384) : U32}}
+      +pw = {Bo.are(ps, old, two, w, t, v, 1, p, Inl{{==}}, x, pv) : N.Pages.are(w, 1, p)}
+      went(ps, old, two, 1, k, tt, w, d, e, v, t, False{}, False{}, fs, gr, b,
+        ahead(two, w, B.G(1, k, tt, w, d, e), False{}, False{}, B.next.more(k, tt, w, d, e, p, w0, lk, se, pw, lt), B.one(k, tt, two, w, d, e, p, fs, Bo.here(ps, old, two, w, t, v, Up(1, k, tt, v), 1, k, 0, d, e, fs, x, Inl{{==}}, f, lk, h2, as, tw), Inl{w0}, se, pw, lt.le(p, k, lt))),
+        Inl{{==}}, tw, x)
