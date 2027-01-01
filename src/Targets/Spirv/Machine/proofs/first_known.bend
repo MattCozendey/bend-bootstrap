@@ -61,6 +61,10 @@ def Num(+d: U32) -> Kn.Fact:
 def Bit(b: Bool) -> U32:
   Bool.pick(U32, b, 1, 0)
 
+# its mode
+def Md(q: Bool) -> U32:
+  Bool.pick(U32, q, G.Mode.new(), G.Mode.none())
+
 # The start
 # ---------
 
@@ -69,14 +73,14 @@ def Start.vars() -> List<&2, Kn.Var>:
 
 # b: the bank that it reads. q: the mode
 def Start.cells(+b: Bool, +q: Bool) -> List<&2, Kn.Cell>:
-  [Link(48, Num(Bit(b))), Link(44, Num(0)), Link(45, Num(0)), Link(104, Num(0)), Link(20, Num(0)), Link(21, Num(0)), Link(49, Num(Bit(q))), Link(119, Num(0)), Link(124, Num(0)), Link(123, Kn.Fact.one{Nil{}, [0, 1, 2]})]
+  [Link(48, Num(Bit(b))), Link(44, Num(0)), Link(45, Num(0)), Link(104, Num(0)), Link(20, Num(0)), Link(21, Num(0)), Link(49, Num(Md(q))), Link(119, Num(0)), Link(124, Num(0)), Link(123, Kn.Fact.one{Nil{}, [0, 1, 2]})]
 
 def Start.env(+b: Bool, +q: Bool) -> Kn.Env:
   Kn.Env{Start.vars(), Start.cells(b, q)}
 
 # what is known before the decision
 def Decide.vars(+b: Bool, +q: Bool) -> List<&2, Kn.Var>:
-  [Kn.Var{G.On(), Num(1)}, Kn.Var{Ma.Run(), Num(1)}, Kn.Var{G.Stage(), Num(9)}, Kn.Var{G.Rel(), Ik.Sym(2)}, Kn.Var{Ma.Two(), Ik.Sym(5)}, Kn.Var{G.Bank(), Num(Bit(b))}, Kn.Var{G.Mode(), Num(Bit(q))}, Kn.Var{G.Base(), Num(0)}, Kn.Var{G.Me(), Num(0)}, Kn.Var{G.Fail(), Num(0)}, Kn.Var{G.Goes(), Num(0)}, Kn.Var{G.Again(), Num(0)}, Kn.Var{G.Late.var(), Num(0)}, Kn.Var{G.Wish(), Num(0)}, Kn.Var{G.Flat(), Num(0)}, Kn.Var{G.T2(), Num(0)}, Kn.Var{G.U0(), Num(0)}, Kn.Var{G.FL(), Num(0)}, Kn.Var{G.FH(), Num(0)}, Kn.Var{G.Watch(), Num(0)}, Kn.Var{G.Fc(), Num(0)}, Kn.Var{G.Ent(), Num(0)}, Kn.Var{G.Aside(), Num(0)}, Kn.Var{G.Join(), Num(0)}, Kn.Var{G.Ripe(), Num(0)}, Kn.Var{G.T(), Num(0)}, Kn.Var{G.Turns(), Kn.Fact.none{}}, Kn.Var{G.Vars(), Kn.Fact.none{}}, Kn.Var{G.J(), Kn.Fact.none{}}, Kn.Var{G.CH(), Kn.Fact.none{}}, Kn.Var{G.KL(), Kn.Fact.none{}}, Kn.Var{G.KH(), Kn.Fact.none{}}]
+  [Kn.Var{G.On(), Num(1)}, Kn.Var{Ma.Run(), Num(1)}, Kn.Var{G.Stage(), Num(9)}, Kn.Var{G.Rel(), Ik.Sym(2)}, Kn.Var{Ma.Two(), Ik.Sym(5)}, Kn.Var{G.Bank(), Num(Bit(b))}, Kn.Var{G.Mode(), Num(Md(q))}, Kn.Var{G.Base(), Num(0)}, Kn.Var{G.Me(), Num(0)}, Kn.Var{G.Fail(), Num(0)}, Kn.Var{G.Goes(), Num(0)}, Kn.Var{G.Again(), Num(0)}, Kn.Var{G.Late.var(), Num(0)}, Kn.Var{G.Wish(), Num(0)}, Kn.Var{G.Flat(), Num(0)}, Kn.Var{G.T2(), Num(0)}, Kn.Var{G.U0(), Num(0)}, Kn.Var{G.FL(), Num(0)}, Kn.Var{G.FH(), Num(0)}, Kn.Var{G.Watch(), Num(0)}, Kn.Var{G.Fc(), Num(0)}, Kn.Var{G.Ent(), Num(0)}, Kn.Var{G.Aside(), Num(0)}, Kn.Var{G.Join(), Num(0)}, Kn.Var{G.Ripe(), Num(0)}, Kn.Var{G.T(), Num(0)}, Kn.Var{G.Turns(), Kn.Fact.none{}}, Kn.Var{G.Vars(), Kn.Fact.none{}}, Kn.Var{G.J(), Kn.Fact.none{}}, Kn.Var{G.CH(), Kn.Fact.none{}}, Kn.Var{G.KL(), Kn.Fact.none{}}, Kn.Var{G.KH(), Kn.Fact.none{}}]
 
 def Decide.env(+b: Bool, +q: Bool) -> Kn.Env:
   Kn.Env{Decide.vars(b, q), Start.cells(b, q)}
