@@ -54,8 +54,8 @@ def heads(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: N
       +t = {N.Turn{g, q, s, r, e, wd} : N.Turn}
       +fk = Mo.Fake(l, ds, ts)
       +mb = {Rj.boards.miss(ls, mi) : Re.Links.boards(ls)}
-      (Rj.echo(l, g, q, s, r, e, wd, Nil{}, ls, Nil{}, cs, cs2, u, w, st, fk, said, hw, hr, mb, Mo.echo.old(l, ds, ts, t, N.Prog.two(g), u, N.Cells.notes(cs), said, od, ec)),
-        Ot.buts()(g)(q)(s)(r)(e)(wd)(l)(Nil{})(ls)(Nil{})(cs)(cs2)(u)(w)(st)(Nat.sub(N.Lanes.most(), 1n))(fk)(said)(1n+l)(p)(k)(c)(m)(pi)(cl)({==})(K.le.refl(1n+l))(hw)(re)(Unit{})(over)(hr)(mb)(Mo.lanes(Nat.sub(N.Lanes.most(), 1n), l, ds, ts, t, g, e, 1n+l, said, cs, u, p, k, c, od, la)))
+      (Rj.echo(l, g, q, s, r, e, wd, Nil{}, ls, Nil{}, cs, cs2, u, w, st, fk, said, hw, hr, mb, re, Unit{}, Mo.echo.old(l, ds, ts, t, N.Prog.two(g), u, N.Cells.notes(cs), said, od, ec)),
+        Ot.buts()(g)(q)(s)(r)(e)(wd)(l)(Nil{})(ls)(Nil{})(cs)(cs2)(u)(w)(st)(Nat.sub(N.Lanes.most(), 1n))(fk)(said)(1n+l)(p)(k)(c)(m)(pi)(cl)({==})(K.le.refl(1n+l))(hw)(re)(Unit{})(Unit{})(over)(hr)(mb)(Mo.lanes(Nat.sub(N.Lanes.most(), 1n), l, ds, ts, t, g, e, 1n+l, said, cs, u, p, k, c, od, la)))
 
 def dones(+nr: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +a: S.All, +cs: S.Cells, +u: Mm.Buffers, +m: U32, +p: U32, +k: U32, +c: U32, h: Al.Body.but(nr, N.Turn{g, q, s, r, e, wd}, l, a, cs, u, m, p, k, c)) -> N.Done.mode(N.All.tasks(a), m):
   match h:
@@ -76,7 +76,7 @@ def on.turn(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w
   +a = {S.All{Mt.At(xs, l, ow, cl, es, ys), ss, ck} : S.All}
   on.join(i, g, q, s, r, e, wd, l, w0, xs, ys, ow, cl, es, ds, ss, ck, ls, cs, cs2, u, w, p, k, c, nw, on, own, slot, dones(Some{i}, g, q, s, r, e, wd, l, a, cs, u, G.Mode.many(), p, k, c, h),
     heads(g, q, s, r, e, wd, l, ls, ds, Mt.At(xs, l, ow, cl, es, ys), S.Said.ids(ss), cs, cs2, u, w, G.Mode.many(), p, k, c, hw, hr, st, mi, over, re, pi, kl, od, heads.in(Some{i}, g, q, s, r, e, wd, l, a, cs, u, G.Mode.many(), p, k, c, h)),
-    Rj.rest.but()(Some{i})(g)(q)(s)(r)(e)(wd)(l)(Nil{})(ls)(Nil{})(cs)(cs2)(u)(w)(a)(w0)(G.Mode.many())(p)(k)(c)(hw)(h0)(hr)(st)(mi)(ba)(over)((Unit{}, (Unit{}, (Unit{}, (Unit{}, Unit{})))))(n1)(n2)(tn)(gr)(ar)(ch)(h)(rd))
+    Rj.rest.but()(Some{i})(g)(q)(s)(r)(e)(wd)(l)(Nil{})(ls)(Nil{})(cs)(cs2)(u)(w)(a)(w0)(G.Mode.many())(p)(k)(c)(hw)(h0)(hr)(st)(mi)(ba)(over)((Unit{}, ((Unit{}, Unit{}), (Unit{}, (Unit{}, Unit{})))))(n1)(n2)(tn)(gr)(ar)(ch)(h)(rd))
 
 # LEMMA. w0: the turns that were there; the epoch is in the mode many
 def on(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +w0: Nat, +xs: Mt.Ts(), +ys: Mt.Ts(), +ow: Maybe<&2, S.Own>, +cl: Ss.Call, +es: Mo.Es(), +ds: Mo.Es(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +ls: List<&2, U32>, +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +p: U32, +k: U32, +c: U32,

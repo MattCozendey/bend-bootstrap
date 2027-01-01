@@ -241,7 +241,7 @@ def buts(+q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +g: N.Prog, +j: Na
       (cells(g, l, rs, ls, gone, cs, cs2, u, w, st, re, to, tn, Rj.after(g, l, rs, ls, gone, cs, cs2, u, w, st)),
         (Tw.owned(None{}, g, q, s, r, e, wd, l, rs, ls, gone, cs, cs2, u, w, st, S.Tasks.rest(ts), 1n+l, sd, hw, hr, owned(S.Tasks.rest(ts), l, help(a, on)), mi, (m, (p, (k, (c, (rp, pi))))), re, harmless(rs, l, u, ts, own(rs, l, a, u, N.Turn{g, q, s, r, e, wd}, w, rr)), tsk),
           (Rj.records(g, l, rs, ls, gone, cs, cs2, u, w, q, s, r, e, wd, a, st, hw, hr, mb, over, re, rr, n1, n2, sa, rc),
-            ((Rj.echo(l, g, q, s, r, e, wd, rs, ls, gone, cs, cs2, u, w, st, ts, sd, hw, hr, mb, ec), Rj.lanes(g, l, rs, ls, gone, cs, cs2, u, w, q, s, r, e, wd, a, m, p, k, c, st, hw, hr, mb, over, re, rr, pi, cl, la)),
+            ((Rj.echo(l, g, q, s, r, e, wd, rs, ls, gone, cs, cs2, u, w, st, ts, sd, hw, hr, mb, re, Rj.works(rs, l, a, u, N.Turn{g, q, s, r, e, wd}, w, rr), ec), Rj.lanes(g, l, rs, ls, gone, cs, cs2, u, w, q, s, r, e, wd, a, m, p, k, c, st, hw, hr, mb, over, re, rr, pi, cl, la)),
               ((Bo.read()(g)(q)(s)(r)(e)(wd)(l)(rs)(ls)(gone)(cs)(cs2)(u)(w)(st)(mb)(1n+l)(w0)(ts)(K.le.refl(1n+l))(h0)(hr)(rd),
                 (Du.deal()(g)(q)(s)(r)(e)(wd)(l)(rs)(ls)(gone)(cs)(cs2)(u)(w)(st)(mb)(1n+l)(w0)(ts)(K.le.refl(1n+l))(h0)(hw)(hr)(Rj.harmless.left(rs, S.Tasks.owns(Re.Tasks.but(ts, l)), S.Tasks.wants(Re.Tasks.but(ts, l)), u, own(rs, l, a, u, N.Turn{g, q, s, r, e, wd}, w, rr)))(re)(m)(p)(k)(c)(pi)(cl)(rp)(de),
                   (reads(j, g, q, rs, ls, gone, cs, cs2, u, w, ck, st, mi, gl, r, hr, ar, p, k, c, rp), (m, are(j, g, q, rs, ls, gone, cs, cs2, u, w, ck, st, mi, gl, m, p, k, c, tk, pi))))),
