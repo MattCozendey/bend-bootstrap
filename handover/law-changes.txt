@@ -457,6 +457,14 @@ J14 (Turns.law) Arrives at the next call and Ends at an end before it (lanes_tur
             (Goes.over), never by Flow steps to a state (Goes), and the text did not say so.
        Who gives it: next of seen/sim_rkit.bend (the two states that it has hold one frame above those of c), and block.there of seen_law/lane_law.bend (a block starts on the frames of c).
     Judged: seen/sim_rcall 2519, seen/sim_reval 2480, kept_ends 1314, lanes_road_law 3820, lanes_kept_next 1776, lanes_next_way 988 found, 0 refused, 0 unknown. seen_law/lane_law and lanes_kept_rule: the 17 and 20 defs that were refused before, no other.
+ J29 Goal of lanes_kept_rule.bend (kept: what a run from a call may come to, with the rule kept): LESS IS SAID when there are fewer than b steps.
+    old  the run has too few steps, and n < b
+    new  n < b
+       Why  kept goes through the run that keeps the rule. That run goes through a mark twice (O1), so it can have too few steps where the run itself has enough. No counterexample for the functions of the runtime: it is only that nothing proves it, and nothing uses it.
+            Kept.next.law, the only user, has b <= n, so it never takes this case. Block.law of lanes_block.bend is as before.
+    With it, and no main law: the run of seen_law/sim_spec.bend begins where no mark may be (Fn.at), as the walk of checked_leg.bend does. fn.run, wd.run, go.run, trap.of, trap.at, leg.hits, begins, start, rt.law and bl.law of seen_law ask that the function has no mark (as O2).
+       Who gives it: LEMMA block.no of seen_law/marks.bend (new) for a block of a program for lanes, and the names of eval, apply, call and done.
+    Judged: lanes_kept_rule 12473, lanes_kept_next 1776, lanes_road_law 3820 found, 0 refused, 0 unknown.
 
 K. THE FRAME THAT A LANE HAS SAVED (src/Targets/Spirv/Build/proofs/lanes_state.bend, lanes_now.bend, lanes_first.bend, lanes_next_call.bend, lanes_joins_law.bend)
  K1 The five states in which a lane has begun its work and has saved its registers: MORE IS SAID. Lane.goes.far, Lane.leaves, Lane.comes.far, Lane.gathers.far, Halts.body of lanes_now.bend, and Solo of lanes_first.bend.
