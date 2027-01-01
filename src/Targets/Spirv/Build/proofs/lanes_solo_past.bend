@@ -254,3 +254,184 @@ def exits(x: Ou.Spot, +n: Lr.Nums, +tp: Nat, +two: Nat, +z: S.Cpu, +v: Mm.Buffer
       end.exits(n, z, v, h)
     case Ou.Spot.end{} h:
       end.exits(n, z, v, h)
+
+# The host
+# --------
+
+def frame.host(+n: Lr.Nums, +tp: Nat, +two: Nat, +v: Mm.Buffers, +w: Mm.Buffers, +f: Tr2.Fits(two), +p: N.Break.puts(v, w, two), h: N.Ground.frame(0n, n, tp, v)) -> N.Ground.frame(0n, n, tp, w):
+  (+t, (+bank, (pl, (a, b)))) = h
+  (t, (bank, (pl, (H.at(two, v, w, 64, U32.add(t, 33), f, p, {==}, a), H.at(two, v, w, 65, Gr.U(Fr.Fp(0n, tp, bank)), f, p, {==}, b)))))
+
+def turn.host(+n: Lr.Nums, +v: Mm.Buffers, +w: Mm.Buffers, +e: {Mm.Buffers.at(w, 3) == Mm.Buffers.at(v, 3) : Mb()}, h: Pr.Turn.in(n, v)) -> Pr.Turn.in(n, w):
+  (+t, (pl, b)) = h
+  (t, (pl, Bl.block.same3(Tu.Out.xs(Lk.Turn.out()), n, v, w, U32.add(t, 1), U32.add(U32.add(t, 1), 76), e, b)))
+
+def zero.host(+two: Nat, +v: Mm.Buffers, +w: Mm.Buffers, h: N.Break.puts(v, w, two)) -> S.Control.is(w, 0, 0):
+  ((a, _), _) = h
+  a
+
+def before.host(+n: Lr.Nums, +tp: Nat, +two: Nat, +q: U32, z: S.Cpu, +v: Mm.Buffers, +w: Mm.Buffers, +f: Tr2.Fits(two), +p: N.Break.puts(v, w, two), h: Ou.Before(n, tp, two, q, z, v)) -> Ou.Before(n, tp, two, q, z, w):
+  match z h:
+    case S.Cpu{+pc, +fp, +alt, +sp, +acc} Tuple{Tuple{_, es}, Tuple{Tuple{gf, ti}, Tuple{+e, Tuple{+d, Tuple{+yl, Tuple{+yh, i}}}}}}:
+      ((zero.host(two, v, w, p), es), ((frame.host(n, tp, two, v, w, f, p, gf), turn.host(n, v, w, Ov.host.code(v, w, two, p), ti)), (e, (d, (yl, (yh, H.ins(two, v, w, pc, fp, 69, e, d, q, 0, yl, yh, f, p, i)))))))
+
+def in.host(+n: Lr.Nums, +tp: Nat, +two: Nat, +xs: List<&2, Cd.Instr>, +q: U32, z: S.Cpu, +v: Mm.Buffers, +w: Mm.Buffers, +t3: Gc.Le(3n, tp), +ro: Fr.Room(v, tp), +r4: F.At(v, 3, 4, Gr.U(two)), +f: Tr2.Fits(two), +p: N.Break.puts(v, w, two), h: Ou.In(n, tp, xs, q, z, v)) -> Ou.In(n, tp, xs, q, z, w):
+  match z h:
+    case S.Cpu{+pc, +fp, +alt, +sp, +acc} Tuple{+bank, Tuple{+kc, Tuple{es, Tuple{Tuple{bl, hs}, _}}}}:
+      (bank, (kc, (es, ((Bl.block.same3(xs, n, v, w, pc, kc, Ov.host.code(v, w, two, p), bl),
+        H.two.at(two, v, w, Ls.At(Nat.add(Fr.Fp(0n, tp, bank), 2n)), q, 0, f, p, (%K.add.comm(2n, Fr.Fp(0n, tp, bank)) : My.Yes(My.Loads.in(Gr.U(two), Ls.At(_))); Sls.local.loads(v, tp, Gr.U(two), 0n, bank, 2n, r4, ro, {==}, t3)), hs)), zero.host(two, v, w, p)))))
+
+def said.is(+n: Lr.Nums, +xs: List<&2, Cd.Instr>, +q: U32, z: S.Cpu, +v: Mm.Buffers, h: Ou.Said(n, xs, q, z, v)) -> S.Control.is(v, 0, q):
+  match z h:
+    case S.Cpu{_, _, _, _, _} Tuple{Tuple{_, a}, _}:
+      a
+
+def at.host(x: Ou.Spot, +n: Lr.Nums, +tp: Nat, +two: Nat, +z: S.Cpu, +v: Mm.Buffers, +w: Mm.Buffers, +t3: Gc.Le(3n, tp), +ro: Fr.Room(v, tp), +r4: F.At(v, 3, 4, Gr.U(two)), +f: Tr2.Fits(two), +p: N.Break.puts(v, w, two), h: Ou.At(n, tp, two, x, z, v)) -> Ou.At(n, tp, two, x, z, w):
+  match x h:
+    case Ou.Spot.back{+q} h:
+      before.host(n, tp, two, Ou.Says(q), z, v, w, f, p, h)
+    case Ou.Spot.one{+q} h:
+      in.host(n, tp, two, Tu.Turn.tail(), Ou.Says(q), z, v, w, t3, ro, r4, f, p, h)
+    case Ou.Spot.two{+q} h:
+      in.host(n, tp, two, Tu.Turn.xs10(), Ou.Says(q), z, v, w, t3, ro, r4, f, p, h)
+    case Ou.Spot.none{+q} h:
+      in.host(n, tp, two, Tu.Turn.xs11(), Ou.Says(q), z, v, w, t3, ro, r4, f, p, h)
+    case Ou.Spot.memory{+q} h:
+      in.host(n, tp, two, Tu.Turn.xs12(), Ou.Says(q), z, v, w, t3, ro, r4, f, p, h)
+    case Ou.Spot.more{} h:
+      in.host(n, tp, two, Tu.Turn.xs13(), 2, z, v, w, t3, ro, r4, f, p, h)
+    case Ou.Spot.six{} h:
+      in.host(n, tp, two, Tu.Turn.xs17(), 2, z, v, w, t3, ro, r4, f, p, h)
+    case Ou.Spot.five{} h:
+      in.host(n, tp, two, Tu.Turn.xs18(), 1, z, v, w, t3, ro, r4, f, p, h)
+    case Ou.Spot.trap{} h:
+      Ov.six.open(Ou.At(n, tp, two, Ou.Spot.trap{}, z, w), v, said.is(n, Tu.Turn.xs18(), 6, z, v, h), Ov.host.open(v, w, two, p))
+    case Ou.Spot.end{} h:
+      Ov.five.open(Ou.At(n, tp, two, Ou.Spot.end{}, z, w), v, said.is(n, Nil{}, 5, z, v, h), Ov.host.open(v, w, two, p))
+
+# The walk
+# --------
+
+def live(x: Ou.Spot, +n: Lr.Nums, +tp: Nat, +two: Nat, +z: S.Cpu, +v: Mm.Buffers, +o: S.Control.is(v, 0, 0), h: Ou.At(n, tp, two, x, z, v)) -> Ou.Live(x):
+  match x h:
+    case Ou.Spot.trap{} h:
+      Ov.six.not(Empty, v, 0, {==}, said.is(n, Tu.Turn.xs18(), 6, z, v, h), o)
+    case Ou.Spot.end{} h:
+      Ov.five.not(Empty, v, 0, {==}, said.is(n, Nil{}, 5, z, v, h), o)
+    case Ou.Spot.back{_} _:
+      Unit{}
+    case Ou.Spot.one{_} _:
+      Unit{}
+    case Ou.Spot.two{_} _:
+      Unit{}
+    case Ou.Spot.none{_} _:
+      Unit{}
+    case Ou.Spot.memory{_} _:
+      Unit{}
+    case Ou.Spot.more{} _:
+      Unit{}
+    case Ou.Spot.six{} _:
+      Unit{}
+    case Ou.Spot.five{} _:
+      Unit{}
+
+# the run is stuck when the result is that of no value
+def Why(x: Ou.Spot, +g: N.Prog, +s: Fl.Step) -> Data:
+  match x:
+    case Ou.Spot.back{q}:
+      Gc.Alt({q == True{} : Bool}, N.Stuck(g, s))
+    case Ou.Spot.one{q}:
+      Gc.Alt({q == True{} : Bool}, N.Stuck(g, s))
+    case Ou.Spot.two{q}:
+      Gc.Alt({q == True{} : Bool}, N.Stuck(g, s))
+    case Ou.Spot.none{q}:
+      Gc.Alt({q == True{} : Bool}, N.Stuck(g, s))
+    case Ou.Spot.memory{q}:
+      Gc.Alt({q == True{} : Bool}, N.Stuck(g, s))
+    case Ou.Spot.five{}:
+      Unit
+    case Ou.Spot.end{}:
+      Unit
+    case _:
+      N.Stuck(g, s)
+
+def why.no(+g: N.Prog, +s: Fl.Step, h: Gc.Alt({False{} == True{} : Bool}, N.Stuck(g, s))) -> N.Stuck(g, s):
+  match h:
+    case Inl{e}:
+      K.ff(N.Stuck(g, s), e)
+    case Inr{k}:
+      k
+
+def why.next(x: Ou.Spot, +g: N.Prog, +s: Fl.Step, h: Why(x, g, s)) -> Why(Ou.Next(x), g, s):
+  match x h:
+    case Ou.Spot.back{_} h:
+      h
+    case Ou.Spot.one{_} h:
+      h
+    case Ou.Spot.two{_} h:
+      h
+    case Ou.Spot.none{_} h:
+      h
+    case Ou.Spot.memory{True{}} _:
+      Unit{}
+    case Ou.Spot.memory{False{}} h:
+      why.no(g, s, h)
+    case Ou.Spot.more{} h:
+      h
+    case Ou.Spot.six{} h:
+      h
+    case Ou.Spot.five{} _:
+      Unit{}
+    case Ou.Spot.trap{} _:
+      Unit{}
+    case Ou.Spot.end{} _:
+      Unit{}
+
+def over(x: Ou.Spot, +n: Lr.Nums, +tp: Nat, +two: Nat, +z: S.Cpu, +v: Mm.Buffers, +t3: Gc.Le(3n, tp), +ro: Fr.Room(v, tp), +r4: F.At(v, 3, 4, Gr.U(two)), h: Ou.At(n, tp, two, Ou.Next(x), z, v)) -> Nx.Over(z, v):
+  Inr{exits(x, n, tp, two, z, v, t3, ro, r4, h)}
+
+# at the spot x, with all that is there
+def There(x: Ou.Spot, +g: N.Prog, +s: Fl.Step, +n: Lr.Nums, +tp: Nat, +two: Nat, +z: S.Cpu, +v: Mm.Buffers) -> Data:
+  Gc.And(Gc.And(Why(x, g, s), Nx.Over(z, v)), Gc.And(Ou.Env(tp, two, v), Ou.At(n, tp, two, x, z, v)))
+
+def turn.zero(+two: Nat, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +gs: N.Halfs(), s: Tr.Step(Tr.Act.turn{}, two, d, v, d1, u, gs)) -> S.Control.is(v, 0, 0):
+  match s:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{Tuple{b, _}, _}, _}}}}:
+      b
+
+def turn.same(+x: Ou.Spot, +n: Lr.Nums, +tp: Nat, +two: Nat, +d1: S.Cpu, +u: Mm.Buffers, +gs: N.Halfs(), +y: S.Cpu, +w: Mm.Buffers, +js: N.Halfs(), e: Tr.One(d1, u, gs, y, w, js), a: Ou.At(n, tp, two, x, y, w)) -> Ou.At(n, tp, two, x, d1, u):
+  (+a1, (+a2, _)) = e
+  %Equal.sym(S.Cpu, d1, y, a1) : Ou.At(n, tp, two, x, _, u)
+  %Equal.sym(Mm.Buffers, u, w, a2) : Ou.At(n, tp, two, x, y, _)
+  a
+
+def turn.to(+x: Ou.Spot, +n: Lr.Nums, +tp: Nat, +two: Nat, +z: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +gs: N.Halfs(), +st: Tr.Step(Tr.Act.turn{}, two, z, v, d1, u, gs), h: Ou.Goes(n, tp, two, Ou.Next(x), z, v)) -> Ou.At(n, tp, two, Ou.Next(x), d1, u):
+  (+y, (+w, ((+us, (+js, (_, +st2))), (+a, _)))) = h
+  turn.same(Ou.Next(x), n, tp, two, d1, u, gs, y, w, js, Tr.turn.one(two, z, v, d1, u, gs, y, w, js, st, st2), a)
+
+def step(+x: Ou.Spot, +g: N.Prog, +s: Fl.Step, +n: Lr.Nums, +tp: Nat, +two: Nat, +z: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +gs: N.Halfs(), +ew: {U32.from_nat(Nat.double(tp)) == Gr.U(two) : U32}, +t5: Gc.Le(5n, tp), +st: Tr.Step(Tr.Act.turn{}, two, z, v, d1, u, gs), h: There(x, g, s, n, tp, two, z, v)) -> There(Ou.Next(x), g, s, n, tp, two, d1, u):
+  ((wy, _), (+en, +a)) = h
+  +e2 = {env.stay(tp, two, v, u, stay.turn(two, z, v, d1, u, gs, st), Bg.step(Tr.Act.turn{}, two, z, v, d1, u, gs, st, env.big(tp, two, v, en)), en) : Ou.Env(tp, two, u)}
+  +a2 = {turn.to(x, n, tp, two, z, v, d1, u, gs, st, Ou.goes(x, n, tp, two, z, v, live(x, n, tp, two, z, v, turn.zero(two, z, v, d1, u, gs, st), a), ew, t5, env.room(tp, two, v, en), env.word(tp, two, v, en), env.big(tp, two, v, en), a)) : Ou.At(n, tp, two, Ou.Next(x), d1, u)}
+  ((why.next(x, g, s, wy), over(x, n, tp, two, d1, u, K.le.trans(3n, 5n, tp, {==}, t5), env.room(tp, two, u, e2), env.word(tp, two, u, e2), a2)), (e2, a2))
+
+def step.host(+x: Ou.Spot, +g: N.Prog, +s: Fl.Step, +n: Lr.Nums, +tp: Nat, +two: Nat, +z: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +t5: Gc.Le(5n, tp), +f: Tr2.Fits(two), +e: {d1 == z : S.Cpu}, +p: N.Break.puts(v, u, two), h: There(x, g, s, n, tp, two, z, v)) -> There(x, g, s, n, tp, two, d1, u):
+  ((wy, o), (+en, +a)) = h
+  %Equal.sym(S.Cpu, d1, z, e) : There(x, g, s, n, tp, two, _, u)
+  ((wy, over.host(two, z, v, u, p, o)), (env.stay(tp, two, v, u, stay.host(v, u, two, p), Bg.host(two, v, u, p, env.big(tp, two, v, en)), en), at.host(x, n, tp, two, z, v, u, K.le.trans(3n, 5n, tp, {==}, t5), env.room(tp, two, v, en), env.word(tp, two, v, en), f, p, a)))
+
+def over.of(+x: Ou.Spot, +g: N.Prog, +s: Fl.Step, +n: Lr.Nums, +tp: Nat, +two: Nat, +z: S.Cpu, +v: Mm.Buffers, h: There(x, g, s, n, tp, two, z, v)) -> Nx.Over(z, v):
+  ((_, o), _) = h
+  o
+
+# LEMMA: the machine is at a spot
+def walk(q: Tr.Acts(), +x: Ou.Spot, +g: N.Prog, +s: Fl.Step, +n: Lr.Nums, +tp: Nat, +two: Nat, +z: S.Cpu, +v: Mm.Buffers, +zh: S.Cpu, +vh: Mm.Buffers, +ew: {U32.from_nat(Nat.double(tp)) == Gr.U(two) : U32}, +t5: Gc.Le(5n, tp), +f: Tr2.Fits(two), +h: There(x, g, s, n, tp, two, z, v), u: Ov.Ups(q, two, z, v, zh, vh)) -> Hp.Ex(Ou.Spot, y => There(y, g, s, n, tp, two, zh, vh)):
+  match q u:
+    case Nil{} Tuple{+a, +b}:
+      (x, (%Equal.sym(S.Cpu, zh, z, a) : There(x, g, s, n, tp, two, _, vh); (%Equal.sym(Mm.Buffers, vh, v, b) : There(x, g, s, n, tp, two, z, _); h)))
+    case Con{Tr.Act.turn{}, +rest} Tuple{+d1, Tuple{+y, Tuple{+gs, Tuple{+st, Tuple{_, r}}}}}:
+      walk(rest, Ou.Next(x), g, s, n, tp, two, d1, y, zh, vh, ew, t5, f, step(x, g, s, n, tp, two, z, v, d1, y, gs, ew, t5, st, h), r)
+    case Con{Tr.Act.bulk{+d3, +w}, +rest} Tuple{+d1, Tuple{+y, Tuple{+gs, Tuple{st, _}}}}:
+      over.bulk(Hp.Ex(Ou.Spot, y => There(y, g, s, n, tp, two, zh, vh)), two, z, v, d1, y, gs, d3, w, over.of(x, g, s, n, tp, two, z, v, h), st)
+    case Con{Tr.Act.host{+w}, +rest} Tuple{+d1, Tuple{+y, Tuple{+gs, Tuple{Tuple{Tuple{+a, _}, +p}, Tuple{_, r}}}}}:
+      walk(rest, x, g, s, n, tp, two, d1, y, zh, vh, ew, t5, f, step.host(x, g, s, n, tp, two, z, v, d1, y, t5, f, a, p, h), r)
