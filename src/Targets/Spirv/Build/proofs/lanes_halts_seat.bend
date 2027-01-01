@@ -24,6 +24,9 @@ import ../../Machine/proofs/slot_view.bend as Sw
 import ../../Machine/proofs/stores.bend as St
 import ../../Machine/proofs/writes.bend as W
 import ../../Shader/proofs/meaning.bend as Me
+import ../../../../Compiler/Runtime/impl.bend as Rt
+import ./lanes_halts_cap.bend as Cp
+import ./lanes_boot_keep.bend as Bk
 import ./lanes_boots_act.bend as Ba
 import ./lanes_boots_words.bend as Bw
 import ./lanes_enter_control.bend as Cc
@@ -232,3 +235,49 @@ def calm(+two: Nat, +v0: Bs(), +bs: Bs(), +bw: Bs(), +w0: Vs(), +p: La.Two, +g0:
   +kn = {halt.low(q, vs, two, m, pc, wi, bs, c2, small(two, v0, bs, bw, w0, p, g0, t, i0, cap, b, q, vs, m, pc, wi, c1, c2, v, h), two.run(two, v0, bs, bw, w0, p, g0, t, i0, cap, b, q, vs, m, pc, wi, c1, c2, v, h)) : Gc.And({Me.Read(c2, 0, 0) == Me.Read(bs, 0, 0) : Mu()}, {Me.Read(c2, 0, 5) == Me.Read(bs, 0, 5) : Mu()})}
   (Equal.trans(Mu(), Me.Read(END(two, f, ia, b, c, g0, i0, ws, v), 0, 0), Me.Read(v0, 0, 0), Some{0}, low(two, v0, bs, bw, w0, p, g0, t, i0, cap, b, q, vs, m, pc, wi, c1, c2, v, f, ia, c, ws, 0n, lo, lk, li, {==}, K.p2.fst({Me.Read(c2, 0, 0) == Me.Read(bs, 0, 0) : Mu()}, {Me.Read(c2, 0, 5) == Me.Read(bs, 0, 5) : Mu()}, kn), {==}, h, wr), k0),
     Equal.trans(Mu(), Me.Read(END(two, f, ia, b, c, g0, i0, ws, v), 0, 5), Me.Read(v0, 0, 5), Some{0}, low(two, v0, bs, bw, w0, p, g0, t, i0, cap, b, q, vs, m, pc, wi, c1, c2, v, f, ia, c, ws, 5n, lo, lk, li, {==}, K.p2.snd({Me.Read(c2, 0, 0) == Me.Read(bs, 0, 0) : Mu()}, {Me.Read(c2, 0, 5) == Me.Read(bs, 0, 5) : Mu()}, kn), {==}, h, wr), k5))
+
+# The place
+# ---------
+
+def table(+u: Bs(), +v: Bs(), +x: U32, +y: U32, +e: Sc.Buffer.same(v, u, 3), +h: {Me.Read(u, 3, x) == Some{y} : Mu()}) -> {Me.Read(v, 3, x) == Some{y} : Mu()}:
+  Equal.trans(Mu(), Me.Read(v, 3, x), Me.Read(u, 3, x), Some{y}, Bk.read.of(v, u, 3, x, e), h)
+
+# the two words of the slot i, where the first one is at ia and k behind it
+def holds(+v: Bs(), +i: Nat, +x: U32, +y: U32, +a: {Me.Read(v, 0, Gr.U(Nat.double(i))) == Some{x} : Mu()}, +b: {Me.Read(v, 0, Gr.U(1n+Nat.double(i))) == Some{y} : Mu()}) -> W.Holds(v, 0, Ls.At(i), x, y):
+  ((%Equal.sym(U32, Ls.At(i), Gr.U(Nat.double(i)), Ls.at.u(i)) : {Me.Read(v, 0, _) == Some{x} : Mu()}; a), (%Equal.sym(U32, U32.add(Ls.At(i), 1), Gr.U(1n+Nat.double(i)), Cc.one(i)) : {Me.Read(v, 0, _) == Some{y} : Mu()}; b))
+
+def to(+u: Bs(), +ia: Nat, +k: Nat, +x: U32, +h: {Me.Read(u, 0, Gr.U(Nat.add(ia, k))) == Some{x} : Mu()}) -> {Me.Read(u, 0, Gr.U(Nat.add(k, ia))) == Some{x} : Mu()}:
+  (%K.add.comm(ia, k) : {Me.Read(u, 0, Gr.U(_)) == Some{x} : Mu()}; h)
+
+# LEMMA. k: where the frame of the collection is, in words of 64 bits
+def frame(+two: Nat, +v0: Bs(), +bs: Bs(), +bw: Bs(), +w0: Vs(), +p: La.Two, +g0: Ta.Gave, +t: U32, +i0: Nat, +cap: Nat, +b: Nat, +q: Hr.Vals, +vs: Vs(), +m: U32, +pc: U32, +wi: U32, +c1: Bs(), +c2: Bs(), +v: Bs(), +f: U32, +k: Nat, +c: U32, +ws: Vs(), +lo: Gc.Le(64n, Nat.double(k)), +lk: Gc.Le(4n+Nat.double(k), Ed.Lk(two)), +li: Gc.Le(64n, i0), +gw: Ta.Within(g0, i0, Nat.double(k)), +h: He.Runs(two, v0, bs, bw, w0, p, g0, t, i0, cap, b, q, vs, m, pc, wi, c1, c2, v), +wr: He.Writes(two, f, Nat.double(k), b, c, g0, i0, v)) ->
+  Gc.And(W.Holds(END(two, f, Nat.double(k), b, c, g0, i0, ws, v), 0, Ls.At(k), 0, 0), W.Holds(END(two, f, Nat.double(k), b, c, g0, i0, ws, v), 0, Ls.At(1n+k), f, 1920)):
+  +ia = Nat.double(k)
+  +sm = {small(two, v0, bs, bw, w0, p, g0, t, i0, cap, b, q, vs, m, pc, wi, c1, c2, v, h) : Sw.Small(two)}
+  +fi = {fits3(two, ia, sm, lk) : Bw.Fits(Nat.add(ia, 3n))}
+  +u = END(two, f, ia, b, c, g0, i0, ws, v)
+  (holds(u, k, 0, 0, to(u, ia, 0n, 0, call.at(two, v0, bs, bw, w0, p, g0, t, i0, cap, b, q, vs, m, pc, wi, c1, c2, v, f, ia, c, ws, 0n, 0, {==}, lo, lk, li, gw, (%Equal.sym(Nat, Nat.add(ia, 0n), ia, K.add.zero(ia)) : {St.Get(Mine(f, ia), v, 0, Gr.U(_)) == Some{0} : Mu()}; got0(f, ia, v, fi)), h, wr)),
+      to(u, ia, 1n, 0, call.at(two, v0, bs, bw, w0, p, g0, t, i0, cap, b, q, vs, m, pc, wi, c1, c2, v, f, ia, c, ws, 1n, 0, {==}, lo, lk, li, gw, (%Equal.sym(U32, Gr.U(Nat.add(ia, 1n)), U32.add(Gr.U(ia), 1), Gr.nat(ia, 1n)) : {St.Get(Mine(f, ia), v, 0, _) == Some{0} : Mu()}; got1(f, ia, v, fi)), h, wr))),
+    holds(u, 1n+k, f, 1920, to(u, ia, 2n, f, call.at(two, v0, bs, bw, w0, p, g0, t, i0, cap, b, q, vs, m, pc, wi, c1, c2, v, f, ia, c, ws, 2n, f, {==}, lo, lk, li, gw, (%Equal.sym(U32, Gr.U(Nat.add(ia, 2n)), U32.add(Gr.U(ia), 2), Gr.nat(ia, 2n)) : {St.Get(Mine(f, ia), v, 0, _) == Some{f} : Mu()}; got2(f, ia, v, fi)), h, wr)),
+      to(u, ia, 3n, 1920, call.at(two, v0, bs, bw, w0, p, g0, t, i0, cap, b, q, vs, m, pc, wi, c1, c2, v, f, ia, c, ws, 3n, 1920, {==}, lo, lk, li, gw, (%Equal.sym(U32, Gr.U(Nat.add(ia, 3n)), U32.add(Gr.U(ia), 3), Gr.nat(ia, 3n)) : {St.Get(Mine(f, ia), v, 0, _) == Some{1920} : Mu()}; got3(f, ia, v)), h, wr))))
+
+def Slot(+top: Nat, +bank: Bool, +zs: List<&2, Nt.Wd>) -> Nat:
+  Nat.add(Fr.Fp(1n, top, bank), List.length(&2, Nt.Wd, zs))
+
+# LEMMA. zs: the words of the call, tb: where the table of the program is, i2: the code of the collection
+def at(+two: Nat, +v0: Bs(), +bs: Bs(), +bw: Bs(), +w0: Vs(), +p: La.Two, +g0: Ta.Gave, +t: U32, +i0: Nat, +cap: Nat, +b: Nat, +q: Hr.Vals, +vs: Vs(), +m: U32, +pc: U32, +wi: U32, +c1: Bs(), +c2: Bs(), +v: Bs(), +f: U32, +c: U32, +ws: Vs(), +bk: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +ms: Lw.Marks(), +fx: Ss.Fix, +kk: Ss.Call, +d: Ss.Call, +zs: List<&2, Nt.Wd>, +bank: Bool, +tb: U32, +i2: U32, +mm: List<&2, Nt.Wd>, +ps: Ne.Spots(),
+  +lo: Gc.Le(64n, Nat.double(Fr.Fp(1n, top, bank))), +lk: Gc.Le(4n+Nat.double(Slot(top, bank, zs)), Ed.Lk(two)), +li: Gc.Le(64n, i0), +gw: Ta.Within(g0, i0, Nat.double(Slot(top, bank, zs))), +h: He.Runs(two, v0, bs, bw, w0, p, g0, t, i0, cap, b, q, vs, m, pc, wi, c1, c2, v), +wr: He.Writes(two, f, Nat.double(Slot(top, bank, zs)), b, c, g0, i0, v),
+  +k0: S.Control.is(v0, 0, 0), +k5: S.Control.is(v0, 5, 0), pl: Lr.Place.at(n, Ss.Call.fn(kk), f), +t1: {Me.Read(bw, 3, 1) == Some{tb} : Mu()}, +t2: {Me.Read(bw, 3, U32.add(tb, Gr.U(1n+List.length(&2, Nt.Wd, zs)))) == Some{i2} : Mu()}, hw: Ls.Words(zs, n, bw, 0, Fr.Fp(1n, top, bank)),
+  +h1: {Me.Read(bw, 1, U32.add(Hp.Lim(b), 1)) == Some{0} : Mu()}, +h2: {Me.Read(bw, 1, Hp.Num(b)) == Some{c} : Mu()}, lw: Lw.Words(mm, n, ms, Cp.Out(cap, bw), 1, 0n), me: N.Halted.memory(N.Prog{bk, n, y, top, two, ms}, fx, kk, Some{d}, zs, mm, c1, ps)) ->
+  N.Halted.at(N.Prog{bk, n, y, top, two, ms}, fx, kk, Some{d}, S.Cpu{U32.inc(i2), Gr.U(Fr.Fp(1n, top, bank)), Gr.U(Fr.Alt(1n, top, bank)), 1, 4294967295}, END(two, f, Nat.double(Slot(top, bank, zs)), b, c, g0, i0, ws, v), ps):
+  +k = Slot(top, bank, zs)
+  +ia = Nat.double(k)
+  +u = END(two, f, ia, b, c, g0, i0, ws, v)
+  +lk1 = {K.double.le(Fr.Fp(1n, top, bank), k, K.le.add(Fr.Fp(1n, top, bank), List.length(&2, Nt.Wd, zs))) : Gc.Le(Nat.double(Fr.Fp(1n, top, bank)), ia)}
+  +lo2 = {K.le.trans(64n, Nat.double(Fr.Fp(1n, top, bank)), ia, lo, lk1) : Gc.Le(64n, ia)}
+  +e3 = {tables(two, v0, bs, bw, w0, p, g0, t, i0, cap, b, q, vs, m, pc, wi, c1, c2, v, f, ia, c, ws, h, wr) : Sc.Buffer.same(u, bw, 3)}
+  +fr = {frame(two, v0, bs, bw, w0, p, g0, t, i0, cap, b, q, vs, m, pc, wi, c1, c2, v, f, k, c, ws, lo2, lk, li, gw, h, wr) : Gc.And(W.Holds(u, 0, Ls.At(k), 0, 0), W.Holds(u, 0, Ls.At(1n+k), f, 1920))}
+  (bank, (f, (tb, (i2, (zs, (mm, (({==}, ({==}, {==})), (({==}, calm(two, v0, bs, bw, w0, p, g0, t, i0, cap, b, q, vs, m, pc, wi, c1, c2, v, f, ia, c, ws, lo2, lk, li, h, wr, k0, k5)), (pl, ((table(bw, u, 1, tb, e3, t1), (table(bw, u, U32.add(tb, Gr.U(1n+List.length(&2, Nt.Wd, zs))), i2, e3, t2), {==})),
+    (words(zs, n, Fr.Fp(1n, top, bank), two, v0, bs, bw, w0, p, g0, t, i0, cap, b, q, vs, m, pc, wi, c1, c2, v, f, ia, c, ws, lo, (%K.add.comm(Fr.Fp(1n, top, bank), List.length(&2, Nt.Wd, zs)) : Gc.Le(Nat.double(_), ia); K.le.refl(ia)), lk, h, wr, hw), (K.p2.fst(W.Holds(u, 0, Ls.At(k), 0, 0), W.Holds(u, 0, Ls.At(1n+k), f, 1920), fr),
+      ((%Equal.sym(Nat, Nat.add(Fr.Fp(1n, top, bank), 1n+List.length(&2, Nt.Wd, zs)), 1n+k, K.add.succ(Fr.Fp(1n, top, bank), List.length(&2, Nt.Wd, zs))) : W.Holds(u, 0, Ls.At(_), f, 1920); K.p2.snd(W.Holds(u, 0, Ls.At(k), 0, 0), W.Holds(u, 0, Ls.At(1n+k), f, 1920), fr)),
+        (He.words(mm, n, ms, two, v0, bs, bw, w0, p, g0, t, i0, cap, b, q, vs, m, pc, wi, c1, c2, v, f, ia, c, g0, i0, ws, h, wr, h1, h2, lw), He.memory(N.Prog{bk, n, y, top, two, ms}, fx, kk, d, zs, mm, ps, two, v0, bs, bw, w0, p, g0, t, i0, cap, b, q, vs, m, pc, wi, c1, c2, v, {==}, f, ia, c, g0, i0, ws, h, wr, me)))))))))))))))
