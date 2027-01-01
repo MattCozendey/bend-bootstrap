@@ -64,11 +64,11 @@ def Few(+two: Nat, +bs: Mm.Buffers) -> Data:
   Hp.Ex(U32, e => Gc.And(S.Link.is(bs, two, G.At.epoch(), e), S.Yes(U32.is_lt(U32.inc(e), 4294967294))))
 
 # The host has answered what the last dispatch asked: no question is open, and when that was for more memory, the word 4 says how many pages there are now. The first lane may have asked, or
-# the program: then the word At.asks says for which buffer
+# the program: then the word At.asks says for which buffer. The first lane asks for its pieces or for a word of its own (At.short is 2), not for both
 def Answered(+two: Nat, +bs: Mm.Buffers) -> Data:
   Gc.And(Gc.And(S.Control.is(bs, 0, 0), Few(two, bs)), Gc.And(Hp.Ex(U32, m => Hp.Ex(U32, q => Gc.And(S.Link.is(bs, two, G.At.mode(), m), Gc.And(S.Link.is(bs, two, G.At.short(), q),
     Gc.Alt(Gc.And({U32.is_eq(m, G.Mode.asked()) == False{} : Bool}, {U32.is_eq(q, 2) == False{} : Bool}),
-      N.Pages.said(bs, 1)))))), Hp.Ex(U32, i => Gc.And(S.Link.is(bs, two, G.At.asks(), i), Gc.Alt({i == 0 : U32}, N.Pages.said(bs, i))))))
+      Gc.And(Gc.Alt({U32.is_eq(m, G.Mode.asked()) == False{} : Bool}, {U32.is_eq(q, 2) == False{} : Bool}), N.Pages.said(bs, 1))))))), Hp.Ex(U32, i => Gc.And(S.Link.is(bs, two, G.At.asks(), i), Gc.Alt({i == 0 : U32}, N.Pages.said(bs, i))))))
 
 # the lane l is not the first one, or the host has answered. The others ask for nothing
 def Ready(+l: Nat, +two: Nat, +bs: Mm.Buffers) -> Data:

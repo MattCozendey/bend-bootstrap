@@ -28,3 +28,8 @@ THE PACKAGES. P = src/Targets/Spirv/Build/proofs. "main" = the agents of the mai
            lanes_solo `switch`, lanes_solo_state). Then the checked runs of Rt.done, Rt.alloc, Rt.run and the count word of Rt.collect (the head of lanes_done_parts.bend says what each needs). main keeps Ways.hops.law and Steps.law.
 
 With main: Works.host.law and the top join (x2), Ways.hops.law, Turns.law, Kept.law, the engine of Done.law, Shows.at, leaves, ended, Step of inside, joins.
+
+17 ORDER (the forks of one hop are in order)
+  Found open by agent `turns`. Ways.hops.law (lanes_hops.bend, lanes_x2_limit.bend) says of each fork of a walk only that its address is one of the list Ss.Call.forks of the hop. Turns.law also needs: the addresses that the turns of ONE hop log are that list in order, each above the one before, so none comes twice. A rule cannot say it, because a rule is the same for all turns.
+  Work: state it as its own law in a new file src/Targets/Spirv/Build/proofs/lanes_order_law.bend (Order.law), and prove it there or in files lanes_order_*.bend. Native has the list in order: src/Targets/Native/**/logged.bend, used in lane_law.bend. So the missing part is the link over ruled_ins: the logs of the machine's turns of one hop (`follows` of ruled_ins_turns.bend) are those of Native's run, in its order.
+  First send the TEXT of Order.law with its commit id, before you prove it: agent `turns` takes it as a named premise. Ask for the change of a text that is not yours, do not edit lanes_now.bend, lanes_hops.bend or lanes_turns*.bend.
