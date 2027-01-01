@@ -73,7 +73,7 @@ ACCEPTED ALREADY (the one named makes it, judges its users, pushes it, and sends
   42 With 23: Halts.body also says that word 20 is 24 at most and word 21 is 0 (gap 3 of FIVES.txt)   INSIDE
   43 Go.Puts.law with Lc.Bound(h) and count(trees) <= top, and Few.law beside Limits.law (gaps 1 and 2 of BEHIND.txt)   BEHIND makes the text, LIMIT proves Few.law
   44 Space.like of lanes_turns also says: end r <= end r2 (gap 3 of BEHIND.txt)   agent turns
-  45 What a lane behind the first one may come to was shown before this dispatch: Near in Kind.law, Nearer in Ends, Goes and the ways (gap 1 of TOUCH.txt); Gone.sole in lanes_now (gap 3); Last in End.touch (gap 2); the deal (gap 4)   TOUCH, with lemmas near.keep, near.own, near.more, near.none
+  45 What a lane behind the first one may come to was shown before this dispatch: Near in Kind.law, Nearer in Ends, Goes and the ways (gap 1 of TOUCH.txt); Gone.sole in lanes_now (gap 3); Last in End.touch (gap 2); the deal (gap 4)   TOUCH, with lemmas near.keep, near.own, near.more, near.none  (gap 1, Near, is struck: TOUCH showed that it does not exist)
   46 The guard: behind a turn `new` of a frame the word of its flags is in the memory of the model (gap 2 of HOPS.txt)   HOPS makes the text, GUARD proves it
   47 N.Lane.comes.far: the word 104 of the first lane is 0 on its way back   OWNER
   48 N.Within.go: Keeps(l, Prog.nums(g), v, u) in the arm of a turn and of a turn in bulk; Shows.at asks for M.Right; Case.law with Alt(Low, Blank.at) (ROOM.txt)   agent room
