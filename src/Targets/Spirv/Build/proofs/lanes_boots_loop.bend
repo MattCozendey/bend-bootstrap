@@ -146,20 +146,33 @@ def link(+two: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +i: Nat, +n: Nat, +x: U32, +
   %Gr.add.nat(Sl.Slice.links(two), i) : {Me.Read(u, 0, _) == Some{x} : Maybe<&2, U32>}
   h
 
-# the mode of the first lane is m, in its variables and behind its machine
+# the mode of the first lane is m, in its variables and behind its machine. Behind the start of a dispatch the lane does not ask for itself
+def Moded(+two: Nat, +m: U32, +u: Mm.Buffers) -> Data:
+  Gc.And(S.Link.is(u, two, G.At.mode(), m), B.Short.is(two, u, False{}))
+
 def Mode(+two: Nat, +m: U32, +u: Mm.Buffers) -> Data:
-  Gc.And(B.Calm.mode(m), S.Link.is(u, two, G.At.mode(), m))
+  Gc.And(B.Calm.mode(m), Moded(two, m, u))
+
+def short(+two: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +e: {S.Link(u, two, G.At.short()) == S.Link(w, two, G.At.short()) : Maybe<&2, U32>}, h: B.Short.is(two, u, False{})) -> B.Short.is(two, w, False{}):
+  (+x, (+a, n)) = h
+  (x, ((%e : {_ == Some{x} : Maybe<&2, U32>}; a), n))
+
+# a word behind the machine that both have
+def both.link(+two: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +i: Nat, h: {Me.Read(u, 0, Gr.U(Nat.add(Sl.Slice.links(two), i))) == Me.Read(w, 0, Gr.U(Nat.add(Sl.Slice.links(two), i))) : Maybe<&2, U32>}) -> {S.Link(u, two, Gr.U(i)) == S.Link(w, two, Gr.U(i)) : Maybe<&2, U32>}:
+  %Equal.sym(U32, U32.add(Gr.U(Sl.Slice.links(two)), Gr.U(i)), Gr.U(Nat.add(Sl.Slice.links(two), i)), Gr.add.nat(Sl.Slice.links(two), i)) : {Me.Read(u, 0, _) == Me.Read(w, 0, _) : Maybe<&2, U32>}
+  h
 
 def stays(+two: Nat, +m: U32, +u: Mm.Buffers, +w: Mm.Buffers, +hs: B.Host.stay(u, w), h: B.Links.stay(two, u, w), md: Mode(two, m, u)) -> Gc.And(Words(two, u, w), Mode(two, m, w)):
   match h md:
-    case Tuple{+a, Tuple{+b, +c}} Tuple{+cm, +l}:
+    case Tuple{+a, Tuple{+b, +c}} Tuple{+cm, Tuple{+l, sh}}:
       +o = Sl.Slice.links(two)
-      ((hs, ((first(47n, 49n, u, o, w, a), tail(46n, 96n, u, o, 50n, w, {==}, a)), (b, c))), (cm, link(two, u, w, 49n, 96n, m, {==}, a, l)))
+      ((hs, ((first(47n, 49n, u, o, w, a), tail(46n, 96n, u, o, 50n, w, {==}, a)), (b, c))), (cm, (link(two, u, w, 49n, 96n, m, {==}, a, l), short(two, u, w, both.link(two, u, w, 89n, Bh.both.at(96n, 89n, u, 0, o, w, {==}, a)), sh))))
 
-def looks(+two: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +hs: B.Host.stay(u, w), h: B.Links.look(two, u, w)) -> Gc.And(Words(two, u, w), Mode(two, G.Mode.none(), w)):
+def looks(+two: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +hs: B.Host.stay(u, w), h: B.Links.look(two, u, w), sh: B.Short.is(two, u, False{})) -> Gc.And(Words(two, u, w), Mode(two, G.Mode.none(), w)):
   match h:
     case Tuple{Tuple{+a, Tuple{+md, +b}}, Tuple{Tuple{_, +c}, +d}}:
-      ((hs, ((a, b), (c, d))), (Inl{{==}}, md))
+      +o = Sl.Slice.links(two)
+      ((hs, ((a, b), (c, d))), (Inl{{==}}, (md, short(two, u, w, both.link(two, u, w, 89n, (%K.add.assoc(o, 50n, 39n) : {Me.Read(u, 0, Gr.U(_)) == Me.Read(w, 0, Gr.U(_)) : Maybe<&2, U32>}; Bh.both.at(46n, 39n, u, 0, Nat.add(o, 50n), w, {==}, b))), sh))))
 
 # What a dispatch keeps
 # ---------------------
@@ -411,7 +424,7 @@ def few.of(n: Nat, +two: Nat, +j: U32, e: {n == 1n+U32.to_nat(j) : Nat}, le: Gc.
 def two.few(+two: Nat, +i: U32, +i0: {U32.is_lt(0, i) == True{} : Bool}, le: Gc.Le(2n+Left(two, i), 2n)) -> {False{} == True{} : Bool}:
   few.of(U32.to_nat(i), two, U32.sub(i, 1), St.pred(i, i0), le)
 
-def looked(+rm: Lp.Room, m: Nat, +p: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +o: B.Says, +xs: Md.Bytes(), +i: U32, +md: U32, +vs: Vs(), +more: Vs(), +z: S.Cpu, +u: Mm.Buffers, +cs: Mm.Buffers, +fw: A.Fits(N.Prog.two(g)), +le: Gc.Le(2n+Left(N.Prog.two(g), i), m), +i0: {U32.is_lt(0, i) == True{} : Bool}, +runs: B.Runs(vs, N.Prog.two(g), z, i), +idle: B.Idle(N.Prog.two(g), md, more),
+def looked(+rm: Lp.Room, m: Nat, +p: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +o: B.Says, +xs: Md.Bytes(), +i: U32, +md: U32, +vs: Vs(), +more: Vs(), +z: S.Cpu, +u: Mm.Buffers, +cs: Mm.Buffers, +fw: A.Fits(N.Prog.two(g)), +le: Gc.Le(2n+Left(N.Prog.two(g), i), m), +i0: {U32.is_lt(0, i) == True{} : Bool}, +sh: B.Short.is(N.Prog.two(g), u, False{}), +runs: B.Runs(vs, N.Prog.two(g), z, i), +idle: B.Idle(N.Prog.two(g), md, more),
   +view: S.View.of(cs, 0n, N.Prog.two(g), u), +base: Sc.Based(All(vs, more), Gr.U(0n)), +sn: Sn.Seeing(o, N.Prog.two(g), All(vs, more), u, cs), +sz: Lp.Sized(rm, cs), go: Rest(rm, p, d, g, fx, s, o, xs), h: B.Looked(Next(p, d, g, fx, s), N.Prog.two(g), o, xs, z, i, vs, more, u)) -> After(rm, 1n+p, d, g, fx, s, o, xs, m, All(vs, more), u, cs):
   match m h:
     case 0n _:
@@ -421,9 +434,9 @@ def looked(+rm: Lp.Room, m: Nat, +p: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix,
     case 2n _:
       K.ff(After(rm, 1n+p, d, g, fx, s, o, xs, 2n, All(vs, more), u, cs), two.few(N.Prog.two(g), i, i0, le))
     case 3n++n Tuple{+ls, Tuple{+bs, Tuple{+ws, Tuple{+ys, Tuple{+w, Tuple{Tuple{Tuple{Tuple{+e1, +my1}, Tuple{+run1, +st1}}, Tuple{Tuple{+e2, +my2}, Tuple{+runs2, Tuple{+idle2, Tuple{+links, Tuple{_, Tuple{+hs, +tp}}}}}}}, t}}}}}}:
-      looked.walk(rm, p, d, g, fx, s, o, xs, n, i, All(vs, more), u, cs, fw, le, i0, run.on(vs, more, N.Prog.two(g), z, i, runs), base, ls, bs, ws, ys, z, w, run1, st1, e2, runs2, idle2, looks(N.Prog.two(g), u, w, hs, links),
+      looked.walk(rm, p, d, g, fx, s, o, xs, n, i, All(vs, more), u, cs, fw, le, i0, run.on(vs, more, N.Prog.two(g), z, i, runs), base, ls, bs, ws, ys, z, w, run1, st1, e2, runs2, idle2, looks(N.Prog.two(g), u, w, hs, links, sh),
         +cs1 => +cs2 => +r1 => +r2 => Sn.seeing(o, N.Prog.two(g), 2n, vs, more, u, cs, ws, ys, w, cs2, runs.full(vs, N.Prog.two(g), z, i, runs), runs.full(ws, N.Prog.two(g), z, U32.sub(i, 1), runs2), idle.ent(N.Prog.two(g), md, more, idle), idle.fc(N.Prog.two(g), md, more, idle), idle.ent(N.Prog.two(g), G.Mode.none(), ys, idle2), idle.fc(N.Prog.two(g), G.Mode.none(), ys, idle2),
-          class.on(N.Prog.two(g), u, w, K.p2.fst(Words(N.Prog.two(g), u, w), Mode(N.Prog.two(g), G.Mode.none(), w), looks(N.Prog.two(g), u, w, hs, links))), Sn.append(1n, 1n, 0, Me.St{All(vs, more), cs}, Me.St{ls, cs1}, Me.St{All(ws, ys), cs2}, Sn.pass(All(vs, more), cs, ls, cs1, run.on(vs, more, N.Prog.two(g), z, i, runs), r1), Sn.pass(ls, cs1, All(ws, ys), cs2, run1, r2)), tp, sn),
+          class.on(N.Prog.two(g), u, w, K.p2.fst(Words(N.Prog.two(g), u, w), Mode(N.Prog.two(g), G.Mode.none(), w), looks(N.Prog.two(g), u, w, hs, links, sh))), Sn.append(1n, 1n, 0, Me.St{All(vs, more), cs}, Me.St{ls, cs1}, Me.St{All(ws, ys), cs2}, Sn.pass(All(vs, more), cs, ls, cs1, run.on(vs, more, N.Prog.two(g), z, i, runs), r1), Sn.pass(ls, cs1, All(ws, ys), cs2, run1, r2)), tp, sn),
         sz, +cs1 => +r1 => Lp.pass(G.Group.turn(), N.Prog.two(g), rm, All(vs, more), u, cs, ls, bs, Me.St{ls, cs1}, fw, base, view, sz, Equal.trans(Mst(), Bp.Pass(All(vs, more), u), Bp.Turn(All(vs, more), u), Some{Me.St{ls, bs}}, Bp.turn(All(vs, more), u, stage(N.Prog.two(g), i, z, md, vs, more, runs, idle)), e1),
           Lp.turn(All(vs, more), u, stage(N.Prog.two(g), i, z, md, vs, more, runs, idle)), r1, my1), my2,
         go, t,
@@ -445,7 +458,7 @@ def turn.at(+rm: Lp.Room, m: Nat, +p: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix
     case 1n++n Inl{t}:
       turned(rm, p, d, g, fx, s, o, xs, n, i, md, vs, more, z, u, cs, fw, le, runs, idle, mode, view, base, sn, sz, go, t)
     case 1n++n Inr{Tuple{Tuple{+i0, Tuple{+e, _}}, t}}:
-      looked(rm, 1n+n, p, d, g, fx, s, o, xs, i, md, vs, more, z, u, cs, fw, (%e : Gc.Le(Need(N.Prog.two(g), _, i), 1n+n); le), i0, runs, idle, view, base, sn, sz, go, t)
+      looked(rm, 1n+n, p, d, g, fx, s, o, xs, i, md, vs, more, z, u, cs, fw, (%e : Gc.Le(Need(N.Prog.two(g), _, i), 1n+n); le), i0, K.p2.snd(S.Link.is(u, N.Prog.two(g), G.At.mode(), md), B.Short.is(N.Prog.two(g), u, False{}), K.p2.snd(B.Calm.mode(md), Moded(N.Prog.two(g), md, u), mode)), runs, idle, view, base, sn, sz, go, t)
 
 def few(+a: Nat, +b: Nat, +m: Nat, le: Gc.Le(Nat.add(a, b), m)) -> Gc.Le(b, m):
   K.le.trans(b, Nat.add(a, b), m, K.le.right(a, b), le)
@@ -456,11 +469,11 @@ def at(+rm: Lp.Room, o: B.Says, +p: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, 
     case B.Says.has{} +sn _ Inl{a}:
       Inr{(vs, (more, (z, (u, (cs, (i, (md, (m, ((({==}, Lp.near.refl(Lp.Zs(N.Prog.two(g), rm), m, All(vs, more), cs)), ((few(Bool.pick(Nat, U32.is_eq(md, G.Mode.new()), 1n, 0n), 1n+Left(N.Prog.two(g), i), m, le), K.le.refl(m)), (held.refl(N.Prog.two(g), All(vs, more), cs, u, view), (((runs, (idle, mode)), ((st, asks), ((view, base), (c, Inl{{==}})))), ({==}, sn))))), a)))))))))}
     case B.Says.has{} +sn f Inr{t}:
-      turn.at(rm, m, p, d, g, fx, s, B.Says.has{}, xs, i, md, vs, more, z, u, cs, fw, le, runs, idle, mode, view, base, sn, sz, f, t(i)(md)(vs)(more)(K.p2.fst(B.Calm.mode(md), S.Link.is(u, N.Prog.two(g), G.At.mode(), md), mode))(runs)(idle)(asks))
+      turn.at(rm, m, p, d, g, fx, s, B.Says.has{}, xs, i, md, vs, more, z, u, cs, fw, le, runs, idle, mode, view, base, sn, sz, f, t(i)(md)(vs)(more)(K.p2.fst(B.Calm.mode(md), Moded(N.Prog.two(g), md, u), mode))(runs)(idle)(asks))
     case B.Says.wants{} +sn f t:
-      turn.at(rm, m, p, d, g, fx, s, B.Says.wants{}, xs, i, md, vs, more, z, u, cs, fw, le, runs, idle, mode, view, base, sn, sz, f, t(i)(md)(vs)(more)(K.p2.fst(B.Calm.mode(md), S.Link.is(u, N.Prog.two(g), G.At.mode(), md), mode))(runs)(idle)(asks))
+      turn.at(rm, m, p, d, g, fx, s, B.Says.wants{}, xs, i, md, vs, more, z, u, cs, fw, le, runs, idle, mode, view, base, sn, sz, f, t(i)(md)(vs)(more)(K.p2.fst(B.Calm.mode(md), Moded(N.Prog.two(g), md, u), mode))(runs)(idle)(asks))
     case B.Says.gives{+y} +sn f t:
-      turn.at(rm, m, p, d, g, fx, s, B.Says.gives{y}, xs, i, md, vs, more, z, u, cs, fw, le, runs, idle, mode, view, base, sn, sz, f, t(i)(md)(vs)(more)(K.p2.fst(B.Calm.mode(md), S.Link.is(u, N.Prog.two(g), G.At.mode(), md), mode))(runs)(idle)(asks))
+      turn.at(rm, m, p, d, g, fx, s, B.Says.gives{y}, xs, i, md, vs, more, z, u, cs, fw, le, runs, idle, mode, view, base, sn, sz, f, t(i)(md)(vs)(more)(K.p2.fst(B.Calm.mode(md), Moded(N.Prog.two(g), md, u), mode))(runs)(idle)(asks))
 
 # LEMMA: the loop of a dispatch, k steps before the call
 def turns(+rm: Lp.Room, k: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +o: B.Says, +xs: Md.Bytes(), +m: Nat, +i: U32, +md: U32, +vs: Vs(), +more: Vs(), +z: S.Cpu, +u: Mm.Buffers, +cs: Mm.Buffers, +keep: Bool, +fw: A.Fits(N.Prog.two(g)), +le: Gc.Le(Need(N.Prog.two(g), md, i), m), h: At(N.Prog.two(g), i, md, vs, more, z, u, cs, keep), +sn: Sn.Seeing(o, N.Prog.two(g), All(vs, more), u, cs), +sz: Lp.Sized(rm, cs), road: B.Road(k, d, g, fx, s, keep, o, xs, z, u)) ->
@@ -470,4 +483,4 @@ def turns(+rm: Lp.Room, k: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.St
       Bh.never(After(rm, 0n, d, g, fx, s, o, xs, m, All(vs, more), u, cs), no)
     case 1n++p Tuple{Tuple{+runs, Tuple{+idle, +mode}}, Tuple{Tuple{+st, +asks}, Tuple{Tuple{+view, +base}, Tuple{+c, +kept}}}} Tuple{_, f}:
       at(rm, o, p, d, g, fx, s, xs, m, i, md, vs, more, z, u, cs, fw, le, runs, idle, mode, st, asks, view, base, c, sn, sz, +m2 => +i2 => +md2 => +us => +ys => +y => +w => +ds => +keep2 => +l2 => h2 => +s2 => +z2 => r2 => turns(rm, p, d, g, fx, s, o, xs, m2, i2, md2, us, ys, y, w, ds, keep2, fw, l2, h2, s2, z2, r2),
-        (%St.status(u, st) : B.Road.at(Next(p, d, g, fx, s), d, g, fx, s, xs, z, u, _, o); f(u)(Bh.near.refl(keep, N.Prog.two(g), u, kept))))
+        (%St.status(u, st) : B.Road.at(Next(p, d, g, fx, s), d, g, fx, s, xs, z, u, _, o); f(u)(Bh.near.refl(keep, N.Prog.two(g), u, K.p2.snd(S.Link.is(u, N.Prog.two(g), G.At.mode(), md), B.Short.is(N.Prog.two(g), u, False{}), K.p2.snd(B.Calm.mode(md), Moded(N.Prog.two(g), md, u), mode)), kept))))

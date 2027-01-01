@@ -93,8 +93,7 @@ def right.at(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok: Pr.Hom
     case Inr{Tuple{+m, +at}}:
       Rt.spirv.right(n, ds, hs, ok, small, i, rs, t, m, us, asked, k, j, at)
 
-# LAW: Right.law of lanes_x2_laws.bend
-def right(z: X.Fixed, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, l: L.Legal(z, s)) -> M.Right(X.Turn.of(z, s, r, e, w)):
+def right.runs(z: X.Fixed, +s: Fl.Step, l: L.Legal(z, s)) -> V.Right(N.Prog.blocks(X.Fixed.g(z)), s):
   match z l:
     case X.Fixed{R.Run{+q, +i, +rs, +free}, +m, +pages, +groups, +lim} Tuple{Tuple{Tuple{+eb, _}, Tuple{_, Tuple{+n, Tuple{+ds, Tuple{+hs, Tuple{+ok, Tuple{+small, Tuple{+eq, _}}}}}}}}, Tuple{+t, Tuple{+n1, Tuple{+us, Tuple{+asked, Tuple{+k, Tuple{+j, Tuple{+at, +es}}}}}}}}:
       %Equal.sym(Fl.Step, s, X.Start(k, j), es) : V.Right(N.Prog.blocks(X.Made.g(m)), _)
@@ -102,5 +101,9 @@ def right(z: X.Fixed, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, l: L.Legal(z, s)) 
       %e2 : V.Right(_, X.Start(k, j))
       right.at(n, ds, hs, ok, small, i, rs, t, us, asked, k, j, raw(t, R.Prog(n, ds, hs), small, n1, None{}, i, rs, us, asked, k, j, (%Equal.sym(S.Blocks(), Fs.Prog.blocks(X.Joined(n, ds, hs)), N.Prog.blocks(X.Made.g(m)), e2) : F.At(t, n1, _, None{}, i, rs, us, asked, k, j); at)))
 
-def proven() -> L.Right.law():
-  +z => +s => +r => +e => +w => l => right(z, s, r, e, w, l)
+# LAW: Right.law of lanes_x2_laws.bend
+def right(b: L.Bound.law(), +z: X.Fixed, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +l: L.Legal(z, s)) -> M.Right(X.Turn.of(z, s, r, e, w)):
+  (right.runs(z, s, l), b(z)(s)(l))
+
+def proven(b: L.Bound.law()) -> L.Right.law():
+  +z => +s => +r => +e => +w => +l => right(b, z, s, r, e, w, l)

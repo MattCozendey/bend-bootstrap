@@ -37,6 +37,7 @@ import ../../Machine/proofs/together_order.bend as Or
 import ../../Machine/proofs/together_law.bend as Tl
 import ./lanes_state.bend as S
 import ./lanes_live.bend as V
+import ./lanes_bound.bend as Bo
 import ./lanes_now.bend as N
 import ./lanes_jump_tasks.bend as J
 
@@ -113,11 +114,11 @@ def Turn.w(t: N.Turn) -> Nat:
 # The premises
 # ------------
 
-# what is true of a program that is right, from the start of the turn on
+# what is true of a program that is right, from the start of the turn on: it does not go wrong, and it stays in its limit
 def Right(t: N.Turn) -> Type:
   match t:
-    case N.Turn{+g, _, +s, _, _, _}:
-      V.Right(N.Prog.blocks(g), s)
+    case N.Turn{+g, +q, +s, _, _, _}:
+      V.Right(N.Prog.blocks(g), s) & Bo.Bound(g, q, s)
 
 # the lane l has its turn after those before it
 def Lane.after(+t: N.Turn, +d: Disp, +l: Nat, +w0: Nat, +bs: Mm.Buffers) -> Type:
