@@ -700,6 +700,15 @@ G. WHAT A LANE DID WHEN IT SHOWS ITS CALLS BEHIND A JUMP (src/Targets/Spirv/Buil
     new  the word 1 of the real control is 0, so the module that asks goes on itself.
     Why  Counterexample: status 7, word 3 = 1, word 49 = 1, the words 47 and 48 kept, and word 1 = 5. Wa.Asked leaves the word 1 free, so Held was true of it. The host answers 7 with a dispatch, which takes the module by the word 1, and there is no module 5: the run is bad.
     Who gives it: LEMMA left of lanes_x2_once.bend (same.if). The module asks only when the word of the next module is 0 (Wa.Is.asking).
+ O10 Ways.law of lanes_ways.bend (open: a statement without a proof, and a premise of the files of the runtime; nothing in frozen/). THREE PREMISES MORE, AND MORE IS SAID.
+    Premises  a) The rule q has marks (Marked). Counterexample without it: with Rule.all the run of Native goes through the plain code of Rt.scan on a heap that is not right and ends, and the lane makes the turns with the cells there, which do something else (scan_apart.bend).
+              b) Md.Plain(most) is False, as in Follow.law.  c) group: which module goes on behind the steps that the lane has made. It is a choice, and both are allowed.
+    Each aim  The way has no more turns than Marks * FnBound(nf, fs). The first turn behind `as` is at no mark or is the one with the cells (group), or it is the plain one unless a cell is half moved (no group).
+    On wish   (Want) The lane comes to no start of the functions fns when the run of Native does not (Alone.run; Clear as in Turns.law). For the first lane, when no two answers of the host come side by side: a turn that reads how many pages there are finds the true number, and the
+              word 34 never says too many. Counterexample without Single: the program asks, the host answers q1, and while this answer waits the memory grows unasked to q2; then the program writes q1 in the word 34.
+    The oks   For the first lane, when the host gives what it has (Gives): Fair of Compiler/Native/proofs/checked_grows.bend, at each grow of k pages in a state with pg, also inside calls: a no comes only when most < pg + 2k. It is 2k and not k, since the host may have given pages
+              that the program has not counted yet. An aim at Rt.ensure would say nothing: it is only called, and an aim is a function that comes by a jump.
+    Who pays: FACT way of lanes_runs.bend has the premise that the run of Native keeps a rule with marks (Kept, in Made), and with it ends.along, allocs.along and first.along. The checked runs of Rt.done, Rt.alloc and Rt.run give it. OPEN.
 
 H. THE NUMBER OF THE EPOCH (src/Targets/Spirv/Build/proofs). The program did not change.
  H1 N.Body, N.Stop.body, N.Mid.off, N.Halts.body (lanes_now.bend), and L.Body, L.Open.off, L.Open.stop (lanes_lane.bend), Root.quiet (lanes_boots.bend): MORE IS SAID.
