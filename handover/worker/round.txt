@@ -70,6 +70,9 @@ ACCEPTED ALREADY (the one named makes it, judges its users, pushes it, and sends
   39 Jumps with Bottomed, Counted with Regs.there, Looks with Ready, Phase, Watch (gaps 1 to 3 of ENDS.txt)   agent ends; PARTS proves First.law with it
   40 L.Last: behind the start of the last call, and no answer for pages since then with a free driver (gaps 4 and 5 of ENDS.txt)   X2
   41 Regs.start of lanes_hops_asked.bend in the state of a helper in a call: the registers 2 and 3 have the high half 0, no gaps, old == slide   ENTERS
+  42 With 23: Halts.body also says that word 20 is 24 at most and word 21 is 0 (gap 3 of FIVES.txt)   INSIDE
+  43 Go.Puts.law with Lc.Bound(h) and count(trees) <= top, and Few.law beside Limits.law (gaps 1 and 2 of BEHIND.txt)   BEHIND makes the text, LIMIT proves Few.law
+  44 Space.like of lanes_turns also says: end r <= end r2 (gap 3 of BEHIND.txt)   agent turns
 
 THE LAWS THAT BLOCK MOST, in this order: the guard (11) and Ways.hops.law; Turns.law; Shows.at and Room.law; Done.law, Tail.law, Ends.law and Boot.law of the two modules. Whoever has sent the list and waits for the change helps there: ask main which part.
 
