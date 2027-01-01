@@ -22,9 +22,9 @@ import ./zones.bend as Zo
 def Yes(b: Bool) -> Data:
   {b == True{} : Bool}
 
-# the links that it may write: the mode, and the words of a scan
+# the links that it may write: the first 50, which are its questions, its mode and its clock, and the words of a scan
 def Link.free(+d: Nat) -> Bool:
-  Nat.is_eq(d, 49n) || (Nat.is_le(96n, d) && Nat.is_lt(d, 100n))
+  Nat.is_lt(d, 50n) || (Nat.is_le(96n, d) && Nat.is_lt(d, 100n))
 
 def Word.may(w: Bool, +two: Nat, +j: Nat) -> Bool:
   match w:
@@ -79,9 +79,13 @@ def free.sum(+d: Nat, +b: Bool, +w: U32, +e: {Nat.add(96n, Nat.sub(d, 96n)) == d
   %e : Co.Has(C.Links(0n, b, w), _, 1n)
   free.at(Nat.sub(d, 96n), b, w, (%Equal.sym(Nat, Nat.add(96n, Nat.sub(d, 96n)), d, e) : Yes(Nat.is_lt(_, 100n)); h))
 
+# the links behind the first 50
+def Behind(+b: Bool, +w: U32) -> C.Parts():
+  C.And(C.Banks(b, 1n, 1n), C.And(C.Banks(b, 1n, 1n), Con{C.Part{28n, 1n}, C.And(C.Banks(b, 1n, 1n), Con{C.Part{6n, 1n}, C.And(C.Away(6n, 0n, w), Con{C.Part{11n, 1n}, C.And(C.Banks(b, 1n, 1n), C.And(C.Banks(b, 5n, 1n), [C.Part{9n, 1n}]))})})}))
+
 def free(+d: Nat, +b: Bool, +w: U32, h: Yes(Link.free(d))) -> Co.Has(C.Links(0n, b, w), d, 1n):
-  Bo.or.case(Nat.is_eq(d, 49n), Nat.is_le(96n, d) && Nat.is_lt(d, 100n), Co.Has(C.Links(0n, b, w), d, 1n), h,
-    e => (%Equal.sym(Nat, d, 49n, K.eq.nat(d, 49n, e)) : Co.Has(C.Links(0n, b, w), _, 1n); Co.link(0n, b, w, 49n, {==})),
+  Bo.or.case(Nat.is_lt(d, 50n), Nat.is_le(96n, d) && Nat.is_lt(d, 100n), Co.Has(C.Links(0n, b, w), d, 1n), h,
+    e => (%Equal.sym(Bool, Nat.is_lt(d, 50n), True{}, e) : {Bool.pick(Maybe<&2, Nat>, _, Some{1n}, C.Who(Behind(b, w), Nat.sub(d, 50n))) == Some{1n} : Maybe<&2, Nat>}; {==}),
     +g => free.sum(d, b, w, K.le.sub(96n, d, K.and.l(Nat.is_le(96n, d), Nat.is_lt(d, 100n), g)), K.and.r(Nat.is_le(96n, d), Nat.is_lt(d, 100n), g)))
 
 # no part has another lane

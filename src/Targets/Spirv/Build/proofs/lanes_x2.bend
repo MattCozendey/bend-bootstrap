@@ -576,9 +576,13 @@ def Blank.if(start: Bool, +n: Nat, +lo: Nat, +m: Mm.Buffers) -> Data:
 def Blanks(+start: Bool, +g: N.Prog, +m: Mm.Buffers) -> Data:
   Hp.Ex(U32, n => Gc.And({W.Size(m, 0) == Some{n} : Maybe<&2, U32>}, Gc.And(Gc.Le(128n, U32.to_nat(n)), Blank.if(start, U32.to_nat(n), Sl.Slice.links(N.Prog.two(g)), m))))
 
+# control has a slice for each lane, the counts behind them, and nothing behind the machines
+def Slices(+two: Nat, +m: Mm.Buffers) -> Data:
+  Gc.And(Gc.And(Hp.Ex(U32, n => Fi.Fine(m, two, n)), So.Sliced(two, m)), Fi.Behind(m, two))
+
 # control has the slices of all lanes, and the words behind the machine of each are 0; or the driver refused the slices, and the program stays in the first module (so not b). Control has its first page then
 def Unused(+b: Bool, +g: N.Prog, +m: Mm.Buffers) -> Data:
-  Gc.Alt(Gc.And(Hp.Ex(U32, z => Fi.Fine(m, N.Prog.two(g), z)), Fi.Behind(m, N.Prog.two(g))), Gc.And(Gc.And(S.Control.is(m, G.Wait.wide(), 0), {b == False{} : Bool}), Blanks(False{}, g, m)))
+  Gc.Alt(Slices(N.Prog.two(g), m), Gc.And(Gc.And(S.Control.is(m, G.Wait.wide(), 0), {b == False{} : Bool}), Blanks(False{}, g, m)))
 
 # the first lane goes on with the registers x. It finds them in control; or it is the first dispatch of all, where the word of the frame is 0 and the machine has its own first values (Machine.resume of ../../Machine/impl.bend): then the start of the dispatch gives x
 def Wakes(said: Bool, +x: S.Cpu, +two: Nat, +m: Mm.Buffers) -> Data:
@@ -602,7 +606,7 @@ def Ahead.early(+said: Bool, +b: Bool, +k: Nat, +d: Br.Driver, +o: Br.Says, +g: 
 
 # before the first call of the turn at s: the first lane is on a Way, or control has no slices for all lanes yet. Then the module does not change, and the host may never give them; when it does, a Way begins
 def Ahead(+said: Bool, +b: Bool, +k: Nat, +z: Fixed, +o: Br.Says, +s: Fl.Step, +xs: Bs(), +m: Mm.Buffers) -> Type:
-  Either<(Gc.And(Hp.Ex(U32, n => Fi.Fine(m, N.Prog.two(Fixed.g(z)), n)), Fi.Behind(m, N.Prog.two(Fixed.g(z)))) & Ahead.way(said, k, Fixed.driver(z), o, Fixed.g(z), Fixed.x(z), s, xs, m)), Ahead.early(said, b, k, Fixed.driver(z), o, Fixed.g(z), Fixed.x(z), s, xs, m)>
+  Either<(Slices(N.Prog.two(Fixed.g(z)), m) & Ahead.way(said, k, Fixed.driver(z), o, Fixed.g(z), Fixed.x(z), s, xs, m)), Ahead.early(said, b, k, Fixed.driver(z), o, Fixed.g(z), Fixed.x(z), s, xs, m)>
 
 # behind a call of the turn at s, as lanes_solo_on.bend has it: Waits when the host has answered, and Halts when a dispatch ended. No lane but the first one did anything: `first` of lanes_first.bend begins the module of many lanes here
 def Behind(said: Bool, +b: Bool, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +m: Mm.Buffers) -> Data:

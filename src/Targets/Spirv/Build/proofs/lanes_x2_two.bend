@@ -76,7 +76,7 @@ def lasts.of(+z: X.Fixed, +b: Bool, +k: Nat, +o: Br.Says, +s: Fl.Step, +xs: X.Bs
 
 def came(+z: X.Fixed, +b: Bool, +k: Nat, +o: Br.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, uses: @+n: Nat -> Ca.Uses(n, X.Fixed.g(z), s), +co: Br.Code.there(X.Fixed.g(z), X.Fixed.x(z), cs), +sz: Ov.Sized(z, cs), lw: Ov.Once(o, z, s, xs), +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +wd: Ov.Wide(N.Prog.two(X.Fixed.g(z)), cs),
   h: {o == Br.Says.has{} : Br.Says} & Fs.Comes(o, X.Fixed.g(z), X.Fixed.x(z), s, 0, 1n, m, cs)) -> Ov.Out(z, b, k, o, s, xs, m, cs):
-  (has, r) = h
+  (+has, r) = h
   lasts.of(z, b, k, o, s, xs, m, cs, sz, fw, wd, has, lw(has), Son.comes(o, X.Fixed.g(z), X.Fixed.x(z), s, 0, 1n, m, cs, uses, co, arrays(z, cs, sz), fw, r))
 
 def way.of(+z: X.Fixed, +b: Bool, +k: Nat, +o: Br.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, uses: @+n: Nat -> Ca.Uses(n, X.Fixed.g(z), s), +co: Br.Code.there(X.Fixed.g(z), X.Fixed.x(z), cs), +sz: Ov.Sized(z, cs), lw: Ov.Once(o, z, s, xs), +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +wd: Ov.Wide(N.Prog.two(X.Fixed.g(z)), cs),

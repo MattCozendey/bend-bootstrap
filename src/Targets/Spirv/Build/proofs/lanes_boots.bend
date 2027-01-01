@@ -34,6 +34,9 @@ import ../../Model/shared/proofs/order.bend as Od
 import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/impl.bend as Ma
 import ../../Machine/group.bend as G
+import ../../Machine/proofs/first_may.bend as Fm
+import ../../Machine/proofs/together.bend as T
+import ../../Shader/impl.bend as Sh
 import ../../Machine/proofs/group.bend as Sl
 import ../../Machine/proofs/writes.bend as W
 import ../../Machine/proofs/host/model.bend as Md
@@ -270,10 +273,14 @@ def Tops.stay(o: Says, +more: Vars(), +v: Mm.Buffers, +ys: Vars(), +u: Mm.Buffer
     case _:
       Unit
 
+# of control, such a code touches only what the first lane may while the others have no work (../../Machine/proofs/first_may.bend)
+def Touching(+two: Nat, +c: Sh.Code, +vs: Vars(), +u: Mm.Buffers) -> Data:
+  S.Yes(Fm.Touches.may(two, T.Code.touches(c, 0, 0, 0, vs, u)))
+
 # a turn of the first lane, with the variables vs and more: it leaves what it should, and P goes on from there
 def Turned(-P: Later(), +two: Nat, +m: U32, +o: Says, +xs: Md.Bytes(), +i: U32, +vs: Vars(), +more: Vars(), +u: Mm.Buffers) -> Type:
   Sigma<Vars(), ws => Sigma<Vars(), ys => Sigma<S.Cpu, y => Sigma<Mm.Buffers, w => Sigma<U32, q =>
-    Gc.And({Me.Code.run(G.Group.turn(), 0, 0, 0, List.append(&2, U32, vs, more), u) == Some{Me.St{List.append(&2, U32, ws, ys), w}} : Maybe<&2, Me.St>}, Gc.And(Ran(ws, two, y, i, q), Gc.And(Idle(two, m, ys),
+    Gc.And(Gc.And({Me.Code.run(G.Group.turn(), 0, 0, 0, List.append(&2, U32, vs, more), u) == Some{Me.St{List.append(&2, U32, ws, ys), w}} : Maybe<&2, Me.St>}, Touching(two, G.Group.turn(), List.append(&2, U32, vs, more), u)), Gc.And(Ran(ws, two, y, i, q), Gc.And(Idle(two, m, ys),
       Gc.And(S.Control.is(w, 0, q), Gc.And(Links.stay(two, u, w), Gc.And(Asks.open(two, w, q), Gc.And(Count.zero(w), Gc.And(Host.stay(u, w), Tops.stay(o, more, u, ys, w))))))))) & P(Bool.not(U32.is_eq(q, 0)), o, xs, y, w)>>>>>
 
 # such a walk writes the mode, and none of the other words behind the machine but the four of the collector in bulk
@@ -285,8 +292,8 @@ def Links.look(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
 # lane is where it was, and does the same jump again. ls, bs: after the jump. ws, ys, w: after the walk
 def Looked(-P: Later(), +two: Nat, +o: Says, +xs: Md.Bytes(), +z: S.Cpu, +i: U32, +vs: Vars(), +more: Vars(), +u: Mm.Buffers) -> Type:
   Sigma<Vars(), ls => Sigma<Mm.Buffers, bs => Sigma<Vars(), ws => Sigma<Vars(), ys => Sigma<Mm.Buffers, w =>
-    Gc.And(Gc.And({Me.Code.run(G.Group.turn(), 0, 0, 0, List.append(&2, U32, vs, more), u) == Some{Me.St{ls, bs}} : Maybe<&2, Me.St>}, Gc.And(S.Vars.has(ls, Ma.Run(), 1), S.Vars.has(ls, G.Stage(), 12))),
-      Gc.And({Me.Code.run(G.Learn.pass(), 0, 0, 0, ls, bs) == Some{Me.St{List.append(&2, U32, ws, ys), w}} : Maybe<&2, Me.St>}, Gc.And(Runs(ws, two, z, U32.sub(i, 1)), Gc.And(Idle(two, G.Mode.none(), ys), Gc.And(Links.look(two, u, w), Gc.And(Count.zero(w), Gc.And(Host.stay(u, w), Tops.stay(o, more, u, ys, w)))))))) &
+    Gc.And(Gc.And(Gc.And({Me.Code.run(G.Group.turn(), 0, 0, 0, List.append(&2, U32, vs, more), u) == Some{Me.St{ls, bs}} : Maybe<&2, Me.St>}, Touching(two, G.Group.turn(), List.append(&2, U32, vs, more), u)), Gc.And(S.Vars.has(ls, Ma.Run(), 1), S.Vars.has(ls, G.Stage(), 12))),
+      Gc.And(Gc.And({Me.Code.run(G.Learn.pass(), 0, 0, 0, ls, bs) == Some{Me.St{List.append(&2, U32, ws, ys), w}} : Maybe<&2, Me.St>}, Touching(two, G.Learn.pass(), ls, bs)), Gc.And(Runs(ws, two, z, U32.sub(i, 1)), Gc.And(Idle(two, G.Mode.none(), ys), Gc.And(Links.look(two, u, w), Gc.And(Count.zero(w), Gc.And(Host.stay(u, w), Tops.stay(o, more, u, ys, w)))))))) &
       Turned(P, two, G.Mode.none(), o, xs, U32.sub(i, 1), ws, ys, w)>>>>>
 
 # the next step is a turn: in each dispatch, with each number of turns that is left and in both modes, the first lane does the same
