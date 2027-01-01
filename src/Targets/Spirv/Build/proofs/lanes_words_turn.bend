@@ -456,3 +456,156 @@ def host.of(+vs: Vs(), +w: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, h: Cutting(vs,
 # LEMMA
 def host(+vs: Vs(), +w: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +run: Ran(Ma.Turn(), 0, 0, vs, w, ws, u), +p: Yes(Mo.Op.is(ws, Ma.Op.host{}))) -> Say(ws, u):
   host.of(vs, w, ws, u, cut(vs, w, ws, u, Ma.Op.host{}, run, p))
+
+# Touches that do not write the word 0
+# ------------------------------------
+
+def Spare(+ts: T.Touches()) -> Data:
+  Yes(Lf.All.spare(ts, 0, 0))
+
+def both(xs: T.Touches(), +ys: T.Touches(), h: Spare(xs), g: Spare(ys)) -> Spare(T.Both(xs, ys)):
+  match xs:
+    case Nil{}:
+      g
+    case Con{+t, +rest}:
+      +h0 = h
+      K.and.i(Lf.Touch.spares(t, 0, 0), Lf.All.spare(T.Both(rest, ys), 0, 0), K.and.l(Lf.Touch.spares(t, 0, 0), Lf.All.spare(rest, 0, 0), h0), both(rest, ys, K.and.r(Lf.Touch.spares(t, 0, 0), Lf.All.spare(rest, 0, 0), h0), g))
+
+def after(m: R.End(), -f: Vs() -> Mm.Buffers -> T.Touches(), k: @+ws: Vs() -> @+cs: Mm.Buffers -> Spare(f(ws)(cs))) -> Spare(T.After(m, f)):
+  match m:
+    case None{}:
+      {==}
+    case Some{Me.St{+ws, +cs}}:
+      k(ws)(cs)
+
+# a code without a store in control
+def Calm(+c: Sh.Code) -> Data:
+  K.P2(Yes(Tc.Code.leaves(c, Nil{})), Yes(Lf.Sites.spare(Tc.Code.sites(c, Nil{}), 0)))
+
+def calm(+c: Sh.Code, +k: U32, +i: U32, +vs: Vs(), +v: Mm.Buffers, h: Calm(c)) -> Spare(Sq.Of(c, k, i, vs, v)):
+  (+a, +b) = h
+  Lf.sites(Sq.Of(c, k, i, vs, v), Tc.Code.sites(c, Nil{}), Nil{}, 0, vs, 0, 0, Tc.code(c, Nil{}, 0, k, i, Nil{}, vs, vs, v, a, Unit{}), b)
+
+def loads(+e: Sh.Exp, +vs: Vs(), +v: Mm.Buffers, +b: Yes(Lf.Sites.spare(Tc.Exp.sites(e, Nil{}), 0))) -> Spare(T.Exp.touches(e, 0, vs, v)):
+  Lf.sites(T.Exp.touches(e, 0, vs, v), Tc.Exp.sites(e, Nil{}), Nil{}, 0, vs, 0, 0, Tc.exp(e, Nil{}, 0, Nil{}, vs, vs, v, Unit{}), b)
+
+def spare.eq(+xs: T.Touches(), +ys: T.Touches(), +e: {xs == ys : T.Touches()}, h: Spare(ys)) -> Spare(xs):
+  %Equal.sym(T.Touches(), xs, ys, e) : Spare(_)
+  h
+
+# the end of a turn that gives nothing
+def spare.given(+xs: Vs(), +v: Mm.Buffers, +y: {Var(xs, Ma.Many.var()) == Some{0} : Mu()}) -> Spare(Sq.Of(Ma.Given(), 0, 0, xs, v)):
+  spare.eq(Sq.Of(Ma.Given(), 0, 0, xs, v), Nil{}, To.fork.no(Ma.V(Ma.Many.var()), Gives(), Ma.End(), Ma.End(), xs, v, 0, y, {==}), {==})
+
+def spare.inner(+k: U32, +xs: Vs(), +v: Mm.Buffers, +h: R.Is(Which(), xs, v, k), +b: {Me.Bin.eval(Sh.Bin.lt{}, k, 71) == Some{1} : Mu()}, +y: {Var(xs, Ma.Many.var()) == Some{0} : Mu()}) -> Spare(Sq.Of(Inner(), 0, 0, xs, v)):
+  +t = Ma.Lt(Which(), Ma.K(71))
+  spare.eq(Sq.Of(Inner(), 0, 0, xs, v), T.Both(T.Exp.touches(t, 0, xs, v), Sq.Of(Ma.Given(), 0, 0, xs, v)), To.fork.yes(t, Ma.End(), Ma.Floats(), Ma.Given(), xs, v, 1, below(k, 71, 1, xs, v, h, b), {==}),
+    both(T.Exp.touches(t, 0, xs, v), Sq.Of(Ma.Given(), 0, 0, xs, v), loads(t, xs, v, {==}), spare.given(xs, v, y)))
+
+def spare.tested(+k: U32, +xs: Vs(), +v: Mm.Buffers, +h: R.Is(Which(), xs, v, k), m: Mid(k), +y: {Var(xs, Ma.Many.var()) == Some{0} : Mu()}) -> Spare(Sq.Of(Ma.Tested(Tail()), 0, 0, xs, v)):
+  (+a, +b) = m
+  +t = Ma.Lt(Which(), Ma.K(6))
+  +r = Me.Code.run(Inner(), 0, 0, 0, xs, v)
+  +A = T.After(r, ws => cs => Sq.Of(Tail(), 0, 0, ws, cs))
+  spare.eq(Sq.Of(Ma.Tested(Tail()), 0, 0, xs, v), T.Both(T.Exp.touches(t, 0, xs, v), T.Both(Sq.Of(Inner(), 0, 0, xs, v), A)), To.fork.no(t, First(), Inner(), Tail(), xs, v, 0, below(k, 6, 0, xs, v, h, a), {==}),
+    both(T.Exp.touches(t, 0, xs, v), T.Both(Sq.Of(Inner(), 0, 0, xs, v), A), loads(t, xs, v, {==}), both(Sq.Of(Inner(), 0, 0, xs, v), A, spare.inner(k, xs, v, h, b, y), after(r, ws => cs => Sq.Of(Tail(), 0, 0, ws, cs), ws => cs => calm(Tail(), 0, 0, ws, cs, ({==}, {==}))))))
+
+def Touched(+vs: Vs(), +w: Mm.Buffers) -> T.Touches():
+  T.Code.touches(Ma.Turn(), 0, 0, 0, vs, w)
+
+# the touches of the operation, and behind it
+def Op.parts(+k: U32, +us: Vs(), +y: Mm.Buffers, +xs: Vs(), +z: Mm.Buffers) -> T.Touches():
+  T.Both(T.Exp.touches(Which(), 0, us, y), T.Both(Sq.Of(Cases(), k, 0, us, y), Sq.Of(Ma.Tested(Tail()), 0, 0, xs, z)))
+
+def parts.op(+k: U32, +us: Vs(), +y: Mm.Buffers, +xs: Vs(), +z: Mm.Buffers, +a: R.Is(Which(), us, y, k), +c: Ran(Cases(), k, 0, us, y, xs, z)) -> {Sq.Of(Ks.Turn.sw(), 0, 0, us, y) == Op.parts(k, us, y, xs, z) : T.Touches()}:
+  %Equal.sym(Mu(), Me.Exp.eval(Which(), 0, us, y), Some{k}, a) : {T.Both(T.Exp.touches(Which(), 0, us, y), T.Next(_, +x => T.Both(Sq.Of(Cases(), x, 0, us, y), T.After(Me.Code.run(Cases(), 0, x, 0, us, y), ws => cs => Sq.Of(Ma.Tested(Tail()), 0, 0, ws, cs))))) == Op.parts(k, us, y, xs, z) : T.Touches()}
+  %Equal.sym(R.End(), Me.Code.run(Cases(), 0, k, 0, us, y), Some{Me.St{xs, z}}, c) : {T.Both(T.Exp.touches(Which(), 0, us, y), T.Both(Sq.Of(Cases(), k, 0, us, y), T.After(_, ws => cs => Sq.Of(Ma.Tested(Tail()), 0, 0, ws, cs)))) == Op.parts(k, us, y, xs, z) : T.Touches()}
+  {==}
+
+def parts(+vs: Vs(), +w: Mm.Buffers, +k: U32, +us: Vs(), +y: Mm.Buffers, +xs: Vs(), +z: Mm.Buffers, +h: Ran(Head(), 0, 0, vs, w, us, y), +a: R.Is(Which(), us, y, k), +c: Ran(Cases(), k, 0, us, y, xs, z)) -> {Touched(vs, w) == T.Both(Sq.Of(Head(), 0, 0, vs, w), Op.parts(k, us, y, xs, z)) : T.Touches()}:
+  +R0 = T.Both(Sq.Of(Head(), 0, 0, vs, w), Op.parts(k, us, y, xs, z))
+  %Equal.sym(Sh.Code, Ma.Turn(), Ks.Seq(Head(), Ks.Turn.sw()), Ks.turn.split()) : {Sq.Of(_, 0, 0, vs, w) == R0 : T.Touches()}
+  Equal.trans(T.Touches(), Sq.Of(Ks.Seq(Head(), Ks.Turn.sw()), 0, 0, vs, w), T.Both(Sq.Of(Head(), 0, 0, vs, w), Sq.Of(Ks.Turn.sw(), 0, 0, us, y)), R0, Sq.ran(Head(), Ks.Turn.sw(), 0, 0, vs, w, us, y, {==}, h),
+    Equal.cong(T.Touches(), T.Touches(), q => T.Both(Sq.Of(Head(), 0, 0, vs, w), q), Sq.Of(Ks.Turn.sw(), 0, 0, us, y), Op.parts(k, us, y, xs, z), parts.op(k, us, y, xs, z, a, c)))
+
+# goto and goto_one
+# -----------------
+
+def Goes(+n: U32) -> Sh.Code:
+  Ma.Let(Ma.RL(), Ma.Y(), Ma.Let(Ma.RH(), Ma.YH(), Ma.Jump(Ma.X(), Ma.K(n))))
+
+def Right() -> Sh.Exp:
+  Ma.Eq(Sh.Exp.at{3, Ma.X()}, Ma.V(Ma.PD()))
+
+# the status 6 is there, or the operation writes no word 0
+def Went(+n: U32, +us: Vs(), +y: Mm.Buffers, +z: Mm.Buffers) -> Data:
+  Gc.Alt({Me.Read(z, 0, 0) == Some{6} : Mu()}, Spare(Sq.Of(Ma.Goto(Ma.K(n)), 0, 0, us, y)))
+
+def six(+y: Mm.Buffers, +us: Vs(), +z: Mm.Buffers, h: Told(Ma.K(6), us, y, z)) -> {Me.Read(z, 0, 0) == Some{6} : Mu()}:
+  (+x, (p, q)) = h
+  Equal.trans(Mu(), Me.Read(z, 0, 0), Some{x}, Some{6}, q, Equal.sym(Mu(), Some{6}, Some{x}, p))
+
+def went.if(b: Bool, +n: U32, +x: U32, +us: Vs(), +y: Mm.Buffers, +xs: Vs(), +z: Mm.Buffers, +e: {Me.Exp.eval(Right(), 0, us, y) == Some{x} : Mu()}, +q: {U32.is_ne(x, 0) == b : Bool}, +ca: Calm(Goes(n)), r: {Bool.pick(R.End(), b, Me.Code.run(Goes(n), 0, 0, 0, us, y), Me.Code.run(Stop.code(Ma.K(6)), 0, 0, 0, us, y)) == Some{Me.St{xs, z}} : R.End()}) -> Went(n, us, y, z):
+  match b:
+    case True{}:
+      +A = T.After(Me.Code.run(Goes(n), 0, 0, 0, us, y), ws => cs => Sq.Of(Ma.End(), 0, 0, ws, cs))
+      Inr{spare.eq(Sq.Of(Ma.Goto(Ma.K(n)), 0, 0, us, y), T.Both(T.Exp.touches(Right(), 0, us, y), T.Both(Sq.Of(Goes(n), 0, 0, us, y), A)), To.fork.yes(Right(), Goes(n), Stop.code(Ma.K(6)), Ma.End(), us, y, x, e, q),
+        both(T.Exp.touches(Right(), 0, us, y), T.Both(Sq.Of(Goes(n), 0, 0, us, y), A), loads(Right(), us, y, {==}), both(Sq.Of(Goes(n), 0, 0, us, y), A, calm(Goes(n), 0, 0, us, y, ca), after(Me.Code.run(Goes(n), 0, 0, 0, us, y), ws => cs => Sq.Of(Ma.End(), 0, 0, ws, cs), ws => cs => {==}))))}
+    case False{}:
+      Inl{six(y, us, z, stop(Ma.K(6), us, y, xs, z, r))}
+
+def went(+n: U32, +us: Vs(), +y: Mm.Buffers, +xs: Vs(), +z: Mm.Buffers, +ca: Calm(Goes(n)), r: Ran(Ma.Goto(Ma.K(n)), 0, 0, us, y, xs, z)) -> Went(n, us, y, z):
+  X.given(U32, Me.St, Went(n, us, y, z), Me.Exp.eval(Right(), 0, us, y), +x => Me.St.then(Bool.pick(R.End(), U32.is_ne(x, 0), Me.Code.run(Goes(n), 0, 0, 0, us, y), Me.Code.run(Stop.code(Ma.K(6)), 0, 0, 0, us, y)), ws => cs => Me.Code.run(Ma.End(), 0, 0, 0, ws, cs)), Me.St{xs, z}, r, +x => +e => r1 =>
+    C.ran(Went(n, us, y, z), Bool.pick(R.End(), U32.is_ne(x, 0), Me.Code.run(Goes(n), 0, 0, 0, us, y), Me.Code.run(Stop.code(Ma.K(6)), 0, 0, 0, us, y)), ws => cs => Me.Code.run(Ma.End(), 0, 0, 0, ws, cs), Me.St{xs, z}, r1, +a => +b => p => q =>
+      went.if(U32.is_ne(x, 0), n, x, us, y, xs, z, e, {==}, ca, Equal.trans(R.End(), Bool.pick(R.End(), U32.is_ne(x, 0), Me.Code.run(Goes(n), 0, 0, 0, us, y), Me.Code.run(Stop.code(Ma.K(6)), 0, 0, 0, us, y)), Some{Me.St{a, b}}, Some{Me.St{xs, z}}, p, q))))
+
+def Sixes(+vs: Vs(), +w: Mm.Buffers, +u: Mm.Buffers) -> Data:
+  Gc.Alt({Me.Read(u, 0, 0) == Some{6} : Mu()}, Spare(Touched(vs, w)))
+
+def sixes.of(+vs: Vs(), +w: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +n: U32, +k: U32, +us: Vs(), +y: Mm.Buffers, +xs: Vs(), +z: Mm.Buffers, +h: Ran(Head(), 0, 0, vs, w, us, y), +a: R.Is(Which(), us, y, k), +c: Ran(Cases(), k, 0, us, y, xs, z), +m: Mid(k), +wh: R.Is(Which(), xs, z, k), +my: {Var(xs, Ma.Many.var()) == Some{0} : Mu()}, +cs: {Sq.Of(Cases(), k, 0, us, y) == Sq.Of(Ma.Goto(Ma.K(n)), 0, 0, us, y) : T.Touches()}, b: Behind(xs, z, ws, u), g: Went(n, us, y, z)) -> Sixes(vs, w, u):
+  match b g:
+    case Tuple{_, Tuple{e0, _}} Inl{q}:
+      Inl{Equal.trans(Mu(), Me.Read(u, 0, 0), Me.Read(z, 0, 0), Some{6}, read.same(z, u, 0, 0, e0), q)}
+    case _ Inr{q}:
+      Inr{spare.eq(Touched(vs, w), T.Both(Sq.Of(Head(), 0, 0, vs, w), Op.parts(k, us, y, xs, z)), parts(vs, w, k, us, y, xs, z, h, a, c),
+        both(Sq.Of(Head(), 0, 0, vs, w), Op.parts(k, us, y, xs, z), calm(Head(), 0, 0, vs, w, ({==}, {==})), both(T.Exp.touches(Which(), 0, us, y), T.Both(Sq.Of(Cases(), k, 0, us, y), Sq.Of(Ma.Tested(Tail()), 0, 0, xs, z)), loads(Which(), us, y, {==}),
+          both(Sq.Of(Cases(), k, 0, us, y), Sq.Of(Ma.Tested(Tail()), 0, 0, xs, z), spare.eq(Sq.Of(Cases(), k, 0, us, y), Sq.Of(Ma.Goto(Ma.K(n)), 0, 0, us, y), cs, q), spare.tested(k, xs, z, wh, m, my)))))}
+
+def bare.end(+xs: Vs(), +z: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +k: U32, +wh: R.Is(Which(), xs, z, k), +m: Mid(k), +t: Ran(Ma.Tested(Tail()), 0, 0, xs, z, ws, u), +y: {Var(xs, Ma.Many.var()) == Some{0} : Mu()}) -> Behind(xs, z, ws, u):
+  silent.end(xs, z, ws, u, quiet(k, xs, z, ws, u, wh, m, t, +x => +e => K.some.inj(U32, x, 0, Equal.trans(Mu(), Some{x}, Var(xs, Ma.Many.var()), Some{0}, Equal.sym(Mu(), Var(xs, Ma.Many.var()), Some{x}, e), y))))
+
+def sixes.cut(+vs: Vs(), +w: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +o: Ma.Op, +n: U32, +us: Vs(), +y: Mm.Buffers, +xs: Vs(), +z: Mm.Buffers, +m: Mid(Ma.Op.number(o)), +ca: Calm(Goes(n)), +my: {Var(ws, Ma.Many.var()) == Some{0} : Mu()}, +kc: Same(us, xs, Ma.Code()), +cs: {Sq.Of(Cases(), Ma.Op.number(o), 0, us, y) == Sq.Of(Ma.Goto(Ma.K(n)), 0, 0, us, y) : T.Touches()}, +r: Ran(Ma.Goto(Ma.K(n)), 0, 0, us, y, xs, z), +h: Cut(vs, w, ws, u, o, us, y, xs, z)) -> Sixes(vs, w, u):
+  ((+h0, +wh), (+c, +t)) = h
+  +k = Ma.Op.number(o)
+  +wx = {which.behind(us, y, xs, z, k, kc, wh) : R.Is(Which(), xs, z, k)}
+  +mx = {Equal.trans(Mu(), Var(xs, Ma.Many.var()), Var(ws, Ma.Many.var()), Some{0}, many(k, xs, z, ws, u, wx, m, t), my) : {Var(xs, Ma.Many.var()) == Some{0} : Mu()}}
+  sixes.of(vs, w, ws, u, n, k, us, y, xs, z, h0, wh, c, m, wx, mx, cs, bare.end(xs, z, ws, u, k, wx, m, t, mx), went(n, us, y, xs, z, ca, r))
+
+def goto.run(+vs: Vs(), +w: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +us: Vs(), +y: Mm.Buffers, +xs: Vs(), +z: Mm.Buffers, h: Cut(vs, w, ws, u, Ma.Op.goto{}, us, y, xs, z)) -> Ran(Ma.Goto(Ma.K(0)), 0, 0, us, y, xs, z):
+  (_, (c, _)) = h
+  c
+
+def one.run(+vs: Vs(), +w: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +us: Vs(), +y: Mm.Buffers, +xs: Vs(), +z: Mm.Buffers, h: Cut(vs, w, ws, u, Ma.Op.goto_one{}, us, y, xs, z)) -> Ran(Ma.Goto(Ma.K(1)), 0, 0, us, y, xs, z):
+  (_, (c, _)) = h
+  c
+
+def goto.code(+n: U32, +us: Vs(), +y: Mm.Buffers, +xs: Vs(), +z: Mm.Buffers, +l: Yes(Tc.Code.leaves(Ma.Goto(Ma.K(n)), [Ma.Code()])), +r: Ran(Ma.Goto(Ma.K(n)), 0, 0, us, y, xs, z)) -> Same(us, xs, Ma.Code()):
+  kept.one(Ma.Code(), us, xs, Tc.kept(Ma.Goto(Ma.K(n)), 0, 0, 0, [Ma.Code()], us, us, y, Me.St{xs, z}, r, l, Tc.kept.all([Ma.Code()], us)))
+
+def goto.of(+vs: Vs(), +w: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +my: {Var(ws, Ma.Many.var()) == Some{0} : Mu()}, h: Cutting(vs, w, ws, u, Ma.Op.goto{})) -> Sixes(vs, w, u):
+  (+us, (+y, (+xs, (+z, +c)))) = h
+  +r = {goto.run(vs, w, ws, u, us, y, xs, z, c) : Ran(Ma.Goto(Ma.K(0)), 0, 0, us, y, xs, z)}
+  sixes.cut(vs, w, ws, u, Ma.Op.goto{}, 0, us, y, xs, z, ({==}, {==}), ({==}, {==}), my, goto.code(0, us, y, xs, z, {==}, r), {==}, r, c)
+
+def one.of(+vs: Vs(), +w: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +my: {Var(ws, Ma.Many.var()) == Some{0} : Mu()}, h: Cutting(vs, w, ws, u, Ma.Op.goto_one{})) -> Sixes(vs, w, u):
+  (+us, (+y, (+xs, (+z, +c)))) = h
+  +r = {one.run(vs, w, ws, u, us, y, xs, z, c) : Ran(Ma.Goto(Ma.K(1)), 0, 0, us, y, xs, z)}
+  sixes.cut(vs, w, ws, u, Ma.Op.goto_one{}, 1, us, y, xs, z, ({==}, {==}), ({==}, {==}), my, goto.code(1, us, y, xs, z, {==}, r), {==}, r, c)
+
+# LEMMA
+def goto(+vs: Vs(), +w: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +run: Ran(Ma.Turn(), 0, 0, vs, w, ws, u), +my: {Var(ws, Ma.Many.var()) == Some{0} : Mu()}, +p: Yes(Mo.Op.is(ws, Ma.Op.goto{}))) -> Sixes(vs, w, u):
+  goto.of(vs, w, ws, u, my, cut(vs, w, ws, u, Ma.Op.goto{}, run, p))
+
+# LEMMA
+def goto.one(+vs: Vs(), +w: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +run: Ran(Ma.Turn(), 0, 0, vs, w, ws, u), +my: {Var(ws, Ma.Many.var()) == Some{0} : Mu()}, +p: Yes(Mo.Op.is(ws, Ma.Op.goto_one{}))) -> Sixes(vs, w, u):
+  one.of(vs, w, ws, u, my, cut(vs, w, ws, u, Ma.Op.goto_one{}, run, p))
