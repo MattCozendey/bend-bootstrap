@@ -117,20 +117,26 @@ def bare(l: Nat, +k: H.Mem(), h: H.Flat.none(k)) -> N.Bare(l, k):
 # The call
 # --------
 
-# LAW. The arrays of the new memory are as the lane may have them
+# what it says of its room
+def helped(+n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +l: Nat, +c: Ss.Call, +w: Nt.Wd, x: S.Cpu, +v: Mm.Buffers, cs: S.Cells, +s: S.Space, h: N.Call.at(n, ms, top, l, c, w, x, v, cs, s)) -> N.Helper.low(l, s):
+  match x cs h:
+    case S.Cpu{_, _, _, _, _} S.Cells{_, _, _, _} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{Tuple{_, lo}, _}}, _}}}}}}}}}}}:
+      lo
+
+# LAW. The arrays of the new memory are as the lane may have them. lo: the new room, for a helper
 def move(+n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +two: Nat, +l: Nat, +c: Ss.Call, +w: Nt.Wd, x: S.Cpu, +u: Mm.Buffers, +v: Mm.Buffers, +m: H.Mem(), +k: H.Mem(), +shown: H.Spots(), +shown2: H.Spots(), +notes: H.Spots(), +notes2: H.Spots(), +ss: List<&2, S.Lane>, +ss2: List<&2, S.Lane>, +s: S.Space, +s2: S.Space, +j: Nat,
   +et: {two == Nat.double(top) : Nat}, +ej: {Nat.double(Ln.Halves(two)) == Nat.add(64n, j) : Nat}, +j2: Gc.Le(2n, j), +wide: Gc.Le(Gc.Tree.count(Ss.Call.trees(c)), top), +sl: Sw.Slots(j, u, v), sm: Sw.Sames(Sw.Regs(), u, v), cn: Count(l, u, v),
   hold: @+ws: List<&2, Nt.Wd> -> S.Holds.all(m, S.Space.lay(s), shown, Ss.Call.trees(c), ws) -> S.Holds.all(k, S.Space.lay(s2), shown2, Ss.Call.trees(c), ws), wo: Lw.Words(k, n, ms, u, 1, 0n), sp: S.Space.at(n, u, s2), ti: S.Space.is_tight(s2), ar: S.Arrays.at(l, n, u, k, s2), fl: Ah.Flats(k, N.Pages.most()), fn: N.Bare(l, k), sd: Ls.Has(n, Nt.Wd.adr{N.Space.old(s2)}, u, 0, 28n),
-  h: N.Call.at(n, ms, top, l, c, w, x, v, S.Cells{m, shown, notes, ss}, s)) -> N.Call.at(n, ms, top, l, c, w, x, u, S.Cells{k, shown2, notes2, ss2}, s2):
+  lo: N.Helper.low(l, s2), h: N.Call.at(n, ms, top, l, c, w, x, v, S.Cells{m, shown, notes, ss}, s)) -> N.Call.at(n, ms, top, l, c, w, x, u, S.Cells{k, shown2, notes2, ss2}, s2):
   match x sm h:
-    case S.Cpu{+pc, +fp, +alt, +cp, +acc} Tuple{e0, Tuple{_, Tuple{e5, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+e34, Tuple{_, Tuple{+e36, Tuple{_, Tuple{+e38, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{e57, _}}}}}}}}}}}}}}}}}}}}}}} Tuple{+bank, Tuple{+at, Tuple{+ws, Tuple{regs, Tuple{pl, Tuple{epc, Tuple{wh, Tuple{Tuple{ew, +ho}, Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{z57, _}}, Tuple{_, Tuple{_, Tuple{ea, Tuple{Tuple{c0, c5}, Tuple{gr, _}}}}}}}}}}}}}}}}:
+    case S.Cpu{+pc, +fp, +alt, +cp, +acc} Tuple{e0, Tuple{_, Tuple{e5, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+e34, Tuple{_, Tuple{+e36, Tuple{_, Tuple{+e38, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{e57, _}}}}}}}}}}}}}}}}}}}}}}} Tuple{+bank, Tuple{+at, Tuple{+ws, Tuple{regs, Tuple{pl, Tuple{epc, Tuple{wh, Tuple{Tuple{ew, +ho}, Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{Tuple{z57, _}, _}}, Tuple{_, Tuple{_, Tuple{ea, Tuple{Tuple{c0, c5}, Tuple{gr, _}}}}}}}}}}}}}}}}:
       +le = {(%long(m, S.Space.lay(s), shown, Ss.Call.trees(c), ws, ho) : Gc.Le(_, top); wide) : Gc.Le(List.length(&2, Nt.Wd, ws), top)}
-      (bank, (at, (ws, (regs, (pl, (epc, (framed(ws, j, two, n, u, v, Fr.Fp(1n, top, bank), ej, Are.framed(bank, top, two, List.length(&2, Nt.Wd, ws), et, le), sl, wh), ((ew, hold(ws, ho)), (wo, (sp, ((ti, (now(u, v, 57, 0, e57, z57), sd)),
+      (bank, (at, (ws, (regs, (pl, (epc, (framed(ws, j, two, n, u, v, Fr.Fp(1n, top, bank), ej, Are.framed(bank, top, two, List.length(&2, Nt.Wd, ws), et, le), sl, wh), ((ew, hold(ws, ho)), (wo, (sp, ((ti, ((now(u, v, 57, 0, e57, z57), lo), sd)),
         (ar, (fl, (ea, ((now(u, v, 0, 0, e0, c0), now(u, v, 5, 0, e5, c5)), (ground(l, n, top, u, v, j, j2, sl, cn, e34, e36, e38, gr), fn))))))))))))))))
 
 # LAW
 def call(+n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +two: Nat, +l: Nat, +c: Ss.Call, +w: Nt.Wd, x: S.Cpu, +u: Mm.Buffers, +v: Mm.Buffers, +m: H.Mem(), +k: H.Mem(), +shown: H.Spots(), +shown2: H.Spots(), +notes: H.Spots(), +notes2: H.Spots(), +ss: List<&2, S.Lane>, +ss2: List<&2, S.Lane>, +s: S.Space, +s2: S.Space, +j: Nat,
   +et: {two == Nat.double(top) : Nat}, +ej: {Nat.double(Ln.Halves(two)) == Nat.add(64n, j) : Nat}, +j2: Gc.Le(2n, j), +wide: Gc.Le(Gc.Tree.count(Ss.Call.trees(c)), top), +sl: Sw.Slots(j, u, v), sm: Sw.Sames(Sw.Regs(), u, v), cn: Count(l, u, v),
   hold: @+ws: List<&2, Nt.Wd> -> S.Holds.all(m, S.Space.lay(s), shown, Ss.Call.trees(c), ws) -> S.Holds.all(k, S.Space.lay(s2), shown2, Ss.Call.trees(c), ws), wo: Lw.Words(k, n, ms, u, 1, 0n), sp: S.Space.at(n, u, s2), ti: S.Space.is_tight(s2), ar: S.Arrays.at(l, n, u, k, s2), fl: Ah.Flats(k, N.Pages.most()), fn: H.Flat.none(k), sd: Ls.Has(n, Nt.Wd.adr{N.Space.old(s2)}, u, 0, 28n),
-  h: N.Call.at(n, ms, top, l, c, w, x, v, S.Cells{m, shown, notes, ss}, s)) -> N.Call.at(n, ms, top, l, c, w, x, u, S.Cells{k, shown2, notes2, ss2}, s2):
-  move(n, ms, top, two, l, c, w, x, u, v, m, k, shown, shown2, notes, notes2, ss, ss2, s, s2, j, et, ej, j2, wide, sl, sm, cn, hold, wo, sp, ti, ar, fl, bare(l, k, fn), sd, h)
+  lo: N.Helper.low(l, s2), h: N.Call.at(n, ms, top, l, c, w, x, v, S.Cells{m, shown, notes, ss}, s)) -> N.Call.at(n, ms, top, l, c, w, x, u, S.Cells{k, shown2, notes2, ss2}, s2):
+  move(n, ms, top, two, l, c, w, x, u, v, m, k, shown, shown2, notes, notes2, ss, ss2, s, s2, j, et, ej, j2, wide, sl, sm, cn, hold, wo, sp, ti, ar, fl, bare(l, k, fn), sd, lo, h)

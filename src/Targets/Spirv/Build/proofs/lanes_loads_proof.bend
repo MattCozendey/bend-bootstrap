@@ -342,8 +342,8 @@ def loop(k: Nat, +nn: Lr.Nums, +ms: Lw.Marks(), +m: H.Mem(), +s: S.Space, +tp: N
 def called(+nn: Lr.Nums, +ms: Lw.Marks(), +m: H.Mem(), +s: S.Space, +tp: Nat, +a: Nat, +fw: U32, +hf: U32, +ar: U32, +w: Mm.Buffers, +c: Ss.Call, +pf: Lr.Place.at(nn, Ss.Call.fn(c), fw), +ho: S.Holds.all(m, S.Space.lay(s), Nil{}, Ss.Call.trees(c), Lo.Words(m, a, ar)), +ti: S.Space.is_tight(s), +fl: Ah.Flats(m, N.Pages.most()), ws: Ls.Words(Lo.Words(m, a, ar), nn, w, 0, Lo.A(tp)), k: Lo.Keep(nn, ms, m, s, tp, a, fw, hf, ar, w)) ->
   N.Call.at(nn, ms, tp, 0n, c, N.Call.word(c, Lo.Words(m, a, ar)), S.Cpu{U32.add(fw, 1), U32.from_nat(Lo.A(tp)), U32.from_nat(Lo.F(tp)), 1, 4294967295}, w, Hm.Cells(m, s), s):
   match k:
-    case (_, (ca, (_, (_, (_, (_, (sp, (hi, (gf, (ar0, me)))))))))):
-      (True{}, (fw, (Lo.Words(m, a, ar), (({==}, (Nu.u32.from(Lo.A(tp)), Nu.u32.from(Lo.F(tp)))), (pf, (Oi.u32.inc_eq(fw), (ws, (({==}, ho), (me, (sp, ((ti, hi), (ar0, (fl, ({==}, (ca, (gf, Unit{}))))))))))))))))
+    case (_, (ca, (_, (_, (_, (_, (sp, ((hz, hi), (gf, (ar0, me)))))))))):
+      (True{}, (fw, (Lo.Words(m, a, ar), (({==}, (Nu.u32.from(Lo.A(tp)), Nu.u32.from(Lo.F(tp)))), (pf, (Oi.u32.inc_eq(fw), (ws, (({==}, ho), (me, (sp, ((ti, ((hz, Unit{}), hi)), (ar0, (fl, ({==}, (ca, (gf, Unit{}))))))))))))))))
 
 # LAW
 def loads() -> Lo.Loads.law():

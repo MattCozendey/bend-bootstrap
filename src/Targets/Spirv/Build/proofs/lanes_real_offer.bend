@@ -812,7 +812,7 @@ def root.holds() -> S.Holds.all(Mem(), Lay(), Shown(), Ss.Call.trees(Sn.Call.a()
   (frame.of(Lay(), {==}), Unit{})
 
 def root.call() -> N.Call.at(Nums(), Marks(), 4n, 0n, Sn.Call.a(), Frame(), Cpu(6), V(0n), Cs(), Root()):
-  (False{}, (5, (Root.args(), (({==}, ({==}, {==})), ({==}, ({==}, (root.args(), (({==}, root.holds()), (memory(0n), (root.space(), ((({==}, {==}), (root(0n, 57, 0, {==}, {==}, {==}), adr(0n, {==}, 28n, U32.to_nat(140288), 1122304, Rc.low(140288, U32.to_nat(140288), {==}, {==}), {==}, {==}, {==}, {==}, {==}))), (arrays(), (flats(), ({==}, ((root(0n, 0, 0, {==}, {==}, {==}), root(0n, 5, 0, {==}, {==}, {==})), ((305, (True{}, ({==}, (root(0n, 64, 338, {==}, {==}, {==}), root(0n, 65, 68, {==}, {==}, {==}))))), Unit{}))))))))))))))))
+  (False{}, (5, (Root.args(), (({==}, ({==}, {==})), ({==}, ({==}, (root.args(), (({==}, root.holds()), (memory(0n), (root.space(), ((({==}, {==}), ((root(0n, 57, 0, {==}, {==}, {==}), Unit{}), adr(0n, {==}, 28n, U32.to_nat(140288), 1122304, Rc.low(140288, U32.to_nat(140288), {==}, {==}), {==}, {==}, {==}, {==}, {==}))), (arrays(), (flats(), ({==}, ((root(0n, 0, 0, {==}, {==}, {==}), root(0n, 5, 0, {==}, {==}, {==})), ((305, (True{}, ({==}, (root(0n, 64, 338, {==}, {==}, {==}), root(0n, 65, 68, {==}, {==}, {==}))))), Unit{}))))))))))))))))
 
 # what N.Lane.goes says, for a lane that is at its call now, in any memory m
 def status(l: Nat, +v: Mm.Buffers, +d0: S.Control.is(v, 0, 0)) -> N.Status.now(l, 8n, v, v):
@@ -867,7 +867,7 @@ def bare() -> S.Arrays.at(1n, Nums(), V(1n), Mem(), Help()):
     (18n, ({==}, ({==}, ({==}, ((r1(32, {==}, {==}), r1(33, {==}, {==})), (r1(34, {==}, {==}), r1(35, {==}, {==})))))))))
 
 def help.call() -> N.Call.at(Nums(), Marks(), 4n, 1n, Help.call(), Frame(), Cpu(106), V(1n), Cs(), Help()):
-  (False{}, (105, (Help.args(), (({==}, ({==}, {==})), ({==}, ({==}, (help.args(), (({==}, help.holds()), (memory(1n), (help.space(), ((({==}, {==}), (root(1n, 57, 0, {==}, {==}, {==}), adr(1n, {==}, 28n, U32.to_nat(13000), 104000, Rc.low(13000, U32.to_nat(13000), {==}, {==}), {==}, {==}, {==}, {==}, {==}))),
+  (False{}, (105, (Help.args(), (({==}, ({==}, {==})), ({==}, ({==}, (help.args(), (({==}, help.holds()), (memory(1n), (help.space(), ((({==}, {==}), ((root(1n, 57, 0, {==}, {==}, {==}), (({==}, {==}), {==})), adr(1n, {==}, 28n, U32.to_nat(13000), 104000, Rc.low(13000, U32.to_nat(13000), {==}, {==}), {==}, {==}, {==}, {==}, {==}))),
     (bare(), (flats(), ({==}, ((root(1n, 0, 0, {==}, {==}, {==}), root(1n, 5, 0, {==}, {==}, {==})),
       (((root(1n, 64, 0, {==}, {==}, {==}), root(1n, 65, 0, {==}, {==}, {==})), ((root(1n, 32, 0, {==}, {==}, {==}), root(1n, 34, 0, {==}, {==}, {==})), (root(1n, 36, 0, {==}, {==}, {==}), root(1n, 38, 0, {==}, {==}, {==})))), {==}))))))))))))))))
 

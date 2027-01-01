@@ -54,7 +54,7 @@ def Parts(+n: Lr.Nums, +ms: Lw.Marks(), +v: Mm.Buffers, +s: S.Space) -> Data:
 
 def parts(+m: H.Mem(), +n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +l: Nat, +c: Ssp.Call, +w: Nt.Wd, x: S.Cpu, +v: Mm.Buffers, +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +s: S.Space, h: N.Call.at(n, ms, top, l, c, w, x, v, S.Cells{m, shown, notes, ss}, s)) -> Parts(n, ms, v, s):
   match x h:
-    case S.Cpu{+pc, +fp, +alt, +cp, +acc} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{sp, Tuple{Tuple{_, Tuple{hz, _}}, _}}}}}}}}}}}:
+    case S.Cpu{+pc, +fp, +alt, +cp, +acc} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{sp, Tuple{Tuple{_, Tuple{Tuple{hz, _}, _}}, _}}}}}}}}}}}:
       (sp, hz)
 
 # LAW, for the slice of any lane. ar: the pages after the turn; cn: a helper counts none
@@ -68,7 +68,7 @@ def shows(+es: Rs.Ones(), +b: Bool, +q: Bool, +g: Bool, +t: Bool, +mb: Bool, +b3
   +rm: {Bool.or(Bool.not(Sc.Tight(S.Bytes(lm), Sc.Free(b, S.Bytes(hp), S.Bytes(st)), nb)), Sc.Fits(me, S.Bytes(tp), S.Bytes(en), nd, al, nb)) == True{} : Bool}, +an: Answers(b, q, g, t, mb, b3, b0, me, nd, sh, Rs.All.end(es, hp), lr, tp, en, al, st, lm, nb),
   cn: Ca.Count(l, St.After(Sr.Words(es, b, q, g, t, mb, b3, b0, Gr.U(lk), hp, S.Bytes(tp), S.Bytes(st), S.Bytes(lm), nb, cs), bs), St.After(cs, bs)),
   ar: S.Arrays.at(l, n, St.After(Sr.Words(es, b, q, g, t, mb, b3, b0, Gr.U(lk), hp, S.Bytes(tp), S.Bytes(st), S.Bytes(lm), nb, cs), bs), Ra.All.mem(es, hp, ba, m, m), Ss.Showed(b, q, g, Sp.Tn(b, q, Rs.All.end(es, hp), tp, np), Rs.All.end(es, hp), st, lm, tp, en, base, np, next)),
-  +h: N.Call.at(n, ms, top, l, c, w, x, St.After(cs, bs), S.Cells{m, shown, notes, ss}, S.Space{st, lm, base, old, Gc.Regs{hp, lr, Nt.Wd.adr{fr}, to, tp, full, en, next}, y})) ->
+  lo: N.Helper.low(l, Ss.Showed(b, q, g, Sp.Tn(b, q, Rs.All.end(es, hp), tp, np), Rs.All.end(es, hp), st, lm, tp, en, base, np, next)), +h: N.Call.at(n, ms, top, l, c, w, x, St.After(cs, bs), S.Cells{m, shown, notes, ss}, S.Space{st, lm, base, old, Gc.Regs{hp, lr, Nt.Wd.adr{fr}, to, tp, full, en, next}, y})) ->
   N.Call.at(n, ms, top, l, c, w, x, St.After(Sr.Words(es, b, q, g, t, mb, b3, b0, Gr.U(lk), hp, S.Bytes(tp), S.Bytes(st), S.Bytes(lm), nb, cs), bs), S.Cells{Ra.All.mem(es, hp, ba, m, m), H.Show.of(y, shown), notes2, ss2},
     Ss.Showed(b, q, g, Sp.Tn(b, q, Rs.All.end(es, hp), tp, np), Rs.All.end(es, hp), st, lm, tp, en, base, np, next)):
   ((_, (_, (_, (_, +nt)))), (+nn, (+ns, (_, +nbs)))) = ne
@@ -88,4 +88,4 @@ def shows(+es: Rs.Ones(), +b: Bool, +q: Bool, +g: Bool, +t: Bool, +mb: Bool, +b3
       Re.rest(es, n, Gr.U(lk), cs, bs, sz, hp, lr, old, fr, to, tp, full, en, next, st, lm, base, y, th, t1, sl, Re.highs(n, cs, bs, hp, lr, old, fr, to, tp, full, en, next, st, lm, base, y, th, ne, sa), sa)),
     Ti.tight(b, q, me, hp, e, st, lm, tp, S.Bytes(en), nd, al, nb, np, qu, nl, a6, Rk.end.le(es, hp), le, inn, rm, K.p2.snd({U32.is_eq(S.Bytes(lr), S.Bytes(lm)) == b : Bool}, {Sc.Takes(me, Sc.Free(b, S.Bytes(e), S.Bytes(st)), S.Bytes(lm), S.Bytes(Ss.At(b, tp, e)), S.Bytes(en), nd, al, nb) == q : Bool}, as)),
     Sp.slide(es, b, q, g, t, mb, b3, b0, Gr.U(lk), cs, bs, n, hp, tp, S.Bytes(st), S.Bytes(lm), np, nb, nu, by, tu, far, nr, nt, Equal.trans(Maybe<&2, U32>, Me.Read(St.After(Sr.Words(es, b, q, g, t, mb, b3, b0, Gr.U(lk), hp, S.Bytes(tp), S.Bytes(st), S.Bytes(lm), nb, cs), bs), 0, 57), Me.Read(v, 0, 57), Some{0},
-      K.p2.fst(Sw.Same(St.After(Sr.Words(es, b, q, g, t, mb, b3, b0, Gr.U(lk), hp, S.Bytes(tp), S.Bytes(st), S.Bytes(lm), nb, cs), bs), v, 57), Unit, Sw.lows([57], es, b, q, g, t, mb, b3, b0, Gr.U(lk), hp, S.Bytes(tp), S.Bytes(st), S.Bytes(lm), nb, cs, bs, sz, by, sl, th, tu, (((({==}, {==}), ({==}, {==})), {==}), Unit{}))), K.p2.snd(S.Space.at(n, v, s), N.Highs.zero(v), pr))), ar, h)
+      K.p2.fst(Sw.Same(St.After(Sr.Words(es, b, q, g, t, mb, b3, b0, Gr.U(lk), hp, S.Bytes(tp), S.Bytes(st), S.Bytes(lm), nb, cs), bs), v, 57), Unit, Sw.lows([57], es, b, q, g, t, mb, b3, b0, Gr.U(lk), hp, S.Bytes(tp), S.Bytes(st), S.Bytes(lm), nb, cs, bs, sz, by, sl, th, tu, (((({==}, {==}), ({==}, {==})), {==}), Unit{}))), K.p2.snd(S.Space.at(n, v, s), N.Highs.zero(v), pr))), ar, lo, h)
