@@ -79,8 +79,11 @@ def Call.g(+v: Fl.Val) -> Ss.Call:
 def Start() -> Fl.Step:
   Ss.Call.step(Bs(), Call.a())
 
-def fine.off() -> T.Offer.fine(Bs(), Off()):
+def comes.off() -> T.Offer.comes(Bs(), Off()):
   (1n, {==})
+
+def fine.off() -> T.Offer.fine(Bs(), Off()):
+  Inl{comes.off()}
 
 # One task after another
 # ----------------------
@@ -116,13 +119,13 @@ def shown.goes() -> T.Task.fine(Bs(), Start(), T.Task{None{}, T.Hand.runs{0n}, T
 
 # the helper came from F to H
 def shown.helper() -> T.Task.fine(Bs(), Start(), T.Task{Some{T.Own{1n, Off(), Nil{}}}, T.Hand.runs{1n}, T.Point.call{Call.h(Fl.Val.opq{})}, Nil{}}):
-  Ts.goes()(Bs(), Start(), Some{T.Own{1n, Off(), Nil{}}}, 1n, T.Offer.enter(Off(), Nil{}), Call.h(Fl.Val.opq{}), Nil{}, 1n, Fl.State{Fl.Code.jump{H(), Nil{}}, One(Fl.Val.opq{}), [Fl.Frame{G(), One(Fl.Val.opq{})}]}, shown.new(), ({==}, (Inl{{==}}, {==})), ({==}, {==}), Inl{{==}}, Unit{})
+  Ts.goes()(Bs(), Start(), Some{T.Own{1n, Off(), Nil{}}}, 1n, T.Offer.enter(Off(), Nil{}), Call.h(Fl.Val.opq{}), Nil{}, 1n, Fl.State{Fl.Code.jump{H(), Nil{}}, One(Fl.Val.opq{}), [Fl.Frame{G(), One(Fl.Val.opq{})}]}, shown.new(), ({==}, (Inl{{==}}, {==})), ({==}, {==}), Inl{(comes.off(), {==})}, Unit{})
 
 # F got 5, and somebody else has H
 def shown.waits() -> Either<Tk.Task.wrong(Bs(), Start(), None{}), Sigma<Nc.Beside, r => T.Task.fine(Bs(), Start(), T.Task{None{}, T.Hand.parks{}, T.Point.waits{1n, Off(), r, Nil{}}, Nil{}}) &
   T.Comes.above(Bs(), T.Beside.go(r, Nil{}), Ss.Call.step(Bs(), Call.h(Five())), Nc.Beside.frames(r, Nil{})) & T.On(T.Call.frames(Call.h(Five())), Nc.Beside.frames(r, Nil{})) &
     Sigma<Nat, k => {Nc.Frame.beside(k, Bs(), [0n], Fr(), Five()) == Some{r} : Maybe<&2, Nc.Beside>}>>>:
-  Tw.waits()(Bs(), Start(), None{}, 0n, Five(), Nil{}, Nil{}, 1n, Off(), T.Phase.given{}, 1n, Fl.State{Fl.Code.jump{H(), Nil{}}, One(Five()), [Fl.Frame{G(), One(Five())}]}, Call.h(Five()), T.Hand.parks{}, {==}, {==}, shown.goes(), ({==}, (Inl{{==}}, {==})), ({==}, {==}))
+  Tw.waits()(Bs(), Start(), None{}, 0n, Five(), Nil{}, Nil{}, 1n, Off(), T.Phase.given{}, 1n, Fl.State{Fl.Code.jump{H(), Nil{}}, One(Five()), [Fl.Frame{G(), One(Five())}]}, Call.h(Five()), T.Hand.parks{}, {==}, {==}, comes.off(), shown.goes(), ({==}, (Inl{{==}}, {==})), ({==}, {==}))
 
 def frame.at(i: Nat, h: {Nc.Holes.has([0n, 1n], i) == False{} : Bool}) -> {Fl.Val.at(Fl.Val.con{Fl.Val.opq{}, One(Fl.Val.opq{})}, i) == Fl.Val.at(Fl.Val.con{Fl.Val.opq{}, One(Five())}, i) : Maybe<&2, Fl.Val>}:
   match i:
@@ -138,14 +141,14 @@ def like() -> Nc.Beside.is_like(T.Offer.beside(Off()), Bes(Five())):
 
 # the same with this r: it is the case that the program is in
 def parked() -> T.Task.fine(Bs(), Start(), Parked()):
-  ((2n, {==}), ((fine.off(), (like(), {==})), Unit{}))
+  ((2n, {==}), ((comes.off(), (like(), {==})), Unit{}))
 
 # the value of H, on all frames
 def said() -> T.Said.one(Bs(), Off(), Seven()):
-  (fine.off(), (+f => +fs => (2n, {==}), {==}))
+  (comes.off(), (+f => +fs => (2n, {==}), {==}))
 
 def shown.said() -> Either<Tk.Task.wrong(Bs(), Start(), Some{T.Own{1n, Off(), Nil{}}}), T.Said.one(Bs(), Off(), Seven())>:
-  Td.said()(Bs(), Start(), 1n, Off(), Nil{}, 1n, Seven(), Nil{}, (2n, ({==}, ((Nil{}, {==}), (Nil{}, {==})))), ((fine.off(), Inr{((2n, ({==}, ((Nil{}, {==}), (Nil{}, {==})))), (Nil{}, {==}))}), (({==}, {==}), Unit{})))
+  Td.said()(Bs(), Start(), 1n, Off(), Nil{}, 1n, Seven(), Nil{}, (2n, ({==}, ((Nil{}, {==}), (Nil{}, {==})))), (Inr{(comes.off(), Inr{((2n, ({==}, ((Nil{}, {==}), (Nil{}, {==})))), (Nil{}, {==}))})}, (({==}, {==}), Unit{})))
 
 def shown.gets() -> Either<Tk.Task.wrong(Bs(), Start(), None{}), T.Task.fine(Bs(), Start(), T.Task{None{}, T.Hand.runs{0n}, T.Point.call{Call.g(Five())}, Nil{}})>:
   Tg.gets()(Bs(), Start(), None{}, T.Hand.parks{}, 1n, Off(), Bes(Five()), Nil{}, Nil{}, 0n, Seven(), parked(), said())

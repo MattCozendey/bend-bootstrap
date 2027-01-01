@@ -1,7 +1,7 @@
 # The runs of a lane that collects, in the whole memory
 # =====================================================
 #
-# As low_seen.bend, for a lane whose piece ends before the memory does. The rule here also forbids each word behind the piece (the n9 words from the end of its pg9 pages on), but a load may see the places seen9, also a shut one, and the word 0 is free (Off). FACT lift: a run that
+# As low_seen.bend, for a lane whose piece ends before the memory does. The rule here also forbids each word behind the piece (the n9 words from the end of its pg9 pages on), but a load may see the places seen9, also a shut one, and the word 0 may be stored (Off) but not loaded. FACT lift: a run that
 # keeps the rule of low_seen.bend in a memory of no more than pg9 pages keeps this one. Made by handover/inside/wide_seen.py from low_seen.bend
 
 import Base
@@ -172,7 +172,8 @@ def past(+own9: Wide, +x: Nat, +l: Sp.Le(Lo(own9), x), nk: Free(own9, x, 1n)) ->
   past.lo(Lw.Low.first(low(own9)), x, Ck.In(Con{Ck.Span{Hi(own9), Wide.n9(own9)}, Os.Spans.of(Lw.Low.shut(low(own9)))}, x), l, past.hi(own9, x, h, Lw.out.of(Lw.Low.shut(low(own9)), x, f)))
 
 def may(+own9: Wide, +x: Nat, +h: Sp.Le(Lo(own9), x), +nk: Free(own9, x, 1n)) -> {Ck.Ok(rule(own9), x) == True{} : Bool}:
-  Cm.or.left(Nat.is_le(0n, x) && Bool.not(Ck.In(Off(own9), x)), Ck.In(Wide.seen(own9), x), Lw.and.two(Nat.is_le(0n, x), Bool.not(Ck.In(Off(own9), x)), K.le.of_zero(x), Lw.not.of(Ck.In(Off(own9), x), past(own9, x, h, nk))))
+  +a = Bool.not(Ck.In(Off(own9), x))
+  Cm.or.left(Nat.is_le(0n, x) && (Nat.is_le(1n, x) && a), Ck.In(Wide.seen(own9), x), Lw.and.two(Nat.is_le(0n, x), Nat.is_le(1n, x) && a, K.le.of_zero(x), Lw.and.two(Nat.is_le(1n, x), a, K.le.trans(1n, Lo(own9), x, K.le.of_zero(3n+Lw.Low.first(low(own9))), h), Lw.not.of(Ck.In(Off(own9), x), past(own9, x, h, nk)))))
 
 def put.of(+own9: Wide, +x: Nat, +h: Sp.Le(Lo(own9), x), +nk: Free(own9, x, 1n), +f: Lw.Free(low(own9), x, 1n)) -> {Ck.Put.ok(rule(own9), x) == True{} : Bool}:
   +a = Ck.In(Off(own9), x)

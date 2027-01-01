@@ -63,6 +63,7 @@ import ../../../../Compiler/Native/proofs/checked.bend as Ck
 import ../../Machine/proofs/turn_memory.bend as Mt
 import ./touch.bend as Tz
 import ./ins_step.bend as Own
+import ./ruled_keep.bend as Kq
 
 # Generated from ins_step.bend by handover/tools/ruled/gen.py: the same lemmas for steps that keep the rule ru (../../Machine/proofs/host/rule.bend)
 
@@ -431,7 +432,7 @@ def JumpStep5(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +ca
   Sigma<&2, &2, Nat, k => Sigma<&2, &2, Mm.Buffers, m2 =>
     K.P2(L.Le(1n, k),
       K.P2(L.Le(k, 2n),
-        K.P2(Bl.Same3(m, m2),
+        K.P2(Kq.Same3(m, m2),
           K.P2(Ct.Same125(m, m2),
             K.P2(Sp.Inv(n, top, two, s, callee_vs, cs, Bool.not(bank), m2),
               Sp.InFrame(Sure.Steps(ru, k, c, most), m2, U32.add(place, 1), sp, top, Bool.not(bank), two, acc, io))))))>>
@@ -444,7 +445,7 @@ def CallStep5(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +s: Nt.State, +vs: List<&2, 
   Sigma<&2, &2, Nat, k => Sigma<&2, &2, Mm.Buffers, m2 =>
     K.P2(L.Le(1n, k),
       K.P2(L.Le(k, 2n),
-        K.P2(Bl.Same3(m, m2),
+        K.P2(Kq.Same3(m, m2),
           K.P2(Ct.Same125(m, m2),
             K.P2(F.At(m2, 3, U32.add(pc, 3), U32.from_nat(d)),
               K.P2(Sp.Inv(n, top, two, s, callee_vs, Con{Fr.Saved{pc, bank, vs}, cs}, False{}, m2),
@@ -457,7 +458,7 @@ def RetStep5(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +s: Nt.State, +vs2_out: List<
   +two = U32.from_nat(Nat.double(top))
   Sigma<&2, &2, Nat, k => Sigma<&2, &2, Mm.Buffers, m3 =>
     K.P2(L.Le(k, 2n),
-      K.P2(Bl.Same3(m, m3),
+      K.P2(Kq.Same3(m, m3),
         K.P2(Ct.Same125(m, m3),
           K.P2(Sp.Inv(n, top, two, s, vs2_out, rest_cs, bank2, m3),
             Sp.At(Sure.Steps(ru, k, c, most), m3, U32.add(pc2, 4), U32.from_nat(Fr.Fp(sp_prev, top, bank2)), U32.from_nat(Fr.Alt(sp_prev, top, bank2)), U32.from_nat(sp_prev), two, acc, io)))))>>
@@ -469,7 +470,7 @@ def ArgDestStep5(+ru: Qr.Rule, +d: Own.ArgDest, +n: Re.Nums, +top: Nat, +s: Nt.S
   +two = Own.ArgDest.two(d, top)
   Sigma<&2, &2, Nat, k => Sigma<&2, &2, Mm.Buffers, m3 =>
     K.P2(L.Le(k, 2n),
-      K.P2(Bl.Same3(m, m3),
+      K.P2(Kq.Same3(m, m3),
         K.P2(Ct.Same125(m, m3),
           K.P2(Sp.Inv(n, top, two, s, vs, cs, bank, m3),
             K.P2(St.Words(acc_vs2, n, m3, 0, Own.ArgDest.base(d, sp, top, bank)),
@@ -479,7 +480,7 @@ def arg_dest.step1.put(+ru: Qr.Rule, +d: Own.ArgDest, +n: Re.Nums, +top: Nat, +s
   +acc_vs: List<&2, Nt.Wd>, +wx: Nt.Wd, +xl: U32, +xh: U32, +ee: U32,
   +c: Md.Cfg, +k: Nat, +m: Mm.Buffers, +m2: Mm.Buffers, +pc: U32, +acc: U32, +left: U32, +b: Nat,
   +ts: List<&2, Sv.Spirv.Round>, +io: Sp.Streams, +most: U32,
-  +hk: L.Le(k, 1n), +s3: Bl.Same3(m, m2), +s125: Ct.Same125(m, m2),
+  +hk: L.Le(k, 1n), +s3: Kq.Same3(m, m2), +s125: Ct.Same125(m, m2),
   +hgs: St.Regs(St.State.regs(s)), +hvs: Li.Le(Nv.Wds.length(vs), top),
   +hsp: Own.ArgDest.SpOk(d, Fr.Depth(cs)), +hacc: Li.Le(1n+Nv.Wds.length(acc_vs), top),
   +hi2: Sp.Inv(n, top, Own.ArgDest.two(d, top), s, vs, cs, bank, m2),
@@ -509,7 +510,7 @@ def arg_dest.step1.put(+ru: Qr.Rule, +d: Own.ArgDest, +n: Re.Nums, +top: Nat, +s
     (Qr.fine.calm(ru, Own.ArgDest.code1(d), two, pc, U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), acc, ee, U32.from_nat(i), xl, xh, yl, yh, m2, ins, Qo.dest.one(d)),
       Own.arg_dest.d_one(d, top, pc, sp, bank, acc, ee, U32.from_nat(i), xl, xh, yl, yh, m2, m3, Qr.ins.plain(two, Qr.Rule.zo(ru), m2, pc, U32.from_nat(fp), Own.ArgDest.code1(d), ee, U32.from_nat(i), xl, xh, yl, yh, ins), hp_pl, Own.arg_dest.puts(d, m2, sp, top, bank, i, Sp.inv.r4(n, top, two, s, vs, cs, bank, m2, hi2), hr2, hsp, hacc))))
   (1n+k, (m3, (hk,
-    (Bf.trans(3, m3, m2, m, Bl.same3.put(m2, 0, St.At(Nat.add(bs, i)), xl, xh, m3, hp, {==}), s3),
+    (Kq.trans(m3, m2, m, Kq.slot(top, m2, Nat.add(bs, i), xl, xh, m3, hp, hr2, Own.arg_dest.lt_end(d, sp, top, bank, i, hsp, hacc)), s3),
      (s125_3,
       (Own.arg_dest.inv_put(d, n, top, s, vs, cs, bank, m2, m3, i, xl, xh, hp, hsp, hgs, hvs, hacc, hi2),
        (St.words.put.snoc(acc_vs, m2, 0, xl, xh, m3, n, wx, bs, hp_snoc, hf_kc, rwx, hwords2),
@@ -535,7 +536,7 @@ def arg_dest.step1.woke(+ru: Qr.Rule, +d: Own.ArgDest, +n: Re.Nums, +top: Nat, +
   +fp = Fr.Fp(sp, top, bank)
   +bs = Own.ArgDest.base(d, sp, top, bank)
   +i = Nv.Wds.length(acc_vs)
-  +s3 = Bl.same3.low(ws, m, m2, lw)
+  +s3 = Kq.low(ws, m, m2, lw)
   +s125 = Ct.same125.low(ws, m, m2, lw, Own.r5.eq.low(m, m2, r5, r5_2))
   +hsp1 = Own.arg_dest.sp1(d, sp, hsp)
   +hacc_le = Li.le([i, top], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.v{1n}, (hacc, Unit{}), {==})
@@ -544,7 +545,7 @@ def arg_dest.step1.woke(+ru: Qr.Rule, +d: Own.ArgDest, +n: Re.Nums, +top: Nat, +
   +hr2 = Sp.inv.room(n, top, two, s, vs, cs, bank, m2, hi2)
   +hwords2 = St.words.low.ctl(acc_vs, ws, n, m, m2, bs, lw, Own.arg_dest.ge6(d, sp, top, bank), Own.arg_dest.words_fits(d, m, sp, top, bank, acc_vs, hr, hsp, hacc_le), hwords)
   +hxv = Ctq.ref.val.low(ru, two, x, ws, n, xl, xh, m, m2, fp, lw, hxv0)
-  +hb2 = Bl.block.same3(Con{Cd.Instr{Own.ArgDest.op1(d), x, Cd.Ref.any{}, 0, Cd.Word32.k{U32.from_nat(i)}}, rest}, n, m, m2, pc, kc, s3, hb)
+  +hb2 = Kq.block(Con{Cd.Instr{Own.ArgDest.op1(d), x, Cd.Ref.any{}, 0, Cd.Word32.k{U32.from_nat(i)}}, rest}, n, m, m2, pc, kc, s3, hb)
   +at = U32.sub(kc, pc)
   +ee_eq = H.u32.zero.or(De.Mode.e(Cd.Ref.mode(x, at)))
   +he0 : {N.fits(Nu.n20(), U32.to_nat(U32.or(0, De.Mode.e(Cd.Ref.mode(x, at))))) == True{} : Bool} =
@@ -581,7 +582,7 @@ def arg_dest.step2.put2(+ru: Qr.Rule, +d: Own.ArgDest, +n: Re.Nums, +top: Nat, +
   +acc_vs: List<&2, Nt.Wd>, +wx: Nt.Wd, +wy: Nt.Wd, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +ee: U32,
   +c: Md.Cfg, +k: Nat, +m: Mm.Buffers, +m2: Mm.Buffers, +m3: Mm.Buffers, +pc: U32, +acc: U32, +left: U32, +b: Nat,
   +ts: List<&2, Sv.Spirv.Round>, +io: Sp.Streams, +most: U32,
-  +hk: L.Le(k, 1n), +s3_2: Bl.Same3(m, m3), +s125_2: Ct.Same125(m, m3),
+  +hk: L.Le(k, 1n), +s3_2: Kq.Same3(m, m3), +s125_2: Ct.Same125(m, m3),
   +hgs: St.Regs(St.State.regs(s)), +hvs: Li.Le(Nv.Wds.length(vs), top),
   +hsp: Own.ArgDest.SpOk(d, Fr.Depth(cs)), +hacc: Li.Le(2n+Nv.Wds.length(acc_vs), top),
   +hi3: Sp.Inv(n, top, Own.ArgDest.two(d, top), s, vs, cs, bank, m3),
@@ -621,7 +622,7 @@ def arg_dest.step2.put2(+ru: Qr.Rule, +d: Own.ArgDest, +n: Re.Nums, +top: Nat, +
       Own.arg_dest.d_both(d, top, pc, sp, bank, acc, ee, U32.from_nat(i), xl, xh, yl, yh, m2, m3, m4, Qr.ins.plain(two, Qr.Rule.zo(ru), m2, pc, U32.from_nat(fp), Own.ArgDest.code2(d), ee, U32.from_nat(i), xl, xh, yl, yh, ins), hp1_pl, hp2_pl,
       Own.arg_dest.puts(d, m3, sp, top, bank, i, Sp.inv.r4(n, top, two, s, vs, cs, bank, m3, hi3), hr3, hsp, K.le.trans(1n+i, 2n+i, top, K.le.succ(1n+i, 1n+i, K.le.refl(1n+i)), hacc)), Own.arg_dest.puts2(d, m3, sp, top, bank, i, Sp.inv.r4(n, top, two, s, vs, cs, bank, m3, hi3), hr3, hsp, hacc))))
   (1n+k, (m4, (hk,
-    (Bf.trans(3, m4, m3, m, Bl.same3.put(m3, 0, St.At(Nat.add(bs, 1n+i)), yl, yh, m4, hp2, {==}), s3_2),
+    (Kq.trans(m4, m3, m, Kq.slot(top, m3, Nat.add(bs, 1n+i), yl, yh, m4, hp2, hr3, Own.arg_dest.lt_end(d, sp, top, bank, 1n+i, hsp, hacc)), s3_2),
      (s125_4,
       (Own.arg_dest.inv_put(d, n, top, s, vs, cs, bank, m3, m4, 1n+i, yl, yh, hp2, hsp, hgs, hvs, hacc, hi3),
        (St.words.put.snoc(Nt.Wds.snoc(acc_vs, wx), m3, 0, yl, yh, m4, n, wy, bs, hp2_snoc, hf_k2c, rwy, hwords3),
@@ -633,7 +634,7 @@ def arg_dest.step2.put1(+ru: Qr.Rule, +d: Own.ArgDest, +n: Re.Nums, +top: Nat, +
   +acc_vs: List<&2, Nt.Wd>, +wx: Nt.Wd, +wy: Nt.Wd, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +c: Md.Cfg, +k: Nat, +m: Mm.Buffers, +m2: Mm.Buffers, +pc: U32, +acc: U32, +left: U32, +b: Nat,
   +ts: List<&2, Sv.Spirv.Round>, +io: Sp.Streams, +most: U32,
-  +hk: L.Le(k, 1n), +s3: Bl.Same3(m, m2), +s125: Ct.Same125(m, m2),
+  +hk: L.Le(k, 1n), +s3: Kq.Same3(m, m2), +s125: Ct.Same125(m, m2),
   +hgs: St.Regs(St.State.regs(s)), +hvs: Li.Le(Nv.Wds.length(vs), top),
   +hsp: Own.ArgDest.SpOk(d, Fr.Depth(cs)), +hacc: Li.Le(2n+Nv.Wds.length(acc_vs), top),
   +hi2: Sp.Inv(n, top, Own.ArgDest.two(d, top), s, vs, cs, bank, m2),
@@ -659,7 +660,7 @@ def arg_dest.step2.put1(+ru: Qr.Rule, +d: Own.ArgDest, +n: Re.Nums, +top: Nat, +
   +hf_k1c : {N.fits(Nu.n31(), Nat.add(i, bs)) == True{} : Bool} = (%K.add.comm(bs, i) : {N.fits(Nu.n31(), _) == True{} : Bool}; hf_k1)
   +hi3 = Own.arg_dest.inv_put(d, n, top, s, vs, cs, bank, m2, m3, i, xl, xh, hp1, hsp, hgs, hvs, hacc1, hi2)
   +hwords3 = St.words.put.snoc(acc_vs, m2, 0, xl, xh, m3, n, wx, bs, hp1_snoc, hf_k1c, rwx, hwords2)
-  +s3_2 = Bf.trans(3, m3, m2, m, Bl.same3.put(m2, 0, St.At(Nat.add(bs, i)), xl, xh, m3, hp1, {==}), s3)
+  +s3_2 = Kq.trans(m3, m2, m, Kq.slot(top, m2, Nat.add(bs, i), xl, xh, m3, hp1, hr2, Own.arg_dest.lt_end(d, sp, top, bank, i, hsp, hacc1)), s3)
   +s125_2 = Ct.same125.trans(m, m2, m3, s125, Ct.same125.put(m2, Nat.add(bs, i), xl, xh, m3, hp1, hf_k1, Ct.ge6.add.r(bs, i, Own.arg_dest.ge6(d, sp, top, bank))))
   +hr3 = Sp.inv.room(n, top, two, s, vs, cs, bank, m3, hi3)
   arg_dest.step2.put2(ru, d, n, top, s, vs, cs, bank, acc_vs, wx, wy, xl, xh, yl, yh, ee, c, k, m, m2, m3, pc, acc, left, b, ts, io, most,
@@ -687,7 +688,7 @@ def arg_dest.step2.woke(+ru: Qr.Rule, +d: Own.ArgDest, +n: Re.Nums, +top: Nat, +
   +fp = Fr.Fp(sp, top, bank)
   +bs = Own.ArgDest.base(d, sp, top, bank)
   +i = Nv.Wds.length(acc_vs)
-  +s3 = Bl.same3.low(ws, m, m2, lw)
+  +s3 = Kq.low(ws, m, m2, lw)
   +s125 = Ct.same125.low(ws, m, m2, lw, Own.r5.eq.low(m, m2, r5, r5_2))
   +hsp1 = Own.arg_dest.sp1(d, sp, hsp)
   +hacc_le = Li.le([i, top], [Li.Two{Li.E.a{Li.E.k{2n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.v{1n}, (hacc, Unit{}), {==})
@@ -698,7 +699,7 @@ def arg_dest.step2.woke(+ru: Qr.Rule, +d: Own.ArgDest, +n: Re.Nums, +top: Nat, +
   +hwords2 = St.words.low.ctl(acc_vs, ws, n, m, m2, bs, lw, Own.arg_dest.ge6(d, sp, top, bank), Own.arg_dest.words_fits(d, m, sp, top, bank, acc_vs, hr, hsp, hacc_le), hwords)
   +hxv = Ctq.ref.val.low(ru, two, x, ws, n, xl, xh, m, m2, fp, lw, hxv0)
   +hyv = Ctq.ref.val.low(ru, two, y, ws, n, yl, yh, m, m2, fp, lw, hyv0)
-  +hb2 = Bl.block.same3(Con{Cd.Instr{Own.ArgDest.op2(d), x, y, 0, Cd.Word32.k{U32.from_nat(i)}}, rest}, n, m, m2, pc, kc, s3, hb)
+  +hb2 = Kq.block(Con{Cd.Instr{Own.ArgDest.op2(d), x, y, 0, Cd.Word32.k{U32.from_nat(i)}}, rest}, n, m, m2, pc, kc, s3, hb)
   +hins0 = Ctq.block.ins.xy.e0(ru, two, Own.ArgDest.op2(d), x, y, Cd.Word32.k{U32.from_nat(i)}, rest, n, m2, pc, kc, fp, xl, xh, yl, yh, hy_if, hxv, hyv, hb2)
   +hins : Sigma<&2, &2, U32, ee => Mt.Ins(two, Qr.Rule.zo(ru), m2, pc, U32.from_nat(fp), Own.ArgDest.code2(d), ee, U32.from_nat(i), xl, xh, yl, yh)> =
     (%Own.arg_dest.op2_code(d) : Sigma<&2, &2, U32, ee => Mt.Ins(two, Qr.Rule.zo(ru), m2, pc, U32.from_nat(fp), _, ee, U32.from_nat(i), xl, xh, yl, yh)>;
@@ -730,7 +731,7 @@ def arg_dest.step2(+ru: Qr.Rule, +d: Own.ArgDest, +n: Re.Nums, +top: Nat, +s: Nt
 def jump.step5.exec(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +acc_vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +f: Cd.Word32, +c: Md.Cfg, +k: Nat, +m: Mm.Buffers, +m2: Mm.Buffers, +pc: U32, +acc: U32, +left: U32, +b: Nat,
   +ts: List<&2, Sv.Spirv.Round>, +io: Sp.Streams, +most: U32,
-  +hk: L.Le(k, 1n), +s3: Bl.Same3(m, m2), +s125: Ct.Same125(m, m2),
+  +hk: L.Le(k, 1n), +s3: Kq.Same3(m, m2), +s125: Ct.Same125(m, m2),
   hi2: Sp.Inv(n, top, two, s, vs, cs, bank, m2),
   hwords2: St.Words(acc_vs, n, m2, 0, Fr.Alt(Fr.Depth(cs), top, bank)),
   up: Aw.Up(Sure.Steps(ru, k, c, most), m2, left, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Alt(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Depth(cs)), two, acc, b, Sp.Rest(ts, io)),
@@ -770,12 +771,12 @@ def jump.step5.woke(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.Stat
   +sp = Fr.Depth(cs)
   +fp = Fr.Fp(sp, top, bank)
   +alt = Fr.Alt(sp, top, bank)
-  +s3 = Bl.same3.low(ws, m, m2, lw)
+  +s3 = Kq.low(ws, m, m2, lw)
   +s125 = Ct.same125.low(ws, m, m2, lw, Own.r5.eq.low(m, m2, r5, r5_2))
   +hr = Sp.inv.room(n, top, two, s, vs, cs, bank, m, hi)
   +hi2 = Sp.inv.low(n, top, two, s, vs, cs, bank, ws, m, m2, lw, hgs, hvs, hsp, calm2, hi)
   +hwords2 = St.words.low.ctl(acc_vs, ws, n, m, m2, alt, lw, Ct.alt.ge6(sp, top, bank), Ct.alt.fits(m, sp, top, bank, acc_vs, hr, hsp, hacc), hwords)
-  +hb2 = Bl.block.same3(Con{Cd.Instr{Ma.Op.jump{}, Cd.Ref.any{}, Cd.Ref.any{}, 0, f}, rest}, n, m, m2, pc, kc, s3, hb)
+  +hb2 = Kq.block(Con{Cd.Instr{Ma.Op.jump{}, Cd.Ref.any{}, Cd.Ref.any{}, 0, f}, rest}, n, m, m2, pc, kc, s3, hb)
   jump.step5.exec(ru, n, top, two, s, vs, acc_vs, cs, bank, f, c, k, m, m2, pc, acc, left, b, ts, io, most, hk, s3, s125, hi2, hwords2, up,
     Ctq.block.ins.none(ru, two, Ma.Op.jump{}, 0, f, rest, n, m2, pc, kc, fp, {==}, hb2))
 
@@ -802,7 +803,7 @@ def jump_one.step5.put(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.S
   +f: Cd.Word32, +wx: Nt.Wd, +xl: U32, +xh: U32,
   +c: Md.Cfg, +k: Nat, +m: Mm.Buffers, +m2: Mm.Buffers, +pc: U32, +acc: U32, +left: U32, +b: Nat,
   +ts: List<&2, Sv.Spirv.Round>, +io: Sp.Streams, +most: U32,
-  +hk: L.Le(k, 1n), +s3: Bl.Same3(m, m2), +s125: Ct.Same125(m, m2),
+  +hk: L.Le(k, 1n), +s3: Kq.Same3(m, m2), +s125: Ct.Same125(m, m2),
   +bounds: Sp.Limits(St.State.regs(s), Nv.Wds.length(vs), 1n+Fr.Depth(cs), top),
   +hacc: Li.Le(1n+Nv.Wds.length(acc_vs), top),
   +hi2: Sp.Inv(n, top, two, s, vs, cs, bank, m2),
@@ -834,7 +835,7 @@ def jump_one.step5.put(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.S
     (Qr.fine.calm(ru, Ma.Op.number(Re.Op.here(n, Ma.Op.jump_one{}, f)), two, pc, U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), acc, U32.from_nat(i), place, xl, xh, yl, yh, m2, ins, Qo.jump_one(n, f)),
       Jm.jump_one(n, f, two, pc, U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), acc, U32.from_nat(i), place, xl, xh, yl, yh, m2, m3, hp_pl, Ms.alt.puts(m2, top, two, sp, bank, i, Sp.inv.r4(n, top, two, s, vs, cs, bank, m2, hi2), hr2, hsp, hacc), Qr.ins.plain(two, Qr.Rule.zo(ru), m2, pc, U32.from_nat(fp), Ma.Op.number(Re.Op.here(n, Ma.Op.jump_one{}, f)), U32.from_nat(i), place, xl, xh, yl, yh, ins))))
   (1n+k, (m3, (Li.le([k], [], Li.E.k{1n}, Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Unit{}, {==}), (hk,
-    (Bf.trans(3, m3, m2, m, Bl.same3.put(m2, 0, St.At(Nat.add(alt, i)), xl, xh, m3, hp, {==}), s3),
+    (Kq.trans(m3, m2, m, Kq.slot(top, m2, Nat.add(alt, i), xl, xh, m3, hp, hr2, Wr.alt.lt.end(sp, top, bank, i, hsp, hacc)), s3),
      (s125_3,
       (Ct.inv.swap(n, top, two, s, vs, Nt.Wds.snoc(acc_vs, wx), cs, bank, m3, hi3, hwords3),
        %Equal.sym(Md.Cfg, Sure.Steps(ru, 1n+k, c, most), Sure.Step(ru, Sure.Steps(ru, k, c, most), most), Spq.steps.succ(ru, k, c, most)) :
@@ -865,7 +866,7 @@ def jump_one.step5.woke(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.
   +fp = Fr.Fp(sp, top, bank)
   +alt = Fr.Alt(sp, top, bank)
   +i = Nv.Wds.length(acc_vs)
-  +s3 = Bl.same3.low(ws, m, m2, lw)
+  +s3 = Kq.low(ws, m, m2, lw)
   +s125 = Ct.same125.low(ws, m, m2, lw, Own.r5.eq.low(m, m2, r5, r5_2))
   +hacc_le = Li.le([i, top], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.v{1n}, (hacc, Unit{}), {==})
   +hr = Sp.inv.room(n, top, two, s, vs, cs, bank, m, hi)
@@ -873,7 +874,7 @@ def jump_one.step5.woke(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.
   +hr2 = Sp.inv.room(n, top, two, s, vs, cs, bank, m2, hi2)
   +hwords2 = St.words.low.ctl(acc_vs, ws, n, m, m2, alt, lw, Ct.alt.ge6(sp, top, bank), Ct.alt.fits(m, sp, top, bank, acc_vs, hr, hsp, hacc_le), hwords)
   +hxv = Ctq.ref.val.low(ru, two, x, ws, n, xl, xh, m, m2, fp, lw, hxv0)
-  +hb2 = Bl.block.same3(Con{Cd.Instr{Ma.Op.jump_one{}, x, Cd.Ref.any{}, U32.from_nat(i), f}, rest}, n, m, m2, pc, kc, s3, hb)
+  +hb2 = Kq.block(Con{Cd.Instr{Ma.Op.jump_one{}, x, Cd.Ref.any{}, U32.from_nat(i), f}, rest}, n, m, m2, pc, kc, s3, hb)
   +at = U32.sub(kc, pc)
   +ex = Ct.mode.e.noncell(x, at, hx_nc)
   +ee_eq : {U32.or(U32.from_nat(i), De.Mode.e(Cd.Ref.mode(x, at))) == U32.from_nat(i) : U32} =
@@ -913,7 +914,7 @@ def jump_two.step5.put2(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.
   +f: Cd.Word32, +wx: Nt.Wd, +wy: Nt.Wd, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +c: Md.Cfg, +k: Nat, +m: Mm.Buffers, +m2: Mm.Buffers, +m3: Mm.Buffers, +pc: U32, +acc: U32, +left: U32, +b: Nat,
   +ts: List<&2, Sv.Spirv.Round>, +io: Sp.Streams, +most: U32,
-  +hk: L.Le(k, 1n), +s3_2: Bl.Same3(m, m3), +s125_2: Ct.Same125(m, m3),
+  +hk: L.Le(k, 1n), +s3_2: Kq.Same3(m, m3), +s125_2: Ct.Same125(m, m3),
   +bounds: Sp.Limits(St.State.regs(s), Nv.Wds.length(vs), 1n+Fr.Depth(cs), top),
   +hacc: Li.Le(2n+Nv.Wds.length(acc_vs), top),
   +hi3: Sp.Inv(n, top, two, s, vs, cs, bank, m3),
@@ -955,7 +956,7 @@ def jump_two.step5.put2(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.
       (%Equal.sym(U32, U32.add(S.Place(U32.from_nat(alt), U32.from_nat(i)), 2), S.Place(U32.from_nat(alt), U32.from_nat(1n+i)), Ms.second(alt, i)) : My.Yes(My.Puts(two, _)); Ms.alt.puts(m3, top, two, sp, bank, 1n+i, Sp.inv.r4(n, top, two, s, vs, cs, bank, m3, hi3), hr3, hsp, hacc)),
       Qr.ins.plain(two, Qr.Rule.zo(ru), m2, pc, U32.from_nat(fp), Ma.Op.number(Re.Op.here(n, Ma.Op.jump_two{}, f)), U32.from_nat(i), place, xl, xh, yl, yh, ins))))
   (1n+k, (m4, (Li.le([k], [], Li.E.k{1n}, Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Unit{}, {==}), (hk,
-    (Bf.trans(3, m4, m3, m, Bl.same3.put(m3, 0, St.At(Nat.add(alt, 1n+i)), yl, yh, m4, hp2, {==}), s3_2),
+    (Kq.trans(m4, m3, m, Kq.slot(top, m3, Nat.add(alt, 1n+i), yl, yh, m4, hp2, hr3, Wr.alt.lt.end(sp, top, bank, 1n+i, hsp, hacc)), s3_2),
      (s125_4,
       (Ct.inv.swap(n, top, two, s, vs, Nt.Wds.snoc(Nt.Wds.snoc(acc_vs, wx), wy), cs, bank, m4, hi4, hwords4),
        %Equal.sym(Md.Cfg, Sure.Steps(ru, 1n+k, c, most), Sure.Step(ru, Sure.Steps(ru, k, c, most), most), Spq.steps.succ(ru, k, c, most)) :
@@ -970,7 +971,7 @@ def jump_two.step5.put1(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.
   +f: Cd.Word32, +wx: Nt.Wd, +wy: Nt.Wd, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +c: Md.Cfg, +k: Nat, +m: Mm.Buffers, +m2: Mm.Buffers, +pc: U32, +acc: U32, +left: U32, +b: Nat,
   +ts: List<&2, Sv.Spirv.Round>, +io: Sp.Streams, +most: U32,
-  +hk: L.Le(k, 1n), +s3: Bl.Same3(m, m2), +s125: Ct.Same125(m, m2),
+  +hk: L.Le(k, 1n), +s3: Kq.Same3(m, m2), +s125: Ct.Same125(m, m2),
   +bounds: Sp.Limits(St.State.regs(s), Nv.Wds.length(vs), 1n+Fr.Depth(cs), top),
   +hacc: Li.Le(2n+Nv.Wds.length(acc_vs), top),
   +hi2: Sp.Inv(n, top, two, s, vs, cs, bank, m2),
@@ -994,7 +995,7 @@ def jump_two.step5.put1(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.
   +hf_k1c : {N.fits(Nu.n31(), Nat.add(i, alt)) == True{} : Bool} = (%K.add.comm(alt, i) : {N.fits(Nu.n31(), _) == True{} : Bool}; hf_k1)
   +hi3 = Wr.inv.put.alt(n, top, two, s, vs, cs, bank, m2, m3, i, xl, xh, hp1, hsp, hgs, hvs, hacc1, hi2)
   +hwords3 = St.words.put.snoc(acc_vs, m2, 0, xl, xh, m3, n, wx, alt, hp1_snoc, hf_k1c, rwx, hwords2)
-  +s3_2 = Bf.trans(3, m3, m2, m, Bl.same3.put(m2, 0, St.At(Nat.add(alt, i)), xl, xh, m3, hp1, {==}), s3)
+  +s3_2 = Kq.trans(m3, m2, m, Kq.slot(top, m2, Nat.add(alt, i), xl, xh, m3, hp1, hr2, Wr.alt.lt.end(sp, top, bank, i, hsp, hacc1)), s3)
   +s125_2 = Ct.same125.trans(m, m2, m3, s125, Ct.same125.put(m2, Nat.add(alt, i), xl, xh, m3, hp1, hf_k1, Ct.ge6.add.r(alt, i, Ct.alt.ge6(sp, top, bank))))
   +hr3 = Sp.inv.room(n, top, two, s, vs, cs, bank, m3, hi3)
   jump_two.step5.put2(ru, n, top, two, s, vs, acc_vs, cs, bank, f, wx, wy, xl, xh, yl, yh, c, k, m, m2, m3, pc, acc, left, b, ts, io, most,
@@ -1023,7 +1024,7 @@ def jump_two.step5.woke(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.
   +fp = Fr.Fp(sp, top, bank)
   +alt = Fr.Alt(sp, top, bank)
   +i = Nv.Wds.length(acc_vs)
-  +s3 = Bl.same3.low(ws, m, m2, lw)
+  +s3 = Kq.low(ws, m, m2, lw)
   +s125 = Ct.same125.low(ws, m, m2, lw, Own.r5.eq.low(m, m2, r5, r5_2))
   +hacc_le = Li.le([i, top], [Li.Two{Li.E.a{Li.E.k{2n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.v{1n}, (hacc, Unit{}), {==})
   +hacc1 = Li.le([i, top], [Li.Two{Li.E.a{Li.E.k{2n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}, (hacc, Unit{}), {==})
@@ -1033,7 +1034,7 @@ def jump_two.step5.woke(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.
   +hwords2 = St.words.low.ctl(acc_vs, ws, n, m, m2, alt, lw, Ct.alt.ge6(sp, top, bank), Ct.alt.fits(m, sp, top, bank, acc_vs, hr, hsp, hacc_le), hwords)
   +hxv = Ctq.ref.val.low(ru, two, x, ws, n, xl, xh, m, m2, fp, lw, hxv0)
   +hyv = Ctq.ref.val.low(ru, two, y, ws, n, yl, yh, m, m2, fp, lw, hyv0)
-  +hb2 = Bl.block.same3(Con{Cd.Instr{Ma.Op.jump_two{}, x, y, U32.from_nat(i), f}, rest}, n, m, m2, pc, kc, s3, hb)
+  +hb2 = Kq.block(Con{Cd.Instr{Ma.Op.jump_two{}, x, y, U32.from_nat(i), f}, rest}, n, m, m2, pc, kc, s3, hb)
   +ins = Ctq.block.ins.xy.nc(ru, two, Ma.Op.jump_two{}, x, y, U32.from_nat(i), f, rest, n, m2, pc, kc, fp, xl, xh, yl, yh, hx_nc, hy_nc, Ct.fits20.from_nat(i, hfi), hxv, hyv, hb2)
   jump_two.step5.put1(ru, n, top, two, s, vs, acc_vs, cs, bank, f, wx, wy, xl, xh, yl, yh, c, k, m, m2, pc, acc, left, b, ts, io, most,
     hk, s3, s125, (hgs, (hvs, hsp)), hacc, hi2, hwords2, rwx, rwy, up, ins,
@@ -1065,7 +1066,7 @@ def goto.step5.exec(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.Stat
   +place: U32, +gh: U32, +arity: U32, +ee: U32,
   +c: Md.Cfg, +k: Nat, +m: Mm.Buffers, +m2: Mm.Buffers, +pc: U32, +acc: U32, +left: U32, +b: Nat,
   +ts: List<&2, Sv.Spirv.Round>, +io: Sp.Streams, +most: U32,
-  +hk: L.Le(k, 1n), +s3: Bl.Same3(m, m2), +s125: Ct.Same125(m, m2),
+  +hk: L.Le(k, 1n), +s3: Kq.Same3(m, m2), +s125: Ct.Same125(m, m2),
   hi2: Sp.Inv(n, top, two, s, vs, cs, bank, m2),
   hwords2: St.Words(acc_vs, n, m2, 0, Fr.Alt(Fr.Depth(cs), top, bank)),
   hat2: F.At(m2, 3, place, arity),
@@ -1107,14 +1108,14 @@ def goto.step5.woke(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.Stat
   +sp = Fr.Depth(cs)
   +fp = Fr.Fp(sp, top, bank)
   +alt = Fr.Alt(sp, top, bank)
-  +s3 = Bl.same3.low(ws, m, m2, lw)
+  +s3 = Kq.low(ws, m, m2, lw)
   +s125 = Ct.same125.low(ws, m, m2, lw, Own.r5.eq.low(m, m2, r5, r5_2))
   +hr = Sp.inv.room(n, top, two, s, vs, cs, bank, m, hi)
   +hi2 = Sp.inv.low(n, top, two, s, vs, cs, bank, ws, m, m2, lw, hgs, hvs, hsp, calm2, hi)
   +hwords2 = St.words.low.ctl(acc_vs, ws, n, m, m2, alt, lw, Ct.alt.ge6(sp, top, bank), Ct.alt.fits(m, sp, top, bank, acc_vs, hr, hsp, hacc), hwords)
   +hg2 = Ctq.ref.val.low(ru, two, g, ws, n, place, gh, m, m2, fp, lw, hg)
-  +hat2 = Equal.trans(Maybe<&2, U32>, Me.Read(m2, 3, place), Me.Read(m, 3, place), Some{arity}, Bl.same3.read(m, m2, place, s3), hat)
-  +hb2 = Bl.block.same3(Con{Cd.Instr{Ma.Op.goto{}, g, Cd.Ref.any{}, 0, Cd.Word32.k{arity}}, rest}, n, m, m2, pc, kc, s3, hb)
+  +hat2 = Equal.trans(Maybe<&2, U32>, Me.Read(m2, 3, place), Me.Read(m, 3, place), Some{arity}, Kq.read(m, m2, place, s3), hat)
+  +hb2 = Kq.block(Con{Cd.Instr{Ma.Op.goto{}, g, Cd.Ref.any{}, 0, Cd.Word32.k{arity}}, rest}, n, m, m2, pc, kc, s3, hb)
   +at = U32.sub(kc, pc)
   +ee_eq = H.u32.zero.or(De.Mode.e(Cd.Ref.mode(g, at)))
   +he0 : {N.fits(Nu.n20(), U32.to_nat(U32.or(0, De.Mode.e(Cd.Ref.mode(g, at))))) == True{} : Bool} =
@@ -1152,7 +1153,7 @@ def goto_one.step5.put(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.S
   +place: U32, +gh: U32, +arity: U32, +wy: Nt.Wd, +yl: U32, +yh: U32,
   +c: Md.Cfg, +k: Nat, +m: Mm.Buffers, +m2: Mm.Buffers, +pc: U32, +acc: U32, +left: U32, +b: Nat,
   +ts: List<&2, Sv.Spirv.Round>, +io: Sp.Streams, +most: U32,
-  +hk: L.Le(k, 1n), +s3: Bl.Same3(m, m2), +s125: Ct.Same125(m, m2),
+  +hk: L.Le(k, 1n), +s3: Kq.Same3(m, m2), +s125: Ct.Same125(m, m2),
   +bounds: Sp.Limits(St.State.regs(s), Nv.Wds.length(vs), 1n+Fr.Depth(cs), top),
   +hacc: Li.Le(1n+Nv.Wds.length(acc_vs), top),
   +hi2: Sp.Inv(n, top, two, s, vs, cs, bank, m2),
@@ -1182,7 +1183,7 @@ def goto_one.step5.put(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.S
     Qr.one(ru, 66, two, pc, U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), acc, U32.from_nat(i), arity, place, gh, yl, yh, m2, False{}, U32.add(place, 1), U32.from_nat(alt), U32.from_nat(fp), U32.from_nat(sp), acc, U32.from_nat(i), yl, yh, U32.from_nat(alt), m2, m3,
       ins, Ch.goto_one(two, pc, U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), acc, U32.from_nat(i), arity, place, gh, yl, yh, m2, hat2), ({==}, {==}), hp_pl, Ms.alt.puts(m2, top, two, sp, bank, i, Sp.inv.r4(n, top, two, s, vs, cs, bank, m2, hi2), hr2, hsp, hacc), ({==}, {==})))
   (1n+k, (m3, (Li.le([k], [], Li.E.k{1n}, Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Unit{}, {==}), (hk,
-    (Bf.trans(3, m3, m2, m, Bl.same3.put(m2, 0, St.At(Nat.add(alt, i)), yl, yh, m3, hp, {==}), s3),
+    (Kq.trans(m3, m2, m, Kq.slot(top, m2, Nat.add(alt, i), yl, yh, m3, hp, hr2, Wr.alt.lt.end(sp, top, bank, i, hsp, hacc)), s3),
      (s125_3,
       (Ct.inv.swap(n, top, two, s, vs, Nt.Wds.snoc(acc_vs, wy), cs, bank, m3, hi3, hwords3),
        %Equal.sym(Md.Cfg, Sure.Steps(ru, 1n+k, c, most), Sure.Step(ru, Sure.Steps(ru, k, c, most), most), Spq.steps.succ(ru, k, c, most)) :
@@ -1215,7 +1216,7 @@ def goto_one.step5.woke(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.
   +fp = Fr.Fp(sp, top, bank)
   +alt = Fr.Alt(sp, top, bank)
   +i = Nv.Wds.length(acc_vs)
-  +s3 = Bl.same3.low(ws, m, m2, lw)
+  +s3 = Kq.low(ws, m, m2, lw)
   +s125 = Ct.same125.low(ws, m, m2, lw, Own.r5.eq.low(m, m2, r5, r5_2))
   +hacc_le = Li.le([i, top], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.v{1n}, (hacc, Unit{}), {==})
   +hr = Sp.inv.room(n, top, two, s, vs, cs, bank, m, hi)
@@ -1224,8 +1225,8 @@ def goto_one.step5.woke(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.
   +hwords2 = St.words.low.ctl(acc_vs, ws, n, m, m2, alt, lw, Ct.alt.ge6(sp, top, bank), Ct.alt.fits(m, sp, top, bank, acc_vs, hr, hsp, hacc_le), hwords)
   +hg2 = Ctq.ref.val.low(ru, two, g, ws, n, place, gh, m, m2, fp, lw, hg)
   +hyv = Ctq.ref.val.low(ru, two, y, ws, n, yl, yh, m, m2, fp, lw, hyv0)
-  +hat2 = Equal.trans(Maybe<&2, U32>, Me.Read(m2, 3, place), Me.Read(m, 3, place), Some{arity}, Bl.same3.read(m, m2, place, s3), hat)
-  +hb2 = Bl.block.same3(Con{Cd.Instr{Ma.Op.goto_one{}, g, y, U32.from_nat(i), Cd.Word32.k{arity}}, rest}, n, m, m2, pc, kc, s3, hb)
+  +hat2 = Equal.trans(Maybe<&2, U32>, Me.Read(m2, 3, place), Me.Read(m, 3, place), Some{arity}, Kq.read(m, m2, place, s3), hat)
+  +hb2 = Kq.block(Con{Cd.Instr{Ma.Op.goto_one{}, g, y, U32.from_nat(i), Cd.Word32.k{arity}}, rest}, n, m, m2, pc, kc, s3, hb)
   +ins0 = Ctq.block.ins.xy.nc(ru, two, Ma.Op.goto_one{}, g, y, U32.from_nat(i), Cd.Word32.k{arity}, rest, n, m2, pc, kc, fp, place, gh, yl, yh, hg_nc, hy_nc, Ct.fits20.from_nat(i, hfi), hg2, hyv, hb2)
   +en = Ct.number.k(n, arity)
   +ins : Mt.Ins(two, Qr.Rule.zo(ru), m2, pc, U32.from_nat(fp), 66, U32.from_nat(i), arity, place, gh, yl, yh) =
@@ -1261,7 +1262,7 @@ def call.step5.exec(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +s: Nt.State, +vs: Lis
   +place: U32, +fh: U32, +d: Nat, +ee: U32,
   +c: Md.Cfg, +k: Nat, +m: Mm.Buffers, +m2: Mm.Buffers, +pc: U32, +acc: U32, +left: U32, +b: Nat,
   +ts: List<&2, Sv.Spirv.Round>, +io: Sp.Streams, +most: U32,
-  +hk: L.Le(k, 1n), +s3: Bl.Same3(m, m2), +s125: Ct.Same125(m, m2),
+  +hk: L.Le(k, 1n), +s3: Kq.Same3(m, m2), +s125: Ct.Same125(m, m2),
   +hgs: St.Regs(St.State.regs(s)),
   +hvs: Li.Le(Nv.Wds.length(vs), top),
   +hacc: Li.Le(Nv.Wds.length(acc_vs), top),
@@ -1289,7 +1290,7 @@ def call.step5.exec(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +s: Nt.State, +vs: Lis
   +hp_save : {T.Puts(m2, 0, U32.add(O.Left(U32.from_nat(sp), 1n), 64), pc, U32.from_nat(fp)) == Some{m3} : Maybe<&2, Mm.Buffers>} =
     (%Equal.sym(U32, U32.add(O.Left(U32.from_nat(sp), 1n), 64), St.At(Nat.add(Nu.n32(), sp)), Ct.call.save.addr(sp)) :
       {T.Puts(m2, 0, _, pc, U32.from_nat(fp)) == Some{m3} : Maybe<&2, Mm.Buffers>}; hp)
-  +s3_23 = Bl.same3.put(m2, 0, St.At(Nat.add(Nu.n32(), sp)), pc, U32.from_nat(fp), m3, hp, {==})
+  +s3_23 = Kq.save(top, m2, sp, pc, U32.from_nat(fp), m3, hp, hr2, hsp1)
   +s125_3 = Ct.same125.trans(m, m2, m3, s125, Ct.same125.put(m2, Nat.add(Nu.n32(), sp), pc, U32.from_nat(fp), m3, hp, Own.save.fits31(sp, hsp1), Own.save.ge6(sp)))
   +at3 = Qr.going(ru, Sure.Steps(ru, k, c, most), left, two, pc, U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), acc, m2,
     U32.add(place, 1), U32.add(64, U32.mul(U32.add(U32.from_nat(sp), 1), two)), U32.add(U32.add(64, U32.mul(U32.add(U32.from_nat(sp), 1), two)), O.Right(two, 1n)), U32.add(U32.from_nat(sp), 1), acc, m3, b, ts, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most, up,
@@ -1297,9 +1298,9 @@ def call.step5.exec(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +s: Nt.State, +vs: Lis
       U32.add(place, 1), U32.add(64, U32.mul(U32.add(U32.from_nat(sp), 1), two)), U32.add(U32.add(64, U32.mul(U32.add(U32.from_nat(sp), 1), two)), O.Right(two, 1n)), U32.add(U32.from_nat(sp), 1), acc, ee, xl, xh, U32.add(64, U32.mul(U32.add(U32.from_nat(sp), 1), two)), m3,
       ins, Ch.call(two, pc, U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), acc, ee, U32.from_nat(d), xl, xh, place, fh, m2, m3, hp_save, (%Equal.sym(U32, U32.add(O.Left(U32.from_nat(sp), 1n), 64), St.At(Nat.add(Nu.n32(), sp)), Ct.call.save.addr(sp)) : My.Yes(My.Puts(two, _)); Ms.saved.puts(two, sp, hsp1))), ({==}, {==}), ({==}, {==})))
   (1n+k, (m3, (Li.le([k], [], Li.E.k{1n}, Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Unit{}, {==}), (hk,
-    (Bf.trans(3, m3, m2, m, s3_23, s3),
+    (Kq.trans(m3, m2, m, s3_23, s3),
      (s125_3,
-      (Equal.trans(Maybe<&2, U32>, Me.Read(m3, 3, U32.add(pc, 3)), Me.Read(m2, 3, U32.add(pc, 3)), Some{U32.from_nat(d)}, Bl.same3.read(m2, m3, U32.add(pc, 3), s3_23), hdat2),
+      (Equal.trans(Maybe<&2, U32>, Me.Read(m3, 3, U32.add(pc, 3)), Me.Read(m2, 3, U32.add(pc, 3)), Some{U32.from_nat(d)}, Kq.read(m2, m3, U32.add(pc, 3), s3_23), hdat2),
        (Ct.inv.enter.call(n, top, s, vs, acc_vs, cs, bank, pc, m2, m3, hp, hsp, hgs, hvs, hacc, hi2, hwords2),
         %Equal.sym(Md.Cfg, Sure.Steps(ru, 1n+k, c, most), Sure.Step(ru, Sure.Steps(ru, k, c, most), most), Spq.steps.succ(ru, k, c, most)) :
           Sp.At(_, m3, U32.add(place, 1), U32.from_nat(Fr.Fp(1n+sp, top, False{})), U32.from_nat(Fr.Alt(1n+sp, top, False{})), U32.from_nat(1n+sp), two, acc, io);
@@ -1327,7 +1328,7 @@ def call.step5.woke(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +s: Nt.State, +vs: Lis
   +two = U32.from_nat(Nat.double(top))
   +fp = Fr.Fp(sp, top, bank)
   +nb = Fr.Base(1n+sp, top)
-  +s3 = Bl.same3.low(ws, m, m2, lw)
+  +s3 = Kq.low(ws, m, m2, lw)
   +s125 = Ct.same125.low(ws, m, m2, lw, Own.r5.eq.low(m, m2, r5, r5_2))
   +hsp1 = Li.le([sp], [Li.Two{Li.E.a{Li.E.k{2n}, Li.E.v{0n}}, Li.E.k{Nu.n16()}}], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{Nu.n16()}, (hsp, Unit{}), {==})
   +hr = Sp.inv.room(n, top, two, s, vs, cs, bank, m, hi)
@@ -1335,7 +1336,7 @@ def call.step5.woke(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +s: Nt.State, +vs: Lis
   +hr2 = Sp.inv.room(n, top, two, s, vs, cs, bank, m2, hi2)
   +hwords2 = St.words.low.ctl(acc_vs, ws, n, m, m2, nb, lw, Ct.next.ge6(sp, top), Ct.next.fits(m, sp, top, acc_vs, hr, hsp, hacc), hwords)
   +hf2 = Ctq.ref.val.low(ru, two, f, ws, n, place, fh, m, m2, fp, lw, hf)
-  +hb2 = Bl.block.same3(Con{Cd.Instr{Ma.Op.call{}, Cd.Ref.any{}, f, 0, Cd.Word32.k{U32.from_nat(d)}}, rest}, n, m, m2, pc, kc, s3, hb)
+  +hb2 = Kq.block(Con{Cd.Instr{Ma.Op.call{}, Cd.Ref.any{}, f, 0, Cd.Word32.k{U32.from_nat(d)}}, rest}, n, m, m2, pc, kc, s3, hb)
   +en = Ct.number.k(n, U32.from_nat(d))
   +hdat2 : F.At(m2, 3, U32.add(pc, 3), U32.from_nat(d)) =
     (%en : F.At(m2, 3, U32.add(pc, 3), _); Ct.block.d.at(Ma.Op.call{}, Cd.Ref.any{}, f, 0, Cd.Word32.k{U32.from_nat(d)}, rest, n, m2, pc, kc, hb2))
@@ -1372,7 +1373,7 @@ def call_one.step5.put2(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +s: Nt.State, +vs:
   +place: U32, +fh: U32, +d: Nat, +wx: Nt.Wd, +xl: U32, +xh: U32,
   +c: Md.Cfg, +k: Nat, +m: Mm.Buffers, +m2: Mm.Buffers, +m3: Mm.Buffers, +pc: U32, +acc: U32, +left: U32, +b: Nat,
   +ts: List<&2, Sv.Spirv.Round>, +io: Sp.Streams, +most: U32,
-  +hk: L.Le(k, 1n), +s3_2: Bl.Same3(m, m3), +s125_2: Ct.Same125(m, m3),
+  +hk: L.Le(k, 1n), +s3_2: Kq.Same3(m, m3), +s125_2: Ct.Same125(m, m3),
   +hgs: St.Regs(St.State.regs(s)),
   +hacc: Li.Le(1n+Nv.Wds.length(acc_vs), top),
   +hsp: Li.Le(2n+Fr.Depth(cs), Nu.n16()),
@@ -1403,7 +1404,7 @@ def call_one.step5.put2(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +s: Nt.State, +vs:
      %St.at.place(nb, i) : {T.Puts(m3, 0, _, xl, xh) == Some{m4} : Maybe<&2, Mm.Buffers>}; hp2)
   +hp2_snoc : W.Put(m3, 0, St.At(Nat.add(i, nb)), xl, xh, m4) = (%K.add.comm(nb, i) : W.Put(m3, 0, St.At(_), xl, xh, m4); hp2)
   +hf_k2 : {N.fits(Nu.n31(), Nat.add(nb, i)) == True{} : Bool} = Fr.room.fits(m3, top, Nat.add(nb, i), hr3, Fr.local.lt.end(1n+sp, top, False{}, i, hsp, hacc))
-  +s3_34 = Bl.same3.put(m3, 0, St.At(Nat.add(nb, i)), xl, xh, m4, hp2, {==})
+  +s3_34 = Kq.slot(top, m3, Nat.add(nb, i), xl, xh, m4, hp2, hr3, Fr.local.lt.end(1n+sp, top, False{}, i, hsp, hacc))
   +s125_4 = Ct.same125.trans(m, m3, m4, s125_2, Ct.same125.put(m3, Nat.add(nb, i), xl, xh, m4, hp2, hf_k2, Ct.ge6.add.r(nb, i, Ct.next.ge6(sp, top))))
   +at4 = Qr.going(ru, Sure.Steps(ru, k, c, most), left, two, pc, U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), acc, m2,
     U32.add(place, 1), to_u32, U32.add(to_u32, O.Right(two, 1n)), U32.add(U32.from_nat(sp), 1), acc, m4, b, ts, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most, up,
@@ -1412,9 +1413,9 @@ def call_one.step5.put2(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +s: Nt.State, +vs:
       ins, Ch.call_one(two, pc, U32.from_nat(fp), U32.from_nat(alt), U32.from_nat(sp), acc, U32.from_nat(i), U32.from_nat(d), xl, xh, place, fh, m2, m3, hp_save, (%Equal.sym(U32, U32.add(O.Left(U32.from_nat(sp), 1n), 64), St.At(Nat.add(Nu.n32(), sp)), Ct.call.save.addr(sp)) : My.Yes(My.Puts(two, _)); Ms.saved.puts(two, sp, hsp1))), ({==}, {==}), hp2_pl,
       (%Equal.sym(U32, to_u32, U32.from_nat(nb), ebase) : My.Yes(My.Puts(two, S.Place(_, U32.from_nat(i)))); Ms.local.puts(m3, top, two, 1n+sp, False{}, i, K.p2.snd(Fr.Space(m3, 0, Fr.Frame.end(top)), F.At(m3, 3, 4, two), hr3), hr3, hsp, hacc)), ({==}, {==})))
   (1n+k, (m4, (Li.le([k], [], Li.E.k{1n}, Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Unit{}, {==}), (hk,
-    (Bf.trans(3, m4, m3, m, s3_34, s3_2),
+    (Kq.trans(m4, m3, m, s3_34, s3_2),
      (s125_4,
-      (Equal.trans(Maybe<&2, U32>, Me.Read(m4, 3, U32.add(pc, 3)), Me.Read(m3, 3, U32.add(pc, 3)), Some{U32.from_nat(d)}, Bl.same3.read(m3, m4, U32.add(pc, 3), s3_34), hdat3),
+      (Equal.trans(Maybe<&2, U32>, Me.Read(m4, 3, U32.add(pc, 3)), Me.Read(m3, 3, U32.add(pc, 3)), Some{U32.from_nat(d)}, Kq.read(m3, m4, U32.add(pc, 3), s3_34), hdat3),
        (Sp.inv.put.snoc(n, top, two, s, acc_vs, Con{Fr.Saved{pc, bank, vs}, cs}, False{}, wx, xl, xh, m3, m4, hgs, hacc, hsp, hp2_snoc, rwx, hi3),
         %Equal.sym(Md.Cfg, Sure.Steps(ru, 1n+k, c, most), Sure.Step(ru, Sure.Steps(ru, k, c, most), most), Spq.steps.succ(ru, k, c, most)) :
           Sp.At(_, m4, U32.add(place, 1), U32.from_nat(Fr.Fp(1n+sp, top, False{})), U32.from_nat(Fr.Alt(1n+sp, top, False{})), U32.from_nat(1n+sp), two, acc, io);
@@ -1427,7 +1428,7 @@ def call_one.step5.put1(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +s: Nt.State, +vs:
   +place: U32, +fh: U32, +d: Nat, +wx: Nt.Wd, +xl: U32, +xh: U32,
   +c: Md.Cfg, +k: Nat, +m: Mm.Buffers, +m2: Mm.Buffers, +pc: U32, +acc: U32, +left: U32, +b: Nat,
   +ts: List<&2, Sv.Spirv.Round>, +io: Sp.Streams, +most: U32,
-  +hk: L.Le(k, 1n), +s3: Bl.Same3(m, m2), +s125: Ct.Same125(m, m2),
+  +hk: L.Le(k, 1n), +s3: Kq.Same3(m, m2), +s125: Ct.Same125(m, m2),
   +hgs: St.Regs(St.State.regs(s)),
   +hvs: Li.Le(Nv.Wds.length(vs), top),
   +hacc: Li.Le(1n+Nv.Wds.length(acc_vs), top),
@@ -1450,10 +1451,11 @@ def call_one.step5.put1(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +s: Nt.State, +vs:
   +hacc_le = Li.le([i, top], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.v{1n}, (hacc, Unit{}), {==})
   +hi3 = Ct.inv.enter.call(n, top, s, vs, acc_vs, cs, bank, pc, m2, m3, hp1, hsp, hgs, hvs, hacc_le, hi2, hwords2)
   +hr3 = Sp.inv.room(n, top, two, s, acc_vs, Con{Fr.Saved{pc, bank, vs}, cs}, False{}, m3, hi3)
-  +s3_23 = Bl.same3.put(m2, 0, St.At(Nat.add(Nu.n32(), sp)), pc, U32.from_nat(fp), m3, hp1, {==})
-  +s3_2 = Bf.trans(3, m3, m2, m, s3_23, s3)
+  +hr2 = Sp.inv.room(n, top, two, s, vs, cs, bank, m2, hi2)
+  +s3_23 = Kq.save(top, m2, sp, pc, U32.from_nat(fp), m3, hp1, hr2, hsp1)
+  +s3_2 = Kq.trans(m3, m2, m, s3_23, s3)
   +s125_2 = Ct.same125.trans(m, m2, m3, s125, Ct.same125.put(m2, Nat.add(Nu.n32(), sp), pc, U32.from_nat(fp), m3, hp1, Own.save.fits31(sp, hsp1), Own.save.ge6(sp)))
-  +hdat3 = Equal.trans(Maybe<&2, U32>, Me.Read(m3, 3, U32.add(pc, 3)), Me.Read(m2, 3, U32.add(pc, 3)), Some{U32.from_nat(d)}, Bl.same3.read(m2, m3, U32.add(pc, 3), s3_23), hdat2)
+  +hdat3 = Equal.trans(Maybe<&2, U32>, Me.Read(m3, 3, U32.add(pc, 3)), Me.Read(m2, 3, U32.add(pc, 3)), Some{U32.from_nat(d)}, Kq.read(m2, m3, U32.add(pc, 3), s3_23), hdat2)
   +hp_save : {T.Puts(m2, 0, U32.add(O.Left(U32.from_nat(sp), 1n), 64), pc, U32.from_nat(fp)) == Some{m3} : Maybe<&2, Mm.Buffers>} =
     (%Equal.sym(U32, U32.add(O.Left(U32.from_nat(sp), 1n), 64), St.At(Nat.add(Nu.n32(), sp)), Ct.call.save.addr(sp)) :
       {T.Puts(m2, 0, _, pc, U32.from_nat(fp)) == Some{m3} : Maybe<&2, Mm.Buffers>}; hp1)
@@ -1484,7 +1486,7 @@ def call_one.step5.woke(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +s: Nt.State, +vs:
   +fp = Fr.Fp(sp, top, bank)
   +nb = Fr.Base(1n+sp, top)
   +i = Nv.Wds.length(acc_vs)
-  +s3 = Bl.same3.low(ws, m, m2, lw)
+  +s3 = Kq.low(ws, m, m2, lw)
   +s125 = Ct.same125.low(ws, m, m2, lw, Own.r5.eq.low(m, m2, r5, r5_2))
   +hsp1 = Li.le([sp], [Li.Two{Li.E.a{Li.E.k{2n}, Li.E.v{0n}}, Li.E.k{Nu.n16()}}], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{Nu.n16()}, (hsp, Unit{}), {==})
   +hacc_le = Li.le([i, top], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.v{1n}, (hacc, Unit{}), {==})
@@ -1494,7 +1496,7 @@ def call_one.step5.woke(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +s: Nt.State, +vs:
   +hwords2 = St.words.low.ctl(acc_vs, ws, n, m, m2, nb, lw, Ct.next.ge6(sp, top), Ct.next.fits(m, sp, top, acc_vs, hr, hsp, hacc_le), hwords)
   +hxv = Ctq.ref.val.low(ru, two, x, ws, n, xl, xh, m, m2, fp, lw, hxv0)
   +hf2 = Ctq.ref.val.low(ru, two, f, ws, n, place, fh, m, m2, fp, lw, hf)
-  +hb2 = Bl.block.same3(Con{Cd.Instr{Ma.Op.call_one{}, x, f, U32.from_nat(i), Cd.Word32.k{U32.from_nat(d)}}, rest}, n, m, m2, pc, kc, s3, hb)
+  +hb2 = Kq.block(Con{Cd.Instr{Ma.Op.call_one{}, x, f, U32.from_nat(i), Cd.Word32.k{U32.from_nat(d)}}, rest}, n, m, m2, pc, kc, s3, hb)
   +en = Ct.number.k(n, U32.from_nat(d))
   +hdat2 : F.At(m2, 3, U32.add(pc, 3), U32.from_nat(d)) =
     (%en : F.At(m2, 3, U32.add(pc, 3), _); Ct.block.d.at(Ma.Op.call_one{}, x, f, U32.from_nat(i), Cd.Word32.k{U32.from_nat(d)}, rest, n, m2, pc, kc, hb2))
@@ -1533,7 +1535,7 @@ def return.step5.put(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +s: Nt.State, +vs: Li
   +d2: Nat, +wx: Nt.Wd, +xl: U32, +xh: U32, +ee: U32, +d0: Cd.Word32,
   +c: Md.Cfg, +k: Nat, +m: Mm.Buffers, +m2: Mm.Buffers, +pc: U32, +acc: U32, +left: U32, +b: Nat,
   +ts: List<&2, Sv.Spirv.Round>, +io: Sp.Streams, +most: U32,
-  +hk: L.Le(k, 1n), +s3: Bl.Same3(m, m2), +s125: Ct.Same125(m, m2),
+  +hk: L.Le(k, 1n), +s3: Kq.Same3(m, m2), +s125: Ct.Same125(m, m2),
   +hgs: St.Regs(St.State.regs(s)),
   +hd2: Li.Le(1n+d2, top),
   +hsp: Li.Le(2n+List.length(&2, Fr.Saved, rest_cs), Nu.n16()),
@@ -1587,7 +1589,7 @@ def return.step5.put(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +s: Nt.State, +vs: Li
         (%Equal.sym(U32, U32.add(O.Left(U32.sub(U32.from_nat(sp), 1), 1n), 64), St.At(Nat.add(Nu.n32(), sp_prev)), eaddr) : My.Yes(My.Loads.in(two, _)); Ms.saved.loads(two, sp_prev, hsp1))), ({==}, {==}), hp_pl,
       Ms.local.puts(m2, top, two, sp_prev, bank2, d2, K.p2.snd(Fr.Space(m2, 0, Fr.Frame.end(top)), F.At(m2, 3, 4, two), hr2), hr2, hsp1, hd2), ({==}, {==})))
   (1n+k, (m3, (hk,
-    (Bf.trans(3, m3, m2, m, Bl.same3.put(m2, 0, St.At(Nat.add(fp2, d2)), xl, xh, m3, hp, {==}), s3),
+    (Kq.trans(m3, m2, m, Kq.slot(top, m2, Nat.add(fp2, d2), xl, xh, m3, hp, hr2, Fr.local.lt.end(sp_prev, top, bank2, d2, hsp1, hd2)), s3),
      (s125_3,
       (hi3,
        %Equal.sym(Md.Cfg, Sure.Steps(ru, 1n+k, c, most), Sure.Step(ru, Sure.Steps(ru, k, c, most), most), Spq.steps.succ(ru, k, c, most)) :
@@ -1616,14 +1618,14 @@ def return.step5.woke(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +s: Nt.State, +vs: L
   +two = U32.from_nat(Nat.double(top))
   +fp = Fr.Fp(sp, top, bank)
   +fp2 = Fr.Fp(sp_prev, top, bank2)
-  +s3 = Bl.same3.low(ws, m, m2, lw)
+  +s3 = Kq.low(ws, m, m2, lw)
   +s125 = Ct.same125.low(ws, m, m2, lw, Own.r5.eq.low(m, m2, r5, r5_2))
   +hsp1 = Li.le([sp_prev], [Li.Two{Li.E.a{Li.E.k{2n}, Li.E.v{0n}}, Li.E.k{Nu.n16()}}], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{Nu.n16()}, (hsp, Unit{}), {==})
   +hi2 = Sp.inv.low(n, top, two, s, vs, Con{Fr.Saved{pc2, bank2, vs2}, rest_cs}, bank, ws, m, m2, lw, hgs, hvs, hsp, calm2, hi)
   +hr2 = Sp.inv.room(n, top, two, s, vs, Con{Fr.Saved{pc2, bank2, vs2}, rest_cs}, bank, m2, hi2)
   +hxv = Ctq.ref.val.low(ru, two, x, ws, n, xl, xh, m, m2, fp, lw, hxv0)
-  +hdat2 = Equal.trans(Maybe<&2, U32>, Me.Read(m2, 3, U32.add(pc2, 3)), Me.Read(m, 3, U32.add(pc2, 3)), Some{U32.from_nat(d2)}, Bl.same3.read(m, m2, U32.add(pc2, 3), s3), hdat)
-  +hb2 = Bl.block.same3(Con{Cd.Instr{Ma.Op.return{}, x, Cd.Ref.any{}, 0, d0}, rest}, n, m, m2, pc, kc, s3, hb)
+  +hdat2 = Equal.trans(Maybe<&2, U32>, Me.Read(m2, 3, U32.add(pc2, 3)), Me.Read(m, 3, U32.add(pc2, 3)), Some{U32.from_nat(d2)}, Kq.read(m, m2, U32.add(pc2, 3), s3), hdat)
+  +hb2 = Kq.block(Con{Cd.Instr{Ma.Op.return{}, x, Cd.Ref.any{}, 0, d0}, rest}, n, m, m2, pc, kc, s3, hb)
   +at = U32.sub(kc, pc)
   +ee_eq = H.u32.zero.or(De.Mode.e(Cd.Ref.mode(x, at)))
   +he0 : {N.fits(Nu.n20(), U32.to_nat(U32.or(0, De.Mode.e(Cd.Ref.mode(x, at))))) == True{} : Bool} =
@@ -1715,7 +1717,7 @@ def ArgsRes(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +ws_m: List<&2, Nt.
   +sp = Fr.Depth(cs)
   Sigma<&2, &2, Nat, k => Sigma<&2, &2, Mm.Buffers, m2 => Sigma<&2, &2, U32, pc2 => Sigma<&2, &2, U32, kc2 =>
     K.P2(L.Le(k, bound),
-      K.P2(Bl.Same3(m, m2),
+      K.P2(Kq.Same3(m, m2),
         K.P2(Ic.StateInv(n, top, two, ws_m, gs_r, pg, Md.Max(most), vs, cs, bank, m2, most),
           K.P2(St.Words(acc_out, n, m2, 0, dest),
             K.P2(Bl.Block(Ex.Out.xs(r), n, m2, pc2, kc2),
@@ -1725,12 +1727,12 @@ def args.step5.fin(+ru: Qr.Rule, +b1: Nat, +n: Re.Nums, +top: Nat, +two: U32, +w
   +vs: List<&2, Nt.Wd>, +acc_out: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +dest: Nat, +r: Cd.Out, +c: Md.Cfg, +k1: Nat, +m: Mm.Buffers, +m1: Mm.Buffers, +pc1: U32, +kc2: U32, +acc: U32,
   +io: Sp.Streams, +most: U32,
-  +hk1: L.Le(k1, b1), +s3_1: Bl.Same3(m, m1),
+  +hk1: L.Le(k1, b1), +s3_1: Kq.Same3(m, m1),
   +hsi1: Ic.StateInv(n, top, two, ws_m, gs_r, pg, Md.Max(most), vs, cs, bank, m1, most),
   hbr1: Bl.Block(Ex.Out.xs(r), n, m1, U32.add(pc1, 4), kc2),
   hs: Sigma<&2, &2, Nat, k2 => Sigma<&2, &2, Mm.Buffers, m2 =>
     K.P2(L.Le(k2, 2n),
-      K.P2(Bl.Same3(m1, m2),
+      K.P2(Kq.Same3(m1, m2),
         K.P2(Ct.Same125(m1, m2),
           K.P2(Sp.Inv(n, top, two, Nt.State{ws_m, gs_r, pg, Md.Max(most), Nil{}}, vs, cs, bank, m2),
             K.P2(St.Words(acc_out, n, m2, 0, dest),
@@ -1740,10 +1742,10 @@ def args.step5.fin(+ru: Qr.Rule, +b1: Nat, +n: Re.Nums, +top: Nat, +two: U32, +w
   +sp = Fr.Depth(cs)
   (Nat.add(k1, k2), (m2, (U32.add(pc1, 4), (kc2,
     (Ct.le.add(k1, b1, k2, 2n, hk1, hk2),
-     (Bf.trans(3, m2, m1, m, s3_2, s3_1),
+     (Kq.trans(m2, m1, m, s3_2, s3_1),
       (Own.state_inv.of_same125(n, top, two, ws_m, gs_r, pg, Md.Max(most), vs, vs, cs, cs, bank, bank, m1, m2, most, s125_2, hi2, hsi1),
        (hwords2,
-        (Bl.block.same3(Ex.Out.xs(r), n, m1, m2, U32.add(pc1, 4), kc2, s3_2, hbr1),
+        (Kq.block(Ex.Out.xs(r), n, m1, m2, U32.add(pc1, 4), kc2, s3_2, hbr1),
          %Equal.sym(Md.Cfg, Sure.Steps(ru, Nat.add(k1, k2), c, most), Sure.Steps(ru, k2, Sure.Steps(ru, k1, c, most), most), Hsq.steps.add(ru, k1, k2, c, most)) :
            Sp.InFrame(_, m2, U32.add(pc1, 4), sp, top, bank, two, acc, io);
          at2)))))))))
@@ -1808,7 +1810,7 @@ def args_two.dest5.step2(+ru: Qr.Rule, +d: Own.ArgDest, +n: Re.Nums, +top: Nat, 
   +vs: List<&2, Nt.Wd>, +acc_vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +x: Nt.Exp, +y: Nt.Exp, +wx: Nt.Wd, +wy: Nt.Wd, +xl: U32, +xh: U32, +t: Nat, +r: Cd.Out,
   +c: Md.Cfg, +k1: Nat, +m: Mm.Buffers, +m1: Mm.Buffers, +pc1: U32, +acc: U32, +io: Sp.Streams, +most: U32,
-  +hk1: L.Le(k1, Ex.Exp.budget(x)), +s3_1: Bl.Same3(m, m1),
+  +hk1: L.Le(k1, Ex.Exp.budget(x)), +s3_1: Kq.Same3(m, m1),
   +hvs: Li.Le(Nv.Wds.length(vs), top), +hacc: Li.Le(2n+Nv.Wds.length(acc_vs), top),
   +hsp: Own.ArgDest.SpOk(d, Fr.Depth(cs)),
   +rbx: Ex.RefBound(Cd.Exp.ref(x, True{}, t), Cd.Exp.next(x, True{}, t)), +nax: Ex.NotAny(Cd.Exp.ref(x, True{}, t)),
@@ -1845,7 +1847,7 @@ def args_two.dest5.step2(+ru: Qr.Rule, +d: Own.ArgDest, +n: Re.Nums, +top: Nat, 
     ArgsRes(ru, n, top, two, ws_m, gs_r, pg, vs, Nt.Wds.snoc(Nt.Wds.snoc(acc_vs, wx), wy), cs, bank, Own.ArgDest.base(d, sp, top, bank), r, _, c, m, acc, io, most)
   args.step5.fin(ru, Nat.add(Ex.Exp.budget(x), Ex.Exp.budget(y)), n, top, two, ws_m, gs_r, pg, vs, Nt.Wds.snoc(Nt.Wds.snoc(acc_vs, wx), wy), cs, bank, Own.ArgDest.base(d, sp, top, bank), r, c, Nat.add(k1, k2), m, m2, pc2, kc3, acc, io, most,
     Ct.le.add(k1, Ex.Exp.budget(x), k2, Ex.Exp.budget(y), hk1, hk2),
-    Bf.trans(3, m2, m1, m, s3_2, s3_1), hsi2, hbr2,
+    Kq.trans(m2, m1, m, s3_2, s3_1), hsi2, hbr2,
     arg_dest.step2(ru, d, n, top, Nt.State{ws_m, gs_r, pg, Md.Max(most), Nil{}}, vs, cs, bank, acc_vs, rx, ry, wx, wy, Ex.Out.xs(r),
       Sure.Steps(ru, Nat.add(k1, k2), c, most), m2, pc2, kc2, acc, io, most,
       Ic.state_inv.gs8(n, top, two, ws_m, gs_r, pg, Md.Max(most), vs, cs, bank, m1, most, hsi1), hvs, hsp, hacc,
@@ -1927,14 +1929,14 @@ def JumpOut5(+ru: Qr.Rule, +bound: Nat, +n: Re.Nums, +top: Nat, +two: U32, +ws_m
   Sigma<&2, &2, Nat, k => Sigma<&2, &2, Mm.Buffers, m2 =>
     K.P2(L.Le(1n, k),
       K.P2(L.Le(k, bound),
-        K.P2(Bl.Same3(m, m2),
+        K.P2(Kq.Same3(m, m2),
           K.P2(Ic.StateInv(n, top, two, ws_m, gs_r, pg, Md.Max(most), ws_out, cs, Bool.not(bank), m2, most),
             Sp.InFrame(Sure.Steps(ru, k, c, most), m2, U32.add(place, 1), sp, top, Bool.not(bank), two, acc, io)))))>>
 
 def jump.out5.chain(+ru: Qr.Rule, +b1: Nat, +b2: Nat, +bt: Nat, +n: Re.Nums, +top: Nat, +two: U32, +ws_m: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
   +ws_out: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool, +place: U32,
   +c: Md.Cfg, +k1: Nat, +m: Mm.Buffers, +m1: Mm.Buffers, +acc: U32, +io: Sp.Streams, +most: U32,
-  +hle: L.Le(Nat.add(b1, b2), bt), +hk1: L.Le(k1, b1), +s3_1: Bl.Same3(m, m1),
+  +hle: L.Le(Nat.add(b1, b2), bt), +hk1: L.Le(k1, b1), +s3_1: Kq.Same3(m, m1),
   h2: JumpOut5(ru, b2, n, top, two, ws_m, gs_r, pg, ws_out, cs, bank, place, Sure.Steps(ru, k1, c, most), m1, acc, io, most)) ->
   JumpOut5(ru, bt, n, top, two, ws_m, gs_r, pg, ws_out, cs, bank, place, c, m, acc, io, most):
   (+k2, (+m2, (+hge2, (+hk2, (+s3_2, (hsi2, at2)))))) = h2
@@ -1942,7 +1944,7 @@ def jump.out5.chain(+ru: Qr.Rule, +b1: Nat, +b2: Nat, +bt: Nat, +n: Re.Nums, +to
   (Nat.add(k1, k2), (m2,
     (Li.le([k1, k2], [Li.Two{Li.E.k{1n}, Li.E.v{1n}}], Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, (hge2, Unit{}), {==}),
      (K.le.trans(Nat.add(k1, k2), Nat.add(b1, b2), bt, Ct.le.add(k1, b1, k2, b2, hk1, hk2), hle),
-      (Bf.trans(3, m2, m1, m, s3_2, s3_1),
+      (Kq.trans(m2, m1, m, s3_2, s3_1),
        (hsi2,
         %Equal.sym(Md.Cfg, Sure.Steps(ru, Nat.add(k1, k2), c, most), Sure.Steps(ru, k2, Sure.Steps(ru, k1, c, most), most), Hsq.steps.add(ru, k1, k2, c, most)) :
           Sp.InFrame(_, m2, U32.add(place, 1), sp, top, Bool.not(bank), two, acc, io);
@@ -1951,12 +1953,12 @@ def jump.out5.chain(+ru: Qr.Rule, +b1: Nat, +b2: Nat, +bt: Nat, +n: Re.Nums, +to
 def jump.step5.fin(+ru: Qr.Rule, +b1: Nat, +bt: Nat, +n: Re.Nums, +top: Nat, +two: U32, +ws_m: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
   +vs: List<&2, Nt.Wd>, +ws_out: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool, +place: U32,
   +c: Md.Cfg, +k1: Nat, +m: Mm.Buffers, +m1: Mm.Buffers, +acc: U32, +io: Sp.Streams, +most: U32,
-  +hle: L.Le(Nat.add(b1, 2n), bt), +hk1: L.Le(k1, b1), +s3_1: Bl.Same3(m, m1),
+  +hle: L.Le(Nat.add(b1, 2n), bt), +hk1: L.Le(k1, b1), +s3_1: Kq.Same3(m, m1),
   +hsi1: Ic.StateInv(n, top, two, ws_m, gs_r, pg, Md.Max(most), vs, cs, bank, m1, most),
   hs: Sigma<&2, &2, Nat, k2 => Sigma<&2, &2, Mm.Buffers, m2 =>
     K.P2(L.Le(1n, k2),
       K.P2(L.Le(k2, 2n),
-        K.P2(Bl.Same3(m1, m2),
+        K.P2(Kq.Same3(m1, m2),
           K.P2(Ct.Same125(m1, m2),
             K.P2(Sp.Inv(n, top, two, Nt.State{ws_m, gs_r, pg, Md.Max(most), Nil{}}, ws_out, cs, Bool.not(bank), m2),
               Sp.InFrame(Sure.Steps(ru, k2, Sure.Steps(ru, k1, c, most), most), m2, U32.add(place, 1), Fr.Depth(cs), top, Bool.not(bank), two, acc, io))))))>>) ->
@@ -1998,7 +2000,7 @@ def jump.put5.two.step2(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +ws_m: 
   +vs: List<&2, Nt.Wd>, +acc_vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +f: Cd.Word32, +x: Nt.Exp, +y: Nt.Exp, +wx: Nt.Wd, +wy: Nt.Wd, +xl: U32, +xh: U32, +t: Nat, +r: Cd.Out,
   +c: Md.Cfg, +k1: Nat, +m: Mm.Buffers, +m1: Mm.Buffers, +pc1: U32, +acc: U32, +io: Sp.Streams, +most: U32,
-  +hk1: L.Le(k1, Ex.Exp.budget(x)), +s3_1: Bl.Same3(m, m1),
+  +hk1: L.Le(k1, Ex.Exp.budget(x)), +s3_1: Kq.Same3(m, m1),
   +hvs: Li.Le(Nv.Wds.length(vs), top),
   +hacc: Li.Le(2n+Nv.Wds.length(acc_vs), top),
   +hlim: Li.Le(2n+Nv.Wds.length(acc_vs), Nu.n32768()),
@@ -2035,7 +2037,7 @@ def jump.put5.two.step2(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +ws_m: 
   jump.step5.fin(ru, Nat.add(Ex.Exp.budget(x), Ex.Exp.budget(y)), Ct.Exps.budget([x, y]), n, top, two, ws_m, gs_r, pg, vs, Nt.Wds.snoc(Nt.Wds.snoc(acc_vs, wx), wy), cs, bank, Re.Number(n, f), c, Nat.add(k1, k2), m, m2, acc, io, most,
     Li.le([Ex.Exp.budget(x), Ex.Exp.budget(y)], [], Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, Li.E.k{2n}}, Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.k{2n}}, Li.E.a{Li.E.a{Li.E.v{1n}, Li.E.k{2n}}, Li.E.k{3n}}}, Unit{}, {==}),
     Ct.le.add(k1, Ex.Exp.budget(x), k2, Ex.Exp.budget(y), hk1, hk2),
-    Bf.trans(3, m2, m1, m, s3_2, s3_1), hsi2,
+    Kq.trans(m2, m1, m, s3_2, s3_1), hsi2,
     jump_two.step5(ru, n, top, two, Nt.State{ws_m, gs_r, pg, Md.Max(most), Nil{}}, vs, acc_vs, cs, bank, f, rx, ry, wx, wy, Ex.Out.xs(r),
       Sure.Steps(ru, Nat.add(k1, k2), c, most), m2, pc2, kc2, acc, io, most,
       (Ic.state_inv.gs8(n, top, two, ws_m, gs_r, pg, Md.Max(most), vs, cs, bank, m1, most, hsi1), (hvs, hsp)), hacc, hfi, hx_nc, Own.noncell.of_leaves(ry, hlvy), hi2, Ic.state_inv.r5(n, top, two, ws_m, gs_r, pg, Md.Max(most), vs, cs, bank, m2, most, hsi2), hwords2, hx2, hy2, hb2a,
@@ -2134,7 +2136,7 @@ def jump.put5(+ru: Qr.Rule, es: List<&2, Nt.Exp>, ws: List<&2, Nt.Wd>,
       +hvs = K.le.trans(Nv.Wds.length(vs), t, top, hvs_t, ht_top)
       %Equal.sym(List<&2, Nt.Wd>, List.append(&2, Nt.Wd, acc_vs, Nil{}), acc_vs, K.app.nil(Nt.Wd, acc_vs)) :
         JumpOut5(ru, 3n, n, top, two, ws_m, gs_r, pg, _, cs, bank, Re.Number(n, f), c, m, acc, Sp.Streams{gs, xs, qs}, most)
-      jump.step5.fin(ru, 0n, 3n, n, top, two, ws_m, gs_r, pg, vs, acc_vs, cs, bank, Re.Number(n, f), c, 0n, m, m, acc, Sp.Streams{gs, xs, qs}, most, {==}, {==}, {==}, hsi,
+      jump.step5.fin(ru, 0n, 3n, n, top, two, ws_m, gs_r, pg, vs, acc_vs, cs, bank, Re.Number(n, f), c, 0n, m, m, acc, Sp.Streams{gs, xs, qs}, most, {==}, {==}, Kq.refl(m), hsi,
         jump.step5(ru, n, top, two, Nt.State{ws_m, gs_r, pg, Md.Max(most), Nil{}}, vs, acc_vs, cs, bank, f, Ex.Out.xs(r),
           c, m, pc, kc, acc, Sp.Streams{gs, xs, qs}, most, htop, Ic.state_inv.gs8(n, top, two, ws_m, gs_r, pg, Md.Max(most), vs, cs, bank, m, most, hsi), hvs, hacc, hsp,
           Ic.state_inv.inv(n, top, two, ws_m, gs_r, pg, Md.Max(most), vs, cs, bank, m, most, hsi), Ic.state_inv.r5(n, top, two, ws_m, gs_r, pg, Md.Max(most), vs, cs, bank, m, most, hsi), hwords, hb0a, at))
@@ -2243,7 +2245,7 @@ def GotoMode.Out(+ru: Qr.Rule, gm: Own.GotoMode, +bound: Nat, +n: Re.Nums, +top:
 def goto_mode.chain(+ru: Qr.Rule, gm: Own.GotoMode, +b1: Nat, +b2: Nat, +bt: Nat, +n: Re.Nums, +top: Nat, +two: U32, +ws_m: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
   +ws_out: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool, +place: U32, +c: Md.Cfg, +k1: Nat, +m: Mm.Buffers, +m1: Mm.Buffers, +acc: U32,
   +io: Sp.Streams, +most: U32,
-  +hle: L.Le(Nat.add(b1, b2), bt), +hk1: L.Le(k1, b1), +s3_1: Bl.Same3(m, m1),
+  +hle: L.Le(Nat.add(b1, b2), bt), +hk1: L.Le(k1, b1), +s3_1: Kq.Same3(m, m1),
   h2: GotoMode.Out(ru, gm, b2, n, top, two, ws_m, gs_r, pg, ws_out, cs, bank, place, Sure.Steps(ru, k1, c, most), m1, acc, io, most)) ->
   GotoMode.Out(ru, gm, bt, n, top, two, ws_m, gs_r, pg, ws_out, cs, bank, place, c, m, acc, io, most):
   match gm h2:
@@ -2255,7 +2257,7 @@ def goto_mode.args(+ru: Qr.Rule, +gm: Own.GotoMode, +b1: Nat, +b2: Nat, +bt: Nat
   +c: Md.Cfg, +m: Mm.Buffers, +acc: U32, +io: Sp.Streams, +most: U32,
   +hle: L.Le(Nat.add(b1, b2), bt),
   h1: ArgsRes(ru, n, top, two, ws_m, gs_r, pg, vs, acc_mid, cs, bank, Fr.Alt(Fr.Depth(cs), top, bank), r2, b1, c, m, acc, io, most),
-  rec: @+c1: Md.Cfg -> @+m1: Mm.Buffers -> @+pc1: U32 -> @+kc1: U32 -> Bl.Same3(m, m1) ->
+  rec: @+c1: Md.Cfg -> @+m1: Mm.Buffers -> @+pc1: U32 -> @+kc1: U32 -> Kq.Same3(m, m1) ->
     Ic.StateInv(n, top, two, ws_m, gs_r, pg, Md.Max(most), vs, cs, bank, m1, most) ->
     St.Words(acc_mid, n, m1, 0, Fr.Alt(Fr.Depth(cs), top, bank)) ->
     Bl.Block(Ex.Out.xs(r2), n, m1, pc1, kc1) ->
@@ -2270,7 +2272,7 @@ def goto_mode.nil_fin(+ru: Qr.Rule, gm: Own.GotoMode, +g: Nt.Exp, +n: Re.Nums, +
   +vs: List<&2, Nt.Wd>, +acc_vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +rg: Cd.Ref, +place: U32, +gh: U32, +arity: U32, +r: Cd.Out, +c: Md.Cfg, +k1: Nat, +m: Mm.Buffers, +m1: Mm.Buffers, +pc1: U32, +kc1: U32, +acc: U32,
   +io: Sp.Streams, +most: U32,
-  +hk1: L.Le(k1, Ex.Exp.budget(g)), +s3_1: Bl.Same3(m, m1),
+  +hk1: L.Le(k1, Ex.Exp.budget(g)), +s3_1: Kq.Same3(m, m1),
   +htop: Li.Le(1n, top), +hvs: Li.Le(Nv.Wds.length(vs), top),
   +hacc: Li.Le(Nv.Wds.length(acc_vs), top), +hsp: Li.Le(1n+Fr.Depth(cs), Nu.n16()),
   +hsi1: Ic.StateInv(n, top, two, ws_m, gs_r, pg, Md.Max(most), vs, cs, bank, m1, most),
@@ -2299,7 +2301,7 @@ def goto_mode.one_fin(+ru: Qr.Rule, gm: Own.GotoMode, +g: Nt.Exp, +y: Nt.Exp, +w
   +rg: Cd.Ref, +ry: Cd.Ref, +place: U32, +gh: U32, +yl: U32, +yh: U32, +arity: U32, +r: Cd.Out,
   +c: Md.Cfg, +k1: Nat, +k2: Nat, +m: Mm.Buffers, +m2: Mm.Buffers, +pc2: U32, +kc2: U32, +acc: U32,
   +io: Sp.Streams, +most: U32,
-  +hk1: L.Le(k1, Ex.Exp.budget(g)), +hk2: L.Le(k2, Ex.Exp.budget(y)), +s3_12: Bl.Same3(m, m2),
+  +hk1: L.Le(k1, Ex.Exp.budget(g)), +hk2: L.Le(k2, Ex.Exp.budget(y)), +s3_12: Kq.Same3(m, m2),
   +htop: Li.Le(1n, top), +hvs: Li.Le(Nv.Wds.length(vs), top),
   +hacc: Li.Le(1n+Nv.Wds.length(acc_vs), top), +hfi: {N.fits(Nu.n20(), Nv.Wds.length(acc_vs)) == True{} : Bool},
   +hsp: Li.Le(1n+Fr.Depth(cs), Nu.n16()),
@@ -2360,7 +2362,7 @@ def goto.put.mode5.nil(+ru: Qr.Rule, +gm: Own.GotoMode, +n: Re.Nums, +top: Nat, 
   +hg1 : Ctq.RefVal(ru, two, rg, n, place, gh, m1, Fr.Fp(sp, top, bank)) =
     (%eg : Ctq.RefVal(ru, two, rg, n, _, gh, m1, Fr.Fp(sp, top, bank));
      ref_val.of_match(ru, two, rg, n, top, sp, bank, gl, gh, m1, Sp.inv.r4(n, top, two, Nt.State{ws_m, gs_r, pg, Md.Max(most), Nil{}}, vs, cs, bank, m1, hi1), Sp.inv.room(n, top, two, Nt.State{ws_m, gs_r, pg, Md.Max(most), Nil{}}, vs, cs, bank, m1, hi1), hsp, Own.ref_bound.mono(rg, Cd.Exp.next(g, False{}, t), top, hut, rbg), rmg, nag))
-  +hat1 = Equal.trans(Maybe<&2, U32>, Me.Read(m1, 3, place), Me.Read(m, 3, place), Some{Own.GotoMode.farity(gm, arity)}, Bl.same3.read(m, m1, place, s3_1), hat)
+  +hat1 = Equal.trans(Maybe<&2, U32>, Me.Read(m1, 3, place), Me.Read(m, 3, place), Some{Own.GotoMode.farity(gm, arity)}, Kq.read(m, m1, place, s3_1), hat)
   goto_mode.nil_fin(ru, gm, g, n, top, two, ws_m, gs_r, pg, vs, acc_vs, cs, bank, rg, place, gh, arity, r, c, k1, m, m1, pc1, kc1, acc, io, most,
     hk1, s3_1, htop, hvs, hacc, hsp, hsi1, hi1, hwords1, hg1, hat1, hex, hb1a, at1)
 
@@ -2368,7 +2370,7 @@ def goto.put.mode5.one.step2(+ru: Qr.Rule, +gm: Own.GotoMode, +n: Re.Nums, +top:
   +vs: List<&2, Nt.Wd>, +acc_vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +g: Nt.Exp, +y: Nt.Exp, +wy: Nt.Wd, +place: U32, +gh: U32, +arity: U32, +t: Nat, +r: Cd.Out,
   +c: Md.Cfg, +k1: Nat, +m: Mm.Buffers, +m1: Mm.Buffers, +pc1: U32, +acc: U32, +io: Sp.Streams, +most: U32,
-  +hk1: L.Le(k1, Ex.Exp.budget(g)), +s3_1: Bl.Same3(m, m1),
+  +hk1: L.Le(k1, Ex.Exp.budget(g)), +s3_1: Kq.Same3(m, m1),
   +htop: Li.Le(1n, top), +hvs: Li.Le(Nv.Wds.length(vs), top),
   +hacc: Li.Le(1n+Nv.Wds.length(acc_vs), top),
   +hlim: Li.Le(1n+Nv.Wds.length(acc_vs), Nu.n32768()),
@@ -2401,10 +2403,10 @@ def goto.put.mode5.one.step2(+ru: Qr.Rule, +gm: Own.GotoMode, +n: Re.Nums, +top:
   +hr2 = Sp.inv.room(n, top, two, Nt.State{ws_m, gs_r, pg, Md.Max(most), Nil{}}, vs, cs, bank, m2, hi2)
   +hg2 = ref_val.of_match(ru, two, rg, n, top, sp, bank, place, gh, m2, Sp.inv.r4(n, top, two, Nt.State{ws_m, gs_r, pg, Md.Max(most), Nil{}}, vs, cs, bank, m2, hi2), hr2, hsp, Own.ref_bound.mono(rg, u, top, hu_top, rbg), rmg2, nag)
   +hy2 = ref_val.of_match(ru, two, ry, n, top, sp, bank, yl, yh, m2, Sp.inv.r4(n, top, two, Nt.State{ws_m, gs_r, pg, Md.Max(most), Nil{}}, vs, cs, bank, m2, hi2), hr2, hsp, Own.ref_bound.mono(ry, Cd.Exp.next(y, False{}, u), top, hvt, rby), rmy, nay)
-  +hat2 = Equal.trans(Maybe<&2, U32>, Me.Read(m2, 3, place), Me.Read(m1, 3, place), Some{Own.GotoMode.farity(gm, arity)}, Bl.same3.read(m1, m2, place, s3_2), hat1)
+  +hat2 = Equal.trans(Maybe<&2, U32>, Me.Read(m2, 3, place), Me.Read(m1, 3, place), Some{Own.GotoMode.farity(gm, arity)}, Kq.read(m1, m2, place, s3_2), hat1)
   +hfi = Own.fits20.of_limit(Nv.Wds.length(acc_vs), Li.le([Nv.Wds.length(acc_vs)], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.k{Nu.n32768()}}], Li.E.v{0n}, Li.E.k{Nu.n32768()}, (hlim, Unit{}), {==}))
   goto_mode.one_fin(ru, gm, g, y, wy, n, top, two, ws_m, gs_r, pg, vs, acc_vs, cs, bank, rg, ry, place, gh, yl, yh, arity, r, c, k1, k2, m, m2, pc2, kc2, acc, io, most,
-    hk1, hk2, Bf.trans(3, m2, m1, m, s3_2, s3_1),
+    hk1, hk2, Kq.trans(m2, m1, m, s3_2, s3_1),
     htop, hvs, hacc, hfi, hsp, hg_nc, Own.noncell.of_leaves(ry, hlvy), hsi2, hi2, hwords2, hg2, rwy, hy2, hat2, hex, hb2a, at2)
 
 def goto.put.mode5.one.step1(+ru: Qr.Rule, +gm: Own.GotoMode, +n: Re.Nums, +top: Nat, +two: U32, +ws_m: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
@@ -2442,7 +2444,7 @@ def goto.put.mode5.one.step1(+ru: Qr.Rule, +gm: Own.GotoMode, +n: Re.Nums, +top:
   +hwords1 = Own.words.same_mem.alt(acc_vs, n, sp, top, bank, m, m1, hacc_le, sm1, hwords)
   +eg = elo(gl)(gh)(rwg)
   +rmg1p : Exq.RefMatch(ru, rg, n, m1, Fr.Fp(sp, top, bank), place, gh) = (%eg : Exq.RefMatch(ru, rg, n, m1, Fr.Fp(sp, top, bank), _, gh); rmg1)
-  +hat1 = Equal.trans(Maybe<&2, U32>, Me.Read(m1, 3, place), Me.Read(m, 3, place), Some{Own.GotoMode.farity(gm, arity)}, Bl.same3.read(m, m1, place, s3_1), hat)
+  +hat1 = Equal.trans(Maybe<&2, U32>, Me.Read(m1, 3, place), Me.Read(m, 3, place), Some{Own.GotoMode.farity(gm, arity)}, Kq.read(m, m1, place, s3_1), hat)
   goto.put.mode5.one.step2(ru, gm, n, top, two, ws_m, gs_r, pg, vs, acc_vs, cs, bank, g, y, wy, place, gh, arity, t, r, c, k1, m, m1, pc1, acc, io, most,
     hk1, s3_1, htop, hvs, hacc, hlim, hsp, rbg, nag, Own.noncell.of_leaves(rg, hlvg), rmg1p, hat1, hex, hsi1, hwords1,
     exp.need.of_code(ru, y, False{}, u, r2, n, top, two, ws_m, gs_r, pg, Md.Max(most), Nil{}, vs, cs, bank, wy, Sure.Steps(ru, k1, c, most), m1, pc1, kc1, acc, io, most, nv,
@@ -2532,7 +2534,7 @@ def goto.put.mode5(+ru: Qr.Rule, +gm: Own.GotoMode, es: List<&2, Nt.Exp>, ws: Li
             htop, hvs_t, ht_top,
             (%Equal.sym(Nat, Nv.Wds.length(acc1), 1n+i, elen1) : Li.Le(Ex.Out.top(Cd.Goto.put([y], g, Cd.Word32.k{arity}, _, t, r)), top); htop2),
             hlen1, hlim1, hsp, hbool, hu, hvg, hvy_all, evg, (evy, Unit{}), elo,
-            Equal.trans(Maybe<&2, U32>, Me.Read(m1, 3, place), Me.Read(m, 3, place), Some{Own.GotoMode.farity(gm, arity)}, Bl.same3.read(m, m1, place, s3_1), hat), hex,
+            Equal.trans(Maybe<&2, U32>, Me.Read(m1, 3, place), Me.Read(m, 3, place), Some{Own.GotoMode.farity(gm, arity)}, Kq.read(m, m1, place, s3_1), hat), hex,
             (%Equal.sym(Nat, Nv.Wds.length(acc1), 1n+i, elen1) : Own.InstrWordsOk(Ex.Out.xs(Cd.Goto.put([y], g, Cd.Word32.k{arity}, _, t, r)), n); hiw2),
             hsi1, hwords1,
             (%Equal.sym(Nat, Nv.Wds.length(acc1), 1n+i, elen1) : Bl.Block(Ex.Out.xs(Cd.Goto.put([y], g, Cd.Word32.k{arity}, _, t, r)), n, m1, pc1, kc1); hb1), at1))
@@ -2579,7 +2581,7 @@ def goto.put.mode5(+ru: Qr.Rule, +gm: Own.GotoMode, es: List<&2, Nt.Exp>, ws: Li
             htop, hvs_t, ht_top,
             (%Equal.sym(Nat, Nv.Wds.length(acc2), 2n+i, elen2) : Li.Le(Ex.Out.top(Cd.Goto.put(Con{z, erest}, g, Cd.Word32.k{arity}, _, t, r)), top); htop2),
             hlen2, hlim2, hsp, hbool, hu, hvg, hvzr, evg, hevr, elo,
-            Equal.trans(Maybe<&2, U32>, Me.Read(m1, 3, place), Me.Read(m, 3, place), Some{Own.GotoMode.farity(gm, arity)}, Bl.same3.read(m, m1, place, s3_1), hat), hex,
+            Equal.trans(Maybe<&2, U32>, Me.Read(m1, 3, place), Me.Read(m, 3, place), Some{Own.GotoMode.farity(gm, arity)}, Kq.read(m, m1, place, s3_1), hat), hex,
             (%Equal.sym(Nat, Nv.Wds.length(acc2), 2n+i, elen2) : Own.InstrWordsOk(Ex.Out.xs(Cd.Goto.put(Con{z, erest}, g, Cd.Word32.k{arity}, _, t, r)), n); hiw2),
             hsi1, hwords1,
             (%Equal.sym(Nat, Nv.Wds.length(acc2), 2n+i, elen2) : Bl.Block(Ex.Out.xs(Cd.Goto.put(Con{z, erest}, g, Cd.Word32.k{arity}, _, t, r)), n, m1, pc1, kc1); hb1), at1))
@@ -2659,7 +2661,7 @@ def CallOut5(+ru: Qr.Rule, +bound: Nat, +n: Re.Nums, +top: Nat, +ws_m: List<&2, 
   Sigma<&2, &2, Nat, k => Sigma<&2, &2, Mm.Buffers, m2 => Sigma<&2, &2, U32, pc_call => Sigma<&2, &2, U32, kc_after =>
     K.P2(L.Le(1n, k),
       K.P2(L.Le(k, bound),
-        K.P2(Bl.Same3(m, m2),
+        K.P2(Kq.Same3(m, m2),
           K.P2(F.At(m2, 3, U32.add(pc_call, 3), U32.from_nat(d)),
             K.P2(Bl.Block(Ex.Out.xs(r), n, m2, U32.add(pc_call, 4), kc_after),
               K.P2(Ic.StateInv(n, top, two, ws_m, gs_r, pg, Md.Max(most), ws_out, Con{Fr.Saved{pc_call, bank, vs}, cs}, False{}, m2, most),
@@ -2668,7 +2670,7 @@ def CallOut5(+ru: Qr.Rule, +bound: Nat, +n: Re.Nums, +top: Nat, +ws_m: List<&2, 
 def call.out5.chain(+ru: Qr.Rule, +b1: Nat, +b2: Nat, +bt: Nat, +n: Re.Nums, +top: Nat, +ws_m: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
   +vs: List<&2, Nt.Wd>, +ws_out: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool, +place: U32, +d: Nat, +r: Cd.Out,
   +c: Md.Cfg, +k1: Nat, +m: Mm.Buffers, +m1: Mm.Buffers, +acc: U32, +io: Sp.Streams, +most: U32,
-  +hle: L.Le(Nat.add(b1, b2), bt), +hk1: L.Le(k1, b1), +s3_1: Bl.Same3(m, m1),
+  +hle: L.Le(Nat.add(b1, b2), bt), +hk1: L.Le(k1, b1), +s3_1: Kq.Same3(m, m1),
   h2: CallOut5(ru, b2, n, top, ws_m, gs_r, pg, vs, ws_out, cs, bank, place, d, r, Sure.Steps(ru, k1, c, most), m1, acc, io, most)) ->
   CallOut5(ru, bt, n, top, ws_m, gs_r, pg, vs, ws_out, cs, bank, place, d, r, c, m, acc, io, most):
   (+k2, (+m2, (+pc_call, (+kc_after, (+hge2, (+hk2, (+s3_2, (hdat, (hbr, (hsi2, at2)))))))))) = h2
@@ -2677,7 +2679,7 @@ def call.out5.chain(+ru: Qr.Rule, +b1: Nat, +b2: Nat, +bt: Nat, +n: Re.Nums, +to
   (Nat.add(k1, k2), (m2, (pc_call, (kc_after,
     (Li.le([k1, k2], [Li.Two{Li.E.k{1n}, Li.E.v{1n}}], Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, (hge2, Unit{}), {==}),
      (K.le.trans(Nat.add(k1, k2), Nat.add(b1, b2), bt, Ct.le.add(k1, b1, k2, b2, hk1, hk2), hle),
-      (Bf.trans(3, m2, m1, m, s3_2, s3_1),
+      (Kq.trans(m2, m1, m, s3_2, s3_1),
        (hdat, (hbr, (hsi2,
         %Equal.sym(Md.Cfg, Sure.Steps(ru, Nat.add(k1, k2), c, most), Sure.Steps(ru, k2, Sure.Steps(ru, k1, c, most), most), Hsq.steps.add(ru, k1, k2, c, most)) :
           Sp.At(_, m2, U32.add(place, 1), U32.from_nat(Fr.Fp(1n+sp, top, False{})), U32.from_nat(Fr.Alt(1n+sp, top, False{})), U32.from_nat(1n+sp), two, acc, io);
@@ -2687,13 +2689,13 @@ def call.step5.fin(+ru: Qr.Rule, +b1: Nat, +bt: Nat, +n: Re.Nums, +top: Nat, +ws
   +vs: List<&2, Nt.Wd>, +ws_out: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +place: U32, +d: Nat, +r: Cd.Out, +c: Md.Cfg, +k1: Nat, +m: Mm.Buffers, +m1: Mm.Buffers, +pc1: U32, +kc2: U32, +acc: U32,
   +io: Sp.Streams, +most: U32,
-  +hle: L.Le(Nat.add(b1, 2n), bt), +hk1: L.Le(k1, b1), +s3_1: Bl.Same3(m, m1),
+  +hle: L.Le(Nat.add(b1, 2n), bt), +hk1: L.Le(k1, b1), +s3_1: Kq.Same3(m, m1),
   +hsi1: Ic.StateInv(n, top, U32.from_nat(Nat.double(top)), ws_m, gs_r, pg, Md.Max(most), vs, cs, bank, m1, most),
   hbr1: Bl.Block(Ex.Out.xs(r), n, m1, U32.add(pc1, 4), kc2),
   hs: Sigma<&2, &2, Nat, k2 => Sigma<&2, &2, Mm.Buffers, m2 =>
     K.P2(L.Le(1n, k2),
       K.P2(L.Le(k2, 2n),
-        K.P2(Bl.Same3(m1, m2),
+        K.P2(Kq.Same3(m1, m2),
           K.P2(Ct.Same125(m1, m2),
             K.P2(F.At(m2, 3, U32.add(pc1, 3), U32.from_nat(d)),
               K.P2(Sp.Inv(n, top, U32.from_nat(Nat.double(top)), Nt.State{ws_m, gs_r, pg, Md.Max(most), Nil{}}, ws_out, Con{Fr.Saved{pc1, bank, vs}, cs}, False{}, m2),
@@ -2702,7 +2704,7 @@ def call.step5.fin(+ru: Qr.Rule, +b1: Nat, +bt: Nat, +n: Re.Nums, +top: Nat, +ws
   (+k2, (+m2, (+hge2, (+hk2, (+s3_2, (+s125_2, (hdat2, (hi2, at2)))))))) = hs
   +two = U32.from_nat(Nat.double(top))
   call.out5.chain(ru, b1, 2n, bt, n, top, ws_m, gs_r, pg, vs, ws_out, cs, bank, place, d, r, c, k1, m, m1, acc, io, most, hle, hk1, s3_1,
-    (k2, (m2, (pc1, (kc2, (hge2, (hk2, (s3_2, (hdat2, (Bl.block.same3(Ex.Out.xs(r), n, m1, m2, U32.add(pc1, 4), kc2, s3_2, hbr1),
+    (k2, (m2, (pc1, (kc2, (hge2, (hk2, (s3_2, (hdat2, (Kq.block(Ex.Out.xs(r), n, m1, m2, U32.add(pc1, 4), kc2, s3_2, hbr1),
       (Own.state_inv.of_same125(n, top, two, ws_m, gs_r, pg, Md.Max(most), vs, ws_out, cs, Con{Fr.Saved{pc1, bank, vs}, cs}, bank, False{}, m1, m2, most, s125_2, hi2, hsi1), at2)))))))))))
 
 def call.put5.one(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +ws_m: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
@@ -2819,7 +2821,7 @@ def call.put5(+ru: Qr.Rule, es: List<&2, Nt.Exp>, ws: List<&2, Nt.Wd>,
         CallOut5(ru, 3n, n, top, ws_m, gs_r, pg, vs, _, cs, bank, Re.Number(n, wl), d, r, c, m, acc, Sp.Streams{gs, xs, qs}, most)
       +hbr0 = Own.block.tail(Ma.Op.call{}, Cd.Ref.any{}, Cd.Ref.const{wl, wh}, 0, Cd.Word32.k{U32.from_nat(d)}, Ex.Out.xs(r), n, m, pc, kc, hb0a)
       +kc_after = U32.add(kc, Bl.Mode.consts(Cd.Ref.mode(Cd.Ref.any{}, U32.sub(kc, pc)), Cd.Ref.mode(Cd.Ref.const{wl, wh}, U32.add(U32.sub(kc, pc), Cd.Mode.size(Cd.Ref.mode(Cd.Ref.any{}, U32.sub(kc, pc)))))))
-      call.step5.fin(ru, 0n, 3n, n, top, ws_m, gs_r, pg, vs, acc_vs, cs, bank, Re.Number(n, wl), d, r, c, 0n, m, m, pc, kc_after, acc, Sp.Streams{gs, xs, qs}, most, {==}, {==}, {==}, hsi, hbr0,
+      call.step5.fin(ru, 0n, 3n, n, top, ws_m, gs_r, pg, vs, acc_vs, cs, bank, Re.Number(n, wl), d, r, c, 0n, m, m, pc, kc_after, acc, Sp.Streams{gs, xs, qs}, most, {==}, {==}, Kq.refl(m), hsi, hbr0,
         call.step5(ru, n, top, Nt.State{ws_m, gs_r, pg, Md.Max(most), Nil{}}, vs, acc_vs, cs, bank, Cd.Ref.const{wl, wh}, Re.Number(n, wl), Re.Hi.of(n, wl, wh), d, Ex.Out.xs(r),
           c, m, pc, kc, acc, Sp.Streams{gs, xs, qs}, most, htop, Ic.state_inv.gs8(n, top, two, ws_m, gs_r, pg, Md.Max(most), vs, cs, bank, m, most, hsi), hvs, hacc, hsp, Unit{},
           Ic.state_inv.inv(n, top, two, ws_m, gs_r, pg, Md.Max(most), vs, cs, bank, m, most, hsi), Ic.state_inv.r5(n, top, two, ws_m, gs_r, pg, Md.Max(most), vs, cs, bank, m, most, hsi), hwords, ({==}, {==}), hb0a, at))
@@ -2920,18 +2922,18 @@ def RetOut5(+ru: Qr.Rule, +bound: Nat, +n: Re.Nums, +top: Nat, +ws_m: List<&2, N
   +two = U32.from_nat(Nat.double(top))
   Sigma<&2, &2, Nat, k => Sigma<&2, &2, Mm.Buffers, m2 =>
     K.P2(L.Le(k, bound),
-      K.P2(Bl.Same3(m, m2),
+      K.P2(Kq.Same3(m, m2),
         K.P2(Ic.StateInv(n, top, two, ws_m, gs_r, pg, Md.Max(most), vs2_out, rest_cs, bank2, m2, most),
           Sp.At(Sure.Steps(ru, k, c, most), m2, U32.add(pc2, 4), U32.from_nat(Fr.Fp(sp_prev, top, bank2)), U32.from_nat(Fr.Alt(sp_prev, top, bank2)), U32.from_nat(sp_prev), two, acc, io))))>>
 
 def ret.step5.fin(+ru: Qr.Rule, +b1: Nat, +n: Re.Nums, +top: Nat, +ws_m: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
   +vs: List<&2, Nt.Wd>, +pc2: U32, +bank2: Bool, +vs2: List<&2, Nt.Wd>, +we: Nt.Wd, +rest_cs: List<&2, Fr.Saved>, +bank: Bool,
   +c: Md.Cfg, +k1: Nat, +m: Mm.Buffers, +m1: Mm.Buffers, +acc: U32, +io: Sp.Streams, +most: U32,
-  +hk1: L.Le(k1, b1), +s3_1: Bl.Same3(m, m1),
+  +hk1: L.Le(k1, b1), +s3_1: Kq.Same3(m, m1),
   +hsi1: Ic.StateInv(n, top, U32.from_nat(Nat.double(top)), ws_m, gs_r, pg, Md.Max(most), vs, Con{Fr.Saved{pc2, bank2, vs2}, rest_cs}, bank, m1, most),
   hs: Sigma<&2, &2, Nat, k2 => Sigma<&2, &2, Mm.Buffers, m2 =>
     K.P2(L.Le(k2, 2n),
-      K.P2(Bl.Same3(m1, m2),
+      K.P2(Kq.Same3(m1, m2),
         K.P2(Ct.Same125(m1, m2),
           K.P2(Sp.Inv(n, top, U32.from_nat(Nat.double(top)), Nt.State{ws_m, gs_r, pg, Md.Max(most), Nil{}}, Nt.Wds.snoc(vs2, we), rest_cs, bank2, m2),
             Sp.At(Sure.Steps(ru, k2, Sure.Steps(ru, k1, c, most), most), m2, U32.add(pc2, 4), U32.from_nat(Fr.Fp(List.length(&2, Fr.Saved, rest_cs), top, bank2)), U32.from_nat(Fr.Alt(List.length(&2, Fr.Saved, rest_cs), top, bank2)), U32.from_nat(List.length(&2, Fr.Saved, rest_cs)), U32.from_nat(Nat.double(top)), acc, io)))))>>) ->
@@ -2941,7 +2943,7 @@ def ret.step5.fin(+ru: Qr.Rule, +b1: Nat, +n: Re.Nums, +top: Nat, +ws_m: List<&2
   +two = U32.from_nat(Nat.double(top))
   (Nat.add(k1, k2), (m2,
     (Ct.le.add(k1, b1, k2, 2n, hk1, hk2),
-     (Bf.trans(3, m2, m1, m, s3_2, s3_1),
+     (Kq.trans(m2, m1, m, s3_2, s3_1),
       (Own.state_inv.of_same125(n, top, two, ws_m, gs_r, pg, Md.Max(most), vs, Nt.Wds.snoc(vs2, we), Con{Fr.Saved{pc2, bank2, vs2}, rest_cs}, rest_cs, bank, bank2, m1, m2, most, s125_2, hi2, hsi1),
        %Equal.sym(Md.Cfg, Sure.Steps(ru, Nat.add(k1, k2), c, most), Sure.Steps(ru, k2, Sure.Steps(ru, k1, c, most), most), Hsq.steps.add(ru, k1, k2, c, most)) :
          Sp.At(_, m2, U32.add(pc2, 4), U32.from_nat(Fr.Fp(sp_prev, top, bank2)), U32.from_nat(Fr.Alt(sp_prev, top, bank2)), U32.from_nat(sp_prev), two, acc, io);
@@ -2970,7 +2972,7 @@ def ret.code5.step(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +ws_m: List<&2, Nt.Wd>,
   +hb1a : Bl.Block(Con{ins0, Ex.Out.xs(r)}, n, m1, pc1, kc1) = (%Ex.out.xs.ins(r, ins0) : Bl.Block(_, n, m1, pc1, kc1); hb1)
   +hsi1 = Own.state_inv.of_exp(n, top, two, ws_m, gs_r, pg, Md.Max(most), vs, vs, Con{Fr.Saved{pc2, bank2, vs2}, rest_cs}, bank, m, m1, most, sm1, hi1, hsi)
   +he1 = ref_holds.of_match(ru, two, re, n, top, sp, bank, we, el, eh, m1, Sp.inv.r4(n, top, two, Nt.State{ws_m, gs_r, pg, Md.Max(most), Nil{}}, vs, Con{Fr.Saved{pc2, bank2, vs2}, rest_cs}, bank, m1, hi1), Sp.inv.room(n, top, two, Nt.State{ws_m, gs_r, pg, Md.Max(most), Nil{}}, vs, Con{Fr.Saved{pc2, bank2, vs2}, rest_cs}, bank, m1, hi1), hsp, Own.ref_bound.mono(re, Cd.Exp.next(e, True{}, t), top, hut, rbe), rwe, rme, nae)
-  +hdat1 = Equal.trans(Maybe<&2, U32>, Me.Read(m1, 3, U32.add(pc2, 3)), Me.Read(m, 3, U32.add(pc2, 3)), Some{U32.from_nat(Nv.Wds.length(vs2))}, Bl.same3.read(m, m1, U32.add(pc2, 3), s3_1), hdat)
+  +hdat1 = Equal.trans(Maybe<&2, U32>, Me.Read(m1, 3, U32.add(pc2, 3)), Me.Read(m, 3, U32.add(pc2, 3)), Some{U32.from_nat(Nv.Wds.length(vs2))}, Kq.read(m, m1, U32.add(pc2, 3), s3_1), hdat)
   ret.step5.fin(ru, Ex.Exp.budget(e), n, top, ws_m, gs_r, pg, vs, pc2, bank2, vs2, we, rest_cs, bank, c, k1, m, m1, acc, io, most, hk1, s3_1, hsi1,
     return.step5(ru, n, top, Nt.State{ws_m, gs_r, pg, Md.Max(most), Nil{}}, vs, pc2, bank2, vs2, rest_cs, bank, re, Cd.Word32.k{0}, we, Ex.Out.xs(r),
       Sure.Steps(ru, k1, c, most), m1, pc1, kc1, acc, io, most, Ic.state_inv.gs8(n, top, two, ws_m, gs_r, pg, Md.Max(most), vs, Con{Fr.Saved{pc2, bank2, vs2}, rest_cs}, bank, m, most, hsi), hvs, hvs2, hsp,
@@ -3014,7 +3016,7 @@ def Step5(+ru: Qr.Rule, +bound: Nat, +n: Re.Nums, +top: Nat, +ws2: List<&2, Nt.W
   +two = U32.from_nat(Nat.double(top))
   Sigma<&2, &2, Nat, k => Sigma<&2, &2, Mm.Buffers, m2 => Sigma<&2, &2, U32, pc2 => Sigma<&2, &2, U32, kc2 =>
     K.P2(L.Le(k, bound),
-      K.P2(Bl.Same3(m, m2),
+      K.P2(Kq.Same3(m, m2),
         K.P2(Bl.Block(Ex.Out.xs(r), n, m2, pc2, kc2),
           K.P2(Ic.StateInv(n, top, two, ws2, gs_r2, pg2, Md.Max(most), vs2, cs, bank, m2, most),
             Sp.InFrame(Sure.Steps(ru, k, c, most), m2, pc2, sp, top, bank, two, acc, io)))))>>>>
@@ -3039,7 +3041,7 @@ def with.need5.of(+ru: Qr.Rule, +ev: Own.Env5, +fr: Own.Fr5, +mc: Own.Mc5, +e: N
   ne: Exq.NeedRes(ru, e, ok, t, r, Own.Env5.n(ev), Own.Env5.top(ev), Own.Env5.two(ev), Own.Fr5.st(ev, fr), Own.Fr5.vs(fr), Own.Fr5.cs(fr), Own.Fr5.bank(fr),
     w, Ex.Exp.budget(e), Own.Mc5.c(mc), Own.Mc5.m(mc), pc, Own.Mc5.acc(mc), Sp.Streams{Own.Mc5.gs(mc), Own.Env5.xs(ev), Own.Env5.qs(ev)}, Own.Env5.most(ev)),
   k: @+k1: Nat -> @+m1: Mm.Buffers -> @+kc1: U32 -> @+xl: U32 -> @+xh: U32 ->
-    L.Le(k1, Ex.Exp.budget(e)) -> Bl.Same3(Own.Mc5.m(mc), m1) -> Ex.SameMem(Own.Fr5.sp(fr), Own.Env5.top(ev), Own.Fr5.bank(fr), Own.Mc5.m(mc), m1) ->
+    L.Le(k1, Ex.Exp.budget(e)) -> Kq.Same3(Own.Mc5.m(mc), m1) -> Ex.SameMem(Own.Fr5.sp(fr), Own.Env5.top(ev), Own.Fr5.bank(fr), Own.Mc5.m(mc), m1) ->
     Ex.SameRegs(Own.Mc5.m(mc), m1) -> Ex.KeepBelow(t, Own.Mc5.m(mc), m1, Own.Fr5.fp(ev, fr)) ->
     Own.SI5(ev, fr, m1) -> Re.Is(Own.Env5.n(ev), w, xl, xh) ->
     Exq.RefMatch(ru, Cd.Exp.ref(e, ok, t), Own.Env5.n(ev), m1, Own.Fr5.fp(ev, fr), xl, xh) ->
@@ -3061,7 +3063,7 @@ def with.need5(+ru: Qr.Rule, +ev: Own.Env5, +fr: Own.Fr5, +mc: Own.Mc5, +e: Nt.E
   +hev: {Ck.Exp.run(Qr.Rule.zo(ru), e, Own.Fr5.vs(fr), Own.Fr5.ws(fr), Own.Fr5.gs_r(fr), Own.Fr5.pg(fr)) == Some{w} : Maybe<&2, Nt.Wd>},
   +hsi: Own.SI5(ev, fr, Own.Mc5.m(mc)), hb: Own.Blk5(ev, Cd.Exp.need(e, ok, t, r), Own.Mc5.m(mc), pc, kc), at: Own.At5(ev, fr, mc, pc),
   k: @+k1: Nat -> @+m1: Mm.Buffers -> @+kc1: U32 -> @+xl: U32 -> @+xh: U32 ->
-    L.Le(k1, Ex.Exp.budget(e)) -> Bl.Same3(Own.Mc5.m(mc), m1) -> Ex.SameMem(Own.Fr5.sp(fr), Own.Env5.top(ev), Own.Fr5.bank(fr), Own.Mc5.m(mc), m1) ->
+    L.Le(k1, Ex.Exp.budget(e)) -> Kq.Same3(Own.Mc5.m(mc), m1) -> Ex.SameMem(Own.Fr5.sp(fr), Own.Env5.top(ev), Own.Fr5.bank(fr), Own.Mc5.m(mc), m1) ->
     Ex.SameRegs(Own.Mc5.m(mc), m1) -> Ex.KeepBelow(t, Own.Mc5.m(mc), m1, Own.Fr5.fp(ev, fr)) ->
     Own.SI5(ev, fr, m1) -> Re.Is(Own.Env5.n(ev), w, xl, xh) ->
     Exq.RefMatch(ru, Cd.Exp.ref(e, ok, t), Own.Env5.n(ev), m1, Own.Fr5.fp(ev, fr), xl, xh) ->
@@ -3091,7 +3093,7 @@ def with.need2_5(+ru: Qr.Rule, +ev: Own.Env5, +fr: Own.Fr5, +mc: Own.Mc5, +a: Nt
   hb: Own.Blk5(ev, Cd.Exp.need(a, ok1, Nv.Wds.length(Own.Fr5.vs(fr)), Cd.Exp.need(e, ok2, Cd.Exp.next(a, ok1, Nv.Wds.length(Own.Fr5.vs(fr))), r2)), Own.Mc5.m(mc), pc, kc),
   at: Own.At5(ev, fr, mc, pc),
   k: @+k12: Nat -> @+m2: Mm.Buffers -> @+pc2: U32 -> @+kc2: U32 -> @+al: U32 -> @+ah: U32 -> @+el: U32 -> @+eh: U32 ->
-    L.Le(k12, Nat.add(Ex.Exp.budget(a), Ex.Exp.budget(e))) -> Bl.Same3(Own.Mc5.m(mc), m2) -> Own.SI5(ev, fr, m2) ->
+    L.Le(k12, Nat.add(Ex.Exp.budget(a), Ex.Exp.budget(e))) -> Kq.Same3(Own.Mc5.m(mc), m2) -> Own.SI5(ev, fr, m2) ->
     Re.Is(Own.Env5.n(ev), aw, al, ah) -> Re.Is(Own.Env5.n(ev), ew, el, eh) ->
     Exq.RefMatch(ru, Cd.Exp.ref(a, ok1, Nv.Wds.length(Own.Fr5.vs(fr))), Own.Env5.n(ev), m2, Own.Fr5.fp(ev, fr), al, ah) ->
     Exq.RefMatch(ru, Cd.Exp.ref(e, ok2, Cd.Exp.next(a, ok1, Nv.Wds.length(Own.Fr5.vs(fr)))), Own.Env5.n(ev), m2, Own.Fr5.fp(ev, fr), el, eh) ->
@@ -3114,7 +3116,7 @@ def with.need2_5(+ru: Qr.Rule, +ev: Own.Env5, +fr: Own.Fr5, +mc: Own.Mc5, +a: Nt
           +rma2 = Exq.ref.match.keep_below(ru, Cd.Exp.ref(a, ok1, t), Own.Env5.n(ev), m1, m2, Own.Fr5.fp(ev, fr), u, al, ah,
             Ex.same_mem.s1(Own.Fr5.sp(fr), Own.Env5.top(ev), Own.Fr5.bank(fr), m1, m2, sm2), sr2, kb2, rba, rma1)
           k(Nat.add(k1, k2))(m2)(pc2)(kc2)(al)(ah)(el)(eh)(Ct.le.add(k1, Ex.Exp.budget(a), k2, Ex.Exp.budget(e), hk1, hk2))(
-            Own.s3.tr(Own.Mc5.m(mc), m1, m2, s3_1, s3_2))(hsi2)(raw)(rew)(rma2)(rme2)(
+            Kq.trans(m2, m1, Own.Mc5.m(mc), s3_2, s3_1))(hsi2)(raw)(rew)(rma2)(rme2)(
             Own.ref_bound.mono(Cd.Exp.ref(a, ok1, t), u, Own.Env5.top(ev), hut_a, rba))(
             Own.ref_bound.mono(Cd.Exp.ref(e, ok2, u), Cd.Exp.next(e, ok2, u), Own.Env5.top(ev), hut_e, rbe))(
             naa)(nae)(hlva)(hlve)(htr2)(hb2)(at5.steps_add(ru, ev, fr, mc, k1, k2, m2, pc2, at2))))
@@ -3123,7 +3125,7 @@ def with.jump_res5(+ru: Qr.Rule, +ev: Own.Env5, +fr: Own.Fr5, +mc: Own.Mc5, +tgt
   +hsi: Own.SI5(ev, fr, Own.Mc5.m(mc)),
   jr: Exq.JumpRes(ru, Own.Env5.n(ev), Own.Env5.top(ev), Own.Env5.two(ev), Own.Fr5.st(ev, fr), Own.Fr5.vs(fr), Own.Fr5.cs(fr), Own.Fr5.bank(fr),
     tgt, b, Own.Mc5.c(mc), Own.Mc5.m(mc), Own.Mc5.acc(mc), Sp.Streams{Own.Mc5.gs(mc), Own.Env5.xs(ev), Own.Env5.qs(ev)}, Own.Env5.most(ev)),
-  k: @+k1: Nat -> @+m1: Mm.Buffers -> L.Le(k1, b) -> Bl.Same3(Own.Mc5.m(mc), m1) ->
+  k: @+k1: Nat -> @+m1: Mm.Buffers -> L.Le(k1, b) -> Kq.Same3(Own.Mc5.m(mc), m1) ->
     Own.SI5(ev, fr, m1) -> Own.At5(ev, fr, Mc5.step(ru, ev, mc, k1, m1), tgt) -> R) -> R:
   (+k1, (+m1, (hk, (+s3, (sm, (_, (_, (hi1, at1)))))))) = jr
   k(k1)(m1)(hk)(s3)(Own.si5.of_exp(ev, fr, Own.Fr5.vs(fr), Own.Mc5.m(mc), m1, sm, hi1, hsi))(at1)
@@ -3210,7 +3212,7 @@ def decode.one.low(+ru: Qr.Rule, +ev: Own.Env5, +fr: Own.Fr5, +op: Ma.Op, +x: Cd
   %Ex.number.k(Own.Env5.n(ev), dk) : Mt.Ins(Own.Env5.two(ev), Qr.Rule.zo(ru), m2, pc, U32.from_nat(Own.Fr5.fp(ev, fr)), Ma.Op.number(op), Own.InsE(x, Cd.Ref.any{}, pc, kc), _, xl, xh, Own.InsW0(op, x, pc, kc), Own.InsW1(x, pc, kc))
   decode.ins.one(ru, Own.Env5.two(ev), op, x, Cd.Word32.k{dk}, rest, Own.Env5.n(ev), m2, pc, kc, Own.Fr5.fp(ev, fr), xl, xh, nax, Exq.compat.any.r(ru, x, Own.Env5.n(ev), m1, Own.Fr5.fp(ev, fr), xl, xh, rmx),
     Exq.ref.match.low(ru, x, Own.Env5.n(ev), ws2, m1, m2, Own.Fr5.sp(fr), Own.Env5.top(ev), Own.Fr5.bank(fr), xl, xh, lw, hr1, hsp, rbx, rmx), Ex.ref.may(Own.Env5.two(ev), x, m1, Own.Env5.top(ev), Own.Fr5.sp(fr), Own.Fr5.bank(fr), Sp.inv.r4(Own.Env5.n(ev), Own.Env5.top(ev), Own.Env5.two(ev), Own.Fr5.st(ev, fr), Own.Fr5.vs(fr), Own.Fr5.cs(fr), Own.Fr5.bank(fr), m1, Own.si5.inv(ev, fr, m1, hsi1)), hr1, hsp, rbx),
-    Bl.block.same3(Con{Cd.Instr{op, x, Cd.Ref.any{}, 0, Cd.Word32.k{dk}}, rest}, Own.Env5.n(ev), m1, m2, pc, kc, Bl.same3.low(ws2, m1, m2, lw), hb))
+    Kq.block(Con{Cd.Instr{op, x, Cd.Ref.any{}, 0, Cd.Word32.k{dk}}, rest}, Own.Env5.n(ev), m1, m2, pc, kc, Kq.low(ws2, m1, m2, lw), hb))
 
 def decode.two.low(+ru: Qr.Rule, +ev: Own.Env5, +fr: Own.Fr5, +op: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +dk: U32, +rest: List<&2, Cd.Instr>,
   +m1: Mm.Buffers, +m2: Mm.Buffers, +ws2: List<&2, Lo.Low>, +pc: U32, +kc: U32, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
@@ -3225,14 +3227,14 @@ def decode.two.low(+ru: Qr.Rule, +ev: Own.Env5, +fr: Own.Fr5, +op: Ma.Op, +x: Cd
   decode.ins.two(ru, Own.Env5.two(ev), op, x, y, Cd.Word32.k{dk}, rest, Own.Env5.n(ev), m2, pc, kc, Own.Fr5.fp(ev, fr), xl, xh, yl, yh, nax, nay, hcomp,
     Exq.ref.match.low(ru, x, Own.Env5.n(ev), ws2, m1, m2, Own.Fr5.sp(fr), Own.Env5.top(ev), Own.Fr5.bank(fr), xl, xh, lw, hr1, hsp, rbx, rmx),
     Exq.ref.match.low(ru, y, Own.Env5.n(ev), ws2, m1, m2, Own.Fr5.sp(fr), Own.Env5.top(ev), Own.Fr5.bank(fr), yl, yh, lw, hr1, hsp, rby, rmy), Ex.ref.may(Own.Env5.two(ev), x, m1, Own.Env5.top(ev), Own.Fr5.sp(fr), Own.Fr5.bank(fr), Sp.inv.r4(Own.Env5.n(ev), Own.Env5.top(ev), Own.Env5.two(ev), Own.Fr5.st(ev, fr), Own.Fr5.vs(fr), Own.Fr5.cs(fr), Own.Fr5.bank(fr), m1, Own.si5.inv(ev, fr, m1, hsi1)), hr1, hsp, rbx), Ex.ref.may(Own.Env5.two(ev), y, m1, Own.Env5.top(ev), Own.Fr5.sp(fr), Own.Fr5.bank(fr), Sp.inv.r4(Own.Env5.n(ev), Own.Env5.top(ev), Own.Env5.two(ev), Own.Fr5.st(ev, fr), Own.Fr5.vs(fr), Own.Fr5.cs(fr), Own.Fr5.bank(fr), m1, Own.si5.inv(ev, fr, m1, hsi1)), hr1, hsp, rby),
-    Bl.block.same3(Con{Cd.Instr{op, x, y, 0, Cd.Word32.k{dk}}, rest}, Own.Env5.n(ev), m1, m2, pc, kc, Bl.same3.low(ws2, m1, m2, lw), hb))
+    Kq.block(Con{Cd.Instr{op, x, y, 0, Cd.Word32.k{dk}}, rest}, Own.Env5.n(ev), m1, m2, pc, kc, Kq.low(ws2, m1, m2, lw), hb))
 
 def step5.of_cells(+ru: Qr.Rule, +b1: Nat, +b2: Nat, +bt: Nat, +n: Re.Nums, +top: Nat,
   +ws: List<&2, Nt.Wd>, +ws2: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +gs_r2: List<&2, Nt.Wd>, +pg: Nat,
   +vs: List<&2, Nt.Wd>, +vs2: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +r: Cd.Out, +c: Md.Cfg, +k1: Nat, +m: Mm.Buffers, +m1: Mm.Buffers, +pc2: U32, +kc2: U32, +acc: U32,
   +io: Sp.Streams, +most: U32,
-  +hle: L.Le(Nat.add(b1, b2), bt), +hk1: L.Le(k1, b1), +s3_1: Bl.Same3(m, m1),
+  +hle: L.Le(Nat.add(b1, b2), bt), +hk1: L.Le(k1, b1), +s3_1: Kq.Same3(m, m1),
   +eflat: {Nt.Mem.get(ws2, Nt.Flat.at()) == Nt.Mem.get(ws, Nt.Flat.at()) : Nt.Wd},
   +hgs2: St.Regs(gs_r2),
   +hsi1: Ic.StateInv(n, top, U32.from_nat(Nat.double(top)), ws, gs_r, pg, Md.Max(most), vs, cs, bank, m1, most),
@@ -3244,8 +3246,8 @@ def step5.of_cells(+ru: Qr.Rule, +b1: Nat, +b2: Nat, +bt: Nat, +n: Re.Nums, +top
   +two = U32.from_nat(Nat.double(top))
   (Nat.add(k1, k2), (m2, (pc2, (kc2,
     (K.le.trans(Nat.add(k1, k2), Nat.add(b1, b2), bt, Ct.le.add(k1, b1, k2, b2, hk1, hk2), hle),
-     (Own.s3.tr(m, m1, m2, s3_1, s3_2),
-      (Bl.block.same3(Ex.Out.xs(r), n, m1, m2, pc2, kc2, s3_2, hbr1),
+     (Kq.trans(m2, m1, m, s3_2, s3_1),
+      (Kq.block(Ex.Out.xs(r), n, m1, m2, pc2, kc2, s3_2, hbr1),
        (Own.state_inv.of_cells(n, top, two, ws, ws2, gs_r, gs_r2, pg, Md.Max(most), vs, vs2, cs, bank, m1, m2, most, eflat, hgs2, sm2, hi5_2, hsi1),
         %Equal.sym(Md.Cfg, Sure.Steps(ru, Nat.add(k1, k2), c, most), Sure.Steps(ru, k2, Sure.Steps(ru, k1, c, most), most), Hsq.steps.add(ru, k1, k2, c, most)) :
           Sp.InFrame(_, m2, pc2, sp, top, bank, two, acc, io);
@@ -3253,11 +3255,11 @@ def step5.of_cells(+ru: Qr.Rule, +b1: Nat, +b2: Nat, +bt: Nat, +n: Re.Nums, +top
 
 def step5.of_flat(+ru: Qr.Rule, +b1: Nat, +bt: Nat, +ev: Own.Env5, +fr: Own.Fr5, +ws2: List<&2, Nt.Wd>, +vs2: List<&2, Nt.Wd>,
   +fws_len: Nat, +r: Cd.Out, +mc: Own.Mc5, +k1: Nat, +m1: Mm.Buffers, +pc2: U32, +kc2: U32,
-  +hle: L.Le(Nat.add(b1, 2n), bt), +hk1: L.Le(k1, b1), +s3_1: Bl.Same3(Own.Mc5.m(mc), m1),
+  +hle: L.Le(Nat.add(b1, 2n), bt), +hk1: L.Le(k1, b1), +s3_1: Kq.Same3(Own.Mc5.m(mc), m1),
   +eflen: {fws_len == Nv.Wds.length(Nt.Flat.ws(Nt.Mem.get(ws2, Nt.Flat.at()))) : Nat},
   +hsi1: Own.SI5(ev, fr, m1), hbr1: Own.Blk5(ev, r, m1, pc2, kc2),
   fg: Sigma<&2, &2, Nat, k2 => Sigma<&2, &2, Mm.Buffers, m2 =>
-    K.P2(L.Le(k2, 2n), K.P2(Bl.Same3(m1, m2), K.P2(Ce.SameFlat(m1, m2),
+    K.P2(L.Le(k2, 2n), K.P2(Kq.Same3(m1, m2), K.P2(Ce.SameFlat(m1, m2),
       K.P2(Sp.Inv5(Own.Env5.n(ev), Own.Env5.top(ev), Own.Env5.two(ev), Nt.State{ws2, Own.Fr5.gs_r(fr), Own.Fr5.pg(fr), U32.to_nat(Own.Env5.most(ev)), Nil{}}, vs2, Own.Fr5.cs(fr), Own.Fr5.bank(fr), m2),
         K.P2(Ce.FlatZero(m2, fws_len),
           Own.At5(ev, Own.Fr5{ws2, Own.Fr5.gs_r(fr), Own.Fr5.pg(fr), vs2, Own.Fr5.cs(fr), Own.Fr5.bank(fr)}, Mc5.step(ru, ev, Mc5.step(ru, ev, mc, k1, m1), k2, m2), pc2))))))>>) ->
@@ -3267,8 +3269,8 @@ def step5.of_flat(+ru: Qr.Rule, +b1: Nat, +bt: Nat, +ev: Own.Env5, +fr: Own.Fr5,
   +fz2p : Ce.FlatZero(m2, Nv.Wds.length(Nt.Flat.ws(Nt.Mem.get(ws2, Nt.Flat.at())))) = (%eflen : Ce.FlatZero(m2, _); fz2)
   (Nat.add(k1, k2), (m2, (pc2, (kc2,
     (K.le.trans(Nat.add(k1, k2), Nat.add(b1, 2n), bt, Ct.le.add(k1, b1, k2, 2n, hk1, hk2), hle),
-     (Own.s3.tr(Own.Mc5.m(mc), m1, m2, s3_1, s3_2),
-      (Bl.block.same3(Ex.Out.xs(r), Own.Env5.n(ev), m1, m2, pc2, kc2, s3_2, hbr1),
+     (Kq.trans(m2, m1, Own.Mc5.m(mc), s3_2, s3_1),
+      (Kq.block(Ex.Out.xs(r), Own.Env5.n(ev), m1, m2, pc2, kc2, s3_2, hbr1),
        (Own.state_inv.of_flat(Own.Env5.n(ev), Own.Env5.top(ev), Own.Env5.two(ev), Own.Fr5.ws(fr), ws2, Own.Fr5.gs_r(fr), Own.Fr5.pg(fr), U32.to_nat(Own.Env5.most(ev)),
           Own.Fr5.vs(fr), vs2, Own.Fr5.cs(fr), Own.Fr5.bank(fr), m1, m2, Own.Env5.most(ev), sf2, hi5_2, fz2p, hsi1),
         at5.steps_add(ru, ev, fr2, mc, k1, k2, m2, pc2, at2)))))))))
@@ -3337,7 +3339,7 @@ def with.need_unused5.of(+ru: Qr.Rule, +use: Bool, +ev: Own.Env5, +fr: Own.Fr5, 
       Bool.pick(Data, use, {yw2 == yw : Nt.Wd}, Unit))>,
   k: @+yw2: Nt.Wd -> Bool.pick(Data, use, {yw2 == yw : Nt.Wd}, Unit) ->
     @+k1: Nat -> @+m1: Mm.Buffers -> @+kc1: U32 -> @+yl: U32 -> @+yh: U32 ->
-    L.Le(k1, Ex.Exp.budget(e)) -> Bl.Same3(Own.Mc5.m(mc), m1) -> Ex.SameMem(Own.Fr5.sp(fr), Own.Env5.top(ev), Own.Fr5.bank(fr), Own.Mc5.m(mc), m1) ->
+    L.Le(k1, Ex.Exp.budget(e)) -> Kq.Same3(Own.Mc5.m(mc), m1) -> Ex.SameMem(Own.Fr5.sp(fr), Own.Env5.top(ev), Own.Fr5.bank(fr), Own.Mc5.m(mc), m1) ->
     Ex.SameRegs(Own.Mc5.m(mc), m1) -> Ex.KeepBelow(t, Own.Mc5.m(mc), m1, Own.Fr5.fp(ev, fr)) ->
     Own.SI5(ev, fr, m1) -> Re.Is(Own.Env5.n(ev), yw2, yl, yh) ->
     Exq.RefMatch(ru, Cd.Exp.ref(Own.ScrubUnused(use, e), ok, t), Own.Env5.n(ev), m1, Own.Fr5.fp(ev, fr), yl, yh) ->
@@ -3467,14 +3469,14 @@ def step.test(+ru: Qr.Rule, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +h0: Cd.Out, +m
                +hk3_4 = K.le.trans(k3, Nat.double(List.length(&2, Cd.Step, ss)), 4n, hk3, Ex.test.steps.budget(o, rx, ry))
                Own.with.peel5(e5, bo, m3, pc_out, Step5E(ru, Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(y), 4n)), e5, f5, bo, m5),
                  Own.peel.branch(res, st, h0, m0, n, m3, pc2, kc2, Ex.peel.steps(ss, Cd.Out.count(h0), Cd.Out.count(m0), h0), phm,
-                   Bl.block.same3(Ex.Out.xs(st), n, m2, m3, pc2, kc2, s3_3, hb2)),
+                   Kq.block(Ex.Out.xs(st), n, m2, m3, pc2, kc2, s3_3, hb2)),
                  +kc3 => hbr3 =>
                    (Nat.add(k12, k3), (m3, (pc_out, (kc3,
                      (Li.le([k1, Ex.Exp.budget(x), k2, Ex.Exp.budget(y), k3],
                         [Li.Two{Li.E.v{0n}, Li.E.v{1n}}, Li.Two{Li.E.v{2n}, Li.E.v{3n}}, Li.Two{Li.E.v{4n}, Li.E.k{4n}}],
                         Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.v{2n}}, Li.E.v{4n}}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.v{3n}, Li.E.k{4n}}},
                         (hk1, (hk2, (hk3_4, Unit{}))), {==}),
-                      (Own.s3.tr(m, m2, m3, Own.s3.tr(m, m1, m2, s3_1, s3_2), s3_3),
+                      (Kq.trans(m3, m2, m, s3_3, Kq.trans(m2, m1, m, s3_2, s3_1)),
                        (hbr3, (hsi3, at5.steps_add(ru, e5, f5, m5, k12, k3, m3, pc_out, at3))))))))))))))
 
 def FixNoneRes(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat,
@@ -3512,8 +3514,8 @@ def step.fix.none_check.split(+ru: Qr.Rule, +two: U32, b: Bool, +ev: Own.Env5, +
       +hsi1 = Own.state_inv.of_exp(n, Own.Env5.top(ev), Own.Env5.two(ev), Own.Fr5.ws(fr), Own.Fr5.gs_r(fr), Own.Fr5.pg(fr), U32.to_nat(Own.Env5.most(ev)),
         Nt.Wds.snoc(vs, w), Nt.Wds.snoc(vs, w), Con{Fr.Saved{pc2, bank2, vs2}, rest_cs}, Own.Fr5.bank(fr), Own.Mc5.m(mc), m1, Own.Env5.most(ev), sm1, hi1,
         (%efr : Own.SI5(ev, _, Own.Mc5.m(mc)); hsi))
-      +hb1 = Bl.block.same3(Ex.Out.xs(tr), n, Own.Mc5.m(mc), m1, pc, kc, s3_1, hb)
-      +hdat1 = Equal.trans(Maybe<&2, U32>, Me.Read(m1, 3, U32.add(pc2, 3)), Me.Read(Own.Mc5.m(mc), 3, U32.add(pc2, 3)), Some{U32.from_nat(Nv.Wds.length(vs2))}, Bl.same3.read(Own.Mc5.m(mc), m1, U32.add(pc2, 3), s3_1), hdat)
+      +hb1 = Kq.block(Ex.Out.xs(tr), n, Own.Mc5.m(mc), m1, pc, kc, s3_1, hb)
+      +hdat1 = Equal.trans(Maybe<&2, U32>, Me.Read(m1, 3, U32.add(pc2, 3)), Me.Read(Own.Mc5.m(mc), 3, U32.add(pc2, 3)), Some{U32.from_nat(Nv.Wds.length(vs2))}, Kq.read(Own.Mc5.m(mc), m1, U32.add(pc2, 3), s3_1), hdat)
       Own.with.peel5(ev, p1, m1, pc1, RetOut5(ru, 4n, n, Own.Env5.top(ev), Own.Fr5.ws(fr), Own.Fr5.gs_r(fr), Own.Fr5.pg(fr), Nt.Wds.snoc(vs2, Nt.Status.none()), rest_cs, bank2, pc2, Own.Mc5.c(mc), Own.Mc5.m(mc), Own.Mc5.acc(mc), Sp.Streams{Own.Mc5.gs(mc), Own.Env5.xs(ev), Own.Env5.qs(ev)}, Own.Env5.most(ev)),
         Ex.peel.test(Ma.Op.eq{}, Cd.Ref.local{t}, Cd.None64(), Cd.Out.count(q0), p1)(n)(m1)(pc)(kc)(hb1),
         +kc1 => hbp1 =>
@@ -3541,7 +3543,7 @@ def step.fix.none_check.split(+ru: Qr.Rule, +two: U32, b: Bool, +ev: Own.Env5, +
       +hsi1 = Own.state_inv.of_exp(n, Own.Env5.top(ev), Own.Env5.two(ev), Own.Fr5.ws(fr), Own.Fr5.gs_r(fr), Own.Fr5.pg(fr), U32.to_nat(Own.Env5.most(ev)),
         Nt.Wds.snoc(vs, w), Nt.Wds.snoc(vs, w), Con{Fr.Saved{pc2, bank2, vs2}, rest_cs}, Own.Fr5.bank(fr), Own.Mc5.m(mc), m1, Own.Env5.most(ev), sm1, hi1,
         (%efr : Own.SI5(ev, _, Own.Mc5.m(mc)); hsi))
-      +hb1 = Bl.block.same3(Ex.Out.xs(tr), n, Own.Mc5.m(mc), m1, pc, kc, s3_1, hb)
+      +hb1 = Kq.block(Ex.Out.xs(tr), n, Own.Mc5.m(mc), m1, pc, kc, s3_1, hb)
       ptr_q0 = Ex.peel.trans(tr, p1, q0, Ex.peel.test(Ma.Op.eq{}, Cd.Ref.local{t}, Cd.None64(), Cd.Out.count(q0), p1), Ex.peel.put(Ma.Op.return{}, Cd.Wd.ref(Nt.Status.none()), Cd.Ref.any{}, 0n, q0))
       Own.with.peel5(ev, q0, m1, pc1, Step5(ru, 2n, n, Own.Env5.top(ev), Own.Fr5.ws(fr), Own.Fr5.gs_r(fr), Own.Fr5.pg(fr), Nt.Wds.snoc(vs, w), Con{Fr.Saved{pc2, bank2, vs2}, rest_cs}, Own.Fr5.bank(fr), q0, Own.Mc5.c(mc), Own.Mc5.m(mc), Own.Mc5.acc(mc), Sp.Streams{Own.Mc5.gs(mc), Own.Env5.xs(ev), Own.Env5.qs(ev)}, Own.Env5.most(ev)),
         ptr_q0(n)(m1)(pc)(kc)(hb1), +kc1 => hbq1 => (k1, (m1, (pc1, (kc1, (hk1, (s3_1, (hbq1, (hsi1, at1f)))))))))
@@ -3682,12 +3684,12 @@ def step.store(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r
 def with.put_add5(+ru: Qr.Rule, +ev: Own.Env5, +fr: Own.Fr5, +mc: Own.Mc5, +t: Nat, +pc2: U32, +al: U32, +ah: U32, -R: Type,
   +hsi2: Own.SI5(ev, fr, Own.Mc5.m(mc)),
   padd: Sigma<&2, &2, Nat, k3 => Sigma<&2, &2, Mm.Buffers, m3 =>
-    K.P2(L.Le(k3, 2n), K.P2(Bl.Same3(Own.Mc5.m(mc), m3), K.P2(Ce.SameMem(Own.Mc5.m(mc), m3),
+    K.P2(L.Le(k3, 2n), K.P2(Kq.Same3(Own.Mc5.m(mc), m3), K.P2(Ce.SameMem(Own.Mc5.m(mc), m3),
       K.P2({Mm.Buffers.at(m3, 1) == Mm.Buffers.at(Own.Mc5.m(mc), 1) : Maybe<&2, Mm.Buffer>},
         K.P2(Sp.Inv5(Own.Env5.n(ev), Own.Env5.top(ev), Own.Env5.two(ev), Own.Fr5.st(ev, fr), Own.Fr5.vs(fr), Own.Fr5.cs(fr), Own.Fr5.bank(fr), m3),
           K.P2(W.Holds(m3, 0, St.At(Nat.add(t, Own.Fr5.fp(ev, fr))), al, ah),
             Own.At5(ev, fr, Mc5.step(ru, ev, mc, k3, m3), U32.add(pc2, 4))))))))>>,
-  k: @+k3: Nat -> @+m3: Mm.Buffers -> L.Le(k3, 2n) -> Bl.Same3(Own.Mc5.m(mc), m3) ->
+  k: @+k3: Nat -> @+m3: Mm.Buffers -> L.Le(k3, 2n) -> Kq.Same3(Own.Mc5.m(mc), m3) ->
     Own.SI5(ev, fr, m3) -> W.Holds(m3, 0, St.At(Nat.add(t, Own.Fr5.fp(ev, fr))), al, ah) ->
     Own.At5(ev, fr, Mc5.step(ru, ev, mc, k3, m3), U32.add(pc2, 4)) -> R) -> R:
   (+k3, (+m3, (hk3, (s3_3, (sm3, (_, (hi5_3, (hhold3, at3)))))))) = padd
@@ -3723,7 +3725,7 @@ def step.put(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: 
     Cd.Exp.need(x, Cd.Exp.ok2(a, True{}, Nv.Wds.length(vs)), Cd.Exp.next(a, True{}, Nv.Wds.length(vs)),
       Cd.Give(Ma.Op.add{}, Cd.Exp.ref(a, True{}, Nv.Wds.length(vs)), Cd.Exp.ref(x, Cd.Exp.ok2(a, True{}, Nv.Wds.length(vs)), Cd.Exp.next(a, True{}, Nv.Wds.length(vs))),
         Nv.Wds.length(vs), Cd.Exp.need(e, True{}, 1n+Nv.Wds.length(vs), Cd.Put(Ma.Op.put{}, Cd.Ref.local{Nv.Wds.length(vs)}, Cd.Exp.ref(e, True{}, 1n+Nv.Wds.length(vs)), 0n, r)))))), n, m, pc, kc),
-  at: Aw.At(c, m, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Alt(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Depth(cs)), U32.from_nat(Nat.double(top)), acc, gs, xs, qs), +hz: {Ck.Put.ok(Qr.Rule.zo(ru), b) == True{} : Bool}) ->
+  at: Aw.At(c, m, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Alt(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Depth(cs)), U32.from_nat(Nat.double(top)), acc, gs, xs, qs), +hz: {Ck.Byte.ok(Qr.Rule.zo(ru), b) == True{} : Bool}) ->
   K.P2(Own.InstrWordsOk(Ex.Out.xs(r), n),
     Step5(ru, Nat.add(Ex.Exp.budget(a), Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(e), 4n))), n, top, Nt.Wds.set(ws, b, w_new), gs_r, pg, vs, cs, bank, r, c, m, acc, Sp.Streams{gs, xs, qs}, most)):
   +e5 : Own.Env5 = Own.Env5{n, top, xs, qs, most}
@@ -3771,11 +3773,11 @@ def step.put(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: 
               decode.two.low(ru, e5, f5, Ma.Op.add{}, ra, rx, U32.from_nat(t), Ex.Out.xs(n2), m2, m3, ws3, pc2, kc2, al, ah, xl, xh, lw, hsp, hsi2, naa, nax, hcomp_add, rba_top, rbx_top, rma2, rmx2, hb2a))),
          +k3 => +m3 => +hk3 => +s3_3 => +hsi3 => +hhold3 => at3 =>
            +k123 = Nat.add(k12, k3)
-           +s3_123 = Own.s3.tr(m, m2, m3, s3_12, s3_3)
+           +s3_123 = Kq.trans(m3, m2, m, s3_3, s3_12)
            +at3p = at5.steps_add(ru, e5, f5, m5, k12, k3, m3, U32.add(pc2, 4), at3)
            with.need5(ru, e5, f5, Mc5.step(ru, e5, m5, k123, m3), e, True{}, 1n+t, r4, Nt.Wd.word{8n, byte}, U32.add(pc2, 4), kc3, nv, Step5E(ru, bt, e5, fr_out, r, m5),
              Li.le([t], [], Li.E.v{0n}, Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Unit{}, {==}), hvs1, htop_n2, hsp, hbool, hu, hve, hoke, eve, hsi3,
-             Bl.block.same3(Ex.Out.xs(n2), n, m2, m3, U32.add(pc2, 4), kc3, s3_3, hb_n2), at3p,
+             Kq.block(Ex.Out.xs(n2), n, m2, m3, U32.add(pc2, 4), kc3, s3_3, hb_n2), at3p,
              +k4 => +m4 => +kc4 => +el => +eh => +hk4 => +s3_4 => _ => _ => +kb4 => +hsi4 => rew => +rme4 => +rbe => +nae => _ => _ => +hut_e => _ => hb4 => at4 =>
                +pc4 = Ex.JumpTarget(U32.add(pc2, 4), Cd.Out.count(n2), Cd.Out.count(r4))
                +ins_put : Cd.Instr = Cd.Instr{Ma.Op.put{}, Cd.Ref.local{t}, re, 0, Cd.Word32.k{0}}
@@ -3791,7 +3793,7 @@ def step.put(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +gs_r: 
                    Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.v{2n}, Li.E.k{4n}}}}, Unit{}, {==}),
                  Ct.le.add(k123, Nat.add(Nat.add(Ex.Exp.budget(a), Ex.Exp.budget(x)), 2n), k4, Ex.Exp.budget(e),
                    Ct.le.add(k12, Nat.add(Ex.Exp.budget(a), Ex.Exp.budget(x)), k3, 2n, hk12, hk3), hk4),
-                 Own.s3.tr(m, m3, m4, s3_123, s3_4), Ce.mem.get.set.ne1(ws, b, w_new, hne1), Own.si5.gs8(e5, f5, m4, hsi4), hsi4,
+                 Kq.trans(m4, m3, m, s3_4, s3_123), Ce.mem.get.set.ne1(ws, b, w_new, hne1), Own.si5.gs8(e5, f5, m4, hsi4), hsi4,
                  Own.block.tail(Ma.Op.put{}, Cd.Ref.local{t}, re, 0, Cd.Word32.k{0}, Ex.Out.xs(r), n, m4, pc4, kc4, hb4a),
                  Ceq.ins.put.byte(ru, n, top, Own.Env5.two(e5), ws, gs_r, pg, Md.Max(most), Nil{}, vs, cs, bank, a0, off, b, j, byte, w_new, Own.InsE(Cd.Ref.local{t}, re, pc4, kc4), ah, eh,
                    Sure.Steps(ru, k1234, c, most), m4, pc4, acc, gs, xs, qs, most, Own.si5.gs8(e5, f5, m4, hsi4), hvs_top, hsp, htop,
@@ -4064,7 +4066,7 @@ def grow.in_split(+ru: Qr.Rule, +b: Bool, in_lim: Bool, grew: Bool, +b1: Nat, +n
   +xv: Nat, +r: Cd.Out, +c: Md.Cfg, +k1: Nat, +m: Mm.Buffers, +m1: Mm.Buffers, +pc1: U32, +kc2: U32, +acc: U32,
   +gs: List<&2, Maybe<&2, Nat>>, +io: Sp.Streams, +most: U32,
   +ein: {Nat.is_le(Nat.add(xv, Gw.Gb.pg(b, ws, pg)), Md.Max(most)) == in_lim : Bool},
-  +hk1: L.Le(k1, b1), +s3_1: Bl.Same3(m, m1),
+  +hk1: L.Le(k1, b1), +s3_1: Kq.Same3(m, m1),
   +hle_most: Bool.pick(Data, grew, Li.Le(Nat.add(xv, Gw.Gb.pg(b, ws, pg)), Md.Max(most)), Unit),
   hk_gr: Gw.GrantsKept(gs, Sp.grants(io)),
   og: Gw.OpenGrew(gs, Gw.Gb.pg(b, ws, pg), xv, most, grew),
@@ -4094,8 +4096,8 @@ def grow.in_split(+ru: Qr.Rule, +b: Bool, in_lim: Bool, grew: Bool, +b1: Nat, +n
            ((hk_gr, (Own.grow.open_true(True{}, gr_b, gs, Gw.Gb.pg(b, ws, pg), xv, most, ein_b, og_b),
              (Nat.add(k1, k2), (m2, (U32.add(pc1, 48), (kc2,
                (Ct.le.add(k1, b1, k2, Nu.n23(), hk1, hk2),
-                (Bf.trans(3, m2, m1, m, s3_2, s3_1),
-                 (Bl.block.same3(Ex.Out.xs(r), n, m1, m2, U32.add(pc1, 48), kc2, s3_2, hbr1),
+                (Kq.trans(m2, m1, m, s3_2, s3_1),
+                 (Kq.block(Ex.Out.xs(r), n, m1, m2, U32.add(pc1, 48), kc2, s3_2, hbr1),
                   (hsi2,
                    %Equal.sym(Md.Cfg, Sure.Steps(ru, Nat.add(k1, k2), c, most), Sure.Steps(ru, k2, Sure.Steps(ru, k1, c, most), most), Hsq.steps.add(ru, k1, k2, c, most)) :
                      Sp.InFrame(_, m2, U32.add(pc1, 48), sp, top, bank, two, acc, io);
@@ -4109,8 +4111,8 @@ def grow.in_split(+ru: Qr.Rule, +b: Bool, in_lim: Bool, grew: Bool, +b1: Nat, +n
         ((hk_gr, (Own.open_all_true.nil(most, gs),
           (Nat.add(k1, k2), (m2, (U32.add(pc1, 48), (kc2,
             (Ct.le.add(k1, b1, k2, Nu.n23(), hk1, hk2),
-             (Bf.trans(3, m2, m1, m, s3_2, s3_1),
-              (Bl.block.same3(Ex.Out.xs(r), n, m1, m2, U32.add(pc1, 48), kc2, s3_2, hbr1),
+             (Kq.trans(m2, m1, m, s3_2, s3_1),
+              (Kq.block(Ex.Out.xs(r), n, m1, m2, U32.add(pc1, 48), kc2, s3_2, hbr1),
                (hsi2,
                 %Equal.sym(Md.Cfg, Sure.Steps(ru, Nat.add(k1, k2), c, most), Sure.Steps(ru, k2, Sure.Steps(ru, k1, c, most), most), Hsq.steps.add(ru, k1, k2, c, most)) :
                   Sp.InFrame(_, m2, U32.add(pc1, 48), sp, top, bank, two, acc, io);
@@ -4151,7 +4153,7 @@ def step.grow.pack(+ru: Qr.Rule, b: Bool, +b1: Nat, +n: Re.Nums, +top: Nat,
   +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +xv: Nat, +rx: Cd.Ref, +r: Cd.Out, +c: Md.Cfg, +k1: Nat, +m: Mm.Buffers, +m1: Mm.Buffers, +pc1: U32, +acc: U32,
   +io: Sp.Streams, +most: U32,
-  +hk1: L.Le(k1, b1), +s3_1: Bl.Same3(m, m1),
+  +hk1: L.Le(k1, b1), +s3_1: Kq.Same3(m, m1),
   +hsi1: Ic.StateInv(n, top, U32.from_nat(Nat.double(top)), ws, gs_r, pg, Md.Max(most), vs, cs, bank, m1, most),
   pbr: Sigma<&2, &2, U32, kc2 => Bl.Block(Ex.Out.xs(r), n, m1, Ex.JumpTarget(pc1, Cd.Out.count(Cd.Grow.put(Gw.Gb.buf(b), rx, Nv.Wds.length(vs), 1n+Nv.Wds.length(vs), r)), Cd.Out.count(r)), kc2)>,
   gr: Grow.Res(ru, b, n, top, U32.from_nat(Nat.double(top)), ws, gs_r, pg, Md.Max(most), Nil{}, vs, cs, bank, xv,
@@ -4327,7 +4329,7 @@ def ref.match.same_above6(+ru: Qr.Rule, r: Cd.Ref, +n: Re.Nums, +m0: Mm.Buffers,
 def decode.new(+ru: Qr.Rule, +two: U32, +t: Nt.Cell, +len_es: Nat, +len_vals: Nat, +d_loc: Nat, +r: Cd.Out,
   +n: Re.Nums, +m0: Mm.Buffers, +m1: Mm.Buffers, +m2: Mm.Buffers, +ws1: List<&2, Lo.Low>, +pc: U32, +kc: U32, +fp: Nat,
   +elen: {len_vals == len_es : Nat},
-  +s3: Bl.Same3(m0, m1), +lw: Lo.Lows(ws1, m1, m2),
+  +s3: Kq.Same3(m0, m1), +lw: Lo.Lows(ws1, m1, m2),
   +hb: Bl.Block(Ex.Out.xs(Cd.Give(Ma.Op.new{}, Cd.Const(Cd.Cell.asks(t), 0), Cd.Ref.const{Cd.Word32.k{Cd.Low8(len_es)}, Cd.Ptr.high(t, False{}, True{})}, d_loc, r)), n, m0, pc, kc)) ->
   Mt.Ins(two, Qr.Rule.zo(ru), m2, pc, U32.from_nat(fp), 49, 0, U32.from_nat(d_loc), Cd.Cell.asks(t), 0, Cd.Low8(len_vals), Re.Number(n, Cd.Ptr.high(t, False{}, True{}))):
   +rx = Cd.Const(Cd.Cell.asks(t), 0)
@@ -4337,7 +4339,7 @@ def decode.new(+ru: Qr.Rule, +two: U32, +t: Nt.Cell, +len_es: Nat, +len_vals: Na
     Ex.Out.xs(Cd.Put(Ma.Op.new{}, rx, ry, d_loc, r)), Con{ins0, Ex.Out.xs(r)},
     Ex.out.xs.uses(Cd.Put(Ma.Op.new{}, rx, ry, d_loc, r), d_loc), Ex.out.xs.ins(r, ins0))
   +hb0 : Bl.Block(Con{ins0, Ex.Out.xs(r)}, n, m0, pc, kc) = (%e_g : Bl.Block(_, n, m0, pc, kc); hb)
-  +s3_02 = Bf.trans(3, m2, m1, m0, Bl.same3.low(ws1, m1, m2, lw), s3)
+  +s3_02 = Kq.trans(m2, m1, m0, Kq.low(ws1, m1, m2, lw), s3)
   +rmx : Exq.RefMatch(ru, rx, n, m2, fp, Cd.Cell.asks(t), 0) =
     (Equal.sym(U32, Re.Number(n, Cd.Word32.k{Cd.Cell.asks(t)}), Cd.Cell.asks(t), Ex.number.k(n, Cd.Cell.asks(t))),
      Equal.sym(U32, Re.Number(n, Cd.Word32.k{0}), 0, Ex.number.k(n, 0)))
@@ -4347,7 +4349,7 @@ def decode.new(+ru: Qr.Rule, +two: U32, +t: Nt.Cell, +len_es: Nat, +len_vals: Na
   %Ex.number.k(n, U32.from_nat(d_loc)) : Mt.Ins(two, Qr.Rule.zo(ru), m2, pc, U32.from_nat(fp), 49, 0, _, Cd.Cell.asks(t), 0, Cd.Low8(len_es), Re.Number(n, Cd.Ptr.high(t, False{}, True{})))
   decode.ins.two(ru, two, Ma.Op.new{}, rx, ry, Cd.Word32.k{U32.from_nat(d_loc)}, Ex.Out.xs(r), n, m2, pc, kc, fp,
     Cd.Cell.asks(t), 0, Cd.Low8(len_es), Re.Number(n, Cd.Ptr.high(t, False{}, True{})), Unit{}, Unit{}, Unit{}, rmx, rmy, Unit{}, Unit{},
-    Bl.block.same3(Con{ins0, Ex.Out.xs(r)}, n, m0, m2, pc, kc, s3_02, hb0))
+    Kq.block(Con{ins0, Ex.Out.xs(r)}, n, m0, m2, pc, kc, s3_02, hb0))
 
 def reg8.ref_match(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +h: Nat, +gs_rest: List<&2, Nt.Wd>,
   +pg: Nat, +cap: Nat, +ok: List<&2, Bool>, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool, +m: Mm.Buffers,
@@ -4367,7 +4369,7 @@ def step.cell.q0.step2(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +x: Nt.Exp, +y: Nt.Exp, +wx: Nt.Wd, +wy: Nt.Wd, +xl: U32, +xh: U32,
   +r: Cd.Out, +c: Md.Cfg, +k1: Nat, +m: Mm.Buffers, +m1: Mm.Buffers, +pc1: U32, +io: Sp.Streams, +most: U32,
-  +hk1: L.Le(k1, Ex.Exp.budget(x)), +s3_1: Bl.Same3(m, m1),
+  +hk1: L.Le(k1, Ex.Exp.budget(x)), +s3_1: Kq.Same3(m, m1),
   +hsp: Li.Le(1n+Fr.Depth(cs), Nu.n16()),
   +hgt1: {Nat.is_lt(1n, h) == True{} : Bool},
   +hlen: {Nat.is_le(Nat.add(2n, h), Nat.mul(pg, Nt.Page.words())) == True{} : Bool},
@@ -4432,7 +4434,7 @@ def step.cell.q0.step2(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd
   +hcomp_x = Exq.compat.leaves.l(ru, Cd.Ref.reg{8}, rx, n, m2, fp, xl, xh, {==}, rmx2)
   +hreg8_2 = reg8.ref_match(ru, n, top, two, ws, h, gs_rest, pg, Md.Max(most), Nil{}, vs, cs, bank, m2, hi2)
   +k12 = Nat.add(k1, k2)
-  +s3_12 = Bf.trans(3, m2, m1, m, s3_2, s3_1)
+  +s3_12 = Kq.trans(m2, m1, m, s3_2, s3_1)
   +at2p : Sp.At(Sure.Steps(ru, k12, c, most), m2, pc2, U32.from_nat(fp), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), two, 4294967295, io) =
     (%Equal.sym(Md.Cfg, Sure.Steps(ru, k12, c, most), Sure.Steps(ru, k2, Sure.Steps(ru, k1, c, most), most), Hsq.steps.add(ru, k1, k2, c, most)) : Sp.At(_, m2, pc2, U32.from_nat(fp), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), two, 4294967295, io); at2)
   step5.of_cells(ru, Nat.add(Ex.Exp.budget(x), Ex.Exp.budget(y)), 6n, Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(y), 6n)),
@@ -4452,17 +4454,17 @@ def step.cell.q0.step2(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd
         (%Ex.number.k(n, 1) : Mt.Ins(two, Qr.Rule.zo(ru), m3, pc2, U32.from_nat(fp), 59, Own.InsE(ry, Cd.Ref.any{}, pc2, kc2), _, yl, yh, Own.InsW0(Ma.Op.cell{}, ry, pc2, kc2), Own.InsW1(ry, pc2, kc2));
          decode.ins.one(ru, two, Ma.Op.cell{}, ry, Cd.Word32.k{1}, Ex.Out.xs(r_st), n, m3, pc2, kc2, fp, yl, yh, nay, hcomp_y,
            Exq.ref.match.low(ru, ry, n, ws3, m2, m3, sp, top, bank, yl, yh, lw, hr2, hsp, rby_top, rmy2), Ex.ref.may(two, ry, m2, top, sp, bank, Sp.inv.r4(n, top, two, Nt.State{ws, Con{Nt.Wd.adr{h}, gs_rest}, pg, Md.Max(most), Nil{}}, vs, cs, bank, m2, hi2), hr2, hsp, rby_top),
-           Bl.block.same3(Con{i_ce, Ex.Out.xs(r_st)}, n, m2, m3, pc2, kc2, Bl.same3.low(ws3, m2, m3, lw), hb_ce))),
+           Kq.block(Con{i_ce, Ex.Out.xs(r_st)}, n, m2, m3, pc2, kc2, Kq.low(ws3, m2, m3, lw), hb_ce))),
       +m3 => +s3_23 => +sa6_23 => +ws3 => +m4 => +lw =>
         +sa6_24 = Ce.same_above6.trans(m2, m3, m4, sa6_23, Ce.same_above6.low(ws3, m3, m4, lw))
-        +s3_24 = Bf.trans(3, m4, m3, m2, Bl.same3.low(ws3, m3, m4, lw), s3_23)
+        +s3_24 = Kq.trans(m4, m3, m2, Kq.low(ws3, m3, m4, lw), s3_23)
         (%Own.ins_e.reg_leaves(8, rx, U32.add(pc2, 4), kc_st, hlvx) : Mt.Ins(two, Qr.Rule.zo(ru), m4, U32.add(pc2, 4), U32.from_nat(fp), 55, _, 0, Cd.Low8(h), U32.shrn(U32.from_nat(h), Nu.n29()), xl, xh);
          %Ex.number.k(n, 0) : Mt.Ins(two, Qr.Rule.zo(ru), m4, U32.add(pc2, 4), U32.from_nat(fp), 55, Own.InsE(Cd.Ref.reg{8}, rx, U32.add(pc2, 4), kc_st), _, Cd.Low8(h), U32.shrn(U32.from_nat(h), Nu.n29()), xl, xh);
          decode.ins.two(ru, two, Ma.Op.store{}, Cd.Ref.reg{8}, rx, Cd.Word32.k{0}, Ex.Out.xs(gnew), n, m4, U32.add(pc2, 4), kc_st, fp,
            Cd.Low8(h), U32.shrn(U32.from_nat(h), Nu.n29()), xl, xh, Unit{}, nax, hcomp_x,
            ref.match.same_above6(ru, Cd.Ref.reg{8}, n, m2, m4, sp, top, bank, Cd.Low8(h), U32.shrn(U32.from_nat(h), Nu.n29()), {==}, hr2, hsp, Unit{}, sa6_24, hreg8_2),
            ref.match.same_above6(ru, rx, n, m2, m4, sp, top, bank, xl, xh, hlvx, hr2, hsp, rbx_top, sa6_24, rmx2), Unit{}, Ex.ref.may(two, rx, m2, top, sp, bank, Sp.inv.r4(n, top, two, Nt.State{ws, Con{Nt.Wd.adr{h}, gs_rest}, pg, Md.Max(most), Nil{}}, vs, cs, bank, m2, hi2), hr2, hsp, rbx_top),
-           Bl.block.same3(Con{i_st, Ex.Out.xs(gnew)}, n, m2, m4, U32.add(pc2, 4), kc_st, s3_24, hb_st))),
+           Kq.block(Con{i_st, Ex.Out.xs(gnew)}, n, m2, m4, U32.add(pc2, 4), kc_st, s3_24, hb_st))),
       +m3 => +s3_23 => +ws3 => +m4 => +lw =>
         decode.new(ru, two, Nt.Cell.pair{Bk.Quan.Q0{}}, 2n, 2n, t, r, n, m2, m3, m4, ws3, U32.add(pc2, 8), kc_nw, fp, {==}, s3_23, lw, hb_nw), hz))
 
@@ -4549,7 +4551,7 @@ def step.cell.two.step2(+ru: Qr.Rule, +ct: Nt.Cell, +n: Re.Nums, +top: Nat, +ws:
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +x: Nt.Exp, +y: Nt.Exp, +wx: Nt.Wd, +wy: Nt.Wd, +xl: U32, +xh: U32,
   +r: Cd.Out, +c: Md.Cfg, +k1: Nat, +m: Mm.Buffers, +m1: Mm.Buffers, +pc1: U32, +io: Sp.Streams, +most: U32,
-  +hk1: L.Le(k1, Ex.Exp.budget(x)), +s3_1: Bl.Same3(m, m1),
+  +hk1: L.Le(k1, Ex.Exp.budget(x)), +s3_1: Kq.Same3(m, m1),
   +hsp: Li.Le(1n+Fr.Depth(cs), Nu.n16()),
   +hgt1: {Nat.is_lt(1n, h) == True{} : Bool},
   +hlen: {Nat.is_le(Nat.add(2n, h), Nat.mul(pg, Nt.Page.words())) == True{} : Bool},
@@ -4599,7 +4601,7 @@ def step.cell.two.step2(+ru: Qr.Rule, +ct: Nt.Cell, +n: Re.Nums, +top: Nat, +ws:
   +rby_top = Own.ref_bound.mono(ry, Cd.Exp.next(y, ok2, u), top, hut_y, rby)
   +hcomp = Exq.compat.ok2(ru, ok2, rx, ry, n, m2, fp, xl, xh, yl, yh, {==}, hlvy, rmx2, rmy2)
   +k12 = Nat.add(k1, k2)
-  +s3_12 = Bf.trans(3, m2, m1, m, s3_2, s3_1)
+  +s3_12 = Kq.trans(m2, m1, m, s3_2, s3_1)
   +at2p : Sp.At(Sure.Steps(ru, k12, c, most), m2, pc2, U32.from_nat(fp), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), two, 4294967295, io) =
     (%Equal.sym(Md.Cfg, Sure.Steps(ru, k12, c, most), Sure.Steps(ru, k2, Sure.Steps(ru, k1, c, most), most), Hsq.steps.add(ru, k1, k2, c, most)) : Sp.At(_, m2, pc2, U32.from_nat(fp), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), two, 4294967295, io); at2)
   +hge2 = K.lt.le(1n, h, hgt1)
@@ -4629,7 +4631,7 @@ def step.cell.two.step2(+ru: Qr.Rule, +ct: Nt.Cell, +n: Re.Nums, +top: Nat, +ws:
          decode.ins.two(ru, two, Ma.Op.cell_two{}, rx, ry, Cd.Word32.k{0}, Ex.Out.xs(gnew), n, m3, pc2, kc2, fp, xl, xh, yl, yh, nax, nay, hcomp,
            Exq.ref.match.low(ru, rx, n, ws3, m2, m3, sp, top, bank, xl, xh, lw, hr2, hsp, rbx_top, rmx2),
            Exq.ref.match.low(ru, ry, n, ws3, m2, m3, sp, top, bank, yl, yh, lw, hr2, hsp, rby_top, rmy2), Ex.ref.may(two, rx, m2, top, sp, bank, Sp.inv.r4(n, top, two, Nt.State{ws, Con{Nt.Wd.adr{h}, gs_rest}, pg, Md.Max(most), Nil{}}, vs, cs, bank, m2, hi2), hr2, hsp, rbx_top), Ex.ref.may(two, ry, m2, top, sp, bank, Sp.inv.r4(n, top, two, Nt.State{ws, Con{Nt.Wd.adr{h}, gs_rest}, pg, Md.Max(most), Nil{}}, vs, cs, bank, m2, hi2), hr2, hsp, rby_top),
-           Bl.block.same3(Con{i_c2, Ex.Out.xs(gnew)}, n, m2, m3, pc2, kc2, Bl.same3.low(ws3, m2, m3, lw), hb_c2))), Tz.puts.two(Qr.Rule.zo(ru), h, 0n, 0n, hz)))
+           Kq.block(Con{i_c2, Ex.Out.xs(gnew)}, n, m2, m3, pc2, kc2, Kq.low(ws3, m2, m3, lw), hb_c2))), Tz.puts.two(Qr.Rule.zo(ru), h, 0n, 0n, hz)))
   step5.of_cells(ru, Nat.add(Ex.Exp.budget(x), Ex.Exp.budget(y)), 4n, Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(y), 6n)),
     n, top, ws, Nt.Mem.put([wx, wy], ws, h), Con{Nt.Wd.adr{h}, gs_rest}, Con{Nt.Wd.adr{Nat.add(2n, h)}, gs_rest}, pg,
     vs, Nt.Wds.snoc(vs, Nt.Wd.ptr{ct, Nt.Cell.is_data(ct, [wx, wy]), h, True{}}),
@@ -4759,7 +4761,7 @@ def ExpsNeedRes(+ru: Qr.Rule, es: List<&2, Nt.Exp>, vals: List<&2, Nt.Wd>, +t_lo
   +pc_end = Ex.JumpTarget(pc, Cd.Out.count(Cd.Exps.need(es, t_loc, r)), Cd.Out.count(r))
   Sigma<&2, &2, Nat, k => Sigma<&2, &2, Mm.Buffers, m2 => Sigma<&2, &2, U32, kc2 =>
     K.P2(L.Le(k, Own.ExpsNeedBudget(es)),
-      K.P2(Bl.Same3(m, m2),
+      K.P2(Kq.Same3(m, m2),
         K.P2(Ex.SameMem(sp, top, bank, m, m2),
           K.P2(Ex.SameRegs(m, m2),
             K.P2(Ex.KeepBelow(t_loc, m, m2, fp),
@@ -4774,7 +4776,7 @@ def exps.need.all.join(+ru: Qr.Rule, +e: Nt.Exp, +er: List<&2, Nt.Exp>, +w: Nt.W
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +c: Md.Cfg, +k1: Nat, +m: Mm.Buffers, +m1: Mm.Buffers, +pc: U32, +pc1: U32, +acc: U32,
   +io: Sp.Streams, +most: U32,
-  +xl: U32, +xh: U32, +hk1: L.Le(k1, Ex.Exp.budget(e)), +s3_1: Bl.Same3(m, m1),
+  +xl: U32, +xh: U32, +hk1: L.Le(k1, Ex.Exp.budget(e)), +s3_1: Kq.Same3(m, m1),
   +sm1: Ex.SameMem(Fr.Depth(cs), top, bank, m, m1), +sr1: Ex.SameRegs(m, m1),
   +kb1: Ex.KeepBelow(t_loc, m, m1, Fr.Fp(Fr.Depth(cs), top, bank)),
   +htu: Li.Le(t_loc, Cd.Exp.next(e, False{}, t_loc)), +hut: Li.Le(Cd.Exp.next(e, False{}, t_loc), top),
@@ -4801,7 +4803,7 @@ def exps.need.all.join(+ru: Qr.Rule, +e: Nt.Exp, +er: List<&2, Nt.Exp>, +w: Nt.W
   +rmx2 = Exq.ref.match.keep_below(ru, Cd.Exp.ref(e, False{}, t_loc), n, m1, m2, fp, u, xl, xh, Ex.same_mem.s1(sp, top, bank, m1, m2, sm2), sr2, kb2, rbx, rmx1)
   (Nat.add(k1, k2), (m2, (kc2,
     (Ct.le.add(k1, Ex.Exp.budget(e), k2, Own.ExpsNeedBudget(er), hk1, hk2),
-     (Bf.trans(3, m2, m1, m, s3_2, s3_1),
+     (Kq.trans(m2, m1, m, s3_2, s3_1),
       (Ex.same_mem.trans(sp, top, bank, m, m1, m2, sm1, sm2),
        (Ex.same_regs.trans(m, m1, m2, sr1, sr2),
         (Ex.keep.below.trans(t_loc, m, m1, m2, fp, kb1, Ex.keep.below.mono(t_loc, u, m1, m2, fp, htu, kb2)),
@@ -4860,7 +4862,7 @@ def exps.need.all(+ru: Qr.Rule, es: List<&2, Nt.Exp>, vals: List<&2, Nt.Wd>, +t_
       +sp = Fr.Depth(cs)
       +fp = Fr.Fp(sp, top, bank)
       +two = U32.from_nat(Nat.double(top))
-      (0n, (m, (kc, ({==}, ({==}, (Ex.same_mem.refl(sp, top, bank, m), (Ex.same_regs.refl(m), (Ex.keep.refl(t_loc, m, fp),
+      (0n, (m, (kc, ({==}, (Kq.refl(m), (Ex.same_mem.refl(sp, top, bank, m), (Ex.same_regs.refl(m), (Ex.keep.refl(t_loc, m, fp),
         (hsi, (hto, (Unit{},
           ((%Equal.sym(U32, Ex.JumpTarget(pc, Cd.Out.count(r), Cd.Out.count(r)), pc, Ex.jump.refl(pc, Cd.Out.count(r))) : Bl.Block(Ex.Out.xs(r), n, m, _, kc); hb0),
            (%Equal.sym(U32, Ex.JumpTarget(pc, Cd.Out.count(r), Cd.Out.count(r)), pc, Ex.jump.refl(pc, Cd.Out.count(r))) : Sp.At(c, m, _, U32.from_nat(fp), U32.from_nat(Fr.Alt(sp, top, bank)), U32.from_nat(sp), two, acc, io); at)))))))))))))
@@ -4913,13 +4915,13 @@ def fields.ins.build.cons2(+ru: Qr.Rule, +two: U32, +e1: Nt.Exp, +e2: Nt.Exp, +e
     ((%Ce.u32.add.mul4(pc, Ce.FieldsSteps(wr)) : Bl.Block(Ex.Out.xs(r), n, m0, _, kc_end); hbr_end),
      (Own.InsE(r1, r2, pc, kc), (l1, (h1, (l2, (h2, (hr1, (hr2,
        (+m1 => +s3_01 => +sa6_01 => +ws1 => +m2 => +lw =>
-          +s3_02 = Bf.trans(3, m2, m1, m0, Bl.same3.low(ws1, m1, m2, lw), s3_01)
+          +s3_02 = Kq.trans(m2, m1, m0, Kq.low(ws1, m1, m2, lw), s3_01)
           +sa6_02 = Ce.same_above6.trans(m0, m1, m2, sa6_01, Ce.same_above6.low(ws1, m1, m2, lw))
           (%Ex.number.k(n, U32.from_nat(i)) : Mt.Ins(two, Qr.Rule.zo(ru), m2, pc, U32.from_nat(fp), 60, Own.InsE(r1, r2, pc, kc), _, l1, h1, l2, h2);
            decode.ins.two(ru, two, Ma.Op.cell_two{}, r1, r2, Cd.Word32.k{U32.from_nat(i)}, Ex.Out.xs(rf), n, m2, pc, kc, fp, l1, h1, l2, h2, na1, na2, hcomp,
              ref.match.same_above6(ru, r1, n, m0, m2, sp, top, bank, l1, h1, hlv1, hr0, hsp, rb1, sa6_02, rm1),
              ref.match.same_above6(ru, r2, n, m0, m2, sp, top, bank, l2, h2, hlv2, hr0, hsp, rb2, sa6_02, rm2), Ex.ref.may(two, r1, m0, top, sp, bank, r40, hr0, hsp, rb1), Ex.ref.may(two, r2, m0, top, sp, bank, r40, hr0, hsp, rb2),
-             Bl.block.same3(Con{ins0, Ex.Out.xs(rf)}, n, m0, m2, pc, kc, s3_02, hb0))),
+             Kq.block(Con{ins0, Ex.Out.xs(rf)}, n, m0, m2, pc, kc, s3_02, hb0))),
         fi_rest))))))))))
 
 def fields.ins.build(+ru: Qr.Rule, +two: U32, es: List<&2, Nt.Exp>, vals: List<&2, Nt.Wd>, +i: Nat, +t_loc: Nat, +r: Cd.Out,
@@ -4946,12 +4948,12 @@ def fields.ins.build(+ru: Qr.Rule, +two: U32, es: List<&2, Nt.Exp>, vals: List<&
         (hbr,
          (Own.InsE(re, Cd.Ref.any{}, pc, kc), (xl, (xh, (Own.InsW0(Ma.Op.cell{}, re, pc, kc), (Own.InsW1(re, pc, kc), (hr,
            +m1 => +s3_01 => +sa6_01 => +ws1 => +m2 => +lw =>
-             +s3_02 = Bf.trans(3, m2, m1, m0, Bl.same3.low(ws1, m1, m2, lw), s3_01)
+             +s3_02 = Kq.trans(m2, m1, m0, Kq.low(ws1, m1, m2, lw), s3_01)
              +sa6_02 = Ce.same_above6.trans(m0, m1, m2, sa6_01, Ce.same_above6.low(ws1, m1, m2, lw))
              (%Ex.number.k(n, U32.from_nat(i)) : Mt.Ins(two, Qr.Rule.zo(ru), m2, pc, U32.from_nat(fp), 59, Own.InsE(re, Cd.Ref.any{}, pc, kc), _, xl, xh, Own.InsW0(Ma.Op.cell{}, re, pc, kc), Own.InsW1(re, pc, kc));
               decode.ins.one(ru, two, Ma.Op.cell{}, re, Cd.Word32.k{U32.from_nat(i)}, Ex.Out.xs(r), n, m2, pc, kc, fp, xl, xh, na, hcomp,
                 ref.match.same_above6(ru, re, n, m0, m2, sp, top, bank, xl, xh, hlv, hr0, hsp, rb_top, sa6_02, rm), Ex.ref.may(two, re, m0, top, sp, bank, r40, hr0, hsp, rb_top),
-                Bl.block.same3(Con{ins0, Ex.Out.xs(r)}, n, m0, m2, pc, kc, s3_02, hb1)))))))))))
+                Kq.block(Con{ins0, Ex.Out.xs(r)}, n, m0, m2, pc, kc, s3_02, hb1)))))))))))
     case Con{+e1, Con{+e2, +er}} Con{+w1, Con{+w2, +wr}} Tuple{+l1, Tuple{+h1, Tuple{hr1, Tuple{+rm1, Tuple{+rb1, Tuple{+hut1, Tuple{+na1, Tuple{+hlv1, Tuple{+l2, Tuple{+h2, Tuple{hr2, Tuple{+rm2, Tuple{+rb2, Tuple{+hut2, Tuple{+na2, Tuple{+hlv2, hro_r}}}}}}}}}}}}}}}} hb0:
       +u = Cd.Exp.next(e1, False{}, t_loc)
       +v = Cd.Exp.next(e2, False{}, u)
@@ -4978,7 +4980,7 @@ def step.cell.gen.fin(+ru: Qr.Rule, +ct: Nt.Cell, +es: List<&2, Nt.Exp>, +vals: 
   +n: Re.Nums, +top: Nat, +ws: List<&2, Nt.Wd>, +h: Nat, +gs_rest: List<&2, Nt.Wd>, +pg: Nat,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +r: Cd.Out, +c: Md.Cfg, +k1: Nat, +m: Mm.Buffers, +m1: Mm.Buffers, +pc1: U32, +io: Sp.Streams, +most: U32,
-  +hk1: L.Le(k1, Own.ExpsNeedBudget(es)), +s3_1: Bl.Same3(m, m1),
+  +hk1: L.Le(k1, Own.ExpsNeedBudget(es)), +s3_1: Kq.Same3(m, m1),
   +elen: {Nv.Wds.length(vals) == List.length(&2, Nt.Exp, es) : Nat},
   +efs: {Ce.FieldsSteps(vals) == Own.FieldsStepsExp(es) : Nat},
   +hvs_top: Li.Le(1n+Nv.Wds.length(vs), top),

@@ -80,7 +80,7 @@ def counted(+two: Nat, +zs: Vs(), +w: Mm.Buffers, +us: Mm.Buffers, +sz: So.Sized
 
 def loaded(g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +bs: Mm.Buffers, +us: Mm.Buffers, +same: Lb.Same3(bs, us), +w64: Gc.Le(wd, N.Lanes.most()), +cn: N.Counted(us), h: B.Code.there(g, fx, bs)) -> N.Loaded(N.Turn{g, fx, s, r, e, wd}, us):
   match g h:
-    case N.Prog{+ps, +n, +y, +top, +two, +ms} Tuple{+pr, Tuple{+tb, +ey}}:
+    case N.Prog{+ps, +n, +y, +top, +two, +ms} Tuple{+pr, Tuple{Tuple{+tb, _}, +ey}}:
       (w64, (Ld.program(fx, ps, n, y, top, two, ms, bs, us, same, pr), (cn, (Ld.table(n, bs, us, same, tb), ey))))
 
 def places(+g: N.Prog, +m: Ca.Words(), +x: S.Space, +e0: Mm.Buffers, +w: Mm.Buffers, +us: Mm.Buffers, +rd: Qu.Rides(N.Prog.two(g), e0, w), +e: {Mm.Buffers.at(w, 1) == Mm.Buffers.at(us, 1) : Mb()}, +h: Ca.Places(g, m, x, e0)) -> Ca.Places(g, m, x, us):
