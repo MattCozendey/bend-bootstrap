@@ -997,6 +997,17 @@ G. WHAT A LANE DID WHEN IT SHOWS ITS CALLS BEHIND A JUMP (src/Targets/Spirv/Buil
        Ends is not a new fact: a shorter way that ends so is always there (LEMMA front of lanes_hops_ends_jump.bend). It stands in Runs since what is said of n steps does not go down to fewer.
     2  Ways.hops.law and Ways.order.law ask for each aim that the run of Native passes Asked (src/Targets/Spirv/Link/proofs/asked.bend): Follows.more says the steps only then (J60). Ways.law keeps its text: it asks for no words, and then Asked holds at once.
     3  Ways.order.law says Flat (lanes_hops_flat.bend, the words of lanes_turns_whole.bend): a helper at the next call has the arrays of the start, or a turn of the way gives up there. It follows from Arrays. Reaches takes the lane l for it.
+O24 Both of src/Targets/Spirv/Build/proofs/lanes_hops.bend, Ways.hops.law, Ways.order.law of lanes_turns_order.bend, Ways.quiet.law of lanes_part_laws.bend (proofs only; the program did not change): number 50.
+   1 Both (so Inside and Jump too)
+       old  Turn.more(ak, us, m): what the turn of the model does beyond its rule
+       new  and Turn.more(ak, us, v): the turn of the lane, on its own buffers v, does it too. MORE IS SAID.
+       Which clauses need that the buffers agree: only Ends, which reads the word 28, and in a helper Sets, which reads the words 32, 34, 36, 38, 42 and 44. All others read the variables and the touched words, and these are the same for both. Shown in lanes_hops_own.bend (LEMMA lane).
+   2 Ways.hops.law, Ways.order.law, Ways.beside.law, Ways.quiet.law: ONE PREMISE MORE
+       new  Alone(ak, Has.host(most)): a helper has no host. Follows.law has the same premise.
+       Why  with a host the words 34 and 38 of the lane may differ from those of the model (Pages.like), and Sets of a helper reads them. Without a host they are the same.
+       True  each use has it by computation: helper is False there (lanes_ways_law, lanes_turns_whole).
+   3 Aims.all of lanes_part_laws.bend: the premise Ad.Asked behind To, as O23 gave it to lanes_hops.bend. lanes_part_call.bend asks for it (Call.asked) and for Alone; nobody uses its LEMMA runs yet.
+O25 Start.law of lanes_hops_law.bend (an inner law, closed in lanes_hops_start.bend): ONE PREMISE MORE, Meets of the first state of the cut with the lane. Begin says too little of the pages of the flat arrays: the words behind their end. The cut gives Meets (LEMMA cut.meets).
 
 H. THE NUMBER OF THE EPOCH (src/Targets/Spirv/Build/proofs). The program did not change.
  H1 N.Body, N.Stop.body, N.Mid.off, N.Halts.body (lanes_now.bend), and L.Body, L.Open.off, L.Open.stop (lanes_lane.bend), Root.quiet (lanes_boots.bend): MORE IS SAID.
