@@ -193,24 +193,24 @@ def question(+w: Fw.Words, +v: Fw.Vals, +two: Nat, +b: Bool, +c: Nat, +yb: Mm.Bu
 # The question fits the program
 # -----------------------------
 
-def Going(+q: U32) -> Data:
-  Gc.Alt({q == 0 : U32}, Gc.Alt({q == 4 : U32}, Gc.Alt({q == 5 : U32}, {q == 6 : U32})))
+def Going(-p: Data, +q: U32) -> Data:
+  Gc.Alt({q == 0 : U32}, Gc.Alt({q == 4 : U32}, Gc.Alt({q == 5 : U32}, Gc.And({q == 6 : U32}, p))))
 
-def going(b: Bool, +s: U32, h: Going(s)) -> Going(Bool.pick(U32, b, 4, s)):
+def going(-p: Data, b: Bool, +s: U32, h: Going(p, s)) -> Going(p, Bool.pick(U32, b, 4, s)):
   match b:
     case True{}:
       Inr{Inl{{==}}}
     case False{}:
       h
 
-def goes.of(w: Fw.Words, v: Fw.Vals, +two: Nat, +b: Bool, +c: Nat, +yb: Mm.Buffers, +cs: Mm.Buffers, +z: Mm.Buffers, +s: U32, +hs: S.Control.is(yb, 0, s), g: Going(s), h: Tells(w, v, two, b, c, yb, cs, z)) -> N.Goes(z):
+def goes.of(-p: Data, w: Fw.Words, v: Fw.Vals, +two: Nat, +b: Bool, +c: Nat, +yb: Mm.Buffers, +cs: Mm.Buffers, +z: Mm.Buffers, +s: U32, +hs: S.Control.is(yb, 0, s), g: Going(p, s), h: Tells(w, v, two, b, c, yb, cs, z)) -> N.Goes(p, z):
   match w v h:
     case Fw.Words{+st, +a3, +a4, +of, +tu, +a14, +a15, +e, +e0, +e1, +f0, +f1, +w0, +w1, +p0, +p1, +fr, +pg, +k, +ls, +cl, +q, +y0, +y1, +y2, +y3, +y4, +y5} Fw.Vals{+m2, +tn, +lf, +ag, +en} Tuple{Tuple{+c0, _}, Tuple{Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{+h0, _}, _}}}}, _}}:
-      (Bool.pick(U32, Ask(st, q), 4, st), (h0, going(Ask(st, q), st, (%ctl.one(yb, 0, s, st, hs, Ob.control(yb, Fw.Links(two), 0, st, c0)) : Going(_); g))))
+      (Bool.pick(U32, Ask(st, q), 4, st), (h0, going(p, Ask(st, q), st, (%ctl.one(yb, 0, s, st, hs, Ob.control(yb, Fw.Links(two), 0, st, c0)) : Going(p, _); g))))
 
-def fit(+w: Fw.Words, +v: Fw.Vals, +two: Nat, +b: Bool, +c: Nat, +a: S.All, +yb: Mm.Buffers, +cs: Mm.Buffers, +z: Mm.Buffers, h: Tells(w, v, two, b, c, yb, cs, z), f: N.Asks.fit(a, yb)) -> N.Asks.fit(a, z):
+def fit(-p: Data, +w: Fw.Words, +v: Fw.Vals, +two: Nat, +b: Bool, +c: Nat, +a: S.All, +yb: Mm.Buffers, +cs: Mm.Buffers, +z: Mm.Buffers, +k2: Stays(two, yb, z, 49n), h: Tells(w, v, two, b, c, yb, cs, z), f: N.Asks.fit(p, two, a, yb)) -> N.Asks.fit(p, two, a, z):
   match f:
     case Inl{Tuple{+s, Tuple{+hs, g}}}:
-      Inl{goes.of(w, v, two, b, c, yb, cs, z, s, hs, g, h)}
-    case Inr{x}:
-      Inr{x}
+      Inl{goes.of(p, w, v, two, b, c, yb, cs, z, s, hs, g, h)}
+    case Inr{Tuple{x, Tuple{+y, Tuple{d, e}}}}:
+      Inr{(x, (y, (stay(two, yb, z, 49n, y, k2, d), e)))}

@@ -110,7 +110,7 @@ def Before(+z: X.Fixed, +t: N.Turn, +a: S.All, +c: Maybe<&2, Nat>, +w: Mm.Buffer
 
 # status 5, and the driver has limits; or the host goes on with the buffers v
 def Works.host.after(+z: X.Fixed, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +a: S.All, +c: Maybe<&2, Nat>, +x: Maybe<&2, Nat>, +n: Nat, +bs: Mm.Buffers) -> Type:
-  Gc.Alt(Gc.And({Sv.Spirv.control(bs, 0) == 5 : U32}, {X.Run.free(X.Fixed.run(z)) == False{} : Bool}), Gc.And({Sv.Spirv.control(bs, 0) == 6 : U32}, Br.Stuck(X.Fixed.g(z), s))) | N.Means(X.Turn.of(z, s, r, e, w), a) & Sigma<Mm.Buffers, v => Gc.And(Answer(Sv.Spirv.control(bs, 0), bs, x, X.Fixed.most(z), v), Before(z, X.Turn.of(z, s, r, e, w), a, c, Mm.Buffers.settle(On.Fresh(v, n))))>
+  Gc.Alt(Gc.And({Sv.Spirv.control(bs, 0) == 5 : U32}, {X.Run.free(X.Fixed.run(z)) == False{} : Bool}), Gc.And({Sv.Spirv.control(bs, 0) == 6 : U32}, N.Stuck(X.Fixed.g(z), s))) | N.Means(X.Turn.of(z, s, r, e, w), a) & Sigma<Mm.Buffers, v => Gc.And(Answer(Sv.Spirv.control(bs, 0), bs, x, X.Fixed.most(z), v), Before(z, X.Turn.of(z, s, r, e, w), a, c, Mm.Buffers.settle(On.Fresh(v, n))))>
 
 def Works.host.goes(+z: X.Fixed, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +a: S.All, +c: Maybe<&2, Nat>, +x: Maybe<&2, Nat>, +n: Nat, +bs: Mm.Buffers) -> Type:
   X.Fixed.fine(z) -> Br.Driver.gives(X.Fixed.driver(z), x) -> Epoch.few(e) -> N.Means(X.Turn.of(z, s, r, e, w), a) -> Gc.And(N.Between(X.Turn.of(z, s, r, e, w), a, Mm.Buffers.settle(bs)), X.Ranked(c, z, X.Turn.of(z, s, r, e, w), a, Mm.Buffers.settle(bs))) -> X.Asked(z, s, Mm.Buffers.settle(bs)) -> Kept(z, Mm.Buffers.settle(bs)) -> Works.host.after(z, s, r, e, w, a, c, x, n, bs)
