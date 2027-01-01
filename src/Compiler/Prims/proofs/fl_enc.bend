@@ -65,9 +65,6 @@ def T.sign(n: Nat, p: Bool & Word(n)) -> Bk.Term:
 def one(-k: List<&2, Word(8n)>, +a: Bk.Term, h: C.Pl(a)) -> C.Pl(Pg.Program.ctor(k, [a])):
   K.and.i(C.plain(a), True{}, h, {==})
 
-def two(-k: List<&2, Word(8n)>, +a: Bk.Term, +b: Bk.Term, h: C.Pl(a), g: C.Pl(b)) -> C.Pl(Pg.Program.ctor(k, [a, b])):
-  K.and.i(C.plain(a), Bool.and(C.plain(b), True{}), h, K.and.i(C.plain(b), True{}, g, {==}))
-
 def three(-k: List<&2, Word(8n)>, +a: Bk.Term, +b: Bk.Term, +c: Bk.Term, h: C.Pl(a), g: C.Pl(b), i: C.Pl(c)) -> C.Pl(Pg.Program.ctor(k, [a, b, c])):
   K.and.i(C.plain(a), Bool.and(C.plain(b), Bool.and(C.plain(c), True{})), h, K.and.i(C.plain(b), Bool.and(C.plain(c), True{}), g, K.and.i(C.plain(c), True{}, i, {==})))
 
@@ -87,13 +84,6 @@ def class(+w: Nat, c: Fl.Float.Class<w>) -> C.Pl(T.class(w, c)):
     case Fl.Float.Class.num{+x}:
       one(Pm.Name.fl_class_num(), T.real(w, x), real(w, x))
 
-def out(+n: Nat, o: Fl.Float.Out<n>) -> C.Pl(T.out(n, o)):
-  match o:
-    case Fl.Float.Out.val{+w}:
-      one(Pm.Name.fl_out_val(), Sp.T.word(n, w), P.word(n, w))
-    case Fl.Float.Out.nan{+b}:
-      one(Pm.Name.fl_out_nan(), Sp.T.bool(b), P.bool(b))
-
 def dir(d: Fl.Float.Dir) -> C.Pl(T.dir(d)):
   match d:
     case Fl.Float.Dir.nearest{}:
@@ -104,13 +94,3 @@ def dir(d: Fl.Float.Dir) -> C.Pl(T.dir(d)):
       {==}
     case Fl.Float.Dir.floor{}:
       {==}
-
-def words(+m: Nat, +n: Nat, p: Word(m) & Word(n)) -> C.Pl(T.words(m, n, p)):
-  match p:
-    case Tuple{+a, +b}:
-      two(Sp.Name.tuple(), Sp.T.word(m, a), Sp.T.word(n, b), P.word(m, a), P.word(n, b))
-
-def sign(+n: Nat, p: Bool & Word(n)) -> C.Pl(T.sign(n, p)):
-  match p:
-    case Tuple{+a, +b}:
-      two(Sp.Name.tuple(), Sp.T.bool(a), Sp.T.word(n, b), P.bool(a), P.word(n, b))

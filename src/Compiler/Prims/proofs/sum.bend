@@ -6,7 +6,6 @@ import ../../../Book/impl.bend as Bk
 import ../../../Program/impl.bend as Pg
 import ../impl.bend as Pm
 import ../spec.bend as Sp
-import ./ctx.bend as C
 import ./walk.bend as W
 import ./expr.bend as E
 import ./good.bend as G
@@ -37,17 +36,6 @@ def six(k: List<&2, Word(8n)>, a: E.X, b: E.X, c: E.X, d: E.X, e: E.X, f: E.X, r
 # the type of the words of m bits
 def word.type(m: Nat) -> Bk.Term:
   Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.Ref{Pm.Name.word()}, Sp.T.nat(m)}
-
-def two.plain(s: Bool, k: Bool) -> {C.plain(B.two(s, k)) == True{} : Bool}:
-  match s k:
-    case False{} False{}:
-      {==}
-    case False{} True{}:
-      {==}
-    case True{} False{}:
-      {==}
-    case True{} True{}:
-      {==}
 
 def I(-ds: List<&2, Bk.Def>, -n: List<&2, Word(8n)>) -> Data:
   G.I2<ds, n, Pm.Prim.word_adc{}, Pm.Prim.bool_full_add{}, Pm.Prim.bool_not{}>

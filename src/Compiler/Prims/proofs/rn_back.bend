@@ -10,7 +10,6 @@ import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as El
 import ../impl.bend as Pm
 import ../spec.bend as Sp
-import ./ctx.bend as C
 import ./kit.bend as K
 import ./rn_name.bend as N
 import ./rn_term.bend as T
@@ -38,52 +37,6 @@ def Args.kept(xs: List<&2, El.Arg>) -> Bool:
       True{}
     case Con{El.Arg{_, x}, rest}:
       kept(x) && Args.kept(rest)
-
-# FACT
-def kept.pl(t: Bk.Term, +h: Kp(t)) -> C.Pl(t):
-  match t:
-    case Bk.Term.Lab{_}:
-      {==}
-    case Bk.Term.Tup{Bk.Quan.Q1{}, +a, +b}:
-      K.and.i(C.plain(a), C.plain(b), kept.pl(a, K.and.l(kept(a), kept(b), h)), kept.pl(b, K.and.r(kept(a), kept(b), h)))
-    case Bk.Term.Tup{Bk.Quan.Q0{}, +a, +b}:
-      K.ff(C.Pl(Bk.Term.Tup{Bk.Quan.Q0{}, a, b}), h)
-    case Bk.Term.Tup{Bk.Quan.Q2{}, +a, +b}:
-      K.ff(C.Pl(Bk.Term.Tup{Bk.Quan.Q2{}, a, b}), h)
-    case Bk.Term.Var{+a}:
-      K.ff(C.Pl(Bk.Term.Var{a}), h)
-    case Bk.Term.Ref{+a}:
-      K.ff(C.Pl(Bk.Term.Ref{a}), h)
-    case Bk.Term.Ann{+a, +b}:
-      K.ff(C.Pl(Bk.Term.Ann{a, b}), h)
-    case Bk.Term.Let{+a, +b, +c}:
-      K.ff(C.Pl(Bk.Term.Let{a, b, c}), h)
-    case Bk.Term.Typ{+a}:
-      K.ff(C.Pl(Bk.Term.Typ{a}), h)
-    case Bk.Term.Min{+a, +b}:
-      K.ff(C.Pl(Bk.Term.Min{a, b}), h)
-    case Bk.Term.All{+a, +b, +c}:
-      K.ff(C.Pl(Bk.Term.All{a, b, c}), h)
-    case Bk.Term.Lam{+a, +b}:
-      K.ff(C.Pl(Bk.Term.Lam{a, b}), h)
-    case Bk.Term.App{+a, +b, +c}:
-      K.ff(C.Pl(Bk.Term.App{a, b, c}), h)
-    case Bk.Term.Sig{+a, +b, +c}:
-      K.ff(C.Pl(Bk.Term.Sig{a, b, c}), h)
-    case Bk.Term.Prj{+a}:
-      K.ff(C.Pl(Bk.Term.Prj{a}), h)
-    case Bk.Term.Enu{+a}:
-      K.ff(C.Pl(Bk.Term.Enu{a}), h)
-    case Bk.Term.Mat{+a, +b, +c}:
-      K.ff(C.Pl(Bk.Term.Mat{a, b, c}), h)
-    case Bk.Term.Efq{}:
-      K.ff(C.Pl(Bk.Term.Efq{}), h)
-    case Bk.Term.Eql{+a, +b, +c}:
-      K.ff(C.Pl(Bk.Term.Eql{a, b, c}), h)
-    case Bk.Term.Rfl{}:
-      K.ff(C.Pl(Bk.Term.Rfl{}), h)
-    case Bk.Term.Rwt{+a, +b, +c}:
-      K.ff(C.Pl(Bk.Term.Rwt{a, b, c}), h)
 
 # FACT
 def kept.ren(+r: Pm.Ren, +h: N.Ok(r), t: Bk.Term, +hk: Kp(t)) -> {Pm.Term.ren(r, t) == t : Bk.Term}:

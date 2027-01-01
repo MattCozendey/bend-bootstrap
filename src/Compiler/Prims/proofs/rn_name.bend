@@ -104,13 +104,6 @@ def tail.of(+x: List<&2, Word(8n)>, +as: List<&2, List<&2, Word(8n)>>, +y: List<
 # Ren.at
 # ------
 
-def at.x(b2: Bool, -x: List<&2, Word(8n)>, -y: List<&2, Word(8n)>, -g: List<&2, Word(8n)>) -> {Pm.Ren.at(True{}, b2, x, y, g) == y : List<&2, Word(8n)>}:
-  match b2:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
 def at.go(b1: Bool, b2: Bool, -x: List<&2, Word(8n)>, -y: List<&2, Word(8n)>, -g: List<&2, Word(8n)>, e1: {b1 == False{} : Bool}, e2: {b2 == False{} : Bool}) -> {Pm.Ren.at(b1, b2, x, y, g) == g : List<&2, Word(8n)>}:
   match b1 b2:
     case False{} False{}:
