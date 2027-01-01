@@ -38,7 +38,10 @@ OPEN, a text of the state says too little: GAP 3, the entries and the word Join 
 PREMISES
   OTHER   Rows of lanes_stay_all.bend, the open laws of one lane: lanes_call_rows.bend (2 found, 0 refused) makes L.Turn.copies and Call.law from it
   OPEN    Nl.May.copies, from Next.may.law with its new text
-  MINE    none
+  MINE    Next.may.law whole, from two premises: lanes_near_open.bend (19 found, 0 refused) with lanes_near_takes.bend (18 found, 0 refused)
+            Takes.law (lanes_near_takes.bend)   the turn of the first lane on its way: it runs on the slice, both frames are in their places, and the instruction does what a step of the machine does
+            Stop.law (lanes_near_open.bend)     the same and the clause Ents, for the first lane in a stop. Ents there needs GAP 3
+          The entries on the way are proven: lanes_near_ents.bend (24 found, 0 refused)
 
 CLOSED with gap 1: 2 laws. Behind.law (no premise), and Call.law but for the premises OTHER.
 Closed without it: the closed state lanes_arrives_real.bend.
