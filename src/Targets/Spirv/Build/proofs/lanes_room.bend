@@ -60,14 +60,22 @@ def Holds(+v: Mm.Buffers, +e: Nat) -> Data:
 def Counts(+n: Lr.Nums, +v: Mm.Buffers, +s: S.Space) -> Data:
   Hp.Ex(Nat, a => Hp.Ex(Nat, x => Gc.And(Ls.Has(n, Nt.Wd.num{a}, v, 1, Nat.sub(S.Space.watch(s, 0n), 1n)), Ls.Has(n, Nt.Wd.num{x}, v, 1, S.Space.watch(s, 958n)))))
 
-# v is the view of the lane l, whose space the state says as s
-def Moved(+g: N.Prog, +l: Nat, +s: S.Space, +v: Mm.Buffers) -> Data:
-  Hp.Ex(Nat, e => Hp.Ex(Nt.Wd, nx => Gc.And(Gc.And(Ends(l, s, e), Gc.And(Mg.Paged(N.Prog.layout(g), Go.Space.regs(Grown(s, e, nx))), Holds(v, e))), Gc.And(N.Space.idle(N.Prog.nums(g), v, Grown(s, e, nx)), Counts(N.Prog.nums(g), v, s)))))
+# what only the first lane has
+def First.has(l: Nat, C: Data) -> Data:
+  match l:
+    case 0n:
+      C
+    case 1n+_:
+      Unit
 
-# LAW, open: an invariant of the walk of a call (N.Since). The lane works for an offer: no other lane gives work back
+# v is the view of the lane l, whose space the state says as s. The end of a helper does not move, so its pages are those of the state
+def Moved(+g: N.Prog, +l: Nat, +s: S.Space, +v: Mm.Buffers) -> Data:
+  Hp.Ex(Nat, e => Hp.Ex(Nt.Wd, nx => Gc.And(Gc.And(Ends(l, s, e), Gc.And(First.has(l, Mg.Paged(N.Prog.layout(g), Go.Space.regs(Grown(s, e, nx)))), Holds(v, e))), Gc.And(N.Space.idle(N.Prog.nums(g), v, Grown(s, e, nx)), Counts(N.Prog.nums(g), v, s)))))
+
+# LAW, open: an invariant of the walk of a call (N.Since). The lane works for an offer: no other lane gives work back. What the state says of the memory is for the first lane: in the turn of a helper the first lane can have begun the next epoch
 def Room.law() -> Type:
   @+g: N.Prog -> @+q: Ss.Fix -> @+i: Maybe<&2, N.Far> -> @+l: Nat -> @+o: S.Own -> @+c: Ss.Call -> @+es: List<&2, S.Entry> -> @+cs: S.Cells -> @+s: S.Space -> @+bs: Mm.Buffers -> @+v: Mm.Buffers -> @+mo: U32 -> @+ck: Maybe<&2, Ss.Call> ->
-    S.Cells.fine(N.Prog.layout(g), cs) -> N.Spaces.order(N.Cells.lanes(cs), N.Prog.layout(g)) -> N.Cells.real(N.Prog.layout(g), bs, cs) -> N.Memory.now(g, q, cs, bs, mo, ck) -> S.View.of(bs, l, N.Prog.two(g), v) -> Ap.Of(N.Cells.lanes(cs), l, s) -> N.Lane.goes.far(i, g, l, Some{o}, c, es, cs, s, v) -> Moved(g, l, s, v)
+    S.Cells.fine(N.Prog.layout(g), cs) -> N.Spaces.order(N.Cells.lanes(cs), N.Prog.layout(g)) -> N.Cells.real(N.Prog.layout(g), bs, cs) -> First.has(l, N.Memory.now(g, q, cs, bs, mo, ck)) -> S.View.of(bs, l, N.Prog.two(g), v) -> Ap.Of(N.Cells.lanes(cs), l, s) -> N.Lane.goes.far(i, g, l, Some{o}, c, es, cs, s, v) -> Moved(g, l, s, v)
 
 # The cells
 # ---------
