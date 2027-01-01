@@ -183,6 +183,13 @@ def code.at(l: Nat, +o: Ow.Own, +sh: Ck.Spans(), +fk: Ri.Forks(), +mk: Bool, +m:
 # The end
 # -------
 
+def Ad() -> Data:
+  Sv.Ad
+
+# the word of the value k, at j
+def Value(+k: Fl.Val, +j: Sv.Ad) -> Nt.Wd:
+  Sv.Val.word(k, j)
+
 # the function that waits has no mark
 def Free(f: Maybe<&2, Fl.Val>) -> Data:
   match f:
