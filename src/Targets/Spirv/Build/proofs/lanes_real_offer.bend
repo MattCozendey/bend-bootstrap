@@ -1055,10 +1055,10 @@ def works() -> N.Works.now(Turn(), All(), Bs()):
 # -----------------------------------------
 
 def one.call() -> S.Task.fine(Sn.Bs(), Sn.Start(), Task()):
-  ((0n, {==}), ({==}, ({==}, ((Sn.fine.off(), (Nil{}, {==})), Unit{}))))
+  ((0n, {==}), (({==}, {==}), ({==}, ((Sn.fine.off(), (Nil{}, {==})), Unit{}))))
 
 def offered() -> S.All.fine(Sn.Bs(), Sn.Start(), S.All{[Task()], Nil{}, None{}}):
-  Mo.offer()(Sn.Bs(), Sn.Start(), Nil{}, None{}, S.Hand.runs{0n}, S.Point.call{Sn.Call.a()}, Nil{}, Nil{}, Nil{}, None{}, Id(), Sn.Off(), S.Phase.given{}, Nil{}, P.back.of(Sn.Bs(), Sn.Start(), Sn.Call.a(), ((0n, {==}), {==})), {==}, one.call())
+  Mo.offer()(Sn.Bs(), Sn.Start(), Nil{}, None{}, S.Hand.runs{0n}, S.Point.call{Sn.Call.a()}, Nil{}, Nil{}, Nil{}, None{}, Id(), Sn.Off(), S.Phase.given{}, Nil{}, P.back.of(Sn.Bs(), Sn.Start(), Sn.Call.a(), ((0n, {==}), ({==}, {==}))), {==}, one.call())
 
 def taken() -> S.All.fine(Sn.Bs(), Sn.Start(), S.All{Tasks(), Nil{}, None{}}):
   Mo.add()(Sn.Bs(), Sn.Start(), Task(), Nil{}, Nil{}, None{}, Id(), Sn.Off(), Nil{}, 1n, offered(), Inl{{==}}, Ts.new()(Sn.Bs(), Sn.Start(), None{}, S.Hand.runs{0n}, S.Point.call{Sn.Call.a()}, Nil{}, Nil{}, Id(), Sn.Off(), S.Phase.given{}, Nil{}, 1n, {==}, one.call()), {==}, {==})
