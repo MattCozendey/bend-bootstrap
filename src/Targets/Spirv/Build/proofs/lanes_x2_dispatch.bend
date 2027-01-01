@@ -39,6 +39,7 @@ import ./lanes_x2_two.bend as Tw
 import ./lanes_x2_early.bend as Ey
 import ./lanes_x2_word.bend as Wo
 import ./lanes_x2_firsts.bend as Jo
+import ./lanes_x2_code.bend as Xc
 
 def MU() -> Data:
   Maybe<&2, U32>
@@ -140,13 +141,13 @@ def counts(left: Maybe<&2, Nat>, +c: Maybe<&2, Nat>, +o: B.Says, +z: X.Fixed, +s
 def Ran(+z: X.Fixed, +b: Bool, +c: Maybe<&2, Nat>, +p: Nat, +o: B.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers) -> Type:
   Sigma<Nat, k => X.Under(c, p, k) & Tw.Out(z, b, k, o, s, xs, m, cs)>
 
-def ran(+z: X.Fixed, +b: Bool, +c: Maybe<&2, Nat>, +p: Nat, +o: B.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, +n: U32, uses: @+i: Nat -> Ca.Uses(i, X.Fixed.g(z), s), +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +le: Gc.Le(1n+U32.to_nat(n), m), r2: S.Control.is(cs, 2, n),
+def ran(+z: X.Fixed, +b: Bool, +c: Maybe<&2, Nat>, +p: Nat, +o: B.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, +n: U32, uses: @+i: Nat -> Ca.Uses(i, X.Fixed.g(z), s), +co: B.Code.there(X.Fixed.g(z), X.Fixed.x(z), cs), +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +le: Gc.Le(1n+U32.to_nat(n), m), r2: S.Control.is(cs, 2, n),
   r4: {Me.Read(cs, 3, 4) == Some{Gr.U(N.Prog.two(X.Fixed.g(z)))} : MU()}, h: X.Middle(True{}, b, c, p, z, o, s, xs, cs)) -> Ran(z, b, c, p, o, s, xs, m, cs):
   match uses h:
     case fu Inl{Tuple{+k, Tuple{u, Inl{Tuple{+wd, x}}}}}:
-      (k, (u, Tw.way(z, b, k, o, s, xs, m, cs, n, fu, fw, le, r2, r4, wd, x)))
+      (k, (u, Tw.way(z, b, k, o, s, xs, m, cs, n, fu, co, fw, le, r2, r4, wd, x)))
     case fu Inl{Tuple{+k, Tuple{u, Inr{x}}}}:
-      (k, (u, Ey.early(z, b, k, o, s, xs, m, cs, n, fu, fw, le, r2, r4, x)))
+      (k, (u, Ey.early(z, b, k, o, s, xs, m, cs, n, fu, co, fw, le, r2, r4, x)))
     case fu Inr{Tuple{Tuple{u, +has}, x}}:
       (0n, (u, Tw.behind(z, b, 0n, o, s, xs, m, cs, n, fu(m), fw, le, r2, r4, has, x)))
 
@@ -197,7 +198,7 @@ def runs(+z: X.Fixed, +o: B.Says, +c: Maybe<&2, Nat>, +t: Nat, +n: Nat, +us: X.B
 def law.of(+z: X.Fixed, +o: B.Says, +c: Maybe<&2, Nat>, +t: Nat, +n: Nat, +us: X.Bs(), +asked: X.Bs(), +k: F.Fn(), +j: T.Bytes(), +s: Fl.Step, +xs: X.Bs(), +qs: X.Bs(), +odd: Bool, +e: U32, +w0: Nat, +left: Maybe<&2, Nat>, +order: List<&2, Nat>, +ts: X.Rounds(), +gs: X.Grows(), +bs: Mm.Buffers, uses: Uses.law(), h: X.Held(True{}, z, X.Pos{X.Place.first{o, c}, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, left}, On.Fresh(bs, Sv.Spirv.turn(ts)))) -> X.Dispatched(z, X.Pos{X.Place.first{o, c}, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, left}, order, ts, gs, X.Goes(z, X.Pos{X.Place.first{o, c}, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, left}, order, ts, gs, bs)):
   ((+m, (+b, (+lk, (+cd, (+n1, (+hs, (+cm, f))))))), (+wh, (+fi, ((+few, +zero), +ct)))) = h
   +t1 = O.Turns(ts)
-  runs(z, o, c, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, left, order, ts, gs, bs, b, n1, hs, m, wh, fi, few, ct, zero, cd, cm, lk, ran(z, b, c, X.Less(X.Way.steps(hs), n1), o, s, xs, 1n+t1, Md.Ready(m, t1), U32.from_nat(t1), uses(z)(s)(Sn.legal(z, X.Pos{X.Place.first{o, c}, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, left}, fi, wh)), Wo.fits(z, fi), Na.bits.le(t1), Wo.turns(bs, ts, b, m, lk), Wo.two(z, m, t1, fi, cd), f(t1)))
+  runs(z, o, c, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, left, order, ts, gs, bs, b, n1, hs, m, wh, fi, few, ct, zero, cd, cm, lk, ran(z, b, c, X.Less(X.Way.steps(hs), n1), o, s, xs, 1n+t1, Md.Ready(m, t1), U32.from_nat(t1), uses(z)(s)(Sn.legal(z, X.Pos{X.Place.first{o, c}, t, n, us, asked, k, j, s, xs, qs, odd, e, w0, left}, fi, wh)), Xc.there(z, Md.Ready(m, t1), fi, Wo.coded(z, m, t1, cd)), Wo.fits(z, fi), Na.bits.le(t1), Wo.turns(bs, ts, b, m, lk), Wo.two(z, m, t1, fi, cd), f(t1)))
 
 # LAW
 def first(uses: Uses.law()) -> Jo.First.law():

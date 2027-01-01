@@ -253,10 +253,10 @@ def Works(+m: Nat, +cs: Mm.Buffers) -> Mst():
 def Ends(+k: Nat, +d: B.Driver, +o: B.Says, +g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +r: U32, +w: Nat, +xs: Md.Bytes(), +m: Nat, +cs: Mm.Buffers) -> Type:
   Sigma<B.Vars(), ws => Sigma<Mm.Buffers, u => Gc.And({Run(m, cs) == Some{Me.St{ws, u}} : Mst()}, Fr.Tail(N.Prog.two(g), cs, u)) & Sigma<Nat, j => Gc.Le(1n+j, k) & Sh.Asked(j, d, o, g, fx, s, r, w, xs, u)>>>
 
-# the lane is at a call, or behind one, with i turns after the next one, and n passes of the loop. v: its view. It wrote no word of control behind its machine, in no slice (Tail)
+# the lane is at a call, or behind one, with i turns after the next one, and n passes of the loop. v: its view. It wrote no word of control behind its machine, in no slice (Tail), and not the program
 def Comes(+o: B.Says, +g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +r: U32, +w: Nat, +m: Nat, +cs: Mm.Buffers) -> Type:
   Sigma<B.Vars(), ws => Sigma<S.Cpu, y => Sigma<Mm.Buffers, v => Sigma<Mm.Buffers, u => Sigma<U32, i => Sigma<Nat, n => Gc.And({Works(m, cs) == Tn.Loop(n, ws, u) : Mst()}, Gc.And(Gc.And(B.Runs(ws, N.Prog.two(g), y, i), Gc.Le(1n+U32.to_nat(i), n)),
-    Gc.And(Gc.And(Gc.And(S.View.of(u, 0n, N.Prog.two(g), v), Fr.Tail(N.Prog.two(g), cs, u)), Gc.And(So.Blank(v, N.Prog.two(g)), A.Rest(g, r, 0, w, u))), Gc.And(B.Memory(v), Gc.And(B.Count.zero(v), Gc.And({o == B.Says.has{} : B.Says}, S.Placed(y))))))) & B.Came(True{}, g, fx, s, y, v)>>>>>>
+    Gc.And(Gc.And(Gc.And(S.View.of(u, 0n, N.Prog.two(g), v), Gc.And(Fr.Tail(N.Prog.two(g), cs, u), {Mm.Buffers.at(v, 3) == Mm.Buffers.at(cs, 3) : MB()})), Gc.And(So.Blank(v, N.Prog.two(g)), A.Rest(g, r, 0, w, u))), Gc.And(B.Memory(v), Gc.And(B.Count.zero(v), Gc.And({o == B.Says.has{} : B.Says}, S.Placed(y))))))) & B.Came(True{}, g, fx, s, y, v)>>>>>>
 
 # A DISPATCH OF THE FIRST MODULE. m: the most passes of the loop. n: the turns after the first one, as the host wrote them
 def First.law() -> Type:
@@ -278,7 +278,7 @@ def big(+two: Nat, +cs: Mm.Buffers, +w: Mm.Buffers, +f: A.Fits(two), h: S.View.o
 def stops.of(+j: Nat, +k: Nat, +d: B.Driver, +o: B.Says, +g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +r: U32, +n0: Nat, +xs: Md.Bytes(), +m: Nat, +cs: Mm.Buffers, +vs: B.Vars(), +v: Mm.Buffers, +ws: B.Vars(), +y: S.Cpu, +w: Mm.Buffers, +cs2: Mm.Buffers, +q: U32, +f: A.Fits(N.Prog.two(g)), +g5: Wrote5(y, w), le: Gc.Le(1n+j, k),
   a: {Md.Load(cs) == Some{Me.St{vs, cs}} : Mst()}, l: {Tn.Loop(m, vs, cs) == Some{Me.St{ws, cs2}} : Mst()}, +st: S.Control.is(w, 0, q), sa: Tn.Same(N.Prog.two(g), v, w), t: Fr.Tail(N.Prog.two(g), cs, cs2), c: B.Count.zero(w), kept: B.Kept(Tn.Asked(q), w), bl: So.Blank(v, N.Prog.two(g)), rs: A.Rest(g, r, 0, n0, cs), mem: B.Memory(v),
   wy: So.Way(j, d, g, fx, s, Tn.Asked(q), o, xs, y, w), h: Ft.Both(N.Prog.two(g), Me.Code.run(Ma.Machine.save(), 0, 0, 0, ws, cs2), cs2, ws, Saves(y, w)), sv: S.Words.both(128n, w, 0, Sl.Slice.links(N.Prog.two(g)), Saves(y, w), 0, Sl.Slice.links(N.Prog.two(g)))) -> Ends(k, d, o, g, fx, s, r, n0, xs, m, cs):
-  (b1, b2) = sa
+  (b1, (b2, _)) = sa
   (+u, (e, (+vw, t2))) = h
   +two = N.Prog.two(g)
   +tl = {Bh.both.trans(Nat.sub(Nat.mul(N.Lanes.most(), Sl.Slice.size(two)), Sl.Slice.links(two)), cs, cs2, u, Sl.Slice.links(two), t, t2) : Fr.Tail(two, cs, u)}
@@ -293,7 +293,12 @@ def links.saves(+two: Nat, +y: S.Cpu, +w: Mm.Buffers, +f: A.Fits(two), +h: Wrote
   +o = Sl.Slice.links(two)
   words(128n, y, w, o, {==}, (%Equal.sym(Nat, Nat.add(o, 128n), Sl.Slice.size(two), K.add.comm(o, 128n)) : S.Yes(Nm.fits(Nu.n32(), _)); A.size.fits(two, f)), h)
 
-def after(+k: Nat, +d: B.Driver, +o: B.Says, +g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +r: U32, +n0: Nat, +xs: Md.Bytes(), +m: Nat, +cs: Mm.Buffers, +vs: B.Vars(), +v: Mm.Buffers, +f: A.Fits(N.Prog.two(g)), +a: {Md.Load(cs) == Some{Me.St{vs, cs}} : Mst()}, bl: So.Blank(v, N.Prog.two(g)), rs: A.Rest(g, r, 0, n0, cs), mem: B.Memory(v),
+# a view of the first lane has the program
+def program(+two: Nat, +cs: Mm.Buffers, +v: Mm.Buffers, h: S.View.of(cs, 0n, two, v)) -> {Mm.Buffers.at(v, 3) == Mm.Buffers.at(cs, 3) : MB()}:
+  (_, (_, (_, (_, c)))) = h
+  c
+
+def after(+k: Nat, +d: B.Driver, +o: B.Says, +g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +r: U32, +n0: Nat, +xs: Md.Bytes(), +m: Nat, +cs: Mm.Buffers, +vs: B.Vars(), +v: Mm.Buffers, +f: A.Fits(N.Prog.two(g)), +v0: S.View.of(cs, 0n, N.Prog.two(g), v), +a: {Md.Load(cs) == Some{Me.St{vs, cs}} : Mst()}, bl: So.Blank(v, N.Prog.two(g)), rs: A.Rest(g, r, 0, n0, cs), mem: B.Memory(v),
   h: Tn.After(k, d, g, fx, s, o, xs, m, vs, v, cs)) -> Either<Ends(k, d, o, g, fx, s, r, n0, xs, m, cs), Comes(o, g, fx, s, r, n0, m, cs)>:
   match h:
     case Inl{Tuple{+ws, Tuple{+y, Tuple{+w, Tuple{+cs2, Tuple{+q, Tuple{+j, Tuple{Tuple{+l, Tuple{Tuple{_, +cpu}, Tuple{+st, Tuple{Tuple{sa, Tuple{+vw, t}}, Tuple{c, Tuple{kept, le}}}}}}, wy}}}}}}}}:
@@ -301,9 +306,9 @@ def after(+k: Nat, +d: B.Driver, +o: B.Says, +g: N.Prog, +fx: Sx.Fix, +s: Fl.Ste
       +g5 = {writes(y, w, big(two, cs2, w, f, vw)) : Wrote5(y, w)}
       +sv = links.saves(two, y, w, f, g5)
       Inl{stops.of(j, k, d, o, g, fx, s, r, n0, xs, m, cs, vs, v, ws, y, w, cs2, q, f, g5, le, a, l, st, sa, t, c, kept, bl, rs, mem, wy, Ft.both(Ma.Machine.save(), two, ws, w, cs2, ws, Saves(y, w), f, {==}, vw, save(y, ws, w, cpu, g5), sv), sv)}
-    case Inr{Tuple{+ws, Tuple{+y, Tuple{+w, Tuple{+cs2, Tuple{+i, Tuple{+n, Tuple{Tuple{+l, Tuple{rn, Tuple{Tuple{Tuple{+b1, b2}, Tuple{+vw, +t}}, Tuple{c, e}}}}, x}}}}}}}}:
+    case Inr{Tuple{+ws, Tuple{+y, Tuple{+w, Tuple{+cs2, Tuple{+i, Tuple{+n, Tuple{Tuple{+l, Tuple{rn, Tuple{Tuple{Tuple{+b1, Tuple{b2, +e3}}, Tuple{+vw, +t}}, Tuple{c, e}}}}, x}}}}}}}}:
       +two = N.Prog.two(g)
-      Inr{(ws, (y, (w, (cs2, (i, (n, (((%Equal.sym(Mst(), Md.Load(cs), Some{Me.St{vs, cs}}, a) : {Me.St.then(_, us => bs => Tn.Loop(m, us, bs)) == Tn.Loop(n, ws, cs2) : Mst()}; l), (rn, (((vw, t), (blank(two, v, w, b1, bl), Fr.rest(g, r, 0, n0, cs, cs2, t, (w, vw), rs))), (memory(v, w, b2, mem), (c, e))))), x)))))))}
+      Inr{(ws, (y, (w, (cs2, (i, (n, (((%Equal.sym(Mst(), Md.Load(cs), Some{Me.St{vs, cs}}, a) : {Me.St.then(_, us => bs => Tn.Loop(m, us, bs)) == Tn.Loop(n, ws, cs2) : Mst()}; l), (rn, (((vw, (t, Equal.trans(MB(), Mm.Buffers.at(w, 3), Mm.Buffers.at(v, 3), Mm.Buffers.at(cs, 3), e3, program(two, cs, v, v0)))), (blank(two, v, w, b1, bl), Fr.rest(g, r, 0, n0, cs, cs2, t, (w, vw), rs))), (memory(v, w, b2, mem), (c, e))))), x)))))))}
 
 def placed(k: Nat, +d: B.Driver, +g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +keep: Bool, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, x: So.Way(k, d, g, fx, s, keep, o, xs, z, v)) -> S.Placed(z) & So.Way(k, d, g, fx, s, keep, o, xs, z, v):
   match k x:
@@ -321,7 +326,7 @@ def goes(+k: Nat, +d: B.Driver, +o: B.Says, +g: N.Prog, +fx: Sx.Fix, +s: Fl.Step
   (p, wy) = x
   +two = N.Prog.two(g)
   +f = {fits(g, r, n0, cs, rs) : A.Fits(two)}
-  after(k, d, o, g, fx, s, r, n0, xs, m, cs, Vs(z, two, n), v, f, start(z, two, n, v, cs, f, vw, sd, p, r2, r4), bl, rs, mem, Tn.turns(k, d, g, fx, s, o, xs, m, n, Vs(z, two, n), z, v, cs, keep, f, le, runs(z, two, n), vw, st, kept, c, wy))
+  after(k, d, o, g, fx, s, r, n0, xs, m, cs, Vs(z, two, n), v, f, vw, start(z, two, n, v, cs, f, vw, sd, p, r2, r4), bl, rs, mem, Tn.turns(k, d, g, fx, s, o, xs, m, n, Vs(z, two, n), z, v, cs, keep, f, le, runs(z, two, n), vw, st, kept, c, wy))
 
 def body(+k: Nat, +d: B.Driver, +o: B.Says, +g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +r: U32, +n0: Nat, +xs: Md.Bytes(), +cs: Mm.Buffers, +n: U32, +m: Nat, +le: Gc.Le(1n+U32.to_nat(n), m), r2: S.Control.is(cs, 2, n), r4: {Me.Read(cs, 3, 4) == Some{Gr.U(N.Prog.two(g))} : Mu()}, h: Sh.Body(k, o, d, g, fx, s, r, 0, n0, xs, cs)) ->
   Either<Ends(k, d, o, g, fx, s, r, n0, xs, m, cs), Comes(o, g, fx, s, r, n0, m, cs)>:

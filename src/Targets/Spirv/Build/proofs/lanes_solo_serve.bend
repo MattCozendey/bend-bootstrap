@@ -75,15 +75,23 @@ def walk(+g: N.Prog, +c: Ss.Call, +m: Ca.Words(), +x: S.Space, +hs: N.Halfs(), +
   (+x0, (+u0, (+k, (+j, (+la, (r, n)))))) = h
   (x0, (u0, (k, (1n+j, (True{}, (r, Br.walk(j, False{}, la, 0n, g, S.Cpu.vars(x0, Gr.U(N.Prog.two(g))), u0, z, e, hs, u, True{}, p, Inl{(st, {==})}, sv, n)))))))
 
-# LEMMA. The question for pages is answered
-def stands(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +w: Mm.Buffers, +u: Mm.Buffers, +fw: A.Fits(N.Prog.two(g)), +p: N.Break.puts(w, u, N.Prog.two(g)), +sv: N.Served(0n, w, u), +st: S.Control.is(w, 0, 4), l: Br.Longer(w, u), +gr: An.Grows(w, u, 1), h: Ca.Stands(g, fx, s, z, w)) -> Ca.Stands(g, fx, s, z, u):
+def stands.walk(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +w: Mm.Buffers, +u: Mm.Buffers, +fw: A.Fits(N.Prog.two(g)), +p: N.Break.puts(w, u, N.Prog.two(g)), +sv: N.Served(0n, w, u), +st: S.Control.is(w, 0, 4), l: Br.Longer(w, u), +gr: An.Grows(w, u, 1), h: Ca.Stands.walk(g, fx, s, z, w)) -> Ca.Stands.walk(g, fx, s, z, u):
   (pl, (+c, (+m, (+x, (+hs, (+e, ((a, (b, (o, k))), +rd))))))) = h
   (pl, (c, (m, (x, (hs, (u, ((a, (b, (places(g, m, x, w, u, l, gr, same.of(g, m, x, e, w, Ri.at(N.Prog.two(g), e, w, rd), o)), walk(g, c, m, x, hs, z, e, u, Ri.breaks(N.Prog.two(g), e, w, u, fw, rd, p), Ri.served(N.Prog.two(g), e, w, u, rd, sv), Ri.high(N.Prog.two(g), e, w, 0n, 4, {==}, {==}, rd, st), k)))), Inl{{==}})))))))
 
-# LEMMA. No question was open
-def stands.quiet(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +w: Mm.Buffers, +u: Mm.Buffers, +fw: A.Fits(N.Prog.two(g)), q: Qu.Rides(N.Prog.two(g), w, u), h: Ca.Stands(g, fx, s, z, w)) -> Ca.Stands(g, fx, s, z, u):
+def quiet.walk(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +w: Mm.Buffers, +u: Mm.Buffers, +fw: A.Fits(N.Prog.two(g)), q: Qu.Rides(N.Prog.two(g), w, u), h: Ca.Stands.walk(g, fx, s, z, w)) -> Ca.Stands.walk(g, fx, s, z, u):
   (pl, (+c, (+m, (+x, (+hs, (+e, (a, rd))))))) = h
   (pl, (c, (m, (x, (hs, (e, (a, Ri.then(N.Prog.two(g), e, w, u, fw, rd, q))))))))
+
+# LEMMA. The question for pages is answered
+def stands(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +w: Mm.Buffers, +u: Mm.Buffers, +fw: A.Fits(N.Prog.two(g)), +p: N.Break.puts(w, u, N.Prog.two(g)), +sv: N.Served(0n, w, u), +st: S.Control.is(w, 0, 4), l: Br.Longer(w, u), +gr: An.Grows(w, u, 1), h: Ca.Stands(g, fx, s, z, w)) -> Ca.Stands(g, fx, s, z, u):
+  (co, x) = h
+  (Ca.there(g, fx, w, u, Ca.host.code(N.Prog.two(g), w, u, p), co), stands.walk(g, fx, s, z, w, u, fw, p, sv, st, l, gr, x))
+
+# LEMMA. No question was open
+def stands.quiet(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +w: Mm.Buffers, +u: Mm.Buffers, +fw: A.Fits(N.Prog.two(g)), +q: Qu.Rides(N.Prog.two(g), w, u), h: Ca.Stands(g, fx, s, z, w)) -> Ca.Stands(g, fx, s, z, u):
+  (co, x) = h
+  (Ca.there(g, fx, w, u, Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(w, 3), Mm.Buffers.at(u, 3), Ca.third.of(w, u, Ri.at(N.Prog.two(g), w, u, q))), co), quiet.walk(g, fx, s, z, w, u, fw, q, x))
 
 # It is a break
 # -------------

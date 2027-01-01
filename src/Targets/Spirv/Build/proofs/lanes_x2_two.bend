@@ -76,23 +76,23 @@ def came.has(+o: Br.Says, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +m: Nat, +cs: Mm.
   (+ws, (+y, (+v, (+u, (+i, (+n, ((e, (a, (c, (d, (f, (+has, p)))))), x))))))) = h
   (has, (ws, (y, (v, (u, (i, (n, ((e, (a, (c, (d, (f, (has, p)))))), x))))))))
 
-def came(+z: X.Fixed, +b: Bool, +k: Nat, +o: Br.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, uses: @+n: Nat -> Ca.Uses(n, X.Fixed.g(z), s), +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +wd: Wide(N.Prog.two(X.Fixed.g(z)), cs),
+def came(+z: X.Fixed, +b: Bool, +k: Nat, +o: Br.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, uses: @+n: Nat -> Ca.Uses(n, X.Fixed.g(z), s), +co: Br.Code.there(X.Fixed.g(z), X.Fixed.x(z), cs), +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +wd: Wide(N.Prog.two(X.Fixed.g(z)), cs),
   h: {o == Br.Says.has{} : Br.Says} & Fs.Comes(o, X.Fixed.g(z), X.Fixed.x(z), s, 0, 1n, m, cs)) -> Out(z, b, k, o, s, xs, m, cs):
   (has, r) = h
-  gives(z, b, k, o, s, xs, m, cs, has, wd, Son.comes(o, X.Fixed.g(z), X.Fixed.x(z), s, 0, 1n, m, cs, uses, fw, r))
+  gives(z, b, k, o, s, xs, m, cs, has, wd, Son.comes(o, X.Fixed.g(z), X.Fixed.x(z), s, 0, 1n, m, cs, uses, co, fw, r))
 
-def way.of(+z: X.Fixed, +b: Bool, +k: Nat, +o: Br.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, uses: @+n: Nat -> Ca.Uses(n, X.Fixed.g(z), s), +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +wd: Wide(N.Prog.two(X.Fixed.g(z)), cs),
+def way.of(+z: X.Fixed, +b: Bool, +k: Nat, +o: Br.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, uses: @+n: Nat -> Ca.Uses(n, X.Fixed.g(z), s), +co: Br.Code.there(X.Fixed.g(z), X.Fixed.x(z), cs), +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +wd: Wide(N.Prog.two(X.Fixed.g(z)), cs),
   h: Either<Fs.Ends(k, X.Fixed.driver(z), o, X.Fixed.g(z), X.Fixed.x(z), s, 0, 1n, xs, m, cs), Fs.Comes(o, X.Fixed.g(z), X.Fixed.x(z), s, 0, 1n, m, cs)>) -> Out(z, b, k, o, s, xs, m, cs):
   match h:
     case Inl{Tuple{+ws, Tuple{+u, Tuple{Tuple{+e, +t}, Tuple{+j, Tuple{le, x}}}}}}:
       (ws, (u, (e, Inl{(j, (le, Inl{(wide(N.Prog.two(X.Fixed.g(z)), cs, u, sizes(m, cs, ws, u, e), t, wd), x)}))})))
     case Inr{c}:
-      came(z, b, k, o, s, xs, m, cs, uses, fw, wd, came.has(o, X.Fixed.g(z), X.Fixed.x(z), s, m, cs, c))
+      came(z, b, k, o, s, xs, m, cs, uses, co, fw, wd, came.has(o, X.Fixed.g(z), X.Fixed.x(z), s, m, cs, c))
 
 # LEMMA. n: the turns after the first one, as the host wrote them
-def way(+z: X.Fixed, +b: Bool, +k: Nat, +o: Br.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, +n: U32, uses: @+i: Nat -> Ca.Uses(i, X.Fixed.g(z), s), +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +le: Gc.Le(1n+U32.to_nat(n), m), r2: S.Control.is(cs, 2, n),
+def way(+z: X.Fixed, +b: Bool, +k: Nat, +o: Br.Says, +s: Fl.Step, +xs: X.Bs(), +m: Nat, +cs: Mm.Buffers, +n: U32, uses: @+i: Nat -> Ca.Uses(i, X.Fixed.g(z), s), +co: Br.Code.there(X.Fixed.g(z), X.Fixed.x(z), cs), +fw: A.Fits(N.Prog.two(X.Fixed.g(z))), +le: Gc.Le(1n+U32.to_nat(n), m), r2: S.Control.is(cs, 2, n),
   r4: {Me.Read(cs, 3, 4) == Some{Gr.U(N.Prog.two(X.Fixed.g(z)))} : MU()}, +wd: Wide(N.Prog.two(X.Fixed.g(z)), cs), h: Sh.Body(k, o, X.Fixed.driver(z), X.Fixed.g(z), X.Fixed.x(z), s, 0, 0, 1n, xs, cs)) -> Out(z, b, k, o, s, xs, m, cs):
-  way.of(z, b, k, o, s, xs, m, cs, uses, fw, wd, Fs.first()(k)(X.Fixed.driver(z))(o)(X.Fixed.g(z))(X.Fixed.x(z))(s)(0)(1n)(xs)(cs)(n)(m)(le)(r2)(r4)(h))
+  way.of(z, b, k, o, s, xs, m, cs, uses, co, fw, wd, Fs.first()(k)(X.Fixed.driver(z))(o)(X.Fixed.g(z))(X.Fixed.x(z))(s)(0)(1n)(xs)(cs)(n)(m)(le)(r2)(r4)(h))
 
 # control is as before the dispatch, for the module of many lanes, when u0 is from some time in it, and its word Ca.Wide was the one of cs
 def unused(+b: Bool, +g: N.Prog, +cs: Mm.Buffers, +u: Mm.Buffers, +e: {W.Size(u, 0) == W.Size(cs, 0) : MU()}, +t: Fr.Tail(N.Prog.two(g), cs, u), +wi: Ca.Wide(cs, u), h: X.Unused(b, g, cs)) -> X.Unused(b, g, u):

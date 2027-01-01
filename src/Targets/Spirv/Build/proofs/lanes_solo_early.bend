@@ -34,7 +34,7 @@ def Mst() -> Data:
   Maybe<&2, Me.St>
 
 def Same(+two: Nat, +u: Mm.Buffers, +w: Mm.Buffers) -> Data:
-  Gc.And(So.Behind.same(two, u, w), {Mz.Sizes(w) == Mz.Sizes(u) : Tr.Tree<U32>})
+  Gc.And(So.Behind.same(two, u, w), Tn.Like(u, w))
 
 # The loop on cs is over, with the status q, and a shorter Early goes on from cs2
 def Halted(+k: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +o: B.Says, +xs: Md.Bytes(), +m: Nat, +vs: B.Vars(), +cs: Mm.Buffers) -> Type:
@@ -60,7 +60,7 @@ def After(+k: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +o: B.Say
 # ----------
 
 def size(+two: Nat, +u: Mm.Buffers, +w: Mm.Buffers, h: Same(two, u, w)) -> {W.Size(w, 0) == W.Size(u, 0) : Maybe<&2, U32>}:
-  (_, e) = h
+  (_, (e, _)) = h
   Equal.trans(Maybe<&2, U32>, W.Size(w, 0), Tr.Tree.get(U32, Mz.Sizes(w), 0), W.Size(u, 0), Equal.sym(Maybe<&2, U32>, Tr.Tree.get(U32, Mz.Sizes(w), 0), W.Size(w, 0), Mz.size.at(w, 0)),
     Equal.trans(Maybe<&2, U32>, Tr.Tree.get(U32, Mz.Sizes(w), 0), Tr.Tree.get(U32, Mz.Sizes(u), 0), W.Size(u, 0), Equal.cong(Tr.Tree<U32>, Maybe<&2, U32>, t => Tr.Tree.get(U32, t, 0), Mz.Sizes(w), Mz.Sizes(u), e), Mz.size.at(u, 0)))
 
@@ -68,17 +68,17 @@ def same.then(+two: Nat, +u: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +a: Sam
   ((+n, (+sn, a1)), +a2) = a
   ((+k, (+sk, b1)), +b2) = b
   +e : {k == n : U32} = K.some.inj(U32, k, n, Equal.trans(Maybe<&2, U32>, Some{k}, W.Size(v, 0), Some{n}, Equal.sym(Maybe<&2, U32>, W.Size(v, 0), Some{k}, sk), Equal.trans(Maybe<&2, U32>, W.Size(v, 0), W.Size(u, 0), Some{n}, size(two, u, v, a), sn)))
-  ((n, (sn, Bh.both.trans(Nat.sub(U32.to_nat(n), Sl.Slice.links(two)), u, v, w, Sl.Slice.links(two), a1, (%e : S.Words.both(Nat.sub(U32.to_nat(_), Sl.Slice.links(two)), v, 0, Sl.Slice.links(two), w, 0, Sl.Slice.links(two)); b1)))), Equal.trans(Tr.Tree<U32>, Mz.Sizes(w), Mz.Sizes(v), Mz.Sizes(u), b2, a2))
+  ((n, (sn, Bh.both.trans(Nat.sub(U32.to_nat(n), Sl.Slice.links(two)), u, v, w, Sl.Slice.links(two), a1, (%e : S.Words.both(Nat.sub(U32.to_nat(_), Sl.Slice.links(two)), v, 0, Sl.Slice.links(two), w, 0, Sl.Slice.links(two)); b1)))), Tn.like.then(u, v, w, a2, b2))
 
 def same.turn(+two: Nat, +vs: B.Vars(), +u: Mm.Buffers, +ws: B.Vars(), +w: Mm.Buffers, e: {Tn.Turn(vs, u) == Some{Me.St{ws, w}} : Mst()}, b: So.Behind.same(two, u, w)) -> Same(two, u, w):
-  (b, Tt.sizes(Ma.Turn(), 0, 0, 0, vs, u, Mz.Sizes(u), Me.St{ws, w}, e, {==}))
+  (b, Tn.like.turn(vs, u, ws, w, e))
 
 def Sized(+cs: Mm.Buffers) -> Data:
   Hp.Ex(U32, n => {W.Size(cs, 0) == Some{n} : Maybe<&2, U32>})
 
 def same.refl(+two: Nat, +cs: Mm.Buffers, h: Sized(cs)) -> Same(two, cs, cs):
   (+n, s) = h
-  ((n, (s, Bh.both(Nat.sub(U32.to_nat(n), Sl.Slice.links(two)), cs, 0, Sl.Slice.links(two)))), {==})
+  ((n, (s, Bh.both(Nat.sub(U32.to_nat(n), Sl.Slice.links(two)), cs, 0, Sl.Slice.links(two)))), ({==}, {==}))
 
 def sized.move(+two: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +a: Same(two, u, w), h: Sized(u)) -> Sized(w):
   (+n, s) = h
