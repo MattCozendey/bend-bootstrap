@@ -212,8 +212,8 @@ def leaves(+g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +es: Es(), +q: Nc.Beside
   h: N.Lane.leaves(g, l, own, es, q, fs, id, S.Cells{n, sh, ns, ss}, p, v), h2: @+ks: H.Spots() -> @+m: H.Mem() -> @+t: Mm.Buffers -> Se.Lane.held(l, N.Prog.layout(g), ks, S.Cells{n, sh, ns, ss}, p, m, t, v, N.Prog.two(g)) -> Se.Lane.held(l, N.Prog.layout(g), ks, S.Cells{n2, sh2, ns2, ss2}, p, m, t, x, N.Prog.two(g)), h3: N.Room.rests(N.Prog.nums(g), S.Cells{n, sh, ns, ss}, v, p) -> N.Room.rests(N.Prog.nums(g), S.Cells{n2, sh2, ns2, ss2}, x, p)) ->
   N.Lane.leaves(g, l, own, es, q, fs, id, S.Cells{n2, sh2, ns2, ss2}, p, x):
   match h:
-    case Tuple{+a, Tuple{+u, Tuple{+m, Tuple{+ks, Tuple{b1, Tuple{b2, Tuple{a3, Tuple{a4, Tuple{Tuple{l1, l0}, Tuple{l2, Tuple{Tuple{l3, Tuple{l4, l5}}, Tuple{l6, Tuple{l7, l8}}}}}}}}}}}}}:
+    case Tuple{+a, Tuple{+u, Tuple{+m, Tuple{+ks, Tuple{b1, Tuple{b2, Tuple{a3, Tuple{Tuple{a4, a5}, Tuple{Tuple{l1, l0}, Tuple{l2, Tuple{Tuple{l3, Tuple{l4, l5}}, Tuple{l6, Tuple{l7, l8}}}}}}}}}}}}}:
       +two = N.Prog.two(g)
       +k = Gr.U(Nat.add(S.Own.count(own), 1n+List.length(&2, S.Entry, es)))
-      (a, (u, (m, (ks, (h2(ks)(m)(u)(b1), (right(4n, u, v, x, 0, Nat.add(Sl.Slice.links(two), 96n), e, b2), (stands(a, v, x, e, a3), (jumps(g, l, own, es, q, fs, a, u, m, ks, ns, ss, ns2, ss2, p, a4),
+      (a, (u, (m, (ks, (h2(ks)(m)(u)(b1), (right(4n, u, v, x, 0, Nat.add(Sl.Slice.links(two), 96n), e, b2), (stands(a, v, x, e, a3), ((jumps(g, l, own, es, q, fs, a, u, m, ks, ns, ss, ns2, ss2, p, a4), a5),
         ((link(v, x, two, 17, 4, e, l1), silent.lane(l, two, v, x, e, l0)), (link(v, x, two, 21, 1, e, l2), ((link(v, x, two, 20, k, e, l3), (link(v, x, two, 44, k, e, l4), link(v, x, two, 45, k, e, l5))), (waits(two, own, es, id, v, x, e, l6), (space.regs(N.Prog.nums(g), p, v, x, e, l7), h3(l8))))))))))))))
