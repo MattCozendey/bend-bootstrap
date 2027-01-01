@@ -150,7 +150,7 @@ def goes(+g: N.Prog, +i: Maybe<&2, N.Far>, l: Nat, +own: Maybe<&2, S.Own>, +c: S
 # A lane that collects
 # --------------------
 
-def mode.not(+b: Bool, +r: Q.Host, +two: Nat, +v: Mm.Buffers, +d: Mm.Buffers, +q: Q.Sim(b, r, two, v, d), h: Hp.Ex(U32, m => Gc.And(S.Link.is(v, two, G.At.mode(), m), {U32.is_eq(m, G.Mode.many()) == False{} : Bool}))) -> Hp.Ex(U32, m => Gc.And(S.Link.is(d, two, G.At.mode(), m), {U32.is_eq(m, G.Mode.many()) == False{} : Bool})):
+def mode.not(+b: Bool, +r: Q.Host, +two: Nat, +v: Mm.Buffers, +d: Mm.Buffers, +q: Q.Sim(b, r, two, v, d), h: Hp.Ex(U32, m => Gc.And(S.Link.is(v, two, G.At.mode(), m), {Se.Cap.of(m) == 24n : Nat}))) -> Hp.Ex(U32, m => Gc.And(S.Link.is(d, two, G.At.mode(), m), {Se.Cap.of(m) == 24n : Nat})):
   match h:
     case (+m, (a, e)):
       (m, (Q.link(b, r, two, v, d, 49n, m, q, {==}, {==}, a), e))

@@ -129,17 +129,17 @@ def no.on(xs: Ns(), +ys: Ns(), +id: Nat, a: Fw.No(xs, id), +b: Fw.No(ys, id)) ->
 def Olds(+ds: Es(), +notes: Re.Spots()) -> Data:
   Gc.And(Old(S.Entries.ids(ds), notes), Old(S.Entries.open(ds), notes))
 
-def tells(+l: Nat, +ds: Es(), +ts: Re.Tasks(), +t: N.Turn, +o: Nat, +bs: Mm.Buffers, +said: Ns(), +id: Nat, +x: U32, a: Fw.No(S.Entries.ids(ds), id), b: Fw.No(S.Entries.open(ds), id), h: Gc.Alt(Fw.Said.first(t, o, bs, ts, id, x), Fw.Said.next(ts, said, id))) ->
-  Gc.Alt(Fw.Said.first(t, o, bs, Fake(l, ds, ts), id, x), Fw.Said.next(Fake(l, ds, ts), said, id)):
+def tells(+l: Nat, +ds: Es(), +ts: Re.Tasks(), +t: N.Turn, +o: Nat, +bs: Mm.Buffers, +said: Ns(), +id: Nat, +x: U32, a: Fw.No(S.Entries.ids(ds), id), b: Fw.No(S.Entries.open(ds), id), h: Gc.Alt(Fw.Said.first(t, o, bs, ts, said, id, x), Fw.Said.next(ts, said, id, x))) ->
+  Gc.Alt(Fw.Said.first(t, o, bs, Fake(l, ds, ts), said, id, x), Fw.Said.next(Fake(l, ds, ts), said, id, x)):
   match h:
     case Inl{Tuple{e, Inl{n}}}:
       Inl{(e, Inl{no.on(S.Entries.open(ds), N.Tasks.open(ts), id, b, n)})}
     case Inl{Tuple{e, Inr{k}}}:
       Inl{(e, Inr{k})}
-    case Inr{Inl{s}}:
-      Inr{Inl{s}}
-    case Inr{Inr{n}}:
-      Inr{Inr{no.on(S.Entries.ids(ds), S.Tasks.wants(ts), id, a, n)}}
+    case Inr{Tuple{k, Inl{s}}}:
+      Inr{(k, Inl{s})}
+    case Inr{Tuple{k, Inr{n}}}:
+      Inr{(k, Inr{no.on(S.Entries.ids(ds), S.Tasks.wants(ts), id, a, n)})}
 
 def echo(+l: Nat, +ds: Es(), +ts: Re.Tasks(), +t: N.Turn, +o: Nat, +two: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +notes: Re.Spots(), +said: Ns(), od: Olds(ds, notes), h: N.Echo.now(t, o, two, v, bs, notes, ts, said)) -> N.Echo.now(t, o, two, v, bs, notes, Fake(l, ds, ts), said):
   match od h:

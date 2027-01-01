@@ -118,7 +118,7 @@ def rest.of(+nr: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +ps: H.Spots(), +s0: 
       +cs = {S.Cells{m, shown, notes, ss} : S.Cells}
       +c2 = {Js.Now(m, shown, notes, ss, 1n+j, s2) : S.Cells}
       +sz = {Rr.size.keeps(Re.Zones(g, 1n+j, cs, Nil{}, Nil{}, Nil{}), u, w, 1, kp, {==}) : {W.Size(w, 1) == W.Size(u, 1) : Maybe<&2, U32>}}
-      Of.off()(nr)(g)(q)(s0)(r)(e0)(wd)(j)(Nil{})(Nil{})(Nil{})(cs)(c2)(u)(w)(a)(w0)(p)(k)(c)(hw)(h0)(hr)(Js.step(g, Nil{}, m, shown, notes, ss, 1n+j, s, s2, u, w, hl, ro, of, Js.shift.same(g, q, 1n+j, ck, s, s2, sh), kp, Unit{}, en, mf, f, f2, od, fw))(Unit{})(over(g, 1n+j, u))((Unit{}, (Unit{}, (Unit{}, (Unit{}, Unit{})))))(Rr2.ids(a, cs, no))(Rr2.ids(a, c2, no))(To.new(g, Nil{}, cs, u, w, sz, re, Unit{}, Fz.fits.of(u, w, sz, mf)))(
+      Of.off()(nr)(g)(q)(s0)(r)(e0)(wd)(j)(Nil{})(Nil{})(Nil{})(cs)(c2)(u)(w)(a)(w0)(p)(k)(c)(hw)(h0)(hr)(Js.step(g, Nil{}, m, shown, notes, ss, 1n+j, s, s2, u, w, hl, ro, of, Js.shift.same(g, q, 1n+j, ck, s, s2, sh), kp, Unit{}, en, mf, f, f2, od, fw))(Unit{})(over(g, 1n+j, u))((Unit{}, ((Unit{}, Unit{}), (Unit{}, (Unit{}, Unit{})))))(Rr2.ids(a, cs, no))(Rr2.ids(a, c2, no))(To.new(g, Nil{}, cs, u, w, sz, re, Unit{}, Fz.fits.of(u, w, sz, mf)))(
         (Some{c0}, Js.grows.lane(1n+j, g, q, m, shown, notes, ss, s, s2, Some{c0}, of, shift(g, q, j, ck, c0, s, s2, sh), (c0, {==}))))(Js.alone(1n+j, g, r, m, shown, notes, ss, s2, u))(Inl{{==}})(on)(h)
 
 def rest(+nr: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +ps: H.Spots(), +s0: Fl.Step, +r: U32, +e0: U32, +wd: Nat, +j: Nat, +w0: Nat, +ck: Maybe<&2, Ss.Call>, +c0: Ss.Call, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: Lanes(), +s: S.Space, +s2: S.Space, +u: Mm.Buffers, +w: Mm.Buffers, +a: S.All, +p: U32, +k: U32, +c: U32,
