@@ -185,7 +185,7 @@ def exec(+ru: Qr.Rule, +d: U32, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State,
   +fp = U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank))
   +alt = U32.from_nat(Fr.Alt(Fr.Depth(cs), top, bank))
   +at2 = Qr.going(ru, Sure.Steps(ru, k, c, most), left, two, pc, fp, alt, sp, acc, m2, U32.add(pc, d), fp, alt, sp, acc, m2, b, ts, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most, up,
-    Qr.none.front(ru, 189, two, pc, fp, alt, sp, acc, 0, d, xl, xh, yl, yh, m2, False{}, U32.add(pc, d), fp, alt, sp, acc, d, xl, xh, fp, m2, r, Own.does(two, pc, fp, alt, sp, acc, 0, d, xl, xh, yl, yh, m2), ({==}, {==}), fr, ({==}, {==})))
+    Qr.none.front(ru, 189, two, pc, fp, alt, sp, acc, 0, d, xl, xh, yl, yh, m2, False{}, U32.add(pc, d), fp, alt, sp, acc, d, xl, xh, fp, m2, r, Own.does(two, pc, fp, alt, sp, acc, 0, d, xl, xh, yl, yh, m2), ({==}, {==}), fr, {==}, ({==}, {==})))
   (1n+k, (m2, (kp, (hk, (s3, (s125, (hi2,
     %Equal.sym(Md.Cfg, Sure.Steps(ru, 1n+k, c, most), Sure.Step(ru, Sure.Steps(ru, k, c, most), most), Spq.steps.succ(ru, k, c, most)) :
       Sp.At(_, m2, U32.add(pc, d), fp, alt, sp, two, acc, io);

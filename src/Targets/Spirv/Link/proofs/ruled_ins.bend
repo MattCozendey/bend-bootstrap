@@ -62,8 +62,13 @@ def Forks(nr: Ck.Rule) -> Maybe<&2, List<&2, U32>>:
     case Ck.Rule{_, _, _, _, None{}, _}:
       None{}
 
+# the rule of the turns inside the body of a function: none of them goes to a function at the depth 1
 def Host(+nr: Ck.Rule) -> Qr.Rule:
-  Qr.Rule{Forks(nr), nr}
+  Qr.Rule{Forks(nr), nr, False{}}
+
+# and the rule of the turn that goes there
+def Hop(+nr: Ck.Rule) -> Qr.Rule:
+  Qr.Rule{Forks(nr), nr, True{}}
 
 # the functions of the collector that have a mark, and those that Rt.scan calls, are the ones of the runtime
 def Runs(+fs: List<&2, Nt.Fun>) -> Data:

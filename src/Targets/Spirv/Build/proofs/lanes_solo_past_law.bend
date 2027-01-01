@@ -231,7 +231,7 @@ def turns(+q: U32, +two: Nat, +i: U32, +vs: St.Vs(), +z: S.Cpu, +v: Mm.Buffers, 
   (+fu, (+cz, (+t, (+hr, +hl)))) = rn
   ((run, ((Lg.full.back(ws, Gt.turn.full(vs, v, ws, w, Lg.full.to(vs, fu), run)), (cy, (Wm.two.turn(vs, v, ws, w, Gr.U(two), t, run), St.counts(vs, v, ws, w, i, q, hr, hl, (%s : Sa.Alt(S.Yes(Mst.Nope(_)), Mst.Stopped(ws)); Mst.stops(Gr.U(two), vs, v, ws, w, z0, may, run)), run, Gt.mid(vs, v, Me.St{ws, w}, run))))),
     (s, (St.words(128n, two, f, vs, v, ws, w, run, may, {==}), (St.placed(y, z, q, False{}, vs, ws, Me.Read(w, 0, 3), Me.Read(w, 0, 5), cz, cy, pl, h, (%s : Sa.Alt(S.Yes(Mst.Nope(_)), {Mst.At(ws, Ma.Fp()) == Mst.At(vs, Ma.Fp()) : Mu()}); Msf.stays(Gr.U(two), vs, v, ws, w, z0, may, run))),
-      ((so, St.grows(U32.is_eq(q, 4), q, False{}, Sy.Cpu.fp(y), w, {==}, h)), St.kept(Gr.U(two), vs, v, ws, w, run, may, 52, {==}))))))),
+      ((so, St.grows(U32.is_eq(q, 4), q, False{}, Sy.Cpu.fp(y), w, {==}, h)), (St.kept(Gr.U(two), vs, v, ws, w, run, may, 52, {==}), St.kept(Gr.U(two), vs, v, ws, w, run, may, 5, {==})))))))),
     (St.blind(Gr.U(two), vs, v, may), Inr{sc}))
 
 def may.of(+two: Nat, +i: U32, +vs: St.Vs(), +z: S.Cpu, +v: Mm.Buffers, +ws: St.Vs(), +w: Mm.Buffers, rn: B.Runs(vs, two, z, i), +run: St.Runs(vs, v, ws, w), +us: St.Vs(), fr: Tr.From(two, us, z), mu: S.Yes(Lo.Touches.may(Gr.U(two), T0(us, v)))) -> S.Yes(Lo.Touches.may(Gr.U(two), T0(vs, v))):
