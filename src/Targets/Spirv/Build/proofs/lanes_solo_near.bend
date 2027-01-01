@@ -257,7 +257,7 @@ def Turned(+q: Ck.Rule, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pos
 
 def alone.not(+g: N.Prog, +zh: S.Cpu, +vh: Mm.Buffers, +y: S.Cpu, h: Tu.Alone(g, zh, vh, y), b: Tr.Backs(False{}, N.Prog.two(g), zh, vh)) -> {N.Enters(g, y) == False{} : Bool}:
   match h:
-    case Inl{o}:
+    case Inl{Tuple{+o, _}}:
       o
     case Inr{k}:
       Tr.backs.not({N.Enters(g, y) == False{} : Bool}, N.Prog.two(g), zh, vh, k, b)
