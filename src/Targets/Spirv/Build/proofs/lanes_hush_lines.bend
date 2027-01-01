@@ -1,5 +1,5 @@
-# The end of a lane: the words of the boards of the others
-# ========================================================
+# The start of a lane: the words of the boards of the others
+# ==========================================================
 #
 # N.Lined of every lane stays: no clause of a board speaks of the clock.
 
