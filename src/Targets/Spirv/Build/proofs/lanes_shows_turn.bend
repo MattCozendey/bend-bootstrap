@@ -79,7 +79,7 @@ import ../../Machine/proofs/writes.bend as W
 
 # The word 21 after the save, from the values that the save writes
 def Joins(+join: U32, +ent: U32, +fc: U32, +c: Ssp.Call, +own: Bool, +fs: Ls.Frs()) -> Data:
-  Gc.Alt(Gc.And({join == 1 : U32}, Gc.And(Gc.And({ent == fc : U32}, S.Yes(U32.is_lt(0, ent))), S.Call.enters(c, N.Frames.last(fs, None{})))), Gc.And({join == 0 : U32}, {own == False{} : Bool}))
+  Gc.Alt(Gc.And({join == 1 : U32}, Gc.And(Gc.And({ent == fc : U32}, S.Yes(U32.is_lt(0, ent))), S.Call.enters(c, N.Frames.last(fs, None{})))), Gc.And({join == 0 : U32}, Gc.And({own == False{} : Bool}, N.Call.spares(c, N.Frames.last(fs, None{})))))
 
 def joins(+v: Mm.Buffers, +two: Nat, +join: U32, +ent: U32, +fc: U32, +c: Ssp.Call, +own: Bool, +fs: Ls.Frs(), +l20: S.Link.is(v, two, 20, ent), +l44: S.Link.is(v, two, 44, fc), +l21: S.Link.is(v, two, 21, join), h: Joins(join, ent, fc, c, own, fs)) -> N.Join.now(v, two, c, own, fs):
   match h:
