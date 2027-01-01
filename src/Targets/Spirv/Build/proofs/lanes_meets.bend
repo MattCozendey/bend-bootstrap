@@ -106,15 +106,23 @@ def Here(+g: N.Prog, +x: Ss.Fix, +l: Nat, a: Pose, +z: S.Cpu, +v: Mm.Buffers, +c
     case Pose{+c, +w, +m, +s, +zs}:
       Gc.And({S.Cells.mem(cs) == m : Bl.Words()}, Gc.And(Sy.Watch.holds(zs, S.Cells.mem(cs), S.Space.lay(s), Sy.Cells.shown(cs), S.Space.watch(s, 0n)), Gc.And(Ready(g, x, c, v), Hp.Ex(Bl.Where, p => Hp.Ex(Hp.Eng, e => Hp.Ex(Bl.Words(), ws => Hp.Ex(Ss.Go, o => Gc.And(Gc.And(N.Prog.calls(g, l, c, w, z, v, cs, s), Gc.And({w == N.Call.word(c, ws) : Nt.Wd}, Bl.Where.fine(p, zs))), Tu.Stands(g, x, l, c, z, v, cs, s, p, e, zs, ws, o)))))))))
 
-# The lane is at the call of a: the machine z and the slice u. The memory of a is that of now. hs: the forks that it pushed since the call before, which all wait at this one. The places of others are as they were in cs
-def At(+g: N.Prog, +x: Ss.Fix, +l: Nat, +cs: S.Cells, a: Pose, +z: S.Cpu, +u: Mm.Buffers, +hs: N.Halfs()) -> Data:
+# The lane is at the call of a: the machine z and the slice u. The memory of a is that of now. hs: the forks that it pushed since the call before, which all wait at this one, above k others. The places of others are as they were in cs
+def At(+g: N.Prog, +x: Ss.Fix, +l: Nat, +cs: S.Cells, a: Pose, +z: S.Cpu, +u: Mm.Buffers, +hs: N.Halfs(), +k: Nat) -> Data:
   match a:
     case Pose{+d, +w, +m, +s, +zs}:
-      Gc.And(Bl.Forks.at(hs, N.Prog.nums(g), d, m, w, 0n), Gc.And(N.Stay(N.Lane.others(l, N.Prog.layout(g), cs), m, S.Cells.mem(cs)), Here(g, x, l, Pose{d, w, m, s, zs}, z, u, S.Cells.with(cs, m))))
+      Gc.And(Bl.Forks.at(hs, N.Prog.nums(g), d, m, w, k), Gc.And(N.Stay(N.Lane.others(l, N.Prog.layout(g), cs), m, S.Cells.mem(cs)), Here(g, x, l, Pose{d, w, m, s, zs}, z, u, S.Cells.with(cs, m))))
+
+# k: how many frames the last call before the end of these n blocks left. What the last block pushed is above them
+def Deep(n: Nat, +bs: S.Blocks(), +a: Pose, +k: Nat) -> Data:
+  match n:
+    case 0n:
+      Unit
+    case 1n+(+p):
+      Hp.Ex(Pose, f => Gc.And(Blocks(p, bs, a, f), Gc.And(Gc.Alt({p == 0n : Nat}, {Takes(Pose.call(f)) == False{} : Bool}), {k == Bl.Len(Bl.Call.below(Pose.call(f))) : Nat})))
 
 # after n blocks
 def Next(+n: Nat, +g: N.Prog, +x: Ss.Fix, +l: Nat, +a: Pose, +cs: S.Cells, +d: Pose, +z: S.Cpu, +u: Mm.Buffers, +hs: N.Halfs()) -> Data:
-  Gc.And(Blocks(n, N.Prog.blocks(g), a, d), At(g, x, l, cs, d, z, u, hs))
+  Gc.And(Blocks(n, N.Prog.blocks(g), a, d), Hp.Ex(Nat, k => Gc.And(Deep(n, N.Prog.blocks(g), a, k), At(g, x, l, cs, d, z, u, hs, k))))
 
 # the last of the steps as is a turn by a jump that is sure (b), or not
 def Ended(as: Tr.Acts(), +b: Bool, +two: Nat, +z: S.Cpu, +v: Mm.Buffers) -> Data:
@@ -289,7 +297,7 @@ def with.mem(cs: S.Cells) -> {S.Cells.with(cs, S.Cells.mem(cs)) == cs : S.Cells}
       {==}
 
 # what is so of a lane that came to e since d, whose memory was m, is so since c
-def at.lift(+g: N.Prog, +x: Ss.Fix, +l: Nat, cs: S.Cells, +m: Bl.Words(), e: Pose, +z: S.Cpu, +u: Mm.Buffers, +hs: N.Halfs(), st: N.Stay(N.Lane.others(l, N.Prog.layout(g), cs), m, S.Cells.mem(cs)), h: At(g, x, l, S.Cells.with(cs, m), e, z, u, hs)) -> At(g, x, l, cs, e, z, u, hs):
+def at.lift(+g: N.Prog, +x: Ss.Fix, +l: Nat, cs: S.Cells, +m: Bl.Words(), e: Pose, +z: S.Cpu, +u: Mm.Buffers, +hs: N.Halfs(), +k: Nat, st: N.Stay(N.Lane.others(l, N.Prog.layout(g), cs), m, S.Cells.mem(cs)), h: At(g, x, l, S.Cells.with(cs, m), e, z, u, hs, k)) -> At(g, x, l, cs, e, z, u, hs, k):
   match cs e h:
     case S.Cells{+m0, +shown, +notes, +ss} Pose{+d, +w, +m2, +s, +zs} Tuple{a, Tuple{b, c}}:
       (a, (stay.trans(N.Lane.others(l, N.Prog.layout(g), S.Cells{m0, shown, notes, ss}), m2, m, m0, b, st), c))
@@ -303,6 +311,13 @@ def blocks.con(+n: Nat, +bs: S.Blocks(), +c: Pose, +d: Pose, +e: Pose, +t: {Take
   match h:
     case Tuple{+f, Tuple{Tuple{a, Tuple{s, _}}, Tuple{b, +q}}}:
       (f, ((a, (s, Inr{(%Equal.sym(Pose, f, d, q) : {Takes(Pose.call(_)) == False{} : Bool}; t)})), (b, (%Equal.sym(Pose, f, d, q) : Blocks(n, bs, _, e); k))))
+
+def deep.con(+n: Nat, +bs: S.Blocks(), +c: Pose, +d: Pose, +k: Nat, +t: {Takes(Pose.call(d)) == False{} : Bool}, h: Blocks(1n, bs, c, d), q: Deep(1n+n, bs, d, k)) -> Deep(1n+(1n+n), bs, c, k):
+  match q:
+    case Tuple{+f, Tuple{+b, Tuple{Inl{+e}, j}}}:
+      (f, (blocks.con(n, bs, c, d, f, t, h, b), (Inr{(+b0 = {(%e : Blocks(_, bs, d, f); b) : Blocks(0n, bs, d, f)}; %b0 : {Takes(Pose.call(_)) == False{} : Bool}; t)}, j)))
+    case Tuple{+f, Tuple{+b, Tuple{Inr{+e}, j}}}:
+      (f, (blocks.con(n, bs, c, d, f, t, h, b), (Inr{e}, j)))
 
 def wrong.lift(+x: Ss.Fix, +c: Pose, +d: Pose, h: Blocks(1n, Ss.Fix.bs(x), c, d), w: Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), Pose.call(d)))) -> Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), Pose.call(c))):
   match h w:
@@ -323,8 +338,8 @@ def lift(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Pose, +cs: S.Cells, +d: Pose, +m: 
   match h:
     case Inl{w}:
       Inl{wrong.lift(x, c, d, (%e : Blocks(1n, _, c, d); b), w)}
-    case Inr{Tuple{+n, Tuple{+f, Tuple{k, a}}}}:
-      Inr{(1n+n, (f, (blocks.con(1n+n, N.Prog.blocks(g), c, d, f, no, b, k), at.lift(g, x, l, cs, m, f, z2, u, hh, st, a))))}
+    case Inr{Tuple{+n, Tuple{+f, Tuple{k, Tuple{+i, Tuple{q, a}}}}}}:
+      Inr{(1n+n, (f, (blocks.con(1n+n, N.Prog.blocks(g), c, d, f, no, b, k), (i, (deep.con(n, N.Prog.blocks(g), c, d, i, no, b, q), at.lift(g, x, l, cs, m, f, z2, u, hh, i, st, a))))))}
 
 # The walk
 # --------
@@ -499,7 +514,7 @@ def returned.not(as: Tr.Acts(), -X: Type, +g: N.Prog, +z: S.Cpu, +v: Mm.Buffers,
 def onward(+p: Nat, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Pose, +cs: S.Cells, +d: Pose, +zb: S.Cpu, +ub: Mm.Buffers, +hb: N.Halfs(), +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +u: Mm.Buffers, +z2: S.Cpu, +q: Tr.Acts(), +e: {N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()}, le: Gc.Le(1n+Len(q), p), on: Gc.And(Rest(q, g, zb, ub, zh, vh, hh), Sy.Hosted(q, False{}, l, N.Prog.two(g), zb, ub)), +no: {Takes(Pose.call(d)) == False{} : Bool}, nx: Next(1n, g, x, l, c, cs, d, zb, ub, hb),
   f: Loop(p, g, x, l, zh, vh, hh, u, z2)) -> Meets(g, x, l, c, cs, z2, u, hh):
   match d no nx:
-    case Pose{+d0, +w, +m, +s, +zs} no Tuple{+b, Tuple{_, Tuple{+st, he}}}:
+    case Pose{+d0, +w, +m, +s, +zs} no Tuple{+b, Tuple{_, Tuple{_, Tuple{_, Tuple{+st, he}}}}}:
       lift(g, x, l, c, cs, Pose{d0, w, m, s, zs}, m, z2, u, hh, e, no, b, st, f(Pose{d0, w, m, s, zs})(zb)(ub)(S.Cells.with(cs, m))(q)(le)(he)(on))
 
 def arrived(+p: Nat, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Pose, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +as: Tr.Acts(), +bs: Tr.Acts(), +r: Tr.Acts(), +d: Pose, +zb: S.Cpu, +ub: Mm.Buffers, +hb: N.Halfs(), +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +u: Mm.Buffers, +z2: S.Cpu, +e: {N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()},

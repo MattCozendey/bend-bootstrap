@@ -87,7 +87,7 @@ def sure() -> {Me.Exp.eval(N.Sure(), 0, W1(), V(305)) == Some{1} : Maybe<&2, U32
   {==}
 
 def inside() -> N.Inside(Ro.Prog(), W1()):
-  (Mid(), (({==}, ({==}, ({==}, ({==}, {==})))), {==}))
+  (Mid(), (({==}, ({==}, ({==}, ({==}, {==})))), ({==}, {==})))
 
 def enters() -> {N.Enters(Ro.Prog(), Ro.Cpu(6)) == True{} : Bool}:
   {==}
