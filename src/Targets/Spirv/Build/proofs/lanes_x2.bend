@@ -526,9 +526,9 @@ def Word.said(a: Bool, +b: Bool, +bs: Mm.Buffers) -> Data:
     case False{}:
       Unit
 
-# after a dispatch: a question, or the other module comes next (b), or neither
+# after a dispatch: a question, or the other module comes next (b), or neither. The one that asks goes on itself (word 1)
 def Word.next(+b: Bool, +bs: Mm.Buffers, +m: Mm.Buffers, +size: Nat) -> Data:
-  Gc.Alt(Gc.And(Wa.Asked(bs, m, size), Wide(m)), Gc.And(Gc.And(Wa.Like(bs, m, size, Wa.Asks()), Wa.Has(bs, G.Wait.asked(), 0)), Gc.Alt(Wa.Has(bs, 1, 0), Gc.And(Wa.Has(bs, 1, 1), {b == True{} : Bool}))))
+  Gc.Alt(Gc.And(Wa.Asked(bs, m, size), Gc.And(Wide(m), Wa.Has(bs, 1, 0))), Gc.And(Gc.And(Wa.Like(bs, m, size, Wa.Asks()), Wa.Has(bs, G.Wait.asked(), 0)), Gc.Alt(Wa.Has(bs, 1, 0), Gc.And(Wa.Has(bs, 1, 1), {b == True{} : Bool}))))
 
 # the size of control: at least the 64 words of a question, and whole pages
 def Whole.pages(+size: Nat) -> Data:

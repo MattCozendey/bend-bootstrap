@@ -667,3 +667,7 @@ G. WHAT A LANE DID WHEN IT SHOWS ITS CALLS BEHIND A JUMP (src/Targets/Spirv/Buil
     jump and call: two more premises, that the function is not rt 11 or rt 12 and that no collection is half done (Done). Done holds behind them too (JumpDone, CallDone).
     Why  Counterexample: the word at pc is the mark of the scan or of the slide (189), and a collection is half done. Then the rule does the whole scan or slide in one step (Mk.Sure.Step), and the next place is not pc + d with the same state.
     Who gives it: the callers in ruled_ins.bend and its parts know that the collection is done. A call of rt 11 or rt 12 has a step of its own there.
+ O9 Word.next of lanes_x2.bend (the state of the first module after a dispatch, in One.like of Held): MORE IS SAID in the question case. In no frozen law text by name; First.host.law (open) has it as a premise, through Held.
+    new  the word 1 of the real control is 0, so the module that asks goes on itself.
+    Why  Counterexample: status 7, word 3 = 1, word 49 = 1, the words 47 and 48 kept, and word 1 = 5. Wa.Asked leaves the word 1 free, so Held was true of it. The host answers 7 with a dispatch, which takes the module by the word 1, and there is no module 5: the run is bad.
+    Who gives it: LEMMA left of lanes_x2_once.bend (same.if). The module asks only when the word of the next module is 0 (Wa.Is.asking).
