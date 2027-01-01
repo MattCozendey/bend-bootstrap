@@ -48,11 +48,53 @@ def Run.mark(run: Maybe<&2, U32>, b: Bool) -> Bool:
     case None{}:
       False{}
 
-# whether the next step of the model is one at a mark
+# The choice at a mark
+# --------------------
+#
+# The module of one lane knows no mark: its turn there is one turn of Rt.scan or Rt.slide. A lane of many makes the turn with the cells. A lane may start with the one and go on with the other, so the model may do each: the flag of the next
+# round of the host (ready, which no program of lanes reads) says which, and a step with the cells takes this round. But a cell that is half moved has to be moved to its end
+def Flag.of(ts: List<&2, Sv.Spirv.Round>) -> Bool:
+  match ts:
+    case Con{Sv.Spirv.Round{_, _, b}, _}:
+      b
+    case Nil{}:
+      False{}
+
+def Flag(r: Md.Rest) -> Bool:
+  match r:
+    case Md.Rest{ts, _, _, _}:
+      Flag.of(ts)
+
+def Taken(r: Md.Rest) -> Md.Rest:
+  match r:
+    case Md.Rest{ts, gs, xs, qs}:
+      Md.Rest{Sv.Spirv.rest(Sv.Spirv.Round, ts), gs, xs, qs}
+
+def Nought(x: Maybe<&2, U32>) -> Bool:
+  match x:
+    case Some{y}:
+      U32.is_eq(y, 0)
+    case None{}:
+      False{}
+
+def Link(+m: Mm.Buffers, +two: Nat, +i: U32) -> Maybe<&2, U32>:
+  Me.Read(m, 0, U32.add(Gr.U(Sl.Slice.links(two)), i))
+
+# no cell is half moved (Scan.none of ../../../Build/proofs/lanes_now.bend)
+def Whole(+m: Mm.Buffers, +two: Nat) -> Bool:
+  Nought(Link(m, two, G.At.follow())) && Nought(Link(m, two, G.At.copy()))
+
+def Two.of(+vs: List<&2, U32>) -> Nat:
+  U32.to_nat(Maybe.default(&2, U32, Me.At(U32, vs, Ma.Two(), 0), 0))
+
+def Chosen(+vs: List<&2, U32>, +m: Mm.Buffers, r: Md.Rest) -> Bool:
+  Flag(r) || Bool.not(Whole(m, Two.of(vs)))
+
+# whether the next step of the model is one at a mark, with the cells
 def Cfg.mark(c: Md.Cfg) -> Bool:
   match c:
-    case Md.Cfg.on{+vs, +m, _, _}:
-      Run.mark(Me.At(U32, vs, 0, 0), Vars.mark(vs, m))
+    case Md.Cfg.on{+vs, +m, _, r}:
+      Run.mark(Me.At(U32, vs, 0, 0), Vars.mark(vs, m) && Chosen(vs, m, r))
     case _:
       False{}
 
@@ -101,11 +143,11 @@ def Calm(st: Maybe<&2, U32>) -> Bool:
 def Mark(c: Md.Cfg) -> Md.Cfg:
   match c:
     case Md.Cfg.on{+vs, +m, b, r}:
-      Su.Turn.if(Calm(Me.Read(m, 0, 0)), Ends(Turn(vs, m), vs, b, r))
+      Su.Turn.if(Calm(Me.Read(m, 0, 0)), Ends(Turn(vs, m), vs, b, Taken(r)))
     case c0:
       c0
 
-# The step of ./sure.bend, and such a one at a mark
+# The step of ./sure.bend, and at a mark, when it is chosen, one with the cells
 def Step(+c: Md.Cfg, +most: U32) -> Md.Cfg:
   Bool.pick(Md.Cfg, Cfg.mark(c), Mark(c), Su.Step(c, most))
 
