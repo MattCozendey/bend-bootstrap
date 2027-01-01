@@ -551,9 +551,9 @@ def Lane.apart(+l: Nat, +y: Rt.Layout, c: S.Cells) -> List<&2, Gc.Spot>:
     case S.Cells{_, +shown, +notes, +ss}:
       List.append(&2, Gc.Spot, shown, List.append(&2, Gc.Spot, notes, S.Spaces.spans(P.Lanes.less(ss, l), y)))
 
-# and with the bottom frame
+# and with the bottom frame, and the word Spare.kept: no block writes it, only the turns that note a fork or take a value away
 def Lane.others(+l: Nat, +y: Rt.Layout, +c: S.Cells) -> List<&2, Gc.Spot>:
-  Con{Gc.Spot{2n, 2n}, Lane.apart(l, y, c)}
+  Con{Gc.Spot{2n, 2n}, Con{Gc.Spot{Nat.sub(Rt.Layout.start(y), 1n), 1n}, Lane.apart(l, y, c)}}
 
 def Words.last(ws: List<&2, Nt.Wd>, w: Nt.Wd) -> Nt.Wd:
   match ws:
@@ -1723,11 +1723,15 @@ def Root.room(ck: Maybe<&2, Ss.Call>, ss: List<&2, S.Lane>, +y: Rt.Layout, +two:
     case _ _:
       Unit
 
-# the buffer has the words of the checkpoint, from the old space of one lane up to its top t: the way back reads the words of its call there
+# The last word before the first nursery of one lane: with the first lane alone a collection keeps 40 frames, 24 fewer than 64. In the modes many and stop it is 0, and there is a checkpoint then
+def Spare.kept(+y: Rt.Layout, +m: List<&2, Nt.Wd>) -> Data:
+  {Nt.Mem.get(m, Nat.sub(Rt.Layout.start(y), 1n)) == Nt.Wd.num{24n} : Nt.Wd}
+
+# the buffer has the words of the checkpoint, from the old space of one lane up to its top t: the way back reads the words of its call there. Without a checkpoint: Spare.kept
 def Check.told(ck: Maybe<&2, Ss.Call>, g: Prog, cs: S.Cells, +v: Mm.Buffers, +b: Nat) -> Data:
   match ck g cs:
-    case None{} _ _:
-      Unit
+    case None{} Prog{_, _, +y, _, _, _} S.Cells{+m, _, _, _}:
+      Spare.kept(y, m)
     case Some{_} Prog{_, +n, +y, _, +two, +ms} S.Cells{+m, _, _, _}:
       Hp.Ex(Nat, t => Gc.And(S.Link.is(v, two, U32.add(G.At.back(), 4), S.Bytes(t)), Gc.And(Gc.Le(t, b), Lw.Words(Hp.Mem.words(Nat.sub(t, Rt.Layout.old(y)), m, Rt.Layout.old(y)), n, ms, v, 1, Rt.Layout.old(y)))))
 
