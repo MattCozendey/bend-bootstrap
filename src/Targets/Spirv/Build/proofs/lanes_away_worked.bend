@@ -42,6 +42,7 @@ import ./lanes_away_middle.bend as Am
 import ./lanes_away_needs.bend as Ne
 import ./lanes_away_own.bend as Ow
 import ./lanes_away_rests.bend as Ar
+import ./lanes_away_same.bend as Sa
 import ./lanes_left_found.bend as Fo
 import ./lanes_links.bend as Ln
 import ./lanes_note_areas.bend as Nr
@@ -64,9 +65,9 @@ def cells(+two: Nat, +cs: Mm.Buffers, +id: Nat, +b: Bool, +y: U32, +l: S.Link.is
   ((%Equal.sym(U32, A.Real(A.Ptr{2n, 0}, Ar.Rs(two, id)), S.Bytes(id), Tk.ptr(two, id)) : V.Holds(1n, G.At.own(), _, Ar.Rs(two, id), 0, cs); Ar.link(cs, two, id, G.At.own(), S.Bytes(id), l, {==})),
     (Tk.note(cs, two, 0n, id, U32.add(9, Me.Bit(b)), y, h, nine(b, two, id)), Unit{}))
 
-# it has turns
+# it has turns. y: what its own record says. cs: the memory behind the last part
 def Onward(+v0: Xs(), +b0: Mm.Buffers, +us: Xs(), +ds: Mm.Buffers, +two: Nat, +b: Bool, +pk: U32, +q: Bool, +own: Nat) -> Data:
-  Hp.Ex(Nat, id => Hp.Ex(U32, x => Hp.Ex(U32, idle => Hp.Ex(U32, solo => Hp.Ex(U32, y => Gc.And(Gc.And({U32.is_ne(y, 0) == False{} : Bool}, {q == False{} : Bool}), Gc.And(Al.Look(two, ds, b, id, x, idle, solo, pk), Ap.At(0, v0, b0, us, ds, Ar.Half(two), own, id, 0, b, y, pk, q, x, idle, solo, pk))))))))
+  Hp.Ex(Mm.Buffers, cs => Hp.Ex(U32, y => Hp.Ex(U32, gr => Gc.And(Gc.And({U32.is_ne(y, 0) == False{} : Bool}, Bt.Vars.has(Ap.Runs(us, y, Ar.Half(two), own), Ma.Run(), 1)), Gc.And({T.Code(Dt.Rest(), 0, v0, b0) == T.Code(Dt.Last(), 0, Ap.Runs(us, y, Ar.Half(two), own), cs) : Maybe<&2, Me.St>}, Gc.And(Sa.Same(ds, cs), Ho.Rich(two, cs, gr)))))))
 
 # its work failed
 def Fails(+v0: Xs(), +b0: Mm.Buffers) -> Data:
@@ -88,6 +89,18 @@ def fails.of(+v0: Xs(), +b0: Mm.Buffers, +us: Xs(), +ds: Mm.Buffers, +links: Nat
     case Tuple{+cs, Tuple{_, Tuple{_, Tuple{_, +l}}}}:
       fails.at(U32.is_ne(y, 0), q, e, v0, b0, Ap.Runs(us, y, links, own), cs, links, id, b, x, idle, solo, p, l)
 
+def onward(+v0: Xs(), +b0: Mm.Buffers, +us: Xs(), +ds: Mm.Buffers, +two: Nat, +b: Bool, +p: U32, +own: Nat, +id: Nat, +x: U32, +idle: U32, +solo: U32, +y: U32, +gr: U32, +o: Bool, +eo: {o == False{} : Bool}, +e: {U32.is_ne(y, 0) == o : Bool}, +sm: Sw.Small(two), +fo: A.Areas.fine(P.Areas(Ar.Half(two), own)), +r: L.Room(us), +ha: L.Has.all(Aw.Facts(0, b, p, False{}, Ar.Half(two), id), us), +ao: V.All(P.Words(b, y, 1), P.Areas(Ar.Half(two), own), 0, ds), +ri: Ho.Rich(two, ds, gr),
+    h: Hp.Ex(Mm.Buffers, cs => Gc.And(Aw.Ran(us, ds, cs, Ar.Half(two), own, y, 0), Ap.Lands(False{}, False{}, 0, v0, b0, Ap.Runs(us, y, Ar.Half(two), own), cs, Ar.Half(two), id, 0, b, x, idle, solo, p)))) -> Onward(v0, b0, us, ds, two, b, p, False{}, own):
+  match h:
+    case Tuple{+cs, Tuple{+run, Tuple{+e1, Tuple{_, +rn}}}}:
+      (cs, (y, (gr, ((Equal.trans(Bool, U32.is_ne(y, 0), o, False{}, e, eo), rn), (e1, (Sa.ran(two, own, b, y, p, False{}, us, ds, cs, fo, r, ha, ao, run), Ho.rich.runs(two, own, b, y, p, False{}, us, ds, cs, gr, sm, fo, r, ha, ao, run, ri)))))))
+
+def at.of(o: Bool, +eo: {o == False{} : Bool}, +v0: Xs(), +b0: Mm.Buffers, +us: Xs(), +ds: Mm.Buffers, +links: Nat, +own: Nat, +id: Nat, +b: Bool, +y: U32, +p: U32, +x: U32, +idle: U32, +solo: U32, +e: {U32.is_ne(y, 0) == o : Bool}, h: Ap.At(0, v0, b0, us, ds, links, own, id, 0, b, y, p, False{}, x, idle, solo, p)) ->
+    Hp.Ex(Mm.Buffers, cs => Gc.And(Aw.Ran(us, ds, cs, links, own, y, 0), Ap.Lands(False{}, False{}, 0, v0, b0, Ap.Runs(us, y, links, own), cs, links, id, 0, b, x, idle, solo, p))):
+  match h:
+    case Tuple{+cs, Tuple{+run, Tuple{_, Tuple{_, +l}}}}:
+      (cs, (run, (%Equal.trans(Bool, U32.is_ne(y, 0), o, False{}, e, eo) : Ap.Lands(_, False{}, 0, v0, b0, Ap.Runs(us, y, links, own), cs, links, id, 0, b, x, idle, solo, p); l)))
+
 def which(o: Bool, q: Bool, +v0: Xs(), +b0: Mm.Buffers, +us: Xs(), +ds: Mm.Buffers, +two: Nat, +b: Bool, +p: U32, +own: Nat, +id: Nat, +x: U32, +idle: U32, +solo: U32, +y: U32, +sa: U32, +gr: U32, +e: {U32.is_ne(y, 0) == o : Bool}, +sm: Sw.Small(two), +e0: {T.Code(G.Work.start(), 0, v0, b0) == T.Code(P.Part(), 0, us, ds) : Maybe<&2, Me.St>}, +pz: {U32.is_ne(p, 0) == True{} : Bool}, +fo: A.Areas.fine(P.Areas(Ar.Half(two), own)), +fr: A.Areas.fine(Lk.Areas(Ar.Half(two), id)), +ki: Wr.Kin(Ar.Half(two), own, id), +r: L.Room(us), +kp: L.Has.all(Ho.Keep(), us),
     +ha: L.Has.all(Aw.Facts(0, b, p, q, Ar.Half(two), id), us), +ao: V.All(P.Words(b, y, 1), P.Areas(Ar.Half(two), own), 0, ds), +lk: Al.Look(two, ds, b, id, x, idle, solo, p), +al: V.All(Lk.Words(b, x, idle, solo, p), Lk.Areas(Ar.Half(two), id), 0, ds), +rg: {Me.Read(ds, 0, G.Reg.start()) == Some{sa} : Maybe<&2, U32>}, +ri: Ho.Rich(two, ds, gr), h: Ap.At(0, v0, b0, us, ds, Ar.Half(two), own, id, 0, b, y, p, q, x, idle, solo, p)) -> Ends(v0, b0, us, ds, two, b, p, q, own):
   match o q e ha h:
@@ -95,8 +108,8 @@ def which(o: Bool, q: Bool, +v0: Xs(), +b0: Mm.Buffers, +us: Xs(), +ds: Mm.Buffe
       Inl{fails.of(v0, b0, us, ds, Ar.Half(two), own, id, b, y, p, q, x, idle, solo, e, h)}
     case False{} True{} +e +ha h:
       Inr{Inl{Ho.homes.at(v0, b0, us, ds, two, b, p, own, id, x, idle, solo, y, sa, gr, sm, e, e0, pz, fo, fr, ki, r, kp, ha, ao, al, rg, ri, h)}}
-    case False{} False{} +e _ h:
-      Inr{Inr{(id, (x, (idle, (solo, (y, ((e, {==}), (lk, h)))))))}}
+    case False{} False{} +e +ha h:
+      Inr{Inr{onward(v0, b0, us, ds, two, b, p, own, id, x, idle, solo, y, gr, False{}, {==}, e, sm, fo, r, ha, ao, ri, at.of(False{}, {==}, v0, b0, us, ds, Ar.Half(two), own, id, b, y, p, x, idle, solo, e, h))}}
 
 # LEMMA. sa: where the room starts. gr: the checkpoint
 def ends(+v0: Xs(), +b0: Mm.Buffers, +us: Xs(), +ds: Mm.Buffers, +two: Nat, +b: Bool, +p: U32, +k: Nat, +ea: U32, +rv: U32, +q: Bool, +fr: U32, +pc: U32, +own: Nat, +y: U32, +sa: U32, +gr: U32, +id: Nat, +x: U32, +idle: U32, +solo: U32, +sm: Sw.Small(two), +e0: Ap.Seconds(0, v0, b0, us, ds), +pz: {U32.is_ne(p, 0) == True{} : Bool}, +l17: S.Link.is(ds, two, 17, 1), +lo: S.Link.is(ds, two, G.At.own(), S.Bytes(own)), +fo: A.Area.fits(Nr.Rec(own)), +ny: S.Note.is(ds, own, U32.add(9, Me.Bit(b)), y),
