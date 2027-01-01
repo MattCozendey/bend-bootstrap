@@ -2088,7 +2088,7 @@ def exec.call.plain(+nr: Ck.Rule, +hp: Nat, +p: Nat, +u: Nat, +es: List<&2, Nt.E
         +ht_d0 = K.le.trans(Ex.Out.top(d0), Ex.Out.top(Cd.Ins.code(Nt.Ins.call{u, es, d_ins}, t, r)), Own.Env.top(ev),
           Own.le2.snd(1n+t, Ex.Out.top(Cd.Ins.code(Nt.Ins.call{u, es, d_ins}, t, r)), Ex.Out.top(d0), Ex.Out.top(Cd.Ins.code(Nt.Ins.call{u, es, d_ins}, t, r)), cg), htop_o)
         +hiw_d0 = Is.iwo.drop_call(es, Cd.Ref.const{Cd.Word32.fn{Nt.Fn.rt{u}}, Cd.Word32.k{0}}, t, 0n, t, d0, Own.Env.n(ev), hiw)
-        +co0 = Isq.call.put5(Host(nr), es, ws_args, Own.Env.n(ev), Own.Env.top(ev), Own.St.ws(st), Own.St.gs_r(st), Own.St.pg(st), vs, Nil{}, Own.Cal.saved(cl), bank,
+        +co0 = Isq.call.put5(Host(nr), es, ws_args, Own.Env.n(ev), Own.Env.top(ev), Own.St.ws(st), Own.St.gs_r(st), Own.St.pg(st), vs, Nil{}, Own.Cal.saved(cl), bank, K.le.of_zero(Own.Cal.sp(cl)),
           Cd.Word32.fn{Nt.Fn.rt{u}}, Cd.Word32.k{0}, t, t, d0, Own.Mch.cfg(mc), Own.Mch.m(mc), pc, kc, 4294967295, Own.Mch.gs(mc), Own.Env.xs(ev), Own.Env.qs(ev), Own.Env.most(ev), t,
           Own.env_ok.top1(ev, cl, Own.Mch.m(mc), d, eo.of(nr, ev, cl, Own.Mch.m(mc), d, eo)), K.le.refl(t), hvs_top, htop_o, hlen_ws, hlim_ws, hsp_call,
           Own.env_ok.bools(ev), Own.env_ok.inj(ev, cl, Own.Mch.m(mc), d, eo.of(nr, ev, cl, Own.Mch.m(mc), d, eo)), hves, hev, hiw, hsi, Unit{}, hb, at)
@@ -2179,7 +2179,7 @@ def exec.call.bulk(+nr: Ck.Rule, +hp: Nat, +p: Nat, +u: Nat, +es: List<&2, Nt.Ex
         +ht_d0 = K.le.trans(Ex.Out.top(d0), Ex.Out.top(Cd.Ins.code(Nt.Ins.call{u, es, d_ins}, t, r)), Own.Env.top(ev),
           Own.le2.snd(1n+t, Ex.Out.top(Cd.Ins.code(Nt.Ins.call{u, es, d_ins}, t, r)), Ex.Out.top(d0), Ex.Out.top(Cd.Ins.code(Nt.Ins.call{u, es, d_ins}, t, r)), cg), htop_o)
         +hiw_d0 = Is.iwo.drop_call(es, Cd.Ref.const{Cd.Word32.fn{Nt.Fn.rt{u}}, Cd.Word32.k{0}}, t, 0n, t, d0, Own.Env.n(ev), hiw)
-        +co0 = Isq.call.put5(Host(nr), es, ws_args, Own.Env.n(ev), Own.Env.top(ev), Own.St.ws(st), Own.St.gs_r(st), Own.St.pg(st), vs, Nil{}, Own.Cal.saved(cl), bank,
+        +co0 = Isq.call.put5(Host(nr), es, ws_args, Own.Env.n(ev), Own.Env.top(ev), Own.St.ws(st), Own.St.gs_r(st), Own.St.pg(st), vs, Nil{}, Own.Cal.saved(cl), bank, K.le.of_zero(Own.Cal.sp(cl)),
           Cd.Word32.fn{Nt.Fn.rt{u}}, Cd.Word32.k{0}, t, t, d0, Own.Mch.cfg(mc), Own.Mch.m(mc), pc, kc, 4294967295, Own.Mch.gs(mc), Own.Env.xs(ev), Own.Env.qs(ev), Own.Env.most(ev), t,
           Own.env_ok.top1(ev, cl, Own.Mch.m(mc), d, eo.of(nr, ev, cl, Own.Mch.m(mc), d, eo)), K.le.refl(t), hvs_top, htop_o, hlen_ws, hlim_ws, hsp_call,
           Own.env_ok.bools(ev), Own.env_ok.inj(ev, cl, Own.Mch.m(mc), d, eo.of(nr, ev, cl, Own.Mch.m(mc), d, eo)), hves, hev, hiw, hsi, Unit{}, hb, at)
@@ -2479,7 +2479,7 @@ def exec.fix.false.arity(+nr: Ck.Rule, +hp: Nat, ok: Bool, +p: Nat, +o: Nt.Test,
           +ht_q0 = K.le.trans(Ex.Out.top(q0), Ex.Out.top(m0), Own.Env.top(ev), Is.oe.top(m0, q0, Own.fix.oe.m_q(u, es, t, q0)), ht_m0)
           +hiw_q0 = Is.oe.iwo(m0, q0, Own.fix.oe.m_q(u, es, t, q0), Own.Env.n(ev), hiw_m0)
           +mc_t = Mch.step0(nr, mc, ev, k_t, m_t)
-          +co0 = Isq.call.put5(Host(nr), es, ws_args, Own.Env.n(ev), Own.Env.top(ev), Own.St.ws(st), Own.St.gs_r(st), Own.St.pg(st), vs, Nil{}, Own.Cal.saved(cl), bank,
+          +co0 = Isq.call.put5(Host(nr), es, ws_args, Own.Env.n(ev), Own.Env.top(ev), Own.St.ws(st), Own.St.gs_r(st), Own.St.pg(st), vs, Nil{}, Own.Cal.saved(cl), bank, K.le.of_zero(Own.Cal.sp(cl)),
             Cd.Word32.fn{Nt.Fn.rt{u}}, Cd.Word32.k{0}, t, t, tr, Own.Mch.cfg(mc_t), m_t, pc_t, kc_t, 4294967295, Own.Mch.gs(mc), Own.Env.xs(ev), Own.Env.qs(ev), Own.Env.most(ev), t,
             Own.env_ok.top1(ev, cl, m_t, d, eo.of(nr, ev, cl, m_t, d, eo_t)), K.le.refl(t), hvs_top, ht_m0, hlen_ws, hlim_ws, hsp_call,
             Own.env_ok.bools(ev), Own.env_ok.inj(ev, cl, m_t, d, eo.of(nr, ev, cl, m_t, d, eo_t)), hves, hev, hiw_m0, hsi_t, Unit{}, hb_t, at_t)

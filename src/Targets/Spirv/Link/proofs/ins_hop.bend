@@ -1904,7 +1904,7 @@ def exec.call.arity(ok: Bool, +p: Nat, +u: Nat, +es: List<&2, Nt.Exp>, +d_ins: N
           +ht_d0 = K.le.trans(Ex.Out.top(d0), Ex.Out.top(Cd.Ins.code(Nt.Ins.call{u, es, d_ins}, t, r)), I.Env.top(ev),
             I.le2.snd(1n+t, Ex.Out.top(Cd.Ins.code(Nt.Ins.call{u, es, d_ins}, t, r)), Ex.Out.top(d0), Ex.Out.top(Cd.Ins.code(Nt.Ins.call{u, es, d_ins}, t, r)), cg), htop_o)
           +hiw_d0 = Is.iwo.drop_call(es, Cd.Ref.const{Cd.Word32.fn{Nt.Fn.rt{u}}, Cd.Word32.k{0}}, t, 0n, t, d0, I.Env.n(ev), hiw)
-          +co0 = Is.call.put5(es, ws_args, I.Env.n(ev), I.Env.top(ev), I.St.ws(st), I.St.gs_r(st), I.St.pg(st), vs, Nil{}, Cal.saved(cl), bank,
+          +co0 = Is.call.put5(es, ws_args, I.Env.n(ev), I.Env.top(ev), I.St.ws(st), I.St.gs_r(st), I.St.pg(st), vs, Nil{}, Cal.saved(cl), bank, K.le.of_zero(Cal.sp(cl)),
             Cd.Word32.fn{Nt.Fn.rt{u}}, Cd.Word32.k{0}, t, t, d0, I.Mch.cfg(mc), I.Mch.m(mc), pc, kc, 4294967295, I.Mch.gs(mc), I.Env.xs(ev), I.Env.qs(ev), I.Env.most(ev), t,
             env_ok.top1(ev, cl, I.Mch.m(mc), d, eo), K.le.refl(t), hvs_top, htop_o, hlen_ws, hlim_ws, hsp_call,
             I.env_ok.bools(ev), env_ok.inj(ev, cl, I.Mch.m(mc), d, eo), hves, hev, hiw, hsi, Unit{}, hb, at)
@@ -2151,7 +2151,7 @@ def exec.fix.false.arity(ok: Bool, +p: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp,
           +ht_q0 = K.le.trans(Ex.Out.top(q0), Ex.Out.top(m0), I.Env.top(ev), Is.oe.top(m0, q0, I.fix.oe.m_q(u, es, t, q0)), ht_m0)
           +hiw_q0 = Is.oe.iwo(m0, q0, I.fix.oe.m_q(u, es, t, q0), I.Env.n(ev), hiw_m0)
           +mc_t = I.Mch.step0(mc, ev, k_t, m_t)
-          +co0 = Is.call.put5(es, ws_args, I.Env.n(ev), I.Env.top(ev), I.St.ws(st), I.St.gs_r(st), I.St.pg(st), vs, Nil{}, Cal.saved(cl), bank,
+          +co0 = Is.call.put5(es, ws_args, I.Env.n(ev), I.Env.top(ev), I.St.ws(st), I.St.gs_r(st), I.St.pg(st), vs, Nil{}, Cal.saved(cl), bank, K.le.of_zero(Cal.sp(cl)),
             Cd.Word32.fn{Nt.Fn.rt{u}}, Cd.Word32.k{0}, t, t, tr, I.Mch.cfg(mc_t), m_t, pc_t, kc_t, 4294967295, I.Mch.gs(mc), I.Env.xs(ev), I.Env.qs(ev), I.Env.most(ev), t,
             env_ok.top1(ev, cl, m_t, d, eo_t), K.le.refl(t), hvs_top, ht_m0, hlen_ws, hlim_ws, hsp_call,
             I.env_ok.bools(ev), env_ok.inj(ev, cl, m_t, d, eo_t), hves, hev, hiw_m0, hsi_t, Unit{}, hb_t, at_t)

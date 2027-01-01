@@ -170,21 +170,21 @@ def pg.one(t: T.Touch, +two: U32, h: Yes(Pg.Touch.may(two, t))) -> Yes(Sp.Touch.
     case T.Touch{False{}, _, _} _:
       {==}
     case T.Touch{True{}, +b, +i} h0:
-      swap(b, Bool.not(U32.is_eq(34, i)), no.write(Bool.not(U32.is_eq(b, 0)), U32.is_eq(34, i), U32.is_eq(1, i), Pg.Among([46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53, 40, 41, 54, 55, 5], i), Pg.Under(two, i), h0))
+      swap(b, Bool.not(U32.is_eq(34, i)), no.write(Bool.not(U32.is_eq(b, 0)), U32.is_eq(34, i), U32.is_eq(1, i), Pg.Among([46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53, 40, 41, 54, 55, 5, 64, 65], i), Pg.Under(two, i), h0))
 
 def ar.one(t: T.Touch, +two: U32, h: Yes(Ar.Touch.may(two, t))) -> Yes(Sp.Touch.spares(t, 0, 34)):
   match t h:
     case T.Touch{False{}, _, _} _:
       {==}
     case T.Touch{True{}, +b, +i} h0:
-      swap(b, Bool.not(U32.is_eq(34, i)), no.write(Bool.not(U32.is_eq(b, 0)), U32.is_eq(34, i), U32.is_eq(1, i), Ar.Among([46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53, 40, 41, 54, 55, 5], i), Ar.Under(two, i), h0))
+      swap(b, Bool.not(U32.is_eq(34, i)), no.write(Bool.not(U32.is_eq(b, 0)), U32.is_eq(34, i), U32.is_eq(1, i), Ar.Among([46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53, 40, 41, 54, 55, 5, 64, 65], i), Ar.Under(two, i), h0))
 
 def ac.one(t: T.Touch, +two: U32, h: Yes(Ac.Touch.may(two, t))) -> Yes(Sp.Touch.spares(t, 0, 34)):
   match t h:
     case T.Touch{False{}, _, _} _:
       {==}
     case T.Touch{True{}, +b, +i} h0:
-      swap(b, Bool.not(U32.is_eq(34, i)), no.write(Bool.not(U32.is_eq(b, 0)), U32.is_eq(34, i), U32.is_eq(1, i), Ac.Among([46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53, 40, 41, 54, 55, 5], i), Ac.Under(two, i), h0))
+      swap(b, Bool.not(U32.is_eq(34, i)), no.write(Bool.not(U32.is_eq(b, 0)), U32.is_eq(34, i), U32.is_eq(1, i), Ac.Among([46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53, 40, 41, 54, 55, 5, 64, 65], i), Ac.Under(two, i), h0))
 
 def pg.all(ts: T.Touches(), +two: U32, +h: Yes(Pg.Touches.may(two, ts))) -> Yes(Sp.Spares(ts, 0, 34)):
   match ts:
