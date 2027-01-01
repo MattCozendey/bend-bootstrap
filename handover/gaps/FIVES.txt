@@ -9,7 +9,7 @@ DONE, main said yes: GAP 1
   TRUE    The program does not change. With True each step of the way is an answer that no turn reads (Mute), so the way ends at the place of the call. lanes_solo.bend had Came(True{}) at this place already and made it weaker.
   MAKERS  none has more to show. by.start of lanes_solo.bend is the only place that makes a Came for a Road.
 
-OPEN, a law text is false: GAP 2
+DONE, main said yes (number 27 of the round, T20 of handover/law-changes.txt): GAP 2
   LAW     Next.may.law (lanes_near_law.bend), and with it Nl.May.copies, which Call.law takes
   TEXT    lanes_near_law.bend, May says Low(vs, G.Ent()): the first lane, when it works, has at most 8 entries.
           Proposed: in May, in place of Low(vs, G.Ent()), Ents(vs):
@@ -20,13 +20,13 @@ OPEN, a law text is false: GAP 2
           Counterexample, judged: lanes_near_many.bend (5 found, 0 refused). A lane with 8 entries notes one fork, and has 9 behind the turn. It is a run of the code on its words, not a whole state; that the state allows it is by reading.
   TRUE    by reading: Knows says that the phase is 0 unless Ent = Fc (Phase.code), and Fc is 8 at most. Join is 1 only where Ent = Fc too (Joined of lanes_now.bend, and Back of group.bend sets it only in the phase 1). So more than 8 entries give 0 for both.
           The phase alone is not enough: Beside writes at the last entry behind a test of Join, and 4 defs of turn_zones.bend are refused without it.
-          Run, and not kept in the tree: turn_zones.bend with [0 .. 24] for Ent, and G.Phase() and G.Join() as Fk.Num(0) in Vars, has 36 found, 0 refused, and turn_gives.bend on top of it 53 found, 0 refused. Not run: turn_state, lanes_turn_head and lanes_turn_touched with the second case.
+          Run, and not kept in the tree: turn_zones.bend with [0 .. 24] for Ent, and G.Phase() and G.Join() as Fk.Num(0) in Vars, has 36 found, 0 refused, and turn_gives.bend on top of it 53 found, 0 refused. The change has both cases, and all files hold.
           Low(vs, G.Fc()) stays as it is.
   MAKERS  only who proves Next.may.law. Last.may.law does not change.
 
 PREMISES
   OTHER   Rows of lanes_stay_all.bend, the open laws of one lane: lanes_call_rows.bend (2 found, 0 refused) makes L.Turn.copies and Call.law from it
-  OPEN    Nl.May.copies, see GAP 2
+  OPEN    Nl.May.copies, from Next.may.law with its new text
   MINE    none
 
 CLOSED with gap 1: 2 laws. Behind.law (no premise), and Call.law but for the premises OTHER.
