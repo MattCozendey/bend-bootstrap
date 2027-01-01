@@ -147,7 +147,7 @@ def phase.after(+c: Sh.Code, +l: Nat, +two: Nat, +b: Nat, +vs: Lq.Vs(), +bs: Mm.
       phase.now(l, two, b, vs, bs, ws, cs, e, rw, ep, sm, ek, k0, he, le, Inl{a})
     case Tuple{+k0, Tuple{+he, +le}} Inr{Tuple{+a, Inl{+t}}}:
       phase.now(l, two, b, vs, bs, ws, cs, e, rw, ep, sm, ek, k0, he, le, Inr{(a, t)})
-    case Tuple{+k0, Tuple{+he, +le}} Inr{Tuple{+a, Inr{Tuple{_, +p}}}}:
+    case Tuple{+k0, Tuple{+he, +le}} Inr{Tuple{+a, Inr{Tuple{_, Tuple{+p, _}}}}}:
       Te.phase.stays(l, two, b, vs, bs, ws, cs, k0, le, e, rw, Te.var.after(l, two, b, vs, bs, ws, cs, G.Ent(), Gr.U(k0), e, {==}, he), a, p, Te.placed.after(l, two, b, vs, bs, ws, cs, e), Pe.parts(Gr.U(l), vs, bs, ws, cs, r))
 
 def ended.of(+h: L.Here, +vs: Lq.Vs(), +bs: Mm.Buffers, +ws: Lq.Vs(), +cs: Mm.Buffers, +us: Mm.Buffers, +xs: Lq.Vs(), +bd: Lc.Bound(h), k: L.Known(h, Me.St{vs, bs}), sl: Te.None.given(L.Here.n(h), vs, bs), +r: Lv.Ran(Pe.End(), L.Here.n(h), vs, bs, ws, cs), +rw: Lv.Ran(G.Group.slice(L.Save.code()), L.Here.n(h), ws, cs, xs, us),

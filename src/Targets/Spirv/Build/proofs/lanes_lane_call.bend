@@ -101,21 +101,12 @@ def Collects(+n: U32, +x: Me.St) -> Bool:
 # The state of the lanes there
 # ----------------------------
 
-# as L.Open.on and L.Open.off, for the cells cs
+# On.with and Off.with of ./lanes_lane.bend
 def On.with(+i: Maybe<&2, N.Far>, t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers, +cs: S.Cells) -> Data:
-  match t:
-    case N.Turn{+g, +q, +s, +r, +e, +w}:
-      Hp.Ex(U32, m => Hp.Ex(U32, p => Hp.Ex(U32, k => Hp.Ex(U32, c =>
-        Gc.And(L.Body.far(i, N.Turn{g, q, s, r, e, w}, l, a, cs, bs, m, p, k, c), Gc.And(Gc.And(N.Read.now(N.Turn{g, q, s, r, e, w}, 1n+l, w0, N.All.tasks(a), bs), Gc.And(N.Deal.now(N.Turn{g, q, s, r, e, w}, 1n+l, w0, N.All.tasks(a), cs, bs), Gc.And(L.Heard.now(l, bs, N.Prog.two(g), w, cs, m, p, k, c), N.Read.pieces(bs, N.Prog.two(g), N.Other(r), p, k, c, cs)))),
-          Gc.And(N.Said.first(l, N.Firsts(bs, N.Prog.two(g), r, e, w, m, p, k, c)), N.Banks.now(bs, N.Prog.two(g), r, l, w))))))))
+  L.On.with(i, t, l, w0, a, bs, cs)
 
 def Off.with(+i: Maybe<&2, N.Far>, t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers, +cs: S.Cells) -> Data:
-  match t:
-    case N.Turn{+g, +q, +s, +r, +e, +w}:
-      Hp.Ex(U32, p => Hp.Ex(U32, k => Hp.Ex(U32, c =>
-        Gc.And(N.Others.now(N.Turn{g, q, s, r, e, w}, 1n+l, a, S.Tasks.rest(N.All.tasks(a)), cs, bs, p, k, c), Gc.And(Gc.And(N.Read.now(N.Turn{g, q, s, r, e, w}, 1n+l, w0, N.All.tasks(a), bs), Gc.And(N.Deal.now(N.Turn{g, q, s, r, e, w}, 1n+l, w0, N.All.tasks(a), cs, bs), N.Old.pieces(bs, N.Prog.two(g), N.Other(r), p, k, c, cs))),
-          Gc.And(L.Either.lane(l, L.Root.stood.far(i, g, q, e, a, cs, bs), Gc.And(N.Root.stood.far(i, g, q, r, e, a, cs, bs), Gc.And(Gc.And(N.Boards.known(Nat.sub(l, 1n), bs, N.Prog.two(g), r, e), N.Board.quiet(bs, N.Prog.two(g), r, U32.inc(e), 0n)), N.Firsts(bs, N.Prog.two(g), r, U32.inc(e), w, 0, 0, 0, 0)))),
-            Gc.And(Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.epoch(), U32.inc(e)), N.Root.now(bs, N.Prog.two(g))), Gc.And(N.Banks.now(bs, N.Prog.two(g), r, l, w), Gc.And(S.Yes(U32.is_lt(e, 4294967294)), S.Yes(U32.is_lt(U32.inc(e), N.Epoch.end())))))))))))
+  L.Off.with(i, t, l, w0, a, bs, cs)
 
 # the function that the lane goes on in is that of the call
 def Place(g: N.Prog, +e: Ss.Call, +z: Me.St) -> Data:
@@ -179,9 +170,9 @@ def Runs.test(+n: U32, +x: Me.St) -> Data:
 def Since.then(+c: Sh.Code, +n: U32, +z: Me.St) -> Data:
   Hp.Ex(Nat, j => Hp.Ex(Me.St, y => Hp.Ex(Me.St, x => Gc.And(L.Passes(j, n, y, x), Gc.And(Runs.test(n, x), Gc.And({L.Run(Pa.Pass(), n, x) == L.Does(c, n, z) : Maybe<&2, Me.St>}, Gc.And(L.Stays(G.Top(), n, y), Same.four(y, z))))))))
 
-# in the third case the phase must be the word that the slice has now, as L.Knows wants it
+# in the third case the phase and the frame must be the words that the lane has now: L.Knows wants the phase, and L.Looks the frame, as a new walk begins here
 def Looks.by(+c: Sh.Code, +n: U32, +z: Me.St) -> Data:
-  Gc.Alt(L.Var(z, G.Again(), 1), Gc.And(L.Var(z, G.Again(), 0), Gc.Alt(L.Stays(G.Top(), n, z), Gc.And(Since.then(c, n, z), L.Stays(L.Phase.code(), n, z)))))
+  Gc.Alt(L.Var(z, G.Again(), 1), Gc.And(L.Var(z, G.Again(), 0), Gc.Alt(L.Stays(G.Top(), n, z), Gc.And(Since.then(c, n, z), L.Looked(n, z)))))
 
 def Looks(+n: U32, +z: Me.St) -> Data:
   Looks.by(After.code(), n, z)
@@ -197,13 +188,13 @@ def same.four(+y: Me.St, +x: Me.St, +z: Me.St, p: Same.four(y, x), q: Same.four(
     case Tuple{a1, Tuple{a2, Tuple{a3, a4}}} Tuple{b1, Tuple{b2, Tuple{b3, b4}}}:
       (same.var(y, x, z, G.Ent(), a1, b1), (same.var(y, x, z, G.Fc(), a2, b2), (same.var(y, x, z, G.Watch(), a3, b3), same.var(y, x, z, G.Phase(), a4, b4))))
 
-def looks.of(+n: U32, +x: Me.St, +z: Me.St, +run: L.Var(x, Ma.Run(), 1), w: L.Watches(n, x), +e: {L.Run(Pa.Pass(), n, x) == L.Does(After.code(), n, z) : Maybe<&2, Me.St>}, +a: L.Var(z, G.Again(), 0), +s: Same.four(x, z), +p: L.Stays(L.Phase.code(), n, z)) -> Looks(n, z):
+def looks.of(+n: U32, +x: Me.St, +z: Me.St, +run: L.Var(x, Ma.Run(), 1), w: L.Watches(n, x), +e: {L.Run(Pa.Pass(), n, x) == L.Does(After.code(), n, z) : Maybe<&2, Me.St>}, +a: L.Var(z, G.Again(), 0), +s: Same.four(x, z), +p: L.Looked(n, z)) -> Looks(n, z):
   match w:
     case (+j, (+y, (ps, (st, f)))):
       Inr{(a, Inr{((j, (y, (x, (ps, ((1, (run, {==})), (e, (st, same.four(y, x, z, f, s)))))))), p)})}
 
 # FOR A JUMP THAT CHANGES NO ENTRY
-def looks(+h: L.Here, +x: Me.St, +z: Me.St, w: L.Works(h, x), +e: {L.Run(Pa.Pass(), L.Here.n(h), x) == L.Does(After.code(), L.Here.n(h), z) : Maybe<&2, Me.St>}, +a: L.Var(z, G.Again(), 0), +s: Same.four(x, z), +p: L.Stays(L.Phase.code(), L.Here.n(h), z)) -> Looks(L.Here.n(h), z):
+def looks(+h: L.Here, +x: Me.St, +z: Me.St, w: L.Works(h, x), +e: {L.Run(Pa.Pass(), L.Here.n(h), x) == L.Does(After.code(), L.Here.n(h), z) : Maybe<&2, Me.St>}, +a: L.Var(z, G.Again(), 0), +s: Same.four(x, z), +p: L.Looked(L.Here.n(h), z)) -> Looks(L.Here.n(h), z):
   match w:
     case ((_, (+run, (_, (w, _)))), _):
       looks.of(L.Here.n(h), x, z, run, w, e, a, s, p)

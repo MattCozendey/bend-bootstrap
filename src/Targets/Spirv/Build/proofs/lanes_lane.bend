@@ -10,6 +10,7 @@
 # A lane reads the board (Start.law), decides (Decide.law), and does its turns (Turn.law), one law for each kind. A step may be more than one pass: to park a place takes many.
 
 import Base
+import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
@@ -24,6 +25,7 @@ import ../../Machine/proofs/passes.bend as Pa
 import ../../Machine/proofs/board_text.bend as Bt
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
+import ./lanes_watches.bend as Wt
 import ./lanes_main.bend as M
 import ./lanes_boots.bend as Bo
 import ./lanes_went.bend as We
@@ -226,6 +228,10 @@ def Learns(+x: Me.St) -> Data:
 def Phase.code() -> Sh.Code:
   Ma.Let(G.Phase(), Ma.Or0(Ma.And(Ma.Ne(G.V(G.Ent()), G.K(0)), Ma.Eq(G.V(G.Ent()), G.V(G.Fc()))), G.M(G.Last(1))), Ma.End())
 
+# The variable Watch is the word that the list of the watched frames has now for the last one, or 4294967295 when there is none. Top sets it
+def Watch.code() -> Sh.Code:
+  Ma.Let(G.Watch(), G.Pick(G.V(G.Ent()), Sh.Exp.at{1, G.Root(Ma.Sub(G.V(G.Ent()), G.K(1)))}, G.None32()), Ma.End())
+
 # for the first lane f, for another one g
 def Either.lane(l: Nat, f: Data, g: Data) -> Data:
   match l:
@@ -364,6 +370,34 @@ def Open.far(+i: Maybe<&2, N.Far>, +t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +bs
 def Open(+t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers) -> Data:
   Open.far(None{}, t, l, w0, a, bs)
 
+# Open.on and Open.off for the cells cs
+def On.with(+i: Maybe<&2, N.Far>, t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers, +cs: S.Cells) -> Data:
+  match t:
+    case N.Turn{+g, +q, +s, +r, +e, +w}:
+      Hp.Ex(U32, m => Hp.Ex(U32, p => Hp.Ex(U32, k => Hp.Ex(U32, c =>
+        Gc.And(Body.far(i, N.Turn{g, q, s, r, e, w}, l, a, cs, bs, m, p, k, c), Gc.And(Gc.And(N.Read.now(N.Turn{g, q, s, r, e, w}, 1n+l, w0, N.All.tasks(a), bs), Gc.And(N.Deal.now(N.Turn{g, q, s, r, e, w}, 1n+l, w0, N.All.tasks(a), cs, bs), Gc.And(Heard.now(l, bs, N.Prog.two(g), w, cs, m, p, k, c), N.Read.pieces(bs, N.Prog.two(g), N.Other(r), p, k, c, cs)))),
+          Gc.And(N.Said.first(l, N.Firsts(bs, N.Prog.two(g), r, e, w, m, p, k, c)), N.Banks.now(bs, N.Prog.two(g), r, l, w))))))))
+
+def Off.with(+i: Maybe<&2, N.Far>, t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers, +cs: S.Cells) -> Data:
+  match t:
+    case N.Turn{+g, +q, +s, +r, +e, +w}:
+      Hp.Ex(U32, p => Hp.Ex(U32, k => Hp.Ex(U32, c =>
+        Gc.And(N.Others.now(N.Turn{g, q, s, r, e, w}, 1n+l, a, S.Tasks.rest(N.All.tasks(a)), cs, bs, p, k, c), Gc.And(Gc.And(N.Read.now(N.Turn{g, q, s, r, e, w}, 1n+l, w0, N.All.tasks(a), bs), Gc.And(N.Deal.now(N.Turn{g, q, s, r, e, w}, 1n+l, w0, N.All.tasks(a), cs, bs), N.Old.pieces(bs, N.Prog.two(g), N.Other(r), p, k, c, cs))),
+          Gc.And(Either.lane(l, Root.stood.far(i, g, q, e, a, cs, bs), Gc.And(N.Root.stood.far(i, g, q, r, e, a, cs, bs), Gc.And(Gc.And(N.Boards.known(Nat.sub(l, 1n), bs, N.Prog.two(g), r, e), N.Board.quiet(bs, N.Prog.two(g), r, U32.inc(e), 0n)), N.Firsts(bs, N.Prog.two(g), r, U32.inc(e), w, 0, 0, 0, 0)))),
+            Gc.And(Gc.And(S.Link.is(bs, N.Prog.two(g), G.At.epoch(), U32.inc(e)), N.Root.now(bs, N.Prog.two(g))), Gc.And(N.Banks.now(bs, N.Prog.two(g), r, l, w), Gc.And(S.Yes(U32.is_lt(e, 4294967294)), S.Yes(U32.is_lt(U32.inc(e), N.Epoch.end())))))))))))
+
+# the state for these cells. None: that of a stop, which has none. u: the buffers when the lane has saved its words
+def With(w: Maybe<&2, S.Cells>, +h: Here, +i: N.Far, +a: S.All, +u: Mm.Buffers) -> Data:
+  match w:
+    case Some{+cs}:
+      Gc.Alt(On.with(Some{i}, Here.t(h), Here.l(h), Here.w0(h), a, u, cs), Off.with(Some{i}, Here.t(h), Here.l(h), Here.w0(h), a, u, cs))
+    case None{}:
+      Open.stop.far(Some{i}, Here.t(h), Here.l(h), Here.w0(h), a, u)
+
+# the variable Watch of the lane at x is the frame that its task watches (./lanes_watches.bend)
+def Looks(+w: Maybe<&2, S.Cells>, +h: Here, +i: N.Far, +a: S.All, +x: Me.St, +u: Mm.Buffers) -> Data:
+  Wt.Looks(w, Here.t(h), Here.l(h), i, a, C.St.vs(x), u)
+
 # before its first turn the first lane made no progress yet: then it is as another lane, which left all as it was
 def Went.now(moved: Bool, +t: N.Turn, +l: Nat, +a: S.All, +j: Nat, +bs: Mm.Buffers, +b: S.All, +i: Nat, +u: Mm.Buffers) -> Data:
   match moved:
@@ -382,10 +416,14 @@ def Walked(moved: Bool, l: Nat, i: N.Far) -> Data:
     case _ _ _:
       Unit
 
+# what the state says with these tasks and this number of the first lane
+def After.in(+moved: Bool, +h: Here, +b: S.All, +i: N.Far, +u: Mm.Buffers) -> Data:
+  Gc.And(Open.far(Some{i}, Here.t(h), Here.l(h), Here.w0(h), b, u), Gc.And(M.Fits(Here.d(h), Here.two(h), M.Turn.w(Here.t(h)), u),
+    Gc.And(Bo.Sizes(Here.bs(h), u), Gc.And(Gc.And(We.Near(Here.most(h), i), Walked(moved, Here.l(h), i)), Went.now(moved, Here.t(h), Here.l(h), We.Seen(Here.two(h), Here.a(h), Here.now(h)), We.Left(Here.most(h), Here.j(h)), Here.now(h), We.Seen(Here.two(h), b, u), We.Left(Here.most(h), i), u)))))
+
 # as After
-def After.open(moved: Bool, +h: Here, +u: Mm.Buffers) -> Type:
-  Sigma<&2, &1, S.All, b => Sigma<&2, &1, N.Far, i => N.Means(Here.t(h), b) & Gc.And(Open.far(Some{i}, Here.t(h), Here.l(h), Here.w0(h), b, u), Gc.And(M.Fits(Here.d(h), Here.two(h), M.Turn.w(Here.t(h)), u),
-    Gc.And(Bo.Sizes(Here.bs(h), u), Gc.And(Gc.And(We.Near(Here.most(h), i), Walked(moved, Here.l(h), i)), Went.now(moved, Here.t(h), Here.l(h), We.Seen(Here.two(h), Here.a(h), Here.now(h)), We.Left(Here.most(h), Here.j(h)), Here.now(h), We.Seen(Here.two(h), b, u), We.Left(Here.most(h), i), u)))))>>
+def After.open(+moved: Bool, +h: Here, +u: Mm.Buffers) -> Type:
+  Sigma<&2, &1, S.All, b => Sigma<&2, &1, N.Far, i => N.Means(Here.t(h), b) & After.in(moved, h, b, i, u)>>
 
 # WHAT AN OWNER SHOWS OF x: the lane has its constant variables, and when it saves its words here, the state is Open
 def Saved(moved: Bool, +h: Here, +x: Me.St) -> Type:
@@ -395,9 +433,26 @@ def Saved(moved: Bool, +h: Here, +x: Me.St) -> Type:
 def Busy(+h: Here, +x: Me.St) -> Data:
   Either.lane(Here.l(h), Gc.Alt(S.Link.is(C.St.bs(x), Here.two(h), G.At.park(), 0), S.Link.is(C.St.bs(x), Here.two(h), 17, 1)), N.Lane.link(C.St.bs(x), Here.two(h), Here.l(h), 17, 1))
 
+def Works.vars(+h: Here, +x: Me.St) -> Data:
+  Gc.And(Var(x, G.Stage(), 0), Gc.And(Var(x, Ma.Run(), 1), Gc.And(Knows(h, x), Gc.And(Watches(Here.n(h), x), Busy(h, x)))))
+
+# both are what the words say now
+def Looked(+n: U32, +x: Me.St) -> Data:
+  Gc.And(Stays(Phase.code(), n, x), Stays(Watch.code(), n, x))
+
+# as Saved, and the variable Watch is the frame that the task of the lane watches
+def Works.saved(+h: Here, +x: Me.St) -> Type:
+  Gc.And(Known(h, x), Stays(Lo.code(Here.l(h)), Here.n(h), x)) & Sigma<&2, &1, Me.St, y => {Does(Save.code(), Here.n(h), x) == Some{y} : Maybe<&2, Me.St>} & Sigma<&2, &1, S.All, b => Sigma<&2, &1, N.Far, i => N.Means(Here.t(h), b) &
+    Gc.And(After.in(False{}, h, b, i, C.St.bs(y)), Hp.Ex(Maybe<&2, S.Cells>, w => Gc.And(With(w, h, i, b, C.St.bs(y)), Looks(w, h, i, b, x, C.St.bs(y)))))>>>
+
 # THE LANE DOES ITS TURNS
 def Works(+h: Here, +x: Me.St) -> Type:
-  Gc.And(Var(x, G.Stage(), 0), Gc.And(Var(x, Ma.Run(), 1), Gc.And(Knows(h, x), Gc.And(Watches(Here.n(h), x), Busy(h, x))))) & Saved(False{}, h, x)
+  Works.vars(h, x) & Works.saved(h, x)
+
+# LEMMA. Without the frame
+def works.open(+h: Here, +x: Me.St, w: Works(h, x)) -> Works.vars(h, x) & Saved(False{}, h, x):
+  (v, (k, (+y, (e, (+b, (+i, (me, +s))))))) = w
+  (v, (k, (y, (e, (b, (i, (me, K.p2.fst(After.in(False{}, h, b, i, C.St.bs(y)), Hp.Ex(Maybe<&2, S.Cells>, w => Gc.And(With(w, h, i, b, C.St.bs(y)), Looks(w, h, i, b, x, C.St.bs(y)))), s))))))))
 
 # THE LANE IS DONE
 def Over(+h: Here, +x: Me.St) -> Type:

@@ -42,12 +42,8 @@ def Prog(+h: L.Here) -> N.Prog:
 # ------------------------
 
 # u: the buffers when the lane has saved its words
-def With(w: Cells(), +h: L.Here, +i: N.Far, +a: S.All, +u: Mm.Buffers) -> Data:
-  match w:
-    case Some{+cs}:
-      Nx.Open.with(i, L.Here.t(h), L.Here.l(h), L.Here.w0(h), a, u, cs)
-    case None{}:
-      L.Open.stop.far(Some{i}, L.Here.t(h), L.Here.l(h), L.Here.w0(h), a, u)
+def With(+w: Cells(), +h: L.Here, +i: N.Far, +a: S.All, +u: Mm.Buffers) -> Data:
+  L.With(w, h, i, a, u)
 
 # From one to the next
 # --------------------
@@ -149,7 +145,7 @@ def Tasked(w: Cells(), +l: Nat, +ts: Tasks(), +us: Tasks()) -> Data:
 # -------
 
 def Ends(+h: L.Here, +w: Cells(), +a: S.All, +u: Me.St, +y: Me.St, +z: Me.St, +b: S.All, +i: N.Far) -> Data:
-  Hp.Ex(Cells(), v => Gc.And(Gc.And(With(v, h, i, b, C.St.bs(z)), Turned(w, v, h, C.St.bs(u))), Gc.Alt(Gc.And(Gc.And(I.Works(h, y), I.New(False{}, h, y, z, b, i)), Tasked(w, L.Here.l(h), N.All.tasks(a), N.All.tasks(b))), Gc.And(L.Stopped(L.Here.n(h), y), I.New(True{}, h, y, z, b, i)))))
+  Hp.Ex(Cells(), v => Gc.And(Gc.And(With(v, h, i, b, C.St.bs(z)), Turned(w, v, h, C.St.bs(u))), Gc.Alt(Gc.And(Gc.And(I.Works(h, y), I.New(False{}, h, y, z, b, i)), Gc.And(Tasked(w, L.Here.l(h), N.All.tasks(a), N.All.tasks(b)), L.Looks(v, h, i, b, y, C.St.bs(z)))), Gc.And(L.Stopped(L.Here.n(h), y), I.New(True{}, h, y, z, b, i)))))
 
 # as L.Goes, with the cells. w: those before, a: what the lanes did, u: the buffers when the lane saves at x
 def Goes(+h: L.Here, +x: Me.St, +u: Me.St, +a: S.All, +w: Cells()) -> Type:
@@ -158,15 +154,20 @@ def Goes(+h: L.Here, +x: Me.St, +u: Me.St, +a: S.All, +w: Cells()) -> Type:
 # LAW, open, of each kind
 def Kind.law(+q: L.Deed) -> Type:
   @+h: L.Here -> @+x: Me.St -> @+u: Me.St -> @+a: S.All -> @+i: N.Far -> @+w: Cells() -> M.Right(L.Here.t(h)) -> N.Means(L.Here.t(h), a) -> I.Wide(h) -> L.Bounds(h) -> {L.Deed.of(L.Here.n(h), x) == q : L.Deed} -> I.Works(h, x) -> I.Saves(h, x, u) -> I.Old(h, a, i, C.St.bs(u)) ->
-    With(w, h, i, a, C.St.bs(u)) -> Goes(h, x, u, a, w)
+    With(w, h, i, a, C.St.bs(u)) -> L.Looks(w, h, i, a, x, C.St.bs(u)) -> Goes(h, x, u, a, w)
 
 # It is the law of the lane
 # -------------------------
 
+# what the lane says at the state behind the pass, with its cells
+def works(+h: L.Here, +y: Me.St, +z: Me.St, +b: S.All, +i: N.Far, +v: Cells(), me: N.Means(L.Here.t(h), b), +k: I.Works(h, y), n: I.New(False{}, h, y, z, b, i), +wi: With(v, h, i, b, C.St.bs(z)), +lk: L.Looks(v, h, i, b, y, C.St.bs(z))) -> L.Works(h, y):
+  (+kn, (+sv, +r)) = n
+  (k, (kn, (z, (sv, (b, (i, (me, (r, (v, (wi, lk))))))))))
+
 def goal(+h: L.Here, +w: Cells(), +a: S.All, +u: Me.St, +y: Me.St, +z: Me.St, +b: S.All, +i: N.Far, me: N.Means(L.Here.t(h), b), e: Ends(h, w, a, u, y, z, b, i)) -> L.Goal(h, y):
   match e:
-    case Tuple{_, Tuple{_, Inl{Tuple{Tuple{+k, +n}, _}}}}:
-      Inl{(k, I.saved(False{}, h, y, z, b, i, me, n))}
+    case Tuple{+v, Tuple{Tuple{+wi, _}, Inl{Tuple{Tuple{+k, +n}, Tuple{_, +lk}}}}}:
+      Inl{works(h, y, z, b, i, v, me, k, n, wi, lk)}
     case Tuple{_, Tuple{_, Inr{Tuple{+s, +n}}}}:
       Inr{(s, I.saved(True{}, h, y, z, b, i, me, n))}
 
@@ -195,9 +196,9 @@ def cells.of(+h: L.Here, +i: N.Far, +a: S.All, +u: Mm.Buffers, o: L.Open.far(Som
     case Tuple{Tuple{Inr{Inr{+k}}, _}, _}:
       (None{}, k)
 
-def with(+q: L.Deed, rule: Kind.law(q), +h: L.Here, +x: Me.St, +u: Me.St, +a: S.All, +i: N.Far, right: M.Right(L.Here.t(h)), me: N.Means(L.Here.t(h), a), +le: I.Wide(h), +bd: L.Bounds(h), +d: {L.Deed.of(L.Here.n(h), x) == q : L.Deed}, +wk: I.Works(h, x), +su: I.Saves(h, x, u), +old: I.Old(h, a, i, C.St.bs(u)), c: With.any(h, i, a, C.St.bs(u))) -> L.Goes(h, x):
-  (+w, +k) = c
-  goes(h, x, u, a, w, rule(h)(x)(u)(a)(i)(w)(right)(me)(le)(bd)(d)(wk)(su)(old)(k))
+def with(+q: L.Deed, rule: Kind.law(q), +h: L.Here, +x: Me.St, +u: Me.St, +a: S.All, +i: N.Far, right: M.Right(L.Here.t(h)), me: N.Means(L.Here.t(h), a), +le: I.Wide(h), +bd: L.Bounds(h), +d: {L.Deed.of(L.Here.n(h), x) == q : L.Deed}, +wk: I.Works(h, x), +su: I.Saves(h, x, u), +old: I.Old(h, a, i, C.St.bs(u)), c: Hp.Ex(Cells(), w => Gc.And(With(w, h, i, a, C.St.bs(u)), L.Looks(w, h, i, a, x, C.St.bs(u))))) -> L.Goes(h, x):
+  (+w, (+k, +lk)) = c
+  goes(h, x, u, a, w, rule(h)(x)(u)(a)(i)(w)(right)(me)(le)(bd)(d)(wk)(su)(old)(k)(lk))
 
 def state(+q: L.Deed, rule: Kind.law(q), +h: L.Here, +x: Me.St, right: M.Right(L.Here.t(h)), +le: I.Wide(h), +bd: L.Bounds(h), +d: {L.Deed.of(L.Here.n(h), x) == q : L.Deed}, w: L.Works(h, x)) -> L.Goes(h, x):
   (+wk, k) = w
@@ -207,9 +208,9 @@ def state(+q: L.Deed, rule: Kind.law(q), +h: L.Here, +x: Me.St, right: M.Right(L
   (+a, k4) = k3
   (+i, k5) = k4
   (me, k6) = k5
-  (+o1, (+o2, (+o3, ((+o4, _), +o5)))) = k6
+  ((+o1, (+o2, (+o3, ((+o4, _), +o5)))), +c) = k6
   +old = {(o1, (o2, (o3, (o4, o5)))) : I.Old(h, a, i, C.St.bs(u))}
-  with(q, rule, h, x, u, a, i, right, me, le, bd, d, wk, su, old, cells.of(h, i, a, C.St.bs(u), o1))
+  with(q, rule, h, x, u, a, i, right, me, le, bd, d, wk, su, old, c)
 
 # LEMMA
 def turn(+q: L.Deed, rule: Kind.law(q)) -> L.Turn.law(q):

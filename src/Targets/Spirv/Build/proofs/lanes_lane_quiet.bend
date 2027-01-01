@@ -294,7 +294,7 @@ def phase.after(+c: Sh.Code, +l: Nat, +two: Nat, +b: Nat, +vs: Vs(), +bs: Mm.Buf
       phase.now(l, two, b, vs, bs, ws, cs, e, rw, ep, sm, ek, k0, he, le, Inl{a})
     case Tuple{+k0, Tuple{+he, +le}} Inr{Tuple{+a, Inl{+t}}}:
       phase.now(l, two, b, vs, bs, ws, cs, e, rw, ep, sm, ek, k0, he, le, Inr{(a, t)})
-    case Tuple{+k0, Tuple{+he, +le}} Inr{Tuple{+a, Inr{Tuple{_, +p}}}}:
+    case Tuple{+k0, Tuple{+he, +le}} Inr{Tuple{+a, Inr{Tuple{_, Tuple{+p, _}}}}}:
       En.phase.stays(l, two, b, vs, bs, ws, cs, k0, le, e, rw, En.var.after(l, two, b, vs, bs, ws, cs, G.Ent(), Gr.U(k0), e, {==}, he), a, p, En.placed.after(l, two, b, vs, bs, ws, cs, e), Pe.parts(Gr.U(l), vs, bs, ws, cs, r))
 
 def looks.again(+c: Sh.Code, +n: U32, +vs: Vs(), +bs: Mm.Buffers, k: Lc.Looks.by(c, n, Me.St{vs, bs})) -> Gc.Alt(Tw.Is(vs, G.Again(), 1), Tw.Is(vs, G.Again(), 0)):
