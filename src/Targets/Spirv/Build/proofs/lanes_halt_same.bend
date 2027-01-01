@@ -38,6 +38,8 @@ import ./lanes_links.bend as Ln
 import ./lanes_make_words.bend as Mw
 import ./lanes_halt_run.bend as Hr
 import ./lanes_halt_regs.bend as Hg
+import ../../Link/proofs/cells.bend as Ce
+import ../../../../Compiler/Native/proofs/view.bend as Vi
 
 # Whole buffers
 # -------------
@@ -83,10 +85,10 @@ def arrays(+bs: Mm.Buffers, +cs: Mm.Buffers, +nn: Lr.Nums, +fw: Nt.Wd, +co: Coun
         ((moved(bs, cs, 36, Ls.Shown(Lr.Nums.has_host(nn), Nt.Flat.pages(fw)), s4, d1), moved(bs, cs, 37, 0, s5, d2)), (moved(bs, cs, 38, Ls.Shown(Lr.Nums.has_host(nn), k), s6, d3), moved(bs, cs, 39, 0, s7, d4))))))))
 
 def arrays.go(+bs: Mm.Buffers, +cs: Mm.Buffers, +nn: Lr.Nums, +m0: List<&2, Nt.Wd>, +end: Nat, +co: Counted(bs, cs), +e1: {Mm.Buffers.at(cs, 1) == Mm.Buffers.at(bs, 1) : Maybe<&2, Mm.Buffer>}, +e2: {Mm.Buffers.at(cs, 2) == Mm.Buffers.at(bs, 2) : Maybe<&2, Mm.Buffer>},
-  h: Gc.And(Ls.Arrays(Nt.Mem.get(m0, Nt.Flat.at()), nn, bs), Hp.Ex(Nat, p => Gc.And({end == Nat.mul(p, Nt.Page.words()) : Nat}, Ls.Counts(True{}, bs, 1, 16n, p))))) ->
-  Gc.And(Ls.Arrays(Nt.Mem.get(m0, Nt.Flat.at()), nn, cs), Hp.Ex(Nat, p => Gc.And({end == Nat.mul(p, Nt.Page.words()) : Nat}, Ls.Counts(True{}, cs, 1, 16n, p)))):
-  (a, (+p, (x, c))) = h
-  (arrays(bs, cs, nn, Nt.Mem.get(m0, Nt.Flat.at()), co, e2, a), (p, (x, counts(bs, cs, p, co, size.same(bs, cs, 1, e1), c))))
+  h: Gc.And(Gc.And(Ls.Arrays(Nt.Mem.get(m0, Nt.Flat.at()), nn, bs), S.Arrays.zero(bs, Nt.Mem.get(m0, Nt.Flat.at()))), Hp.Ex(Nat, p => Gc.And({end == Nat.mul(p, Nt.Page.words()) : Nat}, Ls.Counts(True{}, bs, 1, 16n, p))))) ->
+  Gc.And(Gc.And(Ls.Arrays(Nt.Mem.get(m0, Nt.Flat.at()), nn, cs), S.Arrays.zero(cs, Nt.Mem.get(m0, Nt.Flat.at()))), Hp.Ex(Nat, p => Gc.And({end == Nat.mul(p, Nt.Page.words()) : Nat}, Ls.Counts(True{}, cs, 1, 16n, p)))):
+  ((a, az), (+p, (x, c))) = h
+  ((arrays(bs, cs, nn, Nt.Mem.get(m0, Nt.Flat.at()), co, e2, a), Ce.flat.zero.move(bs, cs, Vi.Wds.length(Nt.Flat.ws(Nt.Mem.get(m0, Nt.Flat.at()))), e2, az)), (p, (x, counts(bs, cs, p, co, size.same(bs, cs, 1, e1), c))))
 
 # The links
 # ---------

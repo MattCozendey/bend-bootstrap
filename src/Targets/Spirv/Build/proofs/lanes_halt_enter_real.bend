@@ -252,8 +252,8 @@ def held() -> Hm.Held(Mem(), C(), [Ro.Bottom()], Nil{}, First.olds(), U32.to_nat
 def memory() -> He.Memory(Layout(), Mem(), First.olds(), Nil{}, Nil{}, U32.to_nat(270336), U32.to_nat(303040), 1024n, U32.to_nat(303104), U32.to_nat(270336), U32.to_nat(303040), At(303104), At(303168), U32.to_nat(303106), U32.to_nat(303168), U32.to_nat(319488), Nt.Wd.num{0n}, Nil{}, Again.olds(), U32.to_nat(270336), 0n, Nil{}, 0, 3, C(), [Ro.Bottom()], Nil{}):
   (held(), (closed(), (flats.most(), (39n, ({==}, ({==}, {==}))))))
 
-def arrays() -> Gc.And(Ls.Arrays(Nt.Mem.get(Mem(), Nt.Flat.at()), Ro.Nums(), Bs(Again())), Hp.Ex(Nat, j => Gc.And({U32.to_nat(319488) == Nat.mul(j, Nt.Page.words()) : Nat}, Ls.Counts(True{}, Bs(Again()), 1, 16n, j)))):
-  ((Unit{}, (1n, ({==}, ({==}, ({==}, ((reads(Again(), 36, 1, {==}), reads(Again(), 37, 0, {==})), (reads(Again(), 38, 1, {==}), reads(Again(), 39, 0, {==})))))))),
+def arrays() -> Gc.And(Gc.And(Ls.Arrays(Nt.Mem.get(Mem(), Nt.Flat.at()), Ro.Nums(), Bs(Again())), S.Arrays.zero(Bs(Again()), Nt.Mem.get(Mem(), Nt.Flat.at()))), Hp.Ex(Nat, j => Gc.And({U32.to_nat(319488) == Nat.mul(j, Nt.Page.words()) : Nat}, Ls.Counts(True{}, Bs(Again()), 1, 16n, j)))):
+  (((Unit{}, (1n, ({==}, ({==}, ({==}, ((reads(Again(), 36, 1, {==}), reads(Again(), 37, 0, {==})), (reads(Again(), 38, 1, {==}), reads(Again(), 39, 0, {==})))))))), Unit{}),
     (39n, ({==}, (100n, ({==}, ({==}, ({==}, ((reads(Again(), 32, 39, {==}), reads(Again(), 33, 0, {==})), (reads(Again(), 34, 100, {==}), reads(Again(), 35, 0, {==}))))))))))
 
 def machine() -> He.Machine(Layout(), Mem(), First.olds(), Nil{}, Nil{}, U32.to_nat(270336), U32.to_nat(303040), 1024n, U32.to_nat(303104), U32.to_nat(270336), U32.to_nat(303040), At(303104), At(303168), U32.to_nat(303106), U32.to_nat(303168), U32.to_nat(319488), Nt.Wd.num{0n}, Nil{}, Again.olds(), U32.to_nat(270336), 0n, Nil{}, 0, 3, Sn.Bs(), Ro.Nums(), 4n, Ro.Marks(), Fix(), C(), C(), [Ro.Bottom()], Nil{}, 8n, Bs(Again())):
