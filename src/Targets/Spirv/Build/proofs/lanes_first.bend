@@ -34,6 +34,7 @@ import ./lanes_words.bend as Lw
 import ./lanes_offer_real.bend as Of
 import ./lanes_now.bend as N
 import ./lanes_sees.bend as Se
+import ./lanes_used.bend as Us
 
 # the first n words behind the machine are 0
 def Zero(n: Nat, +v: Mm.Buffers, +two: Nat) -> Data:
@@ -167,14 +168,14 @@ def works(+ps: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms
   +rest : N.Lanes.now(63n, N.Turn{g, q, s, 0, 0, 1n}, g, 0, 1n, Program(c), Nil{}, One(m, x), bs, 0, 0, 0) = lanes(63n, g, q, s, c, m, x, bs, others)
   +inside : N.Others.now(N.Turn{g, q, s, 0, 0, 1n}, 1n, N.Alone(c, None{}), Program(c), One(m, x), bs, 0, 0, 0) =
     (((room, real), ((order, ({==}, Unit{})), ({==}, (Unit{}, ({==}, ({==}, {==})))))), ((task, Unit{}), (Unit{}, (((Unit{}, Unit{}), (Unit{}, Unit{})), (Inl{zero.at(128n, bs, two, 104n, zbs, {==})}, rest)))))
-  +root : N.Root.now(bs, two) = ((0, (zero.at(128n, bs, two, 123n, zbs, {==}), {==})), (0, (zero.at(128n, bs, two, 100n, zbs, {==}), {==})))
+  +root : N.Root.now(bs, two) = ((0, (zero.at(128n, bs, two, 123n, zbs, {==}), {==})), ((0, (zero.at(128n, bs, two, 100n, zbs, {==}), {==})), Us.used.none(two, bs, 0, zero.at(128n, bs, two, 49n, zbs, {==}), zero.at(128n, bs, two, 80n, zbs, {==}), zero.at(128n, bs, two, 84n, zbs, {==}))))
   +board : N.Board.now(bs, two, 0, 0, Program(c), 0n) = (v, (view, (0, (zero.at(128n, v, two, 109n, zv, {==}), Inr{({==}, (S.Board{False{}, Nil{}, False{}, 0}, ({==}, (((({==}, (Nil{}, {==})), Inl{{==}}), {==}), Unit{}))))}))))
   +quiet : N.Board.quiet(bs, two, 0, 0, 0n) = (v, (view, (0, (zero.at(128n, v, two, 109n, zv, {==}), Inr{({==}, {==})}))))
   +line : N.Lined(bs, two, 0, 0, 0n) = (v, (view, (0, (zero.at(128n, v, two, 109n, zv, {==}), Inr{(Inl{{==}}, ((0n, (zero.at(128n, v, two, 44n, zv, {==}), Unit{})), {==}))}))))
   +memory : N.Memory.now(g, q, One(m, x), bs, 0, None{}) = ((0n, (zero.at(128n, bs, two, 124n, zbs, {==}), (({==}, ({==}, {==})), ((0n, (zero.at(128n, bs, two, 125n, zbs, {==}), Inl{{==}})), (zero.at(128n, bs, two, 127n, zbs, {==}), (Inr{(0, (zero.at(128n, bs, two, 100n, zbs, {==}), rested))}, (Unit{}, Unit{}))))))), (pages, limits))
   (One(m, x), (0, (0, (0, (0, (
     (inside, ((((board, Unit{}), (line, Unit{})), Unit{}), ((Inr{((Unit{}, {==}), (quiet, Unit{}))}, (done(c), (Inr{(zero.at(128n, bs, two, 124n, zbs, {==}), ((zero.at(128n, bs, two, 20n, zbs, {==}), zero.at(128n, bs, two, 21n, zbs, {==})), (zero.at(128n, bs, two, 44n, zbs, {==}), zero.at(128n, bs, two, 45n, zbs, {==}))))}, Inl{{==}}))), (memory, (((zero.at(128n, bs, two, 47n, zbs, {==}), root), (Inl{{==}}, Inl{zero.at(128n, bs, two, 104n, zbs, {==})})), (zero.at(128n, bs, two, 49n, zbs, {==}), (Inr{({==}, ({==}, (x, {==})))}, {==}))))))),
-    ((zero.at(128n, bs, two, 50n, zbs, {==}), (Inl{({==}, (0, (zero.at(128n, bs, two, 82n, zbs, {==}), {==})))}, zero.at(128n, bs, two, 52n, zbs, {==}))), ({==}, (zero.at(128n, bs, two, 48n, zbs, {==}), banks(63n, bs, two, zbs, {==}, others))))))))))
+    ((zero.at(128n, bs, two, 50n, zbs, {==}), (Inl{({==}, (0, (zero.at(128n, bs, two, 82n, zbs, {==}), {==})))}, zero.at(128n, bs, two, 52n, zbs, {==}))), (({==}, (zero.at(128n, bs, two, 48n, zbs, {==}), banks(63n, bs, two, zbs, {==}, others))), Inr{({==}, Unit{})}))))))))
 
 def means(+ps: S.Blocks(), +s: Fl.Step, +c: Ss.Call, +good: {Ss.Call.is_good(c) == True{} : Bool}, comes: S.Comes(ps, s, Ss.Call.step(ps, c)), held: Of.Held(S.Call.frames(c), None{}, ps, s)) -> S.All.fine(ps, s, N.Alone(c, None{})) & N.All.real(N.Alone(c, None{}), ps, s):
   ((((comes, (good, Unit{})), Unit{}), (Unit{}, (({==}, (Unit{}, ({==}, ({==}, {==})))), (Unit{}, Unit{})))), (((Unit{}, held), Unit{}), Unit{}))

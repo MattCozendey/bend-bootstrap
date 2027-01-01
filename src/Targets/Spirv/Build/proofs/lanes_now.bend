@@ -1383,6 +1383,18 @@ def Asks.now(+bs: Mm.Buffers, +two: Nat) -> Data:
 def Class.now(+bs: Mm.Buffers, +two: Nat) -> Data:
   Hp.Ex(U32, c => Gc.And(S.Link.is(bs, two, G.At.class(), c), S.Yes(U32.is_lt(c, 4))))
 
+# WHO HAS MEMORY SAYS SO. Each lane of ss is among the first w
+def Lanes.below(ss: List<&2, S.Lane>, +w: Nat) -> Data:
+  match ss:
+    case Nil{}:
+      Unit
+    case Con{S.Lane{+l, _}, rest}:
+      Gc.And(Gc.Le(1n+l, w), Lanes.below(rest, w))
+
+# each lane with memory, of ss, was in the last dispatch, of w lanes, and its board says its pages. Or the first lane knows that one was away, and counts all pages of the pieces
+def Away.now(+bs: Mm.Buffers, +two: Nat, +w: Nat, +ss: List<&2, S.Lane>) -> Data:
+  Gc.Alt(S.Link.is(bs, two, G.At.away.now(), 1), Lanes.below(ss, w))
+
 # what the first lane has heard of the pieces, in two words: how many pages the others use (At.used), and whether a lane was away and has said too little (At.away.now). It hears only while there are pieces, and who stops forgets both. So without
 # pieces both are 0, and the pieces that come next begin with that
 def Used.now(+bs: Mm.Buffers, +two: Nat) -> Data:
@@ -1901,18 +1913,6 @@ def Read.now(t: Turn, +o: Nat, +w0: Nat, +ts: List<&2, S.Task>, +bs: Mm.Buffers)
 # the first lane has written its words for the next dispatch, once it had its turn
 def Said.first(+o: Nat, f: Data) -> Data:
   Gc.Alt({o == 0n : Nat}, f)
-
-# WHO HAS MEMORY SAYS SO. Each lane of ss is among the first w
-def Lanes.below(ss: List<&2, S.Lane>, +w: Nat) -> Data:
-  match ss:
-    case Nil{}:
-      Unit
-    case Con{S.Lane{+l, _}, rest}:
-      Gc.And(Gc.Le(1n+l, w), Lanes.below(rest, w))
-
-# each lane with memory, of ss, was in the last dispatch, of w lanes, and its board says its pages. Or the first lane knows that one was away, and counts all pages of the pieces
-def Away.now(+bs: Mm.Buffers, +two: Nat, +w: Nat, +ss: List<&2, S.Lane>) -> Data:
-  Gc.Alt(S.Link.is(bs, two, G.At.away.now(), 1), Lanes.below(ss, w))
 
 # all lanes go on
 # the boards that the first lane reads say the pages of now: nobody had a turn since
