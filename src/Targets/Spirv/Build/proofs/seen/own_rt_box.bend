@@ -45,6 +45,6 @@ def SsQ0.box(own9, x, fine, h, live, k, vs, boxed, all, room, good, ws, holds, n
   +lw = Equal.trans(Nat, Nv.Wds.length(ws), Fl.Val.length(vs), m, SaQ.all.length(own9, h, vs, ws, Rk.held.of(vs, good), holds), all)
   %Equal.sym(Nat, Fl.Val.length(vs), m, all) : SsQ.Gives(own9, x, _, h, Re.Tree.of(Fl.Val.ctor{k, vs}), SsQ0.Helper.run(own9, x, n, Sl.Rt.box(s), ws, h))
   RkQ.gives.eq(own9, x, m, h, Re.Tree.of(Fl.Val.ctor{k, vs}), SsQ0.Helper.run(own9, x, n, Sl.Rt.box(s), ws, h), Gv9.Ins.run(own9, n, Nt.Ins.cell{Nt.Cell.ctor{k, m}, Sl.Exp.locs(m, 0n, Nil{}), Nt.Ins.ret{Nt.Exp.loc{m}}}, ws, SsQ.Here.state(own9, h), Ss.Fix.fs(x)),
-    Rk0.fn.run(own9, n, Nt.Fn.rt{Sl.Rt.box(s)}, m, Nt.Ins.cell{Nt.Cell.ctor{k, m}, Sl.Exp.locs(m, 0n, Nil{}), Nt.Ins.ret{Nt.Exp.loc{m}}}, ws, SsQ.Here.state(own9, h), Ss.Fix.fs(x), Me9.box.fun(x, k, s, Me9.box.name(k, boxed), boxed),
-      (%Equal.sym(Nat, Nv.Wds.length(ws), m, lw) : Ss.T(Nat.is_eq(m, _)); K.eq.refl(m))),
+    Rk0.free.run(own9, n, Nt.Fn.rt{Sl.Rt.box(s)}, m, Nt.Ins.cell{Nt.Cell.ctor{k, m}, Sl.Exp.locs(m, 0n, Nil{}), Nt.Ins.ret{Nt.Exp.loc{m}}}, ws, SsQ.Here.state(own9, h), Ss.Fix.fs(x), Me9.box.fun(x, k, s, Me9.box.name(k, boxed), boxed),
+      (%Equal.sym(Nat, Nv.Wds.length(ws), m, lw) : Ss.T(Nat.is_eq(m, _)); K.eq.refl(m)), Rk0.box.no(s)),
     box.code(own9, x, fine, h, live, k, vs, ws, m, lw, all, Me9.takes.few(s), (%all : Ss.Here.room(h, _); room), SaQ.all.data(own9, h, vs, ws, good, holds), holds, n))
