@@ -220,4 +220,4 @@ def host(+two: Nat, +cap: U32, +m: Mm.Buffers, +y: U32, +d: Mm.Buffer, +p: U32, 
   +known = {(p, (y, ((pm, pw), (Lh.le.of.nat(p, y, le), Inr{Inl{w34}})))) : N.Pages.known(m, w)}
   +reads = {(Equal.trans(Mu(), Me.Read(w, 0, 0), Me.Read(m, 0, 0), Some{0}, Pt.out(Ps(y), g, m, 0, eg, {==}), st), (Pt.stay(23n, 11n, Ps(y), g, m, eg, {==}), ((Inl{st}, known), rest))) : N.Break.reads(m, w, two)}
   +an = {(Inl{st}, (Inr{(Gi.size.cong(w, m, 2, a2), k)}, (p, (y, ((pm, pw), Inr{(Inl{w34}, (Lh.le.of.nat(p, y, le), An.below(y, cap, gv, ly)))}))))) : F.Answers(True{}, cap, m, w)}
-  ((((reads, (An.arrays(m, w, g2), size.zero(m, y, d, b))), (Pt.out(Ps(y), g, m, 1, eg, {==}), Gi.word(Ps(y), g, 5, 0, b, {==}, {==}))), an), Inr{((st, (p, (y, ((pm, pw), lt)))), ({==}, {==}))})
+  ((((reads, (An.arrays(m, w, g2), size.zero(m, y, d))), (Pt.out(Ps(y), g, m, 1, eg, {==}), Gi.word(Ps(y), g, 5, 0, b, {==}, {==}))), an), Inr{((st, (p, (y, ((pm, pw), lt)))), ({==}, {==}))})
