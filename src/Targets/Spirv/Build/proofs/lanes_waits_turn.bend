@@ -40,6 +40,7 @@ import ./lanes_rests_first.bend as F
 import ./lanes_rests_slice.bend as Ms
 import ./lanes_rests_slot.bend as Mw
 import ./lanes_state.bend as S
+import ./lanes_echo_half.bend as Eh
 
 def Xs() -> Data:
   List<&2, U32>
@@ -143,6 +144,11 @@ def modes(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +
     case Tuple{Tuple{Tuple{Tuple{_, Tuple{_, on}}, _}, Tuple{_, Tuple{Tuple{Inr{Tuple{Tuple{x, _}, _}}, Tuple{d, _}}, Tuple{_, Tuple{_, Tuple{lm, Tuple{pa, _}}}}}}}, _}:
       (on, (Inr{x}, (d, (lm, pa))))
 
+def held(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +w0: Nat, +l: Nat, +b: S.All, +cs: S.Cells, +bs: Mm.Buffers, +m: U32, +p: U32, +n: U32, +c: U32, h: Dc.Out(ix, g, q, s, r, e, w, w0, l, b, cs, bs, m, p, n, c)) -> Eh.Held(g, bs, cs):
+  match h:
+    case Tuple{Tuple{Tuple{Tuple{Tuple{f, Tuple{x, _}}, _}, _}, _}, _}:
+      (x, f)
+
 # The lane stays calm
 # -------------------
 
@@ -195,13 +201,13 @@ def wrote(+g: N.Prog, +k: Nat, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +l6
   ((l64, ro), (kp, (Unit{}, (Unit{}, (Inl{({==}, ({==}, {==}))}, mf)))))
 
 def join(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +w0: Nat, +k: Nat, +b: S.All, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +m: U32, +p: U32, +n: U32, +c: U32, +hw: Gc.Le(wd, 64n), +h0: Gc.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +wr: Dr.Wrote(g, 1n+k, Nil{}, cs, u, w), +bu: Ro.Buf(g, 1n+k, Nil{}, Nil{}, Nil{}, cs, cs, u, w),
-  +mv: Mw.Moved(N.Prog.two(g), 1n+k, u, w), +one: One(g, q, s, r, e, wd, k, b, cs, u, p, n, c), +ow: Al.Tasks.own(ix, N.All.tasks(b), 1n+k, T(g, q, s, r, e, wd), S.Said.ids(N.All.said(b)), cs, w), +out: Dc.Out(ix, g, q, s, r, e, wd, w0, 1n+k, b, cs, u, m, p, n, c), +ca: Calm(m, u, N.Prog.two(g), e, k), md: Modes(g, b, cs, u, m, p, n, c)) -> Lc.On.with(ix, T(g, q, s, r, e, wd), 1n+k, w0, b, w, cs):
+  +mv: Mw.Moved(N.Prog.two(g), 1n+k, u, w), +one: One(g, q, s, r, e, wd, k, b, cs, u, p, n, c), +ow: Al.Tasks.own(ix, N.All.tasks(b), 1n+k, T(g, q, s, r, e, wd), S.Said.ids(N.All.said(b)), cs, w), +out: Dc.Out(ix, g, q, s, r, e, wd, w0, 1n+k, b, cs, u, m, p, n, c), +ca: Calm(m, u, N.Prog.two(g), e, k), +he: Eh.Held(g, u, cs), md: Modes(g, b, cs, u, m, p, n, c)) -> Lc.On.with(ix, T(g, q, s, r, e, wd), 1n+k, w0, b, w, cs):
   match md:
     case Tuple{+on, Tuple{+mo, Tuple{+dm, Tuple{+lm, +pa}}}}:
-      Dr.ends.whole(ix, g, q, s, r, e, wd, w0, 1n+k, b, b, cs, w, m, p, n, c, Io.self(b, 1n+k), on, dm, mo, holds(k, N.All.tasks(b), m, w, N.Prog.two(g), e, calm.moved(m, u, w, N.Prog.two(g), e, k, mv, ca)), ow, Mw.slot(g, q, s, r, e, wd, k, cs, u, w, hw, hr, bu, N.All.tasks(b), S.Said.ids(N.All.said(b)), p, n, c, mv, one),
+      Dr.ends.whole(ix, g, q, s, r, e, wd, w0, 1n+k, b, b, cs, w, m, p, n, c, Io.self(b, 1n+k), on, dm, mo, holds(k, N.All.tasks(b), m, w, N.Prog.two(g), e, calm.moved(m, u, w, N.Prog.two(g), e, k, mv, ca)), ow, Mw.slot(g, q, s, r, e, wd, k, cs, u, w, hw, hr, he, bu, N.All.tasks(b), S.Said.ids(N.All.said(b)), p, n, c, mv, one),
         Dr.stays(ix, g, q, s, r, e, wd, w0, 1n+k, b, Nil{}, cs, u, w, m, p, n, c, hw, h0, hr, wr, back(g, q, s, r, e, wd, k, b, cs, u, m, p, n, c, lm, pa, one), Unit{}, out))
 
 # LEMMA
 def closes(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +w0: Nat, +k: Nat, +b: S.All, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +m: U32, +p: U32, +n: U32, +c: U32, +l64: Gc.Le(2n+k, 64n), +hw: Gc.Le(wd, 64n), +h0: Gc.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +ro: Re.Room(N.Prog.two(g)), +kp: F.Keep(g, k, cs, u, w), +mf: Re.Memory.fits(u),
   +mv: Mw.Moved(N.Prog.two(g), 1n+k, u, w), +one: One(g, q, s, r, e, wd, k, b, cs, u, p, n, c), +ow: Al.Tasks.own(ix, N.All.tasks(b), 1n+k, T(g, q, s, r, e, wd), S.Said.ids(N.All.said(b)), cs, w), +ca: Calm(m, u, N.Prog.two(g), e, k), +out: Dc.Out(ix, g, q, s, r, e, wd, w0, 1n+k, b, cs, u, m, p, n, c)) -> Lc.On.with(ix, T(g, q, s, r, e, wd), 1n+k, w0, b, w, cs):
-  join(ix, g, q, s, r, e, wd, w0, k, b, cs, u, w, m, p, n, c, hw, h0, hr, wrote(g, k, cs, u, w, l64, ro, kp, mf), (kp, (ro, (Unit{}, Unit{}))), mv, one, ow, out, ca, modes(ix, g, q, s, r, e, wd, w0, 1n+k, b, cs, u, m, p, n, c, out))
+  join(ix, g, q, s, r, e, wd, w0, k, b, cs, u, w, m, p, n, c, hw, h0, hr, wrote(g, k, cs, u, w, l64, ro, kp, mf), (kp, (ro, (Unit{}, Unit{}))), mv, one, ow, out, ca, held(ix, g, q, s, r, e, wd, w0, 1n+k, b, cs, u, m, p, n, c, out), modes(ix, g, q, s, r, e, wd, w0, 1n+k, b, cs, u, m, p, n, c, out))

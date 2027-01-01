@@ -46,14 +46,14 @@ def owes.first(+t: N.Turn, +o: Nat, +two: Nat, +bs: Mm.Buffers, +notes: List<&2,
   match h:
     case Inl{a}:
       Inl{Fb.to.slot(bs, two, 104n, G.At.echo(), 0, {==}, a)}
-    case Inr{(+id, (+i, (+x, (a, (_, (b, (c, (d, _))))))))}:
+    case Inr{(+id, (+i, (+x, (a, (_, ((b, _), (c, (d, _))))))))}:
       Inr{(id, (i, (Fb.to.slot(bs, two, 104n, G.At.echo(), U32.add(S.Bytes(id), U32.shln(i, 2n)), {==}, a), (b, (c, d)))))}
 
 def owes.view(+t: N.Turn, +o: Nat, +two: Nat, +bs: Mm.Buffers, +l: Nat, +v: Mm.Buffers, +notes: List<&2, Gc.Spot>, +ts: Re.Tasks(), +said: Re.Nats(), +sm: Sw.Small(two), +vw: S.View.of(bs, l, two, v), h: N.Echo.now(t, o, two, v, bs, notes, ts, said)) -> Owes(two, bs, l, notes, ts):
   match h:
     case Inl{a}:
       Inl{Sw.link.slot(bs, l, two, v, 104n, 0, Ln.fits(two, sm), vw, a)}
-    case Inr{(+id, (+i, (+x, (a, (_, (b, (c, (d, _))))))))}:
+    case Inr{(+id, (+i, (+x, (a, (_, ((b, _), (c, (d, _))))))))}:
       Inr{(id, (i, (Sw.link.slot(bs, l, two, v, 104n, U32.add(S.Bytes(id), U32.shln(i, 2n)), Ln.fits(two, sm), vw, a), (b, (c, d)))))}
 
 def owes.one(+l: Nat, +t: N.Turn, +g: N.Prog, +e: U32, +o: Nat, +ts: Re.Tasks(), +said: Re.Nats(), +cs: S.Cells, +bs: Mm.Buffers, +p: U32, +n: U32, +c: U32, +sm: Sw.Small(N.Prog.two(g)), h: Rd.One(l, t, g, e, o, ts, said, cs, bs, p, n, c), ep: N.Lane.link(bs, N.Prog.two(g), 1n+l, G.At.epoch(), e)) ->

@@ -39,7 +39,6 @@ import ./lanes_placed.bend as Pd
 import ./lanes_first.bend as Fi
 import ./lanes_first_turn.bend as Ft
 import ./lanes_solo_call.bend as Ca
-import ./lanes_since.bend as Si
 import ./lanes_solo_on.bend as On
 import ./lanes_solo_state.bend as St
 import ./lanes_unasked.bend as Qu
@@ -134,7 +133,7 @@ def solo(+ps: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms:
   +q = {Ne.shared(two, b1, b2, b3, b4, e, v, w, rode) : Sc.Shared.same(e2, w)}
   +go2 = {Xw.goes(0, b1, b2, b3, b4, j, g, x0, u, z, e, la, hs, f, go) : Ca.Goes(j, g, x0, u2, z, e2, la, hs)}
   (j, (la, (x0, (z, (u2, (e2, (m, (hs, (a, (((Xs.scans(0, b1, b2, b3, b4, u, two, f, ci1), size(b1, b2, b3, b4, u, Some{Gr.U(Sl.Slice.size(two))}, ci2)), Xc.starts(b1, b2, b3, b4, g, c, a, x0, u, Fi.One(m, x), x, ci2, f, t, ca)),
-    (Si.of.within(j, False{}, la, 0n, g, S.Cpu.vars(x0, Gr.U(two)), u2, z, e2, hs, Ca.goes.within(j, False{}, la, g, S.Cpu.vars(x0, Gr.U(two)), u2, z, e2, hs, go2)),
+    (Ca.goes.within(j, False{}, la, g, S.Cpu.vars(x0, Gr.U(two)), u2, z, e2, hs, go2),
       ((sd, ((Xc.says(b1, b2, b3, b4, e, 0, 0, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))), Ri.high(two, e, v, 0n, 0, {==}, {==}, rd, sv)), sw), Inr{(three(two, b1, b2, b3, b4, e, v, w, sa, rode), Inl{sw})})),
         ((held(y, Fi.One(m, x), x, e2, w, two, k, s1, q, cp, Ne.both(Nat.sub(o, 16n), two, b1, b2, b3, b4, e, v, w, 16n, {==}, K.le.trans(o, Nat.add(o, 128n), Sl.Slice.size(two), K.le.add(o, 128n), St.tail(two)), f32, sa, rode), first(e2, w, q)),
           Ne.both(4n, two, b1, b2, b3, b4, e, v, w, Nat.add(o, 96n), {==}, K.le.trans(Nat.add(Nat.add(o, 96n), 4n), Nat.add(o, 128n), Sl.Slice.size(two), (%Equal.sym(Nat, Nat.add(Nat.add(o, 96n), 4n), Nat.add(o, 100n), K.add.assoc(o, 96n, 4n)) : Gc.Le(_, Nat.add(o, 128n)); Bi.le.add2(o, 100n, o, 128n, K.le.refl(o), {==})), St.tail(two)), f32, sa, rode)), room)))))))))))))

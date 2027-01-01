@@ -7,7 +7,7 @@
 #
 #   Next        what is so at a call d that the lane comes to from the call c, with one block of Flow
 #   First.law   a premise here, of ./lanes_turns.bend and ./lanes_block.bend. When a lane is at the start of a function, a run of c is wrong, or the lane came back from a collection, or it came to the next call
-#   Meets.law   the law that a jump uses, proven from First.law. The walk may go through more calls than one (N.Since.go): so Flow goes from c to e by some blocks
+#   Meets.law   the law that a jump uses, proven from First.law. The way (On of ./lanes_track.bend) may go through more calls than one: so Flow goes from c to e by some blocks
 
 import Base
 import ./wrong_near.bend as Wn

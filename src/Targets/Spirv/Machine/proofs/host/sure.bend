@@ -260,9 +260,9 @@ def Over(s: Maybe<&2, Me.St>, r: M.Rest, +most: U32) -> M.Cfg:
 # ---------------------------
 #
 # The machine stops after the last turn that a dispatch has, and also when it asks. To tell the one from the other, a last turn is taken here as if one more could come (Full), and then the machine stops (Shut). What the machine
-# keeps is the same. Only with the host of many lanes, where it matters which turn asks
+# keeps is the same. Only for a lane among others, with the host or without: there it matters which turn asks, and where it jumps
 def Short(+vs: List<&2, U32>, +most: U32) -> Bool:
-  M.Gives(most) && U32.is_eq(Var(vs, Ma.Left()), 0)
+  M.Shared(most) && U32.is_eq(Var(vs, Ma.Left()), 0)
 
 def Full(short: Bool, +vs: List<&2, U32>) -> List<&2, U32>:
   match short:
