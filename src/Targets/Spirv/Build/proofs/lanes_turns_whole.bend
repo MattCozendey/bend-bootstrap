@@ -110,9 +110,9 @@ def Gives(+q: Ck.Rule, +ps: Bl.Spots(), +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.
 def Turned(+q: Ck.Rule, +ps: Bl.Spots(), +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +e: Hp.Eng, +zs: Gc.Tree, +ws: Bl.Words(), +o: Ss.Go, +n: Nat, +as: Tr.Acts()) -> Type:
   Sigma<&2, &1, List<&2, Bool>, oks => @+t: Ask -> Asks(q, ps, g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks, t) -> Gives(q, ps, g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, oks, t)>
 
-# what the law asks beside the state. the rule shuts the cells of the other lanes. The word 1 is 0: only until Wy.Begins says Stands of the buffers with 0 in the word 1 (gap 1 of handover/gaps/TURNS.txt), then this clause goes away
+# what the law asks beside the state. the rule shuts the cells of the other lanes.
 def More(+q: Ck.Rule, +ps: Bl.Spots(), +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +v: Mm.Buffers, +cs: S.Cells, +p: Bl.Where, +zs: Gc.Tree) -> Data:
-  Gc.And(Gc.And(Nd.Fix.fine(x), Bl.Fix.lanes(x)), Gc.And(Gc.And(Tu.Marked(q), {Sy.Shut(ps, q) == True{} : Bool}), Gc.And(Gc.And(Bl.Where.fine(p, zs), Ss.T(Rd.Call.goes(c))), Gc.And(Gc.And({Ss.Call.is_good(c) == True{} : Bool}, S.Control.is(v, 1, 0)), {Sy.Shut(N.Lane.others(l, N.Prog.layout(g), cs), q) == True{} : Bool}))))
+  Gc.And(Gc.And(Nd.Fix.fine(x), Bl.Fix.lanes(x)), Gc.And(Gc.And(Tu.Marked(q), {Sy.Shut(ps, q) == True{} : Bool}), Gc.And(Gc.And(Bl.Where.fine(p, zs), Ss.T(Rd.Call.goes(c))), Gc.And({Ss.Call.is_good(c) == True{} : Bool}, {Sy.Shut(N.Lane.others(l, N.Prog.layout(g), cs), q) == True{} : Bool}))))
 
 # LAW: Turns.law with these parts
 def Turns.new.law() -> Type:
@@ -435,8 +435,8 @@ def begun(follows: Hm.Follows.law(), order: Ot.Ways.order.law(), frames: Frames.
 
 def started(follows: Hm.Follows.law(), order: Ot.Ways.order.law(), frames: Frames.law(), land: Land.law(), forks: Forks.law(), clear: Clear.next.law(), cend: Clear.end.law(), whole: Whole.next.law(), wend: Whole.end.law(), quit: Quit.law(), cut: Cut.law(), flat: Flat.law(), apart: Apart.law(), +q: Ck.Rule, +ps: Bl.Spots(), +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +e: Hp.Eng, +zs: Gc.Tree, +ws: Bl.Words(), +o: Ss.Go, +n: Nat, +as: Tr.Acts(), +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +gi: Tu.Given(g, x, l, c, z, v, cs, s, p, e, zs, ws, o, as, zh, vh, hh), +mr: More(q, ps, g, x, l, c, v, cs, p, zs)) -> Turned(q, ps, g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as):
   match gi mr:
-    case Tuple{Tuple{+st, Tuple{+fr, +wh}}, +th} Tuple{Tuple{+fine, +lanes}, Tuple{+m3, Tuple{+m4, Tuple{Tuple{+m5, +w1}, +m6}}}}:
-      begun(follows, order, frames, land, forks, clear, cend, whole, wend, quit, cut, flat, apart, q, ps, g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, zh, vh, hh, ((st, (fr, wh)), th), ((fine, lanes), (m3, (m4, ((m5, w1), m6)))), Bg.start(l, g, x, c, z, v, cs, s, p, e, zs, ws, o, fine, lanes, st, fr, w1))
+    case Tuple{Tuple{+st, Tuple{+fr, +wh}}, +th} Tuple{Tuple{+fine, +lanes}, Tuple{+m3, Tuple{+m4, Tuple{+m5, +m6}}}}:
+      begun(follows, order, frames, land, forks, clear, cend, whole, wend, quit, cut, flat, apart, q, ps, g, x, l, c, z, v, cs, s, p, e, zs, ws, o, n, as, zh, vh, hh, ((st, (fr, wh)), th), ((fine, lanes), (m3, (m4, (m5, m6)))), Bg.start(l, g, x, c, z, v, cs, s, p, e, zs, ws, o, fine, lanes, st, fr))
 
 # Turns.law from the premises
 def turns(follows: Hm.Follows.law(), order: Ot.Ways.order.law(), frames: Frames.law(), land: Land.law(), forks: Forks.law(), clear: Clear.next.law(), cend: Clear.end.law(), whole: Whole.next.law(), wend: Whole.end.law(), quit: Quit.law(), cut: Cut.law(), flat: Flat.law(), apart: Apart.law()) -> Turns.new.law():
