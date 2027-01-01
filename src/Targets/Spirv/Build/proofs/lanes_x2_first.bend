@@ -88,7 +88,7 @@ def fresh(+code: List<&2, U32>, +n: Nat) -> {Wh.Host.next(Sv.Spirv.first(code), 
 def like(+code: List<&2, U32>, +n: Nat) -> X.One.like(True{}, Mm.Buffers.settle(On.Fresh(Sv.Spirv.first(code), n)), Sv.Spirv.first(code)):
   +w = Wh.Host.next(Sv.Spirv.first(code), U32.from_nat(n))
   %fresh(code, n) : X.One.like(True{}, _, Sv.Spirv.first(code))
-  Tuple{Size(), Tuple{n, Tuple{False{}, (like.refl(w, Size(), Wa.Asks(), next.size(Sv.Spirv.first(code), U32.from_nat(n), size(code))), zero(code, U32.from_nat(n), G.Wait.asked(), {==}, {==}, {==}))}}}
+  (Size(), (room(), (n, (False{}, ((like.refl(w, Size(), Wa.Asks(), next.size(Sv.Spirv.first(code), U32.from_nat(n), size(code))), zero(code, U32.from_nat(n), G.Wait.asked(), {==}, {==}, {==})), Unit{})))))
 
 def module(+code: List<&2, U32>, +n: Nat) -> S.Control.is(Mm.Buffers.settle(On.Fresh(Sv.Spirv.first(code), n)), 1, 0):
   %fresh(code, n) : S.Control.is(_, 1, 0)
