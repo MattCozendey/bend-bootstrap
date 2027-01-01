@@ -3,7 +3,7 @@
 #
 # TWO LAWS, open. They are premises of the laws of ./lanes_done_parts.bend that go through a call of Rt.alloc.
 #
-#   Ways.quiet.law   Ways.hops.law of ./lanes_hops.bend with two clauses more. A run through functions of which none asks for more pages of the flat arrays (Quiet) keeps the count of these pages, the word 38, true at each step, and no answer of the host waits at its return. Ways.hops.law says it of the word 34 (Wy.Want.counts).
+#   Ways.quiet.law   Ways.hops.law of ./lanes_hops.bend with these clauses more. A run through functions of which none asks for more pages of the flat arrays (Quiet) keeps the count of these pages, the word 38, true at each step. It leaves the frames of the depth 0 as they are, where Turn.out has its locals (Under). At its return no answer of the host waits, and no scan is open (Quits). Ways.hops.law says it of the word 34 (Wy.Want.counts).
 #                    In general it is false: behind an answer that made the arrays longer the program writes the word 38 some turns later (Grow.put of ../../Code/impl.bend), and in the first module nobody else does.
 #   Alloc.law        Rt.alloc for an input, between two turns of the program: its run keeps a rule that lets no fork be made and shuts the two words Two of ./lanes_done_parts.bend; and with a free driver it gets its memory
 
@@ -127,11 +127,23 @@ def Arrays(as: Tr.Acts(), +two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
     case Con{+a, rest}:
       Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), gs => Gc.And(Tr.Step(a, two, d, v, d1, u, gs), Gc.And(Wy.Count.true(u, 38, 2), Arrays(rest, two, d1, u))))))
 
-# no answer of the host waits behind the steps as
+# the place of the call at the depth 0, and the two frames of this depth, are the same in control: a run at the depth 1 has its words behind them
+def Under(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
+  Gc.And(S.Words.both(2n, v, 0, 64n, u, 0, 64n), S.Words.both(Nat.double(two), v, 0, 128n, u, 0, 128n))
+
+# behind each step of as
+def Unders(as: Tr.Acts(), +two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
+  match as:
+    case Nil{}:
+      Unit
+    case Con{+a, rest}:
+      Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), gs => Gc.And(Tr.Step(a, two, d, v, d1, u, gs), Gc.And(Under(two, v, u), Unders(rest, two, d1, u))))))
+
+# behind the steps as no answer of the host waits, and no scan is open
 def Heard(as: Tr.Acts(), +waits: Bool, +two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
   match as:
     case Nil{}:
-      {waits == False{} : Bool}
+      Gc.And({waits == False{} : Bool}, N.Scan.none(v, two))
     case Con{+a, rest}:
       Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), gs => Hp.Ex(Bool, b => Gc.And(Gc.And(Tr.Step(a, two, d, v, d1, u, gs), Sy.Waits(a, waits, v, u, b)), Heard(rest, b, two, d1, u))))))
 
@@ -148,7 +160,7 @@ def Quiet.gets(w: Quiet, +a: Wk.Aim, +two: Nat, +z: S.Cpu, +v: Mm.Buffers, +bs: 
     case Quiet.any{}:
       Unit
     case Quiet.some{_, _}:
-      Gc.And(Arrays(bs, two, z, v), Quits(a, two, z, v, bs))
+      Gc.And(Arrays(bs, two, z, v), Gc.And(Unders(bs, two, z, v), Quits(a, two, z, v, bs)))
 
 # The way with this clause
 # ------------------------

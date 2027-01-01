@@ -10,6 +10,7 @@ import ../../../../Compiler/Native/proofs/checked.bend as Ck
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Shared/proofs/kit.bend as K
+import ../../../../Shared/proofs/u32_group.bend as Gr
 import ../../Link/proofs/ins.bend as I
 import ../../Link/proofs/ins_walk.bend as Wk
 import ../../Link/proofs/ruled_ins_step.bend as Isq
@@ -269,9 +270,48 @@ def flag.at(+a: Tr.Act, +rest: Acts(), +two: Nat, +waits: Bool, +d: S.Cpu, +v: M
   one.at(rest, two, d2, u2, c, d1, u, b, Dw.one(a, two, waits, d, v, d2, u2, c, d1, u, b, (js, t), (Nil{}, s), g, w), k)
 
 # LEMMA
-def heard(as: Acts(), +old: Nat, +p: Dw.Part, +waits: Bool, +last: Bool, +d: S.Cpu, +v: Mm.Buffers, +e: S.Cpu, +y: Mm.Buffers, h: Pj.Ran(as, old, p, waits, last, d, v, e, y), k: Pl.Heard(as, waits, Dw.Part.two(p), d, v)) -> {last == False{} : Bool}:
+def heard(as: Acts(), +old: Nat, +p: Dw.Part, +waits: Bool, +last: Bool, +d: S.Cpu, +v: Mm.Buffers, +e: S.Cpu, +y: Mm.Buffers, h: Pj.Ran(as, old, p, waits, last, d, v, e, y), k: Pl.Heard(as, waits, Dw.Part.two(p), d, v)) -> Gc.And({last == False{} : Bool}, N.Scan.none(y, Dw.Part.two(p))):
   match as h k:
-    case Nil{} Tuple{_, Tuple{_, g}} k0:
-      Equal.trans(Bool, last, waits, False{}, g, k0)
+    case Nil{} Tuple{_, Tuple{+ey, g}} Tuple{k0, +no}:
+      (Equal.trans(Bool, last, waits, False{}, g, k0), (%Equal.sym(Mm.Buffers, y, v, ey) : N.Scan.none(_, Dw.Part.two(p)); no))
     case Con{+a, +rest} Tuple{+d1, Tuple{+u, Tuple{+b, Tuple{Tuple{Tuple{s, _}, Tuple{_, Tuple{w, _}}}, more}}}} k0:
       heard(rest, Nat.sub(old, 1n), p, b, last, d1, u, e, y, more, flag.at(a, rest, Dw.Part.two(p), waits, d, v, d1, u, b, s, w, k0))
+
+# The frames of the depth 0
+# -------------------------
+
+def both.refl(n: Nat, +v: Mm.Buffers, +i: Nat) -> S.Words.both(n, v, 0, i, v, 0, i):
+  match n:
+    case 0n:
+      Unit{}
+    case 1n+(+p):
+      ({==}, both.refl(p, v, i))
+
+def both.trans(n: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +w: Mm.Buffers, +i: Nat, h: S.Words.both(n, v, 0, i, u, 0, i), g: S.Words.both(n, u, 0, i, w, 0, i)) -> S.Words.both(n, v, 0, i, w, 0, i):
+  match n h g:
+    case 0n _ _:
+      Unit{}
+    case 1n+(+p) Tuple{a, h0} Tuple{b, g0}:
+      (Equal.trans(Maybe<&2, U32>, Me.Read(v, 0, Gr.U(Nat.add(i, p))), Me.Read(u, 0, Gr.U(Nat.add(i, p))), Me.Read(w, 0, Gr.U(Nat.add(i, p))), a, b), both.trans(p, v, u, w, i, h0, g0))
+
+def under.trans(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +w: Mm.Buffers, h: Pl.Under(two, v, u), g: Pl.Under(two, u, w)) -> Pl.Under(two, v, w):
+  (h1, h2) = h
+  (g1, g2) = g
+  (both.trans(2n, v, u, w, 64n, h1, g1), both.trans(Nat.double(two), v, u, w, 128n, h2, g2))
+
+def under.ends(+a: Tr.Act, +rest: Acts(), +two: Nat, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, s: Tr.Step(a, two, d, v, d1, u, Nil{}), h: Pl.Unders(Con{a, rest}, two, d, v)) -> Gc.And(Pl.Under(two, v, u), Pl.Unders(rest, two, d1, u)):
+  (+d2, (+u2, (+js, (+t, (+g, +k))))) = h
+  Dw.at(x => z => Gc.And(Pl.Under(two, v, z), Pl.Unders(rest, two, x, z)), d2, u2, js, d1, u, Nil{}, Tr.step.one(a, two, d, v, d2, u2, js, d1, u, Nil{}, t, s), (g, k))
+
+def under.step(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +y: Mm.Buffers, -A: Data, h: Gc.And(Pl.Under(two, v, u), A), ih: A -> Pl.Under(two, u, y)) -> Pl.Under(two, v, y):
+  (g, k) = h
+  under.trans(two, v, u, y, g, ih(k))
+
+# LEMMA
+def under(as: Acts(), +old: Nat, +p: Dw.Part, +waits: Bool, +last: Bool, +d: S.Cpu, +v: Mm.Buffers, +e: S.Cpu, +y: Mm.Buffers, h: Pj.Ran(as, old, p, waits, last, d, v, e, y), k: Pl.Unders(as, Dw.Part.two(p), d, v)) -> Pl.Under(Dw.Part.two(p), v, y):
+  match as h k:
+    case Nil{} Tuple{_, Tuple{+ey, _}} _:
+      %Equal.sym(Mm.Buffers, y, v, ey) : Pl.Under(Dw.Part.two(p), v, _)
+      (both.refl(2n, v, 64n), both.refl(Nat.double(Dw.Part.two(p)), v, 128n))
+    case Con{+a, +rest} Tuple{+d1, Tuple{+u, Tuple{+b, Tuple{Tuple{Tuple{s, _}, _}, more}}}} k0:
+      under.step(Dw.Part.two(p), v, u, y, Pl.Unders(rest, Dw.Part.two(p), d1, u), under.ends(a, rest, Dw.Part.two(p), d, v, d1, u, s, k0), k1 => under(rest, Nat.sub(old, 1n), p, b, last, d1, u, e, y, more, k1))
