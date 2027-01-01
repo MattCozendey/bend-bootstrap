@@ -17,6 +17,7 @@ import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../Model/impl.bend as Sv
 import ../../Model/shared/memory.bend as Mm
+import ../../Model/shared/shared/tree.bend as Mt
 import ../../Model/proofs/up.bend as Up
 import ../../Model/proofs/pages.bend as Pg
 import ../../Shader/proofs/meaning.bend as Me
@@ -346,6 +347,36 @@ def kept(+v: Mm.Buffers, x: Act, +t: Nat, +b: U32, +pb: Place(b), f: Fine(v, x),
     case Act.more{+a, +k}:
       kept.more.if(U32.is_eq(b, a), v, t, a, k, b, pb, {==}, f, h)
 
+def long.all(d: Mm.Buffer, +k: U32) -> {N.Buffer.all(Some{Long(k, d)}) == N.Buffer.all(Some{d}) : Maybe<&2, Mt.Tree<Word(Nm.n32())>>}:
+  match d:
+    case Mm.Buffer{_, _, _}:
+      {==}
+
+def grown.all.at(+v: Mm.Buffers, +a: U32, +k: U32, h: Hp.Ex(Mm.Buffer, d => {Mm.Buffers.at(v, a) == Some{d} : MB()})) -> {N.Buffer.all(Mm.Buffers.at(Grown(v, a, k), a)) == N.Buffer.all(Mm.Buffers.at(v, a)) : Maybe<&2, Mt.Tree<Word(Nm.n32())>>}:
+  (+d, +e) = h
+  Equal.trans(Maybe<&2, Mt.Tree<Word(Nm.n32())>>, N.Buffer.all(Mm.Buffers.at(Grown(v, a, k), a)), N.Buffer.all(Some{Long(k, d)}), N.Buffer.all(Mm.Buffers.at(v, a)), Equal.cong(MB(), Maybe<&2, Mt.Tree<Word(Nm.n32())>>, m => N.Buffer.all(m), Mm.Buffers.at(Grown(v, a, k), a), Some{Long(k, d)}, grown.same(v, a, k, d, e)),
+    Equal.trans(Maybe<&2, Mt.Tree<Word(Nm.n32())>>, N.Buffer.all(Some{Long(k, d)}), N.Buffer.all(Some{d}), N.Buffer.all(Mm.Buffers.at(v, a)), long.all(d, k), Equal.cong(MB(), Maybe<&2, Mt.Tree<Word(Nm.n32())>>, m => N.Buffer.all(m), Some{d}, Mm.Buffers.at(v, a), Equal.sym(MB(), Mm.Buffers.at(v, a), Some{d}, e))))
+
+def grown.all(q: Bool, +v: Mm.Buffers, +a: U32, +k: U32, +e: {U32.is_eq(2, a) == q : Bool}, h: Hp.Ex(Mm.Buffer, d => {Mm.Buffers.at(v, a) == Some{d} : MB()})) -> {N.Buffer.all(Mm.Buffers.at(Grown(v, a, k), 2)) == N.Buffer.all(Mm.Buffers.at(v, 2)) : Maybe<&2, Mt.Tree<Word(Nm.n32())>>}:
+  match q:
+    case True{}:
+      %Equal.sym(U32, 2, a, Q.eq.of(2, a, e)) : {N.Buffer.all(Mm.Buffers.at(Grown(v, a, k), _)) == N.Buffer.all(Mm.Buffers.at(v, _)) : Maybe<&2, Mt.Tree<Word(Nm.n32())>>}
+      grown.all.at(v, a, k, h)
+    case False{}:
+      Equal.cong(MB(), Maybe<&2, Mt.Tree<Word(Nm.n32())>>, m => N.Buffer.all(m), Mm.Buffers.at(Grown(v, a, k), 2), Mm.Buffers.at(v, 2), grown.other(v, a, k, 2, e))
+
+def has.one(+v: Mm.Buffers, +a: U32, +n: U32, h: Sized(v, a, n)) -> Hp.Ex(Mm.Buffer, d => {Mm.Buffers.at(v, a) == Some{d} : MB()}):
+  (d, (e, _)) = h
+  (d, e)
+
+def done.all(+v: Mm.Buffers, x: Act, f: Fine(v, x)) -> {N.Buffer.all(Mm.Buffers.at(Done(v, x), 2)) == N.Buffer.all(Mm.Buffers.at(v, 2)) : Maybe<&2, Mt.Tree<Word(Nm.n32())>>}:
+  match x f:
+    case Act.idle{} _:
+      {==}
+    case Act.more{+a, +k} Tuple{_, Tuple{_, Tuple{+n, Tuple{+s, _}}}}:
+      Equal.trans(Maybe<&2, Mt.Tree<Word(Nm.n32())>>, N.Buffer.all(Mm.Buffers.at(Done(v, Act.more{a, k}), 2)), N.Buffer.all(Mm.Buffers.at(Grown(v, a, k), 2)), N.Buffer.all(Mm.Buffers.at(v, 2)),
+        Equal.cong(MB(), Maybe<&2, Mt.Tree<Word(Nm.n32())>>, m => N.Buffer.all(m), Mm.Buffers.at(Done(v, Act.more{a, k}), 2), Mm.Buffers.at(Grown(v, a, k), 2), put.at(Grown(v, a, k), 4, k, 2, {==})), grown.all(U32.is_eq(2, a), v, a, k, {==}, has.one(v, a, n, sized(v, a, n, s))))
+
 # The laws
 # --------
 
@@ -355,10 +386,11 @@ def Quiet(+v: Mm.Buffers) -> Data:
 
 # LAW: the step of the host is one that the state of the lanes allows
 def puts(+v: Mm.Buffers, +x: Act, +t: Nat, +two: Nat, +small: Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), +f: Fine(v, x), qu: Quiet(v), h1: Whole(v, 1), h2: Whole(v, 2)) -> N.Host.puts(v, To(v, x, t), two):
-  (words(28n, 6n, v, x, t, {==}, {==}, f), (qu, (words(3n, 35n, v, x, t, {==}, {==}, f), (words(Nat.sub(Sl.Slice.size(two), 39n), 39n, v, x, t, {==}, small, f),
+  ((words(28n, 6n, v, x, t, {==}, {==}, f), (qu, (words(3n, 35n, v, x, t, {==}, {==}, f), (words(Nat.sub(Sl.Slice.size(two), 39n), 39n, v, x, t, {==}, small, f),
     (Inl{to.word(v, x, t, 34, ({==}, ({==}, {==})), f)}, (Inl{to.word(v, x, t, 38, ({==}, ({==}, {==})), f)},
       (K.p2.fst(N.Longer(v, To(v, x, t), 1), Whole(To(v, x, t), 1), kept(v, x, t, 1, Inl{{==}}, f, h1)), (K.p2.fst(N.Longer(v, To(v, x, t), 2), Whole(To(v, x, t), 2), kept(v, x, t, 2, Inr{{==}}, f, h2)),
-        Equal.trans(MB(), Mm.Buffers.at(To(v, x, t), 3), Mm.Buffers.at(Done(v, x), 3), Mm.Buffers.at(v, 3), to.at(v, x, t, 3, {==}), done.code(v, x, f))))))))))
+        Equal.trans(MB(), Mm.Buffers.at(To(v, x, t), 3), Mm.Buffers.at(Done(v, x), 3), Mm.Buffers.at(v, 3), to.at(v, x, t, 3, {==}), done.code(v, x, f)))))))))),
+    Equal.trans(Maybe<&2, Mt.Tree<Word(Nm.n32())>>, N.Buffer.all(Mm.Buffers.at(To(v, x, t), 2)), N.Buffer.all(Mm.Buffers.at(Done(v, x), 2)), N.Buffer.all(Mm.Buffers.at(v, 2)), Equal.cong(MB(), Maybe<&2, Mt.Tree<Word(Nm.n32())>>, m => N.Buffer.all(m), Mm.Buffers.at(To(v, x, t), 2), Mm.Buffers.at(Done(v, x), 2), to.at(v, x, t, 2, {==})), done.all(v, x, f)))
 
 # LAW: the memory and the arrays keep whole pages
 def whole(+v: Mm.Buffers, +x: Act, +t: Nat, +b: U32, +pb: Place(b), f: Fine(v, x), h: Whole(v, b)) -> Whole(To(v, x, t), b):
@@ -381,14 +413,10 @@ def said.at(+v: Mm.Buffers, +a: U32, +k: U32, +t: Nat, +pa: Place(a), +h: Has(v,
       size.of(w, a, Long(k, d), Equal.trans(MB(), Mm.Buffers.at(w, a), Mm.Buffers.at(c4, a), Some{Long(k, d)}, to.at(v, Act.more{a, k}, t, a, b0),
         Equal.trans(MB(), Mm.Buffers.at(c4, a), Mm.Buffers.at(g, a), Some{Long(k, d)}, put.at(g, 4, k, a, b0), grown.same(v, a, k, d, e)))))))
 
-def said.of(+v: Mm.Buffers, +a: U32, +n: U32, z: Sized(v, a, n)) -> Hp.Ex(Mm.Buffer, d => {Mm.Buffers.at(v, a) == Some{d} : MB()}):
-  (d, (e, _)) = z
-  (d, e)
-
 # LAW: after more pages, or a refusal, the word 4 says how many there are
 def said(+v: Mm.Buffers, +a: U32, +k: U32, +t: Nat, f: Fine(v, Act.more{a, k}), +h: Has(v, 4)) -> N.Pages.said(To(v, Act.more{a, k}, t), a):
   (+pa, (_, (+n, (s, _)))) = f
-  said.at(v, a, k, t, pa, h, said.of(v, a, n, sized(v, a, n, s)))
+  said.at(v, a, k, t, pa, h, has.one(v, a, n, sized(v, a, n, s)))
 
 # LAW: no question is open
 def open(+v: Mm.Buffers, +t: Nat, +x: Act, h: Has(Done(v, x), 0)) -> S.Control.is(To(v, x, t), 0, 0):

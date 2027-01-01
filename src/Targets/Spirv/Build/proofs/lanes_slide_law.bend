@@ -400,7 +400,7 @@ def none.of(+two: Nat, +v: Mm.Buffers, +w: Mm.Buffers, +a: {Me.Read(w, 0, U32.ad
   (Equal.trans(Ss.Mu(), Me.Read(w, 0, U32.add(Gu.U(Sl.Slice.links(two)), 96)), Me.Read(v, 0, U32.add(Gu.U(Sl.Slice.links(two)), 96)), Some{0}, a, x), Equal.trans(Ss.Mu(), Me.Read(w, 0, U32.add(Gu.U(Sl.Slice.links(two)), 97)), Me.Read(v, 0, U32.add(Gu.U(Sl.Slice.links(two)), 97)), Some{0}, b, y))
 
 def none.host(+two: Nat, +v: Mm.Buffers, +w: Mm.Buffers, +f: Sst.Lim(two), +h: N.Scan.none(v, two), b: N.Break.puts(v, w, two)) -> N.Scan.none(w, two):
-  (_, (+low, (_, (_, (_, (+high, _)))))) = b
+  ((_, (+low, (_, (_, (_, (+high, _)))))), _) = b
   none.of(two, v, w, Sc.kept.of(two, v, w, U32.add(Gu.U(Sl.Slice.links(two)), 96), low, high, link.stays(two, 96n, {==}, {==}, f)), Sc.kept.of(two, v, w, U32.add(Gu.U(Sl.Slice.links(two)), 97), low, high, link.stays(two, 97n, {==}, {==}, f)), h)
 
 # Between two turns

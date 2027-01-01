@@ -306,6 +306,14 @@ J. THE FIRST LANE BEGINS AN EPOCH WHILE OTHERS WORK (src/Targets/Spirv/Build/pro
     Start.now for the cells with m mixed so (Cells.mix), from Task.now (new, lanes_next_call: the lane sees the memory of the cells itself). The laws of a turn that shows use both; their premise asks less too (Open).
     Judged with it, 0 refused, found: lanes_start_saved 1475, _records_stay 572, _joins_law 5816, _joins_after 6240 (proven as before), _next_opens 3319, _shows_memory 1609, _shows_turn 2585, _shows_same 1057, and in one book _joins_opens, _last_behind,
          _pass_behind, _own_law, _lane_quiet, _inside_clause, _quits_off 10038.
+ J11 N.Host.puts and N.Break.puts, what the host does between two dispatches: MORE IS SAID of the arrays.
+    old  Longer(v, w, 2)                          (w has all words of buffer 2 that v has)
+    new  that, and Arrays.stay(v, w)              all words of buffer 2 are those of v, those behind its end too: so the pages that come have what was behind the end
+    Why  The state says that the words behind the last array are 0 (Arrays.zero). With Longer alone the host could give new pages with any words in them. Then a new array is not 0, and Arrays.zero at the next turn is false.
+         The model of the host (with_pages of ../../Model) changes the size of a buffer only. LEMMA host of lanes_zero_host.bend, new: Arrays.zero goes over from v to w.
+    Break.reads is the old text of Break.puts. Only lanes_turn_steps.bend takes it: there a step goes from one buffer to another which reads the same, and what is behind the end is not read. So Stops of lanes_most_turns.bend, a premise, is as before.
+    Who gives it, all proven: lanes_host, lanes_asks_walk, lanes_rides, lanes_solo_serve. Judged, 0 refused, found: these 1060, 1364, 1229, 2309; lanes_most_turns 1421, _zero_host 275, _solo_came 2777, _solo_goes 2666, _scans 2781, _slides 2472, _slide_law 2770,
+         _bulk_scan 3098, _track 1357, _boots 3723, _own_notes 781, _scan_view 788; in three books the other files that use a walk (lanes_turns, _follow, _meets, _ways, _ticks, lane_group and so on): 4342, 5224, 15830.
 
 K. THE FRAME THAT A LANE HAS SAVED (src/Targets/Spirv/Build/proofs/lanes_state.bend, lanes_now.bend, lanes_first.bend, lanes_next_call.bend, lanes_joins_law.bend)
  K1 The five states in which a lane has begun its work and has saved its registers: MORE IS SAID. Lane.goes.far, Lane.leaves, Lane.comes.far, Lane.gathers.far, Halts.body of lanes_now.bend, and Solo of lanes_first.bend.
@@ -330,3 +338,8 @@ K. THE FRAME THAT A LANE HAS SAVED (src/Targets/Spirv/Build/proofs/lanes_state.b
          Counterexample, by reading: the registers of v at which the saved instruction writes old (21) or the end (14) before the call. Lane.leaves speaks of them only behind that turn (Lane.jumps: Call.at of w), so v may have any word there, and the state
          after the pass does not hold. The memory of now has no clause either: Lane.memory ties m to cs only where cells are shown. The same is needed when another lane ends the offer (Lane.gone has no task).
     Who gives it: the maker of the state, as for Space.regs: Moved of lanes_room.bend at the last turn before. The turns of others keep it (rests of lanes_rest_room), and so does the save.
+
+X1 (layer x2, lanes_x2.bend) Ahead. Before: Early of lanes_solo.bend held of the slice v of the first lane. FALSE once control has its slices: Early then says Begins, which asks Sliced (64 slices in control) of the same buffers, and v
+   ends where one slice ends. Now: Ahead is either a Way on the slice (Body and Asked of lanes_solo_host.bend, and the words behind the machines are 0), or Early on the buffers as they are.
+X2 (layer x2, lanes_x2.bend) Rest.one, First, Under. Before: one number c was both the turns to the end and the bound of the steps before the call, but a dispatch of j turns takes j off the first and only 1 off the second, so Under failed
+   after it. Now: p turns and k steps, with p + k <= c. Rest.one also says that no turn of the first module writes a word of control that is not its own (proven in lanes_may.bend).
