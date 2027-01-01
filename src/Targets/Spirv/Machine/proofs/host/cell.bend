@@ -99,7 +99,7 @@ def rest(+two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e1: U32
     R.then(z => Left(z, a, U32.add(y2, U32.and(acc, x1))), S.Op.run(49, pc, fp, alt, sp, two, acc, e1, d1, x1, x2, y1, y2, m, run, left0, pa, pb, ok, u, w, fs, fe, fm), Ma.Tested(T.Last()), 0, 0, ws, m2, e,
       left.end(ws, m2, a, U32.add(y2, U32.and(acc, x1)), ({==}, ({==}, {==})))))
 
-def gives(+two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e1: U32, +d1: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +h: U32, +m2: Mm.Buffers, i: S.Ins(m, pc, fp, 49, e1, d1, x1, x2, y1, y2), +g: F.At(m, 0, 16, h), +hw: {Me.Write(m, 0, 16, U32.add(h, y1)) == Some{m2} : Maybe<&2, Mm.Buffers>}) ->
+def gives(+two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e1: U32, +d1: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +h: U32, +m2: Mm.Buffers, i: S.Ins(two, m, pc, fp, 49, e1, d1, x1, x2, y1, y2), +g: F.At(m, 0, 16, h), +hw: {Me.Write(m, 0, 16, U32.add(h, y1)) == Some{m2} : Maybe<&2, Mm.Buffers>}) ->
   Gives(two, pc, fp, alt, sp, acc, m, h, U32.add(y2, U32.and(acc, x1))):
   (+c, (+a, (+b, (+p, (+q, (((+h0, (+h1, (+h2, +h3)))), (((+k0, (+k1, (k2, k3)))), (g0, g1)))))))) = i
   +R0 = U32.add(y2, U32.and(acc, x1))

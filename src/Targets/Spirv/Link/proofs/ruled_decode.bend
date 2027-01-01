@@ -15,15 +15,15 @@ import ./decode.bend as Own
 
 # Generated from decode.bend by handover/tools/ruled/gen.py: the same lemmas for steps that keep the rule ru (../../Machine/proofs/host/rule.bend)
 
-def instr(+ru: Qr.Rule, +m: Mm.Buffers, +pc: U32, +fp: U32, +o: Ma.Op, mx: Cd.Mode, my: Cd.Mode, +e0: U32, +d: Cd.Word32, +r: List<&2, Cd.Word32>,
+def instr(+ru: Qr.Rule, +two: U32, +m: Mm.Buffers, +pc: U32, +fp: U32, +o: Ma.Op, mx: Cd.Mode, my: Cd.Mode, +e0: U32, +d: Cd.Word32, +r: List<&2, Cd.Word32>,
   n: Re.Nums, +p: O.Mode, +q: O.Mode, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +hm: {Own.Mode.m(mx) == O.Mode.number(p) : U32},
   +hl: {Own.Mode.m(my) == O.Mode.number(q) : U32},
   +he: {N.fits(Nms.n20(), U32.to_nat(U32.or(e0, U32.or(Own.Mode.e(mx), Own.Mode.e(my))))) == True{} : Bool},
   hc: Own.Code(Own.Link.words(Cd.Modes.instr(mx, my, Ma.Op.number(o), e0, d, r), n, Nil{}), m, pc),
-  hx: Qo.Arg(p, Qr.Rule.zo(ru), Own.Mode.a(mx), U32.or(e0, U32.or(Own.Mode.e(mx), Own.Mode.e(my))), pc, fp, m, xl, xh),
-  hy: Qo.Arg(q, Qr.Rule.zo(ru), Own.Mode.a(my), U32.or(e0, U32.or(Own.Mode.e(mx), Own.Mode.e(my))), pc, fp, m, yl, yh)) ->
-  Mt.Ins(Qr.Rule.zo(ru), m, pc, fp, Ma.Op.number(o), U32.or(e0, U32.or(Own.Mode.e(mx), Own.Mode.e(my))), Re.Number(n, d), xl, xh, yl, yh):
+  hx: Qo.Arg(two, p, Qr.Rule.zo(ru), Own.Mode.a(mx), U32.or(e0, U32.or(Own.Mode.e(mx), Own.Mode.e(my))), pc, fp, m, xl, xh),
+  hy: Qo.Arg(two, q, Qr.Rule.zo(ru), Own.Mode.a(my), U32.or(e0, U32.or(Own.Mode.e(mx), Own.Mode.e(my))), pc, fp, m, yl, yh)) ->
+  Mt.Ins(two, Qr.Rule.zo(ru), m, pc, fp, Ma.Op.number(o), U32.or(e0, U32.or(Own.Mode.e(mx), Own.Mode.e(my))), Re.Number(n, d), xl, xh, yl, yh):
   match mx my n:
     case Cd.Mode{+mv, +av, +iv, _} Cd.Mode{+lv, +bv, +jv, _} Re.Nums{+ps, +ls, +ms}:
       (h0, hc1) = hc

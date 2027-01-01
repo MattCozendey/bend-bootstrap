@@ -195,6 +195,8 @@ I4 Step.says and Says of lanes_says.bend, what Ways.law and Turns.law give for e
     Why  the walk lemma (lanes_walk_turn.bend) needs it: the slice of a walk has other words 0 to 15 than the slice of the lane. may_loose does not exclude 0, 2 and 4 to 15.
     True, by reading (not proven yet, it is a part of Ways.law): an operand of a linked program is a constant, a local of a frame (before the end of the frames, which is links(two)), or a register from 8 on, the word 16; a return reads the saved calls,
          from 64 on. The register 2 (words 4 and 5) is read by one instruction alone, the one behind a question (Grow.put). That turn runs with an answer that waits.
+         The words are bounded now in may.bend and the files beside it (Reads.in: no word below 16 but 4 and 5 for an answer, none behind the frames), through the operands (O.Arg takes the bound) and the steps of the linked program. LEMMAS pages,
+         arrays, answer and loose of lanes_turn_reads.bend give Reads.own from what such a turn may touch: with no answer for a turn of may_pages and may_arrays, with one for may_answer and may_loose.
 I5 Starts and Begin of lanes_follow.bend, a premise of Follow.law and what it gives: the model starts with 0 in the word 1, the code says the size of the frames.
     old  Begin: the model starts with the control of the lane. Starts: the status is 0 and the lane is like itself.
     new  Begin: the same with 0 in the word 1. Starts: and the code is there (Lo.Big) and its word 4 is two.
@@ -525,3 +527,18 @@ X8 Ca.Next.law (lanes_solo_call.bend, open): a turn behind a call leaves the wor
 
 X9 Blanks and Ahead.early of lanes_x2.bend (between two dispatches, before control has the slices): MORE IS SAID. Control has 128 words or more (it starts with a page), and a dispatch may also begin as the first one of all: the word of the frame is 0 and the
    start of the dispatch gives the first values (Wakes). The old text asked for saved registers, which are not there before the first dispatch.
+
+X10 (program and proofs, no frozen law text named here)
+  src/Targets/Spirv/Machine/group.bend, Wait.start and Wait.end: the question of the first module kept the words 4 and 5
+  of control and lost the word 3, where the program had put the address of its request. Now it keeps the words 4 and 3.
+  The contract of the host (src/Targets/Spirv/Model/impl.bend) says that after the status 7 the host writes only the word 4,
+  so the word 5 needs no copy. Without this the host could read a wrong address after a question.
+  Asks of Machine/proofs/wait.bend loses the word 3: the two runs agree on it after each dispatch.
+W. THE WAYS IN WHICH A LANE DECIDES (src/Targets/Spirv/Build/proofs/lanes_lane.bend, lanes_lane_proof.bend, lanes_stay_lane.bend). The program did not change.
+ W1 L.Decided, the end of the pass in which a lane decides: ONE MORE CASE, and with it one more open law.
+    old  Goal (it works on, or it is done) or Backs (the first lane goes back to its place)
+    new  Goal, or Backs, or Resumes: a helper that said it leaves finds the result, and goes on with its task. The state is then the one in which the lane still leaves (the link 17 back at 4), and the lane knows that the result is there.
+         Resume.law, new and open: Resumes(h, x) -> Goes(h, x), the text of Back.law. lanes_lane_proof and lanes_stay_lane take it among their laws.
+    Why  Counterexample, by reading: the lane has 17 = 4, its last entry has the phase 5, and the record of this entry has a value. Leave.end writes 17 := 1 and nothing else. No clause of the state allows 17 = 1 with the phase 5: a task that runs has the phases 0, 1, 2 or 4, and a lane without a task has 17 = 0 or 4.
+         Before its next turn the lane is thus in no state of lanes_now.bend, and the old law asked for one. In that turn it makes the same jump again, and the entry goes away.
+    No dispatch ends between the two: the loop ends when the variable Run is 0, the pass that decides leaves Run 1, and only a turn (Group.turn, when Left is 0) puts 0 there, after its jump. Backs rests on the same fact.

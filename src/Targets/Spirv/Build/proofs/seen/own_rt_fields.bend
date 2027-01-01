@@ -105,7 +105,7 @@ def Runs(+own9: Ow.Own, +x: Ss.Fix, +n: Nat, +e: Nt.Ins, +ls: List<&2, Nt.Wd>, +
   Gv9.Ins.run(own9, n, e, ls, SsQ.Here.state(own9, c), Ss.Fix.fs(x))
 
 def fields.start(+own9: Ow.Own, +x: Ss.Fix, +n: Nat, +t: Nt.Wd, +a: Nat, +i: Nat, +k: List<&2, Word(8n)>, +d: Bool, +c: Ss.Here) -> {Fields(own9, x, n, t, a, i, k, d, c) == Runs(own9, x, n, Me9.Fields.code(), Me9.Args(t, a, i, k, d), c) : Nt.Res}:
-  Rk0.fn.run(own9, n, Nt.Fn.rt{Rt.Rt.fields()}, 6n, Me9.Fields.code(), Me9.Args(t, a, i, k, d), SsQ.Here.state(own9, c), Ss.Fix.fs(x), Me9.fields.found(x), {==})
+  Rk0.free.run(own9, n, Nt.Fn.rt{Rt.Rt.fields()}, 6n, Me9.Fields.code(), Me9.Args(t, a, i, k, d), SsQ.Here.state(own9, c), Ss.Fix.fs(x), Me9.fields.found(x), {==}, {==})
 
 def rest.if(+own9: Ow.Own, +x: Ss.Fix, +n: Nat, +b: Bool, +o: Nt.Test, +e: Nt.Ins, +f: Nt.Ins, +t: Nt.Wd, +a: Nat, +i: Nat, +k: List<&2, Word(8n)>, +d: Bool, +c: Ss.Here, h: {Nt.Test.run(o, t, Nt.Wd.none{}) == Some{b} : Maybe<&2, Bool>}) ->
   {Runs(own9, x, n, Rt.If1(o, Rt.L(0n), e, f), Me9.Args(t, a, i, k, d), c) == Runs(own9, x, n, Sr.Pick(b, e, f), Me9.Args(t, a, i, k, d), c) : Nt.Res}:

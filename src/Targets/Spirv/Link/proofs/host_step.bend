@@ -292,7 +292,7 @@ def host.serve.woke(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +
   +st: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +io: Sp.Streams, +most: U32,
   woke: Woke5(c, m, pc, fp, alt, sp, two, acc, io, most),
   hn: {(Sure.Question.of(st, x1) && Md.Gives(most)) == False{} : Bool},
-  fins: @+m1: Mm.Buffers -> @+ws1: List<&2, Lo.Low> -> Lo.Lows(ws1, m, m1) -> S.Ins(m1, pc, fp, 70, 0, st, x1, x2, y1, y2)) ->
+  fins: @+m1: Mm.Buffers -> @+ws1: List<&2, Lo.Low> -> Lo.Lows(ws1, m, m1) -> S.Ins(two, m1, pc, fp, 70, 0, st, x1, x2, y1, y2)) ->
   HostServed(c, m, pc, fp, alt, sp, two, acc, st, x1, y1, io, most):
   (+k1, (+m1, (+ws1, (+left, (+b, (+ts, (+hk1, (+l1, ((+g1, (_, (one1, r4_1))), (r5_1, hup)))))))))) = woke
   +m2 = Sv.Spirv.with_control(m1, 3, x1)
@@ -324,7 +324,7 @@ def host.serve(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U
   hcalm: Aw.Calm(m, two), r5: Ov.Reads(m, 0, 5, 0), nz: Ov.Yes(U32.is_ne(fp, 0)),
   hat: Aw.At(c, m, pc, fp, alt, sp, two, acc, gs, xs, qs),
   hn: {(Sure.Question.of(st, x1) && Md.Gives(most)) == False{} : Bool},
-  fins: @+m1: Mm.Buffers -> @+ws1: List<&2, Lo.Low> -> Lo.Lows(ws1, m, m1) -> S.Ins(m1, pc, fp, 70, 0, st, x1, x2, y1, y2)) ->
+  fins: @+m1: Mm.Buffers -> @+ws1: List<&2, Lo.Low> -> Lo.Lows(ws1, m, m1) -> S.Ins(two, m1, pc, fp, 70, 0, st, x1, x2, y1, y2)) ->
   HostServed(c, m, pc, fp, alt, sp, two, acc, st, x1, y1, Sp.Streams{gs, xs, qs}, most):
   host.serve.woke(c, m, pc, fp, alt, sp, two, acc, st, x1, x2, y1, y2, Sp.Streams{gs, xs, qs}, most,
     wake5(c, m, pc, fp, alt, sp, two, acc, gs, xs, qs, most, hcalm, r5, nz, hat), hn, fins)

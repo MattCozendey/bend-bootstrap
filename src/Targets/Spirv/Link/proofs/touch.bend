@@ -358,8 +358,8 @@ def cell_two.mem(+zo: Ck.Rule, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U3
 
 # the turn that makes the cell
 def new.fine(+ru: Qr.Rule, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e1: U32, +d1: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers,
-  +i: Mt.Ins(Qr.Rule.zo(ru), m, pc, fp, 49, e1, d1, x1, x2, y1, y2), h: Qr.Fine.end(ru, two, pc, fp, alt, sp, acc, m)) -> Qr.Fine(ru, two, pc, fp, alt, sp, acc, m):
-  (Qr.fine.may(ru, 49, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, Mt.ins.got(Qr.Rule.zo(ru), m, pc, fp, 49, e1, d1, x1, x2, y1, y2, i), Qr.still(Qr.Rule.zo(ru), 49, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, {==})), h)
+  +i: Mt.Ins(two, Qr.Rule.zo(ru), m, pc, fp, 49, e1, d1, x1, x2, y1, y2), h: Qr.Fine.end(ru, two, pc, fp, alt, sp, acc, m)) -> Qr.Fine(ru, two, pc, fp, alt, sp, acc, m):
+  (Qr.fine.may(ru, 49, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, Mt.ins.got(two, Qr.Rule.zo(ru), m, pc, fp, 49, e1, d1, x1, x2, y1, y2, i), Qr.still(Qr.Rule.zo(ru), 49, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, {==})), h)
 
 # The words of a cell
 # -------------------

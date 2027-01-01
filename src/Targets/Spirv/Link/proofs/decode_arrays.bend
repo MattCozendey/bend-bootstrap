@@ -16,15 +16,15 @@ import ../../Machine/proofs/fetch.bend as InMachineFetch
 import ../../Machine/proofs/operand.bend as InMachineOperand
 import ../../Model/shared/memory.bend as InModelSharedMemory
 
-def decode_instr(+m: InModelSharedMemory.Buffers, +pc: U32, +fp: U32, +o: InMachineImpl.Op, mx: InCodeImpl.Mode, my: InCodeImpl.Mode, +e0: U32, +d: InCodeImpl.Word32, +r: List<&2, InCodeImpl.Word32>,
+def decode_instr(+two: U32, +m: InModelSharedMemory.Buffers, +pc: U32, +fp: U32, +o: InMachineImpl.Op, mx: InCodeImpl.Mode, my: InCodeImpl.Mode, +e0: U32, +d: InCodeImpl.Word32, +r: List<&2, InCodeImpl.Word32>,
   n: InLinkRel.Nums, +p: InMachineOperand.Mode, +q: InMachineOperand.Mode, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +hm: {InLinkDecode.Mode.m(mx) == InMachineOperand.Mode.number(p) : U32},
   +hl: {InLinkDecode.Mode.m(my) == InMachineOperand.Mode.number(q) : U32},
   +he: {InSharedNum.fits(InSharedNums.n20(), U32.to_nat(U32.or(e0, U32.or(InLinkDecode.Mode.e(mx), InLinkDecode.Mode.e(my))))) == True{} : Bool},
   hc: InLinkDecode.Code(InLinkDecode.Link.words(InCodeImpl.Modes.instr(mx, my, InMachineImpl.Op.number(o), e0, d, r), n, Nil{}), m, pc),
-  hx: InMachineArrays.operand_Arg(p, InLinkDecode.Mode.a(mx), U32.or(e0, U32.or(InLinkDecode.Mode.e(mx), InLinkDecode.Mode.e(my))), pc, fp, m, xl, xh),
-  hy: InMachineArrays.operand_Arg(q, InLinkDecode.Mode.a(my), U32.or(e0, U32.or(InLinkDecode.Mode.e(mx), InLinkDecode.Mode.e(my))), pc, fp, m, yl, yh)) ->
-  InMachineArrays.step_Ins(m, pc, fp, InMachineImpl.Op.number(o), U32.or(e0, U32.or(InLinkDecode.Mode.e(mx), InLinkDecode.Mode.e(my))), InLinkRel.Number(n, d), xl, xh, yl, yh):
+  hx: InMachineArrays.operand_Arg(two, p, InLinkDecode.Mode.a(mx), U32.or(e0, U32.or(InLinkDecode.Mode.e(mx), InLinkDecode.Mode.e(my))), pc, fp, m, xl, xh),
+  hy: InMachineArrays.operand_Arg(two, q, InLinkDecode.Mode.a(my), U32.or(e0, U32.or(InLinkDecode.Mode.e(mx), InLinkDecode.Mode.e(my))), pc, fp, m, yl, yh)) ->
+  InMachineArrays.step_Ins(two, m, pc, fp, InMachineImpl.Op.number(o), U32.or(e0, U32.or(InLinkDecode.Mode.e(mx), InLinkDecode.Mode.e(my))), InLinkRel.Number(n, d), xl, xh, yl, yh):
   match mx my n:
     case InCodeImpl.Mode{+mv, +av, +iv, _} InCodeImpl.Mode{+lv, +bv, +jv, _} InLinkRel.Nums{+ps, +ls, +ms}:
       (h0, hc1) = hc

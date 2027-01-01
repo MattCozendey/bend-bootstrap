@@ -76,8 +76,8 @@ def long.args(+own9: Ow.Own, h: Ss.Here, +w: Nt.Wd, +n: Nat, +i: Nat, +u: Nt.Wd)
 
 def long(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here, +v: Fl.Val, +w: Nt.Wd, +n: Nat, +i: Nat, +y: Fl.Val, +u: Nt.Wd, +q: Nat, +ok: JbQ.Ok(own9, x, Me9.Job(h, v, w, n, i, y, u, q))) ->
   TsQ.Finds(own9, x, Me9.Room(), h, Fl.Val.write(v, n, i, y), TkQ0.Run(own9, x, 1n+q, Me9.Long.code(), Me9.Args(w, Tn.Wn(n), i, u), h)):
-  TkQ0.go(own9, r => TsQ.Finds(own9, x, Me9.Room(), h, Fl.Val.write(v, n, i, y), r), x, q, Rt.Rt.tree.down(), [Rt.L(0n), Rt.L(1n), Rt.L(3n), Rt.L(2n), Rt.W(Nt.Wd.nil{})], Me9.Args(w, Tn.Wn(n), i, u), h, [w, Tn.Wn(n), Tn.Wn(i), u, Nt.Wd.nil{}],
-    long.args(own9, h, w, n, i, u), down(own9, x, fine, h, v, w, n, i, y, u, q, ok))
+  TkQ0.free.go(own9, r => TsQ.Finds(own9, x, Me9.Room(), h, Fl.Val.write(v, n, i, y), r), x, q, Rt.Rt.tree.down(), [Rt.L(0n), Rt.L(1n), Rt.L(3n), Rt.L(2n), Rt.W(Nt.Wd.nil{})], Me9.Args(w, Tn.Wn(n), i, u), h, [w, Tn.Wn(n), Tn.Wn(i), u, Nt.Wd.nil{}],
+    long.args(own9, h, w, n, i, u), down(own9, x, fine, h, v, w, n, i, y, u, q, ok), {==})
 
 def down.flat(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here, +v: Fl.Val, +p: Nat, +s: Nat, +k: Nat, +uw: Bool, +i: Nat, +y: Fl.Val, +u: Nt.Wd, +q: Nat, +ok: JbQ.Ok(own9, x, Me9.Job(h, v, Nt.Wd.arr{p, s, k, uw}, W.Size(k), i, y, u, q))) ->
   TsQ.Finds(own9, x, Me9.Room(), h, Fl.Val.write(v, W.Size(k), i, y), SsQ0.Helper.run(own9, x, q, Rt.Rt.tree.down(), [Nt.Wd.arr{p, s, k, uw}, Aw.Cnt(Nt.Wd.arr{p, s, k, uw}), Tn.Wn(i), u, Nt.Wd.nil{}], h)):
@@ -87,8 +87,8 @@ def down.flat(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.He
 def old(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here, +v: Fl.Val, +p: Nat, +s: Nat, +k: Nat, +uw: Bool, +aa: Nt.Wd, +i: Nat, +y: Fl.Val, +u: Nt.Wd, +q: Nat, +ok: JbQ.Ok(own9, x, Me9.Job(h, v, Nt.Wd.arr{p, s, k, uw}, W.Size(k), i, y, u, q))) ->
   TsQ.Finds(own9, x, Me9.Room(), h, Fl.Val.write(v, W.Size(k), i, y), TkQ0.Run(own9, x, 1n+q, Aw.Old.code(), Me9.Args(Nt.Wd.arr{p, s, k, uw}, aa, i, u), h)):
   +w = {Nt.Wd.arr{p, s, k, uw} : Nt.Wd}
-  TkQ0.go(own9, r => TsQ.Finds(own9, x, Me9.Room(), h, Fl.Val.write(v, W.Size(k), i, y), r), x, q, Rt.Rt.tree.down(), [Rt.L(0n), Sl.Exp.count(Rt.L(0n)), Rt.L(3n), Rt.L(2n), Rt.W(Nt.Wd.nil{})], Me9.Args(w, aa, i, u), h, [w, Aw.Cnt(w), Tn.Wn(i), u, Nt.Wd.nil{}],
-    Aw0.old.args(own9, SsQ.Here.state(own9, h), w, aa, Tn.Wn(i), u, Nil{}, Aw.cnt.arr(p, s, k, uw)), down.flat(own9, x, fine, h, v, p, s, k, uw, i, y, u, q, ok))
+  TkQ0.free.go(own9, r => TsQ.Finds(own9, x, Me9.Room(), h, Fl.Val.write(v, W.Size(k), i, y), r), x, q, Rt.Rt.tree.down(), [Rt.L(0n), Sl.Exp.count(Rt.L(0n)), Rt.L(3n), Rt.L(2n), Rt.W(Nt.Wd.nil{})], Me9.Args(w, aa, i, u), h, [w, Aw.Cnt(w), Tn.Wn(i), u, Nt.Wd.nil{}],
+    Aw0.old.args(own9, SsQ.Here.state(own9, h), w, aa, Tn.Wn(i), u, Nil{}, Aw.cnt.arr(p, s, k, uw)), down.flat(own9, x, fine, h, v, p, s, k, uw, i, y, u, q, ok), {==})
 
 def made.at(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here, +z: Fl.Val, +fz: Tk.Fine(z), +hw: Nt.Wd, +k: Ss.Here, +live: SsQ.Here.live(own9, x, k), +after: SsQ.Here.after(own9, 0n, h, k), +room: Ss.Here.room(h, 8n), +next: Aw0.Next.is(own9, SsQ.Here.state(own9, k), Nil{}, hw), +w: Nt.Wd, +holds: SsQ.Here.holds(own9, k, Re.Tree.of(z), w)) ->
   TsQ.Finds(own9, x, Me9.Room(), h, Some{z}, Nt.Res.ret{w, Nt.State.set(SsQ.Here.state(own9, k), Nt.Reg.hp(), hw)}):
@@ -256,5 +256,5 @@ def TsQ0.write(own9, x, fine, h, live, room, v, term, good, a, b, y, termy, good
   +k = U32.to_nat(a)
   TuQ0.later(own9, x, Me9.Room(), h, Fl.Val.write(v, k, i, y), n, Sl.Rt.tree.put(), [w, Ts.Wu(a), u, Ts.Wu(b)],
     (%Me9.all.args(w, a, b, u) : TsQ.Finds(own9, x, Me9.Room(), h, Fl.Val.write(v, k, i, y), SsQ0.Helper.run(own9, x, Nd.Enough(x), Sl.Rt.tree.put(), _, h));
-      TkQ0.fun(own9, r => TsQ.Finds(own9, x, Me9.Room(), h, Fl.Val.write(v, k, i, y), r), x, 1n+Me9.Less(m), Sl.Rt.tree.put(), 4n, Me9.Code(), Me9.Args(w, Tn.Wn(k), i, u), h, Tk.put.found(x), {==},
-        view(own9, x, fine, h, v, w, k, i, y, u, Me9.Less(m), (live, (holds, (holdsy, (RlQ.nil.holds(own9, h), ((term, good), ((termy, goody), (Unit{}, (Dou.fits.u32(a), (Dou.fits.u32(a), (Dou.fits.u32(b), (Me9.Lots(m), (Me9.big(m), Jb.room.le(h, Nms.n133(), Me9.Room(), {==}, room))))))))))))), good, TvQ.view(own9, x, h, live, v, term, good, w, holds)))))
+      TkQ0.free.fun(own9, r => TsQ.Finds(own9, x, Me9.Room(), h, Fl.Val.write(v, k, i, y), r), x, 1n+Me9.Less(m), Sl.Rt.tree.put(), 4n, Me9.Code(), Me9.Args(w, Tn.Wn(k), i, u), h, Tk.put.found(x), {==},
+        view(own9, x, fine, h, v, w, k, i, y, u, Me9.Less(m), (live, (holds, (holdsy, (RlQ.nil.holds(own9, h), ((term, good), ((termy, goody), (Unit{}, (Dou.fits.u32(a), (Dou.fits.u32(a), (Dou.fits.u32(b), (Me9.Lots(m), (Me9.big(m), Jb.room.le(h, Nms.n133(), Me9.Room(), {==}, room))))))))))))), good, TvQ.view(own9, x, h, live, v, term, good, w, holds)), {==})))
