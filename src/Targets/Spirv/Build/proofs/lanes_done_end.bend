@@ -161,6 +161,10 @@ def left(+p: St.Seg, +z: X.Fixed, +xs: X.Bs(), +t: Nat, +k: Nat, h: St.Few(p, z,
   +c = St.Rest(p, X.Fixed.x(z), xs)
   K.le.trans(c, Nat.add(Nat.double(r), c), k, (%K.add.comm(c, Nat.double(r)) : Gc.Le(c, _); K.le.add(c, Nat.double(r))), l)
 
+def left.side(+p: St.Seg, +z: X.Fixed, +xs: X.Bs(), +two: Nat, +q: U32, +keep: Bool, +last: Bool, +m: Mm.Buffers, +u: Mm.Buffers, +t: Nat, +k: Nat, d: Side(two, q, keep, last, m, u), h: St.Few(p, z, xs, keep, last, t, 1n+k)) -> Gc.Le(St.Rest(p, X.Fixed.x(z), xs), k):
+  ((+a, +b), _) = d
+  left(p, z, xs, t, k, (%a : St.Few(p, z, xs, _, False{}, t, 1n+k); (%b : St.Few(p, z, xs, keep, _, t, 1n+k); h)))
+
 # the lane stands in Turn.out, with no high half of an answer and no scan
 def Calm(+two: Nat, +v: Mm.Buffers) -> Data:
   Gc.And(S.Control.is(v, 5, 0), N.Scan.none(v, two))
@@ -249,16 +253,30 @@ def said.ask(-P: B.Later(), -C: Type, -T: (B.Says -> Type), -G: (B.Says -> Type)
   +i = {live(St.Two(z), 3, m, u, {==}, a) : Ds.Inv(St.Two(z), Ds.Base(), True{}, False{}, m, u)}
   to.at(P, C, T, G, z, s, xs, zc, u, B.Says.gives{Fs.Turn.ask{req, f}}, 3, e, (saying(St.Two(z), m, u, req, i, y), go(St.Seg.asks{Some{f}})(False{})(B.Says.wants{})(xs)(zc)(B.Served(u))(ask.stand(z, s, k, r, f, xs, zc, m, u, fi, pl, le, co, w, i))))
 
-def said.turn(t: Fs.Turn, -P: B.Later(), -C: Type, -T: (B.Says -> Type), -G: (B.Says -> Type), +z: X.Fixed, +s: Fl.Step, +k: Nat, +keep: Bool, +last: Bool, +r: Fl.Val, +xs: X.Bs(), +zc: S.Cpu, +m: Mm.Buffers, +u: Mm.Buffers, +fi: X.Fixed.fine(z), +pl: S.Placed(zc), +le: Gc.Le(St.Rest(St.Seg.said{r}, X.Fixed.x(z), xs), k),
+def said.turn(t: Fs.Turn, -P: B.Later(), -C: Type, -T: (B.Says -> Type), -G: (B.Says -> Type), +z: X.Fixed, +s: Fl.Step, +k: Nat, +keep: Bool, +last: Bool, +r: Fl.Val, +xs: X.Bs(), +zc: S.Cpu, +m: Mm.Buffers, +u: Mm.Buffers, +fi: X.Fixed.fine(z), +pl: S.Placed(zc), +t0: Nat, +fe: St.Few(St.Seg.said{r}, z, xs, keep, last, t0, 1n+k),
   +af: Dx.After(z, s, t, xs), +b: Lk.Beside(z, keep, last, m, u), h: Dp.Said.turn(t, z, zc, m), go: Goes(P, z, s, k)) -> To(P, C, T, G, z, s, xs, zc, u, B.Says.gives{t}):
   match t af h:
     case Fs.Turn.halt{+out} _ Tuple{+e, +y}:
       said.halt(P, C, T, G, z, s, keep, last, out, xs, zc, m, u, y, side(keep, last, z, 2, m, u, e, {==}, b))
     case Fs.Turn.ask{+req, +f} +co Tuple{+e, Tuple{+y, +w}}:
-      said.ask(P, C, T, G, z, s, k, keep, last, r, req, f, xs, zc, m, u, fi, pl, le, co, y, w, side(keep, last, z, 3, m, u, e, {==}, b), go)
+      said.ask(P, C, T, G, z, s, k, keep, last, r, req, f, xs, zc, m, u, fi, pl, left.side(St.Seg.said{r}, z, xs, St.Two(z), 3, keep, last, m, u, t0, k, side(keep, last, z, 3, m, u, e, {==}, b), fe), co, y, w, side(keep, last, z, 3, m, u, e, {==}, b), go)
     case Fs.Turn.none{} _ +e:
       said.none(P, C, T, G, z, s, keep, last, xs, zc, m, u, side(keep, last, z, 6, m, u, e, {==}, b))
     case Fs.Turn.wrong{} _ no:
       Empty.absurd(To(P, C, T, G, z, s, xs, zc, u, B.Says.gives{Fs.Turn.wrong{}}), no)
     case Fs.Turn.more{} _ no:
       Empty.absurd(To(P, C, T, G, z, s, xs, zc, u, B.Says.gives{Fs.Turn.more{}}), no)
+
+# the run ends for want of memory
+def short(-P: B.Later(), -C: Type, -T: (B.Says -> Type), -G: (B.Says -> Type), +z: X.Fixed, +s: Fl.Step, +keep: Bool, +last: Bool, +o: B.Says, +xs: X.Bs(), +zc: S.Cpu, +m: Mm.Buffers, +u: Mm.Buffers, +fr: {Dp.Free(z) == False{} : Bool}, d: Side(St.Two(z), 5, keep, last, m, u)) -> To(P, C, T, G, z, s, xs, zc, u, o):
+  (_, (+e, _)) = d
+  to.at(P, C, T, G, z, s, xs, zc, u, o, 5, e, fr)
+
+# LEMMA
+def said.end(-P: B.Later(), -C: Type, -T: (B.Says -> Type), -G: (B.Says -> Type), +z: X.Fixed, +s: Fl.Step, +k: Nat, +keep: Bool, +last: Bool, +r: Fl.Val, +xs: X.Bs(), +zc: S.Cpu, +m: Mm.Buffers, +u: Mm.Buffers, +fi: X.Fixed.fine(z), +pl: S.Placed(zc), +t0: Nat, +fe: St.Few(St.Seg.said{r}, z, xs, keep, last, t0, 1n+k),
+  +af: Dx.After(z, s, Fs.Val.turn(r), xs), +b: Lk.Beside(z, keep, last, m, u), h: Dp.Said.goal(z, r, zc, m), go: Goes(P, z, s, k)) -> To(P, C, T, G, z, s, xs, zc, u, B.Says.gives{Fs.Val.turn(r)}):
+  match h:
+    case Inl{Tuple{+e, +fr}}:
+      short(P, C, T, G, z, s, keep, last, B.Says.gives{Fs.Val.turn(r)}, xs, zc, m, u, fr, side(keep, last, z, 5, m, u, e, {==}, b))
+    case Inr{t}:
+      said.turn(Fs.Val.turn(r), P, C, T, G, z, s, k, keep, last, r, xs, zc, m, u, fi, pl, t0, fe, af, b, t, go)
