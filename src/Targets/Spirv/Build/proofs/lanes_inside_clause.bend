@@ -147,7 +147,7 @@ def goes(g: N.Prog, l: Nat, +i: N.Far, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es:
 
 # LEMMA. m: in the mode of the lane a collection keeps 24 roots fewer
 def comes(g: N.Prog, +i: N.Far, +c: Ss.Call, +k: Nt.Wd, +cs: S.Cells, +s: S.Space, +j: Nat, +x: S.Cpu, +u: Mm.Buffers, +ws: Vs(), +wm: Vs(), +more: Vs(), +w: Mm.Buffers, +m: U32, +sz: So.Sized(N.Prog.two(g), w), +e: {ws == Gt.Lane.vars(wm, more) : Vs()}, ei: {i == N.Far.to{j} : N.Far}, h: Ah.Comes.on(g, c, k, cs, s, j, x, u, wm, w),
-  lm: S.Link.is(So.Out(N.Prog.two(g), ws, w), N.Prog.two(g), G.At.mode(), m), nm: {Se.Cap.of(m) == 24n : Nat}, sl: N.Silent(So.Out(N.Prog.two(g), ws, w), N.Prog.two(g)), ro: N.Room.keeps(S.Cells.mem(cs), s, 24n), wd: N.Task.words(None{}, c, k, Nil{}, Nil{}, Nil{}, So.Out(N.Prog.two(g), ws, w), N.Prog.two(g), cs, s)) -> N.Lane.comes.far(Some{i}, g, 0n, None{}, c, Nil{}, cs, s, So.Out(N.Prog.two(g), ws, w)):
+  lm: S.Link.is(So.Out(N.Prog.two(g), ws, w), N.Prog.two(g), G.At.mode(), m), nm: {Se.Cap.of(m) == 24n : Nat}, sl: N.Silent.back(So.Out(N.Prog.two(g), ws, w), N.Prog.two(g)), ro: N.Room.keeps(S.Cells.mem(cs), s, 24n), wd: N.Task.words(None{}, c, k, Nil{}, Nil{}, Nil{}, So.Out(N.Prog.two(g), ws, w), N.Prog.two(g), cs, s)) -> N.Lane.comes.far(Some{i}, g, 0n, None{}, c, Nil{}, cs, s, So.Out(N.Prog.two(g), ws, w)):
   match g ei h lm wd:
     case N.Prog{+bs, +n, +y, +top, +two, +ms} ei Tuple{Tuple{mc, Tuple{lo, Tuple{sc, ct}}}, Tuple{sn, wy}} lm wd:
       +o = {So.Out(two, ws, w) : Mm.Buffers}

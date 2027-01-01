@@ -5,24 +5,33 @@ WHAT IS WHOLE
                       lanes_inside_called.bend (the state at the next call, 10425) and lanes_inside_hop_ran.bend (the pass, 6156) have no hole: their premises are arguments.
   Site.law(stay, q)   lanes_inside_stay.bend, for the same two kinds, from More.law, Ends.law and Parked.law (this one is proven).
 
-GAP 1 (new; joins and calls need the same fact for J.Last of lanes_jumps.bend, by reading)
+GAP 1 (number 20 of round.txt, accepted in the corrected form; HALF DONE, see STATE OF THE TREE)
   LAW     Spares.law(q) of lanes_inside_call.bend, so Site.law(call, q)
-  TEXT    What is missing: the variable Watch of a lane that works is the low half of the last frame that its task watches, as it was when the walk of the task began; 4294967295 when it watches none.
-          The defs are in lanes_inside_looked.bend, accepted (486 found, 0 refused): Low, Looked. Proposed places:
-            lanes_now.bend   type Far gets   Far.seen{k: Nat, lo: U32, far: Far}     (k: the lane at work, lo: its variable Watch, far: the number of the first lane, as now)
-                             def Asked       Some{Far.seen{_, _, f}}: as Some{f} now
-                             def Lane.goes.far, behind Task.words(own, c, k, es, xs, ys, v, ..):   Looked(i, l, Task.count(own, es, xs), ys, s, u)
-            lanes_lane.bend  def After.open  one more argument f: N.Far -> N.Far, and Open.far(Some{f(i)}, ..) in place of Open.far(Some{i}, ..); i stays as it is in Near, Walked and Went.now
-                             def Saved       in Works: Ex lo. Var(x, G.Watch(), lo), and f is i => Far.seen{Here.l(h), lo, i}; in Over and Backs: f is i => i
-          The type of i does not change, so the texts that only carry i stay as they are.
-  WHY     Call.spares at the next call e asks that the frame that takes the value is not the last watched one. The turn is goto_one with Goes = 0, and Marked gives Y /= V(Watch). Nothing says what Watch is now: L.Watches says it of a pass y some passes ago, and a collection
-          moves the words between y and now. With a Watch that is stale a plain jump pops the watched frame, word 21 is 0, and N.Join.now is false at e. That is a state which the text allows and the program does not reach; I have no closed counterexample.
-          The flag of a frame does not help: the frame of a call beside (Beside with Phase 3) is watched and has not surely the flag 1.
-  TRUE    By reading Machine/group.bend. Watch is written only by Top, and by Beside, which writes the same value into the last word of the list. Who changes the entries calls Top or Tops (Note, Pop, Collected). A turn in a call writes neither Watch nor the words of the list.
-          A collection moves the words but not Watch, and the clause speaks of the slice u at the begin of the walk, so it stays; the return of the collection (N.Back) begins a new walk, and Collected runs Tops there.
-  MAKERS  the kinds that stay in a call (no change: u, ys and Watch stay): plain, arrays, bulk, inner; pushes (the last of ys is what Tops read); the kinds that come to a call: Site.law(call), lanes_behind_goes (Watch stays, and the words of the list are as before, Free.law), joins, pops, skips, beside, calls, notes,
-          collected, learns (Tops); the ways that end in turns (enters, works, idle, owner, again: Ready runs Top). The other lanes, and the first lane outside its turns, show nothing.
-  OTHER WAY  if main does not want the change of Far: a law "Top at y and no collection that is not done since y" would do too, but the state has no word for "a collection is at work", and I found no clause for it that is smaller.
+  TEXT    The variable Watch of a lane that works is the last word of its list of watched frames, as it was at some time j1 <= j of the walk since the call; 4294967295 when it watches none. lanes_now.bend does not change.
+          lanes_watches.bend (new)   Seen, Low, Lane.goes, Task.goes, Task.looks, Looks. 1529 found, 0 refused, 0 unknown.
+          lanes_lane.bend            On.with, Off.with (moved from lanes_lane_call), With, Looks, After.in, Works.vars, Works.saved, Works, works.open, Watch.code, Looked
+          lanes_lane_call.bend       Looks.by, third arm: Since.then and Looked (Phase.code and Watch.code stay)
+          lanes_stay_kind.bend       Looks in the arm Works of Ends, and as a premise of Kind.law
+  WHY     Call.spares at the next call asks that the frame that takes the value is not the last watched one. Marked gives Y /= V(Watch), and nothing said what Watch is. I have no closed counterexample: it is a state that the text allows and, by reading, the program does not reach.
+  WHY NOT the first form ("the word at the begin of the walk"): a dispatch can begin while a collection is at work; Top then reads a word that moved. So it is the word at some time of the walk.
+  NEW     Eyes.law (MINE, NOT WRITTEN): when the turn of the pass from x goes to a next call (Comes True, Collects False, not back from a collection), L.Stays(L.Watch.code(), n, x). By reading: only the copy of the collector writes the list in a walk, and behind it Back begins a new walk. Near Free.law.
+
+STATE OF THE TREE (local/inside). The last commit has number 20 half done: it does not hold. The commit before it (81ac3f5e7) has the merge of HALTS gap 2; 3a49420c2 is the last one without both. Who does not want number 20 takes 3a49420c2.
+  REFUSED     lanes_lane_quiet:goal (4714 found with lanes_taken_quiet, 1 refused, 0 unknown). Works asks for the cells and for Looks, and Saves of that file does not carry them.
+  NOT JUDGED  every other user of L.Works, Looks.by, Ends, Kind.law. Who builds them, and breaks for sure or may:
+              Ends, arm Works: lanes_behind_ends, lanes_after_quiet, lanes_entries_ends, lanes_behind_fewer, lanes_inside_hop, lanes_inside_step
+              Looks.by: lanes_behind_reads (looks), lanes_puts_vars (looks), lanes_told_looks (looks.of, looks.at, looks), and above them lanes_calls_vars, lanes_calls_puts, lanes_puts_middle, lanes_shows_less, _near, _short, _split
+              Kind.law: lanes_halts_open. The other files that name L.Works: git grep "L.Works("
+              From the merge of HALTS gap 2: lanes_more_roomy and lanes_told_join still name Called.grown of lanes_lane_named (it is Called.moved of lanes_lane_call now).
+              My own lanes_inside_* files were not judged again after the last merges.
+  NEXT STEPS, in this order
+     1 Watch at the end of a pass, beside phase.now and phase.stays of lanes_lane_ends. When Top runs: Topped of Machine/proofs/top_twice has the value (Watched); with no entry the code reads the word base/4 - 1920, which Top wrote (Two).
+       When Top did not run: Pe.root.move of pass_end, with En.machine.same for the word 54 and Lv.after with Fact.buf of the buffer 1 over Pe.Behind. I did not check this.
+     2 From Starts (the walk of no turns) to Looks, with j1 = 0: the cases of walk.far of lanes_next_call with Low added. Ent is the word 20 (ent of lanes_tracks_on), what the lane sees before its save is `lane` of lanes_inside_view, the address is `root` of lanes_note_law.
+       N.Cells.real is in the first part of Others.now.far, so Held comes from On.with and Off.with. No import cycle with lanes_lane_quiet.
+     3 Saves, works.saved, goal and tail.go of lanes_lane_quiet carry the cells and Starts (tail.go drops them now).
+     4 The makers of Looks.by take Stays(Watch.code) as they take Stays(Phase.code); at the top it comes from Eyes.law.
+     5 The builders of Ends. Then the entry in handover/law-changes.txt (NOT WRITTEN), and delete lanes_inside_looked.bend (the first form; nobody imports it).
 
 GAP 2 (accepted already, number 1: n + length of ys <= 24 in N.Notes.kept)
   LAW     Reach.law(q), the part Le(Many(Frames) + len ys, 24) of Bn.Frames. I need it at each call, also for the kinds of lanes_behind_goes. Nothing more than number 1.
@@ -44,16 +53,27 @@ PREMISES OF Site.law(call, q)
   OTHER   More.call.law(q)   lanes_inside_hop_ran.bend   the text of More.law (lanes_inside_stay.bend, session 10) for the place call; its proof should serve both, as it speaks of one turn
           Limits.law()       lanes_behind_goes.bend      session LIMIT
           Mt.First.law()     lanes_meets.bend            for Reach.law; older has it from Road.law (lanes_road.bend)
-  STATE   Spares.law(q)      with gap 1 it is a lemma of mine: both words are on one chain of frames (N.Watched.at), so a frame with another word is another frame, and Low says that it is not below
+  MINE    Spares.law(q)      with gap 1 it is a lemma of mine: both words are on one chain of frames (N.Watched.at), so a frame with another word is another frame, and Low says that it is not below
   MINE    Reach.law(q)       the walk from c with this turn is one hop to e, and what Bn.Frames asks. Tried: c is the enter of the own offer (then word 21 is 1, Join is 1, and the jump is not Mute); a fork on the way (fork.code of lanes_behind_lane: no fork in this turn);
                              the next call is the end (no block: S.There refutes it); the block is wrong (M.Right refutes it); 8 entries; a call too wide for the registers (lanes_wide: then it is wrong)
           Ground.law(q)      the state before the turn, written in another form
           Left.law(q)        what the pass leaves, from what the turn did (the turn itself is done: lanes_inside_hop_ran, lanes_inside_hop_pass). Tried: the first lane and the last one, no arrays, no fork noted
   Parked.law(q) is proven.
 
-MY OTHER OPEN LAWS, not written from top to bottom yet, so a gap may still come from them. I go on with them in this order:
-  Site.law(trap, q)          needs the text of More for the place trap (OTHER, as above), and Falls.law (proven from Room.law, lanes_trap_law.bend). The first lane with the task of the program stops with 6: lanes_stuck.bend. I know of no gap.
-  Site.law(back, q)          impossible for plain, arrays and pushes; inner goes as stay. I know of no gap.
-  Step.law for bulk, pushes, inner; Past.law and Enter.law of lanes_inside_goes.bend; Run.law for bulk, pushes, inner (the join, from Bulk.law, Gave.law, Comes.law, Gathers.law of session INSIDE and WALKS).
+THE OTHER PLACES
+  Site.law(back, q)    WHOLE for plain and arrays: lanes_inside_back.bend, law.of, 6044 found, 0 refused, from More.back.law(q) (OTHER: the text of More.law for the place back). Open: inner (goes as stay). Pushes and bulk are impossible; that is not written.
+  Site.law(trap, q)    WHOLE: lanes_inside_trap.bend, law.of, 4537 found, 0 refused, from Six.law(q), Lent.law(q), Stuck.law(q), Falls.law.
+    Lent.law(q)        proven: lanes_inside_lends.bend, 4870 found, 0 refused. Not the same text as Lent.law of lanes_place_lent.bend: that one takes Fa.Lent, this one concludes it. One proof does not serve both.
+    Falls.law          proven from Room.law: lanes_trap_law.bend
+    Six.law(q)         OPEN. Of three parts one is done: C, the pass of the lane itself: lanes_any_lane.bend (228), lanes_inside_six_slice.bend (1390), lanes_inside_six_fell.bend (1561), each 0 refused; `fell` gives the conclusion of Six.law.
+                       A  the walk: a stop with a status that is not 0 is one of the operations 65, 66 (70 is the host), and its count test is 0. By Mst.stops with the variable Left 1: each other operation keeps Run.
+                       B  the lane has the same operation: Hx.head of lanes_inside_headed, Ts.value for the test, Gt.wide to the variables of the lane, Mu.many and Mu.mute. It needs More for the place trap (OTHER, not written).
+                       65 is not in Marked, 66 is: two cases.
+    Stuck.law(q)       OPEN, not begun. The status 6 stays, the state is Over; from Ends.stuck by `means` of lanes_stuck.bend; the arm memory is refuted by the status. I know of no gap.
+
+MY OTHER OPEN LAWS, not written from top to bottom, so a gap may still come from them
+  Step.law for bulk, pushes, inner (for bulk it should be impossible: marked with an open scan is against N.Turn.may); Past.law (turns of the first lane behind the end; lanes_solo_past_law has `past`; that the head runs must be shown); Enter.law (look first at the work on a BLANK offer and at `owned` of lanes_enter_runs);
+  Run.law for bulk, pushes, inner (the join, from Bulk.law, Gave.law, Comes.law, Gathers.law). Then Turn.law of the five kinds.
+  Inside.law is for the five kinds only. For each pass with Comes False it is false or harder.
 
 CLOSED when the premises hold: Site.law(call) for plain and arrays. With Site.law(stay), (trap) and (back) then Step.law for plain and arrays.
