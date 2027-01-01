@@ -41,6 +41,13 @@ import ./lanes_now.bend as N
 import ./lanes_track.bend as Tr
 import ./lanes_ways.bend as Wy
 import ./lanes_hops_meet.bend as Hx
+import ./lanes_hops_law.bend as Hl
+import ../../../shared/outcome.bend as Oc
+import ./lanes_hops_step.bend as Hq
+import ./lanes_follow_cut.bend as Cu
+import ../../Link/proofs/ins.bend as I
+import ../../Machine/proofs/host/may.bend as May
+import ../../Machine/proofs/host/turns.bend as Tu
 import ../../Link/proofs/ruled_ins.bend as Iq
 import ../../../../Compiler/Native/proofs/checked.bend as Ck
 import ./lanes_hops_more.bend as Hm
@@ -642,3 +649,189 @@ def walk.cut(ss: F.Sides(), t: Nat, +two: Nat, +most: U32, +room: U32, +waits: B
       (_, (_, (_, +pr))) = p0
       (_, +gr) = gv0
       walk.cut(rest, k, two, most, room, waits, last, nr, c, d, u, c2, d2, w, as2, pr, lt0, gr, kp0, hh)
+
+# Behind the way: the host gives all it can (Quiet, Lots)
+def walk.goes(ss: F.Sides(), t: Nat, +two: Nat, +most: U32, +room: U32, +waits: Bool, +last: Bool, +nr: Ck.Rule, +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +c2: Md.Cfg, +d2: S.Cpu, +w: Mm.Buffers,
+  p: F.Par(ss, two, most, waits, last, c, d, v, c2, d2, w), lt: Gc.Lt(t, F.Model.steps(ss)), gv: F.Quiet(ss), kp: Kp(nr, t, c, most), +hh: {Md.Has.host(most) == True{} : Bool}, +pl: {Md.Plain(most) == False{} : Bool}, +lr: {U32.is_lt(room, 65536) == True{} : Bool}) ->
+  Hm.Gave.at(room, Mk.Steps(t, c, most), Mk.Steps(1n+t, c, most)):
+  match ss t p lt gv kp:
+    case Nil{} +k _ lt0 _ _:
+      K.lt.zero(Hm.Gave.at(room, Mk.Steps(k, c, most), Mk.Steps(1n+k, c, most)), k, lt0)
+    case Con{F.Side.turn{}, +rest} 0n p0 _ _ _:
+      (_, (_, (_, (((_, +he), _), _)))) = p0
+      gave.not(room, c, Mk.Step(c, most), o => turn.over(waits, c, he, o))
+    case Con{F.Side.turn{}, +rest} 1n+j p0 lt0 gv0 kp0:
+      (_, (+d1, (+u, (((+tb, _), _), +pr)))) = p0
+      walk.goes(rest, j, two, most, room, False{}, last, nr, Mk.Step(c, most), d1, u, c2, d2, w, pr, lt0, gv0,
+        K.and.r(Kt.Step.kept(Iq.Hop(nr), c, most), Kt.Steps.kept(Iq.Hop(nr), 1n+j, Mk.Step(c, most), most), kp0), hh, pl, lr)
+    case Con{F.Side.bulk{+d1, +u}, +rest} 0n p0 _ _ _:
+      (_, ((+bb, _), _)) = p0
+      gave.not(room, c, Mk.Step(c, most), o => bulk.over(two, most, c, d, v, d1, u, bb, o))
+    case Con{F.Side.bulk{+d1, +u}, +rest} 1n+j p0 lt0 gv0 kp0:
+      (_, (_, +pr)) = p0
+      walk.goes(rest, j, two, most, room, False{}, last, nr, Mk.Step(c, most), d1, u, c2, d2, w, pr, lt0, gv0, K.and.r(Kt.Step.kept(Iq.Hop(nr), c, most), Kt.Steps.kept(Iq.Hop(nr), 1n+j, Mk.Step(c, most), most), kp0), hh, pl, lr)
+    case Con{F.Side.front{+d1, +u}, +rest} 0n p0 _ _ _:
+      (+me, ((+fb, _), _)) = p0
+      gave.not(room, c, Mk.Step(c, most), o => front.over(two, most, waits, c, d, v, me, front.zero(two, most, c, d, v, d1, u, fb), o))
+    case Con{F.Side.front{+d1, +u}, +rest} 1n+j p0 lt0 gv0 kp0:
+      (_, (_, +pr)) = p0
+      walk.goes(rest, j, two, most, room, False{}, last, nr, Mk.Step(c, most), d1, u, c2, d2, w, pr, lt0, gv0, K.and.r(Kt.Step.kept(Iq.Hop(nr), c, most), Kt.Steps.kept(Iq.Hop(nr), 1n+j, Mk.Step(c, most), most), kp0), hh, pl, lr)
+    case Con{F.Side.end{}, +rest} 0n p0 _ _ _:
+      (_, ((+ov, _), _)) = p0
+      gave.not(room, c, Mk.Step(c, most), o => end.over(c, ov, o))
+    case Con{F.Side.end{}, +rest} 1n+j p0 lt0 gv0 kp0:
+      (_, (_, +pr)) = p0
+      walk.goes(rest, j, two, most, room, waits, last, nr, Mk.Step(c, most), d, v, c2, d2, w, pr, lt0, gv0, K.and.r(Kt.Step.kept(Iq.Hop(nr), c, most), Kt.Steps.kept(Iq.Hop(nr), 1n+j, Mk.Step(c, most), most), kp0), hh, pl, lr)
+    case Con{F.Side.ask{+u, +lots}, +rest} 0n p0 _ gv0 kp0:
+      (+me, ((_, +v0), (((+bp, (+lo, +fed)), _), +pr))) = p0
+      (+el, _) = gv0
+      node(two, most, room, waits, c, Mk.Step(c, most), d, v, u, me, par.meets(rest, two, most, True{}, last, Mk.Step(c, most), d, u, c2, d2, w, pr), v0, Fk.longs(v, u, two, bp), fed,
+        o => buf.of(Iq.Hop(nr), c, most, K.and.l(Kt.Step.kept(Iq.Hop(nr), c, most), True{}, kp0), o), lots.lane(room, most, v, u, hh, pl, lr, (%el : F.Lots(_, most, v, u); lo)), hh)
+    case Con{F.Side.ask{+u, +lots}, +rest} 1n+j p0 lt0 gv0 kp0:
+      (_, (_, (_, +pr))) = p0
+      (_, +gr) = gv0
+      walk.goes(rest, j, two, most, room, True{}, last, nr, Mk.Step(c, most), d, u, c2, d2, w, pr, lt0, gr, K.and.r(Kt.Step.kept(Iq.Hop(nr), c, most), Kt.Steps.kept(Iq.Hop(nr), 1n+j, Mk.Step(c, most), most), kp0), hh, pl, lr)
+    case Con{F.Side.rest{+u}, +rest} +k _ _ gv0 _:
+      Empty.absurd(Hm.Gave.at(room, Mk.Steps(k, c, most), Mk.Steps(1n+k, c, most)), gv0)
+
+# The steps of the model
+# ----------------------
+
+# the steps behind the first k keep the rule too
+def kept.split(a: Nat, +b: Nat, +nr: Ck.Rule, +c: Md.Cfg, +most: U32, h: {Kt.Steps.kept(Iq.Hop(nr), Nat.add(a, b), c, most) == True{} : Bool}) -> {Kt.Steps.kept(Iq.Hop(nr), b, Mk.Steps(a, c, most), most) == True{} : Bool}:
+  match a h:
+    case 0n h0:
+      h0
+    case 1n+p h0:
+      kept.split(p, b, nr, Mk.Step(c, most), most, K.and.r(Kt.Step.kept(Iq.Hop(nr), c, most), Kt.Steps.kept(Iq.Hop(nr), Nat.add(p, b), Mk.Step(c, most), most), h0))
+
+def At(+room: U32, +j: Nat, +c: Md.Cfg, +most: U32) -> Type:
+  Hm.Gave.at(room, Mk.Steps(j, c, most), Mk.Steps(1n+j, c, most))
+
+# the steps i behind the first k
+def at.add(k: Nat, +i: Nat, +room: U32, +c: Md.Cfg, +most: U32, g: At(room, i, Mk.Steps(k, c, most), most)) -> At(room, Nat.add(k, i), c, most):
+  match k g:
+    case 0n g0:
+      g0
+    case 1n+p g0:
+      at.add(p, i, room, Mk.Step(c, most), most, g0)
+
+def steps.add(k: Nat, +i: Nat, +c: Md.Cfg, +most: U32) -> {Mk.Steps(Nat.add(k, i), c, most) == Mk.Steps(i, Mk.Steps(k, c, most), most) : Md.Cfg}:
+  match k:
+    case 0n:
+      {==}
+    case 1n+p:
+      steps.add(p, i, Mk.Step(c, most), most)
+
+# an end stays
+def end.steps(k: Nat, +x: Oc.Outcome, +most: U32) -> {Mk.Steps(k, Md.Cfg.end{x}, most) == Md.Cfg.end{x} : Md.Cfg}:
+  match k:
+    case 0n:
+      {==}
+    case 1n+p:
+      end.steps(p, x, most)
+
+def end.stay(+k: Nat, c: Md.Cfg, +most: U32, e: {F.Is.end(c) == True{} : Bool}) -> {F.Is.end(Mk.Steps(k, c, most)) == True{} : Bool}:
+  match c e:
+    case Md.Cfg.end{+x} _:
+      (%Equal.sym(Md.Cfg, Mk.Steps(k, Md.Cfg.end{x}, most), Md.Cfg.end{x}, end.steps(k, x, most)) : {F.Is.end(_) == True{} : Bool}; {==})
+    case Md.Cfg.on{+a1, +a2, +a3, +a4} e0:
+      K.ff({F.Is.end(Mk.Steps(k, Md.Cfg.on{a1, a2, a3, a4}, most)) == True{} : Bool}, e0)
+    case Md.Cfg.bad{} e0:
+      K.ff({F.Is.end(Mk.Steps(k, Md.Cfg.bad{}, most)) == True{} : Bool}, e0)
+
+def end.more(+a: Nat, +b: Nat, +c: Md.Cfg, +most: U32, +e: {F.Is.end(Mk.Steps(a, c, most)) == True{} : Bool}, +le: Gc.Le(a, b)) -> {F.Is.end(Mk.Steps(b, c, most)) == True{} : Bool}:
+  %K.le.sub(a, b, le) : {F.Is.end(Mk.Steps(_, c, most)) == True{} : Bool}
+  %Equal.sym(Md.Cfg, Mk.Steps(Nat.add(a, Nat.sub(b, a)), c, most), Mk.Steps(Nat.sub(b, a), Mk.Steps(a, c, most), most), steps.add(a, Nat.sub(b, a), c, most)) : {F.Is.end(_) == True{} : Bool}
+  end.stay(Nat.sub(b, a), Mk.Steps(a, c, most), most, e)
+
+# behind the end nothing is asked
+def gave.end(+room: U32, c: Md.Cfg, c1: Md.Cfg, e: {F.Is.end(c1) == True{} : Bool}) -> Hm.Gave.at(room, c, c1):
+  match c c1 e:
+    case Md.Cfg.on{+a1, +a2, +a3, +a4} Md.Cfg.on{+b1, +b2, +b3, +b4} e0:
+      K.ff(Hm.Gave.at(room, Md.Cfg.on{a1, a2, a3, a4}, Md.Cfg.on{b1, b2, b3, b4}), e0)
+    case Md.Cfg.on{_, _, _, _} Md.Cfg.end{_} _:
+      Unit{}
+    case Md.Cfg.on{_, _, _, _} Md.Cfg.bad{} _:
+      Unit{}
+    case Md.Cfg.end{_} _ _:
+      Unit{}
+    case Md.Cfg.bad{} _ _:
+      Unit{}
+
+# The law
+# -------
+
+def Two(+ev: I.Env) -> Nat:
+  Hq.Two(ev)
+
+def Most(+ev: I.Env) -> U32:
+  I.Env.most(ev)
+
+def None(+j: Nat, +c: Md.Cfg, +most: U32) -> Type:
+  @+i: Nat -> Gc.Le(i, j) -> F.Over(Mk.Steps(i, c, most), 3) -> Empty
+
+# the step j is on the front of the way
+def good.cuts(+ev: I.Env, +q: Ck.Rule, +room: U32, +j: Nat, +c: Md.Cfg, +as: Tr.Acts(), +d: S.Cpu, +v: Mm.Buffers, +hh: {Md.Has.host(Most(ev)) == True{} : Bool}, +gi: Wy.Gives(as, room, Two(ev), d, v), +kp: Kp(q, j, c, Most(ev)),
+  cu: Cu.Cuts(1n+j, c, Two(ev), Most(ev), as, d, v)) -> At(room, j, c, Most(ev)):
+  (+ss, (+as2, (+last, (+d1, (+u, ((+ea, +en), (_, +p))))))) = cu
+  walk.cut(ss, j, Two(ev), Most(ev), room, False{}, last, q, c, d, v, Mk.Steps(1n+j, c, Most(ev)), d1, u, as2, p, (%Equal.sym(Nat, F.Model.steps(ss), 1n+j, en) : Gc.Lt(j, _); K.lt.next(j)),
+    (%Equal.sym(Tr.Acts(), List.append(&2, Tr.Act, F.Lane.acts(ss), as2), as, ea) : Wy.Gives(_, room, Two(ev), d, v); gi), kp, hh)
+
+# the step j is behind the way: the lane goes on beside the model, or the run ends before it, or the program says a request
+def good.end(+ev: I.Env, +room: U32, +j: Nat, +k: Nat, +i: Nat, +c: Md.Cfg, +jj: Nat, +ej: {1n+j == Nat.add(k, 1n+i) : Nat}, none: None(j, c, Most(ev)), +le: Gc.Le(jj, i),
+  a: Gc.Alt({F.Is.end(Mk.Steps(1n+Nat.add(k, jj), c, Most(ev))) == True{} : Bool}, F.Over(Mk.Steps(Nat.add(k, jj), c, Most(ev)), 3))) -> At(room, j, c, Most(ev)):
+  match a:
+    case Inl{+e}:
+      +ej1 = {K.succ.inj(j, Nat.add(k, i), Equal.trans(Nat, 1n+j, Nat.add(k, 1n+i), 1n+Nat.add(k, i), ej, K.add.succ(k, i))) : {j == Nat.add(k, i) : Nat}}
+      +lek = {Bi.le.add2(k, jj, k, i, K.le.refl(k), le) : Gc.Le(Nat.add(k, jj), Nat.add(k, i))}
+      %Equal.sym(Nat, j, Nat.add(k, i), ej1) : At(room, _, c, Most(ev))
+      gave.end(room, Mk.Steps(Nat.add(k, i), c, Most(ev)), Mk.Steps(1n+Nat.add(k, i), c, Most(ev)), end.more(1n+Nat.add(k, jj), 1n+Nat.add(k, i), c, Most(ev), e, lek))
+    case Inr{+o3}:
+      +ej1 = {K.succ.inj(j, Nat.add(k, i), Equal.trans(Nat, 1n+j, Nat.add(k, 1n+i), 1n+Nat.add(k, i), ej, K.add.succ(k, i))) : {j == Nat.add(k, i) : Nat}}
+      +lek = {Bi.le.add2(k, jj, k, i, K.le.refl(k), le) : Gc.Le(Nat.add(k, jj), Nat.add(k, i))}
+      Empty.absurd(At(room, j, c, Most(ev)), none(Nat.add(k, jj), (%Equal.sym(Nat, j, Nat.add(k, i), ej1) : Gc.Le(Nat.add(k, jj), _); lek), o3))
+
+def good.short(+ev: I.Env, +room: U32, +j: Nat, +k: Nat, +i: Nat, +c: Md.Cfg, +jj: Nat, +ej: {1n+j == Nat.add(k, 1n+i) : Nat}, none: None(j, c, Most(ev)),
+  x: Gc.And(Gc.Lt(jj, 1n+i), Gc.Alt({F.Is.end(Mk.Steps(1n+Nat.add(k, jj), c, Most(ev))) == True{} : Bool}, F.Over(Mk.Steps(Nat.add(k, jj), c, Most(ev)), 3)))) -> At(room, j, c, Most(ev)):
+  (+lt, +a) = x
+  good.end(ev, room, j, k, i, c, jj, ej, none, K.lt.le(jj, 1n+i, lt), a)
+
+def good.behind(+ev: I.Env, +q: Ck.Rule, +room: U32, +j: Nat, +k: Nat, +i: Nat, +c: Md.Cfg, +jj: Nat, +bs: F.Sides(), +last: Bool, +b: Bool, +zh: S.Cpu, +vh: Mm.Buffers, +d3: S.Cpu, +u: Mm.Buffers,
+  +hh: {Md.Has.host(Most(ev)) == True{} : Bool}, +pl: {Md.Plain(Most(ev)) == False{} : Bool}, +lr: {U32.is_lt(room, 65536) == True{} : Bool}, +ej: {1n+j == Nat.add(k, 1n+i) : Nat}, +kp: Kp(q, j, c, Most(ev)), none: None(j, c, Most(ev)),
+  +ej2: {F.Model.steps(bs) == jj : Nat}, +qu: F.Quiet(bs), +p2: F.Par(bs, Two(ev), Most(ev), last, b, Mk.Steps(k, c, Most(ev)), zh, vh, Mk.Steps(Nat.add(k, jj), c, Most(ev)), d3, u),
+  al: Gc.Alt({jj == 1n+i : Nat}, Gc.And(Gc.Lt(jj, 1n+i), Gc.Alt({F.Is.end(Mk.Steps(1n+Nat.add(k, jj), c, Most(ev))) == True{} : Bool}, F.Over(Mk.Steps(Nat.add(k, jj), c, Most(ev)), 3))))) -> At(room, j, c, Most(ev)):
+  match al:
+    case Inl{+e1}:
+      +ej1 = {K.succ.inj(j, Nat.add(k, i), Equal.trans(Nat, 1n+j, Nat.add(k, 1n+i), 1n+Nat.add(k, i), ej, K.add.succ(k, i))) : {j == Nat.add(k, i) : Nat}}
+      +lt = {(%Equal.sym(Nat, F.Model.steps(bs), 1n+i, Equal.trans(Nat, F.Model.steps(bs), jj, 1n+i, ej2, e1)) : Gc.Lt(i, _); K.lt.next(i)) : Gc.Lt(i, F.Model.steps(bs))}
+      +kp2 = {kept.split(k, 1n+i, q, c, Most(ev), (%ej : {Kt.Steps.kept(Iq.Hop(q), _, c, Most(ev)) == True{} : Bool}; kp)) : Kp(q, i, Mk.Steps(k, c, Most(ev)), Most(ev))}
+      %Equal.sym(Nat, j, Nat.add(k, i), ej1) : At(room, _, c, Most(ev))
+      at.add(k, i, room, c, Most(ev), walk.goes(bs, i, Two(ev), Most(ev), room, last, b, q, Mk.Steps(k, c, Most(ev)), zh, vh, Mk.Steps(Nat.add(k, jj), c, Most(ev)), d3, u, p2, lt, qu, kp2, hh, pl, lr))
+    case Inr{+x}:
+      good.short(ev, room, j, k, i, c, jj, ej, none, x)
+
+def good.goes(+ev: I.Env, +q: Ck.Rule, +room: U32, +group: Bool, +j: Nat, +k: Nat, +i: Nat, +c: Md.Cfg, +as: Tr.Acts(), +d: S.Cpu, +v: Mm.Buffers, +zh: S.Cpu, +vh: Mm.Buffers,
+  +hh: {Md.Has.host(Most(ev)) == True{} : Bool}, +pl: {Md.Plain(Most(ev)) == False{} : Bool}, +lr: {U32.is_lt(room, 65536) == True{} : Bool}, +ej: {1n+j == Nat.add(k, 1n+i) : Nat}, +kp: Kp(q, j, c, Most(ev)), none: None(j, c, Most(ev)),
+  go: F.Goes.on(group, k, 1n+i, c, Two(ev), Most(ev), as, d, v, zh, vh)) -> At(room, j, c, Most(ev)):
+  (_, (+last, (_, (_, (+bs, (+jj, (+b, (+d3, (+u, ((+ej2, (+qu, _)), (+p2, (_, +al)))))))))))) = go
+  good.behind(ev, q, room, j, k, i, c, jj, bs, last, b, zh, vh, d3, u, hh, pl, lr, ej, kp, none, ej2, qu, p2, al)
+
+def good.ex(+ev: I.Env, +q: Ck.Rule, +room: U32, +group: Bool, +j: Nat, +k: Nat, +c: Md.Cfg, +as: Tr.Acts(), +d: S.Cpu, +v: Mm.Buffers, +zh: S.Cpu, +vh: Mm.Buffers,
+  +hh: {Md.Has.host(Most(ev)) == True{} : Bool}, +pl: {Md.Plain(Most(ev)) == False{} : Bool}, +lr: {U32.is_lt(room, 65536) == True{} : Bool}, +kp: Kp(q, j, c, Most(ev)), none: None(j, c, Most(ev)),
+  x: Hp.Ex(Nat, i => Gc.And({1n+j == Nat.add(k, 1n+i) : Nat}, F.Goes.on(group, k, 1n+i, c, Two(ev), Most(ev), as, d, v, zh, vh)))) -> At(room, j, c, Most(ev)):
+  (+i, (+ej, +go)) = x
+  good.goes(ev, q, room, group, j, k, i, c, as, d, v, zh, vh, hh, pl, lr, ej, kp, none, go)
+
+def good.alt(+ev: I.Env, +q: Ck.Rule, +room: U32, +group: Bool, +j: Nat, +k: Nat, +c: Md.Cfg, +as: Tr.Acts(), +d: S.Cpu, +v: Mm.Buffers, +zh: S.Cpu, +vh: Mm.Buffers,
+  +hh: {Md.Has.host(Most(ev)) == True{} : Bool}, +pl: {Md.Plain(Most(ev)) == False{} : Bool}, +lr: {U32.is_lt(room, 65536) == True{} : Bool}, +gi: Wy.Gives(as, room, Two(ev), d, v), +kp: Kp(q, j, c, Most(ev)), none: None(j, c, Most(ev)),
+  al: Gc.Alt(Cu.Cuts(1n+j, c, Two(ev), Most(ev), as, d, v), Hp.Ex(Nat, i => Gc.And({1n+j == Nat.add(k, 1n+i) : Nat}, F.Goes.on(group, k, 1n+i, c, Two(ev), Most(ev), as, d, v, zh, vh))))) -> At(room, j, c, Most(ev)):
+  match al:
+    case Inl{+cu}:
+      good.cuts(ev, q, room, j, c, as, d, v, hh, gi, kp, cu)
+    case Inr{+x}:
+      good.ex(ev, q, room, group, j, k, c, as, d, v, zh, vh, hh, pl, lr, kp, none, x)
+
+def good.law() -> Hl.Good.law():
+  +ev => +q => +most => +group => +k => +c => +as => +d => +v => +zh => +vh => +pl => +hh => +lr => +inv => +ho => +cut => +gi =>
+    +j => +nb => none => good.alt(ev, q, most, group, j, k, c, as, d, v, zh, vh, hh, pl, lr, gi, Kt.kept(Iq.Hop(q), 1n+j, c, Most(ev), nb), none, cut(1n+j, nb))
