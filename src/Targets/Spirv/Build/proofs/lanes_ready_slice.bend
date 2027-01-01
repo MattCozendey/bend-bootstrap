@@ -37,8 +37,9 @@ import ./lanes_still_task.bend as T
 # The words
 # ---------
 
+# 22: no clause of the state speaks of this word
 def Is.link(+q: Nat) -> Bool:
-  Nat.is_eq(q, 103n)
+  Nat.is_eq(q, 103n) || Nat.is_eq(q, 22n)
 
 def Is.loose(+links: Nat, +p: Nat) -> Bool:
   Is.link(Nat.sub(p, links))

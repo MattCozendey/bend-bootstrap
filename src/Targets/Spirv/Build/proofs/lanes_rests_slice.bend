@@ -283,7 +283,7 @@ def wide.words(n: Nat, +links: Nat, +v: Mm.Buffers, +u: Mm.Buffers, h: R.Words(n
     case 0n _:
       Unit{}
     case 1n++p Tuple{Inl{a}, more}:
-      (Inl{or.yes(Is.link(Nat.sub(p, links)), Is.cpu(p), or.yes(R.Is.loose(links, p), Nat.is_eq(Nat.sub(p, links), 22n), a))}, wide.words(p, links, v, u, more))
+      (Inl{or.yes(Is.link(Nat.sub(p, links)), Is.cpu(p), a)}, wide.words(p, links, v, u, more))
     case 1n++p Tuple{Inr{a}, more}:
       (Inr{a}, wide.words(p, links, v, u, more))
 

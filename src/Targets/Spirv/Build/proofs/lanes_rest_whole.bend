@@ -14,6 +14,7 @@ import ../../Model/shared/memory.bend as Mm
 import ../../Machine/group.bend as G
 import ../../Machine/proofs/assign.bend as As
 import ../../../../Shared/proofs/u32_group.bend as Gr
+import ./lanes_lane_call.bend as Lc
 import ./lanes_state.bend as S
 import ./lanes_sees.bend as Se
 import ./lanes_now.bend as N
@@ -526,17 +527,17 @@ def body(+nr: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e
 
 def whole(+nr: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +l: Nat, +cs: S.Cells, +w: Mm.Buffers, +a: S.All, +b: S.All, +w0: Nat, +m: U32, +p: U32, +k: U32, +c: U32, +y: Both(a, b, l), on: S.All.once(b), dm: N.Done.mode(N.All.tasks(b), m), one: Gc.Alt({m == G.Mode.many() : U32}, S.Tasks.are_one(N.All.tasks(b))), hs: Holds(l, N.All.tasks(b), m, w, N.Prog.two(g), e),
   ta: Al.Tasks.own(nr, N.All.tasks(b), l, N.Turn{g, q, s, r, e, wd}, S.Said.ids(N.All.said(b)), cs, w), so: Al.Slot.own(l, N.Turn{g, q, s, r, e, wd}, g, e, b, cs, w, r, m, p, k, c),
-  h: Gc.And(Al.Body.but(nr, N.Turn{g, q, s, r, e, wd}, l, a, cs, w, m, p, k, c), Al.Reads(N.Turn{g, q, s, r, e, wd}, l, w0, a, cs, w, m, p, k, c))) -> L.Open.on.far(nr, N.Turn{g, q, s, r, e, wd}, l, w0, b, w):
+  h: Gc.And(Al.Body.but(nr, N.Turn{g, q, s, r, e, wd}, l, a, cs, w, m, p, k, c), Al.Reads(N.Turn{g, q, s, r, e, wd}, l, w0, a, cs, w, m, p, k, c))) -> Lc.On.with(nr, N.Turn{g, q, s, r, e, wd}, l, w0, b, w, cs):
   match h:
     case Tuple{x, Tuple{Tuple{h1, Tuple{h2, h4}}, h3}}:
-      (cs, (m, (p, (k, (c, (body(nr, g, q, s, r, e, wd, l, cs, w, a, b, m, p, k, c, y, on, dm, one, hs, ta, so, x),
-        ((read(g, q, s, r, e, wd, l, w0, N.All.tasks(a), N.All.tasks(b), w, buts(a, b, l, y), h1), (deal(g, q, s, r, e, wd, l, w0, N.All.tasks(a), N.All.tasks(b), cs, w, buts(a, b, l, y), h2), h4)), h3)))))))
+      (m, (p, (k, (c, (body(nr, g, q, s, r, e, wd, l, cs, w, a, b, m, p, k, c, y, on, dm, one, hs, ta, so, x),
+        ((read(g, q, s, r, e, wd, l, w0, N.All.tasks(a), N.All.tasks(b), w, buts(a, b, l, y), h1), (deal(g, q, s, r, e, wd, l, w0, N.All.tasks(a), N.All.tasks(b), cs, w, buts(a, b, l, y), h2), h4)), h3))))))
 
 # LAW: Al.Fill.law with one more premise, Holds. N.Mode.now says now that the first lane has the task, and nothing else tells it of b when l is 0 and the first lane has parked its place
 def Fill.law() -> Type:
   @+nr: Maybe<&2, N.Far> -> @+g: N.Prog -> @+q: Ss.Fix -> @+s: Fl.Step -> @+r: U32 -> @+e: U32 -> @+wd: Nat -> @+l: Nat -> @+cs: S.Cells -> @+w: Mm.Buffers -> @+a: S.All -> @+b: S.All -> @+w0: Nat -> @+m: U32 -> @+p: U32 -> @+k: U32 -> @+c: U32 -> Al.Alike(a, b, l) -> S.All.once(b) ->
     N.Done.mode(N.All.tasks(b), m) -> Gc.Alt({m == G.Mode.many() : U32}, S.Tasks.are_one(N.All.tasks(b))) -> Holds(l, N.All.tasks(b), m, w, N.Prog.two(g), e) -> Al.Tasks.own(nr, N.All.tasks(b), l, N.Turn{g, q, s, r, e, wd}, S.Said.ids(N.All.said(b)), cs, w) -> Al.Slot.own(l, N.Turn{g, q, s, r, e, wd}, g, e, b, cs, w, r, m, p, k, c) ->
-      Gc.And(Al.Body.but(nr, N.Turn{g, q, s, r, e, wd}, l, a, cs, w, m, p, k, c), Al.Reads(N.Turn{g, q, s, r, e, wd}, l, w0, a, cs, w, m, p, k, c)) -> L.Open.on.far(nr, N.Turn{g, q, s, r, e, wd}, l, w0, b, w)
+      Gc.And(Al.Body.but(nr, N.Turn{g, q, s, r, e, wd}, l, a, cs, w, m, p, k, c), Al.Reads(N.Turn{g, q, s, r, e, wd}, l, w0, a, cs, w, m, p, k, c)) -> Lc.On.with(nr, N.Turn{g, q, s, r, e, wd}, l, w0, b, w, cs)
 
 def fill() -> Fill.law():
   +nr => +g => +q => +s => +r => +e => +wd => +l => +cs => +w => +a => +b => +w0 => +m => +p => +k => +c => al => on => dm => one => hs => ta => so => h => whole(nr, g, q, s, r, e, wd, l, cs, w, a, b, w0, m, p, k, c, both(a, b, l, al), on, dm, one, hs, ta, so, h)

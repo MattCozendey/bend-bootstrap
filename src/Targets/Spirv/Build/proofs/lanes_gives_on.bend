@@ -20,6 +20,7 @@ import ./lanes_gives_slot.bend as Gl
 import ./lanes_gives_step.bend as St
 import ./lanes_gives_two.bend as Gt
 import ./lanes_lane.bend as La
+import ./lanes_lane_call.bend as Lc
 import ./lanes_reads.bend as Lr
 import ./lanes_now.bend as N
 import ./lanes_ready_save.bend as Sv
@@ -136,7 +137,7 @@ def has(+g: N.Prog, +k: Nat, +id: Nat, +b: Bool, +t: U32, +cl: S.Cells, +u: Mm.B
 
 # LEMMA
 def on(+ix: Fs.Far(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +w0: Nat, +k: Nat, +ts: Re.Tasks(), +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +id: Nat, +b: Bool, +t: U32, +cl: S.Cells, +u: Mm.Buffers, +bs: Mm.Buffers, +ds: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +m: U32, +p: U32, +n: U32, +c: U32, +hw: Gc.Le(wd, 64n), +h0: Gc.Le(w0, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +em: {m == G.Mode.many() : U32}, +wr: Wrote(g, k, id, b, t, cl, u, bs, ds, w), +rr: Fj.Right(id, Gp.Later(b), 1n+k, S.All{ts, ss, ck}), +no: Al.Ids.noted(S.All{ts, ss, ck}, cl), +on: S.All.once(S.All{ts, ss, ck}), +sw: Saw(g, k, id, b, u, ds, v, w),
-  kn: Knows(ix, g, q, s, r, e, wd, k, ts, S.Said.ids(ss), id, b, cl, v, w), +one: Lr.One(k, N.Turn{g, q, s, r, e, wd}, g, e, 2n+k, ts, S.Said.ids(ss), cl, u, p, n, c), +o: Dc.Out(ix, g, q, s, r, e, wd, w0, 1n+k, S.All{ts, ss, ck}, cl, u, m, p, n, c)) -> La.Open.on.far(ix, N.Turn{g, q, s, r, e, wd}, 1n+k, w0, S.All{T.Tasks(1n+k, ts), ss, ck}, w):
+  kn: Knows(ix, g, q, s, r, e, wd, k, ts, S.Said.ids(ss), id, b, cl, v, w), +one: Lr.One(k, N.Turn{g, q, s, r, e, wd}, g, e, 2n+k, ts, S.Said.ids(ss), cl, u, p, n, c), +o: Dc.Out(ix, g, q, s, r, e, wd, w0, 1n+k, S.All{ts, ss, ck}, cl, u, m, p, n, c)) -> Lc.On.with(ix, N.Turn{g, q, s, r, e, wd}, 1n+k, w0, S.All{T.Tasks(1n+k, ts), ss, ck}, w, St.Told(id, b, cl)):
   match kn:
     case Tuple{+ly, Tuple{+ow, +rd}}:
       +cl2 = St.Told(id, b, cl)
