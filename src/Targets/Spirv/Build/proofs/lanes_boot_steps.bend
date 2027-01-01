@@ -128,7 +128,7 @@ def Blank.words(n: Nat, +v: Mm.Buffers, +b: U32) -> Data:
       Gc.And({Me.Read(v, b, U32.from_nat(p)) == Some{0} : Maybe<&2, U32>}, Blank.words(p, v, b))
 
 def Blank(+v: Mm.Buffers, +b: U32) -> Data:
-  Hp.Ex(U32, n => Gc.And({W.Size(v, b) == Some{n} : Maybe<&2, U32>}, Blank.words(U32.to_nat(n), v, b)))
+  Gc.And(Ze.Whole(Mm.Buffers.at(v, b)), Hp.Ex(U32, n => Gc.And({W.Size(v, b) == Some{n} : Maybe<&2, U32>}, Blank.words(U32.to_nat(n), v, b))))
 
 # the words 46 to 49, of the registers 23 and 24, may change between two dispatches (So.Near)
 def Is.loose(+i: Nat) -> Bool:

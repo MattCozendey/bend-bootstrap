@@ -28,9 +28,13 @@ def Two(+z: X.Fixed) -> Nat:
 
 # So.Early.near for buffers that have nothing behind the end of control
 def Near(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(So.Near(True{}, two, v, u), Ze.Zeros(u)), {Me.Read(v, 0, 1) == Me.Read(u, 0, 1) : Maybe<&2, U32>})
+  Gc.And(Gc.And(So.Near(True{}, two, v, u), Gc.And(Ze.Zeros(u), Ze.Whole(Mm.Buffers.at(u, 1)))), {Me.Read(v, 0, 1) == Me.Read(u, 0, 1) : Maybe<&2, U32>})
 
 # MINE: the place stays
+# STATE: GAP 2 of handover/gaps/BOOT.txt. Early.near is to say it, as it does of control
+def Behind.law() -> Type:
+  @+two: Nat -> @+v: Mm.Buffers -> @+u: Mm.Buffers -> So.Early.near(two, v, u) -> Ze.Zeros(v) -> Ze.Whole(Mm.Buffers.at(v, 1)) -> Near(two, v, u)
+
 def Move.law() -> Type:
   @+z: X.Fixed -> @+p: Bs.Place -> @+zc: S.Cpu -> @+v: Mm.Buffers -> @+u: Mm.Buffers -> Bs.Here(z, p, zc, v) -> Near(Two(z), v, u) -> Bs.Here(z, p, zc, u)
 
