@@ -151,7 +151,7 @@ def epoch(l: Nat, +g: N.Prog, +cs: S.Cells, +rs: Re.Recs(), +ks: List<&2, U32>, 
     case 0n _ _:
       Unit{}
     case 1n+(+i) Tuple{Tuple{+hl, +ro}, Tuple{kp, _}} h:
-      Wo.lane.view(1n+i, N.Prog.two(g), G.At.epoch(), e, u, w, Td.small(N.Prog.two(g), ro), {==}, Wo.read.if(True{}, g, 1n+i, rs, Qz.Links(), Nil{}, cs, u, w, 1n+i, G.At.epoch(), K.eq.refl(1n+i), {==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))), Qz.fine(), ro, hl, kp), h)
+      Wo.lane.view(1n+i, N.Prog.two(g), G.At.epoch(), e, u, w, Td.small(N.Prog.two(g), ro), {==}, Wo.read.if(True{}, g, 1n+i, rs, Qz.Links(), Nil{}, cs, u, w, 1n+i, G.At.epoch(), K.eq.refl(1n+i), {==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))))), Qz.fine(), ro, hl, kp), h)
 
 def counted(+u: Mm.Buffers, +w: Mm.Buffers, e: Raw(u, w, 34), +sz: {W.Size(w, 1) == W.Size(u, 1) : Mu()}, h: N.Counted(u)) -> N.Counted(w):
   match h:
