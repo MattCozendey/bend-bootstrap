@@ -821,3 +821,19 @@ R. THE PASSES BETWEEN TWO STATES OF A LANE (src/Targets/Spirv/Build/proofs, proo
     LEMMA turns of lanes_lane_proof.bend: these passes are passes (L.Passes).
 X11 lanes_x2.bend, X.Work: before a dispatch (said = True) the state also says how it came (X.Heard): the buffers that the last dispatch left, with the same S.All, and the answer of the host to them. Why: with a free driver a dispatch must not end with the status 5. The walk of the first lane keeps the answers of the host, and nothing said that a "no" of a free driver means more than the most pages. L.Answer is now X.Given, L.Turn.s is X.Turn.s.
 X12 lanes_x2_laws.bend, Memory.law (new): with a free driver no dispatch ends with the status 5. Works.law needs it: X.Asked.by lets the status 5 stand only for a driver that is not free, and nothing below said so. It was a part of Works.law before, without a name. Works.law follows from it and Turns.law of lanes_x2_down.bend (the laws of the lanes).
+
+S. OFFERS THAT HAVE NO CALL BESIDE (src/Targets/Spirv/Build/proofs, proofs only). The program did not change.
+ S1 S.Offer.fine of lanes_state.bend, what the state says of the offer of an entry or of a task: ONE CASE MORE. With it Lc.Shows.law can hold.
+    old  the code of the frame f comes to the call b beside it
+    new  that (S.Offer.comes), or the offer is blank (S.Offer.blank): the block of f is quiet and comes to no call beside, and b is a fixed value in its place (S.Offer.none)
+    Why  Counterexample to Shows.law with the old text (lanes_shows_blank.bend): the compiler sets the flag for the whole block of f, and with some values of f this block comes to no call beside. Show makes a record for it all the same,
+         and no entry of the state could speak of this record. A flag for each value is no way out: programs would lose forks.
+    Who gives it: LEMMA Quiet.choice of lanes_quiet_choice.bend says for each frame with the flag which case it is.
+ S2 Where the old fact was needed, the state keeps it: a task that waits for an offer (S.Point.suits), an entry whose call the lane makes itself (Phase.self), a value that is said (S.Said.one), and a helper behind the enter of its frame (S.Task.comes)
+    ask S.Offer.comes. A helper with a blank offer can only be at the enter of the frame, till it gives the offer up. lanes_blank.bend says what a blank offer cannot be.
+ S3 The steps of the tasks (lanes_tasks.bend, lanes_jump_tasks.bend): Waits.fine, Jump.waits and Jump.enters ask S.Offer.comes of their offer, and so does the case "at the enter" of Own.low. MORE IS ASKED of who waits or enters.
+    Who gives it: the walk of the lane, which has come to the call beside.
+ S4 Wrong of lanes_wrong.bend and Own.real of lanes_offer_real.bend: Wrong says also that the offer comes to its call. Own.real says of the work of a helper only that the frame of its offer waits in the program or in the work for a real
+    offer (Waited of lanes_live.bend), and with S.Offer.comes that gives the old text (waited.real). Real and Right are as before.
+ S5 Point.went and Entries.open of lanes_went.bend: the case of a helper that comes from the enter to its call beside says S.Offer.comes too, and the open offers of a task are S.Offer.fine. Rank is as before: a blank offer costs nothing
+    (lanes_costs.bend), as its helper does no step of Flow.
