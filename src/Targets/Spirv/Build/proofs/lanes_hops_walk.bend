@@ -117,15 +117,15 @@ def bundle(+ev: I.Env, +waits: Bool, +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +d1:
 
 # the turn inside the function
 def in.of(+ev: I.Env, +nr: Ck.Rule, +ak: Mo.Asks, +ep: {Md.Plain(I.Env.most(ev)) == False{} : Bool}, +waits: Bool, +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +t: F.Turn.both(Hq.Two(ev), I.Env.most(ev), c, d, v, d1, u), +bu: Hq.Bundle(ev, waits, d, v, d1, u, c, Mk.Step(c, I.Env.most(ev))),
-  +k: Yes(Kt.Step.kept(Iq.Host(nr), c, I.Env.most(ev))), +mo: Hm.More.at(True{}, ak, c, I.Env.most(ev)), h: Hq.Inv(ev, waits, v, c)) -> Gc.And(Ho.Inside(nr, ak, Hq.Two(ev), d, v, d1, u), Hq.Inv(ev, False{}, u, Mk.Step(c, I.Env.most(ev)))):
+  +k: Yes(Kt.Step.kept(Iq.Host(nr), c, I.Env.most(ev))), +mo: Hm.More.at(True{}, ak, c, I.Env.most(ev)), +me: F.Meets(Hq.Two(ev), I.Env.most(ev), waits, c, d, v), +ao: Yes(Ho.Alone(ak, Md.Has.host(I.Env.most(ev)))), h: Hq.Inv(ev, waits, v, c)) -> Gc.And(Ho.Inside(nr, ak, Hq.Two(ev), d, v, d1, u), Hq.Inv(ev, False{}, u, Mk.Step(c, I.Env.most(ev)))):
   (+cl, (_, +s)) = h
-  Hq.turn.in(ev, nr, ak, waits, c, d, v, d1, u, mo, Hq.known(ev, ep, waits, Iq.Host(nr), c, d, v, d1, u, t, bu, s, cl, k))
+  Hq.turn.in(ev, nr, ak, waits, c, d, v, d1, u, mo, cl, me, ao, Hq.known(ev, ep, waits, Iq.Host(nr), c, d, v, d1, u, t, bu, s, cl, k))
 
 # the turn that is the jump
 def jump.of(+ev: I.Env, +nr: Ck.Rule, +ak: Mo.Asks, +ep: {Md.Plain(I.Env.most(ev)) == False{} : Bool}, +waits: Bool, +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +how: Isq.How, +f0: Nt.Fn, +t: F.Turn.both(Hq.Two(ev), I.Env.most(ev), c, d, v, d1, u), +bu: Hq.Bundle(ev, waits, d, v, d1, u, c, Mk.Step(c, I.Env.most(ev))), +me: F.Meets(Hq.Two(ev), I.Env.most(ev), waits, c, d, v),
-  +i: Itq.Ins.at(how, nr, I.Env.at(ev, f0), c), +k: Yes(Kt.Step.kept(Iq.Hop(nr), c, I.Env.most(ev))), +mo: Hm.More.at(False{}, ak, c, I.Env.most(ev)), h: Hq.Inv(ev, waits, v, c)) -> Gc.And(Ho.Jump(how, nr, ak, I.Env.n(I.Env.at(ev, f0)), Hq.Two(ev), d, v, d1, u), Hq.Inv(ev, False{}, u, Mk.Step(c, I.Env.most(ev)))):
+  +i: Itq.Ins.at(how, nr, I.Env.at(ev, f0), c), +k: Yes(Kt.Step.kept(Iq.Hop(nr), c, I.Env.most(ev))), +mo: Hm.More.at(False{}, ak, c, I.Env.most(ev)), +ao: Yes(Ho.Alone(ak, Md.Has.host(I.Env.most(ev)))), h: Hq.Inv(ev, waits, v, c)) -> Gc.And(Ho.Jump(how, nr, ak, I.Env.n(I.Env.at(ev, f0)), Hq.Two(ev), d, v, d1, u), Hq.Inv(ev, False{}, u, Mk.Step(c, I.Env.most(ev)))):
   (+cl, (_, +s)) = h
-  Hq.turn.jump(ev, nr, ak, waits, c, d, v, d1, u, how, f0, s, cl, me, i, mo, Hq.known(ev, ep, waits, Iq.Hop(nr), c, d, v, d1, u, t, bu, s, cl, k))
+  Hq.turn.jump(ev, nr, ak, waits, c, d, v, d1, u, how, f0, s, cl, me, i, mo, ao, Hq.known(ev, ep, waits, Iq.Hop(nr), c, d, v, d1, u, t, bu, s, cl, k))
 
 def begins(+ev: I.Env, +nr: Ck.Rule, +ep: {Md.Plain(I.Env.most(ev)) == False{} : Bool}, +hm: {Md.Has.host(I.Env.most(ev)) == Lr.Nums.has_host(I.Env.n(ev)) : Bool}, +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +g: Nt.Fn, +vs: List<&2, Nt.Wd>, +t: I.St, +b2: Nt.Ins, +hc: {Wr.Code(nr, g, vs, I.Env.fs(ev)) == Some{b2} : Maybe<&2, Nt.Ins>}, +s: Itq.At.start(nr, g, vs, ev, t, c), +me: F.Meets(Hq.Two(ev), I.Env.most(ev), False{}, c, d, v), h: Hq.Inv(ev, False{}, v, c)) -> Wy.Begins(ev, t, g, vs, d, v):
   (+cl, (+kn, _)) = h
@@ -176,7 +176,7 @@ def waits.rest(+b: Bool, +waits: Bool, +v: Mm.Buffers, +u: Mm.Buffers, +h0: S.Co
       e
 
 # LEMMA
-def walk(ss: F.Sides(), +a: Wk.Aim, +ev: I.Env, +nr: Ck.Rule, +ak: Mo.Asks, +ep: {Md.Plain(I.Env.most(ev)) == False{} : Bool}, +hm: {Md.Has.host(I.Env.most(ev)) == Lr.Nums.has_host(I.Env.n(ev)) : Bool}, falls: Falls.law(), +last: Bool, +c2: Md.Cfg, +d2: S.Cpu, +w: Mm.Buffers, +waits: Bool, +nf: Nat, +f0: Nt.Fn, +b: Nt.Ins, +us: List<&2, Nt.Wd>, +st: I.St, +oks: List<&2, Bool>, +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +hc: {Wr.Code(nr, f0, us, I.Env.fs(ev)) == Some{b} : Maybe<&2, Nt.Ins>},
+def walk(ss: F.Sides(), +a: Wk.Aim, +ev: I.Env, +nr: Ck.Rule, +ak: Mo.Asks, +ep: {Md.Plain(I.Env.most(ev)) == False{} : Bool}, +hm: {Md.Has.host(I.Env.most(ev)) == Lr.Nums.has_host(I.Env.n(ev)) : Bool}, falls: Falls.law(), +ao: Yes(Ho.Alone(ak, Md.Has.host(I.Env.most(ev)))), +last: Bool, +c2: Md.Cfg, +d2: S.Cpu, +w: Mm.Buffers, +waits: Bool, +nf: Nat, +f0: Nt.Fn, +b: Nt.Ins, +us: List<&2, Nt.Wd>, +st: I.St, +oks: List<&2, Bool>, +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +hc: {Wr.Code(nr, f0, us, I.Env.fs(ev)) == Some{b} : Maybe<&2, Nt.Ins>},
   hp: Hm.Path(F.Model.steps(ss), ak, nr, a, ev, nf, f0, b, us, st, oks, c), par: F.Par(ss, Hq.Two(ev), I.Env.most(ev), waits, last, c, d, v, c2, d2, w), ho: F.Hosted(F.Lane.acts(ss), waits, I.Env.most(ev), Hq.Two(ev), d, v), +inv: Hq.Inv(ev, waits, v, c)) -> Goal(F.Lane.acts(ss), a, nr, ak, ev, Ho.Spot{nf, f0, us, st, oks}, d, v, d2, w):
   match ss hp par ho:
     case Nil{} +h Tuple{+me, Tuple{_, Tuple{_, Tuple{+e, +f}}}} _:
@@ -184,35 +184,35 @@ def walk(ss: F.Sides(), +a: Wk.Aim, +ev: I.Env, +nr: Ck.Rule, +ak: Mo.Asks, +ep:
     case Con{F.Side.turn{}, +rest} Inl{Tuple{Tuple{+k, +mo}, +hp1}} Tuple{+me, Tuple{+d1, Tuple{+u, Tuple{Tuple{Tuple{+t, +hd}, +sw}, +par1}}}} +ho1:
       +c1 = {Mk.Step(c, I.Env.most(ev)) : Md.Cfg}
       +me1 = {Sw.par.meets(rest, Hq.Two(ev), I.Env.most(ev), False{}, last, c1, d1, u, c2, d2, w, par1) : F.Meets(Hq.Two(ev), I.Env.most(ev), False{}, c1, d1, u)}
-      +r = {in.of(ev, nr, ak, ep, waits, c, d, v, d1, u, t, bundle(ev, waits, c, d, v, d1, u, me, me1, hd, sw, inv), k, mo, inv) : Gc.And(Ho.Inside(nr, ak, Hq.Two(ev), d, v, d1, u), Hq.Inv(ev, False{}, u, c1))}
+      +r = {in.of(ev, nr, ak, ep, waits, c, d, v, d1, u, t, bundle(ev, waits, c, d, v, d1, u, me, me1, hd, sw, inv), k, mo, me, ao, inv) : Gc.And(Ho.Inside(nr, ak, Hq.Two(ev), d, v, d1, u), Hq.Inv(ev, False{}, u, c1))}
       put.in(F.Lane.acts(rest), a, nr, ak, ev, Ho.Spot{nf, f0, us, st, oks}, d, v, d1, u, d2, w, K.p2.fst(Ho.Inside(nr, ak, Hq.Two(ev), d, v, d1, u), Hq.Inv(ev, False{}, u, c1), r),
-        walk(rest, a, ev, nr, ak, ep, hm, falls, last, c2, d2, w, False{}, nf, f0, b, us, st, oks, c1, d1, u, hc, hp1, par1, behind(F.Lane.acts(rest), waits, I.Env.most(ev), Hq.Two(ev), c, d, v, d1, u, t, ho1), K.p2.snd(Ho.Inside(nr, ak, Hq.Two(ev), d, v, d1, u), Hq.Inv(ev, False{}, u, c1), r)))
+        walk(rest, a, ev, nr, ak, ep, hm, falls, ao, last, c2, d2, w, False{}, nf, f0, b, us, st, oks, c1, d1, u, hc, hp1, par1, behind(F.Lane.acts(rest), waits, I.Env.most(ev), Hq.Two(ev), c, d, v, d1, u, t, ho1), K.p2.snd(Ho.Inside(nr, ak, Hq.Two(ev), d, v, d1, u), Hq.Inv(ev, False{}, u, c1), r)))
     case Con{F.Side.turn{}, +rest} Inr{Tuple{+p, Tuple{+how, Tuple{+g, Tuple{+vs, Tuple{+t2, Tuple{+oks2, Tuple{+b2, Tuple{Tuple{Tuple{Tuple{_, Tuple{+et, +fi}}, Tuple{Tuple{+i, +k}, Tuple{+si, +hc2}}}, +mo}, +hp1}}}}}}}}} Tuple{+me, Tuple{+d1, Tuple{+u, Tuple{Tuple{Tuple{+t, +hd}, +sw}, +par1}}}} +ho1:
       +c1 = {Mk.Step(c, I.Env.most(ev)) : Md.Cfg}
       +me1 = {Sw.par.meets(rest, Hq.Two(ev), I.Env.most(ev), False{}, last, c1, d1, u, c2, d2, w, par1) : F.Meets(Hq.Two(ev), I.Env.most(ev), False{}, c1, d1, u)}
-      +r = {jump.of(ev, nr, ak, ep, waits, c, d, v, d1, u, how, f0, t, bundle(ev, waits, c, d, v, d1, u, me, me1, hd, sw, inv), me, i, k, mo, inv) : Gc.And(Ho.Jump(how, nr, ak, I.Env.n(I.Env.at(ev, f0)), Hq.Two(ev), d, v, d1, u), Hq.Inv(ev, False{}, u, c1))}
+      +r = {jump.of(ev, nr, ak, ep, waits, c, d, v, d1, u, how, f0, t, bundle(ev, waits, c, d, v, d1, u, me, me1, hd, sw, inv), me, i, k, mo, ao, inv) : Gc.And(Ho.Jump(how, nr, ak, I.Env.n(I.Env.at(ev, f0)), Hq.Two(ev), d, v, d1, u), Hq.Inv(ev, False{}, u, c1))}
       +inv1 = {K.p2.snd(Ho.Jump(how, nr, ak, I.Env.n(I.Env.at(ev, f0)), Hq.Two(ev), d, v, d1, u), Hq.Inv(ev, False{}, u, c1), r) : Hq.Inv(ev, False{}, u, c1)}
       put.jump(F.Lane.acts(rest), a, nr, ak, ev, nf, f0, b, us, st, oks, Ho.Spot{p, g, vs, t2, oks2}, how, d, v, d1, u, d2, w, hc, gone(how, p, g, vs, t2, oks2, ev, Hr.TagRun(nr, nf, b, us, st, ev, oks), et, fi),
         K.p2.fst(Ho.Jump(how, nr, ak, I.Env.n(I.Env.at(ev, f0)), Hq.Two(ev), d, v, d1, u), Hq.Inv(ev, False{}, u, c1), r), begins(ev, nr, ep, hm, c1, d1, u, g, vs, t2, b2, hc2, si, me1, inv1),
-        walk(rest, a, ev, nr, ak, ep, hm, falls, last, c2, d2, w, False{}, p, g, b2, vs, t2, oks2, c1, d1, u, hc2, hp1, par1, behind(F.Lane.acts(rest), waits, I.Env.most(ev), Hq.Two(ev), c, d, v, d1, u, t, ho1), inv1))
+        walk(rest, a, ev, nr, ak, ep, hm, falls, ao, last, c2, d2, w, False{}, p, g, b2, vs, t2, oks2, c1, d1, u, hc2, hp1, par1, behind(F.Lane.acts(rest), waits, I.Env.most(ev), Hq.Two(ev), c, d, v, d1, u, t, ho1), inv1))
     case Con{F.Side.bulk{+d1, +u}, +rest} Inl{Tuple{Tuple{+k, _}, +hp1}} Tuple{+me, Tuple{Tuple{+t, +sw}, +par1}} Tuple{_, +ho1}:
       +c1 = {Mk.Step(c, I.Env.most(ev)) : Md.Cfg}
-      walk(rest, a, ev, nr, ak, ep, hm, falls, last, c2, d2, w, False{}, nf, f0, b, us, st, oks, c1, d1, u, hc, hp1, par1, ho1, Sd.bulk(ev, Iq.Host(nr), waits, c, d, v, d1, u, t, sw, Sw.par.meets(rest, Hq.Two(ev), I.Env.most(ev), False{}, last, c1, d1, u, c2, d2, w, par1), k, inv))
+      walk(rest, a, ev, nr, ak, ep, hm, falls, ao, last, c2, d2, w, False{}, nf, f0, b, us, st, oks, c1, d1, u, hc, hp1, par1, ho1, Sd.bulk(ev, Iq.Host(nr), waits, c, d, v, d1, u, t, sw, Sw.par.meets(rest, Hq.Two(ev), I.Env.most(ev), False{}, last, c1, d1, u, c2, d2, w, par1), k, inv))
     case Con{F.Side.bulk{+d1, +u}, +rest} Inr{Tuple{+p, Tuple{+how, Tuple{+g, Tuple{+vs, Tuple{+t2, Tuple{+oks2, Tuple{+b2, Tuple{Tuple{Tuple{_, Tuple{Tuple{+i, _}, _}}, _}, _}}}}}}}}} Tuple{+me, _} Tuple{+sy, _}:
       Empty.absurd(Goal(F.Lane.acts(Con{F.Side.bulk{d1, u}, rest}), a, nr, ak, ev, Ho.Spot{nf, f0, us, st, oks}, d, v, d2, w), Ap.at.start(how, nr, I.Env.at(ev, f0), Hq.Two(ev), I.Env.most(ev), waits, d, v, d1, sy, c, i, me))
     case Con{F.Side.front{+d1, +u}, +rest} Inl{Tuple{_, +hp1}} Tuple{+me, Tuple{Tuple{+t, +sw}, +par1}} Tuple{_, +ho1}:
       +c1 = {Mk.Step(c, I.Env.most(ev)) : Md.Cfg}
-      walk(rest, a, ev, nr, ak, ep, hm, falls, last, c2, d2, w, False{}, nf, f0, b, us, st, oks, c1, d1, u, hc, hp1, par1, ho1, Sd.front(ev, waits, c, d, v, d1, u, t, sw, Sw.par.meets(rest, Hq.Two(ev), I.Env.most(ev), False{}, last, c1, d1, u, c2, d2, w, par1), inv))
+      walk(rest, a, ev, nr, ak, ep, hm, falls, ao, last, c2, d2, w, False{}, nf, f0, b, us, st, oks, c1, d1, u, hc, hp1, par1, ho1, Sd.front(ev, waits, c, d, v, d1, u, t, sw, Sw.par.meets(rest, Hq.Two(ev), I.Env.most(ev), False{}, last, c1, d1, u, c2, d2, w, par1), inv))
     case Con{F.Side.front{+d1, +u}, +rest} Inr{Tuple{+p, Tuple{+how, Tuple{+g, Tuple{+vs, Tuple{+t2, Tuple{+oks2, Tuple{+b2, Tuple{Tuple{Tuple{_, Tuple{Tuple{+i, _}, _}}, _}, _}}}}}}}}} Tuple{+me, _} Tuple{+sy, _}:
       Empty.absurd(Goal(F.Lane.acts(Con{F.Side.front{d1, u}, rest}), a, nr, ak, ev, Ho.Spot{nf, f0, us, st, oks}, d, v, d2, w), Ap.at.start(how, nr, I.Env.at(ev, f0), Hq.Two(ev), I.Env.most(ev), waits, d, v, d1, sy, c, i, me))
     case Con{F.Side.end{}, +rest} Inl{Tuple{_, +hp1}} Tuple{+me, Tuple{Tuple{+ov, Tuple{+wf, +sw}}, +par1}} +ho1:
       +c1 = {Mk.Step(c, I.Env.most(ev)) : Md.Cfg}
-      walk(rest, a, ev, nr, ak, ep, hm, falls, last, c2, d2, w, waits, nf, f0, b, us, st, oks, c1, d, v, hc, hp1, par1, ho1, (%Equal.sym(Bool, waits, False{}, wf) : Hq.Inv(ev, _, v, c1); Sd.end(ev, waits, c, d, v, ov, me, sw, Sw.par.meets(rest, Hq.Two(ev), I.Env.most(ev), waits, last, c1, d, v, c2, d2, w, par1), inv)))
+      walk(rest, a, ev, nr, ak, ep, hm, falls, ao, last, c2, d2, w, waits, nf, f0, b, us, st, oks, c1, d, v, hc, hp1, par1, ho1, (%Equal.sym(Bool, waits, False{}, wf) : Hq.Inv(ev, _, v, c1); Sd.end(ev, waits, c, d, v, ov, me, sw, Sw.par.meets(rest, Hq.Two(ev), I.Env.most(ev), waits, last, c1, d, v, c2, d2, w, par1), inv)))
     case Con{F.Side.end{}, +rest} Inr{Tuple{+p, Tuple{+how, Tuple{+g, Tuple{+vs, Tuple{+t2, Tuple{+oks2, Tuple{+b2, Tuple{Tuple{Tuple{_, Tuple{Tuple{+i, _}, _}}, _}, _}}}}}}}}} Tuple{_, Tuple{Tuple{+ov, _}, _}} _:
       Empty.absurd(Goal(F.Lane.acts(Con{F.Side.end{}, rest}), a, nr, ak, ev, Ho.Spot{nf, f0, us, st, oks}, d, v, d2, w), Ap.over(how, nr, I.Env.at(ev, f0), c, 0, i, ov))
     case Con{F.Side.ask{+u, +lots}, +rest} Inl{Tuple{_, +hp1}} Tuple{+me, Tuple{Tuple{_, +v4}, Tuple{Tuple{Tuple{+bp, Tuple{_, +fe}}, +sw}, +par1}}} Tuple{+w1, Tuple{Tuple{+nx, +pu}, +ho1}}:
       +c1 = {Mk.Step(c, I.Env.most(ev)) : Md.Cfg}
-      walk(rest, a, ev, nr, ak, ep, hm, falls, last, c2, d2, w, True{}, nf, f0, b, us, st, oks, c1, d, u, hc, hp1, par1, (%waits.ask(w1, waits, v, u, v4, nx) : F.Hosted(F.Lane.acts(rest), _, I.Env.most(ev), Hq.Two(ev), d, u); ho1),
+      walk(rest, a, ev, nr, ak, ep, hm, falls, ao, last, c2, d2, w, True{}, nf, f0, b, us, st, oks, c1, d, u, hc, hp1, par1, (%waits.ask(w1, waits, v, u, v4, nx) : F.Hosted(F.Lane.acts(rest), _, I.Env.most(ev), Hq.Two(ev), d, u); ho1),
         Sd.ask(ev, waits, c, d, v, u, bp, pu, fe, sw, Sw.par.meets(rest, Hq.Two(ev), I.Env.most(ev), True{}, last, c1, d, u, c2, d2, w, par1), inv))
     case Con{F.Side.ask{+u, +lots}, +rest} Inr{Tuple{+p, Tuple{+how, Tuple{+g, Tuple{+vs, Tuple{+t2, Tuple{+oks2, Tuple{+b2, Tuple{Tuple{Tuple{_, Tuple{Tuple{+i, _}, _}}, _}, _}}}}}}}}} Tuple{_, Tuple{Tuple{+ov, _}, _}} _:
       Empty.absurd(Goal(F.Lane.acts(Con{F.Side.ask{u, lots}, rest}), a, nr, ak, ev, Ho.Spot{nf, f0, us, st, oks}, d, v, d2, w), Ap.over(how, nr, I.Env.at(ev, f0), c, 4, i, ov))
@@ -220,5 +220,5 @@ def walk(ss: F.Sides(), +a: Wk.Aim, +ev: I.Env, +nr: Ck.Rule, +ak: Mo.Asks, +ep:
       +wr = {waits.rest(w1, waits, v, u, v0, nx) : Gc.And({waits == False{} : Bool}, {w1 == False{} : Bool})}
       +wf = {K.p2.fst({waits == False{} : Bool}, {w1 == False{} : Bool}, wr) : {waits == False{} : Bool}}
       +par2 = {(%wf : F.Par(rest, Hq.Two(ev), I.Env.most(ev), _, last, c, d, u, c2, d2, w); par1) : F.Par(rest, Hq.Two(ev), I.Env.most(ev), False{}, last, c, d, u, c2, d2, w)}
-      walk(rest, a, ev, nr, ak, ep, hm, falls, last, c2, d2, w, False{}, nf, f0, b, us, st, oks, c, d, u, hc, hp1, par2, (%K.p2.snd({waits == False{} : Bool}, {w1 == False{} : Bool}, wr) : F.Hosted(F.Lane.acts(rest), _, I.Env.most(ev), Hq.Two(ev), d, u); ho1),
+      walk(rest, a, ev, nr, ak, ep, hm, falls, ao, last, c2, d2, w, False{}, nf, f0, b, us, st, oks, c, d, u, hc, hp1, par2, (%K.p2.snd({waits == False{} : Bool}, {w1 == False{} : Bool}, wr) : F.Hosted(F.Lane.acts(rest), _, I.Env.most(ev), Hq.Two(ev), d, u); ho1),
         Sd.rest(ev, c, d, v, u, v0, bp, pu, Sw.par.meets(rest, Hq.Two(ev), I.Env.most(ev), False{}, last, c, d, u, c2, d2, w, par2), (%wf : Hq.Inv(ev, _, v, c); inv)))

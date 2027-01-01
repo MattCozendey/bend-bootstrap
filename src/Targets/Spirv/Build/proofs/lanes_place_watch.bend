@@ -1,7 +1,7 @@
 # Lent.law, from what the state says at the turn
 # ==============================================
 #
-# LAW lent: Lent.law of ./lanes_place_lent.bend, from one premise.
+# LAW lent: Lent.law of ./lanes_fails_kind.bend (the state by its parts), from one premise.
 # PREMISE Turn.law: the turn gives its value to a frame. w is the word of this frame, with the frames js, and the variable YL is its low half. The word at place i of the watched ones, xs, has the frames gs, one more than the b frames that waited below the call, and the variable Watch is its low half.
 #   It follows from the next turn (Next.law of ./lanes_next_turn.bend), from Looks (number 20 of handover/worker/round.txt: what Watch is) and from Frames.new (number 34: where a new frame is).
 
@@ -24,16 +24,18 @@ import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/group.bend as G
 import ../../Machine/impl.bend as Ma
 import ./lanes_fail_writes.bend as Fw
+import ./lanes_fails_kind.bend as Fk
 import ./lanes_fails_law.bend as Fa
+import ./lanes_inside_law.bend as I
+import ./lanes_now.bend as N
+import ./lanes_stay_kind.bend as Skd
 import ./lanes_lane.bend as L
-import ./lanes_main.bend as M
 import ./lanes_meets.bend as Mt
 import ./lanes_state.bend as S
 import ./lanes_halt_frames.bend as Hf
 import ./lanes_more_count.bend as Mc
 import ./lanes_next_over.bend as Ov
 import ./lanes_place_fresh.bend as Fr
-import ./lanes_place_lent.bend as Le
 import ./lanes_place_one.bend as One
 import ./lanes_place_law.bend as Pw
 
@@ -53,8 +55,8 @@ def Tells(+vs: Vs()) -> Data:
 
 # PREMISE
 def Turn.law() -> Type:
-  @+h: L.Here -> @+x: Me.St -> M.Right(L.Here.t(h)) -> Gc.Le(1n+L.Here.l(h), M.Turn.w(L.Here.t(h))) -> L.Works(h, x) -> @+m: Me.St -> Fa.Headed(h, x, m) -> Fa.Lent(C.St.vs(m)) -> @+j: U32 -> L.Var(x, G.Join(), j) -> {U32.is_eq(j, 0) == False{} : Bool} ->
-    S.Vars.has(C.St.vs(m), Ma.Code(), Fw.Goto()) -> @+z: U32 -> S.Vars.has(C.St.vs(m), Ma.XHi(), z) -> {U32.is_eq(z, 1920) == False{} : Bool} -> Tells(C.St.vs(m)) & (M.Right(L.Here.t(h)) & L.Works(h, x))
+  @+h: L.Here -> @+x: Me.St -> @+u: Me.St -> @+a: S.All -> @+i: N.Far -> @+w: Skd.Cells() -> Fk.Ri(h, a) -> I.Wide(h) -> Fk.Old(h, x, u, a, i, w) -> @+m: Me.St -> Fa.Headed(h, x, m) -> Fa.Lent(C.St.vs(m)) -> @+j: U32 -> L.Var(x, G.Join(), j) -> {U32.is_eq(j, 0) == False{} : Bool} ->
+    S.Vars.has(C.St.vs(m), Ma.Code(), Fw.Goto()) -> @+z: U32 -> S.Vars.has(C.St.vs(m), Ma.XHi(), z) -> {U32.is_eq(z, 1920) == False{} : Bool} -> Tells(C.St.vs(m)) & Fk.Ri(h, a)
 
 # The halves
 # ----------
@@ -116,5 +118,5 @@ def given(+vs: Vs(), -A: Type, t: Tells(vs) & A) -> Pw.Past(vs) & A:
   (past(vs, t), a)
 
 # LAW
-def lent(turn: Turn.law()) -> Le.Lent.law():
-  +h => +x => right => +le => wk => +m => +e => +lt => +j => +hj => +nj => +hc => +z => +hz => +nz => given(C.St.vs(m), M.Right(L.Here.t(h)) & L.Works(h, x), turn(h)(x)(right)(le)(wk)(m)(e)(lt)(j)(hj)(nj)(hc)(z)(hz)(nz))
+def lent(turn: Turn.law()) -> Fk.Lent.law():
+  +h => +x => +u => +a => +i => +w => ri => +le => +o => +m => +e => +lt => +j => +hj => +nj => +hc => +z => +hz => +nz => given(C.St.vs(m), Fk.Ri(h, a), turn(h)(x)(u)(a)(i)(w)(ri)(le)(o)(m)(e)(lt)(j)(hj)(nj)(hc)(z)(hz)(nz))

@@ -4,7 +4,7 @@ BOOT: the gaps of Boot.law (lanes_done_boot.bend)
 The whole law is in Build/proofs/lanes_boot_law.bend (`boot`), from the named premises of lanes_boot_laws.bend. The places of the start are in
 lanes_boot_steps.bend. Our solver: 28, 13 and 49 found, 0 refused.
 
-GAP 1 (STATE)
+GAP 1 (STATE), CLOSED: number 37 of round.txt is in the text
   LAW     Boot.law, from Near.law of lanes_boot_laws.bend
   TEXT    lanes_solo.bend, def Early. In place of `Near(keep, N.Prog.two(g), v, u)` it takes `Early.near(N.Prog.two(g), v, u)`, with this new def
           before it (import ./lanes_control_zero.bend as Ze; that file does not import lanes_solo):
@@ -33,6 +33,24 @@ GAP 1 (STATE)
           Who proves an Early gets more, and needs one lemma Early.near -> Near(keep): lanes_solo_early.bend, and the users of Alone.goes.
             Near(True) -> Near(keep) is easy: Near uses keep only in the first choice of its Alt.
 
+GAP 2 (STATE), OPEN
+  LAW     Boot.law, from Answer.law and Move.law of lanes_boot_laws.bend
+  TEXT    lanes_solo.bend, def Early.near: what number 37 says of control, also of the arrays (buffer 1):
+
+            def Early.near(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers) -> Type:
+              Gc.And(Near(True{}, two, v, u), {Me.Read(v, 0, 1) == Me.Read(u, 0, 1) : Maybe<&2, U32>}) &
+                ((Ze.Zeros(v) -> Ze.Zeros(u)) & (Ze.Whole(Mm.Buffers.at(v, 1)) -> Ze.Whole(Mm.Buffers.at(u, 1))))
+
+  WHY     New pages have what was behind the end, and Early.near says nothing of it for buffer 1. Counterexample (by reading, not by the solver): v is
+          before the first question for cells, its buffer 1 has 0 words. u is v, but the tree of its buffer 1 has a 1 at the word 128. Near(True, two, v, u)
+          holds: the sizes are equal, and Memory.words has 0 words to compare. The host gives the pages, and Read(1, 128) is 1. The start writes its
+          registers, no dispatch ends, and Begins asks for Count.zero: the word 54 is 8192, and the word 128 of the memory is not 0. So Boot.law is
+          false for this u. Rests asks for the same of all words of the memory (Room, Holds).
+  TRUE    A module writes only words that are there (Me.Write), and with the status 0 the host gives no pages. The proof is `run` of
+          lanes_control_zero.bend with 1 in place of 0.
+  MAKERS  the files of number 37: lanes_x2_over, lanes_x2_early, lanes_x2_ask_early, lanes_x2_ask_twin, lanes_solo_early. Each has the clause for
+          control now, and needs the same one for buffer 1.
+
 NOT A GAP (looked at, and it holds)
   The words 46 to 49 may change: they are the registers 23 and 24, which are St.Blank in the list of the start, so they may have any value.
   The spare word of the memory: in the mode new its number is 0 (Cap.of), and the memory is 0 there.
@@ -49,4 +67,6 @@ PREMISES, MINE (lanes_boot_laws.bend)
   Answer.law   the host gives pages or refuses
   Ends.law     behind the last step: Alone, or Begun with all slices
 
-When GAP 1 is in the text and these seven hold, 1 law closes: Boot.law.
+HOLD NOW: Skip.law, Short.law, and Line.law (from Riches, which lanes_boot_rich.bend and lanes_boot_enough.bend give).
+
+When GAP 2 is in the text and the other four hold, 1 law closes: Boot.law.

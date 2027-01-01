@@ -49,3 +49,34 @@ PREMISES MINE
   skips  Leads.law with Under, Heads.law, Rest.law (the turns whose jump is not Firm), Ends.law (Back forgets the entry, then it is as joins, pops, a plain call, or says), Odd.law.
 
 CLOSED WHEN THESE HOLD: 3, Turn.law of joins, pops and skips.
+
+WHERE THE WORK STOPPED (1 January, on the order of the main agent)
+==================================================================
+The three kinds are whole in lanes_joins_top.bend (LAW joins, pops, skips) from the named laws below. Judged before the last merge of the base: 14250 found, 2 refused, and both are not of this package (step.of of lanes_inside_count.bend, word.far of
+lanes_inside_rest.bend). The last merge of the base is NOT JUDGED.
+
+OPEN LAWS OF THIS PACKAGE
+  Puts.law(joins)       lanes_behind_goes.bend. The jump puts the next call in the slice. Next step: take `puts` of lanes_puts_whole.bend (from BEHIND) and show its three premises for the kind joins:
+                          Runs.law   from way.ran, middle.vars and written of lanes_puts_way / _middle / _written.bend. counted.same of lanes_puts_counted.bend gives Ent == Fc, so ns and ys are Nil and the last entry is given; that step is open.
+                          Named.law  is_own(own, e) is False by the length of the frames; is_own(own, c) is False by Join 0 (no.join); There(bl, e) from `first` of lanes_next_means.bend; Later for the first lane from Top of Rm.Paged; count(trees of e) <= top from LIMIT.
+                          Told.law   S.Call.enters(e, last frames) as `joined` of lanes_joins_after.bend. For the lane 0: the phase is 1, so Ent is not 0.
+  Gathers.law(joins)    lanes_behind_empty.bend. A turn in the middle of a walk over the frames is no turn of joins. Next step: the phase is 3 or a walk phase there, and joins asks for the phase 1. Gives Odd.law(joins) by `odd` of the same file.
+  Less.law(pops)        lanes_behind_less.bend. Behind Pop the state holds with the entries without the last one, or with one noted frame less. Next step: the last frame is a note or the last entry (open, self or closed). Trick: the entries es0 and then e0 with the
+                        notes ns watch the same frames as es0 with the frame of e0 in front of ns. Older parts: lanes_pop, lanes_popped, lanes_pops, lanes_pops_turn, lanes_pops_quiet.
+  Odd.law(pops)         lanes_behind_law.bend. The turns that gather or come are not of this kind, or go on. Next step: as `odd` of lanes_behind_empty.bend.
+  Leads.law(skips)      lanes_behind_goes.bend. The lane with Join 1 is led to the frame of its last entry. Next step: the case Entering of Un.Under, from `entering` of lanes_leaves_last.bend.
+  Heads.law(skips)      lanes_behind_goes.bend. The first block behind the jump is known. Next step: as skips of the older file lanes_skips.bend (first, again).
+  Rest.law(skips)       lanes_behind_law.bend. The turns of skips whose jump is not Firm. Next step: as `joins` and `pops` of lanes_firm_gives.bend show that there are none; not tried.
+  Ends.law(skips, n9)   lanes_behind_own.bend. Back forgets the last entry, then the state holds behind the turn. Next step: cut it by what comes next: joins, pops, a plain call, or says (the value of the own work).
+  Odd.law(skips)        lanes_behind_law.bend. As for pops.
+  pops and skips run Drop (the word 9 or 10 of a record becomes 1): leave the entry first by `less` of lanes_quits_apart.bend and `but` or `body` of lanes_quits_drop.bend. These are for a task that quits (all entries go): for one entry, state them for a shorter list.
+
+NUMBER 30, JUDGED BEFORE THE LAST MERGE, 0 refused
+  lanes_ended_ends 9515, lanes_trap_off 8706, lanes_gone_on 5922, lanes_gone_many 7602, lanes_again_law 10216, lanes_boots_mids 7462, lanes_ended_took 5270, lanes_open 3999, lanes_idle_law 4733, lanes_away_busy 4440, lanes_last_slice 2447,
+  lanes_leaves_last 2122, lanes_more_around 1289, lanes_more_recs 792, lanes_hush_lane 1173, lanes_renew_lane 1173, lanes_sole_law 372.
+REFUSED THEN, NOT CHANGED HERE, and the cause was read only for the first two
+  lanes_paid_lane `task.words`: number 5 (given beside join.now) is missing; the repair is that of lanes_still_lane.bend (def given).   lanes_gives_ends, lanes_gives_top: NO BOOK, they call Go.B and Go.opens, that are in lanes_gives_opened.bend now.
+  lanes_walks_renum `comes.at` (held before the merge of the base).   lanes_inside_count `step.of`, lanes_inside_rest `word.far`, lanes_calls_slot `slot`.
+NOT JUDGED: each file after the last merge of the base; lanes_inside_called; lanes_joins_after, lanes_joins_turn, lanes_joins_lane, lanes_joins_lens on the new base; the whole book.
+Lens.law, Count.law and Comes.law of lanes_joins_law.bend have no use now: Puts.law took their place.
+Proven code was changed (the quits, trap and gone files): ask the owner for a review sweep.

@@ -17,153 +17,235 @@ def R(+ks: Z.Us(), +lo: U32, +n: U32) -> Km.Zone:
   Km.Zone{False{}, ks, lo, n}
 
 def Zones() -> Km.Zones():
-  [R(Nil{}, 0, 128), R([2], 0, 128), R([17], 0, 84), R([18], 0, 84), R([5, 5], 128, 4), R([13], 0, 4), R([14], 0, 4)]
+  [R(Nil{}, 0, 128), R([2], 0, 128), R([17], 0, 84), R([18], 0, 84), R([5, 5], 128, 4)]
 
-def Env.fair(+c: Sh.Code, +n: U32, e: Kn.Env, +sd: Kn.Side) -> Bool:
+def With(+more: Km.Zones()) -> Km.Zones():
+  Fk.Cat(more, Zones())
+
+def Env.fair(+c: Sh.Code, e: Kn.Env, +sd: Kn.Side, +zs: Km.Zones()) -> Bool:
   match e:
     case Kn.Env{+v, +w}:
-      Rd.Code.fair(c, False{}, G.Fc(), Z.No(), n, n, v, w, Fk.Fars(), sd, Zones())
+      Rd.Code.fair(c, False{}, G.Fc(), Z.No(), 0, 0, v, w, Fk.Fars(), sd, zs)
 
 def Whole(+c: Sh.Code) -> Sh.Code:
   G.Seq(c, Tz.Tail())
 
-def Fair.at(+o: Ma.Op, +c: Sh.Code, +q: U32, +l: U32, +sd: Kn.Side) -> Data:
-  Z.Yes(Env.fair(Whole(c), Ma.Op.number(o), Z.Env(Ma.Op.number(o), Z.No(), q, l), sd))
+def Fair(+c: Sh.Code, +p: Kn.Env, +sd: Kn.Side, +zs: Km.Zones()) -> Data:
+  Z.Yes(Env.fair(Whole(c), p, sd, zs))
 
-def Goto.fair(+more: List<&2, Kn.Rule>, +yl: Kn.Fact, +q: U32, +l: U32, +w: Kn.Fact) -> Data:
-  Z.Yes(Env.fair(Whole(G.Group.op(Ma.Op.goto_one{})), Ma.Op.number(Ma.Op.goto_one{}), Z.Goto.env(yl, q, l, w), Z.Goto.side(more)))
+def At(+o: Ma.Op, +c: Sh.Code, +m: Z.Mode, +k: Bool, +sd: Kn.Side, +zs: Km.Zones()) -> Data:
+  Fair(c, Z.Env(Tz.Code.of(k, o), m), sd, zs)
 
-def t.jump_one.none.zero() -> Fair.at(Ma.Op.jump_one{}, G.Group.op(Ma.Op.jump_one{}), G.Mode.none(), 0, Tz.Plain.side()):
-  {==}
+# Each operation
+# --------------
 
-def t.jump_one.new.zero() -> Fair.at(Ma.Op.jump_one{}, G.Group.op(Ma.Op.jump_one{}), G.Mode.new(), 0, Tz.Plain.side()):
-  {==}
+def t.jump_one(m: Z.Mode, k: Bool) -> At(Ma.Op.jump_one{}, G.Group.op(Ma.Op.jump_one{}), m, k, Tz.Plain.side(), With([R([14], 0, 2)])):
+  match m k:
+    case Z.Mode.none{} True{}:
+      {==}
+    case Z.Mode.none{} False{}:
+      {==}
+    case Z.Mode.new{} True{}:
+      {==}
+    case Z.Mode.new{} False{}:
+      {==}
+    case Z.Mode.late{} True{}:
+      {==}
+    case Z.Mode.late{} False{}:
+      {==}
 
-def t.jump_one.new.late() -> Fair.at(Ma.Op.jump_one{}, G.Group.op(Ma.Op.jump_one{}), G.Mode.new(), 2, Tz.Plain.side()):
-  {==}
+def t.jump_two(m: Z.Mode, k: Bool) -> At(Ma.Op.jump_two{}, G.Group.op(Ma.Op.jump_two{}), m, k, Tz.Plain.side(), With([R([14], 0, 4)])):
+  match m k:
+    case Z.Mode.none{} True{}:
+      {==}
+    case Z.Mode.none{} False{}:
+      {==}
+    case Z.Mode.new{} True{}:
+      {==}
+    case Z.Mode.new{} False{}:
+      {==}
+    case Z.Mode.late{} True{}:
+      {==}
+    case Z.Mode.late{} False{}:
+      {==}
 
-def t.jump_two.none.zero() -> Fair.at(Ma.Op.jump_two{}, G.Group.op(Ma.Op.jump_two{}), G.Mode.none(), 0, Tz.Plain.side()):
-  {==}
+def t.new(m: Z.Mode, k: Bool) -> At(Ma.Op.new{}, G.Group.op(Ma.Op.new{}), m, k, Tz.Plain.side(), With([R([13], 0, 2)])):
+  match m k:
+    case Z.Mode.none{} True{}:
+      {==}
+    case Z.Mode.none{} False{}:
+      {==}
+    case Z.Mode.new{} True{}:
+      {==}
+    case Z.Mode.new{} False{}:
+      {==}
+    case Z.Mode.late{} True{}:
+      {==}
+    case Z.Mode.late{} False{}:
+      {==}
 
-def t.jump_two.new.zero() -> Fair.at(Ma.Op.jump_two{}, G.Group.op(Ma.Op.jump_two{}), G.Mode.new(), 0, Tz.Plain.side()):
-  {==}
+# a go without a mark
+def t.go(m: Z.Mode) -> At(Ma.Op.go{}, G.Group.op(Ma.Op.go{}), m, False{}, Tz.Plain.side(), With(Nil{})):
+  match m:
+    case Z.Mode.none{}:
+      {==}
+    case Z.Mode.new{}:
+      {==}
+    case Z.Mode.late{}:
+      {==}
 
-def t.jump_two.new.late() -> Fair.at(Ma.Op.jump_two{}, G.Group.op(Ma.Op.jump_two{}), G.Mode.new(), 2, Tz.Plain.side()):
-  {==}
+def t.store(m: Z.Mode, k: Bool) -> At(Ma.Op.store{}, G.Group.op(Ma.Op.store{}), m, k, Tz.Plain.side(), With(Nil{})):
+  match m k:
+    case Z.Mode.none{} True{}:
+      {==}
+    case Z.Mode.none{} False{}:
+      {==}
+    case Z.Mode.new{} True{}:
+      {==}
+    case Z.Mode.new{} False{}:
+      {==}
+    case Z.Mode.late{} True{}:
+      {==}
+    case Z.Mode.late{} False{}:
+      {==}
 
-def t.new.none.zero() -> Fair.at(Ma.Op.new{}, G.Group.op(Ma.Op.new{}), G.Mode.none(), 0, Tz.Plain.side()):
-  {==}
+def t.put(m: Z.Mode, k: Bool) -> At(Ma.Op.put{}, G.Group.op(Ma.Op.put{}), m, k, Tz.Plain.side(), With(Nil{})):
+  match m k:
+    case Z.Mode.none{} True{}:
+      {==}
+    case Z.Mode.none{} False{}:
+      {==}
+    case Z.Mode.new{} True{}:
+      {==}
+    case Z.Mode.new{} False{}:
+      {==}
+    case Z.Mode.late{} True{}:
+      {==}
+    case Z.Mode.late{} False{}:
+      {==}
 
-def t.new.new.zero() -> Fair.at(Ma.Op.new{}, G.Group.op(Ma.Op.new{}), G.Mode.new(), 0, Tz.Plain.side()):
-  {==}
+def t.flat_get(m: Z.Mode, k: Bool) -> At(Ma.Op.flat_get{}, G.Group.op(Ma.Op.flat_get{}), m, k, Tz.Plain.side(), With([R([13], 0, 2)])):
+  match m k:
+    case Z.Mode.none{} True{}:
+      {==}
+    case Z.Mode.none{} False{}:
+      {==}
+    case Z.Mode.new{} True{}:
+      {==}
+    case Z.Mode.new{} False{}:
+      {==}
+    case Z.Mode.late{} True{}:
+      {==}
+    case Z.Mode.late{} False{}:
+      {==}
 
-def t.new.new.late() -> Fair.at(Ma.Op.new{}, G.Group.op(Ma.Op.new{}), G.Mode.new(), 2, Tz.Plain.side()):
-  {==}
+def t.flat_set(m: Z.Mode, k: Bool) -> At(Ma.Op.flat_set{}, G.Group.op(Ma.Op.flat_set{}), m, k, Tz.Plain.side(), With(Nil{})):
+  match m k:
+    case Z.Mode.none{} True{}:
+      {==}
+    case Z.Mode.none{} False{}:
+      {==}
+    case Z.Mode.new{} True{}:
+      {==}
+    case Z.Mode.new{} False{}:
+      {==}
+    case Z.Mode.late{} True{}:
+      {==}
+    case Z.Mode.late{} False{}:
+      {==}
 
-def t.store.none.zero() -> Fair.at(Ma.Op.store{}, G.Group.op(Ma.Op.store{}), G.Mode.none(), 0, Tz.Plain.side()):
-  {==}
+def t.host(m: Z.Mode, k: Bool) -> At(Ma.Op.host{}, G.Group.op(Ma.Op.host{}), m, k, Tz.Plain.side(), With(Nil{})):
+  match m k:
+    case Z.Mode.none{} True{}:
+      {==}
+    case Z.Mode.none{} False{}:
+      {==}
+    case Z.Mode.new{} True{}:
+      {==}
+    case Z.Mode.new{} False{}:
+      {==}
+    case Z.Mode.late{} True{}:
+      {==}
+    case Z.Mode.late{} False{}:
+      {==}
 
-def t.store.new.zero() -> Fair.at(Ma.Op.store{}, G.Group.op(Ma.Op.store{}), G.Mode.new(), 0, Tz.Plain.side()):
-  {==}
+def t.return(m: Z.Mode, k: Bool) -> At(Ma.Op.return{}, Tz.Return(), m, k, Tz.Side(Nil{}, Nil{}), With(Nil{})):
+  match m k:
+    case Z.Mode.none{} True{}:
+      {==}
+    case Z.Mode.none{} False{}:
+      {==}
+    case Z.Mode.new{} True{}:
+      {==}
+    case Z.Mode.new{} False{}:
+      {==}
+    case Z.Mode.late{} True{}:
+      {==}
+    case Z.Mode.late{} False{}:
+      {==}
 
-def t.store.new.late() -> Fair.at(Ma.Op.store{}, G.Group.op(Ma.Op.store{}), G.Mode.new(), 2, Tz.Plain.side()):
-  {==}
+def t.goto_one(m: Z.Mode, y: Z.Value) -> Fair(Z.Goto.code(), Z.Goto.env(Z.No(), y, m), Z.Goto.side(y), With([R([14], 0, 2)])):
+  match m y:
+    case Z.Mode.none{} Z.Value.low{}:
+      {==}
+    case Z.Mode.none{} Z.Value.at{True{}}:
+      {==}
+    case Z.Mode.none{} Z.Value.at{False{}}:
+      {==}
+    case Z.Mode.none{} Z.Value.far{True{}}:
+      {==}
+    case Z.Mode.none{} Z.Value.far{False{}}:
+      {==}
+    case Z.Mode.new{} Z.Value.low{}:
+      {==}
+    case Z.Mode.new{} Z.Value.at{True{}}:
+      {==}
+    case Z.Mode.new{} Z.Value.at{False{}}:
+      {==}
+    case Z.Mode.new{} Z.Value.far{True{}}:
+      {==}
+    case Z.Mode.new{} Z.Value.far{False{}}:
+      {==}
+    case Z.Mode.late{} Z.Value.low{}:
+      {==}
+    case Z.Mode.late{} Z.Value.at{True{}}:
+      {==}
+    case Z.Mode.late{} Z.Value.at{False{}}:
+      {==}
+    case Z.Mode.late{} Z.Value.far{True{}}:
+      {==}
+    case Z.Mode.late{} Z.Value.far{False{}}:
+      {==}
 
-def t.put.none.zero() -> Fair.at(Ma.Op.put{}, G.Group.op(Ma.Op.put{}), G.Mode.none(), 0, Tz.Plain.side()):
-  {==}
-
-def t.put.new.zero() -> Fair.at(Ma.Op.put{}, G.Group.op(Ma.Op.put{}), G.Mode.new(), 0, Tz.Plain.side()):
-  {==}
-
-def t.put.new.late() -> Fair.at(Ma.Op.put{}, G.Group.op(Ma.Op.put{}), G.Mode.new(), 2, Tz.Plain.side()):
-  {==}
-
-def t.flat_get.none.zero() -> Fair.at(Ma.Op.flat_get{}, G.Group.op(Ma.Op.flat_get{}), G.Mode.none(), 0, Tz.Plain.side()):
-  {==}
-
-def t.flat_get.new.zero() -> Fair.at(Ma.Op.flat_get{}, G.Group.op(Ma.Op.flat_get{}), G.Mode.new(), 0, Tz.Plain.side()):
-  {==}
-
-def t.flat_get.new.late() -> Fair.at(Ma.Op.flat_get{}, G.Group.op(Ma.Op.flat_get{}), G.Mode.new(), 2, Tz.Plain.side()):
-  {==}
-
-def t.flat_set.none.zero() -> Fair.at(Ma.Op.flat_set{}, G.Group.op(Ma.Op.flat_set{}), G.Mode.none(), 0, Tz.Plain.side()):
-  {==}
-
-def t.flat_set.new.zero() -> Fair.at(Ma.Op.flat_set{}, G.Group.op(Ma.Op.flat_set{}), G.Mode.new(), 0, Tz.Plain.side()):
-  {==}
-
-def t.flat_set.new.late() -> Fair.at(Ma.Op.flat_set{}, G.Group.op(Ma.Op.flat_set{}), G.Mode.new(), 2, Tz.Plain.side()):
-  {==}
-
-def t.host.none.zero() -> Fair.at(Ma.Op.host{}, G.Group.op(Ma.Op.host{}), G.Mode.none(), 0, Tz.Plain.side()):
-  {==}
-
-def t.host.new.zero() -> Fair.at(Ma.Op.host{}, G.Group.op(Ma.Op.host{}), G.Mode.new(), 0, Tz.Plain.side()):
-  {==}
-
-def t.host.new.late() -> Fair.at(Ma.Op.host{}, G.Group.op(Ma.Op.host{}), G.Mode.new(), 2, Tz.Plain.side()):
-  {==}
-
-def t.return.none.zero() -> Fair.at(Ma.Op.return{}, Tz.Return(), G.Mode.none(), 0, Tz.Side(Nil{}, Nil{})):
-  {==}
-
-def t.return.new.zero() -> Fair.at(Ma.Op.return{}, Tz.Return(), G.Mode.new(), 0, Tz.Side(Nil{}, Nil{})):
-  {==}
-
-def t.return.new.late() -> Fair.at(Ma.Op.return{}, Tz.Return(), G.Mode.new(), 2, Tz.Side(Nil{}, Nil{})):
-  {==}
-
-def t.go.none.zero() -> Fair.at(Ma.Op.go{}, G.Group.op(Ma.Op.go{}), G.Mode.none(), 0, Tz.Plain.side()):
-  {==}
-
-def t.go.new.zero() -> Fair.at(Ma.Op.go{}, G.Group.op(Ma.Op.go{}), G.Mode.new(), 0, Tz.Plain.side()):
-  {==}
-
-def t.go.new.late() -> Fair.at(Ma.Op.go{}, G.Group.op(Ma.Op.go{}), G.Mode.new(), 2, Tz.Plain.side()):
-  {==}
-
-def t.goto_low.none.zero() -> Goto.fair(Nil{}, Z.N(G.Bottom.bytes()), G.Mode.none(), 0, Z.Watches()):
-  {==}
-
-def t.goto_at.none.zero.w0() -> Goto.fair(Z.Bare(), Z.N(0), G.Mode.none(), 0, Z.N(0)):
-  {==}
-
-def t.goto_far.none.zero.w0() -> Goto.fair(List.append(&2, Kn.Rule, Z.Far(0), Z.Bare()), Ik.Sym(20), G.Mode.none(), 0, Z.N(0)):
-  {==}
-
-def t.goto_at.none.zero.w4() -> Goto.fair(Z.Bare(), Z.N(4294967295), G.Mode.none(), 0, Z.N(4294967295)):
-  {==}
-
-def t.goto_far.none.zero.w4() -> Goto.fair(List.append(&2, Kn.Rule, Z.Far(4294967295), Z.Bare()), Ik.Sym(20), G.Mode.none(), 0, Z.N(4294967295)):
-  {==}
-
-def t.goto_low.new.zero() -> Goto.fair(Nil{}, Z.N(G.Bottom.bytes()), G.Mode.new(), 0, Z.Watches()):
-  {==}
-
-def t.goto_at.new.zero.w0() -> Goto.fair(Z.Bare(), Z.N(0), G.Mode.new(), 0, Z.N(0)):
-  {==}
-
-def t.goto_far.new.zero.w0() -> Goto.fair(List.append(&2, Kn.Rule, Z.Far(0), Z.Bare()), Ik.Sym(20), G.Mode.new(), 0, Z.N(0)):
-  {==}
-
-def t.goto_at.new.zero.w4() -> Goto.fair(Z.Bare(), Z.N(4294967295), G.Mode.new(), 0, Z.N(4294967295)):
-  {==}
-
-def t.goto_far.new.zero.w4() -> Goto.fair(List.append(&2, Kn.Rule, Z.Far(4294967295), Z.Bare()), Ik.Sym(20), G.Mode.new(), 0, Z.N(4294967295)):
-  {==}
-
-def t.goto_low.new.late() -> Goto.fair(Nil{}, Z.N(G.Bottom.bytes()), G.Mode.new(), 2, Z.Watches()):
-  {==}
-
-def t.goto_at.new.late.w0() -> Goto.fair(Z.Bare(), Z.N(0), G.Mode.new(), 2, Z.N(0)):
-  {==}
-
-def t.goto_far.new.late.w0() -> Goto.fair(List.append(&2, Kn.Rule, Z.Far(0), Z.Bare()), Ik.Sym(20), G.Mode.new(), 2, Z.N(0)):
-  {==}
-
-def t.goto_at.new.late.w4() -> Goto.fair(Z.Bare(), Z.N(4294967295), G.Mode.new(), 2, Z.N(4294967295)):
-  {==}
-
-def t.goto_far.new.late.w4() -> Goto.fair(List.append(&2, Kn.Rule, Z.Far(4294967295), Z.Bare()), Ik.Sym(20), G.Mode.new(), 2, Z.N(4294967295)):
-  {==}
+def t.wrong(m: Z.Mode, y: Z.Value) -> Fair(Z.Goto.code(), Z.Goto.env(Ik.Sym(16), y, m), Z.Wrong.side(y), With(Nil{})):
+  match m y:
+    case Z.Mode.none{} Z.Value.low{}:
+      {==}
+    case Z.Mode.none{} Z.Value.at{True{}}:
+      {==}
+    case Z.Mode.none{} Z.Value.at{False{}}:
+      {==}
+    case Z.Mode.none{} Z.Value.far{True{}}:
+      {==}
+    case Z.Mode.none{} Z.Value.far{False{}}:
+      {==}
+    case Z.Mode.new{} Z.Value.low{}:
+      {==}
+    case Z.Mode.new{} Z.Value.at{True{}}:
+      {==}
+    case Z.Mode.new{} Z.Value.at{False{}}:
+      {==}
+    case Z.Mode.new{} Z.Value.far{True{}}:
+      {==}
+    case Z.Mode.new{} Z.Value.far{False{}}:
+      {==}
+    case Z.Mode.late{} Z.Value.low{}:
+      {==}
+    case Z.Mode.late{} Z.Value.at{True{}}:
+      {==}
+    case Z.Mode.late{} Z.Value.at{False{}}:
+      {==}
+    case Z.Mode.late{} Z.Value.far{True{}}:
+      {==}
+    case Z.Mode.late{} Z.Value.far{False{}}:
+      {==}

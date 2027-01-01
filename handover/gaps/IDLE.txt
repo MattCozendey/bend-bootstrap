@@ -1,19 +1,37 @@
 IDLE (package 4): Start.law for l >= 1, and the way `idle`
 
-GAP 1
-  LAW       Start.law of lanes_stay_ways.bend, for l >= 1 (and l = 0, by the same words)
-  TEXT      lanes_now.bend: the state between two turns, beside Lanes.now and Echo.first (Mid.on, Mid.off). New clause, the one that lanes_touch_record.bend has as Sole:
-              no two lanes that know the epoch e owe the same offer:
-              S.Yes(S.Nats.once(Ids(Echoes(Lanes.most(), bs, two, e))))
-            Echoes and Ids stand in lanes_stay_places.bend, which imports lanes_now.bend: they have to move down.
-  WHY       The text is false. lanes_idle_owes.bend (13 found, 0 refused): nobody asks for the offer 1000, its half 2 says 3 and its half 3 says 2. The lane 1 owes the half 2 a 2, the lane 2 owes the half 3 a 3.
-            Echo.now holds for both. The lane 1 echoes, and then Echo.now is false for the lane 2 (LEMMA not.two). The words are those that the code reads, not a whole state; that no other clause compares two lanes is by reading.
-  TRUE      By reading, not proven: a lane begins to owe an offer only when it worked for it (it says a value, or gives the work back). Echo.now of each other lane says that nobody works for the offer that it owes,
-            so no other lane owes this one. Echo and Epoch.see only take a lane out of the list.
-  MAKERS    Start.law; the ways that say a value or give work back (ended, quits, leaves); all others leave the word 104. A new epoch makes the list empty.
-  ALSO      The clause gives Sole.law of lanes_touch_start.bend, the open premise of Start.touch.
+STATE       stopped on request; the work is not done. "Judged" below: on the tree of the merge 5036c2f23, not on the later base.
+CLOSED      the way `idle` (lanes_idle_at.bend, 23 found, 0 refused). Gap 1 (two lanes owe the same offer): the clause Sole is in the state, by OWNER.
 
-OTHER       nothing for the way `idle`.
-MINE        for Start.law, l >= 1, after the change: the state over Echo; the facts of Law of lanes_lane_other.bend (run of Epoch.see from lanes_epoch.bend, run of Echo); Reads from its Ends; the run of Kept.code; Since.
-            The state over the clock (lanes_hush_mid.bend) and over a new epoch (lanes_renew_mid.bend) is proven.
-CLOSED      then: 1 law, Start.law for l >= 1. The way `idle` needs nothing (lanes_idle_at.bend).
+OPEN LAW    Start.law of lanes_stay_ways.bend, for l >= 1
+  SAYS      a lane that starts its turn reads the clock, sees the epoch, echoes what it owes, and then the state holds in the middle of its turn (Started).
+  WRITTEN   nothing of the law itself: no file states it whole with named premises yet. That is the first thing to do.
+
+  PARTS OF THE STATE, l >= 1
+    the clock                              lanes_hush_mid.bend (29 found, 0 refused)
+    a new epoch                            lanes_renew_mid.bend (33 found, 0 refused). The word 104 is 0 then, Echo does nothing
+    the echo, write 1: the half := 105     OPEN. The lanes only are done: lanes_halves_lanes.bend (27 found, 0 refused), from Debt of lanes_halves.bend (21 found, 0 refused)
+    the echo, write 2: the word 104 := 0   lanes_debts_mid.bend (33 found, 0 refused), with the clock; it asks that the half is written already
+
+  WRITE 1, WHAT IS LEFT (no file yet)
+    Use the single laws of lanes_rest_* with cs2 = cs, gone = Nil, ls = Nil, rs = [Rec{id0, i0, x0}]; lanes_rest_join.bend and lanes_rest_off_but.bend show how to join them. lanes_rest_off.bend (Off.law) cannot be called whole.
+    - Who is the lane l of these laws: 0 where the law needs 1n+l <= o (then o >= 1), 63 where that is not needed. Only o >= 1 was planned; for o = 0 nothing was found out. The main session asked OWNER, no answer yet.
+    - Records.quiet: its premise Quiets is false for an id that is both said and wanted with the value 2. Walk over the ids yourself: this id stays by Inl (it is said), its halves 9 and 10 by half of lanes_rest_half.bend.
+    - Lanes.now: the premise Works is false for an echo. lanes_halves_lanes.bend (lanes, first) is the same without Works.
+    - Tasks.now: the law for a list asks one label for all. Take each task alone: the hand runs{0n} with the label 63, all others with the label 0.
+    - Back.fine for the label 63 needs the mode many. In the mode asked, Lanes.calm says that no lane owes, so there is no write.
+    - Fresh: premise Freshes, from Taken of Echo.now (value 3). Saids: Echo.now gives the value 2 for a said id. Flags and Opens: no objection found by reading.
+    - In a stop no lane owes (owes.free of lanes_close.bend), so write 1 does nothing.
+
+  PARTS OF THE RUN (all open)
+    Ends of starts in lanes_lane_other.bend; the epoch from lanes_epoch.bend (same.of, forgets.of), which says nothing of the other words: run the law for any word, and compare, as lanes_owner_begins.bend does.
+    Reads, Kept (Kept.code writes the same words) and Since (lanes_since*.bend). lanes_owner_goes.bend is the model for the premises.
+    For the new epoch, renew_mid asks Clears: a task without an own record in the hand of the lane would say that the lane knows the epoch. Not written.
+
+NUMBER 56   Half.none of lanes_rest.bend says only "i is 2 or 3". Changed with it: lanes_rest_clear, _notes, _record, lanes_quits_recs, lanes_quits_first.
+            0 refused: these five, and lanes_rest_boards, _kinds, _off_but, _parks, _join, _others, _task, _tasks, _waits, _tasks_law, _walk, _all, lanes_ghost_lane, lanes_flag_tasks, lanes_quits_parks.
+            NOT JUDGED whole: lanes_rest_due.bend (out of memory). One by one, 41 of its 46 defs are found; pre, rests, room, Has, behind were not found in 60 s and 9 GB, the reason is not known.
+            NOT READ: lanes_again_law.bend after this change (before it: 15 found, 0 refused).
+
+OTHERS      On 5036c2f23, lanes_paid_first.bend has 2 refused defs (asks, halts) and lanes_paid_stood.bend 1 (stops): Less.now came into Asks.now, and N.Calls.in took the place of N.Scan.none.
+            The same defs are repaired in lanes_debts_first.bend and lanes_debts_stood.bend; the repair can be copied. Not looked at on the later base.

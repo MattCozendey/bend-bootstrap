@@ -60,23 +60,23 @@ def Lives(+v0: Xs(), +b0: Mm.Buffers, +two: Nat) -> Data:
 # -------------
 
 # before Dt.Last. m: the entries
-def Kn(+two: Nat, +m: Nat, +b: Bool, +fc: U32, +rv: U32, +rp: U32, +sp: U32) -> L.Sets():
-  [L.Known{G.Stage(), 0}, L.Known{Ma.Run(), 1}, L.Known{G.Fail(), 0}, L.Known{G.Goes(), 0}, L.Known{G.Again(), 0}, L.Known{G.Mode(), G.Mode.many()}, L.Known{G.Me(), 0}, L.Known{G.Flat(), 0}, L.Known{G.Rel(), U32.add(Gr.U(Nat.double(Ln.Halves(two))), 0)}, L.Known{G.Base(), 0}, L.Known{G.Bank(), Me.Bit(b)}, L.Known{G.Fc(), fc}, L.Known{G.Ready(), rv}, L.Known{G.Late.var(), 0}, L.Known{G.Ent(), U32.from_nat(m)}, L.Known{G.Aged(), U32.from_nat(m)}, L.Known{G.Ripe(), rp}, L.Known{G.Spec(), sp}]
+def Kn(+two: Nat, +m: Nat, +g: Nat, +b: Bool, +fc: U32, +rv: U32, +rp: U32, +sp: U32) -> L.Sets():
+  [L.Known{G.Stage(), 0}, L.Known{Ma.Run(), 1}, L.Known{G.Fail(), 0}, L.Known{G.Goes(), 0}, L.Known{G.Again(), 0}, L.Known{G.Mode(), G.Mode.many()}, L.Known{G.Me(), 0}, L.Known{G.Flat(), 0}, L.Known{G.Rel(), U32.add(Gr.U(Nat.double(Ln.Halves(two))), 0)}, L.Known{G.Base(), 0}, L.Known{G.Bank(), Me.Bit(b)}, L.Known{G.Fc(), fc}, L.Known{G.Ready(), rv}, L.Known{G.Late.var(), 0}, L.Known{G.Ent(), U32.from_nat(m)}, L.Known{G.Aged(), U32.from_nat(g)}, L.Known{G.Ripe(), rp}, L.Known{G.Spec(), sp}]
 
 # what Dt.Last looks at, what Top looks at, and what nobody sets
 def Asked(+two: Nat, +b: Bool, +fc: U32, +rv: U32) -> L.Sets():
   V.Un(Con{V.Fact{G.Stage(), A.Num{0}}, Con{V.Fact{Ma.Run(), A.Num{Me.Bit(True{})}}, Con{V.Fact{G.Me(), A.Num{0}}, Con{V.Fact{G.Flat(), A.Num{0}}, Con{V.Fact{G.Mode(), A.Num{G.Mode.many()}}, D.Facts(0, b, fc, rv, 0)}}}}}, D.Areas(Ln.Halves(two)))
 
-def Topping(+two: Nat, +a: Nat, +m: Nat, +fc: U32, +rv: U32, +rp: U32, +sp: U32) -> L.Sets():
-  V.Un(To.Facts(0, m, 0, G.Mode.many(), U32.from_nat(m), fc, rp, sp, rv), To.Areas(Ln.Halves(two), a))
+def Topping(+two: Nat, +a: Nat, +m: Nat, +g: Nat, +fc: U32, +rv: U32, +rp: U32, +sp: U32) -> L.Sets():
+  V.Un(To.Facts(0, m, 0, G.Mode.many(), U32.from_nat(g), fc, rp, sp, rv), To.Areas(Ln.Halves(two), a))
 
 def Calm() -> L.Sets():
   [L.Known{G.Stage(), 0}, L.Known{Ma.Run(), 1}, L.Known{G.Fail(), 0}, L.Known{G.Goes(), 0}, L.Known{G.Again(), 0}, L.Known{G.Mode(), G.Mode.many()}]
 
-def Three(+two: Nat, +a: Nat, +m: Nat, +b: Bool, +fc: U32, +rv: U32, +rp: U32, +sp: U32, +ws: Xs()) -> Data:
-  Gc.And(L.Has.all(Calm(), ws), Gc.And(L.Has.all(Asked(two, b, fc, rv), ws), L.Has.all(Topping(two, a, m, fc, rv, rp, sp), ws)))
+def Three(+two: Nat, +a: Nat, +m: Nat, +g: Nat, +b: Bool, +fc: U32, +rv: U32, +rp: U32, +sp: U32, +ws: Xs()) -> Data:
+  Gc.And(L.Has.all(Calm(), ws), Gc.And(L.Has.all(Asked(two, b, fc, rv), ws), L.Has.all(Topping(two, a, m, g, fc, rv, rp, sp), ws)))
 
-def three(+two: Nat, +a: Nat, +m: Nat, +b: Bool, +fc: U32, +rv: U32, +rp: U32, +sp: U32, +ws: Xs(), h: L.Has.all(Kn(two, m, b, fc, rv, rp, sp), ws)) -> Three(two, a, m, b, fc, rv, rp, sp, ws):
+def three(+two: Nat, +a: Nat, +m: Nat, +g: Nat, +b: Bool, +fc: U32, +rv: U32, +rp: U32, +sp: U32, +ws: Xs(), h: L.Has.all(Kn(two, m, g, b, fc, rv, rp, sp), ws)) -> Three(two, a, m, g, b, fc, rv, rp, sp, ws):
   match h:
     case Tuple{+st, Tuple{+ru, Tuple{+fa, Tuple{+go, Tuple{+ag, Tuple{+md, Tuple{+me, Tuple{+fl, Tuple{+rl, Tuple{+ba, Tuple{+bk, Tuple{+hf, Tuple{+rd, Tuple{+lt, Tuple{+en, Tuple{+ad, Tuple{+ri, Tuple{+sq, _}}}}}}}}}}}}}}}}}}:
       ((st, (ru, (fa, (go, (ag, (md, Unit{})))))), ((st, (ru, (me, (fl, (md, (rl, (ba, (bk, (hf, (rd, (lt, Unit{}))))))))))), (rl, (ba, (en, (me, (md, (ad, (hf, (ri, (sq, (rd, Unit{}))))))))))))
@@ -107,19 +107,19 @@ def bs.of(+d: Mm.Buffers, m: End()) -> Mm.Buffers:
     case Some{Me.St{_, bs}}:
       bs
 
-def Topped(+two: Nat, +a: Nat, +m: Nat, +fc: U32, +rv: U32, +rp: U32, +sp: U32, +wt: A.Val, +ph: A.Val, +w2: Xs(), +cs: Mm.Buffers, +i: U32, +j: U32) -> Data:
-  R.Ends(T.Code(G.Top(), 0, w2, cs), Tm.Topped(m, 0, G.Mode.many(), U32.from_nat(m), fc, rp, sp, rv, wt, ph), w2, To.Facts(0, m, 0, G.Mode.many(), U32.from_nat(m), fc, rp, sp, rv), cs, To.Areas(Ln.Halves(two), a), 0, i, j)
+def Topped(+two: Nat, +a: Nat, +m: Nat, +g: Nat, +fc: U32, +rv: U32, +rp: U32, +sp: U32, +wt: A.Val, +ph: A.Val, +w2: Xs(), +cs: Mm.Buffers, +i: U32, +j: U32) -> Data:
+  R.Ends(T.Code(G.Top(), 0, w2, cs), Tm.Topped(m, 0, G.Mode.many(), U32.from_nat(g), fc, rp, sp, rv, wt, ph), w2, To.Facts(0, m, 0, G.Mode.many(), U32.from_nat(g), fc, rp, sp, rv), cs, To.Areas(Ln.Halves(two), a), 0, i, j)
 
-def kept.of(+two: Nat, +a: Nat, +m: Nat, +fc: U32, +rv: U32, +rp: U32, +sp: U32, +wt: A.Val, +ph: A.Val, +w2: Xs(), +cs: Mm.Buffers, +i: U32, +j: U32, +ys: Xs(), +es: Mm.Buffers, +go: {T.Code(G.Top(), 0, w2, cs) == Some{Me.St{ys, es}} : End()}, h: Topped(two, a, m, fc, rv, rp, sp, wt, ph, w2, cs, i, j)) -> {Me.Read(es, i, j) == Me.Read(cs, i, j) : Maybe<&2, U32>}:
+def kept.of(+two: Nat, +a: Nat, +m: Nat, +g: Nat, +fc: U32, +rv: U32, +rp: U32, +sp: U32, +wt: A.Val, +ph: A.Val, +w2: Xs(), +cs: Mm.Buffers, +i: U32, +j: U32, +ys: Xs(), +es: Mm.Buffers, +go: {T.Code(G.Top(), 0, w2, cs) == Some{Me.St{ys, es}} : End()}, h: Topped(two, a, m, g, fc, rv, rp, sp, wt, ph, w2, cs, i, j)) -> {Me.Read(es, i, j) == Me.Read(cs, i, j) : Maybe<&2, U32>}:
   match h:
     case Tuple{+ds, Tuple{+g2, Tuple{_, Tuple{_, +kt}}}}:
       +e = {Equal.cong(End(), Mm.Buffers, x => bs.of(cs, x), T.Code(G.Top(), 0, w2, cs), Some{Me.St{ys, es}}, go) : {bs.of(cs, T.Code(G.Top(), 0, w2, cs)) == es : Mm.Buffers}}
-      +f = {Equal.cong(End(), Mm.Buffers, x => bs.of(cs, x), T.Code(G.Top(), 0, w2, cs), Some{Me.St{L.Puts(V.Un(Ta.Us(m, U32.is_eq(U32.from_nat(m), To.Less(m, fc)), wt, ph, U32.from_nat(m), fc, rp, sp, rv), To.Areas(Ln.Halves(two), a)), w2), ds}}, g2) : {bs.of(cs, T.Code(G.Top(), 0, w2, cs)) == ds : Mm.Buffers}}
+      +f = {Equal.cong(End(), Mm.Buffers, x => bs.of(cs, x), T.Code(G.Top(), 0, w2, cs), Some{Me.St{L.Puts(V.Un(Ta.Us(m, U32.is_eq(U32.from_nat(m), To.Less(m, fc)), wt, ph, U32.from_nat(g), fc, rp, sp, rv), To.Areas(Ln.Halves(two), a)), w2), ds}}, g2) : {bs.of(cs, T.Code(G.Top(), 0, w2, cs)) == ds : Mm.Buffers}}
       %Equal.trans(Mm.Buffers, ds, bs.of(cs, T.Code(G.Top(), 0, w2, cs)), es, Equal.sym(Mm.Buffers, bs.of(cs, T.Code(G.Top(), 0, w2, cs)), ds, f), e) : {Me.Read(_, i, j) == Me.Read(cs, i, j) : Maybe<&2, U32>}
       Wn.kept.read(cs, ds, i, j, kt)
 
-def tops(+two: Nat, +a: Nat, +m: Nat, +fc: U32, +rv: U32, +rp: U32, +sp: U32, +o0: U32, +o1: U32, +wt: A.Val, +ph: A.Val, +w2: Xs(), +cs: Mm.Buffers, +i: U32, +j: U32, +hm: {Nat.is_lt(m, 25n) == True{} : Bool}, +fi: A.Areas.fine(To.Areas(Ln.Halves(two), a)), +r: L.Room(w2), +ga: L.Has.all(Topping(two, a, m, fc, rv, rp, sp), w2), +al: V.All(To.Words(m, o0, o1, wt, ph), To.Areas(Ln.Halves(two), a), 0, cs), +mi: R.Miss(To.Words(m, o0, o1, wt, ph), To.Areas(Ln.Halves(two), a), 0, i, j)) -> Topped(two, a, m, fc, rv, rp, sp, wt, ph, w2, cs, i, j):
-  Tm.tops()(w2)(cs)(Ln.Halves(two))(a)(0)(0)(m)(0)(G.Mode.many())(U32.from_nat(m))(fc)(rp)(sp)(rv)(o0)(o1)(wt)(ph)(i)(j)(hm)(fi)(r)(ga)(al)(mi)
+def tops(+two: Nat, +a: Nat, +m: Nat, +g: Nat, +fc: U32, +rv: U32, +rp: U32, +sp: U32, +o0: U32, +o1: U32, +wt: A.Val, +ph: A.Val, +w2: Xs(), +cs: Mm.Buffers, +i: U32, +j: U32, +hm: {Nat.is_lt(m, 25n) == True{} : Bool}, +fi: A.Areas.fine(To.Areas(Ln.Halves(two), a)), +r: L.Room(w2), +ga: L.Has.all(Topping(two, a, m, g, fc, rv, rp, sp), w2), +al: V.All(To.Words(m, o0, o1, wt, ph), To.Areas(Ln.Halves(two), a), 0, cs), +mi: R.Miss(To.Words(m, o0, o1, wt, ph), To.Areas(Ln.Halves(two), a), 0, i, j)) -> Topped(two, a, m, g, fc, rv, rp, sp, wt, ph, w2, cs, i, j):
+  Tm.tops()(w2)(cs)(Ln.Halves(two))(a)(0)(0)(m)(0)(G.Mode.many())(U32.from_nat(g))(fc)(rp)(sp)(rv)(o0)(o1)(wt)(ph)(i)(j)(hm)(fi)(r)(ga)(al)(mi)
 
 # no word that Top reads or writes is the checkpoint
 def free(m: Nat, +two: Nat, +a: Nat, +o0: U32, +o1: U32, +wt: A.Val, +ph: A.Val, h: Gc.Le(m, 24n)) -> {Ie.Free(To.Words(m, o0, o1, wt, ph), 1n, G.At.ground(), To.Areas(Ln.Halves(two), a)) == True{} : Bool}:
@@ -206,12 +206,12 @@ def close(+v0: Xs(), +b0: Mm.Buffers, +two: Nat, +gr: U32, +xs: List<&2, D.Seen>
     case Tuple{+l, Tuple{+a, Tuple{+b, Tuple{+c, Tuple{+d, Tuple{+e, Tuple{+mo, _}}}}}}}:
       (ys, (es, ((run, (a, (b, (c, (d, (e, Unit{})))))), ((late(ys, xs, fc, rv, l), wants(two, gr, ys, es, mo, ri)), (tp, (r, st))))))
 
-def ran(+v0: Xs(), +b0: Mm.Buffers, +two: Nat, +a: Nat, +m: Nat, +xs: List<&2, D.Seen>, +fc: U32, +rv: U32, +rp: U32, +sp: U32, +o0: U32, +o1: U32, +wt: A.Val, +ph: A.Val, +gr: U32, +cs: Mm.Buffers, +w2: Xs(), +m1: Gc.Le(1n, m), +m24: Gc.Le(m, 24n), +r2: L.Room(w2), +fi: A.Areas.fine(To.Areas(Ln.Halves(two), a)), +al: V.All(To.Words(m, o0, o1, wt, ph), To.Areas(Ln.Halves(two), a), 0, cs), +ri: Ho.Rich(two, cs, gr), +ca: L.Has.all(Calms(D.Lates(8n, 0n, xs, fc, rv, 0)), w2), +g2: L.Has.all(Topping(two, a, m, fc, rv, rp, sp), w2),
-    +e: {T.Code(Dt.Rest(), 0, v0, b0) == T.Code(G.Top(), 0, w2, cs) : End()}, +t1: Topped(two, a, m, fc, rv, rp, sp, wt, ph, w2, cs, 2, 0), +t2: Topped(two, a, m, fc, rv, rp, sp, wt, ph, w2, cs, 0, A.Addr(To.Areas(Ln.Halves(two), a), 0, 1n, G.At.ground())), t: Topped(two, a, m, fc, rv, rp, sp, wt, ph, w2, cs, 2, 0)) -> Lives(v0, b0, two):
+def ran(+v0: Xs(), +b0: Mm.Buffers, +two: Nat, +a: Nat, +m: Nat, +g: Nat, +xs: List<&2, D.Seen>, +fc: U32, +rv: U32, +rp: U32, +sp: U32, +o0: U32, +o1: U32, +wt: A.Val, +ph: A.Val, +gr: U32, +cs: Mm.Buffers, +w2: Xs(), +m1: Gc.Le(1n, m), +m24: Gc.Le(m, 24n), +r2: L.Room(w2), +fi: A.Areas.fine(To.Areas(Ln.Halves(two), a)), +al: V.All(To.Words(m, o0, o1, wt, ph), To.Areas(Ln.Halves(two), a), 0, cs), +ri: Ho.Rich(two, cs, gr), +ca: L.Has.all(Calms(D.Lates(8n, 0n, xs, fc, rv, 0)), w2), +g2: L.Has.all(Topping(two, a, m, g, fc, rv, rp, sp), w2),
+    +e: {T.Code(Dt.Rest(), 0, v0, b0) == T.Code(G.Top(), 0, w2, cs) : End()}, +t1: Topped(two, a, m, g, fc, rv, rp, sp, wt, ph, w2, cs, 2, 0), +t2: Topped(two, a, m, g, fc, rv, rp, sp, wt, ph, w2, cs, 0, A.Addr(To.Areas(Ln.Halves(two), a), 0, 1n, G.At.ground())), t: Topped(two, a, m, g, fc, rv, rp, sp, wt, ph, w2, cs, 2, 0)) -> Lives(v0, b0, two):
   match t:
     case Tuple{+es, Tuple{+go, Tuple{Tuple{_, Tuple{_, Tuple{_, +ac}}}, _}}}:
       +md = G.Mode.many()
-      +ag = U32.from_nat(m)
+      +ag = U32.from_nat(g)
       +rs = To.Areas(Ln.Halves(two), a)
       +q = {U32.is_eq(U32.from_nat(m), To.Less(m, fc)) : Bool}
       +us = V.Un(Ta.Us(m, q, wt, ph, ag, fc, rp, sp, rv), rs)
@@ -221,37 +221,37 @@ def ran(+v0: Xs(), +b0: Mm.Buffers, +two: Nat, +a: Nat, +m: Nat, +xs: List<&2, D
       +of = K.p2.snd(L.Yes(L.Sets.ok(us)), L.Yes(L.Sets.of(us, Lg.Tvs())), s)
       close(v0, b0, two, gr, xs, fc, rv, ys, es, Equal.trans(End(), T.Code(Dt.Rest(), 0, v0, b0), T.Code(G.Top(), 0, w2, cs), Some{Me.St{ys, es}}, e, go),
         Ta.again(Ln.Halves(two), a, 0, m, 0, md, ag, fc, rp, sp, rv, o0, o1, wt, ph, 0, w2, cs, Lt.nine(m, 24n, m24), fi, r2, g2, al, ys, es, {==}, ac, go),
-        Wp.phased(m, Ln.Halves(two), a, 0, 0, md, ag, fc, rp, sp, rv, ag, To.Keeps(0, md), wt, ph, 0, w2, es, m1, m24, fi, r2, g2, ac), L.room.puts(us, w2, r2),
-        rich(two, a, gr, cs, es, kept.of(two, a, m, fc, rv, rp, sp, wt, ph, w2, cs, 0, A.Addr(rs, 0, 1n, G.At.ground()), ys, es, go, t2), kept.of(two, a, m, fc, rv, rp, sp, wt, ph, w2, cs, 2, 0, ys, es, go, t1), ri),
+        Wp.phased(m, Ln.Halves(two), a, 0, 0, md, ag, fc, rp, sp, rv, U32.from_nat(m), To.Keeps(0, md), wt, ph, 0, w2, es, m1, m24, fi, r2, g2, ac), L.room.puts(us, w2, r2),
+        rich(two, a, gr, cs, es, kept.of(two, a, m, g, fc, rv, rp, sp, wt, ph, w2, cs, 0, A.Addr(rs, 0, 1n, G.At.ground()), ys, es, go, t2), kept.of(two, a, m, g, fc, rv, rp, sp, wt, ph, w2, cs, 2, 0, ys, es, go, t1), ri),
         L.keep(Calms(D.Lates(8n, 0n, xs, fc, rv, 0)), us, Lg.Tvs(), w2, r2, ok, of, ca, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))
 
-def topped(+v0: Xs(), +b0: Mm.Buffers, +ws: Xs(), +cs: Mm.Buffers, +two: Nat, +a: Nat, +m: Nat, +b: Bool, +xs: List<&2, D.Seen>, +fc: U32, +rv: U32, +rp: U32, +sp: U32, +o0: U32, +o1: U32, +wt: A.Val, +ph: A.Val, +gr: U32, +sm: Sw.Small(two), +m1: Gc.Le(1n, m), +m24: Gc.Le(m, 24n), +r: L.Room(ws), +fi: A.Areas.fine(To.Areas(Ln.Halves(two), a)), +al: V.All(To.Words(m, o0, o1, wt, ph), To.Areas(Ln.Halves(two), a), 0, cs), +ri: Ho.Rich(two, cs, gr), +ca: L.Has.all(Calm(), ws), +ga: L.Has.all(Topping(two, a, m, fc, rv, rp, sp), ws),
+def topped(+v0: Xs(), +b0: Mm.Buffers, +ws: Xs(), +cs: Mm.Buffers, +two: Nat, +a: Nat, +m: Nat, +g: Nat, +b: Bool, +xs: List<&2, D.Seen>, +fc: U32, +rv: U32, +rp: U32, +sp: U32, +o0: U32, +o1: U32, +wt: A.Val, +ph: A.Val, +gr: U32, +sm: Sw.Small(two), +m1: Gc.Le(1n, m), +m24: Gc.Le(m, 24n), +r: L.Room(ws), +fi: A.Areas.fine(To.Areas(Ln.Halves(two), a)), +al: V.All(To.Words(m, o0, o1, wt, ph), To.Areas(Ln.Halves(two), a), 0, cs), +ri: Ho.Rich(two, cs, gr), +ca: L.Has.all(Calm(), ws), +ga: L.Has.all(Topping(two, a, m, g, fc, rv, rp, sp), ws),
     +e: {T.Code(Dt.Rest(), 0, v0, b0) == T.Code(G.Top(), 0, L.Puts(Lates(D.Lates(8n, 0n, xs, fc, rv, 0)), ws), cs) : End()}) -> Lives(v0, b0, two):
   +lt = D.Lates(8n, 0n, xs, fc, rv, 0)
   +la = Lates(lt)
   +w2 = L.Puts(la, ws)
   +r2 = {L.room.puts(la, ws, r) : L.Room(w2)}
   +rs = To.Areas(Ln.Halves(two), a)
-  +g2 = {L.keep(Topping(two, a, m, fc, rv, rp, sp), la, [G.Late.var(), G.Flat()], ws, r, {==}, {==}, ga, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))) : L.Has.all(Topping(two, a, m, fc, rv, rp, sp), w2)}
+  +g2 = {L.keep(Topping(two, a, m, g, fc, rv, rp, sp), la, [G.Late.var(), G.Flat()], ws, r, {==}, {==}, ga, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))) : L.Has.all(Topping(two, a, m, g, fc, rv, rp, sp), w2)}
   +hm = Lt.nine(m, 24n, m24)
-  +t1 = tops(two, a, m, fc, rv, rp, sp, o0, o1, wt, ph, w2, cs, 2, 0, hm, fi, r2, g2, al, Sp.misses(To.Words(m, o0, o1, wt, ph), rs, 0))
-  +t2 = tops(two, a, m, fc, rv, rp, sp, o0, o1, wt, ph, w2, cs, 0, A.Addr(rs, 0, 1n, G.At.ground()), hm, fi, r2, g2, al, Ie.misses(To.Words(m, o0, o1, wt, ph), 1n, G.At.ground(), rs, 0, fi, {==}, free(m, two, a, o0, o1, wt, ph, m24)))
-  ran(v0, b0, two, a, m, xs, fc, rv, rp, sp, o0, o1, wt, ph, gr, cs, w2, m1, m24, r2, fi, al, ri, calms(lt, ws, r, ca), g2, e, t1, t2, t1)
+  +t1 = tops(two, a, m, g, fc, rv, rp, sp, o0, o1, wt, ph, w2, cs, 2, 0, hm, fi, r2, g2, al, Sp.misses(To.Words(m, o0, o1, wt, ph), rs, 0))
+  +t2 = tops(two, a, m, g, fc, rv, rp, sp, o0, o1, wt, ph, w2, cs, 0, A.Addr(rs, 0, 1n, G.At.ground()), hm, fi, r2, g2, al, Ie.misses(To.Words(m, o0, o1, wt, ph), 1n, G.At.ground(), rs, 0, fi, {==}, free(m, two, a, o0, o1, wt, ph, m24)))
+  ran(v0, b0, two, a, m, g, xs, fc, rv, rp, sp, o0, o1, wt, ph, gr, cs, w2, m1, m24, r2, fi, al, ri, calms(lt, ws, r, ca), g2, e, t1, t2, t1)
 
 def zero.in(+two: Nat, +cs: Mm.Buffers, +gr: U32, h: Ho.Rich(two, cs, gr)) -> {Me.Read(cs, 2, 0) == Some{0} : Maybe<&2, U32>}:
   match h:
     case Tuple{_, Tuple{+z, _}}:
       z
 
-def lives.of(+v0: Xs(), +b0: Mm.Buffers, +ws: Xs(), +cs: Mm.Buffers, +two: Nat, +a: Nat, +m: Nat, +b: Bool, +fc: U32, +rv: U32, +rp: U32, +sp: U32, +o0: U32, +o1: U32, +wt: A.Val, +ph: A.Val, +gr: U32, +sa: U32, +v: Mm.Buffers, +vw: S.View.of(cs, 0n, two, v), +sm: Sw.Small(two), +m1: Gc.Le(1n, m), +m24: Gc.Le(m, 24n), +r: L.Room(ws), +hs: S.Control.is(cs, G.Reg.start(), sa), +nz: {U32.is_ne(sa, 0) == True{} : Bool}, +fi: A.Areas.fine(To.Areas(Ln.Halves(two), a)), +al: V.All(To.Words(m, o0, o1, wt, ph), To.Areas(Ln.Halves(two), a), 0, cs), +ri: Ho.Rich(two, cs, gr),
-    +e: {T.Code(Dt.Rest(), 0, v0, b0) == T.Code(Dt.Last(), 0, ws, cs) : End()}, h: Three(two, a, m, b, fc, rv, rp, sp, ws)) -> Lives(v0, b0, two):
+def lives.of(+v0: Xs(), +b0: Mm.Buffers, +ws: Xs(), +cs: Mm.Buffers, +two: Nat, +a: Nat, +m: Nat, +g: Nat, +b: Bool, +fc: U32, +rv: U32, +rp: U32, +sp: U32, +o0: U32, +o1: U32, +wt: A.Val, +ph: A.Val, +gr: U32, +sa: U32, +v: Mm.Buffers, +vw: S.View.of(cs, 0n, two, v), +sm: Sw.Small(two), +m1: Gc.Le(1n, m), +m24: Gc.Le(m, 24n), +r: L.Room(ws), +hs: S.Control.is(cs, G.Reg.start(), sa), +nz: {U32.is_ne(sa, 0) == True{} : Bool}, +fi: A.Areas.fine(To.Areas(Ln.Halves(two), a)), +al: V.All(To.Words(m, o0, o1, wt, ph), To.Areas(Ln.Halves(two), a), 0, cs), +ri: Ho.Rich(two, cs, gr),
+    +e: {T.Code(Dt.Rest(), 0, v0, b0) == T.Code(Dt.Last(), 0, ws, cs) : End()}, h: Three(two, a, m, g, b, fc, rv, rp, sp, ws)) -> Lives(v0, b0, two):
   match h:
     case Tuple{+ca, Tuple{+ak, +ga}}:
-      topped(v0, b0, ws, cs, two, a, m, b, Sn(v, two), fc, rv, rp, sp, o0, o1, wt, ph, gr, sm, m1, m24, r, fi, al, ri, ca, ga,
+      topped(v0, b0, ws, cs, two, a, m, g, b, Sn(v, two), fc, rv, rp, sp, o0, o1, wt, ph, gr, sm, m1, m24, r, fi, al, ri, ca, ga,
         Equal.trans(End(), T.Code(Dt.Rest(), 0, v0, b0), T.Code(Dt.Last(), 0, ws, cs), T.Code(G.Top(), 0, L.Puts(Lates(Late(v, two, fc, rv)), ws), cs), e, last(two, b, fc, rv, sa, ws, cs, v, sm, vw, r, nz, hs, zero.in(two, cs, gr, ri), ak)))
 
 # LEMMA. ws, cs: behind the last part of Work.start. m: the entries
-def lives(+v0: Xs(), +b0: Mm.Buffers, +ws: Xs(), +cs: Mm.Buffers, +two: Nat, +m: Nat, +b: Bool, +fc: U32, +rv: U32, +rp: U32, +sp: U32, +gr: U32, +sm: Sw.Small(two), +m1: Gc.Le(1n, m), +m24: Gc.Le(m, 24n), +r: L.Room(ws), +ri: Ho.Rich(two, cs, gr), +e: {T.Code(Dt.Rest(), 0, v0, b0) == T.Code(Dt.Last(), 0, ws, cs) : End()}, +h: L.Has.all(Kn(two, m, b, fc, rv, rp, sp), ws), vw: Hp.Ex(Mm.Buffers, v => S.View.of(cs, 0n, two, v)), rd: Ao.Reads(m, two, cs)) -> Lives(v0, b0, two):
+def lives(+v0: Xs(), +b0: Mm.Buffers, +ws: Xs(), +cs: Mm.Buffers, +two: Nat, +m: Nat, +g: Nat, +b: Bool, +fc: U32, +rv: U32, +rp: U32, +sp: U32, +gr: U32, +sm: Sw.Small(two), +m1: Gc.Le(1n, m), +m24: Gc.Le(m, 24n), +r: L.Room(ws), +ri: Ho.Rich(two, cs, gr), +e: {T.Code(Dt.Rest(), 0, v0, b0) == T.Code(Dt.Last(), 0, ws, cs) : End()}, +h: L.Has.all(Kn(two, m, g, b, fc, rv, rp, sp), ws), vw: Hp.Ex(Mm.Buffers, v => S.View.of(cs, 0n, two, v)), rd: Ao.Reads(m, two, cs)) -> Lives(v0, b0, two):
   match vw rd:
     case Tuple{+v, +w} Tuple{+sa, Tuple{+a, Tuple{+o0, Tuple{+o1, Tuple{+wt, Tuple{+ph, Tuple{+hs, Tuple{+nz, Tuple{+fi, +al}}}}}}}}}:
-      lives.of(v0, b0, ws, cs, two, a, m, b, fc, rv, rp, sp, o0, o1, wt, A.Num{ph}, gr, sa, v, w, sm, m1, m24, r, hs, nz, fi, al, ri, e, three(two, a, m, b, fc, rv, rp, sp, ws, h))
+      lives.of(v0, b0, ws, cs, two, a, m, g, b, fc, rv, rp, sp, o0, o1, wt, A.Num{ph}, gr, sa, v, w, sm, m1, m24, r, hs, nz, fi, al, ri, e, three(two, a, m, g, b, fc, rv, rp, sp, ws, h))

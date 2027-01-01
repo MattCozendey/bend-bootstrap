@@ -20,6 +20,7 @@ import Base
 import ../../../Shader/impl.bend as Sh
 import ../../../Shader/proofs/meaning.bend as Me
 import ../../../Model/shared/memory.bend as Mm
+import ../../group.bend as G
 import ../../impl.bend as Ma
 import ../writes.bend as W
 import ../../../../shared/word.bend as Wo
@@ -256,10 +257,14 @@ def Ask(a: Asks, +vs: Vs(), +u: Mm.Buffers, +ws: Vs(), +ts: T.Touches()) -> Bool
     case Asks{+zo, +helper, +count, _, words}:
       ((Low(ts) && Host(ws)) && Marks(vs, ws)) && Then(words, (Frames(zo, ws) && Counts(count, ts, ws)) && (Then(helper, First(ts) && Sets(ws, u)) && Then(Bool.not(helper), Ends(ws, u))))
 
+# the turn made a frame, so the memory has the word of its flags
+def Made(+ws: Vs(), +m: Mm.Buffers) -> Bool:
+  Then(Op.is(ws, Ma.Op.new{}) && Is(Me.Exp.eval(G.IsFrame(Ma.V(Ma.RH())), 0, ws, m), 1), Maybe.is_some(&2, U32, Me.Exp.eval(G.Flags(Ma.V(Ma.RL())), 0, ws, m)))
+
 def Ask.end(e: R.End(), +a: Asks, +vs: Vs(), +u: Mm.Buffers) -> Bool:
   match e:
-    case Some{Me.St{+ws, _}}:
-      Ask(a, vs, u, ws, T.Code.touches(Ma.Turn(), 0, 0, 0, vs, u))
+    case Some{Me.St{+ws, +m}}:
+      Ask(a, vs, u, ws, T.Code.touches(Ma.Turn(), 0, 0, 0, vs, u)) && Made(ws, m)
     case None{}:
       True{}
 

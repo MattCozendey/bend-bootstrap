@@ -1,5 +1,33 @@
 OLDER: the walk (Ways.hops.law of lanes_hops.bend, with Ways.law behind it), the counts of Wy.Counted, Steps.law of lanes_x2_ask.bend.
 
+STATE WHEN THE WORK STOPPED (this part is newer than the gaps below; where they differ, this part holds)
+
+lanes_hops_law.bend, LEMMA hops(start, begins, meet, flat, bound, far, track, said, gets, falls, good) -> Ways.hops.law(): 0 refused. beside.law gives the same with the order of the forks. GAP 1, GAP 2 and the premise `fine` are done: Fine.law is gone, Host >= 4 and Gave are in the texts.
+CLOSED   start (lanes_hops_start), begins (lanes_hops_ready), bound (lanes_hops_part_bound), far (lanes_hops_part_far), falls (lanes_hops_falls). track(made) in lanes_hops_part_track needs Made.law.
+OPEN     meet, flat, good, gets; said and track (HOPS). Nobody has joined the closed premises in one lemma yet.
+
+Meet.law   The way goes on until the model has done its n steps, and the lane meets it there.
+  NEXT     From Path no step before n is bad for Iq.Hop (Kt.step.of; the rule Host implies Hop). No step is at the status 3, since Host says 4 or more. It is at no end, since the state at the end of the path is `on`. So of the arms of Cuts (j < k) and Goes.on (j >= k) only the good one stays. Put the two Pars together; Along comes from Lane.acts, Cells from First, Late from Quiet, Hosted from the cut.
+Flat.law   A helper that stops at the next call has the arrays of the start, or a turn of the way is at a flat_set, where it gives up.
+  FILE     lanes_hops_arrays.bend, UNFINISHED and never judged: the instruction of the model is there on the lane too (ins), and a helper gives up there (out, up.at).
+  NEXT     1. up: Meets and Hm.Sets(c) give Gives.up (match d; the variables pc, fp and two are the same by Ht.same). 2. walk over the sides with i < Model.steps(ss): at i = 0 a turn gives Writes by Inl; bulk and front cannot be (Hosted has Stays, then Ap.stays and Ap.number: 189 is not flat_set); end and ask cannot be (Over says the run is over, Sets says it goes on). At i+1: Inr, with the step of the lane from Turn.both, Pt.bulk.step, Pt.front.step, N.Break.puts. `rest` takes no step of the model. Use Hw.behind, Hw.waits.ask, Hw.waits.rest for Hosted. 3. the first arm of Arrays (a host) cannot be at a lane 1n+_ .
+Good.law   At each request for pages on the way the host gave as much as Fair needs (Gave), since the lane has Wy.Gives.
+  NEXT     By j along Par. At Over(c_j, 4) the side is `ask`; the words 3 and 4 are the same in both. Buffer 2: the sizes are the same. Buffer 1: the pages behind from Fed, those before p_m <= p_v from Pages.like. The Fills of the lane come from Wy.Gives; a step of the lane has one end (LEMMA same of lanes_hops_walk). Behind `as`: Quiet has lots (Cap 65535). The third arm of Goes.on is shut by the premise `none`.
+Gets.law   What the aim wants of the way: Counted (my part) and Clear (Want.clear, not mine).
+  NEXT     Counted: Turn.tells of each turn, with the answers of Hosted, and Counts of St.Is at the start (GAP 3).
+Steps.law  (lanes_x2_ask.bend) The host serves one question, and the first lane is in the middle of its work before and behind it.
+  NEXT     Not begun. The way case Sh.Asked -> Sh.Body by lanes_solo_host; Behind by `serve` of lanes_solo_goes; early: a lemma over So.Early.at; the pages by Md.granted.host. It waits for Ways.law.
+
+Ways.quiet.law (lanes_part_laws.bend) has no owner. It does NOT follow from Ways.hops.law with the clauses of today. It has the premise Ad.Asked now. On the n steps of Hm.Runs two clauses are missing, for a run of functions of which none asks for pages of the flat arrays (Quiet.given):
+  (a) no step writes the word 38 of control, and no step asks the host for pages of the buffer 2
+  (b) no step writes the words 64, 65 and 128 to 128 + 2*two of control (Under: the frames of the depth 0 stay)
+  If Runs says them as it says Arrays, the walk carries them to the lane as Flat does. Nobody has said yes to these clauses, and nobody has checked that they are true of the code.
+
+KNOWN TO BE BROKEN, not by these commits: lanes_order_whole.bend names Oo.Ordered and lanes_order_frames.bend names Oo.Pushed. Neither is in lanes_turns_order.bend: no book. lanes_part_hop.bend has the import alias X two times (preflight only; the judge finds 0 refused).
+WHEN Hm.Runs takes Se.Frames in place of Pu.Forks: the same change in Tells, Beside and LEMMA beside of lanes_hops_law.bend, in one commit.
+
+THE OLD LIST
+
 THE WHOLE LAW: lanes_hops_law.bend, LEMMA hops(start, begins, meet, bound, far, track, said, gets, falls, good, fine) -> Ways.hops.law(), 0 refused.
 The texts below are judged as one file on the texts of today (names as there: Mo more.bend, Hm lanes_hops_more.bend, F lanes_follow.bend, S lanes_state.bend): 0 refused.
 

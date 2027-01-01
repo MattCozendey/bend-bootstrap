@@ -1,38 +1,17 @@
 GAPS OF TOUCH (package 1): Start.touch, Decide.touch, Turn.touch, Back.touch, Resume.touch, End.touch, Same.law
 ==============================================================================================================
 
-Whole laws from named premises: lanes_touch_whole.bend, 39 found, 0 refused. The new texts of GAP 1, 2 and 3 stand there as defs, so they are well said.
+Whole laws from named premises: lanes_touch_whole.bend, 21 found, 0 refused. The text of GAP 3 stands there as a def (Gone.sole).
 Start.touch is proven for the lane l from the lanes before it (lanes_touch_start.bend, 33 found, 0 refused); it takes Sole (number 21).
 That an old text is too weak, and TRUE, is read in the code and the texts, not proven, but where a count is given.
 
-GAP 1  what a lane may come to was shown before this dispatch.  THE LARGE ONE: it changes Kind.law and the ways
----------------------------------------------------------------------------------------------------------------
-LAW     Turn.touch of each deed that reads the memory, Back.touch, Resume.touch. For l >= 1 only
-TEXT    lanes_touch_whole.bend: Only, Away, Near.tasks, Near.said, Near.saids, Near, Shown.more, Nearer; then Ends, Goes and Kind.law there in place of those of lanes_stay_kind.bend:
-          Kind.law gets   @+ps: Spots() ->   and the premise   Near(L.Here.l(h), w, ps, L.Here.t(h), a, Cd.St.bs(u))
-          Ki.Ends gets    Nearer(h, w, v, ps, b, Cd.St.bs(z))     (Ex qs. qs is ps and what the lane has shown since, and Near at v with qs)
-          Way.at, Back.at, Resume.at of lanes_stay_ways.bend: the same premise, and the same clause in Ends and Went.ends
-          lanes_stay_mine.bend: Turn.touch and Passes.touch get   Sees(c0, h, w, c, a, Cd.St.bs(u))
-        Near says: each task that the lane l has, or that is left, and each value that it can read in this dispatch, lies in the cells ps (the same clauses Task.now.far and Holds.shown, with ps in place of shown).
-WHY     Lane.memory(ks, cs, m) of lanes_sees.bend asks of ks only that it is an end of what is shown NOW. Lane 0 shows a cell K and then lane 1 has its turn: the state at lane 1 lists K, and ks may have it. So the text allows a frame of lane 1 in K.
-        K was in the room of lane 0 at the start, so the deal gives it to lane 0, and the read of lane 1 is in no zone of it. Proofs do choose ks so: lanes_shows_save.bend:134 and lanes_shows_start.bend:79 take all that is shown now.
-        I have no run of the program that reads K. The law is not shown false; it cannot be proven from the text.
-TRUE    A lane gets an address from its slice, from its own memory, from a shown cell, from a record or a left place, or from a value in the bank that it reads. All were written before this dispatch or by the lane itself, and a shown cell points to shown cells.
-        What an earlier lane writes in this dispatch for others is in the other bank. At the start the clause holds with ps = what the cells of the root show.
-MAKERS  all kinds and ways that a lane l >= 1 can have. For l = 0, and in a stop, Near is Unit: halts, parks, backs, and what only the first lane does, show nothing.
-        A proof that keeps ks keeps ps. A proof that takes ks = shown now has to take ps, or js and ps.
-OTHER WAYS that I looked at: the order of the lanes is fixed in the state, so the lane cannot be run before the others; a field more in S.Cells breaks each pattern of it; an argument on words alone has to know which word is an address.
-        If main knows a smaller place for this clause, I need only: the addresses that lane l reads are in what the root shows, or are its own.
+GAP 1  falls away
+-----------------
+It was my error: the chain before the lane (Ch.Chain of lanes_null_chain.bend, in Place) has only lanes that start, decide and end. Wy.Moved keeps what is shown. So no lane before shows a cell in this dispatch.
+LAW shown of lanes_touch_shown.bend (28 found, 0 refused, commit 1ae4ec32a): what the lane finds shown is its own new places and what the cells of the root show, or the lanes stop. No text changes.
 
-GAP 2  the pass that came to the end
-------------------------------------
-LAW     End.touch
-TEXT    lanes_stay_mine.bend, End.touch: one premise more, behind Stand:   Last(Of, h0, c0, ds, h, w, zs, x, u, a, i)   (lanes_touch_whole.bend)
-        Last: the state y from which the last step came (the pass that decides, or a turn, or a walk), with what was known at y.
-WHY     When the work of a lane failed, Group.end runs Drops: it writes the half 9 + Later of the record of each entry. Then it saves. Stand speaks of the state after that, and the last link of a lane that stopped has no Tasked.
-        So nothing ties the words 64, 66, .. and Fc at x to the task of the lane. Counterexample to the text: Fail = 1, Fc = 1, the word 64 names a dead record. Drops writes it, and no zone of the lane has it.
-TRUE    The callers have it: ended and land.by of lanes_null_lands.bend have the pass that decides; goes.on, goal and over.goal of lanes_stay_laws.bend have the last step.
-MAKERS  only these two files, which main keeps (Kept of Part.over carries it). No other package. I can do it, if main wants.
+GAP 2  done: End.touch has the premise Last (lanes_stay_mine.bend, commit e7c04a3ce)
+------------------------------------------------------------------------------------
 
 GAP 3  no two lanes leave the same offer
 ----------------------------------------
@@ -42,33 +21,14 @@ WHY     Lane.gone holds of each lane alone. Two lanes with 4 in the word 17 and 
 TRUE    A lane begins to leave only an offer that its task waits for. The record of a lane that is gone is wanted by no task (Lane.gone), and two tasks never want one offer (S.All.once). All others keep the words 17, 20 and 64 to 79, or end to leave.
 MAKERS  the kind leaves; the ways leaves, and those that end work (17 is not 4 after them); Start.law (a new epoch makes the list empty). The same laws as for Sole, in the same way.
 
-GAP 4  the deal: who may say that a lane leaves
------------------------------------------------
-LAW     Turn.touch(leaves), Turn.touch(adopts)
-TEXT    lanes_stay_places.bend, Record (and record.len): Else(Leaver.of(t, ts, said, id), Find(gones, id))   in place of   Else(Leaves.of(t), Find(gones, id)).   New, before the lanes that come late:
-          def Leaver(b: Bool, +t: S.Task, +ts: Tasks(), +said: Nats()) -> Nat:
-            match b:
-              case True{}:
-                Leaves.of(Some{t})
-              case False{}:
-                Keeper(t, ts, said)
-
-          def Leaver.of(m: Maybe<&2, S.Task>, +ts: Tasks(), +said: Nats(), +id: Nat) -> Nat:
-            match m:
-              case None{}:
-                0n
-              case Some{+t}:
-                Leaver(Nat.is_eq(id, Task.waits(t)), t, ts, said)
-        and in said of lanes_touch_owed.bend:   Pl.Leaver.of(Pl.Waits.of(ts, id), ts, sd, id)   in place of   Pl.Leaves.of(Pl.Waits.of(ts, id))
-WHY     The old deal gives the half 6 + Later only to a lane that leaves ALREADY at the start. A lane that runs a task, comes to an entry and leaves there in this dispatch writes it, and the deal gives it to nobody: the law is false.
-        The same for a lane that first takes a left task (Adopt) and then leaves at one of its entries. Judged by computation: two tasks, entry 30, owner of that half 0 before, and the lane at work (or that may take the task) after.
-TRUE    The new owner is the lane that runs the task, or may take it in this dispatch (Keeper, as for the halves 8 and 9). Each half still has one owner.
-MAKERS  none: the deal is ours. Tried on my tree and taken back, all 0 refused: lanes_stay_places 77, lanes_stay_cells 16, lanes_touch_owed 15, _own 25, _piece 27, _record 43, _root 19, _says 15, _twice 10, _mine 21, _start 33, _whole 39, lanes_idle_owes 13. Not judged with it: lanes_stay_all, which takes only Pl.Rel(). It can go in as one commit at once, if main says so.
+GAP 4  done: Leaver in Record of lanes_stay_places.bend (commit 84d74cf6a)
+--------------------------------------------------------------------------
+lanes_stay_all was judged in parts with both changes: all found, 0 refused.
 
 NEEDED, ACCEPTED ALREADY: 21 Sole (Start.touch); 2 the zero words of a lane without work (Decide.touch, l >= 1, and in a stop); 1 and 6 (the room of a lane).
 
 OTHER       Sole; nothing else of another package.
-MINE        First.parts (Back, Resume), Turn.parts(q) for each deed, Walk.parts, Decide.parts(q) for each way, End.parts, Sees.start, Mi.Same.law.
-            In each *.parts: what a pass touches in the memory, and what in the other buffers. The second goes by the open places of flow.bend. The first needs GAP 1.
-            Broken once each by reading: no work, no piece, last lane, first lane, stop, a full count of entries, a task taken over, a lane that gives up. The four gaps are what came out. After that I found no case against them. Same.law: no gap.
-CLOSED      then: all seven laws of package 1. Start.touch and Decide.touch do not need GAP 1. End.touch takes Sees in its premise Last only for the last step of a turn; without GAP 1 that part of Last falls away. So Kept.law can close with Sole, GAP 2 and GAP 3.
+MINE        First.parts (Back, Resume), Turn.parts(q) for each deed, Walk.parts, Decide.parts(q) for each way, End.parts, Mi.Same.law.
+            In each *.parts: what a pass touches in the memory, and what in the other buffers. The second goes by the open places of flow.bend. The first goes by LAW shown.
+            Broken once each by reading: no work, no piece, last lane, first lane, stop, a full count of entries, a task taken over, a lane that gives up. Three gaps came out, and no case after them. Same.law: no gap.
+CLOSED      then: all seven laws of package 1. Only Decide.touch(leaves) needs GAP 3.

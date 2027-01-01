@@ -42,6 +42,7 @@ import ./lanes_next_means.bend as Ne
 import ./lanes_jump_proof.bend as Jo
 import ./lanes_next_way.bend as Wy
 import ./lanes_meets.bend as Mt
+import ./path_ways.bend as Pw
 import ./lanes_jump_tasks.bend as J
 import ./lanes_jump_pass.bend as Pa
 import ./lanes_next_on.bend as No
@@ -64,7 +65,7 @@ def Home(+y: Rt.Layout, s: S.Space) -> Data:
 
 def home(+y: Rt.Layout, +fx: Ss.Fix, s: S.Space, s2: S.Space, k: Tu.Space.like(s, s2), rs: N.Rested(y, None{}, 0n, 0, s), li: N.Root.limits([S.Lane{0n, s}], y, fx, None{})) -> Home(y, s2):
   match s s2 k rs li:
-    case S.Space{+start, +lim, +base, +old, _, _} S.Space{+start2, +lim2, +base2, +old2, _, _} Tuple{e1, Tuple{e2, Tuple{e3, e4}}} Tuple{a, Tuple{b, c}} Tuple{d, _}:
+    case S.Space{+start, +lim, +base, +old, _, _} S.Space{+start2, +lim2, +base2, +old2, _, _} Tuple{e1, Tuple{e2, Tuple{e3, Tuple{e4, _}}}} Tuple{a, Tuple{b, c}} Tuple{d, _}:
       (Equal.trans(Nat, start2, start, Rt.Layout.start(y), e1, a), (Equal.trans(Nat, lim2, lim, Rt.Layout.lim(y), e2, b), (Equal.trans(Nat, base2, base, Rt.Layout.start(y), e3, d), Equal.trans(Nat, old2, old, Rt.Layout.old(y), e4, c))))
 
 # a space with these places
@@ -183,7 +184,7 @@ def there(x: Ss.Fix) -> J.Rt.there(Ss.Fix.bs(x)):
 def hop(+bs: S.Blocks(), +s: Fl.Step, +c: Ss.Call, +d: Ss.Call, +rt: J.Rt.there(bs), +g: S.Call.suits(bs, d), h: Mt.Hop(bs, c, d), m: Alone(bs, s, c)) -> Alone(bs, s, d):
   match h:
     case Inl{Tuple{+i, Tuple{+u, Tuple{+go, +k}}}}:
-      Jo.runs(bs, s, Nil{}, Nil{}, Nil{}, None{}, None{}, 0n, c, d, i, u, Nil{}, Nil{}, Jo.open(bs, s, Nil{}, S.Task{None{}, S.Hand.runs{0n}, S.Point.call{c}, Nil{}}, Nil{}, Nil{}, None{}, m), (go, (g, Ne.pasts(c, bs, None{}, Nil{}, No.keeps.over(bs, c, k), K.le.of_zero(No.Len(Bl.Call.below(c)))))))
+      Jo.runs(bs, s, Nil{}, Nil{}, Nil{}, None{}, None{}, 0n, c, d, i, u, Nil{}, Nil{}, Jo.open(bs, s, Nil{}, S.Task{None{}, S.Hand.runs{0n}, S.Point.call{c}, Nil{}}, Nil{}, Nil{}, None{}, m), (Mt.goes.plain(Pw.Call.away(c), bs, i, u, Ss.Call.step(bs, c), d, go), (g, Ne.pasts(c, bs, None{}, Nil{}, No.keeps.over(bs, c, k), K.le.of_zero(No.Len(Bl.Call.below(c)))))))
     case Inr{Tuple{a, t}}:
       Jo.passes(bs, s, Nil{}, Nil{}, Nil{}, None{}, None{}, 0n, c, d, Nil{}, Jo.open(bs, s, Nil{}, S.Task{None{}, S.Hand.runs{0n}, S.Point.call{c}, Nil{}}, Nil{}, Nil{}, None{}, m), (a, (t, (g, rt))))
 

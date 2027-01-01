@@ -2,6 +2,7 @@
 # ONE, no. A helper (l = 1) at the depth 1 takes one turn: `move` of a constant to the local 20 of the frame 1. So it writes the words 42 and 43, where its old space starts, and every premise holds
 # TWO, pages. The first lane (l = 0) sets the register 17: the word 34, how many pages the memory has. Guarded asks nothing of it
 # THREE, count. The first lane stores with Op.store at an address that is no multiple of 8: the low half of the value goes to the high half of the word that counts the watched frames
+# FOUR, end. The first lane sets the end of the memory to an address that is no multiple of 8. Ends.up asks for a word of 64 bits there
 
 import Base
 import ../../src/Shared/proofs/kit.bend as K
@@ -9,6 +10,11 @@ import ../../src/Shared/proofs/u32_group.bend as Gr
 import ../../src/Compiler/Native/proofs/checked.bend as Ck
 import ../../src/Compiler/Native/impl.bend as Nt
 import ../../src/Compiler/Runtime/proofs/gc_spec.bend as Gc
+import ../../src/Compiler/Runtime/proofs/gc_heap.bend as Hp
+import ../../src/Targets/Spirv/Code/impl.bend as Cd
+import ../../src/Targets/Spirv/Model/shared/lane.bend as Ln
+import ../../src/Targets/Spirv/Link/proofs/turn.bend as Lt
+import ../../src/Targets/Spirv/Build/proofs/lanes_clean_code.bend as Cc
 import ../../src/Targets/Spirv/Model/shared/memory.bend as Mm
 import ../../src/Targets/Spirv/Model/shared/shared/tree.bend as Tr
 import ../../src/Targets/Spirv/Machine/impl.bend as Ma
@@ -161,3 +167,43 @@ def read3(h: Wh.Still(0n, 8n, S3(), V(), W3(), Vars(Run3()), Bufs(Run3()))) -> {
 
 def count(w: Wh.Words.law()) -> Empty:
   unlike(read3(w(0n)(8n)(Ck.Rule.all())(S3())(True{})(False{})(Z())(Z1())(V())(Vars(Run3()))(W3())(Bufs(Run3()))(from())(turned3())(behind3())(says3())(Unit{})(guarded3())))
+
+# FOUR
+# ----
+
+# 1338: the operation 58 (set). The register 14, the end of the memory, gets 2. No word of 64 bits starts there
+def W4() -> Mm.Buffers:
+  Mm.Buffers.with(Mm.Buffers.with(Mm.Buffers{Tr.Tree.none{}}, 0, Of(512, Nil{})), 3, Of(6, [1338, 4, 4, 14, 2, 0]))
+
+def Run4() -> Maybe<&2, Me.St>:
+  Me.Code.run(Ma.Turn(), 0, 0, 0, V(), W4())
+
+def turned4() -> N.Turned(8n, V(), W4(), Vars(Run4()), Bufs(Run4())):
+  (({==}, Inl{(0, (1338, ({==}, ({==}, {==}))))}), {==})
+
+def behind4() -> S.Vars.cpu(Vars(Run4()), Z1()):
+  ({==}, ({==}, ({==}, ({==}, {==}))))
+
+def says4() -> Lss.Step.says(Trk.Act.turn{}, False{}, True{}, False{}, Ck.Rule.all(), 8n, Z(), W4(), Z1(), Bufs(Run4())):
+  ({==}, (V(), (from(), ({==}, ({==}, {==})))))
+
+def guarded4(+s: S.Space) -> Wh.Guarded(0n, s, Ck.Rule.all(), V(), W4(), Vars(Run4())):
+  ({==}, (1, ({==}, {==})))
+
+def two(+x: U32, +e: {2 == x : U32}, h: {Ln.U32.fits(x, 3) == True{} : Bool}) -> {Ln.U32.fits(2, 3) == True{} : Bool}:
+  %Equal.sym(U32, 2, x, e) : {Ln.U32.fits(_, 3) == True{} : Bool}
+  h
+
+def odd(+f: Nat, e: {Some{2} == Some{Cd.Low8(f)} : Maybe<&2, U32>}) -> Empty:
+  K.ff(Empty, two(Cd.Low8(f), K.some.inj(U32, 2, Cd.Low8(f), e), Lt.fits.low8_3(f)))
+
+def first4(h: Hp.Ex(Nat, f => Gc.And(Cc.Adr(Bufs(Run4()), 14n, f), Gc.And(Cc.Low(f), Gc.Le(0n, f))))) -> Empty:
+  (+f, ((e, _), _)) = h
+  odd(f, e)
+
+def read4(+s: S.Space, h: Wh.Still(0n, 8n, s, V(), W4(), Vars(Run4()), Bufs(Run4()))) -> Empty:
+  (_, (_, up)) = h
+  first4(up(0n)(({==}, {==}))(({==}, {==})))
+
+def end(+s: S.Space, w: Wh.Words.law()) -> Empty:
+  read4(s, w(0n)(8n)(Ck.Rule.all())(s)(True{})(False{})(Z())(Z1())(V())(Vars(Run4()))(W4())(Bufs(Run4()))(from())(turned4())(behind4())(says4())(Unit{})(guarded4(s)))
