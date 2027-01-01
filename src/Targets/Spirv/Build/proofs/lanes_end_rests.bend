@@ -109,10 +109,27 @@ def view(+l: Nat, +two: Nat, +bs: Mm.Buffers, +hl: Gc.Le(1n+l, 64n), +g: Et.Long
 # What each lane leaves
 # ---------------------
 
+# the answer of the machine in its own words 3 to 5 stays, when it is not the first lane
+def none.zero(b: Bool) -> {Q.Has(Ne.Two(b), 0n) == False{} : Bool}:
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def three.word(+l: Nat, +two: Nat, +b: Bool, +yb: Mm.Buffers, +z: Mm.Buffers, +hl: Gc.Le(1n+l, 64n), +p: Nat, +hp: Gc.Le(1n+p, 128n), +h: Ew.But(l, Ne.Two(b), two, yb, z)) -> As.Kept.word(l, two, yb, z, p):
+  Em.same(l, Ne.Two(b), two, yb, z, p, hl, K.le.trans(1n+p, 128n, Sl.Slice.size(two), hp, {==}), (%Equal.sym(Nat, Nat.sub(p, Sl.Slice.links(two)), 0n, Em.sub.word(two, p, K.le.trans(p, 1n+p, 128n, K.le.succ(p, p, K.le.refl(p)), hp))) : {Q.Has(Ne.Two(b), _) == False{} : Bool}; none.zero(b)), h)
+
+def threes(+l: Nat, +two: Nat, +b: Bool, +yb: Mm.Buffers, +z: Mm.Buffers, +hl: Gc.Le(1n+l, 64n), +h: Ew.But(l, Ne.Two(b), two, yb, z)) -> As.Threes(l, two, yb, z):
+  (three.word(l, two, b, yb, z, hl, 5n, {==}, h), (three.word(l, two, b, yb, z, hl, 4n, {==}, h), three.word(l, two, b, yb, z, hl, 3n, {==}, h)))
+
+def Answers(+l: Nat, +two: Nat, +yb: Mm.Buffers, +z: Mm.Buffers) -> Data:
+  Gc.Alt({l == 0n : Nat}, As.Threes(l, two, yb, z))
+
 # x: the state x at the end. c: the bank of the next dispatch is Bool.not(b)
 def Ends(+l: Nat, +two: Nat, +b: Bool, +w: Nat, +vs: Vs(), +bs: Mm.Buffers, +yb: Mm.Buffers, +us: Vs(), +ds: Mm.Buffers, +r: Er.Rep, +en: U32, +jo: U32, +rd: U32, +cs: Mm.Buffers, +z: Mm.Buffers) -> Data:
   Gc.And(Hp.Ex(Vs(), xv => {Lane.Run(Lane.End(), Gr.U(l), Me.St{vs, bs}) == Some{Me.St{xv, z}} : Maybe<&2, Me.St>}), Gc.And(Gc.And({T.Code(Ef.Front(), Gr.U(l), vs, bs) == Some{Me.St{us, ds}} : Maybe<&2, Me.St>}, Ew.But(l, St.Six.xs(), two, ds, yb)),
-    Gc.And(Gc.And(La.Saved(r, en, jo, rd, l, two, yb), Ra.Numbers(r, l, two, b, us, ds)), Gc.And(Gc.And(Sa.After(r, l, two, cs), On.Moves(l, two, Bool.not(b), cs, z)), Gc.And(As.Ended(l, Bool.not(b), two, yb, z), X.Took(yb, z, two, l, w))))))
+    Gc.And(Gc.And(La.Saved(r, en, jo, rd, l, two, yb), Ra.Numbers(r, l, two, b, us, ds)), Gc.And(Gc.And(Sa.After(r, l, two, cs), On.Moves(l, two, Bool.not(b), cs, z)), Gc.And(As.Ended(l, Bool.not(b), two, yb, z), Gc.And(X.Took(yb, z, two, l, w), Answers(l, two, yb, z)))))))
 
 # From the bank to the end
 # ------------------------
@@ -163,10 +180,11 @@ def helper.of(+i: Nat, +two: Nat, +b: Bool, +w: Nat, +vs: Vs(), +bs: Mm.Buffers,
       +sm = {Et.small(two, yb, g) : Sw.Small(two)}
       +gc = {Et.longs.move(two, yb, cs, sz, g) : Et.Longs(two, cs)}
       +sy = {Equal.trans(Maybe<&2, U32>, W.Size(z, 0), W.Size(cs, 0), W.Size(yb, 0), sz2, sz) : {W.Size(z, 0) == W.Size(yb, 0) : Maybe<&2, U32>}}
-      +an = {Ne.other(l, b, two, yb, z, sm, sy, shared.trans(z, cs, yb, sh2, sh), Ew.join(l, Ne.Two(b), Nil{}, Ne.Two(b), two, yb, cs, z, in.two(b), none.in(b), bt, bn)) : As.Ended(l, Bool.not(b), two, yb, z)}
+      +bz = {Ew.join(l, Ne.Two(b), Nil{}, Ne.Two(b), two, yb, cs, z, in.two(b), none.in(b), bt, bn) : Ew.But(l, Ne.Two(b), two, yb, z)}
+      +an = {Ne.other(l, b, two, yb, z, sm, sy, shared.trans(z, cs, yb, sh2, sh), bz) : As.Ended(l, Bool.not(b), two, yb, z)}
       +sl = {slot.keep(l, two, 48n, U32.xor(q, 1), cs, z, Em.same(l, Nil{}, two, cs, z, Nat.add(Sl.Slice.links(two), 48n), hl, Sl.link.word(two, 48n, {==}), {==}, bn), s1) : Bt.Slot.is(z, two, l, 48n, U32.xor(q, 1))}
       (z, ((Er.Vars(r, Ln.Halves(two), us), Equal.trans(Maybe<&2, Me.St>, Lane.Run(Lane.End(), Gr.U(l), Me.St{vs, bs}), T.Code(Ef.Last(), Gr.U(l), Er.Vars(r, Ln.Halves(two), us), cs), Some{Me.St{Er.Vars(r, Ln.Halves(two), us), z}}, run, f)), ((e, b6), (((hk, (ce, ow)), nu),
-        ((af, (sz2, (Cc.five.other(5n, l, two, Bool.not(b), cs, z, hl, {==}, bn), view(l, two, cs, hl, gc)))), (an, (Ba.own(64n, l, Bool.not(b), two, q, yb, z, {==}, an, s0, sl), Ba.classes(6n, i, Bool.not(b), two, w, yb, z, {==}, an))))))))
+        ((af, (sz2, (Cc.five.other(5n, l, two, Bool.not(b), cs, z, hl, {==}, bn), view(l, two, cs, hl, gc)))), (an, ((Ba.own(64n, l, Bool.not(b), two, q, yb, z, {==}, an, s0, sl), Ba.classes(6n, i, Bool.not(b), two, w, yb, z, {==}, an)), Inr{threes(l, two, b, yb, z, hl, bz)})))))))
 
 def bank.of(+r: Er.Rep, +l: Nat, +two: Nat, +b: Bool, +us: Vs(), +ds: Mm.Buffers, h: Ra.Numbers(r, l, two, b, us, ds)) -> {Er.Rep.bank(r) == b : Bool}:
   match h:
@@ -261,7 +279,7 @@ def first.of(+o: Va.Own, +two: Nat, +b: Bool, +c: Nat, +vs: Vs(), +bs: Mm.Buffer
       +an = {Ne.first(w, vv, two, b, c, ws, yb, cs, z, sm, sy, shared.trans(z, cs, yb, shared.last(Gr.U(0n), ws, cs, xv, z, rn), sh), bt, (hc, (rm, (gc, (ha, (al, ra)))))) : As.Ended(0n, Bool.not(b), two, yb, z)}
       +sl = {slot.keep(0n, two, 48n, U32.xor(q, 1), cs, z, Cc.same.link(48n, two, b, cs, z, {==}, p7, mi), s1) : Bt.Slot.is(z, two, 0n, 48n, U32.xor(q, 1))}
       (z, (((xv, Equal.trans(Maybe<&2, Me.St>, Lane.Run(Lane.End(), Gr.U(0n), Me.St{vs, bs}), T.Code(Ef.Last(), Gr.U(0n), ws, cs), Some{Me.St{xv, z}}, run, Equal.trans(Maybe<&2, Me.St>, T.Code(Ef.Last(), Gr.U(0n), ws, cs), T.Code(G.Owner.end(), Gr.U(0n), ws, cs), Some{Me.St{xv, z}}, last(ws, cs, hm), rn))), ((e, b6), (((hk, (ce, ow)), nu),
-        ((af, (sz2, (Cc.five.first(5n, two, b, cs, z, {==}, mi), view(0n, two, cs, {==}, gc)))), (an, (Ba.own(64n, 0n, Bool.not(b), two, q, yb, z, {==}, an, s0, sl), Ba.classes.first(6n, b, two, Bn.Pow(c), yb, cs, z, {==}, bt, ended.classes(w, vv, two, b, c, cs, z, ed)))))))),
+        ((af, (sz2, (Cc.five.first(5n, two, b, cs, z, {==}, mi), view(0n, two, cs, {==}, gc)))), (an, ((Ba.own(64n, 0n, Bool.not(b), two, q, yb, z, {==}, an, s0, sl), Ba.classes.first(6n, b, two, Bn.Pow(c), yb, cs, z, {==}, bt, ended.classes(w, vv, two, b, c, cs, z, ed))), Inl{{==}})))))),
           ((Cc.far(Fw.Cells(w), two, b, yb, cs, Cc.clear.far(w, b), Ew.back(0n, Ne.Two(b), two, yb, cs, bt), al), (ed, mo)), (stays(two, b, 123n, yb, cs, z, {==}, p1, p2, bt, mi), (stays(two, b, 49n, yb, cs, z, {==}, p3, p4, bt, mi), stays(two, b, 20n, yb, cs, z, {==}, p5, p6, bt, mi))))))
 
 def me.of(+two: Nat, +b: Bool, +w: Nat, +ws: Vs(), h: Ef.Fix(0n, two, b, w, ws)) -> Ef.Has(ws, G.Me(), Gr.U(0n)):

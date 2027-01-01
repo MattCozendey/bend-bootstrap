@@ -166,10 +166,10 @@ def lo.of(+x: U32, +i: Nat, +p: U32, +k: U32, +c: U32, +hi: Gc.Le(i, 448n), +hc:
 
 # as N.Board.pages, for the number q
 def Right(+q: U32, +ks: S.Cells, +i: Nat, +p: U32, +c: U32) -> Data:
-  Gc.And(Gc.Le(U32.to_nat(q), 64n), Gc.Alt({S.Spaces.of(N.Cells.lanes(ks), 1n+i) == None{} : Maybe<&2, S.Space>}, Hp.Ex(S.Space, s => Gc.And({S.Spaces.of(N.Cells.lanes(ks), 1n+i) == Some{s} : Maybe<&2, S.Space>},
-    Gc.And(Gc.Le(U32.to_nat(q), N.Piece.pages(c)), Gc.Le(N.Space.old(s), Nat.add(Nat.mul(U32.to_nat(q), N.Page.words()), N.Spot.start(N.Piece.spot(i, p, c)))))))))
+  Gc.And(Gc.Le(U32.to_nat(q), 64n), Gc.And(Gc.Le(U32.to_nat(q), N.Piece.pages(c)), Gc.Alt({S.Spaces.of(N.Cells.lanes(ks), 1n+i) == None{} : Maybe<&2, S.Space>}, Hp.Ex(S.Space, s => Gc.And({S.Spaces.of(N.Cells.lanes(ks), 1n+i) == Some{s} : Maybe<&2, S.Space>},
+    Gc.Le(N.Space.old(s), Nat.add(Nat.mul(U32.to_nat(q), N.Page.words()), N.Spot.start(N.Piece.spot(i, p, c)))))))))
 
 def right.of(+q: U32, +ks: S.Cells, +i: Nat, +p: U32, +c: U32, +s: S.Space, e: {S.Spaces.of(N.Cells.lanes(ks), 1n+i) == Some{s} : Maybe<&2, S.Space>}, +hg: Gc.Le(N.Piece.pages(c), 64n), h: Counts(N.Space.old(s), Page(i, p, c), N.Piece.pages(c), q)) -> Right(q, ks, i, p, c):
   match h:
     case (+a, b):
-      (K.le.trans(U32.to_nat(q), N.Piece.pages(c), 64n, a, hg), Inr{(s, (e, (a, b)))})
+      (K.le.trans(U32.to_nat(q), N.Piece.pages(c), 64n, a, hg), (a, Inr{(s, (e, b))}))
