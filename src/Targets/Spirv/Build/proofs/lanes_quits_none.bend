@@ -80,7 +80,7 @@ def bit(+d: M.Disp, +two: Nat, +q: Bool, +wd: Nat, +vs: Vs(), +bs: Mm.Buffers, +
   parked(two, Bool.not(q), wd, vs, bs, yv, yb, hl, Qs.room(d, two, wd, yb, ft), hf, so, rn, le, El.vars.of(d, 0n, two, q, wd, vs, bs, yv, yb, hl, rn, ft, kn), pk)
 
 # a first lane that fails has a parked program
-def lent(+d: M.Disp, +two: Nat, +r: U32, +hr: {U32.is_lt(r, 2) == True{} : Bool}, +wd: Nat, +vs: Vs(), +bs: Mm.Buffers, +yv: Vs(), +u: Mm.Buffers, +ys: Vs(), +ds: Mm.Buffers, ev: Qa.Env(d, two, 0n, r, wd, vs, bs, yv, u, ys, ds), +pk: N.Lane.link(u, two, 0n, 119, 0)) -> Empty:
+def lent(+ps: Wi.Ps(), +d: M.Disp, +two: Nat, +r: U32, +hr: {U32.is_lt(r, 2) == True{} : Bool}, +wd: Nat, +vs: Vs(), +bs: Mm.Buffers, +yv: Vs(), +u: Mm.Buffers, +ys: Vs(), +ds: Mm.Buffers, ev: Qa.Env(ps, d, two, 0n, r, wd, vs, bs, yv, u, ys, ds), +pk: N.Lane.link(u, two, 0n, 119, 0)) -> Empty:
   match ev:
     case Tuple{Tuple{+hl, Tuple{+ft, +rn}}, Tuple{Tuple{+kn, Tuple{+hf, +so}}, Tuple{+le, _}}}:
       bit(d, two, U32.is_eq(r, 1), wd, vs, bs, yv, u, hl, ft, rn, hf, so, le, (%Equal.sym(U32, Me.Bit(U32.is_eq(r, 1)), r, Br.bit.of(r, hr)) : Ol.Kept(0n, two, _, wd, d, vs, bs); kn), pk)
@@ -118,31 +118,31 @@ def aside(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +e: U32, +c: Ss.Call, +b: Nat, +u: 
     case Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{_, Tuple{+v, Tuple{+vw, Tuple{_, Tuple{Tuple{+a, _}, _}}}}}}, _}}}}:
       idle(N.Prog.two(g), u, v, sm, vw, a, wk)
 
-def stood(+i: N.Far, +d: M.Disp, +g: N.Prog, +q: Ss.Fix, +r: U32, +hr: {U32.is_lt(r, 2) == True{} : Bool}, +e: U32, +wd: Nat, +a: S.All, +cs: S.Cells, +vs: Vs(), +bs: Mm.Buffers, +yv: Vs(), +u: Mm.Buffers, +ys: Vs(), +ds: Mm.Buffers, +ev: Qa.Env(d, N.Prog.two(g), 0n, r, wd, vs, bs, yv, u, ys, ds), h: L.Root.stood.far(Some{i}, g, q, e, a, cs, u)) -> Empty:
+def stood(+ps: Wi.Ps(), +i: N.Far, +d: M.Disp, +g: N.Prog, +q: Ss.Fix, +r: U32, +hr: {U32.is_lt(r, 2) == True{} : Bool}, +e: U32, +wd: Nat, +a: S.All, +cs: S.Cells, +vs: Vs(), +bs: Mm.Buffers, +yv: Vs(), +u: Mm.Buffers, +ys: Vs(), +ds: Mm.Buffers, +ev: Qa.Env(ps, d, N.Prog.two(g), 0n, r, wd, vs, bs, yv, u, ys, ds), h: L.Root.stood.far(Some{i}, g, q, e, a, cs, u)) -> Empty:
   match h:
     case Tuple{+b, Tuple{_, Inl{Tuple{+c, Tuple{_, Tuple{Tuple{+v, Tuple{+vw, +x}}, _}}}}}}:
-      lent(d, N.Prog.two(g), r, hr, wd, vs, bs, yv, u, ys, ds, ev, (v, (vw, halts.first(i, g, q, c, N.All.check(a), b, cs, v, x))))
+      lent(ps, d, N.Prog.two(g), r, hr, wd, vs, bs, yv, u, ys, ds, ev, (v, (vw, halts.first(i, g, q, c, N.All.check(a), b, cs, v, x))))
     case Tuple{+b, Tuple{_, Inr{Tuple{+c, Tuple{_, Tuple{_, Tuple{+x, _}}}}}}}:
-      aside(i, g, q, U32.inc(e), c, b, u, Qa.small.of(0n, N.Prog.two(g), u, Qa.sizes(d, N.Prog.two(g), 0n, r, wd, vs, bs, yv, u, ys, ds, ev)), Qa.works(d, N.Prog.two(g), 0n, r, hr, wd, vs, bs, yv, u, ys, ds, ev), x)
+      aside(i, g, q, U32.inc(e), c, b, u, Qa.small.of(0n, N.Prog.two(g), u, Qa.sizes(ps, d, N.Prog.two(g), 0n, r, wd, vs, bs, yv, u, ys, ds, ev)), Qa.works(ps, d, N.Prog.two(g), 0n, r, hr, wd, vs, bs, yv, u, ys, ds, ev), x)
 
 # LEMMA
-def off(+i: N.Far, +d: M.Disp, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +w0: Nat, +a: S.All, +vs: Vs(), +bs: Mm.Buffers, +yv: Vs(), +u: Mm.Buffers, +ys: Vs(), +ds: Mm.Buffers, +ev: Qa.Env(d, N.Prog.two(g), 0n, r, wd, vs, bs, yv, u, ys, ds), h: L.Open.off.far(Some{i}, N.Turn{g, q, s, r, e, wd}, 0n, w0, a, u)) -> Empty:
+def off(+ps: Wi.Ps(), +i: N.Far, +d: M.Disp, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +w0: Nat, +a: S.All, +vs: Vs(), +bs: Mm.Buffers, +yv: Vs(), +u: Mm.Buffers, +ys: Vs(), +ds: Mm.Buffers, +ev: Qa.Env(ps, d, N.Prog.two(g), 0n, r, wd, vs, bs, yv, u, ys, ds), h: L.Open.off.far(Some{i}, N.Turn{g, q, s, r, e, wd}, 0n, w0, a, u)) -> Empty:
   match h:
     case Tuple{+cs, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+x, Tuple{_, Tuple{Tuple{+hr, _}, _}}}}}}}}}:
-      stood(i, d, g, q, r, hr, e, wd, a, cs, vs, bs, yv, u, ys, ds, ev, x)
+      stood(ps, i, d, g, q, r, hr, e, wd, a, cs, vs, bs, yv, u, ys, ds, ev, x)
 
-def stop.at(l: Nat, +i: N.Far, +d: M.Disp, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +hr: {U32.is_lt(r, 2) == True{} : Bool}, +e: U32, +wd: Nat, +vs: Vs(), +bs: Mm.Buffers, +yv: Vs(), +u: Mm.Buffers, +ys: Vs(), +ds: Mm.Buffers, +ev: Qa.Env(d, N.Prog.two(g), l, r, wd, vs, bs, yv, u, ys, ds), +ep: L.Either.lane(l, Unit, N.Lane.link(u, N.Prog.two(g), l, G.At.epoch(), e)),
+def stop.at(l: Nat, +ps: Wi.Ps(), +i: N.Far, +d: M.Disp, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +hr: {U32.is_lt(r, 2) == True{} : Bool}, +e: U32, +wd: Nat, +vs: Vs(), +bs: Mm.Buffers, +yv: Vs(), +u: Mm.Buffers, +ys: Vs(), +ds: Mm.Buffers, +ev: Qa.Env(ps, d, N.Prog.two(g), l, r, wd, vs, bs, yv, u, ys, ds), +ep: L.Either.lane(l, Unit, N.Lane.link(u, N.Prog.two(g), l, G.At.epoch(), e)),
   +x: N.Lane.link(u, N.Prog.two(g), 0n, 119, 0), +la: N.Lanes.now(63n, N.Turn{g, q, s, r, e, wd}, g, e, 1n+l, Nil{}, Nil{}, S.Cells{Nil{}, Nil{}, Nil{}, Nil{}}, u, 0, 0, 0)) -> Empty:
   match l ev ep la:
     case 0n +ev _ _:
-      lent(d, N.Prog.two(g), r, hr, wd, vs, bs, yv, u, ys, ds, ev, x)
+      lent(ps, d, N.Prog.two(g), r, hr, wd, vs, bs, yv, u, ys, ds, ev, x)
     case 1n+(+j) +ev +ep +la:
       +two = N.Prog.two(g)
-      +sz = {Qa.sizes(d, two, 1n+j, r, wd, vs, bs, yv, u, ys, ds, ev) : Qa.Sized(1n+j, two, u)}
-      Rt.stop(Empty, g, q, s, r, e, wd, j, u, Lo.fst(Gc.Le(2n+j, 64n), Gc.And(Re.Room(two), Gc.And(Et.Longs(two, u), M.Whole(u, 1))), sz), Qa.small.of(1n+j, two, u, sz), Qa.works(d, two, 1n+j, r, hr, wd, vs, bs, yv, u, ys, ds, ev), ep, la)
+      +sz = {Qa.sizes(ps, d, two, 1n+j, r, wd, vs, bs, yv, u, ys, ds, ev) : Qa.Sized(1n+j, two, u)}
+      Rt.stop(Empty, g, q, s, r, e, wd, j, u, Lo.fst(Gc.Le(2n+j, 64n), Gc.And(Re.Room(two), Gc.And(Et.Longs(two, u), M.Whole(u, 1))), sz), Qa.small.of(1n+j, two, u, sz), Qa.works(ps, d, two, 1n+j, r, hr, wd, vs, bs, yv, u, ys, ds, ev), ep, la)
 
 # LEMMA
-def stop(+l: Nat, +i: N.Far, +d: M.Disp, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +w0: Nat, +a: S.All, +vs: Vs(), +bs: Mm.Buffers, +yv: Vs(), +u: Mm.Buffers, +ys: Vs(), +ds: Mm.Buffers, +ev: Qa.Env(d, N.Prog.two(g), l, r, wd, vs, bs, yv, u, ys, ds), +ep: L.Either.lane(l, Unit, N.Lane.link(u, N.Prog.two(g), l, G.At.epoch(), e)), h: L.Open.stop.far(Some{i}, N.Turn{g, q, s, r, e, wd}, l, w0, a, u)) -> Empty:
+def stop(+ps: Wi.Ps(), +l: Nat, +i: N.Far, +d: M.Disp, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +w0: Nat, +a: S.All, +vs: Vs(), +bs: Mm.Buffers, +yv: Vs(), +u: Mm.Buffers, +ys: Vs(), +ds: Mm.Buffers, +ev: Qa.Env(ps, d, N.Prog.two(g), l, r, wd, vs, bs, yv, u, ys, ds), +ep: L.Either.lane(l, Unit, N.Lane.link(u, N.Prog.two(g), l, G.At.epoch(), e)), h: L.Open.stop.far(Some{i}, N.Turn{g, q, s, r, e, wd}, l, w0, a, u)) -> Empty:
   match h:
     case Tuple{Tuple{+c, Tuple{+ck, Tuple{_, Tuple{+v, Tuple{+vw, +x}}}}}, Tuple{+la, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+hr, _}}}}}}}}:
-      stop.at(l, i, d, g, q, s, r, hr, e, wd, vs, bs, yv, u, ys, ds, ev, ep, (v, (vw, halts(i, g, q, c, ck, v, x))), la)
+      stop.at(l, ps, i, d, g, q, s, r, hr, e, wd, vs, bs, yv, u, ys, ds, ev, ep, (v, (vw, halts(i, g, q, c, ck, v, x))), la)
