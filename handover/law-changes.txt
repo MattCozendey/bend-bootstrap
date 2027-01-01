@@ -1432,3 +1432,13 @@ J57 Root.parks of src/Targets/Spirv/Build/proofs/lanes_now.bend, the parked plac
     Who shows it  the maker of the state takes its own space for p. Each turn of the lane keeps it when the base stays (Based of lanes_joins_parks.bend).
     Judged  lanes_back_from 4057, _joins_parks 1995, _joins_parked 2828, _joins_opens_on 5192, _rest_parks 2483, _quits_parks 2408, _inside_own 2820, _more_parks 2892, _grow_task 2831, _grow_state 3198, _still_task 2072, _still_state 2474, _told_sim 2224, _told_tasks 2385,
             _back_clean 1552, _back_state 1217, _away_look 2623, _waiting 898: 0 refused. lanes_hush_task (2070) and lanes_renew_task (2071) are refused in leaves and gathers, which do not name this text.
+Q10 Backs of src/Targets/Spirv/Build/proofs/lanes_lane.bend and of lanes_stay_ways.bend, and Ran, Turns and Home of lanes_away_law.bend (inner; proofs only; the main agent said yes): THE FIRST LANE THAT GOES BACK TO ITS PLACE SAYS NOTHING OF THE PHASE. Way.at(Way.away) AND Runs.law WERE FALSE.
+    old  Backs has L.Knows, and that has Stays(Phase.code): the variable Phase is the word 1 of the last entry when all entries are offered, and 0 else. Ran (so Turns and Home) has Ag.Still of the same code.
+    new  Backs has Knows.back: Knows without this clause, all others as they are. Ag.Still goes from Ran to Turns: the lane that works has it, the lane that goes back has not.
+    Why  only Top sets Phase, and Top does not run in a pass that ends on the way back (stage 11). So Phase is the one from before the pass, and no premise says anything of that one.
+         Counterexample: handover/away/phase_false.txt (its step of the machine is LEMMA leaves of lanes_away_phase.bend; the rest is read from the definitions).
+    No fault of the shader  nobody reads Phase at the stage 11. The last step of Park.pass calls Top, which sets it.
+    Cost Back.at, Back.law (lanes_lane.bend, lanes_stay_lane.bend) and Back.touch have a weaker premise. Works, Over and Resumes did not change.
+    Repaired  lanes_null_land.bend and lanes_null_lands.bend read a word of Knows out of Backs: LEMMAS sound.back and fail.back.
+    Judged    every file whose defs reach a changed one: lanes_lane 127, _stay_ways 59, _away_law 20, _after_at 31, _dispatch_down 24, _ended_law 9, _enter_decides 7, _lane_proof 38, _left_law 43, _left_read_law 23, _left_top 1, _null_agree 12, _null_chain 19, _null_kept 30, _null_land 47, _null_lands 34,
+              _stay_all 40, _stay_dispatch 33, _stay_lane 48, _stay_laws 65, _stay_mine 28, _x2_down 35: 0 refused, 0 unknown.
