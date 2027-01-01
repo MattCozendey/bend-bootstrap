@@ -135,12 +135,12 @@ def one.mode(+xs: Tasks(), +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +e: Ss.
     case Inr{Tuple{Tuple{a, _}, _}}:
       Inr{one(xs, l, own, c, e, es, ys, a)}
 
-def holds(l: Nat, +xs: Tasks(), +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, +ys: Tasks(), +m: U32) -> Wh.Holds(l, Tl.Tasks.at(xs, Nc.Runs(l, own, e, es), ys), m):
+def holds(l: Nat, +xs: Tasks(), +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, +ys: Tasks(), +m: U32, +bs: Mm.Buffers, +two: Nat, +e0: U32) -> Wh.Holds(l, Tl.Tasks.at(xs, Nc.Runs(l, own, e, es), ys), m, bs, two, e0):
   match l:
     case 0n:
-      Inr{Inr{has(xs, 0n, own, e, es, ys)}}
-    case 1n+_:
-      Inr{Inl{{==}}}
+      Inr{Inr{({==}, has(xs, 0n, own, e, es, ys))}}
+    case 1n++i:
+      Inr{Inl{({==}, Inl{has(xs, 1n+i, own, e, es, ys)})}}
 
 # The state
 # ---------
@@ -179,7 +179,7 @@ def on.of(+i: N.Far, +g: N.Prog, +ps: H.Spots(), +q: Ss.Fix, +s0: Fl.Step, +r: U
       +nx = {Some{Nc.Far.next(l, i)} : Maybe<&2, N.Far>}
       +y = {Wh.both(a, b, l, Ja.alike(xs, ys, sd, ck, l, own, c0, e, es)) : Wh.Both(a, b, l)}
       +o2 = {Ja.once(xs, ys, sd, ck, l, own, c0, e, es, on) : S.All.once(b)}
-      Jo.same(nx, g, q, s0, r, e0, wd, l, ds, w, a, b, w0, mo, p, k, c, y, o2, dm, one.mode(xs, l, own, c0, e, es, ys, u, N.Prog.two(g), r, e0, l, mo, mm), holds(l, xs, own, e, es, ys, mo),
+      Jo.same(nx, g, q, s0, r, e0, wd, l, ds, w, a, b, w0, mo, p, k, c, y, o2, dm, one.mode(xs, l, own, c0, e, es, ys, u, N.Prog.two(g), r, e0, l, mo, mm), holds(l, xs, own, e, es, ys, mo, w, N.Prog.two(g), e0),
         Jw.al(N.All.tasks(b), nx, l, t, S.Said.ids(sd), ds, w, Jw.own(xs, l, ys, sd, ck, own, e, es, nx, t, ds, w, o2, pk, Inl{ow})),
         slot(l, Some{i}, g, ps, q, s0, r, e0, wd, m, shown, notes, ss, s, s2, u, w, a, b, mo, p, k, c, hw, hr, hl, ro, st, {==}, few(a, b, l, y), has(xs, l, own, e, es, ys), of, ke, en, nw, view(nx, g, e0, S.Said.ids(sd), ds, w, l, own, e, es, ow), body), h)
 

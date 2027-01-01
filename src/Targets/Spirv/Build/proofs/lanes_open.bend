@@ -593,8 +593,8 @@ def mode(+bs: Mm.Buffers, +two: Nat, +r: U32, +b: U32, +e: U32, +t: S.Task, +res
   match h:
     case Inl{a}:
       Inl{a}
-    case Inr{((+a, z), _)}:
-      Inr{((alone.new(gs, 0n, hi, t, rest, vs, xs, cs, bs, two, c, a, f), lanes.more(t, gs, rest, 0n, z)), Unit{})}
+    case Inr{((+a, z), (_, d))}:
+      Inr{((alone.new(gs, 0n, hi, t, rest, vs, xs, cs, bs, two, c, a, f), lanes.more(t, gs, rest, 0n, z)), (Unit{}, d))}
 
 def idle(+g: N.Prog, +t: S.Task, +rest: T.Tasks(), +gs: T.Gots(), +cs: S.Cells, +bs: Mm.Buffers, h: N.Root.idle(g, Con{t, rest}, cs, bs)) -> N.Root.idle(g, V.With(t, gs, rest), cs, bs):
   match h:
@@ -766,7 +766,7 @@ def wide.of(+bs: Mm.Buffers, +two: Nat, +b: U32, +e: U32, +m: U32, +ts: T.Tasks(
       wide.many(bs, two, b, w0, w, xs, le, len, z)
     case Inl{eq} Inl{Tuple{ne, _}}:
       K.ft(Rd.Wide(xs, bs, two, b), (%eq : {U32.is_eq(_, G.Mode.many()) == False{} : Bool}; ne))
-    case Inr{Tuple{_, q}} Inl{_}:
+    case Inr{Tuple{_, Tuple{q, _}}} Inl{_}:
       Inl{Rd.shut(xs, 0n, w0, bs, two, U32.is_eq(b, 1), e, sm, sh, (%Equal.sym(U32, Me.Bit(U32.is_eq(b, 1)), b, Br.bit.of(b, hb)) : N.Boards.quiet(w0, bs, two, _, e); q),
         (%Equal.sym(Nat, Nat.add(List.length(&2, U32, xs), 0n), List.length(&2, U32, xs), K.add.zero(List.length(&2, U32, xs))) : Gc.Le(_, w0); %Equal.sym(Nat, List.length(&2, U32, xs), Nat.min(w, w0), len) : Gc.Le(_, w0); min.r(w, w0)))}
 
