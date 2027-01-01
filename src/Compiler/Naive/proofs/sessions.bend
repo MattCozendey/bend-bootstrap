@@ -18,7 +18,6 @@ import ./lin.bend as Li
 import ./size.bend as Si
 import ./peak.bend as Pk
 import ./eval.bend as E
-import ./state3.bend as S3
 import ./fwd.bend as Fw
 import ./turn.bend as Tn
 import ./request.bend as Rq
@@ -92,29 +91,6 @@ def snd(+ds: List<&2, Bk.Def>, +s: Cd.Step, +t: Bk.Term, +h: Tn.Same(ds, Nil{}, 
 
 # Traces
 # ------
-
-def tr.is_halt(e: Nt.End) -> Bool:
-  match e:
-    case Nt.End.halt{_, _}:
-      True{}
-    case _:
-      False{}
-
-def tr.is_yield(e: Nt.End) -> Bool:
-  match e:
-    case Nt.End.yield{_}:
-      True{}
-    case _:
-      False{}
-
-def tr.is(e: Nt.End) -> Bool:
-  match e:
-    case Nt.End.halt{_, _}:
-      True{}
-    case Nt.End.yield{_}:
-      True{}
-    case _:
-      False{}
 
 def tr.of(e: Nt.End) -> Maybe<&2, Sn.Session.Trace>:
   match e:

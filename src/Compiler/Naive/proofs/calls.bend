@@ -17,9 +17,7 @@ import ../impl.bend as Nv
 import ../spec.bend as Sp
 import ./kit.bend as K
 import ./nodes.bend as N
-import ./nodes2.bend as M
 import ./ghost.bend as Gh
-import ./ghost2.bend as G2
 import ./pend.bend as Pd
 import ./state.bend as S
 import ./enter.bend as En
@@ -37,11 +35,6 @@ def Part(+ds: List<&2, Bk.Def>, +q: Bk.Quan, -v: Cd.Val, -t: Bk.Term) -> Data:
 def of.part(+ds: List<&2, Bk.Def>, +q: Bk.Quan, -v: Cd.Val, -t: Bk.Term, +h: Tn.Of(ds, v, t)) -> Part(ds, q, v, t):
   (+g, +hf, +hw, +ev, +et) = h
   (g, Pd.or.r(Cd.Quan.is_dead(q), Gh.full(g), hf), hw, ev, et)
-
-# the value of a live argument
-def part.of(+ds: List<&2, Bk.Def>, +q: Bk.Quan, hq: {Cd.Quan.is_dead(q) == False{} : Bool}, -v: Cd.Val, -t: Bk.Term, +h: Part(ds, q, v, t)) -> Tn.Of(ds, v, t):
-  (+g, +hf, +hw, +ev, +et) = h
-  (g, (%hq : {Bool.or(_, Gh.full(g)) == True{} : Bool}; hf : {Bool.or(False{}, Gh.full(g)) == True{} : Bool}), hw, ev, et)
 
 # the machine's list vs holds the arguments xs
 def Args(+ds: List<&2, Bk.Def>, xs: List<&2, El.Arg>, -vs: Cd.Val) -> Data:
@@ -175,121 +168,3 @@ def t.b(t: Bk.Term, d: Bk.Term) -> Bk.Term:
       b
     case _:
       d
-
-def v.q(v: Cd.Val, d: Bk.Quan) -> Bk.Quan:
-  match v:
-    case Cd.Val.tup{q, _, _}:
-      q
-    case _:
-      d
-
-def v.a(v: Cd.Val, d: Cd.Val) -> Cd.Val:
-  match v:
-    case Cd.Val.tup{_, a, _}:
-      a
-    case _:
-      d
-
-def v.b(v: Cd.Val, d: Cd.Val) -> Cd.Val:
-  match v:
-    case Cd.Val.tup{_, _, b}:
-      b
-    case _:
-      d
-
-# from the pair tup{r, x, y} of the machine
-def pair.k.t(+ds: List<&2, Bk.Def>, +r: Bk.Quan, +x: Gh.G, +y: Gh.G, +q: Bk.Quan, +a: Cd.Val, +b: Cd.Val, +t: Bk.Term, +hf: {Bool.and(Bool.or(Cd.Quan.is_dead(r), Gh.full(x)), Gh.full(y)) == True{} : Bool}, hw: K.P2(Gh.wf(x, ds), Gh.wf(y, ds)),
-  +ev: {Cd.Val.tup{r, Gh.val(Nv.Sigs.of(ds), x), Gh.val(Nv.Sigs.of(ds), y)} == Cd.Val.tup{q, a, b} : Cd.Val}, et: {Bk.Term.Tup{r, Gh.tm(x), Gh.tm(y)} == t : Bk.Term}) ->
-  Sigma<&2, &2, Bk.Term, ta => Sigma<&2, &2, Bk.Term, tb => K.P2({Bk.Term.Tup{q, ta, tb} == t : Bk.Term}, K.P2(Part(ds, q, a, ta), Tn.Of(ds, b, tb)))>>:
-  (wx, wy) = hw
-  +vx = Gh.val(Nv.Sigs.of(ds), x)
-  +vy = Gh.val(Nv.Sigs.of(ds), y)
-  +eq = {Equal.cong(Cd.Val, Bk.Quan, z => v.q(z, r), Cd.Val.tup{r, vx, vy}, Cd.Val.tup{q, a, b}, ev) : {r == q : Bk.Quan}}
-  (Gh.tm(x), Gh.tm(y), (%eq : {Bk.Term.Tup{_, Gh.tm(x), Gh.tm(y)} == t : Bk.Term}; et : {Bk.Term.Tup{q, Gh.tm(x), Gh.tm(y)} == t : Bk.Term}),
-    (x, (%eq : {Bool.or(Cd.Quan.is_dead(_), Gh.full(x)) == True{} : Bool}; K.and.l(Bool.or(Cd.Quan.is_dead(r), Gh.full(x)), Gh.full(y), hf) : {Bool.or(Cd.Quan.is_dead(q), Gh.full(x)) == True{} : Bool}), wx,
-      Equal.cong(Cd.Val, Cd.Val, z => v.a(z, a), Cd.Val.tup{r, vx, vy}, Cd.Val.tup{q, a, b}, ev), {==}),
-    (y, K.and.r(Bool.or(Cd.Quan.is_dead(r), Gh.full(x)), Gh.full(y), hf), wy, Equal.cong(Cd.Val, Cd.Val, z => v.b(z, b), Cd.Val.tup{r, vx, vy}, Cd.Val.tup{q, a, b}, ev), {==}))
-
-def pair.k.of(+ds: List<&2, Bk.Def>, -g: Gh.G, w: G2.TV<Nv.Sigs.of(ds), g>, +q: Bk.Quan, +a: Cd.Val, +b: Cd.Val, +t: Bk.Term, +hf: {Gh.full(g) == True{} : Bool}, +hw: Gh.wf(g, ds), +ev: {Gh.val(Nv.Sigs.of(ds), g) == Cd.Val.tup{q, a, b} : Cd.Val}, +et: {Gh.tm(g) == t : Bk.Term}) ->
-  Sigma<&2, &2, Bk.Term, ta => Sigma<&2, &2, Bk.Term, tb => K.P2({Bk.Term.Tup{q, ta, tb} == t : Bk.Term}, K.P2(Part(ds, q, a, ta), Tn.Of(ds, b, tb)))>>:
-  match w:
-    case G2.TV.tup{+r, +x, +y, +e}:
-      +G = {Gh.G.tup{r, x, y} : Gh.G}
-      pair.k.t(ds, r, x, y, q, a, b, t, (%Equal.sym(Gh.G, G, g, e) : {Gh.full(_) == True{} : Bool}; hf : {Gh.full(G) == True{} : Bool}), (%Equal.sym(Gh.G, G, g, e) : Gh.wf(_, ds); hw : Gh.wf(G, ds)),
-        (%Equal.sym(Gh.G, G, g, e) : {Gh.val(Nv.Sigs.of(ds), _) == Cd.Val.tup{q, a, b} : Cd.Val}; ev : {Gh.val(Nv.Sigs.of(ds), G) == Cd.Val.tup{q, a, b} : Cd.Val}), (%Equal.sym(Gh.G, G, g, e) : {Gh.tm(_) == t : Bk.Term}; et : {Gh.tm(G) == t : Bk.Term}))
-    case G2.TV.no{_, hv}:
-      K.ft(Sigma<&2, &2, Bk.Term, ta => Sigma<&2, &2, Bk.Term, tb => K.P2({Bk.Term.Tup{q, ta, tb} == t : Bk.Term}, K.P2(Part(ds, q, a, ta), Tn.Of(ds, b, tb)))>>, (%ev : {M.is_tup(_) == False{} : Bool}; hv : {True{} == False{} : Bool}))
-
-# a pair of the machine is a pair of Eval, and its components are related
-def pair.k(+ds: List<&2, Bk.Def>, +q: Bk.Quan, +a: Cd.Val, +b: Cd.Val, +t: Bk.Term, +h: Tn.Of(ds, Cd.Val.tup{q, a, b}, t)) ->
-  Sigma<&2, &2, Bk.Term, ta => Sigma<&2, &2, Bk.Term, tb => K.P2({Bk.Term.Tup{q, ta, tb} == t : Bk.Term}, K.P2(Part(ds, q, a, ta), Tn.Of(ds, b, tb)))>>:
-  (+g, +hf, +hw, +ev, +et) = h
-  pair.k.of(ds, g, G2.tv(g, Nv.Sigs.of(ds), ds, hw), q, a, b, t, hf, hw, ev, et)
-
-# from the pair Tup{r, x, y} of Eval
-def pair.e.t(+ds: List<&2, Bk.Def>, +r: Bk.Quan, +x: Gh.G, +y: Gh.G, +q: Bk.Quan, +ta: Bk.Term, +tb: Bk.Term, +v: Cd.Val, +hf: {Bool.and(Bool.or(Cd.Quan.is_dead(r), Gh.full(x)), Gh.full(y)) == True{} : Bool}, hw: K.P2(Gh.wf(x, ds), Gh.wf(y, ds)),
-  ev: {Cd.Val.tup{r, Gh.val(Nv.Sigs.of(ds), x), Gh.val(Nv.Sigs.of(ds), y)} == v : Cd.Val}, +et: {Bk.Term.Tup{r, Gh.tm(x), Gh.tm(y)} == Bk.Term.Tup{q, ta, tb} : Bk.Term}) ->
-  Sigma<&2, &2, Cd.Val, a => Sigma<&2, &2, Cd.Val, b => K.P2({Cd.Val.tup{q, a, b} == v : Cd.Val}, K.P2(Part(ds, q, a, ta), Tn.Of(ds, b, tb)))>>:
-  (wx, wy) = hw
-  +vx = Gh.val(Nv.Sigs.of(ds), x)
-  +vy = Gh.val(Nv.Sigs.of(ds), y)
-  +eq = {Equal.cong(Bk.Term, Bk.Quan, z => t.q(z, r), Bk.Term.Tup{r, Gh.tm(x), Gh.tm(y)}, Bk.Term.Tup{q, ta, tb}, et) : {r == q : Bk.Quan}}
-  (vx, vy, (%eq : {Cd.Val.tup{_, vx, vy} == v : Cd.Val}; ev : {Cd.Val.tup{q, vx, vy} == v : Cd.Val}),
-    (x, (%eq : {Bool.or(Cd.Quan.is_dead(_), Gh.full(x)) == True{} : Bool}; K.and.l(Bool.or(Cd.Quan.is_dead(r), Gh.full(x)), Gh.full(y), hf) : {Bool.or(Cd.Quan.is_dead(q), Gh.full(x)) == True{} : Bool}), wx, {==},
-      Equal.cong(Bk.Term, Bk.Term, z => t.a(z, ta), Bk.Term.Tup{r, Gh.tm(x), Gh.tm(y)}, Bk.Term.Tup{q, ta, tb}, et)),
-    (y, K.and.r(Bool.or(Cd.Quan.is_dead(r), Gh.full(x)), Gh.full(y), hf), wy, {==}, Equal.cong(Bk.Term, Bk.Term, z => t.b(z, tb), Bk.Term.Tup{r, Gh.tm(x), Gh.tm(y)}, Bk.Term.Tup{q, ta, tb}, et)))
-
-def pair.e.of(+ds: List<&2, Bk.Def>, -g: Gh.G, w: G2.TV<Nv.Sigs.of(ds), g>, +q: Bk.Quan, +ta: Bk.Term, +tb: Bk.Term, +v: Cd.Val, +hf: {Gh.full(g) == True{} : Bool}, +hw: Gh.wf(g, ds), +ev: {Gh.val(Nv.Sigs.of(ds), g) == v : Cd.Val}, +et: {Gh.tm(g) == Bk.Term.Tup{q, ta, tb} : Bk.Term}) ->
-  Sigma<&2, &2, Cd.Val, a => Sigma<&2, &2, Cd.Val, b => K.P2({Cd.Val.tup{q, a, b} == v : Cd.Val}, K.P2(Part(ds, q, a, ta), Tn.Of(ds, b, tb)))>>:
-  match w:
-    case G2.TV.tup{+r, +x, +y, +e}:
-      +G = {Gh.G.tup{r, x, y} : Gh.G}
-      pair.e.t(ds, r, x, y, q, ta, tb, v, (%Equal.sym(Gh.G, G, g, e) : {Gh.full(_) == True{} : Bool}; hf : {Gh.full(G) == True{} : Bool}), (%Equal.sym(Gh.G, G, g, e) : Gh.wf(_, ds); hw : Gh.wf(G, ds)),
-        (%Equal.sym(Gh.G, G, g, e) : {Gh.val(Nv.Sigs.of(ds), _) == v : Cd.Val}; ev : {Gh.val(Nv.Sigs.of(ds), G) == v : Cd.Val}), (%Equal.sym(Gh.G, G, g, e) : {Gh.tm(_) == Bk.Term.Tup{q, ta, tb} : Bk.Term}; et : {Gh.tm(G) == Bk.Term.Tup{q, ta, tb} : Bk.Term}))
-    case G2.TV.no{ht, _}:
-      K.ft(Sigma<&2, &2, Cd.Val, a => Sigma<&2, &2, Cd.Val, b => K.P2({Cd.Val.tup{q, a, b} == v : Cd.Val}, K.P2(Part(ds, q, a, ta), Tn.Of(ds, b, tb)))>>, (%et : {G2.isT(_) == False{} : Bool}; ht : {True{} == False{} : Bool}))
-
-# a pair of Eval is a pair of the machine, and its components are related
-def pair.e(+ds: List<&2, Bk.Def>, +q: Bk.Quan, +ta: Bk.Term, +tb: Bk.Term, +v: Cd.Val, +h: Tn.Of(ds, v, Bk.Term.Tup{q, ta, tb})) ->
-  Sigma<&2, &2, Cd.Val, a => Sigma<&2, &2, Cd.Val, b => K.P2({Cd.Val.tup{q, a, b} == v : Cd.Val}, K.P2(Part(ds, q, a, ta), Tn.Of(ds, b, tb)))>>:
-  (+g, +hf, +hw, +ev, +et) = h
-  pair.e.of(ds, g, G2.tv(g, Nv.Sigs.of(ds), ds, hw), q, ta, tb, v, hf, hw, ev, et)
-
-# labels are equal
-def l.k(t: Bk.Term, d: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  match t:
-    case Bk.Term.Lab{k}:
-      k
-    case _:
-      d
-
-def v.k(v: Cd.Val, d: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
-  match v:
-    case Cd.Val.lab{k}:
-      k
-    case _:
-      d
-
-def lab.k.of(+ds: List<&2, Bk.Def>, -g: Gh.G, w: G2.LV<Nv.Sigs.of(ds), g>, +k: List<&2, Word(8n)>, +t: Bk.Term, +ev: {Gh.val(Nv.Sigs.of(ds), g) == Cd.Val.lab{k} : Cd.Val}, +et: {Gh.tm(g) == t : Bk.Term}) -> {Bk.Term.Lab{k} == t : Bk.Term}:
-  match w:
-    case G2.LV.lab{+j, +e}:
-      %Equal.cong(Cd.Val, List<&2, Word(8n)>, z => v.k(z, j), Cd.Val.lab{j}, Cd.Val.lab{k}, (%Equal.sym(Gh.G, Gh.G.lab{j}, g, e) : {Gh.val(Nv.Sigs.of(ds), _) == Cd.Val.lab{k} : Cd.Val}; ev : {Cd.Val.lab{j} == Cd.Val.lab{k} : Cd.Val})) : {Bk.Term.Lab{_} == t : Bk.Term}
-      (%Equal.sym(Gh.G, Gh.G.lab{j}, g, e) : {Gh.tm(_) == t : Bk.Term}; et : {Bk.Term.Lab{j} == t : Bk.Term})
-    case G2.LV.no{_, hv}:
-      K.ft({Bk.Term.Lab{k} == t : Bk.Term}, (%ev : {M.is_lab(_) == False{} : Bool}; hv : {True{} == False{} : Bool}))
-
-def lab.k(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +t: Bk.Term, +h: Tn.Of(ds, Cd.Val.lab{k}, t)) -> {Bk.Term.Lab{k} == t : Bk.Term}:
-  (+g, _, +hw, +ev, +et) = h
-  lab.k.of(ds, g, G2.lv(g, Nv.Sigs.of(ds), ds, hw), k, t, ev, et)
-
-def lab.e.of(+ds: List<&2, Bk.Def>, -g: Gh.G, w: G2.LV<Nv.Sigs.of(ds), g>, +k: List<&2, Word(8n)>, +v: Cd.Val, +ev: {Gh.val(Nv.Sigs.of(ds), g) == v : Cd.Val}, +et: {Gh.tm(g) == Bk.Term.Lab{k} : Bk.Term}) -> {Cd.Val.lab{k} == v : Cd.Val}:
-  match w:
-    case G2.LV.lab{+j, +e}:
-      %Equal.cong(Bk.Term, List<&2, Word(8n)>, z => l.k(z, j), Bk.Term.Lab{j}, Bk.Term.Lab{k}, (%Equal.sym(Gh.G, Gh.G.lab{j}, g, e) : {Gh.tm(_) == Bk.Term.Lab{k} : Bk.Term}; et : {Bk.Term.Lab{j} == Bk.Term.Lab{k} : Bk.Term})) : {Cd.Val.lab{_} == v : Cd.Val}
-      (%Equal.sym(Gh.G, Gh.G.lab{j}, g, e) : {Gh.val(Nv.Sigs.of(ds), _) == v : Cd.Val}; ev : {Cd.Val.lab{j} == v : Cd.Val})
-    case G2.LV.no{ht, _}:
-      K.ft({Cd.Val.lab{k} == v : Cd.Val}, (%et : {G2.isL(_) == False{} : Bool}; ht : {True{} == False{} : Bool}))
-
-def lab.e(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Cd.Val, +h: Tn.Of(ds, v, Bk.Term.Lab{k})) -> {Cd.Val.lab{k} == v : Cd.Val}:
-  (+g, _, +hw, +ev, +et) = h
-  lab.e.of(ds, g, G2.lv(g, Nv.Sigs.of(ds), ds, hw), k, v, ev, et)
