@@ -423,7 +423,7 @@ def due.none(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w0: Nat, +c
     case S.Task{Some{S.Own{_, _, _}}, S.Hand.left{}, _, _} z:
       z
 
-def records.goes(p: S.Point, +own: Maybe<&2, S.Own>, +j: Nat, +es: Entries(), +g: N.Prog, +e: U32, +vs: Nats(), +cs: S.Cells, +bs: Mm.Buffers, h: N.Task.goes(g, e, vs, cs, bs, S.Task{own, S.Hand.runs{j}, p, es})) -> S.Records.at(es, cs):
+def records.goes(+fr: Maybe<&2, N.Far>, p: S.Point, +own: Maybe<&2, S.Own>, +j: Nat, +es: Entries(), +g: N.Prog, +e: U32, +vs: Nats(), +cs: S.Cells, +bs: Mm.Buffers, h: N.Task.goes.far(fr, g, e, vs, cs, bs, S.Task{own, S.Hand.runs{j}, p, es})) -> S.Records.at(es, cs):
   match p h:
     case S.Point.call{_} Tuple{a, _}:
       a
@@ -444,10 +444,10 @@ def parks.none(own: Maybe<&2, S.Own>, +j: Nat, +p: S.Point, +es: Entries(), +g: 
       h
 
 # a task that a lane runs has its records
-def records.of(+own: Maybe<&2, S.Own>, +j: Nat, +p: S.Point, +es: Entries(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +vs: Nats(), +cs: S.Cells, +bs: Mm.Buffers, h: N.Task.now(N.Turn{g, q, s, r, e, w}, w, vs, cs, bs, S.Task{own, S.Hand.runs{j}, p, es})) -> S.Records.at(es, cs):
+def records.of(+fr: Maybe<&2, N.Far>, +own: Maybe<&2, S.Own>, +j: Nat, +p: S.Point, +es: Entries(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +vs: Nats(), +cs: S.Cells, +bs: Mm.Buffers, h: N.Task.now.far(fr, N.Turn{g, q, s, r, e, w}, w, vs, cs, bs, S.Task{own, S.Hand.runs{j}, p, es})) -> S.Records.at(es, cs):
   match h:
     case Inl{a}:
-      records.goes(p, own, j, es, g, e, vs, cs, bs, a)
+      records.goes(fr, p, own, j, es, g, e, vs, cs, bs, a)
     case Inr{Inl{a}}:
       Empty.absurd(S.Records.at(es, cs), due.none(g, q, s, r, e, w, cs, bs, S.Task{own, S.Hand.runs{j}, p, es}, a))
     case Inr{Inr{Inl{a}}}:
@@ -468,22 +468,22 @@ def record.split(as: Entries(), +more: Entries(), +id: Nat, +o: S.Offer, +fs: S.
     case Con{S.Entry.closed{_, _}, +rest} b:
       record.split(rest, more, id, o, fs, cs, b)
 
-def now.at(ts: Tasks(), +u: S.Task, +t: N.Turn, +w: Nat, +vs: Nats(), +cs: S.Cells, +bs: Mm.Buffers, i: O.Has(ts, u), h: N.Tasks.now(ts, t, w, vs, cs, bs)) -> N.Task.now(t, w, vs, cs, bs, u):
+def now.at(+fr: Maybe<&2, N.Far>, ts: Tasks(), +u: S.Task, +t: N.Turn, +w: Nat, +vs: Nats(), +cs: S.Cells, +bs: Mm.Buffers, i: O.Has(ts, u), h: N.Tasks.now.far(fr, ts, t, w, vs, cs, bs)) -> N.Task.now.far(fr, t, w, vs, cs, bs, u):
   match ts i h:
     case Nil{} z _:
-      Empty.absurd(N.Task.now(t, w, vs, cs, bs, u), z)
+      Empty.absurd(N.Task.now.far(fr, t, w, vs, cs, bs, u), z)
     case Con{_, _} Inl{e} Tuple{a, _}:
-      %e : N.Task.now(t, w, vs, cs, bs, _)
+      %e : N.Task.now.far(fr, t, w, vs, cs, bs, _)
       a
     case Con{_, +rest} Inr{j} Tuple{_, b}:
-      now.at(rest, u, t, w, vs, cs, bs, j, b)
+      now.at(fr, rest, u, t, w, vs, cs, bs, j, b)
 
-def record.of(+ts: Tasks(), +j: Nat, +id: Nat, +o: S.Offer, +fs: S.Frames(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +vs: Nats(), +cs: S.Cells, +bs: Mm.Buffers, h: Offered(ts, j, id, o, fs), n: N.Tasks.now(ts, N.Turn{g, q, s, r, e, w}, w, vs, cs, bs)) ->
+def record.of(+fr: Maybe<&2, N.Far>, +ts: Tasks(), +j: Nat, +id: Nat, +o: S.Offer, +fs: S.Frames(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +vs: Nats(), +cs: S.Cells, +bs: Mm.Buffers, h: Offered(ts, j, id, o, fs), n: N.Tasks.now.far(fr, ts, N.Turn{g, q, s, r, e, w}, w, vs, cs, bs)) ->
   S.Record.at(cs, id, S.Offer.frame(o), fs):
   match h:
     case (+own, (+p, (+as, (+more, i)))):
       +es = {List.append(&2, S.Entry, as, Con{S.Entry{id, o, S.Phase.open{}, fs}, more}) : Entries()}
-      record.split(as, more, id, o, fs, cs, records.of(own, j, p, es, g, q, s, r, e, w, vs, cs, bs, now.at(ts, S.Task{own, S.Hand.runs{j}, p, es}, N.Turn{g, q, s, r, e, w}, w, vs, cs, bs, i, n)))
+      record.split(as, more, id, o, fs, cs, records.of(fr, own, j, p, es, g, q, s, r, e, w, vs, cs, bs, now.at(fr, ts, S.Task{own, S.Hand.runs{j}, p, es}, N.Turn{g, q, s, r, e, w}, w, vs, cs, bs, i, n)))
 
 # WHO GETS WHAT
 # -------------
@@ -646,37 +646,37 @@ def le.not(a: Nat, b: Nat, h: No(Nat.is_le(a, b))) -> Gc.Le(1n+b, a):
       le.not(a0, b0, h)
 
 # the state between the two dispatches says all of this
-def Known(v: See, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w0: Nat) -> Data:
+def Known(+fr: Maybe<&2, N.Far>, v: See, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w0: Nat) -> Data:
   match v:
     case See{+xs, +ts, +cs, +bs, +two, +b, +vs}:
-      Gc.And(B.All.seen(xs, 0n, e, ts, bs, two, b), Gc.And(N.Opens.now(N.Tasks.open(ts), N.Turn{g, q, s, r, e, w0}, w0, L.On(S.Tasks.owns(ts), vs), bs), Gc.And(N.Tasks.now(ts, N.Turn{g, q, s, r, e, w0}, w0, vs, cs, bs), L.Once(S.Tasks.wants(ts)))))
+      Gc.And(B.All.seen(xs, 0n, e, ts, bs, two, b), Gc.And(N.Opens.now(N.Tasks.open(ts), N.Turn{g, q, s, r, e, w0}, w0, L.On(S.Tasks.owns(ts), vs), bs), Gc.And(N.Tasks.now.far(fr, ts, N.Turn{g, q, s, r, e, w0}, w0, vs, cs, bs), L.Once(S.Tasks.wants(ts)))))
 
-def fact.of(+xs: List<&2, U32>, +ts: Tasks(), +cs: S.Cells, +bs: Mm.Buffers, +two: Nat, +b: Bool, +vs: Nats(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w0: Nat, +l: Nat, +id: Nat, +j: Nat, +k: Nat, +kn: Known(See{xs, ts, cs, bs, two, b, vs}, g, q, s, r, e, w0), +none: No(S.Nats.has(S.Tasks.lanes(ts), l)),
+def fact.of(+fr: Maybe<&2, N.Far>, +xs: List<&2, U32>, +ts: Tasks(), +cs: S.Cells, +bs: Mm.Buffers, +two: Nat, +b: Bool, +vs: Nats(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w0: Nat, +l: Nat, +id: Nat, +j: Nat, +k: Nat, +kn: Known(fr, See{xs, ts, cs, bs, two, b, vs}, g, q, s, r, e, w0), +none: No(S.Nats.has(S.Tasks.lanes(ts), l)),
   +tk: As.Takes(xs, l, j, k), +sl: Bt.Slot.is(bs, two, j, Bt.Place(b, 1n+k), S.Bytes(id)), +at: At(S.Tasks.offers(ts, j), k, id), h: Offers(ts, j, id)) -> Some.fact(See{xs, ts, cs, bs, two, b, vs}, l):
   match kn h:
     case Tuple{_, (+op, (+now, _))} Tuple{+o, (+fs, +of)}:
-      (id, (o, (fs, ((j, (k, (tk, (sl, (at, of))))), (record.of(ts, j, id, o, fs, g, q, s, r, e, w0, vs, cs, bs, of, now), (none, opens.at(N.Tasks.open(ts), id, g, q, s, r, e, w0, bs, L.On(S.Tasks.owns(ts), vs), op, at.open(ts, j, k, id, at))))))))
+      (id, (o, (fs, ((j, (k, (tk, (sl, (at, of))))), (record.of(fr, ts, j, id, o, fs, g, q, s, r, e, w0, vs, cs, bs, of, now), (none, opens.at(N.Tasks.open(ts), id, g, q, s, r, e, w0, bs, L.On(S.Tasks.owns(ts), vs), op, at.open(ts, j, k, id, at))))))))
 
-def fact.shown(+xs: List<&2, U32>, +ts: Tasks(), +cs: S.Cells, +bs: Mm.Buffers, +two: Nat, +b: Bool, +vs: Nats(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w0: Nat, +l: Nat, +j: Nat, +k: Nat, +kn: Known(See{xs, ts, cs, bs, two, b, vs}, g, q, s, r, e, w0), +none: No(S.Nats.has(S.Tasks.lanes(ts), l)),
+def fact.shown(+fr: Maybe<&2, N.Far>, +xs: List<&2, U32>, +ts: Tasks(), +cs: S.Cells, +bs: Mm.Buffers, +two: Nat, +b: Bool, +vs: Nats(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w0: Nat, +l: Nat, +j: Nat, +k: Nat, +kn: Known(fr, See{xs, ts, cs, bs, two, b, vs}, g, q, s, r, e, w0), +none: No(S.Nats.has(S.Tasks.lanes(ts), l)),
   +tk: As.Takes(xs, l, j, k), h: Shown(k, ts, bs, two, j, b)) -> Some.fact(See{xs, ts, cs, bs, two, b, vs}, l):
   match h:
     case (+id, (+sl, +at)):
-      fact.of(xs, ts, cs, bs, two, b, vs, g, q, s, r, e, w0, l, id, j, k, kn, none, tk, sl, at, offered(ts, j, k, id, at))
+      fact.of(fr, xs, ts, cs, bs, two, b, vs, g, q, s, r, e, w0, l, id, j, k, kn, none, tk, sl, at, offered(ts, j, k, id, at))
 
-def fact.spot(+xs: List<&2, U32>, +ts: Tasks(), +cs: S.Cells, +bs: Mm.Buffers, +two: Nat, +b: Bool, +vs: Nats(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w0: Nat, +l: Nat, +kn: Known(See{xs, ts, cs, bs, two, b, vs}, g, q, s, r, e, w0), +free: S.Yes(As.Free(Gr.Nth(l, xs))), h: Spot(xs, As.Frees(As.First(l, xs)))) ->
+def fact.spot(+fr: Maybe<&2, N.Far>, +xs: List<&2, U32>, +ts: Tasks(), +cs: S.Cells, +bs: Mm.Buffers, +two: Nat, +b: Bool, +vs: Nats(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w0: Nat, +l: Nat, +kn: Known(fr, See{xs, ts, cs, bs, two, b, vs}, g, q, s, r, e, w0), +free: S.Yes(As.Free(Gr.Nth(l, xs))), h: Spot(xs, As.Frees(As.First(l, xs)))) ->
   Some.fact(See{xs, ts, cs, bs, two, b, vs}, l):
   match h:
     case (+j, (+k, (+eq, +lt))):
-      +seen = K.p2.fst(B.All.seen(xs, 0n, e, ts, bs, two, b), Gc.And(N.Opens.now(N.Tasks.open(ts), N.Turn{g, q, s, r, e, w0}, w0, L.On(S.Tasks.owns(ts), vs), bs), Gc.And(N.Tasks.now(ts, N.Turn{g, q, s, r, e, w0}, w0, vs, cs, bs), L.Once(S.Tasks.wants(ts)))), kn)
-      fact.shown(xs, ts, cs, bs, two, b, vs, g, q, s, r, e, w0, l, j, k, kn, free.none(Gr.Nth(l, xs), e, ts, bs, two, l, b, (%K.add.zero(l) : B.Seen(Gr.Nth(l, xs), e, ts, bs, two, _, b); seen.at(l, xs, 0n, e, ts, bs, two, b, seen)), free), (free, (eq, lt)),
+      +seen = K.p2.fst(B.All.seen(xs, 0n, e, ts, bs, two, b), Gc.And(N.Opens.now(N.Tasks.open(ts), N.Turn{g, q, s, r, e, w0}, w0, L.On(S.Tasks.owns(ts), vs), bs), Gc.And(N.Tasks.now.far(fr, ts, N.Turn{g, q, s, r, e, w0}, w0, vs, cs, bs), L.Once(S.Tasks.wants(ts)))), kn)
+      fact.shown(fr, xs, ts, cs, bs, two, b, vs, g, q, s, r, e, w0, l, j, k, kn, free.none(Gr.Nth(l, xs), e, ts, bs, two, l, b, (%K.add.zero(l) : B.Seen(Gr.Nth(l, xs), e, ts, bs, two, _, b); seen.at(l, xs, 0n, e, ts, bs, two, b, seen)), free), (free, (eq, lt)),
         shown(Gr.Nth(j, xs), k, e, ts, bs, two, j, b, (%K.add.zero(j) : B.Seen(Gr.Nth(j, xs), e, ts, bs, two, _, b); seen.at(j, xs, 0n, e, ts, bs, two, b, seen)), lt))
 
 # LEMMA: each free lane gets its offer, as long as there are offers
-def deal(n: Nat, +xs: List<&2, U32>, +ts: Tasks(), +cs: S.Cells, +bs: Mm.Buffers, +two: Nat, +b: Bool, +vs: Nats(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w0: Nat, +l: Nat, +hi: Nat, +eq: {Nat.add(n, l) == hi : Nat}, +kn: Known(See{xs, ts, cs, bs, two, b, vs}, g, q, s, r, e, w0)) -> Dealt(n, l, See{xs, ts, cs, bs, two, b, vs}, xs, hi):
+def deal(+fr: Maybe<&2, N.Far>, n: Nat, +xs: List<&2, U32>, +ts: Tasks(), +cs: S.Cells, +bs: Mm.Buffers, +two: Nat, +b: Bool, +vs: Nats(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w0: Nat, +l: Nat, +hi: Nat, +eq: {Nat.add(n, l) == hi : Nat}, +kn: Known(fr, See{xs, ts, cs, bs, two, b, vs}, g, q, s, r, e, w0)) -> Dealt(n, l, See{xs, ts, cs, bs, two, b, vs}, xs, hi):
   match n:
     case 0n:
       (Nil{}, (Unit{}, Unit{}))
     case 1n+(+p):
       dealt.if(As.Free(Gr.Nth(l, xs)), p, l, See{xs, ts, cs, bs, two, b, vs}, xs, hi, (%eq : Gc.Le(1n+l, _); K.le.right(p, l)), {==},
-        +fr => +no => fact.spot(xs, ts, cs, bs, two, b, vs, g, q, s, r, e, w0, l, kn, fr, spot(xs, As.Frees(As.First(l, xs)), le.not(As.Opens(xs), As.Frees(As.First(l, xs)), no))),
-        deal(p, xs, ts, cs, bs, two, b, vs, g, q, s, r, e, w0, 1n+l, hi, Equal.trans(Nat, Nat.add(p, 1n+l), 1n+Nat.add(p, l), hi, K.add.succ(p, l), eq), kn))
+        +fy => +no => fact.spot(fr, xs, ts, cs, bs, two, b, vs, g, q, s, r, e, w0, l, kn, fy, spot(xs, As.Frees(As.First(l, xs)), le.not(As.Opens(xs), As.Frees(As.First(l, xs)), no))),
+        deal(fr, p, xs, ts, cs, bs, two, b, vs, g, q, s, r, e, w0, 1n+l, hi, Equal.trans(Nat, Nat.add(p, 1n+l), 1n+Nat.add(p, l), hi, K.add.succ(p, l), eq), kn))

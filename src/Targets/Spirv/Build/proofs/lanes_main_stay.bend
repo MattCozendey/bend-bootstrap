@@ -109,16 +109,20 @@ def Laws(+t: N.Turn, +d: M.Disp) -> Type:
 def Module(+u: Mm.Buffers, +bs: Mm.Buffers) -> Data:
   {Me.Read(u, 0, 1) == Me.Read(bs, 0, 1) : Maybe<&2, U32>}
 
+# the lanes end in u one after the other too, and u has no marks
+def Ended(+d: M.Disp, +cs: Mm.Buffers, +u: Mm.Buffers) -> Data:
+  Gc.And(Tl.Clean(u), {Mp.Runs(M.Disp.n(d), 0n, d, cs) == Some{u} : Maybe<&2, Mm.Buffers>})
+
 # as Mp.Kept, and the word 1 stays
 def Kept(+t: N.Turn, +d: M.Disp, +bs: Mm.Buffers, +ls: Od.Lanes(), +c: Ln.Code, +r: Nat, +order: List<&2, Nat>) -> Type:
-  Sigma<Mm.Buffers, u => (Od.Done(Nat.mul(M.Disp.n(d), r), c, u, Ds.Run.on{ls, Mm.Buffers.settle(bs)}, order) & (Sigma<U32, e => N.State(M.Turn.next(t, e), u)> & N.Question.now(u, M.Turn.two(t)))) & Module(u, Mm.Buffers.settle(bs))>
+  Sigma<Mm.Buffers, u => (Od.Done(Nat.mul(M.Disp.n(d), r), c, u, Ds.Run.on{ls, Mm.Buffers.settle(bs)}, order) & (Sigma<U32, e => N.State(M.Turn.next(t, e), u)> & N.Question.now(u, M.Turn.two(t)))) & Gc.And(Module(u, Mm.Buffers.settle(bs)), Ended(d, Mm.Buffers.settle(bs), u))>
 
 def closed(+t: N.Turn, +d: M.Disp, +w0: Nat, +bs: Mm.Buffers, +ls: Od.Lanes(), +c: Ln.Code, +r: Nat, +order: List<&2, Nat>, close: M.Close.law(), +w1: Gc.Le(1n, M.Turn.w(t)), g: Mp.Goal(G.Group.shader(), M.Vars(d), M.Disp.k(d), c, r, M.Disp.n(d), ls, Mm.Buffers.settle(bs), order),
   +v: Mm.Buffers, k: {Mp.Runs(M.Disp.n(d), 0n, d, Mm.Buffers.settle(bs)) == Some{v} : Maybe<&2, Mm.Buffers>}, mid: N.Mid(t, M.Turn.w(t), w0, v), one: Module(v, Mm.Buffers.settle(bs))) -> Kept(t, d, bs, ls, c, r, order):
   match g:
     case Tuple{+u, Tuple{+cl, Tuple{+e, done}}}:
       +q : {v == u : Mm.Buffers} = Mp.one.end(v, u, Mp.Runs(M.Disp.n(d), 0n, d, Mm.Buffers.settle(bs)), k, e)
-      (u, ((done, Mp.ended(t, w0, u, cl, close, w1, (%q : N.Mid(t, M.Turn.w(t), w0, _); mid))), (%q : Module(_, Mm.Buffers.settle(bs)); one)))
+      (u, ((done, Mp.ended(t, w0, u, cl, close, w1, (%q : N.Mid(t, M.Turn.w(t), w0, _); mid))), ((%q : Module(_, Mm.Buffers.settle(bs)); one), (cl, e))))
 
 def opened.of(+t: N.Turn, +d: M.Disp, +w0: Nat, +bs: Mm.Buffers, +ls: Od.Lanes(), +c: Ln.Code, +r: Nat, +order: List<&2, Nat>, close: M.Close.law(), +w1: Gc.Le(1n, M.Turn.w(t)), m: M.Starts(d, ls, c, r, Mm.Buffers.settle(bs)), x: Mp.Ends(M.Disp.n(d), 0n, t, d, w0, Mm.Buffers.settle(bs)),
   s: Sigma<&2, &2, D.Deals(), ds => Gc.And(Yes(D.Deals.fine(ds)), Gc.And(Sq.Nobody(M.Disp.n(d), 0n, ds, 0, 1), Stays(M.Disp.n(d), 0n, d, ds, Mm.Buffers.settle(bs))))>) -> Kept(t, d, bs, ls, c, r, order):
