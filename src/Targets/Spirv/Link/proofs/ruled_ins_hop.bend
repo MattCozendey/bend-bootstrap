@@ -177,6 +177,63 @@ def ends.add(w: Nt.Wd, +nr: Ck.Rule, +cl: Own.Cal, +nf: Nat, +k1: Nat, +k2: Nat,
     case Nt.Wd.raw{_}:
       Hsq.steps.add(Iq.Host(nr), k1, k2, c, most)
 
+# LEMMA: deeper than that each step is one of the rule
+def low.deep(+cl: Own.Cal, +d: Nat, +h: Li.Le(1n, Own.Cal.sp(cl)), +g: Li.Le(Nat.add(d, 1n+Own.Cal.sp(cl)), 15n)) -> {Low.is(cl) == False{} : Bool}:
+  Sure.no.true(Low.is(cl), Iq.low.not(Own.Cal.sp(cl), h, K.le.trans(Own.Cal.sp(cl), Nat.add(d, 1n+Own.Cal.sp(cl)), 15n, K.le.trans(Own.Cal.sp(cl), 1n+Own.Cal.sp(cl), Nat.add(d, 1n+Own.Cal.sp(cl)), K.le.succ(Own.Cal.sp(cl), Own.Cal.sp(cl), K.le.refl(Own.Cal.sp(cl))), K.le.right(d, 1n+Own.Cal.sp(cl))), g)))
+
+def ends.deep.at(n: Nat, +nr: Ck.Rule, +cl: Own.Cal, +k: Nat, +c: Md.Cfg, +most: U32, +lo: {Low.is(cl) == False{} : Bool}) -> {Ends.at(n, nr, cl, k, c, most) == Sure.Steps(Iq.Host(nr), k, c, most) : Md.Cfg}:
+  match n:
+    case 0n:
+      {==}
+    case 1n+_:
+      %Equal.sym(Bool, Low.is(cl), False{}, lo) : {Sure.Last(Iq.Host(nr), _, k, c, most) == Sure.Steps(Iq.Host(nr), k, c, most) : Md.Cfg}
+      Sure.last.same(Iq.Forks(nr), nr, False{}, k, c, most)
+
+def ends.deep(w: Nt.Wd, +nr: Ck.Rule, +cl: Own.Cal, +k: Nat, +c: Md.Cfg, +most: U32, +lo: {Low.is(cl) == False{} : Bool}) -> {Ends(w, nr, cl, k, c, most) == Sure.Steps(Iq.Host(nr), k, c, most) : Md.Cfg}:
+  match w:
+    case Nt.Wd.flat{_, +n}:
+      ends.deep.at(n, nr, cl, k, c, most, lo)
+    case Nt.Wd.ptr{_, _, _, _}:
+      {==}
+    case Nt.Wd.ctor{_}:
+      {==}
+    case Nt.Wd.odd{_}:
+      {==}
+    case Nt.Wd.lab{_}:
+      {==}
+    case Nt.Wd.rfl{}:
+      {==}
+    case Nt.Wd.opq{}:
+      {==}
+    case Nt.Wd.nil{}:
+      {==}
+    case Nt.Wd.nat{_}:
+      {==}
+    case Nt.Wd.word{_, _}:
+      {==}
+    case Nt.Wd.u32{_}:
+      {==}
+    case Nt.Wd.fun{_}:
+      {==}
+    case Nt.Wd.exp{_}:
+      {==}
+    case Nt.Wd.none{}:
+      {==}
+    case Nt.Wd.hdr{_, _}:
+      {==}
+    case Nt.Wd.fwd{_}:
+      {==}
+    case Nt.Wd.adr{_}:
+      {==}
+    case Nt.Wd.num{_}:
+      {==}
+    case Nt.Wd.arr{_, _, _, _}:
+      {==}
+    case Nt.Wd.slot{_, _}:
+      {==}
+    case Nt.Wd.raw{_}:
+      {==}
+
 def low.jumps(b: Bool) -> {(b || Bool.not(b)) == True{} : Bool}:
   match b:
     case True{}:

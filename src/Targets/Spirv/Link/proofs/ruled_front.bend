@@ -60,7 +60,7 @@ def front.on(+ru: Qr.Rule, +d: U32, +c: Md.Cfg, +m: Mm.Buffers, +two: U32, +pc: 
   Sp.At(Qr.Step(ru, c, most), m, U32.add(pc, d), fp, alt, sp, two, acc, io):
   (+xl, (+xh, (+yl, (+yh, r)))) = h
   Rm.going(ru, c, left, two, pc, fp, alt, sp, acc, m, U32.add(pc, d), fp, alt, sp, acc, m, b, ts, Sp.grants(io), Sp.inputs(io), Sp.replies(io), most, up, pl,
-    Rm.front(ru, 189, two, pc, fp, alt, sp, acc, 0, d, xl, xh, yl, yh, m, False{}, U32.add(pc, d), fp, alt, sp, acc, d, xl, xh, fp, m, r, Own.does(two, pc, fp, alt, sp, acc, 0, d, xl, xh, yl, yh, m), ({==}, {==}), su, {==}, {==}))
+    Rm.front(ru, 189, two, pc, fp, alt, sp, acc, 0, d, xl, xh, yl, yh, m, False{}, U32.add(pc, d), fp, alt, sp, acc, d, xl, xh, fp, m, r, Own.does(two, pc, fp, alt, sp, acc, 0, d, xl, xh, yl, yh, m), ({==}, {==}), su, {==}, {==}, {==}))
 
 # LEMMA
 def front(+ru: Qr.Rule, +i: Nat, +d: U32, +c: Md.Cfg, +m: Mm.Buffers, +top: Nat, +dp: Nat, +bank: Bool, +two: U32, +pc: U32, +acc: U32, +left: U32, +b: Nat, +ts: List<&2, Sv.Spirv.Round>, +io: Sp.Streams, +most: U32,

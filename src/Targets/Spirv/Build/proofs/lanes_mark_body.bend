@@ -79,7 +79,7 @@ def out(+nr: Ck.Rule, +b: Bool, +ev: I.Env, +cl: H.Cal, +k: Nat, +pg: Nat, +e: B
 
 # LEMMA
 def ran(+nr: Ck.Rule, +b: Bool, +ev: I.Env, +cl: H.Cal, +k: Nat, +pg: Nat, +e: Bm.Entry, +bound: Nat, +r: Nat, +us: Ss.Ws(), +m: Ss.Ws(), +gs: Ss.Ws(), +mc: I.Mch,
-  rd: @+oks: List<&2, Bool> -> Mr.Round(nr, Wa.Num(b), k, pg, Md.Max(I.Env.most(ev)), oks, e, 2n+r, Hoc.run(nr, 3n+r, Qt.Body(b), us, Mr.St(m, gs, pg, Md.Max(I.Env.most(ev)), oks), I.Env.fs(ev))),
+  rd: @+oks: List<&2, Bool> -> Mr.Round(nr, Wa.Num(b), k, pg, Md.Max(I.Env.most(ev)), oks, e, 2n+r, Hoc.run(nr, 3n+r, Qt.Body(b), us, Mr.St(m, gs, pg, Md.Max(I.Env.most(ev)), oks), I.Env.fs(ev))), +lo: {Hq.Low.is(cl) == False{} : Bool},
   h: Hq.ExecOut(nr, bound, 3n+r, ev, cl, Qt.Body(b), us, I.St{m, gs, pg}, mc)) -> Ran(nr, b, ev, cl, k, pg, e, bound, mc):
   match h:
     case Tuple{+oks, Inl{Tuple{_, +ew}}}:
@@ -92,4 +92,5 @@ def ran(+nr: Ck.Rule, +b: Bool, +ev: I.Env, +cl: H.Cal, +k: Nat, +pg: Nat, +e: B
       +ok2 = List.append(&2, Bool, oks, Nil{})
       +e2 = er(Nil{})
       (j, (v, (gg, (hk, (hg, (s3, out(nr, b, ev, cl, k, pg, e, ok2, 2n+r, Hoc.run(nr, 3n+r, Qt.Body(b), us, Mr.St(m, gs, pg, Md.Max(I.Env.most(ev)), ok2), I.Env.fs(ev)), v, gg, Sure.Steps(Iq.Host(nr), j, I.Mch.cfg(mc), I.Env.most(ev)),
-        (%Equal.sym(Nt.Res, Hoc.run(nr, 3n+r, Qt.Body(b), us, Mr.St(m, gs, pg, Md.Max(I.Env.most(ev)), ok2), I.Env.fs(ev)), Nt.Res.ret{w, Nt.State{m2, g2, p2, Md.Max(I.Env.most(ev)), Nil{}}}, e2) : At(nr, _, ev, cl, v, gg, Sure.Steps(Iq.Host(nr), j, I.Mch.cfg(mc), I.Env.most(ev))); th), rd(ok2))))))))
+        (%Equal.sym(Nt.Res, Hoc.run(nr, 3n+r, Qt.Body(b), us, Mr.St(m, gs, pg, Md.Max(I.Env.most(ev)), ok2), I.Env.fs(ev)), Nt.Res.ret{w, Nt.State{m2, g2, p2, Md.Max(I.Env.most(ev)), Nil{}}}, e2) : At(nr, _, ev, cl, v, gg, Sure.Steps(Iq.Host(nr), j, I.Mch.cfg(mc), I.Env.most(ev)));
+          (%Hq.ends.deep(w, nr, cl, j, I.Mch.cfg(mc), I.Env.most(ev), lo) : Hq.There(nr, w, ev, cl, I.St{m2, g2, p2}, v, gg, _); th)), rd(ok2))))))))
