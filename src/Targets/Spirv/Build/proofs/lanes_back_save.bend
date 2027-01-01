@@ -1,7 +1,7 @@
 # The save of a lane that has turns again
 # =======================================
 #
-# After the pass the memory c1 has the word 1 at the link 17 of the lane, and u has the 4 there that says it leaves; the other words are the same. La.Left.code is the save, and then the 4 comes back. LEMMA saves: it runs, and its end is as u, but for the words
+# After the pass the memory c1 has the word 1 at the link 17 of the lane, and u has the 4 there that says it leaves; the other words are the same. La.Left.save is the save, and then the 4 comes back. LEMMA saves: it runs, and its end is as u, but for the words
 # of ./lanes_ready_slice.bend. So the state between two lanes that holds at u holds there.
 
 import Base
@@ -263,7 +263,7 @@ def vars.same(+two: Nat, +zs: Xs(), +v: Bs(), +no: Not(So.Asks(zs))) -> {So.Out.
   {==}
 
 def Saves(+g: N.Prog, +k: Nat, +cl: S.Cells, +zs: Xs(), +u: Bs(), +c1: Bs()) -> Data:
-  Hp.Ex(Me.St, y => Gc.And({La.Does(La.Left.code(), Gr.U(1n+k), Me.St{zs, c1}) == Some{y} : Ms()}, Gc.And(Mv.Moved(N.Prog.two(g), 1n+k, T.D(zs, G.Ready()), u, C.St.bs(y)), F.Keep(g, k, cl, u, C.St.bs(y)))))
+  Hp.Ex(Bs(), y => Gc.And({La.Does(La.Left.save(), Gr.U(1n+k), Me.St{zs, c1}) == Some{Me.St{zs, y}} : Ms()}, Gc.And(Mv.Moved(N.Prog.two(g), 1n+k, T.D(zs, G.Ready()), u, y), F.Keep(g, k, cl, u, y))))
 
 def seen(+two: Nat, +l: Nat, +zs: Xs(), +o: Bs(), +w: Bs(), h: V.Sees(zs, o, w, Ko.Start(l, two), Ko.Size(two))) -> S.View.of(w, l, two, o):
   match h:
@@ -284,13 +284,13 @@ def end(+g: N.Prog, +k: Nat, +cl: S.Cells, +zs: Xs(), +u: Bs(), +c1: Bs(), +v: B
       +x = With(two, 4, o)
       +vx = {seen(two, l, zs, x, w, se) : S.View.of(w, l, two, x)}
       +s4 = {sim(two, v, o, i, i2, l4, sm) : Ws.Sim(two, v, x)}
-      +e = {Pa.does.seq(La.Save.code(), Four(), Gr.U(l), zs, c1, zs, w1, zs, w, e1, e2) : {La.Does(La.Left.code(), Gr.U(l), Me.St{zs, c1}) == Some{Me.St{zs, w}} : Ms()}}
+      +e = {Pa.does.seq(La.Save.code(), Four(), Gr.U(l), zs, c1, zs, w1, zs, w, e1, e2) : {La.Does(La.Left.save(), Gr.U(l), Me.St{zs, c1}) == Some{Me.St{zs, w}} : Ms()}}
       +j = {Gr.nat(Sl.Slice.links(two), 17n) : {Gr.U(Nat.add(Sl.Slice.links(two), 17n)) == Gt.Lk17(two) : U32}}
       +u4 = {(%j : {Me.Read(u, 0, U32.add(Ko.Start(l, two), _)) == Some{4} : Mu()}; Equal.trans(Mu(), Me.Read(u, 0, U32.add(Ko.Start(l, two), Gr.U(Nat.add(Sl.Slice.links(two), 17n)))), Me.Read(v, 0, Gr.U(Nat.add(Sl.Slice.links(two), 17n))), Some{4},
         Equal.sym(Mu(), Me.Read(v, 0, Gr.U(Nat.add(Sl.Slice.links(two), 17n))), Me.Read(u, 0, U32.add(Ko.Start(l, two), Gr.U(Nat.add(Sl.Slice.links(two), 17n)))), Kb.in.view(v, u, l, two, Nat.add(Sl.Slice.links(two), 17n), K.le.lt(Nat.add(Sl.Slice.links(two), 17n), Sl.Slice.size(two), Sl.link.word(two, 17n, {==})), vu)),
           (%Equal.sym(U32, Gr.U(Nat.add(Sl.Slice.links(two), 17n)), Gt.Lk17(two), j) : {Me.Read(v, 0, _) == Some{4} : Mu()}; l4))) : {Me.Read(u, 0, L17(two, l)) == Some{4} : Mu()}}
       +zn = Re.Zones(g, l, cl, Nil{}, Nil{}, Nil{})
-      (Me.St{zs, w}, (e, ((v, (x, ((vu, vx), (s4, link(two, 4, o, 103n, T.D(zs, G.Ready()), ro, i2, {==}, {==}, lo))))), (u, (w, (like(zn, two, l, u, c1, w1, w, {==}, f, u4, real(two, l, Gr.U(l), zs, w1, w, hb, hr, e2), Pu.sizes(G.Group.slice(La.Left.code()), 0, Gr.U(l), 0, zs, c1, zs, w, e),
+      (w, (e, ((v, (x, ((vu, vx), (s4, link(two, 4, o, 103n, T.D(zs, G.Ready()), ro, i2, {==}, {==}, lo))))), (u, (w, (like(zn, two, l, u, c1, w1, w, {==}, f, u4, real(two, l, Gr.U(l), zs, w1, w, hb, hr, e2), Pu.sizes(G.Group.slice(La.Left.save()), 0, Gr.U(l), 0, zs, c1, zs, w, e),
         Sv.shared.then(u, v, w, back(v, u, shared.of(two, l, u, v, vu)), Sv.shared.then(v, x, w, back(x, v, K.p2.snd(Ws.Words(Sl.Slice.size(two), Sl.Slice.links(two), v, x), Sc.Shared.same(x, v), s4)), shared.of(two, l, w, x, vx))), pa), (Pl.from.none(zn, u), Pl.from.none(zn, w))))))))
 
 def saved(+g: N.Prog, +k: Nat, +cl: S.Cells, +zs: Xs(), +u: Bs(), +c1: Bs(), +v: Bs(), +hl: Gc.Le(2n+k, 64n), +ro: Re.Room(N.Prog.two(g)), +vu: S.View.of(u, 1n+k, N.Prog.two(g), v), +l4: S.Link.is(v, N.Prog.two(g), 17, 4), +pa: Passed(N.Prog.two(g), 1n+k, u, c1), +i: At17(N.Prog.two(g), v), +f: {Nm.fits(Nu.n30(), Ko.Size(N.Prog.two(g))) == True{} : Bool}, +s1: S.Control.is(With(N.Prog.two(g), 1, v), 0, 0), +se: V.Sees(zs, With(N.Prog.two(g), 1, v), c1, Ko.Start(1n+k, N.Prog.two(g)), Ko.Size(N.Prog.two(g))),
