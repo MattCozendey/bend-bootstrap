@@ -89,6 +89,7 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           git worktree add --detach "$RUNNER_TEMP/base" "$BASE"
+          git -C bend archive "$(git rev-parse "$BASE:bend")" | tar -x -C "$RUNNER_TEMP/base/bend"
           judge="$RUNNER_TEMP/base"
           [ -f "$judge/tools/laws.ts" ] || judge=$PWD
           TODAY=$PWD bun "$judge/tools/laws.ts" "$BASE" "$RUNNER_TEMP/laws"
