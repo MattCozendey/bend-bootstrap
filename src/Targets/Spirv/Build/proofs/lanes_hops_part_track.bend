@@ -23,6 +23,7 @@ import ../../Machine/proofs/host/more.bend as Mo
 import ../../Machine/proofs/host/rule.bend as Qr
 import ../../Machine/proofs/host/sure.bend as Su
 import ../../Machine/proofs/run.bend as R
+import ../../Machine/proofs/together.bend as T
 import ../../Machine/proofs/wait.bend as Wa
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/impl.bend as Sh
@@ -49,14 +50,10 @@ def Lows() -> Data:
 # What the walk does not say yet
 # ------------------------------
 
-# the turn made a frame, so the memory has the word of its flags
-def Made(+ws: Tr.Vs(), +m: Mm.Buffers) -> Bool:
-  Mo.Then(Mo.Op.is(ws, Ma.Op.new{}) && Mo.Is(Me.Exp.eval(G.IsFrame(Ma.V(Ma.RH())), 0, ws, m), 1), Maybe.is_some(&2, U32, Me.Exp.eval(G.Flags(Ma.V(Ma.RL())), 0, ws, m)))
-
 def Made.end(e: R.End()) -> Bool:
   match e:
     case Some{Me.St{+ws, +m}}:
-      Made(ws, m)
+      Mo.Made(ws, m)
     case None{}:
       True{}
 
@@ -78,7 +75,7 @@ def All.made(n: Nat, +c: Md.Cfg, +most: U32) -> Data:
     case 1n+p:
       Gc.And(Made.at(c, most), All.made(p, Mk.Step(c, most), most))
 
-# LAW, open, STATE: no clause of Turn.more says it. With Made in Turn.more of ../../Machine/proofs/host/more.bend it is a part of More.at of each step
+# of each step of a path
 def Made.law() -> Type:
   @+n: Nat -> @+ev: I.Env -> @+q: Ck.Rule -> @+ak: Mo.Asks -> @+a: Wk.Aim -> @+x: Ho.Spot -> @+b: Nt.Ins -> @+c: Md.Cfg -> Hl.Path(ev, q, ak, a, x, b, n, c) -> All.made(n, c, I.Env.most(ev))
 
@@ -209,11 +206,11 @@ def fork.by(+ws: Tr.Vs(), +m: Mm.Buffers, +u: Mm.Buffers, +q: Qr.Rule, h: Yes(Qr
       %Pu.fork.same(Me.Exp.eval(N.Turn.forks(), 0, ws, m)) : Yes(Bool.or(Bool.not(_), Qr.Low.has(q, Me.At(U32, ws, Ma.RL(), 0))))
       h
 
-def fork.fine(+ws: Tr.Vs(), +m: Mm.Buffers, +u: Mm.Buffers, +q: Qr.Rule, +mk: Yes(Made(ws, m)), +lo: N.Longer(m, u, 1), h: Yes(Qr.Vars.fine(q, ws, m))) -> Yes(Bool.or(Bool.not(N.Turn.is_fork(Me.Exp.eval(N.Turn.forks(), 0, ws, u))), Qr.Low.has(q, Me.At(U32, ws, Ma.RL(), 0)))):
+def fork.fine(+ws: Tr.Vs(), +m: Mm.Buffers, +u: Mm.Buffers, +q: Qr.Rule, +mk: Yes(Mo.Made(ws, m)), +lo: N.Longer(m, u, 1), h: Yes(Qr.Vars.fine(q, ws, m))) -> Yes(Bool.or(Bool.not(N.Turn.is_fork(Me.Exp.eval(N.Turn.forks(), 0, ws, u))), Qr.Low.has(q, Me.At(U32, ws, Ma.RL(), 0)))):
   fork.by(ws, m, u, q, h, both.flags(Me.At(U32, ws, Ma.Code(), 0), Sort(ws, m), Flags(ws, m), Flags(ws, u), mk, reads(ws, m, u, lo, Me.Exp.eval(Ma.Add(Ma.Shr(Ma.V(Ma.RL()), 2), Ma.K(1)), 0, ws, m))))
 
 def kept.at(+fs: Lows(), +zo: Ck.Rule, +hop: Bool, +us: Tr.Vs(), +m: Mm.Buffers, +b: Nat, +r: Md.Rest, +most: U32, +ws: Tr.Vs(), +m2: Mm.Buffers, +u: Mm.Buffers, +h1: S.Vars.has(us, Ma.Run(), 1), +mk: {Mk.Cfg.mark(Md.Cfg.on{us, m, 1n+b, r}) == False{} : Bool},
-  +e: {Mk.Step(Md.Cfg.on{us, m, 1n+b, r}, most) == Su.Shut(Su.Short(us, most), Md.Cfg.on{ws, m2, b, r}) : Md.Cfg}, +k: Yes(Kt.Step.kept(Qr.Rule{fs, zo, hop}, Md.Cfg.on{us, m, 1n+b, r}, most)), +ma: Yes(Made(ws, m2)), +lo: N.Longer(m2, u, 1)) -> Ho.Forked(fs, N.Turn.half(ws, u)):
+  +e: {Mk.Step(Md.Cfg.on{us, m, 1n+b, r}, most) == Su.Shut(Su.Short(us, most), Md.Cfg.on{ws, m2, b, r}) : Md.Cfg}, +k: Yes(Kt.Step.kept(Qr.Rule{fs, zo, hop}, Md.Cfg.on{us, m, 1n+b, r}, most)), +ma: Yes(Mo.Made(ws, m2)), +lo: N.Longer(m2, u, 1)) -> Ho.Forked(fs, N.Turn.half(ws, u)):
   +q = {Qr.Rule{fs, zo, hop} : Qr.Rule}
   +d = Su.Step(Md.Cfg.on{us, m, 1n+b, r}, most)
   +vs = F.Full(us, most)
@@ -228,12 +225,12 @@ def kept.at(+fs: Lows(), +zo: Ck.Rule, +hop: Bool, +us: Tr.Vs(), +m: Mm.Buffers,
 def Did(+fs: Lows(), +a: Tr.Act, +two: Nat, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers) -> Data:
   Hp.Ex(N.Halfs(), gs => Gc.And(Tr.Step(a, two, d, v, d1, u, gs), Ho.Forked(fs, gs)))
 
-def made.of(+us: Tr.Vs(), +m: Mm.Buffers, +b: Nat, +r: Md.Rest, +most: U32, +ws: Tr.Vs(), +m2: Mm.Buffers, +h1: S.Vars.has(us, Ma.Run(), 1), +mk: {Mk.Cfg.mark(Md.Cfg.on{us, m, b, r}) == False{} : Bool}, +run: {R.Run(Ma.Turn(), 0, 0, F.Full(us, most), F.Sees(us, m, r, most)) == Some{Me.St{ws, m2}} : R.End()}, h: Made.at(Md.Cfg.on{us, m, b, r}, most)) -> Yes(Made(ws, m2)):
+def made.of(+us: Tr.Vs(), +m: Mm.Buffers, +b: Nat, +r: Md.Rest, +most: U32, +ws: Tr.Vs(), +m2: Mm.Buffers, +h1: S.Vars.has(us, Ma.Run(), 1), +mk: {Mk.Cfg.mark(Md.Cfg.on{us, m, b, r}) == False{} : Bool}, +run: {R.Run(Ma.Turn(), 0, 0, F.Full(us, most), F.Sees(us, m, r, most)) == Some{Me.St{ws, m2}} : R.End()}, h: Made.at(Md.Cfg.on{us, m, b, r}, most)) -> Yes(Mo.Made(ws, m2)):
   match h:
     case Inl{+e}:
-      K.ff(Yes(Made(ws, m2)), (%mk : {_ == True{} : Bool}; e))
+      K.ff(Yes(Mo.Made(ws, m2)), (%mk : {_ == True{} : Bool}; e))
     case Inr{Inl{+e}}:
-      K.ff(Yes(Made(ws, m2)), (%K.some.inj(U32, 1, 0, (%h1 : {_ == Some{0} : Maybe<&2, U32>}; e)) : {U32.is_eq(_, 1) == True{} : Bool}; {==}))
+      K.ff(Yes(Mo.Made(ws, m2)), (%K.some.inj(U32, 1, 0, (%h1 : {_ == Some{0} : Maybe<&2, U32>}; e)) : {U32.is_eq(_, 1) == True{} : Bool}; {==}))
     case Inr{Inr{+e}}:
       (%run : Yes(Made.end(_)); e)
 
@@ -307,6 +304,57 @@ def front.step(+two: Nat, +most: U32, +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +d1
 def end(+fs: Lows(), +two: Nat, +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, e: {d2 == d : S.Cpu}, f: {w == v : Mm.Buffers}) -> Goal(fs, Nil{}, two, d, v, d2, w):
   (Nil{}, ((e, (f, {==})), no.fork(fs)))
 
+# The clause comes from Turn.more
+# ------------------------------
+
+def ends(e: R.End(), +a: Mo.Asks, +vs: Tr.Vs(), +u: Mm.Buffers, h: {Mo.Ask.end(e, a, vs, u) == True{} : Bool}) -> {Made.end(e) == True{} : Bool}:
+  match e:
+    case None{}:
+      {==}
+    case Some{Me.St{+ws, +m}}:
+      K.and.r(Mo.Ask(a, vs, u, ws, T.Code.touches(Ma.Turn(), 0, 0, 0, vs, u)), Mo.Made(ws, m), h)
+
+def more(inside: Bool, +ak: Mo.Asks, +us: Tr.Vs(), +m: Mm.Buffers, h: Hm.Turn.more(inside, ak, us, m)) -> {Mo.Turn.more(ak, us, m) == True{} : Bool}:
+  match inside h:
+    case True{} Tuple{a, _}:
+      a
+    case False{} a:
+      a
+
+def does(inside: Bool, +ak: Mo.Asks, +us: Tr.Vs(), +m: Mm.Buffers, +most: U32, h: Hm.Turn.does(inside, ak, us, m, most)) -> Hm.Turn.more(inside, ak, us, m):
+  (a, _) = h
+  a
+
+def at(+inside: Bool, +ak: Mo.Asks, c: Md.Cfg, +most: U32, h: Hm.More.at(inside, ak, c, most)) -> Made.at(c, most):
+  match c h:
+    case Md.Cfg.on{_, _, _, _} Inl{a}:
+      Inl{a}
+    case Md.Cfg.on{_, _, _, _} Inr{Inl{a}}:
+      Inr{Inl{a}}
+    case Md.Cfg.on{+us, +m, +b, +r} Inr{Inr{a}}:
+      Inr{Inr{ends(R.Run(Ma.Turn(), 0, 0, F.Full(us, most), F.Sees(us, m, r, most)), ak, F.Full(us, most), F.Sees(us, m, r, most), more(inside, ak, F.Full(us, most), F.Sees(us, m, r, most), does(inside, ak, F.Full(us, most), F.Sees(us, m, r, most), most, a)))}}
+    case Md.Cfg.bad{} _:
+      Unit{}
+    case Md.Cfg.end{_} _:
+      Unit{}
+
+def path(n: Nat, +ak: Mo.Asks, +nr: Ck.Rule, +a: Wk.Aim, +ev: I.Env, +nf: Nat, +f0: Nt.Fn, +b: Nt.Ins, +us: List<&2, Nt.Wd>, +st: I.St, +oks: List<&2, Bool>, +c: Md.Cfg, h: Hm.Path(n, ak, nr, a, ev, nf, f0, b, us, st, oks, c)) -> All.made(n, c, I.Env.most(ev)):
+  match n h:
+    case 0n _:
+      Unit{}
+    case 1n+(+m) Inl{Tuple{Tuple{_, +mo}, +h1}}:
+      (at(True{}, ak, c, I.Env.most(ev), mo), path(m, ak, nr, a, ev, nf, f0, b, us, st, oks, Mk.Step(c, I.Env.most(ev)), h1))
+    case 1n+(+m) Inr{Tuple{+p, Tuple{_, Tuple{+g, Tuple{+vs, Tuple{+t, Tuple{+oks2, Tuple{+b2, Tuple{Tuple{_, +mo}, +h1}}}}}}}}}:
+      (at(False{}, ak, c, I.Env.most(ev), mo), path(m, ak, nr, a, ev, p, g, b2, vs, t, oks2, Mk.Step(c, I.Env.most(ev)), h1))
+
+def of.spot(+n: Nat, +ev: I.Env, +q: Ck.Rule, +ak: Mo.Asks, +a: Wk.Aim, x: Ho.Spot, +b: Nt.Ins, +c: Md.Cfg, h: Hl.Path(ev, q, ak, a, x, b, n, c)) -> All.made(n, c, I.Env.most(ev)):
+  match x:
+    case Ho.Spot{+nf, +f, +us, +st, +oks}:
+      path(n, ak, q, a, ev, nf, f, b, us, st, oks, c, h)
+
+def made() -> Made.law():
+  +n => +ev => +q => +ak => +a => +x => +b => +c => h => of.spot(n, ev, q, ak, a, x, b, c, h)
+
 # the path of the lane's step: it keeps one of the two rules, and the path goes on
 def Keeps(+nr: Ck.Rule, +c: Md.Cfg, +most: U32) -> Data:
   Hp.Ex(Bool, hop => Yes(Kt.Step.kept(Qr.Rule{Iq.Forks(nr), nr, hop}, c, most)))
@@ -360,5 +408,5 @@ def joined(+ev: I.Env, +q: Ck.Rule, +ak: Mo.Asks, +a: Wk.Aim, +x: Ho.Spot, +b: N
   walk(ss, q, Hq.Two(ev), I.Env.most(ev), False{}, la, c, d, v, Mk.Steps(n, c, I.Env.most(ev)), d2, w, (%Equal.sym(Nat, F.Model.steps(ss), n, e2) : all(_, q, c, I.Env.most(ev)); spot(ev, q, ak, a, x, b, n, c, pa)), (%Equal.sym(Nat, F.Model.steps(ss), n, e2) : All.made(_, c, I.Env.most(ev)); made(n)(ev)(q)(ak)(a)(x)(b)(c)(pa)), par)
 
 # LAW
-def track(made: Made.law()) -> Hl.Track.law():
-  +ev => +q => +ak => +a => +x => +b => +n => +bs => +c => +d => +v => +d2 => +w => j => _ => joined(ev, q, ak, a, x, b, n, bs, c, d, v, d2, w, j, made)
+def track() -> Hl.Track.law():
+  +ev => +q => +ak => +a => +x => +b => +n => +bs => +c => +d => +v => +d2 => +w => j => _ => joined(ev, q, ak, a, x, b, n, bs, c, d, v, d2, w, j, made())
