@@ -157,39 +157,67 @@ def Len(+xs: Xs()) -> Nat:
 
 # The frame of an offer waits where a block of the program ends, so its function is one of the program, which the module has
 def Place.law() -> Type:
-  @+q: Ss.Fix -> @+pb: S.Blocks() -> @+n: Lr.Nums -> @+y: Rt.Layout -> @+top: Nat -> @+two: Nat -> @+ms: Lw.Marks() -> @+ds: Mm.Buffers -> Pr.Loaded(q, pb, n, y, top, two, ms, ds) -> @+o: S.Offer -> Ts.Fine(pb, o) -> Dl.Placed(n, o)
+  @+q: Ss.Fix -> @+pb: S.Blocks() -> @+n: Lr.Nums -> @+y: Rt.Layout -> @+top: Nat -> @+two: Nat -> @+ms: Lw.Marks() -> @+ds: Mm.Buffers -> Pr.Loaded(q, pb, n, y, top, two, ms, ds) -> @+o: S.Offer -> S.Offer.fine(pb, o) -> Dl.Placed(n, o)
 
-def fine.of(k: Nat, +pb: S.Blocks(), +s: Fl.Step, +o: S.Offer, h: Lve.Is.real(k, pb, s, o)) -> Ts.Fine(pb, o):
-  match k:
-    case 0n:
-      (a, _) = h
-      a
-    case 1n+(+m):
-      (a, _) = h
-      a
+# the offer of the own work of the task
+def Own.fine(own: Maybe<&2, S.Own>, +pb: S.Blocks()) -> Data:
+  match own:
+    case None{}:
+      Unit
+    case Some{S.Own{_, +o, _}}:
+      S.Offer.fine(pb, o)
 
-def real.fine(+pb: S.Blocks(), +s: Fl.Step, +o: S.Offer, h: Lve.Real(pb, s, o)) -> Ts.Fine(pb, o):
-  (+k, a) = h
-  fine.of(k, pb, s, o, a)
+def Task.own(t: S.Task, +pb: S.Blocks()) -> Data:
+  match t:
+    case S.Task{own, _, _, _}:
+      Own.fine(own, pb)
 
-def real.in(ts: List<&2, S.Task>, +u: S.Task, +pb: S.Blocks(), +s: Fl.Step, h: N.Owns.real(ts, pb, s), i: N.Task.in(ts, u)) -> Of.Task.real(pb, s, u):
+def Offs(ts: List<&2, S.Task>, +pb: S.Blocks()) -> Data:
+  match ts:
+    case Nil{}:
+      Unit
+    case Con{t, rest}:
+      Gc.And(Task.own(t, pb), Offs(rest, pb))
+
+def own.of(+pb: S.Blocks(), +s: Fl.Step, own: Maybe<&2, S.Own>, +p: S.Point, c: S.Task.comes(pb, s, own, p)) -> Own.fine(own, pb) & S.Task.comes(pb, s, own, p):
+  match own c:
+    case None{} c0:
+      (Unit{}, c0)
+    case Some{S.Own{+w, +o, +fs}} Inl{Tuple{+b, e}}:
+      (Inr{b}, Inl{(b, e)})
+    case Some{S.Own{+w, +o, +fs}} Inr{Tuple{+f, r}}:
+      (Inl{f}, Inr{(f, r)})
+
+def offs.con(+t: S.Task, +rest: List<&2, S.Task>, +pb: S.Blocks(), +s: Fl.Step, a: Task.own(t, pb) & S.Task.fine(pb, s, t), b: Offs(rest, pb) & S.Tasks.fine(rest, pb, s)) -> Offs(Con{t, rest}, pb) & S.Tasks.fine(Con{t, rest}, pb, s):
+  (a1, a2) = a
+  (b1, b2) = b
+  ((a1, b1), (a2, b2))
+
+def task.back(+own: Maybe<&2, S.Own>, +hd: S.Hand, +p: S.Point, +es: List<&2, S.Entry>, +pb: S.Blocks(), +s: Fl.Step, c: Own.fine(own, pb) & S.Task.comes(pb, s, own, p), r: S.Point.suits(pb, p, hd) & S.Entries.fine(es, pb, S.Task.start(pb, s, own), p, S.Own.depth(own))) ->
+  Own.fine(own, pb) & S.Task.fine(pb, s, S.Task{own, hd, p, es}):
+  (a, b) = c
+  (a, (b, r))
+
+def task.of(t: S.Task, +pb: S.Blocks(), +s: Fl.Step, h: S.Task.fine(pb, s, t)) -> Task.own(t, pb) & S.Task.fine(pb, s, t):
+  match t h:
+    case S.Task{+own, +hd, +p, +es} Tuple{c, r}:
+      task.back(own, hd, p, es, pb, s, own.of(pb, s, own, p, c), r)
+
+def offs(ts: List<&2, S.Task>, +pb: S.Blocks(), +s: Fl.Step, h: S.Tasks.fine(ts, pb, s)) -> Offs(ts, pb) & S.Tasks.fine(ts, pb, s):
+  match ts h:
+    case Nil{} h0:
+      (Unit{}, h0)
+    case Con{+t, +rest} Tuple{a, b}:
+      offs.con(t, rest, pb, s, task.of(t, pb, s, a), offs(rest, pb, s, b))
+
+def owned(ts: List<&2, S.Task>, +id: Nat, +o: S.Offer, +fs: S.Frames(), +l: Nat, +pb: S.Blocks(), h: Offs(ts, pb), i: N.Task.in(ts, S.Task.new(id, o, fs, l))) -> S.Offer.fine(pb, o):
   match ts h i:
     case Nil{} _ z:
-      Empty.absurd(Of.Task.real(pb, s, u), z)
+      Empty.absurd(S.Offer.fine(pb, o), z)
     case Con{+x, +rest} Tuple{+a, _} Inl{+e}:
-      %e : Of.Task.real(pb, s, _)
-      a
+      (%e : Task.own(_, pb); a)
     case Con{+x, +rest} Tuple{_, r} Inr{t}:
-      real.in(rest, u, pb, s, r, t)
-
-def owned(+pb: S.Blocks(), +s: Fl.Step, +id: Nat, +o: S.Offer, +fs: S.Frames(), +l: Nat, h: Of.Task.real(pb, s, S.Task.new(id, o, fs, l))) -> Ts.Fine(pb, o):
-  (a, _) = h
-  real.fine(pb, s, o, a)
-
-def owns.of(a: S.All, +pb: S.Blocks(), +s: Fl.Step, h: N.All.real(a, pb, s)) -> N.Owns.real(N.All.tasks(a), pb, s):
-  match a h:
-    case S.All{+ts, _, _} Tuple{x, _}:
-      x
+      owned(rest, id, o, fs, l, pb, r, t)
 
 # The machine and the program
 # ---------------------------
@@ -403,7 +431,7 @@ def first.not(-Q: Type, d: Mn2.Disp, +two: Nat, +w: Nat, +vs: Xs(), +bs: Mm.Buff
 def Real(t: N.Turn, +a: S.All) -> Data:
   match t:
     case N.Turn{+g, _, +s, _, _, _}:
-      N.All.real(a, N.Prog.blocks(g), s)
+      Offs(N.All.tasks(a), N.Prog.blocks(g))
 
 # all of Decides, but for what the tasks mean
 def Seen(+h: La.Here, +x: Me.St) -> Data:
@@ -411,10 +439,23 @@ def Seen(+h: La.Here, +x: Me.St) -> Data:
     Gc.And(Mn2.Fits(La.Here.d(h), La.Here.two(h), Mn2.Turn.w(La.Here.t(h)), C.St.bs(x)), Mn2.Ready(La.Here.l(h), La.Here.two(h), C.St.bs(x))))))))),
     Gc.And(Real(La.Here.t(h), La.Here.a(h)), Hp.Ex(Me.St, y => Gc.And({La.Does(La.Kept.code(), La.Here.n(h), x) == Some{y} : Maybe<&2, Me.St>}, Gc.And(N.Within.far(Some{La.Here.j(h)}, La.Here.t(h), La.Here.l(h), La.Here.w0(h), La.Here.a(h), C.St.bs(y)), Gc.And(We.Near(La.Here.most(h), La.Here.j(h)), La.Since(h, C.St.bs(y))))))))
 
+def all.back(+ts: List<&2, S.Task>, +ss: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +pb: S.Blocks(), +s: Fl.Step, h: Offs(ts, pb) & S.Tasks.fine(ts, pb, s), r: S.Said.fine(ss, pb) & S.All.once(S.All{ts, ss, ck}) & S.Named.agree(S.Tasks.named(ts, S.Saids.named(ss))) & S.Check.comes(pb, s, ck)) -> Offs(ts, pb) & S.All.fine(pb, s, S.All{ts, ss, ck}):
+  (a, b) = h
+  (a, (b, r))
+
+def all.of(a: S.All, +pb: S.Blocks(), +s: Fl.Step, h: S.All.fine(pb, s, a)) -> Offs(N.All.tasks(a), pb) & S.All.fine(pb, s, a):
+  match a h:
+    case S.All{+ts, +ss, +ck} Tuple{b, r}:
+      all.back(ts, ss, ck, pb, s, offs(ts, pb, s, b), r)
+
+def real.back(+a: S.All, +pb: S.Blocks(), +s: Fl.Step, h: Offs(N.All.tasks(a), pb) & S.All.fine(pb, s, a), rr: N.All.real(a, pb, s)) -> Offs(N.All.tasks(a), pb) & (S.All.fine(pb, s, a) & N.All.real(a, pb, s)):
+  (o, f) = h
+  (o, (f, rr))
+
 def real.of(t: N.Turn, +a: S.All, m: N.Means(t, a)) -> Real(t, a) & N.Means(t, a):
   match t m:
     case N.Turn{+g, +q, +s, +r, +e, +w} Tuple{f, +rr}:
-      (rr, (f, rr))
+      real.back(a, N.Prog.blocks(g), s, all.of(a, N.Prog.blocks(g), s, f), rr)
 
 def both.of(+h: La.Here, +x: Me.St, +a: Gc.And(Gc.And(La.Var(x, G.Stage(), 9), Gc.And(La.Var(x, Ma.Run(), 1), La.Fresh(h, x))), Gc.And(La.Known(h, x), Gc.And(La.Loaded(h, x), Gc.And(La.Boarded(h, x), Gc.And(La.Echoed(h, x), Gc.And(N.Lane.link(C.St.bs(x), La.Here.two(h), La.Here.l(h), G.At.epoch(), La.Turn.e(La.Here.t(h))),
     Gc.And(Mn2.Fits(La.Here.d(h), La.Here.two(h), Mn2.Turn.w(La.Here.t(h)), C.St.bs(x)), Mn2.Ready(La.Here.l(h), La.Here.two(h), C.St.bs(x))))))))), +y: Me.St, +e: {La.Does(La.Kept.code(), La.Here.n(h), x) == Some{y} : Maybe<&2, Me.St>}, +w: Gc.And(N.Within.far(Some{La.Here.j(h)}, La.Here.t(h), La.Here.l(h), La.Here.w0(h), La.Here.a(h), C.St.bs(y)), Gc.And(We.Near(La.Here.most(h), La.Here.j(h)), La.Since(h, C.St.bs(y)))),
@@ -436,7 +477,7 @@ def other(+pb: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms
     case Tuple{Tuple{Tuple{+hs, Tuple{+rn, Tuple{_, Tuple{_, +zs}}}}, Tuple{Tuple{+hf, Tuple{+hw, Tuple{+bk, Tuple{_, +ln}}}}, Tuple{_, Tuple{+bo, Tuple{_, Tuple{+lk, Tuple{+ft, _}}}}}}}, Tuple{+rl, Tuple{Me.St{+ws, +ds}, Tuple{+dk, Tuple{Tuple{Tuple{+st, _}, Tuple{+h0, Tuple{_, Tuple{+pl, Tuple{_, Tuple{_, Tuple{+ey, _}}}}}}}, _}}}}}:
       +gv = {Gv.given(d, two, w, bs, ft) : Gv.Given(two, w, bs)}
       core(pb, n, y, top, two, ms, q, s, r, e, w, i, d, w0, a, j, vs, bs, ws, ds, lw, h0, sy, dk, ((hs, rn), ((hf, hw), ((bk, ln), zs))), gv, gv, lk, read.of(pb, n, y, top, two, ms, q, s, r, e, w, i, d, w0, most, a, j, b0, vs, bs, sy, bo), fits(d, two, w, bs, ft), program(q, pb, n, y, top, two, ms, ds, pl), ey, st,
-        +id => +o => +fs => +in => place(q)(pb)(n)(y)(top)(two)(ms)(ds)(pl)(o)(owned(pb, s, id, o, fs, 1n+i, real.in(N.All.tasks(a), S.Task.new(id, o, fs, 1n+i), pb, s, owns.of(a, pb, s, rl), in))))
+        +id => +o => +fs => +in => place(q)(pb)(n)(y)(top)(two)(ms)(ds)(pl)(o)(owned(N.All.tasks(a), id, o, fs, 1n+i, pb, rl, in)))
 
 def none(+pb: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +d: Mn2.Disp, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +b0: Mm.Buffers, +vs: Xs(), +bs: Mm.Buffers, sy: Wy.Says(Gr.U(0n), Me.St{vs, bs}), h: Seen(La.Here{N.Turn{N.Prog{pb, n, y, top, two, ms}, q, s, r, e, w}, d, 0n, w0, most, a, j, b0}, Me.St{vs, bs}), -Q: Type) -> Q:
   match sy h:
