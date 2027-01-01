@@ -294,22 +294,22 @@ def freshes(xs: Nats(), +ys: Nats(), +t: N.Turn, +o: Nat, +owns: Nats(), +less: 
 # What a lane says a second time
 # ------------------------------
 
-def Said.first(+t: N.Turn, +o: Nat, +bs: Mm.Buffers, +ts: Tasks(), +id: Nat, +x: U32) -> Data:
-  Gc.And({x == 3 : U32}, Gc.Alt(No(N.Tasks.open(ts), id), N.Taken(t, o, bs, id)))
+def Said.first(+t: N.Turn, +o: Nat, +bs: Mm.Buffers, +ts: Tasks(), +said: Nats(), +id: Nat, +x: U32) -> Data:
+  Gc.And(Gc.And({x == 3 : U32}, S.Yes(Bool.not(S.Nats.has(said, id)))), Gc.Alt(No(N.Tasks.open(ts), id), N.Taken(t, o, bs, id)))
 
-def Said.next(+ts: Tasks(), +said: Nats(), +id: Nat) -> Data:
-  Gc.Alt(S.Yes(S.Nats.has(said, id)), No(S.Tasks.wants(ts), id))
+def Said.next(+ts: Tasks(), +said: Nats(), +id: Nat, +x: U32) -> Data:
+  Gc.And({x == 2 : U32}, Gc.Alt(S.Yes(S.Nats.has(said, id)), No(S.Tasks.wants(ts), id)))
 
-def tells(+t: N.Turn, +o: Nat, +bs: Mm.Buffers, +ts: Tasks(), +us: Tasks(), +said: Nats(), +id: Nat, +x: U32, +f: Few(ts, us), h: Gc.Alt(Said.first(t, o, bs, ts, id, x), Said.next(ts, said, id))) -> Gc.Alt(Said.first(t, o, bs, us, id, x), Said.next(us, said, id)):
+def tells(+t: N.Turn, +o: Nat, +bs: Mm.Buffers, +ts: Tasks(), +us: Tasks(), +said: Nats(), +id: Nat, +x: U32, +f: Few(ts, us), h: Gc.Alt(Said.first(t, o, bs, ts, said, id, x), Said.next(ts, said, id, x))) -> Gc.Alt(Said.first(t, o, bs, us, said, id, x), Said.next(us, said, id, x)):
   match h:
     case Inl{Tuple{a, Inl{n}}}:
       Inl{(a, Inl{none(N.Tasks.open(us), N.Tasks.open(ts), id, few.open(ts, us, f), n)})}
     case Inl{Tuple{a, Inr{k}}}:
       Inl{(a, Inr{k})}
-    case Inr{Inl{a}}:
-      Inr{Inl{a}}
-    case Inr{Inr{n}}:
-      Inr{Inr{none(S.Tasks.wants(us), S.Tasks.wants(ts), id, few.wants(ts, us, f), n)}}
+    case Inr{Tuple{k, Inl{a}}}:
+      Inr{(k, Inl{a})}
+    case Inr{Tuple{k, Inr{n}}}:
+      Inr{(k, Inr{none(S.Tasks.wants(us), S.Tasks.wants(ts), id, few.wants(ts, us, f), n)})}
 
 # LEMMA
 def echo(+t: N.Turn, +o: Nat, +two: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +notes: List<&2, Gc.Spot>, +ts: Tasks(), +us: Tasks(), +said: Nats(), +f: Few(ts, us), h: N.Echo.now(t, o, two, v, bs, notes, ts, said)) -> N.Echo.now(t, o, two, v, bs, notes, us, said):

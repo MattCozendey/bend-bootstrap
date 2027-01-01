@@ -164,13 +164,18 @@ def but(+nr: Maybe<&2, N.Far>, ts: Re.Tasks(), +l: Nat, +tu: N.Turn, +o: Nat, +s
 # The clauses on others
 # ---------------------
 
-def echo(l: Nat, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +ts: Re.Tasks(), +said: Re.Nats(), +hw: Gc.Le(wd, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +mb: Re.Links.boards(ls), h: Al.Not.first(l, N.Echo.now(N.Turn{g, q, s, r, e, wd}, 1n+l, N.Prog.two(g), u, u, N.Cells.notes(cs), ts, said))) ->
+def echo(l: Nat, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +ts: Re.Tasks(), +said: Re.Nats(), +hw: Gc.Le(wd, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +mb: Re.Links.boards(ls), +re: N.Cells.real(N.Prog.layout(g), u, cs), +wk: Rr.Works(rs, S.Tasks.owns(ts)), h: Al.Not.first(l, N.Echo.now(N.Turn{g, q, s, r, e, wd}, 1n+l, N.Prog.two(g), u, u, N.Cells.notes(cs), ts, said))) ->
   Al.Not.first(l, N.Echo.now(N.Turn{g, q, s, r, e, wd}, 1n+l, N.Prog.two(g), w, w, N.Cells.notes(cs2), ts, said)):
   match l st h:
     case 0n _ _:
       Unit{}
     case 1n++i +st h:
-      Ot.echoes()(g)(q)(s)(r)(e)(wd)(1n+i)(rs)(ls)(gone)(cs)(cs2)(u)(w)(st)(ts)(said)(2n+i)({==})(K.le.refl(2n+i))(hw)(hr)(mb)(h)
+      Ot.echoes()(g)(q)(s)(r)(e)(wd)(1n+i)(rs)(ls)(gone)(cs)(cs2)(u)(w)(st)(ts)(said)(2n+i)({==})(K.le.refl(2n+i))(hw)(hr)(mb)(re)(wk)(h)
+
+def works(+rs: Re.Recs(), +l: Nat, +a: S.All, +u: Mm.Buffers, +t: N.Turn, +w: Mm.Buffers, h: Al.Recs.right(rs, l, a, u, t, w)) -> Rr.Works(rs, S.Tasks.owns(N.All.tasks(a))):
+  match h:
+    case Tuple{_, Tuple{Tuple{_, wk}, _}}:
+      wk
 
 def told(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +re: N.Cells.real(N.Prog.layout(g), u, cs), lw: Ce.Told.law(), n: Al.Told.new(g, rs, cs, cs2, w), h: Se.Cells.told(N.Prog.nums(g), N.Prog.marks(g), u, cs)) -> Se.Cells.told(N.Prog.nums(g), N.Prog.marks(g), w, cs2):
   match n:
@@ -202,8 +207,8 @@ def records(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.S
 def lanes(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +a: S.All, +m: U32, +p: U32, +k: U32, +c: U32, +st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +hw: Gc.Le(wd, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +mb: Re.Links.boards(ls), +over: Re.Echo.over(g, l, ls, u), +re: N.Cells.real(N.Prog.layout(g), u, cs), rr: Al.Recs.right(rs, l, a, u, N.Turn{g, q, s, r, e, wd}, w), pi: N.Pieces.are(u, N.Prog.two(g), m, p, k, c, cs), cl: N.Class.now(u, N.Prog.two(g)),
   h: Re.Lanes.but(Nat.sub(N.Lanes.most(), 1n), l, N.Turn{g, q, s, r, e, wd}, g, e, 1n+l, N.All.tasks(a), S.Said.ids(N.All.said(a)), cs, u, p, k, c)) -> Re.Lanes.but(Nat.sub(N.Lanes.most(), 1n), l, N.Turn{g, q, s, r, e, wd}, g, e, 1n+l, N.All.tasks(a), S.Said.ids(N.All.said(a)), cs2, w, p, k, c):
   match rr:
-    case Tuple{_, Tuple{kn, _}}:
-      Ot.buts()(g)(q)(s)(r)(e)(wd)(l)(rs)(ls)(gone)(cs)(cs2)(u)(w)(st)(Nat.sub(N.Lanes.most(), 1n))(N.All.tasks(a))(S.Said.ids(N.All.said(a)))(1n+l)(p)(k)(c)(m)(pi)(cl)({==})(K.le.refl(1n+l))(hw)(re)(kn)(over)(hr)(mb)(h)
+    case Tuple{_, Tuple{Tuple{kn, wk}, _}}:
+      Ot.buts()(g)(q)(s)(r)(e)(wd)(l)(rs)(ls)(gone)(cs)(cs2)(u)(w)(st)(Nat.sub(N.Lanes.most(), 1n))(N.All.tasks(a))(S.Said.ids(N.All.said(a)))(1n+l)(p)(k)(c)(m)(pi)(cl)({==})(K.le.refl(1n+l))(hw)(re)(kn)(wk)(over)(hr)(mb)(h)
 
 def tasks(+nr: Maybe<&2, N.Far>, +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +a: S.All, +st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +hw: Gc.Le(wd, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +ba: Re.Back.fine(l, g, rs, gone, cs, u), +over: Re.Echo.over(g, l, ls, u), +re: N.Cells.real(N.Prog.layout(g), u, cs), rr: Al.Recs.right(rs, l, a, u, N.Turn{g, q, s, r, e, wd}, w), od: N.Spaces.order(N.Cells.lanes(cs), N.Prog.layout(g)), +mi: Re.Links.miss(ls), +de: Tk.Dealt(g, N.Other(r), cs, u),
   h: N.Tasks.now.far(nr, Re.Tasks.but(N.All.tasks(a), l), N.Turn{g, q, s, r, e, wd}, 1n+l, S.Said.ids(N.All.said(a)), cs, u)) -> N.Tasks.now.far(nr, Re.Tasks.but(N.All.tasks(a), l), N.Turn{g, q, s, r, e, wd}, 1n+l, S.Said.ids(N.All.said(a)), cs2, w):
@@ -225,7 +230,7 @@ def others(+nr: Maybe<&2, N.Far>, +g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List
   match h:
     case Tuple{Tuple{Tuple{_, Tuple{+re, to}}, Tuple{Tuple{od, _}, on}}, Tuple{tk, Tuple{sa, Tuple{rc, Tuple{ec, la}}}}}:
       others.of(nr, g, l, rs, ls, gone, cs, cs2, u, w, q, s, r, e, wd, a, p, k, c, after(g, l, rs, ls, gone, cs, cs2, u, w, st), l1(g)(l)(rs)(ls)(gone)(cs)(cs2)(u)(w)(st)(re), told(g, l, rs, ls, gone, cs, cs2, u, w, st, re, l2, tn, to), on, tasks(nr, g, l, rs, ls, gone, cs, cs2, u, w, q, s, r, e, wd, a, st, hw, hr, ba, over, re, rr, od, mi, (m, (p, (k, (c, (rp, pi))))), tk), records(g, l, rs, ls, gone, cs, cs2, u, w, q, s, r, e, wd, a, st, hw, hr, mb, over, re, rr, n1, n2, sa, rc),
-        echo(l, g, q, s, r, e, wd, rs, ls, gone, cs, cs2, u, w, st, N.All.tasks(a), S.Said.ids(N.All.said(a)), hw, hr, mb, ec), lanes(g, l, rs, ls, gone, cs, cs2, u, w, q, s, r, e, wd, a, m, p, k, c, st, hw, hr, mb, over, re, rr, pi, cl, la))
+        echo(l, g, q, s, r, e, wd, rs, ls, gone, cs, cs2, u, w, st, N.All.tasks(a), S.Said.ids(N.All.said(a)), hw, hr, mb, re, works(rs, l, a, u, N.Turn{g, q, s, r, e, wd}, w, rr), ec), lanes(g, l, rs, ls, gone, cs, cs2, u, w, q, s, r, e, wd, a, m, p, k, c, st, hw, hr, mb, over, re, rr, pi, cl, la))
 
 # The first lane
 # --------------

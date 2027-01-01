@@ -23,4 +23,4 @@ def grew(+j: Nat, +g: N.Prog, +q: Ss.Fix, +cs: S.Cells) -> Bu.Grew(j, g, q, Nil{
 # LAW
 def still() -> Of.Still.law():
   +nr => +g => +q => +s => +r => +e => +wd => +j => +cs => +u => +w => +a => +w0 => +p => +k => +c => +hw => +h0 => +hr => +st => +ids => on => h =>
-    Ro.off()(nr)(g)(q)(s)(r)(e)(wd)(j)(Nil{})(Nil{})(Nil{})(cs)(cs)(u)(w)(a)(w0)(p)(k)(c)(hw)(h0)(hr)(st)(Unit{})(Inl{({==}, ({==}, {==}))})((Unit{}, (Unit{}, (Unit{}, (Unit{}, Unit{})))))(ids)(ids)(Dr.told(g, cs, w))(grew(j, g, q, cs))(Inl{{==}})(Inl{{==}})(on)(h)
+    Ro.off()(nr)(g)(q)(s)(r)(e)(wd)(j)(Nil{})(Nil{})(Nil{})(cs)(cs)(u)(w)(a)(w0)(p)(k)(c)(hw)(h0)(hr)(st)(Unit{})(Inl{({==}, ({==}, {==}))})((Unit{}, ((Unit{}, Unit{}), (Unit{}, (Unit{}, Unit{})))))(ids)(ids)(Dr.told(g, cs, w))(grew(j, g, q, cs))(Inl{{==}})(Inl{{==}})(on)(h)

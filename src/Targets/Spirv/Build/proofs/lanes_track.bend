@@ -294,13 +294,6 @@ def poor.of(l: Nat, +two: Nat, +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +u: Mm.Buff
     case 1n+_ h:
       (vs, (ws, (u, (f, (r, h)))))
 
-def poor.free(+l: Nat, +g: N.Prog, +ws: Vs(), +u: Mm.Buffers, h: Gc.Alt(N.Inside(l, g, ws, u), N.Passes(l, ws, u))) -> N.Poor(l, ws, u):
-  match h:
-    case Inl{Tuple{p, _}}:
-      p
-    case Inr{Tuple{p, _}}:
-      p
-
 # The turns that the state speaks of
 # ----------------------------------
 
@@ -328,7 +321,7 @@ def Calm(a: Act, +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffe
     case _:
       Unit
 
-# as N.Since: before the first fork the lane may come to any function, but by no jump that is sure
+# more than N.Since: before the first fork the lane may come to any function, but by no jump that is sure
 def On(as: Acts(), +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs()) -> Data:
   match as:
     case Nil{}:
@@ -371,11 +364,6 @@ def in.con(+a: Act, +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Bu
   match r:
     case Tuple{+as, h}:
       (Con{a, as}, (d1, (u, (gs, (ks, ((s, o), (e, h)))))))
-
-def on.con(+a: Act, +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs(), s: Step(a, N.Prog.two(g), d, v, d1, u, Nil{}), k: Calm(a, g, d, v, d1, u), r: Hp.Ex(Acts(), as => On(as, g, d1, u, d2, w, hs))) -> Hp.Ex(Acts(), as => On(as, g, d, v, d2, w, hs)):
-  match r:
-    case Tuple{+as, h}:
-      (Con{a, as}, Inr{(d1, (u, ((s, k), h)))})
 
 def on.of.in(+g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs(), r: Hp.Ex(Acts(), as => In(as, g, d, v, d2, w, hs))) -> Hp.Ex(Acts(), as => On(as, g, d, v, d2, w, hs)):
   match r:
@@ -430,29 +418,6 @@ def within(j: Nat, +a: Bool, +la: Bool, +l: Nat, +g: N.Prog, +vs: Vs(), +d: S.Cp
     case 1n+(+k) Inr{Inr{Tuple{+u, Tuple{+a2, Tuple{Tuple{b, _}, rest}}}}}:
       in.con(Act.host{u}, g, d, v, d, u, Nil{}, hs, d2, w, hs, (({==}, ({==}, {==})), b), Unit{}, {==}, within(k, a2, la, l, g, vs, d, u, d2, w, hs, f, rest))
 
-def calm.of(+l: Nat, +g: N.Prog, +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +d: S.Cpu, +d1: S.Cpu, +c: S.Vars.cpu(ws, d1), +f: From(N.Prog.two(g), vs, d), +r: N.Turned(N.Prog.two(g), vs, v, ws, u), h: Gc.Alt(N.Inside(l, g, ws, u), N.Passes(l, ws, u))) -> Calm(Act.turn{}, g, d, v, d1, u):
-  match h:
-    case Inl{Tuple{_, Tuple{+e, Tuple{+x, o}}}}:
-      Inl{(%cpu.one(ws, e, d1, x, c) : N.Rests(g, _, u); o)}
-    case Inr{Tuple{_, Tuple{Tuple{+e, Tuple{+b, o}}, Tuple{+x, +y}}}}:
-      Inr{((%cpu.one(ws, e, d1, b, c) : N.Within.call(_, u); o), ((vs, (ws, (u, (0, (f, (r, (x, {==}))))))), (vs, (ws, (u, (0, (f, (r, (y, {==})))))))))}
-
-# LEMMA
-def since.go(j: Nat, +a: Bool, +la: Bool, +l: Nat, +g: N.Prog, +vs: Vs(), +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +hs: N.Halfs(), +f: From(N.Prog.two(g), vs, d), h: N.Since.go(j, a, la, l, g, vs, v, d2, w, hs)) -> Hp.Ex(Acts(), as => On(as, g, d, v, d2, w, hs)):
-  match j h:
-    case 0n h:
-      on.of.in(g, d, v, d2, w, hs, within(0n, a, la, l, g, vs, d, v, d2, w, hs, f, h))
-    case 1n+(+k) Inl{h}:
-      on.of.in(g, d, v, d2, w, hs, within(1n+k, a, la, l, g, vs, d, v, d2, w, hs, f, h))
-    case 1n+(+k) Inr{Inl{Tuple{+ws, Tuple{+u, Tuple{Tuple{Tuple{+y, +r}, Tuple{+e, q}}, rest}}}}}:
-      there(Hp.Ex(Acts(), as => On(as, g, d, v, d2, w, hs)), ws, u, turn.full(N.Prog.two(g), vs, v, ws, u, d, f, r), +d1 => +c =>
-        on.con(Act.turn{}, g, d, v, d1, u, d2, w, hs, (vs, (ws, (f, ((y, r), (c, Equal.sym(N.Halfs(), N.Turn.half(ws, u), Nil{}, e)))))), calm.of(l, g, vs, v, ws, u, d, d1, c, f, (y, r), q), since.go(k, False{}, la, l, g, ws, d1, u, d2, w, hs, from.turn(N.Prog.two(g), vs, v, ws, u, d, d1, c, f, r), rest)))
-    case 1n+(+k) Inr{Inr{Inl{Tuple{+ws, Tuple{+u, Tuple{Tuple{+b, _}, rest}}}}}}:
-      there(Hp.Ex(Acts(), as => On(as, g, d, v, d2, w, hs)), ws, u, bulk.full(N.Prog.two(g), vs, v, ws, u, d, f, b), +d1 => +c =>
-        on.con(Act.bulk{d1, u}, g, d, v, d1, u, d2, w, hs, (({==}, ({==}, {==})), (vs, (ws, (f, (b, c))))), Unit{}, since.go(k, False{}, la, l, g, ws, d1, u, d2, w, hs, from.bulk(N.Prog.two(g), vs, v, ws, u, d, d1, c, f, b), rest)))
-    case 1n+(+k) Inr{Inr{Inr{Tuple{+u, Tuple{+a2, Tuple{Tuple{b, _}, rest}}}}}}:
-      on.con(Act.host{u}, g, d, v, d, u, d2, w, hs, (({==}, ({==}, {==})), b), Unit{}, since.go(k, a2, la, l, g, vs, d, u, d2, w, hs, f, rest))
-
 def from.start(+two: Nat, d: S.Cpu) -> From(two, S.Cpu.vars(d, Gr.U(two)), d):
   match d:
     case S.Cpu{+pc, +fp, +alt, +sp, +acc}:
@@ -460,7 +425,7 @@ def from.start(+two: Nat, d: S.Cpu) -> From(two, S.Cpu.vars(d, Gr.U(two)), d):
 
 # LEMMA
 def of.since(+j: Nat, +l: Nat, +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, +la: Bool, +hs: N.Halfs(), h: N.Since(j, l, g, d, v, d2, w, la, hs)) -> Hp.Ex(Acts(), as => On(as, g, d, v, d2, w, hs)):
-  since.go(j, False{}, la, l, g, S.Cpu.vars(d, Gr.U(N.Prog.two(g))), d, v, d2, w, hs, from.start(N.Prog.two(g), d), h)
+  on.of.in(g, d, v, d2, w, hs, within(j, False{}, la, l, g, S.Cpu.vars(d, Gr.U(N.Prog.two(g))), d, v, d2, w, hs, from.start(N.Prog.two(g), d), h))
 
 # A cut
 # -----
