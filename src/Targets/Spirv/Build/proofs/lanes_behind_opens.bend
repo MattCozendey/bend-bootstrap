@@ -23,6 +23,7 @@ import ./lanes_next_call.bend as Nc
 import ./lanes_helper_far.bend as Hf
 import ./lanes_next_opens.bend as Nx
 import ./lanes_lane_call.bend as Lc
+import ./lanes_lane_named.bend as Ln
 import ./lanes_still_off.bend as So
 import ./lanes_inside_rest.bend as Rs
 import ./lanes_joins_step.bend as Js
@@ -56,15 +57,15 @@ def room.of(+g: N.Prog, +r: U32, +wd: Nat, +l: Nat, +w0: Nat, +u: Mm.Buffers, h:
   (_, (_, (_, (a, _)))) = h
   a
 
-def close(+j: N.Far, +t: N.Turn, +l: Nat, +w0: Nat, +b: S.All, +w: Mm.Buffers, +cs: S.Cells, +z: Me.St, st: Lc.Starts(t, l, b, cs, w, z), h: Gc.And(L.Open.far(Some{j}, t, l, w0, b, w), Nx.Open.with(j, t, l, w0, b, w, cs))) -> Lc.Opens(Some{j}, t, l, w0, b, w, z):
+def close(+j: N.Far, +t: N.Turn, +l: Nat, +w0: Nat, +b: S.All, +w: Mm.Buffers, +cs: S.Cells, +z: Me.St, st: Lc.Starts(t, l, b, cs, w, z), h: Gc.And(L.Open.far(Some{j}, t, l, w0, b, w), Nx.Open.with(j, t, l, w0, b, w, cs))) -> Ln.Opens.at(j, t, l, w0, cs, b, w, z):
   (o, x) = h
-  (o, (cs, (x, st)))
+  (o, (x, st))
 
 # LEMMA
 def opens(+i: N.Far, +g: N.Prog, +q: Ss.Fix, +s0: Fl.Step, +r: U32, +e0: U32, +wd: Nat, +l: Nat, +w0: Nat, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: Lanes(), +s: S.Space, +s2: S.Space, +u: Mm.Buffers, +w: Mm.Buffers, +xs: Tasks(), +ys: Tasks(), +sd: List<&2, S.Said>, +ck: Maybe<&2, Ss.Call>, +own: Maybe<&2, S.Own>, +c: Ss.Call, +e: Ss.Call, +es: List<&2, S.Entry>, +z: Me.St,
   +bd: Of.Bound(g, r, wd, l, w0, u), +wh: Hf.Whole(u), +lay: Gc.Layout.fine(N.Prog.layout(g)), +k: Jl.Stays(g, l, Nil{}, S.Cells{m, shown, notes, ss}, u, w), sp: Cells(g, q, ck, l, s, s2, m, shown, notes, ss, w), +li: Tu.Space.like(s, s2), z0: Ro.First.has(l, S.Control.is(u, 0, 0)), ct: N.Counted(u), +en: Ja.Live(e), nw: On.News(g, l, u, w),
   +sa: Lc.Start.now(g, e0, S.Said.ids(sd), Js.Now(m, shown, notes, ss, l, s2), w, l, own, e, es), pl: Lc.Place(g, e, z), op: L.Open.far(Some{i}, N.Turn{g, q, s0, r, e0, wd}, l, w0, Nc.With(xs, Nc.Runs(l, own, c, es), ys, sd, ck), u), h: Nx.Open.with(i, N.Turn{g, q, s0, r, e0, wd}, l, w0, Nc.With(xs, Nc.Runs(l, own, c, es), ys, sd, ck), u, S.Cells{m, shown, notes, ss})) ->
-  Lc.Opens(Some{Nc.Far.next(l, i)}, N.Turn{g, q, s0, r, e0, wd}, l, w0, Nc.With(xs, Nc.Runs(l, own, e, es), ys, sd, ck), w, z):
+  Ln.Opens.at(Nc.Far.next(l, i), N.Turn{g, q, s0, r, e0, wd}, l, w0, Js.Now(m, shown, notes, ss, l, s2), Nc.With(xs, Nc.Runs(l, own, e, es), ys, sd, ck), w, z):
   +cs = {S.Cells{m, shown, notes, ss} : S.Cells}
   +ds = {Js.Now(m, shown, notes, ss, l, s2) : S.Cells}
   close(Nc.Far.next(l, i), N.Turn{g, q, s0, r, e0, wd}, l, w0, Nc.With(xs, Nc.Runs(l, own, e, es), ys, sd, ck), w, ds, z, (xs, (ys, (own, (e, (es, ({==}, (pl, sa))))))),
