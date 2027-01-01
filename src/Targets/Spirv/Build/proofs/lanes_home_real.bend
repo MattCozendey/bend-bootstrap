@@ -124,7 +124,7 @@ def Cells() -> Mm.Buffer:
 # the registers, the machine at pc with the frames 72 and 76, one call deep, the two locals, and the epoch 2
 def Control() -> Mm.Buffer:
   Mm.Buffer{512, Jr.Words([Jr.Spot{6, 300}, Jr.Spot{7, 72}, Jr.Spot{8, 76}, Jr.Spot{9, 1}, Jr.Spot{10, 4294967295}, Jr.Spot{16, 8192}, Jr.Spot{18, 2104832}, Jr.Spot{20, 2105344}, Jr.Spot{22, 2105856}, Jr.Spot{24, 2105360}, Jr.Spot{26, 2105856}, Jr.Spot{28, 2162688}, Jr.Spot{32, 33}, Jr.Spot{34, 100}, Jr.Spot{36, 1}, Jr.Spot{38, 1},
-    Jr.Spot{40, 8192}, Jr.Spot{42, 2105344}, Jr.Spot{50, 2104832}, Jr.Spot{54, 8192}, Jr.Spot{56, 2105344}, Jr.Spot{64, 342}, Jr.Spot{65, 64}, Jr.Spot{144, 2105352}, Jr.Spot{146, 5}, Jr.Spot{147, 1920}, Jr.Spot{U32.add(384, G.At.epoch()), 2}, Jr.Spot{U32.add(384, G.At.class()), 3}, Jr.Spot{U32.add(384, G.At.mode()), G.Mode.off()}]), Tr.Tree.none{}}
+    Jr.Spot{40, 8192}, Jr.Spot{42, 2105344}, Jr.Spot{50, 2104832}, Jr.Spot{54, 8192}, Jr.Spot{56, 2105344}, Jr.Spot{64, 338}, Jr.Spot{65, 64}, Jr.Spot{144, 2105352}, Jr.Spot{146, 5}, Jr.Spot{147, 1920}, Jr.Spot{U32.add(384, G.At.epoch()), 2}, Jr.Spot{U32.add(384, G.At.class()), 3}, Jr.Spot{U32.add(384, G.At.mode()), G.Mode.off()}]), Tr.Tree.none{}}
 
 def Bs() -> Mm.Buffers:
   Mm.Buffers.with(Mm.Buffers.with(Mm.Buffers.with(Mm.Buffers.with(Mm.Buffers{Tr.Tree.none{}}, 3, Code()), 1, Cells()), 2, Mm.Buffer{16384, Tr.Tree.none{}, Tr.Tree.none{}}), 0, Control())
@@ -200,8 +200,23 @@ def room() -> Fr.Room(Bs(), 4n):
 def word.call() -> Ls.Words(Lo.Words(Mem(), U32.to_nat(263169), 1), Ro.Nums(), Bs(), 1, U32.to_nat(263169)):
   ((Ro.Lo(Ro.Bottom()), (Ro.Hi(Ro.Bottom()), ((({==}, Unit{}), ({==}, {==})), (reads(1, Ls.At(U32.to_nat(263169)), Ro.Lo(Ro.Bottom()), {==}), reads(1, U32.add(Ls.At(U32.to_nat(263169)), 1), Ro.Hi(Ro.Bottom()), {==}))))), Unit{})
 
+def calm() -> N.Calm(Bs()):
+  (reads(0, 0, 0, {==}), (reads(0, 1, 0, {==}), reads(0, 5, 0, {==})))
+
+def high() -> N.Highs.zero(Bs()):
+  reads(0, 57, 0, {==})
+
+def old() -> Ls.Has(Ro.Nums(), Nt.Wd.adr{N.Space.old(Space())}, Bs(), 0, 28n):
+  adr(28n, 263168, {==}, {==}, (({==}, Unit{}), ({==}, {==})))
+
+def frame() -> N.Ground.frame(0n, Ro.Nums(), 4n, Bs()):
+  (305, (False{}, ({==}, (reads(0, 64, 338, {==}), reads(0, 65, 64, {==})))))
+
+def args() -> Fe.At(Bs(), 3, 5, 1):
+  reads(3, 5, 1, {==})
+
 def keep() -> Lo.Keep(Ro.Nums(), Ro.Marks(), Mem(), Space(), 4n, U32.to_nat(263169), 5, 1920, 1, Bs()):
-  (room(), ((reads(0, 0, 0, {==}), (reads(0, 1, 0, {==}), reads(0, 5, 0, {==}))), (reads(0, 144, 2105352, {==}), ((reads(0, 146, 5, {==}), reads(0, 147, 1920, {==})), (reads(3, 5, 1, {==}), (word.call(), (regs(), ((reads(0, 57, 0, {==}), adr(28n, 263168, {==}, {==}, (({==}, Unit{}), ({==}, {==})))), ((305, (False{}, ({==}, (reads(0, 64, 342, {==}), reads(0, 65, 64, {==}))))), (arrays(), memory()))))))))))
+  (room(), (calm(), (reads(0, 144, 2105352, {==}), ((reads(0, 146, 5, {==}), reads(0, 147, 1920, {==})), (args(), (word.call(), (regs(), ((high(), old()), (frame(), (arrays(), memory()))))))))))
 
 # the code of the compiler for one word is there
 def code() -> Bl.Block(Lo.Code(0n, 0n, 1), Ro.Nums(), Bs(), Pc(), Pc()):
@@ -235,7 +250,7 @@ def l6() -> Lr.Place.at(Ro.Nums(), Ss.Call.fn(Mr.C()), 5):
   {==}
 
 def l7() -> S.Space.is_tight(Space()):
-  {==}
+  ({==}, {==})
 
 # LOADS.LAW, there
 def comes() -> Hm.Comes(Ro.Nums(), Ro.Marks(), 4n, 8n, Mr.C(), Mem(), Space(), Cpu(), Bs()):
@@ -248,7 +263,7 @@ def was() -> Hm.Was(Mr.Fix(), Layout(), Mem(), At(263168), At(263232), U32.to_na
   (heap(), ({==}, ((33n, ({==}, ({==}, {==}))), (1638400, ({==}, {==})))))
 
 def leaves() -> Hm.Leaves(Ro.Nums(), 8n, 2, Mem(), Space(), Cpu(), Bs()):
-  ((((reads(0, 6, 300, {==}), (reads(0, 7, 72, {==}), (reads(0, 8, 76, {==}), (reads(0, 9, 1, {==}), reads(0, 10, 4294967295, {==}))))), {==}), (reads(0, 0, 0, {==}), ({==}, {==}))), (({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))), ({==}, ((3, ({==}, {==})), (({==}, (24n, ({==}, ({==}, {==})))), ({==}, {==}))))))
+  ((((reads(0, 6, 300, {==}), (reads(0, 7, 72, {==}), (reads(0, 8, 76, {==}), (reads(0, 9, 1, {==}), reads(0, 10, 4294967295, {==}))))), {==}), (reads(0, 0, 0, {==}), ({==}, {==}))), (({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))))), ({==}, ((3, ({==}, {==})), (({==}, (24n, ({==}, ({==}, {==})))), ({==}, {==}))))))
 
 def told() -> Se.Cells.told(Ro.Nums(), Ro.Marks(), Bs(), Hm.Cells(Mem(), Space())):
   (((Ro.Lo(Ro.Done()), (Ro.Hi(Ro.Done()), ((Nt.Fn.rt{0n}, (({==}, {==}), ({==}, {==}))), (reads(1, Ls.At(2n), Ro.Lo(Ro.Done()), {==}), reads(1, U32.add(Ls.At(2n), 1), Ro.Hi(Ro.Done()), {==}))))), ((Ro.Lo(Nt.Wd.none{}), (Ro.Hi(Nt.Wd.none{}), ((({==}, Unit{}), ({==}, {==})), (reads(1, Ls.At(3n), Ro.Lo(Nt.Wd.none{}), {==}), reads(1, U32.add(Ls.At(3n), 1), Ro.Hi(Nt.Wd.none{}), {==}))))), Unit{})), Unit{})

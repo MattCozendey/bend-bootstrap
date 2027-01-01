@@ -120,10 +120,10 @@ def links(ls: List<&2, U32>, +a: Nat, +two: Nat, +j: U32, +p: Nat, +e: {U32.to_n
 
 # the zones that are not in control
 def rest.low(+g: N.Prog, +l: Nat, +cs: S.Cells, +rs: Re.Recs(), +gone: Re.Spots()) ->
-  V.Low(List.append(&2, Zo.Zone, Re.Rec.zones(rs), List.append(&2, Zo.Zone, Sa.Arrays(l), List.append(&2, Zo.Zone, Sa.Spots(gone), Sa.Spots(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g)))))), 0n, 0n):
-  +z = Sa.Spots(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g)))
+  V.Low(List.append(&2, Zo.Zone, Re.Rec.zones(rs), List.append(&2, Zo.Zone, Sa.Arrays(l), List.append(&2, Zo.Zone, Sa.Spots(gone), Sa.Spots(Re.Own.all(N.Cells.lanes(cs), l, N.Prog.layout(g)))))), 0n, 0n):
+  +z = Sa.Spots(Re.Own.all(N.Cells.lanes(cs), l, N.Prog.layout(g)))
   V.low.app(Re.Rec.zones(rs), List.append(&2, Zo.Zone, Sa.Arrays(l), List.append(&2, Zo.Zone, Sa.Spots(gone), z)), 0n, 0n, V.low.recs(rs, 0n, 0n),
-    V.low.app(Sa.Arrays(l), List.append(&2, Zo.Zone, Sa.Spots(gone), z), 0n, 0n, V.low.arrays(l, 0n, 0n), V.low.app(Sa.Spots(gone), z, 0n, 0n, V.low.spots(gone, 0n, 0n), V.low.spots(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g)), 0n, 0n))))
+    V.low.app(Sa.Arrays(l), List.append(&2, Zo.Zone, Sa.Spots(gone), z), 0n, 0n, V.low.arrays(l, 0n, 0n), V.low.app(Sa.Spots(gone), z, 0n, 0n, V.low.spots(gone, 0n, 0n), V.low.spots(Re.Own.all(N.Cells.lanes(cs), l, N.Prog.layout(g)), 0n, 0n))))
 
 def in.slice(+two: Nat, +p: Nat, h: Gc.Le(1n+p, 128n)) -> Gc.Le(1n+Nat.add(Sl.Slice.links(two), p), Sl.Slice.size(two)):
   %K.add.comm(Sl.Slice.links(two), 128n) : Gc.Le(1n+Nat.add(Sl.Slice.links(two), p), _)
@@ -141,7 +141,7 @@ def own(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots
   +j = U32.add(Gr.U(a), Gr.U(q))
   +hq = {in.slice(two, p, hi) : Gc.Le(1n+q, Sl.Slice.size(two))}
   +e = {Equal.trans(Nat, U32.to_nat(j), Nat.add(a, q), Nat.add(k, p), V.here(l, two, q, V.places.fit(l, two, q, hl, hq, V.fits(two, room))), Equal.sym(Nat, Nat.add(k, p), Nat.add(a, q), K.add.assoc(a, Sl.Slice.links(two), p))) : {U32.to_nat(j) == Nat.add(k, p) : Nat}}
-  +r = List.append(&2, Zo.Zone, Re.Rec.zones(rs), List.append(&2, Zo.Zone, Sa.Arrays(l), List.append(&2, Zo.Zone, Sa.Spots(gone), Sa.Spots(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g))))))
+  +r = List.append(&2, Zo.Zone, Re.Rec.zones(rs), List.append(&2, Zo.Zone, Sa.Arrays(l), List.append(&2, Zo.Zone, Sa.Spots(gone), Sa.Spots(Re.Own.all(N.Cells.lanes(cs), l, N.Prog.layout(g))))))
   +c = {T.Touch{True{}, 0, j} : T.Touch}
   Pl.keeps(Re.Zones(g, l, cs, rs, ls, gone), u, w, 0, j,
     have.app(Sa.Control(a, two), List.append(&2, Zo.Zone, Re.Link.zones(ls, a, two), r), c,

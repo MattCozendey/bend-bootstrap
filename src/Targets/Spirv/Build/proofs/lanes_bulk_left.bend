@@ -27,6 +27,7 @@ import ../../Link/proofs/turn_row.bend as Rw
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_bulk_fn.bend as Bf
+import ./lanes_bulk_scan.bend as Bsc
 
 # What is left of a call
 # ----------------------
@@ -87,6 +88,6 @@ def Small(M: Bf.Mids(), +K: Nat) -> Type:
 
 def Left.law(+f: Nt.Fn) -> Type:
   @+n: Lr.Nums -> @+top: Nat -> @+cs: List<&2, Fr.Saved> -> @+bank: Bool -> @+most: U32 -> @+pc: U32 -> @+acc: U32 -> @+us: List<&2, Nt.Wd> -> @+m: List<&2, Nt.Wd> -> @+gs: List<&2, Nt.Wd> -> @+pg: Nat -> @+max: Nat -> @+e: Bm.Entry -> @+v: Mm.Buffers -> @+k: Nat ->
-    @t1: Li.Le(1n, top) -> @deep: Li.Le(1n+Fr.Depth(cs), Nms.n16()) -> @mark: Mt.Marked(v, pc, Bg.Bulk.number(f)) -> @slice: Lst.Slice(top, v) -> @none: N.Scan.none(v, Nat.double(top)) -> @calm: S.Control.is(v, 0, 0) ->
+    @t1: Li.Le(1n, top) -> @deep: Li.Le(1n+Fr.Depth(cs), Nms.n16()) -> @mark: Mt.Marked(v, pc, Bg.Bulk.number(f)) -> @slice: Bsc.Held(top, v) -> @none: N.Scan.none(v, Nat.double(top)) -> @calm: S.Control.is(v, 0, 0) ->
     @state: Ic.StateInv(n, top, U32.from_nat(Nat.double(top)), m, gs, pg, max, us, cs, bank, v, most) -> @left: Left(f, k, us, Nt.State{m, gs, pg, max, Nil{}}, e) ->
       Sigma<&1, &1, Bf.Mids(), M => Sigma<&1, &1, Nat, +i => M(k)(i)(v) & Bf.Goes(M, top, Bf.Cpu(pc, top, cs, bank, acc)) & Bf.Turns(M, f, us, Nt.State{m, gs, pg, max, Nil{}}, n, top, pc, cs, bank, acc, most, pg, e) & Bf.Hosts(M, n, top, cs, bank, most, pg) & Heads(M, f, n, top, cs, bank, most, pg, e) & Small(M, k)>>

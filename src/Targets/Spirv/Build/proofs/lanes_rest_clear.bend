@@ -22,6 +22,7 @@ import ./lanes_pieces.bend as P
 import ./lanes_now.bend as N
 import ./lanes_saved_memory.bend as Me2
 import ./lanes_rest.bend as Re
+import ./lanes_rest_whole.bend as Wh
 import ./lanes_rest_places.bend as Pl
 
 def No(b: Bool) -> Data:
@@ -96,7 +97,7 @@ def own(ss: List<&2, S.Lane>, +l: Nat, +y: Rt.Layout, +a: Nat, +n: Nat, h: Hp.Sp
       own.of(k, s, l, rest, y, a, n, Ap.apart.app(S.Space.spans(y, s), S.Spaces.spans(rest, y), a, n, h), g => own(rest, l, y, a, n, g))
 
 # LEMMA. A place that is apart from all spans and from the notes is Clear
-def clear(+y: Rt.Layout, +l: Nat, +cs: S.Cells, +rs: Re.Recs(), +gone: Re.Spots(), +u: Mm.Buffers, +w: Mm.Buffers, +a: Nat, +n: Nat, h: Hp.Spots.apart(Re.Own.spans(N.Cells.lanes(cs), l, y), a, n), +g: Hp.Spots.apart(N.Cells.notes(cs), a, n), +had: Re.All.had(gone, N.Cells.notes(cs)),
+def clear(+y: Rt.Layout, +l: Nat, +cs: S.Cells, +rs: Re.Recs(), +gone: Re.Spots(), +u: Mm.Buffers, +w: Mm.Buffers, +a: Nat, +n: Nat, h: Hp.Spots.apart(Re.Own.all(N.Cells.lanes(cs), l, y), a, n), +g: Hp.Spots.apart(N.Cells.notes(cs), a, n), +had: Re.All.had(gone, N.Cells.notes(cs)),
   +r: Re.Recs.now(rs, cs, u, w)) -> Pl.Clear(y, l, N.Cells.lanes(cs), rs, gone, a, n):
   (h, (had.apart(gone, N.Cells.notes(cs), a, n, had, g), recs.far(rs, cs, u, w, a, n, r, g)))
 
@@ -181,8 +182,8 @@ def note.recs(rs: Re.Recs(), +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +a: N
 
 # LEMMA. A note that is no record, and has not the size of a piece
 def note(+y: Rt.Layout, +l: Nat, +cs: S.Cells, +rs: Re.Recs(), +gone: Re.Spots(), +u: Mm.Buffers, +w: Mm.Buffers, +a: Nat, +n: Nat, +ne: No(Nat.is_eq(n, 6n)), +z: Sizes(gone, n), +had: Re.All.had(gone, N.Cells.notes(cs)), +r: Re.Recs.now(rs, cs, u, w), +are: S.Yes(S.Spots.are_apart(N.Cells.notes(cs))),
-  +ap: Ap.Apart(N.Cells.notes(cs), S.Spaces.spans(N.Cells.lanes(cs), y)), +g: Gc.Spots.has(N.Cells.notes(cs), a, n)) -> Pl.Clear(y, l, N.Cells.lanes(cs), rs, gone, a, n):
-  (own(N.Cells.lanes(cs), l, y, a, n, apart.at(N.Cells.notes(cs), S.Spaces.spans(N.Cells.lanes(cs), y), a, n, ap, g)), (note.gone(gone, N.Cells.notes(cs), a, n, had, z, are, g), note.recs(rs, cs, u, w, a, n, ne, r, are, g)))
+  +ap: Ap.Apart(N.Cells.notes(cs), S.Spaces.spans(N.Cells.lanes(cs), y)), +he: Wh.Held(y, cs), +g: Gc.Spots.has(N.Cells.notes(cs), a, n)) -> Pl.Clear(y, l, N.Cells.lanes(cs), rs, gone, a, n):
+  (Wh.join(N.Cells.lanes(cs), l, y, a, n, own(N.Cells.lanes(cs), l, y, a, n, apart.at(N.Cells.notes(cs), S.Spaces.spans(N.Cells.lanes(cs), y), a, n, ap, g)), apart.at(N.Cells.notes(cs), Wh.Of(N.Cells.lanes(cs), l), a, n, Wh.notes(y, cs, l, he), g)), (note.gone(gone, N.Cells.notes(cs), a, n, had, z, are, g), note.recs(rs, cs, u, w, a, n, ne, r, are, g)))
 
 # Records
 # -------

@@ -46,7 +46,18 @@ def Out(+two: U32, +j: U32) -> Bool:
 
 # The links are behind the frames. That is so for each code that the compiler gives (Fr.Room), and for another one nothing is said
 def Far(+two: U32) -> Bool:
-  Out(two, At(two, G.At.follow())) && Out(two, At(two, G.At.copy()))
+  (Out(two, At(two, G.At.follow())) && Out(two, At(two, G.At.copy()))) && (Out(two, At(two, 98)) && Out(two, At(two, 99)))
+
+def Some.is(x: Maybe<&2, U32>) -> Bool:
+  match x:
+    case Some{_}:
+      True{}
+    case None{}:
+      False{}
+
+# the slice has the two words behind the links, which a scan writes too
+def Long(+two: U32, +m: Mm.Buffers) -> Bool:
+  Some.is(Me.Read(m, 0, At(two, 98))) && Some.is(Me.Read(m, 0, At(two, 99)))
 
 def Two.of(x: Maybe<&2, U32>) -> U32:
   Maybe.default(&2, U32, x, 0)
@@ -56,9 +67,9 @@ def Two(+m: Mm.Buffers) -> U32:
   Two.of(Me.Read(m, 3, 4))
 
 def Whole.at(+two: U32, +m: Mm.Buffers) -> Bool:
-  Bool.pick(Bool, Far(two), Mk.Whole(m, U32.to_nat(two)), True{})
+  Bool.pick(Bool, Far(two), Mk.Whole(m, U32.to_nat(two)) && Long(two, m), True{})
 
-# no cell is half moved
+# no cell is half moved, and there is room for a turn with the cells
 def Whole(+m: Mm.Buffers) -> Bool:
   Whole.at(Two(m), m)
 
@@ -94,18 +105,23 @@ def links(+two: U32, +m: Mm.Buffers, +m2: Mm.Buffers, a: {Me.Read(m2, 0, At(two,
   {Mk.Whole(m2, U32.to_nat(two)) == Mk.Whole(m, U32.to_nat(two)) : Bool}:
   K.cong2(Maybe<&2, U32>, Maybe<&2, U32>, Bool, x => y => Mk.Nought(x) && Mk.Nought(y), Me.Read(m2, 0, At(two, G.At.follow())), Me.Read(m, 0, At(two, G.At.follow())), Me.Read(m2, 0, At(two, G.At.copy())), Me.Read(m, 0, At(two, G.At.copy())), a, b)
 
+def longs(+two: U32, +m: Mm.Buffers, +m2: Mm.Buffers, a: {Me.Read(m2, 0, At(two, 98)) == Me.Read(m, 0, At(two, 98)) : Maybe<&2, U32>}, b: {Me.Read(m2, 0, At(two, 99)) == Me.Read(m, 0, At(two, 99)) : Maybe<&2, U32>}) -> {Long(two, m2) == Long(two, m) : Bool}:
+  K.cong2(Maybe<&2, U32>, Maybe<&2, U32>, Bool, x => y => Some.is(x) && Some.is(y), Me.Read(m2, 0, At(two, 98)), Me.Read(m, 0, At(two, 98)), Me.Read(m2, 0, At(two, 99)), Me.Read(m, 0, At(two, 99)), a, b)
+
 # a step that changes no word of control behind the first ones and the frames
 def Aside.at(+j: U32, +two: U32, +m: Mm.Buffers, +m2: Mm.Buffers) -> Type:
   {Out(two, j) == True{} : Bool} -> {Me.Read(m2, 0, j) == Me.Read(m, 0, j) : Maybe<&2, U32>}
 
 def Aside(+two: U32, +m: Mm.Buffers, +m2: Mm.Buffers) -> Type:
-  Aside.at(At(two, G.At.follow()), two, m, m2) & Aside.at(At(two, G.At.copy()), two, m, m2)
+  Aside.at(At(two, G.At.follow()), two, m, m2) & Aside.at(At(two, G.At.copy()), two, m, m2) & Aside.at(At(two, 98), two, m, m2) & Aside.at(At(two, 99), two, m, m2)
 
 def aside.if(b: Bool, +two: U32, +m: Mm.Buffers, +m2: Mm.Buffers, +e: {Far(two) == b : Bool}, h: Aside(two, m, m2)) ->
-  {Bool.pick(Bool, b, Mk.Whole(m2, U32.to_nat(two)), True{}) == Bool.pick(Bool, b, Mk.Whole(m, U32.to_nat(two)), True{}) : Bool}:
+  {Bool.pick(Bool, b, Mk.Whole(m2, U32.to_nat(two)) && Long(two, m2), True{}) == Bool.pick(Bool, b, Mk.Whole(m, U32.to_nat(two)) && Long(two, m), True{}) : Bool}:
   match b h:
-    case True{} Tuple{f, g}:
-      links(two, m, m2, f(K.and.l(Out(two, At(two, G.At.follow())), Out(two, At(two, G.At.copy())), e)), g(K.and.r(Out(two, At(two, G.At.follow())), Out(two, At(two, G.At.copy())), e)))
+    case True{} Tuple{f, Tuple{g, Tuple{k, l}}}:
+      K.cong2(Bool, Bool, Bool, x => y => x && y, Mk.Whole(m2, U32.to_nat(two)), Mk.Whole(m, U32.to_nat(two)), Long(two, m2), Long(two, m),
+        links(two, m, m2, f(K.and.l(Out(two, At(two, G.At.follow())), Out(two, At(two, G.At.copy())), K.and.l(Out(two, At(two, G.At.follow())) && Out(two, At(two, G.At.copy())), Out(two, At(two, 98)) && Out(two, At(two, 99)), e))), g(K.and.r(Out(two, At(two, G.At.follow())), Out(two, At(two, G.At.copy())), K.and.l(Out(two, At(two, G.At.follow())) && Out(two, At(two, G.At.copy())), Out(two, At(two, 98)) && Out(two, At(two, 99)), e)))),
+        longs(two, m, m2, k(K.and.l(Out(two, At(two, 98)), Out(two, At(two, 99)), K.and.r(Out(two, At(two, G.At.follow())) && Out(two, At(two, G.At.copy())), Out(two, At(two, 98)) && Out(two, At(two, 99)), e))), l(K.and.r(Out(two, At(two, 98)), Out(two, At(two, 99)), K.and.r(Out(two, At(two, G.At.follow())) && Out(two, At(two, G.At.copy())), Out(two, At(two, 98)) && Out(two, At(two, 99)), e)))))
     case False{} _:
       {==}
 
@@ -133,7 +149,7 @@ def low.at(+ws: List<&2, Lo.Low>, +m: Mm.Buffers, +m2: Mm.Buffers, +l: Lo.Lows(w
 
 # the first words, which the host writes too
 def low(+ws: List<&2, Lo.Low>, +m: Mm.Buffers, +m2: Mm.Buffers, +l: Lo.Lows(ws, m, m2)) -> Same3(m, m2):
-  aside(m, m2, Bl.same3.low(ws, m, m2, l), (+h => low.at(ws, m, m2, l, At(Two(m), G.At.follow()), h), +h => low.at(ws, m, m2, l, At(Two(m), G.At.copy()), h)))
+  aside(m, m2, Bl.same3.low(ws, m, m2, l), (+h => low.at(ws, m, m2, l, At(Two(m), G.At.follow()), h), (+h => low.at(ws, m, m2, l, At(Two(m), G.At.copy()), h), (+h => low.at(ws, m, m2, l, At(Two(m), 98), h), +h => low.at(ws, m, m2, l, At(Two(m), 99), h)))))
 
 def no.true(b: Bool, h: {Bool.not(b) == True{} : Bool}) -> {b == False{} : Bool}:
   match b:
@@ -159,7 +175,7 @@ def two.is(+m: Mm.Buffers, +two: U32, r4: F.At(m, 3, 4, two)) -> {Two(m) == two 
 # LEMMA. Two words of the frames, or before them
 def put(+two: U32, +m: Mm.Buffers, +i: U32, +l: U32, +h: U32, +m2: Mm.Buffers, +p: W.Put(m, 0, i, l, h, m2), +r4: F.At(m, 3, 4, two), +u1: {My.Under(two, i) == True{} : Bool}, +u2: {My.Under(two, U32.add(i, 1)) == True{} : Bool}) -> Same3(m, m2):
   aside(m, m2, Bl.same3.put(m, 0, i, l, h, m2, p, {==}),
-    (%Equal.sym(U32, Two(m), two, two.is(m, two, r4)) : Aside(_, m, m2); (+o => W.puts.other(m, 0, i, l, h, m2, 0, At(two, G.At.follow()), p, apart(two, i, At(two, G.At.follow()), u1, o), apart(two, U32.add(i, 1), At(two, G.At.follow()), u2, o)), +o => W.puts.other(m, 0, i, l, h, m2, 0, At(two, G.At.copy()), p, apart(two, i, At(two, G.At.copy()), u1, o), apart(two, U32.add(i, 1), At(two, G.At.copy()), u2, o)))))
+    (%Equal.sym(U32, Two(m), two, two.is(m, two, r4)) : Aside(_, m, m2); (+o => W.puts.other(m, 0, i, l, h, m2, 0, At(two, G.At.follow()), p, apart(two, i, At(two, G.At.follow()), u1, o), apart(two, U32.add(i, 1), At(two, G.At.follow()), u2, o)), (+o => W.puts.other(m, 0, i, l, h, m2, 0, At(two, G.At.copy()), p, apart(two, i, At(two, G.At.copy()), u1, o), apart(two, U32.add(i, 1), At(two, G.At.copy()), u2, o)), (+o => W.puts.other(m, 0, i, l, h, m2, 0, At(two, 98), p, apart(two, i, At(two, 98), u1, o), apart(two, U32.add(i, 1), At(two, 98), u2, o)), +o => W.puts.other(m, 0, i, l, h, m2, 0, At(two, 99), p, apart(two, i, At(two, 99), u1, o), apart(two, U32.add(i, 1), At(two, 99), u2, o)))))))
 
 # the slot q, of any frame
 def slot(+top: Nat, +m: Mm.Buffers, +q: Nat, +l: U32, +h: U32, +m2: Mm.Buffers, +p: W.Put(m, 0, St.At(q), l, h, m2), +hr: Fr.Room(m, top), +g: Li.Le(1n+q, Fr.Frame.end(top))) -> Same3(m, m2):
@@ -188,7 +204,7 @@ def reg(+two: U32, +m: Mm.Buffers, +i: Nat, +l: U32, +h: U32, +m2: Mm.Buffers, +
 
 # one word
 def write(+two: U32, +m: Mm.Buffers, +i: U32, +v: U32, +m2: Mm.Buffers, +w: {Me.Write(m, 0, i, v) == Some{m2} : Maybe<&2, Mm.Buffers>}, +r4: F.At(m, 3, 4, two), +u: {My.Under(two, i) == True{} : Bool}) -> Same3(m, m2):
-  aside(m, m2, Bl.same3.write(m, 0, i, v, m2, w, {==}), (%Equal.sym(U32, Two(m), two, two.is(m, two, r4)) : Aside(_, m, m2); (+o => W.other(m, 0, i, v, m2, 0, At(two, G.At.follow()), w, apart(two, i, At(two, G.At.follow()), u, o)), +o => W.other(m, 0, i, v, m2, 0, At(two, G.At.copy()), w, apart(two, i, At(two, G.At.copy()), u, o)))))
+  aside(m, m2, Bl.same3.write(m, 0, i, v, m2, w, {==}), (%Equal.sym(U32, Two(m), two, two.is(m, two, r4)) : Aside(_, m, m2); (+o => W.other(m, 0, i, v, m2, 0, At(two, G.At.follow()), w, apart(two, i, At(two, G.At.follow()), u, o)), (+o => W.other(m, 0, i, v, m2, 0, At(two, G.At.copy()), w, apart(two, i, At(two, G.At.copy()), u, o)), (+o => W.other(m, 0, i, v, m2, 0, At(two, 98), w, apart(two, i, At(two, 98), u, o)), +o => W.other(m, 0, i, v, m2, 0, At(two, 99), w, apart(two, i, At(two, 99), u, o)))))))
 
 def far(+b: U32, +i: U32, +j: U32, h: {U32.is_eq(0, b) == False{} : Bool}) -> {W.Apart(b, i, 0, j) == True{} : Bool}:
   %Equal.sym(Bool, U32.is_eq(0, b), False{}, h) : {Bool.or(Bool.not(_), Bool.not(U32.is_eq(j, i))) == True{} : Bool}
@@ -200,15 +216,15 @@ def write.back(+two: U32, +m: Mm.Buffers, +i: U32, +v: U32, +m2: Mm.Buffers, +w:
 
 # words of another buffer than control
 def put.far(+m: Mm.Buffers, +b: U32, +i: U32, +l: U32, +h: U32, +m2: Mm.Buffers, +p: W.Put(m, b, i, l, h, m2), +n3: {U32.is_eq(3, b) == False{} : Bool}, +n0: {U32.is_eq(0, b) == False{} : Bool}) -> Same3(m, m2):
-  aside(m, m2, Bl.same3.put(m, b, i, l, h, m2, p, n3), (+o => W.puts.other(m, b, i, l, h, m2, 0, At(Two(m), G.At.follow()), p, far(b, i, At(Two(m), G.At.follow()), n0), far(b, U32.add(i, 1), At(Two(m), G.At.follow()), n0)), +o => W.puts.other(m, b, i, l, h, m2, 0, At(Two(m), G.At.copy()), p, far(b, i, At(Two(m), G.At.copy()), n0), far(b, U32.add(i, 1), At(Two(m), G.At.copy()), n0))))
+  aside(m, m2, Bl.same3.put(m, b, i, l, h, m2, p, n3), (+o => W.puts.other(m, b, i, l, h, m2, 0, At(Two(m), G.At.follow()), p, far(b, i, At(Two(m), G.At.follow()), n0), far(b, U32.add(i, 1), At(Two(m), G.At.follow()), n0)), (+o => W.puts.other(m, b, i, l, h, m2, 0, At(Two(m), G.At.copy()), p, far(b, i, At(Two(m), G.At.copy()), n0), far(b, U32.add(i, 1), At(Two(m), G.At.copy()), n0)), (+o => W.puts.other(m, b, i, l, h, m2, 0, At(Two(m), 98), p, far(b, i, At(Two(m), 98), n0), far(b, U32.add(i, 1), At(Two(m), 98), n0)), +o => W.puts.other(m, b, i, l, h, m2, 0, At(Two(m), 99), p, far(b, i, At(Two(m), 99), n0), far(b, U32.add(i, 1), At(Two(m), 99), n0))))))
 
 def write.far(+m: Mm.Buffers, +b: U32, +i: U32, +v: U32, +m2: Mm.Buffers, +w: {Me.Write(m, b, i, v) == Some{m2} : Maybe<&2, Mm.Buffers>}, +n3: {U32.is_eq(3, b) == False{} : Bool}, +n0: {U32.is_eq(0, b) == False{} : Bool}) -> Same3(m, m2):
-  aside(m, m2, Bl.same3.write(m, b, i, v, m2, w, n3), (+o => W.other(m, b, i, v, m2, 0, At(Two(m), G.At.follow()), w, far(b, i, At(Two(m), G.At.follow()), n0)), +o => W.other(m, b, i, v, m2, 0, At(Two(m), G.At.copy()), w, far(b, i, At(Two(m), G.At.copy()), n0))))
+  aside(m, m2, Bl.same3.write(m, b, i, v, m2, w, n3), (+o => W.other(m, b, i, v, m2, 0, At(Two(m), G.At.follow()), w, far(b, i, At(Two(m), G.At.follow()), n0)), (+o => W.other(m, b, i, v, m2, 0, At(Two(m), G.At.copy()), w, far(b, i, At(Two(m), G.At.copy()), n0)), (+o => W.other(m, b, i, v, m2, 0, At(Two(m), 98), w, far(b, i, At(Two(m), 98), n0)), +o => W.other(m, b, i, v, m2, 0, At(Two(m), 99), w, far(b, i, At(Two(m), 99), n0))))))
 
 # another buffer than control grows
 def resize(+m: Mm.Buffers, +b: U32, +sz: U32, +ws: Tr.Tree<Word(Nu.n32())>, +cs: Tr.Tree<Mm.Cell>, +n3: {U32.is_eq(3, b) == False{} : Bool}, +n0: {U32.is_eq(0, b) == False{} : Bool}) -> Same3(m, Hs.Resize(m, b, sz, ws, cs)):
   aside(m, Hs.Resize(m, b, sz, ws, cs), Hs.resize.at.other(m, b, 3, sz, ws, cs, n3),
-    (+o => Hs.resize.read.other(m, b, 0, At(Two(m), G.At.follow()), sz, ws, cs, n0), +o => Hs.resize.read.other(m, b, 0, At(Two(m), G.At.copy()), sz, ws, cs, n0)))
+    (+o => Hs.resize.read.other(m, b, 0, At(Two(m), G.At.follow()), sz, ws, cs, n0), (+o => Hs.resize.read.other(m, b, 0, At(Two(m), G.At.copy()), sz, ws, cs, n0), (+o => Hs.resize.read.other(m, b, 0, At(Two(m), 98), sz, ws, cs, n0), +o => Hs.resize.read.other(m, b, 0, At(Two(m), 99), sz, ws, cs, n0)))))
 
 # What stays with the code
 # ------------------------

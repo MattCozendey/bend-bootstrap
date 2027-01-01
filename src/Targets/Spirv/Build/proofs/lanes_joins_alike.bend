@@ -175,23 +175,31 @@ def many(+xs: Ts(), +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, 
     case Inr{Tuple{Tuple{a, _}, _}}:
       Empty.absurd({m == G.Mode.many() : U32}, not.one(xs, l, own, c, es, z, ys, a))
 
-def done.top(e: Ss.Call, w: Maybe<&2, S.Frames()>, +l: Nat, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +m: U32, h: S.Call.enters(e, w)) -> N.Done.task(Nx.Runs(l, own, e, es), m):
-  match e w h:
-    case Ss.Call.done{+v} _ h:
+# the call e is not the end of the program
+def Live(e: Ss.Call) -> Data:
+  match e:
+    case Ss.Call.done{_}:
+      Empty
+    case _:
+      Unit
+
+def done.top(e: Ss.Call, +l: Nat, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +m: U32, h: Live(e)) -> N.Done.task(Nx.Runs(l, own, e, es), m):
+  match e h:
+    case Ss.Call.done{+v} h:
       Empty.absurd(N.Done.task(Nx.Runs(l, own, Ss.Call.done{v}, es), m), h)
-    case Ss.Call.block{_, _, _, _} _ _:
+    case Ss.Call.block{_, _, _, _} _:
       Unit{}
-    case Ss.Call.eval{_, _} _ _:
+    case Ss.Call.eval{_, _} _:
       Unit{}
-    case Ss.Call.apply{_, _, _, _} _ _:
+    case Ss.Call.apply{_, _, _, _} _:
       Unit{}
-    case Ss.Call.call{_, _, _, _, _} _ _:
+    case Ss.Call.call{_, _, _, _, _} _:
       Unit{}
 
-# LEMMA: the call e has a frame, so the program has not ended
-def done(xs: Ts(), +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +e: Ss.Call, +es: List<&2, S.Entry>, +ys: Ts(), +m: U32, +w: Maybe<&2, S.Frames()>, en: S.Call.enters(e, w), h: N.Done.mode(At(xs, l, own, c, es, ys), m)) -> N.Done.mode(At(xs, l, own, e, es, ys), m):
+# LEMMA: so the program has not ended
+def done(xs: Ts(), +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +e: Ss.Call, +es: List<&2, S.Entry>, +ys: Ts(), +m: U32, en: Live(e), h: N.Done.mode(At(xs, l, own, c, es, ys), m)) -> N.Done.mode(At(xs, l, own, e, es, ys), m):
   match xs h:
     case Nil{} _:
-      done.top(e, w, l, own, es, m, en)
+      done.top(e, l, own, es, m, en)
     case Con{_, _} h:
       h
