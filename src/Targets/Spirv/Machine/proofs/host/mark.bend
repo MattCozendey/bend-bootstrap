@@ -139,9 +139,9 @@ def Var(+vs: List<&2, U32>, +i: U32) -> U32:
 def Two(+vs: List<&2, U32>) -> Nat:
   U32.to_nat(Var(vs, Ma.Two()))
 
-# the variables vs with the registers of ws
+# the variables vs with the registers of ws. The next turn is no longer the first one after an answer: behind a step with the cells no turn reads it (Early of ./sure.bend)
 def Regs(+vs: List<&2, U32>, +ws: List<&2, U32>) -> List<&2, U32>:
-  Me.With(U32, Me.With(U32, Me.With(U32, Me.With(U32, Me.With(U32, vs, Ma.Pc(), 0, Var(ws, Ma.Pc())), Ma.Fp(), 0, Var(ws, Ma.Fp())), Ma.Alt(), 0, Var(ws, Ma.Alt())), Ma.Sp(), 0, Var(ws, Ma.Sp())), Ma.Acc(), 0, Var(ws, Ma.Acc()))
+  Me.With(U32, Me.With(U32, Me.With(U32, Me.With(U32, Me.With(U32, Me.With(U32, vs, Ma.Pc(), 0, Var(ws, Ma.Pc())), Ma.Fp(), 0, Var(ws, Ma.Fp())), Ma.Alt(), 0, Var(ws, Ma.Alt())), Ma.Sp(), 0, Var(ws, Ma.Sp())), Ma.Acc(), 0, Var(ws, Ma.Acc())), Ma.Next(), 0, 1)
 
 def Turn(+vs: List<&2, U32>, +m: Mm.Buffers) -> R.End():
   R.Run(G.Group.turn(), 0, 0, List.append(&2, U32, vs, Owns(Two(vs))), m)
