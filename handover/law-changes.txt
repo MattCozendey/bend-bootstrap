@@ -472,6 +472,13 @@ J14 (Turns.law) Arrives at the next call and Ends at an end before it (lanes_tur
     Who gives it: put.tells of Link/proofs/ruled_grow.bend (the program writes 34 behind a question for the memory, and 38 behind one for the arrays). FirstTurns of rule.bend asks for Tells now: the turn that begins the run in a
          ruled Boot needs tells.word (38 is below 65536) or tells.counted (the turn does not write 34).
     Judged: rule 1645, ruled_grow 3130, lanes_follow_any 2714, touch with ruled_ins_step and ruled_cells 7684 found, 0 refused, 0 unknown.
+ J41 Starts of src/Targets/Spirv/Build/proofs/lanes_follow.bend, a premise of Follow.law (proofs only, nothing in frozen/; the program did not change): ONE MORE PART, Paged.
+    old  the status is 0, the code is there and its word 4 is two, and the lane is like itself
+    new  and Paged(host, v): the memory has a whole number of pages, below 65536. With a host the arrays have one too; without a host there is an array buffer
+    Why  Follow.law was false without it. Run: a lane without a host, a memory of 5 words, status 0. Its turns come to a question for one page (0 = 4, 3 = 1, 4 = 1, 5 = 0). The model answers 0 and goes on, so the lane has to go on too, with an answer of the host
+         (Side.ask, N.Break.puts). N.Pages.known in it says that the memory has p * 16384 words: 5 is no such number. The same with a host and arrays of 5 words.
+    Is it true: Given of lanes_turns.bend says both numbers of pages for the first lane, and Helper.far of lanes_now.bend the one of the memory for a helper. The way keeps it: LEMMAS turn, bulk, host of lanes_follow_paged.bend.
+    Who shows Starts shows Paged too.
 
 K. THE FRAME THAT A LANE HAS SAVED (src/Targets/Spirv/Build/proofs/lanes_state.bend, lanes_now.bend, lanes_first.bend, lanes_next_call.bend, lanes_joins_law.bend)
  K1 The five states in which a lane has begun its work and has saved its registers: MORE IS SAID. Lane.goes.far, Lane.leaves, Lane.comes.far, Lane.gathers.far, Halts.body of lanes_now.bend, and Solo of lanes_first.bend.
