@@ -102,6 +102,7 @@ import ./lanes_still_task.bend as Ta
 import ./lanes_went.bend as We
 import ./lanes_end_law.bend as El
 import ./lanes_patch.bend as Pt
+import ./lanes_null_counts.bend as Nc
 
 def Vs() -> Data:
   List<&2, U32>
@@ -110,7 +111,16 @@ def Mu() -> Data:
   Maybe<&2, U32>
 
 def Js(+two: Nat) -> List<&2, Nat>:
-  [0n, 3n, 4n, 5n, Nat.add(Sl.Slice.links(two), 89n)]
+  Con{0n, Con{3n, Con{4n, Con{5n, Con{Nat.add(Sl.Slice.links(two), 89n), Nc.Counts(two)}}}}}
+
+def Fit(+two: Nat) -> Data:
+  Gc.And(Sw.Small(two), Nc.Wide(two))
+
+def small(+two: Nat, h: Fit(two)) -> Sw.Small(two):
+  K.p2.fst(Sw.Small(two), Nc.Wide(two), h)
+
+def fitting(+two: Nat, +bs: Mm.Buffers, +g: Et.Longs(two, bs)) -> Fit(two):
+  (Et.small(two, bs, g), Nc.wide(two, bs, g))
 
 def Z(+two: Nat, +yb: Mm.Buffers, +z: Mm.Buffers) -> Mm.Buffers:
   Pt.Back(Js(two), yb, z)
@@ -130,7 +140,7 @@ def held.short(+two: Nat, +bs: Mm.Buffers, +g: Et.Longs(two, bs)) -> Pt.Held(bs,
   held(two, bs, Nat.add(Sl.Slice.links(two), 89n), Et.there(0n, two, bs, Nat.add(Sl.Slice.links(two), 89n), {==}, Sl.link.word(two, 89n, {==}), g))
 
 def hits(+two: Nat, +yb: Mm.Buffers, +z: Mm.Buffers, +g: Et.Longs(two, yb), +k: Et.Longs(two, z)) -> Pt.Hits(Js(two), yb, Z(two, yb, z)):
-  Pt.hits(Js(two), yb, z, ((held.low(two, yb, 0n, {==}, g), held.low(two, z, 0n, {==}, k)), ((held.low(two, yb, 3n, {==}, g), held.low(two, z, 3n, {==}, k)), ((held.low(two, yb, 4n, {==}, g), held.low(two, z, 4n, {==}, k)), ((held.low(two, yb, 5n, {==}, g), held.low(two, z, 5n, {==}, k)), ((held.short(two, yb, g), held.short(two, z, k)), Unit{}))))))
+  Pt.hits(Js(two), yb, z, ((held.low(two, yb, 0n, {==}, g), held.low(two, z, 0n, {==}, k)), ((held.low(two, yb, 3n, {==}, g), held.low(two, z, 3n, {==}, k)), ((held.low(two, yb, 4n, {==}, g), held.low(two, z, 4n, {==}, k)), ((held.low(two, yb, 5n, {==}, g), held.low(two, z, 5n, {==}, k)), ((held.short(two, yb, g), held.short(two, z, k)), Nc.helds(64n, two, yb, z, {==}, g, k)))))))
 
 def add.eq(z: Nat, +a: Nat, +b: Nat, +e: {Nat.is_eq(a, b) == False{} : Bool}) -> {Nat.is_eq(Nat.add(z, a), Nat.add(z, b)) == False{} : Bool}:
   match z:
@@ -139,20 +149,20 @@ def add.eq(z: Nat, +a: Nat, +b: Nat, +e: {Nat.is_eq(a, b) == False{} : Bool}) ->
     case 1n++z:
       add.eq(z, a, b, e)
 
-def link.fits(+two: Nat, +q: Nat, +sm: Sw.Small(two), +hq: Gc.Le(1n+q, 128n)) -> S.Yes(Nu.fits(Nm.n32(), Nat.add(Sl.Slice.links(two), q))):
+def link.fits(+two: Nat, +q: Nat, +sm: Fit(two), +hq: Gc.Le(1n+q, 128n)) -> S.Yes(Nu.fits(Nm.n32(), Nat.add(Sl.Slice.links(two), q))):
   +n = {Nat.add(Sl.Slice.links(two), q) : Nat}
-  Nu.fits.le(Nm.n32(), n, Sl.Slice.size(two), K.le.trans(n, 1n+n, Sl.Slice.size(two), K.le.succ(n, n, K.le.refl(n)), Sl.link.word(two, q, hq)), Ln.fits(two, sm))
+  Nu.fits.le(Nm.n32(), n, Sl.Slice.size(two), K.le.trans(n, 1n+n, Sl.Slice.size(two), K.le.succ(n, n, K.le.refl(n)), Sl.link.word(two, q, hq)), Ln.fits(two, small(two, sm)))
 
 # a link that is not At.short
-def misses(+two: Nat, +q: Nat, +sm: Sw.Small(two), +hq: Gc.Le(1n+q, 128n), +ne: {Nat.is_eq(q, 89n) == False{} : Bool}) -> Pt.Misses(Js(two), Gr.U(Nat.add(Sl.Slice.links(two), q))):
+def misses(+two: Nat, +q: Nat, +sm: Fit(two), +hq: Gc.Le(1n+q, 128n), +ne: {Nat.is_eq(q, 89n) == False{} : Bool}) -> Pt.Misses(Js(two), Gr.U(Nat.add(Sl.Slice.links(two), q))):
   +n = {Nat.add(Sl.Slice.links(two), q) : Nat}
   +f = {link.fits(two, q, sm, hq) : S.Yes(Nu.fits(Nm.n32(), n))}
-  (Pt.ne(n, 0n, f, {==}, {==}), (Pt.ne(n, 3n, f, {==}, {==}), (Pt.ne(n, 4n, f, {==}, {==}), (Pt.ne(n, 5n, f, {==}, {==}), (Pt.ne(n, Nat.add(Sl.Slice.links(two), 89n), f, link.fits(two, 89n, sm, {==}), add.eq(Sl.Slice.links(two), q, 89n, ne)), Unit{})))))
+  (Pt.ne(n, 0n, f, {==}, {==}), (Pt.ne(n, 3n, f, {==}, {==}), (Pt.ne(n, 4n, f, {==}, {==}), (Pt.ne(n, 5n, f, {==}, {==}), (Pt.ne(n, Nat.add(Sl.Slice.links(two), 89n), f, link.fits(two, 89n, sm, {==}), add.eq(Sl.Slice.links(two), q, 89n, ne)), Nc.slot(0n, two, n, {==}, Sl.link.word(two, q, hq), K.p2.snd(Sw.Small(two), Nc.Wide(two), sm)))))))
 
-def link.same(+two: Nat, +yb: Mm.Buffers, +z: Mm.Buffers, +q: Nat, +sm: Sw.Small(two), +hq: Gc.Le(1n+q, 128n), +ne: {Nat.is_eq(q, 89n) == False{} : Bool}) -> {Me.Read(Z(two, yb, z), 0, Gr.U(Nat.add(Sl.Slice.links(two), q))) == Me.Read(z, 0, Gr.U(Nat.add(Sl.Slice.links(two), q))) : Mu()}:
+def link.same(+two: Nat, +yb: Mm.Buffers, +z: Mm.Buffers, +q: Nat, +sm: Fit(two), +hq: Gc.Le(1n+q, 128n), +ne: {Nat.is_eq(q, 89n) == False{} : Bool}) -> {Me.Read(Z(two, yb, z), 0, Gr.U(Nat.add(Sl.Slice.links(two), q))) == Me.Read(z, 0, Gr.U(Nat.add(Sl.Slice.links(two), q))) : Mu()}:
   Pt.miss(Js(two), yb, z, Gr.U(Nat.add(Sl.Slice.links(two), q)), misses(two, q, sm, hq, ne))
 
-def link.move(+two: Nat, +yb: Mm.Buffers, +z: Mm.Buffers, +q: Nat, +x: U32, +sm: Sw.Small(two), +hq: Gc.Le(1n+q, 128n), +ne: {Nat.is_eq(q, 89n) == False{} : Bool}, h: S.Link.is(z, two, Gr.U(q), x)) -> S.Link.is(Z(two, yb, z), two, Gr.U(q), x):
+def link.move(+two: Nat, +yb: Mm.Buffers, +z: Mm.Buffers, +q: Nat, +x: U32, +sm: Fit(two), +hq: Gc.Le(1n+q, 128n), +ne: {Nat.is_eq(q, 89n) == False{} : Bool}, h: S.Link.is(z, two, Gr.U(q), x)) -> S.Link.is(Z(two, yb, z), two, Gr.U(q), x):
   +n = {Nat.add(Sl.Slice.links(two), q) : Nat}
   %Gr.nat(Sl.Slice.links(two), q) : {Me.Read(Z(two, yb, z), 0, _) == Some{x} : Mu()}
   Equal.trans(Mu(), Me.Read(Z(two, yb, z), 0, Gr.U(n)), Me.Read(z, 0, Gr.U(n)), Some{x}, link.same(two, yb, z, q, sm, hq, ne), (%Equal.sym(U32, Gr.U(n), U32.add(Gr.U(Sl.Slice.links(two)), Gr.U(q)), Gr.nat(Sl.Slice.links(two), q)) : {Me.Read(z, 0, _) == Some{x} : Mu()}; h))
@@ -251,25 +261,25 @@ def place.no(c: Bool, j: Nat, h: Gc.Le(1n+j, 5n)) -> Gc.And(Gc.Le(1n+Bt.Place(c,
     case False{} 5n+(+j) h:
       K.ff(Gc.And(Gc.Le(1n+Bt.Place(False{}, 5n+j), 128n), {Nat.is_eq(Bt.Place(False{}, 5n+j), 89n) == False{} : Bool}), h)
 
-def same.to(+two: Nat, +cs: Mm.Buffers, +yb: Mm.Buffers, +z: Mm.Buffers, +q: Nat, +sm: Sw.Small(two), h: Em.Same(0n, two, Nat.add(Sl.Slice.links(two), q), cs, z), no: Gc.And(Gc.Le(1n+q, 128n), {Nat.is_eq(q, 89n) == False{} : Bool})) -> Em.Same(0n, two, Nat.add(Sl.Slice.links(two), q), cs, Z(two, yb, z)):
+def same.to(+two: Nat, +cs: Mm.Buffers, +yb: Mm.Buffers, +z: Mm.Buffers, +q: Nat, +sm: Fit(two), h: Em.Same(0n, two, Nat.add(Sl.Slice.links(two), q), cs, z), no: Gc.And(Gc.Le(1n+q, 128n), {Nat.is_eq(q, 89n) == False{} : Bool})) -> Em.Same(0n, two, Nat.add(Sl.Slice.links(two), q), cs, Z(two, yb, z)):
   match no:
     case (+hq, +ne):
       +n = {Nat.add(Sl.Slice.links(two), q) : Nat}
       Equal.trans(Mu(), Me.Read(Z(two, yb, z), 0, Em.At.word(0n, two, n)), Me.Read(z, 0, Em.At.word(0n, two, n)), Me.Read(cs, 0, Em.At.word(0n, two, n)), (%Equal.sym(U32, Em.At.word(0n, two, n), Gr.U(n), Gr.zero.l(Gr.U(n))) : {Me.Read(Z(two, yb, z), 0, _) == Me.Read(z, 0, _) : Mu()}; link.same(two, yb, z, q, sm, hq, ne)), h)
 
-def five(k: Nat, +two: Nat, +c: Bool, +cs: Mm.Buffers, +yb: Mm.Buffers, +z: Mm.Buffers, +sm: Sw.Small(two), +hk: Gc.Le(k, 5n), h: Cc.Five(k, 0n, two, c, cs, z)) -> Cc.Five(k, 0n, two, c, cs, Z(two, yb, z)):
+def five(k: Nat, +two: Nat, +c: Bool, +cs: Mm.Buffers, +yb: Mm.Buffers, +z: Mm.Buffers, +sm: Fit(two), +hk: Gc.Le(k, 5n), h: Cc.Five(k, 0n, two, c, cs, z)) -> Cc.Five(k, 0n, two, c, cs, Z(two, yb, z)):
   match k h:
     case 0n _:
       Unit{}
     case 1n++j Tuple{e, t}:
       (same.to(two, cs, yb, z, Bt.Place(c, j), sm, e, place.no(c, j, hk)), five(j, two, c, cs, yb, z, sm, K.le.trans(j, 1n+j, 5n, K.le.succ(j, j, K.le.refl(j)), hk), t))
 
-def knows(+q: Er.Rep, +en: U32, +jo: U32, +rd: U32, +two: Nat, +r: Bool, +yb: Mm.Buffers, +cs: Mm.Buffers, +z: Mm.Buffers, h: Root.Knows(q, en, jo, rd, two, r, yb, cs, z)) -> Root.Knows(q, en, jo, rd, two, r, yb, cs, Z(two, yb, z)):
+def knows(+q: Er.Rep, +en: U32, +jo: U32, +rd: U32, +two: Nat, +r: Bool, +yb: Mm.Buffers, +cs: Mm.Buffers, +z: Mm.Buffers, +ft: Fit(two), h: Root.Knows(q, en, jo, rd, two, r, yb, cs, z)) -> Root.Knows(q, en, jo, rd, two, r, yb, cs, Z(two, yb, z)):
   match h:
     case ((+sm, a), (b, (c, (e, (f, v))))):
-      ((sm, a), (b, (c, (Equal.trans(Mu(), W.Size(Z(two, yb, z), 0), W.Size(z, 0), W.Size(cs, 0), Pt.size(Js(two), yb, z, 0), e), (five(5n, two, Bool.not(Bool.not(r)), cs, yb, z, sm, {==}, f), v)))))
+      ((sm, a), (b, (c, (Equal.trans(Mu(), W.Size(Z(two, yb, z), 0), W.Size(z, 0), W.Size(cs, 0), Pt.size(Js(two), yb, z, 0), e), (five(5n, two, Bool.not(Bool.not(r)), cs, yb, z, ft, {==}, f), v)))))
 
-def firsts(r: Bool, +two: Nat, +yb: Mm.Buffers, +z: Mm.Buffers, +e: U32, +w: Nat, +m: U32, +p: U32, +k: U32, +c: U32, +sm: Sw.Small(two), h: N.Firsts(z, two, Me.Bit(r), e, w, m, p, k, c)) -> N.Firsts(Z(two, yb, z), two, Me.Bit(r), e, w, m, p, k, c):
+def firsts(r: Bool, +two: Nat, +yb: Mm.Buffers, +z: Mm.Buffers, +e: U32, +w: Nat, +m: U32, +p: U32, +k: U32, +c: U32, +sm: Fit(two), h: N.Firsts(z, two, Me.Bit(r), e, w, m, p, k, c)) -> N.Firsts(Z(two, yb, z), two, Me.Bit(r), e, w, m, p, k, c):
   match r h:
     case True{} Tuple{a1, Tuple{Inl{Tuple{a2, Tuple{+x, Tuple{a3, a4}}}}, a5}}:
       (link.move(two, yb, z, 51n, e, sm, {==}, {==}, a1), (Inl{(a2, (x, (link.move(two, yb, z, 83n, x, sm, {==}, {==}, a3), a4)))}, link.move(two, yb, z, 53n, N.Pieces.word(m, p, k, c), sm, {==}, {==}, a5)))
@@ -283,21 +293,21 @@ def firsts(r: Bool, +two: Nat, +yb: Mm.Buffers, +z: Mm.Buffers, +e: U32, +w: Nat
 # The banks
 # ---------
 
-def turned.first(q: Bool, +two: Nat, +i: Nat, +yb: Mm.Buffers, +z: Mm.Buffers, +sm: Sw.Small(two), +hi: Gc.Le(1n+i, 128n), +ne: {Nat.is_eq(i, 89n) == False{} : Bool}, h: Bn.Turned(q, yb, z, two, 0n, i)) -> Bn.Turned(q, yb, Z(two, yb, z), two, 0n, i):
+def turned.first(q: Bool, +two: Nat, +i: Nat, +yb: Mm.Buffers, +z: Mm.Buffers, +sm: Fit(two), +hi: Gc.Le(1n+i, 128n), +ne: {Nat.is_eq(i, 89n) == False{} : Bool}, h: Bn.Turned(q, yb, z, two, 0n, i)) -> Bn.Turned(q, yb, Z(two, yb, z), two, 0n, i):
   match q:
     case True{}:
       Equal.trans(Mu(), Bt.Slot(Z(two, yb, z), two, 0n, i), Bt.Slot(z, two, 0n, i), Maybe.map(&2, U32, U32, x => U32.xor(x, 1), Bt.Slot(yb, two, 0n, i)), link.same(two, yb, z, i, sm, hi, ne), h)
     case False{}:
       Equal.trans(Mu(), Bt.Slot(Z(two, yb, z), two, 0n, i), Bt.Slot(z, two, 0n, i), Bt.Slot(yb, two, 0n, i), link.same(two, yb, z, i, sm, hi, ne), h)
 
-def own.one(p: Nat, +two: Nat, +yb: Mm.Buffers, +z: Mm.Buffers, +sm: Sw.Small(two), h: Bn.Turned(Nat.is_eq(p, 0n), yb, z, two, p, 48n)) -> Bn.Turned(Nat.is_eq(p, 0n), yb, Z(two, yb, z), two, p, 48n):
+def own.one(p: Nat, +two: Nat, +yb: Mm.Buffers, +z: Mm.Buffers, +sm: Fit(two), h: Bn.Turned(Nat.is_eq(p, 0n), yb, z, two, p, 48n)) -> Bn.Turned(Nat.is_eq(p, 0n), yb, Z(two, yb, z), two, p, 48n):
   match p h:
     case 0n h:
       turned.first(True{}, two, 48n, yb, z, sm, {==}, {==}, h)
     case 1n++i h:
       Pt.keep(Js(two), yb, z, Gr.U(Nat.add(Nat.mul(1n+i, Sl.Slice.size(two)), Nat.add(Sl.Slice.links(two), 48n))), h)
 
-def own(k: Nat, +two: Nat, +yb: Mm.Buffers, +z: Mm.Buffers, +sm: Sw.Small(two), h: X.Own.turned(k, yb, z, two, 0n)) -> X.Own.turned(k, yb, Z(two, yb, z), two, 0n):
+def own(k: Nat, +two: Nat, +yb: Mm.Buffers, +z: Mm.Buffers, +sm: Fit(two), h: X.Own.turned(k, yb, z, two, 0n)) -> X.Own.turned(k, yb, Z(two, yb, z), two, 0n):
   match k h:
     case 0n _:
       Unit{}
@@ -307,19 +317,19 @@ def own(k: Nat, +two: Nat, +yb: Mm.Buffers, +z: Mm.Buffers, +sm: Sw.Small(two), 
 def class.at(p: Nat, h: Gc.Le(1n+p, 6n)) -> Gc.And(Gc.Le(1n+Nat.add(90n, p), 128n), {Nat.is_eq(Nat.add(90n, p), 89n) == False{} : Bool}):
   (K.le.trans(1n+Nat.add(90n, p), 96n, 128n, h, {==}), {==})
 
-def class.one(q: Bool, +two: Nat, +i: Nat, +yb: Mm.Buffers, +z: Mm.Buffers, +sm: Sw.Small(two), no: Gc.And(Gc.Le(1n+i, 128n), {Nat.is_eq(i, 89n) == False{} : Bool}), h: Bn.Turned(q, yb, z, two, 0n, i)) -> Bn.Turned(q, yb, Z(two, yb, z), two, 0n, i):
+def class.one(q: Bool, +two: Nat, +i: Nat, +yb: Mm.Buffers, +z: Mm.Buffers, +sm: Fit(two), no: Gc.And(Gc.Le(1n+i, 128n), {Nat.is_eq(i, 89n) == False{} : Bool}), h: Bn.Turned(q, yb, z, two, 0n, i)) -> Bn.Turned(q, yb, Z(two, yb, z), two, 0n, i):
   match no:
     case (a, b):
       turned.first(q, two, i, yb, z, sm, a, b, h)
 
-def classes(k: Nat, +two: Nat, +w: Nat, +yb: Mm.Buffers, +z: Mm.Buffers, +sm: Sw.Small(two), +hk: Gc.Le(k, 6n), h: X.Classes.turned(k, yb, z, two, 0n, w)) -> X.Classes.turned(k, yb, Z(two, yb, z), two, 0n, w):
+def classes(k: Nat, +two: Nat, +w: Nat, +yb: Mm.Buffers, +z: Mm.Buffers, +sm: Fit(two), +hk: Gc.Le(k, 6n), h: X.Classes.turned(k, yb, z, two, 0n, w)) -> X.Classes.turned(k, yb, Z(two, yb, z), two, 0n, w):
   match k h:
     case 0n _:
       Unit{}
     case 1n++p Tuple{a, t}:
       (class.one(Nat.is_eq(0n, 0n) && Nat.is_le(w, Bn.Pow(p)), two, Nat.add(90n, p), yb, z, sm, class.at(p, hk), a), classes(p, two, w, yb, z, sm, K.le.trans(p, 1n+p, 6n, K.le.succ(p, p, K.le.refl(p)), hk), t))
 
-def took(+two: Nat, +w: Nat, +yb: Mm.Buffers, +z: Mm.Buffers, +sm: Sw.Small(two), h: X.Took(yb, z, two, 0n, w)) -> X.Took(yb, Z(two, yb, z), two, 0n, w):
+def took(+two: Nat, +w: Nat, +yb: Mm.Buffers, +z: Mm.Buffers, +sm: Fit(two), h: X.Took(yb, z, two, 0n, w)) -> X.Took(yb, Z(two, yb, z), two, 0n, w):
   match h:
     case (a, b):
       (own(64n, two, yb, z, sm, a), classes(6n, two, w, yb, z, sm, {==}, b))
@@ -347,3 +357,8 @@ def fit(-p: Data, +two: Nat, +a: S.All, +yb: Mm.Buffers, +z: Mm.Buffers, k2: Ho.
       Inl{(s, (word.stay(0, s, yb, Z(two, yb, z), h0, hs), g))}
     case _ Inr{Tuple{x, Tuple{+y, Tuple{d, e}}}}:
       Inr{(x, (y, (link.stay(two, 49n, y, yb, z, k2, d), e)))}
+
+def counts(+two: Nat, +yb: Mm.Buffers, +y: Mm.Buffers, h: Pt.Hits(Js(two), yb, y)) -> Pt.Hits(Nc.Counts(two), yb, y):
+  match h:
+    case (_, (_, (_, (_, (_, c))))):
+      c
