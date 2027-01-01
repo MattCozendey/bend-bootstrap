@@ -8,11 +8,11 @@
 // JavaScriptCore and node's V8, which must write the same bytes. On success, they become
 // bin/seed.wasm, and the solver of the book bin/solver.wasm (src/Solver/scripts/accepted.ts).
 //
-//   [KERNEL=1] [FRESH=1] [BEND=1] bun tools/selfhost.ts WORK
+//   [KERNEL=1 [FIRST=1]] [FRESH=1] [BEND=1] bun tools/selfhost.ts WORK
 //
 // BEND=1 is src/Front/lower.ts's: `bend -o` makes the books, and not our own parser.
-// KERNEL=1 and FRESH=1 are verdict.ts's: who judges the proofs, and whether it is a verdict or only
-// a forecast. A binary to commit needs FRESH=1.
+// KERNEL=1, FIRST=1 and FRESH=1 are verdict.ts's: who judges the proofs, whether the kernel stops at the first failure, and
+// whether it is a verdict or only a forecast. A binary to commit needs FRESH=1.
 
 // imports
 

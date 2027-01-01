@@ -2,8 +2,8 @@
 // kernel's scope, and gives the book to its judges:
 //
 //   [THREADS=n] [FRESH=1] [BEND=1] bun tools/verdict.ts WORK                      our own solver (README 5.4)
-//   KERNEL=1 [THREADS=n] [FRESH=1] [BEND=1] bun tools/verdict.ts WORK             the kernel (README 1.5)
-//   KERNEL=1 SOLVER=1 [THREADS=n] [FRESH=1] [BEND=1] bun tools/verdict.ts WORK    both, and both have to accept it
+//   KERNEL=1 [FIRST=1] [THREADS=n] [FRESH=1] [BEND=1] bun tools/verdict.ts WORK             the kernel (README 1.5)
+//   KERNEL=1 SOLVER=1 [FIRST=1] [THREADS=n] [FRESH=1] [BEND=1] bun tools/verdict.ts WORK    both, and both have to accept it
 //
 // BEND=1 (src/Front/lower.ts): `bend -o` makes the book, WORK/main.bendtt, and WORK/bend2.log has each line that it says. Without it, our own parser
 // does (tools/compile.ts, README 5.1), WORK/main.front.bendtt. It checks no def, since the judge checks each of them.
@@ -19,6 +19,7 @@
 // For the kernel, src/Shared/scripts/Verdict.lean runs its Book.check, each def on the next free thread
 // (Book.checkAll, and checkAll_shards for its one shard). Each failure shows as soon as its def ends, and a status line
 // every STATUS_MS says how far it is and which defs run, longest first. WORK/verdict.log has each event with its time.
+// FIRST=1 stops the kernel at the first failure; without it, each failure shows, which can take hours.
 // Without FRESH=1, it skips each def that the cache .cache/verdict/keys says checked. With it, it skips none, and accepts
 // only when the shard prints its acceptance line and the book is unchanged: with BEND=1, it is `bend src/main.bend --verdict`.
 //
@@ -63,6 +64,7 @@ const SHOWN = 5;
 const FRESH = process.env.FRESH === "1";
 const BEND = isBend();
 const KERNEL = process.env.KERNEL === "1";
+const FIRST = process.env.FIRST === "1";
 const SOLVER = !KERNEL || process.env.SOLVER === "1";
 const THREADS = Math.max(1, Math.trunc(Number(process.env.THREADS)) || availableParallelism());
 // the body of a foreign def, comments between its words included
@@ -188,6 +190,12 @@ const parseBook = async (book: string): Promise<boolean> => {
   return code === 0;
 };
 
+// stops the process, which was started detached, and all that it started: lake would leave its lean running
+const stopAll = (pid: number): void => {
+  if (process.platform === "win32") Bun.spawnSync(["taskkill", "/pid", `${pid}`, "/t", "/f"]);
+  else process.kill(-pid, "SIGKILL");
+};
+
 // runs Verdict.lean on the book: its events go to the log (and an ok def's key to the cache) as
 // they come, a failure also to the screen at once, and a status line every STATUS_MS; gives
 // the hash of the book, when it accepted it
@@ -208,7 +216,7 @@ const checkBook = async (book: string, log: string, keys: string): Promise<strin
     ["lean", "src/Shared/scripts/Verdict.lean", "--", "-j", `${THREADS}`, "--tstack=4194304"],
     { BOOK: book, FRESH: FRESH ? "1" : "", CACHE: FRESH ? "" : keys, SHARD: "0/1" },
   );
-  const child = Bun.spawn(cmd, { ...options, stdout: "pipe", stderr: "pipe" });
+  const child = Bun.spawn(cmd, { ...options, stdout: "pipe", stderr: "pipe", detached: FIRST });
   const said = new Response(child.stdout).text();
   for await (const line of getLines(child.stderr)) {
     const [kind, , key, name, ...why] = line.split(" ");
@@ -220,6 +228,11 @@ const checkBook = async (book: string, log: string, keys: string): Promise<strin
     if (kind === "ok") passed.write(`${key}\n`);
     if (kind === "fail") {
       console.log(`FAIL ${name}:\n${why.join(" ").replaceAll("\\n", "\n")}\n`);
+      if (FIRST) {
+        console.log("FIRST=1: the kernel stops here, and the other defs are not checked");
+        stopAll(child.pid);
+        break;
+      }
     }
   }
   const code = await child.exited;
