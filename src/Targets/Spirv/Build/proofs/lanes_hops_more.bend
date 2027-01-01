@@ -182,9 +182,9 @@ def laid.none(bs: List<&2, Cd.Body>, +ps: Pl.Places) -> {Laid(bs, ps, Nil{}) == 
     case Con{Cd.Body{+f, _, _, +ws}, +rest}:
       both(Laid.at(Pl.Places.get(ps, Lk.Fn.key(f), 5), List.length(&2, Cd.Word32, ws), Nil{}), Laid(rest, ps, Nil{}), laid.one(Pl.Places.get(ps, Lk.Fn.key(f), 5), List.length(&2, Cd.Word32, ws)), laid.none(rest, ps))
 
-# LAW, open: the steps do what ak asks. q is also the rule that says which flags the lane may load. A walk takes Starts of its program for ss
+# LAW, open: the steps do what ak asks. A helper has no host. q is also the rule that says which flags the lane may load. A walk takes Starts of its program for ss
 def Follows.law() -> Type:
-  @+ev: I.Env -> @+q: Ck.Rule -> @+helper: Bool -> @+count: Maybe<&2, Nat> -> @+ss: Mo.Vs() -> @+words: Bool -> {Md.Has.host(I.Env.most(ev)) == Lr.Nums.has_host(I.Env.n(ev)) : Bool} -> Wy.Marked(q) -> Iq.Runs(I.Env.fs(ev)) -> Apart(ev, ss) ->
+  @+ev: I.Env -> @+q: Ck.Rule -> @+helper: Bool -> @+count: Maybe<&2, Nat> -> @+ss: Mo.Vs() -> @+words: Bool -> {Md.Has.host(I.Env.most(ev)) == Lr.Nums.has_host(I.Env.n(ev)) : Bool} -> Wy.Marked(q) -> Iq.Runs(I.Env.fs(ev)) -> Apart(ev, ss) -> {Mo.Then(helper, Bool.not(Md.Has.host(I.Env.most(ev)))) == True{} : Bool} ->
     Follows.any(Mo.Asks{q, helper, count, ss, words}, q, ev)
 
 # A walk that needs nothing of the words
@@ -195,4 +195,4 @@ def Asks.plain(+q: Ck.Rule) -> Mo.Asks:
 
 # LEMMA
 def plain(more: Follows.law(), +ev: I.Env, +q: Ck.Rule, +h: {Md.Has.host(I.Env.most(ev)) == Lr.Nums.has_host(I.Env.n(ev)) : Bool}, +m: Wy.Marked(q), +r: Iq.Runs(I.Env.fs(ev))) -> Follows.any(Asks.plain(q), q, ev):
-  more(ev)(q)(False{})(None{})(Nil{})(False{})(h)(m)(r)(laid.none(Ly.Source.here(I.Env.n(ev), I.Env.c(ev)), I.Env.ps(ev)))
+  more(ev)(q)(False{})(None{})(Nil{})(False{})(h)(m)(r)(laid.none(Ly.Source.here(I.Env.n(ev), I.Env.c(ev)), I.Env.ps(ev)))({==})
