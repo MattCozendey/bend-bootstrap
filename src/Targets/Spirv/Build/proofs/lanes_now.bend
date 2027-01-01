@@ -26,7 +26,6 @@ import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Select/proofs/rel.bend as Re
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
-import ../../../../Compiler/Select/proofs/sim_then.bend as Th
 import ../../Model/shared/memory.bend as Mm
 import ../../Model/shared/shared/tree.bend as Mt
 import ../../Shader/impl.bend as Sh
@@ -823,10 +822,14 @@ def Comes.above(+bs: S.Blocks(), +s: Fl.Step, +t: Fl.Step, +fs: S.Frames()) -> D
 def Scan.same(+u: Mm.Buffers, +v: Mm.Buffers, +two: Nat) -> Data:
   S.Words.both(4n, u, 0, Nat.add(Sl.Slice.links(two), 96n), v, 0, Nat.add(Sl.Slice.links(two), 96n))
 
+# the state u ends its block with some call that has the frames of c. It need not be c: Rt.eval of a constructor goes over into Rt.eval of its pair, and then u evaluates the constructor and c is the other one (./lanes_leaves_makes.bend)
+def Tells(+u: Fl.State, +c: Ss.Call) -> Data:
+  Hp.Ex(Ss.Call, e => Gc.And({Ss.Tail.call(u) == Some{e} : Maybe<&2, Ss.Call>}, {S.Call.frames(e) == S.Call.frames(c) : S.Frames()}))
+
 # From the start of the call beside r on the frames fs, its block ends in a state that makes the call c. The state is named, since a frame waits where a block ends (lanes_live.bend)
 def Makes(+bs: S.Blocks(), +r: Nc.Beside, +fs: S.Frames(), +c: Ss.Call) -> Data:
   Gc.And(Comes.above(bs, S.Beside.go(r, fs), Ss.Call.step(bs, c), Nc.Beside.frames(r, fs)), Gc.And(On(S.Call.frames(c), Nc.Beside.frames(r, fs)),
-    Hp.Ex(Fl.State, u => Gc.And(Comes.above(bs, S.Beside.go(r, fs), Fl.Step.next{u}, Nc.Beside.frames(r, fs)), Th.Ends.in(u, c)))))
+    Hp.Ex(Fl.State, u => Gc.And(Comes.above(bs, S.Beside.go(r, fs), Fl.Step.next{u}, Nc.Beside.frames(r, fs)), Tells(u, c)))))
 
 # a helper reads 0 in place of the first words of the arrays, also at the end of its walk: it gives up when it would write one
 def Arrays.none(l: Nat, +w: Mm.Buffers) -> Data:
