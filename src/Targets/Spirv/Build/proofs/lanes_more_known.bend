@@ -111,26 +111,26 @@ def Run(+own: Maybe<&2, T.Own>, +l: Nat, +c: Ss.Call, +es: Entries()) -> T.Task:
   T.Task{own, T.Hand.runs{l}, T.Point.call{c}, es}
 
 def sure.to(+own: Maybe<&2, T.Own>, +l: Nat, +c: Ss.Call, +es: Entries(), +bs: T.Blocks(), +s: Fl.Step, +xs: Noteds(), +nf: N.Noted.fine(xs, c, N.Entries.deep(es, T.Own.depth(own))), co: T.Task.comes(bs, s, own, T.Point.call{c}) & Bl.Sure(own, bs), su: T.Point.suits(bs, T.Point.call{c}, T.Hand.runs{l}),
-  en: T.Entries.fine(es, bs, T.Task.start(bs, s, own), T.Point.call{c}, T.Own.depth(own)), +i: Gc.Le(T.Own.depth(own), N.Entries.deep(es, T.Own.depth(own))), +r: Gc.And(R.Own.real(bs, s, own), R.Held(T.Call.frames(c), own, bs, s)), kn: V.Knows(bs, s)) -> Pj.Ok(bs, s, Run(own, l, c, es)) & Knowns(xs, bs):
+  en: T.Entries.fine(es, bs, T.Task.start(bs, s, own), T.Point.call{c}, T.Own.depth(own)), +i: Gc.Le(T.Own.depth(own), N.Entries.deep(es, T.Own.depth(own))), +r: Gc.And(R.Own.real(bs, s, own), R.Held(T.Call.frames(c), own, bs, s)), +sm: R.Small.at(own, T.Point.call{c}, bs, s), kn: V.Knows(bs, s)) -> Pj.Ok(bs, s, Run(own, l, c, es)) & Knowns(xs, bs):
   (co, +sr) = co
-  (((co, (su, en)), r), ends(xs, bs, s, waits(xs, bs, s, kinds(xs, own, bs, s, c, N.Entries.deep(es, T.Own.depth(own)), nf, i, sr, r)), kn))
+  (((co, (su, en)), (K.p2.fst(R.Own.real(bs, s, own), R.Held(T.Call.frames(c), own, bs, s), r), (K.p2.snd(R.Own.real(bs, s, own), R.Held(T.Call.frames(c), own, bs, s), r), sm))), ends(xs, bs, s, waits(xs, bs, s, kinds(xs, own, bs, s, c, N.Entries.deep(es, T.Own.depth(own)), nf, i, sr, r)), kn))
 
 def over(+n: Nat, +k: Nat, +c: Ss.Call, +f: Fl.Frame, +fs: T.Frames(), +rest: Noteds(), +i: Gc.Le(n, k), h: N.Noted.fine(Con{T.Noted{f, fs}, rest}, c, k)) -> Gc.Le(n, E.Len(T.Call.frames(c))):
   ((+on, +m), _) = h
   Bl.deep(T.Point.call{c}, f, fs, n, K.le.trans(n, k, E.Len(fs), i, m), on)
 
 def sure(+own: Maybe<&2, T.Own>, +l: Nat, +c: Ss.Call, +es: Entries(), +bs: T.Blocks(), +s: Fl.Step, +f: Fl.Frame, +fs: T.Frames(), +rest: Noteds(), +nf: N.Noted.fine(Con{T.Noted{f, fs}, rest}, c, N.Entries.deep(es, T.Own.depth(own))), co: T.Task.comes(bs, s, own, T.Point.call{c}), su: T.Point.suits(bs, T.Point.call{c}, T.Hand.runs{l}),
-  en: T.Entries.fine(es, bs, T.Task.start(bs, s, own), T.Point.call{c}, T.Own.depth(own)) & Gc.Le(T.Own.depth(own), N.Entries.deep(es, T.Own.depth(own))), +r: Gc.And(R.Own.real(bs, s, own), R.Held(T.Call.frames(c), own, bs, s)), kn: V.Knows(bs, s)) -> Pj.Ok(bs, s, Run(own, l, c, es)) & Knowns(Con{T.Noted{f, fs}, rest}, bs):
+  en: T.Entries.fine(es, bs, T.Task.start(bs, s, own), T.Point.call{c}, T.Own.depth(own)) & Gc.Le(T.Own.depth(own), N.Entries.deep(es, T.Own.depth(own))), +r: Gc.And(R.Own.real(bs, s, own), R.Held(T.Call.frames(c), own, bs, s)), +sm: R.Small.at(own, T.Point.call{c}, bs, s), kn: V.Knows(bs, s)) -> Pj.Ok(bs, s, Run(own, l, c, es)) & Knowns(Con{T.Noted{f, fs}, rest}, bs):
   (en, +i) = en
-  sure.to(own, l, c, es, bs, s, Con{T.Noted{f, fs}, rest}, nf, Bl.sure(own, bs, s, T.Point.call{c}, over(T.Own.depth(own), N.Entries.deep(es, T.Own.depth(own)), c, f, fs, rest, i, nf), co), su, en, i, r, kn)
+  sure.to(own, l, c, es, bs, s, Con{T.Noted{f, fs}, rest}, nf, Bl.sure(own, bs, s, T.Point.call{c}, over(T.Own.depth(own), N.Entries.deep(es, T.Own.depth(own)), c, f, fs, rest, i, nf), co), su, en, i, r, sm, kn)
 
 def ok(+own: Maybe<&2, T.Own>, +l: Nat, +c: Ss.Call, +es: Entries(), +bs: T.Blocks(), +s: Fl.Step, ns: Noteds(), +nf: N.Noted.fine(ns, c, N.Entries.deep(es, T.Own.depth(own))), h: Pj.Ok(bs, s, Run(own, l, c, es)), kn: V.Knows(bs, s)) -> Pj.Ok(bs, s, Run(own, l, c, es)) & Knowns(ns, bs):
   match ns nf:
     case Nil{} _:
       (h, Unit{})
     case Con{T.Noted{+f, +fs}, +rest} +nf:
-      ((co, (su, en)), +r) = h
-      sure(own, l, c, es, bs, s, f, fs, rest, nf, co, su, deep(es, bs, T.Task.start(bs, s, own), T.Point.call{c}, T.Own.depth(own), en), r, kn)
+      ((co, (su, en)), (+r1, (+r2, +sm))) = h
+      sure(own, l, c, es, bs, s, f, fs, rest, nf, co, su, deep(es, bs, T.Task.start(bs, s, own), T.Point.call{c}, T.Own.depth(own), en), (r1, r2), sm, kn)
 
 def close(+own: Maybe<&2, T.Own>, +l: Nat, +c: Ss.Call, +es: Entries(), +bs: T.Blocks(), +s: Fl.Step, +ns: Noteds(), +xs: List<&2, T.Task>, +ys: List<&2, T.Task>, +ss: List<&2, T.Said>, +ck: Maybe<&2, Ss.Call>, h: Pj.Ok(bs, s, Run(own, l, c, es)) & Knowns(ns, bs), r: Pj.Rest(bs, s, xs, ys, ss, ck) & Li.Nice(S.Tasks.at(xs, Run(own, l, c, es), ys), ss, ck)) ->
   J.Means(bs, s, T.All{S.Tasks.at(xs, Run(own, l, c, es), ys), ss, ck}) & Knowns(ns, bs):

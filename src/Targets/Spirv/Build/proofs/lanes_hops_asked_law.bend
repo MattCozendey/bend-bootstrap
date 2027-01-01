@@ -3,7 +3,7 @@
 #
 # FACT asked: Asked.law of ./lanes_hops_asked.bend, with the premise Fits of ./lanes_hops_asked_case.bend (without it the law is false), from five laws, one for each clause of ../../Link/proofs/asked.bend. Each says it of the same three runs (Ways): to the next call, to the end, and to Rt.output.
 #   Sets.law     a helper       what goes into a register
-#   Zero.law     a helper       nothing goes to the word 0
+#   Zero.law     a helper       nothing goes to the word 0, and as Count.law
 #   Ends.law     the first lane the end of the memory
 #   Count.law    the first lane what goes to the word that counts the watched frames
 #   Frames.law   each lane      where the frames are
@@ -33,7 +33,7 @@ import ./lanes_hops_asked_walk.bend as Aw
 # The premises
 # ------------
 
-# the word that counts the watched frames of the first lane
+# the word that counts the watched frames
 def Tally(+s: S.Space) -> Nat:
   Nat.sub(S.Space.watch(s, 0n), 1n)
 
@@ -74,7 +74,7 @@ def Sets.law() -> Type:
 # LAW, open
 def Zero.law() -> Type:
   @+i: Nat -> @+y: Rt.Layout -> @+cs: S.Cells -> @+s: S.Space -> @+n9: Nat -> @+x: Ss.Fix -> @+p: Bl.Where -> @+h: Ss.Here -> @+zs: Gc.Tree -> @+c: Ss.Call -> @+ws: Bl.Words() -> @+o: Ss.Go -> @+n: Nat ->
-    At(1n+i, y, cs, s, x, p, h, zs, c, ws, o) -> Ways(1n+i, Aw.Part.zero{}, Kr.Rule(n9, x, p), x, p, h, n, o, ws)
+    At(1n+i, y, cs, s, x, p, h, zs, c, ws, o) -> Ways(1n+i, Aw.Part.zero{Tally(s)}, Kr.Rule(n9, x, p), x, p, h, n, o, ws)
 
 # LAW, open
 def Ends.law() -> Type:
@@ -129,7 +129,7 @@ def by(l: Nat, sets: Sets.law(), zero: Zero.law(), ends: Ends.law(), count: Coun
     case 0n +st:
       ways(0n, False{}, Tally(s), Kr.Rule(n9, x, p), ss, x, p, h, n, o, ws, ends(y)(cs)(s)(n9)(x)(p)(h)(zs)(c)(ws)(o)(n)(st), count(y)(cs)(s)(n9)(x)(p)(h)(zs)(c)(ws)(o)(n)(st), frames(0n)(y)(cs)(s)(n9)(x)(p)(h)(zs)(c)(ws)(o)(n)(st))
     case 1n+(+i) +st:
-      ways(1n+i, True{}, 0n, Kr.Rule(n9, x, p), ss, x, p, h, n, o, ws, sets(i)(y)(cs)(s)(n9)(x)(p)(h)(zs)(c)(ws)(o)(n)(st), zero(i)(y)(cs)(s)(n9)(x)(p)(h)(zs)(c)(ws)(o)(n)(st), frames(1n+i)(y)(cs)(s)(n9)(x)(p)(h)(zs)(c)(ws)(o)(n)(st))
+      ways(1n+i, True{}, Tally(s), Kr.Rule(n9, x, p), ss, x, p, h, n, o, ws, sets(i)(y)(cs)(s)(n9)(x)(p)(h)(zs)(c)(ws)(o)(n)(st), zero(i)(y)(cs)(s)(n9)(x)(p)(h)(zs)(c)(ws)(o)(n)(st), frames(1n+i)(y)(cs)(s)(n9)(x)(p)(h)(zs)(c)(ws)(o)(n)(st))
 
 # FACT: the law from its five parts
 def asked(sets: Sets.law(), zero: Zero.law(), ends: Ends.law(), count: Count.law(), frames: Frames.law()) -> Asked.law():

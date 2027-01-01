@@ -124,6 +124,18 @@ def Plain(+two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
 def Flagged(+two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
   Hp.Ex(Tr.Vs(), vs => Hp.Ex(Tr.Vs(), xs => Gc.And(Tr.From(two, vs, d), Gc.And(Ju.Runs(Ks.Turn.head(), vs, v, xs, v), Fg.Frames(U32.and(T.D(xs, Ma.Code()), 127), xs, v)))))
 
+# The turn of the lane, and what it leaves: P of the number of its operation
+def Left(-P: (U32 -> Tr.Vs() -> Mm.Buffers -> Data), +two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
+  Hp.Ex(Tr.Vs(), vs => Hp.Ex(Tr.Vs(), ws => Hp.Ex(Mm.Buffers, u => Gc.And(Tr.From(two, vs, d), Gc.And(N.Turned(two, vs, v, ws, u), P(T.D(ws, Ma.Code()))(ws)(u))))))
+
+# a turn that makes a frame has the flags of this frame in the memory: Made of ./lanes_flagged.bend
+def Noted(+two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
+  Left(k => ws => u => Fg.Made(k, ws, u), two, d, v)
+
+# and this frame is no fork
+def Fresh(+two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
+  Left(k => ws => u => Fg.Plain(k, ws, u), two, d, v)
+
 # the words 4 and 5 of the memory are the two halves of the bottom frame (Bottom.word of ../../Machine/group.bend)
 # The jump to the first call of a turn, and its frame: it is no return of a collection, and the frame that it gives is the bottom one, whose flags say that it is no fork. bo, fl: the two halves of the frame
 def Bottomed(+two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
@@ -136,7 +148,7 @@ def Bottomed(+two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
 def Jump(a: Tr.Act, +call: Bool, +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu) -> Data:
   match a:
     case Tr.Act.turn{}:
-      Gc.And(Flagged(N.Prog.two(g), d, v), Gc.Alt(Plain(N.Prog.two(g), d, v), Gc.And({call == True{} : Bool}, Gc.And({N.Enters(g, d1) == True{} : Bool}, Bottomed(N.Prog.two(g), d, v)))))
+      Gc.And(Gc.And(Flagged(N.Prog.two(g), d, v), Fresh(N.Prog.two(g), d, v)), Gc.Alt(Plain(N.Prog.two(g), d, v), Gc.And({call == True{} : Bool}, Gc.And({N.Enters(g, d1) == True{} : Bool}, Bottomed(N.Prog.two(g), d, v)))))
     case _:
       Unit
 

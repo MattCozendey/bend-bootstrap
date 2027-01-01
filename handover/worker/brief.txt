@@ -37,3 +37,7 @@ GIT  Commit small and often. Push to your own branch only (git push -u origin <y
 REPORT  with send_message to session_01JykXMNxo66YaMZ8pebnzXw, at most 12 lines: when a law of your list holds (commit, file, "N found, 0 refused"), when a law text is false, or when you are blocked. Not for anything else. Then go on with the next law of your package until all of it holds.
 
 "Maximum call stack size exceeded" in the solver: run it with BUN_JSC_maxPerThreadStackUsage=500000000 and `ulimit -s unlimited` (found by WANTS).
+
+Before you make a NEW file: `ls` its name on the base first. Three times a new file was written over an old one (lanes_behind_rest, lanes_given, lanes_idle_after), and its users broke.
+Before you push: `python3 handover/tools/cycles.py` has to say `cycles 0` (an unused import can close a cycle).
+Also before you push: `python3 handover/tools/names.py` (some seconds, the whole source): it names each import that is not there and each Alias.name that the other file does not define.
