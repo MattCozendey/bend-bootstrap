@@ -762,6 +762,13 @@ T13 Done.steps (lanes_done_steps.bend), the number of steps behind the last call
     The number is still one of the program, the value, the input and nothing else. No user opens it.
     Judged: lanes_done_ends, _stand, _start, lanes_many_stand, lanes_x2_over, _ask_heard, _boots, _start, _works in one book, 12419 found, 0 refused.
 
+T20 Ends of lanes_turns.bend (what Turns.law says of a run that ends) and End of lanes_road.bend (Road.law, Done.law, Done.behind.law): ONE CLAUSE MORE, asked for by gap 6 of gaps/TURNS.txt.
+    new  the way has no more turns than Bound: Ends for a run of n steps, End for the steps that Road.law takes (3 and Gc.Steps of the most pages).
+    Why  The walks from the call done must end. End gives a way for each schedule, and nothing said that one number is above all of them.
+    New and Bound now stand in lanes_ways.bend. Turns.new.law of lanes_turns_whole.bend had the clause already. Nobody has to show more today: Turns.law, Done.law and Done.behind.law are open.
+    Also: given.at of lanes_behind_road.bend gives Turns.law the two premises of number 15. It did not hold since then.
+    Judged: two books, 17193 and 19521 defs found, 0 refused.
+
 T19 B.Near (lanes_boots.bend) and So.Near (lanes_solo.bend), from the end of a turn to the start of the next one in the slice of the first lane: MORE IS SAID, control keeps its size. Step of lanes_boots_road.bend says it too.
     Why  The ways (B.Road, So.Way, So.Early) go on at each u that is Near. What they have to show there (B.Came by Ca.Over, and So.Roomy) says how long control is. Counterexample: u is v, but control ends behind the word links + 99. Each word that Near names is the same, and no lane can have its slice there.
          The dispatch keeps the size of each buffer, and both places are slices of control of the same length (S.View.of), so each place that gives Near gives this too.

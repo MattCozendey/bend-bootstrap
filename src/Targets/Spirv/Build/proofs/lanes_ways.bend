@@ -41,6 +41,8 @@ import ./lanes_quits.bend as Qt
 import ./lanes_track.bend as Tr
 import ./lanes_follow.bend as Fo
 import ./lanes_says.bend as Sy
+import ./alone_wider.bend as Aw
+import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 
 # The way of a lane from the first instruction of a function
 # ==========================================================
@@ -115,6 +117,16 @@ def Most.of(+h: Nat, +nf: Nat, +fs: P.Fs()) -> Nat:
 
 def Most(+nf: Nat, +ev: I.Env) -> Nat:
   Most.of(Marked.most(I.Env.fs(ev)), nf, I.Env.fs(ev))
+
+# all functions of the linked program
+def New(x: Ss.Fix) -> P.Fs():
+  match x:
+    case Ss.Fix{+y, _, _, +st, +ps}:
+      Aw.All(y, st, ps)
+
+# the most turns of a run of Native of n steps
+def Bound(+x: Ss.Fix, +n: Nat) -> Nat:
+  Most.of(Marked.most(New(x)), n, New(x))
 
 # The first mark
 # --------------
