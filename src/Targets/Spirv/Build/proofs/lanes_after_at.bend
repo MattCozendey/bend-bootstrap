@@ -14,6 +14,7 @@ import ../../Shader/proofs/code.bend as C
 import ../../Shader/proofs/meaning.bend as Me
 import ./lanes_all.bend as Tl
 import ./lanes_boots.bend as Bo
+import ./lanes_decide_rests.bend as Dr
 import ./lanes_give.bend as Gv
 import ./lanes_inside_law.bend as I
 import ./lanes_lane.bend as L
@@ -172,3 +173,9 @@ def leaves(a: S.All, +cs: S.Cells, +l: Nat, +n: Nat) -> Wy.Tasked(Some{cs}, l, N
 # LEMMA. Nothing is taken and nothing is shown. rs: the records that it wrote
 def moved(+h: L.Here, +u0: Mm.Buffers, +cs: S.Cells, +ds: S.Cells, +rs: Re.Recs(), +st: Re.Cells.step(N.Prog.layout(Ki.Prog(h)), L.Here.l(h), rs, Nil{}, cs, ds), +sh: {Se.Cells.shown(ds) == Se.Cells.shown(cs) : List<&2, Gc.Spot>}) -> Wy.Moved(Some{cs}, Some{ds}, h, u0):
   (Inl{(rs, (Nil{}, (st, Inl{{==}})))}, sh)
+
+# LEMMA. The same cells
+def same(+h: L.Here, +u0: Mm.Buffers, +cs: S.Cells, e: Dr.Cells(Ki.Prog(h), cs, u0)) -> Wy.Moved(Some{cs}, Some{cs}, h, u0):
+  match e:
+    case Tuple{+f, Tuple{_, Tuple{+o, +w}}}:
+      moved(h, u0, cs, cs, Nil{}, Dr.cells(N.Prog.layout(Ki.Prog(h)), L.Here.l(h), cs, f, o, w), {==})

@@ -16,6 +16,7 @@ import ../../Machine/proofs/writes.bend as W
 import ./lanes_decide_counts.bend as Dc
 import ./lanes_first_step.bend as Fs
 import ./lanes_lane.bend as La
+import ./lanes_lane_call.bend as Lc
 import ./lanes_now.bend as N
 import ./lanes_rest.bend as Re
 import ./lanes_rest_all.bend as Al
@@ -117,5 +118,5 @@ def stays(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +
 
 # LEMMA. With what the lane has at the end the state is whole: b has the tasks of a, but for what the lane has in its hand
 def ends.whole(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +w0: Nat, +l: Nat, +a: S.All, +b: S.All, +cs: S.Cells, +w: Mm.Buffers, +m: U32, +p: U32, +k: U32, +c: U32, y: Al.Alike(a, b, l), on: S.All.once(b), dm: N.Done.mode(N.All.tasks(b), m), one: Gc.Alt({m == G.Mode.many() : U32}, S.Tasks.are_one(N.All.tasks(b))), ho: Wh.Holds(l, N.All.tasks(b), m, w, N.Prog.two(g), e),
-  ow: Al.Tasks.own(ix, N.All.tasks(b), l, N.Turn{g, q, s, r, e, wd}, S.Said.ids(N.All.said(b)), cs, w), sl: Al.Slot.own(l, N.Turn{g, q, s, r, e, wd}, g, e, b, cs, w, r, m, p, k, c), h: Dc.Out(ix, g, q, s, r, e, wd, w0, l, a, cs, w, m, p, k, c)) -> La.Open.on.far(ix, N.Turn{g, q, s, r, e, wd}, l, w0, b, w):
+  ow: Al.Tasks.own(ix, N.All.tasks(b), l, N.Turn{g, q, s, r, e, wd}, S.Said.ids(N.All.said(b)), cs, w), sl: Al.Slot.own(l, N.Turn{g, q, s, r, e, wd}, g, e, b, cs, w, r, m, p, k, c), h: Dc.Out(ix, g, q, s, r, e, wd, w0, l, a, cs, w, m, p, k, c)) -> Lc.On.with(ix, N.Turn{g, q, s, r, e, wd}, l, w0, b, w, cs):
   Wh.fill()(ix)(g)(q)(s)(r)(e)(wd)(l)(cs)(w)(a)(b)(w0)(m)(p)(k)(c)(y)(on)(dm)(one)(ho)(ow)(sl)(h)
