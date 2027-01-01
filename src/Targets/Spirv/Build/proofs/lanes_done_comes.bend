@@ -55,6 +55,8 @@ import ./lanes_part_calm.bend as Pc
 import ./lanes_part_grow.bend as Pg
 import ./lanes_program.bend as Pr
 import ./lanes_sees.bend as Se
+import ./lanes_first_saves.bend as Fsv
+import ./lanes_saves_on.bend as Sv
 import ./lanes_solo.bend as So
 import ./lanes_solo_first.bend as Fs
 import ./lanes_state.bend as S
@@ -91,10 +93,6 @@ def tail.of(last: Bool, +two: Nat, +m: Mm.Buffers, +u: Mm.Buffers, h: Ne.Alls(Ne
       r
     case False{} Tuple{_, r}:
       r
-
-def true.of(+m: Mm.Buffers, h: N.Counted(m)) -> Wy.Count.true(m, 34, 1):
-  (+x, (+n, (+ex, (+en, (+lx, +e))))) = h
-  (x, (ex, (lx, (%e : {W.Size(m, 1) == Some{_} : Mu()}; en))))
 
 def seen(+two: Nat, +keep: Bool, +last: Bool, +m: Mm.Buffers, +u: Mm.Buffers, +u0: S.Control.is(u, 0, 0), +ct: Wy.Count.true(m, 34, 1), +c2: Wy.Count.true(m, 38, 2), h: Ne.Bond(two, Ds.Base(), keep, last, m, u)) -> Seen(two, m, u):
   match ct h:
@@ -186,7 +184,7 @@ def moved(+two: Nat, +m: Mm.Buffers, +u: Mm.Buffers, +w: Mm.Buffers, +f: Pt.Fits
     ((memory.put(two, m, u, w, vw, o1, me), longer.as(m, u, e, o1, lo)), ((Equal.trans(MB(), Mm.Buffers.at(e, 2), Mm.Buffers.at(u, 2), Mm.Buffers.at(m, 2), o2, e2), Equal.trans(Mu(), Me.Read(e, 0, 38), Me.Read(u, 0, 38), Me.Read(m, 0, 38), put.read(two, u, w, 38, 38n, {==}, {==}, {==}, vw), Equal.sym(Mu(), Me.Read(m, 0, 38), Me.Read(u, 0, 38), e38))),
       Inr{capped(two, u, e, mode.see(two, u, w, f, vw), o1, cap)})))
 
-# The count of the arrays
+# The counts of the pages
 # -----------------------
 def hosted.by(+n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +two: Nat, +en: {n == Lw.Marked(n, ms) : Lr.Nums}, h: Gc.And({Lr.Marks.has_host(ms) == True{} : Bool}, {two == Nat.double(top) : Nat})) -> {Lr.Nums.has_host(n) == True{} : Bool}:
   (+a, _) = h
@@ -207,12 +205,21 @@ def arrays.count(+n: Lr.Nums, +m: Mm.Buffers, +k: List<&2, Nt.Wd>, s: S.Space, +
     case S.Space{_, _, _, _, +r, _} Tuple{Tuple{a, _}, _}:
       flat.count(n, m, Nt.Mem.get(k, Nt.Flat.at()), hh, a)
 
-def call.count(+n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +c: Ss.Call, +w: Nt.Wd, x: S.Cpu, +m: Mm.Buffers, cs: S.Cells, +s: S.Space, +hh: {Lr.Nums.has_host(n) == True{} : Bool}, h: N.Call.at(n, ms, top, 0n, c, w, x, m, cs, s)) -> Wy.Count.true(m, 38, 2):
-  match x cs h:
-    case S.Cpu{+pc, +fp, +alt, +cp, +acc} S.Cells{+k, +shown, +notes, +ss} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{ar, _}}}}}}}}}}}}:
-      arrays.count(n, m, k, s, hh, ar)
+# the word 34 and the word 38 say how many pages there are
+def Counts(+m: Mm.Buffers) -> Data:
+  Gc.And(Wy.Count.true(m, 34, 1), Wy.Count.true(m, 38, 2))
 
-def arrives.count(g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers, +m: Mm.Buffers, co: B.Code.there(g, fx, v), h: B.Arrives(g, fx, s, z, m)) -> Wy.Count.true(m, 38, 2) & B.Arrives(g, fx, s, z, m):
+def memory.count(+n: Lr.Nums, +m: Mm.Buffers, +k: List<&2, Nt.Wd>, s: S.Space, h: S.Arrays.at(0n, n, m, k, s)) -> Wy.Count.true(m, 34, 1):
+  match s h:
+    case S.Space{_, _, _, _, +r, _} Tuple{_, Tuple{+p, Tuple{_, c}}}:
+      Pa.count(m, 1, Nms.n16(), p, c)
+
+def call.count(+n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +c: Ss.Call, +w: Nt.Wd, x: S.Cpu, +m: Mm.Buffers, cs: S.Cells, +s: S.Space, +hh: {Lr.Nums.has_host(n) == True{} : Bool}, h: N.Call.at(n, ms, top, 0n, c, w, x, m, cs, s)) -> Counts(m):
+  match x cs h:
+    case S.Cpu{+pc, +fp, +alt, +cp, +acc} S.Cells{+k, +shown, +notes, +ss} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+ar, _}}}}}}}}}}}}:
+      (memory.count(n, m, k, s, ar), arrays.count(n, m, k, s, hh, ar))
+
+def arrives.count(g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers, +m: Mm.Buffers, co: B.Code.there(g, fx, v), h: B.Arrives(g, fx, s, z, m)) -> Counts(m) & B.Arrives(g, fx, s, z, m):
   match g co h:
     case N.Prog{+bs, +n, +y, +top, +two, +ms} Tuple{+l, _} Tuple{+c, Tuple{a, Tuple{b, Tuple{d, Tuple{e, Tuple{f, Tuple{+mm, Tuple{+x, Tuple{+w, Tuple{+ca, r}}}}}}}}}}:
       (call.count(n, ms, top, c, w, z, m, B.One(mm, x), x, hosted(fx, bs, n, y, top, two, ms, v, l), ca), (c, (a, (b, (d, (e, (f, (mm, (x, (w, (ca, r)))))))))))
@@ -242,9 +249,23 @@ def never(+bs: S.Blocks(), +s: Fl.Step, h: V.Right(bs, s)) -> V.Never(bs, s):
 # What the lane is then
 # ---------------------
 
-def counted(+m: Mm.Buffers, +u: Mm.Buffers, +w: Mm.Buffers, +e34: {Me.Read(w, 0, 34) == Me.Read(u, 0, 34) : Mu()}, +e1: {Mm.Buffers.at(w, 1) == Mm.Buffers.at(u, 1) : MB()}, h: Pg.Memory(m, u)) -> N.Counted(w):
+def exact(+m: Mm.Buffers, +u: Mm.Buffers, +w: Mm.Buffers, +e34: {Me.Read(w, 0, 34) == Me.Read(u, 0, 34) : Mu()}, +e1: {Mm.Buffers.at(w, 1) == Mm.Buffers.at(u, 1) : MB()}, h: Pg.Memory(m, u)) -> N.Pages.exact(w):
   (_, (+q, ((_, (+lq, +sq)), (_, +r)))) = h
-  (q, (U32.mul(q, 16384), (Equal.trans(Mu(), Me.Read(w, 0, 34), Me.Read(u, 0, 34), Some{q}, e34, r), (Equal.trans(Mu(), W.Size(w, 1), W.Size(u, 1), Some{U32.mul(q, 16384)}, Gi.size.cong(w, u, 1, e1), sq), (lq, {==})))))
+  (q, (Equal.trans(Mu(), Me.Read(w, 0, 34), Me.Read(u, 0, 34), Some{q}, e34, r), (lq, Equal.trans(Mu(), W.Size(w, 1), W.Size(u, 1), Some{U32.mul(q, 16384)}, Gi.size.cong(w, u, 1, e1), sq))))
+
+def counted(+w: Mm.Buffers, h: N.Pages.exact(w)) -> N.Counted(w):
+  (+q, (+r, (+lq, +sq))) = h
+  (q, (U32.mul(q, 16384), (r, (sq, (lq, (q, ((lq, {==}), Gw.refl(q))))))))
+
+def short.at(+two: Nat, +w: Mm.Buffers, +ex: N.Pages.exact(w), h: Hp.Ex(U32, x => S.Link.is(w, two, G.At.short(), x))) -> B.Short.exact(two, w):
+  (+x, +l) = h
+  (x, (l, Inr{ex}))
+
+def sized(+two: Nat, +f: Ac.Fits(two)) -> Yes(Nm.fits(Nms.n30(), Sl.Slice.size(two))):
+  Nm.fits.le(Nms.n30(), Sl.Slice.size(two), Nat.mul(64n, Sl.Slice.size(two)), K.le.add(Sl.Slice.size(two), Nat.mul(63n, Sl.Slice.size(two))), f)
+
+def short(+two: Nat, +w: Mm.Buffers, +fa: Ac.Fits(two), +s: {W.Size(w, 0) == Some{Gr.U(Sl.Slice.size(two))} : Mu()}, +ex: N.Pages.exact(w)) -> B.Short.exact(two, w):
+  short.at(two, w, ex, Fsv.in.read(w, U32.add(Gr.U(Sl.Slice.links(two)), G.At.short()), Sv.link.at(two, w, 89n, (sized(two, fa), s), {==})))
 
 def regs(+two: Nat, +m: Mm.Buffers, +w: Mm.Buffers, al: Ne.Alls(Pt.Tail(two), m, w), h: B.Regs.there(m)) -> B.Regs.there(w):
   (+a, (+r, o)) = h
@@ -270,7 +291,8 @@ def came(+z: X.Fixed, +s: Fl.Step, +zc: S.Cpu, +m: Mm.Buffers, +u: Mm.Buffers, +
   +g = {Fs.big(two, u, w, fa, vw) : Lo.Big(w)}
   +e = Fv.Put(w, 0)
   +e1 = {K.p2.fst({Mm.Buffers.at(w, 1) == Mm.Buffers.at(u, 1) : MB()}, {Mm.Buffers.at(w, 2) == Mm.Buffers.at(u, 2) : MB()}, view.at(two, u, w, vw)) : {Mm.Buffers.at(w, 1) == Mm.Buffers.at(u, 1) : MB()}}
-  ((Equal.trans(Mu(), Me.Read(w, 0, 0), Me.Read(u, 0, 0), Some{0}, seen.at(two, u, w, vw, 0n, {==}), u0), (counted(m, u, w, seen.at(two, u, w, vw, 34n, {==}), e1, me), regs(two, m, w, tail.see(two, m, u, w, vw, al), rg))),
+  +ex = {exact(m, u, w, seen.at(two, u, w, vw, 34n, {==}), e1, me) : N.Pages.exact(w)}
+  ((Equal.trans(Mu(), Me.Read(w, 0, 0), Me.Read(u, 0, 0), Some{0}, seen.at(two, u, w, vw, 0n, {==}), u0), (counted(w, ex), (regs(two, m, w, tail.see(two, m, u, w, vw, al), rg), short(two, w, fa, view.size(two, u, w, vw), ex)))),
     (zc, (e, ((pl, (e, (fives(two, w, g, view.size(two, u, w, vw), Fe.has(w, 5, g, {==})), (Nil{}, (Nil{}, (({==}, Inl{{==}}), ({==}, ({==}, {==})))))))),
       Ar.arrives(X.Fixed.g(z), X.Fixed.x(z), s, zc, v, m, e, never(N.Prog.blocks(X.Fixed.g(z)), s, Lg.right.runs(z, s, le)), co, moved(two, m, u, w, Ac.link.fits(100n, two, fa, {==}), g, vw, sn), ar)))))
 
@@ -312,8 +334,8 @@ def more.moved(+two: Nat, +cap: U32, +m: Mm.Buffers, +y: U32, +d: Mm.Buffer, +f:
 # ----------
 
 def known(+z: X.Fixed, +s: Fl.Step, +zc: S.Cpu, +keep: Bool, +last: Bool, +m: Mm.Buffers, +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +fi: X.Fixed.fine(z), +le: L.Legal(z, s), +co: B.Code.there(X.Fixed.g(z), X.Fixed.x(z), v), +pl: S.Placed(zc), +rg: B.Regs.there(m), +vw: S.View.of(u, 0n, St.Two(z), w),
-  +u0: S.Control.is(u, 0, 0), +ct: Wy.Count.true(m, 34, 1), +bd: Ne.Bond(St.Two(z), Ds.Base(), keep, last, m, u), h: Wy.Count.true(m, 38, 2) & B.Arrives(X.Fixed.g(z), X.Fixed.x(z), s, zc, m)) -> B.Came(True{}, X.Fixed.g(z), X.Fixed.x(z), s, zc, w):
-  (+c2, ar) = h
+  +u0: S.Control.is(u, 0, 0), +bd: Ne.Bond(St.Two(z), Ds.Base(), keep, last, m, u), h: Counts(m) & B.Arrives(X.Fixed.g(z), X.Fixed.x(z), s, zc, m)) -> B.Came(True{}, X.Fixed.g(z), X.Fixed.x(z), s, zc, w):
+  ((+ct, +c2), ar) = h
   +sn = {seen(St.Two(z), keep, last, m, u, u0, ct, c2, bd) : Seen(St.Two(z), m, u)}
   came(z, s, zc, m, u, w, v, fi, le, co, pl, rg, vw, sn, seen.parts(St.Two(z), m, u, sn), ar)
 
@@ -332,14 +354,14 @@ def more(+z: X.Fixed, +s: Fl.Step, +zc: S.Cpu, +m: Mm.Buffers, +u: Mm.Buffers, +
   +x = Gw.Way(m, y, d)
   +e34 = {more.word(two, m, y, d, bm) : S.Control.is(x, 34, y)}
   +mv = {more.moved(two, Bg.Most(), m, y, d, Ac.link.fits(100n, two, Xw.fits(z, fi), {==}), ly, e34, ho, nx) : Ar.Moved(two, m, x)}
-  known(z, s, zc, False{}, False{}, x, u, w, v, fi, le, co, pl, way.regs(two, m, x, rg, mv), vw, u0, (y, (e34, (ly, Gi.new.size(Gw.Ps(y), m, 1, y, d, {==})))), bd,
+  known(z, s, zc, False{}, False{}, x, u, w, v, fi, le, co, pl, way.regs(two, m, x, rg, mv), vw, u0, bd,
     arrives.count(X.Fixed.g(z), X.Fixed.x(z), s, zc, v, x, co, Ar.arrives(X.Fixed.g(z), X.Fixed.x(z), s, zc, v, m, x, never(N.Prog.blocks(X.Fixed.g(z)), s, Lg.right.runs(z, s, le)), co, mv, ar)))
 
 def go(+z: X.Fixed, +s: Fl.Step, +zc: S.Cpu, +keep: Bool, +last: Bool, +m: Mm.Buffers, +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +fi: X.Fixed.fine(z), +le: L.Legal(z, s), +co: B.Code.there(X.Fixed.g(z), X.Fixed.x(z), v), +pl: S.Placed(zc), +rg: B.Regs.there(m), +vw: S.View.of(u, 0n, St.Two(z), w),
-  +u0: S.Control.is(u, 0, 0), +cn: N.Counted(m), b: Lk.Beside(z, keep, last, m, u), ar: B.Arrives(X.Fixed.g(z), X.Fixed.x(z), s, zc, m)) -> B.Came(True{}, X.Fixed.g(z), X.Fixed.x(z), s, zc, w):
+  +u0: S.Control.is(u, 0, 0), b: Lk.Beside(z, keep, last, m, u), ar: B.Arrives(X.Fixed.g(z), X.Fixed.x(z), s, zc, m)) -> B.Came(True{}, X.Fixed.g(z), X.Fixed.x(z), s, zc, w):
   match b:
     case Inl{Tuple{_, Inl{+bd}}}:
-      known(z, s, zc, keep, last, m, u, w, v, fi, le, co, pl, rg, vw, u0, true.of(m, cn), bd, arrives.count(X.Fixed.g(z), X.Fixed.x(z), s, zc, v, m, co, ar))
+      known(z, s, zc, keep, last, m, u, w, v, fi, le, co, pl, rg, vw, u0, bd, arrives.count(X.Fixed.g(z), X.Fixed.x(z), s, zc, v, m, co, ar))
     case Inl{Tuple{Tuple{Tuple{+bm, _}, _}, Inr{Tuple{_, Tuple{+y, Tuple{+d, mo}}}}}}:
       more(z, s, zc, m, u, w, v, fi, le, co, pl, rg, vw, u0, bm, y, d, mo, ar)
     case Inr{Tuple{_, Tuple{_, +s6}}}:
@@ -351,10 +373,10 @@ def bond.memory(+two: Nat, +keep: Bool, +last: Bool, +m: Mm.Buffers, +u: Mm.Buff
   (_, ((_, +sz), _)) = h
   Pc.whole(u, p, (lp, Equal.trans(Mu(), W.Size(u, 1), W.Size(m, 1), Some{U32.mul(p, 16384)}, sz, sp)))
 
-def memory(+z: X.Fixed, +keep: Bool, +last: Bool, +m: Mm.Buffers, +u: Mm.Buffers, +u0: S.Control.is(u, 0, 0), cn: Wy.Count.true(m, 34, 1), b: Lk.Beside(z, keep, last, m, u)) -> B.Memory(u):
+def memory(+z: X.Fixed, +keep: Bool, +last: Bool, +m: Mm.Buffers, +u: Mm.Buffers, +u0: S.Control.is(u, 0, 0), cn: N.Counted(m), b: Lk.Beside(z, keep, last, m, u)) -> B.Memory(u):
   match cn b:
-    case Tuple{+p, Tuple{_, a}} Inl{Tuple{_, Inl{bd}}}:
-      bond.memory(St.Two(z), keep, last, m, u, p, a, bd)
+    case Tuple{_, Tuple{+n, Tuple{_, Tuple{+sn, Tuple{_, Tuple{+p, Tuple{Tuple{+lp, +e}, _}}}}}}} Inl{Tuple{_, Inl{bd}}}:
+      bond.memory(St.Two(z), keep, last, m, u, p, (lp, (%e : {W.Size(m, 1) == Some{_} : Mu()}; sn)), bd)
     case _ Inl{Tuple{_, Inr{Tuple{_, Tuple{+y, Tuple{+d, Tuple{+ly, Tuple{bd, _}}}}}}}}:
       bond.memory(St.Two(z), False{}, False{}, Gw.Way(m, y, d), u, y, (ly, Gi.new.size(Gw.Ps(y), m, 1, y, d, {==})), bd)
     case _ Inr{Tuple{_, Tuple{_, +s6}}}:
@@ -374,10 +396,10 @@ def beside(+z: X.Fixed, +s: Fl.Step, +n: Nat, +keep: Bool, +f: Maybe<&2, Fl.Val>
 
 def all(+z: X.Fixed, +s: Fl.Step, +zc: S.Cpu, +keep: Bool, +last: Bool, +m: Mm.Buffers, +u: Mm.Buffers, +fi: X.Fixed.fine(z), +ro: So.Roomy(St.Two(z), u), +u0: S.Control.is(u, 0, 0), +cn: N.Counted(m), +rg: B.Regs.there(m), +b: Lk.Beside(z, keep, last, m, u), h: Begun(z, s, zc), ar: B.Arrives(X.Fixed.g(z), X.Fixed.x(z), s, zc, m)) -> So.Early.came(X.Fixed.g(z), X.Fixed.x(z), s, zc, u):
   (+le, (+pl, (+v, +co))) = h
-  ((ro, memory(z, keep, last, m, u, u0, true.of(m, cn), b)), +w => +vw => go(z, s, zc, keep, last, m, u, w, v, fi, le, co, pl, rg, vw, u0, cn, b, ar))
+  ((ro, memory(z, keep, last, m, u, u0, cn, b)), +w => +vw => go(z, s, zc, keep, last, m, u, w, v, fi, le, co, pl, rg, vw, u0, b, ar))
 
 def arrived(+z: X.Fixed, +s: Fl.Step, +n: Nat, +keep: Bool, +xs: X.Bs(), +zc: S.Cpu, +u: Mm.Buffers, +fi: X.Fixed.fine(z), +ro: So.Roomy(St.Two(z), u), h: Jn.Arrival(z, s, n, keep, xs, zc, u)) -> So.Early.came(X.Fixed.g(z), X.Fixed.x(z), s, zc, u):
-  (+f, (+x, (+as, (+last, (+m, ((+cl, (+u0, (_, (+cn, +rg)))), ar)))))) = h
+  (+f, (+x, (+as, (+last, (+m, ((+cl, (+u0, (_, (+cn, (+rg, _))))), ar)))))) = h
   all(z, s, zc, keep, last, m, u, fi, ro, u0, cn, rg, beside(z, s, n, keep, f, x, xs, zc, u, as, last, m, cl), begun(z, s, n, keep, f, x, xs, zc, u, as, last, m, cl), ar)
 
 # LAW

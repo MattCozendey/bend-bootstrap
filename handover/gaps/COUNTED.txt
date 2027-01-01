@@ -14,3 +14,30 @@ GAP 1 (STATE)
 OTHER   none
 MINE    Exact.law(q)
 CLOSES  Comes.law(q) again from Goes.law(q) alone, for the kinds plain and arrays.
+
+STOPPED HERE (the work with many sessions ended; the package is not finished)
+
+GAP 2 (a proof text to change, not written)
+  LAW     First.law in lanes_first_part_law.bend
+  TEXT    def Called has its own copy of the triple of First.goal (lanes_done_parts.bend), without the new clause. In place of B.Regs.there(u): Gc.And(B.Regs.there(u), B.Short.exact(X.Fixed.two(z), u))
+  WHY     Dp.First.goal asks for B.Short.exact now. The file gave no result (no memory left), so by reading only.
+  MAKERS  Runs.law there (open) must give it.
+
+REPAIRED in the last commit
+  lanes_done_comes  the exact word 34 comes from S.Arrays.at of the arrival, no longer from N.Counted. Its 55 lemmas were asked one by one: only call.count was refused, and it is found after its repair, with arrives.count. That run showed refusals only, so a lemma without a result (time or memory) would not have been seen. NOT JUDGED as a whole.
+  lanes_told_rest 32, lanes_inside_rest 27: 0 refused. A merge had put two repairs of the same bound into one def (66n in the head and a step from 64n in the body).
+  lanes_told_same   the same repair, NOT JUDGED after it: solve.ts ends with "Maximum call stack size exceeded" for this file.
+
+NOT JUDGED on the base 6b722e0f with the new texts (some had no memory with other runs beside them; ask each def alone then):
+  lanes_behind_after, lanes_behind_ground, lanes_behind_put, lanes_behind_start, lanes_behind_told, lanes_behind_walk, lanes_boot_steps,
+  lanes_boots_mids, lanes_done_early, lanes_done_end, lanes_done_ends, lanes_done_keeps, lanes_done_look, lanes_done_pass, lanes_done_starts,
+  lanes_done_state, lanes_done_way, lanes_done_word, lanes_end_few, lanes_end_from, lanes_end_helper, lanes_end_one, lanes_end_rests, lanes_end_root,
+  lanes_ended_took, lanes_first_part_law, lanes_ghost_home, lanes_gives_ends, lanes_gives_opened, lanes_gone_after, lanes_gone_law, lanes_grow_end,
+  lanes_halt_ahead, lanes_halt_turn, lanes_hops_fine, lanes_hops_part_said, lanes_idle_at, lanes_idle_quiet, lanes_inside_busy, lanes_inside_called,
+  lanes_inside_case, lanes_inside_goes, lanes_inside_hop_task, lanes_inside_run, lanes_inside_stays, lanes_inside_step, lanes_joins_opens,
+  lanes_last_may, lanes_many_end, lanes_many_go, lanes_many_look, lanes_many_page, lanes_more_roomy, lanes_null_cells, lanes_null_chain,
+  lanes_null_counts, lanes_null_kept, lanes_null_lands, lanes_null_put, lanes_null_ready, lanes_part_came, lanes_part_hop, lanes_part_join,
+  lanes_part_laws, lanes_part_op, lanes_part_way, lanes_place_vars, lanes_quits_after, lanes_quits_law, lanes_quits_most, lanes_quits_off,
+  lanes_shows_short, lanes_shows_split, lanes_shows_wrote, lanes_solo_call_real, lanes_stay_laws, lanes_stay_mine, lanes_told_join, lanes_told_same,
+  lanes_touch_whole, lanes_trap_gives, lanes_turns_real, lanes_walks_comes, lanes_walks_puts, lanes_x2_ask_before, lanes_x2_ask_behind,
+  lanes_x2_ask_grows, lanes_x2_ask_heard, lanes_x2_down, lanes_x2_runs, lanes_x2_turns
