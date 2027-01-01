@@ -1468,3 +1468,5 @@ J57 N.Lane.comes.far of src/Targets/Spirv/Build/proofs/lanes_now.bend, so the st
    Why  At the call (Far.to{0n}) the turn is the first of the program, and a lane that made no turn from its call has Cap.now: the word of the kept roots is the one of its mode. With a checkpoint nothing in the state said that the mode is not stop.
    Who shows it  Back.go of src/Targets/Spirv/Machine/group.bend writes the mode off when the way back begins (by reading), and every def that gives this state from another one carries the mode as before.
    Who uses it  LEMMA first of lanes_walks_first.bend (First.law, so Comes.law, for the kinds plain and arrays)
+
+X2 6  lanes_x2_ask.bend, Steps.law: one more premise, Ze.Zeros(m) (behind the end of control there is nothing but 0). Its one user (begun, answered) has it from X.One.like. An inner law, not frozen. Without it the words that a longer control shows would not be known to be 0. Proven: lanes_x2_ask_steps.bend, LAW steps.
