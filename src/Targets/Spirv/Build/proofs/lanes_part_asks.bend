@@ -138,7 +138,7 @@ def status(+d: S.Cpu, +u: Mm.Buffers, +a: S.Control.is(u, 0, 1)) -> Sy.Status(d,
   %Equal.sym(Mu(), Me.Read(u, 0, 0), Some{1}, a) : {Sy.Status.of(_, False{}, Ru.Asks.of(_, Some{Sy.Cpu.fp(d)}, Me.Read(u, 0, 3), Me.Read(u, 0, 5))) == True{} : Bool}
   {==}
 
-def host(+p: Dw.Part, +waits: Bool, +n: Lr.Nums, +pc: U32, +fp: U32, +alt: U32, +acc: U32, +kc: U32, +v: Mm.Buffers, +f: Re.Fits(Dw.Part.two(p)), +z0: S.Control.is(v, 0, 0), +h: Lof.Big(v), +b: Bb.Block(Con{Put(), Dp.Turn.code(1n)}, n, v, pc, kc), +g: Dw.Gate(p, S.Cpu{pc, fp, alt, 0, acc}), a: S.Control.is(Pa.Ask(v), 0, 1), l: Gc.And(Lof.Lows(Pa.Three(), v, Pa.Ask(v)), Lof.Big(Pa.Ask(v)))) ->
+def host(+p: Dw.Part, +waits: Bool, +n: Lr.Nums, +pc: U32, +fp: U32, +alt: U32, +acc: U32, +kc: U32, +v: Mm.Buffers, +f: Re.Fits(Dw.Part.two(p)), +z0: S.Control.is(v, 0, 0), +h: Lof.Big(v), +b: Bb.Block(Con{Put(), Dp.Turn.code(1n)}, n, v, pc, kc), +g: Dw.Gate(p, S.Cpu{pc, fp, alt, 0, acc}), +rg: Dp.Regs(Dw.call.of(p), v), a: S.Control.is(Pa.Ask(v), 0, 1), l: Gc.And(Lof.Lows(Pa.Three(), v, Pa.Ask(v)), Lof.Big(Pa.Ask(v)))) ->
   Gc.And(Ps.Turn(p, waits, S.Cpu{pc, fp, alt, 0, acc}, v, S.Cpu{U32.add(pc, 4), fp, alt, 0, acc}, Pa.Ask(v)), Ps.Bare.at(S.Cpu{pc, fp, alt, 0, acc}, v)):
   (+lo, _) = l
   +t = Gr.U(Dw.Part.two(p))
@@ -150,4 +150,4 @@ def host(+p: Dw.Part, +waits: Bool, +n: Lr.Nums, +pc: U32, +fp: U32, +alt: U32, 
   Po.turn(p, waits, 70, pc, fp, alt, acc, v, True{}, U32.add(pc, 4), fp, alt, 0, acc, Pa.Ask(v), 0, 1, 0, 0, 0, 0, f, z0, (({==}, {==}), (({==}, {==}), {==})), i,
     D.none(70, t, pc, fp, alt, 0, acc, 0, 1, 0, 0, 0, 0, v, True{}, U32.add(pc, 4), fp, alt, 0, acc, 1, 0, 0, fp, Pa.Ask(v), i,
       Ch.host(t, pc, fp, alt, 0, acc, 0, 1, 0, 0, 0, 0, v, v1, v2, Pa.Ask(v), Lof.wrote(v, 3, 0, h, {==}), Lof.wrote(v1, 4, 0, b1, {==}), Lof.wrote(v2, 0, 1, b2, {==})), ({==}, {==})),
-    Pa.mild(v, lo), status(S.Cpu{U32.add(pc, 4), fp, alt, 0, acc}, Pa.Ask(v), a), g)
+    Pa.mild(v, lo), status(S.Cpu{U32.add(pc, 4), fp, alt, 0, acc}, Pa.Ask(v), a), g, rg)
