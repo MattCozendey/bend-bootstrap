@@ -893,6 +893,13 @@ G. WHAT A LANE DID WHEN IT SHOWS ITS CALLS BEHIND A JUMP (src/Targets/Spirv/Buil
     new  Path: what each step of Machine/proofs/host/mark.bend is, inside the function of this hop or the jump to the next one, and that it keeps the rule; then where the way ends (End). `follows`: at most (1 + nf) * Hop.most of them, for all aims with the same answers
     Why  Ways.hops.law says it of each turn of the lane, which goes beside these steps one by one.
     Who uses it: nobody but the proof of Ways.hops.law.
+ O16 N.Break.next of src/Targets/Spirv/Build/proofs/lanes_now.bend (proofs only; the program did not change): MORE IS SAID.
+    old  more memory may come while an answer waits: the flag and the words 3 to 5 stay (Break.grown, next == waits, Unread)
+    new  more memory comes only when no answer waits, and none waits behind it: Break.grown, waits == False, next == False
+    Why  Ways.law and Ways.hops.law were false for the first lane. The counterexample: the program asks for memory; the host answers, with q1 pages and the word 4 = q1; before the turn that reads it the memory gets longer for the helpers, to q2 > q1, with the word 34 = q2.
+         Each old clause held. Then the turn of Grow.put writes the word 34 := the word 4 = q1, and the memory has q2 pages: the word 34 says too few at the next start of a function, where Begins (Stands) and N.Counted ask for the true number.
+    It is so: the first lane takes a turn in each dispatch before its end asks the host for the others. unread.more of lanes_grow_bond.bend shows that no answer waits when the lane asks for its own memory.
+    Who makes it: next.more of lanes_grow_break.bend, host of lanes_done_grow.bend. Each other user only hands it on. With it nobody needs Wy.Single, which asks that no two answers come one behind the other.
 
 H. THE NUMBER OF THE EPOCH (src/Targets/Spirv/Build/proofs). The program did not change.
  H1 N.Body, N.Stop.body, N.Mid.off, N.Halts.body (lanes_now.bend), and L.Body, L.Open.off, L.Open.stop (lanes_lane.bend), Root.quiet (lanes_boots.bend): MORE IS SAID.
