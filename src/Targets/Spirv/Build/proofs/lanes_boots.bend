@@ -153,12 +153,6 @@ def Arrives(g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers) -> T
         Gc.And(N.Prog.calls(N.Prog{bs, n, y, top, two, ms}, 0n, c, w, z, v, One(m, x), x), Gc.And(Gc.And(S.Cells.fine(y, One(m, x)), Gc.And(N.Cells.real(y, v, One(m, x)), Se.Cells.told(n, ms, v, One(m, x)))), Gc.And(Gc.And(N.Spaces.order([S.Lane{0n, x}], y), N.Room.now(m, x, 0n)),
           Gc.And(N.Spaces.pages([S.Lane{0n, x}], y), Gc.And(N.Root.limits([S.Lane{0n, x}], y, fx, None{}), N.Rested(y, None{}, 0n, 0, x))))))))))>
 
-# The start of a dispatch takes a 0 in the word 7, the frame, for the very first dispatch (Machine.resume of ../../Machine/impl.bend). After a turn it is never 0, as the frames start at the word 64
-def Placed(z: S.Cpu) -> Data:
-  match z:
-    case S.Cpu{_, fp, _, _, _}:
-      {U32.is_eq(fp, 0) == False{} : Bool}
-
 # The link does not say that the machine is at the call for the first time: for each schedule there is some way to a call, and that of another schedule may end before the place where the lane is by now (rolecall). So the road says that the
 # lane was at a call some steps ago, or none. Two answers of the host do not follow each other: what is written between two turns is one. plain: no turn moves more than one word of the memory, as in the first module
 def Act.fine(a: Tr.Act, plain: Bool, host: Bool) -> Bool:
@@ -187,7 +181,7 @@ def Acts.fine(as: Tr.Acts(), +plain: Bool, host: Bool) -> Bool:
 
 # r: the steps since then. Where the host writes something on this way, it is a step of a walk, or no turn reads it (Next of ./lanes_unasked.bend)
 def Came(+plain: Bool, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers) -> Type:
-  S.Control.is(v, 0, 0) & Sigma<S.Cpu, z0 => Sigma<Mm.Buffers, v0 => Gc.And(Placed(z0), Hp.Ex(Tr.Acts(), r => Hp.Ex(N.Halfs(), hs => Gc.And({Acts.fine(r, plain, False{}) == True{} : Bool}, Qu.Track(r, N.Prog.two(g), z0, v0, z, v, hs))))) & Arrives(g, fx, s, z0, v0)>>
+  S.Control.is(v, 0, 0) & Sigma<S.Cpu, z0 => Sigma<Mm.Buffers, v0 => Gc.And(S.Placed(z0), Hp.Ex(Tr.Acts(), r => Hp.Ex(N.Halfs(), hs => Gc.And({Acts.fine(r, plain, False{}) == True{} : Bool}, Qu.Track(r, N.Prog.two(g), z0, v0, z, v, hs))))) & Arrives(g, fx, s, z0, v0)>>
 
 # The road
 # --------
@@ -316,7 +310,7 @@ def Road(k: Nat, +d: Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +keep: Bool, 
     case 0n:
       Empty
     case 1n+p:
-      Placed(z) & (@+u: Mm.Buffers -> Near(keep, N.Prog.two(g), v, u) -> Road.at(keep2 => o2 => ys => y => w => Road(p, d, g, fx, s, keep2, o2, ys, y, w), d, g, fx, s, xs, z, u, Status(u), o))
+      S.Placed(z) & (@+u: Mm.Buffers -> Near(keep, N.Prog.two(g), v, u) -> Road.at(keep2 => o2 => ys => y => w => Road(p, d, g, fx, s, keep2, o2, ys, y, w), d, g, fx, s, xs, z, u, Status(u), o))
 
 # The state
 # ---------
