@@ -388,3 +388,24 @@ def ran.back(+fs: Fa.Facts(), +c: Sh.Code, +n: U32, +vs: Vs(), +bs: Mm.Buffers, 
 
 def ran.forth(+fs: Fa.Facts(), +c: Sh.Code, +n: U32, +vs: Vs(), +bs: Mm.Buffers, +x: Me.St, +r: {Run(c, n, vs, bs) == Some{x} : Mst()}, +o: Yes(To.Code.leaves(c, Names(fs))), h: Vals(fs, vs)) -> Vals(fs, Cd.St.vs(x)):
   vals.forth(fs, vs, Cd.St.vs(x), To.kept(c, n, 0, 0, Names(fs), vs, vs, bs, x, r, o, To.kept.all(Names(fs), vs)), h)
+
+# A question of which the answer is known
+# ---------------------------------------
+
+def taken.both(ta: T.Touches(), +m: Mst(), +d: Sh.Code, +n: U32, +us: Vs(), +cs: Mm.Buffers, +zs: Zo.Zones(), +p: {m == Some{Me.St{us, cs}} : Mst()}, h: K.P2(Zo.Inside(ta, zs), Zo.Inside(Of(d, n, us, cs), zs))) -> Zo.Inside(T.Both(ta, T.After(m, us => cs => Of(d, n, us, cs))), zs):
+  match h:
+    case Tuple{a, b}:
+      Wi.both(ta, T.After(m, us => cs => Of(d, n, us, cs)), zs, a, (%Equal.sym(Mst(), m, Some{Me.St{us, cs}}, p) : Zo.Inside(T.After(_, us => cs => Of(d, n, us, cs)), zs); b))
+
+def taken.of(+v: U32, +q: Bool, +hq: {U32.is_ne(v, 0) == q : Bool}, +ta: T.Touches(), +tb: T.Touches(), +ma: Mst(), +mb: Mst(), +d: Sh.Code, +n: U32, +x: Me.St, +zs: Zo.Zones(), +r: {Me.St.then(Arm(v, ma, mb), us => cs => Run(d, n, us, cs)) == Some{x} : Mst()},
+  k: @+us: Vs() -> @+cs: Mm.Buffers -> @+p: {Bool.pick(Mst(), q, ma, mb) == Some{Me.St{us, cs}} : Mst()} -> @+g: {Run(d, n, us, cs) == Some{x} : Mst()} -> K.P2(Zo.Inside(Bool.pick(T.Touches(), q, ta, tb), zs), Zo.Inside(Of(d, n, us, cs), zs))) ->
+  Zo.Inside(T.Both(Bool.pick(T.Touches(), U32.is_ne(v, 0), ta, tb), T.After(Arm(v, ma, mb), us => cs => Of(d, n, us, cs))), zs):
+  %Equal.sym(Bool, U32.is_ne(v, 0), q, hq) : Zo.Inside(T.Both(Bool.pick(T.Touches(), _, ta, tb), T.After(Bool.pick(Mst(), _, ma, mb), us => cs => Of(d, n, us, cs))), zs)
+  +m = Bool.pick(Mst(), q, ma, mb)
+  Cd.ran(Zo.Inside(T.Both(Bool.pick(T.Touches(), q, ta, tb), T.After(m, us => cs => Of(d, n, us, cs))), zs), m, us => cs => Run(d, n, us, cs), x, (%hq : {Me.St.then(Bool.pick(Mst(), _, ma, mb), us => cs => Run(d, n, us, cs)) == Some{x} : Mst()}; r),
+    +us => +cs => +p => +g => taken.both(Bool.pick(T.Touches(), q, ta, tb), m, d, n, us, cs, zs, p, k(us)(cs)(p)(g)))
+
+def taken(+t: Sh.Exp, +a: Sh.Code, +b: Sh.Code, +d: Sh.Code, +n: U32, +vs: Vs(), +bs: Mm.Buffers, +x: Me.St, +zs: Zo.Zones(), r: {Run(Sh.Code.if{t, a, b, d}, n, vs, bs) == Some{x} : Mst()}, h: Zo.Inside(T.Exp.touches(t, n, vs, bs), zs), +y: U32, +e: {Me.Exp.eval(t, n, vs, bs) == Some{y} : Maybe<&2, U32>}, +q: Bool, +hq: {U32.is_ne(y, 0) == q : Bool},
+  k: @+us: Vs() -> @+cs: Mm.Buffers -> @+p: {Bool.pick(Mst(), q, Run(a, n, vs, bs), Run(b, n, vs, bs)) == Some{Me.St{us, cs}} : Mst()} -> @+g: {Run(d, n, us, cs) == Some{x} : Mst()} -> K.P2(Zo.Inside(Bool.pick(T.Touches(), q, Of(a, n, vs, bs), Of(b, n, vs, bs)), zs), Zo.Inside(Of(d, n, us, cs), zs))) -> Zo.Inside(Of(Sh.Code.if{t, a, b, d}, n, vs, bs), zs):
+  ifs(t, a, b, d, n, vs, bs, x, zs, r, h, +v => +p => +g =>
+    taken.of(v, q, (%K.some.inj(U32, y, v, Equal.trans(Maybe<&2, U32>, Some{y}, Me.Exp.eval(t, n, vs, bs), Some{v}, Equal.sym(Maybe<&2, U32>, Me.Exp.eval(t, n, vs, bs), Some{y}, e), p)) : {U32.is_ne(_, 0) == q : Bool}; hq), Of(a, n, vs, bs), Of(b, n, vs, bs), Run(a, n, vs, bs), Run(b, n, vs, bs), d, n, x, zs, g, k))
