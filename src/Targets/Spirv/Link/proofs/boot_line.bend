@@ -254,7 +254,7 @@ def Good(ds: List<&2, Do>, +two: U32) -> Data:
     case Nil{}: Unit
     case Con{Do.ask{_, _}, rest}: Good(rest, two)
     case Con{Do.less{_, _}, rest}: Good(rest, two)
-    case Con{Do.set{+i, +x}, rest}: K.P2(K.P2(Li.Le(6n, i), K.P2(Bt.Slot.good(two, i), Is.const(x))), Good(rest, two))
+    case Con{Do.set{+i, +x}, rest}: K.P2(K.P2(Li.Le(6n, i), K.P2(Bt.Slot.free(two, i), Is.const(x))), Good(rest, two))
     case Con{Do.said{+i}, rest}: K.P2(K.P2(Li.Le(6n, i), Bt.Slot.good(two, i)), Good(rest, two))
 
 def Bound(ds: List<&2, Do>) -> Nat:
@@ -361,7 +361,7 @@ def set.done(+s: State, +i: Nat, +lo: U32, +hi: U32, +gs: Grants(), +pc: U32, +c
     (put.means(s, i, lo, hi, two, m3, calm, r5, r4, sizes.put(s, i, lo, hi, m2, m3, hp, sizes.low(s, ws, m, m2, lw, zs)), held.put(State.rs(s), i, lo, hi, m2, m3, fi, gi, hp, held.low(State.rs(s), ws, m, m2, lw, rs))), hat))))))
 
 def set.goes(x: Cd.Ref, +s: State, +i: Nat, +rest: List<&2, Cd.Instr>, +gs: Grants(), +pc: U32, +kc: U32, +c: Md.Cfg, +n: Re.Nums, +m: Mm.Buffers, +two: U32, +alt: U32, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
-  +gi: Li.Le(6n, i), +good: Bt.Slot.good(two, i), ok: Is.const(x), +fi: {N.fits(Nms.n31(), i) == True{} : Bool}, +calm: Aw.Calm(m, two), r5: Ov.Reads(m, 0, 5, 0), r4: Ov.Reads(m, 0, 4, State.ans(s)), +zs: Sizes(s, m), +rs: Held(State.rs(s), m),
+  +gi: Li.Le(6n, i), +good: Bt.Slot.free(two, i), ok: Is.const(x), +fi: {N.fits(Nms.n31(), i) == True{} : Bool}, +calm: Aw.Calm(m, two), r5: Ov.Reads(m, 0, 5, 0), r4: Ov.Reads(m, 0, 4, State.ans(s)), +zs: Sizes(s, m), +rs: Held(State.rs(s), m),
   hbl: Bl.Block(Con{Cd.Instr{Ma.Op.set{}, x, Cd.Ref.any{}, 0, Cd.Word32.k{U32.from_nat(i)}}, rest}, n, m, pc, kc), hat: Aw.At(c, m, pc, 64, alt, 0, two, 4294967295, gs, xs, qs)) ->
   Moved(State.put(s, i, Re.Lo(n, x), Re.Hi(n, x)), gs, U32.add(pc, 4), c, m, two, alt, xs, qs, most):
   match x ok hbl:
@@ -591,13 +591,17 @@ def good.fits(+two: U32, +i: Nat, g: Bt.Slot.good(two, i)) -> {N.fits(Nms.n31(),
   (f, _) = g
   f
 
+def free.fits(+two: U32, +i: Nat, g: Bt.Slot.free(two, i)) -> {N.fits(Nms.n31(), i) == True{} : Bool}:
+  (f, _) = g
+  f
+
 def one.set(+rest: List<&2, Do>, +i: Nat, +x: Cd.Ref, +c: Md.Cfg, +n: Re.Nums, +m: Mm.Buffers, +two: U32, +alt: U32, +turn: U32, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, +hm: {U32.is_lt(most, 65536) == True{} : Bool}, +hp: Re.Place.at(n, Lk.Fn.turn(), turn), good: Good(Con{Do.set{i, x}, rest}, two), +s: State, +gs: Grants(), +pc: U32, +kc: U32, h: Means(s, two, m), +hbl: Bl.Block(Con{Cd.Instr{Ma.Op.set{}, x, Cd.Ref.any{}, 0, Cd.Word32.k{U32.from_nat(i)}}, Lines(rest)}, n, m, pc, kc), hat: Aw.At(c, m, pc, 64, alt, 0, two, 4294967295, gs, xs, qs),
   go: Goes(rest, n, two, alt, turn, xs, qs, most)) -> Reach(Run(Con{Do.set{i, x}, rest}, n, most, s, gs), 3n+Bound(rest), c, m, two, alt, turn, xs, qs, most):
   ((+gi, (+g, ok)), _) = good
   (+calm, (r5, (r4, (zs, rs)))) = h
   Bt.block.step.cps(Reach(Run(Con{Do.set{i, x}, rest}, n, most, s, gs), 3n+Bound(rest), c, m, two, alt, turn, xs, qs, most), Cd.Instr{Ma.Op.set{}, x, Cd.Ref.any{}, 0, Cd.Word32.k{U32.from_nat(i)}}, Lines(rest), n, m, pc, kc, hbl, +kc2 => +b =>
     moved.goes(rest, State.put(s, i, Re.Lo(n, x), Re.Hi(n, x)), gs, pc, kc2, c, n, m, two, alt, turn, xs, qs, most, b,
-      set.goes(x, s, i, Lines(rest), gs, pc, kc, c, n, m, two, alt, xs, qs, most, gi, g, ok, good.fits(two, i, g), calm, r5, r4, zs, rs, hbl, hat), go))
+      set.goes(x, s, i, Lines(rest), gs, pc, kc, c, n, m, two, alt, xs, qs, most, gi, g, ok, free.fits(two, i, g), calm, r5, r4, zs, rs, hbl, hat), go))
 
 def one.said(+rest: List<&2, Do>, +i: Nat, +c: Md.Cfg, +n: Re.Nums, +m: Mm.Buffers, +two: U32, +alt: U32, +turn: U32, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, +hq: {Sure.is.none(qs) == True{} : Bool}, +hm: {U32.is_lt(most, 65536) == True{} : Bool}, +hp: Re.Place.at(n, Lk.Fn.turn(), turn), good: Good(Con{Do.said{i}, rest}, two), +s: State, +gs: Grants(), +pc: U32, +kc: U32, h: Means(s, two, m), +hbl: Bl.Block(Con{Cd.Instr{Ma.Op.set{}, Lk.Reg.answer(), Cd.Ref.any{}, 0, Cd.Word32.k{U32.from_nat(i)}}, Lines(rest)}, n, m, pc, kc), hat: Aw.At(c, m, pc, 64, alt, 0, two, 4294967295, gs, xs, qs),
   go: Goes(rest, n, two, alt, turn, xs, qs, most)) -> Reach(Run(Con{Do.said{i}, rest}, n, most, s, gs), 3n+Bound(rest), c, m, two, alt, turn, xs, qs, most):

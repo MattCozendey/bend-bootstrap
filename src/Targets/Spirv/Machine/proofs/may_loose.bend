@@ -104,6 +104,19 @@ def by(a: Bool, +x: Bool, +y: Bool, f: Yes(x) -> Yes(y), h: Yes(a || x)) -> Yes(
     case False{}:
       f(h)
 
+# a turn that may not write the word 34 writes no word that none may
+def less(a: Bool, b: Bool, +c: Bool, h: Yes(Bool.not(a || (b || c)))) -> Yes(Bool.not(a || c)):
+  match a b h:
+    case True{} _ h0:
+      h0
+    case False{} True{} h0:
+      K.ft(Yes(Bool.not(c)), Equal.sym(Bool, False{}, True{}, h0))
+    case False{} False{} h0:
+      h0
+
+def writes(+i: U32, +x: Bool, +h: Yes(Bool.not(Among([1, 34, 46, 47, 48, 49], i)) && x)) -> Yes(Bool.not(Among([1, 46, 47, 48, 49], i)) && x):
+  K.and.i(Bool.not(Among([1, 46, 47, 48, 49], i)), x, less(U32.is_eq(1, i), U32.is_eq(34, i), Among([46, 47, 48, 49], i), K.and.l(Bool.not(Among([1, 34, 46, 47, 48, 49], i)), x, h)), K.and.r(Bool.not(Among([1, 34, 46, 47, 48, 49], i)), x, h))
+
 def no.of(a: Bool, +x: Bool, c: Bool, f: Yes(x) -> Yes(Bool.not(c)), h: Yes(Bool.not(a) || x)) -> {(a && c) == False{} : Bool}:
   match a c:
     case False{} _:
