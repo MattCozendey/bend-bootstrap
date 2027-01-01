@@ -209,9 +209,23 @@ def Calm(as: Tr.Acts(), +all: Bool, +g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +hs: 
 # The machine is in its call
 # --------------------------
 
-# ALONE: the machine d1 behind a turn from d is at no start of a function of the program, or the turn came back from a collection
+# the turn from d trapped
+def Traps(+two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
+  Hp.Ex(S.Cpu, d2 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), gs => Gc.And(Tr.Step(Tr.Act.turn{}, two, d, v, d2, u, gs), {Me.Read(u, 0, 0) == Some{6} : Maybe<&2, U32>}))))
+
+# the machine is not at the depth 1
+def Deep(d: S.Cpu) -> Data:
+  match d:
+    case S.Cpu{_, _, _, +sp, _}:
+      {U32.is_eq(sp, 1) == False{} : Bool}
+
+# the turn from d to d1 was no jump that is sure: such a jump at the depth 1 comes to the start of a function, or it traps
+def Unsure(+two: Nat, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu) -> Data:
+  Gc.Alt(Deep(d1), Gc.Alt(Tr.Jumps(False{}, two, d, v), Traps(two, d, v)))
+
+# ALONE: the machine d1 behind a turn from d is at no start of a function of the program, and the turn was no jump that is sure; or the turn came back from a collection
 def Alone(+g: N.Prog, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu) -> Data:
-  Gc.Alt({N.Enters(g, d1) == False{} : Bool}, Tr.Backs(True{}, N.Prog.two(g), d, v))
+  Gc.Alt(Gc.And({N.Enters(g, d1) == False{} : Bool}, Unsure(N.Prog.two(g), d, v, d1)), Tr.Backs(True{}, N.Prog.two(g), d, v))
 
 # the call gives a value to a frame that waits
 def Gives(c: Ss.Call) -> Bool:

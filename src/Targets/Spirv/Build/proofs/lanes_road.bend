@@ -106,7 +106,7 @@ def alone.one(+r: Tr.Acts(), +f: Mc(), +g: N.Prog, +d: S.Cpu, +u: Mm.Buffers, +g
 
 def here.back(+g: N.Prog, +z: S.Cpu, +v: Mm.Buffers, +z2: S.Cpu, +u: Mm.Buffers, +gs: N.Halfs(), +d1: S.Cpu, +u1: Mm.Buffers, +gs1: N.Halfs(), +st: Tr.Step(T(), N.Prog.two(g), z, v, z2, u, gs), +s1: Tr.Step(T(), N.Prog.two(g), z, v, d1, u1, gs1), +en: {N.Enters(g, z2) == True{} : Bool}, h: Tu.Alone(g, z, v, d1)) -> Mt.Returned([T()], g, z, v):
   match h:
-    case Inl{+o}:
+    case Inl{Tuple{+o, _}}:
       Mt.clash(Mt.Returned([T()], g, z, v), g, d1, z2, Mt.one.cpu(d1, u1, gs1, z2, u, gs, Tr.step.one(T(), N.Prog.two(g), z, v, d1, u1, gs1, z2, u, gs, s1, st)), en, o)
     case Inr{k}:
       Inl{(z2, (u, (gs, (st, (en, k)))))}
