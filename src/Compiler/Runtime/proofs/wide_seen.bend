@@ -80,9 +80,9 @@ def rule(+own9: Wide) -> Ck.Rule:
 def Free(+own9: Wide, +a: Nat, +n: Nat) -> Data:
   Sp.And(Lw.Free(low(own9), a, n), Sp.Le(Nat.add(n, a), Hi(own9)))
 
-# the lane: what is shut is some of the places ks or between the nursery and the old space (Kin of low_seen.bend), and its piece has the most pages of g
-def Side(+own9: Wide, +ks: List<&2, Sp.Spot>, +g: Hp.Eng, +c: Nat, +e: Nat, +o: Nat) -> Data:
-  Sp.And(Lw.Kin(Lw.Low.shut(low(own9)), ks, c, e, o), {Wide.pg(own9) == Hp.Eng.max(g) : Nat})
+# the lane: what is shut is some of the places ks or between its watched frames, its nursery and its old space (Kin of low_seen.bend), and its piece has the most pages of g
+def Side(+own9: Wide, +ks: List<&2, Sp.Spot>, +g: Hp.Eng, +c: Nat, +sn: Nat, +e: Nat, +o: Nat) -> Data:
+  Sp.And(Lw.Kin(Lw.Low.shut(low(own9)), ks, c, sn, e, o), {Wide.pg(own9) == Hp.Eng.max(g) : Nat})
 
 def State.next(+s: Nt.State) -> Nat:
   Ck.State.next(s)
@@ -172,7 +172,8 @@ def past(+own9: Wide, +x: Nat, +l: Sp.Le(Lo(own9), x), nk: Free(own9, x, 1n)) ->
   past.lo(Lw.Low.first(low(own9)), x, Ck.In(Con{Ck.Span{Hi(own9), Wide.n9(own9)}, Os.Spans.of(Lw.Low.shut(low(own9)))}, x), l, past.hi(own9, x, h, Lw.out.of(Lw.Low.shut(low(own9)), x, f)))
 
 def may(+own9: Wide, +x: Nat, +h: Sp.Le(Lo(own9), x), +nk: Free(own9, x, 1n)) -> {Ck.Ok(rule(own9), x) == True{} : Bool}:
-  Cm.or.left(Nat.is_le(0n, x) && Bool.not(Ck.In(Off(own9), x)), Ck.In(Wide.seen(own9), x), Lw.and.two(Nat.is_le(0n, x), Bool.not(Ck.In(Off(own9), x)), K.le.of_zero(x), Lw.not.of(Ck.In(Off(own9), x), past(own9, x, h, nk))))
+  +a = Bool.not(Ck.In(Off(own9), x))
+  Cm.or.left(Nat.is_le(0n, x) && (Nat.is_le(1n, x) && a), Ck.In(Wide.seen(own9), x), Lw.and.two(Nat.is_le(0n, x), Nat.is_le(1n, x) && a, K.le.of_zero(x), Lw.and.two(Nat.is_le(1n, x), a, K.le.trans(1n, Lo(own9), x, K.le.of_zero(3n+Lw.Low.first(low(own9))), h), Lw.not.of(Ck.In(Off(own9), x), past(own9, x, h, nk)))))
 
 def put.of(+own9: Wide, +x: Nat, +h: Sp.Le(Lo(own9), x), +nk: Free(own9, x, 1n), +f: Lw.Free(low(own9), x, 1n)) -> {Ck.Put.ok(rule(own9), x) == True{} : Bool}:
   +a = Ck.In(Off(own9), x)
@@ -194,25 +195,25 @@ def four(+own9: Wide, +x: Nat, +h: Sp.Le(Lo(own9), x)) -> Sp.Le(4n, x):
 # The lane
 # --------
 
-def side.low(+own9: Wide, +ks: List<&2, Sp.Spot>, +g: Hp.Eng, +c: Nat, +e: Nat, +o: Nat, h: Side(own9, ks, g, c, e, o)) -> Lw.Kin(Lw.Low.shut(low(own9)), ks, c, e, o):
+def side.low(+own9: Wide, +ks: List<&2, Sp.Spot>, +g: Hp.Eng, +c: Nat, +sn: Nat, +e: Nat, +o: Nat, h: Side(own9, ks, g, c, sn, e, o)) -> Lw.Kin(Lw.Low.shut(low(own9)), ks, c, sn, e, o):
   (s, _) = h
   s
 
-def side.pages(+own9: Wide, +ks: List<&2, Sp.Spot>, +g: Hp.Eng, +c: Nat, +e: Nat, +o: Nat, h: Side(own9, ks, g, c, e, o)) -> {Wide.pg(own9) == Hp.Eng.max(g) : Nat}:
+def side.pages(+own9: Wide, +ks: List<&2, Sp.Spot>, +g: Hp.Eng, +c: Nat, +sn: Nat, +e: Nat, +o: Nat, h: Side(own9, ks, g, c, sn, e, o)) -> {Wide.pg(own9) == Hp.Eng.max(g) : Nat}:
   (_, p) = h
   p
 
-def side.later(+own9: Wide, +ks: List<&2, Sp.Spot>, +g: Hp.Eng, +h: Hp.Eng, +gr: Ne.Grown(g, h), +c: Nat, +e: Nat, +o: Nat, s: Side(own9, ks, g, c, e, o)) -> Side(own9, ks, h, c, e, o):
+def side.later(+own9: Wide, +ks: List<&2, Sp.Spot>, +g: Hp.Eng, +h: Hp.Eng, +gr: Ne.Grown(g, h), +c: Nat, +sn: Nat, +e: Nat, +o: Nat, s: Side(own9, ks, g, c, sn, e, o)) -> Side(own9, ks, h, c, sn, e, o):
   (+a, +p) = s
   (a, Equal.trans(Nat, Wide.pg(own9), Hp.Eng.max(g), Hp.Eng.max(h), p, Equal.sym(Nat, Hp.Eng.max(h), Hp.Eng.max(g), Re.max.later(g, h, gr))))
 
-def side.end(+own9: Wide, +ks: List<&2, Sp.Spot>, +g: Hp.Eng, +end: Nat, +ok: Ne.Engine(g), +pg: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +c: Nat, +e: Nat, +o: Nat, s: Side(own9, ks, g, c, e, o)) -> Sp.Le(end, Hi(own9)):
+def side.end(+own9: Wide, +ks: List<&2, Sp.Spot>, +g: Hp.Eng, +end: Nat, +ok: Ne.Engine(g), +pg: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +c: Nat, +sn: Nat, +e: Nat, +o: Nat, s: Side(own9, ks, g, c, sn, e, o)) -> Sp.Le(end, Hi(own9)):
   (_, +p) = s
   %Equal.sym(Nat, Wide.pg(own9), Hp.Eng.max(g), p) : Sp.Le(end, Nat.mul(_, Nt.Page.words()))
   Rm.end.most(g, end, ok, pg)
 
-def lane.count(+own9: Wide, +ks: List<&2, Sp.Spot>, +w: Nat, +g: Hp.Eng, +e: Nat, +o: Nat, +ak: Hp.Spots.apart(ks, w, Rl.Watch.back()), +sk9: Side(own9, ks, g, Nat.add(Rl.Watch.back(), w), e, o), +hb: Sp.Le(Nat.add(Rl.Watch.back(), w), Hi(own9))) -> Free(own9, w, 1n):
-  (Lw.lane.count(low(own9), ks, w, e, o, ak, side.low(own9, ks, g, Nat.add(Rl.Watch.back(), w), e, o, sk9)), K.le.trans(1n+w, Nat.add(Rl.Watch.back(), w), Hi(own9), L.le.right(1n, Rl.Watch.back(), w, {==}), hb))
+def lane.count(+own9: Wide, +ks: List<&2, Sp.Spot>, +w: Nat, +g: Hp.Eng, +sn: Nat, +e: Nat, +o: Nat, +ak: Hp.Spots.apart(ks, w, Rl.Watch.back()), +sk9: Side(own9, ks, g, Nat.add(Rl.Watch.back(), w), sn, e, o), +hb: Sp.Le(Nat.add(Rl.Watch.back(), w), Hi(own9))) -> Free(own9, w, 1n):
+  (Lw.lane.count(low(own9), ks, w, sn, e, o, ak, side.low(own9, ks, g, Nat.add(Rl.Watch.back(), w), sn, e, o, sk9)), K.le.trans(1n+w, Nat.add(Rl.Watch.back(), w), Hi(own9), L.le.right(1n, Rl.Watch.back(), w, {==}), hb))
 
 # LEMMAS: a load and a store there are those of ../../Native/impl.bend
 def load.of(+own9: Wide, +m: Words(), +pages: Nat, +w: Nt.Wd, +i: Nat, +r: Maybe<&2, Nt.Wd>, +h: Sp.Le(Lo(own9), Ck.Adr(w, i)), +nk: Free(own9, Ck.Adr(w, i), 1n), e: {Nt.Mem.load(m, pages, w, i) == r : Maybe<&2, Nt.Wd>}) -> {Mem.load(own9, m, pages, w, i) == r : Maybe<&2, Nt.Wd>}:
@@ -245,10 +246,10 @@ def ret.sub(+a: Nt.Res, +b: Nt.Res, +w: Nt.Wd, +t: Nt.State, +e: {a == Nt.Res.re
     case Inr{+z}:
       Equal.trans(Nt.Res, b, a, Nt.Res.ret{w, t}, Equal.sym(Nt.Res, a, b, z), e)
 
-def fit(+own9: Wide, +ks: List<&2, Sp.Spot>, +m: Words(), r: Sp.Regs, +g: Hp.Eng, +us: Words(), +ok: Ne.Engine(g), +c: Nat, +e: Nat, +o: Nat, +s: Side(own9, ks, g, c, e, o)) -> Ch.Fit(Wide.pg(own9), Lm.St(m, r, g, us)):
+def fit(+own9: Wide, +ks: List<&2, Sp.Spot>, +m: Words(), r: Sp.Regs, +g: Hp.Eng, +us: Words(), +ok: Ne.Engine(g), +c: Nat, +sn: Nat, +e: Nat, +o: Nat, +s: Side(own9, ks, g, c, sn, e, o)) -> Ch.Fit(Wide.pg(own9), Lm.St(m, r, g, us)):
   match r:
     case Sp.Regs{_, _, _, _, _, _, _, _}:
-      %Equal.sym(Nat, Wide.pg(own9), Hp.Eng.max(g), side.pages(own9, ks, g, c, e, o, s)) : Sp.And(Sp.Le(Hp.Eng.pages(g), _), Sp.Le(Hp.Eng.max(g), _))
+      %Equal.sym(Nat, Wide.pg(own9), Hp.Eng.max(g), side.pages(own9, ks, g, c, sn, e, o, s)) : Sp.And(Sp.Le(Hp.Eng.pages(g), _), Sp.Le(Hp.Eng.max(g), _))
       (Re.engine.le(g, ok), K.le.refl(Hp.Eng.max(g)))
 
 # FACT

@@ -122,12 +122,16 @@ def First(+vs: Vs(), +bs: Mm.Buffers) -> Mst():
 def Begins(+m: Nat, +vs: Vs(), +bs: Mm.Buffers) -> Mst():
   Me.St.then(T.Code(G.Group.start(), 0, vs, bs), ws => cs => Bp.Loop(m, ws, cs))
 
-# the word i of control: as it was, or what the host said in the word 4, when that was asked for
-def Pages(+two: Nat, +bs: Mm.Buffers, +ds: Mm.Buffers, +i: U32, -ask: Data) -> Data:
-  Either<&2, &2, {Me.Read(bs, 0, i) == Me.Read(ds, 0, i) : Maybe<&2, U32>}, K.P2(ask, Sigma<&2, &2, U32, y => K.P2(S.Control.is(bs, 4, y), S.Control.is(ds, i, y))>)>
+# the word i of control: as it was, for a reason, or what the host said in the word 4, when that was asked for
+def Pages(+two: Nat, +bs: Mm.Buffers, +ds: Mm.Buffers, +i: U32, -why: Data, -ask: Data) -> Data:
+  Either<&2, &2, K.P2({Me.Read(bs, 0, i) == Me.Read(ds, 0, i) : Maybe<&2, U32>}, why), K.P2(ask, Sigma<&2, &2, U32, y => K.P2(S.Control.is(bs, 4, y), S.Control.is(ds, i, y))>)>
+
+# why the word 34 is as it was: the lane did not ask for more memory for itself, or the answer is no more than it says
+def Memory.stays(+two: Nat, +bs: Mm.Buffers) -> Data:
+  Either<&2, &2, Sigma<&2, &2, U32, x => K.P2(S.Link.is(bs, two, G.At.short(), x), {U32.is_eq(x, 2) == False{} : Bool})>, Sigma<&2, &2, U32, x => Sigma<&2, &2, U32, y => K.P2(S.Control.is(bs, 34, x), K.P2(S.Control.is(bs, 4, y), {U32.is_lt(x, y) == False{} : Bool}))>>>
 
 def Said(+two: Nat, +bs: Mm.Buffers, +ds: Mm.Buffers) -> Data:
-  K.P2({Me.Read(bs, 0, 4) == Me.Read(ds, 0, 4) : Maybe<&2, U32>}, K.P2(Pages(two, bs, ds, 34, Either<&2, &2, S.Link.is(bs, two, G.At.asks(), 1), S.Link.is(bs, two, G.At.short(), 2)>), K.P2(Pages(two, bs, ds, 38, S.Link.is(bs, two, G.At.asks(), 2)),
+  K.P2({Me.Read(bs, 0, 4) == Me.Read(ds, 0, 4) : Maybe<&2, U32>}, K.P2(Pages(two, bs, ds, 34, Memory.stays(two, bs), Either<&2, &2, S.Link.is(bs, two, G.At.asks(), 1), S.Link.is(bs, two, G.At.short(), 2)>), K.P2(Pages(two, bs, ds, 38, Unit, S.Link.is(bs, two, G.At.asks(), 2)),
     K.P2(S.Link.is(ds, two, G.At.asks(), 0), Sigma<&2, &2, U32, s2 => K.P2(S.Link.is(ds, two, G.At.short(), s2), {U32.is_eq(s2, 2) == False{} : Bool})>))))
 
 # the lane has no registers yet, or its frames begin at 8192: then the lists of the watched frames are empty, and the spare word is that of the mode none
@@ -207,15 +211,6 @@ def to.ds(+two: Nat, +b: Bool, +q: Bool, +tn: U32, +w: U32, +se: U32, +rd: U32, 
   Bg2.rest.kept.of(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, sa, L.Puts(V.Un(De.Heard.sets(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7), RS(two)), us), cs, ws, ds, 0, Gr.U(n), e, Bg2.work(two, b, q, tn, w, se, rd, cl, pc, kp, ax, sp, ac, f, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7, us, bs, cs, k, hr, al, tw, sh, sa, wb, ep, x, o, 0, Gr.U(n), fi, ru, hb, aw, ce, cq, oq, fs, hf, sm, run,
     mem.at(two, sa, x, o, bs, 0, Gr.U(n), sm, fs, start.reg(two, sa, bs, r0, p0, r1, p1, r2, p2, r3, p3, r4, p4, r5, p5, r6, p6, r7, p7, ce), Inr{Inl{(n, ({==}, ({==}, (fj, ne))))}}, me)))
 
-def asked.memory(k: Yo.Ask, +hr: U32, +al: U32, +a2: U32, +e: {a2 == Bh.All(k, hr, al) : U32}) -> Either<&2, &2, {a2 == al : U32}, K.P2({Yo.Ask.num(k) == 1 : U32}, {a2 == hr : U32})>:
-  match k:
-    case Yo.Ask.none{}:
-      Inl{e}
-    case Yo.Ask.memory{}:
-      Inr{({==}, e)}
-    case Yo.Ask.flat{}:
-      Inl{e}
-
 def asked.flat(k: Yo.Ask, +hr: U32, +tw: U32) -> Either<&2, &2, {Bh.Two(k, hr, tw) == tw : U32}, K.P2({Yo.Ask.num(k) == 2 : U32}, {Bh.Two(k, hr, tw) == hr : U32})>:
   match k:
     case Yo.Ask.none{}:
@@ -240,34 +235,40 @@ def nows(+cs: Mm.Buffers, +i: U32, +x: U32, +y: U32, e: {x == y : U32}, h: S.Con
   h
 
 def said.memory(+two: Nat, +bs: Mm.Buffers, +ds: Mm.Buffers, +ak: U32, +hr: U32, +al: U32, +sh: U32, +a2: U32, +h4: S.Control.is(bs, 4, hr), +ha: S.Control.is(bs, 34, al), +hk: S.Link.is(bs, two, G.At.asks(), ak), +hs: S.Link.is(bs, two, G.At.short(), sh), +hd: S.Control.is(ds, 34, a2),
-  h: Either<&2, &2, Either<&2, &2, {a2 == al : U32}, K.P2({ak == 1 : U32}, {a2 == hr : U32})>, K.P2({U32.is_eq(sh, 2) == True{} : Bool}, {a2 == hr : U32})>) -> Pages(two, bs, ds, 34, Either<&2, &2, S.Link.is(bs, two, G.At.asks(), 1), S.Link.is(bs, two, G.At.short(), 2)>):
+  h: Either<&2, &2, Either<&2, &2, K.P2({a2 == al : U32}, Bh.Stays(sh, hr, al)), K.P2({ak == 1 : U32}, {a2 == hr : U32})>, K.P2({U32.is_eq(sh, 2) == True{} : Bool}, {a2 == hr : U32})>) -> Pages(two, bs, ds, 34, Memory.stays(two, bs), Either<&2, &2, S.Link.is(bs, two, G.At.asks(), 1), S.Link.is(bs, two, G.At.short(), 2)>):
   match h:
-    case Inl{Inl{+e}}:
-      Inl{stays(bs, ds, 34, al, a2, e, ha, hd)}
+    case Inl{Inl{Tuple{+e, Inl{+n}}}}:
+      Inl{(stays(bs, ds, 34, al, a2, e, ha, hd), Inl{(sh, (hs, n))})}
+    case Inl{Inl{Tuple{+e, Inr{+n}}}}:
+      Inl{(stays(bs, ds, 34, al, a2, e, ha, hd), Inr{(al, (hr, (ha, (h4, n))))})}
     case Inl{Inr{Tuple{+n, +e}}}:
       Inr{(Inl{now(two, bs, G.At.asks(), ak, 1, n, hk)}, (hr, (h4, nows(ds, 34, a2, hr, e, hd))))}
     case Inr{Tuple{+n, +e}}:
       Inr{(Inr{now(two, bs, G.At.short(), sh, 2, is.two(sh, n), hs)}, (hr, (h4, nows(ds, 34, a2, hr, e, hd))))}
 
 def said.flat(+two: Nat, +bs: Mm.Buffers, +ds: Mm.Buffers, +ak: U32, +hr: U32, +tw: U32, +t2: U32, +h4: S.Control.is(bs, 4, hr), +ha: S.Control.is(bs, 38, tw), +hk: S.Link.is(bs, two, G.At.asks(), ak), +hd: S.Control.is(ds, 38, t2),
-  h: Either<&2, &2, {t2 == tw : U32}, K.P2({ak == 2 : U32}, {t2 == hr : U32})>) -> Pages(two, bs, ds, 38, S.Link.is(bs, two, G.At.asks(), 2)):
+  h: Either<&2, &2, {t2 == tw : U32}, K.P2({ak == 2 : U32}, {t2 == hr : U32})>) -> Pages(two, bs, ds, 38, Unit, S.Link.is(bs, two, G.At.asks(), 2)):
   match h:
     case Inl{+e}:
-      Inl{stays(bs, ds, 38, tw, t2, e, ha, hd)}
+      Inl{(stays(bs, ds, 38, tw, t2, e, ha, hd), Unit{})}
     case Inr{Tuple{+n, +e}}:
       Inr{(now(two, bs, G.At.asks(), ak, 2, n, hk), (hr, (h4, nows(ds, 38, t2, hr, e, hd))))}
 
-def first.way(+k: Yo.Ask, +hr: U32, +al: U32, +sh: U32, +a2: U32, h: Either<&2, &2, {a2 == Bh.All(k, hr, al) : U32}, K.P2({U32.is_eq(sh, 2) == True{} : Bool}, {a2 == hr : U32})>) ->
-  Either<&2, &2, Either<&2, &2, {a2 == al : U32}, K.P2({Yo.Ask.num(k) == 1 : U32}, {a2 == hr : U32})>, K.P2({U32.is_eq(sh, 2) == True{} : Bool}, {a2 == hr : U32})>:
-  match h:
-    case Inl{+e}:
-      Inl{asked.memory(k, hr, al, a2, e)}
-    case Inr{+e}:
+def first.way(k: Yo.Ask, +hr: U32, +al: U32, +sh: U32, +a2: U32, h: Bh.Pages.now(sh, hr, Bh.All(k, hr, al), a2)) ->
+  Either<&2, &2, Either<&2, &2, K.P2({a2 == al : U32}, Bh.Stays(sh, hr, al)), K.P2({Yo.Ask.num(k) == 1 : U32}, {a2 == hr : U32})>, K.P2({U32.is_eq(sh, 2) == True{} : Bool}, {a2 == hr : U32})>:
+  match k h:
+    case _ Inr{+e}:
       Inr{e}
+    case Yo.Ask.none{} Inl{+e}:
+      Inl{Inl{e}}
+    case Yo.Ask.memory{} Inl{Tuple{+e, _}}:
+      Inl{Inr{({==}, e)}}
+    case Yo.Ask.flat{} Inl{+e}:
+      Inl{Inl{e}}
 
 # ds: with the words that the lane heard
 def said(+two: Nat, +bs: Mm.Buffers, +ds: Mm.Buffers, +k: Yo.Ask, +hr: U32, +al: U32, +tw: U32, +sh: U32, +a2: U32, +s2: U32, +aw: V.All(Bh.Words(hr, al, tw, Yo.Ask.num(k), sh), RS(two), 0, bs), +ad: V.All(Bh.Words(hr, a2, Bh.Two(k, hr, tw), 0, s2), RS(two), 0, ds), +ns: {U32.is_eq(s2, 2) == False{} : Bool},
-  h: Either<&2, &2, {a2 == Bh.All(k, hr, al) : U32}, K.P2({U32.is_eq(sh, 2) == True{} : Bool}, {a2 == hr : U32})>) -> Said(two, bs, ds):
+  h: Bh.Pages.now(sh, hr, Bh.All(k, hr, al), a2)) -> Said(two, bs, ds):
   match aw ad:
     case Tuple{+w1, Tuple{+w2, Tuple{+w3, Tuple{+w4, Tuple{+w5, _}}}}} Tuple{+d1, Tuple{+d2, Tuple{+d3, Tuple{+d4, Tuple{+d5, _}}}}}:
       +h4 = reg.of(two, 4, hr, bs, w1)

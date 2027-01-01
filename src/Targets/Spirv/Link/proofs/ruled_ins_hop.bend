@@ -1185,7 +1185,7 @@ def exec.set.of(+nr: Ck.Rule, me: Maybe<&2, Nt.Wd>, +nf: Nat, +i: Nat, +e: Nt.Ex
 def exec.put.ok(+nr: Ck.Rule, ok: Bool, +nf: Nat, +a: Nt.Exp, +x: Nt.Exp, +e: Nt.Exp, +d_ins: Nt.Ins, +r: Cd.Out,
   +a0: Nat, +off: Nat, +b: Nat, +j: Nat, +byte: Word(8n), +w_new: Nt.Wd,
   +ev: I.Env, +cl: Own.Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: I.St, +mc: I.Mch, +pc: U32, +kc: U32, +d: Nat,
-  eok: {Ck.Put.ok(nr, b) && Iq.Has(b, I.St.pg(st)) == ok : Bool},
+  eok: {Ck.Byte.ok(nr, b) && Iq.Has(b, I.St.pg(st)) == ok : Bool},
   +eva: {Iq.ExpRun(nr, a, vs, st) == Some{Nt.Wd.adr{a0}} : Maybe<&2, Nt.Wd>},
   +evx: {Iq.ExpRun(nr, x, vs, st) == Some{Nt.Wd.num{off}} : Maybe<&2, Nt.Wd>},
   +epl: {Nt.Place.of(off, a0) == Nt.Place{b, j} : Nt.Place},
@@ -1212,7 +1212,7 @@ def exec.put.ok(+nr: Ck.Rule, ok: Bool, +nf: Nat, +a: Nt.Exp, +x: Nt.Exp, +e: Nt
             Nt.Res.place(Nt.Wd.place(Iq.ExpRun(nr, a, vs, st), Iq.ExpRun(nr, x, vs, st)), p0 => Nt.Res.byte(Iq.ExpRun(nr, e, vs, st), by => Nt.Res.state(Ck.State.put(nr, I.St.nt(st, ev, Nil{}), p0, by), s2 => Hoc.run(nr, nf, d_ins, vs, s2, I.Env.fs(ev))))),
             Nt.Res.byte(Iq.ExpRun(nr, e, vs, st), by => Nt.Res.state(Ck.State.put(nr, I.St.nt(st, ev, Nil{}), Nt.Place{b, j}, by), s2 => Hoc.run(nr, nf, d_ins, vs, s2, I.Env.fs(ev)))),
             Nt.Res.state(Ck.State.put(nr, I.St.nt(st, ev, Nil{}), Nt.Place{b, j}, byte), s2 => Hoc.run(nr, nf, d_ins, vs, s2, I.Env.fs(ev))),
-            Nt.Res.state(Ck.State.store(nr, I.St.nt(st, ev, Nil{}), b, w_new), s2 => Hoc.run(nr, nf, d_ins, vs, s2, I.Env.fs(ev))),
+            Nt.Res.state(Ck.State.byte(nr, I.St.nt(st, ev, Nil{}), b, w_new), s2 => Hoc.run(nr, nf, d_ins, vs, s2, I.Env.fs(ev))),
             Nt.Res.wrong{},
             Equal.cong(Maybe<&2, Nt.Place>, Nt.Res, z => Nt.Res.place(z, p0 => Nt.Res.byte(Iq.ExpRun(nr, e, vs, st), by => Nt.Res.state(Ck.State.put(nr, I.St.nt(st, ev, Nil{}), p0, by), s2 => Hoc.run(nr, nf, d_ins, vs, s2, I.Env.fs(ev))))),
               Nt.Wd.place(Iq.ExpRun(nr, a, vs, st), Iq.ExpRun(nr, x, vs, st)), Some{Nt.Place{b, j}}, ep),
@@ -1220,9 +1220,9 @@ def exec.put.ok(+nr: Ck.Rule, ok: Bool, +nf: Nat, +a: Nt.Exp, +x: Nt.Exp, +e: Nt
               Iq.ExpRun(nr, e, vs, st), Some{Nt.Wd.word{8n, byte}}, eve),
             Equal.cong(Maybe<&2, Nt.Wd>, Nt.Res, z => Nt.Res.state(Ck.State.put.of(nr, z, I.St.nt(st, ev, Nil{}), b), s2 => Hoc.run(nr, nf, d_ins, vs, s2, I.Env.fs(ev))),
               Nt.Raw.put(j, Nt.Mem.get(I.St.ws(st), b), byte), Some{w_new}, eraw),
-            Iq.stored(nr, False{}, b, w_new, I.St.ws(st), I.St.gs_r(st), I.St.pg(st), Md.Max(I.Env.most(ev)), Nil{}, s2 => Hoc.run(nr, nf, d_ins, vs, s2, I.Env.fs(ev)), ef))))
+            Iq.stored.byte(nr, False{}, b, w_new, I.St.ws(st), I.St.gs_r(st), I.St.pg(st), Md.Max(I.Env.most(ev)), Nil{}, s2 => Hoc.run(nr, nf, d_ins, vs, s2, I.Env.fs(ev)), ef))))
     case True{} +et:
-      +ek = K.and.r(Ck.Put.ok(nr, b), Iq.Has(b, I.St.pg(st)), et)
+      +ek = K.and.r(Ck.Byte.ok(nr, b), Iq.Has(b, I.St.pg(st)), et)
       +ep = Iq.put.place.eq(nr, a, x, vs, st, a0, off, b, j, eva, evx, epl)
       +t = Nv.Wds.length(vs)
       +d0 = Cd.Ins.code(d_ins, t, r)
@@ -1243,7 +1243,7 @@ def exec.put.ok(+nr: Ck.Rule, ok: Bool, +nf: Nat, +a: Nt.Exp, +x: Nt.Exp, +e: Nt
         a, x, e, a0, off, b, j, byte, w_new, d0, I.Mch.cfg(mc), I.Mch.m(mc), pc, kc, 4294967295, I.Mch.gs(mc), I.Env.xs(ev), I.Env.qs(ev), I.Env.most(ev), t,
         Own.env_ok.top1(ev, cl, I.Mch.m(mc), d, eo), hvs_top, htop_o, Own.env_ok.hsp(ev, cl, I.Mch.m(mc), d, eo), I.env_ok.bools(ev), Own.env_ok.inj(ev, cl, I.Mch.m(mc), d, eo),
         hva, hvx, hve, eva, evx, eve, epl, K.and.l(Nt.Mem.has(b, I.St.pg(st)), Bool.not(Nat.is_eq(b, 1n)), ek),
-        I.bool.not_eq.false(b, K.and.r(Nt.Mem.has(b, I.St.pg(st)), Bool.not(Nat.is_eq(b, 1n)), ek)), eraw, hiw, hsi, hb, at, K.and.l(Ck.Put.ok(nr, b), Iq.Has(b, I.St.pg(st)), et))
+        I.bool.not_eq.false(b, K.and.r(Nt.Mem.has(b, I.St.pg(st)), Bool.not(Nat.is_eq(b, 1n)), ek)), eraw, hiw, hsi, hb, at, K.and.l(Ck.Byte.ok(nr, b), Iq.Has(b, I.St.pg(st)), et))
       +hiw_d = iwo_step5.iwo(nr, Nat.add(Ex.Exp.budget(a), Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(e), 4n))), ev, cl, bank, vs, st2, d0, d0, mc, _tu20)
       st5 = iwo_step5.st(nr, Nat.add(Ex.Exp.budget(a), Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(e), 4n))), ev, cl, bank, vs, st2, d0, d0, mc, _tu20)
       step5.to_out(nr, Nat.add(Ex.Exp.budget(a), Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(e), 4n))),
@@ -1256,7 +1256,7 @@ def exec.put.ok(+nr: Ck.Rule, ok: Bool, +nf: Nat, +a: Nt.Exp, +x: Nt.Exp, +e: Nt
             Nt.Res.place(Nt.Wd.place(Iq.ExpRun(nr, a, vs, st), Iq.ExpRun(nr, x, vs, st)), p0 => Nt.Res.byte(Iq.ExpRun(nr, e, vs, st), by => Nt.Res.state(Ck.State.put(nr, I.St.nt(st, ev, oks), p0, by), s2 => Hoc.run(nr, nf, d_ins, vs, s2, I.Env.fs(ev))))),
             Nt.Res.byte(Iq.ExpRun(nr, e, vs, st), by => Nt.Res.state(Ck.State.put(nr, I.St.nt(st, ev, oks), Nt.Place{b, j}, by), s2 => Hoc.run(nr, nf, d_ins, vs, s2, I.Env.fs(ev)))),
             Nt.Res.state(Ck.State.put(nr, I.St.nt(st, ev, oks), Nt.Place{b, j}, byte), s2 => Hoc.run(nr, nf, d_ins, vs, s2, I.Env.fs(ev))),
-            Nt.Res.state(Ck.State.store(nr, I.St.nt(st, ev, oks), b, w_new), s2 => Hoc.run(nr, nf, d_ins, vs, s2, I.Env.fs(ev))),
+            Nt.Res.state(Ck.State.byte(nr, I.St.nt(st, ev, oks), b, w_new), s2 => Hoc.run(nr, nf, d_ins, vs, s2, I.Env.fs(ev))),
             HopRun(nr, nf, d_ins, vs, st2, ev, oks),
             Equal.cong(Maybe<&2, Nt.Place>, Nt.Res, z => Nt.Res.place(z, p0 => Nt.Res.byte(Iq.ExpRun(nr, e, vs, st), by => Nt.Res.state(Ck.State.put(nr, I.St.nt(st, ev, oks), p0, by), s2 => Hoc.run(nr, nf, d_ins, vs, s2, I.Env.fs(ev))))),
               Nt.Wd.place(Iq.ExpRun(nr, a, vs, st), Iq.ExpRun(nr, x, vs, st)), Some{Nt.Place{b, j}}, ep),
@@ -1264,7 +1264,7 @@ def exec.put.ok(+nr: Ck.Rule, ok: Bool, +nf: Nat, +a: Nt.Exp, +x: Nt.Exp, +e: Nt
               Iq.ExpRun(nr, e, vs, st), Some{Nt.Wd.word{8n, byte}}, eve),
             Equal.cong(Maybe<&2, Nt.Wd>, Nt.Res, z => Nt.Res.state(Ck.State.put.of(nr, z, I.St.nt(st, ev, oks), b), s2 => Hoc.run(nr, nf, d_ins, vs, s2, I.Env.fs(ev))),
               Nt.Raw.put(j, Nt.Mem.get(I.St.ws(st), b), byte), Some{w_new}, eraw),
-            Iq.stored(nr, True{}, b, w_new, I.St.ws(st), I.St.gs_r(st), I.St.pg(st), Md.Max(I.Env.most(ev)), oks, s2 => Hoc.run(nr, nf, d_ins, vs, s2, I.Env.fs(ev)), et))),
+            Iq.stored.byte(nr, True{}, b, w_new, I.St.ws(st), I.St.gs_r(st), I.St.pg(st), Md.Max(I.Env.most(ev)), oks, s2 => Hoc.run(nr, nf, d_ins, vs, s2, I.Env.fs(ev)), et))),
         st5, +k1 => +m1 => +pc1 => +kc1 => s3 => hb1 => hsi1 => at1 => go_d(st2)(k1)(m1)(pc1)(kc1)(s3)((ht_d0, (hiw_d, hb1)))(hsi1)(at1))
 
 def exec.put.raw(+nr: Ck.Rule, mr: Maybe<&2, Nt.Wd>, +nf: Nat, +a: Nt.Exp, +x: Nt.Exp, +e: Nt.Exp, +d_ins: Nt.Ins, +r: Cd.Out,
@@ -1301,7 +1301,7 @@ def exec.put.raw(+nr: Ck.Rule, mr: Maybe<&2, Nt.Wd>, +nf: Nat, +a: Nt.Exp, +x: N
           Equal.cong(Maybe<&2, Nt.Wd>, Nt.Res, z => Nt.Res.state(Ck.State.put.of(nr, z, I.St.nt(st, ev, Nil{}), b), s2 => Hoc.run(nr, nf, d_ins, vs, s2, I.Env.fs(ev))),
             Nt.Raw.put(j, Nt.Mem.get(I.St.ws(st), b), byte), None{}, enone)))
     case Some{+w_new} eraw:
-      exec.put.ok(nr, Ck.Put.ok(nr, b) && Iq.Has(b, I.St.pg(st)), nf, a, x, e, d_ins, r, a0, off, b, j, byte, w_new,
+      exec.put.ok(nr, Ck.Byte.ok(nr, b) && Iq.Has(b, I.St.pg(st)), nf, a, x, e, d_ins, r, a0, off, b, j, byte, w_new,
         ev, cl, bank, vs, st, mc, pc, kc, d, {==}, eva, evx, epl, eve, eraw, eo, hvs_top, htop_o, hva, hvx, hve, hiw, hsi, hb, at, go_d)
 
 def exec.put.e(+nr: Ck.Rule, pl: Nt.Place, +nf: Nat, +a: Nt.Exp, +x: Nt.Exp, +e: Nt.Exp, +d_ins: Nt.Ins, +r: Cd.Out,

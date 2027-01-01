@@ -87,7 +87,7 @@ def Turn.law() -> Type:
     Turn.at(two, most, n, waits, d, v, d1, u)
 
 def Jumps(+v: Mm.Buffers, +d: S.Cpu, +d1: S.Cpu) -> Data:
-  Hp.Ex(U32, n => Gc.And({Me.Read(v, 3, U32.add(F.Cpu.pc(d), 3)) == Some{n} : Maybe<&2, U32>}, {F.Cpu.pc(d1) == U32.add(F.Cpu.pc(d), n) : U32}))
+  Hp.Ex(U32, n => Gc.And(Gc.And(Gc.And({Me.Read(v, 3, F.Cpu.pc(d)) == Some{189} : Maybe<&2, U32>}, {Me.Read(v, 3, U32.add(F.Cpu.pc(d), 1)) == Some{3} : Maybe<&2, U32>}), {Me.Read(v, 3, U32.add(F.Cpu.pc(d), 3)) == Some{n} : Maybe<&2, U32>}), {F.Cpu.pc(d1) == U32.add(F.Cpu.pc(d), n) : U32}))
 
 # the jump at the front of a block, where the lane has a mark
 def Front.at(+two: Nat, +most: U32, +n: Nat, +waits: Bool, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers) -> Type:

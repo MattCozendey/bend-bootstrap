@@ -124,6 +124,12 @@ def stored(+nr: Ck.Rule, +ok: Bool, +b: Nat, +w: Nt.Wd, +ws: List<&2, Nt.Wd>, +g
   Equal.cong(Maybe<&2, Nt.State>, Nt.Res, z => Nt.Res.state(z, f), Ck.State.store(nr, Nt.State{ws, gs, pg, max, oks}, b, w), Nt.State.store.if(Ck.Put.ok(nr, b) && Has(b, pg), b, w, ws, gs, pg, max, oks),
     stored.and(Ck.Put.ok(nr, b), Has(b, pg), b, w, ws, gs, pg, max, oks))
 
+def stored.byte(+nr: Ck.Rule, +ok: Bool, +b: Nat, +w: Nt.Wd, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +max: Nat, +oks: List<&2, Bool>, -f: Nt.State -> Nt.Res, +e: {Ck.Byte.ok(nr, b) && Has(b, pg) == ok : Bool}) ->
+  {Nt.Res.state(Ck.State.byte(nr, Nt.State{ws, gs, pg, max, oks}, b, w), f) == Nt.Res.state(Nt.State.store.if(ok, b, w, ws, gs, pg, max, oks), f) : Nt.Res}:
+  %e : {Nt.Res.state(Ck.State.byte(nr, Nt.State{ws, gs, pg, max, oks}, b, w), f) == Nt.Res.state(Nt.State.store.if(_, b, w, ws, gs, pg, max, oks), f) : Nt.Res}
+  Equal.cong(Maybe<&2, Nt.State>, Nt.Res, z => Nt.Res.state(z, f), Ck.State.byte(nr, Nt.State{ws, gs, pg, max, oks}, b, w), Nt.State.store.if(Ck.Byte.ok(nr, b) && Has(b, pg), b, w, ws, gs, pg, max, oks),
+    stored.and(Ck.Byte.ok(nr, b), Has(b, pg), b, w, ws, gs, pg, max, oks))
+
 def made.and(q: Bool, +k: Bool, +ct: Nt.Cell, +vals: List<&2, Nt.Wd>, +h: Nat, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +max: Nat, +oks: List<&2, Bool>) ->
   {Bool.pick(Nt.Made, q, Nt.State.cell.if(k, ct, vals, h, ws, gs, pg, max, oks), Nt.Made.wrong{}) == Nt.State.cell.if(q && k, ct, vals, h, ws, gs, pg, max, oks) : Nt.Made}:
   match q:
@@ -1317,7 +1323,7 @@ def put.place.eq(+nr: Ck.Rule, +a: Nt.Exp, +x: Nt.Exp, +vs: List<&2, Nt.Wd>, +st
 def exec.put.ok(+nr: Ck.Rule, ok: Bool, +nf: Nat, +a: Nt.Exp, +x: Nt.Exp, +e: Nt.Exp, +d_ins: Nt.Ins, +r: Cd.Out,
   +a0: Nat, +off: Nat, +b: Nat, +j: Nat, +byte: Word(8n), +w_new: Nt.Wd,
   +ev: Own.Env, +cl: Own.Cal, +bank: Bool, +vs: List<&2, Nt.Wd>, +st: Own.St, +mc: Own.Mch, +pc: U32, +kc: U32, +d: Nat,
-  eok: {Ck.Put.ok(nr, b) && Has(b, Own.St.pg(st)) == ok : Bool},
+  eok: {Ck.Byte.ok(nr, b) && Has(b, Own.St.pg(st)) == ok : Bool},
   +eva: {ExpRun(nr, a, vs, st) == Some{Nt.Wd.adr{a0}} : Maybe<&2, Nt.Wd>},
   +evx: {ExpRun(nr, x, vs, st) == Some{Nt.Wd.num{off}} : Maybe<&2, Nt.Wd>},
   +epl: {Nt.Place.of(off, a0) == Nt.Place{b, j} : Nt.Place},
@@ -1344,7 +1350,7 @@ def exec.put.ok(+nr: Ck.Rule, ok: Bool, +nf: Nat, +a: Nt.Exp, +x: Nt.Exp, +e: Nt
             Nt.Res.place(Nt.Wd.place(ExpRun(nr, a, vs, st), ExpRun(nr, x, vs, st)), p0 => Nt.Res.byte(ExpRun(nr, e, vs, st), by => Nt.Res.state(Ck.State.put(nr, Own.St.nt(st, ev, Nil{}), p0, by), s2 => Ck.Ins.run(nr, nf, d_ins, vs, s2, Own.Env.fs(ev))))),
             Nt.Res.byte(ExpRun(nr, e, vs, st), by => Nt.Res.state(Ck.State.put(nr, Own.St.nt(st, ev, Nil{}), Nt.Place{b, j}, by), s2 => Ck.Ins.run(nr, nf, d_ins, vs, s2, Own.Env.fs(ev)))),
             Nt.Res.state(Ck.State.put(nr, Own.St.nt(st, ev, Nil{}), Nt.Place{b, j}, byte), s2 => Ck.Ins.run(nr, nf, d_ins, vs, s2, Own.Env.fs(ev))),
-            Nt.Res.state(Ck.State.store(nr, Own.St.nt(st, ev, Nil{}), b, w_new), s2 => Ck.Ins.run(nr, nf, d_ins, vs, s2, Own.Env.fs(ev))),
+            Nt.Res.state(Ck.State.byte(nr, Own.St.nt(st, ev, Nil{}), b, w_new), s2 => Ck.Ins.run(nr, nf, d_ins, vs, s2, Own.Env.fs(ev))),
             Nt.Res.wrong{},
             Equal.cong(Maybe<&2, Nt.Place>, Nt.Res, z => Nt.Res.place(z, p0 => Nt.Res.byte(ExpRun(nr, e, vs, st), by => Nt.Res.state(Ck.State.put(nr, Own.St.nt(st, ev, Nil{}), p0, by), s2 => Ck.Ins.run(nr, nf, d_ins, vs, s2, Own.Env.fs(ev))))),
               Nt.Wd.place(ExpRun(nr, a, vs, st), ExpRun(nr, x, vs, st)), Some{Nt.Place{b, j}}, ep),
@@ -1352,9 +1358,9 @@ def exec.put.ok(+nr: Ck.Rule, ok: Bool, +nf: Nat, +a: Nt.Exp, +x: Nt.Exp, +e: Nt
               ExpRun(nr, e, vs, st), Some{Nt.Wd.word{8n, byte}}, eve),
             Equal.cong(Maybe<&2, Nt.Wd>, Nt.Res, z => Nt.Res.state(Ck.State.put.of(nr, z, Own.St.nt(st, ev, Nil{}), b), s2 => Ck.Ins.run(nr, nf, d_ins, vs, s2, Own.Env.fs(ev))),
               Nt.Raw.put(j, Nt.Mem.get(Own.St.ws(st), b), byte), Some{w_new}, eraw),
-            stored(nr, False{}, b, w_new, Own.St.ws(st), Own.St.gs_r(st), Own.St.pg(st), Md.Max(Own.Env.most(ev)), Nil{}, s2 => Ck.Ins.run(nr, nf, d_ins, vs, s2, Own.Env.fs(ev)), ef))))
+            stored.byte(nr, False{}, b, w_new, Own.St.ws(st), Own.St.gs_r(st), Own.St.pg(st), Md.Max(Own.Env.most(ev)), Nil{}, s2 => Ck.Ins.run(nr, nf, d_ins, vs, s2, Own.Env.fs(ev)), ef))))
     case True{} +et:
-      +ek = K.and.r(Ck.Put.ok(nr, b), Has(b, Own.St.pg(st)), et)
+      +ek = K.and.r(Ck.Byte.ok(nr, b), Has(b, Own.St.pg(st)), et)
       +ep = put.place.eq(nr, a, x, vs, st, a0, off, b, j, eva, evx, epl)
       +t = Nv.Wds.length(vs)
       +d0 = Cd.Ins.code(d_ins, t, r)
@@ -1375,7 +1381,7 @@ def exec.put.ok(+nr: Ck.Rule, ok: Bool, +nf: Nat, +a: Nt.Exp, +x: Nt.Exp, +e: Nt
         a, x, e, a0, off, b, j, byte, w_new, d0, Own.Mch.cfg(mc), Own.Mch.m(mc), pc, kc, 4294967295, Own.Mch.gs(mc), Own.Env.xs(ev), Own.Env.qs(ev), Own.Env.most(ev), t,
         Own.env_ok.top1(ev, cl, Own.Mch.m(mc), d, eo), hvs_top, htop_o, Own.env_ok.hsp(ev, cl, Own.Mch.m(mc), d, eo), Own.env_ok.bools(ev), Own.env_ok.inj(ev, cl, Own.Mch.m(mc), d, eo),
         hva, hvx, hve, eva, evx, eve, epl, K.and.l(Nt.Mem.has(b, Own.St.pg(st)), Bool.not(Nat.is_eq(b, 1n)), ek),
-        Own.bool.not_eq.false(b, K.and.r(Nt.Mem.has(b, Own.St.pg(st)), Bool.not(Nat.is_eq(b, 1n)), ek)), eraw, hiw, hsi, hb, at, K.and.l(Ck.Put.ok(nr, b), Has(b, Own.St.pg(st)), et))
+        Own.bool.not_eq.false(b, K.and.r(Nt.Mem.has(b, Own.St.pg(st)), Bool.not(Nat.is_eq(b, 1n)), ek)), eraw, hiw, hsi, hb, at, K.and.l(Ck.Byte.ok(nr, b), Has(b, Own.St.pg(st)), et))
       +hiw_d = iwo_step5.iwo(nr, Nat.add(Ex.Exp.budget(a), Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(e), 4n))), ev, cl, bank, vs, st2, d0, d0, mc, _tu20)
       st5 = iwo_step5.st(nr, Nat.add(Ex.Exp.budget(a), Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(e), 4n))), ev, cl, bank, vs, st2, d0, d0, mc, _tu20)
       step5.to_out(nr, Nat.add(Ex.Exp.budget(a), Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(e), 4n))),
@@ -1388,7 +1394,7 @@ def exec.put.ok(+nr: Ck.Rule, ok: Bool, +nf: Nat, +a: Nt.Exp, +x: Nt.Exp, +e: Nt
             Nt.Res.place(Nt.Wd.place(ExpRun(nr, a, vs, st), ExpRun(nr, x, vs, st)), p0 => Nt.Res.byte(ExpRun(nr, e, vs, st), by => Nt.Res.state(Ck.State.put(nr, Own.St.nt(st, ev, oks), p0, by), s2 => Ck.Ins.run(nr, nf, d_ins, vs, s2, Own.Env.fs(ev))))),
             Nt.Res.byte(ExpRun(nr, e, vs, st), by => Nt.Res.state(Ck.State.put(nr, Own.St.nt(st, ev, oks), Nt.Place{b, j}, by), s2 => Ck.Ins.run(nr, nf, d_ins, vs, s2, Own.Env.fs(ev)))),
             Nt.Res.state(Ck.State.put(nr, Own.St.nt(st, ev, oks), Nt.Place{b, j}, byte), s2 => Ck.Ins.run(nr, nf, d_ins, vs, s2, Own.Env.fs(ev))),
-            Nt.Res.state(Ck.State.store(nr, Own.St.nt(st, ev, oks), b, w_new), s2 => Ck.Ins.run(nr, nf, d_ins, vs, s2, Own.Env.fs(ev))),
+            Nt.Res.state(Ck.State.byte(nr, Own.St.nt(st, ev, oks), b, w_new), s2 => Ck.Ins.run(nr, nf, d_ins, vs, s2, Own.Env.fs(ev))),
             InsRun(nr, nf, d_ins, vs, st2, ev, oks),
             Equal.cong(Maybe<&2, Nt.Place>, Nt.Res, z => Nt.Res.place(z, p0 => Nt.Res.byte(ExpRun(nr, e, vs, st), by => Nt.Res.state(Ck.State.put(nr, Own.St.nt(st, ev, oks), p0, by), s2 => Ck.Ins.run(nr, nf, d_ins, vs, s2, Own.Env.fs(ev))))),
               Nt.Wd.place(ExpRun(nr, a, vs, st), ExpRun(nr, x, vs, st)), Some{Nt.Place{b, j}}, ep),
@@ -1396,7 +1402,7 @@ def exec.put.ok(+nr: Ck.Rule, ok: Bool, +nf: Nat, +a: Nt.Exp, +x: Nt.Exp, +e: Nt
               ExpRun(nr, e, vs, st), Some{Nt.Wd.word{8n, byte}}, eve),
             Equal.cong(Maybe<&2, Nt.Wd>, Nt.Res, z => Nt.Res.state(Ck.State.put.of(nr, z, Own.St.nt(st, ev, oks), b), s2 => Ck.Ins.run(nr, nf, d_ins, vs, s2, Own.Env.fs(ev))),
               Nt.Raw.put(j, Nt.Mem.get(Own.St.ws(st), b), byte), Some{w_new}, eraw),
-            stored(nr, True{}, b, w_new, Own.St.ws(st), Own.St.gs_r(st), Own.St.pg(st), Md.Max(Own.Env.most(ev)), oks, s2 => Ck.Ins.run(nr, nf, d_ins, vs, s2, Own.Env.fs(ev)), et))),
+            stored.byte(nr, True{}, b, w_new, Own.St.ws(st), Own.St.gs_r(st), Own.St.pg(st), Md.Max(Own.Env.most(ev)), oks, s2 => Ck.Ins.run(nr, nf, d_ins, vs, s2, Own.Env.fs(ev)), et))),
         st5, +k1 => +m1 => +pc1 => +kc1 => s3 => hb1 => hsi1 => at1 => go_d(st2)(k1)(m1)(pc1)(kc1)(s3)((ht_d0, (hiw_d, hb1)))(hsi1)(at1))
 
 def exec.put.raw(+nr: Ck.Rule, mr: Maybe<&2, Nt.Wd>, +nf: Nat, +a: Nt.Exp, +x: Nt.Exp, +e: Nt.Exp, +d_ins: Nt.Ins, +r: Cd.Out,
@@ -1433,7 +1439,7 @@ def exec.put.raw(+nr: Ck.Rule, mr: Maybe<&2, Nt.Wd>, +nf: Nat, +a: Nt.Exp, +x: N
           Equal.cong(Maybe<&2, Nt.Wd>, Nt.Res, z => Nt.Res.state(Ck.State.put.of(nr, z, Own.St.nt(st, ev, Nil{}), b), s2 => Ck.Ins.run(nr, nf, d_ins, vs, s2, Own.Env.fs(ev))),
             Nt.Raw.put(j, Nt.Mem.get(Own.St.ws(st), b), byte), None{}, enone)))
     case Some{+w_new} eraw:
-      exec.put.ok(nr, Ck.Put.ok(nr, b) && Has(b, Own.St.pg(st)), nf, a, x, e, d_ins, r, a0, off, b, j, byte, w_new,
+      exec.put.ok(nr, Ck.Byte.ok(nr, b) && Has(b, Own.St.pg(st)), nf, a, x, e, d_ins, r, a0, off, b, j, byte, w_new,
         ev, cl, bank, vs, st, mc, pc, kc, d, {==}, eva, evx, epl, eve, eraw, eo, hvs_top, htop_o, hva, hvx, hve, hiw, hsi, hb, at, go_d)
 
 def exec.put.e(+nr: Ck.Rule, pl: Nt.Place, +nf: Nat, +a: Nt.Exp, +x: Nt.Exp, +e: Nt.Exp, +d_ins: Nt.Ins, +r: Cd.Out,
