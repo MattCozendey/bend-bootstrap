@@ -64,9 +64,9 @@ import ./plain_lane_leg.bend as Ll0
 import ../../../../../Compiler/Runtime/proofs/gc_enter.bend as Ge
 import ../../../../../Compiler/Runtime/proofs/gc_does.bend as D
 import ./plain_lane_enter.bend as En0
-import ../seen_law/lanes_block.bend as Bl0
+import ../seen_law/behind.bend as Bl0
 
-# the code c of f comes to its body with p steps and the words ws2 in the memory l: at once, or by a collection, which starts f again. As Starts of ../seen_law/lanes_block.bend
+# the code c of f comes to its body with p steps and the words ws2 in the memory l: at once, or by a collection, which starts f again. As Starts of ../seen_law/behind.bend
 def Starts(b: Bool, +own9: Gv9.Wide, +us: Me0.Words(), +far: Maybe<&2, Nat>, +m: Me0.Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Me0.Spots(), +old: Me0.Spots(), +fs: List<&2, Nt.Fun>, +f: Nt.Fn, +ws: Me0.Words(), +n: Nat, +c: Nt.Ins, +p: Nat, +l: Ss.Here, +ws2: Me0.Words()) -> Data:
   match b:
     case False{}:
