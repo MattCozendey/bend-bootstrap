@@ -1460,3 +1460,8 @@ J57 N.Lane.comes.far of src/Targets/Spirv/Build/proofs/lanes_now.bend, so the st
    Why  At the call (Far.to{0n}) the turn is the first of the program, and a lane that made no turn from its call has Cap.now: the word of the kept roots is the one of its mode. With a checkpoint nothing in the state said that the mode is not stop.
    Who shows it  Back.go of src/Targets/Spirv/Machine/group.bend writes the mode off when the way back begins (by reading), and every def that gives this state from another one carries the mode as before.
    Who uses it  LEMMA first of lanes_walks_first.bend (First.law, so Comes.law, for the kinds plain and arrays)
+ R15 Turns.law of src/Targets/Spirv/Build/proofs/lanes_turns.bend (inner, OPEN; proofs only; number 15 of handover/worker/round.txt): TWO MORE PREMISES, the two that Road.law has.
+    old  .. -> Marked(q) -> Shut(ps, q) -> Given(..) -> ..
+    new  .. -> Fix.fine(x) -> Fix.lanes(x) -> Marked(q) -> Shut(ps, q) -> Given(..) -> ..
+    Why  With a limit in x (Gc.Lim) the run of Native collects when the words alive are over it, and the machine does not know this limit. So the text asked for a way that no machine makes. Fix.fine gives that the names of the functions are apart. Not run as a counterexample.
+    Users  Road.law only (lanes_road_law.bend 3898 found, 0 refused). Its text is the same.
