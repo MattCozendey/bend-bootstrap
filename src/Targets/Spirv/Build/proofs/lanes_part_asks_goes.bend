@@ -75,7 +75,7 @@ def told(+z: X.Fixed, +f: Maybe<&2, Fl.Val>, +d: S.Cpu, +v: Mm.Buffers, +x: Bs()
   Hp.Ex(Mm.Buffers, w => Gc.And({Sv.Spirv.put(Pa.Ask(v), 0, 0, x) == Some{w} : MS()}, Dp.Told(z, f, x, d, B.Served(w)))):
   ((o, h), ((a, c), +b)) = s
   (Ph.asks(Pa.Ask(v), x), (put(v, x, fx, K.p2.fst(Lof.Lows(Pa.Three(), v, Pa.Ask(v)), Lof.Big(Pa.Ask(v)), q), four(v, x, q), buffer(v, b)),
-    told.at(z, f, d, v, x, fx, r, Pa.move(N.Prog.two(X.Fixed.g(z)), v, U32.from_nat(Dp.Len(x)), h, Ps.exact(v, b), o, a, c, q))))
+    told.at(z, f, d, v, x, fx, r, Pa.move(N.Prog.two(X.Fixed.g(z)), v, U32.from_nat(Dp.Len(x)), h, b, o, a, c, q))))
 
 def goal(+z: X.Fixed, +f: Maybe<&2, Fl.Val>, +d: S.Cpu, +v: Mm.Buffers, +r: Dp.Rests(z, f, 1n, d, v), +q: Gc.And(Lof.Lows(Pa.Three(), v, Pa.Ask(v)), Lof.Big(Pa.Ask(v))), +s: Pq.Still(N.Prog.two(X.Fixed.g(z)), v), a: Gc.And(S.Control.is(Pa.Ask(v), 0, 1), B.Asked(Pa.Ask(v), 0, 0))) -> Dp.Asks.goal(z, f, d, Pa.Ask(v)):
   (a, +x => +fx => told(z, f, d, v, x, fx, r, q, s))
