@@ -1,10 +1,11 @@
-# A helper that ends, with another word 17
-# ========================================
+# A helper that goes on ends its turn, with another word 17
+# =========================================================
 #
-# A helper that finds the value that it waited for keeps its state as it was when it saves, with the word 17 (Left.code of ./lanes_lane.bend). No run of the lane ends with this word. But the state is there: what the end of the lane leaves, with the same word
-# put in. Put: the buffers cs are bs with the 4 in the word 17 of the lane l.
+# A helper that finds the value that it waited for keeps its state as it was when it saves, with the word 17 (Left.code of ./lanes_lane.bend). No run of the lane ends with this word. But the state is there: what the end of the lane leaves when the 4 is put
+# in the word 17 after the first piece of the save (Front of ./lanes_end_facts.bend).
 #
-#   LEMMA ended, took, answers, knows   what ./lanes_end_join.bend gives of an end from yb to z holds from yb2 to z2
+#   LEMMA put     the code puts the word, and the other words stay
+#   LEMMA ended   the end of the lane from there, as ./lanes_end_join.bend has it, without the run
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -99,6 +100,7 @@ import ./lanes_boots.bend as Boots
 import ./lanes_far_plain.bend as Pl
 import ./lanes_still_stood.bend as Sd
 import ./lanes_end_join.bend as J
+import ./lanes_ghost.bend as Gh
 
 def Vs() -> Data:
   List<&2, U32>
@@ -148,13 +150,6 @@ def put.of(+l: Nat, +two: Nat, +b: Bool, +w: Nat, +n: U32, +vs: Vs(), +bs: Mm.Bu
 def put(+l: Nat, +two: Nat, +b: Bool, +w: Nat, +n: U32, +vs: Vs(), +bs: Mm.Buffers, +hl: Gc.Le(1n+l, 64n), +rm: L.Room(vs), +g: Et.Longs(two, bs), +f: Ef.Fix(l, two, b, w, vs)) -> Hp.Ex(Mm.Buffers, cs => Did(l, two, n, vs, bs, cs)):
   put.of(l, two, b, w, n, vs, bs, hl, rm, g, f, Et.link(l, two, Ln.Halves(two), bs, 17n, Ln.halves(two), hl, {==}, {==}, g))
 
-# THE FOUR BUFFERS
-# ----------------
-
-# from yb to z, and both with the word: yb2, z2
-def Square(+l: Nat, +two: Nat, +yb: Mm.Buffers, +z: Mm.Buffers, +yb2: Mm.Buffers, +z2: Mm.Buffers) -> Data:
-  Gc.And(Put(l, two, yb, yb2), Put(l, two, z, z2))
-
 def but.of(+l: Nat, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, h: Put(l, two, bs, cs)) -> Ew.But(l, Xs(), two, bs, cs):
   match h:
     case (_, (_, b)):
@@ -165,111 +160,119 @@ def four.of(+l: Nat, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, h: Put(l, two,
     case (_, ((a, _), _)):
       a
 
-def four.same(+l: Nat, +two: Nat, +cs: Mm.Buffers, +es: Mm.Buffers, a: V.Holds(1n, 17, 4, Ln.Areas(Ln.Halves(two)), Ln.Start(l, two), cs), c: V.Holds(1n, 17, 4, Ln.Areas(Ln.Halves(two)), Ln.Start(l, two), es)) -> Em.Same(l, two, Nat.add(Sl.Slice.links(two), 17n), cs, es):
-  match a c:
-    case Tuple{+a, _} Tuple{+c, _}:
-      %Em.place(l, two, Ln.Halves(two), 17n, Ln.halves(two)) : {Me.Read(es, 0, _) == Me.Read(cs, 0, _) : Mu()}
-      Equal.trans(Mu(), Me.Read(es, 0, Ar.Addr(Ln.Areas(Ln.Halves(two)), Ln.Start(l, two), 1n, 17)), Some{4}, Me.Read(cs, 0, Ar.Addr(Ln.Areas(Ln.Halves(two)), Ln.Start(l, two), 1n, 17)), c, Equal.sym(Mu(), Me.Read(cs, 0, Ar.Addr(Ln.Areas(Ln.Halves(two)), Ln.Start(l, two), 1n, 17)), Some{4}, a))
-
-def chain(+b: Mm.Buffers, +c: Mm.Buffers, +b2: Mm.Buffers, +c2: Mm.Buffers, +k: U32, e1: {Me.Read(b2, 0, k) == Me.Read(b, 0, k) : Mu()}, e: {Me.Read(c, 0, k) == Me.Read(b, 0, k) : Mu()}, e2: {Me.Read(c2, 0, k) == Me.Read(c, 0, k) : Mu()}) -> {Me.Read(c2, 0, k) == Me.Read(b2, 0, k) : Mu()}:
-  Equal.trans(Mu(), Me.Read(c2, 0, k), Me.Read(c, 0, k), Me.Read(b2, 0, k), e2, Equal.trans(Mu(), Me.Read(c, 0, k), Me.Read(b, 0, k), Me.Read(b2, 0, k), e, Equal.sym(Mu(), Me.Read(b2, 0, k), Me.Read(b, 0, k), e1)))
-
-def no.more(b: Bool, +k: U32, +cs: Mm.Buffers, +es: Mm.Buffers, h: Gc.Alt(S.Yes(b && False{}), {Me.Read(es, 0, k) == Me.Read(cs, 0, k) : Mu()})) -> {Me.Read(es, 0, k) == Me.Read(cs, 0, k) : Mu()}:
-  match b h:
-    case True{} Inl{e}:
-      K.ff(({Me.Read(es, 0, k) == Me.Read(cs, 0, k) : Mu()}), e)
-    case False{} Inl{e}:
-      K.ff(({Me.Read(es, 0, k) == Me.Read(cs, 0, k) : Mu()}), e)
-    case _ Inr{e}:
-      e
-
-def raw.one(+i: Nat, +l: Nat, +r: Bool, +two: Nat, +yb: Mm.Buffers, +z: Mm.Buffers, +yb2: Mm.Buffers, +z2: Mm.Buffers, +p: Nat, +e: Em.Same(l, two, Nat.add(Sl.Slice.links(two), 17n), yb2, z2), a: Ew.Word.but(Nat.is_eq(i, l), Xs(), Sl.Slice.links(two), Sw.At(i, two), yb, yb2, p),
-  h: Gc.Alt(S.Yes(Nat.is_eq(i, l) && Q.Is.loose(r, Sl.Slice.links(two), p)), {Me.Read(z, 0, U32.add(Sw.At(i, two), Gr.U(p))) == Me.Read(yb, 0, U32.add(Sw.At(i, two), Gr.U(p))) : Mu()}), c: Ew.Word.but(Nat.is_eq(i, l), Xs(), Sl.Slice.links(two), Sw.At(i, two), z, z2, p)) ->
-  Gc.Alt(S.Yes(Nat.is_eq(i, l) && Q.Is.loose(r, Sl.Slice.links(two), p)), {Me.Read(z2, 0, U32.add(Sw.At(i, two), Gr.U(p))) == Me.Read(yb2, 0, U32.add(Sw.At(i, two), Gr.U(p))) : Mu()}):
-  match a h c:
-    case _ Inl{x} _:
-      Inl{x}
-    case Inl{x} Inr{_} _:
-      Inr{no.more(Nat.is_eq(i, l), U32.add(Sw.At(i, two), Gr.U(p)), yb2, z2, Em.drop.word(i, l, 16n, Nil{}, two, yb2, z2, p, e, Inl{x}))}
-    case Inr{_} Inr{_} Inl{x}:
-      Inr{no.more(Nat.is_eq(i, l), U32.add(Sw.At(i, two), Gr.U(p)), yb2, z2, Em.drop.word(i, l, 16n, Nil{}, two, yb2, z2, p, e, Inl{x}))}
-    case Inr{a} Inr{h} Inr{c}:
-      Inr{chain(yb, z, yb2, z2, U32.add(Sw.At(i, two), Gr.U(p)), a, h, c)}
-
-def raw(n: Nat, +i: Nat, +l: Nat, +r: Bool, +two: Nat, +yb: Mm.Buffers, +z: Mm.Buffers, +yb2: Mm.Buffers, +z2: Mm.Buffers, +e: Em.Same(l, two, Nat.add(Sl.Slice.links(two), 17n), yb2, z2), a: Ew.Slice.but(n, Nat.is_eq(i, l), Xs(), Sl.Slice.links(two), Sw.At(i, two), yb, yb2), h: Q.Raw.sim(n, Nat.is_eq(i, l), r, Sl.Slice.links(two), Sw.At(i, two), yb, z),
-  c: Ew.Slice.but(n, Nat.is_eq(i, l), Xs(), Sl.Slice.links(two), Sw.At(i, two), z, z2)) -> Q.Raw.sim(n, Nat.is_eq(i, l), r, Sl.Slice.links(two), Sw.At(i, two), yb2, z2):
-  match n a h c:
-    case 0n _ _ _:
-      Unit{}
-    case 1n++p Tuple{a, a2} Tuple{h, h2} Tuple{c, c2}:
-      (raw.one(i, l, r, two, yb, z, yb2, z2, p, e, a, h, c), raw(p, i, l, r, two, yb, z, yb2, z2, e, a2, h2, c2))
-
-# The heads
-# ---------
-
-def heads.back(n: Nat, +at: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, h: S.Words.both(n, cs, 0, at, bs, 0, at)) -> S.Words.both(n, bs, 0, at, cs, 0, at):
-  match n h:
-    case 0n _:
-      Unit{}
-    case 1n++p Tuple{e, t}:
-      (Equal.sym(Mu(), Me.Read(cs, 0, Gr.U(Nat.add(at, p))), Me.Read(bs, 0, Gr.U(Nat.add(at, p))), e), heads.back(p, at, bs, cs, t))
-
-def heads.join(n: Nat, +at: Nat, +as: Mm.Buffers, +bs: Mm.Buffers, +cs: Mm.Buffers, a: S.Words.both(n, bs, 0, at, as, 0, at), c: S.Words.both(n, cs, 0, at, bs, 0, at)) -> S.Words.both(n, cs, 0, at, as, 0, at):
-  match n a c:
-    case 0n _ _:
-      Unit{}
-    case 1n++p Tuple{e, t} Tuple{f, u}:
-      (Ne.tr(at, p, as, bs, cs, e, f), heads.join(p, at, as, bs, cs, t, u))
-
-def word.zero(+at: Nat, +x: U32, +bs: Mm.Buffers, +cs: Mm.Buffers, h: S.Words.both(5n, cs, 0, at, bs, 0, at), c: S.Control.is(bs, Gr.U(at), x)) -> S.Control.is(cs, Gr.U(at), x):
+def size.of(+l: Nat, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, h: Put(l, two, bs, cs)) -> {W.Size(cs, 0) == W.Size(bs, 0) : Mu()}:
   match h:
-    case (_, (_, (_, (_, (e, _))))):
-      Equal.trans(Mu(), Me.Read(cs, 0, Gr.U(at)), Me.Read(bs, 0, Gr.U(at)), Some{x}, (%K.add.zero(at) : {Me.Read(cs, 0, Gr.U(_)) == Me.Read(bs, 0, Gr.U(_)) : Mu()}; e), c)
+    case ((a, _), _):
+      a
 
-def status.to(+at: Nat, +as: Mm.Buffers, +bs: Mm.Buffers, +cs: Mm.Buffers, h: Q.Status(as, bs, at), +c: S.Words.both(5n, cs, 0, at, bs, 0, at)) -> Q.Status(as, cs, at):
+def shared.of(+l: Nat, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, h: Put(l, two, bs, cs)) -> Sc.Shared.same(cs, bs):
   match h:
-    case Inl{x}:
-      Inl{heads.join(5n, at, as, bs, cs, x, c)}
-    case Inr{Tuple{x, Inl{y}}}:
-      Inr{(x, Inl{word.zero(at, 0, bs, cs, c, y)})}
-    case Inr{Tuple{x, Inr{y}}}:
-      Inr{(x, Inr{word.zero(at, 4, bs, cs, c, y)})}
+    case ((_, a), _):
+      a
 
-def status.tos(i: Nat, +at: Nat, +as: Mm.Buffers, +bs: Mm.Buffers, +cs: Mm.Buffers, h: Q.Status.of(i, as, bs, at), +c: S.Words.both(5n, cs, 0, at, bs, 0, at)) -> Q.Status.of(i, as, cs, at):
-  match i h:
-    case 0n h:
-      status.to(at, as, bs, cs, h, c)
-    case 1n++_ h:
-      heads.join(5n, at, as, bs, cs, h, c)
+# The words of the report
+# -----------------------
 
-def slices(k: Nat, +l: Nat, +r: Bool, +two: Nat, +yb: Mm.Buffers, +z: Mm.Buffers, +yb2: Mm.Buffers, +z2: Mm.Buffers, +hk: Gc.Le(k, 64n), +e: Em.Same(l, two, Nat.add(Sl.Slice.links(two), 17n), yb2, z2), +b1: Ew.But(l, Xs(), two, yb, yb2), +b2: Ew.But(l, Xs(), two, z, z2), a: Ew.Slices.but(k, l, Xs(), two, yb, yb2), h: Q.Slices.sim(k, l, r, two, yb, z), c: Ew.Slices.but(k, l, Xs(), two, z, z2)) ->
-  Q.Slices.sim(k, l, r, two, yb2, z2):
-  match k a h c:
-    case 0n _ _ _:
-      Unit{}
-    case 1n++i Tuple{a, a2} Tuple{Tuple{h, s}, h2} Tuple{c, c2}:
-      +at = {Nat.mul(i, Sl.Slice.size(two)) : Nat}
-      ((raw(Sl.Slice.size(two), i, l, r, two, yb, z, yb2, z2, e, a, h, c), status.tos(i, at, yb2, z, z2, Ne.status.joins(i, at, yb2, yb, z, heads.back(5n, at, yb, yb2, Ne.heads(5n, i, l, Xs(), two, yb, yb2, hk, {==}, {==}, b1)), s), Ne.heads(5n, i, l, Xs(), two, z, z2, hk, {==}, {==}, b2))),
-        slices(i, l, r, two, yb, z, yb2, z2, K.le.trans(i, 1n+i, 64n, K.le.succ(i, i, K.le.refl(i)), hk), e, b1, b2, a2, h2, c2))
+def four(t: Et.Tail) -> Et.Tail:
+  match t:
+    case Et.Tail{_, +fl, +ep, +old, +o0, +o1, +o2, +o3, +o4}:
+      Et.Tail{4, fl, ep, old, o0, o1, o2, o3, o4}
 
-def wish(+two: Nat, +yb: Mm.Buffers, +z: Mm.Buffers, +yb2: Mm.Buffers, +z2: Mm.Buffers, +a: {S.Link(yb2, two, G.At.short()) == S.Link(yb, two, G.At.short()) : Mu()}, c: {S.Link(z2, two, G.At.short()) == S.Link(z, two, G.At.short()) : Mu()}, h: Q.Wish(two, yb, z)) -> Q.Wish(two, yb2, z2):
+def Holds(+r: Nat, +q: U32, +x: U32, +l: Nat, +two: Nat, +bs: Mm.Buffers) -> Data:
+  V.Holds(r, q, x, Ln.Areas(Ln.Halves(two)), Ln.Start(l, two), bs)
+
+def mv(+r: Nat, +q: U32, +x: U32, +l: Nat, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +hl: Gc.Le(1n+l, 64n), +c: S.Yes(Em.Clear.one(r, q, Xs())), +b: Ew.But(l, Xs(), two, bs, cs), h: Holds(r, q, x, l, two, bs)) -> Holds(r, q, x, l, two, cs):
+  Em.one(r, q, x, l, Xs(), two, Ln.Halves(two), bs, cs, Ln.halves(two), hl, {==}, c, b, h)
+
+def cells(b0: Bool, +me: U32, +as: U32, +rp: U32, +k: Nat, +sp: U32, +lo: U32, +p: U32, w: Y.Recs, t: Et.Tail, +l: Nat, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +hl: Gc.Le(1n+l, 64n), +b: Ew.But(l, Xs(), two, bs, cs), +f: Holds(1n, 17, 4, l, two, cs), h: V.All(Er.Rep.cells(Et.Rep.of(b0, me, as, rp, k, sp, lo, p, w, t)), Ln.Areas(Ln.Halves(two)), Ln.Start(l, two), bs)) -> V.All(Er.Rep.cells(Et.Rep.of(b0, me, as, rp, k, sp, lo, p, w, four(t))), Ln.Areas(Ln.Halves(two)), Ln.Start(l, two), cs):
+  match b0 w t h:
+    case True{} Y.Recs{+w0, +w1, +w2, +w3, +w4, +w5, +w6, +w7, +w8, +w9, +w10, +w11} Et.Tail{_, +fl, +ep, +old, +o0, +o1, +o2, +o3, +o4} Tuple{h0, Tuple{h1, Tuple{h2, Tuple{h3, Tuple{h4, Tuple{h5, Tuple{h6, Tuple{h7, Tuple{h8, Tuple{h9, Tuple{h10, Tuple{h11, Tuple{_, Tuple{h13, Tuple{h14, Tuple{h15, Tuple{h16, Tuple{h17, Tuple{h18, Tuple{h19, Tuple{h20, _}}}}}}}}}}}}}}}}}}}}}:
+      (mv(1n, 64, w0, l, two, bs, cs, hl, {==}, b, h0), (mv(1n, 66, w1, l, two, bs, cs, hl, {==}, b, h1), (mv(1n, 68, w2, l, two, bs, cs, hl, {==}, b, h2), (mv(1n, 70, w3, l, two, bs, cs, hl, {==}, b, h3), (mv(1n, 72, w4, l, two, bs, cs, hl, {==}, b, h4), (mv(1n, 74, w5, l, two, bs, cs, hl, {==}, b, h5), (mv(1n, 76, w6, l, two, bs, cs, hl, {==}, b, h6), (mv(1n, 78, w7, l, two, bs, cs, hl, {==}, b, h7), (mv(1n, 80, w8, l, two, bs, cs, hl, {==}, b, h8), (mv(1n, 82, w9, l, two, bs, cs, hl, {==}, b, h9), (mv(1n, 84, w10, l, two, bs, cs, hl, {==}, b, h10), (mv(1n, 86, w11, l, two, bs, cs, hl, {==}, b, h11), (f, (mv(1n, G.At.full(), fl, l, two, bs, cs, hl, {==}, b, h13), (mv(1n, G.At.epoch(), ep, l, two, bs, cs, hl, {==}, b, h14), (mv(0n, G.Reg.old(), old, l, two, bs, cs, hl, {==}, b, h15), (mv(1n, 109, o0, l, two, bs, cs, hl, {==}, b, h16), (mv(1n, 110, o1, l, two, bs, cs, hl, {==}, b, h17), (mv(1n, 111, o2, l, two, bs, cs, hl, {==}, b, h18), (mv(1n, 112, o3, l, two, bs, cs, hl, {==}, b, h19), (mv(1n, 113, o4, l, two, bs, cs, hl, {==}, b, h20), Unit{})))))))))))))))))))))
+    case False{} Y.Recs{+w0, +w1, +w2, +w3, +w4, +w5, +w6, +w7, +w8, +w9, +w10, +w11} Et.Tail{_, +fl, +ep, +old, +o0, +o1, +o2, +o3, +o4} Tuple{h0, Tuple{h1, Tuple{h2, Tuple{h3, Tuple{h4, Tuple{h5, Tuple{h6, Tuple{h7, Tuple{h8, Tuple{h9, Tuple{h10, Tuple{h11, Tuple{_, Tuple{h13, Tuple{h14, Tuple{h15, Tuple{h16, Tuple{h17, Tuple{h18, Tuple{h19, Tuple{h20, _}}}}}}}}}}}}}}}}}}}}}:
+      (mv(1n, 64, w0, l, two, bs, cs, hl, {==}, b, h0), (mv(1n, 66, w1, l, two, bs, cs, hl, {==}, b, h1), (mv(1n, 68, w2, l, two, bs, cs, hl, {==}, b, h2), (mv(1n, 70, w3, l, two, bs, cs, hl, {==}, b, h3), (mv(1n, 72, w4, l, two, bs, cs, hl, {==}, b, h4), (mv(1n, 74, w5, l, two, bs, cs, hl, {==}, b, h5), (mv(1n, 76, w6, l, two, bs, cs, hl, {==}, b, h6), (mv(1n, 78, w7, l, two, bs, cs, hl, {==}, b, h7), (mv(1n, 80, w8, l, two, bs, cs, hl, {==}, b, h8), (mv(1n, 82, w9, l, two, bs, cs, hl, {==}, b, h9), (mv(1n, 84, w10, l, two, bs, cs, hl, {==}, b, h10), (mv(1n, 86, w11, l, two, bs, cs, hl, {==}, b, h11), (f, (mv(1n, G.At.full(), fl, l, two, bs, cs, hl, {==}, b, h13), (mv(1n, G.At.epoch(), ep, l, two, bs, cs, hl, {==}, b, h14), (mv(0n, G.Reg.old(), old, l, two, bs, cs, hl, {==}, b, h15), (mv(1n, 114, o0, l, two, bs, cs, hl, {==}, b, h16), (mv(1n, 115, o1, l, two, bs, cs, hl, {==}, b, h17), (mv(1n, 116, o2, l, two, bs, cs, hl, {==}, b, h18), (mv(1n, 117, o3, l, two, bs, cs, hl, {==}, b, h19), (mv(1n, 118, o4, l, two, bs, cs, hl, {==}, b, h20), Unit{})))))))))))))))))))))
+
+def less(+p: Nat, +n: Nat, +h: Gc.Le(1n+p, n)) -> Gc.Le(p, n):
+  K.le.trans(p, 1n+p, n, K.le.succ(p, p, K.le.refl(p)), h)
+
+def low(+l: Nat, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, +p: Nat, +hl: Gc.Le(1n+l, 64n), +hp: Gc.Le(1n+p, 128n), +h: Ew.But(l, Xs(), two, bs, cs)) -> Em.Same(l, two, p, bs, cs):
+  Em.same(l, Xs(), two, bs, cs, p, hl, K.le.trans(1n+p, 128n, Sl.Slice.size(two), hp, {==}), (%Equal.sym(Nat, Nat.sub(p, Sl.Slice.links(two)), 0n, Em.sub.word(two, p, less(p, 128n, hp))) : {Q.Has(Xs(), _) == False{} : Bool}; {==}), h)
+
+def own.clear(o: St.Own) -> S.Yes(Em.Clear(St.Own.cells(o, Nil{}), Xs())):
+  match o:
+    case St.Own{_, _, _, _, _, _}:
+      {==}
+
+def whole.at(+bs: Mm.Buffers, +cs: Mm.Buffers, +e: {W.Size(cs, 1) == W.Size(bs, 1) : Mu()}, h: M.Whole(bs, 1)) -> M.Whole(cs, 1):
   match h:
-    case Inl{e}:
-      Inl{Equal.trans(Mu(), S.Link(z2, two, G.At.short()), S.Link(z, two, G.At.short()), S.Link(yb2, two, G.At.short()), c, Equal.trans(Mu(), S.Link(z, two, G.At.short()), S.Link(yb, two, G.At.short()), S.Link(yb2, two, G.At.short()), e, Equal.sym(Mu(), S.Link(yb2, two, G.At.short()), S.Link(yb, two, G.At.short()), a)))}
-    case Inr{x}:
-      Inr{Equal.trans(Mu(), S.Link(yb2, two, G.At.short()), S.Link(yb, two, G.At.short()), Some{1}, a, x)}
+    case (+n, (a, b)):
+      (n, (Equal.trans(Mu(), W.Size(cs, 1), W.Size(bs, 1), Some{n}, e, a), b))
 
-def one.same(+c: U32, +yb: Mm.Buffers, +z: Mm.Buffers, +yb2: Mm.Buffers, +z2: Mm.Buffers, a: Sc.Buffer.same(yb2, yb, c), h: Sc.Buffer.same(z, yb, c), d: Sc.Buffer.same(z2, z, c)) -> Sc.Buffer.same(z2, yb2, c):
-  Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(z2, c), Mm.Buffers.at(z, c), Mm.Buffers.at(yb2, c), d, Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(z, c), Mm.Buffers.at(yb, c), Mm.Buffers.at(yb2, c), h, Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(yb2, c), Mm.Buffers.at(yb, c), a)))
+def whole(+l: Nat, +two: Nat, +bs: Mm.Buffers, +cs: Mm.Buffers, p: Put(l, two, bs, cs), h: M.Whole(bs, 1)) -> M.Whole(cs, 1):
+  match p:
+    case ((_, (a, _)), _):
+      whole.at(bs, cs, Gh.size.same(bs, cs, 1, a), h)
 
-def shared(+yb: Mm.Buffers, +z: Mm.Buffers, +yb2: Mm.Buffers, +z2: Mm.Buffers, a: Sc.Shared.same(yb2, yb), h: Sc.Shared.same(z, yb), d: Sc.Shared.same(z2, z)) -> Sc.Shared.same(z2, yb2):
-  match a h d:
-    case Tuple{a1, Tuple{a2, a3}} Tuple{h1, Tuple{h2, h3}} Tuple{d1, Tuple{d2, d3}}:
-      (one.same(1, yb, z, yb2, z2, a1, h1, d1), (one.same(2, yb, z, yb2, z2, a2, h2, d2), one.same(3, yb, z, yb2, z2, a3, h3, d3)))
+# What the machine reads for the report, with the word
+# ----------------------------------------------------
 
-# LEMMA
-def ended(+l: Nat, +r: Bool, +two: Nat, +yb: Mm.Buffers, +z: Mm.Buffers, +yb2: Mm.Buffers, +z2: Mm.Buffers, p: Put(l, two, yb, yb2), q: Put(l, two, z, z2), an: As.Ended(l, r, two, yb, z)) -> As.Ended(l, r, two, yb2, z2):
-  match p q an:
-    case Tuple{Tuple{s1, h1}, Tuple{Tuple{f1, _}, +b1}} Tuple{Tuple{s2, h2}, Tuple{Tuple{f2, _}, +b2}} Tuple{sm, Tuple{s, Tuple{h, Tuple{sl, w}}}}:
-      (sm, (Equal.trans(Mu(), W.Size(z2, 0), W.Size(z, 0), W.Size(yb2, 0), s2, Equal.trans(Mu(), W.Size(z, 0), W.Size(yb, 0), W.Size(yb2, 0), s, Equal.sym(Mu(), W.Size(yb2, 0), W.Size(yb, 0), s1))), (shared(yb, z, yb2, z2, h1, h, h2),
-        (slices(64n, l, r, two, yb, z, yb2, z2, {==}, four.same(l, two, yb2, z2, f1, f2), b1, b2, b1, sl, b2), wish(two, yb, z, yb2, z2, Ne.short.same(l, Xs(), two, yb, yb2, {==}, b1), Ne.short.same(l, Xs(), two, z, z2, {==}, b2), w)))))
+def Rp(+l: Nat, +b: Bool, +v: Ru.Vals, +p: U32, +c: Y.Recs, +t: Et.Tail) -> Er.Rep:
+  Tl.Rep(l, b, v, p, c, t)
+
+def facts.four(t: Et.Tail, +l: Nat, +two: Nat, +b: Bool, +v: Ru.Vals, +us: Vs(), +p: U32, +c: Y.Recs, h: L.Has.all(V.Un(Er.Rep.vars(Rp(l, b, v, p, c, t), Ln.Start(l, two)), Ln.Areas(Ln.Halves(two))), us)) -> L.Has.all(V.Un(Er.Rep.vars(Rp(l, b, v, p, c, four(t)), Ln.Start(l, two)), Ln.Areas(Ln.Halves(two))), us):
+  match t:
+    case Et.Tail{_, _, _, _, _, _, _, _, _}:
+      h
+
+def told.facts(t: Et.Tail, +l: Nat, +two: Nat, +b: Bool, +v: Ru.Vals, +us: Vs(), +p: U32, +c: Y.Recs, h: L.Has.all(V.Un(Er.Rep.vars(Rp(l, b, v, p, c, t), Ln.Start(l, two)), Ln.Areas(Ln.Halves(two))), us)) -> L.Has.all(V.Un(Ln.Told.facts(Ln.Start(l, two), b), Ln.Areas(Ln.Halves(two))), us):
+  match t h:
+    case Et.Tail{_, _, _, _, _, _, _, _, _} Tuple{a, Tuple{d, Tuple{e, _}}}:
+      (a, (d, (e, Unit{})))
+
+def pieces.four(t: Et.Tail, +l: Nat, +b: Bool, +v: Ru.Vals, +us: Vs(), +ds: Mm.Buffers, +p: U32, +c: Y.Recs, h: {V.Num(Y.Pieces(), Gr.U(l), us, ds) == Some{p} : Mu()}) -> Er.Rep.pieces(Rp(l, b, v, p, c, four(t)), Gr.U(l), us, ds):
+  match t:
+    case Et.Tail{_, _, _, _, _, _, _, _, _}:
+      h
+
+def most.four(t: Et.Tail, +l: Nat, +b: Bool, +v: Ru.Vals, +p: U32, +c: Y.Recs, h: Er.Rep.most(Rp(l, b, v, p, c, t))) -> Er.Rep.most(Rp(l, b, v, p, c, four(t))):
+  match t:
+    case Et.Tail{_, _, _, _, _, _, _, _, _}:
+      h
+
+def own.four(t: Et.Tail, +l: Nat, +b: Bool, +v: Ru.Vals, +p: U32, +c: Y.Recs, +en: U32, +jo: U32, +rd: U32) -> {Tl.Own.new(Rp(l, b, v, p, c, t), en, jo, rd) == Tl.Own.new(Rp(l, b, v, p, c, four(t)), en, jo, rd) : St.Own}:
+  match t:
+    case Et.Tail{_, _, _, _, _, _, _, _, _}:
+      {==}
+
+def has.four(+t: Et.Tail, +i: Nat, +two: Nat, +b: Bool, +v: Ru.Vals, +us: Vs(), +ds: Mm.Buffers, +ds2: Mm.Buffers, +p: U32, +c: Y.Recs, +hi: Gc.Le(2n+i, 64n), +g: Et.Longs(two, ds), +rm: L.Room(us), +lk: S.Link.is(ds2, two, U32.add(G.At.pieces(), Me.Bit(b)), p), +d: Put(1n+i, two, ds, ds2), h: Er.Has(Rp(1n+i, b, v, p, c, t), 1n+i, two, Ln.Halves(two), Gr.U(1n+i), us, ds)) -> Er.Has(Rp(1n+i, b, v, p, c, four(t)), 1n+i, two, Ln.Halves(two), Gr.U(1n+i), us, ds2):
+  match h:
+    case (a, (_, (+f, e))):
+      (most.four(t, 1n+i, b, v, p, c, a), (pieces.four(t, 1n+i, b, v, us, ds2, p, c, Ln.told(G.At.pieces(), us, ds2, two, Ln.Halves(two), Ln.Start(1n+i, two), Gr.U(1n+i), b, p, Ln.halves(two), Ln.fine(two, Et.small(two, ds, g)), rm, told.facts(t, 1n+i, two, b, v, us, p, c, f), lk)), (facts.four(t, 1n+i, two, b, v, us, p, c, f),
+        cells(b, Gr.U(1n+i), Tl.Vals.as(v), Tl.Vals.rp(v), U32.to_nat(Ru.Vals.fc(v)), Tl.Vals.sp(v), Tl.Vals.lo(v), p, c, t, 1n+i, two, ds, ds2, hi, but.of(1n+i, two, ds, ds2, d), four.of(1n+i, two, ds, ds2, d), e))))
+
+# The save with the word
+# ----------------------
+
+def More.xs() -> Ew.Nats():
+  Con{17n, St.Six.xs()}
+
+def six.back(+l: Nat, +two: Nat, +ds: Mm.Buffers, +yb: Mm.Buffers, +ds2: Mm.Buffers, +yb2: Mm.Buffers, +d: Put(l, two, ds, ds2), +y: Put(l, two, yb, yb2), +b: Ew.But(l, St.Six.xs(), two, ds, yb)) -> Ew.But(l, St.Six.xs(), two, ds2, yb2):
+  Em.drop(l, 16n, St.Six.xs(), two, Ln.Halves(two), 4, ds2, yb2, Ln.halves(two), four.of(l, two, ds, ds2, d), four.of(l, two, yb, yb2, y), Ew.join(l, Xs(), More.xs(), More.xs(), two, ds2, ds, yb2, {==}, {==}, Ew.back(l, Xs(), two, ds, ds2, but.of(l, two, ds, ds2, d)), Ew.join(l, St.Six.xs(), Xs(), More.xs(), two, ds, yb, yb2, {==}, {==}, b, but.of(l, two, yb, yb2, y))))
+
+def more.on(+l: Nat, +two: Nat, +ds: Mm.Buffers, +yb: Mm.Buffers, +yb2: Mm.Buffers, +y: Put(l, two, yb, yb2), +b: Ew.But(l, St.Six.xs(), two, ds, yb)) -> Ew.But(l, More.xs(), two, ds, yb2):
+  Ew.join(l, St.Six.xs(), Xs(), More.xs(), two, ds, yb, yb2, {==}, {==}, b, but.of(l, two, yb, yb2, y))
+
+def saves.four(+t: Et.Tail, +l: Nat, +two: Nat, +b: Bool, +v: Ru.Vals, +us: Vs(), +ds: Mm.Buffers, +yb: Mm.Buffers, +ds2: Mm.Buffers, +yb2: Mm.Buffers, +p: U32, +c: Y.Recs, +en: U32, +jo: U32, +rd: U32, +hl: Gc.Le(1n+l, 64n), +d: Put(l, two, ds, ds2), +y: Put(l, two, yb, yb2), h: Tl.Saves(Rp(l, b, v, p, c, t), en, jo, rd, l, two, us, ds, yb)) -> Tl.Saves(Rp(l, b, v, p, c, four(t)), en, jo, rd, l, two, us, ds2, yb2):
+  match h:
+    case (a, +b6):
+      +o = {Tl.Own.new(Rp(l, b, v, p, c, t), en, jo, rd) : St.Own}
+      ((%own.four(t, l, b, v, p, c, en, jo, rd) : V.All(St.Own.cells(_, Nil{}), Ln.Areas(Ln.Halves(two)), Ln.Start(l, two), yb2); Em.all(St.Own.cells(o, Nil{}), l, Xs(), two, Ln.Halves(two), yb, yb2, Ln.halves(two), hl, {==}, own.clear(o), but.of(l, two, yb, yb2, y), a)), six.back(l, two, ds, yb, ds2, yb2, d, y, b6))
+
+# left of ./lanes_end_told.bend, without the run
+def left(+r: Er.Rep, +en: U32, +jo: U32, +rd: U32, +l: Nat, +two: Nat, +us: Vs(), +ds: Mm.Buffers, +yb: Mm.Buffers, +cs: Mm.Buffers, +q: U32, +hl: Gc.Le(1n+l, 64n), +hr: Er.Has(r, l, two, Ln.Halves(two), Gr.U(l), us, ds), +s0: {W.Size(yb, 0) == W.Size(ds, 0) : Mu()}, +sy: Sc.Shared.same(yb, ds), a: Tl.Saves(r, en, jo, rd, l, two, us, ds, yb), t: Tl.Tells(r, en, jo, rd, l, two, us, ds, cs, q)) -> Tl.Left(r, Tl.Own.new(r, en, jo, rd), l, two, yb, cs, q):
+  match a t:
+    case Tuple{+oy, +b6} Tuple{_, Tuple{al, Tuple{+oc, Tuple{hq, Tuple{+bt, Tuple{sz, sh}}}}}}:
+      +bk = Er.Rep.bank(r)
+      +hv = Ln.halves(two)
+      (Em.all(Er.Rep.cells(r), l, St.Six.xs(), two, Ln.Halves(two), ds, yb, hv, hl, {==}, Tl.clear.six(r), b6, Er.cells(r, l, two, Ln.Halves(two), Gr.U(l), us, ds, hr)), (al, (oc, (oy, (Em.link(l, St.Six.xs(), two, Ln.Halves(two), 48n, q, ds, yb, hv, hl, {==}, {==}, b6, hq),
+        (Tl.less(bk, l, two, Tl.Own.new(r, en, jo, rd), U32.xor(q, 1), yb, cs, oy, oc, Ew.join(l, St.Six.xs(), Tl.All.xs(bk), Tl.All.xs(bk), two, yb, ds, cs, Tl.in.six(bk), Tl.in.all(bk), Ew.back(l, St.Six.xs(), two, ds, yb, b6), bt)),
+          (Equal.trans(Mu(), W.Size(cs, 0), W.Size(ds, 0), W.Size(yb, 0), sz, Equal.sym(Mu(), W.Size(yb, 0), W.Size(ds, 0), s0)), Tl.shared(cs, ds, yb, sh, sy))))))))
