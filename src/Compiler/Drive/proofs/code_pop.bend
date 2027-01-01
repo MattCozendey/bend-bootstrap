@@ -7,7 +7,8 @@
 import Base
 import ../../Code/impl.bend as Cd
 import ../../Naive/spec.bend as Sp
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/kit.bend as Kt
+import ../../../Shared/proofs/lin.bend as L
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Dr
 import ./den.bend as D
@@ -55,15 +56,14 @@ def entry.step(b: Bool, +n: Nat, +r: Nat, +r2: Nat, +k: Nat, h: Ki.Le(r2, 1n+Nat
     case True{}:
       h
     case False{}:
-      Li.lin([n, r, r2, k], [Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{1n}}}}], Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}},
-        Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}}, {==}, (h, {==}))
+      L.le([n, r, r2, k], [L.F{L.V{2n}, L.P{L.C{1n}, L.P{L.V{3n}, L.V{1n}}}}], L.P{L.C{1n}, L.P{L.V{0n}, L.V{2n}}}, L.P{L.C{1n}, L.P{L.V{3n}, L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}}}, (h, {==}))
 
 def entry.last(b: Bool, +n: Nat, +m: Nat) -> Ki.Le(entry(b, n, 0n), 1n+Nat.add(n, m)):
   match b:
     case True{}:
-      Li.le.zero(1n+Nat.add(n, m))
+      Kt.le.of_zero(1n+Nat.add(n, m))
     case False{}:
-      Ki.le.plus(n, n, 0n, m, Ki.le.refl(n), Li.le.zero(m))
+      Ki.le.plus(n, n, 0n, m, Ki.le.refl(n), Kt.le.of_zero(m))
 
 # a list of one value
 def last.words(+v: Cd.Val, +m: Nat) -> Ki.Le(Sp.Val.words(Cd.Val.con{v, Cd.Val.nil{}}, True{}), 1n+Nat.add(Sp.Val.words(v, False{}), m)):
@@ -100,9 +100,7 @@ def snoc.words(ws: Cd.Val, +v: Cd.Val) -> Ki.Le(Sp.Val.words(Cd.Val.snoc(ws, v),
 
 # the code of a frame holds at its start what the frame and the value held
 def pop.words(+f: Cd.Code, +ws: Cd.Val, +v: Cd.Val, +gs: List<&2, Cd.Frame>) -> Ki.Le(Nat.add(Sp.Val.words(Cd.Val.snoc(ws, v), True{}), Sp.Frames.words(gs)), R.Hands(v, Con{Cd.Frame{f, ws}, gs})):
-  Li.lin([Sp.Val.words(Cd.Val.snoc(ws, v), True{}), Sp.Frames.words(gs), Sp.Val.words(v, False{}), Sp.Val.words(ws, True{})],
-    [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}],
-    Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{1n}}}}, {==}, (snoc.words(ws, v), {==}))
+  L.le([Sp.Val.words(Cd.Val.snoc(ws, v), True{}), Sp.Frames.words(gs), Sp.Val.words(v, False{}), Sp.Val.words(ws, True{})], [L.F{L.V{0n}, L.P{L.C{1n}, L.P{L.V{2n}, L.V{3n}}}}], L.P{L.V{0n}, L.V{1n}}, L.P{L.V{2n}, L.P{L.C{2n}, L.P{L.V{3n}, L.V{1n}}}}, (snoc.words(ws, v), {==}))
 
 # Modes
 # -----

@@ -12,7 +12,7 @@ import ../impl.bend as Sl
 import ../../Runtime/impl.bend as Rt
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
-import ../../Runtime/proofs/gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ../../Runtime/proofs/gc_layout.bend as Y
 import ../../Runtime/proofs/gc_ops.bend as O
 import ../../Runtime/proofs/gc_fits.bend as Ft
@@ -133,7 +133,7 @@ def hp.fits(+x: Ss.Fix, +fine: Ss.Fix.fine(x), h: Sf.Given, live0: Sf.Ok(x, h)) 
       +hp = Gc.Regs.hp(r)
       +end = Gc.Regs.end(r)
       Ft.below(hp, end, En.cap.of(g, end, Gr.live.engine(y, q, max, r, g, new, old, live), Gr.live.pages(y, q, max, r, g, new, old, live)),
-        K.le.trans(hp, Hp.Regs.most(y, r), end, Sf.past.of(hp, Hp.Regs.most(y, r), spare), L.snd(Gc.Le(4n, end), Gc.Le(Hp.Regs.most(y, r), end), Ce.end.of(y, layout, r, new, old, Wr.live.fit(y, q, max, r, g, new, old, live)))))
+        K.le.trans(hp, Hp.Regs.most(y, r), end, Sf.past.of(hp, Hp.Regs.most(y, r), spare), K.p2.snd(Gc.Le(4n, end), Gc.Le(Hp.Regs.most(y, r), end), Ce.end.of(y, layout, r, new, old, Wr.live.fit(y, q, max, r, g, new, old, live)))))
 
 def set.back(h: Sf.Given, +m: List<&2, Nt.Wd>, +e: Nat) -> {Nt.State.set(Ss.Here.state(Sf.At(h, m, e)), Nt.Reg.hp(), Nt.Wd.adr{Sf.Here.top(h)}) == Ss.Here.state(Sf.At(h, m, Sf.Here.top(h))) : Nt.State}:
   match h:

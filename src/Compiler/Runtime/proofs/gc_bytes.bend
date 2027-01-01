@@ -7,7 +7,7 @@ import ../../Native/impl.bend as Nt
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
-import ./gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./gc_does.bend as D
 import ./gc_ops.bend as O
 import ./gc_fits.bend as Ft
@@ -117,11 +117,11 @@ def words.mono(a: Nat, b: Nat, h: Sp.Le(a, b)) -> Sp.Le(Nt.Byte.words(a), Nt.Byt
 
 # an input that the host may give asks for few words
 def alloc.mono(+a: Nat, +b: Nat, +h: Sp.Le(a, b)) -> Sp.Le(Sp.Alloc.words(a), Sp.Alloc.words(b)):
-  L.le.both(Nt.Byte.words(a), Nt.Byte.words(b), Nat.add(a, a), Nat.add(b, b), words.mono(a, b, h), L.le.both(a, b, a, b, h, h))
+  L.le.sum(Nt.Byte.words(a), Nt.Byte.words(b), Nat.add(a, a), Nat.add(b, b), words.mono(a, b, h), L.le.sum(a, b, a, b, h, h))
 
 def alloc.ask(+y: Rt.Layout, fine: Sp.Layout.fine(y), +b: Nat, +le: Sp.Le(b, Rt.Layout.input(y))) -> Sp.Le(Sp.Alloc.words(b), U32.to_nat(Sp.Ask.most())):
   (_, (_, (_, (_, (_, (_, (h, _))))))) = fine
-  L.tr(Sp.Alloc.words(b), Sp.Alloc.words(Rt.Layout.input(y)), U32.to_nat(Sp.Ask.most()), alloc.mono(b, Rt.Layout.input(y), le), h)
+  K.le.trans(Sp.Alloc.words(b), Sp.Alloc.words(Rt.Layout.input(y)), U32.to_nat(Sp.Ask.most()), alloc.mono(b, Rt.Layout.input(y), le), h)
 
 # the sums of the code: the words of the bytes, twice the bytes, and both. They are
 # stated for any number ask: with the large one Bend would count
@@ -324,7 +324,7 @@ def listed.exp(+b: Nat, +from: Nt.Wd, +top: Nat, +end: Nat, +c: Ft.Cap(Sp.Pages.
   Mv.with(Nt.Op.add{}, p, Nt.Wd.num{u}, Nt.Wd.num{Nat.add(b, b)}, Some{Nt.Wd.num{Listed(b, f, top)}}, ep, O.add(u, Nat.add(b, b), Ft.near(Nat.add(Nat.add(b, b), u), end, c, Mj.low.two(Nat.add(b, b), u, end, U32.to_nat(Sp.Ask.most()), be, ue))))
 
 def listed.le(+two: Nat, +u: Nat, +end: Nat, +h: Sp.Le(two, end), +g: Sp.Le(u, end)) -> Sp.Le(Nat.add(two, u), Nat.add(end, end)):
-  L.lin([two, u, end], L.P{L.V{0n}, L.V{1n}}, L.P{L.V{2n}, L.V{2n}}, [L.F{L.V{0n}, L.V{2n}}, L.F{L.V{1n}, L.V{2n}}], (h, (g, Unit{})), {==})
+  L.le([two, u, end], [L.F{L.V{0n}, L.V{2n}}, L.F{L.V{1n}, L.V{2n}}], L.P{L.V{0n}, L.V{1n}}, L.P{L.V{2n}, L.V{2n}}, (h, (g, {==})))
 
 # the state that Rt.alloc ends with: the word is in Reg.next again, and hp is past the
 # words of the bytes

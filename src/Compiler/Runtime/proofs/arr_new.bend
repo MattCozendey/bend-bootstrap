@@ -8,25 +8,17 @@ import ../../Select/impl.bend as Sl
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
-import ./gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./gc_mem.bend as M
 import ./gc_does.bend as D
-import ./gc_ops.bend as O
 import ./gc_fits.bend as Ft
 import ./arr_spec.bend as A
-import ./arr_mem.bend as Am
-import ./arr_els.bend as Ae
 import ./arr_ops.bend as Ao
-import ./arr_look.bend as Al
 import ./arr_get.bend as Ag
-import ./arr_push.bend as Au
-import ./arr_dir.bend as Ad
 import ./arr_num.bend as An
 import ./arr_state.bend as As
 import ./arr_fill.bend as Af
 
-import ./gc_num.bend as Gn
-import ../../../Shared/proofs/half.bend as H
 import ./arr_tree.bend as At
 import ./arr_room.bend as Ar
 import ./arr_seal.bend as Ase
@@ -38,6 +30,11 @@ import ./arr_gap.bend as Arg
 import ./arr_row.bend as Aw
 import ./arr_cell.bend as Ace
 import ./arr_shape.bend as Ash
+import ./arr_mem.bend as Am
+import ./arr_els.bend as Ae
+import ./arr_look.bend as Al
+import ./arr_push.bend as Au
+import ./arr_dir.bend as Ad
 
 # The number of elements
 # ----------------------
@@ -55,7 +52,7 @@ def shls.at(n: Nat, +k: Nat, h: Shls(n), le: Sp.Alt(Sp.Le(n, k), Sp.Le(1n+k, n))
       %Equal.sym(Nat, k, 0n, K.le.zero(k, top)) : {U32.shln(1, _) == An.Pow(_) : U32}
       h0
     case 1n+(+p) Tuple{e, _} Inl{l}:
-      %L.le.anti(1n+p, k, l, top) : {U32.shln(1, _) == An.Pow(_) : U32}
+      %L.le.eq(1n+p, k, l, top) : {U32.shln(1, _) == An.Pow(_) : U32}
       e
     case 1n+(+p) Tuple{_, more} Inr{+l}:
       shls.at(p, k, more, M.le.or(p, k), l)
@@ -69,11 +66,6 @@ def shl(+k: Nat, +deep: Sp.Le(k, Nt.Flat.depth())) -> {U32.to_nat(U32.shln(1, k)
 
 def New.count() -> Nt.Exp:
   Rt.Op1(Nt.Op.num{}, Nt.Exp.op{Nt.Op.prim{Nt.Prim.u32_shln{}}, Sl.Exp.u32(1), Rt.L(0n)})
-
-def wd.u32(x: U32) -> {Maybe.bind(&2, Nt.Wd, Nt.Wd, Some{Nt.Number.wd(Nt.Number.u32{x})}, w => Nt.Wd.fit(w)) == Some{Nt.Number.wd(Nt.Number.u32{x})} : Maybe<&2, Nt.Wd>}:
-  match x:
-    case U32{_}:
-      {==}
 
 def count.at(s: Nt.State, +k: Nat, +v: Nt.Wd, +tw: Nt.Wd, +deep: Sp.Le(k, Nt.Flat.depth())) -> {Nt.State.exp(s, New.count(), [Nt.Wd.nat{k}, v, tw]) == Some{Nt.Wd.num{Nt.Flat.size(k)}} : Maybe<&2, Nt.Wd>}:
   match s:
@@ -193,8 +185,8 @@ def fill.args(t: Nt.State, +j: Nat, +v: Nt.Wd, +tw: Nt.Wd, +n: Nat, +r: Nat, +b:
       +l3 = {[Nt.Wd.num{r}] : List<&2, Nt.Wd>}
       +m2 = {Nt.Wds.cons(x2, Some{l3}) : Maybe<&2, List<&2, Nt.Wd>>}
       Ao.cons(Some{v}, v, Nt.Wds.cons(x1, m2), Con{Nt.Wd.adr{3n+b}, Con{Nt.Wd.adr{p}, l3}}, {==},
-        Ao.cons(x1, Nt.Wd.adr{3n+b}, m2, Con{Nt.Wd.adr{p}, l3}, Ac.at.exp(b, r, 0n, end, c, L.lin([b, end, Nat.mul(n, r)], L.P{L.C{3n}, L.V{0n}}, L.V{1n}, [L.F{L.P{L.P{L.C{3n}, L.V{2n}}, L.V{0n}}, L.V{1n}}], (hi, Unit{}), {==})),
-          Ao.cons(x2, Nt.Wd.adr{p}, Some{l3}, l3, Ac.at.exp(b, r, n, end, c, L.lin([b, end, Nat.mul(n, r)], L.P{L.V{2n}, L.P{L.C{3n}, L.V{0n}}}, L.V{1n}, [L.F{L.P{L.P{L.C{3n}, L.V{2n}}, L.V{0n}}, L.V{1n}}], (hi, Unit{}), {==})), {==})))
+        Ao.cons(x1, Nt.Wd.adr{3n+b}, m2, Con{Nt.Wd.adr{p}, l3}, Ac.at.exp(b, r, 0n, end, c, L.le([b, end, Nat.mul(n, r)], [L.F{L.P{L.P{L.C{3n}, L.V{2n}}, L.V{0n}}, L.V{1n}}], L.P{L.C{3n}, L.V{0n}}, L.V{1n}, (hi, {==}))),
+          Ao.cons(x2, Nt.Wd.adr{p}, Some{l3}, l3, Ac.at.exp(b, r, n, end, c, L.le([b, end, Nat.mul(n, r)], [L.F{L.P{L.P{L.C{3n}, L.V{2n}}, L.V{0n}}, L.V{1n}}], L.P{L.V{2n}, L.P{L.C{3n}, L.V{0n}}}, L.V{1n}, (hi, {==}))), {==})))
 
 # The whole run
 # -------------
@@ -212,9 +204,9 @@ def new.last(+q: Nat, +t: A.Sh, +b0: Nat, +ub: Bool, +j: Nat, +w: List<&2, Nt.Wd
   +es = At.Els.all(n, w)
   +f = Nt.State.flat(s)
   +lp = {Ac.loop.of(r, ds, max, Ase.Size(t, n), b, s, u, f, es, Ac.loop.fit(r, A.Els.len(es), n, b, At.all.len(n, w)), place, flat, fd) : Sp.And(As.Moves(s, u), Ac.Loop(r, ds, max, Ase.Size(t, n), b, f, Nt.State.flat(u), es))}
-  Ac.gives.up(ds, max, s, u, Ase.Seal.run(2n+q, b, n, t, b0, ub, u, fs), o, j, New.tree(t, j, w), L.fst(As.Moves(s, u), Ac.Loop(r, ds, max, Ase.Size(t, n), b, f, Nt.State.flat(u), es), lp),
+  Ac.gives.up(ds, max, s, u, Ase.Seal.run(2n+q, b, n, t, b0, ub, u, fs), o, j, New.tree(t, j, w), K.p2.fst(As.Moves(s, u), Ac.Loop(r, ds, max, Ase.Size(t, n), b, f, Nt.State.flat(u), es), lp),
     Ac.loop.seal(q, t, b0, ub, j, es, New.tree(t, j, w), ds, max, b, u, f, Nt.State.flat(u), fs, new.seal(fs, found), {==}, c, (sh, (deep, (At.all.len(n, w), Ad2.all.fine(r, n, w, sc)))), hi,
-      Equal.sym(Sp.Tree, A.Els.tree(t, j, 0n, es), New.tree(t, j, w), At.tree.all(t, j, n, w, 0n, L.le.eq(Nat.add(n, 0n), n, K.add.zero(n)))), L.snd(As.Moves(s, u), Ac.Loop(r, ds, max, Ase.Size(t, n), b, f, Nt.State.flat(u), es), lp)),
+      Equal.sym(Sp.Tree, A.Els.tree(t, j, 0n, es), New.tree(t, j, w), At.tree.all(t, j, n, w, 0n, L.eq.le(Nat.add(n, 0n), n, K.add.zero(n)))), K.p2.snd(As.Moves(s, u), Ac.Loop(r, ds, max, Ase.Size(t, n), b, f, Nt.State.flat(u), es), lp)),
     +x => i => g(u, x, e, i))
 
 def new.some(+q: Nat, +t: A.Sh, +b0: Nat, +ub: Bool, +j: Nat, +v: Nt.Wd, +w: List<&2, Nt.Wd>, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +u: Nt.State, +fs: List<&2, Nt.Fun>, +found: New.found(fs), +hm: Sp.Le(max, U32.to_nat(Sp.Pages.most())), +deep: Sp.Le(j, Nt.Flat.depth()), +sh: A.Sh.fine(t), +sc: A.Row.is(A.Sh.r(t), w), +val: Aw.Val(s, v, w),
@@ -228,19 +220,19 @@ def new.some(+q: Nat, +t: A.Sh, +b0: Nat, +ub: Bool, +j: Nat, +v: Nt.Wd, +w: Lis
   +p = Ag.Place(r, n, b)
   +xx = Nat.mul(n, r)
   +few = {Ad2.sh.most(t, sh) : Sp.And(Sp.Le(1n, r), Sp.Le(r, 8n))}
-  +one = {L.fst(Sp.Le(1n, r), Sp.Le(r, 8n), few) : Sp.Le(1n, r)}
+  +one = {K.p2.fst(Sp.Le(1n, r), Sp.Le(r, 8n), few) : Sp.Le(1n, r)}
   +c = As.flat.cap(f, ds, max, hm, flat)
   +hz = {hi : Sp.Le(Nat.add(3n+xx, b), end)}
   +mo = {Ad2.end.most(f, ds, max, flat) : Sp.Le(end, Ad2.Most(max))}
   +nx = {Ace.mul.up(n, r, one) : Sp.Le(n, xx)}
   +sz = {Ft.below(Ase.Size(t, n), end, c, K.le.trans(Ase.Size(t, n), Nat.add(Ase.Size(t, n), b), end, K.le.add(Ase.Size(t, n), b), hi)) : {Nt.Nat.fits(A.Block.size(r, n)) == True{} : Bool}}
-  +fb = {Ft.below(b, end, c, L.lin([b, end, xx], L.V{0n}, L.V{1n}, [L.F{L.P{L.P{L.C{3n}, L.V{2n}}, L.V{0n}}, L.V{1n}}], (hz, Unit{}), {==})) : {Nt.Nat.fits(b) == True{} : Bool}}
-  +len = {L.fst({List.length(&2, Nt.Wd, w) == r : Nat}, A.Row.fine(w), sc) : {List.length(&2, Nt.Wd, w) == r : Nat}}
+  +fb = {Ft.below(b, end, c, L.le([b, end, xx], [L.F{L.P{L.P{L.C{3n}, L.V{2n}}, L.V{0n}}, L.V{1n}}], L.V{0n}, L.V{1n}, (hz, {==}))) : {Nt.Nat.fits(b) == True{} : Bool}}
+  +len = {K.p2.fst({List.length(&2, Nt.Wd, w) == r : Nat}, A.Row.fine(w), sc) : {List.length(&2, Nt.Wd, w) == r : Nat}}
   +run = New.run(3n+q, j, v, s, fs)
   Ac.gives.up(ds, max, s, u, run, run, j, New.tree(t, j, w), mv,
     new.last(q, t, b0, ub, j, w, ds, max, u, fs, found, run, Af.Fill.run(2n+q, v, 3n+b, p, r, u, fs), deep, sh, sc, b, (flat, (c, (place, hi))),
-      Af.fill.run(2n+q, n, v, w, 3n+b, p, r, u, f, fs, new.fill(fs, found), {==}, c, len, one, {==}, L.lin([b, end, xx], L.P{L.V{2n}, L.P{L.C{3n}, L.V{0n}}}, L.V{1n}, [L.F{L.P{L.P{L.C{3n}, L.V{2n}}, L.V{0n}}, L.V{1n}}], (hz, Unit{}), {==}),
-        L.lin([n, end, q, Ad2.Most(max), b, r, xx], L.P{L.C{2n}, L.P{L.V{0n}, L.V{5n}}}, L.P{L.C{2n}, L.V{2n}}, [L.F{L.P{L.V{3n}, L.P{L.V{3n}, L.C{8n}}}, L.P{L.C{3n}, L.V{2n}}}, L.F{L.V{1n}, L.V{3n}}, L.F{L.V{1n}, L.V{3n}}, L.F{L.P{L.P{L.C{3n}, L.V{6n}}, L.V{4n}}, L.V{1n}}, L.F{L.P{L.P{L.C{3n}, L.V{6n}}, L.V{4n}}, L.V{1n}}, L.F{L.V{0n}, L.V{6n}}, L.F{L.V{5n}, L.C{8n}}], (steps, (mo, (mo, (hz, (hz, (nx, (L.snd(Sp.Le(1n, r), Sp.Le(r, 8n), few), Unit{}))))))), {==}), Aw.val.moves(s, u, v, w, mv, val)),
+      Af.fill.run(2n+q, n, v, w, 3n+b, p, r, u, f, fs, new.fill(fs, found), {==}, c, len, one, {==}, L.le([b, end, xx], [L.F{L.P{L.P{L.C{3n}, L.V{2n}}, L.V{0n}}, L.V{1n}}], L.P{L.V{2n}, L.P{L.C{3n}, L.V{0n}}}, L.V{1n}, (hz, {==})),
+        L.le([n, end, q, Ad2.Most(max), b, r, xx], [L.F{L.P{L.V{3n}, L.P{L.V{3n}, L.C{8n}}}, L.P{L.C{3n}, L.V{2n}}}, L.F{L.V{1n}, L.V{3n}}, L.F{L.V{1n}, L.V{3n}}, L.F{L.P{L.P{L.C{3n}, L.V{6n}}, L.V{4n}}, L.V{1n}}, L.F{L.P{L.P{L.C{3n}, L.V{6n}}, L.V{4n}}, L.V{1n}}, L.F{L.V{0n}, L.V{6n}}, L.F{L.V{5n}, L.C{8n}}], L.P{L.C{2n}, L.P{L.V{0n}, L.V{5n}}}, L.P{L.C{2n}, L.V{2n}}, (steps, (mo, (mo, (hz, (hz, (nx, (K.p2.snd(Sp.Le(1n, r), Sp.Le(r, 8n), few), {==})))))))), Aw.val.moves(s, u, v, w, mv, val)),
       +u1 => +x => ra => h => new.head(2n+q, j, v, tw, s, fs, x, found, es, new.body(2n+q, j, v, t, b0, ub, n, r, A.Block.size(r, n), s, Nt.Wd.num{b}, u, fs, x, count.at(s, j, v, tw, deep), Ac.width.at(2n, t, b0, ub, [Nt.Wd.nat{j}, v, tw, Nt.Wd.num{n}], s, Ac.sh.fits(t, sh), {==}),
         size.at(s, j, v, tw, n, r, sz), room, new.yes(2n+q, j, v, tw, n, r, b, 3n+b, p, u, u1, fs, x, fill.args(u, j, v, tw, n, r, b, end, c, hi), ra, seal.args(u1, j, v, tw, n, r, b, fb), h)))),
     +x => h => h)
@@ -282,7 +274,7 @@ def Made(+v: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +o: Nt.Res, +
 def some.steps(+max: Nat, +q: Nat, +f: Nt.Wd, +ds: List<&2, A.Blk>, +flat: A.Flat.is(f, ds, max), +steps: Sp.Le(Ac.Steps(max), q)) -> Sp.Le(12n, q):
   +a = {Ar.page.two(Nt.Flat.pages(f), Ar.flat.one(f, ds, max, flat)) : Sp.Le(2n, A.Flat.end(f))}
   +mo = {Ad2.end.most(f, ds, max, flat) : Sp.Le(A.Flat.end(f), Ad2.Most(max))}
-  L.lin([Ad2.Most(max), q, A.Flat.end(f)], L.C{12n}, L.V{1n}, [L.F{L.P{L.V{0n}, L.P{L.V{0n}, L.C{8n}}}, L.V{1n}}, L.F{L.C{2n}, L.V{2n}}, L.F{L.C{2n}, L.V{2n}}, L.F{L.V{2n}, L.V{0n}}, L.F{L.V{2n}, L.V{0n}}], (steps, (a, (a, (mo, (mo, Unit{}))))), {==})
+  L.le([Ad2.Most(max), q, A.Flat.end(f)], [L.F{L.P{L.V{0n}, L.P{L.V{0n}, L.C{8n}}}, L.V{1n}}, L.F{L.C{2n}, L.V{2n}}, L.F{L.C{2n}, L.V{2n}}, L.F{L.V{2n}, L.V{0n}}, L.F{L.V{2n}, L.V{0n}}], L.C{12n}, L.V{1n}, (steps, (a, (a, (mo, (mo, {==}))))))
 
 def new.of(+q: Nat, +j: Nat, +v: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +found: New.found(fs), +hm: Sp.Le(max, U32.to_nat(Sp.Pages.most())), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +hx: {Sp.State.max(s) == max : Nat}, +flat: A.Flat.is(f, ds, max), +deep: Sp.Le(j, Nt.Flat.depth()),
   +steps: Sp.Le(Ac.Steps(max), 3n+q), +h: Ash.Shaped(s, v, Ash.Shape.run(2n+q, v, s, fs))) -> Made(v, ds, max, s, New.run(3n+q, j, v, s, fs), j, Act.all{}):
@@ -301,10 +293,10 @@ def new.run(q: Nat, +j: Nat, +v: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.
   +hf: {Nt.State.flat(s) == f : Nt.Wd}, +hx: {Sp.State.max(s) == max : Nat}, +flat: A.Flat.is(f, ds, max), +deep: Sp.Le(j, Nt.Flat.depth()), +known: Ash.Known(s, v), +steps: Sp.Le(Ac.Steps(max), q)) -> Made(v, ds, max, s, New.run(q, j, v, s, fs), j, Act.all{}):
   match q:
     case 0n:
-      K.ff(Made(v, ds, max, s, New.run(0n, j, v, s, fs), j, Act.all{}), L.lin([Ad2.Most(max)], L.C{1n}, L.C{0n}, [L.F{L.P{L.V{0n}, L.P{L.V{0n}, L.C{8n}}}, L.C{0n}}], (steps, Unit{}), {==}))
+      K.ff(Made(v, ds, max, s, New.run(0n, j, v, s, fs), j, Act.all{}), L.le([Ad2.Most(max)], [L.F{L.P{L.V{0n}, L.P{L.V{0n}, L.C{8n}}}, L.C{0n}}], L.C{1n}, L.C{0n}, (steps, {==})))
     case 1n:
-      K.ff(Made(v, ds, max, s, New.run(1n, j, v, s, fs), j, Act.all{}), L.lin([Ad2.Most(max)], L.C{1n}, L.C{0n}, [L.F{L.P{L.V{0n}, L.P{L.V{0n}, L.C{8n}}}, L.C{1n}}], (steps, Unit{}), {==}))
+      K.ff(Made(v, ds, max, s, New.run(1n, j, v, s, fs), j, Act.all{}), L.le([Ad2.Most(max)], [L.F{L.P{L.V{0n}, L.P{L.V{0n}, L.C{8n}}}, L.C{1n}}], L.C{1n}, L.C{0n}, (steps, {==})))
     case 2n:
-      K.ff(Made(v, ds, max, s, New.run(2n, j, v, s, fs), j, Act.all{}), L.lin([Ad2.Most(max)], L.C{1n}, L.C{0n}, [L.F{L.P{L.V{0n}, L.P{L.V{0n}, L.C{8n}}}, L.C{2n}}], (steps, Unit{}), {==}))
+      K.ff(Made(v, ds, max, s, New.run(2n, j, v, s, fs), j, Act.all{}), L.le([Ad2.Most(max)], [L.F{L.P{L.V{0n}, L.P{L.V{0n}, L.C{8n}}}, L.C{2n}}], L.C{1n}, L.C{0n}, (steps, {==})))
     case 3n+(+p):
-      new.of(p, j, v, ds, max, s, f, fs, found, hm, hf, hx, flat, deep, steps, Ash.shape.run(2n+p, v, s, fs, new.shape(fs, found), L.lin([p], L.C{10n}, L.P{L.C{2n}, L.V{0n}}, [L.F{L.C{12n}, L.P{L.C{3n}, L.V{0n}}}], (some.steps(max, 3n+p, f, ds, flat, steps), Unit{}), {==}), known))
+      new.of(p, j, v, ds, max, s, f, fs, found, hm, hf, hx, flat, deep, steps, Ash.shape.run(2n+p, v, s, fs, new.shape(fs, found), L.le([p], [L.F{L.C{12n}, L.P{L.C{3n}, L.V{0n}}}], L.C{10n}, L.P{L.C{2n}, L.V{0n}}, (some.steps(max, 3n+p, f, ds, flat, steps), {==})), known))

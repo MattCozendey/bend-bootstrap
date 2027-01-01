@@ -7,7 +7,7 @@ import ../../Native/impl.bend as Nt
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
-import ./gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./gc_mem.bend as M
 import ./gc_write.bend as Wr
 import ./gc_cells.bend as Ce
@@ -72,11 +72,9 @@ def large.no(+l: Nat, +a0: Nat, +fixed: Nat, +p1: Nat, +p2: Nat, +input: Nat, +b
   +asks: Sp.Le(Nat.add(wb, Nat.add(b, b)), a0), +some: Sp.Le(1n, fixed)) -> Sp.Le(1n, 0n):
   +z = {L.C{0n} : L.E}
   +i = {L.P{L.C{1n}, L.V{5n}} : L.E}
-  +ask = {L.F{L.P{L.V{7n}, L.P{L.V{6n}, L.V{6n}}}, L.V{1n}} : L.F}
-  +large = {L.F{i, L.V{6n}} : L.F}
-  L.lin([l, a0, fixed, p1, p2, input, b, wb], L.C{1n}, L.C{0n},
-    [L.F{L.P{L.P{L.V{0n}, L.P{L.V{0n}, L.P{L.V{0n}, z}}}, L.P{L.P{L.V{1n}, L.P{L.V{1n}, z}}, L.V{2n}}}, L.V{3n}}, L.F{L.V{3n}, L.V{4n}}, L.F{L.V{4n}, L.P{i, L.P{i, L.P{i, L.P{i, z}}}}}, large, large, large, large, ask, ask, L.F{L.C{1n}, L.V{2n}}],
-    (need, (h1, (h2, (lt, (lt, (lt, (lt, (asks, (asks, (some, Unit{})))))))))), {==})
+  +ask = {L.F{L.P{L.V{7n}, L.P{L.V{6n}, L.V{6n}}}, L.V{1n}} : L.Hy}
+  +large = {L.F{i, L.V{6n}} : L.Hy}
+  L.le([l, a0, fixed, p1, p2, input, b, wb], [L.F{L.P{L.P{L.V{0n}, L.P{L.V{0n}, L.P{L.V{0n}, z}}}, L.P{L.P{L.V{1n}, L.P{L.V{1n}, z}}, L.V{2n}}}, L.V{3n}}, L.F{L.V{3n}, L.V{4n}}, L.F{L.V{4n}, L.P{i, L.P{i, L.P{i, L.P{i, z}}}}}, large, large, large, large, ask, ask, L.F{L.C{1n}, L.V{2n}}], L.C{1n}, L.C{0n}, (need, (h1, (h2, (lt, (lt, (lt, (lt, (asks, (asks, (some, {==})))))))))))
 
 def fixed.some(+y: Rt.Layout, fine: Sp.Layout.fine(y)) -> Sp.Le(1n, Sp.Need.fixed(y)):
   +old = Rt.Layout.old(y)
@@ -124,7 +122,7 @@ def next.at(r: Sp.Regs, -a: Nat) -> {Sp.Regs.next(Hp.Regs.at(r, a)) == Sp.Regs.n
 def room.list(r: Sp.Regs, +wb: Nat, +two: Nat, h: Sp.Regs.room(r, Nat.add(wb, two))) -> Sp.Regs.room(Hp.Regs.at(r, Nat.add(wb, Sp.Regs.hp(r))), two):
   match r h:
     case Sp.Regs{+hp, +lim, _, _, _, _, _, _} g:
-      L.lin([wb, two, hp, lim], L.P{L.V{1n}, L.P{L.V{0n}, L.V{2n}}}, L.V{3n}, [L.F{L.P{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.V{3n}}], (g, Unit{}), {==})
+      L.le([wb, two, hp, lim], [L.F{L.P{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.V{3n}}], L.P{L.V{1n}, L.P{L.V{0n}, L.V{2n}}}, L.V{3n}, (g, {==}))
 
 # the bytes lie below the end, with a word to spare
 def below.lim(r: Sp.Regs, +wb: Nat, +two: Nat, +spare: Nat, +end: Nat, +some: Sp.Le(1n, spare), h: Sp.Regs.room(r, Nat.add(wb, two)), +most: Sp.Le(Nat.add(spare, Hp.Regs.lim(r)), end)) ->
@@ -132,10 +130,10 @@ def below.lim(r: Sp.Regs, +wb: Nat, +two: Nat, +spare: Nat, +end: Nat, +some: Sp
   match r h:
     case Sp.Regs{+hp, +lim, _, _, _, _, _, _} +g:
       +env = {[wb, two, hp, lim, spare, end] : List<&2, Nat>}
-      +f1 = {L.F{L.P{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.V{3n}} : L.F}
-      +f2 = {L.F{L.P{L.V{4n}, L.V{3n}}, L.V{5n}} : L.F}
-      (L.lin(env, L.P{L.V{0n}, L.V{2n}}, L.P{L.V{4n}, L.V{3n}}, [f1], (g, Unit{}), {==}),
-        (L.lin(env, L.P{L.C{1n}, L.V{2n}}, L.V{5n}, [f1, f2, L.F{L.C{1n}, L.V{4n}}], (g, (most, (some, Unit{}))), {==}), L.lin(env, L.P{L.V{0n}, L.V{2n}}, L.V{5n}, [f1, f2], (g, (most, Unit{})), {==})))
+      +f1 = {L.F{L.P{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.V{3n}} : L.Hy}
+      +f2 = {L.F{L.P{L.V{4n}, L.V{3n}}, L.V{5n}} : L.Hy}
+      (L.le(env, [f1], L.P{L.V{0n}, L.V{2n}}, L.P{L.V{4n}, L.V{3n}}, (g, {==})),
+        (L.le(env, [f1, f2, L.F{L.C{1n}, L.V{4n}}], L.P{L.C{1n}, L.V{2n}}, L.V{5n}, (g, (most, (some, {==})))), L.le(env, [f1, f2], L.P{L.V{0n}, L.V{2n}}, L.V{5n}, (g, (most, {==})))))
 
 def state.at(+s: Nt.State, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +a: Nat, e: {s == Hp.State.of(m, r, g) : Nt.State}) -> {Nt.State.set(s, Nt.Reg.hp(), Nt.Wd.adr{a}) == Hp.State.of(m, Hp.Regs.at(r, a), g) : Nt.State}:
   %Equal.sym(Nt.State, s, Hp.State.of(m, r, g), e) : {Nt.State.set(_, Nt.Reg.hp(), Nt.Wd.adr{a}) == Hp.State.of(m, Hp.Regs.at(r, a), g) : Nt.State}
@@ -164,18 +162,18 @@ def input.parts(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +fs: List<&2, Nt.Fun>, 
   +fit = Wr.live.fit(y, q, max, r2, g2, new2, old2, live2)
   +end = Sp.Regs.end(r2)
   +pg = Gr.live.pages(y, q, max, r2, g2, new2, old2, live2)
-  +most = L.snd(Sp.Le(4n, end), Sp.Le(Hp.Regs.most(y, r2), end), Ce.end.of(y, fine, r2, new2, old2, fit))
+  +most = K.p2.snd(Sp.Le(4n, end), Sp.Le(Hp.Regs.most(y, r2), end), Ce.end.of(y, fine, r2, new2, old2, fit))
   +bl = below.lim(r2, wb, Nat.add(b, b), Rt.Layout.spare(y), end, Wr.fine.some(y, fine), room, most)
-  +b1 = L.fst(Sp.Le(a2, Hp.Regs.most(y, r2)), Sp.And(Sp.Le(1n+a, end), Sp.Le(a2, end)), bl)
-  +b2 = L.fst(Sp.Le(1n+a, end), Sp.Le(a2, end), L.snd(Sp.Le(a2, Hp.Regs.most(y, r2)), Sp.And(Sp.Le(1n+a, end), Sp.Le(a2, end)), bl))
-  +b3 = L.snd(Sp.Le(1n+a, end), Sp.Le(a2, end), L.snd(Sp.Le(a2, Hp.Regs.most(y, r2)), Sp.And(Sp.Le(1n+a, end), Sp.Le(a2, end)), bl))
+  +b1 = K.p2.fst(Sp.Le(a2, Hp.Regs.most(y, r2)), Sp.And(Sp.Le(1n+a, end), Sp.Le(a2, end)), bl)
+  +b2 = K.p2.fst(Sp.Le(1n+a, end), Sp.Le(a2, end), K.p2.snd(Sp.Le(a2, Hp.Regs.most(y, r2)), Sp.And(Sp.Le(1n+a, end), Sp.Le(a2, end)), bl))
+  +b3 = K.p2.snd(Sp.Le(1n+a, end), Sp.Le(a2, end), K.p2.snd(Sp.Le(a2, Hp.Regs.most(y, r2)), Sp.And(Sp.Le(1n+a, end), Sp.Le(a2, end)), bl))
   +n = List.length(&2, Nt.Wd, vs)
   +ap = Hp.apart.hp(y, fine, r2, new2, old2, fit, a, n, K.le.refl(a), Inl{(%Equal.sym(Nat, n, wb, bytes.len(bs)) : Sp.Le(Nat.add(_, a), Hp.Regs.most(y, r2)); b1 : Sp.Le(Nat.add(n, a), Hp.Regs.most(y, r2)))})
-  +fo = L.fst(Sp.Le(4n, a), Sp.And(Hp.Spots.apart(new2, a, n), Hp.Spots.apart(old2, a, n)), ap)
-  +ap2 = L.snd(Sp.Le(4n, a), Sp.And(Hp.Spots.apart(new2, a, n), Hp.Spots.apart(old2, a, n)), ap)
-  +keeps = Hp.put(m2, new2, old2, vs, a, L.fst(Sp.Le(4n, a), Sp.And(Hp.Spots.apart(new2, a, n), Hp.Spots.apart(old2, a, n)), ap), L.fst(Hp.Spots.apart(new2, a, n), Hp.Spots.apart(old2, a, n), ap2), L.snd(Hp.Spots.apart(new2, a, n), Hp.Spots.apart(old2, a, n), ap2))
+  +fo = K.p2.fst(Sp.Le(4n, a), Sp.And(Hp.Spots.apart(new2, a, n), Hp.Spots.apart(old2, a, n)), ap)
+  +ap2 = K.p2.snd(Sp.Le(4n, a), Sp.And(Hp.Spots.apart(new2, a, n), Hp.Spots.apart(old2, a, n)), ap)
+  +keeps = Hp.put(m2, new2, old2, vs, a, K.p2.fst(Sp.Le(4n, a), Sp.And(Hp.Spots.apart(new2, a, n), Hp.Spots.apart(old2, a, n)), ap), K.p2.fst(Hp.Spots.apart(new2, a, n), Hp.Spots.apart(old2, a, n), ap2), K.p2.snd(Hp.Spots.apart(new2, a, n), Hp.Spots.apart(old2, a, n), ap2))
   +hw = {(%nx : Sp.Holds.all(Al.One(z), m2, new2, old2, _); holds) : Sp.Holds.all(Al.One(z), m2, new2, old2, [Sp.Regs.next(r2)])}
-  +hx = Hp.keep(z, m2, new2, old2, m3, new2, old2, keeps, Sp.Regs.next(r2), L.fst(Sp.Holds(z, m2, new2, old2, Sp.Regs.next(r2)), Unit, hw))
+  +hx = Hp.keep(z, m2, new2, old2, m3, new2, old2, keeps, Sp.Regs.next(r2), K.p2.fst(Sp.Holds(z, m2, new2, old2, Sp.Regs.next(r2)), Unit, hw))
   +t = Hp.State.of(m2, r3, g2)
   (Hp.Turned.goes{[Nt.Wd.adr{a}], m3, r3, g2, new2, old2}, (a, (t,
     ((z, (Hp.up(y, fine, q, max, r2, g2, new2, old2, live2, a2, L.le.up(wb, a), b1), ((%Equal.sym(Nt.Wd, Sp.Regs.next(r3), Sp.Regs.next(r2), next.at(r2, a2)) : Sp.Holds(z, m3, new2, old2, _); hx : Sp.Holds(z, m3, new2, old2, Sp.Regs.next(r3))),

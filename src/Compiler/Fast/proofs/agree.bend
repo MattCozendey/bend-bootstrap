@@ -9,7 +9,6 @@
 import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
-import ../../../Program/impl.bend as Pg
 import ../../../Theory/swaps.bend as Sw
 import ../../Names/proof.bend as Np
 import ../../Facts/proofs/used_names.bend as N
@@ -59,12 +58,3 @@ def laws.named(js: List<&2, List<&2, Word(8n)>>, +N: List<&2, List<&2, Word(8n)>
       N.both(R.defs(Ev.Book.get(es, j), N), Na.Laws.known(es, rest, N),
         (%R.same(j, N, ds, es, at) : {R.defs(_, N) == True{} : Bool}; R.within(j, N, ds, es, at)),
         laws.named(rest, N, ds, es, a, Np.and.r(N.has(N, j), N.sub(rest, N), h)))
-
-# FACT: so a program runs in the compiled book as in the book that the gate checked, for the rules
-# that the gate reads in es
-def runs.fast(+N: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>, +js: List<&2, List<&2, Word(8n)>>, +r: Sw.Rule, +more: List<&2, Sw.Rule>,
-  +a: R.Agree(N, N, ds, es), +main: {N.has(N, Pg.Program.name.main()) == True{} : Bool}, +hj: {N.sub(js, N) == True{} : Bool},
-  +er: {F.Rules.of(es, js) == Con{r, more} : List<&2, Sw.Rule>}, +m: Nat, +i: List<&2, Word(8n)>) ->
-  {Ev.Eval.steps(m, F.Book.swap(Con{r, more}, ds), Pg.Program.start(i)) == Ev.Eval.steps(m, F.Book.order(js, F.Book.swap(Con{r, more}, es)), Pg.Program.start(i)) : Maybe<Bk.Term>}:
-  R.programs(m, i, N, F.Book.swap(Con{r, more}, ds), F.Book.order(js, F.Book.swap(Con{r, more}, es)),
-    agree.fast(N, N, ds, es, r, more, js, a, (%er : {Na.Bs.known(_, N) == True{} : Bool}; Na.rules.known(es, js, N, laws.named(js, N, ds, es, a, hj)))), main)

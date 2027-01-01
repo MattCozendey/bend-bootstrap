@@ -20,7 +20,7 @@ import ./state2.bend as S2
 import ./peak.bend as Pk
 import ./bound.bend as Bd
 import ./words.bend as Wd
-import ./lin.bend as Li
+import ../../../Shared/proofs/lin.bend as L
 import ./size.bend as Sz
 import ./state3.bend as S3
 import ./simk.bend as Sk
@@ -65,9 +65,9 @@ def sp.dead(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +k: List<&2, Word(8n
   S3.go.x(ds, kf, s, s2, {==}, (hd, ({==}, Rw.raw.wf(x2, ds, es, hs), hr), hs, hf, cnt.s(R, r, v, hc)),
     Pk.kb.pre(kd, S.kst(ds, s, kf), Rk.RS(ds, x2, es, F1), S.kst(ds, s2, kf), B, (2n, {==}),
       Pk.kb.trans(kd, Rk.RS(ds, x2, es, F1), Cd.Step.ret(Gh.val(sg, g), F1), S.kst(ds, s2, kf), B,
-        Pk.kb.mono(kd, Rk.RS(ds, x2, es, F1), Cd.Step.ret(Gh.val(sg, g), F1), Rk.RB(x2, es, F1), B, Bd.sp.raw(fs, ds, kf, r, es, k, dd, Sz.sz(x0), Wd.ew(P.en1(S.lst(sg, R1))), tt, hf, hs, Li.lin([W, Sz.sz(x0), Sz.sz(h0)], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}, Li.Ex.k{5n}}, Li.Ex.mul{5n, Li.Ex.v{2n}}}], Li.Ex.add{Li.Ex.add{Li.Ex.mul{5n, Li.Ex.v{1n}}, Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}}}}}, Li.Ex.k{4n}}, Li.Ex.mul{5n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{1n}}}}, {==}, (Bd.lst.b(R1, sg, k, Wd.args(R1, ds, sg, hr)), {==}))), Rk.raw.k(x2, ds, es, F1, hs)),
-        (K.rw(l2, K1), (1n, {==}), Bd.sp.end(fs, ds, kf, r, es, k, dd, Wd.w(l2), tt, hf, hs, (%Rw.raw.tm(x2, ds, es) : Li.Le(Nat.add(Nat.mul(2n, Wd.w(l2)), 4n), Nat.mul(5n, 1n+Nat.add(Sz.sz(h0), Sz.sz(_))));
-            Bd.lst.end(Bk.Quan.Q0{}, g, R1, ds, k, (Wd.val(g, ds, sg, Rw.raw.wf(x2, ds, es, hs)), Wd.args(R1, ds, sg, hr))) : Li.Le(Nat.add(Nat.mul(2n, Wd.w(l2)), 4n), Nat.mul(5n, Sz.sz(tt)))))))),
+        Pk.kb.mono(kd, Rk.RS(ds, x2, es, F1), Cd.Step.ret(Gh.val(sg, g), F1), Rk.RB(x2, es, F1), B, Bd.sp.raw(fs, ds, kf, r, es, k, dd, Sz.sz(x0), Wd.ew(P.en1(S.lst(sg, R1))), tt, hf, hs, L.le([W, Sz.sz(x0), Sz.sz(h0)], [L.F{L.P{L.M{2n, L.P{L.C{2n}, L.V{0n}}}, L.C{5n}}, L.M{5n, L.V{2n}}}], L.P{L.P{L.M{5n, L.V{1n}}, L.M{2n, L.P{L.C{2n}, L.P{L.C{1n}, L.P{L.V{0n}, L.C{0n}}}}}}, L.C{4n}}, L.M{5n, L.P{L.C{1n}, L.P{L.V{2n}, L.V{1n}}}}, (Bd.lst.b(R1, sg, k, Wd.args(R1, ds, sg, hr)), {==}))), Rk.raw.k(x2, ds, es, F1, hs)),
+        (K.rw(l2, K1), (1n, {==}), Bd.sp.end(fs, ds, kf, r, es, k, dd, Wd.w(l2), tt, hf, hs, (%Rw.raw.tm(x2, ds, es) : L.Le(Nat.add(Nat.mul(2n, Wd.w(l2)), 4n), Nat.mul(5n, 1n+Nat.add(Sz.sz(h0), Sz.sz(_))));
+            Bd.lst.end(Bk.Quan.Q0{}, g, R1, ds, k, (Wd.val(g, ds, sg, Rw.raw.wf(x2, ds, es, hs)), Wd.args(R1, ds, sg, hr))) : L.Le(Nat.add(Nat.mul(2n, Wd.w(l2)), 4n), Nat.mul(5n, Sz.sz(tt)))))))),
     S3.rv.lift(ds, fs, hf, El.Term.spine(ts, Bk.Term.App{Bk.Quan.Q0{}, h0, x0}), S.mw(s), El.Term.spine(ts, Bk.Term.App{Bk.Quan.Q0{}, h0, Gh.tm(g)}), S.mw(s2),
       Cx.Pg.same{Equal.cong(Bk.Term, Bk.Term, z => El.Term.spine(ts, Bk.Term.App{Bk.Quan.Q0{}, h0, z}), x0, Gh.tm(g), Equal.sym(Bk.Term, Gh.tm(g), x0, Rw.raw.tm(x2, ds, es))), 0n,
         Equal.cong(Nat, Nat, n1 => 3n+n1, Nat.add(S.lw(R), 4n+b), 4n+Nat.add(S.lw(R), b), add4(S.lw(R), b))}))

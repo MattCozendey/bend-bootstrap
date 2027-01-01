@@ -18,7 +18,7 @@ import ./state.bend as S
 import ./peak.bend as Pk
 import ./bound.bend as Bd
 import ./words.bend as Wd
-import ./lin.bend as Li
+import ../../../Shared/proofs/lin.bend as L
 import ./size.bend as Sz
 import ./state3.bend as S3
 import ./state2.bend as S2
@@ -58,7 +58,7 @@ def r.arg.dead(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +g: Gh.G, +fs: Li
   S3.go.x(ds, kf, s, s2, {==}, (hg, hw, {==}, Rw.raw.wf(x, ds, es, hs), hf),
     Pk.kb.pre(Nv.Book.code(ds), S.kst(ds, s, kf), Rk.RS(ds, x, es, F1), S.kst(ds, s2, kf), B, (2n, {==}),
       Pk.kb.trans(Nv.Book.code(ds), Rk.RS(ds, x, es, F1), Cd.Step.ret(vr, F1), S.kst(ds, s2, kf), B,
-        Pk.kb.mono(Nv.Book.code(ds), Rk.RS(ds, x, es, F1), Cd.Step.ret(vr, F1), Rk.RB(x, es, F1), B, Bd.under(fs, ds, kf, Sz.sz(x0), Wd.ew(P.en1(vg)), t, hf, Li.lin([Wd.ew(P.en1(vg)), Sz.sz(x0), Sz.sz(Gh.tm(g))], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.k{3n}}, Li.Ex.mul{5n, Li.Ex.v{2n}}}], Li.Ex.add{Li.Ex.mul{5n, Li.Ex.v{1n}}, Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}}, Li.Ex.mul{5n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{1n}}}}, {==}, (Bd.one.b(vg, Gh.tm(g), Wd.val(g, ds, Nv.Sigs.of(ds), hw)), {==}))), Rk.raw.k(x, ds, es, F1, hs)),
+        Pk.kb.mono(Nv.Book.code(ds), Rk.RS(ds, x, es, F1), Cd.Step.ret(vr, F1), Rk.RB(x, es, F1), B, Bd.under(fs, ds, kf, Sz.sz(x0), Wd.ew(P.en1(vg)), t, hf, L.le([Wd.ew(P.en1(vg)), Sz.sz(x0), Sz.sz(Gh.tm(g))], [L.F{L.P{L.M{2n, L.V{0n}}, L.C{3n}}, L.M{5n, L.V{2n}}}], L.P{L.M{5n, L.V{1n}}, L.M{2n, L.P{L.C{2n}, L.V{0n}}}}, L.M{5n, L.P{L.C{1n}, L.P{L.V{2n}, L.V{1n}}}}, (Bd.one.b(vg, Gh.tm(g), Wd.val(g, ds, Nv.Sigs.of(ds), hw)), {==}))), Rk.raw.k(x, ds, es, F1, hs)),
         (K.rw2(vg, vr, S.kfs(Nv.Sigs.of(ds), fs, kf)), (0n, {==}), Bd.ret2(fs, ds, kf, vg, vr, Gh.tm(g), x0, t, hf, Wd.val(g, ds, Nv.Sigs.of(ds), hw), Rk.raw.vb(x, ds, es, hs), Bd.up(Nat.add(Sz.sz(Gh.tm(g)), Sz.sz(x0))))))),
     S3.rv.lift(ds, fs, hf, Bk.Term.App{Bk.Quan.Q0{}, Gh.tm(g), El.Term.subst(x, Gh.te(es), 0n)}, 2n+S.fw(fs), Bk.Term.App{Bk.Quan.Q0{}, Gh.tm(g), Gh.tm(r)}, 1n+S.fw(fs), Cx.Pg.same{Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.App{Bk.Quan.Q0{}, Gh.tm(g), z}, El.Term.subst(x, Gh.te(es), 0n), Gh.tm(r), Equal.sym(Bk.Term, Gh.tm(r), El.Term.subst(x, Gh.te(es), 0n), Rw.raw.tm(x, ds, es))), 0n, {==}}))
 

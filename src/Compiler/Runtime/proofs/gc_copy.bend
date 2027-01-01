@@ -7,7 +7,7 @@ import ../../Native/impl.bend as Nt
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
-import ./gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./gc_mem.bend as M
 import ./gc_does.bend as D
 import ./gc_ops.bend as O
@@ -21,7 +21,7 @@ def Copied(+n: Nat, +m: List<&2, Nt.Wd>, +a: Nat, +b: Nat) -> List<&2, Nt.Wd>:
 def step(+p: Nat, +m: List<&2, Nt.Wd>, +a: Nat, +b: Nat, +h: Sp.Le(1n+Nat.add(p, a), b)) ->
   {Copied(p, Nt.Wds.set(m, b, Nt.Mem.get(m, a)), 1n+a, 1n+b) == Copied(1n+p, m, a, b) : List<&2, Nt.Wd>}:
   Equal.cong(List<&2, Nt.Wd>, List<&2, Nt.Wd>, ws => Nt.Mem.put(ws, Nt.Wds.set(m, b, Nt.Mem.get(m, a)), 1n+b), Hp.Mem.words(p, Nt.Wds.set(m, b, Nt.Mem.get(m, a)), 1n+a), Hp.Mem.words(p, m, 1n+a),
-    M.words.low(p, m, b, Nt.Mem.get(m, a), 1n+a, L.lin([p, a, b], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.V{2n}, [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}}], (h, Unit{}), {==})))
+    M.words.low(p, m, b, Nt.Mem.get(m, a), 1n+a, L.le([p, a, b], [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}}], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.V{2n}, (h, {==}))))
 
 # how a copy ends
 def Done(+n: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +a: Nat, +b: Nat) -> Nt.Res:
@@ -59,15 +59,15 @@ def less(+n: Nat, +p: Nat, h: {Nt.Nat.fits(p) == True{} : Bool}) -> {Nt.Op.run(N
 
 def copy.jump(+p: Nat, +q: Nat, +all: Nat, +sum: {4n+p == all : Nat}, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +fs: List<&2, Nt.Fun>, +a: Nat, +b: Nat, +end: Nat, +c: Ft.Cap(Sp.Pages.most(), end), +fine: Fine(p, 4n+a, 4n+b, end), next: Next(q, all, r, g, fs, a, b, end)) ->
   Rest(0n, 4n, p, q, m, r, g, fs, a, b, 4n+p):
-  +le = L.fst(Sp.Le(Nat.add(p, 4n+a), 4n+b), Sp.Le(Nat.add(p, 4n+b), end), fine)
-  +hi = L.snd(Sp.Le(Nat.add(p, 4n+a), 4n+b), Sp.Le(Nat.add(p, 4n+b), end), fine)
-  +fb = {L.F{L.P{L.V{0n}, L.P{L.C{4n}, L.V{2n}}}, L.V{3n}} : L.F}
-  +fa = {L.F{L.P{L.V{0n}, L.P{L.C{4n}, L.V{1n}}}, L.P{L.C{4n}, L.V{2n}}} : L.F}
+  +le = K.p2.fst(Sp.Le(Nat.add(p, 4n+a), 4n+b), Sp.Le(Nat.add(p, 4n+b), end), fine)
+  +hi = K.p2.snd(Sp.Le(Nat.add(p, 4n+a), 4n+b), Sp.Le(Nat.add(p, 4n+b), end), fine)
+  +fb = {L.F{L.P{L.V{0n}, L.P{L.C{4n}, L.V{2n}}}, L.V{3n}} : L.Hy}
+  +fa = {L.F{L.P{L.V{0n}, L.P{L.C{4n}, L.V{1n}}}, L.P{L.C{4n}, L.V{2n}}} : L.Hy}
   ([Nt.Wd.adr{4n+a}, Nt.Wd.adr{4n+b}, Nt.Wd.num{p}],
     (three(Nt.Op.fit(Nt.Nat.fits(4n+a), Nt.Wd.adr{4n+a}), Nt.Op.fit(Nt.Nat.fits(4n+b), Nt.Wd.adr{4n+b}), Nt.Op.run(Nt.Op.sub{}, Nt.Wd.num{4n+p}, Nt.Wd.num{4n}), Nt.Wd.adr{4n+a}, Nt.Wd.adr{4n+b}, Nt.Wd.num{p},
-        O.fit.yes(Nt.Wd.adr{4n+a}, Nt.Nat.fits(4n+a), Ft.below(4n+a, end, c, L.lin([p, a, b, end], L.P{L.C{4n}, L.V{1n}}, L.V{3n}, [fa, fb], (le, (hi, Unit{})), {==}))),
-        O.fit.yes(Nt.Wd.adr{4n+b}, Nt.Nat.fits(4n+b), Ft.below(4n+b, end, c, L.lin([p, a, b, end], L.P{L.C{4n}, L.V{2n}}, L.V{3n}, [fb], (hi, Unit{}), {==}))),
-        less(4n, p, Ft.below(p, end, c, L.lin([p, a, b, end], L.V{0n}, L.V{3n}, [fb], (hi, Unit{}), {==})))),
+        O.fit.yes(Nt.Wd.adr{4n+a}, Nt.Nat.fits(4n+a), Ft.below(4n+a, end, c, L.le([p, a, b, end], [fa, fb], L.P{L.C{4n}, L.V{1n}}, L.V{3n}, (le, (hi, {==}))))),
+        O.fit.yes(Nt.Wd.adr{4n+b}, Nt.Nat.fits(4n+b), Ft.below(4n+b, end, c, L.le([p, a, b, end], [fb], L.P{L.C{4n}, L.V{2n}}, L.V{3n}, (hi, {==})))),
+        less(4n, p, Ft.below(p, end, c, L.le([p, a, b, end], [fb], L.V{0n}, L.V{3n}, (hi, {==}))))),
       next(p, m, sum, fine)))
 
 def words.run(j: Nat, +i: Nat, p: Nat, +q: Nat, +all: Nat, +sum: {Nat.add(i, p) == all : Nat}, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +fs: List<&2, Nt.Fun>, +a: Nat, +b: Nat, +end: Nat, +e: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat},
@@ -83,20 +83,19 @@ def words.run(j: Nat, +i: Nat, p: Nat, +q: Nat, +all: Nat, +sum: {Nat.add(i, p) 
       +a1 = Nat.add(i, a)
       +b1 = Nat.add(i, b)
       +w = Nt.Mem.get(m, a1)
-      +le = L.fst(Sp.Le(Nat.add(1n+p0, a1), b1), Sp.Le(Nat.add(1n+p0, b1), end), fine)
-      +hi = L.snd(Sp.Le(Nat.add(1n+p0, a1), b1), Sp.Le(Nat.add(1n+p0, b1), end), fine)
-      +hi1 = L.lin([p0, a1, b1, end], L.P{L.C{1n}, L.V{2n}}, L.V{3n}, [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{2n}}, L.V{3n}}], (hi, Unit{}), {==})
+      +le = K.p2.fst(Sp.Le(Nat.add(1n+p0, a1), b1), Sp.Le(Nat.add(1n+p0, b1), end), fine)
+      +hi = K.p2.snd(Sp.Le(Nat.add(1n+p0, a1), b1), Sp.Le(Nat.add(1n+p0, b1), end), fine)
+      +hi1 = L.le([p0, a1, b1, end], [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{2n}}, L.V{3n}}], L.P{L.C{1n}, L.V{2n}}, L.V{3n}, (hi, {==}))
       +m2 = Nt.Wds.set(m, b1, w)
       +ls = {[Nt.Wd.adr{a}, Nt.Wd.adr{b}, Nt.Wd.num{1n+Nat.add(i, p0)}] : List<&2, Nt.Wd>}
       +rest = words.run(j0, 1n+i, p0, q, all, (%K.add.succ(i, p0) : {_ == all : Nat}; sum : {1n+Nat.add(i, p0) == all : Nat}), m2, r, g, fs, a, b, end, e, c,
-        (L.lin([p0, a1, b1], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.P{L.C{1n}, L.V{2n}}, [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], (le, Unit{}), {==}),
-          L.lin([p0, b1, end], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.V{2n}, [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], (hi, Unit{}), {==})), two,
+        (L.le([p0, a1, b1], [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.P{L.C{1n}, L.V{2n}}, (le, {==})),
+          L.le([p0, b1, end], [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.V{2n}, (hi, {==}))), two,
         Equal.trans(Nat, Nat.add(j0, 1n+i), 1n+Nat.add(j0, i), 4n, K.add.succ(j0, i), four), next)
       %Equal.sym(Nat, Nat.add(i, 1n+p0), 1n+Nat.add(i, p0), K.add.succ(i, p0)) : Rest(1n+j0, i, 1n+p0, q, m, r, g, fs, a, b, _)
       Inr{(O.some(Bool, Nat.is_eq(1n+Nat.add(i, p0), i), False{}, M.ne.gt(1n+Nat.add(i, p0), i, K.le.add(i, p0))),
         (b1, (w, (Hp.State.of(m2, r, g), ({==},
-          (O.load(m, Hp.Eng.pages(g), end, a, i, e, L.lin([p0, a1, b1, end], L.P{L.C{1n}, L.V{1n}}, L.V{3n},
-              [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.V{2n}}, L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{2n}}, L.V{3n}}], (le, (hi, Unit{})), {==})),
+          (O.load(m, Hp.Eng.pages(g), end, a, i, e, L.le([p0, a1, b1, end], [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.V{2n}}, L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{2n}}, L.V{3n}}], L.P{L.C{1n}, L.V{1n}}, L.V{3n}, (le, (hi, {==})))),
             (O.store(m, r, g, end, b1, w, e, hi1, K.le.trans(2n, b, b1, two, L.le.up(i, b))),
               (%step(p0, m, a1, b1, le) : D.Does(Rt.Copy.words(j0, 1n+i, Rt.L(0n), Rt.L(1n), Rt.L(2n), Rt.Ret(Nt.Wd.num{0n}), Go()), q, ls, Hp.State.of(m2, r, g), fs, Nt.Res.ret{Nt.Wd.num{0n}, Hp.State.of(_, r, g)}); rest
                 : D.Does(Rt.Copy.words(j0, 1n+i, Rt.L(0n), Rt.L(1n), Rt.L(2n), Rt.Ret(Nt.Wd.num{0n}), Go()), q, ls, Hp.State.of(m2, r, g), fs, Done(1n+p0, m, r, g, a1, b1))))))))))}

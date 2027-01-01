@@ -2,18 +2,17 @@
 # =============================
 
 import Base
-import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
-import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
-import ./gc_lin.bend as L
-import ./gc_mem.bend as M
+import ../../../Shared/proofs/kit.bend as Kt
+import ../../../Shared/proofs/lin.bend as L
 import ./gc_fits.bend as Ft
 import ./arr_spec.bend as A
+import ./arr_ops.bend as Ao
+import ./gc_mem.bend as M
 import ./arr_mem.bend as Am
 import ./arr_els.bend as Ae
-import ./arr_ops.bend as Ao
 import ./arr_look.bend as Al
 import ./arr_get.bend as Ag
 import ./arr_push.bend as Au
@@ -88,14 +87,10 @@ def moves.with(s: Nt.State, +f: Nt.Wd) -> Moves(s, Ao.With(s, f)):
 # The run of a function
 # ---------------------
 
-# the word w and the directory xs of the state t come from the run r in the state s with the directory ds
-def Turned(+s: Nt.State, +ds: List<&2, A.Blk>, +max: Nat, +r: Nt.Res, +w: Nt.Wd, +t: Nt.State, +xs: List<&2, A.Blk>) -> Data:
-  Sp.And({r == Nt.Res.ret{w, t} : Nt.Res}, Sp.And(Moves(s, t), Sp.And(A.Flat.is(Nt.State.flat(t), xs, max), A.Dir.after(ds, xs))))
-
 # the memory of arrays has at most the pages that an address can name
 def flat.cap(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +most: Sp.Le(max, U32.to_nat(Sp.Pages.most())), h: A.Flat.is(f, ds, max)) -> Ft.Cap(Sp.Pages.most(), A.Flat.end(f)):
   (_, (_, (_, (_, (_, le))))) = h
   +pages = Nt.Flat.pages(f)
   +e = {{==} : {Nat.mul(pages, Nt.Page.words()) == A.Flat.end(f) : Nat}}
   %e : Ft.Cap(Sp.Pages.most(), _)
-  Ft.cap.of(Sp.Pages.most(), pages, L.tr(pages, max, U32.to_nat(Sp.Pages.most()), le, most))
+  Ft.cap.of(Sp.Pages.most(), pages, Kt.le.trans(pages, max, U32.to_nat(Sp.Pages.most()), le, most))

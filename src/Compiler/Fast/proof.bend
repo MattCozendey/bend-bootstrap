@@ -438,20 +438,6 @@ def body.sound(+rs: List<&2, Sw.Rule>, t: Bk.Term) -> Sw.Tree<rs, t, F.Body.swap
 # Books
 # -----
 
-def Def.got(m: Maybe<Bk.Def>) -> Bool:
-  match m:
-    case Some{_}:
-      True{}
-    case None{}:
-      False{}
-
-def Def.get(m: Maybe<Bk.Def>, d: Bk.Def) -> Bk.Def:
-  match m:
-    case Some{x}:
-      x
-    case None{}:
-      d
-
 def Def.sure(m: Maybe<&2, Bk.Def>, d: Bk.Def) -> Bk.Def:
   match m:
     case Some{x}:

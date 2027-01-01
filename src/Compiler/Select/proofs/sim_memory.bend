@@ -14,7 +14,7 @@ import ../../Runtime/impl.bend as Rt
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
 import ../../Runtime/proofs/gc_mem.bend as M
-import ../../Runtime/proofs/gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ../../Runtime/proofs/gc_write.bend as Wr
 import ../../Runtime/proofs/gc_cells.bend as Ce
 import ./sim_spec.bend as Ss
@@ -41,7 +41,7 @@ def jump.memory(x: Ss.Fix, h: Ss.Here, fine: Ss.Fix.fine(x), live: Ss.Here.live(
     case Ss.Fix{+y, +q, +max, +st, +ps} Ss.Here{+m, +r, +g, +new, +old} Tuple{+yf, _} Tuple{+lv, _}:
       +fit = Wr.live.fit(y, q, max, r, g, new, old, lv)
       +end = Gc.Regs.end(r)
-      +ee = L.fst(Gc.Le(4n, end), Gc.Le(Hp.Regs.most(y, r), end), Ce.end.of(y, yf, r, new, old, fit))
+      +ee = K.p2.fst(Gc.Le(4n, end), Gc.Le(Hp.Regs.most(y, r), end), Ce.end.of(y, yf, r, new, old, fit))
       +k = {Ss.Here{Nt.Wds.set(m, 0n, Slot()), r, g, new, old} : Ss.Here}
       +x0 = {Ss.Fix{y, q, max, st, ps} : Ss.Fix}
       +h0 = {Ss.Here{m, r, g, new, old} : Ss.Here}

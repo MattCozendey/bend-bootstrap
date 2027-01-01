@@ -1,19 +1,15 @@
 import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
-import ../../../Eval/impl.bend as Ev
 import ../../../Theory/impl.bend as Th
 import ../../../Theory/live.bend as Lv
 import ../../../Theory/proofs/typed_data.bend as TD
 import ../../../Shared/proofs/kit.bend as K
-import ../../../Shared/proofs/num.bend as N
 import ../../../Shared/proofs/numop.bend as Q
 import ../../../Shared/proofs/sums.bend as U
 import ../store.bend as S
 import ../check.bend as Ch
 import ../live.bend as L
-import ../read.bend as R
-import ../known.bend as Kn
 import ../impl.bend as C
 import ./array.bend as Ar
 import ./places.bend as P
@@ -628,43 +624,6 @@ def def_check(
 # A check that said 1
 # -------------------
 
-# the core said 1 for the place self, from a good state. It is Data, so that a proof may look at the check again
-type Run<-c: St.Ctx, -self: U32> is Data:
-  Run{
-    x: St.Ctx, ex: {x == c : St.Ctx}, -w: Mg.Rows, m: St.M, us: Ar.Tree<U32>, k: U32, steps: U32, m2: St.M, us2: Ar.Tree<U32>, b: U32,
-    ok: St.Ok<c, w, m>, fx: Fixed<c>, fu: P.Uses<us>,
-    hl: {Nat.is_le(Nat.add(St.Mark(m), U32.to_nat(steps)), P.Pow(St.Ctx.d(c))) == True{} : Bool}, fs: FactsOf(c, m, k),
-    e: {C.Def.check(C.Def.of(St.st(m), k), Ar.arr(U32, us), self, steps) == C.Mark{St.st(m2), Ar.arr(U32, us2), b} : C.Mark},
-    al: Alive(m2), h1: {Is1(b) == True{} : Bool}}
-
-def run_marks(z: Bool, y: Bool, -c: St.Ctx, +x: St.Ctx, ex: {x == c : St.Ctx}, -w: Mg.Rows, +m: St.M, +us: Ar.Tree<U32>, -self: U32, +k: U32, +steps: U32, +m2: St.M, +us2: Ar.Tree<U32>, +b: U32,
-  ok: St.Ok<c, w, m>, fx: Fixed<c>, fu: P.Uses<us>, hl: {Nat.is_le(Nat.add(St.Mark(m), U32.to_nat(steps)), P.Pow(St.Ctx.d(c))) == True{} : Bool}, fs: FactsOf(c, m, k),
-  e: {C.Def.check(C.Def.of(St.st(m), k), Ar.arr(U32, us), self, steps) == C.Mark{St.st(m2), Ar.arr(U32, us2), b} : C.Mark},
-  ez: {U32.is_zero(St.M.left(m2)) == z : Bool}, ey: {Is1(b) == y : Bool}) -> Marks<m2, b, Run<c, self>>:
-  match z y:
-    case True{} _:
-      Marks.yes{St.May.dead{ez}}
-    case False{} False{}:
-      Marks.no{ey}
-    case False{} True{}:
-      Marks.yes{St.May.yes{Run{x, ex, w, m, us, k, steps, m2, us2, b, ok, fx, fu, hl, fs, e, ez, ey}}}
-
-def run_of(-c: St.Ctx, +x: St.Ctx, ex: {x == c : St.Ctx}, -w: Mg.Rows, +m: St.M, +us: Ar.Tree<U32>, -self: U32, +k: U32, +steps: U32,
-  ok: St.Ok<c, w, m>, fx: Fixed<c>, fu: P.Uses<us>, hl: {Nat.is_le(Nat.add(St.Mark(m), U32.to_nat(steps)), P.Pow(St.Ctx.d(c))) == True{} : Bool}, fs: FactsOf(c, m, k),
-  -Q: Data, q: Checked<c, St.World.defs(St.M.w(m)), Def.open(P.At(S.Def, St.World.defs(St.M.w(m)), k)), C.Def.check(C.Def.of(St.st(m), k), Ar.arr(U32, us), self, steps), Q>) -> Checked<c, St.World.defs(St.M.w(m)), Def.open(P.At(S.Def, St.World.defs(St.M.w(m)), k)), C.Def.check(C.Def.of(St.st(m), k), Ar.arr(U32, us), self, steps), Run<c, self>>:
-  match q:
-    case Checked{w2, +m2, +us2, +b, +e, ok2, fu2, _, ed, eo}:
-      Checked{w2, m2, us2, b, e, ok2, fu2, run_marks(U32.is_zero(St.M.left(m2)), Is1(b), c, x, ex, w, m, us, self, k, steps, m2, us2, b, ok, fx, fu, hl, fs, e, {==}, {==}), ed, eo}
-
-# the check of a def, with the state that it began with
-def def_run(
-  +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, fx: Fixed<c>, +us: Ar.Tree<U32>, +fu: P.Uses<us>, +self: U32, +k: U32, +steps: U32,
-  +hl: {Nat.is_le(Nat.add(St.Mark(m), U32.to_nat(steps)), P.Pow(St.Ctx.d(c))) == True{} : Bool}, +fs: FactsOf(c, m, k)
-) -> Checked<c, St.World.defs(St.M.w(m)), Def.open(P.At(S.Def, St.World.defs(St.M.w(m)), k)), C.Def.check(C.Def.of(St.st(m), k), Ar.arr(U32, us), self, steps), Run<c, self>>:
-  match fx:
-    case Fixed{+hc, +hn, +ba, +uc}:
-      run_of(c, c, {==}, w, m, us, self, k, steps, ok, Fixed{hc, hn, ba, uc}, fu, hl, fs, Told<c, self>, def_check(c, w, m, ok, hc, ba, uc, us, fu, self, k, steps, hl, fs))
-
 def Mark.b(r: C.Mark) -> U32:
   match r:
     case C.Mark{_, _, b}:
@@ -695,13 +654,3 @@ def marked(-c: St.Ctx, -r: C.Mark, -Q: Data, -m2: St.M, +n2: St.M, en: {n2 == m2
       tt_ff(Q, U32.is_zero(St.M.left(m2)), (%e3 : {U32.is_zero(_) == True{} : Bool}; de), al)
     case Checked{w, m, us, b1, e1, ok, fu, Marks.yes{St.May.yes{p}}, _, _}:
       p
-
-# what the 1 says
-def told_of(-c: St.Ctx, +self: U32, q: Run<c, self>) -> Told<c, self>:
-  match q:
-    case Run{+x, +ex, w, +m, +us, +k, +steps, +m2, us2, b, ok, Fixed{hc, hn, ba, uc}, fu, hl, fs, e, al, h1}:
-      %ex : Told<_, self>
-      +xe = Equal.sym(St.Ctx, x, c, ex)
-      marked(x, C.Def.check(C.Def.of(St.st(m), k), Ar.arr(U32, us), self, steps), Told<x, self>, m2, m2, {==}, us2, b, e, al, h1, St.World.defs(St.M.w(m)), Def.open(P.At(S.Def, St.World.defs(St.M.w(m)), k)),
-        def_check(x, w, m, (%xe : St.Ok<_, w, m>; ok), (%xe : Su.Checks(_); hc), (%xe : Sl.Base<_>; ba), (%xe : St.Uncut(St.Ctx.N(_)); uc), us, fu, self, k, steps,
-          (%xe : {Nat.is_le(Nat.add(St.Mark(m), U32.to_nat(steps)), P.Pow(St.Ctx.d(_))) == True{} : Bool}; hl), (%xe : FactsOf(_, m, k); fs)))

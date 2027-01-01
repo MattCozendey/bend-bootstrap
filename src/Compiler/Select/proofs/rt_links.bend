@@ -19,7 +19,7 @@ import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
 import ../../Runtime/proofs/gc_keep.bend as Hk
 import ../../Runtime/proofs/gc_mem.bend as M
-import ../../Runtime/proofs/gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ../../Runtime/proofs/gc_write.bend as Wr
 import ../../Runtime/proofs/gc_cells.bend as Ce
 import ../../Runtime/proofs/arr_hold.bend as Ah
@@ -61,8 +61,8 @@ def links.put(v: Fl.Val, +t: Nt.Wd, +m: List<&2, Nt.Wd>, +new: List<&2, Gc.Spot>
   +keeps: Ah.Keeps(m, new, old, Nt.Mem.put(vs, m, a), new, old), h: Links(v, t, m, new, old, lo, hi)) -> Links(v, t, Nt.Mem.put(vs, m, a), new, old, lo, hi2):
   match v h:
     case Fl.Val.tup{_, +c, +b} Tuple{d, Tuple{+j, Tuple{+wa, Tuple{+wb, Tuple{e, Tuple{w, Tuple{+range, Tuple{+ha, more}}}}}}}}:
-      +low = L.fst(Gc.Le(lo, j), Gc.Le(2n+j, hi), range)
-      +high = L.snd(Gc.Le(lo, j), Gc.Le(2n+j, hi), range)
+      +low = K.p2.fst(Gc.Le(lo, j), Gc.Le(2n+j, hi), range)
+      +high = K.p2.snd(Gc.Le(lo, j), Gc.Le(2n+j, hi), range)
       (d, (j, (wa, (wb, (e, (Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(2n, Nt.Mem.put(vs, m, a), j), Hp.Mem.words(2n, m, j), [wa, wb], far.words(vs, m, a, lo, hi, j, far, low, high), w),
         ((low, K.le.trans(2n+j, hi, hi2, high, up)), (Ah.keep(Re.Tree.of(c), m, new, old, Nt.Mem.put(vs, m, a), new, old, keeps, wa, ha), links.put(b, wb, m, new, old, lo, hi, hi2, vs, a, far, up, keeps, more)))))))))
     case Fl.Val.lab{_} g:
@@ -216,10 +216,10 @@ def pair.tree(+u: Fl.Val, +rest: Fl.Val, +v: Nt.Wd, +t: Nt.Wd, eu: {Nt.Wd.is_dat
 
 # The sums. s: the words for Rt.split
 def two.le(+need: Nat, +s: Nat, +hp: Nat, +hc: Nat, +h: Gc.Le(Nat.add(2n+need, hc), Nat.add(s, hp))) -> Gc.Le(2n+hc, Nat.add(s, hp)):
-  L.lin([need, s, hp, hc], L.P{L.C{2n}, L.V{3n}}, L.P{L.V{1n}, L.V{2n}}, [L.F{L.P{L.P{L.C{2n}, L.V{0n}}, L.V{3n}}, L.P{L.V{1n}, L.V{2n}}}], (h, Unit{}), {==})
+  L.le([need, s, hp, hc], [L.F{L.P{L.P{L.C{2n}, L.V{0n}}, L.V{3n}}, L.P{L.V{1n}, L.V{2n}}}], L.P{L.C{2n}, L.V{3n}}, L.P{L.V{1n}, L.V{2n}}, (h, {==}))
 
 def two.need(+need: Nat, +s: Nat, +hp: Nat, +hc: Nat, +h: Gc.Le(Nat.add(2n+need, hc), Nat.add(s, hp))) -> Gc.Le(Nat.add(need, 2n+hc), Nat.add(s, hp)):
-  L.lin([need, s, hp, hc], L.P{L.V{0n}, L.P{L.C{2n}, L.V{3n}}}, L.P{L.V{1n}, L.V{2n}}, [L.F{L.P{L.P{L.C{2n}, L.V{0n}}, L.V{3n}}, L.P{L.V{1n}, L.V{2n}}}], (h, Unit{}), {==})
+  L.le([need, s, hp, hc], [L.F{L.P{L.P{L.C{2n}, L.V{0n}}, L.V{3n}}, L.P{L.V{1n}, L.V{2n}}}], L.P{L.V{0n}, L.P{L.C{2n}, L.V{3n}}}, L.P{L.V{1n}, L.V{2n}}, (h, {==}))
 
 def at.most(+y: Rt.Layout, r: Gc.Regs, -b: Nat) -> {Hp.Regs.most(y, Hp.Regs.at(r, b)) == Hp.Regs.most(y, r) : Nat}:
   match r:
@@ -250,11 +250,11 @@ def link.new(+y: Rt.Layout, +layout: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +
   +two = two.le(need, Fl.Split.room(), Gc.Regs.hp(r), a, nd)
   +fit = Wr.live.fit(y, q, max, r, g, new, old, live0)
   +ap = Hp.apart.hp(y, layout, r, new, old, fit, a, 2n, low, Inl{K.le.trans(2n+a, Nat.add(Fl.Split.room(), Gc.Regs.hp(r)), Hp.Regs.most(y, r), two, room)})
-  +ap2 = L.snd(Gc.Le(4n, a), Gc.And(Hp.Spots.apart(new, a, 2n), Hp.Spots.apart(old, a, 2n)), ap)
-  +own = Ah.put(mc, new, old, ws, a, L.fst(Gc.Le(4n, a), Gc.And(Hp.Spots.apart(new, a, 2n), Hp.Spots.apart(old, a, 2n)), ap), L.fst(Hp.Spots.apart(new, a, 2n), Hp.Spots.apart(old, a, 2n), ap2), L.snd(Hp.Spots.apart(new, a, 2n), Hp.Spots.apart(old, a, 2n), ap2))
+  +ap2 = K.p2.snd(Gc.Le(4n, a), Gc.And(Hp.Spots.apart(new, a, 2n), Hp.Spots.apart(old, a, 2n)), ap)
+  +own = Ah.put(mc, new, old, ws, a, K.p2.fst(Gc.Le(4n, a), Gc.And(Hp.Spots.apart(new, a, 2n), Hp.Spots.apart(old, a, 2n)), ap), K.p2.fst(Hp.Spots.apart(new, a, 2n), Hp.Spots.apart(old, a, 2n), ap2), K.p2.snd(Hp.Spots.apart(new, a, 2n), Hp.Spots.apart(old, a, 2n), ap2))
   +up = {(%Equal.sym(Nat, Gc.Regs.hp(r2), 2n+a, hp2) : Gc.Le(a, _); le.two(a)) : Gc.Le(a, Gc.Regs.hp(r2))}
   +high = {(%Equal.sym(Nat, Gc.Regs.hp(r2), 2n+a, hp2) : Gc.Le(2n+a, _); K.le.refl(2n+a)) : Gc.Le(2n+a, Gc.Regs.hp(r2))}
-  (Nt.Wd.ptr{pq, d, a, True{}}, (Ss.Here{m2, r2, gc, n2, o2}, (e, (Sh.made.live(y, q, max, st, ps, mc, rc, gc, nc, oc, ws, live2, Ah.flats.put(ws, mc, a, max, L.fst(Gc.Le(4n, a), Gc.And(Hp.Spots.apart(new, a, 2n), Hp.Spots.apart(old, a, 2n)), ap), fl)),
+  (Nt.Wd.ptr{pq, d, a, True{}}, (Ss.Here{m2, r2, gc, n2, o2}, (e, (Sh.made.live(y, q, max, st, ps, mc, rc, gc, nc, oc, ws, live2, Ah.flats.put(ws, mc, a, max, K.p2.fst(Gc.Le(4n, a), Gc.And(Hp.Spots.apart(new, a, 2n), Hp.Spots.apart(old, a, 2n)), ap), fl)),
     ((Ah.keeps.trans(m, new, old, mc, nc, oc, m2, n2, o2, keeps, keeps2), (eg, (2n+a, ((%Equal.sym(Gc.Regs, rc, Hp.Regs.at(r, b), er) : {Hp.Regs.at(_, 2n+a) == Hp.Regs.at(r, 2n+a) : Gc.Regs}; Rk.at.twice(r, b, 2n+a) : {r2 == Hp.Regs.at(r, 2n+a) : Gc.Regs}), two)))),
       ((K.le.trans(Gc.Regs.hp(r), a, Gc.Regs.hp(r2), low, up), (%Equal.sym(Nat, Gc.Regs.hp(r2), 2n+a, hp2) : Gc.Le(Nat.add(need, _), Nat.add(Fl.Split.room(), Gc.Regs.hp(r))); two.need(need, Fl.Split.room(), Gc.Regs.hp(r), a, nd))),
         ((wrote.more(m, mc, Gc.Regs.hp(r), a, Gc.Regs.hp(r2), ws, a, wr, low, high, up), (%tree : Ah.Holds(_, m2, n2, o2, Nt.Wd.ptr{pq, d, a, True{}}); holds2 : Ah.Holds(Re.Tree.of(Fl.Val.tup{Bk.Quan.Q1{}, u, rest}), m2, n2, o2, Nt.Wd.ptr{pq, d, a, True{}}))),
@@ -282,4 +282,4 @@ def link.step(x: Ss.Fix, +fine: Ss.Fix.fine(x), +need: Nat, h: Ss.Here, +live0: 
 def link.none(x: Ss.Fix, h: Ss.Here, +live: Ss.Here.live(x, h)) -> Linked(x, Fl.Split.room(), h, h, Fl.Val.lab{Pg.Program.name.unit()}, Nt.Wd.lab{Pg.Program.name.unit()}):
   match h:
     case Ss.Here{+m, +r, +g, +new, +old}:
-      (live, ((Ah.keeps.refl(m, new, old), ({==}, (Gc.Regs.hp(r), (Sh.regs.same(r), K.le.trans(Gc.Regs.hp(r), Gc.Regs.hp(r), Nat.add(Fl.Split.room(), Gc.Regs.hp(r)), K.le.refl(Gc.Regs.hp(r)), L.lin([Gc.Regs.hp(r)], L.V{0n}, L.P{L.C{32n}, L.V{0n}}, Nil{}, Unit{}, {==})))))), ((K.le.refl(Gc.Regs.hp(r)), K.le.refl(Nat.add(Fl.Split.room(), Gc.Regs.hp(r)))), ((wrote.none(m, Gc.Regs.hp(r), Gc.Regs.hp(r)), Inl{({==}, {==})}), {==}))))
+      (live, ((Ah.keeps.refl(m, new, old), ({==}, (Gc.Regs.hp(r), (Sh.regs.same(r), K.le.trans(Gc.Regs.hp(r), Gc.Regs.hp(r), Nat.add(Fl.Split.room(), Gc.Regs.hp(r)), K.le.refl(Gc.Regs.hp(r)), L.le([Gc.Regs.hp(r)], Nil{}, L.V{0n}, L.P{L.C{32n}, L.V{0n}}, {==})))))), ((K.le.refl(Gc.Regs.hp(r)), K.le.refl(Nat.add(Fl.Split.room(), Gc.Regs.hp(r)))), ((wrote.none(m, Gc.Regs.hp(r), Gc.Regs.hp(r)), Inl{({==}, {==})}), {==}))))

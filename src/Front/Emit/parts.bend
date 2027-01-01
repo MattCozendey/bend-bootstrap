@@ -8,8 +8,6 @@ import ./state.bend as S
 import ./data.bend as C
 import ./kernel.bend as Kr
 import ./scope.bend as Sc
-import ./eta.bend as Et
-import ./model.bend as M
 import ./items.bend as I
 
 # Parts of the emission
@@ -982,13 +980,6 @@ def Lam.twice(m: Maybe<&2, S.Fun>, twice: Bool, +s: Sc.Scope) -> S.C(Bool):
           return Bool.not(Bool.or(Term.is_eql(A), U32.is_eq(j, 2))), u => S.C.pure(Bool, False{})), u => S.C.pure(Bool, False{}))
     case _ _:
       S.C.pure(Bool, False{})
-
-def Ref.name(t: T.Term) -> U32:
-  match t:
-    case T.Ref{k}:
-      k
-    case _:
-      X.K.none
 
 def Passed.of(A: Maybe<&2, T.Term>, xs: T.Term, n: Nat, k: U32, s: Sc.Scope) -> S.C(Passed):
   match A xs:

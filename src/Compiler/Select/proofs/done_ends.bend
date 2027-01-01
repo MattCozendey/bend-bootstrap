@@ -17,7 +17,7 @@ import ../impl.bend as Sl
 import ../../Runtime/impl.bend as Rt
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
-import ../../Runtime/proofs/gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ../../Runtime/proofs/gc_free.bend as Gf
 import ../../Runtime/proofs/gc_write.bend as Wr
 import ./rel.bend as Re
@@ -79,11 +79,11 @@ def Free.at(x: Ss.Fix, h: Ss.Here) -> Nat:
 
 # in the nursery hp is below the old space, and the bytes go past this space
 def nursery.sum(+room: Nat, +hp: Nat, +lim: Nat, +spare: Nat, +old: Nat, +top: Nat, +b: Gc.Le(room, spare), +c: Gc.Le(hp, lim), +e: Gc.Le(Nat.add(spare, lim), old), +t: Gc.Le(old, top)) -> Gc.Le(Nat.add(room, hp), top):
-  L.lin([room, hp, lim, spare, old, top], L.P{L.V{0n}, L.V{1n}}, L.V{5n}, [L.F{L.V{0n}, L.V{3n}}, L.F{L.V{1n}, L.V{2n}}, L.F{L.P{L.V{3n}, L.V{2n}}, L.V{4n}}, L.F{L.V{4n}, L.V{5n}}], (b, (c, (e, (t, Unit{})))), {==})
+  L.le([room, hp, lim, spare, old, top], [L.F{L.V{0n}, L.V{3n}}, L.F{L.V{1n}, L.V{2n}}, L.F{L.P{L.V{3n}, L.V{2n}}, L.V{4n}}, L.F{L.V{4n}, L.V{5n}}], L.P{L.V{0n}, L.V{1n}}, L.V{5n}, (b, (c, (e, (t, {==})))))
 
 def lim.old(+y: Rt.Layout, +fine: Gc.Layout.fine(y)) -> Gc.Le(Nat.add(Rt.Layout.spare(y), Rt.Layout.lim(y)), Rt.Layout.old(y)):
   (_, (_, (n, _))) = fine
-  L.le.eq(Nat.add(Rt.Layout.spare(y), Rt.Layout.lim(y)), Rt.Layout.old(y), K.le.sub(Rt.Layout.spare(y), Rt.Layout.old(y), K.le.trans(Rt.Layout.spare(y), Rt.Layout.nursery(y), Rt.Layout.old(y), n, L.le.up(Rt.Layout.start(y), Rt.Layout.nursery(y)))))
+  L.eq.le(Nat.add(Rt.Layout.spare(y), Rt.Layout.lim(y)), Rt.Layout.old(y), K.le.sub(Rt.Layout.spare(y), Rt.Layout.old(y), K.le.trans(Rt.Layout.spare(y), Rt.Layout.nursery(y), Rt.Layout.old(y), n, L.le.up(Rt.Layout.start(y), Rt.Layout.nursery(y)))))
 
 def free.le(+y: Rt.Layout, r: Gc.Regs, -small: Bool, +a: Nat, e: {Hp.Regs.is_small(y, r) == small : Bool}, h: Gc.Le(a, Bool.pick(Nat, small, Gf.Regs.top(r), Nat.add(Rt.Layout.spare(y), Gc.Regs.hp(r))))) -> Gc.Le(a, Hp.Regs.free(y, r)):
   %Equal.sym(Nat, Hp.Regs.free(y, r), Bool.pick(Nat, small, Gf.Regs.top(r), Nat.add(Rt.Layout.spare(y), Gc.Regs.hp(r))), Gf.free.of(y, r, small, e)) : Gc.Le(a, _)
@@ -96,7 +96,7 @@ def spare.room(+y: Rt.Layout, fine: Gc.Layout.fine(y)) -> Gc.Le(Fl.Split.room(),
 def spare.here(+y: Rt.Layout, +fine: Gc.Layout.fine(y), r: Gc.Regs, room: Gc.Regs.room(r, 0n)) -> Gc.Le(Nat.add(Fl.Split.room(), Gc.Regs.hp(r)), Hp.Regs.most(y, r)):
   match r:
     case Gc.Regs{+hp, +lim, _, _, _, _, _, _}:
-      L.le.both(Fl.Split.room(), Rt.Layout.spare(y), hp, lim, spare.room(y, fine), room)
+      L.le.sum(Fl.Split.room(), Rt.Layout.spare(y), hp, lim, spare.room(y, fine), room)
 
 def past.free(+y: Rt.Layout, +fine: Gc.Layout.fine(y), r: Gc.Regs, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +fit: Gc.Regs.fit(y, r, new, old), +room: Gc.Regs.room(r, 0n)) -> Gc.Le(Nat.add(Fl.Split.room(), Gc.Regs.hp(r)), Hp.Regs.free(y, r)):
   match r fit:
@@ -107,7 +107,7 @@ def past.free(+y: Rt.Layout, +fine: Gc.Layout.fine(y), r: Gc.Regs, +new: List<&2
         nursery.sum(Fl.Split.room(), hp, lim, Rt.Layout.spare(y), Rt.Layout.old(y), top, spare.room(y, fine), room, (%Equal.sym(Nat, lim, Rt.Layout.lim(y), el) : Gc.Le(Nat.add(Rt.Layout.spare(y), _), Rt.Layout.old(y)); lim.old(y, fine)), Wr.old.le(from, to, old, Rt.Layout.old(y), top, fo)))
     case Gc.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next} Inr{in}:
       +rs = {Gc.Regs{hp, lim, from, to, top, full, end, next} : Gc.Regs}
-      free.le(y, rs, False{}, Nat.add(Fl.Split.room(), hp), Wr.small.no(y, fine, rs, new, old, in), L.le.both(Fl.Split.room(), Rt.Layout.spare(y), hp, hp, spare.room(y, fine), K.le.refl(hp)))
+      free.le(y, rs, False{}, Nat.add(Fl.Split.room(), hp), Wr.small.no(y, fine, rs, new, old, in), L.le.sum(Fl.Split.room(), Rt.Layout.spare(y), hp, hp, spare.room(y, fine), K.le.refl(hp)))
 
 # LEMMA: what Rt.output asks for is so at the end of a turn, but for Reg.next
 def frame(x: Ss.Fix, fine: Ss.Fix.fine(x), h: Ss.Here, tight: Ss.Here.tight(x, h)) -> Dl.Frame(x, h, Free.at(x, h), None{}):
@@ -178,11 +178,10 @@ def goal.eq(-x: Ss.Fix, -v: Fl.Val, -n: Nat, -r: Nt.Res, -r2: Nt.Res, e: {r == r
 
 # n steps after the first one. a, b: the parts of the output and of v, s: the steps of a grow
 def steps.next(+a: Nat, +b: Nat, +n: Nat, +s: Nat, le: Gc.Le(a, b), lt: Gc.Lt(n, Nat.add(a, Nat.add(255n, s)))) -> Gc.Lt(1n+n, Nat.add(b, Nat.add(256n, s))):
-  K.le.lt(1n+n, Nat.add(b, Nat.add(256n, s)), L.lin([a, b, n, s], L.P{L.C{2n}, L.V{2n}}, L.P{L.V{1n}, L.P{L.C{256n}, L.V{3n}}}, [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.C{1n}, L.V{2n}}, L.P{L.V{0n}, L.P{L.C{255n}, L.V{3n}}}}],
-    (le, (K.lt.le(n, Nat.add(a, Nat.add(255n, s)), lt), Unit{})), {==}))
+  K.le.lt(1n+n, Nat.add(b, Nat.add(256n, s)), L.le([a, b, n, s], [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.C{1n}, L.V{2n}}, L.P{L.V{0n}, L.P{L.C{255n}, L.V{3n}}}}], L.P{L.C{2n}, L.V{2n}}, L.P{L.V{1n}, L.P{L.C{256n}, L.V{3n}}}, (le, (K.lt.le(n, Nat.add(a, Nat.add(255n, s)), lt), {==}))))
 
 def steps.few(+n: Nat, +b: Nat, +s: Nat, lt: Gc.Lt(n, 1n+s)) -> Gc.Lt(n, Nat.add(b, Nat.add(256n, s))):
-  K.le.lt(n, Nat.add(b, Nat.add(256n, s)), L.lin([n, b, s], L.P{L.C{1n}, L.V{0n}}, L.P{L.V{1n}, L.P{L.C{256n}, L.V{2n}}}, [L.F{L.P{L.C{1n}, L.V{0n}}, L.P{L.C{1n}, L.V{2n}}}], (K.lt.le(n, 1n+s, lt), Unit{}), {==}))
+  K.le.lt(n, Nat.add(b, Nat.add(256n, s)), L.le([n, b, s], [L.F{L.P{L.C{1n}, L.V{0n}}, L.P{L.C{1n}, L.V{2n}}}], L.P{L.C{1n}, L.V{0n}}, L.P{L.V{1n}, L.P{L.C{256n}, L.V{2n}}}, (K.lt.le(n, 1n+s, lt), {==})))
 
 # u: the list that Rt.output takes, v itself or its request
 def goal.up(+x: Ss.Fix, +v: Fl.Val, +z: Maybe<&2, Gc.Tree>, +s: Nt.Wd, +u: Fl.Val, +n: Nat, +r: Nt.Res, le: Gc.Le(Ds.Val.size(u), Ds.Val.size(v)), g: Dn.Goal(x, z, s, Nil{}, u, n, r), ends: (Dn.Out(x, z, s, Nil{}, Fs.Val.bytes(u), r) -> Ds.Ended(x, Fs.Val.turn(v), r))) -> Goal(x, v, 1n+n, r):

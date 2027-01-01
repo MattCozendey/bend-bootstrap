@@ -567,25 +567,6 @@ def stood_known(+ds: Defs(), +i: Nat, +k: Name(), -d: Bk.Def, +s: Small(), +nm: 
 #
 # Its book is the whole book ds, so all that the def rests on is there, with its bodies, and no def is a head
 
-def names_same(ds: Defs()) -> {Sl.Defs.names(ds) == Pb.Book.names(ds) : Names()}:
-  match ds:
-    case Nil{}:
-      {==}
-    case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
-      %names_same(rest) : {Con{k, Sl.Defs.names(rest)} == Con{k, _} : Names()}
-      {==}
-
-def keep_names(+ds: Defs()) -> {ds == D.Defs.keep(ds, Sl.Defs.names(ds)) : Defs()}:
-  %Equal.sym(Names(), Sl.Defs.names(ds), Pb.Book.names(ds), names_same(ds)) : {ds == D.Defs.keep(ds, _) : Defs()}
-  Pb.keep_all(ds, Pb.Book.names(ds), Pb.names_in(ds))
-
-def seal_self(o: Bool, +ds: Defs(), +i: Nat, +X: Defs(), +eo: {Se.Def.flag(ds, i) == o : Bool}) -> Se.Seal<ds, i, X, X, o>:
-  match o:
-    case True{}:
-      Se.Seal.opaque{{==}}
-    case False{}:
-      Se.Seal.both{eo, Pk.heads_refl(Se.Sealed(X))}
-
 def mark_of(b: Bool) -> Maybe<&2, Bool>:
   match b:
     case True{}:

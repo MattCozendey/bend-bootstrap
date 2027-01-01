@@ -11,7 +11,7 @@ import ../../../Shared/proofs/num.bend as N
 import ../../Native/impl.bend as Nt
 import ./gc_spec.bend as Sp
 import ./gc_num.bend as M
-import ./gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 
 def fits.of(+n: Nat, h: {N.fits(32n, n) == True{} : Bool}) -> {Nt.Nat.fits(n) == True{} : Bool}:
   %Equal.sym(U32, U32.from_nat(n), U32{N.from(32n, n)}, N.u32.from(n)) : {Nat.is_eq(U32.to_nat(_), n) == True{} : Bool}
@@ -70,8 +70,7 @@ def near.of(+k: U32, +a: U32, +b: U32, +n: Nat, +cap: Nat, +hb: {M.Twice(13n, k)
   fits.le(n, U32.add(a, U32.add(b, b)),
     (%M.lit.add(a, U32.add(b, b), K.not.t(H.carry(a, U32.add(b, b)), K.and.r(t1, t2, t))) : Sp.Le(n, _);
      %M.lit.add(b, b, K.not.t(H.carry(b, b), K.and.l(t1, t2, t))) : Sp.Le(n, Nat.add(U32.to_nat(a), _));
-     L.lin([n, U32.to_nat(a), cap, U32.to_nat(b)], L.V{0n}, L.P{L.V{1n}, L.P{L.V{3n}, L.V{3n}}}, [L.F{L.V{0n}, L.P{L.V{1n}, L.P{L.V{2n}, L.V{2n}}}}, L.F{L.V{2n}, L.V{3n}}, L.F{L.V{2n}, L.V{3n}}],
-       (h, (most, (most, Unit{}))), {==})
+     L.le([n, U32.to_nat(a), cap, U32.to_nat(b)], [L.F{L.V{0n}, L.P{L.V{1n}, L.P{L.V{2n}, L.V{2n}}}}, L.F{L.V{2n}, L.V{3n}}, L.F{L.V{2n}, L.V{3n}}], L.V{0n}, L.P{L.V{1n}, L.P{L.V{3n}, L.V{3n}}}, (h, (most, (most, {==}))))
      : Sp.Le(n, U32.to_nat(U32.add(a, U32.add(b, b))))))
 
 # These numbers stand alone: the kernel in Lean computes them once, but anew at each place in a
@@ -121,15 +120,14 @@ def far.of(+k: U32, +a: U32, +b: U32, +n: Nat, +cap: Nat, +hb: {M.Twice(13n, k) 
   +most = {(%hb : Sp.Le(cap, U32.to_nat(_)); cap.le(k, cap, f, c)) : Sp.Le(cap, U32.to_nat(b))}
   +x = {L.P{L.V{2n}, L.V{2n}} : L.E}
   +z = {L.P{L.V{3n}, L.V{3n}} : L.E}
-  far.sum(a, b, n, t, L.lin([n, U32.to_nat(a), cap, U32.to_nat(b)], L.V{0n}, L.P{L.V{1n}, L.P{L.V{3n}, L.P{z, z}}}, [L.F{L.V{0n}, L.P{L.V{1n}, L.P{L.V{2n}, L.P{x, x}}}}, L.F{L.V{2n}, L.V{3n}}, L.F{L.V{2n}, L.V{3n}}, L.F{L.V{2n}, L.V{3n}}, L.F{L.V{2n}, L.V{3n}}, L.F{L.V{2n}, L.V{3n}}],
-    (h, (most, (most, (most, (most, (most, Unit{})))))), {==}))
+  far.sum(a, b, n, t, L.le([n, U32.to_nat(a), cap, U32.to_nat(b)], [L.F{L.V{0n}, L.P{L.V{1n}, L.P{L.V{2n}, L.P{x, x}}}}, L.F{L.V{2n}, L.V{3n}}, L.F{L.V{2n}, L.V{3n}}, L.F{L.V{2n}, L.V{3n}}, L.F{L.V{2n}, L.V{3n}}, L.F{L.V{2n}, L.V{3n}}], L.V{0n}, L.P{L.V{1n}, L.P{L.V{3n}, L.P{z, z}}}, (h, (most, (most, (most, (most, (most, {==}))))))))
 
 def far.test() -> {Far.test(Sp.Ask.most(), 536870912) == True{} : Bool}:
   {==}
 
 # the end of a memory is no more than what a function may ask for
 def cap.ask.of(+k: U32, +a: U32, +b: U32, +cap: Nat, +hb: {M.Twice(13n, k) == b : U32}, +f: {M.Twice.fits(13n, k) == True{} : Bool}, +t: {U32.is_le(b, a) == True{} : Bool}, +c: Cap(k, cap)) -> Sp.Le(cap, U32.to_nat(a)):
-  L.tr(cap, U32.to_nat(b), U32.to_nat(a), (%hb : Sp.Le(cap, U32.to_nat(_)); cap.le(k, cap, f, c)), M.lit.le(b, a, t))
+  K.le.trans(cap, U32.to_nat(b), U32.to_nat(a), (%hb : Sp.Le(cap, U32.to_nat(_)); cap.le(k, cap, f, c)), M.lit.le(b, a, t))
 
 def cap.ask(+cap: Nat, +c: Cap(Sp.Pages.most(), cap)) -> Sp.Le(cap, U32.to_nat(Sp.Ask.most())):
   cap.ask.of(Sp.Pages.most(), Sp.Ask.most(), 536870912, cap, most.twice(), most.fits(), {==}, c)
@@ -140,7 +138,7 @@ def far(+n: Nat, +cap: Nat, +c: Cap(Sp.Pages.most(), cap), +h: Sp.Le(n, Five(U32
 def le.double(+a: Nat, +b: Nat, +h: Sp.Le(a, b)) -> Sp.Le(Nat.double(a), Nat.double(b)):
   %Equal.sym(Nat, Nat.double(a), Nat.add(a, a), M.double.add(a)) : {Nat.is_le(_, Nat.double(b)) == True{} : Bool}
   %Equal.sym(Nat, Nat.double(b), Nat.add(b, b), M.double.add(b)) : {Nat.is_le(Nat.add(a, a), _) == True{} : Bool}
-  L.le.both(a, b, a, b, h, h)
+  L.le.sum(a, b, a, b, h, h)
 
 def Eight.test(+k: U32, +p: U32) -> Bool:
   M.Twice.fits(13n, k) && (Bool.not(H.carry(1, p)) && (U32.is_le(M.Twice(13n, k), U32.add(1, p)) && M.Twice.fits(3n, p)))
@@ -169,7 +167,7 @@ def eight(+a: Nat, +cap: Nat, +c: Cap(Sp.Pages.most(), cap), +h: Sp.Le(1n+a, cap
 
 # a sum is stated for any number ask: with the large one Bend would count
 def below.sum(+n: Nat, +cap: Nat, +ask: Nat, +h: Sp.Le(n, cap)) -> Sp.Le(n, Nat.add(ask, Nat.add(cap, cap))):
-  L.lin([n, cap, ask], L.V{0n}, L.P{L.V{2n}, L.P{L.V{1n}, L.V{1n}}}, [L.F{L.V{0n}, L.V{1n}}], (h, Unit{}), {==})
+  L.le([n, cap, ask], [L.F{L.V{0n}, L.V{1n}}], L.V{0n}, L.P{L.V{2n}, L.P{L.V{1n}, L.V{1n}}}, (h, {==}))
 
 # what is below the end of a memory
 def below(+n: Nat, +cap: Nat, +c: Cap(Sp.Pages.most(), cap), h: Sp.Le(n, cap)) -> {Nt.Nat.fits(n) == True{} : Bool}:
@@ -180,14 +178,14 @@ def below.cap(+n: Nat, +c: Cap(Sp.Pages.most(), n)) -> {Nt.Nat.fits(n) == True{}
 
 # what a function may ask for
 def asked.sum(+n: Nat, +cap: Nat, +ask: Nat, +h: Sp.Le(n, ask)) -> Sp.Le(n, Nat.add(ask, Nat.add(cap, cap))):
-  L.lin([n, cap, ask], L.V{0n}, L.P{L.V{2n}, L.P{L.V{1n}, L.V{1n}}}, [L.F{L.V{0n}, L.V{2n}}], (h, Unit{}), {==})
+  L.le([n, cap, ask], [L.F{L.V{0n}, L.V{2n}}], L.V{0n}, L.P{L.V{2n}, L.P{L.V{1n}, L.V{1n}}}, (h, {==}))
 
 def asked(+n: Nat, +cap: Nat, +c: Cap(Sp.Pages.most(), cap), h: Sp.Le(n, U32.to_nat(Sp.Ask.most()))) -> {Nt.Nat.fits(n) == True{} : Bool}:
   near(n, cap, c, asked.sum(n, cap, U32.to_nat(Sp.Ask.most()), h))
 
 # x and twice m, below literals p and q
 def twice.sum(+x: Nat, +m: Nat, +p: Nat, +q: Nat, +hx: Sp.Le(x, p), +hm: Sp.Le(m, q)) -> Sp.Le(Nat.add(x, Nat.add(m, m)), Nat.add(p, Nat.add(q, q))):
-  L.lin([x, m, p, q], L.P{L.V{0n}, L.P{L.V{1n}, L.V{1n}}}, L.P{L.V{2n}, L.P{L.V{3n}, L.V{3n}}}, [L.F{L.V{0n}, L.V{2n}}, L.F{L.V{1n}, L.V{3n}}, L.F{L.V{1n}, L.V{3n}}], (hx, (hm, (hm, Unit{}))), {==})
+  L.le([x, m, p, q], [L.F{L.V{0n}, L.V{2n}}, L.F{L.V{1n}, L.V{3n}}, L.F{L.V{1n}, L.V{3n}}], L.P{L.V{0n}, L.P{L.V{1n}, L.V{1n}}}, L.P{L.V{2n}, L.P{L.V{3n}, L.V{3n}}}, (hx, (hm, (hm, {==}))))
 
 def twice.le(+x: Nat, +m: Nat, +p: U32, +q: U32, +t1: {H.carry(q, q) == False{} : Bool}, +t2: {H.carry(p, U32.add(q, q)) == False{} : Bool}, +hx: Sp.Le(x, U32.to_nat(p)), +hm: Sp.Le(m, U32.to_nat(q))) ->
   Sp.Le(Nat.add(x, Nat.add(m, m)), U32.to_nat(U32.add(p, U32.add(q, q)))):

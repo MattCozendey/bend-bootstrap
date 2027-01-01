@@ -7,7 +7,7 @@ import ../../Native/impl.bend as Nt
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
-import ./gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./gc_mem.bend as M
 import ./gc_keep.bend as Kp
 import ./gc_size.bend as Z
@@ -59,7 +59,7 @@ def cell.test(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: Sp.Lim, +max: Nat, +m
   K.and.i(Bool.and(a, b), Nt.Cell.fits(t, n, ws),
     K.and.i(a, b, K.le.lt(Nt.Flat.at(), Sp.Regs.hp(r), K.le.trans(2n, 4n, Sp.Regs.hp(r), {==}, Ce.low.of(y, fine, r, new, old, fit))),
       (%Ce.ended(y, q, max, r, g, new, old, live) : {Nat.is_le(Nat.add(n, Sp.Regs.hp(r)), _) == True{} : Bool};
-        K.le.trans(Nat.add(n, Sp.Regs.hp(r)), Hp.Regs.most(y, r), Sp.Regs.end(r), room, L.snd(Sp.Le(4n, Sp.Regs.end(r)), Sp.Le(Hp.Regs.most(y, r), Sp.Regs.end(r)), Ce.end.of(y, fine, r, new, old, fit)))
+        K.le.trans(Nat.add(n, Sp.Regs.hp(r)), Hp.Regs.most(y, r), Sp.Regs.end(r), room, K.p2.snd(Sp.Le(4n, Sp.Regs.end(r)), Sp.Le(Hp.Regs.most(y, r), Sp.Regs.end(r)), Ce.end.of(y, fine, r, new, old, fit)))
         : {b == True{} : Bool})),
     Z.shape.fits(t, ws, Z.all.flagged(xs, m, new, old, ws, holds), shape))
 
@@ -100,7 +100,7 @@ def cell.keeps(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +m: List<&2, Nt.Wd>, +r:
   +a = Sp.Regs.hp(r)
   +n = List.length(&2, Nt.Wd, ws)
   +ap = Ce.hp.apart(y, fine, r, new, old, fit, a, n, K.le.refl(a), Inl{room})
-  Hp.put(m, new, old, ws, a, Ce.low.of(y, fine, r, new, old, fit), L.fst(Hp.Spots.apart(new, a, n), Hp.Spots.apart(old, a, n), ap), L.snd(Hp.Spots.apart(new, a, n), Hp.Spots.apart(old, a, n), ap))
+  Hp.put(m, new, old, ws, a, Ce.low.of(y, fine, r, new, old, fit), K.p2.fst(Hp.Spots.apart(new, a, n), Hp.Spots.apart(old, a, n), ap), K.p2.snd(Hp.Spots.apart(new, a, n), Hp.Spots.apart(old, a, n), ap))
 
 def Hp.cell(y, fine, q, max, m, r, g, new, old, live, t, ws, xs, holds, shape, room):
   +a = Sp.Regs.hp(r)
@@ -111,7 +111,7 @@ def Hp.cell(y, fine, q, max, m, r, g, new, old, live, t, ws, xs, holds, shape, r
   +fit = Wr.live.fit(y, q, max, r, g, new, old, live)
   +k1 = cell.keeps(y, fine, m, r, new, old, fit, ws, room)
   +sized = Z.shape.size(t, ws, shape)
-  +some = L.fst(Sp.Le(1n, n), {Nt.Op.size.of(t, Z.first(ws)) == Some{Nt.Wd.num{Z.len(ws)}} : Maybe<&2, Nt.Wd>}, sized)
+  +some = K.p2.fst(Sp.Le(1n, n), {Nt.Op.size.of(t, Z.first(ws)) == Some{Nt.Wd.num{Z.len(ws)}} : Maybe<&2, Nt.Wd>}, sized)
   (cell.run(m, r, g, t, ws, cell.test(y, fine, q, max, m, r, g, new, old, live, t, ws, xs, holds, shape, room)),
     (Hp.up.cell(y, fine, q, max, r, g, new, old, live, n, some, Nat.add(n, a), K.le.refl(Nat.add(n, a)), room),
       (Hp.keeps.trans(m, new, old, m2, new, old, m2, Hp.New.add(small, p, new), Hp.Old.add(small, p, old), k1, Ce.keeps.add(small, p, m2, new, old)),
@@ -166,7 +166,7 @@ def old.end(+y: Rt.Layout, r: Sp.Regs, +new: List<&2, Sp.Spot>, +old: List<&2, S
 def load.run(+m: List<&2, Nt.Wd>, +pages: Nat, +end: Nat, +t: Nt.Cell, +d: Bool, +a: Nat, +o: Bool, +i: Nat, +k: Nat, e: {end == Nat.mul(pages, Nt.Page.words()) : Nat}, +lt: Sp.Le(1n+i, k), +le: Sp.Le(Nat.add(k, a), end)) ->
   {Nt.Mem.load(m, pages, Nt.Wd.ptr{t, d, a, o}, i) == Some{Nt.Mem.get(m, Nat.add(i, a))} : Maybe<&2, Nt.Wd>}:
   %Equal.sym(Bool, Nt.Mem.has(Nat.add(i, a), pages), True{}, Ce.has.end(Nat.add(i, a), end, pages, e,
-      L.lin([i, a, k, end], L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{3n}, [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{2n}}, L.F{L.P{L.V{2n}, L.V{1n}}, L.V{3n}}], (lt, (le, Unit{})), {==}))) :
+      L.le([i, a, k, end], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{2n}}, L.F{L.P{L.V{2n}, L.V{1n}}, L.V{3n}}], L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{3n}, (lt, (le, {==}))))) :
     {Nt.Mem.load.if(_, m, Nat.add(i, a)) == Some{Nt.Mem.get(m, Nat.add(i, a))} : Maybe<&2, Nt.Wd>}
   {==}
 
@@ -218,7 +218,7 @@ def load.of(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +m: List<&2, Nt.Wd>, +r: Sp
       (v, ((%Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a, o}, e) : {Nt.Mem.load(m, pages, _, i) == Some{v} : Maybe<&2, Nt.Wd>};
           load.run(m, pages, Sp.Regs.end(r), t, d, a, o, i, k, end, at.lt(xs, i, x, at),
             (%Equal.sym(Nat, k, 2n, n) : Sp.Le(Nat.add(_, a), Sp.Regs.end(r)); %Equal.sym(Nat, a, Rt.Bottom.frame(), g) : Sp.Le(Nat.add(2n, _), Sp.Regs.end(r));
-              L.fst(Sp.Le(4n, Sp.Regs.end(r)), Sp.Le(Hp.Regs.most(y, r), Sp.Regs.end(r)), Ce.end.of(y, fine, r, new, old, fit)) : Sp.Le(Nat.add(k, a), Sp.Regs.end(r))))
+              K.p2.fst(Sp.Le(4n, Sp.Regs.end(r)), Sp.Le(Hp.Regs.most(y, r), Sp.Regs.end(r)), Ce.end.of(y, fine, r, new, old, fit)) : Sp.Le(Nat.add(k, a), Sp.Regs.end(r))))
           : {Nt.Mem.load(m, pages, w, i) == Some{v} : Maybe<&2, Nt.Wd>}),
         Inr{(f, leaves.at(xs, m, a, i, x, lv, at))}))
 

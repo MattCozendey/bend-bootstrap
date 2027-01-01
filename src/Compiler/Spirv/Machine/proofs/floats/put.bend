@@ -1,26 +1,18 @@
 import Base
 import ../../../../../Shared/shared.bend as Sd
-import ../../../../../Shared/num/float.bend as Fl
 import ../../../../../Shared/proofs/kit.bend as K
 import ../../../../../Shared/proofs/num.bend as N
 import ../../../../../Shared/proofs/numop.bend as Q
 import ../../../../../Shared/proofs/word.bend as W
-import ../../../../../Shared/proofs/half.bend as H
-import ../../../../../Shared/proofs/double.bend as D
 import ../../../../../Shared/proofs/divide.bend as Dv
-import ../../../../../Shared/proofs/amount.bend as Am
 import ../../../../../Shared/proofs/sums.bend as Su
 import ../../../Shader/proofs/meaning.bend as Me
-import ../operand.bend as O
-import ../words.bend as Wo
-import ./linear.bend as Li
+import ../../../../../Shared/proofs/lin.bend as L
 import ./group.bend as Gr
 import ./digits.bend as Dg
 import ./numbers.bend as Nu
 import ./nearest.bend as Ne
 import ./finish.bend as Fi
-import ./length.bend as Le
-import ./half.bend as Ha
 
 import ../../../../../Shared/proofs/nat.bend as Na
 import ./round.bend as Ro
@@ -41,14 +33,14 @@ def one.bit(w: Word(1n), -m: Nat) -> {Nat.is_eq(N.to(1n, w), 2n+m) == False{} : 
     case WCon{True{}, WNil{}}:
       {==}
 
-def fits.one(n: Nat, +h: Ne.Fits(1n, n)) -> Li.Le(n, 1n):
+def fits.one(n: Nat, +h: Ne.Fits(1n, n)) -> L.Le(n, 1n):
   match n:
     case 0n:
       {==}
     case 1n:
       {==}
     case 2n++m:
-      K.ff(Li.Le(2n+m, 1n), (%one.bit(N.from(1n, 2n+m), m) : {_ == True{} : Bool}; h : {False{} == True{} : Bool}))
+      K.ff(L.Le(2n+m, 1n), (%one.bit(N.from(1n, 2n+m), m) : {_ == True{} : Bool}; h : {False{} == True{} : Bool}))
 
 def carry.bit(b: Bool, +p: Nat, +m: Nat, +a: Nat, +e: Dg.Eq(Q.bit(b, m), a), f: Ne.Fits(1n+p, m), h: Dg.Eq(Q.halved(p, Q.half(1n+a)), 2n), more: Dg.Eq(Q.halved(p, 1n+m), 2n) -> {N.from(p, 1n+m) == Word.zero(p) : Word(p)}) ->
   {N.from(1n+p, 1n+a) == Word.zero(1n+p) : Word(1n+p)}:
@@ -60,8 +52,8 @@ def carry.bit(b: Bool, +p: Nat, +m: Nat, +a: Nat, +e: Dg.Eq(Q.bit(b, m), a), f: 
         (%Dg.half.double(m) : Dg.Eq(Q.halved(p, 1n+_), 2n); %Equal.sym(Nat, 1n+Nat.double(m), a, e) : Dg.Eq(Q.halved(p, Q.half(1n+_)), 2n); h : Dg.Eq(Q.halved(p, 1n+m), 2n))))
     case False{}:
       K.ff({N.from(1n+p, 1n+a) == Word.zero(1n+p) : Word(1n+p)},
-        (%{(%Q.bit.half(True{}, m) : Dg.Eq(Q.halved(p, _), 2n); %Equal.sym(Nat, Nat.double(m), a, e) : Dg.Eq(Q.halved(p, Q.half(1n+_)), 2n); h) : Dg.Eq(Q.halved(p, m), 2n)} : Li.Le(_, 1n);
-         fits.one(Q.halved(p, m), Dg.halved.fits(p, 1n, m, (%K.add.comm(1n, p) : Ne.Fits(_, m); f : Ne.Fits(Nat.add(p, 1n), m)))) : Li.Le(2n, 1n)))
+        (%{(%Q.bit.half(True{}, m) : Dg.Eq(Q.halved(p, _), 2n); %Equal.sym(Nat, Nat.double(m), a, e) : Dg.Eq(Q.halved(p, Q.half(1n+_)), 2n); h) : Dg.Eq(Q.halved(p, m), 2n)} : L.Le(_, 1n);
+         fits.one(Q.halved(p, m), Dg.halved.fits(p, 1n, m, (%K.add.comm(1n, p) : Ne.Fits(_, m); f : Ne.Fits(Nat.add(p, 1n), m)))) : L.Le(2n, 1n)))
 
 # one more than a number of 1 + n digits has the digit n + 1 only when the others are 0
 def carry(n: Nat, +a: Nat, +f: Ne.Fits(1n+n, a), h: Dg.Eq(Q.halved(n, 1n+a), 2n)) -> {N.from(n, 1n+a) == Word.zero(n) : Word(n)}:
@@ -74,17 +66,10 @@ def carry(n: Nat, +a: Nat, +f: Ne.Fits(1n+n, a), h: Dg.Eq(Q.halved(n, 1n+a), 2n)
 # The infinity
 # ------------
 
-def le.not(+a: Nat, +b: Nat, -G: Type, +h: Li.Le(1n+b, a), g: Li.Le(a, b)) -> G:
+def le.not(+a: Nat, +b: Nat, -G: Type, +h: L.Le(1n+b, a), g: L.Le(a, b)) -> G:
   K.ff(G, (%Na.succ.not(b) : {_ == True{} : Bool}; K.le.trans(1n+b, a, b, h, g) : {False{} == True{} : Bool}))
 
-def one.le(b: Bool) -> Li.Le(Fi.One(b), 1n):
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def one.next(b: Bool, +n: Nat, +a: Nat) -> Li.Le(Q.halved(n, Nat.add(Fi.One(b), a)), 1n+Q.halved(n, a)):
+def one.next(b: Bool, +n: Nat, +a: Nat) -> L.Le(Q.halved(n, Nat.add(Fi.One(b), a)), 1n+Q.halved(n, a)):
   match b:
     case True{}:
       Dg.halved.next(n, a)
@@ -92,7 +77,7 @@ def one.next(b: Bool, +n: Nat, +a: Nat) -> Li.Le(Q.halved(n, Nat.add(Fi.One(b), 
       K.le.succ(Q.halved(n, a), Q.halved(n, a), K.le.refl(Q.halved(n, a)))
 
 # the 24 digits have at most the digit 1 more
-def keep.le(+t: Nat, h: Ne.Fits(26n, t)) -> Li.Le(Q.halved(23n, Fi.Keep(t)), 2n):
+def keep.le(+t: Nat, h: Ne.Fits(26n, t)) -> L.Le(Q.halved(23n, Fi.Keep(t)), 2n):
   K.le.trans(Q.halved(23n, Fi.Keep(t)), 1n+Q.halved(25n, t), 2n, one.next(Fi.Up(t), 23n, Q.half(Q.half(t))), fits.one(Q.halved(25n, t), Dg.halved.fits(25n, 1n, t, h)))
 
 def keep.zero.if(b: Bool, +k: Nat, +f: Ne.Fits(24n, k), h: Dg.Eq(Q.halved(23n, Nat.add(Fi.One(b), k)), 2n)) -> {N.from(23n, Nat.add(Fi.One(b), k)) == Word.zero(23n) : Word(23n)}:
@@ -100,7 +85,7 @@ def keep.zero.if(b: Bool, +k: Nat, +f: Ne.Fits(24n, k), h: Dg.Eq(Q.halved(23n, N
     case True{}:
       carry(23n, k, f, h)
     case False{}:
-      le.not(2n, 1n, {N.from(23n, k) == Word.zero(23n) : Word(23n)}, {==}, (%h : Li.Le(_, 1n); fits.one(Q.halved(23n, k), Dg.halved.fits(23n, 1n, k, f)) : Li.Le(2n, 1n)))
+      le.not(2n, 1n, {N.from(23n, k) == Word.zero(23n) : Word(23n)}, {==}, (%h : L.Le(_, 1n); fits.one(Q.halved(23n, k), Dg.halved.fits(23n, 1n, k, f)) : L.Le(2n, 1n)))
 
 def keep.zero(+t: Nat, h: Ne.Fits(26n, t), g: Dg.Eq(Q.halved(23n, Fi.Keep(t)), 2n)) -> {N.from(23n, Fi.Keep(t)) == Word.zero(23n) : Word(23n)}:
   keep.zero.if(Fi.Up(t), Q.half(Q.half(t)), Q.fits.half(Q.half(t), 24n, Q.fits.half(t, 25n, h)), g)
@@ -113,24 +98,24 @@ def inf.is(s: Bool) -> {Fi.Inf(s) == Sd.Word.cat(31n, 1n, Sd.Word.cat(23n, 8n, W
       {==}
 
 # the number of the infinity
-def top(+s: Bool, +b: Nat, +t: Nat, +h: Ne.Fits(26n, t), +l: Li.Le(b, 253n), +g: Li.Le(255n, Nat.add(b, Q.halved(23n, Fi.Keep(t))))) -> {Fi.Inf(s) == Fi.Float(s, Nat.add(Q.times2(23n, b), Fi.Keep(t))) : Fi.Bits()}:
+def top(+s: Bool, +b: Nat, +t: Nat, +h: Ne.Fits(26n, t), +l: L.Le(b, 253n), +g: L.Le(255n, Nat.add(b, Q.halved(23n, Fi.Keep(t))))) -> {Fi.Inf(s) == Fi.Float(s, Nat.add(Q.times2(23n, b), Fi.Keep(t))) : Fi.Bits()}:
   +n = keep.le(t, h)
   %Fi.join(23n, 8n, Fi.Keep(t), b) : {Fi.Inf(s) == Sd.Word.cat(31n, 1n, _, WCon{s, WNil{}}) : Fi.Bits()}
-  %Equal.sym(Word(23n), N.from(23n, Fi.Keep(t)), Word.zero(23n), keep.zero(t, h, Li.le.eq(Q.halved(23n, Fi.Keep(t)), 2n, n, Li.le([Q.halved(23n, Fi.Keep(t)), b], [Li.Two{Li.E.v{1n}, Li.E.k{253n}}, Li.Two{Li.E.k{255n}, Li.E.a{Li.E.v{1n}, Li.E.v{0n}}}], Li.E.k{2n}, Li.E.v{0n}, (l, (g, Unit{})), {==})))) :
+  %Equal.sym(Word(23n), N.from(23n, Fi.Keep(t)), Word.zero(23n), keep.zero(t, h, L.le.eq(Q.halved(23n, Fi.Keep(t)), 2n, n, L.le([Q.halved(23n, Fi.Keep(t)), b], [L.F{L.V{1n}, L.C{253n}}, L.F{L.C{255n}, L.P{L.V{1n}, L.V{0n}}}], L.C{2n}, L.V{0n}, (l, (g, {==})))))) :
     {Fi.Inf(s) == Sd.Word.cat(31n, 1n, Sd.Word.cat(23n, 8n, _, N.from(8n, Nat.add(b, Q.halved(23n, Fi.Keep(t))))), WCon{s, WNil{}}) : Fi.Bits()}
-  %(Li.le.eq(255n, Nat.add(b, Q.halved(23n, Fi.Keep(t))), g, Li.le([b, Q.halved(23n, Fi.Keep(t))], [Li.Two{Li.E.v{0n}, Li.E.k{253n}}, Li.Two{Li.E.v{1n}, Li.E.k{2n}}], Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, Li.E.k{255n}, (l, (n, Unit{})), {==}))) :
+  %(L.le.eq(255n, Nat.add(b, Q.halved(23n, Fi.Keep(t))), g, L.le([b, Q.halved(23n, Fi.Keep(t))], [L.F{L.V{0n}, L.C{253n}}, L.F{L.V{1n}, L.C{2n}}], L.P{L.V{0n}, L.V{1n}}, L.C{255n}, (l, (n, {==}))))) :
     {Fi.Inf(s) == Sd.Word.cat(31n, 1n, Sd.Word.cat(23n, 8n, Word.zero(23n), N.from(8n, _)), WCon{s, WNil{}}) : Fi.Bits()}
   inf.is(s)
 
 # Put
 # ---
 
-def all.fits(+b: Nat, +t: Nat, h: Li.Le(Nat.add(b, Q.halved(23n, Fi.Keep(t))), 255n)) -> Ne.Fits(31n, Nat.add(Q.times2(23n, b), Fi.Keep(t))):
+def all.fits(+b: Nat, +t: Nat, h: L.Le(Nat.add(b, Q.halved(23n, Fi.Keep(t))), 255n)) -> Ne.Fits(31n, Nat.add(Q.times2(23n, b), Fi.Keep(t))):
   Dg.fits.halved(23n, 8n, Nat.add(Q.times2(23n, b), Fi.Keep(t)),
     (%Equal.sym(Nat, Q.halved(23n, Nat.add(Q.times2(23n, b), Fi.Keep(t))), Nat.add(b, Q.halved(23n, Fi.Keep(t))), Dg.halved.sum(23n, b, Fi.Keep(t))) : Ne.Fits(8n, _);
      N.fits.le(8n, Nat.add(b, Q.halved(23n, Fi.Keep(t))), 255n, h, {==}) : Ne.Fits(8n, Q.halved(23n, Nat.add(Q.times2(23n, b), Fi.Keep(t))))))
 
-def done.if(c: Bool, +s: Bool, +b: Nat, +t: Nat, +h: Ne.Fits(26n, t), +l: Li.Le(b, 253n), e: {Nat.is_le(255n, Nat.add(b, Q.halved(23n, Fi.Keep(t)))) == c : Bool}) ->
+def done.if(c: Bool, +s: Bool, +b: Nat, +t: Nat, +h: Ne.Fits(26n, t), +l: L.Le(b, 253n), e: {Nat.is_le(255n, Nat.add(b, Q.halved(23n, Fi.Keep(t)))) == c : Bool}) ->
   {Fi.Float(s, Nat.add(Q.times2(23n, b), Fi.Keep(t))) == Bool.pick(Fi.Bits(), c, Fi.Inf(s), Fi.Float(s, Nat.add(Q.times2(23n, b), Fi.Keep(t)))) : Fi.Bits()}:
   match c:
     case True{}:
@@ -138,12 +123,12 @@ def done.if(c: Bool, +s: Bool, +b: Nat, +t: Nat, +h: Ne.Fits(26n, t), +l: Li.Le(
     case False{}:
       {==}
 
-def ge.is(+a: Nat, +h: Li.Le(a, 255n)) -> {U32.is_ge(Gr.U(a), 255) == Nat.is_le(255n, a) : Bool}:
+def ge.is(+a: Nat, +h: L.Le(a, 255n)) -> {U32.is_ge(Gr.U(a), 255) == Nat.is_le(255n, a) : Bool}:
   Equal.trans(Bool, U32.is_ge(Gr.U(a), 255), Nat.is_ge(a, 255n), Nat.is_le(255n, a), Nu.ge(a, 255n, N.fits.le(32n, a, 255n, h, {==}), {==}), Dv.ge.le(a, 255n))
 
 # below the infinity
-def low(+s: Bool, +b: Nat, +t: Nat, +h: Ne.Fits(26n, t), +l: Li.Le(b, 253n)) -> {U32.or(Gr.U(Nat.add(Q.times2(23n, b), Fi.Keep(t))), Ro.Sign(s)) == U32{Fi.Done(s, b, t)} : U32}:
-  +g = {Li.le([b, Q.halved(23n, Fi.Keep(t))], [Li.Two{Li.E.v{0n}, Li.E.k{253n}}, Li.Two{Li.E.v{1n}, Li.E.k{2n}}], Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, Li.E.k{255n}, (l, (keep.le(t, h), Unit{})), {==}) : Li.Le(Nat.add(b, Q.halved(23n, Fi.Keep(t))), 255n)}
+def low(+s: Bool, +b: Nat, +t: Nat, +h: Ne.Fits(26n, t), +l: L.Le(b, 253n)) -> {U32.or(Gr.U(Nat.add(Q.times2(23n, b), Fi.Keep(t))), Ro.Sign(s)) == U32{Fi.Done(s, b, t)} : U32}:
+  +g = {L.le([b, Q.halved(23n, Fi.Keep(t))], [L.F{L.V{0n}, L.C{253n}}, L.F{L.V{1n}, L.C{2n}}], L.P{L.V{0n}, L.V{1n}}, L.C{255n}, (l, (keep.le(t, h), {==}))) : L.Le(Nat.add(b, Q.halved(23n, Fi.Keep(t))), 255n)}
   %Equal.sym(U32, U32.or(Gr.U(Nat.add(Q.times2(23n, b), Fi.Keep(t))), Ro.Sign(s)), U32{Fi.Float(s, Nat.add(Q.times2(23n, b), Fi.Keep(t)))}, Ro.float(s, Nat.add(Q.times2(23n, b), Fi.Keep(t)), all.fits(b, t, g))) :
     {_ == U32{Fi.Done(s, b, t)} : U32}
   %Equal.sym(Bool, U32.is_ge(Gr.U(Nat.add(b, Q.halved(23n, Fi.Keep(t)))), 255), Nat.is_le(255n, Nat.add(b, Q.halved(23n, Fi.Keep(t)))), ge.is(Nat.add(b, Q.halved(23n, Fi.Keep(t))), g)) :
@@ -151,7 +136,7 @@ def low(+s: Bool, +b: Nat, +t: Nat, +h: Ne.Fits(26n, t), +l: Li.Le(b, 253n)) -> 
   Equal.cong(Fi.Bits(), U32, w => U32{w}, Fi.Float(s, Nat.add(Q.times2(23n, b), Fi.Keep(t))), Bool.pick(Fi.Bits(), Nat.is_le(255n, Nat.add(b, Q.halved(23n, Fi.Keep(t)))), Fi.Inf(s), Fi.Float(s, Nat.add(Q.times2(23n, b), Fi.Keep(t)))),
     done.if(Nat.is_le(255n, Nat.add(b, Q.halved(23n, Fi.Keep(t)))), s, b, t, h, l, {==}))
 
-def one.more(b: Bool, +a: Nat) -> Li.Le(a, Nat.add(Fi.One(b), a)):
+def one.more(b: Bool, +a: Nat) -> L.Le(a, Nat.add(Fi.One(b), a)):
   match b:
     case True{}:
       K.le.succ(a, a, K.le.refl(a))
@@ -159,11 +144,11 @@ def one.more(b: Bool, +a: Nat) -> Li.Le(a, Nat.add(Fi.One(b), a)):
       K.le.refl(a)
 
 # from the infinity on
-def past(+s: Bool, +b: Nat, +t: Nat, +h: Ne.Fits(26n, t), +l: Li.Le(254n, b), +fb: Ne.Fits(31n, b), +g: Dg.Top(25n, t)) -> {U32{Fi.Inf(s)} == U32{Fi.Done(s, b, t)} : U32}:
-  +one = {(%g : Li.Le(_, Q.halved(23n, Fi.Keep(t))); Dg.halved.mono(23n, Q.half(Q.half(t)), Fi.Keep(t), one.more(Fi.Up(t), Q.half(Q.half(t))))) : Li.Le(1n, Q.halved(23n, Fi.Keep(t)))}
+def past(+s: Bool, +b: Nat, +t: Nat, +h: Ne.Fits(26n, t), +l: L.Le(254n, b), +fb: Ne.Fits(31n, b), +g: Dg.Top(25n, t)) -> {U32{Fi.Inf(s)} == U32{Fi.Done(s, b, t)} : U32}:
+  +one = {(%g : L.Le(_, Q.halved(23n, Fi.Keep(t))); Dg.halved.mono(23n, Q.half(Q.half(t)), Fi.Keep(t), one.more(Fi.Up(t), Q.half(Q.half(t))))) : L.Le(1n, Q.halved(23n, Fi.Keep(t)))}
   %Equal.sym(Bool, U32.is_ge(Gr.U(Nat.add(b, Q.halved(23n, Fi.Keep(t)))), 255), True{}, Nu.ge.yes(Nat.add(b, Q.halved(23n, Fi.Keep(t))), 255n,
       Su.fits.sum(b, Q.halved(23n, Fi.Keep(t)), 31n, fb, N.fits.le(31n, Q.halved(23n, Fi.Keep(t)), 2n, keep.le(t, h), {==})), {==},
-      Li.le([b, Q.halved(23n, Fi.Keep(t))], [Li.Two{Li.E.k{254n}, Li.E.v{0n}}, Li.Two{Li.E.k{1n}, Li.E.v{1n}}], Li.E.k{255n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, (l, (one, Unit{})), {==}))) :
+      L.le([b, Q.halved(23n, Fi.Keep(t))], [L.F{L.C{254n}, L.V{0n}}, L.F{L.C{1n}, L.V{1n}}], L.C{255n}, L.P{L.V{0n}, L.V{1n}}, (l, (one, {==}))))) :
     {U32{Fi.Inf(s)} == U32{Bool.pick(Fi.Bits(), _, Fi.Inf(s), Fi.Float(s, Nat.add(Q.times2(23n, b), Fi.Keep(t))))} : U32}
   {==}
 

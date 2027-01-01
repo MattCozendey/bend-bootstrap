@@ -12,7 +12,7 @@ import ../../Names/impl.bend as Nm
 import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
 import ../../Native/impl.bend as Nt
-import ../../Runtime/proofs/gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./few_names.bend as N
 import ./few_emit.bend as E
 import ./few_select.bend as S
@@ -187,7 +187,7 @@ def trim(+me: Me(), +a: Mask(), +b: Mask(), +e: Cd.Atom, +n: Nat, +ds: Pends(), 
 def push(+f: Cd.Code, +x: Cd.Atom, +c: Cd.Code, -xs: N.Keys(), +m1: Nat, +m2: Nat, hx: F.Atom.only(x, xs), hf: Fit(f, xs, m1), hc: Fit(c, xs, m2)) -> Fit(Cd.Code.push{f, [x], c}, xs, 1n+Nat.add(m1, m2)):
   (f1, f2) = hf
   (c1, c2) = hc
-  (and.i(x, xs, K.P2(F.Code.only(f, xs), F.Code.only(c, xs)), hx, (f1, c1)), L.le.both(F.Code.funs(f), m1, F.Code.funs(c), m2, f2, c2))
+  (and.i(x, xs, K.P2(F.Code.only(f, xs), F.Code.only(c, xs)), hx, (f1, c1)), L.le.sum(F.Code.funs(f), m1, F.Code.funs(c), m2, f2, c2))
 
 def wait.of(o: Nv.Ops, +a: Mask(), +b: Mask(), +f: Cd.Code, +c: Cd.Code, -xs: N.Keys(), +m1: Nat, +m2: Nat, +q: S.Quans(xs), h: Gives(o, xs), hf: Fit(f, xs, m1), hc: Fit(c, xs, m2)) -> Fit(Nv.Code.wait.of(o, a, b, f, c), xs, 1n+Nat.add(m1, m2)):
   match o:
@@ -323,12 +323,12 @@ def fit.le(+c: Cd.Code, -xs: N.Keys(), +m: Nat, +m2: Nat, h: Fit(c, xs, m), g: {
 def mat.fit(-n: Nat, +k: N.Key(), +c: Cd.Code, +d: Cd.Code, -xs: N.Keys(), +m1: Nat, +m2: Nat, hk: N.In(xs, k), h: Fit(c, xs, m1), g: Fit(d, xs, m2)) -> Fit(Cd.Code.mat{Cd.Atom.loc{n}, k, c, d}, xs, Nat.add(m1, m2)):
   (c1, c2) = h
   (d1, d2) = g
-  ((hk, (c1, d1)), L.le.both(F.Code.funs(c), m1, F.Code.funs(d), m2, c2, d2))
+  ((hk, (c1, d1)), L.le.sum(F.Code.funs(c), m1, F.Code.funs(d), m2, c2, d2))
 
 def case.fit(-n: Nat, +k: N.Key(), -r: Nat, +c: Cd.Code, +d: Cd.Code, -xs: N.Keys(), +m1: Nat, +m2: Nat, hk: N.In(xs, k), hf: S.Arm.only(k, xs), h: Fit(c, xs, m1), g: Fit(d, xs, m2)) -> Fit(Cd.Code.case{Cd.Atom.loc{n}, k, r, c, d}, xs, Nat.add(m1, m2)):
   (c1, c2) = h
   (d1, d2) = g
-  ((hk, (hf, (c1, d1))), L.le.both(F.Code.funs(c), m1, F.Code.funs(d), m2, c2, d2))
+  ((hk, (hf, (c1, d1))), L.le.sum(F.Code.funs(c), m1, F.Code.funs(d), m2, c2, d2))
 
 def mat.code(+me: Me(), o: Nv.Mode, +k: N.Key(), +ds: Pends(), +sh: Mask(), +ch: Cd.Code, +sm: Mask(), +cm: Cd.Code, -xs: N.Keys(), +m1: Nat, +m2: Nat, +q: S.Quans(xs), hk: N.In(xs, k), hf: S.Arm.only(k, xs), h: Fit(ch, xs, m1), g: Fit(cm, xs, m2)) ->
   Fit(Nv.Mat.code(me, o, k, ds, sh, ch, sm, cm), xs, Nat.add(m1, m2)):

@@ -7,7 +7,7 @@ import ../../Native/impl.bend as Nt
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
-import ./gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./gc_mem.bend as M
 import ./gc_ensure.bend as En
 import ./gc_need.bend as Nd
@@ -80,7 +80,7 @@ def Reach(+y: Rt.Layout, +lq: Sp.Lim, +k: Nat, +e: Nat, +m: List<&2, Nt.Wd>, +r:
 
 # at the limit there was the room
 def limit.no(+pw: Nat, +g: Nat, +p: Nat, +e: Nat, +end: Nat, +a: Sp.Le(Nat.add(pw, p), Nat.add(g, end)), +b: Sp.Le(1n+end, e), +c: Sp.Le(Nat.add(g, e), p)) -> Sp.Le(1n, 0n):
-  L.lin([pw, g, p, e, end], L.C{1n}, L.C{0n}, [L.F{L.P{L.V{0n}, L.V{2n}}, L.P{L.V{1n}, L.V{4n}}}, L.F{L.P{L.C{1n}, L.V{4n}}, L.V{3n}}, L.F{L.P{L.V{1n}, L.V{3n}}, L.V{2n}}], (a, (b, (c, Unit{}))), {==})
+  L.le([pw, g, p, e, end], [L.F{L.P{L.V{0n}, L.V{2n}}, L.P{L.V{1n}, L.V{4n}}}, L.F{L.P{L.C{1n}, L.V{4n}}, L.V{3n}}, L.F{L.P{L.V{1n}, L.V{3n}}, L.V{2n}}], L.C{1n}, L.C{0n}, (a, (b, (c, {==}))))
 
 def mul.up(+a: Nat, +b: Nat, +pw: Nat, h: Sp.Le(1n+a, b)) -> Sp.Le(Nat.add(pw, Nat.mul(a, pw)), Nat.mul(b, pw)):
   L.le.mul(1n+a, b, pw, h)

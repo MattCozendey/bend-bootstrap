@@ -360,12 +360,6 @@ def filled_step(+ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>, +hw: C
       +h0 : {Lw.Term.within(Bk.Term.Min{a, b}, ks) == True{} : Bool} = (%et : {Lw.Term.within(_, ks) == True{} : Bool}; ht)
       MP.Step.meet{a, a2, b, b2, filled_step(ds, ks, hw, a, a2, pa, K.and.l(Lw.Term.within(a, ks), Lw.Term.within(b, ks), h0)), filled_step(ds, ks, hw, b, b2, pb, K.and.r(Lw.Term.within(a, ks), Lw.Term.within(b, ks), h0)), et, eu}
 
-def step_within(+ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>, hw: Closed(ds, ks), -t: Bk.Term, -u: Bk.Term, p: MP.Step<ds, t, u>, ht: In(t, ks)) -> In(u, ks):
-  within_step(ds, ks, hw, t, u, p, ht)
-
-def step_filled(+ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>, hw: Closed(ds, ks), -t: Bk.Term, -u: Bk.Term, p: MP.Step<ds, t, u>, ht: In(t, ks)) -> MP.Step<Pf.filled(ds, ks), t, u>:
-  filled_step(ds, ks, hw, t, u, p, ht)
-
 # Runs and conversions
 # --------------------
 
@@ -426,12 +420,6 @@ def sealed_in(ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>, +h: {Dw(d
       seal_if(Th.Names.has(ks, k), True{}, k, T, v, rest, ks, {==}, h, g => sealed_in(rest, ks, g))
     case Con{Bk.Def{+k, +T, +v, False{}}, +rest}:
       seal_if(Th.Names.has(ks, k), False{}, k, T, v, rest, ks, {==}, h, g => sealed_in(rest, ks, g))
-
-def closed_sealed(+ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>, hw: Closed(ds, ks)) -> Closed(Se.Sealed(ds), ks):
-  sealed_in(ds, ks, hw)
-
-def run_sealed_within(+ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>, hw: Closed(ds, ks), -t: Bk.Term, -u: Bk.Term, p: MF.Run<Se.Sealed(ds), t, u>, ht: In(t, ks)) -> In(u, ks):
-  within_run(Se.Sealed(ds), ks, sealed_in(ds, ks, hw), t, u, p, ht)
 
 def run_sealed_filled(+ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>, hw: Closed(ds, ks), -t: Bk.Term, -u: Bk.Term, p: MF.Run<Se.Sealed(ds), t, u>, ht: In(t, ks)) -> MF.Run<Se.Sealed(Pf.filled(ds, ks)), t, u>:
   (%Equal.sym(List<&2, Bk.Def>, Se.Sealed(Pf.filled(ds, ks)), Pf.filled(Se.Sealed(ds), ks), Sq.seal_filled(ds, ks)) : MF.Run<_, t, u>; filled_run(Se.Sealed(ds), ks, sealed_in(ds, ks, hw), t, u, p, ht))

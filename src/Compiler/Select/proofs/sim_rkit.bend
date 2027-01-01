@@ -3,23 +3,17 @@
 
 import Base
 import ../../../Shared/proofs/kit.bend as K
-import ../../Code/impl.bend as Cd
-import ../../../Shared/shared.bend as Sd
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
-import ../impl.bend as Sl
 import ../../Runtime/proofs/gc_spec.bend as Gc
-import ../../Runtime/proofs/gc_lin.bend as L
-import ../../Runtime/proofs/gc_heap.bend as Hp
-import ./rel.bend as Re
 import ./sim_spec.bend as Ss
 import ./sim_end.bend as Sn
-import ./sim_tail.bend as Tl
 import ./sim_round.bend as Rd
-import ./sim_words.bend as Wo
 import ./sim_rstart.bend as Rs
 import ./sim_makes.bend as Mk
+import ./sim_tail.bend as Tl
+import ./sim_words.bend as Wo
 
 # Ends
 # ----
@@ -133,6 +127,3 @@ def state.wrong(+bs: List<&2, Fl.Block>, +v: Fl.Val, +fs: List<&2, Fl.Frame>, no
 
 # Words
 # -----
-
-def seventeen(+a: Nat, +w: Nat, +b: Nat, h: Gc.Le(a, w), g: Gc.Le(w, b)) -> Gc.Le(a, Nat.add(17n, b)):
-  L.lin([a, w, b], L.V{0n}, L.P{L.C{17n}, L.V{2n}}, [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{1n}, L.V{2n}}], (h, (g, Unit{})), {==})

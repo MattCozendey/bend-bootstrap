@@ -5,12 +5,13 @@ import Base
 import ../../Code/impl.bend as Cd
 import ../spec.bend as Sp
 import ./kit.bend as K
-import ./lin.bend as Li
+import ../../../Shared/proofs/kit.bend as Kt
+import ../../../Shared/proofs/lin.bend as L
 import ./size.bend as Sz
 
 # w words are at most half of B
 def Hw(-w: Nat, -B: Nat) -> Data:
-  Li.Le(Nat.mul(2n, w), B)
+  L.Le(Nat.mul(2n, w), B)
 
 # s goes to t in one step or more, and holds at most B / 2 words where a block ends
 def KB(-kd: List<&2, Cd.Def>, -s: Cd.Step, -t: Cd.Step, -B: Nat) -> Data:
@@ -49,9 +50,9 @@ def hw.max(+v: Nat, +w: Nat, -B: Nat, hv: Hw(v, B), hw: Hw(w, B)) -> Hw(Nat.max(
   hw.mx(v, w, B, mx(v, w), hv, hw)
 
 def hw.zero(B: Nat) -> Hw(0n, B):
-  Li.le.zero(B)
+  Kt.le.of_zero(B)
 
-def hw.mono(+w: Nat, +B: Nat, +C: Nat, h: Hw(w, B), l: Li.Le(B, C)) -> Hw(w, C):
+def hw.mono(+w: Nat, +B: Nat, +C: Nat, h: Hw(w, B), l: L.Le(B, C)) -> Hw(w, C):
   Sz.le.trans(Nat.mul(2n, w), B, C, h, l)
 
 def kb.pre(+kd: List<&2, Cd.Def>, +a: Cd.Step, -b: Cd.Step, -c: Cd.Step, -B: Nat, p: K.KR(kd, a, b), q: KB(kd, b, c, B)) -> KB(kd, a, c, B):
@@ -63,7 +64,7 @@ def kb.trans(+kd: List<&2, Cd.Def>, +a: Cd.Step, -b: Cd.Step, -c: Cd.Step, -B: N
   (+v, l, g) = q
   (Nat.max(v, w), K.ke.trans(kd, a, b, c, w, v, k, K.ke.kp(kd, b, c, v, l)), hw.max(v, w, B, g, h))
 
-def kb.mono(-kd: List<&2, Cd.Def>, -a: Cd.Step, -c: Cd.Step, +B: Nat, +C: Nat, l: Li.Le(B, C), p: KB(kd, a, c, B)) -> KB(kd, a, c, C):
+def kb.mono(-kd: List<&2, Cd.Def>, -a: Cd.Step, -c: Cd.Step, +B: Nat, +C: Nat, l: L.Le(B, C), p: KB(kd, a, c, B)) -> KB(kd, a, c, C):
   (+w, k, h) = p
   (w, k, hw.mono(w, B, C, h, l))
 
@@ -82,16 +83,16 @@ def kz.pre(+kd: List<&2, Cd.Def>, +a: Cd.Step, -b: Cd.Step, -c: Cd.Step, -B: Nat
   (+v, l, g) = q
   (Nat.max(v, w), K.kp.trans(kd, a, b, c, w, v, K.ke.kp(kd, a, b, w, p), l), hw.max(v, w, B, g, hw))
 
-def mx.l(a: Nat, b: Nat) -> Li.Le(a, Nat.max(a, b)):
+def mx.l(a: Nat, b: Nat) -> L.Le(a, Nat.max(a, b)):
   match a b:
     case 0n _:
-      Li.le.zero(b)
+      Kt.le.of_zero(b)
     case 1n++p 0n:
       Sz.le.refl(1n+p)
     case 1n+p 1n+q:
       mx.l(p, q)
 
-def mx.r(a: Nat, b: Nat) -> Li.Le(b, Nat.max(a, b)):
+def mx.r(a: Nat, b: Nat) -> L.Le(b, Nat.max(a, b)):
   match a b:
     case 0n +b0:
       Sz.le.refl(b0)
@@ -106,16 +107,16 @@ def at.w(p: K.At) -> Nat:
       w
 
 # the end of a block counts
-def add.le(p: K.At, +n: Nat, -t: Cd.Step, -W: Nat, e: {K.At.add(Some{n}, p) == K.At{t, W} : K.At}) -> Li.Le(n, W):
+def add.le(p: K.At, +n: Nat, -t: Cd.Step, -W: Nat, e: {K.At.add(Some{n}, p) == K.At{t, W} : K.At}) -> L.Le(n, W):
   match p:
     case K.At{+s, +v}:
-      %Equal.cong(K.At, Nat, z => at.w(z), K.At{s, Nat.max(v, n)}, K.At{t, W}, e) : Li.Le(n, _)
+      %Equal.cong(K.At, Nat, z => at.w(z), K.At{s, Nat.max(v, n)}, K.At{t, W}, e) : L.Le(n, _)
       mx.r(v, n)
 
-def max.le(p: K.At, +n: Nat, -t: Cd.Step, -W: Nat, e: {K.At.max(n, p) == K.At{t, W} : K.At}) -> Li.Le(at.w(p), W):
+def max.le(p: K.At, +n: Nat, -t: Cd.Step, -W: Nat, e: {K.At.max(n, p) == K.At{t, W} : K.At}) -> L.Le(at.w(p), W):
   match p:
     case K.At{+s, +v}:
-      %Equal.cong(K.At, Nat, z => at.w(z), K.At{s, Nat.max(v, n)}, K.At{t, W}, Equal.trans(K.At, K.At{s, Nat.max(v, n)}, K.At.max(n, K.At{s, v}), K.At{t, W}, Equal.sym(K.At, K.At.max(n, K.At{s, v}), K.At{s, Nat.max(v, n)}, K.at.max.at(n, s, v)), e)) : Li.Le(v, _)
+      %Equal.cong(K.At, Nat, z => at.w(z), K.At{s, Nat.max(v, n)}, K.At{t, W}, Equal.trans(K.At, K.At{s, Nat.max(v, n)}, K.At.max(n, K.At{s, v}), K.At{t, W}, Equal.sym(K.At, K.At.max(n, K.At{s, v}), K.At{s, Nat.max(v, n)}, K.at.max.at(n, s, v)), e)) : L.Le(v, _)
       mx.l(v, n)
 
 def at.eta(p: K.At) -> {p == K.At{K.At.step(p), at.w(p)} : K.At}:
@@ -123,14 +124,14 @@ def at.eta(p: K.At) -> {p == K.At{K.At.step(p), at.w(p)} : K.At}:
     case K.At{_, _}:
       {==}
 
-def on.le(p: K.At, +r: Nat, +kd: List<&2, Cd.Def>, +x: Cd.State, -t: Cd.Step, +W: Nat, +w: Nat, +e1: {K.At.step(p) == Cd.Step.next{x} : Cd.Step}, +e: {K.path.on(p, 1n+r, kd) == K.At{t, W} : K.At}, +ew: {Sp.State.words(kd, x) == Some{w} : Maybe<&2, Nat>}) -> Li.Le(w, W):
+def on.le(p: K.At, +r: Nat, +kd: List<&2, Cd.Def>, +x: Cd.State, -t: Cd.Step, +W: Nat, +w: Nat, +e1: {K.At.step(p) == Cd.Step.next{x} : Cd.Step}, +e: {K.path.on(p, 1n+r, kd) == K.At{t, W} : K.At}, +ew: {Sp.State.words(kd, x) == Some{w} : Maybe<&2, Nat>}) -> L.Le(w, W):
   match p:
     case K.At{+s1, +w0}:
       +q = K.At.add(Some{w}, K.path(r, kd, Cd.State.step(kd, x)))
       +f = {(%ew : {K.At.max(w0, K.At.add(_, K.path(r, kd, Cd.State.step(kd, x)))) == K.At{t, W} : K.At}; (%e1 : {K.At.max(w0, K.path(1n+r, kd, _)) == K.At{t, W} : K.At}; e : {K.At.max(w0, K.path(1n+r, kd, Cd.Step.next{x})) == K.At{t, W} : K.At}) : {K.At.max(w0, q) == K.At{t, W} : K.At}) : {K.At.max(w0, q) == K.At{t, W} : K.At}}
       Sz.le.trans(w, at.w(q), W, add.le(K.path(r, kd, Cd.State.step(kd, x)), w, K.At.step(q), at.w(q), at.eta(q)), max.le(q, w0, t, W, f))
 
-def peak(+n: Nat, +r: Nat, +kd: List<&2, Cd.Def>, +s: Cd.Step, +x: Cd.State, -t: Cd.Step, +W: Nat, +w: Nat, er: {Cd.State.run(n, kd, s) == Cd.Step.next{x} : Cd.Step}, ew: {Sp.State.words(kd, x) == Some{w} : Maybe<&2, Nat>}, e: {K.path(Nat.add(n, 1n+r), kd, s) == K.At{t, W} : K.At}) -> Li.Le(w, W):
+def peak(+n: Nat, +r: Nat, +kd: List<&2, Cd.Def>, +s: Cd.Step, +x: Cd.State, -t: Cd.Step, +W: Nat, +w: Nat, er: {Cd.State.run(n, kd, s) == Cd.Step.next{x} : Cd.Step}, ew: {Sp.State.words(kd, x) == Some{w} : Maybe<&2, Nat>}, e: {K.path(Nat.add(n, 1n+r), kd, s) == K.At{t, W} : K.At}) -> L.Le(w, W):
   on.le(K.path(n, kd, s), r, kd, x, t, W, w, Equal.trans(Cd.Step, K.At.step(K.path(n, kd, s)), Cd.State.run(n, kd, s), Cd.Step.next{x}, K.path.run(n, kd, s), er),
     Equal.trans(K.At, K.path.on(K.path(n, kd, s), 1n+r, kd), K.path(Nat.add(n, 1n+r), kd, s), K.At{t, W}, Equal.sym(K.At, K.path(Nat.add(n, 1n+r), kd, s), K.path.on(K.path(n, kd, s), 1n+r, kd), K.path.add(n, 1n+r, kd, s)), e), ew)
 
@@ -163,7 +164,7 @@ def is_next(t: Cd.Step) -> Bool:
 
 # each state on the way of a path within the bound B
 def at(+n: Nat, +r: Nat, +kd: List<&2, Cd.Def>, +s: Cd.Step, +x: Cd.State, -t: Cd.Step, +W: Nat, +w: Nat, +B: Nat, +j: Nat, +e: {Nat.add(n, 1n+r) == j : Nat}, +ej: {K.path(j, kd, s) == K.At{t, W} : K.At}, hW: Hw(W, B), +er: {Cd.State.run(n, kd, s) == Cd.Step.next{x} : Cd.Step}, +ew: {Sp.State.words(kd, x) == Some{w} : Maybe<&2, Nat>}) -> Hw(w, B):
-  Sz.le.trans(Nat.mul(2n, w), Nat.mul(2n, W), B, Li.lin([w, W], [Li.Hy{2n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.mul{2n, Li.Ex.v{1n}}, {==}, (peak(n, r, kd, s, x, t, W, w, er, ew, (%Equal.sym(Nat, Nat.add(n, 1n+r), j, e) : {K.path(_, kd, s) == K.At{t, W} : K.At}; ej : {K.path(Nat.add(n, 1n+r), kd, s) == K.At{t, W} : K.At})), {==})), hW)
+  Sz.le.trans(Nat.mul(2n, w), Nat.mul(2n, W), B, L.le([w, W], [L.W{2n, L.V{0n}, L.V{1n}}], L.M{2n, L.V{0n}}, L.M{2n, L.V{1n}}, (peak(n, r, kd, s, x, t, W, w, er, ew, (%Equal.sym(Nat, Nat.add(n, 1n+r), j, e) : {K.path(_, kd, s) == K.At{t, W} : K.At}; ej : {K.path(Nat.add(n, 1n+r), kd, s) == K.At{t, W} : K.At})), {==})), hW)
 
 def way.of(+kd: List<&2, Cd.Def>, +s: Cd.Step, +v: Cd.Val, +B: Nat, +W: Nat, +j: Nat, +ej: {K.path(j, kd, s) == K.At{Cd.Step.done{v}, W} : K.At}, hW: Hw(W, B), +n: Nat, +x: Cd.State, +w: Nat, +er: {Cd.State.run(n, kd, s) == Cd.Step.next{x} : Cd.Step}, +ew: {Sp.State.words(kd, x) == Some{w} : Maybe<&2, Nat>}, c: Cn<n, j>) -> Hw(w, B):
   match c:

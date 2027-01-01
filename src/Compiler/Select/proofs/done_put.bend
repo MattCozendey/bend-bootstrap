@@ -12,7 +12,7 @@ import ../../Flow/spec.bend as Fs
 import ../../Runtime/impl.bend as Rt
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
-import ../../Runtime/proofs/gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ../../Runtime/proofs/gc_mem.bend as M
 import ../../Runtime/proofs/gc_num.bend as Nu
 import ../../Runtime/proofs/gc_fits.bend as Ft
@@ -69,7 +69,7 @@ def free.two(+y: Rt.Layout, +fine: Gc.Layout.fine(y), r: Gc.Regs, +new: List<&2,
       (_, (_, (_, (hl, le)))) = far
       +rs = {Gc.Regs{hp, lim, from, to, top, full, end, next} : Gc.Regs}
       %Equal.sym(Nat, Hp.Regs.free(y, rs), Nat.add(Rt.Layout.spare(y), hp), Fr.free.of(y, rs, False{}, Wr.small.no(y, fine, rs, new, old, far))) : Gc.Le(_, Nat.add(end, end))
-      L.lin([Rt.Layout.spare(y), hp, lim, end], L.P{L.V{0n}, L.V{1n}}, L.P{L.V{3n}, L.V{3n}}, [L.F{L.V{1n}, L.P{L.V{0n}, L.V{2n}}}, L.F{L.P{L.V{0n}, L.V{2n}}, L.V{3n}}, L.F{L.P{L.V{0n}, L.V{2n}}, L.V{3n}}], (hl, (le, (le, Unit{}))), {==})
+      L.le([Rt.Layout.spare(y), hp, lim, end], [L.F{L.V{1n}, L.P{L.V{0n}, L.V{2n}}}, L.F{L.P{L.V{0n}, L.V{2n}}, L.V{3n}}, L.F{L.P{L.V{0n}, L.V{2n}}, L.V{3n}}], L.P{L.V{0n}, L.V{1n}}, L.P{L.V{3n}, L.V{3n}}, (hl, (le, (le, {==}))))
 
 def to.near(bs: List<&2, Word(8n)>, +a: Nat, +end: Nat, +two: Gc.Le(a, Nat.add(end, end)), bound: Dl.Bound(bs, a, end)) -> Gc.Le(To(By.len(bs), a), Nat.add(end, end)):
   match bs:
@@ -80,7 +80,7 @@ def to.near(bs: List<&2, Word(8n)>, +a: Nat, +end: Nat, +two: Gc.Le(a, Nat.add(e
 
 # Sums are compared for any numbers: Bend would count up to a large one
 def near.sum(+p: Nat, +end: Nat, +cap: Nat, +ask: Nat, a: Gc.Le(p, Nat.add(end, end)), +b: Gc.Le(end, cap), c: Gc.Le(1n, ask)) -> Gc.Le(1n+p, Nat.add(ask, Nat.add(cap, cap))):
-  L.lin([p, end, cap, ask], L.P{L.C{1n}, L.V{0n}}, L.P{L.V{3n}, L.P{L.V{2n}, L.V{2n}}}, [L.F{L.V{0n}, L.P{L.V{1n}, L.V{1n}}}, L.F{L.V{1n}, L.V{2n}}, L.F{L.V{1n}, L.V{2n}}, L.F{L.C{1n}, L.V{3n}}], (a, (b, (b, (c, Unit{})))), {==})
+  L.le([p, end, cap, ask], [L.F{L.V{0n}, L.P{L.V{1n}, L.V{1n}}}, L.F{L.V{1n}, L.V{2n}}, L.F{L.V{1n}, L.V{2n}}, L.F{L.C{1n}, L.V{3n}}], L.P{L.C{1n}, L.V{0n}}, L.P{L.V{3n}, L.P{L.V{2n}, L.V{2n}}}, (a, (b, (b, (c, {==})))))
 
 def one.le(+k: U32, h: {U32.is_le(1, k) == True{} : Bool}) -> Gc.Le(1n, U32.to_nat(k)):
   Nu.lit.le(1, k, h)
@@ -185,10 +185,10 @@ def put.done(+p0: Nat, +y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max
       +c = To(n, a)
       +fit = Wr.live.fit(y, q, max, r, g, new, old, live)
       +from = {(%Equal.sym(Nat, Hp.Regs.free(y, r), a, free) : Gc.Le(_, c); Db.place.low(n, a)) : Gc.Le(Hp.Regs.free(y, r), c)}
-      +low = {L.fst(Gc.Le(4n, a), Gc.And(Hp.Spots.apart(new, a, 1n), Hp.Spots.apart(old, a, 1n)), Hp.apart.free(y, fine, r, new, old, fit, a, 1n, (%Equal.sym(Nat, Hp.Regs.free(y, r), a, free) : Gc.Le(_, a); K.le.refl(a)))) : Gc.Le(4n, a)}
+      +low = {K.p2.fst(Gc.Le(4n, a), Gc.And(Hp.Spots.apart(new, a, 1n), Hp.Spots.apart(old, a, 1n)), Hp.apart.free(y, fine, r, new, old, fit, a, 1n, (%Equal.sym(Nat, Hp.Regs.free(y, r), a, free) : Gc.Le(_, a); K.le.refl(a)))) : Gc.Le(4n, a)}
       +ap = Hp.apart.free(y, fine, r, new, old, fit, c, 1n, from)
-      +c4 = {L.fst(Gc.Le(4n, c), Gc.And(Hp.Spots.apart(new, c, 1n), Hp.Spots.apart(old, c, 1n)), ap) : Gc.Le(4n, c)}
-      +ab = L.snd(Gc.Le(4n, c), Gc.And(Hp.Spots.apart(new, c, 1n), Hp.Spots.apart(old, c, 1n)), ap)
+      +c4 = {K.p2.fst(Gc.Le(4n, c), Gc.And(Hp.Spots.apart(new, c, 1n), Hp.Spots.apart(old, c, 1n)), ap) : Gc.Le(4n, c)}
+      +ab = K.p2.snd(Gc.Le(4n, c), Gc.And(Hp.Spots.apart(new, c, 1n), Hp.Spots.apart(old, c, 1n)), ap)
       +n2 = Nt.Wds.set(m, c, v)
       +fits = count.fits(y, q, max, r, g, new, old, live, n, a, K.le.trans(1n, 4n, a, {==}, low), lt)
       +k = {Ss.Here{n2, r, g, new, old} : Ss.Here}
@@ -196,5 +196,5 @@ def put.done(+p0: Nat, +y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max
           put.run(p0, Ss.Fix{y, q, max, st, ps}, w, a, By.len(bs), st1, w4, w5, w6, b, tl, Ss.Here{m, r, g, new, old}, k, put.state(Nt.Place.of(n, a), y, q, max, r, g, new, old, live, m, b, v, raw, lt, c4)),
           go.run(p0, Ss.Fix{y, q, max, st, ps}, w, a, By.len(bs), st1, w4, w5, w6, b, tl, k, fits)),
         (Sh.live.in(y, q, max, st, ps, n2, r, g, new, old, live, Ah.flats.put([v], m, c, max, c4, flats)), ((n2, (Gc.Regs.end(r), (g, (Equal.cong(Gc.Regs, Ss.Here, s => Ss.Here{n2, s, g, new, old}, r, Hp.Regs.ended(r, Gc.Regs.end(r)), Dl.ended.self(r)),
-          Ah.put(m, new, old, [v], c, L.fst(Gc.Le(4n, c), Gc.And(Hp.Spots.apart(new, c, 1n), Hp.Spots.apart(old, c, 1n)), ap), L.fst(Hp.Spots.apart(new, c, 1n), Hp.Spots.apart(old, c, 1n), ab), L.snd(Hp.Spots.apart(new, c, 1n), Hp.Spots.apart(old, c, 1n), ab)))))),
+          Ah.put(m, new, old, [v], c, K.p2.fst(Gc.Le(4n, c), Gc.And(Hp.Spots.apart(new, c, 1n), Hp.Spots.apart(old, c, 1n)), ap), K.p2.fst(Hp.Spots.apart(new, c, 1n), Hp.Spots.apart(old, c, 1n), ab), K.p2.snd(Hp.Spots.apart(new, c, 1n), Hp.Spots.apart(old, c, 1n), ab)))))),
           (words, bound.snoc(bs, b, a, Gc.Regs.end(r), (%Db.place.next(n, a) : Gc.Le(_, Gc.Regs.end(r)); lt)))))))

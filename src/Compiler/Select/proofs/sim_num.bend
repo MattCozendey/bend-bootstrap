@@ -10,6 +10,7 @@ import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/num.bend as N
 import ../../../Shared/proofs/numop.bend as Q
 import ../../Native/impl.bend as Nt
+import ../../Native/proofs/calc.bend as Nc
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Sl
 import ../../Runtime/proofs/gc_spec.bend as Gc
@@ -19,17 +20,6 @@ import ./rel.bend as Re
 import ./sim_spec.bend as Ss
 import ./sim_val.bend as Sv
 import ../../../Shared/f32.bend as F32
-
-# The second operand
-# ------------------
-
-# the second operand y is there when the relation or the operation looks at two numbers
-def Second(two: Bool, +y: Nt.Number, +z: Maybe<&2, Nt.Number>) -> Data:
-  match two:
-    case True{}:
-      {z == Some{y} : Maybe<&2, Nt.Number>}
-    case False{}:
-      Unit
 
 # Relations
 # ---------
@@ -87,7 +77,7 @@ def rel.bit(x: Nt.Number, y: Nt.Number, z: Nt.Number, +b: Bool, e: {Nt.Rel.run(N
     case Nt.Number.word{1n+(+i), WCon{+c, +q}} Nt.Number.word{_, _} Nt.Number.word{_, _}:
       e
 
-def rel.maybe(r: Nt.Rel, +x: Nt.Number, +y: Nt.Number, +z: Maybe<&2, Nt.Number>, +b: Bool, second: Second(Nt.Rel.is_two(r), y, z), e: {Nt.Rel.run(r, x, y) == Some{b} : Maybe<&2, Bool>}) ->
+def rel.maybe(r: Nt.Rel, +x: Nt.Number, +y: Nt.Number, +z: Maybe<&2, Nt.Number>, +b: Bool, second: Nc.Second(Nt.Rel.is_two(r), y, z), e: {Nt.Rel.run(r, x, y) == Some{b} : Maybe<&2, Bool>}) ->
   {Nt.Rel.maybe(r, Some{x}, z) == Some{b} : Maybe<&2, Bool>}:
   match r:
     case Nt.Rel.eq{}:
@@ -144,7 +134,11 @@ def number.word(v: Fl.Val, +a: Sv.Ad, h: Ss.T(Maybe.is_some(&2, Nt.Number, Fl.Va
     case Fl.Val.con{+a1, +b1}:
       K.ff({Nt.Wd.number(Sv.Val.word(Fl.Val.con{a1, b1}, a)) == Fl.Val.number(Fl.Val.con{a1, b1}) : Maybe<&2, Nt.Number>}, h)
 
-def second.word(two: Bool, +v: Fl.Val, +a: Sv.Ad, h: Ss.T(Second.ok(two, v))) -> Second(two, Fl.Number.or(Fl.Val.number(v)), Nt.Wd.number(Sv.Val.word(v, a))):
+def number.is(+u: Fl.Val, +i: Sv.Ad, +y: Nt.Number, +e: {Fl.Val.number(u) == Some{y} : Maybe<&2, Nt.Number>}) -> {Nt.Wd.number(Sv.Val.word(u, i)) == Some{y} : Maybe<&2, Nt.Number>}:
+  Equal.trans(Maybe<&2, Nt.Number>, Nt.Wd.number(Sv.Val.word(u, i)), Fl.Val.number(u), Some{y},
+    number.word(u, i, (%Equal.sym(Maybe<&2, Nt.Number>, Fl.Val.number(u), Some{y}, e) : Ss.T(Maybe.is_some(&2, Nt.Number, _)); {==})), e)
+
+def second.word(two: Bool, +v: Fl.Val, +a: Sv.Ad, h: Ss.T(Second.ok(two, v))) -> Nc.Second(two, Fl.Number.or(Fl.Val.number(v)), Nt.Wd.number(Sv.Val.word(v, a))):
   match two:
     case True{}:
       +g = h
@@ -185,155 +179,3 @@ def test.rel(v: Fl.Val, +r: Nt.Rel, +w: Fl.Val, +a: Sv.Ad, +c: Sv.Ad, +b: Bool, 
 
 # Operations
 # ----------
-
-# the same for an operation on one number
-
-def one.flo(two: Bool, -o: F32.Flo, x: Maybe<&2, Word(32n)>, -y: Maybe<&2, Word(32n)>, -z: Maybe<&2, Word(32n)>, +u: Nt.Number, h: {two == False{} : Bool}, e: {Nt.Flo.number(two, o, x, y) == Some{u} : Maybe<&2, Nt.Number>}) -> {Nt.Flo.number(two, o, x, z) == Some{u} : Maybe<&2, Nt.Number>}:
-  match two x:
-    case True{} +x0:
-      K.ft({Nt.Flo.number(True{}, o, x0, z) == Some{u} : Maybe<&2, Nt.Number>}, h)
-    case False{} Some{_}:
-      e
-    case False{} None{}:
-      K.none.some(Nt.Number, {None{} == Some{u} : Maybe<&2, Nt.Number>}, u, e)
-
-def one.prim(p: Nt.Prim, x: Nt.Number, -y: Nt.Number, -z: Nt.Number, +u: Nt.Number, one: {Nt.Prim.is_two(p) == False{} : Bool}, e: {Nt.Prim.run(p, x, y) == Some{u} : Maybe<&2, Nt.Number>}) -> {Nt.Prim.run(p, x, z) == Some{u} : Maybe<&2, Nt.Number>}:
-  match p x:
-    case Nt.Prim.f32{+o} +x0:
-      one.flo(F32.Flo.is_two(o), o, Nt.Number.float(x0), Nt.Number.float(y), Nt.Number.float(z), u, one, e)
-    case Nt.Prim.nat_add{} +x0:
-      K.ft({Nt.Prim.run(Nt.Prim.nat_add{}, x0, z) == Some{u} : Maybe<&2, Nt.Number>}, one)
-    case Nt.Prim.nat_sub{} +x0:
-      K.ft({Nt.Prim.run(Nt.Prim.nat_sub{}, x0, z) == Some{u} : Maybe<&2, Nt.Number>}, one)
-    case Nt.Prim.nat_div{} +x0:
-      K.ft({Nt.Prim.run(Nt.Prim.nat_div{}, x0, z) == Some{u} : Maybe<&2, Nt.Number>}, one)
-    case Nt.Prim.nat_mod{} +x0:
-      K.ft({Nt.Prim.run(Nt.Prim.nat_mod{}, x0, z) == Some{u} : Maybe<&2, Nt.Number>}, one)
-    case Nt.Prim.nat_mul{} +x0:
-      K.ft({Nt.Prim.run(Nt.Prim.nat_mul{}, x0, z) == Some{u} : Maybe<&2, Nt.Number>}, one)
-    case Nt.Prim.u32_add{} +x0:
-      K.ft({Nt.Prim.run(Nt.Prim.u32_add{}, x0, z) == Some{u} : Maybe<&2, Nt.Number>}, one)
-    case Nt.Prim.u32_sub{} +x0:
-      K.ft({Nt.Prim.run(Nt.Prim.u32_sub{}, x0, z) == Some{u} : Maybe<&2, Nt.Number>}, one)
-    case Nt.Prim.u32_mul{} +x0:
-      K.ft({Nt.Prim.run(Nt.Prim.u32_mul{}, x0, z) == Some{u} : Maybe<&2, Nt.Number>}, one)
-    case Nt.Prim.u32_div{} +x0:
-      K.ft({Nt.Prim.run(Nt.Prim.u32_div{}, x0, z) == Some{u} : Maybe<&2, Nt.Number>}, one)
-    case Nt.Prim.u32_mod{} +x0:
-      K.ft({Nt.Prim.run(Nt.Prim.u32_mod{}, x0, z) == Some{u} : Maybe<&2, Nt.Number>}, one)
-    case Nt.Prim.u32_and{} +x0:
-      K.ft({Nt.Prim.run(Nt.Prim.u32_and{}, x0, z) == Some{u} : Maybe<&2, Nt.Number>}, one)
-    case Nt.Prim.u32_or{} +x0:
-      K.ft({Nt.Prim.run(Nt.Prim.u32_or{}, x0, z) == Some{u} : Maybe<&2, Nt.Number>}, one)
-    case Nt.Prim.u32_xor{} +x0:
-      K.ft({Nt.Prim.run(Nt.Prim.u32_xor{}, x0, z) == Some{u} : Maybe<&2, Nt.Number>}, one)
-    case Nt.Prim.u32_shln{} +x0:
-      K.ft({Nt.Prim.run(Nt.Prim.u32_shln{}, x0, z) == Some{u} : Maybe<&2, Nt.Number>}, one)
-    case Nt.Prim.u32_shrn{} +x0:
-      K.ft({Nt.Prim.run(Nt.Prim.u32_shrn{}, x0, z) == Some{u} : Maybe<&2, Nt.Number>}, one)
-    case Nt.Prim.nat_double{} Nt.Number.nat{+i}:
-      e
-    case Nt.Prim.nat_double{} Nt.Number.u32{U32{+q}}:
-      K.none.some(Nt.Number, {Nt.Prim.run(Nt.Prim.nat_double{}, Nt.Number.u32{U32{q}}, z) == Some{u} : Maybe<&2, Nt.Number>}, u, e)
-    case Nt.Prim.nat_double{} Nt.Number.word{+i, +q}:
-      K.none.some(Nt.Number, {Nt.Prim.run(Nt.Prim.nat_double{}, Nt.Number.word{i, q}, z) == Some{u} : Maybe<&2, Nt.Number>}, u, e)
-    case Nt.Prim.nat_pred{} Nt.Number.nat{0n}:
-      K.none.some(Nt.Number, {Nt.Prim.run(Nt.Prim.nat_pred{}, Nt.Number.nat{0n}, z) == Some{u} : Maybe<&2, Nt.Number>}, u, e)
-    case Nt.Prim.nat_pred{} Nt.Number.nat{1n+_}:
-      e
-    case Nt.Prim.nat_pred{} Nt.Number.u32{U32{+q}}:
-      K.none.some(Nt.Number, {Nt.Prim.run(Nt.Prim.nat_pred{}, Nt.Number.u32{U32{q}}, z) == Some{u} : Maybe<&2, Nt.Number>}, u, e)
-    case Nt.Prim.nat_pred{} Nt.Number.word{+i, +q}:
-      K.none.some(Nt.Number, {Nt.Prim.run(Nt.Prim.nat_pred{}, Nt.Number.word{i, q}, z) == Some{u} : Maybe<&2, Nt.Number>}, u, e)
-    case Nt.Prim.u32_not{} Nt.Number.nat{+i}:
-      K.none.some(Nt.Number, {Nt.Prim.run(Nt.Prim.u32_not{}, Nt.Number.nat{i}, z) == Some{u} : Maybe<&2, Nt.Number>}, u, e)
-    case Nt.Prim.u32_not{} Nt.Number.u32{U32{+q}}:
-      e
-    case Nt.Prim.u32_not{} Nt.Number.word{+i, +q}:
-      K.none.some(Nt.Number, {Nt.Prim.run(Nt.Prim.u32_not{}, Nt.Number.word{i, q}, z) == Some{u} : Maybe<&2, Nt.Number>}, u, e)
-    case Nt.Prim.u32_inc{} Nt.Number.nat{+i}:
-      K.none.some(Nt.Number, {Nt.Prim.run(Nt.Prim.u32_inc{}, Nt.Number.nat{i}, z) == Some{u} : Maybe<&2, Nt.Number>}, u, e)
-    case Nt.Prim.u32_inc{} Nt.Number.u32{U32{+q}}:
-      e
-    case Nt.Prim.u32_inc{} Nt.Number.word{+i, +q}:
-      K.none.some(Nt.Number, {Nt.Prim.run(Nt.Prim.u32_inc{}, Nt.Number.word{i, q}, z) == Some{u} : Maybe<&2, Nt.Number>}, u, e)
-    case Nt.Prim.u32_shl{} Nt.Number.nat{+i}:
-      K.none.some(Nt.Number, {Nt.Prim.run(Nt.Prim.u32_shl{}, Nt.Number.nat{i}, z) == Some{u} : Maybe<&2, Nt.Number>}, u, e)
-    case Nt.Prim.u32_shl{} Nt.Number.u32{U32{+q}}:
-      e
-    case Nt.Prim.u32_shl{} Nt.Number.word{+i, +q}:
-      K.none.some(Nt.Number, {Nt.Prim.run(Nt.Prim.u32_shl{}, Nt.Number.word{i, q}, z) == Some{u} : Maybe<&2, Nt.Number>}, u, e)
-    case Nt.Prim.u32_shr{} Nt.Number.nat{+i}:
-      K.none.some(Nt.Number, {Nt.Prim.run(Nt.Prim.u32_shr{}, Nt.Number.nat{i}, z) == Some{u} : Maybe<&2, Nt.Number>}, u, e)
-    case Nt.Prim.u32_shr{} Nt.Number.u32{U32{+q}}:
-      e
-    case Nt.Prim.u32_shr{} Nt.Number.word{+i, +q}:
-      K.none.some(Nt.Number, {Nt.Prim.run(Nt.Prim.u32_shr{}, Nt.Number.word{i, q}, z) == Some{u} : Maybe<&2, Nt.Number>}, u, e)
-    case Nt.Prim.u32_to_nat{} Nt.Number.nat{+i}:
-      K.none.some(Nt.Number, {Nt.Prim.run(Nt.Prim.u32_to_nat{}, Nt.Number.nat{i}, z) == Some{u} : Maybe<&2, Nt.Number>}, u, e)
-    case Nt.Prim.u32_count{+c0} Nt.Number.nat{+i}:
-      K.none.some(Nt.Number, {Nt.Prim.run(Nt.Prim.u32_count{c0}, Nt.Number.nat{i}, z) == Some{u} : Maybe<&2, Nt.Number>}, u, e)
-    case Nt.Prim.u32_to_nat{} Nt.Number.u32{U32{+q}}:
-      e
-    case Nt.Prim.u32_count{+c0} Nt.Number.u32{U32{+q}}:
-      e
-    case Nt.Prim.u32_to_nat{} Nt.Number.word{+i, +q}:
-      K.none.some(Nt.Number, {Nt.Prim.run(Nt.Prim.u32_to_nat{}, Nt.Number.word{i, q}, z) == Some{u} : Maybe<&2, Nt.Number>}, u, e)
-    case Nt.Prim.u32_count{+c0} Nt.Number.word{+i, +q}:
-      K.none.some(Nt.Number, {Nt.Prim.run(Nt.Prim.u32_count{c0}, Nt.Number.word{i, q}, z) == Some{u} : Maybe<&2, Nt.Number>}, u, e)
-    case Nt.Prim.u32_from_nat{} Nt.Number.nat{+i}:
-      e
-    case Nt.Prim.u32_from_nat{} Nt.Number.u32{U32{+q}}:
-      K.none.some(Nt.Number, {Nt.Prim.run(Nt.Prim.u32_from_nat{}, Nt.Number.u32{U32{q}}, z) == Some{u} : Maybe<&2, Nt.Number>}, u, e)
-    case Nt.Prim.u32_from_nat{} Nt.Number.word{+i, +q}:
-      K.none.some(Nt.Number, {Nt.Prim.run(Nt.Prim.u32_from_nat{}, Nt.Number.word{i, q}, z) == Some{u} : Maybe<&2, Nt.Number>}, u, e)
-    case Nt.Prim.u32_fit{+q8} Nt.Number.nat{+i}:
-      K.none.some(Nt.Number, {Nt.Prim.run(Nt.Prim.u32_fit{q8}, Nt.Number.nat{i}, z) == Some{u} : Maybe<&2, Nt.Number>}, u, e)
-    case Nt.Prim.u32_fit{_} Nt.Number.u32{U32{+q}}:
-      e
-    case Nt.Prim.u32_fit{+q8} Nt.Number.word{+i, +q}:
-      K.none.some(Nt.Number, {Nt.Prim.run(Nt.Prim.u32_fit{q8}, Nt.Number.word{i, q}, z) == Some{u} : Maybe<&2, Nt.Number>}, u, e)
-    case Nt.Prim.word_u32{+q8} Nt.Number.nat{+i}:
-      K.none.some(Nt.Number, {Nt.Prim.run(Nt.Prim.word_u32{q8}, Nt.Number.nat{i}, z) == Some{u} : Maybe<&2, Nt.Number>}, u, e)
-    case Nt.Prim.word_u32{+q8} Nt.Number.u32{U32{+q}}:
-      K.none.some(Nt.Number, {Nt.Prim.run(Nt.Prim.word_u32{q8}, Nt.Number.u32{U32{q}}, z) == Some{u} : Maybe<&2, Nt.Number>}, u, e)
-    case Nt.Prim.word_u32{_} Nt.Number.word{+i, +q}:
-      e
-    case Nt.Prim.word_nat{+m} Nt.Number.nat{+i}:
-      K.none.some(Nt.Number, {Nt.Prim.run(Nt.Prim.word_nat{m}, Nt.Number.nat{i}, z) == Some{u} : Maybe<&2, Nt.Number>}, u, e)
-    case Nt.Prim.word_nat{+m} Nt.Number.u32{U32{+q}}:
-      K.none.some(Nt.Number, {Nt.Prim.run(Nt.Prim.word_nat{m}, Nt.Number.u32{U32{q}}, z) == Some{u} : Maybe<&2, Nt.Number>}, u, e)
-    case Nt.Prim.word_nat{+m} Nt.Number.word{+i, +q}:
-      e
-    case Nt.Prim.u32_word{} Nt.Number.nat{+i}:
-      K.none.some(Nt.Number, {Nt.Prim.run(Nt.Prim.u32_word{}, Nt.Number.nat{i}, z) == Some{u} : Maybe<&2, Nt.Number>}, u, e)
-    case Nt.Prim.u32_word{} Nt.Number.u32{U32{+q}}:
-      e
-    case Nt.Prim.u32_word{} Nt.Number.word{+i, +q}:
-      K.none.some(Nt.Number, {Nt.Prim.run(Nt.Prim.u32_word{}, Nt.Number.word{i, q}, z) == Some{u} : Maybe<&2, Nt.Number>}, u, e)
-    case Nt.Prim.word_tail{+m} Nt.Number.nat{+i}:
-      K.none.some(Nt.Number, {Nt.Prim.run(Nt.Prim.word_tail{m}, Nt.Number.nat{i}, z) == Some{u} : Maybe<&2, Nt.Number>}, u, e)
-    case Nt.Prim.word_tail{+m} Nt.Number.u32{U32{+q}}:
-      K.none.some(Nt.Number, {Nt.Prim.run(Nt.Prim.word_tail{m}, Nt.Number.u32{U32{q}}, z) == Some{u} : Maybe<&2, Nt.Number>}, u, e)
-    case Nt.Prim.word_tail{+m} Nt.Number.word{0n, +q}:
-      K.none.some(Nt.Number, {Nt.Prim.run(Nt.Prim.word_tail{m}, Nt.Number.word{0n, q}, z) == Some{u} : Maybe<&2, Nt.Number>}, u, e)
-    case Nt.Prim.word_tail{+m} Nt.Number.word{1n+_, WCon{_, _}}:
-      e
-
-def map.some(-m: Maybe<&2, Nt.Number>, -u: Nt.Number, e: {m == Some{u} : Maybe<&2, Nt.Number>}) -> {Maybe.map(&2, Nt.Number, Nt.Wd, r => Nt.Number.wd(r), m) == Some{Nt.Number.wd(u)} : Maybe<&2, Nt.Wd>}:
-  %Equal.sym(Maybe<&2, Nt.Number>, m, Some{u}, e) : {Maybe.map(&2, Nt.Number, Nt.Wd, r => Nt.Number.wd(r), _) == Some{Nt.Number.wd(u)} : Maybe<&2, Nt.Wd>}
-  {==}
-
-def prim.if(two: Bool, +p: Nt.Prim, +x: Nt.Number, +y: Nt.Number, +z: Maybe<&2, Nt.Number>, +u: Nt.Number, t: {Nt.Prim.is_two(p) == two : Bool}, second: Second(two, y, z), e: {Nt.Prim.run(p, x, y) == Some{u} : Maybe<&2, Nt.Number>}) ->
-  {Maybe.bind(&2, Nt.Number, Nt.Wd, Nt.Number.second(two, x, z), b => Maybe.map(&2, Nt.Number, Nt.Wd, r => Nt.Number.wd(r), Nt.Prim.run(p, x, b))) == Some{Nt.Number.wd(u)} : Maybe<&2, Nt.Wd>}:
-  match two:
-    case True{}:
-      %Equal.sym(Maybe<&2, Nt.Number>, z, Some{y}, second) : {Maybe.bind(&2, Nt.Number, Nt.Wd, _, b => Maybe.map(&2, Nt.Number, Nt.Wd, r => Nt.Number.wd(r), Nt.Prim.run(p, x, b))) == Some{Nt.Number.wd(u)} : Maybe<&2, Nt.Wd>}
-      map.some(Nt.Prim.run(p, x, y), u, e)
-    case False{}:
-      map.some(Nt.Prim.run(p, x, x), u, one.prim(p, x, y, x, u, t, e))
-
-# the operation p on numbers that words hold
-def prim.maybe(+p: Nt.Prim, +x: Nt.Number, +y: Nt.Number, +z: Maybe<&2, Nt.Number>, +u: Nt.Number, second: Second(Nt.Prim.is_two(p), y, z), e: {Nt.Prim.run(p, x, y) == Some{u} : Maybe<&2, Nt.Number>}) ->
-  {Nt.Prim.maybe(p, Some{x}, z) == Some{Nt.Number.wd(u)} : Maybe<&2, Nt.Wd>}:
-  prim.if(Nt.Prim.is_two(p), p, x, y, z, u, {==}, second, e)

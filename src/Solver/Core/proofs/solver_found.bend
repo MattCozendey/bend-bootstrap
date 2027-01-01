@@ -8,7 +8,6 @@ import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../solver_contract/spec.bend as Contract
 import ../../spec.bend as D
-import ../laws.bend as L
 import ../rest.bend as Y
 import ../solver_laws.bend as Sl
 import ../solver.bend as V
@@ -16,7 +15,6 @@ import ../solver_spec.bend as Sp
 import ../shelf.bend as Sh
 import ./solver_every.bend as Se
 import ./solver_check.bend as Ck
-import ./part_known.bend as Pk
 import ./solver_part.bend as Pt
 import ./fails_known.bend as Fk
 import ./keep_parts.bend as Kp
@@ -345,16 +343,6 @@ def keep_named(ds: List<&2, Bk.Def>, +ks: Names(), +j: Name(), +hk: Has(ks, j), 
       h
     case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
       keep_step(Sd.Name.is_eq(k, j), k, T, v, o, rest, ks, j, {==}, hk, h, a => keep_named(rest, ks, j, hk, a))
-
-type SomeDef<-m: Maybe<Bk.Def>> is Data:
-  SomeDef{d: Bk.Def, e: {m == Some{d} : Maybe<Bk.Def>}}
-
-def some_def(m: Maybe<Bk.Def>, h: {Maybe.is_some(&1, Bk.Def, m) == True{} : Bool}) -> SomeDef<m>:
-  match m:
-    case None{}:
-      K.ff(SomeDef<None{}>, h)
-    case Some{+d}:
-      SomeDef{d, {==}}
 
 # a def of the core that stays is proven
 def kept_if(b: Bool, +ds: List<&2, Bk.Def>, +i: Nat, +k: Name(), +n: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +r: List<&2, Bk.Def>,

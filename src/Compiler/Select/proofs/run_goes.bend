@@ -12,7 +12,7 @@ import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
-import ../../Runtime/proofs/gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./sim_spec.bend as Ss
 import ./sim_good.bend as Sg
 import ./sim_round.bend as Rd
@@ -162,8 +162,7 @@ def asks(x: Ss.Fix, +w: Nat, lim: Lim.room(x, w), +c: Ss.Call, few: Gc.Le(Load(c
 def goes.up(+x: Ss.Fix, +e: Fl.Step, +n: Nat, +p: Nat, +u: Nat, +u2: Nat, +r: Nt.Res, +less: Gc.Lt(u2, u), +le: Gc.Le(n, Nat.add(3n, p)), h: Goes(x, e, p, u2, r)) -> Goes(x, e, n, u, r):
   match h:
     case Inl{Tuple{more, few}}:
-      Inl{(more, K.le.lt(n, Bound(x, u, e), L.lin([n, p, u, u2, Last(x, e)], L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.V{2n}, L.P{L.V{2n}, L.V{2n}}}, L.V{4n}}, [L.F{L.V{0n}, L.P{L.C{3n}, L.V{1n}}}, L.F{L.P{L.C{1n}, L.V{1n}}, L.P{L.P{L.V{3n}, L.P{L.V{3n}, L.V{3n}}}, L.V{4n}}}, L.F{L.P{L.C{1n}, L.V{3n}}, L.V{2n}}, L.F{L.P{L.C{1n}, L.V{3n}}, L.V{2n}}, L.F{L.P{L.C{1n}, L.V{3n}}, L.V{2n}}],
-        (le, (K.lt.le(p, Bound(x, u2, e), few), (K.lt.le(u2, u, less), (K.lt.le(u2, u, less), (K.lt.le(u2, u, less), Unit{}))))), {==})))}
+      Inl{(more, K.le.lt(n, Bound(x, u, e), L.le([n, p, u, u2, Last(x, e)], [L.F{L.V{0n}, L.P{L.C{3n}, L.V{1n}}}, L.F{L.P{L.C{1n}, L.V{1n}}, L.P{L.P{L.V{3n}, L.P{L.V{3n}, L.V{3n}}}, L.V{4n}}}, L.F{L.P{L.C{1n}, L.V{3n}}, L.V{2n}}, L.F{L.P{L.C{1n}, L.V{3n}}, L.V{2n}}, L.F{L.P{L.C{1n}, L.V{3n}}, L.V{2n}}], L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.V{2n}, L.P{L.V{2n}, L.V{2n}}}, L.V{4n}}, (le, (K.lt.le(p, Bound(x, u2, e), few), (K.lt.le(u2, u, less), (K.lt.le(u2, u, less), (K.lt.le(u2, u, less), {==}))))))))}
     case Inr{g}:
       Inr{g}
 
@@ -194,10 +193,10 @@ def next.not(e: Fl.Step, h: {Rs.Over.is(e) == True{} : Bool}) -> {Rf.is_next(e) 
 
 def less.next(+c: Ss.Call, +d: Ss.Call, +m: Nat, +i: Nat, +j: Nat, q: {m == Nat.add(i, 1n+j) : Nat}) -> Gc.Lt(Need(d, j), Need(c, m)):
   %Equal.sym(Nat, m, Nat.add(i, 1n+j), q) : Gc.Lt(Need(d, j), Need(c, _))
-  K.le.lt(Need(d, j), Need(c, Nat.add(i, 1n+j)), L.lin([Rd.Call.rank(c), Rd.Call.rank(d), i, j], L.P{L.C{1n}, L.P{L.V{1n}, L.P{L.V{3n}, L.P{L.V{3n}, L.V{3n}}}}}, L.P{L.V{0n}, L.P{L.P{L.V{2n}, L.P{L.C{1n}, L.V{3n}}}, L.P{L.P{L.V{2n}, L.P{L.C{1n}, L.V{3n}}}, L.P{L.V{2n}, L.P{L.C{1n}, L.V{3n}}}}}}, [L.F{L.V{1n}, L.C{2n}}], (rank.two(d), Unit{}), {==}))
+  K.le.lt(Need(d, j), Need(c, Nat.add(i, 1n+j)), L.le([Rd.Call.rank(c), Rd.Call.rank(d), i, j], [L.F{L.V{1n}, L.C{2n}}], L.P{L.C{1n}, L.P{L.V{1n}, L.P{L.V{3n}, L.P{L.V{3n}, L.V{3n}}}}}, L.P{L.V{0n}, L.P{L.P{L.V{2n}, L.P{L.C{1n}, L.V{3n}}}, L.P{L.P{L.V{2n}, L.P{L.C{1n}, L.V{3n}}}, L.P{L.V{2n}, L.P{L.C{1n}, L.V{3n}}}}}}, (rank.two(d), {==})))
 
 def few.next(+w: Nat, +d: Ss.Call, +s: Nat, le: Gc.Le(Rd.Call.words(d), 2n+s), g: Gc.Le(s, w)) -> Gc.Le(Load(d), Nat.add(36n, w)):
-  L.lin([Rd.Call.words(d), Nat.mul(Rd.Call.rank(d), 17n), s, w], L.P{L.V{0n}, L.V{1n}}, L.P{L.C{36n}, L.V{3n}}, [L.F{L.V{0n}, L.P{L.C{2n}, L.V{2n}}}, L.F{L.V{2n}, L.V{3n}}, L.F{L.V{1n}, L.C{34n}}], (le, (g, (mul.le(Rd.Call.rank(d), 2n, rank.two(d)), Unit{}))), {==})
+  L.le([Rd.Call.words(d), Nat.mul(Rd.Call.rank(d), 17n), s, w], [L.F{L.V{0n}, L.P{L.C{2n}, L.V{2n}}}, L.F{L.V{2n}, L.V{3n}}, L.F{L.V{1n}, L.C{34n}}], L.P{L.V{0n}, L.V{1n}}, L.P{L.C{36n}, L.V{3n}}, (le, (g, (mul.le(Rd.Call.rank(d), 2n, rank.two(d)), {==}))))
 
 # the words of the state s on the way to e, and of the rest
 def rest.of(+j: Nat, +bs: List<&2, Fl.Block>, +s: Fl.State, +a: Nat, +w: Nat, +le: Gc.Le(a, w), h: Rf.Within(a, j, bs, s)) -> Rf.Within(w, j, bs, s):
@@ -231,11 +230,10 @@ def goes.next(+x: Ss.Fix, +w: Nat, +c: Ss.Call, +m: Nat, +n: Nat, +r: Nt.Res, h:
 # --------------------
 
 def less.pass(+c: Ss.Call, +d: Ss.Call, +m: Nat, lt: Gc.Lt(Rd.Call.rank(d), Rd.Call.rank(c))) -> Gc.Lt(Need(d, m), Need(c, m)):
-  K.le.lt(Need(d, m), Need(c, m), L.lin([Rd.Call.rank(c), Rd.Call.rank(d), m], L.P{L.C{1n}, L.P{L.V{1n}, L.P{L.V{2n}, L.P{L.V{2n}, L.V{2n}}}}}, L.P{L.V{0n}, L.P{L.V{2n}, L.P{L.V{2n}, L.V{2n}}}}, [L.F{L.P{L.C{1n}, L.V{1n}}, L.V{0n}}], (K.lt.le(Rd.Call.rank(d), Rd.Call.rank(c), lt), Unit{}), {==}))
+  K.le.lt(Need(d, m), Need(c, m), L.le([Rd.Call.rank(c), Rd.Call.rank(d), m], [L.F{L.P{L.C{1n}, L.V{1n}}, L.V{0n}}], L.P{L.C{1n}, L.P{L.V{1n}, L.P{L.V{2n}, L.P{L.V{2n}, L.V{2n}}}}}, L.P{L.V{0n}, L.P{L.V{2n}, L.P{L.V{2n}, L.V{2n}}}}, (K.lt.le(Rd.Call.rank(d), Rd.Call.rank(c), lt), {==})))
 
 def few.pass(+w: Nat, +c: Ss.Call, +d: Ss.Call, lt: Gc.Lt(Rd.Call.rank(d), Rd.Call.rank(c)), le: Gc.Le(Rd.Call.words(d), Nat.add(17n, Rd.Call.words(c))), few: Gc.Le(Load(c), Nat.add(36n, w))) -> Gc.Le(Load(d), Nat.add(36n, w)):
-  L.lin([Rd.Call.words(d), Nat.mul(Rd.Call.rank(d), 17n), Rd.Call.words(c), Nat.mul(Rd.Call.rank(c), 17n), w], L.P{L.V{0n}, L.V{1n}}, L.P{L.C{36n}, L.V{4n}}, [L.F{L.V{0n}, L.P{L.C{17n}, L.V{2n}}}, L.F{L.P{L.C{17n}, L.V{1n}}, L.V{3n}}, L.F{L.P{L.V{2n}, L.V{3n}}, L.P{L.C{36n}, L.V{4n}}}],
-    (le, (mul.lt(Rd.Call.rank(d), Rd.Call.rank(c), lt), (few, Unit{}))), {==})
+  L.le([Rd.Call.words(d), Nat.mul(Rd.Call.rank(d), 17n), Rd.Call.words(c), Nat.mul(Rd.Call.rank(c), 17n), w], [L.F{L.V{0n}, L.P{L.C{17n}, L.V{2n}}}, L.F{L.P{L.C{17n}, L.V{1n}}, L.V{3n}}, L.F{L.P{L.V{2n}, L.V{3n}}, L.P{L.C{36n}, L.V{4n}}}], L.P{L.V{0n}, L.V{1n}}, L.P{L.C{36n}, L.V{4n}}, (le, (mul.lt(Rd.Call.rank(d), Rd.Call.rank(c), lt), (few, {==}))))
 
 def goes.pass(+x: Ss.Fix, +w: Nat, +c: Ss.Call, +m: Nat, +n: Nat, +r: Nt.Res, h: Rd.Round.pass(x, 3n, n, c, r), +over: {Rs.Over.is(Fl.State.run(m, Ss.Fix.bs(x), Ss.Call.step(Ss.Fix.bs(x), c))) == True{} : Bool}, +ww: Gc.Le(Fs.Run.words(m, Ss.Fix.bs(x), Ss.Call.step(Ss.Fix.bs(x), c)), w), +few: Gc.Le(Load(c), Nat.add(36n, w)), ih: @+d: Ss.Call -> @+j: Nat -> @+p: Nat -> @+o2: Ss.Go -> @+ws2: List<&2, Nt.Wd> -> @+h2: Ss.Here -> Gc.Lt(Need(d, j), Need(c, m)) -> {Rs.Over.is(Fl.State.run(j, Ss.Fix.bs(x), Ss.Call.step(Ss.Fix.bs(x), d))) == True{} : Bool} -> Gc.Le(Fs.Run.words(j, Ss.Fix.bs(x), Ss.Call.step(Ss.Fix.bs(x), d)), w) -> Gc.Le(Load(d), Nat.add(36n, w)) -> Ss.T(Ss.Call.is_good(d)) -> Ss.Here.tight(x, h2) -> Ss.Here.all(h2, Ss.Call.trees(d), ws2) -> {Ss.Go.fn(o2) == Some{Ss.Call.fn(d)} : Maybe<&2, Nt.Fn>} -> Ss.T(Ss.Go.suits(o2, d)) -> Goes(x, Fl.State.run(j, Ss.Fix.bs(x), Ss.Call.step(Ss.Fix.bs(x), d)), p, Need(d, j), Ss.Go.run(p, o2, ws2, Ss.Here.state(h2), Ss.Fix.fs(x)))) -> Goes(x, Fl.State.run(m, Ss.Fix.bs(x), Ss.Call.step(Ss.Fix.bs(x), c)), n, Need(c, m), r):
   match h:
@@ -250,13 +248,13 @@ def goes.pass(+x: Ss.Fix, +w: Nat, +c: Ss.Call, +m: Nat, +n: Nat, +r: Nt.Res, h:
 def last.more(+x: Ss.Fix, +u: Nat, e: Fl.Step) -> Gc.Le(Nat.add(3n, Gc.Steps(Ss.Fix.max(x))), Bound(x, u, e)):
   match e:
     case Fl.Step.done{+v}:
-      L.lin([u, Nat.add(3n, Gc.Steps(Ss.Fix.max(x))), Ds.Done.steps(Ss.Fix.max(x), v)], L.V{1n}, L.P{L.P{L.V{0n}, L.P{L.V{0n}, L.V{0n}}}, L.P{L.V{1n}, L.V{2n}}}, Nil{}, Unit{}, {==})
+      L.le([u, Nat.add(3n, Gc.Steps(Ss.Fix.max(x))), Ds.Done.steps(Ss.Fix.max(x), v)], Nil{}, L.V{1n}, L.P{L.P{L.V{0n}, L.P{L.V{0n}, L.V{0n}}}, L.P{L.V{1n}, L.V{2n}}}, {==})
     case Fl.Step.next{_}:
-      L.lin([u, Nat.add(3n, Gc.Steps(Ss.Fix.max(x)))], L.V{1n}, L.P{L.P{L.V{0n}, L.P{L.V{0n}, L.V{0n}}}, L.V{1n}}, Nil{}, Unit{}, {==})
+      L.le([u, Nat.add(3n, Gc.Steps(Ss.Fix.max(x)))], Nil{}, L.V{1n}, L.P{L.P{L.V{0n}, L.P{L.V{0n}, L.V{0n}}}, L.V{1n}}, {==})
     case Fl.Step.stuck{}:
-      L.lin([u, Nat.add(3n, Gc.Steps(Ss.Fix.max(x)))], L.V{1n}, L.P{L.P{L.V{0n}, L.P{L.V{0n}, L.V{0n}}}, L.V{1n}}, Nil{}, Unit{}, {==})
+      L.le([u, Nat.add(3n, Gc.Steps(Ss.Fix.max(x)))], Nil{}, L.V{1n}, L.P{L.P{L.V{0n}, L.P{L.V{0n}, L.V{0n}}}, L.V{1n}}, {==})
     case Fl.Step.wrong{}:
-      L.lin([u, Nat.add(3n, Gc.Steps(Ss.Fix.max(x)))], L.V{1n}, L.P{L.P{L.V{0n}, L.P{L.V{0n}, L.V{0n}}}, L.V{1n}}, Nil{}, Unit{}, {==})
+      L.le([u, Nat.add(3n, Gc.Steps(Ss.Fix.max(x)))], Nil{}, L.V{1n}, L.P{L.P{L.V{0n}, L.P{L.V{0n}, L.V{0n}}}, L.V{1n}}, {==})
 
 # Flow cannot end in two ways
 def same.end(+x: Ss.Fix, +m: Nat, +i: Nat, +t: Fl.Step, +u: Fl.Step, +e: {Fl.State.run(i, Ss.Fix.bs(x), t) == u : Fl.Step}, no: {Rf.is_next(u) == False{} : Bool}, over: {Rs.Over.is(Fl.State.run(m, Ss.Fix.bs(x), t)) == True{} : Bool}) -> {Fl.State.run(m, Ss.Fix.bs(x), t) == u : Fl.Step}:
@@ -309,7 +307,7 @@ def goes.round(+x: Ss.Fix, +w: Nat, +lim: Lim.room(x, w), +c: Ss.Call, +m: Nat, 
       goes.pass(x, w, c, m, n, r, g, over, ww, few, ih)
 
 def last.done(+x: Ss.Fix, +u: Nat, +v: Fl.Val) -> Gc.Le(Ds.Done.steps(Ss.Fix.max(x), v), Bound(x, u, Fl.Step.done{v})):
-  L.lin([u, Nat.add(3n, Gc.Steps(Ss.Fix.max(x))), Ds.Done.steps(Ss.Fix.max(x), v)], L.V{2n}, L.P{L.P{L.V{0n}, L.P{L.V{0n}, L.V{0n}}}, L.P{L.V{1n}, L.V{2n}}}, Nil{}, Unit{}, {==})
+  L.le([u, Nat.add(3n, Gc.Steps(Ss.Fix.max(x))), Ds.Done.steps(Ss.Fix.max(x), v)], Nil{}, L.V{2n}, L.P{L.P{L.V{0n}, L.P{L.V{0n}, L.V{0n}}}, L.P{L.V{1n}, L.V{2n}}}, {==})
 
 def last.of(+x: Ss.Fix, +n: Nat, +u: Nat, +v: Fl.Val, +r: Nt.Res, h: Gc.Alt(Ss.Ends.more(Ds.Done.steps(Ss.Fix.max(x), v), n, r), Gc.Alt(Ds.Ends.full(x, r), Ds.Ended(x, Fs.Val.turn(v), r)))) -> Goes(x, Fl.Step.done{v}, n, u, r):
   match h:

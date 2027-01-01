@@ -1,7 +1,7 @@
 import Base
 import ../../../../../Shared/proofs/kit.bend as K
 import ../../../../../Shared/proofs/u32.bend as U
-import ../../../../Naive/proofs/lin.bend as Li
+import ../../../../../Shared/proofs/lin.bend as Li
 import ../../../../../Spirv/impl.bend as Sv
 import ../../../../../Spirv/shared/memory.bend as Mm
 import ../../../../../Spirv/shared/lane.bend as Ln

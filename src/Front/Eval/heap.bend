@@ -47,11 +47,6 @@ def Heap.put(h: Heap, a: U32, c: Cell) -> Heap:
     case Heap{cs, n, ln, mk}:
       Heap{T.Tab.put(Cell, cs, a, c), n, ln, mk}
 
-def Heap.freeze(h: Heap) -> Heap:
-  match h:
-    case Heap{cs, +n, _, _}:
-      Heap{cs, n, T.Tip{}, n}
-
 def Heap.is_frozen(h: Heap, a: U32) -> Bool:
   match h:
     case Heap{_, _, _, mk}:

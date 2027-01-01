@@ -7,7 +7,8 @@ import ../../Names/proof.bend as Np
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Naive/spec.bend as Sp
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/kit.bend as Kt
+import ../../../Shared/proofs/lin.bend as L
 import ../../Naive/proofs/nodes.bend as N
 import ../../Flow/impl.bend as Fl
 import ../../Face/impl.bend as Fc
@@ -112,7 +113,7 @@ def enter.at(+c: Cd.Code, +k: List<&2, Word(8n)>, +p: Dr.Sym, +fs: List<&2, Dr.F
   St.ok.use(Dr.Run.args{k, p}, fs, t, o, x, env, r, n, R.Right(Dr.St.enter(Dr.St{Dr.Run.args{k, p}, fs, t, o}, c, [p]), x, env), h,
     tb => _ => w => _ => tk => pl => (r, (n, Cs.enter.ok(Dr.Run.args{k, p}, c, [p], fs, t, o, x, env, r, n, tb, gs, a, Sy.one(xs), Sy.syms.one(p, R.Cx.defs(x), r, xs, b), coded.at(R.Cx.defs(x), k, c, xs, gs, R.Cx.at(x, n), k0, q), w,
       Wo.held.by(x, n, 2n, R.Hands(xs, gs), 4n, R.Gives(Sy.one(xs), gs), m,
-        Li.lin([Wo.all(Sy.one(xs)), Wo.one(xs), Sp.Frames.words(gs)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}], Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Ex.k{2n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.k{4n}}, {==}, (Wo.all.one(xs), {==}))),
+        L.le([Wo.all(Sy.one(xs)), Wo.one(xs), Sp.Frames.words(gs)], [L.F{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}], L.P{L.P{L.V{0n}, L.V{2n}}, L.C{2n}}, L.P{L.P{L.V{1n}, L.V{2n}}, L.C{4n}}, (Wo.all.one(xs), {==}))),
       tk, pl))))
 
 def inline.ok(m: Maybe<&2, Cd.Code>, +k: List<&2, Word(8n)>, +p: Dr.Sym, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, h: R.StOk(Dr.St{Dr.Run.args{k, p}, fs, t, o}, x, env, r, n), +xs: Cd.Val, +gs: List<&2, Cd.Frame>,
@@ -313,9 +314,7 @@ def part.ok(+k: List<&2, Word(8n)>, +p: Dr.Sym, +fs: List<&2, Dr.Fr>, +t: Dr.Tab
         gs, T.frs.grow(kd, r, r2, g, fs, R.Cx.frames(x), gs, a), w, Co.next.den(t, x, env, r, tb, w), v, T.sym.grow(kd, r, r2, g, y, v, c),
         Equal.trans(Cd.Step, R.Cx.at(x, n), Cd.Step.call(Cd.Def.find(kd, k), Cd.Val.append(ys, N.ar(d, v, Cd.Val.nil{})), gs), Cd.Step.app(kd, d, w, v, gs), e, Equal.sym(Cd.Step, Cd.Step.app(kd, d, w, v, gs), Cd.Step.call(Cd.Def.find(kd, k), Cd.Val.append(ys, N.ar(d, v, Cd.Val.nil{})), gs), app.part(d, kd, k, ys, v, gs))),
         went, Wo.held.by(x, n, 2n, R.Hands(xs, gs), 0n, Nat.add(Nat.add(Wo.one(w), Wo.one(v)), Sp.Frames.words(gs)), m,
-          Li.lin([Wo.one(w), Wo.one(v), Sp.Frames.words(gs), Wo.one(xs)], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{3n}}],
-            Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Ex.k{2n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}, Li.Ex.k{0n}}, {==},
-            ((%Equal.sym(Cd.Val, xs, Cd.Val.append(ys, N.ar(d, v, Cd.Val.nil{})), q) : Ki.Le(2n+Nat.add(Wo.in(ys), Wo.one(v)), Wo.one(_)); Wo.snoc.ge(ys, pr, d, v)), {==}))),
+          L.le([Wo.one(w), Wo.one(v), Sp.Frames.words(gs), Wo.one(xs)], [L.F{L.P{L.C{2n}, L.P{L.V{0n}, L.V{1n}}}, L.V{3n}}], L.P{L.P{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.C{2n}}, L.P{L.P{L.V{3n}, L.V{2n}}, L.C{0n}}, ((%Equal.sym(Cd.Val, xs, Cd.Val.append(ys, N.ar(d, v, Cd.Val.nil{})), q) : Ki.Le(2n+Nat.add(Wo.in(ys), Wo.one(v)), Wo.one(_)); Wo.snoc.ge(ys, pr, d, v)), {==}))),
         St.tasks.grow(St.tasks(o), r, r2, g, tk), pl)))))
 
 def some.ok(+cx: Dr.Ctx, +il: Bool, few: Bool, +e: Bool, +bd: Maybe<&2, Fc.Body>, +k: List<&2, Word(8n)>, +p: Dr.Sym, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{Dr.Run.args{k, p}, fs, t, o}, x, env, r, n), +xs: Cd.Val,
@@ -359,7 +358,7 @@ def all.ok(+cx: Dr.Ctx, +ss: List<&2, Dr.Sym>, +i: Fc.Info, +bd: Maybe<&2, Fc.Bo
   +f = Sp.Frames.words(gs)
   or.ok(Dr.St.arith(Dr.Arith.unless(Dr.Mode.stays(o), ar), ss, st), u => Dr.Act.or(Dr.St.small(Dr.Body.slow(ar, bd, d => Dr.Ctx.runs(cx, Dr.Info.chain(Some{i}), d), u => Dr.Syms.have_num(Fc.Info.args(Some{i}), ss, t)), Dr.Mode.stays(o), k, p, st), u => Dr.St.self(Dr.Ctx.loop(cx, k, ds, ss, t), st, ss, k)), x, env,
     unless.ok(Dr.Mode.stays(o), ar, ss, st, x, env, Ca.arith.ok(ar, ss, Dr.Run.args{k, p}, fs, t, o, x, env, r, n, h, k, i, hi, ha, gs, a, vs, dv, xs, k0, e, s, R.Hands(xs, gs), (n, Ru.held.more(x, n, 2n, 6n, R.Hands(xs, gs), m)),
-      Ki.le.trans(Wo.all(vs), Wo.one(xs), R.Hands(xs, gs), (%Equal.sym(Cd.Val, xs, Ta.zip(ds, vs), e) : Ki.Le(Wo.all(vs), Wo.one(_)); Wo.all.zip(ds, vs, s)), Li.le.add(Wo.one(xs), f)))),
+      Ki.le.trans(Wo.all(vs), Wo.one(xs), R.Hands(xs, gs), (%Equal.sym(Cd.Val, xs, Ta.zip(ds, vs), e) : Ki.Le(Wo.all(vs), Wo.one(_)); Wo.all.zip(ds, vs, s)), Kt.le.add(Wo.one(xs), f)))),
     or.ok(Dr.St.small(Dr.Body.slow(ar, bd, d => Dr.Ctx.runs(cx, Dr.Info.chain(Some{i}), d), u => Dr.Syms.have_num(Fc.Info.args(Some{i}), ss, t)), Dr.Mode.stays(o), k, p, st), u => Dr.St.self(Dr.Ctx.loop(cx, k, ds, ss, t), st, ss, k), x, env, slow.ok(ar, d => Dr.Ctx.runs(cx, Dr.Info.chain(Some{i}), d), Dr.Syms.have_num(Fc.Info.args(Some{i}), ss, t), bd, Dr.Mode.stays(o), k, p, fs, t, o, x, env, r, n, h, xs, gs, a, b, k0, m, i, hi, hb),
       self.ok(cx, k, p, fs, t, o, x, env, r, n, h, ds, vs, gs, a, (%e : {R.Cx.at(x, n) == Cd.Step.call(Cd.Def.find(R.Cx.defs(x), k), _, gs) : Cd.Step}; k0), (%e : R.Held(x, n, 2n, R.Hands(_, gs)); m), w, ss, dv, s,
         Equal.cong(Maybe<&2, Fc.Info>, List<&2, Bool>, z => Fc.Info.args(z), D.Info.of(D.Env.book(R.Cx.env(x)), k), Some{i}, hi))))

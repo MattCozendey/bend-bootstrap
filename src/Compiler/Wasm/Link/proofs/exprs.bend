@@ -155,18 +155,18 @@ def second(two: Bool, -y: Is() -> Is(), -ps: Is(), -v: Bool, -us: Vs(), -c: Ad.C
 
 # what Exp.put does with the operation o
 def Exp.op(+o: Nt.Op, x: Nt.Exp, y: Nt.Exp, +at: Em.At, ps: Is()) -> Is():
-  Em.Exp.put(x, at, Em.Op.mid(o, Em.Second.put(Em.Op.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Op.fin(o, Em.At.tmp(at), ps))))
+  Em.Exp.put(x, at, Em.Op.mid(o, Em.Second.put(Nt.Op.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Op.fin(o, Em.At.tmp(at), ps))))
 
 def op(+o: Nt.Op, -x: Nt.Exp, -y: Nt.Exp, +at: Em.At, -ps: Is(), -us: Vs(), +c: Ad.Cx, +h: Te.Ok(Em.At.tmp(at), c), v: {Nt.Op.is_valid(o) == True{} : Bool},
-  px: Ad.Adds(Em.Exp.put(x, at, Em.Op.mid(o, Em.Second.put(Em.Op.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Op.fin(o, Em.At.tmp(at), ps)))), Em.Op.mid(o, Em.Second.put(Em.Op.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Op.fin(o, Em.At.tmp(at), ps))), us, Con{True{}, us}, c),
+  px: Ad.Adds(Em.Exp.put(x, at, Em.Op.mid(o, Em.Second.put(Nt.Op.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Op.fin(o, Em.At.tmp(at), ps)))), Em.Op.mid(o, Em.Second.put(Nt.Op.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Op.fin(o, Em.At.tmp(at), ps))), us, Con{True{}, us}, c),
   py: Ad.Adds(Em.Exp.put(y, at, Em.Op.fin(o, Em.At.tmp(at), ps)), Em.Op.fin(o, Em.At.tmp(at), ps), Con{Op.Op.wide(o), us}, Con{True{}, Con{Op.Op.wide(o), us}}, c)) ->
   Ad.Adds(Exp.op(o, x, y, at, ps), ps, us, Con{True{}, us}, c):
   +t = Em.At.tmp(at)
-  Ad.then(Exp.op(o, x, y, at, ps), Em.Op.mid(o, Em.Second.put(Em.Op.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Op.fin(o, t, ps))), ps, us, Con{True{}, us}, Con{True{}, us}, c, px,
-    Ad.then(Em.Op.mid(o, Em.Second.put(Em.Op.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Op.fin(o, t, ps))), Em.Second.put(Em.Op.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Op.fin(o, t, ps)), ps, Con{True{}, us}, Con{Op.Op.wide(o), us}, Con{True{}, us}, c,
-      Op.op.mid(o, Em.Second.put(Em.Op.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Op.fin(o, t, ps)), us, c),
-      Ad.then(Em.Second.put(Em.Op.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Op.fin(o, t, ps)), Em.Op.fin(o, t, ps), ps, Con{Op.Op.wide(o), us}, Te.Two(Em.Op.is_two(o), Op.Op.wide(o), us), Con{True{}, us}, c,
-        second(Em.Op.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Op.fin(o, t, ps), Op.Op.wide(o), us, c, py), Op.op.fin(o, ps, us, t, c, h, v))))
+  Ad.then(Exp.op(o, x, y, at, ps), Em.Op.mid(o, Em.Second.put(Nt.Op.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Op.fin(o, t, ps))), ps, us, Con{True{}, us}, Con{True{}, us}, c, px,
+    Ad.then(Em.Op.mid(o, Em.Second.put(Nt.Op.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Op.fin(o, t, ps))), Em.Second.put(Nt.Op.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Op.fin(o, t, ps)), ps, Con{True{}, us}, Con{Op.Op.wide(o), us}, Con{True{}, us}, c,
+      Op.op.mid(o, Em.Second.put(Nt.Op.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Op.fin(o, t, ps)), us, c),
+      Ad.then(Em.Second.put(Nt.Op.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Op.fin(o, t, ps)), Em.Op.fin(o, t, ps), ps, Con{Op.Op.wide(o), us}, Te.Two(Nt.Op.is_two(o), Op.Op.wide(o), us), Con{True{}, us}, c,
+        second(Nt.Op.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Op.fin(o, t, ps), Op.Op.wide(o), us, c, py), Op.op.fin(o, ps, us, t, c, h, v))))
 
 # the code of a test: the words x and y, then the test
 def Test.of(+o: Nt.Test, x: Nt.Exp, y: Nt.Exp, +at: Em.At, ps: Is()) -> Is():
@@ -185,7 +185,7 @@ def test(+o: Nt.Test, -x: Nt.Exp, -y: Nt.Exp, +at: Em.At, -ps: Is(), -us: Vs(), 
 
 # the code of an operation after that of its first word
 def After(+o: Nt.Op, y: Nt.Exp, +at: Em.At, ps: Is()) -> Is():
-  Em.Op.mid(o, Em.Second.put(Em.Op.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Op.fin(o, Em.At.tmp(at), ps)))
+  Em.Op.mid(o, Em.Second.put(Nt.Op.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Op.fin(o, Em.At.tmp(at), ps)))
 
 # the parts of a valid operation are valid. A case of Exp.put must not unfold the check
 # of a word: Bend would count up to Nt.Cell.limit()

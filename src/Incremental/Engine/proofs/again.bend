@@ -235,11 +235,6 @@ def none.before(+m: Mv.Move, +st: Eg.Engine, +k: List<&2, Word(8n)>, o: St.Out(E
     names.rest(Bk.Def, Mv.Move.defs(m, st), Eg.Trie.names(Bk.Def, Eg.Engine.defs(st), Nil{}), k,
       not.in(Eg.Names.has(All(m, st), k), Eg.Names.has(Eg.Engine.redo(False{}, Inside(m, st), st, Mv.Move.defs(m, st)), k), x => all.again(m, st, k, x), o)))
 
-# and none now
-def none.now(+m: Mv.Move, +st: Eg.Engine, +k: List<&2, Word(8n)>, o: St.Out(Eg.Engine.redo(False{}, Inside(m, st), st, Mv.Move.defs(m, st)), k)) -> {Nm.Trie.get(Bk.Def, k, Mv.Move.defs(m, st)) == None{} : Maybe<&2, Bk.Def>}:
-  get.none(Bk.Def, Mv.Move.defs(m, st), Eg.Trie.names(Bk.Def, Eg.Engine.defs(st), Nil{}), k,
-    not.in(Eg.Names.has(All(m, st), k), Eg.Names.has(Eg.Engine.redo(False{}, Inside(m, st), st, Mv.Move.defs(m, st)), k), x => all.again(m, st, k, x), o))
-
 def fd.stays.if(c: Bool, +m: Mv.Move, +st: Eg.Engine, +k: List<&2, Word(8n)>, +sg: Nm.Trie<Nv.Sig>, +ds: Nm.Trie<Bk.Def>, e: {Same(m, st) == c : Bool}, o: St.Out(Eg.Engine.redo(c, Inside(m, st), st, Mv.Move.defs(m, st)), k)) ->
   {Eg.Iface.of(Def.at(st, k), Bd.Known.found(Eg.Engine.known(st)), sg, ds) == Eg.Iface.of(Def.at(st, k), Fd(m, st), sg, ds) : Maybe<&2, Bd.Iface>}:
   match c:

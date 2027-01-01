@@ -9,7 +9,7 @@ import Base
 import ../../../Shared/proofs/kit.bend as K
 import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as L
 import ./bytes.bend as By
 import ./weight_spec.bend as Ws
 
@@ -66,13 +66,13 @@ def Op.code(op: Nv.Op, d: Cd.Code) -> Cd.Code:
       Cd.Code.unpair{a, d}
 
 def sum.two(+x: Nat, +a: Nat, +b: Nat, +c: Nat) -> {Nat.add(x, Nat.add(a, Nat.add(b, c))) == Nat.add(Nat.add(x, Nat.add(a, b)), c) : Nat}:
-  Li.lineq([x, a, b, c], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.v{3n}}, {==})
+  L.eq([x, a, b, c], [], L.P{L.V{0n}, L.P{L.V{1n}, L.P{L.V{2n}, L.V{3n}}}}, L.P{L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.V{3n}}, {==})
 
 def sum.three(+x: Nat, +a: Nat, +l: Nat, +b: Nat, +c: Nat) -> {Nat.add(x, Nat.add(a, Nat.add(l, Nat.add(b, c)))) == Nat.add(Nat.add(x, Nat.add(a, Nat.add(l, b))), c) : Nat}:
-  Li.lineq([x, a, l, b, c], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}, Li.Ex.v{4n}}, {==})
+  L.eq([x, a, l, b, c], [], L.P{L.V{0n}, L.P{L.V{1n}, L.P{L.V{2n}, L.P{L.V{3n}, L.V{4n}}}}}, L.P{L.P{L.V{0n}, L.P{L.V{1n}, L.P{L.V{2n}, L.V{3n}}}}, L.V{4n}}, {==})
 
 def sum.four(+x: Nat, +a: Nat, +l: Nat, +b: Nat, +d: Nat, +c: Nat) -> {Nat.add(x, Nat.add(a, Nat.add(l, Nat.add(b, Nat.add(d, c))))) == Nat.add(Nat.add(x, Nat.add(a, Nat.add(l, Nat.add(b, d)))), c) : Nat}:
-  Li.lineq([x, a, l, b, d, c], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}}}, Li.Ex.v{5n}}, {==})
+  L.eq([x, a, l, b, d, c], [], L.P{L.V{0n}, L.P{L.V{1n}, L.P{L.V{2n}, L.P{L.V{3n}, L.P{L.V{4n}, L.V{5n}}}}}}, L.P{L.P{L.V{0n}, L.P{L.V{1n}, L.P{L.V{2n}, L.P{L.V{3n}, L.V{4n}}}}}, L.V{5n}}, {==})
 
 # the bytes of a list that is not known
 def open.unknown(+y: Nat, +d: Cd.Code, +r: Nat, +o: Nat, +k: Nat, +x: Nat, +env: Env(), +l: Bool) ->

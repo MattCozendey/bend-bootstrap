@@ -7,7 +7,6 @@ import ../../../../Shared/proofs/numop.bend as Q
 import ../../../../Shared/proofs/double.bend as D
 import ../../../../Shared/proofs/nat.bend as Na
 import ../../../../Shared/proofs/u32.bend as U321
-import ../../../../Shared/proofs/sums.bend as Su
 import ../../../../Spirv/impl.bend as Sv
 import ../../../../Spirv/shared/shared/syntax.bend as Sx
 import ../../../../Spirv/shared/shared/tree.bend as Tr
@@ -34,20 +33,17 @@ import ../../Machine/proofs/module.bend as Mo
 import ../../Machine/proofs/checks.bend as Ck
 import ../../Machine/proofs/turn.bend as Tu
 import ../../Machine/proofs/fetch.bend as F
-import ../../Machine/proofs/writes.bend as W
-import ../../Machine/proofs/floats/linear.bend as Li
+import ../../../../Shared/proofs/lin.bend as Li
 import ../../Machine/proofs/floats/group.bend as Gr
 import ../../Machine/proofs/floats/numbers.bend as Nu
 import ../../Machine/proofs/host/model.bend as Md
 import ../../Machine/proofs/host/law.bend as Lw
-import ../../Machine/proofs/host/proof.bend as Lwp
-import ../../Machine/proofs/host/low.bend as Llo
-import ../../Machine/proofs/host/over.bend as Ov
 import ../../Code/impl.bend as Cd
 import ../impl.bend as Lk
 import ../spec.bend as Ls
 import ./decode.bend as De
 import ./frames.bend as Fr
+import ../../Machine/proofs/host/proof.bend as Lwp
 
 # Decoding a linked SPIR-V program and bridging Spirv.run to Machine/host/law
 # ===========================================================================
@@ -179,7 +175,7 @@ def Cases.n(cs: Sh.Code) -> Nat:
 
 def lin.eq(+xs: List<&2, Nat>, +a: Li.E, +b: Li.E, +h: {Bool.and(Li.Sound([], a, b), Li.Sound([], b, a)) == True{} : Bool}) ->
   {Li.Ev(a, xs) == Li.Ev(b, xs) : Nat}:
-  Li.eq(xs, [], a, b, Unit{}, K.and.l(Li.Sound([], a, b), Li.Sound([], b, a), h), K.and.r(Li.Sound([], a, b), Li.Sound([], b, a), h))
+  Li.eq.of(xs, [], a, b, {==}, K.and.l(Li.Sound([], a, b), Li.Sound([], b, a), h), K.and.r(Li.Sound([], a, b), Li.Sound([], b, a), h))
 
 def Code.words(c: Sh.Code) -> Nat:
   match c:
@@ -294,9 +290,6 @@ def val.out.len(v: Sh.Val, -f: U32 -> Sh.Out -> Sh.Out, +a: Nat, +b: Nat, +m: Na
           Equal.cong(Nat, Nat, k => Nat.add(b, k), List.length(&2, U32, Rw.Out.ws(o2)), Nat.add(a, m), hv0),
           Equal.sym(Nat, Nat.add(Nat.add(b, a), m), Nat.add(b, Nat.add(a, m)), K.add.assoc(b, a, m))))
 
-def add.comm3(+a: Nat, +b: Nat, +c: Nat) -> {Nat.add(Nat.add(a, b), c) == Nat.add(Nat.add(b, a), c) : Nat}:
-  Equal.cong(Nat, Nat, k => Nat.add(k, c), Nat.add(a, b), Nat.add(b, a), K.add.comm(a, b))
-
 def exp.put.len(e: Sh.Exp, +ids: Sh.Ids, +o: Sh.Out) ->
   {List.length(&2, U32, Rw.Out.ws(Val.o(Sh.Exp.put(e, ids, o)))) == Nat.add(Exp.words(e), List.length(&2, U32, Rw.Out.ws(o))) : Nat}:
   match e:
@@ -345,8 +338,8 @@ def exp.put.len(e: Sh.Exp, +ids: Sh.Ids, +o: Sh.Out) ->
               +k => +o5 => out.val.len(o5, 169, 3, [t, j, k])))))
       +ew : {Nat.add(Nat.add(Nat.add(Nat.add(6n, Exp.words(y)), Exp.words(x)), 5n), Exp.words(c)) == 11n+Nat.add(Exp.words(c), Nat.add(Exp.words(x), Exp.words(y))) : Nat} =
         lin.eq([Exp.words(c), Exp.words(x), Exp.words(y)],
-          Li.E.a{Li.E.a{Li.E.a{Li.E.a{Li.E.k{6n}, Li.E.v{2n}}, Li.E.v{1n}}, Li.E.k{5n}}, Li.E.v{0n}},
-          Li.E.a{Li.E.k{11n}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.v{2n}}}}, {==})
+          Li.P{Li.P{Li.P{Li.P{Li.C{6n}, Li.V{2n}}, Li.V{1n}}, Li.C{5n}}, Li.V{0n}},
+          Li.P{Li.C{11n}, Li.P{Li.V{0n}, Li.P{Li.V{1n}, Li.V{2n}}}}, {==})
       Equal.trans(Nat,
         List.length(&2, U32, Rw.Out.ws(Val.o(Sh.Exp.put(Sh.Exp.pick{c, x, y}, ids, o)))),
         Nat.add(Nat.add(Nat.add(Nat.add(Nat.add(6n, Exp.words(y)), Exp.words(x)), 5n), Exp.words(c)), m),
@@ -421,8 +414,8 @@ def code.out.len(c: Sh.Code, +ids: Sh.Ids, +m: U32, +i: U32, +o: Sh.Out) ->
         Nat.add(3n+Nat.add(Exp.words(e), Code.words(d)), n0),
         h2,
         lin.eq([Exp.words(e), Code.words(d), n0],
-          Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.a{Li.E.k{3n}, Li.E.v{0n}}, Li.E.v{2n}}},
-          Li.E.a{Li.E.a{Li.E.k{3n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}, Li.E.v{2n}}, {==}))
+          Li.P{Li.V{1n}, Li.P{Li.P{Li.C{3n}, Li.V{0n}}, Li.V{2n}}},
+          Li.P{Li.P{Li.C{3n}, Li.P{Li.V{0n}, Li.V{1n}}}, Li.V{2n}}, {==}))
     case Sh.Code.put{+b, +at, +e, +d}:
       +n0 = List.length(&2, U32, Rw.Out.ws(o))
       +p = Sh.Val.out(Sh.Exp.put(at, ids, o), +x => o2 => Sh.Val.out(Sh.Exp.put(e, ids, o2), +y => o3 => Sh.Val.out(Sh.Place.put(b, x, ids, o3), p0 => o4 => Sh.Out.ins(o4, 62, [p0, y, 32]))))
@@ -445,8 +438,8 @@ def code.out.len(c: Sh.Code, +ids: Sh.Ids, +m: U32, +i: U32, +o: Sh.Out) ->
         Nat.add(10n+Nat.add(Exp.words(at), Nat.add(Exp.words(e), Code.words(d))), n0),
         h2,
         lin.eq([Exp.words(at), Exp.words(e), Code.words(d), n0],
-          Li.E.a{Li.E.v{2n}, Li.E.a{Li.E.a{Li.E.a{Li.E.k{10n}, Li.E.v{1n}}, Li.E.v{0n}}, Li.E.v{3n}}},
-          Li.E.a{Li.E.a{Li.E.k{10n}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.v{2n}}}}, Li.E.v{3n}}, {==}))
+          Li.P{Li.V{2n}, Li.P{Li.P{Li.P{Li.C{10n}, Li.V{1n}}, Li.V{0n}}, Li.V{3n}}},
+          Li.P{Li.P{Li.C{10n}, Li.P{Li.V{0n}, Li.P{Li.V{1n}, Li.V{2n}}}}, Li.V{3n}}, {==}))
     case Sh.Code.if{+t, +a, +b, +d}:
       +n0 = List.length(&2, U32, Rw.Out.ws(o))
       +body_w : Nat = 22n+Nat.add(Code.words(a), Nat.add(Code.words(b), Code.words(d)))
@@ -490,8 +483,8 @@ def code.out.len(c: Sh.Code, +ids: Sh.Ids, +m: U32, +i: U32, +o: Sh.Out) ->
                   Nat.add(Code.words(d), 4n+Nat.add(Code.words(b), 4n+Nat.add(Code.words(a), 14n+List.length(&2, U32, Rw.Out.ws(o3))))),
                   Nat.add(body_w, List.length(&2, U32, Rw.Out.ws(o3))), l8,
                   lin.eq([Code.words(a), Code.words(b), Code.words(d), List.length(&2, U32, Rw.Out.ws(o3))],
-                    Li.E.a{Li.E.v{2n}, Li.E.a{Li.E.k{4n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.k{4n}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.k{14n}, Li.E.v{3n}}}}}}},
-                    Li.E.a{Li.E.a{Li.E.k{22n}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.v{2n}}}}, Li.E.v{3n}}, {==}))),
+                    Li.P{Li.V{2n}, Li.P{Li.C{4n}, Li.P{Li.V{1n}, Li.P{Li.C{4n}, Li.P{Li.V{0n}, Li.P{Li.C{14n}, Li.V{3n}}}}}}},
+                    Li.P{Li.P{Li.C{22n}, Li.P{Li.V{0n}, Li.P{Li.V{1n}, Li.V{2n}}}}, Li.V{3n}}, {==}))),
             Equal.cong(Nat, Nat, z => Nat.add(z, List.length(&2, U32, Rw.Out.ws(o2))), Nat.add(body_w, 0n), body_w, K.add.zero(body_w))))
       Equal.trans(Nat,
         List.length(&2, U32, Rw.Out.ws(Sh.Code.out(Sh.Code.if{t, a, b, d}, ids, m, i, o))),
@@ -499,8 +492,8 @@ def code.out.len(c: Sh.Code, +ids: Sh.Ids, +m: U32, +i: U32, +o: Sh.Out) ->
         Nat.add(22n+Nat.add(Exp.words(t), Nat.add(Code.words(a), Nat.add(Code.words(b), Code.words(d)))), n0),
         h1,
         lin.eq([Exp.words(t), Code.words(a), Code.words(b), Code.words(d), n0],
-          Li.E.a{Li.E.a{Li.E.a{Li.E.k{22n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.v{2n}, Li.E.v{3n}}}}, Li.E.v{0n}}, Li.E.v{4n}},
-          Li.E.a{Li.E.a{Li.E.k{22n}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.v{2n}, Li.E.v{3n}}}}}, Li.E.v{4n}}, {==}))
+          Li.P{Li.P{Li.P{Li.C{22n}, Li.P{Li.V{1n}, Li.P{Li.V{2n}, Li.V{3n}}}}, Li.V{0n}}, Li.V{4n}},
+          Li.P{Li.P{Li.C{22n}, Li.P{Li.V{0n}, Li.P{Li.V{1n}, Li.P{Li.V{2n}, Li.V{3n}}}}}, Li.V{4n}}, {==}))
     case Sh.Code.switch{+e, +cs, +d}:
       +n0 = List.length(&2, U32, Rw.Out.ws(o))
       +body_w : Nat = 8n+Nat.add(Nat.double(Cases.n(cs)), Nat.add(Code.words(cs), Code.words(d)))
@@ -542,8 +535,8 @@ def code.out.len(c: Sh.Code, +ids: Sh.Ids, +m: U32, +i: U32, +o: Sh.Out) ->
                   Nat.add(Code.words(d), 2n+Nat.add(Code.words(cs), 3n+Nat.add(Nat.double(Cases.n(cs)), 3n+List.length(&2, U32, Rw.Out.ws(o3))))),
                   Nat.add(body_w, List.length(&2, U32, Rw.Out.ws(o3))), l5,
                   lin.eq([Nat.double(Cases.n(cs)), Code.words(cs), Code.words(d), List.length(&2, U32, Rw.Out.ws(o3))],
-                    Li.E.a{Li.E.v{2n}, Li.E.a{Li.E.k{2n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.k{3n}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.k{3n}, Li.E.v{3n}}}}}}},
-                    Li.E.a{Li.E.a{Li.E.k{8n}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.v{2n}}}}, Li.E.v{3n}}, {==}))),
+                    Li.P{Li.V{2n}, Li.P{Li.C{2n}, Li.P{Li.V{1n}, Li.P{Li.C{3n}, Li.P{Li.V{0n}, Li.P{Li.C{3n}, Li.V{3n}}}}}}},
+                    Li.P{Li.P{Li.C{8n}, Li.P{Li.V{0n}, Li.P{Li.V{1n}, Li.V{2n}}}}, Li.V{3n}}, {==}))),
             Equal.cong(Nat, Nat, z => Nat.add(z, List.length(&2, U32, Rw.Out.ws(o2))), Nat.add(body_w, 0n), body_w, K.add.zero(body_w))))
       Equal.trans(Nat,
         List.length(&2, U32, Rw.Out.ws(Sh.Code.out(Sh.Code.switch{e, cs, d}, ids, m, i, o))),
@@ -551,8 +544,8 @@ def code.out.len(c: Sh.Code, +ids: Sh.Ids, +m: U32, +i: U32, +o: Sh.Out) ->
         Nat.add(8n+Nat.add(Exp.words(e), Nat.add(Nat.double(Cases.n(cs)), Nat.add(Code.words(cs), Code.words(d)))), n0),
         h1,
         lin.eq([Exp.words(e), Nat.double(Cases.n(cs)), Code.words(cs), Code.words(d), n0],
-          Li.E.a{Li.E.a{Li.E.a{Li.E.k{8n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.v{2n}, Li.E.v{3n}}}}, Li.E.v{0n}}, Li.E.v{4n}},
-          Li.E.a{Li.E.a{Li.E.k{8n}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.v{2n}, Li.E.v{3n}}}}}, Li.E.v{4n}}, {==}))
+          Li.P{Li.P{Li.P{Li.C{8n}, Li.P{Li.V{1n}, Li.P{Li.V{2n}, Li.V{3n}}}}, Li.V{0n}}, Li.V{4n}},
+          Li.P{Li.P{Li.C{8n}, Li.P{Li.V{0n}, Li.P{Li.V{1n}, Li.P{Li.V{2n}, Li.V{3n}}}}}, Li.V{4n}}, {==}))
     case Sh.Code.case{+a, +cs}:
       +n0 = List.length(&2, U32, Rw.Out.ws(o))
       +q1 = Sh.Label.put(o, U32.inc(i))
@@ -570,8 +563,8 @@ def code.out.len(c: Sh.Code, +ids: Sh.Ids, +m: U32, +i: U32, +o: Sh.Out) ->
         Nat.add(Code.words(cs), 2n+Nat.add(Code.words(a), 2n+n0)),
         Nat.add(4n+Nat.add(Code.words(a), Code.words(cs)), n0), l4,
         lin.eq([Code.words(a), Code.words(cs), n0],
-          Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.k{2n}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.k{2n}, Li.E.v{2n}}}}},
-          Li.E.a{Li.E.a{Li.E.k{4n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}, Li.E.v{2n}}, {==}))
+          Li.P{Li.V{1n}, Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.P{Li.C{2n}, Li.V{2n}}}}},
+          Li.P{Li.P{Li.C{4n}, Li.P{Li.V{0n}, Li.V{1n}}}, Li.V{2n}}, {==}))
 
 def consts.put.len(ks: List<&2, U32>, +id: U32, +o: Sh.Out) ->
   {List.length(&2, U32, Rw.Out.ws(Sh.Consts.put(ks, id, o))) == Nat.add(Nat.mul(List.length(&2, U32, ks), 4n), List.length(&2, U32, Rw.Out.ws(o))) : Nat}:
@@ -590,8 +583,8 @@ def consts.put.len(ks: List<&2, U32>, +id: U32, +o: Sh.Out) ->
         Nat.add(Nat.mul(List.length(&2, U32, rest), 4n), 4n+List.length(&2, U32, Rw.Out.ws(o))),
         Nat.add(4n+Nat.mul(List.length(&2, U32, rest), 4n), List.length(&2, U32, Rw.Out.ws(o))), h2,
         lin.eq([Nat.mul(List.length(&2, U32, rest), 4n), List.length(&2, U32, Rw.Out.ws(o))],
-          Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.k{4n}, Li.E.v{1n}}},
-          Li.E.a{Li.E.a{Li.E.k{4n}, Li.E.v{0n}}, Li.E.v{1n}}, {==}))
+          Li.P{Li.V{0n}, Li.P{Li.C{4n}, Li.V{1n}}},
+          Li.P{Li.P{Li.C{4n}, Li.V{0n}}, Li.V{1n}}, {==}))
 
 def vars.put.len(m: Nat, +id: U32, +o: Sh.Out) ->
   {List.length(&2, U32, Rw.Out.ws(Sh.Vars.put(m, id, o))) == Nat.add(Nat.mul(m, 4n), List.length(&2, U32, Rw.Out.ws(o))) : Nat}:
@@ -610,8 +603,8 @@ def vars.put.len(m: Nat, +id: U32, +o: Sh.Out) ->
         Nat.add(Nat.mul(p, 4n), 4n+List.length(&2, U32, Rw.Out.ws(o))),
         Nat.add(4n+Nat.mul(p, 4n), List.length(&2, U32, Rw.Out.ws(o))), h2,
         lin.eq([Nat.mul(p, 4n), List.length(&2, U32, Rw.Out.ws(o))],
-          Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.k{4n}, Li.E.v{1n}}},
-          Li.E.a{Li.E.a{Li.E.k{4n}, Li.E.v{0n}}, Li.E.v{1n}}, {==}))
+          Li.P{Li.V{0n}, Li.P{Li.C{4n}, Li.V{1n}}},
+          Li.P{Li.P{Li.C{4n}, Li.V{0n}}, Li.V{1n}}, {==}))
 
 def vars.clear.len(m: Nat, +id: U32, +zero: U32, +o: Sh.Out) ->
   {List.length(&2, U32, Rw.Out.ws(Sh.Vars.clear(m, id, zero, o))) == Nat.add(Nat.mul(m, 3n), List.length(&2, U32, Rw.Out.ws(o))) : Nat}:
@@ -630,8 +623,8 @@ def vars.clear.len(m: Nat, +id: U32, +zero: U32, +o: Sh.Out) ->
         Nat.add(Nat.mul(p, 3n), 3n+List.length(&2, U32, Rw.Out.ws(o))),
         Nat.add(3n+Nat.mul(p, 3n), List.length(&2, U32, Rw.Out.ws(o))), h2,
         lin.eq([Nat.mul(p, 3n), List.length(&2, U32, Rw.Out.ws(o))],
-          Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.k{3n}, Li.E.v{1n}}},
-          Li.E.a{Li.E.a{Li.E.k{3n}, Li.E.v{0n}}, Li.E.v{1n}}, {==}))
+          Li.P{Li.V{0n}, Li.P{Li.C{3n}, Li.V{1n}}},
+          Li.P{Li.P{Li.C{3n}, Li.V{0n}}, Li.V{1n}}, {==}))
 
 def head.put.len(n: U32) -> {List.length(&2, U32, Rw.Out.ws(Sh.Head.put(Sh.Out{n, Nil{}}))) == 108n : Nat}:
   {==}
@@ -666,7 +659,7 @@ def loop.put.len(+h: U32, +t: Sh.Exp, +b: Sh.Code, +c: Sh.Code, +ids: Sh.Ids, +o
     Equal.trans(Nat, List.length(&2, U32, Rw.Out.ws(o1)), Nat.add(13n+Exp.words(t), List.length(&2, U32, Rw.Out.ws(q0))), 17n+Nat.add(Exp.words(t), n0), h1,
       Equal.trans(Nat, Nat.add(13n+Exp.words(t), List.length(&2, U32, Rw.Out.ws(q0))), Nat.add(13n+Exp.words(t), 4n+n0), 17n+Nat.add(Exp.words(t), n0),
         Equal.cong(Nat, Nat, k => Nat.add(13n+Exp.words(t), k), List.length(&2, U32, Rw.Out.ws(q0)), 4n+n0, lq0),
-        lin.eq([Exp.words(t), n0], Li.E.a{Li.E.a{Li.E.k{13n}, Li.E.v{0n}}, Li.E.a{Li.E.k{4n}, Li.E.v{1n}}}, Li.E.a{Li.E.k{17n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}, {==})))
+        lin.eq([Exp.words(t), n0], Li.P{Li.P{Li.C{13n}, Li.V{0n}}, Li.P{Li.C{4n}, Li.V{1n}}}, Li.P{Li.C{17n}, Li.P{Li.V{0n}, Li.V{1n}}}, {==})))
   +p1 = Sh.Label.put(o1, U32.add(h, 1))
   +p2 = Sh.Code.out(b, ids, 0, 0, p1)
   +p3 = Sh.Goto.put(p2, U32.add(h, 2))
@@ -698,8 +691,8 @@ def loop.put.len(+h: U32, +t: Sh.Exp, +b: Sh.Code, +c: Sh.Code, +ids: Sh.Ids, +o
     2n+Nat.add(Code.words(c), 8n+Nat.add(Code.words(b), 19n+Nat.add(Exp.words(t), n0))),
     29n+Nat.add(Exp.words(t), Nat.add(Code.words(b), Nat.add(Code.words(c), n0))), lp8,
     lin.eq([Exp.words(t), Code.words(b), Code.words(c), n0],
-      Li.E.a{Li.E.k{2n}, Li.E.a{Li.E.v{2n}, Li.E.a{Li.E.k{8n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.k{19n}, Li.E.a{Li.E.v{0n}, Li.E.v{3n}}}}}}},
-      Li.E.a{Li.E.k{29n}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.v{2n}, Li.E.v{3n}}}}}, {==}))
+      Li.P{Li.C{2n}, Li.P{Li.V{2n}, Li.P{Li.C{8n}, Li.P{Li.V{1n}, Li.P{Li.C{19n}, Li.P{Li.V{0n}, Li.V{3n}}}}}}},
+      Li.P{Li.C{29n}, Li.P{Li.V{0n}, Li.P{Li.V{1n}, Li.P{Li.V{2n}, Li.V{3n}}}}}, {==}))
 
 def main.put.len(+n: U32, +a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +c: Sh.Code, +ids: Sh.Ids, +o: Sh.Out) ->
   {List.length(&2, U32, Rw.Out.ws(Sh.Main.put(n, a, t, b, c, ids, o))) ==
@@ -733,8 +726,8 @@ def main.put.len(+n: U32, +a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +c: Sh.Code, +id
         Equal.trans(Nat, List.length(&2, U32, Rw.Out.ws(q4)), Nat.add(Code.words(a), Nat.add(Nat.mul(nv, 3n), Nat.add(Nat.mul(nv, 4n), 2n+m1))),
           Nat.add(2n+Nat.add(Code.words(a), Nat.add(Nat.mul(nv, 3n), Nat.mul(nv, 4n))), m1), lq4,
           lin.eq([Code.words(a), Nat.mul(nv, 3n), Nat.mul(nv, 4n), m1],
-            Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.v{2n}, Li.E.a{Li.E.k{2n}, Li.E.v{3n}}}}},
-            Li.E.a{Li.E.a{Li.E.k{2n}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.v{2n}}}}, Li.E.v{3n}}, {==})))
+            Li.P{Li.V{0n}, Li.P{Li.V{1n}, Li.P{Li.V{2n}, Li.P{Li.C{2n}, Li.V{3n}}}}},
+            Li.P{Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.P{Li.V{1n}, Li.V{2n}}}}, Li.V{3n}}, {==})))
       +h2 = val.out.len(Sh.Out.new(q4), h => o2 => Sh.Loop.put(h, t, b, c, ids, o2),
         2n+Nat.add(Code.words(a), Nat.add(Nat.mul(nv, 3n), Nat.mul(nv, 4n))),
         29n+Nat.add(Exp.words(t), Nat.add(Code.words(b), Code.words(c))), m1, lnw,
@@ -743,20 +736,20 @@ def main.put.len(+n: U32, +a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +c: Sh.Code, +id
           Nat.add(29n+Nat.add(Exp.words(t), Nat.add(Code.words(b), Code.words(c))), List.length(&2, U32, Rw.Out.ws(o2))),
           loop.put.len(h, t, b, c, ids, o2),
           lin.eq([Exp.words(t), Code.words(b), Code.words(c), List.length(&2, U32, Rw.Out.ws(o2))],
-            Li.E.a{Li.E.k{29n}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.v{2n}, Li.E.v{3n}}}}},
-            Li.E.a{Li.E.a{Li.E.k{29n}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.v{2n}}}}, Li.E.v{3n}}, {==})))
+            Li.P{Li.C{29n}, Li.P{Li.V{0n}, Li.P{Li.V{1n}, Li.P{Li.V{2n}, Li.V{3n}}}}},
+            Li.P{Li.P{Li.C{29n}, Li.P{Li.V{0n}, Li.P{Li.V{1n}, Li.V{2n}}}}, Li.V{3n}}, {==})))
       Equal.trans(Nat, List.length(&2, U32, Rw.Out.ws(Sh.Val.out(Sh.Out.new(q4), h => o2 => Sh.Loop.put(h, t, b, c, ids, o2)))),
         Nat.add(Nat.add(29n+Nat.add(Exp.words(t), Nat.add(Code.words(b), Code.words(c))), 2n+Nat.add(Code.words(a), Nat.add(Nat.mul(nv, 3n), Nat.mul(nv, 4n)))), m1),
         Nat.add(body_w, m1), h2,
         lin.eq([Nat.mul(nv, 4n), Nat.mul(nv, 3n), Code.words(a), Exp.words(t), Code.words(b), Code.words(c), m1],
-          Li.E.a{Li.E.a{Li.E.a{Li.E.k{29n}, Li.E.a{Li.E.v{3n}, Li.E.a{Li.E.v{4n}, Li.E.v{5n}}}}, Li.E.a{Li.E.k{2n}, Li.E.a{Li.E.v{2n}, Li.E.a{Li.E.v{1n}, Li.E.v{0n}}}}}, Li.E.v{6n}},
-          Li.E.a{Li.E.a{Li.E.k{31n}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.v{2n}, Li.E.a{Li.E.v{3n}, Li.E.a{Li.E.v{4n}, Li.E.v{5n}}}}}}}, Li.E.v{6n}}, {==})))
+          Li.P{Li.P{Li.P{Li.C{29n}, Li.P{Li.V{3n}, Li.P{Li.V{4n}, Li.V{5n}}}}, Li.P{Li.C{2n}, Li.P{Li.V{2n}, Li.P{Li.V{1n}, Li.V{0n}}}}}, Li.V{6n}},
+          Li.P{Li.P{Li.C{31n}, Li.P{Li.V{0n}, Li.P{Li.V{1n}, Li.P{Li.V{2n}, Li.P{Li.V{3n}, Li.P{Li.V{4n}, Li.V{5n}}}}}}}, Li.V{6n}}, {==})))
   Equal.trans(Nat, List.length(&2, U32, Rw.Out.ws(Sh.Main.put(n, a, t, b, c, ids, o))),
     Nat.add(Nat.add(body_w, 5n), n0),
     36n+Nat.add(Nat.mul(nv, 4n), Nat.add(Nat.mul(nv, 3n), Nat.add(Code.words(a), Nat.add(Exp.words(t), Nat.add(Code.words(b), Nat.add(Code.words(c), n0)))))), h1,
     lin.eq([Nat.mul(nv, 4n), Nat.mul(nv, 3n), Code.words(a), Exp.words(t), Code.words(b), Code.words(c), n0],
-      Li.E.a{Li.E.a{Li.E.a{Li.E.k{31n}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.v{2n}, Li.E.a{Li.E.v{3n}, Li.E.a{Li.E.v{4n}, Li.E.v{5n}}}}}}}, Li.E.k{5n}}, Li.E.v{6n}},
-      Li.E.a{Li.E.k{36n}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.v{2n}, Li.E.a{Li.E.v{3n}, Li.E.a{Li.E.v{4n}, Li.E.a{Li.E.v{5n}, Li.E.v{6n}}}}}}}}, {==}))
+      Li.P{Li.P{Li.P{Li.C{31n}, Li.P{Li.V{0n}, Li.P{Li.V{1n}, Li.P{Li.V{2n}, Li.P{Li.V{3n}, Li.P{Li.V{4n}, Li.V{5n}}}}}}}, Li.C{5n}}, Li.V{6n}},
+      Li.P{Li.C{36n}, Li.P{Li.V{0n}, Li.P{Li.V{1n}, Li.P{Li.V{2n}, Li.P{Li.V{3n}, Li.P{Li.V{4n}, Li.P{Li.V{5n}, Li.V{6n}}}}}}}}, {==}))
 
 def out.words.len(o: Sh.Out) -> {List.length(&2, U32, Sh.Out.words(o)) == 5n+List.length(&2, U32, Rw.Out.ws(o)) : Nat}:
   match o:
@@ -794,8 +787,8 @@ def shader.put.len(+n: U32, +a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +c: Sh.Code, +
       Equal.cong(Nat, Nat, k => 5n+k, List.length(&2, U32, Rw.Out.ws(o3)),
         36n+Nat.add(Nat.mul(U32.to_nat(n), 4n), Nat.add(Nat.mul(U32.to_nat(n), 3n), Nat.add(Code.words(a), Nat.add(Exp.words(t), Nat.add(Code.words(b), Nat.add(Code.words(c), 20n+Nat.add(Nat.mul(List.length(&2, U32, ks), 4n), 108n))))))), lo3),
       lin.eq([Nat.mul(U32.to_nat(n), 4n), Nat.mul(U32.to_nat(n), 3n), Nat.mul(List.length(&2, U32, ks), 4n), Code.words(a), Exp.words(t), Code.words(b), Code.words(c)],
-        Li.E.a{Li.E.k{5n}, Li.E.a{Li.E.k{36n}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.v{3n}, Li.E.a{Li.E.v{4n}, Li.E.a{Li.E.v{5n}, Li.E.a{Li.E.v{6n}, Li.E.a{Li.E.k{20n}, Li.E.a{Li.E.v{2n}, Li.E.k{108n}}}}}}}}}}},
-        Li.E.a{Li.E.k{169n}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.v{2n}, Li.E.a{Li.E.v{3n}, Li.E.a{Li.E.v{4n}, Li.E.a{Li.E.v{5n}, Li.E.v{6n}}}}}}}}, {==})))
+        Li.P{Li.C{5n}, Li.P{Li.C{36n}, Li.P{Li.V{0n}, Li.P{Li.V{1n}, Li.P{Li.V{3n}, Li.P{Li.V{4n}, Li.P{Li.V{5n}, Li.P{Li.V{6n}, Li.P{Li.C{20n}, Li.P{Li.V{2n}, Li.C{108n}}}}}}}}}}},
+        Li.P{Li.C{169n}, Li.P{Li.V{0n}, Li.P{Li.V{1n}, Li.P{Li.V{2n}, Li.P{Li.V{3n}, Li.P{Li.V{4n}, Li.P{Li.V{5n}, Li.V{6n}}}}}}}}, {==})))
 
 def machine.words.len() ->
   {List.length(&2, U32, Ma.Machine.words()) == Shader.total(Ma.Vars.count(), Ks.A(Ma.Machine.shader()), Ks.T(Ma.Machine.shader()), Ma.Turn(), Ks.Z(Ma.Machine.shader()), Ks.KS()) : Nat}:
@@ -842,7 +835,7 @@ def exp.cost.add(e: Sh.Exp, +r: Nat) -> {X.Exp.cost(e, r) == Nat.add(X.Exp.cost(
       Equal.trans(Nat, X.Exp.cost(i, 2n+r), Nat.add(X.Exp.cost(i, 0n), 2n+r), Nat.add(X.Exp.cost(i, 2n), r),
         exp.cost.add(i, 2n+r),
         (%Equal.sym(Nat, X.Exp.cost(i, 2n), Nat.add(X.Exp.cost(i, 0n), 2n), exp.cost.add(i, 2n)) : {Nat.add(X.Exp.cost(i, 0n), 2n+r) == Nat.add(_, r) : Nat};
-         lin.eq([X.Exp.cost(i, 0n), r], Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.k{2n}, Li.E.v{1n}}}, Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.k{2n}}, Li.E.v{1n}}, {==})))
+         lin.eq([X.Exp.cost(i, 0n), r], Li.P{Li.V{0n}, Li.P{Li.C{2n}, Li.V{1n}}}, Li.P{Li.P{Li.V{0n}, Li.C{2n}}, Li.V{1n}}, {==})))
     case Sh.Exp.op{+o, +x, +y}:
       +bt = Sh.Bin.is_test(o)
       +h1 = Equal.trans(Nat, X.Exp.cost(x, X.Exp.cost(y, X.Bin.cost(bt, r))),
@@ -863,13 +856,13 @@ def exp.cost.add(e: Sh.Exp, +r: Nat) -> {X.Exp.cost(e, r) == Nat.add(X.Exp.cost(
         Nat.add(X.Exp.cost(x, 0n), Nat.add(X.Exp.cost(y, 0n), Nat.add(X.Bin.cost(bt, 0n), r))),
         Nat.add(Nat.add(X.Exp.cost(x, 0n), Nat.add(X.Exp.cost(y, 0n), X.Bin.cost(bt, 0n))), r), h1,
         lin.eq([X.Exp.cost(x, 0n), X.Exp.cost(y, 0n), X.Bin.cost(bt, 0n), r],
-          Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.v{2n}, Li.E.v{3n}}}},
-          Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.v{2n}}}, Li.E.v{3n}}, {==}))
+          Li.P{Li.V{0n}, Li.P{Li.V{1n}, Li.P{Li.V{2n}, Li.V{3n}}}},
+          Li.P{Li.P{Li.V{0n}, Li.P{Li.V{1n}, Li.V{2n}}}, Li.V{3n}}, {==}))
     case Sh.Exp.ones{+x}:
       Equal.trans(Nat, X.Exp.cost(x, 1n+r), Nat.add(X.Exp.cost(x, 0n), 1n+r), Nat.add(X.Exp.cost(x, 1n), r),
         exp.cost.add(x, 1n+r),
         (%Equal.sym(Nat, X.Exp.cost(x, 1n), Nat.add(X.Exp.cost(x, 0n), 1n), exp.cost.add(x, 1n)) : {Nat.add(X.Exp.cost(x, 0n), 1n+r) == Nat.add(_, r) : Nat};
-         lin.eq([X.Exp.cost(x, 0n), r], Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.k{1n}, Li.E.v{1n}}}, Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.k{1n}}, Li.E.v{1n}}, {==})))
+         lin.eq([X.Exp.cost(x, 0n), r], Li.P{Li.V{0n}, Li.P{Li.C{1n}, Li.V{1n}}}, Li.P{Li.P{Li.V{0n}, Li.C{1n}}, Li.V{1n}}, {==})))
     case Sh.Exp.pick{+c, +x, +y}:
       +h1 = Equal.trans(Nat, X.Exp.cost(c, 1n+X.Exp.cost(x, X.Exp.cost(y, 1n+r))),
         Nat.add(X.Exp.cost(c, 0n), 1n+X.Exp.cost(x, X.Exp.cost(y, 1n+r))),
@@ -891,8 +884,8 @@ def exp.cost.add(e: Sh.Exp, +r: Nat) -> {X.Exp.cost(e, r) == Nat.add(X.Exp.cost(
         Nat.add(X.Exp.cost(c, 0n), 1n+Nat.add(X.Exp.cost(x, 0n), Nat.add(X.Exp.cost(y, 0n), 1n+r))),
         Nat.add(Nat.add(X.Exp.cost(c, 0n), 1n+Nat.add(X.Exp.cost(x, 0n), Nat.add(X.Exp.cost(y, 0n), 1n))), r), h1,
         lin.eq([X.Exp.cost(c, 0n), X.Exp.cost(x, 0n), X.Exp.cost(y, 0n), r],
-          Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.v{2n}, Li.E.a{Li.E.k{1n}, Li.E.v{3n}}}}}},
-          Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.v{2n}, Li.E.k{1n}}}}}, Li.E.v{3n}}, {==}))
+          Li.P{Li.V{0n}, Li.P{Li.C{1n}, Li.P{Li.V{1n}, Li.P{Li.V{2n}, Li.P{Li.C{1n}, Li.V{3n}}}}}},
+          Li.P{Li.P{Li.V{0n}, Li.P{Li.C{1n}, Li.P{Li.V{1n}, Li.P{Li.V{2n}, Li.C{1n}}}}}, Li.V{3n}}, {==}))
     case Sh.Exp.lane{}:
       {==}
 
@@ -910,8 +903,7 @@ def exp.cost2.le(e: Sh.Exp) -> L.Le(Nat.add(X.Exp.cost(e, 0n), X.Exp.cost(e, 0n)
     case Sh.Exp.at{_, +i}:
       +hi = exp.cost2.le(i)
       %Equal.sym(Nat, X.Exp.cost(i, 2n), Nat.add(X.Exp.cost(i, 0n), 2n), exp.cost.add(i, 2n)) : L.Le(Nat.add(_, _), 11n+Exp.words(i))
-      Li.le([X.Exp.cost(i, 0n), Exp.words(i)], [Li.Two{Li.E.a{Li.E.v{0n}, Li.E.v{0n}}, Li.E.v{1n}}],
-        Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.k{2n}}, Li.E.a{Li.E.v{0n}, Li.E.k{2n}}}, Li.E.a{Li.E.k{11n}, Li.E.v{1n}}, (hi, Unit{}), {==})
+      Li.le([X.Exp.cost(i, 0n), Exp.words(i)], [Li.F{Li.P{Li.V{0n}, Li.V{0n}}, Li.V{1n}}], Li.P{Li.P{Li.V{0n}, Li.C{2n}}, Li.P{Li.V{0n}, Li.C{2n}}}, Li.P{Li.C{11n}, Li.V{1n}}, (hi, {==}))
     case Sh.Exp.op{+o, +x, +y}:
       +bt = Sh.Bin.is_test(o)
       +hx = exp.cost2.le(x)
@@ -924,15 +916,11 @@ def exp.cost2.le(e: Sh.Exp) -> L.Le(Nat.add(X.Exp.cost(e, 0n), X.Exp.cost(e, 0n)
         Equal.cong(Nat, Nat, k => Nat.add(X.Exp.cost(x, 0n), k), X.Exp.cost(y, X.Bin.cost(bt, 0n)), Nat.add(X.Exp.cost(y, 0n), X.Bin.cost(bt, 0n)), exp.cost.add(y, X.Bin.cost(bt, 0n))))
       %Equal.sym(Nat, X.Exp.cost(x, X.Exp.cost(y, X.Bin.cost(bt, 0n))), Nat.add(X.Exp.cost(x, 0n), Nat.add(X.Exp.cost(y, 0n), X.Bin.cost(bt, 0n))), e0) :
         L.Le(Nat.add(_, _), Nat.add(Exp.words(x), Nat.add(Exp.words(y), Bin.words(bt))))
-      Li.le([X.Exp.cost(x, 0n), X.Exp.cost(y, 0n), X.Bin.cost(bt, 0n), Exp.words(x), Exp.words(y), Bin.words(bt)],
-        [Li.Two{Li.E.a{Li.E.v{0n}, Li.E.v{0n}}, Li.E.v{3n}}, Li.Two{Li.E.a{Li.E.v{1n}, Li.E.v{1n}}, Li.E.v{4n}}, Li.Two{Li.E.a{Li.E.v{2n}, Li.E.v{2n}}, Li.E.v{5n}}],
-        Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.v{2n}}}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.v{2n}}}},
-        Li.E.a{Li.E.v{3n}, Li.E.a{Li.E.v{4n}, Li.E.v{5n}}}, (hx, (hy, (hb, Unit{}))), {==})
+      Li.le([X.Exp.cost(x, 0n), X.Exp.cost(y, 0n), X.Bin.cost(bt, 0n), Exp.words(x), Exp.words(y), Bin.words(bt)], [Li.F{Li.P{Li.V{0n}, Li.V{0n}}, Li.V{3n}}, Li.F{Li.P{Li.V{1n}, Li.V{1n}}, Li.V{4n}}, Li.F{Li.P{Li.V{2n}, Li.V{2n}}, Li.V{5n}}], Li.P{Li.P{Li.V{0n}, Li.P{Li.V{1n}, Li.V{2n}}}, Li.P{Li.V{0n}, Li.P{Li.V{1n}, Li.V{2n}}}}, Li.P{Li.V{3n}, Li.P{Li.V{4n}, Li.V{5n}}}, (hx, (hy, (hb, {==}))))
     case Sh.Exp.ones{+x}:
       +hx = exp.cost2.le(x)
       %Equal.sym(Nat, X.Exp.cost(x, 1n), Nat.add(X.Exp.cost(x, 0n), 1n), exp.cost.add(x, 1n)) : L.Le(Nat.add(_, _), 4n+Exp.words(x))
-      Li.le([X.Exp.cost(x, 0n), Exp.words(x)], [Li.Two{Li.E.a{Li.E.v{0n}, Li.E.v{0n}}, Li.E.v{1n}}],
-        Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.k{1n}}, Li.E.a{Li.E.v{0n}, Li.E.k{1n}}}, Li.E.a{Li.E.k{4n}, Li.E.v{1n}}, (hx, Unit{}), {==})
+      Li.le([X.Exp.cost(x, 0n), Exp.words(x)], [Li.F{Li.P{Li.V{0n}, Li.V{0n}}, Li.V{1n}}], Li.P{Li.P{Li.V{0n}, Li.C{1n}}, Li.P{Li.V{0n}, Li.C{1n}}}, Li.P{Li.C{4n}, Li.V{1n}}, (hx, {==}))
     case Sh.Exp.pick{+c, +x, +y}:
       +hc = exp.cost2.le(c)
       +hx = exp.cost2.le(x)
@@ -946,17 +934,13 @@ def exp.cost2.le(e: Sh.Exp) -> L.Le(Nat.add(X.Exp.cost(e, 0n), X.Exp.cost(e, 0n)
             exp.cost.add(x, X.Exp.cost(y, 1n)), Equal.cong(Nat, Nat, k => Nat.add(X.Exp.cost(x, 0n), k), X.Exp.cost(y, 1n), Nat.add(X.Exp.cost(y, 0n), 1n), exp.cost.add(y, 1n)))))
       %Equal.sym(Nat, X.Exp.cost(c, 1n+X.Exp.cost(x, X.Exp.cost(y, 1n))), Nat.add(X.Exp.cost(c, 0n), 1n+Nat.add(X.Exp.cost(x, 0n), Nat.add(X.Exp.cost(y, 0n), 1n))), e0) :
         L.Le(Nat.add(_, _), 11n+Nat.add(Exp.words(c), Nat.add(Exp.words(x), Exp.words(y))))
-      Li.le([X.Exp.cost(c, 0n), X.Exp.cost(x, 0n), X.Exp.cost(y, 0n), Exp.words(c), Exp.words(x), Exp.words(y)],
-        [Li.Two{Li.E.a{Li.E.v{0n}, Li.E.v{0n}}, Li.E.v{3n}}, Li.Two{Li.E.a{Li.E.v{1n}, Li.E.v{1n}}, Li.E.v{4n}}, Li.Two{Li.E.a{Li.E.v{2n}, Li.E.v{2n}}, Li.E.v{5n}}],
-        Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.v{2n}, Li.E.k{1n}}}}}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.v{2n}, Li.E.k{1n}}}}}},
-        Li.E.a{Li.E.k{11n}, Li.E.a{Li.E.v{3n}, Li.E.a{Li.E.v{4n}, Li.E.v{5n}}}}, (hc, (hx, (hy, Unit{}))), {==})
+      Li.le([X.Exp.cost(c, 0n), X.Exp.cost(x, 0n), X.Exp.cost(y, 0n), Exp.words(c), Exp.words(x), Exp.words(y)], [Li.F{Li.P{Li.V{0n}, Li.V{0n}}, Li.V{3n}}, Li.F{Li.P{Li.V{1n}, Li.V{1n}}, Li.V{4n}}, Li.F{Li.P{Li.V{2n}, Li.V{2n}}, Li.V{5n}}], Li.P{Li.P{Li.V{0n}, Li.P{Li.C{1n}, Li.P{Li.V{1n}, Li.P{Li.V{2n}, Li.C{1n}}}}}, Li.P{Li.V{0n}, Li.P{Li.C{1n}, Li.P{Li.V{1n}, Li.P{Li.V{2n}, Li.C{1n}}}}}}, Li.P{Li.C{11n}, Li.P{Li.V{3n}, Li.P{Li.V{4n}, Li.V{5n}}}}, (hc, (hx, (hy, {==}))))
     case Sh.Exp.lane{}:
       {==}
 
 def exp.cost.le(+e: Sh.Exp, +r: Nat) -> L.Le(X.Exp.cost(e, r), Nat.add(Exp.words(e), r)):
   %Equal.sym(Nat, X.Exp.cost(e, r), Nat.add(X.Exp.cost(e, 0n), r), exp.cost.add(e, r)) : L.Le(_, Nat.add(Exp.words(e), r))
-  Li.le([X.Exp.cost(e, 0n), Exp.words(e), r], [Li.Two{Li.E.a{Li.E.v{0n}, Li.E.v{0n}}, Li.E.v{1n}}],
-    Li.E.a{Li.E.v{0n}, Li.E.v{2n}}, Li.E.a{Li.E.v{1n}, Li.E.v{2n}}, (exp.cost2.le(e), Unit{}), {==})
+  Li.le([X.Exp.cost(e, 0n), Exp.words(e), r], [Li.F{Li.P{Li.V{0n}, Li.V{0n}}, Li.V{1n}}], Li.P{Li.V{0n}, Li.V{2n}}, Li.P{Li.V{1n}, Li.V{2n}}, (exp.cost2.le(e), {==}))
 
 def code.cost.le(c: Sh.Code, +r: Nat) -> L.Le(C.Code.cost(c, r), Nat.add(Code.words(c), r)):
   match c:
@@ -965,49 +949,33 @@ def code.cost.le(c: Sh.Code, +r: Nat) -> L.Le(C.Code.cost(c, r), Nat.add(Code.wo
     case Sh.Code.set{_, +e, +d}:
       +he = exp.cost.le(e, 1n+C.Code.cost(d, r))
       +hd = code.cost.le(d, r)
-      Li.le([X.Exp.cost(e, 1n+C.Code.cost(d, r)), Exp.words(e), C.Code.cost(d, r), Code.words(d), r],
-        [Li.Two{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.k{1n}, Li.E.v{2n}}}}, Li.Two{Li.E.v{2n}, Li.E.a{Li.E.v{3n}, Li.E.v{4n}}}],
-        Li.E.v{0n}, Li.E.a{Li.E.a{Li.E.k{3n}, Li.E.a{Li.E.v{1n}, Li.E.v{3n}}}, Li.E.v{4n}}, (he, (hd, Unit{})), {==})
+      Li.le([X.Exp.cost(e, 1n+C.Code.cost(d, r)), Exp.words(e), C.Code.cost(d, r), Code.words(d), r], [Li.F{Li.V{0n}, Li.P{Li.V{1n}, Li.P{Li.C{1n}, Li.V{2n}}}}, Li.F{Li.V{2n}, Li.P{Li.V{3n}, Li.V{4n}}}], Li.V{0n}, Li.P{Li.P{Li.C{3n}, Li.P{Li.V{1n}, Li.V{3n}}}, Li.V{4n}}, (he, (hd, {==})))
     case Sh.Code.put{_, +at, +e, +d}:
       +hat = exp.cost.le(at, X.Exp.cost(e, 2n+C.Code.cost(d, r)))
       +he = exp.cost.le(e, 2n+C.Code.cost(d, r))
       +hd = code.cost.le(d, r)
-      Li.le([X.Exp.cost(at, X.Exp.cost(e, 2n+C.Code.cost(d, r))), Exp.words(at), X.Exp.cost(e, 2n+C.Code.cost(d, r)), Exp.words(e), C.Code.cost(d, r), Code.words(d), r],
-        [Li.Two{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.v{2n}}}, Li.Two{Li.E.v{2n}, Li.E.a{Li.E.v{3n}, Li.E.a{Li.E.k{2n}, Li.E.v{4n}}}}, Li.Two{Li.E.v{4n}, Li.E.a{Li.E.v{5n}, Li.E.v{6n}}}],
-        Li.E.v{0n}, Li.E.a{Li.E.a{Li.E.k{10n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.v{3n}, Li.E.v{5n}}}}, Li.E.v{6n}}, (hat, (he, (hd, Unit{}))), {==})
+      Li.le([X.Exp.cost(at, X.Exp.cost(e, 2n+C.Code.cost(d, r))), Exp.words(at), X.Exp.cost(e, 2n+C.Code.cost(d, r)), Exp.words(e), C.Code.cost(d, r), Code.words(d), r], [Li.F{Li.V{0n}, Li.P{Li.V{1n}, Li.V{2n}}}, Li.F{Li.V{2n}, Li.P{Li.V{3n}, Li.P{Li.C{2n}, Li.V{4n}}}}, Li.F{Li.V{4n}, Li.P{Li.V{5n}, Li.V{6n}}}], Li.V{0n}, Li.P{Li.P{Li.C{10n}, Li.P{Li.V{1n}, Li.P{Li.V{3n}, Li.V{5n}}}}, Li.V{6n}}, (hat, (he, (hd, {==}))))
     case Sh.Code.if{+t, +a, +b, +d}:
       +z = C.Code.cost(d, r)
       +hd = code.cost.le(d, r)
       +ha = code.cost.le(a, 1n+z)
       +hb = code.cost.le(b, 1n+z)
       +hm = max.le(C.Code.cost(a, 1n+z), C.Code.cost(b, 1n+z), 1n+Nat.add(Code.words(a), Nat.add(Code.words(b), Nat.add(Code.words(d), r))),
-        Li.le([C.Code.cost(a, 1n+z), Code.words(a), z, Code.words(d), r, Code.words(b)],
-          [Li.Two{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.k{1n}, Li.E.v{2n}}}}, Li.Two{Li.E.v{2n}, Li.E.a{Li.E.v{3n}, Li.E.v{4n}}}],
-          Li.E.v{0n}, Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.v{5n}, Li.E.a{Li.E.v{3n}, Li.E.v{4n}}}}}, (ha, (hd, Unit{})), {==}),
-        Li.le([C.Code.cost(b, 1n+z), Code.words(b), z, Code.words(d), r, Code.words(a)],
-          [Li.Two{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.k{1n}, Li.E.v{2n}}}}, Li.Two{Li.E.v{2n}, Li.E.a{Li.E.v{3n}, Li.E.v{4n}}}],
-          Li.E.v{0n}, Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{5n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.v{3n}, Li.E.v{4n}}}}}, (hb, (hd, Unit{})), {==}))
+        Li.le([C.Code.cost(a, 1n+z), Code.words(a), z, Code.words(d), r, Code.words(b)], [Li.F{Li.V{0n}, Li.P{Li.V{1n}, Li.P{Li.C{1n}, Li.V{2n}}}}, Li.F{Li.V{2n}, Li.P{Li.V{3n}, Li.V{4n}}}], Li.V{0n}, Li.P{Li.C{1n}, Li.P{Li.V{1n}, Li.P{Li.V{5n}, Li.P{Li.V{3n}, Li.V{4n}}}}}, (ha, (hd, {==}))),
+        Li.le([C.Code.cost(b, 1n+z), Code.words(b), z, Code.words(d), r, Code.words(a)], [Li.F{Li.V{0n}, Li.P{Li.V{1n}, Li.P{Li.C{1n}, Li.V{2n}}}}, Li.F{Li.V{2n}, Li.P{Li.V{3n}, Li.V{4n}}}], Li.V{0n}, Li.P{Li.C{1n}, Li.P{Li.V{5n}, Li.P{Li.V{1n}, Li.P{Li.V{3n}, Li.V{4n}}}}}, (hb, (hd, {==}))))
       +ht = exp.cost.le(t, 2n+Nat.max(C.Code.cost(a, 1n+z), C.Code.cost(b, 1n+z)))
-      Li.le([X.Exp.cost(t, 2n+Nat.max(C.Code.cost(a, 1n+z), C.Code.cost(b, 1n+z))), Exp.words(t), Nat.max(C.Code.cost(a, 1n+z), C.Code.cost(b, 1n+z)), Code.words(a), Code.words(b), Code.words(d), r],
-        [Li.Two{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.k{2n}, Li.E.v{2n}}}}, Li.Two{Li.E.v{2n}, Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{3n}, Li.E.a{Li.E.v{4n}, Li.E.a{Li.E.v{5n}, Li.E.v{6n}}}}}}],
-        Li.E.v{0n}, Li.E.a{Li.E.a{Li.E.k{22n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.v{3n}, Li.E.a{Li.E.v{4n}, Li.E.v{5n}}}}}, Li.E.v{6n}}, (ht, (hm, Unit{})), {==})
+      Li.le([X.Exp.cost(t, 2n+Nat.max(C.Code.cost(a, 1n+z), C.Code.cost(b, 1n+z))), Exp.words(t), Nat.max(C.Code.cost(a, 1n+z), C.Code.cost(b, 1n+z)), Code.words(a), Code.words(b), Code.words(d), r], [Li.F{Li.V{0n}, Li.P{Li.V{1n}, Li.P{Li.C{2n}, Li.V{2n}}}}, Li.F{Li.V{2n}, Li.P{Li.C{1n}, Li.P{Li.V{3n}, Li.P{Li.V{4n}, Li.P{Li.V{5n}, Li.V{6n}}}}}}], Li.V{0n}, Li.P{Li.P{Li.C{22n}, Li.P{Li.V{1n}, Li.P{Li.V{3n}, Li.P{Li.V{4n}, Li.V{5n}}}}}, Li.V{6n}}, (ht, (hm, {==})))
     case Sh.Code.switch{+e, +cs, +d}:
       +he = exp.cost.le(e, 1n+C.Code.cost(cs, C.Code.cost(d, r)))
       +hcs = code.cost.le(cs, C.Code.cost(d, r))
       +hd = code.cost.le(d, r)
-      Li.le([X.Exp.cost(e, 1n+C.Code.cost(cs, C.Code.cost(d, r))), Exp.words(e), C.Code.cost(cs, C.Code.cost(d, r)), Code.words(cs), C.Code.cost(d, r), Code.words(d), r, Nat.double(Cases.n(cs))],
-        [Li.Two{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.k{1n}, Li.E.v{2n}}}}, Li.Two{Li.E.v{2n}, Li.E.a{Li.E.v{3n}, Li.E.v{4n}}}, Li.Two{Li.E.v{4n}, Li.E.a{Li.E.v{5n}, Li.E.v{6n}}}],
-        Li.E.v{0n}, Li.E.a{Li.E.a{Li.E.k{8n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.v{7n}, Li.E.a{Li.E.v{3n}, Li.E.v{5n}}}}}, Li.E.v{6n}}, (he, (hcs, (hd, Unit{}))), {==})
+      Li.le([X.Exp.cost(e, 1n+C.Code.cost(cs, C.Code.cost(d, r))), Exp.words(e), C.Code.cost(cs, C.Code.cost(d, r)), Code.words(cs), C.Code.cost(d, r), Code.words(d), r, Nat.double(Cases.n(cs))], [Li.F{Li.V{0n}, Li.P{Li.V{1n}, Li.P{Li.C{1n}, Li.V{2n}}}}, Li.F{Li.V{2n}, Li.P{Li.V{3n}, Li.V{4n}}}, Li.F{Li.V{4n}, Li.P{Li.V{5n}, Li.V{6n}}}], Li.V{0n}, Li.P{Li.P{Li.C{8n}, Li.P{Li.V{1n}, Li.P{Li.V{7n}, Li.P{Li.V{3n}, Li.V{5n}}}}}, Li.V{6n}}, (he, (hcs, (hd, {==}))))
     case Sh.Code.case{+a, +cs}:
       +ha = code.cost.le(a, 1n+r)
       +hcs = code.cost.le(cs, r)
       max.le(C.Code.cost(a, 1n+r), C.Code.cost(cs, r), Nat.add(4n+Nat.add(Code.words(a), Code.words(cs)), r),
-        Li.le([C.Code.cost(a, 1n+r), Code.words(a), r, Code.words(cs)],
-          [Li.Two{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.k{1n}, Li.E.v{2n}}}}],
-          Li.E.v{0n}, Li.E.a{Li.E.a{Li.E.k{4n}, Li.E.a{Li.E.v{1n}, Li.E.v{3n}}}, Li.E.v{2n}}, (ha, Unit{}), {==}),
-        Li.le([C.Code.cost(cs, r), Code.words(cs), r, Code.words(a)],
-          [Li.Two{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.v{2n}}}],
-          Li.E.v{0n}, Li.E.a{Li.E.a{Li.E.k{4n}, Li.E.a{Li.E.v{3n}, Li.E.v{1n}}}, Li.E.v{2n}}, (hcs, Unit{}), {==}))
+        Li.le([C.Code.cost(a, 1n+r), Code.words(a), r, Code.words(cs)], [Li.F{Li.V{0n}, Li.P{Li.V{1n}, Li.P{Li.C{1n}, Li.V{2n}}}}], Li.V{0n}, Li.P{Li.P{Li.C{4n}, Li.P{Li.V{1n}, Li.V{3n}}}, Li.V{2n}}, (ha, {==})),
+        Li.le([C.Code.cost(cs, r), Code.words(cs), r, Code.words(a)], [Li.F{Li.V{0n}, Li.P{Li.V{1n}, Li.V{2n}}}], Li.V{0n}, Li.P{Li.P{Li.C{4n}, Li.P{Li.V{3n}, Li.V{1n}}}, Li.V{2n}}, (hcs, {==})))
 
 def shader.cost1.le(+a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +c: Sh.Code) ->
   L.Le(Ss.Shader.cost(a, t, b, c, 1n), 8n+Nat.add(Code.words(a), Nat.add(Exp.words(t), Nat.add(Code.words(b), Code.words(c))))):
@@ -1018,25 +986,15 @@ def shader.cost1.le(+a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +c: Sh.Code) ->
   +hb = code.cost.le(b, 2n+l0)
   +hm = max.le(C.Code.cost(b, 2n+l0), rc, Nat.add(Code.words(b), 4n+Nat.add(X.Exp.cost(t, 0n), rc)),
     (%Equal.sym(Nat, l0, Nat.add(X.Exp.cost(t, 0n), 2n+rc), el0) : L.Le(C.Code.cost(b, 2n+_), Nat.add(Code.words(b), 4n+Nat.add(X.Exp.cost(t, 0n), rc)));
-     Li.le([C.Code.cost(b, 2n+Nat.add(X.Exp.cost(t, 0n), 2n+rc)), Code.words(b), X.Exp.cost(t, 0n), rc],
-       [Li.Two{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.k{2n}, Li.E.a{Li.E.v{2n}, Li.E.a{Li.E.k{2n}, Li.E.v{3n}}}}}}],
-       Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.k{4n}, Li.E.a{Li.E.v{2n}, Li.E.v{3n}}}},
-       ((%el0 : L.Le(C.Code.cost(b, 2n+_), Nat.add(Code.words(b), 2n+_)); hb), Unit{}), {==})),
-    Li.le([rc, Code.words(b), X.Exp.cost(t, 0n)], [], Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.k{4n}, Li.E.a{Li.E.v{2n}, Li.E.v{0n}}}}, Unit{}, {==}))
+     Li.le([C.Code.cost(b, 2n+Nat.add(X.Exp.cost(t, 0n), 2n+rc)), Code.words(b), X.Exp.cost(t, 0n), rc], [Li.F{Li.V{0n}, Li.P{Li.V{1n}, Li.P{Li.C{2n}, Li.P{Li.V{2n}, Li.P{Li.C{2n}, Li.V{3n}}}}}}], Li.V{0n}, Li.P{Li.V{1n}, Li.P{Li.C{4n}, Li.P{Li.V{2n}, Li.V{3n}}}}, ((%el0 : L.Le(C.Code.cost(b, 2n+_), Nat.add(Code.words(b), 2n+_)); hb), {==}))),
+    Li.le([rc, Code.words(b), X.Exp.cost(t, 0n)], [], Li.V{0n}, Li.P{Li.V{1n}, Li.P{Li.C{4n}, Li.P{Li.V{2n}, Li.V{0n}}}}, {==}))
   +l1 = Lo.Loop.cost(1n, t, b, rc)
   +el1 : {l1 == Nat.add(X.Exp.cost(t, 0n), 2n+Nat.max(C.Code.cost(b, 2n+l0), rc)) : Nat} = exp.cost.add(t, 2n+Nat.max(C.Code.cost(b, 2n+l0), rc))
   +hl1 : L.Le(l1, 6n+Nat.add(Exp.words(t), Nat.add(Code.words(b), rc))) =
     (%Equal.sym(Nat, l1, Nat.add(X.Exp.cost(t, 0n), 2n+Nat.max(C.Code.cost(b, 2n+l0), rc)), el1) : L.Le(_, 6n+Nat.add(Exp.words(t), Nat.add(Code.words(b), rc)));
-     Li.le([X.Exp.cost(t, 0n), Nat.max(C.Code.cost(b, 2n+l0), rc), Exp.words(t), Code.words(b), rc],
-       [Li.Two{Li.E.a{Li.E.v{0n}, Li.E.v{0n}}, Li.E.v{2n}}, Li.Two{Li.E.v{1n}, Li.E.a{Li.E.v{3n}, Li.E.a{Li.E.k{4n}, Li.E.a{Li.E.v{0n}, Li.E.v{4n}}}}}],
-       Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.k{2n}, Li.E.v{1n}}},
-       Li.E.a{Li.E.k{6n}, Li.E.a{Li.E.v{2n}, Li.E.a{Li.E.v{3n}, Li.E.v{4n}}}},
-       (exp.cost2.le(t), (hm, Unit{})), {==}))
+     Li.le([X.Exp.cost(t, 0n), Nat.max(C.Code.cost(b, 2n+l0), rc), Exp.words(t), Code.words(b), rc], [Li.F{Li.P{Li.V{0n}, Li.V{0n}}, Li.V{2n}}, Li.F{Li.V{1n}, Li.P{Li.V{3n}, Li.P{Li.C{4n}, Li.P{Li.V{0n}, Li.V{4n}}}}}], Li.P{Li.V{0n}, Li.P{Li.C{2n}, Li.V{1n}}}, Li.P{Li.C{6n}, Li.P{Li.V{2n}, Li.P{Li.V{3n}, Li.V{4n}}}}, (exp.cost2.le(t), (hm, {==}))))
   +ha = code.cost.le(a, 1n+l1)
-  Li.le([C.Code.cost(a, 1n+l1), Code.words(a), l1, Exp.words(t), Code.words(b), rc, Code.words(c)],
-    [Li.Two{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.k{1n}, Li.E.v{2n}}}}, Li.Two{Li.E.v{2n}, Li.E.a{Li.E.k{6n}, Li.E.a{Li.E.v{3n}, Li.E.a{Li.E.v{4n}, Li.E.v{5n}}}}}, Li.Two{Li.E.v{5n}, Li.E.a{Li.E.v{6n}, Li.E.k{1n}}}],
-    Li.E.v{0n}, Li.E.a{Li.E.k{8n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.v{3n}, Li.E.a{Li.E.v{4n}, Li.E.v{6n}}}}},
-    (ha, (hl1, (hc, Unit{}))), {==})
+  Li.le([C.Code.cost(a, 1n+l1), Code.words(a), l1, Exp.words(t), Code.words(b), rc, Code.words(c)], [Li.F{Li.V{0n}, Li.P{Li.V{1n}, Li.P{Li.C{1n}, Li.V{2n}}}}, Li.F{Li.V{2n}, Li.P{Li.C{6n}, Li.P{Li.V{3n}, Li.P{Li.V{4n}, Li.V{5n}}}}}, Li.F{Li.V{5n}, Li.P{Li.V{6n}, Li.C{1n}}}], Li.V{0n}, Li.P{Li.C{8n}, Li.P{Li.V{1n}, Li.P{Li.V{3n}, Li.P{Li.V{4n}, Li.V{6n}}}}}, (ha, (hl1, (hc, {==}))))
 
 def machine.single.le.unfold(-u: Unit) -> {Lw.Single() == 28n+Nat.add(28n, Tu.Cost(1n)) : Nat}:
   {==}
@@ -1073,11 +1031,7 @@ def machine.single.le.eq() ->
 def machine.single.le.of(+a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +c: Sh.Code, +ks: List<&2, U32>) ->
   L.Le(28n+Nat.add(28n, Ss.Shader.cost(a, t, b, c, 1n)), Shader.total(Ma.Vars.count(), a, t, b, c, ks)):
   +hc1 = shader.cost1.le(a, t, b, c)
-  Li.le([Ss.Shader.cost(a, t, b, c, 1n), Code.words(a), Exp.words(t), Code.words(b), Code.words(c), Nat.mul(List.length(&2, U32, ks), 4n)],
-    [Li.Two{Li.E.v{0n}, Li.E.a{Li.E.k{8n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.v{2n}, Li.E.a{Li.E.v{3n}, Li.E.v{4n}}}}}}],
-    Li.E.a{Li.E.k{28n}, Li.E.a{Li.E.k{28n}, Li.E.v{0n}}},
-    Li.E.a{Li.E.k{169n}, Li.E.a{Li.E.k{112n}, Li.E.a{Li.E.k{84n}, Li.E.a{Li.E.v{5n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.v{2n}, Li.E.a{Li.E.v{3n}, Li.E.v{4n}}}}}}}},
-    (hc1, Unit{}), {==})
+  Li.le([Ss.Shader.cost(a, t, b, c, 1n), Code.words(a), Exp.words(t), Code.words(b), Code.words(c), Nat.mul(List.length(&2, U32, ks), 4n)], [Li.F{Li.V{0n}, Li.P{Li.C{8n}, Li.P{Li.V{1n}, Li.P{Li.V{2n}, Li.P{Li.V{3n}, Li.V{4n}}}}}}], Li.P{Li.C{28n}, Li.P{Li.C{28n}, Li.V{0n}}}, Li.P{Li.C{169n}, Li.P{Li.C{112n}, Li.P{Li.C{84n}, Li.P{Li.V{5n}, Li.P{Li.V{1n}, Li.P{Li.V{2n}, Li.P{Li.V{3n}, Li.V{4n}}}}}}}}, (hc1, {==}))
 
 # LAW: The machine module has at least Lw.Single() words (required by Machine/host/law.bend)
 def machine.single.le() -> L.Le(Lw.Single(), List.length(&2, U32, Ma.Machine.words())):
@@ -1100,7 +1054,7 @@ def code.words.seq(c: Sh.Code, +k: Sh.Code) -> {Code.words(Ks.Seq(c, k)) == Nat.
       +ih = code.words.seq(d, k)
       Equal.trans(Nat, 3n+Nat.add(Exp.words(e), Code.words(Ks.Seq(d, k))), 3n+Nat.add(Exp.words(e), Nat.add(Code.words(d), Code.words(k))), Nat.add(3n+Nat.add(Exp.words(e), Code.words(d)), Code.words(k)),
         Equal.cong(Nat, Nat, z => 3n+Nat.add(Exp.words(e), z), Code.words(Ks.Seq(d, k)), Nat.add(Code.words(d), Code.words(k)), ih),
-        lin.eq([Exp.words(e), Code.words(d), Code.words(k)], Li.E.a{Li.E.k{3n}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.v{2n}}}}, Li.E.a{Li.E.a{Li.E.k{3n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}, Li.E.v{2n}}, {==}))
+        lin.eq([Exp.words(e), Code.words(d), Code.words(k)], Li.P{Li.C{3n}, Li.P{Li.V{0n}, Li.P{Li.V{1n}, Li.V{2n}}}}, Li.P{Li.P{Li.C{3n}, Li.P{Li.V{0n}, Li.V{1n}}}, Li.V{2n}}, {==}))
     case Sh.Code.put{_, +at, +e, +d}:
       +ih = code.words.seq(d, k)
       Equal.trans(Nat, 10n+Nat.add(Exp.words(at), Nat.add(Exp.words(e), Code.words(Ks.Seq(d, k)))),
@@ -1108,8 +1062,8 @@ def code.words.seq(c: Sh.Code, +k: Sh.Code) -> {Code.words(Ks.Seq(c, k)) == Nat.
         Nat.add(10n+Nat.add(Exp.words(at), Nat.add(Exp.words(e), Code.words(d))), Code.words(k)),
         Equal.cong(Nat, Nat, z => 10n+Nat.add(Exp.words(at), Nat.add(Exp.words(e), z)), Code.words(Ks.Seq(d, k)), Nat.add(Code.words(d), Code.words(k)), ih),
         lin.eq([Exp.words(at), Exp.words(e), Code.words(d), Code.words(k)],
-          Li.E.a{Li.E.k{10n}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.v{2n}, Li.E.v{3n}}}}},
-          Li.E.a{Li.E.a{Li.E.k{10n}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.v{2n}}}}, Li.E.v{3n}}, {==}))
+          Li.P{Li.C{10n}, Li.P{Li.V{0n}, Li.P{Li.V{1n}, Li.P{Li.V{2n}, Li.V{3n}}}}},
+          Li.P{Li.P{Li.C{10n}, Li.P{Li.V{0n}, Li.P{Li.V{1n}, Li.V{2n}}}}, Li.V{3n}}, {==}))
     case Sh.Code.if{+t, +a, +b, +d}:
       +ih = code.words.seq(d, k)
       Equal.trans(Nat, 22n+Nat.add(Exp.words(t), Nat.add(Code.words(a), Nat.add(Code.words(b), Code.words(Ks.Seq(d, k))))),
@@ -1117,8 +1071,8 @@ def code.words.seq(c: Sh.Code, +k: Sh.Code) -> {Code.words(Ks.Seq(c, k)) == Nat.
         Nat.add(22n+Nat.add(Exp.words(t), Nat.add(Code.words(a), Nat.add(Code.words(b), Code.words(d)))), Code.words(k)),
         Equal.cong(Nat, Nat, z => 22n+Nat.add(Exp.words(t), Nat.add(Code.words(a), Nat.add(Code.words(b), z))), Code.words(Ks.Seq(d, k)), Nat.add(Code.words(d), Code.words(k)), ih),
         lin.eq([Exp.words(t), Code.words(a), Code.words(b), Code.words(d), Code.words(k)],
-          Li.E.a{Li.E.k{22n}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.v{2n}, Li.E.a{Li.E.v{3n}, Li.E.v{4n}}}}}},
-          Li.E.a{Li.E.a{Li.E.k{22n}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.v{2n}, Li.E.v{3n}}}}}, Li.E.v{4n}}, {==}))
+          Li.P{Li.C{22n}, Li.P{Li.V{0n}, Li.P{Li.V{1n}, Li.P{Li.V{2n}, Li.P{Li.V{3n}, Li.V{4n}}}}}},
+          Li.P{Li.P{Li.C{22n}, Li.P{Li.V{0n}, Li.P{Li.V{1n}, Li.P{Li.V{2n}, Li.V{3n}}}}}, Li.V{4n}}, {==}))
     case Sh.Code.switch{+e, +cs, +d}:
       +ih = code.words.seq(d, k)
       Equal.trans(Nat, 8n+Nat.add(Exp.words(e), Nat.add(Nat.double(Cases.n(cs)), Nat.add(Code.words(cs), Code.words(Ks.Seq(d, k))))),
@@ -1126,16 +1080,16 @@ def code.words.seq(c: Sh.Code, +k: Sh.Code) -> {Code.words(Ks.Seq(c, k)) == Nat.
         Nat.add(8n+Nat.add(Exp.words(e), Nat.add(Nat.double(Cases.n(cs)), Nat.add(Code.words(cs), Code.words(d)))), Code.words(k)),
         Equal.cong(Nat, Nat, z => 8n+Nat.add(Exp.words(e), Nat.add(Nat.double(Cases.n(cs)), Nat.add(Code.words(cs), z))), Code.words(Ks.Seq(d, k)), Nat.add(Code.words(d), Code.words(k)), ih),
         lin.eq([Exp.words(e), Nat.double(Cases.n(cs)), Code.words(cs), Code.words(d), Code.words(k)],
-          Li.E.a{Li.E.k{8n}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.v{2n}, Li.E.a{Li.E.v{3n}, Li.E.v{4n}}}}}},
-          Li.E.a{Li.E.a{Li.E.k{8n}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.v{2n}, Li.E.v{3n}}}}}, Li.E.v{4n}}, {==}))
+          Li.P{Li.C{8n}, Li.P{Li.V{0n}, Li.P{Li.V{1n}, Li.P{Li.V{2n}, Li.P{Li.V{3n}, Li.V{4n}}}}}},
+          Li.P{Li.P{Li.C{8n}, Li.P{Li.V{0n}, Li.P{Li.V{1n}, Li.P{Li.V{2n}, Li.V{3n}}}}}, Li.V{4n}}, {==}))
     case Sh.Code.case{+a, +cs}:
       +ih = code.words.seq(cs, k)
       Equal.trans(Nat, 4n+Nat.add(Code.words(a), Code.words(Ks.Seq(cs, k))), 4n+Nat.add(Code.words(a), Nat.add(Code.words(cs), Code.words(k))),
         Nat.add(4n+Nat.add(Code.words(a), Code.words(cs)), Code.words(k)),
         Equal.cong(Nat, Nat, z => 4n+Nat.add(Code.words(a), z), Code.words(Ks.Seq(cs, k)), Nat.add(Code.words(cs), Code.words(k)), ih),
         lin.eq([Code.words(a), Code.words(cs), Code.words(k)],
-          Li.E.a{Li.E.k{4n}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.v{2n}}}},
-          Li.E.a{Li.E.a{Li.E.k{4n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}, Li.E.v{2n}}, {==}))
+          Li.P{Li.C{4n}, Li.P{Li.V{0n}, Li.P{Li.V{1n}, Li.V{2n}}}},
+          Li.P{Li.P{Li.C{4n}, Li.P{Li.V{0n}, Li.V{1n}}}, Li.V{2n}}, {==}))
 
 def cases.n.ops(xs: List<&2, Ma.Op>) -> {Cases.n(Ma.Ops.cases(xs)) == List.length(&2, Ma.Op, xs) : Nat}:
   match xs:
@@ -1155,8 +1109,8 @@ def code.words.ops.app(xs: List<&2, Ma.Op>, +ys: List<&2, Ma.Op>) ->
         Nat.add(4n+Nat.add(Code.words(Ma.Op.code(x)), Code.words(Ma.Ops.cases(rest))), Code.words(Ma.Ops.cases(ys))),
         Equal.cong(Nat, Nat, z => 4n+Nat.add(Code.words(Ma.Op.code(x)), z), Code.words(Ma.Ops.cases(List.append(&2, Ma.Op, rest, ys))), Nat.add(Code.words(Ma.Ops.cases(rest)), Code.words(Ma.Ops.cases(ys))), ih),
         lin.eq([Code.words(Ma.Op.code(x)), Code.words(Ma.Ops.cases(rest)), Code.words(Ma.Ops.cases(ys))],
-          Li.E.a{Li.E.k{4n}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.v{2n}}}},
-          Li.E.a{Li.E.a{Li.E.k{4n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}, Li.E.v{2n}}, {==}))
+          Li.P{Li.C{4n}, Li.P{Li.V{0n}, Li.P{Li.V{1n}, Li.V{2n}}}},
+          Li.P{Li.P{Li.C{4n}, Li.P{Li.V{0n}, Li.V{1n}}}, Li.V{2n}}, {==}))
 
 def words.a.le() -> L.Le(Code.words(Ks.A(Ma.Machine.shader())), 500n): {==}
 def words.t.le() -> L.Le(Exp.words(Ks.T(Ma.Machine.shader())), 10n): {==}
@@ -1181,10 +1135,7 @@ def words.ops.all.le() -> L.Le(Code.words(Ma.Ops.cases(Ma.Ops.all())), 16000n):
     Nat.add(Code.words(Ma.Ops.cases(Ks.Ops2())), Code.words(Ma.Ops.cases(List.append(&2, Ma.Op, Ks.Ops3(), Ks.Ops4())))), e2) : L.Le(Nat.add(Code.words(Ma.Ops.cases(Ks.Ops1())), _), 16000n)
   %Equal.sym(Nat, Code.words(Ma.Ops.cases(List.append(&2, Ma.Op, Ks.Ops3(), Ks.Ops4()))),
     Nat.add(Code.words(Ma.Ops.cases(Ks.Ops3())), Code.words(Ma.Ops.cases(Ks.Ops4()))), e3) : L.Le(Nat.add(Code.words(Ma.Ops.cases(Ks.Ops1())), Nat.add(Code.words(Ma.Ops.cases(Ks.Ops2())), _)), 16000n)
-  Li.le([Code.words(Ma.Ops.cases(Ks.Ops1())), Code.words(Ma.Ops.cases(Ks.Ops2())), Code.words(Ma.Ops.cases(Ks.Ops3())), Code.words(Ma.Ops.cases(Ks.Ops4()))],
-    [Li.Two{Li.E.v{0n}, Li.E.k{3000n}}, Li.Two{Li.E.v{1n}, Li.E.k{4000n}}, Li.Two{Li.E.v{2n}, Li.E.k{4000n}}, Li.Two{Li.E.v{3n}, Li.E.k{5000n}}],
-    Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.v{2n}, Li.E.v{3n}}}}, Li.E.k{16000n},
-    (words.o1.le(), (words.o2.le(), (words.o3.le(), (words.o4.le(), Unit{})))), {==})
+  Li.le([Code.words(Ma.Ops.cases(Ks.Ops1())), Code.words(Ma.Ops.cases(Ks.Ops2())), Code.words(Ma.Ops.cases(Ks.Ops3())), Code.words(Ma.Ops.cases(Ks.Ops4()))], [Li.F{Li.V{0n}, Li.C{3000n}}, Li.F{Li.V{1n}, Li.C{4000n}}, Li.F{Li.V{2n}, Li.C{4000n}}, Li.F{Li.V{3n}, Li.C{5000n}}], Li.P{Li.V{0n}, Li.P{Li.V{1n}, Li.P{Li.V{2n}, Li.V{3n}}}}, Li.C{16000n}, (words.o1.le(), (words.o2.le(), (words.o3.le(), (words.o4.le(), {==})))))
 
 def words.turn.le() -> L.Le(Code.words(Ma.Turn()), 31000n):
   %Equal.sym(Sh.Code, Ma.Turn(), Ks.Seq(Ks.Turn.head(), Ks.Turn.sw()), Ks.turn.split()) : L.Le(Code.words(_), 31000n)
@@ -1193,10 +1144,7 @@ def words.turn.le() -> L.Le(Code.words(Ma.Turn()), 31000n):
     Equal.trans(Nat, Cases.n(Ma.Ops.cases(Ma.Ops.all())), List.length(&2, Ma.Op, Ma.Ops.all()), 71n, cases.n.ops(Ma.Ops.all()), Rw.ops.all.len())
   %Equal.sym(Nat, Cases.n(Ma.Ops.cases(Ma.Ops.all())), 71n, ecn) :
     L.Le(Nat.add(Code.words(Ks.Turn.head()), 8n+Nat.add(Exp.words(Ma.And(Ma.V(Ma.Code()), Ma.K(127))), Nat.add(Nat.double(_), Nat.add(Code.words(Ma.Ops.cases(Ma.Ops.all())), Code.words(Ma.Tested(Ks.Turn.tail())))))), 31000n)
-  Li.le([Code.words(Ks.Turn.head()), Code.words(Ma.Ops.cases(Ma.Ops.all())), Code.words(Ma.Tested(Ks.Turn.tail()))],
-    [Li.Two{Li.E.v{0n}, Li.E.k{1500n}}, Li.Two{Li.E.v{1n}, Li.E.k{16000n}}, Li.Two{Li.E.v{2n}, Li.E.k{13000n}}],
-    Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.k{8n}, Li.E.a{Li.E.k{9n}, Li.E.a{Li.E.k{142n}, Li.E.a{Li.E.v{1n}, Li.E.v{2n}}}}}}, Li.E.k{31000n},
-    (words.head.le(), (words.ops.all.le(), (words.tested.le(), Unit{}))), {==})
+  Li.le([Code.words(Ks.Turn.head()), Code.words(Ma.Ops.cases(Ma.Ops.all())), Code.words(Ma.Tested(Ks.Turn.tail()))], [Li.F{Li.V{0n}, Li.C{1500n}}, Li.F{Li.V{1n}, Li.C{16000n}}, Li.F{Li.V{2n}, Li.C{13000n}}], Li.P{Li.V{0n}, Li.P{Li.C{8n}, Li.P{Li.C{9n}, Li.P{Li.C{142n}, Li.P{Li.V{1n}, Li.V{2n}}}}}}, Li.C{31000n}, (words.head.le(), (words.ops.all.le(), (words.tested.le(), {==}))))
 
 def pow2.fifteen() -> {Q.times2(15n, 1n) == 32768n : Nat}:
   {==}
@@ -1208,10 +1156,7 @@ def machine.words.le32768() -> L.Le(List.length(&2, U32, Ma.Machine.words()), Q.
   +c = Ks.Z(Ma.Machine.shader())
   %Equal.sym(Nat, List.length(&2, U32, Ma.Machine.words()), Shader.total(Ma.Vars.count(), a, t, b, c, Ks.KS()), machine.words.len()) : L.Le(_, Q.times2(15n, 1n))
   %Equal.sym(Nat, Q.times2(15n, 1n), 32768n, pow2.fifteen()) : L.Le(Shader.total(Ma.Vars.count(), a, t, b, c, Ks.KS()), _)
-  Li.le([Nat.mul(List.length(&2, U32, Ks.KS()), 4n), Code.words(a), Exp.words(t), Code.words(b), Code.words(c)],
-    [Li.Two{Li.E.v{0n}, Li.E.k{400n}}, Li.Two{Li.E.v{1n}, Li.E.k{500n}}, Li.Two{Li.E.v{2n}, Li.E.k{10n}}, Li.Two{Li.E.v{3n}, Li.E.k{31000n}}, Li.Two{Li.E.v{4n}, Li.E.k{300n}}],
-    Li.E.a{Li.E.k{169n}, Li.E.a{Li.E.k{112n}, Li.E.a{Li.E.k{84n}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{1n}, Li.E.a{Li.E.v{2n}, Li.E.a{Li.E.v{3n}, Li.E.v{4n}}}}}}}}, Li.E.k{32768n},
-    (words.ks.le(), (words.a.le(), (words.t.le(), (words.turn.le(), (words.z.le(), Unit{}))))), {==})
+  Li.le([Nat.mul(List.length(&2, U32, Ks.KS()), 4n), Code.words(a), Exp.words(t), Code.words(b), Code.words(c)], [Li.F{Li.V{0n}, Li.C{400n}}, Li.F{Li.V{1n}, Li.C{500n}}, Li.F{Li.V{2n}, Li.C{10n}}, Li.F{Li.V{3n}, Li.C{31000n}}, Li.F{Li.V{4n}, Li.C{300n}}], Li.P{Li.C{169n}, Li.P{Li.C{112n}, Li.P{Li.C{84n}, Li.P{Li.V{0n}, Li.P{Li.V{1n}, Li.P{Li.V{2n}, Li.P{Li.V{3n}, Li.V{4n}}}}}}}}, Li.C{32768n}, (words.ks.le(), (words.a.le(), (words.t.le(), (words.turn.le(), (words.z.le(), {==}))))))
 
 # LAW: The length of Ma.Machine.words() fits in 32 bits
 def machine.words.fits32() -> {N.fits(32n, List.length(&2, U32, Ma.Machine.words())) == True{} : Bool}:
@@ -1310,11 +1255,9 @@ def few.go.of.le(ws: List<&2, U32>, +k: Nat, +lim: U32, +elim: {lim == 107372544
     case Con{_, +rest} +hle0:
       +hflim : {N.fits(32n, U32.to_nat(lim)) == True{} : Bool} = Na.to.fits(lim)
       +hk1 : Li.Le(1n+k, U32.to_nat(lim)) =
-        Li.le([k, List.length(&2, U32, rest), U32.to_nat(lim)],
-          [Li.Two{Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.k{1n}, Li.E.v{1n}}}, Li.E.v{2n}}],
-          Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{2n}, (hle0, Unit{}), {==})
+        Li.le([k, List.length(&2, U32, rest), U32.to_nat(lim)], [Li.F{Li.P{Li.V{0n}, Li.P{Li.C{1n}, Li.V{1n}}}, Li.V{2n}}], Li.P{Li.C{1n}, Li.V{0n}}, Li.V{2n}, (hle0, {==}))
       +hfk : {N.fits(32n, k) == True{} : Bool} =
-        N.fits.le(32n, k, U32.to_nat(lim), Li.le([k, U32.to_nat(lim)], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.v{1n}, (hk1, Unit{}), {==}), hflim)
+        N.fits.le(32n, k, U32.to_nat(lim), Li.le([k, U32.to_nat(lim)], [Li.F{Li.P{Li.C{1n}, Li.V{0n}}, Li.V{1n}}], Li.V{0n}, Li.V{1n}, (hk1, {==})), hflim)
       +hlt : {U32.is_lt(U32.from_nat(k), lim) == True{} : Bool} =
         (%Equal.sym(U32, U32.from_nat(k), Gr.U(k), N.u32.from(k)) : {U32.is_lt(_, lim) == True{} : Bool};
          %Na.from.to(lim) : {U32.is_lt(Gr.U(k), _) == True{} : Bool};
@@ -1485,8 +1428,8 @@ def word.to_nat.cat(n: Nat, +m: Nat, a: Word(n), +b: Word(m)) ->
          %Equal.sym(Nat, Nat.double(Q.times2(p, Word.to_nat(m, b))), Nat.add(Q.times2(p, Word.to_nat(m, b)), Q.times2(p, Word.to_nat(m, b))), Fr.dbl.add(Q.times2(p, Word.to_nat(m, b)))) :
           {Nat.add(Nat.add(Word.to_nat(p, t), Q.times2(p, Word.to_nat(m, b))), Nat.add(Word.to_nat(p, t), Q.times2(p, Word.to_nat(m, b)))) == Nat.add(Nat.add(Word.to_nat(p, t), Word.to_nat(p, t)), _) : Nat};
          lin.eq([Word.to_nat(p, t), Q.times2(p, Word.to_nat(m, b))],
-           Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}},
-           Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.v{0n}}, Li.E.a{Li.E.v{1n}, Li.E.v{1n}}}, {==})))
+           Li.P{Li.P{Li.V{0n}, Li.V{1n}}, Li.P{Li.V{0n}, Li.V{1n}}},
+           Li.P{Li.P{Li.V{0n}, Li.V{0n}}, Li.P{Li.V{1n}, Li.V{1n}}}, {==})))
     case 1n++p WCon{True{}, +t}:
       +ih = word.to_nat.cat(p, m, t, b)
       %Q.times2.out(p, Word.to_nat(m, b)) : {1n+Nat.double(Word.to_nat(Nat.add(p, m), Sd.Word.cat(p, m, t, b))) == 1n+Nat.add(Nat.double(Word.to_nat(p, t)), _) : Nat}
@@ -1502,8 +1445,8 @@ def word.to_nat.cat(n: Nat, +m: Nat, a: Word(n), +b: Word(m)) ->
            %Equal.sym(Nat, Nat.double(Q.times2(p, Word.to_nat(m, b))), Nat.add(Q.times2(p, Word.to_nat(m, b)), Q.times2(p, Word.to_nat(m, b))), Fr.dbl.add(Q.times2(p, Word.to_nat(m, b)))) :
             {Nat.add(Nat.add(Word.to_nat(p, t), Q.times2(p, Word.to_nat(m, b))), Nat.add(Word.to_nat(p, t), Q.times2(p, Word.to_nat(m, b)))) == Nat.add(Nat.add(Word.to_nat(p, t), Word.to_nat(p, t)), _) : Nat};
            lin.eq([Word.to_nat(p, t), Q.times2(p, Word.to_nat(m, b))],
-             Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}},
-             Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.v{0n}}, Li.E.a{Li.E.v{1n}, Li.E.v{1n}}}, {==}))))
+             Li.P{Li.P{Li.V{0n}, Li.V{1n}}, Li.P{Li.V{0n}, Li.V{1n}}},
+             Li.P{Li.P{Li.V{0n}, Li.V{0n}}, Li.P{Li.V{1n}, Li.V{1n}}}, {==}))))
 
 def word.to_nat.lt(n: Nat, w: Word(n)) -> L.Le(1n+Word.to_nat(n, w), Q.times2(n, 1n)):
   match n w:
@@ -1514,15 +1457,13 @@ def word.to_nat.lt(n: Nat, w: Word(n)) -> L.Le(1n+Word.to_nat(n, w), Q.times2(n,
       %Q.times2.out(p, 1n) : L.Le(1n+Nat.double(Word.to_nat(p, t)), _)
       %Equal.sym(Nat, Nat.double(Word.to_nat(p, t)), Nat.add(Word.to_nat(p, t), Word.to_nat(p, t)), Fr.dbl.add(Word.to_nat(p, t))) : L.Le(1n+_, Nat.double(Q.times2(p, 1n)))
       %Equal.sym(Nat, Nat.double(Q.times2(p, 1n)), Nat.add(Q.times2(p, 1n), Q.times2(p, 1n)), Fr.dbl.add(Q.times2(p, 1n))) : L.Le(1n+Nat.add(Word.to_nat(p, t), Word.to_nat(p, t)), _)
-      Li.le([Word.to_nat(p, t), Q.times2(p, 1n)], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}, Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}],
-        Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.v{0n}, Li.E.v{0n}}}, Li.E.a{Li.E.v{1n}, Li.E.v{1n}}, (ih, (ih, Unit{})), {==})
+      Li.le([Word.to_nat(p, t), Q.times2(p, 1n)], [Li.F{Li.P{Li.C{1n}, Li.V{0n}}, Li.V{1n}}, Li.F{Li.P{Li.C{1n}, Li.V{0n}}, Li.V{1n}}], Li.P{Li.C{1n}, Li.P{Li.V{0n}, Li.V{0n}}}, Li.P{Li.V{1n}, Li.V{1n}}, (ih, (ih, {==})))
     case 1n++p WCon{True{}, +t}:
       +ih = word.to_nat.lt(p, t)
       %Q.times2.out(p, 1n) : L.Le(2n+Nat.double(Word.to_nat(p, t)), _)
       %Equal.sym(Nat, Nat.double(Word.to_nat(p, t)), Nat.add(Word.to_nat(p, t), Word.to_nat(p, t)), Fr.dbl.add(Word.to_nat(p, t))) : L.Le(2n+_, Nat.double(Q.times2(p, 1n)))
       %Equal.sym(Nat, Nat.double(Q.times2(p, 1n)), Nat.add(Q.times2(p, 1n), Q.times2(p, 1n)), Fr.dbl.add(Q.times2(p, 1n))) : L.Le(2n+Nat.add(Word.to_nat(p, t), Word.to_nat(p, t)), _)
-      Li.le([Word.to_nat(p, t), Q.times2(p, 1n)], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}, Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}],
-        Li.E.a{Li.E.k{2n}, Li.E.a{Li.E.v{0n}, Li.E.v{0n}}}, Li.E.a{Li.E.v{1n}, Li.E.v{1n}}, (ih, (ih, Unit{})), {==})
+      Li.le([Word.to_nat(p, t), Q.times2(p, 1n)], [Li.F{Li.P{Li.C{1n}, Li.V{0n}}, Li.V{1n}}, Li.F{Li.P{Li.C{1n}, Li.V{0n}}, Li.V{1n}}], Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{0n}}}, Li.P{Li.V{1n}, Li.V{1n}}, (ih, (ih, {==})))
 
 def times2.le.r(n: Nat, +a: Nat, +b: Nat, h: L.Le(a, b)) -> L.Le(Q.times2(n, a), Q.times2(n, b)):
   match n:
@@ -1534,8 +1475,7 @@ def times2.le.r(n: Nat, +a: Nat, +b: Nat, h: L.Le(a, b)) -> L.Le(Q.times2(n, a),
       %Q.times2.out(p, b) : L.Le(Nat.double(Q.times2(p, a)), _)
       %Equal.sym(Nat, Nat.double(Q.times2(p, a)), Nat.add(Q.times2(p, a), Q.times2(p, a)), Fr.dbl.add(Q.times2(p, a))) : L.Le(_, Nat.double(Q.times2(p, b)))
       %Equal.sym(Nat, Nat.double(Q.times2(p, b)), Nat.add(Q.times2(p, b), Q.times2(p, b)), Fr.dbl.add(Q.times2(p, b))) : L.Le(Nat.add(Q.times2(p, a), Q.times2(p, a)), _)
-      Li.le([Q.times2(p, a), Q.times2(p, b)], [Li.Two{Li.E.v{0n}, Li.E.v{1n}}, Li.Two{Li.E.v{0n}, Li.E.v{1n}}],
-        Li.E.a{Li.E.v{0n}, Li.E.v{0n}}, Li.E.a{Li.E.v{1n}, Li.E.v{1n}}, (ih, (ih, Unit{})), {==})
+      Li.le([Q.times2(p, a), Q.times2(p, b)], [Li.F{Li.V{0n}, Li.V{1n}}, Li.F{Li.V{0n}, Li.V{1n}}], Li.P{Li.V{0n}, Li.V{0n}}, Li.P{Li.V{1n}, Li.V{1n}}, (ih, (ih, {==})))
 
 def min.of.le(a: Nat, b: Nat, h: L.Le(a, b)) -> {Nat.min(a, b) == a : Nat}:
   match a b h:
@@ -1595,8 +1535,7 @@ def most.to_nat.if(z: Bool, +m: Word(64n), ez: {Sd.Word.is_zero(48n, Sd.Word.hig
         (%pow2.sixteen() : L.Le(_, Q.times2(16n, Word.to_nat(48n, hi))); times2.le.r(16n, 1n, Word.to_nat(48n, hi), hge1))
       +hge : L.Le(65535n, Word.to_nat(64n, m)) =
         (%Equal.sym(Nat, Word.to_nat(64n, m), Nat.add(Word.to_nat(16n, lo), Q.times2(16n, Word.to_nat(48n, hi))), em) : L.Le(65535n, _);
-         Li.le([Word.to_nat(16n, lo), Q.times2(16n, Word.to_nat(48n, hi))], [Li.Two{Li.E.k{65536n}, Li.E.v{1n}}],
-           Li.E.k{65535n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, (hge65536, Unit{}), {==}))
+         Li.le([Word.to_nat(16n, lo), Q.times2(16n, Word.to_nat(48n, hi))], [Li.F{Li.C{65536n}, Li.V{1n}}], Li.C{65535n}, Li.P{Li.V{0n}, Li.V{1n}}, (hge65536, {==})))
       Equal.sym(Nat, Nat.min(Word.to_nat(64n, m), 65535n), 65535n, min.of.ge(Word.to_nat(64n, m), 65535n, hge))
 
 # LAW: Sv.Spirv.most(m) equals Ls.Pages(m) as a Nat
@@ -1716,50 +1655,6 @@ def run.goes_on(+f: Nat, +code: List<&2, U32>, +i: List<&2, Word(8n)>, +rs: List
 # Section 5: Initial buffer/layout facts on Sv.Spirv.first(code) and Source.bytes unpacking
 # -----------------------------------------------------------------------------------------
 
-def first.control.zero(+code: List<&2, U32>, +i: U32, +hlt: {U32.is_lt(i, 16384) == True{} : Bool}) ->
-  Ov.Reads(Sv.Spirv.first(code), 0, i, 0):
-  +h30 : {U32.is_lt(i, 1073741824) == True{} : Bool} = Q.lt.trans(i, 16384, 1073741824, hlt, {==})
-  +hhas : {Me.Has(Sv.Spirv.buffer(16384, Nil{}), i) == True{} : Bool} = K.and.i(U32.is_lt(i, 1073741824), U32.is_lt(i, 16384), h30, hlt)
-  %Equal.sym(Bool, Me.Has(Sv.Spirv.buffer(16384, Nil{}), i), True{}, hhas) :
-    {Bool.pick(Maybe<&2, U32>, _, Some{U32{Maybe.default(&2, Word(32n), Tr.Tree.get(Word(32n), Tr.Tree.none{}, i), Word.zero(32n))}}, None{}) == Some{0} : Maybe<&2, U32>}
-  %Equal.sym(Maybe<&2, Word(32n)>, Tr.Tree.get(Word(32n), Tr.Tree.none{}, i), None{}, Tp.none(Word(32n), i)) :
-    {Some{U32{Maybe.default(&2, Word(32n), _, Word.zero(32n))}} == Some{0} : Maybe<&2, U32>}
-  {==}
-
-def first.control.val(+code: List<&2, U32>, +i: U32) -> {Sv.Spirv.control(Sv.Spirv.first(code), i) == 0 : U32}:
-  %Equal.sym(Maybe<&2, Word(32n)>, Tr.Tree.get(Word(32n), Tr.Tree.none{}, i), None{}, Tp.none(Word(32n), i)) :
-    {U32{Maybe.default(&2, Word(32n), _, Word.zero(32n))} == 0 : U32}
-  {==}
-
-def first.control.six(+code: List<&2, U32>) ->
-  K.P2(Ov.Reads(Sv.Spirv.first(code), 0, 0, 0),
-    K.P2(Ov.Reads(Sv.Spirv.first(code), 0, 1, 0),
-      K.P2(Ov.Reads(Sv.Spirv.first(code), 0, 2, 0),
-        K.P2(Ov.Reads(Sv.Spirv.first(code), 0, 3, 0),
-          K.P2(Ov.Reads(Sv.Spirv.first(code), 0, 4, 0),
-            Ov.Reads(Sv.Spirv.first(code), 0, 5, 0)))))):
-  (first.control.zero(code, 0, {==}),
-   (first.control.zero(code, 1, {==}),
-    (first.control.zero(code, 2, {==}),
-     (first.control.zero(code, 3, {==}),
-      (first.control.zero(code, 4, {==}),
-       first.control.zero(code, 5, {==}))))))
-
-def first.size0(+code: List<&2, U32>) -> {W.Size(Sv.Spirv.first(code), 0) == Some{16384} : Maybe<&2, U32>}:
-  {==}
-
-def first.size1(+code: List<&2, U32>) -> {W.Size(Sv.Spirv.first(code), 1) == Some{0} : Maybe<&2, U32>}:
-  {==}
-
-def first.size2(+code: List<&2, U32>) -> {W.Size(Sv.Spirv.first(code), 2) == Some{0} : Maybe<&2, U32>}:
-  {==}
-
-def first.size3(+code: List<&2, U32>) -> {W.Size(Sv.Spirv.first(code), 3) == Some{U32.from_nat(List.length(&2, U32, code))} : Maybe<&2, U32>}:
-  {==}
-
-def first.big(+code: List<&2, U32>) -> Llo.Big(Sv.Spirv.first(code)):
-  (16384, ({==}, {==}))
-
 def U32.word(u: U32) -> Word(32n):
   match u:
     case U32{w}:
@@ -1789,8 +1684,8 @@ def tree.get.below(ws: List<&2, U32>, +k: Nat, +j: Nat, +t: Tr.Tree<Word(32n)>,
       {==}
     case Con{U32{+w}, +rest} +hf0:
       +hfk = N.fits.le(32n, k, Nat.add(k, 1n+List.length(&2, U32, rest)),
-        Li.le([k, List.length(&2, U32, rest)], [], Li.E.v{0n}, Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.k{1n}, Li.E.v{1n}}}, Unit{}, {==}), hf0)
-      +hfj = N.fits.le(32n, j, k, Li.le([j, k], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.v{1n}, (hjk, Unit{}), {==}), hfk)
+        Li.le([k, List.length(&2, U32, rest)], [], Li.V{0n}, Li.P{Li.V{0n}, Li.P{Li.C{1n}, Li.V{1n}}}, {==}), hf0)
+      +hfj = N.fits.le(32n, j, k, Li.le([j, k], [Li.F{Li.P{Li.C{1n}, Li.V{0n}}, Li.V{1n}}], Li.V{0n}, Li.V{1n}, (hjk, {==})), hfk)
       +hne : {U32.is_eq(U32.from_nat(j), U32.from_nat(k)) == False{} : Bool} =
         (%Equal.sym(U32, U32.from_nat(j), Gr.U(j), N.u32.from(j)) : {U32.is_eq(_, U32.from_nat(k)) == False{} : Bool};
          %Equal.sym(U32, U32.from_nat(k), Gr.U(k), N.u32.from(k)) : {U32.is_eq(Gr.U(j), _) == False{} : Bool};
@@ -1815,10 +1710,8 @@ def first.code.go(ws: List<&2, U32>, +k: Nat, +n: Nat, +t: Tr.Tree<Word(32n)>, +
     case Con{U32{+w}, +rest} +hat0 +hle0:
       +hfn = Nu.small(30n, n, {==}, hfn30)
       +hkn : Li.Le(1n+k, n) =
-        Li.le([k, List.length(&2, U32, rest), n],
-          [Li.Two{Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.k{1n}, Li.E.v{1n}}}, Li.E.v{2n}}],
-          Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{2n}, (hle0, Unit{}), {==})
-      +hfk30 = N.fits.le(30n, k, n, Li.le([k, n], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.v{1n}, (hkn, Unit{}), {==}), hfn30)
+        Li.le([k, List.length(&2, U32, rest), n], [Li.F{Li.P{Li.V{0n}, Li.P{Li.C{1n}, Li.V{1n}}}, Li.V{2n}}], Li.P{Li.C{1n}, Li.V{0n}}, Li.V{2n}, (hle0, {==}))
+      +hfk30 = N.fits.le(30n, k, n, Li.le([k, n], [Li.F{Li.P{Li.C{1n}, Li.V{0n}}, Li.V{1n}}], Li.V{0n}, Li.V{1n}, (hkn, {==})), hfn30)
       +hfk = Nu.small(30n, k, {==}, hfk30)
       +hfit_rest : {N.fits(32n, Nat.add(1n+k, List.length(&2, U32, rest))) == True{} : Bool} =
         N.fits.le(32n, Nat.add(1n+k, List.length(&2, U32, rest)), n, (%K.add.succ(k, List.length(&2, U32, rest)) : Li.Le(_, n); hle0), hfn)
@@ -1845,7 +1738,7 @@ def first.code.go(ws: List<&2, U32>, +k: Nat, +n: Nat, +t: Tr.Tree<Word(32n)>, +
       +einc : {U32.add(U32.from_nat(k), 1) == U32.from_nat(1n+k) : U32} =
         (%Equal.sym(U32, U32.from_nat(k), Gr.U(k), N.u32.from(k)) : {U32.add(_, 1) == U32.from_nat(1n+k) : U32};
          %Equal.sym(U32, U32.from_nat(1n+k), Gr.U(1n+k), N.u32.from(1n+k)) : {U32.add(Gr.U(k), 1) == _ : U32};
-         Gr.eq([k], [], Gr.G.a{Gr.G.n{Li.E.v{0n}}, Gr.G.k{1}}, Gr.G.n{Li.E.a{Li.E.k{1n}, Li.E.v{0n}}}, {==}))
+         Gr.eq([k], [], Gr.G.a{Gr.G.n{Li.V{0n}}, Gr.G.k{1}}, Gr.G.n{Li.P{Li.C{1n}, Li.V{0n}}}, {==}))
       (hr0,
        %Equal.sym(U32, U32.add(U32.from_nat(k), 1), U32.from_nat(1n+k), einc) : De.Code(rest, m, _);
        first.code.go(rest, 1n+k, n, Tr.Tree.set(Word(32n), t, U32.from_nat(k), w), m, hat0,
@@ -1859,29 +1752,6 @@ def first.code(+code: List<&2, U32>, hlim: CodeFits(code)) ->
     (%Equal.sym(U32, lim, 1073725440, elim) : {Sd.Word.pad(30n, 2n, Sd.Word.low(30n, 2n, U32.word(_))) == U32.word(_) : Word(32n)}; {==})
   first.code.go(code, 0n, List.length(&2, U32, code), Tr.Tree.none{}, Sv.Spirv.first(code), {==}, K.le.refl(List.length(&2, U32, code)),
     fits30.of.le(List.length(&2, U32, code), lim, hp, h))
-
-# LAW: Bundled initial layout facts on Sv.Spirv.first(code)
-def first.layout(+code: List<&2, U32>, hlim: CodeFits(code)) ->
-  K.P2(Llo.Big(Sv.Spirv.first(code)),
-    K.P2(Ov.Reads(Sv.Spirv.first(code), 0, 0, 0),
-      K.P2(Ov.Reads(Sv.Spirv.first(code), 0, 1, 0),
-        K.P2(Ov.Reads(Sv.Spirv.first(code), 0, 2, 0),
-          K.P2(Ov.Reads(Sv.Spirv.first(code), 0, 3, 0),
-            K.P2(Ov.Reads(Sv.Spirv.first(code), 0, 4, 0),
-              K.P2(Ov.Reads(Sv.Spirv.first(code), 0, 5, 0),
-                K.P2({W.Size(Sv.Spirv.first(code), 0) == Some{16384} : Maybe<&2, U32>},
-                  K.P2({W.Size(Sv.Spirv.first(code), 1) == Some{0} : Maybe<&2, U32>},
-                    K.P2({W.Size(Sv.Spirv.first(code), 2) == Some{0} : Maybe<&2, U32>},
-                      K.P2({W.Size(Sv.Spirv.first(code), 3) == Some{U32.from_nat(List.length(&2, U32, code))} : Maybe<&2, U32>},
-                        De.Code(code, Sv.Spirv.first(code), 0)))))))))))):
-  (first.big(code),
-   (first.control.zero(code, 0, {==}),
-    (first.control.zero(code, 1, {==}),
-     (first.control.zero(code, 2, {==}),
-      (first.control.zero(code, 3, {==}),
-       (first.control.zero(code, 4, {==}),
-        (first.control.zero(code, 5, {==}),
-         ({==}, ({==}, ({==}, ({==}, first.code(code, hlim))))))))))))
 
 # Unpacking Ls.Source.bytes / Lk.Program.code into code + length limit <= 1073725440
 # ----------------------------------------------------------------------------------
@@ -1934,12 +1804,6 @@ def program.code.fits.box(+b: Lk.Box, +bs: List<&2, Cd.Body>, +most: U32, +code:
   h: {Lk.Program.code.box(b, bs, most) == Some{code} : Maybe<&2, List<&2, U32>>}) ->
   CodeFits(code):
   program.code.fits.in(b, Lk.Box.regs(b), bs, most, Lk.Box.limit(b), code, elim, h)
-
-# LAW: Any code produced by Lk.Program.code satisfies the SPIR-V code size bound 1073725440
-def program.code.fits(+bs: List<&2, Cd.Body>, +most: U32, +code: List<&2, U32>,
-  h: {Lk.Program.code(bs, most) == Some{code} : Maybe<&2, List<&2, U32>>}) ->
-  CodeFits(code):
-  program.code.fits.box(Lk.Box{}, bs, most, code, {==}, h)
 
 def code.bytes.box.eq.of(+b: Lk.Box, code: List<&2, U32>) ->
   {Ls.Code.bytes.box(b, code) == Ls.Code.bytes(Lk.Box.words(b), code) : List<&2, Word(8n)>}:

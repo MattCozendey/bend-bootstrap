@@ -9,7 +9,7 @@ import ../../Native/impl.bend as Nt
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
 import ../../Runtime/proofs/gc_keep.bend as Hk
-import ../../Runtime/proofs/gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ../../Runtime/proofs/gc_ops.bend as O
 
 # Lists
@@ -132,7 +132,7 @@ def low.at(+xs: List<&2, Word(8n)>, +i: Nat, +x: Word(8n), +m: List<&2, Nt.Wd>, 
 
 # the word at a is in the memory
 def bound.first(+k: Nat, +a: Nat, +end: Nat, some: Gc.Le(1n, k), le: Gc.Le(Nat.add(k, a), end)) -> Gc.Le(1n+a, end):
-  L.lin([k, a, end], L.P{L.C{1n}, L.V{1n}}, L.V{2n}, [L.F{L.C{1n}, L.V{0n}}, L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}], (some, (le, Unit{})), {==})
+  L.le([k, a, end], [L.F{L.C{1n}, L.V{0n}}, L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}], L.P{L.C{1n}, L.V{1n}}, L.V{2n}, (some, (le, {==})))
 
 def bound.rest(+k: Nat, +a: Nat, +end: Nat, le: Gc.Le(Nat.add(1n+k, a), end)) -> Gc.Le(Nat.add(k, 1n+a), end):
   %Equal.sym(Nat, Nat.add(k, 1n+a), 1n+Nat.add(k, a), K.add.succ(k, a)) : Gc.Le(_, end)

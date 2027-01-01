@@ -16,12 +16,12 @@ import ./sim_spec.bend as Ss
 import ./sim_heap.bend as Sh
 import ./sim_run.bend as Sr
 import ./sim_val.bend as Sv
-import ./sim_good.bend as Sg
 import ./sim_env.bend as Se
 import ./sim_pt.bend as Sp
 import ./sim_end.bend as Sn
 import ./sim_test.bend as St
 import ./sim_call.bend as Sc
+import ./sim_good.bend as Sg
 
 # Points
 # ------
@@ -30,11 +30,6 @@ def at.live(-x: Ss.Fix, -a: Nat, -env: Sl.Env, -k: Nt.Exp, -m: Nat, -ls: List<&2
   match at:
     case Tuple{live, _}:
       live
-
-def at.good(-x: Ss.Fix, -a: Nat, -env: Sl.Env, -k: Nt.Exp, -m: Nat, -ls: List<&2, Nt.Wd>, -h: Ss.Here, -e: Fl.Val, -fs: List<&2, Fl.Frame>, at: Sp.At(x, Sp.Pt{env, k, m, ls, h, e, fs}, a)) -> Ss.T(Re.Val.is_good(e, Re.Place.held{})):
-  match at:
-    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{ge, _}}}}}}:
-      ge
 
 def at.top(-x: Ss.Fix, -a: Nat, -env: Sl.Env, -k: Nt.Exp, -m: Nat, -ls: List<&2, Nt.Wd>, -h: Ss.Here, -e: Fl.Val, -fs: List<&2, Fl.Frame>, at: Sp.At(x, Sp.Pt{env, k, m, ls, h, e, fs}, a)) -> Ss.T(Re.Frames.are_good(fs)):
   match at:
@@ -72,10 +67,6 @@ def bind.point(+x: Ss.Fix, +n: Nat, +d: Fl.Code, +a: Nat, +room: Nat, +env: Sl.E
 
 # New cells
 # ---------
-
-# what follows a new cell of the kind t with the words ws, which hold the trees zs
-def Made.go(+x: Ss.Fix, +a: Nat, +h: Ss.Here, +t: Nt.Cell, +ws: List<&2, Nt.Wd>, +zs: Gc.Tree, -g: Nt.Wd -> Ss.Here -> Type) -> Type:
-  @+w: Nt.Wd -> @+i: Ss.Here -> Ss.Here.live(x, i) -> Ss.Here.after(a, h, i) -> Ss.Here.holds(i, Gc.Tree.cell{t, Nt.Cell.is_data(t, ws), zs}, w) -> g(w, i)
 
 def cell.use(-x: Ss.Fix, -y: Nat, -k: Nat, +n: Nat, -s: Fl.Step, +t: Nt.Cell, +es: List<&2, Nt.Exp>, +c: Nt.Ins, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +fs: List<&2, Nt.Fun>, +ws: List<&2, Nt.Wd>, -zs: Gc.Tree,
   exps: {Nt.State.exps(Ss.Here.state(h), es, ls) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>}, made: Sh.Made.here(x, h, t, ws, zs),

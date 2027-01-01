@@ -14,7 +14,7 @@ import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
 import ../../Runtime/proofs/gc_keep.bend as Hk
 import ../../Runtime/proofs/gc_mem.bend as M
-import ../../Runtime/proofs/gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ../../Runtime/proofs/gc_ops.bend as O
 import ../../Runtime/proofs/gc_write.bend as Wr
 import ../../Runtime/proofs/gc_cells.bend as Ce
@@ -110,7 +110,7 @@ def two.same(m: List<&2, Nt.Wd>, +v: Nt.Wd) -> {Nt.Mem.get(Nt.Wds.set(m, 0n, v),
 # a word at the address 0 changes no cell
 def zero.keeps(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +r: Gc.Regs, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +fit: Gc.Regs.fit(y, r, new, old), +m: List<&2, Nt.Wd>, +v: Nt.Wd) -> Ah.Keeps(m, new, old, Nt.Wds.set(m, 0n, v), new, old):
   +ap = Sf.cells.low(y, fine, r, new, old, 0n, {==}, fit)
-  ((Wr.same.put(new, m, [v], 0n, L.fst(Hp.Spots.apart(new, 0n, 1n), Hp.Spots.apart(old, 0n, 1n), ap)), (Wr.same.put(old, m, [v], 0n, L.snd(Hp.Spots.apart(new, 0n, 1n), Hp.Spots.apart(old, 0n, 1n), ap)),
+  ((Wr.same.put(new, m, [v], 0n, K.p2.fst(Hp.Spots.apart(new, 0n, 1n), Hp.Spots.apart(old, 0n, 1n), ap)), (Wr.same.put(old, m, [v], 0n, K.p2.snd(Hp.Spots.apart(new, 0n, 1n), Hp.Spots.apart(old, 0n, 1n), ap)),
     (Hk.more.refl(new), (Hk.more.refl(old), M.words.high(2n, m, 0n, v, Rt.Bottom.frame(), {==}))))), Inl{two.same(m, v)})
 
 # The bytes that the host reads
@@ -145,10 +145,10 @@ def nil.goes(+n: Nat, +y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max:
   +end = Gc.Regs.end(r)
   +sw = {Nt.Wd.slot{At(bs, a), By.len(bs)} : Nt.Wd}
   +m2 = Nt.Wds.set(m, 0n, sw)
-  +low = {L.fst(Gc.Le(4n, a), Gc.And(Hp.Spots.apart(new, a, 1n), Hp.Spots.apart(old, a, 1n)), Hp.apart.free(y, fine, r, new, old, fit, a, 1n, (%Equal.sym(Nat, Hp.Regs.free(y, r), a, free) : Gc.Le(_, a); K.le.refl(a)))) : Gc.Le(4n, a)}
+  +low = {K.p2.fst(Gc.Le(4n, a), Gc.And(Hp.Spots.apart(new, a, 1n), Hp.Spots.apart(old, a, 1n)), Hp.apart.free(y, fine, r, new, old, fit, a, 1n, (%Equal.sym(Nat, Hp.Regs.free(y, r), a, free) : Gc.Le(_, a); K.le.refl(a)))) : Gc.Le(4n, a)}
   +one = K.le.trans(1n, 4n, a, {==}, low)
   +f8 = at.fits(bs, y, q, max, r, g, new, old, live, a, bound)
-  +ee = L.fst(Gc.Le(4n, end), Gc.Le(Hp.Regs.most(y, r), end), Ce.end.of(y, fine, r, new, old, fit))
+  +ee = K.p2.fst(Gc.Le(4n, end), Gc.Le(Hp.Regs.most(y, r), end), Ce.end.of(y, fine, r, new, old, fit))
   +k = {Ss.Here{m2, r, g, new, old} : Ss.Here}
   (k, (nil.run(Ss.Fix{y, q, max, st, ps}, n, Args(w, a, By.len(bs), st1, w4), Ss.Here{m, r, g, new, old}, k, sw, st1, slot.run(bs, Ss.Here{m, r, g, new, old}, w, a, st1, w4, f8, len.fits(bs, y, q, max, r, g, new, old, live, a, one, bound), at.exp(bs, m, r, g, w, a, st1, w4)),
       Hp.store(y, q, max, m, r, g, new, old, live, 0n, sw, M.lt.of(0n, end, K.le.trans(1n, 4n, end, {==}, ee)), {==}), {==}),

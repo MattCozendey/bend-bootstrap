@@ -2,7 +2,6 @@
 # =========================================================================
 
 import Base
-import ../../../Book/impl.bend as Bk
 import ../../../Shared/proofs/kit.bend as K
 import ../../Levels/impl.bend as Lv
 import ../../Names/impl.bend as Nm
@@ -13,9 +12,6 @@ import ../../Face/impl.bend as Fc
 import ../impl.bend as Fa
 import ./kit.bend as Fk
 import ./cost.bend as C
-
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
 
 def Ok(b: Bool) -> Data:
   {b == True{} : Bool}

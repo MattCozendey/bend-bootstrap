@@ -8,7 +8,7 @@ import ../../Native/impl.bend as Nt
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
-import ./gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./gc_mem.bend as M
 import ./gc_write.bend as Wr
 import ./gc_does.bend as D
@@ -77,12 +77,12 @@ def Asks(+y: Rt.Layout, lq: Sp.Lim, +a: Nat, +top: Nat, +full: Nat, +end: Nat) -
 # such a memory has the room too
 def ready.room(+n: Nat, +s: Nat, +old: Nat, +a: Nat, +top: Nat, +end: Nat, +h: Sp.Le(Nat.add(Nat.add(Nat.add(a, top), Nat.add(a, top)), Nat.add(Nat.mul(2n, Nat.add(n, s)), 126n)), Nat.add(old, end)), +ot: Sp.Le(old, top)) -> Sp.Le(Nat.add(s, Nat.add(a, top)), end):
   +t = {L.P{L.V{3n}, L.V{4n}} : L.E}
-  L.lin([n, s, old, a, top, end], L.P{L.V{1n}, t}, L.V{5n}, [L.F{L.P{L.P{t, t}, Fe.Again.sum(0n, 1n)}, L.P{L.V{2n}, L.V{5n}}}, L.F{L.V{2n}, L.V{4n}}], (h, (ot, Unit{})), {==})
+  L.le([n, s, old, a, top, end], [L.F{L.P{L.P{t, t}, Fe.Again.sum(0n, 1n)}, L.P{L.V{2n}, L.V{5n}}}, L.F{L.V{2n}, L.V{4n}}], L.P{L.V{1n}, t}, L.V{5n}, (h, (ot, {==})))
 
 # the same for a lower address, or a larger memory
 def ready.sum(+x: Nat, +z: Nat, +c: Nat, +old: Nat, +end: Nat, +end2: Nat, +h: Sp.Le(Nat.add(Nat.add(z, z), c), Nat.add(old, end)), +le: Sp.Le(x, z), +up: Sp.Le(end, end2)) -> Sp.Le(Nat.add(Nat.add(x, x), c), Nat.add(old, end2)):
-  +low = {L.F{L.V{0n}, L.V{1n}} : L.F}
-  L.lin([x, z, c, old, end, end2], L.P{L.P{L.V{0n}, L.V{0n}}, L.V{2n}}, L.P{L.V{3n}, L.V{5n}}, [L.F{L.P{L.P{L.V{1n}, L.V{1n}}, L.V{2n}}, L.P{L.V{3n}, L.V{4n}}}, low, low, L.F{L.V{4n}, L.V{5n}}], (h, (le, (le, (up, Unit{})))), {==})
+  +low = {L.F{L.V{0n}, L.V{1n}} : L.Hy}
+  L.le([x, z, c, old, end, end2], [L.F{L.P{L.P{L.V{1n}, L.V{1n}}, L.V{2n}}, L.P{L.V{3n}, L.V{4n}}}, low, low, L.F{L.V{4n}, L.V{5n}}], L.P{L.P{L.V{0n}, L.V{0n}}, L.V{2n}}, L.P{L.V{3n}, L.V{5n}}, (h, (le, (le, (up, {==})))))
 
 def ready.le(+y: Rt.Layout, +x: Nat, +z: Nat, +end: Nat, +end2: Nat, +h: Sp.Regs.ready(y, z, end), +le: Sp.Le(x, z), +up: Sp.Le(end, end2)) -> Sp.Regs.ready(y, x, end2):
   ready.sum(x, z, Rt.Layout.again(y), Rt.Layout.old(y), end, end2, h, le, up)
@@ -104,7 +104,7 @@ def bounds(+y: Rt.Layout, lq: Sp.Lim, +g: Hp.Eng, +a: Nat, +hp: Nat, +lim: Nat, 
     case Sp.Lim.none{} _ _:
       Unit{}
     case Sp.Lim.most{+l, +a0} Tuple{_, Tuple{f1, _}} Inl{Tuple{fa, ft}}:
-      (f1, Inl{(K.le.trans(top, full, Nat.add(a0, full), ft, L.le.up(a0, full)), K.le.trans(lim, Nat.add(a, top), Nat.add(a0, full), le, L.le.both(a, a0, top, full, fa, ft)))})
+      (f1, Inl{(K.le.trans(top, full, Nat.add(a0, full), ft, L.le.up(a0, full)), K.le.trans(lim, Nat.add(a, top), Nat.add(a0, full), le, L.le.sum(a, a0, top, full, fa, ft)))})
     case Sp.Lim.most{+l, +a0} Tuple{_, Tuple{f1, _}} Inr{h}:
       (f1, Inr{(ready.le(y, top, Nat.add(a, top), end, end2, h, L.le.up(a, top), up), ready.le(y, lim, Nat.add(a, top), end, end2, h, le, up))})
 
@@ -135,8 +135,7 @@ def Roomed(+y: Rt.Layout, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +k: Nat, +r: Nat, 
   Hp.Ex(Got, e => Sp.And({Sp.Fn.run(k, Nt.Fn.rt{Rt.Rt.room()}, [Nt.Wd.adr{r}, Nt.Wd.num{a}], Hp.State.of(m, Rest.regs(y, s), g), fs) == Got.res(e) : Nt.Res}, Got.is(y, lq, fl, dn, g, xs, a, e)))
 
 def small.fits(+a: Nat, +spare: Nat, +nur: Nat, +st: Nat, +lim: Nat, +ns: Nat, +h: Sp.Le(a, ns), +e: {Nat.add(spare, ns) == nur : Nat}, +g: {Nat.add(spare, lim) == Nat.add(st, nur) : Nat}) -> Sp.Le(Nat.add(a, st), lim):
-  L.le.less(spare, Nat.add(a, st), lim, L.lin([a, spare, nur, st, lim, ns], L.P{L.V{1n}, L.P{L.V{0n}, L.V{3n}}}, L.P{L.V{1n}, L.V{4n}}, [L.F{L.V{0n}, L.V{5n}}, L.F{L.P{L.V{1n}, L.V{5n}}, L.V{2n}}, L.F{L.P{L.V{3n}, L.V{2n}}, L.P{L.V{1n}, L.V{4n}}}],
-    (h, (L.le.eq(Nat.add(spare, ns), nur, e), (L.eq.le(Nat.add(st, nur), Nat.add(spare, lim), g), Unit{}))), {==}))
+  L.le.cancel(spare, Nat.add(a, st), lim, L.le([a, spare, nur, st, lim, ns], [L.F{L.V{0n}, L.V{5n}}, L.F{L.P{L.V{1n}, L.V{5n}}, L.V{2n}}, L.F{L.P{L.V{3n}, L.V{2n}}, L.P{L.V{1n}, L.V{4n}}}], L.P{L.V{1n}, L.P{L.V{0n}, L.V{3n}}}, L.P{L.V{1n}, L.V{4n}}, (h, (L.eq.le(Nat.add(spare, ns), nur, e), (L.le.rev(Nat.add(st, nur), Nat.add(spare, lim), g), {==})))))
 
 # the nursery is large enough
 def room.small(+q: Nat, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.room()}) == Some{Rt.Fun.room(y)} : Maybe<&2, Nt.Fun>}, +r: Nat, +a: Nat, +m: List<&2, Nt.Wd>, s: Rest, +g: Hp.Eng,
@@ -158,10 +157,10 @@ def room.small(+q: Nat, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +lq: Sp.Lim, +f
 
 # a room at the end of the old space
 def room.sum(+s: Nat, +a: Nat, +top: Nat, +end: Nat, +ask: Nat, +hs: Sp.Le(s, end), +ha: Sp.Le(a, ask), +ht: Sp.Le(top, end)) -> Sp.Le(Nat.add(s, Nat.add(a, top)), Nat.add(ask, Nat.add(end, end))):
-  L.lin([s, a, top, end, ask], L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.P{L.V{4n}, L.P{L.V{3n}, L.V{3n}}}, [L.F{L.V{0n}, L.V{3n}}, L.F{L.V{1n}, L.V{4n}}, L.F{L.V{2n}, L.V{3n}}], (hs, (ha, (ht, Unit{}))), {==})
+  L.le([s, a, top, end, ask], [L.F{L.V{0n}, L.V{3n}}, L.F{L.V{1n}, L.V{4n}}, L.F{L.V{2n}, L.V{3n}}], L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.P{L.V{4n}, L.P{L.V{3n}, L.V{3n}}}, (hs, (ha, (ht, {==}))))
 
 def room.two(+a: Nat, +top: Nat, +end: Nat, +ask: Nat, +ha: Sp.Le(a, ask), +ht: Sp.Le(top, end)) -> Sp.Le(Nat.add(a, top), Nat.add(ask, Nat.add(end, end))):
-  L.lin([a, top, end, ask], L.P{L.V{0n}, L.V{1n}}, L.P{L.V{3n}, L.P{L.V{2n}, L.V{2n}}}, [L.F{L.V{0n}, L.V{3n}}, L.F{L.V{1n}, L.V{2n}}], (ha, (ht, Unit{})), {==})
+  L.le([a, top, end, ask], [L.F{L.V{0n}, L.V{3n}}, L.F{L.V{1n}, L.V{2n}}], L.P{L.V{0n}, L.V{1n}}, L.P{L.V{3n}, L.P{L.V{2n}, L.V{2n}}}, (ha, (ht, {==})))
 
 def Room.arg(+y: Rt.Layout, +a: Nat, +top: Nat) -> Nat:
   Nat.add(Rt.Layout.spare(y), Nat.add(a, top))
@@ -218,7 +217,7 @@ def le.times(n: Nat, +pw: Nat, +some: Sp.Le(1n, pw)) -> Sp.Le(n, Nat.mul(n, pw))
     case 0n:
       {==}
     case 1n+(+p):
-      L.le.both(1n, pw, p, Nat.mul(p, pw), some, le.times(p, pw, some))
+      L.le.sum(1n, pw, p, Nat.mul(p, pw), some, le.times(p, pw, some))
 
 def enough.max(+max: Nat, +pw: Nat, +q: Nat, +some: Sp.Le(1n, pw), +h: Sp.Le(4n+Nat.mul(max, pw), q)) -> Sp.Le(4n+max, q):
   K.le.trans(4n+max, 4n+Nat.mul(max, pw), q, le.times(max, pw, some), h)

@@ -10,7 +10,7 @@ import ../../Select/impl.bend as Sl
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
-import ./gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./gc_mem.bend as M
 import ./gc_does.bend as D
 import ./gc_ops.bend as O
@@ -148,7 +148,7 @@ def clear.up(+p: Nat, +k: Nat, +x: Nat, +e: Nat, +s: Nt.State, +ws: List<&2, Nt.
   +ws1 = Nt.Flat.sets(ws, x, w)
   +r = {Nt.Res.ret{Nt.Wd.num{0n}, t} : Nt.Res}
   (Con{Am.Put{x, w}, ps}, (t, (ran.put(s, ws, pg, x, w, Clear.run(k, 1n+x, e, s1, fs), Clear.run(1n+k, x, e, s, fs), t, ps,
-      clear.step(s, k, x, e, ws, pg, r, fs, found, hf, c, L.lin([p, x, e], L.P{L.C{1n}, L.V{1n}}, L.V{2n}, [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}}], (L.le.eq(1n+Nat.add(p, x), e, ee), Unit{}), {==}), hi, er), (er, more)),
+      clear.step(s, k, x, e, ws, pg, r, fs, found, hf, c, L.le([p, x, e], [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}}], L.P{L.C{1n}, L.V{1n}}, L.V{2n}, (L.eq.le(1n+Nat.add(p, x), e, ee), {==})), hi, er), (er, more)),
     ((Inr{K.le.refl(x)}, Am.out.less(ps, 0n, 1n+x, 0n, x, {==}, L.le.up(1n, x), out)), (Inl{Am.is.out(ps, ws1, 0n, 1n+x, x, w, K.le.of_zero(x), K.le.refl(1n+x), out, Am.sets.same(ws, x, w))}, bits)))))
 
 # LAW: Rt.tidy.clear makes the n words from x on marks, and changes no word before them
@@ -161,7 +161,7 @@ def clear.run(n: Nat, +j: Nat, +x: Nat, +e: Nat, +s: Nt.State, +ws: List<&2, Nt.
       +w = {Nt.Wd.num{0n} : Nt.Wd}
       +ws1 = Nt.Flat.sets(ws, x, w)
       clear.up(p, Nat.add(p, 1n+j), x, e, s, ws, pg, fs, found, hf, c, ee, hi,
-        clear.run(p, j, 1n+x, e, At(s, ws, pg, x, w), ws1, pg, fs, found, Ao.flat.with(s, Nt.Wd.flat{ws1, pg}), c, Equal.trans(Nat, Nat.add(p, 1n+x), 1n+Nat.add(p, x), e, L.ring([p, x], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, {==}, {==}), ee), hi))
+        clear.run(p, j, 1n+x, e, At(s, ws, pg, x, w), ws1, pg, fs, found, Ao.flat.with(s, Nt.Wd.flat{ws1, pg}), c, Equal.trans(Nat, Nat.add(p, 1n+x), 1n+Nat.add(p, x), e, L.eq([p, x], [], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, {==}), ee), hi))
 
 # Groups of 64 words
 # ------------------
@@ -317,14 +317,14 @@ def scan.mark(s: Nt.State, +j: Nat, +q: Nat, +y: Nat, +e: Nat, +a: Nat, +i: Nat,
       +one = {Nt.Wd.num{1n} : Nt.Wd}
       +z = Nat.add(Group(b), e)
       +top = Nat.mul(pg, Nt.Page.words())
-      +fz = {Ft.below(z, top, c, L.lin([Group(b), e, top], L.P{L.V{0n}, L.V{1n}}, L.V{2n}, [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}}], (hi, Unit{}), {==})) : {Nt.Nat.fits(z) == True{} : Bool}}
-      +fb = {Ft.below(2n+b, top, c, L.lin([Group(b), e, top, b], L.P{L.C{2n}, L.V{3n}}, L.V{2n}, [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}}, L.F{L.P{L.C{3n}, L.V{3n}}, L.V{1n}}], (hi, (lb, Unit{})), {==})) : {Nt.Nat.fits(2n+b) == True{} : Bool}}
-      +fa = {Ft.below(a, top, c, L.lin([Group(b), e, top, a], L.V{3n}, L.V{2n}, [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}}, L.F{L.P{L.C{1n}, L.V{3n}}, L.V{1n}}], (hi, (la, Unit{})), {==})) : {Nt.Nat.fits(a) == True{} : Bool}}
+      +fz = {Ft.below(z, top, c, L.le([Group(b), e, top], [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}}], L.P{L.V{0n}, L.V{1n}}, L.V{2n}, (hi, {==}))) : {Nt.Nat.fits(z) == True{} : Bool}}
+      +fb = {Ft.below(2n+b, top, c, L.le([Group(b), e, top, b], [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}}, L.F{L.P{L.C{3n}, L.V{3n}}, L.V{1n}}], L.P{L.C{2n}, L.V{3n}}, L.V{2n}, (hi, (lb, {==})))) : {Nt.Nat.fits(2n+b) == True{} : Bool}}
+      +fa = {Ft.below(a, top, c, L.le([Group(b), e, top, a], [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}}, L.F{L.P{L.C{1n}, L.V{3n}}, L.V{1n}}], L.V{3n}, L.V{2n}, (hi, (la, {==})))) : {Nt.Nat.fits(a) == True{} : Bool}}
       +s1 = Ah.Write(s0, x, w)
       D.fun.run(Rt.Fun.tidy.scan(), j, [Nt.Wd.adr{x}, Nt.Wd.adr{y}, Nt.Wd.adr{e}], s0, fs, o, found, {==},
         Inr{(O.some(Bool, Nat.is_eq(x, y), False{}, M.ne.lt(x, y, lt)), (v, (Ah.load(m, pages, x, v, K.le.trans(1n+x, y, Nat.mul(pages, Nt.Page.words()), lt, hy), hv), Inl{({==}, (A.Sh.wd(t, b),
-          (Ao.fetch(s0, f, Nt.Op.run(Nt.Op.adr{}, v, Hd.any()), a, A.Sh.wd(t, b), hf, O.fit.yes(Nt.Wd.adr{a}, Nt.Nat.fits(a), fa), L.lin([Group(b), e, top, a], L.P{L.C{1n}, L.V{3n}}, L.V{2n}, [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}}, L.F{L.P{L.C{1n}, L.V{3n}}, L.V{1n}}], (hi, (la, Unit{})), {==}), at),
-          (x, (w, (s1, ({==}, (Ao.op.at(Nt.Op.move{}, Some{v}, First.exp(A.Sh.wd(t, b)), v, Nt.Wd.adr{2n+b}, Some{w}, {==}, first.exp(t, b, fb), O.fit.yes(w, Nt.Nat.fits8(2n+b) && Nt.Flat.fits(i, k), K.and.i(Nt.Nat.fits8(2n+b), Nt.Flat.fits(i, k), Ft.eight(2n+b, top, c, L.lin([Group(b), e, top, b], L.P{L.C{3n}, L.V{3n}}, L.V{2n}, [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}}, L.F{L.P{L.C{3n}, L.V{3n}}, L.V{1n}}], (hi, (lb, Unit{})), {==})), ft))), (Ah.store(s0, x, w, K.le.trans(1n+x, y, Nat.mul(pages, Nt.Page.words()), lt, hy), K.le.of_zero(q)),
+          (Ao.fetch(s0, f, Nt.Op.run(Nt.Op.adr{}, v, Hd.any()), a, A.Sh.wd(t, b), hf, O.fit.yes(Nt.Wd.adr{a}, Nt.Nat.fits(a), fa), L.le([Group(b), e, top, a], [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}}, L.F{L.P{L.C{1n}, L.V{3n}}, L.V{1n}}], L.P{L.C{1n}, L.V{3n}}, L.V{2n}, (hi, (la, {==}))), at),
+          (x, (w, (s1, ({==}, (Ao.op.at(Nt.Op.move{}, Some{v}, First.exp(A.Sh.wd(t, b)), v, Nt.Wd.adr{2n+b}, Some{w}, {==}, first.exp(t, b, fb), O.fit.yes(w, Nt.Nat.fits8(2n+b) && Nt.Flat.fits(i, k), K.and.i(Nt.Nat.fits8(2n+b), Nt.Flat.fits(i, k), Ft.eight(2n+b, top, c, L.le([Group(b), e, top, b], [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}}, L.F{L.P{L.C{3n}, L.V{3n}}, L.V{1n}}], L.P{L.C{3n}, L.V{3n}}, L.V{2n}, (hi, (lb, {==})))), ft))), (Ah.store(s0, x, w, K.le.trans(1n+x, y, Nat.mul(pages, Nt.Page.words()), lt, hy), K.le.of_zero(q)),
             (one, (Turned(s0, ws, pg, x, b, i, k, ua, e), ({==}, (Ao.store(s1, f, Nt.Exp.op.run(Nt.Op.plus{}, Some{Nt.Wd.adr{e}}, Group.exp(Nt.Op.run(Nt.Op.adr{}, A.Sh.wd(t, b), Hd.any()))), z, one, Equal.trans(Nt.Wd, Nt.State.flat(s1), Nt.State.flat(s0), f, Ah.write.flat(s0, q, w), hf), mark.exp(t, b, e, Ak.fits.less(b, 2n+b, L.le.up(2n, b), fb), fz), hi),
               ([Nt.Wd.adr{1n+x}, Nt.Wd.adr{y}, Nt.Wd.adr{e}], (next.words(x, y, e, fx), h)))))))))))))))})))})
 
@@ -379,7 +379,7 @@ def scans.word(-v: Nt.Wd, -rest: List<&2, Nt.Wd>, +x: Nat, -y: Nat, -e: Nat, -ws
 def scans.next(+v: Nt.Wd, +rest: List<&2, Nt.Wd>, +x: Nat, +y: Nat, +e: Nat, +ws: List<&2, Nt.Wd>, +s: Nt.State, +pages: Nat, h: Scans(Con{v, rest}, x, y, e, ws, s, pages)) -> Scans(rest, 1n+x, y, e, ws, s, pages):
   (same, ((_, ok), (ey, p))) = h
   +n = M.len(rest)
-  (Equal.cong(List<&2, Nt.Wd>, List<&2, Nt.Wd>, l => tail(l), Hp.Mem.words(1n+n, Sp.State.mem(s), x), Con{v, rest}, same), (ok, (Equal.trans(Nat, Nat.add(n, 1n+x), 1n+Nat.add(n, x), y, L.ring([n, x], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, {==}, {==}), ey), p)))
+  (Equal.cong(List<&2, Nt.Wd>, List<&2, Nt.Wd>, l => tail(l), Hp.Mem.words(1n+n, Sp.State.mem(s), x), Con{v, rest}, same), (ok, (Equal.trans(Nat, Nat.add(n, 1n+x), 1n+Nat.add(n, x), y, L.eq([n, x], [], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, {==}), ey), p)))
 
 def turned.words(+n: Nat, s: Nt.State, +ws: List<&2, Nt.Wd>, +pg: Nat, +q: Nat, +b: Nat, +i: Nat, +k: Nat, +ua: Bool, +e: Nat) -> {Hp.Mem.words(n, Sp.State.mem(Turned(s, ws, pg, 2n+q, b, i, k, ua, e)), 3n+q) == Hp.Mem.words(n, Sp.State.mem(s), 3n+q) : List<&2, Nt.Wd>}:
   +w = {Nt.Wd.arr{2n+b, i, k, ua} : Nt.Wd}
@@ -411,7 +411,7 @@ def scans.turned(+rest: List<&2, Nt.Wd>, +q: Nat, +y: Nat, +e: Nat, +ws: List<&2
 def scans.lt(-v: Nt.Wd, +rest: List<&2, Nt.Wd>, +x: Nat, +y: Nat, -e: Nat, -ws: List<&2, Nt.Wd>, -s: Nt.State, -pages: Nat, h: Scans(Con{v, rest}, x, y, e, ws, s, pages)) -> Sp.Le(1n+x, y):
   (_, (_, (+ey, _))) = h
   +n = M.len(rest)
-  L.lin([n, x, y], L.P{L.C{1n}, L.V{1n}}, L.V{2n}, [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}}], (L.le.eq(1n+Nat.add(n, x), y, ey), Unit{}), {==})
+  L.le([n, x, y], [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}}], L.P{L.C{1n}, L.V{1n}}, L.V{2n}, (L.eq.le(1n+Nat.add(n, x), y, ey), {==}))
 
 def scans.pages(-vs: List<&2, Nt.Wd>, -x: Nat, +y: Nat, -e: Nat, -ws: List<&2, Nt.Wd>, +s: Nt.State, +pages: Nat, h: Scans(vs, x, y, e, ws, s, pages), le: Sp.Le(y, Nat.mul(pages, Nt.Page.words()))) -> Sp.Le(y, Nat.mul(Ah.State.pages(s), Nt.Page.words())):
   (_, (_, (_, p))) = h
@@ -455,7 +455,7 @@ def scan.arr(+a: Nat, +i: Nat, +k: Nat, +ua: Bool, +t: A.Sh, +b: Nat, +rest: Lis
   +fx = {Ft.below(3n+q, Nat.mul(pages, Nt.Page.words()), cy, K.le.trans(3n+q, y, Nat.mul(pages, Nt.Page.words()), lt, hy)) : {Nt.Nat.fits(3n+q) == True{} : Bool}}
   +one = {Nt.Wd.num{1n} : Nt.Wd}
   +z = Nat.add(Group(b), e)
-  +zn = {L.lin([Group(b), Group(e), n, e], L.P{L.C{1n}, L.P{L.V{0n}, L.V{3n}}}, L.P{L.V{2n}, L.V{3n}}, [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.C{1n}, L.V{1n}}, L.V{2n}}], (group.up(b, e, K.le.trans(b, 3n+b, e, L.le.up(3n, b), lb)), (hn, Unit{})), {==}) : Sp.Le(1n+z, Nat.add(n, e))}
+  +zn = {L.le([Group(b), Group(e), n, e], [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.C{1n}, L.V{1n}}, L.V{2n}}], L.P{L.C{1n}, L.P{L.V{0n}, L.V{3n}}}, L.P{L.V{2n}, L.V{3n}}, (group.up(b, e, K.le.trans(b, 3n+b, e, L.le.up(3n, b), lb)), (hn, {==}))) : Sp.Le(1n+z, Nat.add(n, e))}
   +ws1 = Nt.Flat.sets(ws, z, one)
   +s1 = Turned(s, ws, pg, 2n+q, b, i, k, ua, e)
   scanned.mark(a, i, k, ua, t, b, rest, q, e, n, ws, pg, s, Scan.run(j, 3n+q, y, e, s1, fs), Scan.run(1n+j, 2n+q, y, e, s, fs), zn, named,

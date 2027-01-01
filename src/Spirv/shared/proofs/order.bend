@@ -277,14 +277,3 @@ def ends(k: Nat, +c: Ln.Code, +t: Mm.Buffers, r: Ds.Run, +order: List<&2, Nat>, 
 def any_order(+k0: Nat, +ks: List<&2, Nat>, +c: Ln.Code, +t: Mm.Buffers, +l: Ln.Lane, +ls: Lanes(), +bs: Mm.Buffers, +order: List<&2, Nat>,
   x: L.Goes(k0, c, t, l, bs), q: Quiets(ks, c, ls)) -> Done(Nat.add(k0, Sum(ks)), c, t, Ds.Run.on{Con{l, ls}, bs}, order):
   ends(Nat.add(k0, Sum(ks)), c, t, Ds.Run.on{Con{l, ls}, bs}, order, Inl{(k0, (ks, ((x, K.le.refl(Nat.add(k0, Sum(ks)))), q)))})
-
-# the same for each number of steps f from k on
-def Ends(+k: Nat, +c: Ln.Code, +t: Mm.Buffers, +r: Ds.Run, +order: List<&2, Nat>, +f: Nat) -> Data:
-  Sigma<&2, &2, Nat, s => Sigma<&2, &2, Mm.Buffers, ds => K.P2(K.P2(L.Le(s, k), L.End(ds, t)),
-    {Ds.Run.go(f, r, c, order) == Ds.Ran{Ds.Run.on{Nil{}, ds}, Nat.sub(f, s), List.drop(&2, Nat, order, s)} : Ds.Ran})>>
-
-def done.from(+k: Nat, +c: Ln.Code, +t: Mm.Buffers, +r: Ds.Run, +order: List<&2, Nat>, +f: Nat, +h: L.Le(k, f), d: Done(k, c, t, r, order)) -> Ends(k, c, t, r, order, f):
-  match d:
-    case (+s, (+ds, ((+a, +b), g))):
-      (s, (ds, ((a, b), (%K.le.sub(s, f, K.le.trans(s, k, f, a, h)) :
-        {Ds.Run.go(_, r, c, order) == Ds.Ran{Ds.Run.on{Nil{}, ds}, Nat.sub(f, s), List.drop(&2, Nat, order, s)} : Ds.Ran}; g(Nat.sub(f, s))))))

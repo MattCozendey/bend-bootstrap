@@ -8,7 +8,7 @@ import ../../Select/impl.bend as Sl
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
-import ./gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./gc_mem.bend as M
 import ./gc_does.bend as D
 import ./gc_ops.bend as O
@@ -192,9 +192,9 @@ def runs.lt.go(+c: Nat, +ds: List<&2, A.Ent>, +x: A.Ent, +rest: List<&2, A.Ent>,
   match h:
     case Inl{+e}:
       %Equal.sym(List<&2, A.Ent>, ds, rest, e) : Sp.Le(1n+A.Ents.end(_, c), A.Ents.end(Con{x, rest}, c))
-      L.lin([A.Ents.end(rest, c), A.Ent.size(x)], L.P{L.C{1n}, L.V{0n}}, L.P{L.V{1n}, L.V{0n}}, [L.F{L.C{1n}, L.V{1n}}], (ent.some(x), Unit{}), {==})
+      L.le([A.Ents.end(rest, c), A.Ent.size(x)], [L.F{L.C{1n}, L.V{1n}}], L.P{L.C{1n}, L.V{0n}}, L.P{L.V{1n}, L.V{0n}}, (ent.some(x), {==}))
     case Inr{+l}:
-      L.lin([A.Ents.end(ds, c), A.Ent.size(x), A.Ents.end(rest, c)], L.P{L.C{1n}, L.V{0n}}, L.P{L.V{1n}, L.V{2n}}, [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{2n}}], (l, Unit{}), {==})
+      L.le([A.Ents.end(ds, c), A.Ent.size(x), A.Ents.end(rest, c)], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{2n}}], L.P{L.C{1n}, L.V{0n}}, L.P{L.V{1n}, L.V{2n}}, (l, {==}))
 
 def runs.lt(+c: Nat, +ds: List<&2, A.Ent>, es: List<&2, A.Ent>, h: Runs(ds, es)) -> Sp.Alt({ds == es : List<&2, A.Ent>}, Sp.Le(1n+A.Ents.end(ds, c), A.Ents.end(es, c))):
   match es h:
@@ -212,7 +212,7 @@ def runs.anti(+c: Nat, +ds: List<&2, A.Ent>, +es: List<&2, A.Ent>, a: Sp.Alt({ds
     case Inr{_} Inl{e}:
       Equal.sym(List<&2, A.Ent>, es, ds, e)
     case Inr{+l} Inr{+m}:
-      K.ff({ds == es : List<&2, A.Ent>}, L.lin([A.Ents.end(ds, c), A.Ents.end(es, c)], L.C{1n}, L.C{0n}, [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.F{L.P{L.C{1n}, L.V{1n}}, L.V{0n}}], (l, (m, Unit{})), {==}))
+      K.ff({ds == es : List<&2, A.Ent>}, L.le([A.Ents.end(ds, c), A.Ents.end(es, c)], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.F{L.P{L.C{1n}, L.V{1n}}, L.V{0n}}], L.C{1n}, L.C{0n}, (l, (m, {==}))))
 
 def runs.here(+c: Nat, +x: A.Ent, +y: A.Ent, +ds: List<&2, A.Ent>, +rest: List<&2, A.Ent>, +ws: List<&2, Nt.Wd>, h: Ent.at(x, ws, A.Ents.end(ds, c)), g: Ent.at(y, ws, A.Ents.end(rest, c)), +e: {ds == rest : List<&2, A.Ent>}) -> Sp.Alt(Runs(Con{x, ds}, Con{y, rest}), Runs(Con{y, rest}, Con{x, ds})):
   +xy = {ent.same(x, y, ws, A.Ents.end(ds, c), h, (%Equal.sym(List<&2, A.Ent>, ds, rest, e) : Ent.at(y, ws, A.Ents.end(_, c)); g)) : {x == y : A.Ent}}
@@ -259,7 +259,7 @@ def runs.last(+c: Nat, +ds: List<&2, A.Ent>, +es: List<&2, A.Ent>, +e: {A.Ents.e
     case Inl{q}:
       q
     case Inr{+l}:
-      K.ff({ds == es : List<&2, A.Ent>}, L.lin([A.Ents.end(ds, c), A.Ents.end(es, c)], L.C{1n}, L.C{0n}, [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.F{L.V{1n}, L.V{0n}}], (l, (L.le.eq(A.Ents.end(es, c), A.Ents.end(ds, c), Equal.sym(Nat, A.Ents.end(ds, c), A.Ents.end(es, c), e)), Unit{})), {==}))
+      K.ff({ds == es : List<&2, A.Ent>}, L.le([A.Ents.end(ds, c), A.Ents.end(es, c)], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.F{L.V{1n}, L.V{0n}}], L.C{1n}, L.C{0n}, (l, (L.eq.le(A.Ents.end(es, c), A.Ents.end(ds, c), Equal.sym(Nat, A.Ents.end(ds, c), A.Ents.end(es, c), e)), {==}))))
 
 def runs.end(+c: Nat, +ds: List<&2, A.Ent>, +es: List<&2, A.Ent>, +e: {A.Ents.end(ds, c) == A.Ents.end(es, c) : Nat}, a: Sp.Alt(Runs(ds, es), Runs(es, ds))) -> {ds == es : List<&2, A.Ent>}:
   match a:
@@ -291,9 +291,9 @@ def no.first.go(-G: Data, +t: A.Sh, +k: Nat, +es: List<&2, A.Row()>, +us: List<&
     case Inl{Tuple{_, e0}}:
       Empty.absurd(G, Av.not.blk(n, vs, t, k, es, us, e0))
     case Inr{Inl{+g}}:
-      K.ff(G, L.lin([n, c, b, A.Ent.size(e)], L.C{1n}, L.C{0n}, [L.F{L.P{L.V{3n}, L.P{L.C{2n}, L.V{2n}}}, L.P{L.C{3n}, L.P{L.V{0n}, L.V{1n}}}}, L.F{L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], (u, (g, Unit{})), {==}))
+      K.ff(G, L.le([n, c, b, A.Ent.size(e)], [L.F{L.P{L.V{3n}, L.P{L.C{2n}, L.V{2n}}}, L.P{L.C{3n}, L.P{L.V{0n}, L.V{1n}}}}, L.F{L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], L.C{1n}, L.C{0n}, (u, (g, {==}))))
     case Inr{Inr{+g}}:
-      K.ff(G, L.lin([Nat.mul(Nt.Flat.size(k), A.Sh.r(t)), c, b], L.C{1n}, L.C{0n}, [L.F{L.P{L.C{3n}, L.V{1n}}, L.P{L.C{2n}, L.V{2n}}}, L.F{L.P{L.P{L.C{3n}, L.V{0n}}, L.V{2n}}, L.V{1n}}], (l, (g, Unit{})), {==}))
+      K.ff(G, L.le([Nat.mul(Nt.Flat.size(k), A.Sh.r(t)), c, b], [L.F{L.P{L.C{3n}, L.V{1n}}, L.P{L.C{2n}, L.V{2n}}}, L.F{L.P{L.P{L.C{3n}, L.V{0n}}, L.V{2n}}, L.V{1n}}], L.C{1n}, L.C{0n}, (l, (g, {==}))))
 
 def no.first.at(-G: Data, +ys: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +t: A.Sh, +k: Nat, +es: List<&2, A.Row()>, +us: List<&2, A.Old>, +b: Nat, +has: A.Dir.has(ys, b, A.Blk{t, k, es, us}), +c: Nat, +n: Nat, +vs: List<&2, A.Ent>, +e: A.Ent, +hc: A.Dir.has(ys, c, A.Log{n, vs}), +fine: Sp.Le(A.Ents.end(vs, c), 3n+Nat.add(n, c)), h: Sp.And(A.Ent.in(e, ws, 2n+b), Sp.And(Sp.Le(3n+c, 2n+b), Sp.Le(Nat.add(A.Ent.size(e), 2n+b), A.Ents.end(vs, c))))) -> G:
   (_, (l, u)) = h
@@ -309,7 +309,7 @@ def no.first(-G: Data, +ys: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +in: A.Dir.in
   no.first.in(G, ys, ws, t, k, es, us, b, has, c, n, vs, e, hc, g, Al.dir.block(ys, ws, c, A.Log{n, vs}, in, hc))
 
 def old.word(+ys: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +in: A.Dir.in(ys, ws), +t: A.Sh, +b: Nat, +p: Nat, +a: Nat, +j: Nat, +w: A.Row(), fw: A.Row.is(A.Sh.r(t), w), h: A.Dir.logs(ys, a, A.Ent{t, b, p, j, w})) -> Ent.at(A.Ent{t, b, p, j, w}, ws, a):
-  ((As2.set.len(A.Sh.r(t), w, fw), Unit{}), L.fst(A.Ent.in(A.Ent{t, b, p, j, w}, ws, a), Al.Held(ys, a, 3n+List.length(&2, Nt.Wd, w)), Al.logs.word(ys, ws, a, A.Ent{t, b, p, j, w}, in, h)))
+  ((As2.set.len(A.Sh.r(t), w, fw), Unit{}), K.p2.fst(A.Ent.in(A.Ent{t, b, p, j, w}, ws, a), Al.Held(ys, a, 3n+List.length(&2, Nt.Wd, w)), Al.logs.word(ys, ws, a, A.Ent{t, b, p, j, w}, in, h)))
 
 def Ent.p(e: A.Ent) -> Nat:
   match e:
@@ -418,7 +418,7 @@ def blk.no(-G: Data, +t: A.Sh, +k: Nat, +es: List<&2, A.Row()>, +us: List<&2, A.
   +top = A.Olds.top(us, 2n+b)
   +e = {num.same(ws, b, b, top, m, {==}, i, g) : {top == m : Nat}}
   +wd = {Ag.blk.word(x, xs, ws, ix, top, t, b, es, Av.linked.at(xs, xs, b, x, lx, hx), hx, Al.dir.block(xs, ws, b, x, ix, hx), {==}, Ag.at.top(us, es, 2n+b)) : Ag.Word.at(xs, ws, top, A.Sh.wd(t, b))}
-  K.ff(G, L.lin([top, m], L.C{1n}, L.C{0n}, [L.F{L.C{8n}, L.V{0n}}, L.F{L.V{0n}, L.V{1n}}, L.F{L.V{1n}, L.C{1n}}], (Al.held.low(xs, top, 1n, L.snd(A.Is(ws, top, A.Sh.wd(t, b)), Al.Held(xs, top, 1n), wd)), (L.le.eq(top, m, e), (low, Unit{}))), {==}))
+  K.ff(G, L.le([top, m], [L.F{L.C{8n}, L.V{0n}}, L.F{L.V{0n}, L.V{1n}}, L.F{L.V{1n}, L.C{1n}}], L.C{1n}, L.C{0n}, (Al.held.low(xs, top, 1n, K.p2.snd(A.Is(ws, top, A.Sh.wd(t, b)), Al.Held(xs, top, 1n), wd)), (L.eq.le(top, m, e), (low, {==})))))
 
 def gap.log(-G: Data, +n: Nat, +m: Nat, +vs: List<&2, A.Ent>, +ws: List<&2, Nt.Wd>, +b: Nat, h: Fine(A.Gap{n}, ws, b), g: Fine(A.Log{m, vs}, ws, b)) -> G:
   (_, (i, _)) = h
@@ -511,9 +511,9 @@ def ends.lt.go(+ds: List<&2, A.Blk>, +x: A.Blk, +rest: List<&2, A.Blk>, h: Sp.Al
   match h:
     case Inl{+e}:
       %Equal.sym(List<&2, A.Blk>, ds, rest, e) : Sp.Le(1n+A.Dir.end(_), A.Dir.end(Con{x, rest}))
-      L.lin([A.Dir.end(rest), A.Blk.size(x)], L.P{L.C{1n}, L.V{0n}}, L.P{L.V{1n}, L.V{0n}}, [L.F{L.C{1n}, L.V{1n}}], (blk.some(x), Unit{}), {==})
+      L.le([A.Dir.end(rest), A.Blk.size(x)], [L.F{L.C{1n}, L.V{1n}}], L.P{L.C{1n}, L.V{0n}}, L.P{L.V{1n}, L.V{0n}}, (blk.some(x), {==}))
     case Inr{+l}:
-      L.lin([A.Dir.end(ds), A.Blk.size(x), A.Dir.end(rest)], L.P{L.C{1n}, L.V{0n}}, L.P{L.V{1n}, L.V{2n}}, [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{2n}}], (l, Unit{}), {==})
+      L.le([A.Dir.end(ds), A.Blk.size(x), A.Dir.end(rest)], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{2n}}], L.P{L.C{1n}, L.V{0n}}, L.P{L.V{1n}, L.V{2n}}, (l, {==}))
 
 def ends.lt(+ds: List<&2, A.Blk>, es: List<&2, A.Blk>, h: Ends(ds, es)) -> Sp.Alt({ds == es : List<&2, A.Blk>}, Sp.Le(1n+A.Dir.end(ds), A.Dir.end(es))):
   match es h:
@@ -531,7 +531,7 @@ def ends.anti(+ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, a: Sp.Alt({ds == es : 
     case Inr{_} Inl{e}:
       Equal.sym(List<&2, A.Blk>, es, ds, e)
     case Inr{+l} Inr{+m}:
-      K.ff({ds == es : List<&2, A.Blk>}, L.lin([A.Dir.end(ds), A.Dir.end(es)], L.C{1n}, L.C{0n}, [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.F{L.P{L.C{1n}, L.V{1n}}, L.V{0n}}], (l, (m, Unit{})), {==}))
+      K.ff({ds == es : List<&2, A.Blk>}, L.le([A.Dir.end(ds), A.Dir.end(es)], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.F{L.P{L.C{1n}, L.V{1n}}, L.V{0n}}], L.C{1n}, L.C{0n}, (l, (m, {==}))))
 
 def ends.here(+xs: List<&2, A.Blk>, +ys: List<&2, A.Blk>, +x: A.Blk, +y: A.Blk, +ds: List<&2, A.Blk>, +rest: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, h: Known(xs, x, ws, A.Dir.end(ds)), g: Known(ys, y, ws, A.Dir.end(rest)), +e: {ds == rest : List<&2, A.Blk>}) -> Sp.Alt(Ends(Con{x, ds}, Con{y, rest}), Ends(Con{y, rest}, Con{x, ds})):
   +xy = {blk.same(x, y, ws, A.Dir.end(ds), xs, ys, h, (%Equal.sym(List<&2, A.Blk>, ds, rest, e) : Known(ys, y, ws, A.Dir.end(_)); g)) : {x == y : A.Blk}}
@@ -578,7 +578,7 @@ def ends.last(+ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +e: {A.Dir.end(ds) == 
     case Inl{q}:
       q
     case Inr{+l}:
-      K.ff({ds == es : List<&2, A.Blk>}, L.lin([A.Dir.end(ds), A.Dir.end(es)], L.C{1n}, L.C{0n}, [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.F{L.V{1n}, L.V{0n}}], (l, (L.le.eq(A.Dir.end(es), A.Dir.end(ds), Equal.sym(Nat, A.Dir.end(ds), A.Dir.end(es), e)), Unit{})), {==}))
+      K.ff({ds == es : List<&2, A.Blk>}, L.le([A.Dir.end(ds), A.Dir.end(es)], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.F{L.V{1n}, L.V{0n}}], L.C{1n}, L.C{0n}, (l, (L.eq.le(A.Dir.end(es), A.Dir.end(ds), Equal.sym(Nat, A.Dir.end(ds), A.Dir.end(es), e)), {==}))))
 
 def ends.end(+ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +e: {A.Dir.end(ds) == A.Dir.end(es) : Nat}, a: Sp.Alt(Ends(ds, es), Ends(es, ds))) -> {ds == es : List<&2, A.Blk>}:
   match a:
@@ -589,7 +589,7 @@ def ends.end(+ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +e: {A.Dir.end(ds) == A
 
 def zero.end(-A: Data, +ds: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, h: A.Is(ws, 0n, Nt.Wd.num{0n}), g: A.Is(ws, 0n, Nt.Wd.num{A.Dir.end(ds)})) -> A:
   +z = {num.same(ws, 0n, 0n, A.Dir.end(ds), 0n, {==}, g, h) : {A.Dir.end(ds) == 0n : Nat}}
-  K.ff(A, L.lin([A.Dir.end(ds)], L.C{1n}, L.C{0n}, [L.F{L.C{8n}, L.V{0n}}, L.F{L.V{0n}, L.C{0n}}], (Am.end.low(ds), (L.le.eq(A.Dir.end(ds), 0n, z), Unit{})), {==}))
+  K.ff(A, L.le([A.Dir.end(ds)], [L.F{L.C{8n}, L.V{0n}}, L.F{L.V{0n}, L.C{0n}}], L.C{1n}, L.C{0n}, (Am.end.low(ds), (L.eq.le(A.Dir.end(ds), 0n, z), {==}))))
 
 def cursor.same(+ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, h: A.Ends.at(ds, ws), g: A.Ends.at(es, ws)) -> {A.Dir.end(ds) == A.Dir.end(es) : Nat}:
   match h g:
@@ -637,7 +637,7 @@ def flat.whole(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, h: A.Flat.is(f, ds, m
   (hi, l)
 
 def whole.at(+ds: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +w: Whole(ds, ws)) -> Dir.at(ds, ds, ws):
-  dir.at(ds, ds, ws, L.fst(A.Dir.in(ds, ws), A.Dir.linked(ds, ds), w), ends.refl(ds), w)
+  dir.at(ds, ds, ws, K.p2.fst(A.Dir.in(ds, ws), A.Dir.linked(ds, ds), w), ends.refl(ds), w)
 
 def flat.cursor(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, h: A.Flat.is(f, ds, max)) -> A.Ends.at(ds, Nt.Flat.ws(f)):
   (_, ((a, _), _)) = h

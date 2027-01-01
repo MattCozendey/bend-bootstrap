@@ -7,7 +7,7 @@ import ../../Native/impl.bend as Nt
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
-import ./gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./gc_fits.bend as Ft
 import ./arr_spec.bend as A
 import ./arr_state.bend as As
@@ -68,15 +68,15 @@ def sees.one(+x: A.Blk, +y: A.Blk, +b: Nat, +c: Nat, +t: A.Sh, +u: A.Sh, +a: Nat
       +e = {e0 : {x == y : A.Blk}}
       see.same(x, b, t, u, a, ea, eb, h, (%Equal.sym(Nat, b, c, bc) : See(x, _, u, a, eb); %Equal.sym(A.Blk, x, y, e) : See(_, c, u, a, eb); g))
     case Inr{Inl{l}}:
-      Empty.absurd(Out(t, u, ea, eb), never(b, K.le.trans(1n+b, Nat.add(A.Blk.size(x), b), b, see.size(x, b, a, ea, L.snd({A.Blk.sh(x) == t : A.Sh}, {A.Blk.at(x, b, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}, h)),
+      Empty.absurd(Out(t, u, ea, eb), never(b, K.le.trans(1n+b, Nat.add(A.Blk.size(x), b), b, see.size(x, b, a, ea, K.p2.snd({A.Blk.sh(x) == t : A.Sh}, {A.Blk.at(x, b, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}, h)),
         (%Equal.sym(Nat, b, c, bc) : Sp.Le(Nat.add(A.Blk.size(x), b), _); l))))
     case Inr{Inr{l}}:
-      Empty.absurd(Out(t, u, ea, eb), never(c, K.le.trans(1n+c, Nat.add(A.Blk.size(y), c), c, see.size(y, c, a, eb, L.snd({A.Blk.sh(y) == u : A.Sh}, {A.Blk.at(y, c, a) == Some{eb} : Maybe<&2, List<&2, A.Row()>>}, g)),
+      Empty.absurd(Out(t, u, ea, eb), never(c, K.le.trans(1n+c, Nat.add(A.Blk.size(y), c), c, see.size(y, c, a, eb, K.p2.snd({A.Blk.sh(y) == u : A.Sh}, {A.Blk.at(y, c, a) == Some{eb} : Maybe<&2, List<&2, A.Row()>>}, g)),
         (%bc : Sp.Le(Nat.add(A.Blk.size(y), c), _); l))))
 
 def sees.word(+ds: List<&2, A.Blk>, +f: Nt.Wd, +rd: Ag.Reads(ds, f), +in: A.Dir.in(ds, Nt.Flat.ws(f)), +x: A.Blk, +b: Nat, +t: A.Sh, +a: Nat, +ea: List<&2, A.Row()>, +has: A.Dir.has(ds, b, x), h: See(x, b, t, a, ea)) -> A.Is(Nt.Flat.ws(f), a, A.Sh.wd(t, b)):
   (sh, at) = h
-  L.fst(A.Is(Nt.Flat.ws(f), a, A.Sh.wd(t, b)), Al.Held(ds, a, 1n), Ag.blk.word(x, ds, Nt.Flat.ws(f), in, a, t, b, ea, Ag.reads.linked(ds, f, b, x, rd, has), has, Al.dir.block(ds, Nt.Flat.ws(f), b, x, in, has), sh, at))
+  K.p2.fst(A.Is(Nt.Flat.ws(f), a, A.Sh.wd(t, b)), Al.Held(ds, a, 1n), Ag.blk.word(x, ds, Nt.Flat.ws(f), in, a, t, b, ea, Ag.reads.linked(ds, f, b, x, rd, has), has, Al.dir.block(ds, Nt.Flat.ws(f), b, x, in, has), sh, at))
 
 def sees.same(+ds: List<&2, A.Blk>, +f: Nt.Wd, +rd: Ag.Reads(ds, f), +in: A.Dir.in(ds, Nt.Flat.ws(f)), +a: Nat, +t: A.Sh, +u: A.Sh, +ea: List<&2, A.Row()>, +eb: List<&2, A.Row()>, h: A.Dir.sees(ds, a, t, ea), g: A.Dir.sees(ds, a, u, eb)) -> Out(t, u, ea, eb):
   (+b, (+x, (+hx, +sx))) = h
@@ -89,8 +89,8 @@ def arr.same(+ds: List<&2, A.Blk>, +f: Nt.Wd, +rd: Ag.Reads(ds, f), +in: A.Dir.i
   (+t, (+ea, (h1, (_, (_, ey))))) = h
   (+u, (+eb, (g1, (_, (_, ez))))) = g
   +o = {sees.same(ds, f, rd, in, a, t, u, ea, eb, h1, g1) : Out(t, u, ea, eb)}
-  +et = {L.fst({t == u : A.Sh}, {ea == eb : List<&2, A.Row()>}, o) : {t == u : A.Sh}}
-  +ee = {L.snd({t == u : A.Sh}, {ea == eb : List<&2, A.Row()>}, o) : {ea == eb : List<&2, A.Row()>}}
+  +et = {K.p2.fst({t == u : A.Sh}, {ea == eb : List<&2, A.Row()>}, o) : {t == u : A.Sh}}
+  +ee = {K.p2.snd({t == u : A.Sh}, {ea == eb : List<&2, A.Row()>}, o) : {ea == eb : List<&2, A.Row()>}}
   Equal.trans(Sp.Tree, y, A.Els.tree(t, k, s, ea), z, ey, (%Equal.sym(A.Sh, t, u, et) : {A.Els.tree(_, k, s, ea) == z : Sp.Tree}; %Equal.sym(List<&2, A.Row()>, ea, eb, ee) : {A.Els.tree(u, k, s, _) == z : Sp.Tree};
     Equal.sym(Sp.Tree, z, A.Els.tree(u, k, s, eb), ez)))
 

@@ -14,9 +14,6 @@ import ../../../../Shared/proofs/eight.bend as Ei
 import ../../Link/impl.bend as Lk
 import ../../Build/proofs/status_code.bend as Sc
 
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
-
 # One byte more
 # -------------
 
@@ -165,10 +162,3 @@ def high(+h: U32, +x: U32, e1: {U32.is_zero(h) == False{} : Bool}, e2: {U32.is_z
   +x2 = Lb.Leb.next(h, x)
   +x3 = Lb.Leb.next(h2, x2)
   sleb.high(9n, h, x, 6n, e1, sleb.high(8n, h2, x2, 5n, e2, (%Equal.sym(U32, U32.shrn(h2, 7n), 0, e3) : {Nat.is_le(Sc.Sleb.room(8n, _, x3), 5n) == True{} : Bool}; low(3n, x3))))
-
-# the same, once the high half is 1
-def one(x: U32) -> {Nat.is_le(Sc.Sleb.room(7n, 0, Lb.Leb.next(1, x)), 4n) == True{} : Bool}:
-  match x:
-    case U32{WCon{b0, WCon{b1, WCon{b2, WCon{b3, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WCon{b8, WCon{b9, WCon{b10, WCon{b11, WCon{b12, WCon{b13, WCon{b14, WCon{b15, WCon{b16, WCon{b17, WCon{b18, WCon{b19, WCon{b20, WCon{b21, WCon{b22, WCon{b23, WCon{b24, WCon{b25, WCon{b26, WCon{b27, WCon{b28, WCon{b29, WCon{b30, WCon{b31, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
-      +y = {Lb.Leb.next(1, U32{WCon{b0, WCon{b1, WCon{b2, WCon{b3, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WCon{b8, WCon{b9, WCon{b10, WCon{b11, WCon{b12, WCon{b13, WCon{b14, WCon{b15, WCon{b16, WCon{b17, WCon{b18, WCon{b19, WCon{b20, WCon{b21, WCon{b22, WCon{b23, WCon{b24, WCon{b25, WCon{b26, WCon{b27, WCon{b28, WCon{b29, WCon{b30, WCon{b31, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}) : U32}
-      sleb.step(6n, y, 3n, sleb.step(5n, Lb.Leb.next(0, y), 2n, sleb.step(4n, Lb.Leb.next(0, Lb.Leb.next(0, y)), 1n, {==})))

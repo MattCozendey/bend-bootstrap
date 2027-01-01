@@ -7,7 +7,6 @@ import ../../../Theory/live.bend as Lv
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../Theory/proofs/part.bend as Pa
 import ../../../Theory/proofs/part_book.bend as Pb
-import ../../../Theory/proofs/weak_good.bend as Wg
 import ../../../Shared/proofs/kit.bend as K
 import ../../spec.bend as D
 import ../laws.bend as L
@@ -37,9 +36,6 @@ def Names() -> Data:
 
 def Defs() -> Data:
   List<&2, Bk.Def>
-
-def In(ks: Names(), js: Names()) -> Data:
-  {Th.Names.within(ks, js) == True{} : Bool}
 
 def Has(ks: Names(), k: Name()) -> Data:
   {Th.Names.has(ks, k) == True{} : Bool}

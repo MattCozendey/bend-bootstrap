@@ -10,15 +10,12 @@ import Base
 import ../../../Shared/proofs/kit.bend as K
 import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as L
 import ./weight_nums.bend as Nu
 import ./bytes.bend as By
 import ./weight_place.bend as Pc
 import ./weight_spec.bend as Ws
 import ./weight_ops.bend as Os
-
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
 
 def Atoms() -> Data:
   List<&2, Cd.Atom>
@@ -76,15 +73,6 @@ def loc.seven(z: Pc.Size) -> {Nat.is_le(1n+R(z), 7n) == True{} : Bool}:
       {==}
 
 def load.most(z: Pc.Size) -> {Nat.is_le(5n+R(z), Most(z)) == True{} : Bool}:
-  match z:
-    case Pc.Size.small{}:
-      {==}
-    case Pc.Size.mid{}:
-      {==}
-    case Pc.Size.large{}:
-      {==}
-
-def seven.most(z: Pc.Size) -> {Nat.is_le(7n, Most(z)) == True{} : Bool}:
   match z:
     case Pc.Size.small{}:
       {==}
@@ -261,7 +249,7 @@ def rebuild(-P: Nv.Ops -> Type, xs: Atoms(), +b: Cd.Atom, +z: Pc.Size, +env0: Os
   next: Next(P, z, env0, late, top)) -> P(Nv.Ops.rebuild(xs, b, n, ops)):
   match xs:
     case Nil{}:
-      next(ops, b, n, x, env, l, more, (h, (ib, Li.lin([x, Late(l, z), top], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.k{0n}}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}, {==}, (t, {==})))))
+      next(ops, b, n, x, env, l, more, (h, (ib, L.le([x, Late(l, z), top], [L.F{L.P{L.P{L.V{0n}, L.V{1n}}, L.C{0n}}, L.V{2n}}], L.P{L.V{0n}, L.V{1n}}, L.V{2n}, (t, {==})))))
     case Con{+y, +rest}:
       +new = {[By.Know.list{By.Atom.know(y, env), By.Atom.know(b, env)}] : Os.Env()}
       +py = By.Atom.price(y, env, R(z))
@@ -276,7 +264,7 @@ def rebuild(-P: Nv.Ops -> Type, xs: Atoms(), +b: Cd.Atom, +z: Pc.Size, +env0: Os
         (%Equal.sym(By.Know, By.Atom.know(Cd.Atom.loc{n}, env2), By.Know.list{By.Atom.know(y, env), By.Atom.know(b, env)}, Os.know.here(env, By.Know.list{By.Atom.know(y, env), By.Atom.know(b, env)}, Nil{}, n, at.size(z, env0, late, ops, n, x, env, l, more, h))) : Pc.Is.list(_, z);
           (K.p2.snd(Pc.Ok(Ws.Atom.is_old(y, Os.size(env))), {Nat.is_le(py, Most(z)) == True{} : Bool}, ky), ib)),
         (%Equal.sym(Nat, Built(rest, env2, R(z)), Built(rest, env, R(z)), built.with(rest, env, new, z, kr)) : {Nat.is_le(Nat.add(Nat.add(x2, 0n), _), top) == True{} : Bool};
-          Li.lin([x, Late(l, z), R(z), py, Built(rest, env, R(z)), top, pb], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{14n}, Li.Ex.mul{2n, Li.Ex.v{2n}}}, Li.Ex.v{3n}}, Li.Ex.v{4n}}}, Li.Ex.v{5n}}, Li.Hy{1n, Li.Ex.v{6n}, Li.Ex.k{8n}}], Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{6n}, Li.Ex.mul{2n, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{6n}}}}}, Li.Ex.k{0n}}, Li.Ex.v{4n}}, Li.Ex.v{5n}, {==}, (t, (list.seven(By.Atom.know(b, env), z, ib), {==})))),
+          L.le([x, Late(l, z), R(z), py, Built(rest, env, R(z)), top, pb], [L.F{L.P{L.P{L.V{0n}, L.V{1n}}, L.P{L.P{L.P{L.C{14n}, L.M{2n, L.V{2n}}}, L.V{3n}}, L.V{4n}}}, L.V{5n}}, L.F{L.V{6n}, L.C{8n}}], L.P{L.P{L.P{L.V{0n}, L.P{L.P{L.C{6n}, L.M{2n, L.V{2n}}}, L.P{L.V{1n}, L.P{L.V{3n}, L.V{6n}}}}}, L.C{0n}}, L.V{4n}}, L.V{5n}, (t, (list.seven(By.Atom.know(b, env), z, ib), {==})))),
         next)
 
 # One list opened
@@ -292,7 +280,7 @@ def open.unknown(-P: Type, +w: Nat, +z: Pc.Size, +late: Bool, +x: Nat, +env: Os.
   next: @+u: By.Know -> @+v: By.Know -> @+x2: Nat -> @+l2: Bool -> @+e: {Os.St{Nat.add(x, Nat.add(Nat.add(12n, Nat.mul(4n, R(z))), Nat.add(Late(l, z), Nat.mul(2n, w)))), Os.with(env, [By.Know.loc(R(z)), By.Know.loc(R(z))]), False{}} == Os.St{x2, Os.with(env, [u, v]), l2} : Os.St} -> @+pu: {Nat.is_le(By.Price(u, R(z)), Most(z)) == True{} : Bool} -> @+iv: Pc.Is.list(v, z) -> @+i: Pc.Ok(Bool.or(Bool.not(l2), late)) ->
     @+t: {Nat.is_le(Nat.add(Nat.add(x2, Late(l2, z)), By.Price(u, R(z))), Nat.add(Nat.add(x, Late(l, z)), Nat.add(29n, Nat.mul(5n, R(z))))) == True{} : Bool} -> P) -> P:
   next(By.Know.loc(R(z)), By.Know.loc(R(z)), Nat.add(x, Nat.add(Nat.add(12n, Nat.mul(4n, R(z))), Nat.add(Late(l, z), Nat.mul(2n, w)))), False{}, {==}, loc.most(z), loc.seven(z), {==},
-    Li.lin([w, x, R(z), Late(l, z)], [Li.Hy{2n, Li.Ex.v{0n}, Li.Ex.k{8n}}], Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{12n}, Li.Ex.mul{4n, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.mul{2n, Li.Ex.v{0n}}}}}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.k{29n}, Li.Ex.mul{5n, Li.Ex.v{2n}}}}, {==}, (h, {==})))
+    L.le([w, x, R(z), Late(l, z)], [L.W{2n, L.V{0n}, L.C{8n}}], L.P{L.P{L.P{L.V{1n}, L.P{L.P{L.C{12n}, L.M{4n, L.V{2n}}}, L.P{L.V{3n}, L.M{2n, L.V{0n}}}}}, L.C{0n}}, L.P{L.C{1n}, L.V{2n}}}, L.P{L.P{L.V{1n}, L.V{3n}}, L.P{L.C{29n}, L.M{5n, L.V{2n}}}}, (h, {==})))
 
 def opened(-P: Type, y: By.Know, +z: Pc.Size, +late: Bool, +x: Nat, +env: Os.Env(), +l: Bool, iy: Pc.Is.list(y, z), +i: Pc.Ok(Bool.or(Bool.not(l), late)), next: Opened(P, y, z, late, x, env, l)) -> P:
   match y:
@@ -300,7 +288,7 @@ def opened(-P: Type, y: By.Know, +z: Pc.Size, +late: Bool, +x: Nat, +env: Os.Env
       open.unknown(P, w, z, late, x, env, l, K.le.trans(w, 7n, 8n, iy, {==}), next)
     case By.Know.list{+u, +v}:
       (+pu, iv) = iy
-      next(u, v, x, l, {==}, pu, iv, i, Li.lin([By.Price(u, R(z)), Most(z), x, Late(l, z), R(z)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.k{10n}}], Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.k{29n}, Li.Ex.mul{5n, Li.Ex.v{4n}}}}, {==}, (pu, (most.small(z), {==}))))
+      next(u, v, x, l, {==}, pu, iv, i, L.le([By.Price(u, R(z)), Most(z), x, Late(l, z), R(z)], [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{1n}, L.C{10n}}], L.P{L.P{L.V{2n}, L.V{3n}}, L.V{0n}}, L.P{L.P{L.V{2n}, L.V{3n}}, L.P{L.C{29n}, L.M{5n, L.V{4n}}}}, (pu, (most.small(z), {==}))))
     case By.Know.lab{}:
       K.ff(P, iy)
     case By.Know.nil{}:
@@ -324,7 +312,7 @@ def way.small(m: Nat, +z: Pc.Size) -> {Nat.is_le(Way(m, z), Nat.mul(128n, m)) ==
     case 0n:
       {==}
     case 1n+(+p):
-      Li.lin([R(z), p], [Li.Hy{7n, Li.Ex.v{0n}, Li.Ex.k{5n}}], Li.Ex.add{Li.Ex.add{Li.Ex.k{43n}, Li.Ex.mul{7n, Li.Ex.v{0n}}}, Li.Ex.mul{Nu.n128(), Li.Ex.v{1n}}}, Li.Ex.mul{Nu.n128(), Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}, {==}, (r.small(z), {==}))
+      L.le([R(z), p], [L.W{7n, L.V{0n}, L.C{5n}}], L.P{L.P{L.C{43n}, L.M{7n, L.V{0n}}}, L.M{Nu.n128(), L.V{1n}}}, L.M{Nu.n128(), L.P{L.C{1n}, L.V{1n}}}, (r.small(z), {==}))
 
 def Both(a: Pc.Mask(), b: Pc.Mask()) -> Nat:
   Nat.min(Pc.Len(a), Pc.Len(b))
@@ -369,7 +357,7 @@ def pass(-P: Nv.Ops -> Type, keep: Bool, +e: Cd.Atom, +z: Pc.Size, +env0: Os.Env
               {Nat.is_le(Nat.add(Nat.add(Nat.add(x2, Late(l2, z)), Nat.add(Nat.add(Nat.add(14n, Nat.mul(2n, R(z))), By.Price(_, R(z))), Built(xs, Os.with(env, [u, v]), R(z)))), Way(Both(a, b), z)), top) == True{} : Bool};
             %Equal.sym(Nat, Built(xs, Os.with(env, [u, v]), R(z)), Built(xs, env, R(z)), built.with(xs, env, [u, v], z, kx)) :
               {Nat.is_le(Nat.add(Nat.add(Nat.add(x2, Late(l2, z)), Nat.add(Nat.add(Nat.add(14n, Nat.mul(2n, R(z))), By.Price(u, R(z))), _)), Way(Both(a, b), z)), top) == True{} : Bool};
-            Li.lin([x, Late(l, z), Built(xs, env, R(z)), R(z), Both(a, b), top, x2, Late(l2, z), By.Price(u, R(z)), Way(Both(a, b), z)], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{43n}, Li.Ex.mul{7n, Li.Ex.v{3n}}}, Li.Ex.mul{Nu.n128(), Li.Ex.v{4n}}}}, Li.Ex.v{5n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{7n}}, Li.Ex.v{8n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{29n}, Li.Ex.mul{5n, Li.Ex.v{3n}}}}}, Li.Hy{1n, Li.Ex.v{9n}, Li.Ex.mul{Nu.n128(), Li.Ex.v{4n}}}], Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{7n}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{14n}, Li.Ex.mul{2n, Li.Ex.v{3n}}}, Li.Ex.v{8n}}, Li.Ex.v{2n}}}, Li.Ex.v{9n}}, Li.Ex.v{5n}, {==}, (t, (g, (way.small(Both(a, b), z), {==})))))))
+            L.le([x, Late(l, z), Built(xs, env, R(z)), R(z), Both(a, b), top, x2, Late(l2, z), By.Price(u, R(z)), Way(Both(a, b), z)], [L.F{L.P{L.P{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.P{L.P{L.C{43n}, L.M{7n, L.V{3n}}}, L.M{Nu.n128(), L.V{4n}}}}, L.V{5n}}, L.F{L.P{L.P{L.V{6n}, L.V{7n}}, L.V{8n}}, L.P{L.P{L.V{0n}, L.V{1n}}, L.P{L.C{29n}, L.M{5n, L.V{3n}}}}}, L.F{L.V{9n}, L.M{Nu.n128(), L.V{4n}}}], L.P{L.P{L.P{L.V{6n}, L.V{7n}}, L.P{L.P{L.P{L.C{14n}, L.M{2n, L.V{3n}}}, L.V{8n}}, L.V{2n}}}, L.V{9n}}, L.V{5n}, (t, (g, (way.small(Both(a, b), z), {==})))))))
     case False{}:
       opened(P(Nv.Ops.trim.go(a, b, Nv.Mask.gone(a, b), Cd.Atom.loc{1n+n}, 2n+n, Con{Nv.Op.open{e}, ops}, xs)), By.Atom.know(e, env), z, late, x, env, l, ie, at.late(z, env0, late, ops, n, x, env, l, more, h),
         +u => +v => +x2 => +l2 => +eq => +pu => +iv => +i => +g => rest(Cd.Atom.loc{1n+n}, Con{Nv.Op.open{e}, ops}, 2n+n, xs, x2, Os.with(env, [u, v]), l2, Os.with(more, [u, v]),
@@ -377,7 +365,7 @@ def pass(-P: Nv.Ops -> Type, keep: Bool, +e: Cd.Atom, +z: Pc.Size, +env0: Os.Env
           kept.with(xs, env, [u, v], z, kx),
           (%Equal.sym(By.Know, By.Atom.know(Cd.Atom.loc{1n+n}, Os.with(env, [u, v])), v, Os.know.next(env, u, v, Nil{}, n, at.size(z, env0, late, ops, n, x, env, l, more, h))) : Pc.Is.list(_, z); iv),
           (%Equal.sym(Nat, Built(xs, Os.with(env, [u, v]), R(z)), Built(xs, env, R(z)), built.with(xs, env, [u, v], z, kx)) : {Nat.is_le(Nat.add(Nat.add(Nat.add(x2, Late(l2, z)), _), Way(Both(a, b), z)), top) == True{} : Bool};
-            Li.lin([x, Late(l, z), Built(xs, env, R(z)), R(z), Both(a, b), top, x2, Late(l2, z), By.Price(u, R(z)), Way(Both(a, b), z)], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{43n}, Li.Ex.mul{7n, Li.Ex.v{3n}}}, Li.Ex.mul{Nu.n128(), Li.Ex.v{4n}}}}, Li.Ex.v{5n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{7n}}, Li.Ex.v{8n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{29n}, Li.Ex.mul{5n, Li.Ex.v{3n}}}}}, Li.Hy{1n, Li.Ex.v{9n}, Li.Ex.mul{Nu.n128(), Li.Ex.v{4n}}}], Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{7n}}, Li.Ex.v{2n}}, Li.Ex.v{9n}}, Li.Ex.v{5n}, {==}, (t, (g, (way.small(Both(a, b), z), {==})))))))
+            L.le([x, Late(l, z), Built(xs, env, R(z)), R(z), Both(a, b), top, x2, Late(l2, z), By.Price(u, R(z)), Way(Both(a, b), z)], [L.F{L.P{L.P{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.P{L.P{L.C{43n}, L.M{7n, L.V{3n}}}, L.M{Nu.n128(), L.V{4n}}}}, L.V{5n}}, L.F{L.P{L.P{L.V{6n}, L.V{7n}}, L.V{8n}}, L.P{L.P{L.V{0n}, L.V{1n}}, L.P{L.C{29n}, L.M{5n, L.V{3n}}}}}, L.F{L.V{9n}, L.M{Nu.n128(), L.V{4n}}}], L.P{L.P{L.P{L.V{6n}, L.V{7n}}, L.V{2n}}, L.V{9n}}, L.V{5n}, (t, (g, (way.small(Both(a, b), z), {==})))))))
 
 # FACT: the cut from here on
 def go.con(-P: Nv.Ops -> Type, u: Bool, v: Bool, g: Nat, +a: Pc.Mask(), +b: Pc.Mask(), +e: Cd.Atom, +z: Pc.Size, +env0: Os.Env(), +late: Bool, +ops: Steps(), +n: Nat, +x: Nat, +env: Os.Env(), +l: Bool, +more: Os.Env(), +xs: Atoms(), +top: Nat, +h: At(z, env0, late, ops, n, x, env, l, more), +kx: Kept(xs, env, z), +ie: Pc.Is.list(By.Atom.know(e, env), z),
@@ -386,14 +374,14 @@ def go.con(-P: Nv.Ops -> Type, u: Bool, v: Bool, g: Nat, +a: Pc.Mask(), +b: Pc.M
   match u v g:
     case True{} True{} 0n:
       %Equal.sym(Nat, Nv.Mask.gone(a, b), 0n, eg) : P(Nv.Ops.trim.go(Con{True{}, a}, Con{True{}, b}, _, e, n, ops, xs))
-      rebuild(P, xs, e, z, env0, late, ops, n, x, env, l, more, top, h, kx, ie, Li.lin([Base(x, l, xs, env, z), R(z), Both(a, b), top], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{43n}, Li.Ex.mul{7n, Li.Ex.v{1n}}}, Li.Ex.mul{Nu.n128(), Li.Ex.v{2n}}}}, Li.Ex.v{3n}}], Li.Ex.v{0n}, Li.Ex.v{3n}, {==}, (t, {==})), next)
+      rebuild(P, xs, e, z, env0, late, ops, n, x, env, l, more, top, h, kx, ie, L.le([Base(x, l, xs, env, z), R(z), Both(a, b), top], [L.F{L.P{L.V{0n}, L.P{L.P{L.C{43n}, L.M{7n, L.V{1n}}}, L.M{Nu.n128(), L.V{2n}}}}, L.V{3n}}], L.V{0n}, L.V{3n}, (t, {==})), next)
     case True{} True{} 1n+(+g2):
       %Equal.sym(Nat, Nv.Mask.gone(a, b), 1n+g2, eg) : P(Nv.Ops.trim.go(Con{True{}, a}, Con{True{}, b}, _, e, n, ops, xs))
       %eg : P(Nv.Ops.trim.go(a, b, _, Cd.Atom.loc{1n+n}, 2n+n, Con{Nv.Op.open{e}, ops}, Con{Cd.Atom.loc{n}, xs}))
       pass(P, True{}, e, z, env0, late, ops, n, x, env, l, more, xs, top, a, b, h, kx, ie, t, ih(next))
     case True{} False{} 0n:
       %Equal.sym(Nat, Nv.Mask.gone(a, b), 0n, eg) : P(Nv.Ops.trim.go(Con{True{}, a}, Con{False{}, b}, _, e, n, ops, xs))
-      rebuild(P, xs, e, z, env0, late, ops, n, x, env, l, more, top, h, kx, ie, Li.lin([Base(x, l, xs, env, z), R(z), Both(a, b), top], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{43n}, Li.Ex.mul{7n, Li.Ex.v{1n}}}, Li.Ex.mul{Nu.n128(), Li.Ex.v{2n}}}}, Li.Ex.v{3n}}], Li.Ex.v{0n}, Li.Ex.v{3n}, {==}, (t, {==})), next)
+      rebuild(P, xs, e, z, env0, late, ops, n, x, env, l, more, top, h, kx, ie, L.le([Base(x, l, xs, env, z), R(z), Both(a, b), top], [L.F{L.P{L.V{0n}, L.P{L.P{L.C{43n}, L.M{7n, L.V{1n}}}, L.M{Nu.n128(), L.V{2n}}}}, L.V{3n}}], L.V{0n}, L.V{3n}, (t, {==})), next)
     case True{} False{} 1n+(+g2):
       %Equal.sym(Nat, Nv.Mask.gone(a, b), 1n+g2, eg) : P(Nv.Ops.trim.go(Con{True{}, a}, Con{False{}, b}, _, e, n, ops, xs))
       %eg : P(Nv.Ops.trim.go(a, b, _, Cd.Atom.loc{1n+n}, 2n+n, Con{Nv.Op.open{e}, ops}, Con{Cd.Atom.loc{n}, xs}))
@@ -404,24 +392,24 @@ def go.con(-P: Nv.Ops -> Type, u: Bool, v: Bool, g: Nat, +a: Pc.Mask(), +b: Pc.M
       pass(P, False{}, e, z, env0, late, ops, n, x, env, l, more, xs, top, a, b, h, kx, ie, t, ih(next))
     case False{} False{} 0n:
       %Equal.sym(Nat, Nv.Mask.gone(a, b), 0n, eg) : P(Nv.Ops.trim.go(Con{False{}, a}, Con{False{}, b}, _, e, n, ops, xs))
-      rebuild(P, xs, e, z, env0, late, ops, n, x, env, l, more, top, h, kx, ie, Li.lin([Base(x, l, xs, env, z), R(z), Both(a, b), top], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{43n}, Li.Ex.mul{7n, Li.Ex.v{1n}}}, Li.Ex.mul{Nu.n128(), Li.Ex.v{2n}}}}, Li.Ex.v{3n}}], Li.Ex.v{0n}, Li.Ex.v{3n}, {==}, (t, {==})), next)
+      rebuild(P, xs, e, z, env0, late, ops, n, x, env, l, more, top, h, kx, ie, L.le([Base(x, l, xs, env, z), R(z), Both(a, b), top], [L.F{L.P{L.V{0n}, L.P{L.P{L.C{43n}, L.M{7n, L.V{1n}}}, L.M{Nu.n128(), L.V{2n}}}}, L.V{3n}}], L.V{0n}, L.V{3n}, (t, {==})), next)
     case False{} False{} 1n+(+g2):
       %Equal.sym(Nat, Nv.Mask.gone(a, b), 1n+g2, eg) : P(Nv.Ops.trim.go(Con{False{}, a}, Con{False{}, b}, _, e, n, ops, xs))
       %eg : P(Nv.Ops.trim.go(a, b, _, e, n, ops, xs))
       ih(next)(e, ops, n, xs, x, env, l, more, h, kx, ie,
-        Li.lin([Base(x, l, xs, env, z), R(z), Both(a, b), top, Way(Both(a, b), z)], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{43n}, Li.Ex.mul{7n, Li.Ex.v{1n}}}, Li.Ex.mul{Nu.n128(), Li.Ex.v{2n}}}}, Li.Ex.v{3n}}, Li.Hy{1n, Li.Ex.v{4n}, Li.Ex.mul{Nu.n128(), Li.Ex.v{2n}}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{4n}}, Li.Ex.v{3n}, {==}, (t, (way.small(Both(a, b), z), {==}))))
+        L.le([Base(x, l, xs, env, z), R(z), Both(a, b), top, Way(Both(a, b), z)], [L.F{L.P{L.V{0n}, L.P{L.P{L.C{43n}, L.M{7n, L.V{1n}}}, L.M{Nu.n128(), L.V{2n}}}}, L.V{3n}}, L.F{L.V{4n}, L.M{Nu.n128(), L.V{2n}}}], L.P{L.V{0n}, L.V{4n}}, L.V{3n}, (t, (way.small(Both(a, b), z), {==}))))
 
 def go(-P: Nv.Ops -> Type, a: Pc.Mask(), b: Pc.Mask(), +z: Pc.Size, +env0: Os.Env(), +late: Bool, +top: Nat, +e: Cd.Atom, +ops: Steps(), +n: Nat, +xs: Atoms(), +x: Nat, +env: Os.Env(), +l: Bool, +more: Os.Env(), +h: At(z, env0, late, ops, n, x, env, l, more), +kx: Kept(xs, env, z), +ie: Pc.Is.list(By.Atom.know(e, env), z),
   +t: {Nat.is_le(Nat.add(Base(x, l, xs, env, z), Way(Both(a, b), z)), top) == True{} : Bool}, next: Next(P, z, env0, late, top)) -> P(Nv.Ops.trim.go(a, b, Nv.Mask.gone(a, b), e, n, ops, xs)):
   match a b:
     case Nil{} Nil{}:
-      rebuild(P, xs, e, z, env0, late, ops, n, x, env, l, more, top, h, kx, ie, Li.lin([Base(x, l, xs, env, z), top], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.v{1n}}], Li.Ex.v{0n}, Li.Ex.v{1n}, {==}, (t, {==})), next)
+      rebuild(P, xs, e, z, env0, late, ops, n, x, env, l, more, top, h, kx, ie, L.le([Base(x, l, xs, env, z), top], [L.F{L.P{L.V{0n}, L.C{0n}}, L.V{1n}}], L.V{0n}, L.V{1n}, (t, {==})), next)
     case Nil{} Con{_, _}:
-      rebuild(P, xs, Cd.Atom.nil{}, z, env0, late, ops, n, x, env, l, more, top, h, kx, {==}, Li.lin([Base(x, l, xs, env, z), top], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.v{1n}}], Li.Ex.v{0n}, Li.Ex.v{1n}, {==}, (t, {==})), next)
+      rebuild(P, xs, Cd.Atom.nil{}, z, env0, late, ops, n, x, env, l, more, top, h, kx, {==}, L.le([Base(x, l, xs, env, z), top], [L.F{L.P{L.V{0n}, L.C{0n}}, L.V{1n}}], L.V{0n}, L.V{1n}, (t, {==})), next)
     case Con{True{}, _} Nil{}:
-      rebuild(P, xs, e, z, env0, late, ops, n, x, env, l, more, top, h, kx, ie, Li.lin([Base(x, l, xs, env, z), top], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.v{1n}}], Li.Ex.v{0n}, Li.Ex.v{1n}, {==}, (t, {==})), next)
+      rebuild(P, xs, e, z, env0, late, ops, n, x, env, l, more, top, h, kx, ie, L.le([Base(x, l, xs, env, z), top], [L.F{L.P{L.V{0n}, L.C{0n}}, L.V{1n}}], L.V{0n}, L.V{1n}, (t, {==})), next)
     case Con{False{}, _} Nil{}:
-      rebuild(P, xs, e, z, env0, late, ops, n, x, env, l, more, top, h, kx, ie, Li.lin([Base(x, l, xs, env, z), top], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.v{1n}}], Li.Ex.v{0n}, Li.Ex.v{1n}, {==}, (t, {==})), next)
+      rebuild(P, xs, e, z, env0, late, ops, n, x, env, l, more, top, h, kx, ie, L.le([Base(x, l, xs, env, z), top], [L.F{L.P{L.V{0n}, L.C{0n}}, L.V{1n}}], L.V{0n}, L.V{1n}, (t, {==})), next)
     case Con{+u, +a2} Con{+v, +b2}:
       go.con(P, u, v, Nv.Mask.gone(a2, b2), a2, b2, e, z, env0, late, ops, n, x, env, l, more, xs, top, h, kx, ie, t, {==}, next,
         nx => +e2 => +ops2 => +n2 => +xs2 => +x2 => +env2 => +l2 => +more2 => +h2 => +kx2 => +ie2 => +t2 => go(P, a2, b2, z, env0, late, top, e2, ops2, n2, xs2, x2, env2, l2, more2, h2, kx2, ie2, t2, nx))
@@ -486,9 +474,9 @@ def cut(-P: Nv.Ops -> Type, a: Pc.Mask(), b: Pc.Mask(), +z: Pc.Size, +env0: Os.E
       next(Nil{}, e, n, 0n, env0, late, Nil{}, at.first(z, env0, late, n, size), list, {==})
     case Con{+u, +a2} Con{+v, +b2}:
       go(P, Con{u, a2}, Con{v, b2}, z, env0, late, Pc.Cut(z, Con{u, a2}, Con{v, b2}), e, Nil{}, n, Nil{}, 0n, env0, late, Nil{}, at.first(z, env0, late, n, size), Unit{}, list,
-        Li.lin([Late(late, z), R(z), Pc.Size.pick(z, 58n, 67n, 93n), Both(a2, b2)], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{43n}, Li.Ex.mul{7n, Li.Ex.v{1n}}}}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{0n}, Li.Ex.v{0n}}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{43n}, Li.Ex.mul{7n, Li.Ex.v{1n}}}, Li.Ex.mul{Nu.n128(), Li.Ex.v{3n}}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.mul{Nu.n128(), Li.Ex.v{3n}}}, {==}, (first(z, late), {==})),
+        L.le([Late(late, z), R(z), Pc.Size.pick(z, 58n, 67n, 93n), Both(a2, b2)], [L.F{L.P{L.V{0n}, L.P{L.C{43n}, L.M{7n, L.V{1n}}}}, L.V{2n}}], L.P{L.P{L.P{L.C{0n}, L.V{0n}}, L.C{0n}}, L.P{L.P{L.C{43n}, L.M{7n, L.V{1n}}}, L.M{Nu.n128(), L.V{3n}}}}, L.P{L.V{2n}, L.M{Nu.n128(), L.V{3n}}}, (first(z, late), {==})),
         +ops => +y => +m => +x => +env => +l => +more => +d => next(ops, y, m, x, env, l, more, done.at(z, env0, late, ops, y, m, x, env, l, more, Pc.Cut(z, Con{u, a2}, Con{v, b2}), d), done.list(z, env0, late, ops, y, m, x, env, l, more, Pc.Cut(z, Con{u, a2}, Con{v, b2}), d),
-          Li.lin([x, Late(l, z), Pc.Cut(z, Con{u, a2}, Con{v, b2})], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}], Li.Ex.v{0n}, Li.Ex.v{2n}, {==}, (done.top(z, env0, late, ops, y, m, x, env, l, more, Pc.Cut(z, Con{u, a2}, Con{v, b2}), d), {==}))))
+          L.le([x, Late(l, z), Pc.Cut(z, Con{u, a2}, Con{v, b2})], [L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}], L.V{0n}, L.V{2n}, (done.top(z, env0, late, ops, y, m, x, env, l, more, Pc.Cut(z, Con{u, a2}, Con{v, b2}), d), {==}))))
 
 # The law
 # -------
@@ -529,7 +517,7 @@ def finish(+q: Nat, +z: Pc.Size, +me: Pc.Me(), +ds: List<&2, Nv.Pend>, +p: Cd.At
       enter.cost(ds, me, y, p, c, R(z), Pc.Size.o(z), env0, more, k, l, old)) : {By.Code.cost(d, R(z), Pc.Size.o(z), env, k, l) == w : Nat}}
   %Equal.sym(Nat, Pc.Cost(Nv.Ops.code(ops, d), z, env0, k, late), Nat.add(x, Pc.Cost(d, z, env, k, l)), at.cost(z, env0, late, ops, n, x, env, l, more, h, d, k)) : {Nat.is_le(Nat.add(q, _), Nat.add(top, most)) == True{} : Bool}
   %Equal.sym(Nat, By.Code.cost(d, R(z), Pc.Size.o(z), env, k, l), w, ew) : {Nat.is_le(Nat.add(q, Nat.add(x, _)), Nat.add(top, most)) == True{} : Bool}
-  Li.lin([x, top, q, w, most], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, Li.Ex.v{4n}}], Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{3n}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{4n}}, {==}, (t, (g, {==})))
+  L.le([x, top, q, w, most], [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.V{2n}, L.V{3n}}, L.V{4n}}], L.P{L.V{2n}, L.P{L.V{0n}, L.V{3n}}}, L.P{L.V{1n}, L.V{4n}}, (t, (g, {==})))
 
 # FACT: the law with q more on both sides
 def trim.sum(+q: Nat, +z: Pc.Size, +me: Pc.Me(), +a: Pc.Mask(), +b: Pc.Mask(), +e: Cd.Atom, +n: Nat, +ds: List<&2, Nv.Pend>, +p: Cd.Atom, +c: Cd.Code, +env: Os.Env(), +k: Nat, +late: Bool, +most: Nat, +size: {Os.size(env) == n : Nat}, olds: Pc.Ok(Ws.Olds(ds, me, p, n)), +list: Pc.Is.env(Nv.Mask.or(a, b), By.Atom.know(e, env), z),

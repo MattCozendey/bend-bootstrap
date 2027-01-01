@@ -9,14 +9,6 @@ import ./gc_spec.bend as Sp
 import ./gc_fits.bend as Ft
 import ./gc_layout.bend as Y
 
-def fst(-A: Data, -B: Data, p: Sp.And(A, B)) -> A:
-  (a, _) = p
-  a
-
-def snd(-A: Data, -B: Data, p: Sp.And(A, B)) -> B:
-  (_, b) = p
-  b
-
 # a - b is at most a
 def sub.le(a: Nat, b: Nat) -> Sp.Le(Nat.sub(a, b), a):
   match a b:

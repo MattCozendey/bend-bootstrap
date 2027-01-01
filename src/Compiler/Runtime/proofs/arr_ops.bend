@@ -4,14 +4,9 @@
 import Base
 import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
-import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
-import ./gc_heap.bend as Hp
-import ./gc_lin.bend as L
 import ./gc_mem.bend as M
-import ./gc_does.bend as D
 import ./gc_ops.bend as O
-import ./gc_fits.bend as Ft
 import ./arr_spec.bend as A
 
 # The memory of arrays
@@ -59,11 +54,6 @@ def set.set(m: List<&2, Nt.Wd>, x: Nat, +v: Nt.Wd, +w: Nt.Wd) -> {Nt.Wds.set(Nt.
       {==}
     case Con{+y, +rest} 1n+(+p):
       Equal.cong(List<&2, Nt.Wd>, List<&2, Nt.Wd>, z => Con{y, z}, Nt.Wds.set(Nt.Wds.set(rest, p, v), p, w), Nt.Wds.set(rest, p, w), set.set(rest, p, v, w))
-
-def with.with(s: Nt.State, +f: Nt.Wd, +g: Nt.Wd) -> {With(With(s, f), g) == With(s, g) : Nt.State}:
-  match s:
-    case Nt.State{+m, +gs, +pages, +max, +oks}:
-      Equal.cong(List<&2, Nt.Wd>, Nt.State, z => Nt.State{z, gs, pages, max, oks}, Nt.Wds.set(Nt.Wds.set(m, Nt.Flat.at(), f), Nt.Flat.at(), g), Nt.Wds.set(m, Nt.Flat.at(), g), set.set(m, Nt.Flat.at(), f, g))
 
 def store.of(s: Nt.State, +f: Nt.Wd) -> {Nt.State.flat.of(Some{f}, s) == Some{With(s, f)} : Maybe<&2, Nt.State>}:
   match s:

@@ -8,7 +8,7 @@ import ../../Select/impl.bend as Sl
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
-import ./gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./gc_mem.bend as M
 import ./gc_num.bend as Gn
 import ./gc_does.bend as D
@@ -75,14 +75,14 @@ def New(+m: Nat) -> A.Blk:
   A.Log{m, Nil{}}
 
 def head.inside(+z: Nat, +c: Nat, +two: Sp.Le(3n, z)) -> Au.Inside(Head(z, c), c, Nat.add(z, c)):
-  ((K.le.refl(c), L.lin([z, c], L.P{L.C{1n}, L.V{1n}}, L.P{L.V{0n}, L.V{1n}}, [L.F{L.C{3n}, L.V{0n}}], (two, Unit{}), {==})), ((L.le.up(1n, c), L.lin([z, c], L.P{L.C{2n}, L.V{1n}}, L.P{L.V{0n}, L.V{1n}}, [L.F{L.C{3n}, L.V{0n}}], (two, Unit{}), {==})), ((L.le.up(2n, c), L.lin([z, c], L.P{L.C{3n}, L.V{1n}}, L.P{L.V{0n}, L.V{1n}}, [L.F{L.C{3n}, L.V{0n}}], (two, Unit{}), {==})), Unit{})))
+  ((K.le.refl(c), L.le([z, c], [L.F{L.C{3n}, L.V{0n}}], L.P{L.C{1n}, L.V{1n}}, L.P{L.V{0n}, L.V{1n}}, (two, {==}))), ((L.le.up(1n, c), L.le([z, c], [L.F{L.C{3n}, L.V{0n}}], L.P{L.C{2n}, L.V{1n}}, L.P{L.V{0n}, L.V{1n}}, (two, {==}))), ((L.le.up(2n, c), L.le([z, c], [L.F{L.C{3n}, L.V{0n}}], L.P{L.C{3n}, L.V{1n}}, L.P{L.V{0n}, L.V{1n}}, (two, {==}))), Unit{})))
 
 def head.ready(+m: Nat, +c: Nat, +ws: List<&2, Nt.Wd>) -> Ak.Ready(New(m), c, 3n+m, Am.Puts(Head(3n+m, c), ws)):
   +w1 = Nt.Flat.sets(ws, c, Nt.Wd.num{1n})
   +w2 = Nt.Flat.sets(w1, 1n+c, Nt.Wd.num{3n+m})
   +p2 = {[Am.Put{2n+c, Nt.Wd.num{3n+c}}] : List<&2, Am.Put>}
   +p1 = {Con{Am.Put{1n+c, Nt.Wd.num{3n+m}}, p2} : List<&2, Am.Put>}
-  ((L.lin([m, c], L.P{L.C{3n}, L.V{1n}}, L.P{L.C{3n}, L.P{L.V{0n}, L.V{1n}}}, [], Unit{}, {==}), Unit{}), ((Am.is.out(p1, w1, c, 1n+c, c, Nt.Wd.num{1n}, K.le.refl(c), K.le.refl(1n+c), (Inr{K.le.refl(1n+c)}, (Inr{L.le.up(1n, 1n+c)}, Unit{})), Am.sets.same(ws, c, Nt.Wd.num{1n})),
+  ((L.le([m, c], [], L.P{L.C{3n}, L.V{1n}}, L.P{L.C{3n}, L.P{L.V{0n}, L.V{1n}}}, {==}), Unit{}), ((Am.is.out(p1, w1, c, 1n+c, c, Nt.Wd.num{1n}, K.le.refl(c), K.le.refl(1n+c), (Inr{K.le.refl(1n+c)}, (Inr{L.le.up(1n, 1n+c)}, Unit{})), Am.sets.same(ws, c, Nt.Wd.num{1n})),
     (Am.is.out(p2, w2, 1n+c, 2n+c, 1n+c, Nt.Wd.num{3n+m}, K.le.refl(1n+c), K.le.refl(2n+c), (Inr{K.le.refl(2n+c)}, Unit{}), Am.sets.same(w1, 1n+c, Nt.Wd.num{3n+m})), (Am.sets.same(w2, 2n+c, Nt.Wd.num{3n+c}), Unit{}))), ({==}, {==})))
 
 # the word 5 says that the chunk at c is the one that new versions use
@@ -179,7 +179,7 @@ def chunk.done(+q: Nat, +n: Nat, +m: Nat, +ds: List<&2, A.Blk>, +max: Nat, +s: N
   (Chunk.v(v, c), (Ak.step.moves(s, v, Ao.Wrote(g, 5n, Nt.Wd.num{c}), As.moves.trans(s, u, v, mv, As.moves.trans(u, Chunk.s3(u, f, z, c), v, s3.moves(u, f, z, c), mt))),
     Inr{(c, (chunk.head(1n+q, Nt.Wd.num{c}, s, u, fs, Nt.Res.ret{Nt.Wd.adr{c}, Chunk.v(v, c)}, chunk.code(fs, found), ra, chunk.some(1n+q, c, u, v, f, fs, {==}, cap, hi, five, e)),
       (xs, (m, (Nil{}, ((%Equal.sym(Nt.Wd, Nt.State.flat(Chunk.v(v, c)), Ao.Wrote(g, 5n, Nt.Wd.num{c}), Ao.flat.with(v, Ao.Wrote(g, 5n, Nt.Wd.num{c}))) : A.Flat.is(_, xs, max); flat.use(g, xs, max, c, m, Nil{}, has, flat)),
-        (has, (L.lin([n, m, c], L.P{L.V{0n}, L.P{L.C{3n}, L.V{2n}}}, L.P{L.C{3n}, L.P{L.V{1n}, L.V{2n}}}, [L.F{L.V{0n}, L.V{1n}}], (le, Unit{}), {==}), af))))))))}))
+        (has, (L.le([n, m, c], [L.F{L.V{0n}, L.V{1n}}], L.P{L.V{0n}, L.P{L.C{3n}, L.V{2n}}}, L.P{L.C{3n}, L.P{L.V{1n}, L.V{2n}}}, (le, {==})), af))))))))}))
 
 # n: how many words a new version has, m: how many the versions of a new chunk have
 def chunk.end(+q: Nat, +n: Nat, +m: Nat, +e: {3n+m == Rt.Log.chunk() : Nat}, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>, +found: Chunk.found(fs), +hm: Sp.Le(max, U32.to_nat(Sp.Pages.most())), +le: Sp.Le(n, m), h: Arg.Roomed(ds, max, Rt.Log.chunk(), s, Arg.Room.run(1n+q, Rt.Log.chunk(), s, fs))) ->
@@ -187,7 +187,7 @@ def chunk.end(+q: Nat, +n: Nat, +m: Nat, +e: {3n+m == Rt.Log.chunk() : Nat}, +ds
   match h:
     case Tuple{+x, Tuple{+u, Tuple{ra, Tuple{mv, Tuple{is0, Inl{e0}}}}}}:
       +r1 = {(%e0 : {Arg.Room.run(1n+q, Rt.Log.chunk(), s, fs) == Nt.Res.ret{_, u} : Nt.Res}; ra) : {Arg.Room.run(1n+q, Rt.Log.chunk(), s, fs) == Nt.Res.ret{Nt.Wd.none{}, u} : Nt.Res}}
-      (u, (mv, Inl{(chunk.head(1n+q, Nt.Wd.none{}, s, u, fs, Nt.Res.ret{Nt.Wd.none{}, u}, L.fst(Chunk.code(fs), Sp.And(Arg.Room.found(fs), Ak.Take.found(fs)), found), r1, chunk.none(1n+q, u, fs)), is0)}))
+      (u, (mv, Inl{(chunk.head(1n+q, Nt.Wd.none{}, s, u, fs, Nt.Res.ret{Nt.Wd.none{}, u}, K.p2.fst(Chunk.code(fs), Sp.And(Arg.Room.found(fs), Ak.Take.found(fs)), found), r1, chunk.none(1n+q, u, fs)), is0)}))
     case Tuple{+x, Tuple{+u, Tuple{ra, Tuple{+mv, Tuple{+flat, Inr{Tuple{+c, Tuple{e0, Tuple{place, hi0}}}}}}}}}:
       +z = Rt.Log.chunk()
       +f = Nt.State.flat(u)
@@ -198,7 +198,7 @@ def chunk.end(+q: Nat, +n: Nat, +m: Nat, +e: {3n+m == Rt.Log.chunk() : Nat}, +ds
       +es = Equal.sym(Nat, 3n+m, z, e)
       +three = {(%e : Sp.Le(3n, _); K.le.of_zero(m)) : Sp.Le(3n, z)}
       +s3 = Chunk.s3(u, f, z, c)
-      chunk.done(q, n, m, ds, max, s, u, fs, found, hm, le, c, mv, r1, cap, L.lin([Rt.Log.chunk(), c, A.Flat.end(f)], L.P{L.C{3n}, L.V{1n}}, L.V{2n}, [L.F{L.C{3n}, L.V{0n}}, L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}], (three, (hi, Unit{})), {==}),
+      chunk.done(q, n, m, ds, max, s, u, fs, found, hm, le, c, mv, r1, cap, L.le([Rt.Log.chunk(), c, A.Flat.end(f)], [L.F{L.C{3n}, L.V{0n}}, L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}], L.P{L.C{3n}, L.V{1n}}, L.V{2n}, (three, (hi, {==}))),
         Ak.take.run(q, y, c, z, Head(z, c), ds, max, s3, f, fs, chunk.take(fs, found), s3.flat(u, f, z, c), cap, +a => +zs => Unit{}, flat, place, head.inside(z, c, three), (%e : Ak.Ready(y, c, _, Am.Puts(Head(_, c), Nt.Flat.ws(f))); head.ready(m, c, Nt.Flat.ws(f))), hi))
 
 def chunk.run(+q: Nat, +n: Nat, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +found: Chunk.found(fs), +hm: Sp.Le(max, U32.to_nat(Sp.Pages.most())), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +hx: {Sp.State.max(s) == max : Nat}, +flat: A.Flat.is(f, ds, max),
@@ -247,7 +247,7 @@ def log.some(s: Nt.State, +q: Nat, +n: Nat, +c: Nat, +m: Nat, +e: Nat, +f: Nt.Wd
     case Nt.State{+mm, +gs, +pages, +max, +oks} +h:
       +s0 = {Nt.State{mm, gs, pages, max, oks} : Nt.State}
       +end = A.Flat.end(f)
-      +in2 = {L.lin([c, m, end], L.P{L.C{3n}, L.V{0n}}, L.V{2n}, [L.F{L.P{L.P{L.C{3n}, L.V{1n}}, L.V{0n}}, L.V{2n}}], (hi, Unit{}), {==}) : Sp.Le(3n+c, end)}
+      +in2 = {L.le([c, m, end], [L.F{L.P{L.P{L.C{3n}, L.V{1n}}, L.V{0n}}, L.V{2n}}], L.P{L.C{3n}, L.V{0n}}, L.V{2n}, (hi, {==})) : Sp.Le(3n+c, end)}
       +in1 = {K.le.trans(2n+c, 3n+c, end, L.le.up(1n, 2n+c), in2) : Sp.Le(2n+c, end)}
       +fc = {Ft.below(c, end, cap, K.le.trans(c, 3n+c, end, L.le.up(3n, c), in2)) : {Nt.Nat.fits(c) == True{} : Bool}}
       +ec = Nt.Op.run(Nt.Op.plus{}, Nt.Wd.adr{0n}, Nt.Wd.num{c})
@@ -299,7 +299,7 @@ def few.ask(+n: Nat, +le: Sp.Le(n, 4093n)) -> Sp.Le(n, U32.to_nat(Sp.Ask.most())
   few.of(n, 4093n, 4093, U32.to_nat(Sp.Ask.most()), le, few.nat(), few.lit())
 
 def near.sum(+n: Nat, +e: Nat, +m: Nat, +c: Nat, +end: Nat, +ask: Nat, +few: Sp.Le(n, ask), +fine: Sp.Le(e, 3n+Nat.add(m, c)), +hi: Sp.Le(Nat.add(3n+m, c), end)) -> Sp.Le(Nat.add(n, e), Nat.add(ask, Nat.add(end, end))):
-  L.lin([n, e, m, c, end, ask], L.P{L.V{0n}, L.V{1n}}, L.P{L.V{5n}, L.P{L.V{4n}, L.V{4n}}}, [L.F{L.V{0n}, L.V{5n}}, L.F{L.V{1n}, L.P{L.C{3n}, L.P{L.V{2n}, L.V{3n}}}}, L.F{L.P{L.P{L.C{3n}, L.V{2n}}, L.V{3n}}, L.V{4n}}], (few, (fine, (hi, Unit{}))), {==})
+  L.le([n, e, m, c, end, ask], [L.F{L.V{0n}, L.V{5n}}, L.F{L.V{1n}, L.P{L.C{3n}, L.P{L.V{2n}, L.V{3n}}}}, L.F{L.P{L.P{L.C{3n}, L.V{2n}}, L.V{3n}}, L.V{4n}}], L.P{L.V{0n}, L.V{1n}}, L.P{L.V{5n}, L.P{L.V{4n}, L.V{4n}}}, (few, (fine, (hi, {==}))))
 
 def log.chunk(+q: Nat, +n: Nat, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +found: Log.found(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +cap: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)), +flat: A.Flat.is(f, ds, max), +le: Sp.Le(n, 4093n), +new: Got(ds, max, n, s, Chunk.run(q, s, fs)),
   +c: Nat, +m: Nat, +vs: List<&2, A.Ent>, +has: A.Dir.has(ds, c, A.Log{m, vs}), +i5: A.Is(Nt.Flat.ws(f), 5n, Nt.Wd.num{c}), at: Al.Block.is(A.Log{m, vs}, c, Nt.Flat.ws(f), A.Flat.end(f)), cmp: Sp.Alt(Sp.Le(Nat.add(n, A.Ents.end(vs, c)), Nat.add(3n+m, c)), Sp.Le(1n+Nat.add(3n+m, c), Nat.add(n, A.Ents.end(vs, c))))) ->

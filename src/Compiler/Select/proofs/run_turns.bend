@@ -9,7 +9,7 @@ import ../../Flow/spec.bend as Fs
 import ../../Runtime/impl.bend as Rt
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
-import ../../Runtime/proofs/gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./source.bend as So
 import ./sim_spec.bend as Ss
 import ./sim_round.bend as Rd
@@ -73,7 +73,7 @@ def call.goes(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps
       Rc.goes(Rg.Need(c, j), Ss.Fix{y, q, max, st, ps}, fine, w, lim, c, j, good, h, live, ws, all, o, names, suits, n, over, ww, few, K.le.refl(Rg.Need(c, j)))
 
 def need.few(+c: Ss.Call, +j: Nat) -> Gc.Le(Rg.Need(c, j), Nat.add(2n, Nat.add(j, Nat.add(j, j)))):
-  L.lin([Rd.Call.rank(c), j], L.P{L.V{0n}, L.P{L.V{1n}, L.P{L.V{1n}, L.V{1n}}}}, L.P{L.C{2n}, L.P{L.V{1n}, L.P{L.V{1n}, L.V{1n}}}}, [L.F{L.V{0n}, L.C{2n}}], (Rg.rank.two(c), Unit{}), {==})
+  L.le([Rd.Call.rank(c), j], [L.F{L.V{0n}, L.C{2n}}], L.P{L.V{0n}, L.P{L.V{1n}, L.P{L.V{1n}, L.V{1n}}}}, L.P{L.C{2n}, L.P{L.V{1n}, L.P{L.V{1n}, L.V{1n}}}}, (Rg.rank.two(c), {==}))
 
 def made.goes(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fine: Ss.Fix.fine(Ss.Fix{y, q, max, st, ps}), +w: Nat, +lim: Rg.Lim.room(Ss.Fix{y, q, max, st, ps}, w), +i: List<&2, Word(8n)>, +c: Ss.Call, +j: Nat, +n: Nat, +p: Nat, +r: Nt.Res, +le: Gc.Le(n, Nat.add(Ri.Open.steps(max, i), p)), +over: {Rs.Over.is(Fl.State.run(j, Ss.Fix.bs(Ss.Fix{y, q, max, st, ps}), Ss.Call.step(Ss.Fix.bs(Ss.Fix{y, q, max, st, ps}), c))) == True{} : Bool}, +ww: Gc.Le(Fs.Run.words(j, Ss.Fix.bs(Ss.Fix{y, q, max, st, ps}), Ss.Call.step(Ss.Fix.bs(Ss.Fix{y, q, max, st, ps}), c)), w), +few: Gc.Le(Rg.Load(c), Nat.add(36n, w)), mk: Mk.Makes(Ss.Fix{y, q, max, st, ps}, p, c, r)) ->
   Tu.Turn.at(Ss.Fix{y, q, max, st, ps}, i, 1n+j, n, Fl.State.run(j, Ss.Fix.bs(Ss.Fix{y, q, max, st, ps}), Ss.Call.step(Ss.Fix.bs(Ss.Fix{y, q, max, st, ps}), c)), Ri.Status(r)):

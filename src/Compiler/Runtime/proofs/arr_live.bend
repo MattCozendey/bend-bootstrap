@@ -8,7 +8,7 @@ import ../../Select/impl.bend as Sl
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
-import ./gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./gc_mem.bend as M
 import ./gc_does.bend as D
 import ./gc_ops.bend as O
@@ -78,11 +78,11 @@ def live.run(n: Nat, +j: Nat, +x: Nat, +e: Nat, +s: Nt.State, +f: Nt.Wd, +fs: Li
     case 0n Tuple{Inr{+z}, _}:
       Inr{live.yes(s, j, x, e, f, fs, found, hf, (%Equal.sym(Nat, x, e, ee) : Sp.Le(1n+_, A.Flat.end(f)); hi), z)}
     case 1n+(+p) Tuple{Inr{+z}, _}:
-      Inr{live.yes(s, Nat.add(p, 1n+j), x, e, f, fs, found, hf, L.lin([p, x, e, A.Flat.end(f)], L.P{L.C{1n}, L.V{1n}}, L.V{3n}, [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}}, L.F{L.P{L.C{1n}, L.V{2n}}, L.V{3n}}], (L.le.eq(1n+Nat.add(p, x), e, ee), (hi, Unit{})), {==}), z)}
+      Inr{live.yes(s, Nat.add(p, 1n+j), x, e, f, fs, found, hf, L.le([p, x, e, A.Flat.end(f)], [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}}, L.F{L.P{L.C{1n}, L.V{2n}}, L.V{3n}}], L.P{L.C{1n}, L.V{1n}}, L.V{3n}, (L.eq.le(1n+Nat.add(p, x), e, ee), (hi, {==}))), z)}
     case 1n+(+p) Tuple{Inl{+z}, more}:
       +end = A.Flat.end(f)
-      +lt = {L.lin([p, x, e], L.P{L.C{1n}, L.V{1n}}, L.V{2n}, [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}}], (L.le.eq(1n+Nat.add(p, x), e, ee), Unit{}), {==}) : Sp.Le(1n+x, e)}
+      +lt = {L.le([p, x, e], [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}}], L.P{L.C{1n}, L.V{1n}}, L.V{2n}, (L.eq.le(1n+Nat.add(p, x), e, ee), {==})) : Sp.Le(1n+x, e)}
       +in = {K.le.trans(1n+x, e, end, lt, K.le.trans(e, 1n+e, end, L.le.up(1n, e), hi)) : Sp.Le(1n+x, end)}
       lives.up(p, Nt.Flat.ws(f), x, s, Live.run(Nat.add(p, 1n+j), 1n+x, e, s, fs), Live.run(1n+Nat.add(p, 1n+j), x, e, s, fs), z,
         +w => g => live.next(s, Nat.add(p, 1n+j), x, e, f, w, fs, found, hf, Ft.below(1n+x, end, c, in), in, z, lt, g),
-        live.run(p, j, 1n+x, e, s, f, fs, found, hf, c, Equal.trans(Nat, Nat.add(p, 1n+x), 1n+Nat.add(p, x), e, L.ring([p, x], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, {==}, {==}), ee), hi, more))
+        live.run(p, j, 1n+x, e, s, f, fs, found, hf, c, Equal.trans(Nat, Nat.add(p, 1n+x), 1n+Nat.add(p, x), e, L.eq([p, x], [], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, {==}), ee), hi, more))

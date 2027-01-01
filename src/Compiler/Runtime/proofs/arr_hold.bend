@@ -8,23 +8,15 @@ import ../../Select/impl.bend as Sl
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
-import ./gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./gc_mem.bend as Mm
-import ./gc_does.bend as D
-import ./gc_ops.bend as O
 import ./gc_fits.bend as Ft
 import ./arr_spec.bend as A
 import ./arr_state.bend as As
-import ./arr_mem.bend as Am
-import ./arr_els.bend as Ae
-import ./arr_ops.bend as Ao
-import ./arr_look.bend as Al
 import ./arr_get.bend as Ag
-import ./arr_push.bend as Au
 import ./arr_dir.bend as Ad
 import ./arr_one.bend as An1
 import ./arr_half.bend as Afh
-import ./gc_new.bend as Gnw
 import ./gc_cells.bend as Gce
 import ./gc_write.bend as Gwr
 import ./gc_enter.bend as Gen
@@ -33,6 +25,12 @@ import ./arr_kept.bend as Ak
 import ./gc_input.bend as Gin
 import ./gc_bytes.bend as By
 import ../../Names/impl.bend as Nm
+import ./arr_mem.bend as Am
+import ./arr_els.bend as Ae
+import ./arr_ops.bend as Ao
+import ./arr_look.bend as Al
+import ./arr_push.bend as Au
+import ./gc_new.bend as Gnw
 
 # A word holds a tree as in gc_spec.bend, where flat arrays can stand for some parts of the
 # tree. The names and the laws are those of gc_spec.bend and gc_heap.bend.
@@ -201,13 +199,13 @@ def Less(+x: Sp.Tree, +y: Sp.Tree) -> Data:
 def less.cell(+t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +u: Nt.Cell, +e: Bool, +ys: Sp.Tree, h: Less(xs, ys)) -> Less(Sp.Tree.cell{t, d, xs}, Sp.Tree.cell{u, e, ys}):
   (c, +w) = h
   ({==}, (%Equal.sym(Nat, Sp.Tree.count(ys), Sp.Tree.count(xs), c) : Sp.Le(Nat.add(_, Sp.Tree.words(ys)), Nat.add(Sp.Tree.count(xs), Sp.Tree.words(xs)));
-    L.lin([Sp.Tree.count(xs), Sp.Tree.words(ys), Sp.Tree.words(xs)], L.P{L.V{0n}, L.V{1n}}, L.P{L.V{0n}, L.V{2n}}, [L.F{L.V{1n}, L.V{2n}}], (w, Unit{}), {==})))
+    L.le([Sp.Tree.count(xs), Sp.Tree.words(ys), Sp.Tree.words(xs)], [L.F{L.V{1n}, L.V{2n}}], L.P{L.V{0n}, L.V{1n}}, L.P{L.V{0n}, L.V{2n}}, (w, {==}))))
 
 def less.con(+x: Sp.Tree, +xs: Sp.Tree, +y: Sp.Tree, +ys: Sp.Tree, a: Less(x, y), b: Less(xs, ys)) -> Less(Sp.Tree.con{x, xs}, Sp.Tree.con{y, ys}):
   (_, +a1) = a
   (c, +b1) = b
   (Equal.cong(Nat, Nat, n => 1n+n, Sp.Tree.count(ys), Sp.Tree.count(xs), c),
-    L.lin([Sp.Tree.words(y), Sp.Tree.words(ys), Sp.Tree.words(x), Sp.Tree.words(xs)], L.P{L.V{0n}, L.V{1n}}, L.P{L.V{2n}, L.V{3n}}, [L.F{L.V{0n}, L.V{2n}}, L.F{L.V{1n}, L.V{3n}}], (a1, (b1, Unit{})), {==}))
+    L.le([Sp.Tree.words(y), Sp.Tree.words(ys), Sp.Tree.words(x), Sp.Tree.words(xs)], [L.F{L.V{0n}, L.V{2n}}, L.F{L.V{1n}, L.V{3n}}], L.P{L.V{0n}, L.V{1n}}, L.P{L.V{2n}, L.V{3n}}, (a1, (b1, {==}))))
 
 def rep.less(+ds: List<&2, A.Blk>, x: Sp.Tree, y: Sp.Tree, h: A.Rep(ds, x, y)) -> Less(x, y):
   match x y h:
@@ -240,7 +238,7 @@ def rep.less(+ds: List<&2, A.Blk>, x: Sp.Tree, y: Sp.Tree, h: A.Rep(ds, x, y)) -
     case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.con{+y1, +ys} e0:
       Empty.absurd(Less(Sp.Tree.cell{t, d, xs}, Sp.Tree.con{y1, ys}), e0)
     case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.arr{+a, +s, +k, +uw1701}} h0:
-      ({==}, L.lin([Sp.Tree.words(Sp.Tree.cell{t, d, xs})], L.C{0n}, L.V{0n}, [], Unit{}, {==}))
+      ({==}, L.le([Sp.Tree.words(Sp.Tree.cell{t, d, xs})], [], L.C{0n}, L.V{0n}, {==}))
     case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.ptr{+w0, +w1, +w2, +uw1702}} e0:
       Empty.absurd(Less(Sp.Tree.cell{t, d, xs}, Sp.Tree.leaf{Nt.Wd.ptr{w0, w1, w2, uw1702}}), e0)
     case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.ctor{+w0}} e0:
@@ -331,9 +329,6 @@ def Holds.all(zs: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: L
       Sp.And(Holds(x, m, new, old, w), Holds.all(rest, m, new, old, more))
     case _ _:
       Empty
-
-def stand.in(-P: Sp.Tree -> Data, +m: List<&2, Nt.Wd>, +z: Sp.Tree, +ds: List<&2, A.Blk>, +y: Sp.Tree, d: Dir.of(m, ds), rep: A.Rep(ds, z, y), p: P(y)) -> Stand(P, m, z):
-  Inr{(ds, (d, (y, (rep, p))))}
 
 # LAWS: the words of a list hold it one by one, or as a whole
 def each.con(+m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +x: Sp.Tree, +xs: Sp.Tree, +w: Nt.Wd, +ws: List<&2, Nt.Wd>, a: Holds(x, m, new, old, w), b: Holds.each(xs, m, new, old, ws)) -> Holds.each(Sp.Tree.con{x, xs}, m, new, old, Con{w, ws}):
@@ -515,61 +510,6 @@ def arr.shape(+ds: List<&2, A.Blk>, +a: Nat, +s: Nat, +k: Nat, +t: Nt.Cell, +d: 
 
 def solid.no(-G: Data, +t: Nt.Cell, +k: Nat, +solid: {Cell.is_solid(t) == True{} : Bool}, +e: {t == Cell.flat(k) : Nt.Cell}) -> G:
   K.ff(G, Equal.trans(Bool, False{}, Cell.is_solid(Cell.flat(k)), True{}, Equal.sym(Bool, Cell.is_solid(Cell.flat(k)), False{}, flat.not(k)), (%e : {Cell.is_solid(_) == True{} : Bool}; solid)))
-
-# what stands for a cell of such a kind is a cell, whose list stands for its list
-def Solid(+ds: List<&2, A.Blk>, +t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +y: Sp.Tree) -> Data:
-  Hp.Ex(Sp.Tree, ys => Sp.And({y == Sp.Tree.cell{t, d, ys} : Sp.Tree}, A.Rep(ds, xs, ys)))
-
-def solid.of(+ds: List<&2, A.Blk>, +t: Nt.Cell, +d: Bool, +xs: Sp.Tree, y: Sp.Tree, +solid: {Cell.is_solid(t) == True{} : Bool}, h: A.Rep(ds, Sp.Tree.cell{t, d, xs}, y)) -> Solid(ds, t, d, xs, y):
-  match y h:
-    case Sp.Tree.cell{+u, +e, +ys} Tuple{a, Tuple{b, c}}:
-      (ys, ((%a : {Sp.Tree.cell{_, e, ys} == Sp.Tree.cell{t, d, ys} : Sp.Tree}; %b : {Sp.Tree.cell{t, _, ys} == Sp.Tree.cell{t, d, ys} : Sp.Tree}; {==}), c))
-    case Sp.Tree.leaf{Nt.Wd.arr{+a, +s, +k, +uw1703}} h0:
-      solid.no(Solid(ds, t, d, xs, Sp.Tree.leaf{Nt.Wd.arr{a, s, k, uw1703}}), t, k, solid, arr.kind(ds, a, s, k, t, d, xs, h0))
-    case Sp.Tree.nil{} e0:
-      Empty.absurd(Solid(ds, t, d, xs, Sp.Tree.nil{}), e0)
-    case Sp.Tree.con{+y1, +ys} e0:
-      Empty.absurd(Solid(ds, t, d, xs, Sp.Tree.con{y1, ys}), e0)
-    case Sp.Tree.leaf{Nt.Wd.ptr{+w0, +w1, +w2, +uw1704}} e0:
-      Empty.absurd(Solid(ds, t, d, xs, Sp.Tree.leaf{Nt.Wd.ptr{w0, w1, w2, uw1704}}), e0)
-    case Sp.Tree.leaf{Nt.Wd.ctor{+w0}} e0:
-      Empty.absurd(Solid(ds, t, d, xs, Sp.Tree.leaf{Nt.Wd.ctor{w0}}), e0)
-    case Sp.Tree.leaf{Nt.Wd.odd{+w0}} e0:
-      Empty.absurd(Solid(ds, t, d, xs, Sp.Tree.leaf{Nt.Wd.odd{w0}}), e0)
-    case Sp.Tree.leaf{Nt.Wd.lab{+w0}} e0:
-      Empty.absurd(Solid(ds, t, d, xs, Sp.Tree.leaf{Nt.Wd.lab{w0}}), e0)
-    case Sp.Tree.leaf{Nt.Wd.rfl{}} e0:
-      Empty.absurd(Solid(ds, t, d, xs, Sp.Tree.leaf{Nt.Wd.rfl{}}), e0)
-    case Sp.Tree.leaf{Nt.Wd.opq{}} e0:
-      Empty.absurd(Solid(ds, t, d, xs, Sp.Tree.leaf{Nt.Wd.opq{}}), e0)
-    case Sp.Tree.leaf{Nt.Wd.nil{}} e0:
-      Empty.absurd(Solid(ds, t, d, xs, Sp.Tree.leaf{Nt.Wd.nil{}}), e0)
-    case Sp.Tree.leaf{Nt.Wd.nat{+w0}} e0:
-      Empty.absurd(Solid(ds, t, d, xs, Sp.Tree.leaf{Nt.Wd.nat{w0}}), e0)
-    case Sp.Tree.leaf{Nt.Wd.word{+w0, +w1}} e0:
-      Empty.absurd(Solid(ds, t, d, xs, Sp.Tree.leaf{Nt.Wd.word{w0, w1}}), e0)
-    case Sp.Tree.leaf{Nt.Wd.u32{+w0}} e0:
-      Empty.absurd(Solid(ds, t, d, xs, Sp.Tree.leaf{Nt.Wd.u32{w0}}), e0)
-    case Sp.Tree.leaf{Nt.Wd.fun{+w0}} e0:
-      Empty.absurd(Solid(ds, t, d, xs, Sp.Tree.leaf{Nt.Wd.fun{w0}}), e0)
-    case Sp.Tree.leaf{Nt.Wd.exp{+w0}} e0:
-      Empty.absurd(Solid(ds, t, d, xs, Sp.Tree.leaf{Nt.Wd.exp{w0}}), e0)
-    case Sp.Tree.leaf{Nt.Wd.none{}} e0:
-      Empty.absurd(Solid(ds, t, d, xs, Sp.Tree.leaf{Nt.Wd.none{}}), e0)
-    case Sp.Tree.leaf{Nt.Wd.hdr{+w0, +w1}} e0:
-      Empty.absurd(Solid(ds, t, d, xs, Sp.Tree.leaf{Nt.Wd.hdr{w0, w1}}), e0)
-    case Sp.Tree.leaf{Nt.Wd.fwd{+w0}} e0:
-      Empty.absurd(Solid(ds, t, d, xs, Sp.Tree.leaf{Nt.Wd.fwd{w0}}), e0)
-    case Sp.Tree.leaf{Nt.Wd.adr{+w0}} e0:
-      Empty.absurd(Solid(ds, t, d, xs, Sp.Tree.leaf{Nt.Wd.adr{w0}}), e0)
-    case Sp.Tree.leaf{Nt.Wd.num{+w0}} e0:
-      Empty.absurd(Solid(ds, t, d, xs, Sp.Tree.leaf{Nt.Wd.num{w0}}), e0)
-    case Sp.Tree.leaf{Nt.Wd.flat{+w0, +w1}} e0:
-      Empty.absurd(Solid(ds, t, d, xs, Sp.Tree.leaf{Nt.Wd.flat{w0, w1}}), e0)
-    case Sp.Tree.leaf{Nt.Wd.slot{+w0, +w1}} e0:
-      Empty.absurd(Solid(ds, t, d, xs, Sp.Tree.leaf{Nt.Wd.slot{w0, w1}}), e0)
-    case Sp.Tree.leaf{Nt.Wd.raw{+w0}} e0:
-      Empty.absurd(Solid(ds, t, d, xs, Sp.Tree.leaf{Nt.Wd.raw{w0}}), e0)
 
 def rep.leaf(+ds: List<&2, A.Blk>, +v: Nt.Wd, y: Sp.Tree, h: A.Rep(ds, Sp.Tree.leaf{v}, y)) -> {y == Sp.Tree.leaf{v} : Sp.Tree}:
   match y h:
@@ -878,21 +818,6 @@ def holds.words(xs: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old:
     case Sp.Tree.cell{+t, +d, +xs} +a0 e:
       Empty.absurd(Holds.list(Sp.Tree.cell{t, d, xs}, m, new, old, a0), e)
 
-def holds.count(xs: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, ws: List<&2, Nt.Wd>, h: Holds.all(xs, m, new, old, ws)) -> {List.length(&2, Nt.Wd, ws) == Sp.Tree.count(xs) : Nat}:
-  match xs ws h:
-    case Sp.Tree.nil{} Nil{} _:
-      {==}
-    case Sp.Tree.con{+x, +rest} Con{+w, +more} Tuple{_, b}:
-      Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, Nt.Wd, more), Sp.Tree.count(rest), holds.count(rest, m, new, old, more, b))
-    case Sp.Tree.nil{} Con{+w, +more} e:
-      Empty.absurd({1n+List.length(&2, Nt.Wd, more) == 0n : Nat}, e)
-    case Sp.Tree.con{+x, +rest} Nil{} e:
-      Empty.absurd({0n == 1n+Sp.Tree.count(rest) : Nat}, e)
-    case Sp.Tree.leaf{+x} +ws0 e:
-      Empty.absurd({List.length(&2, Nt.Wd, ws0) == 0n : Nat}, e)
-    case Sp.Tree.cell{+t, +d, +xs1} +ws0 e:
-      Empty.absurd({List.length(&2, Nt.Wd, ws0) == 0n : Nat}, e)
-
 # the words from a on hold trees that stand for those of xs
 def Listed(+xs: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +a: Nat) -> Data:
   Stand.of(Sp.Holds.list(xs, m, new, old, a), y => Sp.Holds.list(y, m, new, old, a), m, xs)
@@ -913,17 +838,6 @@ def listed.of(+xs: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: 
 
 def list.in(+xs: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +a: Nat, h: Holds.list(xs, m, new, old, a)) -> Listed(xs, m, new, old, a):
   listed.of(xs, m, new, old, a, all.each(xs, m, new, old, Hp.Mem.words(Sp.Tree.count(xs), m, a), words.hold(xs, m, new, old, a, h)))
-
-def list.raw(+xs: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +a: Nat, +h: Sp.Holds.list(xs, m, new, old, a)) -> Sp.Holds.all(xs, m, new, old, Hp.Mem.words(Sp.Tree.count(xs), m, a)):
-  Hp.words.hold(xs, m, new, old, a, h)
-
-def list.out(+xs: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +a: Nat, h: Listed(xs, m, new, old, a)) -> Holds.list(xs, m, new, old, a):
-  match h:
-    case Inl{p}:
-      holds.words(xs, m, new, old, a, all.of(xs, m, new, old, Hp.Mem.words(Sp.Tree.count(xs), m, a), list.raw(xs, m, new, old, a, p)))
-    case Inr{Tuple{+ds, Tuple{d, Tuple{+y, Tuple{+r, p}}}}}:
-      holds.words(xs, m, new, old, a, rep.all(xs, y, ds, m, new, old, Hp.Mem.words(Sp.Tree.count(xs), m, a), d, r,
-        (%less.count(xs, y, rep.less(ds, xs, y, r)) : Sp.Holds.all(y, m, new, old, Hp.Mem.words(_, m, a)); list.raw(y, m, new, old, a, p))))
 
 # LAW: gc_heap.bend, load.at
 def load.at(xs: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +a: Nat, h: Holds.list(xs, m, new, old, a), i: Nat, +x: Sp.Tree, at: {Hp.Tree.at(xs, i) == Some{x} : Maybe<&2, Sp.Tree>}) -> Holds(x, m, new, old, Nt.Mem.get(m, Nat.add(i, a))):
@@ -977,14 +891,6 @@ def Cell.made(+y: Rt.Layout, +q: Sp.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Sp.
 
 def rep.cell(+ds: List<&2, A.Blk>, +t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +ys: Sp.Tree, r: A.Rep(ds, xs, ys)) -> A.Rep(ds, Sp.Tree.cell{t, d, xs}, Sp.Tree.cell{t, d, ys}):
   ({==}, ({==}, r))
-
-# a cell that stands for a tree
-def cell.in(+t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +w: Nt.Wd, h: Cell(t, d, xs, m, new, old, w)) -> Holds(Sp.Tree.cell{t, d, xs}, m, new, old, w):
-  match h:
-    case Inl{p}:
-      Inl{p}
-    case Inr{Tuple{+ds, Tuple{dir, Tuple{+ys, Tuple{r, p}}}}}:
-      Inr{(ds, (dir, (Sp.Tree.cell{t, d, ys}, (rep.cell(ds, t, d, xs, ys, r), p))))}
 
 def low.hp(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +live: Hp.Live(y, q, max, r, g, new, old)) -> Sp.Le(4n, Sp.Regs.hp(r)):
   Gce.low.of(y, fine, r, new, old, Gwr.live.fit(y, q, max, r, g, new, old, live))
@@ -1226,8 +1132,3 @@ def arr.in(z: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<
       K.ff(Holds(Sp.Tree.nil{}, m, new, old, Nt.Wd.arr{a, s, k, u}), arr.cell(ds, a, s, k, Sp.Tree.nil{}, h))
     case Sp.Tree.con{+x, +y}:
       K.ff(Holds(Sp.Tree.con{x, y}, m, new, old, Nt.Wd.arr{a, s, k, u}), arr.cell(ds, a, s, k, Sp.Tree.con{x, y}, h))
-
-def flat.in(+z: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +w: Nt.Wd, h: Flat(z, m, w)) -> Holds(z, m, new, old, w):
-  (+ds, (+a, (+s, (+k, (+u, (e, (dir, r))))))) = h
-  %Equal.sym(Nt.Wd, w, Nt.Wd.arr{a, s, k, u}, e) : Holds(z, m, new, old, _)
-  arr.in(z, m, new, old, ds, a, s, k, u, dir, r)

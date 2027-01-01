@@ -7,7 +7,7 @@ import ../../Native/impl.bend as Nt
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
-import ./gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./gc_mem.bend as M
 import ./gc_keep.bend as Kp
 import ./gc_size.bend as Z
@@ -65,11 +65,11 @@ def old.apart(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +r: Sp.Regs, +new: List<&
       K.ff(Hp.Spots.apart(old, a, n), Equal.trans(Bool, False{}, Hp.Regs.is_small(y, r), True{}, Equal.sym(Bool, Hp.Regs.is_small(y, r), False{}, g), small))
 
 def low.of(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +r: Sp.Regs, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +fit: Sp.Regs.fit(y, r, new, old)) -> Sp.Le(4n, Sp.Regs.hp(r)):
-  L.fst(Sp.Le(4n, Sp.Regs.hp(r)), Sp.And(Sp.Le(4n, Sp.Regs.end(r)), Sp.Le(Hp.Regs.most(y, r), Sp.Regs.end(r))), below(y, fine, r, new, old, fit))
+  K.p2.fst(Sp.Le(4n, Sp.Regs.hp(r)), Sp.And(Sp.Le(4n, Sp.Regs.end(r)), Sp.Le(Hp.Regs.most(y, r), Sp.Regs.end(r))), below(y, fine, r, new, old, fit))
 
 def end.of(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +r: Sp.Regs, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +fit: Sp.Regs.fit(y, r, new, old)) ->
   Sp.And(Sp.Le(4n, Sp.Regs.end(r)), Sp.Le(Hp.Regs.most(y, r), Sp.Regs.end(r))):
-  L.snd(Sp.Le(4n, Sp.Regs.hp(r)), Sp.And(Sp.Le(4n, Sp.Regs.end(r)), Sp.Le(Hp.Regs.most(y, r), Sp.Regs.end(r))), below(y, fine, r, new, old, fit))
+  K.p2.snd(Sp.Le(4n, Sp.Regs.hp(r)), Sp.And(Sp.Le(4n, Sp.Regs.end(r)), Sp.Le(Hp.Regs.most(y, r), Sp.Regs.end(r))), below(y, fine, r, new, old, fit))
 
 def hp.apart(+y: Rt.Layout, +fine: Sp.Layout.fine(y), r: Sp.Regs, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +fit: Sp.Regs.fit(y, r, new, old), +a: Nat, +n: Nat, +past: Sp.Le(Sp.Regs.hp(r), a),
   +room: Sp.Alt(Sp.Le(Nat.add(n, a), Hp.Regs.most(y, r)), {Hp.Regs.is_small(y, r) == False{} : Bool})) -> Sp.And(Hp.Spots.apart(new, a, n), Hp.Spots.apart(old, a, n)):

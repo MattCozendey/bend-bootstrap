@@ -487,9 +487,9 @@ def arm.none(s: Sl.Fields, +r: Nat, +k: N.Key(), e: Nt.Exp, +n: Nat, +env: Sl.En
 def half(d: Bool, +l: Nat, -xs: N.Keys()) -> E.Exp.only(Sl.Exp.half(l, d), xs):
   match d:
     case True{}:
-      (Unit{}, (Unit{}, (Unit{}, (Unit{}, Unit{}))))
+      (Unit{}, (Unit{}, (Unit{}, ((Unit{}, (Unit{}, Unit{})), Unit{}))))
     case False{}:
-      (Unit{}, (Unit{}, (Unit{}, (Unit{}, Unit{}))))
+      (Unit{}, (Unit{}, (Unit{}, ((Unit{}, (Unit{}, Unit{})), Unit{}))))
 
 def Halves(+l: Nat) -> Nt.Ins -> Nt.Ins:
   c => Nt.Ins.let{Sl.Exp.half(l, True{}), Nt.Ins.let{Sl.Exp.half(l, False{}), c}}
@@ -588,10 +588,10 @@ def seen(t: Sl.Tree, +e: Nt.Exp, -xs: N.Keys(), h: Seen.only(t, xs), +he: E.Exp.
       he
     case Sl.Tree.leaf{}:
       (a, b) = h
-      (Unit{}, (he, (Unit{}, ((Unit{}, (he, (Unit{}, (a, b)))), he))))
+      (Unit{}, (he, (Unit{}, ((Unit{}, ((Unit{}, (he, Unit{})), (Unit{}, (a, b)))), he))))
     case Sl.Tree.node{}:
       (a, b) = h
-      (Unit{}, (he, (Unit{}, ((Unit{}, (he, (Unit{}, (a, b)))), he))))
+      (Unit{}, (he, (Unit{}, ((Unit{}, ((Unit{}, (he, Unit{})), (Unit{}, (a, b)))), he))))
 
 def arm.ins(only: Bool, -k: N.Key(), -n: Nat, -e: Nt.Exp, -a: Nt.Ins, -b: Nt.Ins, -c: Nt.Ins, -xs: N.Keys(), +hk: N.In(xs, k), +he: E.Exp.only(e, xs), ha: E.Ins.only(a, xs), hb: E.Ins.only(b, xs), hc: E.Ins.only(c, xs)) -> E.Ins.only(Sl.Arm.ins(only, k, n, e, a, b, c), xs):
   match only:
@@ -738,6 +738,34 @@ def held(n: Nat, -x: Nt.Exp, +l: Nat, +i: Nat, -xs: N.Keys(), h: E.Exp.only(x, x
       (h, loads(p, l, i, xs))
 
 # FACT: there is one function for each block
+# Functions
+# ---------
+
+def gen.fun(-P: Nt.Fun -> Data, g: Sl.Gen, +f: Nt.Fn, +n: Nat, -xs: N.Keys(), h: Gen.only(g, xs),
+  k: @m: Nat -> @+j: Nat -> @+i: Nt.Ins -> E.Ins.only(i, xs) -> P(Sl.Fun.of(m, f, j, i))) -> P(Sl.Gen.fun(g, f, n)):
+  match g:
+    case Sl.Gen{+c, +m}:
+      k(m, n, c, h)
+
+# what holds for a function whose instructions have only labels of xs holds for that of a block
+def block(-P: Nt.Fun -> Data, +f: Nt.Fn, w: Fl.Way, +n: Nat, +c: Fl.Code, -xs: N.Keys(), h: Code.only(c, xs),
+  k: @m: Nat -> @+j: Nat -> @+i: Nt.Ins -> E.Ins.only(i, xs) -> P(Sl.Fun.of(m, f, j, i))) -> P(Sl.Block.fun(Fl.Block{f, w, n, c})):
+  match w:
+    case Fl.Way.run{}:
+      +es = Sl.Exp.locs(n, 0n, Nil{})
+      gen.fun(P, Sl.Code.gen(c, Sl.Env.of(es), Nt.Exp.loc{n}, 1n+n), f, 1n+n, xs, code(c, Sl.Env.of(es), Nt.Exp.loc{n}, 1n+n, xs, env.of(es, xs, locs(n, 0n, Nil{}, xs, Unit{})), Unit{}, h), k)
+    case Fl.Way.fun{+d}:
+      +es = Sl.Held.env(n, Nt.Exp.loc{1n}, 0n, 1n)
+      +m = Sl.Fun.words(d)
+      gen.fun(P, Sl.Code.gen(c, Sl.Env.of(es), Nt.Exp.loc{2n}, m), f, m, xs, code(c, Sl.Env.of(es), Nt.Exp.loc{2n}, m, xs, env.of(es, xs, held(n, Nt.Exp.loc{1n}, 0n, 1n, xs, Unit{})), Unit{}, h), k)
+    case Fl.Way.exp{}:
+      +es = Sl.Exp.loads(n, 0n, 1n)
+      gen.fun(P, Sl.Code.gen(c, Sl.Env.of(es), Nt.Exp.loc{1n}, 2n), f, 2n, xs, code(c, Sl.Env.of(es), Nt.Exp.loc{1n}, 2n, xs, env.of(es, xs, loads(n, 0n, 1n, xs)), Unit{}, h), k)
+    case Fl.Way.frame{}:
+      +es = Sl.Held.env(n, Nt.Exp.loc{0n}, 1n, 2n)
+      +e = {Nt.Exp.load{Nt.Exp.loc{1n}, 1n} : Nt.Exp}
+      gen.fun(P, Sl.Code.gen(c, Sl.Env.of(es), e, 2n), f, 2n, xs, code(c, Sl.Env.of(es), e, 2n, xs, env.of(es, xs, held(n, Nt.Exp.loc{0n}, 1n, 2n, xs, Unit{})), Unit{}, h), k)
+
 def funs.count(bs: List<&2, Fl.Block>) -> {List.length(&2, Nt.Fun, Sl.Blocks.each(bs)) == List.length(&2, Fl.Block, bs) : Nat}:
   match bs:
     case Nil{}:

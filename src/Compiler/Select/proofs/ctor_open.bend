@@ -15,7 +15,7 @@ import ../impl.bend as Sl
 import ../../Runtime/impl.bend as Rt
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
-import ../../Runtime/proofs/gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ../../Runtime/proofs/gc_ops.bend as O
 import ../../Runtime/proofs/gc_grow.bend as Gr
 import ../../Runtime/proofs/arr_hold.bend as Ah
@@ -315,7 +315,7 @@ def made.load(c: Ss.Here, +vs: Fl.Val, +j: Nat, +t: Nt.Cell, +d: Bool, +ou: Bool
       +l = Fl.Val.length(vs)
       +end = Nat.mul(Hp.Eng.pages(g), Nt.Page.words())
       +lt = K.lt.le(i, l, Sm.at.lt(vs, i, f, at))
-      (Nt.Mem.get(m0, Nat.add(i, j)), (O.load.ptr(m0, Hp.Eng.pages(g), end, t, d, j, ou, i, {==}, L.lin([i, l, j, end], L.P{L.C{1n}, L.P{L.V{0n}, L.V{2n}}}, L.V{3n}, [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.F{L.P{L.V{1n}, L.V{2n}}, L.V{3n}}], (lt, (le, Unit{})), {==})),
+      (Nt.Mem.get(m0, Nat.add(i, j)), (O.load.ptr(m0, Hp.Eng.pages(g), end, t, d, j, ou, i, {==}, L.le([i, l, j, end], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.F{L.P{L.V{1n}, L.V{2n}}, L.V{3n}}], L.P{L.C{1n}, L.P{L.V{0n}, L.V{2n}}}, L.V{3n}, (lt, (le, {==})))),
         Ah.load.at(Re.Val.tree(vs, True{}), m0, new, old, j, hl, i, Re.Tree.of(f), Sm.tree.at(vs, i, f, at))))
 
 def ctor.field(n: Nat, +c: Ss.Here, +ls: List<&2, Nt.Wd>, +e: Nt.Exp, +k0: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +i: Nat, +vs: Fl.Val, +f: Fl.Val, +j: Nat, +d: Bool, +en: {Fl.Val.length(vs) == n : Nat}, +g: {Nt.State.exp(Ss.Here.state(c), e, ls) == Some{Sv.Tree.cell(Re.Ctor.tree(n, k0, d, Re.Val.tree(vs, True{})), j, False{})} : Maybe<&2, Nt.Wd>},
@@ -386,7 +386,7 @@ def made.of(u: Fl.Val, h: Ss.Here, +m: List<&2, Nt.Wd>, +low: Gc.Le(24n, Rf.End(
   match u h shape:
     case Fl.Val.ctor{_, +vs} Ss.Here{+m0, +r, +g, +new, +old} Tuple{+good, few}:
       +end = Nat.mul(Hp.Eng.pages(g), Nt.Page.words())
-      (good, (fields, L.lin([Fl.Val.length(vs), end], L.P{L.V{0n}, L.C{8n}}, L.V{1n}, [L.F{L.V{0n}, L.C{15n}}, L.F{L.C{24n}, L.V{1n}}], (few, (low, Unit{})), {==})))
+      (good, (fields, L.le([Fl.Val.length(vs), end], [L.F{L.V{0n}, L.C{15n}}, L.F{L.C{24n}, L.V{1n}}], L.P{L.V{0n}, L.C{8n}}, L.V{1n}, (few, (low, {==})))))
     case Fl.Val.odd{_} Ss.Here{_, _, _, _, _} _:
       Unit{}
     case Fl.Val.lab{+k0} Ss.Here{_, _, _, _, _} no:

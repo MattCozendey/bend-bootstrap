@@ -25,8 +25,7 @@ import ./sim_prim2.bend as Pu
 import ./good.bend as Go
 import ./steps.bend as Ps
 import ./sim_read.bend as Sr
-import ./ops_nat.bend as Bt
-import ./ops_u32.bend as Ou
+import ./ops_prims.bend as Bt
 import ./low.bend as Lo
 import ../../shared/proofs/memstep.bend as Ms
 import ../../shared/proofs/code.bend as C
@@ -82,7 +81,7 @@ def succ(+c: Nat, +i: Nat, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +hx: U32, +lx
 def u32(+x0: Word(32n), +i: Nat, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +hx: U32, +lx: U32, +r: Pc.Ready(p), +rx: Re.Is(Pc.Pl.n(p), Nt.Wd.u32{x0}, hx, lx)) -> Sr.Gets(p, Em.Special.field(Nt.Special.u32{}, i, Pc.Pl.t(p), ps), st, hx, lx, ps, st, Nt.Wd.word{32n, x0}):
   (+ox, +qx) = rx
   Go.one(x => y => Sr.Gets(p, Em.Special.field(Nt.Special.u32{}, i, Pc.Pl.t(p), ps), st, x, y, ps, st, Nt.Wd.word{32n, x0}), hx, lx, 2192, U32{x0}, qx,
-    after(p, Em.Special.field(Nt.Special.u32{}, i, Pc.Pl.t(p), ps), st, 2192, U32{x0}, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_word{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{2192, U32{x0}}, st}, 2192, U32{x0}, ps, st, Nt.Wd.word{32n, x0}, frag(p, Em.Special.field(Nt.Special.u32{}, i, Pc.Pl.t(p), ps), Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_word{}}, Pc.Pl.t(p), ps), [Fg.Fr.get{}], st, 2192, U32{x0}, Con{Fg.El.w{2192, U32{x0}}, st}, 2192, U32{x0}, r, {==}, {==}), (6416, (U32{x0}, ((({==}, Unit{}), ({==}, Equal.cong(Word(32n), U32, x => U32{x}, x0, Sd.Word.resize(32n, 32n, x0), Equal.sym(Word(32n), Sd.Word.resize(32n, 32n, x0), x0, Ou.whole(32n, x0))))), Pu.u32_word(p, ps, U32{x0}, st, 2192, U32{x0}, r))))))
+    after(p, Em.Special.field(Nt.Special.u32{}, i, Pc.Pl.t(p), ps), st, 2192, U32{x0}, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_word{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{2192, U32{x0}}, st}, 2192, U32{x0}, ps, st, Nt.Wd.word{32n, x0}, frag(p, Em.Special.field(Nt.Special.u32{}, i, Pc.Pl.t(p), ps), Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_word{}}, Pc.Pl.t(p), ps), [Fg.Fr.get{}], st, 2192, U32{x0}, Con{Fg.El.w{2192, U32{x0}}, st}, 2192, U32{x0}, r, {==}, {==}), (6416, (U32{x0}, ((({==}, Unit{}), ({==}, Equal.cong(Word(32n), U32, x => U32{x}, x0, Sd.Word.resize(32n, 32n, x0), Equal.sym(Word(32n), Sd.Word.resize(32n, 32n, x0), x0, Bt.same(32n, x0))))), Pu.u32_word(p, ps, U32{x0}, st, 2192, U32{x0}, r))))))
 
 def bool.used(b: Bool, -n: Nu.Nums, a: Nu.Used(n, Nt.Name.bool(True{})), c: Nu.Used(n, Nt.Name.bool(False{}))) -> Nu.Used(n, Nt.Name.bool(b)):
   match b:

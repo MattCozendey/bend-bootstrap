@@ -8,7 +8,6 @@ import ../../../Shared/proofs/nat.bend as Nn
 import ../../../Shared/proofs/kit.bend as K
 import ../../spec.bend as D
 import ../proposal.bend as Pr
-import ../rest.bend as Y
 import ../search.bend as F
 import ../shelf.bend as Sh
 import ../solver.bend as V
@@ -22,7 +21,6 @@ import ./checks_say.bend as Sa
 import ./checks_state.bend as St
 import ./checks_tell.bend as Tl
 import ./checks_turn.bend as Tu
-import ./keep_known.bend as Kk
 import ./solver_checks.bend as Cs
 import ./solver_page.bend as P
 import ./solver_rows.bend as Rw
@@ -45,9 +43,6 @@ def Names() -> Data:
 
 # The core that stays
 # --------------------
-
-def Book(+i: D.Instance) -> List<&2, Bk.Def>:
-  Sp.Stay.book(i)
 
 def Copy(st: V.Stay, +i: D.Instance) -> Data:
   Ad.Copy<st, i>

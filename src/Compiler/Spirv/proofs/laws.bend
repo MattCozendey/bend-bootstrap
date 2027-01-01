@@ -17,7 +17,7 @@ import ../../../Shared/proofs/u32.bend as U321
 import ../../../Shared/proofs/nat.bend as Na
 import ../../../Shared/proofs/half.bend as H
 import ../../Naive/proofs/kit.bend as K
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as Li
 import ../../Naive/proofs/size.bend as Si
 import ../../Native/impl.bend as Nt
 import ../../Flow/spec.bend as Fs
@@ -59,7 +59,7 @@ def lt.to(a: Nat, b: Nat, h: {Nat.is_lt(a, b) == True{} : Bool}) -> Li.Le(1n+a, 
     case 1n+p 0n:
       K.ff(Li.Le(2n+p, 0n), h)
     case 0n 1n+q:
-      Li.le.zero(q)
+      Wk.le.of_zero(q)
     case 1n+p 1n+q:
       lt.to(p, q, h)
 
@@ -80,8 +80,7 @@ def lt.not(+a: Nat, +b: Nat, +l: Nat, h: Li.Le(Nat.mul(2n, a), l), g: Li.Le(1n+l
       e
     case Inr{+e}:
       Ar.no.less(Nat.add(b, b), Li.Le(1n+a, b),
-        Li.lin([a, b, l], [Li.Hy{2n, Li.Ex.v{1n}, Li.Ex.v{0n}}, Li.Hy{1n, Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{1n}}}],
-          Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{1n}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{1n}}, {==}, (e, (h, (g, {==})))))
+        Li.le([a, b, l], [Li.W{2n, Li.V{1n}, Li.V{0n}}, Li.F{Li.M{2n, Li.V{0n}}, Li.V{2n}}, Li.F{Li.P{Li.C{1n}, Li.V{2n}}, Li.P{Li.V{1n}, Li.V{1n}}}], Li.P{Li.C{1n}, Li.P{Li.V{1n}, Li.V{1n}}}, Li.P{Li.V{1n}, Li.V{1n}}, (e, (h, (g, {==})))))
 
 def half.lt(+a: Nat, +l: Nat, +b: Nat, +c: Nat, +h: Li.Le(Nat.mul(2n, a), l), g: {Nat.is_lt(l, c) == True{} : Bool}, +e: {Nat.add(b, b) == c : Nat}) -> {Nat.is_lt(a, b) == True{} : Bool}:
   lt.of(a, b, lt.not(a, b, l, h, (%Equal.sym(Nat, Nat.add(b, b), c, e) : Li.Le(1n+l, _); lt.to(l, c, g) : Li.Le(1n+l, Nat.add(b, b))), Ar.total(1n+a, b)))
@@ -118,13 +117,10 @@ def counted.four(+k: Nat, +l: Nat, +m: Nat, +r: Nat, +c: Nat, +d: Nat, +e: Nat, 
   pd: {Bg.is_more(d) == True{} : Bool}, pe: {Bg.is_more(e) == True{} : Bool}, pf: {Bg.is_more(f) == True{} : Bool}, pg: {Bg.is_more(g) == True{} : Bool},
   s: {Nat.add(k, Nat.add(l, Nat.add(m, r))) == n : Nat}) -> Li.Le(Nat.mul(32n, n), c):
   %s : Li.Le(Nat.mul(32n, _), c)
-  Li.lin([k, l, m, r, c, d, e, f, g],
-    [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{32n, Li.Ex.v{0n}}, Li.Ex.v{5n}}, Li.Ex.v{4n}},
-     Li.Hy{1n, Li.Ex.add{Li.Ex.mul{32n, Li.Ex.v{1n}}, Li.Ex.v{6n}}, Li.Ex.v{5n}},
-     Li.Hy{1n, Li.Ex.add{Li.Ex.mul{32n, Li.Ex.v{2n}}, Li.Ex.v{7n}}, Li.Ex.v{6n}},
-     Li.Hy{1n, Li.Ex.add{Li.Ex.mul{32n, Li.Ex.v{3n}}, Li.Ex.v{8n}}, Li.Ex.v{7n}}],
-    Li.Ex.mul{32n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}}, Li.Ex.v{4n}, {==},
-    (Bg.drop.at(k, c, d, hk, pd), (Bg.drop.at(l, d, e, hl, pe), (Bg.drop.at(m, e, f, hm, pf), (Bg.drop.at(r, f, g, hr, pg), {==})))))
+  Li.le([k, l, m, r, c, d, e, f, g], [Li.F{Li.P{Li.M{32n, Li.V{0n}}, Li.V{5n}}, Li.V{4n}},
+     Li.F{Li.P{Li.M{32n, Li.V{1n}}, Li.V{6n}}, Li.V{5n}},
+     Li.F{Li.P{Li.M{32n, Li.V{2n}}, Li.V{7n}}, Li.V{6n}},
+     Li.F{Li.P{Li.M{32n, Li.V{3n}}, Li.V{8n}}, Li.V{7n}}], Li.M{32n, Li.P{Li.V{0n}, Li.P{Li.V{1n}, Li.P{Li.V{2n}, Li.V{3n}}}}}, Li.V{4n}, (Bg.drop.at(k, c, d, hk, pd), (Bg.drop.at(l, d, e, hl, pe), (Bg.drop.at(m, e, f, hm, pf), (Bg.drop.at(r, f, g, hr, pg), {==})))))
 
 def counted.half_meg() -> Li.Le(Nat.mul(32n, U32.to_nat(524287)), 16777216n):
   counted.four(U32.to_nat(131328), U32.to_nat(131328), U32.to_nat(131200), U32.to_nat(130431),
@@ -137,14 +133,11 @@ def counted.half_meg() -> Li.Le(Nat.mul(32n, U32.to_nat(524287)), 16777216n):
 def mul.le.r(a: Nat, b: Nat, +c: Nat, h: Li.Le(a, b)) -> Li.Le(Nat.mul(a, c), Nat.mul(b, c)):
   match a b h:
     case 0n +b0 _:
-      Li.le.zero(Nat.mul(b0, c))
+      Wk.le.of_zero(Nat.mul(b0, c))
     case 1n+p 0n h0:
       K.ff(Li.Le(Nat.add(c, Nat.mul(p, c)), 0n), h0)
     case 1n+(+p) 1n+(+q) h0:
-      Li.lin([c, Nat.mul(p, c), Nat.mul(q, c)],
-        [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{2n}}],
-        Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, {==},
-        (mul.le.r(p, q, c, h0), {==}))
+      Li.le([c, Nat.mul(p, c), Nat.mul(q, c)], [Li.F{Li.V{1n}, Li.V{2n}}], Li.P{Li.V{0n}, Li.V{1n}}, Li.P{Li.V{0n}, Li.V{2n}}, (mul.le.r(p, q, c, h0), {==}))
 
 def mul.p256.of(+a: U32, +b: U32, +c: U32,
   f1: {Nm.Times.fits(16n, a) == True{} : Bool}, e1: {Nm.Times(16n, a) == b : U32},
@@ -167,11 +160,8 @@ def fewer.spirv.early(+s: Nat, +l: Nat, +b: Nat, +t: Nat, +v: Nat,
   +h: Li.Le(Nat.add(Nat.add(Nat.mul(64n, Nat.add(s, l)), b), Nat.mul(960n, s)), Nat.mul(32n, v)),
   +g: Li.Le(Nat.mul(32n, t), b)) -> Li.Le(Nat.add(Nat.mul(32n, s), Nat.add(Nat.mul(2n, l), t)), v):
   +x = Nat.add(Nat.mul(32n, s), Nat.add(Nat.mul(2n, l), t))
-  Hu.cancel.of(x, v, Li.lin([s, l, b, t, v],
-    [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.mul{64n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}, Li.Ex.mul{960n, Li.Ex.v{0n}}}, Li.Ex.mul{32n, Li.Ex.v{4n}}},
-     Li.Hy{1n, Li.Ex.mul{32n, Li.Ex.v{3n}}, Li.Ex.v{2n}}],
-    Li.Ex.mul{32n, Li.Ex.add{Li.Ex.mul{32n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.v{3n}}}},
-    Li.Ex.mul{32n, Li.Ex.v{4n}}, {==}, (h, (g, {==}))), Ar.total(x, v))
+  Hu.cancel.of(x, v, Li.le([s, l, b, t, v], [Li.F{Li.P{Li.P{Li.M{64n, Li.P{Li.V{0n}, Li.V{1n}}}, Li.V{2n}}, Li.M{960n, Li.V{0n}}}, Li.M{32n, Li.V{4n}}},
+     Li.F{Li.M{32n, Li.V{3n}}, Li.V{2n}}], Li.M{32n, Li.P{Li.M{32n, Li.V{0n}}, Li.P{Li.M{2n, Li.V{1n}}, Li.V{3n}}}}, Li.M{32n, Li.V{4n}}, (h, (g, {==}))), Ar.total(x, v))
 
 def pages.ge_few.core(+pages: Nat, +s: Nat, +l: Nat, +b: Nat, +q: Nat, +t0: Nat, +u0: Nat,
   +eq: {Nat.mul(32n, 2048n) == q : Nat},
@@ -189,12 +179,10 @@ def pages.ge_few.core(+pages: Nat, +s: Nat, +l: Nat, +b: Nat, +q: Nat, +t0: Nat,
         Li.Le(Nat.add(Nat.add(Nat.mul(64n, Nat.add(s, l)), b), Nat.mul(960n, s)), Nat.mul(_, pages));
        h), hb)
   Ar.no.less(t0, Empty,
-    Li.lin([s, l, t0, u0, v],
-      [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{32n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.v{2n}}}, Li.Ex.v{4n}},
-       Li.Hy{1n, Li.Ex.v{4n}, Li.Ex.v{3n}},
-       Li.Hy{1n, Li.Ex.v{3n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}},
-       Li.Hy{32n, Li.Ex.k{3n}, Li.Ex.v{0n}}],
-      Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}, Li.Ex.v{2n}, {==}, (hf, (hp, (hnext, (hs, {==}))))))
+    Li.le([s, l, t0, u0, v], [Li.F{Li.P{Li.M{32n, Li.V{0n}}, Li.P{Li.M{2n, Li.V{1n}}, Li.V{2n}}}, Li.V{4n}},
+       Li.F{Li.V{4n}, Li.V{3n}},
+       Li.F{Li.V{3n}, Li.P{Li.C{1n}, Li.V{2n}}},
+       Li.W{32n, Li.C{3n}, Li.V{0n}}], Li.P{Li.C{1n}, Li.V{2n}}, Li.V{2n}, (hf, (hp, (hnext, (hs, {==}))))))
 
 # If (64*(size + L) + 16777216) + 960*size <= 65536 * pages and size >= 3, then 257 <= pages
 def pages.ge_few.go(+pages: Nat, +s: Nat, +l: Nat, +hs: {Nat.is_le(3n, s) == True{} : Bool},
@@ -363,14 +351,11 @@ def over.spirv(+s: Nat, +l: Nat, +b: Nat, +u: Nat, +w: Nat, +t: Nat, +y: Nat, +q
      h : Li.Le(Nat.add(Nat.add(Nat.mul(64n, Nat.add(s, l)), b), Nat.mul(960n, s)), Nat.mul(32n, Nat.mul(2048n, y)))), g) : Li.Le(Nat.add(Nat.mul(32n, s), Nat.add(Nat.mul(2n, l), t)), Nat.mul(2048n, y))}
   +w_le : Li.Le(w, Nat.mul(16n, u)) = Si.le.eq(w, Nat.mul(16n, u), Equal.sym(Nat, Nat.mul(16n, u), w, ew))
   +u_le : Li.Le(Nat.mul(16n, u), w) = Si.le.eq(Nat.mul(16n, u), w, ew)
-  Ar.no.less(Nat.mul(1024n, w), Empty, Li.lin([s, l, u, w, t, y],
-    [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{32n, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{1n}}, Li.Ex.v{4n}}}, Li.Ex.mul{2048n, Li.Ex.v{5n}}},
-     Li.Hy{1024n, Li.Ex.mul{2n, Li.Ex.v{5n}}, Li.Ex.v{3n}},
-     Li.Hy{32n, Li.Ex.mul{7n, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.mul{8n, Li.Ex.mul{9n, Li.Ex.v{2n}}}}}, Li.Ex.v{0n}},
-     Li.Hy{1022n, Li.Ex.v{3n}, Li.Ex.mul{16n, Li.Ex.v{2n}}},
-     Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.mul{2n, Li.Ex.v{3n}}}, Li.Ex.v{4n}}],
-    Li.Ex.add{Li.Ex.k{1n}, Li.Ex.mul{1024n, Li.Ex.v{3n}}}, Li.Ex.mul{1024n, Li.Ex.v{3n}}, {==},
-    (f, (pages, (size, (w_le, (few, {==})))))))
+  Ar.no.less(Nat.mul(1024n, w), Empty, Li.le([s, l, u, w, t, y], [Li.F{Li.P{Li.M{32n, Li.V{0n}}, Li.P{Li.M{2n, Li.V{1n}}, Li.V{4n}}}, Li.M{2048n, Li.V{5n}}},
+     Li.W{1024n, Li.M{2n, Li.V{5n}}, Li.V{3n}},
+     Li.W{32n, Li.M{7n, Li.P{Li.V{2n}, Li.M{8n, Li.M{9n, Li.V{2n}}}}}, Li.V{0n}},
+     Li.W{1022n, Li.V{3n}, Li.M{16n, Li.V{2n}}},
+     Li.F{Li.P{Li.C{1n}, Li.M{2n, Li.V{3n}}}, Li.V{4n}}], Li.P{Li.C{1n}, Li.M{1024n, Li.V{3n}}}, Li.M{1024n, Li.V{3n}}, (f, (pages, (size, (w_le, (few, {==})))))))
 
 def many.spirv() -> {Hu.Most(U32.to_nat(8192)) == U32.to_nat(4186112) : Nat}:
   Hu.times(8192, 73728, 589824, 598016, 4186112, {==}, {==}, {==}, {==}, {==}, {==}, {==}, {==})

@@ -1336,14 +1336,8 @@ def bodies.has.tail(fs: List<&2, Nt.Fun>, +bs: List<&2, Cd.Body>, +s: Nt.Side, +
     case Con{+f, +rest}:
       Boo.or.r(Body.has(Cd.Fun.body(f), s, k), Bodies.has(Sb.Funs.bodies(rest, bs), s, k), bodies.has.tail(rest, bs, s, k, hbs))
 
-# LAW: any def home named by fs appears in Bodies.homes(Funs.bodies(fs, bs), r)
-def funs.homes.has(+fs: List<&2, Nt.Fun>, +bs: List<&2, Cd.Body>, +r: List<&2, Nt.Home>, +s: Nt.Side, +k: Fun.Name(),
-  hfs: Boo.True(Fun.Funs.has(fs, s, k))) -> Boo.True(Bp.Homes.has(Sb.Bodies.homes(Sb.Funs.bodies(fs, bs), r), Nt.Home.def{s, k})):
-  bodies.homes.has(Sb.Funs.bodies(fs, bs), r, s, k, funs.bodies.has(fs, bs, s, k, hfs))
-
 # LAW: any def home named by the tail bs appears in Bodies.homes(Funs.bodies(fs, bs), r)
 def start.homes.has(+rt: List<&2, Nt.Fun>, +st: List<&2, Nt.Fun>, +r: List<&2, Nt.Home>, +s: Nt.Side, +k: Fun.Name(),
   hst: Boo.True(Fun.Funs.has(st, s, k))) -> Boo.True(Bp.Homes.has(Sb.Bodies.homes(Sb.Funs.bodies(rt, Sb.Funs.bodies(st, Nil{})), r), Nt.Home.def{s, k})):
   bodies.homes.has(Sb.Funs.bodies(rt, Sb.Funs.bodies(st, Nil{})), r, s, k,
     bodies.has.tail(rt, Sb.Funs.bodies(st, Nil{}), s, k, funs.bodies.has(st, Nil{}, s, k, hst)))
-

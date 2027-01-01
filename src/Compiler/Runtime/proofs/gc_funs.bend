@@ -11,7 +11,7 @@ import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
 import ./gc_does.bend as D
 import ./gc_fits.bend as Ft
-import ./gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 
 def Fun.at(ds: List<&2, Nt.Fun>, i: Nat) -> Maybe<&2, Nt.Fun>:
   match ds i:

@@ -11,7 +11,7 @@ import ../impl.bend as Sl
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
 import ../../Runtime/proofs/gc_keep.bend as Hk
-import ../../Runtime/proofs/gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ../../Runtime/proofs/arr_hold.bend as Ah
 import ./rel.bend as Re
 import ./sim_spec.bend as Ss
@@ -158,7 +158,7 @@ def at.hp(r: Gc.Regs, -b: Nat) -> {Gc.Regs.hp(Hp.Regs.at(r, b)) == b : Nat}:
       {==}
 
 def sum.le(+a: Nat, +b: Nat, +hp: Nat, +c: Nat, +d: Nat, +h1: Gc.Le(c, Nat.add(a, hp)), +h2: Gc.Le(d, Nat.add(b, c))) -> Gc.Le(d, Nat.add(Nat.add(a, b), hp)):
-  L.lin([a, b, hp, c, d], L.V{4n}, L.P{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, [L.F{L.V{3n}, L.P{L.V{0n}, L.V{2n}}}, L.F{L.V{4n}, L.P{L.V{1n}, L.V{3n}}}], (h1, (h2, Unit{})), {==})
+  L.le([a, b, hp, c, d], [L.F{L.V{3n}, L.P{L.V{0n}, L.V{2n}}}, L.F{L.V{4n}, L.P{L.V{1n}, L.V{3n}}}], L.V{4n}, L.P{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, (h1, (h2, {==})))
 
 # at most a new words, then at most b
 def after.join(+a: Nat, +b: Nat, h: Ss.Here, k: Ss.Here, j: Ss.Here, one: Ss.Here.after(a, h, k), two: Ss.Here.after(b, k, j)) -> Ss.Here.after(Nat.add(a, b), h, j):

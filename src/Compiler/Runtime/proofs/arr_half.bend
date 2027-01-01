@@ -9,7 +9,7 @@ import ../../Select/impl.bend as Sl
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
-import ./gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./gc_mem.bend as M
 import ./gc_num.bend as Gn
 import ./gc_ops.bend as O
@@ -67,14 +67,14 @@ def size.pos(k: Nat) -> Sp.Le(1n, Nt.Flat.size(k)):
       +n = Nt.Flat.size(p)
       %Equal.sym(Nat, Nat.double(n), Nat.add(n, n), Gn.double.add(n)) : Sp.Le(1n, _)
       +h = size.pos(p)
-      L.lin([n], L.C{1n}, L.P{L.V{0n}, L.V{0n}}, [L.F{L.C{1n}, L.V{0n}}], (h, Unit{}), {==})
+      L.le([n], [L.F{L.C{1n}, L.V{0n}}], L.C{1n}, L.P{L.V{0n}, L.V{0n}}, (h, {==}))
 
 def code.sum(+k: Nat, +s: Nat, +x: Nat, +h: Sp.Le(Nat.add(Nt.Flat.size(k), s), x)) -> Sp.Le(1n+Nt.Flat.code(s, k), Nat.double(x)):
   +n = Nt.Flat.size(k)
   %Equal.sym(Nat, Nat.double(x), Nat.add(x, x), Gn.double.add(x)) : Sp.Le(1n+Nat.add(n, Nat.double(s)), _)
   %Equal.sym(Nat, Nat.double(s), Nat.add(s, s), Gn.double.add(s)) : Sp.Le(1n+Nat.add(n, _), Nat.add(x, x))
   +g = size.pos(k)
-  L.lin([n, s, x], L.P{L.C{1n}, L.P{L.V{0n}, L.P{L.V{1n}, L.V{1n}}}}, L.P{L.V{2n}, L.V{2n}}, [L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.F{L.C{1n}, L.V{0n}}], (h, (h, (g, Unit{}))), {==})
+  L.le([n, s, x], [L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.F{L.C{1n}, L.V{0n}}], L.P{L.C{1n}, L.P{L.V{0n}, L.P{L.V{1n}, L.V{1n}}}}, L.P{L.V{2n}, L.V{2n}}, (h, (h, (g, {==}))))
 
 # a sees array has at most 2^22 elements
 def len.block(+f: Nt.Wd, +ds: List<&2, A.Blk>, +a: Nat, +ea: List<&2, A.Row()>, +b: Nat, x: A.Blk, +at: {A.Blk.at(x, b, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}, g: Al.Block.is(x, b, Nt.Flat.ws(f), A.Dir.end(ds))) -> Sp.Le(A.Els.len(ea), Nt.Flat.size(Nt.Flat.depth())):
@@ -148,7 +148,7 @@ def in.sees(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +a: Nat, +t: A.Sh, +ea: 
   +ws = Nt.Flat.ws(f)
   +m = {Ag.flat.reads(ds, f, max, c, flat) : Ag.Reads(ds, f)}
   +in = {Av.flat.dir(f, ds, max, flat) : A.Dir.in(ds, Nt.Flat.ws(f))}
-  Al.held.in(ds, f, a, 1n, 1n+a, Ag.reads.memory(ds, f, m), L.snd(A.Is(Nt.Flat.ws(f), a, A.Sh.wd(t, b)), Al.Held(ds, a, 1n), Ag.blk.word(x, ds, ws, in, a, t, b, ea, Ag.reads.linked(ds, f, b, x, m, has), has, Al.dir.block(ds, ws, b, x, in, has), sh, at)), K.le.refl(1n+a))
+  Al.held.in(ds, f, a, 1n, 1n+a, Ag.reads.memory(ds, f, m), K.p2.snd(A.Is(Nt.Flat.ws(f), a, A.Sh.wd(t, b)), Al.Held(ds, a, 1n), Ag.blk.word(x, ds, ws, in, a, t, b, ea, Ag.reads.linked(ds, f, b, x, m, has), has, Al.dir.block(ds, ws, b, x, in, has), sh, at)), K.le.refl(1n+a))
 
 # LAW: a word can be an array that is there
 def fit(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +a: Nat, +s: Nat, +k: Nat, +z: Sp.Tree, +hm: Sp.Le(max, U32.to_nat(Sp.Pages.most())), +flat: A.Flat.is(f, ds, max), h: A.Arr(ds, a, s, k, z)) ->
@@ -184,12 +184,12 @@ def Half.i(first: Bool) -> Nat:
 def low.le(+k: Nat, +s: Nat, +n: Nat, +h: Sp.Le(Nat.add(Nt.Flat.size(1n+k), s), n)) -> Sp.Le(Nat.add(Nt.Flat.size(k), s), n):
   +c = Nt.Flat.size(k)
   +g = {(%Gn.double.add(c) : Sp.Le(Nat.add(_, s), n); h) : Sp.Le(Nat.add(Nat.add(c, c), s), n)}
-  L.lin([c, s, n], L.P{L.V{0n}, L.V{1n}}, L.V{2n}, [L.F{L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], (g, Unit{}), {==})
+  L.le([c, s, n], [L.F{L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], L.P{L.V{0n}, L.V{1n}}, L.V{2n}, (g, {==}))
 
 def high.le(+k: Nat, +s: Nat, +n: Nat, +h: Sp.Le(Nat.add(Nt.Flat.size(1n+k), s), n)) -> Sp.Le(Nat.add(Nt.Flat.size(k), Nat.add(Nt.Flat.size(k), s)), n):
   +c = Nt.Flat.size(k)
   +g = {(%Gn.double.add(c) : Sp.Le(Nat.add(_, s), n); h) : Sp.Le(Nat.add(Nat.add(c, c), s), n)}
-  L.lin([c, s, n], L.P{L.V{0n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}, [L.F{L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], (g, Unit{}), {==})
+  L.le([c, s, n], [L.F{L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], L.P{L.V{0n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}, (g, {==}))
 
 def half.low(+ds: List<&2, A.Blk>, +a: Nat, +s: Nat, +k: Nat, +z: Sp.Tree, h: A.Arr(ds, a, s, 1n+k, z)) -> A.Arr(ds, a, s, k, Tree.part(z, 0n)):
   (+t, (+ea, (+sees, (+le, (+at, e))))) = h

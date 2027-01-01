@@ -7,7 +7,7 @@ import ../../Native/impl.bend as Nt
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
-import ./gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./gc_mem.bend as M
 import ./gc_keep.bend as Kp
 import ./gc_write.bend as Wr
@@ -33,8 +33,7 @@ def Shift.spots(+x: Nat, ps: List<&2, Sp.Spot>) -> List<&2, Sp.Spot>:
 def sub.mono(+k: Nat, +a: Nat, +b: Nat, +x: Nat, +xa: Sp.Le(x, a), +xb: Sp.Le(x, b), +h: Sp.Le(Nat.add(k, a), b)) -> Sp.Le(Nat.add(k, Nat.sub(a, x)), Nat.sub(b, x)):
   +c = Nat.sub(a, x)
   +d = Nat.sub(b, x)
-  L.le.less(x, Nat.add(k, c), d, L.lin([x, k, c, d, a, b], L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.P{L.V{0n}, L.V{3n}}, [L.F{L.P{L.V{0n}, L.V{2n}}, L.V{4n}}, L.F{L.P{L.V{1n}, L.V{4n}}, L.V{5n}}, L.F{L.V{5n}, L.P{L.V{0n}, L.V{3n}}}],
-    (L.le.eq(Nat.add(x, c), a, K.le.sub(x, a, xa)), (h, (L.eq.le(b, Nat.add(x, d), K.le.sub(x, b, xb)), Unit{}))), {==}))
+  L.le.cancel(x, Nat.add(k, c), d, L.le([x, k, c, d, a, b], [L.F{L.P{L.V{0n}, L.V{2n}}, L.V{4n}}, L.F{L.P{L.V{1n}, L.V{4n}}, L.V{5n}}, L.F{L.V{5n}, L.P{L.V{0n}, L.V{3n}}}], L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.P{L.V{0n}, L.V{3n}}, (L.eq.le(Nat.add(x, c), a, K.le.sub(x, a, xa)), (h, (L.le.rev(b, Nat.add(x, d), K.le.sub(x, b, xb)), {==})))))
 
 def fit.shift(ps: List<&2, Sp.Spot>, +x: Nat, +lo: Nat, +hi: Nat, +xl: Sp.Le(x, lo), +xh: Sp.Le(x, hi), +h: Sp.Spots.fit(ps, lo, hi)) -> Sp.Spots.fit(Shift.spots(x, ps), Nat.sub(lo, x), Nat.sub(hi, x)):
   match ps h:
@@ -53,7 +52,7 @@ def fit.down(ps: List<&2, Sp.Spot>, +lo0: Nat, +lo: Nat, +hi: Nat, +le: Sp.Le(lo
 
 # at goes down to lo, and what is past at goes down to lo or past it
 def sub.low(+x: Nat, +lo: Nat, +at: Nat, +a: Nat, +ex: {Nat.add(x, lo) == at : Nat}, +from: Sp.Le(at, a)) -> Sp.Le(lo, Nat.sub(a, x)):
-  L.le.less(x, lo, Nat.sub(a, x), (%Equal.sym(Nat, Nat.add(x, lo), at, ex) : Sp.Le(_, Nat.add(x, Nat.sub(a, x)));
+  L.le.cancel(x, lo, Nat.sub(a, x), (%Equal.sym(Nat, Nat.add(x, lo), at, ex) : Sp.Le(_, Nat.add(x, Nat.sub(a, x)));
     %Equal.sym(Nat, Nat.add(x, Nat.sub(a, x)), a, K.le.sub(x, a, K.le.trans(x, at, a, (%ex : Sp.Le(x, _); K.le.add(x, lo)), from))) : Sp.Le(at, _); from : Sp.Le(Nat.add(x, lo), Nat.add(x, Nat.sub(a, x)))))
 
 # x + b is a: then a goes down to b
@@ -71,9 +70,8 @@ def part.down(+n: Nat, +x: Nat, +lo: Nat, +at: Nat, +top: Nat, +m: List<&2, Nt.W
   +u = Equal.trans(Nat, Nat.add(x, Nat.add(c, lo)), Nat.add(c, Nat.add(x, lo)), a, K.add.swap(c, x, lo), Equal.trans(Nat, Nat.add(c, Nat.add(x, lo)), Nat.add(c, at), a, Equal.cong(Nat, Nat, b => Nat.add(c, b), Nat.add(x, lo), at, ex), s))
   %Equal.sym(Nat, Nat.sub(a, x), Nat.add(c, lo), sub.of(x, Nat.add(c, lo), a, u)) : Sm.Moves(k, at, top, Dw.Marks.mem(n, x, at), m, a, m3, _)
   %s : Sm.Moves(k, at, top, Dw.Marks.mem(n, x, at), m, _, m3, Nat.add(c, lo))
-  W.moves.part(n, c, k, at, top, Dw.Marks.mem(n, x, at), m, at, m3, lo, L.le.less(at, Nat.add(c, k), n,
-    L.lin([at, c, k, n, a, top], L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.P{L.V{0n}, L.V{3n}}, [L.F{L.P{L.V{1n}, L.V{0n}}, L.V{4n}}, L.F{L.P{L.V{2n}, L.V{4n}}, L.V{5n}}, L.F{L.V{5n}, L.P{L.V{3n}, L.V{0n}}}],
-      (L.le.eq(Nat.add(c, at), a, s), (to, (L.eq.le(top, Nat.add(n, at), sum), Unit{}))), {==})), mv)
+  W.moves.part(n, c, k, at, top, Dw.Marks.mem(n, x, at), m, at, m3, lo, L.le.cancel(at, Nat.add(c, k), n,
+    L.le([at, c, k, n, a, top], [L.F{L.P{L.V{1n}, L.V{0n}}, L.V{4n}}, L.F{L.P{L.V{2n}, L.V{4n}}, L.V{5n}}, L.F{L.V{5n}, L.P{L.V{3n}, L.V{0n}}}], L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.P{L.V{0n}, L.V{3n}}, (L.eq.le(Nat.add(c, at), a, s), (to, (L.le.rev(top, Nat.add(n, at), sum), {==}))))), mv)
 
 # the cells qs with those that stay, rest: from lo on, all of them are young
 def Young(+qs: List<&2, Sp.Spot>, +rest: List<&2, Sp.Spot>, +base: Nat, +end: Nat, +lo: Nat, +hi: Nat, +at: Nat) -> Data:

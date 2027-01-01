@@ -159,11 +159,6 @@ def Meta.kept_plain(m: Meta) -> L.Kept:
     case Meta{_, kp, _, _, _, _, _, _, _, _, _, _, _, _}:
       kp
 
-def Meta.costs(m: Meta) -> Nm.Trie<U32>:
-  match m:
-    case Meta{_, _, _, _, _, _, _, costs, _, _, _, _, _, _}:
-      costs
-
 def Meta.with_kept(m: Meta, k: L.Kept) -> Meta:
   match m:
     case Meta{_, kp, sd, st, so, sr, sh, cs, cn, en, ed, et, el, rev}:

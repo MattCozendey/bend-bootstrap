@@ -23,7 +23,7 @@ import ./eval.bend as E
 import ./state.bend as S
 import ./state3.bend as S3
 import ./size.bend as Si
-import ./lin.bend as Li
+import ../../../Shared/proofs/lin.bend as L
 import ./words.bend as Wd
 import ./peak.bend as Pk
 import ./simsa.bend as Sz
@@ -112,7 +112,7 @@ def mid(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +s: Cd.Step, +t: Bk.Term
   +G = Pg.Program.largest.go(m, ds, t)
   mid.of(ds, kf, s, u, G, (%ks : Bw.Co(ds, kf, _, u, G);
     Bw.complete(m, S.mw(c), ds, kf, c, ok, a, u, G, hv, (m, 0n, {==}, (%Equal.sym(Bk.Term, S.tms(c), t, kt) : {El.Eval.run(m, ds, Some{_}) == Some{u} : Maybe<Bk.Term>}; r : {El.Eval.run(m, ds, Some{S.tms(c)}) == Some{u} : Maybe<Bk.Term>}),
-      (%Equal.sym(Bk.Term, S.tms(c), t, kt) : Li.Le(Bw.Lg(m, ds, _), G); Si.le.refl(G) : Li.Le(Bw.Lg(m, ds, S.tms(c)), G))), (0n, {==}))
+      (%Equal.sym(Bk.Term, S.tms(c), t, kt) : L.Le(Bw.Lg(m, ds, _), G); Si.le.refl(G) : L.Le(Bw.Lg(m, ds, S.tms(c)), G))), (0n, {==}))
     : Bw.Co(ds, kf, s, u, G)))
 
 def complete.of(+ds: List<&2, Bk.Def>, +s: Cd.Step, -u: Bk.Term, +G: Nat, h: Sigma<&2, &2, Cd.Val, v => K.P2(To(ds, Nil{}, s, v, G), Of(ds, v, u))>) -> Sigma<&2, &2, Cd.Val, v => K.P2(Ends(ds, s, v), Of(ds, v, u))>:
@@ -122,21 +122,21 @@ def complete.of(+ds: List<&2, Bk.Def>, +s: Cd.Step, -u: Bk.Term, +G: Nat, h: Sig
 def complete(+ds: List<&2, Bk.Def>, +s: Cd.Step, +t: Bk.Term, +h: Same(ds, Nil{}, s, t), +m: Nat, +u: Bk.Term, +hv: E.Vl(ds, u), r: {El.Eval.run(m, ds, Some{t}) == Some{u} : Maybe<Bk.Term>}) -> Sigma<&2, &2, Cd.Val, v => K.P2(Ends(ds, s, v), Of(ds, v, u))>:
   complete.of(ds, s, u, Pg.Program.largest.go(m, ds, t), mid(ds, Nil{}, s, t, h, m, u, hv, r))
 
-def memory.of(+ds: List<&2, Bk.Def>, +s: Cd.Step, -u: Bk.Term, +G: Nat, h: Sigma<&2, &2, Cd.Val, v => K.P2(To(ds, Nil{}, s, v, G), Of(ds, v, u))>, +n: Nat, +x: Cd.State, +w: Nat, er: {Cd.State.run(n, Nv.Book.code(ds), s) == Cd.Step.next{x} : Cd.Step}, ew: {Sp.State.words(Nv.Book.code(ds), x) == Some{w} : Maybe<&2, Nat>}) -> Li.Le(Nat.mul(2n, w), Nat.mul(5n, G)):
+def memory.of(+ds: List<&2, Bk.Def>, +s: Cd.Step, -u: Bk.Term, +G: Nat, h: Sigma<&2, &2, Cd.Val, v => K.P2(To(ds, Nil{}, s, v, G), Of(ds, v, u))>, +n: Nat, +x: Cd.State, +w: Nat, er: {Cd.State.run(n, Nv.Book.code(ds), s) == Cd.Step.next{x} : Cd.Step}, ew: {Sp.State.words(Nv.Book.code(ds), x) == Some{w} : Maybe<&2, Nat>}) -> L.Le(Nat.mul(2n, w), Nat.mul(5n, G)):
   (+v, k, _) = h
-  %K.add_zero(Nat.mul(5n, G)) : Li.Le(Nat.mul(2n, w), _)
+  %K.add_zero(Nat.mul(5n, G)) : L.Le(Nat.mul(2n, w), _)
   Pk.way(Nv.Book.code(ds), s, v, Bw.BG(G, Nil{}), k, n, x, w, er, ew)
 
 # the words that K holds at the end of a block, on the way to what Eval gives
 def memory(+ds: List<&2, Bk.Def>, +s: Cd.Step, +t: Bk.Term, +h: Same(ds, Nil{}, s, t), +m: Nat, +u: Bk.Term, +hv: E.Vl(ds, u), r: {El.Eval.run(m, ds, Some{t}) == Some{u} : Maybe<Bk.Term>},
-  +n: Nat, +x: Cd.State, +w: Nat, er: {Cd.State.run(n, Nv.Book.code(ds), s) == Cd.Step.next{x} : Cd.Step}, ew: {Sp.State.words(Nv.Book.code(ds), x) == Some{w} : Maybe<&2, Nat>}) -> Li.Le(Nat.mul(2n, w), Nat.mul(5n, Pg.Program.largest.go(m, ds, t))):
+  +n: Nat, +x: Cd.State, +w: Nat, er: {Cd.State.run(n, Nv.Book.code(ds), s) == Cd.Step.next{x} : Cd.Step}, ew: {Sp.State.words(Nv.Book.code(ds), x) == Some{w} : Maybe<&2, Nat>}) -> L.Le(Nat.mul(2n, w), Nat.mul(5n, Pg.Program.largest.go(m, ds, t))):
   memory.of(ds, s, u, Pg.Program.largest.go(m, ds, t), mid(ds, Nil{}, s, t, h, m, u, hv, r), n, x, w, er, ew)
 
 # a value has room in its term
-def room(+ds: List<&2, Bk.Def>, -v: Cd.Val, -t: Bk.Term, +h: Of(ds, v, t)) -> Li.Le(Nat.add(Nat.mul(2n, Sp.Val.words(v, False{})), 5n), Nat.mul(5n, Pg.Term.size(t))):
+def room(+ds: List<&2, Bk.Def>, -v: Cd.Val, -t: Bk.Term, +h: Of(ds, v, t)) -> L.Le(Nat.add(Nat.mul(2n, Sp.Val.words(v, False{})), 5n), Nat.mul(5n, Pg.Term.size(t))):
   (+g, _, +hw, +ev, +et) = h
-  %ev : Li.Le(Nat.add(Nat.mul(2n, Sp.Val.words(_, False{})), 5n), Nat.mul(5n, Pg.Term.size(t)))
-  %et : Li.Le(Nat.add(Nat.mul(2n, Sp.Val.words(Gh.val(Nv.Sigs.of(ds), g), False{})), 5n), Nat.mul(5n, Pg.Term.size(_)))
+  %ev : L.Le(Nat.add(Nat.mul(2n, Sp.Val.words(_, False{})), 5n), Nat.mul(5n, Pg.Term.size(t)))
+  %et : L.Le(Nat.add(Nat.mul(2n, Sp.Val.words(Gh.val(Nv.Sigs.of(ds), g), False{})), 5n), Nat.mul(5n, Pg.Term.size(_)))
   Wd.val(g, ds, Nv.Sigs.of(ds), hw)
 
 # Starts

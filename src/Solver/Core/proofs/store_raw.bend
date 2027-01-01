@@ -1,9 +1,6 @@
 import Base
 import ../../../Book/impl.bend as Bk
-import ../../../Theory/proofs/typed_data.bend as TD
-import ../../../Theory/proofs/meta_fits.bend as MF
 import ../../../Shared/proofs/kit.bend as K
-import ../../../Shared/proofs/num.bend as N
 import ../../../Shared/proofs/numop.bend as Q
 import ../../../Shared/proofs/sums.bend as U
 import ../store.bend as S
@@ -23,7 +20,6 @@ import ./store_grow.bend as Gr
 import ./store_mk.bend as Mk
 import ./store_is.bend as Si
 import ./rows_bits.bend as Rb
-import ./rows_base.bend as Rs
 import ../../../Shared/proofs/u32.bend as U321
 
 # A number that is made
@@ -338,19 +334,6 @@ def lt_nat(a: U32, b: U32, h: {U32.is_lt(a, b) == True{} : Bool}) -> {St.Lt(a, b
     case U32{+x} U32{+y}:
       %Q.cmp.to(32n, x, y) : {Cmp.is_lt(_) == True{} : Bool}
       h
-
-def ref_if(b: Bool, -r: U32, h: {Mg.Ref.is_new(r) == False{} : Bool}) -> {Mg.Ref.is_new(Bool.pick(U32, b, r, 0)) == False{} : Bool}:
-  match b:
-    case True{}:
-      h
-    case False{}:
-      {==}
-
-# the chain of the book goes on to a term of the book or of its arena
-def head_old(x: S.Head, h: {Mg.Ref.is_new(St.Head.r(x)) == False{} : Bool}) -> {Mg.Ref.is_new(S.Head.ref(x, 1)) == False{} : Bool}:
-  match x:
-    case S.Head{+g2, +r}:
-      ref_if(U32.is_eq(1, g2), r, h)
 
 def refis_old(-t: U32, -k: U32, -i: U32, -l: U32, r: B.RefIs<t, k, i, l, False{}>) -> {Mg.Ref.is_new(t) == False{} : Bool}:
   match r:

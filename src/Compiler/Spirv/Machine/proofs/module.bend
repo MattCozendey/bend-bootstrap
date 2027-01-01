@@ -2,7 +2,6 @@ import Base
 import ../../../../Shared/shared.bend as Sd
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as N
-import ../../../../Shared/proofs/nat.bend as Nt
 import ../../../../Shared/proofs/u32.bend as U321
 import ../../../../Shared/proofs/sums.bend as U
 import ../../../../Spirv/shared/shared/syntax.bend as Sx
@@ -23,23 +22,9 @@ import ./tree.bend as Tf
 # Nat and U32 arithmetic helpers
 # ------------------------------
 
-def nat.lt.trans(+a: Nat, +b: Nat, +c: Nat, hab: {Nat.is_lt(a, b) == True{} : Bool}, hbc: {Nat.is_lt(b, c) == True{} : Bool}) ->
-  {Nat.is_lt(a, c) == True{} : Bool}:
-  K.lt.le.lt(a, b, c, hab, K.lt.weak(b, c, hbc))
-
-def nat.le.lt.lt(+a: Nat, +b: Nat, +c: Nat, hab: {Nat.is_le(a, b) == True{} : Bool}, hbc: {Nat.is_lt(b, c) == True{} : Bool}) ->
-  {Nat.is_lt(a, c) == True{} : Bool}:
-  K.le.lt(a, c, K.le.trans(1n+a, 1n+b, c, hab, K.lt.le(b, c, hbc)))
-
 def nat.add.le.r(+a: Nat, +b: Nat) -> {Nat.is_le(b, Nat.add(a, b)) == True{} : Bool}:
   %K.add.comm(b, a) : {Nat.is_le(b, _) == True{} : Bool}
   K.le.add(b, a)
-
-def nat.le.mono.l(+a: Nat, +b: Nat, +c: Nat, h: {Nat.is_le(a, b) == True{} : Bool}) ->
-  {Nat.is_le(Nat.add(a, c), Nat.add(b, c)) == True{} : Bool}:
-  %K.add.comm(c, a) : {Nat.is_le(_, Nat.add(b, c)) == True{} : Bool}
-  %K.add.comm(c, b) : {Nat.is_le(Nat.add(c, a), _) == True{} : Bool}
-  K.le.mono(c, a, b, h)
 
 def nat.lt.mono.r(a: Nat, +b: Nat, +c: Nat, h: {Nat.is_lt(b, c) == True{} : Bool}) ->
   {Nat.is_lt(Nat.add(a, b), Nat.add(a, c)) == True{} : Bool}:
@@ -48,15 +33,6 @@ def nat.lt.mono.r(a: Nat, +b: Nat, +c: Nat, h: {Nat.is_lt(b, c) == True{} : Bool
       h
     case 1n+p:
       nat.lt.mono.r(p, b, c, h)
-
-def nat.lt.add(+a: Nat, +b: Nat, +c: Nat, h: {Nat.is_lt(a, b) == True{} : Bool}) ->
-  {Nat.is_lt(a, Nat.add(b, c)) == True{} : Bool}:
-  K.lt.le.lt(a, b, Nat.add(b, c), h, K.le.add(b, c))
-
-def nat.lt.add.l(+a: Nat, +b: Nat, h: {Nat.is_lt(0n, b) == True{} : Bool}) ->
-  {Nat.is_lt(a, Nat.add(a, b)) == True{} : Bool}:
-  %K.add.zero(a) : {Nat.is_lt(_, Nat.add(a, b)) == True{} : Bool}
-  nat.lt.mono.r(a, 0n, b, h)
 
 def add.eq(+a1: Nat, +a2: Nat, +b1: Nat, +b2: Nat, ha: {a1 == a2 : Nat}, hb: {b1 == b2 : Nat}) -> {Nat.add(a1, b1) == Nat.add(a2, b2) : Nat}:
   Equal.trans(Nat, Nat.add(a1, b1), Nat.add(a2, b1), Nat.add(a2, b2),
@@ -738,9 +714,6 @@ def bound.fits() -> {N.fits(32n, BoundNat()) == True{} : Bool}:
   %Equal.sym(Nat, BoundNat(), Nat.add(177n, 2545n), eq_bn) : {N.fits(32n, _) == True{} : Bool}
   N.fits.more(14n, 18n, Nat.add(177n, 2545n), f2722)
 
-def bound.lt.limit() -> {U32.is_lt(2722, 4194304) == True{} : Bool}:
-  {==}
-
 # Part 1: Order.go on Shader.raws (via deterministic OpcTree)
 # -----------------------------------------------------------
 
@@ -765,9 +738,6 @@ def nat.add4.l(+a: Nat, +b: Nat) -> {Nat.add(a, 4n+b) == 4n+Nat.add(a, b) : Nat}
 
 def nat.lt.pred2(+a: Nat, +b: Nat, h: {Nat.is_le(2n+a, b) == True{} : Bool}) -> {Nat.is_lt(a, b) == True{} : Bool}:
   K.lt.pred(a, b, K.lt.le.lt(1n+a, 2n+a, b, Rw.nat.lt.succ(1n+a), h))
-
-def nat.lt.succ.of(+a: Nat, +b: Nat, h: {Nat.is_lt(a, b) == True{} : Bool}) -> {Nat.is_lt(a, 1n+b) == True{} : Bool}:
-  K.lt.succ(a, b, h)
 
 def bin.seat(o: Sh.Bin) -> {Va.Opc.seat(Tt.Bin.opc(o)) == Some{Va.Seat{9, 2}} : Maybe<&2, Va.Seat>}:
   match o:

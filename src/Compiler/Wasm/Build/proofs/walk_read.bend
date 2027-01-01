@@ -9,8 +9,6 @@ import ../../../../Wasm/shared/decode.bend as Dc
 import ../../shared/bytes.bend as By
 import ../../../../Shared/proofs/kit.bend as Kt
 import ../../../../Shared/proofs/num.bend as Nw
-import ../../../../Shared/proofs/numop.bend as Q
-import ../../shared/proofs/index.bend as Ix
 import ../../shared/proofs/leb.bend as L
 import ../../shared/proofs/parts.bend as Pt
 import ../../shared/proofs/func.bend as F
@@ -18,17 +16,12 @@ import ../../shared/proofs/items.bend as It
 import ../../shared/proofs/sections.bend as Sc
 import ../../shared/proofs/module.bend as M
 import ../../../Native/impl.bend as Nt
-import ../../Object/impl.bend as Ob
 import ../../Module/proof.bend as Mp
 import ../../Link/impl.bend as Lk
 import ../../Link/numbers.bend as Nu
 import ../spec.bend as Sp
-import ../../../Build/proofs/kit.bend as K
 import ./walk_label.bend as Lb
 import ./walk_codes.bend as Cd
-
-def Bs() -> Data:
-  List<&2, Word(8n)>
 
 def Got.named() -> Data:
   Maybe<&2, Dc.Wasm.Decoded<List<&2, Sp.Named>>>

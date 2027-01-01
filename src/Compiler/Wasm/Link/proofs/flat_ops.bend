@@ -50,10 +50,6 @@ def last(+n: Nat, +r: Nat, +q: Nat, +e: {n == Nat.add(r, q) : Nat}, +f: {N.fits(
 # Of the kind
 # -----------
 
-# for a kind that is a number
-def Of(-G: Nat -> Nat -> Data) -> Type:
-  @+t: Nat -> @+u: Nat -> @+z: Nat -> Fn.Top(t, u, z) -> G(t, u)
-
 def size.one(k: Nat) -> {Nat.is_le(1n, Nt.Flat.size(k)) == True{} : Bool}:
   match k:
     case 0n:

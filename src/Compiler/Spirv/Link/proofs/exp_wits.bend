@@ -1,7 +1,6 @@
 import Base
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Spirv/shared/memory.bend as Mm
-import ../../../Names/impl.bend as Nm
 import ../../../Native/impl.bend as Nt
 import ../../Shader/proofs/meaning.bend as Me
 import ../../shared/word.bend as Wo
@@ -9,9 +8,8 @@ import ../../Machine/impl.bend as Ma
 import ../../Machine/proofs/fetch.bend as F
 import ../../Machine/proofs/operand.bend as O
 import ../../Machine/proofs/writes.bend as W
-import ../../Machine/proofs/floats/linear.bend as Li
+import ../../../../Shared/proofs/lin.bend as L
 import ../../Machine/proofs/host/model.bend as Md
-import ../../Machine/proofs/host/low.bend as Lo
 import ../../Machine/proofs/host/awake.bend as Aw
 import ../../Code/impl.bend as Cd
 import ./rel.bend as Re
@@ -365,7 +363,7 @@ def two.det(+m: Mm.Buffers, +b: U32, +i: U32, +l1: U32, +h1: U32, +l2: U32, +h2:
   (a2, b2) = t2
   (at.det(m, b, i, l1, l2, a1, a2), at.det(m, b, U32.add(i, 1), h1, h2, b1, b2))
 
-def reg.to_nat(k: Nat, h: Li.Le(1n+k, 8n)) -> {U32.to_nat(U32.add(8, U32.from_nat(k))) == Nat.add(8n, k) : Nat}:
+def reg.to_nat(k: Nat, h: L.Le(1n+k, 8n)) -> {U32.to_nat(U32.add(8, U32.from_nat(k))) == Nat.add(8n, k) : Nat}:
   match k h:
     case 0n _: {==}
     case 1n _: {==}
@@ -383,7 +381,7 @@ def Nat.drop8(n: Nat) -> Nat:
     case _: 0n
 
 def reg.idx.inj(+k1: Nat, +k2: Nat, +ridx: U32,
-  h1: Li.Le(1n+k1, 8n), h2: Li.Le(1n+k2, 8n),
+  h1: L.Le(1n+k1, 8n), h2: L.Le(1n+k2, 8n),
   e1: {ridx == U32.add(8, U32.from_nat(k1)) : U32},
   e2: {ridx == U32.add(8, U32.from_nat(k2)) : U32}) -> {k1 == k2 : Nat}:
   +eu : {U32.add(8, U32.from_nat(k1)) == U32.add(8, U32.from_nat(k2)) : U32} =
@@ -1015,12 +1013,12 @@ def exp.put.real(+e: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.Out,
   +w: Nt.Wd, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32,
   +mgs: List<&2, Maybe<&2, Nat>>, +mxs: Md.Bytes(), +mqs: Md.Bytes(), +most: U32,
   +nv: Nat,
-  +hgs: Li.Le(List.length(&2, Nt.Wd, gs), 8n),
-  +hvs_d: Li.Le(List.length(&2, Nt.Wd, vs), d),
-  +hvs_t: Li.Le(List.length(&2, Nt.Wd, vs), t),
-  +ht_top: Li.Le(t, top),
-  +htop_o: Li.Le(Ex.Out.top(Cd.Exp.put(e, d, t, r)), top),
-  +hsp: Li.Le(1n+List.length(&2, Fr.Saved, cs), 16n),
+  +hgs: L.Le(List.length(&2, Nt.Wd, gs), 8n),
+  +hvs_d: L.Le(List.length(&2, Nt.Wd, vs), d),
+  +hvs_t: L.Le(List.length(&2, Nt.Wd, vs), t),
+  +ht_top: L.Le(t, top),
+  +htop_o: L.Le(Ex.Out.top(Cd.Exp.put(e, d, t, r)), top),
+  +hsp: L.Le(1n+List.length(&2, Fr.Saved, cs), 16n),
   +hbool: Ln.Bools(Ex.Nums.ls(n)),
   +hu: Ln.Inj(Ex.Nums.ls(n)),
   +hv: {Nt.Exp.is_valid(e, nv) == True{} : Bool},
@@ -1040,11 +1038,11 @@ def exp.need.real(+e: Nt.Exp, +ok: Bool, +t: Nat, +r: Cd.Out,
   +w: Nt.Wd, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +kc: U32, +acc: U32,
   +mgs: List<&2, Maybe<&2, Nat>>, +mxs: Md.Bytes(), +mqs: Md.Bytes(), +most: U32,
   +nv: Nat,
-  +hgs: Li.Le(List.length(&2, Nt.Wd, gs), 8n),
-  +hvs_t: Li.Le(List.length(&2, Nt.Wd, vs), t),
-  +ht_top: Li.Le(t, top),
-  +htop_o: Li.Le(Ex.Out.top(Cd.Exp.need(e, ok, t, r)), top),
-  +hsp: Li.Le(1n+List.length(&2, Fr.Saved, cs), 16n),
+  +hgs: L.Le(List.length(&2, Nt.Wd, gs), 8n),
+  +hvs_t: L.Le(List.length(&2, Nt.Wd, vs), t),
+  +ht_top: L.Le(t, top),
+  +htop_o: L.Le(Ex.Out.top(Cd.Exp.need(e, ok, t, r)), top),
+  +hsp: L.Le(1n+List.length(&2, Fr.Saved, cs), 16n),
   +hbool: Ln.Bools(Ex.Nums.ls(n)),
   +hu: Ln.Inj(Ex.Nums.ls(n)),
   +hv: {Nt.Exp.is_valid(e, nv) == True{} : Bool},

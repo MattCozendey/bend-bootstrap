@@ -10,7 +10,7 @@ import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
-import ./gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./gc_mem.bend as M
 import ./gc_keep.bend as Kp
 import ./gc_write.bend as Wr
@@ -82,9 +82,9 @@ def parts.under(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +b: Nat, h: Sp.Spots.
 def shut.aged(ps: List<&2, Sp.Spot>, +lo: Nat, +b: Nat, h: Shut(ps, lo, b)) -> Sp.Spots.aged(ps, lo, b, b):
   match ps h:
     case Nil{} +e:
-      (e, L.le.eq(lo, b, Equal.sym(Nat, b, lo, e)))
+      (e, L.eq.le(lo, b, Equal.sym(Nat, b, lo, e)))
     case Con{Sp.Spot{+c, 0n}, _} Tuple{+e, f}:
-      (e, (L.le.eq(c, b, Equal.sym(Nat, b, c, e)), f))
+      (e, (L.eq.le(c, b, Equal.sym(Nat, b, c, e)), f))
     case Con{Sp.Spot{_, 1n+_}, _} g:
       match g:
 
@@ -369,15 +369,15 @@ def young.all(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, h: Sp.Spots.fit(ps, lo,
 def past.fit(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +b: Nat, h: Sp.Spots.aged(ps, lo, hi, b)) -> Sp.Spots.fit(Sp.Spots.past(ps), lo, b):
   match ps h:
     case Nil{} Tuple{+e, _}:
-      L.le.eq(lo, b, Equal.sym(Nat, b, lo, e))
+      L.eq.le(lo, b, Equal.sym(Nat, b, lo, e))
     case Con{Sp.Spot{+a, 0n}, +rest} Tuple{e, Tuple{_, f}}:
-      Wr.fit.up(rest, lo, a, b, f, L.le.eq(a, b, Equal.sym(Nat, b, a, e)))
+      Wr.fit.up(rest, lo, a, b, f, L.eq.le(a, b, Equal.sym(Nat, b, a, e)))
     case Con{Sp.Spot{+a, 1n+_}, +rest} Tuple{_, f}:
       past.fit(rest, lo, a, b, f)
 
 # the n roots at r, and the cells ns that moved past them, have room in the old space up to top
 def sum.new(+a: Nat, +c: Nat, +n: Nat, +r: Nat, +b: Nat, +top: Nat, +e: Sp.Le(Nat.add(a, Nat.add(n, r)), top), +g: Sp.Le(Nat.add(c, b), r)) -> Sp.Le(Nat.add(Nat.add(a, c), Nat.add(n, b)), top):
-  L.lin([a, c, n, r, b, top], L.P{L.P{L.V{0n}, L.V{1n}}, L.P{L.V{2n}, L.V{4n}}}, L.V{5n}, [L.F{L.P{L.V{0n}, L.P{L.V{2n}, L.V{3n}}}, L.V{5n}}, L.F{L.P{L.V{1n}, L.V{4n}}, L.V{3n}}], (e, (g, Unit{})), {==})
+  L.le([a, c, n, r, b, top], [L.F{L.P{L.V{0n}, L.P{L.V{2n}, L.V{3n}}}, L.V{5n}}, L.F{L.P{L.V{1n}, L.V{4n}}, L.V{3n}}], L.P{L.P{L.V{0n}, L.V{1n}}, L.P{L.V{2n}, L.V{4n}}}, L.V{5n}, (e, (g, {==})))
 
 def size.new(+ns: List<&2, Sp.Spot>, +ps: List<&2, Sp.Spot>, +lo: Nat, +n: Nat, +r: Nat, +b: Nat, +top: Nat, +fit: Sp.Spots.fit(ns, Nat.add(n, r), top), +ag: Sp.Spots.aged(ps, lo, r, b)) -> Sp.Le(Nat.add(Mk.Size(Young(Kp.app(ns, ps))), Nat.add(n, b)), top):
   %Equal.sym(List<&2, Sp.Spot>, Young(Kp.app(ns, ps)), Kp.app(ns, Young(ps)), young.app(ns, ps, Nat.add(n, r), top, fit)) : Sp.Le(Nat.add(Mk.Size(_), Nat.add(n, b)), top)
@@ -386,7 +386,7 @@ def size.new(+ns: List<&2, Sp.Spot>, +ps: List<&2, Sp.Spot>, +lo: Nat, +n: Nat, 
 
 # the same when all cells are taken for young ones
 def sum.all(+a: Nat, +c: Nat, +n: Nat, +lo: Nat, +b: Nat, +top: Nat, +e: Sp.Le(Nat.add(a, Nat.add(n, b)), top), +g: Sp.Le(Nat.add(c, lo), b)) -> Sp.Le(Nat.add(Nat.add(a, c), Nat.add(n, lo)), top):
-  L.lin([a, c, n, lo, b, top], L.P{L.P{L.V{0n}, L.V{1n}}, L.P{L.V{2n}, L.V{3n}}}, L.V{5n}, [L.F{L.P{L.V{0n}, L.P{L.V{2n}, L.V{4n}}}, L.V{5n}}, L.F{L.P{L.V{1n}, L.V{3n}}, L.V{4n}}], (e, (g, Unit{})), {==})
+  L.le([a, c, n, lo, b, top], [L.F{L.P{L.V{0n}, L.P{L.V{2n}, L.V{4n}}}, L.V{5n}}, L.F{L.P{L.V{1n}, L.V{3n}}, L.V{4n}}], L.P{L.P{L.V{0n}, L.V{1n}}, L.P{L.V{2n}, L.V{3n}}}, L.V{5n}, (e, (g, {==})))
 
 def size.all(+ps: List<&2, Sp.Spot>, +lo: Nat, +n: Nat, +b: Nat, +top: Nat, +ag: Sp.Spots.aged(ps, lo, top, b), +sz: Sp.Le(Nat.add(Mk.Size(Young(ps)), Nat.add(n, b)), top)) -> Sp.Le(Nat.add(Mk.Size(Young(Plain(ps))), Nat.add(n, lo)), top):
   %Equal.sym(List<&2, Sp.Spot>, Young(Plain(ps)), Plain(ps), young.all(Plain(ps), lo, top, plain.fit(ps, lo, top, b, ag))) : Sp.Le(Nat.add(Mk.Size(_), Nat.add(n, lo)), top)

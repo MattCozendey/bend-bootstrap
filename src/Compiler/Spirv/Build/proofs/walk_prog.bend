@@ -6,7 +6,6 @@ import ../../../../Book/impl.bend as Bk
 import ../../../../Program/impl.bend as Pg
 import ../../../Names/impl.bend as Nm
 import ../../../Names/proof.bend as Np
-import ../../../Naive/impl.bend as Nv
 import ../../../Native/impl.bend as Nt
 import ../../../Flow/impl.bend as Fl
 import ../../../Flow/spec.bend as Fs
@@ -30,7 +29,6 @@ import ../../Link/impl.bend as Lk
 import ../../Link/spec.bend as Ls
 import ../impl.bend as Sb
 import ../program.bend as Spb
-import ../../Machine/impl.bend as Ma
 import ./code_names.bend as Cn
 import ./walk_ends.bend as We
 
@@ -325,14 +323,6 @@ def homes.sub.refl(a: List<&2, Nt.Home>) -> HomesSub(a, a):
     case Con{+h, +rest}:
       (Boo.or.l(Nt.Home.is_eq(h, h), Bp.Homes.has(rest, h), We.home.refl(h)), homes.sub.weaken(rest, h, rest, homes.sub.refl(rest)))
 
-def words.homes.sub(+ws: List<&2, Cd.Word32>, +r: List<&2, Nt.Home>, +a: List<&2, Nt.Home>,
-  sub: HomesSub(a, r)) -> HomesSub(a, Sb.Words.homes(ws, r)):
-  match a sub:
-    case Nil{} _:
-      Unit{}
-    case Con{+h, +rest} Tuple{hh, sr}:
-      (Cn.words.homes.acc(ws, r, h, hh), words.homes.sub(ws, r, rest, sr))
-
 def bodies.homes.sub(+bs: List<&2, Cd.Body>, +r: List<&2, Nt.Home>, +a: List<&2, Nt.Home>,
   sub: HomesSub(a, r)) -> HomesSub(a, Sb.Bodies.homes(bs, r)):
   match a sub:
@@ -454,17 +444,6 @@ def hs.pending.mono(hs: List<&2, Nt.Home>, +ds: Nm.Trie<Bk.Def>, +kn: Bd.Known,
     case Con{+h, +rest} Tuple{ah, hr}:
       (pending.mono(Sb.Bodies.homes(Home.bodies(h, ds, kn), Nil{}), seen1, ns1, seen2, ns2, hs_sub, hn_sub, ah),
        hs.pending.mono(rest, ds, kn, seen1, ns1, seen2, ns2, hs_sub, hn_sub, hr))
-
-def hs.pending.shift(hs: List<&2, Nt.Home>, +ds: Nm.Trie<Bk.Def>, +kn: Bd.Known,
-  +seen1: List<&2, Nt.Home>, +q: List<&2, Nt.Home>, +seen2: List<&2, Nt.Home>, +ns2: List<&2, Nt.Home>,
-  +hs_sub: HomesSub(seen1, seen2), +hq_sub: DefsSub(q, seen2), hp: HsPending(hs, ds, kn, seen1, q)) ->
-  HsPending(hs, ds, kn, seen2, ns2):
-  match hs hp:
-    case Nil{} _:
-      Unit{}
-    case Con{+h, +rest} Tuple{ah, hr}:
-      (pending.shift(Sb.Bodies.homes(Home.bodies(h, ds, kn), Nil{}), seen1, q, seen2, ns2, hs_sub, hq_sub, ah),
-       hs.pending.shift(rest, ds, kn, seen1, q, seen2, ns2, hs_sub, hq_sub, hr))
 
 # Full Walk invariant (pure Data!)
 # --------------------------------
@@ -1325,5 +1304,3 @@ def prog.of(+n: Nat, +ds: List<&2, Bk.Def>, +most: U32, +w: List<&2, Word(8n)>,
 # LAW: a compiled SPIR-V program of the book ds is that of its program with some closed homes hs
 def Spb.program.prog(n, ds, most, w, e):
   prog.of(n, ds, most, w, walk.from.subst(Rt.Runtime.funs(), Rt.Runtime.funs.of(Rt.Layout.main()), n, ds, So.runtime.eq(), walk.from(Rt.Runtime.funs.of(Rt.Layout.main()), n, ds)), e)
-
-

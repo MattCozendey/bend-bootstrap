@@ -12,7 +12,7 @@ import ../../Runtime/impl.bend as Rt
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
 import ../../Runtime/proofs/gc_mem.bend as M
-import ../../Runtime/proofs/gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ../../Runtime/proofs/gc_keep.bend as Hk
 import ../../Runtime/proofs/gc_write.bend as Wr
 import ../../Runtime/proofs/gc_cells.bend as Ce
@@ -44,7 +44,7 @@ def Past(+new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>) -> Data:
 def low.of(+y: Rt.Layout, fine: Gc.Layout.fine(y)) -> Gc.And(Gc.Le(4n, Rt.Layout.start(y)), Gc.Le(4n, Rt.Layout.old(y))):
   +start = Rt.Layout.start(y)
   +spare = Rt.Layout.spare(y)
-  +low = L.fst(Gc.Le(4n, start), Gc.And(Gc.Le(1n, spare), Gc.Le(spare, Rt.Layout.nursery(y))), Wr.nums(y, fine))
+  +low = K.p2.fst(Gc.Le(4n, start), Gc.And(Gc.Le(1n, spare), Gc.Le(spare, Rt.Layout.nursery(y))), Wr.nums(y, fine))
   (low, K.le.trans(4n, start, Rt.Layout.old(y), low, K.le.add(start, Rt.Layout.nursery(y))))
 
 def past.of(+y: Rt.Layout, r: Gc.Regs, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, fit: Gc.Regs.fit(y, r, new, old), low: Gc.Le(4n, Rt.Layout.start(y)), +low1: Gc.Le(4n, Rt.Layout.old(y))) -> Past(new, old):
@@ -116,7 +116,7 @@ def Run.locals(+a: Nat, +n: Nat) -> List<&2, Nt.Wd>:
   [Nt.Wd.adr{a}, Nt.Wd.num{n}]
 
 def ends.past(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, live: Hp.Live(y, q, max, r, g, new, old)) -> Gc.Le(4n, Gc.Regs.end(r)):
-  L.fst(Gc.Le(4n, Gc.Regs.end(r)), Gc.Le(Hp.Regs.most(y, r), Gc.Regs.end(r)), Ce.end.of(y, fine, r, new, old, Wr.live.fit(y, q, max, r, g, new, old, live)))
+  K.p2.fst(Gc.Le(4n, Gc.Regs.end(r)), Gc.Le(Hp.Regs.most(y, r), Gc.Regs.end(r)), Ce.end.of(y, fine, r, new, old, Wr.live.fit(y, q, max, r, g, new, old, live)))
 
 def start.goes(+p: Nat, +y: Rt.Layout, +fine: Gc.Layout.fine(y), +fs: List<&2, Nt.Fun>, +linked: Gc.Funs.in(Rt.Runtime.funs.of(y), fs), +q: Gc.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Hp.Live(y, q, max, r, g, new, old), +a: Nat, +n: Nat) ->
   {Ts.Turn.run(p, a, n, Hp.State.of(m, r, g), fs) == Nt.Ins.run(p, Run.call(), Run.locals(a, n), Hp.State.of(Bottom.put(m), r, g), fs) : Nt.Res}:
@@ -151,7 +151,7 @@ def start.ready(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, 
   +wb = Nt.Byte.words(By.len(i))
   +m2 = Bottom.put(m)
   +ls = low.of(y, fine)
-  +stay = stay.of(new, old, m, past.of(y, r, new, old, Wr.live.fit(y, q, max, r, g, new, old, live), L.fst(Gc.Le(4n, Rt.Layout.start(y)), Gc.Le(4n, Rt.Layout.old(y)), ls), L.snd(Gc.Le(4n, Rt.Layout.start(y)), Gc.Le(4n, Rt.Layout.old(y)), ls)))
+  +stay = stay.of(new, old, m, past.of(y, r, new, old, Wr.live.fit(y, q, max, r, g, new, old, live), K.p2.fst(Gc.Le(4n, Rt.Layout.start(y)), Gc.Le(4n, Rt.Layout.old(y)), ls), K.p2.snd(Gc.Le(4n, Rt.Layout.start(y)), Gc.Le(4n, Rt.Layout.old(y)), ls)))
   ((live, Equal.trans(Nt.Wd, Nt.Mem.get(m2, Nt.Flat.at()), Nt.Mem.get(m, Nt.Flat.at()), fl, bottom.flat(m), fe)), (Fr.stays(z, new, old, m, m2, stay, bottom.flat(m), free, Gc.Regs.next(r), hz), (bottom.holds(m, new, old), (Inl{({==}, {==})}, ({==},
     (Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(wb, m2, a), Hp.Mem.words(wb, m, a), Nt.Bytes.words(i), M.put.high(Bottom.words(), wb, m, Rt.Bottom.frame(), a, four), words), (room, low)))))))
 

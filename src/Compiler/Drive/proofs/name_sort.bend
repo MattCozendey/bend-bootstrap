@@ -8,7 +8,8 @@ import ../../../Program/impl.bend as Pg
 import ../../Code/impl.bend as Cd
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/kit.bend as Kt
+import ../../../Shared/proofs/lin.bend as L
 import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
@@ -248,7 +249,7 @@ def double.lt(i: Nat, m: Nat, h: R.True(Nat.is_lt(i, m))) -> R.True(Nat.is_le(2n
     case 0n 0n:
       K.ff(R.True(Nat.is_le(2n, 0n)), h)
     case 0n 1n+q:
-      Li.le.zero(Nat.double(q))
+      Kt.le.of_zero(Nat.double(q))
     case 1n+p 0n:
       K.ff(R.True(Nat.is_le(4n+Nat.double(p), 0n)), h)
     case 1n+p 1n+q:
@@ -258,8 +259,7 @@ def double.lt(i: Nat, m: Nat, h: R.True(Nat.is_lt(i, m))) -> R.True(Nat.is_le(2n
 def few.succ(+n: Nat, -x: R.Cx, +i: Nat, +m: Nat, h: R.Few(Nt.Number.nat{n}, x, i), l: R.True(Nat.is_lt(i, m))) -> R.Few(Nt.Number.nat{1n+n}, x, m):
   (+w, a) = h
   (e, g) = a
-  (w, (e, Li.lin([w, Nat.double(n), Nat.double(i), Nat.double(m)], [Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{2n}}, Li.Ex.v{3n}}],
-    Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{3n}}, {==}, (g, double.lt(i, m, l), {==}))))
+  (w, (e, L.le([w, Nat.double(n), Nat.double(i), Nat.double(m)], [L.F{L.V{1n}, L.P{L.V{0n}, L.V{2n}}}, L.F{L.P{L.C{2n}, L.V{2n}}, L.V{3n}}], L.P{L.C{2n}, L.V{1n}}, L.P{L.V{0n}, L.V{3n}}, (g, double.lt(i, m, l), {==}))))
 
 def Succ(-z: Nt.Number, -x: R.Cx, -i: Nat, -m: Nat, -env: Fl.Val) -> Type:
   @f: R.Few(z, x, i) -> R.Sorted(Dr.Sort.num{Nt.Num.nat{}}, None{}, x, m, env, D.K.ctor(Nt.Name.succ(), D.K.one(D.K.num(z))))

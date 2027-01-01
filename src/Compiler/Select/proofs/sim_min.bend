@@ -2,17 +2,13 @@
 # ============================================
 
 import Base
-import ../../../Book/impl.bend as Bk
-import ../../../Eval/impl.bend as El
 import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Sl
 import ../../Runtime/proofs/gc_spec.bend as Gc
-import ../../Runtime/proofs/gc_heap.bend as Hp
 import ./rel.bend as Re
 import ./sim_spec.bend as Ss
-import ./sim_heap.bend as Sh
 import ./sim_run.bend as Sr
 import ./sim_val.bend as Sv
 import ./sim_env.bend as Se
@@ -23,17 +19,12 @@ import ./sim_two.bend as Sw
 import ./sim_call.bend as Sc
 import ./sim_atoms.bend as Sa
 import ./sim_tail.bend as Tl
-import ./rt_help.bend as Rh
 import ./sim_meet.bend as Mt
+import ./sim_heap.bend as Sh
+import ./rt_help.bend as Rh
 
 # The code
 # --------
-
-# the last word of ls, in any state
-def last.exp(s: Nt.State, +i: Nat, +ls: List<&2, Nt.Wd>, +w: Nt.Wd, g: {Nt.Wds.get(ls, i) == Some{w} : Maybe<&2, Nt.Wd>}) -> {Nt.State.exp(s, Nt.Exp.loc{i}, ls) == Some{w} : Maybe<&2, Nt.Wd>}:
-  match s:
-    case Nt.State{_, _, _, _, _}:
-      g
 
 def last.test(s: Nt.State, +i: Nat, +ls: List<&2, Nt.Wd>, g: {Nt.Wds.get(ls, i) == Some{Nt.Wd.none{}} : Maybe<&2, Nt.Wd>}) -> {Nt.State.test(s, Nt.Test.none{}, Nt.Exp.loc{i}, Sl.Exp.any(), ls) == Some{True{}} : Maybe<&2, Bool>}:
   match s:

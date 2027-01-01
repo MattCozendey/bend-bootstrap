@@ -13,7 +13,7 @@ import ../../../../../Shared/proofs/sums.bend as Su
 import ../../../Shader/proofs/meaning.bend as Me
 import ../operand.bend as O
 import ../words.bend as Wo
-import ./linear.bend as Li
+import ../../../../../Shared/proofs/lin.bend as L
 import ./group.bend as Gr
 import ./digits.bend as Dg
 import ./numbers.bend as Nu
@@ -107,28 +107,28 @@ def or.bit(b: Bool, +m: Nat) -> {U32.or(Gr.U(m), Me.Bit(b)) == Gr.U(Dg.Jam(b, m)
     case False{}:
       H.u32.or.zero(Gr.U(m))
 
-def halved.le(k: Nat, +n: Nat) -> Li.Le(Q.halved(k, n), n):
+def halved.le(k: Nat, +n: Nat) -> L.Le(Q.halved(k, n), n):
   match k:
     case 0n:
       K.le.refl(n)
     case 1n++p:
       K.le.trans(Q.halved(p, Q.half(n)), Q.half(n), n, halved.le(p, Q.half(n)), Q.half.le(n))
 
-def half.back(b: Bool, +a: Nat, +m: Nat, -n: Nat, +h: Li.Le(a, m), e: {Q.bit(b, m) == n : Nat}) -> Li.Le(Nat.double(a), n):
+def half.back(b: Bool, +a: Nat, +m: Nat, -n: Nat, +h: L.Le(a, m), e: {Q.bit(b, m) == n : Nat}) -> L.Le(Nat.double(a), n):
   match b:
     case True{}:
-      %e : Li.Le(Nat.double(a), _)
-      Li.le([a, m], [Li.Two{Li.E.v{0n}, Li.E.v{1n}}, Li.Two{Li.E.v{0n}, Li.E.v{1n}}], Li.E.d{Li.E.v{0n}}, Li.E.a{Li.E.k{1n}, Li.E.d{Li.E.v{1n}}}, (h, (h, Unit{})), {==})
+      %e : L.Le(Nat.double(a), _)
+      L.le([a, m], [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{0n}, L.V{1n}}], L.T{L.V{0n}}, L.P{L.C{1n}, L.T{L.V{1n}}}, (h, (h, {==})))
     case False{}:
-      %e : Li.Le(Nat.double(a), _)
-      Li.le([a, m], [Li.Two{Li.E.v{0n}, Li.E.v{1n}}, Li.Two{Li.E.v{0n}, Li.E.v{1n}}], Li.E.d{Li.E.v{0n}}, Li.E.d{Li.E.v{1n}}, (h, (h, Unit{})), {==})
+      %e : L.Le(Nat.double(a), _)
+      L.le([a, m], [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{0n}, L.V{1n}}], L.T{L.V{0n}}, L.T{L.V{1n}}, (h, (h, {==})))
 
-def back.le(k: Nat, +n: Nat) -> Li.Le(Q.times2(k, Q.halved(k, n)), n):
+def back.le(k: Nat, +n: Nat) -> L.Le(Q.times2(k, Q.halved(k, n)), n):
   match k:
     case 0n:
       K.le.refl(n)
     case 1n++p:
-      %Q.times2.out(p, Q.halved(p, Q.half(n))) : Li.Le(_, n)
+      %Q.times2.out(p, Q.halved(p, Q.half(n))) : L.Le(_, n)
       half.back(Q.odd(n), Q.times2(p, Q.halved(p, Q.half(n))), Q.half(n), n, back.le(p, Q.half(n)), Q.halves(n))
 
 def lose.is(k: Nat, +n: Nat) -> Dg.Eq(Dg.Lose(k, n), Dg.Jam(Dg.Lost(k, n), Q.halved(k, n))):
@@ -187,7 +187,7 @@ def sum(+b: Nat, +f: Nat, +h: Nu.Fits(f)) -> {Sum(Gr.U(b), Gr.U(f)) == Gr.U(Nat.
   %Equal.sym(Bool, Ha.More(Gr.U(f)), Fi.Up(Dg.Lose(6n, f)), Ha.up(f, h)) : {U32.add(U32.add(Gr.U(Q.times2(23n, b)), Gr.U(Q.halved(8n, f))), Me.Bit(_)) == Gr.U(Nat.add(Q.times2(23n, b), Fi.Keep(Dg.Lose(6n, f)))) : U32}
   %Equal.sym(U32, Me.Bit(Fi.Up(Dg.Lose(6n, f))), Gr.U(Fi.One(Fi.Up(Dg.Lose(6n, f)))), one(Fi.Up(Dg.Lose(6n, f)))) : {U32.add(U32.add(Gr.U(Q.times2(23n, b)), Gr.U(Q.halved(8n, f))), _) == Gr.U(Nat.add(Q.times2(23n, b), Fi.Keep(Dg.Lose(6n, f)))) : U32}
   %Dg.halved.lose(1n, 6n, f) : {U32.add(U32.add(Gr.U(Q.times2(23n, b)), Gr.U(_)), Gr.U(Fi.One(Fi.Up(Dg.Lose(6n, f))))) == Gr.U(Nat.add(Q.times2(23n, b), Fi.Keep(Dg.Lose(6n, f)))) : U32}
-  Gr.eq([Q.times2(23n, b), Q.half(Q.half(Dg.Lose(6n, f))), Fi.One(Fi.Up(Dg.Lose(6n, f)))], [], Gr.G.a{Gr.G.a{Gr.G.n{Li.E.v{0n}}, Gr.G.n{Li.E.v{1n}}}, Gr.G.n{Li.E.v{2n}}}, Gr.G.n{Li.E.a{Li.E.v{0n}, Li.E.a{Li.E.v{2n}, Li.E.v{1n}}}}, {==})
+  Gr.eq([Q.times2(23n, b), Q.half(Q.half(Dg.Lose(6n, f))), Fi.One(Fi.Up(Dg.Lose(6n, f)))], [], Gr.G.a{Gr.G.a{Gr.G.n{L.V{0n}}, Gr.G.n{L.V{1n}}}, Gr.G.n{L.V{2n}}}, Gr.G.n{L.P{L.V{0n}, L.P{L.V{2n}, L.V{1n}}}}, {==})
 
 # the sign s as a word
 def Sign(s: Bool) -> U32:

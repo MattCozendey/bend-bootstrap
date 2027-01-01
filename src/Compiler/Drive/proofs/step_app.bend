@@ -23,7 +23,7 @@ import ./run_kit.bend as Rk
 import ./run_spec.bend as S
 import ./prog_homes.bend as H
 import ./prog_vals.bend as Pv
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as L
 import ./call_words.bend as Wo
 import ./step_kind.bend as Kd
 import ./step_enter.bend as En
@@ -98,9 +98,7 @@ def held.four(-x: R.Cx, -m: Nat, -w: Nat, h: R.Held(x, m, 0n, w)) -> R.Held(x, m
 def size.fun(ok: Bool, +e: Bool, +f: Cd.Code, +us: Cd.Val, +v: Cd.Val, +kf: List<&2, Cd.Frame>) -> W.Le(R.Step.size(Cd.Step.if(ok, Cd.State{f, Cd.Val.snoc(us, v), kf})), 4n+Nat.add(Sp.Val.words(Cd.Val.fun{e, f, us}, False{}), R.Hands(v, kf))):
   match ok:
     case True{}:
-      Li.lin([W.cost(Cd.Val.snoc(us, v)), W.one(v), W.cost(us), W.own(v), Sp.Frames.words(kf), Sp.Cell.words(W.cost(us))],
-        [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.k{0n}}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{5n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}}, {==},
-        (Ca.cost.snoc(us, v), (W.entry.le(v, W.own(v), 0n), (W.cell.le(W.cost(us)), {==}))))
+      L.le([W.cost(Cd.Val.snoc(us, v)), W.one(v), W.cost(us), W.own(v), Sp.Frames.words(kf), Sp.Cell.words(W.cost(us))], [L.F{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.F{L.V{1n}, L.P{L.C{1n}, L.P{L.V{3n}, L.C{0n}}}}, L.F{L.V{2n}, L.V{5n}}], L.P{L.V{0n}, L.V{4n}}, L.P{L.C{4n}, L.P{L.V{5n}, L.P{L.V{3n}, L.V{4n}}}}, (Ca.cost.snoc(us, v), (W.entry.le(v, W.own(v), 0n), (W.cell.le(W.cost(us)), {==}))))
     case False{}:
       W.le.zero(4n+Nat.add(Sp.Val.words(Cd.Val.fun{e, f, us}, False{}), R.Hands(v, kf)))
 
@@ -108,8 +106,7 @@ def size.call(m: Maybe<&2, Cd.Def>, +k: List<&2, Word(8n)>, +e: Bool, +d: Bool, 
   match m:
     case Some{Cd.Def.fun{_, _, _}}:
       +j = {Cd.Val.append(us, Cd.Val.con{Cd.Val.lab{Cd.Name.quan(d)}, Cd.Val.con{v, Cd.Val.nil{}}}) : Cd.Val}
-      Li.lin([Wo.all(Cd.Val.con{j, Cd.Val.nil{}}), Wo.one(j), Wo.in(us), Wo.one(v), Sp.Frames.words(kf)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}],
-        Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}}, {==}, (Wo.all.one(j), (Wo.snoc.le(us, d, v), {==})))
+      L.le([Wo.all(Cd.Val.con{j, Cd.Val.nil{}}), Wo.one(j), Wo.in(us), Wo.one(v), Sp.Frames.words(kf)], [L.F{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.F{L.V{1n}, L.P{L.C{2n}, L.P{L.V{2n}, L.V{3n}}}}], L.P{L.V{0n}, L.V{4n}}, L.P{L.C{4n}, L.P{L.V{2n}, L.P{L.V{3n}, L.V{4n}}}}, (Wo.all.one(j), (Wo.snoc.le(us, d, v), {==})))
     case Some{Cd.Def.run{_, _}}:
       W.le.zero(4n+Nat.add(Sp.Val.words(Cd.Val.pap{k, e, us}, False{}), R.Hands(v, kf)))
     case None{}:

@@ -62,7 +62,7 @@ def Labs(e: Nt.Exp, +n: Nu.Nums) -> Data:
     case Nt.Exp.byte{x, y}:
       K.P2(Labs(x, n), Labs(y, n))
     case Nt.Exp.op{+o, x, y}:
-      K.P2(Labs(x, n), K.P2(Us.Knows(Em.Op.mid(o, Nil{}), n), Opt(Em.Op.is_two(o), Labs(y, n))))
+      K.P2(Labs(x, n), K.P2(Us.Knows(Em.Op.mid(o, Nil{}), n), Opt(Nt.Op.is_two(o), Labs(y, n))))
     case Nt.Exp.if{+o, x, y, a, b}:
       K.P2(Labs(x, n), K.P2(Us.Knows(Em.Test.mid(o, 0, Nil{}), n), K.P2(Opt(Em.Test.is_two(o), Labs(y, n)), K.P2(Us.Knows(Em.Test.fin(o, 0, Nil{}), n), K.P2(Labs(a, n), Labs(b, n))))))
     case _:

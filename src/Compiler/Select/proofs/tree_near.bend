@@ -11,7 +11,7 @@ import ../../Runtime/impl.bend as Rt
 import ../impl.bend as Sl
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
-import ../../Runtime/proofs/gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ../../Runtime/proofs/gc_does.bend as D
 import ../../Runtime/proofs/gc_num.bend as Nu
 import ../../Runtime/proofs/arr_spec.bend as A
@@ -116,7 +116,7 @@ def nil.not(u: U32) -> {Nt.Test.run(Nt.Test.nil{}, Ts.Wu(u), Nt.Wd.none{}) == So
 def double.le(+a: Nat, +b: Nat, +le: {Nat.is_le(a, b) == True{} : Bool}) -> {Nat.is_le(Nat.double(a), Nat.double(b)) == True{} : Bool}:
   %Equal.sym(Nat, Nat.double(a), Nat.add(a, a), Nu.double.add(a)) : {Nat.is_le(_, Nat.double(b)) == True{} : Bool}
   %Equal.sym(Nat, Nat.double(b), Nat.add(b, b), Nu.double.add(b)) : {Nat.is_le(Nat.add(a, a), _) == True{} : Bool}
-  L.lin([a, b], L.P{L.V{0n}, L.V{0n}}, L.P{L.V{1n}, L.V{1n}}, [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{0n}, L.V{1n}}], (le, (le, Unit{})), {==})
+  L.le([a, b], [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{0n}, L.V{1n}}], L.P{L.V{0n}, L.V{0n}}, L.P{L.V{1n}, L.V{1n}}, (le, (le, {==})))
 
 def and.nat(n: Nat, a: Word(n), b: Word(n)) -> {Nat.is_le(Word.to_nat(n, Word.and(n, a, b)), Word.to_nat(n, b)) == True{} : Bool}:
   match n a b:
@@ -188,7 +188,7 @@ def if.same(o: Maybe<&2, Fl.Val>) -> {Fl.Val.if(o, o) == o : Maybe<&2, Fl.Val>}:
 def sized.of(+x: Ss.Fix, +h: Ss.Here, +v: Fl.Val, +n: Nat, +big: Gc.Le(32n, n), +r: Nt.Res, s: Tz.Said(31n, 0n, Fl.Val.depth(v), h, n, r)) -> {r == Nt.Res.ret{Ts.Size.wd(Fl.Val.size(v)), Ss.Here.state(h)} : Nt.Res}:
   match s:
     case Inl{Tuple{_, l}}:
-      K.ff({r == Nt.Res.ret{Ts.Size.wd(Fl.Val.size(v)), Ss.Here.state(h)} : Nt.Res}, L.lin([n], L.C{1n}, L.C{0n}, [L.F{L.C{32n}, L.V{0n}}, L.F{L.P{L.C{1n}, L.V{0n}}, L.C{32n}}], (big, (K.lt.le(n, 32n, l), Unit{})), {==}))
+      K.ff({r == Nt.Res.ret{Ts.Size.wd(Fl.Val.size(v)), Ss.Here.state(h)} : Nt.Res}, L.le([n], [L.F{L.C{32n}, L.V{0n}}, L.F{L.P{L.C{1n}, L.V{0n}}, L.C{32n}}], L.C{1n}, L.C{0n}, (big, (K.lt.le(n, 32n, l), {==}))))
     case Inr{g}:
       (%Tz.up.zero(Fl.Val.depth(v)) : {r == Nt.Res.ret{Ts.Size.wd(Fl.Size.of(_)), Ss.Here.state(h)} : Nt.Res}; g)
 
@@ -277,14 +277,14 @@ def read.view(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.liv
     case Inl{+deep}:
       +ls = {[w, Ts.Wu(b)] : List<&2, Nt.Wd>}
       Tk.one(r => Fd(x, h, Read(Fl.Val.size(v), v, b), r), x, 1n+n, False{}, Nt.Test.arr{}, Rt.L(0n), Read.flat(), Rt.Tree.sized(Rt.L(0n), 2n, Read.go()), ls, h, w, Tk.loc(h, 0n, ls, w, {==}), deep,
-        size.then(r => Fd(x, h, Read(Fl.Val.size(v), v, b), r), x, fine, h, live, v, fv, w, holds, n, L.lin([Tu.End(h), n], L.C{32n}, L.V{1n}, [L.F{L.P{L.C{32n}, L.P{L.C{12n}, L.V{0n}}}, L.V{1n}}], (steps, Unit{}), {==}), 2n, Read.go(), ls, {==},
+        size.then(r => Fd(x, h, Read(Fl.Val.size(v), v, b), r), x, fine, h, live, v, fv, w, holds, n, L.le([Tu.End(h), n], [L.F{L.P{L.C{32n}, L.P{L.C{12n}, L.V{0n}}}, L.V{1n}}], L.C{32n}, L.V{1n}, (steps, {==})), 2n, Read.go(), ls, {==},
           read.sized(Fl.Val.size(v), x, fine, h, live, room, v, fv, w, holds, b, n, steps, Tv.sized(v))))
     case Inr{g}:
-      read.flat(x, fine, h, live, room, v, good, w, b, 1n+n, L.lin([Tu.End(h), n], L.P{L.C{11n}, L.V{0n}}, L.P{L.C{1n}, L.V{1n}}, [L.F{L.P{L.C{32n}, L.P{L.C{12n}, L.V{0n}}}, L.V{1n}}], (steps, Unit{}), {==}), g)
+      read.flat(x, fine, h, live, room, v, good, w, b, 1n+n, L.le([Tu.End(h), n], [L.F{L.P{L.C{32n}, L.P{L.C{12n}, L.V{0n}}}, L.V{1n}}], L.P{L.C{11n}, L.V{0n}}, L.P{L.C{1n}, L.V{1n}}, (steps, {==})), g)
 
 def few(+m: Nat, +e: Nat, +le: Gc.Le(e, m)) -> Gc.Le(Nat.add(32n, 12n+e), Tp.Less(m)):
   %Equal.sym(Nat, Nat.double(Nat.double(m)), Nat.add(Nat.add(m, m), Nat.add(m, m)), Tp.four(m)) : Gc.Le(Nat.add(32n, 12n+e), Nat.add(63n, _))
-  L.lin([m, e], L.P{L.C{32n}, L.P{L.C{12n}, L.V{1n}}}, L.P{L.C{63n}, L.P{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{0n}, L.V{0n}}}}, [L.F{L.V{1n}, L.V{0n}}], (le, Unit{}), {==})
+  L.le([m, e], [L.F{L.V{1n}, L.V{0n}}], L.P{L.C{32n}, L.P{L.C{12n}, L.V{1n}}}, L.P{L.C{63n}, L.P{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{0n}, L.V{0n}}}}, (le, {==}))
 
 def Ts.near(x, fine, h, live, room, v, term, good, b, w, holds, n):
   +m = Tu.Most(x)
@@ -509,7 +509,7 @@ def write.view(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +v: Fl.Val, +w: N
       +q = Tp.Less(Tu.Most(x))
       +ls = {[w, Ts.Wu(b), uy] : List<&2, Nt.Wd>}
       Tk.one(r => Fw(x, h, Write(Fl.Val.size(v), v, b, y), r), x, 1n+q, False{}, Nt.Test.arr{}, Rt.L(0n), Write.flat(), Rt.Tree.sized(Rt.L(0n), 3n, Write.go()), ls, h, w, Tk.loc(h, 0n, ls, w, {==}), deep,
-        size.then(r => Fw(x, h, Write(Fl.Val.size(v), v, b, y), r), x, fine, h, live, v, fv, w, holds, q, L.lin([Tu.End(h), q], L.C{32n}, L.V{1n}, [L.F{L.P{L.C{32n}, L.P{L.C{12n}, L.V{0n}}}, L.V{1n}}], (few(Tu.Most(x), Tu.End(h), Tu.end.max(x, h, live)), Unit{}), {==}), 3n, Write.go(), ls, {==},
+        size.then(r => Fw(x, h, Write(Fl.Val.size(v), v, b, y), r), x, fine, h, live, v, fv, w, holds, q, L.le([Tu.End(h), q], [L.F{L.P{L.C{32n}, L.P{L.C{12n}, L.V{0n}}}, L.V{1n}}], L.C{32n}, L.V{1n}, (few(Tu.Most(x), Tu.End(h), Tu.end.max(x, h, live)), {==})), 3n, Write.go(), ls, {==},
           write.sized(Fl.Val.size(v), x, fine, h, v, w, y, uy, given, b, t, Tv.sized(v))))
     case Inr{g}:
       write.flat(x, fine, h, v, w, y, uy, given, b, t, g)
@@ -531,7 +531,7 @@ def none.view(+c: Nt.Ins, +i: Nat, +es: List<&2, Nt.Wd>, +o: Nt.Ins, +a: Nat, +x
       +q = Tp.Less(Tu.Most(x))
       +ls = {Con{w, es} : List<&2, Nt.Wd>}
       Tk.one(r => Ts.Finds(x, a, h, None{}, r), x, 1n+q, False{}, Nt.Test.arr{}, Rt.L(0n), o, Rt.Tree.sized(Rt.L(0n), i, c), ls, h, w, Tk.loc(h, 0n, ls, w, {==}), deep,
-        size.then(r => Ts.Finds(x, a, h, None{}, r), x, fine, h, live, v, fv, w, holds, q, L.lin([Tu.End(h), q], L.C{32n}, L.V{1n}, [L.F{L.P{L.C{32n}, L.P{L.C{12n}, L.V{0n}}}, L.V{1n}}], (few(Tu.Most(x), Tu.End(h), Tu.end.max(x, h, live)), Unit{}), {==}), i, c, ls, {==},
+        size.then(r => Ts.Finds(x, a, h, None{}, r), x, fine, h, live, v, fv, w, holds, q, L.le([Tu.End(h), q], [L.F{L.P{L.C{32n}, L.P{L.C{12n}, L.V{0n}}}, L.V{1n}}], L.C{32n}, L.V{1n}, (few(Tu.Most(x), Tu.End(h), Tu.end.max(x, h, live)), {==})), i, c, ls, {==},
           (%Equal.sym(Maybe<&2, Fl.Val>, Fl.Val.size(v), None{}, no) : Ts.Finds(x, a, h, None{}, Tk.Run(x, 1n+q, Sized.rest(i, c), Nt.Wds.snoc(ls, Ts.Size.wd(_)), h));
             Tk.one(r => Ts.Finds(x, a, h, None{}, r), x, 1n+q, True{}, Nt.Test.nil{}, Rt.L(i), Tu.None.code(), c, Nt.Wds.snoc(ls, Nt.Wd.nil{}), h, Nt.Wd.nil{}, Tk.loc(h, i, Nt.Wds.snoc(ls, Nt.Wd.nil{}), Nt.Wd.nil{}, l), {==}, Tu.none.run(x, 1n+q, a, Nt.Wds.snoc(ls, Nt.Wd.nil{}), h, live, None{}, {==})))))
     case Inr{Tuple{+ds, Tuple{+f, Tuple{+p, Tuple{+s, Tuple{+k, Tuple{+uw, Tuple{+ew, Tuple{+sh, Tuple{+es1, Tuple{+t, op}}}}}}}}}}}:

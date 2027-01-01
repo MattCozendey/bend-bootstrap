@@ -8,7 +8,7 @@ import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
-import ../../Runtime/proofs/gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./rel.bend as Re
 import ./sim_spec.bend as Ss
 import ./sim_round.bend as Rd
@@ -289,7 +289,7 @@ def frame.sum(+x: Gc.Tree, +y: Gc.Tree, +l: Nat, +w: Nat, +f: Nat, c: {Gc.Tree.c
   %Equal.sym(Nat, Gc.Tree.count(y), l, c) : {Nat.add(2n+_, Nat.add(Gc.Tree.words(x), Gc.Tree.words(y))) == 4n+Nat.add(Nat.add(l, w), f) : Nat}
   %Equal.sym(Nat, Gc.Tree.words(y), w, e) : {Nat.add(2n+l, Nat.add(Gc.Tree.words(x), _)) == 4n+Nat.add(Nat.add(l, w), f) : Nat}
   %Equal.sym(Nat, Gc.Tree.words(x), 2n+f, g) : {Nat.add(2n+l, Nat.add(_, w)) == 4n+Nat.add(Nat.add(l, w), f) : Nat}
-  L.ring([l, w, f], L.P{L.P{L.C{2n}, L.V{0n}}, L.P{L.P{L.C{2n}, L.V{2n}}, L.V{1n}}}, L.P{L.C{4n}, L.P{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}}, {==}, {==})
+  L.eq([l, w, f], [], L.P{L.P{L.C{2n}, L.V{0n}}, L.P{L.P{L.C{2n}, L.V{2n}}, L.V{1n}}}, L.P{L.C{4n}, L.P{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}}, {==})
 
 # LAW: the frames of a run have the words that Flow counts, and the bottom frame has two more
 def frames(fs: List<&2, Fl.Frame>, +h: Ss.T(Re.Frames.are_good(fs))) -> {Gc.Tree.words(Re.Frames.tree(fs)) == 2n+Fs.Frames.words(fs) : Nat}:
@@ -307,16 +307,16 @@ def frames(fs: List<&2, Fl.Frame>, +h: Ss.T(Re.Frames.are_good(fs))) -> {Gc.Tree
 def two(+x: Gc.Tree, +y: Gc.Tree, +w: Nat, +f: Nat, e: {Gc.Tree.words(x) == w : Nat}, g: {Gc.Tree.words(y) == 2n+f : Nat}) -> Gc.Le(Gc.Tree.words(Re.Pair.trees(x, y)), 2n+Nat.add(w, f)):
   %Equal.sym(Nat, Gc.Tree.words(x), w, e) : Gc.Le(Nat.add(_, Nat.add(Gc.Tree.words(y), 0n)), 2n+Nat.add(w, f))
   %Equal.sym(Nat, Gc.Tree.words(y), 2n+f, g) : Gc.Le(Nat.add(w, Nat.add(_, 0n)), 2n+Nat.add(w, f))
-  L.lin([w, f], L.P{L.V{0n}, L.P{L.P{L.C{2n}, L.V{1n}}, L.C{0n}}}, L.P{L.C{2n}, L.P{L.V{0n}, L.V{1n}}}, Nil{}, Unit{}, {==})
+  L.le([w, f], Nil{}, L.P{L.V{0n}, L.P{L.P{L.C{2n}, L.V{1n}}, L.C{0n}}}, L.P{L.C{2n}, L.P{L.V{0n}, L.V{1n}}}, {==})
 
 def three(+x: Gc.Tree, +y: Gc.Tree, +z: Gc.Tree, +w: Nat, +v: Nat, +f: Nat, e: {Gc.Tree.words(x) == w : Nat}, e2: {Gc.Tree.words(y) == v : Nat}, g: Gc.Le(Gc.Tree.words(z), 2n+f)) -> Gc.Le(Gc.Tree.words(Gc.Tree.con{x, Gc.Tree.con{y, z}}), 2n+Nat.add(Nat.add(w, v), f)):
   %Equal.sym(Nat, Gc.Tree.words(x), w, e) : Gc.Le(Nat.add(_, Nat.add(Gc.Tree.words(y), Gc.Tree.words(z))), 2n+Nat.add(Nat.add(w, v), f))
   %Equal.sym(Nat, Gc.Tree.words(y), v, e2) : Gc.Le(Nat.add(w, Nat.add(_, Gc.Tree.words(z))), 2n+Nat.add(Nat.add(w, v), f))
-  L.lin([w, v, Gc.Tree.words(z), f], L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.P{L.C{2n}, L.P{L.P{L.V{0n}, L.V{1n}}, L.V{3n}}}, [L.F{L.V{2n}, L.P{L.C{2n}, L.V{3n}}}], (g, Unit{}), {==})
+  L.le([w, v, Gc.Tree.words(z), f], [L.F{L.V{2n}, L.P{L.C{2n}, L.V{3n}}}], L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.P{L.C{2n}, L.P{L.P{L.V{0n}, L.V{1n}}, L.V{3n}}}, (g, {==}))
 
 def one(+y: Gc.Tree, +f: Nat, g: {Gc.Tree.words(y) == 2n+f : Nat}) -> Gc.Le(Gc.Tree.words(Gc.Tree.con{y, Gc.Tree.nil{}}), 2n+f):
   %Equal.sym(Nat, Gc.Tree.words(y), 2n+f, g) : Gc.Le(Nat.add(_, 0n), 2n+f)
-  L.lin([f], L.P{L.P{L.C{2n}, L.V{0n}}, L.C{0n}}, L.P{L.C{2n}, L.V{0n}}, Nil{}, Unit{}, {==})
+  L.le([f], Nil{}, L.P{L.P{L.C{2n}, L.V{0n}}, L.C{0n}}, L.P{L.C{2n}, L.V{0n}}, {==})
 
 def flag(d: Bool, +y: Gc.Tree, +f: Nat, g: {Gc.Tree.words(y) == 2n+f : Nat}) -> Gc.Le(Gc.Tree.words(Re.Flag.trees(d, y)), 2n+f):
   match d:
@@ -393,7 +393,7 @@ def append(vs: Fl.Val, +z: Gc.Tree, +h: Ss.T(Re.Val.is_good(vs, Re.Place.held{})
 
 def run.sum(+a: Nat, +w: Nat, +b: Nat, +f: Nat, e: {a == Nat.add(w, b) : Nat}, g: Gc.Le(b, 2n+f)) -> Gc.Le(a, 2n+Nat.add(w, f)):
   %Equal.sym(Nat, a, Nat.add(w, b), e) : Gc.Le(_, 2n+Nat.add(w, f))
-  L.lin([w, b, f], L.P{L.V{0n}, L.V{1n}}, L.P{L.C{2n}, L.P{L.V{0n}, L.V{2n}}}, [L.F{L.V{1n}, L.P{L.C{2n}, L.V{2n}}}], (g, Unit{}), {==})
+  L.le([w, b, f], [L.F{L.V{1n}, L.P{L.C{2n}, L.V{2n}}}], L.P{L.V{0n}, L.V{1n}}, L.P{L.C{2n}, L.P{L.V{0n}, L.V{2n}}}, (g, {==}))
 
 def run(+f: Nt.Fn, +vs: Fl.Val, +fs: List<&2, Fl.Frame>, +good: Ss.T(Ss.Call.is_good(Ss.Call.block{f, Fl.Way.run{}, vs, fs}))) -> Gc.Le(Rd.Call.words(Ss.Call.block{f, Fl.Way.run{}, vs, fs}), 2n+Nat.add(Fs.Val.words(vs, True{}), Fs.Frames.words(fs))):
   +z = {Gc.Tree.con{Re.Frames.tree(fs), Gc.Tree.nil{}} : Gc.Tree}
@@ -511,7 +511,7 @@ def app.of(m1: Maybe<&2, Fl.Val>, m2: Maybe<&2, Fl.Val>, +d0: Bool, +fs: List<&2
       K.none.some(Ss.Call, Gc.Le(Rd.Call.words(d), 2n+Nat.add(Nat.add(0n, Fs.Maybe.words(m0, False{})), Fs.Frames.words(fs))), d, e)
 
 def min.less(+a: Nat, +b: Nat, +w: Nat, +f: Nat, h: Gc.Le(w, 2n+Nat.add(0n, f))) -> Gc.Le(w, 2n+Nat.add(Nat.add(a, b), f)):
-  L.lin([a, b, w, f], L.V{2n}, L.P{L.C{2n}, L.P{L.P{L.V{0n}, L.V{1n}}, L.V{3n}}}, [L.F{L.V{2n}, L.P{L.C{2n}, L.P{L.C{0n}, L.V{3n}}}}], (h, Unit{}), {==})
+  L.le([a, b, w, f], [L.F{L.V{2n}, L.P{L.C{2n}, L.P{L.C{0n}, L.V{3n}}}}], L.V{2n}, L.P{L.C{2n}, L.P{L.P{L.V{0n}, L.V{1n}}, L.V{3n}}}, (h, {==}))
 
 def min.lab(+u: Fl.Val, +v: Fl.Val, +fs: List<&2, Fl.Frame>, +d: Ss.Call, +j: List<&2, Word(8n)>, +e: {Some{Ss.Give.call(Fl.Val.lab{j}, fs)} == Some{d} : Maybe<&2, Ss.Call>}, +good: Ss.T(Ss.Call.is_good(d))) -> Gc.Le(Rd.Call.words(d), 2n+Nat.add(Nat.add(Fs.Val.words(u, False{}), Fs.Val.words(v, False{})), Fs.Frames.words(fs))):
   %K.some.inj(Ss.Call, Ss.Give.call(Fl.Val.lab{j}, fs), d, e) : Gc.Le(Rd.Call.words(_), 2n+Nat.add(Nat.add(Fs.Val.words(u, False{}), Fs.Val.words(v, False{})), Fs.Frames.words(fs)))

@@ -6,16 +6,13 @@ import ../../../../Shared/proofs/kit.bend as K
 import ../../../Native/impl.bend as Nt
 import ../../../Select/impl.bend as Sl
 import ../../Emit/impl.bend as Em
-import ../../../Naive/proofs/lin.bend as Li
+import ../../../../Shared/proofs/lin.bend as L
 import ../../../Flat/proofs/bytes.bend as By
 import ./bytes_env.bend as En
 import ./bytes_piece.bend as Pi
 import ./bytes_ins.bend as In
 import ./bytes_fits.bend as Fi
 import ./bytes_step.bend as St
-
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
 
 # no local more
 def max.same(l: Nat) -> {Nat.max(l, Nat.max(l, 0n)) == Nat.max(l, 0n) : Nat}:
@@ -204,5 +201,5 @@ def least(+z: Fi.Cls, +late: Bool, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +s: Na
   Fi.gen.up(Sl.Gen{Nt.Ins.call{Sl.Rt.min(), [a, b], Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{l}, Sl.Exp.any(), Sl.Ins.stuck(), Sl.Ins.give(Nt.Exp.loc{l}, k)}}, 0n}, z, l, t, w, p, s, Nat.add(Nat.add(Nat.add(6n, Nat.mul(2n, Fi.Cls.r(z))), Nat.add(By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), Nat.add(na, nb))), Nat.add(Nat.add(17n, Nat.add(Nat.mul(2n, By.Late(False{}, Fi.Cls.r(z), Fi.Cls.o(z))), Nat.add(Nat.mul(2n, 1n+Fi.Cls.r(z)), Nat.mul(2n, nk)))), s)), Nat.add(Nat.add(Nat.add(25n, Nat.mul(4n, Fi.Cls.r(z))), Nat.add(By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), Nat.add(Nat.mul(2n, nk), Nat.add(na, nb)))), s),
     St.pre.fits(Sl.Gen{Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{l}, Sl.Exp.any(), Sl.Ins.stuck(), Sl.Ins.give(Nt.Exp.loc{l}, k)}, 0n}, St.Pre.least{a, b}, 0n, z, l, 1n+l, t, w, p, 0n, s, Nat.add(Nat.add(6n, Nat.mul(2n, Fi.Cls.r(z))), Nat.add(By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), Nat.add(na, nb))), Nat.add(Nat.add(17n, Nat.add(Nat.mul(2n, By.Late(False{}, Fi.Cls.r(z), Fi.Cls.o(z))), Nat.add(Nat.mul(2n, 1n+Fi.Cls.r(z)), Nat.mul(2n, nk)))), s),
       found(z, False{}, 1n+l, t, w, 0n, s, Nt.Exp.loc{l}, k, 1n+Fi.Cls.r(z), nk, ({==}, K.le.of_zero(Nat.mul(24n, 1n+l))), En.near.loc(l, Fi.Cls.r(z)), En.near.up(k, nk, l, 1n+l, Fi.Cls.r(z), K.le.succ(l, l, K.le.refl(l)), hk)),
-      Li.lin([l], Nil{}, Li.Ex.add{Li.Ex.k{0n}, Li.Ex.mul{32n, Li.Ex.v{0n}}}, Li.Ex.mul{32n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, {==}, {==}), i => {==}, i => St.step.least(z, late, l, t, w, p, a, b, na, nb, cs, ha, hb, i)),
-    Li.lin([Fi.Cls.r(z), By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), na, nb, nk, s, By.Late(False{}, Fi.Cls.r(z), Fi.Cls.o(z))], [Li.Hy{2n, Li.Ex.v{6n}, Li.Ex.k{0n}}], Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{6n}, Li.Ex.mul{2n, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{17n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{6n}}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, Li.Ex.mul{2n, Li.Ex.v{4n}}}}}, Li.Ex.v{5n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{25n}, Li.Ex.mul{4n, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}}}}, Li.Ex.v{5n}}, {==}, ({==}, {==})))
+      L.le([l], Nil{}, L.P{L.C{0n}, L.M{32n, L.V{0n}}}, L.M{32n, L.P{L.C{1n}, L.V{0n}}}, {==}), i => {==}, i => St.step.least(z, late, l, t, w, p, a, b, na, nb, cs, ha, hb, i)),
+    L.le([Fi.Cls.r(z), By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), na, nb, nk, s, By.Late(False{}, Fi.Cls.r(z), Fi.Cls.o(z))], [L.W{2n, L.V{6n}, L.C{0n}}], L.P{L.P{L.P{L.C{6n}, L.M{2n, L.V{0n}}}, L.P{L.V{1n}, L.P{L.V{2n}, L.V{3n}}}}, L.P{L.P{L.C{17n}, L.P{L.M{2n, L.V{6n}}, L.P{L.M{2n, L.P{L.C{1n}, L.V{0n}}}, L.M{2n, L.V{4n}}}}}, L.V{5n}}}, L.P{L.P{L.P{L.C{25n}, L.M{4n, L.V{0n}}}, L.P{L.V{1n}, L.P{L.M{2n, L.V{4n}}, L.P{L.V{2n}, L.V{3n}}}}}, L.V{5n}}, ({==}, {==})))

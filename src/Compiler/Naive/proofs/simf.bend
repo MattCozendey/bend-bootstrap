@@ -21,7 +21,7 @@ import ./state.bend as S
 import ./peak.bend as Pk
 import ./bound.bend as Bd
 import ./words.bend as Wd
-import ./lin.bend as Li
+import ../../../Shared/proofs/lin.bend as L
 import ./size.bend as Sz
 import ./state3.bend as S3
 import ./sima.bend as Sa
@@ -108,7 +108,7 @@ def ev.let0(b: Bool, +v: Bk.Term, +f: Bk.Term, +ds: List<&2, Bk.Def>, +kf: List<
       S3.go.x(ds, kf, S.Cf.ev{Bk.Term.Let{Bk.Quan.Q0{}, v, f}, es, fs}, S.Cf.ev{f, e2, fs}, {==}, (({==}, Rw.raw.wf(v, ds, es, hs), hs), hf),
         let0.t(S.xo(Nv.Sigs.of(ds), v, es), S.xo(Nv.Sigs.of(ds), f, e2), Gh.val(Nv.Sigs.of(ds), g), Gh.val(Nv.Sigs.of(ds), es), Nv.Book.code(ds), S.kfs(Nv.Sigs.of(ds), fs, kf), h, B,
           c => Pk.kb.mono(Nv.Book.code(ds), Rk.RS(ds, v, es, Con{Cd.Frame{c, EE}, S.kfs(Nv.Sigs.of(ds), fs, kf)}), Cd.Step.ret(Gh.val(Nv.Sigs.of(ds), g), Con{Cd.Frame{c, EE}, S.kfs(Nv.Sigs.of(ds), fs, kf)}), Rk.RB(v, es, Con{Cd.Frame{c, EE}, S.kfs(Nv.Sigs.of(ds), fs, kf)}), B,
-            Bd.under(fs, ds, kf, Sz.sz(v0), Wd.ew(EE), Bk.Term.Let{Bk.Quan.Q0{}, v0, f1}, hf, Li.lin([Wd.ew(EE), Sz.sz(v0), Sz.sz(f1)], [Li.Hy{1n, Li.Ex.mul{2n, Li.Ex.v{0n}}, Li.Ex.mul{5n, Li.Ex.v{2n}}}], Li.Ex.add{Li.Ex.mul{5n, Li.Ex.v{1n}}, Li.Ex.mul{2n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}}}, Li.Ex.mul{5n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, {==}, (Bd.let.b(True{}, f, es, Nv.Sigs.of(ds), Wd.env(es, ds, Nv.Sigs.of(ds), hs)), {==}))), Rk.raw.k(v, ds, es, Con{Cd.Frame{c, EE}, S.kfs(Nv.Sigs.of(ds), fs, kf)}, hs))), let0.rv(v, f, ds, kf, es, fs, hs, hf))
+            Bd.under(fs, ds, kf, Sz.sz(v0), Wd.ew(EE), Bk.Term.Let{Bk.Quan.Q0{}, v0, f1}, hf, L.le([Wd.ew(EE), Sz.sz(v0), Sz.sz(f1)], [L.F{L.M{2n, L.V{0n}}, L.M{5n, L.V{2n}}}], L.P{L.M{5n, L.V{1n}}, L.M{2n, L.P{L.C{2n}, L.V{0n}}}}, L.M{5n, L.P{L.C{1n}, L.P{L.V{1n}, L.V{2n}}}}, (Bd.let.b(True{}, f, es, Nv.Sigs.of(ds), Wd.env(es, ds, Nv.Sigs.of(ds), hs)), {==}))), Rk.raw.k(v, ds, es, Con{Cd.Frame{c, EE}, S.kfs(Nv.Sigs.of(ds), fs, kf)}, hs))), let0.rv(v, f, ds, kf, es, fs, hs, hf))
     case False{}:
       +g = Rw.RAW(ds, v, es)
       +e2 = {Gh.G.con{True{}, g, es} : Gh.G}
@@ -178,7 +178,7 @@ def tup.k1(+q: Bk.Quan, oa: Nv.Out, ob: Nv.Out, +vs: Cd.Val, +kd: List<&2, Cd.De
 
 # a constant pair
 def tup.lit(+q: Bk.Quan, oa: Nv.Out, ob: Nv.Out, +vs: Cd.Val, +kd: List<&2, Cd.Def>, +fs: List<&2, Cd.Frame>, +x: Cd.Val, -v: Cd.Val, +B: Nat, h: {Nv.Tup.const(q, Nv.Code.const(N.rw(oa)), Nv.Code.const(N.rw(ob))) == Some{x} : Maybe<&2, Cd.Val>},
-  hc: K.P2({v == x : Cd.Val}, Li.Le(Nat.add(Nat.mul(5n, Co.dsz(x)), Nat.mul(2n, Bd.Fw(fs))), B))) -> Pk.KB(kd, ST(Nv.Tup.out(q, oa, ob), vs, fs), Cd.Step.ret(v, fs), B):
+  hc: K.P2({v == x : Cd.Val}, L.Le(Nat.add(Nat.mul(5n, Co.dsz(x)), Nat.mul(2n, Bd.Fw(fs))), B))) -> Pk.KB(kd, ST(Nv.Tup.out(q, oa, ob), vs, fs), Cd.Step.ret(v, fs), B):
   match oa ob:
     case Nv.Out{+sa, +ca, +ra, _, _} Nv.Out{+sb, +cb, +rb, _, _}:
       %Equal.sym(Maybe<&2, Cd.Val>, Nv.Tup.const(q, Nv.Code.const(ra), Nv.Code.const(rb)), Some{x}, h) : Pk.KB(kd, ST(Nv.Tup.out.of(_, q, sa, ca, ra, sb, cb, rb), vs, fs), Cd.Step.ret(v, fs), B)

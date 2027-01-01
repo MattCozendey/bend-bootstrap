@@ -7,7 +7,7 @@ import ../../../../../Shared/proofs/numop.bend as Q
 import ../../../../../Shared/proofs/word.bend as W
 import ../../../Shader/proofs/meaning.bend as Me
 import ../operand.bend as O
-import ./linear.bend as Li
+import ../../../../../Shared/proofs/lin.bend as L
 import ./group.bend as Gr
 import ./digits.bend as Dg
 import ./nearest.bend as Ne
@@ -143,7 +143,7 @@ def fill.one(n: Nat, w: Word(n)) -> Same(n, Fill(1n, n, w), w):
 # The count
 # ---------
 
-def any.yes(k: Nat, +j: Nat, +p: Nat, +n: Nat, +h: Dg.Top(k, n), l: Li.Le(1n+k, j), g: Li.Le(1n+k, p)) -> {Any(j, p, N.from(p, n)) == True{} : Bool}:
+def any.yes(k: Nat, +j: Nat, +p: Nat, +n: Nat, +h: Dg.Top(k, n), l: L.Le(1n+k, j), g: L.Le(1n+k, p)) -> {Any(j, p, N.from(p, n)) == True{} : Bool}:
   match k j p:
     case _ 0n _:
       K.ff({False{} == True{} : Bool}, l)
@@ -182,17 +182,17 @@ def count.zero(p: Nat) -> Same(p, I.Int.popcnt(p, Word.zero(p)), Word.zero(p)):
       %Equal.sym(Word(q), I.Int.popcnt(q, Word.zero(q)), Word.zero(q), count.zero(q)) : Same(1n+q, Word.shr.pad(q, _), Word.zero(1n+q))
       Q.pad1.zero(q)
 
-def fits.self(m: Nat, p: Nat, h: Li.Le(m, p)) -> {N.fits(p, m) == True{} : Bool}:
+def fits.self(m: Nat, p: Nat, h: L.Le(m, p)) -> {N.fits(p, m) == True{} : Bool}:
   match m p:
     case 0n +p:
       N.eq.fits(p, 0n, N.to.zero(p))
     case 1n+_ 0n:
       K.ff({N.fits(0n, m) == True{} : Bool}, h)
     case 1n++m 1n++p:
-      N.fits.le(1n+p, 1n+m, 1n+Nat.double(m), Li.le([m], [], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.a{Li.E.k{1n}, Li.E.d{Li.E.v{0n}}}, Unit{}, {==}), Q.fits.bit(True{}, m, p, fits.self(m, p, h)))
+      N.fits.le(1n+p, 1n+m, 1n+Nat.double(m), L.le([m], [], L.P{L.C{1n}, L.V{0n}}, L.P{L.C{1n}, L.T{L.V{0n}}}, {==}), Q.fits.bit(True{}, m, p, fits.self(m, p, h)))
 
 # the bits of the word n that are 1 when each bit has those after it
-def count(k: Nat, +j: Nat, +p: Nat, +n: Nat, +h: Dg.Top(k, n), +l: Li.Le(1n+k, j), +g: Li.Le(1n+k, p)) -> Same(p, I.Int.popcnt(p, Fill(j, p, N.from(p, n))), N.from(p, 1n+k)):
+def count(k: Nat, +j: Nat, +p: Nat, +n: Nat, +h: Dg.Top(k, n), +l: L.Le(1n+k, j), +g: L.Le(1n+k, p)) -> Same(p, I.Int.popcnt(p, Fill(j, p, N.from(p, n))), N.from(p, 1n+k)):
   match k p:
     case _ 0n:
       K.ff(Same(0n, I.Int.popcnt(0n, Fill(j, 0n, N.from(0n, n))), N.from(0n, 1n+k)), g)
@@ -206,7 +206,7 @@ def count(k: Nat, +j: Nat, +p: Nat, +n: Nat, +h: Dg.Top(k, n), +l: Li.Le(1n+k, j
       %Equal.sym(Word(1n+q), N.from(1n+q, n), WCon{Q.odd(n), N.from(q, Q.half(n))}, Q.from.half(n, q)) : Same(1n+q, I.Int.popcnt(1n+q, Fill(j, 1n+q, _)), N.from(1n+q, 2n+m))
       %Q.from.half(n, q) : Same(1n+q, I.Int.popcnt.if(q, Any(j, 1n+q, _), I.Int.popcnt(q, Fill(j, q, N.from(q, Q.half(n))))), N.from(1n+q, 2n+m))
       %Equal.sym(Bool, Any(j, 1n+q, N.from(1n+q, n)), True{}, any.yes(1n+m, j, 1n+q, n, h, l, g)) : Same(1n+q, I.Int.popcnt.if(q, _, I.Int.popcnt(q, Fill(j, q, N.from(q, Q.half(n))))), N.from(1n+q, 2n+m))
-      %Equal.sym(Word(q), I.Int.popcnt(q, Fill(j, q, N.from(q, Q.half(n)))), N.from(q, 1n+m), count(m, j, q, Q.half(n), h, Li.le([m, j], [Li.Two{Li.E.a{Li.E.k{2n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}, (l, Unit{}), {==}), g)) : Same(1n+q, Word.inc(1n+q, Word.shr.pad(q, _)), N.from(1n+q, 2n+m))
+      %Equal.sym(Word(q), I.Int.popcnt(q, Fill(j, q, N.from(q, Q.half(n)))), N.from(q, 1n+m), count(m, j, q, Q.half(n), h, L.le([m, j], [L.F{L.P{L.C{2n}, L.V{0n}}, L.V{1n}}], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, (l, {==})), g)) : Same(1n+q, Word.inc(1n+q, Word.shr.pad(q, _)), N.from(1n+q, 2n+m))
       %Equal.sym(Word(1n+q), Word.shr.pad(q, N.from(q, 1n+m)), N.from(1n+q, 1n+m), Q.pad1(1n+m, q, fits.self(1n+m, q, g))) : Same(1n+q, Word.inc(1n+q, _), N.from(1n+q, 2n+m))
       {==}
 
@@ -234,6 +234,6 @@ def Len(x: U32) -> U32:
   Me.Ones(Smear(x))
 
 # FACT: a number of 1 + k digits needs 1 + k bits
-def len(+k: Nat, +n: Nat, h: Dg.Top(k, n), +l: Li.Le(1n+k, 32n)) -> {Len(Gr.U(n)) == Gr.U(1n+k) : U32}:
+def len(+k: Nat, +n: Nat, h: Dg.Top(k, n), +l: L.Le(1n+k, 32n)) -> {Len(Gr.U(n)) == Gr.U(1n+k) : U32}:
   %Equal.sym(U32, Smear(Gr.U(n)), U32{Fill(32n, 32n, N.from(32n, n))}, smear(N.from(32n, n))) : {Me.Ones(_) == Gr.U(1n+k) : U32}
   Equal.cong(Word(32n), U32, w => U32{w}, I.Int.popcnt(32n, Fill(32n, 32n, N.from(32n, n))), N.from(32n, 1n+k), count(k, 32n, 32n, n, h, l, l))

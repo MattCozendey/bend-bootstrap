@@ -5,7 +5,8 @@ import Base
 import ../../../Shared/shared.bend as Sd
 import ../../Code/impl.bend as Cd
 import ../../Naive/proofs/kit.bend as K
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/kit.bend as Kt
+import ../../../Shared/proofs/lin.bend as L
 import ./rel.bend as R
 
 # Facts
@@ -124,7 +125,7 @@ def lt.le(a: Nat, b: Nat, h: Lt(a, b)) -> Le(1n+a, b):
     case 1n+_ 0n:
       h
     case 0n 1n+q:
-      Li.le.zero(q)
+      Kt.le.of_zero(q)
     case 1n+p 1n+q:
       lt.le(p, q, h)
 
@@ -135,7 +136,7 @@ def lt.up(+a: Nat, +b: Nat, h: Lt(a, b)) -> Lt(a, 1n+b):
   lt.of(a, 1n+b, le.up(1n+a, b, lt.le(a, b, h)))
 
 def le.plus(+a: Nat, +b: Nat, +c: Nat, +d: Nat, h: Le(a, b), g: Le(c, d)) -> Le(Nat.add(a, c), Nat.add(b, d)):
-  Li.le.of(Nat.add(a, c), Nat.add(b, d), Li.d.add(a, b, c, d, Li.d.of(a, b, h), Li.d.of(c, d, g)))
+  L.le.sum(a, b, c, d, h, g)
 
 # a <= c + a
 def le.after(c: Nat, +a: Nat) -> Le(a, Nat.add(c, a)):

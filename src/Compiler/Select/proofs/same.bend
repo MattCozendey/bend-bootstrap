@@ -25,9 +25,6 @@ def nat(a: Nat, b: Nat, h: {Nat.is_eq(a, b) == True{} : Bool}) -> {a == b : Nat}
     case 1n++p 1n++q:
       Equal.cong(Nat, Nat, k => 1n+k, p, q, nat(p, q, h))
 
-def Name() -> Data:
-  List<&2, Word(8n)>
-
 def atom(a: Fl.Atom, b: Fl.Atom, +h: {Sl.Atom.same(a, b) == True{} : Bool}) -> {a == b : Fl.Atom}:
   match a b:
     case Fl.Atom.loc{+i1} Fl.Atom.loc{+i2}:

@@ -16,7 +16,8 @@ import ../../Naive/proofs/pick.bend as P
 import ../../Naive/proofs/nodes.bend as N
 import ../../Naive/proofs/mask.bend as Mk
 import ../../Naive/proofs/arity.bend as Ar
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/kit.bend as Kt
+import ../../../Shared/proofs/lin.bend as L
 import ../../Naive/proofs/ghost.bend as Gh
 import ../../Naive/proofs/sigs.bend as Sg
 import ../../Face/impl.bend as Fc
@@ -687,7 +688,7 @@ def lt.le(m: Nat, n: Nat, h: {Nat.is_lt(m, n) == True{} : Bool}) -> {Nat.is_le(1
     case +m0 0n:
       Ar.lt0({Nat.is_le(1n+m0, 0n) == True{} : Bool}, m0, h)
     case 0n 1n++q:
-      Li.le.zero(q)
+      Kt.le.of_zero(q)
     case 1n+p 1n+q:
       lt.le(p, q, h)
 

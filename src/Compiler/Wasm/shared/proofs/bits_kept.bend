@@ -2262,38 +2262,6 @@ def if(t: Maybe<&2, Sx.Wasm.Functype>, -then: List<&2, Sx.Wasm.Instr>, -else: Li
     case Con{Sx.Wasm.Value.extern{w}, r}:
       {==}
 
-def br_if.if(z: Bool, +l: U32, -k: List<&2, Sx.Wasm.Instr>, +lb: List<&2, Ex.Wasm.Label>, -rn: Nat, +st: List<&2, Sx.Wasm.Value>, -ls: List<&2, Sx.Wasm.Value>, -s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
-  {Ex.Wasm.step.br_if.if(z, l, k, lb, rn, st, ls, With(s, b)) == Step.with(Ex.Wasm.step.br_if.if(z, l, k, lb, rn, st, ls, s), b) : Ex.Wasm.Step}:
-  match z:
-    case True{}:
-      {==}
-    case False{}:
-      br(List.drop(&2, Ex.Wasm.Label, lb, U32.to_nat(l)), rn, st, ls, s, b)
-
-def br_if(+l: U32, -k: List<&2, Sx.Wasm.Instr>, +lb: List<&2, Ex.Wasm.Label>, -rn: Nat, st: List<&2, Sx.Wasm.Value>, -ls: List<&2, Sx.Wasm.Value>, -s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
-  {Ex.Wasm.step.br_if(l, k, lb, rn, st, ls, With(s, b)) == Step.with(Ex.Wasm.step.br_if(l, k, lb, rn, st, ls, s), b) : Ex.Wasm.Step}:
-  match st:
-    case Nil{}:
-      {==}
-    case Con{Sx.Wasm.Value.i32{c}, +r}:
-      br_if.if(U32.is_zero(c), l, k, lb, rn, r, ls, s, b)
-    case Con{Sx.Wasm.Value.i64{w}, r}:
-      {==}
-    case Con{Sx.Wasm.Value.f32{w}, r}:
-      {==}
-    case Con{Sx.Wasm.Value.f64{w}, r}:
-      {==}
-    case Con{Sx.Wasm.Value.v128{w}, r}:
-      {==}
-    case Con{Sx.Wasm.Value.null{w}, r}:
-      {==}
-    case Con{Sx.Wasm.Value.func{w}, r}:
-      {==}
-    case Con{Sx.Wasm.Value.exn{w}, r}:
-      {==}
-    case Con{Sx.Wasm.Value.extern{w}, r}:
-      {==}
-
 def called(tl: Bool, -f: Ex.Wasm.Frame, -g: Ex.Wasm.Frame, -s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
   {Ex.Wasm.step.called(tl, f, g, With(s, b)) == Step.with(Ex.Wasm.step.called(tl, f, g, s), b) : Ex.Wasm.Step}:
   match tl:

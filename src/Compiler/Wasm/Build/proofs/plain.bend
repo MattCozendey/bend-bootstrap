@@ -16,9 +16,8 @@ import ../../shared/proofs/access.bend as A
 import ../../../Face/impl.bend as Fc
 import ../../../Names/impl.bend as Nm
 import ../../../Naive/impl.bend as Nv
-import ../../../Naive/proofs/lin.bend as Li
+import ../../../../Shared/proofs/lin.bend as L
 import ../../../Native/impl.bend as Nt
-import ../../Emit/impl.bend as Em
 import ../../../Runtime/impl.bend as Rt
 import ../../../Runtime/proofs/gc_num.bend as Gn
 import ../../../Select/impl.bend as Sl
@@ -42,9 +41,7 @@ import ../../../Build/program.bend as Bp
 import ./status_code.bend as Sc
 import ./status_most.bend as Sm
 import ./status_objs.bend as So
-import ./status_sums.bend as Su
 import ./status.bend as Ss
-import ./walk_homes.bend as H
 import ./walk_step.bend as S
 import ./walk_ends.bend as E
 import ./walk_ok.bend as O
@@ -82,9 +79,7 @@ import ../../Flat/proofs/start.bend as Fst
 import ../../Flat/proofs/weight_def.bend as Wd
 import ../impl.bend as Bui
 import ../program.bend as Bup
-
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
+import ./status_sums.bend as Su
 
 # A program
 # ---------
@@ -148,7 +143,7 @@ def more.fit(b: Bool, +n: Nat, +e: Nat, +q: Nat, +he: {Nat.is_le(1n+e, 32n) == T
       +w = {K.lt.weak(n, R.Two(4n+e), W.fits.two(4n+e, n, (%e21 : {N.fits(_, n) == True{} : Bool}; Fo.few.bits(n, hn, eb)))) : {Nat.is_le(n, R.Two(4n+e)) == True{} : Bool}}
       +m = {(%Equal.sym(Nat, Nat.mul(16n, R.Two(e)), Q.times2(e, 16n), A.mul.times2(e, 16n)) : {Nat.is_le(n, _) == True{} : Bool}; w) : {Nat.is_le(n, Nat.mul(16n, R.Two(e))) == True{} : Bool}}
       +d = {Equal.trans(Nat, q, Lk.Pages.half(e), R.Two(e), eq, R.half.two(e, he)) : {q == R.Two(e) : Nat}}
-      Li.lin([n, q], [Li.Hy{9n, Li.Ex.v{0n}, Li.Ex.mul{16n, Li.Ex.v{1n}}}], Li.Ex.mul{9n, Li.Ex.v{0n}}, Li.Ex.mul{144n, Li.Ex.v{1n}}, {==}, ((%Equal.sym(Nat, q, R.Two(e), d) : {Nat.is_le(n, Nat.mul(16n, _)) == True{} : Bool}; m), {==}))
+      L.le([n, q], [L.W{9n, L.V{0n}, L.M{16n, L.V{1n}}}], L.M{9n, L.V{0n}}, L.M{144n, L.V{1n}}, ((%Equal.sym(Nat, q, R.Two(e), d) : {Nat.is_le(n, Nat.mul(16n, _)) == True{} : Bool}; m), {==}))
     case False{}:
       K.le.of_zero(Nat.mul(144n, q))
 

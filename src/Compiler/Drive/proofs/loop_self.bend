@@ -9,7 +9,7 @@ import ../../Names/impl.bend as Nm
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Naive/spec.bend as Sp
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as L
 import ../../Naive/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
@@ -264,7 +264,7 @@ def kinds.on(ks: Dr.Kinds(), ss: List<&2, Dr.Sym>, +as: List<&2, Fl.Atom>, +us: 
 # K held the list of the arguments, as the only value of an environment too
 def held.one(+x: R.Cx, +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, m: R.Held(x, n, 2n, R.Hands(xs, gs))) -> R.Held(x, n, 4n, R.Gives(Sy.one(xs), gs)):
   Wo.held.by(x, n, 2n, R.Hands(xs, gs), 4n, R.Gives(Sy.one(xs), gs), m,
-    Li.lin([Wo.all(Sy.one(xs)), Wo.one(xs), Sp.Frames.words(gs)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}], Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}, Li.Ex.k{2n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.k{4n}}, {==}, (Wo.all.one(xs), {==})))
+    L.le([Wo.all(Sy.one(xs)), Wo.one(xs), Sp.Frames.words(gs)], [L.F{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}], L.P{L.P{L.V{0n}, L.V{2n}}, L.C{2n}}, L.P{L.P{L.V{1n}, L.V{2n}}, L.C{4n}}, (Wo.all.one(xs), {==})))
 
 # K calls the def k with vs, which are the values us of the kinds ks: the block that knows this
 # starts there

@@ -11,7 +11,7 @@ import ../../Flow/impl.bend as Fl
 import ../impl.bend as Sl
 import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
-import ../../Runtime/proofs/gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./rel.bend as Re
 import ./sim_spec.bend as Ss
 import ./sim_heap.bend as Sh
@@ -143,7 +143,7 @@ def ws.eq(+ws: List<&2, Nt.Wd>, +w: Nt.Wd, +m: List<&2, Nt.Wd>, +t: List<&2, Nt.
 def regs.less(r: Gc.Regs, +a: Nat, +c: Nat, +le: Gc.Le(a, c), room: Gc.Regs.room(r, c)) -> Gc.Regs.room(r, a):
   match r:
     case Gc.Regs{+hp, +lim, _, _, _, _, _, _}:
-      L.lin([a, c, hp, lim], L.P{L.V{0n}, L.V{2n}}, L.V{3n}, [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.V{1n}, L.V{2n}}, L.V{3n}}], (le, (room, Unit{})), {==})
+      L.le([a, c, hp, lim], [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.V{1n}, L.V{2n}}, L.V{3n}}], L.P{L.V{0n}, L.V{2n}}, L.V{3n}, (le, (room, {==})))
 
 def here.less(h: Ss.Here, +a: Nat, +c: Nat, +le: Gc.Le(a, c), room: Ss.Here.room(h, c)) -> Ss.Here.room(h, a):
   match h:

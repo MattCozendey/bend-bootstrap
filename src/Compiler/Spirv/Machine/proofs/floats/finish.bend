@@ -7,7 +7,7 @@ import ../../../../../Shared/proofs/numop.bend as Q
 import ../../../../../Shared/proofs/word.bend as W
 import ../../../../../Shared/proofs/double.bend as D
 import ../../../../../Shared/proofs/divide.bend as Dv
-import ./linear.bend as Li
+import ../../../../../Shared/proofs/lin.bend as L
 import ./group.bend as Gr
 import ./digits.bend as Dg
 import ./nearest.bend as Ne
@@ -118,8 +118,8 @@ def more(b: Bool, +k: Nat) -> {Bool.pick(Word(25n), b, Word.inc(25n, N.from(25n,
     case False{}:
       {==}
 
-def double.le(+k: Nat) -> Li.Le(k, Nat.double(k)):
-  Li.le([k], [], Li.E.v{0n}, Li.E.d{Li.E.v{0n}}, Unit{}, {==})
+def double.le(+k: Nat) -> L.Le(k, Nat.double(k)):
+  L.le([k], [], L.V{0n}, L.T{L.V{0n}}, {==})
 
 def one.fits(b: Bool, +k: Nat, +h: Ne.Fits(24n, k)) -> Ne.Fits(25n, Nat.add(One(b), k)):
   match b:
@@ -168,9 +168,9 @@ def normal(+s: Bool, +t: Nat, +b: Nat, +c: Nat, +h: Ne.Fits(26n, t), +hc: {65410
   %Equal.sym(U32, 65410, Gr.U(c), hc) : {Final(s, t, Gr.U(Nat.add(b, c)), Bool.pick(U32, U32.is_lt(Gr.U(Nat.add(b, c)), _), _, Gr.U(Nat.add(b, c)))) == Done(s, b, t) : Bits()}
   %Equal.sym(Bool, U32.is_lt(Gr.U(Nat.add(b, c)), Gr.U(c)), False{}, Nu.lt.no(Nat.add(b, c), c, f, N.fits.le(32n, c, Nat.add(b, c), Dv.le.right(b, c), f), Dv.le.right(b, c))) :
     {Final(s, t, Gr.U(Nat.add(b, c)), Bool.pick(U32, _, Gr.U(c), Gr.U(Nat.add(b, c)))) == Done(s, b, t) : Bits()}
-  %(Gr.eq([b, c], [], Gr.G.k{0}, Gr.G.s{Gr.G.n{Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}, Gr.G.n{Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}}, {==})) : {Fl.Float.round.up(23n, 8n, s, Fl.Float.shr_jam(U32.to_nat(U32.min(_, 26)), 26n, N.from(26n, t)), U32.sub(Gr.U(Nat.add(b, c)), 65410)) == Done(s, b, t) : Bits()}
+  %(Gr.eq([b, c], [], Gr.G.k{0}, Gr.G.s{Gr.G.n{L.P{L.V{0n}, L.V{1n}}}, Gr.G.n{L.P{L.V{0n}, L.V{1n}}}}, {==})) : {Fl.Float.round.up(23n, 8n, s, Fl.Float.shr_jam(U32.to_nat(U32.min(_, 26)), 26n, N.from(26n, t)), U32.sub(Gr.U(Nat.add(b, c)), 65410)) == Done(s, b, t) : Bits()}
   %Equal.sym(U32, 65410, Gr.U(c), hc) : {Fl.Float.round.up(23n, 8n, s, N.from(26n, t), U32.sub(Gr.U(Nat.add(b, c)), _)) == Done(s, b, t) : Bits()}
-  %(Gr.eq([b, c], [], Gr.G.n{Li.E.v{0n}}, Gr.G.s{Gr.G.n{Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}, Gr.G.n{Li.E.v{1n}}}, {==})) : {Fl.Float.round.up(23n, 8n, s, N.from(26n, t), _) == Done(s, b, t) : Bits()}
+  %(Gr.eq([b, c], [], Gr.G.n{L.V{0n}}, Gr.G.s{Gr.G.n{L.P{L.V{0n}, L.V{1n}}}, Gr.G.n{L.V{1n}}}, {==})) : {Fl.Float.round.up(23n, 8n, s, N.from(26n, t), _) == Done(s, b, t) : Bits()}
   up(s, b, t, h)
 
 def min26.if(b: Bool, +d: Nat, +f: Nu.Fits(d)) -> {U32.to_nat(Bool.pick(U32, b, Gr.U(d), 26)) == Bool.pick(Nat, b, d, 26n) : Nat}:
@@ -185,15 +185,15 @@ def min26(+d: Nat, +f: Nu.Fits(d)) -> {U32.to_nat(U32.min(Gr.U(d), 26)) == Bool.
   min26.if(Nat.is_lt(d, 26n), d, f)
 
 # the last d digits are lost
-def less(+s: Bool, +t: Nat, +x: Nat, +d: Nat, +c: Nat, +h: Ne.Fits(26n, t), +hc: {65410 == Gr.U(c) : U32}, +fc: Nu.Fits(c), +e: {Nat.add(d, x) == c : Nat}, +l: Li.Le(1n, d)) ->
+def less(+s: Bool, +t: Nat, +x: Nat, +d: Nat, +c: Nat, +h: Ne.Fits(26n, t), +hc: {65410 == Gr.U(c) : U32}, +fc: Nu.Fits(c), +e: {Nat.add(d, x) == c : Nat}, +l: L.Le(1n, d)) ->
   {Final(s, t, Gr.U(x), U32.max(Gr.U(x), 65410)) == Done(s, 0n, Dg.Lose(Bool.pick(Nat, Nat.is_lt(d, 26n), d, 26n), t)) : Bits()}:
   %Equal.sym(U32, 65410, Gr.U(c), hc) : {Final(s, t, Gr.U(x), Bool.pick(U32, U32.is_lt(Gr.U(x), _), _, Gr.U(x))) == Done(s, 0n, Dg.Lose(Bool.pick(Nat, Nat.is_lt(d, 26n), d, 26n), t)) : Bits()}
-  %Equal.sym(Bool, U32.is_lt(Gr.U(x), Gr.U(c)), True{}, Nu.lt.yes(x, c, N.fits.le(32n, x, c, Li.le([x, c, d], [Li.Two{Li.E.a{Li.E.v{2n}, Li.E.v{0n}}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.v{1n}, (Li.eq.le(Li.Ev(Li.E.a{Li.E.v{2n}, Li.E.v{0n}}, [x, c, d]), Li.Ev(Li.E.v{1n}, [x, c, d]), e), Unit{}), {==}), fc), fc, Li.le([x, c, d], [Li.Two{Li.E.a{Li.E.v{2n}, Li.E.v{0n}}, Li.E.v{1n}}, Li.Two{Li.E.k{1n}, Li.E.v{2n}}], Li.E.a{Li.E.k{1n}, Li.E.v{0n}}, Li.E.v{1n}, (Li.eq.le(Li.Ev(Li.E.a{Li.E.v{2n}, Li.E.v{0n}}, [x, c, d]), Li.Ev(Li.E.v{1n}, [x, c, d]), e), (l, Unit{})), {==}))) :
+  %Equal.sym(Bool, U32.is_lt(Gr.U(x), Gr.U(c)), True{}, Nu.lt.yes(x, c, N.fits.le(32n, x, c, L.le([x, c, d], [L.F{L.P{L.V{2n}, L.V{0n}}, L.V{1n}}], L.V{0n}, L.V{1n}, (L.eq.le(L.Ev(L.P{L.V{2n}, L.V{0n}}, [x, c, d]), L.Ev(L.V{1n}, [x, c, d]), e), {==})), fc), fc, L.le([x, c, d], [L.F{L.P{L.V{2n}, L.V{0n}}, L.V{1n}}, L.F{L.C{1n}, L.V{2n}}], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, (L.eq.le(L.Ev(L.P{L.V{2n}, L.V{0n}}, [x, c, d]), L.Ev(L.V{1n}, [x, c, d]), e), (l, {==}))))) :
     {Final(s, t, Gr.U(x), Bool.pick(U32, _, Gr.U(c), Gr.U(x))) == Done(s, 0n, Dg.Lose(Bool.pick(Nat, Nat.is_lt(d, 26n), d, 26n), t)) : Bits()}
   %e : {Fl.Float.round.up(23n, 8n, s, Fl.Float.shr_jam(U32.to_nat(U32.min(U32.sub(Gr.U(_), Gr.U(x)), 26)), 26n, N.from(26n, t)), U32.sub(Gr.U(c), 65410)) == Done(s, 0n, Dg.Lose(Bool.pick(Nat, Nat.is_lt(d, 26n), d, 26n), t)) : Bits()}
-  %(Gr.eq([d, x], [], Gr.G.n{Li.E.v{0n}}, Gr.G.s{Gr.G.n{Li.E.a{Li.E.v{0n}, Li.E.v{1n}}}, Gr.G.n{Li.E.v{1n}}}, {==})) : {Fl.Float.round.up(23n, 8n, s, Fl.Float.shr_jam(U32.to_nat(U32.min(_, 26)), 26n, N.from(26n, t)), U32.sub(Gr.U(c), 65410)) == Done(s, 0n, Dg.Lose(Bool.pick(Nat, Nat.is_lt(d, 26n), d, 26n), t)) : Bits()}
+  %(Gr.eq([d, x], [], Gr.G.n{L.V{0n}}, Gr.G.s{Gr.G.n{L.P{L.V{0n}, L.V{1n}}}, Gr.G.n{L.V{1n}}}, {==})) : {Fl.Float.round.up(23n, 8n, s, Fl.Float.shr_jam(U32.to_nat(U32.min(_, 26)), 26n, N.from(26n, t)), U32.sub(Gr.U(c), 65410)) == Done(s, 0n, Dg.Lose(Bool.pick(Nat, Nat.is_lt(d, 26n), d, 26n), t)) : Bits()}
   %hc : {Fl.Float.round.up(23n, 8n, s, Fl.Float.shr_jam(U32.to_nat(U32.min(Gr.U(d), 26)), 26n, N.from(26n, t)), U32.sub(_, 65410)) == Done(s, 0n, Dg.Lose(Bool.pick(Nat, Nat.is_lt(d, 26n), d, 26n), t)) : Bits()}
-  %Equal.sym(Nat, U32.to_nat(U32.min(Gr.U(d), 26)), Bool.pick(Nat, Nat.is_lt(d, 26n), d, 26n), min26(d, N.fits.le(32n, d, c, Li.le([d, c, x], [Li.Two{Li.E.a{Li.E.v{0n}, Li.E.v{2n}}, Li.E.v{1n}}], Li.E.v{0n}, Li.E.v{1n}, (Li.eq.le(Li.Ev(Li.E.a{Li.E.v{0n}, Li.E.v{2n}}, [d, c, x]), Li.Ev(Li.E.v{1n}, [d, c, x]), e), Unit{}), {==}), fc))) :
+  %Equal.sym(Nat, U32.to_nat(U32.min(Gr.U(d), 26)), Bool.pick(Nat, Nat.is_lt(d, 26n), d, 26n), min26(d, N.fits.le(32n, d, c, L.le([d, c, x], [L.F{L.P{L.V{0n}, L.V{2n}}, L.V{1n}}], L.V{0n}, L.V{1n}, (L.eq.le(L.Ev(L.P{L.V{0n}, L.V{2n}}, [d, c, x]), L.Ev(L.V{1n}, [d, c, x]), e), {==})), fc))) :
     {Fl.Float.round.up(23n, 8n, s, Fl.Float.shr_jam(_, 26n, N.from(26n, t)), 0) == Done(s, 0n, Dg.Lose(Bool.pick(Nat, Nat.is_lt(d, 26n), d, 26n), t)) : Bits()}
   %Equal.sym(Word(26n), Fl.Float.shr_jam(Bool.pick(Nat, Nat.is_lt(d, 26n), d, 26n), 26n, N.from(26n, t)), N.from(26n, Dg.Lose(Bool.pick(Nat, Nat.is_lt(d, 26n), d, 26n), t)), Ne.lose.word(Bool.pick(Nat, Nat.is_lt(d, 26n), d, 26n), 25n, t, h)) :
     {Fl.Float.round.up(23n, 8n, s, _, 0) == Done(s, 0n, Dg.Lose(Bool.pick(Nat, Nat.is_lt(d, 26n), d, 26n), t)) : Bits()}

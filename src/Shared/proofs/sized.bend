@@ -9,13 +9,6 @@ import ../shared.bend as Sd
 import ./kit.bend as K
 import ./word.bend as W
 
-def Le(-n: Nat, -m: Nat) -> Data:
-  {Nat.is_le(n, m) == True{} : Bool}
-
-# the low n bits of the m bits w
-def Cut(+m: Nat, +n: Nat, w: Word(m)) -> Word(n):
-  Sd.Word.resize(m, n, w)
-
 # Sizes
 # -----
 

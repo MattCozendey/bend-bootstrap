@@ -4,11 +4,10 @@
 import Base
 import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
-import ../../Select/impl.bend as Sl
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
-import ./gc_lin.bend as L
+import ../../../Shared/proofs/lin.bend as L
 import ./gc_mem.bend as M
 import ./gc_list.bend as Li
 import ./gc_does.bend as D
@@ -27,20 +26,17 @@ import ./arr_state.bend as As
 import ./arr_ops.bend as Ao
 import ./arr_heap.bend as Ah
 import ./arr_heal.bend as He
-import ./arr_copy.bend as Ac
-import ./gc_inv.bend as In
 import ./arr_mem.bend as Am
-import ./arr_marks.bend as Mk
-import ./arr_walk.bend as Wa
 import ./arr_sweep.bend as Sw
 import ./gc_kept.bend as Ke
 import ./gc_olds.bend as Gw
+import ./arr_copy.bend as Ac
+import ./gc_inv.bend as In
+import ./arr_marks.bend as Mk
+import ./arr_walk.bend as Wa
 
 # Words 0 and 4 of the memory of arrays
 # -------------------------------------
-
-def adr.at(+x: Nat) -> {Some{Nt.Wd.adr{x}} == Some{Nt.Wd.adr{x}} : Maybe<&2, Nt.Wd>}:
-  {==}
 
 def is.zero(w: Nt.Wd) -> Bool:
   match w:
@@ -144,10 +140,6 @@ def due(+f: Nt.Wd, +z: Nat, +some: Sp.Le(1n, z), +ds: List<&2, A.Blk>, +max: Nat
 def flat.eight(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, flat: A.Flat.is(f, ds, max)) -> Sp.Le(8n, A.Flat.end(f)):
   (_, (_, (_, (le, _)))) = flat
   K.le.trans(8n, A.Dir.end(ds), A.Flat.end(f), Am.end.low(ds), le)
-
-def flat.most(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, flat: A.Flat.is(f, ds, max)) -> Sp.Le(A.Dir.end(ds), Nat.mul(max, Nt.Page.words())):
-  (_, (_, (_, (le, (_, pm))))) = flat
-  K.le.trans(A.Dir.end(ds), A.Flat.end(f), Nat.mul(max, Nt.Page.words()), le, L.le.mul(Nt.Flat.pages(f), max, Nt.Page.words(), pm))
 
 # The law
 # -------
@@ -262,7 +254,7 @@ def frame.stay(o: Nat, +m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>, two: Sp.Le(2n, 
     case 1n+0n t0 _:
       K.ff(Gw.Stay(2n, m, n, Rt.Bottom.frame()), t0)
     case 1n+(1n+(+p)) _ +l0:
-      +l = {Ah.low.drop(p, 2n, m, n, (%L.ring([p], L.P{L.C{2n}, L.V{0n}}, L.P{L.V{0n}, L.C{2n}}, {==}, {==}) : Ah.Low(_, m, n); l0)) : Ah.Low(2n, m, n)}
+      +l = {Ah.low.drop(p, 2n, m, n, (%L.eq([p], [], L.P{L.C{2n}, L.V{0n}}, L.P{L.V{0n}, L.C{2n}}, {==}) : Ah.Low(_, m, n); l0)) : Ah.Low(2n, m, n)}
       frame.low(m, n, l)
 
 # what the collection before the sweep gives
@@ -323,7 +315,7 @@ def double.le(n: Nat) -> Sp.Le(n, Nat.double(n)):
       K.le.succ(p, Nat.double(p), double.le(p))
 
 def twice.next(+p: Nat, h: Sp.Le(Nat.add(p, p), Nat.double(p))) -> Sp.Le(Nat.add(p, 1n+p), 1n+Nat.double(p)):
-  L.lin([p, Nat.double(p)], L.P{L.V{0n}, L.P{L.C{1n}, L.V{0n}}}, L.P{L.C{1n}, L.V{1n}}, [L.F{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}], (h, Unit{}), {==})
+  L.le([p, Nat.double(p)], [L.F{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}], L.P{L.V{0n}, L.P{L.C{1n}, L.V{0n}}}, L.P{L.C{1n}, L.V{1n}}, (h, {==}))
 
 def twice.le(n: Nat) -> Sp.Le(Nat.add(n, n), Nat.double(n)):
   match n:
@@ -333,10 +325,10 @@ def twice.le(n: Nat) -> Sp.Le(Nat.add(n, n), Nat.double(n)):
       twice.next(p, twice.le(p))
 
 def fuel.le(+x: Nat, +p: Nat, +k: Nat, +much: Sp.Le(8n+Nat.double(Nat.double(p)), k), +le: Sp.Le(x, p)) -> Sp.Le(Nat.add(x, 1n+Nat.add(p, Nat.add(p, 8n))), 2n+k):
-  L.lin([x, p, Nat.double(p), Nat.double(Nat.double(p)), k], L.P{L.V{0n}, L.P{L.C{1n}, L.P{L.V{1n}, L.P{L.V{1n}, L.C{8n}}}}}, L.P{L.C{2n}, L.V{4n}}, [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.V{1n}, L.V{1n}}, L.V{2n}}, L.F{L.P{L.V{1n}, L.V{1n}}, L.V{2n}}, L.F{L.P{L.V{2n}, L.V{2n}}, L.V{3n}}, L.F{L.P{L.C{8n}, L.V{3n}}, L.V{4n}}], (le, (twice.le(p), (twice.le(p), (twice.le(Nat.double(p)), (much, Unit{}))))), {==})
+  L.le([x, p, Nat.double(p), Nat.double(Nat.double(p)), k], [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.V{1n}, L.V{1n}}, L.V{2n}}, L.F{L.P{L.V{1n}, L.V{1n}}, L.V{2n}}, L.F{L.P{L.V{2n}, L.V{2n}}, L.V{3n}}, L.F{L.P{L.C{8n}, L.V{3n}}, L.V{4n}}], L.P{L.V{0n}, L.P{L.C{1n}, L.P{L.V{1n}, L.P{L.V{1n}, L.C{8n}}}}}, L.P{L.C{2n}, L.V{4n}}, (le, (twice.le(p), (twice.le(p), (twice.le(Nat.double(p)), (much, {==}))))))
 
 def engine.most(h: Hp.Eng, ok: En.Engine(h)) -> Sp.Le(Hp.Eng.max(h), U32.to_nat(Sp.Pages.most())):
-  L.snd(Sp.Le(Hp.Eng.pages(h), Hp.Eng.max(h)), Sp.Le(Hp.Eng.max(h), U32.to_nat(Sp.Pages.most())), En.engine.split(h, ok))
+  K.p2.snd(Sp.Le(Hp.Eng.pages(h), Hp.Eng.max(h)), Sp.Le(Hp.Eng.max(h), U32.to_nat(Sp.Pages.most())), En.engine.split(h, ok))
 
 # the sweep, after the collection
 def swept.run(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +z: Nat, +fz: {Nt.Nat.fits(Ft.Words(z)) == True{} : Bool}, +fs: List<&2, Nt.Fun>, +found: Sw.Sweep.found(y, z, fs), +lq: Sp.Lim, +fl: Nt.Wd, +g: Hp.Eng, +xs: Sp.Tree, +a: Nat, +ds: List<&2, A.Blk>, +k: Nat, +much: Much(g, k),

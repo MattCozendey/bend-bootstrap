@@ -6,17 +6,13 @@
 
 import Base
 import ../shared.bend as Sd
-import ../../Compiler/Naive/proofs/lin.bend as Li
+import ./lin.bend as L
 import ./kit.bend as K
-import ./word.bend as W
 import ./half.bend as H
 import ./num.bend as N
 import ./numop.bend as Q
 import ./sums.bend as U
 import ./double.bend as Dou
-
-def Le(-a: Nat, -b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
 
 # Nat.divmod
 # ----------
@@ -38,11 +34,11 @@ def go(n: Nat, m: Nat, +d: Nat, +r: Nat, +a: Nat, +c: Nat, +e: {a == Nat.add(n, 
     case 1n++p 0n:
       +x = Nat.mul(d, 1n+c)
       go(p, r, 1n+d, 0n, a, c, Equal.trans(Nat, a, 1n+Nat.add(p, Nat.add(x, r)), Nat.add(p, Nat.add(1n+Nat.add(c, x), 0n)), e,
-          (%Equal.sym(Nat, c, r, h) : {1n+Nat.add(p, Nat.add(x, r)) == Nat.add(p, Nat.add(1n+Nat.add(_, x), 0n)) : Nat}; Li.lineq([p, x, r], Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{1n}}}, Li.Ex.k{0n}}}, {==}))),
+          (%Equal.sym(Nat, c, r, h) : {1n+Nat.add(p, Nat.add(x, r)) == Nat.add(p, Nat.add(1n+Nat.add(_, x), 0n)) : Nat}; L.eq([p, x, r], [], L.P{L.C{1n}, L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}}, L.P{L.V{0n}, L.P{L.P{L.C{1n}, L.P{L.V{2n}, L.V{1n}}}, L.C{0n}}}, {==}))),
         Equal.trans(Nat, c, r, Nat.add(r, 0n), h, Equal.sym(Nat, Nat.add(r, 0n), r, K.add.zero(r))))
     case 1n++p 1n++q:
       +x = Nat.mul(d, 1n+c)
-      go(p, q, d, 1n+r, a, c, Equal.trans(Nat, a, 1n+Nat.add(p, Nat.add(x, r)), Nat.add(p, Nat.add(x, 1n+r)), e, Li.lineq([p, x, r], Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}}}, {==})),
+      go(p, q, d, 1n+r, a, c, Equal.trans(Nat, a, 1n+Nat.add(p, Nat.add(x, r)), Nat.add(p, Nat.add(x, 1n+r)), e, L.eq([p, x, r], [], L.P{L.C{1n}, L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}}, L.P{L.V{0n}, L.P{L.V{1n}, L.P{L.C{1n}, L.V{2n}}}}, {==})),
         Equal.trans(Nat, c, 1n+Nat.add(q, r), Nat.add(q, 1n+r), h, Equal.sym(Nat, Nat.add(q, 1n+r), 1n+Nat.add(q, r), K.add.succ(q, r))))
 
 # what Nat.divmod gives for 1 + c
@@ -52,7 +48,7 @@ def divmod.is(+a: Nat, +c: Nat) -> Is(a, Nat.div(a, 1n+c), c, Nat.mod(a, 1n+c)):
 # no quotient but one
 def past(-G: Type, +c: Nat, +x: Nat, +r: Nat, +r2: Nat, h: {Nat.is_le(r, c) == True{} : Bool}, e: {r == Nat.add(1n+Nat.add(c, x), r2) : Nat}) -> G:
   +g = {(%e : {Nat.is_le(_, c) == True{} : Bool}; h) : {Nat.is_le(Nat.add(1n+Nat.add(c, x), r2), c) == True{} : Bool}}
-  K.ff(G, Li.lin([c, x, r2], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}, Li.Ex.v{0n}}], Li.Ex.k{1n}, Li.Ex.k{0n}, {==}, (g, {==})))
+  K.ff(G, L.le([c, x, r2], [L.F{L.P{L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}}, L.V{0n}}], L.C{1n}, L.C{0n}, (g, {==})))
 
 def uniq.up(-p: Nat, -s: Nat, -r: Nat, -r2: Nat, i: K.P2({p == s : Nat}, {r == r2 : Nat})) -> K.P2({1n+p == 1n+s : Nat}, {r == r2 : Nat}):
   (a, b) = i
@@ -69,9 +65,9 @@ def uniq(q: Nat, +r: Nat, q2: Nat, +r2: Nat, +c: Nat, +e: {Nat.add(Nat.mul(q, 1n
     case 1n++p 1n++s:
       +x = Nat.mul(p, 1n+c)
       +y = Nat.mul(s, 1n+c)
-      uniq.up(p, s, r, r2, uniq(p, r, s, r2, c, Li.cancel(1n+c, Nat.add(x, r), Nat.add(y, r2),
-        Equal.trans(Nat, Nat.add(Nat.add(x, r), 1n+c), Nat.add(1n+Nat.add(c, x), r), Nat.add(Nat.add(y, r2), 1n+c), Li.lineq([x, r, c], Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}}, {==}),
-          Equal.trans(Nat, Nat.add(1n+Nat.add(c, x), r), Nat.add(1n+Nat.add(c, y), r2), Nat.add(Nat.add(y, r2), 1n+c), e, Li.lineq([c, y, r2], Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, {==})))), h, h2))
+      uniq.up(p, s, r, r2, uniq(p, r, s, r2, c, L.cancel(1n+c, Nat.add(x, r), Nat.add(y, r2),
+        Equal.trans(Nat, Nat.add(Nat.add(x, r), 1n+c), Nat.add(1n+Nat.add(c, x), r), Nat.add(Nat.add(y, r2), 1n+c), L.eq([x, r, c], [], L.P{L.P{L.V{0n}, L.V{1n}}, L.P{L.C{1n}, L.V{2n}}}, L.P{L.P{L.C{1n}, L.P{L.V{2n}, L.V{0n}}}, L.V{1n}}, {==}),
+          Equal.trans(Nat, Nat.add(1n+Nat.add(c, x), r), Nat.add(1n+Nat.add(c, y), r2), Nat.add(Nat.add(y, r2), 1n+c), e, L.eq([c, y, r2], [], L.P{L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}}, L.P{L.P{L.V{1n}, L.V{2n}}, L.P{L.C{1n}, L.V{0n}}}, {==})))), h, h2))
 
 def divmod.two(+a: Nat, +q: Nat, +c: Nat, +r: Nat, +e: {a == Nat.add(Nat.mul(q, 1n+c), r) : Nat}, +h: {Nat.is_le(r, c) == True{} : Bool}, j: Is(a, Nat.div(a, 1n+c), c, Nat.mod(a, 1n+c))) -> K.P2({Nat.div(a, 1n+c) == q : Nat}, {Nat.mod(a, 1n+c) == r : Nat}):
   (f, g) = j
@@ -224,7 +220,7 @@ def more(+o: Bool, +a: Nat, +m: Nat, +r: Nat, h: {a == Nat.add(m, r) : Nat}) -> 
   %Equal.sym(Nat, a, Nat.add(m, r), h) : {Q.bit(o, _) == Nat.add(Nat.add(m, m), Q.bit(o, r)) : Nat}
   %Equal.sym(Nat, Q.bit(o, Nat.add(m, r)), Nat.add(one(o), Nat.add(Nat.add(m, r), Nat.add(m, r))), bit.sum(o, Nat.add(m, r))) : {_ == Nat.add(Nat.add(m, m), Q.bit(o, r)) : Nat}
   %Equal.sym(Nat, Q.bit(o, r), Nat.add(one(o), Nat.add(r, r)), bit.sum(o, r)) : {Nat.add(one(o), Nat.add(Nat.add(m, r), Nat.add(m, r))) == Nat.add(Nat.add(m, m), _) : Nat}
-  Li.lineq([one(o), m, r], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}}}, {==})
+  L.eq([one(o), m, r], [], L.P{L.V{0n}, L.P{L.P{L.V{1n}, L.V{2n}}, L.P{L.V{1n}, L.V{2n}}}}, L.P{L.P{L.V{1n}, L.V{1n}}, L.P{L.V{0n}, L.P{L.V{2n}, L.V{2n}}}}, {==})
 
 def le.less(c: Nat, n: Nat, h: {Nat.is_le(1n+c, n) == False{} : Bool}) -> {Nat.is_le(n, c) == True{} : Bool}:
   match c n:
@@ -245,7 +241,7 @@ def one.le(o: Bool) -> {Nat.is_le(one(o), 1n) == True{} : Bool}:
 # what is left of n = bit(o, r) after 1 + c went in
 def rest.le(+o: Bool, +r: Nat, +c: Nat, +t: Nat, h: {Nat.is_le(r, c) == True{} : Bool}, +e: {Nat.add(1n+c, t) == Q.bit(o, r) : Nat}) -> {Nat.is_le(t, c) == True{} : Bool}:
   +g = {(%Equal.sym(Nat, Nat.add(1n+c, t), Q.bit(o, r), e) : {Nat.is_le(_, Nat.add(one(o), Nat.add(r, r))) == True{} : Bool}; (%Equal.sym(Nat, Q.bit(o, r), Nat.add(one(o), Nat.add(r, r)), bit.sum(o, r)) : {Nat.is_le(_, Nat.add(one(o), Nat.add(r, r))) == True{} : Bool}; K.le.refl(Nat.add(one(o), Nat.add(r, r))))) : {Nat.is_le(Nat.add(1n+c, t), Nat.add(one(o), Nat.add(r, r))) == True{} : Bool}}
-  Li.lin([c, t, one(o), r], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{3n}}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.k{1n}}, Li.Hy{2n, Li.Ex.v{3n}, Li.Ex.v{0n}}], Li.Ex.v{1n}, Li.Ex.v{0n}, {==}, (g, (one.le(o), (h, {==}))))
+  L.le([c, t, one(o), r], [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.P{L.V{2n}, L.P{L.V{3n}, L.V{3n}}}}, L.F{L.V{2n}, L.C{1n}}, L.W{2n, L.V{3n}, L.V{0n}}], L.V{1n}, L.V{0n}, (g, (one.le(o), (h, {==}))))
 
 def next(g: Bool, +o: Bool, +a: Nat, +q: Nat, +c: Nat, +r: Nat, +h: {a == Nat.add(Nat.mul(q, 1n+c), r) : Nat}, +l: {Nat.is_le(r, c) == True{} : Bool}, +e: {Nat.is_le(1n+c, Q.bit(o, r)) == g : Bool}) -> Is(Q.bit(o, a), Q.bit(g, q), c, Left(g, Q.bit(o, r), 1n+c)):
   match g:
@@ -257,7 +253,7 @@ def next(g: Bool, +o: Bool, +a: Nat, +q: Nat, +c: Nat, +r: Nat, +h: {a == Nat.ad
       (Equal.trans(Nat, Q.bit(o, a), Nat.add(Nat.add(m, m), n), Nat.add(Nat.add(1n+c, Nat.mul(Nat.double(q), 1n+c)), t), more(o, a, m, r, h),
           (%s : {Nat.add(Nat.add(m, m), _) == Nat.add(Nat.add(1n+c, Nat.mul(Nat.double(q), 1n+c)), t) : Nat};
             %Equal.sym(Nat, Nat.mul(Nat.double(q), 1n+c), Nat.add(m, m), mul.twice(q, 1n+c)) : {Nat.add(Nat.add(m, m), Nat.add(1n+c, t)) == Nat.add(Nat.add(1n+c, _), t) : Nat};
-            Li.lineq([m, c, t], Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{0n}}}, Li.Ex.v{2n}}, {==}))),
+            L.eq([m, c, t], [], L.P{L.P{L.V{0n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{1n}}, L.V{2n}}}, L.P{L.P{L.P{L.C{1n}, L.V{1n}}, L.P{L.V{0n}, L.V{0n}}}, L.V{2n}}, {==}))),
         rest.le(o, r, c, t, l, s))
     case False{}:
       +m = Nat.mul(q, 1n+c)
@@ -482,7 +478,7 @@ def top.fits(+k: Nat, e: {32n == k : Nat}) -> {N.fits(64n, Q.times2(k, 1n)) == T
 
 def top.most(+k: Nat, +a: Nat, e: {32n == k : Nat}, h: {N.fits(32n, a) == True{} : Bool}) -> {Nat.is_le(1n+a, Q.times2(k, 1n)) == True{} : Bool}:
   +g = {U.mul.le(k, a, 1n, (%e : {N.fits(_, a) == True{} : Bool}; h)) : {Nat.is_le(Nat.mul(1n+a, 1n), Q.times2(k, 1n)) == True{} : Bool}}
-  %Li.mul.one(1n+a) : {Nat.is_le(_, Q.times2(k, 1n)) == True{} : Bool}
+  %L.mul.one(1n+a) : {Nat.is_le(_, Q.times2(k, 1n)) == True{} : Bool}
   g
 
 # FACT: by 2^32, in place of 0

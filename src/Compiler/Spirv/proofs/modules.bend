@@ -15,7 +15,7 @@ import ../../../Shared/proofs/kit.bend as Wk
 import ../../Naive/turns.bend as Nu
 import ../../Naive/proofs/sessions.bend as Se
 import ../../Naive/proofs/kit.bend as K
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as Li
 import ../../Native/impl.bend as Nt
 import ../../Flow/spec.bend as Fs
 import ../../Select/proofs/spec.bend as Ss
@@ -457,7 +457,7 @@ def holds.of(+c: Rup.Source, +most: U32, +w: Bytes(), made: {Ls.Source.bytes(c, 
       Ls.a_run_ends_with_enough_memory(c, ds, most, w, val, made, f0, i, rs, m, k, frames_fit, known)))
 
 def le.add.drop(+a: Nat, +b: Nat, +c: Nat, h: {Nat.is_le(Nat.add(a, b), c) == True{} : Bool}) -> {Nat.is_le(a, c) == True{} : Bool}:
-  Li.lin([a, b, c], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}], Li.Ex.v{0n}, Li.Ex.v{2n}, {==}, (h, {==}))
+  Li.le([a, b, c], [Li.F{Li.P{Li.V{0n}, Li.V{1n}}, Li.V{2n}}], Li.V{0n}, Li.V{2n}, (h, {==}))
 
 def holds.low(+p: Fs.Prog, +ok: {Fs.Prog.is_ok(p) == True{} : Bool}, +most: U32, +w: Bytes(),
   made: {Ls.Source.bytes(Ss.Prog.source(p), most) == Some{w} : Maybe<&2, List<&2, Word(8n)>>},

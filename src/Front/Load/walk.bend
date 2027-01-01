@@ -234,9 +234,6 @@ def host.irr(n: Nat, s: Maybe<&2, Bool>, t: Maybe<&2, X.Pack>, u: Maybe<&2, X.Pa
 # What a pair of walks has
 # ------------------------
 
-def Has(-c: Cf) -> Type:
-  @+k: X.Bytes -> {Maybe.is_some(&2, X.Pack, Nm.Trie.get(X.Pack, k, Cf.A(c))) == Maybe.is_some(&2, X.Pack, Nm.Trie.get(X.Pack, k, Cf.B(c))) : Bool}
-
 def Fits(+c: Cf, +k: X.Bytes, -ns: X.Bytes) -> Type:
   Trel(c, k, ns, Nm.Trie.get(L.Fix, k, Cf.X(c)), Nm.Trie.get(L.Fix, k, Cf.Y(c)), Nm.Trie.get(X.Pack, k, Cf.A(c)), Nm.Trie.get(X.Pack, k, Cf.B(c)))
 

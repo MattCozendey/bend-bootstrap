@@ -16,11 +16,6 @@ def T(s: Sh.Shader) -> Sh.Exp:
     case Sh.Shader{_, _, t, _, _}:
       t
 
-def B(s: Sh.Shader) -> Sh.Code:
-  match s:
-    case Sh.Shader{_, _, _, b, _}:
-      b
-
 def Z(s: Sh.Shader) -> Sh.Code:
   match s:
     case Sh.Shader{_, _, _, _, c}:

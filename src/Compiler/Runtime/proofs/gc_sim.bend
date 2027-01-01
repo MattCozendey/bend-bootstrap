@@ -14,12 +14,12 @@ import ../../Native/impl.bend as Nt
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
-import ./gc_lin.bend as L
-import ./gc_mem.bend as M
+import ../../../Shared/proofs/lin.bend as L
 import ./gc_keep.bend as Kp
 import ./gc_write.bend as Wr
 import ./gc_held.bend as Hd
 import ./gc_ops.bend as O
+import ./gc_mem.bend as M
 
 # Cells that stay
 # ---------------
@@ -159,9 +159,6 @@ def same.flag(-t: Nt.Cell, -d: Bool, -a: Nat, -o: Bool, -u: Nt.Cell, -e: Bool, -
 def same.adr(-t: Nt.Cell, -d: Bool, -a: Nat, -o: Bool, -u: Nt.Cell, -e: Bool, -b: Nat, -p: Bool, h: {Nt.Wd.ptr{t, d, a, o} == Nt.Wd.ptr{u, e, b, p} : Nt.Wd}) -> {a == b : Nat}:
   Equal.cong(Nt.Wd, Nat, w => ptr.adr(w), Nt.Wd.ptr{t, d, a, o}, Nt.Wd.ptr{u, e, b, p}, h)
 
-def same.u(-t: Nt.Cell, -d: Bool, -a: Nat, -o: Bool, -u: Nt.Cell, -e: Bool, -b: Nat, -p: Bool, h: {Nt.Wd.ptr{t, d, a, o} == Nt.Wd.ptr{u, e, b, p} : Nt.Wd}) -> {o == p : Bool}:
-  Equal.cong(Nt.Wd, Bool, w => Nt.Wd.u(w), Nt.Wd.ptr{t, d, a, o}, Nt.Wd.ptr{u, e, b, p}, h)
-
 def same.fwd(-a: Nat, -b: Nat, h: {Nt.Wd.fwd{a} == Nt.Wd.fwd{b} : Nt.Wd}) -> {a == b : Nat}:
   Equal.cong(Nt.Wd, Nat, w => ptr.adr(w), Nt.Wd.fwd{a}, Nt.Wd.fwd{b}, h)
 
@@ -258,7 +255,7 @@ def cell.marked(+t: Nt.Cell, +d: Bool, +o: Bool, +xs: Sp.Tree, +lo: Nat, +hi: Na
     case Inl{e}:
       +g = Equal.trans(Nt.Wd, Nt.Mem.get(h, a), Nt.Mem.get(f, a), Nt.Wd.fwd{b}, Equal.sym(Nt.Wd, Nt.Mem.get(f, a), Nt.Mem.get(h, a), e), mark)
       K.ft(Sp.Holds(Sp.Tree.cell{t, d, xs}, m, Nil{}, cs, Nt.Wd.ptr{t, d, b, o}), (%g : {Hd.Wd.is_fwd(_) == False{} : Bool};
-        L.fst({Hd.Wd.is_fwd(Nt.Mem.get(h, a)) == False{} : Bool}, {Nt.Test.run(Nt.Test.fwd{}, Nt.Mem.get(h, a), Hd.any()) == Some{False{}} : Maybe<&2, Bool>}, Hd.first.quiet(xs, h, new, old, a, some, kids)) : {True{} == False{} : Bool}))
+        K.p2.fst({Hd.Wd.is_fwd(Nt.Mem.get(h, a)) == False{} : Bool}, {Nt.Test.run(Nt.Test.fwd{}, Nt.Mem.get(h, a), Hd.any()) == Some{False{}} : Maybe<&2, Bool>}, Hd.first.quiet(xs, h, new, old, a, some, kids)) : {True{} == False{} : Bool}))
     case Inr{(+c, (mark2, (has, (young, mv))))}:
       +k = Sp.Tree.count(xs)
       %same.fwd(c, b, Equal.trans(Nt.Wd, Nt.Wd.fwd{c}, Nt.Mem.get(f, a), Nt.Wd.fwd{b}, Equal.sym(Nt.Wd, Nt.Mem.get(f, a), Nt.Wd.fwd{c}, mark2), mark)) : Sp.Holds(Sp.Tree.cell{t, d, xs}, m, Nil{}, cs, Nt.Wd.ptr{t, d, _, o})
@@ -313,7 +310,7 @@ def leaf.sim(+v0: Nt.Wd, -lo: Nat, -hi: Nat, -f: List<&2, Nt.Wd>, -w: Nt.Wd, -v:
       %Equal.sym(Nt.Wd, v, w, e) : Sp.And({v0 == _ : Nt.Wd}, {Sp.Wd.is_plain(_) == True{} : Bool})
       h
     case Inr{(_, (_, (_, (_, (_, (e, _))))))}:
-      K.ff(Sp.And({v0 == v : Nt.Wd}, {Sp.Wd.is_plain(v) == True{} : Bool}), (%e : {Sp.Wd.is_plain(_) == True{} : Bool}; L.snd({v0 == w : Nt.Wd}, {Sp.Wd.is_plain(w) == True{} : Bool}, h) : {False{} == True{} : Bool}))
+      K.ff(Sp.And({v0 == v : Nt.Wd}, {Sp.Wd.is_plain(v) == True{} : Bool}), (%e : {Sp.Wd.is_plain(_) == True{} : Bool}; K.p2.snd({v0 == w : Nt.Wd}, {Sp.Wd.is_plain(w) == True{} : Bool}, h) : {False{} == True{} : Bool}))
 
 # Trees
 # -----

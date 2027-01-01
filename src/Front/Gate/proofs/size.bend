@@ -2,7 +2,7 @@ import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Build/impl.bend as Bd
-import ../../../Compiler/Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as L
 import ../../../Compiler/Runtime/proofs/gc_num.bend as Nm
 import ../../../Compiler/proofs/reader_few.bend as Rf
 import ../../../Shared/proofs/half.bend as Hf
@@ -30,7 +30,7 @@ def Counts.if(b: Bool, n: U32, M: U32, l: Nat) -> Data:
     case True{}:
       {U32.to_nat(n) == l : Nat}
     case False{}:
-      Li.Le(U32.to_nat(M), l)
+      L.Le(U32.to_nat(M), l)
 
 def Counts(+n: U32, +M: U32, l: Nat) -> Data:
   Counts.if(U32.is_lt(n, M), n, M, l)
@@ -54,18 +54,18 @@ def sum(+a: U32, +b: U32, h: {N.fits(32n, Nat.add(U32.to_nat(a), U32.to_nat(b)))
 def two(+n: U32, +M: U32, +l: Nat, +u: Room(M), +e: {U32.is_lt(n, M) == True{} : Bool}, c: {U32.to_nat(n) == l : Nat}) -> {U32.to_nat(U32.add(n, 2)) == 2n+l : Nat}:
   +x = U32.to_nat(n)
   +m = U32.to_nat(M)
-  +i = {Li.lin([x, m], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{2n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{2n}}, {==}, (Rf.lt.le(x, m, lt.nat(n, M, True{}, e)), {==})) : Li.Le(Nat.add(x, 2n), Nat.add(m, 2n))}
+  +i = {L.le([x, m], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}], L.P{L.V{0n}, L.C{2n}}, L.P{L.V{1n}, L.C{2n}}, (Rf.lt.le(x, m, lt.nat(n, M, True{}, e)), {==})) : L.Le(Nat.add(x, 2n), Nat.add(m, 2n))}
   +f = {(%Equal.sym(Nat, Nat.add(m, 2n), U32.to_nat(U32.add(M, 2)), Nm.lit.add(M, 2, u)) : {N.fits(32n, _) == True{} : Bool}; Nm.lit.fits(U32.add(M, 2))) : {N.fits(32n, Nat.add(m, 2n)) == True{} : Bool}}
   %sum(n, 2, N.fits.le(32n, Nat.add(x, 2n), Nat.add(m, 2n), i, f)) : {_ == 2n+l : Nat}
   %c : {Nat.add(U32.to_nat(n), 2n) == 2n+_ : Nat}
-  Li.lineq([x], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{2n}}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{0n}}, {==})
+  L.eq([x], [], L.P{L.V{0n}, L.C{2n}}, L.P{L.C{2n}, L.V{0n}}, {==})
 
 def exact(b: Bool, +n: U32, +M: U32, +l: Nat, e: {U32.is_lt(n, M) == b : Bool}, +c: {U32.to_nat(n) == l : Nat}) -> Counts.if(b, n, M, l):
   match b:
     case True{}:
       c
     case False{}:
-      %c : Li.Le(U32.to_nat(M), _)
+      %c : L.Le(U32.to_nat(M), _)
       Rf.lt.not(U32.to_nat(n), U32.to_nat(M), lt.nat(n, M, False{}, e))
 
 def token.if(b: Bool, +n: U32, +M: U32, +l: Nat, +u: Room(M), +e: {U32.is_lt(n, M) == b : Bool}, c: Counts.if(b, n, M, l)) -> Counts(Bool.pick(U32, b, U32.add(n, 2), n), M, 2n+l):
@@ -74,7 +74,7 @@ def token.if(b: Bool, +n: U32, +M: U32, +l: Nat, +u: Room(M), +e: {U32.is_lt(n, 
       exact(U32.is_lt(U32.add(n, 2), M), U32.add(n, 2), M, 2n+l, {==}, two(n, M, l, u, e, c))
     case False{}:
       %Equal.sym(Bool, U32.is_lt(n, M), False{}, e) : Counts.if(_, n, M, 2n+l)
-      Li.lin([U32.to_nat(M), l], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{1n}}, {==}, (c, {==}))
+      L.le([U32.to_nat(M), l], [L.F{L.V{0n}, L.V{1n}}], L.V{0n}, L.P{L.C{2n}, L.V{1n}}, (c, {==}))
 
 def token(+n: U32, +M: U32, +l: Nat, +u: Room(M), c: Counts(n, M, l)) -> Counts(Z.Size.token(n, M), M, 2n+l):
   token.if(U32.is_lt(n, M), n, M, l, u, {==}, c)
@@ -177,8 +177,8 @@ def defs(ds: List<&2, Bk.Def>, +n: U32, +M: U32, +rest: List<&2, Word(8n)>, +u: 
 # The two counts agree
 # --------------------
 
-def no(+a: Nat, +b: Nat, -X: Type, +l: {Nat.is_lt(a, b) == True{} : Bool}, +g: Li.Le(b, a)) -> X:
-  K.ff(X, Li.lin([a, b], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{0n}}], Li.Ex.k{1n}, Li.Ex.k{0n}, {==}, (Rf.lt.le(a, b, l), (g, {==}))))
+def no(+a: Nat, +b: Nat, -X: Type, +l: {Nat.is_lt(a, b) == True{} : Bool}, +g: L.Le(b, a)) -> X:
+  K.ff(X, L.le([a, b], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.F{L.V{1n}, L.V{0n}}], L.C{1n}, L.C{0n}, (Rf.lt.le(a, b, l), (g, {==}))))
 
 # n counts p. F: the most bytes that are few; M: one more
 def few.if(b: Bool, a: Bool, +n: U32, +M: U32, +p: List<&2, Word(8n)>, +F: U32, +q: {F == 67108863 : U32}, +o: {U32.to_nat(M) == 1n+U32.to_nat(F) : Nat}, +i: {U32.is_lt(n, M) == b : Bool}, +e: {Bd.Bytes.are_few(p, 0) == a : Bool}, +c: Counts.if(b, n, M, Len(p))) -> {b == a : Bool}:

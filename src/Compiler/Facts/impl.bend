@@ -1138,9 +1138,6 @@ def Found.if(k: Nat, t: Unit -> Nm.Trie<Bk.Def>) -> Bool:
 def Trie.steps(t: Nm.Trie<Bk.Def>) -> Nat:
   Steps.of(Nm.Trie.get(Bk.Def, Name.steps(), t))
 
-def Trie.found(+t: Nm.Trie<Bk.Def>) -> Bool:
-  Found.if(Trie.steps(t), u => t)
-
 # the defs ds by name; the first def of a name counts
 def Defs.of(ds: List<&2, Bk.Def>) -> Nm.Trie<Bk.Def>:
   match ds:
@@ -1173,14 +1170,6 @@ def Laws.question(+ls: Nm.Trie<Link>, js: List<&2, List<&2, Word(8n)>>) -> Maybe
 # the book that the solver gets for the defs t and the laws js; None{} when the walk fails
 def Laws.book(+t: Nm.Trie<Bk.Def>, js: List<&2, List<&2, Word(8n)>>) -> Maybe<&2, Question>:
   Laws.question(Trie.links(t), js)
-
-# whether the solver finds the book of the defs ds with the laws js, with the work k
-def Laws.are_found(k: Nat, +ds: List<&2, Bk.Def>, js: List<&2, List<&2, Word(8n)>>) -> Bool:
-  match k:
-    case 0n:
-      False{}
-    case 1n+p:
-      Question.is_found(U32.from_nat(1n+p), Laws.book(Defs.of(ds), js))
 
 # Arrays in types
 # ---------------

@@ -14,13 +14,11 @@ import ../rest.bend as Y
 import ../ones.bend as Oo
 import ../small.bend as Q
 import ./ones_kept.bend as Ok2
-import ./ones_known.bend as Ok
 import ./solver_check.bend as Ck
 import ./solver_every.bend as E
 import ./solver_last.bend as Lt
 import ./solver_once.bend as O
 import ./solver_say.bend as Sa
-import ./solver_work.bend as W
 
 # All work adds to what is known
 # ==============================
@@ -273,9 +271,6 @@ def run(j: V.Job, +t: V.Tried, m: Marked(V.Tried.parts(t))) -> Grows<t, V.Tried.
     case V.Job{+asked, +p, +old, +step, +choices, +fit}:
       +ks = V.Names.out(V.Part.ks(p), V.Part.s(old))
       few(V.Names.few(ks, step, V.Part.ks(p)), ks, V.Job{asked, p, old, step, choices, fit}, t, m)
-
-def ran(+j: V.Job, +t: V.Tried, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, D.Question>, +again: Bool, m: Marked(V.Tried.parts(t))) -> Grows<t, Work.t(V.Work.of(V.Tried.run(j, t), i, names, over, qs, again))>:
-  then(t, V.Tried.run(j, t), Work.t(V.Work.of(V.Tried.run(j, t), i, names, over, qs, again)), run(j, t, m), work_of(V.Tried.run(j, t), i, names, over, qs, again))
 
 def Worked.t(x: V.Worked) -> V.Tried:
   match x:

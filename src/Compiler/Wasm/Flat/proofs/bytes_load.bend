@@ -14,7 +14,7 @@ import ../../Emit/impl.bend as Em
 import ../../Link/impl.bend as Lk
 import ../../Link/proofs/locals.bend as Lc
 import ../../../Select/impl.bend as Sl
-import ../../../Naive/proofs/lin.bend as Li
+import ../../../../Shared/proofs/lin.bend as L
 import ../../Build/proofs/status_code.bend as Sc
 import ./bare.bend as Ba
 import ../../../Flat/proofs/bytes.bend as By
@@ -23,9 +23,6 @@ import ./bytes_piece.bend as Pi
 import ./bytes_ins.bend as In
 import ./bytes_fits.bend as Fi
 import ./bytes_fun.bend as Fu
-
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
 
 def Ok(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -80,28 +77,28 @@ def Asks(m: Nat, +x8: Nat, +x1: Nat) -> Data:
       K.P2(Pi.Cheap(Nt.Exp.imm{Nt.Wd.adr{1n+q}}, x8), Pi.Cheap(Nt.Exp.imm{Nt.Wd.num{1n+q}}, x1))
 
 def sum1.g(+r: Nat, +x8: Nat, +x1: Nat, +z: Nat, +y: Nat, e: {Nat.is_le(z, Nat.add(20n, Nat.add(x8, Nat.add(x1, Nat.add(2n, y))))) == True{} : Bool}) -> {Nat.is_le(z, Nat.add(Nat.add(Room(Pi.Reg.global{}, r), Nat.add(x8, Nat.add(x1, Nat.mul(2n, 1n)))), y)) == True{} : Bool}:
-  Li.lin([r, x8, x1, y, z], [Li.Hy{1n, Li.Ex.v{4n}, Li.Ex.add{Li.Ex.k{20n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{3n}}}}}}], Li.Ex.v{4n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{20n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{2n}}}}, Li.Ex.v{3n}}, {==}, (e, {==}))
+  L.le([r, x8, x1, y, z], [L.F{L.V{4n}, L.P{L.C{20n}, L.P{L.V{1n}, L.P{L.V{2n}, L.P{L.C{2n}, L.V{3n}}}}}}], L.V{4n}, L.P{L.P{L.C{20n}, L.P{L.V{1n}, L.P{L.V{2n}, L.C{2n}}}}, L.V{3n}}, (e, {==}))
 
 def sum1.l(-h: U32, +r: Nat, +x8: Nat, +x1: Nat, +z: Nat, +y: Nat, e: {Nat.is_le(z, Nat.add(Nat.add(19n, r), Nat.add(x8, Nat.add(x1, Nat.add(2n, y))))) == True{} : Bool}) -> {Nat.is_le(z, Nat.add(Nat.add(Room(Pi.Reg.local{h}, r), Nat.add(x8, Nat.add(x1, Nat.mul(2n, 1n)))), y)) == True{} : Bool}:
-  Li.lin([r, x8, x1, y, z], [Li.Hy{1n, Li.Ex.v{4n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{19n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{3n}}}}}}], Li.Ex.v{4n}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{19n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{2n}}}}, Li.Ex.v{3n}}, {==}, (e, {==}))
+  L.le([r, x8, x1, y, z], [L.F{L.V{4n}, L.P{L.P{L.C{19n}, L.V{0n}}, L.P{L.V{1n}, L.P{L.V{2n}, L.P{L.C{2n}, L.V{3n}}}}}}], L.V{4n}, L.P{L.P{L.P{L.C{19n}, L.V{0n}}, L.P{L.V{1n}, L.P{L.V{2n}, L.C{2n}}}}, L.V{3n}}, (e, {==}))
 
 def sum2.g(+r: Nat, +x8: Nat, +x1: Nat, +z: Nat, +y: Nat, e: {Nat.is_le(z, Nat.add(20n, Nat.add(x8, Nat.add(x1, Nat.add(Nat.mul(2n, 2n), y))))) == True{} : Bool}) -> {Nat.is_le(z, Nat.add(Nat.add(Room(Pi.Reg.global{}, r), Nat.add(x8, Nat.add(x1, Nat.mul(2n, 2n)))), y)) == True{} : Bool}:
-  Li.lin([r, x8, x1, y, z], [Li.Hy{1n, Li.Ex.v{4n}, Li.Ex.add{Li.Ex.k{20n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.v{3n}}}}}}], Li.Ex.v{4n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{20n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{4n}}}}, Li.Ex.v{3n}}, {==}, (e, {==}))
+  L.le([r, x8, x1, y, z], [L.F{L.V{4n}, L.P{L.C{20n}, L.P{L.V{1n}, L.P{L.V{2n}, L.P{L.C{4n}, L.V{3n}}}}}}], L.V{4n}, L.P{L.P{L.C{20n}, L.P{L.V{1n}, L.P{L.V{2n}, L.C{4n}}}}, L.V{3n}}, (e, {==}))
 
 def sum2.l(-h: U32, +r: Nat, +x8: Nat, +x1: Nat, +z: Nat, +y: Nat, e: {Nat.is_le(z, Nat.add(Nat.add(19n, r), Nat.add(x8, Nat.add(x1, Nat.add(Nat.mul(2n, 2n), y))))) == True{} : Bool}) -> {Nat.is_le(z, Nat.add(Nat.add(Room(Pi.Reg.local{h}, r), Nat.add(x8, Nat.add(x1, Nat.mul(2n, 2n)))), y)) == True{} : Bool}:
-  Li.lin([r, x8, x1, y, z], [Li.Hy{1n, Li.Ex.v{4n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{19n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.v{3n}}}}}}], Li.Ex.v{4n}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{19n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{4n}}}}, Li.Ex.v{3n}}, {==}, (e, {==}))
+  L.le([r, x8, x1, y, z], [L.F{L.V{4n}, L.P{L.P{L.C{19n}, L.V{0n}}, L.P{L.V{1n}, L.P{L.V{2n}, L.P{L.C{4n}, L.V{3n}}}}}}], L.V{4n}, L.P{L.P{L.P{L.C{19n}, L.V{0n}}, L.P{L.V{1n}, L.P{L.V{2n}, L.C{4n}}}}, L.V{3n}}, (e, {==}))
 
 def sum3.g(+r: Nat, +x8: Nat, +x1: Nat, +z: Nat, +y: Nat, e: {Nat.is_le(z, Nat.add(20n, Nat.add(x8, Nat.add(x1, Nat.add(Nat.mul(3n, 2n), y))))) == True{} : Bool}) -> {Nat.is_le(z, Nat.add(Nat.add(Room(Pi.Reg.global{}, r), Nat.add(x8, Nat.add(x1, Nat.mul(2n, 3n)))), y)) == True{} : Bool}:
-  Li.lin([r, x8, x1, y, z], [Li.Hy{1n, Li.Ex.v{4n}, Li.Ex.add{Li.Ex.k{20n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.v{3n}}}}}}], Li.Ex.v{4n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{20n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{6n}}}}, Li.Ex.v{3n}}, {==}, (e, {==}))
+  L.le([r, x8, x1, y, z], [L.F{L.V{4n}, L.P{L.C{20n}, L.P{L.V{1n}, L.P{L.V{2n}, L.P{L.C{6n}, L.V{3n}}}}}}], L.V{4n}, L.P{L.P{L.C{20n}, L.P{L.V{1n}, L.P{L.V{2n}, L.C{6n}}}}, L.V{3n}}, (e, {==}))
 
 def sum3.l(-h: U32, +r: Nat, +x8: Nat, +x1: Nat, +z: Nat, +y: Nat, e: {Nat.is_le(z, Nat.add(Nat.add(19n, r), Nat.add(x8, Nat.add(x1, Nat.add(Nat.mul(3n, 2n), y))))) == True{} : Bool}) -> {Nat.is_le(z, Nat.add(Nat.add(Room(Pi.Reg.local{h}, r), Nat.add(x8, Nat.add(x1, Nat.mul(2n, 3n)))), y)) == True{} : Bool}:
-  Li.lin([r, x8, x1, y, z], [Li.Hy{1n, Li.Ex.v{4n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{19n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.v{3n}}}}}}], Li.Ex.v{4n}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{19n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{6n}}}}, Li.Ex.v{3n}}, {==}, (e, {==}))
+  L.le([r, x8, x1, y, z], [L.F{L.V{4n}, L.P{L.P{L.C{19n}, L.V{0n}}, L.P{L.V{1n}, L.P{L.V{2n}, L.P{L.C{6n}, L.V{3n}}}}}}], L.V{4n}, L.P{L.P{L.P{L.C{19n}, L.V{0n}}, L.P{L.V{1n}, L.P{L.V{2n}, L.C{6n}}}}, L.V{3n}}, (e, {==}))
 
 def sum4.g(+r: Nat, +x8: Nat, +x1: Nat, +z: Nat, +y: Nat, e: {Nat.is_le(z, Nat.add(20n, Nat.add(x8, Nat.add(x1, Nat.add(Nat.mul(4n, 2n), y))))) == True{} : Bool}) -> {Nat.is_le(z, Nat.add(Nat.add(Room(Pi.Reg.global{}, r), Nat.add(x8, Nat.add(x1, Nat.mul(2n, 4n)))), y)) == True{} : Bool}:
-  Li.lin([r, x8, x1, y, z], [Li.Hy{1n, Li.Ex.v{4n}, Li.Ex.add{Li.Ex.k{20n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.v{3n}}}}}}], Li.Ex.v{4n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{20n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{8n}}}}, Li.Ex.v{3n}}, {==}, (e, {==}))
+  L.le([r, x8, x1, y, z], [L.F{L.V{4n}, L.P{L.C{20n}, L.P{L.V{1n}, L.P{L.V{2n}, L.P{L.C{8n}, L.V{3n}}}}}}], L.V{4n}, L.P{L.P{L.C{20n}, L.P{L.V{1n}, L.P{L.V{2n}, L.C{8n}}}}, L.V{3n}}, (e, {==}))
 
 def sum4.l(-h: U32, +r: Nat, +x8: Nat, +x1: Nat, +z: Nat, +y: Nat, e: {Nat.is_le(z, Nat.add(Nat.add(19n, r), Nat.add(x8, Nat.add(x1, Nat.add(Nat.mul(4n, 2n), y))))) == True{} : Bool}) -> {Nat.is_le(z, Nat.add(Nat.add(Room(Pi.Reg.local{h}, r), Nat.add(x8, Nat.add(x1, Nat.mul(2n, 4n)))), y)) == True{} : Bool}:
-  Li.lin([r, x8, x1, y, z], [Li.Hy{1n, Li.Ex.v{4n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{19n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{8n}, Li.Ex.v{3n}}}}}}], Li.Ex.v{4n}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{19n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{8n}}}}, Li.Ex.v{3n}}, {==}, (e, {==}))
+  L.le([r, x8, x1, y, z], [L.F{L.V{4n}, L.P{L.P{L.C{19n}, L.V{0n}}, L.P{L.V{1n}, L.P{L.V{2n}, L.P{L.C{8n}, L.V{3n}}}}}}], L.V{4n}, L.P{L.P{L.P{L.C{19n}, L.V{0n}}, L.P{L.V{1n}, L.P{L.V{2n}, L.C{8n}}}}, L.V{3n}}, (e, {==}))
 
 def tested.size(m: Nat, nw: Nat, w: Pi.Reg, +r: Nat, +o: Nat, +t: U32, +f: Nt.Fn, +i: Nt.Ins, +x8: Nat, +x1: Nat, four: Four(nw), asks: Asks(m, x8, x1), +cx: In.Ctx(r, o, False{}, t, w, 0n)) ->
   {Nat.is_le(In.Z(Em.Ins.put(Fu.Tested(m, f, nw, i), U32.from_nat(nw), Pi.Here(t, w, 0n))), Nat.add(Nat.add(Room(w, r), Nat.add(x8, Nat.add(x1, Nat.mul(2n, nw)))), In.Z(Em.Ins.put(i, U32.from_nat(nw), Pi.Here(t, w, 0n))))) == True{} : Bool}:
@@ -160,9 +157,9 @@ def body.load(cells: Bool, +m: U32, +ty: U32, +n: U32, +c: Nt.Ins, +r: Nat, +q: 
   {Nat.is_le(7n+Sc.Fun.size(Em.Fun.body(Em.Seen{m, cells}, ty, n, c)), Nat.add(Nat.add(10n, Nat.add(q, Begin(cells, r))), y)) == True{} : Bool}:
   match cells:
     case False{}:
-      Li.lin([Lk.Uleb.room(U32.add(2, U32.sub(m, n))), q, In.Z(Em.Ins.put(c, n, Pi.Here(m, Pi.Reg.global{}, 0n))), y], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{3n}}], Li.Ex.add{Li.Ex.k{7n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{1n}}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.k{1n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{10n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.k{0n}}}, Li.Ex.v{3n}}, {==}, (a, (h, {==})))
+      L.le([Lk.Uleb.room(U32.add(2, U32.sub(m, n))), q, In.Z(Em.Ins.put(c, n, Pi.Here(m, Pi.Reg.global{}, 0n))), y], [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{2n}, L.V{3n}}], L.P{L.C{7n}, L.P{L.P{L.C{1n}, L.P{L.V{0n}, L.C{1n}}}, L.P{L.V{2n}, L.C{1n}}}}, L.P{L.P{L.C{10n}, L.P{L.V{1n}, L.C{0n}}}, L.V{3n}}, (a, (h, {==})))
     case True{}:
-      Li.lin([Lk.Uleb.room(U32.add(2, U32.sub(m, n))), q, In.Z(Em.Ins.put(c, n, Pi.Here(m, Pi.Reg.local{U32.inc(m)}, 0n))), y, Lk.Uleb.room(U32.inc(m)), r], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{3n}}, Li.Hy{1n, Li.Ex.v{4n}, Li.Ex.v{5n}}], Li.Ex.add{Li.Ex.k{7n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{1n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{2n}}}}, Li.Ex.k{1n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{10n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{5n}}}}, Li.Ex.v{3n}}, {==}, (a, (h, (b, {==}))))
+      L.le([Lk.Uleb.room(U32.add(2, U32.sub(m, n))), q, In.Z(Em.Ins.put(c, n, Pi.Here(m, Pi.Reg.local{U32.inc(m)}, 0n))), y, Lk.Uleb.room(U32.inc(m)), r], [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{2n}, L.V{3n}}, L.F{L.V{4n}, L.V{5n}}], L.P{L.C{7n}, L.P{L.P{L.C{1n}, L.P{L.V{0n}, L.C{1n}}}, L.P{L.P{L.C{2n}, L.P{L.C{1n}, L.P{L.V{4n}, L.V{2n}}}}, L.C{1n}}}}, L.P{L.P{L.C{10n}, L.P{L.V{1n}, L.P{L.C{3n}, L.V{5n}}}}, L.V{3n}}, (a, (h, (b, {==}))))
 
 # both forms cost no more than this
 def begin.le(cells: Bool, +m: U32, +r: Nat) -> {Nat.is_le(Nat.add(Begin(cells, r), Room(Home(cells, m), r)), Nat.add(22n, Nat.mul(2n, r))) == True{} : Bool}:
@@ -170,14 +167,14 @@ def begin.le(cells: Bool, +m: U32, +r: Nat) -> {Nat.is_le(Nat.add(Begin(cells, r
     case False{}:
       {==}
     case True{}:
-      Li.lin([r], Nil{}, Li.Ex.add{Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{19n}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.k{22n}, Li.Ex.mul{2n, Li.Ex.v{0n}}}, {==}, {==})
+      L.le([r], Nil{}, L.P{L.P{L.C{3n}, L.V{0n}}, L.P{L.C{19n}, L.V{0n}}}, L.P{L.C{22n}, L.M{2n, L.V{0n}}}, {==})
 
 # in any class: g are the bytes that the first locals give back, s those of other functions
 def body.class(+cells: Bool, +m: U32, +ty: U32, +nw: Nat, +f: Nt.Fn, +i: Nt.Ins, +k: Nat, +r: Nat, +o: Nat, +q: Nat, +x8: Nat, +x1: Nat, +g: Nat, +s: Nat, +c: Nat, four: Four(nw), a: {Nat.is_le(Lk.Uleb.room(U32.add(2, U32.sub(m, U32.from_nat(nw)))), q) == True{} : Bool}, b: {Nat.is_le(Lk.Uleb.room(U32.inc(m)), r) == True{} : Bool},
   asks: Asks(k, x8, x1), cx: In.Ctx(r, o, False{}, m, Home(cells, m), 0n), h: {Nat.is_le(Nat.add(Nat.add(In.Z(Em.Ins.put(i, U32.from_nat(nw), Pi.Here(m, Home(cells, m), 0n))), g), s), c) == True{} : Bool}) ->
   {Nat.is_le(Nat.add(Nat.add(7n+Sc.Fun.size(Em.Fun.body(Em.Seen{m, cells}, ty, U32.from_nat(nw), Fu.Tested(k, f, nw, i))), s), g), Nat.add(Nat.add(32n, Nat.add(Nat.mul(2n, r), Nat.add(q, Nat.add(x8, x1)))), Nat.add(Nat.mul(2n, nw), c))) == True{} : Bool}:
   +y = Nat.add(Nat.add(Room(Home(cells, m), r), Nat.add(x8, Nat.add(x1, Nat.mul(2n, nw)))), In.Z(Em.Ins.put(i, U32.from_nat(nw), Pi.Here(m, Home(cells, m), 0n))))
-  Li.lin([7n+Sc.Fun.size(Em.Fun.body(Em.Seen{m, cells}, ty, U32.from_nat(nw), Fu.Tested(k, f, nw, i))), q, Begin(cells, r), Room(Home(cells, m), r), x8, x1, nw, In.Z(Em.Ins.put(i, U32.from_nat(nw), Pi.Here(m, Home(cells, m), 0n))), g, s, c, r], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{10n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.mul{2n, Li.Ex.v{6n}}}}}, Li.Ex.v{7n}}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{3n}}, Li.Ex.add{Li.Ex.k{22n}, Li.Ex.mul{2n, Li.Ex.v{11n}}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.v{7n}, Li.Ex.v{8n}}, Li.Ex.v{9n}}, Li.Ex.v{10n}}], Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{9n}}, Li.Ex.v{8n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{32n}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{11n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}}}, Li.Ex.add{Li.Ex.mul{2n, Li.Ex.v{6n}}, Li.Ex.v{10n}}}, {==}, (body.load(cells, m, ty, U32.from_nat(nw), Fu.Tested(k, f, nw, i), r, q, y, a, b, tested.size(k, nw, Home(cells, m), r, o, m, f, i, x8, x1, four, asks, cx)), (begin.le(cells, m, r), (h, {==}))))
+  L.le([7n+Sc.Fun.size(Em.Fun.body(Em.Seen{m, cells}, ty, U32.from_nat(nw), Fu.Tested(k, f, nw, i))), q, Begin(cells, r), Room(Home(cells, m), r), x8, x1, nw, In.Z(Em.Ins.put(i, U32.from_nat(nw), Pi.Here(m, Home(cells, m), 0n))), g, s, c, r], [L.F{L.V{0n}, L.P{L.P{L.C{10n}, L.P{L.V{1n}, L.V{2n}}}, L.P{L.P{L.V{3n}, L.P{L.V{4n}, L.P{L.V{5n}, L.M{2n, L.V{6n}}}}}, L.V{7n}}}}, L.F{L.P{L.V{2n}, L.V{3n}}, L.P{L.C{22n}, L.M{2n, L.V{11n}}}}, L.F{L.P{L.P{L.V{7n}, L.V{8n}}, L.V{9n}}, L.V{10n}}], L.P{L.P{L.V{0n}, L.V{9n}}, L.V{8n}}, L.P{L.P{L.C{32n}, L.P{L.M{2n, L.V{11n}}, L.P{L.V{1n}, L.P{L.V{4n}, L.V{5n}}}}}, L.P{L.M{2n, L.V{6n}}, L.V{10n}}}, (body.load(cells, m, ty, U32.from_nat(nw), Fu.Tested(k, f, nw, i), r, q, y, a, b, tested.size(k, nw, Home(cells, m), r, o, m, f, i, x8, x1, four, asks, cx)), (begin.le(cells, m, r), (h, {==}))))
 
 # Small and medium functions
 # --------------------------
@@ -185,7 +182,7 @@ def body.class(+cells: Bool, +m: U32, +ty: U32, +nw: Nat, +f: Nt.Fn, +i: Nt.Ins,
 # how many locals there are besides the words, and the two of Emit
 def locals.few(+t: Nat, +nw: Nat, h: {Nat.is_le(1n+nw, t) == True{} : Bool}) -> {Nat.is_le(Nat.add(2n, Nat.sub(t, 1n+nw)), 1n+t) == True{} : Bool}:
   +d = Nat.sub(t, 1n+nw)
-  Li.lin([t, nw, d], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Ex.v{0n}}], Li.Ex.add{Li.Ex.k{2n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, {==}, ((%Equal.sym(Nat, Nat.add(1n+nw, d), t, K.le.sub(1n+nw, t, h)) : {Nat.is_le(_, t) == True{} : Bool}; K.le.refl(t) : {Nat.is_le(1n+Nat.add(nw, d), t) == True{} : Bool}), {==}))
+  L.le([t, nw, d], [L.F{L.P{L.C{1n}, L.P{L.V{1n}, L.V{2n}}}, L.V{0n}}], L.P{L.C{2n}, L.V{2n}}, L.P{L.C{1n}, L.V{0n}}, ((%Equal.sym(Nat, Nat.add(1n+nw, d), t, K.le.sub(1n+nw, t, h)) : {Nat.is_le(_, t) == True{} : Bool}; K.le.refl(t) : {Nat.is_le(1n+Nat.add(nw, d), t) == True{} : Bool}), {==}))
 
 def locals.num(+t: Nat, +nw: Nat, h: {Nat.is_le(nw, t) == True{} : Bool}) -> {U32.add(2, U32.sub(U32.from_nat(t), U32.from_nat(nw))) == U32.from_nat(Nat.add(2n, Nat.sub(t, nw))) : U32}:
   %Equal.sym(U32, U32.sub(U32.from_nat(t), U32.from_nat(nw)), U32.from_nat(Nat.sub(t, nw)), U.sub(t, nw, h)) : {U32.add(2, _) == U32.from_nat(Nat.add(2n, Nat.sub(t, nw))) : U32}
@@ -336,7 +333,7 @@ def gain.large(nw: Nat, +t: Nat, four: Four(nw), h: {Nat.is_le(1671n, t) == True
 # ----------
 
 def words.of(+k: Nat, +nw: Nat, +t: Nat, h: {Nat.is_le(Nat.add(k, Nat.mul(32n, nw)), Nat.mul(32n, t)) == True{} : Bool}) -> {Nat.is_le(k, Nat.mul(32n, t)) == True{} : Bool}:
-  Li.lin([k, nw, t], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.mul{32n, Li.Ex.v{1n}}}, Li.Ex.mul{32n, Li.Ex.v{2n}}}], Li.Ex.v{0n}, Li.Ex.mul{32n, Li.Ex.v{2n}}, {==}, (h, {==}))
+  L.le([k, nw, t], [L.F{L.P{L.V{0n}, L.M{32n, L.V{1n}}}, L.M{32n, L.V{2n}}}], L.V{0n}, L.M{32n, L.V{2n}}, (h, {==}))
 
 # Emit counts the locals of a code after its test right
 def tested.seen(+k: Nat, +f: Nt.Fn, +nw: Nat, +i: Nt.Ins, +h: Ok(N.fits(32n, Fi.Top(i, nw)))) ->
@@ -400,7 +397,7 @@ def sub.back(a: Nat, c: Nat) -> {Nat.is_le(a, Nat.add(Nat.sub(a, c), c)) == True
 # n bytes, of which g come back, are at most the cost
 def back.le(+n: Nat, +g: Nat, +d: Nat, +w: Nat, +x: Nat, +b: Nat, +c: Nat, +c1: Nat, h: {Nat.is_le(Nat.add(n, g), Nat.add(c, Nat.add(w, Nat.add(x, b)))) == True{} : Bool}, u: {Nat.is_le(d, g) == True{} : Bool}, v: {Nat.is_le(c, c1) == True{} : Bool}) -> {Nat.is_le(n, Nat.add(Nat.sub(Nat.add(c1, Nat.add(w, x)), d), b)) == True{} : Bool}:
   +y = Nat.sub(Nat.add(c1, Nat.add(w, x)), d)
-  Li.lin([n, g, d, w, x, b, c, c1, y], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{1n}}, Li.Hy{1n, Li.Ex.v{6n}, Li.Ex.v{7n}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{7n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{4n}}}, Li.Ex.add{Li.Ex.v{8n}, Li.Ex.v{2n}}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{8n}, Li.Ex.v{5n}}, {==}, (h, (u, (v, (sub.back(Nat.add(c1, Nat.add(w, x)), d), {==})))))
+  L.le([n, g, d, w, x, b, c, c1, y], [L.F{L.P{L.V{0n}, L.V{1n}}, L.P{L.V{6n}, L.P{L.V{3n}, L.P{L.V{4n}, L.V{5n}}}}}, L.F{L.V{2n}, L.V{1n}}, L.F{L.V{6n}, L.V{7n}}, L.F{L.P{L.V{7n}, L.P{L.V{3n}, L.V{4n}}}, L.P{L.V{8n}, L.V{2n}}}], L.V{0n}, L.P{L.V{8n}, L.V{5n}}, (h, (u, (v, (sub.back(Nat.add(c1, Nat.add(w, x)), d), {==})))))
 
 def fun.pick(c7: Bool, c14: Bool, +f: Nt.Fn, +nw: Nat, +i: Nt.Ins, +k: Nat, +s: Nat, +b: Nat, +x: Nat, +m: Nat, +y: Nat, +four: Four(nw), +e7: {N.fits(7n, 1n+Fi.Top(i, nw)) == c7 : Bool}, +e14: {N.fits(14n, 1n+Fi.Top(i, nw)) == c14 : Bool},
   h1: @+t: U32 -> @+w: Pi.Reg -> Fi.Gen.fits(Sl.Gen{i, k}, Fi.Cls.small{}, nw, t, w, 0n, s, Nat.add(x, b)), h2: @+t: U32 -> @+w: Pi.Reg -> Fi.Gen.fits(Sl.Gen{i, k}, Fi.Cls.mid{}, nw, t, w, 0n, s, Nat.add(m, b)),
@@ -416,7 +413,7 @@ def fun.pick(c7: Bool, c14: Bool, +f: Nt.Fn, +nw: Nat, +i: Nt.Ins, +k: Nat, +s: 
       +a3 = Nat.sub(Nat.add(61n, Nat.add(w2, y)), 5000n)
       +cells = Lc.Cells(Fu.Tested(k, f, nw, i), False{})
       +l = Lc.max.l(a1, Nat.max(a2, a3))
-      Li.lin([n, a1, b, Nat.max(a1, Nat.max(a2, a3)), w2, x], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{0n}}, Li.Ex.add{Li.Ex.k{42n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{2n}}}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.k{42n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{5n}}}, Li.Ex.v{3n}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}, {==}, (small.of(f, nw, i, k, s, Nat.add(x, b), four, cells, t, u, e7, tested.seen(k, f, nw, i, N.fits.pred(32n, t, N.fits.more(7n, 25n, 1n+t, e7))), h1(U32.from_nat(t), Home(cells, U32.from_nat(t)))), (l, {==})))
+      L.le([n, a1, b, Nat.max(a1, Nat.max(a2, a3)), w2, x], [L.F{L.P{L.V{0n}, L.C{0n}}, L.P{L.C{42n}, L.P{L.V{4n}, L.P{L.V{5n}, L.V{2n}}}}}, L.F{L.P{L.C{42n}, L.P{L.V{4n}, L.V{5n}}}, L.V{3n}}], L.V{0n}, L.P{L.V{3n}, L.V{2n}}, (small.of(f, nw, i, k, s, Nat.add(x, b), four, cells, t, u, e7, tested.seen(k, f, nw, i, N.fits.pred(32n, t, N.fits.more(7n, 25n, 1n+t, e7))), h1(U32.from_nat(t), Home(cells, U32.from_nat(t)))), (l, {==})))
     case False{} True{}:
       +t = Fi.Top(i, nw)
       +u = Fi.top.ge(i, nw)
@@ -427,7 +424,7 @@ def fun.pick(c7: Bool, c14: Bool, +f: Nt.Fn, +nw: Nat, +i: Nt.Ins, +k: Nat, +s: 
       +a3 = Nat.sub(Nat.add(61n, Nat.add(w2, y)), 5000n)
       +cells = Lc.Cells(Fu.Tested(k, f, nw, i), False{})
       +l = K.le.trans(a2, Nat.max(a2, a3), Nat.max(a1, Nat.max(a2, a3)), Lc.max.l(a2, a3), Lc.max.r(a1, Nat.max(a2, a3)))
-      Li.lin([n, a2, b, Nat.max(a1, Nat.max(a2, a3))], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{3n}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}, {==}, (back.le(n, Fi.Gain(Fi.Cls.mid{}, nw, t), 123n, w2, m, b, 47n, 47n, mid.of(f, nw, i, k, s, Nat.add(m, b), four, cells, t, u, e14, tested.seen(k, f, nw, i, N.fits.pred(32n, t, N.fits.more(14n, 18n, 1n+t, e14))), h2(U32.from_nat(t), Home(cells, U32.from_nat(t)))), gain.mid(nw, t, four, more.locals(Nat.is_le(127n, t), t, {==}, e7)), {==}), (l, {==})))
+      L.le([n, a2, b, Nat.max(a1, Nat.max(a2, a3))], [L.F{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.F{L.V{1n}, L.V{3n}}], L.V{0n}, L.P{L.V{3n}, L.V{2n}}, (back.le(n, Fi.Gain(Fi.Cls.mid{}, nw, t), 123n, w2, m, b, 47n, 47n, mid.of(f, nw, i, k, s, Nat.add(m, b), four, cells, t, u, e14, tested.seen(k, f, nw, i, N.fits.pred(32n, t, N.fits.more(14n, 18n, 1n+t, e14))), h2(U32.from_nat(t), Home(cells, U32.from_nat(t)))), gain.mid(nw, t, four, more.locals(Nat.is_le(127n, t), t, {==}, e7)), {==}), (l, {==})))
     case False{} False{}:
       +t = Fi.Top(i, nw)
       +u = Fi.top.ge(i, nw)
@@ -438,7 +435,7 @@ def fun.pick(c7: Bool, c14: Bool, +f: Nt.Fn, +nw: Nat, +i: Nt.Ins, +k: Nat, +s: 
       +a3 = Nat.sub(Nat.add(61n, Nat.add(w2, y)), 5000n)
       +cells = Lc.Cells(Fu.Tested(k, f, nw, i), False{})
       +l = K.le.trans(a3, Nat.max(a2, a3), Nat.max(a1, Nat.max(a2, a3)), Lc.max.r(a2, a3), Lc.max.r(a1, Nat.max(a2, a3)))
-      Li.lin([n, a3, b, Nat.max(a1, Nat.max(a2, a3))], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.v{3n}}], Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{2n}}, {==}, (back.le(n, Fi.Gain(Fi.Cls.large{}, nw, t), 5000n, w2, y, b, 60n, 61n, large.of(Em.Ins.seen(Fu.Tested(k, f, nw, i), U32.from_nat(nw), Em.Seen{0, False{}}), f, nw, i, k, s, Nat.add(y, b), four, h3), gain.large(nw, t, four, many(Nat.is_le(1671n, t), 14n, t, 1671n, {==}, {==}, e14)), {==}), (l, {==})))
+      L.le([n, a3, b, Nat.max(a1, Nat.max(a2, a3))], [L.F{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.F{L.V{1n}, L.V{3n}}], L.V{0n}, L.P{L.V{3n}, L.V{2n}}, (back.le(n, Fi.Gain(Fi.Cls.large{}, nw, t), 5000n, w2, y, b, 60n, 61n, large.of(Em.Ins.seen(Fu.Tested(k, f, nw, i), U32.from_nat(nw), Em.Seen{0, False{}}), f, nw, i, k, s, Nat.add(y, b), four, h3), gain.large(nw, t, four, many(Nat.is_le(1671n, t), 14n, t, 1671n, {==}, {==}, e14)), {==}), (l, {==})))
 
 # FACT: the function f of nw words with the code of g, and s more bytes, is at most its cost and b
 # more, when the code is so in each class

@@ -1,12 +1,9 @@
 import Base
-import ../../../Shared/shared.bend as Sd
-import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Shared/proofs/kit.bend as K
 import ../rest.bend as Y
 import ../solver_laws.bend as Sl
 import ../solver.bend as V
-import ../solver_spec.bend as Sp
 import ./solver_last.bend as Lt
 import ./solver_check.bend as Ck
 
@@ -15,9 +12,6 @@ import ./solver_check.bend as Ck
 
 def Name() -> Data:
   List<&2, Word(8n)>
-
-def Names() -> Data:
-  List<&2, List<&2, Word(8n)>>
 
 def Hints() -> Data:
   List<&2, Sl.Hint>

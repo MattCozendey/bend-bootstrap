@@ -88,6 +88,3 @@ def at(-A: Data, -P: A -> Data, l: Lv.Levels<A>, +i: Nat, +z: A, hz: P(z), a: Le
   match l:
     case Lv.Levels{+n, ts}:
       at.of(A, P, ts, Nat.sub(n, i), z, hz, a)
-
-def none(-A: Data, -P: A -> Data) -> Levels.all(A, P, Lv.Levels.none(A)):
-  {==}

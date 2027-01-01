@@ -11,7 +11,7 @@ import ../../../Shared/proofs/kit.bend as K
 import ../../Names/impl.bend as Nm
 import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
-import ../../Naive/proofs/lin.bend as Li
+import ../../../Shared/proofs/lin.bend as L
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
@@ -27,9 +27,6 @@ import ./cost.bend as C
 import ./asks.bend as A
 import ./words.bend as W
 
-def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
-
 def Ok(b: Bool) -> Data:
   {b == True{} : Bool}
 
@@ -40,49 +37,49 @@ def Ok(b: Bool) -> Data:
 def words.spare(t: Bk.Term) -> {Nat.is_le(Nat.add(C.Lam.spare(t), C.Term.words(t)), Nat.mul(4n, Pg.Form.size.term(t))) == True{} : Bool}:
   match t:
     case Bk.Term.Var{+i}:
-      Li.lin([i], Nil{}, Li.Ex.add{Li.Ex.k{28n}, Li.Ex.mul{8n, Li.Ex.v{0n}}}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.mul{4n, Li.Ex.v{0n}}}}}, {==}, {==})
+      L.le([i], Nil{}, L.P{L.C{28n}, L.M{8n, L.V{0n}}}, L.M{4n, L.P{L.C{4n}, L.P{L.C{3n}, L.M{4n, L.V{0n}}}}}, {==})
     case Bk.Term.Ann{+x, +T}:
-      Li.lin([C.Term.words(x), Pg.Form.size.term(x), Pg.Form.size.term(T), C.Lam.spare(x)], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{0n}}, Li.Ex.mul{4n, Li.Ex.v{1n}}}], Li.Ex.add{Li.Ex.k{16n}, Li.Ex.v{0n}}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{5n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, {==}, (words.spare(x), {==}))
+      L.le([C.Term.words(x), Pg.Form.size.term(x), Pg.Form.size.term(T), C.Lam.spare(x)], [L.F{L.P{L.V{3n}, L.V{0n}}, L.M{4n, L.V{1n}}}], L.P{L.C{16n}, L.V{0n}}, L.M{4n, L.P{L.C{5n}, L.P{L.V{1n}, L.V{2n}}}}, (words.spare(x), {==}))
     case Bk.Term.Let{_, +a, +b}:
-      Li.lin([C.Term.words(a), Pg.Form.size.term(a), C.Term.words(b), Pg.Form.size.term(b), C.Lam.spare(a), C.Lam.spare(b)], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{0n}}, Li.Ex.mul{4n, Li.Ex.v{1n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{2n}}, Li.Ex.mul{4n, Li.Ex.v{3n}}}], Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}}}}, {==}, (words.spare(a), (words.spare(b), {==})))
+      L.le([C.Term.words(a), Pg.Form.size.term(a), C.Term.words(b), Pg.Form.size.term(b), C.Lam.spare(a), C.Lam.spare(b)], [L.F{L.P{L.V{4n}, L.V{0n}}, L.M{4n, L.V{1n}}}, L.F{L.P{L.V{5n}, L.V{2n}}, L.M{4n, L.V{3n}}}], L.P{L.C{16n}, L.P{L.V{0n}, L.V{2n}}}, L.M{4n, L.P{L.C{6n}, L.P{L.C{3n}, L.P{L.V{1n}, L.V{3n}}}}}, (words.spare(a), (words.spare(b), {==})))
     case Bk.Term.Min{+a, +b}:
-      Li.lin([C.Term.words(a), Pg.Form.size.term(a), C.Term.words(b), Pg.Form.size.term(b), C.Lam.spare(a), C.Lam.spare(b)], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{0n}}, Li.Ex.mul{4n, Li.Ex.v{1n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{2n}}, Li.Ex.mul{4n, Li.Ex.v{3n}}}], Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{5n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}}}, {==}, (words.spare(a), (words.spare(b), {==})))
+      L.le([C.Term.words(a), Pg.Form.size.term(a), C.Term.words(b), Pg.Form.size.term(b), C.Lam.spare(a), C.Lam.spare(b)], [L.F{L.P{L.V{4n}, L.V{0n}}, L.M{4n, L.V{1n}}}, L.F{L.P{L.V{5n}, L.V{2n}}, L.M{4n, L.V{3n}}}], L.P{L.C{16n}, L.P{L.V{0n}, L.V{2n}}}, L.M{4n, L.P{L.C{5n}, L.P{L.V{1n}, L.V{3n}}}}, (words.spare(a), (words.spare(b), {==})))
     case Bk.Term.Lam{_, +x}:
-      Li.lin([C.Term.words(x), Pg.Form.size.term(x), C.Lam.spare(x)], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{0n}}, Li.Ex.mul{4n, Li.Ex.v{1n}}}], Li.Ex.add{Li.Ex.k{32n}, Li.Ex.v{0n}}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{5n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{1n}}}}, {==}, (words.spare(x), {==}))
+      L.le([C.Term.words(x), Pg.Form.size.term(x), C.Lam.spare(x)], [L.F{L.P{L.V{2n}, L.V{0n}}, L.M{4n, L.V{1n}}}], L.P{L.C{32n}, L.V{0n}}, L.M{4n, L.P{L.C{5n}, L.P{L.C{3n}, L.V{1n}}}}, (words.spare(x), {==}))
     case Bk.Term.App{_, +a, +b}:
-      Li.lin([C.Term.words(a), Pg.Form.size.term(a), C.Term.words(b), Pg.Form.size.term(b), C.Lam.spare(a), C.Lam.spare(b)], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{0n}}, Li.Ex.mul{4n, Li.Ex.v{1n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{2n}}, Li.Ex.mul{4n, Li.Ex.v{3n}}}], Li.Ex.add{Li.Ex.k{28n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}}}}, {==}, (words.spare(a), (words.spare(b), {==})))
+      L.le([C.Term.words(a), Pg.Form.size.term(a), C.Term.words(b), Pg.Form.size.term(b), C.Lam.spare(a), C.Lam.spare(b)], [L.F{L.P{L.V{4n}, L.V{0n}}, L.M{4n, L.V{1n}}}, L.F{L.P{L.V{5n}, L.V{2n}}, L.M{4n, L.V{3n}}}], L.P{L.C{28n}, L.P{L.V{0n}, L.V{2n}}}, L.M{4n, L.P{L.C{6n}, L.P{L.C{3n}, L.P{L.V{1n}, L.V{3n}}}}}, (words.spare(a), (words.spare(b), {==})))
     case Bk.Term.Tup{_, +a, +b}:
-      Li.lin([C.Term.words(a), Pg.Form.size.term(a), C.Term.words(b), Pg.Form.size.term(b), C.Lam.spare(a), C.Lam.spare(b)], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{0n}}, Li.Ex.mul{4n, Li.Ex.v{1n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{2n}}, Li.Ex.mul{4n, Li.Ex.v{3n}}}], Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}}}}, {==}, (words.spare(a), (words.spare(b), {==})))
+      L.le([C.Term.words(a), Pg.Form.size.term(a), C.Term.words(b), Pg.Form.size.term(b), C.Lam.spare(a), C.Lam.spare(b)], [L.F{L.P{L.V{4n}, L.V{0n}}, L.M{4n, L.V{1n}}}, L.F{L.P{L.V{5n}, L.V{2n}}, L.M{4n, L.V{3n}}}], L.P{L.C{16n}, L.P{L.V{0n}, L.V{2n}}}, L.M{4n, L.P{L.C{6n}, L.P{L.C{3n}, L.P{L.V{1n}, L.V{3n}}}}}, (words.spare(a), (words.spare(b), {==})))
     case Bk.Term.Prj{+x}:
-      Li.lin([C.Term.words(x), Pg.Form.size.term(x), C.Lam.spare(x)], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{0n}}, Li.Ex.mul{4n, Li.Ex.v{1n}}}], Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.v{0n}}}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.v{1n}}}, {==}, (words.spare(x), {==}))
+      L.le([C.Term.words(x), Pg.Form.size.term(x), C.Lam.spare(x)], [L.F{L.P{L.V{2n}, L.V{0n}}, L.M{4n, L.V{1n}}}], L.P{L.V{2n}, L.P{L.C{16n}, L.V{0n}}}, L.M{4n, L.P{L.C{4n}, L.V{1n}}}, (words.spare(x), {==}))
     case Bk.Term.Mat{+k, +a, +b}:
       +n = Nat.mul(72n, List.length(&2, Word(8n), k))
-      Li.lin([C.Term.words(a), Pg.Form.size.term(a), C.Term.words(b), Pg.Form.size.term(b), n, C.Lam.spare(a), C.Lam.spare(b)], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{0n}}, Li.Ex.mul{4n, Li.Ex.v{1n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{2n}}, Li.Ex.mul{4n, Li.Ex.v{3n}}}], Li.Ex.add{Li.Ex.k{30n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{0n}}, Li.Ex.v{2n}}}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{3n}, Li.Ex.v{4n}}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}}}}, {==}, (words.spare(a), (words.spare(b), {==})))
+      L.le([C.Term.words(a), Pg.Form.size.term(a), C.Term.words(b), Pg.Form.size.term(b), n, C.Lam.spare(a), C.Lam.spare(b)], [L.F{L.P{L.V{5n}, L.V{0n}}, L.M{4n, L.V{1n}}}, L.F{L.P{L.V{6n}, L.V{2n}}, L.M{4n, L.V{3n}}}], L.P{L.C{30n}, L.P{L.P{L.V{5n}, L.V{0n}}, L.V{2n}}}, L.M{4n, L.P{L.C{6n}, L.P{L.P{L.C{3n}, L.V{4n}}, L.P{L.V{1n}, L.V{3n}}}}}, (words.spare(a), (words.spare(b), {==})))
     case Bk.Term.Rwt{+a, +P, +b}:
-      Li.lin([C.Term.words(a), Pg.Form.size.term(a), C.Term.words(b), Pg.Form.size.term(b), Pg.Form.size.term(P), C.Lam.spare(a), C.Lam.spare(b)], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{5n}, Li.Ex.v{0n}}, Li.Ex.mul{4n, Li.Ex.v{1n}}}, Li.Hy{1n, Li.Ex.add{Li.Ex.v{6n}, Li.Ex.v{2n}}, Li.Ex.mul{4n, Li.Ex.v{3n}}}], Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{3n}}}}}, {==}, (words.spare(a), (words.spare(b), {==})))
+      L.le([C.Term.words(a), Pg.Form.size.term(a), C.Term.words(b), Pg.Form.size.term(b), Pg.Form.size.term(P), C.Lam.spare(a), C.Lam.spare(b)], [L.F{L.P{L.V{5n}, L.V{0n}}, L.M{4n, L.V{1n}}}, L.F{L.P{L.V{6n}, L.V{2n}}, L.M{4n, L.V{3n}}}], L.P{L.C{16n}, L.P{L.V{0n}, L.V{2n}}}, L.M{4n, L.P{L.C{6n}, L.P{L.V{1n}, L.P{L.V{4n}, L.V{3n}}}}}, (words.spare(a), (words.spare(b), {==})))
     case Bk.Term.Ref{+k}:
       +n = Pg.Form.size.name(k)
-      Li.lin([n], Nil{}, Li.Ex.k{8n}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.v{0n}}}, {==}, {==})
+      L.le([n], Nil{}, L.C{8n}, L.M{4n, L.P{L.C{4n}, L.V{0n}}}, {==})
     case Bk.Term.Typ{+x}:
-      Li.lin([Pg.Form.size.term(x)], Nil{}, Li.Ex.k{8n}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.v{0n}}}, {==}, {==})
+      L.le([Pg.Form.size.term(x)], Nil{}, L.C{8n}, L.M{4n, L.P{L.C{4n}, L.V{0n}}}, {==})
     case Bk.Term.All{_, +a, +b}:
-      Li.lin([Pg.Form.size.term(a), Pg.Form.size.term(b)], Nil{}, Li.Ex.k{8n}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}}, {==}, {==})
+      L.le([Pg.Form.size.term(a), Pg.Form.size.term(b)], Nil{}, L.C{8n}, L.M{4n, L.P{L.C{6n}, L.P{L.C{3n}, L.P{L.V{0n}, L.V{1n}}}}}, {==})
     case Bk.Term.Sig{_, +a, +b}:
-      Li.lin([Pg.Form.size.term(a), Pg.Form.size.term(b)], Nil{}, Li.Ex.k{8n}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}}, {==}, {==})
+      L.le([Pg.Form.size.term(a), Pg.Form.size.term(b)], Nil{}, L.C{8n}, L.M{4n, L.P{L.C{6n}, L.P{L.C{3n}, L.P{L.V{0n}, L.V{1n}}}}}, {==})
     case Bk.Term.Enu{+ks}:
-      Li.lin([Pg.Form.size.names(ks)], Nil{}, Li.Ex.k{8n}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.v{0n}}}, {==}, {==})
+      L.le([Pg.Form.size.names(ks)], Nil{}, L.C{8n}, L.M{4n, L.P{L.C{4n}, L.V{0n}}}, {==})
     case Bk.Term.Lab{+k}:
       +n = Pg.Form.size.name(k)
-      Li.lin([n], Nil{}, Li.Ex.k{8n}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{4n}, Li.Ex.v{0n}}}, {==}, {==})
+      L.le([n], Nil{}, L.C{8n}, L.M{4n, L.P{L.C{4n}, L.V{0n}}}, {==})
     case Bk.Term.Efq{}:
       {==}
     case Bk.Term.Eql{+a, +b, +T}:
-      Li.lin([Pg.Form.size.term(a), Pg.Form.size.term(b), Pg.Form.size.term(T)], Nil{}, Li.Ex.k{8n}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{6n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}}, {==}, {==})
+      L.le([Pg.Form.size.term(a), Pg.Form.size.term(b), Pg.Form.size.term(T)], Nil{}, L.C{8n}, L.M{4n, L.P{L.C{6n}, L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}}}, {==})
     case Bk.Term.Rfl{}:
       {==}
 
 def words.form(+t: Bk.Term) -> {Nat.is_le(C.Term.words(t), Nat.mul(4n, Pg.Form.size.term(t))) == True{} : Bool}:
-  K.le.trans(C.Term.words(t), Nat.add(C.Lam.spare(t), C.Term.words(t)), Nat.mul(4n, Pg.Form.size.term(t)), Li.lin([C.Lam.spare(t), C.Term.words(t)], Nil{}, Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, {==}, {==}), words.spare(t))
+  K.le.trans(C.Term.words(t), Nat.add(C.Lam.spare(t), C.Term.words(t)), Nat.mul(4n, Pg.Form.size.term(t)), L.le([C.Lam.spare(t), C.Term.words(t)], Nil{}, L.V{1n}, L.P{L.V{0n}, L.V{1n}}, {==}), words.spare(t))
 
 def one.up(+w: Nat, +u: Nat, +h: {Nat.is_le(w, u) == True{} : Bool}) -> K.P2({Nat.is_le(w, u) == True{} : Bool}, {Nat.is_le(w, 1n+u) == True{} : Bool}):
   (h, K.le.trans(w, u, 1n+u, h, K.le.succ(u, u, K.le.refl(u))))
@@ -102,35 +99,35 @@ def units.snd(+t: Bk.Term, h: Units(t)) -> {Nat.is_le(Nat.add(C.Lam.spare(t), C.
 def words.units(t: Bk.Term) -> Units(t):
   match t:
     case Bk.Term.Var{+i}:
-      one.up(C.Term.words(Bk.Term.Var{i}), Nat.mul(31n, Pl.Term.units(Bk.Term.Var{i})), Li.lin([i], Nil{}, Li.Ex.add{Li.Ex.k{28n}, Li.Ex.mul{8n, Li.Ex.v{0n}}}, Li.Ex.mul{31n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, {==}, {==}))
+      one.up(C.Term.words(Bk.Term.Var{i}), Nat.mul(31n, Pl.Term.units(Bk.Term.Var{i})), L.le([i], Nil{}, L.P{L.C{28n}, L.M{8n, L.V{0n}}}, L.M{31n, L.P{L.C{1n}, L.V{0n}}}, {==}))
     case Bk.Term.Ann{+x, +T}:
-      one.up(C.Term.words(Bk.Term.Ann{x, T}), Nat.mul(31n, Pl.Term.units(Bk.Term.Ann{x, T})), Li.lin([C.Term.words(x), Pl.Term.units(x), Pl.Term.units(T)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.mul{31n, Li.Ex.v{1n}}}], Li.Ex.add{Li.Ex.k{16n}, Li.Ex.v{0n}}, Li.Ex.mul{31n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}, {==}, (units.fst(x, words.units(x)), {==})))
+      one.up(C.Term.words(Bk.Term.Ann{x, T}), Nat.mul(31n, Pl.Term.units(Bk.Term.Ann{x, T})), L.le([C.Term.words(x), Pl.Term.units(x), Pl.Term.units(T)], [L.F{L.V{0n}, L.M{31n, L.V{1n}}}], L.P{L.C{16n}, L.V{0n}}, L.M{31n, L.P{L.C{1n}, L.P{L.V{1n}, L.V{2n}}}}, (units.fst(x, words.units(x)), {==})))
     case Bk.Term.Let{+q, +a, +b}:
-      one.up(C.Term.words(Bk.Term.Let{q, a, b}), Nat.mul(31n, Pl.Term.units(Bk.Term.Let{q, a, b})), Li.lin([C.Term.words(a), Pl.Term.units(a), C.Term.words(b), Pl.Term.units(b)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.mul{31n, Li.Ex.v{1n}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.mul{31n, Li.Ex.v{3n}}}], Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, Li.Ex.mul{31n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}}}, {==}, (units.fst(a, words.units(a)), (units.fst(b, words.units(b)), {==}))))
+      one.up(C.Term.words(Bk.Term.Let{q, a, b}), Nat.mul(31n, Pl.Term.units(Bk.Term.Let{q, a, b})), L.le([C.Term.words(a), Pl.Term.units(a), C.Term.words(b), Pl.Term.units(b)], [L.F{L.V{0n}, L.M{31n, L.V{1n}}}, L.F{L.V{2n}, L.M{31n, L.V{3n}}}], L.P{L.C{16n}, L.P{L.V{0n}, L.V{2n}}}, L.M{31n, L.P{L.C{1n}, L.P{L.V{1n}, L.V{3n}}}}, (units.fst(a, words.units(a)), (units.fst(b, words.units(b)), {==}))))
     case Bk.Term.Min{+a, +b}:
-      one.up(C.Term.words(Bk.Term.Min{a, b}), Nat.mul(31n, Pl.Term.units(Bk.Term.Min{a, b})), Li.lin([C.Term.words(a), Pl.Term.units(a), C.Term.words(b), Pl.Term.units(b)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.mul{31n, Li.Ex.v{1n}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.mul{31n, Li.Ex.v{3n}}}], Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, Li.Ex.mul{31n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}}}, {==}, (units.fst(a, words.units(a)), (units.fst(b, words.units(b)), {==}))))
+      one.up(C.Term.words(Bk.Term.Min{a, b}), Nat.mul(31n, Pl.Term.units(Bk.Term.Min{a, b})), L.le([C.Term.words(a), Pl.Term.units(a), C.Term.words(b), Pl.Term.units(b)], [L.F{L.V{0n}, L.M{31n, L.V{1n}}}, L.F{L.V{2n}, L.M{31n, L.V{3n}}}], L.P{L.C{16n}, L.P{L.V{0n}, L.V{2n}}}, L.M{31n, L.P{L.C{1n}, L.P{L.V{1n}, L.V{3n}}}}, (units.fst(a, words.units(a)), (units.fst(b, words.units(b)), {==}))))
     case Bk.Term.Lam{+q, +x}:
-      (Li.lin([C.Term.words(x), Pl.Term.units(x)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.mul{31n, Li.Ex.v{1n}}}], Li.Ex.add{Li.Ex.k{24n}, Li.Ex.v{0n}}, Li.Ex.mul{31n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}, {==}, (units.fst(x, words.units(x)), {==})),
-        Li.lin([C.Term.words(x), Pl.Term.units(x)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.mul{31n, Li.Ex.v{1n}}}], Li.Ex.add{Li.Ex.k{32n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.mul{31n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}}, {==}, (units.fst(x, words.units(x)), {==})))
+      (L.le([C.Term.words(x), Pl.Term.units(x)], [L.F{L.V{0n}, L.M{31n, L.V{1n}}}], L.P{L.C{24n}, L.V{0n}}, L.M{31n, L.P{L.C{1n}, L.V{1n}}}, (units.fst(x, words.units(x)), {==})),
+        L.le([C.Term.words(x), Pl.Term.units(x)], [L.F{L.V{0n}, L.M{31n, L.V{1n}}}], L.P{L.C{32n}, L.V{0n}}, L.P{L.C{1n}, L.M{31n, L.P{L.C{1n}, L.V{1n}}}}, (units.fst(x, words.units(x)), {==})))
     case Bk.Term.App{+q, +a, +b}:
-      one.up(C.Term.words(Bk.Term.App{q, a, b}), Nat.mul(31n, Pl.Term.units(Bk.Term.App{q, a, b})), Li.lin([C.Term.words(a), Pl.Term.units(a), C.Term.words(b), Pl.Term.units(b)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.mul{31n, Li.Ex.v{1n}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.mul{31n, Li.Ex.v{3n}}}], Li.Ex.add{Li.Ex.k{28n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, Li.Ex.mul{31n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}}}, {==}, (units.fst(a, words.units(a)), (units.fst(b, words.units(b)), {==}))))
+      one.up(C.Term.words(Bk.Term.App{q, a, b}), Nat.mul(31n, Pl.Term.units(Bk.Term.App{q, a, b})), L.le([C.Term.words(a), Pl.Term.units(a), C.Term.words(b), Pl.Term.units(b)], [L.F{L.V{0n}, L.M{31n, L.V{1n}}}, L.F{L.V{2n}, L.M{31n, L.V{3n}}}], L.P{L.C{28n}, L.P{L.V{0n}, L.V{2n}}}, L.M{31n, L.P{L.C{1n}, L.P{L.V{1n}, L.V{3n}}}}, (units.fst(a, words.units(a)), (units.fst(b, words.units(b)), {==}))))
     case Bk.Term.Tup{+q, +a, +b}:
-      one.up(C.Term.words(Bk.Term.Tup{q, a, b}), Nat.mul(31n, Pl.Term.units(Bk.Term.Tup{q, a, b})), Li.lin([C.Term.words(a), Pl.Term.units(a), C.Term.words(b), Pl.Term.units(b)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.mul{31n, Li.Ex.v{1n}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.mul{31n, Li.Ex.v{3n}}}], Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, Li.Ex.mul{31n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}}}, {==}, (units.fst(a, words.units(a)), (units.fst(b, words.units(b)), {==}))))
+      one.up(C.Term.words(Bk.Term.Tup{q, a, b}), Nat.mul(31n, Pl.Term.units(Bk.Term.Tup{q, a, b})), L.le([C.Term.words(a), Pl.Term.units(a), C.Term.words(b), Pl.Term.units(b)], [L.F{L.V{0n}, L.M{31n, L.V{1n}}}, L.F{L.V{2n}, L.M{31n, L.V{3n}}}], L.P{L.C{16n}, L.P{L.V{0n}, L.V{2n}}}, L.M{31n, L.P{L.C{1n}, L.P{L.V{1n}, L.V{3n}}}}, (units.fst(a, words.units(a)), (units.fst(b, words.units(b)), {==}))))
     case Bk.Term.Prj{+x}:
-      (Li.lin([C.Term.words(x), Pl.Term.units(x)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.mul{31n, Li.Ex.v{1n}}}], Li.Ex.add{Li.Ex.k{16n}, Li.Ex.v{0n}}, Li.Ex.mul{31n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}, {==}, (units.fst(x, words.units(x)), {==})),
-        Li.lin([C.Term.words(x), Pl.Term.units(x), C.Lam.spare(x)], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.mul{31n, Li.Ex.v{1n}}}}], Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.k{16n}, Li.Ex.v{0n}}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.mul{31n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}}}, {==}, (units.snd(x, words.units(x)), {==})))
+      (L.le([C.Term.words(x), Pl.Term.units(x)], [L.F{L.V{0n}, L.M{31n, L.V{1n}}}], L.P{L.C{16n}, L.V{0n}}, L.M{31n, L.P{L.C{1n}, L.V{1n}}}, (units.fst(x, words.units(x)), {==})),
+        L.le([C.Term.words(x), Pl.Term.units(x), C.Lam.spare(x)], [L.F{L.P{L.V{2n}, L.V{0n}}, L.P{L.C{1n}, L.M{31n, L.V{1n}}}}], L.P{L.V{2n}, L.P{L.C{16n}, L.V{0n}}}, L.P{L.C{1n}, L.M{31n, L.P{L.C{1n}, L.V{1n}}}}, (units.snd(x, words.units(x)), {==})))
     case Bk.Term.Mat{+k, +a, +b}:
-      one.up(C.Term.words(Bk.Term.Mat{k, a, b}), Nat.mul(31n, Pl.Term.units(Bk.Term.Mat{k, a, b})), Li.lin([C.Term.words(a), Pl.Term.units(a), C.Term.words(b), Pl.Term.units(b), C.Lam.spare(a)], [Li.Hy{1n, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.mul{31n, Li.Ex.v{1n}}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.mul{31n, Li.Ex.v{3n}}}], Li.Ex.add{Li.Ex.k{30n}, Li.Ex.add{Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{0n}}, Li.Ex.v{2n}}}, Li.Ex.mul{31n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{3n}}}}, {==}, (units.snd(a, words.units(a)), (units.fst(b, words.units(b)), {==}))))
+      one.up(C.Term.words(Bk.Term.Mat{k, a, b}), Nat.mul(31n, Pl.Term.units(Bk.Term.Mat{k, a, b})), L.le([C.Term.words(a), Pl.Term.units(a), C.Term.words(b), Pl.Term.units(b), C.Lam.spare(a)], [L.F{L.P{L.V{4n}, L.V{0n}}, L.P{L.C{1n}, L.M{31n, L.V{1n}}}}, L.F{L.V{2n}, L.M{31n, L.V{3n}}}], L.P{L.C{30n}, L.P{L.P{L.V{4n}, L.V{0n}}, L.V{2n}}}, L.M{31n, L.P{L.C{1n}, L.P{L.V{1n}, L.V{3n}}}}, (units.snd(a, words.units(a)), (units.fst(b, words.units(b)), {==}))))
     case Bk.Term.Rwt{+a, +P, +b}:
-      one.up(C.Term.words(Bk.Term.Rwt{a, P, b}), Nat.mul(31n, Pl.Term.units(Bk.Term.Rwt{a, P, b})), Li.lin([C.Term.words(a), Pl.Term.units(a), C.Term.words(b), Pl.Term.units(b), Pl.Term.units(P)], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.mul{31n, Li.Ex.v{1n}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.mul{31n, Li.Ex.v{3n}}}], Li.Ex.add{Li.Ex.k{16n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{2n}}}, Li.Ex.mul{31n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{3n}}}}}, {==}, (units.fst(a, words.units(a)), (units.fst(b, words.units(b)), {==}))))
+      one.up(C.Term.words(Bk.Term.Rwt{a, P, b}), Nat.mul(31n, Pl.Term.units(Bk.Term.Rwt{a, P, b})), L.le([C.Term.words(a), Pl.Term.units(a), C.Term.words(b), Pl.Term.units(b), Pl.Term.units(P)], [L.F{L.V{0n}, L.M{31n, L.V{1n}}}, L.F{L.V{2n}, L.M{31n, L.V{3n}}}], L.P{L.C{16n}, L.P{L.V{0n}, L.V{2n}}}, L.M{31n, L.P{L.C{1n}, L.P{L.V{1n}, L.P{L.V{4n}, L.V{3n}}}}}, (units.fst(a, words.units(a)), (units.fst(b, words.units(b)), {==}))))
     case Bk.Term.Typ{+x}:
-      one.up(C.Term.words(Bk.Term.Typ{x}), Nat.mul(31n, Pl.Term.units(Bk.Term.Typ{x})), Li.lin([Pl.Term.units(x)], Nil{}, Li.Ex.k{8n}, Li.Ex.mul{31n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, {==}, {==}))
+      one.up(C.Term.words(Bk.Term.Typ{x}), Nat.mul(31n, Pl.Term.units(Bk.Term.Typ{x})), L.le([Pl.Term.units(x)], Nil{}, L.C{8n}, L.M{31n, L.P{L.C{1n}, L.V{0n}}}, {==}))
     case Bk.Term.All{+q, +a, +b}:
-      one.up(C.Term.words(Bk.Term.All{q, a, b}), Nat.mul(31n, Pl.Term.units(Bk.Term.All{q, a, b})), Li.lin([Pl.Term.units(a), Pl.Term.units(b)], Nil{}, Li.Ex.k{8n}, Li.Ex.mul{31n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, {==}, {==}))
+      one.up(C.Term.words(Bk.Term.All{q, a, b}), Nat.mul(31n, Pl.Term.units(Bk.Term.All{q, a, b})), L.le([Pl.Term.units(a), Pl.Term.units(b)], Nil{}, L.C{8n}, L.M{31n, L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}}, {==}))
     case Bk.Term.Sig{+q, +a, +b}:
-      one.up(C.Term.words(Bk.Term.Sig{q, a, b}), Nat.mul(31n, Pl.Term.units(Bk.Term.Sig{q, a, b})), Li.lin([Pl.Term.units(a), Pl.Term.units(b)], Nil{}, Li.Ex.k{8n}, Li.Ex.mul{31n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}}, {==}, {==}))
+      one.up(C.Term.words(Bk.Term.Sig{q, a, b}), Nat.mul(31n, Pl.Term.units(Bk.Term.Sig{q, a, b})), L.le([Pl.Term.units(a), Pl.Term.units(b)], Nil{}, L.C{8n}, L.M{31n, L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}}, {==}))
     case Bk.Term.Eql{+a, +b, +T}:
-      one.up(C.Term.words(Bk.Term.Eql{a, b, T}), Nat.mul(31n, Pl.Term.units(Bk.Term.Eql{a, b, T})), Li.lin([Pl.Term.units(a), Pl.Term.units(b), Pl.Term.units(T)], Nil{}, Li.Ex.k{8n}, Li.Ex.mul{31n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}}}}, {==}, {==}))
+      one.up(C.Term.words(Bk.Term.Eql{a, b, T}), Nat.mul(31n, Pl.Term.units(Bk.Term.Eql{a, b, T})), L.le([Pl.Term.units(a), Pl.Term.units(b), Pl.Term.units(T)], Nil{}, L.C{8n}, L.M{31n, L.P{L.C{1n}, L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}}}, {==}))
     case Bk.Term.Ref{_}:
       ({==}, {==})
     case Bk.Term.Enu{_}:
@@ -257,7 +254,7 @@ def out.asks(o: Nv.Out, -x: Cd.Atom, -y: Cd.Atom, -z: Cd.Atom, +M: Nat, -Wt: Nat
       (_, h4) = h3
       (_, h5) = h4
       (u, _) = h5
-      (Li.lin([W.Len(s), C.Code.cost(c, True{}), M, most], [Li.Hy{1n, Li.Ex.add{Li.Ex.mul{4n, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.v{3n}}], Li.Ex.v{1n}, Li.Ex.v{3n}, {==}, (i, (hm, {==}))), u)
+      (L.le([W.Len(s), C.Code.cost(c, True{}), M, most], [L.F{L.P{L.M{4n, L.V{0n}}, L.V{1n}}, L.V{2n}}, L.F{L.V{2n}, L.V{3n}}], L.V{1n}, L.V{3n}, (i, (hm, {==}))), u)
 
 def def.asks(g: Nv.Sig, +sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>, +v: Bk.Term, +most: Nat, +hm: {Nat.is_le(Nat.add(128n, C.Term.words(v)), most) == True{} : Bool}) -> Def.asks(Nv.Def.code.of(g, sg, k, v), most):
   match g:
@@ -266,12 +263,12 @@ def def.asks(g: Nv.Sig, +sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>, +v: Bk.Ter
       +o = Nv.Term.out(sg, v, Nil{}, Some{k}, None{}, ds)
       +w = C.Term.words(v)
       +M = Nat.add(w, 27n)
-      out.asks(o, Cd.Atom.nil{}, Cd.Atom.loc{0n}, Cd.Atom.loc{0n}, M, w, most, K.p2.fst(W.Fit(o, True{}, M, w, most), W.Front(ds, o, M), W.term.fit(sg, v, Nil{}, Some{k}, None{}, ds, most, hm)), Li.lin([w, most], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{128n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{27n}}, Li.Ex.v{1n}, {==}, (hm, {==})))
+      out.asks(o, Cd.Atom.nil{}, Cd.Atom.loc{0n}, Cd.Atom.loc{0n}, M, w, most, K.p2.fst(W.Fit(o, True{}, M, w, most), W.Front(ds, o, M), W.term.fit(sg, v, Nil{}, Some{k}, None{}, ds, most, hm)), L.le([w, most], [L.F{L.P{L.C{128n}, L.V{0n}}, L.V{1n}}], L.P{L.V{0n}, L.C{27n}}, L.V{1n}, (hm, {==})))
     case Nv.Sig.run{}:
       +o = Nv.Term.out(sg, v, Nil{}, Some{k}, None{}, Nil{})
       +w = C.Term.words(v)
       +M = Nat.add(w, 27n)
-      out.asks(o, Cd.Atom.nil{}, Cd.Atom.nil{}, Cd.Atom.nil{}, M, w, most, K.p2.fst(W.Fit(o, True{}, M, w, most), W.Front(Nil{}, o, M), W.term.fit(sg, v, Nil{}, Some{k}, None{}, Nil{}, most, hm)), Li.lin([w, most], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{128n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}], Li.Ex.add{Li.Ex.v{0n}, Li.Ex.k{27n}}, Li.Ex.v{1n}, {==}, (hm, {==})))
+      out.asks(o, Cd.Atom.nil{}, Cd.Atom.nil{}, Cd.Atom.nil{}, M, w, most, K.p2.fst(W.Fit(o, True{}, M, w, most), W.Front(Nil{}, o, M), W.term.fit(sg, v, Nil{}, Some{k}, None{}, Nil{}, most, hm)), L.le([w, most], [L.F{L.P{L.C{128n}, L.V{0n}}, L.V{1n}}], L.P{L.V{0n}, L.C{27n}}, L.V{1n}, (hm, {==})))
 
 # each block of the def d asks for at most 128 words more than the words of its term
 def plain.low(+s: Nt.Side, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, d: Bk.Def, +most: Nat, +hm: {Nat.is_le(Nat.add(128n, C.Term.words(Pl.Def.term(d))), most) == True{} : Bool}) -> A.Lows(Pl.Plain.blocks(s, sg, ns, d), most):
@@ -279,7 +276,7 @@ def plain.low(+s: Nt.Side, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, d: Bk.De
     case Bk.Def{+k, _, +v, _}:
       +takes = Nv.Term.is_fun(v)
       +g = Nv.Sig.of(takes, Nv.Term.arity(v))
-      side.low(s, Nv.Def.code.of(g, sg, k, v), Fc.Def.args(takes, v), ns, most, def.asks(g, sg, k, v, most, hm), S.args.few(takes, v), Li.lin([C.Term.words(v), most], [Li.Hy{1n, Li.Ex.add{Li.Ex.k{128n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}], Li.Ex.k{76n}, Li.Ex.v{1n}, {==}, (hm, {==})))
+      side.low(s, Nv.Def.code.of(g, sg, k, v), Fc.Def.args(takes, v), ns, most, def.asks(g, sg, k, v, most, hm), S.args.few(takes, v), L.le([C.Term.words(v), most], [L.F{L.P{L.C{128n}, L.V{0n}}, L.V{1n}}], L.C{76n}, L.V{1n}, (hm, {==})))
 
 # The law room
 # ------------
@@ -297,7 +294,7 @@ def bound.le(d: Bk.Def) -> {Nat.is_le(Nat.add(128n, C.Term.words(Pl.Def.term(d))
     case Bk.Def{+k, +T, +v, _}:
       +p = U32.to_nat(4096)
       +n = Pg.Form.size.name(k)
-      Li.lin([p, C.Term.words(v), Pg.Form.size.term(v), n, Pg.Form.size.term(T)], [Li.Hy{1n, Li.Ex.k{128n}, Li.Ex.v{0n}}, Li.Hy{1n, Li.Ex.v{1n}, Li.Ex.mul{4n, Li.Ex.v{2n}}}], Li.Ex.add{Li.Ex.k{128n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.mul{4n, Li.Ex.add{Li.Ex.k{2n}, Li.Ex.add{Li.Ex.add{Li.Ex.k{7n}, Li.Ex.add{Li.Ex.k{3n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.add{Li.Ex.v{4n}, Li.Ex.v{2n}}}}}, Li.Ex.k{3n}}}}}, {==}, (N.lit.le(128, 4096, {==}), (words.form(v), {==})))
+      L.le([p, C.Term.words(v), Pg.Form.size.term(v), n, Pg.Form.size.term(T)], [L.F{L.C{128n}, L.V{0n}}, L.F{L.V{1n}, L.M{4n, L.V{2n}}}], L.P{L.C{128n}, L.V{1n}}, L.P{L.V{0n}, L.M{4n, L.P{L.C{2n}, L.P{L.P{L.C{7n}, L.P{L.C{3n}, L.P{L.V{3n}, L.P{L.V{4n}, L.V{2n}}}}}, L.C{3n}}}}}, (N.lit.le(128, 4096, {==}), (words.form(v), {==})))
 
 def Sp.room(s, sg, ns, d):
   +bs = Pl.Plain.blocks(s, sg, ns, d)
@@ -456,7 +453,7 @@ def most.sum(+w: Nat, +u: Nat, +n: Nat, +n1: Nat, +n2: Nat, +n3: Nat, +n4: Nat, 
   %e3 : {Nat.is_le(Nat.add(128n, w), Nat.add(Nat.add(_, _), Nat.add(_, _))) == True{} : Bool}
   %e2 : {Nat.is_le(Nat.add(128n, w), Nat.add(Nat.add(Nat.add(_, _), Nat.add(_, _)), Nat.add(Nat.add(_, _), Nat.add(_, _)))) == True{} : Bool}
   %e1 : {Nat.is_le(Nat.add(128n, w), Nat.add(Nat.add(Nat.add(Nat.add(_, _), Nat.add(_, _)), Nat.add(Nat.add(_, _), Nat.add(_, _))), Nat.add(Nat.add(Nat.add(_, _), Nat.add(_, _)), Nat.add(Nat.add(_, _), Nat.add(_, _))))) == True{} : Bool}
-  Li.lin([w, u, n], [Li.Hy{1n, Li.Ex.v{0n}, Li.Ex.mul{31n, Li.Ex.v{1n}}}, Li.Hy{31n, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}, Li.Hy{1n, Li.Ex.k{128n}, Li.Ex.v{2n}}], Li.Ex.add{Li.Ex.k{128n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{2n}}}}}}, {==}, (h, (g, (f, {==}))))
+  L.le([w, u, n], [L.F{L.V{0n}, L.M{31n, L.V{1n}}}, L.W{31n, L.P{L.C{1n}, L.V{1n}}, L.V{2n}}, L.F{L.C{128n}, L.V{2n}}], L.P{L.C{128n}, L.V{0n}}, L.P{L.P{L.P{L.P{L.P{L.V{2n}, L.V{2n}}, L.P{L.V{2n}, L.V{2n}}}, L.P{L.P{L.V{2n}, L.V{2n}}, L.P{L.V{2n}, L.V{2n}}}}, L.P{L.P{L.P{L.V{2n}, L.V{2n}}, L.P{L.V{2n}, L.V{2n}}}, L.P{L.P{L.V{2n}, L.V{2n}}, L.P{L.V{2n}, L.V{2n}}}}}, L.P{L.P{L.P{L.P{L.V{2n}, L.V{2n}}, L.P{L.V{2n}, L.V{2n}}}, L.P{L.P{L.V{2n}, L.V{2n}}, L.P{L.V{2n}, L.V{2n}}}}, L.P{L.P{L.P{L.V{2n}, L.V{2n}}, L.P{L.V{2n}, L.V{2n}}}, L.P{L.P{L.V{2n}, L.V{2n}}, L.P{L.V{2n}, L.V{2n}}}}}}, (h, (g, (f, {==}))))
 
 # 128 words more than the words of a term of fewer than 2^25 units are at most 2^30
 def most.le(+w: Nat, +u: Nat, h: {Nat.is_le(w, Nat.mul(31n, u)) == True{} : Bool}, small: {Nat.is_lt(u, U32.to_nat(33554432)) == True{} : Bool}) -> {Nat.is_le(Nat.add(128n, w), U32.to_nat(Fs.Room.most())) == True{} : Bool}:
