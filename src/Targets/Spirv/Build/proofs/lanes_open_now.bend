@@ -15,6 +15,8 @@ import ../../../../Shared/proofs/u32_group.bend as Gr
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_main.bend as M
+import ./lanes_lane.bend as L
+import ./lanes_host.bend as H
 
 def Mu() -> Data:
   Maybe<&2, U32>
@@ -123,3 +125,49 @@ def fits(d: M.Disp, +two: Nat, +w: Nat, +bs: Mm.Buffers, h: M.Fits(d, two, w, bs
     case M.Disp{+n, +sz, +k} Tuple{a, Tuple{b, Tuple{Tuple{s, c}, Tuple{e, Tuple{r, Tuple{Tuple{+t, Tuple{g, f}}, Tuple{w1, w2}}}}}}}:
       (a, (b, ((Equal.trans(Mu(), W.Size(N.Started(two, bs), 0), W.Size(bs, 0), Some{sz}, size(two, bs, 0), s), c), (e, (Equal.trans(Mu(), Me.Read(N.Started(two, bs), 3, 4), Me.Read(bs, 3, 4), Some{Gr.U(two)}, other(two, bs, 3, 4, {==}, {==}), r),
         ((t, (Equal.trans(Mu(), Me.Read(N.Started(two, bs), 0, 2), Me.Read(bs, 0, 2), Some{t}, other(two, bs, 0, 2, {==}, {==}), g), f)), (whole(two, bs, 1, w1), whole(two, bs, 2, w2))))))))
+
+# WHEN NOTHING IS OWED
+# --------------------
+
+def says.of(m: Mu(), +x: U32, +y: U32, e: {m == Some{y} : Mu()}) -> {N.Word.says(m, x) == U32.is_eq(y, x) : Bool}:
+  match m e:
+    case None{} e:
+      K.none.some(U32, {N.Word.says(None{}, x) == U32.is_eq(y, x) : Bool}, y, e)
+    case Some{+z} e:
+      Equal.cong(U32, Bool, q => U32.is_eq(q, x), z, y, K.some.inj(U32, z, y, e))
+
+def none.of(+two: Nat, +bs: Mm.Buffers, e: {N.Owed(two, bs) == None{} : Mu()}) -> {N.Started(two, bs) == bs : Mm.Buffers}:
+  %Equal.sym(Mu(), N.Owed(two, bs), None{}, e) : {N.Started.or(N.Started.put(_, bs), bs) == bs : Mm.Buffers}
+  {==}
+
+def owed.asks(+two: Nat, +bs: Mm.Buffers, +s: U32, +hs: S.Control.is(bs, 0, s), h: H.No(U32.is_eq(s, 0))) -> {N.Owed(two, bs) == None{} : Mu()}:
+  %Equal.sym(Bool, N.Word.says(Me.Read(bs, 0, 0), 0), False{}, Equal.trans(Bool, N.Word.says(Me.Read(bs, 0, 0), 0), U32.is_eq(s, 0), False{}, says.of(Me.Read(bs, 0, 0), 0, s, hs), h)) : {Bool.pick(Mu(), _, N.Owed.word(two, bs), None{}) == None{} : Mu()}
+  {==}
+
+def pick.none(b: Bool) -> {Bool.pick(Mu(), b, None{}, None{}) == None{} : Mu()}:
+  match b:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def owed.quiet(+two: Nat, +bs: Mm.Buffers, +a: U32, +p: U32, +m: U32, +ha: S.Link.is(bs, two, G.At.asks(), a), +hp: S.Link.is(bs, two, G.At.short(), p), +hm: S.Link.is(bs, two, G.At.mode(), m), +e: {a == 0 : U32}, +np: H.No(U32.is_eq(p, 2)), +nm: H.No(U32.is_eq(m, G.Mode.asked()))) -> {N.Owed(two, bs) == None{} : Mu()}:
+  +ask = {(%e : S.Link.is(bs, two, G.At.asks(), _); ha) : {S.Link(bs, two, G.At.asks()) == Some{0} : Mu()}}
+  %Equal.sym(Mu(), S.Link(bs, two, G.At.asks()), Some{0}, ask) :
+    {Bool.pick(Mu(), N.Word.says(Me.Read(bs, 0, 0), 0), Bool.pick(Mu(), Bool.or(N.Word.says(_, 1), Bool.and(N.Word.says(_, 0), Bool.or(N.Word.says(S.Link(bs, two, G.At.short()), 2), N.Word.says(S.Link(bs, two, G.At.mode()), G.Mode.asked())))), Some{34}, Bool.pick(Mu(), N.Word.says(_, 2), Some{38}, None{})), None{}) == None{} : Mu()}
+  %Equal.sym(Bool, N.Word.says(S.Link(bs, two, G.At.short()), 2), False{}, Equal.trans(Bool, N.Word.says(S.Link(bs, two, G.At.short()), 2), U32.is_eq(p, 2), False{}, says.of(S.Link(bs, two, G.At.short()), 2, p, hp), np)) :
+    {Bool.pick(Mu(), N.Word.says(Me.Read(bs, 0, 0), 0), Bool.pick(Mu(), Bool.or(_, N.Word.says(S.Link(bs, two, G.At.mode()), G.Mode.asked())), Some{34}, None{}), None{}) == None{} : Mu()}
+  %Equal.sym(Bool, N.Word.says(S.Link(bs, two, G.At.mode()), G.Mode.asked()), False{}, Equal.trans(Bool, N.Word.says(S.Link(bs, two, G.At.mode()), G.Mode.asked()), U32.is_eq(m, G.Mode.asked()), False{}, says.of(S.Link(bs, two, G.At.mode()), G.Mode.asked(), m, hm), nm)) :
+    {Bool.pick(Mu(), N.Word.says(Me.Read(bs, 0, 0), 0), Bool.pick(Mu(), _, Some{34}, None{}), None{}) == None{} : Mu()}
+  pick.none(N.Word.says(Me.Read(bs, 0, 0), 0))
+
+def owed.open(+two: Nat, +bs: Mm.Buffers, h: L.Question.open(bs, two)) -> {N.Owed(two, bs) == None{} : Mu()}:
+  match h:
+    case Tuple{+s, Tuple{+x, Tuple{+a, Tuple{+p, Tuple{+m, Tuple{Tuple{+hs, Tuple{_, Tuple{+ha, Tuple{+hp, +hm}}}}, Tuple{Tuple{+np, Inl{Tuple{_, Tuple{+e, +nm}}}}, _}}}}}}}:
+      owed.quiet(two, bs, a, p, m, ha, hp, hm, e, np, nm)
+    case Tuple{+s, Tuple{+x, Tuple{+a, Tuple{+p, Tuple{+m, Tuple{Tuple{+hs, _}, Tuple{Tuple{_, Inr{Tuple{+e4, _}}}, _}}}}}}}:
+      owed.asks(two, bs, 4, (%e4 : S.Control.is(bs, 0, _); hs), {==})
+
+# LEMMA: in the middle of a dispatch the first lane has the count already
+def none(+two: Nat, +bs: Mm.Buffers, h: L.Question.open(bs, two)) -> {N.Started(two, bs) == bs : Mm.Buffers}:
+  none.of(two, bs, owed.open(two, bs, h))
