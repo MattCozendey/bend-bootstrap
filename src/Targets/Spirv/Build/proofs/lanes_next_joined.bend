@@ -207,14 +207,14 @@ def Stands(+l: Nat, +two: Nat, +q: Nat, +y: Rt.Layout, +s: S.Space, +u: Mm.Buffe
   Gc.And(Mo.Two(l, two, q, y, s, u, t, r), Gc.And(N.Scan.none(r, two), Sq.Seen(l, two, r, v)))
 
 # LEMMA
-def stands(+l: Nat, +two: Nat, +q: Nat, +y: Rt.Layout, +ks: H.Spots(), +s: S.Space, +u: Mm.Buffers, +t: Mm.Buffers, +v: Mm.Buffers, +r: Mm.Buffers, +mx: Mixed(t, v, r), +si: Silent(u, t), vw: Wt.View(l, y, ks, s, t, v, two), +cm: N.Calm(u), sn: N.Scan.none(u, two), a: N.Arrays.none(l, u), +fq: Wa.Fits16(q), +pq: Wa.Pages(v, q)) -> Stands(l, two, q, y, s, u, t, v, r):
+def stands(+l: Nat, +two: Nat, +q: Nat, +y: Rt.Layout, +ks: H.Spots(), +s: S.Space, +u: Mm.Buffers, +t: Mm.Buffers, +v: Mm.Buffers, +r: Mm.Buffers, +mx: Mixed(t, v, r), +si: Silent(u, t), vw: Wt.View(l, y, ks, s, t, v, two), +cm: N.Calm(u), sn: N.Scan.none(u, two), a: N.Arrays.none(l, u), +sz: {Me.Read(v, 0, 0) == Me.Read(t, 0, 0) : Maybe<&2, U32>}, +fq: Wa.Fits16(q), +pq: Wa.Pages(v, q)) -> Stands(l, two, q, y, s, u, t, v, r):
   match mx si vw:
     case Tuple{+e1, Tuple{+e0, Tuple{+e2, +e3}}} Tuple{Tuple{+s0, +s2}, +z} Tuple{Tuple{_, Tuple{sp, Tuple{+re, Tuple{+b3, +w}}}}, sc}:
       +ur = {both.same(0, r, t, u, e0, Equal.sym(Mb(), Mm.Buffers.at(u, 0), Mm.Buffers.at(t, 0), s0)) : Sc.Buffer.same(r, u, 0)}
       +ru = {Equal.sym(Mb(), Mm.Buffers.at(r, 0), Mm.Buffers.at(u, 0), ur) : Sc.Buffer.same(u, r, 0)}
       ((((((cm, calm(u, r, ur, cm)), reads(Mo.Long(two), 16n, 0, u, r, ru)), firsts(l, s, u, t, v, r, e1, e2, s2, z, re, a))),
         (Se.spots.moved(S.Space.spans(y, s), t, v, r, Equal.sym(Mb(), Mm.Buffers.at(r, 1), Mm.Buffers.at(v, 1), e1), sp), (fq, (%Equal.sym(Mb(), Mm.Buffers.at(r, 1), Mm.Buffers.at(v, 1), e1) : {W.Size.of(_) == Some{U32.mul(U32.from_nat(q), 16384)} : Mu()}; pq)))),
-        (scans(u, r, two, ur, sn), ((e1, (arrays(l, s, t, r, v, e2, re), both.same(3, r, t, v, e3, b3))), (left(Mo.Long(two), 0, 16n, 16n, t, r, v, e0, w), left(4n, 0, Nat.add(Sl.Slice.links(two), 96n), Nat.add(Sl.Slice.links(two), 96n), t, r, v, e0, sc)))))
+        (scans(u, r, two, ur, sn), ((e1, (arrays(l, s, t, r, v, e2, re), both.same(3, r, t, v, e3, b3))), (left(Mo.Long(two), 0, 16n, 16n, t, r, v, e0, w), (left(4n, 0, Nat.add(Sl.Slice.links(two), 96n), Nat.add(Sl.Slice.links(two), 96n), t, r, v, e0, sc), Equal.trans(Mu(), Me.Read(v, 0, 0), Me.Read(t, 0, 0), Me.Read(r, 0, 0), sz, Equal.sym(Mu(), Me.Read(r, 0, 0), Me.Read(t, 0, 0), O.buffer.read(r, t, 0, 0, e0))))))))
 
 # r has the memory of v
 def told.at(k: Nat, +n: Lr.Nums, +ms: Lw.Marks(), +m: H.Mem(), +v: Mm.Buffers, +r: Mm.Buffers, +e: Sc.Buffer.same(r, v, 1), +a: Nat, h: Se.Words.told(k, n, ms, m, v, a)) -> Se.Words.told(k, n, ms, m, r, a):
@@ -311,7 +311,7 @@ def forked(+n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +two: Nat, +l: Nat, +e: Ss.C
 def at.call(+n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +two: Nat, +l: Nat, +e: Ss.Call, +w: Nt.Wd, +x: S.Cpu, +q0: Nat, +q: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +b: Nat, +old: Nat, +rs: Gc.Regs, +ly: S.Lay, +ks: H.Spots(), +shown: H.Spots(), +notes: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +ss2: List<&2, S.Lane>, +m1: H.Mem(), +m0: H.Mem(),
   +u: Mm.Buffers, +t: Mm.Buffers, +v: Mm.Buffers, +xs: Nw.Lists(), +ys: N.Halfs(), +hs: N.Halfs(), +kd: Nat, +et: {two == Nat.double(top) : Nat}, +wide: Gc.Le(Gc.Tree.count(Ss.Call.trees(e)), top), +good: Ss.T(Ss.Call.is_good(e)), +few: Gc.Le(Nat.add(Nw.Many(xs), No.Halfs.len(ys)), 24n), +lg: Gc.Le(Nat.add(960n, b), T(q0)),
   +ca: N.Call.at(n, ms, top, l, e, w, x, u, S.Cells{m0, ks, ns, ss}, Sp(start, lim, b, old, rs, ly)), sn: N.Scan.none(u, two), an: N.Arrays.none(l, u), +fk: Bl.Forks.at(hs, n, e, m0, w, kd), hs0: N.Halves.start(ys, hs), +wa: N.Watched.at(xs, m0, ly, ks, S.Space.watch(Sp(start, lim, b, old, rs, ly), 0n), w, Nf.Len(S.Call.frames(e))), +rm: N.Room.now(m0, Sp(start, lim, b, old, rs, ly), Nw.Many(xs)),
-  +kp: N.Notes.kept(ys, Nw.Many(xs), Sp(start, lim, b, old, rs, ly), u, t), +fq0: Wa.Fits16(q0), +pg0: Wa.Pages(u, q0), +fq: Wa.Fits16(q), +pq: Wa.Pages(v, q), vw: Wt.View(l, y, ks, Sp(start, lim, b, old, rs, ly), t, v, two), +ce: Cells(q, y, Sp(start, lim, b, old, rs, ly), ks, shown, notes, m1, m0), +to: Se.Spots.told(Nm.Open(shown, notes), n, ms, m1, v),
+  +kp: N.Notes.kept(ys, Nw.Many(xs), Sp(start, lim, b, old, rs, ly), u, t), +fq0: Wa.Fits16(q0), +pg0: Wa.Pages(u, q0), +fq: Wa.Fits16(q), +pq: Wa.Pages(v, q), +sz: {Me.Read(v, 0, 0) == Me.Read(t, 0, 0) : Maybe<&2, U32>}, vw: Wt.View(l, y, ks, Sp(start, lim, b, old, rs, ly), t, v, two), +ce: Cells(q, y, Sp(start, lim, b, old, rs, ly), ks, shown, notes, m1, m0), +to: Se.Spots.told(Nm.Open(shown, notes), n, ms, m1, v),
   rx: Hp.Ex(Mm.Buffers, r => Mixed(t, v, r)), tc: Gc.And(Gc.And(Lw.Words(m0, n, ms, u, 1, 0n), Gc.And(N.Calm(u), Ah.Flats(m0, N.Pages.most()))), Hp.Ex(H.Mem(), ws => Gc.And({w == N.Call.word(e, ws) : Nt.Wd}, S.Holds.all(m0, ly, ks, Ss.Call.trees(e), ws))))) ->
     Next(n, ms, top, two, l, e, w, x, Sp(start, lim, b, old, rs, ly), shown, notes, ss2, m1, v, xs, ys, kd):
   match rx tc:
@@ -319,13 +319,13 @@ def at.call(+n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +two: Nat, +l: Nat, +e: Ss.
       +s = Sp(start, lim, b, old, rs, ly)
       +ho = {holds(e, w, m0, ly, ks, good, hh) : S.Holds(m0, ly, ks, Re.Frames.tree(S.Call.frames(e)), w)}
       forked(n, ms, top, two, l, e, w, x, q0, q, y, start, lim, b, old, rs, ly, ks, shown, notes, ns, ss, ss2, m1, m0, u, t, v, r, xs, ys, kd, et, wide, few, lg, ca, fl, wo, ho, wa, rm, kp, fq0, pg0, ce, opened(Nm.Open(shown, notes), n, ms, m1, v, r, t, mx, to),
-        stands(l, two, q, y, ks, s, u, t, v, r, mx, silent(u, t, ys, Nw.Many(xs), s, kp), vw, cm, sn, an, fq, pq), Nk.forks(ys, hs, e, n, ms, m0, ks, s, w, kd, hs0, fk, ho))
+        stands(l, two, q, y, ks, s, u, t, v, r, mx, silent(u, t, ys, Nw.Many(xs), s, kp), vw, cm, sn, an, sz, fq, pq), Nk.forks(ys, hs, e, n, ms, m0, ks, s, w, kd, hs0, fk, ho))
 
 # LAW
 def joined(+n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +two: Nat, +l: Nat, +e: Ss.Call, +w: Nt.Wd, +x: S.Cpu, +q0: Nat, +q: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +b: Nat, +old: Nat, +rs: Gc.Regs, +ly: S.Lay, +ks: H.Spots(), +shown: H.Spots(), +notes: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +ss2: List<&2, S.Lane>, +m1: H.Mem(), +m0: H.Mem(),
   +u: Mm.Buffers, +t: Mm.Buffers, +v: Mm.Buffers, +xs: Nw.Lists(), +ys: N.Halfs(), +hs: N.Halfs(), +kd: Nat, +et: {two == Nat.double(top) : Nat}, +wide: Gc.Le(Gc.Tree.count(Ss.Call.trees(e)), top), +good: Ss.T(Ss.Call.is_good(e)), +few: Gc.Le(Nat.add(Nw.Many(xs), No.Halfs.len(ys)), 24n), +lg: Gc.Le(Nat.add(960n, b), T(q0)),
-  wk: Walk(n, ms, top, two, l, e, w, x, q0, Sp(start, lim, b, old, rs, ly), ks, ns, ss, m0, u, t, xs, ys, hs, kd), +fq: Wa.Fits16(q), +pq: Wa.Pages(v, q), vw: Wt.View(l, y, ks, Sp(start, lim, b, old, rs, ly), t, v, two), +ce: Cells(q, y, Sp(start, lim, b, old, rs, ly), ks, shown, notes, m1, m0), +to: Se.Spots.told(Nm.Open(shown, notes), n, ms, m1, v)) ->
+  wk: Walk(n, ms, top, two, l, e, w, x, q0, Sp(start, lim, b, old, rs, ly), ks, ns, ss, m0, u, t, xs, ys, hs, kd), +fq: Wa.Fits16(q), +pq: Wa.Pages(v, q), +sz: {Me.Read(v, 0, 0) == Me.Read(t, 0, 0) : Maybe<&2, U32>}, vw: Wt.View(l, y, ks, Sp(start, lim, b, old, rs, ly), t, v, two), +ce: Cells(q, y, Sp(start, lim, b, old, rs, ly), ks, shown, notes, m1, m0), +to: Se.Spots.told(Nm.Open(shown, notes), n, ms, m1, v)) ->
     Next(n, ms, top, two, l, e, w, x, Sp(start, lim, b, old, rs, ly), shown, notes, ss2, m1, v, xs, ys, kd):
   match wk:
     case Tuple{Tuple{+ca, Tuple{sn, an}}, Tuple{Tuple{+fk, hs0}, Tuple{Tuple{+wa, +rm}, Tuple{+kp, Tuple{+fq0, +pg0}}}}}:
-      at.call(n, ms, top, two, l, e, w, x, q0, q, y, start, lim, b, old, rs, ly, ks, shown, notes, ns, ss, ss2, m1, m0, u, t, v, xs, ys, hs, kd, et, wide, good, few, lg, ca, sn, an, fk, hs0, wa, rm, kp, fq0, pg0, fq, pq, vw, ce, to, mixed.at(Mm.Buffers.at(v, 1), t, v, U32.mul(U32.from_nat(q), 16384), {==}, pq), told(n, ms, top, l, e, w, x, u, m0, ks, ns, ss, Sp(start, lim, b, old, rs, ly), ca))
+      at.call(n, ms, top, two, l, e, w, x, q0, q, y, start, lim, b, old, rs, ly, ks, shown, notes, ns, ss, ss2, m1, m0, u, t, v, xs, ys, hs, kd, et, wide, good, few, lg, ca, sn, an, fk, hs0, wa, rm, kp, fq0, pg0, fq, pq, sz, vw, ce, to, mixed.at(Mm.Buffers.at(v, 1), t, v, U32.mul(U32.from_nat(q), 16384), {==}, pq), told(n, ms, top, l, e, w, x, u, m0, ks, ns, ss, Sp(start, lim, b, old, rs, ly), ca))
