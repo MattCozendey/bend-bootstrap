@@ -1085,3 +1085,8 @@ X15 (PROGRAM and proofs; no frozen law text changes) The first lane takes its wi
     new  Halts.at, Wants.at and Shows.at: the same, with the cells, the tasks and the saved state named before (Called.at), and the end as Ends of lanes_stay_kind.bend (After.at, Over.at). They say more at the end, and they ask nothing more.
     Why  Goes of lanes_stay_kind.bend asks how the cells behind a turn belong to those before it. A jump goes through these three laws, and there the cells were lost.
     The old three follow from them: LEMMAS halts, wants, shows of lanes_lane_named.bend.
+ F8 The results of Run.law and Halt.law (lanes_inside_step.bend), of Goes.law, Comes.law, Gathers.law (lanes_inside_ahead.bend), Ends (lanes_inside_goes.bend) and Open.law (lanes_behind_ground.bend), all of src/Targets/Spirv/Build/proofs (inner, open laws; proofs only): MORE IS SAID.
+    old  when the pass is not one more turn in the same call: L.Goes(h, x)
+    new  Goes(h, x, u, a, w) of lanes_stay_kind.bend with the cells w named before the turn (Some{cs}; None in a stop): the same, plus Turned and Tasked
+    Why  Stay.law needs what the lane showed, noted and got in its turn (handover/join/touches.txt), and L.Goes hides the cells.
+    LEMMA steps of lanes_inside_step.bend gives now Kind.law of lanes_stay_kind.bend (it was Step.law of lanes_inside_law.bend, which is gone with its lemmas): in Ran and Halted the cells and the tasks stay, so it gives both clauses itself. The LEMMAs on, off and stop of lanes_inside_open.bend name the cells behind the turn.
