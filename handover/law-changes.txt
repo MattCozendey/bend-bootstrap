@@ -1144,6 +1144,13 @@ X15 (PROGRAM and proofs; no frozen law text changes) The first lane takes its wi
     Why  A pass with a jump can change the cells two times: the jump, and then the lane shows its cells. One step asks that each new note is in the room that the lane had before. For the first lane the state says only that its memory does not end before
          (Later of lanes_next_space.bend): when it ends later behind the jump, the new note can be behind the old end. Read from the texts; there is no closed picture of such a run.
     LEMMA moved of lanes_stay_kind.bend: one step is enough. So who shows one step changes one line.
+
+ J50 Ways.law(q) of src/Targets/Spirv/Build/proofs/lanes_behind_goes.bend (inner, open law; proofs only): ONE LAW IS NOW THREE.
+    old  the turn of the block runs to a sure jump with a status that is not 6, and the lane is not at the enter of its own offer
+    new  Leads.law(q), of the kind: the head of the turn says a sure jump, and the lane is not at that enter. Trap.law(q), of the kind: the whole pass when the function takes another number of words (status 6).
+         Free.law, for all kinds: the turn touches no place of the collector that is free (Jr.Frees.law).
+    Why  The old law is false when the number of words is another: the first lane traps then. That the turn runs is now proven (LEMMA led of lanes_behind_lead.bend with LEMMA jumped of lanes_behind_op.bend), so no kind must show it.
+
  V1 New open law Ways.hops.law of src/Targets/Spirv/Build/proofs/lanes_hops.bend, beside Ways.law (proofs only; the program, the frozen laws and the text of Ways.law did not change). It has the premises of Ways.law, and no other.
     What it says more, of the same way:
     1. Hops: each turn is inside a function of Native (Inside: no goto at any depth and no jump at the depth 1, or the machine stops there), or it is the jump to the next function (Jump, with the instruction), and behind it that function begins with the words that
@@ -1184,3 +1191,8 @@ X15 (PROGRAM and proofs; no frozen law text changes) The first lane takes its wi
  F9 The counts of the lane shader, src/Targets/Spirv/Machine/proofs/took_cut.bend and took_real.bend (closed numbers, inner; not from X22: they were refused on 7ec10b280 too, after an earlier change of the program).
     Each of the four pieces has 4 steps more: bd.top 120 (116), bd.decide 2527 (2523), bd.walk 445 (441), bd.ready 1095 (1091). So a turn has at most 5886 (5882), and the weights Real are 812, 2548, 5895, 1095 (812, 2544, 5891, 1091).
     What rests on them did not change its text: the bound 81921 of group_long.bend still holds.
+
+ J51 L.Deed.of of src/Targets/Spirv/Build/proofs/lanes_lane.bend, the kind of a turn of a lane (proofs only; the program and the frozen laws did not change; the main agent said yes): THE KIND SAYS MORE.
+    old  Deed.op of From(Does(Fetch.code)). When the fetch does not run, From gives the lane back as it was, so the kind came from the word Code of the turn before
+    new  Deed.ran: plain when the fetch does not run, else Deed.op of the lane behind the fetch, as before
+    Why  A lane could have the kind of a jump with no instruction there. Then each owner of a kind had to show that the fetch runs. Now only the owner of plain shows it, and for each other kind it is known. Read from the texts; it is no closed counterexample.

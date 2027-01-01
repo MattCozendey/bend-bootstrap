@@ -169,7 +169,7 @@ def two.both(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), +x: Ss.Fix, +n: Nat, 
   match q:
     case Inl{no}:
       %Equal.sym(Maybe<&2, Maybe<&2, Fl.Val>>, Fl.Val.two_u32(y, z, f), None{}, no) : Ends.at(own9, top9, gs, x, n, Fl.Step.array(_, c, d, Sp.Pt.e(pt), Sp.Pt.fs(pt)), i, Sp.Pt.ls(pt), Sp.Pt.h(pt))
-      Inl{(0n, {==})}
+      Inl{Inl{{==}}}
     case Inr{Tuple{+a, Tuple{+b, Tuple{+ey, +ez}}}}:
       %Equal.sym(Maybe<&2, Maybe<&2, Fl.Val>>, Fl.Val.two_u32(y, z, f), Some{f(U32.to_nat(a), U32.to_nat(b))}, Own9.two.step.eq(y, z, a, b, ey, ez, f)) : Ends.at(own9, top9, gs, x, n, Fl.Step.array(_, c, d, Sp.Pt.e(pt), Sp.Pt.fs(pt)), i, Sp.Pt.ls(pt), Sp.Pt.h(pt))
       go(a)(b)(Own9Q.num.exp(own9, pt, an, y, a, ey, j1, g1))(Own9Q.num.exp(own9, pt, ai, z, b, ez, j2, g2))
@@ -182,9 +182,9 @@ def two.nums(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), my: Maybe<&2, Fl.Val>
         StQ.given.use(own9, pt, ai, z, Ends.at(own9, top9, gs, x, n, Fl.Step.array(Fl.Val.two_u32(y, z, f), c, d, Sp.Pt.e(pt), Sp.Pt.fs(pt)), i, Sp.Pt.ls(pt), Sp.Pt.h(pt)), StQ.given.word(own9, pt, ai, z, SnQ0.atom.word(own9, top9, ai, pt, x, fine, room, at, fi, z, ez)), +j2 => g2 =>
           two.both(own9, top9, gs, x, n, an, ai, c, d, i, pt, f, y, z, j1, j2, g1, g2, Own9.nums(y, z, f), go)))
     case Some{_} None{}:
-      Inl{(0n, {==})}
+      Inl{Inl{{==}}}
     case None{} _:
-      Inl{(0n, {==})}
+      Inl{Inl{{==}}}
 
 def one.both(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), +x: Ss.Fix, +n: Nat, +ai: Fl.Atom, +c: Fl.Code, +d: Fl.Code, +i: Nt.Ins, +pt: Sp.Pt, +v: Fl.Val, +s: Fl.Val, +es: {Fl.Val.size(v) == Some{s} : Maybe<&2, Fl.Val>}, -f: Nat -> Nat -> Maybe<&2, Fl.Val>, +z: Fl.Val, +j: Sv.Ad, ev: {Sp.Pt.val(pt, ai) == Some{z} : Maybe<&2, Fl.Val>}, g: StQ.Given(own9, pt, ai, z, j), q: Own9.Alone(s, v, z, f),
   go: @+b: U32 -> {Sp.Pt.val(pt, ai) == Some{Fl.Val.u32{b}} : Maybe<&2, Fl.Val>} -> {SpQ.Pt.eval(own9, pt, ai) == Some{Ts.Wu(b)} : Maybe<&2, Nt.Wd>} -> Ends.at(own9, top9, gs, x, n, Fl.Step.found(Fl.Val.wrap(Fl.Val.size(v), v, b, f), c, d, Sp.Pt.e(pt), Sp.Pt.fs(pt)), i, Sp.Pt.ls(pt), Sp.Pt.h(pt))) -> Ends.at(own9, top9, gs, x, n, Fl.Step.array(Fl.Val.index(True{}, v, Fl.Val.nil{}, z, f), c, d, Sp.Pt.e(pt), Sp.Pt.fs(pt)), i, Sp.Pt.ls(pt), Sp.Pt.h(pt)):
@@ -192,7 +192,7 @@ def one.both(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), +x: Ss.Fix, +n: Nat, 
     case Inl{no}:
       %Equal.sym(Maybe<&2, Fl.Val>, Fl.Val.size(v), Some{s}, es) : Ends.at(own9, top9, gs, x, n, Fl.Step.array(Fl.Val.near(_, v, z, f), c, d, Sp.Pt.e(pt), Sp.Pt.fs(pt)), i, Sp.Pt.ls(pt), Sp.Pt.h(pt))
       %Equal.sym(Maybe<&2, Maybe<&2, Fl.Val>>, Fl.Val.near(Some{s}, v, z, f), None{}, no) : Ends.at(own9, top9, gs, x, n, Fl.Step.array(_, c, d, Sp.Pt.e(pt), Sp.Pt.fs(pt)), i, Sp.Pt.ls(pt), Sp.Pt.h(pt))
-      Inl{(0n, {==})}
+      Inl{Inl{{==}}}
     case Inr{Tuple{+b, ez0}}:
       +ez = {ez0 : {z == Fl.Val.u32{b} : Fl.Val}}
       %Equal.sym(Maybe<&2, Fl.Val>, Fl.Val.size(v), Some{s}, es) : Ends.at(own9, top9, gs, x, n, Fl.Step.array(Fl.Val.near(_, v, z, f), c, d, Sp.Pt.e(pt), Sp.Pt.fs(pt)), i, Sp.Pt.ls(pt), Sp.Pt.h(pt))
@@ -209,7 +209,7 @@ def one.nums(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), mz: Maybe<&2, Fl.Val>
       StQ.given.use(own9, pt, ai, z, Ends.at(own9, top9, gs, x, n, Fl.Step.array(Fl.Val.index(True{}, v, Fl.Val.nil{}, z, f), c, d, Sp.Pt.e(pt), Sp.Pt.fs(pt)), i, Sp.Pt.ls(pt), Sp.Pt.h(pt)), StQ.given.word(own9, pt, ai, z, SnQ0.atom.word(own9, top9, ai, pt, x, fine, room, at, fi, z, ez)), +j => g =>
         one.both(own9, top9, gs, x, n, ai, c, d, i, pt, v, s, es, f, z, j, ez, g, Own9.one.num(z, s, v, f), go))
     case None{}:
-      Inl{(0n, {==})}
+      Inl{Inl{{==}}}
 
 def one.none(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), mz: Maybe<&2, Fl.Val>, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +n: Nat, +ai: Fl.Atom, +fi: Ss.T(Fl.Atom.fits(ai)), +c: Fl.Code, +d: Fl.Code, +i: Nt.Ins, +room: Nat, +pt: Sp.Pt, +at: SpQ0.At(own9, top9, x, pt, room), +v: Fl.Val, +no: {Fl.Val.size(v) == None{} : Maybe<&2, Fl.Val>}, -f: Nat -> Nat -> Maybe<&2, Fl.Val>, +ez: {Sp.Pt.val(pt, ai) == mz : Maybe<&2, Fl.Val>},
   go: @+w: Nt.Wd -> {SpQ.Pt.eval(own9, pt, ai) == Some{w} : Maybe<&2, Nt.Wd>} -> Ends.at(own9, top9, gs, x, n, Fl.Step.found(None{}, c, d, Sp.Pt.e(pt), Sp.Pt.fs(pt)), i, Sp.Pt.ls(pt), Sp.Pt.h(pt))) ->
@@ -220,7 +220,7 @@ def one.none(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), mz: Maybe<&2, Fl.Val>
       StQ.given.use(own9, pt, ai, z, Ends.at(own9, top9, gs, x, n, Fl.Step.found(None{}, c, d, Sp.Pt.e(pt), Sp.Pt.fs(pt)), i, Sp.Pt.ls(pt), Sp.Pt.h(pt)), StQ.given.word(own9, pt, ai, z, SnQ0.atom.word(own9, top9, ai, pt, x, fine, room, at, fi, z, ez)), +j => g =>
         Own9Q.given.exp(own9, pt, ai, z, j, Ends.at(own9, top9, gs, x, n, Fl.Step.found(None{}, c, d, Sp.Pt.e(pt), Sp.Pt.fs(pt)), i, Sp.Pt.ls(pt), Sp.Pt.h(pt)), g, go(Sv.Val.word(z, j))))
     case None{}:
-      Inl{(0n, {==})}
+      Inl{Inl{{==}}}
 
 def look.sized(+own9: Ow.Own, +top9: Tp.Top, +gs: Cl.Funs(), +ag: Hv.Fine(gs), +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +n: Nat, +b: Fl.Atom, +an: Fl.Atom, +ai: Fl.Atom, +fn: Ss.T(Fl.Atom.fits(an)), +fi: Ss.T(Fl.Atom.fits(ai)), +c: Fl.Code, +d: Fl.Code, +room: Nat, +pt: Sp.Pt, +at: SpQ0.At(own9, top9, x, pt, Nat.add(Sl.Row.most(), room)), +v: Fl.Val, +a: Sv.Ad, +term: Ss.T(Fl.Val.is_term(v)), given: StQ.Given(own9, pt, b, v, a),
   i1: Sn9Q0.Continue(own9, top9, gs, x, n, c, room), i2: Sn9Q0.Continue(own9, top9, gs, x, n, d, room)) ->

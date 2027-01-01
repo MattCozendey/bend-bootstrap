@@ -699,8 +699,16 @@ def Deed.op(+n: U32, +x: Me.St) -> Deed:
               Deed.pick(Is(Op.exp(Ma.Op.host{}), n, x), Deed.pick(Is(Ma.And(Ma.Eq(G.V(G.Me()), G.K(0)), Ma.And(Ma.Eq(G.V(Ma.PD()), G.K(5)), Ma.Ne(G.M(G.K(G.At.ground())), G.K(0)))), n, x), Deed.again{}, Deed.asks{}),
                 Deed.pick(Is(Op.exp(Ma.Op.return{}), n, x), Deed.returns{}, Deed.plain{}))))))))
 
+# no instruction came: the word Code is still that of the turn before, so it says nothing
+def Deed.ran(+n: U32, m: Maybe<&2, Me.St>) -> Deed:
+  match m:
+    case None{}:
+      Deed.plain{}
+    case Some{+y}:
+      Deed.op(n, y)
+
 def Deed.of(+n: U32, +x: Me.St) -> Deed:
-  Deed.pick(Is(G.V(G.Fail()), n, From(Run(Pa.Pass(), n, x), x)), Deed.fails{}, Deed.op(n, From(Does(Fetch.code(), n, x), x)))
+  Deed.pick(Is(G.V(G.Fail()), n, From(Run(Pa.Pass(), n, x), x)), Deed.fails{}, Deed.ran(n, Does(Fetch.code(), n, x)))
 
 # LAW, open. A step of the lane, for each kind of turn
 def Turn.law(+q: Deed) -> Type:

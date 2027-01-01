@@ -9,7 +9,6 @@ import ../../Machine/group.bend as G
 import ../../Machine/proofs/group.bend as Sl
 import ../../Machine/proofs/writes.bend as W
 import ../../Machine/proofs/host/low.bend as Lo
-import ../../Machine/proofs/host/fresh.bend as Fe
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_boots.bend as B
@@ -61,16 +60,9 @@ def do.as(+ps: Pt.Puts(), +m: Mm.Buffers, +g: Mm.Buffers, +k: U32, +n: {U32.is_e
 def do.one(+ps: Pt.Puts(), +m: Mm.Buffers, +g: Mm.Buffers, +s: Size(g, m, 1)) -> Size(Pt.Do(ps, g), m, 1):
   Equal.trans(Mu(), W.Size(Pt.Do(ps, g), 1), W.Size(g, 1), W.Size(m, 1), Gi.size.cong(Pt.Do(ps, g), g, 1, Pt.do.at(ps, g, 1, {==})), s)
 
-def do.zero(ps: Pt.Puts(), +g: Mm.Buffers) -> Size(Pt.Do(ps, g), g, 0):
-  match ps:
-    case Nil{}:
-      {==}
-    case Con{Pt.Put{+i, +x}, +rest}:
-      Equal.trans(Mu(), W.Size(Sv.Spirv.with_control(Pt.Do(rest, g), i, x), 0), W.Size(Pt.Do(rest, g), 0), W.Size(g, 0), Fe.size(Pt.Do(rest, g), i, x), do.zero(rest, g))
-
 def sizes(+ps: Pt.Puts(), +m: Mm.Buffers, +g: Mm.Buffers, mv: Moves(m, g)) -> Du.Sizes(m, Pt.Do(ps, g)):
   ((+a0, +a2), (_, +s1)) = mv
-  (Equal.trans(Mu(), W.Size(Pt.Do(ps, g), 0), W.Size(g, 0), W.Size(m, 0), do.zero(ps, g), Gi.size.cong(g, m, 0, a0)), (do.one(ps, m, g, s1), Gi.size.cong(Pt.Do(ps, g), m, 2, do.as(ps, m, g, 2, {==}, a2))))
+  (Equal.trans(Mu(), W.Size(Pt.Do(ps, g), 0), W.Size(g, 0), W.Size(m, 0), Pt.do.zero(ps, g), Gi.size.cong(g, m, 0, a0)), (do.one(ps, m, g, s1), Gi.size.cong(Pt.Do(ps, g), m, 2, do.as(ps, m, g, 2, {==}, a2))))
 
 def ground.sizes(+m: Mm.Buffers, +x: Mm.Buffers, sz: Du.Sizes(m, x), +w: {Me.Read(x, 1, 128) == Me.Read(m, 1, 128) : Mu()}, h: Ds.Ground(m)) -> Ds.Ground(x):
   (+s0, (+s1, +s2)) = sz
