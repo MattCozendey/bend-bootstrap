@@ -1356,3 +1356,13 @@ J56 Meets of src/Targets/Spirv/Build/proofs/lanes_meets.bend, so Meets.law there
     Why  The old text let both be there together. Then Owner.start refuses the pieces, asks again for a word of its own, and takes its own question in the word 4 for the answer of the host: it writes a wrong count of the pages, so N.Counted is false behind it.
          Way.at(Way.owner{}) was false with it. The counterexample is lanes_owner_short.bend (the old text is Was there; with the new one these words are no state). That no other clause of the state names At.short there is by reading.
     Who shows it  the host: lanes_host.answered.of, from N.Question.now, which always said this (Cases). The readers lanes_asks.due and lanes_starts.due only skip it.
+J57 Root.parks of src/Targets/Spirv/Build/proofs/lanes_now.bend, the parked place of the first lane (the state between passes; the program and the frozen laws did not change; the main agent said yes): LESS IS SAID of three numbers more than in E1.
+    old  Hp.Ex(Nat, end => Hp.Ex(Nt.Wd, next => Lane.jumps(.., Space.clean(s, end, next))))
+    new  Hp.Ex(S.Space, p => Hp.Ex(Nt.Wd, next => Lane.jumps(.., Space.clean(s, p, next))))
+         Space.clean(s, p, next) has the base of s, and start, lim, old and the register end of p. p is the space of the time when the lane parked.
+    Why  s is the space of the first lane NOW. While the place is parked, this lane works for another task and shows its frames: Show moves the start of the nursery behind the new records, and may move the limit and the old space (Ss.Showed).
+         The jump ends in Call.at, and that says the register 20 is the start. So the old text followed behind Show only when the parked turn is run again with other registers, and Root.parks does not say which block it runs. By reading, not run on a closed state.
+    The way back asks for no more than before (lanes_back_from). The jump after the way back (the kinds returns and again) must run the turn from the slice of now. It must show that this turn reads none of these registers in any case, as u says nothing of them (E1, STILL TO SEE).
+    Who shows it  the maker of the state takes its own space for p. Each turn of the lane keeps it when the base stays (Based of lanes_joins_parks.bend).
+    Judged  lanes_back_from 4057, _joins_parks 1995, _joins_parked 2828, _joins_opens_on 5192, _rest_parks 2483, _quits_parks 2408, _inside_own 2820, _more_parks 2892, _grow_task 2831, _grow_state 3198, _still_task 2072, _still_state 2474, _told_sim 2224, _told_tasks 2385,
+            _back_clean 1552, _back_state 1217, _away_look 2623, _waiting 898: 0 refused. lanes_hush_task (2070) and lanes_renew_task (2071) are refused in leaves and gathers, which do not name this text.
