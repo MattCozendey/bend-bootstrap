@@ -147,8 +147,8 @@ def waits.host(+waits: Bool, +v: Mm.Buffers, +u: Mm.Buffers, +b: Bool, +b2: Bool
   match h k:
     case Inl{Tuple{_, +e}} Inl{Tuple{_, +f}}:
       Equal.trans(Bool, b, True{}, b2, e, Equal.sym(Bool, b2, True{}, f))
-    case Inr{Tuple{_, Tuple{+e, _}}} Inr{Tuple{_, Tuple{+f, _}}}:
-      Equal.trans(Bool, b, waits, b2, e, Equal.sym(Bool, b2, waits, f))
+    case Inr{Tuple{_, Tuple{_, +e}}} Inr{Tuple{_, Tuple{_, +f}}}:
+      Equal.trans(Bool, b, False{}, b2, e, Equal.sym(Bool, b2, False{}, f))
     case Inl{Tuple{+a, _}} Inr{Tuple{Tuple{+z, _}, _}}:
       four.not({b == b2 : Bool}, v, a, z)
     case Inr{Tuple{Tuple{+z, _}, _}} Inl{Tuple{+a, _}}:

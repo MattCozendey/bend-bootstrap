@@ -888,6 +888,13 @@ G. WHAT A LANE DID WHEN IT SHOWS ITS CALLS BEHIND A JUMP (src/Targets/Spirv/Buil
     new  Path: what each step of Machine/proofs/host/mark.bend is, inside the function of this hop or the jump to the next one, and that it keeps the rule; then where the way ends (End). `follows`: at most (1 + nf) * Hop.most of them, for all aims with the same answers
     Why  Ways.hops.law says it of each turn of the lane, which goes beside these steps one by one.
     Who uses it: nobody but the proof of Ways.hops.law.
+ O16 N.Break.next of src/Targets/Spirv/Build/proofs/lanes_now.bend (proofs only; the program did not change): MORE IS SAID.
+    old  more memory may come while an answer waits: the flag and the words 3 to 5 stay (Break.grown, next == waits, Unread)
+    new  more memory comes only when no answer waits, and none waits behind it: Break.grown, waits == False, next == False
+    Why  Ways.law and Ways.hops.law were false for the first lane. The counterexample: the program asks for memory; the host answers, with q1 pages and the word 4 = q1; before the turn that reads it the memory gets longer for the helpers, to q2 > q1, with the word 34 = q2.
+         Each old clause held. Then the turn of Grow.put writes the word 34 := the word 4 = q1, and the memory has q2 pages: the word 34 says too few at the next start of a function, where Begins (Stands) and N.Counted ask for the true number.
+    It is so: the first lane takes a turn in each dispatch before its end asks the host for the others. unread.more of lanes_grow_bond.bend shows that no answer waits when the lane asks for its own memory.
+    Who makes it: next.more of lanes_grow_break.bend, host of lanes_done_grow.bend. Each other user only hands it on. With it nobody needs Wy.Single, which asks that no two answers come one behind the other.
 
 H. THE NUMBER OF THE EPOCH (src/Targets/Spirv/Build/proofs). The program did not change.
  H1 N.Body, N.Stop.body, N.Mid.off, N.Halts.body (lanes_now.bend), and L.Body, L.Open.off, L.Open.stop (lanes_lane.bend), Root.quiet (lanes_boots.bend): MORE IS SAID.
@@ -1195,3 +1202,9 @@ X15 (PROGRAM and proofs; no frozen law text changes) The first lane takes its wi
     old  Deed.op of From(Does(Fetch.code)). When the fetch does not run, From gives the lane back as it was, so the kind came from the word Code of the turn before
     new  Deed.ran: plain when the fetch does not run, else Deed.op of the lane behind the fetch, as before
     Why  A lane could have the kind of a jump with no instruction there. Then each owner of a kind had to show that the fetch runs. Now only the owner of plain shows it, and for each other kind it is known. Read from the texts; it is no closed counterexample.
+
+ V4 F.Hosted of src/Targets/Spirv/Build/proofs/lanes_follow.bend, so Follow.law and Follow.cut.law in both places: in the premise and, behind the way, in Goes.on (proofs only; the program and the frozen laws did not change). Both laws hold again (4641 found, 0 refused).
+    old  the host puts N.Break.next and Answers
+    new  and N.Served.low (Puts): no host writes the word 1, and the word 5 is 0 behind it
+    Why  Goes.on says what the model ADDS behind the way of the lane, and nothing said that its answers leave the word 1. Begins at the next function asks it (Stands of Link/proofs/lane_start.bend), so Ways.hops.law could not follow.
+    The premise costs nothing: Sy.Hosted of lanes_says.bend has N.Served.low already.

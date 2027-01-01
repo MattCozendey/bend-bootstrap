@@ -391,4 +391,4 @@ def next.said(+waits: Bool, +w: Mm.Buffers, +g: Mm.Buffers, w0: S.Control.is(w, 
   Inl{(w0, {==})}
 
 def next.more(+k: U32, +t: Nat, +w: Mm.Buffers, +d: Mm.Buffer, +e: Mm.Buffer, +p: U32, +w0: S.Control.is(w, 0, 0), +lk: S.Yes(U32.is_lt(k, 65536)), +se: {Mm.Buffer.size(e) == U32.mul(k, 16384) : U32}, pw: N.Pages.are(w, 1, p), lt: S.Yes(U32.is_lt(p, k))) -> N.Break.next(False{}, w, G(1, k, t, w, d, e), False{}):
-  Inr{((w0, (p, (k, ((pw, (lk, (%se : {W.Size(G(1, k, t, w, d, e), 1) == Some{_} : Mu()}; size.one(1, k, t, w, d, e)))), lt)))), ({==}, Inl{{==}}))}
+  Inr{((w0, (p, (k, ((pw, (lk, (%se : {W.Size(G(1, k, t, w, d, e), 1) == Some{_} : Mu()}; size.one(1, k, t, w, d, e)))), lt)))), ({==}, {==}))}
