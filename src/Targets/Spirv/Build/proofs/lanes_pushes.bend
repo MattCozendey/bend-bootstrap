@@ -297,7 +297,7 @@ def run.has(x: Maybe<&2, U32>, +k: Bool, +y: Bool, +d: Md.Cfg, +q: Ru.Rule, h: {
 def push.has(c: Md.Cfg, +d: Md.Cfg, +q: Ru.Rule, +most: U32, h: {Ru.Guard(q, c, d, most) == True{} : Bool}) -> {All.has(Cfg.push(c, d), q) == True{} : Bool}:
   match c:
     case Md.Cfg.on{+vs, +m, _, +r}:
-      run.has(Me.At(U32, vs, 0, 0), Ru.Asks.fine(vs, m), Ru.Vars.may(q, Su.Full(Su.Short(vs, most), vs), Su.Turn.sees(Su.Full(Su.Short(vs, most), vs), m, r, most)), d, q, h)
+      run.has(Me.At(U32, vs, 0, 0), Ru.Asks.fine(vs, m), Ru.Vars.may(q, Mk.Chosen(vs, m, r), Su.Full(Su.Short(vs, most), vs), Su.Turn.sees(Su.Full(Su.Short(vs, most), vs), m, r, most)), d, q, h)
     case Md.Cfg.end{_}:
       {==}
     case Md.Cfg.bad{}:
