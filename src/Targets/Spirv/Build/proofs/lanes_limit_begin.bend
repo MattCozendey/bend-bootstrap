@@ -146,3 +146,16 @@ def ready(+c: Ss.Call, +ds: List<&2, Nat>, +top: Nat, +n: Lr.Nums, +ms: Lw.Marks
   match z cs s p e h wb eg rg bf one:
     case S.Cpu{+pc, +fp, +alt, +sp, +acc} S.Cells{+m, +sh, +no, +ls} S.Space{+start, +lim, +base, +old, +r, +lay} Bl.Where{_, +us, _, _, _, _} Hp.Eng{+pg, _, _} h wb Tuple{d, _} rg +bf +one:
       Ln.first(c, ds, top, n, ms, Nil{}, Md.Unasked(), src, w, pc, fp, alt, sp, acc, v, m, sh, no, ls, start, lim, base, old, r, lay, us, ws, pg, en, pe, h, wb, rg, (%et : Tu.Buffers.fit(0n, _, v, m); bf), host, d, bound1(two, v, m, bf), bound2(two, v, m, bf), one)
+
+def joined(+c: Rp.Source, +ds: List<&2, Nat>, +top: Nat, +n: Lr.Nums, +ms: Lr.Marks(), +v: Mm.Buffers, +st: I.St, +f: Nt.Fn, +ws: Bl.Words(), +z: S.Cpu, fr: Wy.Fresh(f, Nat.double(top), v), pg: Fo.Paged(True{}, Nat.double(top), v), h: Ln.Ready(c, ds, top, n, ms, Nil{}, Md.Unasked(), v, st, f, ws, z)) ->
+  Wy.Begins(Ln.Env.of(c, ds, top, Lw.Nums.ps(n), Lw.Nums.ls(n), Ln.Marks(ms), Nil{}, Md.Unasked()), st, f, ws, z, v):
+  (a, (b, r)) = h
+  (a, (fr, ((b, pg), r)))
+
+# LEMMA
+def begins(g: N.Prog, x: Ss.Fix, +c: Ss.Call, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +s: S.Space, +p: Bl.Where, +e: Hp.Eng, +ws: Bl.Words(), +ds: List<&2, Nat>, +wd: Nt.Wd, +hs: Tu.Prog.has(g, x, v), +pe: I.Env.pe(Env(g, x, ds), v), h: N.Prog.calls(g, 0n, c, wd, z, v, cs, s), wb: Tu.Words.at(g, z, v, ws), eg: Tu.Engine.is(0n, p, v, e), ft: Tu.Fits(0n, g, p, v, S.Cells.mem(cs)), +one: Gc.Le(1n, Hp.Eng.pages(e)), fr: Tu.Fresh(g, c, v)) ->
+  Wy.Begins(Env(g, x, ds), State(s, p, S.Cells.mem(cs), e), Ss.Call.fn(c), ws, z, v):
+  match g x hs pe h wb ft fr:
+    case N.Prog{+bs, +n, +y, +top, +two, +ms} Ss.Fix{+a, +lq, +max, +st, +ps} Tuple{Tuple{_, _}, Tuple{Tuple{+em, +en}, Tuple{Tuple{+et, _}, _}}} +pe h wb Tuple{rg, +bf} Tuple{Tuple{bk, _}, sc}:
+      joined(Pr.Source(a, st, ps), ds, top, n, ms, v, State(s, p, S.Cells.mem(cs), e), Ss.Call.fn(c), ws, z, (bk, (%et : N.Scan.none(v, _); sc)), (%et : Fo.Paged(True{}, _, v); paged(two, v, S.Cells.mem(cs), bf)),
+        ready(c, ds, top, n, ms, Pr.Source(a, st, ps), wd, z, v, cs, s, p, e, ws, y, bs, two, en, pe, et, host(ms, y, st, ps, em), h, wb, eg, rg, bf, one))
