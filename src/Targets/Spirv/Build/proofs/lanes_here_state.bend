@@ -169,7 +169,7 @@ def here(+g: N.Prog, +y: Rt.Layout, +n: Nat, +st: Bls(), +ps: Pts(), +l: Nat, +c
   wh: Sy.Watch.holds(zs, m, S.Space.lay(s), ks, S.Space.watch(s, 0n)), a: N.Prog.calls(g, l, c, k, z, u, S.Cells{m, ks, ns, ss}, s), sd: Pi.Here(g, Ss.Fix{y, Gc.Lim.none{}, n, st, ps}, l, c, z, u, S.Cells{m, ks, ns, ss}, s, k, zs)) -> At(g, Ss.Fix{y, Gc.Lim.none{}, n, st, ps}, l, c, k, m, s, zs, z, u, S.Cells{m, ks, ns, ss}):
   match p t sd:
     case Inl{w} _ _:
-      Inl{(0n, (Mt.Pose{c, k, m, s, zs}, ({==}, Inl{w})))}
+      Inl{(0n, (Mt.Pose{c, k, m, s, zs}, ({==}, (Inl{{==}}, Inl{w}))))}
     case Inr{b} Tuple{gd, th} Tuple{+p, Tuple{+e2, Tuple{+ws, Tuple{+o, Tuple{Tuple{ew, wf}, st2}}}}}:
       Inr{({==}, (wh, (((fi, lanes.of(y, n, st, ps, e, few)), (((b, th), sc), gd)), (p, (e2, (ws, (o, ((a, (ew, wf)), st2))))))))}
 

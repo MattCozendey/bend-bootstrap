@@ -18,19 +18,11 @@ import ../../../../../Compiler/Select/proofs/sim_end.bend as Sn
 import ../../../../../Compiler/Select/proofs/own/sim_spec.bend as SsQ
 
 def ends.back(+own9: Ow.Own, +gs: Cl.Funs(), +h0: Ss.Here, +j: Nat, +x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, +t: Fl.Step, +d: Fl.Code, +w: Fl.Val, +js: List<&2, Fl.Frame>, -r: Nt.Res, +e: {Fl.State.run(j, Ss.Fix.bs(x), t) == Fl.Step.next{Fl.State{d, w, js}} : Fl.Step}, +up: Ss.Above(j, Ss.Fix.bs(x), t, Ss.Step.frames(t)),
-  h: Ss9Q0.Ends(own9, gs, h0, x, b, k, n, Fl.Step.next{Fl.State{d, w, js}}, r)) -> Ss9Q0.Ends(own9, gs, h0, x, b, k, n, t, r):
+  h: Ss9Q0.Ends.tail(own9, gs, h0, x, b, k, n, Fl.Step.next{Fl.State{d, w, js}}, r)) -> Ss9Q0.Ends(own9, gs, h0, x, b, k, n, t, r):
   match h:
-    case Inl{f}:
-      Inl{Wn.back(j, x, t, d, w, js, e, up, f)}
-    case Inr{Inl{((+i, f), g)}}:
-      Inr{Inl{((Nat.add(j, i), Own9.run.back(j, i, Ss.Fix.bs(x), t, Fl.Step.next{Fl.State{d, w, js}}, Fl.Step.stuck{}, e, f)), g)}}
-    case Inr{Inr{Inl{g}}}:
+    case Inl{g}:
       Inr{Inr{Inl{g}}}
-    case Inr{Inr{Inr{Inl{(s, Inl{g})}}}}:
-      Inr{Inr{Inr{Inl{(s, Inl{g})}}}}
-    case Inr{Inr{Inr{Inl{(s, Inr{(+i, (+v, (f, g)))})}}}}:
-      Inr{Inr{Inr{Inl{(s, Inr{(Nat.add(j, i), (v, (Own9.run.back(j, i, Ss.Fix.bs(x), t, Fl.Step.next{Fl.State{d, w, js}}, Fl.Step.next{v}, e, f), g)))})}}}}
-    case Inr{Inr{Inr{Inr{(+i, (+s, (c, (p, (f, g)))))}}}}:
+    case Inr{(+i, (+s, (c, (p, (f, g)))))}:
       Inr{Inr{Inr{Inr{(Nat.add(j, i), (s, (c, (p, (Ph.path.on(j, i, Ss.Fix.bs(x), t, d, w, js, s, e, up, f), g)))))}}}}
 
 def more.end(+own9: Ow.Own, +gs: Cl.Funs(), +x: Ss.Fix, +t: Fl.Step, +p: Nat, +u: Nat, +es: List<&2, Nt.Exp>, +d: Nt.Ins, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +ws: List<&2, Nt.Wd>, a: {Gv9.State.exps(own9, SsQ.Here.state(own9, h), es, ls) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>}, g: Ss.Ends.more(Nd.Enough(x), p, Ss9Q0.Helper.run(own9, gs, x, p, u, ws, h))) ->

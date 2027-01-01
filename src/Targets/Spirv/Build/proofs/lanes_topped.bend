@@ -65,7 +65,7 @@ def Keep(q: Bool) -> Nat:
       24n
 
 def Alone(+me: U32, +md: U32) -> Bool:
-  U32.is_ne(U32.or(me, U32.or(Me.Bit(U32.is_eq(md, G.Mode.many())), Me.Bit(U32.is_eq(md, G.Mode.stop())))), 0)
+  U32.is_ne(U32.or(me, U32.or(Me.Bit(U32.is_eq(md, G.Mode.many())), U32.or(Me.Bit(U32.is_eq(md, G.Mode.stop())), Me.Bit(U32.is_eq(md, G.Mode.new()))))), 0)
 
 def cap.of(q: Bool, +t: U32, e: {U32.is_ne(t, 0) == q : Bool}) -> {Me.Pick(t, 0, 24) == U32.from_nat(Keep(q)) : U32}:
   match q:
@@ -77,7 +77,7 @@ def cap.of(q: Bool, +t: U32, e: {U32.is_ne(t, 0) == q : Bool}) -> {Me.Pick(t, 0,
       {==}
 
 def cap(+me: U32, +md: U32) -> {Tp.Cap(me, md) == U32.from_nat(Keep(Alone(me, md))) : U32}:
-  cap.of(Alone(me, md), U32.or(me, U32.or(Me.Bit(U32.is_eq(md, G.Mode.many())), Me.Bit(U32.is_eq(md, G.Mode.stop())))), {==})
+  cap.of(Alone(me, md), U32.or(me, U32.or(Me.Bit(U32.is_eq(md, G.Mode.many())), U32.or(Me.Bit(U32.is_eq(md, G.Mode.stop())), Me.Bit(U32.is_eq(md, G.Mode.new()))))), {==})
 
 def keep.few(q: Bool) -> Gc.Le(Keep(q), 24n):
   match q:

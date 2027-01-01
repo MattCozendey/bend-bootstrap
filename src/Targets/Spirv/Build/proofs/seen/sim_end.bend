@@ -28,6 +28,13 @@ def ends.stuck(+own9: Ow.Own, +gs: Cl.Funs(), +h0: Ss.Here, -x: Ss.Fix, -b: Nat,
 def ends.more(+own9: Ow.Own, +gs: Cl.Funs(), +h0: Ss.Here, -x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, -t: Fl.Step, -r: Nt.Res, g: {r == Nt.Res.more{} : Nt.Res}, l: Gc.Lt(n, b)) -> Ss9Q0.Ends(own9, gs, h0, x, b, k, n, t, r):
   Inr{Inr{Inl{(g, l)}}}
 
+def ends.tail(-own9: Ow.Own, -gs: Cl.Funs(), -h0: Ss.Here, -x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, -t: Fl.Step, -r: Nt.Res, h: Ss9Q0.Ends.tail(own9, gs, h0, x, b, k, n, t, r)) -> Ss9Q0.Ends(own9, gs, h0, x, b, k, n, t, r):
+  match h:
+    case Inl{g}:
+      Inr{Inr{Inl{g}}}
+    case Inr{g}:
+      Inr{Inr{Inr{Inr{g}}}}
+
 def ends.step(+own9: Ow.Own, +gs: Cl.Funs(), +h0: Ss.Here, +x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, +s: Fl.State, -r: Nt.Res, +l: Ph.Inner(s), h: Ss9Q0.Ends(own9, gs, h0, x, b, k, n, Fl.State.step(Ss.Fix.bs(x), s), r)) -> Ss9Q0.Ends(own9, gs, h0, x, b, k, n, Fl.Step.next{s}, r):
   match h:
     case Inl{e}:

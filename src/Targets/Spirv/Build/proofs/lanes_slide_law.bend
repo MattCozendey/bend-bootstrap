@@ -403,6 +403,10 @@ def none.host(+two: Nat, +v: Mm.Buffers, +w: Mm.Buffers, +f: Sst.Lim(two), +h: N
   ((_, (+low, (_, (_, (_, (+high, _)))))), _) = b
   none.of(two, v, w, Sc.kept.of(two, v, w, U32.add(Gu.U(Sl.Slice.links(two)), 96), low, high, link.stays(two, 96n, {==}, {==}, f)), Sc.kept.of(two, v, w, U32.add(Gu.U(Sl.Slice.links(two)), 97), low, high, link.stays(two, 97n, {==}, {==}, f)), h)
 
+def mode.host(+two: Nat, +v: Mm.Buffers, +w: Mm.Buffers, +x: U32, +f: Sst.Lim(two), b: N.Break.puts(v, w, two), h: S.Link.is(v, two, 49, x)) -> S.Link.is(w, two, 49, x):
+  ((_, (+low, (_, (_, (_, (+high, _)))))), _) = b
+  Equal.trans(Ss.Mu(), Me.Read(w, 0, U32.add(Gu.U(Sl.Slice.links(two)), 49)), Me.Read(v, 0, U32.add(Gu.U(Sl.Slice.links(two)), 49)), Some{x}, Sc.kept.of(two, v, w, U32.add(Gu.U(Sl.Slice.links(two)), 49), low, high, link.stays(two, 49n, {==}, {==}, f)), h)
+
 # Between two turns
 # -----------------
 

@@ -140,8 +140,5 @@ def put(ys: N.Halfs(), +n: Nat, +s: S.Space, +s2: S.Space, +k: Tu.Space.like(s, 
 
 # LEMMA
 def kept(+ys: N.Halfs(), +n: Nat, +s: S.Space, +s2: S.Space, +k: Tu.Space.like(s, s2), +u: Mm.Buffers, +t: Mm.Buffers, h: N.Notes.kept(ys, n, s, u, t)) -> N.Notes.kept(ys, n, s2, u, t):
-  match h:
-    case Inl{e}:
-      Inl{(%Equal.sym(Maybe<&2, Mm.Buffers>, N.Notes.put(ys, n, s2, u), N.Notes.put(ys, n, s, u), put(ys, n, s, s2, k, u)) : {_ == Some{t} : Maybe<&2, Mm.Buffers>}; e)}
-    case Inr{Tuple{+x, Tuple{a, Tuple{+v, Tuple{e, f}}}}}:
-      Inr{(x, (a, (v, ((%Equal.sym(Maybe<&2, Mm.Buffers>, N.Notes.put(ys, n, s2, u), N.Notes.put(ys, n, s, u), put(ys, n, s, s2, k, u)) : {_ == Some{v} : Maybe<&2, Mm.Buffers>}; e), (%Equal.sym(Nat, S.Space.watch(s2, 958n), S.Space.watch(s, 958n), watch(s, s2, 958n, k)) : {N.Note.put(_, 0, x, v) == Some{t} : Maybe<&2, Mm.Buffers>}; f)))))}
+  %Equal.sym(Maybe<&2, Mm.Buffers>, N.Notes.put(ys, n, s2, u), N.Notes.put(ys, n, s, u), put(ys, n, s, s2, k, u)) : {_ == Some{t} : Maybe<&2, Mm.Buffers>}
+  h

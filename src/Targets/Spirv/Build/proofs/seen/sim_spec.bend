@@ -37,6 +37,10 @@ def memory.of(+own9: Ow.Own, +gs: Cl.Funs(), +x: Own9.Fix, +t: Fl.Step, +r: Nt.R
 def Ends(+own9: Ow.Own, +gs: Cl.Funs(), +h0: Own9.Here, +x: Own9.Fix, +b: Nat, +k: Nat, +n: Nat, +t: Fl.Step, +r: Nt.Res) -> Data:
   Gc.Alt(Wn.Wrong(x, t), Gc.Alt(Me0.Ends.stuck(gs, x, t, r), Gc.Alt(Own9.Ends.more(b, n, r), Gc.Alt(Ends.memory(own9, gs, x, t, r), Me0.Ends.call(own9, gs, h0, x, k, n, t, r)))))
 
+# a run that gives a value: it has too few steps, or it comes to the next call
+def Ends.tail(+own9: Ow.Own, +gs: Cl.Funs(), +h0: Own9.Here, +x: Own9.Fix, +b: Nat, +k: Nat, +n: Nat, +t: Fl.Step, +r: Nt.Res) -> Data:
+  Gc.Alt(Own9.Ends.more(b, n, r), Me0.Ends.call(own9, gs, h0, x, k, n, t, r))
+
 def Helper.run(+own9: Ow.Own, +gs: Cl.Funs(), x: Own9.Fix, +n: Nat, u: Nat, +ws: List<&2, Nt.Wd>, h: Own9.Here) -> Nt.Res:
   Gc0.Fn.run(own9, n, Nt.Fn.rt{u}, ws, Own9Q.Here.state(own9, h), gs)
 

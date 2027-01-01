@@ -145,7 +145,7 @@ def nil.join(r: Tr.Acts(), +d: Ss.Call, +as: Tr.Acts()) -> Gc.Alt({Tr.Join(as, r
       Inr{{==}}
 
 def wrong.at(+x: Ss.Fix, +bs: S.Blocks(), +d: Mt.Pose, +e: {bs == Ss.Fix.bs(x) : S.Blocks()}, +w: {Ss.Call.step(bs, Mt.Pose.call(d)) == Fl.Step.wrong{} : Fl.Step}) -> Mt.Near(x, d):
-  (0n, (d, ({==}, Inl{(%e : {Ss.Call.step(_, Mt.Pose.call(d)) == Fl.Step.wrong{} : Fl.Step}; w)})))
+  (0n, (d, ({==}, (Inl{{==}}, Inl{(%e : {Ss.Call.step(_, Mt.Pose.call(d)) == Fl.Step.wrong{} : Fl.Step}; w)}))))
 
 def arrives(+g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +as: Tr.Acts(), +bs: Tr.Acts(), +r: Tr.Acts(), +d: Mt.Pose, +z2: S.Cpu, +u: Mm.Buffers, +hs: N.Halfs(), +e: {N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()}, +j: {as == Tr.Join(bs, r) : Tr.Acts()}, +lt: {Tr.Ends.turn(bs) == True{} : Bool}, +tr: Tr.Track(bs, N.Prog.two(g), z, v, z2, u, hs),
   +tk: Gc.Alt(Mt.Ended(bs, True{}, N.Prog.two(g), z, v), {Mt.Takes(Mt.Pose.call(d)) == False{} : Bool}), +nx: Mt.Next(1n, g, x, l, c, cs, d, z2, u, hs), h: Gc.Alt({N.Enters(g, z2) == True{} : Bool}, {Ss.Call.step(N.Prog.blocks(g), Mt.Pose.call(d)) == Fl.Step.wrong{} : Fl.Step})) -> Meet(g, x, l, c, z, v, cs, as):

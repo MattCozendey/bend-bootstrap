@@ -101,8 +101,8 @@ def status.at(+l: Nat, +y: Rt.Layout, +ks: H.Spots(), +ys: N.Halfs(), +n: Nat, +
 # -----------------------
 
 # z1, u1: where the walk is; t2: with the notes
-def Behind(+last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +cs: S.Cells, +zh: S.Cpu, +w: Mm.Buffers, +hh: N.Halfs(), +y: Rt.Layout, +ks: H.Spots(), +ys: N.Halfs(), +n: Nat, +s: S.Space, +two: Nat, +t: Mm.Buffers, +v: Mm.Buffers, +ws: Be.Vs(), +v2: Mm.Buffers) -> Data:
-  Hp.Ex(S.Cpu, z1 => Hp.Ex(Mm.Buffers, u1 => Gc.And(Ju.Jumped(last, g, x, l, c, cs, zh, w, hh, z1, u1), Gc.And(S.Vars.cpu(ws, z1),
+def Behind(+n9: Nat, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +cs: S.Cells, +zh: S.Cpu, +w: Mm.Buffers, +hh: N.Halfs(), +y: Rt.Layout, +ks: H.Spots(), +ys: N.Halfs(), +n: Nat, +s: S.Space, +two: Nat, +t: Mm.Buffers, +v: Mm.Buffers, +ws: Be.Vs(), +v2: Mm.Buffers) -> Data:
+  Hp.Ex(S.Cpu, z1 => Hp.Ex(Mm.Buffers, u1 => Gc.And(Ju.Jumped(n9, last, g, x, l, c, cs, zh, w, hh, z1, u1), Gc.And(S.Vars.cpu(ws, z1),
     Hp.Ex(Be.Vs(), vs => Hp.Ex(Mm.Buffers, t2 => Gc.And(Gc.And(Wt.Sees(l, y, ks, ys, n, s, two, False{}, u1, t2, v2), {Me.Read(v2, 0, 0) == Me.Read(t2, 0, 0) : Mu()}), Wt.Same(t, v, Be.Touched(vs, w), t2, v2))))))))
 
 def steady(+u: Mm.Buffers, +v: Mm.Buffers, +e: {Me.Read(u, 0, 0) == Me.Read(v, 0, 0) : Mu()}, h: Steady(v)) -> Steady(u):
@@ -110,9 +110,9 @@ def steady(+u: Mm.Buffers, +v: Mm.Buffers, +e: {Me.Read(u, 0, 0) == Me.Read(v, 0
     case Tuple{+k, Tuple{+r, +n}}:
       (k, (Equal.trans(Mu(), Me.Read(u, 0, 0), Me.Read(v, 0, 0), Some{k}, e, r), n))
 
-def behind.seen(ml: Mt.Meets.law(), +j: Nat, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +z: S.Cpu, +v0: Mm.Buffers, +cs: S.Cells, +zh: S.Cpu, +w: Mm.Buffers, +hh: N.Halfs(), +y: Rt.Layout, +ks: H.Spots(), +ys: N.Halfs(), +n: Nat, +s: S.Space, +t: Mm.Buffers, +v: Mm.Buffers, +ws: Be.Vs(), +v2: Mm.Buffers, +m: Nat, +d: Mt.Pose, +p: Bl.Where, +more: Bool, +z1: S.Cpu, +u1: Mm.Buffers, +gs: N.Halfs(),
-  +h: Mt.Here(g, x, l, c, z, v0, cs), +sn: N.Since(j, l, g, z, v0, zh, w, last, hh), +jp: Tr.Jumps(True{}, N.Prog.two(g), zh, w), +sp: S.Vars.has(ws, Ma.Sp(), 1), +st: Steady(v2), +cw: S.Control.is(w, 0, 0), +cv: S.Control.is(v, 0, 0), +kp: N.Notes.kept(ys, n, s, w, t), +tn: Ju.Turns(last, g, x, l, c, cs, zh, w, m, d, p, more, z1, u1, gs), +ps: Tr.Step(Tr.Act.turn{}, N.Prog.two(g), zh, w, z1, u1, gs),
-  q: Be.Seen(l, y, ks, ys, n, s, N.Prog.two(g), zh, w, t, v, z1, u1, ws, v2)) -> Behind(last, g, x, l, c, cs, zh, w, hh, y, ks, ys, n, s, N.Prog.two(g), t, v, ws, v2):
+def behind.seen(+n9: Nat, ml: Mt.Meets.law(), +j: Nat, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +z: S.Cpu, +v0: Mm.Buffers, +cs: S.Cells, +zh: S.Cpu, +w: Mm.Buffers, +hh: N.Halfs(), +y: Rt.Layout, +ks: H.Spots(), +ys: N.Halfs(), +n: Nat, +s: S.Space, +t: Mm.Buffers, +v: Mm.Buffers, +ws: Be.Vs(), +v2: Mm.Buffers, +m: Nat, +d: Mt.Pose, +p: Bl.Where, +more: Bool, +z1: S.Cpu, +u1: Mm.Buffers, +gs: N.Halfs(),
+  +h: Mt.Here(g, x, l, c, z, v0, cs), +sn: N.Since(j, l, g, z, v0, zh, w, last, hh), +jp: Tr.Jumps(True{}, N.Prog.two(g), zh, w), +sp: S.Vars.has(ws, Ma.Sp(), 1), +st: Steady(v2), +cw: S.Control.is(w, 0, 0), +cv: S.Control.is(v, 0, 0), +kp: N.Notes.kept(ys, n, s, w, t), +tn: Ju.Turns(n9, last, g, x, l, c, cs, zh, w, m, d, p, more, z1, u1, gs), +ps: Tr.Step(Tr.Act.turn{}, N.Prog.two(g), zh, w, z1, u1, gs),
+  q: Be.Seen(l, y, ks, ys, n, s, N.Prog.two(g), zh, w, t, v, z1, u1, ws, v2)) -> Behind(n9, last, g, x, l, c, cs, zh, w, hh, y, ks, ys, n, s, N.Prog.two(g), t, v, ws, v2):
   match q:
     case Tuple{+cp, Tuple{+vs, Tuple{+t2, Tuple{+se, +sm}}}}:
       +two = N.Prog.two(g)
@@ -120,32 +120,32 @@ def behind.seen(ml: Mt.Meets.law(), +j: Nat, +last: Bool, +g: N.Prog, +x: Ss.Fix
       +e1 = {K.p2.fst({Me.Read(u1, 0, 0) == Me.Read(v2, 0, 0) : Mu()}, {Me.Read(v2, 0, 0) == Me.Read(t2, 0, 0) : Mu()}, ss) : {Me.Read(u1, 0, 0) == Me.Read(v2, 0, 0) : Mu()}}
       +e2 = {K.p2.snd({Me.Read(u1, 0, 0) == Me.Read(v2, 0, 0) : Mu()}, {Me.Read(v2, 0, 0) == Me.Read(t2, 0, 0) : Mu()}, ss) : {Me.Read(v2, 0, 0) == Me.Read(t2, 0, 0) : Mu()}}
       +no = {forks(two, zh, w, z1, u1, gs, Sp.sprung(two, zh, w, jp), ps) : {gs == Nil{} : N.Halfs()}}
-      (z1, (u1, (Ju.finish(ml, j, last, g, x, l, c, z, v0, cs, zh, w, hh, m, d, p, more, z1, u1, h, sn, ((%no : Tr.Step(Tr.Act.turn{}, two, zh, w, z1, u1, _); ps), (jp, (first(z1, ws, cp, sp), steady(u1, v2, e1, st)))), jp, (%no : Ju.Turns(last, g, x, l, c, cs, zh, w, m, d, p, more, z1, u1, _); tn)),
+      (z1, (u1, (Ju.finish(n9, ml, j, last, g, x, l, c, z, v0, cs, zh, w, hh, m, d, p, more, z1, u1, h, sn, ((%no : Tr.Step(Tr.Act.turn{}, two, zh, w, z1, u1, _); ps), (jp, (first(z1, ws, cp, sp), steady(u1, v2, e1, st)))), jp, (%no : Ju.Turns(n9, last, g, x, l, c, cs, zh, w, m, d, p, more, z1, u1, _); tn)),
         (cp, (vs, (t2, ((se, e2), sm)))))))
 
 # the premise on the touches, at each place that the call has
-def Owned(+last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +cs: S.Cells, +zh: S.Cpu, +w: Mm.Buffers, +y: Rt.Layout, +ks: H.Spots(), +ys: N.Halfs(), +n: Nat, +s: S.Space) -> Type:
-  @+p: Bl.Where -> Bl.Where.is(l, N.Prog.layout(g), cs, Nx.Pose.space(c), p) -> Be.Own(Kr.Rule(0n, x, p), l, y, ks, ys, n, s, N.Prog.two(g), last, zh, w)
+def Owned(+n9: Nat, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +cs: S.Cells, +zh: S.Cpu, +w: Mm.Buffers, +y: Rt.Layout, +ks: H.Spots(), +ys: N.Halfs(), +n: Nat, +s: S.Space) -> Type:
+  @+p: Bl.Where -> Bl.Where.is(l, N.Prog.layout(g), cs, Nx.Pose.space(c), p) -> Be.Own(Kr.Rule(n9, x, p), l, y, ks, ys, n, s, N.Prog.two(g), last, zh, w)
 
-def behind.turn(ml: Mt.Meets.law(), +j: Nat, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +z: S.Cpu, +v0: Mm.Buffers, +cs: S.Cells, +zh: S.Cpu, +w: Mm.Buffers, +hh: N.Halfs(), +y: Rt.Layout, +ks: H.Spots(), +ys: N.Halfs(), +n: Nat, +s: S.Space, +t: Mm.Buffers, +v: Mm.Buffers, +vm: Be.Vs(), +ws: Be.Vs(), +v2: Mm.Buffers,
+def behind.turn(+n9: Nat, ml: Mt.Meets.law(), +j: Nat, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +z: S.Cpu, +v0: Mm.Buffers, +cs: S.Cells, +zh: S.Cpu, +w: Mm.Buffers, +hh: N.Halfs(), +y: Rt.Layout, +ks: H.Spots(), +ys: N.Halfs(), +n: Nat, +s: S.Space, +t: Mm.Buffers, +v: Mm.Buffers, +vm: Be.Vs(), +ws: Be.Vs(), +v2: Mm.Buffers,
   +h: Mt.Here(g, x, l, c, z, v0, cs), +sn: N.Since(j, l, g, z, v0, zh, w, last, hh), +jp: Tr.Jumps(True{}, N.Prog.two(g), zh, w), +sp: S.Vars.has(ws, Ma.Sp(), 1), +st: Steady(v2), +cw: S.Control.is(w, 0, 0), +cv: S.Control.is(v, 0, 0), +se: Wt.Sees(l, y, ks, ys, n, s, N.Prog.two(g), last, w, t, v), +kp: N.Notes.kept(ys, n, s, w, t), +z0: {W.Size(v, 0) == W.Size(w, 0) : Mu()}, +fm: Tr.From(N.Prog.two(g), vm, zh), +run: {Me.Code.run(Ma.Turn(), 0, 0, 0, vm, v) == Some{Me.St{ws, v2}} : Maybe<&2, Me.St>},
-  ow: Owned(last, g, x, l, c, cs, zh, w, y, ks, ys, n, s), q: Ju.Turn(last, g, x, l, c, cs, zh, w)) -> Behind(last, g, x, l, c, cs, zh, w, hh, y, ks, ys, n, s, N.Prog.two(g), t, v, ws, v2):
+  ow: Owned(n9, last, g, x, l, c, cs, zh, w, y, ks, ys, n, s), q: Ju.Turn(n9, last, g, x, l, c, cs, zh, w)) -> Behind(n9, last, g, x, l, c, cs, zh, w, hh, y, ks, ys, n, s, N.Prog.two(g), t, v, ws, v2):
   match q:
     case Tuple{+m, Tuple{+d, Tuple{+p, Tuple{+more, Tuple{+z1, Tuple{+u1, Tuple{+gs, Tuple{Tuple{+b, +wh}, Tuple{+ps, Tuple{+sa, +ah}}}}}}}}}}:
-      behind.seen(ml, j, last, g, x, l, c, z, v0, cs, zh, w, hh, y, ks, ys, n, s, t, v, ws, v2, m, d, p, more, z1, u1, gs, h, sn, jp, sp, st, cw, cv, kp, ((b, wh), (ps, (sa, ah))), ps,
-        Be.says(l, y, ks, ys, n, s, N.Prog.two(g), last, more, Kr.Rule(0n, x, p), zh, w, t, v, z1, u1, gs, vm, ws, v2, z0, se, ow(p)(wh), fm, run, ps, sa))
+      behind.seen(n9, ml, j, last, g, x, l, c, z, v0, cs, zh, w, hh, y, ks, ys, n, s, t, v, ws, v2, m, d, p, more, z1, u1, gs, h, sn, jp, sp, st, cw, cv, kp, ((b, wh), (ps, (sa, ah))), ps,
+        Be.says(l, y, ks, ys, n, s, N.Prog.two(g), last, more, Kr.Rule(n9, x, p), zh, w, t, v, z1, u1, gs, vm, ws, v2, z0, se, ow(p)(wh), fm, run, ps, sa))
 
-def behind.or(ml: Mt.Meets.law(), +j: Nat, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +z: S.Cpu, +v0: Mm.Buffers, +cs: S.Cells, +zh: S.Cpu, +w: Mm.Buffers, +hh: N.Halfs(), +y: Rt.Layout, +ks: H.Spots(), +ys: N.Halfs(), +n: Nat, +s: S.Space, +t: Mm.Buffers, +v: Mm.Buffers, +vm: Be.Vs(), +ws: Be.Vs(), +v2: Mm.Buffers,
+def behind.or(+n9: Nat, ml: Mt.Meets.law(), +j: Nat, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +z: S.Cpu, +v0: Mm.Buffers, +cs: S.Cells, +zh: S.Cpu, +w: Mm.Buffers, +hh: N.Halfs(), +y: Rt.Layout, +ks: H.Spots(), +ys: N.Halfs(), +n: Nat, +s: S.Space, +t: Mm.Buffers, +v: Mm.Buffers, +vm: Be.Vs(), +ws: Be.Vs(), +v2: Mm.Buffers,
   +h: Mt.Here(g, x, l, c, z, v0, cs), +sn: N.Since(j, l, g, z, v0, zh, w, last, hh), +jp: Tr.Jumps(True{}, N.Prog.two(g), zh, w), +sp: S.Vars.has(ws, Ma.Sp(), 1), +st: Steady(v2), +cw: S.Control.is(w, 0, 0), +cv: S.Control.is(v, 0, 0), +se: Wt.Sees(l, y, ks, ys, n, s, N.Prog.two(g), last, w, t, v), +kp: N.Notes.kept(ys, n, s, w, t), +z0: {W.Size(v, 0) == W.Size(w, 0) : Mu()}, +fm: Tr.From(N.Prog.two(g), vm, zh), +run: {Me.Code.run(Ma.Turn(), 0, 0, 0, vm, v) == Some{Me.St{ws, v2}} : Maybe<&2, Me.St>},
-  ow: Owned(last, g, x, l, c, cs, zh, w, y, ks, ys, n, s), q: Gc.Alt(Ju.Wrong(x, c), Ju.Turn(last, g, x, l, c, cs, zh, w))) -> Gc.Alt(Ju.Wrong(x, c), Behind(last, g, x, l, c, cs, zh, w, hh, y, ks, ys, n, s, N.Prog.two(g), t, v, ws, v2)):
+  ow: Owned(n9, last, g, x, l, c, cs, zh, w, y, ks, ys, n, s), q: Gc.Alt(Ju.Wrong(x, c), Ju.Turn(n9, last, g, x, l, c, cs, zh, w))) -> Gc.Alt(Ju.Wrong(x, c), Behind(n9, last, g, x, l, c, cs, zh, w, hh, y, ks, ys, n, s, N.Prog.two(g), t, v, ws, v2)):
   match q:
     case Inl{+a}:
       Inl{a}
     case Inr{+q}:
-      Inr{behind.turn(ml, j, last, g, x, l, c, z, v0, cs, zh, w, hh, y, ks, ys, n, s, t, v, vm, ws, v2, h, sn, jp, sp, st, cw, cv, se, kp, z0, fm, run, ow, q)}
+      Inr{behind.turn(n9, ml, j, last, g, x, l, c, z, v0, cs, zh, w, hh, y, ks, ys, n, s, t, v, vm, ws, v2, h, sn, jp, sp, st, cw, cv, se, kp, z0, fm, run, ow, q)}
 
 # LEMMA
-def behind(nl: Nx.Next.law(), ml: Mt.Meets.law(), +j: Nat, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +z: S.Cpu, +v0: Mm.Buffers, +cs: S.Cells, +zh: S.Cpu, +w: Mm.Buffers, +hh: N.Halfs(), +y: Rt.Layout, +ks: H.Spots(), +ys: N.Halfs(), +n: Nat, +s: S.Space, +t: Mm.Buffers, +v: Mm.Buffers, +vm: Be.Vs(), +ws: Be.Vs(), +v2: Mm.Buffers,
+def behind(+n9: Nat, nl: Nx.Next.law(), ml: Mt.Meets.law(), +j: Nat, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +z: S.Cpu, +v0: Mm.Buffers, +cs: S.Cells, +zh: S.Cpu, +w: Mm.Buffers, +hh: N.Halfs(), +y: Rt.Layout, +ks: H.Spots(), +ys: N.Halfs(), +n: Nat, +s: S.Space, +t: Mm.Buffers, +v: Mm.Buffers, +vm: Be.Vs(), +ws: Be.Vs(), +v2: Mm.Buffers,
   +h: Mt.Here(g, x, l, c, z, v0, cs), +sn: N.Since(j, l, g, z, v0, zh, w, last, hh), +jp: Tr.Jumps(True{}, N.Prog.two(g), zh, w), +sp: S.Vars.has(ws, Ma.Sp(), 1), +st: Steady(v2), +cw: S.Control.is(w, 0, 0), +cv: S.Control.is(v, 0, 0), +se: Wt.Sees(l, y, ks, ys, n, s, N.Prog.two(g), last, w, t, v), +kp: N.Notes.kept(ys, n, s, w, t), +z0: {W.Size(v, 0) == W.Size(w, 0) : Mu()}, +fm: Tr.From(N.Prog.two(g), vm, zh), +run: {Me.Code.run(Ma.Turn(), 0, 0, 0, vm, v) == Some{Me.St{ws, v2}} : Maybe<&2, Me.St>},
-  ow: Owned(last, g, x, l, c, cs, zh, w, y, ks, ys, n, s)) -> Gc.Alt(Ju.Wrong(x, c), Behind(last, g, x, l, c, cs, zh, w, hh, y, ks, ys, n, s, N.Prog.two(g), t, v, ws, v2)):
-  behind.or(ml, j, last, g, x, l, c, z, v0, cs, zh, w, hh, y, ks, ys, n, s, t, v, vm, ws, v2, h, sn, jp, sp, st, cw, cv, se, kp, z0, fm, run, ow, Ju.begin(nl, j, last, g, x, l, c, z, v0, cs, zh, w, hh, h, sn, cw, Sp.sprung(N.Prog.two(g), zh, w, jp)))
+  ow: Owned(n9, last, g, x, l, c, cs, zh, w, y, ks, ys, n, s)) -> Gc.Alt(Ju.Wrong(x, c), Behind(n9, last, g, x, l, c, cs, zh, w, hh, y, ks, ys, n, s, N.Prog.two(g), t, v, ws, v2)):
+  behind.or(n9, ml, j, last, g, x, l, c, z, v0, cs, zh, w, hh, y, ks, ys, n, s, t, v, vm, ws, v2, h, sn, jp, sp, st, cw, cv, se, kp, z0, fm, run, ow, Ju.begin(n9, nl, j, last, g, x, l, c, z, v0, cs, zh, w, hh, h, sn, cw, Sp.sprung(N.Prog.two(g), zh, w, jp)))

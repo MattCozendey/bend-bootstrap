@@ -184,7 +184,7 @@ def Began(+h: L.Here, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +cs: S.Cel
 
 # the plain machine is at the start of the call e, k is the word of its frames. The cells are then those of now: the memory m, and the space s, whose registers moved when the call made cells
 def Comes(+h: L.Here, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +cs: S.Cells, +ws0: List<&2, U32>, +v0: Mm.Buffers, +ns: List<&2, S.Noted>, +m: List<&2, Nt.Wd>, +s: S.Space, +e: Ss.Call) -> Data:
-  Gc.And(Gc.And(Nw.Scan.none(v0, L.Here.two(h)), Gc.And(Nw.Room.now(m, s, Nw.Task.count(own, es, ns)), S.Cells.fine(Nw.Prog.layout(Book(h)), Ns.Now(L.Here.l(h), cs, m, s)))),
+  Gc.And(Gc.And(Gc.And(Nw.Scan.none(v0, L.Here.two(h)), Se.Cap.now(L.Here.l(h), s, v0, L.Here.two(h))), Gc.And(Nw.Room.now(m, s, Nw.Task.count(own, es, ns)), S.Cells.fine(Nw.Prog.layout(Book(h)), Ns.Now(L.Here.l(h), cs, m, s)))),
     Gc.And(Hp.Ex(Nt.Wd, k => Hp.Ex(S.Cpu, z => Gc.And(S.Vars.cpu(ws0, z), Gc.And(Nw.Prog.calls(Book(h), L.Here.l(h), e, k, z, v0, S.Cells.with(cs, m), s),
     Nw.Watched.at(S.Watched.own(own, S.Call.is_own(own, e), S.Watched.entries(es, S.Watched.noted(ns))), m, S.Space.lay(s), Se.Cells.shown(cs), S.Space.watch(s, 0n), k, List.length(&2, Fl.Frame, S.Call.frames(e))))))),
     Gc.And(Nw.Stay(Se.Open(cs), m, S.Cells.mem(cs)), Gc.And(Nw.Noted.fine(ns, e, Nw.Entries.deep(es, S.Own.depth(own))), S.Call.enters(e, Nw.Frames.last(S.Watched.own(own, S.Call.is_own(own, e), S.Watched.entries(es, S.Watched.noted(ns))), None{}))))))

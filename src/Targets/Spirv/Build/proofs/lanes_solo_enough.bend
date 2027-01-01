@@ -42,7 +42,7 @@ def Goes.go(j: Nat, +most: Nat, +waits: Bool, +last: Bool, +g: N.Prog, +vs: B.Va
 
 # Stand of ./lanes_solo_call.bend with such a walk
 def Stand(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +c: Ss.Call, +m: Ca.Words(), +x: S.Space, +hs: N.Halfs(), +z: S.Cpu, +v: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(Ca.Calls(g, s, c), Gc.And(Ca.Space(g, fx, m, x), Ca.Places(g, m, x, v))), Gc.And(N.Scan.none(v, N.Prog.two(g)), Hp.Ex(S.Cpu, x0 => Hp.Ex(Mm.Buffers, u => Hp.Ex(Nt.Wd, w => Hp.Ex(Nat, j => Hp.Ex(Bool, la =>
+  Gc.And(Gc.And(Ca.Calls(g, s, c), Gc.And(Ca.Space(g, fx, m, x, v), Ca.Places(g, m, x, v))), Gc.And(N.Scan.none(v, N.Prog.two(g)), Hp.Ex(S.Cpu, x0 => Hp.Ex(Mm.Buffers, u => Hp.Ex(Nt.Wd, w => Hp.Ex(Nat, j => Hp.Ex(Bool, la =>
     Gc.And(Gc.And(N.Scan.none(u, N.Prog.two(g)), N.Prog.calls(g, 0n, c, w, x0, u, B.One(m, x), x)), Goes.go(j, Ss.Fix.max(fx), False{}, la, g, S.Cpu.vars(x0, Gr.U(N.Prog.two(g))), u, z, v, hs)))))))))
 
 # THE QUESTION for more memory. The first one is for the pages of a leap: a driver may say no to it, and the program goes on. Else the program asks for so few that what it counts then is not more than the limit needs. A question for more words of the arrays (the buffer 2) may get a no too: then the program makes a tree

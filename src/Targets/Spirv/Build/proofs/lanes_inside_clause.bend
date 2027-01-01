@@ -97,10 +97,14 @@ def unread(+last: Bool, +two: Nat, +vs: Vs(), +w: Mm.Buffers, +v: Mm.Buffers, +s
     case Inr{Tuple{b, c}}:
       Inr{(three(w, v, So.Out(two, vs, v), b, six(two, vs, v, sz)), N.unasked.same(w, v, So.Out(two, vs, v), Equal.sym(Mu(), Me.Read(v, 0, 0), Me.Read(So.Out(two, vs, v), 0, 0), zeroth(v, So.Out(two, vs, v), six(two, vs, v, sz))), c))}
 
-def held(+l: Nat, +y: Rt.Layout, +ks: Ah.Spots(), +cs: S.Cells, +s: S.Space, +m: Ah.Wds(), +t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +two: Nat, se: Nc.Sees(two, v, u), h: Se.Lane.held(l, y, ks, cs, s, m, t, v, two)) -> Se.Lane.held(l, y, ks, cs, s, m, t, u, two):
+def held(+l: Nat, +y: Rt.Layout, +ks: Ah.Spots(), +cs: S.Cells, +s: S.Space, +m: Ah.Wds(), +t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +two: Nat, se: Nc.Sees(two, v, u), md: Se.Mode.goes(l, v, u, two), h: Se.Lane.held(l, y, ks, cs, s, m, t, v, two)) -> Se.Lane.held(l, y, ks, cs, s, m, t, u, two):
   match se:
     case Tuple{Tuple{+e1, Tuple{+e2, e3}}, Tuple{w, _}}:
-      Se.held.moved(l, y, ks, cs, s, m, t, v, u, two, e1, e2, e3, z => Se.words.trans(Nat.sub(Sl.Slice.links(two), 16n), t, v, u, 0, 16n, z, w), h)
+      Se.held.moved(l, y, ks, cs, s, m, t, v, u, two, e1, e2, e3, z => Se.words.trans(Nat.sub(Sl.Slice.links(two), 16n), t, v, u, 0, 16n, z, w), md, h)
+
+# the save writes no mode
+def mode(+two: Nat, +vs: Vs(), +v: Mm.Buffers, +sz: So.Sized(two, v)) -> Se.Mode.goes(0n, v, So.Out(two, vs, v), two):
+  +m2 => a2 => Ns.on(two, vs, v, G.At.mode(), m2, Ns.stays(two, vs, v, 49n, sz, {==}, Ns.six(49, {==}, {==}, {==}, {==}, {==}, {==})), a2)
 
 def scan(+two: Nat, +t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, se: Nc.Sees(two, v, u), h: N.Scan.same(t, v, two)) -> N.Scan.same(t, u, two):
   (_, (_, (a, _))) = se
@@ -140,12 +144,12 @@ def goes(g: N.Prog, l: Nat, +i: N.Far, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es:
       +o = {So.Out(two, ws, w) : Mm.Buffers}
       +se = {Ns.sees(two, ws, w, sz) : Nc.Sees(two, w, o)}
       (x, (z, (u, (v, (m, (ks, (j, (hs, (k, (last, (ei, ((sn, ca), (si, ((machine(z, two, ws, wm, more, w, sz, e, mc), ((status(0n, two, ws, v, w, sz, s1), unread(last, two, ws, v, w, sz, s2)), ar)), (xs, (ys, (t, (nf, (hv, (nk,
-        ((held(0n, y, ks, cs, s, m, t, w, o, two, se, he), scan(two, t, w, o, se, sc)), wd)))))))))))))))))))))
+        ((held(0n, y, ks, cs, s, m, t, w, o, two, se, mode(two, ws, w, sz), he), scan(two, t, w, o, se, sc)), wd)))))))))))))))))))))
     case N.Prog{+bs, +n, +y, +top, +two, +ms} 1n+(+q) Ah.At{+x, +u, +m, +ks, +hs, +xs, +ys} Ah.Now{+j, +z, +v, +t, +last} ei Tuple{Tuple{sn, ca}, Tuple{nf, hv}} Tuple{si, Tuple{Tuple{mc, Tuple{Tuple{s1, s2}, ar}}, Tuple{nk, Tuple{he, sc}}}} wd:
       +o = {So.Out(two, ws, w) : Mm.Buffers}
       +se = {Ns.sees(two, ws, w, sz) : Nc.Sees(two, w, o)}
       (x, (z, (u, (v, (m, (ks, (j, (hs, (k, (last, ((sn, ca), (si, ((machine(z, two, ws, wm, more, w, sz, e, mc), ((status(1n+q, two, ws, v, w, sz, s1), unread(last, two, ws, v, w, sz, s2)), ar)), (xs, (ys, (t, (nf, (hv, (nk,
-        ((held(1n+q, y, ks, cs, s, m, t, w, o, two, se, he), scan(two, t, w, o, se, sc)), wd))))))))))))))))))))
+        ((held(1n+q, y, ks, cs, s, m, t, w, o, two, se, Unit{}, he), scan(two, t, w, o, se, sc)), wd))))))))))))))))))))
 
 # LEMMA. m: the lane is not in the mode of the many
 def comes(g: N.Prog, +i: N.Far, +c: Ss.Call, +k: Nt.Wd, +cs: S.Cells, +s: S.Space, +j: Nat, +x: S.Cpu, +u: Mm.Buffers, +ws: Vs(), +wm: Vs(), +more: Vs(), +w: Mm.Buffers, +m: U32, +sz: So.Sized(N.Prog.two(g), w), +e: {ws == Gt.Lane.vars(wm, more) : Vs()}, ei: {i == N.Far.to{j} : N.Far}, h: Ah.Comes.on(g, c, k, cs, s, j, x, u, wm, w),
@@ -164,7 +168,7 @@ def gathers(g: N.Prog, +i: N.Far, +c: Ss.Call, +es: Es(), +k: Nt.Wd, +cs: S.Cell
     case N.Prog{+bs, +n, +y, +top, +two, +ms} md b Tuple{st, Tuple{Tuple{mc, Tuple{s1, s2}}, Tuple{he, sc}}} wd:
       +o = {So.Out(two, ws, w) : Mm.Buffers}
       +se = {Ns.sees(two, ws, w, sz) : Nc.Sees(two, w, o)}
-      (({==}, {==}), (md, (x0, (x, (z, (u, (v, (m, (ks, (j, (k, (last, (ei, (b, (st, ((machine(z, two, ws, wm, more, w, sz, e, mc), (status(0n, two, ws, v, w, sz, s1), unread(last, two, ws, v, w, sz, s2))), (xs, (nf, ((held(0n, y, ks, cs, s, m, v, w, o, two, se, he), scan(two, v, w, o, se, sc)), wd)))))))))))))))))))
+      (({==}, {==}), (md, (x0, (x, (z, (u, (v, (m, (ks, (j, (k, (last, (ei, (b, (st, ((machine(z, two, ws, wm, more, w, sz, e, mc), (status(0n, two, ws, v, w, sz, s1), unread(last, two, ws, v, w, sz, s2))), (xs, (nf, ((held(0n, y, ks, cs, s, m, v, w, o, two, se, mode(two, ws, w, sz), he), scan(two, v, w, o, se, sc)), wd)))))))))))))))))))
 
 # The task
 # --------

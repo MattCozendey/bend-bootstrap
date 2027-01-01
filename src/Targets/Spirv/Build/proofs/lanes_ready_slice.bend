@@ -299,8 +299,15 @@ def view.same(+l: Nat, +two: Nat, +t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers
 def loads.same(+m: List<&2, Nt.Wd>, +two: Nat, +t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +s: Sim(two, v, u), h: N.Loads.same(m, t, v, two)) -> N.Loads.same(m, t, u, two):
   L.loads.of(m, two, t, v, u, shared(two, v, u, s), y => machine(Nat.sub(Sl.Slice.links(two), 16n), two, t, v, u, s, L.rest(two), y), h)
 
+def mode(l: Nat, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +s: Sim(two, v, u)) -> Se.Mode.goes(l, v, u, two):
+  match l:
+    case 0n:
+      +m => h => link(two, v, u, 49n, m, s, {==}, {==}, h)
+    case 1n+_:
+      Unit{}
+
 def held(+l: Nat, +y: Rt.Layout, +ks: List<&2, Gc.Spot>, +cs: S.Cells, +p: S.Space, +m: List<&2, Nt.Wd>, +two: Nat, +t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +s: Sim(two, v, u), h: Se.Lane.held(l, y, ks, cs, p, m, t, v, two)) -> Se.Lane.held(l, y, ks, cs, p, m, t, u, two):
-  L.held.of(l, y, ks, cs, p, m, two, t, v, u, shared(two, v, u, s), w => machine(Nat.sub(Sl.Slice.links(two), 16n), two, t, v, u, s, L.rest(two), w), h)
+  L.held.of(l, y, ks, cs, p, m, two, t, v, u, shared(two, v, u, s), w => machine(Nat.sub(Sl.Slice.links(two), 16n), two, t, v, u, s, L.rest(two), w), mode(l, two, v, u, s), h)
 
 def reg.word(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, +j: U32, +p: Nat, +x: U32, +e: {j == Gr.U(p) : U32}, +s: Sim(two, v, u), +hp: Gc.Le(1n+p, 128n), +nl: {Is.loose(Sl.Slice.links(two), p) == False{} : Bool}, h: S.Control.is(v, j, x)) -> S.Control.is(u, j, x):
   %Equal.sym(U32, j, Gr.U(p), e) : S.Control.is(u, _, x)
