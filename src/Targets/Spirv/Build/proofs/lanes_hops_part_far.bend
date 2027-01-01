@@ -30,7 +30,7 @@ import ./lanes_ways.bend as Wy
 
 def Far.law() -> Type:
   @+ev: I.Env -> @+q: Ck.Rule -> @+ak: Mo.Asks -> @+a: Wk.Aim -> @+x: Ho.Spot -> @+b: Nt.Ins -> @+n: Nat -> @+bs: Tr.Acts() -> @+c: Md.Cfg -> @+d: S.Cpu -> @+v: Mm.Buffers -> @+d2: S.Cpu -> @+w: Mm.Buffers ->
-    Hl.Joined(ev, q, ak, a, x, b, n, bs, c, d, v, d2, w) -> Ej.Ends(a, ev, q, n, c) -> Wy.Far(a, bs)
+    Hl.Joined(ev, q, ak, a, x, b, n, bs, c, d, v, d2, w) -> Hm.Ends(a, ev, q, n, c) -> Wy.Far(a, bs)
 
 def zero.not(-G: Type, n: Nat, e: {0n == 1n+n : Nat}) -> G:
   K.ff(G, (%e : {Nat.is_eq(_, 0n) == True{} : Bool}; {==}))
@@ -130,13 +130,13 @@ def long(bs: Tr.Acts(), h: End(bs)) -> Gc.Le(1n, List.length(&2, Tr.Act, bs)):
 def both(+bs: Tr.Acts(), +h: End(bs)) -> Gc.And(Gc.Le(1n, List.length(&2, Tr.Act, bs)), End(bs)):
   (long(bs, h), h)
 
-def joined(+ev: I.Env, +q: Ck.Rule, +ak: Mo.Asks, +a: Wk.Aim, +x: Ho.Spot, +b: Nt.Ins, +n: Nat, +bs: Tr.Acts(), +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, j: Hl.Joined(ev, q, ak, a, x, b, n, bs, c, d, v, d2, w), h: Ej.Jumped(ev, q, n, c)) -> End(bs):
+def joined(+ev: I.Env, +q: Ck.Rule, +ak: Mo.Asks, +a: Wk.Aim, +x: Ho.Spot, +b: Nt.Ins, +n: Nat, +bs: Tr.Acts(), +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, j: Hl.Joined(ev, q, ak, a, x, b, n, bs, c, d, v, d2, w), h: Hm.Jumped(ev, q, n, c)) -> End(bs):
   (+ss, (+la, ((+e1, +e2), (_, ((+so, +par), +ho))))) = j
   (+p, (+how, (+f, (+e3, +i)))) = h
   %e1 : End(_)
   last(ss, ev, q, how, f, False{}, la, c, d, v, Mk.Steps(n, c, I.Env.most(ev)), d2, w, p, Equal.trans(Nat, F.Model.steps(ss), n, 1n+p, e2, e3), so, par, i, (%Equal.sym(Tr.Acts(), F.Lane.acts(ss), bs, e1) : F.Hosted(_, False{}, I.Env.most(ev), Hq.Two(ev), d, v); ho))
 
-def aimed(a: Wk.Aim, +ev: I.Env, +q: Ck.Rule, +ak: Mo.Asks, +x: Ho.Spot, +b: Nt.Ins, +n: Nat, +bs: Tr.Acts(), +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, j: Hl.Joined(ev, q, ak, a, x, b, n, bs, c, d, v, d2, w), h: Ej.Ends(a, ev, q, n, c)) -> Wy.Far(a, bs):
+def aimed(a: Wk.Aim, +ev: I.Env, +q: Ck.Rule, +ak: Mo.Asks, +x: Ho.Spot, +b: Nt.Ins, +n: Nat, +bs: Tr.Acts(), +c: Md.Cfg, +d: S.Cpu, +v: Mm.Buffers, +d2: S.Cpu, +w: Mm.Buffers, j: Hl.Joined(ev, q, ak, a, x, b, n, bs, c, d, v, d2, w), h: Hm.Ends(a, ev, q, n, c)) -> Wy.Far(a, bs):
   match a:
     case Wk.Aim.stop{+g}:
       both(bs, joined(ev, q, ak, Wk.Aim.stop{g}, x, b, n, bs, c, d, v, d2, w, j, h))

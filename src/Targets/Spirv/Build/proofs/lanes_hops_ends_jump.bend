@@ -24,22 +24,11 @@ import ../../Machine/proofs/host/more.bend as Mo
 import ./lanes_hops_less.bend as Le
 import ./lanes_hops_more.bend as Hm
 
-# the last of the n steps from c is a jump of Native
-def Jumped(+ev: I.Env, +nr: Ck.Rule, +n: Nat, +c: Md.Cfg) -> Data:
-  Hp.Ex(Nat, p => Hp.Ex(Isq.How, how => Hp.Ex(Nt.Fn, f => Gc.And({n == 1n+p : Nat}, Itq.Ins.at(how, nr, I.Env.at(ev, f), Mk.Steps(p, c, I.Env.most(ev)))))))
-
-def Ends(a: Wk.Aim, +ev: I.Env, +nr: Ck.Rule, +n: Nat, +c: Md.Cfg) -> Data:
-  match a:
-    case Wk.Aim.stop{_}:
-      Jumped(ev, nr, n, c)
-    case _:
-      Unit
-
 # a front of n steps or less that ends so
 def Front(+n: Nat, +ak: Mo.Asks, +nr: Ck.Rule, +a: Wk.Aim, +ev: I.Env, +nf: Nat, +f0: Nt.Fn, +b: Nt.Ins, +us: List<&2, Nt.Wd>, +st: I.St, +oks: List<&2, Bool>, +c: Md.Cfg) -> Data:
-  Hp.Ex(Nat, j => Gc.And(Gc.Le(j, n), Gc.And(Hm.Path(j, ak, nr, a, ev, nf, f0, b, us, st, oks, c), Ends(a, ev, nr, j, c))))
+  Hp.Ex(Nat, j => Gc.And(Gc.Le(j, n), Gc.And(Hm.Path(j, ak, nr, a, ev, nf, f0, b, us, st, oks, c), Hm.Ends(a, ev, nr, j, c))))
 
-def jumped.up(+ev: I.Env, +nr: Ck.Rule, +n: Nat, +c: Md.Cfg, h: Jumped(ev, nr, n, Mk.Step(c, I.Env.most(ev)))) -> Jumped(ev, nr, 1n+n, c):
+def jumped.up(+ev: I.Env, +nr: Ck.Rule, +n: Nat, +c: Md.Cfg, h: Hm.Jumped(ev, nr, n, Mk.Step(c, I.Env.most(ev)))) -> Hm.Jumped(ev, nr, 1n+n, c):
   (+p, (+how, (+f, (+e, +i)))) = h
   (1n+p, (how, (f, (Equal.cong(Nat, Nat, x => 1n+x, n, 1n+p, e), i))))
 
@@ -100,8 +89,3 @@ def front(a: Wk.Aim, +n: Nat, +ak: Mo.Asks, +nr: Ck.Rule, +ev: I.Env, +nf: Nat, 
 def shorter(+k: Nat, +n: Nat, +ak: Mo.Asks, +nr: Ck.Rule, +a: Wk.Aim, +ev: I.Env, +nf: Nat, +f0: Nt.Fn, +b: Nt.Ins, +us: List<&2, Nt.Wd>, +st: I.St, +oks: List<&2, Bool>, +c: Md.Cfg, +l: Gc.Le(n, k), h: Front(n, ak, nr, a, ev, nf, f0, b, us, st, oks, c)) -> Front(k, ak, nr, a, ev, nf, f0, b, us, st, oks, c):
   (+j, (+m, r)) = h
   (j, (K.le.trans(j, n, k, m, l), r))
-
-# LEMMA: the same of a path of k steps or less
-def runs(+k: Nat, +ak: Mo.Asks, +nr: Ck.Rule, +a: Wk.Aim, +ev: I.Env, +nf: Nat, +f0: Nt.Fn, +b: Nt.Ins, +us: List<&2, Nt.Wd>, +st: I.St, +oks: List<&2, Bool>, +c: Md.Cfg, +go: Wr.To(nr, a, Hr.HopRun(nr, nf, b, us, st, ev, oks), I.Env.fs(ev)), h: Hm.Runs(k, ak, nr, a, ev, nf, f0, b, us, st, oks, c)) -> Front(k, ak, nr, a, ev, nf, f0, b, us, st, oks, c):
-  (+n, (+l, p)) = h
-  shorter(k, n, ak, nr, a, ev, nf, f0, b, us, st, oks, c, l, front(a, n, ak, nr, ev, nf, f0, b, us, st, oks, c, go, p))
