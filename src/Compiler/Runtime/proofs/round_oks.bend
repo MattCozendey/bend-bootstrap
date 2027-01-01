@@ -2,6 +2,7 @@ import Base
 import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ../impl.bend as Rt
+import ../lanes.bend as Rl
 import ./lane_regs.bend as Lr
 
 # The answers that a run does not use
@@ -306,5 +307,5 @@ def entry.of(+u: Nat, +fs: List<&2, Nt.Fun>, +f: Nt.Fun, e: At(fs, u, f), h: {Pl
   h
 
 # LEMMA
-def five(+fs: List<&2, Nt.Fun>, a: At(fs, 9n, Rt.Fun.copy()), b: At(fs, 10n, Rt.Fun.move()), c: At(fs, 103n, Rt.Fun.follow()), d: At(fs, 11n, Rt.Fun.scan()), e: At(fs, 12n, Rt.Fun.slide())) -> Entries(Five(), Five(), fs):
-  (entry.of(9n, fs, Rt.Fun.copy(), a, {==}), (entry.of(10n, fs, Rt.Fun.move(), b, {==}), (entry.of(103n, fs, Rt.Fun.follow(), c, {==}), (entry.of(11n, fs, Rt.Fun.scan(), d, {==}), (entry.of(12n, fs, Rt.Fun.slide(), e, {==}), Unit{})))))
+def five(+fs: List<&2, Nt.Fun>, a: At(fs, 9n, Rt.Fun.copy()), b: At(fs, 10n, Rt.Fun.move()), c: At(fs, 103n, Rt.Fun.follow()), d: At(fs, 11n, Rt.Fun.scan()), e: At(fs, 12n, Nt.Fun{Nt.Fn.rt{12n}, 2n, Rl.Slide.code()})) -> Entries(Five(), Five(), fs):
+  (entry.of(9n, fs, Rt.Fun.copy(), a, {==}), (entry.of(10n, fs, Rt.Fun.move(), b, {==}), (entry.of(103n, fs, Rt.Fun.follow(), c, {==}), (entry.of(11n, fs, Rt.Fun.scan(), d, {==}), (entry.of(12n, fs, Nt.Fun{Nt.Fn.rt{12n}, 2n, Rl.Slide.code()}, e, {==}), Unit{})))))
