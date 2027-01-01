@@ -1337,3 +1337,8 @@ J56 Meets of src/Targets/Spirv/Build/proofs/lanes_meets.bend, so Meets.law there
     new  also Aimed of lanes_aims.bend for the last turn: when it is a sure jump, its values lie in the words of the function that it enters, and a frame has room for these words
     Why  Puts.law must show Lc.Slot (the value and the frame have room in the stack). Only the function says it
     Who shows it  First.law says it since V7, and LEMMA aimed.last of lanes_meets.bend brings it to the last turn. So Meets.law is proven as before
+J57 Jumped of src/Targets/Spirv/Build/proofs/lanes_behind_jump.bend, Came of lanes_behind_open.bend and Met of lanes_behind_goes.bend, so Puts.law(q) (inner; proofs only): THE TEXTS SAY MORE.
+    old  Aimed of lanes_aims.bend for the last turn: it is no sure jump, or its values lie in the words of the function that it enters
+    new  Aims alone: its values lie in these words
+    Why  The turn is a sure jump there, so the first case is empty. Puts.law does not see the turn of the walk and could not rule it out
+    Who shows it  LEMMA sure of lanes_behind_aims.bend, in jumped.met
