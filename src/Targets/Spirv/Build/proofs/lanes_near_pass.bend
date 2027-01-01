@@ -43,6 +43,7 @@ import ../../Machine/proofs/touched_there.bend as Th
 import ../../Machine/proofs/turn_state.bend as St
 import ../../Machine/proofs/turn_walks.bend as Tw
 import ../../Machine/proofs/walks_begin.bend as Wb
+import ../../Machine/proofs/walks_runs.bend as Wr
 import ../../Machine/proofs/zones.bend as Zo
 import ./lanes_boots_laps.bend as Lps
 import ./lanes_boots_loop.bend as Bl
@@ -60,6 +61,7 @@ import ../../Machine/proofs/touched.bend as To
 import ./lanes_turn_reads.bend as Tr2
 import ./lanes_near_walk.bend as Nw
 import ./lanes_state.bend as S
+import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ./lanes_turn_head.bend as Hd
 import ./lanes_turn_puts.bend as P
 
@@ -251,7 +253,7 @@ def begun.of(+two: Nat, +vs: Vs(), +cs: Mm.Buffers, +s: Me.St, +ht: St.Has(vs, M
       begun.park(st, ch, two, vs, cs, s, hs, hc, ht, run)
 
 def park.near(+out: Bool, +b: Bool, +two: Nat, +k: Nat, +vs: Vs(), +cs: Mm.Buffers, +ws: Vs(), +es: Mm.Buffers, +f: Cs.Fits(two), +hk: Yes(Nat.is_lt(k, 7n)), +r: Ls.Room(vs), +o: Nw.Own(b, two, k, vs), +g: {Me.Read(cs, 3, 4) == Some{Gr.U(two)} : Mu()}, +hs: St.Has(vs, G.Stage(), Nw.Way.stage(out)),
-  +run: {Me.Code.run(Re.Loop(), 0, 0, 0, vs, cs) == Some{Me.St{ws, es}} : Mst()}, +e: Nw.Done(ws), +q: Wb.Begun(N2(two), vs)) -> Walked(b, two, k, vs, cs, ws):
+  +run: {Me.Code.run(Re.Loop(), 0, 0, 0, vs, cs) == Some{Me.St{ws, es}} : Mst()}, +e: Nw.Ends(out, ws), +q: Wb.Begun(N2(two), vs)) -> Walked(b, two, k, vs, cs, ws):
   +h0 = base(b, two, k, vs, o)
   +r2 = ran(G.Park.pass(), vs, cs, Me.St{ws, es}, h0, park.run(Nw.Way.stage(out), vs, cs, hs, parks(out)), run)
   (walk.by(G.Park.pass(), b, two, k, vs, cs, h0, park.touches(Nw.Way.stage(out), vs, cs, hs, parks(out)), Nw.park(out, b, two, k, vs, cs, ws, es, f, hk, r, o, g, hs, r2, e, q)),
@@ -265,25 +267,46 @@ def away.at(+st: U32, +vs: Vs(), +hs: St.Has(vs, G.Stage(), st), +ok: Yes(Wb.Ok(
 def away(+st: U32, +vs: Vs(), +r: Ls.Room(vs), +hs: St.Has(vs, G.Stage(), st), +ok: Yes(Wb.Ok(st))) -> Wb.In(Wb.Away(), vs):
   away.at(st, vs, hs, ok, Ip.free(vs, Nil{}, G.CH(), r, {==}))
 
+# the loop goes on
+def Runs(+vs: Vs()) -> Data:
+  Hp.Ex(U32, a => Gc.And(St.Has(vs, Ma.Run(), a), {U32.is_ne(a, 0) == True{} : Bool}))
+
+# the run is over, or the lane knows how many of its entries it offers, or it goes on with the walk
+def After(+ws: Vs()) -> Data:
+  Gc.Alt(St.Has(ws, Ma.Run(), 0), Nw.Done(ws))
+
+def done.of(+vs: Vs(), +ws: Vs(), +s: Wr.Same(vs, ws), rn: Runs(vs), e: After(ws)) -> Nw.Done(ws):
+  match rn e:
+    case _ Inr{+d}:
+      d
+    case Tuple{+a, Tuple{+ha, +ne}} Inl{+h0}:
+      K.ft(Nw.Done(ws), Equal.trans(Bool, True{}, U32.is_ne(a, 0), False{}, Equal.sym(Bool, U32.is_ne(a, 0), True{}, ne),
+        Equal.cong(U32, Bool, x => U32.is_ne(x, 0), a, 0, K.some.inj(U32, a, 0, Equal.trans(Mu(), Some{a}, Me.At(U32, vs, Ma.Run(), 0), Some{0}, Equal.sym(Mu(), Me.At(U32, vs, Ma.Run(), 0), Some{a}, ha), Equal.trans(Mu(), Me.At(U32, vs, Ma.Run(), 0), Me.At(U32, ws, Ma.Run(), 0), Some{0}, Equal.sym(Mu(), Me.At(U32, ws, Ma.Run(), 0), Me.At(U32, vs, Ma.Run(), 0), s), h0))))))
+
+def back.done(+two: Nat, +vs: Vs(), +cs: Mm.Buffers, +ws: Vs(), +es: Mm.Buffers, +h0: St.Has(vs, G.Base(), 0), +ht: St.Has(vs, Ma.Two(), Gr.U(two)), +hs: St.Has(vs, G.Stage(), 11), +run: {Me.Code.run(Re.Loop(), 0, 0, 0, vs, cs) == Some{Me.St{ws, es}} : Mst()}, +rn: Runs(vs), +e: After(ws), q: Wb.Begun(N2(two), vs)) -> Nw.Done(ws):
+  match q:
+    case Tuple{+st, Tuple{+ch, Tuple{_, Tuple{+hc, _}}}}:
+      done.of(vs, ws, Wr.back(vs, cs, Me.St{ws, es}, ch, Gr.U(two), N2(two), hs, hc, ht, shl.two(two), ran(G.Park.pass(), vs, cs, Me.St{ws, es}, h0, park.run(11, vs, cs, hs, parks(False{})), run)), rn, e)
+
 # LEMMA: a pass of a walk
 def walk(+b: Bool, +two: Nat, +k: Nat, +vs: Vs(), +cs: Mm.Buffers, +ws: Vs(), +es: Mm.Buffers, +f: Cs.Fits(two), +hk: Yes(Nat.is_lt(k, 7n)), +r: Ls.Room(vs), +o: Nw.Own(b, two, k, vs), +g: {Me.Read(cs, 3, 4) == Some{Gr.U(two)} : Mu()}, w: Walks(vs),
-  +run: {Me.Code.run(Re.Loop(), 0, 0, 0, vs, cs) == Some{Me.St{ws, es}} : Mst()}, +e: Nw.Done(ws), +q: Wb.Begun(N2(two), vs)) -> Walked(b, two, k, vs, cs, ws):
+  +run: {Me.Code.run(Re.Loop(), 0, 0, 0, vs, cs) == Some{Me.St{ws, es}} : Mst()}, +rn: Runs(vs), +e: After(ws), +q: Wb.Begun(N2(two), vs)) -> Walked(b, two, k, vs, cs, ws):
   match w:
     case Inl{+hs}:
-      park.near(True{}, b, two, k, vs, cs, ws, es, f, hk, r, o, g, hs, run, e, q)
+      park.near(True{}, b, two, k, vs, cs, ws, es, f, hk, r, o, g, hs, run, Unit{}, q)
     case Inr{Inl{+hs}}:
-      park.near(False{}, b, two, k, vs, cs, ws, es, f, hk, r, o, g, hs, run, e, q)
+      park.near(False{}, b, two, k, vs, cs, ws, es, f, hk, r, o, g, hs, run, back.done(two, vs, cs, ws, es, base(b, two, k, vs, o), two.of(b, two, k, vs, o), hs, run, rn, e, q), q)
     case Inr{Inr{+hs}}:
       +h0 = base(b, two, k, vs, o)
       +r2 = ran(G.Learn.pass(), vs, cs, Me.St{ws, es}, h0, Bp.learn(vs, cs, hs), run)
-      (walk.by(G.Learn.pass(), b, two, k, vs, cs, h0, Lps.learn(vs, cs, hs), Nw.learn(b, two, k, vs, cs, ws, es, f, hk, r, o, g, hs, r2, e)),
+      (walk.by(G.Learn.pass(), b, two, k, vs, cs, h0, Lps.learn(vs, cs, hs), Nw.learn(b, two, k, vs, cs, ws, es, f, hk, r, o, g, hs, r2, done.of(vs, ws, Wr.learn(vs, cs, ws, es, r2), rn, e))),
         Wb.good(Wb.After(G.Learn.pass(), Wb.Away()), N2(two), ws, Wb.learn.good(), Wb.after(G.Learn.pass(), Wb.Away(), 0, 0, vs, cs, Me.St{ws, es}, r2, away(12, vs, r, hs, {==}))))
 
 # A pass that is a turn
 # ---------------------
 
 # THE TURN OF THE FIRST LANE, as it sees its slice (u): it runs, the frames are in their places, and its instruction does what the steps of the machine do (Plain of ./lanes_turn_head.bend)
-def Turning(+b: Bool, +two: Nat, +k: Nat, +vs: Vs(), +cs: Mm.Buffers) -> Data:
+def Turning(+two: Nat, +vs: Vs(), +cs: Mm.Buffers) -> Data:
   Sigma<&2, &2, Mm.Buffers, u => Sigma<&2, &2, Me.St, s => Sigma<&2, &2, Me.St, t => Sigma<&2, &2, U32, fp => Sigma<&2, &2, U32, alt => K.P2(K.P2(S.View.of(cs, 0n, two, u), {Me.Code.run(G.Group.turn(), 0, 0, 0, vs, u) == Some{s} : Mst()}), K.P2(K.P2(P.Frame(two, fp), P.Frame(two, alt)),
     K.P2(K.P2(St.Has(vs, Ma.Fp(), fp), St.Has(vs, Ma.Alt(), alt)),
       Sigma<&2, &2, U32, pc => Sigma<&2, &2, U32, kw => K.P2(St.Has(vs, Ma.Pc(), pc), K.P2({Me.Read(u, 3, pc) == Some{kw} : Mu()}, K.P2({U32.is_eq(U32.and(kw, 255), 194) == False{} : Bool}, Hd.Plain(Ma.Turn(), U32.and(U32.and(kw, 255), 127), two, vs, u, t))))>>)))>>>>>
@@ -344,7 +367,7 @@ def turn.every(+b: Bool, +two: Nat, +k: Nat, +vs: Vs(), +cs: Mm.Buffers, +u: Mm.
   P.every(Ob.Of(G.Group.turn(), vs, u), two, b, k, Mz.Sizes(u), view.size(two, cs, u, v), (%size.as(two) : {U32.to_nat(Gr.U(_)) == _ : Nat}; Pc.to.u(Sl.Slice.size(two), size.fits(two, f))), Th.code(G.Group.turn(), 0, 0, 0, vs, u, Mz.Sizes(u), s, run, {==}), p)
 
 # LEMMA: a pass that is a turn
-def turn.near(+b: Bool, +two: Nat, +k: Nat, +vs: Vs(), +cs: Mm.Buffers, +f: Cs.Fits(two), +hk: Yes(Nat.is_lt(k, 7n)), +fe: K.P2(La.Fits(vs), Ln.Enough(vs)), +o: Nw.Own(b, two, k, vs), +g: {Me.Read(cs, 3, 4) == Some{Gr.U(two)} : Mu()}, +c: Calm(vs), t: Turning(b, two, k, vs, cs)) -> Nw.Near(Re.Loop(), two, b, k, vs, cs):
+def turn.near(+b: Bool, +two: Nat, +k: Nat, +vs: Vs(), +cs: Mm.Buffers, +f: Cs.Fits(two), +hk: Yes(Nat.is_lt(k, 7n)), +fe: K.P2(La.Fits(vs), Ln.Enough(vs)), +o: Nw.Own(b, two, k, vs), +g: {Me.Read(cs, 3, 4) == Some{Gr.U(two)} : Mu()}, +c: Calm(vs), t: Turning(two, vs, cs)) -> Nw.Near(Re.Loop(), two, b, k, vs, cs):
   match t:
     case Tuple{+u, Tuple{+s, Tuple{+t, Tuple{+fp, Tuple{+alt, Tuple{Tuple{+v, +run}, Tuple{Tuple{+ff, +fa}, Tuple{Tuple{+hf, +ha}, +p}}}}}}}}:
       %Equal.sym(T.Touches(), Ob.Of(Re.Loop(), vs, cs), Ob.Of(G.Group.turn(), vs, u), turn.view(two, vs, cs, u, s, f, base(b, two, k, vs, o), calm.stage(vs, c), v, run)) : Fz.Every(_, two, b, k)
@@ -356,5 +379,5 @@ def begun.run(+two: Nat, +vs: Vs(), +cs: Mm.Buffers, +s: Me.St, +r: Ls.Room(vs),
 def turn.ran(+vs: Vs(), +cs: Mm.Buffers, +s: Me.St, +h0: St.Has(vs, G.Base(), 0), +h: St.Has(vs, G.Stage(), 0), +run: {Me.Code.run(Re.Loop(), 0, 0, 0, vs, cs) == Some{s} : Mst()}) -> {Me.Code.run(G.Group.turn(), 0, 0, 0, vs, cs) == Some{s} : Mst()}:
   ran(G.Group.turn(), vs, cs, s, h0, Bp.turn(vs, cs, h), run)
 
-def turn(+b: Bool, +two: Nat, +k: Nat, +vs: Vs(), +cs: Mm.Buffers, +ws: Vs(), +es: Mm.Buffers, +f: Cs.Fits(two), +hk: Yes(Nat.is_lt(k, 7n)), +fe: K.P2(La.Fits(vs), Ln.Enough(vs)), +r: Ls.Room(vs), +o: Nw.Own(b, two, k, vs), +g: {Me.Read(cs, 3, 4) == Some{Gr.U(two)} : Mu()}, +c: Calm(vs), t: Turning(b, two, k, vs, cs), +run: {Me.Code.run(Re.Loop(), 0, 0, 0, vs, cs) == Some{Me.St{ws, es}} : Mst()}) -> Walked(b, two, k, vs, cs, ws):
+def turn(+b: Bool, +two: Nat, +k: Nat, +vs: Vs(), +cs: Mm.Buffers, +ws: Vs(), +es: Mm.Buffers, +f: Cs.Fits(two), +hk: Yes(Nat.is_lt(k, 7n)), +fe: K.P2(La.Fits(vs), Ln.Enough(vs)), +r: Ls.Room(vs), +o: Nw.Own(b, two, k, vs), +g: {Me.Read(cs, 3, 4) == Some{Gr.U(two)} : Mu()}, +c: Calm(vs), t: Turning(two, vs, cs), +run: {Me.Code.run(Re.Loop(), 0, 0, 0, vs, cs) == Some{Me.St{ws, es}} : Mst()}) -> Walked(b, two, k, vs, cs, ws):
   (turn.near(b, two, k, vs, cs, f, hk, fe, o, g, c, t), begun.run(two, vs, cs, Me.St{ws, es}, r, calm.stage(vs, c), turn.ran(vs, cs, Me.St{ws, es}, base(b, two, k, vs, o), calm.stage(vs, c), run)))

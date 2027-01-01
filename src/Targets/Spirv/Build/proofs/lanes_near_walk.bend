@@ -295,6 +295,9 @@ def Walk.side(+c: Nat) -> Kn.Side:
 def Puts.back(+b: Bool, +c: Nat) -> Data:
   Tw.Fair(G.Park.pass(), Kn.Env{Tw.Vars(b, Fk.Num(11), Ik.Sym(9)), Nil{}}, Walk.side(c), Own.zones(b, True{}, c))
 
+def Reads.out(+b: Bool, +c: Nat) -> Data:
+  Tw.Reads.any(G.Park.pass(), Tw.Vars(b, Fk.Num(10), Ik.Sym(9)), Walk.side(c), Look.zones(True{}, c))
+
 def Reads.at(+st: U32, +b: Bool, +c: Nat) -> Data:
   Tw.Reads(G.Park.pass(), Tw.Vars(b, Fk.Num(st), Ik.Sym(9)), Walk.side(c), Look.zones(True{}, c))
 
@@ -344,7 +347,7 @@ def reads.back(c: Nat, +b: Bool, +h: Yes(Nat.is_lt(c, 9n))) -> Reads.at(11, b, c
     case 1n+(1n+(1n+(1n+(1n+(1n+(1n+(1n+(1n+p)))))))):
       K.lt.zero(Reads.at(11, b, 9n+p), p, h)
 
-def reads.there(c: Nat, +b: Bool, +h: Yes(Nat.is_lt(c, 9n))) -> Reads.at(10, b, c):
+def reads.there(c: Nat, +b: Bool, +h: Yes(Nat.is_lt(c, 9n))) -> Reads.out(b, c):
   match c:
     case 0n:
       Tw.read.there0(b)
@@ -365,7 +368,7 @@ def reads.there(c: Nat, +b: Bool, +h: Yes(Nat.is_lt(c, 9n))) -> Reads.at(10, b, 
     case 8n:
       Tw.read.there8(b)
     case 1n+(1n+(1n+(1n+(1n+(1n+(1n+(1n+(1n+p)))))))):
-      K.lt.zero(Reads.at(10, b, 9n+p), p, h)
+      K.lt.zero(Reads.out(b, 9n+p), p, h)
 
 def fars(+two: Nat, +ch: U32, +f: Cs.Fits(two)) -> Kn.Fars.hold(Fk.Fars(), Syms(two, ch)):
   Fz.fars(two, f)
@@ -384,6 +387,14 @@ def learn(+b: Bool, +two: Nat, +k: Nat, +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +u
     Kc.code(G.Learn.pass(), Tw.Vars(b, Fk.Num(12), Tz.No()), Nil{}, Fk.Fars(), Tz.Side(Nil{}, Nil{}), Tz.Own(b), 0, 0, 0, vs, v, ss, Tw.at.twelve(b), hv, Unit{}, fars(two, Gr.U(0n), f), sd),
     Rd.code(G.Learn.pass(), True{}, G.Fc(), Tw.Few(), Tw.Vars(b, Fk.Num(12), Tz.No()), Nil{}, Fk.Fars(), Tz.Side(Nil{}, Nil{}), Tw.Look(), 0, 0, vs, v, ss, ws, u, Tw.read.ten(b), hv, Unit{}, fars(two, Gr.U(0n), f), sd, run, e))
 
+# what the lane knows at the end of the pass, when the walk is not the one to the parked place
+def Ends(out: Bool, +ws: Vs()) -> Data:
+  match out:
+    case True{}:
+      Unit
+    case False{}:
+      Done(ws)
+
 # the stage is 10 (out) or 11
 def Way.stage(out: Bool) -> U32:
   match out:
@@ -393,9 +404,9 @@ def Way.stage(out: Bool) -> U32:
       11
 
 def park.by(out: Bool, +b: Bool, +two: Nat, +k: Nat, +m: Nat, +c: Nat, +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +f: Cs.Fits(two), +h: Yes(Nat.is_lt(k, 7n)), +lc: Yes(Nat.is_lt(c, 9n)), +lm: Yes(Nat.is_le(Nat.add(m, c), Nat.add(two, two))), +q: Cut(Nat.add(two, two), m, c), +r: L.Room(vs), +o: Own(b, two, k, vs),
-  +g: {Me.Read(v, 3, 4) == Some{Gr.U(two)} : Mu()}, +hs: St.Has(vs, G.Stage(), Way.stage(out)), +hc: St.Has(vs, G.CH(), Gr.U(m)), +run: {Me.Code.run(G.Park.pass(), 0, 0, 0, vs, v) == Some{Me.St{ws, u}} : Mst()}, +e: Done(ws)) -> Near(G.Park.pass(), two, b, k, vs, v):
-  match out hs:
-    case True{} +hs:
+  +g: {Me.Read(v, 3, 4) == Some{Gr.U(two)} : Mu()}, +hs: St.Has(vs, G.Stage(), Way.stage(out)), +hc: St.Has(vs, G.CH(), Gr.U(m)), +run: {Me.Code.run(G.Park.pass(), 0, 0, 0, vs, v) == Some{Me.St{ws, u}} : Mst()}, +e: Ends(out, ws)) -> Near(G.Park.pass(), two, b, k, vs, v):
+  match out hs e:
+    case True{} +hs _:
       +ss = {Syms(two, Gr.U(m)) : Vs()}
       +cs = {Ip.sym(vs, ss, G.CH(), 9, Gr.U(m), hc, {==}) : Ip.At(vs, ss, G.CH(), Ik.Sym(9))}
       +hm = {Li.le([m, c], [], Li.E.v{0n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, Unit{}, {==}) : Yes(Nat.is_le(m, Nat.add(m, c)))}
@@ -405,8 +416,8 @@ def park.by(out: Bool, +b: Bool, +two: Nat, +k: Nat, +m: Nat, +c: Nat, +vs: Vs()
       +hw = {vars(b, two, k, Gr.U(m), Fk.Num(10), Tz.No(), vs, r, o, Ip.num(vs, ss, G.Stage(), 10, hs), Ip.free(vs, ss, G.CH(), r, {==})) : Kn.Vars.hold(Tw.Vars(b, Fk.Num(10), Tz.No()), vs, ss)}
       every(Of(G.Park.pass(), vs, v), False{}, True{}, two, b, k, m, c, f, h, lc, lm,
         Kc.code(G.Park.pass(), Tw.Vars(b, Fk.Num(10), Tz.No()), Nil{}, Fk.Fars(), Tz.Side(Nil{}, Nil{}), Tz.Own(b), 0, 0, 0, vs, v, ss, Tw.at.ten(b), hw, Unit{}, fars(two, Gr.U(m), f), side(Nil{}, two, Gr.U(m), v, g, Unit{})),
-        Rd.code(G.Park.pass(), True{}, G.Fc(), Tw.Few(), Tw.Vars(b, Fk.Num(10), Ik.Sym(9)), Nil{}, Fk.Fars(), Walk.side(c), Look.zones(True{}, c), 0, 0, vs, v, ss, ws, u, reads.there(c, b, lc), hv, Unit{}, fars(two, Gr.U(m), f), sd, run, e))
-    case False{} +hs:
+        Rd.code(G.Park.pass(), False{}, G.Fc(), Tw.Few(), Tw.Vars(b, Fk.Num(10), Ik.Sym(9)), Nil{}, Fk.Fars(), Walk.side(c), Look.zones(True{}, c), 0, 0, vs, v, ss, ws, u, reads.there(c, b, lc), hv, Unit{}, fars(two, Gr.U(m), f), sd, run, Inl{{==}}))
+    case False{} +hs +e:
       +ss = {Syms(two, Gr.U(m)) : Vs()}
       +cs = {Ip.sym(vs, ss, G.CH(), 9, Gr.U(m), hc, {==}) : Ip.At(vs, ss, G.CH(), Ik.Sym(9))}
       +hm = {Li.le([m, c], [], Li.E.v{0n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, Unit{}, {==}) : Yes(Nat.is_le(m, Nat.add(m, c)))}
@@ -418,7 +429,7 @@ def park.by(out: Bool, +b: Bool, +two: Nat, +k: Nat, +m: Nat, +c: Nat, +vs: Vs()
         Rd.code(G.Park.pass(), True{}, G.Fc(), Tw.Few(), Tw.Vars(b, Fk.Num(11), Ik.Sym(9)), Nil{}, Fk.Fars(), Walk.side(c), Look.zones(True{}, c), 0, 0, vs, v, ss, ws, u, reads.back(c, b, lc), hv, Unit{}, fars(two, Gr.U(m), f), sd, run, e))
 
 def park.cut(+out: Bool, +b: Bool, +two: Nat, +k: Nat, +m: Nat, +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +f: Cs.Fits(two), +h: Yes(Nat.is_lt(k, 7n)), +r: L.Room(vs), +o: Own(b, two, k, vs),
-  +g: {Me.Read(v, 3, 4) == Some{Gr.U(two)} : Mu()}, +hs: St.Has(vs, G.Stage(), Way.stage(out)), +hc: St.Has(vs, G.CH(), Gr.U(m)), +run: {Me.Code.run(G.Park.pass(), 0, 0, 0, vs, v) == Some{Me.St{ws, u}} : Mst()}, +e: Done(ws), q: Cuts(Nat.add(two, two), m)) -> Near(G.Park.pass(), two, b, k, vs, v):
+  +g: {Me.Read(v, 3, 4) == Some{Gr.U(two)} : Mu()}, +hs: St.Has(vs, G.Stage(), Way.stage(out)), +hc: St.Has(vs, G.CH(), Gr.U(m)), +run: {Me.Code.run(G.Park.pass(), 0, 0, 0, vs, v) == Some{Me.St{ws, u}} : Mst()}, +e: Ends(out, ws), q: Cuts(Nat.add(two, two), m)) -> Near(G.Park.pass(), two, b, k, vs, v):
   match q:
     case Tuple{+c, Tuple{+lc, Tuple{+lm, +q}}}:
       park.by(out, b, two, k, m, c, vs, v, ws, u, f, h, lc, lm, q, r, o, g, hs, hc, run, e)
@@ -440,7 +451,7 @@ def park.st(out: Bool, +st: U32, +e: {Way.stage(out) == st : U32}, +o: Yes(Wb.Ok
 
 # LEMMA
 def park(+out: Bool, +b: Bool, +two: Nat, +k: Nat, +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +f: Cs.Fits(two), +h: Yes(Nat.is_lt(k, 7n)), +r: L.Room(vs), +o: Own(b, two, k, vs),
-  +g: {Me.Read(v, 3, 4) == Some{Gr.U(two)} : Mu()}, +hs: St.Has(vs, G.Stage(), Way.stage(out)), +run: {Me.Code.run(G.Park.pass(), 0, 0, 0, vs, v) == Some{Me.St{ws, u}} : Mst()}, +e: Done(ws), q: Wb.Begun(Gr.U(Nat.add(two, two)), vs)) -> Near(G.Park.pass(), two, b, k, vs, v):
+  +g: {Me.Read(v, 3, 4) == Some{Gr.U(two)} : Mu()}, +hs: St.Has(vs, G.Stage(), Way.stage(out)), +run: {Me.Code.run(G.Park.pass(), 0, 0, 0, vs, v) == Some{Me.St{ws, u}} : Mst()}, +e: Ends(out, ws), q: Wb.Begun(Gr.U(Nat.add(two, two)), vs)) -> Near(G.Park.pass(), two, b, k, vs, v):
   match q:
     case Tuple{+st, Tuple{+ch, Tuple{+hs2, Tuple{_, Inl{+no}}}}}:
       Empty.absurd(Near(G.Park.pass(), two, b, k, vs, v), park.st(out, st, K.some.inj(U32, Way.stage(out), st, Equal.trans(Mu(), Some{Way.stage(out)}, Me.At(U32, vs, G.Stage(), 0), Some{st}, Equal.sym(Mu(), Me.At(U32, vs, G.Stage(), 0), Some{Way.stage(out)}, hs), hs2)), no))

@@ -168,6 +168,10 @@ def Look() -> Km.Zones():
 def Reads(+c: Sh.Code, +v: List<&2, Kn.Var>, +sd: Kn.Side, +zs: Km.Zones()) -> Data:
   Yes(Rd.Code.fair(c, True{}, G.Fc(), Few(), 0, 0, v, Nil{}, Fk.Fars(), sd, zs))
 
+# the same, whatever the lane knows at the end
+def Reads.any(+c: Sh.Code, +v: List<&2, Kn.Var>, +sd: Kn.Side, +zs: Km.Zones()) -> Data:
+  Yes(Rd.Code.fair(c, False{}, G.Fc(), Few(), 0, 0, v, Nil{}, Fk.Fars(), sd, zs))
+
 def read.ten(b: Bool) -> Reads(G.Learn.pass(), Vars(b, Fk.Num(12), Tz.No()), Tz.Side(Nil{}, Nil{}), Look()):
   match b:
     case True{}:
@@ -182,7 +186,7 @@ def read.back0(b: Bool) -> Reads(G.Park.pass(), Vars(b, Fk.Num(11), Ik.Sym(9)), 
     case False{}:
       {==}
 
-def read.there0(b: Bool) -> Reads(G.Park.pass(), Vars(b, Fk.Num(10), Ik.Sym(9)), Tz.Side(Con{Kn.Rule{8, [5], 64, [], 1, [5, 5], 128}, Back.rules(0)}, Nil{}), Con{Km.Zone{False{}, [5, 5, 9], 128, 0}, Look()}):
+def read.there0(b: Bool) -> Reads.any(G.Park.pass(), Vars(b, Fk.Num(10), Ik.Sym(9)), Tz.Side(Con{Kn.Rule{8, [5], 64, [], 1, [5, 5], 128}, Back.rules(0)}, Nil{}), Con{Km.Zone{False{}, [5, 5, 9], 128, 0}, Look()}):
   match b:
     case True{}:
       {==}
@@ -196,7 +200,7 @@ def read.back1(b: Bool) -> Reads(G.Park.pass(), Vars(b, Fk.Num(11), Ik.Sym(9)), 
     case False{}:
       {==}
 
-def read.there1(b: Bool) -> Reads(G.Park.pass(), Vars(b, Fk.Num(10), Ik.Sym(9)), Tz.Side(Con{Kn.Rule{8, [5], 64, [], 1, [5, 5], 128}, Back.rules(1)}, Nil{}), Con{Km.Zone{False{}, [5, 5, 9], 128, 1}, Look()}):
+def read.there1(b: Bool) -> Reads.any(G.Park.pass(), Vars(b, Fk.Num(10), Ik.Sym(9)), Tz.Side(Con{Kn.Rule{8, [5], 64, [], 1, [5, 5], 128}, Back.rules(1)}, Nil{}), Con{Km.Zone{False{}, [5, 5, 9], 128, 1}, Look()}):
   match b:
     case True{}:
       {==}
@@ -210,7 +214,7 @@ def read.back2(b: Bool) -> Reads(G.Park.pass(), Vars(b, Fk.Num(11), Ik.Sym(9)), 
     case False{}:
       {==}
 
-def read.there2(b: Bool) -> Reads(G.Park.pass(), Vars(b, Fk.Num(10), Ik.Sym(9)), Tz.Side(Con{Kn.Rule{8, [5], 64, [], 1, [5, 5], 128}, Back.rules(2)}, Nil{}), Con{Km.Zone{False{}, [5, 5, 9], 128, 2}, Look()}):
+def read.there2(b: Bool) -> Reads.any(G.Park.pass(), Vars(b, Fk.Num(10), Ik.Sym(9)), Tz.Side(Con{Kn.Rule{8, [5], 64, [], 1, [5, 5], 128}, Back.rules(2)}, Nil{}), Con{Km.Zone{False{}, [5, 5, 9], 128, 2}, Look()}):
   match b:
     case True{}:
       {==}
@@ -224,7 +228,7 @@ def read.back3(b: Bool) -> Reads(G.Park.pass(), Vars(b, Fk.Num(11), Ik.Sym(9)), 
     case False{}:
       {==}
 
-def read.there3(b: Bool) -> Reads(G.Park.pass(), Vars(b, Fk.Num(10), Ik.Sym(9)), Tz.Side(Con{Kn.Rule{8, [5], 64, [], 1, [5, 5], 128}, Back.rules(3)}, Nil{}), Con{Km.Zone{False{}, [5, 5, 9], 128, 3}, Look()}):
+def read.there3(b: Bool) -> Reads.any(G.Park.pass(), Vars(b, Fk.Num(10), Ik.Sym(9)), Tz.Side(Con{Kn.Rule{8, [5], 64, [], 1, [5, 5], 128}, Back.rules(3)}, Nil{}), Con{Km.Zone{False{}, [5, 5, 9], 128, 3}, Look()}):
   match b:
     case True{}:
       {==}
@@ -238,7 +242,7 @@ def read.back4(b: Bool) -> Reads(G.Park.pass(), Vars(b, Fk.Num(11), Ik.Sym(9)), 
     case False{}:
       {==}
 
-def read.there4(b: Bool) -> Reads(G.Park.pass(), Vars(b, Fk.Num(10), Ik.Sym(9)), Tz.Side(Con{Kn.Rule{8, [5], 64, [], 1, [5, 5], 128}, Back.rules(4)}, Nil{}), Con{Km.Zone{False{}, [5, 5, 9], 128, 4}, Look()}):
+def read.there4(b: Bool) -> Reads.any(G.Park.pass(), Vars(b, Fk.Num(10), Ik.Sym(9)), Tz.Side(Con{Kn.Rule{8, [5], 64, [], 1, [5, 5], 128}, Back.rules(4)}, Nil{}), Con{Km.Zone{False{}, [5, 5, 9], 128, 4}, Look()}):
   match b:
     case True{}:
       {==}
@@ -252,7 +256,7 @@ def read.back5(b: Bool) -> Reads(G.Park.pass(), Vars(b, Fk.Num(11), Ik.Sym(9)), 
     case False{}:
       {==}
 
-def read.there5(b: Bool) -> Reads(G.Park.pass(), Vars(b, Fk.Num(10), Ik.Sym(9)), Tz.Side(Con{Kn.Rule{8, [5], 64, [], 1, [5, 5], 128}, Back.rules(5)}, Nil{}), Con{Km.Zone{False{}, [5, 5, 9], 128, 5}, Look()}):
+def read.there5(b: Bool) -> Reads.any(G.Park.pass(), Vars(b, Fk.Num(10), Ik.Sym(9)), Tz.Side(Con{Kn.Rule{8, [5], 64, [], 1, [5, 5], 128}, Back.rules(5)}, Nil{}), Con{Km.Zone{False{}, [5, 5, 9], 128, 5}, Look()}):
   match b:
     case True{}:
       {==}
@@ -266,7 +270,7 @@ def read.back6(b: Bool) -> Reads(G.Park.pass(), Vars(b, Fk.Num(11), Ik.Sym(9)), 
     case False{}:
       {==}
 
-def read.there6(b: Bool) -> Reads(G.Park.pass(), Vars(b, Fk.Num(10), Ik.Sym(9)), Tz.Side(Con{Kn.Rule{8, [5], 64, [], 1, [5, 5], 128}, Back.rules(6)}, Nil{}), Con{Km.Zone{False{}, [5, 5, 9], 128, 6}, Look()}):
+def read.there6(b: Bool) -> Reads.any(G.Park.pass(), Vars(b, Fk.Num(10), Ik.Sym(9)), Tz.Side(Con{Kn.Rule{8, [5], 64, [], 1, [5, 5], 128}, Back.rules(6)}, Nil{}), Con{Km.Zone{False{}, [5, 5, 9], 128, 6}, Look()}):
   match b:
     case True{}:
       {==}
@@ -280,7 +284,7 @@ def read.back7(b: Bool) -> Reads(G.Park.pass(), Vars(b, Fk.Num(11), Ik.Sym(9)), 
     case False{}:
       {==}
 
-def read.there7(b: Bool) -> Reads(G.Park.pass(), Vars(b, Fk.Num(10), Ik.Sym(9)), Tz.Side(Con{Kn.Rule{8, [5], 64, [], 1, [5, 5], 128}, Back.rules(7)}, Nil{}), Con{Km.Zone{False{}, [5, 5, 9], 128, 7}, Look()}):
+def read.there7(b: Bool) -> Reads.any(G.Park.pass(), Vars(b, Fk.Num(10), Ik.Sym(9)), Tz.Side(Con{Kn.Rule{8, [5], 64, [], 1, [5, 5], 128}, Back.rules(7)}, Nil{}), Con{Km.Zone{False{}, [5, 5, 9], 128, 7}, Look()}):
   match b:
     case True{}:
       {==}
@@ -294,7 +298,7 @@ def read.back8(b: Bool) -> Reads(G.Park.pass(), Vars(b, Fk.Num(11), Ik.Sym(9)), 
     case False{}:
       {==}
 
-def read.there8(b: Bool) -> Reads(G.Park.pass(), Vars(b, Fk.Num(10), Ik.Sym(9)), Tz.Side(Con{Kn.Rule{8, [5], 64, [], 1, [5, 5], 128}, Back.rules(8)}, Nil{}), Con{Km.Zone{False{}, [5, 5, 9], 128, 8}, Look()}):
+def read.there8(b: Bool) -> Reads.any(G.Park.pass(), Vars(b, Fk.Num(10), Ik.Sym(9)), Tz.Side(Con{Kn.Rule{8, [5], 64, [], 1, [5, 5], 128}, Back.rules(8)}, Nil{}), Con{Km.Zone{False{}, [5, 5, 9], 128, 8}, Look()}):
   match b:
     case True{}:
       {==}
