@@ -86,12 +86,12 @@ def first.if(free: Bool, c: Maybe<&2, Nat>, +n: Nat, +ds: List<&2, Bk.Def>, +hs:
 
 def made(+z: X.Fixed, fi: X.Fixed.fine(z)) -> X.Made.fine(X.Fixed.m(z), X.Run.q(X.Fixed.run(z))):
   match fi:
-    case Tuple{+a, _}:
+    case Tuple{a, _}:
       a
 
 def source(+z: X.Fixed, fi: X.Fixed.fine(z)) -> X.Fixed.source(z):
   match fi:
-    case Tuple{_, Tuple{_, +s}}:
+    case Tuple{_, Tuple{_, s}}:
       s
 
 def first.of(+q: Fs.Prog, +m: X.Made, +i: T.Bytes(), +rs: X.Bs(), +free: Bool, +pages: Word(64n), +k: Word(16n), +lim: Gc.Lim, +fi: X.Fixed.fine(O.Of(q, m, i, rs, free, pages, k, lim)), +c: Maybe<&2, Nat>, +p: Nat, +en: En.Enough(free, c, q, i, rs, pages, p), h: X.Source(R.Run{q, i, rs, free}, pages, lim)) -> First(O.Of(q, m, i, rs, free, pages, k, lim), c, p):

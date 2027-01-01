@@ -34,7 +34,6 @@ import ./lanes_given_up.bend as Gu
 import ./lanes_gone_pass.bend as Gp
 import ./lanes_inside_find.bend as If
 import ./lanes_lane.bend as La
-import ./lanes_left_board.bend as Lb
 import ./lanes_left_case.bend as Ca
 import ./lanes_left_facts.bend as Fa
 import ./lanes_main.bend as M
@@ -50,6 +49,7 @@ import ./lanes_room_task.bend as Rt
 import ./lanes_state.bend as S
 import ./lanes_waits_open.bend as O
 import ./lanes_waits_rds.bend as Rd
+import ./lanes_works_marks.bend as Wm
 
 def Xs() -> Data:
   List<&2, U32>
@@ -60,7 +60,7 @@ def Pre(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M.
     Gc.And(O.Home(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs), Gc.And(Gc.And(Sw.Small(N.Prog.two(g)), Gc.And(Gc.And(M.Whole(cs, 1), Gc.Le(wd, 64n)), Gc.And(If.Works(1n+k, N.Prog.two(g), cs), Rd.State(a, g, cl, cs)))), Ca.Mode(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs, b, cl))))
 
 def Case(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +us: Mm.Buffers, +vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +b: Bool, +cl: S.Cells, +tn: U32) -> Data:
-  Gc.And(Pre(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs, b, cl), Gc.And(Fa.Decided(k, N.Prog.two(g), tn, Bool.not(c), vs, bs), Gc.And(Wy.Says(Gr.U(1n+k), Me.St{vs, bs}), Lb.Read(k, N.Prog.two(g), Bool.not(c), e, vs, bs, w0))))
+  Gc.And(Pre(g, q, s, c, e, wd, d, k, w0, most, a, j, us, vs, bs, cs, b, cl), Gc.And(Fa.Decided(k, N.Prog.two(g), tn, Bool.not(c), vs, bs), Gc.And(Wy.Says(Gr.U(1n+k), Me.St{vs, bs}), Wm.Read(k, N.Prog.two(g), Bool.not(c), e, Nat.min(wd, w0), vs, bs))))
 
 # the task that it works for
 def Mine(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +us: Mm.Buffers, +vs: Xs(), +bs: Mm.Buffers, +cs: Mm.Buffers, +b: Bool, +cl: S.Cells, +t: S.Task, +xs: Re.Tasks(), +ys: Re.Tasks(), +id: Nat, +o: S.Offer, +fs: S.Frames(), +cx: Ss.Call, +es: List<&2, S.Entry>) -> Data:

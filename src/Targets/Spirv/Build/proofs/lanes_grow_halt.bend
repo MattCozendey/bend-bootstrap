@@ -490,7 +490,7 @@ def New.at(+g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +u: Mm.
 def New(+r: Q.Host, +g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +u: Mm.Buffers, +x: S.Cpu, +z: S.Cpu, +j: Nat, +la: Bool, +ps: Spots()) -> Data:
   New.at(g, q, c, ck, u, x, z, Steps(Go.Sort(r), j), Go.Next(Go.Sort(r), la), ps)
 
-def new(+r: Q.Host, +g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +u: Mm.Buffers, +x: S.Cpu, +z: S.Cpu, +j: Nat, +la: Bool, +ps: Spots(), +o: Mm.Buffers, a: Gc.And(N.Scan.none(o, N.Prog.two(g)), N.Halted.at(g, q, c, ck, x, o, ps)), d: S.Cpu.stands(z, u), f: Links(u, N.Prog.two(g)), w: Went(N.Prog.two(g), Steps(Go.Sort(r), j), Go.Next(Go.Sort(r), la), x, z, o, u)) -> New(r, g, q, c, ck, u, x, z, j, la, ps):
+def new(+r: Q.Host, +g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +u: Mm.Buffers, +x: S.Cpu, +z: S.Cpu, +j: Nat, +la: Bool, +ps: Spots(), +o: Mm.Buffers, a: Gc.And(N.Calls.in(o, N.Prog.two(g)), N.Halted.at(g, q, c, ck, x, o, ps)), d: S.Cpu.stands(z, u), f: Links(u, N.Prog.two(g)), w: Went(N.Prog.two(g), Steps(Go.Sort(r), j), Go.Next(Go.Sort(r), la), x, z, o, u)) -> New(r, g, q, c, ck, u, x, z, j, la, ps):
   match w:
     case Tuple{+t, Tuple{b, Tuple{e, Tuple{y, k}}}}:
       (o, (t, (a, (b, ((d, (e, f)), (Inl{y}, k))))))

@@ -560,13 +560,19 @@ def said(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +l: Nat
     case S.Cells{_, _, _, _} S.Said{+id, _, _} +n Tuple{a, Tuple{b, c}}:
       (word(bs, N.Prog.two(g), l, r, e, id, 2, hr, sm, n, qu, a), (b, c))
 
-def saids(ss: List<&2, S.Said>, +a: S.All, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +l: Nat, +cs: S.Cells, +bs: Mm.Buffers, +hr: S.Yes(U32.is_lt(r, 2)), +sm: Sw.Small(N.Prog.two(g)), +qu: C.Quits(bs, N.Prog.two(g), l, r), +nt: Notes(a, cs, N.Prog.layout(g), bs), i: Subs(S.Said.ids(ss), S.Said.ids(N.All.said(a))),
-    h: N.Saids.now(ss, N.Turn{g, q, s, r, e, w}, l, cs, bs)) -> N.Saids.now(ss, N.Turn{g, q, s, r, e, w}, 1n+l, cs, bs):
+def saids.each(ss: List<&2, S.Said>, +a: S.All, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +l: Nat, +cs: S.Cells, +bs: Mm.Buffers, +hr: S.Yes(U32.is_lt(r, 2)), +sm: Sw.Small(N.Prog.two(g)), +qu: C.Quits(bs, N.Prog.two(g), l, r), +nt: Notes(a, cs, N.Prog.layout(g), bs), i: Subs(S.Said.ids(ss), S.Said.ids(N.All.said(a))),
+    h: N.Saids.each(ss, N.Turn{g, q, s, r, e, w}, l, cs, bs)) -> N.Saids.each(ss, N.Turn{g, q, s, r, e, w}, 1n+l, cs, bs):
   match ss i h:
     case Nil{} _ _:
       Unit{}
     case Con{S.Said{+id, +o, +y}, +rest} Tuple{b, c} Tuple{d, f}:
-      (said(g, q, s, r, e, w, l, cs, bs, S.Said{id, o, y}, hr, sm, qu, near(a, cs, N.Prog.layout(g), bs, id, nt, number.said(a, id, b)), d), saids(rest, a, g, q, s, r, e, w, l, cs, bs, hr, sm, qu, nt, c, f))
+      (said(g, q, s, r, e, w, l, cs, bs, S.Said{id, o, y}, hr, sm, qu, near(a, cs, N.Prog.layout(g), bs, id, nt, number.said(a, id, b)), d), saids.each(rest, a, g, q, s, r, e, w, l, cs, bs, hr, sm, qu, nt, c, f))
+
+def saids(+ss: List<&2, S.Said>, +a: S.All, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +l: Nat, +cs: S.Cells, +bs: Mm.Buffers, +hr: S.Yes(U32.is_lt(r, 2)), +sm: Sw.Small(N.Prog.two(g)), +qu: C.Quits(bs, N.Prog.two(g), l, r), +nt: Notes(a, cs, N.Prog.layout(g), bs), i: Subs(S.Said.ids(ss), S.Said.ids(N.All.said(a))),
+    h: N.Saids.now(ss, N.Turn{g, q, s, r, e, w}, l, cs, bs)) -> N.Saids.now(ss, N.Turn{g, q, s, r, e, w}, 1n+l, cs, bs):
+  match h:
+    case (x, b):
+      (x, saids.each(ss, a, g, q, s, r, e, w, l, cs, bs, hr, sm, qu, nt, i, b))
 
 # The tasks of the other lanes
 # ----------------------------

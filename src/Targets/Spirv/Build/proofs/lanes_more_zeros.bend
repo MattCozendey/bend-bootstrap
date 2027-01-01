@@ -1,7 +1,7 @@
 # The flags of the new records
 # ============================
 #
-# Record writes 0 to the words 2, 3, 6 and 7 of each new record, and nothing of the pass behind it writes there. hp: where the nursery of the lane begins to be free; the watched frames are below it.
+# Record writes 0 to the words 2, 3, 6, 7, 9 and 10 of each new record, and nothing of the pass behind it writes there. hp: where the nursery of the lane begins to be free; the watched frames are below it.
 #
 #   zeros   LEMMA: the words are 0 in the buffers of the end
 
@@ -53,11 +53,11 @@ def Mu() -> Data:
 def Zero(+cs: St.Stores(), +bs: Bs(), +a: Nat, +j: Nat) -> Data:
   Rs.Word.is(cs, bs, Nat.add(Nat.double(a), j), 0)
 
-def Four(+cs: St.Stores(), +bs: Bs(), +a: Nat) -> Data:
-  Gc.And(Gc.And(Zero(cs, bs, a, 2n), Zero(cs, bs, a, 3n)), Gc.And(Zero(cs, bs, a, 6n), Zero(cs, bs, a, 7n)))
+def Six(+cs: St.Stores(), +bs: Bs(), +a: Nat) -> Data:
+  Gc.And(Gc.And(Gc.And(Zero(cs, bs, a, 2n), Zero(cs, bs, a, 3n)), Gc.And(Zero(cs, bs, a, 9n), Zero(cs, bs, a, 10n))), Gc.And(Zero(cs, bs, a, 6n), Zero(cs, bs, a, 7n)))
 
 def Has(+cs: St.Stores(), +bs: Bs(), +hp: Nat, +sz: Nat, +a: Nat) -> Data:
-  Gc.And(Gc.And(Gc.Le(hp, a), Rs.Room(a, sz)), Four(cs, bs, a))
+  Gc.And(Gc.And(Gc.Le(hp, a), Rs.Room(a, sz)), Six(cs, bs, a))
 
 def All(ids: List<&2, Nat>, +cs: St.Stores(), +bs: Bs(), +hp: Nat, +sz: Nat) -> Data:
   match ids:
@@ -121,6 +121,9 @@ def heads(+a: Nat, +fl: U32, +fh: U32, +cs: St.Stores(), +bs: Bs(), +j: U32, +n1
   +c0 = {Con{St.Store{1, Sp(a, 0), fl}, c10} : St.Stores()}
   under(Sp(a, 1), fh, c0, bs, x, ne(a, 1, j, n1), under(Sp(a, 0), fl, c10, bs, x, ne(a, 0, j, n0), under(Sp(a, 10), 0, c9, bs, x, ne(a, 10, j, n10), under(Sp(a, 9), 0, At7(a, cs), bs, x, ne(a, 9, j, n9), h))))
 
+def first(+a: Nat, +fl: U32, +fh: U32, +cs: St.Stores(), +bs: Bs(), +j: U32, +n0: {U32.is_eq(0, j) == False{} : Bool}, +n1: {U32.is_eq(1, j) == False{} : Bool}, h: {St.Get(cs, bs, 1, Sp(a, j)) == Some{0} : Mu()}) -> {St.Get(Con{St.Store{1, Sp(a, 1), fh}, Con{St.Store{1, Sp(a, 0), fl}, cs}}, bs, 1, Sp(a, j)) == Some{0} : Mu()}:
+  under(Sp(a, 1), fh, Con{St.Store{1, Sp(a, 0), fl}, cs}, bs, Sp(a, j), ne(a, 1, j, n1), under(Sp(a, 0), fl, cs, bs, Sp(a, j), ne(a, 0, j, n0), h))
+
 def spot2(+a: Nat, +cs: St.Stores(), +bs: Bs()) -> {St.Get(At7(a, cs), bs, 1, Sp(a, 2)) == Some{0} : Mu()}:
   under(Sp(a, 7), 0, At6(a, cs), bs, Sp(a, 2), ne(a, 7, 2, {==}), under(Sp(a, 6), 0, At3(a, cs), bs, Sp(a, 2), ne(a, 6, 2, {==}), under(Sp(a, 3), 0, At2(a, cs), bs, Sp(a, 2), ne(a, 3, 2, {==}), top(Sp(a, 2), cs, bs))))
 
@@ -135,9 +138,11 @@ def word(+rel: U32, +i: U32, +a: Nat, +fl: U32, +fh: U32, +cs: St.Stores(), +bs:
   %Rs.spot(a, k, f) : {St.Get(Kn.Over(Rc.Written(S.Bytes(a), fl, fh), Rest0(rel, i, a, cs)), bs, 1, _) == Some{0} : Mu()}
   h
 
-def record(+rel: U32, +i: U32, +a: Nat, +fl: U32, +fh: U32, +cs: St.Stores(), +bs: Bs(), +f: Pc.Fits(Nat.mul(8n, a))) -> Four(Cs(rel, i, a, fl, fh, cs), bs, a):
+def record(+rel: U32, +i: U32, +a: Nat, +fl: U32, +fh: U32, +cs: St.Stores(), +bs: Bs(), +f: Pc.Fits(Nat.mul(8n, a))) -> Six(Cs(rel, i, a, fl, fh, cs), bs, a):
   +ds = {Rest0(rel, i, a, cs) : St.Stores()}
-  ((word(rel, i, a, fl, fh, cs, bs, 2n, f, heads(a, fl, fh, ds, bs, 2, {==}, {==}, {==}, {==}, spot2(a, ds, bs))), word(rel, i, a, fl, fh, cs, bs, 3n, f, heads(a, fl, fh, ds, bs, 3, {==}, {==}, {==}, {==}, spot3(a, ds, bs)))),
+  (((word(rel, i, a, fl, fh, cs, bs, 2n, f, heads(a, fl, fh, ds, bs, 2, {==}, {==}, {==}, {==}, spot2(a, ds, bs))), word(rel, i, a, fl, fh, cs, bs, 3n, f, heads(a, fl, fh, ds, bs, 3, {==}, {==}, {==}, {==}, spot3(a, ds, bs)))),
+      (word(rel, i, a, fl, fh, cs, bs, 9n, f, first(a, fl, fh, Con{St.Store{1, Sp(a, 10), 0}, Con{St.Store{1, Sp(a, 9), 0}, At7(a, ds)}}, bs, 9, {==}, {==}, under(Sp(a, 10), 0, Con{St.Store{1, Sp(a, 9), 0}, At7(a, ds)}, bs, Sp(a, 9), ne(a, 10, 9, {==}), top(Sp(a, 9), At7(a, ds), bs)))),
+        word(rel, i, a, fl, fh, cs, bs, 10n, f, first(a, fl, fh, Con{St.Store{1, Sp(a, 10), 0}, Con{St.Store{1, Sp(a, 9), 0}, At7(a, ds)}}, bs, 10, {==}, {==}, top(Sp(a, 10), Con{St.Store{1, Sp(a, 9), 0}, At7(a, ds)}, bs))))),
     (word(rel, i, a, fl, fh, cs, bs, 6n, f, heads(a, fl, fh, ds, bs, 6, {==}, {==}, {==}, {==}, spot6(a, ds, bs))), word(rel, i, a, fl, fh, cs, bs, 7n, f, heads(a, fl, fh, ds, bs, 7, {==}, {==}, {==}, {==}, top(Sp(a, 7), At6(a, ds), bs)))))
 
 # The records behind it
@@ -166,11 +171,11 @@ def kept(es: Rs.Ones(), +rel: U32, +i: U32, +a: Nat, +sz: Nat, +cs: St.Stores(),
 def below(+a: Nat, +k: Nat, +l: Gc.Le(1n+k, 12n)) -> Gc.Le(1n+Nat.add(Nat.double(a), k), Nat.double(Nat.add(6n, a))):
   Li.le([a, k], [Li.Two{Li.E.a{Li.E.k{1n}, Li.E.v{1n}}, Li.E.k{12n}}], Li.E.a{Li.E.k{1n}, Li.E.a{Li.E.d{Li.E.v{0n}}, Li.E.v{1n}}}, Li.E.d{Li.E.a{Li.E.k{6n}, Li.E.v{0n}}}, (l, Unit{}), {==})
 
-def fours(+es: Rs.Ones(), +rel: U32, +i: U32, +a: Nat, +sz: Nat, +cs: St.Stores(), +bs: Bs(), +f: Small(sz), +s: Rs.Slots(es, i, rel, bs, Nat.add(6n, a), sz), h: Four(cs, bs, a)) -> Four(Rs.All(es, rel, i, Nat.add(6n, a), cs), bs, a):
-  ((h2, h3), (h6, h7)) = h
+def fours(+es: Rs.Ones(), +rel: U32, +i: U32, +a: Nat, +sz: Nat, +cs: St.Stores(), +bs: Bs(), +f: Small(sz), +s: Rs.Slots(es, i, rel, bs, Nat.add(6n, a), sz), h: Six(cs, bs, a)) -> Six(Rs.All(es, rel, i, Nat.add(6n, a), cs), bs, a):
+  (((h2, h3), (h9, h10)), (h6, h7)) = h
   +b = Nat.add(6n, a)
   +d = Nat.double(a)
-  ((kept(es, rel, i, b, sz, cs, bs, Nat.add(d, 2n), f, below(a, 2n, {==}), s, h2), kept(es, rel, i, b, sz, cs, bs, Nat.add(d, 3n), f, below(a, 3n, {==}), s, h3)), (kept(es, rel, i, b, sz, cs, bs, Nat.add(d, 6n), f, below(a, 6n, {==}), s, h6), kept(es, rel, i, b, sz, cs, bs, Nat.add(d, 7n), f, below(a, 7n, {==}), s, h7)))
+  (((kept(es, rel, i, b, sz, cs, bs, Nat.add(d, 2n), f, below(a, 2n, {==}), s, h2), kept(es, rel, i, b, sz, cs, bs, Nat.add(d, 3n), f, below(a, 3n, {==}), s, h3)), (kept(es, rel, i, b, sz, cs, bs, Nat.add(d, 9n), f, below(a, 9n, {==}), s, h9), kept(es, rel, i, b, sz, cs, bs, Nat.add(d, 10n), f, below(a, 10n, {==}), s, h10))), (kept(es, rel, i, b, sz, cs, bs, Nat.add(d, 6n), f, below(a, 6n, {==}), s, h6), kept(es, rel, i, b, sz, cs, bs, Nat.add(d, 7n), f, below(a, 7n, {==}), s, h7)))
 
 def made(xs: Rl.News(), +qs: Rs.Ones(), +rel: U32, +i: U32, +a: Nat, +hp: Nat, +sz: Nat, +cs: St.Stores(), +bs: Bs(), +f: Small(sz), +lo: Gc.Le(hp, a), +s: Rs.Slots(List.append(&2, Rs.One, Rl.Ones(xs), qs), i, rel, bs, a, sz)) -> All(S.Entries.ids(Rl.Entries(xs, a)), Rs.All(List.append(&2, Rs.One, Rl.Ones(xs), qs), rel, i, a, cs), bs, hp, sz):
   match xs s:
@@ -280,7 +285,7 @@ def read(+gg: Tax.Gave, +i: Nat, +ts: St.Stores(), +hs: St.Stores(), +v: Bs(), +
 # -------
 
 def Flags(+w: Bs(), +a: Nat) -> Data:
-  Gc.And(Gc.And(S.Note.is(w, a, 2, 0), S.Note.is(w, a, 3, 0)), Gc.And(S.Note.is(w, a, 6, 0), S.Note.is(w, a, 7, 0)))
+  Gc.And(Gc.And(Gc.And(S.Note.is(w, a, 2, 0), S.Note.is(w, a, 3, 0)), Gc.And(S.Note.is(w, a, 9, 0), S.Note.is(w, a, 10, 0))), Gc.And(S.Note.is(w, a, 6, 0), S.Note.is(w, a, 7, 0)))
 
 def Zeros(ids: List<&2, Nat>, +w: Bs()) -> Data:
   match ids:
@@ -301,8 +306,8 @@ def note(+es: Rs.Ones(), +two: Nat, +vs: List<&2, U32>, +v: Bs(), +hp: Nat, +bb:
   read(gg, i, Mbh.Ts(es, two, vs, v, hp, bb, c), Mdu.Hs(es, two, vs, v, hp), v, w, x, tt, th, tops(Mbh.Xs(es, two, vs, v, hp, Ne.Ba(bb), Gr.U(c)), bb, c, a, j, sz, f, r, l, K.le.trans(Nat.add(960n, bb), hp, a, bh, lo)), tg, sm, shown(es, two, vs, v, hp, x, h))
 
 def flags(+es: Rs.Ones(), +two: Nat, +vs: List<&2, U32>, +v: Bs(), +hp: Nat, +bb: Nat, +c: Nat, +gg: Tax.Gave, +i: Nat, +w: Bs(), +sz: Nat, +a: Nat, +f: Small(sz), +p: Passed(es, two, vs, v, hp, bb, c, gg, i, w), h: Has(Rs.All(es, Gr.U(Sl.Slice.links(two)), 0, hp, Nil{}), v, hp, sz, a)) -> Flags(w, a):
-  ((+lo, +r), ((h2, h3), (h6, h7))) = h
-  ((note(es, two, vs, v, hp, bb, c, gg, i, w, sz, a, 2n, f, {==}, p, r, lo, h2), note(es, two, vs, v, hp, bb, c, gg, i, w, sz, a, 3n, f, {==}, p, r, lo, h3)), (note(es, two, vs, v, hp, bb, c, gg, i, w, sz, a, 6n, f, {==}, p, r, lo, h6), note(es, two, vs, v, hp, bb, c, gg, i, w, sz, a, 7n, f, {==}, p, r, lo, h7)))
+  ((+lo, +r), (((h2, h3), (h9, h10)), (h6, h7))) = h
+  (((note(es, two, vs, v, hp, bb, c, gg, i, w, sz, a, 2n, f, {==}, p, r, lo, h2), note(es, two, vs, v, hp, bb, c, gg, i, w, sz, a, 3n, f, {==}, p, r, lo, h3)), (note(es, two, vs, v, hp, bb, c, gg, i, w, sz, a, 9n, f, {==}, p, r, lo, h9), note(es, two, vs, v, hp, bb, c, gg, i, w, sz, a, 10n, f, {==}, p, r, lo, h10))), (note(es, two, vs, v, hp, bb, c, gg, i, w, sz, a, 6n, f, {==}, p, r, lo, h6), note(es, two, vs, v, hp, bb, c, gg, i, w, sz, a, 7n, f, {==}, p, r, lo, h7)))
 
 def each(ids: List<&2, Nat>, +es: Rs.Ones(), +two: Nat, +vs: List<&2, U32>, +v: Bs(), +hp: Nat, +bb: Nat, +c: Nat, +gg: Tax.Gave, +i: Nat, +w: Bs(), +sz: Nat, +f: Small(sz), +p: Passed(es, two, vs, v, hp, bb, c, gg, i, w), h: All(ids, Rs.All(es, Gr.U(Sl.Slice.links(two)), 0, hp, Nil{}), v, hp, sz)) -> Zeros(ids, w):
   match ids h:

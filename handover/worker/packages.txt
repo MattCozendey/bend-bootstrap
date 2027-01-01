@@ -60,3 +60,15 @@ With main: Works.host.law and the top join (x2), Ways.hops.law, Turns.law, Kept.
     Track.law   Ruled of each turn says that the address of a fork is one that the rule names
     Said.law    what each step says and touches
   `older` keeps Start, Ready, Meet, Falls and the text; X2 has Want.clear for Gets.law; WALKS has the guard (lanes_hops_more.bend). First read each of your four statements and try to break it with an extreme case (path of no step, a hop with no word, an answer as the last act, Nil). If one is false, tell main and propose the right text; do not edit lanes_hops_law.bend yourself.
+
+22 GUARD (Asked.law of lanes_hops_asked.bend)
+  A law of Native alone: no machine is in it. The run of a lane, from a call to the next one or to its end, passes Asked of Link/proofs/asked.bend (what the turns of a lane ask of the values: no marks, no large stores, the ends, the counts). The premises are those of Kept.next.law of lanes_kept_next.bend, which is proven: its run goes the same way, so walk the same path and say one thing more at each step.
+  Step 1: read the text and try to break it (first lane, helper, Rt.output, a call without words, a collection on the way). A false clause goes to main with the right text. Step 2: the law whole from named premises, one for each part of Mo.Asks (q, helper, count, starts, ends), in lanes_hops_asked_law.bend; push that, so that a second session can take parts. Step 3: prove the parts.
+  WALKS owns the text and proves Follows.law (lanes_hops_more.bend). ENTERS puts Regs.start into the state.
+
+23 WORDS (Words.law and Blank.law of lanes_more_whole.bend)
+  More.law and More.call.law (the lane stays in its call for one turn more) are whole from Guard, Blank, Words and Free. Words.law is about ONE turn of the machine alone: no state, no walk. From the guard of the turn (Mw.Turn.more) and Step.says it says which words of control the turn leaves (Still). Yours:
+    Step 1: try to break it (the words 64 and 65 at a return, a helper in a collection, the registers 16 to 19, a store in the arrays, Rt.output). A false clause goes to main with the right text; the file belongs to WALKS.
+    Step 2: Words.law whole from one law for each clause of Still (Firsts, Stays, High, Count, Ends), in lanes_more_words.bend, then these. What a turn writes: lanes_inside_stays, lanes_inside_slice, lanes_inside_more, lanes_touch_one, lanes_writes_*.bend.
+    Step 3: Blank.law (the high halves and gaps of a helper are 0 at the start of a call and stay so, gap 2 of handover/gaps/WALKS.txt): find the clause of the state that gives it, or name the one that is missing.
+  Agent `room` adds the clause Keeps (the room registers stay, gap 1 of handover/gaps/ROOM.txt) beside Count: plan with it. WALKS keeps Guard.law; package 12 has Free.law.

@@ -308,7 +308,7 @@ def early(k: Nat, +start: Bool, +p: St.Seg, +z: X.Fixed, +s: Fl.Step, +keep: Boo
     case 0n +h0 _:
       none(p, z, s, keep, o, xs, zc, v, h0)
     case 1n++n +h0 Tuple{Tuple{Tuple{l1, l2}, co}, Tuple{c1, Tuple{c2, c3}}}:
-      Inr{((K.p2.fst(Wide(v), So.Roomy(St.Two(z), v), alone(z, v0, v, al, kp)), placed(p, z, s, 1n+n, keep, o, xs, zc, v, h0)), +u => +nr => step(start, p, v0, z, s, n, keep, o, xs, zc, v, u, fi, h0, nr, al, kp, l1, l2, co,
+      Inr{((K.p2.fst(Wide(v), So.Roomy(St.Two(z), v), alone(z, v0, v, al, kp)), placed(p, z, s, 1n+n, keep, o, xs, zc, v, h0)), +u => nr => step(start, p, v0, z, s, n, keep, o, xs, zc, v, u, fi, h0, So.early.near(keep, St.Two(z), v, u, nr), al, kp, l1, l2, co,
         +p2 => +keep2 => +o2 => +xs2 => +y => +w => +h2 => +w2 => early(n, start, p2, z, s, keep2, o2, xs2, y, v0, w, fi, h2, al, w2, c1),
         +p2 => +keep2 => +o2 => +xs2 => +y => +w => +h2 => +w2 => early(n, start, p2, z, s, keep2, o2, xs2, y, v0, w, fi, h2, al, w2, c2),
         +p2 => +keep2 => +o2 => +xs2 => +y => +w => +h2 => +w2 => early(n, start, p2, z, s, keep2, o2, xs2, y, v0, w, fi, h2, al, w2, c3)))}

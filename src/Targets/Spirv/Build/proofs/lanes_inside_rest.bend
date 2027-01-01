@@ -88,7 +88,7 @@ def open(+g: N.Prog, +cs: S.Cells, +ps: Re.Spots(), +u: Mm.Buffers, +w: Mm.Buffe
 
 def word.far(+g: N.Prog, +i: Nat, +cs: S.Cells, +ps: Re.Spots(), +u: Mm.Buffers, +w: Mm.Buffers, +p: Nat, +x: U32, +hp: Gc.Le(1n+p, 64n), k: Wrote(g, 1n+i, cs, ps, u, w), h: {Me.Read(u, 0, Gr.U(p)) == Some{x} : Mu()}) -> {Me.Read(w, 0, Gr.U(p)) == Some{x} : Mu()}:
   ((_, ro), kp) = k
-  Equal.trans(Mu(), Me.Read(w, 0, Gr.U(p)), Me.Read(u, 0, Gr.U(p)), Some{x}, Equal.sym(Mu(), Me.Read(u, 0, Gr.U(p)), Me.Read(w, 0, Gr.U(p)), Qu.word(g, 1n+i, Nil{}, Nil{}, ps, cs, u, w, p, Unit{}, ro, {==}, Is.small(N.Prog.two(g), p, hp), kp)), h)
+  Equal.trans(Mu(), Me.Read(w, 0, Gr.U(p)), Me.Read(u, 0, Gr.U(p)), Some{x}, Equal.sym(Mu(), Me.Read(u, 0, Gr.U(p)), Me.Read(w, 0, Gr.U(p)), Qu.word(g, 1n+i, Nil{}, Nil{}, ps, cs, u, w, p, Unit{}, ro, {==}, Is.small(N.Prog.two(g), p, K.le.trans(1n+p, 64n, 66n, hp, {==})), kp)), h)
 
 def link.far(+g: N.Prog, +i: Nat, +cs: S.Cells, +ps: Re.Spots(), +u: Mm.Buffers, +w: Mm.Buffers, +q: Nat, +x: U32, +hq: Gc.Le(1n+q, 128n), k: Wrote(g, 1n+i, cs, ps, u, w), h: S.Link.is(u, N.Prog.two(g), Gr.U(q), x)) -> S.Link.is(w, N.Prog.two(g), Gr.U(q), x):
   ((_, ro), kp) = k

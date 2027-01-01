@@ -3,10 +3,10 @@ GAPS OF INSIDE (package 11): Halt.law, Bulk.law, Gave.law of plain, arrays, bulk
 
 Whole laws from named premises, 0 refused:
   lanes_halt_laws.bend     Halt.law of each of the five kinds    Next.law(q), Kind.law(q, way) for the four ways runs, bulks, asks, backs
-  lanes_inside_cases.bend  Bulk.law, Gave.law of each kind       Cells.law(q), Mark.law(q); Says.law(q)
+  lanes_inside_cases.bend  Bulk.law, Gave.law of each kind       Mark.law(bulk); Free.law(q)
   lanes_place_lent.bend    Place.law                             Lent.law, which is smaller than Past.law (Past.law gives it)
 For Lent.law itself there is no such file yet: its steps below are read, not judged.
-The five texts stand as defs in lanes_inside_asked.bend (7 found, 0 refused). So they are well said there. That the old texts are too weak, and TRUE, is read in the code and the texts, not proven.
+STATE: 1 to 4 stand in the texts (I1 of handover/law-changes.txt). 4 has the open premise Stuck.law of lanes_next_turn.bend. 5 is open. LEMMA strict of lanes_place_fresh.bend gives its cases but one: exactly one new frame on those that waited. That the old texts are too weak, and TRUE, is read in the code and the texts, not proven.
 
 GAP 1  the size of the slice at the start of a stop
 ---------------------------------------------------
@@ -28,7 +28,7 @@ MAKERS  the kind halts (package 7): its state at the call has N.Call.at. All oth
 
 GAP 3  the cells of a turn with a mark
 --------------------------------------
-LAW     Bulk.law, all five kinds (premise Cells.law of lanes_inside_cases.bend)
+LAW     Bulk.law, all five kinds (was the premise Cells.law of lanes_inside_cases.bend; that is now a lemma, `cells`)
 TEXT    lanes_next_turn.bend, Bulk(g, zh, vh):  one clause more:  Sy.Step.cells(N.Prog.two(g), zh, vh)
 WHY     Nx.Bulk says that there is a turn with a mark, but not where its frame is nor which function it works for. So it cannot be shown to be a pass of the lane.
 TRUE    Sy.Step.says says it for each such step of a way, and the next turn is a step of the way.
@@ -36,7 +36,7 @@ MAKERS  Nx.Next.law (LEMMA next of lanes_next_turn.bend). Users: lanes_behind_ju
 
 GAP 4  the head of the turn in which a helper gives up
 ------------------------------------------------------
-LAW     Gave.law, all five kinds (premise Says.law of lanes_inside_cases.bend)
+LAW     Gave.law, all five kinds (premise Free.law of lanes_inside_cases.bend, of the package of More.law: the head loads no word that the lane noted)
 TEXT    lanes_next_turn.bend, Gave gets q and last of There, and one clause more:
           +ts = T.Code.touches(Ks.Turn.head(), 0, 0, 0, S.Cpu.vars(zh, Gr.U(N.Prog.two(g))), vh)
           Gc.And(Tu.Gives.up(N.Prog.two(g), zh, vh), Gc.And(Mo.Yes(Mo.Touches.may(q, ts)), {Wr.Reads.own(ts, N.Prog.two(g), last) == True{} : Bool}))
