@@ -166,7 +166,7 @@ def move(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spot
 
 def notes.past(+y: Rt.Layout, +c: Ss.Call, +b: Nat, +mo: U32, +m: H.Mem(), +shown: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, h: N.Check.kept(y, Some{c}, b, mo, S.Cells{m, shown, ns, ss})) -> N.Notes.past(ns, b):
   (_, (_, (_, (_, p)))) = h
-  p
+  Tu.others.notes(y, b, m, shown, ns, ss, p)
 
 # the turn writes no word of the checkpoint
 def words.same(+y: Rt.Layout, +l: Nat, +m: H.Mem(), +m2: H.Mem(), +shown: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +rs: Re.Recs(), +gone: H.Spots(), +u: Mm.Buffers, +w: Mm.Buffers, +c: Ss.Call, +b: Nat, +mo: U32, +r: Re.Recs.now(rs, S.Cells{m, shown, ns, ss}, u, w), +hg: Re.All.had(gone, ns), wr: S.Wrote(m, m2, Pa.Writes(y, l, ss, rs, gone)),
@@ -183,13 +183,13 @@ def words.same(+y: Rt.Layout, +l: Nat, +m: H.Mem(), +m2: H.Mem(), +shown: H.Spot
 def turned(+g: N.Prog, +q: Ss.Fix, +l: Nat, +m: H.Mem(), +m2: H.Mem(), +shown: H.Spots(), +js: H.Spots(), +ns: H.Spots(), +ns2: H.Spots(), +ss: List<&2, S.Lane>, +ss2: List<&2, S.Lane>, +rs: Re.Recs(), +gone: H.Spots(), +u: Mm.Buffers, +w: Mm.Buffers, +c: Ss.Call, +mo: U32,
   +f: Tu.Fine(N.Prog.layout(g), shown, ns, ss), +r: Re.Recs.now(rs, S.Cells{m, shown, ns, ss}, u, w), +hg: Re.All.had(gone, ns), +h2: Re.Notes.step(ns, ns2, Re.New.places(ss, l, N.Prog.layout(g), gone)), +e: {P.Lanes.less(ss, l) == P.Lanes.less(ss2, l) : List<&2, S.Lane>}, +nw: Re.Shown.new(js, Re.New.places(ss, l, N.Prog.layout(g), gone)),
   +c1: P.Cover(Re.Own.spans(ss2, l, N.Prog.layout(g)), Ap.app(Re.Own.spans(ss, l, N.Prog.layout(g)), gone)), +c2: P.Cover(Re.Own.room(ss2, l, N.Prog.layout(g)), Re.New.places(ss, l, N.Prog.layout(g), gone)), +fu: Ro.Some.words(gone),
-  +wr: S.Wrote(m, m2, Pa.Writes(N.Prog.layout(g), l, ss, rs, gone)), +hh: {Pa.Head(ss) == Pa.Head(ss2) : Maybe<&2, S.Space>}, h: N.Check.now(g, q, S.Cells{m, shown, ns, ss}, w, mo, Some{c})) -> N.Check.now(g, q, S.Cells{m2, Ap.app(js, shown), ns2, ss2}, w, mo, Some{c}):
+  +wr: S.Wrote(m, m2, Pa.Writes(N.Prog.layout(g), l, ss, rs, gone)), +hh: {Pa.Head(ss) == Pa.Head(ss2) : Maybe<&2, S.Space>}, +ne: {Nat.is_eq(l, 0n) == False{} : Bool}, +z1: Pa.Led(ss), +z2: Pa.Led(ss2), h: N.Check.now(g, q, S.Cells{m, shown, ns, ss}, w, mo, Some{c})) -> N.Check.now(g, q, S.Cells{m2, Ap.app(js, shown), ns2, ss2}, w, mo, Some{c}):
   match h:
     case Tuple{+b, Tuple{a, Tuple{+k, Tuple{Tuple{+n, ho}, Tuple{la, Tuple{re, Tuple{rm, to}}}}}}}:
       +y = N.Prog.layout(g)
       +two = N.Prog.two(g)
       +hd = E.held(g, q, m, shown, ns, ss, w, c, b, a)
-      +z = Pa.kept(g, q, l, m, m2, shown, js, ns, ns2, ss, ss2, rs, gone, u, w, c, b, mo, f, r, hg, h2, e, nw, c1, c2, wr, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))), Tu.held.old(g, q, m, w, c, b, hd), k, hd)
+      +z = Pa.kept(g, q, l, m, m2, shown, js, ns, ns2, ss, ss2, rs, gone, u, w, c, b, mo, f, r, hg, h2, e, nw, c1, c2, wr, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))), Tu.held.old(g, q, m, w, c, b, hd), ne, z1, z2, k, hd)
       (b, (E.check(g, q, m2, Ap.app(js, shown), ns2, ss2, w, c, b, L.snd(N.Check.kept(y, Some{c}, b, mo, S.Cells{m2, Ap.app(js, shown), ns2, ss2}), E.Held(g, q, m2, w, c, b), z)), (L.fst(N.Check.kept(y, Some{c}, b, mo, S.Cells{m2, Ap.app(js, shown), ns2, ss2}), E.Held(g, q, m2, w, c, b), z), ((n, Pa.hole(w, two, y, l, b, n, mo, shown, js, ns, ns2, ss, ss2, gone, notes.past(y, c, b, mo, m, shown, ns, ss, k), fu, hg, h2, e, nw, c2, ho)),
         (la, (Pa.rests(ss, ss2, y, two, w, mo, Some{c}, b, hh, re), (Pa.room(ss, ss2, c, y, two, w, b, hh, rm),
           Tu.told.go(g, c, m, shown, ns, ss, m2, Ap.app(js, shown), ns2, ss2, w, w, b, to, {==}, both.refl(Nat.double(E.Below(y, b)), w, 1, Nat.double(Rt.Layout.old(y))), words.same(y, l, m, m2, shown, ns, ss, rs, gone, u, w, c, b, mo, r, hg, wr, k)))))))))
@@ -204,10 +204,10 @@ def grown(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spo
   +c1: P.Cover(Re.Own.spans(ss2, l, N.Prog.layout(g)), Ap.app(Re.Own.spans(ss, l, N.Prog.layout(g)), gone)), +c2: P.Cover(Re.Own.room(ss2, l, N.Prog.layout(g)), Re.New.places(ss, l, N.Prog.layout(g), gone)), +fu: Ro.Some.words(gone),
   h: N.Check.now(g, q, S.Cells{m, shown, ns, ss}, w, mo, Some{c})) -> N.Check.now(g, q, S.Cells{m2, shown2, ns2, ss2}, w, mo, Some{c}):
   match st:
-    case Tuple{_, Tuple{_, Tuple{Tuple{Tuple{+f1, Tuple{_, Tuple{la2, _}}}, Tuple{Tuple{Tuple{+js, Tuple{ej, nw}}, +e}, Tuple{Tuple{Tuple{h2, _}, Tuple{hg, _}}, Tuple{_, wr}}}}, Tuple{Tuple{_, r}, _}}}}:
+    case Tuple{_, Tuple{_, Tuple{Tuple{Tuple{+f1, Tuple{_, Tuple{+la2, _}}}, Tuple{Tuple{Tuple{+js, Tuple{ej, nw}}, +e}, Tuple{Tuple{Tuple{h2, _}, Tuple{hg, _}}, Tuple{_, wr}}}}, Tuple{Tuple{_, r}, _}}}}:
       +y = N.Prog.layout(g)
       %Equal.sym(H.Spots(), shown2, Ap.app(js, shown), ej) : N.Check.now(g, q, S.Cells{m2, _, ns2, ss2}, w, mo, Some{c})
-      turned(g, q, l, m, m2, shown, js, ns, ns2, ss, ss2, rs, gone, u, w, c, mo, Tu.fine.of(y, m, shown, ns, ss, f1), r, hg, h2, e, nw, c1, c2, fu, wr, Pa.head(ss, ss2, l, y, shown, ns, shown2, ns2, ne, e, last(y, m, shown, ns, ss, f1), la2), h)
+      turned(g, q, l, m, m2, shown, js, ns, ns2, ss, ss2, rs, gone, u, w, c, mo, Tu.fine.of(y, m, shown, ns, ss, f1), r, hg, h2, e, nw, c1, c2, fu, wr, Pa.head(ss, ss2, l, y, shown, ns, shown2, ns2, ne, e, last(y, m, shown, ns, ss, f1), la2), ne, Pa.led(y, shown, ns, ss, last(y, m, shown, ns, ss, f1)), Pa.led(y, shown2, ns2, ss2, la2), h)
 
 def grow(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), cs: S.Cells, cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, st: Re.Step(g, l, rs, ls, gone, cs, cs2, u, w), +q: Ss.Fix, +mo: U32, +c: Ss.Call, +ne: {Nat.is_eq(l, 0n) == False{} : Bool},
   c1: P.Cover(Re.Own.spans(N.Cells.lanes(cs2), l, N.Prog.layout(g)), Ap.app(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g)), gone)), c2: P.Cover(Re.Own.room(N.Cells.lanes(cs2), l, N.Prog.layout(g)), Re.New.places(N.Cells.lanes(cs), l, N.Prog.layout(g), gone)), fu: Ro.Some.words(gone),

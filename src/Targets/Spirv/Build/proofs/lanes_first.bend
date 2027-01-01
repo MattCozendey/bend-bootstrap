@@ -67,7 +67,7 @@ def One(+m: List<&2, Nt.Wd>, +x: S.Space) -> S.Cells:
 # THE LANE of the view v RUNS the program alone: some steps ago it was at the call c, with the memory m. As N.Lane.goes without the words that only many lanes have
 def Solo(+ps: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +c: Ss.Call, +m: List<&2, Nt.Wd>, +s: S.Space, +v: Mm.Buffers) -> Data:
   Hp.Ex(S.Cpu, x => Hp.Ex(S.Cpu, z => Hp.Ex(Mm.Buffers, u => Hp.Ex(Mm.Buffers, w => Hp.Ex(List<&2, Nt.Wd>, k => Hp.Ex(Nat, j => Hp.Ex(N.Halfs(), hs => Hp.Ex(Nt.Wd, a => Hp.Ex(Bool, last =>
-    Gc.And(Gc.And(N.Scan.none(u, two), N.Call.at(n, ms, top, 0n, c, a, x, u, Se.Cells.seen(One(m, s), k, Nil{}), s)), Gc.And(N.Since(j, N.Prog{ps, n, y, top, two, ms}, x, u, z, w, last, hs), Gc.And(Gc.And(S.Cpu.saved(z, v), Gc.And(N.Status.now(w, v), N.Unread(last, w, v))), Gc.And(Gc.And(Se.Lane.held(0n, y, Nil{}, One(m, s), s, k, w, v, two), N.Scan.same(w, v, two)), N.Room.now(k, s, 0n))))))))))))))
+    Gc.And(Gc.And(N.Scan.none(u, two), N.Call.at(n, ms, top, 0n, c, a, x, u, Se.Cells.seen(One(m, s), k, Nil{}), s)), Gc.And(N.Since(j, N.Prog{ps, n, y, top, two, ms}, x, u, z, w, last, hs), Gc.And(Gc.And(S.Cpu.stands(z, v), Gc.And(N.Status.now(w, v), N.Unread(last, w, v))), Gc.And(Gc.And(Se.Lane.held(0n, y, Nil{}, One(m, s), s, k, w, v, two), N.Scan.same(w, v, two)), N.Room.now(k, s, 0n))))))))))))))
 
 # Words that are 0
 # ----------------
@@ -128,7 +128,7 @@ def lanes(k: Nat, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Ss.Call, +m: List<&2,
       Unit{}
     case 1n++p Tuple{(+v, ((+f, (+st, +hv)), +zv)), rest}:
       +two = N.Prog.two(g)
-      ((v, ((f, ((0, (st, {==})), blank(N.Prog.nums(g), v, hv))), Inr{(zero.at(128n, v, two, 47n, zv, {==}), (Inl{zero.at(128n, v, two, 87n, zv, {==})}, (Inl{zero.at(128n, v, two, 104n, zv, {==})}, (Inr{Inl{(zero.at(128n, v, two, 17n, zv, {==}), (zero.at(128n, v, two, 44n, zv, {==}), zero.at(128n, v, two, 45n, zv, {==})))}}, Inr{((0, (zero.at(128n, v, two, 86n, zv, {==}), {==})), ({==}, Inl{K.le.of_zero(p)}))}))))})), lanes(p, g, q, s, c, m, x, bs, rest))
+      ((v, ((f, (st, blank(N.Prog.nums(g), v, hv))), Inr{(zero.at(128n, v, two, 47n, zv, {==}), (Inl{zero.at(128n, v, two, 87n, zv, {==})}, (Inl{zero.at(128n, v, two, 104n, zv, {==})}, (Inr{Inl{(zero.at(128n, v, two, 17n, zv, {==}), (zero.at(128n, v, two, 44n, zv, {==}), zero.at(128n, v, two, 45n, zv, {==})))}}, Inr{((0, (zero.at(128n, v, two, 86n, zv, {==}), {==})), ({==}, Inl{K.le.of_zero(p)}))}))))})), lanes(p, g, q, s, c, m, x, bs, rest))
 
 # The first lane
 # --------------

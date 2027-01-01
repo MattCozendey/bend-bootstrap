@@ -13,6 +13,7 @@ import ../../../Flow/impl.bend as Fl
 import ../../../Flow/spec.bend as Fs
 import ../../../../Shared/shared.bend as Sd
 import ../../../Runtime/impl.bend as Rt
+import ../../../Runtime/proofs/gc_alloc.bend as Gk
 import ../../../Runtime/proofs/gc_spec.bend as Gc
 import ../../../Runtime/proofs/gc_heap.bend as Hp
 import ../../../Runtime/proofs/gc_lin.bend as L
@@ -101,8 +102,8 @@ def keep.state(+l: Ls.Lane(), +m: List<&2, Nt.Wd>, r: Gc.Regs, +g: Hp.Eng, +w: N
 # LEMMA keep.live
 def keep.live(+l: Ls.Lane(), +y: Rt.Layout, +q: Gc.Lim, +max: Nat, r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, live: Ls.Live(l, y, q, max, r, g, new, old), +w: Nt.Wd) -> Ls.Live(l, y, q, max, Hp.Regs.keep(r, w), g, new, old):
   match r live:
-    case Gc.Regs{_, _, _, _, _, _, _, _} Tuple{Tuple{f, Tuple{Tuple{a, Tuple{b, Tuple{c, Tuple{_, d}}}}, o}}, e}:
-      ((f, ((a, (b, (c, ({==}, d)))), o)), e)
+    case Gc.Regs{+a0, +a1, +a2, +a3, +a4, +a5, +a6, +a7} Tuple{Tuple{f, Tuple{Tuple{a, Tuple{b, Tuple{c, Tuple{_, d}}}}, o}}, Tuple{e1, Tuple{e2, Tuple{e3, Tuple{e4, Tuple{e5, +e6}}}}}}:
+      ((f, ((a, (b, (c, ({==}, d)))), o)), (e1, (e2, (e3, (e4, (e5, Gk.bounds.keep(y, q, Gc.Regs{a0, a1, a2, a3, a4, a5, a6, a7}, w, e6)))))))
 
 # The request
 # -----------

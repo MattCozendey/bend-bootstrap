@@ -50,7 +50,7 @@ def Begins(+k: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +o: B.Sa
 
 # the call is here, or some steps ago
 def Came(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +o: B.Says, +m: Nat, +vs: B.Vars(), +cs: Mm.Buffers) -> Type:
-  Sigma<B.Vars(), ws => Sigma<S.Cpu, y => Sigma<Mm.Buffers, cs2 => Sigma<U32, i => Sigma<Nat, n => Gc.And(Goes(g, m, vs, cs, ws, y, cs2, i, n), Gc.And(So.Early.count(cs2), Gc.And({o == B.Says.has{} : B.Says}, B.Placed(y)))) & B.Came(True{}, g, fx, s, y, cs2)>>>>>
+  Sigma<B.Vars(), ws => Sigma<S.Cpu, y => Sigma<Mm.Buffers, cs2 => Sigma<U32, i => Sigma<Nat, n => Gc.And(Goes(g, m, vs, cs, ws, y, cs2, i, n), Gc.And(So.Early.count(cs2), Gc.And({o == B.Says.has{} : B.Says}, S.Placed(y)))) & B.Came(True{}, g, fx, s, y, cs2)>>>>>
 
 def After(+k: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +o: B.Says, +xs: Md.Bytes(), +m: Nat, +vs: B.Vars(), +cs: Mm.Buffers) -> Type:
   Either<Halted(k, d, g, fx, s, o, xs, m, vs, cs), Either<Begins(k, d, g, fx, s, o, xs, m, vs, cs), Came(g, fx, s, o, m, vs, cs)>>
@@ -139,7 +139,7 @@ def turn(m: Nat, +p: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +o
 def At(+p: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +xs: Md.Bytes(), +z: S.Cpu, +u: Mm.Buffers, +q: Nat, +o: B.Says) -> Type:
   So.Early.at(Later(p, d, g, fx, s), d, g, fx, s, xs, z, u, q, o)
 
-def at(o: B.Says, +p: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +xs: Md.Bytes(), +m: Nat, +i: U32, +vs: B.Vars(), +z: S.Cpu, +cs: Mm.Buffers, +le: Gc.Le(1n+U32.to_nat(i), m), +runs: B.Runs(vs, N.Prog.two(g), z, i), +st: S.Control.is(cs, 0, 0), +sz: Sized(cs), c: So.Early.count(cs), pl: B.Placed(z), go: Rest(p, d, g, fx, s, o, xs),
+def at(o: B.Says, +p: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +xs: Md.Bytes(), +m: Nat, +i: U32, +vs: B.Vars(), +z: S.Cpu, +cs: Mm.Buffers, +le: Gc.Le(1n+U32.to_nat(i), m), +runs: B.Runs(vs, N.Prog.two(g), z, i), +st: S.Control.is(cs, 0, 0), +sz: Sized(cs), c: So.Early.count(cs), pl: S.Placed(z), go: Rest(p, d, g, fx, s, o, xs),
   h: At(p, d, g, fx, s, xs, z, cs, 0n, o)) -> After(1n+p, d, g, fx, s, o, xs, m, vs, cs):
   match o go h:
     case B.Says.has{} _ Inl{a}:

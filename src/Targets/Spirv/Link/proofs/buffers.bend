@@ -5,6 +5,7 @@ import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/proofs/writes.bend as W
 import ../../Machine/proofs/host/low.bend as Lo
 import ../../../../Shared/proofs/nums.bend as Nu
+import ../../../../Shared/proofs/kit.bend as K
 
 # Untouched buffers
 # =================
@@ -60,22 +61,39 @@ def Buf.words(buf: Mm.Buffer) -> Tr.Tree<Word(Nu.n32())>:
 def BufWords(m: Mm.Buffers, b: U32) -> Maybe<&2, Tr.Tree<Word(Nu.n32())>>:
   Maybe.map(&2, Mm.Buffer, Tr.Tree<Word(Nu.n32())>, buf => Buf.words(buf), Mm.Buffers.at(m, b))
 
+# the buffer k has the same words, but may have another size
+def SameWords(+m: Mm.Buffers, +m2: Mm.Buffers, +k: U32) -> Data:
+  {BufWords(m2, k) == BufWords(m, k) : Maybe<&2, Tr.Tree<Word(Nu.n32())>>}
+
+# that holds for the buffers 2 and 1
 def SameBuf2(+m: Mm.Buffers, +m2: Mm.Buffers) -> Data:
-  {BufWords(m2, 2) == BufWords(m, 2) : Maybe<&2, Tr.Tree<Word(Nu.n32())>>}
+  K.P2(SameWords(m, m2, 2), SameWords(m, m2, 1))
+
+def same2.bytes(-m: Mm.Buffers, -m2: Mm.Buffers, h: SameBuf2(m, m2)) -> SameWords(m, m2, 2):
+  (a, _) = h
+  a
+
+def same2.cells(-m: Mm.Buffers, -m2: Mm.Buffers, h: SameBuf2(m, m2)) -> SameWords(m, m2, 1):
+  (_, b) = h
+  b
 
 def same2.trans(+m: Mm.Buffers, +m1: Mm.Buffers, +m2: Mm.Buffers,
   h1: SameBuf2(m, m1), h2: SameBuf2(m1, m2)) -> SameBuf2(m, m2):
-  Equal.trans(Maybe<&2, Tr.Tree<Word(Nu.n32())>>, BufWords(m2, 2), BufWords(m1, 2), BufWords(m, 2), h2, h1)
+  (a1, b1) = h1
+  (a2, b2) = h2
+  (Equal.trans(Maybe<&2, Tr.Tree<Word(Nu.n32())>>, BufWords(m2, 2), BufWords(m1, 2), BufWords(m, 2), a2, a1),
+    Equal.trans(Maybe<&2, Tr.Tree<Word(Nu.n32())>>, BufWords(m2, 1), BufWords(m1, 1), BufWords(m, 1), b2, b1))
 
-def same2.of.at(+m: Mm.Buffers, +m2: Mm.Buffers,
-  e: Same(m, m2, 2)) -> SameBuf2(m, m2):
+def words.of.at(+m: Mm.Buffers, +m2: Mm.Buffers, +k: U32, e: Same(m, m2, k)) -> SameWords(m, m2, k):
   Equal.cong(Maybe<&2, Mm.Buffer>, Maybe<&2, Tr.Tree<Word(Nu.n32())>>,
     mb => Maybe.map(&2, Mm.Buffer, Tr.Tree<Word(Nu.n32())>, buf => Buf.words(buf), mb),
-    Mm.Buffers.at(m2, 2), Mm.Buffers.at(m, 2), e)
+    Mm.Buffers.at(m2, k), Mm.Buffers.at(m, k), e)
 
+# a write to the buffer 0
 def same2.put(+m: Mm.Buffers, +b: U32, +j: U32, +l0: U32, +h0: U32, +m2: Mm.Buffers,
-  p: W.Put(m, b, j, l0, h0, m2), +hne: {U32.is_eq(2, b) == False{} : Bool}) -> SameBuf2(m, m2):
-  same2.of.at(m, m2, put(m, b, j, l0, h0, m2, 2, p, hne))
+  +p: W.Put(m, b, j, l0, h0, m2), +zero: {b == 0 : U32}) -> SameBuf2(m, m2):
+  +q = {(%zero : W.Put(m, _, j, l0, h0, m2); p) : W.Put(m, 0, j, l0, h0, m2)}
+  (words.of.at(m, m2, 2, put(m, 0, j, l0, h0, m2, 2, q, {==})), words.of.at(m, m2, 1, put(m, 0, j, l0, h0, m2, 1, q, {==})))
 
-def same2.low(vs: List<&2, Lo.Low>, +m: Mm.Buffers, +m2: Mm.Buffers, l: Lo.Lows(vs, m, m2)) -> SameBuf2(m, m2):
-  same2.of.at(m, m2, low(vs, m, m2, 2, {==}, l))
+def same2.low(+vs: List<&2, Lo.Low>, +m: Mm.Buffers, +m2: Mm.Buffers, +l: Lo.Lows(vs, m, m2)) -> SameBuf2(m, m2):
+  (words.of.at(m, m2, 2, low(vs, m, m2, 2, {==}, l)), words.of.at(m, m2, 1, low(vs, m, m2, 1, {==}, l)))

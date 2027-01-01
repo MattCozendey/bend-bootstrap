@@ -72,25 +72,25 @@ def First(+l: Ls.Lane(), +x: Ss.Fix, +us: Words(), +fs: List<&2, Nt.Fun>, +m: Wo
 def stays(+ps: List<&2, Gc.Spot>, +m: Words()) -> Sh.Stays(ps, m, m):
   (Kp.same.refl(ps, m), {==})
 
-def tight(+l: Ls.Lane(), +y: Rt.Layout, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +us: Words(), +r0: Gc.Regs, +pg: Nat, +z: Gc.Tree, +i: List<&2, Word(8n)>, +fl: Nt.Wd, +few: Ri.Flat(fl, max), +w: Nt.Wd, h: Ss.Here, b: TsN.Begun(Lr.With.deep(l, r0, pg, us), y, No(), max, fl, z, i, h, w)) ->
+def tight(+l: Ls.Lane(), +y: Rt.Layout, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +us: Words(), +r0: Gc.Regs, +pg: Nat, +ak: List<&2, Bool>, +z: Gc.Tree, +i: List<&2, Word(8n)>, +fl: Nt.Wd, +few: Ri.Flat(fl, max), +w: Nt.Wd, h: Ss.Here, b: TsN.Begun(Lr.With.deep(l, r0, pg, us), y, No(), max, fl, ak, z, i, h, w)) ->
   Gc.And(SsQ.Here.tight(Here.now(l, r0, pg, us, h), Ss.Fix{y, No(), max, st, ps}, h), Here.rest(Lr.With(l, r0, pg, us), h)):
   match h b:
-    case Ss.Here{+m, +r, +g, +new, +old} Tuple{Tuple{live, Tuple{fe, rest}}, Tuple{room, _}}:
+    case Ss.Here{+m, +r, +g, +new, +old} Tuple{Tuple{live, Tuple{Tuple{fe, rest}, _}}, Tuple{room, _}}:
       (((live, ((%Equal.sym(Nt.Wd, Nt.Mem.get(m, Nt.Flat.at()), fl, fe) : Ri.Flat(_, max); few), (stays(Ls.ks(l), m), stays(Ls.ts(l), m)))), room), rest)
 
-def opens(+l: Ls.Lane(), +y: Rt.Layout, +fine: Gc.Layout.fine(y), +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +us: Words(), +fs: List<&2, Nt.Fun>, +r0: Gc.Regs, +pg: Nat, +f: Maybe<&2, Fl.Val>, +good: Ss.T(Op.Next.is_good(f)), +i: List<&2, Word(8n)>, +fl: Nt.Wd, +w: Nt.Wd, h: Ss.Here, +p: Nat,
-  live: SsQ.Here.tight(Here.now(l, r0, pg, us, h), Ss.Fix{y, No(), max, st, ps}, h), b: TsN.Begun(Lr.With.deep(l, r0, pg, us), y, No(), max, fl, Op.Next.tree(f), i, h, w)) ->
+def opens(+l: Ls.Lane(), +y: Rt.Layout, +fine: Gc.Layout.fine(y), +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +us: Words(), +fs: List<&2, Nt.Fun>, +r0: Gc.Regs, +pg: Nat, +ak: List<&2, Bool>, +f: Maybe<&2, Fl.Val>, +good: Ss.T(Op.Next.is_good(f)), +i: List<&2, Word(8n)>, +fl: Nt.Wd, +w: Nt.Wd, h: Ss.Here, +p: Nat,
+  live: SsQ.Here.tight(Here.now(l, r0, pg, us, h), Ss.Fix{y, No(), max, st, ps}, h), b: TsN.Begun(Lr.With.deep(l, r0, pg, us), y, No(), max, fl, ak, Op.Next.tree(f), i, h, w)) ->
   Lo.Opens(Here.now(l, r0, pg, us, h), fs, h, Ss.Fix{y, No(), max, st, ps}, f, i, p, Leg.run(p, Ts.Turn.code(), [w], SsQ.Here.state(Here.now(l, r0, pg, us, h), h), fs)):
   match h b:
     case Ss.Here{+m, +r, +g, +new, +old} Tuple{_, Tuple{_, Tuple{hn, Tuple{hw, Tuple{hk, _}}}}}:
       Lo.opens(Now(l, r0, pg, us, m), {==}, fs, f, Ss.Fix{y, No(), max, st, ps}, (fine, Unit{}), p, i, Ss.Here{m, r, g, new, old}, live, good, hn, w, hw, hk)
 
 def first.of(+l: Ls.Lane(), +y: Rt.Layout, +fine: Gc.Layout.fine(y), +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +us: Words(), +fs: List<&2, Nt.Fun>, +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +f: Maybe<&2, Fl.Val>, +good: Ss.T(Op.Next.is_good(f)), +i: List<&2, Word(8n)>, +a: Nat, +fl: Nt.Wd, +few: Ri.Flat(fl, max),
-  s: Bw.Goes(Lr.With.deep(l, r, Hp.Eng.pages(g), us), y, No(), max, fl, Op.Next.tree(f), i, fs, 2n+Len(i), p => Ts.Turn.run(p, a, Len(i), Ow.state(Lr.With(l, r, Hp.Eng.pages(g), us), m, r, g), fs), Tb.Run.code(), Tb.Run.locals(a, Len(i)), Ow.state(Lr.With(l, r, Hp.Eng.pages(g), us), m, r, g))) -> First(l, Ss.Fix{y, No(), max, st, ps}, us, fs, m, r, g, f, i, a):
+  s: Bw.Goes(Lr.With.deep(l, r, Hp.Eng.pages(g), us), y, No(), max, fl, Hp.Eng.oks(g), Op.Next.tree(f), i, fs, 2n+Len(i), p => Ts.Turn.run(p, a, Len(i), Ow.state(Lr.With(l, r, Hp.Eng.pages(g), us), m, r, g), fs), Tb.Run.code(), Tb.Run.locals(a, Len(i)), Ow.state(Lr.With(l, r, Hp.Eng.pages(g), us), m, r, g))) -> First(l, Ss.Fix{y, No(), max, st, ps}, us, fs, m, r, g, f, i, a):
   (+w, (+h, (+b, (goes, (less, pass))))) = s
   +pg = Hp.Eng.pages(g)
-  +t = {tight(l, y, max, st, ps, us, r, pg, Op.Next.tree(f), i, fl, few, w, h, b) : Gc.And(SsQ.Here.tight(Here.now(l, r, pg, us, h), Ss.Fix{y, No(), max, st, ps}, h), Here.rest(Lr.With(l, r, pg, us), h))}
-  (w, (h, (t, (+p => (goes(p), opens(l, y, fine, max, st, ps, us, fs, r, pg, f, good, i, fl, w, h, p, L.fst(SsQ.Here.tight(Here.now(l, r, pg, us, h), Ss.Fix{y, No(), max, st, ps}, h), Here.rest(Lr.With(l, r, pg, us), h), t), b)), (less, pass)))))
+  +t = {tight(l, y, max, st, ps, us, r, pg, Hp.Eng.oks(g), Op.Next.tree(f), i, fl, few, w, h, b) : Gc.And(SsQ.Here.tight(Here.now(l, r, pg, us, h), Ss.Fix{y, No(), max, st, ps}, h), Here.rest(Lr.With(l, r, pg, us), h))}
+  (w, (h, (t, (+p => (goes(p), opens(l, y, fine, max, st, ps, us, fs, r, pg, Hp.Eng.oks(g), f, good, i, fl, w, h, p, L.fst(SsQ.Here.tight(Here.now(l, r, pg, us, h), Ss.Fix{y, No(), max, st, ps}, h), Here.rest(Lr.With(l, r, pg, us), h), t), b)), (less, pass)))))
 
 def flats(-l: Ls.Lane(), -y: Rt.Layout, -max: Nat, -z: Gc.Tree, -i: List<&2, Word(8n)>, -a: Nat, -ws: Words(), -m: Words(), -r: Gc.Regs, -g: Hp.Eng, -new: List<&2, Gc.Spot>, -old: List<&2, Gc.Spot>, h: Dp.Input.is(Ls.at(l, r, Hp.Eng.pages(g)), y, No(), max, z, i, a, Hp.Turned.goes{ws, m, r, g, new, old})) -> Ow.Flats(Ls.own(l), m, max):
   (_, (_, (_, (_, (_, (_, (f, _))))))) = h

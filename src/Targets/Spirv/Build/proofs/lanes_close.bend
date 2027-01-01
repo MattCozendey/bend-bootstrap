@@ -72,7 +72,7 @@ def made.old(+g: N.Prog, +e: U32, +l: S.Yes(U32.is_lt(U32.inc(e), Lim())), +v: M
 
 def piece.old(+g: N.Prog, +e: U32, +l: S.Yes(U32.is_lt(U32.inc(e), Lim())), +q: Nat, cs: S.Cells, +bs: Mm.Buffers, +v: Mm.Buffers, +p: U32, +k: U32, +c: U32, +b: Bool, h: N.Piece.now(g, e, q, cs, bs, v, p, k, c, b)) -> N.Made.before(v, N.Prog.two(g), U32.inc(e)):
   match cs h:
-    case S.Cells{_, _, _, _} Inl{(a, _)}:
+    case S.Cells{_, _, _, _} Inl{((a, _), _)}:
       (U32.inc(e), (a, lt.self(U32.inc(e), l)))
     case S.Cells{_, _, _, _} Inr{(a, _)}:
       made.old(g, e, l, v, a)

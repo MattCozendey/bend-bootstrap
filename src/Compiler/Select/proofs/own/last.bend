@@ -27,6 +27,8 @@ import ../../../Runtime/proofs/gc_lin.bend as L
 import ../../../Runtime/proofs/gc_ensure.bend as En
 import ../../../Runtime/proofs/gc_fits.bend as Ft
 import ../../../Runtime/proofs/gc_reach.bend as Rh
+import ../../../Runtime/proofs/gc_collect.bend as Gl
+import ../../../Runtime/proofs/gc_grow.bend as Go
 import ../../../Runtime/proofs/gc_keep.bend as Kp
 import ../../../Runtime/proofs/gc_mem.bend as M
 import ../../../Runtime/proofs/gc_sim.bend as Sm
@@ -117,12 +119,12 @@ def deep(+l: Lane()) -> Dp.Deep():
 # The heap
 # --------
 
-# the memory ends where its pages do, and it stays before ens
-def Ending(+l: Lane(), +max: Nat, +r: Sp.Regs, +g: Hp.Eng) -> Data:
-  Sp.And({Sp.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, Sp.And(En.Engine(g), Sp.Le(Nat.mul(max, Nt.Page.words()), ens(l))))
+# the memory ends where its pages do, it stays before ens and has the first pages, and the engine and the registers are of lq
+def Ending(+l: Lane(), +y: Rt.Layout, +lq: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.Eng) -> Data:
+  Sp.And({Sp.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, Sp.And(En.Engine(g), Sp.And(Sp.Le(Nat.mul(max, Nt.Page.words()), ens(l)), Sp.And(Sp.Lim.grants(y, lq, Hp.Eng.max(g), Hp.Eng.oks(g)), Sp.And(Sp.Le(Rt.Layout.pages(y), Hp.Eng.pages(g)), Sp.Lim.bounds(y, lq, r))))))
 
 def Live(+l: Lane(), +y: Rt.Layout, +lq: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>) -> Data:
-  Sp.And(Ow.Live(at(l, r, Hp.Eng.pages(g)), y, lq, max, r, g, new, old), Ending(l, max, r, g))
+  Sp.And(Ow.Live(at(l, r, Hp.Eng.pages(g)), y, lq, max, r, g, new, old), Ending(l, y, lq, max, r, g))
 
 def Here.live(+l: Lane(), x: Ss.Fix, h: Ss.Here) -> Data:
   match x h:
@@ -178,7 +180,7 @@ def block(-l: Lane(), -y: Rt.Layout, -lq: Sp.Lim, -max: Nat, -r: Sp.Regs, -g: Hp
   (v, _) = live
   v
 
-def ending(-l: Lane(), -y: Rt.Layout, -lq: Sp.Lim, -max: Nat, -r: Sp.Regs, -g: Hp.Eng, -new: List<&2, Sp.Spot>, -old: List<&2, Sp.Spot>, live: Live(l, y, lq, max, r, g, new, old)) -> Ending(l, max, r, g):
+def ending(-l: Lane(), -y: Rt.Layout, -lq: Sp.Lim, -max: Nat, -r: Sp.Regs, -g: Hp.Eng, -new: List<&2, Sp.Spot>, -old: List<&2, Sp.Spot>, live: Live(l, y, lq, max, r, g, new, old)) -> Ending(l, y, lq, max, r, g):
   (_, e) = live
   e
 
@@ -349,7 +351,19 @@ def engine(-l: Lane(), -y: Rt.Layout, -lq: Sp.Lim, -max: Nat, -r: Sp.Regs, -g: H
   e
 
 def within(-l: Lane(), -y: Rt.Layout, -lq: Sp.Lim, -max: Nat, -r: Sp.Regs, -g: Hp.Eng, -new: List<&2, Sp.Spot>, -old: List<&2, Sp.Spot>, live: Live(l, y, lq, max, r, g, new, old)) -> Sp.Le(Nat.mul(max, Nt.Page.words()), ens(l)):
-  (_, (_, (_, e))) = live
+  (_, (_, (_, (e, _)))) = live
+  e
+
+def granted(-l: Lane(), -y: Rt.Layout, -lq: Sp.Lim, -max: Nat, -r: Sp.Regs, -g: Hp.Eng, -new: List<&2, Sp.Spot>, -old: List<&2, Sp.Spot>, live: Live(l, y, lq, max, r, g, new, old)) -> Sp.Lim.grants(y, lq, Hp.Eng.max(g), Hp.Eng.oks(g)):
+  (_, (_, (_, (_, (e, _))))) = live
+  e
+
+def firsts(-l: Lane(), -y: Rt.Layout, -lq: Sp.Lim, -max: Nat, -r: Sp.Regs, -g: Hp.Eng, -new: List<&2, Sp.Spot>, -old: List<&2, Sp.Spot>, live: Live(l, y, lq, max, r, g, new, old)) -> Sp.Le(Rt.Layout.pages(y), Hp.Eng.pages(g)):
+  (_, (_, (_, (_, (_, (e, _)))))) = live
+  e
+
+def bounds(-l: Lane(), -y: Rt.Layout, -lq: Sp.Lim, -max: Nat, -r: Sp.Regs, -g: Hp.Eng, -new: List<&2, Sp.Spot>, -old: List<&2, Sp.Spot>, live: Live(l, y, lq, max, r, g, new, old)) -> Sp.Lim.bounds(y, lq, r):
+  (_, (_, (_, (_, (_, (_, e)))))) = live
   e
 
 def eng.most(g: Hp.Eng, e: En.Engine(g)) -> Sp.And(Sp.Le(Hp.Eng.pages(g), Hp.Eng.max(g)), Sp.Le(Hp.Eng.max(g), U32.to_nat(Sp.Pages.most()))):
@@ -436,13 +450,49 @@ def ended.live(+l: Lane(), +y: Rt.Layout, +lq: Sp.Lim, +max: Nat, +r: Sp.Regs, +
     (((lane.apart(l, y, lq, max, r, g, new, old, live), ((%Equal.sym(Nat, Sp.Regs.end(r2), Nat.mul(Hp.Eng.pages(h), Nt.Page.words()), e2) : Sp.Le(_, ens(l)); K.le.trans(Nat.mul(Hp.Eng.pages(h), Nt.Page.words()), Nat.mul(max, Nt.Page.words()), ens(l), end.top(y, lq, max, h, mx, en), wi)),
         (%Equal.sym(Nat, Sp.Regs.end(r2), Nat.mul(Hp.Eng.pages(h), Nt.Page.words()), e2) : Sp.Le(_, Ow.Top(h)); K.le.refl(Ow.Top(h))))),
       (shown.up(l, g, h, grown.pages(g, h, gr), lane.shown(l, y, lq, max, r, g, new, old, live)), (Ow.reach.of(h, en), (ended.at(r, end), mx)))), (lane.other(l, y, lq, max, r, g, new, old, live), {==}))),
-    (e2, (en, wi)))
+    (e2, (en, (wi, (Gl.grants.later(y, lq, g, h, gr, granted(l, y, lq, max, r, g, new, old, live)), (K.le.trans(Rt.Layout.pages(y), Hp.Eng.pages(g), Hp.Eng.pages(h), firsts(l, y, lq, max, r, g, new, old, live), grown.pages(g, h, gr)), Go.bounds.ended(y, lq, r, end, up, bounds(l, y, lq, max, r, g, new, old, live))))))))
 
 # LEMMA: the memory reaches past the bottom frame
 def end.low(+l: Lane(), +y: Rt.Layout, +fine: Sp.Layout.fine(y), +lq: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +live: Live(l, y, lq, max, r, g, new, old)) -> Sp.Le(4n, Sp.Regs.end(r)):
   %Equal.sym(Nat, Sp.Regs.end(r), Ow.Top(g), end.is(l, y, lq, max, r, g, new, old, live)) : Sp.Le(4n, _)
   L.fst(Sp.Le(4n, Ow.Top(g)), Sp.Le(Hp.Regs.most(y, r), Ow.Top(g)), Ow.top.of(at(l, r, Hp.Eng.pages(g)), y, fine, lq, max, r, g, new, old, block(l, y, lq, max, r, g, new, old, live)))
 
-# there is no memory for the bytes: nothing is known of it then. This may be for any lane
-def Full(+r: Nt.Res) -> Data:
-  Hp.Ex(Nt.State, s => {r == Nt.Res.ret{Nt.Status.memory(), s} : Nt.Res})
+# there is no memory for the bytes: nothing is known of it then. This may be for any lane whose memory is not counted
+def Full(+lq: Sp.Lim, +r: Nt.Res) -> Data:
+  Sp.And(Hp.Ex(Nt.State, s => {r == Nt.Res.ret{Nt.Status.memory(), s} : Nt.Res}), {Hp.Lim.is_none(lq) == True{} : Bool})
+
+# where memory is counted, there is room for n words from the address a on, with a grow to spare
+def Need.of(+y: Rt.Layout, lq: Sp.Lim, +max: Nat, +a: Nat, +n: Nat) -> Data:
+  match lq:
+    case Sp.Lim.none{}:
+      Unit
+    case Sp.Lim.most{_, _}:
+      Sp.Le(Nat.add(Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), Nat.add(n, a)), Nat.mul(max, Nt.Page.words()))
+
+def Need(x: Ss.Fix, +a: Nat, +n: Nat) -> Data:
+  match x:
+    case Ss.Fix{+y, +lq, +max, _, _}:
+      Need.of(y, lq, max, a, n)
+
+def need.less.of(+y: Rt.Layout, lq: Sp.Lim, +max: Nat, +a: Nat, +n: Nat, +k: Nat, +le: Sp.Le(k, n), need: Need.of(y, lq, max, a, n)) -> Need.of(y, lq, max, a, k):
+  match lq need:
+    case Sp.Lim.none{} _:
+      Unit{}
+    case Sp.Lim.most{_, _} +h:
+      +pw = Nat.mul(Rt.Layout.grow(y), Nt.Page.words())
+      K.le.trans(Nat.add(pw, Nat.add(k, a)), Nat.add(pw, Nat.add(n, a)), Nat.mul(max, Nt.Page.words()), K.le.mono(pw, Nat.add(k, a), Nat.add(n, a), L.le.right(k, n, a, le)), h)
+
+def need.less(x: Ss.Fix, +a: Nat, +n: Nat, +k: Nat, +le: Sp.Le(k, n), need: Need(x, a, n)) -> Need(x, a, k):
+  match x need:
+    case Ss.Fix{+y, +lq, +max, _, _} h:
+      need.less.of(y, lq, max, a, n, k, le, h)
+
+# the room for a grow to the end e
+def need.room(+y: Rt.Layout, lq: Sp.Lim, +max: Nat, +a: Nat, +n: Nat, +e: Nat, +le: Sp.Le(e, Nat.add(n, a)), need: Need.of(y, lq, max, a, n)) ->
+  Sp.Alt({Hp.Lim.is_none(lq) == True{} : Bool}, Sp.Le(Nat.add(Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), e), Nat.mul(max, Nt.Page.words()))):
+  match lq need:
+    case Sp.Lim.none{} _:
+      Inl{{==}}
+    case Sp.Lim.most{_, _} +h:
+      +pw = Nat.mul(Rt.Layout.grow(y), Nt.Page.words())
+      Inr{K.le.trans(Nat.add(pw, e), Nat.add(pw, Nat.add(n, a)), Nat.mul(max, Nt.Page.words()), K.le.mono(pw, e, Nat.add(n, a), le), h)}

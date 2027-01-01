@@ -58,12 +58,12 @@ def start(+bp: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms
   +es: Rs.Ones(), +b: Bool, +q: Bool, +g: Bool, +t: Bool, +m: Bool, +b3: Bool, +b0: Bool, +hp: Nat, +tp: U32, +st: U32, +lm: U32, +nb: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +ripe: U32, +ent: U32, +join: U32, +spec: U32, +fc: U32, +ready: U32, +cs: St.Stores(), +bs: Mm.Buffers,
   +k: Rl.Links(Sl.Slice.links(two)), +ct: Gc.Le(Rl.Count(es), 8n), +tc: St.There(cs, bs), +t0: St.There(Sr.Words(es, b, q, g, t, m, b3, b0, Gr.U(Sl.Slice.links(two)), hp, tp, st, lm, nb, cs), bs),
   +t1: St.There(Sv.Writes(Sl.Slice.links(two), pc, fp, alt, sp, acc, ripe, ent, join, spec, fc, ready, Sr.Words(es, b, q, g, t, m, b3, b0, Gr.U(Sl.Slice.links(two)), hp, tp, st, lm, nb, cs)), bs), h: N.Scan.none(St.After(cs, bs), two),
-  call: N.Call.at(n, ms, top, l, e, w, S.Cpu{pc, fp, alt, sp, acc}, St.After(Sr.Words(es, b, q, g, t, m, b3, b0, Gr.U(Sl.Slice.links(two)), hp, tp, st, lm, nb, cs), bs), S.Cells{mm, shown2, notes2, ss2}, s2),
+  call: N.Call.at(n, ms, top, l, e, w, S.Cpu{pc, fp, alt, sp, acc}, St.After(Sr.Words(es, b, q, g, t, m, b3, b0, Gr.U(Sl.Slice.links(two)), hp, tp, st, lm, nb, cs), bs), S.Cells{mm, shown2, notes2, ss2}, s2), pl: S.Placed(S.Cpu{pc, fp, alt, sp, acc}),
   noted: N.Noted.fine(zs, e, N.Entries.deep(fs, S.Own.depth(own))),
   words: N.Task.words(own, e, w, fs, zs, Nil{}, St.After(Sv.Writes(Sl.Slice.links(two), pc, fp, alt, sp, acc, ripe, ent, join, spec, fc, ready, Sr.Words(es, b, q, g, t, m, b3, b0, Gr.U(Sl.Slice.links(two)), hp, tp, st, lm, nb, cs)), bs), two, S.Cells{mm, shown2, notes2, ss2}, s2)) ->
   Nc.At.start(N.Prog{bp, n, y, top, two, ms}, l, own, e, fs, zs, S.Cells{mm, shown2, notes2, ss2}, s2, mm, shown2, w, S.Cpu{pc, fp, alt, sp, acc}, St.After(Sr.Words(es, b, q, g, t, m, b3, b0, Gr.U(Sl.Slice.links(two)), hp, tp, st, lm, nb, cs), bs),
     St.After(Sv.Writes(Sl.Slice.links(two), pc, fp, alt, sp, acc, ripe, ent, join, spec, fc, ready, Sr.Words(es, b, q, g, t, m, b3, b0, Gr.U(Sl.Slice.links(two)), hp, tp, st, lm, nb, cs)), bs)):
   +lk = Sl.Slice.links(two)
   +ds = Sr.Words(es, b, q, g, t, m, b3, b0, Gr.U(lk), hp, tp, st, lm, nb, cs)
-  ((scan(es, b, q, g, t, m, b3, b0, two, hp, tp, st, lm, nb, cs, bs, k, ct, t0, tc, h), (Sv.cpu(lk, pc, fp, alt, sp, acc, ripe, ent, join, spec, fc, ready, ds, bs, k, t1), Sv.sees(two, pc, fp, alt, sp, acc, ripe, ent, join, spec, fc, ready, ds, bs, k, t0, t1))),
+  ((scan(es, b, q, g, t, m, b3, b0, two, hp, tp, st, lm, nb, cs, bs, k, ct, t0, tc, h), ((Sv.cpu(lk, pc, fp, alt, sp, acc, ripe, ent, join, spec, fc, ready, ds, bs, k, t1), pl), Sv.sees(two, pc, fp, alt, sp, acc, ripe, ent, join, spec, fc, ready, ds, bs, k, t0, t1))),
     (call, ((Gk.more.refl(shown2), Gk.same.refl(Con{Se.Bottom(), shown2}, mm)), (noted, words))))

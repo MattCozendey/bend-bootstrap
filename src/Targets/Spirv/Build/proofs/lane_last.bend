@@ -83,18 +83,18 @@ def past.free(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +p: R.Places, r: Gc.Regs,
 # -------
 
 def side.ends(-y: Rt.Layout, +max: Nat, -q: R.Places, -us: Words(), -ks: Spots(), -w: Nat, -x: Nat, -m: Words(), -r: Gc.Regs, +g: Hp.Eng, -new: Spots(), -old: Spots(), -zs: Gc.Tree, side: He.Side(y, max, q, us, ks, w, x, None{}, m, r, g, new, old, zs)) ->
-  Gc.And({Gc.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, Gc.And(En.Engine(g), Gc.Le(Nat.mul(max, Nt.Page.words()), Lg.Most(g)))):
-  (_, (_, (_, ((+end, (+eng, _)), (_, (+em, _)))))) = side
-  (end, (eng, (%em : Gc.Le(Nat.mul(_, Nt.Page.words()), Lg.Most(g)); K.le.refl(Lg.Most(g)))))
+  Gc.And({Gc.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, Gc.And(En.Engine(g), Gc.And(Gc.Le(Nat.mul(max, Nt.Page.words()), Lg.Most(g)), Gc.And(Unit, Gc.And(Gc.Le(Rt.Layout.pages(y), Hp.Eng.pages(g)), Unit))))):
+  (_, (_, (_, ((+end, (+eng, +le)), (_, (+em, _)))))) = side
+  (end, (eng, ((%em : Gc.Le(Nat.mul(_, Nt.Page.words()), Lg.Most(g)); K.le.refl(Lg.Most(g))), (Unit{}, (le, Unit{})))))
 
 def live.of(-A: Data, -B: Data, -C: Data, a: Gc.And(A, C), b: B) -> Gc.And(Gc.And(A, B), C):
   (x, z) = a
   ((x, b), z)
 
 def live(+y: Rt.Layout, +max: Nat, +q: R.Places, +us: Words(), +ks: Spots(), +w: Nat, +x: Nat, +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +zs: Gc.Tree, +low: Gc.Le(Nu.n24(), w), +st: Gc.Le(Nat.add(Rl.Watch.back(), w), Lm.Start(q)), +pa: Dp.Past(ks), +side: He.Side(y, max, q, us, ks, w, x, None{}, m, r, g, new, old, zs)) ->
-  Ls.Here.live(Lane(q, ks, w, m, g, low, st, pa), Lr.Bare(y, max), Ss.Here{m, r, g, new, old}):
+  Ls.Here.live(Lane(q, ks, w, m, g, low, st, pa), Lr.Bare(No(), y, max), Ss.Here{m, r, g, new, old}):
   +l = Lane(q, ks, w, m, g, low, st, pa)
-  live.of(Ow.Live(Ls.at(l, r, Hp.Eng.pages(g)), y, No(), max, r, g, new, old), Ls.Ending(l, max, r, g), Ow.Flats(Ls.own(l), m, max), He.into(y, max, q, us, ks, w, x, None{}, m, r, g, new, old, zs, Nil{}, Nil{}, 0n, Ts.Turn.frame(), side), side.ends(y, max, q, us, ks, w, x, m, r, g, new, old, zs, side))
+  live.of(Ow.Live(Ls.at(l, r, Hp.Eng.pages(g)), y, No(), max, r, g, new, old), Ls.Ending(l, y, No(), max, r, g), Ow.Flats(Ls.own(l), m, max), He.into(y, max, q, us, ks, w, x, None{}, m, r, g, new, old, zs, Nil{}, Nil{}, 0n, Ts.Turn.frame(), side), side.ends(y, max, q, us, ks, w, x, m, r, g, new, old, zs, side))
 
 def fits(-y: Rt.Layout, -max: Nat, -q: R.Places, -us: Words(), -ks: Spots(), -w: Nat, -x: Nat, -m: Words(), -r: Gc.Regs, -g: Hp.Eng, -new: Spots(), -old: Spots(), -zs: Gc.Tree, side: He.Side(y, max, q, us, ks, w, x, None{}, m, r, g, new, old, zs)) ->
   Gc.And(Lc.Fits(y, q, r, new, old), Gc.Regs.room(r, 0n)):
@@ -110,12 +110,12 @@ def shown(+g: Hp.Eng, -y: Rt.Layout, -max: Nat, -q: R.Places, -us: Words(), +ks:
   (_, (_, (_, (_, ((_, wi), _))))) = side
   past(ks, Nat.mul(He.Pages(None{}, g), Nt.Page.words()), wi)
 
-def frame(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +max: Nat, +l: Ls.Lane(), +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +be: Rv.Before(y, Ls.q(l)), h: Gc.And(Lc.Fits(y, Ls.q(l), r, new, old), Gc.Regs.room(r, 0n))) -> DlN.Frame(l, Lr.Bare(y, max), Ss.Here{m, r, g, new, old}, Ls.Free(l, r, y), None{}):
+def frame(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +max: Nat, +l: Ls.Lane(), +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +be: Rv.Before(y, Ls.q(l)), h: Gc.And(Lc.Fits(y, Ls.q(l), r, new, old), Gc.Regs.room(r, 0n))) -> DlN.Frame(l, Lr.Bare(No(), y, max), Ss.Here{m, r, g, new, old}, Ls.Free(l, r, y), None{}):
   (fit, +room) = h
   (De.spare.here(y, fine, r, room), (past.free(y, fine, Ls.q(l), r, new, old, be, fit, room), ({==}, Unit{})))
 
 def Ended(+y: Rt.Layout, +max: Nat, +q: R.Places, +us: Words(), +ks: Spots(), +w: Nat, +m: Words(), +g: Hp.Eng, +v: Fl.Val, +n: Nat, +low: Gc.Le(Nu.n24(), w), +r0: Nt.Res) -> Data:
-  Hp.Ex(Gc.Le(Nat.add(Rl.Watch.back(), w), Lm.Start(q)), st => Hp.Ex(Dp.Past(ks), pa => Lr.Ends(Lane(q, ks, w, m, g, low, st, pa), y, max, v, n, us, r0)))
+  Hp.Ex(Gc.Le(Nat.add(Rl.Watch.back(), w), Lm.Start(q)), st => Hp.Ex(Dp.Past(ks), pa => Lr.Ends(No(), Lane(q, ks, w, m, g, low, st, pa), y, max, v, n, us, r0)))
 
 def ends.of(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +wide: Rv.Wide(y), +max: Nat, +q: R.Places, +us: Words(), +ks: Spots(), +w: Nat, +x: Nat, +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +zs: Gc.Tree, +low: Gc.Le(Nu.n24(), w), +side: He.Side(y, max, q, us, ks, w, x, None{}, m, r, g, new, old, zs),
   +fs: List<&2, Nt.Fun>, +linked: Gc.Funs.in(W.Funs(y), fs), +n: Nat, +v: Fl.Val, +good: Ss.T(Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{})), +pl: Gc.And(R.Placed(us, q), Gc.And(Gc.Le(Nat.add(Rl.Watch.back(), w), Lm.Start(q)), Rv.Before(y, q))), +pa: Dp.Past(ks), ws: Words(), h: Bl.Sees.each(Re.Pair.trees(Re.Tree.of(v), Re.Frames.tree(Nil{})), m, new, old, ks, ws)) ->
@@ -129,8 +129,8 @@ def ends.of(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +wide: Rv.Wide(y), +max: Na
       match e:
     case Tuple{+pq, Tuple{+st, +be}} Con{+u, Con{+v0, Nil{}}} Tuple{+a, _}:
       +l = Lane(q, ks, w, m, g, low, st, pa)
-      (st, (pa, Lr.ends(l, y, fine, wide, max, us, pq, fs, linked, n, v, good, m, r, g, new, old, live(y, max, q, us, ks, w, x, m, r, g, new, old, zs, low, st, pa, side), Ls.Free(l, r, y),
-        frame(y, fine, max, l, m, r, g, new, old, be, fits(y, max, q, us, ks, w, x, m, r, g, new, old, zs, side)), u, v0, Fm.marked(Re.Tree.of(v), m, new, old, ks, 0n, Ts.Turn.frame(), u, Fr.free(v, False{}), a))))
+      (st, (pa, Lr.ends(No(), l, y, fine, wide, max, us, pq, fs, linked, n, v, good, m, r, g, new, old, live(y, max, q, us, ks, w, x, m, r, g, new, old, zs, low, st, pa, side), Ls.Free(l, r, y),
+        frame(y, fine, max, l, m, r, g, new, old, be, fits(y, max, q, us, ks, w, x, m, r, g, new, old, zs, side)), u, v0, Fm.marked(Re.Tree.of(v), m, new, old, ks, 0n, Ts.Turn.frame(), u, Fr.free(v, False{}), a), Unit{})))
 
 # FACT ends
 def ends(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +wide: Rv.Wide(y), +max: Nat, +q: R.Places, +us: Words(), +ks: Spots(), +w: Nat, +x: Nat, +m: Words(), +r: Gc.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +zs: Gc.Tree, +low: Gc.Le(Nu.n24(), w), +side: He.Side(y, max, q, us, ks, w, x, None{}, m, r, g, new, old, zs),

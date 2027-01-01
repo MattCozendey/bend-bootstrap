@@ -132,14 +132,14 @@ def turn.of(t: Fs.Turn, +T: Begin, +l: Ls.Lane(), +x: Ss.Fix, +us: Words(), +r0:
       Empty.absurd(Turn(T, l, x, us, Fs.Turn.more{}), h0)
 
 def goal.of(+T: Begin, +l: Ls.Lane(), +y: Rt.Layout, +max: Nat, +us: Words(), +v: Fl.Val, +n: Nat, +enough: Gc.Le(Ds.Done.steps(max, v), n), +r0: Nt.Res, +r: Nt.Res, +e: {r0 == R.Res.wide(r, us) : Nt.Res}, go: (@+w: Nt.Wd -> @+s: Nt.State -> {r0 == Nt.Res.ret{w, s} : Nt.Res} -> Last(T, w, s)),
-  h: DeN.Goal(l, Lr.Bare(y, max), v, n, r)) -> Ended(T, l, Lr.Bare(y, max), us, v):
+  h: DeN.Goal(l, Lr.Bare(Gc.Lim.none{}, y, max), v, n, r)) -> Ended(T, l, Lr.Bare(Gc.Lim.none{}, y, max), us, v):
   match h:
     case Inl{Tuple{_, lt}}:
-      Se.no.both(Ended(T, l, Lr.Bare(y, max), us, v), n, Ds.Done.steps(max, v), K.lt.le(n, Ds.Done.steps(max, v), lt), enough)
-    case Inr{Inl{Tuple{+s, +a}}}:
+      Se.no.both(Ended(T, l, Lr.Bare(Gc.Lim.none{}, y, max), us, v), n, Ds.Done.steps(max, v), K.lt.le(n, Ds.Done.steps(max, v), lt), enough)
+    case Inr{Inl{Tuple{Tuple{+s, +a}, _}}}:
       Inl{(R.State.wide(s, us), go(Nt.Status.memory())(R.State.wide(s, us))((%a : {r0 == R.Res.wide(_, us) : Nt.Res}; e)))}
     case Inr{Inr{t}}:
-      Inr{turn.of(Fs.Val.turn(v), T, l, Lr.Bare(y, max), us, r0, r, e, go, t)}
+      Inr{turn.of(Fs.Val.turn(v), T, l, Lr.Bare(Gc.Lim.none{}, y, max), us, r0, r, e, go, t)}
 
 # the engine of Native with the answers oks
 def Eng(+pg: Nat, +max: Nat, +oks: List<&2, Bool>) -> Hp.Eng:
@@ -162,14 +162,14 @@ def fn.code(+n: Nat, +f: Nt.Fn, +ws: Words(), +c: Nt.Ins, +s: Nt.State, +fs: Lis
   {==}
 
 def ended.of(+T: Begin, +y: Rt.Layout, +max: Nat, +q: R.Places, +us: Words(), +ks: He.Spots(), +w: Nat, +m: Words(), +g: Hp.Eng, +v: Fl.Val, +n: Nat, +low: Gc.Le(Nu.n24(), w), +enough: Gc.Le(Ds.Done.steps(max, v), n), +r0: Nt.Res, go: (@+w1: Nt.Wd -> @+s: Nt.State -> {r0 == Nt.Res.ret{w1, s} : Nt.Res} -> Last(T, w1, s)),
-  h: La.Ended(y, max, q, us, ks, w, m, g, v, n, low, r0)) -> Hp.Ex(Ls.Lane(), l => Gc.And({Ls.rec(l) == La.Rec(q, ks, w, m, g) : Ls.Rec}, Ended(T, l, Lr.Bare(y, max), us, v))):
+  h: La.Ended(y, max, q, us, ks, w, m, g, v, n, low, r0)) -> Hp.Ex(Ls.Lane(), l => Gc.And({Ls.rec(l) == La.Rec(q, ks, w, m, g) : Ls.Rec}, Ended(T, l, Lr.Bare(Gc.Lim.none{}, y, max), us, v))):
   (+st, (+pa, (+r, (+e, goal)))) = h
   +l = La.Lane(q, ks, w, m, g, low, st, pa)
   (l, ({==}, goal.of(T, l, y, max, us, v, n, enough, r0, r, e, go, goal)))
 
 # what the machine does, with answers oks that fit to those of the host
 def Out(+T: Begin, +y: Rt.Layout, +max: Nat, +q: R.Places, +us: Words(), +ks: He.Spots(), +w: Nat, +m: Words(), +pg: Nat, +v: Fl.Val) -> Data:
-  Hp.Ex(List<&2, Bool>, oks => Gc.And(Fits(T, oks), Hp.Ex(Ls.Lane(), l => Gc.And({Ls.rec(l) == La.Rec(q, ks, w, m, Eng(pg, max, oks)) : Ls.Rec}, Ended(T, l, Lr.Bare(y, max), us, v)))))
+  Hp.Ex(List<&2, Bool>, oks => Gc.And(Fits(T, oks), Hp.Ex(Ls.Lane(), l => Gc.And({Ls.rec(l) == La.Rec(q, ks, w, m, Eng(pg, max, oks)) : Ls.Rec}, Ended(T, l, Lr.Bare(Gc.Lim.none{}, y, max), us, v)))))
 
 def out.of(+T: Begin, +y: Rt.Layout, +fine: Gc.Layout.fine(y), +wide: Rv.Wide(y), +max: Nat, +em: {max == Md.Max(I.Env.most(Begin.ev(T))) : Nat}, +q: R.Places, +us: Words(), +ks: He.Spots(), +w: Nat, +x: Nat, +m: Words(), +r: Gc.Regs, +pg: Nat, +new: He.Spots(), +old: He.Spots(), +zs: Gc.Tree,
   +low: Gc.Le(Nu.n24(), w), +side: Side(y, max, q, us, ks, w, x, m, r, pg, Nil{}, new, old, zs), +linked: Gc.Funs.in(W.Funs(y), I.Env.fs(Begin.ev(T))), +n: Nat, +v: Fl.Val, +enough: Gc.Le(Ds.Done.steps(max, v), n), +good: Ss.T(Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{})), +ws: Words(),

@@ -204,7 +204,7 @@ def Roads(k: Nat, +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step) -> B.Later
 
 # one step more before P
 def Ahead(-P: B.Later(), +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +keep: Bool, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers) -> Type:
-  B.Placed(z) & (@+u: Mm.Buffers -> B.Near(keep, N.Prog.two(g), v, u) -> B.Road.at(P, d, g, fx, s, xs, z, u, B.Status(u), o))
+  S.Placed(z) & (@+u: Mm.Buffers -> B.Near(keep, N.Prog.two(g), v, u) -> B.Road.at(P, d, g, fx, s, xs, z, u, B.Status(u), o))
 
 def ahead.at(-P: B.Later(), -Q: B.Later(), c: Carry(P, Q), +d: B.Driver, +g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, +keep: Bool, +o: B.Says, +xs: Md.Bytes(), +z: S.Cpu, +v: Mm.Buffers, h: Ahead(P, d, g, fx, s, keep, o, xs, z, v)) -> Ahead(Q, d, g, fx, s, keep, o, xs, z, v):
   (placed, goes) = h

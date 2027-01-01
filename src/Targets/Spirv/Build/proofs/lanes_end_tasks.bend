@@ -78,7 +78,7 @@ def runs(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +w: Nat, +l: Nat
       Empty.absurd(Fine(z, S.Entries.open(es)), a)
     case None{} _ _ Inr{Inl{a}}:
       Empty.absurd(Fine(z, S.Entries.open(es)), a)
-    case Some{S.Own{_, _, _}} _ _ Inr{Inl{Tuple{Tuple{a, _}, _}}}:
+    case Some{S.Own{_, _, _}} _ _ Inr{Inl{Tuple{Tuple{Tuple{a, _}, _}, _}}}:
       not.due(Fine(z, S.Entries.open(es)), l, a)
     case _ _ _ Inr{Inr{Inl{a}}}:
       Empty.absurd(Fine(z, S.Entries.open(es)), a)
@@ -166,7 +166,7 @@ def rest.tells(+z: Sh.Sees, +ts: Sh.Tasks(), +l: Nat, +v: Mm.Buffers, +two: Nat,
   (Sh.gives.none(z, v, two, S.Tasks.offers(ts, l), h, no), Inr{(%Equal.sym(Bool, S.Nats.has(S.Tasks.lanes(ts), l), False{}, n) : {Bool.not(_) == True{} : Bool}; {==})})
 
 # a free lane, and one that is gone
-def free.none(+two: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +notes: Id.Spots(), +wants: Le.Ids(), +said: Le.Ids(), h: N.Lane.free(two, v, bs, notes, wants, said)) -> N.Offers.none(two, v):
+def free.none(+two: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +notes: Id.Spots(), +owns: Le.Ids(), +wants: Le.Ids(), +said: Le.Ids(), h: N.Lane.free(two, v, bs, notes, owns, wants, said)) -> N.Offers.none(two, v):
   match h:
     case Inl{Tuple{_, Tuple{+a, +b}}}:
       Sh.none.of(0n, v, two, {==}, a, b)
