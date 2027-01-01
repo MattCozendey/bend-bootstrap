@@ -234,3 +234,12 @@ def rest(+two: Nat, +top: Nat, +h: Ej.Top(two, top), +f: {Nu.fits(Nm.n30(), Nat.
 def pass(+two: Nat, +top: Nat, +u1: Mm.Buffers, +u: Mm.Buffers, +y: Mm.Buffers, +s: S.Space, +sz: Eb0.Sized(u1, two), +h: Ej.Top(two, top), a: J.Writes(u1, u, E.Rest.links(two, top), [J.Root(s, 0n), U32.inc(J.Root(s, 0n))]), b: J.Writes(u, y, Nil{}, J.Top.words(s)), c: Md.Clear(u1)) -> Md.Clear(y):
   (+f, _) = sz
   writes(u, y, Nil{}, J.Top.words(s), Unit{}, b, writes(u1, u, E.Rest.links(two, top), [J.Root(s, 0n), U32.inc(J.Root(s, 0n))], rest(two, top, h, f), a, c))
+
+# the same, from the clause of the state (Fc.Helper)
+def of(+v: Mm.Buffers, c: Fc.Clear(v)) -> Md.Clear(v):
+  (a, (b, (d, (k2, (k3, (k4, (k5, (k6, (k7, (k8, k9)))))))))) = c
+  (a, ((b, d), (((k2, k3), (k4, k5)), ((k6, k7), (k8, k9)))))
+
+def back(+v: Mm.Buffers, c: Md.Clear(v)) -> Fc.Clear(v):
+  (a, ((b, d), (((k2, k3), (k4, k5)), ((k6, k7), (k8, k9))))) = c
+  (a, (b, (d, (k2, (k3, (k4, (k5, (k6, (k7, (k8, k9))))))))))

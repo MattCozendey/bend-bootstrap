@@ -55,10 +55,10 @@ def raw(+l: Nat, +two: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +p: Nat, +lt: {Nat.i
       +j = {U32.add(Ko.Start(l, two), Gr.U(p)) : U32}
       K.trans3(Mu(), Me.Read(w, 0, j), Me.Read(x, 0, Gr.U(p)), Me.Read(v, 0, Gr.U(p)), Me.Read(u, 0, j), Equal.sym(Mu(), Me.Read(x, 0, Gr.U(p)), Me.Read(w, 0, j), Kb.in.view(x, w, l, two, p, lt, vx)), R.same(two, v, x, p, lt, nl, s), Kb.in.view(v, u, l, two, p, lt, vv))
 
-def low(+l: Nat, +two: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +p: Nat, +hp: Gc.Le(1n+p, 64n), h: Tt.Moved(two, l, u, w)) -> {Me.Read(w, 0, U32.add(Ko.Start(l, two), Gr.U(p))) == Me.Read(u, 0, U32.add(Ko.Start(l, two), Gr.U(p))) : Mu()}:
-  raw(l, two, u, w, p, Q.first.lt(two, p, K.le.trans(1n+p, 64n, 128n, hp, {==})), R.low.of(two, p, hp), h)
+def low(+l: Nat, +two: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +p: Nat, +hp: Gc.Le(1n+p, 66n), h: Tt.Moved(two, l, u, w)) -> {Me.Read(w, 0, U32.add(Ko.Start(l, two), Gr.U(p))) == Me.Read(u, 0, U32.add(Ko.Start(l, two), Gr.U(p))) : Mu()}:
+  raw(l, two, u, w, p, Q.first.lt(two, p, K.le.trans(1n+p, 66n, 128n, hp, {==})), R.low.of(two, p, hp), h)
 
-def first(+two: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +p: Nat, +hp: Gc.Le(1n+p, 64n), h: Tt.Moved(two, 0n, u, w)) -> {Me.Read(w, 0, Gr.U(p)) == Me.Read(u, 0, Gr.U(p)) : Mu()}:
+def first(+two: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +p: Nat, +hp: Gc.Le(1n+p, 66n), h: Tt.Moved(two, 0n, u, w)) -> {Me.Read(w, 0, Gr.U(p)) == Me.Read(u, 0, Gr.U(p)) : Mu()}:
   %Boa.zero.add(Gr.U(p)) : {Me.Read(w, 0, _) == Me.Read(u, 0, _) : Mu()}
   low(0n, two, u, w, p, hp, h)
 
@@ -73,7 +73,7 @@ def Lows(ps: List<&2, Nat>) -> Data:
     case Nil{}:
       Unit
     case Con{+p, rest}:
-      Gc.And(Gc.Le(1n+p, 64n), Lows(rest))
+      Gc.And(Gc.Le(1n+p, 66n), Lows(rest))
 
 def sames(ps: List<&2, Nat>, +l: Nat, +two: Nat, +u: Mm.Buffers, +w: Mm.Buffers, q: Lows(ps), +h: Tt.Moved(two, l, u, w)) -> Is.Sames(ps, l, two, u, w):
   match ps q:
@@ -88,7 +88,7 @@ def steady(l: Nat, +two: Nat, +u: Mm.Buffers, +w: Mm.Buffers, +h: Tt.Moved(two, 
     case 0n +h:
       Inr{((link(two, u, w, 20n, {==}, {==}, h), link(two, u, w, 21n, {==}, {==}, h)), (link(two, u, w, 44n, {==}, {==}, h), link(two, u, w, 45n, {==}, {==}, h)))}
     case 1n++i +h:
-      sames(Is.Named(), 1n+i, two, u, w, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))))))), h)
+      sames(Is.Named(), 1n+i, two, u, w, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))))))))))))))))))), h)
 
 # The memory of the first lane
 # ----------------------------

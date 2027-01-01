@@ -180,13 +180,13 @@ def New(+bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: 
 # the parts of the clauses that the answer leaves
 def Rest(+bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Entries(), +cs: S.Cells, +p: S.Space, +x: S.Cpu, +z: S.Cpu, +u0: Mm.Buffers, +w: Mm.Buffers, +m: List<&2, Nt.Wd>, +ks: Spots(), +j: Nat, +hs: N.Halfs(), +k: Nt.Wd, +last: Bool, +v: Mm.Buffers, +xs: List<&2, S.Noted>, +ys: N.Halfs()) -> Data:
   Gc.And(Gc.And(Gc.And(Gc.And(N.Calls.in(u0, two), Unit), N.Call.at(n, ms, top, 0n, c, k, x, u0, Se.Cells.seen(cs, m, ks), p)), N.Since(j, 0n, N.Prog{bs, n, y, top, two, ms}, x, u0, z, w, last, hs)),
-    Gc.And(Gc.And(S.Cpu.stands(z, v), Gc.And(N.Noted.fine(xs, c, N.Entries.deep(es, S.Own.depth(own))), N.Halves.start(ys, hs))), Gc.And(Gc.And(Se.Lane.memory(ks, cs, m), Se.Cap.now(0n, p, v, two)), N.Task.words(own, c, k, es, xs, ys, v, two, Se.Cells.seen(cs, m, ks), p))))
+    Gc.And(Gc.And(S.Cpu.stands(z, v), Gc.And(N.Noted.fine(xs, c, N.Entries.deep(es, S.Own.depth(own))), Gc.And(N.Halves.start(ys, hs), Gc.Le(Nat.add(N.Task.count(own, es, xs), List.length(&2, N.Half, ys)), 24n)))), Gc.And(Gc.And(Se.Lane.memory(ks, cs, m), Se.Cap.now(0n, p, v, two)), N.Task.words(own, c, k, es, xs, ys, v, two, Se.Cells.seen(cs, m, ks), p))))
 
 def new.at(+bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Entries(), +cs: S.Cells, +p: S.Space, +x: S.Cpu, +z: S.Cpu, +u0: Mm.Buffers, +w: Mm.Buffers, +m: List<&2, Nt.Wd>, +ks: Spots(), +j: Nat, +hs: N.Halfs(), +k: Nt.Wd, +last: Bool, +next: Bool, +r: Q.Host, +v: Mm.Buffers, +u: Mm.Buffers, +xs: List<&2, S.Noted>, +ys: N.Halfs(), +q: Q.Sim(True{}, r, two, v, u), a: Rest(bs, n, y, top, two, ms, own, c, es, cs, p, x, z, u0, w, m, ks, j, hs, k, last, v, xs, ys),
   o: Ot.Out(On.Notes(ys, N.Task.count(own, es, xs), p), y, ks, p, two, w, u, last, next)) -> New(bs, n, y, top, two, ms, own, c, es, cs, p, x, z, u0, w, m, ks, j, hs, k, last, next, u):
   match a o:
-    case Tuple{Tuple{a1, a2}, Tuple{Tuple{a3, Tuple{a4, a5}}, Tuple{Tuple{b1, b2}, b3}}} Tuple{+g, Tuple{+t2, Tuple{Tuple{+h1, Tuple{+h2, +h3}}, Tuple{s, Tuple{+e, Tuple{vw, sc}}}}}}:
-      (g, (a1, (Sk.walk(j, False{}, last, 0n, N.Prog{bs, n, y, top, two, ms}, S.Cpu.vars(x, Gr.U(two)), u0, z, w, hs, g, next, h1, h2, h3, a2), ((L.stands(z, True{}, r, two, v, u, q, a3), (s, Unit{})), (xs, (ys, (t2, (a4, (a5, (Wk.puts.to(ys, N.Task.count(own, es, xs), p, g, t2, e),
+    case Tuple{Tuple{a1, a2}, Tuple{Tuple{a3, Tuple{a4, Tuple{a5, few}}}, Tuple{Tuple{b1, b2}, b3}}} Tuple{+g, Tuple{+t2, Tuple{Tuple{+h1, Tuple{+h2, +h3}}, Tuple{s, Tuple{+e, Tuple{vw, sc}}}}}}:
+      (g, (a1, (Sk.walk(j, False{}, last, 0n, N.Prog{bs, n, y, top, two, ms}, S.Cpu.vars(x, Gr.U(two)), u0, z, w, hs, g, next, h1, h2, h3, a2), ((L.stands(z, True{}, r, two, v, u, q, a3), (s, Unit{})), (xs, (ys, (t2, (a4, (a5, (Wk.puts.to(ys, N.Task.count(own, es, xs), p, g, t2, few, e),
         ((((b1, Hd.cap(0n, True{}, r, two, p, v, u, q, b2)), vw), sc), L.task.words(own, c, k, es, xs, ys, True{}, r, two, v, u, Se.Cells.seen(cs, m, ks), p, q, b3))))))))))))
 
 # Whether an answer waits then
@@ -228,10 +228,10 @@ def out(+r: Q.Host, +ps: O.Ps(), +y: Rt.Layout, +ks: Spots(), +p: S.Space, +two:
 
 def goes.step(+bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Entries(), +cs: S.Cells, +p: S.Space, +x: S.Cpu, +z: S.Cpu, +u0: Mm.Buffers, +w: Mm.Buffers, +m: List<&2, Nt.Wd>, +ks: Spots(), +j: Nat, +hs: N.Halfs(), +k: Nt.Wd, +last: Bool, +r: Q.Host, +v: Mm.Buffers, +u: Mm.Buffers, +ok: Is.step(r), +fs: S.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), +q: Q.Sim(True{}, r, two, v, u), h: Tk.Goes(bs, n, y, top, two, ms, 0n, own, c, es, cs, p, x, z, u0, w, m, ks, j, hs, k, last, v)) -> New(bs, n, y, top, two, ms, own, c, es, cs, p, x, z, u0, w, m, ks, j, hs, k, last, Next(Sort(r), last), u):
   match h:
-    case (a1, (a2, ((a3, (a4, a6)), (+xs, (+ys, (+t, (a7, (a8, (a9, (((b0, +vw), +b2), b3)))))))))):
+    case (a1, (a2, ((a3, (a4, a6)), (+xs, (+ys, (+t, (a7, (a8, ((+e9, +f9), (((b0, +vw), +b2), b3)))))))))):
       +ps = {On.Notes(ys, N.Task.count(own, es, xs), p) : O.Ps()}
-      new.at(bs, n, y, top, two, ms, own, c, es, cs, p, x, z, u0, w, m, ks, j, hs, k, last, Next(Sort(r), last), r, v, u, xs, ys, q, ((a1, a2), ((a3, (a7, a8)), (b0, b3))),
-        out(r, ps, y, ks, p, two, w, t, v, u, last, ok, q, ((fs, a4), ((Wk.ones(ys, N.Task.count(own, es, xs), p), Wk.puts.of(ys, N.Task.count(own, es, xs), p, w, t, a9)), (vw, b2)))))
+      new.at(bs, n, y, top, two, ms, own, c, es, cs, p, x, z, u0, w, m, ks, j, hs, k, last, Next(Sort(r), last), r, v, u, xs, ys, q, ((a1, a2), ((a3, (a7, (a8, f9))), (b0, b3))),
+        out(r, ps, y, ks, p, two, w, t, v, u, last, ok, q, ((fs, a4), ((Wk.ones(ys, N.Task.count(own, es, xs), p), Wk.puts.of(ys, N.Task.count(own, es, xs), p, w, t, (e9, f9))), (vw, b2)))))
 
 # A lane that is not the first one
 # --------------------------------

@@ -66,11 +66,12 @@ def ones(ys: N.Halfs(), +n: Nat, +s: S.Space) -> Gh.Ones(On.Notes(ys, n, s)):
       ones.app(On.Halves(Con{h, rest}, S.Space.watch(s, n)), [On.Cell(Nat.sub(S.Space.watch(s, 0n), 1n), 0, Gr.U(Nat.add(n, 1n+List.length(&2, N.Half, rest))))], halves.ones(Con{h, rest}, S.Space.watch(s, n)), ({==}, Unit{}))
 
 def puts.of(+ys: N.Halfs(), +n: Nat, +s: S.Space, +w: Mm.Buffers, +t: Mm.Buffers, h: N.Notes.kept(ys, n, s, w, t)) -> {O.Puts(On.Notes(ys, n, s), w) == Some{t} : O.Ms()}:
+  (e, _) = h
   %On.notes(ys, n, s, w) : {_ == Some{t} : O.Ms()}
-  h
+  e
 
-def puts.to(+ys: N.Halfs(), +n: Nat, +s: S.Space, +w: Mm.Buffers, +t: Mm.Buffers, h: {O.Puts(On.Notes(ys, n, s), w) == Some{t} : O.Ms()}) -> N.Notes.kept(ys, n, s, w, t):
-  Equal.trans(O.Ms(), N.Notes.put(ys, n, s, w), O.Puts(On.Notes(ys, n, s), w), Some{t}, On.notes(ys, n, s, w), h)
+def puts.to(+ys: N.Halfs(), +n: Nat, +s: S.Space, +w: Mm.Buffers, +t: Mm.Buffers, few: Gc.Le(Nat.add(n, List.length(&2, N.Half, ys)), 24n), h: {O.Puts(On.Notes(ys, n, s), w) == Some{t} : O.Ms()}) -> N.Notes.kept(ys, n, s, w, t):
+  (Equal.trans(O.Ms(), N.Notes.put(ys, n, s, w), O.Puts(On.Notes(ys, n, s), w), Some{t}, On.notes(ys, n, s, w), h), few)
 
 # The memory
 # ----------
