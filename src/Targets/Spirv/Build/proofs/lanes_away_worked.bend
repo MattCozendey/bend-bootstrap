@@ -140,7 +140,7 @@ def rich(+two: Nat, +gr: U32, +e: Lo.End, +kk: Nat, +bs: Mm.Buffers, +cs: Mm.Buf
 # e, kk, cs, ws: the start of the pass and what there is at Work.start. ds, us: behind the first half
 def Worked(+two: Nat, +b: Bool, +pk: U32, +cl: U32, +k: Nat, +ea: U32, +rv: U32, +vs: Xs(), +bs: Mm.Buffers, +xs: Xs(), +ep: U32, +own: Nat) -> Data:
   Hp.Ex(Nat, f => Hp.Ex(U32, w => Hp.Ex(Lo.End, e => Hp.Ex(Nat, kk => Hp.Ex(Mm.Buffers, cs => Hp.Ex(Bool, q => Hp.Ex(U32, fr => Hp.Ex(Xs(), ws => Hp.Ex(Mm.Buffers, ds => Gc.And(Bu.Half(two, b, pk, cl, k, f, ea, rv, vs, bs, xs, ep, w, e, kk, cs, q, fr, ws, ds),
-    Hp.Ex(Xs(), us => Gc.And(Gc.And(Bt.Vars.has(us, G.Fc(), Gr.U(Nat.add(f, Aq.Gives(xs, 0n)))), Gc.And(Le.Enough(us), Am.Ready(two, b, pk, k, 0, ea, rv, q, fr, Pt.Piece.of(cl), us))), Ends(ws, cs, us, ds, two, b, pk, q, own)))))))))))))
+    Hp.Ex(Xs(), us => Gc.And(Gc.And(Bt.Vars.has(us, G.Fc(), Gr.U(Nat.add(f, Aq.Gives(xs, 0n)))), Gc.And(Le.Enough(us), Am.Ready(two, b, pk, k, 0, ea, rv, q, fr, Pt.Piece.of(cl), us))), Gc.And(Sa.Same(bs, ds), Ends(ws, cs, us, ds, two, b, pk, q, own))))))))))))))
 
 def many(+two: Nat, +b: Bool, +pk: U32, +pc: U32, +k: Nat, +f: Nat, +ea: U32, +rv: U32, +vs: Xs(), +bs: Mm.Buffers, +xs: Xs(), +ep: U32, +w: U32, +e: Lo.End, +kk: Nat, +cs: Mm.Buffers, +q: Bool, +fr: U32, +ws: Xs(), h: Af.Front(two, b, pk, pc, k, f, ea, rv, vs, bs, xs, ep, w, e, kk, cs, q, fr, ws)) -> {Am.Many(e) == True{} : Bool}:
   match h:
@@ -156,8 +156,8 @@ def over(+two: Nat, +b: Bool, +pk: U32, +cl: U32, +k: Nat, +f: Nat, +ea: U32, +r
       +fs = {Ak.frees(e, two, mn) : Ak.Frees(e, two)}
       +f2 = {K.p2.fst(Gc.And(Ak.Free(e, two, 17), Ak.Free(e, two, 102)), Gc.And(Gc.And(Ak.Free(e, two, 119), Ak.Free(e, two, 120)), Gc.And(Ak.Free(e, two, 121), Ak.Free(e, two, 122))), fs) : Gc.And(Ak.Free(e, two, 17), Ak.Free(e, two, 102))}
       +wr = {Mr.wrote(Aq.Gives(xs, 0n), f, two, cs, ds, h8, mk) : Mr.Wrote(two, cs, ds)}
-      (f, (w, (e, (kk, (cs, (q, (fr, (ws, (ds, (hh, (us, ((hf, (en, rd)), ends(ws, cs, us, ds, two, b, pk, k, ea, rv, q, fr, Pt.Piece.of(cl), own, y, sa, gr, id, x, idle, solo, sm, Ws.goes.of(ws, cs, us, ds, 0, run), pz,
+      (f, (w, (e, (kk, (cs, (q, (fr, (ws, (ds, (hh, (us, ((hf, (en, rd)), (Sa.then(bs, cs, ds, Sa.near(e, kk, two, bs, cs, sm, n), Sa.marks(two, cs, ds, sm, wr)), ends(ws, cs, us, ds, two, b, pk, k, ea, rv, q, fr, Pt.Piece.of(cl), own, y, sa, gr, id, x, idle, solo, sm, Ws.goes.of(ws, cs, us, ds, 0, run), pz,
         Mr.link(two, cs, ds, 17, 1, sm, {==}, wr, Ak.link(e, kk, two, 17n, 17, 1, bs, cs, sm, {==}, {==}, K.p2.fst(Ak.Free(e, two, 17), Ak.Free(e, two, 102), f2), n, l17)),
         Mr.link(two, cs, ds, G.At.own(), S.Bytes(own), sm, {==}, wr, Ak.link(e, kk, two, 102n, G.At.own(), S.Bytes(own), bs, cs, sm, {==}, {==}, K.p2.snd(Ak.Free(e, two, 17), Ak.Free(e, two, 102), f2), n, lo)),
         fo, Mr.note(two, cs, ds, own, U32.add(9, Me.Bit(b)), y, wr, Ak.note(e, kk, two, own, U32.add(9, Me.Bit(b)), y, bs, cs, sm, n, ny)), Mr.reg(two, cs, ds, sa, sm, wr, Ak.reg(e, kk, two, sa, bs, cs, sm, n, rg)), ki,
-        Mr.look(two, b, id, x, idle, solo, pk, cs, ds, sm, wr, Ak.look(e, kk, two, b, id, x, idle, solo, pk, bs, cs, sm, n, fs, lk)), rich(two, gr, e, kk, bs, cs, ds, sm, mn, n, wr, lg, ha), rd, rd)))))))))))))
+        Mr.look(two, b, id, x, idle, solo, pk, cs, ds, sm, wr, Ak.look(e, kk, two, b, id, x, idle, solo, pk, bs, cs, sm, n, fs, lk)), rich(two, gr, e, kk, bs, cs, ds, sm, mn, n, wr, lg, ha), rd, rd))))))))))))))
