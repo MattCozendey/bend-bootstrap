@@ -185,6 +185,9 @@ I. A LANE AND THE MARKS OF Rt.scan AND Rt.slide
     Judged with I1 and I2, 0 refused: lanes_ways, lanes_turns, lanes_runs, lanes_meets, lanes_says, lanes_kept_rule, lanes_stands_first, lanes_stands_piece, lanes_stands_now, lanes_turns_real, lanes_link,
     lane_run_way, lane_done_way and lane_alloc_way in one book, 22347 found. Both laws are open. No whole book is judged.
 
+I3 Ways.law (lanes_ways.bend): THE TEXT STAYS. What its user has to know.
+    The checked run of Native (checked.bend, rule with marks) is wrong at a call of 11 or 12 (Rt.scan, Rt.slide) on a heap that is not right, where the plain run may go on. So the run kept by a rule says more than the plain one: that the heap is right at each of these calls.
+    Who gives it: In.Inv of the collector, by turn_heap. A run that the law of the collector does not cover has no kept run, and Ways.law says nothing of it.
 I4 Step.says and Says of lanes_says.bend, what Ways.law and Turns.law give for each step: MORE IS SAID of what a turn reads in control.
     old  .. & Touches.may(two, ..) (may_loose: a turn reads each word but 1, 3 and 46 to 49) & Touches.may(q, ..)
     new  .. & Reads.own(touches, two, waits) at the end: a turn reads in control only words i with 16 <= i < links(two), or the words 4 and 5 when an answer waits. Says has waits as an argument (False at the start, as in Hosted), and
@@ -407,18 +410,17 @@ J14 (Turns.law) Arrives at the next call and Ends at an end before it (lanes_tur
     Why  The state behind a jump asks N.Noted.fine: each noted frame is above the last frame that the lane watches already. With 0n a fork could be one of the watched frames, so the next state does not follow. Found by reading: the law was too weak for its use, not false.
     Who gives it: Turns.law (open), and First.law (open) passes it on. Meets.law stays proven from First.law: where a way was cut the lane has no fork.
     Judged: lanes_meets 3272, lanes_turns 3040, lanes_next_way 985, lanes_joins_law 5921 found, 0 refused, 0 unknown.
- J25 Turns.law (lanes_turns.bend): MORE IS SAID of the way to the nearest next call, and of a helper that comes to none. Arrives and Ends with next = True; Nexts.all, Quits.all; Helper.calls, Helper.ends, Helper.traps are new.
+ J25 Turns.law (lanes_turns.bend): MORE IS SAID of the way to the nearest next call, and of a helper that comes to none. Nexts.near, Quits.near, Helper.calls, Helper.ends, Helper.traps are new; Arrives and Ends take one more Bool, near.
     a) Clear: behind each turn of the way the machine is at no start of a function of N.Fns, or the turn came back from a collection (Alone); and its Sp is not 0 (Above). Not said of the last turn of a way to a call: there the next call is, and Above holds. At an end Alone holds for the last turn too, and Above is not said of it.
     b) Clear.last: when the next call gives a value to a frame, the last turn is a jump that is sure (Tr.Jumps(True)).
     c) Arrives: w2 == N.Call.word(d, vs).
-    d) Nexts.all takes Near.call, and Quits.all takes Near.end, besides Next.call and Next.end. These premises are new, so these two parts speak of fewer calls than before.
-       Why  (a) is false with Next.call alone. Next.call allows functions without frames before the last one. Rt.eval goes over into Rt.eval of a pair with no frame and no step of Flow (Goes.over, Ends.pass of lanes_block.bend). Take c = eval of a constructor that is no Data, d1 = eval of its pair,
-            d2 = the call to which d1 comes. Next.call holds from c to d2, but the machine is at the start of Rt.eval at d1, and no collection was there. Near.call says that no function of N.Fns is between, but behind Rt.collect; it holds for d1 and not for d2.
-       Found by reading. What the old text said of d2 is not lost: d2 is the nearest call of d1, so the law used once more, from d1, gives it. Comes.all and Ends.all stay as they were.
+    d) a) and b) stand in two new parts, Nexts.near and Quits.near. They take Near.call and Near.end besides Next.call and Next.end. Nexts.all and Quits.all keep their premises and what they say, and get c) alone.
+       Why  a) is false with Next.call alone. Next.call allows functions without frames before the last one. Rt.eval goes over into Rt.eval of a pair with no frame and no step of Flow (Goes.over, Ends.pass of lanes_block.bend). Take c = eval of a constructor that is no Data, d1 = eval of its pair,
+            d2 = the call to which d1 comes. Next.call holds from c to d2, but the machine is at the start of Rt.eval at d1, and no collection was there. Near.call says that no function of N.Fns is between, but behind Rt.collect; it holds for d1 and not for d2. Found by reading.
        Who gives it: Kept.next.law (lanes_kept_next.bend, open) gives Next.call, Near.call, Goes.kept and Calls.at for one d and one j.
     e) A helper (l >= 1): when the nearest call, or the end, has an array that the run made, the machine comes to Gives.up: it is before flat_set, or before flat_get of a word that a helper does not have (the tests of Alone and Arrays of group.bend). At a trap it is at word 0 of control == 6, or it gave up before.
        The same Calm, Clear, Whole and Says are said of this way. Before, the law said nothing of these three.
-    Judged: lanes_turns 3062, lanes_meets with _next_way and _turns_real 3499, lanes_kept_next 1774 found, 0 refused, 0 unknown. Turns.law is open.
+    Judged: lanes_turns 3064, lanes_meets with _next_way, _turns_real and _kept_next 3867 found, 0 refused, 0 unknown. Turns.law is open.
 
 K. THE FRAME THAT A LANE HAS SAVED (src/Targets/Spirv/Build/proofs/lanes_state.bend, lanes_now.bend, lanes_first.bend, lanes_next_call.bend, lanes_joins_law.bend)
  K1 The five states in which a lane has begun its work and has saved its registers: MORE IS SAID. Lane.goes.far, Lane.leaves, Lane.comes.far, Lane.gathers.far, Halts.body of lanes_now.bend, and Solo of lanes_first.bend.
