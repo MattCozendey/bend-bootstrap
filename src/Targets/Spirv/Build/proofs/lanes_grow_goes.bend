@@ -258,16 +258,16 @@ def other.in(+bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, 
 # A collection
 # ------------
 
-def steps(j: Nat, +a: Bool, +la: Bool, +two: Nat, +vs: List<&2, U32>, +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +u: Mm.Buffers, +next: Bool, +p: N.Break.puts(w, u, two), +q: N.Break.next(la, w, u, next), h: N.Steps.go(j, a, la, two, vs, v, d, w)) -> N.Steps.go(1n+j, a, next, two, vs, v, d, u):
+def collects(j: Nat, +a: Bool, +la: Bool, +two: Nat, +vs: List<&2, U32>, +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +u: Mm.Buffers, +next: Bool, +p: N.Break.puts(w, u, two), +q: N.Break.next(la, w, u, next), +f: N.Served(0n, w, u), h: N.Collects.go(j, a, la, two, vs, v, d, w)) -> N.Collects.go(1n+j, a, next, two, vs, v, d, u):
   match j h:
     case 0n Tuple{+e, Tuple{c, +e3}}:
-      Inr{Inr{(u, (next, (((%e : N.Break.puts(_, u, two); p), (%e3 : N.Break.next(_, v, u, next); (%e : N.Break.next(la, _, u, next); q))), ({==}, (c, {==})))))}}
+      Inr{Inr{(u, (next, (((%e : N.Break.puts(_, u, two); p), ((%e3 : N.Break.next(_, v, u, next); (%e : N.Break.next(la, _, u, next); q)), (%e : N.Served(0n, _, u); f))), ({==}, (c, {==})))))}}
     case 1n+(+k) Inl{Tuple{+ws, Tuple{+u1, Tuple{r, rest}}}}:
-      Inl{(ws, (u1, (r, steps(k, False{}, la, two, ws, u1, d, w, u, next, p, q, rest))))}
+      Inl{(ws, (u1, (r, collects(k, False{}, la, two, ws, u1, d, w, u, next, p, q, f, rest))))}
     case 1n+(+k) Inr{Inl{Tuple{+ws, Tuple{+u1, Tuple{r, rest}}}}}:
-      Inr{Inl{(ws, (u1, (r, steps(k, False{}, la, two, ws, u1, d, w, u, next, p, q, rest))))}}
+      Inr{Inl{(ws, (u1, (r, collects(k, False{}, la, two, ws, u1, d, w, u, next, p, q, f, rest))))}}
     case 1n+(+k) Inr{Inr{Tuple{+u1, Tuple{+b, Tuple{r, rest}}}}}:
-      Inr{Inr{(u1, (b, (r, steps(k, b, la, two, vs, u1, d, w, u, next, p, q, rest))))}}
+      Inr{Inr{(u1, (b, (r, collects(k, b, la, two, vs, u1, d, w, u, next, p, q, f, rest))))}}
 
 def gathers.stay(+bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +c: Ss.Call, +es: Entries(), +cs: S.Cells, +p: S.Space, +x0: S.Cpu, +x: S.Cpu, +z: S.Cpu, +u0: Mm.Buffers, +w: Mm.Buffers, +m: List<&2, Nt.Wd>, +ks: Spots(), +j: Nat, +k: Nt.Wd, +last: Bool, +r: Q.Host, +v: Mm.Buffers, +u: Mm.Buffers, +ok: St.Is.stay(r), +fs: S.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), +q: Q.Sim(True{}, r, two, v, u), h: Tk.Gathers(bs, n, y, top, two, ms, 0n, None{}, c, es, cs, p, x0, x, z, u0, w, m, ks, j, k, last, v)) -> Tk.Gathers(bs, n, y, top, two, ms, 0n, None{}, c, es, cs, p, x0, x, z, u0, w, m, ks, j, k, last, u):
   match h:
@@ -279,15 +279,15 @@ def Gathered(+bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, 
   Hp.Ex(Mm.Buffers, g => Tk.Gathers(bs, n, y, top, two, ms, 0n, None{}, c, es, cs, p, x0, x, z, u0, g, m, ks, 1n+j, k, next, u))
 
 def Rest.in(+bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +c: Ss.Call, +es: Entries(), +cs: S.Cells, +p: S.Space, +x0: S.Cpu, +x: S.Cpu, +z: S.Cpu, +u0: Mm.Buffers, +w: Mm.Buffers, +m: List<&2, Nt.Wd>, +ks: Spots(), +j: Nat, +k: Nt.Wd, +last: Bool, +v: Mm.Buffers, +xs: List<&2, S.Noted>) -> Data:
-  Gc.And(Gc.And(Gc.And(N.Calls.in(u0, two), Gc.And(N.Call.at(n, ms, top, 0n, c, k, x0, u0, Se.Cells.seen(cs, m, ks), p), N.Gathers.at(n, top, c, x0, x, u0))), N.Steps.on(j, two, x, u0, z, w, last)),
+  Gc.And(Gc.And(Gc.And(N.Calls.in(u0, two), Gc.And(N.Call.at(n, ms, top, 0n, c, k, x0, u0, Se.Cells.seen(cs, m, ks), p), N.Gathers.at(n, top, c, x0, x, u0))), N.Collects.on(j, two, x, u0, z, w, last)),
     Gc.And(Gc.And(S.Cpu.stands(z, v), N.Noted.fine(xs, c, N.Entries.deep(es, 0n))), Gc.And(Gc.And(Se.Lane.memory(ks, cs, m), Se.Cap.now(0n, p, v, two)), N.Task.words(None{}, c, k, es, xs, Nil{}, v, two, Se.Cells.seen(cs, m, ks), p))))
 
 def gathered.at(+bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +c: Ss.Call, +es: Entries(), +cs: S.Cells, +p: S.Space, +x0: S.Cpu, +x: S.Cpu, +z: S.Cpu, +u0: Mm.Buffers, +w: Mm.Buffers, +m: List<&2, Nt.Wd>, +ks: Spots(), +j: Nat, +k: Nt.Wd, +last: Bool, +next: Bool, +r: Q.Host, +v: Mm.Buffers, +u: Mm.Buffers, +xs: List<&2, S.Noted>, +q: Q.Sim(True{}, r, two, v, u), a: Rest.in(bs, n, y, top, two, ms, c, es, cs, p, x0, x, z, u0, w, m, ks, j, k, last, v, xs),
   o: Ot.Out(Nil{}, y, ks, p, two, w, u, last, next)) -> Gathered(bs, n, y, top, two, ms, c, es, cs, p, x0, x, z, u0, w, m, ks, j, k, last, next, u):
   match a o:
-    case Tuple{Tuple{a1, a2}, Tuple{Tuple{a3, a4}, Tuple{Tuple{b1, b2}, b3}}} Tuple{+g, Tuple{+t2, Tuple{Tuple{+h1, Tuple{+h2, _}}, Tuple{s, Tuple{+e, Tuple{+vw, +sc}}}}}}:
+    case Tuple{Tuple{a1, a2}, Tuple{Tuple{a3, a4}, Tuple{Tuple{b1, b2}, b3}}} Tuple{+g, Tuple{+t2, Tuple{Tuple{+h1, Tuple{+h2, +h3}}, Tuple{s, Tuple{+e, Tuple{+vw, +sc}}}}}}:
       +eg = {K.some.inj(Mm.Buffers, t2, g, Equal.sym(O.Ms(), Some{g}, Some{t2}, e)) : {t2 == g : Mm.Buffers}}
-      (g, (a1, (steps(j, False{}, last, two, S.Cpu.vars(x, Gr.U(two)), u0, z, w, g, next, h1, h2, a2), ((L.stands(z, True{}, r, two, v, u, q, a3), s), (xs, (a4, ((((b1, Hd.cap(0n, True{}, r, two, p, v, u, q, b2)), (%eg : Se.Lane.view(0n, y, ks, p, _, u, two); vw)), (%eg : N.Scan.same(_, u, two); sc)),
+      (g, (a1, (collects(j, False{}, last, two, S.Cpu.vars(x, Gr.U(two)), u0, z, w, g, next, h1, h2, h3, a2), ((L.stands(z, True{}, r, two, v, u, q, a3), s), (xs, (a4, ((((b1, Hd.cap(0n, True{}, r, two, p, v, u, q, b2)), (%eg : Se.Lane.view(0n, y, ks, p, _, u, two); vw)), (%eg : N.Scan.same(_, u, two); sc)),
         L.task.words(None{}, c, k, es, xs, Nil{}, True{}, r, two, v, u, Se.Cells.seen(cs, m, ks), p, q, b3))))))))
 
 def gathers.step(+bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +c: Ss.Call, +es: Entries(), +cs: S.Cells, +p: S.Space, +x0: S.Cpu, +x: S.Cpu, +z: S.Cpu, +u0: Mm.Buffers, +w: Mm.Buffers, +m: List<&2, Nt.Wd>, +ks: Spots(), +j: Nat, +k: Nt.Wd, +last: Bool, +r: Q.Host, +v: Mm.Buffers, +u: Mm.Buffers, +ok: Is.step(r), +fs: S.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), +q: Q.Sim(True{}, r, two, v, u), h: Tk.Gathers(bs, n, y, top, two, ms, 0n, None{}, c, es, cs, p, x0, x, z, u0, w, m, ks, j, k, last, v)) -> Gathered(bs, n, y, top, two, ms, c, es, cs, p, x0, x, z, u0, w, m, ks, j, k, last, Next(Sort(r), last), u):

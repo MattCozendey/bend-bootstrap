@@ -1,0 +1,14 @@
+REPAIRED (handover/law-changes.txt, X2 2): the proposal below is the text of Change.law now.
+
+COUNTEREXAMPLE: Change.law (lanes_x2_ask.bend) is false as written. It speaks of ANY buffers bs, but the place Place.works needs buffers that the host wrote.
+
+Where   X.Heard(True{}, ..) in X.Work asks for u and n with  settle(bs) == settle(On.Fresh(v, n)).  On.Fresh writes the words 0 and 2, so the tree of control has a leaf for each of them.
+        The premises of Change.law only read words (and say that the tree has 0 behind the end, Zeros). A word without a leaf reads as 0, as one with the leaf 0 does.
+Case    Take a state behind a call (Behind in X.Middle), with c = Some{0}, p = 0, left = Some{r}, and r the least number with Rest(xs, z, s, r). The turn still has a fork to come. Take the buffers that the host made, and cut the leaf of the word 0 from the tree of control.
+        All premises hold as before. The conclusion has no place:
+          Place.first   asks that the word 1 is 0, and it is 1
+          Place.works   Heard is false for each v and n: def never of x2_change_case.bend (12 found, 0 refused)
+          Place.boots   with Says.has: at least one dispatch and then r' <= r - 1, but r is the least. With the other Says: the way to the end of the turn goes over the fork, and no turn of a Road writes the links of the lane
+        Checked: the case works. Read from the texts, not checked: the rest.
+
+Repair  (proposal) in Change.law:  @+ds: Mm.Buffers -> @+n: Nat  in place of  @+bs: Mm.Buffers,  and On.Fresh(ds, n) in place of bs. The only user, `named` of lanes_x2_ask.bend, has just these: On.Fresh(ds, t). So `named` gives (ds)(t) there, and nothing else changes.

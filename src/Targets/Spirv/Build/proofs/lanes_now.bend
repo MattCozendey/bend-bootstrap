@@ -548,6 +548,22 @@ def Back() -> Sh.Exp:
 def Passes(+l: Nat, +ws: List<&2, U32>, +u: Mm.Buffers) -> Data:
   Gc.And(Poor(l, ws, u), Gc.And(Hp.Ex(S.Cpu, d => Gc.And(S.Vars.cpu(ws, d), Within.call(d, u))), Gc.And({Me.Exp.eval(Sure(), 0, ws, u) == Some{0} : Maybe<&2, U32>}, {Me.Exp.eval(Back(), 0, ws, u) == Some{0} : Maybe<&2, U32>})))
 
+# a turn of a collection that is not at its end: its jump is not sure, and it is not the return to the function (Back). The return begins a new walk, as in Passes
+def Gathering(+ws: List<&2, U32>, +u: Mm.Buffers) -> Data:
+  Gc.And({Me.Exp.eval(Sure(), 0, ws, u) == Some{0} : Maybe<&2, U32>}, {Me.Exp.eval(Back(), 0, ws, u) == Some{0} : Maybe<&2, U32>})
+
+# as Steps.go, from the start of a collection to a place before its end
+def Collects.go(j: Nat, +waits: Bool, +last: Bool, +two: Nat, +vs: List<&2, U32>, +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers) -> Data:
+  match j:
+    case 0n:
+      Gc.And({w == v : Mm.Buffers}, Gc.And(S.Vars.cpu(vs, d), {last == waits : Bool}))
+    case 1n+k:
+      Gc.Alt(Hp.Ex(List<&2, U32>, ws => Hp.Ex(Mm.Buffers, u => Gc.And(Gc.And(Turned(two, vs, v, ws, u), Gathering(ws, u)), Collects.go(k, False{}, last, two, ws, u, d, w)))), Gc.Alt(Hp.Ex(List<&2, U32>, ws => Hp.Ex(Mm.Buffers, u => Gc.And(Gc.And(Bulk(two, vs, v, ws, u), Bulk.stays(vs, v, ws)), Collects.go(k, False{}, last, two, ws, u, d, w)))),
+        Hp.Ex(Mm.Buffers, u => Hp.Ex(Bool, b => Gc.And(Gc.And(Break.puts(v, u, two), Gc.And(Break.next(waits, v, u, b), Served(0n, v, u))), Collects.go(k, b, last, two, vs, u, d, w))))))
+
+def Collects.on(+j: Nat, +two: Nat, +c: S.Cpu, +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +last: Bool) -> Data:
+  Collects.go(j, False{}, last, two, S.Cpu.vars(c, Gr.U(two)), v, d, w)
+
 # as Walk.go, once there is a fork no turn comes to a function of the program, and before it none by a jump that is sure: there the next call begins
 def Since.go(j: Nat, +waits: Bool, +last: Bool, +l: Nat, +g: Prog, +vs: List<&2, U32>, +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +hs: Halfs()) -> Data:
   match j:
@@ -942,12 +958,20 @@ def Asks.flat.no(+v: Mm.Buffers, +two: Nat) -> Data:
 def Room.count(+n: Lr.Nums, +k: Nat, +u: Mm.Buffers, +s: S.Space) -> Data:
   Ls.Has(n, Nt.Wd.num{k}, u, 1, Nat.sub(S.Space.watch(s, 0n), 1n))
 
+# A lane that works for an offer has nothing left to say, also when it is about to leave: what it owes of an older value it says before it takes work. When it gives its offer up, it owes that instead
+def Own.silent(own: Maybe<&2, S.Own>, +v: Mm.Buffers, +two: Nat) -> Data:
+  match own:
+    case None{}:
+      Unit
+    case Some{_}:
+      S.Link.is(v, two, G.At.echo(), 0)
+
 # as S.Lane.leaves. m, ks: as in Lane.goes. When the lane has turns again, Top writes the count once more: it is there already. The lane may give its offer up, and somebody else may end it: then it has no task any more, and nobody cleans its registers. So they say a space without a task already
 def Lane.leaves(+g: Prog, +l: Nat, +own: Maybe<&2, S.Own>, +es: List<&2, S.Entry>, +r: Nc.Beside, +fs: S.Frames(), +id: Nat, +cs: S.Cells, +s: S.Space, +v: Mm.Buffers) -> Data:
   +two = Prog.two(g)
   +k = Gr.U(Nat.add(S.Own.count(own), 1n+List.length(&2, S.Entry, es)))
   Hp.Ex(S.Cpu, x => Hp.Ex(Mm.Buffers, u => Hp.Ex(List<&2, Nt.Wd>, m => Hp.Ex(List<&2, Gc.Spot>, ks => Gc.And(Se.Lane.held(l, Prog.layout(g), ks, cs, s, m, u, v, two), Gc.And(Scan.same(u, v, two), Gc.And(S.Cpu.stands(x, v), Gc.And(Gc.And(Lane.jumps(g, l, own, es, r, fs, x, u, Se.Cells.seen(cs, m, ks), s), Room.count(Prog.nums(g), Nat.add(S.Own.count(own), 1n+List.length(&2, S.Entry, es)), u, s)),
-    Gc.And(Gc.And(S.Link.is(v, two, 17, 4), Silent.lane(l, v, two)), Gc.And(S.Link.is(v, two, 21, 1), Gc.And(Gc.And(S.Link.is(v, two, 20, k), Gc.And(S.Link.is(v, two, 44, k), S.Link.is(v, two, 45, k))), Gc.And(Waits.at(v, two, own, es, id), Gc.And(Space.regs(Prog.nums(g), v, s), Room.rests(Prog.nums(g), cs, v, s))))))))))))))
+    Gc.And(Gc.And(S.Link.is(v, two, 17, 4), Gc.And(Silent.lane(l, v, two), Own.silent(own, v, two))), Gc.And(S.Link.is(v, two, 21, 1), Gc.And(Gc.And(S.Link.is(v, two, 20, k), Gc.And(S.Link.is(v, two, 44, k), S.Link.is(v, two, 45, k))), Gc.And(Waits.at(v, two, own, es, id), Gc.And(Space.regs(Prog.nums(g), v, s), Room.rests(Prog.nums(g), cs, v, s))))))))))))))
 
 # the memory of the first lane when it comes back to its place: all that it showed stays, and all else is free (Clean of ../../Machine/group.bend)
 def Space.clean(s: S.Space, +end: Nat, +next: Nt.Wd) -> S.Space:
@@ -1173,7 +1197,7 @@ def Lane.gathers.far(+i: Maybe<&2, Far>, g: Prog, +l: Nat, +own: Maybe<&2, S.Own
   match g:
     case Prog{+bs, +n, +y, +top, +two, +ms}:
       Gc.And(Gc.And({l == 0n : Nat}, {own == None{} : Maybe<&2, S.Own>}), Gc.And(Gathers.mode(v, two), Hp.Ex(S.Cpu, x0 => Hp.Ex(S.Cpu, x => Hp.Ex(S.Cpu, z => Hp.Ex(Mm.Buffers, u => Hp.Ex(Mm.Buffers, w => Hp.Ex(List<&2, Nt.Wd>, m => Hp.Ex(List<&2, Gc.Spot>, ks => Hp.Ex(Nat, j => Hp.Ex(Nt.Wd, k => Hp.Ex(Bool, last => Asked(i, l, Far.gathers{j, last},
-        Gc.And(Gc.And(Calls.in(u, two), Gc.And(Call.at(n, ms, top, 0n, c, k, x0, u, Se.Cells.seen(cs, m, ks), s), Gathers.at(n, top, c, x0, x, u))), Gc.And(Steps.on(j, two, x, u, z, w, last), Gc.And(Gc.And(S.Cpu.stands(z, v), Gc.And(Status.now(0n, two, w, v), Unread(last, w, v))),
+        Gc.And(Gc.And(Calls.in(u, two), Gc.And(Call.at(n, ms, top, 0n, c, k, x0, u, Se.Cells.seen(cs, m, ks), s), Gathers.at(n, top, c, x0, x, u))), Gc.And(Collects.on(j, two, x, u, z, w, last), Gc.And(Gc.And(S.Cpu.stands(z, v), Gc.And(Status.now(0n, two, w, v), Unread(last, w, v))),
           Hp.Ex(List<&2, S.Noted>, xs => Gc.And(Noted.fine(xs, c, Entries.deep(es, 0n)), Gc.And(Gc.And(Se.Lane.held(0n, y, ks, cs, s, m, w, v, two), Scan.same(w, v, two)), Task.words(None{}, c, k, es, xs, Nil{}, v, two, Se.Cells.seen(cs, m, ks), s))))))))))))))))))))
 
 def Lane.gathers(g: Prog, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +cs: S.Cells, +s: S.Space, +v: Mm.Buffers) -> Data:
@@ -1998,7 +2022,7 @@ def Halted.held(+j: Nat, +ps: List<&2, Gc.Spot>, +w: Mm.Buffers, +v: Mm.Buffers,
 
 # the first lane in a stop of the program at the call c, on its slice v
 def Halts.body(+g: Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +v: Mm.Buffers, +x: S.Cpu, +z: S.Cpu, +u: Mm.Buffers, +w: Mm.Buffers, +j: Nat, +last: Bool, +ps: List<&2, Gc.Spot>) -> Data:
-  Gc.And(Gc.And(Scan.none(u, Prog.two(g)), Halted.at(g, q, c, ck, x, u, ps)), Gc.And(Steps.on(j, Prog.two(g), x, u, z, w, last), Gc.And(Gc.And(S.Cpu.stands(z, v), Gc.And(Gc.And(Status.now(0n, Prog.two(g), w, v), Unread(last, w, v)), Gc.And(S.Link.is(v, Prog.two(g), G.At.park(), 0), Gc.And(S.Link.is(v, Prog.two(g), 44, 0), Gc.And(S.Link.is(v, Prog.two(g), 45, 0), Epoch.stops(v, Prog.two(g))))))), Gc.And(Halted.held(j, ps, w, v, Prog.two(g)), Scan.same(w, v, Prog.two(g))))))
+  Gc.And(Gc.And(Scan.none(u, Prog.two(g)), Halted.at(g, q, c, ck, x, u, ps)), Gc.And(Collects.on(j, Prog.two(g), x, u, z, w, last), Gc.And(Gc.And(S.Cpu.stands(z, v), Gc.And(Gc.And(Status.now(0n, Prog.two(g), w, v), Unread(last, w, v)), Gc.And(S.Link.is(v, Prog.two(g), G.At.park(), 0), Gc.And(S.Link.is(v, Prog.two(g), 44, 0), Gc.And(S.Link.is(v, Prog.two(g), 45, 0), Epoch.stops(v, Prog.two(g))))))), Gc.And(Halted.held(j, ps, w, v, Prog.two(g)), Scan.same(w, v, Prog.two(g))))))
 
 def Halts.at.far(+i: Maybe<&2, Far>, +g: Prog, +q: Ss.Fix, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>, +v: Mm.Buffers) -> Data:
   Hp.Ex(S.Cpu, x => Hp.Ex(S.Cpu, z => Hp.Ex(Mm.Buffers, u => Hp.Ex(Mm.Buffers, w => Hp.Ex(Nat, j => Hp.Ex(Bool, last => Hp.Ex(List<&2, Gc.Spot>, ps => Asked(i, 0n, Far.on{j, last}, Halts.body(g, q, c, ck, v, x, z, u, w, j, last, ps)))))))))

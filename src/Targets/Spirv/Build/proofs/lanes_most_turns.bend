@@ -305,3 +305,19 @@ def since(+t: Nat, +bt: Big(t), +j: Nat, +h: Nat, +l: Nat, +g: N.Prog, +x: S.Cpu
 def steps(+t: Nat, +bt: Big(t), +j: Nat, +h: Nat, +two: Nat, +x: S.Cpu, +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, y: N.Steps(j, two, x, v, d, w), f: Stops(h, two, S.Cpu.vars(x, Gr.U(two)), v)) -> Gc.Le(j, Most(t)):
   (+la, z) = y
   walks(t, j, h, two, x, v, steps.go(t, bt, j, False{}, la, two, S.Cpu.vars(x, Gr.U(two)), v, d, w, z), f)
+
+# the walk of a collection (N.Lane.gathers) is such a one
+def steps.of(j: Nat, +a: Bool, +la: Bool, +two: Nat, +vs: Vs(), +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, h: N.Collects.go(j, a, la, two, vs, v, d, w)) -> N.Steps.go(j, a, la, two, vs, v, d, w):
+  match j h:
+    case 0n h:
+      h
+    case 1n+(+k) Inl{Tuple{+ws, Tuple{+u, Tuple{Tuple{r, _}, rest}}}}:
+      Inl{(ws, (u, (r, steps.of(k, False{}, la, two, ws, u, d, w, rest))))}
+    case 1n+(+k) Inr{Inl{Tuple{+ws, Tuple{+u, Tuple{Tuple{b, _}, rest}}}}}:
+      Inr{Inl{(ws, (u, (b, steps.of(k, False{}, la, two, ws, u, d, w, rest))))}}
+    case 1n+(+k) Inr{Inr{Tuple{+u, Tuple{+b, Tuple{Tuple{p, Tuple{q, _}}, rest}}}}}:
+      Inr{Inr{(u, (b, ((p, q), steps.of(k, b, la, two, vs, u, d, w, rest))))}}
+
+# FACT
+def collects(+j: Nat, +two: Nat, +x: S.Cpu, +v: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +la: Bool, h: N.Collects.on(j, two, x, v, d, w, la)) -> N.Steps.on(j, two, x, v, d, w, la):
+  steps.of(j, False{}, la, two, S.Cpu.vars(x, Gr.U(two)), v, d, w, h)
