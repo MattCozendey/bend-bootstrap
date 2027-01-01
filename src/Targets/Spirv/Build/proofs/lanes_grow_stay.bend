@@ -53,6 +53,7 @@ import ../../../../Shared/proofs/numop.bend as No
 import ./lanes_grow_held.bend as Hd
 import ./lanes_grow_bond.bend as Bo
 import ../../../../Shared/proofs/u32.bend as Uu
+import ./lanes_grow_step.bend as Sp
 
 def MB() -> Data:
   Maybe<&2, Mm.Buffer>
@@ -150,3 +151,83 @@ def flat.of(+v: Mm.Buffers, +u: Mm.Buffers, +e: {W.Size(u, 1) == W.Size(v, 1) : 
   match h:
     case Tuple{Tuple{+n, Tuple{+s, +w}}, _}:
       (n, (Equal.trans(Mu(), W.Size(u, 1), W.Size(v, 1), Some{n}, e, s), (s, w)))
+
+# What the lane sees
+# ------------------
+
+def Still(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
+  Gc.And(Hp.Ex(U32, n => Flat(n, v, u)), Gc.And(Gc.And(Sc.Buffer.same(v, u, 2), Sc.Buffer.same(v, u, 3)), S.Words.both(Nat.sub(Sl.Slice.links(two), 16n), v, 0, 16n, u, 0, 16n)))
+
+def high(n: Nat, +x: H.Act, +t: Nat, +two: Nat, +v: Mm.Buffers, +fn: S.Yes(Nu.fits(Nm.n32(), Nat.add(16n, n))), +f: H.Fine(v, x), +h: Stay(x, two, v)) -> S.Words.both(n, v, 0, 16n, Gh.Up(x, t, v), 0, 16n):
+  match n:
+    case 0n:
+      Unit{}
+    case 1n++p:
+      +fp = {Nu.fits.le(Nm.n32(), Nat.add(16n, p), Nat.add(16n, 1n+p), K.le.mono(16n, p, 1n+p, K.le.succ(p, p, K.le.refl(p))), fn) : S.Yes(Nu.fits(Nm.n32(), Nat.add(16n, p)))}
+      (Equal.sym(Mu(), Me.Read(Gh.Up(x, t, v), 0, Gr.U(Nat.add(16n, p))), Me.Read(v, 0, Gr.U(Nat.add(16n, p))), word(x, t, two, v, Gr.U(Nat.add(16n, p)), Sp.far(Nat.add(16n, p), fp, K.le.add(16n, p)), f, h)), high(p, x, t, two, v, fp, f, h))
+
+def still.of(+x: H.Act, +t: Nat, +two: Nat, +v: Mm.Buffers, +fs: S.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), +f: H.Fine(v, x), +h: Stay(x, two, v), sh: Q.Shared.same(Gh.Up(x, t, v), v)) -> Still(two, v, Gh.Up(x, t, v)):
+  match sh:
+    case Tuple{+g, Tuple{_, +e3}}:
+      (flat.of(v, Gh.Up(x, t, v), size(x, t, two, v, f, h), g), ((Equal.sym(MB(), Mm.Buffers.at(Gh.Up(x, t, v), 2), Mm.Buffers.at(v, 2), arrays(x, t, two, v, h)), L.back(v, Gh.Up(x, t, v), 3, e3)), high(Nat.sub(Sl.Slice.links(two), 16n), x, t, two, v, Sp.links.fit(two, fs), f, h)))
+
+# the answer changed nothing
+def Is.stay(r: Q.Host) -> Data:
+  match r:
+    case Q.Host{_, _, _, Q.Reply.stay{}}:
+      Unit
+    case _:
+      Empty
+
+def still.to(r: Q.Host, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, k: Is.stay(r), +fs: S.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), e: {u == Q.To(r, v) : Mm.Buffers}, h: Q.Base(r, two, v), sh: Q.Shared.same(u, v)) -> Still(two, v, u):
+  match r k e h:
+    case Q.Host{_, +x, +t, Q.Reply.stay{}} _ +e Tuple{+f, Tuple{_, +y}}:
+      %Equal.sym(Mm.Buffers, u, Gh.Up(x, t, v), e) : Still(two, v, _)
+      still.of(x, t, two, v, fs, f, y, (%e : Q.Shared.same(_, v); sh))
+    case Q.Host{_, _, _, Q.Reply.said{}} k _ _:
+      Empty.absurd(Still(two, v, u), k)
+    case Q.Host{_, _, _, Q.Reply.more{}} k _ _:
+      Empty.absurd(Still(two, v, u), k)
+
+# LEMMA
+def still(+r: Q.Host, +two: Nat, +v: Mm.Buffers, +u: Mm.Buffers, k: Is.stay(r), +fs: S.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), s: Q.Sim(True{}, r, two, v, u)) -> Still(two, v, u):
+  match s:
+    case Tuple{_, Tuple{Tuple{e, b}, sh}}:
+      still.to(r, two, v, u, k, fs, e, b, sh)
+
+def control.trans(n: Nat, +t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, a: S.Words.both(n, t, 0, 16n, v, 0, 16n), b: S.Words.both(n, v, 0, 16n, u, 0, 16n)) -> S.Words.both(n, t, 0, 16n, u, 0, 16n):
+  match n a b:
+    case 0n _ _:
+      Unit{}
+    case 1n++p Tuple{x, xs} Tuple{y, ys}:
+      (Equal.trans(Mu(), Me.Read(t, 0, Gr.U(Nat.add(16n, p))), Me.Read(v, 0, Gr.U(Nat.add(16n, p))), Me.Read(u, 0, Gr.U(Nat.add(16n, p))), x, y), control.trans(p, t, v, u, xs, ys))
+
+def size.flat(+n: U32, +k: U32, +v: Mm.Buffers, +u: Mm.Buffers, +s: {W.Size(v, 1) == Some{k} : Mu()}, h: Flat(n, v, u)) -> {W.Size(u, 1) == Some{k} : Mu()}:
+  match h:
+    case Tuple{+su, Tuple{+sv, _}}:
+      Equal.trans(Mu(), W.Size(u, 1), Some{n}, Some{k}, su, Equal.trans(Mu(), Some{n}, W.Size(v, 1), Some{k}, Equal.sym(Mu(), W.Size(v, 1), Some{n}, sv), s))
+
+def rest.of(+n: U32, +p: S.Space, +t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +h: Flat(n, v, u), +e2: Sc.Buffer.same(v, u, 2), a: Se.Rest.both(0n, p, t, v)) -> Se.Rest.both(0n, p, t, u):
+  match p a:
+    case S.Space{_, _, _, +old, _, _} Tuple{w, Tuple{+c, Tuple{+k, Tuple{s1, Tuple{+s2, +ws}}}}}:
+      (Hd.both.trans(4n, 0n, t, v, u, w, words(4n, 0n, n, v, u, h)), (Equal.trans(MB(), Mm.Buffers.at(t, 2), Mm.Buffers.at(v, 2), Mm.Buffers.at(u, 2), c, e2), (k, (s1, (size.flat(n, k, v, u, s2, h), Hd.both.trans(Nat.sub(U32.to_nat(k), Nat.double(old)), Nat.double(old), t, v, u, ws, words(Nat.sub(U32.to_nat(k), Nat.double(old)), Nat.double(old), n, v, u, h)))))))
+
+def held.of(+y: Rt.Layout, +ks: List<&2, Gc.Spot>, +cs: S.Cells, +p: S.Space, +m: List<&2, Nt.Wd>, +r: Q.Host, +two: Nat, +t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, +s: Q.Sim(True{}, r, two, v, u), q: Still(two, v, u), h: Se.Lane.held(0n, y, ks, cs, p, m, t, v, two)) -> Se.Lane.held(0n, y, ks, cs, p, m, t, u, two):
+  match q h:
+    case Tuple{Tuple{+n, +f}, Tuple{Tuple{+e2, +e3}, +w}} Tuple{Tuple{a, c}, Tuple{b1, Tuple{b2, Tuple{b4, Tuple{+b3, z}}}}}:
+      ((a, Hd.cap(0n, True{}, r, two, p, v, u, s, c)), (Hd.spots.trans(Con{Se.Bottom(), ks}, t, v, u, b1, spots(Con{Se.Bottom(), ks}, n, v, u, f)), (Hd.spots.trans(S.Space.spans(y, p), t, v, u, b2, spots(S.Space.spans(y, p), n, v, u, f)), (rest.of(n, p, t, v, u, f, e2, b4),
+        (Equal.trans(MB(), Mm.Buffers.at(t, 3), Mm.Buffers.at(v, 3), Mm.Buffers.at(u, 3), b3, e3), control.trans(Nat.sub(Sl.Slice.links(two), 16n), t, v, u, z, w))))))
+
+# LEMMA
+def held(+y: Rt.Layout, +ks: List<&2, Gc.Spot>, +cs: S.Cells, +p: S.Space, +m: List<&2, Nt.Wd>, +r: Q.Host, +two: Nat, +t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, k: Is.stay(r), +fs: S.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), +s: Q.Sim(True{}, r, two, v, u), h: Se.Lane.held(0n, y, ks, cs, p, m, t, v, two)) -> Se.Lane.held(0n, y, ks, cs, p, m, t, u, two):
+  held.of(y, ks, cs, p, m, r, two, t, v, u, s, still(r, two, v, u, k, fs, s), h)
+
+def loads.of(+m: List<&2, Nt.Wd>, +two: Nat, +t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, q: Still(two, v, u), h: N.Loads.same(m, t, v, two)) -> N.Loads.same(m, t, u, two):
+  match q h:
+    case Tuple{Tuple{+n, +f}, Tuple{Tuple{+e2, +e3}, +w}} Tuple{a, Tuple{+b, Tuple{+c, d}}}:
+      +k = {Nat.double(List.length(&2, Nt.Wd, m)) : Nat}
+      (Hd.both.trans(k, 0n, t, v, u, a, words(k, 0n, n, v, u, f)), (Equal.trans(MB(), Mm.Buffers.at(t, 2), Mm.Buffers.at(v, 2), Mm.Buffers.at(u, 2), b, e2), (Equal.trans(MB(), Mm.Buffers.at(t, 3), Mm.Buffers.at(v, 3), Mm.Buffers.at(u, 3), c, e3), control.trans(Nat.sub(Sl.Slice.links(two), 16n), t, v, u, d, w))))
+
+# LEMMA: on the way back
+def loads.same(+m: List<&2, Nt.Wd>, +r: Q.Host, +two: Nat, +t: Mm.Buffers, +v: Mm.Buffers, +u: Mm.Buffers, k: Is.stay(r), +fs: S.Yes(Nu.fits(Nm.n32(), Sl.Slice.size(two))), +s: Q.Sim(True{}, r, two, v, u), h: N.Loads.same(m, t, v, two)) -> N.Loads.same(m, t, u, two):
+  loads.of(m, two, t, v, u, still(r, two, v, u, k, fs, s), h)
