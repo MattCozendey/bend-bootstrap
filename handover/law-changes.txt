@@ -1573,6 +1573,13 @@ X2 6  lanes_x2_ask.bend, Steps.law: one more premise, Ze.Zeros(m) (behind the en
     new  .. -> Fix.fine(x) -> Fix.lanes(x) -> Marked(q) -> Shut(ps, q) -> Given(..) -> ..
     Why  With a limit in x (Gc.Lim) the run of Native collects when the words alive are over it, and the machine does not know this limit. So the text asked for a way that no machine makes. Fix.fine gives that the names of the functions are apart. Not run as a counterexample.
     Users  Road.law only (lanes_road_law.bend 3898 found, 0 refused). Its text is the same.
+ J60 N.Saids.now of src/Targets/Spirv/Build/proofs/lanes_now.bend, a clause of the state between two turns (proofs only; the program and the frozen laws did not change; the main agent said yes): THE STATE SAYS MORE.
+    old  each value that a lane said is there (now N.Saids.each)
+    new  the same, and no two lanes owe a half of the same record (Sole of lanes_sole.bend)
+    Why  The old text let two lanes owe the same word. Both write it in the first code of the next dispatch, and a deal gives a word to one lane: Start.touch of lanes_stay_mine.bend was false. The counterexample is lanes_touch_twice.bend.
+    Who shows it  lanes_sole_rest.state: a lane owes a new word only for an offer that it works for, and N.Echo.now of each other lane says that nobody works for what it owes. In the first state nobody owes.
+    Also  Rest.law and Buts.law of lanes_rest_all.bend and Off.law of lanes_rest_off.bend ask Re.Echo.right (lanes_rest.bend) in place of Re.Echo.over: a turn that gives the lane something to say also gives the record, and that the lane worked for it. lanes_quits_on.owes shows it.
+         lanes_sole_places.to gives the text of TOUCH (Sole of lanes_touch_record.bend).
 R1 N.Piece.now of src/Targets/Spirv/Build/proofs/lanes_now.bend, and the same text in lanes_rest_others.bend (the state between passes; proofs only; the program and the frozen laws did not change; number 6 of handover/worker/round.txt): LESS IS SAID.
    old  1 + Space.old(s) <= Space.last(s): a piece has a word behind the old space of its lane
    new  Space.old(s) <= Space.last(s)
