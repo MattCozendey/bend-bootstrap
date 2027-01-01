@@ -64,15 +64,11 @@ def count(+v: Mm.Buffers, +b: U32, +i: Nat, +p: Nat, c: Ls.Counts(True{}, v, b, 
   (+q, (_, (+l, (s, (_, (h, _)))))) = c
   (U32.from_nat(q), (h, (Pg.few.word(q, l), s)))
 
-def first(+v: Mm.Buffers, c: Wy.Count.true(v, 34, 1)) -> N.Counted(v):
-  (+p, (+r, (+l, +s))) = c
-  (p, (U32.mul(p, 16384), (r, (s, (l, {==})))))
-
 # FACT
-def both(+ev: I.Env, st: I.St, +v: Mm.Buffers, +hh: {Lr.Nums.has_host(I.Env.n(ev)) == True{} : Bool}, x: Lt.Stands(ev, st, v)) -> Dp.Both(v):
+def both(+ev: I.Env, st: I.St, +v: Mm.Buffers, +hh: {Lr.Nums.has_host(I.Env.n(ev)) == True{} : Bool}, x: Lt.Stands(ev, st, v)) -> Ps.Exact(v):
   match st x:
     case I.St{+ws, +gs, +p} Tuple{_, Tuple{_, Tuple{Tuple{_, Tuple{_, Tuple{c, Tuple{_, d}}}}, _}}}:
-      (first(v, count(v, 1, Nms.n16(), p, Ls.counts.mine(Lr.Nums.has_host(I.Env.n(ev)), hh, v, 1, Nms.n16(), p, c))),
+      (count(v, 1, Nms.n16(), p, Ls.counts.mine(Lr.Nums.has_host(I.Env.n(ev)), hh, v, 1, Nms.n16(), p, c)),
         count(v, 2, Nms.n18(), Nt.Flat.pages(Nt.Mem.get(ws, Nt.Flat.at())), Ls.counts.mine(Lr.Nums.has_host(I.Env.n(ev)), hh, v, 2, Nms.n18(), Nt.Flat.pages(Nt.Mem.get(ws, Nt.Flat.at())), d)))
 
 # In front of the question
@@ -91,7 +87,7 @@ def Front(+d: S.Cpu, +v: Mm.Buffers) -> Data:
 
 # the memory: no question is open, and the counts are true
 def Still(+two: Nat, +v: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(Pg.One(two, v), Lof.Big(v)), Gc.And(Gc.And(S.Control.is(v, 0, 0), S.Control.is(v, 5, 0)), Dp.Both(v)))
+  Gc.And(Gc.And(Pg.One(two, v), Lof.Big(v)), Gc.And(Gc.And(S.Control.is(v, 0, 0), S.Control.is(v, 5, 0)), Ps.Exact(v)))
 
 def front(+ev: I.Env, +st: I.St, +d: S.Cpu, +v: Mm.Buffers, x: Dp.Code.at(ev, 0n, Nil{}, st, d, v)) -> Front(d, v):
   (+b, (+pc, (+kc, (_, (_, (k, c)))))) = x

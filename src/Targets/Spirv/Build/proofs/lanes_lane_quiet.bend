@@ -194,8 +194,8 @@ def wants.wishing(+two: Nat, +b: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs
       Inl{En.var.after(0n, two, b, vs, bs, ws, cs, G.Mode(), G.Mode.many(), e, {==}, h)}
     case Inr{Inl{h}}:
       Inr{Inl{En.var.after(0n, two, b, vs, bs, ws, cs, G.Wish(), 0, e, {==}, h)}}
-    case Inr{Inr{h}}:
-      Inr{Inr{En.var.after(0n, two, b, vs, bs, ws, cs, G.Wish(), 2, e, {==}, h)}}
+    case Inr{Inr{Tuple{h, k}}}:
+      Inr{Inr{(En.var.after(0n, two, b, vs, bs, ws, cs, G.Wish(), 2, e, {==}, h), En.var.after(0n, two, b, vs, bs, ws, cs, G.Mode(), G.Mode.none(), e, {==}, k))}}
 
 def wants.after(l: Nat, +two: Nat, +b: Nat, +vs: Vs(), +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +e: En.Ended(l, two, b, vs, bs, ws, cs), w: L.Wants(l, two, Me.St{vs, bs})) -> L.Wants(l, two, Me.St{ws, cs}):
   match l w:

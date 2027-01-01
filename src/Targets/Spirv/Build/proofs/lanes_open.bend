@@ -2,7 +2,7 @@
 # ===================================
 #
 # Open.law of lanes_main.bend. The state between two dispatches is the state after the first 0 lanes of the next one. A lane that was not in the last dispatch and a lane that has not
-# had its turn may have said their words in one bank only: so all lanes may now. The free lanes have their tasks already (lanes_taken.bend, lanes_given.bend).
+# had its turn may have said their words in one bank only: so all lanes may now. The free lanes have their tasks already (lanes_taken.bend, lanes_given_tasks.bend).
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -25,7 +25,7 @@ import ./lanes_owners.bend as O
 import ./lanes_bridge.bend as Br
 import ./lanes_boards.bend as B
 import ./lanes_taken.bend as T
-import ./lanes_given.bend as V
+import ./lanes_given_tasks.bend as V
 import ./lanes_now.bend as N
 import ./lanes_reads.bend as Rd
 import ./lanes_make_numbers.bend as Mn

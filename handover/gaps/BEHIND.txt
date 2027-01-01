@@ -3,12 +3,12 @@ GAPS OF BEHIND (package 13): Trap.law and Halt.law of calls, notes, joins, pops,
 P = src/Targets/Spirv/Build/proofs. Go = lanes_behind_goes.bend.
 
 WRITTEN WHOLE, from named premises, 0 refused:
-  lanes_calls_puts.bend    Go.Puts.law(calls)         Late, Bounds, Count, Named, Told
+  lanes_calls_puts.bend    Go.Puts.law(calls)         Late, Bounds, Named, Told
+  lanes_puts_whole.bend    Go.Puts.law(q), each q     Runs.law(q), Named.law(q), Told.law(q). This is how Puts.law(notes) stands now
   lanes_behind_trap.bend   Go.Trap.law(q), each q     Ro2.Room.law, Site.law(q), Alone.law(q)
   lanes_halt_laws.bend     St.Halt.law(q), each q     Next.law(q), Kind.law(q, way) for four ways (by INSIDE; I give the ways of my five kinds)
-  lanes_behind_rest.bend   Rest.law(q), each q        Nx.Next.law, and for the kind: Enter.law, Sites (stay, trap, call, back), Bulk.law, Past.law, Gave.law, Away.law
+  lanes_rest_firm.bend     Rest.law(q), each q        Nx.Next.law, and for the kind: Enter.law, Sites (stay, trap, call, back), Bulk.law, Past.law, Gave.law, Away.law
 Leads.law and Heads.law of calls and notes are proven. Rest.law of joins and pops too.
-NOT YET WRITTEN WHOLE: Puts.law(notes). It was only read for gaps.
 The clauses below were accepted by our solver as defs in a scratch file (not kept). That the old texts are too weak, and TRUE, is read in the code and the texts, not proven.
 
 GAP 1  THE LANE IS ONE OF THE DISPATCH
@@ -39,8 +39,8 @@ GAP 3  THE END OF THE MEMORY DOES NOT GO BACK
 CHANGE IN A FILE OF MINE, NO SHARED TEXT
   A JUMP THAT NOTES A FORK. Go.Puts.law(notes) is false when Note() of Machine/group.bend runs in the jump: Shown says that the count behind is the old one, and Note writes one entry more, its two watch words and the count.
   This happens: with Join 1 a fork that is pushed is not noted, and a later goto under it, with Join 0, notes it.
-  Firm of lanes_behind_firm.bend gets "&& Still(L.Deed.of(n, x), n, x)": Still(notes) says that the condition of Note() is 0 in the variables Kd.Keys, and Still of each other kind is True. Then such a turn belongs to Rest.law(notes), where I show it.
-  Users that read Firm get a repair by me. Nobody needs to wait for it.
+  Firm of lanes_behind_firm.bend has now "&& Still(L.Deed.of(n, x), n, x)": Still(notes) says that the condition of Note() is 0 in the variables Kd.Keys, and Still of each other kind is True. Then such a turn belongs to Rest.law(notes), where I show it.
+  Done, with its readers (lanes_calls_deed, lanes_firm_turn, lanes_firm_gives).
 
 CHECKED BY READING, NO GAP
   Count of entries at most 24: N.Notes.kept has it now.
@@ -58,9 +58,9 @@ PREMISES OTHER
   Taken from the list of the round: 20 (Watch is the low half of the last watched frame; without it Named of calls is open when the own frame gets its value), and 31 (Under).
 
 PREMISES MINE
-  calls   Count.law, Named.law, Told.law                  (Bounds.law goes away with gap 1)
-  notes   the same three, and the note of a fork
+  calls   Named.law, Told.law                             (Bounds.law goes away with gap 1)
+  notes   Runs.law, Named.law, Told.law of lanes_puts_whole.bend. Runs.law is the largest: the jump enters a function, so the lemmas on the return of calls do not serve
   calls and notes   the premises of LEMMA rest: Enter, Sites, Bulk, Past, Gave, Away
   all five kinds   Site.law(q), Alone.law(q); Kind.law(q, runs | bulks | asks | backs)
 
-HOW MANY CLOSE: 14 laws are open (5 Trap, 5 Halt, 2 Puts, 2 Rest). 13 stand whole now and close when the premises above hold. Puts.law(notes) is still to be written whole.
+HOW MANY CLOSE: 14 laws are open (5 Trap, 5 Halt, 2 Puts, 2 Rest). All 14 stand whole now and close when the premises above hold.

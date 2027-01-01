@@ -57,12 +57,14 @@ def jobs(+bl: S.Blocks(), +two: Nat, +c: Ss.Call, +bs: Mm.Buffers, h: Jobs(bl, t
       K.ff(Empty, lex(We.After(two, N.Alone(c, None{}), 1n, bs), We.No(), q))
 
 def Rest(+bl: S.Blocks(), +two: Nat, +a: S.All, +bs: Mm.Buffers) -> Data:
-  Gc.Alt(Gc.Le(1n, 0n), We.Lex(We.Place(two, a, bs), We.Place(two, a, bs), Jobs(bl, two, a, bs)))
+  Gc.Alt(We.Ran(0n, a, a), We.Lex(We.Place(two, a, bs), We.Place(two, a, bs), Jobs(bl, two, a, bs)))
 
 def rest(+bl: S.Blocks(), +two: Nat, +c: Ss.Call, +bs: Mm.Buffers, h: Rest(bl, two, N.Alone(c, None{}), bs)) -> Empty:
   match h:
-    case Inl{l}:
+    case Inl{Inl{l}}:
       K.ff(Empty, l)
+    case Inl{Inr{l}}:
+      irr(We.Call.passes(c), l)
     case Inr{p}:
       jobs(bl, two, c, bs, lex(We.Place(two, N.Alone(c, None{}), bs), Jobs(bl, two, N.Alone(c, None{}), bs), p))
 

@@ -275,6 +275,13 @@ def fives(n: Nat, +m: Mm.Buffers, +i5: W5.In(m, 0, 5), +h: S.Control.is(m, 5, 0)
 def five() -> B.Fives(N.Prog.two(Ro.Prog()), Bs(), Bs()):
   (0, (fives(Sl5.Slice.size(N.Prog.two(Ro.Prog())), Bs(), (512, ({==}, {==})), at(5, 0, {==})), ({==}, ({==}, ({==}, {==})))))
 
+# the first lane has not found that it is short
+def short.word() -> S.Link.is(Bs(), N.Prog.two(Ro.Prog()), G.At.short(), 0):
+  at(U32.add(Gr5.U(Sl5.Slice.links(N.Prog.two(Ro.Prog()))), G.At.short()), 0, {==})
+
+def short() -> B.Short.exact(N.Prog.two(Ro.Prog()), Bs()):
+  (0, (short.word(), Inl{{==}}))
+
 # and it came there with no step since then
 def came() -> B.Came(True{}, Ro.Prog(), Ro.Fix(), Begin(), Ro.Cpu(6), Bs()):
-  (({==}, ((18, (294912, (at(34, 18, {==}), ({==}, ({==}, {==}))))), (8192, (at(40, 8192, {==}), {==})))), (Ro.Cpu(6), (Bs(), (({==}, (Bs(), (five(), (Nil{}, (Nil{}, (({==}, Inl{{==}}), ({==}, ({==}, {==})))))))), arrives()))))
+  (({==}, ((18, (294912, (at(34, 18, {==}), ({==}, ({==}, (18, (({==}, {==}), {==}))))))), ((8192, (at(40, 8192, {==}), {==})), short()))), (Ro.Cpu(6), (Bs(), (({==}, (Bs(), (five(), (Nil{}, (Nil{}, (({==}, Inl{{==}}), ({==}, ({==}, {==})))))))), arrives()))))

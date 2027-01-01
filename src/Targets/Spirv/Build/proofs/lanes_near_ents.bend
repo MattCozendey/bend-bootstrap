@@ -72,7 +72,7 @@ def joined(+two: Nat, +vs: Vs(), +v: Mm.Buffers, +c: Ss.Call, +own: Bool, +fs: L
 # n: what the lane has noted since the call is counted too
 def words(+own: Maybe<&2, S.Own>, +c: Ss.Call, +w: Nt.Wd, +es: Es(), +xs: List<&2, S.Noted>, +ys: N.Halfs(), +two: Nat, +vs: Vs(), +v: Mm.Buffers, cs: S.Cells, +s: S.Space, +sz: So.Sized(two, v), +fc: Gc.Le(U32.to_nat(So.Fc.on(two, vs, v)), 8n), +n: Gc.Le(Nat.add(N.Task.count(own, es, xs), List.length(&2, N.Half, ys)), 24n), h: N.Task.words(own, c, w, es, xs, ys, So.Out(two, vs, v), two, cs, s)) -> Count(T.D(vs, G.Ent()), T.D(vs, G.Join())):
   match cs h:
-    case S.Cells{_, _, _, _} Tuple{_, Tuple{+a, Tuple{_, Tuple{_, Tuple{+j, _}}}}}:
+    case S.Cells{_, _, _, _} Tuple{_, Tuple{+a, Tuple{_, Tuple{_, Tuple{Tuple{+j, _}, _}}}}}:
       +six = Ns.written(two, vs, v, sz)
       +k = {Nat.add(N.Task.count(own, es, xs), List.length(&2, N.Half, ys)) : Nat}
       ((%(link(two, So.Out(two, vs, v), 20, Gr.U(k), T.D(vs, G.Ent()), a, Ns.six.ent(two, vs, v, six)) : {Gr.U(k) == T.D(vs, G.Ent()) : U32}) : Gc.Le(U32.to_nat(_), 24n); small(k, n)),

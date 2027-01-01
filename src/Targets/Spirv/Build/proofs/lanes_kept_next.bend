@@ -18,6 +18,7 @@ import ../../../../Compiler/Select/proofs/sim_then.bend as Th
 import ./lane_named.bend as Nm
 import ./lanes_block.bend as Bl
 import ./lanes_kept_rule.bend as Kr
+import ./path_ways.bend as Pw
 import ./lanes_turns.bend as Tu
 
 # as Bl.Is.next, and the run to d keeps the rule and comes to no call before d (Tu.Near.call)
@@ -30,7 +31,7 @@ def Ends.last(+q: Ck.Rule, +x: Ss.Fix, +p: Bl.Where, +h: Ss.Here, +n: Nat, +o: S
   Gc.Alt(Gc.And(Bl.Next.end(x, p, h, n, o, ws, r), Gc.And(Kr.Ends.kept(q, x, p, h, n, o, ws, r), Tu.Near.end(x, p, h, n, o, ws, r))), Hp.Ex(Nt.Fn, f => Gc.And({Ss.Go.fn(o) == Some{f} : Maybe<&2, Nt.Fn>}, {Nt.Fun.code(Nt.Fun.find(Bl.Lane.fs(x), f), List.length(&2, Nt.Wd, ws)) == None{} : Maybe<&2, Nt.Ins>})))
 
 def Ends.call(+q: Ck.Rule, +x: Ss.Fix, +p: Bl.Where, +h: Ss.Here, +zs: Gc.Tree, +c: Ss.Call, +n: Nat, +o: Ss.Go, +ws: Bl.Words()) -> Data:
-  Hp.Ex(Nat, i => Hp.Ex(Fl.State, s => Hp.Ex(Ss.Call, d => Hp.Ex(Nat, j => Gc.And(Ss.Path(i, Ss.Fix.bs(x), Ss.Call.step(Ss.Fix.bs(x), c), s), Gc.And({Fl.State.step(Ss.Fix.bs(x), s) == Ss.Call.step(Ss.Fix.bs(x), d) : Fl.Step},
+  Hp.Ex(Nat, i => Hp.Ex(Fl.State, s => Hp.Ex(Ss.Call, d => Hp.Ex(Nat, j => Gc.And(Pw.Path(Pw.Call.away(c), i, Ss.Fix.bs(x), Ss.Call.step(Ss.Fix.bs(x), c), s), Gc.And({Fl.State.step(Ss.Fix.bs(x), s) == Ss.Call.step(Ss.Fix.bs(x), d) : Fl.Step},
     Gc.And(Gc.And(Th.Ends.in(s, d), Be.Keeps(Ss.Fix.bs(x), c)), Gc.And(Rd.Fuel(n, 3n, j), Is.next(q, x, p, h, zs, c, d, j, n, o, ws)))))))))
 
 def Ends.pass(+q: Ck.Rule, +x: Ss.Fix, +p: Bl.Where, +h: Ss.Here, +zs: Gc.Tree, +c: Ss.Call, +n: Nat, +o: Ss.Go, +ws: Bl.Words()) -> Data:

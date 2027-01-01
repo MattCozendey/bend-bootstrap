@@ -144,6 +144,21 @@ def Leaves.of(m: Maybe<&2, S.Task>) -> Nat:
     case Some{S.Task{_, h, _, _}}:
       First(S.Hand.lane(h))
 
+# the same for an offer that the task t wants: the one that it waits for, or one of its entries. Of an entry it is the lane that runs the task or may go on with it in this dispatch, as that one may come to this entry and leave too
+def Leaver(b: Bool, +t: S.Task, +ts: Tasks(), +said: Nats()) -> Nat:
+  match b:
+    case True{}:
+      Leaves.of(Some{t})
+    case False{}:
+      Keeper(t, ts, said)
+
+def Leaver.of(m: Maybe<&2, S.Task>, +ts: Tasks(), +said: Nats(), +id: Nat) -> Nat:
+  match m:
+    case None{}:
+      0n
+    case Some{+t}:
+      Leaver(Nat.is_eq(id, Task.waits(t)), t, ts, said)
+
 # The lanes that come late
 # ------------------------
 
@@ -217,7 +232,7 @@ def Record(x: Notes, +b: Bool, +id: Nat) -> C.Parts():
     case Notes{+ts, +said, +echoes, +gones, _}:
       +w = Worker(ts, said, id)
       +t = Waits.of(ts, id)
-      Cu.Record(b, Else(w, Find(echoes, id)), w, Else(Leaves.of(t), Find(gones, id)), Waiter.of(t, ts, said))
+      Cu.Record(b, Else(w, Find(echoes, id)), w, Else(Leaver.of(t, ts, said, id), Find(gones, id)), Waiter.of(t, ts, said))
 
 def Alone(x: Notes, +a: Nat) -> Nat:
   match x:
@@ -335,7 +350,7 @@ def record.len(x: Notes, +b: Bool, +id: Nat) -> {C.Len(Record(x, b, id)) == 12n 
     case Notes{+ts, +said, +echoes, +gones, _}:
       +w = Worker(ts, said, id)
       +t = Waits.of(ts, id)
-      Cu.record(b, Else(w, Find(echoes, id)), w, Else(Leaves.of(t), Find(gones, id)), Waiter.of(t, ts, said))
+      Cu.record(b, Else(w, Find(echoes, id)), w, Else(Leaver.of(t, ts, said, id), Find(gones, id)), Waiter.of(t, ts, said))
 
 def len.if(c: Bool, +x: Notes, +b: Bool, +a: Nat, +n: Nat, e: {Nat.is_eq(n, S.Record.words()) == c : Bool}) -> {C.Len(Bool.pick(C.Parts(), c, Record(x, b, a), [C.Part{Nat.double(n), Alone(x, a)}])) == Nat.double(n) : Nat}:
   match c:
