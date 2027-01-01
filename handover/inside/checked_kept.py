@@ -1,5 +1,7 @@
 # makes src/Compiler/Runtime/proofs/checked_kept.bend. Run it from the root of the repo: python3 handover/inside/checked_kept.py
-import re
+import re,sys
+sys.dont_write_bytecode=True
+from ck import called
 CK=open('src/Compiler/Native/proofs/checked.bend').read(); IM=open('src/Compiler/Native/impl.bend').read()
 wd=[(m[1],m[2].count(':')) for m in re.finditer(r'(?m)^  (Wd\.\w+)\{(.*)\}$',IM[IM.index('type Wd is'):IM.index('def Wd.is_data')])]
 def pats(k): return '{'+', '.join(['_']*k)+'}'
@@ -17,6 +19,9 @@ import ../../Native/proofs/checked.bend as Ck
 import ../../Native/proofs/checked_same.bend as Cs
 import ./gc_spec.bend as Sp
 import ./gc_mem.bend as M
+import ../../Native/proofs/same_res.bend as Sm
+import ./bulk_mark.bend as Bm
+import ./bulk_kept.bend as Bk
 
 # the word x is v in the memory that r has
 def Kept(+x: Nat, +v: Nt.Wd, r: Nt.Res) -> Data:
@@ -360,13 +365,14 @@ def run(name,A,leg):
         L.append(('flat_get{+e, +d}',B('word','',f'Nt.Flat.get(Nt.State.flat(s), {E("e")})','w',d)[1]))
         fl=f'Nt.State.flat.of(Nt.Flat.set(Nt.State.flat(s), {E("a")}, w), s)'
         L.append(('flat_set{+a, +e, +d}',B('word','',E('e'),'w',B('state',f'flat.of(Nt.Flat.set(Nt.State.flat(s), {E("a")}, w), s, x0, L.snd9(o, x0, no)), ',fl,'u',d2))[1]))
-        code=lambda F,q:B('code','',f'Nt.Fun.code(Nt.Fun.find(fs, {F}), List.length(&2, Nt.Wd, ws))','b',q)
+        code=lambda F,q,own=0:B('code','',f'Nt.Fun.code({"Nt.Fun" if own else "Ck.Plain"}.find(fs, {F}), List.length(&2, Nt.Wd, ws))','b',q)
+        cl=called('o'); ic=(cl,'call('+cl[len('Ck.Call.run('):-1]+', x0, no, +ws2 => +s0 => ins(o, p, b, ws2, s0, fs, x0, no))')
         ir=('Ck.Ins.run(o, p, b, ws, s, fs)','ins(o, p, b, ws, s, fs, x0, no)')
-        aft=lambda T,l:(f'{T}({ir[0]}, w => u => {du[0]})',f'{l}({ir[0]}, {V}, {ir[1]}, {bind("w => u",du)})')
+        aft=lambda T,l,ir=ir:(f'{T}({ir[0]}, w => u => {du[0]})',f'{l}({ir[0]}, {V}, {ir[1]}, {bind("w => u",du)})')
         if n=='0n':
             L+=[('call{_, _, _}','Unit{}'),('fix{+t, +x, +y, +a, _, _, +d}',f'r.fix({ST}, {E("a")}, {V}, w => {d[0]}, z => Nt.Res.more{{}}, +w => {d[1]}, Unit{{}})'),('jump{_, _}','Unit{}'),('goto{_, _}','Unit{}')]
         else:
-            L.append(('call{+f, +es, +d}',B('words','',SS,'ws',code('Nt.Fn.rt{f}',aft('Nt.Res.then','r.then')))[1]))
+            L.append(('call{+f, +es, +d}',B('words','',SS,'ws',code('Nt.Fn.rt{f}',aft('Nt.Res.then','r.then',ic),1))[1]))
             q=B('words','',SS,'ws',code('Nt.Fn.rt{f}',aft(*(('Leg.need','l.need') if leg else ('Nt.Res.need','r.need')))))
             L.append(('fix{+t, +x, +y, +a, +f, +es, +d}',f'r.fix({ST}, {E("a")}, {V}, w => {d[0]}, z => {q[0]}, +w => {d[1]}, {q[1]})'))
             if leg:
@@ -374,7 +380,7 @@ def run(name,A,leg):
                 q=B('word','',E('i'),'x',('Leg.goto(p, x, ws, s)','{==}'))
             else:
                 L.append(('jump{+f, +es}',B('words','',SS,'ws',code('f',ir))[1]))
-                g='Nt.Fun.named(fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws)'
+                g='Ck.Plain.named(fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws)'
                 q=B('word','',E('i'),'x',(f'Nt.Res.goto({g}, b => {ir[0]})',f'r.goto({g}, {V}, {bind("b",ir)})'))
             L.append(('goto{+i, +es}',B('words','',SS,'ws',q)[1]))
         L.append(('ret{+e}',B('word','',E('e'),'w',('Leg.done(w, s)' if leg else 'Nt.Res.ret{w, s}','{==}'))[1])); L.append(('trap{}','Unit{}'))
@@ -382,6 +388,100 @@ def run(name,A,leg):
     s=f'# FACT\ndef {name}(+o: Ck.Rule, n: Nat, c: Nt.Ins, +ls: Ck.Words(), +s: Nt.State, +fs: List<&2, Nt.Fun>, +x0: Nat, +no: No(o, x0)) -> Kept(x0, Nt.State.get(s, x0), {A}(o, n, c, ls, s, fs)):\n  match n c:\n'
     for a,b in zip(arms('0n'),arms('1n+p')): s+=f'    case 0n Nt.Ins.{a[0]}:\n      {a[1]}\n    case 1n+(+p) Nt.Ins.{b[0]}:\n      {b[1]}\n'
     return s.replace('L.snd9(','no.flat(')
+o.append('''def off.up(b: Bool, +a: Nat, +x: Nat, +e: {Nat.is_eq(a, x) == b : Bool}, n: {Nat.is_eq(a, x) == False{} : Bool}, h: Sp.Le(a, x)) -> Sp.Le(1n+a, x):
+  M.lt.to(a, x, lt.ne(a, x, n, h))
+
+# a word that the rule does not let a run store is none of those that it may store
+def off(+o: Ck.Rule, +a: Nat, n: Nat, +x: Nat, +h: {Ck.Puts.ok(o, a, n) == True{} : Bool}, +no: {Ck.Put.ok(o, x) == False{} : Bool}) -> Bk.Off(x, a, Nat.add(n, a)):
+  match n:
+    case 0n:
+      off.none(a, x, M.le.or(1n+x, a))
+    case 1n+(+p):
+      off.next(Nat.add(p, a), a, x, ne(o, Nat.add(p, a), x, K.and.l(Ck.Put.ok(o, Nat.add(p, a)), Ck.Puts.ok(o, a, p), h), no), off(o, a, p, x, K.and.r(Ck.Put.ok(o, Nat.add(p, a)), Ck.Puts.ok(o, a, p), h), no))
+
+def outs(+o: Ck.Rule, ps: List<&2, Sp.Spot>, +x: Nat, +h: {Ck.Spots.ok(o, ps) == True{} : Bool}, +no: {Ck.Put.ok(o, x) == False{} : Bool}) -> Bk.Out(ps, x):
+  match ps:
+    case Nil{}:
+      Unit{}
+    case Con{Sp.Spot{+a, +n}, +r}:
+      (off(o, a, n, x, K.and.l(Ck.Puts.ok(o, a, n), Ck.Spots.ok(o, r), h), no), outs(o, r, x, K.and.r(Ck.Puts.ok(o, a, n), Ck.Spots.ok(o, r), h), no))
+
+def m.pick(b: Bool, +r: Nt.Res, +x: Nat, +v: Nt.Wd, h: Kept(x, v, r)) -> Kept(x, v, Bool.pick(Nt.Res, b, r, Nt.Res.wrong{})):
+  match b:
+    case True{}:
+      h
+    case False{}:
+      Unit{}
+
+def m.run(e: Maybe<&2, Bm.Entry>, +all: Nt.Res, go: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Nt.Res, +x: Nat, +v: Nt.Wd, k: Bk.Kept(e, x, v), h: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Kept(x, Nt.State.get(s, x), go(ws)(s))) -> Kept(x, v, Ck.Mark.run(e, True{}, all, go)):
+  match e k:
+    case Some{Bm.Entry{+ws, +s}} g:
+      m.go(all, go(ws)(s), x, Nt.State.get(s, x), v, g, h(ws)(s))
+    case None{} _:
+      Unit{}
+
+def m.no(e: Maybe<&2, Bm.Entry>, +all: Nt.Res, go: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Nt.Res, +x: Nat, +v: Nt.Wd) -> Kept(x, v, Ck.Mark.run(e, False{}, all, go)):
+  match e:
+    case Some{Bm.Entry{+ws, +s}}:
+      Unit{}
+    case None{}:
+      Unit{}
+
+def m.ok(b: Bool, +o: Ck.Rule, +f: Nt.Fn, +ws: List<&2, Nt.Wd>, +s: Nt.State, +all: Nt.Res, go: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Nt.Res, +x: Nat, +no: No(o, x), +e: {Ck.Spots.ok(o, Bm.Fn.writes(f, ws, s)) == b : Bool}, h: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Kept(x, Nt.State.get(s, x), go(ws)(s))) -> Kept(x, Nt.State.get(s, x), Ck.Mark.run(Bm.Fn.entry(f, ws, s), b, all, go)):
+  match b:
+    case True{}:
+      m.run(Bm.Fn.entry(f, ws, s), all, go, x, Nt.State.get(s, x), Bk.kept(f, ws, s, x, outs(o, Bm.Fn.writes(f, ws, s), x, e, K.p2.fst({Ck.Put.ok(o, x) == False{} : Bool}, {Nat.is_eq(Nt.Flat.at(), x) == False{} : Bool}, no))), h)
+    case False{}:
+      m.no(Bm.Fn.entry(f, ws, s), all, go, x, Nt.State.get(s, x))
+
+def call.if(b: Bool, +o: Ck.Rule, +f: Nt.Fn, +ws: List<&2, Nt.Wd>, +s: Nt.State, +all: Nt.Res, go: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Nt.Res, +x: Nat, +no: No(o, x), h: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Kept(x, Nt.State.get(s, x), go(ws)(s))) -> Kept(x, Nt.State.get(s, x), Ck.Call.if(b, o, f, ws, s, all, go)):
+  match b:
+    case True{}:
+      m.ok(Ck.Spots.ok(o, Bm.Fn.writes(f, ws, s)), o, f, ws, s, all, go, x, no, {==}, h)
+    case False{}:
+      h(ws)(s)
+
+# a call, also one that comes to a mark
+def call(+o: Ck.Rule, +f: Nt.Fn, +ws: List<&2, Nt.Wd>, +s: Nt.State, +all: Nt.Res, go: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Nt.Res, +x: Nat, +no: No(o, x), h: @+ws: List<&2, Nt.Wd> -> @+s: Nt.State -> Kept(x, Nt.State.get(s, x), go(ws)(s))) -> Kept(x, Nt.State.get(s, x), Ck.Call.run(o, f, ws, s, all, go)):
+  call.if(Ck.Is.bulk(f), o, f, ws, s, all, go, x, no, h)
+''')
+o[-1]=o[-1].replace('''def off.up(b: Bool, +a: Nat, +x: Nat, +e: {Nat.is_eq(a, x) == b : Bool}, n: {Nat.is_eq(a, x) == False{} : Bool}, h: Sp.Le(a, x)) -> Sp.Le(1n+a, x):
+  M.lt.to(a, x, lt.ne(a, x, n, h))
+''','''def le.ne(a: Nat, x: Nat, n: {Nat.is_eq(a, x) == False{} : Bool}, h: Sp.Le(a, x)) -> Sp.Le(1n+a, x):
+  match a x:
+    case 0n 0n:
+      K.ft(Sp.Le(1n, 0n), n)
+    case 0n 1n+(+q):
+      K.le.add(0n, q)
+    case 1n+(+p) 0n:
+      K.ff(Sp.Le(2n+p, 0n), h)
+    case 1n+(+p) 1n+(+q):
+      le.ne(p, q, n, h)
+
+def off.none(+a: Nat, +x: Nat, h: Sp.Alt(Sp.Le(1n+x, a), Sp.Le(1n+a, 1n+x))) -> Bk.Off(x, a, a):
+  match h:
+    case Inl{e}:
+      Inl{e}
+    case Inr{e}:
+      Inr{e}
+''').replace('''# a word that the rule does not''','''def off.next(+z: Nat, +a: Nat, +x: Nat, n: {Nat.is_eq(z, x) == False{} : Bool}, h: Bk.Off(x, a, z)) -> Bk.Off(x, a, 1n+z):
+  match h:
+    case Inl{e}:
+      Inl{e}
+    case Inr{e}:
+      Inr{le.ne(z, x, n, e)}
+
+# a word that the rule does not''').replace('''def m.run(e:''','''def m.meet(b: Bool, +all: Nt.Res, +r: Nt.Res, +x: Nat, +v: Nt.Wd, h: Kept(x, v, r)) -> Kept(x, v, Bool.pick(Nt.Res, b, Nt.Res.more{}, Bool.pick(Nt.Res, Sm.Same(all, r), r, Nt.Res.wrong{}))):
+  match b:
+    case True{}:
+      Unit{}
+    case False{}:
+      m.pick(Sm.Same(all, r), r, x, v, h)
+
+def m.go(+all: Nt.Res, +r: Nt.Res, +x: Nat, +u: Nt.Wd, +v: Nt.Wd, g: {u == v : Nt.Wd}, h: Kept(x, u, r)) -> Kept(x, v, Ck.Meet(all, r)):
+  m.meet(Ck.Is.more(all) || Ck.Is.more(r), all, r, x, v, (%g : Kept(x, _, r); h))
+
+def m.run(e:''')
 o.append('''def no.flat(+o: Ck.Rule, +x: Nat, no: No(o, x)) -> {Nat.is_eq(Nt.Flat.at(), x) == False{} : Bool}:
   (_, n) = no
   n

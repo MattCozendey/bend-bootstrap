@@ -76,4 +76,4 @@ def back.run(+own9: Gv9.Low, k: Nat, +n: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, 
       D0.fun.run(own9, Rt.Fun.copy(), q, [Nt.Wd.adr{a}, Nt.Wd.adr{b}, Nt.Wd.num{n}], Hp.State.of(m, r, g), fs, Cp.Done(n, m, r, g, a, b), found, {==},
         words.run(own9, 4n, 0n, n, q, n, {==}, m, r, g, fs, a, b, end, e, c, fine, two, {==},
           +p => +m2 => +sum => f2 => back.run(own9, q, p, m2, r, g, fs, found, 4n+a, 4n+b, end, e, c, f2, K.le.trans(Gv9.Lo(own9), b, 4n+b, two, L.le.up(4n, b)),
-            K.le.trans(1n+p, 4n+p, q, L.le.up(3n, 1n+p), (%Equal.sym(Nat, 4n+p, n, sum) : Sp.Le(_, q); h : Sp.Le(4n+p, q))), Gv9.cut(own9, b, n, 4n, p, (%sum : Sp.Le(4n+p, _); K.le.refl(4n+p)), fr9)), fr9))
+            K.le.trans(1n+p, 4n+p, q, L.le.up(3n, 1n+p), (%Equal.sym(Nat, 4n+p, n, sum) : Sp.Le(_, q); h : Sp.Le(4n+p, q))), Gv9.cut(own9, b, n, 4n, p, (%sum : Sp.Le(4n+p, _); K.le.refl(4n+p)), fr9)), fr9), {==})

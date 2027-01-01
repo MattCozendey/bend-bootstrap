@@ -35,7 +35,7 @@ def Answered(+two: Nat, +v: Mm.Buffers, +u: Mm.Buffers) -> Data:
   Gc.And(N.Break.puts(v, u, two), Open(v, u))
 
 def Step(+two: Nat, +vs: Vs(), +v: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers) -> Data:
-  Gc.Alt(N.Turned(vs, v, ws, u), Gc.Alt(N.Bulk(two, vs, v, ws, u), Gc.And({ws == vs : Vs()}, Answered(two, v, u))))
+  Gc.Alt(N.Turned(two, vs, v, ws, u), Gc.Alt(N.Bulk(two, vs, v, ws, u), Gc.And({ws == vs : Vs()}, Answered(two, v, u))))
 
 def Same(+v: Mm.Buffers, +w: Mm.Buffers) -> Data:
   {P.Pics.of(v) == P.Pics.of(w) : P.Pics}
@@ -135,13 +135,23 @@ def unmarked(+vs: Vs(), +v: Mm.Buffers, +w: Mm.Buffers, e: Same(v, w), h: N.Unma
   (+pc, (+k, (a, (b, c)))) = h
   (pc, (k, (a, ((%Equal.sym(Maybe<&2, U32>, Me.Read(w, 3, pc), Me.Read(v, 3, pc), reads(v, w, 3, pc, e, {==})) : {_ == Some{k} : Maybe<&2, U32>}; b), c))))
 
-def turn.of(+two: Nat, +vs: Vs(), +w: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, q: Gc.And(S.Control.is(w, 0, 0), N.Unmarked(vs, w)), h: Found(ws, P.Pics.of(u), Me.Code.run(Ma.Turn(), 0, 0, 0, vs, w))) -> Moves(two, vs, w, ws, u):
+def link(+two: Nat, +v: Mm.Buffers, +w: Mm.Buffers, +i: U32, +x: U32, e: Same(v, w), h: S.Link.is(v, two, i, x)) -> S.Link.is(w, two, i, x):
+  (%Equal.sym(Maybe<&2, U32>, S.Link(w, two, i), S.Link(v, two, i), reads(v, w, 0, U32.add(Gr.U(Sl.Slice.links(two)), i), e, {==})) : {_ == Some{x} : Maybe<&2, U32>}; h)
+
+def may(+two: Nat, +vs: Vs(), +v: Mm.Buffers, +w: Mm.Buffers, +e: Same(v, w), h: N.Turn.may(two, vs, v)) -> N.Turn.may(two, vs, w):
+  match h:
+    case Inl{h}:
+      Inl{unmarked(vs, v, w, e, h)}
+    case Inr{Tuple{a, b}}:
+      Inr{(link(two, v, w, G.At.follow(), 0, e, a), link(two, v, w, G.At.copy(), 0, e, b))}
+
+def turn.of(+two: Nat, +vs: Vs(), +w: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, q: Gc.And(S.Control.is(w, 0, 0), N.Turn.may(two, vs, w)), h: Found(ws, P.Pics.of(u), Me.Code.run(Ma.Turn(), 0, 0, 0, vs, w))) -> Moves(two, vs, w, ws, u):
   (+t, (r, e)) = h
   (t, (Inl{(q, r)}, e))
 
-def turned(+two: Nat, +vs: Vs(), +v: Mm.Buffers, +w: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +e: Same(v, w), h: N.Turned(vs, v, ws, u)) -> Moves(two, vs, w, ws, u):
+def turned(+two: Nat, +vs: Vs(), +v: Mm.Buffers, +w: Mm.Buffers, +ws: Vs(), +u: Mm.Buffers, +e: Same(v, w), h: N.Turned(two, vs, v, ws, u)) -> Moves(two, vs, w, ws, u):
   ((q, m), r) = h
-  turn.of(two, vs, w, ws, u, (control(v, w, 0, 0, e, q), unmarked(vs, v, w, e, m)), runs.move(Ma.Turn(), knows.turn(), vs, v, w, ws, u, e, r))
+  turn.of(two, vs, w, ws, u, (control(v, w, 0, 0, e, q), may(two, vs, v, w, e, m)), runs.move(Ma.Turn(), knows.turn(), vs, v, w, ws, u, e, r))
 
 def More(+two: Nat, +xs: Vs()) -> Data:
   Gc.And(N.More.has(xs, G.On(), 1), Gc.And(N.More.has(xs, G.Rel(), Gr.U(Sl.Slice.links(two))), Gc.And(N.More.has(xs, G.Goes(), 0), N.More.has(xs, G.Again(), 0))))

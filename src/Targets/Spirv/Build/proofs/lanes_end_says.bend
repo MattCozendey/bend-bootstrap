@@ -198,17 +198,16 @@ def busy.word(+r: Er.Rep, +fb: Bool, +n: Nat, +hn: Gc.Le(n, 4n), +fr: {Sh.Is.fre
   %Lr.flip(1, Bo.Low(False{}, fb, n, U32.and(2047, pg), e)) : {_ == 0 : U32}
   Bi.busy(fb, n, pg, e, hn)
 
-def right.word(+q: U32, +x: U32, +ks: S.Cells, +i: Nat, +p: U32, +c: U32, +e: {U32.and(U32.shrn(x, 5n), 2047) == q : U32}, h: Pg.Right(q, ks, i, p, c)) -> Gc.Alt({S.Spaces.of(N.Cells.lanes(ks), 1n+i) == None{} : Maybe<&2, S.Space>}, Hp.Ex(S.Space, s => Gc.And({S.Spaces.of(N.Cells.lanes(ks), 1n+i) == Some{s} : Maybe<&2, S.Space>},
-  Gc.And(Gc.Le(U32.to_nat(U32.and(U32.shrn(x, 5n), 2047)), N.Piece.pages(c)), Gc.Le(N.Space.old(s), Nat.add(Nat.mul(U32.to_nat(U32.and(U32.shrn(x, 5n), 2047)), N.Page.words()), N.Spot.start(N.Piece.spot(i, p, c)))))))):
-  %Equal.sym(U32, U32.and(U32.shrn(x, 5n), 2047), q, e) : Gc.Alt({S.Spaces.of(N.Cells.lanes(ks), 1n+i) == None{} : Maybe<&2, S.Space>}, Hp.Ex(S.Space, s => Gc.And({S.Spaces.of(N.Cells.lanes(ks), 1n+i) == Some{s} : Maybe<&2, S.Space>}, Gc.And(Gc.Le(U32.to_nat(_), N.Piece.pages(c)), Gc.Le(N.Space.old(s), Nat.add(Nat.mul(U32.to_nat(_), N.Page.words()), N.Spot.start(N.Piece.spot(i, p, c))))))))
-  K.p2.snd(Gc.Le(U32.to_nat(q), 64n), Gc.Alt({S.Spaces.of(N.Cells.lanes(ks), 1n+i) == None{} : Maybe<&2, S.Space>}, Hp.Ex(S.Space, s => Gc.And({S.Spaces.of(N.Cells.lanes(ks), 1n+i) == Some{s} : Maybe<&2, S.Space>}, Gc.And(Gc.Le(U32.to_nat(q), N.Piece.pages(c)), Gc.Le(N.Space.old(s), Nat.add(Nat.mul(U32.to_nat(q), N.Page.words()), N.Spot.start(N.Piece.spot(i, p, c)))))))), h)
+def right.word(+q: U32, +x: U32, +ks: S.Cells, +i: Nat, +p: U32, +c: U32, +e: {U32.and(U32.shrn(x, 5n), 2047) == q : U32}, h: Pg.Right(q, ks, i, p, c)) -> Gc.And(Gc.Le(U32.to_nat(U32.and(U32.shrn(x, 5n), 2047)), N.Piece.pages(c)), Gc.Alt({S.Spaces.of(N.Cells.lanes(ks), 1n+i) == None{} : Maybe<&2, S.Space>}, Hp.Ex(S.Space, s => Gc.And({S.Spaces.of(N.Cells.lanes(ks), 1n+i) == Some{s} : Maybe<&2, S.Space>}, Gc.Le(N.Space.old(s), Nat.add(Nat.mul(U32.to_nat(U32.and(U32.shrn(x, 5n), 2047)), N.Page.words()), N.Spot.start(N.Piece.spot(i, p, c)))))))):
+  %Equal.sym(U32, U32.and(U32.shrn(x, 5n), 2047), q, e) : Gc.And(Gc.Le(U32.to_nat(_), N.Piece.pages(c)), Gc.Alt({S.Spaces.of(N.Cells.lanes(ks), 1n+i) == None{} : Maybe<&2, S.Space>}, Hp.Ex(S.Space, s => Gc.And({S.Spaces.of(N.Cells.lanes(ks), 1n+i) == Some{s} : Maybe<&2, S.Space>}, Gc.Le(N.Space.old(s), Nat.add(Nat.mul(U32.to_nat(_), N.Page.words()), N.Spot.start(N.Piece.spot(i, p, c))))))))
+  K.p2.snd(Gc.Le(U32.to_nat(q), 64n), Gc.And(Gc.Le(U32.to_nat(q), N.Piece.pages(c)), Gc.Alt({S.Spaces.of(N.Cells.lanes(ks), 1n+i) == None{} : Maybe<&2, S.Space>}, Hp.Ex(S.Space, s => Gc.And({S.Spaces.of(N.Cells.lanes(ks), 1n+i) == Some{s} : Maybe<&2, S.Space>}, Gc.Le(N.Space.old(s), Nat.add(Nat.mul(U32.to_nat(q), N.Page.words()), N.Spot.start(N.Piece.spot(i, p, c)))))))), h)
 
-def free.word(+r: Er.Rep, +fb: Bool, +n: Nat, +hn: Gc.Le(n, 4n), -A: Data, h: Gc.Alt(A, {Sh.Is.free(Sh.Rep.sees(r)) == False{} : Bool})) -> Gc.Alt(A, {U32.and(Word.of(r, fb, n), 1) == 0 : U32}):
+def free.word(+r: Er.Rep, +fb: Bool, +n: Nat, +hn: Gc.Le(n, 4n), -A: Data, +e: {U32.and(U32.shrn(Word.of(r, fb, n), 5n), 2047) == Rep.pages(r) : U32}, h: Gc.Alt(A, Gc.And({Sh.Is.free(Sh.Rep.sees(r)) == False{} : Bool}, {Rep.pages(r) == 0 : U32}))) -> Gc.Alt(A, Gc.And({U32.and(Word.of(r, fb, n), 1) == 0 : U32}, {U32.and(U32.shrn(Word.of(r, fb, n), 5n), 2047) == 0 : U32})):
   match h:
     case Inl{a}:
       Inl{a}
-    case Inr{+b}:
-      Inr{busy.word(r, fb, n, hn, b)}
+    case Inr{Tuple{+b, +z}}:
+      Inr{(busy.word(r, fb, n, hn, b), Equal.trans(U32, U32.and(U32.shrn(Word.of(r, fb, n), 5n), 2047), Rep.pages(r), 0, e, z))}
 
 def right.few(+q: U32, +ks: S.Cells, +i: Nat, +p: U32, +c: U32, h: Pg.Right(q, ks, i, p, c)) -> Gc.Le(U32.to_nat(q), 64n):
   match h:
@@ -216,8 +215,9 @@ def right.few(+q: U32, +ks: S.Cells, +i: Nat, +p: U32, +c: U32, h: Pg.Right(q, k
       a
 
 # LEMMA
-def pages(+r: Er.Rep, +i: Nat, +two: Nat, +cs: Mm.Buffers, +cb: Bool, +ks: S.Cells, +p: U32, +k: U32, +c: U32, +fb: Bool, +hq: Pg.Right(Rep.pages(r), ks, i, p, c), fr: Gc.Alt(Gc.Le(1n+i, U32.to_nat(k)), {Sh.Is.free(Sh.Rep.sees(r)) == False{} : Bool}), h: Headed(r, 1n+i, two, cs, cb, fb)) -> N.Board.pages(cs, two, Me.Bit(cb), Rep.epoch(r), ks, p, k, c, i):
+def pages(+r: Er.Rep, +i: Nat, +two: Nat, +cs: Mm.Buffers, +cb: Bool, +ks: S.Cells, +p: U32, +k: U32, +c: U32, +fb: Bool, +hq: Pg.Right(Rep.pages(r), ks, i, p, c), fr: Gc.Alt(Gc.Le(1n+i, U32.to_nat(k)), Gc.And({Sh.Is.free(Sh.Rep.sees(r)) == False{} : Bool}, {Rep.pages(r) == 0 : U32})), h: Headed(r, 1n+i, two, cs, cb, fb)) -> N.Board.pages(cs, two, Me.Bit(cb), Rep.epoch(r), ks, p, k, c, i):
   match h:
     case (+n, (_, (+hn, a))):
       +x = {Word.of(r, fb, n) : U32}
-      (x, (a, Inr{(free.word(r, fb, n, hn, Gc.Le(1n+i, U32.to_nat(k)), fr), right.word(Rep.pages(r), x, ks, i, p, c, pages.word(r, fb, n, hn, right.few(Rep.pages(r), ks, i, p, c, hq)), hq))}))
+      +e = {pages.word(r, fb, n, hn, right.few(Rep.pages(r), ks, i, p, c, hq)) : {U32.and(U32.shrn(x, 5n), 2047) == Rep.pages(r) : U32}}
+      (x, (a, Inr{((epoch(r, fb, n, hn), free.word(r, fb, n, hn, Gc.Le(1n+i, U32.to_nat(k)), e, fr)), right.word(Rep.pages(r), x, ks, i, p, c, e, hq))}))

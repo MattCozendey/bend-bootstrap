@@ -120,7 +120,7 @@ def Fresh(+g: N.Prog, +c: Ss.Call, +v: Mm.Buffers) -> Data:
 # (../../../../Compiler/Native/proofs/checked.bend) says it: it is wrong when it makes a frame at an address that is not in the list.
 
 def Frames.only(+as: List<&2, Nat>) -> Ck.Rule:
-  Ck.Rule{0n, Nil{}, Nil{}, Nil{}, Some{as}}
+  Ck.Rule{0n, Nil{}, Nil{}, Nil{}, Some{as}, False{}}
 
 # the function f with the words ws has the code c
 def Code.is(+x: Ss.Fix, +f: Nt.Fn, +ws: Bl.Words(), +c: Nt.Ins) -> Data:

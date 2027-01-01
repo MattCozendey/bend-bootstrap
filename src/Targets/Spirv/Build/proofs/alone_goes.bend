@@ -30,8 +30,8 @@ def asks(z: As.Lone, +w: Nat, lim: Rg.Lim.room(As.fixed(z), w), fi: As.fine(z), 
   match z lim fi:
     case As.Lone{Ss.Fix{+y, Gc.Lim.none{}, +max, +st, +ps}, _, _, _} _ _:
       Unit{}
-    case As.Lone{Ss.Fix{+y, Gc.Lim.most{+l, +k}, +max, +st, +ps}, _, _, _} +li Tuple{_, Tuple{_, Tuple{_, fw}}}:
-      (Rg.asks(Ss.Fix{y, Gc.Lim.most{l, k}, max, st, ps}, w, li, c, few), (fw, {==}))
+    case As.Lone{Ss.Fix{+y, Gc.Lim.most{+l, +k}, +max, +st, +ps}, _, _, _} +li _:
+      (Rg.asks(Ss.Fix{y, Gc.Lim.most{l, k}, max, st, ps}, w, li, c, few), {==})
 
 # From one call to the next
 # -------------------------

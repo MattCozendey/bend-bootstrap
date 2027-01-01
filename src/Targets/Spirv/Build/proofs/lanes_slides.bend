@@ -794,7 +794,7 @@ def finish.after(+n: Lr.Nums, +two: Nat, +g: Goal, +d: S.Cpu, +v: Mm.Buffers, +s
       (Con{Sc.Act.bulk{Sc.Cpu.next(d), u}, Nil{}}, (u, (((vs, (ws, (fr, (b, (%ez : S.Vars.cpu(ws, _); c))))), ({==}, {==})), o)))
 
 def finish.next(+n: Lr.Nums, +two: Nat, +g: Goal, +d: S.Cpu, +v: Mm.Buffers, +s: Row, +k: Nat, +vs: Vs(), +fit: Fit(two, Sc.Cpu.fp(d)), +fr: Sc.From.two(two, vs, d), +jk: Li.Le(1n+Row.c(s), 1n+k), +a: At(n, g, d, v, s), ih: Fewer(n, two, g, d, k), h: Sc.Went(two, vs, v)) -> Finish(n, two, g, d, d, v):
-  (+ws, (+u, (+b, (+d1, +c)))) = h
+  (+ws, (+u, (+b, ((+d1, +c), _)))) = h
   finish.after(n, two, g, d, v, s, k, vs, ws, d1, u, b, c, fr, jk, ih, turn(n, two, g, d, v, s, vs, ws, u, d1, fit, a, Sc.from.one(two, vs, d, fr), b, c))
 
 def two.vars(+two: Nat, d: S.Cpu) -> Sc.From.two(two, S.Cpu.vars(d, Gu.U(two)), d):

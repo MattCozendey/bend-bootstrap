@@ -37,7 +37,7 @@ def find.go(+own9: Gv9.Low, +k: Nat, +a: Nat, +t: A.Sh, +b: Nat, +j: Nat, +q: Na
       D0.fun.run(own9, Rt.Fun.array.find(), k, [Nt.Wd.adr{a}, tw, Nt.Wd.num{j}], s1, fs, u, found, {==},
         (Nt.Wd.adr{x}, (Me0.place.exp(Nt.Op.run(Nt.Op.adr{}, tw, Hd.any()), Nt.Op.run(Nt.Op.size{}, Hd.any(), tw), Some{Nt.Wd.num{j}}, r, b, j, hb, Me0.sh.size(t, b, Ft.below(r, end, c, fr)), {==}, end, c, in),
           (Nt.Wd.num{q}, (Ao.fetch(s1, f, Nt.Op.run(Nt.Op.adr{}, tw, Hd.any()), b, Nt.Wd.num{q}, {==}, hb, (%Equal.sym(Nat, A.Flat.end(f), end, ee) : Sp.Le(1n+b, _); L.lin([b, end, Nat.mul(j, r)], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, [L.F{L.P{L.V{2n}, L.P{L.C{3n}, L.V{0n}}}, L.V{1n}}], (in, Unit{}), {==})), top),
-            Inl{(Al.is.at(q, a, True{}, fit, e), (Nt.Wd.adr{x}, ({==}, g)))})))))
+            Inl{(Al.is.at(q, a, True{}, fit, e), (Nt.Wd.adr{x}, ({==}, g)))})))), {==})
     case Nt.State{+mm, +gs, +pages, +max, +oks} Inr{Tuple{e, g}}:
       +s1 = {Nt.State{mm, gs, pages, max, oks} : Nt.State}
       +f = Nt.State.flat(s1)
@@ -48,7 +48,7 @@ def find.go(+own9: Gv9.Low, +k: Nat, +a: Nat, +t: A.Sh, +b: Nat, +j: Nat, +q: Na
       D0.fun.run(own9, Rt.Fun.array.find(), k, [Nt.Wd.adr{a}, tw, Nt.Wd.num{j}], s1, fs, u, found, {==},
         (Nt.Wd.adr{x}, (Me0.place.exp(Nt.Op.run(Nt.Op.adr{}, tw, Hd.any()), Nt.Op.run(Nt.Op.size{}, Hd.any(), tw), Some{Nt.Wd.num{j}}, r, b, j, hb, Me0.sh.size(t, b, Ft.below(r, end, c, fr)), {==}, end, c, in),
           (Nt.Wd.num{q}, (Ao.fetch(s1, f, Nt.Op.run(Nt.Op.adr{}, tw, Hd.any()), b, Nt.Wd.num{q}, {==}, hb, (%Equal.sym(Nat, A.Flat.end(f), end, ee) : Sp.Le(1n+b, _); L.lin([b, end, Nat.mul(j, r)], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, [L.F{L.P{L.V{2n}, L.P{L.C{3n}, L.V{0n}}}, L.V{1n}}], (in, Unit{}), {==})), top),
-            Inr{(Al.is.at(q, a, False{}, fit, e), ([Nt.Wd.adr{a}, Nt.Wd.num{q}, Nt.Wd.num{j}, Nt.Wd.adr{x}], ({==}, g)))})))))
+            Inr{(Al.is.at(q, a, False{}, fit, e), ([Nt.Wd.adr{a}, Nt.Wd.num{q}, Nt.Wd.num{j}, Nt.Wd.adr{x}], ({==}, g)))})))), {==})
 
 def find.old(+own9: Gv9.Low, +k: Nat, +ds: List<&2, A.Blk>, +a: Nat, +t: A.Sh, +j: Nat, +b: Nat, +q: Nat, +ea: List<&2, A.Row()>, +s: Nt.State, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.array.find()}) == Some{Rt.Fun.array.find()} : Maybe<&2, Nt.Fun>}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(Nt.State.flat(s))),
   +in: Sp.Le(Me0.Place(A.Sh.r(t), j, b), A.Flat.end(Nt.State.flat(s))), +fr: Sp.Le(A.Sh.r(t), A.Flat.end(Nt.State.flat(s))), +fit: {Nt.Nat.fits(q) == True{} : Bool}, +top: A.Is(Nt.Flat.ws(Nt.State.flat(s)), b, Nt.Wd.num{q}), +ne: {Nat.is_eq(q, a) == False{} : Bool},

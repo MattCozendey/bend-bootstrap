@@ -102,7 +102,7 @@ def fits.size(+y: Rt.Layout, +q: R.Places, r: Sp.Regs, +new: Spots(), +old: Spot
 
 # LEMMA: it is enough that the cells which the words and the frames reach are among hs, and that a run may have as many words as these
 def collect.among(+y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +ks: Spots(), +us: Words(), +fs: List<&2, Nt.Fun>, +w: Nat, +x: Nat, +xs: Sp.Tree, +zs: Sp.Tree, +a: Nat, +f: Nt.Fn, +ds: List<&2, A.Blk>, +m: Words(), +r: Sp.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +ws: Words(),
-  +asks: C.Asks(y, lq, fs, Sp.Tree.count(xs), x, a), +place: C.Place(y, q, lq, ks, us, w, G.Most(g)), +space: C.Space(y, q, lq, ks, w, x, m, r, g, new, old, ws, xs, zs), +arrays: C.Arrays(m, g, xs, zs, ds), +hs: Spots(),
+  +asks: C.Asks(y, lq, fs, Sp.Tree.count(xs), x, a, zs), +place: C.Place(y, q, lq, ks, us, w, G.Most(g)), +space: C.Space(y, q, lq, ks, w, x, m, r, g, new, old, ws, xs, zs), +arrays: C.Arrays(m, g, xs, zs, ds), +hs: Spots(),
   +me: Rh.Met(Rh.Hits.all(xs, m, ws), hs), +mz: Rh.Met(Rh.Hits(zs, m, Sp.At.list{1n+w}), hs), +few: Lm.Within(lq, Mk.Size(hs))) -> C.Collected(y, q, lq, ks, us, fs, w, x, m, r, g, ws, xs, zs, a, f, ds):
   (+p1, (+p2, ((+f4, (+ba, (+bo, +so))), +p3))) = place
   (+fit, (+s2, (+s3, (+s4, (+s5, (+s6, (+seez, +seex))))))) = space
@@ -370,12 +370,12 @@ def enough.of(lq: Sp.Lim, +ks: Spots(), +w: Nat, +m: Words(), +ws: Words(), +xs:
         K.le.trans(Mk.Size(ps), Sp.Tree.words(xs), l, Rh.hits.all.size(xs, m, ws), e))))
 
 def asks.enough(+y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +ks: Spots(), +us: Words(), +fs: List<&2, Nt.Fun>, +w: Nat, +x: Nat, +xs: Sp.Tree, +zs: Sp.Tree, +a: Nat, +f: Nt.Fn, +ds: List<&2, A.Blk>, +m: Words(), +r: Sp.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +ws: Words(),
-  +asks: C.Asks(y, lq, fs, Sp.Tree.count(xs), x, a), +place: C.Place(y, q, lq, ks, us, w, G.Most(g)), +space: C.Space(y, q, lq, ks, w, x, m, r, g, new, old, ws, xs, zs), +arrays: C.Arrays(m, g, xs, zs, ds), h: Enough(lq, w, m, ws, xs, zs)) -> C.Collected(y, q, lq, ks, us, fs, w, x, m, r, g, ws, xs, zs, a, f, ds):
+  +asks: C.Asks(y, lq, fs, Sp.Tree.count(xs), x, a, zs), +place: C.Place(y, q, lq, ks, us, w, G.Most(g)), +space: C.Space(y, q, lq, ks, w, x, m, r, g, new, old, ws, xs, zs), +arrays: C.Arrays(m, g, xs, zs, ds), h: Enough(lq, w, m, ws, xs, zs)) -> C.Collected(y, q, lq, ks, us, fs, w, x, m, r, g, ws, xs, zs, a, f, ds):
   (+hs, (+me, (+mz, +few))) = h
   collect.among(y, q, lq, ks, us, fs, w, x, xs, zs, a, f, ds, m, r, g, new, old, ws, asks, place, space, arrays, hs, me, mz, few)
 
 # LEMMA: a collection of a lane outside of a stop. Where memory is counted, the trees of the words are those that a run may have
 def collect.asks(+y: Rt.Layout, +q: R.Places, +lq: Sp.Lim, +ks: Spots(), +us: Words(), +fs: List<&2, Nt.Fun>, +w: Nat, +x: Nat, +xs: Sp.Tree, +zs: Sp.Tree, +a: Nat, +f: Nt.Fn, +ds: List<&2, A.Blk>, +m: Words(), +r: Sp.Regs, +g: Hp.Eng, +new: Spots(), +old: Spots(), +ws: Words(),
-  +asks: C.Asks(y, lq, fs, Sp.Tree.count(xs), x, a), +place: C.Place(y, q, lq, ks, us, w, G.Most(g)), +space: C.Space(y, q, lq, ks, w, x, m, r, g, new, old, ws, xs, zs), +arrays: C.Arrays(m, g, xs, zs, ds), +most: Sp.Lim.asks(lq, xs, a), +watches: Watches(lq, w, m, ws, xs, zs)) -> C.Collected(y, q, lq, ks, us, fs, w, x, m, r, g, ws, xs, zs, a, f, ds):
+  +asks: C.Asks(y, lq, fs, Sp.Tree.count(xs), x, a, zs), +place: C.Place(y, q, lq, ks, us, w, G.Most(g)), +space: C.Space(y, q, lq, ks, w, x, m, r, g, new, old, ws, xs, zs), +arrays: C.Arrays(m, g, xs, zs, ds), +most: Sp.Lim.asks(lq, xs, a), +watches: Watches(lq, w, m, ws, xs, zs)) -> C.Collected(y, q, lq, ks, us, fs, w, x, m, r, g, ws, xs, zs, a, f, ds):
   (_, (_, (_, (_, (_, (_, (_, +see))))))) = space
   asks.enough(y, q, lq, ks, us, fs, w, x, xs, zs, a, f, ds, m, r, g, new, old, ws, asks, place, space, arrays, enough.of(lq, ks, w, m, ws, xs, zs, a, new, old, see, most, watches))

@@ -208,7 +208,14 @@ def unmarked.on(+vs: B.Vars(), +two: Nat, +z: S.Cpu, +v: Mm.Buffers, f: Tk.From(
   (_, (b, _)) = g
   unmarked(vs, Fs.Vs(z, two, 0), z, v, a, b, h)
 
-def turn.of(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers, +y2: S.Cpu, +w2: Mm.Buffers, +gs: N.Halfs(), +st: S.Control.is(v, 0, 0), +um: N.Unmarked(Fs.Vs(z, N.Prog.two(g), 0), v), a: Tk.Step(Tk.Act.turn{}, N.Prog.two(g), z, v, y2, w2, gs), h: Ca.Stepped(g, fx, s, 0, Fs.Vs(z, N.Prog.two(g), 0), v)) -> Ca.Fresh(g, fx, s, y2, w2):
+def may.on(+vs: B.Vars(), +two: Nat, +z: S.Cpu, +v: Mm.Buffers, f: Tk.From(two, vs, z), g: Tk.From(two, Fs.Vs(z, two, 0), z), h: N.Turn.may(two, vs, v)) -> N.Turn.may(two, Fs.Vs(z, two, 0), v):
+  match h:
+    case Inl{h}:
+      Inl{unmarked.on(vs, two, z, v, f, g, h)}
+    case Inr{h}:
+      Inr{h}
+
+def turn.of(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers, +y2: S.Cpu, +w2: Mm.Buffers, +gs: N.Halfs(), +st: S.Control.is(v, 0, 0), +um: N.Turn.may(N.Prog.two(g), Fs.Vs(z, N.Prog.two(g), 0), v), a: Tk.Step(Tk.Act.turn{}, N.Prog.two(g), z, v, y2, w2, gs), h: Ca.Stepped(g, fx, s, 0, Fs.Vs(z, N.Prog.two(g), 0), v)) -> Ca.Fresh(g, fx, s, y2, w2):
   (+ws, (+y, (+w, (+q, ((+e, (+ran, _)), n))))) = h
   +vs = Fs.Vs(z, N.Prog.two(g), 0)
   same.of(g, fx, s, y, w, N.Turn.half(ws, w), y2, w2, gs, Tk.turn.one(N.Prog.two(g), z, v, y, w, N.Turn.half(ws, w), y2, w2, gs, (vs, (ws, (from(z, N.Prog.two(g), Fs.runs(z, N.Prog.two(g), 0)), (((st, um), e), (ran.cpu(ws, N.Prog.two(g), y, 0, q, ran), {==}))))), a), n)
@@ -216,7 +223,7 @@ def turn.of(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers, +y2
 # LEMMA
 def turn(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +z: S.Cpu, +v: Mm.Buffers, +y2: S.Cpu, +w2: Mm.Buffers, +gs: N.Halfs(), +fw: A.Fits(N.Prog.two(g)), n: Ca.Next.law(), never: V.Never(N.Prog.blocks(g), s), +a: Tk.Step(Tk.Act.turn{}, N.Prog.two(g), z, v, y2, w2, gs), h: Ca.Stands(g, fx, s, z, v)) -> Ca.Fresh(g, fx, s, y2, w2):
   (+us, (_, (+f, (((+st, +um), _), _)))) = a
-  turn.of(g, fx, s, z, v, y2, w2, gs, st, unmarked.on(us, N.Prog.two(g), z, v, f, from(z, N.Prog.two(g), Fs.runs(z, N.Prog.two(g), 0)), um), a, Ca.step(n, g, fx, s, z, v, Fs.Vs(z, N.Prog.two(g), 0), 0, fw, never, h, st, Fs.runs(z, N.Prog.two(g), 0)))
+  turn.of(g, fx, s, z, v, y2, w2, gs, st, may.on(us, N.Prog.two(g), z, v, f, from(z, N.Prog.two(g), Fs.runs(z, N.Prog.two(g), 0)), um), a, Ca.step(n, g, fx, s, z, v, Fs.Vs(z, N.Prog.two(g), 0), 0, fw, never, h, st, Fs.runs(z, N.Prog.two(g), 0)))
 
 # All steps
 # ---------

@@ -74,7 +74,7 @@ def Off(+own9: Wide) -> Ck.Spans():
   Con{Ck.Span{1n, 3n+Lw.Low.first(low(own9))}, Con{Ck.Span{Hi(own9), Wide.n9(own9)}, Nil{}}}
 
 def rule(+own9: Wide) -> Ck.Rule:
-  Ck.Rule{0n, Wide.seen(own9), Off(own9), Os.Spans.of(Lw.Low.shut(low(own9))), None{}}
+  Ck.Rule{0n, Wide.seen(own9), Off(own9), Os.Spans.of(Lw.Low.shut(low(own9))), None{}, True{}}
 
 # the n words from a on are in the piece, and none is shut
 def Free(+own9: Wide, +a: Nat, +n: Nat) -> Data:
@@ -122,6 +122,9 @@ def Mem.byte(+own9: Wide, m: Words(), pages: Nat, p: Nt.Place) -> Maybe<&2, Nt.W
 
 def Ins.run(+own9: Wide, n: Nat, c: Nt.Ins, +ls: Words(), +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Nt.Res:
   Ck.Ins.run(rule(own9), n, c, ls, s, fs)
+
+def Go(+own9: Wide, +p: Nat, +f: Nt.Fn, +b: Nt.Ins, +ws: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Nt.Res:
+  Ck.Call.run(rule(own9), f, ws, s, Nt.Ins.run(p, b, ws, s, fs), +ws2 => +s0 => Ck.Ins.run(rule(own9), p, b, ws2, s0, fs))
 
 def State.store(+own9: Wide, +s: Nt.State, +a: Nat, +w: Nt.Wd) -> Maybe<&2, Nt.State>:
   Ck.State.store(rule(own9), s, a, w)
@@ -230,20 +233,13 @@ def locs.run(+own9: Wide, +o: Ow.Own, vs: Words(), +i: Nat, +es: List<&2, Nt.Exp
 # From the piece to the memory
 # ----------------------------
 
-def more(+own9: Wide) -> Cm.More(Ch.High(Lo(own9), Nil{}, Nil{}, Os.Spans.of(Lw.Low.shut(low(own9))), None{}, Wide.pg(own9), Wide.n9(own9)), rule(own9)):
-  (K.le.of_zero(Lo(own9)), (Unit{}, ((Inl{(%Equal.sym(Nat, Nat.add(3n+Lw.Low.first(low(own9)), 1n), 4n+Lw.Low.first(low(own9)), K.add.comm(3n+Lw.Low.first(low(own9)), 1n)) : Sp.Le(_, Lo(own9)); K.le.refl(Lo(own9)))}, (Inr{Inl{(K.le.refl(Hi(own9)), K.le.refl(Nat.add(Wide.n9(own9), Hi(own9))))}}, Unit{})), (Cm.within.refl(Os.Spans.of(Lw.Low.shut(low(own9)))), {==}))))
-
-def is_ret(r: Nt.Res) -> Data:
-  match r:
-    case Nt.Res.ret{_, _}:
-      Unit
-    case _:
-      Empty
+def more(+own9: Wide) -> Cm.More(Ch.High(Lo(own9), Nil{}, Nil{}, Os.Spans.of(Lw.Low.shut(low(own9))), None{}, True{}, Wide.pg(own9), Wide.n9(own9)), rule(own9)):
+  (K.le.of_zero(Lo(own9)), (Unit{}, ((Inl{(%Equal.sym(Nat, Nat.add(3n+Lw.Low.first(low(own9)), 1n), 4n+Lw.Low.first(low(own9)), K.add.comm(3n+Lw.Low.first(low(own9)), 1n)) : Sp.Le(_, Lo(own9)); K.le.refl(Lo(own9)))}, (Inr{Inl{(K.le.refl(Hi(own9)), K.le.refl(Nat.add(Wide.n9(own9), Hi(own9))))}}, Unit{})), (Cm.within.refl(Os.Spans.of(Lw.Low.shut(low(own9)))), ({==}, {==})))))
 
 def ret.sub(+a: Nt.Res, +b: Nt.Res, +w: Nt.Wd, +t: Nt.State, +e: {a == Nt.Res.ret{w, t} : Nt.Res}, h: Cm.Sub(a, b)) -> {b == Nt.Res.ret{w, t} : Nt.Res}:
   match h:
     case Inl{+z}:
-      Empty.absurd({b == Nt.Res.ret{w, t} : Nt.Res}, (%Equal.trans(Nt.Res, Nt.Res.ret{w, t}, a, Nt.Res.wrong{}, Equal.sym(Nt.Res, a, Nt.Res.ret{w, t}, e), z) : is_ret(_); Unit{} : Empty))
+      K.ff({b == Nt.Res.ret{w, t} : Nt.Res}, (%e : {Cm.Bad(_) == True{} : Bool}; z))
     case Inr{+z}:
       Equal.trans(Nt.Res, b, a, Nt.Res.ret{w, t}, Equal.sym(Nt.Res, a, b, z), e)
 
@@ -260,6 +256,6 @@ def lift(+own9: Wide, +n: Nat, d: Maybe<&2, Nt.Ins>, +ls: Words(), +s: Nt.State,
       e
     case Some{+c}:
       +a = Lw.Ins.run(low(own9), n, c, ls, s, fs)
-      +b = Ck.Ins.run(Ch.High(Lo(own9), Nil{}, Nil{}, Os.Spans.of(Lw.Low.shut(low(own9))), None{}, Wide.pg(own9), Wide.n9(own9)), n, c, ls, s, fs)
-      +h = L.fst({a == b : Nt.Res}, Ch.Fitted(Wide.pg(own9), a), Ch.ins(Lo(own9), Nil{}, Nil{}, Os.Spans.of(Lw.Low.shut(low(own9))), None{}, Wide.pg(own9), Wide.n9(own9), n, c, ls, s, fs, fit))
-      ret.sub(b, Ins.run(own9, n, c, ls, s, fs), w, t, Equal.trans(Nt.Res, b, a, Nt.Res.ret{w, t}, Equal.sym(Nt.Res, a, b, h), e), Cm.ins(Ch.High(Lo(own9), Nil{}, Nil{}, Os.Spans.of(Lw.Low.shut(low(own9))), None{}, Wide.pg(own9), Wide.n9(own9)), rule(own9), more(own9), n, c, ls, s, fs))
+      +b = Ck.Ins.run(Ch.High(Lo(own9), Nil{}, Nil{}, Os.Spans.of(Lw.Low.shut(low(own9))), None{}, True{}, Wide.pg(own9), Wide.n9(own9)), n, c, ls, s, fs)
+      +h = L.fst({a == b : Nt.Res}, Ch.Fitted(Wide.pg(own9), a), Ch.ins(Lo(own9), Nil{}, Nil{}, Os.Spans.of(Lw.Low.shut(low(own9))), None{}, True{}, Wide.pg(own9), Wide.n9(own9), n, c, ls, s, fs, fit))
+      ret.sub(b, Ins.run(own9, n, c, ls, s, fs), w, t, Equal.trans(Nt.Res, b, a, Nt.Res.ret{w, t}, Equal.sym(Nt.Res, a, b, h), e), Cm.ins(Ch.High(Lo(own9), Nil{}, Nil{}, Os.Spans.of(Lw.Low.shut(low(own9))), None{}, True{}, Wide.pg(own9), Wide.n9(own9)), rule(own9), more(own9), n, c, ls, s, fs))

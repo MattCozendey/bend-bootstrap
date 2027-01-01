@@ -1,5 +1,8 @@
 # Writes src/Compiler/Native/proofs/checked_{passes,hop}.bend from passes.bend and hop.bend beside them: the same for the run that keeps a rule (checked.bend). gen.py runs it first
 import re,sys
+sys.dont_write_bytecode=True
+sys.path.insert(0,'handover/inside')
+from ck import arms
 NP='src/Compiler/Native/proofs/'
 NT=r'(?<![\w.])Nt\.(Ins\.run|State\.(?:exps?|test|store|put\.of|put|cell)|Exp\.runs?)\('
 NAT={} # the path of a module -> its defs that take the rule
@@ -16,7 +19,7 @@ def native(name,known):
     while go:
         go=False
         for k,p in d.items():
-            if k not in T and p.startswith('def') and (re.search(NT,p) or any(dep(k,w) for w in set(tok.findall(p)))): T.add(k); go=True
+            if k not in T and p.startswith('def') and (re.search(NT,p) or re.search(r'Nt\.Fun\.(find|named)\(',p) or any(dep(k,w) for w in set(tok.findall(p)))): T.add(k); go=True
     CON={c for p in d.values() if p.startswith('type') for c in re.findall(r'(?m)^  ([A-Z][\w.]*)\{',p)}
     out=[]
     for k,p in d.items():
@@ -28,7 +31,7 @@ def native(name,known):
             if t in T and o: return t+('(+nr: Ck.Rule, ' if b.endswith('def ') else '(nr, ')
             if t in d and t not in T and (o or p[w.end():w.end()+1]=='{' or p.startswith('type',0) or t[0].isupper()) or t in CON: return 'Own.'+t+o
             return t+o
-        out.append(re.sub(r'(?<![\w.])([A-Za-z_]\w*(?:\.\w+)*)(\(?)',f,p))
+        out.append(arms(re.sub(r'(?<![\w.])([A-Za-z_]\w*(?:\.\w+)*)(\(?)',f,p),'nr'))
     body='\n'.join(out)
     l=[f'import {q} as {a}' for q,a in imps]+[f'import ./checked_{q[2:]} as {a}c' for q,a in imps if a in al]+['import ./checked.bend as Ck',f'import ./{name}.bend as Own']
     l=[x for x in l if re.search(r'(?<![\w.])'+re.escape(x.split(' as ')[-1])+r'\.',body)]

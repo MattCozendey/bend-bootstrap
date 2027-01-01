@@ -24,7 +24,7 @@ def old.here(+own9: Ow.Own, +k: Nat, +a: Nat, +q: Nat, +j: Nat, +e: Nat, s: Nt.S
     case Nt.State{+mm, +gs, +pages, +max, +oks}:
       +s1 = {Nt.State{mm, gs, pages, max, oks} : Nt.State}
       D0.fun.run(own9, Rt.Fun.array.old(), k, [Nt.Wd.adr{a}, Nt.Wd.num{q}, Nt.Wd.num{j}, Nt.Wd.adr{e}], s1, fs, Nt.Res.ret{Nt.Wd.adr{e}, s1}, found, {==},
-        Inl{(Me0.is.at(q, a, True{}, fit, eq), (Nt.Wd.adr{e}, ({==}, {==})))})
+        Inl{(Me0.is.at(q, a, True{}, fit, eq), (Nt.Wd.adr{e}, ({==}, {==})))}, {==})
 
 def old.step(+own9: Ow.Own, +k: Nat, +a: Nat, +q: Nat, +j: Nat, +e: Nat, +p: Nat, +i: Nat, +b: Bool, s: Nt.State, +fs: List<&2, Nt.Fun>, +ds: List<&2, A.Blk>, +n: Nat, +found: Me0.Old.found(fs), +m: Me0.Memory(ds, Nt.State.flat(s)), +held: Me0.Held(ds, q, 3n+n), eq: {Nat.is_eq(q, a) == False{} : Bool}, +eb: {Nat.is_eq(i, j) == b : Bool},
   +one: A.Is(Nt.Flat.ws(Nt.State.flat(s)), 1n+q, Nt.Wd.num{p}), +two: A.Is(Nt.Flat.ws(Nt.State.flat(s)), 2n+q, Nt.Wd.num{i})) -> {Old.run(own9, 1n+k, a, q, j, e, s, fs) == Old.run(own9, k, a, p, j, Me0.Next(b, q, e), s, fs) : Nt.Res}:
@@ -45,7 +45,7 @@ def old.step(+own9: Ow.Own, +k: Nat, +a: Nat, +q: Nat, +j: Nat, +e: Nat, +p: Nat
         Inr{(Me0.is.at(q, a, False{}, f0, eq), (Nt.Wd.num{p}, (Ao.fetch(s1, f, Gv9.State.exp(own9, s1, Rt.Adr(1n, Rt.L(1n)), args), 1n+q, Nt.Wd.num{p}, {==}, Ao.plus(1n, q, 1n+q, L.ring([q], L.P{L.V{0n}, L.C{1n}}, L.P{L.C{1n}, L.V{0n}}, {==}, {==}), f1), l2, one),
           (Nt.Wd.num{i}, (Ao.fetch(s1, f, Gv9.State.exp(own9, s1, Rt.Adr(2n, Rt.L(1n)), args), 2n+q, Nt.Wd.num{i}, {==}, Ao.plus(2n, q, 2n+q, L.ring([q], L.P{L.V{0n}, L.C{2n}}, L.P{L.C{2n}, L.V{0n}}, {==}, {==}), f2), l3, two),
             ([Nt.Wd.adr{a}, Nt.Wd.num{p}, Nt.Wd.num{j}, Nt.Wd.adr{Me0.Next(b, q, e)}], (Ao.cons(Some{Nt.Wd.adr{a}}, Nt.Wd.adr{a}, Nt.Wds.cons(Some{Nt.Wd.num{p}}, Nt.Wds.cons(Some{Nt.Wd.num{j}}, Nt.Wds.cons(nx, Some{Nil{}}))), [Nt.Wd.num{p}, Nt.Wd.num{j}, Nt.Wd.adr{Me0.Next(b, q, e)}], {==},
-              (%Equal.sym(Maybe<&2, Nt.Wd>, nx, Some{Nt.Wd.adr{Me0.Next(b, q, e)}}, Me0.next.exp(b, q, e, i, j, eb, f3)) : {Nt.Wds.cons(Some{Nt.Wd.num{p}}, Nt.Wds.cons(Some{Nt.Wd.num{j}}, Nt.Wds.cons(_, Some{Nil{}}))) == Some{[Nt.Wd.num{p}, Nt.Wd.num{j}, Nt.Wd.adr{Me0.Next(b, q, e)}]} : Maybe<&2, List<&2, Nt.Wd>>}; {==})), {==})))))))})
+              (%Equal.sym(Maybe<&2, Nt.Wd>, nx, Some{Nt.Wd.adr{Me0.Next(b, q, e)}}, Me0.next.exp(b, q, e, i, j, eb, f3)) : {Nt.Wds.cons(Some{Nt.Wd.num{p}}, Nt.Wds.cons(Some{Nt.Wd.num{j}}, Nt.Wds.cons(_, Some{Nil{}}))) == Some{[Nt.Wd.num{p}, Nt.Wd.num{j}, Nt.Wd.adr{Me0.Next(b, q, e)}]} : Maybe<&2, List<&2, Nt.Wd>>}; {==})), {==})))))))}, {==})
 
 def look.next(+own9: Ow.Own, b: Bool, +k: Nat, +ds: List<&2, A.Blk>, +t: A.Sh, +ab: Nat, +es: List<&2, A.Row()>, +a: Nat, +ea: List<&2, A.Row()>, +j: Nat, +w: A.Row(), +e: Nat, +q: Nat, +p: Nat, +i: Nat, +x: A.Row(), +s: Nt.State, +fs: List<&2, Nt.Fun>,
   +found: Me0.Old.found(fs), +m: Me0.Memory(ds, Nt.State.flat(s)), +len: {Nv.Wds.length(x) == A.Sh.r(t) : Nat}, eq: {Nat.is_eq(q, a) == False{} : Bool}, +eb: {Nat.is_eq(i, j) == b : Bool}, +get: {A.Els.get(es, j) == Some{w} : Maybe<&2, A.Row()>}, +here: Me0.Row.at(ds, A.Sh.r(t), w, Nt.State.flat(s), e),

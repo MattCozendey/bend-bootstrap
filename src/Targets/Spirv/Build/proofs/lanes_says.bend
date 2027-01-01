@@ -59,7 +59,7 @@ def Cpu.pc(d: S.Cpu) -> U32:
 # A turn with a mark stays at its instruction (Rt.slide and Rt.scan have more to do), or goes on behind it: by 4 words there, and by 8 at the front of a block (Bulk.words and Words.left of ../group.bend). The turn at a front may go to
 # the early copy of the block too (Go.early of ../../Machine/group.bend): there the lane is at a new call, and the way ends before it
 def Stays(+d: S.Cpu, +d1: S.Cpu) -> Data:
-  Gc.Alt({Cpu.pc(d1) == Cpu.pc(d) : U32}, Gc.Alt({Cpu.pc(d1) == U32.add(Cpu.pc(d), 4) : U32}, {Cpu.pc(d1) == U32.add(Cpu.pc(d), 8) : U32}))
+  Fo.Stays(d, d1)
 
 # What the host puts on the way as is what a host puts: an answer to a question, or more memory that the lanes need (N.Break.next), and the pages are those that a host gives (Answers of ./lanes_follow.bend). A lane other
 # than the first one has no host

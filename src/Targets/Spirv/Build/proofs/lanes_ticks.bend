@@ -364,7 +364,7 @@ def unmarked(+vs: Vs(), +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +two
 def more.of(+j: Nat, +two: Nat, +vs: Vs(), +v: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +u: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +st: S.Control.is(v, 0, 0), +um: N.Unmarked(vs, v), t: Turn(vs, v, Gr.U(two), pc, fp, alt, sp, acc, u), go: Way(j, two, S.Cpu{pc, fp, alt, sp, acc}, u, d, w)) -> N.Steps.go(1n+j, False{}, False{}, two, vs, v, d, w):
   match t:
     case (r, (l, (+ws, (e, s)))):
-      Inl{(ws, (u, (((st, um), e), go(ws)((r, (l, s))))))}
+      Inl{(ws, (u, (((st, Inl{um}), e), go(ws)((r, (l, s))))))}
 
 # LAW: one turn more. No question is open then
 def more(+j: Nat, +two: Nat, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +v: Mm.Buffers, +pc2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32, +u: Mm.Buffers, +d: S.Cpu, +w: Mm.Buffers, +st: S.Control.is(v, 0, 0), +nm: Plain(v, pc),

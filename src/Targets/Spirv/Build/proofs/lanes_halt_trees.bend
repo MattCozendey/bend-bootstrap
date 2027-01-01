@@ -389,7 +389,7 @@ def last.of(+ys: Gc.Tree, +zs: Gc.Tree, +m: Words(), +news: Spots(), +olds: Spot
 def collect.end(+ps: Spots(), +on: Bool, +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +shown: Spots(), +news: Spots(), +olds: Spots(), +start: Nat, +lim: Nat, +base: Nat, +o: Nat, +z: Nat, +gaps: Nat, +r: Gc.Regs, +us: Words(), +m: Words(), +g: Hp.Eng, +ds: Blks(), +c: Ss.Call, +ws: Words(), +xs: List<&2, S.Noted>, +a: Nat, +f: Nt.Fn,
   +x: Nat, +ys: Gc.Tree, +zs: Gc.Tree, +hp0: Nat, +l: Nat, +top0: Nat, +end: Nat, +next: Nt.Wd, +hp: Nat, +top: Nat, +hx: {x == 0n : Nat}, +ry: A.Rep(ds, Ss.Call.trees(c), ys), +rz: A.Rep(ds, Frames(xs), zs), +er: {r == Gc.Regs{hp0, l, Nt.Wd.adr{o}, Nt.Wd.adr{0n}, top0, 0n, end, next} : Gc.Regs},
   +fits: Sd.Fits(y, start, lim, o, z, gaps, hp0, l, top0, end, next, news, olds, hp, top), +far: Gc.Le(Nat.add(4n, S.Watch.words()), base), +cp: Sh.Cells(ps), +wi: Ap.Within(ps, base, start), +ea: Early(on, ps, base, o),
-  +known: Gc.And(C.Asks(y, Hd.None(), fs, Gc.Tree.count(ys), x, a), Gc.And(Sd.Place(y, start, lim, o, z, gaps, shown, us, P.First(base), Ga.Most(g)), C.State(y, Hd.None(), shown, P.First(base), x, m, Gc.Regs{hp0, l, Nt.Wd.adr{o}, Nt.Wd.adr{0n}, top0, 0n, end, next}, g, news, olds, ws, ys, zs))), +arrays: C.Arrays(m, g, ys, zs, ds)) ->
+  +known: Gc.And(C.Asks(y, Hd.None(), fs, Gc.Tree.count(ys), x, a, zs), Gc.And(Sd.Place(y, start, lim, o, z, gaps, shown, us, P.First(base), Ga.Most(g)), C.State(y, Hd.None(), shown, P.First(base), x, m, Gc.Regs{hp0, l, Nt.Wd.adr{o}, Nt.Wd.adr{0n}, top0, 0n, end, next}, g, news, olds, ws, ys, zs))), +arrays: C.Arrays(m, g, ys, zs, ds)) ->
   Collected(ps, on, y, fs, shown, news, olds, start, lim, base, z, r, us, m, g, ds, c, ws, xs, a, f):
   (+way, (((+fn, _), ((_, (+ht, (+zt, _))), _)))) = fits
   (+asks, (+place, +state)) = known
@@ -415,7 +415,7 @@ def collect.go(+ps: Spots(), +on: Bool, +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +s
   +sz1 = {(%watch.first(base, far) : Sh.Sees.list(zs, m, news, olds, shown, _); sz) : Sh.Sees.list(zs, m, news, olds, shown, 1n+P.First(base))}
   +vy = Ak.rep.valid(ds, Ss.Call.trees(c), ys, Pu.call(c), ry)
   +vz = Ak.rep.valid(ds, Frames(xs), zs, trees.pure(S.Watched.noted(xs)), rz)
-  +asks = {(%ny : C.Asks(y, Hd.None(), fs, _, x, a); (fine, (wide, ((funs, found), ((few, ((%Equal.sym(Nat, x, 0n, hx) : Gc.Le(_, 24n); {==}), K.le.trans(Nat.sub(64n, x), 64n, U32.to_nat(Cr.Many()), K.sub.le(64n, x), {==}))), (Unit{}, ask)))))) : C.Asks(y, Hd.None(), fs, Gc.Tree.count(ys), x, a)}
+  +asks = {(%ny : C.Asks(y, Hd.None(), fs, _, x, a, zs); (fine, (wide, ((funs, found), ((few, ((%Equal.sym(Nat, x, 0n, hx) : Gc.Le(_, 24n); {==}), K.le.trans(C.Kept.most(zs, x), 64n, U32.to_nat(Cr.Many()), Cd.kept.most(zs, x, (%Equal.sym(Nat, x, 0n, hx) : Gc.Le(_, 24n); {==})), {==}))), (Unit{}, ask)))))) : C.Asks(y, Hd.None(), fs, Gc.Tree.count(ys), x, a, zs)}
   +pg1 = {(%er : {Gc.Regs.end(_) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}; pg) : {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}}
   collect.end(ps, on, y, fs, shown, news, olds, start, lim, base, o, z, gaps, r, us, m, g, ds, c, ws, xs, a, f, x, ys, zs, hp0, l, top0, end, next, hp, top, hx, ry, rz, er, fits, far, cp, wi, ea,
     (asks, (place, (pg1, (ok, (pages, ((Unit{}, Unit{}), (mk, (sz1, sy)))))))), (flat, (vy, vz)))
