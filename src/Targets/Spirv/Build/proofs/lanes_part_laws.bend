@@ -119,11 +119,11 @@ def Quiet.given(w: Quiet, +a: Wk.Aim, +ev: I.Env, +f: Nt.Fn, +us: Words(), +nf: 
     case Quiet.some{+ts, +ns}:
       Gc.And(Gc.And(Milds(ts, True{}, ns, I.Env.fs(ev)), Milds(ns, False{}, ns, I.Env.fs(ev))), Gc.And(Hp.Ex(Nat, m => Within(m, ts, I.Env.fs(ev), nf, f, us, s, Wy.Aim.goal(a))), Wy.Count.true(v, 38, 2)))
 
-# a turn that jumps to a frame has the flags of this frame in the memory
+# a turn that jumps to a frame, or makes one, has the flags of this frame in the memory
 def Flags(a: Tr.Act, +two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
   match a:
     case Tr.Act.turn{}:
-      Dp.Flagged(two, d, v)
+      Gc.And(Dp.Flagged(two, d, v), Dp.Noted(two, d, v))
     case _:
       Unit
 
