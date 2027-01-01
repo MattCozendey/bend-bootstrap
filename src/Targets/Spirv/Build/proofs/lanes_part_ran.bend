@@ -74,7 +74,7 @@ def no.gone(how: Isq.How, y: Hs.Spot, +ev: I.Env, +r: Nt.Res, h: Hs.Gone(how, y,
   match how y h:
     case Isq.How.jump{+f} Hs.Spot{+p, +g, +vs, +t, +oks} Tuple{_, +e}:
       (%e : Py.Still(_); s)
-    case Isq.How.goto{+x} Hs.Spot{+p, +g, +vs, +t, +oks} +e:
+    case Isq.How.goto{+x, +some} Hs.Spot{+p, +g, +vs, +t, +oks} Tuple{_, +e}:
       (%e : Py.Still(_); s)
 
 def no.jump(+x: Hs.Spot, +q: Ck.Rule, +ev: I.Env, +how: Isq.How, +y: Hs.Spot, +c: Nt.Ins, z: Quiet(x, ev), +k: Hs.Spot.code(x, c, q, ev), g: Hs.Gone(how, y, ev, Hs.Spot.tags(x, c, q, ev))) -> Empty:
