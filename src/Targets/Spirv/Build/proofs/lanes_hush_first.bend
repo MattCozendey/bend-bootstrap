@@ -1,7 +1,7 @@
-# What the first lane says, and the boards, when the end of a lane changed only its words
-# ========================================================================================
+# What the first lane says, and the boards, when the clock of a lane is written
+# =============================================================================
 #
-# On top of lanes_still_state.bend: the boards that this end does not write, the checkpoint and the pieces, a stop, and the words that the first lane says to all others.
+# On top of lanes_hush_state.bend: the boards that this end does not write, the checkpoint and the pieces, a stop, and the words that the first lane says to all others.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
