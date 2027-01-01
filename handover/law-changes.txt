@@ -1282,3 +1282,9 @@ V7 Clear.last of src/Targets/Spirv/Build/proofs/lanes_turns.bend, so Turns.law a
    old  the turn to the next call is in the call, and it is a sure jump when the call gives a value to a frame
    new  also Aimed of lanes_aims.bend, for each call: when the turn is a sure jump, its values lie in the words of the function that it enters, and a frame has room for these words
    Who shows it  Turns.law (open). Road.law and First.law of lanes_meets.bend pass it on (proven)
+
+V8 Engine.is of src/Targets/Spirv/Build/proofs/lanes_turns.bend, so Given of Turns.law and of Road.law, for a lane other than the first one (proofs only; the main agent said yes): THE LAWS ASK MORE. The old text is not shown false.
+   old  the memory has the pages of the piece
+   new  also the most pages of the engine are N.Pages.all() (65535) or less. For the first lane they are 65535 already
+   Why  Ways.law speaks of such a lane by the word 65536 + max; for max = 65536 this is the word of a host that gives pages, and Ways.law says nothing of it. Layouts allow 65536 (Engine of gc_ensure.bend)
+   Who gives it  nobody calls these laws for such a lane yet; the Fix of a state has 65535 pages (Big of lanes_stands_now.bend)
