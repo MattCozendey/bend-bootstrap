@@ -1016,3 +1016,12 @@ X15 (PROGRAM and proofs; no frozen law text changes) The first lane takes its wi
     Why  a call saves its own place, and the return goes on 4 words behind it (Call and the case of the return in ../../Machine/impl.bend). The call of the run is the instruction 8 of Turn.out (Turn.xs8 of ../../Link/proofs/turn.bend), so its
          place is t + 1 + 4 * 8. With + 37 the return would leave out the first load, and give the status to the local 3. The proofs of one lane have + 33 (Saved in turn.bend, line 4040).
     Who gives it: the start of the first lane, which is not proven yet. Who uses it: Past.law of lanes_solo_result.bend.
+
+ F7 Zones of src/Targets/Spirv/Build/proofs/lanes_rest.bend, where the first lane may write in the buffer 1 (proofs only; the program did not change): IT MAY WRITE MORE. It was too narrow for the first lane.
+    old  the zones in the memory are the spans of the lane as they are at its call (Own.spans), what it takes, and the records
+    new  the first lane has two places more (Whole): the word 0, and all words from its old space on. Own.all is both together. The other lanes have what they had.
+    Why  With the old text Goes.law of lanes_inside_ahead.bend is false for plain turns of the first lane in the call of the last value: (1) Rt.output ends with a store at the word 0. (2) When the output does not fit, Rt.ensure lets the memory grow in
+         the same call, and Output.put writes behind the old end, while the space of the state has the end that it had at the call.
+    What it costs: no law gets a new premise. Rest.law is used with a wider Keeps, so it says more. The proofs use that no cell, note or space of another lane is there: S.Cells.fine (the word 0 to 3 are free, and all is below the old space of the first
+         lane) and N.Cells.real. Lemmas: lanes_rest_ahead.bend.
+    Cells.step keeps Own.spans: what the state says of the memory did not change.

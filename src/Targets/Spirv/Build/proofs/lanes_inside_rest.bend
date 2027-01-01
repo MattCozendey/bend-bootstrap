@@ -56,9 +56,9 @@ def Zero(l: Nat, +u: Mm.Buffers, +w: Mm.Buffers) -> Data:
 # only the zones of control have words of control
 def no(+g: N.Prog, +l: Nat, +cs: S.Cells, +ps: Re.Spots(), +j: U32, +h: Is.No(Zo.Zones.have(Sa.Control(Is.Start(l, N.Prog.two(g)), N.Prog.two(g)), Wo.At0(j)))) -> Is.No(Zo.Zones.have(Zones(g, l, cs, ps), Wo.At0(j))):
   +two = N.Prog.two(g)
-  +last = {Sa.Spots(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g))) : Zo.Zones()}
+  +last = {Sa.Spots(Re.Own.all(N.Cells.lanes(cs), l, N.Prog.layout(g))) : Zo.Zones()}
   +z5 = {List.append(&2, Zo.Zone, Sa.Spots(ps), last) : Zo.Zones()}
-  Wo.app(Sa.Control(Is.Start(l, two), two), List.append(&2, Zo.Zone, Sa.Arrays(l), z5), Wo.At0(j), h, Wo.app(Sa.Arrays(l), z5, Wo.At0(j), Wo.arrays.no(l, j), Wo.app(Sa.Spots(ps), last, Wo.At0(j), Wo.spots.no(ps, j), Wo.spots.no(Re.Own.spans(N.Cells.lanes(cs), l, N.Prog.layout(g)), j))))
+  Wo.app(Sa.Control(Is.Start(l, two), two), List.append(&2, Zo.Zone, Sa.Arrays(l), z5), Wo.At0(j), h, Wo.app(Sa.Arrays(l), z5, Wo.At0(j), Wo.arrays.no(l, j), Wo.app(Sa.Spots(ps), last, Wo.At0(j), Wo.spots.no(ps, j), Wo.spots.no(Re.Own.all(N.Cells.lanes(cs), l, N.Prog.layout(g)), j))))
 
 # The first lane itself
 # ---------------------

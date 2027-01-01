@@ -22,6 +22,7 @@ import ./lanes_pieces.bend as P
 import ./lanes_now.bend as N
 import ./lanes_saved_memory.bend as Me2
 import ./lanes_rest.bend as Re
+import ./lanes_rest_ahead.bend as Wh
 import ./lanes_rest_clear.bend as Cl
 import ./lanes_rest_seen.bend as Sn
 import ./lanes_rest_held.bend as Hd
@@ -171,15 +172,15 @@ def small(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spo
       small.of(ns, rest, o, s, g, l, rs, ls, gone, m, shown, k, shown2, ns2, ss2, u, w, b, Hd.last.first(N.Prog.layout(g), shown, ns, rest, o, s, la), ne, se, had, r, f1, second(S.Space.spans(N.Prog.layout(g), s), S.Spaces.spans(rest, N.Prog.layout(g)), f2), h)
 
 # LEMMA
-def under.of(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +m: H.Mem(), +shown: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +k: H.Mem(), +shown2: H.Spots(), +ns2: H.Spots(), +ss2: List<&2, S.Lane>, +u: Mm.Buffers, +w: Mm.Buffers, +b: Nat, +kn: Sn.Known(g, l, rs, ls, gone, S.Cells{m, shown, ns, ss}, S.Cells{k, shown2, ns2, ss2}, u, w), +z: Behind(N.Prog.layout(g), ns, ss, l, 0n, b), h: Small(b, u, w)) -> S.Words.both(Nat.double(b), u, 1, 0n, w, 1, 0n):
+def under.of(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +m: H.Mem(), +shown: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +k: H.Mem(), +shown2: H.Spots(), +ns2: H.Spots(), +ss2: List<&2, S.Lane>, +u: Mm.Buffers, +w: Mm.Buffers, +b: Nat, +ne: No(Nat.is_eq(0n, l)), +kn: Sn.Known(g, l, rs, ls, gone, S.Cells{m, shown, ns, ss}, S.Cells{k, shown2, ns2, ss2}, u, w), +z: Behind(N.Prog.layout(g), ns, ss, l, 0n, b), h: Small(b, u, w)) -> S.Words.both(Nat.double(b), u, 1, 0n, w, 1, 0n):
   match z h:
     case Tuple{x, q} Inl{f}:
-      Sn.both(g, l, rs, ls, gone, S.Cells{m, shown, ns, ss}, S.Cells{k, shown2, ns2, ss2}, u, w, 0n, b, f, kn, Sn.clear(g, l, rs, ls, gone, S.Cells{m, shown, ns, ss}, S.Cells{k, shown2, ns2, ss2}, u, w, 0n, b, kn, x, q))
+      Sn.both(g, l, rs, ls, gone, S.Cells{m, shown, ns, ss}, S.Cells{k, shown2, ns2, ss2}, u, w, 0n, b, f, kn, Sn.clear(g, l, rs, ls, gone, S.Cells{m, shown, ns, ss}, S.Cells{k, shown2, ns2, ss2}, u, w, 0n, b, kn, Wh.join(ss, l, N.Prog.layout(g), 0n, b, x, Wh.none(l, ss, 0n, b, ne)), q))
     case _ Inr{+e}:
       Sn.alike(Nat.double(b), u, w, 1, 0n, e)
 
 def under(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +m: H.Mem(), +shown: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lane>, +k: H.Mem(), +shown2: H.Spots(), +ns2: H.Spots(), +ss2: List<&2, S.Lane>, +u: Mm.Buffers, +w: Mm.Buffers, +b: Nat, +ne: No(Nat.is_eq(0n, l)), +se: Ta.Setting(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w), +kn: Sn.Known(g, l, rs, ls, gone, S.Cells{m, shown, ns, ss}, S.Cells{k, shown2, ns2, ss2}, u, w), +pa: Sn.Parts(g, S.Cells{m, shown, ns, ss}), +la: S.Cells.last(N.Prog.layout(g), shown, ns, ss), +h: N.Others.past(N.Prog.layout(g), b, S.Cells{m, shown, ns, ss})) -> S.Words.both(Nat.double(b), u, 1, 0n, w, 1, 0n):
-  under.of(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, b, kn, behind(N.Prog.layout(g), m, shown, ns, ss, l, 0n, b, b, (%Equal.sym(Nat, Nat.add(b, 0n), b, K.add.zero(b)) : Gc.Le(_, b); K.le.refl(b)), ne, la, h), small(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, b, ne, se, kn, pa, la, h))
+  under.of(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, b, ne, kn, behind(N.Prog.layout(g), m, shown, ns, ss, l, 0n, b, b, (%Equal.sym(Nat, Nat.add(b, 0n), b, K.add.zero(b)) : Gc.Le(_, b); K.le.refl(b)), ne, la, h), small(g, l, rs, ls, gone, m, shown, ns, ss, k, shown2, ns2, ss2, u, w, b, ne, se, kn, pa, la, h))
 
 # The places that the first lane may read
 # ---------------------------------------

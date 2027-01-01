@@ -29,6 +29,7 @@ import ./lanes_clean_code.bend as Cc
 import ./lanes_saved.bend as Sa
 import ./lanes_saved_memory.bend as Me2
 import ./lanes_rest.bend as Re
+import ./lanes_rest_ahead.bend as Wh
 import ./lanes_rest_view.bend as V
 import ./lanes_rest_places.bend as Pl
 import ./lanes_rest_clear.bend as Cl
@@ -194,12 +195,12 @@ def place(+a: Nat, +p: Nat) -> {U32.add(Ls.At(a), Gr.U(p)) == Gr.U(Nat.add(Nat.d
 
 def half(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +ids: Re.Nats(), +a: Nat, +p: Nat, +z: U32, +hp: Gc.Le(1n+p, 8n), +no: No(S.Nats.has(ids, a)), +q: Gc.Spots.has(N.Cells.notes(cs), a, 6n), k: Pre(g, l, rs, ls, gone, cs, cs2, u, w, ids), h: S.Note.is(u, a, Gr.U(p), z)) -> S.Note.is(w, a, Gr.U(p), z):
   match k:
-    case Tuple{Tuple{Tuple{+kp, Tuple{_, Tuple{_, Tuple{+r, Tuple{+rf, Tuple{+had, _}}}}}}, Tuple{Tuple{+are, +ap}, +pa}}, Tuple{_, Tuple{+gr, Tuple{+kn, _}}}}:
-      +f = Nm.fits.le(Nu.n32(), Nat.add(Nat.double(a), p), Nat.add(Nat.double(a), 12n), K.le.mono(Nat.double(a), p, 12n, K.le.trans(p, 1n+p, 12n, K.le.succ(p, p, K.le.refl(p)), K.le.trans(1n+p, 8n, 12n, hp, {==}))), Cl.fit.at(N.Cells.notes(cs), a, 6n, He.notes.fit(g, cs, ((are, ap), pa)), q))
+    case Tuple{Tuple{Tuple{+kp, Tuple{_, Tuple{_, Tuple{+r, Tuple{+rf, Tuple{+had, _}}}}}}, Tuple{Tuple{+are, +ap}, Tuple{+p1, Tuple{+p2, Tuple{Tuple{+p3, +he}, +p4}}}}}, Tuple{_, Tuple{+gr, Tuple{+kn, _}}}}:
+      +f = Nm.fits.le(Nu.n32(), Nat.add(Nat.double(a), p), Nat.add(Nat.double(a), 12n), K.le.mono(Nat.double(a), p, 12n, K.le.trans(p, 1n+p, 12n, K.le.succ(p, p, K.le.refl(p)), K.le.trans(1n+p, 8n, 12n, hp, {==}))), Cl.fit.at(N.Cells.notes(cs), a, 6n, He.notes.fit(g, cs, ((are, ap), (p1, (p2, ((p3, he), p4))))), q))
       Equal.trans(Mu(), Me.Read(w, 1, U32.add(Ls.At(a), Gr.U(p))), Me.Read(u, 1, U32.add(Ls.At(a), Gr.U(p))), Some{z},
         (%Equal.sym(U32, U32.add(Ls.At(a), Gr.U(p)), Gr.U(Nat.add(Nat.double(a), p)), place(a, p)) : {Me.Read(w, 1, _) == Me.Read(u, 1, _) : Mu()};
           V.same.read(u, w, 1, Gr.U(Nat.add(Nat.double(a), p)), Pl.word(g, l, rs, ls, gone, cs, u, w, a, 6n, p, f, K.le.trans(1n+p, 8n, 12n, hp, {==}), rf,
-            Cl.own(N.Cells.lanes(cs), l, N.Prog.layout(g), a, 6n, Cl.apart.at(N.Cells.notes(cs), Sn.Spans(g, cs), a, 6n, ap, q)),
+            Wh.join(N.Cells.lanes(cs), l, N.Prog.layout(g), a, 6n, Cl.own(N.Cells.lanes(cs), l, N.Prog.layout(g), a, 6n, Cl.apart.at(N.Cells.notes(cs), Sn.Spans(g, cs), a, 6n, ap, q)), Cl.apart.at(N.Cells.notes(cs), Wh.Of(N.Cells.lanes(cs), l), a, 6n, Wh.notes(N.Prog.layout(g), cs, l, he), q)),
             Cl.note.gone(gone, N.Cells.notes(cs), a, 6n, had, Rd.sizes(l, g, gone, cs, u, gr), are, q), skip(rs, cs, u, w, ids, a, p, hp, no, kn, r, are, q), kp))), h)
 
 # What the lane still says to the lane before it
