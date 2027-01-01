@@ -378,11 +378,11 @@ def one(+bs: Mm.Buffers, +two: Nat, +i: U32, +x: U32, +y: U32, +hx: S.Link.is(bs
   K.some.inj(U32, y, x, Equal.trans(Maybe<&2, U32>, Some{y}, S.Link(bs, two, i), Some{x}, Equal.sym(Maybe<&2, U32>, S.Link(bs, two, i), Some{y}, hy), hx))
 
 # what is said of the answer, of the values that the words have
-def due(+bs: Mm.Buffers, +two: Nat, +sh: U32, +hs: S.Link.is(bs, two, G.At.short(), sh), h: Hp.Ex(U32, m => Hp.Ex(U32, q => Gc.And(S.Link.is(bs, two, G.At.mode(), m), Gc.And(S.Link.is(bs, two, G.At.short(), q), Gc.Alt(Gc.And({U32.is_eq(m, G.Mode.asked()) == False{} : Bool}, {U32.is_eq(q, 2) == False{} : Bool}), N.Pages.said(bs, 1))))))) -> Gc.Alt({U32.is_eq(sh, 2) == False{} : Bool}, N.Pages.said(bs, 1)):
+def due(+bs: Mm.Buffers, +two: Nat, +sh: U32, +hs: S.Link.is(bs, two, G.At.short(), sh), h: Hp.Ex(U32, m => Hp.Ex(U32, q => Gc.And(S.Link.is(bs, two, G.At.mode(), m), Gc.And(S.Link.is(bs, two, G.At.short(), q), Gc.Alt(Gc.And({U32.is_eq(m, G.Mode.asked()) == False{} : Bool}, {U32.is_eq(q, 2) == False{} : Bool}), Gc.And(Gc.Alt({U32.is_eq(m, G.Mode.asked()) == False{} : Bool}, {U32.is_eq(q, 2) == False{} : Bool}), N.Pages.said(bs, 1)))))))) -> Gc.Alt({U32.is_eq(sh, 2) == False{} : Bool}, N.Pages.said(bs, 1)):
   match h:
     case (_, (+q, (_, (+e, Inl{(_, +a)})))):
       Inl{(%one(bs, two, G.At.short(), sh, q, hs, e) : {U32.is_eq(_, 2) == False{} : Bool}; a)}
-    case (_, (_, (_, (_, Inr{p})))):
+    case (_, (_, (_, (_, Inr{(_, p)})))):
       Inr{p}
 
 def asked(+bs: Mm.Buffers, +two: Nat, +k: Y.Ask, +hk: S.Link.is(bs, two, G.At.asks(), Y.Ask.num(k)), h: Hp.Ex(U32, i => Gc.And(S.Link.is(bs, two, G.At.asks(), i), Gc.Alt({i == 0 : U32}, N.Pages.said(bs, i))))) -> Told(k, bs):

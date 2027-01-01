@@ -10,6 +10,7 @@ import ../../../../Compiler/Native/impl.bend as Nt
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../Model/shared/memory.bend as Mm
 import ../../Machine/group.bend as G
+import ./lanes_trap_grows.bend as Tg
 import ./lanes_trap_save.bend as Tv
 import ./lanes_state.bend as S
 import ./lanes_holds.bend as H
@@ -103,7 +104,7 @@ def join(off: Ro.Off.law(), +ps: Wi.Ps(), +i: N.Far, +g: N.Prog, +q: Ss.Fix, +s0
       +fr = {Qo2.cells.of(g, a, cs, u, ha) : Gc.And(S.Cells.fine(N.Prog.layout(g), cs), N.Cells.real(N.Prog.layout(g), u, cs))}
       (Tm.off(i, t0, g, l, w0, S.All{Q.Aft(t, xs, ys), ss, ck}, rs, Qz.Links(), cs, Ro2.Now(rs, cs, l, s, e, nx), u, w, Tm.quits.off(Some{i}, g, q, s0, r, e0, wd, j, w0, t, xs, ys, id, o, fs, pt, es, ss, ck, Ro2.Now(rs, cs, l, s, e, nx), w, p, k, c, oa, ob, hr,
           Qsl.other(g, ps, j, rs, m, shown, notes, sl, s, e, nx, N.Turn{g, q, s0, r, e0, wd}, 2n+j, e0, id, es, b, Qr.Bef(zs, id, o, fs, l, pt, es, ys), S.Said.ids(ss), u, ds, w, vu, v, y, p, k, c, en, sm, vw, vd, vy, th, lf, bt, ep, had, lq, la),
-          Qo2.rested(off, i, g, q, s0, r, e0, wd, j, w0, a, rs, m, shown, notes, sl, s, e, nx, u, w, vu, cx, p, k, c, hw, h0, hr, of, en, vw, ec, sz, mv, ha, st, bf)), st),
+          Qo2.rested(off, i, g, q, s0, r, e0, wd, j, w0, a, rs, m, shown, notes, sl, s, e, nx, u, w, vu, cx, p, k, c, hw, h0, hr, of, en, vw, ec, sz, mv, ha, st, bf)), st, Inl{{==}}),
         Qg2.left(g, l, ps, rs, S.Tasks.wants(Gu.Now(t, xs, ys)), m, shown, notes, sl, es, id, b, u, v, y, w, hb, Lo.fst(S.Cells.fine(N.Prog.layout(g), cs), N.Cells.real(N.Prog.layout(g), u, cs), fr), Lo.snd(S.Cells.fine(N.Prog.layout(g), cs), N.Cells.real(N.Prog.layout(g), u, cs), fr), wh,
           Qb.noted.wants(Qr.Bef(zs, id, o, fs, l, pt, es, ys), ss, ck, S.Entries.ids(es), notes, Qb.own.wants(zs, id, o, fs, l, pt, es, ys), no), Qb.left.noted(t, xs, id, o, fs, l, pt, es, ys, ss, ck, notes, no), ro,
           Qg2.losts(S.Tasks.wants(Gu.Now(t, xs, ys)), g, l, ps, m, shown, notes, sl, u, ds, v, Lo.fst(S.Cells.fine(N.Prog.layout(g), cs), N.Cells.real(N.Prog.layout(g), u, cs), fr),
