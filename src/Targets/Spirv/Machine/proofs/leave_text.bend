@@ -52,7 +52,7 @@ def Left(+b: Bool, +gl: A.Val, +gh: A.Val, +x: U32, +rec8: A.Val, +t0: U32, +t1:
 
 # what comes after that: the lane shows its cells, says that it leaves (17), and is done with this dispatch
 def Ends() -> Sh.Code:
-  G.Hold(G.K(17), G.K(4), Ma.Let(G.Join(), G.K(1), Ma.Let(Ma.Next(), G.V(Ma.Pc()), Ma.Let(Ma.Many.var(), G.K(0), Ma.Let(G.Taken(), G.K(1), Ma.Let(Ma.Run(), G.K(0), Ma.End()))))))
+  G.Hold(G.K(17), G.K(4), G.Hold(G.K(G.At.short()), G.K(0), Ma.Let(G.Join(), G.K(1), Ma.Let(Ma.Next(), G.V(Ma.Pc()), Ma.Let(Ma.Many.var(), G.K(0), Ma.Let(G.Taken(), G.K(1), Ma.Let(Ma.Run(), G.K(0), Ma.End())))))))
 
 def Rest() -> Sh.Code:
   G.Seq(G.Show(), Ends())

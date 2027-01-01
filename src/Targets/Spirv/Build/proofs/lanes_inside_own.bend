@@ -66,7 +66,7 @@ def same(s: S.Space) -> Go.Same(s, s):
       ({==}, ({==}, ({==}, {==})))
 
 def links(+g: N.Prog, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +h: Is.Views(g, 0n, cs, u, w, v, x)) -> Jp.Links(N.Prog.two(g), v, x):
-  ((Is.link(g, 0n, cs, u, w, v, x, G.At.park(), {==}, {==}, h), Is.link(g, 0n, cs, u, w, v, x, G.At.wait(), {==}, {==}, h)), (Is.link(g, 0n, cs, u, w, v, x, G.At.base(), {==}, {==}, h), (Is.link(g, 0n, cs, u, w, v, x, G.At.many(), {==}, {==}, h), Is.link(g, 0n, cs, u, w, v, x, G.At.class(), {==}, {==}, h))))
+  ((Is.link(g, 0n, cs, u, w, v, x, G.At.park(), {==}, {==}, h), (Is.link(g, 0n, cs, u, w, v, x, G.At.wait(), {==}, {==}, h), Is.link(g, 0n, cs, u, w, v, x, G.At.asks(), {==}, {==}, h))), (Is.link(g, 0n, cs, u, w, v, x, G.At.base(), {==}, {==}, h), (Is.link(g, 0n, cs, u, w, v, x, G.At.many(), {==}, {==}, h), Is.link(g, 0n, cs, u, w, v, x, G.At.class(), {==}, {==}, h))))
 
 def wrote(+g: N.Prog, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, k: Le.Wrote(g, 0n, cs, u, w), +a: S.View.of(u, 0n, N.Prog.two(g), v), +b: S.View.of(w, 0n, N.Prog.two(g), x)) -> Is.Views(g, 0n, cs, u, w, v, x):
   ((hl, ro), (kp, _)) = k

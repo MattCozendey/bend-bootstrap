@@ -122,7 +122,7 @@ def turn.on(+m: Nat, +g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +i: U32, +vs: B.Vars(
   went(m, g, fx, s, i, vs, v, cs, le, r, ws, y, w, cs1, q, e, e1, v1, t, ran, st, b, pg, wi, n, go)
 
 def turn(+m: Nat, +g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +i: U32, +vs: B.Vars(), +v: Mm.Buffers, +cs: Mm.Buffers, +fw: A.Fits(N.Prog.two(g)), +le: Gc.Le(U32.to_nat(i), m), +r: S.Vars.has(vs, Ma.Run(), 1), +view: S.View.of(cs, 0n, N.Prog.two(g), v), go: Rest(m, g, fx, s), h: Ca.Stepped(g, fx, s, i, vs, v)) -> After(g, fx, s, 1n+m, vs, v, cs):
-  (+ws, (+y, (+w, (+q, ((+e, (ran, (+st, (+b, (_, (pg, +wi)))))), n))))) = h
+  (+ws, (+y, (+w, (+q, (((+e, (ran, (+st, (+b, (_, (pg, +wi)))))), _), n))))) = h
   turn.on(m, g, fx, s, i, vs, v, cs, le, r, ws, y, w, q, e, ran, st, b, pg, wi, n, go, Ft.both(Ma.Turn(), N.Prog.two(g), vs, v, cs, ws, w, fw, Sc.turn.local(), view, e, b))
 
 # LEMMA. m: the most passes that are left

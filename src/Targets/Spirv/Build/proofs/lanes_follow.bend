@@ -364,7 +364,7 @@ def Goes.on(+group: Bool, +k: Nat, +i: Nat, +a: Md.Cfg, +two: Nat, +most: U32, +
     Hp.Ex(Sides(), bs => Hp.Ex(Nat, j => Hp.Ex(Bool, b => Hp.Ex(S.Cpu, d3 => Hp.Ex(Mm.Buffers, u => Gc.And(Gc.And({Model.steps(bs) == j : Nat}, Gc.And(Quiet(bs), First(group, bs, two, d2, w))), Gc.And(Par(bs, two, most, last, b, Mk.Steps(k, a, most), d2, w, Mk.Steps(Nat.add(k, j), a, most), d3, u),
       Gc.And(Hosted(List.append(&2, Tr.Act, as, Lane.acts(bs)), False{}, most, two, d, v), Gc.Alt({j == i : Nat}, Gc.And(Gc.Lt(j, i), Gc.Alt({Is.end(Mk.Steps(1n+Nat.add(k, j), a, most)) == True{} : Bool}, Over(Mk.Steps(Nat.add(k, j), a, most), 3))))))))))))))))
 
-# LAW, open. x: the requests that the program has said, at least one. As long as no step of the model goes bad under a rule q: that is what Link/proofs shows, for each choice of ts, gs and xs. These and k depend on the way of the lane
+# LAW, proven in ./lanes_follow_law.bend. x: the requests that the program has said, at least one. As long as no step of the model goes bad under a rule q: that is what Link/proofs shows, for each choice of ts, gs and xs. These and k depend on the way of the lane
 # only, and not on i: so the number of steps to the next call may be found for them. The way itself is i = 0. most: Host.of the lane, or any other number but that of a plain host: such a host gives no pages unasked, and a lane
 # that is alone needs no such law
 def Follow.law() -> Type:

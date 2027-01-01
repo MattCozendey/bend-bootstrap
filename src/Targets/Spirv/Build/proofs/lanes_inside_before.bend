@@ -123,8 +123,9 @@ def Goes(+i: N.Far, +g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +e
 def Alone(+l: Nat, +own: Maybe<&2, S.Own>) -> Data:
   Gc.And({l == 0n : Nat}, {own == None{} : Maybe<&2, S.Own>})
 
+# nothing is asked either
 def Many.not(+two: Nat, +o: Mm.Buffers) -> Data:
-  Hp.Ex(U32, m => Gc.And(S.Link.is(o, two, G.At.mode(), m), {U32.is_eq(m, G.Mode.many()) == False{} : Bool}))
+  Gc.And(Hp.Ex(U32, m => Gc.And(S.Link.is(o, two, G.At.mode(), m), {U32.is_eq(m, G.Mode.many()) == False{} : Bool})), N.Silent(o, two))
 
 def Comes(+i: N.Far, +g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +cs: S.Cells, +s: S.Space, +vs: Vs(), +v: Mm.Buffers) -> Data:
   +two = N.Prog.two(g)
@@ -192,7 +193,7 @@ def way(+i: N.Far, +g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es
     case Inl{a}:
       Inl{Sk.goes(g, Some{i}, l, own, c, es, cs, s, False{}, False{}, v, u, q, (Inl{an}, Sk.own.same(l, N.Prog.two(g), v, u, Q.same(False{}, False{}, N.Prog.two(g), v, u, 0n, Q.first.lt(N.Prog.two(g), 0n, {==}), {==}, q))), a)}
     case Inr{Inl{a}}:
-      Inr{Inl{Sk.comes(g, Some{i}, l, own, c, es, cs, s, False{}, False{}, v, u, q, a)}}
+      Inr{Inl{Sk.comes(g, Some{i}, l, own, c, es, cs, s, False{}, False{}, v, u, q, Q.wish.same(l, False{}, N.Prog.two(g), v, u, q), a)}}
     case Inr{Inr{a}}:
       Inr{Inr{Sk.gathers(g, Some{i}, l, own, c, es, cs, s, False{}, False{}, v, u, q, (Inl{an}, Sk.own.same(l, N.Prog.two(g), v, u, Q.same(False{}, False{}, N.Prog.two(g), v, u, 0n, Q.first.lt(N.Prog.two(g), 0n, {==}), {==}, q))), a)}}
 
