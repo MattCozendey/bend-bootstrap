@@ -488,3 +488,10 @@ X8 Ca.Next.law (lanes_solo_call.bend, open): a turn behind a call leaves the wor
 
 X9 Blanks and Ahead.early of lanes_x2.bend (between two dispatches, before control has the slices): MORE IS SAID. Control has 128 words or more (it starts with a page), and a dispatch may also begin as the first one of all: the word of the frame is 0 and the
    start of the dispatch gives the first values (Wakes). The old text asked for saved registers, which are not there before the first dispatch.
+
+X10 (program and proofs, no frozen law text named here)
+  src/Targets/Spirv/Machine/group.bend, Wait.start and Wait.end: the question of the first module kept the words 4 and 5
+  of control and lost the word 3, where the program had put the address of its request. Now it keeps the words 4 and 3.
+  The contract of the host (src/Targets/Spirv/Model/impl.bend) says that after the status 7 the host writes only the word 4,
+  so the word 5 needs no copy. Without this the host could read a wrong address after a question.
+  Asks of Machine/proofs/wait.bend loses the word 3: the two runs agree on it after each dispatch.
