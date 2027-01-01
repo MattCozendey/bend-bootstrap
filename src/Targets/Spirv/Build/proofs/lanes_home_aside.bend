@@ -32,6 +32,8 @@ import ../../Machine/proofs/slice.bend as Sc
 import ./lanes_home.bend as Hm
 import ./lanes_home_proof.bend as Pr
 import ./lanes_pieces.bend as P
+import ./lanes_spares.bend as Np
+import ./lanes_quits_run.bend as Qr
 
 # THE STATEMENT
 def Aside.law() -> Type:
@@ -60,9 +62,9 @@ def tight(+q: Ss.Fix, +y: Rt.Layout, +m: H.Mem(), +from: Nt.Wd, +to: Nt.Wd, +top
 
 def walk(+bb: S.Blocks(), +nn: Lr.Nums, +tp: Nat, +two: Nat, +ms: Lw.Marks(), +q: Ss.Fix, +c: Ss.Call, +m: H.Mem(), +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +e0: Nat, +next0: Nt.Wd, +g0: Hp.Eng, +end: Nat, +next: Nt.Wd, +olds: H.Spots(), +e: U32, +x: S.Cpu, +v: Mm.Buffers, +bs: Mm.Buffers, +vw: S.View.of(bs, 0n, two, v), lv: Hm.Leaves(nn, two, e, m, Hm.Space(Tu.layout(), from, to, top, full, end, next, olds), x, v), cm: Hm.Comes(nn, ms, tp, two, c, m, Hm.Space(Tu.layout(), from, to, top, full, end, next, olds), x, v)) -> N.Root.walk.far(None{}, N.Prog{bb, nn, Tu.layout(), tp, two, ms}, e, c, Hm.Cells(m, Hm.Space(Tu.layout(), from, to, top, full, end, next, olds)), Hm.Space(Tu.layout(), from, to, top, full, end, next, olds), bs):
   match lv cm:
-    case Tuple{(+sv, (+st, +sc)), ((+z0, (+z1, (+z2, (+z3, (+z4, (+z5, (+z6, (+z7, (+z8, (+z9, (+z10, _))))))))))), (+ep, (+cl, (+ro, (+mo, +rk)))))} Tuple{+j, (+k, +way)}:
-      (v, (vw, (ep, ((z0, (z1, (0, (z3, (Unit{}, {==}))))), (({==}, ({==}, {==})), (x, (v, (j, (k, ((sv, ((Ro.both.self(Nat.double(List.length(&2, Nt.Wd, m)), v, 1, 0n), ({==}, ({==}, Ro.both.self(Nat.sub(Sl.Slice.links(two), 16n), v, 0, 16n)))), (Ro.both.self(4n, v, 0, Nat.add(Sl.Slice.links(two), 96n)), (st, (G.Mode.off(), (mo, {==})))))), ((sc, way), (rk,
-        ((Nil{}, (Nil{}, ({==}, ({==}, (Unit{}, ({==}, (z6, (0, (z7, Inl{{==}}))))))))), (z4, (Unit{}, (Unit{}, (Inr{(z5, {==})}, (ro, Unit{}))))))))))))))))))
+    case Tuple{(+sv, (+st, +sc)), ((+z0, (+z1, (+z2, (+z3, (+z4, (+z5, (+z6, (+z7, (+z8, (+z9, (+z10, (+z11, (+z12, _))))))))))))), (+ep, (+cl, (+ro, (+mo, +rk)))))} Tuple{+j, (+k, +way)}:
+      (v, (vw, (ep, ((z0, (z1, (0, (z3, (Unit{}, {==}))))), (({==}, ({==}, {==})), (x, (v, (j, (k, ((sv, ((Ro.both.self(Nat.double(List.length(&2, Nt.Wd, m)), v, 1, 0n), ({==}, ({==}, Ro.both.self(Nat.sub(Sl.Slice.links(two), 16n), v, 0, 16n)))), (Ro.both.self(4n, v, 0, Nat.add(Sl.Slice.links(two), 96n)), (st, ((G.Mode.off(), (mo, {==})), ((G.Mode.off(), (mo, {==})), (z11, z12))))))), (((sc, Qr.size(bs, 0n, two, v, vw)), way), (rk,
+        ((Nil{}, (Nil{}, ({==}, ({==}, (Unit{}, ({==}, (z6, (0, (z7, Inl{{==}}))))))))), (z4, (Unit{}, (Unit{}, (Inr{(z5, ({==}, Np.spares(c)))}, (ro, Unit{}))))))))))))))))))
 
 def of.prog(g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +m: H.Mem(), +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +e0: Nat, +next0: Nt.Wd, +g0: Hp.Eng, +end: Nat, +next: Nt.Wd, +olds: H.Spots(), +e: U32, +x: S.Cpu, +v: Mm.Buffers, +bs: Mm.Buffers, +b: Nat, +lm: Gc.Le(List.length(&2, Nt.Wd, m), b), +tb: Gc.Le(top, b), eg: {N.Prog.layout(g) == Tu.layout() : Rt.Layout}) -> {E.Fix.layout(q) == N.Prog.layout(g) : Rt.Layout} -> Boa.Fits(N.Prog.two(g)) -> S.View.of(bs, 0n, N.Prog.two(g), v) -> N.Call.goes(c) -> Hm.Was(q, N.Prog.layout(g), m, from, to, top, full, e0, next0, g0, end, olds, bs) -> Se.Cells.told(N.Prog.nums(g), Hm.Prog.marks(g), bs, Hm.Cells(m, Hm.Space(N.Prog.layout(g), from, to, top, full, end, next, olds))) ->
     Hm.Leaves(N.Prog.nums(g), N.Prog.two(g), e, m, Hm.Space(N.Prog.layout(g), from, to, top, full, end, next, olds), x, v) -> Hm.Comes(N.Prog.nums(g), Hm.Prog.marks(g), Hm.Prog.top(g), N.Prog.two(g), c, m, Hm.Space(N.Prog.layout(g), from, to, top, full, end, next, olds), x, v) -> N.Root.aside.far(None{}, g, q, e, c, b, bs):
