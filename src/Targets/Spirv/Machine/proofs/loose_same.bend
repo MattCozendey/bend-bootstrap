@@ -24,17 +24,37 @@ import ./together_same.bend as Sm
 # What code means on buffers that differ where it only writes
 # ===========================================================
 #
-# As ./together_same.bend: the buffers u have the same words as m wherever the code reads one. Where it only writes, they need not be the same, but the word is there. LAW code: the same end, and the words that it reads are the same there.
+# As ./together_same.bend: the buffers u have the same words as m wherever the code reads one. Where it only writes, they need not be the same, but the word is there. Places outside m do not count. LAW code: the same end, and the words that it reads are the same there.
 
 def Yes(b: Bool) -> Data:
   {b == True{} : Bool}
 
-def One(w: Bool, +b: U32, +i: U32, +m: Mm.Buffers, +u: Mm.Buffers) -> Data:
+def Alt(A: Data, B: Data) -> Data:
+  Either<&2, &2, A, B>
+
+def Two(w: Bool, +r: Maybe<&2, U32>, +q: Maybe<&2, U32>) -> Data:
   match w:
     case False{}:
-      {Me.Read(m, b, i) == Me.Read(u, b, i) : Maybe<&2, U32>}
+      Alt({r == None{} : Maybe<&2, U32>}, {r == q : Maybe<&2, U32>})
     case True{}:
-      Yes(Maybe.is_some(&2, U32, Me.Read(u, b, i)))
+      Yes(Bool.not(Maybe.is_some(&2, U32, r)) || Maybe.is_some(&2, U32, q))
+
+def One(+w: Bool, +b: U32, +i: U32, +m: Mm.Buffers, +u: Mm.Buffers) -> Data:
+  Two(w, Me.Read(m, b, i), Me.Read(u, b, i))
+
+def some.in(a: Bool, b: Bool, h: Yes(Bool.not(a) || b), g: Yes(a)) -> Yes(b):
+  match a:
+    case True{}:
+      h
+    case False{}:
+      K.ff(Yes(b), g)
+
+def word.is(+m: Mm.Buffers, +u: Mm.Buffers, +b: U32, +i: U32, +x: U32, h: One(False{}, b, i, m, u), +q: {Me.Read(m, b, i) == Some{x} : Maybe<&2, U32>}) -> {Me.Read(u, b, i) == Some{x} : Maybe<&2, U32>}:
+  match h:
+    case Inl{e}:
+      K.none.some(U32, {Me.Read(u, b, i) == Some{x} : Maybe<&2, U32>}, x, Equal.trans(Maybe<&2, U32>, None{}, Me.Read(m, b, i), Some{x}, Equal.sym(Maybe<&2, U32>, Me.Read(m, b, i), None{}, e), q))
+    case Inr{e}:
+      Equal.trans(Maybe<&2, U32>, Me.Read(u, b, i), Me.Read(m, b, i), Some{x}, Equal.sym(Maybe<&2, U32>, Me.Read(m, b, i), Me.Read(u, b, i), e), q)
 
 def Agree(ts: T.Touches(), +m: Mm.Buffers, +u: Mm.Buffers) -> Data:
   match ts:
@@ -60,24 +80,45 @@ def agree.at(ts: T.Touches(), +w: Bool, +b: U32, +i: U32, +m: Mm.Buffers, +u: Mm
     case Con{T.Touch{+v, +c, +j}, rest} Tuple{_, r} Inr{z}:
       agree.at(rest, w, b, i, m, u, r, z)
 
-def some.new(a: Bool, +r: Maybe<&2, U32>, +x: U32, h: Yes(Maybe.is_some(&2, U32, r))) -> Yes(Maybe.is_some(&2, U32, Bool.pick(Maybe<&2, U32>, a, Maybe.map(&2, U32, U32, _ => x, r), r))):
-  match a r h:
-    case True{} Some{_} _:
+def New(a: Bool, +r: Maybe<&2, U32>, +x: U32) -> Maybe<&2, U32>:
+  Bool.pick(Maybe<&2, U32>, a, Maybe.map(&2, U32, U32, _ => x, r), r)
+
+def new.some(a: Bool, r: Maybe<&2, U32>, q: Maybe<&2, U32>, +x: U32, h: Yes(Bool.not(Maybe.is_some(&2, U32, r)) || Maybe.is_some(&2, U32, q))) -> Yes(Bool.not(Maybe.is_some(&2, U32, New(a, r, x))) || Maybe.is_some(&2, U32, New(a, q, x))):
+  match a r q h:
+    case True{} None{} _ _:
       {==}
-    case True{} None{} h0:
+    case True{} Some{_} Some{_} _:
+      {==}
+    case True{} Some{_} None{} h0:
       h0
-    case False{} _ h0:
+    case False{} _ _ h0:
       h0
 
-def one.write(w: Bool, +m: Mm.Buffers, +u: Mm.Buffers, +b: U32, +j: U32, +x: U32, +m2: Mm.Buffers, +u2: Mm.Buffers, +c: U32, +i: U32, h: One(w, c, i, m, u), +p: Sm.Wrote(m, b, j, x, m2), +q: Sm.Wrote(u, b, j, x, u2)) -> One(w, c, i, m2, u2):
+def new.none(a: Bool, +x: U32) -> {New(a, None{}, x) == None{} : Maybe<&2, U32>}:
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      {==}
+
+def new.same(a: Bool, +r: Maybe<&2, U32>, +q: Maybe<&2, U32>, +x: U32, h: Alt({r == None{} : Maybe<&2, U32>}, {r == q : Maybe<&2, U32>})) -> Alt({New(a, r, x) == None{} : Maybe<&2, U32>}, {New(a, r, x) == New(a, q, x) : Maybe<&2, U32>}):
+  match h:
+    case Inl{e}:
+      Inl{(%Equal.sym(Maybe<&2, U32>, r, None{}, e) : {New(a, _, x) == None{} : Maybe<&2, U32>}; new.none(a, x))}
+    case Inr{e}:
+      Inr{Equal.cong(Maybe<&2, U32>, Maybe<&2, U32>, z => New(a, z, x), r, q, e)}
+
+def one.new(w: Bool, +a: Bool, +r: Maybe<&2, U32>, +q: Maybe<&2, U32>, +x: U32, h: Two(w, r, q)) -> Two(w, New(a, r, x), New(a, q, x)):
   match w:
     case False{}:
-      K.trans3(Maybe<&2, U32>, Me.Read(m2, c, i), Ma.New(Wr.Ev.write{b, j, Me.Word.of(x)}, c, i, Me.Read(m, c, i)), Ma.New(Wr.Ev.write{b, j, Me.Word.of(x)}, c, i, Me.Read(u, c, i)), Me.Read(u2, c, i),
-        Sm.wrote.new(m, b, j, x, m2, p, c, i), Equal.cong(Maybe<&2, U32>, Maybe<&2, U32>, z => Ma.New(Wr.Ev.write{b, j, Me.Word.of(x)}, c, i, z), Me.Read(m, c, i), Me.Read(u, c, i), h),
-        Equal.sym(Maybe<&2, U32>, Me.Read(u2, c, i), Ma.New(Wr.Ev.write{b, j, Me.Word.of(x)}, c, i, Me.Read(u, c, i)), Sm.wrote.new(u, b, j, x, u2, q, c, i)))
+      new.same(a, r, q, x, h)
     case True{}:
-      %Equal.sym(Maybe<&2, U32>, Me.Read(u2, c, i), Ma.New(Wr.Ev.write{b, j, Me.Word.of(x)}, c, i, Me.Read(u, c, i)), Sm.wrote.new(u, b, j, x, u2, q, c, i)) : Yes(Maybe.is_some(&2, U32, _))
-      some.new(Ma.Same(c, i, b, j), Me.Read(u, c, i), U32{Me.Word.of(x)}, h)
+      new.some(a, r, q, x, h)
+
+def one.write(w: Bool, +m: Mm.Buffers, +u: Mm.Buffers, +b: U32, +j: U32, +x: U32, +m2: Mm.Buffers, +u2: Mm.Buffers, +c: U32, +i: U32, h: One(w, c, i, m, u), +p: Sm.Wrote(m, b, j, x, m2), +q: Sm.Wrote(u, b, j, x, u2)) -> One(w, c, i, m2, u2):
+  %Equal.sym(Maybe<&2, U32>, Me.Read(m2, c, i), Ma.New(Wr.Ev.write{b, j, Me.Word.of(x)}, c, i, Me.Read(m, c, i)), Sm.wrote.new(m, b, j, x, m2, p, c, i)) : Two(w, _, Me.Read(u2, c, i))
+  %Equal.sym(Maybe<&2, U32>, Me.Read(u2, c, i), Ma.New(Wr.Ev.write{b, j, Me.Word.of(x)}, c, i, Me.Read(u, c, i)), Sm.wrote.new(u, b, j, x, u2, q, c, i)) : Two(w, Ma.New(Wr.Ev.write{b, j, Me.Word.of(x)}, c, i, Me.Read(m, c, i)), _)
+  one.new(w, Ma.Same(c, i, b, j), Me.Read(m, c, i), Me.Read(u, c, i), U32{Me.Word.of(x)}, h)
 
 def agree.write(ts: T.Touches(), +m: Mm.Buffers, +u: Mm.Buffers, +b: U32, +j: U32, +x: U32, +m2: Mm.Buffers, +u2: Mm.Buffers, h: Agree(ts, m, u), +p: Sm.Wrote(m, b, j, x, m2), +q: Sm.Wrote(u, b, j, x, u2)) -> Agree(ts, m2, u2):
   match ts h:
@@ -99,9 +140,9 @@ def exp(e: Sh.Exp, +n: U32, +vs: List<&2, U32>, +ts: T.Touches(), +m: Mm.Buffers
       X.given(U32, U32, {Me.Exp.eval(Sh.Exp.at{b, i}, n, vs, u) == Some{x} : Maybe<&2, U32>}, Me.Exp.eval(i, n, vs, m), v => Me.Read(m, b, v), x, h,
         v => p => q => (%Equal.sym(Maybe<&2, U32>, Me.Exp.eval(i, n, vs, u), Some{v}, exp(i, n, vs, ts, m, u, v, p, Xt.subs.l(T.Exp.touches(i, n, vs, m), T.Next(Me.Exp.eval(i, n, vs, m), j => [T.Touch{False{}, b, j}]), ts, tc), a)) :
           {Maybe.bind(&2, U32, U32, _, j => Me.Read(u, b, j)) == Some{x} : Maybe<&2, U32>};
-          Equal.trans(Maybe<&2, U32>, Me.Read(u, b, v), Me.Read(m, b, v), Some{x}, Equal.sym(Maybe<&2, U32>, Me.Read(m, b, v), Me.Read(u, b, v), agree.at(ts, False{}, b, v, m, u, a,
+          word.is(m, u, b, v, x, agree.at(ts, False{}, b, v, m, u, a,
             K.p2.fst(St.In(T.Touch{False{}, b, v}, ts), Unit, Xt.subs.next(Me.Exp.eval(i, n, vs, m), j => [T.Touch{False{}, b, j}], v, ts,
-              Xt.subs.r(T.Exp.touches(i, n, vs, m), T.Next(Me.Exp.eval(i, n, vs, m), j => [T.Touch{False{}, b, j}]), ts, tc), p)))), q)))
+              Xt.subs.r(T.Exp.touches(i, n, vs, m), T.Next(Me.Exp.eval(i, n, vs, m), j => [T.Touch{False{}, b, j}]), ts, tc), p))), q)))
     case Sh.Exp.op{+o, +y, +z}:
       X.given(U32, U32, {Me.Exp.eval(Sh.Exp.op{o, y, z}, n, vs, u) == Some{x} : Maybe<&2, U32>}, Me.Exp.eval(y, n, vs, m), +v => Maybe.bind(&2, U32, U32, Me.Exp.eval(z, n, vs, m), g => Me.Bin.eval(o, v, g)), x, h,
         v => p => q => X.given(U32, U32, {Me.Exp.eval(Sh.Exp.op{o, y, z}, n, vs, u) == Some{x} : Maybe<&2, U32>}, Me.Exp.eval(z, n, vs, m), g => Me.Bin.eval(o, v, g), x, q,
@@ -156,7 +197,7 @@ def put(+ts: T.Touches(), +m: Mm.Buffers, +u: Mm.Buffers, +b: U32, +j: U32, +x: 
   +a: Agree(ts, m, u), +g: St.In(T.Touch{True{}, b, j}, ts), k: @+u2: Mm.Buffers -> @+a: Agree(ts, z, u2) -> Res(ts, f(u2), s)) -> Res(ts, Maybe.bind(&2, Mm.Buffers, Me.St, Me.Write(u, b, j, x), f), s):
   +w = Sm.wrote(Mm.Buffers.at(m, b), m, b, j, x, z, {==}, p)
   put.go(ts, m, u, b, j, x, z, f, s, K.p2.fst(Sm.Wrote(m, b, j, x, z), Yes(Maybe.is_some(&2, U32, Me.Read(m, b, j))), w), a,
-    Sm.writes(Mm.Buffers.at(u, b), u, b, j, x, {==}, agree.at(ts, True{}, b, j, m, u, a, g)), k)
+    Sm.writes(Mm.Buffers.at(u, b), u, b, j, x, {==}, some.in(Maybe.is_some(&2, U32, Me.Read(m, b, j)), Maybe.is_some(&2, U32, Me.Read(u, b, j)), agree.at(ts, True{}, b, j, m, u, a, g), K.p2.snd(Sm.Wrote(m, b, j, x, z), Yes(Maybe.is_some(&2, U32, Me.Read(m, b, j))), w))), k)
 
 def ended(+ts: T.Touches(), +vs: List<&2, U32>, +m: Mm.Buffers, +u: Mm.Buffers, +s: Me.St, h: {Some{Me.St{vs, m}} == Some{s} : Maybe<&2, Me.St>}, +a: Agree(ts, m, u)) -> Res(ts, Some{Me.St{vs, u}}, s):
   %Tp.some.inj(Me.St, Me.St{vs, m}, s, h) : Res(ts, Some{Me.St{vs, u}}, _)
