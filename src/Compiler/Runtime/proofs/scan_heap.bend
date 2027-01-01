@@ -205,7 +205,7 @@ def looked(+z: In.Zone, +end: Nat, +cap: Ft.Cap(Sp.Pages.most(), end), +room: Sp
       +rr = in.at(z, a, r)
       +l = L.fst(Sp.Le(In.Zone.lo(z), a), Sp.Le(1n+a, In.Zone.hi(z)), rr)
       +u = L.snd(Sp.Le(In.Zone.lo(z), a), Sp.Le(1n+a, In.Zone.hi(z)), rr)
-      (Inr{(t, (d, (a, (o, (w, Inr{((l, u), Inl{(to, (mark, K.le.trans(1n+to, top, end, lto, te)))})})))))},
+      (Inr{(t, (d, (a, (o, (w, Inr{((l, u), Inl{(to, (mark, lto))})})))))},
         (%Equal.sym(S.Pass, S.Pass.at(Nt.Mem.get(m, b), m, b, top, x, In.Zone.lo(z), In.Zone.hi(z)), S.Pass{Nt.Wds.set(m, b, Nt.Wd.ptr{t, d, to, o}), top, x, False{}}, Co.at.old(Nt.Mem.get(m, b), t, d, a, o, to, m, b, top, x, In.Zone.lo(z), In.Zone.hi(z), w, l, u, mark)) : Sp.And(Held(z, _), Grew(_, top, x));
           (on(Nt.Wds.set(m, b, Nt.Wd.ptr{t, d, to, o}), top, False{}, K.le.refl(top), nx), ({==}, K.le.refl(top)))))
     case Inr{Inr{(+t, (+d, (+a, (+o, (+w, (r, Inr{(+k, ((+quiet, +size), ((+some, (+lh, +la)), +nx)))}))))))}}:

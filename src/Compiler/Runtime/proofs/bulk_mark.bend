@@ -66,7 +66,7 @@ def Size.ok(n: Maybe<&2, Nt.Wd>, +b: Nat, +top: Nat, +hi: Nat, +end: Nat) -> Boo
 def First.ok(f: Nt.Wd, +t: Nt.Cell, +b: Nat, +top: Nat, +hi: Nat, +end: Nat) -> Bool:
   match f:
     case Nt.Wd.fwd{c}:
-      Nat.is_lt(c, end)
+      Nat.is_lt(c, top)
     case +f0:
       Is.no(Nt.Test.run(Nt.Test.fwd{}, f0, Nt.Wd.none{})) && Size.ok(Nt.Op.size.of(t, f0), b, top, hi, end)
 

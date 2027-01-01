@@ -156,6 +156,50 @@ def steps.low(n: Nat, +s: S.Pass, +lo: Nat, +hi: Nat, +end: Nat, te: Sp.Le(Bm.Pa
     case 1n+(+p):
       steps.low.if(S.Pass.more(s), p, s, lo, hi, end, te, f, t => g => steps.low(p, S.Pass.step(s, lo, hi), lo, hi, end, t, g))
 
+def cell.cap(+t: Nt.Cell, +d: Bool, +b: Nat, +o: Bool, +ws: S.Ws(), +a: Nat, +top: Nat, +x1: Nat, +lo: Nat, +hi: Nat, +end: Nat, +cap: Nat, h: S.Cell(t, b, ws, top, lo, hi, end), g: Sp.Le(Bm.Pass.top(S.Moved(Nt.Mem.get(ws, b), t, d, o, b, ws, a, top, x1)), cap)) -> S.Cell(t, b, ws, top, lo, hi, cap):
+  match h g:
+    case Tuple{+u, Inl{+c}} _:
+      (u, Inl{c})
+    case Tuple{+u, Inr{Tuple{+k, Tuple{Tuple{+n, +z}, Tuple{+k1, Tuple{+k2, Tuple{+k3, _}}}}}}} +g0:
+      +m1 = {(%Sc.moved.new(Nt.Mem.get(ws, b), t, d, o, b, ws, a, top, x1, n) : Sp.Le(Bm.Pass.top(_), cap); g0) : Sp.Le(Bm.Pass.top(S.Grown(Nt.Op.size.of(t, Nt.Mem.get(ws, b)), t, d, o, b, ws, a, top, x1)), cap)}
+      (u, Inr{(k, ((n, z), (k1, (k2, (k3, (%z : Sp.Le(Bm.Pass.top(S.Grown(_, t, d, o, b, ws, a, top, x1)), cap); m1))))))})
+
+def at.cap(+w: Nt.Wd, +ws: S.Ws(), +a: Nat, +top: Nat, +x1: Nat, +lo: Nat, +hi: Nat, +end: Nat, +cap: Nat, h: S.Word.fine(w, ws, top, lo, hi, end), g: Sp.Le(Bm.Pass.top(S.Pass.at(w, ws, a, top, x1, lo, hi)), cap)) -> S.Word.fine(w, ws, top, lo, hi, cap):
+  match h g:
+    case Inl{+e} _:
+      Inl{e}
+    case Inr{Tuple{+t, Tuple{+d, Tuple{+b, Tuple{+o, Tuple{+e, Inl{+f}}}}}}} _:
+      Inr{(t, (d, (b, (o, (e, Inl{f})))))}
+    case Inr{Tuple{+t, Tuple{+d, Tuple{+b, Tuple{+o, Tuple{+e, Inr{+c}}}}}}} +g0:
+      +l = K.p2.fst(Sp.Le(lo, b), Sp.Le(1n+b, hi), within(t, b, ws, top, lo, hi, end, c))
+      +r = K.p2.snd(Sp.Le(lo, b), Sp.Le(1n+b, hi), within(t, b, ws, top, lo, hi, end, c))
+      +g1 = {(%e : Sp.Le(Bm.Pass.top(S.Pass.at(_, ws, a, top, x1, lo, hi)), cap); g0) : Sp.Le(Bm.Pass.top(S.Pass.at(Nt.Wd.ptr{t, d, b, o}, ws, a, top, x1, lo, hi)), cap)}
+      Inr{(t, (d, (b, (o, (e, Inr{cell.cap(t, d, b, o, ws, a, top, x1, lo, hi, end, cap, c, (%Sc.at.in(t, d, b, o, ws, a, top, x1, lo, hi, l, r) : Sp.Le(Bm.Pass.top(_), cap); g1))})))))}
+
+def step.cap(s: S.Pass, +lo: Nat, +hi: Nat, +end: Nat, +cap: Nat, f: S.Pass.fine(s, lo, hi, end), g: Sp.Le(Bm.Pass.top(S.Pass.step(s, lo, hi)), cap)) -> S.Pass.fine(s, lo, hi, cap):
+  match s f g:
+    case S.Pass{+ws, +top, +x, True{}} f0 g0:
+      at.cap(Nt.Mem.get(ws, S.Before(top)), ws, S.Before(top), top, x, lo, hi, end, cap, f0, g0)
+    case S.Pass{+ws, +top, +x, False{}} f0 g0:
+      at.cap(Nt.Mem.get(ws, x), ws, x, top, 1n+x, lo, hi, end, cap, f0, g0)
+
+def steps.cap.if(b: Bool, +n: Nat, +s: S.Pass, +lo: Nat, +hi: Nat, +end: Nat, +cap: Nat, f: S.If(b, Sp.And(S.Pass.fine(s, lo, hi, end), S.Fine(n, S.Pass.step(s, lo, hi), lo, hi, end))), g: Sp.Le(Bm.Pass.top(Bool.pick(S.Pass, b, S.Pass.steps(n, S.Pass.step(s, lo, hi), lo, hi), s)), cap),
+  ih: S.Fine(n, S.Pass.step(s, lo, hi), lo, hi, end) -> Sp.Le(Bm.Pass.top(S.Pass.steps(n, S.Pass.step(s, lo, hi), lo, hi)), cap) -> S.Fine(n, S.Pass.step(s, lo, hi), lo, hi, cap)) -> S.If(b, Sp.And(S.Pass.fine(s, lo, hi, cap), S.Fine(n, S.Pass.step(s, lo, hi), lo, hi, cap))):
+  match b f g:
+    case True{} Tuple{+f1, +f2} +g0:
+      +u = S.Pass.step(s, lo, hi)
+      (step.cap(s, lo, hi, end, cap, f1, K.le.trans(Bm.Pass.top(u), Bm.Pass.top(S.Pass.steps(n, u, lo, hi)), cap, steps.top(n, u, lo, hi, end, f2), g0)), ih(f2)(g0))
+    case False{} _ _:
+      Unit{}
+
+# LEMMA: a scan asks for no more room than the old space that it leaves
+def steps.cap(n: Nat, +s: S.Pass, +lo: Nat, +hi: Nat, +end: Nat, +cap: Nat, f: S.Fine(n, s, lo, hi, end), g: Sp.Le(Bm.Pass.top(S.Pass.steps(n, s, lo, hi)), cap)) -> S.Fine(n, s, lo, hi, cap):
+  match n:
+    case 0n:
+      Unit{}
+    case 1n+(+p):
+      steps.cap.if(S.Pass.more(s), p, s, lo, hi, end, cap, f, g, f1 => g1 => steps.cap(p, S.Pass.step(s, lo, hi), lo, hi, end, cap, f1, g1))
+
 def Last(b: Bool, +x0: Nat, +top: Nat) -> Data:
   S.If(b, Sp.Le(1n+x0, top))
 
