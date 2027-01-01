@@ -1,0 +1,67 @@
+GAPS OF LEAVES: the kinds leaves, parks, last, returns, again, and the two text changes 4 and 5
+==============================================================================================
+
+P = src/Targets/Spirv/Build/proofs.
+The work stopped here on request. NO law of this package is proven without premises.
+
+WHOLE, 0 refused, from named premises:
+  lanes_leaves_law.bend    Kind.law of leaves and of parks (lanes_stay_kind.bend), by `kind`, which takes any kind with such premises
+  lanes_leaves_chain.bend  the chain from the turn to the next call. Ends.law(q, n9) is what is left at that call
+NOT WHOLE: last, returns, again, Room.law (what is left of it: ROOM.txt).
+
+GAP 1  the two words 6 and 7 of an offer that somebody waits for
+----------------------------------------------------------------
+LAW     Ends.law(leaves)
+TEXT    lanes_now.bend, Others.now.far, the line of Flags.now:
+          S.Tasks.wants(All.tasks(a))   in place of   Tasks.open(All.tasks(a))   in the first argument of Flags.now only, not in Fresh.now
+WHY     Task.leaves asks that the word 6 + Other(b) of the offer id is 0. The offer is the last entry of the lane, a given one. By reading: when its worker said the value or failed in this same dispatch, id is in no owns and is not open, so no clause says the word.
+TRUE    By reading Machine/group.bend: Leave writes the 1, and the end of Leave the other half, only for an offer whose task leaves. Flags.now leaves these out (Tasks.lefts). When a task is taken up again its offer is no more in wants.
+MAKERS  the laws that make Others.now (Rest.law, Buts.law and those of the 24 files that name Flags.now). A new offer writes 0 in both words.
+
+GAP 2  a task does not wait for its own offer
+---------------------------------------------
+LAW     Ends.law(leaves)
+TEXT    lanes_now.bend, the same line of Others.now.far: Gc.And(Flags.now(...), Tasks.other(All.tasks(a))) in place of Flags.now(...). The new def, behind Own.other:
+          def Ids.other(+own: Maybe<&2, S.Own>, ids: List<&2, Nat>) -> Data:
+            match ids:
+              case Nil{}:
+                Unit
+              case Con{+id, rest}:
+                Gc.And(Own.other(own, id), Ids.other(own, rest))
+          def Tasks.other(ts: List<&2, S.Task>) -> Data:
+            match ts:
+              case Nil{}:
+                Unit
+              case Con{S.Task{+own, _, +p, +es}, rest}:
+                Gc.And(Ids.other(own, List.append(&2, Nat, S.Point.ids(p), S.Entries.ids(es))), Tasks.other(rest))
+        This text is not judged.
+WHY     Task.leaves asks Own.other(own, id). S.All.once says that the ids of owns are once there and those of wants too, and nothing of one id in both. Named.agree gives only the same offer for the same id.
+TRUE    By reading: the record of an offer is a new place when it is noted, and the lane has its own offer before that.
+MAKERS  a lane takes an offer (it has no entries: nothing to show); a lane shows its calls (the new ids are not among the old: Noted); a lane takes a left task up (own and entries stay). All others only take ids away or keep them.
+
+ALSO NEEDED, listed by others: gaps 3 and 4 of TOUCH.txt (Gone.sole, the deal) for leaves; gap 1 of ROOM.txt (Keeps) for Room.law.
+
+PREMISES of `kind` for leaves and parks
+---------------------------------------
+MINE    Ends.law    lanes_leaves_chain.bend. Ready for it: lanes_leaves_pass, _goal (premise Inside, from number 4), _last, _near, _makes; lanes_left_*, lanes_park_*
+        Leads.law, Heads.law    lanes_behind_goes.bend
+        Odd.law                 lanes_behind_law.bend
+        Trap.law                lanes_behind_goes.bend; lanes_behind_trap.bend shows it from Site.law (SITE)
+OTHER   Free.law (WATCHED), Limits.law (LIMIT), Halt.law (INSIDE: lanes_halt_laws.bend), Rest.law, Next.law, Meets.law
+When gaps 1 and 2 are in the text and these hold, 2 laws close: leaves and parks.
+
+THE OTHER KINDS, from reading
+-----------------------------
+last     `kind` of lanes_leaves_law.bend fits with the kind last. Its Ends.law has to be shown by itself and not from Puts.law: Sv.Kept of lanes_behind_saved.bend asks that the word 49 (the mode) stays, and last makes the mode none when it was off. Ready: lanes_last_*.bend.
+returns  There is no next call, so the chain does not fit. Start from Bg.Open.law(returns) of lanes_behind_ground.bend. The lane gives up: lanes_gives_up.bend.
+again    The first lane goes back to its checkpoint (Back.go). lanes_home_goes.bend gives N.Root.aside, lanes_home_again.bend the pass and the save. Left: what the state says of the other lanes.
+
+NUMBERS 4 AND 5
+---------------
+5  commit 3e59a7b0f.
+4  commits ab0ff0bc0 (first half), ebbde5a93, 986f7d599, dc1991754 (second half), and the commit of this file (alone_law.bend).
+   The path to the next call says now that it stays in the block (Pw.Inside of path_ways.bend), but for the call that runs many blocks (Ends.far of noted/sim_spec.bend).
+   Judged, 0 refused: lanes_behind_flow, lanes_leaves_near, lanes_leaves_makes, lanes_meets, lanes_next_means, lanes_next_on, lanes_solo_next, lanes_there_hop, lane_first, lane_lasts, lane_law_shown, lanes_behind_asks, lanes_kept_next_law, lanes_kept_behind, lanes_kept_next.
+   Judged only in part: lane_law (none.law, block, open.law, weaker), alone_law (ends.law, ends.any, bl.law, next.eq, block.body, block.there: 6 found; before this repair the whole file had 84 found, 2 refused, and these 2 are ends.law and block.body).
+   NOT JUDGED after number 4: most of the other files that import a changed file, alone_ends, alone_opens and told/ among them. No file of the branch is judged again on the base after the merge af16cf6e6, but lanes_leaves_chain and lanes_leaves_law.
+   The entry of number 4 in handover/law-changes.txt is not written.
