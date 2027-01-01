@@ -105,7 +105,7 @@ def Comes.on(g: N.Prog, +c: Ss.Call, +k: Nt.Wd, +cs: S.Cells, +s: S.Space, +j: N
 def Gathers.on(g: N.Prog, +cs: S.Cells, +s: S.Space, +x: S.Cpu, +u: Mm.Buffers, +m: Wds(), +ks: Spots(), +j: Nat, +z: S.Cpu, +w: Mm.Buffers, +last: Bool, +vs: Vs(), +v: Mm.Buffers) -> Data:
   match g:
     case N.Prog{_, _, +y, _, +two, _}:
-      Gc.And(N.Steps.on(j, two, x, u, z, w, last), Gc.And(Gc.And(Machine(z, vs), Gc.And(N.Status.now(0n, two, w, v), N.Unread(last, w, v))), Gc.And(Se.Lane.held(0n, y, ks, cs, s, m, w, v, two), N.Scan.same(w, v, two))))
+      Gc.And(N.Collects.on(j, two, x, u, z, w, last), Gc.And(Gc.And(Machine(z, vs), Gc.And(N.Status.now(0n, two, w, v), N.Unread(last, w, v))), Gc.And(Se.Lane.held(0n, y, ks, cs, s, m, w, v, two), N.Scan.same(w, v, two))))
 
 # What the turn does besides
 # --------------------------
