@@ -478,7 +478,7 @@ def step.lt(+neg: Bool, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: Li
   +alt0 = U32.from_nat(Fr.Alt(sp, top, bank))
   wake.turn(n, top, two, s, vs, s, vs, cs, bank, c, m, pc, acc, Ts.Next(neg, U32.is_lt(a, b), pc, off), acc, io, most,
     hgs, hvs, hsp, htop, hi5, hat, P, +m1 => +ws1 => +lw => +hi1 => cont =>
-      cont(m1)({==})({==})(hi1)(fp(m1)(ws1)(lw)(hp))(
+      cont(m1)({==})(({==}, {==}))(hi1)(fp(m1)(ws1)(lw)(hp))(
         Ts.turn(1, neg, U32.is_lt(a, b), a, 0, b, 0, m1, two, pc, fp0, alt0, U32.from_nat(sp), acc, e0, off,
           fins(m1)(ws1)(lw)(hi1), Ts.lt(a, 0, b, 0, m1, neg, two, pc, fp0, alt0, U32.from_nat(sp), acc, e0, off), ({==}, ({==}, ({==}, ({==}, ({==}, {==}))))))))
 
@@ -499,7 +499,7 @@ def step.lt.q(+fl: Bool, +neg: Bool, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.S
   +alt0 = U32.from_nat(Fr.Alt(sp, top, bank))
   wake.turn.q(fl, n, top, two, s, vs, s, vs, cs, bank, c, m, pc, acc, Ts.Next(neg, U32.is_lt(a, b), pc, off), io, most, dry,
     hgs, hvs, hsp, htop, hi5, hat, P, +m1 => +ws1 => +lw => +hi1 => cont =>
-      cont(m1)({==})({==})(hi1)(fp(m1)(ws1)(lw)(hp))(
+      cont(m1)({==})(({==}, {==}))(hi1)(fp(m1)(ws1)(lw)(hp))(
         lt.turn.q(fl, neg, a, b, off, e0, m1, two, pc, fp0, alt0, U32.from_nat(sp), acc, fins(m1)(ws1)(lw)(hi1))))
 
 # 3c. Step for Go (Ma.Op.go, op 61)
@@ -518,7 +518,7 @@ def step.go(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd
   +alt0 = U32.from_nat(Fr.Alt(sp, top, bank))
   wake.turn(n, top, two, s, vs, s, vs, cs, bank, c, m, pc, acc, U32.add(pc, off), acc, io, most,
     hgs, hvs, hsp, htop, hi5, hat, m2 => SameSizes(m, m2), +m1 => +ws1 => +lw => hi1 => cont =>
-      cont(m1)({==})({==})(hi1)(same_sizes.low(ws1, m, m1, lw))(
+      cont(m1)({==})(({==}, {==}))(hi1)(same_sizes.low(ws1, m, m1, lw))(
         D.none(61, two, pc, fp0, alt0, U32.from_nat(sp), acc, 0, off, x1, x2, y1, y2, m1, False{}, U32.add(pc, off), fp0, alt0, U32.from_nat(sp), acc, off, x1, x2, fp0, m1,
           fins(m1)(ws1)(lw), Ch.go(two, pc, fp0, alt0, U32.from_nat(sp), acc, 0, off, x1, x2, y1, y2, m1), ({==}, {==}))))
 
@@ -1933,11 +1933,7 @@ def gb.mid.setq(fl: Bool, +n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd
 def gb.same2.resize(fl: Bool, +m5: Mm.Buffers, +sz1: U32, +sz2: U32, +tws: Tr.Tree<Word(Nms.n32())>, +tcs: Tr.Tree<Mm.Cell>,
   +hat5: {Mm.Buffers.at(m5, Gb.buf(fl)) == Some{Mm.Buffer{sz1, tws, tcs}} : Maybe<&2, Mm.Buffer>}) ->
   Bf.SameBuf2(m5, Hs.Resize(m5, Gb.buf(fl), sz2, tws, tcs)):
-  match fl hat5:
-    case False{} _:
-      Hs.same2.resize.other(m5, 1, sz2, tws, tcs, {==})
-    case True{} hat50:
-      Hs.same2.resize.same(m5, sz1, sz2, tws, tcs, hat50)
+  Hs.same2.resize(m5, Gb.buf(fl), sz1, sz2, tws, tcs, hat5)
 
 def gb.buf.lt3(fl: Bool) -> {U32.is_lt(Gb.buf(fl), 3) == True{} : Bool}:
   match fl:
@@ -4682,7 +4678,7 @@ def gift.put(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List<
     Equal.trans(Maybe<&2, U32>, Me.Read(mr, 0, 5), Me.Read(m, 0, 5), Some{0}, Hs.resize.read.other(m, 1, 0, 5, sz2, tws, tcs, {==}), r5),
     holds.resize.other(m, 1, 0, St.At(st), lv, 0, sz2, tws, tcs, {==}, hlt))
   (Bf.trans(3, u, mr, m, Bl.same3.put(mr, 0, St.At(Nms.n17()), U32.from_nat(q2), 0, u, p, {==}), Hs.resize.at.other(m, 1, 3, sz2, tws, tcs, {==})),
-    (Bf.same2.trans(m, mr, u, Hs.same2.resize.other(m, 1, sz2, tws, tcs, {==}), Bf.same2.put(mr, 0, St.At(Nms.n17()), U32.from_nat(q2), 0, u, p, {==})),
+    (Bf.same2.trans(m, mr, u, Hs.same2.resize(m, 1, U32.mul(U32.from_nat(q), 16384), sz2, tws, tcs, hat), Bf.same2.put(mr, 0, St.At(Nms.n17()), U32.from_nat(q2), 0, u, p, {==})),
       (Equal.trans(Maybe<&2, U32>, W.Size(u, 2), W.Size(mr, 2), W.Size(m, 2), W.puts.size(mr, 0, St.At(Nms.n17()), U32.from_nat(q2), 0, u, 2, p), Hs.resize.size.other(m, 1, 2, sz2, tws, tcs, {==})), res)))
 
 def gift.found(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +cap: Nat, +ok: List<&2, Bool>, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool, +t: Nat, +lv: U32, +m: Mm.Buffers, +u: Mm.Buffers, +q: Nat, +q2: Nat, +most: U32, +hw: {Re.Nums.has_host(n) == True{} : Bool}, +hgs: St.Regs(gs), +hdt: Li.Le(1n+Nv.Wds.length(vs), t), +ht_hi: Li.Le(2n+t, top), +hsp: Li.Le(1n+Fr.Depth(cs), Nms.n16()),
@@ -4691,7 +4687,7 @@ def gift.found(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: Lis
     case _ Inl{Tuple{+e, +eq}}:
       %Equal.sym(Mm.Buffers, u, m, e) : Found(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, t, lv, m, _, q2)
       %Equal.sym(Nat, q2, q, eq) : Found(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, t, lv, m, m, _)
-      ({==}, ({==}, ({==}, (hi5, (hlt, hQ)))))
+      ({==}, (({==}, {==}), ({==}, (hi5, (hlt, hQ)))))
     case Tuple{+le, Tuple{_, +lt}} Inr{Tuple{+tws, Tuple{+tcs, Tuple{+hat, +p}}}}:
       gift.put(n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, t, lv, m, u, q, q2, hw, hgs, hdt, ht_hi, hsp, le_p, le, lt, hi5, hlt, tws, tcs, hat, p, gb.inv5.split(False{}, n, top, two, ws, gs, pg, cap, ok, vs, cs, bank, m, hi5))
 

@@ -268,7 +268,7 @@ def step.lt(+ru: Qr.Rule, +neg: Bool, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.
   +alt0 = U32.from_nat(Fr.Alt(sp, top, bank))
   wake.turn(ru, n, top, two, s, vs, s, vs, cs, bank, c, m, pc, acc, Ts.Next(neg, U32.is_lt(a, b), pc, off), acc, io, most,
     hgs, hvs, hsp, htop, hi5, hat, P, +m1 => +ws1 => +lw => +hi1 => cont =>
-      cont(m1)({==})({==})(hi1)(fp(m1)(ws1)(lw)(hp))(
+      cont(m1)({==})(({==}, {==}))(hi1)(fp(m1)(ws1)(lw)(hp))(
         Qo.less(ru, neg, U32.is_lt(a, b), a, 0, b, 0, m1, two, pc, fp0, alt0, U32.from_nat(sp), acc, e0, off,
           fins(m1)(ws1)(lw)(hi1), Ts.lt(a, 0, b, 0, m1, neg, two, pc, fp0, alt0, U32.from_nat(sp), acc, e0, off), ({==}, ({==}, ({==}, ({==}, ({==}, {==}))))))))
 
@@ -289,7 +289,7 @@ def step.lt.q(+ru: Qr.Rule, +fl: Bool, +neg: Bool, +n: Re.Nums, +top: Nat, +two:
   +alt0 = U32.from_nat(Fr.Alt(sp, top, bank))
   wake.turn.q(ru, fl, n, top, two, s, vs, s, vs, cs, bank, c, m, pc, acc, Ts.Next(neg, U32.is_lt(a, b), pc, off), io, most, dry,
     hgs, hvs, hsp, htop, hi5, hat, P, +m1 => +ws1 => +lw => +hi1 => cont =>
-      cont(m1)({==})({==})(hi1)(fp(m1)(ws1)(lw)(hp))(
+      cont(m1)({==})(({==}, {==}))(hi1)(fp(m1)(ws1)(lw)(hp))(
         lt.turn.q(ru, fl, neg, a, b, off, e0, m1, two, pc, fp0, alt0, U32.from_nat(sp), acc, fins(m1)(ws1)(lw)(hi1))))
 
 def step.go(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
@@ -306,7 +306,7 @@ def step.go(+ru: Qr.Rule, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: 
   +alt0 = U32.from_nat(Fr.Alt(sp, top, bank))
   wake.turn(ru, n, top, two, s, vs, s, vs, cs, bank, c, m, pc, acc, U32.add(pc, off), acc, io, most,
     hgs, hvs, hsp, htop, hi5, hat, m2 => Own.SameSizes(m, m2), +m1 => +ws1 => +lw => hi1 => cont =>
-      cont(m1)({==})({==})(hi1)(Own.same_sizes.low(ws1, m, m1, lw))(
+      cont(m1)({==})(({==}, {==}))(hi1)(Own.same_sizes.low(ws1, m, m1, lw))(
         Qr.none(ru, 61, two, pc, fp0, alt0, U32.from_nat(sp), acc, 0, off, x1, x2, y1, y2, m1, False{}, U32.add(pc, off), fp0, alt0, U32.from_nat(sp), acc, off, x1, x2, fp0, m1,
           fins(m1)(ws1)(lw), Ch.go(two, pc, fp0, alt0, U32.from_nat(sp), acc, 0, off, x1, x2, y1, y2, m1), ({==}, {==}), ({==}, {==}))))
 

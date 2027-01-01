@@ -1311,7 +1311,7 @@ def size_most.to.bound(+m: Mm.Buffers, +b: U32, +most: U32,
   +hq_lt : {Nat.is_lt(q, Nu.n65536()) == True{} : Bool} = K.le.lt(q, Nu.n65536(), K.le.trans(1n+q, 1n+U32.to_nat(most), Nu.n65536(), hle_n, K.lt.le(U32.to_nat(most), Nu.n65536(), hmost_n)))
   (q, (hsz_n, (hq_lt, Gr.bound.own(most, Md.plain.host(most, hmost_lt), q, (%Equal.sym(U32, Md.Cap(most), most, Md.plain.cap(most, hmost_lt)) : Li.Le(q, U32.to_nat(_)); hle_n)))))
 
-def flat_zero.of.none(+m: Mm.Buffers, mb: Maybe<&2, Mm.Buffer>, +eb: {Mm.Buffers.at(m, 2) == mb : Maybe<&2, Mm.Buffer>},
+def flat_zero.of.words(+m: Mm.Buffers, mb: Maybe<&2, Mm.Buffer>, +eb: {Mm.Buffers.at(m, 2) == mb : Maybe<&2, Mm.Buffer>},
   e2: {Bf.BufWords(m, 2) == Some{Tr.Tree.none{}} : Maybe<&2, Tr.Tree<Word(Nu.n32())>>}) -> Ce.FlatZero(m, 0n):
   match mb eb e2:
     case None{} eb0 e20:
@@ -1325,6 +1325,12 @@ def flat_zero.of.none(+m: Mm.Buffers, mb: Maybe<&2, Mm.Buffer>, +eb: {Mm.Buffers
       %Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(m, 2), Some{Mm.Buffer{sz, ws, cs}}, eb0) : Ce.BufTreeZero(_, 0n)
       %Equal.sym(Tr.Tree<Word(Nu.n32())>, ws, Tr.Tree.none{}, ews) : Ce.TreeZero(_, Nu.n32(), 0n, 1n, 0n)
       Unit{}
+
+# the start wrote nothing to the buffers 2 and 1
+def flat_zero.of.none(+m: Mm.Buffers, +mb: Maybe<&2, Mm.Buffer>, +eb: {Mm.Buffers.at(m, 2) == mb : Maybe<&2, Mm.Buffer>},
+  e2: K.P2({Bf.BufWords(m, 2) == Some{Tr.Tree.none{}} : Maybe<&2, Tr.Tree<Word(Nu.n32())>>}, {Bf.BufWords(m, 1) == Some{Tr.Tree.none{}} : Maybe<&2, Tr.Tree<Word(Nu.n32())>>})) -> Ce.FlatZero(m, 0n):
+  (a, _) = e2
+  flat_zero.of.words(m, mb, eb, a)
 
 def state_inv.same_mem(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs_r: List<&2, Nt.Wd>, +pg: Nat, +max: Nat,
   +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool, +m: Mm.Buffers, +m2: Mm.Buffers, +most: U32,

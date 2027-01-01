@@ -627,19 +627,6 @@ def load.start(+m: Mm.Buffers, +left: U32, +two: U32,
 def SizeMost(+m: Mm.Buffers, +b: U32, +most: U32) -> Data:
   Sigma<&2, &2, U32, q => K.P2({W.Size(m, b) == Some{U32.mul(q, 16384)} : Maybe<&2, U32>}, {U32.is_le(q, most) == True{} : Bool})>
 
-def same2.resize.pick(is2: Bool, +m5: Mm.Buffers, +b: U32, +szb: U32, +sz2: U32, +tws: Tr.Tree<Word(Nms.n32())>, +tcs: Tr.Tree<Mm.Cell>,
-  +e2: {U32.is_eq(2, b) == is2 : Bool},
-  hat: {Mm.Buffers.at(m5, b) == Some{Mm.Buffer{szb, tws, tcs}} : Maybe<&2, Mm.Buffer>}) ->
-  Bf.SameBuf2(m5, Hs.Resize(m5, b, sz2, tws, tcs)):
-  match is2 e2:
-    case True{} e2t:
-      +eb2 = Q.eq.of(2, b, e2t)
-      %eb2 : Bf.SameBuf2(m5, Hs.Resize(m5, _, sz2, tws, tcs))
-      Hs.same2.resize.same(m5, szb, sz2, tws, tcs,
-        (%Equal.sym(U32, 2, b, eb2) : {Mm.Buffers.at(m5, _) == Some{Mm.Buffer{szb, tws, tcs}} : Maybe<&2, Mm.Buffer>}; hat))
-    case False{} e2f:
-      Hs.same2.resize.other(m5, b, sz2, tws, tcs, e2f)
-
 def size.most.same(+m: Mm.Buffers, +m2: Mm.Buffers, +b: U32, +most: U32,
   e: {W.Size(m2, b) == W.Size(m, b) : Maybe<&2, U32>}, h: SizeMost(m, b, most)) -> SizeMost(m2, b, most):
   (+q, (hsz, hle)) = h
@@ -870,7 +857,7 @@ def boot.grow.fin.go(+c: Md.Cfg, +m: Mm.Buffers, +m5: Mm.Buffers, +m_res: Mm.Buf
       s3_res, Bl.same3.low(ws1, m, m5, l1)))
   +s2_res : Bf.SameBuf2(m5, m_res) =
     (%Equal.sym(Mm.Buffers, m_res, Hs.Resize(m5, b, U32.mul(q2, 16384), tws, tcs), emres) : Bf.SameBuf2(m5, _);
-     same2.resize.pick(U32.is_eq(2, b), m5, b, szb, U32.mul(q2, 16384), tws, tcs, {==}, hat))
+     Hs.same2.resize(m5, b, szb, U32.mul(q2, 16384), tws, tcs, hat))
   +s2_all = Bf.same2.trans(m, m5, m_fin, Bf.same2.low(ws1, m, m5, l1),
     Bf.same2.trans(m5, m_res, m_fin, s2_res, Bf.same2.low(ws_post, m_res, m_fin, l_post)))
   +hsz0_r : {W.Size(m_res, 0) == Some{Bool.pick(U32, U32.is_eq(0, b), U32.mul(q2, 16384), sz0)} : Maybe<&2, U32>} =
@@ -1828,7 +1815,7 @@ def regs.fill.cps(-R: Type, todo: List<&2, Nt.Wd>, +done: List<&2, Nt.Wd>, +r: C
     case Nil{} _ _ hbl0 g0:
       +ep = Equal.sym(U32, U32.add(pc, 0), pc, H.u32.add.zero(pc))
       +ek = Equal.sym(U32, U32.add(kc, 0), kc, H.u32.add.zero(kc))
-      g0(0n)(m)({==})({==})({==})({==})({==})(hcalm)(hroom)(
+      g0(0n)(m)({==})({==})(({==}, {==}))({==})({==})(hcalm)(hroom)(
         %Equal.sym(List<&2, Nt.Wd>, List.append(&2, Nt.Wd, done, Nil{}), done, K.app.nil(Nt.Wd, done)) : St.Words(_, n, m, 0, 8n); hdone
       )(hcnt1)(hcnt2)(r5)(
         %ep : Bl.Block(Out.xs(r), n, m, _, U32.add(kc, 0)); %ek : Bl.Block(Out.xs(r), n, m, pc, _); hbl0

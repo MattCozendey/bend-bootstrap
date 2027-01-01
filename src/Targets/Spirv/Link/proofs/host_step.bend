@@ -567,19 +567,22 @@ def resize.at.other(m: Mm.Buffers, +b: U32, +c: U32, +sz: U32, +ws: Tr.Tree<Word
   {Mm.Buffers.at(Resize(m, b, sz, ws, cs), c) == Mm.Buffers.at(m, c) : Maybe<&2, Mm.Buffer>}:
   W.with.other(m, b, Mm.Buffer{sz, ws, cs}, c, hne)
 
-def same2.resize.other(+m: Mm.Buffers, +b: U32, +sz: U32, +tws: Tr.Tree<Word(Nu.n32())>, +tcs: Tr.Tree<Mm.Cell>,
-  +hne: {U32.is_eq(2, b) == False{} : Bool}) -> Bf.SameBuf2(m, Resize(m, b, sz, tws, tcs)):
-  Bf.same2.of.at(m, Resize(m, b, sz, tws, tcs), resize.at.other(m, b, 2, sz, tws, tcs, hne))
+def words.resize(b2: Bool, +m: Mm.Buffers, +b: U32, +sz1: U32, +sz2: U32, +tws: Tr.Tree<Word(Nu.n32())>, +tcs: Tr.Tree<Mm.Cell>, +k: U32, +e: {U32.is_eq(k, b) == b2 : Bool},
+  +hat: {Mm.Buffers.at(m, b) == Some{Mm.Buffer{sz1, tws, tcs}} : Maybe<&2, Mm.Buffer>}) -> Bf.SameWords(m, Resize(m, b, sz2, tws, tcs), k):
+  match b2 e:
+    case True{} +e1:
+      %Equal.sym(U32, k, b, Q.eq.of(k, b, e1)) : Bf.SameWords(m, Resize(m, b, sz2, tws, tcs), _)
+      %Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(Resize(m, b, sz2, tws, tcs), b), Some{Mm.Buffer{sz2, tws, tcs}}, resize.at.same(m, b, sz2, tws, tcs)) :
+        {Maybe.map(&2, Mm.Buffer, Tr.Tree<Word(Nu.n32())>, buf => Bf.Buf.words(buf), _) == Bf.BufWords(m, b) : Maybe<&2, Tr.Tree<Word(Nu.n32())>>}
+      %Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(m, b), Some{Mm.Buffer{sz1, tws, tcs}}, hat) :
+        {Some{tws} == Maybe.map(&2, Mm.Buffer, Tr.Tree<Word(Nu.n32())>, buf => Bf.Buf.words(buf), _) : Maybe<&2, Tr.Tree<Word(Nu.n32())>>}
+      {==}
+    case False{} +e0:
+      Bf.words.of.at(m, Resize(m, b, sz2, tws, tcs), k, resize.at.other(m, b, k, sz2, tws, tcs, e0))
 
-def same2.resize.same(+m: Mm.Buffers, +sz1: U32, +sz2: U32, +tws: Tr.Tree<Word(Nu.n32())>, +tcs: Tr.Tree<Mm.Cell>,
-  +hat: {Mm.Buffers.at(m, 2) == Some{Mm.Buffer{sz1, tws, tcs}} : Maybe<&2, Mm.Buffer>}) ->
-  Bf.SameBuf2(m, Resize(m, 2, sz2, tws, tcs)):
-  %Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(Resize(m, 2, sz2, tws, tcs), 2), Some{Mm.Buffer{sz2, tws, tcs}},
-    resize.at.same(m, 2, sz2, tws, tcs)) :
-    {Maybe.map(&2, Mm.Buffer, Tr.Tree<Word(Nu.n32())>, buf => Bf.Buf.words(buf), _) == Bf.BufWords(m, 2) : Maybe<&2, Tr.Tree<Word(Nu.n32())>>}
-  %Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(m, 2), Some{Mm.Buffer{sz1, tws, tcs}}, hat) :
-    {Some{tws} == Maybe.map(&2, Mm.Buffer, Tr.Tree<Word(Nu.n32())>, buf => Bf.Buf.words(buf), _) : Maybe<&2, Tr.Tree<Word(Nu.n32())>>}
-  {==}
+def same2.resize(+m: Mm.Buffers, +b: U32, +sz1: U32, +sz2: U32, +tws: Tr.Tree<Word(Nu.n32())>, +tcs: Tr.Tree<Mm.Cell>,
+  +hat: {Mm.Buffers.at(m, b) == Some{Mm.Buffer{sz1, tws, tcs}} : Maybe<&2, Mm.Buffer>}) -> Bf.SameBuf2(m, Resize(m, b, sz2, tws, tcs)):
+  (words.resize(U32.is_eq(2, b), m, b, sz1, sz2, tws, tcs, 2, {==}, hat), words.resize(U32.is_eq(1, b), m, b, sz1, sz2, tws, tcs, 1, {==}, hat))
 
 def resize.read.other(+m: Mm.Buffers, +b: U32, +c: U32, +j: U32, +sz: U32, +ws: Tr.Tree<Word(Nu.n32())>, +cs: Tr.Tree<Mm.Cell>,
   hne: {U32.is_eq(c, b) == False{} : Bool}) ->
