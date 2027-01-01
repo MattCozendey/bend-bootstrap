@@ -1173,7 +1173,7 @@ def Lane.comes.far(+i: Maybe<&2, Far>, g: Prog, +l: Nat, +own: Maybe<&2, S.Own>,
   match g:
     case Prog{_, +n, +y, +top, +two, +ms}:
       Gc.And(Gc.And({l == 0n : Nat}, Gc.And({own == None{} : Maybe<&2, S.Own>}, {es == Nil{} : List<&2, S.Entry>})), Hp.Ex(S.Cpu, x => Hp.Ex(Mm.Buffers, u => Hp.Ex(Nat, j => Hp.Ex(Nt.Wd, k => Asked(i, l, Far.to{j},
-        Gc.And(Gc.And(S.Cpu.stands(x, v), Gc.And(Loads.same(S.Cells.mem(cs), u, v, two), Gc.And(Scan.same(u, v, two), Gc.And(S.Control.is(u, 0, 0), Gc.And(Hp.Ex(U32, m => Gc.And(S.Link.is(v, two, G.At.mode(), m), {U32.is_eq(m, G.Mode.many()) == False{} : Bool})), Silent(v, two)))))), Gc.And(Gc.And(Calls.in(u, two), Loads.way(j, n, ms, top, two, c, k, x, u, cs, s)),
+        Gc.And(Gc.And(S.Cpu.stands(x, v), Gc.And(Loads.same(S.Cells.mem(cs), u, v, two), Gc.And(Scan.same(u, v, two), Gc.And(S.Control.is(u, 0, 0), Gc.And(Hp.Ex(U32, m => Gc.And(S.Link.is(v, two, G.At.mode(), m), {Se.Cap.of(m) == 24n : Nat})), Silent(v, two)))))), Gc.And(Gc.And(Calls.in(u, two), Loads.way(j, n, ms, top, two, c, k, x, u, cs, s)),
           Gc.And(Room.keeps(S.Cells.mem(cs), s, 24n), Task.words(None{}, c, k, Nil{}, Nil{}, Nil{}, v, two, cs, s))))))))))
 
 def Lane.comes(g: Prog, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +cs: S.Cells, +s: S.Space, +v: Mm.Buffers) -> Data:
