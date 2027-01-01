@@ -51,8 +51,6 @@ import ./lanes_lists.bend as Ll
 import ./lanes_left_watch.bend as Lf
 import ./lanes_follow_hat.bend as Fh
 import ../../../../Shared/proofs/numop.bend as No
-import ../../../../Shared/proofs/nat.bend as Na
-import ./lanes_grow_walk.bend as Wk
 
 def MB() -> Data:
   Maybe<&2, Mm.Buffer>

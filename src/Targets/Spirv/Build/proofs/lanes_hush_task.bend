@@ -1,7 +1,7 @@
-# The clauses of the state that say something of one task, when the end of a lane changed only its words
-# =======================================================================================================
+# The clauses of the state that say something of one task, when the clock of a lane is written
+# ============================================================================================
 #
-# As lanes_still_lane.bend, for the tasks: what a lane does that has one. l: the lane that ends; r: whether the next dispatch reads the bank 1; bs, cs: the buffers before and after.
+# As lanes_hush_lane.bend, for the tasks: what a lane does that has one. l: the lane that writes; r: whether the next dispatch reads the bank 1; bs, cs: the buffers before and after.
 
 import Base
 import ../../../../Shared/proofs/kit.bend as K
@@ -216,7 +216,7 @@ def Comes(+bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms
           Gc.And(N.Room.keeps(S.Cells.mem(cs), s, 24n), N.Task.words(None{}, c, k, Nil{}, Nil{}, Nil{}, v, two, cs, s))))
 
 def Gathers(+bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: L.Entries(), +cs: S.Cells, +s: S.Space, +x0: S.Cpu, +x: S.Cpu, +z: S.Cpu, +u: Mm.Buffers, +w: Mm.Buffers, +m: List<&2, Nt.Wd>, +ks: List<&2, Gc.Spot>, +j: Nat, +k: Nt.Wd, +last: Bool, +v: Mm.Buffers) -> Data:
-  Gc.And(Gc.And(N.Calls.in(u, two), Gc.And(N.Call.at(n, ms, top, 0n, c, k, x0, u, Se.Cells.seen(cs, m, ks), s), N.Gathers.at(n, top, c, x0, x, u))), Gc.And(N.Steps.on(j, two, x, u, z, w, last), Gc.And(Gc.And(S.Cpu.stands(z, v), Gc.And(N.Status.now(0n, two, w, v), N.Unread(last, w, v))),
+  Gc.And(Gc.And(N.Calls.in(u, two), Gc.And(N.Call.at(n, ms, top, 0n, c, k, x0, u, Se.Cells.seen(cs, m, ks), s), N.Gathers.at(n, top, c, x0, x, u))), Gc.And(N.Collects.on(j, two, x, u, z, w, last), Gc.And(Gc.And(S.Cpu.stands(z, v), Gc.And(N.Status.now(0n, two, w, v), N.Unread(last, w, v))),
           Hp.Ex(List<&2, S.Noted>, xs => Gc.And(N.Noted.fine(xs, c, N.Entries.deep(es, 0n)), Gc.And(Gc.And(Se.Lane.held(0n, y, ks, cs, s, m, w, v, two), N.Scan.same(w, v, two)), N.Task.words(None{}, c, k, es, xs, Nil{}, v, two, Se.Cells.seen(cs, m, ks), s)))))))
 
 def goes.in(+bs: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: L.Entries(), +cs: S.Cells, +s: S.Space, +x: S.Cpu, +z: S.Cpu, +u: Mm.Buffers, +w: Mm.Buffers, +m: List<&2, Nt.Wd>, +ks: List<&2, Gc.Spot>, +j: Nat, +hs: N.Halfs(), +k: Nt.Wd, +last: Bool, +b: Bool, +r: Bool, +v: Mm.Buffers, +d: Mm.Buffers, +q: Q.Sim(b, r, two, v, d), an: Gc.Alt(Reads(v, d), {last == False{} : Bool}), ow: Own(l, two, v, d), h: Goes(bs, n, y, top, two, ms, l, own, c, es, cs, s, x, z, u, w, m, ks, j, hs, k, last, v)) -> Goes(bs, n, y, top, two, ms, l, own, c, es, cs, s, x, z, u, w, m, ks, j, hs, k, last, d):
