@@ -749,6 +749,13 @@ W11 Ca.Next.law of lanes_solo_call.bend (open), by the walk behind a call (Walk,
  W14 Code.there of lanes_boots.bend (in the premises of Boots.law, of Ca.Next.law and of Behind.law): ONE MORE FACT of the program in buffer 3: its word 4 is two, the words of two frames (Me.Read(bs, 3, 4) == Some{Gr.U(two)}).
     Why  Given of lanes_turns.bend (Buffers.fit) asks for it at each call, and nothing said it for the module of one lane. In the module of many M.Fits said it.
     Who gives it: lanes_x2_code.bend proves it for each linked program (made of lanes_x2_word.bend). No new open premise.
+ W16 The rule of what a turn of the machine may touch: Touches.may of may_loose.bend, may.bend, may_answer.bend, may_pages.bend, may_arrays.bend and may_counted.bend (src/Targets/Spirv/Machine/proofs). MORE IS SAID of each turn of a function. The program did not change.
+    old  a turn writes none of the words 1, 2 and 46 to 49 of control, and none behind the frames
+    new  nor the words 6 to 10 (the variables of the machine between two dispatches: only the end of a dispatch writes them), nor 52 and 53 (Wait.wide of group.bend). It reads none of 52 and 53 either.
+    Why  Turns of Ca.Next.law (Blind and Wide) says it of each turn behind a call, and nothing gave it.
+    Exception  The start of the program (Boot.out of Build/group.bend) writes 52 and 53 once, so the rule was false for that turn. It has a rule of its own, may_start.bend: as may.bend, and these two words may be written. Turn.may of host/sure.bend allows it beside the others, and
+         the touches of a turn that is allowed there are in may_wide.bend. The guard of the steps with a rule (Owns of host/rule.bend) asks for may_loose.bend, without the exception: so it says more too.
+    Proof of the code  valid.bend: no code of a function names the register 18 (Reg.is_lane), and host/behind.bend: the end of a dispatch writes only at fixed places below 128.
 
 O. LEMMAS THAT DO NOT HOLD AT A MARK (rt 11 and rt 12, the scan and the slide). No main law and nothing in frozen/ changed, and the program did not change.
  O1 kept and kept.if of src/Compiler/Runtime/proofs/own_kept.bend. Before: the checked run is not wrong. Now: the checked run is not Bad, so it is not wrong and has not too few steps.

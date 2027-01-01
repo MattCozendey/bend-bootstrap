@@ -123,7 +123,7 @@ def code(+c: Sh.Code, +vs: List<&2, U32>, +m: Mm.Buffers, +s: Me.St, +two: Nat, 
 # What a turn may touch, the first lane may
 # -----------------------------------------
 
-def common(j: Nat, h: Yes(Bool.not(Ls.Among([1, 46, 47, 48, 49, 2], Gr.U(j))))) -> Yes(Bool.not(C.Common(j))):
+def common(j: Nat, h: Yes(Bool.not(Ls.Among([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53], Gr.U(j))))) -> Yes(Bool.not(C.Common(j))):
   match j:
     case 0n:
       {==}
@@ -135,9 +135,9 @@ def common(j: Nat, h: Yes(Bool.not(Ls.Among([1, 46, 47, 48, 49, 2], Gr.U(j))))) 
       {==}
 
 def loose.write(+two: Nat, +i: U32, +f: Tr2.Fits(two), +h: Yes(Ls.Writes(Gr.U(two), i))) -> Yes(Fm.Word.may(True{}, two, U32.to_nat(i))):
-  +a = {Tr2.under(two, i, f, K.and.r(Bool.not(Ls.Among([1, 46, 47, 48, 49, 2], i)), Ls.Under(Gr.U(two), i), h)) : Yes(Nat.is_le(1n+U32.to_nat(i), Co.Rel(two)))}
+  +a = {Tr2.under(two, i, f, K.and.r(Bool.not(Ls.Among([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53], i)), Ls.Under(Gr.U(two), i), h)) : Yes(Nat.is_le(1n+U32.to_nat(i), Co.Rel(two)))}
   Bo.or.l(Nat.is_lt(U32.to_nat(i), Co.Rel(two)) && Bool.not(C.Common(U32.to_nat(i))), Nat.is_le(Co.Rel(two), U32.to_nat(i)) && Fm.Link.free(Nat.sub(U32.to_nat(i), Co.Rel(two))),
-    K.and.i(Nat.is_lt(U32.to_nat(i), Co.Rel(two)), Bool.not(C.Common(U32.to_nat(i))), K.le.lt(U32.to_nat(i), Co.Rel(two), a), common(U32.to_nat(i), (%Equal.sym(U32, Gr.U(U32.to_nat(i)), i, Ar.as.nat(i)) : Yes(Bool.not(Ls.Among([1, 46, 47, 48, 49, 2], _))); K.and.l(Bool.not(Ls.Among([1, 46, 47, 48, 49, 2], i)), Ls.Under(Gr.U(two), i), h)))))
+    K.and.i(Nat.is_lt(U32.to_nat(i), Co.Rel(two)), Bool.not(C.Common(U32.to_nat(i))), K.le.lt(U32.to_nat(i), Co.Rel(two), a), common(U32.to_nat(i), (%Equal.sym(U32, Gr.U(U32.to_nat(i)), i, Ar.as.nat(i)) : Yes(Bool.not(Ls.Among([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53], _))); K.and.l(Bool.not(Ls.Among([1, 46, 47, 48, 49, 2, 6, 7, 8, 9, 10, 52, 53], i)), Ls.Under(Gr.U(two), i), h)))))
 
 def loose.read(+two: Nat, +i: U32, +f: Tr2.Fits(two), +h: Yes(Ls.Reads.in(Gr.U(two), i))) -> Yes(Fm.Word.may(False{}, two, U32.to_nat(i))):
   K.le.lt(U32.to_nat(i), Nat.add(Co.Rel(two), 128n), K.le.trans(1n+U32.to_nat(i), Co.Rel(two), Nat.add(Co.Rel(two), 128n), Tr2.under(two, i, f, K.and.r(Ls.Reads(i), Ls.Under(Gr.U(two), i), h)), K.le.add(Co.Rel(two), 128n)))
