@@ -15,6 +15,7 @@ import ../../Shader/proofs/meaning.bend as Me
 import ../group.bend as G
 import ../impl.bend as Ma
 import ./slice.bend as Sc
+import ./turn_same.bend as Ts
 
 def Us() -> Data:
   List<&2, U32>
@@ -329,3 +330,105 @@ def turn.good() -> Yes(Good(After(G.Group.turn(), Away()))):
 
 def learn.good() -> Yes(Good(After(G.Learn.pass(), Away()))):
   {==}
+
+# nothing is known
+def Any() -> Kinds:
+  Kinds{True{}, False{}, False{}, False{}}
+
+# in each case the stage is another one
+def Firm(s: Kinds) -> Bool:
+  match s:
+    case Kinds{ff, ft, _, _}:
+      Bool.and(Bool.not(ff), Bool.not(ft))
+
+def firm(s: Kinds, +n: U32, +vs: Us(), +g: Yes(Firm(s)), h: In(s, vs)) -> Begun(n, vs):
+  match s h:
+    case Kinds{+ff, +ft, _, _} Tuple{+st, Tuple{+ch, Tuple{+hs, Tuple{+hc, Inl{+a}}}}}:
+      K.ff(Begun(n, vs), (%a : Yes(Bool.not(_)); K.and.l(Bool.not(ff), Bool.not(ft), g)))
+    case Kinds{+ff, +ft, _, _} Tuple{+st, Tuple{+ch, Tuple{+hs, Tuple{+hc, Inr{Inl{Tuple{+a, _}}}}}}}:
+      K.ff(Begun(n, vs), (%a : Yes(Bool.not(_)); K.and.r(Bool.not(ff), Bool.not(ft), g)))
+    case Kinds{_, _, _, _} Tuple{+st, Tuple{+ch, Tuple{+hs, Tuple{+hc, Inr{Inr{Inl{Tuple{_, +o}}}}}}}}:
+      (st, (ch, (hs, (hc, Inl{o}))))
+    case Kinds{_, _, _, _} Tuple{+st, Tuple{+ch, Tuple{+hs, Tuple{+hc, Inr{Inr{Inr{Tuple{_, Tuple{+o, _}}}}}}}}}:
+      (st, (ch, (hs, (hc, Inl{o}))))
+
+def Moves() -> Sh.Code:
+  G.Each(~(i => G.When(Ma.Lt(Ma.Add(G.V(G.CH()), G.K(i)), G.Park.frames()), Sh.Code.if{Ma.Eq(G.V(G.Stage()), G.K(10)), Ma.Put(1, G.Park.word(i), Sh.Exp.at{0, G.Park.local(i)}, Ma.End()), Ma.Put(0, G.Park.local(i), Sh.Exp.at{1, G.Park.word(i)}, Ma.End()), Ma.End()})), 8n, 0)
+
+# the code behind the if, when its test is not 0, and where it ends else
+def Arm(c: Sh.Code) -> Sh.Code:
+  match c:
+    case Sh.Code.if{_, a, _, _}:
+      a
+    case Sh.Code.set{_, _, d}:
+      Arm(d)
+    case _:
+      Ma.End()
+
+def Rest(c: Sh.Code) -> Sh.Code:
+  match c:
+    case Sh.Code.if{_, _, _, d}:
+      d
+    case _:
+      Ma.End()
+
+def Home() -> Sh.Code:
+  Arm(Rest(G.Park.pass()))
+
+def park.is() -> {G.Park.pass() == G.Seq(Moves(), Ma.Let(G.CH(), Ma.Add(G.V(G.CH()), G.K(8)), G.When(Ma.Ge(G.V(G.CH()), G.Park.frames()), Home()))) : Sh.Code}:
+  {==}
+
+def home.firm() -> Yes(Firm(After(Home(), Any()))):
+  {==}
+
+# the test, and what it leaves
+def Test(+ws: Us(), +v: Mm.Buffers) -> Mu():
+  Me.Exp.eval(Ma.Ge(G.V(G.CH()), G.Park.frames()), 0, ws, v)
+
+def test.is(+ws: Us(), +v: Mm.Buffers, +ch: U32, +t: U32, +n: U32, +hc: {Me.At(U32, ws, G.CH(), 0) == Some{ch} : Mu()}, +ht: {Me.At(U32, ws, Ma.Two(), 0) == Some{t} : Mu()}, +en: {Me.Bin.eval(Sh.Bin.shl{}, t, 1) == Some{n} : Mu()}) -> {Test(ws, v) == Some{Me.Bit(U32.is_ge(ch, n))} : Mu()}:
+  %Equal.sym(Mu(), Me.At(U32, ws, G.CH(), 0), Some{ch}, hc) : {Maybe.bind(&2, U32, U32, _, +x => Maybe.bind(&2, U32, U32, Maybe.bind(&2, U32, U32, Me.At(U32, ws, Ma.Two(), 0), +y => Me.Bin.eval(Sh.Bin.shl{}, y, 1)), y => Me.Bin.eval(Sh.Bin.ge{}, x, y))) == Some{Me.Bit(U32.is_ge(ch, n))} : Mu()}
+  %Equal.sym(Mu(), Me.At(U32, ws, Ma.Two(), 0), Some{t}, ht) : {Maybe.bind(&2, U32, U32, Maybe.bind(&2, U32, U32, _, +y => Me.Bin.eval(Sh.Bin.shl{}, y, 1)), y => Me.Bin.eval(Sh.Bin.ge{}, ch, y)) == Some{Me.Bit(U32.is_ge(ch, n))} : Mu()}
+  %Equal.sym(Mu(), Me.Bin.eval(Sh.Bin.shl{}, t, 1), Some{n}, en) : {Maybe.bind(&2, U32, U32, _, y => Me.Bin.eval(Sh.Bin.ge{}, ch, y)) == Some{Me.Bit(U32.is_ge(ch, n))} : Mu()}
+  {==}
+
+def less.cmp(c: Cmp, h: {Cmp.is_ge(c) == False{} : Bool}) -> Yes(Cmp.is_lt(c)):
+  match c:
+    case LT{}:
+      {==}
+    case EQ{}:
+      K.ft(Yes(Cmp.is_lt(EQ{})), h)
+    case GT{}:
+      K.ft(Yes(Cmp.is_lt(GT{})), h)
+
+def less.of(+ch: U32, +n: U32, +h: {U32.is_ge(ch, n) == False{} : Bool}) -> Yes(U32.is_lt(ch, n)):
+  less.cmp(U32.cmp(ch, n), h)
+
+def in.any(+vs: Us(), +st: U32, +ch: U32, +hs: {Me.At(U32, vs, G.Stage(), 0) == Some{st} : Mu()}, +hc: {Me.At(U32, vs, G.CH(), 0) == Some{ch} : Mu()}) -> In(Any(), vs):
+  (st, (ch, (hs, (hc, Inl{{==}}))))
+
+def on.by(b: Bool, +ws: Us(), +u: Mm.Buffers, +x: Me.St, +st: U32, +ch: U32, +n: U32, +hs: {Me.At(U32, ws, G.Stage(), 0) == Some{st} : Mu()}, +hc: {Me.At(U32, ws, G.CH(), 0) == Some{ch} : Mu()}, +q: {U32.is_ge(ch, n) == b : Bool}, +run: {Me.St.then(Bool.pick(End(), U32.is_ne(Me.Bit(b), 0), Me.Code.run(Home(), 0, 0, 0, ws, u), Some{Me.St{ws, u}}), ws => cs => Some{Me.St{ws, cs}}) == Some{x} : End()}) -> Begun(n, St.vs(x)):
+  match b:
+    case True{}:
+      C.ran(Begun(n, St.vs(x)), Me.Code.run(Home(), 0, 0, 0, ws, u), ws => cs => Some{Me.St{ws, cs}}, x, run, +xs => +w => +p => +e =>
+        %K.some.inj(Me.St, Me.St{xs, w}, x, e) : Begun(n, St.vs(_))
+        firm(After(Home(), Any()), n, xs, home.firm(), after(Home(), Any(), 0, 0, ws, u, Me.St{xs, w}, p, in.any(ws, st, ch, hs, hc))))
+    case False{}:
+      %K.some.inj(Me.St, Me.St{ws, u}, x, run) : Begun(n, St.vs(_))
+      (st, (ch, (hs, (hc, Inr{Inr{less.of(ch, n, q)}}))))
+
+def more(+ws: Us(), +u: Mm.Buffers, +x: Me.St, +st: U32, +c0: U32, +y: U32, +t: U32, +n: U32, +hs: {Me.At(U32, ws, G.Stage(), 0) == Some{st} : Mu()}, +hc: {Me.At(U32, ws, G.CH(), 0) == Some{c0} : Mu()}, +ht: {Me.At(U32, ws, Ma.Two(), 0) == Some{t} : Mu()}, +en: {Me.Bin.eval(Sh.Bin.shl{}, t, 1) == Some{n} : Mu()},
+  +run: {Me.Code.run(G.When(Ma.Ge(G.V(G.CH()), G.Park.frames()), Home()), 0, 0, 0, Me.With(U32, ws, G.CH(), 0, y), u) == Some{x} : End()}) -> Begun(n, St.vs(x)):
+  +xs = {Me.With(U32, ws, G.CH(), 0, y) : Us()}
+  +h1 = {Equal.trans(Mu(), Me.At(U32, xs, G.Stage(), 0), Me.At(U32, ws, G.Stage(), 0), Some{st}, Sc.with.other(ws, G.CH(), 0, y, G.Stage(), {==}), hs) : {Me.At(U32, xs, G.Stage(), 0) == Some{st} : Mu()}}
+  +h2 = {with.same(ws, G.CH(), 0, y, c0, hc) : {Me.At(U32, xs, G.CH(), 0) == Some{y} : Mu()}}
+  +h3 = {Equal.trans(Mu(), Me.At(U32, xs, Ma.Two(), 0), Me.At(U32, ws, Ma.Two(), 0), Some{t}, Sc.with.other(ws, G.CH(), 0, y, Ma.Two(), {==}), ht) : {Me.At(U32, xs, Ma.Two(), 0) == Some{t} : Mu()}}
+  on.by(U32.is_ge(y, n), xs, u, x, st, y, n, h1, h2, {==}, (%test.is(xs, u, y, t, n, h2, h3, en) : {Maybe.bind(&2, U32, Me.St, _, +z => Me.St.then(Bool.pick(End(), U32.is_ne(z, 0), Me.Code.run(Home(), 0, 0, 0, xs, u), Some{Me.St{xs, u}}), ws => cs => Some{Me.St{ws, cs}})) == Some{x} : End()}; run))
+
+def kept(+i: U32, +y: U32, +vs: Us(), +v: Mm.Buffers, +ws: Us(), +u: Mm.Buffers, +o: Yes(Ts.Code.keeps(Moves(), i)), +p: {Me.Code.run(Moves(), 0, 0, 0, vs, v) == Some{Me.St{ws, u}} : End()}, +h: {Me.At(U32, vs, i, 0) == Some{y} : Mu()}) -> {Me.At(U32, ws, i, 0) == Some{y} : Mu()}:
+  Equal.trans(Mu(), Me.At(U32, ws, i, 0), Me.At(U32, vs, i, 0), Some{y}, Ts.stays(Moves(), 0, 0, i, vs, v, Me.St{ws, u}, o, p), h)
+
+# LEMMA. After a pass of a walk to the parked place or back from it
+def park(+vs: Us(), +v: Mm.Buffers, +x: Me.St, +st: U32, +ch: U32, +t: U32, +n: U32, +hs: {Me.At(U32, vs, G.Stage(), 0) == Some{st} : Mu()}, +hc: {Me.At(U32, vs, G.CH(), 0) == Some{ch} : Mu()}, +ht: {Me.At(U32, vs, Ma.Two(), 0) == Some{t} : Mu()}, +en: {Me.Bin.eval(Sh.Bin.shl{}, t, 1) == Some{n} : Mu()}, +run: {Me.Code.run(G.Park.pass(), 0, 0, 0, vs, v) == Some{x} : End()}) -> Begun(n, St.vs(x)):
+  C.ran(Begun(n, St.vs(x)), Me.Code.run(Moves(), 0, 0, 0, vs, v), ws => cs => Me.Code.run(Ma.Let(G.CH(), Ma.Add(G.V(G.CH()), G.K(8)), G.When(Ma.Ge(G.V(G.CH()), G.Park.frames()), Home())), 0, 0, 0, ws, cs), x, run, +ws => +u => +p => +r =>
+    X.given(U32, Me.St, Begun(n, St.vs(x)), Me.Exp.eval(Ma.Add(G.V(G.CH()), G.K(8)), 0, ws, u), y => Me.Code.run(G.When(Ma.Ge(G.V(G.CH()), G.Park.frames()), Home()), 0, 0, 0, Me.With(U32, ws, G.CH(), 0, y), u), x, r, +y => +e => +r2 =>
+      more(ws, u, x, st, ch, y, t, n, kept(G.Stage(), st, vs, v, ws, u, {==}, p, hs), kept(G.CH(), ch, vs, v, ws, u, {==}, p, hc), kept(Ma.Two(), t, vs, v, ws, u, {==}, p, ht), en, r2)))
