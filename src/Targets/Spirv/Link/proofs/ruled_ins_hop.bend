@@ -1702,19 +1702,19 @@ def back.call(+nr: Ck.Rule, +hp: Nat, +p: Nat, +u: Nat, +es: List<&2, Nt.Exp>, +
       (Nil{}, Inr{Inl{(Is.open_all_true.nil(I.Env.most(ev), I.Mch.gs(mc)),
         Equal.trans(Nt.Res, HopRun(nr, 1n+p, Nt.Ins.call{u, es, d_ins}, vs, st, ev, Nil{}), Nt.Res.then(Iq.CallRun(nr, p, u, body_f, ws_args, st, ev, Nil{}), w => s2 => Hoc.run(nr, 1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, I.Env.fs(ev))), Nt.Res.more{}, erun(Nil{}),
           Equal.cong(Nt.Res, Nt.Res, z => Nt.Res.then(z, w => s2 => Hoc.run(nr, 1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, I.Env.fs(ev))), Iq.CallRun(nr, p, u, body_f, ws_args, st, ev, Nil{}), Nt.Res.more{}, e)))}})
-    case Inr{Inr{Tuple{+w_out, Tuple{+ws2, Tuple{+gs_r2, Tuple{+pg2, Tuple{+k2, Tuple{+m2, Tuple{Tuple{+hk2, Tuple{+s3_2, Tuple{hsi2, at2}}}, er}}}}}}}}}:
+    case Inr{Inr{Tuple{+w_out, Tuple{+ws2, Tuple{+gs_r2, Tuple{+pg2, Tuple{+k2, Tuple{+m2, Tuple{+gs2, Tuple{Tuple{Tuple{+hk2, +kg}, Tuple{+s3_2, Tuple{hsi2, at2}}}, er}}}}}}}}}}:
       +st2 : I.St = I.St{ws2, gs_r2, pg2}
       +k12 = Nat.add(k1, k2)
       +bd = Iq.InsBound(hp, 1n+p, d_ins, I.Env.fs(ev))
-      sub_d = go_d(w_out)(st2)(k1)(k2)(m2)(pc_c)(kc_a)(I.Mch.gs(mc))(Kq.then(I.Mch.m(mc), m1, m2, s3_2, s3_1))(
+      sub_d = go_d(w_out)(st2)(k1)(k2)(m2)(pc_c)(kc_a)(gs2)(Kq.then(I.Mch.m(mc), m1, m2, s3_2, s3_1))(
         I.post.snoc(ev, d_ins, r, vs, w_out, m2, U32.add(pc_c, 4), kc_a, hvs1, ht, hiw, Kq.block(Ex.Out.xs(Cd.Ins.code(d_ins, 1n+Nv.Wds.length(vs), r)), I.Env.n(ev), m1, m2, U32.add(pc_c, 4), kc_a, s3_2, hb)))(hsi2)(at2)
-      sub_d2 : ExecOut(nr, bd, 1n+p, ev, cl, d_ins, Nt.Wds.snoc(vs, w_out), st2, Iq.Mch.step0(nr, mc, ev, k12, m2)) =
+      sub_d2 : ExecOut(nr, bd, 1n+p, ev, cl, d_ins, Nt.Wds.snoc(vs, w_out), st2, Iq.Mch.step(nr, mc, ev, k12, m2, gs2)) =
         (%Equal.sym(Md.Cfg, Sure.Steps(Iq.Host(nr), k12, I.Mch.cfg(mc), I.Env.most(ev)), Sure.Steps(Iq.Host(nr), k2, Sure.Steps(Iq.Host(nr), k1, I.Mch.cfg(mc), I.Env.most(ev)), I.Env.most(ev)), Hsq.steps.add(Iq.Host(nr), k1, k2, I.Mch.cfg(mc), I.Env.most(ev))) :
-          ExecOut(nr, bd, 1n+p, ev, cl, d_ins, Nt.Wds.snoc(vs, w_out), st2, I.Mch{_, m2, I.Mch.gs(mc)}); sub_d)
-      out.lift(nr, Nat.add(Ct.Exps.budget(es), Iq.CalBound(hp, p, I.Env.fs(ev))), bd, Iq.InsBound(hp, 1n+p, Nt.Ins.call{u, es, d_ins}, I.Env.fs(ev)), 1n+p, 1n+p, ev, cl, Nt.Ins.call{u, es, d_ins}, d_ins, vs, Nt.Wds.snoc(vs, w_out), st, st2, mc, k12, m2,
+          ExecOut(nr, bd, 1n+p, ev, cl, d_ins, Nt.Wds.snoc(vs, w_out), st2, I.Mch{_, m2, gs2}); sub_d)
+      out.lift_ex(nr, Nat.add(Ct.Exps.budget(es), Iq.CalBound(hp, p, I.Env.fs(ev))), bd, Iq.InsBound(hp, 1n+p, Nt.Ins.call{u, es, d_ins}, I.Env.fs(ev)), 1n+p, 1n+p, ev, cl, Nt.Ins.call{u, es, d_ins}, d_ins, vs, Nt.Wds.snoc(vs, w_out), st, st2, mc, k12, m2, gs2, Nil{},
         Li.le([Ct.Exps.budget(es), Iq.CalBound(hp, p, I.Env.fs(ev)), bd], [], Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, Li.E.v{2n}}, Li.E.a{Li.E.a{Li.E.v{0n}, Li.E.k{2n}}, Li.E.a{Li.E.v{1n}, Li.E.v{2n}}}, Unit{}, {==}),
         Ct.le.add(k1, Ct.Exps.budget(es), k2, Iq.CalBound(hp, p, I.Env.fs(ev)), hk1, hk2), Kq.then(I.Mch.m(mc), m1, m2, s3_2, s3_1),
-        K.le.right(k12, 1n+p), {==},
+        K.le.right(k12, 1n+p), {==}, kg, Is.open_all_true.nil(I.Env.most(ev), I.Mch.gs(mc)),
         +oks => Equal.trans(Nt.Res, HopRun(nr, 1n+p, Nt.Ins.call{u, es, d_ins}, vs, st, ev, oks), Nt.Res.then(Iq.CallRun(nr, p, u, body_f, ws_args, st, ev, oks), w => s2 => Hoc.run(nr, 1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, I.Env.fs(ev))), HopRun(nr, 1n+p, d_ins, Nt.Wds.snoc(vs, w_out), st2, ev, oks), erun(oks),
           Equal.cong(Nt.Res, Nt.Res, z => Nt.Res.then(z, w => s2 => Hoc.run(nr, 1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, I.Env.fs(ev))), Iq.CallRun(nr, p, u, body_f, ws_args, st, ev, oks), Nt.Res.ret{w_out, I.St.nt(st2, ev, oks)}, er(oks))),
         sub_d2)
