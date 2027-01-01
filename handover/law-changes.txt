@@ -1223,3 +1223,10 @@ X15 (PROGRAM and proofs; no frozen law text changes) The first lane takes its wi
     old  Leads.law: the lane is not at the enter of its own offer, and the head of its turn runs on its view and says a jump that is sure. Free.law had that head as a premise
     new  Leads.law: not at the enter, and the word at pc is a jump (Sprung). Heads.law: when the head runs, the jump is sure. Free.law has Sprung as its premise
     Why  That the head runs on the view needs Free.law (the head must read no free place), so the old cut went round in a circle. With the word alone the walk has its turn there, and from that the whole turn of the lane runs (LEMMAs led and head.of of lanes_behind_lead.bend).
+
+ J53 Lane.gathers.far of src/Targets/Spirv/Build/proofs/lanes_now.bend (the state; with it Gathers.on and Gathers.law of lanes_inside_ahead.bend, proofs only): MORE IS SAID.
+    old  the lane is j steps behind the start of the collection, by any turns (Steps.on)
+    new  the same, and no turn of this way is a sure jump or the return to the function that asked (N.Sure and N.Back are 0 behind it; Gathering, Collects.go). The form is that of Passes (J14)
+    Why  The old text let the way go on behind the return, so the lane could stand in the program, at a real jump, while the state says that a collection works. In the program this cannot be: the turn of the return is of the kind collected, and begins a new walk.
+    Who shows it  the start of a collection: 0 steps. An answer of the host: nothing to show (Break). A turn of the kinds plain and arrays (Gathers.law): arrays is no jump, and plain is no return, since Group.op sets Goes at each goto_one with 1920. That plain
+         is no sure jump there is the fact of the collector (package 2): in it, before its return, no turn is a sure jump. Back alone would do for the reader; with Sure the way fits Turns (lanes_track.bend) at once.
