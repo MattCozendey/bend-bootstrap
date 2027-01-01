@@ -62,6 +62,6 @@ NUMBERS 4 AND 5
 4  commits ab0ff0bc0 (first half), ebbde5a93, 986f7d599, dc1991754 (second half), and the commit of this file (alone_law.bend).
    The path to the next call says now that it stays in the block (Pw.Inside of path_ways.bend), but for the call that runs many blocks (Ends.far of noted/sim_spec.bend).
    Judged, 0 refused: lanes_behind_flow, lanes_leaves_near, lanes_leaves_makes, lanes_meets, lanes_next_means, lanes_next_on, lanes_solo_next, lanes_there_hop, lane_first, lane_lasts, lane_law_shown, lanes_behind_asks, lanes_kept_next_law, lanes_kept_behind, lanes_kept_next.
-   Judged only in part: lane_law (none.law, block, open.law, weaker), alone_law (ends.law, ends.any, bl.law, next.eq, block.body, block.there: 6 found; the other 82 were found before this repair).
+   Judged only in part: lane_law (none.law, block, open.law, weaker), alone_law (ends.law, ends.any, bl.law, next.eq, block.body, block.there: 6 found; before this repair the whole file had 84 found, 2 refused, and these 2 are ends.law and block.body).
    NOT JUDGED after number 4: most of the other files that import a changed file, alone_ends, alone_opens and told/ among them. No file of the branch is judged again on the base after the merge af16cf6e6, but lanes_leaves_chain and lanes_leaves_law.
    The entry of number 4 in handover/law-changes.txt is not written.
