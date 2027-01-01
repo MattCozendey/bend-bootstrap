@@ -183,7 +183,7 @@ def left.at(+i: Nat, +tw: Nat, +v: Mm.Buffers, +w: Mm.Buffers, +alt: U32, +e: U3
 def left(+tw: Nat, +v: Mm.Buffers, +w: Mm.Buffers, +alt: U32, +e: U32, +p: Nat, +lp: Gc.Le(1n+p, Ko.Size(tw)), +o: Gc.Alt(Gc.Le(1n+p, 64n), Gc.Le(Sl.Slice.links(tw), p)), sl: Pt.Slot(v, tw, alt, e), +h: Value(v, w, alt, e)) -> Ko.Reads(w, v, 0, Gr.U(p)):
   match sl:
     case Tuple{Tuple{+i, Tuple{+q, Tuple{+a, +b}}}, Tuple{+fs, _}}:
-      left.at(i, tw, v, w, alt, e, p, q, fs, a, b, lp, o, h)
+      left.at(i, tw, v, w, alt, e, p, q, fs, K.le.trans(64n, 66n, i, {==}, a), b, lp, o, h)
 
 def link(+tw: Nat, +v: Mm.Buffers, +w: Mm.Buffers, +alt: U32, +e: U32, +k: Nat, +le: Gc.Le(1n+k, 128n), +sl: Pt.Slot(v, tw, alt, e), +h: Value(v, w, alt, e)) -> Ko.Same.link(v, w, tw, Gr.U(k)):
   +n = Sl.Slice.links(tw)

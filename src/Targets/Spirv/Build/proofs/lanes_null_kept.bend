@@ -144,7 +144,7 @@ def bounds.by(+h0: L.Here, +h: L.Here, k: Held(h0, h), b: L.Bounds(h0)) -> L.Bou
 
 def bounds(-Of: So.Rel(), +h0: L.Here, +c0: Cells(), +ds: D.Deals(), +h: L.Here, +w: Cells(), k: Ag.Knows(Of, h0, c0, ds, h, w)) -> L.Bounds(h):
   match k:
-    case Tuple{Tuple{Tuple{_, Tuple{_, b}}, c}, _}:
+    case Tuple{Tuple{Tuple{_, Tuple{Tuple{_, b}, _}}, c}, _}:
       bounds.by(h0, h, held(L.Here.l(h), h0, c0, h, w, c), b)
 
 def Form(+h: L.Here, +ds: D.Deals()) -> Data:

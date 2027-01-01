@@ -102,7 +102,7 @@ def slot.seen(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +
   +st: N.Status.right(v), +bk: Lr.Blank(g, v), h: Sa.Knows(N.Turn{g, q, s, r, e, wd}, g, e, 2n+k, ts, said, cs, u, v, p, n, c, k), z: Seen(N.Prog.two(g), 1n+k, v, w)) -> Re.Own.lane(N.Turn{g, q, s, r, e, wd}, g, e, 2n+k, ts, said, cs, w, p, n, c, k):
   match z:
     case Tuple{+x, Tuple{+vx, +m}}:
-      (x, ((vx, (W.control(N.Prog.two(g), v, x, 0n, 0, m, {==}, {==}, st), W.blank(N.Prog.nums(g), N.Prog.two(g), v, x, Nt.Wd.raw{Nil{}}, m, bk))), knows(g, q, s, r, e, wd, k, cs, u, w, hw, hr, he, kp, ts, said, p, n, c, v, x, m, mm, h)))
+      (x, ((vx, (W.control(N.Prog.two(g), v, x, 0n, 0, m, {==}, {==}, st), W.helper(N.Prog.nums(g), N.Prog.two(g), v, x, m, bk))), knows(g, q, s, r, e, wd, k, cs, u, w, hw, hr, he, kp, ts, said, p, n, c, v, x, m, mm, h)))
 
 # LEMMA. What the state says of the lane 1 + k. ts: the tasks after its offers are given
 def slot(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +r: U32, +e: U32, +wd: Nat, +k: Nat, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +hw: Gc.Le(wd, 64n), +hr: S.Yes(U32.is_lt(r, 2)), +he: Eh.Held(g, u, cs), +kp: Ro.Buf(g, 1n+k, Nil{}, Nil{}, Nil{}, cs, cs, u, w), +ts: Re.Tasks(), +said: Sa.Nats(), +p: U32, +n: U32, +c: U32, +mv: Moved(N.Prog.two(g), 1n+k, u, w),
