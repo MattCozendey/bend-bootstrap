@@ -74,6 +74,9 @@ import ../../Machine/proofs/rooms.bend as Ro
 import ../../Machine/proofs/banks_text.bend as Bn
 import ../../Machine/proofs/banks_run.bend as Bu
 import ./lanes_idle_lane.bend as Ll
+import ../../Machine/proofs/lens.bend as Lns
+import ../../Machine/proofs/group_turn.bend as Gt
+import ./lanes_boots_loop.bend as Bl
 import ./lanes_boots_words.bend as Bw
 import ./lanes_boots_decide.bend as De
 
@@ -112,15 +115,50 @@ def vars(+ws: Vs(), +two: Nat, +tn: U32, +n: Nat, +b: Bool, +q: Bool, +pc: U32, 
     case Tuple{+h1, Tuple{+h2, Tuple{+h3, Tuple{+h4, Tuple{+h5, Tuple{+h6, Tuple{+h7, Tuple{+h8, Tuple{+h9, Tuple{+i1, Tuple{+i2, Tuple{+i3, Tuple{+i4, _}}}}}}}}}}}}}:
       (L.knows(Firsts(tn), ws, G.Base(), 0, r, {==}, {==}), (L.knows(Firsts(tn), ws, G.Me(), 0, r, {==}, {==}), (L.knows(Firsts(tn), ws, G.Turns(), tn, r, {==}, {==}), (L.knows(Firsts(tn), ws, G.On(), 1, r, {==}, h1), (L.knows(Firsts(tn), ws, Pr.Peer.parent_bit(), 0, r, {==}, hb), (L.knows(Firsts(tn), ws, G.Vars(), Gr.U(Wt.Wide(n)), r, {==}, h2), (L.knows(Firsts(tn), ws, G.Fail(), 0, r, {==}, h3), (L.knows(Firsts(tn), ws, G.Goes(), 0, r, {==}, h4), (L.knows(Firsts(tn), ws, G.Again(), 0, r, {==}, h5), (L.knows(Firsts(tn), ws, G.Late.var(), 0, r, {==}, h6), (L.knows(Firsts(tn), ws, G.Wish(), 0, r, {==}, h7), (L.knows(Firsts(tn), ws, G.Flat(), 0, r, {==}, h8), (L.knows(Firsts(tn), ws, G.T2(), 0, r, {==}, h9), (L.knows(Firsts(tn), ws, G.U0(), 0, r, {==}, i1), (L.knows(Firsts(tn), ws, G.FL(), 0, r, {==}, i2), (L.knows(Firsts(tn), ws, G.FH(), 0, r, {==}, i3), (L.knows(Firsts(tn), ws, G.Watch(), 0, r, {==}, i4), Unit{})))))))))))))))))
 
+# as many variables as at the begin of the dispatch
+def Long(+n: Nat, +size: U32, +vs: Vs()) -> Data:
+  {List.length(&2, U32, vs) == List.length(&2, U32, Wt.Vars(n, size)) : Nat}
+
+def puts.len(us: L.Sets(), +vs: Vs()) -> {List.length(&2, U32, L.Puts(us, vs)) == List.length(&2, U32, vs) : Nat}:
+  match us:
+    case Nil{}:
+      {==}
+    case Con{L.Known{+i, +x}, +rest}:
+      Equal.trans(Nat, List.length(&2, U32, Me.With(U32, L.Puts(rest, vs), i, 0, x)), List.length(&2, U32, L.Puts(rest, vs)), List.length(&2, U32, vs), Lns.with(L.Puts(rest, vs), i, 0, x), puts.len(rest, vs))
+
+def began.len(+n: Nat, +size: U32) -> {List.length(&2, U32, Wt.Began(n, size)) == List.length(&2, U32, Wt.Vars(n, size)) : Nat}:
+  Equal.trans(Nat, List.length(&2, U32, Wt.Began(n, size)), List.length(&2, U32, Me.With(U32, Wt.Vars(n, size), G.On(), 0, 1)), List.length(&2, U32, Wt.Vars(n, size)),
+    Lns.with(Me.With(U32, Wt.Vars(n, size), G.On(), 0, 1), G.Vars(), 0, Gr.U(Wt.Wide(n))), Lns.with(Wt.Vars(n, size), G.On(), 0, 1))
+
+def shape.len(vs: Vs()) -> {List.length(&2, U32, Gt.Shape(vs)) == List.length(&2, U32, vs) : Nat}:
+  match vs:
+    case Nil{}:
+      {==}
+    case Con{_, +rest}:
+      Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, U32, Gt.Shape(rest)), List.length(&2, U32, rest), shape.len(rest))
+
+def len.same(+us: Vs(), +vs: Vs(), +e: {Gt.Shape(us) == Gt.Shape(vs) : Vs()}) -> {List.length(&2, U32, us) == List.length(&2, U32, vs) : Nat}:
+  %shape.len(us) : {_ == List.length(&2, U32, vs) : Nat}
+  %shape.len(vs) : {List.length(&2, U32, Gt.Shape(us)) == _ : Nat}
+  %e : {List.length(&2, U32, Gt.Shape(us)) == List.length(&2, U32, _) : Nat}
+  {==}
+
+def begun.len(+n: Nat, +size: U32, +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +run: {Me.Code.run(Pe.Began(), 0, 0, 0, Wt.Began(n, size), bs) == Some{Me.St{ws, cs}} : Mst()}) -> {List.length(&2, U32, ws) == List.length(&2, U32, Wt.Began(n, size)) : Nat}:
+  len.same(ws, Wt.Began(n, size), Bl.shape.run(Pe.Began(), 0, 0, 0, Wt.Began(n, size), bs, Gt.Shape(Wt.Began(n, size)), Me.St{ws, cs}, run, {==}))
+
+def puts.long(+n: Nat, +size: U32, +two: Nat, +tn: U32, +bs: Mm.Buffers, +ws: Vs(), +cs: Mm.Buffers, +run: {Me.Code.run(Pe.Began(), 0, 0, 0, Wt.Began(n, size), bs) == Some{Me.St{ws, cs}} : Mst()}) -> Long(n, size, Pe.Starts(two, 0n, tn, ws)):
+  Equal.trans(Nat, List.length(&2, U32, Pe.Starts(two, 0n, tn, ws)), List.length(&2, U32, ws), List.length(&2, U32, Wt.Vars(n, size)), puts.len(Firsts(tn), ws),
+    Equal.trans(Nat, List.length(&2, U32, ws), List.length(&2, U32, Wt.Began(n, size)), List.length(&2, U32, Wt.Vars(n, size)), begun.len(n, size, bs, ws, cs, run), began.len(n, size)))
+
 # WHERE THE START BEGINS. vs, cs: the variables, and the buffers with the clock of the lane
 def Started(+two: Nat, +n: Nat, +size: U32, +k: Nat, +b: Bool, +q: Bool, +tn: U32, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +bs: Mm.Buffers) -> Data:
-  Sigma<&2, &2, Vs(), vs => Sigma<&2, &2, Mm.Buffers, cs => K.P2({Pe.Shader(k, 0, Wt.Vars(n, size), bs) == Wh.Whole(k, 0, vs, cs) : Mst()}, K.P2(Ck.Put(bs, cs, two, 0n), K.P2(L.Room(vs), L.Has.all(V.Un(De.Before(two, b, q, tn, Gr.U(Wt.Wide(n)), 0, 0, 0, pc, kp, ax, sp, ac), Y.Areas(two)), vs))))>>
+  Sigma<&2, &2, Vs(), vs => Sigma<&2, &2, Mm.Buffers, cs => K.P2({Pe.Shader(k, 0, Wt.Vars(n, size), bs) == Wh.Whole(k, 0, vs, cs) : Mst()}, K.P2(Ck.Put(bs, cs, two, 0n), K.P2(K.P2(L.Room(vs), Long(n, size, vs)), L.Has.all(V.Un(De.Before(two, b, q, tn, Gr.U(Wt.Wide(n)), 0, 0, 0, pc, kp, ax, sp, ac), Y.Areas(two)), vs))))>>
 
 def from.clock(+two: Nat, +n: Nat, +size: U32, +k: Nat, +b: Bool, +q: Bool, +tn: U32, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +bs: Mm.Buffers, +fs: Bw.Fits(Sl.Slice.size(two)), +fn: Ll.Host(n, size, two, bs), +hw: Li.Le(1n, Wt.Wide(n)), +hl: Li.Le(1n, n), +ht: {Me.Read(bs, 0, 2) == Some{tn} : Maybe<&2, U32>},
   +ws: Vs(), +cs: Mm.Buffers, +r: L.Room(ws), +hb: Bt.Vars.has(ws, Pr.Peer.parent_bit(), Bn.Highest(0n)), +hv: L.Has.all(Known(n), ws), +p: Ck.Put(bs, cs, two, 0n), +run: {Me.Code.run(Pe.Began(), 0, 0, 0, Wt.Began(n, size), bs) == Some{Me.St{ws, cs}} : Mst()}) -> Started(two, n, size, k, b, q, tn, pc, kp, ax, sp, ac, bs):
   +h2 = kept(bs, cs, two, 2n, fs, {==}, {==}, p)
   +w1 = Pe.wide(n, size, two, 0n, tn, bs, cs, ws, hl, K.le.lt(0n, Wt.Wide(n), hw), Ll.host(n, size, two, bs, fn), run, Pl.mul(0n, Sl.Slice.size(two), Ll.small(0n, {==})), Ll.code.kept(bs, cs, two, 0n, p, Ll.host.two(n, size, two, bs, fn)), Equal.trans(Maybe<&2, U32>, Me.Read(cs, 0, 2), Me.Read(bs, 0, 2), Some{tn}, K.p2.fst({Me.Read(cs, 0, 2) == Me.Read(bs, 0, 2) : Maybe<&2, U32>}, {Wr.Size(cs, 0) == Wr.Size(bs, 0) : Maybe<&2, U32>}, h2), ht))
-  (Pe.Starts(two, 0n, tn, ws), (cs, (Pe.whole(k, n, size, two, 0n, tn, bs, cs, ws, w1), (p, (L.room.puts(Firsts(tn), ws, r), vars(ws, two, tn, n, b, q, pc, kp, ax, sp, ac, r, hb, hv))))))
+  (Pe.Starts(two, 0n, tn, ws), (cs, (Pe.whole(k, n, size, two, 0n, tn, bs, cs, ws, w1), (p, ((L.room.puts(Firsts(tn), ws, r), puts.long(n, size, two, tn, bs, ws, cs, run)), vars(ws, two, tn, n, b, q, pc, kp, ax, sp, ac, r, hb, hv))))))
 
 def clocked(+two: Nat, +n: Nat, +size: U32, +k: Nat, +b: Bool, +q: Bool, +tn: U32, +pc: U32, +kp: U32, +ax: U32, +sp: U32, +ac: U32, +bs: Mm.Buffers, +fs: Bw.Fits(Sl.Slice.size(two)), +fn: Ll.Host(n, size, two, bs), +hw: Li.Le(1n, Wt.Wide(n)), +hl: Li.Le(1n, n), +ht: {Me.Read(bs, 0, 2) == Some{tn} : Maybe<&2, U32>}, +x: U32,
   +pe: Pe.Peers(Wt.Began(n, size), bs, two, 0n, Gr.U(Wt.Wide(n)), x), c: Wr.Can(bs, 0, Gr.U(Ck.Clock(two, 0n)), Pe.found.y(Wt.Began(n, size), bs, two, 0n, Pe.found(Wt.Began(n, size), bs, two, 0n, Gr.U(Wt.Wide(n)), x, pe)))) -> Started(two, n, size, k, b, q, tn, pc, kp, ax, sp, ac, bs):
