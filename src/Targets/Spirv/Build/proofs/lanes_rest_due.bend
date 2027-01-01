@@ -219,14 +219,14 @@ def note(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spot
       +ec = {same.class(p0, k0, c0, p, k, c, s0, s, e) : {c0 == c : U32}}
       keep(g, l, rs, ls, gone, cs, cs2, u, w, i, ne, p0, c0, pr, cl, (%Equal.sym(U32, p0, p, ep) : S.Link.is(u, N.Prog.two(g), G.At.base(), _); hb), (%Equal.sym(U32, c0, c, ec) : S.Link.is(u, N.Prog.two(g), G.At.class(), _); hl), h)
 
-def low(+p: Nat, +x: Nat, h: Gc.Le(Nat.add(8n, Nat.add(x, p)), U32.to_nat(65535))) -> Gc.Le(p, U32.to_nat(65535)):
-  K.le.trans(p, Nat.add(8n, Nat.add(x, p)), U32.to_nat(65535), K.le.trans(p, Nat.add(x, p), Nat.add(8n, Nat.add(x, p)), K.le.right(x, p), K.le.right(8n, Nat.add(x, p))), h)
+def low(+s: Nat, +p: Nat, +x: Nat, h: Gc.Le(Nat.add(s, Nat.add(x, p)), U32.to_nat(65535))) -> Gc.Le(p, U32.to_nat(65535)):
+  K.le.trans(p, Nat.add(s, Nat.add(x, p)), U32.to_nat(65535), K.le.trans(p, Nat.add(x, p), Nat.add(s, Nat.add(x, p)), K.le.right(x, p), K.le.right(s, Nat.add(x, p))), h)
 
 def piece(+g: N.Prog, +l: Nat, +rs: Re.Recs(), +ls: List<&2, U32>, +gone: Re.Spots(), +cs: S.Cells, +cs2: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +i: Nat, +ne: No(Nat.is_eq(1n+i, l)), +b: U32, +hb: S.Yes(U32.is_lt(b, 2)), +m: U32, +p: U32, +k: U32, +c: U32, +pr: Pre(g, l, rs, ls, gone, cs, cs2, u, w), +wp: Wo.Pre(g, l, rs, ls, gone, cs, u, w), +mo: Ot.Many(g, cs, u, m, p, k, c), +rp: N.Read.pieces(u, N.Prog.two(g), b, p, k, c, cs), h: N.Due.piece(1n+i, N.Prog.layout(g), N.Prog.two(g), b, cs, u)) -> N.Due.piece(1n+i, N.Prog.layout(g), N.Prog.two(g), b, cs2, w):
   match h:
     case Tuple{+p0, Tuple{+k0, Tuple{+c0, Tuple{+wo, Tuple{Tuple{+le, Tuple{+hk, +hc}}, Tuple{+top, Inl{no}}}}}}}:
       (p0, (k0, (c0, (Wo.first(g, l, rs, ls, gone, cs, u, w, U32.add(G.At.pieces(), b), N.Pieces.word(G.Mode.many(), p0, k0, c0), Ac.bit(b, q => Wo.Named(U32.add(G.At.pieces(), q)), hb, {==}, {==}), wp, wo), ((le, (hk, hc)), (top,
-        Inl{note(g, l, rs, ls, gone, cs, cs2, u, w, i, ne, b, m, p, k, c, pr, mo, rp, p0, k0, c0, small(p0, k0, c0, low(U32.to_nat(p0), Nat.mul(U32.to_nat(k0), N.Piece.pages(c0)), top), hk, hc), le, wo, no)}))))))
+        Inl{note(g, l, rs, ls, gone, cs, cs2, u, w, i, ne, b, m, p, k, c, pr, mo, rp, p0, k0, c0, small(p0, k0, c0, low(N.Spare.pages(c0), U32.to_nat(p0), Nat.mul(U32.to_nat(k0), N.Piece.pages(c0)), top), hk, hc), le, wo, no)}))))))
     case Tuple{+p0, Tuple{+k0, Tuple{+c0, Tuple{wo, Tuple{+bo, Tuple{+top, Inr{Tuple{+t, Tuple{+ei, ha}}}}}}}}}:
       (p0, (k0, (c0, (Wo.first(g, l, rs, ls, gone, cs, u, w, U32.add(G.At.pieces(), b), N.Pieces.word(G.Mode.many(), p0, k0, c0), Ac.bit(b, q => Wo.Named(U32.add(G.At.pieces(), q)), hb, {==}, {==}), wp, wo), (bo, (top,
         Inr{(t, (Ot.space.is(g, l, rs, ls, gone, cs, cs2, u, w, ids(rs), i, ne, Some{t}, pr, ei), ha))}))))))
