@@ -900,6 +900,11 @@ G. WHAT A LANE DID WHEN IT SHOWS ITS CALLS BEHIND A JUMP (src/Targets/Spirv/Buil
          Each old clause held. Then the turn of Grow.put writes the word 34 := the word 4 = q1, and the memory has q2 pages: the word 34 says too few at the next start of a function, where Begins (Stands) and N.Counted ask for the true number.
     It is so: the first lane takes a turn in each dispatch before its end asks the host for the others. unread.more of lanes_grow_bond.bend shows that no answer waits when the lane asks for its own memory.
     Who makes it: next.more of lanes_grow_break.bend, host of lanes_done_grow.bend. Each other user only hands it on. With it nobody needs Wy.Single, which asks that no two answers come one behind the other.
+ O17 Hops of src/Targets/Spirv/Build/proofs/lanes_hops.bend (proofs only; the program did not change): MENDED, in Ways.hops.law.
+    old  the jump of a hop is read with the numbers of the environment ev: I.Env.n(ev)
+    new  with those of the function where the lane is: I.Env.n(I.Env.at(ev, f)), f of the spot
+    Why  the numbers say whether the code is that of a marked def, and so whether the operation of the jump has the mark (Re.Op.here). ev has the marks of one function, and a way goes through others. The counterexample: ev of a def without a mark, and the way
+         jumps out of a def with one: there the word in the code has the mark, and the old text says that it has none.
 
 H. THE NUMBER OF THE EPOCH (src/Targets/Spirv/Build/proofs). The program did not change.
  H1 N.Body, N.Stop.body, N.Mid.off, N.Halts.body (lanes_now.bend), and L.Body, L.Open.off, L.Open.stop (lanes_lane.bend), Root.quiet (lanes_boots.bend): MORE IS SAID.
@@ -1207,6 +1212,12 @@ X15 (PROGRAM and proofs; no frozen law text changes) The first lane takes its wi
     old  Deed.op of From(Does(Fetch.code)). When the fetch does not run, From gives the lane back as it was, so the kind came from the word Code of the turn before
     new  Deed.ran: plain when the fetch does not run, else Deed.op of the lane behind the fetch, as before
     Why  A lane could have the kind of a jump with no instruction there. Then each owner of a kind had to show that the fetch runs. Now only the owner of plain shows it, and for each other kind it is known. Read from the texts; it is no closed counterexample.
+
+ V4 F.Hosted of src/Targets/Spirv/Build/proofs/lanes_follow.bend, so Follow.law and Follow.cut.law in both places: in the premise and, behind the way, in Goes.on (proofs only; the program and the frozen laws did not change). Both laws hold again (4641 found, 0 refused).
+    old  the host puts N.Break.next and Answers
+    new  and N.Served.low (Puts): no host writes the word 1, and the word 5 is 0 behind it
+    Why  Goes.on says what the model ADDS behind the way of the lane, and nothing said that its answers leave the word 1. Begins at the next function asks it (Stands of Link/proofs/lane_start.bend), so Ways.hops.law could not follow.
+    The premise costs nothing: Sy.Hosted of lanes_says.bend has N.Served.low already.
 
  J52 Leads.law(q) and Free.law of src/Targets/Spirv/Build/proofs/lanes_behind_goes.bend (inner, open laws; proofs only): LEADS IS SPLIT, FREE SAYS MORE.
     old  Leads.law: the lane is not at the enter of its own offer, and the head of its turn runs on its view and says a jump that is sure. Free.law had that head as a premise
