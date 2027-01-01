@@ -82,8 +82,8 @@ def before(+g: N.Prog, +l: Nat, +cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +v
 
 def piece(+g: N.Prog, +e: U32, +i: Nat, cs: S.Cells, +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +p: U32, +k: U32, +c: U32, +b: Bool, +yb: S.Yes(b), +h: Is.Views(g, 1n+i, cs, u, w, v, x), +rs: Is.Regs(Is.Named(), v, x), n: N.Piece.now(g, e, i, cs, u, v, p, k, c, b)) -> N.Piece.now(g, e, i, cs, w, x, p, k, c, b):
   match cs h n:
-    case S.Cells{+m, +shown, +notes, +ss} +h Inl{Tuple{Tuple{a, l}, Tuple{+s, Tuple{d, Tuple{f, Tuple{Tuple{o, o1}, _}}}}}}:
-      Inl{((Is.links(g, 1n+i, S.Cells{m, shown, notes, ss}, u, w, v, x, G.At.made(), U32.inc(e), {==}, {==}, h, a), l), (s, (d, (f, ((Is.old(v, x, S.Bytes(N.Space.old(s)), rs, o), o1), Inl{yb})))))}
+    case S.Cells{+m, +shown, +notes, +ss} +h Inl{Tuple{Tuple{a, le}, Tuple{+s, Tuple{d, Tuple{f, Tuple{Tuple{o, o1}, _}}}}}}:
+      Inl{((Is.links(g, 1n+i, S.Cells{m, shown, notes, ss}, u, w, v, x, G.At.made(), U32.inc(e), {==}, {==}, h, a), le), (s, (d, (f, ((Is.old(v, x, S.Bytes(N.Space.old(s)), rs, o), o1), Inl{yb})))))}
     case S.Cells{+m, +shown, +notes, +ss} +h Inr{Tuple{a, z}}:
       Inr{(before(g, 1n+i, S.Cells{m, shown, notes, ss}, u, w, v, x, e, h, a), z)}
 

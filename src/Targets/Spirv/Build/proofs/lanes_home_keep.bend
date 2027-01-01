@@ -29,6 +29,7 @@ import ./lanes_home_kept.bend as Hk
 import ./lanes_loads.bend as Lo
 import ./lanes_now.bend as N
 import ./lanes_state.bend as S
+import ../../Link/proofs/cells.bend as Cz
 import ./lanes_words.bend as Lw
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/num.bend as Nu
@@ -65,6 +66,7 @@ import ./lanes_home_state.bend as St2
 import ./lanes_home_view.bend as Vw
 import ./lanes_loads_proof.bend as Lp
 import ../../Machine/proofs/slot_view.bend as Sw
+import ../../../../Compiler/Native/proofs/view.bend as Vi
 
 def Ws() -> Data:
   List<&2, Nt.Wd>
@@ -122,10 +124,10 @@ def counts(+w: Bool, +ds: Mm.Buffers, +two: Nat, +b: U32, +i: Nat, +p: Nat, +lg:
     case (+q, (a, (b0, (c, (d1, d2))))):
       (q, (a, (b0, (size.v(ds, two, b, U32.mul(U32.from_nat(q), 16384), e, c), (Vw.slot(ds, two, i, Ls.Shown(w, p), 0, Vw.in.small(two, i, l1), lg, d1), Vw.slot(ds, two, 1n+i, Ls.Shown(w, q), 0, Vw.in.small(two, 1n+i, l2), lg, d2))))))
 
-def arrays.v(+ds: Mm.Buffers, +two: Nat, +nn: Lr.Nums, +f: Nt.Wd, +lg: Hk.Long(two, ds), x: Ls.Arrays(f, nn, ds)) -> Ls.Arrays(f, nn, Vw.View(ds, two)):
+def arrays.v(+ds: Mm.Buffers, +two: Nat, +nn: Lr.Nums, +f: Nt.Wd, +lg: Hk.Long(two, ds), x: Gc.And(Ls.Arrays(f, nn, ds), S.Arrays.zero(ds, f))) -> Gc.And(Ls.Arrays(f, nn, Vw.View(ds, two)), S.Arrays.zero(Vw.View(ds, two), f)):
   match x:
-    case (w, c):
-      (Vw.words(Nt.Flat.ws(f), nn, ds, Vw.View(ds, two), 2, 0n, two.same(ds, two, Vw.shared(ds, two, lg)), w), counts(Lr.Nums.has_host(nn), ds, two, 2, 18n, Nt.Flat.pages(f), lg, two.same(ds, two, Vw.shared(ds, two, lg)), {==}, {==}, c))
+    case ((w, c), zs):
+      ((Vw.words(Nt.Flat.ws(f), nn, ds, Vw.View(ds, two), 2, 0n, two.same(ds, two, Vw.shared(ds, two, lg)), w), counts(Lr.Nums.has_host(nn), ds, two, 2, 18n, Nt.Flat.pages(f), lg, two.same(ds, two, Vw.shared(ds, two, lg)), {==}, {==}, c)), Cz.flat.zero.move(ds, Vw.View(ds, two), Vi.Wds.length(Nt.Flat.ws(f)), two.same(ds, two, Vw.shared(ds, two, lg)), zs))
 
 def ground(+flat: Bool, +vs: List<&2, U32>, +bs: Mm.Buffers, +two: Nat, +n: U32, +tb: U32, +k: U32, +z: U32, +le: U32, +cs: Mm.Buffers, +ds: Mm.Buffers, +nn: Lr.Nums, +tp: Nat, +h: Hk.Ready(flat, vs, bs, two, n, tb, k, z, le), +r: Hk.Runs(flat, vs, bs, two, n, tb, k, z, le, cs, ds), +al: V.All(H2.All(H2.Saves.end(two, z), H2.Words.back(Hk.Olds.of(bs, two))), H2.Areas(Ln.Halves(two), two), 0, ds), +lg: Hk.Long(two, ds), x: N.Ground.frame(0n, nn, tp, bs)) -> N.Ground.frame(0n, nn, tp, Vw.View(ds, two)):
   match x:
@@ -148,7 +150,7 @@ def room.of(+bs: Mm.Buffers, +ds: Mm.Buffers, +tp: Nat, +two: Nat, +lg: Hk.Long(
 
 # LEMMA keep
 def keep(+flat: Bool, +vs: List<&2, U32>, +bs: Mm.Buffers, +two: Nat, +n: U32, +tb: U32, +k: U32, +z: U32, +le: U32, +cs: Mm.Buffers, +ds: Mm.Buffers, +nn: Lr.Nums, +ms: Lw.Marks(), +tp: Nat, +b: Nat, +m: H.Mem(), +f: Nt.Wd, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +e: Nat, +next: Nt.Wd, +olds: H.Spots(), +a: Nat, +fw: U32, +ar: U32, +p: Nat, +h: Hk.Ready(flat, vs, bs, two, n, tb, k, z, le), +r: Hk.Runs(flat, vs, bs, two, n, tb, k, z, le, cs, ds), +al: V.All(H2.All(H2.Saves.end(two, z), H2.Words.back(Hk.Olds.of(bs, two))), H2.Areas(Ln.Halves(two), two), 0, ds), +lg: Hk.Long(two, ds), +e2: {two == Nat.double(tp) : Nat}, +e3: {Mm.Buffers.at(ds, 3) == Mm.Buffers.at(bs, 3) : Maybe<&2, Mm.Buffer>}, hz: Go.Zeros(Go.Highs(), bs),
-  rm: Fr.Room(bs, tp), +k0: S.Link.is(bs, two, G.At.back(), S.Bytes(a)), +k1: S.Link.is(bs, two, U32.inc(G.At.back()), fw), fe: Fe.At(bs, 3, fw, ar), wds: Ls.Words(Lo.Words(Hh.Mem(f, b, m), a, ar), nn, Vw.View(ds, two), 1, a), sp: S.Space.at(nn, ds, Hm.Space(Hh.Y(), from, to, top, full, e, next, olds)), gf: N.Ground.frame(0n, nn, tp, bs), aw: Ls.Arrays(f, nn, ds),
+  rm: Fr.Room(bs, tp), +k0: S.Link.is(bs, two, G.At.back(), S.Bytes(a)), +k1: S.Link.is(bs, two, U32.inc(G.At.back()), fw), fe: Fe.At(bs, 3, fw, ar), wds: Ls.Words(Lo.Words(Hh.Mem(f, b, m), a, ar), nn, Vw.View(ds, two), 1, a), sp: S.Space.at(nn, ds, Hm.Space(Hh.Y(), from, to, top, full, e, next, olds)), gf: N.Ground.frame(0n, nn, tp, bs), aw: Gc.And(Ls.Arrays(f, nn, ds), S.Arrays.zero(ds, f)),
   ct: Ls.Counts(True{}, ds, 1, 16n, p), ee: {e == Nat.mul(p, N.Page.words()) : Nat}, mem: Lw.Words(Hh.Mem(f, b, m), nn, ms, ds, 1, 0n)) -> Lo.Keep(nn, ms, Hh.Mem(f, b, m), Hm.Space(Hh.Y(), from, to, top, full, e, next, olds), tp, a, fw, 1920, ar, Vw.View(ds, two)):
   match hz:
     case (+z1, (+z5, (+z17, (+z19, (+z21, (+z25, (+z41, (+z43, (+z45, (+z51, (+z55, (+z57, _)))))))))))):

@@ -33,7 +33,7 @@ def all.end(+own9: Gv9.Low, s: Nt.State, +q: Nat, +w: Nt.Wd, +n: Nat, +a: Nat, +
   match s:
     case Nt.State{+m, +gs, +pages, +max, +oks}:
       D0.fun.run(own9, Rt.Fun.array.all(), q, [w, Nt.Wd.num{n}, Nt.Wd.num{n}, Nt.Wd.adr{a}, A.Sh.wd(t, b)], Nt.State{m, gs, pages, max, oks}, fs, Nt.Res.ret{Nt.Wd.num{0n}, Nt.State{m, gs, pages, max, oks}}, found, {==},
-        Inl{(O.some(Bool, Nat.is_eq(n, n), True{}, K.eq.refl(n)), (Nt.Wd.num{0n}, ({==}, {==})))})
+        Inl{(O.some(Bool, Nat.is_eq(n, n), True{}, K.eq.refl(n)), (Nt.Wd.num{0n}, ({==}, {==})))}, {==})
 
 def all.goes(+own9: Gv9.Low, s: Nt.State, t1: Nt.State, +q: Nat, +y: Nat, +s0: Nat, +k0: Nat, +ou: Bool, +i: Nat, +n: Nat, +a: Nat, +t: A.Sh, +b: Nat, +z: Nat, +fs: List<&2, Nt.Fun>, +u: Nt.Res, +found: Me0.All.code(fs),
   +fa: {Nt.Nat.fits(Nat.add(A.Sh.r(t), a)) == True{} : Bool}, +fr: {Nt.Nat.fits(A.Sh.r(t)) == True{} : Bool}, +fy: {Nt.Nat.fits(y) == True{} : Bool}, +f0: {Nt.Nat.fits(s0) == True{} : Bool}, +fi: {Nt.Nat.fits(1n+i) == True{} : Bool}, +fs0: {Nt.Nat.fits(Nat.add(i, s0)) == True{} : Bool}, +ne: {Nat.is_eq(i, n) == False{} : Bool},
@@ -62,7 +62,7 @@ def all.goes(+own9: Gv9.Low, s: Nt.State, t1: Nt.State, +q: Nat, +y: Nat, +s0: N
             ([w, Nt.Wd.num{1n+i}, Nt.Wd.num{n}, Nt.Wd.adr{a2}, tw], (Ao.cons(Some{w}, w, Nt.Wds.cons(i1, Nt.Wds.cons(Some{Nt.Wd.num{n}}, Nt.Wds.cons(an, Some{[tw]}))), [Nt.Wd.num{1n+i}, Nt.Wd.num{n}, Nt.Wd.adr{a2}, tw], {==},
                 Ao.cons(i1, Nt.Wd.num{1n+i}, Nt.Wds.cons(Some{Nt.Wd.num{n}}, Nt.Wds.cons(an, Some{[tw]})), [Nt.Wd.num{n}, Nt.Wd.adr{a2}, tw], Ao.add(i, 1n, 1n+i, {==}, fi),
                   Ao.cons(Some{Nt.Wd.num{n}}, Nt.Wd.num{n}, Nt.Wds.cons(an, Some{[tw]}), [Nt.Wd.adr{a2}, tw], {==},
-                    Ao.cons(an, Nt.Wd.adr{a2}, Some{[tw]}, [tw], Me0.step.exp(a, t, b, fr, fa), {==})))), h)))))))))))))})
+                    Ao.cons(an, Nt.Wd.adr{a2}, Some{[tw]}, [tw], Me0.step.exp(a, t, b, fr, fa), {==})))), h)))))))))))))}, {==})
 
 def all.next(+own9: Gv9.Low, +j: Nat, +q: Nat, +y: Nat, +s0: Nat, +k0: Nat, +ou: Bool, +i: Nat, +n: Nat, +a: Nat, +t: A.Sh, +b: Nat, +z: Nat, +v: A.Row(), +ea: List<&2, A.Row()>, +s: Nt.State, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +found: Me0.All.code(fs),
   +fa: {Nt.Nat.fits(Nat.add(A.Sh.r(t), a)) == True{} : Bool}, +fr: {Nt.Nat.fits(A.Sh.r(t)) == True{} : Bool}, +fy: {Nt.Nat.fits(y) == True{} : Bool}, +f0: {Nt.Nat.fits(s0) == True{} : Bool}, +fi: {Nt.Nat.fits(1n+i) == True{} : Bool}, +fs0: {Nt.Nat.fits(Nat.add(i, s0)) == True{} : Bool}, +ne: {Nat.is_eq(i, n) == False{} : Bool},

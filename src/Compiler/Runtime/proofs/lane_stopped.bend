@@ -92,7 +92,7 @@ def Fits(+y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +z: Nat, +gp: Nat, +hp0
       Sp.And(Sp.And(Sp.Le(hp, Nat.add(Rt.Layout.spare(y), lim)), Sp.And(Sp.Le(hp, top), Sp.And(Sp.Le(z, top), Sp.Le(top, end)))), Sp.Le(Nat.add(gp, Mk.Size(old)), Nat.sub(top, o)))))
 
 def Halted(+k: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +z: Nat, +gp: Nat, +ks: Spots(), +us: Words(), +fs: List<&2, Nt.Fun>, +w: Nat, +x: Nat, +xs: Sp.Tree, +zs: Sp.Tree, +a: Nat, +ds: List<&2, A.Blk>, +m: Words(), +g: Hp.Eng, +new: Spots(), +old: Spots(), +ws: Words(), +hp0: Nat, +l: Nat, +top0: Nat, +end: Nat, +next: Nt.Wd, +hp: Nat, +top: Nat) -> Data:
-  Sp.And(C.Asks(y, Hd.None(), fs, Sp.Tree.count(xs), x, a), Sp.And(Place(y, start, lim, o, z, gp, ks, us, w, G.Most(g)), Sp.And(Fits(y, start, lim, o, z, gp, hp0, l, top0, end, next, new, old, hp, top),
+  Sp.And(C.Asks(y, Hd.None(), fs, Sp.Tree.count(xs), x, a, zs), Sp.And(Place(y, start, lim, o, z, gp, ks, us, w, G.Most(g)), Sp.And(Fits(y, start, lim, o, z, gp, hp0, l, top0, end, next, new, old, hp, top),
     Sp.And(C.State(y, Hd.None(), ks, w, x, m, Sp.Regs{hp0, l, Nt.Wd.adr{o}, Nt.Wd.adr{0n}, top0, 0n, end, next}, g, new, old, ws, xs, zs), Sp.And(C.Arrays(m, g, xs, zs, ds), Ti.Much(g, k))))))
 
 # The parts
@@ -137,7 +137,7 @@ def reserved(+ex: Lm.Aim, +k: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +o: Na
   +rg = {Sp.Regs{hp0, l, Nt.Wd.adr{o}, Nt.Wd.adr{0n}, top0, 0n, end, next} : Sp.Regs}
   +run = {enter.if(1n+k, us, start, lim, o, placed, fs, Rv.found.reserve(y, fs, lnew, wide), n, m1, hp0, l, top0, end, next, g, hp, top, start0) : {Rv.Reserve(2n+k, n, m1, rg, g, us, fs) == Rv.From(1n+k, n, m1, Rv.Pre.regs(q, Rs.Pre{hp, top}, rg), g, us, fs) : Nt.Res}}
   %Equal.sym(Nt.Res, Rv.Reserve(2n+k, n, m1, rg, g, us, fs), Rv.From(1n+k, n, m1, Rv.Pre.regs(q, Rs.Pre{hp, top}, rg), g, us, fs), run) : Rv.Kept(y, q, Hd.None(), Rs.Pre{hp, top}, n, m1, rg, g, us, _)
-  Rv.from.run(k, y, fine, q, Hd.None(), Unit{}, us, placed, Rt.Runtime.funs.of(y), fs, (Sw.funs.self(y), lnew), n, Cd.few.le(Hd.None(), n, Nat.sub(64n, x), few, Cd.count.le(x, xs, zs, hn, hx)), m1, Rs.Pre{hp, top}, rg, g, new, old, pg, ok, Ti.enough.much(g, k, much), Unit{},
+  Rv.from.run(k, y, fine, q, Hd.None(), Unit{}, us, placed, Rt.Runtime.funs.of(y), fs, (Sw.funs.self(y), lnew), n, Cd.few.le(Hd.None(), n, C.Kept.most(zs, x), few, Cd.count.kept(x, xs, zs, hn, hx)), m1, Rs.Pre{hp, top}, rg, g, new, old, pg, ok, Ti.enough.much(g, k, much), Unit{},
     pre.of(ex, k, y, start, lim, o, z, gp, ks, us, fs, w, x, xs, zs, a, ds, m, g, new, old, ws, hp0, l, top0, end, next, hp, top, halted), K.le.trans(hp, top, end, ht, te))
 
 # Rt.tidy
@@ -316,7 +316,7 @@ def tidies.one(+ex: Lm.Aim, +k: Nat, +y: Rt.Layout, +start: Nat, +lim: Nat, +o: 
   +se = {K.le.trans(start, hp, end1, Wr.fit.le(new, start, hp, fn), K.le.trans(hp, top, end1, ht, te)) : Sp.Le(start, end1)}
   +max = {Re.max.later(g, h, gr) : {Hp.Eng.max(h) == Hp.Eng.max(g) : Nat}}
   +out1 = {Gd.grown.most(ks, o, g, h, gr, out) : W.Outside(ks, o, G.Most(h))}
-  +known = {(fine, (lnew, ((Cd.few.le(Hd.None(), n, Nat.sub(64n, x), few, (%Equal.sym(Nat, n, c, ec) : Sp.Le(_, Nat.sub(64n, x)); Cd.count.le(x, xs, zs, hn, hx))), (Unit{}, ask)), (placed, (eg, (ez, (ck, (four, (K.le.trans(4n, w, Nat.add(959n, w), four, L.le.up(959n, w)), hk))))))))) : Hd.Known(y, start, lim, o, z, gp, fs, us, ks2, Cd.Roots(x, xs, zs), a)}
+  +known = {(fine, (lnew, ((Cd.few.le(Hd.None(), n, C.Kept.most(zs, x), few, (%Equal.sym(Nat, n, c, ec) : Sp.Le(_, C.Kept.most(zs, x)); Cd.count.kept(x, xs, zs, hn, hx))), (Unit{}, ask)), (placed, (eg, (ez, (ck, (four, (K.le.trans(4n, w, Nat.add(959n, w), four, L.le.up(959n, w)), hk))))))))) : Hd.Known(y, start, lim, o, z, gp, fs, us, ks2, Cd.Roots(x, xs, zs), a)}
   +before = {((pg1, (Re.engine.later(g, h, gr, ok), (Mj.enough.later(g, h, k, gr, Ti.enough.much(g, k, much)), ((sl, se), J.pages.up(y, g, h, sp, gr))))), (((o4, os), (ht, (oz, zt))), ((fn, (fo, ap)), (sz, (arg, (sees, (fl, (Inl{w1}, (Inl{base}, out1)))))))))
     : Hd.Before(k, y, start, lim, o, z, gp, f0, ks2, Cd.Roots(x, xs, zs), top, m2, hp, end1, h, new, old)}
   +flat1 = {(%Equal.sym(Nat, Hp.Eng.max(h), Hp.Eng.max(g), max) : A.Flat.is(f0, ds, _); flat) : A.Flat.is(f0, ds, Hp.Eng.max(h))}
@@ -463,7 +463,7 @@ def Aim(+y: Rt.Layout, +a: Nat, +z: Nat, +top: Nat, +ps: Spots(), +on: Bool) -> 
   Lm.Aim{Mr.Near(y, a, top, z), ps, on}
 
 def collect.stop(+ps: Spots(), +on: Bool, +y: Rt.Layout, +start: Nat, +lim: Nat, +o: Nat, +z: Nat, +gp: Nat, +ks: Spots(), +us: Words(), +fs: List<&2, Nt.Fun>, +w: Nat, +x: Nat, +xs: Sp.Tree, +zs: Sp.Tree, +a: Nat, +ds: List<&2, A.Blk>, +m: Words(), +g: Hp.Eng, +new: Spots(), +old: Spots(), +ws: Words(), +hp0: Nat, +l: Nat, +top0: Nat, +end: Nat, +next: Nt.Wd, +hp: Nat, +top: Nat, +f: Nt.Fn,
-  +asks: C.Asks(y, Hd.None(), fs, Sp.Tree.count(xs), x, a), +place: Place(y, start, lim, o, z, gp, ks, us, w, G.Most(g)), +fits: Fits(y, start, lim, o, z, gp, hp0, l, top0, end, next, new, old, hp, top), +state: C.State(y, Hd.None(), ks, w, x, m, Sp.Regs{hp0, l, Nt.Wd.adr{o}, Nt.Wd.adr{0n}, top0, 0n, end, next}, g, new, old, ws, xs, zs),
+  +asks: C.Asks(y, Hd.None(), fs, Sp.Tree.count(xs), x, a, zs), +place: Place(y, start, lim, o, z, gp, ks, us, w, G.Most(g)), +fits: Fits(y, start, lim, o, z, gp, hp0, l, top0, end, next, new, old, hp, top), +state: C.State(y, Hd.None(), ks, w, x, m, Sp.Regs{hp0, l, Nt.Wd.adr{o}, Nt.Wd.adr{0n}, top0, 0n, end, next}, g, new, old, ws, xs, zs),
   +arrays: C.Arrays(m, g, xs, zs, ds), +cp: Sh.Cells(ps), +op: Sm.Spots.out(ps, start, hp, top), +ap: Hp.Spots.apart(ps, w, Rl.Watch.back()), +la: Lasting(Aim(y, a, z, top, ps, on), o, G.Most(g))) ->
   Cd.Finished(y, R.Places{start, lim, z}, Hd.None(), ks, us, Hd.After(us, z), Aim(y, a, z, top, ps, on), fs, w, x, m, Sp.Regs{hp0, l, Nt.Wd.adr{o}, Nt.Wd.adr{0n}, top0, 0n, end, next}, g, ws, xs, zs, a, f, ds):
   halted.end(Aim(y, a, z, top, ps, on), Cl.Steps.of(g), y, start, lim, o, z, gp, ks, us, fs, w, x, xs, zs, a, ds, m, g, new, old, ws, hp0, l, top0, end, next, hp, top, f, Cl.steps.of(g), (asks, (place, (fits, (state, (arrays, Cl.much.of(g)))))), ({==}, (cp, (op, ap))), la)

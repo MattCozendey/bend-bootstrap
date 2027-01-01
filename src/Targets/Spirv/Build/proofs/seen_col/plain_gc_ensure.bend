@@ -29,7 +29,7 @@ def round.done(+own9: Gv9.Low, +q: Nat, +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +f
   match r:
     case Sp.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next}:
       +r0 = {Sp.Regs{hp, lim, from, to, top, full, end, next} : Sp.Regs}
-      (g, (end, (True{}, (D0.fun.run(own9, Rt.Fun.ensure(y), q, [Nt.Wd.adr{e}], Hp.State.of(m, r0, g), fs, Nt.Res.ret{Nt.Wd.num{0n}, Hp.State.of(m, r0, g)}, found, {==}, Inr{(O.lt.no(end, e, h), (Nt.Wd.num{0n}, ({==}, {==})))}),
+      (g, (end, (True{}, (D0.fun.run(own9, Rt.Fun.ensure(y), q, [Nt.Wd.adr{e}], Hp.State.of(m, r0, g), fs, Nt.Res.ret{Nt.Wd.num{0n}, Hp.State.of(m, r0, g)}, found, {==}, Inr{(O.lt.no(end, e, h), (Nt.Wd.num{0n}, ({==}, {==})))}, {==}),
         (pg, (Me0.grown.refl(g, le), (K.le.refl(end), Inl{({==}, h)})))))))
 
 def Next(+own9: Gv9.Low, +q: Nat, +n: Nat, +e: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +pages: Nat, +max: Nat, +oks2: List<&2, Bool>, +fs: List<&2, Nt.Fun>) -> Nt.Res:
@@ -69,7 +69,7 @@ def round(+own9: Gv9.Low, +q: Nat, +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +found:
   +lt: Sp.Le(1n+Sp.Regs.end(r), e), h: D0.Does(own9, Me0.First(y), q, [Nt.Wd.adr{e}], Hp.State.of(m, r, g), fs, res)) -> {Ensure(own9, 1n+q, e, m, r, g, fs) == res : Nt.Res}:
   match r:
     case Sp.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next}:
-      D0.fun.run(own9, Rt.Fun.ensure(y), q, [Nt.Wd.adr{e}], Hp.State.of(m, Sp.Regs{hp, lim, from, to, top, full, end, next}, g), fs, res, found, {==}, Inl{(O.lt.yes(end, e, lt), h)})
+      D0.fun.run(own9, Rt.Fun.ensure(y), q, [Nt.Wd.adr{e}], Hp.State.of(m, Sp.Regs{hp, lim, from, to, top, full, end, next}, g), fs, res, found, {==}, Inl{(O.lt.yes(end, e, lt), h)}, {==})
 
 def round.none(+own9: Gv9.Low, +q: Nat, +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +e: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +ks: List<&2, Bool>, +oks2: List<&2, Bool>, +ek: {oks == Me0.Oks.app(ks, oks2) : List<&2, Bool>},
   +pg: {Sp.Regs.end(r) == Nat.mul(pages, Nt.Page.words()) : Nat}, +le: Sp.Le(pages, max), +lt: Sp.Le(1n+Sp.Regs.end(r), e), +why: Me0.Stopped(y, Hp.Eng{pages, max, oks}, Hp.Eng{pages, max, oks2}),

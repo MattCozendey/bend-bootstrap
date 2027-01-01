@@ -90,7 +90,7 @@ def past(+y: Rt.Layout, +fine: Sp.Layout.fine(y)) -> Sp.Le(965n, Nat.add(Far(), 
 def Program(+y: Rt.Layout, +fs: List<&2, Nt.Fun>) -> Data:
   Sp.And(Sp.Funs.in(W.Funs(y), fs), {Nt.Fun.find(fs, Nt.Fn.rt{Sel.Rt.collect(1n)}) == Some{Lc.Collect.fun(1n)} : Maybe<&2, Nt.Fun>})
 
-def asks(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +wide: Rv.Wide(y), +fs: List<&2, Nt.Fun>, +has: Program(y, fs)) -> C.Asks(y, Sp.Lim.none{}, fs, 1n, 0n, 1n):
+def asks(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +wide: Rv.Wide(y), +fs: List<&2, Nt.Fun>, +has: Program(y, fs)) -> C.Asks(y, Sp.Lim.none{}, fs, 1n, 0n, 1n, Rr.Roots()):
   (fine, (wide, (has, (({==}, ({==}, {==})), (Unit{}, Nm.lit.le(1, Sp.Ask.most(), {==}))))))
 
 def place(+y: Rt.Layout, +fine: Sp.Layout.fine(y)) -> C.Place(y, Places(y), Sp.Lim.none{}, Shown(), Regs(y), 4n, G.Most(Rr.Eng(y))):

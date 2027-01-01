@@ -59,7 +59,7 @@ def step.run(+own9: Gv9.Low, s: Nt.State, +y: Rt.Layout, +z: Nat, +q: Nat, +b: N
       D0.fun.run(own9, Rt.Fun.tidy.walk(y, z), q, [wb, Nt.Wd.adr{g}, we, Nt.Wd.num{f}, Nt.Wd.num{k}], s0, fs, o, code, {==},
         Inr{(Agp.not.end(b, e, K.le.trans(1n+b, c, e, lt, ce)), ([wb], (Nt.Wd.adr{c}, (s0, ({==}, (nx, ([Nt.Wd.adr{x}, Nt.Wd.adr{zz}], (Nt.Wd.num{v}, (s0,
           (Ao.cons(Nt.Exp.op.run(Nt.Op.plus{}, Some{we}, g1), Nt.Wd.adr{x}, Nt.Wds.cons(Nt.Exp.op.run(Nt.Op.plus{}, Some{we}, g2), Some{Nil{}}), [Nt.Wd.adr{zz}], a1, Ao.cons(Nt.Exp.op.run(Nt.Op.plus{}, Some{we}, g2), Nt.Wd.adr{zz}, Some{Nil{}}, Nil{}, a2, {==})),
-            (lv, h)))))))))))})
+            (lv, h)))))))))))}, {==})
 
 def step.dead(+own9: Gv9.Low, s: Nt.State, +q: Nat, +b: Nat, +g: Nat, +e: Nat, +f: Nat, +k: Nat, +c: Nat, +o: Nt.Res, +fs: List<&2, Nt.Fun>, h: {Walk.run(own9, q, c, g, e, f, k, s, fs) == o : Nt.Res}) ->
   D0.Does(own9, Me0.Step.code(), q, [Nt.Wd.adr{b}, Nt.Wd.adr{g}, Nt.Wd.adr{e}, Nt.Wd.num{f}, Nt.Wd.num{k}, Nt.Wd.adr{c}, Nt.Wd.num{0n}], s, fs, o):
@@ -139,7 +139,7 @@ def walk.end(+own9: Gv9.Low, s: Nt.State, +y: Rt.Layout, +z: Nat, +q: Nat, +b: N
                 (Nt.Wd.num{h}, (s3, (eh, (Ao.store(s2, Nt.Wd.flat{w2, pg}, Some{Nt.Wd.adr{3n}}, 3n, Nt.Wd.num{h}, Ao.flat.with(s1, Nt.Wd.flat{w2, pg}), {==}, K.le.trans(4n, 8n, top, {==}, t8)),
                   (Nt.Wd.num{k}, (s4, ({==}, (Ao.store(s3, Nt.Wd.flat{w3, pg}, Some{Nt.Wd.adr{6n}}, 6n, Nt.Wd.num{k}, Ao.flat.with(s2, Nt.Wd.flat{w3, pg}), {==}, K.le.trans(7n, 8n, top, {==}, t8)),
                     (Nt.Wd.num{m}, (s5, ((%Equal.sym(Maybe<&2, Nt.Wd>, Nt.Wds.get(gs, 4n), Some{Nt.Wd.adr{tp}}, tt) : {Me0.Most.exp(Nt.Op.run(Nt.Op.mul{}, Nt.Wd.num{Nt.Page.words()}, Nt.Wd.num{z}), Me0.Most.exp(Nt.Exp.op.run(Nt.Op.span{}, _, Some{Nt.Wd.adr{Rt.Layout.old(y)}}), Mk.Half.exp(Nt.Op.run(Nt.Op.span{}, Nt.Wd.adr{g}, Nt.Wd.adr{0n})))) == Some{Nt.Wd.num{m}} : Maybe<&2, Nt.Wd>}; em),
-                      (Ao.store(s4, Nt.Wd.flat{w4, pg}, Some{Nt.Wd.adr{4n}}, 4n, Nt.Wd.num{m}, Ao.flat.with(s3, Nt.Wd.flat{w4, pg}), {==}, K.le.trans(5n, 8n, top, {==}, t8)), (Nt.Wd.num{0n}, ({==}, {==})))))))))))))))))))))))))})
+                      (Ao.store(s4, Nt.Wd.flat{w4, pg}, Some{Nt.Wd.adr{4n}}, 4n, Nt.Wd.num{m}, Ao.flat.with(s3, Nt.Wd.flat{w4, pg}), {==}, K.le.trans(5n, 8n, top, {==}, t8)), (Nt.Wd.num{0n}, ({==}, {==})))))))))))))))))))))))))}, {==})
 
 def Walk.less(+own9: Gv9.Low, +xs: List<&2, A.Blk>, +q: Nat, +b: Nat, +e: Nat, +pg: Nat, +max: Nat, +tp: Nat, +fs: List<&2, Nt.Fun>) -> Type:
   @+s: Nt.State -> @+ws: List<&2, Nt.Wd> -> @+es: List<&2, A.Blk> -> @+g: Nat -> @+f: Nat -> @+k: Nat -> {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd} -> Me0.Top.is(s, tp) -> Me0.Stand(xs, b, g, e, f, k, es, ws, pg, max) -> Me0.Swept(xs, b, es, ws, max, e, s, Walk.run(own9, q, b, g, e, f, k, s, fs))

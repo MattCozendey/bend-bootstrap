@@ -46,7 +46,7 @@ def code.full(+own9: Gv9.Low, s: Nt.State, t: Nt.State, +y: Rt.Layout, +z: Nat, 
       +old = {Nt.Wd.adr{Rt.Layout.old(y)} : Nt.Wd}
       D0.fun.run(own9, Rt.Fun.tidy.sweep(y, z), q, [], s0, fs, Nt.Res.ret{Nt.Wd.num{0n}, t0}, code, {==},
         (Nt.Wd.num{Ft.Words(z)}, (Me0.First(s0, ws, pg, z), (Ao.mul(Nt.Page.words(), z, fz), (Ao.store(s0, Nt.Wd.flat{ws, pg}, Some{Nt.Wd.adr{4n}}, 4n, Nt.Wd.num{Ft.Words(z)}, hf, {==}, K.le.trans(5n, 8n, Nat.mul(pg, Nt.Page.words()), {==}, t8)),
-          ([old, Nt.Wd.adr{tp}], (Nt.Wd.none{}, (t0, (Ao.cons(Some{old}, old, Nt.Wds.cons(Nt.Wds.get(gs, 4n), Some{Nil{}}), [Nt.Wd.adr{tp}], {==}, Ao.cons(Nt.Wds.get(gs, 4n), Nt.Wd.adr{tp}, Some{Nil{}}, Nil{}, tt, {==})), (hl, Inl{({==}, (Nt.Wd.num{0n}, ({==}, {==})))}))))))))))
+          ([old, Nt.Wd.adr{tp}], (Nt.Wd.none{}, (t0, (Ao.cons(Some{old}, old, Nt.Wds.cons(Nt.Wds.get(gs, 4n), Some{Nil{}}), [Nt.Wd.adr{tp}], {==}, Ao.cons(Nt.Wds.get(gs, 4n), Nt.Wd.adr{tp}, Some{Nil{}}, Nil{}, tt, {==})), (hl, Inl{({==}, (Nt.Wd.num{0n}, ({==}, {==})))}))))))))), {==})
 
 def code.none(+own9: Gv9.Low, s: Nt.State, t: Nt.State, u: Nt.State, +y: Rt.Layout, +z: Nat, +q: Nat, +tp: Nat, +e: Nat, +ws: List<&2, Nt.Wd>, +pg: Nat, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, found: Me0.Sweep.found(y, z, fs), +fz: {Nt.Nat.fits(Ft.Words(z)) == True{} : Bool}, +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +t8: Sp.Le(8n, Nat.mul(pg, Nt.Page.words())), +tt: Wa.Top.is(s, tp),
   +hl: {He0.Heal.run(own9, q, Rt.Layout.old(y), tp, Me0.First(s, ws, pg, z), fs) == Nt.Res.ret{Nt.Wd.num{0n}, t} : Nt.Res}, +ht: {Nt.State.flat(t) == f : Nt.Wd}, +in0: Ao.In(f, 0n), +i0: A.Is(Nt.Flat.ws(f), 0n, Nt.Wd.num{e}), +fe: {Nt.Nat.fits(e) == True{} : Bool}, +fn: {Nt.Nat.fits(Me0.Need(e)) == True{} : Bool},
@@ -63,7 +63,7 @@ def code.none(+own9: Gv9.Low, s: Nt.State, t: Nt.State, u: Nt.State, +y: Rt.Layo
         (Nt.Wd.num{Ft.Words(z)}, (Me0.First(s0, ws, pg, z), (Ao.mul(Nt.Page.words(), z, fz), (Ao.store(s0, Nt.Wd.flat{ws, pg}, Some{Nt.Wd.adr{4n}}, 4n, Nt.Wd.num{Ft.Words(z)}, hf, {==}, K.le.trans(5n, 8n, Nat.mul(pg, Nt.Page.words()), {==}, t8)),
           ([old, Nt.Wd.adr{tp}], (Nt.Wd.num{0n}, (t0, (Ao.cons(Some{old}, old, Nt.Wds.cons(Nt.Wds.get(gs, 4n), Some{Nil{}}), [Nt.Wd.adr{tp}], {==}, Ao.cons(Nt.Wds.get(gs, 4n), Nt.Wd.adr{tp}, Some{Nil{}}, Nil{}, tt, {==})), (hl, Inr{({==},
             (Nt.Wd.num{e}, (Ao.fetch(t0, f, Some{Nt.Wd.adr{0n}}, 0n, Nt.Wd.num{e}, ht, {==}, in0, i0),
-              ([Nt.Wd.num{Me0.Need(e)}], (Nt.Wd.none{}, (u0, (Ao.cons(ne, Nt.Wd.num{Me0.Need(e)}, Some{Nil{}}, Nil{}, Me0.need.exp(e, fe, fn), {==}), (hi, Inl{({==}, (Nt.Wd.num{0n}, ({==}, {==})))}))))))))}))))))))))
+              ([Nt.Wd.num{Me0.Need(e)}], (Nt.Wd.none{}, (u0, (Ao.cons(ne, Nt.Wd.num{Me0.Need(e)}, Some{Nil{}}, Nil{}, Me0.need.exp(e, fe, fn), {==}), (hi, Inl{({==}, (Nt.Wd.num{0n}, ({==}, {==})))}))))))))}))))))))), {==})
 
 def code.goes(+own9: Gv9.Low, s: Nt.State, t: Nt.State, u: Nt.State, v: Nt.State, w: Nt.State, +y: Rt.Layout, +z: Nat, +q: Nat, +tp: Nat, +e: Nat, +ws: List<&2, Nt.Wd>, +pg: Nat, +f: Nt.Wd, +f2: Nt.Wd, +o: Nt.Res, +fs: List<&2, Nt.Fun>, found: Me0.Sweep.found(y, z, fs), +fz: {Nt.Nat.fits(Ft.Words(z)) == True{} : Bool}, +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +t8: Sp.Le(8n, Nat.mul(pg, Nt.Page.words())), +tt: Wa.Top.is(s, tp),
   +hl: {He0.Heal.run(own9, q, Rt.Layout.old(y), tp, Me0.First(s, ws, pg, z), fs) == Nt.Res.ret{Nt.Wd.num{0n}, t} : Nt.Res}, +ht: {Nt.State.flat(t) == f : Nt.Wd}, +in0: Ao.In(f, 0n), +i0: A.Is(Nt.Flat.ws(f), 0n, Nt.Wd.num{e}), +fe: {Nt.Nat.fits(e) == True{} : Bool}, +fn: {Nt.Nat.fits(Me0.Need(e)) == True{} : Bool},
@@ -104,7 +104,7 @@ def code.goes(+own9: Gv9.Low, s: Nt.State, t: Nt.State, u: Nt.State, v: Nt.State
                         Ao.cons(Nt.Wds.get(gs3, 4n), Nt.Wd.adr{tp}, Nt.Wds.cons(xe, Some{Nil{}}), [we], tv, Ao.cons(xe, we, Some{Nil{}}, Nil{}, ae, {==}))), (sc,
                       ([Nt.Wd.adr{8n}, Nt.Wd.adr{8n}, we, zero, zero],
                         (Ao.cons(Some{Nt.Wd.adr{8n}}, Nt.Wd.adr{8n}, Nt.Wds.cons(Some{Nt.Wd.adr{8n}}, Nt.Wds.cons(xe, Some{[zero, zero]})), [Nt.Wd.adr{8n}, we, zero, zero], {==},
-                          Ao.cons(Some{Nt.Wd.adr{8n}}, Nt.Wd.adr{8n}, Nt.Wds.cons(xe, Some{[zero, zero]}), [we, zero, zero], {==}, Ao.cons(xe, we, Some{[zero, zero]}, [zero, zero], ae, {==}))), h)))))))))))))))))))))))))}))))))))}))))))))))
+                          Ao.cons(Some{Nt.Wd.adr{8n}}, Nt.Wd.adr{8n}, Nt.Wds.cons(xe, Some{[zero, zero]}), [we, zero, zero], {==}, Ao.cons(xe, we, Some{[zero, zero]}, [zero, zero], ae, {==}))), h)))))))))))))))))))))))))}))))))))}))))))))), {==})
 
 def clear.at(+own9: Gv9.Low, +n: Nat, +q: Nat, +j: Nat, +ej: {Nat.add(n, 1n+j) == q : Nat}, +x: Nat, +s: Nt.State, +ws: List<&2, Nt.Wd>, +pg: Nat, +fs: List<&2, Nt.Fun>, +found: Mk.Clear.found(fs), +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), Nat.mul(pg, Nt.Page.words())), +hi: Sp.Le(Nat.add(n, x), Nat.mul(pg, Nt.Page.words()))) ->
   Mk.Cleared(n, x, ws, pg, s, Mk0.Clear.run(own9, q, x, Nat.add(n, x), s, fs)):

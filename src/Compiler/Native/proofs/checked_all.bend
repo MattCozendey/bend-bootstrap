@@ -833,6 +833,14 @@ def r.goto(d: Maybe<&2, Nt.Fun>, +n: Nat, -f: Nt.Ins -> Nt.Res, -g: Nt.Ins -> Nt
 # --------
 
 
+# this rule asks about no mark
+def named.all(+fs: List<&2, Nt.Fun>, m: Maybe<&2, Nt.Fn>) -> {Ck.Plain.named(All(), fs, m) == Nt.Fun.named(fs, m) : Maybe<&2, Nt.Fun>}:
+  match m:
+    case Some{_}:
+      {==}
+    case None{}:
+      {==}
+
 def ins(n: Nat, c: Nt.Ins, +ls: Ck.Words(), +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Sub(Ck.Ins.run(All(), n, c, ls, s, fs), Nt.Ins.run(n, c, ls, s, fs)):
   match n c:
     case 0n Nt.Ins.let{+e, +d}:
@@ -890,7 +898,7 @@ def ins(n: Nat, c: Nt.Ins, +ls: Ck.Words(), +s: Nt.State, +fs: List<&2, Nt.Fun>)
     case 0n Nt.Ins.goto{_, _}:
       {==}
     case 1n+(+p) Nt.Ins.goto{+i, +es}:
-      r.words(Ck.State.exps(All(), s, es, ls), Nt.State.exps(s, es, ls), s.exps(s, es, ls), ws => Nt.Res.word(Ck.State.exp(All(), s, i, ls), x => Nt.Res.goto(Nt.Fun.named(fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws), b => Ck.Ins.run(All(), p, b, ws, s, fs))), ws => Nt.Res.word(Nt.State.exp(s, i, ls), x => Nt.Res.goto(Nt.Fun.named(fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws), b => Nt.Ins.run(p, b, ws, s, fs))), +ws => r.word(Ck.State.exp(All(), s, i, ls), Nt.State.exp(s, i, ls), s.exp(s, i, ls), x => Nt.Res.goto(Nt.Fun.named(fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws), b => Ck.Ins.run(All(), p, b, ws, s, fs)), x => Nt.Res.goto(Nt.Fun.named(fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws), b => Nt.Ins.run(p, b, ws, s, fs)), +x => r.goto(Nt.Fun.named(fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws), b => Ck.Ins.run(All(), p, b, ws, s, fs), b => Nt.Ins.run(p, b, ws, s, fs), +b => ins(p, b, ws, s, fs))))
+      r.words(Ck.State.exps(All(), s, es, ls), Nt.State.exps(s, es, ls), s.exps(s, es, ls), ws => Nt.Res.word(Ck.State.exp(All(), s, i, ls), x => Nt.Res.goto(Ck.Plain.named(All(), fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws), b => Ck.Ins.run(All(), p, b, ws, s, fs))), ws => Nt.Res.word(Nt.State.exp(s, i, ls), x => Nt.Res.goto(Nt.Fun.named(fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws), b => Nt.Ins.run(p, b, ws, s, fs))), +ws => r.word(Ck.State.exp(All(), s, i, ls), Nt.State.exp(s, i, ls), s.exp(s, i, ls), x => Nt.Res.goto(Ck.Plain.named(All(), fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws), b => Ck.Ins.run(All(), p, b, ws, s, fs)), x => Nt.Res.goto(Nt.Fun.named(fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws), b => Nt.Ins.run(p, b, ws, s, fs)), +x => (%named.all(fs, Nt.Wd.fn(x)) : Sub(Nt.Res.goto(Ck.Plain.named(All(), fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws), b => Ck.Ins.run(All(), p, b, ws, s, fs)), Nt.Res.goto(_, List.length(&2, Nt.Wd, ws), b => Nt.Ins.run(p, b, ws, s, fs))); r.goto(Ck.Plain.named(All(), fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws), b => Ck.Ins.run(All(), p, b, ws, s, fs), b => Nt.Ins.run(p, b, ws, s, fs), +b => ins(p, b, ws, s, fs)))))
     case 0n Nt.Ins.ret{+e}:
       r.word(Ck.State.exp(All(), s, e, ls), Nt.State.exp(s, e, ls), s.exp(s, e, ls), w => Nt.Res.ret{w, s}, w => Nt.Res.ret{w, s}, +w => {==})
     case 1n+(+p) Nt.Ins.ret{+e}:

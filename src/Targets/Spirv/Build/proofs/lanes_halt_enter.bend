@@ -73,7 +73,7 @@ def Memory(+y: Rt.Layout, +m: Words(), +ks: Spots(), +notes: Spots(), +rest: Lan
 # and the registers, the arrays and the checkpoint of the call d
 def Machine(+y: Rt.Layout, +m: Words(), +ks: Spots(), +notes: Spots(), +rest: Lanes(), +start: Nat, +lim: Nat, +base: Nat, +od: Nat, +hp: Nat, +l: Nat, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +new: Spots(), +olds: Spots(), +b: Nat, +hn: Nat, +us: List<&2, Nat>, +p: U32, +c: U32, +bs: S.Blocks(), +nn: Lr.Nums, +tp: Nat, +ms: Lw.Marks(), +fx: Ss.Fix, +k: Ss.Call, +d: Ss.Call, +ws: Words(), +xs: List<&2, S.Noted>, +two: Nat, +bu: Mm.Buffers) -> Data:
   Gc.And(Hr0.Regs.before(nn, bu, start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds),
-    Gc.And(Gc.And(Ls.Arrays(Nt.Mem.get(m, Nt.Flat.at()), nn, bu), Hp.Ex(Nat, j => Gc.And({end == Nat.mul(j, Nt.Page.words()) : Nat}, Ls.Counts(True{}, bu, 1, 16n, j)))),
+    Gc.And(Gc.And(Gc.And(Ls.Arrays(Nt.Mem.get(m, Nt.Flat.at()), nn, bu), S.Arrays.zero(bu, Nt.Mem.get(m, Nt.Flat.at()))), Hp.Ex(Nat, j => Gc.And({end == Nat.mul(j, Nt.Page.words()) : Nat}, Ls.Counts(True{}, bu, 1, 16n, j)))),
     N.Check.at(N.Prog{bs, nn, y, tp, two, ms}, fx, S.Cells{m, ks, notes, Con{S.Lane{0n, Hs.First(start, lim, base, od, hp, l, from, to, top, full, end, next, new, olds)}, rest}}, bu, Some{d}, b)))
 
 # the state of a stop at the call k. The cells are those of the first lane, and those that the lanes see before the place o where the cells of the stop start

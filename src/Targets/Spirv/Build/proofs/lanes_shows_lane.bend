@@ -107,7 +107,7 @@ def near.at(b: Bool, +x: Nat, +y: Nat, h: Mn.Near(x), g: Mn.Near(y)) -> Mn.Near(
 def counted(+b: Bool, +q: Bool, +g: Bool, +n: Lr.Nums, +u: Mm.Buffers, +v: Mm.Buffers, +m: H.Mem(), +k: H.Mem(), +t9: Nat, +hp: Nat, +st: Nat, +lm: Nat, +tp: Nat, +base: Nat, +np: Nat, +next: Nt.Wd, +pu: Nat, +pa: Nat,
   +ef: {Nt.Mem.get(k, Nt.Flat.at()) == Nt.Mem.get(m, Nt.Flat.at()) : Nt.Wd}, +e: Sa.Same2(v, u), sm: K.P2(K.P2(Sw.Same(u, v, 33), K.P2(Sw.Same(u, v, 34), Sw.Same(u, v, 35))), K.P2(K.P2(Sw.Same(u, v, 36), Sw.Same(u, v, 37)), K.P2(Sw.Same(u, v, 38), Sw.Same(u, v, 39)))),
   +us: Gc.Le(Ss.Used(b, q, g, hp, tp, pu, np), pa), +ha: Gc.Le(pa, U32.to_nat(65535)), +sz: Pg.Size(u, pa), +r32: S.Control.is(u, 32, Gr.U(Ss.Used(b, q, g, hp, tp, pu, np))), +h33: S.Control.is(v, 33, 0), +h34: S.Control.is(v, 34, Gr.U(pa)), +h35: S.Control.is(v, 35, 0),
-  ar: Ls.Arrays(Nt.Mem.get(m, Nt.Flat.at()), n, v)) -> S.Arrays.at(0n, n, u, k, Ss.Showed(b, q, g, t9, hp, st, lm, tp, Mn.W(pu), base, np, next)):
+  ar: Gc.And(Ls.Arrays(Nt.Mem.get(m, Nt.Flat.at()), n, v), S.Arrays.zero(v, Nt.Mem.get(m, Nt.Flat.at())))) -> S.Arrays.at(0n, n, u, k, Ss.Showed(b, q, g, t9, hp, st, lm, tp, Mn.W(pu), base, np, next)):
   ((e33, (e34, e35)), ((e36, e37), (e38, e39))) = sm
   Pg.owner(b, q, g, n, u, v, m, k, t9, hp, st, lm, tp, base, np, next, pu, pa, ef, e, e33, e34, e35, e36, e37, e38, e39, us, ha, sz, r32, h33, h34, h35, ar)
 
@@ -120,7 +120,7 @@ def owner(+es: Rs.Ones(), +b: Bool, +q: Bool, +g: Bool, +t: Bool, +mb: Bool, +b3
   +ne: Re.Nears(hp, lr, old, fr, tp, Mn.W(pu), st, lm, base), +nr: Mn.Near(Rs.All.end(es, hp)), +a6: Gc.Le(64n, hp), +nl: Mn.Near(lm), +inn: Ti.Inn(b, hp, st, lm), +le: Gc.Le(Rs.All.end(es, hp), Nat.add(48n, hp)),
   +h32: S.Control.is(St.After(cs, bs), 32, Gr.U(pu)), +h34: S.Control.is(St.After(cs, bs), 34, Gr.U(pa)),
   +rm: {Bool.or(Bool.not(Sc.Tight(S.Bytes(lm), Sc.Free(b, S.Bytes(hp), S.Bytes(st)), nb)), Sc.Fits(0, S.Bytes(tp), S.Bytes(Mn.W(pu)), nd, Gr.U(pa), nb)) == True{} : Bool}, +an: Af.Answers(b, q, g, t, mb, b3, b0, 0, nd, sh, Rs.All.end(es, hp), lr, tp, Mn.W(pu), Gr.U(pa), st, lm, nb),
-  +hpa: Gc.Le(pa, U32.to_nat(65535)), +hup: Gc.Le(pu, pa), +z33: S.Control.is(St.After(cs, bs), 33, 0), +z35: S.Control.is(St.After(cs, bs), 35, 0), +sz: Pg.Size(bs, pa), +af: Ls.Arrays(Nt.Mem.get(m, Nt.Flat.at()), n, St.After(cs, bs)), +s2: Sa.Same2(bs, St.After(cs, bs)),
+  +hpa: Gc.Le(pa, U32.to_nat(65535)), +hup: Gc.Le(pu, pa), +z33: S.Control.is(St.After(cs, bs), 33, 0), +z35: S.Control.is(St.After(cs, bs), 35, 0), +sz: Pg.Size(bs, pa), +af: Gc.And(Ls.Arrays(Nt.Mem.get(m, Nt.Flat.at()), n, St.After(cs, bs)), S.Arrays.zero(St.After(cs, bs), Nt.Mem.get(m, Nt.Flat.at()))), +s2: Sa.Same2(bs, St.After(cs, bs)),
   +h: N.Call.at(n, ms, top, 0n, c, w, x, St.After(cs, bs), S.Cells{m, shown, notes, ss}, S.Space{st, lm, base, old, Gc.Regs{hp, lr, Nt.Wd.adr{fr}, to, tp, full, Mn.W(pu), next}, y})) ->
   N.Call.at(n, ms, top, 0n, c, w, x, St.After(Sr.Words(es, b, q, g, t, mb, b3, b0, Gr.U(lk), hp, S.Bytes(tp), S.Bytes(st), S.Bytes(lm), nb, cs), bs), S.Cells{Ra.All.mem(es, hp, ba, m, m), H.Show.of(y, shown), notes2, ss2},
     Ss.Showed(b, q, g, Sp.Tn(b, q, Rs.All.end(es, hp), tp, np), Rs.All.end(es, hp), st, lm, tp, Mn.W(pu), base, np, next)):

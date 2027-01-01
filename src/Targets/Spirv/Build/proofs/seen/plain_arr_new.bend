@@ -48,7 +48,7 @@ def v.at(+own9: Ow.Own, s: Nt.State, +j: Nat, +v: Nt.Wd) -> {Gv9.State.exps(own9
       {==}
 
 def new.head(+own9: Ow.Own, +q: Nat, +j: Nat, +v: Nt.Wd, +tw: Nt.Wd, +s: Nt.State, +fs: List<&2, Nt.Fun>, +o: Nt.Res, found: Me0.New.found(fs), +e: {Ash0.Shape.run(own9, q, v, s, fs) == Nt.Res.ret{tw, s} : Nt.Res}, h: D0.Does(own9, Me0.New.start(), q, [Nt.Wd.nat{j}, v, tw], s, fs, o)) -> {New.run(own9, 1n+q, j, v, s, fs) == o : Nt.Res}:
-  D0.fun.run(own9, Rt.Fun.array.new(), q, [Nt.Wd.nat{j}, v], s, fs, o, Me0.new.fun(fs, found), {==}, ([v], (tw, (s, (v.at(own9, s, j, v), (e, h))))))
+  D0.fun.run(own9, Rt.Fun.array.new(), q, [Nt.Wd.nat{j}, v], s, fs, o, Me0.new.fun(fs, found), {==}, ([v], (tw, (s, (v.at(own9, s, j, v), (e, h))))), {==})
 
 def new.none(+own9: Ow.Own, +q: Nat, +j: Nat, +v: Nt.Wd, +s: Nt.State, +fs: List<&2, Nt.Fun>) -> D0.Does(own9, Me0.New.start(), q, [Nt.Wd.nat{j}, v, Nt.Wd.none{}], s, fs, Nt.Res.ret{Nt.Wd.none{}, s}):
   +ls = {[Nt.Wd.nat{j}, v, Nt.Wd.none{}] : List<&2, Nt.Wd>}
