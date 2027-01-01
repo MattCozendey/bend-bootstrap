@@ -966,6 +966,11 @@ def Room.rests(+n: Lr.Nums, cs: S.Cells, +v: Mm.Buffers, +s: S.Space) -> Data:
 def Silent(+v: Mm.Buffers, +two: Nat) -> Data:
   Gc.And(Hp.Ex(U32, m => Gc.And(S.Link.is(v, two, G.At.mode(), m), {U32.is_eq(m, G.Mode.asked()) == False{} : Bool})), Gc.And(S.Link.is(v, two, G.At.short(), 0), S.Link.is(v, two, G.At.asks(), 0)))
 
+# The first lane on its way back to the checkpoint. It owes no half of a record either: Forget of ../../Machine/group.bend has written the 0, and no turn on that way says a record. A half that it still said would change a note, and the
+# memory from which it reads the arguments of the call has to stay as the checkpoint has it
+def Silent.back(+v: Mm.Buffers, +two: Nat) -> Data:
+  Gc.And(Silent(v, two), S.Link.is(v, two, G.At.echo(), 0))
+
 def Silent.lane(l: Nat, +v: Mm.Buffers, +two: Nat) -> Data:
   match l:
     case 0n:
@@ -1201,7 +1206,7 @@ def Lane.comes.far(+i: Maybe<&2, Far>, g: Prog, +l: Nat, +own: Maybe<&2, S.Own>,
   match g:
     case Prog{_, +n, +y, +top, +two, +ms}:
       Gc.And(Gc.And({l == 0n : Nat}, Gc.And({own == None{} : Maybe<&2, S.Own>}, {es == Nil{} : List<&2, S.Entry>})), Hp.Ex(S.Cpu, x => Hp.Ex(Mm.Buffers, u => Hp.Ex(Nat, j => Hp.Ex(Nt.Wd, k => Asked(i, l, Far.to{j},
-        Gc.And(Gc.And(S.Cpu.stands(x, v), Gc.And(Loads.same(S.Cells.mem(cs), u, v, two), Gc.And(Scan.same(u, v, two), Gc.And(S.Control.is(u, 0, 0), Gc.And(Hp.Ex(U32, m => Gc.And(S.Link.is(v, two, G.At.mode(), m), {Se.Cap.of(m) == 24n : Nat})), Silent(v, two)))))), Gc.And(Gc.And(Calls.in(u, two), Loads.way(j, n, ms, top, two, c, k, x, u, cs, s)),
+        Gc.And(Gc.And(S.Cpu.stands(x, v), Gc.And(Loads.same(S.Cells.mem(cs), u, v, two), Gc.And(Scan.same(u, v, two), Gc.And(S.Control.is(u, 0, 0), Gc.And(Hp.Ex(U32, m => Gc.And(S.Link.is(v, two, G.At.mode(), m), {Se.Cap.of(m) == 24n : Nat})), Silent.back(v, two)))))), Gc.And(Gc.And(Calls.in(u, two), Loads.way(j, n, ms, top, two, c, k, x, u, cs, s)),
           Gc.And(Room.keeps(S.Cells.mem(cs), s, 24n), Task.words(None{}, c, k, Nil{}, Nil{}, Nil{}, v, two, cs, s))))))))))
 
 def Lane.comes(g: Prog, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: List<&2, S.Entry>, +cs: S.Cells, +s: S.Space, +v: Mm.Buffers) -> Data:

@@ -125,7 +125,7 @@ def Alone(+l: Nat, +own: Maybe<&2, S.Own>) -> Data:
 
 # nothing is asked either
 def Many.not(+two: Nat, +o: Mm.Buffers) -> Data:
-  Gc.And(Hp.Ex(U32, m => Gc.And(S.Link.is(o, two, G.At.mode(), m), {Se.Cap.of(m) == 24n : Nat})), N.Silent(o, two))
+  Gc.And(Hp.Ex(U32, m => Gc.And(S.Link.is(o, two, G.At.mode(), m), {Se.Cap.of(m) == 24n : Nat})), N.Silent.back(o, two))
 
 def Comes(+i: N.Far, +g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +c: Ss.Call, +es: Es(), +cs: S.Cells, +s: S.Space, +vs: Vs(), +v: Mm.Buffers) -> Data:
   +two = N.Prog.two(g)
