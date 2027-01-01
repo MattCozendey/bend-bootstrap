@@ -32,7 +32,12 @@ Looked at, no gap: the links that a stop writes (47, 49, 80, 81, 84, 104, 125, 1
 
 MINE
   For Halts.at, all in lanes_halts_law.bend:
-    Runs.law     the run of the stop, its save, and the place of the first lane behind it. Parts that hold: lanes_halts_called, _begin, _cap, _assemble, _near, _real.
+    Runs.law     the run of the stop, its save, and the place of the first lane behind it. Parts that hold: lanes_halts_called, _begin, _cap, _assemble, _near, _real, and the chain _twin, _close, _heap, _end, _slot, _seat.
+                 LEMMA at of lanes_halts_seat.bend gives Halted.at behind the save. Left, in this order:
+                   1. Passed (lanes_halts_pass) and Real (lanes_halts_real) have to say also Fc 0, Ripe 0, and that Fp, Alt, Sp, Acc are as before (Lv.after on the run of Quiet.code, as for Fail). This needs that no part of Quiet.code sets them: not tried.
+                   2. Halts.body and Root.stood.far from Halted.at: Calls.in, Cpu.stands (Ns.machine.on), Status, the links 44, 45, park, and Epoch.stops (LEMMA epoch of lanes_halts_facts).
+                   3. From Given: the words of the call in bw (Frame of lanes_halts_called), Known of lanes_halts_collect, that the control words 0 and 5 are 0 and Acc is 4294967295 at the call, and that the word of the number in bw is the variable Ent.
+                   4. Stays and the join of all.
     Lanes.law    the other lanes are as they were
     Links.law    the epoch is one more, and used and away are 0
   For the kind: Puts.law(halts), Odd.law(halts), Rest.law(halts), Joined.law, St.Halt.law(halts) when last is 2.
@@ -43,3 +48,36 @@ OTHER
   Go.Free.law (WATCHED), Go.Limits.law (LIMIT), Go.Trap.law(halts) (BEHIND), Ln.Wants.at, Ln.Shows.at (room). Next.law and Meets.law are in the base.
 
 When MINE and OTHER hold, 2 laws close: Ln.Halts.at and Kind.law(halts).
+
+NOT JUDGED
+  The sweep of the files that reach gaps 1, 2 and 3 was stopped: 59 of 209 files hold, 0 refused, 150 have no verdict. Four of these were asked alone and met the limit of 420 s or 6000 MB: lanes_behind_goes (50 defs), lanes_more_roomy (41), lanes_behind_free (27), lanes_behind_law (11); judge them with each.sh. A repair may be needed in any of them:
+    lanes_behind_goes, lanes_behind_free, lanes_calls_vars, lanes_dispatch_down, lanes_ended_after
+    lanes_ended_ends, lanes_ended_law, lanes_ended_opens, lanes_ended_took, lanes_ends_on
+    lanes_enter_runs, lanes_fails_law, lanes_firm_gives, lanes_first_knows, lanes_ghost_went
+    lanes_gives_now, lanes_gives_ran, lanes_gives_went, lanes_gone_closes, lanes_gone_law
+    lanes_gone_now, lanes_grown, lanes_halt_laws, lanes_halt_turn, lanes_halts_open
+    lanes_idle_at, lanes_inside_back, lanes_inside_call, lanes_inside_cases, lanes_inside_gave
+    lanes_inside_hop_ran, lanes_inside_law, lanes_inside_moves, lanes_inside_plain, lanes_inside_run
+    lanes_inside_step, lanes_inside_trap, lanes_inside_works, lanes_joins_count, lanes_joins_top
+    lanes_last_may, lanes_left_after, lanes_left_law, lanes_left_top, lanes_next_call
+    lanes_null_chain, lanes_null_land, lanes_own_law, lanes_passes_open, lanes_place_law
+    lanes_puts_middle, lanes_puts_vars, lanes_quits_law, lanes_rests_went, lanes_settles_law
+    lanes_shows_many, lanes_sizes_on, lanes_stay_dispatch, lanes_stay_lane, lanes_stay_mine
+    lanes_told_rise, lanes_touch_below, lanes_touch_start, lanes_trap_falls, lanes_trap_law
+    lanes_turn_leads, lanes_waits_now, lanes_waits_on, lanes_waits_top, lanes_walks_first
+    lanes_went_ends, lanes_went_steps, lanes_x2_begun, lanes_x2_turns, lanes_more_roomy
+    lanes_behind_law, lanes_call_rows, lanes_calls_puts, lanes_calls_way, lanes_deal_free
+    lanes_end_law, lanes_ended_case, lanes_ended_gives, lanes_ended_now, lanes_ended_reads
+    lanes_ended_top, lanes_enter_decides, lanes_fails_kind, lanes_fails_turn, lanes_firm_leads
+    lanes_ghost_home, lanes_gives_ends, lanes_gives_open, lanes_gives_top, lanes_gone_after
+    lanes_gone_done, lanes_gone_many, lanes_gone_off, lanes_halt_ahead, lanes_halt_stood
+    lanes_halts_kind, lanes_idle_after, lanes_inside_ahead, lanes_inside_busy, lanes_inside_case
+    lanes_inside_count, lanes_inside_goes, lanes_inside_kind, lanes_inside_lends, lanes_inside_parked
+    lanes_inside_ran, lanes_inside_stay, lanes_inside_top, lanes_inside_view, lanes_joins_after
+    lanes_joins_law, lanes_lane_proof, lanes_leaves_walk, lanes_left_case, lanes_left_read_law
+    lanes_near_law, lanes_null_agree, lanes_null_kept, lanes_null_lands, lanes_own_real
+    lanes_place_lane, lanes_place_lent, lanes_puts_quiet, lanes_puts_way, lanes_quits_went
+    lanes_saved, lanes_shows_less, lanes_shows_short, lanes_stay_all, lanes_stay_kind
+    lanes_stay_laws, lanes_stay_ways, lanes_told_vars, lanes_touch_mine, lanes_touch_whole
+    lanes_trap_gives, lanes_turn_fails, lanes_waits_done, lanes_waits_old, lanes_waits_open
+    lanes_walks_comes, lanes_went_deal, lanes_went_give, lanes_went_still, lanes_x2_down
