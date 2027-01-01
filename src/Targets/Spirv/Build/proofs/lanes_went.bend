@@ -378,9 +378,13 @@ def Lex(xs: Nats(), ys: Nats(), more: Data) -> Data:
     case _ _:
       No()
 
+# n steps of the program, or a call that goes over into one with fewer passes
+def Ran(+n: Nat, +a: S.All, +b: S.All) -> Data:
+  Gc.Alt(Gc.Le(1n, n), Gc.Le(1n+Root(b, p => Point.passes(p)), Root(a, p => Point.passes(p))))
+
 # the first lane
 def First.went(+bl: S.Blocks(), +two: Nat, +n: Nat, +a: S.All, +r: Nat, +bs: Mm.Buffers, +b: S.All, +q: Nat, +u: Mm.Buffers) -> Data:
-  Lex(Before(two, a, bs), Before(two, b, u), Gc.Alt(Gc.Le(1n, n), Lex(Place(two, a, bs), Place(two, b, u), Gc.Alt(Jobs.fell(bl, a, Lost(a, bs), b, Lost(b, u)), Lex(After(two, a, r, bs), After(two, b, q, u), No())))))
+  Lex(Before(two, a, bs), Before(two, b, u), Gc.Alt(Ran(n, a, b), Lex(Place(two, a, bs), Place(two, b, u), Gc.Alt(Jobs.fell(bl, a, Lost(a, bs), b, Lost(b, u)), Lex(After(two, a, r, bs), After(two, b, q, u), No())))))
 
 # any other lane
 def Other.went(+two: Nat, +n: Nat, +a: S.All, +r: Nat, +bs: Mm.Buffers, +b: S.All, +q: Nat, +u: Mm.Buffers) -> Data:
