@@ -233,10 +233,10 @@ def kept.code(+v: Mm.Buffers, +cs: Mm.Buffers, h: Fs.Shares(v, cs)) -> {Mm.Buffe
 def home(+g: N.Prog, +fx: Sx.Fix, +v: Mm.Buffers, +u: Mm.Buffers, +cs: Mm.Buffers, +vw: S.View.of(u, 0n, N.Prog.two(g), v), co: B.Code.there(g, fx, cs), +sh: Fs.Shares(v, cs), mm: B.Memory(v), wh: Mn.Whole(cs, 2)) -> Ca.Home(g, fx, v):
   (Ca.there(g, fx, cs, v, kept.code(v, cs, sh), co), (Ri.sized(N.Prog.two(g), u, v, vw), (mm, whole(v, cs, sh, wh))))
 
-def comes.home(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +y: S.Cpu, +v: Mm.Buffers, +fw: A.Fits(N.Prog.two(g)), h: Ca.Home(g, fx, v), a: S.Control.is(v, 0, 0) & B.Came(True{}, g, fx, s, y, v)) -> S.Control.is(v, 0, 0) & Gc.Alt(Ca.Stands(g, fx, s, y, v), Ca.Over(g, fx, s, y, v)):
+def comes.home(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +y: S.Cpu, +v: Mm.Buffers, +fw: A.Fits(N.Prog.two(g)), h: Ca.Home(g, fx, v), av: S.Control.is(v, 5, 0), a: S.Control.is(v, 0, 0) & B.Came(True{}, g, fx, s, y, v)) -> S.Control.is(v, 0, 0) & Gc.Alt(Ca.Stands(g, fx, s, y, v), Ca.Over(g, fx, s, y, v)):
   (co, m) = h
   (st, c) = a
-  (st, Cm.came(g, fx, s, y, v, fw, co, m, c))
+  (st, Cm.came(g, fx, s, y, v, fw, co, m, av, c))
 
 def arrives(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +m: Nat, +cs: Mm.Buffers, +ws: B.Vars(), +y: S.Cpu, +v: Mm.Buffers, +u: Mm.Buffers, +i: U32, +n: Nat, uses: @+k: Nat -> Ca.Uses(k, g, fx, s), +fw: A.Fits(N.Prog.two(g)), +e: {Fs.Works(m, cs) == Tn.Loop(n, ws, u) : Tn.Mst()}, +rn: B.Runs(ws, N.Prog.two(g), y, i), +le: Gc.Le(1n+U32.to_nat(i), n),
   +vw: S.View.of(u, 0n, N.Prog.two(g), v), +t: Fr.Tail(N.Prog.two(g), cs, u), +sh: Fs.Shares(v, cs), h: S.Control.is(v, 0, 0) & Gc.Alt(Ca.Stands(g, fx, s, y, v), Ca.Over(g, fx, s, y, v))) -> Lasts(g, fx, s, m, cs, u):
@@ -246,7 +246,7 @@ def arrives(+g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +m: Nat, +cs: Mm.Buffers, +ws:
 # LAW. uses: of the law of a turn, for each number of them: the steps since the call and the passes that are left
 def comes(+o: B.Says, +g: N.Prog, +fx: Sx.Fix, +s: Fl.Step, +r: U32, +w0: Nat, +m: Nat, +cs: Mm.Buffers, uses: @+n: Nat -> Ca.Uses(n, g, fx, s), co: B.Code.there(g, fx, cs), wh: Mn.Whole(cs, 2), +fw: A.Fits(N.Prog.two(g)), h: Fs.Comes(o, g, fx, s, r, w0, m, cs)) -> Sigma<Mm.Buffers, u => S.Control.is(u, 5, 0) & Lasts(g, fx, s, m, cs, u)>:
   (+ws, (+y, (+v, (+u, (+i, (+n, ((+e, ((rn, le), (((+vw, (+t, +sh)), _), (mm, (_, (_, (_, +f5))))))), a))))))) = h
-  (u, (five.of(v, u, viewed(N.Prog.two(g), v, u, vw), f5), arrives(g, fx, s, m, cs, ws, y, v, u, i, n, uses, fw, e, rn, le, vw, t, sh, comes.home(g, fx, s, y, v, fw, home(g, fx, v, u, cs, vw, co, sh, mm, wh), came.zero(g, fx, s, y, v, a)))))
+  (u, (five.of(v, u, viewed(N.Prog.two(g), v, u, vw), f5), arrives(g, fx, s, m, cs, ws, y, v, u, i, n, uses, fw, e, rn, le, vw, t, sh, comes.home(g, fx, s, y, v, fw, home(g, fx, v, u, cs, vw, co, sh, mm, wh), f5, came.zero(g, fx, s, y, v, a)))))
 
 # A dispatch that begins behind a call
 # ------------------------------------
