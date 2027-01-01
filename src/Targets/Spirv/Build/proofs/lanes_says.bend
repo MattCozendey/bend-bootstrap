@@ -15,6 +15,7 @@ import ../../Machine/proofs/writes.bend as W
 import ../../Machine/proofs/may_loose.bend as Ls
 import ../../Shader/proofs/meaning.bend as Me
 import ../../../../Compiler/Native/proofs/checked.bend as Ck
+import ./lanes_walk_reads.bend as Wr
 import ../../Machine/proofs/host/rule.bend as Ru
 
 # The way of a lane, and what holds at each step of it
@@ -76,6 +77,7 @@ def Hosted(as: Tr.Acts(), +waits: Bool, +l: Nat, +two: Nat, +d: S.Cpu, +v: Mm.Bu
 #   places      the places ps have the same words in the memory after the step. A word that the memory has not got yet may come with new pages
 #   status      after a turn the machine asks nothing (0), or for pages (4) of the memory or of the flat arrays, and its frame is not 0. A turn that ends the run may leave the status of this end
 #   asked       behind the steps that the lane has made, the host puts something only when the machine asks: with no question open the next step is a turn
+#   reads       a turn reads in control only the words from the registers on up to the links, and the words 4 and 5 when an answer of the host waits (Reads.own of ./lanes_walk_reads.bend)
 #   marks       of a turn with a mark nothing is said here: what it touches ./lanes_scans.bend says
 
 # A memory of this size has no half word k. The number k is no word of 32 bits: past the last one it would name another word
@@ -126,12 +128,12 @@ def Cpu.fp(d: S.Cpu) -> U32:
 def Status(+d: S.Cpu, +u: Mm.Buffers, +more: Bool) -> Data:
   {Status.of(Me.Read(u, 0, 0), more, Ru.Asks.of(Me.Read(u, 0, 0), Some{Cpu.fp(d)}, Me.Read(u, 0, 3), Me.Read(u, 0, 5))) == True{} : Bool}
 
-# old: the lane has made the step already. more: the way goes on behind this one
-def Step.says(a: Tr.Act, +old: Bool, +more: Bool, +q: Ck.Rule, +two: Nat, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers) -> Data:
+# old: the lane has made the step already. more: the way goes on behind this one. waits: whether an answer of the host waits
+def Step.says(a: Tr.Act, +old: Bool, +more: Bool, +waits: Bool, +q: Ck.Rule, +two: Nat, +d: S.Cpu, +v: Mm.Buffers, +d1: S.Cpu, +u: Mm.Buffers) -> Data:
   match a:
     case Tr.Act.turn{}:
       Gc.And(Status(d1, u, more),
-        Hp.Ex(Tr.Vs(), vs => Gc.And(Tr.From(two, vs, d), Gc.And({Ls.Touches.may(Gr.U(two), T.Code.touches(Ma.Turn(), 0, 0, 0, vs, v)) == True{} : Bool}, Mo.Yes(Mo.Touches.may(q, T.Code.touches(Ma.Turn(), 0, 0, 0, vs, v)))))))
+        Hp.Ex(Tr.Vs(), vs => Gc.And(Tr.From(two, vs, d), Gc.And({Ls.Touches.may(Gr.U(two), T.Code.touches(Ma.Turn(), 0, 0, 0, vs, v)) == True{} : Bool}, Gc.And(Mo.Yes(Mo.Touches.may(q, T.Code.touches(Ma.Turn(), 0, 0, 0, vs, v))), {Wr.Reads.own(T.Code.touches(Ma.Turn(), 0, 0, 0, vs, v), two, waits) == True{} : Bool})))))
     case Tr.Act.bulk{_, _}:
       Unit
     case Tr.Act.host{_}:
@@ -151,11 +153,21 @@ def Is.old(n: Nat) -> Bool:
     case 1n+_:
       True{}
 
-# From d and v on, along as. old: how many of its steps the lane has made
-def Says(as: Tr.Acts(), +old: Nat, +q: Ck.Rule, +ps: Bl.Spots(), +two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
+# whether an answer waits behind the step
+def Waits(a: Tr.Act, +waits: Bool, +v: Mm.Buffers, +u: Mm.Buffers, +next: Bool) -> Data:
+  match a:
+    case Tr.Act.turn{}:
+      {next == False{} : Bool}
+    case Tr.Act.bulk{_, _}:
+      {next == False{} : Bool}
+    case Tr.Act.host{_}:
+      N.Break.next(waits, v, u, next)
+
+# From d and v on, along as. old: how many of its steps the lane has made. waits: whether an answer of the host waits at d
+def Says(as: Tr.Acts(), +old: Nat, +waits: Bool, +q: Ck.Rule, +ps: Bl.Spots(), +two: Nat, +d: S.Cpu, +v: Mm.Buffers) -> Data:
   match as:
     case Nil{}:
       Unit
     case Con{+a, +rest}:
-      Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), gs => Gc.And(Tr.Step(a, two, d, v, d1, u, gs), Gc.And(Step.says(a, Is.old(old), Is.more(rest), q, two, d, v, d1, u),
-        Gc.And(Places.same(ps, v, u), Says(rest, Nat.sub(old, 1n), q, ps, two, d1, u)))))))
+      Hp.Ex(S.Cpu, d1 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), gs => Gc.And(Tr.Step(a, two, d, v, d1, u, gs), Gc.And(Step.says(a, Is.old(old), Is.more(rest), waits, q, two, d, v, d1, u),
+        Gc.And(Places.same(ps, v, u), Hp.Ex(Bool, b => Gc.And(Waits(a, waits, v, u, b), Says(rest, Nat.sub(old, 1n), b, q, ps, two, d1, u)))))))))

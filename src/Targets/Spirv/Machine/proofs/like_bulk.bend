@@ -4,6 +4,7 @@ import ../../Model/shared/memory.bend as Mm
 import ../../Shader/impl.bend as Sh
 import ../../Shader/proofs/meaning.bend as Me
 import ../group.bend as G
+import ../impl.bend as Ma
 import ./together.bend as T
 import ./together_step.bend as St
 import ./together_exp.bend as Xt
@@ -18,7 +19,7 @@ import ./like_same.bend as Sa
 def Yes(b: Bool) -> Data:
   {b == True{} : Bool}
 
-def clear(q: Unit) -> Unit:
+def clear(q: Unit, i: U32, e: Sh.Exp) -> Unit:
   Unit{}
 
 def meet(q: Unit, r: Unit) -> Unit:
@@ -47,7 +48,7 @@ def Rel(r: Sa.Run, +q: Unit, +vs: List<&2, U32>, +m: Mm.Buffers, +u: Mm.Buffers)
 def reads(+r: Sa.Run, +q: Unit, +vs: List<&2, U32>, +b: U32, +i: U32, +y: U32, +m: Mm.Buffers, +u: Mm.Buffers, a: Rel(r, q, vs, m, u), lo: Yes(Lf.Four(b)), g: St.In(T.Touch{False{}, b, i}, Sa.Run.ts(r)), h: Lf.Got(m, b, i, y)) -> Lf.Got(u, b, i, y):
   Sa.reads(r, b, i, y, m, u, a, lo, g, h)
 
-def sets(+r: Sa.Run, +q: Unit, +vs: List<&2, U32>, +m: Mm.Buffers, +u: Mm.Buffers, +i: U32, +x: U32, a: Rel(r, q, vs, m, u)) -> Rel(r, clear(q), Me.With(U32, vs, i, 0, x), m, u):
+def sets(+r: Sa.Run, +q: Unit, +vs: List<&2, U32>, +m: Mm.Buffers, +u: Mm.Buffers, +i: U32, +x: U32, +e: Sh.Exp, +n: U32, h: {Me.Exp.eval(e, n, vs, m) == Some{x} : Maybe<&2, U32>}, a: Rel(r, q, vs, m, u)) -> Rel(r, clear(q, i, e), Me.With(U32, vs, i, 0, x), m, u):
   a
 
 def one(+r: Sa.Run, +q: Unit, +q2: Unit, +vs: List<&2, U32>, +m: Mm.Buffers, +u: Mm.Buffers, a: Rel(r, q, vs, m, u)) -> Rel(r, meet(q, q2), vs, m, u):
@@ -77,3 +78,14 @@ def turn.low() -> Yes(Lf.Code.low(G.Group.turn())):
 def turn(+r: Sa.Run, +vs: List<&2, U32>, +m: Mm.Buffers, +u: Mm.Buffers, +s: Me.St, h: {Me.Code.run(G.Group.turn(), 0, 0, 0, vs, m) == Some{s} : Maybe<&2, Me.St>}, t: Xt.Subs(T.Code.touches(G.Group.turn(), 0, 0, 0, vs, m), Sa.Run.ts(r)), a: Sa.Same(r, m, u)) ->
   Lf.Out(~Sa.Run, ~Unit, ~Rel, r, Unit{}, Me.Code.run(G.Group.turn(), 0, 0, 0, vs, u), T.Code.touches(G.Group.turn(), 0, 0, 0, vs, u), T.Code.touches(G.Group.turn(), 0, 0, 0, vs, m), s):
   Lf.code(~Sa.Run, ~Unit, ~Rel, ~Sa.Run.ts, ~reads, ~clear, ~puts, ~meet, ~sets, ~one, ~other, ~writes, r, G.Group.turn(), Unit{}, Unit{}, 0, 0, 0, vs, m, u, s, h, turn.flow(), turn.low(), t, a)
+
+# A turn of the first module too, when nothing has to be said of the words that it writes: u may be other buffers of the model
+def plain.flow() -> {Lf.Flow(~Unit, ~clear, ~puts, ~meet, Ma.Turn(), Unit{}) == Some{Unit{}} : Maybe<&2, Unit>}:
+  {==}
+
+def plain.low() -> Yes(Lf.Code.low(Ma.Turn())):
+  {==}
+
+def plain(+r: Sa.Run, +vs: List<&2, U32>, +m: Mm.Buffers, +u: Mm.Buffers, +s: Me.St, h: {Me.Code.run(Ma.Turn(), 0, 0, 0, vs, m) == Some{s} : Maybe<&2, Me.St>}, t: Xt.Subs(T.Code.touches(Ma.Turn(), 0, 0, 0, vs, m), Sa.Run.ts(r)), a: Sa.Same(r, m, u)) ->
+  Lf.Out(~Sa.Run, ~Unit, ~Rel, r, Unit{}, Me.Code.run(Ma.Turn(), 0, 0, 0, vs, u), T.Code.touches(Ma.Turn(), 0, 0, 0, vs, u), T.Code.touches(Ma.Turn(), 0, 0, 0, vs, m), s):
+  Lf.code(~Sa.Run, ~Unit, ~Rel, ~Sa.Run.ts, ~reads, ~clear, ~puts, ~meet, ~sets, ~one, ~other, ~writes, r, Ma.Turn(), Unit{}, Unit{}, 0, 0, 0, vs, m, u, s, h, plain.flow(), plain.low(), t, a)

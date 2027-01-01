@@ -105,7 +105,7 @@ def On.with(+i: Maybe<&2, N.Far>, t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +bs: 
   match t:
     case N.Turn{+g, +q, +s, +r, +e, +w}:
       Hp.Ex(U32, m => Hp.Ex(U32, p => Hp.Ex(U32, k => Hp.Ex(U32, c =>
-        Gc.And(L.Body.far(i, N.Turn{g, q, s, r, e, w}, l, a, cs, bs, m, p, k, c), Gc.And(Gc.And(N.Read.now(N.Turn{g, q, s, r, e, w}, 1n+l, w0, N.All.tasks(a), bs), Gc.And(N.Deal.now(N.Turn{g, q, s, r, e, w}, 1n+l, w0, N.All.tasks(a), cs, bs), Gc.And(N.Heard.pages(1n+l, w0, bs, N.Prog.two(g), N.Other(r), e, cs, p, k, c), N.Read.pieces(bs, N.Prog.two(g), N.Other(r), p, k, c, cs)))),
+        Gc.And(L.Body.far(i, N.Turn{g, q, s, r, e, w}, l, a, cs, bs, m, p, k, c), Gc.And(Gc.And(N.Read.now(N.Turn{g, q, s, r, e, w}, 1n+l, w0, N.All.tasks(a), bs), Gc.And(N.Deal.now(N.Turn{g, q, s, r, e, w}, 1n+l, w0, N.All.tasks(a), cs, bs), Gc.And(L.Heard.now(l, bs, N.Prog.two(g), w, cs, m, p, k, c), N.Read.pieces(bs, N.Prog.two(g), N.Other(r), p, k, c, cs)))),
           Gc.And(N.Said.first(l, N.Firsts(bs, N.Prog.two(g), r, e, w, m, p, k, c)), N.Banks.now(bs, N.Prog.two(g), r, l, w))))))))
 
 def Off.with(+i: Maybe<&2, N.Far>, t: N.Turn, +l: Nat, +w0: Nat, +a: S.All, +bs: Mm.Buffers, +cs: S.Cells) -> Data:
@@ -184,10 +184,14 @@ def looks(+h: L.Here, +x: Me.St, +z: Me.St, w: L.Works(h, x), +e: {L.Run(Pa.Pass
     case ((_, (+run, (_, (w, _)))), _):
       looks.of(L.Here.n(h), x, z, run, w, e, a, s, p)
 
+# THE JUMP WRITES INTO THE WORDS OF THE CALL. The function at f takes n of them, and the frame begins at p. Behind them a stop writes where the lane goes on (Collect of ../../Machine/group.bend)
+def Aimed(+z: Me.St, +i: Nat) -> Data:
+  Hp.Ex(U32, f => Hp.Ex(U32, p => Hp.Ex(U32, n => Hp.Ex(U32, y => Gc.And(Gc.And(L.Var(z, G.KF(), f), L.Var(z, Ma.Fp(), p)), Gc.And(Gc.And({Me.Read(C.St.bs(z), 3, f) == Some{n} : Maybe<&2, U32>}, L.Var(z, Ma.Many.var(), y)), Gc.Le(Nat.add(Nat.double(U32.to_nat(y)), i), Nat.double(Nat.add(U32.to_nat(p), U32.to_nat(n))))))))))
+
 # where the end of the pass writes the values of the jump (Given of ../../Machine/impl.bend): one or two of them, in the frames of the lane
 def Slot(+two: Nat, +z: Me.St) -> Data:
   Hp.Ex(U32, a => Hp.Ex(U32, b => Hp.Ex(Nat, i => Gc.And(Gc.And(L.Var(z, Ma.To(), a), L.Var(z, Ma.PD(), b)), Gc.And({Me.Bin.eval(Sh.Bin.shl{}, U32.add(a, b), 1) == Some{Gr.U(i)} : Maybe<&2, U32>}, Gc.And(Gc.Le(64n, i),
-    Gc.Alt(Gc.And(L.Var(z, Ma.Many.var(), 1), Gc.Le(2n+i, Sl.Slice.links(two))), Gc.And(L.Var(z, Ma.Many.var(), 2), Gc.Le(4n+i, Sl.Slice.links(two))))))))))
+    Gc.And(Gc.Alt(Gc.And(L.Var(z, Ma.Many.var(), 1), Gc.Le(2n+i, Sl.Slice.links(two))), Gc.And(L.Var(z, Ma.Many.var(), 2), Gc.Le(4n+i, Sl.Slice.links(two)))), Aimed(z, i))))))))
 
 # a lane watches at most 24 frames
 def Few(+z: Me.St) -> Data:

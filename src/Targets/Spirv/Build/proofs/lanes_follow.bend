@@ -15,6 +15,7 @@ import ../../Machine/proofs/host/rule.bend as Qr
 import ../../Machine/proofs/host/sure.bend as Su
 import ../../Machine/proofs/host/mark.bend as Mk
 import ../../Machine/proofs/host/turns.bend as Tu
+import ../../Machine/proofs/host/low.bend as Lo
 import ./lanes_state.bend as S
 import ./lanes_now.bend as N
 import ./lanes_track.bend as Tr
@@ -292,13 +293,13 @@ def Par(ss: Sides(), +two: Nat, +most: U32, +waits: Bool, +last: Bool, +c: Md.Cf
 def From(+d: S.Cpu, +two: Nat, +m: Mm.Buffers, +ts: Su.Rounds(), +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes()) -> Md.Cfg:
   Md.Cfg.on{S.Vars.put(S.Vars.put(S.Cpu.vars(d, Gr.U(two)), Ma.Run(), 1), Ma.Next(), 1), m, 1n, Md.Rest{ts, gs, xs, qs}}
 
-# The model starts with the buffers of the lane. Behind the end of the memory and of the arrays, where no program reads, there is what the lane finds there when they have got longer
+# The model starts with the buffers of the lane, as if the program had asked for no other module (the word 1): a dispatch of the model reads that word, and no turn of a lane does. Behind the end of the memory and of the arrays, where no program reads, there is what the lane finds there when they have got longer
 def Begin(+v: Mm.Buffers, +m: Mm.Buffers) -> Data:
-  Gc.And({Mm.Buffers.at(m, 0) == Mm.Buffers.at(v, 0) : Maybe<&2, Mm.Buffer>}, Gc.And({Mm.Buffers.at(m, 3) == Mm.Buffers.at(v, 3) : Maybe<&2, Mm.Buffer>}, Gc.And(Gc.And(Size.same(v, m, 1), N.Longer(v, m, 1)), Gc.And(Size.same(v, m, 2), N.Longer(v, m, 2)))))
+  Gc.And({Mm.Buffers.at(m, 0) == Mm.Buffers.at(Sv.Spirv.with_control(v, 1, 0), 0) : Maybe<&2, Mm.Buffer>}, Gc.And({Mm.Buffers.at(m, 3) == Mm.Buffers.at(v, 3) : Maybe<&2, Mm.Buffer>}, Gc.And(Gc.And(Size.same(v, m, 1), N.Longer(v, m, 1)), Gc.And(Size.same(v, m, 2), N.Longer(v, m, 2)))))
 
-# where the way starts: the program has asked for nothing
+# where the way starts: the program has asked for nothing, and the code says in its word 4 how large the frames are. Lo.Big: control has more than 127 words
 def Starts(+two: Nat, +most: U32, +v: Mm.Buffers) -> Data:
-  Gc.And(S.Control.is(v, 0, 0), Alike(two, most, False{}, v, v))
+  Gc.And(Gc.And(S.Control.is(v, 0, 0), Gc.And(Lo.Big(v), {Me.Read(v, 3, 4) == Some{Gr.U(two)} : Maybe<&2, U32>})), Alike(two, most, False{}, v, v))
 
 def Is.end(c: Md.Cfg) -> Bool:
   match c:
