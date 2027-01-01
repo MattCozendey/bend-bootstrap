@@ -24,20 +24,6 @@ import ./starts.bend as St
 # Values that a run gives
 # -----------------------
 
-# the last value of a run
-def end.wf(+n: Nat, +kd: List<&2, Cd.Def>, +s: Cd.Step, -v: Cd.Val, p: K.Dfs(kd, kd), w: K.Wp(s, kd), h: {Cd.State.run(n, kd, s) == Cd.Step.done{v} : Cd.Step}) ->
-  K.Wf(v, kd, K.Shape.one{K.Sort.term{}}):
-  (%h : K.Wp(_, kd); R.run.wp(n, kd, s, p, w) : K.Wp(Cd.Step.done{v}, kd))
-
-# the components of a pair
-def pair.fst(-q: Bk.Quan, -a: Cd.Val, -b: Cd.Val, -kd: List<&2, Cd.Def>, w: K.Wf(Cd.Val.tup{q, a, b}, kd, K.Shape.one{K.Sort.term{}})) -> K.Wf(a, kd, K.Shape.one{K.Sort.term{}}):
-  (wa, _) = w
-  wa
-
-def pair.snd(-q: Bk.Quan, -a: Cd.Val, -b: Cd.Val, -kd: List<&2, Cd.Def>, w: K.Wf(Cd.Val.tup{q, a, b}, kd, K.Shape.one{K.Sort.term{}})) -> K.Wf(b, kd, K.Shape.one{K.Sort.term{}}):
-  (_, wb) = w
-  wb
-
 # Calls
 # -----
 
@@ -263,16 +249,3 @@ def Nu.turn.fine(ds, js, k, w, i, n, s, h):
 
 # What a turn holds
 # -----------------
-
-# each place of a turn is well formed: so is what its states hold (starts.bend), and its
-# last value
-def turn.at(+ds: List<&2, Bk.Def>, +js: List<&2, List<&2, Word(8n)>>, +k: Maybe<&2, Cd.Val>, w: Nu.Waits(js, k, ds), +i: List<&2, Word(8n)>, +n: Nat, -s: Cd.Step,
-  h: {Cd.State.run(n, Nv.Book.code(ds), Nu.Turn.start(k, ds, i)) == s : Cd.Step}) -> K.Wp(s, Nv.Book.code(ds)):
-  %h : K.Wp(_, Nv.Book.code(ds))
-  R.run.wp(n, Nv.Book.code(ds), Nu.Turn.start(k, ds, i), B.book.k(ds), turn.wp(ds, k, i, waits.wk(js, ds, k, w)))
-
-# the value of a term that a state of a turn names holds no list
-def turn.clean(+ds: List<&2, Bk.Def>, +js: List<&2, List<&2, Word(8n)>>, +k: Maybe<&2, Cd.Val>, w: Nu.Waits(js, k, ds), +i: List<&2, Word(8n)>, +n: Nat, +c: Cd.Code, +e: Cd.Val, +fs: List<&2, Cd.Frame>,
-  +a: Cd.Atom, +v: Cd.Val, h: {Cd.State.run(n, Nv.Book.code(ds), Nu.Turn.start(k, ds, i)) == Cd.Step.next{Cd.State{c, e, fs}} : Cd.Step},
-  hv: {Cd.Atom.val(Nv.Book.code(ds), e, a) == Some{v} : Maybe<&2, Cd.Val>}, t: K.True(Ks.Val.is_term(v))) -> K.True(Ks.Val.is_clean(v)):
-  St.held.clean(v, Nv.Book.code(ds), St.state.held(Nv.Book.code(ds), c, e, fs, a, v, turn.at(ds, js, k, w, i, n, Cd.Step.next{Cd.State{c, e, fs}}, h), hv), t)
