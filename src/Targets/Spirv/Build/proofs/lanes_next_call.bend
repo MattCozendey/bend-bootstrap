@@ -184,8 +184,8 @@ def none.of(l: Nat, s: S.Space, +v: Mm.Buffers, +m: H.Mem(), +n: Lr.Nums, h: S.A
   match l h:
     case 0n _:
       Unit{}
-    case 1n+_ h:
-      h
+    case 1n+_ Tuple{z, _}:
+      z
 
 def arrays(+n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +l: Nat, +e: Ss.Call, +k: Nt.Wd, x: S.Cpu, +v: Mm.Buffers, cs: S.Cells, +s: S.Space, h: N.Call.at(n, ms, top, l, e, k, x, v, cs, s)) -> S.Arrays.at(l, n, v, S.Cells.mem(cs), s):
   match x cs h:

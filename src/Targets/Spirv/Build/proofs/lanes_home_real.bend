@@ -124,7 +124,7 @@ def Cells() -> Mm.Buffer:
 # the registers, the machine at pc with the frames 72 and 76, one call deep, the two locals, and the epoch 2
 def Control() -> Mm.Buffer:
   Mm.Buffer{512, Jr.Words([Jr.Spot{6, 300}, Jr.Spot{7, 72}, Jr.Spot{8, 76}, Jr.Spot{9, 1}, Jr.Spot{10, 4294967295}, Jr.Spot{16, 8192}, Jr.Spot{18, 2104832}, Jr.Spot{20, 2105344}, Jr.Spot{22, 2105856}, Jr.Spot{24, 2105360}, Jr.Spot{26, 2105856}, Jr.Spot{28, 2162688}, Jr.Spot{32, 33}, Jr.Spot{34, 100}, Jr.Spot{36, 1}, Jr.Spot{38, 1},
-    Jr.Spot{40, 8192}, Jr.Spot{42, 2105344}, Jr.Spot{50, 2104832}, Jr.Spot{54, 8192}, Jr.Spot{56, 2105344}, Jr.Spot{64, 342}, Jr.Spot{65, 64}, Jr.Spot{144, 2105352}, Jr.Spot{146, 5}, Jr.Spot{147, 1920}, Jr.Spot{U32.add(384, G.At.epoch()), 2}, Jr.Spot{U32.add(384, G.At.class()), 3}, Jr.Spot{U32.add(384, G.At.mode()), G.Mode.off()}]), Tr.Tree.none{}}
+    Jr.Spot{40, 8192}, Jr.Spot{42, 2105344}, Jr.Spot{50, 2104832}, Jr.Spot{54, 8192}, Jr.Spot{56, 2105344}, Jr.Spot{64, 338}, Jr.Spot{65, 64}, Jr.Spot{144, 2105352}, Jr.Spot{146, 5}, Jr.Spot{147, 1920}, Jr.Spot{U32.add(384, G.At.epoch()), 2}, Jr.Spot{U32.add(384, G.At.class()), 3}, Jr.Spot{U32.add(384, G.At.mode()), G.Mode.off()}]), Tr.Tree.none{}}
 
 def Bs() -> Mm.Buffers:
   Mm.Buffers.with(Mm.Buffers.with(Mm.Buffers.with(Mm.Buffers.with(Mm.Buffers{Tr.Tree.none{}}, 3, Code()), 1, Cells()), 2, Mm.Buffer{16384, Tr.Tree.none{}, Tr.Tree.none{}}), 0, Control())
@@ -201,7 +201,7 @@ def word.call() -> Ls.Words(Lo.Words(Mem(), U32.to_nat(263169), 1), Ro.Nums(), B
   ((Ro.Lo(Ro.Bottom()), (Ro.Hi(Ro.Bottom()), ((({==}, Unit{}), ({==}, {==})), (reads(1, Ls.At(U32.to_nat(263169)), Ro.Lo(Ro.Bottom()), {==}), reads(1, U32.add(Ls.At(U32.to_nat(263169)), 1), Ro.Hi(Ro.Bottom()), {==}))))), Unit{})
 
 def keep() -> Lo.Keep(Ro.Nums(), Ro.Marks(), Mem(), Space(), 4n, U32.to_nat(263169), 5, 1920, 1, Bs()):
-  (room(), ((reads(0, 0, 0, {==}), (reads(0, 1, 0, {==}), reads(0, 5, 0, {==}))), (reads(0, 144, 2105352, {==}), ((reads(0, 146, 5, {==}), reads(0, 147, 1920, {==})), (reads(3, 5, 1, {==}), (word.call(), (regs(), ((reads(0, 57, 0, {==}), adr(28n, 263168, {==}, {==}, (({==}, Unit{}), ({==}, {==})))), ((305, (False{}, ({==}, (reads(0, 64, 342, {==}), reads(0, 65, 64, {==}))))), (arrays(), memory()))))))))))
+  (room(), ((reads(0, 0, 0, {==}), (reads(0, 1, 0, {==}), reads(0, 5, 0, {==}))), (reads(0, 144, 2105352, {==}), ((reads(0, 146, 5, {==}), reads(0, 147, 1920, {==})), (reads(3, 5, 1, {==}), (word.call(), (regs(), ((reads(0, 57, 0, {==}), adr(28n, 263168, {==}, {==}, (({==}, Unit{}), ({==}, {==})))), ((305, (False{}, ({==}, (reads(0, 64, 338, {==}), reads(0, 65, 64, {==}))))), (arrays(), memory()))))))))))
 
 # the code of the compiler for one word is there
 def code() -> Bl.Block(Lo.Code(0n, 0n, 1), Ro.Nums(), Bs(), Pc(), Pc()):

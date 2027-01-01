@@ -148,6 +148,18 @@ def zero(c: Bool, +u: Mm.Buffers, +v: Mm.Buffers, +x: Nat, e: {c == False{} : Bo
     case False{}:
       Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, 32), Some{0}, Me.Read(v, 0, 32), h, Equal.sym(Maybe<&2, U32>, Me.Read(v, 0, 32), Some{0}, z))
 
+# the arrays of a lane at its call
+def arrays.of(+n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +l: Nat, +c: Ssp.Call, +w: Nt.Wd, x: S.Cpu, +v: Mm.Buffers, +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +ss: List<&2, S.Lane>, +s: S.Space, h: N.Call.at(n, ms, top, l, c, w, x, v, S.Cells{m, shown, notes, ss}, s)) -> S.Arrays.at(l, n, v, m, s):
+  match x h:
+    case S.Cpu{_, _, _, _, _} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+a, _}}}}}}}}}}}}:
+      a
+
+# those of a helper after the turn
+def helped(+i: Nat, +n: Lr.Nums, +u: Mm.Buffers, +v: Mm.Buffers, +m: H.Mem(), +k: H.Mem(), +s: S.Space, +s2: S.Space, +ef: {Nt.Mem.get(k, Nt.Flat.at()) == Nt.Mem.get(m, Nt.Flat.at()) : Nt.Wd}, +e: Sa.Same2(v, u), e32: Sw.Same(u, v, 32),
+  sm: K.P2(K.P2(Sw.Same(u, v, 33), K.P2(Sw.Same(u, v, 34), Sw.Same(u, v, 35))), K.P2(K.P2(Sw.Same(u, v, 36), Sw.Same(u, v, 37)), K.P2(Sw.Same(u, v, 38), Sw.Same(u, v, 39)))), +z: {W.Size(u, 1) == W.Size(v, 1) : Maybe<&2, U32>}, h: S.Arrays.at(1n+i, n, v, m, s)) -> S.Arrays.at(1n+i, n, u, k, s2):
+  ((e33, (e34, e35)), ((e36, e37), (e38, e39))) = sm
+  Pg.helper(i, n, u, v, m, k, s, s2, ef, e, (e32, e33), (e34, e35), (e36, e37), (e38, e39), z, h)
+
 # LAW: the lane 1 + i shows. oe: its old space ends in its memory
 def helper(+es: Rs.Ones(), +b: Bool, +q: Bool, +g: Bool, +t: Bool, +mb: Bool, +b3: Bool, +b0: Bool, +lk: Nat, +cs: St.Stores(), +bs: Mm.Buffers, +qq: Nat, +ba: Nat, +j: Nat, +n: Lr.Nums, +ms: Lw.Marks(), +top: Nat, +two: Nat, +i: Nat, +c: Ssp.Call, +w: Nt.Wd, +x: S.Cpu,
   +m: H.Mem(), +shown: H.Spots(), +notes: H.Spots(), +notes2: H.Spots(), +ss: List<&2, S.Lane>, +ss2: List<&2, S.Lane>, +hp: Nat, +lr: Nat, +old: Nat, +fr: Nat, +to: Nt.Wd, +tp: Nat, +full: Nat, +en: Nat, +next: Nt.Wd, +st: Nat, +lm: Nat, +base: Nat, +y: S.Lay, +me: U32, +nd: U32, +sh: U32, +np: Nat, +nb: U32,
@@ -174,4 +186,7 @@ def helper(+es: Rs.Ones(), +b: Bool, +q: Bool, +g: Bool, +t: Bool, +mb: Bool, +b
   +sa = K.p2.fst(S.Space.at(n, v, S.Space{st, lm, base, old, Gc.Regs{hp, lr, Nt.Wd.adr{fr}, to, tp, full, en, next}, y}), N.Highs.zero(v), Af.parts(m, n, ms, top, 1n+i, c, w, x, v, shown, notes, ss, S.Space{st, lm, base, old, Gc.Regs{hp, lr, Nt.Wd.adr{fr}, to, tp, full, en, next}, y}, h))
   +r32 = Sp.count(es, b, q, g, t, mb, b3, b0, Gr.U(lk), cs, bs, Ra.Halves(qq), hp, lr, tp, en, 0n, 0, st, lm, np, nb, nu, K.p2.fst({U32.is_eq(S.Bytes(lr), S.Bytes(lm)) == b : Bool}, {Sc.Takes(me, Sc.Free(b, S.Bytes(e), S.Bytes(st)), S.Bytes(lm), S.Bytes(o), S.Bytes(en), nd, 0, nb) == q : Bool}, Af.in.room(b, q, g, t, mb, b3, b0, me, nd, sh, e, lr, tp, en, 0, st, lm, nb, an)), by, sl, tu, far,
     Re.regs(n, cs, bs, hp, lr, old, fr, to, tp, full, en, next, st, lm, base, y, Gr.U(0n), 0, th, h32, h34, sa))
-  Af.shows(es, b, q, g, t, mb, b3, b0, lk, cs, bs, qq, ba, j, n, ms, top, two, 1n+i, c, w, x, m, shown, notes, notes2, ss, ss2, hp, lr, old, fr, to, tp, full, en, next, st, lm, base, y, 0n, 0, me, nd, sh, np, nb, fq, pg, pl, sl, th, k, by, ct, ps, et, ej, el, j2, wide, a4, f, keeps, nu, qu, ne, nr, a6, nl, inn, le, far, h32, h34, rm, an, zero(Bool.and(q, g), u, v, Mn.Pages(Ss.Far(np, o)), stays(q, g, me, Sc.Free(b, S.Bytes(e), S.Bytes(st)), S.Bytes(lm), o, en, nd, 0, nb, np, nu, oe, nn, mm, hq, longer(b, q, g, t, mb, b3, b0, me, nd, sh, e, lr, tp, en, 0, st, lm, nb, np, nu, an)), r32, h32), Pg.helper(i, n, u, v, m, Ra.All.mem(es, hp, ba, m, m), S.Space{st, lm, base, old, Gc.Regs{hp, lr, Nt.Wd.adr{fr}, to, tp, full, en, next}, y}, Ss.Showed(b, q, g, Sp.Tn(b, q, e, tp, np), e, st, lm, tp, en, base, np, next), e2, az), h)
+  +e32 = {zero(Bool.and(q, g), u, v, Mn.Pages(Ss.Far(np, o)), stays(q, g, me, Sc.Free(b, S.Bytes(e), S.Bytes(st)), S.Bytes(lm), o, en, nd, 0, nb, np, nu, oe, nn, mm, hq, longer(b, q, g, t, mb, b3, b0, me, nd, sh, e, lr, tp, en, 0, st, lm, nb, np, nu, an)), r32, h32) : Sw.Same(u, v, 32)}
+  Af.shows(es, b, q, g, t, mb, b3, b0, lk, cs, bs, qq, ba, j, n, ms, top, two, 1n+i, c, w, x, m, shown, notes, notes2, ss, ss2, hp, lr, old, fr, to, tp, full, en, next, st, lm, base, y, 0n, 0, me, nd, sh, np, nb, fq, pg, pl, sl, th, k, by, ct, ps, et, ej, el, j2, wide, a4, f, keeps, nu, qu, ne, nr, a6, nl, inn, le, far, h32, h34, rm, an, e32, helped(i, n, u, v, m, Ra.All.mem(es, hp, ba, m, m), S.Space{st, lm, base, old, Gc.Regs{hp, lr, Nt.Wd.adr{fr}, to, tp, full, en, next}, y}, Ss.Showed(b, q, g, Sp.Tn(b, q, e, tp, np), e, st, lm, tp, en, base, np, next), Sh.flat(es, hp, ba, m, a4), e2, e32, same(u, v, Sw.lows(Sw.Regs(), es, b, q, g, t, mb, b3, b0, Gr.U(lk), hp, S.Bytes(tp), S.Bytes(st), S.Bytes(lm), nb, cs, bs, Ra.Halves(qq), by, sl, th, tu, Sw.regs.low())),
+    Equal.trans(Maybe<&2, U32>, W.Size(u, 1), W.Size(bs, 1), W.Size(v, 1), St.after.size(Sr.Words(es, b, q, g, t, mb, b3, b0, Gr.U(lk), hp, S.Bytes(tp), S.Bytes(st), S.Bytes(lm), nb, cs), bs, 1, tu), Equal.sym(Maybe<&2, U32>, W.Size(v, 1), W.Size(bs, 1), St.after.size(cs, bs, 1, th))),
+    arrays.of(n, ms, top, 1n+i, c, w, x, v, m, shown, notes, ss, S.Space{st, lm, base, old, Gc.Regs{hp, lr, Nt.Wd.adr{fr}, to, tp, full, en, next}, y}, h)), h)

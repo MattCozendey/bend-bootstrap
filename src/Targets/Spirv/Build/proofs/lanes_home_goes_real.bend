@@ -129,7 +129,7 @@ def Cells() -> Mm.Buffer:
 
 # the pages, the arrays, the frame of the turn, and the links: the epoch 1, the class 3, the checkpoint
 def Control() -> Mm.Buffer:
-  Mm.Buffer{32832, Jr.Words([Jr.Spot{28, 2162688}, Jr.Spot{32, 33}, Jr.Spot{34, 100}, Jr.Spot{36, 1}, Jr.Spot{38, 1}, Jr.Spot{54, 8192}, Jr.Spot{64, 342}, Jr.Spot{65, 64}, Jr.Spot{U32.add(384, G.At.epoch()), 1}, Jr.Spot{U32.add(384, G.At.class()), 3}, Jr.Spot{U32.add(384, G.At.mode()), 5},
+  Mm.Buffer{32832, Jr.Words([Jr.Spot{28, 2162688}, Jr.Spot{32, 33}, Jr.Spot{34, 100}, Jr.Spot{36, 1}, Jr.Spot{38, 1}, Jr.Spot{54, 8192}, Jr.Spot{64, 338}, Jr.Spot{65, 64}, Jr.Spot{U32.add(384, G.At.epoch()), 1}, Jr.Spot{U32.add(384, G.At.class()), 3}, Jr.Spot{U32.add(384, G.At.mode()), 5},
     Jr.Spot{442, 2105352}, Jr.Spot{443, 5}, Jr.Spot{444, 2105344}, Jr.Spot{445, 2105856}, Jr.Spot{446, 2105360}, Jr.Spot{447, 2105856}, Jr.Spot{U32.add(384, G.At.ground()), 2105856}]), Tr.Tree.none{}}
 
 def Bs() -> Mm.Buffers:
@@ -223,7 +223,7 @@ def cells() -> Go.Cells(Nn(), Ro.Marks(), Layout(), U32.to_nat(263232), Mem(), R
 def rest() -> Go.Rest(False{}, Nn(), 100n, Layout(), 4n, 8n, U32.to_nat(263232), U32.to_nat(270336), 33n, Nt.Wd.num{0n}, Raw(), Bs()):
   (({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))), ((({==}, {==}), ({==}, {==})), ((adr(14n, 270336, {==}, {==}, (({==}, Unit{}), ({==}, {==}))), (100n, ({==}, ({==}, ({==}, ((reads(0, 32, 33, {==}), reads(0, 33, 0, {==})), (reads(0, 34, 100, {==}), reads(0, 35, 0, {==})))))))),
     ((0, (0, ((({==}, Unit{}), ({==}, {==})), (reads(0, 30, 0, {==}), reads(0, 31, 0, {==}))))), (((flat(), flat.most()), ((Unit{}, (1n, ({==}, ({==}, ({==}, ((reads(0, 36, 1, {==}), reads(0, 37, 0, {==})), (reads(0, 38, 1, {==}), reads(0, 39, 0, {==})))))))), Unit{})), (({==}, {==}), (({==}, {==}), ((3, ({==}, {==})),
-      (((U32.to_nat(32832), ({==}, ({==}, {==}))), reads(3, 4, 8, {==})), (305, (False{}, ({==}, (reads(0, 64, 342, {==}), reads(0, 65, 64, {==}))))))))))))))
+      (((U32.to_nat(32832), ({==}, ({==}, {==}))), reads(3, 4, 8, {==})), (305, (False{}, ({==}, (reads(0, 64, 338, {==}), reads(0, 65, 64, {==}))))))))))))))
 
 def loader() -> Go.Loader(Nn(), 4n, 5, 1, 0n, 299, 300, Bs()):
   (reads(3, 5, 1, {==}), ({==}, (({==}, ({==}, {==})), (({==}, ({==}, ({==}, ({==}, Unit{})))), (Unit{}, (({==}, ({==}, ({==}, ({==}, Unit{})))), (Unit{}, Unit{})))))))

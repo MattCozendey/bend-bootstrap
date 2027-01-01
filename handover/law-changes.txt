@@ -997,3 +997,15 @@ X15 (PROGRAM and proofs; no frozen law text changes) The first lane takes its wi
     Why  a call saves its own place, and the return goes on 4 words behind it (Call and the case of the return in ../../Machine/impl.bend). The call of the run is the instruction 8 of Turn.out (Turn.xs8 of ../../Link/proofs/turn.bend), so its
          place is t + 1 + 4 * 8. With + 37 the return would leave out the first load, and give the status to the local 3. The proofs of one lane have + 33 (Saved in turn.bend, line 4040).
     Who gives it: the start of the first lane, which is not proven yet. Who uses it: Past.law of lanes_solo_result.bend.
+
+ J45 S.Arrays.at of src/Targets/Spirv/Build/proofs/lanes_state.bend, the arrays of a HELPER at its call, in the state (proofs only; the program and the frozen laws did not change). The state said too little.
+    old  the first 17 words of its buffer 2 are 0
+    new  also (Arrays.bare): all words of its buffer 2 are 0, and it shows the words of the flat array of its memory; its buffers 1 and 2 have whole pages, fewer than 65536; the words 32..39 of its control are 0.
+    Why  Ways.law starts a run with a memory m, and asks that the buffers show m with its arrays (Begins). Nothing in the state said what the buffer 2 of a helper has behind the word 16, nor that the words 33, 35, 37, 39 are 0.
+         The machine with a nonzero word 17 in buffer 2 was a state that the text allowed and that no run reaches: each helper has buffers of its own and gives up before it writes one of them.
+    Who gives it: all makers of the state hold with the new text (LEMMA helper and bare of lanes_shows_pages.bend).
+    Also: the examples lanes_arrives_real, lanes_real_offer, lanes_sure_real, lanes_home_real, lanes_home_goes_real have the word 64 as W22 says it.
+
+ J46 New LEMMA collect of src/Compiler/Runtime/proofs/lane_told.bend (nothing changed, the old lemmas stay). A collection of a lane with counted memory (Lim.most{l, m0}) and ANY answers of the engine: it ends and the registers are in Lim.bounds again, or there is
+    no memory and then the last question (Layout.grow pages) had (pages + asked) * Page.words <= Need.words(y, l, m0). collect.asks of lane_asked.bend says it only for an engine with no answers (oks == Nil), which refuses nothing below its most pages.
+    The folder src/Compiler/Runtime/proofs/told has the copies, made by handover/inside/told.py.
