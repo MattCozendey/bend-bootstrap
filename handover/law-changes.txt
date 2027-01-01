@@ -489,6 +489,12 @@ J14 (Turns.law) Arrives at the next call and Ends at an end before it (lanes_tur
     Who gives it: the proofs of the collector, seen_col and seen_far. Given of plain_lane_collected.bend says also that the old space does not move down; collect.of has the same places before and after.
     Judged: low_seen 1070, wide_seen 1209, seen_col/plain_lane_enter 5740, seen_far/plain_lane_enter 6031, kept_here 1046, seen_law/lane_law 12347, seen_law/lanes_block 1663, lanes_kept_rule 12495, lanes_kept_next 1780, lanes_road_law 3828, lanes_next_turn 3513,
          lanes_meets 3323, lanes_here_state 3269, lanes_since_flag 1279 found, 0 refused, 0 unknown.
+ J33 Kr.Rule of lanes_kept_rule.bend once more, and so Road.law, Next.law and Meets.law: MORE IS SAID, in the same way as J31. Proofs only, nothing in frozen/; the program did not change.
+    old  the words between the watched frames of a lane and its nursery could be loaded and stored.
+    new  they are not loaded and not stored. First of kept_here.bend is this span. It is empty for a lane whose nursery starts where its frames end.
+    Why  The places of a state (N.Spaces.order) say only that the frames end at or before the nursery. For a first lane that was stopped, the nursery starts behind its old words and the pieces of the helpers are in front of it. A helper may change these words, so the rule must not let the first lane read them.
+    Who gives it: the proofs of the collector as before. Kin of low_seen.bend has the start of the nursery as one parameter more.
+    Judged: kept_here with low_seen and wide_seen 2086, the 17 files of seen_col and seen_far that change 4604 and 6279, seen_law/lane_law with seen_law/up and lanes_block 13187, lanes_kept_rule with lanes_kept_next, lanes_road_law and lanes_meets 14331 found, 0 refused, 0 unknown.
  J34 Alone of lanes_turns.bend (each turn of a way but the one to the next call), so Turns.law, Road.law and Next.law: MORE IS SAID. Proofs only, nothing in frozen/; the program did not change.
     old  the machine behind the turn is at no start of a function of the program, or the turn came back from a collection
     new  the same, and in the first case Unsure: the turn was no jump that is sure (Tr.Jumps(False)), or the machine behind it is not at the depth 1, or the turn trapped
