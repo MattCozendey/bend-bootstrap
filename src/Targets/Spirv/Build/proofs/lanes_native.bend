@@ -126,13 +126,24 @@ def room(free: Bool, +ds: List<&2, Bk.Def>, +i: T.Bytes(), +rs: X.Bs(), +pages: 
     case False{} _:
       e => K.ft(X.Ample(ds, i, rs, pages), Equal.sym(Bool, False{}, True{}, e))
 
+def joined.ok(+r: Fs.Prog, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +ok: {Fs.Prog.is_ok(R.Prog(n, ds, hs)) == True{} : Bool}, +q: {r == X.Joined(n, ds, hs) : Fs.Prog}) -> {Fs.Prog.is_ok(r) == True{} : Bool}:
+  %Equal.sym(Fs.Prog, r, X.Joined(n, ds, hs), q) : {Fs.Prog.is_ok(_) == True{} : Bool}
+  Be.ok(~Tune.limits(), R.Prog(n, ds, hs), ok)
+
+def session(+st: Pr.Blocks(), +ps: List<&2, Fs.Part>, +bs: Bods(), +ms: Re.Marks(), +code: List<&2, U32>, +i: T.Bytes(), +rs: X.Bs(), +most: U32, +f: Nat, +ts: X.Rounds(), +gs: X.Grows(), +coded: Lk2.Coded(bs, True{}, code), +os: Ses.Of(Pr.Source(Tune.layout(), st, ps), bs, True{}, Ld.There(ms)),
+  +lt: {U32.is_lt(most, 65536) == True{} : Bool}, +w: {Fs.Prog.is_ok(Fs.Prog{st, ps}) == True{} : Bool}, +d: Ax.Dist(Fs.Prog{st, ps})) -> Ses.Runs(Pr.Source(Tune.layout(), st, ps), bs, True{}, Ld.There(ms), code, f, ts, gs, i, rs, most):
+  Ses.runs(Pr.Source(Tune.layout(), st, ps), V.Depths(), bs, True{}, Ld.There(ms), f, ts, gs, i, rs, most, code, {==}, lt, Lc.valid.ok(st, ps, w, d), os, coded)
+
+def start.pages(+r: Fs.Prog, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hk: Bp.Homes.are_ok(~Tune.limits(), n, ds, hs), +ok: {Fs.Prog.is_ok(R.Prog(n, ds, hs)) == True{} : Bool}, +q: {r == X.Joined(n, ds, hs) : Fs.Prog}, +d: Ax.Dist(r), +i: T.Bytes(), +rs: X.Bs(), +pages: Word(64n), h: X.Ample(ds, i, rs, pages)) ->
+  Li.Le(Rt.Start.pages(~Tune.layout()), U32.to_nat(Sv.Spirv.most(pages))):
+  O.pages.free(n, ds, hs, hk, ok, (%q : Ax.Dist(_); d), i, rs, pages, h)
+
 def go(+st: Pr.Blocks(), +ps: List<&2, Fs.Part>, +bs: Bods(), +ms: Re.Marks(), +code: List<&2, U32>, +i: T.Bytes(), +rs: X.Bs(), +free: Bool, +pages: Word(64n), +f: Nat, +ts: X.Rounds(), +gs: X.Grows(), +coded: Lk2.Coded(bs, True{}, code), +os: Ses.Of(Pr.Source(Tune.layout(), st, ps), bs, True{}, Ld.There(ms)),
   +two: Gc.Le(Nat.double(Lk2.Top(bs)), 512n), +lt: {U32.is_lt(Sv.Spirv.most(pages), 65536) == True{} : Bool}, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +hk: Bp.Homes.are_ok(~Tune.limits(), n, ds, hs), +ok: {Fs.Prog.is_ok(R.Prog(n, ds, hs)) == True{} : Bool}, +q: {Fs.Prog{st, ps} == X.Joined(n, ds, hs) : Fs.Prog},
   am: X.Ample.if(free, ds, i, rs, pages), +g: X.Grants(free, gs), +d: Ax.Dist(Fs.Prog{st, ps})) -> O.Native(Fs.Prog{st, ps}, code, i, rs, free, Sv.Spirv.most(pages), f, ts, gs):
   of.runs(st, ps, bs, ms, code, i, rs, free, Sv.Spirv.most(pages), f, ts, gs,
-    open(free, bs, ms, Sv.Spirv.most(pages), gs, two, g, e => O.pages.free(n, ds, hs, hk, ok, (%q : Ax.Dist(_); d), i, rs, pages, room(free, ds, i, rs, pages, am)(e))),
-    Ses.runs(Pr.Source(Tune.layout(), st, ps), V.Depths(), bs, True{}, Ld.There(ms), f, ts, gs, i, rs, Sv.Spirv.most(pages), code, {==}, lt,
-      Lc.valid.ok(st, ps, (%Equal.sym(Fs.Prog, Fs.Prog{st, ps}, X.Joined(n, ds, hs), q) : {Fs.Prog.is_ok(_) == True{} : Bool}; Be.ok(~Tune.limits(), R.Prog(n, ds, hs), ok)), d), os, coded))
+    open(free, bs, ms, Sv.Spirv.most(pages), gs, two, g, e => start.pages(Fs.Prog{st, ps}, n, ds, hs, hk, ok, q, d, i, rs, pages, room(free, ds, i, rs, pages, am)(e))),
+    session(st, ps, bs, ms, code, i, rs, Sv.Spirv.most(pages), f, ts, gs, coded, os, lt, joined.ok(Fs.Prog{st, ps}, n, ds, hs, ok, q), d))
 
 def at(+st: Pr.Blocks(), +ps: List<&2, Fs.Part>, +y: Rt.Layout, +top: Nat, +two: Nat, +nn: Re.Nums, +ms: Re.Marks(), +code: List<&2, U32>, +i: T.Bytes(), +rs: X.Bs(), +free: Bool, +pages: Word(64n), +lim: Gc.Lim, +f: Nat, +ts: X.Rounds(), +gs: X.Grows(), +ey: {y == Tune.layout() : Rt.Layout}, +t: Gc.Le(two, 512n),
   m: Ld.Linked(nn, y, top, two, ms, code, Fs.Prog{st, ps}), +lt: {U32.is_lt(Sv.Spirv.most(pages), 65536) == True{} : Bool}, s: X.Source(R.Run{Fs.Prog{st, ps}, i, rs, free}, pages, lim), +g: X.Grants(free, gs)) -> O.Native(Fs.Prog{st, ps}, code, i, rs, free, Sv.Spirv.most(pages), f, ts, gs):
