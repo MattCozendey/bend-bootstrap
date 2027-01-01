@@ -15,6 +15,7 @@ import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
 import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
 import ../../../../Compiler/Select/proofs/sim_path.bend as P
+import ./lanes_small.bend as Sm
 import ./lanes_state.bend as T
 import ./lanes_tasks_above.bend as B
 import ./lanes_tasks_entries.bend as E
@@ -60,10 +61,22 @@ def Point.all(p: T.Point) -> T.Frames():
     case T.Point.waits{_, _, r, fs}:
       Nc.Beside.frames(r, fs)
 
+# the call c of the program itself: its frames are real, and it has no more words than the run (Small of ./lanes_small.bend)
+def Root(+c: Ss.Call, +bs: T.Blocks(), +s: Fl.Step) -> Data:
+  Gc.And(Held(T.Call.frames(c), None{}, bs, s), Sm.Small(bs, s, c))
+
+# the call of the task holds no more words than the run of the program. The run need not come to a call that an offer has, so this is said without one only. The limit speaks of no other
+def Small.at(own: Maybe<&2, T.Own>, p: T.Point, +bs: T.Blocks(), +s: Fl.Step) -> Data:
+  match own p:
+    case None{} T.Point.call{+c}:
+      Sm.Small(bs, s, c)
+    case _ _:
+      Unit
+
 def Task.real(+bs: T.Blocks(), +s: Fl.Step, t: T.Task) -> Data:
   match t:
     case T.Task{+own, _, +p, _}:
-      Gc.And(Own.real(bs, s, own), Held(Point.all(p), own, bs, s))
+      Gc.And(Own.real(bs, s, own), Gc.And(Held(Point.all(p), own, bs, s), Small.at(own, p, bs, s)))
 
 # the call from which the program goes on after a stop
 def Check.real(+bs: T.Blocks(), +s: Fl.Step, ck: Maybe<&2, Ss.Call>) -> Data:
@@ -71,7 +84,7 @@ def Check.real(+bs: T.Blocks(), +s: Fl.Step, ck: Maybe<&2, Ss.Call>) -> Data:
     case None{}:
       Unit
     case Some{+c}:
-      Held(T.Call.frames(c), None{}, bs, s)
+      Root(c, bs, s)
 
 # the call beside of the offer has not started in this task
 def Phase.waits(q: T.Phase) -> Bool:
@@ -244,9 +257,10 @@ def whole(+bs: T.Blocks(), +s: Fl.Step, +own: Maybe<&2, T.Own>, +p: T.Point, +id
   parts.at(own, bs, s, p, o, fs, n, entry.parts(q, bs, T.Task.start(bs, s, own), p, id, o, fs, w, e), c, r)
 
 def entry.with(+bs: T.Blocks(), +s: Fl.Step, +own: Maybe<&2, T.Own>, +h: T.Hand, +p: T.Point, +es: List<&2, T.Entry>, +us: List<&2, T.Entry>, +id: Nat, +o: T.Offer, +q: T.Phase, +fs: T.Frames(), w: {Phase.waits(q) == True{} : Bool},
-  k: T.Task.fine(bs, s, T.Task{own, h, p, List.append(&2, T.Entry, es, Con{T.Entry{id, o, q, fs}, us})}), r: Gc.And(Own.real(bs, s, own), Held(Point.all(p), own, bs, s))) -> V.Waited(bs, s, T.Offer.frame(o)):
+  k: T.Task.fine(bs, s, T.Task{own, h, p, List.append(&2, T.Entry, es, Con{T.Entry{id, o, q, fs}, us})}), r: Gc.And(Own.real(bs, s, own), Gc.And(Held(Point.all(p), own, bs, s), Small.at(own, p, bs, s)))) -> V.Waited(bs, s, T.Offer.frame(o)):
   (c, (_, e)) = k
-  whole(bs, s, own, p, id, o, q, fs, w, pick(es, T.Own.depth(own), bs, T.Task.start(bs, s, own), p, T.Entry{id, o, q, fs}, us, e), c, r)
+  (ow, (he, _)) = r
+  whole(bs, s, own, p, id, o, q, fs, w, pick(es, T.Own.depth(own), bs, T.Task.start(bs, s, own), p, T.Entry{id, o, q, fs}, us, e), c, (ow, he))
 
 def entry() -> Entry.real():
   +bs => +s => +own => +h => +p => +es => +us => +id => +o => +q => +fs => w => k => r => entry.with(bs, s, own, h, p, es, us, id, o, q, fs, w, k, r)
@@ -257,4 +271,4 @@ def enter.few(o: T.Offer, +fs: T.Frames()) -> Gc.Le(E.Len(T.Call.frames(T.Offer.
       E.beside.len(b, fs)
 
 def new() -> New.real():
-  +bs => +s => +l => +id => +o => +fs => r => (r, held.few(T.Call.frames(T.Offer.enter(o, fs)), Some{T.Own{id, o, fs}}, bs, s, enter.few(o, fs)))
+  +bs => +s => +l => +id => +o => +fs => r => (r, (held.few(T.Call.frames(T.Offer.enter(o, fs)), Some{T.Own{id, o, fs}}, bs, s, enter.few(o, fs)), Unit{}))

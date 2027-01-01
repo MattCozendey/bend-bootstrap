@@ -1720,3 +1720,10 @@ the guard of a turn (inner; proofs only; the program and the frozen laws did not
        new  and the word 20 is some x of 24 at most, and the word 21 is 0
        Why  Next.may.law of the first lane in a stop: how many entries there are, and that no call beside waits.
        True  Halt calls Forget, which writes Join 0; no turn of the collector changes Ent. By reading. That a turn of a stop and an answer of the host keep both words is shown (lanes_halt_ahead.bend, lanes_grow_halt.bend). The start of a stop has to show them: HALTS.
+
+L4 THE WORDS OF A CALL (number 17 of the round; proofs only; the program and the frozen laws did not change; the main agent said yes): Way of lanes_limit.bend, so Keeps.law; Task.real and Check.real of lanes_offer_real.bend, so N.All.real and N.Means; Calls and Called of lanes_solo_call.bend; Jump.law of lanes_jump_tasks.bend.
+    old  the run of the program comes to the step of the call c
+    new  also Small(blocks, s, c) of lanes_small.bend: c has no more words than 36 and the words of some state of the run. For the call of a task without an offer of its own (Small.at), the call of a checkpoint, the calls of the solo module, and the call that the way of Keeps.law starts from
+    Why  A step does not name its call. Two calls with one step can have different words, and Limited speaks of the words of the states of the run alone: the collector at c copies the words of c, so the limit of the law does not cover them (handover/worker/limit_false.txt, the fourth counterexample)
+    Jump.law gets one premise more, Jump.words: for the jumps values, gets, alone, again and late the call itself has to be shown small; for the other eleven it is Unit. In the jumps runs, waits and enters a state of the run makes the call, and in the jump passes the call before is small: the proof shows it from that. Its callers today are waits of lanes_leaves_tasks.bend (Unit) and the examples of lanes_jump_shown.bend
+    Who shows it  next, pass and few of lanes_small.bend; the program starts from a call with few words.
