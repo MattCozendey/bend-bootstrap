@@ -42,15 +42,21 @@ def Ways(+g: N.Prog, +x: Ss.Fix, +l: Nat, c: Mt.Pose, +z: S.Cpu, +v: Mm.Buffers,
     case Mt.Pose{+d, _, _, +s, +zs}:
       Hp.Ex(Bl.Where, p => Hp.Ex(Nat, i => Hp.Ex(Ss.Go, o => Tu.Whole(g, x, l, d, z, v, cs, s, p, zs, i, o, bs))))
 
-# Why the run ends with r before the next call: Flow is stuck there, or there is no memory. At the last call of a turn it just ends
-def Why(+x: Ss.Fix, c: Ss.Call, r: Maybe<&2, Nt.Res>) -> Data:
-  match c r:
-    case Ss.Call.done{_} _:
+# Why the run ends with w before the next call: Flow is stuck there, or there is no memory. At the last call of a turn it just ends
+def Why.end(+x: Ss.Fix, c: Ss.Call, +w: Nt.Res) -> Data:
+  match c:
+    case Ss.Call.done{_}:
       Unit
-    case _ None{}:
-      Unit
-    case +d Some{+w}:
+    case +d:
       Gc.Alt(Ss.Ends.stuck(x, Ss.Call.step(Ss.Fix.bs(x), d), w), Ss.Ends.memory(x, Ss.Call.step(Ss.Fix.bs(x), d), w))
+
+# Only a helper gives up, so the first lane has an r
+def Why(+l: Nat, +x: Ss.Fix, +c: Ss.Call, r: Maybe<&2, Nt.Res>) -> Data:
+  match r:
+    case None{}:
+      Gc.Lt(0n, l)
+    case Some{+w}:
+      Why.end(x, c, w)
 
 # along the steps as, or longer, the lane comes to the next call d. Clear: no start of a function is on the way, and to give a value to a frame, the last turn is a jump that is sure. Says: what each step touches.
 # Or a collection was on the way: then the lane may have fewer watched frames at d (Kept of ./lanes_block.bend), and a walk of the state has none (N.Passes)
@@ -61,7 +67,7 @@ def Call(+q: Ck.Rule, +ps: Bl.Spots(), +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.P
 # or to the end r of the run, or to the place where a helper gives up (r is None)
 def End(+q: Ck.Rule, +ps: Bl.Spots(), +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +as: Tr.Acts()) -> Data:
   Hp.Ex(Tr.Acts(), bs => Hp.Ex(S.Cpu, z2 => Hp.Ex(Mm.Buffers, u => Hp.Ex(N.Halfs(), hs => Hp.Ex(Maybe<&2, Nt.Res>, r => Gc.And(Gc.And(Sy.Along(as, bs), Tu.Behind(r, as, bs)), Gc.And(Tr.Track(bs, N.Prog.two(g), z, v, z2, u, hs),
-    Gc.And(Tu.Stops(N.Prog.nums(g), N.Prog.two(g), z2, u, r), Gc.And(Gc.And(Tu.Clear(bs, None{}, g, z, v), Gc.And(Ways(g, x, l, c, z, v, cs, bs), Why(x, Mt.Pose.call(c), r))), Sy.Says(bs, List.length(&2, Tr.Act, as), False{}, q, ps, N.Prog.two(g), z, v))))))))))
+    Gc.And(Tu.Stops(N.Prog.nums(g), N.Prog.two(g), z2, u, r), Gc.And(Gc.And(Tu.Clear(bs, None{}, g, z, v), Gc.And(Ways(g, x, l, c, z, v, cs, bs), Why(l, x, Mt.Pose.call(c), r))), Sy.Says(bs, List.length(&2, Tr.Act, as), False{}, q, ps, N.Prog.two(g), z, v))))))))))
 
 def Road(+q: Ck.Rule, +ps: Bl.Spots(), +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +z: S.Cpu, +v: Mm.Buffers, +cs: S.Cells, +as: Tr.Acts()) -> Data:
   Gc.Alt(Ss.Ends.wrong(x, Ss.Call.step(Ss.Fix.bs(x), Mt.Pose.call(c))), Gc.Alt(Call(q, ps, g, x, l, c, z, v, cs, as), End(q, ps, g, x, l, c, z, v, cs, as)))
