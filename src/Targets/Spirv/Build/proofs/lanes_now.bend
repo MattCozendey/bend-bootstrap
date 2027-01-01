@@ -262,14 +262,16 @@ def Answer.puts(+v: Mm.Buffers, +w: Mm.Buffers) -> Data:
 def Break.reads(+v: Mm.Buffers, +w: Mm.Buffers, +two: Nat) -> Data:
   Gc.And(S.Control.is(w, 0, 0), Gc.And(S.Words.both(23n, v, 0, 11n, w, 0, 11n), Gc.And(Gc.And(Answer.puts(v, w), Pages.known(v, w)), Host.rest(v, w, two))))
 
-def Break.puts(+v: Mm.Buffers, +w: Mm.Buffers, +two: Nat) -> Data:
-  Gc.And(Break.reads(v, w, two), Arrays.stay(v, w))
-
-# WHOSE HOST IT IS. Break.puts says what the host puts for any lane, Served what it puts for the lane l.
-# the size of the buffer b, or the word i of control, is as it was
+# the size of the buffer b is as it was
 def Size.stays(+v: Mm.Buffers, +w: Mm.Buffers, +b: U32) -> Data:
   {W.Size(w, b) == W.Size(v, b) : Maybe<&2, U32>}
 
+# and control is not longer than before: else a store behind the slice would go through on the walk, and not in the lane
+def Break.puts(+v: Mm.Buffers, +w: Mm.Buffers, +two: Nat) -> Data:
+  Gc.And(Break.reads(v, w, two), Gc.And(Arrays.stay(v, w), Size.stays(v, w, 0)))
+
+# WHOSE HOST IT IS. Break.puts says what the host puts for any lane, Served what it puts for the lane l.
+# the word i of control is as it was
 def Word.stays(+v: Mm.Buffers, +w: Mm.Buffers, +i: U32) -> Data:
   {Me.Read(w, 0, i) == Me.Read(v, 0, i) : Maybe<&2, U32>}
 

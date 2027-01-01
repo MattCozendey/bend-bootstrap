@@ -133,14 +133,14 @@ def arrays(+v: Mm.Buffers, +w: Mm.Buffers, h: Sa.Grows(v, w, 2)) -> N.Arrays.sta
 def puts(+two: Nat, +v: Mm.Buffers, +g: Mm.Buffers, +x: U32, +n1: U32, +n2: U32, +f: {Nm.fits(Nu.n32(), Size(two)) == True{} : Bool}, +bv: Lo.Big(v), +st: S.Control.is(v, 0, 4), +h: Near(v, g), +s1: {W.Size(v, 1) == Some{n1} : Mu()}, +s2: {W.Size(v, 2) == Some{n2} : Mu()},
   an: N.Answer.puts(v, Put(g, x)), kn: N.Pages.known(v, Put(g, x))) -> N.Break.puts(v, Put(g, x), two):
   (+a0, +a1) = h
-  (a00, a03) = a0
+  (+a00, a03) = a0
   (+g1, +g2) = a1
   +b = {near.big(v, g, bv, h) : Lo.Big(g)}
   +w = Put(g, x)
   ((zero(g, x, b), (Sa.before(22n, v, w, 11n, Equal.sym(Mu(), Me.Read(w, 0, 11), Me.Read(v, 0, 11), off(v, g, x, b, h, 11, ({==}, ({==}, ({==}, ({==}, Unit{})))))), words(22n, 12n, v, g, x, b, h, {==}, {==})), ((an, kn),
     (Inr{st}, (words(3n, 35n, v, g, x, b, h, {==}, {==}), (words(Nat.sub(Size(two), 39n), 39n, v, g, x, b, h, {==}, rest.fits(Size(two), 39n, f, size.above(two))), (Inl{off(v, g, x, b, h, 34, ({==}, ({==}, ({==}, ({==}, Unit{})))))}, (Inl{off(v, g, x, b, h, 38, ({==}, ({==}, ({==}, ({==}, Unit{})))))},
       (Sa.grown(v, w, 1, n1, s1, grows(v, g, x, b, 1, {==}, g1)), (Sa.grown(v, w, 2, n2, s2, grows(v, g, x, b, 2, {==}, g2)), Equal.trans(MB(), Mm.Buffers.at(w, 3), Mm.Buffers.at(g, 3), Mm.Buffers.at(v, 3), put.at(g, x, b, 3, {==}), a03))))))))))),
-    arrays(v, w, grows(v, g, x, b, 2, {==}, g2)))
+    (arrays(v, w, grows(v, g, x, b, 2, {==}, g2)), Equal.trans(Mu(), W.Size(w, 0), W.Size(g, 0), W.Size(v, 0), Lo.size(Ws(x), g, w, 0, lows(g, x, b)), Equal.cong(MB(), Mu(), d => W.Size.of(d), Mm.Buffers.at(g, 0), Mm.Buffers.at(v, 0), a00))))
 
 # How many pages
 # --------------

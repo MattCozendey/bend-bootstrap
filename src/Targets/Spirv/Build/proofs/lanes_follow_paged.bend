@@ -70,7 +70,7 @@ def memory(+v: Mm.Buffers, +w: Mm.Buffers, +two: Nat, h: N.Break.puts(v, w, two)
   known(v, w, h5)
 
 def stay(+v: Mm.Buffers, +w: Mm.Buffers, +two: Nat, h: N.Break.puts(v, w, two)) -> N.Arrays.stay(v, w):
-  (_, h1) = h
+  (_, (h1, _)) = h
   h1
 
 def there(a: Maybe<&2, Mm.Buffer>, b: Maybe<&2, Mm.Buffer>, e: {N.Buffer.all(b) == N.Buffer.all(a) : Maybe<&2, Mt.Tree<Word(32n)>>}, h: Hp.Ex(U32, n => {W.Size.of(a) == Some{n} : Mu()})) -> Hp.Ex(U32, n => {W.Size.of(b) == Some{n} : Mu()}):
