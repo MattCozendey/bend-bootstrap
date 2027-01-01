@@ -225,27 +225,30 @@ def Count(+a: U32) -> U32:
 
 # Behind a question for pages nobody knows the word that counts them, until the program writes it: in the first module it is the old number, and with many lanes Owner.start of ../../group.bend puts the new one there. So here it is
 # a number that no buffer has, and no turn may read it (Told, Counted). Only with the host of many lanes
-def Stale(gives: Bool, c: M.Cfg) -> M.Cfg:
+def Stale.in(+m: Mm.Buffers, +i: U32) -> Mm.Buffers:
+  Sv.Spirv.with_control(Sv.Spirv.with_control(m, i, 65536), U32.add(i, 1), Sv.Spirv.control(m, U32.add(i, 1)))
+
+def Stale(gives: Bool, +a: U32, c: M.Cfg) -> M.Cfg:
   match gives c:
     case True{} M.Cfg.on{vs, +m, b, r}:
-      M.Cfg.on{vs, Sv.Spirv.with_control(m, Count(Sv.Spirv.control(m, 3)), 65536), b, r}
+      M.Cfg.on{vs, Stale.in(m, Count(a)), b, r}
     case _ c0:
       c0
 
-# st: what the machine asked. c: what the host did
-def After(st: U32, c: M.Cfg, +most: U32) -> M.Cfg:
+# st, a: what the machine asked, and for which buffer. c: what the host did
+def After(st: U32, +a: U32, c: M.Cfg, +most: U32) -> M.Cfg:
   match st:
     case 0:
       Idle(M.Shared(most), c)
     case 4:
-      Stale(M.Gives(most), c)
+      Stale(M.Gives(most), a, c)
     case _:
       c
 
 def Over(s: Maybe<&2, Me.St>, r: M.Rest, +most: U32) -> M.Cfg:
   match s:
     case Some{Me.St{_, +m}}:
-      After(Sv.Spirv.control(m, 0), M.Serve(Sv.Spirv.control(m, 0), m, Sv.Spirv.control(m, 3), Sv.Spirv.control(m, 4), r, most), most)
+      After(Sv.Spirv.control(m, 0), Sv.Spirv.control(m, 3), M.Serve(Sv.Spirv.control(m, 0), m, Sv.Spirv.control(m, 3), Sv.Spirv.control(m, 4), r, most), most)
     case None{}:
       M.Cfg.bad{}
 

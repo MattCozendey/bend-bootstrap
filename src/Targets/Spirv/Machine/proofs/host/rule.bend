@@ -422,7 +422,7 @@ def fine.made(+q: Rule, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc
 # -----------------------
 
 # the instruction of a turn, whose operands are at words that the rule allows, is one
-def ins.plain(+zo: Ck.Rule, -m: Mm.Buffers, -pc: U32, -fp: U32, -n: U32, -e: U32, -d: U32, -xl: U32, -xh: U32, -yl: U32, -yh: U32, i: Mt.Ins(zo, m, pc, fp, n, e, d, xl, xh, yl, yh)) -> S.Ins(m, pc, fp, n, e, d, xl, xh, yl, yh):
+def ins.plain(+two: U32, +zo: Ck.Rule, -m: Mm.Buffers, -pc: U32, -fp: U32, -n: U32, -e: U32, -d: U32, -xl: U32, -xh: U32, -yl: U32, -yh: U32, i: Mt.Ins(two, zo, m, pc, fp, n, e, d, xl, xh, yl, yh)) -> S.Ins(two, m, pc, fp, n, e, d, xl, xh, yl, yh):
   (+c, (+a, (+b, (+p, (+q, (h, (g, ((x, _), (y, _))))))))) = i
   (c, (a, (b, (p, (q, (h, (g, (x, y))))))))
 
@@ -462,60 +462,60 @@ def fine.may(+q: Rule, +n: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U
         +pa2 => +pb2 => +u2 => +w2 => (Unit{}, Mt.rest(Rule.zo(q), n, pc, fp, alt, sp, two, acc, e1, d1, x1, x2, y1, y2, m, run, left, pa2, pb2, ok, u2, w2, fs, fe, fm, h(run)(left)(pa2)(pb2)(ok)(u2)(w2)(fs)(fe)(fm)))))))
 
 # a turn at an operation that makes no cell
-def fine.ins(+q: Rule, +n: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e1: U32, +d1: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +i: Mt.Ins(Rule.zo(q), m, pc, fp, n, e1, d1, x1, x2, y1, y2), +fr: Free(two, m, pc), +o: Qu.Is(n), h: Mem(Rule.zo(q), n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m)) -> Fine(q, two, pc, fp, alt, sp, acc, m):
-  (fine.may(q, n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, Mt.ins.got(Rule.zo(q), m, pc, fp, n, e1, d1, x1, x2, y1, y2, i), fr, h),
-   fine.other(q, two, pc, fp, alt, sp, acc, m, Qu.other(m, pc, fp, n, e1, d1, x1, x2, y1, y2, ins.plain(Rule.zo(q), m, pc, fp, n, e1, d1, x1, x2, y1, y2, i), o)))
+def fine.ins(+q: Rule, +n: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e1: U32, +d1: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +i: Mt.Ins(two, Rule.zo(q), m, pc, fp, n, e1, d1, x1, x2, y1, y2), +fr: Free(two, m, pc), +o: Qu.Is(n), h: Mem(Rule.zo(q), n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m)) -> Fine(q, two, pc, fp, alt, sp, acc, m):
+  (fine.may(q, n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, Mt.ins.got(two, Rule.zo(q), m, pc, fp, n, e1, d1, x1, x2, y1, y2, i), fr, h),
+   fine.other(q, two, pc, fp, alt, sp, acc, m, Qu.other(two, m, pc, fp, n, e1, d1, x1, x2, y1, y2, ins.plain(two, Rule.zo(q), m, pc, fp, n, e1, d1, x1, x2, y1, y2, i), o)))
 
-def fine.calm(+q: Rule, +n: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e1: U32, +d1: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +i: Mt.Ins(Rule.zo(q), m, pc, fp, n, e1, d1, x1, x2, y1, y2), o: Calm(n)) -> Fine(q, two, pc, fp, alt, sp, acc, m):
+def fine.calm(+q: Rule, +n: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e1: U32, +d1: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +i: Mt.Ins(two, Rule.zo(q), m, pc, fp, n, e1, d1, x1, x2, y1, y2), o: Calm(n)) -> Fine(q, two, pc, fp, alt, sp, acc, m):
   (+o1, o2) = o
-  fine.ins(q, n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, i, free(Rule.zo(q), two, m, pc, fp, n, e1, d1, x1, x2, y1, y2, Mt.ins.got(Rule.zo(q), m, pc, fp, n, e1, d1, x1, x2, y1, y2, i), o1), cell.not(n, o1), still(Rule.zo(q), n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, o2))
+  fine.ins(q, n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, i, free(Rule.zo(q), two, m, pc, fp, n, e1, d1, x1, x2, y1, y2, Mt.ins.got(two, Rule.zo(q), m, pc, fp, n, e1, d1, x1, x2, y1, y2, i), o1), cell.not(n, o1), still(Rule.zo(q), n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, o2))
 
 # the same for a mark that is a jump for the model
-def fine.front(+q: Rule, +n: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e1: U32, +d1: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +i: Mt.Ins(Rule.zo(q), m, pc, fp, n, e1, d1, x1, x2, y1, y2), +fr: Free(two, m, pc), o: K.P2(Qu.Is(n), Mz.Yes(Mz.Chain(Ma.Ops.cases(Ma.Ops.all()), U32.and(n, 127), 0)))) -> Fine(q, two, pc, fp, alt, sp, acc, m):
+def fine.front(+q: Rule, +n: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e1: U32, +d1: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +i: Mt.Ins(two, Rule.zo(q), m, pc, fp, n, e1, d1, x1, x2, y1, y2), +fr: Free(two, m, pc), o: K.P2(Qu.Is(n), Mz.Yes(Mz.Chain(Ma.Ops.cases(Ma.Ops.all()), U32.and(n, 127), 0)))) -> Fine(q, two, pc, fp, alt, sp, acc, m):
   (o1, o2) = o
   fine.ins(q, n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, i, fr, o1, still(Rule.zo(q), n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, o2))
 
 # a turn that may read the answer of the host
-def answer.plain(+zo: Ck.Rule, -m: Mm.Buffers, -pc: U32, -fp: U32, -n: U32, -e: U32, -d: U32, -xl: U32, -xh: U32, -yl: U32, -yh: U32, i: Mt.Ins.answer(zo, m, pc, fp, n, e, d, xl, xh, yl, yh)) -> An.step_Ins(m, pc, fp, n, e, d, xl, xh, yl, yh):
+def answer.plain(+two: U32, +zo: Ck.Rule, -m: Mm.Buffers, -pc: U32, -fp: U32, -n: U32, -e: U32, -d: U32, -xl: U32, -xh: U32, -yl: U32, -yh: U32, i: Mt.Ins.answer(two, zo, m, pc, fp, n, e, d, xl, xh, yl, yh)) -> An.step_Ins(two, m, pc, fp, n, e, d, xl, xh, yl, yh):
   (+c, (+a, (+b, (+p, (+q, (h, (g, ((x, _), (y, _))))))))) = i
   (c, (a, (b, (p, (q, (h, (g, (x, y))))))))
 
-def answer.other(+m: Mm.Buffers, +pc: U32, +fp: U32, +n: U32, +e: U32, +d: U32, +xl: U32, +xh: U32, +yl: U32, +yh: U32, i: An.step_Ins(m, pc, fp, n, e, d, xl, xh, yl, yh), h: Qu.Is(n)) -> Qu.Other(m, pc):
+def answer.other(+two: U32, +m: Mm.Buffers, +pc: U32, +fp: U32, +n: U32, +e: U32, +d: U32, +xl: U32, +xh: U32, +yl: U32, +yh: U32, i: An.step_Ins(two, m, pc, fp, n, e, d, xl, xh, yl, yh), h: Qu.Is(n)) -> Qu.Other(m, pc):
   (+c, (_, (_, (_, (_, ((ec, _), ((en, _), _))))))) = i
   Qu.other.at(m, pc, c, n, ec, en, h)
 
-def fine.answer(+q: Rule, +n: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e1: U32, +d1: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +i: Mt.Ins.answer(Rule.zo(q), m, pc, fp, n, e1, d1, x1, x2, y1, y2), o: Calm(n)) -> Fine(q, two, pc, fp, alt, sp, acc, m):
+def fine.answer(+q: Rule, +n: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e1: U32, +d1: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +i: Mt.Ins.answer(two, Rule.zo(q), m, pc, fp, n, e1, d1, x1, x2, y1, y2), o: Calm(n)) -> Fine(q, two, pc, fp, alt, sp, acc, m):
   (+o1, o2) = o
-  (fine.may(q, n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, Mt.answer.got(Rule.zo(q), m, pc, fp, n, e1, d1, x1, x2, y1, y2, i), free(Rule.zo(q), two, m, pc, fp, n, e1, d1, x1, x2, y1, y2, Mt.answer.got(Rule.zo(q), m, pc, fp, n, e1, d1, x1, x2, y1, y2, i), o1), still(Rule.zo(q), n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, o2)),
-   fine.other(q, two, pc, fp, alt, sp, acc, m, answer.other(m, pc, fp, n, e1, d1, x1, x2, y1, y2, answer.plain(Rule.zo(q), m, pc, fp, n, e1, d1, x1, x2, y1, y2, i), cell.not(n, o1))))
+  (fine.may(q, n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, Mt.answer.got(two, Rule.zo(q), m, pc, fp, n, e1, d1, x1, x2, y1, y2, i), free(Rule.zo(q), two, m, pc, fp, n, e1, d1, x1, x2, y1, y2, Mt.answer.got(two, Rule.zo(q), m, pc, fp, n, e1, d1, x1, x2, y1, y2, i), o1), still(Rule.zo(q), n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, o2)),
+   fine.other(q, two, pc, fp, alt, sp, acc, m, answer.other(two, m, pc, fp, n, e1, d1, x1, x2, y1, y2, answer.plain(two, Rule.zo(q), m, pc, fp, n, e1, d1, x1, x2, y1, y2, i), cell.not(n, o1))))
 
 # a turn that may read how many pages there are
-def pages.plain(+zo: Ck.Rule, -m: Mm.Buffers, -pc: U32, -fp: U32, -n: U32, -e: U32, -d: U32, -xl: U32, -xh: U32, -yl: U32, -yh: U32, i: Mt.Ins.pages(zo, m, pc, fp, n, e, d, xl, xh, yl, yh)) -> Pa.step_Ins(m, pc, fp, n, e, d, xl, xh, yl, yh):
+def pages.plain(+two: U32, +zo: Ck.Rule, -m: Mm.Buffers, -pc: U32, -fp: U32, -n: U32, -e: U32, -d: U32, -xl: U32, -xh: U32, -yl: U32, -yh: U32, i: Mt.Ins.pages(two, zo, m, pc, fp, n, e, d, xl, xh, yl, yh)) -> Pa.step_Ins(two, m, pc, fp, n, e, d, xl, xh, yl, yh):
   (+c, (+a, (+b, (+p, (+q, (h, (g, ((x, _), (y, _))))))))) = i
   (c, (a, (b, (p, (q, (h, (g, (x, y))))))))
 
-def pages.other(+m: Mm.Buffers, +pc: U32, +fp: U32, +n: U32, +e: U32, +d: U32, +xl: U32, +xh: U32, +yl: U32, +yh: U32, i: Pa.step_Ins(m, pc, fp, n, e, d, xl, xh, yl, yh), h: Qu.Is(n)) -> Qu.Other(m, pc):
+def pages.other(+two: U32, +m: Mm.Buffers, +pc: U32, +fp: U32, +n: U32, +e: U32, +d: U32, +xl: U32, +xh: U32, +yl: U32, +yh: U32, i: Pa.step_Ins(two, m, pc, fp, n, e, d, xl, xh, yl, yh), h: Qu.Is(n)) -> Qu.Other(m, pc):
   (+c, (_, (_, (_, (_, ((ec, _), ((en, _), _))))))) = i
   Qu.other.at(m, pc, c, n, ec, en, h)
 
-def fine.pages(+q: Rule, +n: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e1: U32, +d1: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +i: Mt.Ins.pages(Rule.zo(q), m, pc, fp, n, e1, d1, x1, x2, y1, y2), o: Calm(n)) -> Fine(q, two, pc, fp, alt, sp, acc, m):
+def fine.pages(+q: Rule, +n: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e1: U32, +d1: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +i: Mt.Ins.pages(two, Rule.zo(q), m, pc, fp, n, e1, d1, x1, x2, y1, y2), o: Calm(n)) -> Fine(q, two, pc, fp, alt, sp, acc, m):
   (+o1, o2) = o
-  (fine.may(q, n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, Mt.pages.got(Rule.zo(q), m, pc, fp, n, e1, d1, x1, x2, y1, y2, i), free(Rule.zo(q), two, m, pc, fp, n, e1, d1, x1, x2, y1, y2, Mt.pages.got(Rule.zo(q), m, pc, fp, n, e1, d1, x1, x2, y1, y2, i), o1), still(Rule.zo(q), n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, o2)),
-   fine.other(q, two, pc, fp, alt, sp, acc, m, pages.other(m, pc, fp, n, e1, d1, x1, x2, y1, y2, pages.plain(Rule.zo(q), m, pc, fp, n, e1, d1, x1, x2, y1, y2, i), cell.not(n, o1))))
+  (fine.may(q, n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, Mt.pages.got(two, Rule.zo(q), m, pc, fp, n, e1, d1, x1, x2, y1, y2, i), free(Rule.zo(q), two, m, pc, fp, n, e1, d1, x1, x2, y1, y2, Mt.pages.got(two, Rule.zo(q), m, pc, fp, n, e1, d1, x1, x2, y1, y2, i), o1), still(Rule.zo(q), n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, o2)),
+   fine.other(q, two, pc, fp, alt, sp, acc, m, pages.other(two, m, pc, fp, n, e1, d1, x1, x2, y1, y2, pages.plain(two, Rule.zo(q), m, pc, fp, n, e1, d1, x1, x2, y1, y2, i), cell.not(n, o1))))
 
 # a turn that may read how many pages the arrays have
-def arrays.plain(+zo: Ck.Rule, -m: Mm.Buffers, -pc: U32, -fp: U32, -n: U32, -e: U32, -d: U32, -xl: U32, -xh: U32, -yl: U32, -yh: U32, i: Mt.Ins.arrays(zo, m, pc, fp, n, e, d, xl, xh, yl, yh)) -> Aa.step_Ins(m, pc, fp, n, e, d, xl, xh, yl, yh):
+def arrays.plain(+two: U32, +zo: Ck.Rule, -m: Mm.Buffers, -pc: U32, -fp: U32, -n: U32, -e: U32, -d: U32, -xl: U32, -xh: U32, -yl: U32, -yh: U32, i: Mt.Ins.arrays(two, zo, m, pc, fp, n, e, d, xl, xh, yl, yh)) -> Aa.step_Ins(two, m, pc, fp, n, e, d, xl, xh, yl, yh):
   (+c, (+a, (+b, (+p, (+q, (h, (g, ((x, _), (y, _))))))))) = i
   (c, (a, (b, (p, (q, (h, (g, (x, y))))))))
 
-def arrays.other(+m: Mm.Buffers, +pc: U32, +fp: U32, +n: U32, +e: U32, +d: U32, +xl: U32, +xh: U32, +yl: U32, +yh: U32, i: Aa.step_Ins(m, pc, fp, n, e, d, xl, xh, yl, yh), h: Qu.Is(n)) -> Qu.Other(m, pc):
+def arrays.other(+two: U32, +m: Mm.Buffers, +pc: U32, +fp: U32, +n: U32, +e: U32, +d: U32, +xl: U32, +xh: U32, +yl: U32, +yh: U32, i: Aa.step_Ins(two, m, pc, fp, n, e, d, xl, xh, yl, yh), h: Qu.Is(n)) -> Qu.Other(m, pc):
   (+c, (_, (_, (_, (_, ((ec, _), ((en, _), _))))))) = i
   Qu.other.at(m, pc, c, n, ec, en, h)
 
-def fine.arrays(+q: Rule, +n: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e1: U32, +d1: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +i: Mt.Ins.arrays(Rule.zo(q), m, pc, fp, n, e1, d1, x1, x2, y1, y2), o: Calm(n)) -> Fine(q, two, pc, fp, alt, sp, acc, m):
+def fine.arrays(+q: Rule, +n: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e1: U32, +d1: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +i: Mt.Ins.arrays(two, Rule.zo(q), m, pc, fp, n, e1, d1, x1, x2, y1, y2), o: Calm(n)) -> Fine(q, two, pc, fp, alt, sp, acc, m):
   (+o1, o2) = o
-  (fine.may(q, n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, Mt.arrays.got(Rule.zo(q), m, pc, fp, n, e1, d1, x1, x2, y1, y2, i), free(Rule.zo(q), two, m, pc, fp, n, e1, d1, x1, x2, y1, y2, Mt.arrays.got(Rule.zo(q), m, pc, fp, n, e1, d1, x1, x2, y1, y2, i), o1), still(Rule.zo(q), n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, o2)),
-   fine.other(q, two, pc, fp, alt, sp, acc, m, arrays.other(m, pc, fp, n, e1, d1, x1, x2, y1, y2, arrays.plain(Rule.zo(q), m, pc, fp, n, e1, d1, x1, x2, y1, y2, i), cell.not(n, o1))))
+  (fine.may(q, n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, Mt.arrays.got(two, Rule.zo(q), m, pc, fp, n, e1, d1, x1, x2, y1, y2, i), free(Rule.zo(q), two, m, pc, fp, n, e1, d1, x1, x2, y1, y2, Mt.arrays.got(two, Rule.zo(q), m, pc, fp, n, e1, d1, x1, x2, y1, y2, i), o1), still(Rule.zo(q), n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, o2)),
+   fine.other(q, two, pc, fp, alt, sp, acc, m, arrays.other(two, m, pc, fp, n, e1, d1, x1, x2, y1, y2, arrays.plain(two, Rule.zo(q), m, pc, fp, n, e1, d1, x1, x2, y1, y2, i), cell.not(n, o1))))
 
 # a turn that keeps the rule
 def Turns(+q: Rule, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +m: Mm.Buffers, +stop: Bool, +pc2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32, +m2: Mm.Buffers) -> Type:
@@ -753,7 +753,7 @@ def looks(+q: Rule, +c: Md.Cfg, +left: U32, +two: U32, +pc: U32, +fp: U32, +alt:
       looks.in(q, c, left, two, pc, fp, alt, sp, acc, m, p, ts, gs, xs, qs, most, h, looks.live(q, c, left, two, pc, fp, alt, sp, acc, m, p, Md.Rest{ts, gs, xs, qs}, most, l, k))
 
 def Served(+q: Rule, -c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, -r: Md.Rest, -most: U32, -st: U32, -a: U32, -n: U32) -> Data:
-  Sigma<&2, &2, Mm.Buffers, m5 => K.P2({Step(q, c, most) == Su.After(st, Md.Serve(st, m5, a, n, r, most), most) : Md.Cfg}, K.P2(Ov.Kept(m5, pc, fp, alt, sp, acc), Lo.Lows(Ov.Keeps(pc, fp, alt, sp, acc), m, m5)))>
+  Sigma<&2, &2, Mm.Buffers, m5 => K.P2({Step(q, c, most) == Su.After(st, a, Md.Serve(st, m5, a, n, r, most), most) : Md.Cfg}, K.P2(Ov.Kept(m5, pc, fp, alt, sp, acc), Lo.Lows(Ov.Keeps(pc, fp, alt, sp, acc), m, m5)))>
 
 # what is asked, from the words of control
 def asked(+m: Mm.Buffers, +fp: U32, +st: U32, +a: U32, s: Ov.Reads(m, 0, 0, st), i: Ov.Reads(m, 0, 3, a), h: {Asks.of(Some{st}, Some{fp}, Some{a}, Me.Read(m, 0, 5)) == True{} : Bool}) -> Asked(m, fp):
@@ -774,30 +774,30 @@ def asked.pages(+fp: U32, +a: U32, +nz: {U32.is_ne(fp, 0) == True{} : Bool}, +e:
 def over(+q: Rule, +c: Md.Cfg, +m: Mm.Buffers, +left: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +b: Nat, +r: Md.Rest, +most: U32, +st: U32, +a: U32, +n: U32, g: Lo.Big(m), +l: Li.Live(c, T.Kept{0, left, pc, fp, alt, sp, two, acc, m}, b, r), s: Ov.Reads(m, 0, 0, st), i: Ov.Reads(m, 0, 3, a), j: Ov.Reads(m, 0, 4, n), +h: Asked(m, fp)) ->
   Served(q, c, m, pc, fp, alt, sp, acc, r, most, st, a, n):
   %Equal.sym(Md.Cfg, Step(q, c, most), Su.Step(c, most), step.same(q, c, most, over.fine(q, c, left, pc, fp, alt, sp, two, acc, m, b, r, most, l, h))) :
-    Sigma<&2, &2, Mm.Buffers, m5 => K.P2({_ == Su.After(st, Md.Serve(st, m5, a, n, r, most), most) : Md.Cfg}, K.P2(Ov.Kept(m5, pc, fp, alt, sp, acc), Lo.Lows(Ov.Keeps(pc, fp, alt, sp, acc), m, m5)))>
+    Sigma<&2, &2, Mm.Buffers, m5 => K.P2({_ == Su.After(st, a, Md.Serve(st, m5, a, n, r, most), most) : Md.Cfg}, K.P2(Ov.Kept(m5, pc, fp, alt, sp, acc), Lo.Lows(Ov.Keeps(pc, fp, alt, sp, acc), m, m5)))>
   Ac.over(c, m, left, pc, fp, alt, sp, two, acc, b, r, most, st, a, n, g, l, s, i, j)
 
 # The rules of ../does.bend, with the operation
 # ---------------------------------------------
 
-def none(+ru: Rule, +n: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e1: U32, +d1: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +stop: Bool, +next2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32, +d2: U32, +rl: U32, +rh: U32, +to: U32, +m2: Mm.Buffers, +i: Mt.Ins(Rule.zo(ru), m, pc, fp, n, e1, d1, x1, x2, y1, y2), q: S.Does(n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, stop, next2, fp2, alt2, sp2, acc2, d2, rl, rh, to, 0, m2), +h: S.Plain(n), o: Calm(n)) ->
+def none(+ru: Rule, +n: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e1: U32, +d1: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +stop: Bool, +next2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32, +d2: U32, +rl: U32, +rh: U32, +to: U32, +m2: Mm.Buffers, +i: Mt.Ins(two, Rule.zo(ru), m, pc, fp, n, e1, d1, x1, x2, y1, y2), q: S.Does(n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, stop, next2, fp2, alt2, sp2, acc2, d2, rl, rh, to, 0, m2), +h: S.Plain(n), o: Calm(n)) ->
   Turns(ru, two, pc, fp, alt, sp, acc, m, stop, next2, fp2, alt2, sp2, acc2, m2):
-  (fine.calm(ru, n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, i, o), D.none(n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, stop, next2, fp2, alt2, sp2, acc2, d2, rl, rh, to, m2, ins.plain(Rule.zo(ru), m, pc, fp, n, e1, d1, x1, x2, y1, y2, i), q, h))
+  (fine.calm(ru, n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, i, o), D.none(n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, stop, next2, fp2, alt2, sp2, acc2, d2, rl, rh, to, m2, ins.plain(two, Rule.zo(ru), m, pc, fp, n, e1, d1, x1, x2, y1, y2, i), q, h))
 
 # the same for a mark that is a jump for the model
-def none.front(+ru: Rule, +n: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e1: U32, +d1: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +stop: Bool, +next2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32, +d2: U32, +rl: U32, +rh: U32, +to: U32, +m2: Mm.Buffers, +i: Mt.Ins(Rule.zo(ru), m, pc, fp, n, e1, d1, x1, x2, y1, y2), q: S.Does(n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, stop, next2, fp2, alt2, sp2, acc2, d2, rl, rh, to, 0, m2), +h: S.Plain(n), +fr: Free(two, m, pc), o: K.P2(Qu.Is(n), Mz.Yes(Mz.Chain(Ma.Ops.cases(Ma.Ops.all()), U32.and(n, 127), 0)))) ->
+def none.front(+ru: Rule, +n: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e1: U32, +d1: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +stop: Bool, +next2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32, +d2: U32, +rl: U32, +rh: U32, +to: U32, +m2: Mm.Buffers, +i: Mt.Ins(two, Rule.zo(ru), m, pc, fp, n, e1, d1, x1, x2, y1, y2), q: S.Does(n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, stop, next2, fp2, alt2, sp2, acc2, d2, rl, rh, to, 0, m2), +h: S.Plain(n), +fr: Free(two, m, pc), o: K.P2(Qu.Is(n), Mz.Yes(Mz.Chain(Ma.Ops.cases(Ma.Ops.all()), U32.and(n, 127), 0)))) ->
   Turns(ru, two, pc, fp, alt, sp, acc, m, stop, next2, fp2, alt2, sp2, acc2, m2):
-  (fine.front(ru, n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, i, fr, o), D.none(n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, stop, next2, fp2, alt2, sp2, acc2, d2, rl, rh, to, m2, ins.plain(Rule.zo(ru), m, pc, fp, n, e1, d1, x1, x2, y1, y2, i), q, h))
+  (fine.front(ru, n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, i, fr, o), D.none(n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, stop, next2, fp2, alt2, sp2, acc2, d2, rl, rh, to, m2, ins.plain(two, Rule.zo(ru), m, pc, fp, n, e1, d1, x1, x2, y1, y2, i), q, h))
 
 # the same for an operation that touches the memory, where that is allowed
-def none.of(+ru: Rule, +n: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e1: U32, +d1: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +stop: Bool, +next2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32, +d2: U32, +rl: U32, +rh: U32, +to: U32, +m2: Mm.Buffers, +i: Mt.Ins(Rule.zo(ru), m, pc, fp, n, e1, d1, x1, x2, y1, y2), q: S.Does(n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, stop, next2, fp2, alt2, sp2, acc2, d2, rl, rh, to, 0, m2), +h: S.Plain(n), +o: Is(n), t: Mem(Rule.zo(ru), n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m)) ->
+def none.of(+ru: Rule, +n: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e1: U32, +d1: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +stop: Bool, +next2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32, +d2: U32, +rl: U32, +rh: U32, +to: U32, +m2: Mm.Buffers, +i: Mt.Ins(two, Rule.zo(ru), m, pc, fp, n, e1, d1, x1, x2, y1, y2), q: S.Does(n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, stop, next2, fp2, alt2, sp2, acc2, d2, rl, rh, to, 0, m2), +h: S.Plain(n), +o: Is(n), t: Mem(Rule.zo(ru), n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m)) ->
   Turns(ru, two, pc, fp, alt, sp, acc, m, stop, next2, fp2, alt2, sp2, acc2, m2):
-  (fine.ins(ru, n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, i, free(Rule.zo(ru), two, m, pc, fp, n, e1, d1, x1, x2, y1, y2, Mt.ins.got(Rule.zo(ru), m, pc, fp, n, e1, d1, x1, x2, y1, y2, i), o), cell.not(n, o), t), D.none(n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, stop, next2, fp2, alt2, sp2, acc2, d2, rl, rh, to, m2, ins.plain(Rule.zo(ru), m, pc, fp, n, e1, d1, x1, x2, y1, y2, i), q, h))
+  (fine.ins(ru, n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, i, free(Rule.zo(ru), two, m, pc, fp, n, e1, d1, x1, x2, y1, y2, Mt.ins.got(two, Rule.zo(ru), m, pc, fp, n, e1, d1, x1, x2, y1, y2, i), o), cell.not(n, o), t), D.none(n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, stop, next2, fp2, alt2, sp2, acc2, d2, rl, rh, to, m2, ins.plain(two, Rule.zo(ru), m, pc, fp, n, e1, d1, x1, x2, y1, y2, i), q, h))
 
-def one(+ru: Rule, +n: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e1: U32, +d1: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +stop: Bool, +next2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32, +d2: U32, +rl: U32, +rh: U32, +to: U32, +m2: Mm.Buffers, +m3: Mm.Buffers, +i: Mt.Ins(Rule.zo(ru), m, pc, fp, n, e1, d1, x1, x2, y1, y2), q: S.Does(n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, stop, next2, fp2, alt2, sp2, acc2, d2, rl, rh, to, 1, m2), +h: S.Plain(n), +hw: {T.Puts(m2, 0, S.Place(to, d2), rl, rh) == Some{m3} : Maybe<&2, Mm.Buffers>}, +pl: My.Yes(My.Puts(two, S.Place(to, d2))), o: Calm(n)) ->
+def one(+ru: Rule, +n: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e1: U32, +d1: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +stop: Bool, +next2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32, +d2: U32, +rl: U32, +rh: U32, +to: U32, +m2: Mm.Buffers, +m3: Mm.Buffers, +i: Mt.Ins(two, Rule.zo(ru), m, pc, fp, n, e1, d1, x1, x2, y1, y2), q: S.Does(n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, stop, next2, fp2, alt2, sp2, acc2, d2, rl, rh, to, 1, m2), +h: S.Plain(n), +hw: {T.Puts(m2, 0, S.Place(to, d2), rl, rh) == Some{m3} : Maybe<&2, Mm.Buffers>}, +pl: My.Yes(My.Puts(two, S.Place(to, d2))), o: Calm(n)) ->
   Turns(ru, two, pc, fp, alt, sp, acc, m, stop, next2, fp2, alt2, sp2, acc2, m3):
-  (fine.calm(ru, n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, i, o), D.one(n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, stop, next2, fp2, alt2, sp2, acc2, d2, rl, rh, to, m2, m3, ins.plain(Rule.zo(ru), m, pc, fp, n, e1, d1, x1, x2, y1, y2, i), q, h, hw, pl))
+  (fine.calm(ru, n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, i, o), D.one(n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, stop, next2, fp2, alt2, sp2, acc2, d2, rl, rh, to, m2, m3, ins.plain(two, Rule.zo(ru), m, pc, fp, n, e1, d1, x1, x2, y1, y2, i), q, h, hw, pl))
 
-def both(+ru: Rule, +n: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e1: U32, +d1: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +stop: Bool, +next2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32, +d2: U32, +rl: U32, +rh: U32, +to: U32, +m2: Mm.Buffers, +m3: Mm.Buffers, +m4: Mm.Buffers, +i: Mt.Ins(Rule.zo(ru), m, pc, fp, n, e1, d1, x1, x2, y1, y2), q: S.Does(n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, stop, next2, fp2, alt2, sp2, acc2, d2, rl, rh, to, 2, m2), +h: S.Plain(n), +hw: {T.Puts(m2, 0, S.Place(to, d2), rl, rh) == Some{m3} : Maybe<&2, Mm.Buffers>}, +hw2: {T.Puts(m3, 0, U32.add(S.Place(to, d2), 2), y1, y2) == Some{m4} : Maybe<&2, Mm.Buffers>}, +a: {U32.add(U32.add(S.Place(to, d2), 2), 1) == U32.add(S.Place(to, d2), 3) : U32}, +pl: My.Yes(My.Puts(two, S.Place(to, d2))), +pl2: My.Yes(My.Puts(two, U32.add(S.Place(to, d2), 2))), o: Calm(n)) ->
+def both(+ru: Rule, +n: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e1: U32, +d1: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +stop: Bool, +next2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32, +d2: U32, +rl: U32, +rh: U32, +to: U32, +m2: Mm.Buffers, +m3: Mm.Buffers, +m4: Mm.Buffers, +i: Mt.Ins(two, Rule.zo(ru), m, pc, fp, n, e1, d1, x1, x2, y1, y2), q: S.Does(n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, stop, next2, fp2, alt2, sp2, acc2, d2, rl, rh, to, 2, m2), +h: S.Plain(n), +hw: {T.Puts(m2, 0, S.Place(to, d2), rl, rh) == Some{m3} : Maybe<&2, Mm.Buffers>}, +hw2: {T.Puts(m3, 0, U32.add(S.Place(to, d2), 2), y1, y2) == Some{m4} : Maybe<&2, Mm.Buffers>}, +a: {U32.add(U32.add(S.Place(to, d2), 2), 1) == U32.add(S.Place(to, d2), 3) : U32}, +pl: My.Yes(My.Puts(two, S.Place(to, d2))), +pl2: My.Yes(My.Puts(two, U32.add(S.Place(to, d2), 2))), o: Calm(n)) ->
   Turns(ru, two, pc, fp, alt, sp, acc, m, stop, next2, fp2, alt2, sp2, acc2, m4):
-  (fine.calm(ru, n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, i, o), D.both(n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, stop, next2, fp2, alt2, sp2, acc2, d2, rl, rh, to, m2, m3, m4, ins.plain(Rule.zo(ru), m, pc, fp, n, e1, d1, x1, x2, y1, y2, i), q, h, hw, hw2, a, pl, pl2))
+  (fine.calm(ru, n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, i, o), D.both(n, two, pc, fp, alt, sp, acc, e1, d1, x1, x2, y1, y2, m, stop, next2, fp2, alt2, sp2, acc2, d2, rl, rh, to, m2, m3, m4, ins.plain(two, Rule.zo(ru), m, pc, fp, n, e1, d1, x1, x2, y1, y2, i), q, h, hw, hw2, a, pl, pl2))

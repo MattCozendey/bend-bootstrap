@@ -68,11 +68,11 @@ def read.go(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here
   +o = Fl.Val.look(v, U32.to_nat(u), U32.to_nat(Me9.At(b, u)))
   +ls = {[w, Ts.Wu(b), Ts.Wu(u)] : List<&2, Nt.Wd>}
   %Equal.sym(Maybe<&2, Fl.Val>, Fl.Val.if(o, o), o, Me9.if.same(o)) : Me0.Fd(own9, x, h, _, TkQ0.Run(own9, x, 1n+n, Me9.Read.go(), ls, h))
-  TkQ0.go(own9, r => Me0.Fd(own9, x, h, o, r), x, n, Sl.Rt.tree.at(), [Rt.L(0n), Rt.L(2n), Rt.Exp.wrap(Rt.L(1n), Rt.L(2n))], ls, h, [w, Ts.Wu(u), Ts.Wu(Me9.At(b, u))],
+  TkQ0.free.go(own9, r => Me0.Fd(own9, x, h, o, r), x, n, Sl.Rt.tree.at(), [Rt.L(0n), Rt.L(2n), Rt.Exp.wrap(Rt.L(1n), Rt.L(2n))], ls, h, [w, Ts.Wu(u), Ts.Wu(Me9.At(b, u))],
     RkQ0.exps.con(own9, h, Rt.L(0n), [Rt.L(2n), Rt.Exp.wrap(Rt.L(1n), Rt.L(2n))], ls, w, [Ts.Wu(u), Ts.Wu(Me9.At(b, u))], TkQ0.loc(own9, h, 0n, ls, w, {==}),
       RkQ0.exps.two(own9, h, Rt.L(2n), Rt.Exp.wrap(Rt.L(1n), Rt.L(2n)), ls, Ts.Wu(u), Ts.Wu(Me9.At(b, u)), TkQ0.loc(own9, h, 2n, ls, Ts.Wu(u), {==}), wrap(own9, h, Rt.L(1n), Rt.L(2n), ls, b, u, TkQ0.loc(own9, h, 1n, ls, Ts.Wu(b), {==}), TkQ0.loc(own9, h, 2n, ls, Ts.Wu(u), {==})))),
     (%Ta.all.args(w, u, Me9.At(b, u)) : Me0.Fd(own9, x, h, o, SsQ0.Helper.run(own9, x, n, Sl.Rt.tree.at(), _, h));
-      TaQ0.walk(own9, Nu.n32(), n, x, fine, h, live, room, v, fv, w, holds, U32.to_nat(u), U32.to_nat(Me9.At(b, u)), Dou.fits.u32(u), Dou.fits.u32(u), Dou.fits.u32(Me9.At(b, u)), steps)))
+      TaQ0.walk(own9, Nu.n32(), n, x, fine, h, live, room, v, fv, w, holds, U32.to_nat(u), U32.to_nat(Me9.At(b, u)), Dou.fits.u32(u), Dou.fits.u32(u), Dou.fits.u32(Me9.At(b, u)), steps)), {==})
 
 def read.sized(+own9: Ow.Own, m: Maybe<&2, Fl.Val>, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +room: Ss.Here.room(h, Sl.Row.most()), +v: Fl.Val, +fv: Tk.Fine(v), +w: Nt.Wd, +holds: SsQ.Here.holds(own9, h, Re.Tree.of(v), w), +b: U32, +n: Nat, +steps: Gc.Le(Nat.add(Nu.n32(), 12n+TuQ.End(own9, h)), n), s: Tv.Sized(m)) ->
   Me0.Fd(own9, x, h, Me9.Read(m, v, b), TkQ0.Run(own9, x, 1n+n, Me9.Sized.rest(2n, Me9.Read.go()), [w, Ts.Wu(b), Ts.Size.wd(m)], h)):
@@ -122,8 +122,8 @@ def read.view(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.He
 def TsQ0.near(own9, x, fine, h, live, room, v, term, good, b, w, holds, n):
   +m = Tu.Most(x)
   TuQ0.later(own9, x, Sl.Row.most(), h, Me9.Read(Fl.Val.size(v), v, b), n, Sl.Rt.near.at(), [w, Ts.Wu(b)],
-    TkQ0.fun(own9, r => Me0.Fd(own9, x, h, Me9.Read(Fl.Val.size(v), v, b), r), x, 1n+Tp.Less(m), Sl.Rt.near.at(), 2n, Me9.Read.code(), [w, Ts.Wu(b)], h, Tk.near.at.found(x), {==},
-      read.view(own9, x, fine, h, live, room, v, (term, good), good, w, holds, b, Tp.Less(m), Me9.few(m, TuQ.End(own9, h), TuQ.end.max(own9, x, h, live)), TvQ.view(own9, x, h, live, v, term, good, w, holds))))
+    TkQ0.free.fun(own9, r => Me0.Fd(own9, x, h, Me9.Read(Fl.Val.size(v), v, b), r), x, 1n+Tp.Less(m), Sl.Rt.near.at(), 2n, Me9.Read.code(), [w, Ts.Wu(b)], h, Tk.near.at.found(x), {==},
+      read.view(own9, x, fine, h, live, room, v, (term, good), good, w, holds, b, Tp.Less(m), Me9.few(m, TuQ.End(own9, h), TuQ.end.max(own9, x, h, live)), TvQ.view(own9, x, h, live, v, term, good, w, holds)), {==}))
 
 def down.exps(+own9: Ow.Own, +k: Ss.Here, +w: Nt.Wd, +b: U32, +uy: Nt.Wd, +u: U32, +z: Nt.Wd) -> {Gv9.State.exps(own9, SsQ.Here.state(own9, k), Me9.Down.es(), Me9.Ls(w, b, uy, u, z)) == Some{[w, Ts.Wu(u), Ts.Wu(Me9.At(b, u)), uy, Nt.Wd.nil{}]} : Maybe<&2, List<&2, Nt.Wd>>}:
   +ls = Me9.Ls(w, b, uy, u, z)
@@ -156,9 +156,9 @@ def write.then(+own9: Ow.Own, o: Maybe<&2, Fl.Val>, +x: Ss.Fix, +fine: SsQ.Fix.f
       +has = {holds0 : SsQ.Here.holds(own9, k, Re.Tree.of(v0), z)}
       %Equal.sym(Nt.Res, r, Nt.Res.ret{z, SsQ.Here.state(own9, k)}, e) : Me0.Fw(own9, x, h, o1, Nt.Res.then(_, z => s => Gv9.Ins.run(own9, n, Me9.Write.last(), Me9.Ls(w, b, uy, u, z), s, Ss.Fix.fs(x))))
       TkQ0.one(own9, r => Me0.Fw(own9, x, h, o1, r), x, n, False{}, Nt.Test.none{}, Rt.L(4n), Tu.None.code(), Rt.Go(Rt.Rt.tree.down(), Me9.Down.es()), ls, k, z, TkQ0.loc(own9, k, 4n, ls, z, {==}), Me9.not.none(z, Sk2Q.some.word(own9, v0, z, k, term, has)),
-        TkQ0.go(own9, r => Me0.Fw(own9, x, h, o1, r), x, Tp.Less(Tu.Most(x)), Rt.Rt.tree.down(), Me9.Down.es(), ls, k, [w, Ts.Wu(u), Ts.Wu(Me9.At(b, u)), uy, Nt.Wd.nil{}], down.exps(own9, k, w, b, uy, u, z),
+        TkQ0.free.go(own9, r => Me0.Fw(own9, x, h, o1, r), x, Tp.Less(Tu.Most(x)), Rt.Rt.tree.down(), Me9.Down.es(), ls, k, [w, Ts.Wu(u), Ts.Wu(Me9.At(b, u)), uy, Nt.Wd.nil{}], down.exps(own9, k, w, b, uy, u, z),
           write.down(own9, x, fine, h, k, after, v, w, y, uy, u, Me9.At(b, u),
-            Me0.ok.job(own9, x, k, v, w, y, uy, U32.to_nat(u), Dou.fits.u32(u), U32.to_nat(Me9.At(b, u)), Dou.fits.u32(Me9.At(b, u)), live, ShQ.room.after(own9, 8n, h, k, after, Nu.n133(), room), fv, ShQ.keep(own9, 8n, h, k, after, Re.Tree.of(v), w, holds), fy, ShQ.keep(own9, 8n, h, k, after, Re.Tree.of(y), uy, holdsy)))))
+            Me0.ok.job(own9, x, k, v, w, y, uy, U32.to_nat(u), Dou.fits.u32(u), U32.to_nat(Me9.At(b, u)), Dou.fits.u32(Me9.At(b, u)), live, ShQ.room.after(own9, 8n, h, k, after, Nu.n133(), room), fv, ShQ.keep(own9, 8n, h, k, after, Re.Tree.of(v), w, holds), fy, ShQ.keep(own9, 8n, h, k, after, Re.Tree.of(y), uy, holdsy))), {==}))
     case None{} Tuple{+k, Tuple{e, Tuple{live, after}}}:
       +n = {1n+Tp.Less(Tu.Most(x)) : Nat}
       +ls = Me9.Ls(w, b, uy, u, Nt.Wd.none{})
@@ -257,8 +257,8 @@ def write.view(+own9: Ow.Own, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.H
 def TsQ0.near_put(own9, x, fine, h, live, room, v, term, good, b, y, termy, goody, w, holds, u, holdsy, n):
   +given = {(live, (Jb.room.le(h, Nu.n141(), Tp.Room(), {==}, room), ((term, good), (holds, (goody, holdsy))))) : Me0.Given(own9, x, h, v, w, y, u)}
   TuQ0.later(own9, x, Tp.Room(), h, Me9.Write(Fl.Val.size(v), v, b, y), n, Sl.Rt.near.put(), [w, Ts.Wu(b), u],
-    TkQ0.fun(own9, r => Me0.Fw(own9, x, h, Me9.Write(Fl.Val.size(v), v, b, y), r), x, 1n+Tp.Less(Tu.Most(x)), Sl.Rt.near.put(), 3n, Me9.Write.code(), [w, Ts.Wu(b), u], h, Tk.near.put.found(x), {==},
-      write.view(own9, x, fine, h, v, w, y, u, given, b, termy, TvQ.view(own9, x, h, live, v, term, good, w, holds))))
+    TkQ0.free.fun(own9, r => Me0.Fw(own9, x, h, Me9.Write(Fl.Val.size(v), v, b, y), r), x, 1n+Tp.Less(Tu.Most(x)), Sl.Rt.near.put(), 3n, Me9.Write.code(), [w, Ts.Wu(b), u], h, Tk.near.put.found(x), {==},
+      write.view(own9, x, fine, h, v, w, y, u, given, b, termy, TvQ.view(own9, x, h, live, v, term, good, w, holds)), {==}))
 
 def none.view(+own9: Ow.Own, +c: Nt.Ins, +i: Nat, +es: List<&2, Nt.Wd>, +o: Nt.Ins, +a: Nat, +x: Ss.Fix, +fine: SsQ.Fix.fine(own9, x), +h: Ss.Here, +live: SsQ.Here.live(own9, x, h), +v: Fl.Val, +fv: Tk.Fine(v), +no: {Fl.Val.size(v) == None{} : Maybe<&2, Fl.Val>}, +w: Nt.Wd, +holds: SsQ.Here.holds(own9, h, Re.Tree.of(v), w), +l: {Nt.Wds.get(Nt.Wds.snoc(Con{w, es}, Nt.Wd.nil{}), i) == Some{Nt.Wd.nil{}} : Maybe<&2, Nt.Wd>}, z: TvQ.View(own9, x, h, v, w)) ->
   TsQ.Finds(own9, x, a, h, None{}, TkQ0.Run(own9, x, 1n+Tp.Less(Tu.Most(x)), Rt.If1(Nt.Test.arr{}, Rt.L(0n), o, Rt.Tree.sized(Rt.L(0n), i, c)), Con{w, es}, h)):
@@ -275,10 +275,10 @@ def none.view(+own9: Ow.Own, +c: Nt.Ins, +i: Nat, +es: List<&2, Nt.Wd>, +o: Nt.I
 
 def TsQ0.near_none(own9, x, fine, h, live, v, term, good, no, w, holds, z, n):
   TuQ0.later(own9, x, Sl.Row.most(), h, None{}, n, Sl.Rt.near.at(), [w, z],
-    TkQ0.fun(own9, r => Me0.Fd(own9, x, h, None{}, r), x, 1n+Tp.Less(Tu.Most(x)), Sl.Rt.near.at(), 2n, Me9.Read.code(), [w, z], h, Tk.near.at.found(x), {==},
-      none.view(own9, Me9.Read.go(), 2n, [z], Me9.Read.flat(), Sl.Row.most(), x, fine, h, live, v, (term, good), no, w, holds, {==}, TvQ.view(own9, x, h, live, v, term, good, w, holds))))
+    TkQ0.free.fun(own9, r => Me0.Fd(own9, x, h, None{}, r), x, 1n+Tp.Less(Tu.Most(x)), Sl.Rt.near.at(), 2n, Me9.Read.code(), [w, z], h, Tk.near.at.found(x), {==},
+      none.view(own9, Me9.Read.go(), 2n, [z], Me9.Read.flat(), Sl.Row.most(), x, fine, h, live, v, (term, good), no, w, holds, {==}, TvQ.view(own9, x, h, live, v, term, good, w, holds)), {==}))
 
 def TsQ0.near_put_none(own9, x, fine, h, live, v, term, good, no, w, holds, z, u, n):
   TuQ0.later(own9, x, Tp.Room(), h, None{}, n, Sl.Rt.near.put(), [w, z, u],
-    TkQ0.fun(own9, r => Me0.Fw(own9, x, h, None{}, r), x, 1n+Tp.Less(Tu.Most(x)), Sl.Rt.near.put(), 3n, Me9.Write.code(), [w, z, u], h, Tk.near.put.found(x), {==},
-      none.view(own9, Me9.Write.go(), 3n, [z, u], Me9.Write.flat(), Tp.Room(), x, fine, h, live, v, (term, good), no, w, holds, {==}, TvQ.view(own9, x, h, live, v, term, good, w, holds))))
+    TkQ0.free.fun(own9, r => Me0.Fw(own9, x, h, None{}, r), x, 1n+Tp.Less(Tu.Most(x)), Sl.Rt.near.put(), 3n, Me9.Write.code(), [w, z, u], h, Tk.near.put.found(x), {==},
+      none.view(own9, Me9.Write.go(), 3n, [z, u], Me9.Write.flat(), Tp.Room(), x, fine, h, live, v, (term, good), no, w, holds, {==}, TvQ.view(own9, x, h, live, v, term, good, w, holds)), {==}))

@@ -50,29 +50,29 @@ def does(+two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e: U32,
 # ------------
 # Its halves name two locals of the frame. Nobody asks what they are, and the frame has them.
 
-def Slot(+m: Mm.Buffers, +fp: U32, +pc: U32, +i: U32) -> Data:
-  Sigma<&2, &2, U32, l => Sigma<&2, &2, U32, h => O.Arg(O.Mode.local{}, i, 0, pc, fp, m, l, h)>>
+def Slot(+two: U32, +m: Mm.Buffers, +fp: U32, +pc: U32, +i: U32) -> Data:
+  Sigma<&2, &2, U32, l => Sigma<&2, &2, U32, h => O.Arg(O.Mode.local{}, two, i, 0, pc, fp, m, l, h)>>
 
-def slot.of(+m: Mm.Buffers, +i: Nat, +fp: Nat, +pc: U32, +ok: My.Yes(My.Loads(St.At(Nat.add(i, fp)))),
-  a: Sigma<&2, &2, U32, l => F.At(m, 0, St.At(Nat.add(i, fp)), l)>, b: Sigma<&2, &2, U32, h => F.At(m, 0, U32.add(St.At(Nat.add(i, fp)), 1), h)>) -> Slot(m, U32.from_nat(fp), pc, U32.from_nat(i)):
+def slot.of(+two: U32, +m: Mm.Buffers, +i: Nat, +fp: Nat, +pc: U32, +ok: My.Yes(My.Loads.in(two, St.At(Nat.add(i, fp)))),
+  a: Sigma<&2, &2, U32, l => F.At(m, 0, St.At(Nat.add(i, fp)), l)>, b: Sigma<&2, &2, U32, h => F.At(m, 0, U32.add(St.At(Nat.add(i, fp)), 1), h)>) -> Slot(two, m, U32.from_nat(fp), pc, U32.from_nat(i)):
   (+l, hl) = a
   (+h, hh) = b
-  (l, (h, ((%St.at.place(i, fp) : My.Yes(My.Loads(_)); ok), (%St.at.place(i, fp) : O.Two(m, 0, _, l, h); (hl, hh)))))
+  (l, (h, ((%St.at.place(i, fp) : My.Yes(My.Loads.in(two, _)); ok), (%St.at.place(i, fp) : O.Two(m, 0, _, l, h); (hl, hh)))))
 
-def slot.in(+m: Mm.Buffers, +i: Nat, +fp: Nat, +pc: U32, ok: My.Yes(My.Loads(St.At(Nat.add(i, fp)))), h: K.P2(W.In(m, 0, St.At(Nat.add(i, fp))), W.In(m, 0, U32.add(St.At(Nat.add(i, fp)), 1)))) -> Slot(m, U32.from_nat(fp), pc, U32.from_nat(i)):
+def slot.in(+two: U32, +m: Mm.Buffers, +i: Nat, +fp: Nat, +pc: U32, ok: My.Yes(My.Loads.in(two, St.At(Nat.add(i, fp)))), h: K.P2(W.In(m, 0, St.At(Nat.add(i, fp))), W.In(m, 0, U32.add(St.At(Nat.add(i, fp)), 1)))) -> Slot(two, m, U32.from_nat(fp), pc, U32.from_nat(i)):
   (h0, h1) = h
-  slot.of(m, i, fp, pc, ok, Rf.read.in(m, 0, St.At(Nat.add(i, fp)), h0), Rf.read.in(m, 0, U32.add(St.At(Nat.add(i, fp)), 1), h1))
+  slot.of(two, m, i, fp, pc, ok, Rf.read.in(m, 0, St.At(Nat.add(i, fp)), h0), Rf.read.in(m, 0, U32.add(St.At(Nat.add(i, fp)), 1), h1))
 
-def slot(+m: Mm.Buffers, +top: Nat, +sp: Nat, +bank: Bool, +i: Nat, +pc: U32, +hr: Fr.Room(m, top), +hsp: Li.Le(1n+sp, Nu.n16()), +hi: Li.Le(1n+i, top)) -> Slot(m, U32.from_nat(Fr.Fp(sp, top, bank)), pc, U32.from_nat(i)):
+def slot(+two: U32, +m: Mm.Buffers, +top: Nat, +sp: Nat, +bank: Bool, +i: Nat, +pc: U32, +r4: F.At(m, 3, 4, two), +hr: Fr.Room(m, top), +hsp: Li.Le(1n+sp, Nu.n16()), +hi: Li.Le(1n+i, top)) -> Slot(two, m, U32.from_nat(Fr.Fp(sp, top, bank)), pc, U32.from_nat(i)):
   +fp = Fr.Fp(sp, top, bank)
   +lt = {(%K.add.comm(fp, i) : Li.Le(1n+_, Fr.Frame.end(top)); Fr.local.lt.end(sp, top, bank, i, hsp, hi)) : Li.Le(1n+Nat.add(i, fp), Fr.Frame.end(top))}
-  slot.in(m, i, fp, pc, Ms.loads(Nat.add(i, fp), Fr.room.fits(m, top, Nat.add(i, fp), hr, lt), Li.le([i, fp], [Li.Two{Li.E.k{Nu.n64()}, Li.E.v{1n}}], Li.E.k{25n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, (Fr.fp.ge64(sp, top, bank), Unit{}), {==})),
+  slot.in(two, m, i, fp, pc, Ms.loads.far(m, top, two, Nat.add(i, fp), r4, hr, Li.le([i, fp], [Li.Two{Li.E.k{Nu.n64()}, Li.E.v{1n}}], Li.E.k{25n}, Li.E.a{Li.E.v{0n}, Li.E.v{1n}}, (Fr.fp.ge64(sp, top, bank), Unit{}), {==}), lt),
     Fr.room.in.slot(m, top, Nat.add(i, fp), hr, lt))
 
-def Reads(+d: U32, +m: Mm.Buffers, +pc: U32, +fp: U32) -> Data:
-  Sigma<&2, &2, U32, xl => Sigma<&2, &2, U32, xh => Sigma<&2, &2, U32, yl => Sigma<&2, &2, U32, yh => S.Ins(m, pc, fp, 189, 0, d, xl, xh, yl, yh)>>>>
+def Reads(+two: U32, +d: U32, +m: Mm.Buffers, +pc: U32, +fp: U32) -> Data:
+  Sigma<&2, &2, U32, xl => Sigma<&2, &2, U32, xh => Sigma<&2, &2, U32, yl => Sigma<&2, &2, U32, yh => S.Ins(two, m, pc, fp, 189, 0, d, xl, xh, yl, yh)>>>>
 
-def ins(+i: Nat, +d: U32, +m: Mm.Buffers, +pc: U32, +fp: U32, h: Ly.Skip(i, d, m, pc), x: Slot(m, fp, pc, U32.from_nat(i)), y: Slot(m, fp, pc, 0)) -> Reads(d, m, pc, fp):
+def ins(+two: U32, +i: Nat, +d: U32, +m: Mm.Buffers, +pc: U32, +fp: U32, h: Ly.Skip(i, d, m, pc), x: Slot(two, m, fp, pc, U32.from_nat(i)), y: Slot(two, m, fp, pc, 0)) -> Reads(two, d, m, pc, fp):
   (a0, (a1, (a2, a3))) = h
   (+xl, (+xh, ax)) = x
   (+yl, (+yh, ay)) = y
@@ -97,7 +97,7 @@ def exec(+d: U32, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2,
   +c: Md.Cfg, +k: Nat, +m: Mm.Buffers, +m2: Mm.Buffers, +pc: U32, +acc: U32, +left: U32, +b: Nat, +ts: List<&2, Sv.Spirv.Round>, +io: Sp.Streams, +most: U32,
   +hk: L.Le(k, 1n), +s3: Bl.Same3(m, m2), +s125: Ct.Same125(m, m2), hi2: Sp.Inv(n, top, two, s, vs, cs, bank, m2),
   up: Aw.Up(Sure.Steps(k, c, most), m2, left, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Alt(Fr.Depth(cs), top, bank)), U32.from_nat(Fr.Depth(cs)), two, acc, b, Sp.Rest(ts, io)),
-  hi: Reads(d, m2, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)))) ->
+  hi: Reads(two, d, m2, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)))) ->
   Ct.GoStep(n, top, two, s, vs, cs, bank, U32.add(pc, d), c, m, acc, io, most):
   (+xl, (+xh, (+yl, (+yh, r)))) = hi
   +sp = U32.from_nat(Fr.Depth(cs))
@@ -119,10 +119,12 @@ def woke(+i: Nat, +d: U32, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs:
   (+k, (+m2, (+ws, (+left, (+b, (+ts, (+hk, (+lw, (calm2, (+er5, up)))))))))) = wk
   +s3 = Bl.same3.low(ws, m, m2, lw)
   +sp = Fr.Depth(cs)
+  +i2 = Sp.inv.low(n, top, two, s, vs, cs, bank, ws, m, m2, lw, hgs, hvs, hsp, calm2, hi)
+  +r4 = Sp.inv.r4(n, top, two, s, vs, cs, bank, m2, i2)
   +r2 = Fr.room.low(ws, m, m2, top, lw, hr)
   exec(d, n, top, two, s, vs, cs, bank, c, k, m, m2, pc, acc, left, b, ts, io, most, hk, s3, Ct.same125.low(ws, m, m2, lw, er5),
-    Sp.inv.low(n, top, two, s, vs, cs, bank, ws, m, m2, lw, hgs, hvs, hsp, calm2, hi), up, ins(i, d, m2, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), skip.same3(i, d, m, m2, pc, s3, hf),
-      slot(m2, top, sp, bank, i, pc, r2, hsp, hi4), slot(m2, top, sp, bank, 0n, pc, r2, hsp, one(i, top, hi4))))
+    i2, up, ins(two, i, d, m2, pc, U32.from_nat(Fr.Fp(Fr.Depth(cs), top, bank)), skip.same3(i, d, m, m2, pc, s3, hf),
+      slot(two, m2, top, sp, bank, i, pc, r4, r2, hsp, hi4), slot(two, m2, top, sp, bank, 0n, pc, r4, r2, hsp, one(i, top, hi4))))
 
 def step(+i: Nat, +d: U32, +n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +acc: U32, +io: Sp.Streams, +most: U32,

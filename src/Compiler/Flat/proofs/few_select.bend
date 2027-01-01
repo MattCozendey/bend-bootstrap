@@ -61,11 +61,10 @@ def Op.only(o: Fl.Op, +xs: N.Keys()) -> Data:
       E.No()
     case Fl.Op.pick{_, _, _, _, _}:
       E.No()
-
-# the names of the two quantities
     case Fl.Op.whole{x}:
       Atom.only(x, xs)
 
+# the names of the two quantities
 def Quans(+xs: N.Keys()) -> Data:
   K.P2(N.In(xs, Cd.Name.quan(True{})), N.In(xs, Cd.Name.quan(False{})))
 

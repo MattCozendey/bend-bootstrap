@@ -15,15 +15,15 @@ import ../../Machine/proofs/turn_memory.bend as Mt
 
 # Generated from decode_pages.bend by handover/tools/ruled/gen.py: the same lemmas for steps that keep the rule ru (../../Machine/proofs/host/rule.bend)
 
-def decode_instr(+ru: Qr.Rule, +m: InModelSharedMemory.Buffers, +pc: U32, +fp: U32, +o: InMachineImpl.Op, mx: InCodeImpl.Mode, my: InCodeImpl.Mode, +e0: U32, +d: InCodeImpl.Word32, +r: List<&2, InCodeImpl.Word32>,
+def decode_instr(+ru: Qr.Rule, +two: U32, +m: InModelSharedMemory.Buffers, +pc: U32, +fp: U32, +o: InMachineImpl.Op, mx: InCodeImpl.Mode, my: InCodeImpl.Mode, +e0: U32, +d: InCodeImpl.Word32, +r: List<&2, InCodeImpl.Word32>,
   n: InLinkRel.Nums, +p: InMachineOperand.Mode, +q: InMachineOperand.Mode, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   +hm: {InLinkDecode.Mode.m(mx) == InMachineOperand.Mode.number(p) : U32},
   +hl: {InLinkDecode.Mode.m(my) == InMachineOperand.Mode.number(q) : U32},
   +he: {InSharedNum.fits(InSharedNums.n20(), U32.to_nat(U32.or(e0, U32.or(InLinkDecode.Mode.e(mx), InLinkDecode.Mode.e(my))))) == True{} : Bool},
   hc: InLinkDecode.Code(InLinkDecode.Link.words(InCodeImpl.Modes.instr(mx, my, InMachineImpl.Op.number(o), e0, d, r), n, Nil{}), m, pc),
-  hx: Qo.Arg.pages(p, Qr.Rule.zo(ru), InLinkDecode.Mode.a(mx), U32.or(e0, U32.or(InLinkDecode.Mode.e(mx), InLinkDecode.Mode.e(my))), pc, fp, m, xl, xh),
-  hy: Qo.Arg.pages(q, Qr.Rule.zo(ru), InLinkDecode.Mode.a(my), U32.or(e0, U32.or(InLinkDecode.Mode.e(mx), InLinkDecode.Mode.e(my))), pc, fp, m, yl, yh)) ->
-  Mt.Ins.pages(Qr.Rule.zo(ru), m, pc, fp, InMachineImpl.Op.number(o), U32.or(e0, U32.or(InLinkDecode.Mode.e(mx), InLinkDecode.Mode.e(my))), InLinkRel.Number(n, d), xl, xh, yl, yh):
+  hx: Qo.Arg.pages(two, p, Qr.Rule.zo(ru), InLinkDecode.Mode.a(mx), U32.or(e0, U32.or(InLinkDecode.Mode.e(mx), InLinkDecode.Mode.e(my))), pc, fp, m, xl, xh),
+  hy: Qo.Arg.pages(two, q, Qr.Rule.zo(ru), InLinkDecode.Mode.a(my), U32.or(e0, U32.or(InLinkDecode.Mode.e(mx), InLinkDecode.Mode.e(my))), pc, fp, m, yl, yh)) ->
+  Mt.Ins.pages(two, Qr.Rule.zo(ru), m, pc, fp, InMachineImpl.Op.number(o), U32.or(e0, U32.or(InLinkDecode.Mode.e(mx), InLinkDecode.Mode.e(my))), InLinkRel.Number(n, d), xl, xh, yl, yh):
   match mx my n:
     case InCodeImpl.Mode{+mv, +av, +iv, _} InCodeImpl.Mode{+lv, +bv, +jv, _} InLinkRel.Nums{+ps, +ls, +ms}:
       (h0, hc1) = hc

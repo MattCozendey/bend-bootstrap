@@ -1,6 +1,8 @@
 # tree_kit.bend, for runs that load only what the lane sees (Compiler/Runtime/proofs/own_seen.bend). Made by handover/inside/seen.py
 
 import Base
+import ./plain_gc_spec.bend as Gc0
+import ../../../../../Compiler/Native/proofs/checked.bend as Ck
 import ../../../../../Compiler/Runtime/proofs/own_seen.bend as Gv9
 import ../../../../../Compiler/Native/impl.bend as Nt
 import ../../../../../Compiler/Runtime/proofs/own_heap.bend as Ow
@@ -54,6 +56,13 @@ def go(+own9: Ow.Own, -p: @-r: Nt.Res -> Data, +x: Ss.Fix, +n: Nat, +u: Nat, +es
 
 def fun(+own9: Ow.Own, -p: @-r: Nt.Res -> Data, +x: Ss.Fix, +n: Nat, +u: Nat, +m: Nat, +c: Nt.Ins, +ws: List<&2, Nt.Wd>, +h: Ss.Here, found: {Nt.Fun.find(Ss.Fix.fs(x), Nt.Fn.rt{u}) == Some{Rt.Def(u, m, c)} : Maybe<&2, Nt.Fun>}, len: Ss.T(Nat.is_eq(m, List.length(&2, Nt.Wd, ws))), k: p(Run(own9, x, n, c, ws, h))) -> p(SsQ0.Helper.run(own9, x, n, u, ws, h)):
   Me9.res.same(p, SsQ0.Helper.run(own9, x, n, u, ws, h), Run(own9, x, n, c, ws, h), Rk0.fn.run(own9, n, Nt.Fn.rt{u}, m, c, ws, SsQ.Here.state(own9, h), Ss.Fix.fs(x), found, len), k)
+
+# go and fun for a function without a mark; they do not hold for one with a mark
+def free.go(+own9: Ow.Own, -p: @-r: Nt.Res -> Data, +x: Ss.Fix, +n: Nat, +u: Nat, +es: List<&2, Nt.Exp>, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +ws: List<&2, Nt.Wd>, g: {Gv9.State.exps(own9, SsQ.Here.state(own9, h), es, ls) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>}, k: p(SsQ0.Helper.run(own9, x, n, u, ws, h)), no: {Ck.Is.bulk(Nt.Fn.rt{u}) == False{} : Bool}) -> p(Run(own9, x, 1n+n, Rt.Go(u, es), ls, h)):
+  Me9.res.same(p, Run(own9, x, 1n+n, Rt.Go(u, es), ls, h), SsQ0.Helper.run(own9, x, n, u, ws, h), Equal.trans(Nt.Res, Run(own9, x, 1n+n, Rt.Go(u, es), ls, h), Gc0.Fn.at(own9, n, Nt.Fn.rt{u}, ws, SsQ.Here.state(own9, h), Ss.Fix.fs(x)), Gc0.Fn.run(own9, n, Nt.Fn.rt{u}, ws, SsQ.Here.state(own9, h), Ss.Fix.fs(x)), Sr0.run.jump(own9, n, Nt.Fn.rt{u}, es, ls, SsQ.Here.state(own9, h), Ss.Fix.fs(x), ws, g), Equal.sym(Nt.Res, Gc0.Fn.run(own9, n, Nt.Fn.rt{u}, ws, SsQ.Here.state(own9, h), Ss.Fix.fs(x)), Gc0.Fn.at(own9, n, Nt.Fn.rt{u}, ws, SsQ.Here.state(own9, h), Ss.Fix.fs(x)), Rk0.free.at(own9, n, Nt.Fn.rt{u}, ws, SsQ.Here.state(own9, h), Ss.Fix.fs(x), no))), k)
+
+def free.fun(+own9: Ow.Own, -p: @-r: Nt.Res -> Data, +x: Ss.Fix, +n: Nat, +u: Nat, +m: Nat, +c: Nt.Ins, +ws: List<&2, Nt.Wd>, +h: Ss.Here, found: {Nt.Fun.find(Ss.Fix.fs(x), Nt.Fn.rt{u}) == Some{Rt.Def(u, m, c)} : Maybe<&2, Nt.Fun>}, len: Ss.T(Nat.is_eq(m, List.length(&2, Nt.Wd, ws))), k: p(Run(own9, x, n, c, ws, h)), no: {Ck.Is.bulk(Nt.Fn.rt{u}) == False{} : Bool}) -> p(SsQ0.Helper.run(own9, x, n, u, ws, h)):
+  Me9.res.same(p, SsQ0.Helper.run(own9, x, n, u, ws, h), Run(own9, x, n, c, ws, h), Rk0.free.run(own9, n, Nt.Fn.rt{u}, m, c, ws, SsQ.Here.state(own9, h), Ss.Fix.fs(x), found, len, no), k)
 
 def loc(+own9: Ow.Own, +h: Ss.Here, +i: Nat, +ls: List<&2, Nt.Wd>, -w: Nt.Wd, g: {Nt.Wds.get(ls, i) == Some{w} : Maybe<&2, Nt.Wd>}) -> Exp.is(own9, h, Rt.L(i), ls, w):
   RkQ0.exp.loc(own9, h, i, ls, w, g)

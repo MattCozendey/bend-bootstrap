@@ -73,16 +73,30 @@ def words(n: Nat, +cs: St.Stores(), +u: Mm.Buffers, +w: Mm.Buffers, +i: Nat, +hu
     case 1n++p Tuple{a, rest}:
       (read(cs, u, w, 0, Gr.U(Nat.add(i, p)), hu, hw, a), words(p, cs, u, w, i, hu, hw, rest))
 
+def arrays(l: Nat, +cs: St.Stores(), +u: Mm.Buffers, +w: Mm.Buffers, e: Nc.Arrays.same(l, u, w), +hu: St.There(cs, u), +hw: St.There(cs, w)) -> Nc.Arrays.same(l, St.After(cs, u), St.After(cs, w)):
+  match l e:
+    case 0n +e:
+      buffer(cs, u, w, 2, e, hu, hw)
+    case 1n+_ _:
+      Unit{}
+
 # LAW
-def sees(+two: Nat, +cs: St.Stores(), +u: Mm.Buffers, +w: Mm.Buffers, +hu: St.There(cs, u), +hw: St.There(cs, w), h: Nc.Sees(two, u, w)) -> Nc.Sees(two, St.After(cs, u), St.After(cs, w)):
+def sees(+l: Nat, +two: Nat, +cs: St.Stores(), +u: Mm.Buffers, +w: Mm.Buffers, +hu: St.There(cs, u), +hw: St.There(cs, w), h: Nc.Seen(l, two, u, w)) -> Nc.Seen(l, two, St.After(cs, u), St.After(cs, w)):
   match h:
     case ((e1, (e2, e3)), (a, (b, +z))):
-      ((buffer(cs, u, w, 1, e1, hu, hw), (buffer(cs, u, w, 2, e2, hu, hw), buffer(cs, u, w, 3, e3, hu, hw))), (words(Nat.sub(Sl.Slice.links(two), 16n), cs, u, w, 16n, hu, hw, a), (words(4n, cs, u, w, Nat.add(Sl.Slice.links(two), 96n), hu, hw, b), read(cs, w, u, 0, 0, hw, hu, z))))
+      ((buffer(cs, u, w, 1, e1, hu, hw), (arrays(l, cs, u, w, e2, hu, hw), buffer(cs, u, w, 3, e3, hu, hw))), (words(Nat.sub(Sl.Slice.links(two), 16n), cs, u, w, 16n, hu, hw, a), (words(4n, cs, u, w, Nat.add(Sl.Slice.links(two), 96n), hu, hw, b), read(cs, w, u, 0, 0, hw, hu, z))))
 
 def same.trans(+u: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +b: U32, a: Sc.Buffer.same(u, v, b), c: Sc.Buffer.same(v, w, b)) -> Sc.Buffer.same(u, w, b):
   Equal.trans(Mb(), Mm.Buffers.at(u, b), Mm.Buffers.at(v, b), Mm.Buffers.at(w, b), a, c)
 
-def trans(+two: Nat, +u: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, h: Nc.Sees(two, u, v), g: Nc.Sees(two, v, w)) -> Nc.Sees(two, u, w):
+def arrays.trans(l: Nat, +u: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, a: Nc.Arrays.same(l, u, v), c: Nc.Arrays.same(l, v, w)) -> Nc.Arrays.same(l, u, w):
+  match l a c:
+    case 0n a c:
+      same.trans(u, v, w, 2, a, c)
+    case 1n+_ _ _:
+      Unit{}
+
+def trans(+l: Nat, +two: Nat, +u: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, h: Nc.Seen(l, two, u, v), g: Nc.Seen(l, two, v, w)) -> Nc.Seen(l, two, u, w):
   match h g:
     case Tuple{Tuple{e1, Tuple{e2, e3}}, Tuple{a, Tuple{b, y}}} Tuple{Tuple{f1, Tuple{f2, f3}}, Tuple{c, Tuple{d, z}}}:
-      ((same.trans(u, v, w, 1, e1, f1), (same.trans(u, v, w, 2, e2, f2), same.trans(u, v, w, 3, e3, f3))), (Se.words.trans(Nat.sub(Sl.Slice.links(two), 16n), u, v, w, 0, 16n, a, c), (Se.words.trans(4n, u, v, w, 0, Nat.add(Sl.Slice.links(two), 96n), b, d), Equal.trans(Maybe<&2, U32>, Me.Read(w, 0, 0), Me.Read(v, 0, 0), Me.Read(u, 0, 0), z, y))))
+      ((same.trans(u, v, w, 1, e1, f1), (arrays.trans(l, u, v, w, e2, f2), same.trans(u, v, w, 3, e3, f3))), (Se.words.trans(Nat.sub(Sl.Slice.links(two), 16n), u, v, w, 0, 16n, a, c), (Se.words.trans(4n, u, v, w, 0, Nat.add(Sl.Slice.links(two), 96n), b, d), Equal.trans(Maybe<&2, U32>, Me.Read(w, 0, 0), Me.Read(v, 0, 0), Me.Read(u, 0, 0), z, y))))

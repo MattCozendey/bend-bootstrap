@@ -102,8 +102,8 @@ def task.words(+own: Maybe<&2, S.Own>, +e: Ss.Call, +k: Nt.Wd, +fs: List<&2, S.E
         Nw.both(Frames(own, e, fs, xs), m, S.Space.lay(s), ks, S.Space.watch(s, 0n), k, List.length(&2, Fl.Frame, S.Call.frames(e)), w, p)))))))
 
 # how the slice v that the lane saves is that of the machine x at e, which is u
-def Saves(+two: Nat, +x: S.Cpu, +u: Mm.Buffers, +v: Mm.Buffers) -> Data:
-  Gc.And(N.Scan.none(u, two), Gc.And(S.Cpu.stands(x, v), Nc.Sees(two, u, v)))
+def Saves(+l: Nat, +two: Nat, +x: S.Cpu, +u: Mm.Buffers, +v: Mm.Buffers) -> Data:
+  Gc.And(N.Scan.none(u, two), Gc.And(S.Cpu.stands(x, v), Nc.Seen(l, two, u, v)))
 
 # bs: the buffers when the lane has saved. ep: the epoch, said: the offers with a value
 def Slice(+g: N.Prog, +ep: U32, +said: List<&2, Nat>, +bs: Mm.Buffers, +l: Nat, +own: Maybe<&2, S.Own>, +fs: List<&2, S.Entry>, +v: Mm.Buffers) -> Data:
@@ -130,7 +130,7 @@ def same.shown(+m1: H.Mem(), +ks: H.Spots(), +ns: H.Spots(), +ss: List<&2, S.Lan
 
 # m1: the memory of the state. m: the memory that the lane sees
 def at.start(g: N.Prog, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +fs: List<&2, S.Entry>, +xs: List<&2, S.Noted>, cs: S.Cells, +s: S.Space, +m1: H.Mem(), +m: H.Mem(), +k: Nt.Wd, +x: S.Cpu, +u: Mm.Buffers, +v: Mm.Buffers,
-  c: N.Prog.calls(g, l, e, k, x, u, S.Cells.with(cs, m), s), sv: Saves(N.Prog.two(g), x, u, v), nf: N.Noted.fine(xs, e, N.Entries.deep(fs, S.Own.depth(own))), w: Words(own, e, k, fs, xs, v, N.Prog.two(g), m, Shown(cs), s), st: N.Stay(Se.Open(Now(l, cs, m1, s)), m, m1)) ->
+  c: N.Prog.calls(g, l, e, k, x, u, S.Cells.with(cs, m), s), sv: Saves(l, N.Prog.two(g), x, u, v), nf: N.Noted.fine(xs, e, N.Entries.deep(fs, S.Own.depth(own))), w: Words(own, e, k, fs, xs, v, N.Prog.two(g), m, Shown(cs), s), st: N.Stay(Se.Open(Now(l, cs, m1, s)), m, m1)) ->
     Nc.At.start(g, l, own, e, fs, xs, Now(l, cs, m1, s), s, m, Shown(Now(l, cs, m1, s)), k, x, u, v):
   match g cs:
     case N.Prog{+bs, +n, +y, +top, +two, +ms} S.Cells{+m0, +ks, +ns, +ss}:
@@ -144,7 +144,7 @@ def stay.mem(+l: Nat, cs: S.Cells, +m1: H.Mem(), +s: S.Space, +m: H.Mem(), h: N.
 
 # LEMMA. c: the machine is at e, as Meets.law gives it (At of ./lanes_meets.bend). m1: the memory of the state
 def start(+g: N.Prog, +ep: U32, +said: List<&2, Nat>, +cs: S.Cells, +bs: Mm.Buffers, +l: Nat, +own: Maybe<&2, S.Own>, +e: Ss.Call, +fs: List<&2, S.Entry>, +xs: List<&2, S.Noted>, +s: S.Space, +m1: H.Mem(), +m: H.Mem(), +k: Nt.Wd, +x: S.Cpu, +u: Mm.Buffers, +v: Mm.Buffers,
-  re: S.Records.at(fs, Now(l, cs, m1, s)), +st: N.Stay(Se.Open(Now(l, cs, m1, s)), m, S.Cells.mem(Now(l, cs, m1, s))), sl: Slice(g, ep, said, bs, l, own, fs, v), c: N.Prog.calls(g, l, e, k, x, u, S.Cells.with(cs, m), s), sv: Saves(N.Prog.two(g), x, u, v), nf: N.Noted.fine(xs, e, N.Entries.deep(fs, S.Own.depth(own))), w: Words(own, e, k, fs, xs, v, N.Prog.two(g), m, Shown(cs), s)) ->
+  re: S.Records.at(fs, Now(l, cs, m1, s)), +st: N.Stay(Se.Open(Now(l, cs, m1, s)), m, S.Cells.mem(Now(l, cs, m1, s))), sl: Slice(g, ep, said, bs, l, own, fs, v), c: N.Prog.calls(g, l, e, k, x, u, S.Cells.with(cs, m), s), sv: Saves(l, N.Prog.two(g), x, u, v), nf: N.Noted.fine(xs, e, N.Entries.deep(fs, S.Own.depth(own))), w: Words(own, e, k, fs, xs, v, N.Prog.two(g), m, Shown(cs), s)) ->
     Lc.Start.now(g, ep, said, Now(l, cs, m1, s), bs, l, own, e, fs):
   match sl:
     case Tuple{a, Tuple{b, Tuple{c1, Tuple{d, f}}}}:

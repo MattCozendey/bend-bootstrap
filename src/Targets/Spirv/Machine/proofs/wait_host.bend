@@ -86,26 +86,6 @@ def next.kept(+w: Mm.Buffers, +t: U32, +size: Nat, +i: U32, +ro: Wa.Room(size), 
 def next.like(+w: Mm.Buffers, +m: Mm.Buffers, +size: Nat, +hs: Wa.Words(), +t: U32, +ro: Wa.Room(size), +l: Wa.Like(w, m, size, hs)) -> Wa.Like(Host.next(w, t), Host.next(m, t), size, Wa.Words.less(Wa.Words.less(hs, 0), 2)):
   host.both(Sp.Spirv.with_control(w, 0, 0), Sp.Spirv.with_control(m, 0, 0), size, Wa.Words.less(hs, 0), 2n, t, ro, host.both(w, m, size, hs, 0n, 0, ro, l, {==}, {==}, {==}), {==}, {==}, {==})
 
-# one more word may differ
-def more.word(b: Bool, +c: Bool, -d: Data, s: Wa.Only(Bool.not(c), d)) -> Wa.Only(Bool.not(b || c), d):
-  match b:
-    case True{}:
-      Unit{}
-    case False{}:
-      s
-
-def more.words(n: Nat, +w: Mm.Buffers, +m: Mm.Buffers, +hs: Wa.Words(), +j: U32, l: Wa.Words.like(n, w, m, hs)) -> Wa.Words.like(n, w, m, Con{j, hs}):
-  match n:
-    case 0n:
-      Unit{}
-    case 1n++p:
-      (s, rest) = l
-      (more.word(U32.is_eq(j, Gr.U(p)), Wa.Words.has(hs, Gr.U(p)), {Me.Read(w, 0, Gr.U(p)) == Me.Read(m, 0, Gr.U(p)) : Wa.MU()}, s), more.words(p, w, m, hs, j, rest))
-
-def like.more(+w: Mm.Buffers, +m: Mm.Buffers, +size: Nat, +hs: Wa.Words(), +j: U32, l: Wa.Like(w, m, size, hs)) -> Wa.Like(w, m, size, Con{j, hs}):
-  (ws, r) = l
-  (more.words(size, w, m, hs, j, ws), r)
-
 # LEMMA: after a question and its answer, the next dispatch starts as that of the machine does
 def answered(+w: Mm.Buffers, +m: Mm.Buffers, +size: Nat, +r: U32, +t: U32, +fits: Sc.Yes(N.fits(Nu.n30(), size)), +room: {Nat.is_le(64n, size) == True{} : Bool}, asked: Wa.Asked(w, m, size)) ->
   Wa.Start(Host.next(Sp.Spirv.with_control(w, 4, r), t), Host.next(m, t), size, True{}):
@@ -116,16 +96,16 @@ def answered(+w: Mm.Buffers, +m: Mm.Buffers, +size: Nat, +r: U32, +t: U32, +fits
   (k49, a5) = a4
   (k47, k48) = a5
   +ro = {(fits, room) : Wa.Room(size)}
-  +sw = Wa.size.of(w, m, size, Con{0, Wa.Asks()}, l)
-  +sm = Wa.size.m(w, m, size, Con{0, Wa.Asks()}, l)
+  +sw = Wa.size.of(w, m, size, Con{0, Con{3, Wa.Asks()}}, l)
+  +sm = Wa.size.m(w, m, size, Con{0, Con{3, Wa.Asks()}}, l)
   +h4 = {Wa.room.in(w, 4n, size, ro, sw, {==}, {==}, {==}) : Wa.In(w, 4)}
   +wa = Sp.Spirv.with_control(w, 4, r)
   +sa = Equal.trans(Wa.MU(), W.Size(wa, 0), W.Size(w, 0), Some{Gr.U(size)}, W.size(w, 0, 4, r, wa, 0, puts(w, 4, r, h4)), sw)
-  +la = Wa.alone.at(w, m, size, Con{5, Con{0, Wa.Asks()}}, 4, r, wa, puts(w, 4, r, h4), like.more(w, m, size, Con{0, Wa.Asks()}, 5, l))
-  (next.like(wa, m, size, Con{4, Con{5, Con{0, Wa.Asks()}}}, t, ro, la), (
+  +la = Wa.alone.at(w, m, size, Con{0, Con{3, Wa.Asks()}}, 4, r, wa, puts(w, 4, r, h4), l)
+  (next.like(wa, m, size, Con{4, Con{0, Con{3, Wa.Asks()}}}, t, ro, la), (
     K.trans3(Wa.MU(), Me.Read(Host.next(wa, t), 0, 49), Me.Read(wa, 0, 49), Me.Read(w, 0, 49), Some{1}, next.kept(wa, t, size, 49, ro, sa, {==}, {==}), kept(w, 4, r, 49, h4, {==}), k49), (
     K.trans4(Wa.MU(), Me.Read(Host.next(wa, t), 0, 47), Me.Read(wa, 0, 47), Me.Read(w, 0, 47), Me.Read(m, 0, 4), Me.Read(Host.next(m, t), 0, 4), next.kept(wa, t, size, 47, ro, sa, {==}, {==}), kept(w, 4, r, 47, h4, {==}), k47, Equal.sym(Wa.MU(), Me.Read(Host.next(m, t), 0, 4), Me.Read(m, 0, 4), next.kept(m, t, size, 4, ro, sm, {==}, {==}))),
-    K.trans4(Wa.MU(), Me.Read(Host.next(wa, t), 0, 48), Me.Read(wa, 0, 48), Me.Read(w, 0, 48), Me.Read(m, 0, 5), Me.Read(Host.next(m, t), 0, 5), next.kept(wa, t, size, 48, ro, sa, {==}, {==}), kept(w, 4, r, 48, h4, {==}), k48, Equal.sym(Wa.MU(), Me.Read(Host.next(m, t), 0, 5), Me.Read(m, 0, 5), next.kept(m, t, size, 5, ro, sm, {==}, {==}))))))
+    K.trans4(Wa.MU(), Me.Read(Host.next(wa, t), 0, 48), Me.Read(wa, 0, 48), Me.Read(w, 0, 48), Me.Read(m, 0, 3), Me.Read(Host.next(m, t), 0, 3), next.kept(wa, t, size, 48, ro, sa, {==}, {==}), kept(w, 4, r, 48, h4, {==}), k48, Equal.sym(Wa.MU(), Me.Read(Host.next(m, t), 0, 3), Me.Read(m, 0, 3), next.kept(m, t, size, 3, ro, sm, {==}, {==}))))))
 
 # LEMMA: without a question both go on alike. The host may have done before what the status of both asks for, in both
 def went(+w: Mm.Buffers, +m: Mm.Buffers, +size: Nat, +t: U32, +fits: Sc.Yes(N.fits(Nu.n30(), size)), +room: {Nat.is_le(64n, size) == True{} : Bool}, +l: Wa.Like(w, m, size, Wa.Asks()), z: Wa.Has(w, 49, 0)) -> Wa.Start(Host.next(w, t), Host.next(m, t), size, False{}):
