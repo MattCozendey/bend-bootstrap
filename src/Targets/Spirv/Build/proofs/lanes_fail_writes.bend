@@ -1134,9 +1134,9 @@ type St is Data:
 def Sts() -> Data:
   List<&2, St>
 
-# what the save reads
+# what the save reads, and what Fixed, Words and Lo of ./lanes_lane.bend read and set
 def Kept() -> Xs():
-  [G.Rel(), G.Base(), G.Fc(), G.Ready(), G.Bank(), G.Me(), G.Aside()]
+  [G.Rel(), G.Base(), G.Fc(), G.Ready(), G.Bank(), G.Me(), G.Aside(), G.Vars(), G.Turns(), Ma.Two(), G.On(), G.Mode(), G.Piece(), G.Lo(), 87]
 
 # where the turn began, behind its head: its variables and buffers, and the place of its links
 type Amb is Data:
