@@ -655,6 +655,11 @@ T6 N.Check.told (lanes_now.bend), B.Arrives (lanes_boots.bend), Ca.Space (lanes_
          The program did not change. It writes 24 there already: Top of Machine/group.bend, the way home, and the first image.
     New  Spares (lanes_ground_turn.bend) is a premise of Turn.law, Keeps.law and Memory.law: a turn of the lane leaves this word as it is when there is no checkpoint. Premise spare of lanes_first.bend (first, state, works): the first image has it.
          N.Lane.others (lanes_now.bend) has this word too: what a turn of a lane leaves as it is (N.Stay). So each law that gives N.Stay also says that no block writes the word, in both modules.
+T7 B.Ran (lanes_boots.bend), what the variables of the machine say behind a turn: LESS IS SAID.
+    old  the machine runs on, the status is 0 and there was a turn more; or Run is 0, and then the status is not 0 or there was no turn more
+    now  the same first case; or Run is 0, and nothing more
+    Why  Counterexample: the operation `host` writes its own number as the status and stops. The number can be 0, and the dispatch can have turns left. Then the machine stops, and the next dispatch goes on. The old text said that this can not be, and no check of a program asks it.
+    Who uses it: nobody used the part that is gone (lanes_boots_loop, lanes_solo_early, lanes_solo_on, lanes_solo_turns). lane_group.bend makes the new text. The program did not change.
 
 X4, more (layer x2) One.like has the cases Word.said, Word.next and Unused: when the host has said "ready", the word 1 is 1 and control is as `Unused` says.
 X5 (layer x2) First. Before: First held Rest.one, all that is left of the turn. Now it holds Way and Fixed.enough, how the module came here, and rest of lanes_x2_rest.bend makes the other from it. Asked has the status 6 too, with Stuck: a program whose turn ends with no result.
