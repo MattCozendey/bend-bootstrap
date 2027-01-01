@@ -123,7 +123,7 @@ def ahead(more: Bool, +q: Ck.Rule, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat,
       next.of(q, last, g, x, l, d, cs, e, zh, vh, z2, u, hs, eb, y, k)
     case False{} Inl{Inr{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, +b}}}}}}}:
       alone.not(Done(q, last, g, x, d, zh, vh, z2, u), g, zh, vh, z2, u, j, Inr{b})
-    case False{} Inr{Tuple{_, Tuple{a, _}}}:
+    case False{} Inr{Tuple{_, Tuple{Tuple{a, _}, _}}}:
       alone.not(Done(q, last, g, x, d, zh, vh, z2, u), g, zh, vh, z2, u, j, a)
 
 def step.at(+q: Ck.Rule, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +d: Mt.Pose, +cs: S.Cells, +zh: S.Cpu, +vh: Mm.Buffers, +more: Bool, +z1: S.Cpu, +u1: Mm.Buffers, +gs: N.Halfs(), +z2: S.Cpu, +u: Mm.Buffers, +eb: {N.Prog.blocks(g) == Ss.Fix.bs(x) : S.Blocks()}, +j: Jump(N.Prog.two(g), zh, vh, z2, u), o: Tr.One(z1, u1, gs, z2, u, Nil{}),
@@ -138,11 +138,11 @@ def there(+q: Ck.Rule, +last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +d: Mt.Pose
       step.at(q, last, g, x, l, d, cs, zh, vh, more, z1, u1, gs, z2, u, eb, j, Tr.step.one(T(), N.Prog.two(g), zh, vh, z1, u1, gs, z2, u, Nil{}, s, K.p2.fst(Tr.Step(T(), N.Prog.two(g), zh, vh, z2, u, Nil{}), Gc.And(Tr.Jumps(True{}, N.Prog.two(g), zh, vh), Gc.And(First(z2), Hp.Ex(U32, k => Gc.And({Me.Read(u, 0, 0) == Some{k} : Mu()}, {U32.is_eq(6, k) == False{} : Bool})))), j)), y, k)
     case Inl{Inr{Tuple{+d3, Tuple{+y, Tuple{+z1, Tuple{+u1, Tuple{+gs, s}}}}}}}:
       Sp.bulk.not(Done(q, last, g, x, d, zh, vh, z2, u), N.Prog.two(g), zh, vh, z1, u1, gs, d3, y, w, s)
-    case Inr{Inl{Inl{r}}}:
+    case Inr{Inl{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Inl{r}}}}}}}}}:
       Sp.ret.not(Done(q, last, g, x, d, zh, vh, z2, u), zh, vh, w, r)
-    case Inr{Inl{Inr{r}}}:
+    case Inr{Inl{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Inr{r}}}}}}}}}:
       Sp.exit.not(Done(q, last, g, x, d, zh, vh, z2, u), zh, vh, w, r)
-    case Inr{Inr{Tuple{+a, Tuple{+z1, Tuple{+u1, Tuple{+ks, Tuple{o, Tuple{t, Tuple{p, _}}}}}}}}}:
+    case Inr{Inr{Tuple{_, Tuple{+a, Tuple{+z1, Tuple{+u1, Tuple{+ks, Tuple{o, Tuple{t, Tuple{p, _}}}}}}}}}}:
       Sp.gives.not(Done(q, last, g, x, d, zh, vh, z2, u), N.Prog.two(g), z1, u1, Sp.hosts(a, N.Prog.two(g), z1, u1, zh, vh, ks, o, t, w), p)
 
 # The place of the last call
@@ -242,11 +242,11 @@ def begin.there(+last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +cs: 
       (n, (d, (p, (more, (z1, (u1, (gs, ((b, w), (s, (y, a))))))))))
     case Inl{Inr{Tuple{+d3, Tuple{+y, Tuple{+z1, Tuple{+u1, Tuple{+gs, s}}}}}}}:
       Sp.bulk.not(Turn(last, g, x, l, c, cs, zh, vh), N.Prog.two(g), zh, vh, z1, u1, gs, d3, y, k, s)
-    case Inr{Inl{Inl{r}}}:
+    case Inr{Inl{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Inl{r}}}}}}}}}:
       Sp.ret.not(Turn(last, g, x, l, c, cs, zh, vh), zh, vh, k, r)
-    case Inr{Inl{Inr{r}}}:
+    case Inr{Inl{Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Inr{r}}}}}}}}}:
       Sp.exit.not(Turn(last, g, x, l, c, cs, zh, vh), zh, vh, k, r)
-    case Inr{Inr{Tuple{+a, Tuple{+z1, Tuple{+u1, Tuple{+ks, Tuple{o, Tuple{t, Tuple{q, _}}}}}}}}}:
+    case Inr{Inr{Tuple{_, Tuple{+a, Tuple{+z1, Tuple{+u1, Tuple{+ks, Tuple{o, Tuple{t, Tuple{q, _}}}}}}}}}}:
       Sp.gives.not(Turn(last, g, x, l, c, cs, zh, vh), N.Prog.two(g), z1, u1, Sp.hosts(a, N.Prog.two(g), z1, u1, zh, vh, ks, o, t, k), q)
 
 def begin.found(+last: Bool, +g: N.Prog, +x: Ss.Fix, +l: Nat, +c: Mt.Pose, +cs: S.Cells, +zh: S.Cpu, +vh: Mm.Buffers, +hh: N.Halfs(), +k: Sp.Sprung(zh, vh), h: Nx.Found(last, g, x, l, c, cs, zh, vh, hh)) -> Gc.Alt(Wrong(x, c), Turn(last, g, x, l, c, cs, zh, vh)):

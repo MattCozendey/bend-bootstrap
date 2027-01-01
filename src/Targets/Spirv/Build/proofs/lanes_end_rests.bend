@@ -121,7 +121,7 @@ def three.word(+l: Nat, +two: Nat, +b: Bool, +yb: Mm.Buffers, +z: Mm.Buffers, +h
   Em.same(l, Ne.Two(b), two, yb, z, p, hl, K.le.trans(1n+p, 128n, Sl.Slice.size(two), hp, {==}), (%Equal.sym(Nat, Nat.sub(p, Sl.Slice.links(two)), 0n, Em.sub.word(two, p, K.le.trans(p, 1n+p, 128n, K.le.succ(p, p, K.le.refl(p)), hp))) : {Q.Has(Ne.Two(b), _) == False{} : Bool}; none.zero(b)), h)
 
 def threes(+l: Nat, +two: Nat, +b: Bool, +yb: Mm.Buffers, +z: Mm.Buffers, +hl: Gc.Le(1n+l, 64n), +h: Ew.But(l, Ne.Two(b), two, yb, z)) -> As.Threes(l, two, yb, z):
-  (three.word(l, two, b, yb, z, hl, 5n, {==}, h), (three.word(l, two, b, yb, z, hl, 4n, {==}, h), three.word(l, two, b, yb, z, hl, 3n, {==}, h)))
+  ((three.word(l, two, b, yb, z, hl, 5n, {==}, h), (three.word(l, two, b, yb, z, hl, 4n, {==}, h), three.word(l, two, b, yb, z, hl, 3n, {==}, h))), three.word(l, two, b, yb, z, hl, 0n, {==}, h))
 
 def Answers(+l: Nat, +two: Nat, +yb: Mm.Buffers, +z: Mm.Buffers) -> Data:
   Gc.Alt({l == 0n : Nat}, As.Threes(l, two, yb, z))

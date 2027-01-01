@@ -303,9 +303,20 @@ def Served(l: Nat, +v: Mm.Buffers, +w: Mm.Buffers) -> Data:
     case 1n+_:
       Gc.And(Gc.Alt(S.Control.is(v, 0, 0), Gc.And(S.Control.is(w, 4, 0), S.Control.is(w, 5, 0))), Gc.And(Word.stays(v, w, 34), Word.stays(v, w, 38)))
 
-# the words 3 to 5 of w are those of v, when an answer waits
+# nobody asks the host for anything in w, or the question is that of v
+def Unasked(+v: Mm.Buffers, +w: Mm.Buffers) -> Data:
+  Gc.Alt(S.Control.is(w, 0, 0), {Me.Read(w, 0, 0) == Me.Read(v, 0, 0) : Maybe<&2, U32>})
+
+# When an answer waits, the words 3 to 5 of w are those of v, and no other question is there, whose answer would come in its place: the first lane asks for pages of its own only after a turn of the program
 def Unread(+waits: Bool, +v: Mm.Buffers, +w: Mm.Buffers) -> Data:
-  Gc.Alt({waits == False{} : Bool}, S.Words.both(3n, v, 0, 3n, w, 0, 3n))
+  Gc.Alt({waits == False{} : Bool}, Gc.And(S.Words.both(3n, v, 0, 3n, w, 0, 3n), Unasked(v, w)))
+
+def unasked.same(+v: Mm.Buffers, +w: Mm.Buffers, +u: Mm.Buffers, +e: {Me.Read(u, 0, 0) == Me.Read(w, 0, 0) : Maybe<&2, U32>}, h: Unasked(v, w)) -> Unasked(v, u):
+  match h:
+    case Inl{a}:
+      Inl{Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, 0), Me.Read(w, 0, 0), Some{0}, e, a)}
+    case Inr{a}:
+      Inr{Equal.trans(Maybe<&2, U32>, Me.Read(u, 0, 0), Me.Read(w, 0, 0), Me.Read(v, 0, 0), e, a)}
 
 # the memory got longer: the first lane had not enough for the others, and asked the host for more after its last turn (Owner.end of ../../Machine/group.bend), while the program asked nothing
 def Break.grown(+v: Mm.Buffers, +w: Mm.Buffers) -> Data:
