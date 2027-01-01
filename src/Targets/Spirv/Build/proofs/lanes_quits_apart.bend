@@ -165,3 +165,7 @@ def apart.all(+zs: Tasks(), +id: Nat, +o: S.Offer, +fs: S.Frames(), +l: Nat, +p:
   match h:
     case Tuple{_, Tuple{_, Tuple{_, Tuple{_, +w}}}}:
       apart(zs, id, o, fs, l, p, es, ys, w)
+
+# LEMMA. The tasks of the other lanes are the same
+def buts(+zs: Tasks(), +id: Nat, +o: S.Offer, +fs: S.Frames(), +l: Nat, +p: S.Point, +es: Es(), +ys: Tasks()) -> Wh.Buts(At(zs, id, o, fs, l, p, es, ys), At(zs, id, o, fs, l, p, Nil{}, ys), l):
+  Equal.trans(Tasks(), Re.Tasks.but(At(zs, id, o, fs, l, p, es, ys), l), Re.Tasks.but(Ft.Join(zs, ys), l), Re.Tasks.but(At(zs, id, o, fs, l, p, Nil{}, ys), l), Ft.buts(zs, id, o, fs, l, p, es, ys), Equal.sym(Tasks(), Re.Tasks.but(At(zs, id, o, fs, l, p, Nil{}, ys), l), Re.Tasks.but(Ft.Join(zs, ys), l), Ft.buts(zs, id, o, fs, l, p, Nil{}, ys)))
