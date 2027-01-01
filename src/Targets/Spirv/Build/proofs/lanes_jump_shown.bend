@@ -393,7 +393,7 @@ def alive(k: Nat, +a: Sta) -> V.Live(k, Sh.Bs(), Sta.step(a)):
       +q => alive.ask(a, q, m, +b => alive(m, b))
 
 def right() -> V.Right(Sh.Bs(), Sh.Start()):
-  (+n => q => ends.not(5n, n, Sh.Start(), Sh.Seven(), {==}, q), (+o => r => w => beside.not(T.Offer.beside(o), real.h(o, r), w), +o => +fs => +y => r => _ => beside.takes(o, real.h(o, r)), +f => w => Lp.waited.known(Sh.Bs(), Sh.Start(), f, +k => alive(k, Sta.a{}), w)))
+  (+n => q => ends.not(5n, n, Sh.Start(), Sh.Seven(), {==}, q), (+o => r => w => beside.not(T.Offer.beside(o), real.h(o, r), w), +o => +fs => +y => r => _ => beside.takes(o, real.h(o, r))))
 
 # One jump after another
 # ----------------------

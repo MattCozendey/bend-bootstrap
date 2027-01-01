@@ -215,8 +215,8 @@ def rights(a: Nat, b: Nat, +t: N.Turn, le: Gc.Le(a, b), h: M.Rights(b, t)) -> L.
     case 1n+p 1n+q Tuple{x, more}:
       (x, rights(p, q, t, le, more))
 
-def never(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, h: V.Right(N.Prog.blocks(g), s) & Bo.Bound(g, fx, s)) -> V.Never(N.Prog.blocks(g), s) & Bo.Bound(g, fx, s):
-  ((n, _), b) = h
+def never(+g: N.Prog, +fx: Ss.Fix, +s: Fl.Step, h: V.Right(N.Prog.blocks(g), s) & Bo.Bound(g, fx, s) & V.Knows(N.Prog.blocks(g), s)) -> V.Never(N.Prog.blocks(g), s) & Bo.Bound(g, fx, s):
+  ((n, _), (b, _)) = h
   (n, b)
 
 def room(+n: Nat, +size: U32, +kk: Nat, +two: Nat, +wd: Nat, +ds: Mm.Buffers, h: M.Fits(M.Disp{n, size, kk}, two, wd, ds)) -> Gc.Le(Nat.add(Nat.mul(64n, Sl.Slice.size(two)), 64n), U32.to_nat(size)):

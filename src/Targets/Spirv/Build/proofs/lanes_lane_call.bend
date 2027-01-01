@@ -218,7 +218,7 @@ def Bound(+h: L.Here) -> Data:
 # LAW, open, of the owners of the jumps: calls, notes, skips, joins, pops, last. The pass goes on from the state Behind, and this state is Called
 def Behind.law() -> Type:
   @+h: L.Here -> @+x: Me.St -> M.Right(L.Here.t(h)) -> Bound(h) -> L.Works(h, x) -> {Comes(L.Here.n(h), x) == True{} : Bool} -> {Collects(L.Here.n(h), x) == False{} : Bool} ->
-    {L.Run(Pa.Pass(), L.Here.n(h), x) == L.Does(After.code(), L.Here.n(h), Behind(L.Here.n(h), x)) : Maybe<&2, Me.St>} & Called(h, Behind(L.Here.n(h), x))
+    {L.Run(Pa.Pass(), L.Here.n(h), x) == L.Does(After.code(), L.Here.n(h), Behind(L.Here.n(h), x)) : Maybe<&2, Me.St>} & Called(h, Behind(L.Here.n(h), x)) & M.Knows(L.Here.t(h))
 
 # the rest of the pass gives y
 def Rest(+h: L.Here, +z: Me.St, +y: Me.St) -> Data:
@@ -235,5 +235,5 @@ def Wants.law() -> Type:
 
 # LAW, open: the lane shows its cells and offers its calls, or has no room for this
 def Shows.law() -> Type:
-  @+h: L.Here -> @+z: Me.St -> Bound(h) -> Called(h, z) -> {Known.fn(L.Here.n(h), z) == True{} : Bool} -> {L.Is(G.Due(), L.Here.n(h), z) == False{} : Bool} -> {L.Is(G.Soon(), L.Here.n(h), z) == True{} : Bool} -> {L.Is(G.Bare(), L.Here.n(h), z) == False{} : Bool} ->
+  @+h: L.Here -> @+z: Me.St -> Bound(h) -> Called(h, z) -> M.Knows(L.Here.t(h)) -> {Known.fn(L.Here.n(h), z) == True{} : Bool} -> {L.Is(G.Due(), L.Here.n(h), z) == False{} : Bool} -> {L.Is(G.Soon(), L.Here.n(h), z) == True{} : Bool} -> {L.Is(G.Bare(), L.Here.n(h), z) == False{} : Bool} ->
     Sigma<&2, &1, Me.St, y => Rest(h, z, y) & L.Goal(h, y)>
