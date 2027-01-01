@@ -84,6 +84,25 @@ def Link(+m: Mm.Buffers, +two: Nat, +i: U32) -> Maybe<&2, U32>:
 def Whole(+m: Mm.Buffers, +two: Nat) -> Bool:
   Nought(Link(m, two, G.At.follow())) && Nought(Link(m, two, G.At.copy()))
 
+# the code word c is that of another instruction than the mark (Unmarked there)
+def Bare(c: Maybe<&2, U32>) -> Bool:
+  match c:
+    case Some{x}:
+      Bool.not(U32.is_eq(U32.and(x, 255), 189))
+    case None{}:
+      False{}
+
+# one turn of the module of one lane may be at pc
+def Sure(+m: Mm.Buffers, +two: Nat, +pc: U32) -> Bool:
+  Bare(Me.Read(m, 3, pc)) || Whole(m, two)
+
+def Sure.of(+m: Mm.Buffers, +two: Nat, pc: Maybe<&2, U32>) -> Bool:
+  match pc:
+    case Some{+p}:
+      Sure(m, two, p)
+    case None{}:
+      False{}
+
 def Two.of(+vs: List<&2, U32>) -> Nat:
   U32.to_nat(Maybe.default(&2, U32, Me.At(U32, vs, Ma.Two(), 0), 0))
 
@@ -229,6 +248,12 @@ def word.no(b: Bool, +c: U32, +y: Maybe<&2, U32>, +e: {U32.is_eq(c, 189) == b : 
 def other(+m: Mm.Buffers, +pc: U32, +c: U32, +n: U32, e: {Me.Read(m, 3, pc) == Some{c} : Maybe<&2, U32>}, en: {U32.and(c, 255) == n : U32}, h: Is.other(n)) -> {At(m, pc) == False{} : Bool}:
   %Equal.sym(Maybe<&2, U32>, Me.Read(m, 3, pc), Some{c}, e) : {Is.mark(_, Me.Read(m, 3, U32.add(pc, 1))) == False{} : Bool}
   word.no(U32.is_eq(c, 189), c, Me.Read(m, 3, U32.add(pc, 1)), {==}, (%Equal.sym(U32, U32.and(c, 255), n, en) : Is.other(_); h))
+
+def sure(+m: Mm.Buffers, +two: Nat, +pc: U32, +c: U32, +n: U32, e: {Me.Read(m, 3, pc) == Some{c} : Maybe<&2, U32>}, en: {U32.and(c, 255) == n : U32}, h: Is.other(n)) -> {Sure(m, two, pc) == True{} : Bool}:
+  %Equal.sym(Maybe<&2, U32>, Me.Read(m, 3, pc), Some{c}, e) : {(Bare(_) || Whole(m, two)) == True{} : Bool}
+  %Equal.sym(U32, U32.and(c, 255), n, en) : {(Bool.not(U32.is_eq(_, 189)) || Whole(m, two)) == True{} : Bool}
+  %Equal.sym(Bool, Bool.not(U32.is_eq(n, 189)), True{}, h) : {(_ || Whole(m, two)) == True{} : Bool}
+  {==}
 
 def front.of(x: Maybe<&2, U32>, +k: U32, h: {(U32.is_eq(k, 1) || U32.is_eq(k, 2)) == False{} : Bool}) -> {Is.mark(x, Some{k}) == False{} : Bool}:
   match x:
