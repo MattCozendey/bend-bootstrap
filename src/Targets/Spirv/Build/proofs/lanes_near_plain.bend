@@ -21,7 +21,7 @@ import ./lanes_behind_ground.bend as Bg
 import ../../Machine/impl.bend as Ma
 import ../../Machine/proofs/group_turn.bend as Gt
 import ../../Machine/proofs/turn_state.bend as Ts
-import ./lanes_near_walk.bend as Wk
+import ./lanes_near_site.bend as Wk
 import ./lanes_near_mute.bend as Mt1
 import ./lanes_near_turning.bend as Tg
 import ./lanes_inside_kind.bend as Ki
