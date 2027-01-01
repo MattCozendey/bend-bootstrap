@@ -717,6 +717,12 @@ T11 First.goal of lanes_done_parts.bend (the end of the last part, behind Done.l
     new  also: it stands at the first word of a function, at the depth 1 (N.Enters)
     Why  The way ends there. Before of the same law says that no step but the last one comes to such a word, and nothing said that the last one does. Then the way could go on behind its end.
     Who gives it: First.law itself, from the jump of the call into the function table.
+T12 Counted of lanes_done_parts.bend, so the form Way of the four laws behind Done.law (open): MORE IS SAID.
+    new  Jumps: each turn of the way is plain, but the one that comes to the first call of a turn (only in First.law). Plain: the turn is no jump at the depth 1 and no goto (Hop.at of Machine/proofs/host/rule.bend, as Inside of lanes_hops.bend says),
+         or the last word that it gives to the function is no frame.
+    Why  The module of many lanes may take over on the way, in the mode new. The first lane looks for forks at its first jump with a frame at the depth 1 (Learn of Machine/group.bend). There the mode becomes none, and Top writes 24 where 0 was (the word of the cap, X13).
+         A collection that comes later in the same way reads that word (Rt.alloc calls Rt.tidy). Then the real lane is not beside the way any more.
+    True because (read, not proven)  Turn.out runs at the depth 0. Rt.alloc has no jump of its own, and what it calls is deeper. Rt.done and Rt.output give the status as the last word. Rt.run and Rt.input give a list. Only Rt.turn gives the bottom frame, and that jump goes to the first call.
 
 W. THE WAYS IN WHICH A LANE DECIDES (src/Targets/Spirv/Build/proofs/lanes_lane.bend, lanes_lane_proof.bend, lanes_stay_lane.bend). The program did not change.
  W1 L.Decided, the end of the pass in which a lane decides: ONE MORE CASE, and with it one more open law.
