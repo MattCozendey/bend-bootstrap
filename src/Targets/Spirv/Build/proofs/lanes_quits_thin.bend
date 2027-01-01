@@ -44,7 +44,7 @@ def No(b: Bool) -> Data:
   {b == False{} : Bool}
 
 def Four() -> Zo.Zones():
-  [Sa.One.word(87n), Sa.One.word(104n), Sa.One.word(105n), Sa.One.word(17n), Sa.One.word(88n)]
+  [Sa.One.word(87n), Sa.One.word(104n), Sa.One.word(105n), Sa.One.word(17n), Sa.One.word(88n), Sa.One.word(65n), Sa.One.word(67n), Sa.One.word(69n), Sa.One.word(71n), Sa.One.word(73n), Sa.One.word(75n), Sa.One.word(77n), Sa.One.word(79n)]
 
 def Zones(+l: Nat, +two: Nat, +ks: List<&2, U32>) -> Zo.Zones():
   List.append(&2, Zo.Zone, Jk.Thin(Jk.Start(l, two), two), List.append(&2, Zo.Zone, Wo.Moved(Four(), Nat.add(Jk.Start(l, two), Sl.Slice.links(two))), Wi.Cells(ks)))

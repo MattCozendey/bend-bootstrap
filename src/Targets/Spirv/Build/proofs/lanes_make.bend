@@ -102,9 +102,9 @@ def Pieces.noted(k: Nat, +l: Nat, +p: U32, +c: U32, +notes: H.Spots()) -> Data:
     case 1n+j:
       Gc.And(N.Notes.have(notes, N.Piece.spot(l, p, c)), Pieces.noted(j, 1n+l, p, c, notes))
 
-# the last piece ends 8 pages or more before the end of all addresses
+# the last piece ends before the end of all addresses, by the spare pages or more
 def Pieces.low(+p: U32, +k: U32, +c: U32) -> Data:
-  Gc.Le(Nat.add(8n, Nat.add(Nat.mul(U32.to_nat(k), N.Piece.pages(c)), U32.to_nat(p))), U32.to_nat(65535))
+  Gc.Le(Nat.add(N.Spare.pages(c), Nat.add(Nat.mul(U32.to_nat(k), N.Piece.pages(c)), U32.to_nat(p))), U32.to_nat(65535))
 
 # the pieces are there, and the lanes may come. s: the memory of the first lane
 def Pieces.now(+g: N.Prog, +q: Ss.Fix, +c: Ss.Call, +p: U32, +k: U32, +cl: U32, +cs: S.Cells, +s: S.Space, +bs: Mm.Buffers) -> Data:

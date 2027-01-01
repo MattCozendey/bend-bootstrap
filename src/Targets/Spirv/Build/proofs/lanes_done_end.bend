@@ -185,8 +185,10 @@ def calm.wants(+z: X.Fixed, +f: Maybe<&2, Fl.Val>, +d: S.Cpu, +v: Mm.Buffers, h:
   match h:
     case Inl{r}:
       calm.rests(z, f, 0n, d, v, r)
-    case Inr{r}:
+    case Inr{Inl{r}}:
       calm.rests(z, f, Dp.Again(), d, v, r)
+    case Inr{Inr{r}}:
+      calm.rests(z, f, Dp.Enter(), d, v, r)
 
 def calm.has(+z: X.Fixed, +f: Maybe<&2, Fl.Val>, +x: Dp.Bytes(), +d: S.Cpu, +v: Mm.Buffers, h: Dp.Has(z, f, x, d, v)) -> Calm(St.Two(z), v):
   (_, (+ds, (_, (_, (+us, (+m, (+r, (+pg, (_, (_, (+a, (+c, _)))))))))))) = h

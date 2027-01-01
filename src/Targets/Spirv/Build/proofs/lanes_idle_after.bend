@@ -1,246 +1,115 @@
 import Base
-import ../../../../Shared/proofs/kit.bend as K
-import ../../../../Shared/proofs/lin.bend as Li
+import ../../../../Compiler/Flow/impl.bend as Fl
+import ../../../../Compiler/Runtime/proofs/gc_heap.bend as Hp
 import ../../../../Compiler/Runtime/proofs/gc_spec.bend as Gc
-import ../../Link/proofs/frames.bend as Fr
-import ../../../../Shared/proofs/num.bend as Nu
-import ../../../../Shared/proofs/nat.bend as Na
-import ../../../../Shared/proofs/bits.bend as Bi
-import ../../../../Shared/proofs/max.bend as Mx
-import ../../../../Shared/proofs/nums.bend as Nm
-import ../../../../Shared/proofs/numop.bend as No
-import ../../../../Shared/proofs/u32_group.bend as Gr
+import ../../../../Compiler/Select/proofs/sim_spec.bend as Ss
+import ../../../../Shared/proofs/kit.bend as K
+import ../../Machine/group.bend as G
+import ../../Machine/proofs/slot_view.bend as Sw
 import ../../Model/shared/memory.bend as Mm
 import ../../Shader/proofs/meaning.bend as Me
-import ../../Shader/proofs/loop.bend as Lo
-import ../../Shader/impl.bend as Sh
-import ../../Machine/impl.bend as Ma
-import ../../Machine/group.bend as G
-import ../../Machine/proofs/group.bend as Sl
-import ../../Machine/proofs/assign.bend as A
-import ../../Machine/proofs/board_text.bend as Bt
-import ../../Machine/proofs/columns.bend as C
-import ../../Machine/proofs/search.bend as Se
-import ../../Machine/proofs/places.bend as Pl
-import ../../Machine/proofs/operand.bend as O
-import ../../Machine/proofs/cells.bend as Ce
-import ../../Machine/proofs/lets.bend as L
-import ../../Machine/proofs/areas.bend as Ar
-import ../../Machine/proofs/areas_eval.bend as V
-import ../../Machine/proofs/areas_run.bend as Rr
-import ../../Machine/proofs/areas_then.bend as T
-import ../../Machine/proofs/writes.bend as Wr
-import ../../Machine/proofs/width.bend as Wi
-import ../../Machine/proofs/still.bend as St
-import ../../Machine/proofs/work_start.bend as Ws
-import ../../Machine/proofs/reads.bend as Re
-import ../../Machine/proofs/report_text.bend as Rt
-import ../../Machine/proofs/start_text.bend as Y
-import ../../Machine/proofs/decides_text.bend as Dt
-import ../../Machine/proofs/takes_text.bend as X
-import ../../Machine/proofs/idle_pass.bend as Ip
-import ../../Machine/proofs/idle_loop.bend as Il
-import ../../Machine/proofs/idle_end.bend as Ie
-import ../../Machine/proofs/idle_run.bend as Ir
-import ../../Machine/proofs/idle_reads.bend as Ird
-import ../../Machine/proofs/idle_first.bend as If
-import ../../Machine/proofs/idle_start.bend as Is
-import ../../Machine/proofs/idle_begin.bend as Ib
-import ../../Machine/proofs/epoch.bend as Ep
-import ../../Machine/peers.bend as Pr
-import ../../Machine/proofs/slot_view.bend as Sw
-import ../../Machine/proofs/slice.bend as Sc
-import ../../Machine/proofs/park_pass.bend as Pp
-import ./lanes_links.bend as Ln
-import ./lanes_idle_run.bend as Ru
-import ./lanes_idle_board.bend as Rb
-import ./lanes_idle_whole.bend as Wh
-import ./lanes_idle_apart.bend as Ap
-import ./lanes_idle_words.bend as Wd
-import ./lanes_first.bend as Fi
-import ./lanes_idle_new.bend as Nw
-import ./lanes_idle_slice.bend as Ls
-import ./lanes_idle_shows.bend as Sh2
-import ./lanes_idle_ready.bend as Rd
-import ./lanes_idle_clock.bend as Ck
-import ./lanes_idle_lane.bend as Lo2
-import ./lanes_idle_all.bend as Al
-import ./lanes_state.bend as S
-import ./lanes_boots_act.bend as Act
+import ./lanes_after_at.bend as At
+import ./lanes_give.bend as Gv
+import ./lanes_idle_mid.bend as Mi
+import ./lanes_idle_stop.bend as St1
+import ./lanes_lane.bend as La
+import ./lanes_main.bend as M
 import ./lanes_now.bend as N
-import ./lanes_bridge.bend as Br
-import ../../Machine/proofs/slice_view.bend as Sv
-import ../../Machine/proofs/only_control.bend as Oc
-import ../../Machine/proofs/group_control.bend as Gc2
-import ./lanes_idle_prelude.bend as Pe
-import ../../Machine/proofs/width_text.bend as Wt
-import ../../Machine/proofs/rooms.bend as Ro
-import ../../Machine/proofs/banks_text.bend as Bn
-import ../../Machine/proofs/banks_run.bend as Bu
+import ./lanes_rest.bend as Re
+import ./lanes_rest_all.bend as Al
+import ./lanes_rests_first.bend as F
+import ./lanes_rests_slot.bend as Mw
+import ./lanes_state.bend as S
+import ./lanes_stay_ways.bend as Wz
+import ./lanes_still_end.bend as Se
+import ./lanes_waits_done.bend as Do
+import ./lanes_waits_old.bend as Wl
+import ./lanes_waits_on.bend as Wn
+import ./lanes_waits_open.bend as O
+import ./lanes_went.bend as We
 
-# The words of the other lanes, after a lane without work
-# =======================================================
+# The state after the save of a lane with nothing to do
+# =====================================================
 #
-# lanes_idle_all.bend says it of one word at a time. Here it is one fact of all of them, for one memory after the lane.
+# LEMMA after: for each kind of state before it (Mid.cells of ./lanes_stay_ways.bend). us, w: the memory before and after the save. The lane has no task, so it gives none of its offers and owes nothing for a task (Mi.Has).
 
 def Xs() -> Data:
   List<&2, U32>
 
-def Same.word(+bs: Mm.Buffers, +ds: Mm.Buffers, +j: Nat) -> Data:
-  {Me.Read(ds, 0, Gr.U(j)) == Me.Read(bs, 0, Gr.U(j)) : Maybe<&2, U32>}
+# the cells that the lane leaves as they are. A stop has none
+def Cl(wc: Wz.Cells()) -> S.Cells:
+  match wc:
+    case None{}:
+      St1.None.cells()
+    case Some{+cl}:
+      cl
 
-# n words from the word a on
-def Words.kept(n: Nat, +a: Nat, +bs: Mm.Buffers, +ds: Mm.Buffers) -> Data:
-  match n:
-    case 0n:
-      Unit
-    case 1n++p:
-      K.P2(Same.word(bs, ds, Nat.add(a, p)), Words.kept(p, a, bs, ds))
+def own(+ix: Maybe<&2, N.Far>, +ts: Re.Tasks(), +t: N.Turn, +k: Nat, +said: Re.Nats(), +cl: S.Cells, +w: Mm.Buffers, +h: {S.Nats.has(S.Tasks.lanes(ts), 1n+k) == False{} : Bool}) -> (@+n: Nat -> Al.Tasks.own(ix, Gv.Tasks.give(1n+k, n, ts), 1n+k, t, said, cl, w)):
+  +n => Do.none.own(ts, ix, t, k, n, said, cl, w, h)
 
-# the slices of the first k lanes, but that of the lane l
-def Slices.kept(k: Nat, +l: Nat, +two: Nat, +bs: Mm.Buffers, +ds: Mm.Buffers) -> Data:
-  match k:
-    case 0n:
-      Unit
-    case 1n++q:
-      K.P2(Either<&2, &2, {q == l : Nat}, Words.kept(Sl.Slice.size(two), Nat.mul(q, Sl.Slice.size(two)), bs, ds)>, Slices.kept(q, l, two, bs, ds))
+# A stop
+# ------
 
-# words of the slice from the word a on, by their numbers
-def Some.kept(ps: List<&2, Nat>, +a: Nat, +bs: Mm.Buffers, +ds: Mm.Buffers) -> Data:
-  match ps:
-    case Nil{}:
-      Unit
-    case Con{+p, rest}:
-      K.P2(Same.word(bs, ds, Nat.add(a, p)), Some.kept(rest, a, bs, ds))
+def alone.once(+c: Ss.Call, +ck: Maybe<&2, Ss.Call>) -> S.All.once(N.Alone(c, ck)):
+  ({==}, (Unit{}, ({==}, ({==}, {==}))))
 
-# WHAT THE LANE l LEAVES. br: its board for the next dispatch
-def After(+m: Maybe<&2, Me.St>, +two: Nat, +l: Nat, +b: Bool, +e: U32, +bs: Mm.Buffers, +ds: Mm.Buffers, +br: U32, +fg: U32) -> Data:
-  K.P2(Sh2.Shut(br, fg, e), K.P2(Sigma<&2, &2, Xs(), ws => {m == Some{Me.St{ws, ds}} : Maybe<&2, Me.St>}>, K.P2(V.All(Wd.Left(b, e, Ls.Get(bs, two, l, 1n, 86), Ls.Get(bs, two, l, 0n, 0), U32.xor(Ls.Get(bs, two, l, 1n, 48), 1), br, Ls.Get(bs, two, l, 1n, Rt.Board(Bool.not(b))), fg), Ln.Areas(Ln.Halves(two)), Gr.U(Nat.mul(l, Sl.Slice.size(two))), ds), K.P2(Slices.kept(64n, l, two, bs, ds), K.P2({Wr.Size(ds, 0) == Wr.Size(bs, 0) : Maybe<&2, U32>}, K.P2(Oc.Stay(bs, ds), Some.kept(Act.Halves(), Nat.mul(l, Sl.Slice.size(two)), bs, ds)))))))
+def alone.gives(+k: Nat, +c: Ss.Call, +ck: Maybe<&2, Ss.Call>) -> {Gv.All.give(1n+k, 0n, N.Alone(c, ck)) == N.Alone(c, ck) : S.All}:
+  {==}
 
-# One word
-# --------
-
-def word.of(+m: Maybe<&2, Me.St>, +two: Nat, +l: Nat, +b: Bool, +e: U32, +bs: Mm.Buffers, +ws: Xs(), +ds: Mm.Buffers, +j: Nat, +run: {m == Some{Me.St{ws, ds}} : Maybe<&2, Me.St>}, h: Al.Slept(m, two, l, b, e, bs, Gr.U(j))) -> Same.word(bs, ds, j):
+def alone(+a: S.All, +k: Nat, +g: N.Prog, h: Hp.Ex(Ss.Call, c => Hp.Ex(Maybe<&2, Ss.Call>, ck => {a == N.Alone(c, ck) : S.All}))) -> Gc.And(S.All.once(a), {Gv.All.give(1n+k, 0n, a) == a : S.All}):
   match h:
-    case Tuple{+br, Tuple{+fg, Tuple{+us, Tuple{+es, Tuple{_, Tuple{+go, Tuple{_, Tuple{Tuple{+a, _}, _}}}}}}}}:
-      (%Ie.same.buffers(ws, us, ds, es, m, run, go) : {Me.Read(_, 0, Gr.U(j)) == Me.Read(bs, 0, Gr.U(j)) : Maybe<&2, U32>}; a)
+    case Tuple{+c, Tuple{+ck, +e}}:
+      %Equal.sym(S.All, a, N.Alone(c, ck), e) : Gc.And(S.All.once(_), {Gv.All.give(1n+k, 0n, _) == _ : S.All})
+      (alone.once(c, ck), alone.gives(k, c, ck))
 
-def word(+k0: Nat, +n: Nat, +size: U32, +two: Nat, +l: Nat, +u: Nat, +xs: Xs(), +b: Bool, +e: U32, +tn: U32, +bs: Mm.Buffers, +fn: Lo2.Host(n, size, two, bs), +hw: Li.Le(1n+l, Wt.Wide(n)), +hl: Li.Le(1n+l, n), +ht: {Me.Read(bs, 0, 2) == Some{tn} : Maybe<&2, U32>}, +hs: Lo2.Asleep(xs, bs, two, l, b, e, u, Wt.Wide(n), size), +u64: Li.Le(u, 64n), +l1: Li.Le(1n, l), +ws: Xs(), +ds: Mm.Buffers, +run: {Pe.Shader(9n+k0, Gr.U(l), Wt.Vars(n, size), bs) == Some{Me.St{ws, ds}} : Maybe<&2, Me.St>}, +j: Nat, +o: Ap.Out(l, two, j), +hj: Li.Le(1n+j, Nat.mul(64n, Sl.Slice.size(two)))) -> Same.word(bs, ds, j):
-  word.of(Pe.Shader(9n+k0, Gr.U(l), Wt.Vars(n, size), bs), two, l, b, e, bs, ws, ds, j, run, Al.lane(k0, n, size, two, l, u, xs, b, e, tn, bs, j, fn, hw, hl, ht, hs, u64, l1, o, hj))
+def alone.of(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +w0: Nat, +k: Nat, +a: S.All, +u: Mm.Buffers, h: N.Mid.stop.far(ix, O.T(g, q, s, c, e, wd), 1n+k, w0, a, u)) -> Gc.And(S.All.once(a), {Gv.All.give(1n+k, 0n, a) == a : S.All}):
+  match h:
+    case Tuple{Tuple{Tuple{+cc, Tuple{+ck, Tuple{+x1, _}}}, _}, _}:
+      alone(a, k, g, (cc, (ck, x1)))
 
-def words(c: Nat, +k0: Nat, +n: Nat, +size: U32, +two: Nat, +l: Nat, +u: Nat, +xs: Xs(), +b: Bool, +e: U32, +tn: U32, +bs: Mm.Buffers, +fn: Lo2.Host(n, size, two, bs), +hw: Li.Le(1n+l, Wt.Wide(n)), +hl: Li.Le(1n+l, n), +ht: {Me.Read(bs, 0, 2) == Some{tn} : Maybe<&2, U32>}, +hs: Lo2.Asleep(xs, bs, two, l, b, e, u, Wt.Wide(n), size), +u64: Li.Le(u, 64n), +l1: Li.Le(1n, l), +ws: Xs(), +ds: Mm.Buffers, +run: {Pe.Shader(9n+k0, Gr.U(l), Wt.Vars(n, size), bs) == Some{Me.St{ws, ds}} : Maybe<&2, Me.St>}, +q: Nat, +hq: Li.Le(1n+q, 64n), +nq: {Nat.is_eq(q, l) == False{} : Bool}, +hn: Li.Le(c, Sl.Slice.size(two))) -> Words.kept(c, Nat.mul(q, Sl.Slice.size(two)), bs, ds):
+def turn.lt(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +w0: Nat, +k: Nat, +a: S.All, +u: Mm.Buffers, h: N.Mid.stop.far(ix, O.T(g, q, s, c, e, wd), 1n+k, w0, a, u)) -> S.Yes(U32.is_lt(Me.Bit(c), 2)):
+  match h:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{+r, _}}}}:
+      r
+
+def other.lt(c: Bool) -> S.Yes(U32.is_lt(N.Other(Me.Bit(c)), 2)):
   match c:
-    case 0n:
-      Unit{}
-    case 1n++p:
-      (word(k0, n, size, two, l, u, xs, b, e, tn, bs, fn, hw, hl, ht, hs, u64, l1, ws, ds, run, Nat.add(Nat.mul(q, Sl.Slice.size(two)), p), Ap.past(l, two, Nat.add(Nat.mul(q, Sl.Slice.size(two)), p), Ap.other(Nat.is_lt(q, l), l, q, two, p, {==}, nq, hn)), Ls.inside(q, two, p, hq, hn)), words(p, k0, n, size, two, l, u, xs, b, e, tn, bs, fn, hw, hl, ht, hs, u64, l1, ws, ds, run, q, hq, nq, K.le.trans(p, 1n+p, Sl.Slice.size(two), K.le.succ(p, p, K.le.refl(p)), hn)))
-
-def slice(z: Bool, +k0: Nat, +n: Nat, +size: U32, +two: Nat, +l: Nat, +u: Nat, +xs: Xs(), +b: Bool, +e: U32, +tn: U32, +bs: Mm.Buffers, +fn: Lo2.Host(n, size, two, bs), +hw: Li.Le(1n+l, Wt.Wide(n)), +hl: Li.Le(1n+l, n), +ht: {Me.Read(bs, 0, 2) == Some{tn} : Maybe<&2, U32>}, +hs: Lo2.Asleep(xs, bs, two, l, b, e, u, Wt.Wide(n), size), +u64: Li.Le(u, 64n), +l1: Li.Le(1n, l), +ws: Xs(), +ds: Mm.Buffers, +run: {Pe.Shader(9n+k0, Gr.U(l), Wt.Vars(n, size), bs) == Some{Me.St{ws, ds}} : Maybe<&2, Me.St>}, +q: Nat, +hq: Li.Le(1n+q, 64n), +nq: {Nat.is_eq(q, l) == z : Bool}) -> Either<&2, &2, {q == l : Nat}, Words.kept(Sl.Slice.size(two), Nat.mul(q, Sl.Slice.size(two)), bs, ds)>:
-  match z:
     case True{}:
-      Inl{K.eq.nat(q, l, nq)}
+      {==}
     case False{}:
-      Inr{words(Sl.Slice.size(two), k0, n, size, two, l, u, xs, b, e, tn, bs, fn, hw, hl, ht, hs, u64, l1, ws, ds, run, q, hq, nq, K.le.refl(Sl.Slice.size(two)))}
-
-def slices(k: Nat, +k0: Nat, +n: Nat, +size: U32, +two: Nat, +l: Nat, +u: Nat, +xs: Xs(), +b: Bool, +e: U32, +tn: U32, +bs: Mm.Buffers, +fn: Lo2.Host(n, size, two, bs), +hw: Li.Le(1n+l, Wt.Wide(n)), +hl: Li.Le(1n+l, n), +ht: {Me.Read(bs, 0, 2) == Some{tn} : Maybe<&2, U32>}, +hs: Lo2.Asleep(xs, bs, two, l, b, e, u, Wt.Wide(n), size), +u64: Li.Le(u, 64n), +l1: Li.Le(1n, l), +ws: Xs(), +ds: Mm.Buffers, +run: {Pe.Shader(9n+k0, Gr.U(l), Wt.Vars(n, size), bs) == Some{Me.St{ws, ds}} : Maybe<&2, Me.St>}, +hk: Li.Le(k, 64n)) -> Slices.kept(k, l, two, bs, ds):
-  match k:
-    case 0n:
-      Unit{}
-    case 1n++q:
-      (slice(Nat.is_eq(q, l), k0, n, size, two, l, u, xs, b, e, tn, bs, fn, hw, hl, ht, hs, u64, l1, ws, ds, run, q, hk, {==}), slices(q, k0, n, size, two, l, u, xs, b, e, tn, bs, fn, hw, hl, ht, hs, u64, l1, ws, ds, run, K.le.trans(q, 1n+q, 64n, K.le.succ(q, q, K.le.refl(q)), hk)))
-
-# the words of its own slice that it does not write
-def Quiet.words(ps: List<&2, Nat>) -> Bool:
-  match ps:
-    case Nil{}:
-      True{}
-    case Con{+p, rest}:
-      (Nat.is_lt(p, 128n) && Bool.not(Ap.May(p))) && Quiet.words(rest)
-
-def not.true(b: Bool, h: {Bool.not(b) == True{} : Bool}) -> {b == False{} : Bool}:
-  match b h:
-    case True{} x:
-      Equal.sym(Bool, False{}, True{}, x)
-    case False{} _:
       {==}
 
-def halves(ps: List<&2, Nat>, +k0: Nat, +n: Nat, +size: U32, +two: Nat, +l: Nat, +u: Nat, +xs: Xs(), +b: Bool, +e: U32, +tn: U32, +bs: Mm.Buffers, +fn: Lo2.Host(n, size, two, bs), +hw: Li.Le(1n+l, Wt.Wide(n)), +hl: Li.Le(1n+l, n), +ht: {Me.Read(bs, 0, 2) == Some{tn} : Maybe<&2, U32>}, +hs: Lo2.Asleep(xs, bs, two, l, b, e, u, Wt.Wide(n), size), +u64: Li.Le(u, 64n), +l1: Li.Le(1n, l), +ws: Xs(), +ds: Mm.Buffers, +run: {Pe.Shader(9n+k0, Gr.U(l), Wt.Vars(n, size), bs) == Some{Me.St{ws, ds}} : Maybe<&2, Me.St>}, +lt: Li.Le(1n+l, 64n), +y: {Quiet.words(ps) == True{} : Bool}) -> Some.kept(ps, Nat.mul(l, Sl.Slice.size(two)), bs, ds):
-  match ps:
-    case Nil{}:
-      Unit{}
-    case Con{+p, +rest}:
-      +m = Nat.mul(l, Sl.Slice.size(two))
-      +z = Sl.Slice.size(two)
-      +c = K.and.l(Nat.is_lt(p, 128n) && Bool.not(Ap.May(p)), Quiet.words(rest), y)
-      +hp = K.le.trans(1n+p, 128n, z, K.lt.le(p, 128n, K.and.l(Nat.is_lt(p, 128n), Bool.not(Ap.May(p)), c)), {==})
-      (word(k0, n, size, two, l, u, xs, b, e, tn, bs, fn, hw, hl, ht, hs, u64, l1, ws, ds, run, Nat.add(m, p), Inr{Inr{(p, ({==}, not.true(Ap.May(p), K.and.r(Nat.is_lt(p, 128n), Bool.not(Ap.May(p)), c))))}}, Ls.inside(l, two, p, lt, hp)), halves(rest, k0, n, size, two, l, u, xs, b, e, tn, bs, fn, hw, hl, ht, hs, u64, l1, ws, ds, run, lt, K.and.r(Nat.is_lt(p, 128n) && Bool.not(Ap.May(p)), Quiet.words(rest), y)))
+def stop.far(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +k: Nat, +w0: Nat, +a: S.All, +j: N.Far, +us: Mm.Buffers, +w: Mm.Buffers, +h0: Gc.Le(w0, 64n), +ep: N.Lane.link(w, N.Prog.two(g), 1n+k, G.At.epoch(), e), +ld: N.Loaded(O.T(g, q, s, c, e, wd), us), +qs: N.Question.now(us, N.Prog.two(g)), +ak: N.Asks.fit(N.Stuck(g, s), N.Prog.two(g), a, us), r: F.Rest(N.Prog.two(g), us, w),
+  +st: La.Open.stop.far(Some{j}, O.T(g, q, s, c, e, wd), 1n+k, w0, a, w)) -> La.Open.far(Some{j}, O.T(g, q, s, c, e, wd), 1n+k, w0, a, w):
+  match r:
+    case Tuple{+m, Tuple{_, +sh}}:
+      ((Inr{Inr{st}}, (Se.question(False{}, N.Prog.two(g), us, w, m, qs), Se.fit(N.Stuck(g, s), False{}, N.Prog.two(g), us, w, a, m, ak))), (ep, (h0, F.loaded(g, q, s, Me.Bit(c), e, wd, us, w, m, sh, ld))))
 
-def lane.of(+k0: Nat, +n: Nat, +size: U32, +two: Nat, +l: Nat, +u: Nat, +xs: Xs(), +b: Bool, +e: U32, +tn: U32, +bs: Mm.Buffers, +fn: Lo2.Host(n, size, two, bs), +hw: Li.Le(1n+l, Wt.Wide(n)), +hl: Li.Le(1n+l, n), +ht: {Me.Read(bs, 0, 2) == Some{tn} : Maybe<&2, U32>}, +hs: Lo2.Asleep(xs, bs, two, l, b, e, u, Wt.Wide(n), size), +u64: Li.Le(u, 64n), +l1: Li.Le(1n, l), +lt: Li.Le(1n+l, 64n), h: Al.Slept(Pe.Shader(9n+k0, Gr.U(l), Wt.Vars(n, size), bs), two, l, b, e, bs, 2)) -> Sigma<&2, &2, Mm.Buffers, ds => Sigma<&2, &2, U32, br => Sigma<&2, &2, U32, fg => After(Pe.Shader(9n+k0, Gr.U(l), Wt.Vars(n, size), bs), two, l, b, e, bs, ds, br, fg)>>>:
-  match h:
-    case Tuple{+br, Tuple{+fg, Tuple{+ws, Tuple{+ds, Tuple{+qt, Tuple{+run, Tuple{+al, Tuple{Tuple{_, +sz}, +st}}}}}}}}:
-      (ds, (br, (fg, (qt, ((ws, run), (al, (slices(64n, k0, n, size, two, l, u, xs, b, e, tn, bs, fn, hw, hl, ht, hs, u64, l1, ws, ds, run, {==}), (sz, (st, halves(Act.Halves(), k0, n, size, two, l, u, xs, b, e, tn, bs, fn, hw, hl, ht, hs, u64, l1, ws, ds, run, lt, {==}))))))))))
+def stop.join(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +b0: Mm.Buffers, +us: Mm.Buffers, +w: Mm.Buffers, me: N.Means(O.T(g, q, s, c, e, wd), a), +st: La.Open.stop.far(Some{j}, O.T(g, q, s, c, e, wd), 1n+k, w0, a, w), +fa: La.Open.far(Some{j}, O.T(g, q, s, c, e, wd), 1n+k, w0, a, w), +fi: M.Fits(d, N.Prog.two(g), wd, w), +nr: We.Near(most, j), +eq: {Gv.All.give(1n+k, 0n, a) == a : S.All}, l: O.Left(g, q, s, c, e, wd, d, k, w0, most, a, j, b0, 0n, w)) -> At.After(True{}, O.H(g, q, s, c, e, wd, d, k, w0, most, a, j, b0), None{}, us, w):
+  match l:
+    case Tuple{+sz, +we}:
+      (a, (j, (me, ((fa, (fi, (sz, ((nr, Unit{}), (%eq : La.Went.now(True{}, O.T(g, q, s, c, e, wd), 1n+k, We.Seen(N.Prog.two(g), a, b0), We.Left(most, j), b0, We.Seen(N.Prog.two(g), _, w), We.Left(most, j), w); we))))), (None{}, ((st, Unit{}), Unit{}))))))
 
-# LEMMA. The lane l comes to its end, and all this holds of the memory after it
-def lane(+k0: Nat, +n: Nat, +size: U32, +two: Nat, +l: Nat, +u: Nat, +xs: Xs(), +b: Bool, +e: U32, +tn: U32, +bs: Mm.Buffers, +fn: Lo2.Host(n, size, two, bs), +hw: Li.Le(1n+l, Wt.Wide(n)), +hl: Li.Le(1n+l, n), +ht: {Me.Read(bs, 0, 2) == Some{tn} : Maybe<&2, U32>}, +hs: Lo2.Asleep(xs, bs, two, l, b, e, u, Wt.Wide(n), size), +u64: Li.Le(u, 64n), +l1: Li.Le(1n, l), +lt: Li.Le(1n+l, 64n)) -> Sigma<&2, &2, Mm.Buffers, ds => Sigma<&2, &2, U32, br => Sigma<&2, &2, U32, fg => After(Pe.Shader(9n+k0, Gr.U(l), Wt.Vars(n, size), bs), two, l, b, e, bs, ds, br, fg)>>>:
-  lane.of(k0, n, size, two, l, u, xs, b, e, tn, bs, fn, hw, hl, ht, hs, u64, l1, lt, Al.lane(k0, n, size, two, l, u, xs, b, e, tn, bs, 2n, fn, hw, hl, ht, hs, u64, l1, Wd.before(two, l, 2n, l1, {==}), K.le.trans(3n, Sl.Slice.size(two), Nat.mul(64n, Sl.Slice.size(two)), {==}, Wd.slice.most(two))))
+def stop(+g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +b0: Mm.Buffers, +vs: Xs(), +us: Mm.Buffers, +w: Mm.Buffers, +ro: Re.Room(N.Prog.two(g)), +w64: Gc.Le(wd, 64n), +mv: Mw.Moved(N.Prog.two(g), 1n+k, us, w), +kp: F.Keep(g, k, St1.None.cells(), us, w), me: N.Means(O.T(g, q, s, c, e, wd), a), ha: O.Home(g, q, s, c, e, wd, d, k, w0, most, a, j, b0, vs, us, us), +h: N.Mid.stop.far(Some{j}, O.T(g, q, s, c, e, wd), 1n+k, w0, a, us)) -> At.After(True{}, O.H(g, q, s, c, e, wd, d, k, w0, most, a, j, b0), None{}, us, w):
+  match ha:
+    case Tuple{Tuple{+hw, +h0}, Tuple{+fi, Tuple{_, Tuple{_, Tuple{+ep, Tuple{+nr, Tuple{+si, Tuple{+ld, Tuple{+qs, +ak}}}}}}}}}:
+      +two = N.Prog.two(g)
+      +r = {F.rest(g, k, St1.None.cells(), us, w, ro, kp, mv) : F.Rest(two, us, w)}
+      +l64 = {K.le.trans(2n+k, wd, 64n, hw, w64) : Gc.Le(2n+k, 64n)}
+      +al = {alone.of(Some{j}, g, q, s, c, e, wd, w0, k, a, us, h) : Gc.And(S.All.once(a), {Gv.All.give(1n+k, 0n, a) == a : S.All})}
+      +st = {St1.stop(Some{j}, g, q, s, c, e, wd, w0, k, a, us, w, l64, l64, w64, h0, turn.lt(Some{j}, g, q, s, c, e, wd, w0, k, a, us, h), other.lt(c), ro, kp, mv, h) : La.Open.stop.far(Some{j}, O.T(g, q, s, c, e, wd), 1n+k, w0, a, w)}
+      stop.join(g, q, s, c, e, wd, d, k, w0, most, a, j, b0, us, w, me, st, stop.far(g, q, s, c, e, wd, k, w0, a, j, us, w, h0, O.epoch(two, 1n+k, e, us, w, mv, ep), ld, qs, ak, r, st), O.fits(d, two, wd, us, w, r, fi), nr, K.p2.snd(S.All.once(a), {Gv.All.give(1n+k, 0n, a) == a : S.All}, al), O.went(g, q, s, c, e, wd, d, k, w0, most, a, j, b0, 0n, us, w, K.p2.fst(S.All.once(a), {Gv.All.give(1n+k, 0n, a) == a : S.All}, al), r, r, si))
 
-# How it is read
-# --------------
+# All three
+# ---------
 
-def words.at.if(z: Bool, +p: Nat, +i: Nat, +a: Nat, +bs: Mm.Buffers, +ds: Mm.Buffers, +ez: {Nat.is_eq(i, p) == z : Bool}, x: Same.word(bs, ds, Nat.add(a, p)), h: Li.Le(1n+i, 1n+p), next: Li.Le(1n+i, p) -> Same.word(bs, ds, Nat.add(a, i))) -> Same.word(bs, ds, Nat.add(a, i)):
-  match z:
-    case True{}:
-      %Equal.sym(Nat, i, p, K.eq.nat(i, p, ez)) : Same.word(bs, ds, Nat.add(a, _))
-      x
-    case False{}:
-      next(K.lt.le(i, p, K.lt.before(i, p, K.le.lt(i, 1n+p, h), ez)))
-
-def words.at(n: Nat, +i: Nat, +a: Nat, +bs: Mm.Buffers, +ds: Mm.Buffers, w: Words.kept(n, a, bs, ds), h: Li.Le(1n+i, n)) -> Same.word(bs, ds, Nat.add(a, i)):
-  match n w:
-    case 0n _:
-      K.ff(Same.word(bs, ds, Nat.add(a, i)), h)
-    case 1n+(+p) Tuple{+x, +more}:
-      words.at.if(Nat.is_eq(i, p), p, i, a, bs, ds, {==}, x, h, g => words.at(p, i, a, bs, ds, more, g))
-
-def not.same(-T: Type, +q: Nat, +l: Nat, +ne: {Nat.is_eq(q, l) == False{} : Bool}, e: {q == l : Nat}) -> T:
-  K.ft(T, Equal.trans(Bool, True{}, Nat.is_eq(q, l), False{}, Equal.sym(Bool, Nat.is_eq(q, l), True{}, (%e : {Nat.is_eq(q, _) == True{} : Bool}; K.eq.refl(q))), ne))
-
-def slice.at.if(z: Bool, +p: Nat, +q: Nat, +l: Nat, +two: Nat, +bs: Mm.Buffers, +ds: Mm.Buffers, +ez: {Nat.is_eq(q, p) == z : Bool}, +ne: {Nat.is_eq(q, l) == False{} : Bool}, x: Either<&2, &2, {p == l : Nat}, Words.kept(Sl.Slice.size(two), Nat.mul(p, Sl.Slice.size(two)), bs, ds)>, h: Li.Le(1n+q, 1n+p),
-    next: Li.Le(1n+q, p) -> Words.kept(Sl.Slice.size(two), Nat.mul(q, Sl.Slice.size(two)), bs, ds)) -> Words.kept(Sl.Slice.size(two), Nat.mul(q, Sl.Slice.size(two)), bs, ds):
-  match z x:
-    case True{} Inl{e}:
-      not.same(Words.kept(Sl.Slice.size(two), Nat.mul(q, Sl.Slice.size(two)), bs, ds), q, l, ne, Equal.trans(Nat, q, p, l, K.eq.nat(q, p, ez), e))
-    case True{} Inr{+w}:
-      %Equal.sym(Nat, q, p, K.eq.nat(q, p, ez)) : Words.kept(Sl.Slice.size(two), Nat.mul(_, Sl.Slice.size(two)), bs, ds)
-      w
-    case False{} _:
-      next(K.lt.le(q, p, K.lt.before(q, p, K.le.lt(q, 1n+p, h), ez)))
-
-def slice.at(k: Nat, +q: Nat, +l: Nat, +two: Nat, +bs: Mm.Buffers, +ds: Mm.Buffers, +ne: {Nat.is_eq(q, l) == False{} : Bool}, s: Slices.kept(k, l, two, bs, ds), h: Li.Le(1n+q, k)) -> Words.kept(Sl.Slice.size(two), Nat.mul(q, Sl.Slice.size(two)), bs, ds):
-  match k s:
-    case 0n _:
-      K.ff(Words.kept(Sl.Slice.size(two), Nat.mul(q, Sl.Slice.size(two)), bs, ds), h)
-    case 1n+(+p) Tuple{+x, +more}:
-      slice.at.if(Nat.is_eq(q, p), p, q, l, two, bs, ds, {==}, ne, x, h, g => slice.at(p, q, l, two, bs, ds, ne, more, g))
-
-# another lane has the same view
-def view.words(n: Nat, +q: Nat, +two: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +ds: Mm.Buffers, w: Sc.Words.same(n, v, bs, Sw.At(q, two)), k: Words.kept(n, Nat.mul(q, Sl.Slice.size(two)), bs, ds)) -> Sc.Words.same(n, v, ds, Sw.At(q, two)):
-  match n w k:
-    case 0n _ _:
-      Unit{}
-    case 1n++p Tuple{+a, w1} Tuple{+c, k1}:
-      +m = Nat.mul(q, Sl.Slice.size(two))
-      ((%Gr.nat(m, p) : {Me.Read(v, 0, Gr.U(p)) == Me.Read(ds, 0, _) : Maybe<&2, U32>}; Equal.trans(Maybe<&2, U32>, Me.Read(v, 0, Gr.U(p)), Me.Read(bs, 0, Gr.U(Nat.add(m, p))), Me.Read(ds, 0, Gr.U(Nat.add(m, p))),
-        (%Equal.sym(U32, Gr.U(Nat.add(m, p)), U32.add(Gr.U(m), Gr.U(p)), Gr.nat(m, p)) : {Me.Read(v, 0, Gr.U(p)) == Me.Read(bs, 0, _) : Maybe<&2, U32>}; a), Equal.sym(Maybe<&2, U32>, Me.Read(ds, 0, Gr.U(Nat.add(m, p))), Me.Read(bs, 0, Gr.U(Nat.add(m, p))), c))), view.words(p, q, two, v, bs, ds, w1, k1))
-
-def into(+k: U32, +v: Mm.Buffers, +bs: Mm.Buffers, +ds: Mm.Buffers, +a: Sc.Buffer.same(v, bs, k), +c: Oc.Same(bs, ds, k)) -> Sc.Buffer.same(v, ds, k):
-  Equal.trans(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(v, k), Mm.Buffers.at(bs, k), Mm.Buffers.at(ds, k), a, Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(ds, k), Mm.Buffers.at(bs, k), c))
-
-def view(+q: Nat, +l: Nat, +two: Nat, +v: Mm.Buffers, +bs: Mm.Buffers, +ds: Mm.Buffers, +hq: Li.Le(1n+q, 64n), +ne: {Nat.is_eq(q, l) == False{} : Bool}, +s: Slices.kept(64n, l, two, bs, ds), st: Oc.Stay(bs, ds), h: S.View.of(bs, q, two, v)) -> S.View.of(ds, q, two, v):
-  match st h:
-    case Tuple{+s1, Tuple{+s2, +s3}} Tuple{w, Tuple{+z, Tuple{+a1, Tuple{+a2, +a3}}}}:
-      (view.words(Sl.Slice.size(two), q, two, v, bs, ds, w, slice.at(64n, q, l, two, bs, ds, ne, s, hq)), (z, (into(1, v, bs, ds, a1, s1), (into(2, v, bs, ds, a2, s2), into(3, v, bs, ds, a3, s3)))))
-
-# and the same slots
-def slot(+q: Nat, +i: Nat, +l: Nat, +two: Nat, +bs: Mm.Buffers, +ds: Mm.Buffers, +hq: Li.Le(1n+q, 64n), +hi: Li.Le(1n+i, 128n), +ne: {Nat.is_eq(q, l) == False{} : Bool}, +s: Slices.kept(64n, l, two, bs, ds)) -> {Bt.Slot(ds, two, q, i) == Bt.Slot(bs, two, q, i) : Maybe<&2, U32>}:
-  words.at(Sl.Slice.size(two), Nat.add(Sl.Slice.links(two), i), Nat.mul(q, Sl.Slice.size(two)), bs, ds, slice.at(64n, q, l, two, bs, ds, ne, s, hq), Wd.links.in(two, i, hi))
+# LEMMA
+def after(wc: Wz.Cells(), +g: N.Prog, +q: Ss.Fix, +s: Fl.Step, +c: Bool, +e: U32, +wd: Nat, +d: M.Disp, +k: Nat, +w0: Nat, +most: Nat, +a: S.All, +j: N.Far, +b0: Mm.Buffers, +vs: Xs(), +us: Mm.Buffers, +w: Mm.Buffers, +ro: Re.Room(N.Prog.two(g)), +sm: Sw.Small(N.Prog.two(g)), +wh: Gc.And(M.Whole(us, 1), Gc.Le(wd, 64n)), +vx: Hp.Ex(Mm.Buffers, v => S.View.of(us, 1n+k, N.Prog.two(g), v)), +mv: Mw.Moved(N.Prog.two(g), 1n+k, us, w), kp: F.Keep(g, k, Cl(wc), us, w), me: N.Means(O.T(g, q, s, c, e, wd), a), +ho: O.Home(g, q, s, c, e, wd, d, k, w0, most, a, j, b0, vs, us, us),
+    hs: Mi.Has(wc, a, k), h: Wz.Mid.cells(wc, Some{j}, O.T(g, q, s, c, e, wd), 1n+k, w0, a, us)) -> At.After(True{}, O.H(g, q, s, c, e, wd, d, k, w0, most, a, j, b0), wc, us, w):
+  match wc kp hs h:
+    case None{} +kp _ +h:
+      stop(g, q, s, c, e, wd, d, k, w0, most, a, j, b0, vs, us, w, ro, K.p2.snd(M.Whole(us, 1), Gc.Le(wd, 64n), wh), mv, kp, me, ho, h)
+    case Some{+cl} +kp Tuple{+no, _} Inl{Tuple{+m, Tuple{+p, Tuple{+n, Tuple{+z, +h}}}}}:
+      Wn.saves(g, q, s, c, e, wd, d, k, w0, most, a, j, b0, vs, us, us, cl, m, p, n, z, w, ro, sm, wh, vx, mv, kp, own(Some{j}, N.All.tasks(a), O.T(g, q, s, c, e, wd), k, S.Said.ids(N.All.said(a)), cl, w, no), me, ho, ho, h)
+    case Some{+cl} +kp Tuple{_, +no} Inr{Tuple{+p, Tuple{+m, Tuple{+z, Tuple{_, Tuple{+ot, Tuple{+bo, Tuple{Tuple{+rd, Tuple{+dl, +ol}}, Tuple{+rt, Tuple{+en, Tuple{+fs, Tuple{+bn, +xy}}}}}}}}}}}}:
+      Wl.saves(g, q, s, c, e, wd, d, k, w0, most, a, j, b0, vs, us, us, cl, p, m, z, w, ro, sm, wh, vx, mv, kp, own(None{}, S.Tasks.rest(N.All.tasks(a)), O.T(g, q, s, c, e, wd), k, S.Said.ids(N.All.said(a)), cl, w, no), me, ho, (ot, ((rd, dl), ((bo, fs), (ol, (rt, (en, (bn, xy))))))))

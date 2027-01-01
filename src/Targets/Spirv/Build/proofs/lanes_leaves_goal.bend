@@ -20,13 +20,13 @@ import ./lanes_state.bend as S
 # =============================================================================
 #
 # LEMMA goal: the lane stands at the call a, which gives the value x to the frame of its last offer, and it comes to the call e by some blocks (Blocks of ./lanes_meets.bend). Then its task may wait for the value of the offer, and the call beside makes the
-# call e (Made of ./lanes_leaves_makes.bend). Inside is a premise: the first block is one run of Flow in which no other call begins (Hops of ./lanes_leaves_tasks.bend). Hop of ./lanes_meets.bend does not say it.
+# call e (N.Makes). Inside is a premise: the first block is one run of Flow in which no other call begins (Hops of ./lanes_leaves_tasks.bend). Hop of ./lanes_meets.bend does not say it.
 
 def Inside(+bs: S.Blocks(), +c: Ss.Call) -> Type:
   @+d: Ss.Call -> Mt.Hop(bs, c, d) -> Lt.Hops(bs, c, d)
 
 def Goal(+bs: S.Blocks(), +s: Fl.Step, +xs: A.Tasks(), +ys: A.Tasks(), +ss: Jt.Saids(), +ck: Maybe<&2, Ss.Call>, +own: Maybe<&2, S.Own>, +l: Nat, +as: Lt.Es(), +id: Nat, +o: S.Offer, +fs: S.Frames(), +x: Fl.Val, +e: Ss.Call) -> Type:
-  Sigma<&2, &1, Nc.Beside, r => Jt.Becomes(bs, s, xs, S.Task{own, Jt.Hand.waits(own, l), S.Point.waits{id, o, r, fs}, as}, ys, ss, ck) & Mk.Made(bs, r, fs, e) &
+  Sigma<&2, &1, Nc.Beside, r => Jt.Becomes(bs, s, xs, S.Task{own, Jt.Hand.waits(own, l), S.Point.waits{id, o, r, fs}, as}, ys, ss, ck) & N.Makes(bs, r, fs, e) &
     Hp.Ex(Nat, n => {Nc.Frame.beside(n, bs, [0n], S.Offer.frame(o), x) == Some{r} : Maybe<&2, Nc.Beside>}) & Jt.Hand.away(own, A.Tasks.at(xs, S.Task{own, Jt.Hand.waits(own, l), S.Point.waits{id, o, r, fs}, as}, ys))>
 
 def from(+n: Nat, +bs: S.Blocks(), +s: Fl.Step, +xs: A.Tasks(), +ys: A.Tasks(), +ss: Jt.Saids(), +ck: Maybe<&2, Ss.Call>, +own: Maybe<&2, S.Own>, +l: Nat, +as: Lt.Es(), +id: Nat, +o: S.Offer, +fs: S.Frames(), +x: Fl.Val, +d: Mt.Pose, +e: Mt.Pose, +w: {Mk.Wide(Mt.Pose.call(e)) == False{} : Bool}, +z: Gc.Alt({n == 0n : Nat}, {Mt.Takes(Mt.Pose.call(d)) == False{} : Bool}), +rs: Mt.Blocks(n, bs, d, e),
