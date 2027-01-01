@@ -914,6 +914,11 @@ S. OFFERS THAT HAVE NO CALL BESIDE (src/Targets/Spirv/Build/proofs, proofs only)
     offer (Waited of lanes_live.bend), and with S.Offer.comes that gives the old text (waited.real). Real and Right are as before.
  S5 Point.went and Entries.open of lanes_went.bend: the case of a helper that comes from the enter to its call beside says S.Offer.comes too, and the open offers of a task are S.Offer.fine. Rank is as before: a blank offer costs nothing
     (lanes_costs.bend), as its helper does no step of Flow.
+ S6 Right of lanes_live.bend, what a live state of the program gives each lane (a premise of Lane.law, in M.Right): MORE IS SAID.
+    new  the program has the block of each frame that waits (Known)
+    Why  Show makes a record for each frame that waits and has the flag. To say that its offer is fine (S1) the block of the frame must be there. Nothing said so: the code is not checked for the names that it puts on the frames, and a header
+         also gets its flag from the new blocks of the hoist, which the program does not have.
+    Who gives it: LEMMA live.right of lanes_live_proof.bend, from Live as before (Live says that the program goes on after the value comes back to the frame). The top theorem has no new premise.
 
  J42 Quits of src/Targets/Spirv/Build/proofs/lanes_quits.bend, where the machine is at the end of a run, in Turns.law (proofs only; the program did not change): MORE IS SAID.
     old  at the end `ret` the machine is before a return with this status, in no call
