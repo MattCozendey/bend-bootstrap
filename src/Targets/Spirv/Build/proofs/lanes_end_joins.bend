@@ -215,14 +215,14 @@ def question.of(+two: Nat, +r: Bool, +c: Nat, +yb: Mm.Buffers, +cs: Mm.Buffers, 
     case (+t, (+k1, (+k2, +k3))):
       Ho.question(w, v, two, Bool.not(r), c, yb, cs, z, k1, k2, k3, t, o)
 
-def fit.of(+two: Nat, +r: Bool, +c: Nat, +a: S.All, +yb: Mm.Buffers, +cs: Mm.Buffers, +w: Fw.Words, +v: Fw.Vals, +z: Mm.Buffers, f: N.Asks.fit(a, yb), h: Hosts(two, r, c, yb, cs, w, v, z)) -> N.Asks.fit(a, z):
+def fit.of(-p: Data, +two: Nat, +r: Bool, +c: Nat, +a: S.All, +yb: Mm.Buffers, +cs: Mm.Buffers, +w: Fw.Words, +v: Fw.Vals, +z: Mm.Buffers, f: N.Asks.fit(p, two, a, yb), h: Hosts(two, r, c, yb, cs, w, v, z)) -> N.Asks.fit(p, two, a, z):
   match h:
-    case (+t, _):
-      Ho.fit(w, v, two, Bool.not(r), c, a, yb, cs, z, t, f)
+    case (+t, (_, (+k2, _))):
+      Ho.fit(p, w, v, two, Bool.not(r), c, a, yb, cs, z, k2, t, f)
 
 # LEMMA
-def first.tells(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q0: Ss.Fix, +s: Fl.Step, +r: Bool, +e: U32, +c: Nat, +w0: Nat, +a: S.All, +yb: Mm.Buffers, +z: Mm.Buffers, +q: Er.Rep, +en: U32, +jo: U32, +rd: U32, +cs: Mm.Buffers, +w: Fw.Words, +v: Fw.Vals, +sm: Sw.Small(N.Prog.two(g)), +vw: Root.View(N.Prog.two(g), yb), +bk: N.Banks.now(z, N.Prog.two(g), Me.Bit(r), 1n, Bn.Pow(c)), +o: Lane.Question.open(yb, N.Prog.two(g)), +ft: N.Asks.fit(a, yb), +an: As.Ended(0n, r, N.Prog.two(g), yb, z), +kn: Root.Knows(q, en, jo, rd, N.Prog.two(g), r, yb, cs, z), +ho: Hosts(N.Prog.two(g), r, c, yb, cs, w, v, z)) -> E.Tells(ix, g, q0, s, r, e, Bn.Pow(c), 0n, w0, a, yb, z):
+def first.tells(+ix: Maybe<&2, N.Far>, +g: N.Prog, +q0: Ss.Fix, +s: Fl.Step, +r: Bool, +e: U32, +c: Nat, +w0: Nat, +a: S.All, +yb: Mm.Buffers, +z: Mm.Buffers, +q: Er.Rep, +en: U32, +jo: U32, +rd: U32, +cs: Mm.Buffers, +w: Fw.Words, +v: Fw.Vals, +sm: Sw.Small(N.Prog.two(g)), +vw: Root.View(N.Prog.two(g), yb), +bk: N.Banks.now(z, N.Prog.two(g), Me.Bit(r), 1n, Bn.Pow(c)), +o: Lane.Question.open(yb, N.Prog.two(g)), +ft: N.Asks.fit(N.Stuck(g, s), N.Prog.two(g), a, yb), +an: As.Ended(0n, r, N.Prog.two(g), yb, z), +kn: Root.Knows(q, en, jo, rd, N.Prog.two(g), r, yb, cs, z), +ho: Hosts(N.Prog.two(g), r, c, yb, cs, w, v, z)) -> E.Tells(ix, g, q0, s, r, e, Bn.Pow(c), 0n, w0, a, yb, z):
   (+ks => +m => +p => +k => +cl => h => _ => on(g, q0, s, r, e, c, a, yb, z, q, en, jo, rd, cs, w, v, vw, kn, ho, an, ks, m, p, k, cl, J.plain.body(ix, E.Turn(g, q0, s, r, e, Bn.Pow(c)), 0n, a, ks, yb, m, p, k, cl, h)),
     (h => off(g, q0, s, r, e, c, w0, a, yb, z, q, en, jo, rd, cs, w, v, vw, kn, ho, J.plain.off(ix, E.Turn(g, q0, s, r, e, Bn.Pow(c)), 0n, w0, a, yb, h)),
       (+d => h => _ => _ => backed(g, q0, r, U32.inc(e), d, q, en, jo, rd, yb, cs, z, sm, kn, vw, an, Pl.back(ix, g, q0, U32.inc(e), d, yb, h)),
-        (h => stops(g, q0, s, r, e, c, w0, a, yb, z, q, en, jo, rd, cs, w, v, vw, kn, ho, J.plain.stop(ix, E.Turn(g, q0, s, r, e, Bn.Pow(c)), 0n, w0, a, yb, h)), (bk, Inr{(question.of(N.Prog.two(g), r, c, yb, cs, w, v, z, o, ho), fit.of(N.Prog.two(g), r, c, a, yb, cs, w, v, z, ft, ho))})))))
+        (h => stops(g, q0, s, r, e, c, w0, a, yb, z, q, en, jo, rd, cs, w, v, vw, kn, ho, J.plain.stop(ix, E.Turn(g, q0, s, r, e, Bn.Pow(c)), 0n, w0, a, yb, h)), (bk, Inr{(question.of(N.Prog.two(g), r, c, yb, cs, w, v, z, o, ho), fit.of(N.Stuck(g, s), N.Prog.two(g), r, c, a, yb, cs, w, v, z, ft, ho))})))))

@@ -32,6 +32,7 @@ import ./lanes_clean_code.bend as Cc
 import ./lanes_fresh_code.bend as Fc
 import ./lanes_words.bend as Lw
 import ./lanes_offer_real.bend as Of
+import ./lanes_spares.bend as Np
 import ./lanes_now.bend as N
 import ./lanes_calm.bend as Cm
 import ./lanes_sees.bend as Se
@@ -69,7 +70,7 @@ def One(+m: List<&2, Nt.Wd>, +x: S.Space) -> S.Cells:
 # THE LANE of the view v RUNS the program alone: some steps ago it was at the call c, with the memory m. As N.Lane.goes without the words that only many lanes have
 def Solo(+ps: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +c: Ss.Call, +m: List<&2, Nt.Wd>, +s: S.Space, +v: Mm.Buffers) -> Data:
   Hp.Ex(S.Cpu, x => Hp.Ex(S.Cpu, z => Hp.Ex(Mm.Buffers, u => Hp.Ex(Mm.Buffers, w => Hp.Ex(List<&2, Nt.Wd>, k => Hp.Ex(Nat, j => Hp.Ex(N.Halfs(), hs => Hp.Ex(Nt.Wd, a => Hp.Ex(Bool, last =>
-    Gc.And(Gc.And(N.Scan.none(u, two), N.Call.at(n, ms, top, 0n, c, a, x, u, Se.Cells.seen(One(m, s), k, Nil{}), s)), Gc.And(N.Since(j, N.Prog{ps, n, y, top, two, ms}, x, u, z, w, last, hs), Gc.And(Gc.And(S.Cpu.stands(z, v), Gc.And(N.Status.now(w, v), N.Unread(last, w, v))), Gc.And(Gc.And(Se.Lane.held(0n, y, Nil{}, One(m, s), s, k, w, v, two), N.Scan.same(w, v, two)), N.Room.now(k, s, 0n))))))))))))))
+    Gc.And(Gc.And(N.Scan.none(u, two), N.Call.at(n, ms, top, 0n, c, a, x, u, Se.Cells.seen(One(m, s), k, Nil{}), s)), Gc.And(N.Since(j, 0n, N.Prog{ps, n, y, top, two, ms}, x, u, z, w, last, hs), Gc.And(Gc.And(S.Cpu.stands(z, v), Gc.And(N.Status.now(w, v), N.Unread(last, w, v))), Gc.And(Gc.And(Se.Lane.held(0n, y, Nil{}, One(m, s), s, k, w, v, two), N.Scan.same(w, v, two)), N.Room.now(k, s, 0n))))))))))))))
 
 # Words that are 0
 # ----------------
@@ -141,7 +142,7 @@ def goes(+ps: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms:
     case (+x, (+z, (+u, (+w, (+k, (+j, (+hs, (+a, (+last, ((+hq, +ha), (+h2, ((+h3, +h7), (+h5, +h6))))))))))))):
       +count : N.Entries.count(v, two, 0n, Nil{}) = (Nil{}, (Nil{}, ({==}, ({==}, (Unit{}, ({==}, (zero.at(128n, v, two, 44n, zv, {==}), (0, (zero.at(128n, v, two, 45n, zv, {==}), Inl{{==}})))))))))
       (x, (z, (u, (w, (k, (Nil{}, (j, (hs, (a, (last, (((hq, Unit{}), ha), (h2, ((h3, (h7, Unit{})), (Nil{}, (Nil{}, (w, (Unit{}, ((hs, {==}), (Inl{{==}}, (h5,
-        (count, (zero.at(128n, v, two, 20n, zv, {==}), (Unit{}, (Unit{}, (Inr{(zero.at(128n, v, two, 21n, zv, {==}), {==})}, (h6, Unit{}))))))))))))))))))))))))))
+        (count, (zero.at(128n, v, two, 20n, zv, {==}), (Unit{}, (Unit{}, (Inr{(zero.at(128n, v, two, 21n, zv, {==}), ({==}, Np.spares(c)))}, (h6, Unit{}))))))))))))))))))))))))))
 
 # at the last call of a turn the mode may be new
 def done(c: Ss.Call) -> N.Done.mode(Program(c), 0):
@@ -185,7 +186,7 @@ def means(+ps: S.Blocks(), +s: Fl.Step, +c: Ss.Call, +good: {Ss.Call.is_good(c) 
 def state(+ps: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +q: Ss.Fix, +s: Fl.Step, +c: Ss.Call, +m: List<&2, Nt.Wd>, +x: S.Space, +v: Mm.Buffers, +bs: Mm.Buffers,
   comes: S.Comes(ps, s, Ss.Call.step(ps, c)), +good: {Ss.Call.is_good(c) == True{} : Bool}, held: Of.Held(S.Call.frames(c), None{}, ps, s),
   +room: S.Cells.fine(y, One(m, x)), +real: Gc.And(N.Cells.real(y, Mm.Buffers.settle(bs), One(m, x)), Se.Cells.told(n, ms, Mm.Buffers.settle(bs), One(m, x))), +order: N.Spaces.order([S.Lane{0n, x}], y), +pages: N.Spaces.pages([S.Lane{0n, x}], y), +limits: N.Root.limits([S.Lane{0n, x}], y, q, None{}), +rested: N.Rested(y, None{}, 0n, 0, x), +view: S.View.of(Mm.Buffers.settle(bs), 0n, two, v), +zv: Zero(128n, v, two), +zbs: Zero(128n, Mm.Buffers.settle(bs), two), +others: Silent(63n, Mm.Buffers.settle(bs), two),
-  +runs: Solo(ps, n, y, top, two, ms, c, m, x, v), +loaded: N.Loaded(N.Turn{N.Prog{ps, n, y, top, two, ms}, q, s, 0, 0, 1n}, Mm.Buffers.settle(bs)), +asks: N.Asks.fit(N.Alone(c, None{}), Mm.Buffers.settle(bs))) -> N.State(N.Turn{N.Prog{ps, n, y, top, two, ms}, q, s, 0, 0, 1n}, bs):
+  +runs: Solo(ps, n, y, top, two, ms, c, m, x, v), +loaded: N.Loaded(N.Turn{N.Prog{ps, n, y, top, two, ms}, q, s, 0, 0, 1n}, Mm.Buffers.settle(bs)), +asks: N.Asks.fit(N.Stuck(N.Prog{ps, n, y, top, two, ms}, s), two, N.Alone(c, None{}), Mm.Buffers.settle(bs))) -> N.State(N.Turn{N.Prog{ps, n, y, top, two, ms}, q, s, 0, 0, 1n}, bs):
   (N.Alone(c, None{}), (means(ps, s, c, good, comes, held), (Inl{works(ps, n, y, top, two, ms, q, s, c, m, x, v, Mm.Buffers.settle(bs), room, real, order, pages, limits, rested, view, zv, zbs, others, runs)}, (loaded, asks))))
 
 # From the words of control
@@ -364,7 +365,7 @@ def silent(k: Nat, +bs: Mm.Buffers, +two: Nat, +z: U32, +f: Fine(bs, two, z), +b
 # first lane are 0. runs: the machine of one lane runs the program, on the slice of the first lane. loaded: it is this program. asks: what the host is asked for
 def first(+ps: S.Blocks(), +n: Lr.Nums, +y: Rt.Layout, +top: Nat, +two: Nat, +ms: Lw.Marks(), +q: Ss.Fix, +s: Fl.Step, +c: Ss.Call, +m: List<&2, Nt.Wd>, +x: S.Space, +bs: Mm.Buffers, +z: U32,
   comes: S.Comes(ps, s, Ss.Call.step(ps, c)), +good: {Ss.Call.is_good(c) == True{} : Bool}, held: Of.Held(S.Call.frames(c), None{}, ps, s), +room: S.Cells.fine(y, One(m, x)), +real: Gc.And(N.Cells.real(y, Mm.Buffers.settle(bs), One(m, x)), Se.Cells.told(n, ms, Mm.Buffers.settle(bs), One(m, x))), +order: N.Spaces.order([S.Lane{0n, x}], y), +pages: N.Spaces.pages([S.Lane{0n, x}], y), +limits: N.Root.limits([S.Lane{0n, x}], y, q, None{}), +rested: N.Rested(y, None{}, 0n, 0, x),
-  +fine: Fine(Mm.Buffers.settle(bs), two, z), +behind: Behind(Mm.Buffers.settle(bs), two), +runs: Solo(ps, n, y, top, two, ms, c, m, x, Slice(Mm.Buffers.settle(bs), 0n, two)), +loaded: N.Loaded(N.Turn{N.Prog{ps, n, y, top, two, ms}, q, s, 0, 0, 1n}, Mm.Buffers.settle(bs)), +asks: N.Asks.fit(N.Alone(c, None{}), Mm.Buffers.settle(bs))) ->
+  +fine: Fine(Mm.Buffers.settle(bs), two, z), +behind: Behind(Mm.Buffers.settle(bs), two), +runs: Solo(ps, n, y, top, two, ms, c, m, x, Slice(Mm.Buffers.settle(bs), 0n, two)), +loaded: N.Loaded(N.Turn{N.Prog{ps, n, y, top, two, ms}, q, s, 0, 0, 1n}, Mm.Buffers.settle(bs)), +asks: N.Asks.fit(N.Stuck(N.Prog{ps, n, y, top, two, ms}, s), two, N.Alone(c, None{}), Mm.Buffers.settle(bs))) ->
   N.State(N.Turn{N.Prog{ps, n, y, top, two, ms}, q, s, 0, 0, 1n}, bs):
   +us = Mm.Buffers.settle(bs)
   +w = view(0n, us, two, z, fine, {==})

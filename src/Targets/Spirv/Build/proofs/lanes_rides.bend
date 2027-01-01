@@ -491,3 +491,66 @@ def links(+two: Nat, +e: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +u: Mm.Buff
   +fs = A.size.fits(two, f)
   +le = {(%K.add.comm(128n, o) : Gc.Le(_, Sl.Slice.size(two)); K.le.refl(Sl.Slice.size(two))) : Gc.Le(Nat.add(o, 128n), Sl.Slice.size(two))}
   Bh.both.trans(128n, v, e, u, o, both.sym(128n, e, v, o, both(128n, two, e, v, o, fs, {==}, le, h)), Bh.both.trans(128n, e, w, u, o, b, both(128n, two, w, u, o, fs, {==}, le, g)))
+
+# a word that stays
+def stays(+e: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +i: U32, +r: {Me.Read(e, 0, i) == Me.Read(v, 0, i) : Mu()}, h: N.Word.stays(v, w, i)) -> N.Word.stays(e, w, i):
+  Equal.trans(Mu(), Me.Read(w, 0, i), Me.Read(v, 0, i), Me.Read(e, 0, i), h, Equal.sym(Mu(), Me.Read(e, 0, i), Me.Read(v, 0, i), r))
+
+def read.count(+two: Nat, +e: Mm.Buffers, +v: Mm.Buffers, +b: U32, +h: Qu.Rides(two, e, v), t: Gc.Alt({b == 1 : U32}, {b == 2 : U32})) -> {Me.Read(e, 0, N.Served.count(b)) == Me.Read(v, 0, N.Served.count(b)) : Mu()}:
+  match t:
+    case Inl{+a}:
+      %Equal.sym(U32, b, 1, a) : {Me.Read(e, 0, N.Served.count(_)) == Me.Read(v, 0, N.Served.count(_)) : Mu()}
+      read(two, e, v, 34n, {==}, {==}, h)
+    case Inr{+a}:
+      %Equal.sym(U32, b, 2, a) : {Me.Read(e, 0, N.Served.count(_)) == Me.Read(v, 0, N.Served.count(_)) : Mu()}
+      read(two, e, v, 38n, {==}, {==}, h)
+
+def served.count(+e: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +i: U32, +q: U32, +r: {Me.Read(e, 0, i) == Me.Read(v, 0, i) : Mu()}, k: Gc.Alt(S.Control.is(w, i, q), N.Word.stays(v, w, i))) -> Gc.Alt(S.Control.is(w, i, q), N.Word.stays(e, w, i)):
+  match k:
+    case Inl{a}:
+      Inl{a}
+    case Inr{a}:
+      Inr{stays(e, v, w, i, r, a)}
+
+# what the host puts for the first lane, as the lane sees it, is what it puts where the walk ends
+def served.pages(+two: Nat, +e: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +h: Qu.Rides(two, e, v), +q1: At(e, v, 1), +q2: At(e, v, 2), a: N.Served.pages(v, w)) -> N.Served.pages(e, w):
+  (+b, (+y, (+p, (+q, ((+tw, (c3, c4)), ((a1, a2), (((w4, (w5, k)), m)))))))) = a
+  (b, (y, (p, (q, ((tw, (high(two, e, v, 3n, b, {==}, {==}, h, c3), high(two, e, v, 4n, y, {==}, {==}, h, c4))), ((are.two(e, v, b, p, q1, q2, tw, a1), a2), ((w4, (w5, served.count(e, v, w, N.Served.count(b), q, read.count(two, e, v, b, h, tw), k))), m)))))))
+
+def served.asks(+two: Nat, +e: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +h: Qu.Rides(two, e, v), +q1: At(e, v, 1), +q2: At(e, v, 2), a: Gc.Alt(S.Control.is(v, 0, 0), N.Served.pages(v, w))) -> Gc.Alt(S.Control.is(e, 0, 0), N.Served.pages(e, w)):
+  match a:
+    case Inl{a}:
+      Inl{high(two, e, v, 0n, 0, {==}, {==}, h, a)}
+    case Inr{a}:
+      Inr{served.pages(two, e, v, w, h, q1, q2, a)}
+
+def served.arrays(+two: Nat, +e: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +h: Qu.Rides(two, e, v), +q2: At(e, v, 2), a: Gc.Alt(Gc.And(S.Control.is(v, 0, 4), S.Control.is(v, 3, 2)), Gc.And(N.Size.stays(v, w, 2), N.Word.stays(v, w, 38)))) ->
+  Gc.Alt(Gc.And(S.Control.is(e, 0, 4), S.Control.is(e, 3, 2)), Gc.And(N.Size.stays(e, w, 2), N.Word.stays(e, w, 38))):
+  match a:
+    case Inl{Tuple{a, b}}:
+      Inl{(high(two, e, v, 0n, 4, {==}, {==}, h, a), high(two, e, v, 3n, 2, {==}, {==}, h, b))}
+    case Inr{Tuple{a, b}}:
+      Inr{(Equal.sym(Mu(), W.Size(e, 2), W.Size(w, 2), size.at(e, v, 2, q2, W.Size(w, 2), Equal.sym(Mu(), W.Size(w, 2), W.Size(v, 2), a))), stays(e, v, w, 38, read(two, e, v, 38n, {==}, {==}, h), b))}
+
+def Kept.memory(+v: Mm.Buffers, +w: Mm.Buffers, +p: U32, +q: U32) -> Data:
+  Gc.Alt(Gc.And({p == q : U32}, Gc.Alt(N.Word.stays(v, w, 34), S.Control.is(w, 34, q))), Gc.And(S.Yes(U32.is_le(p, q)), Gc.Alt(S.Control.is(w, 34, q), N.Pages.asked(v, w))))
+
+def served.memory(+two: Nat, +e: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +p: U32, +q: U32, +h: Qu.Rides(two, e, v), a: Kept.memory(v, w, p, q)) -> Kept.memory(e, w, p, q):
+  match a:
+    case Inl{Tuple{+x, Inl{a}}}:
+      Inl{(x, Inl{stays(e, v, w, 34, read(two, e, v, 34n, {==}, {==}, h), a)})}
+    case Inl{Tuple{+x, Inr{a}}}:
+      Inl{(x, Inr{a})}
+    case Inr{Tuple{x, Inl{a}}}:
+      Inr{(x, Inl{a})}
+    case Inr{Tuple{x, Inr{Tuple{Tuple{a, b}, c}}}}:
+      Inr{(x, Inr{((high(two, e, v, 0n, 4, {==}, {==}, h, a), high(two, e, v, 3n, 1, {==}, {==}, h, b)), stays(e, v, w, 34, read(two, e, v, 34n, {==}, {==}, h), c))})}
+
+def served.of(+two: Nat, +e: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +h: Qu.Rides(two, e, v), s: Sc.Shared.same(e, v), a: N.Served(0n, v, w)) -> N.Served(0n, e, w):
+  (+q1, (+q2, _)) = s
+  (as, (ar, (+p, (+q, ((a1, a2), m))))) = a
+  (served.asks(two, e, v, w, h, q1, q2, as), (served.arrays(two, e, v, w, h, q2, ar), (p, (q, ((are(e, v, 1, p, q1, a1), a2), served.memory(two, e, v, w, p, q, h, m))))))
+
+# LEMMA
+def served(+two: Nat, +e: Mm.Buffers, +v: Mm.Buffers, +w: Mm.Buffers, +h: Qu.Rides(two, e, v), a: N.Served(0n, v, w)) -> N.Served(0n, e, w):
+  served.of(two, e, v, w, h, at(two, e, v, h), a)
