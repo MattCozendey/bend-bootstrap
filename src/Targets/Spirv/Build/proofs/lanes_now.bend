@@ -632,13 +632,22 @@ def Frames.last(xs: List<&2, S.Frames()>, x: Maybe<&2, S.Frames()>) -> Maybe<&2,
     case Con{y, rest}:
       Frames.last(rest, Some{y})
 
-# The word 21: whether the call gives a value to the last frame that the lane watches, so that the next jump is the call beside. A lane that enters the frame of its own work does
+# The word 21 says whether the call gives a value to the last frame that the lane watches, so that the next jump is the call beside. A lane that enters the frame of its own work does
 # who waits watches the frames of its offers, and no others
 def Joined(+v: Mm.Buffers, +two: Nat) -> Data:
   Hp.Ex(U32, x => Gc.And(S.Link.is(v, two, 20, x), Gc.And(S.Link.is(v, two, 44, x), S.Yes(U32.is_lt(0, x)))))
 
+# or the call gives its value to another frame, or to none. The function of the call takes this frame, so the word of a watched one would point to nothing at the next call
+def Call.spares(c: Ss.Call, w: Maybe<&2, S.Frames()>) -> Data:
+  match c w:
+    case Ss.Call.block{_, Fl.Way.frame{}, _, +fs} Some{+gs}:
+      Gc.Le(List.length(&2, Fl.Frame, gs), List.length(&2, Fl.Frame, fs))
+    case _ _:
+      Unit
+
+# The word 21, and which of the two it says
 def Join.now(+v: Mm.Buffers, +two: Nat, +c: Ss.Call, +own: Bool, +xs: List<&2, S.Frames()>) -> Data:
-  Gc.Alt(Gc.And(S.Link.is(v, two, 21, 1), Gc.And(Joined(v, two), S.Call.enters(c, Frames.last(xs, None{})))), Gc.And(S.Link.is(v, two, 21, 0), {own == False{} : Bool}))
+  Gc.Alt(Gc.And(S.Link.is(v, two, 21, 1), Gc.And(Joined(v, two), S.Call.enters(c, Frames.last(xs, None{})))), Gc.And(S.Link.is(v, two, 21, 0), Gc.And({own == False{} : Bool}, Call.spares(c, Frames.last(xs, None{})))))
 
 # the words of the list of watched frames: how many there are, and in the last one of its room how many fewer than 64 a collection may keep
 def Room.now(+m: List<&2, Nt.Wd>, +s: S.Space, +n: Nat) -> Data:
