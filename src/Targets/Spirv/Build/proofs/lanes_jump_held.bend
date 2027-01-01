@@ -203,11 +203,11 @@ def jumps.makes(+bs: P.Bls(), +r: Nc.Beside, +fs: P.Fs(), +u: Fl.State, +d: Ss.C
   (+a, (+t, _)) = g
   +us = Nc.Beside.frames(r, fs)
   (G.jump.up(bs, j, u, T.Beside.go(r, fs), d, us, g, G.go.over(r, fs)), (G.jump.frames(bs, j, u, T.Beside.go(r, fs), d, us, g, G.go.over(r, fs)),
-    (u, (W.goes.up(j, bs, T.Beside.go(r, fs), u, us, a, I.go.zero(bs, r, fs)), t))))
+    (u, (W.goes.up(j, bs, T.Beside.go(r, fs), u, us, a, I.go.zero(bs, r, fs)), B.in.tail(u, d, t)))))
 
-def makes.ends(+bs: P.Bls(), +r: Nc.Beside, +fs: P.Fs(), +d: Ss.Call, h: N.Makes(bs, r, fs, d)) -> Ends(bs, T.Beside.go(r, fs), Nc.Beside.frames(r, fs), d):
-  (_, (v, (+u, (a, t)))) = h
-  (u, (a, (t, v)))
+def held.makes(own: Maybe<&2, T.Own>, +bs: P.Bls(), +s: Fl.Step, +r: Nc.Beside, +fs: P.Fs(), +d: Ss.Call, k: Mid(own, bs, s, T.Beside.go(r, fs), Nc.Beside.frames(r, fs)), h: N.Makes(bs, r, fs, d)) -> Of.Held(T.Call.frames(d), own, bs, s):
+  (_, (v, (+u, (+a, +t)))) = h
+  held.in(own, bs, s, T.Beside.go(r, fs), Nc.Beside.frames(r, fs), d, k, I.go.zero(bs, r, fs), u, a, v, t)
 
 def mid.mine(own: Maybe<&2, T.Own>, +bs: P.Bls(), +s: Fl.Step, +r: Nc.Beside, +fs: P.Fs(), k: I.Mine(own, bs, s, r, fs)) -> Mid(own, bs, s, T.Beside.go(r, fs), Nc.Beside.frames(r, fs)):
   match own:
@@ -219,11 +219,11 @@ def mid.mine(own: Maybe<&2, T.Own>, +bs: P.Bls(), +s: Fl.Step, +r: Nc.Beside, +f
 
 # a task that comes to a call beside, and makes its call d
 def makes(+bs: P.Bls(), +s: Fl.Step, +own: Maybe<&2, T.Own>, +id: Nat, +o: T.Offer, +r: Nc.Beside, +fs: P.Fs(), +d: Ss.Call, k: T.Task.comes(bs, s, own, T.Point.waits{id, o, r, fs}), m: N.Makes(bs, r, fs, d)) -> Of.Held(T.Call.frames(d), own, bs, s):
-  held(own, bs, s, T.Beside.go(r, fs), Nc.Beside.frames(r, fs), d, mid.mine(own, bs, s, r, fs, I.mine.of(own, bs, s, id, o, r, fs, k)), I.go.zero(bs, r, fs), makes.ends(bs, r, fs, d, m))
+  held.makes(own, bs, s, r, fs, d, mid.mine(own, bs, s, r, fs, I.mine.of(own, bs, s, id, o, r, fs, k)), m)
 
 # the own work comes to its call beside
 def enters(+bs: P.Bls(), +s: Fl.Step, +id: Nat, +o: T.Offer, +fs: P.Fs(), +d: Ss.Call, m: N.Makes(bs, T.Offer.beside(o), fs, d)) -> Of.Held(T.Call.frames(d), Some{T.Own{id, o, fs}}, bs, s):
   +go = T.Beside.go(T.Offer.beside(o), fs)
   +us = Nc.Beside.frames(T.Offer.beside(o), fs)
   +z = {I.go.zero(bs, T.Offer.beside(o), fs) : Ss.Above(0n, bs, go, us)}
-  held(Some{T.Own{id, o, fs}}, bs, s, go, us, d, ((0n, ({==}, z)), E.over.refl(us)), z, makes.ends(bs, T.Offer.beside(o), fs, d, m))
+  held.makes(Some{T.Own{id, o, fs}}, bs, s, T.Offer.beside(o), fs, d, ((0n, ({==}, z)), E.over.refl(us)), m)

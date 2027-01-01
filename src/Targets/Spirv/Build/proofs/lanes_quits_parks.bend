@@ -71,7 +71,7 @@ def Lanes() -> Data:
 
 def free(+two: Nat, +ks: List<&2, U32>, +b: U32, +e: V.No(U32.is_eq(b, 0)), +e1: V.No(U32.is_eq(b, 1))) -> V.Free(Qh.Zones(0n, two, ks), b):
   V.free.app(Jk.Thin(Jk.Start(0n, two), two), List.append(&2, Zo.Zone, Wo.Moved(Qh.Four(), Nat.add(Jk.Start(0n, two), Sl.Slice.links(two))), Wi.Cells(ks)), b, (e, (e, (e, (e, (e, (e, (e, (e, (e, Unit{}))))))))),
-    V.free.app(Wo.Moved(Qh.Four(), Nat.add(Jk.Start(0n, two), Sl.Slice.links(two))), Wi.Cells(ks), b, (e, (e, (e, (e, (e, Unit{}))))), Wi.free.cells(ks, b, e1)))
+    V.free.app(Wo.Moved(Qh.Four(), Nat.add(Jk.Start(0n, two), Sl.Slice.links(two))), Wi.Cells(ks), b, (e, (e, (e, (e, (e, (e, (e, (e, (e, (e, (e, (e, (e, Unit{}))))))))))))), Wi.free.cells(ks, b, e1)))
 
 def through(+two: Nat, +ks: List<&2, U32>, +u: Mm.Buffers, +w: Mm.Buffers, +v: Mm.Buffers, +x: Mm.Buffers, +b: U32, +e: V.No(U32.is_eq(b, 0)), +e1: V.No(U32.is_eq(b, 1)), +k: {Sc.Buffer.is_known(b) == True{} : Bool}, +kp: Sa.Keeps(Qh.Zones(0n, two, ks), u, w), a: Sc.Buffer.same(v, u, b), d: Sc.Buffer.same(x, w, b)) -> Sc.Buffer.same(v, x, b):
   Hd.through(u, w, v, x, b, a, V.whole(Qh.Zones(0n, two, ks), u, w, b, free(two, ks, b, e, e1), kp, k), d)
