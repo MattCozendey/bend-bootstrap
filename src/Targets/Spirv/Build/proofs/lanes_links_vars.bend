@@ -70,16 +70,16 @@ def own(+l: Nat, +two: Nat, +bs: Bs(), +ds: Bs(), +q: Nat, +hq: Gc.Le(1n+q, 128n
   %Equal.sym(U32, Gr.U(Nat.add(En.At(l, two), p)), U32.add(Gr.U(En.At(l, two)), Gr.U(p)), Gr.nat(En.At(l, two), p)) : Pe.Same(bs, ds, _)
   Sr.raw(l, two, bs, ds, p, K.le.lt(p, Sl.Slice.size(two), Sl.link.word(two, q, hq)), R.link.loose(two, q, nl), h)
 
-def machine(+l: Nat, +two: Nat, +bs: Bs(), +ds: Bs(), +p: Nat, +hp: Gc.Le(1n+p, 64n), h: Tt.Moved(two, l, bs, ds)) -> Pe.Same(bs, ds, Gr.U(Nat.add(En.At(l, two), p))):
+def machine(+l: Nat, +two: Nat, +bs: Bs(), +ds: Bs(), +p: Nat, +hp: Gc.Le(1n+p, 66n), h: Tt.Moved(two, l, bs, ds)) -> Pe.Same(bs, ds, Gr.U(Nat.add(En.At(l, two), p))):
   %Equal.sym(U32, Gr.U(Nat.add(En.At(l, two), p)), U32.add(Gr.U(En.At(l, two)), Gr.U(p)), Gr.nat(En.At(l, two), p)) : Pe.Same(bs, ds, _)
-  Sr.low(l, two, bs, ds, p, K.le.trans(1n+p, 64n, 66n, hp, {==}), h)
+  Sr.low(l, two, bs, ds, p, hp, h)
 
 def first(+l: Nat, +g: N.Prog, +cs: S.Cells, +li: Bool, +bs: Bs(), +ds: Bs(), +q: Nat, +hq: Gc.Le(1n+q, 128n), +nl: {R.Is.link(q) == False{} : Bool}, +k: Ws(g, l, cs, li, bs, ds)) -> Pe.Same(bs, ds, Gr.U(Nat.add(Sl.Slice.links(N.Prog.two(g)), q))):
   +z = Sl.Slice.links(N.Prog.two(g))
   %Equal.sym(U32, Gr.U(Nat.add(z, q)), U32.add(Gr.U(z), Gr.U(q)), Gr.nat(z, q)) : Pe.Same(bs, ds, _)
   Equal.sym(Mu(), S.Link(bs, N.Prog.two(g), Gr.U(q)), S.Link(ds, N.Prog.two(g), Gr.U(q)), Sm.link(l, g, cs, li, bs, ds, q, hq, nl, k))
 
-def raw(+l: Nat, +g: N.Prog, +cs: S.Cells, +li: Bool, +bs: Bs(), +ds: Bs(), +p: Nat, +hp: Gc.Le(1n+p, 64n), +k: Ws(g, l, cs, li, bs, ds)) -> Pe.Same(bs, ds, Gr.U(p)):
+def raw(+l: Nat, +g: N.Prog, +cs: S.Cells, +li: Bool, +bs: Bs(), +ds: Bs(), +p: Nat, +hp: Gc.Le(1n+p, 66n), +k: Ws(g, l, cs, li, bs, ds)) -> Pe.Same(bs, ds, Gr.U(p)):
   Equal.sym(Mu(), Me.Read(bs, 0, Gr.U(p)), Me.Read(ds, 0, Gr.U(p)), Sm.raw(l, g, cs, li, bs, ds, p, hp, k))
 
 def program(+l: Nat, +g: N.Prog, +cs: S.Cells, +li: Bool, +bs: Bs(), +ds: Bs(), +q: U32, k: Ws(g, l, cs, li, bs, ds)) -> {Me.Read(ds, 3, q) == Me.Read(bs, 3, q) : Mu()}:

@@ -66,7 +66,7 @@ def size(+g: N.Prog, +l: Nat, +cs: S.Cells, +li: Bool, +u: Mm.Buffers, +w: Mm.Bu
 def zero(l: Nat, +g: N.Prog, +cs: S.Cells, +li: Bool, +ep: U32, +said: List<&2, Nat>, +u: Mm.Buffers, +w: Mm.Buffers, +own: Maybe<&2, S.Own>, +e: Ss.Call, +es: List<&2, S.Entry>, k: Write(g, l, cs, li, u, w), sa: Lc.Start.now(g, ep, said, cs, u, l, own, e, es), lo: N.Counted(u)) -> Rs.Zero(l, u, w):
   match l k sa:
     case 0n Tuple{+k, +mv} sa:
-      (St.status(g, ep, said, cs, u, own, e, es, sa), St.counted(N.Prog.two(g), u, w, mv, size(g, 0n, cs, li, u, w, k), lo))
+      (St.status(g, ep, said, cs, u, own, e, es, sa), (St.counted(N.Prog.two(g), u, w, mv, size(g, 0n, cs, li, u, w, k), lo), St.pages(N.Prog.two(g), u, w, mv)))
     case 1n+_ _ _:
       Unit{}
 

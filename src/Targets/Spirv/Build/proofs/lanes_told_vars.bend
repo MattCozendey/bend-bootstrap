@@ -72,7 +72,7 @@ def own(+l: Nat, +two: Nat, +bs: Bs(), +ds: Bs(), +q: Nat, +hq: Gc.Le(1n+q, 128n
 
 def machine(+l: Nat, +two: Nat, +bs: Bs(), +ds: Bs(), +p: Nat, +hp: Gc.Le(1n+p, 66n), h: Tt.Moved(two, l, bs, ds)) -> Pe.Same(bs, ds, Gr.U(Nat.add(En.At(l, two), p))):
   %Equal.sym(U32, Gr.U(Nat.add(En.At(l, two), p)), U32.add(Gr.U(En.At(l, two)), Gr.U(p)), Gr.nat(En.At(l, two), p)) : Pe.Same(bs, ds, _)
-  Sr.low(l, two, bs, ds, p, K.le.trans(1n+p, 64n, 66n, hp, {==}), h)
+  Sr.low(l, two, bs, ds, p, hp, h)
 
 def first(+l: Nat, +g: N.Prog, +cs: S.Cells, +li: Bool, +bs: Bs(), +ds: Bs(), +q: Nat, +hq: Gc.Le(1n+q, 128n), +nl: {R.Is.link(q) == False{} : Bool}, +k: Ws(g, l, cs, li, bs, ds)) -> Pe.Same(bs, ds, Gr.U(Nat.add(Sl.Slice.links(N.Prog.two(g)), q))):
   +z = Sl.Slice.links(N.Prog.two(g))
