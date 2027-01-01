@@ -435,3 +435,12 @@ P. WHAT A STOP NEEDS OF THE STATE (src/Targets/Spirv/Build/proofs). Halts.law wa
  P3 N.Loaded, and Code.there of lanes_boots: MORE IS SAID. Ss.Fix.fine(q), last clause: the layout is fine, the blocks have the names of their places, and each block is well formed.
     Why  The rest of a block that is no block of a program can need more frames than the collector keeps. Counterexample, by reading: a block with a call that gives more arguments than it has room for.
     Who gives it: Fixed.fine of lanes_x2, by is_ok of the program that the compiler takes (lanes_x2_code). No turn writes the program, so all others pass it on.
+
+X4, more (layer x2) One.like has the cases Word.said, Word.next and Unused: when the host has said "ready", the word 1 is 1 and control is as `Unused` says.
+X5 (layer x2) First. Before: First held Rest.one, all that is left of the turn. Now it holds Way and Fixed.enough, how the module came here, and rest of lanes_x2_rest.bend makes the other from it. Asked has the status 6 too, with Stuck: a program whose turn ends with no result.
+X6 THE PROGRAM CHANGES, a little. Boot.out of Build/group.bend asks for the pages of the whole slice of the first lane (Slice.pages), and no more for those of its frames alone.
+    Why  The state behind a call speaks of the slice of the first lane (S.View.of(.., 0n, two, ..)). Counterexample: a program without forks, or a driver that refuses the pages for all lanes, and a largest function of 253 or 254 values. Control then has one page, 16384 words, and the slice ends at 16448 or 16512.
+    What Only programs with 253 or 254 values in their largest function ask for one more page (64 KB) at the start. All others compile to the same words as before.
+    The module never touched words past its frames, so the old program was right. The text of the state was not.
+X7 So.Begins (lanes_solo.bend) has B.Memory too. So.Early.at: at the first call it says Early.came, which is B.Came of the slice, with Roomy (control has this slice) and B.Memory. Before it said B.Came of all buffers, which have another size than a slice. Came of lanes_solo_early.bend also has that the word Wait.wide is 0.
+X8 Ca.Next.law (lanes_solo_call.bend, open): a turn behind a call leaves the word Wait.wide as it was (Wide). Only Boot.out writes it. Without it Unused of lanes_x2.bend could not go over a dispatch.
