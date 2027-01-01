@@ -287,3 +287,8 @@ def zero(+es: Rs.Ones(), +two: Nat, +vs: List<&2, U32>, +v: Bs(), +hp: Nat, +bb:
   +e = {Mo2.odd(v, us, bb, k, 0, m, fx, f1, f2, g) : {Me.Read(v, 1, x) == Some{0} : Mu()}}
   %Equal.sym(U32, U32.add(Lks.At(k), 1), x, up.is(k)) : {Me.Read(bs2, 1, _) == Some{0} : Mu()}
   Mze.read(gg, i, Mbh.Ts(es, two, vs, v, hp, bb, c), Mdu.Hs(es, two, vs, v, hp), v, bs2, x, tt, th, tops(Mbh.Xs(es, two, vs, v, hp, Ne.Ba(bb), Gr.U(c)), bb, c, k, fx, f1, f2), tg, sm, Mze.shown(es, two, vs, v, hp, x, before(es, Gr.U(Sl.Slice.links(two)), 0, hp, Nil{}, v, Odd(k), sz, f, s, odd.le(k, hp, lk), e)))
+
+# what moved up to o, moved up to w, when the memory is the same
+def seen(+v: Bs(), +o: Bs(), +w: Bs(), +bb: Nat, h: Mo2.Moved(v, o, bb), +e: Sc.Buffer.same(o, w, 1)) -> Mo2.Moved(v, w, bb):
+  (+p, (+t, (+a, (+b, +c)))) = h
+  (p, (t, (a, (b, Equal.trans(Mb(), Mm.Buffers.at(St.After(La.Puts(p, t), v), 1), Mm.Buffers.at(o, 1), Mm.Buffers.at(w, 1), c, e)))))
