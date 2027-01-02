@@ -1017,7 +1017,8 @@ def exp.put.only(e: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.Out, -xs: N.Keys(),
       pick.out.only(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, False{})), o, Cd.Exp.put(x, t, t, o), xs, ho, exp.put.only(x, t, t, o, xs, hx, ho))
     case Nt.Exp.byte{_, _} hn:
       K.ff(Out.only(Cd.Exp.put(e, d, t, r), xs), hn)
-    case Nt.Exp.op{+op, +x, +y} Tuple{_, Tuple{+hx, +hy}}:
+    case Nt.Exp.op{+op, +x, +y} Tuple{_, Tuple{+hx, h}}:
+      +hy = {h : E.Exp.only(y, xs)}
       +u = Cd.Exp.next(x, True{}, t)
       +ok = Cd.Exp.ok2(x, True{}, t)
       +q = Cd.Calc.put(Cd.Op.calc(op, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u)), d, r)

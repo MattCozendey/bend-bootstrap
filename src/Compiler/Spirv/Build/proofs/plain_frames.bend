@@ -262,14 +262,14 @@ def prog.source.eq(+ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>) ->
     Rup.Source{Rt.Runtime.funs.of(Rt.Layout.main()), Sl.Home.funs(Bup.Start.blocks(Bd.Known.of(0n, ds))), Ss.Parts.native(Bup.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))},
     (Se.runtime.eq(), ({==}, {==})))
 
-def top.more(-A: Data, +t: Nat, +s: Nat, h: K.P2(A, Le(Nat.mul(16n, t), Nat.add(Nat.mul(64n, s), 5256n)))) -> Le(Nat.mul(16n, t), Nat.add(Nat.mul(64n, s), 8192n)):
+def top.more(-A: Data, +t: Nat, +s: Nat, h: K.P2(A, Plc.Le(Nat.mul(16n, t), Nat.add(Nat.mul(64n, s), 5256n)))) -> Le(Nat.mul(16n, t), Nat.add(Nat.mul(64n, s), 8192n)):
   (_, h2) = h
   K.le.trans(Nat.mul(16n, t), Nat.add(Nat.mul(64n, s), 5256n), Nat.add(Nat.mul(64n, s), 8192n), h2,
     Li.le([s], Nil{}, Li.P{Li.M{64n, Li.V{0n}}, Li.C{5256n}}, Li.P{Li.M{64n, Li.V{0n}}, Li.C{8192n}}, {==}))
 
 def source.top.le.lay(+y: Rt.Layout, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +once: {Bup.Homes.are_once(hs) == True{} : Bool}) ->
   Le(Nat.mul(16n, Lk.Bodies.top(Ls.Source.bodies(Rup.Source{Rt.Runtime.funs.of(y), Sl.Home.funs(Bup.Start.blocks(Bd.Known.of(0n, ds))), Ss.Parts.native(Bup.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))}), 8n)), Nat.add(Nat.mul(64n, Pg.Form.size.defs(ds)), 8192n)):
-  top.more(Le(Nat.add(St.Bodies.len(Con{Cd.Out.body(Lk.Boot.out.of(St.Regs8(0n, 0n, 0n, 0n, 0n, 0n, 0n), 0), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Ls.Source.bodies(Rup.Source{Rt.Runtime.funs.of(y), Sl.Home.funs(Bup.Start.blocks(Bd.Known.of(0n, ds))), Ss.Parts.native(Bup.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))})}}), 5n), Nat.add(60000n, Nat.mul(256n, Pg.Form.size.defs(ds)))),
+  top.more(Plc.Le(Nat.add(St.Bodies.len(Con{Cd.Out.body(Lk.Boot.out.of(St.Regs8(0n, 0n, 0n, 0n, 0n, 0n, 0n), 0), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Ls.Source.bodies(Rup.Source{Rt.Runtime.funs.of(y), Sl.Home.funs(Bup.Start.blocks(Bd.Known.of(0n, ds))), Ss.Parts.native(Bup.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))})}}), 5n), Nat.add(60000n, Nat.mul(256n, Pg.Form.size.defs(ds)))),
     Lk.Bodies.top(Ls.Source.bodies(Rup.Source{Rt.Runtime.funs.of(y), Sl.Home.funs(Bup.Start.blocks(Bd.Known.of(0n, ds))), Ss.Parts.native(Bup.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))}), 8n), Pg.Form.size.defs(ds), Plc.source.len.top(0n, 0n, 0n, 0n, 0n, 0n, 0n, y, ds, hs, 0, once))
 
 def program.plain.frames.lay(+y: Rt.Layout, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +L: Nat, +m: Word(64n), once: {Bup.Homes.are_once(hs) == True{} : Bool},

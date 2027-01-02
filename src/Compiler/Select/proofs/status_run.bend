@@ -427,7 +427,7 @@ def ends.main(+n: Nat, +none: Bool, +i: List<&2, Word(8n)>, +rs: List<&2, List<&
   Ended(none, Nt.Program.run(n, Rup.Source.program(Sp.Status.source(none)), i, rs, max, oks), n, Bound(max, Bytes.len(i))):
   +y = Rt.Layout.main()
   %Equal.sym(Rup.Source, Sp.Status.source(none), Rup.Source{Rt.Runtime.funs.of(Rt.Layout.main()), [Sv.Status.fun(none)], Nil{}}, Sv.status.eq(none)) : Ended(none, Nt.Program.run(n, Rup.Source.program(_), i, rs, max, oks), n, Bound(max, Bytes.len(i)))
-  ends.text(n, Rt.Layout.main(), K.p2.fst(Gc.Layout.fine(Rt.Layout.main()), Gc.Le(Gc.Need.fixed(Rt.Layout.main()), U32.to_nat(1050000)), Gc.layout()), none, i, rs, max, oks, St.regs.main(), {==},
+  ends.text(n, Rt.Layout.main(), Sh.fst(Gc.Layout.fine(Rt.Layout.main()), Gc.Le(Gc.Need.fixed(Rt.Layout.main()), U32.to_nat(1050000)), Gc.layout()), none, i, rs, max, oks, St.regs.main(), {==},
     (%Equal.sym(Nat, U32.to_nat(Gc.Pages.most()), 65536n, St.pages.most()) : Gc.Le(max, _); few : Gc.Le(max, U32.to_nat(Gc.Pages.most()))))
 
 def only.of(-none: Bool, -e: Nt.End, -n: Nat, -b: Nat, h: Ended(none, e, n, b)) -> {e == Sp.Status.end(none) : Nt.End} | {e == Nt.End.memory{} : Nt.End} | {e == Nt.End.more{} : Nt.End}:
