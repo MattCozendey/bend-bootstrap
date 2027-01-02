@@ -167,7 +167,7 @@ const getRefused = (root: string, refusal: string): { readonly file: string; rea
   }
   const [, file = "", line, column, why = ""] = place;
   const lines = readFileSync(join(root, `${file}.bend`), "utf8").split("\n").slice(0, Number(line) - (column === "1" ? 1 : 0));
-  const head = lines.findLast((text) => /^[^\s#]/.test(text)) ?? "";
+  const head = lines.findLast((text) => /^[^\s#)]/.test(text)) ?? "";
   return { file, local: /^def ([^\s(:<]+)/.exec(head)?.[1] ?? "", why };
 };
 

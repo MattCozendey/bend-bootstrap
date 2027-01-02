@@ -116,7 +116,7 @@ export const getItems = (file: string): ReadonlyMap<string, Item> => {
   const source = readFileSync(file, "utf8");
   return new Map(
     [...source.matchAll(ITEM)].map(({ index: from, 1: kind, 2: name }) => {
-      const end = source.slice(from).search(/\n(?=\S)/);
+      const end = source.slice(from).search(/\n(?=[^\s)])/);
       const text = source.slice(from, end < 0 ? undefined : from + end).trimEnd();
       const depths = getDepths(text);
       const sig = [...text.matchAll(/:\n/g)].find(({ index }) => depths[index] === 0);
