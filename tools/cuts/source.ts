@@ -41,7 +41,8 @@ type Place = { readonly at: number; readonly pad: string; readonly gain: number 
 
 // constants
 
-const IDENT = "[A-Za-z_]\\w*";
+// a name that a proof binds can have dots, as hs.ok
+const IDENT = "[A-Za-z_]\\w*(?:\\.\\w+)*";
 const WORD = new RegExp(`(?<![\\w.])${IDENT}(?![\\w.])`, "g");
 // a name in a pattern: no constructor, which has { or a dot after it
 const BOUND = new RegExp(`(?<![\\w.])${IDENT}(?![\\w.({<])`, "g");
@@ -49,7 +50,7 @@ const CASE = /^\s*case (.*):$/;
 const MATCH = /^\s*match (.*):$/;
 // (x, y) = z
 const SPLIT = /^\s*(\([^=]*\)) =\s+(.*)$/;
-const STATEMENT = new RegExp(`^\\s*(?:[+-]?(${IDENT})|(\\([^=]*\\)))\\s*(?::.*)?=(?:\\s|$)`);
+const STATEMENT = new RegExp(`^\\s*(?:[+-]?(${IDENT})|(\\([^=]*\\)))\\s*(?::.*)?(?<!=)=(?:\\s|$)`);
 // x => … , and @x: A -> B and &x: A -> B
 const INNER = new RegExp(`(${IDENT}) =>|[@&][+~-]?(${IDENT})\\s*:`, "g");
 const ITEM = /^(def|law|type) ([^\s(:<]+)/gm;
@@ -236,7 +237,7 @@ export const getInlined = (user: Item, lemma: Item): Outcome => {
   if (call === undefined || obstacle !== undefined) return { refused: obstacle! };
   const { from, to, args, pad } = call;
   const [body, params] = [getBody(lemma), getParams(lemma)];
-  const words = new Set(user.text.match(/\w+/g));
+  const words = new Set([...(user.text.match(/\w+/g) ?? []), ...getWords(user.text)]);
   const clashes = [...getBound(body)].filter((name) => name !== "_" && words.has(name));
   // a long argument that comes more than once gets a name
   const named = params.filter((param, i) => {

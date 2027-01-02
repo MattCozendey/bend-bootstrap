@@ -213,7 +213,7 @@ say(`${evidence.length} defs of ${book.names.length} are evidence, ${getSum(evid
 // the cuts that are judged as terms
 const sample = HALVES.flatMap((half) =>
   evidence.filter((def) => def.half === half).map((def) => [BIG ? -getSize(def) : Number(Bun.hash(def.name + SEED) % 2n ** 52n), def] as const).sort(([a], [b]) => a - b).slice(0, SAMPLE).map(([, def]) => def));
-const bodies = await getShorter(book, sample.map(({ name }) => book.get(name)));
+const bodies = await getShorter(book, sample.map(({ name }) => name));
 // how much shorter the source would be, if it is in the same measure as the term
 const shorter = sample.flatMap((def, i): readonly Found[] => {
   const body = bodies[i];
@@ -276,7 +276,7 @@ const getRight = async (): Promise<Plan> => {
   }
   const cut = getDefsOf(out);
   const open = [...plan.texts].filter(([name, text]) => right.get(name) !== text);
-  const judged = await getJudged(book, open.map(([name]) => ({ ...book.get(name), body: cut.get(name).body })));
+  const judged = await getJudged(book, open.map(([name]) => name), (name) => cut.get(name).body);
   open.forEach(([name, text], i) => (judged[i] ? right.set(name, text) : fixed.add(name)));
   const refused = judged.filter((is) => !is).length;
   say(`${open.length} new proofs judged, ${refused} refused`);

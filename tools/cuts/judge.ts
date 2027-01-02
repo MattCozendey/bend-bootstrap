@@ -33,7 +33,10 @@ const EMPTY: Term = ["Enu", []];
 const STUB: Term = ["Lam", 2, ["App", 1, ["Efq"], ["Var", 0]]];
 // the questions that one book has, so that a session stays small
 const BATCH = 60;
-const THREADS = 2;
+// how many sessions there are at once. One that judges can have 4 GB, for a body that computes a lot without its lemmas
+const THREADS = { judge: 1, shorten: 2 } as const;
+// what src/Session/host.ts says of a session that is out of it
+const NO_MEMORY = "out of memory";
 // one page is enough: what the search for a shorter proof does not find at once, it does not find
 const SHORTEN: Effort = { fuel: MOST_FUEL, passes: 1 };
 
@@ -78,15 +81,16 @@ const getShortening = (book: Book, asked: readonly Def[]): Batch => {
   return { kind: "shorten", defs: book.names.filter((name) => closure.has(name)).map(book.get), names };
 };
 
-// the answers for a batch, by a session of its own: each body that is right, or that is shorter. This is what a worker runs
+// the answers for a batch, by a session of its own: a stub for a body that is right, or the body that is shorter. This is what a
+// worker runs
 const getAnswered = ({ kind, defs, names }: Batch): readonly (Term | undefined)[] => {
   const bytes = getCompact(Buffer.from(getBookBytes(defs), "latin1"));
   const session = getSession(new WebAssembly.Module(readFileSync(SOLVER)));
   const turn = (command: Uint8Array) => getTurn(session, command);
   sendBook(turn, (at, size) => bytes.subarray(at, at + size), []);
   const ask = (some: readonly Name[], holes: readonly Name[], effort: Effort) => getAnswers(turn, { defs, holes }, some, (from, to) => from === to, effort);
+  if (kind === "judge") return ask(names, [], EFFORT).map(({ verdict }) => (verdict === "found" ? STUB : undefined));
   const own = new Map(defs.map((def) => [def.name, def]));
-  if (kind === "judge") return ask(names, [], EFFORT).map(({ verdict }, i) => (verdict === "found" ? own.get(names[i]!)!.body : undefined));
   return names.map((name) => {
     const def = own.get(name)!;
     const [old, hole] = getShorten(def);
@@ -97,33 +101,49 @@ const getAnswered = ({ kind, defs, names }: Batch): readonly (Term | undefined)[
   });
 };
 
-const getAll = async (getBatch: (book: Book, asked: readonly Def[]) => Batch, book: Book, asked: readonly Def[]): Promise<readonly (Term | undefined)[]> => {
+// the answers of a worker, whose memory goes with it, or undefined when it has not enough
+const tryBatch = async (batch: Batch): Promise<readonly (Term | undefined)[] | undefined> => {
+  const worker = new Worker(import.meta.url);
+  try {
+    return await new Promise((resolve, reject) => {
+      worker.onmessage = ({ data }) => resolve(data);
+      worker.onerror = ({ message }) => (message.includes(NO_MEMORY) ? resolve(undefined) : reject(Error(message)));
+      worker.postMessage(batch);
+    });
+  } finally {
+    worker.terminate();
+  }
+};
+
+// the answers for these names. getDef: what is asked for a name. It is read when its batch begins, since all of them are too many
+// for the memory
+const getAll = async (kind: Batch["kind"], book: Book, asked: readonly Name[], getDef: (name: Name) => Def): Promise<readonly (Term | undefined)[]> => {
+  const getBatch = kind === "judge" ? getJudging : getShortening;
+  // a batch that is too much is asked again in halves, and a def that is too much alone has no answer
+  const getSome = async (names: readonly Name[]): Promise<readonly (Term | undefined)[]> => {
+    const answers = await tryBatch(getBatch(book, names.map(getDef)));
+    if (answers !== undefined) return answers;
+    if (names.length === 1) return [undefined];
+    const half = Math.ceil(names.length / 2);
+    return [...(await getSome(names.slice(0, half))), ...(await getSome(names.slice(half)))];
+  };
   const batches = Array.from({ length: Math.ceil(asked.length / BATCH) }, (_, i) => asked.slice(i * BATCH, (i + 1) * BATCH));
   const answers: (readonly (Term | undefined)[])[] = [];
   const todo = batches.keys();
   await Promise.all(
-    Array.from({ length: THREADS }, async () => {
-      for (const i of todo) {
-        const batch = getBatch(book, batches[i]!);
-        // the memory of a session goes with its worker
-        const worker = new Worker(import.meta.url);
-        answers[i] = await new Promise((resolve, reject) => {
-          worker.onmessage = ({ data }) => resolve(data);
-          worker.onerror = ({ message }) => reject(Error(message));
-          worker.postMessage(batch);
-        });
-        worker.terminate();
-      }
+    Array.from({ length: THREADS[kind] }, async () => {
+      for (const i of todo) answers[i] = await getSome(batches[i]!);
     }),
   );
   return answers.flat();
 };
 
-// whether each body is right
-export const getJudged = async (book: Book, asked: readonly Def[]): Promise<readonly boolean[]> => (await getAll(getJudging, book, asked)).map((body) => body !== undefined);
+// whether the body that each name gets is right
+export const getJudged = async (book: Book, names: readonly Name[], getBody: (name: Name) => Term): Promise<readonly boolean[]> =>
+  (await getAll("judge", book, names, (name) => ({ ...book.get(name), body: getBody(name) }))).map((body) => body !== undefined);
 
-// a shorter body for each def, where the solver finds one
-export const getShorter = (book: Book, asked: readonly Def[]): Promise<readonly (Term | undefined)[]> => getAll(getShortening, book, asked);
+// a shorter body for each name, where the solver finds one
+export const getShorter = (book: Book, names: readonly Name[]): Promise<readonly (Term | undefined)[]> => getAll("shorten", book, names, book.get);
 
 // side effects
 
