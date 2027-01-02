@@ -19,6 +19,7 @@ import ../../Runtime/proofs/gc_fits.bend as Ft
 import ../../Runtime/proofs/gc_mem.bend as M
 import ./spec.bend as Sp
 import ./sim_spec.bend as Ss
+import ./sim_heap.bend as Sh
 import ./run_goes.bend as Rg
 import ./run_answers.bend as An
 
@@ -53,7 +54,7 @@ def grants.of(+y: Rt.Layout, +w: Nat, +r: Nat, +max: Nat, +a: Nat, +k: Nat, big:
 # LAW: the collector has its memory
 def grants(+w: Nat, +r: Nat, +max: Nat, big: Gc.Le(Sp.Need.words(w, r, U32.to_nat(1051000)), Nat.mul(max, Nt.Page.words()))) -> Gc.Lim.grants(Rt.Layout.main(), Bounds(w, r), max, Nil{}):
   grants.of(Rt.Layout.main(), w, r, max, U32.to_nat(1050000), U32.to_nat(1051000), big,
-    K.p2.snd(Gc.Layout.fine(Rt.Layout.main()), Gc.Le(Gc.Need.fixed(Rt.Layout.main()), U32.to_nat(1050000)), Gc.layout()), fixed.le())
+    Sh.snd(Gc.Layout.fine(Rt.Layout.main()), Gc.Le(Gc.Need.fixed(Rt.Layout.main()), U32.to_nat(1050000)), Gc.layout()), fixed.le())
 
 def three(+a: Nat, +b: Nat, +c: Nat, h: Gc.Le(a, b)) -> Gc.Le(a, Nat.add(c, Nat.add(b, b))):
   L.le([a, b, c], [L.F{L.V{0n}, L.V{1n}}], L.V{0n}, L.P{L.V{2n}, L.P{L.V{1n}, L.V{1n}}}, (h, {==}))

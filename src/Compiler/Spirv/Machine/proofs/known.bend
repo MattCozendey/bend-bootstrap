@@ -15,9 +15,9 @@ import ./checks.bend as Ck
 
 # The machine is one known module: the solver reads it and checks it itself
 # =========================================================================
-
-def Name() -> List<&2, U32>:
-  [1852399981, 0]
+#
+# The code of the machine is written out below, and has no name of its own: `bend -o` takes two types for the same at once when they
+# are written the same, and otherwise it computes the whole machine on each side
 
 def Out.n(o: Sh.Out) -> U32:
   match o:
@@ -28,15 +28,6 @@ def Out.ins(o: Sh.Out) -> List<&2, Sh.Ins>:
   match o:
     case Sh.Out{_, ins}:
       ins
-
-def Code() -> List<&2, Sh.Ins>:
-  Out.ins(Sh.Shader.out(Ma.Machine.shader()))
-
-def Raws() -> List<&2, De.Raw>:
-  W.Read(Code(), Nil{})
-
-def Module(+n: Nat) -> Sx.Module:
-  Tt.Shader.module(n, Ma.Machine.shader())
 
 # a lane with no wait takes as many steps
 def Single() -> Nat:
@@ -64,13 +55,13 @@ def Made.is_valid(m: Made) -> Bool:
       b
 
 def Decoded(+rs: List<&2, De.Raw>, +n: Nat) -> Maybe<&2, Sx.Module>:
-  Maybe.bind(&2, De.Head, Sx.Module, De.Head.go(Con{De.Raw{Sx.Opc.Nop{}, Nil{}}, rs}, Some{De.Env.new()}, Nil{}), h => De.Head.module(h, n, Name()))
+  Maybe.bind(&2, De.Head, Sx.Module, De.Head.go(Con{De.Raw{Sx.Opc.Nop{}, Nil{}}, rs}, Some{De.Env.new()}, Nil{}), h => De.Head.module(h, n, [1852399981, 0]))
 
 # two facts by computation alone: one of the words, and one of the module that they say
 def fine() -> {Fine(Sh.Shader.out(Ma.Machine.shader())) == True{} : Bool}:
   {==}
 
-def made(+n: Nat) -> {Made{Decoded(Raws(), n), Va.Module.check(Raws(), 66816, 2722, Module(n))} == Made{Some{Module(n)}, True{}} : Made}:
+def made(+n: Nat) -> {Made{Decoded(W.Read(Out.ins(Sh.Shader.out(Ma.Machine.shader())), Nil{}), n), Va.Module.check(W.Read(Out.ins(Sh.Shader.out(Ma.Machine.shader())), Nil{}), 66816, 2722, Tt.Shader.module(n, Ma.Machine.shader()))} == Made{Some{Tt.Shader.module(n, Ma.Machine.shader())}, True{}} : Made}:
   {==}
 
 def Words(+n: U32, +ins: List<&2, Sh.Ins>) -> List<&2, U32>:
@@ -91,17 +82,24 @@ def fine.more(o: Sh.Out, h: {Fine(o) == True{} : Bool}) -> {Bool.and(W.Ok(Out.in
     case Sh.Out{+n, +ins}:
       K.and.r(U32.is_eq(n, 2722), Bool.and(W.Ok(ins), Few(5n+W.Len(ins, 0n))), h)
 
-def ok() -> {W.Ok(Code()) == True{} : Bool}:
-  K.and.l(W.Ok(Code()), Few(5n+W.Len(Code(), 0n)), fine.more(Sh.Shader.out(Ma.Machine.shader()), fine()))
+def ok() -> {W.Ok(Out.ins(Sh.Shader.out(Ma.Machine.shader()))) == True{} : Bool}:
+  K.and.l(W.Ok(Out.ins(Sh.Shader.out(Ma.Machine.shader()))), Few(5n+W.Len(Out.ins(Sh.Shader.out(Ma.Machine.shader())), 0n)), fine.more(Sh.Shader.out(Ma.Machine.shader()), fine()))
 
-def words() -> {Ma.Machine.words() == Words(2722, Code()) : List<&2, U32>}:
-  %fine.n(Sh.Shader.out(Ma.Machine.shader()), fine()) : {Ma.Machine.words() == Words(_, Code()) : List<&2, U32>}
-  words.open(Sh.Shader.out(Ma.Machine.shader()))
+def words.of(+s: Sh.Shader, h: {Out.n(Sh.Shader.out(s)) == 2722 : U32}) -> {Sh.Shader.words(s) == Words(2722, Out.ins(Sh.Shader.out(s))) : List<&2, U32>}:
+  %h : {Sh.Shader.words(s) == Words(_, Out.ins(Sh.Shader.out(s))) : List<&2, U32>}
+  words.open(Sh.Shader.out(s))
+
+def words() -> {Ma.Machine.words() == Words(2722, Out.ins(Sh.Shader.out(Ma.Machine.shader()))) : List<&2, U32>}:
+  words.of(Ma.Machine.shader(), fine.n(Sh.Shader.out(Ma.Machine.shader()), fine()))
+
+def len(+ins: List<&2, Sh.Ins>) -> {List.length(&2, U32, Words(2722, ins)) == 5n+W.Len(ins, 0n) : Nat}:
+  %Equal.sym(Nat, List.length(&2, U32, Sh.Ins.words(ins, Nil{})), W.Len(ins, 0n), W.len(ins, Nil{})) : {5n+_ == 5n+W.Len(ins, 0n) : Nat}
+  {==}
 
 def few() -> {Few(List.length(&2, U32, Ma.Machine.words())) == True{} : Bool}:
-  %Equal.sym(List<&2, U32>, Ma.Machine.words(), Words(2722, Code()), words()) : {Few(List.length(&2, U32, _)) == True{} : Bool}
-  %Equal.sym(Nat, List.length(&2, U32, Sh.Ins.words(Code(), Nil{})), W.Len(Code(), 0n), W.len(Code(), Nil{})) : {Few(5n+_) == True{} : Bool}
-  K.and.r(W.Ok(Code()), Few(5n+W.Len(Code(), 0n)), fine.more(Sh.Shader.out(Ma.Machine.shader()), fine()))
+  %Equal.sym(List<&2, U32>, Ma.Machine.words(), Words(2722, Out.ins(Sh.Shader.out(Ma.Machine.shader()))), words()) : {Few(List.length(&2, U32, _)) == True{} : Bool}
+  %Equal.sym(Nat, List.length(&2, U32, Words(2722, Out.ins(Sh.Shader.out(Ma.Machine.shader())))), 5n+W.Len(Out.ins(Sh.Shader.out(Ma.Machine.shader())), 0n), len(Out.ins(Sh.Shader.out(Ma.Machine.shader())))) : {Few(_) == True{} : Bool}
+  K.and.r(W.Ok(Out.ins(Sh.Shader.out(Ma.Machine.shader()))), Few(5n+W.Len(Out.ins(Sh.Shader.out(Ma.Machine.shader())), 0n)), fine.more(Sh.Shader.out(Ma.Machine.shader()), fine()))
 
 # The machine has more words than such a lane takes steps, and few enough for 32 bits
 def single() -> Li.Le(Single(), List.length(&2, U32, Ma.Machine.words())):
@@ -111,31 +109,37 @@ def most() -> Li.Le(List.length(&2, U32, Ma.Machine.words()), Q.times2(15n, 1n))
   K.and.r(Nat.is_le(Single(), List.length(&2, U32, Ma.Machine.words())), Nat.is_le(List.length(&2, U32, Ma.Machine.words()), Q.times2(15n, 1n)), few())
 
 def decode.of(+ins: List<&2, Sh.Ins>, +m: Sx.Module, h: {W.Ok(ins) == True{} : Bool}, e: {Decoded(W.Read(ins, Nil{}), List.length(&2, U32, Words(2722, ins))) == Some{m} : Maybe<&2, Sx.Module>}) ->
-  {De.Module.decode(Words(2722, ins), Name()) == Some{m} : Maybe<&2, Sx.Module>}:
+  {De.Module.decode(Words(2722, ins), [1852399981, 0]) == Some{m} : Maybe<&2, Sx.Module>}:
   %Equal.sym(Maybe<&2, List<&2, De.Raw>>, De.Module.raws(Sh.Ins.words(ins, Nil{})), Some{Con{De.Raw{Sx.Opc.Nop{}, Nil{}}, W.Read(ins, Nil{})}}, W.raws(ins, h)) :
-    {Maybe.bind(&2, List<&2, De.Raw>, Sx.Module, _, rs => Maybe.bind(&2, De.Head, Sx.Module, De.Head.go(rs, Some{De.Env.new()}, Nil{}), h1 => De.Head.module(h1, List.length(&2, U32, Words(2722, ins)), Name()))) == Some{m} : Maybe<&2, Sx.Module>}
+    {Maybe.bind(&2, List<&2, De.Raw>, Sx.Module, _, rs => Maybe.bind(&2, De.Head, Sx.Module, De.Head.go(rs, Some{De.Env.new()}, Nil{}), h1 => De.Head.module(h1, List.length(&2, U32, Words(2722, ins)), [1852399981, 0]))) == Some{m} : Maybe<&2, Sx.Module>}
   e
 
-def decoded() -> {De.Module.decode(Words(2722, Code()), Name()) == Some{Module(List.length(&2, U32, Words(2722, Code())))} : Maybe<&2, Sx.Module>}:
-  +n = List.length(&2, U32, Words(2722, Code()))
-  decode.of(Code(), Module(n), ok(), Equal.cong(Made, Maybe<&2, Sx.Module>, m => Made.module(m), Made{Decoded(Raws(), n), Va.Module.check(Raws(), 66816, 2722, Module(n))}, Made{Some{Module(n)}, True{}}, made(n)))
+def made.module(-a: Maybe<&2, Sx.Module>, -b: Bool, -c: Maybe<&2, Sx.Module>, h: {Made{a, b} == Made{c, True{}} : Made}) -> {a == c : Maybe<&2, Sx.Module>}:
+  Equal.cong(Made, Maybe<&2, Sx.Module>, m => Made.module(m), Made{a, b}, Made{c, True{}}, h)
+
+def made.is_valid(-a: Maybe<&2, Sx.Module>, -b: Bool, -c: Maybe<&2, Sx.Module>, h: {Made{a, b} == Made{c, True{}} : Made}) -> {b == True{} : Bool}:
+  Equal.cong(Made, Bool, m => Made.is_valid(m), Made{a, b}, Made{c, True{}}, h)
+
+def decoded() -> {De.Module.decode(Words(2722, Out.ins(Sh.Shader.out(Ma.Machine.shader()))), [1852399981, 0]) == Some{Tt.Shader.module(List.length(&2, U32, Words(2722, Out.ins(Sh.Shader.out(Ma.Machine.shader())))), Ma.Machine.shader())} : Maybe<&2, Sx.Module>}:
+  decode.of(Out.ins(Sh.Shader.out(Ma.Machine.shader())), Tt.Shader.module(List.length(&2, U32, Words(2722, Out.ins(Sh.Shader.out(Ma.Machine.shader())))), Ma.Machine.shader()), ok(),
+    made.module(Decoded(W.Read(Out.ins(Sh.Shader.out(Ma.Machine.shader())), Nil{}), List.length(&2, U32, Words(2722, Out.ins(Sh.Shader.out(Ma.Machine.shader()))))), Va.Module.check(W.Read(Out.ins(Sh.Shader.out(Ma.Machine.shader())), Nil{}), 66816, 2722, Tt.Shader.module(List.length(&2, U32, Words(2722, Out.ins(Sh.Shader.out(Ma.Machine.shader())))), Ma.Machine.shader())), Some{Tt.Shader.module(List.length(&2, U32, Words(2722, Out.ins(Sh.Shader.out(Ma.Machine.shader())))), Ma.Machine.shader())}, made(List.length(&2, U32, Words(2722, Out.ins(Sh.Shader.out(Ma.Machine.shader())))))))
 
 # The reader gives the module of the shader
-def tree() -> {De.Module.decode(Ma.Machine.words(), Name()) == Some{Module(List.length(&2, U32, Ma.Machine.words()))} : Maybe<&2, Sx.Module>}:
-  %Equal.sym(List<&2, U32>, Ma.Machine.words(), Words(2722, Code()), words()) : {De.Module.decode(_, Name()) == Some{Module(List.length(&2, U32, _))} : Maybe<&2, Sx.Module>}
+def tree() -> {De.Module.decode(Ma.Machine.words(), [1852399981, 0]) == Some{Tt.Shader.module(List.length(&2, U32, Ma.Machine.words()), Ma.Machine.shader())} : Maybe<&2, Sx.Module>}:
+  %Equal.sym(List<&2, U32>, Ma.Machine.words(), Words(2722, Out.ins(Sh.Shader.out(Ma.Machine.shader()))), words()) : {De.Module.decode(_, [1852399981, 0]) == Some{Tt.Shader.module(List.length(&2, U32, _), Ma.Machine.shader())} : Maybe<&2, Sx.Module>}
   decoded()
 
-def valid.of(+ins: List<&2, Sh.Ins>, +m: Sx.Module, h: {W.Ok(ins) == True{} : Bool}, hd: {De.Module.decode(Words(2722, ins), Name()) == Some{m} : Maybe<&2, Sx.Module>},
+def valid.of(+ins: List<&2, Sh.Ins>, +m: Sx.Module, h: {W.Ok(ins) == True{} : Bool}, hd: {De.Module.decode(Words(2722, ins), [1852399981, 0]) == Some{m} : Maybe<&2, Sx.Module>},
   hc: {Va.Module.check(W.Read(ins, Nil{}), 66816, 2722, m) == True{} : Bool}) ->
-  {Va.Module.is_valid(Words(2722, ins), Name()) == True{} : Bool}:
+  {Va.Module.is_valid(Words(2722, ins), [1852399981, 0]) == True{} : Bool}:
   %Equal.sym(Maybe<&2, List<&2, De.Raw>>, De.Module.raws(Sh.Ins.words(ins, Nil{})), Some{Con{De.Raw{Sx.Opc.Nop{}, Nil{}}, W.Read(ins, Nil{})}}, W.raws(ins, h)) :
-    {Va.Maybe.holds(Maybe.bind(&2, List<&2, De.Raw>, Bool, _, rs => Maybe.map(&2, Sx.Module, Bool, x => Va.Module.check(Va.Raws.tail(rs), 66816, 2722, x), De.Module.decode(Words(2722, ins), Name())))) == True{} : Bool}
-  %Equal.sym(Maybe<&2, Sx.Module>, De.Module.decode(Words(2722, ins), Name()), Some{m}, hd) :
+    {Va.Maybe.holds(Maybe.bind(&2, List<&2, De.Raw>, Bool, _, rs => Maybe.map(&2, Sx.Module, Bool, x => Va.Module.check(Va.Raws.tail(rs), 66816, 2722, x), De.Module.decode(Words(2722, ins), [1852399981, 0])))) == True{} : Bool}
+  %Equal.sym(Maybe<&2, Sx.Module>, De.Module.decode(Words(2722, ins), [1852399981, 0]), Some{m}, hd) :
     {Va.Maybe.holds(Maybe.map(&2, Sx.Module, Bool, x => Va.Module.check(W.Read(ins, Nil{}), 66816, 2722, x), _)) == True{} : Bool}
   hc
 
 # The words of the machine are a valid SPIR-V module
-def valid() -> {Va.Module.is_valid(Ma.Machine.words(), Name()) == True{} : Bool}:
-  +n = List.length(&2, U32, Words(2722, Code()))
-  %Equal.sym(List<&2, U32>, Ma.Machine.words(), Words(2722, Code()), words()) : {Va.Module.is_valid(_, Name()) == True{} : Bool}
-  valid.of(Code(), Module(n), ok(), decoded(), Equal.cong(Made, Bool, m => Made.is_valid(m), Made{Decoded(Raws(), n), Va.Module.check(Raws(), 66816, 2722, Module(n))}, Made{Some{Module(n)}, True{}}, made(n)))
+def valid() -> {Va.Module.is_valid(Ma.Machine.words(), [1852399981, 0]) == True{} : Bool}:
+  %Equal.sym(List<&2, U32>, Ma.Machine.words(), Words(2722, Out.ins(Sh.Shader.out(Ma.Machine.shader()))), words()) : {Va.Module.is_valid(_, [1852399981, 0]) == True{} : Bool}
+  valid.of(Out.ins(Sh.Shader.out(Ma.Machine.shader())), Tt.Shader.module(List.length(&2, U32, Words(2722, Out.ins(Sh.Shader.out(Ma.Machine.shader())))), Ma.Machine.shader()), ok(), decoded(),
+    made.is_valid(Decoded(W.Read(Out.ins(Sh.Shader.out(Ma.Machine.shader())), Nil{}), List.length(&2, U32, Words(2722, Out.ins(Sh.Shader.out(Ma.Machine.shader()))))), Va.Module.check(W.Read(Out.ins(Sh.Shader.out(Ma.Machine.shader())), Nil{}), 66816, 2722, Tt.Shader.module(List.length(&2, U32, Words(2722, Out.ins(Sh.Shader.out(Ma.Machine.shader())))), Ma.Machine.shader())), Some{Tt.Shader.module(List.length(&2, U32, Words(2722, Out.ins(Sh.Shader.out(Ma.Machine.shader())))), Ma.Machine.shader())}, made(List.length(&2, U32, Words(2722, Out.ins(Sh.Shader.out(Ma.Machine.shader())))))))
