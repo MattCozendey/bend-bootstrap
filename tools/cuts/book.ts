@@ -61,7 +61,7 @@ const isType = ({ type }: Def): boolean => {
 };
 
 // all that the names rest on, themselves too
-const getClosure = (names: Iterable<Name>, getUsed: (name: Name) => readonly Name[]): ReadonlySet<Name> => {
+export const getClosure = (names: Iterable<Name>, getUsed: (name: Name) => readonly Name[]): ReadonlySet<Name> => {
   const closure = new Set(names);
   // a set gives also what comes in while its items are gone through
   for (const name of closure) for (const use of getUsed(name)) closure.add(use);

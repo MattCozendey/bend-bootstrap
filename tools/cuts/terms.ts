@@ -1,20 +1,18 @@
-// Terms of the kernel (src/Solver/scripts/protocol.ts) as tools/cuts.ts changes them: their parts, their variables, and the
-// call of a lemma that gives a statement by matching alone.
+// Terms of the kernel (src/Solver/scripts/protocol.ts) as tools/cuts.ts reads and changes them: their parts, and the names in them.
 //
 // This file has mutation for speed: our own book has five million parts.
 
 // imports
 
-import type { Def, Name, Quan, Term } from "../../src/Solver/scripts/protocol.ts";
+import type { Name, Term } from "../../src/Solver/scripts/protocol.ts";
 
 // types
 
 // a part of a term: where it stands in the array, and how many variables are bound above it
 type Part = readonly [place: number, binders: number];
-// ∀ a. ∀ b. … end, with the first domain first
-type Telescope = { readonly domains: readonly { readonly quan: Quan; readonly type: Term }[]; readonly end: Term };
-// the value of each variable of a lemma, the first one first
-type Values = readonly (Term | undefined)[];
+
+// where a shorter proof ends at once: after these constructors and under so many binders with {==}, or with the binder at
+export type End = { readonly labels: readonly string[]; readonly binders: number; readonly at: number | undefined };
 
 // constants
 
@@ -25,7 +23,6 @@ const PARTS: Partial<Record<Term[0], readonly Part[]>> = {
   ...{ App: [[2, 0], [3, 0]], Tup: [[2, 0], [3, 0]], Mat: [[2, 0], [3, 0]] },
   ...{ Eql: [[1, 0], [2, 0], [3, 0]], Rwt: [[1, 0], [2, 2], [3, 0]] },
 };
-const RFL: Term = ["Rfl"];
 
 // functions
 
@@ -41,12 +38,6 @@ export const mapParts = (term: Term, depth: number, change: (part: Term, depth: 
         return part === undefined ? item : change(item as Term, depth + part[1]);
       }) as unknown as Term);
 };
-
-const shift = (term: Term, by: number, from = 0): Term =>
-  term[0] === "Var" ? (term[1] >= from ? ["Var", term[1] + by] : term) : mapParts(term, from, (part, depth) => shift(part, by, depth));
-
-export const isSame = (a: unknown, b: unknown): boolean =>
-  a === b || (Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((item, i) => isSame(item, b[i])));
 
 // the defs that a term names
 export const getUses = (term: Term, uses = new Set<Name>()): Set<Name> => {
@@ -72,70 +63,17 @@ export const getSkeleton = (term: Term, isNames = false): readonly (string | num
   return words;
 };
 
-const getTelescope = (type: Term): Telescope => {
-  if (type[0] !== "All") return { domains: [], end: type };
-  const { domains, end } = getTelescope(type[3]);
-  return { domains: [{ quan: type[1], type: type[2] }, ...domains], end };
-};
-
-const getHead = (term: Term): string => (term[0] === "App" ? getHead(term[2]) : term[0] === "Ref" ? term[1] : term[0] === "Var" ? "?" : term[0]);
-
-// what two statements share when one may be a case of the other. "?" stands where a lemma has a variable
-export const getKey = (type: Term): readonly string[] => {
-  const { end } = getTelescope(type);
-  return end[0] === "Eql" ? ["Eql", getHead(end[1]), getHead(end[2])] : [getHead(end), end[0] === "App" ? getHead(end[3]) : "", ""];
-};
-
-// the values with which the pattern is the term. The pattern stands under the variables of values. A value never holds a
-// variable that is bound inside the pattern, so this is matching of the first order
-const getMatch = (pattern: Term, term: Term, values: Values, depth = 0): Values | undefined => {
-  if (pattern[0] === "Var" && pattern[1] >= depth && pattern[1] - depth < values.length) {
-    const at = values.length - 1 - (pattern[1] - depth);
-    if (depth > 0) return undefined;
-    const old = values[at];
-    if (old === undefined) return values.with(at, term);
-    return isSame(old, term) ? values : undefined;
+// the ends of the proof now that the proof old does not have, as far as they are {==} or a binder
+export const getEnds = (old: Term, now: Term, labels: readonly string[] = [], binders = 0): readonly End[] => {
+  if (old[0] === "Lam" && now[0] === "Lam") return getEnds(old[2], now[2], labels, binders + 1);
+  if (old[0] === "Prj" && now[0] === "Prj") return getEnds(old[1], now[1], labels, binders);
+  const getBelow = (label: string): readonly string[] => (label === "()" ? labels : [...labels, label.split(/[.:]|_3a_/).at(-1)!]);
+  if (old[0] === "Mat" && now[0] === "Mat" && old[1] === now[1]) {
+    // where the new proof has one end for all the other labels, each of them has it
+    const getRest = (rest: Term): readonly End[] => (rest[0] === "Mat" ? [...getEnds(rest[2], now[3], getBelow(rest[1]), binders), ...getRest(rest[3])] : []);
+    return [...getEnds(old[2], now[2], getBelow(old[1]), binders), ...(now[3][0] === "Mat" ? getEnds(old[3], now[3], labels, binders) : getRest(old[3]))];
   }
-  if (pattern[0] !== term[0]) return undefined;
-  const parts = getParts(pattern);
-  return pattern.reduce<Values | undefined>((found, item, place) => {
-    if (found === undefined) return undefined;
-    const part = parts.find(([at]) => at === place);
-    if (part === undefined) return isSame(item, term[place]) ? found : undefined;
-    return getMatch(item as Term, term[place] as Term, found, depth + part[1]);
-  }, values);
-};
-
-const getLambda = ({ domains }: Telescope, body: Term): Term => domains.reduceRight<Term>((inner, { quan }) => ["Lam", quan, inner], body);
-
-// {==} under the binders of the type
-export const getReflexive = (type: Term): Term => getLambda(getTelescope(type), RFL);
-
-// whether a value of the type says something: an equation, or a type that speaks of its variables. Another value of a plain
-// type is other data
-export const isStatement = (type: Term): boolean => {
-  const hasVariable = (term: Term): boolean => term[0] === "Var" || getParts(term).some(([at]) => hasVariable(term[at] as Term));
-  const { end } = getTelescope(type);
-  return end[0] === "Eql" || hasVariable(end);
-};
-
-// the body λ x…. lemma(…) for the type, when the end of the lemma matches its end, and each premise is a parameter or {==}.
-// Whether it is right is for the solver to say
-export const getCall = (type: Term, lemma: Def): Term | undefined => {
-  const [goal, rule] = [getTelescope(type), getTelescope(lemma.type)];
-  const count = rule.domains.length;
-  const given = goal.domains.map((domain, i) => ({ value: ["Var", goal.domains.length - 1 - i] as Term, type: shift(domain.type, goal.domains.length - i) }));
-  const ended = getMatch(rule.end, goal.end, Array<Term | undefined>(count).fill(undefined));
-  // from the last premise to the first one: a parameter that fits it can give the values of variables before it
-  const values = rule.domains.reduceRight<Values | undefined>((found, domain, i) => {
-    if (found === undefined || found[i] !== undefined) return found;
-    const fits = given.flatMap(({ value, type: has }) => {
-      const before = getMatch(domain.type, has, found.slice(0, i));
-      return before === undefined ? [] : [[...before, value, ...found.slice(i + 1)]];
-    });
-    return fits[0] ?? (domain.type[0] === "Eql" ? found.with(i, RFL) : undefined);
-  }, ended);
-  if (values === undefined) return undefined;
-  const call = values.reduce<Term>((inner, value, i) => ["App", rule.domains[i]!.quan, inner, value!], ["Ref", lemma.name]);
-  return getLambda(goal, call);
+  const getEnd = (term: Term, count: number): readonly End[] =>
+    term[0] === "Lam" ? getEnd(term[2], count + 1) : term[0] === "Rfl" ? [{ labels, binders: count, at: undefined }] : term[0] === "Var" ? [{ labels, binders: count, at: count - 1 - term[1] }] : [];
+  return getSkeleton(old).length > getSkeleton(now).length ? getEnd(now, binders) : [];
 };

@@ -1,7 +1,8 @@
 // cuts.ts WORK: finds what our book can do without, and lets our own solver say whether the rest still holds.
 //
 //   [HALF=first|second] [SAMPLE=n] [SEED=s] [BIG=1] bun tools/cuts.ts WORK            what it finds, as a table and in WORK/cuts.tsv
-//   APPLY=folder [UNUSED=1] bun tools/cuts.ts WORK                the same, and writes the cuts of once and names into that folder of src
+//   APPLY=folder [UNUSED=1] bun tools/cuts.ts WORK                the same, and writes the cuts of ends, once and names into that folder of src
+//   KINDS=ends,... with any of these: only so many of ends, once and names
 //
 // It changes evidence only (tools/cuts/book.ts): defs that no program runs and no type speaks of, and no law. The book is a
 // grammar, where a lemma is a rule and a call is its use, and the kinds are the ways in which a grammar is too large:
@@ -9,14 +10,14 @@
 //   unused    a def that no law and no program rests on. It may be a result of its own, so only UNUSED=1 takes it out
 //   once      a lemma with one call, whose body goes into the place of the call
 //   names     a call that one proof has again and again, which gets a name
-//   {==}      a proof that is {==}
-//   same      a statement that an earlier lemma has, word for word
-//   call      a proof that is one call of an earlier lemma, whose statement is more general
+//   shorter   a proof for which the solver has a shorter one (src/Solver/Core/search_cut.bend): {==}, a call of an earlier lemma, or
+//             the same proof with such parts
+//   ends      what the source can take of these: a match, or some cases of it, that the solver ends with {==} or with a name
 //   family    defs that are the same but for the names in them, so that one more general def could give all. No one judges these
 //
-// unused, once, names and family look at all of the evidence, the others at SAMPLE defs of each half, or at the largest with BIG=1.
-// Each new body is judged from the statements of its lemmas alone (tools/cuts/judge.ts); a def with a body that is refused stays
-// as it is. The verdict (tools/verdict.ts) still has to judge the book that comes out.
+// unused, once, names and family look at all of the evidence, shorter and ends at SAMPLE defs of each half, or at the largest with
+// BIG=1. Each new body of ends, once and names is judged from the statements of its lemmas alone (tools/cuts/judge.ts); a def with a
+// body that is refused stays as it is. The verdict (tools/verdict.ts) still has to judge the book that comes out.
 //
 // The modules are split in two halves by the hash of their name, so that a change of the finder can be made on one of them, and
 // measured on the other.
@@ -27,11 +28,12 @@ import { createHash } from "node:crypto";
 import { cpSync, globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { getArgs, getInputsHash, getPosixPath, getStamp, isKept, REPO } from "../src/Shared/shared.ts";
-import type { Def, Name, Term } from "../src/Solver/scripts/protocol.ts";
+import type { Name } from "../src/Solver/scripts/protocol.ts";
+import { getTermText } from "../src/Solver/scripts/show.ts";
 import { type Book, getBookOf, getDefsOf, getSourceName } from "./cuts/book.ts";
-import { getJudged } from "./cuts/judge.ts";
-import { getInlined, getItems, getNamed, type Item } from "./cuts/source.ts";
-import { getCall, getKey, getReflexive, getSkeleton, isSame, isStatement } from "./cuts/terms.ts";
+import { getJudged, getShorter } from "./cuts/judge.ts";
+import { getEnded, getInlined, getItems, getNamed, type Item, type Outcome } from "./cuts/source.ts";
+import { type End, getEnds, getSkeleton } from "./cuts/terms.ts";
 
 // types
 
@@ -51,11 +53,12 @@ const SEED = process.env.SEED ?? "";
 const BIG = process.env.BIG === "1";
 const { APPLY } = process.env;
 const UNUSED = process.env.UNUSED === "1";
-// the lemmas that are tried for one statement
-const TRIED = 8;
 // in how many parts the changes are cut to find the one that has no book. All but one run at once, each with 4 GB
 const PARTS = 3;
+const KINDS = (process.env.KINDS ?? "ends,once,names").split(",");
 const HALVES: readonly Half[] = (["first", "second"] as const).filter((half) => (process.env.HALF ?? half) === half);
+// a proof that is shorter than this shows in the list
+const SHOWN = 200;
 // where a refusal of the parser is. One at the first letter of a line is about what ends there
 const PLACE = /src\/(\S+)\.bend:(\d+):(\d+): (.*)/;
 const NAMED = /^Error: (\S+):(\S+): (.*)/;
@@ -106,16 +109,26 @@ const getUnused = (book: Book, evidence: readonly Evidence[], isNamed: (def: Evi
   });
 };
 
-const getPlan = (book: Book, evidence: readonly Evidence[], files: ReadonlyMap<string, ReadonlyMap<string, Item>>, fixed: ReadonlySet<Name>, isNamed: (def: Evidence) => boolean): Plan => {
+const getPlan = (book: Book, evidence: readonly Evidence[], files: ReadonlyMap<string, ReadonlyMap<string, Item>>, ends: ReadonlyMap<Name, readonly End[]>, fixed: ReadonlySet<Name>, isNamed: (def: Evidence) => boolean): Plan => {
   const defs = new Map(evidence.map((def) => [def.name, def]));
   const items = new Map<Name, Item>();
   const homes = new Map<Name, Name>();
   const found: Found[] = [];
   const getNow = ({ name, item }: Evidence): Item => items.get(name) ?? item;
+  const change = (kind: string, getNew: (item: Item, def: Evidence) => Outcome): void => {
+    for (const def of evidence.filter(({ name, half }) => KINDS.includes(kind) && HALVES.includes(half) && !homes.has(name) && !fixed.has(name))) {
+      const old = getNow(def);
+      const outcome = getNew(old, def);
+      if ("refused" in outcome) continue;
+      items.set(def.name, { ...old, text: outcome.text });
+      found.push({ kind, def, saved: old.text.length - outcome.text.length, how: "" });
+    }
+  };
+  change("ends", (item, { name }) => getEnded(item, ends.get(name) ?? []));
   for (const def of evidence.filter(({ half }) => HALVES.includes(half))) {
     const [user, other] = book.getUsers(def.name);
     const home = user === undefined || other !== undefined ? undefined : defs.get(user);
-    if (home === undefined || home.file !== def.file || fixed.has(home.name) || isNamed(def)) continue;
+    if (!KINDS.includes("once") || home === undefined || home.file !== def.file || fixed.has(home.name) || isNamed(def)) continue;
     const [lemma, old] = [getNow(def), getNow(home)];
     const outcome = getInlined(old, lemma);
     if ("refused" in outcome) continue;
@@ -126,14 +139,7 @@ const getPlan = (book: Book, evidence: readonly Evidence[], files: ReadonlyMap<s
     homes.set(def.name, home.name);
     found.push({ kind: "once", def, saved, how: `into ${getSourceName(home.name)}` });
   }
-  for (const def of evidence.filter(({ half }) => HALVES.includes(half))) {
-    if (homes.has(def.name) || fixed.has(def.name)) continue;
-    const old = getNow(def);
-    const outcome = getNamed(old, new Set(files.get(def.file)!.keys()));
-    if ("refused" in outcome) continue;
-    items.set(def.name, { ...old, text: outcome.text });
-    found.push({ kind: "names", def, saved: old.text.length - outcome.text.length, how: "" });
-  }
+  change("names", (item, { file }) => getNamed(item, new Set(files.get(file)!.keys())));
   return { texts: new Map(Array.from(items, ([name, { text }]) => [name, text])), homes, found };
 };
 
@@ -164,9 +170,6 @@ const getRefused = (root: string, refusal: string): { readonly file: string; rea
   const head = lines.findLast((text) => /^[^\s#]/.test(text)) ?? "";
   return { file, local: /^def ([^\s(:<]+)/.exec(head)?.[1] ?? "", why };
 };
-
-const getBest = (found: readonly Found[]): readonly Found[] =>
-  [...Map.groupBy(found, ({ def }) => def.name).values()].map((some) => some.reduce((a, b) => (b.saved > a.saved ? b : a)));
 
 // side effects
 
@@ -210,28 +213,16 @@ say(`${evidence.length} defs of ${book.names.length} are evidence, ${getSum(evid
 // the cuts that are judged as terms
 const sample = HALVES.flatMap((half) =>
   evidence.filter((def) => def.half === half).map((def) => [BIG ? -getSize(def) : Number(Bun.hash(def.name + SEED) % 2n ** 52n), def] as const).sort(([a], [b]) => a - b).slice(0, SAMPLE).map(([, def]) => def));
-const lemmas = Map.groupBy(evidence, ({ name }) => getKey(book.get(name).type).join(" "));
-const places = new Map(book.names.map((name, i) => [name, i]));
-const asked = sample.flatMap((def) => {
-  const { type, body, isOpaque } = book.get(def.name);
-  if (!isStatement(type)) return [];
-  const getFound = (kind: string, term: Term, how: string, size: number) =>
-    isSame(term, body) ? [] : [{ found: { kind, def, how, saved: getProofSize(def) - size }, asked: { name: def.name, type, body: term, isOpaque } satisfies Def }];
-  const [tag, left = "", right = ""] = getKey(type);
-  const near = [left, "?"].flatMap((a) => [right, "?"].flatMap((b) => lemmas.get([tag, a, b].join(" ")) ?? []));
-  // an earlier def does not rest on a later one
-  const earlier = [...new Set(near)].filter(({ name }) => places.get(name)! < places.get(def.name)!);
-  const calls = earlier.flatMap((lemma) => {
-    const rule = book.get(lemma.name);
-    const call = getCall(type, rule);
-    // each part of the call is about a word
-    return call === undefined ? [] : getFound(isSame(rule.type, type) ? "same" : "call", call, getSourceName(lemma.name), lemma.item.name.length + 4 * getSkeleton(call).length);
-  });
-  return [...getFound("{==}", getReflexive(type), "", "\n  {==}".length), ...calls.slice(0, TRIED)];
+const bodies = await getShorter(book, sample.map(({ name }) => book.get(name)));
+// how much shorter the source would be, if it is in the same measure as the term
+const shorter = sample.flatMap((def, i): readonly Found[] => {
+  const body = bodies[i];
+  if (body === undefined) return [];
+  const [old, now] = [book.get(def.name).body, body].map((term) => getTermText(term).length) as [number, number];
+  return now < old ? [{ kind: "shorter", def, saved: Math.round((getProofSize(def) * (old - now)) / old), how: now < SHOWN ? getTermText(body) : "" }] : [];
 });
-const answers = await getJudged(book, asked.map((question) => question.asked));
-const proven = getBest(asked.filter(({ found }, i) => answers[i] && found.saved > 0).map(({ found }) => found));
-say(`${asked.length} short proofs tried for ${sample.length} defs`);
+const ends = new Map(sample.flatMap(({ name }, i) => (bodies[i] === undefined ? [] : [[name, getEnds(book.get(name).body, bodies[i])] as const])));
+say(`${sample.length} proofs asked for a shorter one`);
 
 // the families
 const defs = new Map(evidence.map((def) => [def.name, def]));
@@ -273,7 +264,7 @@ const getCulprit = async (plan: Plan, names: readonly Name[]): Promise<Name> => 
 const fixed = new Set<Name>();
 const right = new Map<Name, string>();
 const getRight = async (): Promise<Plan> => {
-  const plan = getPlan(book, evidence, files, fixed, isNamed);
+  const plan = getPlan(book, evidence, files, ends, fixed, isNamed);
   const { out, tree, refusal } = await getCut("tree", plan, () => true);
   if (refusal !== undefined) {
     const refused = getRefused(tree, refusal);
@@ -293,14 +284,13 @@ const getRight = async (): Promise<Plan> => {
 };
 const plan = await getRight();
 
-const all = [...unused.map((def): Found => ({ kind: "unused", def, saved: getSize(def), how: "" })), ...plan.found, ...proven, ...family];
+const all = [...unused.map((def): Found => ({ kind: "unused", def, saved: getSize(def), how: "" })), ...plan.found, ...shorter, ...family];
 writeFileSync(join(work, "cuts.tsv"), all.toSorted((a, b) => b.saved - a.saved).map(({ kind, def, saved, how }) => `${[kind, def.half, saved, getSourceName(def.name), how].join("\t")}\n`).join(""));
-const SAMPLED = new Set(["{==}", "same", "call"]);
 console.table(
-  ["unused", "once", "names", "{==}", "same", "call", "family"].flatMap((kind) =>
+  ["unused", "once", "names", "shorter", "ends", "family"].flatMap((kind) =>
     HALVES.map((half) => {
       const some = all.filter((cut) => cut.kind === kind && cut.def.half === half);
-      const tried = (SAMPLED.has(kind) ? sample : evidence).filter((def) => def.half === half);
+      const tried = (kind === "shorter" || kind === "ends" ? sample : evidence).filter((def) => def.half === half);
       const [saved, bytes] = [getSum(some, (cut) => cut.saved), getSum(tried, getSize)];
       return { kind, half, defs: tried.length, bytes, cuts: some.length, saved, percent: Number(((100 * saved) / bytes).toFixed(2)) };
     }),

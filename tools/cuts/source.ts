@@ -1,6 +1,7 @@
-// The text of our .bend sources as tools/cuts.ts changes it. Two changes make a proof shorter and keep each statement:
+// The text of our .bend sources as tools/cuts.ts changes it. Three changes make a proof shorter and keep each statement:
 //
 //   getInlined   a lemma goes into the place of its only call, so its name and its statement are gone
+//   getEnded     a match, a group of its cases, or the end of one becomes {==} or a name, where the solver says so
 //   getNamed     a call that a proof has again and again gets a name, +c0 = f(x, y), in the innermost block with all of them
 //
 // They are text because the source has to stay one that our parser takes: what a proof means is for the judge (judge.ts). The
@@ -13,6 +14,7 @@
 // imports
 
 import { readFileSync } from "node:fs";
+import type { End } from "./terms.ts";
 
 // types
 
@@ -31,6 +33,9 @@ type Use = Span & { readonly line: number };
 type Group = { readonly text: string; readonly after: number; readonly uses: readonly Use[] };
 // a body as blocks. starts: where each line begins. owners: the innermost block of each line
 type Layout = { readonly lines: readonly string[]; readonly blocks: readonly Block[]; readonly starts: readonly number[]; readonly owners: readonly number[] };
+// a parameter or a field: a name, or what a pattern takes it apart into. text: the constructor as the source has it, or nothing for
+// (a, b). was: its name before that. key: which match has it, and where
+type Node = { readonly name: string; readonly key?: string } | { readonly text: string; readonly fields: readonly Node[]; readonly was?: string; readonly key?: string };
 // at: the line that a new name goes before, with so many spaces
 type Place = { readonly at: number; readonly pad: string; readonly gain: number };
 
@@ -366,4 +371,99 @@ export const getNamed = (item: Item, globals: ReadonlySet<string>): Outcome => {
   let body = first;
   for (let next: string | undefined = first; next !== undefined; next = getNamedOnce(body, params, globals)) body = next;
   return { text: `${item.text.slice(0, item.sig)}\n${body}` };
+};
+
+const isTaken = (node: Node): node is Extract<Node, { fields: unknown }> => "fields" in node;
+
+// what a pattern takes apart, or undefined for one that this does not read
+const getNode = (pattern: string): Node | undefined => {
+  const [, count, rest] = /^(\d+)n(?:\+(.+))?$/.exec(pattern) ?? [];
+  if (count !== undefined) {
+    const end = rest === undefined ? { text: "Zero", fields: [] } : getNode(rest);
+    return end && Array.from({ length: Number(count) }).reduce<Node>((field) => ({ text: "Succ", fields: [field] }), end);
+  }
+  const [, text, inside] = /^([\w.]*)[{(](.*)[})]$/.exec(pattern) ?? [];
+  if (text === undefined || inside === undefined) return /^[+-]?\w+$/.test(pattern) ? { name: pattern } : undefined;
+  const fields = getSplit(inside, ",").map(getNode).filter((field) => field !== undefined);
+  return fields.length === getSplit(inside, ",").length ? { text, fields } : undefined;
+};
+
+const getPattern = (node: Node): string => {
+  if (!isTaken(node)) return node.name;
+  if (node.text === "Zero") return "0n";
+  if (node.text === "Succ") return `1n+${node.fields.map(getPattern).join()}`;
+  const fields = node.fields.map(getPattern).join(", ");
+  return node.text === "" ? `(${fields})` : `${node.text}{${fields}}`;
+};
+
+// the nodes with the one of this name as a pattern has it
+const getMatched = (nodes: readonly Node[], name: string, by: Node, key: string): readonly Node[] =>
+  nodes.map((node) => (isTaken(node) ? { ...node, fields: getMatched(node.fields, name, by, key) } : node.name.replace(MARK, "") === name ? { ...by, ...(isTaken(by) ? { was: node.name } : {}), key } : node));
+
+// the constructors of the nodes, in the order in which a term takes them apart
+const getLabels = (nodes: readonly Node[]): readonly string[] =>
+  nodes.flatMap((node) => (isTaken(node) ? [...(node.text === "" ? [] : [node.text.split(".").at(-1)!]), ...getLabels(node.fields)] : []));
+
+// the nodes with their first count constructors: what comes after these is a name again
+const getWhole = (nodes: readonly Node[], count: number): readonly Node[] => {
+  let left = count;
+  const getOne = (node: Node): Node => {
+    if (!isTaken(node)) return node;
+    if (node.text !== "" && left-- <= 0) return { name: node.was ?? "_", ...(node.key === undefined ? {} : { key: node.key }) };
+    return { ...node, fields: node.fields.map(getOne) };
+  };
+  return nodes.map(getOne);
+};
+
+const getNames = (nodes: readonly Node[]): readonly string[] => nodes.flatMap((node) => (isTaken(node) ? getNames(node.fields) : [node.name]));
+
+const getKeyed = (nodes: readonly Node[], key: string): Node | undefined =>
+  nodes.map((node) => (node.key === key ? node : isTaken(node) ? getKeyed(node.fields, key) : undefined)).find((node) => node !== undefined);
+
+const isPrefix = (a: readonly string[], b: readonly string[]): boolean => a.every((word, i) => word === b[i]);
+
+// what the source says for an end: {==}, or the name of a parameter or a field
+const getWord = (nodes: readonly Node[], { binders, at }: End): string | undefined => {
+  const names = getNames(nodes);
+  const word = at === undefined ? "{==}" : names.length === binders ? names[at]!.replace(MARK, "") : undefined;
+  return word === "_" ? undefined : word;
+};
+
+// a case with the ends in their places. on: what the match is on. An end that stands for more than this case has the lines for all
+// of them
+const getEndedArm = (arm: readonly string[], on: readonly string[], nodes: readonly Node[], ends: readonly End[]): { readonly end?: End; readonly lines: readonly string[] } => {
+  const patterns = getSplit(CASE.exec(arm[0]!)![1]!, " ").map(getNode).filter((node) => node !== undefined);
+  if (patterns.length !== on.length) return { lines: arm };
+  const depth = getIndent(arm[0]!);
+  const taken = on.reduce((all, name, i) => getMatched(all, name, patterns[i]!, `${depth}.${i}`), nodes);
+  const path = getLabels(taken);
+  const end = ends.find(({ labels }) => labels.length > getLabels(nodes).length && labels.length < path.length && isPrefix(labels, path));
+  const whole = getWhole(taken, end?.labels.length ?? path.length);
+  const word = end && getWord(whole, end);
+  if (word === undefined) return { lines: [arm[0]!, ...getEndedLines(arm.slice(1), taken, ends)] };
+  const heads = on.map((_, i) => getPattern(getKeyed(whole, `${depth}.${i}`) ?? { name: "_" }));
+  return { end, lines: [`${" ".repeat(depth)}case ${heads.join(" ")}:`, `${" ".repeat(depth + 2)}${word}`] };
+};
+
+// the lines of a block with the ends in their places. nodes: the parameters as they are there
+const getEndedLines = (lines: readonly string[], nodes: readonly Node[], ends: readonly End[]): readonly string[] => {
+  const path = getLabels(nodes);
+  const first = lines.find((line) => !isBlank(line)) ?? "";
+  const own = ends.find(({ labels }) => labels.length === path.length && isPrefix(labels, path));
+  const word = own && getWord(nodes, own);
+  if (word !== undefined) return [`${" ".repeat(getIndent(first))}${word}`];
+  const match = MATCH.exec(first);
+  if (match === null) return lines;
+  const starts = lines.flatMap((line, i) => (getIndent(line) === getIndent(first) + 2 && CASE.test(line) ? [i] : []));
+  const arms = starts.map((start, i) => getEndedArm(lines.slice(start, starts[i + 1]), getSplit(match[1]!, " "), nodes, ends));
+  // the first case that an end stands for has it, and the others go
+  const kept = arms.filter(({ end }, i) => end === undefined || arms.findIndex((arm) => arm.end === end) === i);
+  return [...lines.slice(0, starts[0]), ...kept.flatMap((arm) => arm.lines)];
+};
+
+// the def with the ends of a shorter proof, as far as the source has their places
+export const getEnded = (item: Item, ends: readonly End[]): Outcome => {
+  const body = getBody(item);
+  const ended = getEndedLines(body.split("\n"), getParams(item).map((name) => ({ name })), ends).join("\n");
+  return ended.length < body.length ? { text: `${item.text.slice(0, item.sig)}\n${ended}` } : { refused: "the source has no place for a shorter part" };
 };
