@@ -26,168 +26,132 @@ import ./kinds.bend as Kd
 import ./equal.bend as Eq
 import ../../../../Shared/proofs/u32.bend as U321
 import ../../../../Shared/proofs/split.bend as By
+import ./shown.bend as Wy
 
 # Words
 # -----
 
-def is_value(x: Nt.Wd) -> Bool:
-  match x:
-    case Nt.Wd.none{}:
-      False{}
-    case Nt.Wd.hdr{_, _}:
-      False{}
-    case Nt.Wd.fwd{_}:
-      False{}
-    case Nt.Wd.adr{_}:
-      False{}
-    case Nt.Wd.num{_}:
-      False{}
-    case Nt.Wd.slot{_, _}:
-      False{}
-    case Nt.Wd.raw{_}:
-      False{}
-    case Nt.Wd.flat{_, _}:
-      False{}
-    case _:
+def Sort.is_value(s: Nt.Sort) -> Bool:
+  match s:
+    case Nt.Sort.value{}:
       True{}
+    case _:
+      False{}
+
+def Sort.is_seen(s: Nt.Sort) -> Bool:
+  match s:
+    case Nt.Sort.value{}:
+      True{}
+    case Nt.Sort.none{}:
+      True{}
+    case _:
+      False{}
+
+def is_value(x: Nt.Wd) -> Bool:
+  Sort.is_value(Nt.Wd.sort(x))
 
 # or none{}
 def is_seen(x: Nt.Wd) -> Bool:
-  match x:
-    case Nt.Wd.none{}:
-      True{}
-    case +x0:
-      is_value(x0)
+  Sort.is_seen(Nt.Wd.sort(x))
+
+def sort.seen(s: Nt.Sort, h: {Sort.is_value(s) == True{} : Bool}) -> {Sort.is_seen(s) == True{} : Bool}:
+  match s:
+    case Nt.Sort.value{}:
+      {==}
+    case Nt.Sort.none{}:
+      {==}
+    case Nt.Sort.head{}:
+      h
+    case Nt.Sort.other{}:
+      h
+    case Nt.Sort.raw{}:
+      h
 
 def seen(x: Nt.Wd, h: {is_value(x) == True{} : Bool}) -> {is_seen(x) == True{} : Bool}:
-  match x:
-    case Nt.Wd.ptr{_, _, _, _}:
+  sort.seen(Nt.Wd.sort(x), h)
+
+def may(ok: Bool, -m: Maybe<&2, Bool>, -b: Bool, e: {Nt.Test.run.if(ok, m) == Some{b} : Maybe<&2, Bool>}) -> {ok == True{} : Bool}:
+  match ok:
+    case True{}:
       {==}
-    case Nt.Wd.ctor{_}:
+    case False{}:
+      K.none.some(Bool, {False{} == True{} : Bool}, b, e)
+
+# a test that only a value has an answer to
+def Asks(+o: Nt.Test) -> Data:
+  K.P2({Nt.Test.is_ok(o, Nt.Sort.none{}) == False{} : Bool}, K.P2({Nt.Test.is_ok(o, Nt.Sort.head{}) == False{} : Bool}, K.P2({Nt.Test.is_ok(o, Nt.Sort.other{}) == False{} : Bool}, {Nt.Test.is_ok(o, Nt.Sort.raw{}) == False{} : Bool})))
+
+def asks(s: Nt.Sort, -o: Nt.Test, a: Asks(o), h: {Nt.Test.is_ok(o, s) == True{} : Bool}) -> {Sort.is_value(s) == True{} : Bool}:
+  match s:
+    case Nt.Sort.value{}:
       {==}
-    case Nt.Wd.odd{_}:
-      {==}
-    case Nt.Wd.lab{_}:
-      {==}
-    case Nt.Wd.rfl{}:
-      {==}
-    case Nt.Wd.opq{}:
-      {==}
-    case Nt.Wd.nil{}:
-      {==}
-    case Nt.Wd.nat{_}:
-      {==}
-    case Nt.Wd.word{_, _}:
-      {==}
-    case Nt.Wd.u32{_}:
-      {==}
-    case Nt.Wd.fun{_}:
-      {==}
-    case Nt.Wd.exp{_}:
-      {==}
-    case Nt.Wd.none{}:
-      {==}
-    case Nt.Wd.hdr{_, _}:
+    case Nt.Sort.none{}:
+      (n, _) = a
+      %n : {_ == True{} : Bool}
       h
-    case Nt.Wd.fwd{_}:
+    case Nt.Sort.head{}:
+      (_, a1) = a
+      (d, _) = a1
+      %d : {_ == True{} : Bool}
       h
-    case Nt.Wd.adr{_}:
+    case Nt.Sort.other{}:
+      (_, a1) = a
+      (_, a2) = a1
+      (t, _) = a2
+      %t : {_ == True{} : Bool}
       h
-    case Nt.Wd.num{_}:
-      h
-    case Nt.Wd.slot{_, _}:
-      h
-    case Nt.Wd.raw{_}:
-      h
-    case Nt.Wd.flat{_, _}:
-      h
-    case Nt.Wd.arr{_, _, _, _}:
+    case Nt.Sort.raw{}:
+      (_, a1) = a
+      (_, a2) = a1
+      (_, r) = a2
+      %r : {_ == True{} : Bool}
       h
 
-# x has the label j
+def vis(+x: Nt.Wd, +o: Nt.Test, a: Asks(o), +y: Nt.Wd, -b: Bool, e: {Nt.Test.run(o, x, y) == Some{b} : Maybe<&2, Bool>}) -> {is_value(x) == True{} : Bool}:
+  asks(Nt.Wd.sort(x), o, a, may(Nt.Test.is_ok(o, Nt.Wd.sort(x)), Nt.Test.calc(o, x, y), b, e))
+
+def vis.ctor.of(s: Nt.Sort, +k: Tb.Key(), h: {Nt.Test.is_ok(Nt.Test.ctor{k}, s) == True{} : Bool}) -> {Sort.is_seen(s) == True{} : Bool}:
+  match s:
+    case Nt.Sort.value{}:
+      h
+    case Nt.Sort.none{}:
+      h
+    case Nt.Sort.head{}:
+      h
+    case Nt.Sort.other{}:
+      h
+    case Nt.Sort.raw{}:
+      h
+
+def vis.ctor(+x: Nt.Wd, +k: Tb.Key(), +y: Nt.Wd, -b: Bool, e: {Nt.Test.run(Nt.Test.ctor{k}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {is_seen(x) == True{} : Bool}:
+  vis.ctor.of(Nt.Wd.sort(x), k, may(Nt.Test.is_ok(Nt.Test.ctor{k}, Nt.Wd.sort(x)), Nt.Test.calc(Nt.Test.ctor{k}, x, y), b, e))
+
+# x has the label j, and is no number
 def Lab(x: Nt.Wd, +j: Tb.Key()) -> Bool:
-  match x:
-    case Nt.Wd.ptr{Nt.Cell.ctor{k, _}, _, _, _}:
-      Sd.Name.is_eq(k, j)
-    case Nt.Wd.ctor{k}:
-      Sd.Name.is_eq(k, j)
-    case Nt.Wd.odd{k}:
-      Sd.Name.is_eq(k, j)
-    case _:
-      False{}
+  Wy.Way.lab(Wy.Way.of(x), j)
 
 # its kind is no label
 def Packed(x: Nt.Wd) -> Bool:
-  match x:
-    case Nt.Wd.ptr{Nt.Cell.ctor{_, _}, _, _, _}:
-      False{}
-    case Nt.Wd.ctor{_}:
-      False{}
-    case Nt.Wd.odd{_}:
-      False{}
-    case Nt.Wd.arr{_, _, _, _}:
-      False{}
-    case _:
-      True{}
+  Wy.Way.packed(Wy.Way.of(x))
 
 # it is Data and no pointer
 def Plain(x: Nt.Wd) -> Bool:
-  match x:
-    case Nt.Wd.ctor{_}:
-      True{}
-    case Nt.Wd.lab{_}:
-      True{}
-    case Nt.Wd.rfl{}:
-      True{}
-    case Nt.Wd.nat{_}:
-      True{}
-    case Nt.Wd.word{_, _}:
-      True{}
-    case Nt.Wd.u32{_}:
-      True{}
-    case Nt.Wd.arr{_, _, _, _}:
-      True{}
-    case _:
-      False{}
+  Wy.Way.plain(Wy.Way.of(x))
 
 # its cell has c words
 def Counts(x: Nt.Wd, +c: Nat) -> Bool:
-  match x:
-    case Nt.Wd.ptr{t, _, _, _}:
-      Nat.is_eq(Lk.Cell.count(t), c)
-    case _:
-      False{}
+  Wy.Way.counts(Wy.Way.of(x), c)
 
 # it is the constructor j with no fields; with a cell of c fields
-def Bare(x: Nt.Wd, +j: Tb.Key()) -> Bool:
-  match x:
-    case Nt.Wd.ctor{k}:
-      Sd.Name.is_eq(k, j)
-    case _:
-      False{}
+def Bare(+x: Nt.Wd, +j: Tb.Key()) -> Bool:
+  Bool.and(Plain(x), Lab(x, j))
 
-def Celled(x: Nt.Wd, +j: Tb.Key(), +c: Nat) -> Bool:
-  match x:
-    case Nt.Wd.ptr{Nt.Cell.ctor{k, m}, _, _, _}:
-      Bool.and(Sd.Name.is_eq(k, j), Nat.is_eq(m, c))
-    case _:
-      False{}
+def Celled(+x: Nt.Wd, +j: Tb.Key(), +c: Nat) -> Bool:
+  Bool.and(Lab(x, j), Counts(x, c))
 
 # it is a number that the special constructor s is
 def Is(s: Nt.Special, x: Nt.Wd) -> Bool:
-  match s x:
-    case Nt.Special.zero{} Nt.Wd.nat{0n}:
-      True{}
-    case Nt.Special.succ{} Nt.Wd.nat{1n+_}:
-      True{}
-    case Nt.Special.wnil{} Nt.Wd.word{0n, _}:
-      True{}
-    case Nt.Special.wcon{} Nt.Wd.word{1n+_, _}:
-      True{}
-    case Nt.Special.u32{} Nt.Wd.u32{_}:
-      True{}
-    case _ _:
-      False{}
+  Wy.Way.is(Wy.Way.of(x), Wy.key(s))
 
 # Parts
 # -----
@@ -558,7 +522,7 @@ def celled(+x: Nt.Wd, +n: Nu.Nums, +m: Nu.Made(n), +o: Re.Ok(n, x), +v: {is_valu
   %Equal.sym(Bool, U32.is_eq(Em.Hi(a, U32.and(f, 47)), Em.Hi(l, Tg.Count(i))), Bool.and(U32.is_eq(a, l), U32.is_eq(U32.and(f, 47), Tg.Count(i))), Tg.eq(a, U32.and(f, 47), l, Tg.Count(i), Lk.few(x, n, m, o), Tg.and.six(f, Lk.seven(x, n, o)), Re.few(n, j, m), Tg.count.six(i, hi))) : {_ == Celled(x, j, i) : Bool}
   %Equal.sym(Bool, U32.is_eq(a, l), Lab(x, j), label(x, n, m, o, seen(x, v), j, uj)) : {Bool.and(_, U32.is_eq(U32.and(f, 47), Tg.Count(i))) == Celled(x, j, i) : Bool}
   %Equal.sym(Bool, U32.is_eq(U32.and(f, 47), Tg.Count(i)), Counts(x, i), counts(x, n, m, o, v, i, hi)) : {Bool.and(Lab(x, j), _) == Celled(x, j, i) : Bool}
-  {\{Nt.Wd.ptr: \{Nt.Cell.ctor: _ => _ => _ => _ => _ => {==}; \{Nt.Cell.pair: \{Bk.Quan.Q0: _ => _ => _ => {==}; \{Bk.Quan.Q1: _ => _ => _ => {==}; \{Bk.Quan.Q2: _ => _ => _ => {==}; \{}}}}; \{Nt.Cell.con: _ => _ => _ => {==}; \{Nt.Cell.fun: _ => _ => _ => {==}; \{Nt.Cell.exp: _ => _ => _ => {==}; \{Nt.Cell.frame: _ => _ => _ => {==}; \{}}}}}}}; \{Nt.Wd.ctor: +k => K.and.f(Sd.Name.is_eq(k, j)); \{Nt.Wd.odd: +k => K.and.f(Sd.Name.is_eq(k, j)); \{Nt.Wd.lab: _ => {==}; \{Nt.Wd.rfl: {==}; \{Nt.Wd.opq: {==}; \{Nt.Wd.nil: {==}; \{Nt.Wd.nat: \{Zero: {==}; \{Succ: +c => {==}; \{}}}; \{Nt.Wd.word: \{Zero: \{WNil: {==}; \{}}; \{Succ: +c => \{WCon: _ => _ => {==}; \{}}; \{}}}; \{Nt.Wd.u32: _ => {==}; \{Nt.Wd.fun: _ => {==}; \{Nt.Wd.exp: _ => {==}; \{Nt.Wd.none: {==}; \{Nt.Wd.hdr: _ => _ => {==}; \{Nt.Wd.fwd: _ => {==}; \{Nt.Wd.adr: _ => {==}; \{Nt.Wd.num: _ => {==}; \{Nt.Wd.slot: _ => _ => {==}; \{Nt.Wd.raw: _ => {==}; \{Nt.Wd.flat: _ => _ => {==}; \{Nt.Wd.arr: _ => _ => _ => _ => {==}; \{}}}}}}}}}}}}}}}}}}}}}} : @x2: Nt.Wd -> {Bool.and(Lab(x2, j), Counts(x2, i)) == Celled(x2, j, i) : Bool}}(x)
+  {==}
 
 def zero(x: Nt.Wd, +n: Nu.Nums, +m: Nu.Made(n), +o: Re.Ok(n, x), v: {is_seen(x) == True{} : Bool}) -> {Bool.and(U32.is_eq(Re.Hi(n, x), 2064), U32.is_eq(Re.Lw(n, x), 0)) == Is(Nt.Special.zero{}, x) : Bool}:
   match x:

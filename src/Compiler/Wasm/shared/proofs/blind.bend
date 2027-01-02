@@ -76,105 +76,58 @@ def Is.code(js: List<&2, Fo.Is>, +t: U32, k: List<&2, Sx.Wasm.Instr>) -> List<&2
     case Con{i, rest}:
       Con{Is.instr(i, t), Is.code(rest, t, k)}
 
-def Num.is_i32(t: Sx.Wasm.Numtype) -> Bool:
+def Num.code(t: Sx.Wasm.Numtype) -> Nat:
   match t:
     case Sx.Wasm.Numtype.i32{}:
-      True{}
-    case _:
-      False{}
-
-def Num.is_i64(t: Sx.Wasm.Numtype) -> Bool:
-  match t:
+      0n
     case Sx.Wasm.Numtype.i64{}:
-      True{}
-    case _:
-      False{}
-
-def Num.is_f32(t: Sx.Wasm.Numtype) -> Bool:
-  match t:
+      1n
     case Sx.Wasm.Numtype.f32{}:
-      True{}
-    case _:
-      False{}
+      2n
+    case Sx.Wasm.Numtype.f64{}:
+      3n
 
-def Is.at_bits(x: Sx.Wasm.Instr) -> Bool:
+# What an instruction of Canon is: its number, with its types and its constant. So that one is the other is
+# a question to numbers
+type Piece is Data:
+  Piece{k: Nat, t: Sx.Wasm.Numtype, u: Sx.Wasm.Numtype, x: U32, w: Word(64n)}
+
+def Piece.of(x: Sx.Wasm.Instr) -> Maybe<&2, Piece>:
   match x:
     case Sx.Wasm.Instr.cvtop{t, Sx.Wasm.Cvtop.reinterpret{}, u}:
-      Bool.and(Num.is_i32(t), Num.is_f32(u))
-    case _:
-      False{}
-
-def Is.at_wide(x: Sx.Wasm.Instr) -> Bool:
-  match x:
+      Some{Piece{0n, t, u, 0, Word.zero(64n)}}
     case Sx.Wasm.Instr.cvtop{t, Sx.Wasm.Cvtop.extend{False{}}, u}:
-      Bool.and(Num.is_i64(t), Num.is_i32(u))
-    case _:
-      False{}
-
-def Is.at_tee(x: Sx.Wasm.Instr, t: U32) -> Bool:
-  match x:
-    case Sx.Wasm.Instr.local_tee{u}:
-      U32.is_eq(u, t)
-    case _:
-      False{}
-
-def Is.at_get(x: Sx.Wasm.Instr, t: U32) -> Bool:
-  match x:
-    case Sx.Wasm.Instr.local_get{u}:
-      U32.is_eq(u, t)
-    case _:
-      False{}
-
-def Is.at_num(x: Sx.Wasm.Instr, hi: U32, lo: U32) -> Bool:
-  match x:
+      Some{Piece{1n, t, u, 0, Word.zero(64n)}}
+    case Sx.Wasm.Instr.local_tee{i}:
+      Some{Piece{2n, Sx.Wasm.Numtype.i32{}, Sx.Wasm.Numtype.i32{}, i, Word.zero(64n)}}
+    case Sx.Wasm.Instr.local_get{i}:
+      Some{Piece{3n, Sx.Wasm.Numtype.i32{}, Sx.Wasm.Numtype.i32{}, i, Word.zero(64n)}}
     case Sx.Wasm.Instr.const{Sx.Wasm.Value.i64{w}}:
-      Cmp.is_eq(Word.cmp(64n, w, H.W64(hi, lo)))
-    case _:
-      False{}
-
-def Is.at_and(x: Sx.Wasm.Instr) -> Bool:
-  match x:
+      Some{Piece{4n, Sx.Wasm.Numtype.i32{}, Sx.Wasm.Numtype.i32{}, 0, w}}
     case Sx.Wasm.Instr.binop{t, Sx.Wasm.Binop.and{}}:
-      Num.is_i64(t)
-    case _:
-      False{}
-
-def Is.at_less(x: Sx.Wasm.Instr) -> Bool:
-  match x:
+      Some{Piece{5n, t, Sx.Wasm.Numtype.i32{}, 0, Word.zero(64n)}}
     case Sx.Wasm.Instr.relop{t, Sx.Wasm.Relop.lt{False{}}}:
-      Num.is_i64(t)
-    case _:
-      False{}
-
-def Is.at_pick(x: Sx.Wasm.Instr) -> Bool:
-  match x:
+      Some{Piece{6n, t, Sx.Wasm.Numtype.i32{}, 0, Word.zero(64n)}}
     case Sx.Wasm.Instr.select{None{}}:
-      True{}
+      Some{Piece{7n, Sx.Wasm.Numtype.i32{}, Sx.Wasm.Numtype.i32{}, 0, Word.zero(64n)}}
     case _:
+      None{}
+
+def Piece.is_eq(p: Piece, q: Piece) -> Bool:
+  match p q:
+    case Piece{k, t, u, x, w} Piece{k2, t2, u2, x2, w2}:
+      Bool.and(Nat.is_eq(k, k2), Bool.and(Nat.is_eq(Num.code(t), Num.code(t2)), Bool.and(Nat.is_eq(Num.code(u), Num.code(u2)), Bool.and(U32.is_eq(x, x2), Cmp.is_eq(Word.cmp(64n, w, w2))))))
+
+def Piece.same(p: Maybe<&2, Piece>, q: Maybe<&2, Piece>) -> Bool:
+  match p q:
+    case Some{a} Some{b}:
+      Piece.is_eq(a, b)
+    case _ _:
       False{}
 
-# whether x is i
+# whether x is i. Canon has only the kinds that are pieces
 def Is.at(i: Fo.Is, t: U32, x: Sx.Wasm.Instr) -> Bool:
-  match i:
-    case Fo.Is.bits{}:
-      Is.at_bits(x)
-    case Fo.Is.wide{}:
-      Is.at_wide(x)
-    case Fo.Is.tee{}:
-      Is.at_tee(x, t)
-    case Fo.Is.get{}:
-      Is.at_get(x, t)
-    case Fo.Is.num{hi, lo}:
-      Is.at_num(x, hi, lo)
-    case Fo.Is.and{}:
-      Is.at_and(x)
-    case Fo.Is.less{}:
-      Is.at_less(x)
-    case Fo.Is.pick{}:
-      Is.at_pick(x)
-    # Canon has no other
-    case _:
-      False{}
+  Piece.same(Piece.of(x), Piece.of(Is.instr(i, t)))
 
 def After.if(b: Bool, r: Maybe<&2, List<&2, Sx.Wasm.Instr>>) -> Maybe<&2, List<&2, Sx.Wasm.Instr>>:
   match b:
